@@ -583,6 +583,17 @@ Le contrat ne crée un compte qu'au bout du défi (D-006), qui n'arrive qu'à l'
 
 Le tout **sous réserve de la réponse du porteur à la question laissée ouverte par D-064** : si le jeu ne doit arriver sur son iPhone qu'à l'étape 4, le compte du porteur, `COMPTE_PORTEUR` et les trois soirs de vérification passent à l'étape 4.
 
+### D-069 — Fin de l'étape 1 : onze choix de l'équipe ratifiés ; l'application sur l'iPhone du porteur dès l'étape 1 · Décidé (26 novembre 2026)
+
+Point d'étape de fin d'étape 1 (relu par Cohérence, puis par le Vérificateur : OK avec corrections mineures, faites), deux QCM.
+
+1. **« Je les confirme »** : le porteur ratifie les onze choix de l'équipe qui touchaient des décisions validées. Ce sont l'arbitrage « Tradition ou changement » de D-064 (D-064 reste « Décidé »), D-065 (points 1 à 4), D-066 (points 1 à 4), D-067 et D-068. Ces entrées valent désormais comme des décisions du porteur : elles remplacent, chacune pour ce qu'elle dit, les entrées qu'elles citent.
+2. **« Dès l'étape 1 »** : le porteur verra l'application sur son iPhone dès l'étape 1. C'est une application presque vide, qui se connecte avec Apple et reçoit le message de 18h. **Modifie D-060, point 1** (le porteur ne voyait le jeu sur son iPhone qu'à la phase 6). D-068 s'applique à l'étape 1.
+   - **Cette réponse vaut accord écrit (D-063)** pour ouvrir Scalingo avec sa carte : essai gratuit de 30 jours, puis environ 26 € TTC par mois. Total estimé jusqu'à la fin du test, domaine compris : environ 110 €.
+   - Au moins une semaine avant la fin de l'essai gratuit, l'équipe redemande au porteur de continuer ou de tout supprimer, avec le montant (D-055, D-063). Elle fait de même une semaine avant le renouvellement annuel du compte Apple (environ 99 €).
+   - Le guide `docs/etape-6/pas-a-pas-etape1.md` lui est remis. Scalingo ne s'ouvre que quand l'équipe dit « le serveur est prêt ».
+3. Le porteur demande de reprendre l'application (« Voilà, est-ce qu'on peut reprendre l'application ? »). Cela vaut le « on continue » de D-020 : l'étape 2 commence.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
