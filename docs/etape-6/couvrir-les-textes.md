@@ -13,7 +13,7 @@
 - Il faut sans doute aussi quelques textes de plus de deux ans, que vous aviez écartés en octobre (D-064) : c'est la question en fin de document.
 - Avec eux, le lot est couvert dans le cas moyen, avec une marge d'environ 6 textes ; dans le cas défavorable, il en manque encore environ 5.
 - Coût : 0 € ; quatre à six jours de travail continu des agents, une à trois semaines de calendrier.
-- À part : le test tombera pendant la campagne présidentielle, quelle que soit la voie. Juridique (qui n'est pas avocat) dira ce que cela change avant l'arrivée de vos amis.
+- À part : le test tombera pendant la campagne présidentielle. Pour Juridique (qui n'est pas avocat et n'a pu ouvrir aucune source officielle), un test privé n'a aucune obligation nouvelle ; le risque est d'image. L'équipe retient quatre garde-fous gratuits, à ratifier (partie 7).
 
 ## 1. Où on en est
 
@@ -149,7 +149,7 @@ Chacune de ces règles protège l'équilibre politique ou l'honnêteté du jeu.
 2. **Arbitrages de l'équipe** : B1 (la cible de Game design : quatre tensions à environ 10 textes du jour, les quatre autres entre 3 et 6, deux textes d'entrée déplacés), B3 et C1. Ils seront consignés dans une nouvelle entrée du journal, « Arbitré par l'équipe », qui cite D-073 points 3 et 6, et vous seront présentés pour ratification avec D-073. Ils sont renversables.
 3. **Avec votre accord** (la question en fin de document) : C2. Au plus un texte sur cinq, en tout, voté il y a plus de 18 mois, qu'il vienne de C1 ou de C2.
 4. **En secours seulement** : A, si un texte tombe tard aux vérifications ou si vous voulez prolonger le test au-delà de huit semaines. Back-end n'adaptera C4 et C26 que si l'on en a besoin.
-5. **Quelle que soit la voie** : Juridique (qui n'est pas avocat) dit, avant l'arrivée de vos amis, ce que la campagne présidentielle change à un jeu servi pendant elle (`docs/projet.md`, §11.4 ; partie 7).
+5. **Quelle que soit la voie** : les quatre garde-fous de la campagne présidentielle (partie 7), retenus par l'équipe au titre de D-062 point 5, consignés dans la même entrée du journal et présentés à votre ratification.
 
 Si le stock donne plus que le minimum, nous ajoutons des textes en fin de calendrier, jusqu'aux 70 annoncés.
 
@@ -177,7 +177,7 @@ Ces gains ne s'additionnent pas exactement et reposent sur 70 lectures. Confianc
 
 Une seule chose : **C2**, parce qu'elle revient sur un choix que vous avez ratifié (D-064, D-069). B1, B3 et C1 sont des arbitrages de l'équipe ; vous pourrez les renverser au point d'étape.
 
-La campagne présidentielle n'est pas une question de ce document : elle ne dépend d'aucune voie. Juridique vous en parlera avant l'arrivée de vos amis.
+La campagne présidentielle n'est pas une question : elle ne dépend d'aucune voie. Juridique n'y voit aucune obligation nouvelle pour un test privé, et l'équipe retient quatre garde-fous gratuits, que vous ratifierez avec les autres arbitrages (partie 7).
 
 ## 6. Décisions touchées
 
@@ -189,6 +189,7 @@ La campagne présidentielle n'est pas une question de ce document : elle ne dép
 - **Une nouvelle entrée du journal**, « Arbitré par l'équipe », consignera B1, B3 et C1 en citant D-073 points 3 et 6 (en-tête du journal : une décision ne se modifie que par une nouvelle entrée).
 - **Contrôle C24** du format (répartition des tensions, une proposition, à confirmer par Contenu) : remplacé par la cible de B1, quatre tensions à environ 10 textes du jour (9 à 11) et les quatre autres entre 3 et 6. Aucune décision de votre part n'est touchée : le seuil de 8 et la barre de 60 (D-052) restent, les huit tensions circulent toujours (règle 16).
 - **Les textes d'entrée** : deux des trois changent de tension, pour aller sur trois des quatre grandes ; les deux actuels deviennent des textes du jour. Restent tenus : trois tensions différentes et au moins un rejet (règle 15, C19, D-028), un seul trio pour tous les cercles (D-065, point 2). Back-end mettra à jour `jeu/textes/FORMAT.md`, dont la justification de C24 (« huit tensions qui circulent à parts égales ») contredit `docs/etape-6/regles.md`, section 5 (tensions « tirées au hasard ») : elle est à corriger avec B1.
+- **Les garde-fous de la campagne** (partie 7), arbitrages de l'équipe à ratifier, aucune décision modifiée. Le garde-fou 2 touche D-044 point 3 (équilibre recalculé), D-073 point 8, D-028 et la règle 20 (remplacement avant le service) ; un échange en cours de test suit D-054. Le garde-fou 4 complète les textes de D-061.
 - **`docs/projet.md`, §8** (« textes récents », « pas de textes trop anciens ») : le §8 ne fixe aucune durée, et sa lecture s'étend. Le plan vous avait annoncé « 12 à 18 mois » (`docs/etape-6/plan-jeu-entier.md`), déjà porté à 24 mois pour quelques cases par D-073 (arbitrage de l'équipe, pas encore ratifié).
 
 **Inchangées :** E9 et E11 (D-030), D-028, D-034, D-041, D-044 (point 3), D-052 (seuil de 8, barre de 60), D-053 (point 2), D-062, D-065 (point 2), D-072, D-073 (points 5, 7, 8 et 9), les quatre groupes par texte du §8, les lignes rouges du §9. Le contrôle de l'égalité entre groupes (C22) garde sa règle : s'il échoue, la question vous revient.
@@ -202,11 +203,24 @@ La campagne présidentielle n'est pas une question de ce document : elle ne dép
 - **Le contrôle des formes**, qui veille à ce qu'une forme n'annonce jamais le vote, l'objet du vote compris (D-041 ; D-073, point 9), a obligé à déplacer deux textes écrits plus loin dans le calendrier, sans perte. Il limite aussi la place des textes entiers dans le lot.
 - **Le texte écrit qui avait près de deux ans a été retiré depuis** (il recoupait un essai). Aucun texte écrit n'a aujourd'hui plus de 18 mois.
 - **Le gain de B1 est l'estimation la plus fragile.** Il dépend de la profondeur du stock sur les quatre grandes tensions, que nous n'avons pas encore lue. Les plafonds par commission (C25) et par orateur (D-073, point 8) peuvent le réduire.
-- **La campagne présidentielle, quelle que soit la voie.**
-  - Le plan prévoyait une fin de test vers mars 2027. Avec l'estimation de D-072 (amis de mi-février à fin mars), le test irait plutôt jusqu'en avril ou mai, en pleine campagne.
-  - Ce serait un jeu politique servi pendant la campagne, textes anciens compris, avec des députés nommés à 18h qui peuvent être en campagne.
-  - `docs/projet.md` §11.4 range la période électorale parmi les points juridiques ouverts, bloquants avant le lancement public, pas pour un test entre amis. D-044 (point 4) la prévoyait à la relecture d'avant l'ouverture, suspendue pour le test par D-056.
-  - Juridique (qui n'est pas avocat) dira, avant l'arrivée de vos amis, ce que cela change. Ce document ne tranche pas le fond.
+- **La campagne présidentielle, quelle que soit la voie** (avis de Juridique : `docs/etape-6/rapports/periode-electorale-juridique.md`).
+  - Le plan prévoyait une fin de test vers mars 2027. Avec l'estimation de D-072 (amis de mi-février à fin mars), le test irait plutôt jusqu'en avril ou mai, en pleine campagne. Les deux tours sont annoncés pour le 18 avril et le 2 mai 2027 ; ces dates peuvent encore bouger.
+  - **Conclusion de Juridique : pour un test privé de 20 à 30 personnes, la campagne ne crée aucune obligation nouvelle.** Ni les règles du temps de parole, ni celles de la propagande, ni la loi sur les sondages ne visent un tel jeu ; « l'avis du cercle » n'est pas un sondage. Le RGPD s'applique comme avant.
+  - **Le vrai risque est d'image.** Le dépôt est public (D-070), le lien TestFlight peut circuler, et une capture peut sortir d'un cercle.
+  - **Ses limites, dites par lui.** Juridique n'est pas avocat. Il n'a pu ouvrir aucune source officielle depuis cette session : les textes de loi sont cités de mémoire, les faits récents d'après des résumés. Un lien TestFlight public et un dépôt public affaiblissent l'argument du cercle privé ; seul un avocat peut trancher. La relecture par un avocat, « période électorale comprise », reste due avant toute ouverture publique (D-044, point 4, suspendue pour le test par D-056 ; `docs/projet.md`, §11.4).
+  - **Quatre garde-fous gratuits, retenus par l'équipe** (arbitrages au titre de D-062 point 5, à ratifier ; ce n'est pas une question) :
+    1. aucun texte sur le programme d'un candidat ;
+    2. aucune raison ni aucun texte attribué à un candidat officiel, de la publication de la liste (attendue vers la mi-mars 2027) au second tour : la raison passe à un député du même groupe. Les soutiens d'un candidat ne sont pas exclus : presque tous les députés en seront ;
+    3. les deux week-ends de vote, des textes éloignés des thèmes de la campagne, sans suspendre le jeu ;
+    4. la discrétion : aucune communication publique sur le jeu avant le second tour, et une consigne aux testeurs (« test privé, ne partage aucune capture hors de ton cercle »), à écrire par UX.
+  - **Ce que coûte le garde-fou 2.**
+    - Dans les 22 textes écrits, une seule raison sur 88 vient d'un député qui pourrait être candidat, d'après une liste de candidats possibles que nous avons faite nous-mêmes, sans valeur officielle. Aucun de ces textes n'a un tel député pour auteur.
+    - Rapporté au lot entier, cela fait 1 à 5 raisons, dont la moitié environ tomberait entre la mi-mars et le second tour.
+    - Nous les éviterons en construisant le calendrier, en plaçant ces textes hors de cette période. Sinon, la raison passe à un député du même groupe, dans le même débat.
+    - Coût : 0 à 2 textes à réécrire ou à remplacer.
+    - L'égalité entre groupes (D-044, point 3) se recalcule. Avec un député du même groupe, les comptes ne bougent pas. S'il faut changer de groupe, faute d'un autre orateur du même groupe, une raison sur environ 250 change de groupe : l'équilibre n'en est presque pas touché.
+    - Le plafond par député (D-073, point 8) vaut aussi pour le remplaçant. Un échange en cours de test suit D-054 : votre feu vert la veille, jamais de 15h à 19h ni le dimanche.
+  - **Les garde-fous 1, 3 et 4 ne coûtent aucun texte.** Les deux premiers jouent sur le choix et l'ordre des textes. Les dates restent un simple réglage, puisqu'elles peuvent changer.
 - **Le calendrier de l'Assemblée en 2027 est une hypothèse.** Le fait sur 2022 a été vérifié dans la presse parlementaire (LCP ; Public Sénat : https://www.publicsenat.fr/actualites/politique/fin-de-la-session-parlementaire-demandez-le-programme-191692).
 - **Le portrait en huit semaines : la simulation de Game design** (`docs/etape-6/rapports/portrait-huit-semaines.md`, faite avec le moteur du jeu, sur des joueurs inventés).
   - Avec un lot réparti presque à parts égales, seuls 18 % des joueurs réguliers verraient un curseur net en huit semaines, et le premier arriverait la dernière semaine.
