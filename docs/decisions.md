@@ -603,6 +603,13 @@ Le porteur reprend après une pause : « L'objectif est d'avoir l'application su
 
 Piste annoncée au porteur, à chiffrer et relire par l'équipe avant de la lui présenter : faire entrer les amis dès la fin de l'étape 2, avec le cœur du jeu, puis livrer le reste par mises à jour pendant le test (gain estimé : 2 à 3 semaines).
 
+### D-071 — Les meilleurs modèles partout où ils servent la qualité · Décidé (20 décembre 2026)
+
+Le porteur : « N'hésite pas à utiliser les meilleurs modèles pour avoir quelque chose qui fonctionne ! » **Modifie D-036** (économie de jetons), dont la répartition ne vaut plus :
+- **La rédaction, la conception et le code** sont faits par le modèle de la session principale, Claude Opus 5.5.
+- **Toutes les relectures et vérifications** passent sur Claude Fable 5.1, le plus capable, différent du modèle des auteurs : le Vérificateur (inchangé), Cohérence, la vérification de fidélité des fiches (inchangée), les annotations à l'aveugle et le relevé des votes en double. D-001 est tenu : le Vérificateur ne tourne pas sur le modèle de la session principale.
+- **Le mécanique** (comptes, comparaisons, contrôles de forme) reste aux scripts : c'est plus sûr qu'un agent.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
