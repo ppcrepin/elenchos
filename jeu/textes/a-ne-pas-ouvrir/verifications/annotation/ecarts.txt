@@ -1,0 +1,8 @@
+70 éléments comparés ; 7 écarts
+- T04 r4 : valeur 0 au lieu de aucun
+- T02 r4 : valeur 0 au lieu de aucun
+- T08 r4 : valeur 1 au lieu de aucun
+- T11 r4 : valeur 0 au lieu de aucun
+- T08 r2 : valeur 0 au lieu de aucun
+- T07 r1 : valeur aucun au lieu de 1
+- T07 r4 : valeur 0 au lieu de aucun
