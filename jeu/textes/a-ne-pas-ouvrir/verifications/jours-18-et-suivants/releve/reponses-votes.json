@@ -1,0 +1,204 @@
+{
+ "3061": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-10-23",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Marie-Charlotte Garin",
+   "groupe": "Écologiste et Social",
+   "depot": "2025-01-21"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Lise Magnier": {
+    "vote": "pour",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Sophie Blanc": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   },
+   "Sophie Ricourt Vaginay": {
+    "vote": "contre",
+    "groupe": "Union des droites pour la République"
+   },
+   "Émilie Bonnivard": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   }
+  }
+ },
+ "10429": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-12-15",
+  "suite": null,
+  "auteur": {
+   "type": "senateur",
+   "nom": "Olivier Rietmann",
+   "groupe": "Les Républicains",
+   "depot": "2026-01-29"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Eva Sas": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   },
+   "Isabelle Rauch": {
+    "vote": "pour",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Océane Godard": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Valérie Létard": {
+    "vote": "pour",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   }
+  }
+ },
+ "1303": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "definitif",
+  "date": "2025-04-07",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Élodie Jacquier-Laforge",
+   "groupe": "Mouvement Démocrate (MoDem) et Démocrates apparentés",
+   "depot": "2021-10-19"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Hervé Saulignac": {
+    "vote": "pour",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Jean-Pierre Bataille": {
+    "vote": "contre",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   },
+   "Marc Fesneau": {
+    "vote": "pour",
+    "groupe": "Les Démocrates"
+   },
+   "Michel Guiniot": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   }
+  }
+ },
+ "5287": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-02-02",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Jean-François Coulomme",
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-01-29"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Agnès Firmin Le Bodo": {
+    "vote": "contre",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Cyrielle Chatelain": {
+    "vote": "pour",
+    "groupe": "Écologiste et Social"
+   },
+   "Hervé Saulignac": {
+    "vote": "pour",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Olivier Fayssat": {
+    "vote": "contre",
+    "groupe": "Union des droites pour la République"
+   }
+  }
+ },
+ "8322": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-07-16",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Fatiha Keloua Hachi",
+   "groupe": "Socialistes et apparentés",
+   "depot": "2026-07-08"
+  },
+  "commission": "commission spéciale chargée d’examiner le projet de loi relatif à la protection des enfants",
+  "orateurs": {
+   "Charlotte Parmentier-Lecocq": {
+    "vote": "contre",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Ersilia Soudais": {
+    "vote": "pour",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Fatiha Keloua Hachi": {
+    "vote": "pour",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Perrine Goulet": {
+    "vote": "contre",
+    "groupe": "Les Démocrates"
+   }
+  }
+ },
+ "sources": {
+  "conventions": [
+   "Conventions : étape et auteur = ceux de l'objet mis aux voix (amendement : premier signataire, date de dépôt de l'amendement ; étape « aucune » s'il est rejeté ou si le texte n'a jamais été transmis) ; suite = sort du texte entier le jour même.",
+   "Commission : libellé d'édition de l'organe (acteurs et organes), sans « de la », première lettre en minuscule ; libellé complet de l'organe rappelé dans les sources de chaque scrutin.",
+   "Groupes : libellé de l'organe « groupe politique » dont le mandat de l'intéressé couvre la date (mandats datés du fichier acteur), recoupé avec le groupe sous lequel son nom figure sur la page publique du scrutin.",
+   "Votes des orateurs : ventilation nominative du fichier du scrutin (VTANR5L17V<numéro>.json), recoupée avec la page https://www.assemblee-nationale.fr/dyn/17/scrutins/<numéro> ; aucune mise au point ne concerne un orateur nommé."
+  ],
+  "3061": [
+   "Objet, issue, date : fichier du scrutin VTANR5L17V3061 (ensemble de la proposition de loi, texte de la commission mixte paritaire ; 155 pour, 31 contre ; adopté ; 23 octobre 2025) et page publique du scrutin.",
+   "Étape : dossier DLR5L17N51349 : CMP-DEBATS-AN-DEC du 2025-10-23 (ce scrutin), puis CMP-DEBATS-SN-DEC du 2025-10-29 (adoption par le Sénat), promulgation le 2025-11-06. Après ce vote, le Sénat devait encore voter : navette.",
+   "Auteur : dossier DLR5L17N51349, initiateurs PA795010 (Marie-Charlotte Garin, citée en premier) et PA721426 (Véronique Riotton, Ensemble pour la République) ; dépôt AN1-DEPOT du 2025-01-21 (texte n° 842) ; groupe au dépôt : fichier acteur PA795010, Écologiste et Social depuis le 2024-07-19. Le texte a deux auteures ; première nommée retenue.",
+   "Commission : AN1-COM-FOND-SAISIE, organe PO59051 « Commission des lois constitutionnelles, de la législation et de l'administration générale de la République ».",
+   "Sophie Ricourt Vaginay : groupe Union des droites pour la République, mandat de groupe depuis le 2025-09-05 (fichier acteur PA840657)."
+  ],
+  "10429": [
+   "Objet, issue, date : fichier du scrutin VTANR5L17V10429 (ensemble de la proposition de loi, texte de la commission mixte paritaire ; scrutin public solennel ; 325 pour, 159 contre ; adopté ; 15 décembre 2026) et page publique du scrutin.",
+   "Étape : NON CONFIRMÉE PAR UNE SECONDE SOURCE. Dossier DLR5L17N53699 (open data du 20 décembre 2026) : accord de la CMP, rapports du 2026-12-08, discussion à l'Assemblée le 2026-12-15, aucune décision du Sénat sur le texte de la CMP enregistrée ; compte rendu CRSANR5L17S2027O1N101 : le ministre demande de « permettre l'adoption définitive du texte », et l'Assemblée adopte le texte de la CMP « modifié par l'amendement adopté par l'Assemblée » (amendement n° 1 de la rapporteure). Le Sénat devait donc encore voter : navette. Le site du Sénat n'a pas pu être consulté (hôte non autorisé) : date du vote du Sénat non relevée.",
+   "Auteur : texte d'origine sénatoriale ; dossier DLR5L17N53699, initiateurs PA775276 (Olivier Rietmann, cité en premier), PA267340 (Mathieu Darnaud), PA736211 (Christine Lavarde) ; SN1-DEPOT du 2026-01-29 ; groupe au dépôt : fichier acteur PA775276, groupe sénatorial « Les Républicains ». Le type « senateur » n'est pas prévu par le format (gouvernement ou depute) : à trancher.",
+   "Commission saisie au fond à l'Assemblée : AN1-COM-FOND-SAISIE du 2026-04-07, organe PO420120 « Commission des affaires sociales ».",
+   "Valérie Létard : groupe Libertés, Indépendants, Outre-mer et Territoires, mandat de groupe depuis le 2025-11-08 (fichier acteur PA227089)."
+  ],
+  "1303": [
+   "Objet, issue, date : fichier du scrutin VTANR5L17V1303 (ensemble de la proposition de loi, deuxième lecture ; scrutin public solennel ; 206 pour, 181 contre, 25 abstentions ; adopté ; 7 avril 2025) et page publique du scrutin.",
+   "Étape : dossier DLR5L15N43846 (ouvert sous la 15e législature) : AN2-DEBATS-DEC du 2025-04-07 « adoptée sans modification », référence de vote VTANR5L17V1303 ; puis Conseil constitutionnel et promulgation le 2025-05-21. Vote définitif du Parlement.",
+   "Auteur : dossier DLR5L15N43846, initiateur PA719874 Élodie Jacquier-Laforge, AN1-DEPOT du 2021-10-19 (texte n° 4587, 15e législature) ; groupe au dépôt : fichier acteur, « Mouvement Démocrate (MoDem) et Démocrates apparentés » (mandat du 2020-09-24 au 2022-06-21). Attention : le dossier DLR5L17N50578, de même intitulé, est celui d'une proposition sénatoriale distincte restée au dépôt ; le scrutin se rattache bien à DLR5L15N43846.",
+   "Commission : AN2-COM-FOND-SAISIE du 2025-03-12, organe PO59051 « Commission des lois constitutionnelles, de la législation et de l'administration générale de la République »."
+  ],
+  "5287": [
+   "Objet, issue, date : fichier du scrutin VTANR5L17V5287 (amendement n° 1 de M. Coulomme et identiques, suppression de l'article premier, première lecture ; 30 pour, 83 contre ; rejeté ; 2 février 2026) et page publique du scrutin.",
+   "Auteur et dépôt : amendement AMANR5L17PO838901BTC2400P0D1N000001 (dossier DLR5L17N51720) : premier signataire Jean-François Coulomme, groupe PO845413 La France insoumise - Nouveau Front Populaire, déposé le 2026-01-29, sort « Rejeté » le 2026-02-02.",
+   "Étape et suite : amendement rejeté, étape « aucune » ; le texte entier est adopté plus tard (AN1-DEBATS-DEC du 2026-02-16) : suite nulle.",
+   "Commission : AN1-COM-FOND-SAISIE, organe PO59051 « Commission des lois constitutionnelles, de la législation et de l'administration générale de la République ».",
+   "Olivier Fayssat : groupe Union des droites pour la République, mandat de groupe depuis le 2025-09-05 (fichier acteur PA840773)."
+  ],
+  "8322": [
+   "Objet, issue, date : fichier du scrutin VTANR5L17V8322 (amendement n° 181 de Mme Keloua Hachi et identique, suppression de l'article 2 du projet de loi, première lecture ; 60 pour, 59 contre, 32 abstentions ; adopté ; 16 juillet 2026) et page publique du scrutin.",
+   "Auteur et dépôt : amendement AMANR5L17PO838901BTC3018P0D1N000181 (dossier DLR5L17N54372) : première signataire Fatiha Keloua Hachi, groupe PO845419 Socialistes et apparentés, déposé le 2026-07-08, sort « Adopté » le 2026-07-16. Son mandat dans ce groupe court jusqu'au 2026-11-16 : elle en est membre au dépôt comme le jour du scrutin.",
+   "Étape et suite : amendement adopté ; le texte entier est adopté le 2026-07-21 (AN1-DEBATS-DEC) et déposé au Sénat le 2026-07-22 : navette ; rien n'arrive au texte entier le 16 juillet : suite nulle.",
+   "Commission : AN1-COM-FOND-SAISIE du 2026-05-27, organe PO883517 « Commission spéciale chargée d’examiner le projet de loi relatif à la protection des enfants » (apostrophe typographique, comme dans l'organe).",
+   "Charlotte Parmentier-Lecocq : groupe Horizons & Indépendants, mandat de groupe depuis le 2026-03-28 (fichier acteur PA720480)."
+  ]
+ }
+}

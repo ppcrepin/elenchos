@@ -1,0 +1,2 @@
+25 éléments comparés ; 1 écarts
+- T22 r4 : valeur 0 au lieu de aucun

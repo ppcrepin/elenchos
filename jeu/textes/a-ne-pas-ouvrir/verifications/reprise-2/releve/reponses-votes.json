@@ -1,0 +1,87 @@
+{
+ "3261": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "aucune",
+  "date": "2025-10-30",
+  "suite": "texte_retire",
+  "auteur": {
+   "type": "depute",
+   "nom": "Paul Christophle",
+   "groupe": "Socialistes et apparentés",
+   "depot": "2025-10-22"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Elsa Faucillon": {
+    "vote": "pour",
+    "groupe": "Gauche Démocrate et Républicaine"
+   },
+   "Jean-Pierre Vigier": {
+    "vote": "contre",
+    "groupe": "Droite Républicaine"
+   },
+   "Marine Le Pen": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   },
+   "Richard Ramos": {
+    "vote": "pour",
+    "groupe": "Les Démocrates"
+   }
+  }
+ },
+ "7438": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-06-22",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Patrick Hetzel",
+   "groupe": "Droite Républicaine",
+   "depot": "2026-06-11"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Dominique Potier": {
+    "vote": "pour",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Lisette Pollet": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   },
+   "Mathilde Feld": {
+    "vote": "contre",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Sandrine Rousseau": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   }
+  }
+ },
+ "sources": {
+  "conventions": [
+   "Conventions : étape et auteur = ceux de l'objet mis aux voix (amendement : premier signataire, date de dépôt de l'amendement ; étape « aucune » s'il est rejeté ou si le texte n'a jamais été transmis) ; suite = sort du texte entier le jour même.",
+   "Commission : libellé d'édition de l'organe (acteurs et organes), sans « de la », première lettre en minuscule ; libellé complet de l'organe rappelé dans les sources de chaque scrutin.",
+   "Groupes : libellé de l'organe « groupe politique » dont le mandat de l'intéressé couvre la date (mandats datés du fichier acteur), recoupé avec le groupe sous lequel son nom figure sur la page publique du scrutin.",
+   "Votes des orateurs : ventilation nominative du fichier du scrutin (VTANR5L17V<numéro>.json), recoupée avec la page https://www.assemblee-nationale.fr/dyn/17/scrutins/<numéro> ; aucune mise au point ne concerne un orateur nommé."
+  ],
+  "3261": [
+   "Objet, issue, date : fichier du scrutin VTANR5L17V3261 (amendement de suppression n° 2 de M. Christophle et identiques, article unique, première lecture ; 209 pour, 169 contre ; adopté ; 30 octobre 2025) et page publique du scrutin.",
+   "Auteur et dépôt : amendement AMANR5L17PO838901B1839P0D1N000002 (open data amendements, dossier DLR5L17N52801) : premier signataire Paul Christophle, groupe PO845419 Socialistes et apparentés, déposé le 2025-10-22 ; compte rendu CRSANR5L17S2026O1N022 : « La parole est à M. Paul Christophle, pour soutenir l'amendement n° 2 ».",
+   "Étape et suite : même compte rendu, après le scrutin : l'article unique est supprimé, puis « Il est pris acte du retrait de la proposition de loi par son auteure en application de l'article 84, alinéa 2, du règlement » ; dossier DLR5L17N52801 : acte AN1-RTRINI « Retrait d'une initiative » du 2025-10-30. Texte jamais transmis au Sénat : étape « aucune ».",
+   "Commission : dossier DLR5L17N52801, AN1-COM-FOND-SAISIE, organe PO59051 « Commission des lois constitutionnelles, de la législation et de l'administration générale de la République »."
+  ],
+  "7438": [
+   "Objet, issue, date : fichier du scrutin VTANR5L17V7438 (suppression de l'article 2, nouvelle lecture ; 78 pour, 103 contre ; rejeté ; 22 juin 2026) et page publique du scrutin.",
+   "Auteur : ÉCART AVEC L'INTITULÉ DU SCRUTIN. L'intitulé dit « amendement n° 18 de M. Bentz ». Or l'amendement n° 18 (AMANR5L17PO838901BTC2915P0D1N000018, dossier DLR5L17N51670) a pour premier signataire Patrick Hetzel (groupe PO845425 Droite Républicaine), déposé le 2026-06-11 ; l'amendement de suppression de M. Bentz est le n° 94 (identique, même discussion, déposé le 2026-06-11). Le compte rendu CRSANR5L17S2026O1N278 dit : « La parole est à M. Patrick Hetzel, pour soutenir l'amendement n° 18 », et le n° 94 y est soutenu par Mme Dogor-Such ; la page publique https://www.assemblee-nationale.fr/dyn/17/amendements/2915/AN/18 dit « Déposé le jeudi 11 juin 2026 … Déposé par : M. Patrick Hetzel ». Open data et compte rendu s'accordent : Hetzel retenu.",
+   "Groupe de l'auteur au dépôt : fichier acteur PA608416, mandat de groupe Droite Républicaine depuis le 2025-01-25.",
+   "Étape et suite : amendement rejeté, étape « aucune » ; le texte entier poursuit son examen (adopté en nouvelle lecture le 2026-06-30, dossier DLR5L17N51670) : suite nulle.",
+   "Commission : dossier DLR5L17N51670, ANNLEC-COM-FOND-SAISIE, organe PO420120 « Commission des affaires sociales »."
+  ]
+ }
+}

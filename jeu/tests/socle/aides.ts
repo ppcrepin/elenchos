@@ -18,6 +18,7 @@ import { verifierTemoinDesCles } from '../../src/base/temoin.ts';
 import { pseudoComparaison } from '../../src/regles/cercle.ts';
 import type { ModeRoles } from '../../src/serveur/config.ts';
 import { chiffrerPourquoi, chiffrerReponse, type ReponseClaire } from '../../src/serveur/crypto.ts';
+import { lotInvente } from '../../outils/lot-invente.ts';
 
 export const PROPRIETAIRE_DE_TEST = 'elenchos_test_proprietaire';
 export const CLE_REPONSES_TEST = randomBytes(32);
@@ -108,10 +109,17 @@ export async function contenuPublic(base: BaseDeTest): Promise<void> {
     ['T01', 'entree', 'S'], ['T02', 'entree', 'EM'], ['T03', 'entree', 'P'],
     ['T04', 'jour', 'SR'], ['T05', 'jour', 'T'], ['T06', 'jour', 'SO'],
   ];
+  // Le contenu de chaque texte : celui du lot inventé (outils/lot-invente.ts), complet, pour que les écrans qui montrent
+  // un texte (Aujourd'hui, la révélation, la fiche) le lisent comme un vrai ; le titre reste « Texte T04 » (ajout de 2-7 :
+  // dès que la ligne de la révélation existe, `GET /api/aujourdhui` est montée et lit ces textes).
+  const lot = lotInvente({ jours: 3, reserves: 0 });
   for (const [id, role, tension] of textes) {
+    const t = lot.textes.find((x) => x.id === id);
+    if (!t) throw new Error(`lot inventé : ${id} manque`);
+    const { id: _i, role: _r, tension: _t, sens: _s, empreinte: _e, erratum: _er, ...contenu } = t;
     await p.query(
       `INSERT INTO texte (id, role, tension, sens, contenu, empreinte) VALUES ($1, $2, $3, 0, $4, $5) ON CONFLICT DO NOTHING`,
-      [id, role, tension, JSON.stringify({ titre: `Texte ${id}` }), empreinteDe(id)]);
+      [id, role, tension, JSON.stringify({ ...contenu, titre: `Texte ${id}`, ordreRaisons: ['r1', 'r2', 'r3', 'r4'] }), empreinteDe(id)]);
   }
   for (const [jour, texte] of [[JOURS.lundi, 'T04'], [JOURS.mardi, 'T05'], [JOURS.mercredi, 'T06']]) {
     await p.query('INSERT INTO calendrier (jour, texte_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [jour, texte]);
