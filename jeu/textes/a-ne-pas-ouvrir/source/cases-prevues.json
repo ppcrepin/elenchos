@@ -91,17 +91,6 @@
    "confiance": "moyenne"
   },
   {
-   "scrutin": 8696,
-   "tension": "SO",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "commission des affaires étrangères",
-   "sujet": "Convention d'extradition (article unique)",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
    "scrutin": 5412,
    "tension": "EP",
    "sens": 0,
@@ -135,17 +124,6 @@
    "confiance": "basse"
   },
   {
-   "scrutin": 8421,
-   "tension": "L",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "commission du développement durable et de l'aménagement du territoire",
-   "sujet": "Montagne vivante (ensemble)",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
    "scrutin": 5428,
    "tension": "L",
    "sens": 0,
@@ -155,17 +133,6 @@
    "supprimer": false,
    "etat": "candidat, à lire",
    "confiance": "moyenne"
-  },
-  {
-   "scrutin": 10401,
-   "tension": "L",
-   "sens": 1,
-   "issue": "rejete",
-   "commission": "commission des lois",
-   "sujet": "Supprimer le pouvoir de dérogation du préfet (État local) ; sens à confirmer",
-   "supprimer": true,
-   "etat": "candidat, à lire",
-   "confiance": "basse"
   },
   {
    "scrutin": null,
@@ -223,17 +190,6 @@
    "confiance": "basse"
   },
   {
-   "scrutin": 7001,
-   "tension": "T",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "commission des lois",
-   "sujet": "Abrogation du « code noir » : article 2 ; passage à relier à la main",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "basse"
-  },
-  {
    "scrutin": null,
    "tension": "S",
    "sens": 0,
@@ -250,8 +206,8 @@
    "sens": 0,
    "issue": "adopte",
    "commission": "à déterminer (remplacement B)",
-   "sujet": "À remplacer (recoupement, ancien jour 46)",
-   "supprimer": false,
+   "sujet": "À remplacer (recoupement, ancien jour 46) ; un amendement de suppression adopté (C21)",
+   "supprimer": true,
    "etat": "à remplacer",
    "confiance": "basse"
   },
@@ -306,17 +262,6 @@
    "issue": "rejete",
    "commission": "à déterminer (remplacement H)",
    "sujet": "À remplacer (9049 écarté : discussion commune mêlée, pas d attendue « contre »)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse"
-  },
-  {
-   "scrutin": null,
-   "tension": "S",
-   "sens": 1,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement I)",
-   "sujet": "À remplacer (5850 écarté : la mesure réelle diffère du résumé possible)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse"
@@ -427,6 +372,50 @@
    "issue": "adopte",
    "commission": "à déterminer (remplacement V)",
    "sujet": "À remplacer (case ajoutée : 3061 pris pour le jour 12)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "SO",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement W)",
+   "sujet": "À remplacer (8696 écarté : convention avec un pays précis, tension illisible)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "T",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement X)",
+   "sujet": "À remplacer (7001 écarté : article qui demande un rapport)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "L",
+   "sens": 1,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement Y)",
+   "supprimer": true,
+   "sujet": "À remplacer (10401 écarté : les deux côtés invoquent la décision locale) ; amendement de suppression rejeté",
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "L",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement Z)",
+   "sujet": "À remplacer (8421 écarté : aucune raison « décision nationale »)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse"

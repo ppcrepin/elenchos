@@ -180,8 +180,14 @@ async function lireJournee(c: pg.ClientBase, cle: Buffer, joueur: string, mainte
       `SELECT id, manche_id AS manche, ordre, auteur_membre_id AS auteur, qui_et_pourquoi AS cachee, visage_membre_id AS visage,
               pourquoi, passee, videe_par_depart AS videe, verdict
          FROM carte WHERE manche_id = ANY ($1::uuid[]) ORDER BY ordre`, [lues.map((m) => m.id)])).rows;
+    // Une carte dont la réponse n'est plus là (son auteur l'a effacée sans quitter le cercle) sort de la manche, comme au
+    // départ de son auteur (règle 4) : elle ne bloque jamais la manche des autres.
+    const joueurDe = new Map(membres.map((m) => [m.membre, m.joueur]));
     for (const m of lues) {
-      manches.set(m.cercle, { id: m.id, cercle: m.cercle, validee: m.validee, cartes: cartes.filter((k) => k.manche === m.id) });
+      manches.set(m.cercle, {
+        id: m.id, cercle: m.cercle, validee: m.validee,
+        cartes: cartes.filter((k) => k.manche === m.id && reponses.has(joueurDe.get(k.auteur) ?? '')),
+      });
     }
   }
   return { jour, D, moi: joueur, texte, moteur: texte === null ? null : texteMoteur(texte), cercles, reponses, manches };

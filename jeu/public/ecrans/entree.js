@@ -1,18 +1,646 @@
 // @ts-check
-// Les écrans du lien, de la carte et du défi : 1.2 à 1.7, N5, N12, N13, N15 (premier moment), N16, 5.14 (CONTRAT.md,
-// 2.2 à 2.4). Travail 2-2 : seul auteur de ce fichier pendant l'étape 2. Chaque écran ci-dessous tient la place de
-// l'écran à construire (`provisoire`) ; 2-2 le remplace par le sien, sans toucher à ecrans.js.
-// Les mots : textes/entree.js. Les blocs : composants.js. Le lien reçu : `Choix` « lien » (ecran.js, `jetonDuLien`).
+// Les écrans du lien, de la carte et du défi : 1.2 à 1.7, N5, N12, N13, N15 (premier moment), N16, 5.14, et le défi
+// d'un joueur déjà inscrit (règle 15) jusqu'à son bilan (CONTRAT.md, 2.2 à 2.4). Travail 2-2 : seul auteur de ce fichier
+// pendant l'étape 2. Les mots : textes/entree.js. Les blocs : composants.js.
+//
+// Le parcours d'un invité, d'un écran à l'autre (maquettes 1.2 à 1.7, D-014) :
+//   lien (`POST /api/lien`) → 1.2, le premier texte → au premier toucher sur une position, la carte (1.3, N5) →
+//   « J'accepte » (`POST /api/accord`) : la session provisoire rangée dans le trousseau, le lien rendu à l'application,
+//   puis retour au texte, la position déjà choisie → 1.4, la raison → 1.5, « Et Thomas ? » → `POST /api/entree/repondre`
+//   (la réponse et le pari ensemble) → 1.6, la révélation immédiate → « Texte suivant » (`GET /api/entree`) … → après le
+//   troisième, le bilan (1.7 ; N16 pour le créateur, sans pari), puis le compte (1.8, travail 2-3).
+// Un joueur déjà inscrit (règle 15) : ni carte ni compte ; sa réponse reprise a son écran (mots-etape2.md, 4 b), puis
+// « Et Thomas ? » ; le jeton du lien part avec sa première réponse (`EnvoiReponseEntree.jeton`) ; son bilan mène à
+// Rejoindre (2-3).
+//
+// Ce que ce module garde, dans la mémoire du script seulement, le temps du défi (P-11) : le jeton du lien en cours
+// d'ouverture (jusqu'à l'accord, ou jusqu'au bout du défi d'un joueur inscrit), ce que le serveur en a dit, le texte à
+// l'écran, la position, la raison et le pari choisis mais pas encore envoyés, la dernière révélation, le bilan.
+//
+// Ce que d'autres écrans prennent ici : `ouvrirLeDefi(g)`, pour la ligne « Défi de {pseudo} à finir › » d'Aujourd'hui
+// (2-3), qui reprend le défi d'un joueur inscrit ; `oublierLeDefi()`, quand le compte est créé ou le cercle rejoint.
+// Ce qui attend 2-3 (`provisoire` ci-dessous) : l'écran du compte (1.8), après « Créer mon compte » ; Rejoindre, après
+// « Continuer » du bilan d'un joueur inscrit. Ce qui attend 2-9 : « Qui, durée, droits » (N6) dans l'application.
 
+import {
+  avis, band, banner, btn1, btn2, curseur, ecran, feuille, h, label, lien, lignes, nomPosition, p, positions, q, raisonCitee, raisons,
+  retour, rule, small, t, visage, visages,
+} from '../composants.js';
+import { TEXTES } from '../textes.js';
+import { remplir } from '../typo.js';
 import { provisoire } from './socle.js';
 
 /** @typedef {import('./type.js').Ecran} Ecran */
+/** @typedef {import('./type.js').Vue} Vue */
+/** @typedef {import('./type.js').Gestes} Gestes */
+/** @typedef {import('../../src/contrat.ts').BilanEntree} BilanEntree */
+/** @typedef {import('../../src/contrat.ts').CarteAccord} CarteAccord */
+/** @typedef {import('../../src/contrat.ts').ChoixRaison} ChoixRaison */
+/** @typedef {import('../../src/contrat.ts').CodeErreur} CodeErreur */
+/** @typedef {import('../../src/contrat.ts').LienOuvert} LienOuvert */
+/** @typedef {import('../../src/contrat.ts').ModeEntree} ModeEntree */
+/** @typedef {import('../../src/contrat.ts').Position} Position */
+/** @typedef {import('../../src/contrat.ts').ReponseAffichee} ReponseAffichee */
+/** @typedef {import('../../src/contrat.ts').RevelationEntree} RevelationEntree */
+/** @typedef {import('../../src/contrat.ts').TexteARepondre} TexteARepondre */
+/** @typedef {import('../../src/contrat.ts').Visage} Visage */
+
+const { commun: C, entree: E } = TEXTES;
+
+/**
+ * Le texte du défi à l'écran.
+ * @typedef {{
+ *   mode: ModeEntree, invitant: Visage | null, rang: 1 | 2 | 3, texte: TexteARepondre, reprise: ReponseAffichee | null,
+ *   inscrit: boolean, depuisLien: boolean, jeton: string | null,
+ * }} TexteDuDefi
+ *   `inscrit` : un joueur qui a déjà un compte (règle 15) ; `depuisLien` : le premier texte, servi par `POST /api/lien` ;
+ *   `jeton` : le jeton du lien, à envoyer avec la première réponse d'un joueur inscrit, null ensuite.
+ */
+/** Une issue du lien qui n'ouvre pas de défi (N12, N13, N15, 5.14). @typedef {Exclude<LienOuvert, { etat: 'ouvert' } | { etat: 'entree_en_cours' }>} Issue */
+/** @typedef {'texte' | 'carte' | 'refus' | 'raison' | 'pari' | 'revele' | 'bilan' | 'suite'} Etape */
+
+const memoire = {
+  /** Le jeton du lien que ce module a ouvert. @type {string | null} */
+  jeton: null,
+  /** @type {'a_charger' | 'charge' | 'injoignable'} */
+  etatLien: 'a_charger',
+  /** Une issue du lien à montrer (à l'ouverture, ou quand le lien a servi à un autre entre-temps). @type {Issue | { etat: 'createur_inscrit' } | null} */
+  issue: null,
+  /** @type {TexteDuDefi | null} */
+  texte: null,
+  /** @type {Etape} */
+  etape: 'texte',
+  /** @type {CarteAccord | null} */
+  carte: null,
+  /** La feuille « Qui, durée, droits » est ouverte. */
+  droits: false,
+  /** La carte vient d'être acceptée sur cet appareil. */
+  accordFait: false,
+  /** @type {Position | null} */
+  position: null,
+  /** @type {ChoixRaison | null} */
+  raison: null,
+  /** @type {Position | null} */
+  pari: null,
+  /** @type {RevelationEntree | null} */
+  revele: null,
+  /** @type {BilanEntree | null} */
+  bilan: null,
+  /** Le bandeau « Un défi à la fois », à montrer une fois sur le défi repris. */
+  unDefi: false,
+  /** @type {string | null} */
+  avis: null,
+  /** Un geste de ce module est en cours : ses boutons attendent. */
+  occupe: false,
+};
+
+/** Tout oublier : un nouveau lien, un défi fini (le compte créé, le cercle rejoint : 2-3), un refus. */
+export function oublierLeDefi() {
+  Object.assign(memoire, {
+    jeton: null, etatLien: 'a_charger', issue: null, texte: null, etape: 'texte', carte: null, droits: false, accordFait: false,
+    position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false,
+  });
+}
+
+/** Le titre de l'écran reçoit le focus, et VoiceOver le lit, à chaque changement d'écran dans ce module (app.js ne le
+ *  fait qu'au changement de choix). */
+function focaliserTitre() {
+  requestAnimationFrame(() => {
+    const e = document.querySelector('section.ecran h1, section.ecran h2');
+    if (e instanceof HTMLElement) e.focus();
+  });
+}
+
+/** Un geste de ce module : les boutons attendent, puis l'écran se redessine. @param {Gestes} g @param {() => Promise<void>} f */
+async function geste(g, f) {
+  if (memoire.occupe) return;
+  memoire.occupe = true;
+  memoire.avis = null;
+  g.rendre();
+  try {
+    await f();
+  } catch {
+    memoire.avis = C.erreurs.neutre;
+  } finally {
+    memoire.occupe = false;
+    g.rendre();
+  }
+}
+
+/** Vers une autre étape du défi, son titre lu. @param {Etape} etape */
+function aller(etape) {
+  memoire.etape = etape;
+  memoire.avis = null;
+  focaliserTitre();
+}
+
+/** La relecture de l'état, pour une erreur qui dit que l'étape a changé (CONTRAT.md, partie 6). @param {Gestes} g */
+async function relire(g) {
+  oublierLeDefi();
+  await g.actualiser();
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les échanges
+
+/** `POST /api/lien` : ce que donne le lien. @param {Vue} vue @param {Gestes} g @param {string} jeton */
+async function ouvrirLeLien(vue, g, jeton) {
+  const r = await g.appeler('POST /api/lien', { jeton });
+  if (!r.joint) { memoire.etatLien = 'injoignable'; return; }
+  if (!r.reponse.ok) { memoire.etatLien = 'injoignable'; memoire.avis = g.messageErreur(r.reponse.erreur); return; }
+  const l = r.reponse.donnees;
+  memoire.etatLien = 'charge';
+  if (l.etat === 'entree_en_cours') {
+    // Un défi à la fois : on reprend celui qui est en cours, avec un bandeau, une fois (mots-etape2.md, 4 e).
+    oublierLeDefi();
+    memoire.unDefi = true;
+    g.oublierLien();
+    await g.actualiser();
+    return;
+  }
+  if (l.etat !== 'ouvert') { memoire.issue = l; return; }
+  if (l.mode === 'createur' && l.dejaInscrit) { memoire.issue = { etat: 'createur_inscrit' }; return; }
+  memoire.texte = {
+    mode: l.mode, invitant: l.invitant, rang: 1, texte: l.premierTexte, reprise: l.reprise, inscrit: l.dejaInscrit,
+    depuisLien: true, jeton: l.dejaInscrit ? jeton : null,
+  };
+  memoire.etape = 'texte';
+  void vue;
+}
+
+/** `GET /api/entree` : le texte suivant du défi, ou son bilan. @param {Vue} vue @param {Gestes} g */
+async function chargerLeTexte(vue, g) {
+  const r = await g.appeler('GET /api/entree', null);
+  if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
+  if (!r.reponse.ok) { await relire(g); return; }
+  const x = r.reponse.donnees;
+  if (x.etat === 'finie') { await chargerLeBilan(vue, g); return; }
+  const meme = memoire.texte !== null && memoire.texte.texte.id === x.texte.id;
+  memoire.texte = {
+    mode: x.mode, invitant: x.invitant, rang: x.rang, texte: x.texte, reprise: x.reprise, inscrit: vue.etat?.session === 'compte',
+    depuisLien: false, jeton: meme ? memoire.texte?.jeton ?? null : null,
+  };
+  if (!meme) Object.assign(memoire, { position: null, raison: null, pari: null, revele: null });
+  memoire.etape = 'texte';
+}
+
+/** `GET /api/entree/bilan`. @param {Vue} vue @param {Gestes} g */
+async function chargerLeBilan(vue, g) {
+  const r = await g.appeler('GET /api/entree/bilan', null);
+  if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
+  if (!r.reponse.ok) { await relire(g); return; }
+  memoire.bilan = r.reponse.donnees;
+  memoire.etape = 'bilan';
+  void vue;
+}
+
+/** `GET /api/accord` : la carte, servie avec sa version (P-34). @param {Gestes} g */
+async function chargerLaCarte(g) {
+  const r = await g.appeler('GET /api/accord', null);
+  if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
+  if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); return; }
+  memoire.carte = r.reponse.donnees;
+}
+
+/** La carte est-elle à montrer avant la première réponse ? Pour qui entre par un lien sans compte (le premier accord), et
+ *  pour une session dont l'accord n'est plus à jour. @param {Vue} vue */
+function carteAMontrer(vue) {
+  if (memoire.accordFait) return false;
+  const x = memoire.texte;
+  if (x !== null && x.depuisLien && !x.inscrit) return true;
+  return vue.etat !== null && vue.etat.session !== 'aucune' && !vue.etat.accordAJour;
+}
+
+/** « J'ai 15 ans ou plus, j'accepte » : `POST /api/accord`. Le premier accord rend la session provisoire, rangée dans
+ *  le trousseau ; le lien est alors rendu à l'application, qui relit l'état. @param {Vue} vue @param {Gestes} g */
+async function accepter(vue, g) {
+  await geste(g, async () => {
+    const c = memoire.carte;
+    if (c === null) return;
+    const x = memoire.texte;
+    const premier = x !== null && x.depuisLien && !x.inscrit;
+    const r = await g.appeler('POST /api/accord', { version: c.version, empreinte: c.empreinte, quinzeAnsEtPlus: true, jeton: premier ? memoire.jeton : null });
+    if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
+    if (!r.reponse.ok) {
+      const code = r.reponse.erreur;
+      if (code === 'accord_perime') { memoire.carte = null; await chargerLaCarte(g); return; }
+      if (code === 'lien_expire' || code === 'lien_deja_servi') { montrerLienMort(code); return; }
+      if (code === 'etape_incorrecte' || code === 'non_connecte' || code === 'mise_a_jour_requise') { await relire(g); return; }
+      memoire.avis = g.messageErreur(code);
+      return;
+    }
+    if (r.reponse.donnees.jeton !== null) await g.rangerJeton(r.reponse.donnees.jeton);
+    memoire.accordFait = true;
+    memoire.droits = false;
+    // Retour au texte, la position déjà choisie (maquette 1.3).
+    aller('texte');
+    if (premier) {
+      if (x !== null) x.depuisLien = false;
+      g.oublierLien();
+    }
+    await g.actualiser();
+    void vue;
+  });
+}
+
+/** Le lien a servi à un autre, ou a expiré, pendant le défi : N13. @param {'lien_expire' | 'lien_deja_servi'} code */
+function montrerLienMort(code) {
+  const pseudo = memoire.texte?.invitant?.pseudo ?? null;
+  memoire.issue = { etat: code === 'lien_expire' ? 'expire' : 'deja_servi', invitant: pseudo };
+  memoire.texte = null;
+  focaliserTitre();
+}
+
+/** La réponse et le pari, ensemble (1.5, ou 1.4 pour le créateur) : `POST /api/entree/repondre`, puis 1.6.
+ *  @param {Vue} vue @param {Gestes} g */
+async function envoyer(vue, g) {
+  await geste(g, async () => {
+    const x = memoire.texte;
+    if (x === null) return;
+    const reponse = x.reprise !== null ? null
+      : memoire.position !== null && memoire.raison !== null ? { position: memoire.position, raison: memoire.raison } : undefined;
+    if (reponse === undefined) return;
+    const pari = x.mode === 'invite' ? memoire.pari : null;
+    if (x.mode === 'invite' && pari === null) return;
+    const r = await g.appeler('POST /api/entree/repondre', { texte: x.texte.id, reponse, pari, jeton: x.jeton });
+    if (!r.joint) { memoire.avis = C.reseau.pasEnvoye; return; }
+    if (r.reponse.ok) {
+      x.jeton = null;
+      memoire.revele = r.reponse.donnees;
+      aller('revele');
+      return;
+    }
+    const code = r.reponse.erreur;
+    if (code === 'deja_repondu') { await chargerLeTexte(vue, g); return; }
+    if (code === 'lien_expire' || code === 'lien_deja_servi') { montrerLienMort(code); return; }
+    if (code === 'accord_requis') { memoire.accordFait = false; memoire.carte = null; aller('carte'); await chargerLaCarte(g); return; }
+    if (code === 'etape_incorrecte' || code === 'non_connecte' || code === 'mise_a_jour_requise') { await relire(g); return; }
+    memoire.avis = g.messageErreur(code);
+  });
+}
+
+/** Après 1.6 : le texte suivant, ou, après le troisième, le bilan (puis l'état relu : `entree_finie` pour un joueur
+ *  provisoire). @param {Vue} vue @param {Gestes} g */
+async function apresRevele(vue, g) {
+  await geste(g, async () => {
+    const rang = memoire.revele?.rang ?? 1;
+    memoire.revele = null;
+    Object.assign(memoire, { position: null, raison: null, pari: null });
+    if (rang < 3) { await chargerLeTexte(vue, g); focaliserTitre(); return; }
+    await chargerLeBilan(vue, g);
+    focaliserTitre();
+    if (vue.etat?.session !== 'compte') await g.actualiser();
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les écrans du défi
+
+/** Le bandeau du défi, et la ligne qui dit quoi faire (1.2 ; N16 ; mots-etape2.md, 4 a). @param {TexteDuDefi} x */
+function enteteDuDefi(x) {
+  if (x.mode === 'createur') return [band(remplir(E.bandeauCreateur, { n: x.rang })), small(t(E.consigneCreateur))];
+  const pseudo = x.invitant?.pseudo ?? '';
+  return [band(remplir(E.bandeauDefi, { pseudo, n: x.rang })), small(remplir(x.reprise !== null ? E.consigneReprise : E.consigneDefi, { pseudo }))];
+}
+
+/** Le bandeau « Un défi à la fois », une fois. */
+function bandeauUnDefi() {
+  if (!memoire.unDefi) return null;
+  memoire.unDefi = false;
+  return banner(t(E.unDefiALaFois));
+}
+
+/** Le texte : l'étiquette, le titre, les trois lignes, la mention IA juste dessous, jamais repliée (N4 ; mots-etape2.md,
+ *  partie 9). @param {TexteARepondre} texte */
+function blocDuTexte(texte) {
+  return [label(t(C.etiquetteTexte)), h('h1', { classe: 'ttl', tabindex: -1 }, texte.titre), lignes(texte.lignes), small(t(C.mentionIA))];
+}
+
+/** Une réponse sur une ligne : « Favorable · « … » », ou « Défavorable · aucune des quatre raisons » (E10).
+ *  @param {ReponseAffichee} r */
+function ligneDeReponse(r) {
+  return remplir(C.ligneReponse, {
+    position: t(nomPosition(r.position)), raison: r.raison === 'aucune' ? t(C.aucuneDansUneLigne) : raisonCitee(r.raison.texte),
+  });
+}
+
+/** 1.2 (N16), ou la réponse reprise (mots-etape2.md, 4 b). @param {Vue} vue @param {Gestes} g @param {TexteDuDefi} x */
+function dessinerTexte(vue, g, x) {
+  const occupe = vue.occupe || memoire.occupe;
+  if (x.reprise !== null) {
+    return ecran({
+      nom: 'entree_reprise',
+      corps: [bandeauUnDefi(), ...enteteDuDefi(x), ...blocDuTexte(x.texte), label(t(E.reprise.etiquette)), p(ligneDeReponse(x.reprise)),
+        small(t(E.reprise.vautAussi)), avis(memoire.avis)],
+      bas: btn1(C.boutons.suivant, () => {
+        if (carteAMontrer(vue)) { aller('carte'); g.rendre(); void geste(g, () => chargerLaCarte(g)); return; }
+        aller('pari');
+        g.rendre();
+      }, { inactif: occupe }),
+    });
+  }
+  return ecran({
+    nom: 'entree_texte',
+    corps: [
+      bandeauUnDefi(), ...enteteDuDefi(x), ...blocDuTexte(x.texte), q(t(E.tonAvis)),
+      positions(memoire.position, (pos) => {
+        memoire.position = pos;
+        // Au premier toucher sur une position, la carte s'ouvre, avant tout enregistrement (maquette 1.2).
+        if (carteAMontrer(vue)) { aller('carte'); g.rendre(); void geste(g, () => chargerLaCarte(g)); return; }
+        g.rendre();
+      }),
+      avis(memoire.avis),
+    ],
+    bas: btn1(C.boutons.suivant, () => {
+      if (memoire.position === null) return;
+      if (carteAMontrer(vue)) { aller('carte'); g.rendre(); void geste(g, () => chargerLaCarte(g)); return; }
+      aller('raison');
+      g.rendre();
+    }, { inactif: memoire.position === null || occupe }),
+  });
+}
+
+/** 1.3 (N5) : la carte servie par le serveur, avec ses boutons. @param {Vue} vue @param {Gestes} g @param {boolean} retourAuTexte */
+function dessinerCarte(vue, g, retourAuTexte) {
+  const c = memoire.carte;
+  const occupe = vue.occupe || memoire.occupe;
+  const fermerDroits = () => { memoire.droits = false; g.rendre(); };
+  return ecran({
+    nom: 'entree_carte',
+    corps: [
+      retourAuTexte ? retour(E.carte.retourAuTexte, () => { memoire.position = null; aller('texte'); g.rendre(); }) : null,
+      ...(c === null ? [h('div', { 'aria-busy': 'true' })] : [h('h1', { classe: 'ttl', tabindex: -1 }, c.titre), ...c.paragraphes.map((x) => p(x))]),
+      lien(E.carte.droits, () => { memoire.droits = true; g.rendre(); }),
+      avis(memoire.avis),
+    ],
+    bas: [
+      btn1(E.carte.accepter, () => void accepter(vue, g), { inactif: c === null || occupe }),
+      btn2(E.carte.refuser, () => { aller('refus'); g.rendre(); }, { inactif: occupe }),
+    ],
+    feuille: memoire.droits ? feuille([h('h2', { classe: 'ttl', tabindex: -1 }, t(E.carte.droits)), p(t(E.carte.droitsAVenir))],
+      { fermer: fermerDroits, nomFermer: C.boutons.fermer, nom: E.carte.droits }) : null,
+  });
+}
+
+/** Après « Non merci » : rien n'a été gardé (N5). @param {Vue} vue @param {Gestes} g */
+function dessinerRefus(vue, g) {
+  const sansSession = vue.etat === null || vue.etat.session === 'aucune';
+  return ecran({
+    nom: 'entree_refus',
+    seul: true,
+    corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(sansSession ? E.carte.apresRefus : E.carte.apresRefusAvecSession))],
+    bas: btn2(sansSession ? E.carte.retourAuTexte : C.boutons.retour, () => {
+      if (sansSession) memoire.position = null;
+      aller(sansSession ? 'texte' : 'carte');
+      g.rendre();
+    }),
+  });
+}
+
+/** 1.4 : la raison. @param {Vue} vue @param {Gestes} g @param {TexteDuDefi} x */
+function dessinerRaison(vue, g, x) {
+  const position = memoire.position;
+  const occupe = vue.occupe || memoire.occupe;
+  return ecran({
+    nom: 'entree_raison',
+    corps: [
+      retour(E.changerPosition, () => { memoire.raison = null; aller('texte'); g.rendre(); }),
+      ...enteteDuDefi(x).slice(0, 1),
+      small(remplir(E.rappelAvis, { titre: x.texte.titre, position: t(position === null ? '' : nomPosition(position)) })),
+      h('h2', { classe: 'q', tabindex: -1 }, t(E.quaPese)),
+      raisons(x.texte.raisons, memoire.raison, (r) => { if (!occupe) { memoire.raison = r; g.rendre(); } }),
+      small(t(E.definitive)),
+    ],
+    bas: [
+      btn1(C.boutons.valider, () => {
+        if (memoire.raison === null) return;
+        if (x.mode === 'createur') { void envoyer(vue, g); return; }
+        aller('pari');
+        g.rendre();
+      }, { inactif: memoire.raison === null || occupe }),
+      avis(memoire.avis),
+    ],
+  });
+}
+
+/** 1.5 : « Et Thomas ? Sa réponse ? » ; ni sa réponse à lui ici, ni à côté (maquette 1.5). @param {Vue} vue
+ *  @param {Gestes} g @param {TexteDuDefi} x */
+function dessinerPari(vue, g, x) {
+  const invitant = x.invitant;
+  const occupe = vue.occupe || memoire.occupe;
+  return ecran({
+    nom: 'entree_pari',
+    corps: [
+      ...enteteDuDefi(x).slice(0, 1),
+      invitant === null ? null : visages([visage(invitant, { taille: 'L' })]),
+      h('h1', { classe: 'big', tabindex: -1 }, remplir(E.etLui, { pseudo: invitant?.pseudo ?? '' })),
+      small(x.texte.titre),
+      positions(memoire.pari, (pos) => { if (!occupe) { memoire.pari = pos; g.rendre(); } }),
+    ],
+    bas: [
+      btn1(E.voirSaReponse, () => void envoyer(vue, g), { inactif: memoire.pari === null || occupe }),
+      avis(memoire.avis),
+    ],
+  });
+}
+
+/** 1.6 : la révélation immédiate. Le vote se lit comme à 18h (2.7d) ; ta réponse n'est jamais montrée à côté de la
+ *  sienne (maquette 1.6). @param {Vue} vue @param {Gestes} g @param {TexteDuDefi} x @param {RevelationEntree} r */
+function dessinerRevele(vue, g, x, r) {
+  const R = E.revelation;
+  const invitant = x.invitant;
+  const vote = [label(t(R.lAssemblee)), r.pari === null ? h('h1', { classe: 'ttl', tabindex: -1 }, r.vote.titre) : p(r.vote.titre), small(r.vote.ligne)];
+  return ecran({
+    nom: 'entree_revele',
+    corps: [
+      band(remplir(R.bandeau, { n: r.rang })),
+      r.pari === null ? null : [
+        h('h1', { classe: 'big', tabindex: -1 }, t(r.pari.verdict === 'juste' ? R.juste : R.faux)),
+        p(remplir(R.tonPari, { position: t(nomPosition(r.pari.position)) })),
+      ],
+      r.reponseInvitant === null || invitant === null ? null : h('div', { classe: 'faceline' },
+        visage(invitant, { sansNom: true }),
+        h('div', null,
+          p(remplir(R.saReponse, { pseudo: invitant.pseudo, position: t(nomPosition(r.reponseInvitant.position)) })),
+          small(r.reponseInvitant.raison === 'aucune' ? t(C.aucuneDansUneLigne) : raisonCitee(r.reponseInvitant.raison.texte)))),
+      r.pari === null ? null : rule(),
+      vote,
+      p(r.auteurTexte),
+      r.taRaison === null ? null : p(r.taRaison),
+    ],
+    bas: [
+      btn1(r.rang < 3 ? R.texteSuivant : C.boutons.continuer, () => void apresRevele(vue, g), { inactif: vue.occupe || memoire.occupe }),
+      avis(memoire.avis),
+    ],
+  });
+}
+
+/** 1.7 (invité), N16 (créateur), et le bilan d'un joueur inscrit (mots-etape2.md, 4 d : sans le bloc du portrait).
+ *  @param {Vue} vue @param {Gestes} g @param {BilanEntree} b */
+function dessinerBilan(vue, g, b) {
+  const B = E.bilan;
+  const inscrit = vue.etat?.session === 'compte';
+  /** @type {HTMLElement[]} */
+  let tete;
+  if (b.mode === 'createur') tete = [h('h1', { classe: 'ttl', tabindex: -1 }, t(B.createur))];
+  else if (b.forme === 'score') {
+    tete = [h('h1', { classe: 'huge', tabindex: -1 }, remplir(B.score, { n: b.trouves })), p(remplir(B.trouve, { n: b.trouves, pseudo: b.autre.pseudo }))];
+  } else {
+    const fois = b.surprises === 2 || b.surprises === 3 ? B.fois[b.surprises] : '';
+    tete = [h('h1', { classe: 'big', tabindex: -1 }, remplir(B.surprises, { pseudo: b.autre.pseudo, fois }))];
+  }
+  return ecran({
+    nom: 'entree_bilan',
+    corps: [
+      ...tete,
+      ...(inscrit ? [] : [rule(), label(t(B.portraitCommence)), ...b.curseurs.map((c) => curseur(c)), small(t(B.chaqueReponse))]),
+    ],
+    bas: [
+      btn1(inscrit ? C.boutons.continuer : B.creerCompte, () => { aller('suite'); g.rendre(); }, { inactif: vue.occupe || memoire.occupe }),
+      avis(memoire.avis),
+    ],
+  });
+}
+
+/** Le défi, à l'étape où il en est. @param {Vue} vue @param {Gestes} g */
+function dessinerLeDefi(vue, g) {
+  const x = memoire.texte;
+  if (memoire.etape === 'suite') {
+    // 2-3 remplace ces appels par ses écrans : le compte (1.8, N15), ou Rejoindre pour un joueur inscrit.
+    return provisoire(vue, g, { nom: vue.etat?.session === 'compte' ? 'rejoindre' : 'compte' });
+  }
+  if (memoire.etape === 'bilan') return memoire.bilan === null ? attente('entree_bilan') : dessinerBilan(vue, g, memoire.bilan);
+  if (x === null) return attente('entree_texte');
+  switch (memoire.etape) {
+    case 'carte': return dessinerCarte(vue, g, x.depuisLien || x.reprise === null);
+    case 'refus': return dessinerRefus(vue, g);
+    case 'raison': return memoire.position === null ? dessinerTexte(vue, g, x) : dessinerRaison(vue, g, x);
+    case 'pari': return dessinerPari(vue, g, x);
+    case 'revele': return memoire.revele === null ? dessinerTexte(vue, g, x) : dessinerRevele(vue, g, x, memoire.revele);
+    default: return dessinerTexte(vue, g, x);
+  }
+}
+
+/** Le temps d'une réponse : un écran vide, sans mot. @param {string} nom */
+function attente(nom) {
+  return ecran({ nom, corps: [h('div', { 'aria-busy': 'true' }), avis(memoire.avis)] });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les issues du lien (N12, N13, N15, 5.14)
+
+/** Le bouton d'une issue : « Me connecter » sans session (N13, 5.14), sinon « Continuer » ; le lien est rendu à
+ *  l'application, qui relit l'état. @param {Vue} vue @param {Gestes} g @param {boolean} connexion */
+function sortie(vue, g, connexion) {
+  const sansSession = vue.etat === null || vue.etat.session === 'aucune';
+  if (connexion && sansSession) {
+    return [small(t(E.lienMort.dejaUnCompte)), btn1(E.lienMort.meConnecter, () => { oublierLeDefi(); g.oublierLien(); g.rendre(); g.connexionApple(); },
+      { inactif: vue.occupe })];
+  }
+  return btn1(C.boutons.continuer, () => { oublierLeDefi(); g.oublierLien(); void g.actualiser(); }, { inactif: vue.occupe });
+}
+
+/** @param {Vue} vue @param {Gestes} g @param {Issue | { etat: 'createur_inscrit' }} i */
+function dessinerIssue(vue, g, i) {
+  /** @param {string} nom @param {string} titre @param {HTMLElement[]} corps @param {boolean} connexion */
+  const page = (nom, titre, corps, connexion) => ecran({
+    nom, seul: true, corps: [h('h1', { classe: 'ttl', tabindex: -1 }, titre), ...corps, avis(vue.avis)], bas: sortie(vue, g, connexion),
+  });
+  switch (i.etat) {
+    case 'expire':
+    case 'deja_servi':
+      return page('lien_mort', t(E.lienMort.titre),
+        [p(i.invitant === null ? t(E.lienMort.texteSansInvitant) : remplir(E.lienMort.texte, { pseudo: i.invitant }))], true);
+    case 'inconnu':
+      return page('lien_illisible', t(E.lienIllisible.titre), [p(t(E.lienIllisible.texte))], true);
+    case 'complet':
+      return page('lien_complet', t(E.complet.titre), [p(t(E.complet.texte)), p(remplir(E.complet.dire, { pseudo: i.invitant }))], false);
+    case 'deja_membre':
+      return page('lien_deja_membre', remplir(E.dejaMembre.titre, { cercle: i.cercle.nom }), [p(t(E.dejaMembre.texte))], false);
+    case 'trois_cercles':
+      // « Quitte d'abord un de tes cercles » attend « Quitter » (étape 3) : avant, elle promettrait un geste absent.
+      return page('lien_trois_cercles', t(E.troisCercles.titre), [p(t(E.troisCercles.texte)), p(t(E.troisCercles.dire))], false);
+    case 'createur_inscrit':
+      return page('lien_createur_inscrit', t(E.createurDejaInscrit.titre), [p(t(E.createurDejaInscrit.texte))], false);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les écrans du choix (ecran.js)
 
 /** Un lien vient d'arriver : `POST /api/lien`, puis 1.2, N16 ou l'issue du lien. @type {Ecran} */
-export const lien = { dessiner: (vue, g) => provisoire(vue, g, { nom: 'lien' }) };
-/** La carte de consentement (1.3, N5) : `GET /api/accord`, `POST /api/accord`. @type {Ecran} */
-export const carte = { dessiner: (vue, g) => provisoire(vue, g, { nom: 'carte' }) };
+export const lienRecu = {
+  dessiner(vue, g) {
+    const c = vue.affichage.choix;
+    const jeton = c.ecran === 'lien' ? c.jeton : null;
+    if (memoire.issue !== null) return dessinerIssue(vue, g, memoire.issue);
+    if (jeton === null || memoire.jeton !== jeton || memoire.etatLien === 'a_charger') return attente('lien');
+    if (memoire.etatLien === 'injoignable') {
+      return ecran({
+        nom: 'lien_injoignable', seul: true, corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(C.reseau.injoignable)), avis(memoire.avis)],
+        bas: btn1(C.reseau.reessayer, () => { memoire.etatLien = 'a_charger'; memoire.jeton = null; g.rendre(); void g.actualiser(); },
+          { inactif: vue.occupe }),
+      });
+    }
+    return dessinerLeDefi(vue, g);
+  },
+  async charger(vue, g) {
+    const c = vue.affichage.choix;
+    if (c.ecran !== 'lien' || memoire.jeton === c.jeton) return;
+    oublierLeDefi();
+    memoire.jeton = c.jeton;
+    await ouvrirLeLien(vue, g, c.jeton);
+  },
+};
+export { lienRecu as lien };
+
+/** La carte de consentement, pour une session dont l'accord n'est plus à jour (`accordAJour` faux) : la même carte,
+ *  sans lien ; acceptée, l'état est relu. @type {Ecran} */
+export const carte = {
+  dessiner(vue, g) {
+    if (memoire.etape === 'refus') return dessinerRefus(vue, g);
+    return dessinerCarte(vue, g, false);
+  },
+  async charger(_vue, g) {
+    if (memoire.carte === null && !memoire.occupe) await chargerLaCarte(g);
+  },
+};
+
 /** Le défi : 1.2, 1.4, 1.5, 1.6 (`GET /api/entree`, `POST /api/entree/repondre`). @type {Ecran} */
-export const entree = { dessiner: (vue, g) => provisoire(vue, g, { nom: 'entree' }) };
-/** La fin du défi : 1.7 ou N16, puis le compte (ecrans/compte.js) ou N15. @type {Ecran} */
-export const finEntree = { dessiner: (vue, g) => provisoire(vue, g, { nom: 'fin_entree' }) };
+export const entree = {
+  dessiner(vue, g) {
+    if (memoire.issue !== null) return dessinerIssue(vue, g, memoire.issue);
+    return dessinerLeDefi(vue, g);
+  },
+  async charger(vue, g) {
+    const c = vue.affichage.choix;
+    if (c.ecran !== 'entree' || memoire.occupe) return;
+    const x = memoire.texte;
+    // Le texte à l'écran est déjà le bon (le premier, venu du lien, après la carte) : on le garde, choix compris.
+    if (x !== null && (memoire.etape === 'revele' || memoire.etape === 'bilan' || x.rang === c.faits + 1)) return;
+    await chargerLeTexte(vue, g);
+  },
+};
+
+/** La fin du défi : 1.7 ou N16, puis le compte (2-3) ou N15. @type {Ecran} */
+export const finEntree = {
+  dessiner(vue, g) {
+    if (memoire.etape !== 'suite' && memoire.bilan === null) return attente('entree_bilan');
+    if (memoire.etape !== 'suite') memoire.etape = 'bilan';
+    return dessinerLeDefi(vue, g);
+  },
+  async charger(vue, g) {
+    if (memoire.bilan === null && !memoire.occupe) await chargerLeBilan(vue, g);
+  },
+};
+
+/** La ligne « Défi de {pseudo} à finir › » d'Aujourd'hui (2-3) : le défi d'un joueur inscrit reprend ici, au texte
+ *  suivant ou à son bilan. L'écran qui l'appelle dessine ensuite `defiInscrit`. @param {Vue} vue @param {Gestes} g */
+export async function ouvrirLeDefi(vue, g) {
+  oublierLeDefi();
+  await chargerLeTexte(vue, g);
+  g.rendre();
+}
+
+/** Le défi d'un joueur inscrit, repris depuis Aujourd'hui (2-3 le place). @type {Ecran} */
+export const defiInscrit = { dessiner: (vue, g) => dessinerLeDefi(vue, g) };

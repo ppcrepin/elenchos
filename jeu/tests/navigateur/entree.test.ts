@@ -1,0 +1,337 @@
+// Les écrans du lien, de la carte et du défi (travail 2-2 ; public/ecrans/entree.js), dans Chromium, avec un répondeur à
+// la place du serveur, le lien arrivé comme iOS le donne (le faux pont : `adresseAuLancement`) :
+// - l'invité, aux deux tailles et dans les trois palettes : 1.2, la carte au premier toucher (1.3), retour au texte la
+//   position gardée, 1.4, 1.5, 1.6, les deux textes suivants, le bilan (1.7), « Créer mon compte » ; la session
+//   provisoire rangée dans le trousseau ; la réponse et le pari envoyés ensemble ;
+// - « Non merci » n'envoie rien ; le créateur (N16), sans pari ; le joueur inscrit, réponses reprises, le jeton à sa
+//   seule première réponse, son bilan sans le portrait ;
+// - les issues du lien (N12, N13, N15) et « Un défi à la fois » ; un envoi sans réseau (N18).
+// Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
+// bouton, aucun « % ») ; rien ne part ailleurs que vers le serveur ; les mots sont ceux de textes/.
+
+import assert from 'node:assert/strict';
+import { after, describe, test } from 'node:test';
+import type {
+  BilanEntree, CarteAccord, Etat, LienOuvert, ModeEntree, ReponseAffichee, RevelationEntree, TexteARepondre, Visage,
+} from '../../src/contrat.ts';
+import { ADRESSE, attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
+
+after(fermerLesNavigateurs);
+
+const JETON = 'L'.repeat(43);
+const PROVISOIRE = 'P'.repeat(43);
+const THOMAS: Visage = { id: 'm-thomas', pseudo: 'Thomas', rond: 'T' };
+const texteDe = (n: number): TexteARepondre => ({
+  id: `T0${n}`, titre: `Bancs de l’essai numéro ${n}`,
+  lignes: ['Une mesure inventée pour l’essai.', 'Elle ne décrit aucun vrai texte.', 'Ses effets seraient évalués au bout de trois ans.'],
+  raisons: [1, 2, 3, 4].map((rang) => ({ rang: rang as 1, texte: `Argument numéro ${rang} du texte ${n}.` })),
+});
+const CARTE: CarteAccord = {
+  version: '1', empreinte: 'e'.repeat(64), titre: 'Avant ta première réponse',
+  paragraphes: ['Tes réponses révèlent tes opinions politiques.', 'Seul ton cercle les voit.', 'Version de test, tenue par Prénom Nom.'],
+};
+const revelationDe = (rang: 1 | 2 | 3, pari: number | null): RevelationEntree => ({
+  rang,
+  pari: pari === null ? null : { position: pari as 1, verdict: rang === 2 ? 'faux' : 'juste' },
+  reponseInvitant: pari === null ? null : { position: 2, raison: { rang: 1, texte: `Argument numéro 1 du texte ${rang}.` } },
+  vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026. Le Sénat devait encore voter.' },
+  auteurTexte: 'Proposé par Alice Exemple, députée, Groupe inventé des Aulnes.',
+  taRaison: 'Ta raison, «\u00a0Argument numéro 2\u00a0», était l’argument de Bruno Fictif, député, Groupe inventé des Bouleaux.',
+});
+const CURSEURS = (['S', 'EM', 'SR'] as const).map((tension) => ({ tension, net: false, centre: 500, largeur: 900 }));
+
+/** Un serveur joué par le test : le défi d'un invité, d'un créateur ou d'un joueur inscrit, et ce qu'il a reçu. */
+function serveur(o: { lien: LienOuvert; mode?: ModeEntree; inscrit?: boolean; reprises?: (ReponseAffichee | null)[]; coupe?: boolean }) {
+  const mode = o.mode ?? 'invite';
+  const recus: { route: string; corps: unknown; jeton: string | null }[] = [];
+  let session: Etat['session'] = o.inscrit ? 'compte' : 'aucune';
+  let faits = 0;
+  let coupe = o.coupe === true;
+  const etat = (): Etat => ({
+    session, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
+    voies: { apple: true, google: false, email: false }, message: { disponible: true },
+    parcours: session === 'aucune' ? { etape: 'dehors' } : session === 'compte' ? { etape: 'jeu' }
+      : faits < 3 ? { etape: 'entree', mode, invitant: mode === 'invite' ? THOMAS : null, faits: faits as 0 } : { etape: 'entree_finie', mode },
+  });
+  const bilan = (): BilanEntree => (mode === 'createur' ? { mode, curseurs: CURSEURS, barre: { crans: 3, total: 60 } }
+    : { mode, curseurs: CURSEURS, barre: { crans: 3, total: 60 }, autre: THOMAS, forme: 'score', trouves: 2, surprises: 1 });
+  const repondre = (d: Demande) => {
+    recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
+    switch (d.route) {
+      case 'GET /api/etat': return enveloppe(etat());
+      case 'POST /api/lien': return enveloppe(o.lien);
+      case 'GET /api/accord': return enveloppe(CARTE);
+      case 'POST /api/accord': session = 'provisoire'; return enveloppe({ jeton: PROVISOIRE });
+      case 'GET /api/entree':
+        return enveloppe(faits < 3 ? { etat: 'texte', mode, invitant: mode === 'invite' ? THOMAS : null, rang: faits + 1, texte: texteDe(faits + 1),
+          reprise: o.reprises?.[faits] ?? null } : { etat: 'finie' });
+      case 'POST /api/entree/repondre': {
+        if (coupe) { coupe = false; return null; }
+        faits += 1;
+        const c = d.corps as { pari: number | null };
+        return enveloppe(revelationDe(faits as 1, c.pari));
+      }
+      case 'GET /api/entree/bilan': return enveloppe(bilan());
+      default: return erreur('introuvable', 404);
+    }
+  };
+  return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route) };
+}
+
+const m = (s: string) => s.toLowerCase();
+/** Le texte de l'écran, en minuscules (les étiquettes s'affichent en capitales) : les tests le comparent à des mots en
+ *  minuscules aussi (`m`). */
+const texte = async (page: import('playwright-core').Page) => (await page.locator('#application').innerText()).replace(/\s+/g, ' ').toLowerCase();
+const lienRecu = (jeton = JETON) => ({ adresseAuLancement: `${ADRESSE}/invitation#lien=${jeton}` });
+const OUVERT: LienOuvert = { etat: 'ouvert', mode: 'invite', invitant: THOMAS, dejaInscrit: false, premierTexte: texteDe(1), reprise: null };
+
+async function verifie(page: import('playwright-core').Page, ecran: string): Promise<void> {
+  await attendreEcran(page, ecran);
+  assert.deepEqual(await verifierEcran(page), [], ecran);
+}
+
+describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.7)', () => {
+  for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
+    for (const theme of ['clair', 'sombre', 'soir'] as Theme[]) {
+      test(`${taille}, ${theme}`, async () => {
+        const srv = serveur({ lien: OUVERT });
+        const o = await ouvrirPage({ taille, theme, pont: lienRecu(), api: srv.repondre });
+        try {
+          const page = o.page;
+          await verifie(page, 'entree_texte');
+          let tout = await texte(page);
+          for (const mot of ['Défi de Thomas · Texte 1 sur 3', 'Réponds, puis devine ce qu’a dit Thomas.', 'Un vrai texte de l’Assemblée nationale',
+            'Bancs de l’essai numéro 1', 'Résumé et raisons rédigés avec une IA', 'Ton avis ?']) assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
+          assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => x.corps), [{ jeton: JETON }]);
+          // Au premier toucher sur une position, la carte, avant tout enregistrement.
+          await page.getByRole('button', { name: 'Favorable', exact: true }).click();
+          await verifie(page, 'entree_carte');
+          tout = await texte(page);
+          for (const mot of ['Avant ta première réponse', 'Version de test, tenue par Prénom Nom.', 'J’ai 15 ans ou plus, j’accepte', 'Non merci',
+            'Qui, durée, droits']) assert.ok(tout.includes(m(mot)), mot);
+          assert.equal(srv.corpsDe('POST /api/accord').length, 0);
+          await page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+          // Retour au texte, la position gardée ; la session provisoire est dans le trousseau, et seulement elle.
+          await verifie(page, 'entree_texte');
+          assert.equal(await page.locator('.opt[aria-pressed="true"]').innerText(), 'Favorable');
+          assert.deepEqual(srv.corpsDe('POST /api/accord').map((x) => x.corps), [{ version: '1', empreinte: 'e'.repeat(64), quinzeAnsEtPlus: true, jeton: JETON }]);
+          assert.equal(await page.evaluate('globalThis.__fauxPont.trousseau()'), PROVISOIRE);
+          for (let n = 1; n <= 3; n++) {
+            if (n > 1) {
+              await verifie(page, 'entree_texte');
+              assert.ok((await texte(page)).includes(m(`Défi de Thomas · Texte ${n} sur 3`)));
+              await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+            }
+            await page.getByRole('button', { name: 'Suivant' }).click();
+            await verifie(page, 'entree_raison');
+            assert.ok((await texte(page)).includes(m('Qu’est-ce qui a le plus pesé ?')));
+            await page.getByRole('button', { name: `« Argument numéro 2 du texte ${n}. »` }).click();
+            await page.getByRole('button', { name: 'Valider' }).click();
+            await verifie(page, 'entree_pari');
+            tout = await texte(page);
+            assert.ok(tout.includes(m('Et Thomas ? Sa réponse ?')));
+            assert.ok(!tout.includes(m('Argument numéro 1')), 'jamais la réponse de Thomas avant le pari');
+            await page.getByRole('button', { name: 'Défavorable', exact: true }).click();
+            await page.getByRole('button', { name: 'Voir sa réponse' }).click();
+            await verifie(page, 'entree_revele');
+            tout = await texte(page);
+            for (const mot of [n === 2 ? 'Ça alors !' : 'Tu connais ton monde.', 'Ton pari : Défavorable.', 'Thomas : Défavorable', 'L’Assemblée',
+              'Texte adopté.', 'Proposé par Alice Exemple', 'Ta raison']) assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
+            await page.getByRole('button', { name: n < 3 ? 'Texte suivant' : 'Continuer' }).click();
+          }
+          // La réponse et le pari partent ensemble, sans jeton de lien (il est parti avec l'accord), sous la session provisoire.
+          const envois = srv.corpsDe('POST /api/entree/repondre');
+          assert.deepEqual(envois.map((x) => x.corps), [1, 2, 3].map((n) => ({ texte: `T0${n}`, reponse: { position: n === 1 ? 4 : 3, raison: 2 }, pari: 2, jeton: null })));
+          assert.ok(envois.every((x) => x.jeton === PROVISOIRE));
+          await verifie(page, 'entree_bilan');
+          tout = await texte(page);
+          for (const mot of ['2 sur 3', 'Tu as trouvé 2 réponses de Thomas sur 3.', 'Ton portrait commence', 'Chaque réponse les précise.', 'Créer mon compte']) {
+            assert.ok(tout.includes(m(mot)), mot);
+          }
+          assert.equal(await page.locator('.slider').count(), 3);
+          await page.getByRole('button', { name: 'Créer mon compte' }).click();
+          await attendreEcran(page, 'compte');
+          assert.deepEqual(o.refusees, []);
+          assert.deepEqual(o.erreurs, []);
+        } finally {
+          await o.fermer();
+        }
+      });
+    }
+  }
+
+  test('« Non merci » : rien n’est envoyé ; retour au texte ; « Qui, durée, droits » s’ouvre en feuille', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Très défavorable' }).click();
+      await attendreEcran(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await o.page.waitForSelector('.feuille');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      await o.page.locator('.voile').click();
+      await o.page.getByRole('button', { name: 'Non merci' }).click();
+      await verifie(o.page, 'entree_refus');
+      assert.ok((await texte(o.page)).includes(m('D’accord, rien n’a été gardé. Tu peux revenir par ce lien pendant 7 jours.')));
+      await o.page.getByRole('button', { name: 'Retour au texte' }).click();
+      await attendreEcran(o.page, 'entree_texte');
+      assert.equal(await o.page.locator('.opt[aria-pressed="true"]').count(), 0);
+      assert.equal(srv.corpsDe('POST /api/accord').length, 0, 'rien n’est enregistré');
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('un envoi parti sans réseau : « Pas encore envoyé », le choix gardé ; le toucher suivant l’envoie', async () => {
+    const srv = serveur({ lien: OUVERT, coupe: true });
+    const o = await ouvrirPage({ pont: lienRecu(), api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await attendreEcran(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await o.page.getByRole('button', { name: '« Argument numéro 1 du texte 1. »' }).click();
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await o.page.locator('.avis-ligne', { hasText: 'Pas encore envoyé' }).waitFor();
+      assert.equal(await o.page.locator('.opt[aria-pressed="true"]').innerText(), 'Favorable');
+      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await attendreEcran(o.page, 'entree_revele');
+      assert.equal(srv.corpsDe('POST /api/entree/repondre').length, 2);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
+  test('le créateur : « Pour commencer », sans pari ; son bilan, puis « Créer mon compte »', async () => {
+    const srv = serveur({ lien: { ...OUVERT, mode: 'createur', invitant: null }, mode: 'createur' });
+    const o = await ouvrirPage({ pont: lienRecu(), api: srv.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      assert.ok((await texte(o.page)).includes(m('Pour commencer · Texte 1 sur 3')));
+      assert.ok((await texte(o.page)).includes(m('Réponds à 3 textes. Tes proches devineront ensuite ce que tu as dit.')));
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      for (let n = 1; n <= 3; n++) {
+        await attendreEcran(o.page, 'entree_texte');
+        if (n > 1) await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+        await o.page.getByRole('button', { name: 'Suivant' }).click();
+        await o.page.getByRole('button', { name: 'Aucune de ces raisons' }).click();
+        await o.page.getByRole('button', { name: 'Valider' }).click();
+        await verifie(o.page, 'entree_revele');
+        const tout = await texte(o.page);
+        assert.ok(!tout.includes(m('Ton pari')) && tout.includes(m('Texte adopté.')), tout);
+        await o.page.getByRole('button', { name: n < 3 ? 'Texte suivant' : 'Continuer' }).click();
+      }
+      assert.ok(srv.corpsDe('POST /api/entree/repondre').every((x) => (x.corps as { pari: unknown }).pari === null));
+      assert.deepEqual((srv.corpsDe('POST /api/entree/repondre')[0]?.corps as { reponse: unknown }).reponse, { position: 3, raison: 'aucune' });
+      await verifie(o.page, 'entree_bilan');
+      assert.ok((await texte(o.page)).includes(m('Tes 3 réponses sont prêtes. Tes proches vont essayer de les deviner.')));
+      assert.equal(await o.page.locator('.slider').count(), 3);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le joueur inscrit : ni carte, sa réponse reprise, le jeton à sa seule première réponse, le bilan sans portrait', async () => {
+    const reprise: ReponseAffichee = { position: 4, raison: { rang: 3, texte: 'Argument numéro 3 du texte 1.' } };
+    const srv = serveur({
+      lien: { ...OUVERT, dejaInscrit: true, reprise }, inscrit: true,
+      reprises: [reprise, { position: 1, raison: 'aucune' }, { position: 3, raison: { rang: 1, texte: 'Argument numéro 1 du texte 3.' } }],
+    });
+    const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: 'C'.repeat(43) }, api: srv.repondre });
+    try {
+      for (let n = 1; n <= 3; n++) {
+        await verifie(o.page, 'entree_reprise');
+        const tout = await texte(o.page);
+        for (const mot of [`Défi de Thomas · Texte ${n} sur 3`, 'Tu as déjà répondu à ce texte : devine ce qu’a dit Thomas.', 'Ta réponse, déjà donnée',
+          'Elle vaut aussi pour ce défi.', 'Résumé et raisons rédigés avec une IA']) assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
+        if (n === 1) assert.ok(tout.includes(m('Favorable · « Argument numéro 3 du texte 1. »')), tout);
+        if (n === 2) assert.ok(tout.includes(m('Très défavorable · aucune des quatre raisons')), tout);
+        await o.page.getByRole('button', { name: 'Suivant' }).click();
+        await verifie(o.page, 'entree_pari');
+        await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+        await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+        await attendreEcran(o.page, 'entree_revele');
+        await o.page.getByRole('button', { name: n < 3 ? 'Texte suivant' : 'Continuer' }).click();
+      }
+      assert.equal(srv.corpsDe('GET /api/accord').length, 0, 'pas de carte');
+      assert.deepEqual(srv.corpsDe('POST /api/entree/repondre').map((x) => x.corps), [
+        { texte: 'T01', reponse: null, pari: 3, jeton: JETON }, { texte: 'T02', reponse: null, pari: 3, jeton: null },
+        { texte: 'T03', reponse: null, pari: 3, jeton: null }]);
+      await verifie(o.page, 'entree_bilan');
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m('2 sur 3')) && !tout.includes(m('Ton portrait commence')) && !tout.includes(m('Créer mon compte')), tout);
+      await o.page.getByRole('button', { name: 'Continuer' }).click();
+      await attendreEcran(o.page, 'rejoindre');
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () => {
+  const cas: [string, LienOuvert, string, string[], boolean][] = [
+    ['échu, avec l’invitant', { etat: 'expire', invitant: 'Thomas' }, 'lien_mort',
+      ['Ce lien ne marche plus', 'Une invitation ne sert qu’une fois, pendant 7 jours. Demandes-en une nouvelle à Thomas.', 'Tu as déjà un compte ?'], true],
+    ['déjà servi, un lien de créateur', { etat: 'deja_servi', invitant: null }, 'lien_mort',
+      ['Ce lien ne sert qu’une fois, pendant 7 jours. Demandes-en un nouveau à la personne qui te l’a envoyé.'], true],
+    ['illisible', { etat: 'inconnu' }, 'lien_illisible', ['Ce lien ne marche pas', 'Il est peut-être incomplet.'], true],
+    ['complet', { etat: 'complet', invitant: 'Thomas' }, 'lien_complet',
+      ['Ce cercle est complet', 'Un cercle compte dix membres au plus : tu ne peux pas y entrer.', 'Tu peux le dire à Thomas.'], false],
+    ['déjà membre', { etat: 'deja_membre', cercle: { id: 'c-famille', nom: 'Famille' } }, 'lien_deja_membre',
+      ['Tu es déjà dans Famille', 'Ce lien mène à un cercle où tu joues déjà. Il n’a pas servi.'], false],
+    ['trois cercles', { etat: 'trois_cercles' }, 'lien_trois_cercles',
+      ['Tu as déjà trois cercles', 'C’est le maximum : tu ne peux pas entrer dans celui-ci. Ce lien n’a pas servi.', 'Tu peux le dire à qui t’a envoyé ce lien.'], false],
+  ];
+  for (const [nom, lien, ecran, mots, connexion] of cas) {
+    test(nom, async () => {
+      const srv = serveur({ lien });
+      const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: srv.repondre });
+      try {
+        await verifie(o.page, ecran);
+        const tout = await texte(o.page);
+        for (const mot of mots) assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
+        assert.ok(!tout.includes(m('quitte d’abord')), 'pas de « Quitter » avant l’étape 3');
+        if (connexion) assert.equal(await o.page.getByRole('button', { name: 'Me connecter' }).isVisible(), true);
+        else {
+          await o.page.getByRole('button', { name: 'Continuer' }).click();
+          await attendreEcran(o.page, 'accueil');
+        }
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+
+  test('un défi déjà en cours : il reprend, avec le bandeau, une fois', async () => {
+    const srv = serveur({ lien: { etat: 'entree_en_cours' } });
+    // Un joueur provisoire, à son deuxième texte.
+    const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: PROVISOIRE }, api: (d) => {
+      if (d.route === 'GET /api/etat') {
+        return enveloppe({ session: 'provisoire', accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
+          voies: { apple: true, google: false, email: false }, message: { disponible: true },
+          parcours: { etape: 'entree', mode: 'invite', invitant: THOMAS, faits: 1 } } satisfies Etat);
+      }
+      if (d.route === 'GET /api/entree') return enveloppe({ etat: 'texte', mode: 'invite', invitant: THOMAS, rang: 2, texte: texteDe(2), reprise: null });
+      return srv.repondre(d);
+    } });
+    try {
+      await verifie(o.page, 'entree_texte');
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m('Un défi à la fois : tu reprends celui qui est en cours.')) && tout.includes(m('Texte 2 sur 3')), tout);
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      assert.ok(!(await texte(o.page)).includes(m('Un défi à la fois')), 'une fois');
+      assert.equal(await o.page.locator('.opt[aria-pressed="true"]').innerText(), 'Neutre', 'pas de carte : l’accord est déjà donné');
+    } finally {
+      await o.fermer();
+    }
+  });
+});

@@ -122,9 +122,23 @@ Ne jamais ouvrir `docs/essai/a-ne-pas-ouvrir*/`. Aucun nom de modèle d'IA ni ad
 - **T15, jour 12** (remplacement) : 3061, définition du viol fondée sur le consentement (T, sens 1, adopté).
 - **T19, jour 16** (remplacement) : 10429, déblocage de l'épargne salariale (EM, sens 1, adopté).
 - **T21, jour 18** : listes paritaires dans les communes de moins de 1 000 habitants, scrutin 1303 (ensemble, adopté définitivement le 7 avril 2025 ; tension T, sens 1). Case ajoutée à la place de la case « à remplacer » C (SO, sens 1, adopté). Auteure d'une autre législature (Élodie Jacquier-Laforge, groupe de la 15e législature ajouté à la liste fermée). Contrôles : aucun bloquant.
+- **T22, jour 19** : analyse automatique des vidéos dans les magasins, scrutin 5287 (amendement de suppression rejeté ; S, sens 1 ; case I). La case B (S, sens 0, adopté) devient un amendement de suppression adopté (C21 : sans elle, aucun ordre de la table ne tient).
+
+### Candidats lus et écartés (troisième agent)
+
+- 8696 (convention d'extradition avec la Colombie : un pays précis, débat sur sa situation politique ; tension « ouverture » illisible).
+- 7001 (code noir, article 2 : un rapport du Gouvernement ; un seul groupe d'orateurs « contre »).
+- 10401 (dérogation du préfet : les deux côtés invoquent la décision locale).
+- 8421 (montagne : le « contre » parle d'environnement, aucune raison « décision nationale »).
+- 5241 (devoir conjugal : amendement redondant, aucun débat de valeur).
+- 8613 (abrogation des zones à faibles émissions : titre à double négation, « Supprimer l'abrogation », A.4 ; gardé en réserve d'idée).
+- 7408 (logement des agents publics : texte à plusieurs mesures, tension illisible).
+- 8942, 8977 (sécurité sociale 2027 : débats trop courts).
 
 ### Nouveaux candidats, à recouper avec les essais
 
 - 1303 (dossier DLR5L15N43846, mode de scrutin municipal et parité).
 - 10429 (dossier DLR5L17N53699, épargne salariale ; T19).
 - 3061 (dossier DLR5L17N51349, définition pénale du viol ; T15 ; déjà recoupé « libre » comme candidat de la table).
+- 5287 (dossier DLR5L17N51720, vidéo dans les commerces ; T22).
+- 7260 (dossier DLR5L17N53981, assurance chômage et ruptures conventionnelles ; fiche prête, à placer au jour 29 ou après, C25).

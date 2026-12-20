@@ -9,6 +9,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { enTransaction } from '../../src/base/connexion.ts';
+import { composerLaCarte, enregistrerLaCarte, responsableDeLaCarte } from '../../src/serveur/accord.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { estUneLecture, ROUTES_PAR_MODULE } from '../../src/serveur/routes/index.ts';
 import type { NomRoute } from '../../src/serveur/routeur.ts';
@@ -42,6 +43,9 @@ describe('les lectures ne changent rien', () => {
     base = await baseDeTest('roles');
     m = await peupler(base);
     s = await serveurDeTest(base, MARDI_15H);
+    // La carte de consentement, rangée comme au démarrage (principal.ts ; travail 2-2) : sans elle, `GET /api/accord`
+    // n'a rien à servir.
+    await enregistrerLaCarte(base.module('proprietaire'), composerLaCarte(responsableDeLaCarte(s.config) as string));
   });
   after(async () => {
     await s?.fin();

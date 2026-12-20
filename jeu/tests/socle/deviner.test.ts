@@ -20,7 +20,7 @@ import { after, before, describe, test } from 'node:test';
 import type pg from 'pg';
 import { enTransaction } from '../../src/base/connexion.ts';
 import type { Aujourdhui, CarteADeviner, EtapeDeviner, FichierTextes } from '../../src/contrat.ts';
-import { jourDeDate, type Hasard } from '../../src/regles/index.ts';
+import { creerTirage, jourDeDate, type Hasard } from '../../src/regles/index.ts';
 import { lireConfig } from '../../src/serveur/config.ts';
 import { b64url, chiffrerReponse, dechiffrerPourquoi } from '../../src/serveur/crypto.ts';
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
@@ -35,7 +35,6 @@ import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot } from '../../src/serveur/textes.ts';
 import { commeLeJoueur } from '../../src/serveur/transaction.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
-import { hasardEcrit } from '../regles/aides.ts';
 import { baseDeTest, CLE_REPONSES_TEST, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
 import { lecturesSansEffet } from './aides-lectures.ts';
 import { envDeTest, type ServeurDeTest } from './aides-serveur.ts';
@@ -94,6 +93,27 @@ async function poserLesTextes(base: BaseDeTest): Promise<void> {
     c.titre = `Texte ${lettre}`;
     await base.admin.query('UPDATE texte SET tension = $2, sens = $3, contenu = $4 WHERE id = $1', [tid, tension, sens, JSON.stringify(c)]);
   }
+}
+
+/** Les tirages de regles.md, donnés comme des entrées (comme `hasardEcrit`, tests/regles/aides.ts) : pour une clé
+ *  écrite, l'ordre voulu ; les autres clés passent au repli. Les journées se rejouent par le serveur, qui recompose le
+ *  plan du jour à chaque demande : après un départ, un élément écrit peut manquer ; il est alors noté, et ignoré. */
+function tirageDesJournees(script: Readonly<Record<string, readonly string[]>>) {
+  const repli = creerTirage('0123456789abcdef');
+  const utilisees = new Set<string>();
+  const manquants: string[] = [];
+  const h: Hasard = {
+    ordonner<T extends string>(prefixe: string, elements: readonly T[]): T[] {
+      const base = repli.ordonner(prefixe, elements);
+      const voulu = script[prefixe];
+      if (!voulu) return base;
+      utilisees.add(prefixe);
+      for (const v of voulu) if (!elements.includes(v as T)) manquants.push(prefixe);
+      const rang = (e: T): number => { const i = voulu.indexOf(e); return i < 0 ? voulu.length + base.indexOf(e) : i; };
+      return [...elements].sort((a, b) => rang(a) - rang(b));
+    },
+  };
+  return { hasard: h, utilisees, manquants };
 }
 
 // ------------------------------------------------------------------------------------------------------------------
@@ -165,7 +185,7 @@ describe('Deviner, servi par le serveur (2-5)', () => {
   const membreDe = new Map<string, string>(); // `${cercle}:${nom}` → membre
   const nomDuMembre = new Map<string, string>(); // membre → nom
   const jetons = new Map<string, string>();
-  let ecrit: ReturnType<typeof hasardEcrit>;
+  let ecrit: ReturnType<typeof tirageDesJournees>;
   let clesEcrites: string[] = [];
 
   const sessionDe = async (nom: string): Promise<string> => {
@@ -257,9 +277,9 @@ describe('Deviner, servi par le serveur (2-5)', () => {
     script[`r8|${n('Marie').id}|${jourDeDate(JOUR(4))}|${n('Hugo').id}|`] = [FAMILLE.id];
     poser1(JOUR(5), FAMILLE.id, { cachee: ['Thomas'] });
     poser1(JOUR(6), FAMILLE.id, { cachee: ['Thomas'], ordre: ['Paul', 'Ines'] });
-    ecrit = hasardEcrit(script);
+    ecrit = tirageDesJournees(script);
     clesEcrites = Object.keys(script);
-    s = await serveurDeviner(base, A_PARIS(JOUR(0), 8), ecrit);
+    s = await serveurDeviner(base, A_PARIS(JOUR(0), 8), ecrit.hasard);
 
     // Les cercles, et leurs membres dans l'ordre d'arrivée : « Famille » a deux semaines ; « Amis » est créé par Léa le
     // mercredi à midi, et Marie puis Hugo y entrent l'après-midi même.
@@ -420,9 +440,17 @@ describe('Deviner, servi par le serveur (2-5)', () => {
       // Marie ferme l'appli sans valider ; à 12h05, elle joue « Amis » (le serveur accepte l'ouverture de toute manche du
       // jour ; regles.md fait jouer « Amis » avant d'avoir validé « Famille »).
       s.horloge.regler(A_PARIS(JOUR(4), 12, 5));
-      const am = await ouvrir('Marie', AMIS.id);
+      const r = (await geste('Marie', '/api/deviner/ouvrir', { cercle: AMIS.id })).donnees as Aujourdhui;
+      // L'écran reste sur la manche de « Famille », la première pas validée (règle 3) : l'application ne montrerait
+      // « Amis » qu'après. Le serveur, lui, accepte les gestes : on lit ici les cartes d'« Amis » en base.
+      assert.equal(ouvert(r).cercle.id, FAMILLE.id);
+      const am = { cartes: (await base.admin.query<{ id: string }>(
+        `SELECT k.id FROM carte k JOIN manche m ON m.id = k.manche_id WHERE m.devineur_membre_id = $1 AND m.jour = $2 ORDER BY k.ordre`,
+        [membre(AMIS.id, 'Marie'), JOUR(4)])).rows as unknown as CarteADeviner[] };
       assert.deepEqual(await auteursDe(am.cartes), ['Lea']);
-      assert.deepEqual(pseudos(am), ['Lea'], 'un seul visage : celui de Hugo est proposé dans « Famille »');
+      // Un seul visage proposé : celui de Hugo l'est dans « Famille » (R8).
+      assert.equal((await geste('Marie', '/api/deviner/poser', { carte: (am.cartes[0] as CarteADeviner).id, visage: membre(AMIS.id, 'Hugo') }, 409)).erreur,
+        'visage_non_propose');
       await poser('Marie', am.cartes[0] as CarteADeviner, 'Lea', AMIS.id);
       await pourquoi('Marie', am.cartes[0] as CarteADeviner, 1);
       await valider('Marie', AMIS.id);
@@ -487,6 +515,7 @@ describe('Deviner, servi par le serveur (2-5)', () => {
       assert.deepEqual(t.map((x) => [x.attributions, x.fausses]), [[3, 1], [3, 0], [3, 1], [3, 2], [2, 1], [2, 0]]);
       // Chaque tirage donné par regles.md pour J1 à J6 a servi.
       for (const k of clesEcrites.filter((x) => !x.includes(`|${jourDeDate(JOUR(6))}|`))) assert.ok(ecrit.utilisees.has(k), `tirage écrit non utilisé : ${k}`);
+      assert.deepEqual(ecrit.manquants, [], 'chaque élément d’un tirage écrit était bien parmi ceux à ordonner');
     });
   });
 
@@ -550,7 +579,8 @@ describe('Deviner, servi par le serveur (2-5)', () => {
         appel('Paul', 'POST', '/api/deviner/poser', { carte: k2.id, visage: membre(FAMILLE.id, 'Hugo') }),
       ]);
       assert.deepEqual(r.map((x) => x.statut).sort(), [200, 409]);
-      const poses = (await base.admin.query('SELECT count(*)::int AS n FROM carte WHERE visage_membre_id = $1', [membre(FAMILLE.id, 'Hugo')])).rows[0];
+      const poses = (await base.admin.query('SELECT count(*)::int AS n FROM carte WHERE visage_membre_id = $1 AND id = ANY ($2::uuid[])',
+        [membre(FAMILLE.id, 'Hugo'), ea.cartes.map((k) => k.id)])).rows[0];
       assert.equal(poses?.n, 1);
       const p = await comptes(FAMILLE.id, 'Paul');
       assert.equal(p.points + p.erreurs_faites + p.passes_faites, ea.cartes.length, 'chaque carte comptée une fois, ni plus ni moins');

@@ -17,7 +17,7 @@
 // `data-geste-principal` : le harnais vérifie qu'il se voit sans défiler (tests/navigateur/).
 
 import { COMMUN } from './textes/commun.js';
-import { typographier } from './typo.js';
+import { remplir, typographier } from './typo.js';
 
 /** @typedef {import('../src/contrat.ts').Visage} Visage */
 /** @typedef {import('../src/contrat.ts').RaisonAffichee} RaisonAffichee */
@@ -277,15 +277,21 @@ export function curseur(c, o = {}) {
 
 /**
  * Les deux étapes, puis la ligne des cercles. Les états passent par la forme et la graisse, jamais par la seule
- * couleur ; le repère ne se touche jamais.
+ * couleur ; le repère ne se touche jamais. VoiceOver lit une phrase par étape (« Étape 1 sur 2, deviner les réponses
+ * d'hier : en cours. ») à la place des deux étapes dessinées (ajout de 2-5, mots d'UX : textes/deviner.js).
  * @param {Repere} r
- * @param {{ deviner: string, repondre: string, fait: string, rienHier: string, lu: string }} mots
+ * @param {{ deviner: string, repondre: string, fait: string, rienHier: string,
+ *   lu: { deviner: string, devinerCourt: string, repondre: string, repondreCourt: string, enCours: string, aVenir: string } }} mots
  */
 export function repere(r, mots) {
   /** @param {string} nom @param {string} etat */
   const etape = (nom, etat) => h('span', { classe: etat }, t(etat === 'fait' ? `${nom} · ${mots.fait}` : etat === 'rien' ? `${nom} · ${mots.rienHier}` : nom));
-  return h('div', { role: 'group', 'aria-label': t(mots.lu) },
-    h('div', { classe: 'steps' }, etape(mots.deviner, r.deviner), etape(mots.repondre, r.repondre)),
+  /** @param {string} long @param {string} court @param {string} etat */
+  const lu = (long, court, etat) => remplir(etat === 'en_cours' || etat === 'a_venir' ? long : court, {
+    etat: etat === 'en_cours' ? mots.lu.enCours : etat === 'a_venir' ? mots.lu.aVenir : etat === 'fait' ? mots.fait : mots.rienHier,
+  });
+  return h('div', { role: 'group', 'aria-label': `${lu(mots.lu.deviner, mots.lu.devinerCourt, r.deviner)} ${lu(mots.lu.repondre, mots.lu.repondreCourt, r.repondre)}` },
+    h('div', { classe: 'steps', 'aria-hidden': 'true' }, etape(mots.deviner, r.deviner), etape(mots.repondre, r.repondre)),
     r.cercles.length > 0 ? h('div', { classe: 'steps' }, r.cercles.map((c, i) => h('span', { classe: c.etat },
       t(`${i > 0 ? '· ' : ''}${c.nom}${c.etat === 'fait' ? ' ✓' : ''}`)))) : null);
 }

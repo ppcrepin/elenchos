@@ -216,6 +216,11 @@ export async function peupler(base: BaseDeTest) {
   const invEnAttenteB = await inviter(base, b, lea); // pas encore ouvert
 
   const c = await creerCercle(base, hugo, 'Seul-Trace7Q2');
+  // Un défi en cours (migration 0007, travail 2-2), pour que chaque table soit remplie (carte.test.ts) : Hugo garde un
+  // lien de « Seul », pas encore lié.
+  const invDefiC = await inviter(base, c, hugo);
+  await commeJoueur(base, hugo.id, (cl) => cl.query('INSERT INTO defi_en_cours (joueur_id, empreinte_jeton) VALUES ($1, $2)',
+    [hugo.id, invDefiC.jeton]));
 
   // Les réponses : les trois textes d'entrée et deux textes du jour, pour chacun.
   const positions: Record<string, ReponseClaire> = {};

@@ -2337,6 +2337,112 @@
       ],
       "erratum": null,
       "empreinte": "8008bed9ab9c237db06ae4bb41b9895a4af5b537cf81aa1b909e3151761aa876"
+    },
+    {
+      "id": "T22",
+      "role": "jour",
+      "rang": 19,
+      "titre": "Supprimer l'analyse automatique des vidéos dans les magasins",
+      "lignes": [
+        "Les magasins pourraient faire analyser par un logiciel les images de leurs caméras.",
+        "Ce serait un essai, pour repérer les vols, sans reconnaissance faciale.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "S",
+      "sens": 1,
+      "commission": "commission des lois",
+      "auteur": {
+        "type": "depute",
+        "nom": "Jean-François Coulomme",
+        "feminin": false,
+        "groupe": "La France insoumise - Nouveau Front Populaire",
+        "depot": "2026-01-29"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-02-02",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 5287
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/5287",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "On doit pouvoir faire ses courses ou aller chez le coiffeur sans être surveillé par un logiciel.",
+          "depute": {
+            "nom": "Cyrielle Chatelain",
+            "feminin": true,
+            "groupe": "Écologiste et Social",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
+            "date": "2026-02-02",
+            "extrait": "soit elle n'est pas utilisée dans ce cadre et les conséquences pourraient en être très dangereuses pour nos libertés du fait du caractère intrusif du dispositif – je pense à la liberté d'aller et venir mais aussi à celle d'accomplir les actes du quotidien sans être surveillé, qu'il s'agisse de faire ses courses, d'aller chez le coiffeur ou le fleuriste."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Cette technologie n'est pas au point : aux Jeux olympiques, elle a donné plus de fausses alertes que de gains.",
+          "depute": {
+            "nom": "Hervé Saulignac",
+            "feminin": false,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
+            "date": "2026-02-02",
+            "extrait": "alors que le collège de personnes qualifiées chargées de tirer les conclusions de l'expérimentation des JO déclare dans son rapport que cette technologie génère davantage de faux positifs que de gains réels en matière de sécurité."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Face à des menaces qui évoluent, les outils pour prévenir les vols doivent se moderniser.",
+          "depute": {
+            "nom": "Agnès Firmin Le Bodo",
+            "feminin": true,
+            "groupe": "Horizons & Indépendants",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
+            "date": "2026-02-02",
+            "extrait": "Notre groupe soutient entièrement le recours à cette technologie. Nous estimons en effet que, face à des menaces qui évoluent, les outils de police administrative et judiciaire doivent se moderniser."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Les vols coûtent jusqu'à 4 % des ventes, quand la marge moyenne d'un commerçant est de 2 %.",
+          "depute": {
+            "nom": "Olivier Fayssat",
+            "feminin": false,
+            "groupe": "Union des droites pour la République",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
+            "date": "2026-02-02",
+            "extrait": "Les pertes liées au vol à l'étalage représentent jusqu'à 4 % des ventes annuelles, ce qui menace directement la rentabilité de nombreuses entreprises. En effet, les marges nettes des commerçants correspondent en moyenne à 2 % du chiffre d'affaires annuel, ce qui les rend très vulnérables aux pertes liées à ce phénomène."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "e1d350baa7c25dd7fb764baffb102e8f26e68a016f68b4043323009944ebc7c3"
     }
   ]
 }

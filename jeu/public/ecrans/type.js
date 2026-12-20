@@ -35,6 +35,8 @@
  *   connexionApple: () => void,
  *   recevoirMessage: () => void,
  *   messageErreur: (code: import('../../src/contrat.ts').CodeErreur) => string,
+ *   oublierLien: () => void,
+ *   rangerJeton: (jeton: string) => Promise<void>,
  * }} Gestes
  */
 

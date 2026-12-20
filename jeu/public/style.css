@@ -141,6 +141,9 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 .guess .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .guess .faces { gap: 8px; }
 .guess .row > .link { min-height: 44px; display: flex; align-items: center; }
+/* « Passer » et « Relire » se touchent sur 44 px de large au moins (ajout de 2-5). */
+.guess .row > .link, .hier > .link { min-width: 44px; justify-content: center; }
+.hier { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.3em; }
 .guess.passee .ans, .guess.passee .faces { opacity: 0.6; }
 
 /* Le repère de la journée (D-038) */

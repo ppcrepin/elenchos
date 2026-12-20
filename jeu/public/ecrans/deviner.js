@@ -1,16 +1,300 @@
 // @ts-check
 // L'étape Deviner d'Aujourd'hui : 2.1, 2.2, 5.8, et le refus `manche_fermee` (CONTRAT.md, 2.8). Travail 2-5 : seul
-// auteur de ce fichier pendant l'étape 2. Les mots : textes/deviner.js ; le repère de la journée : `repere`
-// (composants.js). ecrans/aujourdhui.js appelle `dessinerDeviner` quand `Aujourdhui.etape.type` vaut « deviner ».
+// auteur de ce fichier pendant l'étape 2. Les mots : textes/deviner.js et textes/commun.js ; le repère de la journée :
+// `repere` (composants.js). ecrans/aujourdhui.js appelle `dessinerDeviner` quand `Aujourdhui.etape.type` vaut
+// « deviner ».
+//
+// Le serveur calcule tout (CONTRAT.md, 1.1) : la manche, l'ordre des cartes, la carte « qui et pourquoi » en dernier,
+// les visages proposés. L'écran montre, et envoie chaque geste dès qu'il est fait : le brouillon est gardé par le
+// serveur (règle 9). Chaque geste rend le nouvel Aujourd'hui, gardé ici le temps de l'écran.
+// - Une manche pas encore ouverte (`ouverte: false`) s'ouvre au moment où l'écran la montre (`POST /api/deviner/ouvrir`,
+//   R10) : c'est ce geste qui fait exister ses cartes.
+// - Toucher un visage le pose sur la carte ; le toucher de nouveau le retire. Un visage posé ailleurs est grisé (une
+//   personne par réponse, D-024 : la ligne de la règle le dit). « Passer » laisse la carte vide pour de bon.
+// - Sur la carte « qui et pourquoi », « Devine aussi pourquoi » n'apparaît qu'une fois le visage posé (D-038) ; il
+//   ouvre la feuille 2.2.
+// - « Valider » fige la manche (règle 9), avec sa ligne dessous (D-052) ; la suite est la manche suivante, ou Répondre.
+// - 18h ferme la manche telle qu'elle est : un geste refusé (`manche_fermee`) montre le refus, puis « Continuer » relit
+//   l'état (la révélation).
+// - Rien à l'écran ne dit qui a répondu, ni laquelle était inattendue, ni si un choix est juste (maquette 2.1).
+//
+// Ce que ce module garde, dans la mémoire du script seulement (P-11) : le dernier Aujourd'hui rendu par un geste, la
+// feuille ouverte et la raison choisie dans la feuille, un geste parti sans réponse (N18), le refus après 18h.
 
-import { provisoire } from './socle.js';
+import {
+  avis, btn1, btn2, ecran, feuille, h, label, lien, lignes, nomPosition, q, raisonCitee, repere, small, t, titre,
+  visage,
+} from '../composants.js';
+import { TEXTES } from '../textes.js';
+import { remplir } from '../typo.js';
+import { derniereReponse } from './aujourdhui.js';
+import { bandeauArrivee, bandeauIncomplet } from './cercles.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
 /** @typedef {import('./type.js').Gestes} Gestes */
 /** @typedef {import('../../src/contrat.ts').Aujourdhui} Aujourdhui */
+/** @typedef {import('../../src/contrat.ts').Horloge} Horloge */
 /** @typedef {import('../../src/contrat.ts').EtapeDeviner} EtapeDeviner */
+/** @typedef {Extract<EtapeDeviner, { ouverte: true }>} MancheOuverte */
+/** @typedef {import('../../src/contrat.ts').CarteADeviner} CarteADeviner */
+/** @typedef {import('../../src/contrat.ts').RangRaison} RangRaison */
+/** @typedef {import('../../src/contrat.ts').CodeErreur} CodeErreur */
+/** @typedef {'POST /api/deviner/ouvrir' | 'POST /api/deviner/poser' | 'POST /api/deviner/pourquoi' | 'POST /api/deviner/passer' | 'POST /api/deviner/valider'} RouteDeviner */
 
-/** @param {Vue} vue @param {Gestes} g @param {Aujourdhui} _a @param {EtapeDeviner} _etape @param {HTMLElement} onglets */
-export function dessinerDeviner(vue, g, _a, _etape, onglets) {
-  return provisoire(vue, g, { nom: 'deviner', onglets });
+const { commun: C, deviner: D } = TEXTES;
+
+/** Un geste parti sans réponse est renvoyé une fois, au retour du réseau, ou au bout de ce délai (N18). */
+const RENVOI_MS = 15_000;
+
+const memoire = {
+  /** Le dernier Aujourd'hui rendu par un geste de Deviner, et le moment de sa réception (horloge monotone).
+   *  @type {{ aujourdhui: Aujourdhui, horloge: Horloge, recuA: number } | null} */
+  rendu: null,
+  /** La feuille ouverte : la raison de la carte « qui et pourquoi » (2.2), ou « Relire » le texte d'hier.
+   *  @type {null | { sorte: 'pourquoi', carte: string, choisie: RangRaison | null } | { sorte: 'relire' }} */
+  feuille: null,
+  /** Les manches dont l'ouverture est partie (une fois par manche et par écran). @type {Set<string>} */
+  ouvertures: new Set(),
+  /** 18h est passé pendant un geste : le refus, montré jusqu'à « Continuer ». */
+  ferme: false,
+  /** Un geste est en cours : les boutons attendent. */
+  occupe: false,
+  /** Un geste parti sans réponse (N18), renvoyé une fois. @type {null | { route: RouteDeviner, envoi: any, renvoye: boolean }} */
+  enAttente: null,
+  /** L'avis sous le bouton. @type {string | null} */
+  avis: null,
+};
+
+/** Le plus récent des deux : l'Aujourd'hui que l'onglet a chargé, ou celui qu'un geste vient de rendre.
+ *  @param {Aujourdhui} a */
+function aJour(a) {
+  const charge = derniereReponse();
+  if (memoire.rendu !== null && (charge === null || memoire.rendu.recuA > charge.recuA)) return memoire.rendu.aujourdhui;
+  return a;
+}
+
+/** Les erreurs d'un geste qui disent que l'écran n'est plus à jour : on relit l'état (CONTRAT.md, partie 6). */
+const A_RELIRE = new Set(['deja_validee', 'carte_inconnue', 'visage_non_propose', 'visage_deja_pose', 'pourquoi_sans_visage',
+  'introuvable', 'etape_incorrecte', 'non_connecte', 'mise_a_jour_requise', 'rien_a_deviner']);
+
+/**
+ * Un geste de Deviner : il part, et son Aujourd'hui remplace l'écran. Sans réponse (pas de réseau), il est renvoyé une
+ * fois, tel quel ; le serveur ne fait pas de doublon (CONTRAT.md, 1.7).
+ * @param {Gestes} g @param {RouteDeviner} route @param {any} envoi @param {boolean} [renvoi]
+ */
+async function envoyer(g, route, envoi, renvoi = false) {
+  if (memoire.occupe && !renvoi) return;
+  memoire.occupe = true;
+  memoire.avis = null;
+  g.rendre();
+  try {
+    const r = await g.appeler(route, envoi);
+    if (!r.joint) {
+      memoire.enAttente = { route, envoi, renvoye: renvoi };
+      memoire.avis = C.reseau.pasEnvoye;
+      if (!renvoi) attendreLeReseau(g);
+      return;
+    }
+    memoire.enAttente = null;
+    if (r.reponse.ok) {
+      const a = /** @type {Aujourdhui} */ (r.reponse.donnees);
+      if (a.etape.type !== 'deviner') {
+        // Plus rien à deviner : la suite (Répondre, En attendant) est un autre écran. L'état est relu en entier.
+        memoire.rendu = null;
+        memoire.feuille = null;
+        await g.actualiser();
+        return;
+      }
+      memoire.rendu = { aujourdhui: a, horloge: r.reponse.horloge, recuA: performance.now() };
+      return;
+    }
+    const code = r.reponse.erreur;
+    if (code === 'manche_fermee') {
+      memoire.ferme = true;
+      memoire.feuille = null;
+      focaliserTitre();
+      return;
+    }
+    if (A_RELIRE.has(code)) {
+      memoire.rendu = null;
+      memoire.feuille = null;
+      await g.actualiser();
+      return;
+    }
+    memoire.avis = g.messageErreur(code);
+  } finally {
+    memoire.occupe = false;
+    g.rendre();
+  }
+}
+
+/** Le renvoi automatique d'un geste parti sans réponse : au retour du réseau, ou au bout de 15 secondes. @param {Gestes} g */
+function attendreLeReseau(g) {
+  let fait = false;
+  const renvoyer = () => {
+    if (fait) return;
+    fait = true;
+    window.removeEventListener('online', renvoyer);
+    const x = memoire.enAttente;
+    if (x !== null && !x.renvoye) void envoyer(g, x.route, x.envoi, true);
+  };
+  window.addEventListener('online', renvoyer);
+  setTimeout(renvoyer, RENVOI_MS);
+}
+
+/** Après un dessin qui change d'écran sans changer d'onglet, le focus sur le titre (VoiceOver le lit). */
+function focaliserTitre() {
+  requestAnimationFrame(() => {
+    const e = document.querySelector('section.ecran h1, section.ecran h2');
+    if (e instanceof HTMLElement) e.focus();
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les morceaux de l'écran
+
+/** L'en-tête « Aujourd'hui · jeudi » (le jour est donné par le serveur). @param {Aujourdhui} a */
+function entete(a) {
+  return h('div', { classe: 'hd' }, h('h1', { classe: 'hd-titre', tabindex: -1 }, remplir(D.entete, { jour: a.jour })));
+}
+
+/** Le repère de la journée (D-038), et « Rien à deviner dans {nom} aujourd'hui. » pour une manche vidée (règle 3).
+ *  @param {Aujourdhui} a */
+function repereEtVides(a) {
+  const vides = a.repere.cercles.filter((c) => c.etat === 'rien');
+  return [repere(a.repere, D.repere), ...vides.map((c) => small(remplir(D.rienDans, { nom: c.nom })))];
+}
+
+/** « Famille », ou « Amis · 2 sur 2 » quand il y a plusieurs manches (5.8). @param {EtapeDeviner} e */
+function nomDeLaManche(e) {
+  return e.total > 1 ? remplir(D.cercleRang, { nom: e.cercle.nom, rang: e.rang, total: e.total }) : e.cercle.nom;
+}
+
+/** La ligne d'une carte : « Défavorable · « … » », « Neutre · aucune des quatre raisons », « Très favorable · raison
+ *  cachée » (2.1 ; E10). @param {CarteADeviner} k */
+function ligneDeLaCarte(k) {
+  const raison = k.raison === 'cachee' ? t(C.raisonCachee) : k.raison === 'aucune' ? t(C.aucuneDansUneLigne) : raisonCitee(k.raison.texte);
+  return remplir(C.ligneReponse, { position: t(nomPosition(k.position)), raison });
+}
+
+/**
+ * Une carte (2.1) : sa réponse, les visages proposés, et ses gestes.
+ * @param {Gestes} g @param {MancheOuverte} m @param {CarteADeviner} k @param {boolean} inactif
+ */
+function carte(g, m, k, inactif) {
+  const ailleurs = new Set(m.cartes.filter((x) => x.id !== k.id && x.pose !== null).map((x) => x.pose));
+  const ligne = ligneDeLaCarte(k);
+  const choisie = k.raison === 'cachee' && k.pourquoi !== null ? (m.raisonsHier ?? []).find((r) => r.rang === k.pourquoi) ?? null : null;
+  const faces = m.proposes.map((v) => visage(v, {
+    taille: 'S',
+    pose: k.pose === v.id,
+    grise: ailleurs.has(v.id),
+    geste: () => { if (!inactif) void envoyer(g, 'POST /api/deviner/poser', { carte: k.id, visage: k.pose === v.id ? null : v.id }); },
+  }));
+  return h('div', { classe: `guess${k.passee ? ' passee' : ''}`, 'data-carte': k.id },
+    h('div', { classe: 'ans' }, ligne),
+    choisie !== null ? h('div', { classe: 'why' }, remplir(D.taDevinette, { raison: raisonCitee(choisie.texte) })) : null,
+    k.raison === 'cachee' && k.pose !== null
+      ? btn2(D.devineAussi, () => { memoire.feuille = { sorte: 'pourquoi', carte: k.id, choisie: k.pourquoi }; g.rendre(); }, { inactif })
+      : null,
+    h('div', { classe: 'row' },
+      h('div', { classe: 'faces', role: 'group', 'aria-label': ligne }, faces),
+      k.passee ? small(t(D.passee)) : lien(D.passer, () => { if (!inactif) void envoyer(g, 'POST /api/deviner/passer', { carte: k.id }); })));
+}
+
+/** La feuille 2.2 : « Pourquoi, d'après toi ? », les quatre raisons d'hier, « Choisir ».
+ *  @param {Gestes} g @param {MancheOuverte} m @param {{ carte: string, choisie: RangRaison | null }} f */
+function feuillePourquoi(g, m, f) {
+  const fermer = () => { memoire.feuille = null; g.rendre(); };
+  const raisons = m.raisonsHier ?? [];
+  return feuille([
+    titre(D.feuillePourquoi, 2),
+    h('div', { classe: 'opts', role: 'group', 'aria-label': t(D.feuillePourquoi) }, raisons.map((r) => h('button', {
+      type: 'button', classe: 'opt', 'aria-pressed': f.choisie === r.rang ? 'true' : 'false',
+      geste: () => { f.choisie = r.rang; g.rendre(); },
+    }, raisonCitee(r.texte)))),
+    btn1(C.boutons.choisir, () => {
+      if (f.choisie === null) return;
+      const raison = f.choisie;
+      memoire.feuille = null;
+      void envoyer(g, 'POST /api/deviner/pourquoi', { carte: f.carte, raison });
+    }, { inactif: f.choisie === null || memoire.occupe }),
+  ], { fermer, nomFermer: C.boutons.fermer, nom: D.feuillePourquoi });
+}
+
+/** « Relire » : le texte d'hier, dans une feuille (2.1). @param {Gestes} g @param {MancheOuverte} m */
+function feuilleRelire(g, m) {
+  const fermer = () => { memoire.feuille = null; g.rendre(); };
+  return feuille([label(t(C.etiquetteTexte)), titre(m.texteHier.titre, 2), lignes(m.texteHier.lignes), small(t(C.mentionIA))],
+    { fermer, nomFermer: C.boutons.fermer, nom: m.texteHier.titre });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// L'écran
+
+/** @param {Vue} vue @param {Gestes} g @param {Aujourdhui} charge @param {EtapeDeviner} _etape @param {HTMLElement} onglets */
+export function dessinerDeviner(vue, g, charge, _etape, onglets) {
+  if (memoire.ferme) return dessinerFerme(g, onglets);
+  const a = aJour(charge);
+  if (a.etape.type !== 'deviner') {
+    // Le geste a rendu une autre étape alors que l'onglet n'est pas encore relu : on relit, et l'on attend.
+    memoire.rendu = null;
+    void g.actualiser();
+    return ecran({ nom: 'deviner', onglets, corps: [entete(a), h('div', { 'aria-busy': 'true' })] });
+  }
+  const e = a.etape;
+  if (!e.ouverte) {
+    // R10 : la manche n'existe qu'à l'ouverture de son écran. Elle s'ouvre maintenant, une fois.
+    const cle = `${a.jour}:${e.cercle.id}`;
+    if (!memoire.ouvertures.has(cle) && !memoire.occupe) {
+      memoire.ouvertures.add(cle);
+      void envoyer(g, 'POST /api/deviner/ouvrir', { cercle: e.cercle.id });
+    }
+    return ecran({
+      nom: 'deviner', onglets,
+      corps: [entete(a), repereEtVides(a), bandeauArrivee(a, g), bandeauIncomplet(a), label(nomDeLaManche(e)), h('div', { 'aria-busy': 'true' }), avis(memoire.avis)],
+    });
+  }
+  const inactif = vue.occupe || memoire.occupe || memoire.enAttente !== null;
+  const f = memoire.feuille;
+  const feuilleOuverte = f === null ? null
+    : f.sorte === 'relire' ? feuilleRelire(g, e)
+      : e.cartes.some((k) => k.id === f.carte) ? feuillePourquoi(g, e, f) : null;
+  return ecran({
+    nom: 'deviner',
+    onglets,
+    corps: [
+      entete(a),
+      repereEtVides(a),
+      bandeauArrivee(a, g),
+      bandeauIncomplet(a),
+      label(nomDeLaManche(e)),
+      h('div', { classe: 'small hier' }, h('span', null, remplir(D.hier, { titre: e.texteHier.titre })), h('span', { 'aria-hidden': 'true' }, '·'),
+        lien(D.relire, () => { memoire.feuille = { sorte: 'relire' }; g.rendre(); })),
+      h('h2', { classe: 'q', tabindex: -1 }, t(D.question)),
+      h('div', { classe: 'small regle' }, t(D.regle)),
+      h('div', { classe: 'cartes' }, e.cartes.map((k) => carte(g, e, k, inactif))),
+    ],
+    bas: [
+      btn1(C.boutons.valider, () => void envoyer(g, 'POST /api/deviner/valider', { cercle: e.cercle.id }), { inactif }),
+      small(t(D.apresValider)),
+      avis(memoire.avis),
+    ],
+    feuille: feuilleOuverte,
+  });
+}
+
+/** Le refus après 18h : la manche s'est fermée telle qu'elle était ; « Continuer » relit l'état. @param {Gestes} g
+ *  @param {HTMLElement} onglets */
+function dessinerFerme(g, onglets) {
+  return ecran({
+    nom: 'manche_fermee', onglets, seul: true,
+    corps: [titre(D.mancheFermee)],
+    bas: btn1(C.boutons.continuer, () => {
+      memoire.ferme = false;
+      memoire.rendu = null;
+      memoire.ouvertures.clear();
+      void g.actualiser();
+    }),
+  });
 }

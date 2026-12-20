@@ -242,8 +242,19 @@ async function abonner(dire) {
   rendre();
 }
 
+/** Le lien reçu a été ouvert jusqu'au bout de ce qu'il donne (travail 2-2) : l'écran « lien » le rend, et l'état choisit
+ *  de nouveau l'écran. Rien n'en reste dans le téléphone. */
+function oublierLien() {
+  memoire.lien = null;
+}
+
+/** Ranger le jeton d'une session neuve (la session provisoire du défi, travail 2-2 ; ou un compte) dans le trousseau. */
+const rangerJeton = (/** @type {string} */ jeton) => client.changerJeton(jeton);
+
 /** @type {Gestes} */
-const gestes = { actualiser, rendre, appeler: client.appeler, choisirOnglet, connexionApple, recevoirMessage, messageErreur };
+const gestes = {
+  actualiser, rendre, appeler: client.appeler, choisirOnglet, connexionApple, recevoirMessage, messageErreur, oublierLien, rangerJeton,
+};
 
 // ---------------------------------------------------------------------------------------------------------------
 // Le lien d'invitation reçu d'iOS (CONTRAT.md, 2.2 et partie 4)

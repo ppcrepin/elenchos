@@ -645,3 +645,34 @@ Empreinte : `adec91ef261961df229eb5b53ca137bd64c9f9c9b897feacb2aa6bd6bd088219`
 - Groupes : Les Démocrates et LIOT, sous leur borne sur les 20 premières fiches (D-044), sont pris ici. Horizons & Indépendants s'est abstenu : aucun de ses orateurs ne peut porter une raison.
 
 Empreinte : `8008bed9ab9c237db06ae4bb41b9895a4af5b537cf81aa1b909e3151761aa876`
+
+## T22 · jour 19 · Supprimer l'analyse automatique des vidéos dans les magasins
+
+- Tension S, sens 1 · commission : commission des lois
+- Objet du vote : amendement · rejete · étape aucune · le 2026-02-02 · suite None · scrutin 5287 (https://www.assemblee-nationale.fr/dyn/17/scrutins/5287)
+- Auteur : Jean-François Coulomme, La France insoumise - Nouveau Front Populaire au dépôt (2026-01-29)
+
+> Les magasins pourraient faire analyser par un logiciel les images de leurs caméras.
+> Ce serait un essai, pour repérer les vols, sans reconnaissance faciale.
+> Cet amendement supprimerait tout l'article qui prévoit ces mesures.
+
+- **r1** · pour · pôle 1 (attendue) · Cyrielle Chatelain (Écologiste et Social, élision « de ») : On doit pouvoir faire ses courses ou aller chez le coiffeur sans être surveillé par un logiciel.
+  - Extrait (2026-02-02, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136) : « soit elle n'est pas utilisée dans ce cadre et les conséquences pourraient en être très dangereuses pour nos libertés du fait du caractère intrusif du dispositif – je pense à la liberté d'aller et venir mais aussi à celle d'accomplir les actes du quotidien sans être surveillé, qu'il s'agisse de faire ses courses, d'aller chez le coiffeur ou le fleuriste. »
+- **r2** · pour · pôle aucun (pratique) · Hervé Saulignac (Socialistes et apparentés, élision « de ») : Cette technologie n'est pas au point : aux Jeux olympiques, elle a donné plus de fausses alertes que de gains.
+  - Extrait (2026-02-02, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136) : « alors que le collège de personnes qualifiées chargées de tirer les conclusions de l'expérimentation des JO déclare dans son rapport que cette technologie génère davantage de faux positifs que de gains réels en matière de sécurité. »
+- **r3** · contre · pôle 0 (attendue) · Agnès Firmin Le Bodo (Horizons & Indépendants, élision « d' ») : Face à des menaces qui évoluent, les outils pour prévenir les vols doivent se moderniser.
+  - Extrait (2026-02-02, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136) : « Notre groupe soutient entièrement le recours à cette technologie. Nous estimons en effet que, face à des menaces qui évoluent, les outils de police administrative et judiciaire doivent se moderniser. »
+- **r4** · contre · pôle aucun (pratique) · Olivier Fayssat (Union des droites pour la République, élision « d' ») : Les vols coûtent jusqu'à 4 % des ventes, quand la marge moyenne d'un commerçant est de 2 %.
+  - Extrait (2026-02-02, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136) : « Les pertes liées au vol à l'étalage représentent jusqu'à 4 % des ventes annuelles, ce qui menace directement la rentabilité de nombreuses entreprises. En effet, les marges nettes des commerçants correspondent en moyenne à 2 % du chiffre d'affaires annuel, ce qui les rend très vulnérables aux pertes liées à ce phénomène. »
+
+**Notes et doutes**
+- Choix : Pourvoit la case « à remplacer » I (sécurité ou liberté, sens 1, rejeté ; 5850 écarté) : candidat nouveau du stock de 18 mois.
+- Objet : Amendement n° 1 de Jean-François Coulomme (La France insoumise) et amendements identiques, suppression de l'article unique (texte de la commission n° 2400) de la proposition de loi visant à améliorer la protection des commerçants grâce à l'usage d'outils numériques (dossier DLR5L17N51720, Paul Midy, commission des lois), première lecture ; déposé le 29 janvier 2026 ; rejeté 30 pour, 83 contre. Présentation B (A.7, point 14), titre « Supprimer » (convention 13).
+- Lignes 1 et 2 : Exposé de l'amendement : l'article autorise les commerces à recourir à l'analyse automatique des images de vidéoprotection (« vidéosurveillance algorithmique ») ; texte réécrit en commission : expérimentation bornée dans le temps, limitée à la prévention des vols, sans reconnaissance faciale ni données biométriques, information du public, décret après avis de la Cnil (Katiana Levavasseur, paragraphe 4006703 ; Stéphane Lenormand, 4006604).
+- r1 : Attendue « liberté » (faire ses courses sans être surveillé). Cyrielle Chatelain présente l'amendement identique de son groupe.
+- r2 et r4 : Inattendues pratiques : la technologie n'est pas au point (r2, bilan des Jeux de 2024) ; le poids des vols pour des marges faibles (r4).
+- r3 : Attendue « sécurité » (moderniser la prévention face aux menaces) ; Agnès Firmin Le Bodo parle en discussion générale, sur l'article unique (A.7, point 8).
+- Écartés : Éric Martineau (Les Démocrates) a voté contre l'amendement, mais son propos critique le texte : il n'est pas retenu.
+- Groupes : Horizons & Indépendants et l'Union des droites pour la République, sous leur borne (D-044).
+
+Empreinte : `e1d350baa7c25dd7fb764baffb102e8f26e68a016f68b4043323009944ebc7c3`
