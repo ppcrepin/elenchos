@@ -1,0 +1,5 @@
+12 éléments comparés ; 4 écarts
+- scrutin 9794 : commission commission spéciale au lieu de commission spéciale sur la cybersécurité
+- scrutin 3261 (T07) : suite texte_retire au lieu de None
+- scrutin 7438 : auteur nom Patrick Hetzel au lieu de Christophe Bentz
+- scrutin 7438 : auteur groupe Droite Républicaine au lieu de Rassemblement National

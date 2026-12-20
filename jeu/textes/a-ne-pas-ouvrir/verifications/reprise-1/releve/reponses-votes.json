@@ -1,0 +1,401 @@
+{
+ "8856": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-10-16",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Marianne Maximi",
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-10-08"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Alexis Corbière": {
+    "vote": "pour",
+    "groupe": "Écologiste et Social"
+   },
+   "Aurélien Le Coq": {
+    "vote": "pour",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Daniel Labaronne": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   },
+   "Frédéric-Pierre Vos": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V8856.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/8856",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N54629",
+   "Auteur, groupe au dépôt et date de dépôt de l'amendement : open data des amendements, DLR5L17N54629/PRJLANR5L17B3210/AMANR5L17PO838901B3210P1D1N001077.json (signataires.auteur, cycleDeVie.dateDepot), groupe recoupé avec les mandats datés du fichier acteur",
+   "Le projet de loi de finances pour 2027 n'est ni tombé ni retiré ce jour-là (rejet de l'ensemble le 2026-11-04, scrutin 9759, puis transmission au Sénat : dossier)"
+  ]
+ },
+ "10285": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-12-02",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Constance de Pélichy",
+   "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+   "depot": "2026-10-13"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Nicole Dubré-Chirat": {
+    "vote": "pour",
+    "groupe": "Ensemble pour la République"
+   },
+   "Patrick Hetzel": {
+    "vote": "contre",
+    "groupe": "Droite Républicaine"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V10285.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/10285",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N55079",
+   "Auteure et dépôt : document PIONANR5L17B3314 (auteur PA841359, dépôt 2026-10-13) ; mandat de groupe LIOT depuis le 2024-07-30",
+   "Navette : AN1-DEBATS-DEC « adoptée » le 2026-12-02 (vote VTANR5L17V10285), puis SN1-DEPOT au Sénat le 2026-12-03"
+  ]
+ },
+ "8611": {
+  "objet": "resolution",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-10-08",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Manon Bouquin",
+   "groupe": "Rassemblement National",
+   "depot": "2026-09-10"
+  },
+  "commission": null,
+  "orateurs": {
+   "Marietta Karamanli": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Sylvie Bonnet": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V8611.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/8611",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N54847",
+   "Auteure et dépôt : document PNREANR5L17B3119 (auteur PA841131, dépôt 2026-09-10) ; son mandat au groupe Rassemblement National court du 2024-07-19 au 2026-09-30, donc RN au jour du dépôt",
+   "Résolution de l'article 34-1 : lecture unique, pas de commission saisie au fond dans le dossier ; ANLUNI-DEBATS-DEC « rejetée » le 2026-10-08"
+  ]
+ },
+ "6023": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-04-07",
+  "suite": null,
+  "auteur": {
+   "type": "gouvernement",
+   "nom": "Gouvernement",
+   "groupe": null,
+   "depot": "2025-10-14"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Emmanuel Maurel": {
+    "vote": "contre",
+    "groupe": "Gauche Démocrate et Républicaine"
+   },
+   "Jocelyn Dessigny": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V6023.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/6023",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N52985",
+   "Projet de loi (initiateur : le Premier ministre) ; premier dépôt au Sénat le 2025-10-14 (SN1-DEPOT) ; dépôt à l'Assemblée le 2025-11-18 (AN1-DEPOT)",
+   "Navette : AN1-DEBATS-DEC « modifié » le 2026-04-07 (vote VTANR5L17V6023), puis commission mixte paritaire et votes des deux chambres en mai 2026"
+  ]
+ },
+ "9794": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-11-10",
+  "suite": null,
+  "auteur": {
+   "type": "gouvernement",
+   "nom": "Gouvernement",
+   "groupe": null,
+   "depot": "2026-10-03"
+  },
+  "commission": "commission spéciale",
+  "orateurs": {
+   "Catherine Hervieu": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   },
+   "Philippe Latombe": {
+    "vote": "pour",
+    "groupe": "Les Démocrates"
+   },
+   "René Pilato": {
+    "vote": "contre",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Vincent Thiébaut": {
+    "vote": "pour",
+    "groupe": "Horizons & Indépendants"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V9794.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/9794",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N50731",
+   "Auteur, groupe au dépôt et date de dépôt de l'amendement : open data des amendements, DLR5L17N50731/PRJLANR5L17BTC1779/AMANR5L17PO838901BTC1779P0D1N000358.json (signataires.auteur, cycleDeVie.dateDepot), groupe recoupé avec les mandats datés du fichier acteur ; typeAuteur « Gouvernement », dépôt 2026-10-03, sort « Adopté »",
+   "Commission au fond à l'Assemblée : commission spéciale chargée d'examiner ce projet de loi (AN1-COM-FOND-SAISIE)",
+   "Navette : texte adopté modifié par l'Assemblée le 2026-11-17, puis commission mixte paritaire ; le projet de loi initial a été déposé au Sénat le 2024-10-15"
+  ]
+ },
+ "3261": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "aucune",
+  "date": "2025-10-30",
+  "suite": "texte_retire",
+  "auteur": {
+   "type": "depute",
+   "nom": "Paul Christophle",
+   "groupe": "Socialistes et apparentés",
+   "depot": "2025-10-22"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Elsa Faucillon": {
+    "vote": "pour",
+    "groupe": "Gauche Démocrate et Républicaine"
+   },
+   "Jean-Pierre Vigier": {
+    "vote": "contre",
+    "groupe": "Droite Républicaine"
+   },
+   "Sylvie Josserand": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   },
+   "Thomas Cazenave": {
+    "vote": "pour",
+    "groupe": "Ensemble pour la République"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V3261.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/3261",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N52801",
+   "Auteur, groupe au dépôt et date de dépôt de l'amendement : open data des amendements, DLR5L17N52801/PIONANR5L17B1839/AMANR5L17PO838901B1839P0D1N000002.json (signataires.auteur, cycleDeVie.dateDepot), groupe recoupé avec les mandats datés du fichier acteur",
+   "Suite : compte rendu CRSANR5L17S2026O1N022 (2e séance du 2025-10-30) : amendements identiques adoptés, « en conséquence, l'article unique est supprimé », puis la rapporteure : « nous retirons notre texte » et le président prend acte du retrait (article 84) ; dossier : AN1-RTRINI « Retrait d'une initiative » le 2025-10-30",
+   "Étape : relevée « aucune » parce que le texte, retiré le jour même, n'est jamais allé au Sénat ; l'amendement lui-même est adopté. À trancher si la convention veut « navette » pour tout amendement adopté",
+   "Le fichier du scrutin ne porte pas de référence de dossier ; dossier retrouvé par le titre et le numéro du texte (n° 1839)"
+  ]
+ },
+ "7438": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-06-22",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Patrick Hetzel",
+   "groupe": "Droite Républicaine",
+   "depot": "2026-06-11"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Dominique Potier": {
+    "vote": "pour",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Hanane Mansouri": {
+    "vote": "pour",
+    "groupe": "Union des droites pour la République"
+   },
+   "Mathilde Feld": {
+    "vote": "contre",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Sandrine Rousseau": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V7438.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/7438",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N51670",
+   "Auteur, groupe au dépôt et date de dépôt de l'amendement : open data des amendements, DLR5L17N51670/PIONANR5L17BTC2915/AMANR5L17PO838901BTC2915P0D1N000018.json (signataires.auteur, cycleDeVie.dateDepot), groupe recoupé avec les mandats datés du fichier acteur",
+   "ÉCART ENTRE SOURCES : le titre du scrutin (open data et page) dit « amendement n° 18 de M. Bentz », mais le fichier de l'amendement n° 18 a pour premier signataire M. Patrick Hetzel (PA608416, Droite Républicaine), et le compte rendu CRSANR5L17S2026O1N278 donne la parole « à M. Patrick Hetzel, pour soutenir l'amendement n° 18 ». L'amendement identique de M. Christophe Bentz (Rassemblement National, dépôt 2026-06-11) est le n° 94. Relevé ici : l'auteur du n° 18 selon le fichier de l'amendement",
+   "Nouvelle lecture ; le texte n'est ni tombé ni retiré ce jour-là (suite de la discussion renvoyée à la séance suivante ; adopté le 2026-06-30)"
+  ]
+ },
+ "10102": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-11-24",
+  "suite": null,
+  "auteur": {
+   "type": "gouvernement",
+   "nom": "Gouvernement",
+   "groupe": null,
+   "depot": "2026-06-25"
+  },
+  "commission": "commission des affaires économiques",
+  "orateurs": {
+   "Boris Tavernier": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   },
+   "Stéphane Peu": {
+    "vote": "contre",
+    "groupe": "Gauche Démocrate et Républicaine"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V10102.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/10102",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N54608",
+   "Projet de loi (initiateur : le Premier ministre) ; premier dépôt au Sénat le 2026-06-25 (SN1-DEPOT) ; dépôt à l'Assemblée le 2026-07-09 (AN1-DEPOT)",
+   "Navette : AN1-DEBATS-DEC « modifié » le 2026-11-24 (vote VTANR5L17V10102), puis commission mixte paritaire (désaccord le 2026-12-04) et nouvelle lecture"
+  ]
+ },
+ "3685": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-11-12",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Sandrine Runel",
+   "groupe": "Socialistes et apparentés",
+   "depot": "2025-10-30"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {},
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V3685.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/3685",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N52922",
+   "Auteur, groupe au dépôt et date de dépôt de l'amendement : open data des amendements, DLR5L17N52922/PRJLANR5L17B1907/AMANR5L17PO838901B1907P0D1N000706.json (signataires.auteur, cycleDeVie.dateDepot), groupe recoupé avec les mandats datés du fichier acteur",
+   "Navette : le projet de loi est déposé au Sénat le 2025-11-13 (SN1-DEPOT) ; aucune décision de l'Assemblée sur l'ensemble en première lecture dans le dossier ; ni chute ni retrait du texte",
+   "Le fichier du scrutin ne porte pas de référence de dossier ; dossier retrouvé par le titre (projet de loi de financement de la sécurité sociale pour 2026, texte n° 1907)",
+   "Aucun orateur à relever sur la feuille"
+  ]
+ },
+ "6201": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-04-15",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Andy Kerbrat",
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-04-09"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Michaël Taverne": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   },
+   "Élisa Martin": {
+    "vote": "pour",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V6201.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/6201",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N53284",
+   "Auteur, groupe au dépôt et date de dépôt de l'amendement : open data des amendements, DLR5L17N53284/PIONANR5L17BTC2468/AMANR5L17PO838901BTC2468P0D1N000044.json (signataires.auteur, cycleDeVie.dateDepot), groupe recoupé avec les mandats datés du fichier acteur",
+   "Le texte n'est ni tombé ni retiré (adopté par l'Assemblée le 2026-05-05)"
+  ]
+ },
+ "3274": {
+  "objet": "article",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2025-10-30",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Thierry Frappé",
+   "groupe": "Rassemblement National",
+   "depot": "2025-09-16"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Nicole Dubré-Chirat": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V3274.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/3274",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N52776",
+   "Auteur : celui de la proposition de loi dont l'article est mis aux voix, document PIONANR5L17B1826 (auteur PA794678, dépôt 2025-09-16), groupe Rassemblement National à cette date",
+   "Suite : compte rendu CRSANR5L17S2026O1N023 (3e séance du 2025-10-30) : « L'article 1er n'est pas adopté », la discussion continue (amendement n° 8 après l'article 1er) et, à minuit, « la suite de la discussion est renvoyée à une prochaine séance » : ni chute ni retrait ce jour-là ; le dossier ne porte aucune décision",
+   "Le fichier du scrutin ne porte pas de référence de dossier ; dossier retrouvé par le titre exact du texte (n° 1826)"
+  ]
+ },
+ "4789": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2025-12-16",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Marie-José Allemand",
+   "groupe": "Socialistes et apparentés",
+   "depot": "2025-12-11"
+  },
+  "commission": "commission des affaires culturelles et de l'éducation",
+  "orateurs": {
+   "Jean-Victor Castor": {
+    "vote": "pour",
+    "groupe": "Gauche Démocrate et Républicaine"
+   },
+   "Véronique Riotton": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V4789.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/4789",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N52100",
+   "Auteur, groupe au dépôt et date de dépôt de l'amendement : open data des amendements, DLR5L17N52100/PRJLANR5L17BTC2233/AMANR5L17PO838901BTC2233P0D1N000038.json (signataires.auteur, cycleDeVie.dateDepot), groupe recoupé avec les mandats datés du fichier acteur",
+   "Commission au fond à l'Assemblée : commission des affaires culturelles et de l'éducation (AN1-COM-FOND-SAISIE du 2025-06-25) ; au Sénat c'était la commission des lois",
+   "Le fichier du scrutin ne porte pas de référence de dossier ; dossier retrouvé par le titre ; le texte n'est ni tombé ni retiré (adopté le 2026-01-13)"
+  ]
+ }
+}

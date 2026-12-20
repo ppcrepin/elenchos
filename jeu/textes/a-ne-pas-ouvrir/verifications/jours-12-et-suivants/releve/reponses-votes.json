@@ -1,0 +1,240 @@
+{
+ "9341": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-10-30",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Nicolas Sansu",
+   "groupe": "Gauche Démocrate et Républicaine",
+   "depot": "2026-10-10"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Nicolas Sansu": {
+    "vote": "pour",
+    "groupe": "Gauche Démocrate et Républicaine"
+   },
+   "Paul Midy": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   },
+   "Philippe Juvin": {
+    "vote": "contre",
+    "groupe": "Droite Républicaine"
+   },
+   "Éric Coquerel": {
+    "vote": "pour",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V9341.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/9341",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N54629",
+   "Auteur, groupe au dépôt et date de dépôt de l'amendement : open data des amendements, DLR5L17N54629/PRJLANR5L17B3210/AMANR5L17PO838901B3210P1D1N003944.json (signataires.auteur, cycleDeVie.dateDepot), groupe recoupé avec les mandats datés du fichier acteur",
+   "Le projet de loi de finances pour 2027 n'est ni tombé ni retiré ce jour-là (rejet de l'ensemble le 2026-11-04, scrutin 9759, puis transmission au Sénat : dossier)",
+   "Étape relevée « navette » : amendement adopté en première lecture, le Sénat devait encore voter le projet de loi (dépôt au Sénat le 2026-11-19) ; à noter que l'Assemblée a ensuite rejeté l'ensemble le 2026-11-04, de sorte que l'amendement n'a pas été transmis"
+  ]
+ },
+ "5830": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-03-26",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Erwan Balanant",
+   "groupe": "Les Démocrates",
+   "depot": "2025-03-03"
+  },
+  "commission": "commission des affaires culturelles et de l'éducation",
+  "orateurs": {
+   "Anne Stambach-Terrenoir": {
+    "vote": "contre",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Erwan Balanant": {
+    "vote": "pour",
+    "groupe": "Les Démocrates"
+   },
+   "Philippe Ballard": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   },
+   "Sophie Taillé-Polian": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V5830.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/5830",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N51330",
+   "Auteur, groupe au dépôt et date de dépôt de l'amendement : open data des amendements, DLR5L17N51330/PIONANR5L17BTC0991/AMANR5L17PO838901BTC0991P0D1N000013.json (signataires.auteur, cycleDeVie.dateDepot), groupe recoupé avec les mandats datés du fichier acteur ; la date de dépôt (2025-03-03) précède d'un an la séance, le fichier la donne ainsi (date de publication : 2026-03-26)",
+   "Navette : proposition de loi adoptée le même jour (2026-03-26, vote VTANR5L17V5831) puis déposée au Sénat"
+  ]
+ },
+ "8797": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-10-15",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Éric Coquerel",
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-10-09"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Jean-René Cazeneuve": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   },
+   "Philippe Juvin": {
+    "vote": "contre",
+    "groupe": "Droite Républicaine"
+   },
+   "Shéhérazade Bentorki": {
+    "vote": "pour",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Tristan Lahais": {
+    "vote": "pour",
+    "groupe": "Écologiste et Social"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V8797.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/8797",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N54629",
+   "Auteur, groupe au dépôt et date de dépôt de l'amendement : open data des amendements, DLR5L17N54629/PRJLANR5L17B3210/AMANR5L17PO838901B3210P1D1N002517.json (signataires.auteur, cycleDeVie.dateDepot), groupe recoupé avec les mandats datés du fichier acteur",
+   "Le projet de loi de finances pour 2027 n'est ni tombé ni retiré ce jour-là (rejet de l'ensemble le 2026-11-04, scrutin 9759, puis transmission au Sénat : dossier)",
+   "Shéhérazade Bentorki : mandat au groupe La France insoumise - Nouveau Front Populaire depuis le 2026-04-09"
+  ]
+ },
+ "8610": {
+  "objet": "resolution",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-10-08",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Alexandre Loubet",
+   "groupe": "Rassemblement National",
+   "depot": "2026-09-07"
+  },
+  "commission": null,
+  "orateurs": {
+   "Alexandre Loubet": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   },
+   "Constance de Pélichy": {
+    "vote": "contre",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   },
+   "Thomas Lam": {
+    "vote": "contre",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Éric Michoux": {
+    "vote": "pour",
+    "groupe": "Union des droites pour la République"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V8610.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/8610",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N54841",
+   "Auteur et dépôt : document PNREANR5L17B3115 (auteur PA794590, dépôt 2026-09-07), groupe Rassemblement National à cette date",
+   "Résolution de l'article 34-1 : lecture unique, pas de commission saisie au fond dans le dossier ; ANLUNI-DEBATS-DEC « rejetée » le 2026-10-08"
+  ]
+ },
+ "8811": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-10-16",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Félicie Gérard",
+   "groupe": "Horizons & Indépendants",
+   "depot": "2026-10-07"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Corentin Le Fur": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   },
+   "Félicie Gérard": {
+    "vote": "pour",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Tristan Lahais": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   },
+   "Éric Coquerel": {
+    "vote": "contre",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V8811.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/8811",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N54629",
+   "Auteur, groupe au dépôt et date de dépôt de l'amendement : open data des amendements, DLR5L17N54629/PRJLANR5L17B3210/AMANR5L17PO838901B3210P1D1N000266.json (signataires.auteur, cycleDeVie.dateDepot), groupe recoupé avec les mandats datés du fichier acteur",
+   "Le projet de loi de finances pour 2027 n'est ni tombé ni retiré ce jour-là (rejet de l'ensemble le 2026-11-04, scrutin 9759, puis transmission au Sénat : dossier)",
+   "Étape relevée « navette » : amendement adopté en première lecture, le Sénat devait encore voter le projet de loi ; à noter que l'Assemblée a ensuite rejeté l'ensemble le 2026-11-04, de sorte que l'amendement n'a pas été transmis"
+  ]
+ },
+ "8517": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-10-05",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Gabrielle Cathala",
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-09-28"
+  },
+  "commission": "commission spéciale",
+  "orateurs": {
+   "Colette Capdevielle": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "David Taupiac": {
+    "vote": "contre",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   },
+   "Gabrielle Cathala": {
+    "vote": "pour",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Pouria Amirshahi": {
+    "vote": "pour",
+    "groupe": "Écologiste et Social"
+   }
+  },
+  "sources": [
+   "Scrutin : open data, Scrutins.json.zip, VTANR5L17V8517.json (objet, sort, date, votes nominatifs par groupe) ; page https://www.assemblee-nationale.fr/dyn/17/scrutins/8517",
+   "Groupes des orateurs : groupe où le fichier du scrutin range chaque votant, recoupé avec les mandats datés (typeOrgane GP) des fichiers acteur et le libellé du fichier organe",
+   "Étape, commission saisie au fond, dépôt du texte : open data des dossiers législatifs, dossierParlementaire DLR5L17N54776",
+   "Auteur, groupe au dépôt et date de dépôt de l'amendement : open data des amendements, DLR5L17N54776/PIONANR5L17BTC3190/AMANR5L17PO838901BTC3190P0D1N000418.json (signataires.auteur, cycleDeVie.dateDepot), groupe recoupé avec les mandats datés du fichier acteur",
+   "Commission au fond à l'Assemblée : commission spéciale chargée d'examiner cette proposition de loi (AN1-COM-FOND-SAISIE du 2026-08-11)",
+   "Le texte n'est ni tombé ni retiré (adopté par l'Assemblée le 2026-10-13)"
+  ]
+ }
+}
