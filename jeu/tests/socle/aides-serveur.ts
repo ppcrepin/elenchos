@@ -36,7 +36,9 @@ export function envDeTest(complements: Record<string, string | undefined> = {}):
 
 export type ServeurDeTest = Awaited<ReturnType<typeof serveurDeTest>>;
 
-export async function serveurDeTest(base: BaseDeTest, depart: Date, complements: Record<string, string | undefined> = {}) {
+/** `externes` (travail 2-3) : un faux `fetch` pour Google et le service d'e-mails (connexion.ts). */
+export async function serveurDeTest(base: BaseDeTest, depart: Date, complements: Record<string, string | undefined> = {},
+  externes: { fetch?: typeof fetch } = {}) {
   const lignes: string[] = [];
   const journal = creerJournal((t) => lignes.push(t));
   const config = lireConfig(envDeTest(complements));
@@ -44,8 +46,9 @@ export async function serveurDeTest(base: BaseDeTest, depart: Date, complements:
   const cles = fauxServiceDeCles(() => [CLE_APPLE]);
   const verificateur = config.apple ? creerVerificateurApple({ audience: config.apple.idApplication, horloge, fetch: cles.fetch }) : null;
   const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
-  const { table, recu } = creerRoutes({ pools, config, verificateur, journal, horlogeReglable: horloge });
-  const serveur = creerServeur({ config, pools, horloge, vitesse: 1, journal, table, recu });
+  const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, horlogeReglable: horloge,
+    ...(externes.fetch ? { fetchExterne: externes.fetch } : {}) });
+  const serveur = creerServeur({ config, pools, horloge, vitesse: 1, journal, table, recu, retourGoogle });
   await new Promise<void>((r) => serveur.listen(0, '127.0.0.1', r));
   const port = (serveur.address() as AddressInfo).port;
 

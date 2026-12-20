@@ -3,7 +3,8 @@
 // ligne « Finir / Revoir la révélation › » (CONTRAT.md, 2.9). Gardien : travail 2-7. Le vote, les auteurs, la ligne de
 // l'avis du cercle et les dates sont des phrases du serveur (src/serveur/phrases.ts) ; les badges rares (3.2) et la
 // phrase de la semaine (3.3e) viennent à l'étape 3, leurs mots sont déjà là.
-// Sources : maquettes finales (D-014) ; produit.md (D-024, D-067, R5, E3) ; CONTRAT.md, partie 11.
+// Sources : maquettes finales (D-014) ; produit.md (D-024, D-067, R5, E3) ; CONTRAT.md, partie 11 ;
+// docs/etape-6/mots-etape2.md, partie 15 (l'avis du cercle : proposé par UX, pas encore relu).
 
 export const REVELATION = Object.freeze({
   /** 2.7a à 2.7c : les attributions. */
@@ -21,15 +22,28 @@ export const REVELATION = Object.freeze({
     juste_et_raison: 'Tu connais ton monde, et ses raisons.',
     faux: 'Ça alors !',
   }),
-  /** Le verdict d'une carte dont le membre désigné est parti après 18h (D-067) : à confirmer avec UX (contrat.ts). */
-  parti: 'A_ECRIRE',
+  // Une carte dont le membre désigné est parti après 18h (D-067) n'a pas de mot à elle : son verdict, puis « C'était
+  // {pseudo}. », sans pari (D-067 ; regles.md, règle 4). Le mot `parti` de 2-0 n'a donc plus lieu d'être.
   /** Le rond fermé qu'on touche pour retourner la carte (E10) : son nom pour VoiceOver. */
   retourner: 'A_ECRIRE',
   points: '{n} point aujourd’hui · {semaine} cette semaine',
   pointsPluriel: '{n} points aujourd’hui · {semaine} cette semaine',
 
-  /** 2.7d : le vote, et l'avis de chaque cercle (sa forme : 2-7, UX et Direction artistique, D-025). */
+  /** 2.7d : le vote, et l'avis de chaque cercle (sa forme : mots-etape2.md, partie 15 ; D-025). */
   etLAssemblee: 'Et l’Assemblée ?',
+  avis: Object.freeze({
+    /** Écrit au bout de la rangée du milieu (mots-etape2.md, partie 15). */
+    leMilieu: 'le milieu',
+    /** Ce que VoiceOver lit du graphique, à la place des cinq rangées : l'ordre des parts, sans nombre (partie 15). */
+    lu: Object.freeze({
+      auMilieu: 'Au milieu : {positions}.',
+      plusSouvent: 'Le plus souvent : {groupes}.',
+      puis: 'puis {positions}',
+      egalite: '{positions}, à égalité',
+      aucune: 'Aucune réponse : {positions}.',
+      et: '{premieres} et {derniere}',
+    }),
+  }),
   /** 2.7f : la fin. */
   fin: Object.freeze({
     texte: 'Et maintenant, la question d’aujourd’hui.',
@@ -52,6 +66,9 @@ export const REVELATION = Object.freeze({
     mystere: Object.freeze({ un: 'le plus difficile à deviner cette semaine', plusieurs: 'les plus difficiles à deviner cette semaine' }),
     fidele: Object.freeze({ un: 'a répondu les sept jours', plusieurs: 'ont répondu les sept jours' }),
     surprise: 'La surprise de la semaine',
+    /** Avec le nom du cercle, comme l'étiquette des titres (3.3a) : à plusieurs cercles, « le cercle » serait ambigu
+     *  (composé de mots validés ; à confirmer par UX). */
+    surpriseDuCercle: 'La surprise de la semaine · {nom}',
     surpriseTexte: 'le texte qui a le plus trompé le cercle',
     voirLeTexte: 'Voir le texte',
   }),

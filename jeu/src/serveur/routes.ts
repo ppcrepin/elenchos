@@ -46,13 +46,19 @@ export function assembler(tables: Readonly<Record<NomModule, object>>): TableDes
   return sortie as TableDesRoutes;
 }
 
-export function creerRoutes(d: DependancesRoutes): { table: TableDesRoutes; recu(corps: unknown, maintenant: Date): Promise<void> } {
+export function creerRoutes(d: DependancesRoutes): {
+  table: TableDesRoutes;
+  recu(corps: unknown, maintenant: Date): Promise<void>;
+  /** La navigation `POST /connexion/google/retour` (2-3, connexion.ts) : l'adresse où mener la feuille du système. */
+  retourGoogle(parametres: URLSearchParams, maintenant: Date): Promise<string>;
+} {
   // Les gestes de la journée rendent le nouvel Aujourd'hui (2-6 ; 2-5 de même) : l'assemblage, créé plus bas à partir
   // de leurs parties, leur est passé par une référence tardive (ajout de 2-6).
   let lireAujourdhui: LireAujourdhui = () => Promise.reject(new PasEncoreConstruit('Aujourd’hui'));
   const entree = creerEntree(d);
-  const compte = creerCompte(d);
   const cercles = creerCercles(d);
+  // Le compte d'un invité, et Rejoindre, font partir l'annonce d'arrivée (2-3, avec l'accroche de 2-4).
+  const compte = creerCompte(d, { arrivee: cercles.arrivee });
   const deviner = creerDeviner(d, { aujourdhui: (c, ctx) => lireAujourdhui(c, ctx) });
   const repondre = creerRepondre(d, { aujourdhui: (c, ctx) => lireAujourdhui(c, ctx) });
   const revelation = creerRevelation(d);
@@ -85,5 +91,5 @@ export function creerRoutes(d: DependancesRoutes): { table: TableDesRoutes; recu
     // Local seulement : dans un environnement protégé, dev.ts ne rend rien (CONTRAT.md, partie 5).
     dev: creerRoutesDev(d).table,
   });
-  return { table, recu: message.recu };
+  return { table, recu: message.recu, retourGoogle: compte.retourGoogle };
 }

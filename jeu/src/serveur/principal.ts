@@ -159,8 +159,8 @@ async function demarrerLeJeu(config: Config): Promise<void> {
     pools: { jeu: pools.jeu, menage: pools.menage }, hasard: tirageDuServeur(config.secretSession), journal, maintenant,
   });
   const planificateur = creerPlanificateur({ pools, envoyeur, horloge, journal, vitesse, titresEnAttente });
-  const { table, recu } = creerRoutes({ pools, config, verificateur, journal, envoyeur, ...(horlogeReglable ? { horlogeReglable } : {}) });
-  const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu });
+  const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, envoyeur, ...(horlogeReglable ? { horlogeReglable } : {}) });
+  const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu, retourGoogle });
 
   serveur.listen(config.port, () => {
     journal.ecrire({ evenement: 'demarrage', detail: 'pret' });

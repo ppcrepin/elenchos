@@ -12,6 +12,7 @@
 
 import type pg from 'pg';
 import type { AnnonceArrivee, DefiEnCours, Etat, Parcours } from '../../contrat.ts';
+import { voiesOffertes } from '../connexion.ts';
 import { rien } from '../routeur.ts';
 import { prolongerSession } from '../sessions.ts';
 import { commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
@@ -41,7 +42,7 @@ export function creerEtat(d: DependancesRoutes, parties: PartiesEtat): { table: 
       lire: rien,
       async traiter(ctx) {
         const communs = {
-          voies: { apple: d.config.apple !== null && d.verificateur !== null, google: false, email: false },
+          voies: voiesOffertes(d), // les trois voies (2-3, connexion.ts)
           message: { disponible: d.config.apns !== null },
         };
         if (ctx.session === null) {

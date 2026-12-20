@@ -112,6 +112,18 @@ export type CrochetsCompte = {
   fondre(ctx: Contexte, provisoire: string, compte: string): Promise<void>;
 };
 
+/** Les voies offertes (`Etat.voies`, `EcranCompte.voies`), d'après les réglages : Apple avec l'identifiant de
+ *  l'application ; Google avec son client (GOOGLE_ID_CLIENT, GOOGLE_SECRET_CLIENT) ; l'e-mail seulement allumé
+ *  (VOIE_EMAIL=allumee, avec le domaine). Les trois clés du serveur, sans lesquelles il ne démarre pas, en plus. */
+export function voiesOffertes(d: Pick<DependancesConnexion, 'config' | 'verificateur'>): Voies {
+  const secrets = d.config.secretSession !== null && d.config.cleIdentites !== null;
+  return {
+    apple: d.config.apple !== null && d.verificateur !== null,
+    google: d.config.google !== null && secrets,
+    email: d.config.email !== null && secrets,
+  };
+}
+
 /** Le défi d'un vérificateur : base64url(SHA-256(ASCII(vérificateur))), comme PKCE « S256 » (RFC 7636, 4.2). */
 export function defiDe(verificateur: string): string {
   return b64url(createHash('sha256').update(verificateur, 'ascii').digest());
@@ -154,13 +166,7 @@ export function creerConnexion(d: DependancesConnexion, crochets: CrochetsCompte
   const secret = (): Buffer => d.config.secretSession as Buffer;
   const cleIdentites = (): Buffer => d.config.cleIdentites as Buffer;
 
-  function voies(): Voies {
-    return {
-      apple: d.config.apple !== null && d.verificateur !== null,
-      google: google !== null && secrets(),
-      email: envoyeurEmail !== null && secrets(),
-    };
-  }
+  const voies = (): Voies => voiesOffertes(d);
 
   async function etatProvisoire(joueur: string, instant: Date): Promise<EtatProvisoire> {
     return enTransaction(jeu, { joueur, instant }, async (c) => {

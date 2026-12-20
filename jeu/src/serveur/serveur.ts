@@ -51,6 +51,8 @@ export type DependancesServeur = {
   journal: Journal;
   table: TableDesRoutes;
   recu(corps: unknown, maintenant: Date): Promise<void>;
+  /** Le retour de Google (travail 2-3 ; connexion.ts) : l'adresse où mener la feuille du système. Absent : 404. */
+  retourGoogle?: (parametres: URLSearchParams, maintenant: Date) => Promise<string>;
 };
 
 /** Ce que le journal dira d'une demande : sa route (liste fermée) et, s'il y a lieu, un détail (liste fermée). */
@@ -253,8 +255,30 @@ export function creerServeur(d: DependancesServeur): Server {
       res.end(fichierAssociation(config.association));
       return 'GET /.well-known/apple-app-site-association';
     }
-    // Les autres navigations (la page publique, la confidentialité, l'invitation, le retour de Google : CONTRAT.md,
-    // 2.14) viennent aux étapes 2 et 4. D'ici là : introuvable, sans corps.
+    // Le retour de Google (travail 2-3 ; CONTRAT.md, 2.5) : un formulaire envoyé par la page de Google, dans la feuille
+    // du système de l'iPhone. Ni session, ni contrôle d'origine (il vient de Google), rien lu après « ? ». Quoi qu'il
+    // arrive, une redirection (303) vers `elenchos://connexion…`, que la feuille rend à l'application : jamais une page
+    // d'erreur qui la laisserait ouverte. Le code de retour ne passe qu'après « # » (P-08), et seulement dans cette
+    // réponse ; la page est aussi faite pour mener la feuille, si elle ne suivait pas la redirection (repli de 2-11).
+    if (methode === 'POST' && chemin === '/connexion/google/retour' && d.retourGoogle) {
+      entetesCommuns(res, false);
+      const maintenant = horloge.maintenant();
+      let adresse = 'elenchos://connexion';
+      try {
+        const corps = await lireCorps(req);
+        const type = req.headers['content-type'] ?? '';
+        if (!limiteCommune.depasse('commun') && /^application\/x-www-form-urlencoded(;|$)/.test(type)) {
+          adresse = await d.retourGoogle(new URLSearchParams(corps), maintenant);
+        }
+      } catch (e) {
+        journal.ecrire({ evenement: 'erreur', route: 'POST /connexion/google/retour', erreur: typeErreur(e) });
+      }
+      res.writeHead(303, { Location: adresse, 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(`<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${adresse}"><title>Elenchos</title>`);
+      return 'POST /connexion/google/retour';
+    }
+    // Les autres navigations (la page publique, la confidentialité, l'invitation : CONTRAT.md, 2.14) viennent avec 2-10.
+    // D'ici là : introuvable, sans corps.
     entetesCommuns(res, false);
     res.writeHead(404);
     res.end();
