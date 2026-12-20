@@ -14,7 +14,8 @@ import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { estUneLecture, ROUTES_PAR_MODULE } from '../../src/serveur/routes/index.ts';
 import type { NomRoute } from '../../src/serveur/routeur.ts';
 import { aLHeure, commeLeJoueur } from '../../src/serveur/transaction.ts';
-import { baseDeTest, peupler, type BaseDeTest, type Monde } from './aides.ts';
+import { b64url } from '../../src/serveur/crypto.ts';
+import { baseDeTest, CLE_REPONSES_TEST, peupler, type BaseDeTest, type Monde } from './aides.ts';
 import { lecturesSansEffet, type Demande } from './aides-lectures.ts';
 import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
@@ -42,7 +43,9 @@ describe('les lectures ne changent rien', () => {
   before(async () => {
     base = await baseDeTest('roles');
     m = await peupler(base);
-    s = await serveurDeTest(base, MARDI_15H);
+    // La clé des réponses du monde inventé : depuis que `GET /api/aujourdhui` est montée (2-7, la ligne de la
+    // révélation), les lectures ouvrent les réponses des proches.
+    s = await serveurDeTest(base, MARDI_15H, { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
     // La carte de consentement, rangée comme au démarrage (principal.ts ; travail 2-2) : sans elle, `GET /api/accord`
     // n'a rien à servir.
     await enregistrerLaCarte(base.module('proprietaire'), composerLaCarte(responsableDeLaCarte(s.config) as string));

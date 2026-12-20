@@ -34,6 +34,7 @@ import { creerJournal, typeErreur } from './journal.ts';
 import { creerPlanificateur } from './planificateur.ts';
 import { creerServeurPreparation } from './preparation.ts';
 import { creerRoutes } from './routes.ts';
+import { figerLesTitresEnAttente, tirageDuServeur } from './routes/revelation.ts';
 import { creerServeur } from './serveur.ts';
 import { importerAuDemarrage, lireReglagesTextes } from './textes.ts';
 
@@ -153,7 +154,11 @@ async function demarrerLeJeu(config: Config): Promise<void> {
 
   const verificateur = config.apple ? creerVerificateurApple({ audience: config.apple.idApplication, horloge }) : null;
   const envoyeur = config.apns && config.enLigne ? creerEnvoyeurApns({ ...config.apns, horloge }) : null;
-  const planificateur = creerPlanificateur({ pools, envoyeur, horloge, journal, vitesse });
+  // Les titres du dimanche figés avant le lundi 18h, même si personne n'ouvre le jeu (travail 2-7).
+  const titresEnAttente = (maintenant: Date) => figerLesTitresEnAttente({
+    pools: { jeu: pools.jeu, menage: pools.menage }, hasard: tirageDuServeur(config.secretSession), journal, maintenant,
+  });
+  const planificateur = creerPlanificateur({ pools, envoyeur, horloge, journal, vitesse, titresEnAttente });
   const { table, recu } = creerRoutes({ pools, config, verificateur, journal, envoyeur, ...(horlogeReglable ? { horlogeReglable } : {}) });
   const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu });
 

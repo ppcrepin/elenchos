@@ -111,6 +111,10 @@ export type DependancesPlanificateur = {
   horloge: Horloge;
   journal: Journal;
   ceQuiAttend?: CeQuiAttend;
+  /** Les titres du dernier dimanche, figés même si personne n'a ouvert la révélation (travail 2-7 ;
+   *  routes/revelation.ts, `figerLesTitresEnAttente`) : chaque jour, juste avant le ménage, qui efface le mardi les
+   *  comptes qu'ils lisent (CONTRAT.md, partie 9, point 11). Absent : rien. */
+  titresEnAttente?: (maintenant: Date) => Promise<unknown>;
   minuteur?: Minuteur;
   /** 1 en ligne ; l'horloge accélérée du développement local avance plus vite que les minuteurs. */
   vitesse?: number;
@@ -210,6 +214,13 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
       && maintenant.getTime() - menageEchoueLe >= MENAGE_REESSAI_MS) {
       menageEnCours = true;
       try {
+        if (d.titresEnAttente) {
+          try {
+            await d.titresEnAttente(maintenant);
+          } catch (e) {
+            d.journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
+          }
+        }
         await menageDuJour(d.pools.menage, maintenant, jourMenage, d.journal);
         menageFait = jourMenage;
       } catch (e) {
