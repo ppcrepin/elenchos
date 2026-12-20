@@ -32,7 +32,7 @@ export function creerRevelation(_d: DependancesRoutes): {
   return {
     table,
     aOuvrir: async () => false,
-    revoir: partieAConstruire<PartieRevoir>('Aujourd’hui : la ligne de la révélation (2-7)'),
+    revoir: async () => null,
     vu: {},
   };
 }
