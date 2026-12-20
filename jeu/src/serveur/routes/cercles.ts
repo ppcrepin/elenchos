@@ -14,9 +14,12 @@
 //   juste après la place de l'invité ; puis `envoyer`, après cette transaction. 2-3 la reçoit par routes.ts.
 //
 // Les règles tenues ici, et leurs sources :
-// - l'annonce part à l'entrée d'un invité dans un cercle de moins de trois membres (D-006, arbitrage 4 ; CONTRAT.md,
-//   2.7) : le deuxième et le troisième membre ; au-delà, « tout passe par le message de 18h ». Elle va à son invitant ;
-//   à l'écran avec le score (D-011), en message sans le score (`MESSAGES_ARRIVEE`, D-061), si l'invitant reçoit les
+// - l'annonce part à l'entrée d'un invité après laquelle le cercle a encore moins de trois membres : le deuxième, la
+//   première fois, et de nouveau si le deuxième est parti entre-temps (D-006, point 4, lu avec `produit.md` §5 : « Dès
+//   trois membres, il ne reste que le message de 18h », et les maquettes 1.10 et 1.15 ; correction de Game design,
+//   etape2-lectures-gd.md, 2-4 lecture 1). Le troisième lance le cercle, sans message ni annonce. Elle va à son
+//   invitant ; à l'écran avec le score (D-011), ou, à 0 ou 1 réponse trouvée, la phrase des surprises (E10, D-030 ;
+//   même lecture, 2-4 lecture 7) ; en message sans le score (`MESSAGES_ARRIVEE`, D-061), si l'invitant reçoit les
 //   messages et ne les a pas coupés. Une entrée non annoncée efface aussitôt le score du défi : il ne sert plus ;
 // - le créateur devine son premier invité quand ils sont deux (D-006, D-011), dans chaque cercle qu'il crée
 //   (CONTRAT.md, 2.7, proposé) ; jugé sur le côté (D-011) ; bilan « 2 sur 3 », ou les surprises à 0 ou 1 (E10) ; non
@@ -128,10 +131,25 @@ export async function insererPlace(c: pg.ClientBase, p: { cercle: string; joueur
   throw new Error('aucun rond libre');
 }
 
-/** L'annonce à l'écran (D-011, maquette 1.10) : « Marie a trouvé 2 de tes 3 réponses. À ton tour de deviner Marie. »,
- *  ou la première phrase seule. Typographiée par le serveur, sans jamais toucher au pseudo. */
+/** Les phrases de l'annonce à l'écran (maquette 1.10, D-011, D-014 ; E10, D-030). Sans genre (D-011). */
+const ANNONCE = Object.freeze({
+  score: '{pseudo} a trouvé {n} de tes 3 réponses.',
+  surprises: 'Tu as réussi à surprendre {pseudo} {fois}.',
+  fois: Object.freeze({ 2: 'deux fois', 3: 'trois fois' } as Record<number, string>),
+  aDeviner: ' À ton tour de deviner {pseudo}.',
+});
+
+/** L'annonce à l'écran : à 2 ou 3 réponses trouvées, « Marie a trouvé 2 de tes 3 réponses. » (D-011, maquette 1.10) ;
+ *  à 1, « Tu as réussi à surprendre Marie deux fois. », à 0, « … trois fois. » (la phrase des surprises remplace le
+ *  score, comme au bilan d'entrée et à celui du miroir : E10, D-030 ; lecture de Game design, etape2-lectures-gd.md,
+ *  2-4 lecture 7) ; puis « À ton tour de deviner Marie. » si le miroir est dû. La forme est celle du moteur (`bilanDefi`,
+ *  rejoué comme pour le miroir). Typographiée par le serveur, sans jamais toucher au pseudo. */
 export function texteAnnonce(pseudo: string, trouves: number, aDeviner: boolean): string {
-  const gabarit = `{pseudo} a trouvé ${trouves} de tes 3 réponses.${aDeviner ? ' À ton tour de deviner {pseudo}.' : ''}`;
+  const b = bilanDefi([1, 2, 3].map((i): Niveau => (i <= trouves ? 3 : 1)), [3, 3, 3]);
+  const premiere = b.surprises === null
+    ? ANNONCE.score.replace('{n}', String(b.justes))
+    : ANNONCE.surprises.replace('{fois}', ANNONCE.fois[b.surprises] as string);
+  const gabarit = premiere + (aDeviner ? ANNONCE.aDeviner : '');
   return gabarit.split('{pseudo}').map(typographier).join(pseudo);
 }
 
@@ -470,8 +488,9 @@ export function creerCercles(d: DependancesRoutes): {
   }
 
   /** Les annonces d'arrivée faites à ce joueur, cercle par cercle dans l'ordre d'entrée, puis par arrivée. Une annonce
-   *  vit tant que le score du défi reste sur le lien (CONTRAT.md, 2.4) ; elle ne parle que d'une entrée dans un cercle
-   *  qui avait alors moins de trois membres (le serveur efface le score des autres à l'entrée : `noter`). */
+   *  vit tant que le score du défi reste sur le lien (CONTRAT.md, 2.4) ; elle ne parle que d'une entrée après laquelle
+   *  le cercle avait encore moins de trois membres, le deuxième (le serveur efface le score des autres à l'entrée :
+   *  `noter`). Le filtre de la requête en est la garde : un seul membre arrivé avant l'invité encore là. */
   async function annonces(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<readonly AnnonceArrivee[]> {
     const r = await c.query<{ cercle: string; nom: string | null; score: number; membre: string; rond: string; pseudo: string | null; a_deviner: boolean }>(
       `SELECT i.cercle_id AS cercle, c.intitule AS nom, i.score_entree AS score, inv.id AS membre, inv.rond, j.pseudo,
@@ -484,7 +503,7 @@ export function creerCercles(d: DependancesRoutes): {
          LEFT JOIN miroir mi ON mi.invitation_id = i.id
         WHERE moi.joueur_id = $1
           AND (SELECT count(*) FROM membre x WHERE x.cercle_id = i.cercle_id AND x.arrive_le < inv.arrive_le) < $2
-        ORDER BY moi.arrive_le, inv.arrive_le, inv.id`, [ctx.session.joueur, REGLES.membresMin]);
+        ORDER BY moi.arrive_le, inv.arrive_le, inv.id`, [ctx.session.joueur, REGLES.membresMin - 1]);
     return r.rows.map((l) => ({
       cercle: { id: l.cercle, nom: l.nom ?? '' },
       visage: visageDe(l),
@@ -535,9 +554,10 @@ export function creerCercles(d: DependancesRoutes): {
   };
 
   /** L'entrée d'un invité, dans la transaction de 2-3, au nom de l'invité, juste après l'insertion de sa place : décide
-   *  si l'arrivée s'annonce (le cercle avait moins de trois membres), prépare le miroir si le créateur doit le deviner
-   *  (le premier invité, quand ils sont deux), et efface le score d'une arrivée qui ne s'annonce pas. Rend le message à
-   *  envoyer après la transaction, ou null. */
+   *  si l'arrivée s'annonce (après elle, le cercle a encore moins de trois membres : le deuxième), prépare le miroir si
+   *  le créateur doit le deviner (le premier invité, quand ils sont deux), et efface le score d'une arrivée qui ne
+   *  s'annonce pas (le troisième, qui lance le cercle, et les suivants). Rend le message à envoyer après la
+   *  transaction, ou null. */
   async function noter(c: pg.PoolClient, ctx: ContexteAvecSession, a: ArriveeDansUnCercle): Promise<AnnonceAEnvoyer | null> {
     const l = (await c.query<{ cercle: string; invitant: string; createur: boolean; invitant_joueur: string; score: number | null; avant: number; pseudo: string | null }>(
       `SELECT i.cercle_id AS cercle, i.invitant_membre_id AS invitant, im.createur, im.joueur_id AS invitant_joueur, i.score_entree AS score,
@@ -547,7 +567,8 @@ export function creerCercles(d: DependancesRoutes): {
          JOIN membre moi ON moi.id = $2 AND moi.cercle_id = i.cercle_id AND moi.joueur_id = $3
         WHERE i.id = $1 AND i.sorte = 'invite' AND i.invite_joueur_id = $3`, [a.invitation, a.membre, ctx.session.joueur])).rows[0];
     if (!l || l.score === null) return null;
-    if (l.avant >= REGLES.membresMin) {
+    // `avant` compte les membres déjà là : après l'entrée, le cercle en compte un de plus.
+    if (l.avant + 1 >= REGLES.membresMin) {
       await c.query('UPDATE invitation SET score_entree = NULL WHERE id = $1', [a.invitation]);
       return null;
     }
