@@ -419,7 +419,9 @@ function controlerUnTexte(t: TexteDuLot, lot: FichierTextes, emp: string, c: Col
   const trop = (s: string, n: number, ouCh: string, ctrl: Controle = 'C5') => { if (longueur(s) > n) c.ajouter(ctrl, 'bloquant', id, ouCh, 'trop long'); };
   trop(t.titre, 60, 'titre');
   t.lignes.forEach((l, i) => trop(l, 90, `lignes[${i}]`));
-  if (t.commission !== null) trop(t.commission, 80, 'commission');
+  // La commission n'est jamais affichée au joueur : 400 points de code suffisent au libellé entier de l'organe
+  // (arbitrage de l'équipe, 20 décembre 2026 ; les commissions spéciales ont des libellés très longs).
+  if (t.commission !== null) trop(t.commission, 400, 'commission');
   if (t.auteur.type === 'depute' || t.auteur.type === 'senateur') {
     trop(t.auteur.nom, 60, 'auteur.nom');
     if (t.auteur.groupe !== null) trop(t.auteur.groupe, 70, 'auteur.groupe');
@@ -608,7 +610,7 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
     if (libellesCommissions.has(x.libelle)) c.ajouter('C15', 'bloquant', null, ouC, 'libellé en double');
     libellesCommissions.add(x.libelle);
     if (!commissionsEmployees.has(x.libelle)) c.ajouter('C15', 'bloquant', null, ouC, 'commission inutilisée');
-    if (longueur(x.libelle) > 80) c.ajouter('C5', 'bloquant', null, `${ouC}.libelle`, 'trop long');
+    if (longueur(x.libelle) > 400) c.ajouter('C5', 'bloquant', null, `${ouC}.libelle`, 'trop long');
     if (!x.libelle.startsWith('commission ')) c.ajouter('C15', 'bloquant', null, `${ouC}.libelle`, 'commission mal écrite');
     if (!/^PO[0-9]{1,10}$/.test(x.identifiant)) c.ajouter('C15', 'bloquant', null, `${ouC}.identifiant`, 'identifiant d’organe');
   });
