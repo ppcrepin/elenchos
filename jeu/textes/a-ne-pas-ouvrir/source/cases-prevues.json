@@ -22,7 +22,8 @@
    "sujet": "Geler les exonérations de cotisations plutôt que les allocations (sécurité sociale 2026)",
    "supprimer": false,
    "etat": "candidat, à lire",
-   "confiance": "moyenne"
+   "confiance": "moyenne",
+   "objet": "amendement"
   },
   {
    "scrutin": 6077,
@@ -33,7 +34,8 @@
    "sujet": "Prestations familiales des enfants placés (sous-amendement)",
    "supprimer": false,
    "etat": "candidat, à lire",
-   "confiance": "moyenne"
+   "confiance": "moyenne",
+   "objet": "amendement"
   },
   {
    "scrutin": 9242,
@@ -44,7 +46,8 @@
    "sujet": "Jeunes majeurs sortant de l'aide sociale à l'enfance (sous-amendement)",
    "supprimer": false,
    "etat": "candidat, à lire",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": 8956,
@@ -55,18 +58,8 @@
    "sujet": "Supprimer le plafond d'exonération des indemnités de rupture (sécurité sociale 2027, article 6)",
    "supprimer": true,
    "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
-   "scrutin": 6736,
-   "tension": "SO",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "commission de la défense nationale et des forces armées",
-   "sujet": "Actualisation de la programmation militaire (ensemble) ; « contre » faibles",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "basse"
+   "confiance": "moyenne",
+   "objet": "amendement"
   },
   {
    "scrutin": 4746,
@@ -77,7 +70,8 @@
    "sujet": "Supprimer le renouvellement automatique des titres de séjour de longue durée",
    "supprimer": true,
    "etat": "candidat, à lire",
-   "confiance": "moyenne"
+   "confiance": "moyenne",
+   "objet": "amendement"
   },
   {
    "scrutin": 5412,
@@ -88,7 +82,8 @@
    "sujet": "Empêcher les monopoles dans les médias d'information (article premier) ; débat à relire hors du passage",
    "supprimer": false,
    "etat": "candidat, à lire",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "article"
   },
   {
    "scrutin": 7880,
@@ -99,18 +94,8 @@
    "sujet": "Sport professionnel : amendement après l'article 9",
    "supprimer": false,
    "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
-   "scrutin": 8434,
-   "tension": "EP",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "commission des finances",
-   "sujet": "Foncière de l'État pour son patrimoine immobilier (CMP) ; attendue « pour » faible",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "basse"
+   "confiance": "moyenne",
+   "objet": "amendement"
   },
   {
    "scrutin": 5428,
@@ -121,7 +106,8 @@
    "sujet": "Préemption des baux commerciaux par les mairies (amendement)",
    "supprimer": false,
    "etat": "candidat, à lire",
-   "confiance": "moyenne"
+   "confiance": "moyenne",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -132,7 +118,8 @@
    "sujet": "À pourvoir : décision nationale, votes d'octobre 2024 à juillet 2025 (option C)",
    "supprimer": false,
    "etat": "à pourvoir",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -143,7 +130,8 @@
    "sujet": "À pourvoir : décision nationale, votes d'octobre 2024 à juillet 2025 (option C)",
    "supprimer": false,
    "etat": "à pourvoir",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -154,7 +142,8 @@
    "sujet": "À pourvoir : précaution, stock actuel (eau potable, ZFE) ou fenêtre de 24 mois",
    "supprimer": false,
    "etat": "à pourvoir",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -165,7 +154,8 @@
    "sujet": "À pourvoir : innovation, votes d'octobre 2024 à juillet 2025 (option C)",
    "supprimer": false,
    "etat": "à pourvoir",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -176,7 +166,8 @@
    "sujet": "À pourvoir : innovation, votes d'octobre 2024 à juillet 2025 (option C)",
    "supprimer": false,
    "etat": "à pourvoir",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -187,7 +178,8 @@
    "sujet": "À remplacer (recoupement, ancien jour 40)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -198,7 +190,8 @@
    "sujet": "À remplacer (place laissée par 3261, passé au jour 4)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -209,7 +202,8 @@
    "sujet": "À remplacer (recoupement, ancien jour 27)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -220,7 +214,8 @@
    "sujet": "À remplacer (8738 écarté : tension illisible)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -231,7 +226,8 @@
    "sujet": "À remplacer (4832 écarté : raisons hors de la mesure ; aucun autre texte tradition dans le stock)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -242,7 +238,8 @@
    "sujet": "À remplacer (9049 écarté : discussion commune mêlée, pas d attendue « contre »)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -253,7 +250,8 @@
    "sujet": "À remplacer (8828 écarté : pas d attendue « mérite » côté contre)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -264,7 +262,8 @@
    "sujet": "À remplacer (10108 écarté : les deux côtés défendent la même protection des œuvres européennes ; le « contre » juge le texte déjà suffisant)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -275,7 +274,8 @@
    "sujet": "À remplacer (8887 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a) ; un amendement de suppression adopté (C21)",
    "supprimer": true,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -286,7 +286,8 @@
    "sujet": "À remplacer (9359 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -297,7 +298,8 @@
    "sujet": "À remplacer (8813 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -308,7 +310,8 @@
    "sujet": "À remplacer (9143 retiré : budget 2027 déjà deux fois au lot, arbitrage b)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -319,7 +322,8 @@
    "sujet": "À remplacer (3434 retiré : sécurité sociale 2026 déjà deux fois au lot, arbitrage b) ; un amendement de suppression adopté (C21)",
    "supprimer": true,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -330,7 +334,8 @@
    "sujet": "À remplacer (8612 écarté : le débat porte sur l auteur de la résolution et la méthode, pas sur une valeur) ; tradition",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -341,7 +346,8 @@
    "sujet": "À remplacer (case ajoutée : 10429 pris pour le jour 16)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -352,7 +358,8 @@
    "sujet": "À remplacer (case ajoutée : 3061 pris pour le jour 12)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -363,7 +370,8 @@
    "sujet": "À remplacer (8696 écarté : convention avec un pays précis, tension illisible)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -374,7 +382,8 @@
    "sujet": "À remplacer (7001 écarté : article qui demande un rapport)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -385,7 +394,8 @@
    "supprimer": true,
    "sujet": "À remplacer (10401 écarté : les deux côtés invoquent la décision locale) ; amendement de suppression rejeté",
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -396,7 +406,8 @@
    "sujet": "À remplacer (8421 écarté : aucune raison « décision nationale »)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": null,
@@ -407,7 +418,82 @@
    "sujet": "À remplacer (8308 écarté : les raisons « contre » portent sur la méthode et le droit, aucune attendue « liberté »)",
    "supprimer": false,
    "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "basse",
+   "objet": "amendement"
+  },
+  {
+   "fiche": "T15",
+   "jour_min": 29,
+   "scrutin": 3061,
+   "sujet": "Inscrire le consentement dans la définition du viol (T15, en réserve : texte entier adopté, C21)",
+   "confiance": "fiche écrite"
+  },
+  {
+   "fiche": "T19",
+   "jour_min": 29,
+   "scrutin": 10429,
+   "sujet": "Débloquer jusqu'à 7 500 euros d'épargne salariale (T19, en réserve : texte entier adopté, C21)",
+   "confiance": "fiche écrite"
+  },
+  {
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "scrutin": null,
+   "tension": "T",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement AB)",
+   "sujet": "À remplacer (T23, 8322, retirée : mesure rétablie par la commission mixte paritaire, D-073 point 7) ; tradition"
+  },
+  {
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "scrutin": null,
+   "tension": "T",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement AC)",
+   "sujet": "À remplacer (T21, 1303, retirée : recoupe un essai) ; changement"
+  },
+  {
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "scrutin": null,
+   "tension": "S",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement AD)",
+   "sujet": "À remplacer (T22, 5287, retirée : recoupe un essai)"
+  },
+  {
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "scrutin": null,
+   "tension": "SO",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement AE)",
+   "sujet": "À remplacer (6736 écarté : texte entier adopté, la place des textes entiers va à T15 et T19, C21)"
+  },
+  {
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "scrutin": null,
+   "tension": "EP",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement AF)",
+   "sujet": "À remplacer (8434 écarté : texte entier adopté, la place des textes entiers va à T15 et T19, C21)"
   }
  ],
  "reserve": [
@@ -420,7 +506,8 @@
    "sujet": "Fin de vie (ensemble) : seulement si le texte du jour 5 tombe (même dossier)",
    "supprimer": false,
    "etat": "candidat, à lire",
-   "confiance": "moyenne"
+   "confiance": "moyenne",
+   "objet": "texte"
   },
   {
    "scrutin": 6513,
@@ -431,18 +518,8 @@
    "sujet": "Supprimer la résolution de soutien à la Géorgie (amendement de suppression)",
    "supprimer": true,
    "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
-   "scrutin": null,
-   "tension": "EP",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement P)",
-   "sujet": "À remplacer (réserve ; 9177 retiré : budget 2027 déjà deux fois au lot, arbitrage b)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse"
+   "confiance": "moyenne",
+   "objet": "amendement"
   }
  ]
 }

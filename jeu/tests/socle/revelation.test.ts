@@ -125,7 +125,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
   const avisLigne = (x: 'adopte' | 'rejete' | 'partage') => typographier({
     adopte: "Ton cercle, lui, l'aurait adopté.", rejete: "Ton cercle, lui, l'aurait rejeté.", partage: 'Ton cercle, lui, était partagé.',
   }[x]);
-  const raison = (t: Lettre, k: 1 | 2 | 3 | 4) => ({ rang: k, texte: `Raison ${k} du texte ${t}.` });
+  const raison = (t: Lettre, k: 1 | 2 | 3 | 4) => ({ rang: k, texte: typographier(`Raison ${k} du texte ${t}.`) });
   /** Les étapes « vote » et « auteurs » attendues, pour la réponse de `nom` à ce texte. */
   const voteEtAuteurs = (t: Lettre, nom: string, avis: { cercle: { id: string; nom: string }; avis: unknown }[]): EtapeRevelation[] => {
     const x = textes.get(t) as TexteGarde;
@@ -178,9 +178,9 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
         c.erreurs ?? 0, c.passes ?? 0, c.repondus ?? 0]);
   }
   const pointsDeMarie = (cercle: string, p: number) => comptes(cercle, 'Marie', { points: p });
-  const titresEnBase = async (cercle: string) => (await base.admin.query<{ sorte: string; membre: string | null; texte: string | null }>(
-    "SELECT sorte, membre_id AS membre, texte_id AS texte FROM titre WHERE cercle_id = $1 AND jour = '2026-10-25' ORDER BY sorte, membre_id",
-    [cercle])).rows;
+  const enOrdre = <T>(l: T[]): T[] => l.sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
+  const titresEnBase = async (cercle: string) => enOrdre((await base.admin.query<{ sorte: string; membre: string | null; texte: string | null }>(
+    "SELECT sorte, membre_id AS membre, texte_id AS texte FROM titre WHERE cercle_id = $1 AND jour = '2026-10-25'", [cercle])).rows);
   const compteur = async (sorte: string, jour: string) => Number((await base.admin.query<{ n: number }>(
     'SELECT nombre AS n FROM compteur WHERE sorte = $1 AND jour = $2', [sorte, jour])).rows[0]?.n ?? 0);
 
@@ -194,7 +194,12 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
     // Les autres cercles portent un autre traceur.
     for (const [nom, rond] of [['Zoe', 'Z'], ['Yann', 'Y'], ['Xavier', 'X'], ['Wanda', 'W']] as const) J[nom] = await nouveauJoueur(base, `${nom}-Z3`, rond);
     for (const [nom, rond] of [['Uma', 'U'], ['Vic', 'V']] as const) J[nom] = await nouveauJoueur(base, `${nom}-Y5`, rond);
-    for (const t of Object.keys(TEXTES) as Lettre[]) textes.set(t, (await lireTexte(base.admin, id(t))) as TexteGarde);
+    const lecteur = await base.admin.connect();
+    try {
+      for (const t of Object.keys(TEXTES) as Lettre[]) textes.set(t, (await lireTexte(lecteur, id(t))) as TexteGarde);
+    } finally {
+      lecteur.release();
+    }
     s = await serveurDeTest(base, A_PARIS(JOUR(0), 8), { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
 
     const placer = async (cercle: { id: string; nom: string }, noms: readonly string[], arrivees: readonly Date[]) => {
@@ -443,18 +448,18 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       const [m, p] = await Promise.all([revelation('Marie'), revelation('Paul')]);
       assert.deepEqual(m.etapes, etapesAttendues());
       const titres = await titresEnBase(FAMILLE.id);
-      const attendus = [
+      const attendus = enOrdre([
         { sorte: 'devin', membre: membre(FAMILLE.id, 'Marie'), texte: null },
-        ...['Marie', 'Ines', 'Paul'].map((x) => ({ sorte: 'fidele', membre: membre(FAMILLE.id, x), texte: null })),
+        ...['Marie', 'Ines', 'Paul'].map((x) => ({ sorte: 'fidele', membre: membre(FAMILLE.id, x), texte: null as string | null })),
         { sorte: 'mystere', membre: membre(FAMILLE.id, 'Ines'), texte: null },
-        { sorte: 'surprise', membre: null, texte: id('D') },
-      ].sort((a, b) => (a.sorte + (a.membre ?? '')).localeCompare(b.sorte + (b.membre ?? '')));
+        { sorte: 'surprise', membre: null as string | null, texte: id('D') as string | null },
+      ]);
       assert.deepEqual(titres, attendus);
       assert.deepEqual(await titresEnBase(AMIS.id), [{ sorte: 'devin', membre: membre(AMIS.id, 'Marie'), texte: null }]);
       // Paul : ses cartes à lui (aucune ici), le vote et les auteurs de G, puis les mêmes titres.
       assert.deepEqual(p.etapes.filter((e) => e.type === 'titre' || e.type === 'surprise_semaine'), etapesAttendues().slice(5, 9));
       // Relue, la révélation est la même, et rien ne s'écrit de plus.
-      assert.deepEqual((await revelation('Inès' === 'x' ? 'Ines' : 'Ines')).etapes.slice(-5), etapesAttendues().slice(5));
+      assert.deepEqual((await revelation('Ines')).etapes.filter((e) => e.type === 'titre' || e.type === 'surprise_semaine'), etapesAttendues().slice(5, 9));
       assert.equal((await titresEnBase(FAMILLE.id)).length, 6);
     });
 
@@ -544,7 +549,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       assert.equal((await fiche('x')).json.erreur, 'requete_invalide');
       const e = (await fiche('T01')).json.donnees;
       assert.deepEqual([e.taReponse, e.revelation.faite, e.revelation.quand], [{ position: 2, raison: 'aucune' }, true, typographier('Pour commencer · 1er octobre')]);
-      // Le texte d'aujourd'hui (H, ouvert depuis dimanche 18h) : servi, pas encore révélé.
+      // Le texte du dimanche (H), fermé dimanche à 18h, deviné ce lundi : servi, pas encore révélé.
       assert.equal((await fiche(id('H'))).json.donnees.revelation.faite, false);
       await base.admin.query(`UPDATE texte SET erratum = $2 WHERE id = $1`, [id('B'), JSON.stringify({ date: '2026-10-21', sorte: 'revele', texte: 'le vote a eu lieu le 3 juin, pas le 3 mai' })]);
       assert.equal((await fiche(id('B'))).json.donnees.revelation.erratum, typographier('Corrigé le 21 octobre : le vote a eu lieu le 3 juin, pas le 3 mai.'));

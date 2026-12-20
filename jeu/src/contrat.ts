@@ -445,6 +445,15 @@ export type EnvoiEchangeConnexion = {
   readonly verificateur: string;
 };
 
+/** `POST /api/compte/code` : le code à six chiffres, et l'adresse à laquelle il a été envoyé, gardée dans la seule mémoire
+ *  de l'application le temps de l'écran (P-11 ; CONTRAT.md, 1.7). Sans session (« Retrouver ton compte »), rien d'autre
+ *  ne lie le code à qui l'a demandé : le serveur ne garde de l'adresse que son empreinte. `adresse` : ajouté par 2-3
+ *  (20 décembre 2026). */
+export type EnvoiCodeEmail = {
+  readonly code: string;
+  readonly adresse: string;
+};
+
 /** L'écran qui fait entrer un joueur inscrit dans le cercle d'un défi relevé (règle 15 ; mots d'UX). */
 export type EcranRejoindre = {
   readonly invitant: Visage;
@@ -1068,7 +1077,7 @@ export type Routes = {
   'POST /api/connexion/apple': Route<EnvoiConnexionApple, ResultatConnexion, 'connexion_expiree' | 'etape_incorrecte'>;
   'POST /api/connexion/echanger': Route<EnvoiEchangeConnexion, ResultatConnexion, 'connexion_expiree' | 'etape_incorrecte'>;
   'POST /api/compte/email': Route<{ readonly adresse: string }, { readonly minutes: number }, 'adresse_invalide' | 'trop_de_codes' | 'indisponible' | 'etape_incorrecte'>;
-  'POST /api/compte/code': Route<{ readonly code: string }, ResultatConnexion, 'code_faux' | 'code_expire' | 'trop_essais' | 'etape_incorrecte'>;
+  'POST /api/compte/code': Route<EnvoiCodeEmail, ResultatConnexion, 'code_faux' | 'code_expire' | 'trop_essais' | 'etape_incorrecte'>;
   'GET /api/rejoindre': Route<null, EcranRejoindre, AvecSession | 'etape_incorrecte'>;
   'POST /api/rejoindre': Route<
     { readonly pseudo: string | null },

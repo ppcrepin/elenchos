@@ -74,12 +74,6 @@
       "identifiant": "PO872880"
     },
     {
-      "libelle": "Mouvement Démocrate (MoDem) et Démocrates apparentés",
-      "chambre": "assemblee",
-      "legislature": 15,
-      "identifiant": "PO774834"
-    },
-    {
       "libelle": "Les Républicains",
       "chambre": "senat",
       "legislature": null,
@@ -118,10 +112,6 @@
     {
       "libelle": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
       "identifiant": "PO884839"
-    },
-    {
-      "libelle": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
-      "identifiant": "PO883517"
     }
   ],
   "textes": [
@@ -1389,115 +1379,9 @@
       "empreinte": "558399a79dc89fe6b992c9a4b18ec7de873b5cea1573400eb01e2d95274954be"
     },
     {
-      "id": "T13",
-      "role": "jour",
-      "rang": 10,
-      "titre": "Supprimer l'encadrement des coupes rases en forêt",
-      "lignes": [
-        "La coupe rase, qui abat d'un coup tous les arbres d'une parcelle, serait plus encadrée.",
-        "Elle serait interdite près des cours d'eau et sur forte pente, ou soumise à autorisation.",
-        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
-      ],
-      "tension": "P",
-      "sens": 1,
-      "commission": "commission du développement durable et de l'aménagement du territoire",
-      "auteur": {
-        "type": "depute",
-        "nom": "Josiane Corneloup",
-        "feminin": true,
-        "groupe": "Droite Républicaine",
-        "depot": "2026-11-28"
-      },
-      "vote": {
-        "objet": "amendement",
-        "issue": "rejete",
-        "etape": "aucune",
-        "date": "2026-12-03",
-        "suite": "texte_retire",
-        "rejetDeProcedure": false
-      },
-      "scrutin": {
-        "legislature": 17,
-        "numero": 10316
-      },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/10316",
-      "raisons": [
-        {
-          "id": "r1",
-          "cote": "pour",
-          "pole": 1,
-          "texte": "Couper d'un coup permet de replanter des arbres qui résistent mieux aux sécheresses.",
-          "depute": {
-            "nom": "Olivier Fayssat",
-            "feminin": false,
-            "groupe": "Union des droites pour la République",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
-            "date": "2026-12-03",
-            "extrait": "Lorsqu'une essence ne résiste plus aux sécheresses répétées, cette intervention permet également d'en installer d'autres, mieux adaptées."
-          }
-        },
-        {
-          "id": "r2",
-          "cote": "pour",
-          "pole": "aucun",
-          "texte": "De nouvelles contraintes fragiliseraient toute la filière du bois.",
-          "depute": {
-            "nom": "Eric Liégeon",
-            "feminin": false,
-            "groupe": "Droite Républicaine",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
-            "date": "2026-12-03",
-            "extrait": "Au-delà de la gestion de nos forêts, il ne faut pas fragiliser toute une filière économique qui s'inquiète des dispositions envisagées."
-          }
-        },
-        {
-          "id": "r3",
-          "cote": "contre",
-          "pole": 0,
-          "texte": "Une coupe rase met les sols à nu : ils s'érodent et retiennent moins l'eau.",
-          "depute": {
-            "nom": "Chantal Jourdan",
-            "feminin": true,
-            "groupe": "Socialistes et apparentés",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
-            "date": "2026-12-03",
-            "extrait": "En dénudant brutalement les sols, la coupe rase provoque une érosion rapide et dégrade la capacité de rétention d'eau des terres."
-          }
-        },
-        {
-          "id": "r4",
-          "cote": "contre",
-          "pole": "aucun",
-          "texte": "Aujourd'hui, la coupe rase n'a même pas de définition dans la loi.",
-          "depute": {
-            "nom": "Sophie Panonacle",
-            "feminin": true,
-            "groupe": "Ensemble pour la République",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
-            "date": "2026-12-03",
-            "extrait": "Elle est sensible, d'abord parce que, comme l'a souligné l'expertise collective du groupement d'intérêt public (GIP) Ecofor, il n'existe pas de définition juridique de la coupe rase."
-          }
-        }
-      ],
-      "erratum": null,
-      "empreinte": "a9dce7058e908f268aa47816440f5e145547b564d458744890020cf88d56ef14"
-    },
-    {
       "id": "T14",
       "role": "jour",
-      "rang": 11,
+      "rang": 10,
       "titre": "Supprimer l'interdiction de paraître aux grands événements",
       "lignes": [
         "Le ministre de l'Intérieur pourrait interdire des lieux à une personne jugée menaçante.",
@@ -1598,118 +1482,118 @@
         }
       ],
       "erratum": null,
-      "empreinte": "9ba94f1f8984ed16242a258fcf81dc11e77abe9d3ab730c2b1beb95ec1eb13ed"
+      "empreinte": "1260b4994014d10a45a918dfce9551e33307e8b422cc1fc41a690c76f96a7018"
     },
     {
-      "id": "T15",
+      "id": "T13",
       "role": "jour",
-      "rang": 12,
-      "titre": "Inscrire le consentement dans la définition du viol",
+      "rang": 11,
+      "titre": "Supprimer l'encadrement des coupes rases en forêt",
       "lignes": [
-        "Le viol est aujourd'hui défini par la violence, la contrainte, la menace ou la surprise.",
-        "Tout acte sexuel sans consentement deviendrait une agression sexuelle ou un viol.",
-        "Le consentement devrait être libre et éclairé ; le silence ne vaudrait pas accord."
+        "La coupe rase, qui abat d'un coup tous les arbres d'une parcelle, serait plus encadrée.",
+        "Elle serait interdite près des cours d'eau et sur forte pente, ou soumise à autorisation.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
       ],
-      "tension": "T",
+      "tension": "P",
       "sens": 1,
-      "commission": "commission des lois",
+      "commission": "commission du développement durable et de l'aménagement du territoire",
       "auteur": {
         "type": "depute",
-        "nom": "Marie-Charlotte Garin",
+        "nom": "Josiane Corneloup",
         "feminin": true,
-        "groupe": "Écologiste et Social",
-        "depot": "2025-01-21"
+        "groupe": "Droite Républicaine",
+        "depot": "2026-11-28"
       },
       "vote": {
-        "objet": "texte",
-        "issue": "adopte",
-        "etape": "navette",
-        "date": "2025-10-23",
-        "suite": null,
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-12-03",
+        "suite": "texte_retire",
         "rejetDeProcedure": false
       },
       "scrutin": {
         "legislature": 17,
-        "numero": 3061
+        "numero": 10316
       },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3061",
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/10316",
       "raisons": [
         {
           "id": "r1",
           "cote": "pour",
           "pole": 1,
-          "texte": "Le droit pénal évolue avec la société : il aura fallu des siècles pour y inscrire le consentement.",
+          "texte": "Couper d'un coup permet de replanter des arbres qui résistent mieux aux sécheresses.",
           "depute": {
-            "nom": "Lise Magnier",
-            "feminin": true,
-            "groupe": "Horizons & Indépendants",
-            "elision": "de"
+            "nom": "Olivier Fayssat",
+            "feminin": false,
+            "groupe": "Union des droites pour la République",
+            "elision": "d'"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
-            "date": "2025-10-23",
-            "extrait": "Depuis toujours, notre droit pénal évolue avec les époques, les évolutions de la société et les affaires judiciaires. La proposition de loi modifiant la définition pénale du viol et des agressions sexuelles que nous examinons est l'un de ces textes qui marquent une époque et qui apportent une contribution cruciale à notre société. Il aura fallu plusieurs décennies, plus exactement plusieurs siècles, pour que nous admettions le principe du consentement."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
+            "date": "2026-12-03",
+            "extrait": "Lorsqu'une essence ne résiste plus aux sécheresses répétées, cette intervention permet également d'en installer d'autres, mieux adaptées."
           }
         },
         {
           "id": "r2",
           "cote": "pour",
           "pole": "aucun",
-          "texte": "Aujourd'hui, 73 % des plaintes pour viol sont classées sans suite, faute de preuves matérielles.",
+          "texte": "De nouvelles contraintes fragiliseraient toute la filière du bois.",
           "depute": {
-            "nom": "Émilie Bonnivard",
-            "feminin": true,
+            "nom": "Eric Liégeon",
+            "feminin": false,
             "groupe": "Droite Républicaine",
             "elision": "d'"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
-            "date": "2025-10-23",
-            "extrait": "Par ailleurs, même quand une plainte est déposée, les viols font l'objet d'une forme d'impunité persistante liée à la rédaction actuelle du code pénal. Ainsi, 73 % des plaintes sont classées sans suite faute de preuves ou d'éléments matériels, et les condamnations restent rares. En 2021, 168 000 viols ou tentatives de viol ont été enregistrés en France, mais seules 10 000 plaintes ont abouti à une condamnation. Huit victimes sur dix ne portent pas plainte, par peur que leur témoignage ne soit pas pris au sérieux ou que la justice ne donne pas suite."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
+            "date": "2026-12-03",
+            "extrait": "Au-delà de la gestion de nos forêts, il ne faut pas fragiliser toute une filière économique qui s'inquiète des dispositions envisagées."
           }
         },
         {
           "id": "r3",
           "cote": "contre",
           "pole": 0,
-          "texte": "Sous couvert de protéger les femmes, ce texte bouleverse un équilibre vieux de plusieurs siècles.",
+          "texte": "Une coupe rase met les sols à nu : ils s'érodent et retiennent moins l'eau.",
           "depute": {
-            "nom": "Sophie Blanc",
+            "nom": "Chantal Jourdan",
             "feminin": true,
-            "groupe": "Rassemblement National",
+            "groupe": "Socialistes et apparentés",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
-            "date": "2025-10-23",
-            "extrait": "Nous voilà réunis pour adopter une réforme qui prétend protéger les femmes, mais qui risque en réalité de leur nuire et, plus largement, de porter atteinte à l'équilibre social. (Exclamations sur plusieurs bancs des groupes LFI-NFP et EcoS.) Derrière le vernis moral et les slogans faciles, cette proposition de loi bouleverse un équilibre vieux de plusieurs siècles."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
+            "date": "2026-12-03",
+            "extrait": "En dénudant brutalement les sols, la coupe rase provoque une érosion rapide et dégrade la capacité de rétention d'eau des terres."
           }
         },
         {
           "id": "r4",
           "cote": "contre",
           "pole": "aucun",
-          "texte": "L'accusé devrait prouver qu'il avait l'accord de l'autre : c'est inverser la charge de la preuve.",
+          "texte": "Aujourd'hui, la coupe rase n'a même pas de définition dans la loi.",
           "depute": {
-            "nom": "Sophie Ricourt Vaginay",
+            "nom": "Sophie Panonacle",
             "feminin": true,
-            "groupe": "Union des droites pour la République",
+            "groupe": "Ensemble pour la République",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
-            "date": "2025-10-23",
-            "extrait": "Derrière ce glissement s'en cache un autre, plus profond encore : celui de l'inversion de la charge de la preuve. Depuis toujours dans notre droit, c'est à l'accusation de démontrer la culpabilité, jamais à l'accusé de prouver son innocence. Or, en fondant le viol uniquement sur le non-consentement, sans exigence de preuve matérielle, on place l'accusé dans une position impossible : devoir démontrer qu'il avait l'accord de la victime. Mais comment prouver un consentement ? Par un mot ? Un geste ? Une intention ? C'est juridiquement intenable et moralement dangereux."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
+            "date": "2026-12-03",
+            "extrait": "Elle est sensible, d'abord parce que, comme l'a souligné l'expertise collective du groupement d'intérêt public (GIP) Ecofor, il n'existe pas de définition juridique de la coupe rase."
           }
         }
       ],
       "erratum": null,
-      "empreinte": "4110f5e48d875c4c548834a82b3c53430af705247fc781020439be64d8e862bf"
+      "empreinte": "bb435330b6da64abc418d00fbcb7649a4b1d36bea1cddc8a2f4954a521f6161d"
     },
     {
       "id": "T16",
       "role": "jour",
-      "rang": 13,
+      "rang": 12,
       "titre": "Supprimer le minimum de 25 % pour les journalistes",
       "lignes": [
         "Les plateformes numériques paient la presse pour diffuser ses articles : le droit voisin.",
@@ -1810,12 +1694,12 @@
         }
       ],
       "erratum": null,
-      "empreinte": "9dc921e453f244952e9ce728881de0db8db60385618b5e290dbca66135647fd0"
+      "empreinte": "18aab7dbea562988d82bdfb1d346e8f6711b45e7155c63f8f0ffafdcdc5b0959"
     },
     {
       "id": "T17",
       "role": "jour",
-      "rang": 14,
+      "rang": 13,
       "titre": "Tripler la contribution sur les très hauts revenus",
       "lignes": [
         "Au-delà de 250 000 euros par an, les très hauts revenus paient une contribution en plus.",
@@ -1916,12 +1800,12 @@
         }
       ],
       "erratum": null,
-      "empreinte": "e203c25c6647473ce3668b40ea5540d02fbde92964b917ddaea801cedc137745"
+      "empreinte": "118db724ab83ee5c0c91f04d06dffcb77a2ddccb6a400cb19fbbd92bd6cf2eb8"
     },
     {
       "id": "T18",
       "role": "jour",
-      "rang": 15,
+      "rang": 14,
       "titre": "Priorité à la production française dans les achats publics",
       "lignes": [
         "Chaque année, les achats publics représentent près de 400 milliards d'euros.",
@@ -2022,118 +1906,12 @@
         }
       ],
       "erratum": null,
-      "empreinte": "c884e788ae315de16c5661bdef04386692be2cd1852989faef4878d70d29c422"
-    },
-    {
-      "id": "T19",
-      "role": "jour",
-      "rang": 16,
-      "titre": "Débloquer jusqu'à 7 500 euros d'épargne salariale",
-      "lignes": [
-        "Les primes d'intéressement et de participation sont placées sur une épargne bloquée.",
-        "Pendant un an, chaque salarié pourrait en retirer une fois jusqu'à 7 500 euros.",
-        "Un parent pourrait aussi la débloquer dès son premier enfant, et non plus au troisième."
-      ],
-      "tension": "EM",
-      "sens": 1,
-      "commission": "commission des affaires sociales",
-      "auteur": {
-        "type": "senateur",
-        "nom": "Olivier Rietmann",
-        "feminin": false,
-        "groupe": "Les Républicains",
-        "depot": "2026-01-29"
-      },
-      "vote": {
-        "objet": "texte",
-        "issue": "adopte",
-        "etape": "navette",
-        "date": "2026-12-15",
-        "suite": null,
-        "rejetDeProcedure": false
-      },
-      "scrutin": {
-        "legislature": 17,
-        "numero": 10429
-      },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/10429",
-      "raisons": [
-        {
-          "id": "r1",
-          "cote": "pour",
-          "pole": 1,
-          "texte": "Cette épargne n'est pas un cadeau : c'est le fruit de leur travail, il est juste qu'ils en disposent.",
-          "depute": {
-            "nom": "Valérie Létard",
-            "feminin": true,
-            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
-            "date": "2026-12-15",
-            "extrait": "L'épargne salariale – vous l'avez dit, chère collègue Louise Morel – n'est pas un cadeau ; c'est le fruit du travail des salariés et il est légitime qu'ils puissent en disposer plus librement."
-          }
-        },
-        {
-          "id": "r2",
-          "cote": "pour",
-          "pole": "aucun",
-          "texte": "Les dépenses d'un enfant ne commencent pas au troisième : il faut pouvoir débloquer dès le premier.",
-          "depute": {
-            "nom": "Isabelle Rauch",
-            "feminin": true,
-            "groupe": "Horizons & Indépendants",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
-            "date": "2026-12-15",
-            "extrait": "Depuis un décret de 1987, un salarié qui devient parent ne peut débloquer par anticipation l'épargne qu'il a constituée grâce à la participation et à l'intéressement qu'à la naissance ou à l'adoption de son troisième enfant, comme si les dépenses qu'entraîne l'arrivée d'un enfant ne commençaient qu'au troisième."
-          }
-        },
-        {
-          "id": "r3",
-          "cote": "contre",
-          "pole": 0,
-          "texte": "Seuls les salariés des grandes entreprises, surtout les cadres, y ont droit : c'est un privilège.",
-          "depute": {
-            "nom": "Océane Godard",
-            "feminin": true,
-            "groupe": "Socialistes et apparentés",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
-            "date": "2026-12-15",
-            "extrait": "Posons-nous la question que tout législateur doit se poser : à qui profite cette règle ? Aux salariés des entreprises de plus de cinquante salariés, aux bénéficiaires d'un intéressement que l'entreprise a choisi ou non de verser. En réalité, essentiellement aux cadres et à ceux dont les rémunérations sont les plus élevées. Pas aux indépendants, ni aux agents publics, ni aux millions de salariés de TPE et de PME qui n'ont jamais vu la couleur d'un plan d'épargne salariale. Un droit offert uniquement aux mieux dotés n'est pas un droit : c'est un privilège."
-          }
-        },
-        {
-          "id": "r4",
-          "cote": "contre",
-          "pole": "aucun",
-          "texte": "Débloquer cette épargne ne crée pas un euro de pouvoir d'achat : on avance juste son usage.",
-          "depute": {
-            "nom": "Eva Sas",
-            "feminin": true,
-            "groupe": "Écologiste et Social",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
-            "date": "2026-12-15",
-            "extrait": "Le déblocage de l'épargne salariale est une vieille recette et un artifice ; il ne crée pas 1 euro de pouvoir d'achat et se contente d'avancer l'usage d'une épargne appartenant déjà aux salariés."
-          }
-        }
-      ],
-      "erratum": null,
-      "empreinte": "ac4b00e657defecc37e86cac1a2a81fdddd583026289899b0d873d9d0fe0912c"
+      "empreinte": "9ffb4039c7c56e1d30fe4bac4a88b340b7bbd1607dfcdb793e68e0941f89c276"
     },
     {
       "id": "T20",
       "role": "jour",
-      "rang": 17,
+      "rang": 15,
       "titre": "Supprimer la perpétuité pour le meurtre d'une prostituée",
       "lignes": [
         "Tuer une personne prostituée serait puni de la réclusion criminelle à perpétuité.",
@@ -2234,325 +2012,219 @@
         }
       ],
       "erratum": null,
-      "empreinte": "adec91ef261961df229eb5b53ca137bd64c9f9c9b897feacb2aa6bd6bd088219"
+      "empreinte": "a28d434c41f986aa750c08e86d2550c6f7e0ac5a4b4fea862a1fa07366fee583"
     },
     {
-      "id": "T21",
-      "role": "jour",
-      "rang": 18,
-      "titre": "Listes paritaires même dans les plus petites communes",
+      "id": "T15",
+      "role": "reserve",
+      "rang": 1,
+      "titre": "Inscrire le consentement dans la définition du viol",
       "lignes": [
-        "Dans les communes de moins de 1 000 habitants, on peut rayer des noms sur son bulletin.",
-        "On y voterait désormais pour une liste entière, avec autant de femmes que d'hommes.",
-        "Une liste pourrait compter jusqu'à deux candidats de moins que de sièges à pourvoir."
+        "Le viol était défini par la violence, la contrainte, la menace ou la surprise.",
+        "Tout acte sexuel sans consentement deviendrait une agression sexuelle ou un viol.",
+        "Le consentement devrait être libre et éclairé ; le silence seul ne vaudrait pas accord."
       ],
       "tension": "T",
       "sens": 1,
       "commission": "commission des lois",
       "auteur": {
         "type": "depute",
-        "nom": "Élodie Jacquier-Laforge",
+        "nom": "Marie-Charlotte Garin",
         "feminin": true,
-        "groupe": "Mouvement Démocrate (MoDem) et Démocrates apparentés",
-        "depot": "2021-10-19"
+        "groupe": "Écologiste et Social",
+        "depot": "2025-01-21"
       },
       "vote": {
         "objet": "texte",
         "issue": "adopte",
-        "etape": "definitif",
-        "date": "2025-04-07",
+        "etape": "navette",
+        "date": "2025-10-23",
         "suite": null,
         "rejetDeProcedure": false
       },
       "scrutin": {
         "legislature": 17,
-        "numero": 1303
+        "numero": 3061
       },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/1303",
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3061",
       "raisons": [
         {
           "id": "r1",
           "cote": "pour",
           "pole": 1,
-          "texte": "Ce sont des préjugés d'un autre temps qui tiennent les femmes des villages loin des conseils municipaux.",
+          "texte": "Le droit pénal évolue avec la société : il aura fallu des siècles pour admettre le principe du consentement.",
           "depute": {
-            "nom": "Hervé Saulignac",
-            "feminin": false,
-            "groupe": "Socialistes et apparentés",
-            "elision": "d'"
+            "nom": "Lise Magnier",
+            "feminin": true,
+            "groupe": "Horizons & Indépendants",
+            "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N162",
-            "date": "2025-04-07",
-            "extrait": "Les femmes de nos villages seraient-elles moins aptes, moins disponibles, moins portées à l'engagement par je ne sais quel blocage ? La vérité, c'est que ces femmes sont déjà depuis longtemps au cœur de la vie locale, et que ce sont des préjugés ou des appréhensions d'un autre temps qui les tiennent à distance des instances démocratiques."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
+            "date": "2025-10-23",
+            "extrait": "Depuis toujours, notre droit pénal évolue avec les époques, les évolutions de la société et les affaires judiciaires. La proposition de loi modifiant la définition pénale du viol et des agressions sexuelles que nous examinons est l'un de ces textes qui marquent une époque et qui apportent une contribution cruciale à notre société. Il aura fallu plusieurs décennies, plus exactement plusieurs siècles, pour que nous admettions le principe du consentement."
           }
         },
         {
           "id": "r2",
           "cote": "pour",
           "pole": "aucun",
-          "texte": "Un conseil municipal serait complet avec moins d'élus : trouver assez de volontaires serait plus simple.",
+          "texte": "Aujourd'hui, 73 % des plaintes pour viol sont classées sans suite, faute de preuves matérielles.",
           "depute": {
-            "nom": "Marc Fesneau",
-            "feminin": false,
-            "groupe": "Les Démocrates",
-            "elision": "de"
+            "nom": "Émilie Bonnivard",
+            "feminin": true,
+            "groupe": "Droite Républicaine",
+            "elision": "d'"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N162",
-            "date": "2025-04-07",
-            "extrait": "Troisièmement, chacun sait combien il devient difficile de trouver des volontaires. En abaissant le seuil à partir duquel un conseil municipal est réputé complet, le texte facilitera la tâche de ceux qui auront la lourde charge de préparer les élections municipales de 2026 : ce seuil sera fixé à cinq élus dans les communes de moins de 100 habitants, neuf élus dans les communes de moins de 500 habitants et treize élus dans celles de moins de 1 000 habitants. Quoi qu'en disent ses détracteurs, cette proposition de loi rendra donc plus facile la constitution des conseils municipaux."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
+            "date": "2025-10-23",
+            "extrait": "Par ailleurs, même quand une plainte est déposée, les viols font l'objet d'une forme d'impunité persistante liée à la rédaction actuelle du code pénal. Ainsi, 73 % des plaintes sont classées sans suite faute de preuves ou d'éléments matériels, et les condamnations restent rares. En 2021, 168 000 viols ou tentatives de viol ont été enregistrés en France, mais seules 10 000 plaintes ont abouti à une condamnation. Huit victimes sur dix ne portent pas plainte, par peur que leur témoignage ne soit pas pris au sérieux ou que la justice ne donne pas suite."
           }
         },
         {
           "id": "r3",
           "cote": "contre",
           "pole": 0,
-          "texte": "Rayer des noms est une habitude si ancrée qu'on ne change pas les mentalités en deux ans.",
+          "texte": "Sous couvert de protéger les femmes, ce texte bouleverse un équilibre vieux de plusieurs siècles.",
           "depute": {
-            "nom": "Michel Guiniot",
-            "feminin": false,
+            "nom": "Sophie Blanc",
+            "feminin": true,
             "groupe": "Rassemblement National",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N162",
-            "date": "2025-04-07",
-            "extrait": "La réforme concernera 56 % des élus municipaux de France. Il aura donc fallu cent vingt-neuf années pour changer le mode de désignation de 123 000 élus, mais vous comptez changer les mentalités en deux ans seulement de travaux parlementaires : c'est trop court ! De surcroît, l'habitude du panachage est si ancrée que de nombreux bulletins seront déclarés nuls aux prochaines élections !"
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
+            "date": "2025-10-23",
+            "extrait": "Nous voilà réunis pour adopter une réforme qui prétend protéger les femmes, mais qui risque en réalité de leur nuire et, plus largement, de porter atteinte à l'équilibre social. (Exclamations sur plusieurs bancs des groupes LFI-NFP et EcoS.) Derrière le vernis moral et les slogans faciles, cette proposition de loi bouleverse un équilibre vieux de plusieurs siècles."
           }
         },
         {
           "id": "r4",
           "cote": "contre",
           "pole": "aucun",
-          "texte": "Former une liste serait difficile : bien des villages n'auraient plus qu'une seule liste à l'élection.",
+          "texte": "L'accusé devrait prouver qu'il avait l'accord de l'autre : c'est inverser la charge de la preuve.",
           "depute": {
-            "nom": "Jean-Pierre Bataille",
-            "feminin": false,
+            "nom": "Sophie Ricourt Vaginay",
+            "feminin": true,
+            "groupe": "Union des droites pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
+            "date": "2025-10-23",
+            "extrait": "Derrière ce glissement s'en cache un autre, plus profond encore : celui de l'inversion de la charge de la preuve. Depuis toujours dans notre droit, c'est à l'accusation de démontrer la culpabilité, jamais à l'accusé de prouver son innocence. Or, en fondant le viol uniquement sur le non-consentement, sans exigence de preuve matérielle, on place l'accusé dans une position impossible : devoir démontrer qu'il avait l'accord de la victime. Mais comment prouver un consentement ? Par un mot ? Un geste ? Une intention ? C'est juridiquement intenable et moralement dangereux."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "5c85a299e86d7bada56fff39ec9e2b9a232c9acc83a1b4035190ff0e85f8df4d"
+    },
+    {
+      "id": "T19",
+      "role": "reserve",
+      "rang": 2,
+      "titre": "Débloquer jusqu'à 7 500 euros d'épargne salariale",
+      "lignes": [
+        "Les primes d'intéressement et de participation placées sur un plan sont bloquées cinq ans.",
+        "Pendant un an, chaque salarié pourrait en retirer une fois jusqu'à 7 500 euros.",
+        "Un parent pourrait aussi la débloquer dès son premier enfant, et non plus au troisième."
+      ],
+      "tension": "EM",
+      "sens": 1,
+      "commission": "commission des affaires sociales",
+      "auteur": {
+        "type": "senateur",
+        "nom": "Olivier Rietmann",
+        "feminin": false,
+        "groupe": "Les Républicains",
+        "depot": "2026-01-29"
+      },
+      "vote": {
+        "objet": "texte",
+        "issue": "adopte",
+        "etape": "navette",
+        "date": "2026-12-15",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 10429
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/10429",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Cette épargne n'est pas un cadeau : c'est le fruit de leur travail, il est juste qu'ils en disposent.",
+          "depute": {
+            "nom": "Valérie Létard",
+            "feminin": true,
             "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N162",
-            "date": "2025-04-07",
-            "extrait": "Dans les plus petites communes, la constitution des listes pourrait s'avérer particulièrement difficile, et ce d'autant plus que certaines d'entre elles, en vue des élections de l'année prochaine, ont déjà engagé le processus. Nous risquerions de nous retrouver, dans un grand nombre de communes, avec une seule liste, ce qui serait de nature à menacer la représentativité et la vitalité démocratique du scrutin."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
+            "date": "2026-12-15",
+            "extrait": "L'épargne salariale – vous l'avez dit, chère collègue Louise Morel – n'est pas un cadeau ; c'est le fruit du travail des salariés et il est légitime qu'ils puissent en disposer plus librement."
           }
-        }
-      ],
-      "erratum": null,
-      "empreinte": "9e0ce16584e9153e6940b111733a8723e95eb00c5ea741202736eab0351738a5"
-    },
-    {
-      "id": "T22",
-      "role": "jour",
-      "rang": 19,
-      "titre": "Supprimer l'analyse automatique des vidéos dans les magasins",
-      "lignes": [
-        "Les magasins pourraient faire analyser par un logiciel les images de leurs caméras.",
-        "Ce serait un essai, pour repérer les vols, sans reconnaissance faciale.",
-        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
-      ],
-      "tension": "S",
-      "sens": 1,
-      "commission": "commission des lois",
-      "auteur": {
-        "type": "depute",
-        "nom": "Jean-François Coulomme",
-        "feminin": false,
-        "groupe": "La France insoumise - Nouveau Front Populaire",
-        "depot": "2026-01-29"
-      },
-      "vote": {
-        "objet": "amendement",
-        "issue": "rejete",
-        "etape": "aucune",
-        "date": "2026-02-02",
-        "suite": null,
-        "rejetDeProcedure": false
-      },
-      "scrutin": {
-        "legislature": 17,
-        "numero": 5287
-      },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/5287",
-      "raisons": [
+        },
         {
-          "id": "r1",
+          "id": "r2",
           "cote": "pour",
-          "pole": 1,
-          "texte": "On doit pouvoir faire ses courses ou aller chez le coiffeur sans être surveillé par un logiciel.",
+          "pole": "aucun",
+          "texte": "Les dépenses d'un enfant ne commencent pas au troisième : il faut pouvoir débloquer dès le premier.",
           "depute": {
-            "nom": "Cyrielle Chatelain",
+            "nom": "Isabelle Rauch",
+            "feminin": true,
+            "groupe": "Horizons & Indépendants",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
+            "date": "2026-12-15",
+            "extrait": "Depuis un décret de 1987, un salarié qui devient parent ne peut débloquer par anticipation l'épargne qu'il a constituée grâce à la participation et à l'intéressement qu'à la naissance ou à l'adoption de son troisième enfant, comme si les dépenses qu'entraîne l'arrivée d'un enfant ne commençaient qu'au troisième."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Cela profite aux salariés des entreprises de plus de cinquante salariés, surtout aux cadres : un privilège.",
+          "depute": {
+            "nom": "Océane Godard",
+            "feminin": true,
+            "groupe": "Socialistes et apparentés",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
+            "date": "2026-12-15",
+            "extrait": "Posons-nous la question que tout législateur doit se poser : à qui profite cette règle ? Aux salariés des entreprises de plus de cinquante salariés, aux bénéficiaires d'un intéressement que l'entreprise a choisi ou non de verser. En réalité, essentiellement aux cadres et à ceux dont les rémunérations sont les plus élevées. Pas aux indépendants, ni aux agents publics, ni aux millions de salariés de TPE et de PME qui n'ont jamais vu la couleur d'un plan d'épargne salariale. Un droit offert uniquement aux mieux dotés n'est pas un droit : c'est un privilège."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Débloquer cette épargne ne crée pas un euro de pouvoir d'achat : on avance juste son usage.",
+          "depute": {
+            "nom": "Eva Sas",
             "feminin": true,
             "groupe": "Écologiste et Social",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
-            "date": "2026-02-02",
-            "extrait": "soit elle n'est pas utilisée dans ce cadre et les conséquences pourraient en être très dangereuses pour nos libertés du fait du caractère intrusif du dispositif – je pense à la liberté d'aller et venir mais aussi à celle d'accomplir les actes du quotidien sans être surveillé, qu'il s'agisse de faire ses courses, d'aller chez le coiffeur ou le fleuriste."
-          }
-        },
-        {
-          "id": "r2",
-          "cote": "pour",
-          "pole": "aucun",
-          "texte": "Cette technologie n'est pas au point : aux Jeux olympiques, elle a donné plus de fausses alertes que de gains.",
-          "depute": {
-            "nom": "Hervé Saulignac",
-            "feminin": false,
-            "groupe": "Socialistes et apparentés",
             "elision": "d'"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
-            "date": "2026-02-02",
-            "extrait": "alors que le collège de personnes qualifiées chargées de tirer les conclusions de l'expérimentation des JO déclare dans son rapport que cette technologie génère davantage de faux positifs que de gains réels en matière de sécurité."
-          }
-        },
-        {
-          "id": "r3",
-          "cote": "contre",
-          "pole": 0,
-          "texte": "Face à des menaces qui évoluent, les outils pour prévenir les vols doivent se moderniser.",
-          "depute": {
-            "nom": "Agnès Firmin Le Bodo",
-            "feminin": true,
-            "groupe": "Horizons & Indépendants",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
-            "date": "2026-02-02",
-            "extrait": "Notre groupe soutient entièrement le recours à cette technologie. Nous estimons en effet que, face à des menaces qui évoluent, les outils de police administrative et judiciaire doivent se moderniser."
-          }
-        },
-        {
-          "id": "r4",
-          "cote": "contre",
-          "pole": "aucun",
-          "texte": "Les vols coûtent jusqu'à 4 % des ventes, quand la marge moyenne d'un commerçant est de 2 %.",
-          "depute": {
-            "nom": "Olivier Fayssat",
-            "feminin": false,
-            "groupe": "Union des droites pour la République",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
-            "date": "2026-02-02",
-            "extrait": "Les pertes liées au vol à l'étalage représentent jusqu'à 4 % des ventes annuelles, ce qui menace directement la rentabilité de nombreuses entreprises. En effet, les marges nettes des commerçants correspondent en moyenne à 2 % du chiffre d'affaires annuel, ce qui les rend très vulnérables aux pertes liées à ce phénomène."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
+            "date": "2026-12-15",
+            "extrait": "Le déblocage de l'épargne salariale est une vieille recette et un artifice ; il ne crée pas 1 euro de pouvoir d'achat et se contente d'avancer l'usage d'une épargne appartenant déjà aux salariés."
           }
         }
       ],
       "erratum": null,
-      "empreinte": "971a22352fc39a0a298effe6c5b3c15c29cceb536a42209eefe0dac01e0aabc8"
-    },
-    {
-      "id": "T23",
-      "role": "jour",
-      "rang": 20,
-      "titre": "Supprimer le délai réduit pour déclarer un enfant délaissé",
-      "lignes": [
-        "Un enfant sans lien avec ses parents serait déclaré délaissé après six mois, et non un an.",
-        "Pour les moins de 3 ans, il pourrait ainsi être proposé plus tôt à l'adoption.",
-        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
-      ],
-      "tension": "T",
-      "sens": 0,
-      "commission": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
-      "auteur": {
-        "type": "depute",
-        "nom": "Fatiha Keloua Hachi",
-        "feminin": true,
-        "groupe": "Socialistes et apparentés",
-        "depot": "2026-07-08"
-      },
-      "vote": {
-        "objet": "amendement",
-        "issue": "adopte",
-        "etape": "navette",
-        "date": "2026-07-16",
-        "suite": null,
-        "rejetDeProcedure": false
-      },
-      "scrutin": {
-        "legislature": 17,
-        "numero": 8322
-      },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/8322",
-      "raisons": [
-        {
-          "id": "r1",
-          "cote": "pour",
-          "pole": 0,
-          "texte": "La protection de l'enfance doit d'abord aider les parents et garder, dès que possible, le lien avec l'enfant.",
-          "depute": {
-            "nom": "Fatiha Keloua Hachi",
-            "feminin": true,
-            "groupe": "Socialistes et apparentés",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N017",
-            "date": "2026-07-16",
-            "extrait": "La protection de l'enfance ne peut pas devenir, faute de moyens, une politique d'accélération de la rupture avec les familles. Sa vocation est avant tout d'accompagner les familles, de soutenir les parents lorsqu'ils traversent des difficultés et de préserver, chaque fois que possible, le lien entre l'enfant et sa famille."
-          }
-        },
-        {
-          "id": "r2",
-          "cote": "pour",
-          "pole": 0,
-          "texte": "Couper un enfant de sa famille doit rester un ultime recours, pas une réponse à toutes les situations.",
-          "depute": {
-            "nom": "Ersilia Soudais",
-            "feminin": true,
-            "groupe": "La France insoumise - Nouveau Front Populaire",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N017",
-            "date": "2026-07-16",
-            "extrait": "Nous refusons d'accélérer artificiellement le délaissement parental pour les enfants de moins de 3 ans. Il est hors de question que la rupture des liens familiaux soit considérée comme une réponse adaptée à l'ensemble des situations qui appellent des mesures de protection. Elle doit rester un ultime recours."
-          }
-        },
-        {
-          "id": "r3",
-          "cote": "contre",
-          "pole": 1,
-          "texte": "Des enfants sans lien avec leurs parents grandissent placés, jusqu'à devenir trop grands pour être adoptés.",
-          "depute": {
-            "nom": "Charlotte Parmentier-Lecocq",
-            "feminin": true,
-            "groupe": "Horizons & Indépendants",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N017",
-            "date": "2026-07-16",
-            "extrait": "Ce sont des enfants que l'on voit grandir dans nos services de protection de l'enfance et pour lesquels, à un moment, l'adoption n'est même plus envisageable, parce qu'ils sont devenus trop grands, alors qu'ils n'ont aucun lien avec les parents qui les ont délaissés. Il faut que nous changions cela."
-          }
-        },
-        {
-          "id": "r4",
-          "cote": "contre",
-          "pole": 1,
-          "texte": "Après vingt essais pour renouer avec sa mère, un enfant n'est devenu pupille de l'État qu'à 8 ans.",
-          "depute": {
-            "nom": "Perrine Goulet",
-            "feminin": true,
-            "groupe": "Les Démocrates",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N017",
-            "date": "2026-07-16",
-            "extrait": "je vais vous parler d'un petit garçon de ma circonscription qui a été enlevé à sa maman lorsqu'il était un tout petit bébé. On a essayé plus de vingt fois de renouer avec la maman. Résultat, l'enfant est devenu pupille à 8 ans. On a perdu huit ans de vie pour cet enfant,"
-          }
-        }
-      ],
-      "erratum": null,
-      "empreinte": "18d45782881ed0b01622c491fc462c522d1010a90b00a8616982940669b72605"
+      "empreinte": "c23b6409243d63169f6499876baac6843f9ce197110dcc8501ec3d8ab1118760"
     }
   ]
 }
