@@ -118,6 +118,10 @@
     {
       "libelle": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
       "identifiant": "PO884839"
+    },
+    {
+      "libelle": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
+      "identifiant": "PO883517"
     }
   ],
   "textes": [
@@ -2275,7 +2279,7 @@
             "nom": "Hervé Saulignac",
             "feminin": false,
             "groupe": "Socialistes et apparentés",
-            "elision": "de"
+            "elision": "d'"
           },
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N162",
@@ -2336,7 +2340,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "8008bed9ab9c237db06ae4bb41b9895a4af5b537cf81aa1b909e3151761aa876"
+      "empreinte": "9e0ce16584e9153e6940b111733a8723e95eb00c5ea741202736eab0351738a5"
     },
     {
       "id": "T22",
@@ -2398,7 +2402,7 @@
             "nom": "Hervé Saulignac",
             "feminin": false,
             "groupe": "Socialistes et apparentés",
-            "elision": "de"
+            "elision": "d'"
           },
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
@@ -2442,7 +2446,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "e1d350baa7c25dd7fb764baffb102e8f26e68a016f68b4043323009944ebc7c3"
+      "empreinte": "971a22352fc39a0a298effe6c5b3c15c29cceb536a42209eefe0dac01e0aabc8"
     },
     {
       "id": "T23",
@@ -2516,7 +2520,7 @@
           "id": "r3",
           "cote": "contre",
           "pole": 1,
-          "texte": "Attendre un an un abandon dont on sait dès le départ qu'il ne changera pas : il faut en finir.",
+          "texte": "Des enfants sans lien avec leurs parents grandissent placés, jusqu'à devenir trop grands pour être adoptés.",
           "depute": {
             "nom": "Charlotte Parmentier-Lecocq",
             "feminin": true,
@@ -2548,7 +2552,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "6ee0bc812a7ed1840af221a7cd04b8f71085cd7b1bf6661a5d5b31dbc0697e77"
+      "empreinte": "18d45782881ed0b01622c491fc462c522d1010a90b00a8616982940669b72605"
     }
   ]
 }

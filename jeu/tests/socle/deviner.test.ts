@@ -634,7 +634,10 @@ describe('Deviner, servi par le serveur (2-5)', () => {
         'SELECT k.id FROM carte k JOIN manche m ON m.id = k.manche_id WHERE m.devineur_membre_id = $1 AND m.jour = $2', [membre(FAMILLE.id, 'Marie'), JOUR(5)])).rows;
       for (const k of deMarie) {
         assert.equal((await geste('Thomas', '/api/deviner/passer', { carte: k.id }, 409)).erreur, 'carte_inconnue');
+        assert.equal((await geste('Thomas', '/api/deviner/pourquoi', { carte: k.id, raison: 1 }, 409)).erreur, 'carte_inconnue');
         assert.equal((await geste('Zoe', '/api/deviner/poser', { carte: k.id, visage: null }, 409)).erreur, 'carte_inconnue');
+        assert.equal((await geste('Zoe', '/api/deviner/pourquoi', { carte: k.id, raison: 2 }, 409)).erreur, 'carte_inconnue');
+        assert.equal((await geste('Zoe', '/api/deviner/passer', { carte: k.id }, 409)).erreur, 'carte_inconnue');
       }
     });
 

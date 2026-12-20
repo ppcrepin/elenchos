@@ -14,7 +14,7 @@ cnt = Counter((c['tension'], c['sens']) for c in j)
 L += ['', '## Comptes', '',
       f"- Rejets parmi les {len(j)} jours : {sum(1 for c in j if c['issue'] == 'rejete')} (fenêtres de 28 jours : 10 à 18, C20, vérifié).",
       '- Par tension (sens 0 / sens 1) : ' + ' ; '.join(f"{k} {cnt[(k, 0)]}/{cnt[(k, 1)]}" for k in ['S', 'EM', 'SR', 'P', 'T', 'SO', 'EP', 'L']) + '.',
-      '- « Tradition ou changement » : 2 « tradition » pour 3 « changement » (D-064 tenu : au moins un quart). 5 textes au lieu de 6 à 8 (C24, à confirmer : le stock n\'en offre pas plus).',
+      f"- « Tradition ou changement » : {cnt[('T', 0)]} « tradition » pour {cnt[('T', 1)]} « changement » (D-064 : au moins un quart de « tradition ») ; {cnt[('T', 0)] + cnt[('T', 1)]} textes du jour (C24 : 6 à 8 sur 56).",
       '- Commissions : plafond de 6 par fenêtre de 28 jours tenu (C25) ; les commissions des finances, des affaires sociales et des lois sont au plafond : un texte qui tombe se remplace dans une autre commission.',
       '- États : ' + ', '.join(f"{k} {v}" for k, v in Counter(c.get('etat', '') for c in t['cases']).items()) + '.']
 open(sys.argv[2], 'w', encoding='utf-8').write('\n'.join(L) + '\n')

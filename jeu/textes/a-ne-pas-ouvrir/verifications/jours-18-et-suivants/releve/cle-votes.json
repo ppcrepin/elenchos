@@ -1,0 +1,207 @@
+{
+ "3061": {
+  "id": "T15",
+  "vote": {
+   "objet": "texte",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2025-10-23",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Marie-Charlotte Garin",
+   "feminin": true,
+   "groupe": "Écologiste et Social",
+   "depot": "2025-01-21"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Lise Magnier": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "pour",
+    "date": "2025-10-23"
+   },
+   "Émilie Bonnivard": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2025-10-23"
+   },
+   "Sophie Blanc": {
+    "groupe": "Rassemblement National",
+    "cote": "contre",
+    "date": "2025-10-23"
+   },
+   "Sophie Ricourt Vaginay": {
+    "groupe": "Union des droites pour la République",
+    "cote": "contre",
+    "date": "2025-10-23"
+   }
+  }
+ },
+ "10429": {
+  "id": "T19",
+  "vote": {
+   "objet": "texte",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-12-15",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "senateur",
+   "nom": "Olivier Rietmann",
+   "feminin": false,
+   "groupe": "Les Républicains",
+   "depot": "2026-01-29"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Valérie Létard": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "pour",
+    "date": "2026-12-15"
+   },
+   "Isabelle Rauch": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "pour",
+    "date": "2026-12-15"
+   },
+   "Océane Godard": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2026-12-15"
+   },
+   "Eva Sas": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2026-12-15"
+   }
+  }
+ },
+ "1303": {
+  "id": "T21",
+  "vote": {
+   "objet": "texte",
+   "issue": "adopte",
+   "etape": "definitif",
+   "date": "2025-04-07",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Élodie Jacquier-Laforge",
+   "feminin": true,
+   "groupe": "Mouvement Démocrate (MoDem) et Démocrates apparentés",
+   "depot": "2021-10-19"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Hervé Saulignac": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "pour",
+    "date": "2025-04-07"
+   },
+   "Marc Fesneau": {
+    "groupe": "Les Démocrates",
+    "cote": "pour",
+    "date": "2025-04-07"
+   },
+   "Michel Guiniot": {
+    "groupe": "Rassemblement National",
+    "cote": "contre",
+    "date": "2025-04-07"
+   },
+   "Jean-Pierre Bataille": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2025-04-07"
+   }
+  }
+ },
+ "5287": {
+  "id": "T22",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-02-02",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Jean-François Coulomme",
+   "feminin": false,
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-01-29"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Cyrielle Chatelain": {
+    "groupe": "Écologiste et Social",
+    "cote": "pour",
+    "date": "2026-02-02"
+   },
+   "Hervé Saulignac": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "pour",
+    "date": "2026-02-02"
+   },
+   "Agnès Firmin Le Bodo": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "contre",
+    "date": "2026-02-02"
+   },
+   "Olivier Fayssat": {
+    "groupe": "Union des droites pour la République",
+    "cote": "contre",
+    "date": "2026-02-02"
+   }
+  }
+ },
+ "8322": {
+  "id": "T23",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-07-16",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Fatiha Keloua Hachi",
+   "feminin": true,
+   "groupe": "Socialistes et apparentés",
+   "depot": "2026-07-08"
+  },
+  "commission": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
+  "orateurs": {
+   "Fatiha Keloua Hachi": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "pour",
+    "date": "2026-07-16"
+   },
+   "Ersilia Soudais": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2026-07-16"
+   },
+   "Charlotte Parmentier-Lecocq": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "contre",
+    "date": "2026-07-16"
+   },
+   "Perrine Goulet": {
+    "groupe": "Les Démocrates",
+    "cote": "contre",
+    "date": "2026-07-16"
+   }
+  }
+ }
+}

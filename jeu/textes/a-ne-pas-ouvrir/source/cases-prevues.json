@@ -14,17 +14,6 @@
  ],
  "jours": [
   {
-   "scrutin": 8308,
-   "tension": "S",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "commission spéciale (protection des enfants)",
-   "sujet": "Ordonnance de sûreté de l'enfant (amendement après l'article 11)",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
    "scrutin": 3478,
    "tension": "SR",
    "sens": 0,
@@ -405,6 +394,17 @@
    "issue": "adopte",
    "commission": "à déterminer (remplacement Z)",
    "sujet": "À remplacer (8421 écarté : aucune raison « décision nationale »)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "S",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement AA)",
+   "sujet": "À remplacer (8308 écarté : les raisons « contre » portent sur la méthode et le droit, aucune attendue « liberté »)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse"

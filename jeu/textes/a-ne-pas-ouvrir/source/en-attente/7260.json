@@ -1,0 +1,106 @@
+{
+ "id": "T??",
+ "numero": 7260,
+ "role": "jour",
+ "rang": 0,
+ "titre": "Indemniser moins longtemps après une rupture conventionnelle",
+ "lignes": [
+  "Une rupture conventionnelle ouvre les mêmes droits au chômage qu'un licenciement.",
+  "Avant 55 ans, le chômage serait indemnisé trois mois de moins : 15 mois au lieu de 18.",
+  "Après 57 ans, on passerait de 27 à 20 mois et demi ; les seniors pourraient le prolonger."
+ ],
+ "tension": "SR",
+ "sens": 1,
+ "commission": "commission des affaires sociales",
+ "auteur": {
+  "type": "gouvernement",
+  "depot": "2026-03-25"
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "definitif",
+  "date": "2026-06-02",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Quitter son emploi d'un commun accord n'est pas subir un licenciement : les droits ne peuvent être les mêmes.",
+   "depute": {
+    "nom": "Nathalie Colin-Oesterlé",
+    "feminin": true,
+    "groupe": "Horizons & Indépendants",
+    "elision": "de"
+   },
+   "source": {
+    "para": "4113315",
+    "debut": "Le projet de loi ne remet pas en cause",
+    "fin": "C'est une question de justice."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "On ne peut pas indemniser un choix délibéré aussi longtemps qu'une perte d'emploi subie.",
+   "depute": {
+    "nom": "Olivier Fayssat",
+    "feminin": false,
+    "groupe": "Union des droites pour la République",
+    "elision": "d'"
+   },
+   "source": {
+    "para": "4113558",
+    "debut": "Il ne remet pas en cause le principe",
+    "fin": "relève en fait d'un choix délibéré."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "L'assurance chômage protège encore, sans être généreuse : 1 058 euros par mois en moyenne.",
+   "depute": {
+    "nom": "Yannick Monnet",
+    "feminin": false,
+    "groupe": "Gauche Démocrate et Républicaine",
+    "elision": "de"
+   },
+   "source": {
+    "para": "4113544",
+    "debut": "À cet égard, je veux rappeler des chiffres",
+    "fin": "ni généreuse ni confortable."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Moduler les droits selon le motif de la rupture, c'est rompre l'égal accès de tous à l'assurance chômage.",
+   "depute": {
+    "nom": "Sophie Taillé-Polian",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": "de"
+   },
+   "source": {
+    "para": "4113291",
+    "debut": "En modulant l'indemnisation selon le motif",
+    "fin": "jamais les employeurs – comme d'habitude."
+   }
+  }
+ ],
+ "_notes": {
+  "Choix": "Candidat nouveau (stock de 18 mois), pour une case « solidarité ou responsabilité, sens 1, adopté » : explications de vote de chaque groupe, en deuxième lecture, adoption définitive.",
+  "Objet": "Ensemble du projet de loi portant transposition de l'avenant n° 3 du 25 février 2026 au protocole d'accord du 10 novembre 2023 relatif à l'assurance chômage (dossier DLR5L17N53981), deuxième lecture, adopté le 2 juin 2026 (353 pour, 114 contre) ; promulgué le 11 juin 2026 : étape « definitif ». En première lecture, l'Assemblée avait supprimé l'article unique (scrutin 6283, 16 avril 2026) : même dossier, non servi.",
+  "Auteur": "Projet de loi du Gouvernement, déposé d'abord au Sénat le 25 mars 2026 (premier dépôt, comme le relevé des votes le retient pour un projet du Gouvernement).",
+  "Lignes": "Débat (Nicolas Turquois, paragraphe 4113305) : trois mois de moins avant 55 ans (de 18 à 15 mois) ; deux mois de moins de 55 à 57 ans ; après 57 ans, 20 mois et demi au lieu de 27 ; prolongation possible pour les 55 ans et plus, sous réserve de démarches de retour à l'emploi (Nathalie Colin-Oesterlé, 4113315). Le texte transpose un accord de syndicats et du patronat : non dit, faute de place.",
+  "Raisons": "Aucune inattendue de chaque côté (A.7, point 6). r1 et r2 : attendues « responsabilité individuelle » (un choix n'est pas une perte subie). r3 et r4 : attendues « solidarité collective » (un amortisseur collectif ; l'égal accès de tous). Nicolas Turquois (Les Démocrates) offrait une inattendue croisée (la solidarité détournée par les démissions déguisées) ; sans inattendue de l'autre côté qui tienne, elle n'est pas prise.",
+  "Commission": "Commission des affaires sociales : au plafond de 6 dans la fenêtre des jours 1 à 28 ; à placer au jour 29 ou après (C25).",
+  "Groupes": "Horizons & Indépendants (r1), sous sa borne (D-044) ; l'Union des droites pour la République et la Gauche démocrate et républicaine, sous la leur."
+ }
+}

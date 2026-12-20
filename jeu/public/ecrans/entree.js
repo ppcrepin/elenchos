@@ -578,7 +578,7 @@ export const lienRecu = {
     if (jeton === null || memoire.jeton !== jeton || memoire.etatLien === 'a_charger') return attente('lien');
     if (memoire.etatLien === 'injoignable') {
       return ecran({
-        nom: 'lien_injoignable', seul: true, corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(C.reseau.injoignable)), avis(memoire.avis)],
+        nom: 'lien', seul: true, corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(C.reseau.injoignable)), avis(memoire.avis)],
         bas: btn1(C.reseau.reessayer, () => { memoire.etatLien = 'a_charger'; memoire.jeton = null; g.rendre(); void g.actualiser(); },
           { inactif: vue.occupe }),
       });

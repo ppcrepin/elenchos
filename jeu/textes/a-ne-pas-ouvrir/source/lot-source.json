@@ -117,6 +117,10 @@
   {
    "libelle": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
    "identifiant": "PO884839"
+  },
+  {
+   "libelle": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
+   "identifiant": "PO883517"
   }
  ],
  "textes": [
@@ -682,7 +686,8 @@
     "Dépôt": "Amendement n° 3649 (texte 3210) déposé le 10 octobre 2026 (vérification de fidélité du 20 décembre 2026) ; groupe inchangé.",
     "Raisons": "Aucune inattendue de chaque côté (règle interne A.7, point 6) : le débat n'en offrait pas de nette du côté « contre ».",
     "Titre": "Convention 13 lue comme visant la suppression d'un article ou d'un dispositif, pas le retrait d'un plafond : à confirmer par l'orchestrateur.",
-    "r2": "Philippe Juvin parle comme rapporteur général de la commission des finances (paragraphe 4188761) ; il a voté pour. Permis : seul le Gouvernement est exclu (A.7, point 8)."
+    "r2": "Philippe Juvin parle comme rapporteur général de la commission des finances (paragraphe 4188761) ; il a voté pour. Permis : seul le Gouvernement est exclu (A.7, point 8).",
+    "À remplacer": "Fiche à remplacer avant tout service (arbitrage de l'équipe, point b : au plus deux fiches du budget 2027 dans le lot ; T01 et T17 sont gardés). Case du jour 2 : égalité ou mérite, sens 1, rejeté (ou une autre tension que solidarité et sécurité, voisines aux jours 1 et 3). Aucun remplaçant trouvé à ce jour : les textes « mérite » hors budget manquent dans le stock de 18 mois."
    }
   },
   {
@@ -2456,7 +2461,7 @@
       "nom": "Hervé Saulignac",
       "feminin": false,
       "groupe": "Socialistes et apparentés",
-      "elision": "de"
+      "elision": "d'"
      },
      "source": {
       "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N162",
@@ -2527,7 +2532,8 @@
     "r1": "Attendue « changement » (préjugés d'un autre temps). À confirmer par l'annotation : elle peut se lire comme un argument d'égalité, hors tension.",
     "r2 et r4": "Inattendues pratiques, en miroir : former l'équipe municipale serait plus simple (seuil du conseil complet abaissé, r2) ou plus difficile (une seule liste, r4). r4 vient de la discussion générale (A.7, point 8 : même lecture, même mesure) ; Jean-Pierre Bataille a voté contre l'ensemble.",
     "r3": "Attendue « tradition » (habitude ancrée). Michel Guiniot dit aussi, juste avant, que l'enjeu « n'est pas la préservation de cette législation centenaire » mais l'engagement dans les petites communes : la raison retient l'habitude des électeurs, qu'il dit trop ancrée pour changer en deux ans ; à vérifier par la fidélité.",
-    "Groupes": "Les Démocrates et LIOT, sous leur borne sur les 20 premières fiches (D-044), sont pris ici. Horizons & Indépendants s'est abstenu : aucun de ses orateurs ne peut porter une raison."
+    "Groupes": "Les Démocrates et LIOT, sous leur borne sur les 20 premières fiches (D-044), sont pris ici. Horizons & Indépendants s'est abstenu : aucun de ses orateurs ne peut porter une raison.",
+    "Élision": "« d'Hervé Saulignac » : h muet (C16, confirmé par Contenu)."
    }
   },
   {
@@ -2590,7 +2596,7 @@
       "nom": "Hervé Saulignac",
       "feminin": false,
       "groupe": "Socialistes et apparentés",
-      "elision": "de"
+      "elision": "d'"
      },
      "source": {
       "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
@@ -2643,7 +2649,8 @@
     "r2 et r4": "Inattendues pratiques : la technologie n'est pas au point (r2, bilan des Jeux de 2024) ; le poids des vols pour des marges faibles (r4).",
     "r3": "Attendue « sécurité » (moderniser la prévention face aux menaces) ; Agnès Firmin Le Bodo parle en discussion générale, sur l'article unique (A.7, point 8).",
     "Écartés": "Éric Martineau (Les Démocrates) a voté contre l'amendement, mais son propos critique le texte : il n'est pas retenu.",
-    "Groupes": "Horizons & Indépendants et l'Union des droites pour la République, sous leur borne (D-044)."
+    "Groupes": "Horizons & Indépendants et l'Union des droites pour la République, sous leur borne (D-044).",
+    "Élision": "« d'Hervé Saulignac » : h muet (C16, confirmé par Contenu)."
    }
   },
   {
@@ -2718,7 +2725,7 @@
      "id": "r3",
      "cote": "contre",
      "pole": 1,
-     "texte": "Attendre un an un abandon dont on sait dès le départ qu'il ne changera pas : il faut en finir.",
+     "texte": "Des enfants sans lien avec leurs parents grandissent placés, jusqu'à devenir trop grands pour être adoptés.",
      "depute": {
       "nom": "Charlotte Parmentier-Lecocq",
       "feminin": true,
@@ -2758,7 +2765,8 @@
     "Tension": "Lue « tradition ou changement » : garder d'abord le lien familial, culture française de la protection de l'enfance (Marianne Maximi, paragraphe 4161679 ; Constance de Pélichy, 4162308), contre un « changement fort » (Charlotte Parmentier-Lecocq). Autres lectures possibles à l'annotation : Solidarité/Responsabilité ou Sécurité/Liberté ; à vérifier.",
     "Raisons": "Aucune inattendue de chaque côté (A.7, point 6). r1 et r2 : attendues « tradition » (le lien avec la famille) ; r3 et r4 : attendues « changement » (ne plus attendre un lien qui ne viendra pas). Le mot « changeons » est dans l'extrait de r3, pas dans la raison (C17).",
     "Commission": "Libellé de l'organe PO883517, en entier (arbitrage de l'équipe, point d) : il dépasse les 80 caractères de C5, comme T06 et T20.",
-    "Groupes": "Horizons & Indépendants et Les Démocrates, sous leur borne (D-044), portent le côté « contre »."
+    "Groupes": "Horizons & Indépendants et Les Démocrates, sous leur borne (D-044), portent le côté « contre ».",
+    "C17": "« pupille de l'État » (r4) : nom d'un statut juridique, pas la valeur « l'État » ; le texte est en tension T (confirmé par Contenu)."
    }
   }
  ]

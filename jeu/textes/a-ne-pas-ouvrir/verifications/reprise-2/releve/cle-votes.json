@@ -1,0 +1,84 @@
+{
+ "3261": {
+  "id": "T07",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "aucune",
+   "date": "2025-10-30",
+   "suite": "texte_retire",
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Paul Christophle",
+   "feminin": false,
+   "groupe": "Socialistes et apparentés",
+   "depot": "2025-10-22"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Elsa Faucillon": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2025-10-30"
+   },
+   "Richard Ramos": {
+    "groupe": "Les Démocrates",
+    "cote": "pour",
+    "date": "2025-10-30"
+   },
+   "Jean-Pierre Vigier": {
+    "groupe": "Droite Républicaine",
+    "cote": "contre",
+    "date": "2025-10-30"
+   },
+   "Marine Le Pen": {
+    "groupe": "Rassemblement National",
+    "cote": "contre",
+    "date": "2025-10-30"
+   }
+  }
+ },
+ "7438": {
+  "id": "T08",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-06-22",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Patrick Hetzel",
+   "feminin": false,
+   "groupe": "Droite Républicaine",
+   "depot": "2026-06-11"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Dominique Potier": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "pour",
+    "date": "2026-06-22"
+   },
+   "Lisette Pollet": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2026-06-22"
+   },
+   "Sandrine Rousseau": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2026-06-22"
+   },
+   "Mathilde Feld": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "contre",
+    "date": "2026-06-22"
+   }
+  }
+ }
+}

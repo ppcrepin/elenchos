@@ -4,8 +4,12 @@
 //
 // Routes servies : `POST /api/deviner/ouvrir`, `/poser`, `/pourquoi`, `/passer`, `/valider`, `POST /api/geste`.
 // Partie fournie à `GET /api/aujourdhui` (aujourdhui.ts) : `partie`, la manche à jouer et le repère de Deviner.
-// Accroche fournie aux départs (2-9 « Tout effacer », 2-14 « Quitter », le ménage) : `avantDepart`, à appeler dans la
-// transaction du départ, AVANT d'effacer les places (voir plus bas).
+// Accroche fournie aux départs (2-9 « Tout effacer », 2-14 « Quitter ») : `avantDepart`, à appeler au nom du partant,
+// sous le module du jeu, dans la transaction qui efface ses places, AVANT de les effacer. Le ménage n'a pas le droit
+// d'écrire les comptes de la semaine (roles.ts) : « Tout effacer » efface donc d'abord les places du joueur dans une
+// transaction du jeu (`avantDepart`, puis `DELETE FROM membre WHERE joueur_id = …`, que la base permet au joueur pour
+// les siennes), puis le joueur lui-même par le ménage (src/base/effacement.ts). Un compte effacé pour inactivité n'a
+// plus de manche du jour : rien à retirer.
 //
 // LA JOURNÉE D'UN JOUEUR QUI DEVINE, pendant le jour de jeu d (de 18h la veille à 18h ; CONTRAT.md, partie 3) :
 // - il devine les réponses au texte du jour d − 1, fermé à 18h la veille, dans chacun de ses cercles éveillés, une manche
@@ -724,7 +728,8 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
   /** L'accroche des départs (règle 4) : avant que la base ne vide les cartes où le partant était posé et n'emporte ses
    *  cartes et ses manches (déclencheur membre_avant_depart, clés étrangères), retire leur apport des comptes de la
    *  semaine. Seules les manches pas encore révélées changent (le jour de jeu en cours) : après 18h, les points restent
-   *  (« scores figés », D-067). Marche sous le module du jeu (au nom du partant) comme sous celui du ménage. */
+   *  (« scores figés », D-067). Sous le module du jeu, au nom du partant, avant d'effacer ses places (en tête de
+   *  fichier). `cercles` : les seuls cercles qu'il quitte (absent : tous). */
   async function avantDepart(c: pg.ClientBase, joueur: string, maintenant: Date, cercles?: readonly string[]): Promise<void> {
     const jour = jourDeJeu(maintenant);
     const places = (await c.query<{ membre: string; cercle: string }>(

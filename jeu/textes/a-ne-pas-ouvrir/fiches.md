@@ -146,6 +146,7 @@ Empreinte : `fba8faea785cdc3903e4ad151be9c05b414766918ecc38742cd09dc279268fcf`
 - Raisons : Aucune inattendue de chaque côté (règle interne A.7, point 6) : le débat n'en offrait pas de nette du côté « contre ».
 - Titre : Convention 13 lue comme visant la suppression d'un article ou d'un dispositif, pas le retrait d'un plafond : à confirmer par l'orchestrateur.
 - r2 : Philippe Juvin parle comme rapporteur général de la commission des finances (paragraphe 4188761) ; il a voté pour. Permis : seul le Gouvernement est exclu (A.7, point 8).
+- À remplacer : Fiche à remplacer avant tout service (arbitrage de l'équipe, point b : au plus deux fiches du budget 2027 dans le lot ; T01 et T17 sont gardés). Case du jour 2 : égalité ou mérite, sens 1, rejeté (ou une autre tension que solidarité et sécurité, voisines aux jours 1 et 3). Aucun remplaçant trouvé à ce jour : les textes « mérite » hors budget manquent dans le stock de 18 mois.
 
 Empreinte : `f890f667062c7883a152ba98ea1ed20235f09b5d8968e4c7076d79997bc486de`
 
@@ -624,7 +625,7 @@ Empreinte : `adec91ef261961df229eb5b53ca137bd64c9f9c9b897feacb2aa6bd6bd088219`
 > On y voterait désormais pour une liste entière, avec autant de femmes que d'hommes.
 > Une liste pourrait compter jusqu'à deux candidats de moins que de sièges à pourvoir.
 
-- **r1** · pour · pôle 1 (attendue) · Hervé Saulignac (Socialistes et apparentés, élision « de ») : Ce sont des préjugés d'un autre temps qui tiennent les femmes des villages loin des conseils municipaux.
+- **r1** · pour · pôle 1 (attendue) · Hervé Saulignac (Socialistes et apparentés, élision « d' ») : Ce sont des préjugés d'un autre temps qui tiennent les femmes des villages loin des conseils municipaux.
   - Extrait (2025-04-07, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N162) : « Les femmes de nos villages seraient-elles moins aptes, moins disponibles, moins portées à l'engagement par je ne sais quel blocage ? La vérité, c'est que ces femmes sont déjà depuis longtemps au cœur de la vie locale, et que ce sont des préjugés ou des appréhensions d'un autre temps qui les tiennent à distance des instances démocratiques. »
 - **r2** · pour · pôle aucun (pratique) · Marc Fesneau (Les Démocrates, élision « de ») : Un conseil municipal serait complet avec moins d'élus : trouver assez de volontaires serait plus simple.
   - Extrait (2025-04-07, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N162) : « Troisièmement, chacun sait combien il devient difficile de trouver des volontaires. En abaissant le seuil à partir duquel un conseil municipal est réputé complet, le texte facilitera la tâche de ceux qui auront la lourde charge de préparer les élections municipales de 2026 : ce seuil sera fixé à cinq élus dans les communes de moins de 100 habitants, neuf élus dans les communes de moins de 500 habitants et treize élus dans celles de moins de 1 000 habitants. Quoi qu'en disent ses détracteurs, cette proposition de loi rendra donc plus facile la constitution des conseils municipaux. »
@@ -643,8 +644,9 @@ Empreinte : `adec91ef261961df229eb5b53ca137bd64c9f9c9b897feacb2aa6bd6bd088219`
 - r2 et r4 : Inattendues pratiques, en miroir : former l'équipe municipale serait plus simple (seuil du conseil complet abaissé, r2) ou plus difficile (une seule liste, r4). r4 vient de la discussion générale (A.7, point 8 : même lecture, même mesure) ; Jean-Pierre Bataille a voté contre l'ensemble.
 - r3 : Attendue « tradition » (habitude ancrée). Michel Guiniot dit aussi, juste avant, que l'enjeu « n'est pas la préservation de cette législation centenaire » mais l'engagement dans les petites communes : la raison retient l'habitude des électeurs, qu'il dit trop ancrée pour changer en deux ans ; à vérifier par la fidélité.
 - Groupes : Les Démocrates et LIOT, sous leur borne sur les 20 premières fiches (D-044), sont pris ici. Horizons & Indépendants s'est abstenu : aucun de ses orateurs ne peut porter une raison.
+- Élision : « d'Hervé Saulignac » : h muet (C16, confirmé par Contenu).
 
-Empreinte : `8008bed9ab9c237db06ae4bb41b9895a4af5b537cf81aa1b909e3151761aa876`
+Empreinte : `9e0ce16584e9153e6940b111733a8723e95eb00c5ea741202736eab0351738a5`
 
 ## T22 · jour 19 · Supprimer l'analyse automatique des vidéos dans les magasins
 
@@ -658,7 +660,7 @@ Empreinte : `8008bed9ab9c237db06ae4bb41b9895a4af5b537cf81aa1b909e3151761aa876`
 
 - **r1** · pour · pôle 1 (attendue) · Cyrielle Chatelain (Écologiste et Social, élision « de ») : On doit pouvoir faire ses courses ou aller chez le coiffeur sans être surveillé par un logiciel.
   - Extrait (2026-02-02, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136) : « soit elle n'est pas utilisée dans ce cadre et les conséquences pourraient en être très dangereuses pour nos libertés du fait du caractère intrusif du dispositif – je pense à la liberté d'aller et venir mais aussi à celle d'accomplir les actes du quotidien sans être surveillé, qu'il s'agisse de faire ses courses, d'aller chez le coiffeur ou le fleuriste. »
-- **r2** · pour · pôle aucun (pratique) · Hervé Saulignac (Socialistes et apparentés, élision « de ») : Cette technologie n'est pas au point : aux Jeux olympiques, elle a donné plus de fausses alertes que de gains.
+- **r2** · pour · pôle aucun (pratique) · Hervé Saulignac (Socialistes et apparentés, élision « d' ») : Cette technologie n'est pas au point : aux Jeux olympiques, elle a donné plus de fausses alertes que de gains.
   - Extrait (2026-02-02, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136) : « alors que le collège de personnes qualifiées chargées de tirer les conclusions de l'expérimentation des JO déclare dans son rapport que cette technologie génère davantage de faux positifs que de gains réels en matière de sécurité. »
 - **r3** · contre · pôle 0 (attendue) · Agnès Firmin Le Bodo (Horizons & Indépendants, élision « d' ») : Face à des menaces qui évoluent, les outils pour prévenir les vols doivent se moderniser.
   - Extrait (2026-02-02, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136) : « Notre groupe soutient entièrement le recours à cette technologie. Nous estimons en effet que, face à des menaces qui évoluent, les outils de police administrative et judiciaire doivent se moderniser. »
@@ -674,8 +676,9 @@ Empreinte : `8008bed9ab9c237db06ae4bb41b9895a4af5b537cf81aa1b909e3151761aa876`
 - r3 : Attendue « sécurité » (moderniser la prévention face aux menaces) ; Agnès Firmin Le Bodo parle en discussion générale, sur l'article unique (A.7, point 8).
 - Écartés : Éric Martineau (Les Démocrates) a voté contre l'amendement, mais son propos critique le texte : il n'est pas retenu.
 - Groupes : Horizons & Indépendants et l'Union des droites pour la République, sous leur borne (D-044).
+- Élision : « d'Hervé Saulignac » : h muet (C16, confirmé par Contenu).
 
-Empreinte : `e1d350baa7c25dd7fb764baffb102e8f26e68a016f68b4043323009944ebc7c3`
+Empreinte : `971a22352fc39a0a298effe6c5b3c15c29cceb536a42209eefe0dac01e0aabc8`
 
 ## T23 · jour 20 · Supprimer le délai réduit pour déclarer un enfant délaissé
 
@@ -691,7 +694,7 @@ Empreinte : `e1d350baa7c25dd7fb764baffb102e8f26e68a016f68b4043323009944ebc7c3`
   - Extrait (2026-07-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N017) : « La protection de l'enfance ne peut pas devenir, faute de moyens, une politique d'accélération de la rupture avec les familles. Sa vocation est avant tout d'accompagner les familles, de soutenir les parents lorsqu'ils traversent des difficultés et de préserver, chaque fois que possible, le lien entre l'enfant et sa famille. »
 - **r2** · pour · pôle 0 (attendue) · Ersilia Soudais (La France insoumise - Nouveau Front Populaire, élision « d' ») : Couper un enfant de sa famille doit rester un ultime recours, pas une réponse à toutes les situations.
   - Extrait (2026-07-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N017) : « Nous refusons d'accélérer artificiellement le délaissement parental pour les enfants de moins de 3 ans. Il est hors de question que la rupture des liens familiaux soit considérée comme une réponse adaptée à l'ensemble des situations qui appellent des mesures de protection. Elle doit rester un ultime recours. »
-- **r3** · contre · pôle 1 (attendue) · Charlotte Parmentier-Lecocq (Horizons & Indépendants, élision « de ») : Attendre un an un abandon dont on sait dès le départ qu'il ne changera pas : il faut en finir.
+- **r3** · contre · pôle 1 (attendue) · Charlotte Parmentier-Lecocq (Horizons & Indépendants, élision « de ») : Des enfants sans lien avec leurs parents grandissent placés, jusqu'à devenir trop grands pour être adoptés.
   - Extrait (2026-07-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N017) : « Ce sont des enfants que l'on voit grandir dans nos services de protection de l'enfance et pour lesquels, à un moment, l'adoption n'est même plus envisageable, parce qu'ils sont devenus trop grands, alors qu'ils n'ont aucun lien avec les parents qui les ont délaissés. Il faut que nous changions cela. »
 - **r4** · contre · pôle 1 (attendue) · Perrine Goulet (Les Démocrates, élision « de ») : Après vingt essais pour renouer avec sa mère, un enfant n'est devenu pupille de l'État qu'à 8 ans.
   - Extrait (2026-07-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N017) : « je vais vous parler d'un petit garçon de ma circonscription qui a été enlevé à sa maman lorsqu'il était un tout petit bébé. On a essayé plus de vingt fois de renouer avec la maman. Résultat, l'enfant est devenu pupille à 8 ans. On a perdu huit ans de vie pour cet enfant, »
@@ -704,5 +707,6 @@ Empreinte : `e1d350baa7c25dd7fb764baffb102e8f26e68a016f68b4043323009944ebc7c3`
 - Raisons : Aucune inattendue de chaque côté (A.7, point 6). r1 et r2 : attendues « tradition » (le lien avec la famille) ; r3 et r4 : attendues « changement » (ne plus attendre un lien qui ne viendra pas). Le mot « changeons » est dans l'extrait de r3, pas dans la raison (C17).
 - Commission : Libellé de l'organe PO883517, en entier (arbitrage de l'équipe, point d) : il dépasse les 80 caractères de C5, comme T06 et T20.
 - Groupes : Horizons & Indépendants et Les Démocrates, sous leur borne (D-044), portent le côté « contre ».
+- C17 : « pupille de l'État » (r4) : nom d'un statut juridique, pas la valeur « l'État » ; le texte est en tension T (confirmé par Contenu).
 
-Empreinte : `6ee0bc812a7ed1840af221a7cd04b8f71085cd7b1bf6661a5d5b31dbc0697e77`
+Empreinte : `18d45782881ed0b01622c491fc462c522d1010a90b00a8616982940669b72605`

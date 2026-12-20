@@ -109,7 +109,7 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
           assert.deepEqual(srv.corpsDe('POST /api/deviner/ouvrir'), [{ cercle: FAMILLE.id }], 'une ouverture, une seule');
           assert.deepEqual(await verifierEcran(o.page), []);
           const tout = await texte(o.page);
-          assert.equal(await o.page.locator('section.ecran .corps > .label').textContent(), 'Famille');
+          assert.equal(await o.page.locator('section.ecran .corps .label').textContent(), 'Famille');
           for (const mot of ['Aujourd’hui · jeudi', 'Hier : Cantine gratuite en primaire', 'Relire', 'À qui sont ces réponses ?',
             'Un proche par réponse, chacun une fois. Si deux ont donné la même, l’un ou l’autre est juste.',
             'Défavorable · « Ça coûte trop cher. »', 'Neutre · aucune des quatre raisons', 'Très favorable · raison cachée',
@@ -202,7 +202,7 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
     try {
       await attendreEcran(o.page, 'deviner');
       const tout = await texte(o.page);
-      assert.equal((await o.page.locator('section.ecran .corps > .label').textContent())?.replace(/\s+/g, ' '), 'Amis · 2 sur 2');
+      assert.equal((await o.page.locator('section.ecran .corps .label').textContent())?.replace(/\s+/g, ' '), 'Amis · 2 sur 2');
       for (const mot of ['Famille ✓', 'Rien à deviner dans Club aujourd’hui.', 'Léa', 'Sam']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
       assert.deepEqual(await verifierEcran(o.page), []);
     } finally {
