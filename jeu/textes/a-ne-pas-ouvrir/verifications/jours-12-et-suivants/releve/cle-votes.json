@@ -1,0 +1,248 @@
+{
+ "9341": {
+  "id": "T15",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-10-30",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Nicolas Sansu",
+   "feminin": false,
+   "groupe": "Gauche Démocrate et Républicaine",
+   "depot": "2026-10-10"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Nicolas Sansu": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2026-10-30"
+   },
+   "Éric Coquerel": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2026-10-30"
+   },
+   "Paul Midy": {
+    "groupe": "Ensemble pour la République",
+    "cote": "contre",
+    "date": "2026-10-30"
+   },
+   "Philippe Juvin": {
+    "groupe": "Droite Républicaine",
+    "cote": "contre",
+    "date": "2026-10-30"
+   }
+  }
+ },
+ "5830": {
+  "id": "T16",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-03-26",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Erwan Balanant",
+   "feminin": false,
+   "groupe": "Les Démocrates",
+   "depot": "2025-03-03"
+  },
+  "commission": "commission des affaires culturelles et de l'éducation",
+  "orateurs": {
+   "Erwan Balanant": {
+    "groupe": "Les Démocrates",
+    "cote": "pour",
+    "date": "2026-03-26"
+   },
+   "Philippe Ballard": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2026-03-26"
+   },
+   "Anne Stambach-Terrenoir": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "contre",
+    "date": "2026-03-26"
+   },
+   "Sophie Taillé-Polian": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2026-03-26"
+   }
+  }
+ },
+ "8797": {
+  "id": "T17",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-10-15",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Éric Coquerel",
+   "feminin": false,
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-10-09"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Tristan Lahais": {
+    "groupe": "Écologiste et Social",
+    "cote": "pour",
+    "date": "2026-10-15"
+   },
+   "Shéhérazade Bentorki": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2026-10-15"
+   },
+   "Jean-René Cazeneuve": {
+    "groupe": "Ensemble pour la République",
+    "cote": "contre",
+    "date": "2026-10-15"
+   },
+   "Philippe Juvin": {
+    "groupe": "Droite Républicaine",
+    "cote": "contre",
+    "date": "2026-10-15"
+   }
+  }
+ },
+ "8610": {
+  "id": "T18",
+  "vote": {
+   "objet": "resolution",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-10-08",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Alexandre Loubet",
+   "feminin": false,
+   "groupe": "Rassemblement National",
+   "depot": "2026-09-07"
+  },
+  "commission": null,
+  "orateurs": {
+   "Éric Michoux": {
+    "groupe": "Union des droites pour la République",
+    "cote": "pour",
+    "date": "2026-10-08"
+   },
+   "Alexandre Loubet": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2026-10-08"
+   },
+   "Constance de Pélichy": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2026-10-08"
+   },
+   "Thomas Lam": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "contre",
+    "date": "2026-10-08"
+   }
+  }
+ },
+ "8811": {
+  "id": "T19",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-10-16",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Félicie Gérard",
+   "feminin": true,
+   "groupe": "Horizons & Indépendants",
+   "depot": "2026-10-07"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Félicie Gérard": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "pour",
+    "date": "2026-10-16"
+   },
+   "Corentin Le Fur": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2026-10-16"
+   },
+   "Tristan Lahais": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2026-10-16"
+   },
+   "Éric Coquerel": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "contre",
+    "date": "2026-10-16"
+   }
+  }
+ },
+ "8517": {
+  "id": "T20",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-10-05",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Gabrielle Cathala",
+   "feminin": true,
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-09-28"
+  },
+  "commission": "commission spéciale sur les violences sexuelles et sexistes",
+  "orateurs": {
+   "Pouria Amirshahi": {
+    "groupe": "Écologiste et Social",
+    "cote": "pour",
+    "date": "2026-10-05"
+   },
+   "Gabrielle Cathala": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2026-10-05"
+   },
+   "Colette Capdevielle": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2026-10-05"
+   },
+   "David Taupiac": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2026-10-05"
+   }
+  }
+ }
+}

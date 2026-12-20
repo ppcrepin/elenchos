@@ -312,6 +312,23 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       }
     });
 
+    test('une résolution sans commission s’importe, et se relit avec `commission` à null', async () => {
+      const autre = await baseDeTest(mode);
+      try {
+        const lot = muter(LONG, (l) => { const t = texte(l, 'T08'); t.vote.objet = 'resolution'; t.vote.etape = 'aucune'; t.commission = null; });
+        const r = await importerLot(autre.module('proprietaire'), {
+          octets: octets(lot), confirmations: new Set(), premierJour: P, maintenant: AVANT, enLigne: false,
+        });
+        assert.equal(r.issue, 'importe', r.issue === 'refuse' ? `${r.controle} ${r.motif}` : '');
+        const t = await enTransaction(autre.module('jeu'), {}, (c) => lireTexte(c, 'T08'), { lectureSeule: true });
+        assert.equal(t?.commission, null);
+        assert.equal(t?.vote.objet, 'resolution');
+        assert.equal(t?.empreinte, texte(lot, 'T08').empreinte);
+      } finally {
+        await autre.fin();
+      }
+    });
+
     /** Le lot tel que la base le garde maintenant (pour repartir de son état). */
     async function lotDeLaBase(): Promise<FichierTextes> {
       const textes = (await base.admin.query('SELECT id FROM texte ORDER BY id')).rows.map((l: { id: string }) => l.id);

@@ -105,6 +105,32 @@ describe('A. la forme (C1 à C11)', () => {
     }
   });
 
+  test('C1 : `commission` à null pour une résolution, et pour elle seule (arbitrage de l’équipe, octobre 2026)', () => {
+    // Le texte du jour de rang 5 (adopté, proposé par un député) devient une résolution sans commission : le lot passe.
+    const enResolution = (t: any) => { t.vote.objet = 'resolution'; t.vote.etape = 'aucune'; };
+    const v = controlerLot(muter(lot, (l) => { enResolution(jour(l, 5)); jour(l, 5).commission = null; }), { premierJour: P });
+    assert.equal(v.ok, true, v.constats.map(ligneDuConstat).join(' / '));
+    assert.deepEqual(v.constats.map((x) => `${x.controle}:${x.sorte}`).sort(), ['C22:note', 'C4:note']);
+    // Une résolution peut aussi garder sa commission.
+    assert.equal(controlerLot(muter(lot, (l) => { enResolution(jour(l, 5)); }), { premierJour: P }).ok, true);
+    // Un autre texte sans commission est refusé : un texte, un texte d'entrée, une résolution dont l'objet du vote est
+    // illisible.
+    const sans = refuse(muter(lot, (l) => { jour(l, 5).commission = null; }), 'C1');
+    assert.ok(sans.constats.some((x) => x.controle === 'C1' && x.texte === 'T08' && x.ou === 'commission' && x.motif === 'commission absente'),
+      sans.constats.map(ligneDuConstat).join(' / '));
+    refuse(muter(lot, (l) => { texte(l, 'T02').commission = null; }), 'C1');
+    refuse(muter(lot, (l) => { jour(l, 5).commission = null; jour(l, 5).vote.objet = 'resolutions'; }), 'C1');
+    refuse(muter(lot, (l) => { jour(l, 5).commission = null; delete jour(l, 5).vote; }), 'C1');
+    // L'exemple de FORMAT.md, son texte du jour en résolution sans commission : les contrôles d'un texte passent.
+    const ex = JSON.parse(EXEMPLE.toString('utf8'));
+    const t = ex.textes.find((x: any) => x.role === 'jour');
+    t.vote = { ...t.vote, objet: 'resolution', etape: 'aucune', suite: null, rejetDeProcedure: false };
+    t.commission = null;
+    t.empreinte = empreinteDuTexte(t);
+    const ve = controlerFichierTextes(Buffer.from(JSON.stringify(ex)));
+    assert.equal(ve.ok, true, ve.constats.map(ligneDuConstat).join(' / '));
+  });
+
   test('C2 : NFC, espaces, caractères de contrôle et invisibles, insécables, apostrophe courbe, marques de travail', () => {
     for (const mauvais of ['Robots e\u0301tranges', ' Robots', 'Robots ', 'Robots  rouges', 'Robots\tbleus', 'Robots\u200brouges',
       'Robots\u00a0rouges', 'Robots\u202frouges', 'Robots l’été', 'Robots A_ECRIRE', 'Robots TODO', 'Robots [x]']) {
@@ -331,6 +357,37 @@ describe('C. le lot (C19 à C29)', () => {
 
   test('C25 : six textes au plus par commission sur 28 textes du jour, les textes d’entrée comptés avec la première fenêtre', () => {
     refuse(muter(lot, (l) => { for (const r of [2, 3]) { jour(l, r).commission = l.commissions[0].libelle; if (jour(l, r).auteur.type === 'commission') jour(l, r).auteur.libelle = l.commissions[0].libelle; } }), 'C25');
+  });
+
+  test('C25 : les résolutions sans commission forment un groupe à part, sous le même plafond de six', () => {
+    // Dans la première fenêtre, la commission numéro 1 compte déjà cinq textes (un d'entrée, quatre du jour) ; le
+    // texte du jour de rang 2 la porte à six. Six résolutions sans commission (adoptées et rejetées à parts égales,
+    // C21) s'y ajoutent : elles ne comptent avec aucune commission, et le lot passe.
+    const sixResolutions = (l: any, rangs: readonly number[]) => {
+      jour(l, 2).commission = l.commissions[0].libelle;
+      for (const r of rangs) {
+        const t = jour(l, r);
+        t.vote.objet = 'resolution';
+        t.vote.etape = 'aucune';
+        t.commission = null;
+      }
+    };
+    const six = controlerLot(muter(lot, (l) => sixResolutions(l, [3, 4, 5, 6, 7, 10])), { premierJour: P });
+    assert.equal(six.ok, true, six.constats.map(ligneDuConstat).join(' / '));
+    // Une septième résolution sans commission dans la même fenêtre : le groupe des résolutions dépasse le plafond,
+    // et lui seul.
+    const sept = refuse(muter(lot, (l) => sixResolutions(l, [3, 4, 5, 6, 7, 10, 11])), 'C25');
+    assert.deepEqual(sept.constats.filter((x) => x.controle === 'C25').map((x) => x.ou), ['resolutions:fenetre:1']);
+    // Une résolution qui a sa commission compte avec elle : la commission numéro 1 passe à sept.
+    const avecCommission = refuse(muter(lot, (l) => {
+      jour(l, 2).commission = l.commissions[0].libelle;
+      const t = jour(l, 3);
+      t.vote.objet = 'resolution';
+      t.vote.etape = 'aucune';
+      t.commission = l.commissions[0].libelle;
+      if (t.auteur.type === 'commission') t.auteur.libelle = l.commissions[0].libelle;
+    }), 'C25');
+    assert.deepEqual(avecCommission.constats.filter((x) => x.controle === 'C25').map((x) => x.ou), [`${lot.commissions[0]!.identifiant}:fenetre:1`]);
   });
 
   test('C26 : chaque vote avant le premier jour ; sans premier jour, avant le jour de l’import ; C27 : plus de 18 mois, à confirmer', () => {

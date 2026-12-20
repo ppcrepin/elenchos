@@ -102,6 +102,10 @@
     {
       "libelle": "commission spéciale sur la cybersécurité",
       "identifiant": "PO866672"
+    },
+    {
+      "libelle": "commission spéciale sur les violences sexuelles et sexistes",
+      "identifiant": "PO884839"
     }
   ],
   "textes": [
@@ -2109,6 +2113,112 @@
       ],
       "erratum": null,
       "empreinte": "03b0161836b64814344e28534195f4e37887cda5841ee105678768456dfc082e"
+    },
+    {
+      "id": "T20",
+      "role": "jour",
+      "rang": 17,
+      "titre": "Supprimer la perpétuité pour le meurtre d'une prostituée",
+      "lignes": [
+        "Tuer une personne prostituée serait puni de la réclusion criminelle à perpétuité.",
+        "Il étendrait aussi à tous les viols aggravés la période où la peine ne peut être aménagée.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "S",
+      "sens": 1,
+      "commission": "commission spéciale sur les violences sexuelles et sexistes",
+      "auteur": {
+        "type": "depute",
+        "nom": "Gabrielle Cathala",
+        "feminin": true,
+        "groupe": "La France insoumise - Nouveau Front Populaire",
+        "depot": "2026-09-28"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-10-05",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 8517
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/8517",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Rien n'oblige à enfermer quelqu'un à vie : une peine doit permettre de sortir meilleur.",
+          "depute": {
+            "nom": "Pouria Amirshahi",
+            "feminin": false,
+            "groupe": "Écologiste et Social",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N007",
+            "date": "2026-10-05",
+            "extrait": "Selon nous, en philosophie du droit positif, il n'y a pas de nécessité à enfermer une personne ad vitam æternam, à moins de considérer qu'aucun homme, en l'occurrence il s'agit le plus souvent d'hommes, n'est amendable. Il est important que la peine fasse son œuvre et qu'une personne condamnée sorte meilleure qu'elle n'était entrée."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Cet article ne préviendrait aucune violence et n'empêcherait aucune récidive.",
+          "depute": {
+            "nom": "Gabrielle Cathala",
+            "feminin": true,
+            "groupe": "La France insoumise - Nouveau Front Populaire",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N007",
+            "date": "2026-10-05",
+            "extrait": "Cet article est le symbole des articles qui ne servent en rien à lutter contre les violences car ils ne servent ni à les prévenir ni à empêcher la récidive. Ce sont des articles inutiles."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Les personnes prostituées, surtout dans la rue, sont en grand danger : il fallait mieux les protéger.",
+          "depute": {
+            "nom": "Colette Capdevielle",
+            "feminin": true,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N007",
+            "date": "2026-10-05",
+            "extrait": "Il était temps de protéger ces personnes vulnérables – notamment lorsqu'elles sont dans la rue. Elles sont en effet en grand danger. Ce sont des victimes à protéger et non des objets."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Supprimer l'article ferait tomber aussi des mesures consensuelles contre les viols aggravés.",
+          "depute": {
+            "nom": "David Taupiac",
+            "feminin": false,
+            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N007",
+            "date": "2026-10-05",
+            "extrait": "J'attire l'attention des signataires de ces amendements sur le fait que supprimer l'article entraînerait la suppression de dispositions qui sont plus consensuelles sur les circonstances aggravantes. Celles concernant la préméditation du viol, son enregistrement par son auteur, le cumul avec d'autres circonstances aggravantes, la pluralité de victimes ou la pluralité de viols sur la même victime ont été votées par plusieurs bancs, notamment à gauche. Il serait regrettable que le vote de ces amendements emporte avec lui ces importantes dispositions."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "53f93413833c577a49bae9bc811c360b036d0e6e0b3824190be363cd562bdbc5"
     }
   ]
 }

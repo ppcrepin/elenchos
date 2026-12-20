@@ -1228,8 +1228,9 @@ export type TexteDuLot = {
   readonly tension: CodeTension;
   /** 0 si être favorable sert le pôle 0 de la tension, 1 s'il sert le pôle 1. */
   readonly sens: 0 | 1;
-  /** La commission saisie au fond (un `libelle` de `commissions`). */
-  readonly commission: string;
+  /** La commission saisie au fond (un `libelle` de `commissions`). `null` pour une résolution sans commission
+   *  (`vote.objet` = `resolution`), et pour elle seule (contrôle C1) : ces textes comptent à part au plafond (C25). */
+  readonly commission: string | null;
   readonly auteur: AuteurDuTexte;
   readonly vote: VoteDuTexte;
   readonly scrutin: { readonly legislature: number; readonly numero: number };

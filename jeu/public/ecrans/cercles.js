@@ -287,7 +287,9 @@ async function chargerInviter(g, s) {
   if (!r.joint) return;
   if (r.reponse.ok) s.ecran = r.reponse.donnees;
   else if (r.reponse.erreur === 'introuvable') memoire.sous = null;
-  else s.avis = await apresErreur(g, r.reponse.erreur);
+  // Un chargement ne relit jamais l'état lui-même (sauf session refusée) : relire l'état le relancerait, en boucle.
+  else if (r.reponse.erreur === 'non_connecte') await g.actualiser();
+  else s.avis = g.messageErreur(r.reponse.erreur);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -302,7 +304,9 @@ export async function chargerCercle(_vue, g) {
   if (!l.joint) return;
   if (!l.reponse.ok) {
     if (l.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
-    else if (l.reponse.erreur === 'etape_incorrecte' || l.reponse.erreur === 'non_connecte') await g.actualiser();
+    // Une session refusée : l'état passe dehors. Jamais de relecture de l'état sur un autre refus : elle relancerait ce
+    // chargement, en boucle.
+    else if (l.reponse.erreur === 'non_connecte') await g.actualiser();
     return;
   }
   memoire.pasEncoreServi = false;
@@ -470,9 +474,11 @@ async function chargerMiroir(g) {
     memoire.miroir.donnees = r.reponse.donnees;
     memoire.miroir.etat = 'charge';
   } else {
+    // « rien » d'abord : relire l'état ne relance pas ce chargement.
     memoire.miroir.donnees = null;
     memoire.miroir.etat = 'rien';
-    if (r.reponse.erreur !== 'rien_a_deviner' && r.reponse.erreur !== 'introuvable') memoire.miroir.avis = await apresErreur(g, r.reponse.erreur);
+    if (r.reponse.erreur === 'non_connecte') await g.actualiser();
+    else if (r.reponse.erreur !== 'rien_a_deviner' && r.reponse.erreur !== 'introuvable') memoire.miroir.avis = g.messageErreur(r.reponse.erreur);
   }
 }
 

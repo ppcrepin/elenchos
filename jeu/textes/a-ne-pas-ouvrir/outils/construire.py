@@ -192,6 +192,7 @@ def controles_lot(cases, pb, quoi):
         for fo, n in cpt.items():
             if n >= 3 and not (n / 3 <= ado[fo] <= 2 * n / 3):
                 pb.append(f'C21 ({quoi}) : forme « {fo} » fenêtre {k + 1} : {ado[fo]} adoptés sur {n}')
+    a_confirmer_c23 = []
     # C23 : sens par tension, fenêtres de 56 textes du jour
     for k, f in enumerate(fenetres(jours, 56)):
         par = {}
@@ -203,12 +204,14 @@ def controles_lot(cases, pb, quoi):
                 continue
             if t == 'T' and z <= u and z / (z + u) >= 0.25:
                 continue
-            pb.append(f'C23 ({quoi}) : fenêtre {k + 1} tension {t} : {z} sens 0, {u} sens 1')
+            # un lot écrit plus court que la fenêtre (56 jours) ne se juge pas encore : relevé, sans bloquer
+            (pb if len(jours) >= 56 or quoi != 'lot écrit' else a_confirmer_c23).append(
+                f'C23 ({quoi}) : fenêtre {k + 1} tension {t} : {z} sens 0, {u} sens 1')
     # C24 : répartition des tensions, jamais deux jours de suite
     n = len(jours)
     cpt = Counter(c['tension'] for c in jours)
     bas, haut = n // 8 - 1, -(-n // 8) + 1
-    a_confirmer = []
+    a_confirmer = list(a_confirmer_c23)
     for t in TENSIONS:
         if not bas <= cpt.get(t, 0) <= haut:
             a_confirmer.append(f'C24 ({quoi}) : tension {t} : {cpt.get(t, 0)} textes (attendu {bas} à {haut})')

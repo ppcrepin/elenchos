@@ -25,17 +25,6 @@
    "confiance": "moyenne"
   },
   {
-   "scrutin": 8517,
-   "tension": "S",
-   "sens": 1,
-   "issue": "rejete",
-   "commission": "commission spéciale (violences sexuelles et sexistes)",
-   "sujet": "Supprimer la perpétuité pour le meurtre de personnes prostituées (article 16)",
-   "supprimer": true,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
    "scrutin": 3478,
    "tension": "SR",
    "sens": 0,
@@ -144,17 +133,6 @@
    "supprimer": false,
    "etat": "candidat, à lire",
    "confiance": "moyenne"
-  },
-  {
-   "scrutin": 10108,
-   "tension": "SO",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des affaires culturelles et de l'éducation",
-   "sujet": "Capitaux européens majoritaires pour les œuvres européennes (amendement) ; sens 0 (indépendance), lu sur le dispositif",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "basse"
   },
   {
    "scrutin": 5412,
@@ -449,6 +427,17 @@
    "issue": "rejete",
    "commission": "à déterminer (remplacement J)",
    "sujet": "À remplacer (8828 écarté : pas d attendue « mérite » côté contre)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "SO",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement K)",
+   "sujet": "À remplacer (10108 écarté : les deux côtés défendent la même protection des œuvres européennes ; le « contre » juge le texte déjà suffisant)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse"

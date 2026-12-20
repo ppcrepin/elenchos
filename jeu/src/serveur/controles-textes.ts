@@ -33,6 +33,11 @@
 //   qui fournit le plus de raisons, les autres sont hors du compte (relevé en note) ;
 // - C26 : sans date du premier jour, chaque vote doit être antérieur au jour de l'import ;
 // - C29 : un texte d'entrée ne partage avec un texte du jour ni son identifiant, ni son scrutin, ni son titre.
+//
+// Arbitrage de l'équipe (octobre 2026), écrit dans FORMAT.md, parties 3 et 7 : une résolution peut n'avoir aucune
+// commission saisie au fond. `commission` vaut alors `null`, et seulement pour elle (`vote.objet` = `resolution`,
+// contrôle C1). Au plafond par commission (C25), ces résolutions forment ensemble un groupe à part, sous le même
+// plafond de six.
 
 import { createHash } from 'node:crypto';
 import type { CodeTension, FichierTextes, RaisonDuTexte, TexteDuLot } from '../contrat.ts';
@@ -58,6 +63,7 @@ export const MOTIFS = [
   'format inconnu', 'nombre de lignes', 'nombre de raisons', 'pas en NFC', 'espace au bord', 'espace double',
   'caractère de contrôle', 'caractère invisible', 'espace insécable', 'apostrophe courbe', 'marque de travail',
   'identifiant mal formé', 'identifiant en double', 'rang non contigu', 'raison en double', 'rôle inconnu',
+  'commission absente',
   // C4 à C11
   'nombre de textes', 'trop long', 'deux-points', 'ponctuation finale', 'guillemets autour', 'adresse hors du site',
   'lien du scrutin', 'date invalide', 'dépôt après le vote', 'séance après le vote', 'combinaison du vote',
@@ -185,7 +191,7 @@ const RAISON: Spec = {
 const TEXTE: Spec = {
   objet: {
     id: 'chaine', role: 'chaine', rang: 'entier', titre: 'chaine', lignes: { tableau: 'chaine', longueur: 3, motif: 'nombre de lignes' },
-    tension: 'chaine', sens: 'entier', commission: 'chaine', auteur: { auteur: true },
+    tension: 'chaine', sens: 'entier', commission: 'chaine_ou_null', auteur: { auteur: true },
     vote: { objet: { objet: 'chaine', issue: 'chaine', etape: 'chaine', date: 'chaine', suite: 'chaine_ou_null', rejetDeProcedure: 'booleen' } },
     scrutin: { objet: { legislature: 'entier', numero: 'entier' } }, lienScrutin: 'chaine',
     raisons: { tableau: RAISON, longueur: 4, motif: 'nombre de raisons' }, erratum: { erratum: true }, empreinte: 'chaine',
@@ -406,7 +412,7 @@ function controlerUnTexte(t: TexteDuLot, lot: FichierTextes, emp: string, c: Col
   const trop = (s: string, n: number, ouCh: string, ctrl: Controle = 'C5') => { if (longueur(s) > n) c.ajouter(ctrl, 'bloquant', id, ouCh, 'trop long'); };
   trop(t.titre, 60, 'titre');
   t.lignes.forEach((l, i) => trop(l, 90, `lignes[${i}]`));
-  trop(t.commission, 80, 'commission');
+  if (t.commission !== null) trop(t.commission, 80, 'commission');
   if (t.auteur.type === 'depute' || t.auteur.type === 'senateur') {
     trop(t.auteur.nom, 60, 'auteur.nom');
     if (t.auteur.groupe !== null) trop(t.auteur.groupe, 70, 'auteur.groupe');
@@ -499,7 +505,7 @@ function controlerUnTexte(t: TexteDuLot, lot: FichierTextes, emp: string, c: Col
     groupeDe(t.auteur.groupe, 'senat', 'auteur.groupe');
   }
   t.raisons.forEach((r, i) => groupeDe(r.depute.groupe, 'assemblee', `raisons[${i}].depute.groupe`));
-  if (!commissions.has(t.commission)) c.ajouter('C15', 'bloquant', id, 'commission', 'commission inconnue');
+  if (t.commission !== null && !commissions.has(t.commission)) c.ajouter('C15', 'bloquant', id, 'commission', 'commission inconnue');
   if (t.auteur.type === 'commission' && !commissions.has(t.auteur.libelle)) c.ajouter('C15', 'bloquant', id, 'auteur.libelle', 'commission inconnue');
 
   // C16 : l'élision (à confirmer pour un nom en H ou en Y).
@@ -568,7 +574,7 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
     if (t.auteur.type === 'depute' || t.auteur.type === 'senateur') { if (t.auteur.groupe !== null) employes.add(t.auteur.groupe); }
     if (t.auteur.type === 'commission') commissionsEmployees.add(t.auteur.libelle);
     for (const r of t.raisons) if (r.depute.groupe !== null) employes.add(r.depute.groupe);
-    commissionsEmployees.add(t.commission);
+    if (t.commission !== null) commissionsEmployees.add(t.commission);
   }
   const libelles = new Set<string>();
   lot.groupes.forEach((g, i) => {
@@ -714,15 +720,16 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
   }
 
   // C25 : six textes au plus par commission sur 28 textes du jour glissants, les textes d'entrée comptés avec la première.
-  const fautesCommission = new Set<string>();
+  // Les résolutions sans commission (`commission` à null) forment un groupe à part, sous le même plafond.
+  const fautesCommission = new Set<string | null>();
   for (const [i, f] of fenetres(jour, REGLES.melangeFenetre).entries()) {
     const fenetre = i === 0 ? [...entree, ...f] : f;
-    const parCommission = new Map<string, number>();
+    const parCommission = new Map<string | null, number>();
     for (const t of fenetre) parCommission.set(t.commission, (parCommission.get(t.commission) ?? 0) + 1);
     for (const [com, k] of parCommission) {
       if (k <= 6 || fautesCommission.has(com)) continue;
       fautesCommission.add(com);
-      const ident = lot.commissions.find((x) => x.libelle === com)?.identifiant ?? '?';
+      const ident = com === null ? 'resolutions' : (lot.commissions.find((x) => x.libelle === com)?.identifiant ?? '?');
       c.ajouter('C25', 'bloquant', null, `${ident}:fenetre:${i + 1}`, 'plafond par commission');
     }
   }
@@ -807,6 +814,15 @@ function controler(brut: unknown, o: OptionsControle, c: Collecteur): Verdict {
   // C1 : la structure, sans rien supposer.
   const problemes: Probleme[] = [];
   verifierSpec(brut, FICHIER, '', problemes);
+  // `commission` à null : une résolution seulement (`vote.objet` = `resolution`). Un autre texte sans commission, ou
+  // dont l'objet du vote est illisible, est refusé.
+  if (estObjet(brut) && Array.isArray(brut.textes)) {
+    brut.textes.forEach((t: unknown, i) => {
+      if (estObjet(t) && t.commission === null && !(estObjet(t.vote) && t.vote.objet === 'resolution')) {
+        problemes.push({ ou: `textes[${i}].commission`, motif: 'commission absente' });
+      }
+    });
+  }
   const parTexte = (ou: string): string | null => {
     const m = /^textes\[(\d+)\]/.exec(ou);
     if (!m || !estObjet(brut) || !Array.isArray(brut.textes)) return null;

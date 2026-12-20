@@ -84,6 +84,16 @@ function serveur(o: {
 
 const texte = async (page: import('playwright-core').Page) => (await page.locator('#application').innerText()).replace(/\s+/g, ' ');
 
+/** Attend qu'une condition lue dans la page devienne vraie (la règle de chargement de la page interdit d'y évaluer un
+ *  texte : on lit, on attend, on relit). */
+async function attendre(condition: () => Promise<boolean>, delaiMs = 5000): Promise<void> {
+  const fin = Date.now() + delaiMs;
+  while (!(await condition())) {
+    if (Date.now() > fin) throw new Error('condition jamais remplie');
+    await new Promise((r) => setTimeout(r, 50));
+  }
+}
+
 describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
   const lance = cercleDe([
     { visage: THOMAS, moi: true, distinctions: [] },
@@ -104,7 +114,7 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
           const tout = await texte(o.page);
           for (const mot of ['Famille', 'Vous êtes trois : le cercle est lancé.', 'Thomas', 'Marie', 'Le Devin', 'Hugo', 'Le Mystère',
             'Le Pas de Côté', 'Surprise de la semaine :', 'Permis de conduire dès 17 ans', '+ Inviter']) {
-            assert.ok(tout.includes(mot.replace(/ /g, ' ')) || tout.includes(mot), `${mot} dans « ${tout} »`);
+            assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
           }
           // L'ordre d'arrivée, un titre par ligne (E10).
           assert.deepEqual(await o.page.locator('.faces .face .nom').allInnerTexts(), ['Thomas', 'Marie', 'Hugo']);
@@ -158,14 +168,14 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
       assert.deepEqual(await o.page.locator('.feuille .opt').allInnerTexts(), ['Famille', 'Amis']);
       assert.equal(await o.page.locator('.feuille .opt[aria-pressed="true"]').innerText(), 'Famille');
       await o.page.locator('.feuille .opt', { hasText: 'Amis' }).click();
-      await o.page.waitForFunction(() => document.querySelector('.hd-titre')?.textContent?.includes('Amis'));
+      await o.page.locator('.hd-titre', { hasText: 'Amis' }).waitFor();
       assert.deepEqual(srv.corpsDe('POST /api/cercle/voir').at(-1), { cercle: AMIS.id });
       await o.page.getByRole('button', { name: 'Amis' }).click();
       await o.page.getByRole('button', { name: '+ Créer un cercle' }).click();
       await attendreEcran(o.page, 'nommer_cercle');
-      assert.equal(await o.page.locator('h1').innerText(), 'Nomme ton cercle');
+      assert.equal(await o.page.locator('#application h1').innerText(), 'Nomme ton cercle');
       assert.deepEqual(await verifierEcran(o.page), []);
-      await o.page.getByRole('button', { name: '← Retour' }).click();
+      await o.page.getByRole('button', { name: /Retour/ }).click();
       await attendreEcran(o.page, 'cercle');
     } finally {
       await o.fermer();
@@ -191,7 +201,7 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
     try {
       await attendreEcran(o.page, 'aujourdhui');
       await o.page.getByRole('button', { name: 'Le Cercle' }).click();
-      await o.page.waitForFunction(() => document.querySelector('section[data-ecran="cercle"] h1')?.textContent === 'La connexion a marché');
+      await o.page.locator('section[data-ecran="cercle"] h1', { hasText: 'La connexion a marché' }).waitFor();
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
@@ -215,15 +225,12 @@ describe('nommer un cercle (5.1), puis Inviter (1.14)', () => {
       await o.page.getByLabel('Nom du cercle').fill('a@b');
       assert.equal(await creer.getAttribute('aria-disabled'), 'false');
       await creer.click();
-      await o.page.waitForFunction(() => (document.querySelector('.avis-ligne')?.textContent ?? '') !== '');
+      await o.page.locator('.avis-ligne').filter({ hasText: /\S/ }).waitFor();
       assert.deepEqual(srv.corpsDe('POST /api/cercle'), [{ nom: 'a@b' }]);
       await o.page.getByLabel('Nom du cercle').fill('Les Martin');
       // La feuille de partage de l'iPhone (Web Share de WebKit) : notée, sans rien envoyer.
-      await o.page.evaluate(() => {
-        const g = globalThis as unknown as { __partages: unknown[] };
-        g.__partages = [];
-        Object.defineProperty(navigator, 'share', { configurable: true, value: async (d: unknown) => { g.__partages.push(d); } });
-      });
+      await o.page.evaluate(`globalThis.__partages = [];
+        Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { globalThis.__partages.push(d); } });`);
       await creer.click();
       await attendreEcran(o.page, 'inviter');
       await o.page.waitForSelector('section[data-ecran="inviter"] b');
@@ -237,9 +244,9 @@ describe('nommer un cercle (5.1), puis Inviter (1.14)', () => {
       await o.page.getByRole('button', { name: 'Envoyer une invitation' }).click();
       await o.page.getByRole('button', { name: 'Envoyer une autre invitation' }).waitFor();
       assert.deepEqual(srv.corpsDe('POST /api/inviter'), [{ cercle: 'c-neuf', accordVersion: '1' }]);
-      const partages = await o.page.evaluate(() => (globalThis as unknown as { __partages: { text: string }[] }).__partages);
+      const partages = await o.page.evaluate('globalThis.__partages') as { text: string }[];
       assert.equal(partages.length, 1);
-      assert.match(partages[0]?.text ?? '', /^Tu crois me connaître.* 2 minutes\. http:\/\/localhost:8099\/invitation#lien=L+1$/);
+      assert.match(partages[0]?.text ?? '', /^Tu crois me connaître.*2\sminutes\.\shttp:\/\/localhost:8099\/invitation#lien=L+1$/);
       assert.ok((await texte(o.page)).includes('Liens envoyés'));
       assert.deepEqual(o.refusees, []);
       assert.deepEqual(o.erreurs, []);
@@ -258,22 +265,20 @@ describe('nommer un cercle (5.1), puis Inviter (1.14)', () => {
       await attendreEcran(o.page, 'aujourdhui');
       await o.page.getByRole('button', { name: 'Le Cercle' }).click();
       await o.page.waitForSelector('section[data-ecran="cercle"] .faces');
-      await o.page.evaluate(() => {
-        const g = globalThis as unknown as { __partages: number };
-        g.__partages = 0;
-        Object.defineProperty(navigator, 'share', { configurable: true, value: async () => { g.__partages += 1; throw new DOMException('annulé', 'AbortError'); } });
-      });
+      await o.page.evaluate(`globalThis.__partages = 0;
+        Object.defineProperty(navigator, 'share', { configurable: true,
+          value: async () => { globalThis.__partages += 1; throw new DOMException('annulé', 'AbortError'); } });`);
       await o.page.getByRole('button', { name: 'Inviter', exact: true }).click();
       await attendreEcran(o.page, 'inviter');
       await o.page.waitForSelector('section[data-ecran="inviter"] b');
       const envoyer = o.page.getByRole('button', { name: 'Envoyer une invitation' });
       await envoyer.click();
-      await o.page.waitForFunction(() => (globalThis as unknown as { __partages: number }).__partages === 1);
-      await o.page.waitForFunction(() => document.querySelector('.btn1')?.getAttribute('aria-disabled') !== 'true');
+      await attendre(async () => (await o.page.evaluate('globalThis.__partages')) === 1);
+      await o.page.locator('.btn1:not([aria-disabled="true"])').waitFor();
       await envoyer.click();
-      await o.page.waitForFunction(() => (globalThis as unknown as { __partages: number }).__partages === 2);
+      await attendre(async () => (await o.page.evaluate('globalThis.__partages')) === 2);
       assert.equal(srv.corpsDe('POST /api/inviter').length, 1, 'un seul lien créé');
-      await o.page.getByRole('button', { name: '← Retour' }).click();
+      await o.page.getByRole('button', { name: /Retour/ }).click();
       await attendreEcran(o.page, 'cercle');
     } finally {
       await o.fermer();
@@ -350,7 +355,7 @@ describe('l’annonce d’arrivée (1.10) et le miroir (1.11)', () => {
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'miroir_bilan');
-      assert.equal((await o.page.locator('h1').innerText()).replace(/[\u00a0\u202f]/g, ' '), 'Marie a réussi à te surprendre deux fois.');
+      assert.equal((await o.page.locator('#application h1').innerText()).replace(/[\u00a0\u202f]/g, ' '), 'Marie a réussi à te surprendre deux fois.');
       assert.deepEqual(await verifierEcran(o.page), []);
     } finally {
       await o.fermer();
@@ -363,7 +368,7 @@ describe('l’annonce d’arrivée (1.10) et le miroir (1.11)', () => {
     const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'annonce');
-      assert.equal((await o.page.locator('h1').innerText()).replace(/[\u00a0\u202f]/g, ' '), 'Hugo a trouvé 1 de tes 3 réponses.');
+      assert.equal((await o.page.locator('#application h1').innerText()).replace(/[\u00a0\u202f]/g, ' '), 'Hugo a trouvé 1 de tes 3 réponses.');
       assert.deepEqual(await verifierEcran(o.page), []);
       assert.ok(!o.demandes.includes('GET /api/miroir'), 'rien à deviner : le miroir n’est pas demandé');
       await o.page.getByRole('button', { name: 'Continuer' }).click();

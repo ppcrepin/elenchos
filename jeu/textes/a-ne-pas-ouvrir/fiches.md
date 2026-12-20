@@ -566,3 +566,33 @@ Empreinte : `312dea634bbed53cf1f25aecf10f10e867ad88b1313d06fdc0202807f2a1788b`
 - Vote : Adopté 58 pour, 38 contre, en première lecture : navette.
 
 Empreinte : `03b0161836b64814344e28534195f4e37887cda5841ee105678768456dfc082e`
+
+## T20 · jour 17 · Supprimer la perpétuité pour le meurtre d'une prostituée
+
+- Tension S, sens 1 · commission : commission spéciale sur les violences sexuelles et sexistes
+- Objet du vote : amendement · rejete · étape aucune · le 2026-10-05 · suite None · scrutin 8517 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8517)
+- Auteur : Gabrielle Cathala, La France insoumise - Nouveau Front Populaire au dépôt (2026-09-28)
+
+> Tuer une personne prostituée serait puni de la réclusion criminelle à perpétuité.
+> Il étendrait aussi à tous les viols aggravés la période où la peine ne peut être aménagée.
+> Cet amendement supprimerait tout l'article qui prévoit ces mesures.
+
+- **r1** · pour · pôle 1 (attendue) · Pouria Amirshahi (Écologiste et Social, élision « de ») : Rien n'oblige à enfermer quelqu'un à vie : une peine doit permettre de sortir meilleur.
+  - Extrait (2026-10-05, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N007) : « Selon nous, en philosophie du droit positif, il n'y a pas de nécessité à enfermer une personne ad vitam æternam, à moins de considérer qu'aucun homme, en l'occurrence il s'agit le plus souvent d'hommes, n'est amendable. Il est important que la peine fasse son œuvre et qu'une personne condamnée sorte meilleure qu'elle n'était entrée. »
+- **r2** · pour · pôle aucun (pratique) · Gabrielle Cathala (La France insoumise - Nouveau Front Populaire, élision « de ») : Cet article ne préviendrait aucune violence et n'empêcherait aucune récidive.
+  - Extrait (2026-10-05, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N007) : « Cet article est le symbole des articles qui ne servent en rien à lutter contre les violences car ils ne servent ni à les prévenir ni à empêcher la récidive. Ce sont des articles inutiles. »
+- **r3** · contre · pôle 0 (attendue) · Colette Capdevielle (Socialistes et apparentés, élision « de ») : Les personnes prostituées, surtout dans la rue, sont en grand danger : il fallait mieux les protéger.
+  - Extrait (2026-10-05, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N007) : « Il était temps de protéger ces personnes vulnérables – notamment lorsqu'elles sont dans la rue. Elles sont en effet en grand danger. Ce sont des victimes à protéger et non des objets. »
+- **r4** · contre · pôle aucun (pratique) · David Taupiac (Libertés, Indépendants, Outre-mer et Territoires, élision « de ») : Supprimer l'article ferait tomber aussi des mesures consensuelles contre les viols aggravés.
+  - Extrait (2026-10-05, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N007) : « J'attire l'attention des signataires de ces amendements sur le fait que supprimer l'article entraînerait la suppression de dispositions qui sont plus consensuelles sur les circonstances aggravantes. Celles concernant la préméditation du viol, son enregistrement par son auteur, le cumul avec d'autres circonstances aggravantes, la pluralité de victimes ou la pluralité de viols sur la même victime ont été votées par plusieurs bancs, notamment à gauche. Il serait regrettable que le vote de ces amendements emporte avec lui ces importantes dispositions. »
+
+**Notes et doutes**
+- Objet : Amendement n° 418 de Gabrielle Cathala (La France insoumise) et amendement identique, suppression de l'article 16 de la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants (dossier DLR5L17N54776), première lecture ; déposé le 28 septembre 2026. Présentation B (A.7, point 14), titre « Supprimer » (convention 13). L'auteure de l'amendement est aussi l'oratrice de r2 : rien n'en paraît avant 18h.
+- Lignes 1 et 2 : Exposé de l'amendement : l'article « crée une peine de réclusion criminelle à perpétuité pour les meurtres commis sur une personne en situation de prostitution » et « étend la période de sûreté à tous les viols commis avec circonstances aggravantes » ; la commission y a ajouté des circonstances aggravantes (David Taupiac, paragraphe 4172629). « période de sûreté » rendue par « la période où la peine ne peut être aménagée ».
+- Titre : « personne en situation de prostitution » (expression de l'auteure) ne tient pas en 60 caractères : « une prostituée » ; à juger par UX.
+- r1 : Attendue « liberté » (ne pas enfermer à vie, amendement possible du condamné) : lecture à confirmer par l'annotation.
+- r2 et r4 : Inattendues pratiques : inutilité pour prévenir (r2) ; effet de bord de la suppression (r4).
+- Commission : Commission spéciale chargée d'examiner la proposition de loi (organe PO884839) ; libellé raccourci (C5).
+- Vote : Rejeté : étape aucune.
+
+Empreinte : `53f93413833c577a49bae9bc811c360b036d0e6e0b3824190be363cd562bdbc5`
