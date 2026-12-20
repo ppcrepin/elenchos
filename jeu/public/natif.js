@@ -6,11 +6,11 @@
 // de @capacitor/ios 8.5.3 : `Capacitor.nativePromise`, `Capacitor.addListener`). C'est ce que fait `registerPlugin` de
 // @capacitor/core pour un module qui a son code natif ; on s'épargne ainsi une bibliothèque dans la page, qui reste
 // lue telle quelle. Dans Chromium, pendant les tests, un faux pont de même forme est posé sur `globalThis.Capacitor`
-// avant le chargement de la page (outil de test, à écrire) : aucun code de test ici.
+// avant le chargement de la page (`tests/navigateur/faux-pont.js`) : aucun code de test ici.
 //
 // Rien de ce qui passe ici n'est gardé, sinon le jeton de session, dans le trousseau (P-11).
-// Place réservée, étape 2 : la feuille du système pour Google, le lien universel reçu (`appUrlOpen`), et la feuille
-// d'Apple de « Tout effacer ».
+// Étape 2, travail 2-11 : la feuille du système pour Google (`connexionGoogle`), la feuille d'Apple de « Tout effacer »
+// (`autorisationApple`), la feuille de partage (`partager`) et le lien universel reçu (`surAdresseRecue`).
 
 /**
  * @typedef {{
@@ -20,6 +20,8 @@
  */
 /** @typedef {'iphone' | 'ipad' | 'mac'} Appareil */
 /** @typedef {'accorde' | 'refuse' | 'a_demander'} AccordMessages */
+
+import { codeDuRetourGoogle } from './ecran.js';
 
 const MODULE = 'ElenchosNatif';
 
@@ -110,6 +112,80 @@ export async function connexionApple(nonce) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// La connexion avec Google, par la feuille du système (CONTRAT.md 2.5)
+
+/** La page de Google, et elle seule : le module natif refuse aussi toute autre adresse, sans rien ouvrir. */
+const PAGE_GOOGLE = /^https:\/\/accounts\.google\.com\/[^#\s]{0,4000}$/;
+
+/**
+ * Ouvre la feuille du système sur `adresse`, la page de Google rendue par `POST /api/connexion/debut`. Google, puis
+ * notre serveur (`POST /connexion/google/retour`), mènent la feuille à `elenchos://connexion#code=…`, qu'iOS rend à
+ * cette seule application. Rend le code lu après « # » (`codeDuRetourGoogle`), à envoyer avec le vérificateur dans
+ * `POST /api/connexion/echanger`. Sur `annule` (feuille fermée, ou accord d'iOS refusé), rien n'est envoyé.
+ * @param {string} adresse
+ * @param {{ privee?: boolean }} [o] `privee` : une feuille privée, sans la session Google de Safari (il faut retaper son
+ *   mot de passe, mais iOS ne demande pas d'accord) ; par défaut, partagée (CONTRAT.md, partie 9, point 7 : proposé par
+ *   Front-end, à confirmer par UX).
+ * @returns {Promise<{ issue: 'code', code: string } | { issue: 'annule' } | { issue: 'echec' }>}
+ */
+export async function connexionGoogle(adresse, o = {}) {
+  if (!PAGE_GOOGLE.test(adresse)) return { issue: 'echec' };
+  try {
+    const r = await appeler(MODULE, 'connexionGoogle', { adresse, privee: o.privee === true });
+    const code = typeof r.adresseRetour === 'string' ? codeDuRetourGoogle(r.adresseRetour) : null;
+    return code !== null ? { issue: 'code', code } : { issue: 'echec' };
+  } catch (e) {
+    return codeRefus(e) === 'annule' ? { issue: 'annule' } : { issue: 'echec' };
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// « Tout effacer » : la feuille d'Apple, pour révoquer le lien chez Apple (CONTRAT.md 2.12)
+
+/** Un code d'autorisation d'Apple : 1 à 2 048 signes ASCII visibles. */
+const CODE_APPLE = /^[\x21-\x7e]{1,2048}$/;
+
+/**
+ * Ouvre la feuille d'Apple au toucher sur « Tout effacer » (N14), pour un compte Apple. Elle rend un code
+ * d'autorisation neuf (cinq minutes, une fois), à envoyer tel quel : `POST /api/tout-effacer`
+ * `{ confirmation: 'tout-effacer', apple: { codeAutorisation } }`. Sur `annule` ou `echec`, l'interface envoie
+ * `apple: null` : l'effacement se fait dans tous les cas, `revoque` vaut faux, et N14 dit comment retirer Elenchos
+ * soi-même.
+ * @returns {Promise<{ issue: 'code', codeAutorisation: string } | { issue: 'annule' } | { issue: 'echec' }>}
+ */
+export async function autorisationApple() {
+  try {
+    const r = await appeler(MODULE, 'autorisationApple');
+    const code = r.codeAutorisation;
+    return typeof code === 'string' && CODE_APPLE.test(code) ? { issue: 'code', codeAutorisation: code } : { issue: 'echec' };
+  } catch (e) {
+    return codeRefus(e) === 'annule' ? { issue: 'annule' } : { issue: 'echec' };
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Le partage de l'invitation (CONTRAT.md 2.6)
+
+/**
+ * La feuille de partage de l'iPhone, avec le message d'invitation et son lien, sans aucun accès aux contacts.
+ * Contrairement à `navigator.share`, que WebKit refuse sans un toucher en cours (perdu après un échange avec le
+ * serveur, comme `POST /api/inviter`), elle s'ouvre à tout moment. Rend `partage` (le message est passé à une
+ * application : Messages, WhatsApp, Mail, Copier…), `annule` (feuille fermée sans rien envoyer) ou `echec` (pas de
+ * feuille : l'écran garde son repli).
+ * @param {string} texte
+ * @returns {Promise<'partage' | 'annule' | 'echec'>}
+ */
+export async function partager(texte) {
+  if (texte.length < 1 || texte.length > 4000) return 'echec';
+  try {
+    await appeler(MODULE, 'partager', { texte });
+    return 'partage';
+  } catch (e) {
+    return codeRefus(e) === 'annule' ? 'annule' : 'echec';
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Le message de 18h (module officiel des notifications)
 
 /** @param {Record<string, unknown>} r @returns {AccordMessages} */
@@ -174,4 +250,18 @@ export function surToucherMessage(rappel) {
 /** Retour au premier plan, depuis l'arrière-plan (CONTRAT.md 2.1). @param {() => void} rappel */
 export function surRetourPremierPlan(rappel) {
   pont().addListener('App', 'resume', () => rappel());
+}
+
+/**
+ * Les adresses qu'iOS donne à l'application : le lien universel, l'adresse du serveur suivie de `/invitation#lien=…`
+ * (CONTRAT.md, 2.2 et partie 4). Un lien qui a lancé l'application est gardé par Capacitor jusqu'à cette écoute, et
+ * arrive alors aussitôt. L'adresse est rendue entière, sans rien en garder ici ; l'appelant n'en retient que le jeton
+ * (`jetonDuLien`, ecran.js) et ignore toute autre adresse.
+ * @param {(adresse: string) => void} rappel
+ */
+export function surAdresseRecue(rappel) {
+  pont().addListener('App', 'appUrlOpen', (donnees) => {
+    const url = donnees !== null && typeof donnees === 'object' ? /** @type {{ url?: unknown }} */ (donnees).url : null;
+    if (typeof url === 'string' && url.length <= 2048) rappel(url);
+  });
 }

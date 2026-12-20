@@ -11,6 +11,12 @@
 # Il refuse la fabrication si :
 # - le réglage manque ou n'a pas la forme « https://hôte » (sans port, chemin ni « / » final) ; pour le simulateur
 #   seulement, « http://localhost:port » est aussi permis (le faux serveur de app-simulateur.yml) ;
+# - le réglage ELENCHOS_HOTE n'est pas l'hôte de cette adresse (étape 2, travail 2-11). C'est le domaine des liens
+#   universels, écrit dans App.entitlements (`applinks:$(ELENCHOS_HOTE)`) : iOS n'ouvre l'application sur un lien
+#   `https://hôte/invitation#lien=…` que si ce domaine est celui du serveur, qui sert le fichier d'association
+#   (`/.well-known/apple-app-site-association`). Le projet le tire de l'adresse (`$(ELENCHOS_SERVEUR:file)`, la
+#   partie après le dernier « / ») ; un workflow peut aussi le donner lui-même. Une seule source reste ainsi
+#   jeu/ios/adresse-serveur.txt ;
 # - la page n'a pas la marque exactement deux fois.
 # Il n'écrit jamais l'adresse dans le journal.
 
@@ -30,6 +36,11 @@ esac
 
 if ! printf '%s' "${adresse}" | grep -Eq "${motif}"; then
   echo "error: Elenchos : ELENCHOS_SERVEUR absent ou mal formé (attendu : https://hôte, sans chemin)."
+  exit 1
+fi
+
+if [ "${ELENCHOS_HOTE:-}" != "${adresse#*://}" ]; then
+  echo "error: Elenchos : ELENCHOS_HOTE (le domaine des liens universels, App.entitlements) n'est pas l'hôte de ELENCHOS_SERVEUR."
   exit 1
 fi
 

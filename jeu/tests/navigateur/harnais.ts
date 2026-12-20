@@ -47,6 +47,12 @@ export type ReglagesPont = {
   accord?: 'granted' | 'denied' | 'prompt';
   accordApresDemande?: 'granted' | 'denied';
   connexion?: { issue: 'jeton'; jetonIdentite: string } | { issue: 'annule' } | { issue: 'echec' };
+  // Travail 2-11 (faux-pont.js) : la feuille d'Apple de « Tout effacer », la feuille du système (Google), la feuille de
+  // partage, et le lien universel qui a lancé l'application.
+  autorisation?: { issue: 'code'; codeAutorisation: string } | { issue: 'annule' } | { issue: 'echec' };
+  google?: { issue: 'retour'; adresseRetour: string } | { issue: 'annule' } | { issue: 'echec' };
+  partage?: 'partage' | 'annule' | 'echec';
+  adresseAuLancement?: string | null;
 };
 
 /** Une demande vue par le répondeur : la route du contrat (« GET /api/etat »), le corps lu, la session envoyée. */

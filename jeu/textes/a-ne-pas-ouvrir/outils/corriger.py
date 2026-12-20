@@ -9,6 +9,8 @@ corrections.json : une liste ; chaque élément vise une fiche par son « id » 
   {para, debut, fin[, cr]} est recopiée du compte rendu et vérifiée comme dans ajouter.py (orateur, vote, groupe) ;
 - "notes" : {"clé": "texte"} ajoute ou remplace une note ; {"clé": null} la retire.
 Rien n'est écrit si un écart est trouvé.
+Les extraits sont recopiés par ajouter.resoudre, qui rend chaque saut de ligne du compte rendu par une espace
+(ajouter.plat, corrigé le 20 décembre 2026 : cinq extraits avaient perdu cette espace).
 """
 import importlib.util
 import json

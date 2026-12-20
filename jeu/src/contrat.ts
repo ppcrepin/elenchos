@@ -347,6 +347,10 @@ export type EnvoiReponseEntree = {
   readonly reponse: { readonly position: Position; readonly raison: ChoixRaison } | null;
   /** « Et Thomas ? » : la position devinée (jugée sur le côté, D-011). null pour le créateur. */
   readonly pari: Position | null;
+  /** Le jeton du lien (la partie après « # »), au premier texte du défi d'un joueur déjà inscrit (règle 15) : un compte
+   *  ne passe pas par la carte (`POST /api/accord`), et c'est cette première réponse qui lie le lien à lui (P-29).
+   *  null sinon : un joueur provisoire a donné le sien avec son accord. Ajouté par 2-2 (20 décembre 2026). */
+  readonly jeton: string | null;
 };
 
 /** La révélation immédiate d'un texte d'entrée (1.6). */
@@ -659,8 +663,9 @@ export type EtapeRepondre = {
 
 export type EtapeEnAttendant = {
   readonly type: 'en_attendant';
-  /** Faite par le serveur (règle 18, R1, mots de D-053). */
-  readonly phraseDuJour: string;
+  /** Faite par le serveur (règle 18, R1, mots de D-053). null : aucun texte ne s'ouvre ce jour de jeu (avant le premier
+   *  jour du calendrier, ou après le dernier) ; l'écran n'a alors ni phrase ni repère (ajout de 2-6). */
+  readonly phraseDuJour: string | null;
   /** « Révélation dans … » ou « Nouveau texte dans … » (E1) ; la cible est toujours `horloge.bascule`. */
   readonly compteARebours: 'revelation' | 'nouveau_texte';
   /** « Déjà joué aujourd'hui », un groupe par cercle éveillé, dans l'ordre d'entrée ; un cercle où personne n'a joué

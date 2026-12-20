@@ -5,7 +5,8 @@ Usage : python3 -I ajouter.py <fiche.json> <lot-source.json> <index.json> <debat
 La fiche est un texte au format de FORMAT.md (avec « _notes »), sauf la source de chaque raison, donnée ainsi :
   "source": { "para": "<id_syceron du paragraphe>", "debut": "<premiers mots>", "fin": "<derniers mots>", "cr": "<fichier>" }
 « cr » est facultatif (par défaut, le compte rendu relié au scrutin). Le programme :
-- recopie l'extrait tel quel, du premier mot de « debut » au dernier de « fin », dans le paragraphe nommé ;
+- recopie l'extrait tel quel, du premier mot de « debut » au dernier de « fin », dans le paragraphe nommé
+  (un saut de ligne du compte rendu y devient une espace : fonction plat) ;
 - met l'adresse du compte rendu et la date de la séance ;
 - vérifie que l'orateur du paragraphe est le député nommé, qu'il a voté dans le sens de sa raison à ce scrutin,
   et que son groupe (celui du scrutin) est celui de la fiche ; tout écart est affiché, et la fiche n'est pas écrite.
@@ -23,6 +24,25 @@ ORDRE = {'entree': 0, 'jour': 1, 'reserve': 2}
 
 def norme(s):
     return re.sub(r'\s+', ' ', s.replace('\u2019', "'").replace('\u00a0', ' ').replace('\u202f', ' ')).strip()
+
+
+def plat(e):
+    """Texte d'un élément du compte rendu ; un saut de ligne (<br/>) compte pour une espace, comme le veut la
+    convention des extraits (sans lui, « achetés.<br/>Un jour » devenait « achetés.Un jour »)."""
+    morceaux = []
+
+    def suivre(x):
+        if x.tag.split('}')[-1] == 'br':
+            morceaux.append(' ')
+        if x.text:
+            morceaux.append(x.text)
+        for enfant in x:
+            suivre(enfant)
+            if enfant.tail:
+                morceaux.append(enfant.tail)
+
+    suivre(e)
+    return ''.join(morceaux)
 
 
 def resoudre(raisons, numero, chemin_index, chemin_debats, dossier_cr):
@@ -50,7 +70,7 @@ def resoudre(raisons, numero, chemin_index, chemin_debats, dossier_cr):
         if p is None:
             erreurs.append(f"{r['id']} : paragraphe {src['para']} absent de {cr}")
             continue
-        n = norme(''.join(p.find(NS + 'texte').itertext()))
+        n = norme(plat(p.find(NS + 'texte')))
         i = n.find(norme(src['debut']))
         j = n.find(norme(src['fin']), i if i >= 0 else 0)
         if i < 0 or j < 0:

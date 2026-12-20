@@ -101,10 +101,30 @@ Ne jamais ouvrir `docs/essai/a-ne-pas-ouvrir*/`. Aucun nom de modèle d'IA ni ad
 2. Égalité entre groupes (D-044) : privilégier Les Démocrates, Horizons & Indépendants et LIOT.
 3. Éviter les dossiers et scrutins qui recoupent un essai ; noter ici chaque nouveau candidat (il repasse le recoupement).
 
+### Arbitrages de l'équipe reçus en cours de route (D-062 point 5 ; message de l'orchestrateur du 20 décembre 2026, nuit)
+
+- **(a) Un amendement adopté dans un budget dont l'Assemblée a ensuite rejeté la partie ou l'ensemble n'est pas servi** (la ligne « Texte adopté. » tromperait). Budget de l'État 2027 (DLR5L17N54629) : première partie rejetée le 4 novembre 2026 (scrutin 9759, 0 pour, 458 contre). Sécurité sociale 2027 (DLR5L17N54951) : deuxième partie (recettes) rejetée le 23 octobre 2026 (scrutin 9097). Sécurité sociale 2026 : ni partie ni ensemble rejetés en première lecture (ensemble adopté en nouvelle lecture le 9 décembre 2025) : T10 reste. Effets : T15 (9341) et T19 (8811) remplacés ; 8887, 9359 et 8813 retirés de la table.
+- **(b) Au plus deux fiches du même dossier législatif dans tout le lot.** Budget 2027 : T01 et T17 gardés ; T05 (8750, jour 2) à remplacer ; 9143 et la réserve 9177 retirés. Sécurité sociale 2026 : T10 et 3478 gardés, 3434 retiré. Aide à mourir : T08 et la réserve 1 (deux). Contrôle : `contenu-suite/dossiers_table.py` (dossier de travail).
+- **(c) Étape `aucune` quand un amendement adopté n'a jamais été transmis au Sénat** : T07 (déjà `aucune`). T06, T10, T16 : transmis (commission mixte paritaire ou Sénat).
+- **(d) Libellés de commission : ceux de l'organe, en entier** (libellé d'édition sans « de la »). Seules les deux commissions spéciales changent (T06 : 148 caractères ; T20 : 309). **Conflit avec C5** (80 caractères pour une commission, FORMAT.md et `controles-textes.ts`) : deux bloquants, à lever par Back-end (la commission n'est jamais affichée). `construire.py` vérifie désormais cette longueur comme le serveur.
+
+### Corrections de T01 à T20 (consigne levée par l'orchestrateur)
+
+- **Outil** : `ajouter.py` lit désormais un saut de ligne (`<br/>`) du compte rendu comme une espace (fonction `plat`) ; `corriger.py` passe par elle. Les 84 extraits ont été repassés (`contenu-suite/respacer.py`) : exactement les cinq signalés changent (T01 r4, T03 r3, T08 r2, T16 r3, T18 r1), aucun introuvable.
+- **Fidélité, seconde passe** (`verifications/fidelite/rapport-2.md`) : toutes les corrections appliquées, avec les textes de remplacement du rapport. T01 (ligne 3, impôt « climatique » ; r4 remplacée par Jean-Paul Mattei, Les Démocrates) ; T02 (ligne 3) ; T03 (ligne 3) ; T06 (ligne 2 ; titre laissé à UX) ; T07 (ligne 2 ; suite `texte_retire`) ; T08 (auteur Patrick Hetzel, Droite Républicaine, dépôt du 11 juin 2026, selon l'open data et le compte rendu ; titre « Supprimer la création d'un droit à l'aide à mourir » ; ligne 2) ; T09 (r3 sur les logements mal isolés, Stéphane Peu, même paragraphe) ; T11 (ligne 2 ; extrait de r2 allongé) ; T12 (ligne 3) ; T13 (ligne 2) ; T16 (r2) ; T18 (lignes 1 à 3 : « autoriser », sans obligation) ; T20 (ligne 2). T15 et T19 : remplacés (point a).
+- **Annotation à l'aveugle** (reprise-1 et jours 12 et suivants, 7 écarts) : lecture de l'annotateur retenue, puis A.7 points 6 et 10. T07 : côté de r4 non retrouvé, aucune autre inattendue « contre » ne passe : r2 et r4 remplacées par des attendues (Richard Ramos, Les Démocrates ; Marine Le Pen). T08 : r4 lue « changement » (attendue) ; r2 remplacée par une attendue « tradition » (Lisette Pollet). T20 : r4 lue « sécurité » (attendue) ; r2 remplacée par une attendue « liberté » (Elsa Faucillon). T15 et T19 : remplacés.
+- **Relevé des votes** : T07 suite ; T08 auteur ; libellés de commission (point d). Dates de dépôt des projets du Gouvernement (T04, T09) : le releveur a donné le premier dépôt, au Sénat ; nos fiches gardent le leur (sans effet affiché : « Proposé par le Gouvernement »), à trancher si l'équipe le veut.
+- **Remplacements** : T19 (jour 16) devient l'épargne salariale, scrutin 10429 (même case : égalité ou mérite, sens 1, adopté ; auteur sénateur, groupe Les Républicains du Sénat ajouté à la liste fermée) ; T15 (jour 12) devient la définition pénale du viol fondée sur le consentement, scrutin 3061 (tradition ou changement, sens 1, adopté : la case change de tension). **T05 (jour 2) reste à remplacer** (case « égalité ou mérite, sens 1, rejeté » ; voisins : solidarité et sécurité).
+- **Table** recalculée : 56 jours, 3 réserves. Cases nouvelles : L, M, N, O, P (réserve), Q, R, S, V (« à remplacer »). Candidat écarté à la lecture : 8612 (Panthéon : le débat porte sur l'auteur de la résolution et la méthode, aucune valeur lisible ; case S, tradition, rejetée).
+
 ### Avancement (mis à jour à chaque fiche)
 
+- **T15, jour 12** (remplacement) : 3061, définition du viol fondée sur le consentement (T, sens 1, adopté).
+- **T19, jour 16** (remplacement) : 10429, déblocage de l'épargne salariale (EM, sens 1, adopté).
 - **T21, jour 18** : listes paritaires dans les communes de moins de 1 000 habitants, scrutin 1303 (ensemble, adopté définitivement le 7 avril 2025 ; tension T, sens 1). Case ajoutée à la place de la case « à remplacer » C (SO, sens 1, adopté). Auteure d'une autre législature (Élodie Jacquier-Laforge, groupe de la 15e législature ajouté à la liste fermée). Contrôles : aucun bloquant.
 
 ### Nouveaux candidats, à recouper avec les essais
 
 - 1303 (dossier DLR5L15N43846, mode de scrutin municipal et parité).
+- 10429 (dossier DLR5L17N53699, épargne salariale ; T19).
+- 3061 (dossier DLR5L17N51349, définition pénale du viol ; T15 ; déjà recoupé « libre » comme candidat de la table).

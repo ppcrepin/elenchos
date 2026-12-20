@@ -50,7 +50,7 @@ Sur App Store Connect, menu **Business** (ou « Accords ») ▲ : si un accord d
 1. developer.apple.com/account › **Certificates, Identifiers & Profiles** › **Identifiers**, bouton **+**.
 2. **App IDs**, **Continue** ; type **App**, **Continue**.
 3. **Description** : `Elenchos`. **Bundle ID** : **Explicit**, `io.github.ppcrepin.elenchos`.
-4. Dans **Capabilities**, cochez **Push Notifications** et **Sign In with Apple** (gardez « Enable as a primary App ID »). Rien d'autre.
+4. Dans **Capabilities**, cochez **Push Notifications**, **Sign In with Apple** (gardez « Enable as a primary App ID ») et **Associated Domains** (il permet aux liens d'invitation d'ouvrir l'application). Rien d'autre.
 5. **Continue**, puis **Register**. Vous voyez « Elenchos » dans la liste.
 
 > **Tapez l'identifiant exactement.** Il ne pourra plus changer une fois la première version envoyée à Apple.

@@ -18,8 +18,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
-    // Les adresses reçues (lien universel `…/invitation#lien=…`, retour de Google `elenchos://connexion#code=…`)
-    // passent au module officiel du cycle de vie, qui les donne à l'interface (étape 2 ; CONTRAT.md, partie 4).
+    // Le lien universel `https://…/invitation#lien=…` (étape 2, travail 2-11 ; CONTRAT.md, 2.2 et partie 4) arrive par
+    // `continue userActivity`, ou dans `connectionOptions` si le lien a lancé l'application : le proxy de Capacitor le
+    // passe au module officiel du cycle de vie, qui le garde jusqu'à ce que l'interface écoute `appUrlOpen`. Le retour
+    // de Google `elenchos://connexion#…` ne passe pas ici : la feuille du système le rend directement au module natif
+    // (ElenchosNatif.swift), et le schéma `elenchos` n'est pas déclaré dans Info.plist. `openURLContexts` ne reçoit
+    // donc rien ; il reste branché comme Capacitor le prévoit.
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }

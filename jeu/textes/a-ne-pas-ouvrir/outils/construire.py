@@ -95,6 +95,9 @@ def controles_texte(t, groupes_permis, commissions_permises, pb):
             pb.append(f'C5 {i} : nom')
         if not r['texte'].endswith(('.', '?', '!')) or r['texte'][0] in '«"' or r['texte'][-2] in '»"':
             pb.append(f"C6 {i} {r['id']} : ponctuation de la raison")
+    if t['commission'] is not None and cp(t['commission']) > 80:
+        # comme le serveur (controles-textes.ts) ; l'arbitrage de l'équipe (point d, libellé de l'organe en entier) le dépasse
+        pb.append(f'C5 {i} : commission de {cp(t["commission"])} (libellé de l\'organe en entier, arbitrage d : limite à accorder avec Back-end)')
     if ':' in t['titre']:
         pb.append(f'C6 {i} : deux-points dans le titre')
     sc = t['scrutin']

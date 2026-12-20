@@ -26,6 +26,7 @@ import { installerBase, RepliSansCloison } from '../base/installation.ts';
 import { MigrationModifiee } from '../base/migrations.ts';
 import { ClesChangees, verifierTemoinDesCles } from '../base/temoin.ts';
 import { creerEnvoyeurApns } from './apns.ts';
+import { composerLaCarte, enregistrerLaCarte, responsableDeLaCarte } from './accord.ts';
 import { creerVerificateurApple } from './apple.ts';
 import { lireConfig, type Config } from './config.ts';
 import { horlogeAcceleree, horlogeSautable, horlogeSysteme } from './horloge.ts';
@@ -132,6 +133,22 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   } catch (e) {
     journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
     process.exit(1);
+  }
+
+  // La carte de consentement (étape 2, travail 2-2 ; accord.ts) : rangée au nom du propriétaire, avec le nom du
+  // responsable (RESPONSABLE). Sans lui, en ligne, elle n'est pas servie, et le journal le dit par le nom du réglage.
+  const responsable = responsableDeLaCarte(config);
+  if (responsable === null) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: ['RESPONSABLE'] });
+  else {
+    const proprietaire = creerPoolModule(urlBase, 'proprietaire', config.modeRoles, { max: 1 });
+    try {
+      await enregistrerLaCarte(proprietaire, composerLaCarte(responsable));
+    } catch (e) {
+      journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
+      process.exit(1);
+    } finally {
+      await proprietaire.end();
+    }
   }
 
   const verificateur = config.apple ? creerVerificateurApple({ audience: config.apple.idApplication, horloge }) : null;

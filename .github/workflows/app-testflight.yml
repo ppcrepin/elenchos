@@ -241,6 +241,8 @@ jobs:
           verifier "version 1.0 (extension)" "$(lire "$ext/Info.plist" CFBundleShortVersionString)" "1.0"
           verifier "messages d'Apple en production" "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" aps-environment)" "production"
           verifier "connexion avec Apple" "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" com.apple.developer.applesignin:0)" "Default"
+          verifier "liens universels : le domaine du serveur" "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" com.apple.developer.associated-domains:0)" "applinks:${adresse#https://}"
+          verifier "liens universels : un seul domaine" "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" com.apple.developer.associated-domains:1)" ""
           verifier "pas de droit de débogage (application)" "$(faux_ou_absent "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" get-task-allow)")" "oui"
           verifier "pas de droit de débogage (extension)" "$(faux_ou_absent "$(lire "$RUNNER_TEMP/ipa/droits-ext.plist" get-task-allow)")" "oui"
           verifier "adresse du serveur dans l'extension" "$(lire "$ext/Info.plist" ElenchosServeur)" "$adresse"

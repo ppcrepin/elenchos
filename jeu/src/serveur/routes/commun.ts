@@ -14,8 +14,9 @@ import { PasEncoreConstruit } from '../routeur.ts';
 export type DependancesRoutes = DependancesConnexion & {
   pools: { jeu: pg.Pool; comptes: pg.Pool; envoi: pg.Pool };
   // `cleReponses` et `adressePublique` : ajoutés par 2-4 (le miroir ouvre les réponses d'entrée de l'invité ; le lien
-  // d'invitation porte l'adresse publique).
-  config: DependancesConnexion['config'] & Pick<Config, 'apns' | 'protege' | 'local' | 'cleReponses' | 'adressePublique'>;
+  // d'invitation porte l'adresse publique). `responsable` : ajouté par 2-2 (la carte de consentement nomme le
+  // responsable, D-061 point 1).
+  config: DependancesConnexion['config'] & Pick<Config, 'apns' | 'protege' | 'local' | 'cleReponses' | 'adressePublique' | 'responsable'>;
   journal: Journal;
   /** L'envoyeur vers Apple, pour l'annonce d'arrivée (2-4, CONTRAT.md 2.7) ; null ou absent : aucun message ne part
    *  (pas de clé des messages, ou en local, comme pour le message de 18h : principal.ts). */

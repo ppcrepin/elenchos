@@ -117,6 +117,12 @@ export const CARTE: Record<string, Table> = {
     colonnes: { invitation_id: 'reference', cercle_id: 'reference', devineur_membre_id: 'reference', faits: 'entier',
       trouves: 'entier' },
   },
+  // Le défi en cours (migration 0007, travail 2-2) : le lien d'un joueur provisoire entre son accord et sa première
+  // réponse ; pour un compte qui relève le défi d'un autre cercle (règle 15), combien de textes il a déjà devinés.
+  defi_en_cours: {
+    usage: 1, duree: 'Joueur provisoire : jusqu’à sa première réponse (le lien est alors lié à lui), 7 jours au plus avec lui. Compte : jusqu’à Rejoindre, 7 jours au plus après la liaison du lien (ménage) ; effacé avec le joueur, ou avec le lien',
+    colonnes: { joueur_id: 'reference', empreinte_jeton: 'empreinte', faits: 'entier' },
+  },
   reponse: {
     usage: 1, duree: 'Tant que le compte existe ; au départ d’un cercle, elles quittent ce cercle',
     colonnes: { joueur_id: 'reference', texte_id: 'texte_id', moment: 'liste', chiffre: 'chiffre', en_retard: 'booleen',
@@ -166,7 +172,7 @@ export const CARTE: Record<string, Table> = {
     colonnes: { joueur_id: 'reference', objet: 'liste', jour: 'date', cercle_id: 'reference' },
   },
   repondre_ouvert: {
-    usage: 1, duree: 'Jusqu’à 18h10 le jour où le texte se ferme (règle 6 ; ménage)',
+    usage: 1, duree: 'Jusqu’à 18h10 le jour où le texte se ferme (règle 6 ; ménage). Après la réponse (durée de la raison comptée) ou un refus après 18h, l’heure devient celle de la fermeture du texte : le verrou qui compte l’une ou l’autre une fois (2-6)',
     colonnes: { joueur_id: 'reference', texte_id: 'texte_id', ouvert_le: 'instant' },
   },
   reprise_revelation: {

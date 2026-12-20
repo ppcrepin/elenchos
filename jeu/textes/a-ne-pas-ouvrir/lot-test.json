@@ -78,6 +78,12 @@
       "chambre": "assemblee",
       "legislature": 15,
       "identifiant": "PO774834"
+    },
+    {
+      "libelle": "Les Républicains",
+      "chambre": "senat",
+      "legislature": null,
+      "identifiant": "PO286005"
     }
   ],
   "commissions": [
@@ -106,11 +112,11 @@
       "identifiant": "PO419604"
     },
     {
-      "libelle": "commission spéciale sur la cybersécurité",
+      "libelle": "commission spéciale chargée d'examiner le projet de loi relatif à la résilience des infrastructures critiques et au renforcement de la cybersécurité",
       "identifiant": "PO866672"
     },
     {
-      "libelle": "commission spéciale sur les violences sexuelles et sexistes",
+      "libelle": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
       "identifiant": "PO884839"
     }
   ],
@@ -123,7 +129,7 @@
       "lignes": [
         "Depuis 2018, seul l'immobilier des plus aisés est soumis à un impôt sur la fortune.",
         "L'impôt sur la fortune serait rétabli pour les patrimoines de plus d'un million d'euros.",
-        "Il porterait sur tout le patrimoine, et plus seulement sur l'immobilier."
+        "Il porterait sur tout le patrimoine ; les biens les plus polluants compteraient davantage."
       ],
       "tension": "EM",
       "sens": 0,
@@ -204,22 +210,22 @@
           "id": "r4",
           "cote": "contre",
           "pole": "aucun",
-          "texte": "Avec la hausse des prix, une veuve à petite pension peut posséder une maison qui vaut une fortune.",
+          "texte": "Rétablir l'impôt sur la fortune est un choix de société : il se tranche à la présidentielle, pas ici.",
           "depute": {
-            "nom": "Frédéric-Pierre Vos",
+            "nom": "Jean-Paul Mattei",
             "feminin": false,
-            "groupe": "Rassemblement National",
+            "groupe": "Les Démocrates",
             "elision": "de"
           },
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N028",
             "date": "2026-10-16",
-            "extrait": "Aujourd'hui, un pavillon qui se trouve à Cuise-la-Motte vaut cinq à six fois moins que son jumeau à Arradon. Pourtant, ce sont des personnes ayant des patrimoines identiques qui les ont achetés.Un jour, j'ai discuté avec la veuve d'un paludier, qui recevait une pension de réversion de 800 euros après la mort de son mari, mais qui s'est retrouvée mécaniquement, parce qu'elle vivait à l'île de Ré, à la tête d'une fortune de 5 millions d'euros."
+            "extrait": "Je ne me sens pas autorisé aujourd'hui à déposer un tel amendement, car c'est un débat de société qui devra être abordé au moment de la présidentielle. Je suis donc gêné que nous ayons ce débat sur l'ISF dans ce contexte."
           }
         }
       ],
       "erratum": null,
-      "empreinte": "832088c1c7af433f5ea39953903e42d3accbf63411c9daa3fa8942d374d06bbf"
+      "empreinte": "16556a702ef4fe9bd80514e60955fe7fff73acfbfe0829376e834731c4280173"
     },
     {
       "id": "T02",
@@ -229,7 +235,7 @@
       "lignes": [
         "Lors d'une FIV, les embryons pourraient être examinés avant d'être implantés.",
         "On repérerait ceux qui ont un nombre anormal de chromosomes.",
-        "Il serait réservé à des cas précis, par exemple après des fausses couches à répétition."
+        "L'examen serait réservé à des cas précis, par exemple après des fausses couches répétées."
       ],
       "tension": "P",
       "sens": 1,
@@ -325,7 +331,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "5b54ff9f951f08b9d2006df480ec62f5175e2eb5c0be06a6c40d1020233e0a31"
+      "empreinte": "6c42a152a8745e0402662321691870807c536188968d8842c3cc2964a31ee4a0"
     },
     {
       "id": "T03",
@@ -335,7 +341,7 @@
       "lignes": [
         "L'espace Schengen permet de passer d'un pays européen à l'autre sans contrôle.",
         "Le texte demande de le refonder avec deux frontières : l'Europe, puis chaque pays.",
-        "Chaque pays pourrait contrôler à sa frontière les voyageurs qui ne sont pas européens."
+        "Chaque pays contrôlerait à sa frontière les voyageurs qui ne sont pas européens."
       ],
       "tension": "SO",
       "sens": 0,
@@ -409,7 +415,7 @@
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N014",
             "date": "2026-10-08",
-            "extrait": "En 1985, à Schengen, des États qui s'étaient fait la guerre ont décidé de se faire confiance. Supprimer les contrôles entre eux ne revenait pas à abandonner leur souveraineté : c'était un acte de confiance, adossé à une frontière extérieure commune.Quarante ans plus tard, vous proposez de remplacer cette confiance par un guichet."
+            "extrait": "En 1985, à Schengen, des États qui s'étaient fait la guerre ont décidé de se faire confiance. Supprimer les contrôles entre eux ne revenait pas à abandonner leur souveraineté : c'était un acte de confiance, adossé à une frontière extérieure commune. Quarante ans plus tard, vous proposez de remplacer cette confiance par un guichet."
           }
         },
         {
@@ -431,7 +437,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "6ebaf15135a79ffb7aae2c3ba856c438998ae2c3de69c613f3d59b214b9c40db"
+      "empreinte": "76c59dc02d76b9425693eb6eb23f3e644186a3aed27b5e2213cb3add2219399f"
     },
     {
       "id": "T04",
@@ -649,12 +655,12 @@
       "titre": "Supprimer l'interdiction d'affaiblir le chiffrement",
       "lignes": [
         "On ne pourrait obliger aucun service de chiffrement à affaiblir la protection des données.",
-        "Une messagerie ne pourrait donc pas être obligée d'ouvrir un accès caché aux messages.",
+        "Ni clé maîtresse, ni autre moyen d'accéder aux données sans l'accord de leur propriétaire.",
         "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
       ],
       "tension": "S",
       "sens": 0,
-      "commission": "commission spéciale sur la cybersécurité",
+      "commission": "commission spéciale chargée d'examiner le projet de loi relatif à la résilience des infrastructures critiques et au renforcement de la cybersécurité",
       "auteur": {
         "type": "gouvernement",
         "depot": "2026-10-03"
@@ -743,7 +749,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "de501571e6d9963149166d311b77ef5167c98c55c91fdb64049ee8121f30ba6e"
+      "empreinte": "dff0696a50ceb0982516d9b4bcab8aec7ca39e94522732c86ca6c27f69b7855a"
     },
     {
       "id": "T07",
@@ -752,7 +758,7 @@
       "titre": "Supprimer le retour du délit de séjour irrégulier",
       "lignes": [
         "Rester en France sans titre de séjour redeviendrait un délit, comme avant 2012.",
-        "Ce délit serait puni de 3 750 euros d'amende et de trois ans d'interdiction du territoire.",
+        "Amende de 3 750 euros ; le juge pourrait y ajouter trois ans d'interdiction du territoire.",
         "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
       ],
       "tension": "SO",
@@ -770,7 +776,7 @@
         "issue": "adopte",
         "etape": "aucune",
         "date": "2025-10-30",
-        "suite": null,
+        "suite": "texte_retire",
         "rejetDeProcedure": false
       },
       "scrutin": {
@@ -799,18 +805,18 @@
         {
           "id": "r2",
           "cote": "pour",
-          "pole": "aucun",
-          "texte": "Quand ce délit existait, moins d'une personne mise en cause sur cent était condamnée.",
+          "pole": 1,
+          "texte": "Ce sont des êtres humains, qui ont risqué leur vie parce qu'ils croyaient en la France.",
           "depute": {
-            "nom": "Thomas Cazenave",
+            "nom": "Richard Ramos",
             "feminin": false,
-            "groupe": "Ensemble pour la République",
+            "groupe": "Les Démocrates",
             "elision": "de"
           },
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N022",
             "date": "2025-10-30",
-            "extrait": "Un seul chiffre suffit à le démontrer : en 2009, sur 100 000 mises en cause pour séjour irrégulier, seules 597 condamnations ont été prononcées, soit moins de 1 %."
+            "extrait": "Vous n'arrêtez pas de parler des électeurs, madame la rapporteure, pour essayer de flatter ceux qui pourraient vous amener au pouvoir. Mais nous, nous parlons ici d'êtres humains (Applaudissements sur plusieurs bancs des groupes Dem, EPR, SOC, EcoS et GDR), d'hommes et de femmes qui ont risqué leur vie parce qu'ils pensaient que la France était un grand pays !"
           }
         },
         {
@@ -833,10 +839,10 @@
         {
           "id": "r4",
           "cote": "contre",
-          "pole": "aucun",
-          "texte": "Prononcée comme une peine, l'interdiction du territoire s'appliquerait dix ans, sans réexamen.",
+          "pole": 0,
+          "texte": "Qui s'installe dans notre pays sans y être autorisé doit savoir que c'est un délit : il faut le dire.",
           "depute": {
-            "nom": "Sylvie Josserand",
+            "nom": "Marine Le Pen",
             "feminin": true,
             "groupe": "Rassemblement National",
             "elision": "de"
@@ -844,21 +850,21 @@
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N022",
             "date": "2025-10-30",
-            "extrait": "Qui plus est, lors de l'interpellation d'un étranger, sa situation est réexaminée. Au contraire, une interdiction du territoire français (ITF) est une peine : inscrite au casier judiciaire, elle est exécutoire et le reste jusqu'à sa prescription, au bout de dix ans, ce qui dispense de quelque réexamen que ce soit."
+            "extrait": "La première, c'est qu'il faut rétablir une cohérence entre la volonté populaire, dont je vous rappelle tout de même qu'elle est le fondement de la démocratie, et la loi. La volonté du peuple, c'est que ceux qui s'invitent chez nous, dans notre maison nationale, ceux qui squattent, en quelque sorte – on peut faire le parallèle –, soient bien conscients qu'ils commettent alors un délit. Et pour que ce soit entendu et compris, il faut d'abord que ce soit dit."
           }
         }
       ],
       "erratum": null,
-      "empreinte": "405256cc99739af920e9a35510ac2fb6dde5f76baa99b0f88758e4377d3e1475"
+      "empreinte": "4958829106f80546c8a8dac5c9e283ae85ed8de8f049406e17b6fb1e286963bc"
     },
     {
       "id": "T08",
       "role": "jour",
       "rang": 5,
-      "titre": "Supprimer le droit à l'aide à mourir",
+      "titre": "Supprimer la création d'un droit à l'aide à mourir",
       "lignes": [
         "La loi créerait un droit à l'aide à mourir pour certains malades incurables.",
-        "Sous conditions, un malade pourrait prendre un produit mortel, ou se le faire administrer.",
+        "Le malade prendrait un produit mortel ; s'il ne le peut pas, un soignant le lui donnerait.",
         "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
       ],
       "tension": "T",
@@ -866,9 +872,9 @@
       "commission": "commission des affaires sociales",
       "auteur": {
         "type": "depute",
-        "nom": "Christophe Bentz",
+        "nom": "Patrick Hetzel",
         "feminin": false,
-        "groupe": "Rassemblement National",
+        "groupe": "Droite Républicaine",
         "depot": "2026-06-11"
       },
       "vote": {
@@ -905,18 +911,18 @@
         {
           "id": "r2",
           "cote": "pour",
-          "pole": "aucun",
-          "texte": "Sans soins palliatifs partout, le malade n'aurait pas de vrai choix.",
+          "pole": 0,
+          "texte": "Donner la mort, même à la demande du malade, n'est pas un soin : la médecine ne doit pas servir à cela.",
           "depute": {
-            "nom": "Hanane Mansouri",
+            "nom": "Lisette Pollet",
             "feminin": true,
-            "groupe": "Union des droites pour la République",
-            "elision": "d'"
+            "groupe": "Rassemblement National",
+            "elision": "de"
           },
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
             "date": "2026-06-22",
-            "extrait": "pour qu'il y ait une liberté de choix, il faut qu'il y ait des choix, et pour qu'il y ait des choix, il faut qu'il ait des options. Deux options donc : les soins palliatifs ou l'euthanasie. (M. le rapporteur général, Mme Brigitte Liso, rapporteure, et Mme Danielle Simonnet protestent.)Vous considérez donc que les personnes ont de manière égalitaire le choix entre les soins palliatifs et l'euthanasie, alors même qu'on aura accès à l'euthanasie partout sur le territoire français, mais pas aux soins palliatifs."
+            "extrait": "Donner la mort, même à la demande de celui qui souffre, n'est pas un acte de soin. Les mots ont un sens, le droit aussi. Depuis la loi Claeys-Leonetti, notre pays a fait le choix d'accompagner, de soulager et de ne jamais abandonner. Ce choix permet de répondre à la souffrance sans jamais franchir l'interdit de donner la mort. C'est pourquoi je vous propose de supprimer cet article, qui institue ce que le texte appelle une aide à mourir. La médecine ne doit pas devenir l'instrument de la mort."
           }
         },
         {
@@ -939,7 +945,7 @@
         {
           "id": "r4",
           "cote": "contre",
-          "pole": "aucun",
+          "pole": 1,
           "texte": "Aujourd'hui, seuls ceux qui en ont les moyens peuvent aller mourir en Suisse ou en Belgique.",
           "depute": {
             "nom": "Mathilde Feld",
@@ -955,7 +961,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "8a38aa3603d7b82f2c9e0ca50cc9359ef1ef64a0cd27f21d2615bd845a6c3466"
+      "empreinte": "9049a0841b07099596fb139846febadeeb6d407f558a906e255dd24b921fa451"
     },
     {
       "id": "T09",
@@ -1026,7 +1032,7 @@
           "id": "r3",
           "cote": "contre",
           "pole": 0,
-          "texte": "Il faut construire massivement des HLM pour les plus modestes et maîtriser les loyers.",
+          "texte": "Sans cette interdiction, des locataires resteront dans des logements indécents, loués au prix fort.",
           "depute": {
             "nom": "Stéphane Peu",
             "feminin": false,
@@ -1036,7 +1042,7 @@
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N073",
             "date": "2026-11-24",
-            "extrait": "Construire massivement des logements HLM accessibles aux plus modestes, maîtriser les loyers, aider les primo-accédants, soutenir la rénovation et garantir effectivement le droit de chacun à un logement digne : voilà les exigences que nous avons défendues au cours des débats."
+            "extrait": "L'adoption de l'amendement du Rassemblement national supprimant l'interdiction progressive de la mise en location des passoires thermiques le montre bien. Le RN propose de condamner les locataires à demeurer dans des logements indécents, loués au prix fort, au détriment de leur santé et de celle de leurs enfants, et une partie de votre majorité lui apporte son soutien !"
           }
         },
         {
@@ -1058,7 +1064,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "f0c6189fa354688e1f58e10d0a0d45ad84ed49e4dc572e1d47d2a5bf0510406e"
+      "empreinte": "f52eb36677c4039238abfe4cb2d21616d41aa9fa05771ce07da3cf53448dc48c"
     },
     {
       "id": "T10",
@@ -1173,7 +1179,7 @@
       "titre": "Supprimer la rétention des terroristes après leur peine",
       "lignes": [
         "Un condamné pour terrorisme jugé encore dangereux pourrait rester enfermé après sa peine.",
-        "Il faudrait une peine de plus de quinze ans, un trouble grave et une idéologie tenace.",
+        "Il faudrait une peine de quinze ans ou plus, un trouble grave et une idéologie tenace.",
         "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
       ],
       "tension": "S",
@@ -1231,7 +1237,7 @@
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N205",
             "date": "2026-04-15",
-            "extrait": "Que se passe-t-il donc pendant tout ce temps-là, pour qu'à la fin de l'histoire, la seule réponse soit la poursuite de l'enfermement hors de tout jugement en cour d'assises, donc sans débat contradictoire ?"
+            "extrait": "Mais nous, sommes-nous capables de créer les conditions de la réinsertion, après quinze ans de prison ? C'est long, quinze ans ; c'est beaucoup de jours, beaucoup de mois ! Que se passe-t-il donc pendant tout ce temps-là, pour qu'à la fin de l'histoire, la seule réponse soit la poursuite de l'enfermement hors de tout jugement en cour d'assises, donc sans débat contradictoire ?"
           }
         },
         {
@@ -1270,7 +1276,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "fd98174b5032637f84a15fdc210256dd6645d85f0500e689fb5e529b835362e3"
+      "empreinte": "8c122bff17080b5d6d97d85be3f5218ae052a199b7723b1c9982804e83d0e830"
     },
     {
       "id": "T12",
@@ -1280,7 +1286,7 @@
       "lignes": [
         "Se garer à l'hôpital public deviendrait gratuit pour patients, visiteurs et personnel.",
         "L'État paierait aux hôpitaux ce que ces parkings leur coûtent.",
-        "Confier un nouveau parking d'hôpital à une société privée serait interdit."
+        "Aucun contrat avec une société privée ne pourrait être signé ni renouvelé pour les gérer."
       ],
       "tension": "EP",
       "sens": 0,
@@ -1376,7 +1382,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "26e8b5ed2356183e68331545a2156f943301987b7c2e2faa1f7a574783d6e1c3"
+      "empreinte": "558399a79dc89fe6b992c9a4b18ec7de873b5cea1573400eb01e2d95274954be"
     },
     {
       "id": "T13",
@@ -1385,7 +1391,7 @@
       "titre": "Supprimer l'encadrement des coupes rases en forêt",
       "lignes": [
         "La coupe rase, qui abat d'un coup tous les arbres d'une parcelle, serait plus encadrée.",
-        "La loi la définirait et fixerait des limites à ces coupes dans les forêts.",
+        "Elle serait interdite près des cours d'eau et sur forte pente, ou soumise à autorisation.",
         "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
       ],
       "tension": "P",
@@ -1482,7 +1488,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "033b1e0cb6d710ff22bcb333aac07927725f0be7b89775d0eb023e773b450f78"
+      "empreinte": "a9dce7058e908f268aa47816440f5e145547b564d458744890020cf88d56ef14"
     },
     {
       "id": "T14",
@@ -1594,107 +1600,107 @@
       "id": "T15",
       "role": "jour",
       "rang": 12,
-      "titre": "Taxer les superdividendes des grandes entreprises",
+      "titre": "Inscrire le consentement dans la définition du viol",
       "lignes": [
-        "Une taxe viserait les entreprises de plus d'un milliard d'euros de chiffre d'affaires.",
-        "Elle s'appliquerait quand leurs dividendes dépassent de 20 % leur moyenne sur cinq ans.",
-        "Ce surplus serait taxé à 5 % ; les dividendes sont les bénéfices versés aux actionnaires."
+        "Le viol est aujourd'hui défini par la violence, la contrainte, la menace ou la surprise.",
+        "Tout acte sexuel sans consentement deviendrait une agression sexuelle ou un viol.",
+        "Le consentement devrait être libre et éclairé ; le silence ne vaudrait pas accord."
       ],
-      "tension": "EM",
-      "sens": 0,
-      "commission": "commission des finances",
+      "tension": "T",
+      "sens": 1,
+      "commission": "commission des lois",
       "auteur": {
         "type": "depute",
-        "nom": "Nicolas Sansu",
-        "feminin": false,
-        "groupe": "Gauche Démocrate et Républicaine",
-        "depot": "2026-10-10"
+        "nom": "Marie-Charlotte Garin",
+        "feminin": true,
+        "groupe": "Écologiste et Social",
+        "depot": "2025-01-21"
       },
       "vote": {
-        "objet": "amendement",
+        "objet": "texte",
         "issue": "adopte",
         "etape": "navette",
-        "date": "2026-10-30",
+        "date": "2025-10-23",
         "suite": null,
         "rejetDeProcedure": false
       },
       "scrutin": {
         "legislature": 17,
-        "numero": 9341
+        "numero": 3061
       },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/9341",
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3061",
       "raisons": [
         {
           "id": "r1",
           "cote": "pour",
-          "pole": 0,
-          "texte": "92 % des dividendes vont à 1 % des actionnaires : ce ne sont pas les petits épargnants.",
+          "pole": 1,
+          "texte": "Le droit pénal évolue avec la société : il aura fallu des siècles pour y inscrire le consentement.",
           "depute": {
-            "nom": "Nicolas Sansu",
-            "feminin": false,
-            "groupe": "Gauche Démocrate et Républicaine",
+            "nom": "Lise Magnier",
+            "feminin": true,
+            "groupe": "Horizons & Indépendants",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N047",
-            "date": "2026-10-30",
-            "extrait": "Souvent, certains collègues du bloc central nous expliquent qu'avec nos propositions, les petits actionnaires vont être défavorisés. Je rappelle que 92 % de la totalité du versement des dividendes concerne 1 % des personnes qui possèdent des actions."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
+            "date": "2025-10-23",
+            "extrait": "Depuis toujours, notre droit pénal évolue avec les époques, les évolutions de la société et les affaires judiciaires. La proposition de loi modifiant la définition pénale du viol et des agressions sexuelles que nous examinons est l'un de ces textes qui marquent une époque et qui apportent une contribution cruciale à notre société. Il aura fallu plusieurs décennies, plus exactement plusieurs siècles, pour que nous admettions le principe du consentement."
           }
         },
         {
           "id": "r2",
           "cote": "pour",
           "pole": "aucun",
-          "texte": "L'argent laissé aux entreprises n'est allé ni à l'investissement ni à l'emploi, mais aux dividendes.",
+          "texte": "Aujourd'hui, 73 % des plaintes pour viol sont classées sans suite, faute de preuves matérielles.",
           "depute": {
-            "nom": "Éric Coquerel",
-            "feminin": false,
-            "groupe": "La France insoumise - Nouveau Front Populaire",
+            "nom": "Émilie Bonnivard",
+            "feminin": true,
+            "groupe": "Droite Républicaine",
             "elision": "d'"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N047",
-            "date": "2026-10-30",
-            "extrait": "Que s'est-il passé ? Où est parti cet argent que vous avez favorisé ? Il n'est pas parti dans la productivité, elle a baissé. Il n'est pas parti dans l'investissement, il est en berne. Il n'est pas parti dans l'emploi, contrairement à ce que vous dites, puisque le chômage est en train de remonter à vue de nez après que les statistiques du chômage ont été largement déformées. Il est parti dans les dividendes, c'est-à-dire dans la part non investie et non productive du capital, pour laquelle nous sommes effectivement champions d'Europe et vice-champions du monde."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
+            "date": "2025-10-23",
+            "extrait": "Par ailleurs, même quand une plainte est déposée, les viols font l'objet d'une forme d'impunité persistante liée à la rédaction actuelle du code pénal. Ainsi, 73 % des plaintes sont classées sans suite faute de preuves ou d'éléments matériels, et les condamnations restent rares. En 2021, 168 000 viols ou tentatives de viol ont été enregistrés en France, mais seules 10 000 plaintes ont abouti à une condamnation. Huit victimes sur dix ne portent pas plainte, par peur que leur témoignage ne soit pas pris au sérieux ou que la justice ne donne pas suite."
           }
         },
         {
           "id": "r3",
           "cote": "contre",
-          "pole": 1,
-          "texte": "Dès qu'on crée un euro de valeur, l'impôt en prend la moitié : il faut d'abord plus d'activité.",
+          "pole": 0,
+          "texte": "Sous couvert de protéger les femmes, ce texte bouleverse un équilibre vieux de plusieurs siècles.",
           "depute": {
-            "nom": "Paul Midy",
-            "feminin": false,
-            "groupe": "Ensemble pour la République",
+            "nom": "Sophie Blanc",
+            "feminin": true,
+            "groupe": "Rassemblement National",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N047",
-            "date": "2026-10-30",
-            "extrait": "Dès que vous créez 1 euro de valeur, il en est prélevé 50 % en impôt, lequel est redistribué au bénéfice des 70 % de Français qui sont bénéficiaires nets du système. Ce système de redistribution, il marche bien, c'est le plus puissant au monde. Ce qui ne marche pas suffisamment, c'est la création d'activité. Je ne sais pas si vous avez déjà essayé de faire un marathon sans respirer, mais c'est plus dur ! Quand on respire bien, on va beaucoup plus loin. Il faut augmenter le niveau d'activité dans notre pays pour faire marcher le système."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
+            "date": "2025-10-23",
+            "extrait": "Nous voilà réunis pour adopter une réforme qui prétend protéger les femmes, mais qui risque en réalité de leur nuire et, plus largement, de porter atteinte à l'équilibre social. (Exclamations sur plusieurs bancs des groupes LFI-NFP et EcoS.) Derrière le vernis moral et les slogans faciles, cette proposition de loi bouleverse un équilibre vieux de plusieurs siècles."
           }
         },
         {
           "id": "r4",
           "cote": "contre",
           "pole": "aucun",
-          "texte": "Une entreprise qui verse toujours beaucoup de dividendes n'aurait jamais de « superdividendes » à payer.",
+          "texte": "L'accusé devrait prouver qu'il avait l'accord de l'autre : c'est inverser la charge de la preuve.",
           "depute": {
-            "nom": "Philippe Juvin",
-            "feminin": false,
-            "groupe": "Droite Républicaine",
+            "nom": "Sophie Ricourt Vaginay",
+            "feminin": true,
+            "groupe": "Union des droites pour la République",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N047",
-            "date": "2026-10-30",
-            "extrait": "Selon moi, une telle mesure comporte un biais : il suffirait qu'une entreprise verse beaucoup de dividendes en permanence, de manière régulière, pour qu'il n'y ait jamais de superdividendes. La mesure serait donc inopérante, sans parler du problème de la directive « mère-fille »."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
+            "date": "2025-10-23",
+            "extrait": "Derrière ce glissement s'en cache un autre, plus profond encore : celui de l'inversion de la charge de la preuve. Depuis toujours dans notre droit, c'est à l'accusation de démontrer la culpabilité, jamais à l'accusé de prouver son innocence. Or, en fondant le viol uniquement sur le non-consentement, sans exigence de preuve matérielle, on place l'accusé dans une position impossible : devoir démontrer qu'il avait l'accord de la victime. Mais comment prouver un consentement ? Par un mot ? Un geste ? Une intention ? C'est juridiquement intenable et moralement dangereux."
           }
         }
       ],
       "erratum": null,
-      "empreinte": "5234c862a8c1d83f3d648889250e21060ef39dffc9b78f2a6c4cbd0f12f4acca"
+      "empreinte": "4110f5e48d875c4c548834a82b3c53430af705247fc781020439be64d8e862bf"
     },
     {
       "id": "T16",
@@ -1751,7 +1757,7 @@
           "id": "r2",
           "cote": "pour",
           "pole": 1,
-          "texte": "C'est à la négociation salariale, entre syndicats et direction, d'attribuer leur part aux journalistes.",
+          "texte": "Dans les rédactions, la part des journalistes se décide lors de la négociation entre syndicats et direction.",
           "depute": {
             "nom": "Philippe Ballard",
             "feminin": false,
@@ -1778,7 +1784,7 @@
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N181",
             "date": "2026-03-26",
-            "extrait": "Autrement dit, il n'y aurait plus aucun plancher garanti dans la loi – sous prétexte de souplesse.Cela revient à laisser chaque rédaction négocier seule, dans un rapport de force que l'on sait défavorable. La vérité, c'est que ces négociations ne sont pas équilibrées : ce sont des journalistes précaires face à des groupes puissants, eux-mêmes dépendants de plateformes comme Google ou Meta qui captent toute la valeur."
+            "extrait": "Autrement dit, il n'y aurait plus aucun plancher garanti dans la loi – sous prétexte de souplesse. Cela revient à laisser chaque rédaction négocier seule, dans un rapport de force que l'on sait défavorable. La vérité, c'est que ces négociations ne sont pas équilibrées : ce sont des journalistes précaires face à des groupes puissants, eux-mêmes dépendants de plateformes comme Google ou Meta qui captent toute la valeur."
           }
         },
         {
@@ -1800,7 +1806,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "007ec632451c420b500101e4aa57c4f43ff9b5415a0844f74f8de944bc49c569"
+      "empreinte": "9dc921e453f244952e9ce728881de0db8db60385618b5e290dbca66135647fd0"
     },
     {
       "id": "T17",
@@ -1914,9 +1920,9 @@
       "rang": 15,
       "titre": "Priorité à la production française dans les achats publics",
       "lignes": [
-        "Chaque année, État, collectivités et hôpitaux achètent pour 400 milliards d'euros.",
-        "Le texte demande de donner dans ces achats une priorité à ce qui est produit en France.",
-        "Le choix tiendrait compte des emplois, des usines et des savoir-faire situés en France."
+        "Chaque année, les achats publics représentent près de 400 milliards d'euros.",
+        "Le texte demande d'autoriser les acheteurs publics à préférer les offres faites en France.",
+        "Ils pourraient tenir compte des emplois, de la production et de l'innovation en France."
       ],
       "tension": "SO",
       "sens": 0,
@@ -1956,7 +1962,7 @@
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N013",
             "date": "2026-10-08",
-            "extrait": "Ce critère offre une nouvelle liberté : celle de prendre en compte les emplois, la production et les savoir-faire situés en France ; celle de payer, parfois plus cher, une production 100 % française. En bref, il offre la liberté de consommer en priorité français.Il enclenche ainsi un cercle vertueux : pour les PME, ce sont des emplois à la clé ; dans nos lycées professionnels, ce sont des apprentis."
+            "extrait": "Ce critère offre une nouvelle liberté : celle de prendre en compte les emplois, la production et les savoir-faire situés en France ; celle de payer, parfois plus cher, une production 100 % française. En bref, il offre la liberté de consommer en priorité français. Il enclenche ainsi un cercle vertueux : pour les PME, ce sont des emplois à la clé ; dans nos lycées professionnels, ce sont des apprentis."
           }
         },
         {
@@ -2012,113 +2018,113 @@
         }
       ],
       "erratum": null,
-      "empreinte": "312dea634bbed53cf1f25aecf10f10e867ad88b1313d06fdc0202807f2a1788b"
+      "empreinte": "c884e788ae315de16c5661bdef04386692be2cd1852989faef4878d70d29c422"
     },
     {
       "id": "T19",
       "role": "jour",
       "rang": 16,
-      "titre": "Convertir des jours de RTT en salaire jusqu'en 2029",
+      "titre": "Débloquer jusqu'à 7 500 euros d'épargne salariale",
       "lignes": [
-        "Depuis 2022, un salarié peut, si son employeur l'accepte, se faire payer des jours de RTT.",
-        "Ces jours sont payés plus cher et bénéficient du régime fiscal des heures supplémentaires.",
-        "Ce droit prend fin en 2026 : il serait prolongé de trois ans, jusqu'à fin 2029."
+        "Les primes d'intéressement et de participation sont placées sur une épargne bloquée.",
+        "Pendant un an, chaque salarié pourrait en retirer une fois jusqu'à 7 500 euros.",
+        "Un parent pourrait aussi la débloquer dès son premier enfant, et non plus au troisième."
       ],
       "tension": "EM",
       "sens": 1,
-      "commission": "commission des finances",
+      "commission": "commission des affaires sociales",
       "auteur": {
-        "type": "depute",
-        "nom": "Félicie Gérard",
-        "feminin": true,
-        "groupe": "Horizons & Indépendants",
-        "depot": "2026-10-07"
+        "type": "senateur",
+        "nom": "Olivier Rietmann",
+        "feminin": false,
+        "groupe": "Les Républicains",
+        "depot": "2026-01-29"
       },
       "vote": {
-        "objet": "amendement",
+        "objet": "texte",
         "issue": "adopte",
         "etape": "navette",
-        "date": "2026-10-16",
+        "date": "2026-12-15",
         "suite": null,
         "rejetDeProcedure": false
       },
       "scrutin": {
         "legislature": 17,
-        "numero": 8811
+        "numero": 10429
       },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/8811",
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/10429",
       "raisons": [
         {
           "id": "r1",
           "cote": "pour",
           "pole": 1,
-          "texte": "Qui le souhaite doit pouvoir gagner davantage en travaillant davantage.",
+          "texte": "Cette épargne n'est pas un cadeau : c'est le fruit de leur travail, il est juste qu'ils en disposent.",
           "depute": {
-            "nom": "Félicie Gérard",
+            "nom": "Valérie Létard",
             "feminin": true,
-            "groupe": "Horizons & Indépendants",
+            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N027",
-            "date": "2026-10-16",
-            "extrait": "Il vise à ce que les salariés qui le souhaitent puissent convertir des jours de RTT en salaire, avec l'accord de leur employeur, jusqu'au 31 décembre 2029. La rémunération de ces journées est majorée et elles bénéficient d'un régime fiscal et social adapté. Il s'agit de préserver la possibilité de gagner davantage en travaillant davantage."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
+            "date": "2026-12-15",
+            "extrait": "L'épargne salariale – vous l'avez dit, chère collègue Louise Morel – n'est pas un cadeau ; c'est le fruit du travail des salariés et il est légitime qu'ils puissent en disposer plus librement."
           }
         },
         {
           "id": "r2",
           "cote": "pour",
           "pole": "aucun",
-          "texte": "Le prix des carburants étouffe ceux qui travaillent, surtout à la campagne : cela leur donnerait de l'air.",
+          "texte": "Les dépenses d'un enfant ne commencent pas au troisième : il faut pouvoir débloquer dès le premier.",
           "depute": {
-            "nom": "Corentin Le Fur",
-            "feminin": false,
-            "groupe": "Droite Républicaine",
-            "elision": "de"
+            "nom": "Isabelle Rauch",
+            "feminin": true,
+            "groupe": "Horizons & Indépendants",
+            "elision": "d'"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N027",
-            "date": "2026-10-16",
-            "extrait": "Le coût des carburants asphyxie le pouvoir d'achat de ceux qui travaillent et qui, singulièrement en zone rurale, sont obligés d'utiliser leur voiture pour se déplacer. Cette mesure concrète allégerait un peu cette contrainte, même si cela ne doit pas nous exonérer d'un débat fondamental, en 2027, sur la hausse des salaires nets, qui doit évidemment passer par une baisse des charges."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
+            "date": "2026-12-15",
+            "extrait": "Depuis un décret de 1987, un salarié qui devient parent ne peut débloquer par anticipation l'épargne qu'il a constituée grâce à la participation et à l'intéressement qu'à la naissance ou à l'adoption de son troisième enfant, comme si les dépenses qu'entraîne l'arrivée d'un enfant ne commençaient qu'au troisième."
           }
         },
         {
           "id": "r3",
           "cote": "contre",
           "pole": 0,
-          "texte": "Les moins payés devront sacrifier leurs congés pour obtenir le salaire décent qu'on leur refuse.",
+          "texte": "Seuls les salariés des grandes entreprises, surtout les cadres, y ont droit : c'est un privilège.",
           "depute": {
-            "nom": "Tristan Lahais",
-            "feminin": false,
-            "groupe": "Écologiste et Social",
-            "elision": "de"
+            "nom": "Océane Godard",
+            "feminin": true,
+            "groupe": "Socialistes et apparentés",
+            "elision": "d'"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N027",
-            "date": "2026-10-16",
-            "extrait": "Ces mesures résument bien votre politique à l'égard de ceux qui gagnent le moins : plutôt que de favoriser l'augmentation des salaires, vous rognez progressivement les droits sociaux acquis en offrant la possibilité de les vendre contre une petite augmentation de revenu. Ainsi, ceux qui n'ont pas les moyens seront obligés de sacrifier leurs congés pour obtenir le salaire décent qu'on leur refuse par ailleurs."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
+            "date": "2026-12-15",
+            "extrait": "Posons-nous la question que tout législateur doit se poser : à qui profite cette règle ? Aux salariés des entreprises de plus de cinquante salariés, aux bénéficiaires d'un intéressement que l'entreprise a choisi ou non de verser. En réalité, essentiellement aux cadres et à ceux dont les rémunérations sont les plus élevées. Pas aux indépendants, ni aux agents publics, ni aux millions de salariés de TPE et de PME qui n'ont jamais vu la couleur d'un plan d'épargne salariale. Un droit offert uniquement aux mieux dotés n'est pas un droit : c'est un privilège."
           }
         },
         {
           "id": "r4",
           "cote": "contre",
           "pole": "aucun",
-          "texte": "On pousse à travailler plus faute de vrais salaires, et les recettes publiques y perdent.",
+          "texte": "Débloquer cette épargne ne crée pas un euro de pouvoir d'achat : on avance juste son usage.",
           "depute": {
-            "nom": "Éric Coquerel",
-            "feminin": false,
-            "groupe": "La France insoumise - Nouveau Front Populaire",
+            "nom": "Eva Sas",
+            "feminin": true,
+            "groupe": "Écologiste et Social",
             "elision": "d'"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N027",
-            "date": "2026-10-16",
-            "extrait": "J'ai dit tout le mal que je pensais de ces rafistolages liés aux heures supplémentaires, auxquelles on incite les salariés à recourir parce que leurs salaires sont insuffisants, au détriment des recettes de l'État."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
+            "date": "2026-12-15",
+            "extrait": "Le déblocage de l'épargne salariale est une vieille recette et un artifice ; il ne crée pas 1 euro de pouvoir d'achat et se contente d'avancer l'usage d'une épargne appartenant déjà aux salariés."
           }
         }
       ],
       "erratum": null,
-      "empreinte": "03b0161836b64814344e28534195f4e37887cda5841ee105678768456dfc082e"
+      "empreinte": "ac4b00e657defecc37e86cac1a2a81fdddd583026289899b0d873d9d0fe0912c"
     },
     {
       "id": "T20",
@@ -2127,12 +2133,12 @@
       "titre": "Supprimer la perpétuité pour le meurtre d'une prostituée",
       "lignes": [
         "Tuer une personne prostituée serait puni de la réclusion criminelle à perpétuité.",
-        "Il étendrait aussi à tous les viols aggravés la période où la peine ne peut être aménagée.",
+        "L'article étendrait aussi à tous les viols aggravés la période sans aménagement possible.",
         "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
       ],
       "tension": "S",
       "sens": 1,
-      "commission": "commission spéciale sur les violences sexuelles et sexistes",
+      "commission": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
       "auteur": {
         "type": "depute",
         "nom": "Gabrielle Cathala",
@@ -2174,18 +2180,18 @@
         {
           "id": "r2",
           "cote": "pour",
-          "pole": "aucun",
-          "texte": "Cet article ne préviendrait aucune violence et n'empêcherait aucune récidive.",
+          "pole": 1,
+          "texte": "Tout le monde est amendable : c'est là-dessus qu'il faut travailler, même si c'est difficile à dire.",
           "depute": {
-            "nom": "Gabrielle Cathala",
+            "nom": "Elsa Faucillon",
             "feminin": true,
-            "groupe": "La France insoumise - Nouveau Front Populaire",
-            "elision": "de"
+            "groupe": "Gauche Démocrate et Républicaine",
+            "elision": "d'"
           },
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N007",
             "date": "2026-10-05",
-            "extrait": "Cet article est le symbole des articles qui ne servent en rien à lutter contre les violences car ils ne servent ni à les prévenir ni à empêcher la récidive. Ce sont des articles inutiles."
+            "extrait": "Nous considérons que tout le monde est amendable. C'est là-dessus qu'il faut travailler ; c'est compliqué à faire et difficile à dire, mais c'est la condition pour que nous soyons la société évoluée que nous prétendons être."
           }
         },
         {
@@ -2208,7 +2214,7 @@
         {
           "id": "r4",
           "cote": "contre",
-          "pole": "aucun",
+          "pole": 0,
           "texte": "Supprimer l'article ferait tomber aussi des mesures consensuelles contre les viols aggravés.",
           "depute": {
             "nom": "David Taupiac",
@@ -2224,7 +2230,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "53f93413833c577a49bae9bc811c360b036d0e6e0b3824190be363cd562bdbc5"
+      "empreinte": "adec91ef261961df229eb5b53ca137bd64c9f9c9b897feacb2aa6bd6bd088219"
     },
     {
       "id": "T21",

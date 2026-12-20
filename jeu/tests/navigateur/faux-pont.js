@@ -12,26 +12,58 @@
 //   accord              l'accord d'iOS pour les messages : 'granted' | 'denied' | 'prompt'
 //   accordApresDemande  ce que rend la demande d'accord
 //   connexion           la feuille d'Apple : { issue: 'jeton', jetonIdentite } | { issue: 'annule' } | { issue: 'echec' }
+//   autorisation        la feuille d'Apple de « Tout effacer » : { issue: 'code', codeAutorisation } | { issue: 'annule' }
+//                       | { issue: 'echec' }
+//   google              la feuille du système : { issue: 'retour', adresseRetour } | { issue: 'annule' } | { issue: 'echec' }
+//   partage             la feuille de partage : 'partage' | 'annule' | 'echec' ; par défaut 'echec', comme sans feuille
+//                       native : l'écran passe alors à son repli (Web Share, puis la copie)
+//   adresseAuLancement  l'adresse qui a lancé l'application (un lien universel), ou null : comme dans l'application,
+//                       elle est gardée jusqu'à la première écoute de `App.appUrlOpen`, puis donnée une fois
 // Le test lit et agit par `globalThis.__fauxPont` : `appels` (« module.méthode », sans aucune valeur), `trousseau()`,
-// `emettre(module, evenement, donnees)` (un message touché, le retour au premier plan, un lien reçu).
+// `emettre(module, evenement, donnees)` (un message touché, le retour au premier plan, un lien reçu),
+// `regler(reglages)`, qui change en cours de test ce que rendront les feuilles, et `partages()`, les textes passés à la
+// feuille de partage (le message d'invitation, pour que le test le relise).
+// Comme ElenchosNatif.swift (travail 2-11) : la feuille du système refuse toute adresse qui n'est pas la page de Google
+// (`requete`) ; un lien reçu sans personne pour l'écouter est gardé (`retainUntilConsumed` du module du cycle de vie).
 
 (() => {
   /** @typedef {{ issue: 'jeton', jetonIdentite: string } | { issue: 'annule' } | { issue: 'echec' }} FeuilleApple */
-  /** @type {{ appareil: string, fabrication: number, jeton: string | null, accord: string, accordApresDemande: string, connexion: FeuilleApple }} */
+  /** @typedef {{ issue: 'code', codeAutorisation: string } | { issue: 'annule' } | { issue: 'echec' }} FeuilleAutorisation */
+  /** @typedef {{ issue: 'retour', adresseRetour: string } | { issue: 'annule' } | { issue: 'echec' }} FeuilleSysteme */
+  /** @type {{ appareil: string, fabrication: number, jeton: string | null, accord: string, accordApresDemande: string,
+   *   connexion: FeuilleApple, autorisation: FeuilleAutorisation, google: FeuilleSysteme, partage: string,
+   *   adresseAuLancement: string | null }} */
   const r = Object.assign({
     appareil: 'iphone', fabrication: 1, jeton: /** @type {string | null} */ (null), accord: 'prompt', accordApresDemande: 'granted',
     connexion: /** @type {FeuilleApple} */ ({ issue: 'annule' }),
+    autorisation: /** @type {FeuilleAutorisation} */ ({ issue: 'annule' }),
+    google: /** @type {FeuilleSysteme} */ ({ issue: 'annule' }),
+    partage: 'echec',
+    adresseAuLancement: /** @type {string | null} */ (null),
   }, /** @type {{ __fauxPontReglages?: object }} */ (globalThis).__fauxPontReglages ?? {});
 
   /** @type {string[]} */
   const appels = [];
+  /** @type {string[]} */
+  const partages = [];
   let trousseau = r.jeton;
   /** @type {Map<string, Set<(d: unknown) => void>>} */
   const ecoutes = new Map();
+  /** Les événements gardés jusqu'à leur première écoute, comme `retainUntilConsumed` de Capacitor. */
+  const GARDES = new Set(['App.appUrlOpen']);
+  /** @type {Map<string, unknown[]>} */
+  const gardes = new Map();
+  if (r.adresseAuLancement !== null) gardes.set('App.appUrlOpen', [{ url: r.adresseAuLancement }]);
 
   /** @param {string} module @param {string} evenement @param {unknown} donnees */
   function emettre(module, evenement, donnees) {
-    for (const f of ecoutes.get(`${module}.${evenement}`) ?? []) f(donnees);
+    const cle = `${module}.${evenement}`;
+    const l = ecoutes.get(cle);
+    if ((l === undefined || l.size === 0) && GARDES.has(cle)) {
+      gardes.set(cle, [...(gardes.get(cle) ?? []), donnees]);
+      return;
+    }
+    for (const f of l ?? []) f(donnees);
   }
 
   /** base64url sans remplissage. @param {Uint8Array} octets */
@@ -64,6 +96,24 @@
       if (r.connexion.issue === 'jeton') return { jetonIdentite: r.connexion.jetonIdentite };
       throw refus(r.connexion.issue);
     },
+    'ElenchosNatif.autorisationApple': async () => {
+      if (r.autorisation.issue === 'code') return { codeAutorisation: r.autorisation.codeAutorisation };
+      throw refus(r.autorisation.issue);
+    },
+    'ElenchosNatif.connexionGoogle': async (o) => {
+      const adresse = typeof o.adresse === 'string' ? o.adresse : '';
+      let page = null;
+      try { page = new URL(adresse); } catch { page = null; }
+      if (adresse.length > 4096 || page === null || page.protocol !== 'https:' || page.hostname !== 'accounts.google.com'
+        || page.username !== '' || page.password !== '' || page.port !== '' || adresse.includes('#')) throw refus('requete');
+      if (r.google.issue === 'retour') return { adresseRetour: r.google.adresseRetour };
+      throw refus(r.google.issue);
+    },
+    'ElenchosNatif.partager': async (o) => {
+      if (typeof o.texte !== 'string' || o.texte.length < 1 || o.texte.length > 4000) throw refus('requete');
+      if (r.partage === 'partage') { partages.push(o.texte); return {}; }
+      throw refus(r.partage);
+    },
     'PushNotifications.checkPermissions': async () => ({ receive: r.accord }),
     'PushNotifications.requestPermissions': async () => { r.accord = r.accordApresDemande; return { receive: r.accord }; },
     'PushNotifications.register': async () => {
@@ -84,14 +134,25 @@
     addListener(module, evenement, rappel) {
       const cle = `${module}.${evenement}`;
       const l = ecoutes.get(cle) ?? new Set();
+      const premiere = l.size === 0;
       l.add(rappel);
       ecoutes.set(cle, l);
+      // Comme le pont : une première écoute reçoit aussitôt, mais pas dans le même tour, ce qui avait été gardé.
+      const retenus = premiere ? gardes.get(cle) : undefined;
+      if (retenus !== undefined) {
+        gardes.delete(cle);
+        setTimeout(() => { for (const d of retenus) rappel(d); }, 0);
+      }
       return { remove: async () => { l.delete(rappel); } };
     },
   };
 
   Object.defineProperty(globalThis, 'Capacitor', { value: pont, configurable: false, writable: false });
   Object.defineProperty(globalThis, '__fauxPont', {
-    value: Object.freeze({ appels, trousseau: () => trousseau, emettre }), configurable: false, writable: false,
+    value: Object.freeze({
+      appels, trousseau: () => trousseau, emettre, partages: () => [...partages],
+      /** @param {Partial<typeof r>} reglages */
+      regler: (reglages) => { Object.assign(r, reglages); },
+    }), configurable: false, writable: false,
   });
 })();

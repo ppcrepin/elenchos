@@ -12,11 +12,11 @@
 //   demandé seulement après un toucher (2.13), puis le jeton d'appareil envoyé, et renvoyé à chaque ouverture.
 // Chaque écran a ses propres gestes, dans son module (ecrans/). Rien n'est gardé dans le téléphone, sauf le jeton de
 // session dans le trousseau (P-11) ; aucune trace écrite.
-// Place réservée (travail 2-11) : le lien universel reçu d'iOS (`appUrlOpen`) se lit avec `jetonDuLien` (ecran.js) et
-// se range dans `memoire.lien` ; l'écran « lien » le consomme.
+// Le lien universel reçu d'iOS (travail 2-11 ; `natif.surAdresseRecue`) se lit avec `jetonDuLien` (ecran.js) et se
+// range dans `memoire.lien` ; l'écran « lien » le consomme (2-2). Toute autre adresse est ignorée (CONTRAT.md, partie 4).
 
 import * as client from './client.js';
-import { butConnexion, choisirEcran } from './ecran.js';
+import { butConnexion, choisirEcran, jetonDuLien } from './ecran.js';
 import { charger, dessiner } from './ecrans.js';
 import * as natif from './natif.js';
 import { TEXTES } from './textes.js';
@@ -246,6 +246,19 @@ async function abonner(dire) {
 const gestes = { actualiser, rendre, appeler: client.appeler, choisirOnglet, connexionApple, recevoirMessage, messageErreur };
 
 // ---------------------------------------------------------------------------------------------------------------
+// Le lien d'invitation reçu d'iOS (CONTRAT.md, 2.2 et partie 4)
+
+/** Une adresse donnée par iOS : seul un lien `…/invitation#lien={jeton}` est retenu, par son jeton ; il remplace un
+ *  lien arrivé plus tôt et pas encore ouvert. Rien n'est gardé dans le téléphone. @param {string} adresse */
+function adresseRecue(adresse) {
+  const jeton = jetonDuLien(adresse);
+  if (jeton === null) return;
+  memoire.lien = jeton;
+  rendre();
+  void charger(vueEntiere(), gestes).then(rendre);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Le démarrage
 
 function montrerSecours() {
@@ -273,6 +286,7 @@ async function demarrer() {
   client.configurer({ serveur, fabrication: memoire.fabrication, jeton: await natif.lireJeton() });
   natif.surRetourPremierPlan(() => void actualiser());
   natif.surToucherMessage(() => void actualiser());
+  natif.surAdresseRecue(adresseRecue);
   window.addEventListener('online', () => void actualiser());
   window.addEventListener('offline', () => { memoire.reseau = 'hors_ligne'; rendre(); });
   await actualiser();

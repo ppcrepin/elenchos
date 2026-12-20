@@ -7,8 +7,8 @@
 // Les routes `/dev/` ne sont montées qu'en local (dev.ts).
 
 import { creerRoutesDev } from './dev.ts';
-import type { NomRoute, RouteServie, TableDesRoutes } from './routeur.ts';
-import { creerAujourdhui } from './routes/aujourdhui.ts';
+import { PasEncoreConstruit, type NomRoute, type RouteServie, type TableDesRoutes } from './routeur.ts';
+import { creerAujourdhui, type LireAujourdhui } from './routes/aujourdhui.ts';
 import { creerCercles } from './routes/cercles.ts';
 import type { DependancesRoutes } from './routes/commun.ts';
 import { creerCompte } from './routes/compte.ts';
@@ -47,11 +47,14 @@ export function assembler(tables: Readonly<Record<NomModule, object>>): TableDes
 }
 
 export function creerRoutes(d: DependancesRoutes): { table: TableDesRoutes; recu(corps: unknown, maintenant: Date): Promise<void> } {
+  // Les gestes de la journée rendent le nouvel Aujourd'hui (2-6 ; 2-5 de même) : l'assemblage, créé plus bas à partir
+  // de leurs parties, leur est passé par une référence tardive (ajout de 2-6).
+  let lireAujourdhui: LireAujourdhui = () => Promise.reject(new PasEncoreConstruit('Aujourd’hui'));
   const entree = creerEntree(d);
   const compte = creerCompte(d);
   const cercles = creerCercles(d);
-  const deviner = creerDeviner(d);
-  const repondre = creerRepondre(d);
+  const deviner = creerDeviner(d, { aujourdhui: (c, ctx) => lireAujourdhui(c, ctx) });
+  const repondre = creerRepondre(d, { aujourdhui: (c, ctx) => lireAujourdhui(c, ctx) });
   const revelation = creerRevelation(d);
   const moi = creerMoi(d);
   const reglages = creerReglages(d);
@@ -72,6 +75,7 @@ export function creerRoutes(d: DependancesRoutes): { table: TableDesRoutes; recu
     journee: cercles.journee,
     revoir: revelation.revoir,
   });
+  lireAujourdhui = aujourdhui.lireAujourdhui;
   const vu = creerVu(d, { ...cercles.vu, ...revelation.vu, ...moi.vu });
 
   const table = assembler({

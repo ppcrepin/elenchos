@@ -137,7 +137,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const bilan = await passerLeMenage(base.module('menage'), T, { ecrire: (l) => { lignes.push(l); } });
       const attendu: BilanMenage = {
         provisoires: 1, liens: 2, scores: 1, connexions: 1, codesRetour: 1, codesEmail: 1, sessions: 1, revelationsVues: 1,
-        reprises: 1, repondreOuvert: 1, comptesSemaine: 1, comptesTexte: 2, envois: 1, verrous: 1,
+        reprises: 1, repondreOuvert: 1, comptesSemaine: 1, comptesTexte: 2, envois: 1, verrous: 1, defis: 0,
       };
       assert.deepEqual(bilan, attendu);
       assert.deepEqual(lignes, [

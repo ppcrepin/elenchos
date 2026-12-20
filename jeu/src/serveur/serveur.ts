@@ -21,6 +21,7 @@ import { randomBytes } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type pg from 'pg';
 import type { CodeErreur, Horloge as HorlogeContrat, Reponse } from '../contrat.ts';
+import { CHEMIN_ASSOCIATION, fichierAssociation } from './association.ts';
 import type { Config } from './config.ts';
 import { fermetureDuJour, jourDeJeu, type Horloge } from './horloge.ts';
 import { ROUTES, typeErreur, type Detail, type Journal, type Route } from './journal.ts';
@@ -42,7 +43,7 @@ export const LIMITES = {
 };
 
 export type DependancesServeur = {
-  config: Pick<Config, 'enLigne' | 'protege' | 'adressePublique' | 'secretSession' | 'fabricationMinimale'>;
+  config: Pick<Config, 'enLigne' | 'protege' | 'adressePublique' | 'secretSession' | 'fabricationMinimale' | 'association'>;
   pools: { comptes: pg.Pool };
   horloge: Horloge;
   /** 1 en ligne ; plus en local, horloge accélérée (CONTRAT.md, partie 5). */
@@ -245,8 +246,15 @@ export function creerServeur(d: DependancesServeur): Server {
     // P-08 : on ne lit jamais ce qui suit « ? » ; une adresse /api/ qui en porte est refusée.
     const chemin = i >= 0 ? url.slice(0, i) : url;
     if (chemin.startsWith('/api/') || chemin.startsWith('/dev/')) return api(req, res, methode, chemin, i >= 0, suivi);
-    // Les navigations (la page publique, la confidentialité, l'invitation, le fichier d'association, le retour de
-    // Google : CONTRAT.md, 2.14) viennent aux étapes 2 et 4. D'ici là : introuvable, sans corps.
+    // Le fichier d'association des liens universels (travail 2-11 ; association.ts) : sans redirection, en JSON.
+    if (methode === 'GET' && chemin === CHEMIN_ASSOCIATION && config.association !== null) {
+      entetesCommuns(res, false);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(fichierAssociation(config.association));
+      return 'GET /.well-known/apple-app-site-association';
+    }
+    // Les autres navigations (la page publique, la confidentialité, l'invitation, le retour de Google : CONTRAT.md,
+    // 2.14) viennent aux étapes 2 et 4. D'ici là : introuvable, sans corps.
     entetesCommuns(res, false);
     res.writeHead(404);
     res.end();

@@ -61,10 +61,18 @@ export type Config = {
   apns: { idEquipe: string; idCle: string; clePrivee: KeyObject; idApplication: string; service: ServiceApns } | null;
   /** La révocation chez Apple à « Tout effacer » (étape 2 ; CONTRAT.md, 2.12). */
   revocation: { idEquipe: string; idCle: string; clePrivee: KeyObject; idApplication: string } | null;
+  /** Le fichier d'association des liens universels (étape 2, travail 2-11 ; association.ts) : l'équipe et
+   *  l'application seulement, qui ne sont pas des secrets. */
+  association: { idEquipe: string; idApplication: string } | null;
   /** Le plus petit numéro de fabrication de l'application accepté (CONTRAT.md, 1.7). 0 : tout est accepté. */
   fabricationMinimale: number;
   /** Étape 1 : le pseudo du compte du porteur, ouvert par sa première connexion Apple (CONTRAT.md, 2.5). */
   comptePorteur: { pseudo: string } | null;
+  /** « [Prénom Nom] » de la carte de consentement (N5, D-061 point 1) et de « Qui, durée, droits » (N6) : RESPONSABLE,
+   *  saisi par le porteur chez l'hébergeur, jamais écrit dans le dépôt (CONTRAT.md, 2.3 et 2.12). Étape 2, travail 2-2
+   *  (la carte, src/serveur/accord.ts) ; le prénom et le contact de N6 viennent avec `GET /api/droits` (2-9). Absent,
+   *  il n'est pas signalé ici : seule la carte en dépend (accord.ts le dit au démarrage). */
+  responsable: string | null;
   google: { idClient: string; secretClient: string } | null;
   /** AAAA-MM-JJ : aucune session ne dure au-delà (DECISIONS-TECHNIQUES 1.8 ; D-061, point 2). Exigée en ligne. */
   finDuTest: string | null;
@@ -218,6 +226,7 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
   const cleConnexion = cleApple('APPLE_ID_CLE_CONNEXION', 'APPLE_CLE_CONNEXION');
   const revocation: Config['revocation'] = idEquipe && idApplication && cleConnexion
     ? { idEquipe, idApplication, ...cleConnexion } : null;
+  const association: Config['association'] = idEquipe && idApplication ? { idEquipe, idApplication } : null;
 
   // La version minimale : un entier de 0 à 999 999 999. Absente ou illisible : signalée, et tout est accepté.
   let fabricationMinimale = 0;
@@ -231,6 +240,14 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
   if (cp !== null) {
     if (pseudoAcceptable(cp)) comptePorteur = { pseudo: cp };
     else signaler('COMPTE_PORTEUR');
+  }
+
+  // Le responsable de la carte (N5) : 1 à 80 caractères, sans caractère de contrôle ; illisible, il est signalé.
+  let responsable: string | null = null;
+  const resp = val('RESPONSABLE');
+  if (resp !== null) {
+    if ([...resp].length <= 80 && !/[\u0000-\u001f\u007f-\u009f<>]/.test(resp)) responsable = resp.normalize('NFC').replace(/\s+/g, ' ');
+    else signaler('RESPONSABLE');
   }
 
   let google: Config['google'] = null;
@@ -280,7 +297,7 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
   const preparation = resteEnPlace && CLES_DU_SERVEUR.every((nom) => val(nom) === null);
   return {
     enLigne, protege, port, adressePublique, version, urlBase, modeRoles, secretSession, cleReponses, cleIdentites, apple, apns,
-    revocation, fabricationMinimale, comptePorteur, google, finDuTest, local, manquants: [...new Set(manquants)],
+    revocation, association, fabricationMinimale, comptePorteur, responsable, google, finDuTest, local, manquants: [...new Set(manquants)],
     refuses: [...new Set(refuses)], peutDemarrer, preparation,
   };
 }

@@ -23,7 +23,9 @@
 //   texte, au lundi 18h qui suit leur semaine, quand la surprise de la semaine est figée dans les titres (Juridique ;
 //   arbitrage de l'équipe du 16 octobre 2026) ;
 // - les envois du message de plus de 7 jours (les totaux du jour sont déjà comptés, D-066, point 4) ;
-// - les verrous des joueurs distincts (apport_mesure) d'une période close.
+// - les verrous des joueurs distincts (apport_mesure) d'une période close ;
+// - le défi en cours d'un compte (migration 0007), 7 jours après la liaison de son lien, comme ce que le lien laisse
+//   lire (étape 2, travail 2-2).
 //
 // Ce qu'il ne fait pas : l'effacement après 12 mois d'inactivité (D-045, point 1 ; P-30) et la rotation du journal des
 // effacements (P-32), sans objet pendant le test, où tout est effacé à la fin (D-061, point 2).
@@ -36,7 +38,7 @@ import { effacerJoueurs } from './effacement.ts';
 export type BilanMenage = {
   provisoires: number; liens: number; scores: number; connexions: number; codesRetour: number; codesEmail: number;
   sessions: number; revelationsVues: number; reprises: number; repondreOuvert: number; comptesSemaine: number;
-  comptesTexte: number; envois: number; verrous: number;
+  comptesTexte: number; envois: number; verrous: number; defis: number;
 };
 
 /** Le dimanche qui clôt la semaine d'un jour de jeu, en SQL (règle 12 : « semaine » = le dimanche qui la clôt). */
@@ -65,6 +67,9 @@ const ECHEANCES: [Exclude<keyof BilanMenage, 'provisoires'>, string][] = [
                      WHERE c.texte_id = t.texte_id AND fin_du_jour_de_jeu(${DIMANCHE('(c.jour + 1)')} + 1) <= instant_du_jeu()`],
   ['envois', `DELETE FROM envoi WHERE envoye_a <= instant_du_jeu() - interval '7 days'`],
   ['verrous', 'DELETE FROM apport_mesure WHERE fin_du_jour_de_jeu(periode) <= instant_du_jeu()'],
+  // Le défi d'un compte (règle 15) ne se lit que 7 jours après la liaison de son lien (migration 0002) : il part alors.
+  ['defis', `DELETE FROM defi_en_cours d USING invitation i
+              WHERE i.empreinte_jeton = d.empreinte_jeton AND i.lie_le <= instant_du_jeu() - interval '7 days'`],
 ];
 
 /** Le travail d'une passe, dans une transaction déjà ouverte, l'instant déjà déclaré. */

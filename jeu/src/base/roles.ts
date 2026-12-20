@@ -44,6 +44,8 @@ export const DROITS: Record<Module, DroitsModule> = {
       // Le miroir (1.11, migration 0006) : créé à 0 par l'entrée de l'invité, avancé par le créateur ; il s'efface avec
       // le score du défi, par la base (déclencheur), jamais par le jeu.
       miroir: ['SELECT', 'INSERT', 'UPDATE(faits, trouves)'],
+      // Le défi en cours (migration 0007, travail 2-2) : le sien seulement.
+      defi_en_cours: ['SELECT', 'INSERT', 'UPDATE(faits)', 'DELETE'],
       reponse: ['SELECT', 'INSERT'],
       manche: ['SELECT', 'INSERT', 'UPDATE(validee, cercle_regarde)'],
       carte: ['SELECT', 'INSERT', 'UPDATE(visage_membre_id, pourquoi, passee, videe_par_depart, verdict)'],
@@ -54,7 +56,9 @@ export const DROITS: Record<Module, DroitsModule> = {
       temperament: ['SELECT', 'INSERT', 'UPDATE(depuis)', 'DELETE'],
       portrait_dimanche: ['SELECT', 'INSERT', 'UPDATE(jour, nettes)'], // une ligne, remplacée chaque dimanche
       vu: ['SELECT', 'INSERT'],
-      repondre_ouvert: ['SELECT', 'INSERT'],
+      // La marque de l'écran Répondre ; « consommée » une fois (sa date devient celle de la fermeture du texte) par la
+      // durée de la raison ou par un refus après 18h, pour les compter une fois par joueur et par texte (2-6).
+      repondre_ouvert: ['SELECT', 'INSERT', 'UPDATE(ouvert_le)'],
       reprise_revelation: ['SELECT', 'INSERT', 'UPDATE(etape)'],
       // Le jeton d'appareil se remplace sans effacer la ligne, ni donc l'envoi du soir qui la verrouille (routes.ts).
       abonnement: ['SELECT', 'INSERT', 'UPDATE(jeton)', 'DELETE'],
@@ -65,6 +69,7 @@ export const DROITS: Record<Module, DroitsModule> = {
       ...FONCTIONS_DES_REGLES,
       'compter_reponse(text, boolean)', 'ajouter_compteur(text, date)', 'ajouter_histogramme(date, smallint)',
       'ajouter_mesure(date, text, bigint, bigint)', 'oublier_scores(uuid)', 'cloison_ont_repondu(text)',
+      'cloison_etat_lien(text)', // l'état d'un lien (migration 0007) : N12, N13, N15
     ],
   },
   comptes: {
@@ -93,7 +98,7 @@ export const DROITS: Record<Module, DroitsModule> = {
       calendrier: ['SELECT'],
       carte_accord: ['SELECT'],
       ...Object.fromEntries(['joueur', 'identite', 'session', 'connexion_en_cours', 'code_retour', 'code_email',
-        'consentement', 'cercle', 'membre', 'miroir', 'reponse', 'manche', 'carte', 'journee_cercle', 'compte_semaine',
+        'consentement', 'cercle', 'membre', 'miroir', 'defi_en_cours', 'reponse', 'manche', 'carte', 'journee_cercle', 'compte_semaine',
         'compte_texte_cercle', 'titre', 'temperament', 'portrait_dimanche', 'vu', 'repondre_ouvert',
         'reprise_revelation', 'abonnement', 'message_coupe', 'mesures_refusees', 'envoi', 'apport_mesure']
         .map((t) => [t, ['SELECT', 'DELETE']])),

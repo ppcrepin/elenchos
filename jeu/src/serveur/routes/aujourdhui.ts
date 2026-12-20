@@ -22,7 +22,7 @@ import type pg from 'pg';
 import type { Aujourdhui, EtapeDeviner, EtapeEnAttendant, EtapeRepondre, Repere } from '../../contrat.ts';
 import { partiesParis } from '../horloge.ts';
 import { jourEnMots } from '../phrases.ts';
-import { rien } from '../routeur.ts';
+import { PasEncoreConstruit, rien } from '../routeur.ts';
 import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import { estAConstruire, type DependancesRoutes } from './commun.ts';
 import type { PartieJournee } from './cercles.ts';
@@ -77,28 +77,37 @@ export function assemblerAujourdhui(m: {
   };
 }
 
-export function creerAujourdhui(d: DependancesRoutes, parties: PartiesAujourdhui): { table: TableDuModule<'aujourdhui'> } {
-  if (Object.values(parties).some(estAConstruire)) return { table: {} };
+/** Aujourd'hui, assemblé dans une transaction déjà ouverte au nom du joueur ; null s'il n'a aucun cercle. Les gestes de
+ *  la journée le rendent dans leur réponse (`ReponseFaite.aujourdhui`, 2-6 ; le nouvel `Aujourdhui` des gestes de
+ *  Deviner, 2-5). Tant qu'une partie manque, il lève `PasEncoreConstruit` : le geste répond `introuvable` et sa
+ *  transaction est annulée, comme la route (ajout de 2-6). */
+export type LireAujourdhui = (c: pg.PoolClient, ctx: ContexteAvecSession) => Promise<Aujourdhui | null>;
+
+export function creerAujourdhui(d: DependancesRoutes, parties: PartiesAujourdhui): { table: TableDuModule<'aujourdhui'>; lireAujourdhui: LireAujourdhui } {
+  const aConstruire = Object.values(parties).some(estAConstruire);
+  const lireAujourdhui: LireAujourdhui = async (c, ctx) => {
+    if (aConstruire) throw new PasEncoreConstruit('Aujourd’hui : une partie manque');
+    const n = (await c.query<{ n: number }>('SELECT count(*)::int AS n FROM membre WHERE joueur_id = $1', [ctx.session.joueur])).rows[0]?.n ?? 0;
+    if (n === 0) return null;
+    const deviner = await parties.deviner(c, ctx);
+    const repondre = await parties.repondre(c, ctx, deviner);
+    const enAttendant = deviner.etape === null && repondre === null ? await parties.enAttendant(c, ctx) : null;
+    return assemblerAujourdhui({
+      jour: jourAffiche(ctx.maintenant), deviner, repondre, enAttendant,
+      journee: await parties.journee(c, ctx), revoir: await parties.revoir(c, ctx),
+    });
+  };
+  if (aConstruire) return { table: {}, lireAujourdhui };
   const table: TableDuModule<'aujourdhui'> = {
     'GET /api/aujourdhui': {
       lire: rien,
       async traiter(ctx) {
         if (!avecSession(ctx)) return { erreur: 'non_connecte' };
         if (ctx.session.etat !== 'compte') return { erreur: 'etape_incorrecte' };
-        const r = await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
-          const n = (await c.query<{ n: number }>('SELECT count(*)::int AS n FROM membre WHERE joueur_id = $1', [ctx.session.joueur])).rows[0]?.n ?? 0;
-          if (n === 0) return null;
-          const deviner = await parties.deviner(c, ctx);
-          const repondre = await parties.repondre(c, ctx, deviner);
-          const enAttendant = deviner.etape === null && repondre === null ? await parties.enAttendant(c, ctx) : null;
-          return assemblerAujourdhui({
-            jour: jourAffiche(ctx.maintenant), deviner, repondre, enAttendant,
-            journee: await parties.journee(c, ctx), revoir: await parties.revoir(c, ctx),
-          });
-        });
+        const r = await commeLeJoueur(d.pools.jeu, ctx, (c) => lireAujourdhui(c, ctx));
         return r === null ? { erreur: 'etape_incorrecte' } : { donnees: r };
       },
     },
   };
-  return { table };
+  return { table, lireAujourdhui };
 }
