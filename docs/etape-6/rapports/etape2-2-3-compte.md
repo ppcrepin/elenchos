@@ -56,7 +56,7 @@
 - `npx tsc -p tsconfig.json` : OK. `npx tsc -p tsconfig.interface.json` : OK.
 - `npm run -s controle` : OK (« Contrôle : OK »). Un passage plus tôt échouait sur deux fichiers de `jeu/textes/a-ne-pas-ouvrir/` (« outil de mesure extérieur ») ; je ne les ai pas ouverts ; une autre session a corrigé depuis.
 - Mes fichiers : `tests/socle/compte.test.ts` et `connexion-apple.test.ts`, **50 sur 50** ; `tests/navigateur/compte.test.ts`, **15 sur 15** ; avec `entree`, `natif` du navigateur et les tests de l'interface, **69 sur 69**.
-- `npm test` complet, avec `IGNORER_HORAIRES=oui` (dimanche) et la base d'essai : voir la ligne finale ci-dessous.
+- `npm test` complet, avec `IGNORER_HORAIRES=oui` (dimanche) et `BASE_DE_TEST_URL` : **668 sur 668, 0 échec** (107 suites), code de sortie 0. Un premier passage, avant les écrans, avait donné 653 sur 653.
 - Non joués : la passe WebKit (macOS) ; aucun vrai Google, aucun vrai Scaleway.
 
 ### Les `A_ECRIRE` restants
