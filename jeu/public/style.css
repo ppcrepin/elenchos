@@ -189,6 +189,16 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 .rond-verso { transform: rotateX(180deg); font: italic 500 1.7rem/1 var(--ft); }
 @media (prefers-reduced-motion: reduce) { .rond-interieur { transition: none; } }
 
+/* L'avis du cercle, sur la carte du vote (2.7d ; D-025 ; mots-etape2.md, partie 15 ; ajout de 2-7) : cinq rangées d'une
+   seule teinte (D-012), sans chiffre ; la longueur dit la part ; la rangée du milieu a son nom en gras et « le milieu »
+   au bout. Les trois colonnes ont la même largeur dans chaque rangée : les longueurs se comparent d'une rangée à l'autre. */
+.avis { display: grid; gap: 4px; }
+.avis-rang { display: grid; grid-template-columns: 7.6em 1fr 4.6em; align-items: center; gap: 8px; font-size: 0.85rem; min-height: 22px; }
+.avis-rang.milieu .avis-nom { font-weight: 700; }
+.avis-piste { position: relative; height: 12px; border-bottom: 1.5px solid var(--line); }
+.avis-barre { position: absolute; left: 0; top: 1px; bottom: 1px; border-radius: 3px; background: var(--caramel); }
+.avis-milieu { font-size: 0.78rem; font-style: italic; color: var(--muted); }
+
 /* Les champs, le code à six chiffres */
 .field { display: grid; gap: 4px; font-size: 0.8rem; color: var(--muted); }
 .champ { border: 1.5px solid var(--line); border-radius: 8px; padding: 9px 10px; color: var(--ink); font: 400 16px/1.3 var(--fb); background: var(--fill); width: 100%; min-height: 44px; }

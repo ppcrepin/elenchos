@@ -16,6 +16,7 @@ peut porter « fiche » (l'identifiant d'une fiche en réserve, à promouvoir à
 Le tirage est déterministe (graine fixe), comme l'ordre « tiré au hasard » de D-028.
 """
 import json
+import os
 import random
 import sys
 from collections import Counter
@@ -48,6 +49,24 @@ def fenetre_c21_ok(f):
     return all(n < 3 or n <= 3 * ado[fo] <= 2 * n for fo, n in cpt.items())
 
 
+def fenetre_c21_possible(f, m):
+    """Une fenêtre commencée (f), avec m jours encore à y placer, peut-elle encore tenir C21 ?"""
+    cpt, ado = Counter(), Counter()
+    for c in f:
+        if c.get('procedure'):
+            continue
+        for fo in c.get('formes', []):
+            cpt[fo] += 1
+            ado[fo] += c['issue'] == 'adopte'
+    for fo, n in cpt.items():
+        a, r = ado[fo], n - ado[fo]
+        if n + m < 3:
+            continue
+        if 2 * a + 2 * m < r or a > 2 * r + 2 * m:
+            return False
+    return True
+
+
 def ok_partiel(jours, entree):
     n = len(jours)
     if n >= 2 and jours[-1]['tension'] == jours[-2]['tension']:
@@ -61,8 +80,11 @@ def ok_partiel(jours, entree):
     rej = sum(1 for c in jours[deb:n] if c['issue'] == 'rejete' and not c.get('procedure'))
     if rej > 18 or (n >= 28 and rej < 10):
         return False
-    # C21 dès qu'une fenêtre de 28 jours est pleine (élague tôt les ordres perdus)
+    # C21 dès qu'une fenêtre de 28 jours est pleine (élague tôt les ordres perdus) ; avant, une borne : la première
+    # fenêtre doit pouvoir encore tenir avec les jours qui restent à y placer
     if n >= 28 and not fenetre_c21_ok(jours[n - 28:n]):
+        return False
+    if n < 28 and not fenetre_c21_possible(jours, 28 - n):
         return False
     # C21, borne haute des textes entiers : sans texte entier rejeté prévu, deux adoptés au plus par fenêtre
     if sum(1 for c in jours[deb:n] if 'objet:texte' in c.get('formes', []) and c['issue'] == 'adopte') > 2 \
@@ -103,7 +125,7 @@ def main(chemin_prevues, chemin_source, sortie):
         a_placer.append(c)
     rng = random.Random(20261220)
     meilleur = None
-    for essai in range(40000):
+    for essai in range(int(os.environ.get('PLANIFIER_ESSAIS', '6000'))):
         reste = a_placer[:]
         rng.shuffle(reste)
         jours = jours0[:]

@@ -1,0 +1,664 @@
+// @ts-check
+// Les écrans du compte (CONTRAT.md, 2.5) : 1.8 (N7, avec « Pourquoi Elenchos ? »), la voie e-mail et 1.9, N15 (second
+// moment), « Effacer mes réponses », « Retrouver ton compte » (depuis N1 et N13), Rejoindre (règle 15), et la ligne
+// d'Aujourd'hui « Défi de {pseudo} à finir › » avec le défi qu'elle rouvre. Travail 2-3 : seul auteur de ce fichier
+// pendant l'étape 2. Les mots : textes/compte.js. Les blocs : composants.js.
+//
+// Où ces écrans se placent (aucun n'est un `Choix` de ecran.js : ce sont des suites d'écrans existants) :
+// - 1.8, N15 et 1.9 suivent le bilan d'un joueur provisoire (`fin_entree`, ecrans/entree.js : l'étape « suite ») ;
+//   Rejoindre suit le bilan d'un joueur inscrit, au même endroit ;
+// - « Retrouver ton compte » prend la place de N1 (`accueil`, ecrans/socle.js) quand le joueur a touché « Me connecter »
+//   (N1, N13, 5.14). N1 garde son seul bouton « Se connecter avec Apple » tant qu'Apple est la seule voie (c'est ce que
+//   voit le relecteur d'Apple, plan-etape2.md, 2-3) ; avec Google ou l'e-mail, il montre « Me connecter » (lecture
+//   proposée : un compte Google doit pouvoir se retrouver depuis un iPhone neuf) ;
+// - la ligne du défi se pose en tête d'Aujourd'hui (ecrans/aujourdhui.js) ; touchée, le défi d'un joueur inscrit s'y
+//   ouvre à la place de l'onglet (ecrans/entree.js, `defiInscrit`), jusqu'à Rejoindre.
+//
+// La connexion, de bout en bout, avec le vérificateur dans la seule mémoire de ce module, le temps de l'échange (P-11) :
+// - Apple : `POST /api/connexion/debut`, la feuille d'Apple, `POST /api/connexion/apple` ;
+// - Google : `POST /api/connexion/debut`, la feuille du système, PRIVÉE (mots-etape2.md, partie 8 : pas d'alerte
+//   d'iOS, rien ne reste dans Safari), qui rend le code de retour, puis `POST /api/connexion/echanger` ;
+// - l'e-mail : `POST /api/compte/email`, puis le code, `POST /api/compte/code`, avec l'adresse gardée le temps de
+//   l'écran. Le bouton n'apparaît que si `voies.email` est vrai : avec le domaine seulement (étape 4).
+// En création, le pseudo part d'abord (`POST /api/compte/pseudo`) : un pseudo pris dans le cercle se dit sous le champ,
+// avant toute feuille. Un compte retrouvé depuis un défi (la fusion, CONTRAT.md, 2.5) mène tout droit à Rejoindre.
+
+import { avis, btn1, btn2, ecran, h, lien, p, retour, rule, small, t, titre } from '../composants.js';
+import * as natif from '../natif.js';
+import { TEXTES } from '../textes.js';
+import { remplir } from '../typo.js';
+import { defiInscrit, oublierLeDefi, ouvrirLeDefi } from './entree.js';
+
+/** @typedef {import('./type.js').Vue} Vue */
+/** @typedef {import('./type.js').Gestes} Gestes */
+/** @typedef {import('../../src/contrat.ts').EcranCompte} EcranCompte */
+/** @typedef {import('../../src/contrat.ts').EcranRejoindre} EcranRejoindre */
+/** @typedef {import('../../src/contrat.ts').ResultatConnexion} ResultatConnexion */
+/** @typedef {import('../../src/contrat.ts').CodeErreur} CodeErreur */
+/** @typedef {import('../../src/contrat.ts').Voies} Voies */
+/** @typedef {'voies' | 'adresse' | 'code' | 'effacer' | 'efface' | 'rejoindre'} Etape */
+
+const { commun: C, compte: K, accueil: A, entree: E } = TEXTES;
+
+const memoire = {
+  /** `GET /api/compte`. @type {EcranCompte | null} */
+  compte: null,
+  /** @type {'a_charger' | 'en_cours' | 'charge'} */
+  etatCompte: 'a_charger',
+  /** @type {Etape} */
+  etape: 'voies',
+  /** « Retrouver ton compte » est ouvert (depuis N1, N13). */
+  connexionOuverte: false,
+  /** Le pseudo tapé ; celui que le serveur a accepté. */
+  pseudo: '',
+  /** @type {string | null} */
+  pseudoAccepte: null,
+  /** L'adresse tapée, puis celle à laquelle le code est parti (la mémoire du script seulement, P-11). */
+  adresse: '',
+  /** @type {string | null} */
+  adresseEnvoyee: null,
+  code: '',
+  /** Rejoindre : l'écran, le pseudo nouveau tapé, et le refus à l'envoi qui prend tout l'écran. @type {EcranRejoindre | null} */
+  rejoindre: null,
+  /** @type {'a_charger' | 'en_cours' | 'charge'} */
+  etatRejoindre: 'a_charger',
+  nouveauPseudo: '',
+  /** @type {'lien_expire' | 'cercle_complet' | 'trois_cercles' | null} */
+  refusRejoindre: null,
+  /** Le défi d'un joueur inscrit, ouvert depuis la ligne d'Aujourd'hui. */
+  defiOuvert: false,
+  /** L'avis général, et celui qui se lit sous le champ. @type {string | null} */
+  avis: null,
+  /** @type {string | null} */
+  avisChamp: null,
+  occupe: false,
+};
+
+/** Tout oublier : le compte est créé, le cercle rejoint, ou la connexion fermée. */
+function oublier() {
+  Object.assign(memoire, {
+    compte: null, etatCompte: 'a_charger', etape: 'voies', connexionOuverte: false, pseudo: '', pseudoAccepte: null, adresse: '',
+    adresseEnvoyee: null, code: '', rejoindre: null, etatRejoindre: 'a_charger', nouveauPseudo: '', refusRejoindre: null, defiOuvert: false,
+    avis: null, avisChamp: null, occupe: false,
+  });
+}
+
+/** Le titre reçoit le focus à chaque changement d'écran dans ce module (app.js ne le fait qu'au changement de choix). */
+function focaliserTitre() {
+  requestAnimationFrame(() => {
+    const e = document.querySelector('section.ecran h1, section.ecran h2');
+    if (e instanceof HTMLElement) e.focus();
+  });
+}
+
+/** @param {Etape} etape */
+function aller(etape) {
+  memoire.etape = etape;
+  memoire.avis = null;
+  memoire.avisChamp = null;
+  focaliserTitre();
+}
+
+/** Un geste de ce module : les boutons attendent, puis l'écran se redessine. @param {Gestes} g @param {() => Promise<void>} f */
+async function geste(g, f) {
+  if (memoire.occupe) return;
+  memoire.occupe = true;
+  memoire.avis = null;
+  g.rendre();
+  try {
+    await f();
+  } catch {
+    memoire.avis = C.erreurs.neutre;
+  } finally {
+    memoire.occupe = false;
+    g.rendre();
+  }
+}
+
+/** Un champ de texte : sa valeur suit la frappe dans la mémoire, sans redessiner l'écran (le champ garderait mal sa
+ *  saisie) ; « OK » sur le clavier le ferme. @param {string} valeur @param {(v: string) => void} suivre
+ *  @param {Record<string, string | number>} attributs */
+function champ(valeur, suivre, attributs) {
+  const e = h('input', { classe: 'champ', type: 'text', autocomplete: 'off', enterkeyhint: 'done', ...attributs });
+  if (e instanceof HTMLInputElement) {
+    e.value = valeur;
+    e.addEventListener('input', () => suivre(e.value));
+    e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') e.blur(); });
+  }
+  return e;
+}
+
+/** @param {string} nom */
+function attente(nom) {
+  return ecran({ nom, corps: [h('div', { 'aria-busy': 'true' }), avis(memoire.avis)] });
+}
+
+/** Après une erreur du contrat qui dit que l'étape a changé : tout relire. @param {Gestes} g */
+async function relire(g) {
+  oublierLeDefi();
+  oublier();
+  await g.actualiser();
+}
+
+/** Les voies offertes : celles de l'écran du compte, sinon celles de l'état. @param {Vue} vue @returns {Voies} */
+function voies(vue) {
+  return memoire.compte?.voies ?? vue.etat?.voies ?? { apple: true, google: false, email: false };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les échanges
+
+/** `GET /api/compte`. @param {Gestes} g */
+async function chargerLeCompte(g) {
+  const r = await g.appeler('GET /api/compte', null);
+  memoire.etatCompte = 'charge';
+  if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatCompte = 'a_charger'; return; }
+  if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); return; }
+  memoire.compte = r.reponse.donnees;
+  if (memoire.pseudo === '' && r.reponse.donnees.pseudo !== null) {
+    memoire.pseudo = r.reponse.donnees.pseudo;
+    memoire.pseudoAccepte = r.reponse.donnees.pseudo;
+  }
+}
+
+/** L'écran du compte se charge une fois, en se dessinant. @param {Gestes} g */
+function assurerLeCompte(g) {
+  if (memoire.etatCompte !== 'a_charger') return;
+  memoire.etatCompte = 'en_cours';
+  void chargerLeCompte(g).then(() => g.rendre());
+}
+
+/** En création, le pseudo d'abord (`POST /api/compte/pseudo`) ; rend vrai s'il est accepté. @param {Gestes} g */
+async function pseudoDAbord(g) {
+  if (memoire.compte?.but !== 'creation') return true;
+  const pseudo = memoire.pseudo.normalize('NFC').replace(/\s+/g, ' ').trim();
+  if (pseudo !== '' && pseudo === memoire.pseudoAccepte) return true;
+  const r = await g.appeler('POST /api/compte/pseudo', { pseudo });
+  if (!r.joint) { memoire.avis = C.reseau.injoignable; return false; }
+  if (r.reponse.ok) {
+    memoire.pseudoAccepte = pseudo;
+    return true;
+  }
+  const code = r.reponse.erreur;
+  if (code === 'pseudo_pris') memoire.avisChamp = remplir(K.pseudoPris, { pseudo });
+  else if (code === 'pseudo_invalide') memoire.avisChamp = t(K.pseudoInvalide);
+  else if (code === 'etape_incorrecte' || code === 'non_connecte') await relire(g);
+  else memoire.avis = g.messageErreur(code);
+  return false;
+}
+
+/** Le but de la connexion en cours : la création à la fin du défi, sinon la connexion. */
+function but() {
+  return memoire.compte?.but === 'creation' && !memoire.connexionOuverte ? 'creation' : 'connexion';
+}
+
+/** Une voie touchée : Apple ou Google, de bout en bout. @param {Vue} vue @param {Gestes} g @param {'apple' | 'google'} voie */
+async function connecter(vue, g, voie) {
+  await geste(g, async () => {
+    memoire.avisChamp = null;
+    if (!(await pseudoDAbord(g))) return;
+    const { verificateur, defi } = await natif.verificateur();
+    const b = but();
+    const debut = await g.appeler('POST /api/connexion/debut', { voie, but: b, defi });
+    if (!debut.joint) { memoire.avis = C.reseau.injoignable; return; }
+    if (!debut.reponse.ok) {
+      const code = debut.reponse.erreur;
+      if (code === 'etape_incorrecte' || code === 'non_connecte' || code === 'mise_a_jour_requise') { await relire(g); return; }
+      memoire.avis = g.messageErreur(code);
+      return;
+    }
+    const d = debut.reponse.donnees;
+    /** @type {import('../client.js').Resultat<ResultatConnexion>} */
+    let fin;
+    if (d.voie === 'apple') {
+      const feuille = await natif.connexionApple(d.nonce);
+      if (feuille.issue === 'annule') return;
+      if (feuille.issue === 'echec') { memoire.avis = C.erreurs.neutre; return; }
+      fin = await g.appeler('POST /api/connexion/apple', { jetonIdentite: feuille.jetonIdentite, verificateur });
+    } else {
+      // La feuille privée (mots-etape2.md, partie 8).
+      const feuille = await natif.connexionGoogle(d.adresse, { privee: true });
+      if (feuille.issue === 'annule') return;
+      if (feuille.issue === 'echec') { memoire.avis = C.erreurs.neutre; return; }
+      fin = await g.appeler('POST /api/connexion/echanger', { code: feuille.code, verificateur });
+    }
+    await apresConnexion(vue, g, fin, voie);
+  });
+}
+
+/**
+ * Ce que dit la fin d'une connexion, par n'importe quelle voie.
+ * @param {Vue} vue @param {Gestes} g
+ * @param {{ joint: false } | { joint: true, reponse: import('../../src/contrat.ts').Reponse<ResultatConnexion> }} fin
+ * @param {'apple' | 'google' | 'email'} voie
+ */
+async function apresConnexion(vue, g, fin, voie) {
+  if (!fin.joint) { memoire.avis = C.reseau.injoignable; return; }
+  if (!fin.reponse.ok) {
+    const code = fin.reponse.erreur;
+    if (code === 'connexion_expiree') { memoire.avis = t(K.connexion.expiree); return; }
+    if (code === 'code_faux') { memoire.avisChamp = t(K.code.faux); return; }
+    if (code === 'code_expire') { memoire.avisChamp = t(K.code.expire); return; }
+    if (code === 'trop_essais') { memoire.avisChamp = t(K.code.tropEssais); return; }
+    if (code === 'etape_incorrecte' || code === 'non_connecte' || code === 'mise_a_jour_requise') { await relire(g); return; }
+    memoire.avis = g.messageErreur(code);
+    return;
+  }
+  const r = fin.reponse.donnees;
+  switch (r.etat) {
+    case 'connecte': {
+      await g.rangerJeton(r.jeton);
+      // Un invité qui retrouve son compte (la fusion) : son défi l'attend, Rejoindre tout de suite.
+      if (memoire.compte?.but === 'creation' && memoire.compte.pour === 'invite' && !memoire.connexionOuverte) {
+        const rj = await g.appeler('GET /api/rejoindre', null);
+        if (rj.joint && rj.reponse.ok) {
+          memoire.rejoindre = rj.reponse.donnees;
+          memoire.etatRejoindre = 'charge';
+          aller('rejoindre');
+          return;
+        }
+      }
+      oublierLeDefi();
+      oublier();
+      await g.actualiser();
+      return;
+    }
+    case 'compte_inconnu':
+      memoire.avis = voie === 'email' ? t(K.connexion.echouee) : remplir(K.connexion.compteInconnuVoie, { voie: K.connexion.nomsDesVoies[voie] });
+      return;
+    case 'connexion_echouee': memoire.avis = t(K.connexion.echouee); return;
+    case 'refus_fournisseur': memoire.avis = t(K.connexion.refusFournisseur); return;
+    case 'compte_organisation': memoire.avis = t(K.connexion.compteOrganisation); return;
+    case 'pseudo_pris':
+      memoire.pseudoAccepte = null;
+      aller('voies');
+      memoire.avisChamp = remplir(K.pseudoPris, { pseudo: memoire.pseudo });
+      return;
+    case 'cercle_complet':
+      if (memoire.compte !== null) memoire.compte = { ...memoire.compte, cercleComplet: true };
+      aller('voies');
+      return;
+  }
+  void vue;
+}
+
+/** La voie e-mail : le pseudo d'abord, puis le champ de l'adresse. @param {Gestes} g */
+async function allerAdresse(g) {
+  await geste(g, async () => {
+    memoire.avisChamp = null;
+    if (!(await pseudoDAbord(g))) return;
+    aller('adresse');
+  });
+}
+
+/** `POST /api/compte/email` : le code part ; rend vrai s'il est parti. @param {Gestes} g @param {string} adresse */
+async function demanderUnCode(g, adresse) {
+  const r = await g.appeler('POST /api/compte/email', { adresse });
+  if (!r.joint) { memoire.avis = C.reseau.injoignable; return false; }
+  if (r.reponse.ok) return true;
+  const code = r.reponse.erreur;
+  if (code === 'adresse_invalide') memoire.avisChamp = t(K.adresse.invalide);
+  else if (code === 'trop_de_codes') memoire.avisChamp = t(K.code.tropDeCodes);
+  else if (code === 'etape_incorrecte' || code === 'non_connecte') await relire(g);
+  else memoire.avis = g.messageErreur(code);
+  return false;
+}
+
+/** « Recevoir mon code ». @param {Gestes} g */
+async function recevoirLeCode(g) {
+  await geste(g, async () => {
+    memoire.avisChamp = null;
+    const adresse = memoire.adresse.trim();
+    if (adresse === '') return;
+    if (await demanderUnCode(g, adresse)) {
+      memoire.adresseEnvoyee = adresse;
+      memoire.code = '';
+      aller('code');
+    }
+  });
+}
+
+/** « Renvoyer le code ». @param {Gestes} g */
+async function renvoyerLeCode(g) {
+  await geste(g, async () => {
+    memoire.avisChamp = null;
+    if (memoire.adresseEnvoyee !== null && (await demanderUnCode(g, memoire.adresseEnvoyee))) memoire.avis = t(K.code.nouveauEnvoye);
+  });
+}
+
+/** « Valider » le code : `POST /api/compte/code`. @param {Vue} vue @param {Gestes} g */
+async function validerLeCode(vue, g) {
+  await geste(g, async () => {
+    memoire.avisChamp = null;
+    const code = memoire.code.replace(/\s/g, '');
+    if (memoire.adresseEnvoyee === null || !/^[0-9]{6}$/.test(code)) { memoire.avisChamp = t(K.code.faux); return; }
+    const fin = await g.appeler('POST /api/compte/code', { code, adresse: memoire.adresseEnvoyee });
+    await apresConnexion(vue, g, fin, 'email');
+  });
+}
+
+/** « Effacer » (mots-etape2.md, partie 18) : `POST /api/tout-effacer`, accepté en session provisoire (CONTRAT.md, 2.12 ;
+ *  route du travail 2-9). Le jeton du trousseau part ensuite. @param {Gestes} g */
+async function effacerMesReponses(g) {
+  await geste(g, async () => {
+    const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
+    if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
+    if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); return; }
+    await natif.effacerJeton().catch(() => {});
+    aller('efface');
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Rejoindre
+
+/** `GET /api/rejoindre`. @param {Gestes} g */
+async function chargerRejoindre(g) {
+  const r = await g.appeler('GET /api/rejoindre', null);
+  memoire.etatRejoindre = 'charge';
+  if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatRejoindre = 'a_charger'; return; }
+  if (!r.reponse.ok) { await finirRejoindre(g); return; }
+  memoire.rejoindre = r.reponse.donnees;
+}
+
+/** Le défi est fini (rejoint, ou plus rien à rejoindre) : tout oublier, puis relire l'état. @param {Gestes} g */
+async function finirRejoindre(g) {
+  oublierLeDefi();
+  oublier();
+  await g.actualiser();
+}
+
+/** « Rejoindre » : `POST /api/rejoindre`, avec le pseudo gardé (null) ou le nouveau. @param {Gestes} g */
+async function rejoindre(g) {
+  const e = memoire.rejoindre;
+  if (e === null) return;
+  await geste(g, async () => {
+    memoire.avisChamp = null;
+    const nouveau = e.pseudoPris ? memoire.nouveauPseudo.normalize('NFC').replace(/\s+/g, ' ').trim() : null;
+    if (nouveau === '') return;
+    const r = await g.appeler('POST /api/rejoindre', { pseudo: nouveau });
+    if (!r.joint) { memoire.avis = C.reseau.pasEnvoye; return; }
+    if (r.reponse.ok) { await finirRejoindre(g); return; }
+    const code = r.reponse.erreur;
+    if (code === 'pseudo_pris') memoire.avisChamp = nouveau === null ? remplir(K.rejoindre.pseudoPris, { pseudo: e.pseudo })
+      : remplir(K.rejoindre.nouveauPris, { pseudo: nouveau });
+    else if (code === 'pseudo_invalide') memoire.avisChamp = t(K.pseudoInvalide);
+    else if (code === 'lien_expire' || code === 'cercle_complet' || code === 'trois_cercles') { memoire.refusRejoindre = code; focaliserTitre(); }
+    else if (code === 'etape_incorrecte' || code === 'non_connecte') await finirRejoindre(g);
+    else memoire.avis = g.messageErreur(code);
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les écrans
+
+/** « Pourquoi Elenchos ? » (D-049) : le titre et le mot grec, puis deux paragraphes (histoire-du-nom.md). */
+function nomDuJeu() {
+  return h('section', { 'aria-label': t(K.nom.titre), classe: 'apres' },
+    h('p', { classe: 'p' }, h('b', null, t(K.nom.titre)), ' ', h('span', { classe: 'small', lang: 'grc' }, K.nom.grec)),
+    K.nom.paragraphes.map((x) => p(t(x))));
+}
+
+/** Les boutons des voies : Apple d'abord, le plus visible (règle 4.8 d'Apple), puis Google, puis l'e-mail.
+ *  @param {Vue} vue @param {Gestes} g */
+function boutonsDesVoies(vue, g) {
+  const v = voies(vue);
+  const inactif = vue.occupe || memoire.occupe;
+  return h('div', { classe: 'voies' },
+    v.apple ? btn1(K.voies.apple, () => void connecter(vue, g, 'apple'), { inactif }) : null,
+    v.google ? btn2(K.voies.google, () => void connecter(vue, g, 'google'), { inactif }) : null,
+    v.email ? btn2(K.voies.email, () => void allerAdresse(g), { inactif }) : null);
+}
+
+/** 1.8 (N7), en création : la phrase d'entrée, le pseudo, la ligne du compte personnel, les voies, puis le nom du jeu et
+ *  « Effacer mes réponses » (mots-etape2.md, partie 7). @param {Vue} vue @param {Gestes} g @param {EcranCompte} c */
+function dessinerCreation(vue, g, c) {
+  const phrase = c.pour === 'invite' ? remplir(K.pourquoi.invite, { pseudo: c.invitant?.pseudo ?? '' }) : t(K.pourquoi.createur);
+  const saisie = champ(memoire.pseudo, (v) => { memoire.pseudo = v; }, { maxlength: 24, autocomplete: 'nickname', autocapitalize: 'words' });
+  return ecran({
+    nom: 'compte',
+    corps: [
+      h('h1', { classe: 'ttl', tabindex: -1 }, phrase),
+      h('label', { classe: 'field' }, t(K.champPseudo), saisie),
+      small(t(K.aidePseudo)),
+      avis(memoire.avisChamp),
+      p(t(K.comptePerso)),
+      boutonsDesVoies(vue, g),
+      avis(memoire.avis ?? vue.avis),
+      rule(),
+      nomDuJeu(),
+      lien(K.effacer.lien, () => { aller('effacer'); g.rendre(); }),
+    ],
+  });
+}
+
+/** « Retrouver ton compte » (mots-etape2.md, 11 b). @param {Vue} vue @param {Gestes} g */
+function dessinerConnexion(vue, g) {
+  return ecran({
+    nom: 'connexion',
+    corps: [
+      retour(C.boutons.retour, () => { oublier(); g.rendre(); }),
+      titre(K.retrouver.titre),
+      p(t(K.retrouver.texte)),
+      boutonsDesVoies(vue, g),
+      avis(memoire.avis ?? vue.avis),
+    ],
+  });
+}
+
+/** La voie e-mail : le champ de l'adresse (maquette 1.8). @param {Vue} vue @param {Gestes} g */
+function dessinerAdresse(vue, g) {
+  const saisie = champ(memoire.adresse, (v) => { memoire.adresse = v; },
+    { type: 'email', maxlength: 254, autocomplete: 'email', autocapitalize: 'none', inputmode: 'email', spellcheck: 'false' });
+  return ecran({
+    nom: 'compte_adresse',
+    corps: [
+      retour(C.boutons.retour, () => { aller('voies'); g.rendre(); }),
+      h('label', { classe: 'field' }, t(K.adresse.champ), saisie),
+      avis(memoire.avisChamp),
+      avis(memoire.avis),
+    ],
+    bas: btn1(K.adresse.recevoir, () => void recevoirLeCode(g), { inactif: vue.occupe || memoire.occupe }),
+  });
+}
+
+/** 1.9 : le code (CONTRAT.md, partie 11). @param {Vue} vue @param {Gestes} g */
+function dessinerCode(vue, g) {
+  const saisie = champ(memoire.code, (v) => { memoire.code = v; },
+    { maxlength: 6, inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]*', 'aria-labelledby': 'titre-du-code' });
+  return ecran({
+    nom: 'compte_code',
+    corps: [
+      retour(C.boutons.retour, () => { aller('adresse'); g.rendre(); }),
+      h('h1', { classe: 'ttl', tabindex: -1, id: 'titre-du-code' },
+        memoire.adresseEnvoyee === null ? t(K.code.envoye) : remplir(K.code.envoyeA, { adresse: memoire.adresseEnvoyee })),
+      saisie,
+      avis(memoire.avisChamp),
+      lien(K.code.renvoyer, () => void renvoyerLeCode(g)),
+      small(t(K.code.rienRecu)),
+      avis(memoire.avis),
+    ],
+    bas: btn1(C.boutons.valider, () => void validerLeCode(vue, g), { inactif: vue.occupe || memoire.occupe }),
+  });
+}
+
+/** N15, second moment : le cercle s'est rempli pendant l'entrée. @param {Vue} vue @param {Gestes} g @param {EcranCompte} c */
+function dessinerComplet(vue, g, c) {
+  return ecran({
+    nom: 'compte_complet', seul: true,
+    corps: [
+      titre(K.complet.titre),
+      p(remplir(K.complet.texte, { pseudo: c.invitant?.pseudo ?? '' })),
+      p(t(K.complet.effaceesDans7Jours)),
+      lien(K.complet.lesEffacer, () => { aller('effacer'); g.rendre(); }),
+      avis(memoire.avis ?? vue.avis),
+    ],
+  });
+}
+
+/** « Effacer tes réponses ? » (mots-etape2.md, partie 18). @param {Vue} vue @param {Gestes} g @param {EcranCompte | null} c */
+function dessinerEffacer(vue, g, c) {
+  const inactif = vue.occupe || memoire.occupe;
+  return ecran({
+    nom: 'compte_effacer',
+    corps: [titre(K.effacer.titre), p(t(c?.pour === 'createur' ? K.effacer.createur : K.effacer.invite)), avis(memoire.avis)],
+    bas: [
+      btn1(K.effacer.effacer, () => void effacerMesReponses(g), { inactif }),
+      btn2(K.effacer.annuler, () => { aller('voies'); g.rendre(); }, { inactif }),
+    ],
+  });
+}
+
+/** Après l'effacement : « Fermer » mène à N1. @param {Vue} vue @param {Gestes} g */
+function dessinerEfface(vue, g) {
+  return ecran({
+    nom: 'compte_efface', seul: true,
+    corps: [titre(K.effacer.fait), p(t(K.effacer.apres))],
+    bas: btn1(K.effacer.fermer, () => { void finirRejoindre(g); }, { inactif: vue.occupe }),
+  });
+}
+
+/** Une page d'obstacle de Rejoindre : un titre, une phrase, « Continuer ». @param {Vue} vue @param {Gestes} g
+ *  @param {string} nom @param {string} titreTexte @param {string[]} lignes @param {() => void} suite */
+function pageObstacle(vue, g, nom, titreTexte, lignes, suite) {
+  return ecran({
+    nom, seul: true,
+    corps: [h('h1', { classe: 'ttl', tabindex: -1 }, titreTexte), ...lignes.map((x) => p(x)), avis(memoire.avis)],
+    bas: btn1(C.boutons.continuer, suite, { inactif: vue.occupe || memoire.occupe }),
+  });
+}
+
+/** Rejoindre (règle 15 ; mots-etape2.md, partie 6), ses obstacles et ses refus. @param {Vue} vue @param {Gestes} g */
+function dessinerRejoindre(vue, g) {
+  if (memoire.rejoindre === null) {
+    if (memoire.etatRejoindre === 'a_charger') {
+      memoire.etatRejoindre = 'en_cours';
+      void chargerRejoindre(g).then(() => g.rendre());
+    }
+    return attente('rejoindre');
+  }
+  const e = memoire.rejoindre;
+  const R = K.rejoindre;
+  const invitant = e.invitant.pseudo;
+  const continuer = () => void finirRejoindre(g);
+  const refus = memoire.refusRejoindre;
+  if (refus === 'lien_expire') return pageObstacle(vue, g, 'rejoindre_expire', t(R.lienExpire.titre), [remplir(R.lienExpire.texte, { invitant })], continuer);
+  if (e.obstacle === 'trois_cercles' || refus === 'trois_cercles') {
+    return pageObstacle(vue, g, 'rejoindre_trois_cercles', t(R.troisCercles.titre), [remplir(R.troisCercles.texte, { invitant })], continuer);
+  }
+  if (e.obstacle === 'cercle_complet' || refus === 'cercle_complet') {
+    return pageObstacle(vue, g, 'rejoindre_complet', t(K.complet.titre), [remplir(K.complet.texte, { pseudo: invitant })], continuer);
+  }
+  // Déjà membre (une fusion dans un compte qui y était) : « Continuer » arrête le défi (`POST /api/rejoindre`).
+  if (e.obstacle === 'deja_membre') {
+    return pageObstacle(vue, g, 'rejoindre_deja_membre', remplir(R.dejaMembre.titre, { invitant }), [t(R.dejaMembre.texte)], () => void rejoindre(g));
+  }
+  const inactif = vue.occupe || memoire.occupe;
+  /** @type {(HTMLElement | null)[]} */
+  const corps = [h('h1', { classe: 'ttl', tabindex: -1 }, remplir(R.titre, { invitant }))];
+  if (!e.pseudoPris) corps.push(p(remplir(R.sousTonPseudo, { pseudo: e.pseudo })));
+  else {
+    corps.push(p(remplir(R.pseudoPris, { pseudo: e.pseudo })));
+    corps.push(h('label', { classe: 'field' }, t(R.champ),
+      champ(memoire.nouveauPseudo, (v) => { memoire.nouveauPseudo = v; }, { maxlength: 24, autocomplete: 'nickname', autocapitalize: 'words' })));
+    corps.push(small(remplir(R.remplacera, { pseudo: e.pseudo })));
+  }
+  corps.push(avis(memoire.avisChamp), avis(memoire.avis));
+  return ecran({ nom: 'rejoindre', corps, bas: btn1(R.bouton, () => void rejoindre(g), { inactif }) });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Ce que les autres écrans prennent ici
+
+/**
+ * L'écran du compte, après le bilan d'un joueur provisoire (ecrans/entree.js, étape « suite ») : 1.8, ou N15 si le
+ * cercle s'est rempli, la voie e-mail et 1.9, « Effacer mes réponses » ; puis Rejoindre, si la connexion a retrouvé un
+ * compte (la fusion).
+ * @param {Vue} vue @param {Gestes} g @returns {HTMLElement}
+ */
+export function ecranCompte(vue, g) {
+  if (memoire.etape === 'rejoindre') return dessinerRejoindre(vue, g);
+  if (memoire.etape === 'efface') return dessinerEfface(vue, g);
+  assurerLeCompte(g);
+  const c = memoire.compte;
+  if (c === null) return attente('compte');
+  if (memoire.etape === 'effacer') return dessinerEffacer(vue, g, c);
+  if (memoire.etape === 'adresse') return dessinerAdresse(vue, g);
+  if (memoire.etape === 'code') return dessinerCode(vue, g);
+  if (c.cercleComplet) return dessinerComplet(vue, g, c);
+  if (c.but !== 'creation') {
+    // Le serveur ne voit plus de défi fini (deux appareils, un lien disparu) : rien à créer ici.
+    memoire.avis = C.erreurs.neutre;
+    return attente('compte');
+  }
+  return dessinerCreation(vue, g, c);
+}
+
+/** Rejoindre, après le bilan d'un joueur inscrit (ecrans/entree.js, étape « suite »). @param {Vue} vue @param {Gestes} g */
+export function ecranRejoindre(vue, g) {
+  return dessinerRejoindre(vue, g);
+}
+
+/** « Me connecter » (N1, N13, 5.14) : avec Apple pour seule voie, la feuille d'Apple tout de suite (comme à l'étape 1) ;
+ *  sinon, « Retrouver ton compte ». À appeler une fois le lien rendu (`g.oublierLien`). @param {Vue} vue @param {Gestes} g */
+export function meConnecter(vue, g) {
+  const v = vue.etat?.voies;
+  if (v !== undefined && !v.google && !v.email) { g.rendre(); g.connexionApple(); return; }
+  oublier();
+  memoire.connexionOuverte = true;
+  focaliserTitre();
+  g.rendre();
+}
+
+/** Le bas de N1 (ecrans/socle.js) : « Se connecter avec Apple » tant qu'Apple est la seule voie, sinon « Me connecter ».
+ *  @param {Vue} vue @param {Gestes} g */
+export function basDeLAccueil(vue, g) {
+  const v = vue.etat?.voies;
+  if (v === undefined || (!v.google && !v.email)) return btn1(A.apple, g.connexionApple, { inactif: vue.occupe });
+  return btn1(E.lienMort.meConnecter, () => meConnecter(vue, g), { inactif: vue.occupe });
+}
+
+/** « Retrouver ton compte », à la place de N1, s'il est ouvert ; null sinon. La voie e-mail y a ses deux écrans.
+ *  @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
+export function ecranDeConnexion(vue, g) {
+  if (!memoire.connexionOuverte) return null;
+  if (memoire.etape === 'adresse') return dessinerAdresse(vue, g);
+  if (memoire.etape === 'code') return dessinerCode(vue, g);
+  return dessinerConnexion(vue, g);
+}
+
+/** Le défi d'un joueur inscrit, ouvert depuis la ligne d'Aujourd'hui, à la place de l'onglet ; null s'il ne l'est pas.
+ *  @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
+export function ecranDuDefiOuvert(vue, g) {
+  if (!memoire.defiOuvert) return null;
+  if (vue.etat?.session !== 'compte' || vue.etat.defi === null) {
+    memoire.defiOuvert = false;
+    return null;
+  }
+  return defiInscrit.dessiner(vue, g);
+}
+
+/** La ligne « Défi de {pseudo} à finir › » (mots-etape2.md, partie 5), posée en tête de l'écran d'Aujourd'hui, sous la
+ *  ligne de la révélation s'il y en a une (E3). Rend l'écran. @param {Vue} vue @param {Gestes} g @param {HTMLElement} e */
+export function avecLaLigneDuDefi(vue, g, e) {
+  const c = vue.affichage.choix;
+  const defi = c.ecran === 'jeu' ? c.defi : null;
+  // Sur les trois étapes d'Aujourd'hui (et l'écran provisoire), pas sur leurs écrans de passage (comme la ligne de la
+  // révélation, ecrans/aujourdhui.js).
+  if (defi === null || !['deviner', 'repondre', 'en_attendant', 'aujourdhui'].includes(e.dataset.ecran ?? '')) return e;
+  const ligne = h('button', {
+    type: 'button', classe: 'rouvrir', 'aria-label': remplir(K.ligneDefi.lu, { pseudo: defi.invitant.pseudo }),
+    'data-ligne': 'defi',
+    geste: () => {
+      memoire.defiOuvert = true;
+      g.rendre();
+      void ouvrirLeDefi(vue, g);
+    },
+  }, remplir(K.ligneDefi.texte, { pseudo: defi.invitant.pseudo }));
+  const corps = e.querySelector('.corps');
+  if (corps === null) return e;
+  const revelation = corps.querySelector(':scope > .rouvrir');
+  if (revelation !== null) revelation.after(ligne);
+  else corps.insertBefore(ligne, corps.firstChild);
+  return e;
+}

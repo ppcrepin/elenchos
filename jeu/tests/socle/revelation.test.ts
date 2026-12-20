@@ -24,7 +24,7 @@ import { instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { proposePar, taRaison, typographier, voteAffiche } from '../../src/serveur/phrases.ts';
 import { creerPlanificateur } from '../../src/serveur/planificateur.ts';
-import { figerLesTitresEnAttente, tirageDuServeur } from '../../src/serveur/routes/revelation.ts';
+import { figerLesTitresEnAttente, tirageDuServeur, titresCeSoir } from '../../src/serveur/routes/revelation.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot, lireTexte, raisonDeRang, type TexteGarde } from '../../src/serveur/textes.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
@@ -437,6 +437,15 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
         { id: `s-${FAMILLE.id}`, type: 'surprise_semaine', cercle: FAMILLE, texte: { id: id('D'), titre: 'Texte D' } },
         { id: `t-${AMIS.id}-devin`, type: 'titre', cercle: AMIS, titre: 'devin', titulaires: [visage(AMIS.id, 'Marie')] },
       ];
+
+      // Avant 18h, ce qui attend Marie (le compte à rebours, le message de 18h) : des titres ce soir ; pas pour Wanda, ni
+      // la veille.
+      const ceSoir = (nom: string, instant: Date) => commeJoueur(base, n(nom).id,
+        (c) => titresCeSoir(c, tirageDuServeur(s.config.secretSession), n(nom).id, instant), undefined, instant);
+      assert.equal(await ceSoir('Marie', A_PARIS(JOUR(6), 17)), true);
+      assert.equal(await ceSoir('Wanda', A_PARIS(JOUR(6), 17)), false);
+      assert.equal(await ceSoir('Marie', A_PARIS(JOUR(5), 17)), false);
+      assert.equal((await base.admin.query("SELECT 1 FROM titre WHERE jour = '2026-10-25'")).rowCount, 0, 'rien n’est écrit');
 
       s.horloge.regler(A_PARIS(JOUR(6), 18, 9, 59));
       assert.deepEqual((await revelation('Marie')).etapes, etapesAttendues());

@@ -67,7 +67,11 @@ const memoire = {
   signalee: null,
   /** Le focus est à poser sur l'écran qui vient (une étape nouvelle, ou la carte retournée). @type {'titre' | 'apres' | null} */
   focus: /** @type {'titre' | 'apres' | null} */ (null),
-  /** La fiche ouverte (5.4), et d'où. @type {{ texte: IdTexte, depuis: 'revelation' | 'jeu', etat: 'a_charger' | 'en_cours' | 'chargee' | 'injoignable' | 'refus', fiche: Fiche | null } | null} */
+  /** Refermée par la croix ou « Jouer » : tant que l'état n'est pas relu (`vue.occupe`), l'état d'avant, qui la demandait
+   *  encore, ne la rouvre pas. */
+  refermee: false,
+  /** La fiche ouverte (5.4). « ← Retour » ramène à ce qui était dessous : la révélation, ou l'onglet.
+   *  @type {{ texte: IdTexte, etat: 'a_charger' | 'en_cours' | 'chargee' | 'injoignable' | 'refus', fiche: Fiche | null } | null} */
   fiche: null,
 };
 
@@ -80,7 +84,8 @@ export function revelationPrendLaMain() {
 // La palette du soir : posée par ce module le temps de la révélation, ôtée dès qu'un autre écran la remplace. Elle n'est
 // jamais ôtée si quelqu'un d'autre l'a posée (le harnais des tests, par exemple).
 
-const palette = { poseeIci: false, /** @type {MutationObserver | null} */ veille: null };
+/** @type {{ poseeIci: boolean, veille: MutationObserver | null }} */
+const palette = { poseeIci: false, veille: null };
 
 /** @param {boolean} soir */
 function paletteDuSoir(soir) {
@@ -93,13 +98,14 @@ function paletteDuSoir(soir) {
     if (palette.veille === null && typeof MutationObserver !== 'undefined') {
       const racine = document.getElementById('application');
       if (racine) {
-        palette.veille = new MutationObserver(() => {
+        const veille = new MutationObserver(() => {
           if (document.querySelector('[data-revelation]')) return;
           paletteDuSoir(false);
-          palette.veille?.disconnect();
+          veille.disconnect();
           palette.veille = null;
         });
-        palette.veille.observe(racine, { childList: true });
+        veille.observe(racine, { childList: true });
+        palette.veille = veille;
       }
     }
   } else if (palette.poseeIci) {
@@ -128,9 +134,10 @@ export function ouvrirRevelation(g, sorte) {
   void chargerRevelation(g).then(() => g.rendre());
 }
 
-/** Ouvre la fiche d'un texte (5.4), d'ailleurs que de la révélation (Le Cercle, l'historique). @param {Gestes} g @param {IdTexte} texte */
+/** Ouvre la fiche d'un texte (5.4) : depuis la révélation, ou d'ailleurs (la surprise de la semaine dans Le Cercle,
+ *  l'historique à l'étape 3). @param {Gestes} g @param {IdTexte} texte */
 export function ouvrirFiche(g, texte) {
-  memoire.fiche = { texte, depuis: memoire.ouverte ? 'revelation' : 'jeu', etat: 'a_charger', fiche: null };
+  memoire.fiche = { texte, etat: 'a_charger', fiche: null };
   memoire.focus = 'titre';
   g.rendre();
   void chargerFiche(g).then(() => g.rendre());
@@ -210,8 +217,26 @@ function fermer() {
 /** La croix, « Jouer » : retour à Aujourd'hui, l'état relu (la révélation vue ne s'ouvre plus d'elle-même). @param {Gestes} g */
 function quitter(g) {
   fermer();
+  memoire.refermee = true;
   paletteDuSoir(false);
   void g.actualiser();
+}
+
+/** L'état demande la révélation (E3 : la première ouverture après 18h) : elle s'ouvre, à sa reprise. Juste après la croix,
+ *  l'état d'avant la demande encore, le temps d'être relu : elle ne se rouvre pas pour autant. Rend vrai si l'écran
+ *  attend l'état relu. @param {Vue} vue */
+function ouvertureParLEtat(vue) {
+  if (vue.affichage.choix.ecran !== 'revelation') {
+    if (!vue.occupe) memoire.refermee = false;
+    return false;
+  }
+  if (memoire.ouverte) return false;
+  if (memoire.refermee && vue.occupe) return true;
+  memoire.refermee = false;
+  memoire.ouverte = true;
+  memoire.mode = 'auto';
+  memoire.etat = 'a_charger';
+  return false;
 }
 
 /** Retourne la carte montrée, sur place (l'animation de style.css ; sans animation si l'iPhone les réduit), puis pose le
@@ -308,14 +333,14 @@ export function avisLu(a) {
   const nom = (/** @type {number} */ i) => t(nomPosition(/** @type {Position} */ (i + 1)));
   const parts = [...new Set(a.comptes.filter((n) => n > 0))].sort((x, y) => y - x);
   const groupes = parts.map((n, k) => {
-    const ceux = a.comptes.map((m, i) => (m === n ? nom(i) : null)).filter((x) => x !== null);
+    const ceux = a.comptes.flatMap((m, i) => (m === n ? [nom(i)] : []));
     const liste = ceux.length > 1 ? remplir(R.avis.lu.egalite, { positions: enUneListe(ceux) }) : enUneListe(ceux);
     return k === 0 ? liste : remplir(R.avis.lu.puis, { positions: liste });
   });
-  const vides = a.comptes.map((m, i) => (m === 0 ? nom(i) : null)).filter((x) => x !== null);
+  const vides = a.comptes.flatMap((m, i) => (m === 0 ? [nom(i)] : []));
   return [
     remplir(R.avis.lu.auMilieu, { positions: enUneListe(a.milieu.map((m) => nom(m - 1))) }),
-    remplir(R.avis.lu.plusSouvent, { groupes: groupes.join(' ; ') }),
+    remplir(R.avis.lu.plusSouvent, { groupes: t(groupes.join(' ; ')) }),
     vides.length > 0 ? remplir(R.avis.lu.aucune, { positions: vides.join(', ') }) : null,
   ].filter((x) => x !== null).join(' ');
 }
@@ -333,7 +358,7 @@ function graphiqueDeLAvis(a) {
       return h('div', { classe: `avis-rang${milieu ? ' milieu' : ''}`, 'aria-hidden': 'true' },
         h('span', { classe: 'avis-nom' }, t(nomPosition(/** @type {Position} */ (i + 1)))),
         h('span', { classe: 'avis-piste' }, barre),
-        milieu ? h('span', { classe: 'avis-milieu' }, t(R.avis.leMilieu)) : null);
+        h('span', { classe: 'avis-milieu' }, milieu ? t(R.avis.leMilieu) : ''));
     }));
 }
 
@@ -342,22 +367,40 @@ function graphiqueDeLAvis(a) {
 
 /** Les points de progression (maquettes) : une par étape, et la fin. @param {number} total @param {number} i */
 function points(total, i) {
-  return h('div', { classe: 'dots', 'aria-hidden': 'true' }, Array.from({ length: total }, (_x, k) => h('i', { classe: k === i ? 'on' : null })));
+  return h('div', { classe: 'dots', 'aria-hidden': 'true' }, Array.from({ length: total }, (_x, k) => h('i', k === i ? { classe: 'on' } : null)));
 }
 
 /** Un écran de la révélation : sous la lampe (palette du soir), la croix, les points, le geste principal.
- *  @param {Gestes} g @param {{ nom: string, corps: import('../composants.js').Enfant, bas?: HTMLElement | null }} o */
+ *  @param {Gestes} g @param {{ nom: string, corps: readonly Morceau[], bas?: HTMLElement | null }} o */
 function ecranDuSoir(g, o) {
   const rev = memoire.revelation;
   const total = rev === null ? 1 : rev.etapes.length + 1;
   const e = ecran({
     nom: o.nom,
-    corps: [points(total, Math.min(memoire.index, total - 1)), o.corps],
+    corps: aplatir([points(total, Math.min(memoire.index, total - 1)), ...o.corps]),
     bas: o.bas ?? null,
     croix: { nom: C.boutons.fermer, geste: () => quitter(g) },
   });
   e.setAttribute('data-revelation', '');
   return e;
+}
+
+/** Un morceau d'écran : un élément, un texte, rien, ou une suite de morceaux (deux niveaux au plus).
+ *  @typedef {HTMLElement | string | null} Simple
+ *  @typedef {Simple | readonly (Simple | readonly Simple[])[]} Morceau */
+
+/** Les morceaux, à plat, dans l'ordre (composants.js n'imbrique les enfants que sur deux niveaux).
+ *  @param {readonly Morceau[]} m @returns {Simple[]} */
+function aplatir(m) {
+  /** @type {Simple[]} */
+  const sortie = [];
+  /** @param {unknown} x */
+  const poser = (x) => {
+    if (Array.isArray(x)) for (const y of x) poser(y);
+    else sortie.push(/** @type {Simple} */ (x));
+  };
+  poser(m);
+  return sortie;
 }
 
 /** Le titre d'une étape : le premier texte de l'écran, qui reçoit le focus (VoiceOver le lit en premier).
@@ -504,11 +547,11 @@ function ecranAttente(g) {
   if (memoire.etat === 'injoignable') {
     return ecranDuSoir(g, {
       nom: 'revelation',
-      corps: titreDEtape('p', t(C.reseau.injoignable)),
+      corps: [titreDEtape('p', t(C.reseau.injoignable))],
       bas: btn1(C.reseau.reessayer, () => { memoire.etat = 'a_charger'; g.rendre(); void chargerRevelation(g).then(() => g.rendre()); }),
     });
   }
-  return ecranDuSoir(g, { nom: 'revelation', corps: h('div', { 'aria-busy': 'true' }) });
+  return ecranDuSoir(g, { nom: 'revelation', corps: [h('div', { 'aria-busy': 'true' })] });
 }
 
 /** 5.4 : la fiche d'un texte. Avant la révélation, le texte et ta réponse seulement, sans lien officiel (P-26).
@@ -538,7 +581,7 @@ function ecranFiche(g) {
   }
   return ecran({
     nom: 'fiche',
-    corps: [
+    corps: aplatir([
       haut,
       titreDEtape('ttl', x.titre),
       small(r.quand),
@@ -553,7 +596,7 @@ function ecranFiche(g) {
         label(t(F.quatreRaisons)),
         r.raisons.map((x2) => h('div', { classe: 'listrow' }, h('span', null, raisonCitee(x2.texte)), h('span', null, x2.depute))),
       ] : null,
-    ],
+    ]),
     bas: scrutin,
   });
 }
@@ -590,12 +633,7 @@ function poserLeFocus() {
  *  @type {Ecran} */
 export const revelation = {
   dessiner(vue, g) {
-    if (vue.affichage.choix.ecran === 'revelation' && !memoire.ouverte) {
-      // Ouverte par l'état (E3 : la première ouverture après 18h) : `charger` la va chercher.
-      memoire.ouverte = true;
-      memoire.mode = 'auto';
-      memoire.etat = 'a_charger';
-    }
+    if (ouvertureParLEtat(vue)) return ecran({ nom: 'chargement', corps: h('div', { 'aria-busy': 'true' }) });
     const fiche = memoire.fiche !== null;
     const e = fiche ? ecranFiche(g) : ecranDeLEtape(g);
     paletteDuSoir(!fiche);
@@ -603,11 +641,7 @@ export const revelation = {
     return e;
   },
   async charger(vue, g) {
-    if (vue.affichage.choix.ecran === 'revelation' && !memoire.ouverte) {
-      memoire.ouverte = true;
-      memoire.mode = 'auto';
-      memoire.etat = 'a_charger';
-    }
+    if (ouvertureParLEtat(vue)) return;
     if (memoire.fiche !== null) await chargerFiche(g);
     else if (memoire.ouverte) await chargerRevelation(g);
   },

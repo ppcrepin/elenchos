@@ -1,11 +1,15 @@
 // @ts-check
-// Le compte et la connexion, l'écran Rejoindre : écrans 1.8 (N7), 1.9, N15 (second moment), Rejoindre, le défi d'un
-// joueur inscrit, la connexion expirée (CONTRAT.md, 2.5). Gardien : travail 2-3.
-// Sources : annexe d'UX de contenu-test.md (N7, N15 ; D-061) ; D-049 (« Pourquoi Elenchos ? ») ; CONTRAT.md, parties 6
-// et 11 ; les mots de l'étape 1 (connexion avec Apple).
+// Le compte et la connexion, l'écran Rejoindre : écrans 1.8 (N7), 1.9, N15 (second moment), « Retrouver ton compte »,
+// Rejoindre, la ligne « Défi de {pseudo} à finir › », « Effacer mes réponses » (CONTRAT.md, 2.5). Gardien : travail 2-3.
+// Sources : `docs/etape-6/mots-etape2.md` (UX, 20 décembre 2026, proposé, pas encore relu), parties 1 b, 2 b, 5, 6, 7,
+// 8, 11 et 18 ; l'annexe d'UX de contenu-test.md (N7, N15 ; D-061) ; D-049 (« Pourquoi Elenchos ? ») et
+// histoire-du-nom.md (sa mise en forme) ; la maquette 1.8 (D-014 : le champ « E-mail », « Recevoir mon code ») ;
+// CONTRAT.md, parties 6 et 11 (l'écran du code) ; les mots de l'étape 1 (connexion avec Apple).
+// Aucun mot pour la feuille de Google : UX la veut privée et sans texte avant elle (mots-etape2.md, partie 8) ; c'est un
+// réglage de l'appel (`privee`, ecrans/compte.js), pas un mot.
 
 export const COMPTE = Object.freeze({
-  /** N7 (1.8 redessiné) : pour un invité, puis pour le créateur. */
+  /** N7 (1.8 redessiné) : la phrase d'entrée, lue la première (mots-etape2.md, 7.1), pour un invité puis le créateur. */
   pourquoi: Object.freeze({
     invite: 'Pour que {pseudo} sache que c’était toi, et retrouver tes réponses demain.',
     createur: 'Pour retrouver tes réponses demain, et que tes proches sachent que c’est toi.',
@@ -13,26 +17,44 @@ export const COMPTE = Object.freeze({
   champPseudo: 'Ton pseudo',
   aidePseudo: 'Tes proches te verront sous ce nom.',
   pseudoPris: '{pseudo} est déjà pris dans ce cercle. Choisis-en un autre.',
+  /** `pseudo_invalide`, sous le champ (mots-etape2.md, 11 a) : sur 1.8 et sur Rejoindre. */
+  pseudoInvalide: 'Ce pseudo ne convient pas : 24 caractères au plus, sans les signes @ / : < >.',
+  /** Au-dessus des voies, pour être lue avant le toucher (règle 4 de Juridique ; mots-etape2.md, 7.3). */
+  comptePerso: 'Connecte-toi avec ton compte personnel, pas celui du travail ou de l’école.',
   voies: Object.freeze({
     // Apple n'accepte que ses intitulés (règles de présentation de « Se connecter avec Apple »).
     apple: 'Continuer avec Apple',
     google: 'Continuer avec Google',
     email: 'Recevoir un code par e-mail',
   }),
-  comptePerso: 'Avec ton compte personnel, pas celui du travail ou de l’école.',
-  /** « Effacer mes réponses » : le lien discret de 1.8 et de N15 (CONTRAT.md, 2.5 ; partie 9, point 3). */
-  effacerMesReponses: 'A_ECRIRE',
-  /** La feuille de Google, partagée ou privée : à trancher par UX et Front-end (CONTRAT.md, partie 9, point 7). */
-  feuilleGoogle: 'A_ECRIRE',
 
-  /** Le texte du nom, à la création du compte seulement (D-049, proposition A ; sa place : UX, plan-etape2.md, partie 6). */
+  /** Le texte du nom, à la création du compte seulement, sous les voies, après un filet (D-049, proposition A ; sa
+   *  place : mots-etape2.md, partie 7 ; sa mise en forme : histoire-du-nom.md, deux paragraphes). */
   nom: Object.freeze({
     titre: 'Pourquoi Elenchos ?',
     grec: 'ἔλεγχος',
-    texte: 'Elenchos, en grec, c’est l’examen de Socrate : questionner pour mettre à l’épreuve ce qu’on croit savoir. Ici, tu mets à l’épreuve ce que tu crois savoir de tes proches. Chaque jour, tu devines. À 18h, le cercle découvre qui avait dit quoi.',
+    paragraphes: Object.freeze(/** @type {const} */ ([
+      'Elenchos, en grec, c’est l’examen de Socrate : questionner pour mettre à l’épreuve ce qu’on croit savoir.',
+      'Ici, tu mets à l’épreuve ce que tu crois savoir de tes proches. Chaque jour, tu devines. À 18h, le cercle découvre qui avait dit quoi.',
+    ])),
   }),
 
-  /** 1.9 : l'écran du code (CONTRAT.md, partie 11). */
+  /** « Retrouver ton compte » : l'écran du compte en connexion, depuis « Me connecter » (N1, N13, 5.14 ; mots-etape2.md,
+   *  11 b). Ni pseudo, ni « Pourquoi Elenchos ? ». */
+  retrouver: Object.freeze({
+    titre: 'Retrouver ton compte',
+    texte: 'Connecte-toi par la même voie que la première fois.',
+  }),
+
+  /** La voie e-mail, avant le code : le champ et le bouton de la maquette 1.8 (D-014). */
+  adresse: Object.freeze({
+    champ: 'E-mail',
+    recevoir: 'Recevoir mon code',
+    // `adresse_invalide`, sous le champ (CONTRAT.md, partie 6 : « mots : UX ») ; avant d'allumer la voie e-mail.
+    invalide: 'A_ECRIRE',
+  }),
+
+  /** 1.9 : l'écran du code (CONTRAT.md, partie 11 ; N7). Sans « Plus tard » : le jeu attend le code (D-058). */
   code: Object.freeze({
     envoyeA: 'Code envoyé à {adresse}',
     envoye: 'Code envoyé',
@@ -45,27 +67,70 @@ export const COMPTE = Object.freeze({
     tropDeCodes: 'Trop de codes demandés pour cette adresse. Réessaie dans un quart d’heure.',
   }),
 
-  /** La connexion avec Apple (mots d'UX de l'étape 1 ; CONTRAT.md, 2.5 et partie 6). */
+  /** La connexion (mots d'UX de l'étape 1 ; CONTRAT.md, 2.5 et partie 6 ; mots-etape2.md, 8 et 11 c). */
   connexion: Object.freeze({
     expiree: 'La connexion à ton compte a pris trop de temps. Il suffit de recommencer.',
     compteInconnu: 'Aucun compte Elenchos n’est lié à ce compte Apple. Pour entrer, touche le lien d’invitation qu’un proche t’a envoyé.',
+    /** `compte_inconnu`, dès que deux voies existent (mots-etape2.md, 11 c). {voie} : « Apple » ou « Google ». */
+    compteInconnuVoie: 'Aucun compte Elenchos n’est lié à ce compte {voie}. Tu as peut-être utilisé une autre voie la première fois. Sinon, pour entrer, touche le lien d’invitation qu’un proche t’a envoyé.',
+    nomsDesVoies: Object.freeze({ apple: 'Apple', google: 'Google' }),
     echouee: 'La connexion à ton compte n’a pas abouti. Tu peux recommencer.',
-    // Le refus d'un compte Google d'organisation (P-41).
-    compteOrganisation: 'A_ECRIRE',
+    // Le refus d'un compte Google d'organisation (P-41 ; règle 4 de Juridique).
+    compteOrganisation: 'Ce compte Google est celui de ton travail ou de ton école : l’organisation pourrait voir que tu joues. Choisis un compte personnel, ou Apple.',
     // Le joueur a refusé chez Google, ou Google a refusé.
-    refusFournisseur: 'A_ECRIRE',
+    refusFournisseur: 'La connexion avec Google n’a pas abouti. Tu peux recommencer, ou choisir Apple.',
   }),
 
-  /** N15, second moment : le cercle s'est rempli pendant l'entrée (CONTRAT.md, partie 11). */
+  /** N15, second moment : le cercle s'est rempli pendant l'entrée (CONTRAT.md, partie 11). La dernière ligne, pour un
+   *  joueur provisoire seulement ; sous elle, « Les effacer maintenant » (mots-etape2.md, partie 18). */
   complet: Object.freeze({
     titre: 'Ce cercle est complet',
     texte: 'Le cercle de {pseudo} s’est rempli pendant que tu jouais. Dix membres, c’est le maximum : tu ne peux pas y entrer.',
     effaceesDans7Jours: 'Tes réponses sont effacées dans 7 jours.',
+    lesEffacer: 'Les effacer maintenant',
   }),
 
-  /** L'écran Rejoindre (règle 15) : garder ou changer son pseudo, les obstacles (CONTRAT.md, 2.5). */
-  rejoindre: 'A_ECRIRE',
-  /** Le défi d'un joueur inscrit, et la ligne d'Aujourd'hui « Défi de {pseudo} à finir › » (CONTRAT.md, 2.1). */
-  defiInscrit: 'A_ECRIRE',
-  ligneDefi: 'A_ECRIRE',
+  /** « Effacer mes réponses » et sa confirmation (mots-etape2.md, partie 18), pour un joueur provisoire. */
+  effacer: Object.freeze({
+    lien: 'Effacer mes réponses',
+    titre: 'Effacer tes réponses ?',
+    invite: 'Tes réponses aux trois textes et tes paris sont effacés tout de suite. Ce lien ne servira plus.',
+    createur: 'Tes réponses aux trois textes sont effacées tout de suite. Ce lien ne servira plus.',
+    effacer: 'Effacer',
+    annuler: 'Annuler',
+    fait: 'C’est effacé.',
+    apres: 'Tu peux supprimer l’application de ton iPhone, et arrêter le test dans TestFlight.',
+    fermer: 'Fermer',
+  }),
+
+  /** Rejoindre (règle 15 ; mots-etape2.md, partie 6 ; les obstacles : 1 b et 2 b). */
+  rejoindre: Object.freeze({
+    titre: 'Le cercle de {invitant}',
+    sousTonPseudo: 'Tu y joueras sous ton pseudo, {pseudo}. Ta réponse du jour vaudra pour tous tes cercles.',
+    bouton: 'Rejoindre',
+    pseudoPris: '{pseudo} est déjà pris dans ce cercle. Choisis-en un autre.',
+    champ: 'Ton nouveau pseudo',
+    remplacera: 'Il remplacera {pseudo} dans tous tes cercles.',
+    /** `pseudo_pris` à l'envoi d'un nouveau pseudo. */
+    nouveauPris: '{pseudo} est déjà pris dans un de tes cercles. Choisis-en un autre.',
+    dejaMembre: Object.freeze({
+      titre: 'Tu étais déjà dans le cercle de {invitant}',
+      texte: 'Tu y retrouves ta place. Pour les textes que tu avais déjà joués, c’est ta première réponse qui compte.',
+    }),
+    troisCercles: Object.freeze({
+      titre: 'Tu as déjà trois cercles',
+      texte: 'C’est le maximum : tu ne peux pas entrer dans le cercle de {invitant}. Tu peux le lui dire.',
+    }),
+    lienExpire: Object.freeze({
+      titre: 'Ce lien ne marche plus',
+      texte: 'Une invitation vaut 7 jours. Demandes-en une nouvelle à {invitant} : tes réponses seront reprises.',
+    }),
+  }),
+
+  /** La ligne d'Aujourd'hui « Défi de {pseudo} à finir › » (CONTRAT.md, 2.1 ; mots-etape2.md, partie 5), et ce que lit
+   *  VoiceOver. */
+  ligneDefi: Object.freeze({
+    texte: 'Défi de {pseudo} à finir ›',
+    lu: 'Finir le défi de {pseudo}',
+  }),
 });

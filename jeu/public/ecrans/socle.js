@@ -5,6 +5,7 @@
 
 import { avis, btn1, ecran, h, p, t, titre } from '../composants.js';
 import { TEXTES } from '../textes.js';
+import { basDeLAccueil, ecranDeConnexion } from './compte.js';
 
 /** @typedef {import('./type.js').Ecran} Ecran */
 /** @typedef {import('./type.js').Vue} Vue */
@@ -39,12 +40,14 @@ export const injoignable = {
 /** Le temps de la toute première réponse : un écran vide, sans mot (ni « ne répond pas », ni un écran faux). @type {Ecran} */
 export const chargement = { dessiner: () => ecran({ nom: 'chargement', corps: h('div', { 'aria-busy': 'true' }) }) };
 
-/** N1, variante application. @type {Ecran} */
+/** N1, variante application. Son bouton, et « Retrouver ton compte » qui peut prendre sa place, viennent du compte
+ *  (2-3, ecrans/compte.js) : « Se connecter avec Apple » tant qu'Apple est la seule voie, sinon « Me connecter ».
+ *  @type {Ecran} */
 export const accueil = {
-  dessiner: (vue, g) => ecran({
+  dessiner: (vue, g) => ecranDeConnexion(vue, g) ?? ecran({
     nom: 'accueil', seul: true,
     corps: [titre(A.titre), p(t(A.texte)), avis(vue.avis)],
-    bas: btn1(A.apple, g.connexionApple, { inactif: vue.occupe }),
+    bas: basDeLAccueil(vue, g),
   }),
 };
 

@@ -8,7 +8,9 @@
 //   nommer_cercle, annonce, et l'onglet Le Cercle                          ecrans/cercles.js (2-4)
 //   l'onglet Aujourd'hui                                                   ecrans/aujourdhui.js (2-0), qui passe
 //                                                                          l'étape à deviner.js (2-5), repondre.js (2-6)
-//   revelation                                                             ecrans/revelation.js (2-7)
+//   revelation                                                             ecrans/revelation.js (2-7), qui tient aussi
+//                                                                          l'écran du jeu, sur l'onglet, le temps d'une
+//                                                                          révélation rouverte ou d'une fiche (ajout de 2-7)
 //   l'onglet Moi (et les Réglages)                                         ecrans/moi.js (étape 3 ; 2-9)
 // Les écrans du compte (1.8, 1.9, Rejoindre) sont des suites de fin_entree et de l'accueil : ecrans/compte.js (2-3), à
 // créer par 2-3.
@@ -18,7 +20,7 @@ import { chargerAujourdhui, ongletAujourdhui } from './ecrans/aujourdhui.js';
 import { annonce, chargerCercle, nommerCercle, ongletCercle } from './ecrans/cercles.js';
 import { carte, entree, finEntree, lien } from './ecrans/entree.js';
 import { ongletMoi } from './ecrans/moi.js';
-import { revelation } from './ecrans/revelation.js';
+import { revelation, revelationPrendLaMain } from './ecrans/revelation.js';
 import { accueil, appareil, chargement, horsLigne, injoignable, miseAJour } from './ecrans/socle.js';
 import { barreOnglets } from './onglets.js';
 
@@ -30,6 +32,8 @@ import { barreOnglets } from './onglets.js';
 /** Le jeu : l'onglet ouvert, avec la barre des onglets. @type {Ecran} */
 const jeu = {
   dessiner(vue, g) {
+    // La révélation rouverte depuis Aujourd'hui (E3), ou la fiche d'un texte (5.4), tient l'écran (ajout de 2-7).
+    if (revelationPrendLaMain()) return revelation.dessiner(vue, g);
     const c = vue.affichage.choix;
     const onglet = c.ecran === 'jeu' ? c.onglet : 'aujourdhui';
     const onglets = barreOnglets(onglet, g.choisirOnglet);
@@ -38,6 +42,7 @@ const jeu = {
     return ongletAujourdhui(vue, g, onglets);
   },
   async charger(vue, g) {
+    if (revelationPrendLaMain()) { await revelation.charger?.(vue, g); return; }
     const c = vue.affichage.choix;
     if (c.ecran === 'jeu' && c.onglet === 'aujourdhui') await chargerAujourdhui(vue, g);
     if (c.ecran === 'jeu' && c.onglet === 'cercle') await chargerCercle(vue, g);

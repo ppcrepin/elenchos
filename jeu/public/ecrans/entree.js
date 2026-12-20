@@ -19,8 +19,8 @@
 //
 // Ce que d'autres écrans prennent ici : `ouvrirLeDefi(g)`, pour la ligne « Défi de {pseudo} à finir › » d'Aujourd'hui
 // (2-3), qui reprend le défi d'un joueur inscrit ; `oublierLeDefi()`, quand le compte est créé ou le cercle rejoint.
-// Ce qui attend 2-3 (`provisoire` ci-dessous) : l'écran du compte (1.8), après « Créer mon compte » ; Rejoindre, après
-// « Continuer » du bilan d'un joueur inscrit. Ce qui attend 2-9 : « Qui, durée, droits » (N6) dans l'application.
+// L'écran du compte (1.8), après « Créer mon compte », et Rejoindre, après « Continuer » du bilan d'un joueur inscrit,
+// viennent de 2-3 (ecrans/compte.js). Ce qui attend 2-9 : « Qui, durée, droits » (N6) dans l'application.
 
 import {
   avis, band, banner, btn1, btn2, curseur, ecran, feuille, h, label, lien, lignes, nomPosition, p, positions, q, raisonCitee, raisons,
@@ -28,7 +28,7 @@ import {
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
-import { provisoire } from './socle.js';
+import { ecranCompte, ecranRejoindre, meConnecter } from './compte.js';
 
 /** @typedef {import('./type.js').Ecran} Ecran */
 /** @typedef {import('./type.js').Vue} Vue */
@@ -507,8 +507,8 @@ function dessinerBilan(vue, g, b) {
 function dessinerLeDefi(vue, g) {
   const x = memoire.texte;
   if (memoire.etape === 'suite') {
-    // 2-3 remplace ces appels par ses écrans : le compte (1.8, N15), ou Rejoindre pour un joueur inscrit.
-    return provisoire(vue, g, { nom: vue.etat?.session === 'compte' ? 'rejoindre' : 'compte' });
+    // Les écrans de 2-3 (ecrans/compte.js) : le compte (1.8, N15), ou Rejoindre pour un joueur inscrit.
+    return vue.etat?.session === 'compte' ? ecranRejoindre(vue, g) : ecranCompte(vue, g);
   }
   if (memoire.etape === 'bilan') return memoire.bilan === null ? attente('entree_bilan') : dessinerBilan(vue, g, memoire.bilan);
   if (x === null) return attente('entree_texte');
@@ -535,7 +535,8 @@ function attente(nom) {
 function sortie(vue, g, connexion) {
   const sansSession = vue.etat === null || vue.etat.session === 'aucune';
   if (connexion && sansSession) {
-    return [small(t(E.lienMort.dejaUnCompte)), btn1(E.lienMort.meConnecter, () => { oublierLeDefi(); g.oublierLien(); g.rendre(); g.connexionApple(); },
+    // « Me connecter » : la feuille d'Apple, ou « Retrouver ton compte » s'il y a d'autres voies (2-3, ecrans/compte.js).
+    return [small(t(E.lienMort.dejaUnCompte)), btn1(E.lienMort.meConnecter, () => { oublierLeDefi(); g.oublierLien(); meConnecter(vue, g); },
       { inactif: vue.occupe })];
   }
   return btn1(C.boutons.continuer, () => { oublierLeDefi(); g.oublierLien(); void g.actualiser(); }, { inactif: vue.occupe });

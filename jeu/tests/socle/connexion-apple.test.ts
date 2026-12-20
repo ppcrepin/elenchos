@@ -4,7 +4,8 @@
 // le vrai jeton ; nonce faux ou rejoué, connexion de plus de 10 minutes : connexion_expiree ; vérificateur faux :
 // connexion_echouee, et la connexion est consommée. Puis ce que devient le joueur, à la lettre du contrat : « J'ai déjà
 // un compte » sans compte (compte_inconnu, rien de créé), un compte retrouvé, un créateur au bout de son défi, un invité
-// (étape 2) ; et le compte du porteur à l'étape 1 (COMPTE_PORTEUR), une seule fois, tant qu'aucun compte n'existe.
+// (étape 2, travail 2-3 : il entre dans le cercle ; le reste du compte est éprouvé par compte.test.ts) ; et le compte du
+// porteur à l'étape 1 (COMPTE_PORTEUR), une seule fois, tant qu'aucun compte n'existe.
 // Joué dans les deux modes de la base.
 
 import assert from 'node:assert/strict';
@@ -193,7 +194,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         ['compte', { etape: 'nommer_cercle', premierCercle: true }, true]);
     });
 
-    test('un invité au bout de son défi : étape 2 (entrée dans le cercle, annonce d’arrivée) ; rien n’est créé', async () => {
+    test('un invité au bout de son défi devient un compte et entre dans le cercle de son lien (étape 2, travail 2-3)', async () => {
       const thomas = await nouveauJoueur(base, 'Thomas-Q7', 'T');
       const cercle = await creerCercle(base, thomas, 'Famille-Q7');
       const inv = await inviter(base, cercle, thomas);
@@ -212,9 +213,13 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(etat.json.donnees.parcours, { etape: 'entree_finie', mode: 'invite' });
       const a = await commencer('creation', provisoire);
       const r = await finir(jetonApple(CLE_APPLE, contenuJuste(MERCREDI_10H, a.nonce, '002222.invitee7q2.0004')), a.verificateur, provisoire);
-      assert.equal(r.statut, 404);
-      assert.equal(r.json.erreur, 'introuvable');
-      assert.equal((await base.admin.query<{ etat: string }>('SELECT etat FROM joueur WHERE id = $1', [id])).rows[0]?.etat, 'provisoire');
+      assert.equal(r.statut, 200);
+      assert.equal(r.json.donnees.etat, 'connecte');
+      assert.equal((await base.admin.query<{ etat: string }>('SELECT etat FROM joueur WHERE id = $1', [id])).rows[0]?.etat, 'compte');
+      assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE cercle_id = $1 AND joueur_id = $2', [cercle.id, id])).rowCount, 1);
+      assert.equal((await s.demande('GET', '/api/etat', { jeton: provisoire })).json.donnees.session, 'aucune', 'session provisoire remplacée');
+      const compte = await s.demande('GET', '/api/etat', { jeton: r.json.donnees.jeton });
+      assert.deepEqual([compte.json.donnees.session, compte.json.donnees.parcours], ['compte', { etape: 'jeu' }]);
     });
 
     test('le journal n’a reçu ni identifiant d’Apple, ni nonce, ni jeton, ni pseudo', () => {

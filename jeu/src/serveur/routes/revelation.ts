@@ -578,6 +578,25 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
   return { table, aOuvrir, revoir, vu };
 }
 
+// --- Le dimanche, avant 18h : des titres ce soir ? -----------------------------------------------------------------
+
+/**
+ * Des titres tomberont-ils ce soir dans un de ses cercles ? Le dimanche, avant 18h, pour ce qui attend le joueur à 18h :
+ * le compte à rebours (« Révélation dans … », E1 ; 2-6) et le message de 18h (« Ce soir, aussi : les titres de la
+ * semaine. » ; 2-8, D-043 : préparé avant 18h, seulement lu à 18h). Calculé comme à 18h (`titresDuCercle`), sur les comptes
+ * tenus jusqu'ici, sans rien écrire : une seule règle pour les trois, ils ne peuvent pas se contredire (lecture de Game
+ * design, etape2-lectures-gd.md, 2-6 lecture 6). Faux un autre jour. Dans une transaction déjà ouverte au nom du joueur.
+ */
+export async function titresCeSoir(c: pg.ClientBase, hasard: Hasard, joueur: string, maintenant: Date): Promise<boolean> {
+  const dimanche = jourDeJeu(maintenant);
+  if (!estDimanche(dimanche)) return false;
+  for (const k of await lireMesCercles(c, joueur)) {
+    const t = await titresDuCercle(c, hasard, k.id, k.membres, dimanche, false);
+    if (t !== null && (t.devin !== null || t.mystere !== null || t.fideles.length > 0 || t.surprise !== null)) return true;
+  }
+  return false;
+}
+
 // --- La fiche, après la révélation ---------------------------------------------------------------------------------
 
 function lignesDe(t: TexteGarde): Fiche['lignes'] {

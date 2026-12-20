@@ -1,0 +1,366 @@
+// Les écrans du compte (travail 2-3 ; public/ecrans/compte.js), dans Chromium, avec un répondeur à la place du serveur :
+// - 1.8 après le bilan d'un invité, aux deux tailles et dans les trois palettes : la phrase d'entrée, le pseudo, la ligne
+//   du compte personnel au-dessus des voies, Apple puis Google, « Pourquoi Elenchos ? » sous un filet, « Effacer mes
+//   réponses » ; la voie e-mail absente tant qu'elle est éteinte ; le pseudo envoyé avant la feuille, puis Apple ; le jeton
+//   du compte dans le trousseau ;
+// - le pseudo pris, puis Google (la feuille PRIVÉE) et ses refus ; l'e-mail allumé : l'adresse, 1.9, le code faux puis
+//   juste ;
+// - N15 (second moment) et « Effacer mes réponses » ; la fusion qui mène à Rejoindre ; Rejoindre et ses obstacles ;
+// - N1 : « Se connecter avec Apple » tant qu'Apple est seule, sinon « Me connecter » et « Retrouver ton compte » ;
+// - la ligne « Défi de Thomas à finir › » d'Aujourd'hui, qui rouvre le défi jusqu'à Rejoindre.
+// Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
+// bouton, aucun « % ») ; rien ne part ailleurs que vers le serveur.
+
+import assert from 'node:assert/strict';
+import { after, describe, test } from 'node:test';
+import type { BilanEntree, EcranCompte, EcranRejoindre, Etat, Voies, Visage } from '../../src/contrat.ts';
+import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
+
+after(fermerLesNavigateurs);
+
+const PROVISOIRE = 'P'.repeat(43);
+const COMPTE = 'C'.repeat(43);
+const THOMAS: Visage = { id: 'm-thomas', pseudo: 'Thomas', rond: 'T' };
+const CURSEURS = (['S', 'EM', 'SR'] as const).map((tension) => ({ tension, net: false, centre: 500, largeur: 900 }));
+const BILAN: BilanEntree = { mode: 'invite', curseurs: CURSEURS, barre: { crans: 3, total: 60 }, autre: THOMAS, forme: 'score', trouves: 2, surprises: 1 };
+const RETOUR_GOOGLE = `elenchos://connexion#code=${'g'.repeat(43)}`;
+
+type Options = {
+  voies?: Voies;
+  compte?: Partial<EcranCompte>;
+  rejoindre?: EcranRejoindre | null;
+  /** Ce que rend la fin de la connexion (Apple, l'échange de Google, le code). */
+  fin?: (route: string, corps: unknown) => ReturnType<typeof enveloppe> | ReturnType<typeof erreur>;
+  pseudo?: (p: string) => ReturnType<typeof enveloppe> | ReturnType<typeof erreur>;
+  rejoindreEnvoi?: (corps: unknown) => ReturnType<typeof enveloppe> | ReturnType<typeof erreur>;
+  depart?: 'fin_entree' | 'dehors' | 'jeu_defi';
+};
+
+/** Un serveur joué par le test : un invité au bout de son défi, puis son compte. */
+function serveur(o: Options = {}) {
+  const voies = o.voies ?? { apple: true, google: true, email: false };
+  const recus: { route: string; corps: unknown; jeton: string | null }[] = [];
+  let session: Etat['session'] = o.depart === 'dehors' ? 'aucune' : o.depart === 'jeu_defi' ? 'compte' : 'provisoire';
+  let defiFini = false;
+  const etat = (): Etat => ({
+    session, accordAJour: true, revelationAOuvrir: false, annonces: [],
+    defi: session === 'compte' && o.depart === 'jeu_defi' && !defiFini ? { invitant: THOMAS, faits: 3 } : null,
+    voies, message: { disponible: false },
+    parcours: session === 'aucune' ? { etape: 'dehors' } : session === 'compte' ? { etape: 'jeu' } : { etape: 'entree_finie', mode: 'invite' },
+  });
+  const compte = (): EcranCompte => ({ but: 'creation', pour: 'invite', invitant: THOMAS, pseudo: null, voies, cercleComplet: false, ...o.compte });
+  const repondre = (d: Demande) => {
+    recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
+    switch (d.route) {
+      case 'GET /api/etat': return enveloppe(etat());
+      case 'GET /api/entree': return enveloppe({ etat: 'finie' });
+      case 'GET /api/entree/bilan': return enveloppe(session === 'compte' ? { ...BILAN } : BILAN);
+      case 'GET /api/compte': return enveloppe(session === 'aucune' ? { but: 'connexion', pour: null, invitant: null, pseudo: null, voies, cercleComplet: false } : compte());
+      case 'POST /api/compte/pseudo': return o.pseudo ? o.pseudo((d.corps as { pseudo: string }).pseudo) : enveloppe({ accepte: true });
+      case 'POST /api/connexion/debut': {
+        const c = d.corps as { voie: 'apple' | 'google' };
+        return enveloppe(c.voie === 'apple' ? { voie: 'apple', nonce: 'n'.repeat(43) }
+          : { voie: 'google', adresse: 'https://accounts.google.com/o/oauth2/v2/auth?client_id=x&scope=openid', schemaRetour: 'elenchos' });
+      }
+      case 'POST /api/connexion/apple':
+      case 'POST /api/connexion/echanger':
+      case 'POST /api/compte/code': {
+        const r = o.fin ? o.fin(d.route, d.corps) : enveloppe({ etat: 'connecte', jeton: COMPTE });
+        if (r.statut === 200 && (r.corps as { donnees: { etat: string } }).donnees.etat === 'connecte') session = 'compte';
+        return r;
+      }
+      case 'POST /api/compte/email': return enveloppe({ minutes: 15 });
+      case 'GET /api/rejoindre': return o.rejoindre && !defiFini ? enveloppe(o.rejoindre) : erreur('etape_incorrecte', 409);
+      case 'POST /api/rejoindre': {
+        const r = o.rejoindreEnvoi ? o.rejoindreEnvoi(d.corps) : enveloppe({ cercle: { id: 'c-famille', nom: 'Famille' } });
+        if (r.statut === 200) defiFini = true;
+        return r;
+      }
+      case 'POST /api/tout-effacer': session = 'aucune'; return enveloppe({ efface: true, voie: null, revoque: false });
+      default: return erreur('introuvable', 404);
+    }
+  };
+  return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps) };
+}
+
+const m = (s: string) => s.toLowerCase().replace(/[\u00a0\u202f]/g, ' ');
+const texte = async (page: import('playwright-core').Page) => m((await page.locator('#application').innerText()).replace(/\s+/g, ' '));
+const contient = (tout: string, mots: string[]) => { for (const x of mots) assert.ok(tout.includes(m(x)), `« ${x} » dans « ${tout} »`); };
+
+async function verifie(page: import('playwright-core').Page, ecran: string): Promise<void> {
+  await attendreEcran(page, ecran);
+  assert.deepEqual(await verifierEcran(page), [], ecran);
+}
+
+/** Du bilan au compte : « Créer mon compte ». */
+async function versLeCompte(page: import('playwright-core').Page) {
+  await attendreEcran(page, 'entree_bilan');
+  await page.getByRole('button', { name: 'Créer mon compte' }).click();
+}
+
+describe('1.8 : l’écran du compte d’un invité, puis Apple', () => {
+  for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
+    for (const theme of ['clair', 'sombre', 'soir'] as Theme[]) {
+      test(`${taille}, ${theme}`, async () => {
+        const srv = serveur();
+        const o = await ouvrirPage({ taille, theme, pont: { jeton: PROVISOIRE, connexion: { issue: 'jeton', jetonIdentite: 'jeton.apple.test' } }, api: srv.repondre });
+        try {
+          const page = o.page;
+          await versLeCompte(page);
+          await verifie(page, 'compte');
+          const tout = await texte(page);
+          contient(tout, ['Pour que Thomas sache que c’était toi, et retrouver tes réponses demain.', 'Ton pseudo', 'Tes proches te verront sous ce nom.',
+            'Connecte-toi avec ton compte personnel, pas celui du travail ou de l’école.', 'Continuer avec Apple', 'Continuer avec Google',
+            'Pourquoi Elenchos ?', 'ἔλεγχος', 'Elenchos, en grec, c’est l’examen de Socrate', 'À 18h, le cercle découvre qui avait dit quoi.',
+            'Effacer mes réponses']);
+          assert.ok(!tout.includes(m('Recevoir un code par e-mail')), 'la voie e-mail éteinte');
+          // L'ordre de l'écran : la ligne du compte personnel avant les voies, le nom du jeu après (mots-etape2.md, 7).
+          assert.ok(tout.indexOf(m('compte personnel')) < tout.indexOf(m('Continuer avec Apple')));
+          assert.ok(tout.indexOf(m('Continuer avec Google')) < tout.indexOf(m('Pourquoi Elenchos')));
+          await page.getByLabel('Ton pseudo').fill('  Marie  ');
+          await page.getByRole('button', { name: 'Continuer avec Apple' }).click();
+          await attendreEcran(page, 'aujourdhui');
+          assert.deepEqual(srv.corpsDe('POST /api/compte/pseudo'), [{ pseudo: 'Marie' }]);
+          const debut = srv.corpsDe('POST /api/connexion/debut')[0] as { voie: string; but: string; defi: string };
+          assert.deepEqual([debut.voie, debut.but], ['apple', 'creation']);
+          assert.match(debut.defi, /^[A-Za-z0-9_-]{43}$/);
+          const fin = srv.corpsDe('POST /api/connexion/apple')[0] as { jetonIdentite: string; verificateur: string };
+          assert.equal(fin.jetonIdentite, 'jeton.apple.test');
+          assert.match(fin.verificateur, /^[A-Za-z0-9_-]{43}$/);
+          // L'ordre : le pseudo, puis la connexion ; le jeton du compte remplace le provisoire.
+          const routes = srv.recus.map((x) => x.route);
+          assert.ok(routes.indexOf('POST /api/compte/pseudo') < routes.indexOf('POST /api/connexion/debut'));
+          assert.equal(await page.evaluate('globalThis.__fauxPont.trousseau()'), COMPTE);
+          assert.deepEqual(o.refusees, []);
+          assert.deepEqual(o.erreurs, []);
+        } finally {
+          await o.fermer();
+        }
+      });
+    }
+  }
+});
+
+describe('1.8 : le pseudo, Google, l’e-mail', () => {
+  test('le pseudo pris dans le cercle, puis un autre ; Google, par la feuille privée, et ses refus', async () => {
+    let n = 0;
+    const srv = serveur({
+      pseudo: (p) => (p === 'Thomas' ? erreur('pseudo_pris', 422) : p === 'a@b' ? erreur('pseudo_invalide', 422) : enveloppe({ accepte: true })),
+      fin: () => {
+        n += 1;
+        return enveloppe(n === 1 ? { etat: 'compte_organisation' } : n === 2 ? { etat: 'refus_fournisseur' } : { etat: 'connecte', jeton: COMPTE });
+      },
+    });
+    const o = await ouvrirPage({ pont: { jeton: PROVISOIRE, google: { issue: 'retour', adresseRetour: RETOUR_GOOGLE } }, api: srv.repondre });
+    try {
+      const page = o.page;
+      // La feuille de Google, vue de la page : ce qu'on lui demande d'ouvrir, et si elle est privée.
+      await page.evaluate(`(() => {
+        const avant = globalThis.Capacitor.nativePromise;
+        globalThis.__feuilles = [];
+        globalThis.Capacitor.nativePromise = (module, methode, options) => {
+          if (methode === 'connexionGoogle') globalThis.__feuilles.push({ privee: options.privee });
+          return avant(module, methode, options);
+        };
+      })()`);
+      await versLeCompte(page);
+      await attendreEcran(page, 'compte');
+      await page.getByLabel('Ton pseudo').fill('Thomas');
+      await page.getByRole('button', { name: 'Continuer avec Google' }).click();
+      await page.getByText('Thomas est déjà pris dans ce cercle. Choisis-en un autre.').waitFor();
+      assert.equal(srv.corpsDe('POST /api/connexion/debut').length, 0, 'aucune feuille avant un pseudo accepté');
+      await page.getByLabel('Ton pseudo').fill('a@b');
+      await page.getByRole('button', { name: 'Continuer avec Google' }).click();
+      await page.getByText('Ce pseudo ne convient pas', { exact: false }).waitFor();
+      await page.getByLabel('Ton pseudo').fill('Marie');
+      await page.getByRole('button', { name: 'Continuer avec Google' }).click();
+      await page.getByText('Ce compte Google est celui de ton travail ou de ton école', { exact: false }).waitFor();
+      assert.deepEqual(await verifierEcran(page), []);
+      await page.getByRole('button', { name: 'Continuer avec Google' }).click();
+      await page.getByText('La connexion avec Google n’a pas abouti. Tu peux recommencer, ou choisir Apple.').waitFor();
+      await page.getByRole('button', { name: 'Continuer avec Google' }).click();
+      await attendreEcran(page, 'aujourdhui');
+      assert.deepEqual(await page.evaluate('globalThis.__feuilles'), [{ privee: true }, { privee: true }, { privee: true }]);
+      const echanges = srv.corpsDe('POST /api/connexion/echanger') as { code: string; verificateur: string }[];
+      assert.equal(echanges.length, 3);
+      assert.ok(echanges.every((x) => x.code === 'g'.repeat(43) && /^[A-Za-z0-9_-]{43}$/.test(x.verificateur)));
+      assert.deepEqual(srv.corpsDe('POST /api/compte/pseudo'), [{ pseudo: 'Thomas' }, { pseudo: 'a@b' }, { pseudo: 'Marie' }], 'le pseudo accepté n’est pas renvoyé');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('l’e-mail allumé : l’adresse, 1.9 (« Code envoyé à … »), un code faux, puis juste', async () => {
+    let n = 0;
+    const srv = serveur({
+      voies: { apple: true, google: true, email: true },
+      fin: () => { n += 1; return n === 1 ? erreur('code_faux', 422) : enveloppe({ etat: 'connecte', jeton: COMPTE }); },
+    });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: PROVISOIRE }, api: srv.repondre });
+    try {
+      const page = o.page;
+      await versLeCompte(page);
+      await verifie(page, 'compte');
+      await page.getByLabel('Ton pseudo').fill('Marie');
+      await page.getByRole('button', { name: 'Recevoir un code par e-mail' }).click();
+      await verifie(page, 'compte_adresse');
+      await page.getByLabel('E-mail').fill('marie@exemple.invalid');
+      await page.getByRole('button', { name: 'Recevoir mon code' }).click();
+      await verifie(page, 'compte_code');
+      contient(await texte(page), ['Code envoyé à marie@exemple.invalid', 'Renvoyer le code', 'Rien reçu ? Regarde dans les indésirables.']);
+      await page.getByLabel('Code envoyé à marie@exemple.invalid').fill('123456');
+      await page.getByRole('button', { name: 'Valider' }).click();
+      await page.getByText('Ce n’est pas le bon code. Vérifie les six chiffres.').waitFor();
+      await page.getByRole('button', { name: 'Renvoyer le code' }).click();
+      await page.getByText('Nouveau code envoyé.').waitFor();
+      await page.getByLabel('Code envoyé à marie@exemple.invalid').fill('654321');
+      await page.getByRole('button', { name: 'Valider' }).click();
+      await attendreEcran(page, 'aujourdhui');
+      assert.deepEqual(srv.corpsDe('POST /api/compte/email'), [{ adresse: 'marie@exemple.invalid' }, { adresse: 'marie@exemple.invalid' }]);
+      assert.deepEqual(srv.corpsDe('POST /api/compte/code'), [{ code: '123456', adresse: 'marie@exemple.invalid' }, { code: '654321', adresse: 'marie@exemple.invalid' }]);
+      assert.equal(await page.evaluate('globalThis.__fauxPont.trousseau()'), COMPTE);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('N15, « Effacer mes réponses », la fusion, Rejoindre', () => {
+  test('le cercle s’est rempli pendant l’entrée (N15, second moment) ; « Les effacer maintenant », la confirmation, « C’est effacé. »', async () => {
+    const srv = serveur({ compte: { cercleComplet: true } });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: PROVISOIRE }, api: srv.repondre });
+    try {
+      const page = o.page;
+      await versLeCompte(page);
+      await verifie(page, 'compte_complet');
+      contient(await texte(page), ['Ce cercle est complet', 'Le cercle de Thomas s’est rempli pendant que tu jouais.', 'Tes réponses sont effacées dans 7 jours.']);
+      await page.getByRole('button', { name: 'Les effacer maintenant' }).click();
+      await verifie(page, 'compte_effacer');
+      contient(await texte(page), ['Effacer tes réponses ?', 'Tes réponses aux trois textes et tes paris sont effacés tout de suite. Ce lien ne servira plus.']);
+      await page.getByRole('button', { name: 'Effacer', exact: true }).click();
+      await verifie(page, 'compte_efface');
+      contient(await texte(page), ['C’est effacé.', 'arrêter le test dans TestFlight']);
+      assert.deepEqual(srv.corpsDe('POST /api/tout-effacer'), [{ confirmation: 'tout-effacer', apple: null }]);
+      assert.equal(await page.evaluate('globalThis.__fauxPont.trousseau()'), null, 'le jeton est parti du trousseau');
+      await page.getByRole('button', { name: 'Fermer' }).click();
+      await attendreEcran(page, 'accueil');
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('la fusion : un compte retrouvé depuis un défi mène tout droit à Rejoindre ; « Rejoindre » garde son pseudo', async () => {
+    const srv = serveur({ rejoindre: { invitant: THOMAS, pseudo: 'Lea', pseudoPris: false, obstacle: null } });
+    const o = await ouvrirPage({ pont: { jeton: PROVISOIRE, connexion: { issue: 'jeton', jetonIdentite: 'jeton.apple.test' } }, api: srv.repondre });
+    try {
+      const page = o.page;
+      await versLeCompte(page);
+      await attendreEcran(page, 'compte');
+      await page.getByLabel('Ton pseudo').fill('Lea');
+      await page.getByRole('button', { name: 'Continuer avec Apple' }).click();
+      await verifie(page, 'rejoindre');
+      contient(await texte(page), ['Le cercle de Thomas', 'Tu y joueras sous ton pseudo, Lea. Ta réponse du jour vaudra pour tous tes cercles.']);
+      await page.getByRole('button', { name: 'Rejoindre' }).click();
+      await attendreEcran(page, 'aujourdhui');
+      assert.deepEqual(srv.corpsDe('POST /api/rejoindre'), [{ pseudo: null }]);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('Rejoindre : le pseudo pris dans ce cercle, puis pris dans un des siens ; les obstacles et le lien échu', async () => {
+    let n = 0;
+    const srv = serveur({
+      depart: 'jeu_defi',
+      rejoindre: { invitant: THOMAS, pseudo: 'Lea', pseudoPris: true, obstacle: null },
+      rejoindreEnvoi: () => { n += 1; return n === 1 ? erreur('pseudo_pris', 422) : n === 2 ? erreur('lien_expire', 410) : enveloppe({ cercle: { id: 'c', nom: 'Famille' } }); },
+    });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: COMPTE }, api: srv.repondre });
+    try {
+      const page = o.page;
+      // La ligne d'Aujourd'hui, puis le défi rouvert : son bilan, puis Rejoindre.
+      await attendreEcran(page, 'aujourdhui');
+      const ligne = page.getByRole('button', { name: 'Finir le défi de Thomas' });
+      assert.equal(m(await ligne.innerText()), m('Défi de Thomas à finir ›'));
+      assert.deepEqual(await verifierEcran(page), []);
+      await ligne.click();
+      await verifie(page, 'entree_bilan');
+      await page.getByRole('button', { name: 'Continuer' }).click();
+      await verifie(page, 'rejoindre');
+      contient(await texte(page), ['Lea est déjà pris dans ce cercle. Choisis-en un autre.', 'Ton nouveau pseudo', 'Il remplacera Lea dans tous tes cercles.']);
+      await page.getByLabel('Ton nouveau pseudo').fill('Léa B');
+      await page.getByRole('button', { name: 'Rejoindre' }).click();
+      await page.getByText('Léa B est déjà pris dans un de tes cercles. Choisis-en un autre.').waitFor();
+      await page.getByRole('button', { name: 'Rejoindre' }).click();
+      await verifie(page, 'rejoindre_expire');
+      contient(await texte(page), ['Ce lien ne marche plus', 'Une invitation vaut 7 jours. Demandes-en une nouvelle à Thomas : tes réponses seront reprises.']);
+      assert.deepEqual(srv.corpsDe('POST /api/rejoindre'), [{ pseudo: 'Léa B' }, { pseudo: 'Léa B' }]);
+      await page.getByRole('button', { name: 'Continuer' }).click();
+      await attendreEcran(page, 'aujourdhui');
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  for (const [obstacle, ecranAttendu, mots] of [
+    ['trois_cercles', 'rejoindre_trois_cercles', ['Tu as déjà trois cercles', 'C’est le maximum : tu ne peux pas entrer dans le cercle de Thomas. Tu peux le lui dire.']],
+    ['cercle_complet', 'rejoindre_complet', ['Ce cercle est complet', 'Le cercle de Thomas s’est rempli pendant que tu jouais.']],
+    ['deja_membre', 'rejoindre_deja_membre', ['Tu étais déjà dans le cercle de Thomas', 'c’est ta première réponse qui compte']],
+  ] as const) {
+    test(`Rejoindre, obstacle « ${obstacle} »`, async () => {
+      const srv = serveur({ depart: 'jeu_defi', rejoindre: { invitant: THOMAS, pseudo: 'Lea', pseudoPris: false, obstacle } });
+      const o = await ouvrirPage({ pont: { jeton: COMPTE }, api: srv.repondre });
+      try {
+        const page = o.page;
+        await attendreEcran(page, 'aujourdhui');
+        await page.getByRole('button', { name: 'Finir le défi de Thomas' }).click();
+        await attendreEcran(page, 'entree_bilan');
+        await page.getByRole('button', { name: 'Continuer' }).click();
+        await verifie(page, ecranAttendu);
+        contient(await texte(page), [...mots]);
+        await page.getByRole('button', { name: 'Continuer' }).click();
+        await attendreEcran(page, 'aujourdhui');
+        // Déjà membre : « Continuer » arrête le défi ; les autres obstacles le laissent en cours.
+        assert.equal(srv.corpsDe('POST /api/rejoindre').length, obstacle === 'deja_membre' ? 1 : 0);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+});
+
+describe('N1 et « Retrouver ton compte »', () => {
+  test('Apple seule : N1 garde « Se connecter avec Apple » ; avec Google : « Me connecter », puis « Retrouver ton compte »', async () => {
+    const seul = serveur({ depart: 'dehors', voies: { apple: true, google: false, email: false } });
+    const a = await ouvrirPage({ api: seul.repondre });
+    try {
+      await verifie(a.page, 'accueil');
+      assert.ok(await a.page.getByRole('button', { name: 'Se connecter avec Apple' }).isVisible());
+    } finally {
+      await a.fermer();
+    }
+    const srv = serveur({ depart: 'dehors', fin: () => enveloppe({ etat: 'compte_inconnu' }) });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { google: { issue: 'retour', adresseRetour: RETOUR_GOOGLE } }, api: srv.repondre });
+    try {
+      const page = o.page;
+      await verifie(page, 'accueil');
+      await page.getByRole('button', { name: 'Me connecter' }).click();
+      await verifie(page, 'connexion');
+      const tout = await texte(page);
+      contient(tout, ['Retrouver ton compte', 'Connecte-toi par la même voie que la première fois.', 'Continuer avec Apple', 'Continuer avec Google']);
+      assert.ok(!tout.includes(m('Pourquoi Elenchos')) && !tout.includes(m('Ton pseudo')), 'ni pseudo, ni nom du jeu');
+      await page.getByRole('button', { name: 'Continuer avec Google' }).click();
+      await page.getByText('Aucun compte Elenchos n’est lié à ce compte Google. Tu as peut-être utilisé une autre voie la première fois.', { exact: false }).waitFor();
+      const debut = srv.corpsDe('POST /api/connexion/debut')[0] as { voie: string; but: string };
+      assert.deepEqual([debut.voie, debut.but], ['google', 'connexion']);
+      assert.equal(srv.corpsDe('POST /api/compte/pseudo').length, 0);
+      await page.getByRole('button', { name: '← Retour' }).click();
+      await attendreEcran(page, 'accueil');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});

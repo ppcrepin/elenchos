@@ -74,18 +74,6 @@
    "objet": "amendement"
   },
   {
-   "scrutin": 5412,
-   "tension": "EP",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "commission des affaires culturelles et de l'éducation",
-   "sujet": "Empêcher les monopoles dans les médias d'information (article premier) ; débat à relire hors du passage",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "basse",
-   "objet": "article"
-  },
-  {
    "scrutin": 7880,
    "tension": "EP",
    "sens": 0,
@@ -212,18 +200,6 @@
    "issue": "adopte",
    "commission": "à déterminer (remplacement F)",
    "sujet": "À remplacer (8738 écarté : tension illisible)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement"
-  },
-  {
-   "scrutin": null,
-   "tension": "SR",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement G)",
-   "sujet": "À remplacer (4832 écarté : raisons hors de la mesure ; aucun autre texte tradition dans le stock)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -477,23 +453,32 @@
    "confiance": "basse",
    "objet": "amendement",
    "scrutin": null,
-   "tension": "SO",
-   "sens": 0,
+   "tension": "EM",
+   "sens": 1,
    "issue": "rejete",
-   "commission": "à déterminer (remplacement AE)",
-   "sujet": "À remplacer (6736 écarté : texte entier adopté, la place des textes entiers va à T15 et T19, C21)"
+   "commission": "à déterminer (remplacement AF)",
+   "sujet": "À remplacer (8434 écarté : texte entier adopté, C21) ; égalité ou mérite, sens 1, rejeté (T05 retirée)"
   },
   {
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement",
    "scrutin": null,
    "tension": "EP",
-   "sens": 1,
+   "sens": 0,
    "issue": "adopte",
-   "commission": "à déterminer (remplacement AF)",
-   "sujet": "À remplacer (8434 écarté : texte entier adopté, la place des textes entiers va à T15 et T19, C21)"
+   "commission": "à déterminer (remplacement AG)",
+   "sujet": "À remplacer (5412 retiré : même mesure que T24, scrutin 5384)",
+   "objet": "amendement",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "fiche": "T25",
+   "jour_min": 33,
+   "scrutin": 6900,
+   "sujet": "Supprimer la baisse du chômage des ruptures conventionnelles (T25, en réserve : suppression rejetée, C21)",
+   "confiance": "fiche écrite",
+   "supprimer": false,
+   "etat": "à remplacer"
   }
  ],
  "reserve": [

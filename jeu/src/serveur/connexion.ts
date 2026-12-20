@@ -572,18 +572,22 @@ export function creerConnexion(d: DependancesConnexion, crochets: CrochetsCompte
       const b = await butDeLEmail(ctx);
       if (b === null) return { erreur: 'etape_incorrecte' };
       const h = empreinteAdresse(adresse);
+      // Les codes encore valables de cette adresse (trois au plus par quart d'heure) : le joueur peut taper celui d'un
+      // e-mail arrivé après un autre. Un essai faux compte pour chacun : 5 essais en tout, jamais 5 par code (P-41). Un
+      // code juste les consomme tous.
       const issue = await enTransaction(comptes, { instant: ctx.maintenant }, async (c): Promise<'bon' | 'faux' | 'expire' | 'trop'> => {
-        const l = (await c.query<{ id: string; empreinte_code: string; expire_le: Date; essais: number }>(
+        const lignes = (await c.query<{ id: string; empreinte_code: string; expire_le: Date; essais: number }>(
           `SELECT id, empreinte_code, expire_le, essais FROM code_email WHERE empreinte_adresse = $1 AND cree_le > $2
-            ORDER BY cree_le DESC, id LIMIT 1 FOR UPDATE`, [h, new Date(ctx.maintenant.getTime() - 24 * 3_600_000)])).rows[0];
-        if (!l) return 'faux';
-        if (l.essais >= ESSAIS_PAR_CODE) return 'trop';
-        if (l.expire_le <= ctx.maintenant) return 'expire';
-        if (!egaux(l.empreinte_code, empreinteCode(l.id, saisi))) {
-          await c.query('UPDATE code_email SET essais = essais + 1 WHERE id = $1', [l.id]);
+            ORDER BY cree_le DESC, id FOR UPDATE`, [h, new Date(ctx.maintenant.getTime() - 24 * 3_600_000)])).rows;
+        const valables = lignes.filter((l) => l.expire_le > ctx.maintenant);
+        const vivants = valables.filter((l) => l.essais < ESSAIS_PAR_CODE);
+        if (vivants.length === 0) return valables.length > 0 ? 'trop' : lignes.length > 0 ? 'expire' : 'faux';
+        const juste = vivants.find((l) => egaux(l.empreinte_code, empreinteCode(l.id, saisi)));
+        if (juste === undefined) {
+          await c.query('UPDATE code_email SET essais = essais + 1 WHERE id = ANY ($1::uuid[])', [vivants.map((l) => l.id)]);
           return 'faux';
         }
-        await c.query('DELETE FROM code_email WHERE id = $1', [l.id]);
+        await c.query('DELETE FROM code_email WHERE empreinte_adresse = $1', [h]);
         return 'bon';
       });
       if (issue !== 'bon') {

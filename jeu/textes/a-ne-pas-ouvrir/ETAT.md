@@ -182,3 +182,37 @@ Ne jamais ouvrir `docs/essai/a-ne-pas-ouvrir*/`. Aucun nom de modèle d'IA ni ad
 - 5287 (dossier DLR5L17N51720, vidéo dans les commerces ; T22).
 - 7260 (dossier DLR5L17N53981, assurance chômage et ruptures conventionnelles ; fiche prête, à placer au jour 29 ou après, C25).
 - 8322 (dossier DLR5L17N54372, protection des enfants ; T23 ; même dossier que le candidat 8308).
+
+## 20 décembre 2026, fin de nuit — quatrième agent Contenu : vague 4
+
+*Même méthode, mêmes outils. Copie de l'état de départ dans le dossier de travail (`contenu-v4-sauvegarde/`) ; fiches de travail : `contenu-v4-fiches/` ; scripts : `contenu-v4-scripts/` ; pages téléchargées : `contenu-v4-web/`. Fiches retirées gardées dans `source/retirees/` (avec leur motif en note « Retrait »).*
+
+### Étape 1 — retraits et remplacements (fait)
+
+- **T21 (1303) et T22 (5287) retirées** : recoupent un essai (`verifications/recoupement/resultat-3.md`). **T23 (8322) retirée** : la commission mixte paritaire a rétabli la mesure supprimée (D-073 point 7, arbitrage de l'équipe). **T05 (8750) retirée** : budget 2027 déjà deux fois au lot.
+- **Identifiants neufs** pour les fiches neuves (T24 et suivants) : un identifiant retiré n'est jamais repris, pour qu'aucun paquet de vérification ancien ne désigne une autre fiche.
+- **T24, jour 2** (remplace T05) : suppression de l'article premier de la loi contre la concentration des médias, scrutin 5384 (EP, sens 1, rejeté). Le candidat 5412 (même mesure, article premier adopté) quitte la table.
+
+### Étape 2 — corrections de la fidélité n° 3 (fait)
+
+- T15 (lignes 1 et 3, r1) et T19 (ligne 1, r3) : textes du rapport repris tels quels (`outils/corriger.py`).
+- Sept notes devenues fausses nettoyées (T01 « Lignes » et « Objet », T06, T07, T08 « Objet », T12, T13 « r4 », T16 « Dépôt »).
+- **Sort final des autres amendements adoptés** (extension de D-073, point 7) : T10 tient (article 44 « Supprimé » dans le texte de la lecture définitive, T.A. 188 ; loi n° 2025-1403) ; T16 tient (article 1er bis adopté conforme par le Sénat, absent du texte de la commission mixte paritaire n° 3435 ; loi n° 2026-1086). T06 tenait déjà (fidélité n° 3). Notes « Suite » ajoutées.
+
+### Étape 3 — écarts de l'annotation et du relevé, vague 3 (fait)
+
+- **T13, tension lue EP au lieu de P** : non appliqué. Les deux annotations hésitent entre P et EP (P à la première vague, EP à la troisième, « très hésitant ») ; les raisons ont été annotées en P sans écart ; passer en EP demanderait d'autres raisons et mettrait EP deux jours de suite. Fiche gardée, marquée fragile (note « Tension (annotation) ») : **point ouvert pour l'orchestrateur** (remplacer T13 si un texte « précaution » plus net se trouve).
+- T22 r4 (valeur 0 au lieu de « aucun ») : sans objet, T22 est retirée.
+- Relevé : la commission de 8322 (apostrophe courbe chez le releveur) n'est pas un écart ; l'auteur de 7438 (Patrick Hetzel) et l'étape de 10429 (navette, le Sénat a voté le 17 décembre 2026) confirment les fiches.
+
+### Étape 4 — C21 : l'objet du vote compte comme une forme (fait)
+
+- `outils/construire.py` et `outils/planifier.py` comptent désormais, comme le serveur (`controles-textes.ts`), le premier mot du titre **et** `vote.objet` (« objet:texte », « objet:amendement »…), sur des fenêtres de 28 jours, le lot entier s'il est plus court ; les rejets de procédure ne comptent pas. La phrase fixe de suppression reste comptée en plus (plus strict que le serveur). `planifier.py` élague les ordres perdus dès qu'une fenêtre est pleine, accepte `objet` et `jour_min` sur une case prévue, et met les fiches écrites en réserve en tête de la réserve de la table.
+- **Conséquence** : sans texte entier rejeté (un seul au stock, un budget), **deux textes entiers adoptés au plus par fenêtre de 28 jours**. T04 (jour 1) et T09 (jour 6) occupent la fenêtre des jours 1 à 28. **T15 et T19 passent en réserve** (rangs 1 et 2), et la table les prévoit au jour 29 ou après (cases « fiche T15 », « fiche T19 », `jour_min` 29), à promouvoir quand le calendrier y arrive. Les candidats 6736 et 8434 (textes entiers adoptés, peu sûrs) quittent la table ; 7260 (texte entier adopté, fiche prête) reste en attente.
+- **Jours resserrés** : T14 passe au jour 10 et T13 au jour 11 (règle des orateurs, plus bas), T16 au jour 12, T17 au 13, T18 au 14, T20 au 15. Les jours 16 et suivants sont à écrire.
+- C21 ne bloque plus au serveur (`node outils/controle-textes.ts textes/a-ne-pas-ouvrir/lot-test.json`, lancé dans `jeu/`). Reste au serveur, sur le lot écrit : C4 (lot incomplet), C5 (commissions, Back-end), C22 et C23 (lot partiel).
+
+### Étape 5 — règle des orateurs (fait)
+
+- `construire.py` bloque : un même député qui porte une raison deux jours de suite, ou plus de trois raisons dans tout le lot (entrée, jours, réserve) ; il liste les orateurs à deux ou trois raisons (`controles.md`).
+- Un seul cas : Olivier Fayssat aux jours 9 et 10 (T12, T13) ; réglé en échangeant T13 et T14 (aucune fiche touchée).

@@ -121,34 +121,36 @@ Empreinte : `76c59dc02d76b9425693eb6eb23f3e644186a3aed27b5e2213cb3add2219399f`
 
 Empreinte : `fba8faea785cdc3903e4ad151be9c05b414766918ecc38742cd09dc279268fcf`
 
-## T05 · jour 2 · Heures supplémentaires sans impôt, sans plafond
+## T24 · jour 2 · Supprimer le contrôle des grands groupes de médias
 
-- Tension EM, sens 1 · commission : commission des finances
-- Objet du vote : amendement · rejete · étape aucune · le 2026-10-15 · suite None · scrutin 8750 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8750)
-- Auteur : Gabriel Attal, Ensemble pour la République au dépôt (2026-10-10)
+- Tension EP, sens 1 · commission : commission des affaires culturelles et de l'éducation
+- Objet du vote : amendement · rejete · étape aucune · le 2026-02-12 · suite None · scrutin 5384 (https://www.assemblee-nationale.fr/dyn/17/scrutins/5384)
+- Auteur : Philippe Ballard, Rassemblement National au dépôt (2026-02-06)
 
-> Les heures supplémentaires échappent à l'impôt sur le revenu jusqu'à 7 500 euros par an.
-> Ce plafond serait supprimé : au-delà, elles resteraient aussi sans impôt.
-> La mesure vaudrait pour les heures supplémentaires et les heures complémentaires.
+> L'influence d'un propriétaire de plusieurs médias serait mesurée sur tous leurs supports.
+> Au-delà d'un seuil, l'Arcom vérifierait le pluralisme de ses médias, avec des sanctions.
+> Cet amendement supprimerait tout l'article qui prévoit ces mesures.
 
-- **r1** · pour · pôle 1 (attendue) · Olivia Grégoire (Ensemble pour la République, élision « d' ») : Une heure en plus doit rapporter autant, qu'elle soit la première ou la dernière de l'année.
-  - Extrait (2026-10-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N024) : « Une heure supplémentaire travaillée doit rapporter la même chose au salarié, qu'elle soit la première ou la dernière de l'année. »
-- **r2** · pour · pôle 1 (attendue) · Philippe Juvin (Droite Républicaine, élision « de ») : Le pays ne produit pas assez de richesses : il faut encourager ceux qui travaillent plus.
-  - Extrait (2026-10-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N024) : « Les difficultés budgétaires de la France viennent en partie du fait que nous ne produisons pas suffisamment de richesses, et l'une des pistes pour y parvenir est effectivement d'encourager le travail. »
-- **r3** · contre · pôle 0 (attendue) · Mickaël Bouloux (Socialistes et apparentés, élision « de ») : Le vrai problème, c'est qu'un salarié à temps plein ne gagne pas de quoi vivre.
-  - Extrait (2026-10-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N024) : « Quand vous demanderez-vous pourquoi un salarié qui travaille à temps plein ne gagne pas assez pour vivre dignement ? »
-- **r4** · contre · pôle 0 (attendue) · Nicolas Bonnet (Écologiste et Social, élision « de ») : L'impôt doit porter sur tous les revenus, pour partager entre ceux qui ont beaucoup et peu.
-  - Extrait (2026-10-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N024) : « Pourquoi l'impôt sur le revenu, qui doit permettre de partager les richesses entre ceux qui ont beaucoup et ceux qui ont peu, et de financer les services publics, ne devrait-il pas être calculé sur la base de tous les revenus ? »
+- **r1** · pour · pôle 1 (attendue) · Maxime Michelet (Union des droites pour la République, élision « de ») : Le pluralisme naît des entrepreneurs qui créent et font vivre des médias, pas de la surveillance d'un censeur.
+  - Extrait (2026-02-12, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148) : « Face à ce texte, le groupe UDR défend la liberté d'entreprendre et d'investir, qu'il faut encourager et non décourager, comme vous le proposez, car, dans une démocratie libérale, la pluralité des opinions ne repose jamais sur la surveillance d'un censeur étatique mais toujours sur la capacité des entrepreneurs, des investisseurs, des éditeurs, des acteurs du secteur médiatique à créer, développer et faire prospérer des outils et des voix alternatives, particulièrement à l'heure où la linéarité des médias a définitivement volé en éclats. »
+- **r2** · pour · pôle aucun (pratique) · Nicolas Tryzna (Droite Républicaine, élision « de ») : Des critères comme le « pouvoir suggestif » d'un média, fixés puis appliqués par l'Arcom : une usine à gaz.
+  - Extrait (2026-02-12, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148) : « Vous avez alors cherché une solution hybride qui a accouché d'une usine à gaz. Vous prévoyez des critères d'influence fondés sur le pouvoir suggestif, la pénétration et le degré d'actualité, avec cinq facteurs déterminés par l'Arcom, puis vous renvoyez les décisions à cette même Arcom. »
+- **r3** · contre · pôle 0 (attendue) · Céline Hervieu (Socialistes et apparentés, élision « de ») : Les grands groupes se sont concentrés depuis la loi de 1986 : la puissance publique doit réagir fortement.
+  - Extrait (2026-02-12, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148) : « En France, la loi régulant la concentration dans les médias date d'il y a quarante ans. Internet est passé par là, les médias globaux et la concentration capitalistique également. La puissance publique doit réagir par des mesures fortes. »
+- **r4** · contre · pôle aucun (pratique) · Béatrice Piron (Horizons & Indépendants, élision « de ») : Les seuils de 1986 ignorent le numérique et le streaming : il faut mesurer l'influence sur tous les supports.
+  - Extrait (2026-02-12, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148) : « Le cadre anticoncentration de la loi du 30 septembre 1986 est devenu obsolète. Ses seuils monomédias et sa règle dite « deux sur trois » ignorent la révolution numérique, les plateformes de streaming et la convergence des médias. Personne sur ces bancs ne peut le contester. L'idée d'un indicateur plurimédia mesurant l'influence réelle d'un opérateur, tous supports confondus, va dans le sens des recommandations des états généraux de l'information de 2024. Nous saluons cette approche moderne et sérieuse. »
 
 **Notes et doutes**
-- Objet : Amendement n° 3649 de Gabriel Attal après l'article 3 du projet de loi de finances pour 2027, première lecture. Discussion commune avec d'autres amendements sur le même plafond (7 500 portés à 10 000 ou 15 000 euros) : les quatre extraits visent ce plafond ; Nicolas Bonnet cite nommément la suppression voulue par M. Attal.
-- Dépôt : Amendement n° 3649 (texte 3210) déposé le 10 octobre 2026 (vérification de fidélité du 20 décembre 2026) ; groupe inchangé.
-- Raisons : Aucune inattendue de chaque côté (règle interne A.7, point 6) : le débat n'en offrait pas de nette du côté « contre ».
-- Titre : Convention 13 lue comme visant la suppression d'un article ou d'un dispositif, pas le retrait d'un plafond : à confirmer par l'orchestrateur.
-- r2 : Philippe Juvin parle comme rapporteur général de la commission des finances (paragraphe 4188761) ; il a voté pour. Permis : seul le Gouvernement est exclu (A.7, point 8).
-- À remplacer : Fiche à remplacer avant tout service (arbitrage de l'équipe, point b : au plus deux fiches du budget 2027 dans le lot ; T01 et T17 sont gardés). Case du jour 2 : égalité ou mérite, sens 1, rejeté (ou une autre tension que solidarité et sécurité, voisines aux jours 1 et 3). Aucun remplaçant trouvé à ce jour : les textes « mérite » hors budget manquent dans le stock de 18 mois.
+- Choix : Remplace T05 (scrutin 8750, budget de l'État pour 2027 déjà deux fois au lot : T01, T17 ; D-073 point 6) au jour 2. Candidat nouveau du stock de 18 mois ; même mesure que le candidat 5412 (article premier adopté), retiré de la table : un seul des deux scrutins au lot.
+- Objet : Amendement n° 8 de Philippe Ballard (Rassemblement National) et amendements identiques n° 14 (Nicolas Tryzna) et 40 (Éric Ciotti), suppression de l'article premier (texte de la commission n° 2429) de la proposition de loi visant à empêcher la constitution de monopoles économiques dans le secteur des médias d'information (dossier DLR5L17N53329, Sophie Taillé-Polian), première lecture ; déposé le 6 février 2026 ; rejeté 66 pour, 91 contre. L'article premier a ensuite été adopté (scrutin 5412, même séance) ; la discussion n'est pas allée au vote de l'ensemble. Présentation B (A.7, point 14), titre « Supprimer » (convention 13).
+- Lignes 1 et 2 : Article premier du texte n° 2429 (article 41 de la loi du 30 septembre 1986 réécrit) : « part d'influence cumulée » d'un ensemble de médias d'information contrôlés par une même personne, appréciée sur tous les supports (imprimé, numérique, télévision, radio, plateformes de vidéos, réseaux sociaux), la nature des contenus, la présence plurimédia et les synergies ; au-delà d'un seuil fixé par décret, l'Arcom « ouvre un contrôle pour s'assurer du respect du pluralisme » et peut émettre recommandations, injonctions et sanctions. Les anciens seuils de 1986 sont remplacés (Béatrice Piron, paragraphe 4015633). L'interdiction de posséder au-delà du seuil, retirée en commission sur l'avis du Conseil d'État (Nicole Sanquer, 4015643), n'est plus dans le texte : la ligne 2 n'en parle pas. « le sanctionner » : le groupe, pas le pluralisme ; à relire par la fidélité.
+- Tension : État ou privé : la règle publique contre la concentration (pôle 0) contre la liberté d'entreprendre et d'investir dans les médias (pôle 1). Favorable à la suppression : sens 1.
+- r1 : Attendue « privé » : le pluralisme vient des entrepreneurs, pas d'un censeur (Maxime Michelet, discussion générale, sur l'article premier, A.7 point 8).
+- r2 et r4 : Inattendues pratiques : l'usine à gaz des critères d'influence (r2, Nicolas Tryzna, auteur d'un amendement identique) ; des règles de 1986 dépassées (r4, Béatrice Piron : seuils dépassés, et l'indicateur plurimédia salué comme « une approche moderne et sérieuse » ; son groupe critique la méthode du texte, mais elle a voté contre la suppression de l'article).
+- r3 : Attendue « État » : « La puissance publique doit réagir par des mesures fortes » (Céline Hervieu, discussion générale). Nicole Sanquer (Libertés, Indépendants, Outre-mer et Territoires) offrait un chiffre (onze milliardaires, plus de la moitié de la presse et des audiences, paragraphe 4015643) : écarté, le côté « contre » risquait de n'avoir aucune attendue lisible à l'annotation.
+- Groupes : Union des droites pour la République et Horizons & Indépendants, sous leur borne (D-044).
 
-Empreinte : `f890f667062c7883a152ba98ea1ed20235f09b5d8968e4c7076d79997bc486de`
+Empreinte : `55be6e139b88783d311e23794410c73a3bd767da439c2a0edd2651ed36dddd62`
 
 ## T06 · jour 3 · Supprimer l'interdiction d'affaiblir le chiffrement
 
@@ -557,6 +559,38 @@ Empreinte : `9ffb4039c7c56e1d30fe4bac4a88b340b7bbd1607dfcdb793e68e0941f89c276`
 
 Empreinte : `a28d434c41f986aa750c08e86d2550c6f7e0ac5a4b4fea862a1fa07366fee583`
 
+## T26 · jour 16 · Supprimer le séjour protégé des victimes étrangères
+
+- Tension SO, sens 0 · commission : commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales
+- Objet du vote : amendement · adopte · étape navette · le 2026-10-09 · suite None · scrutin 8641 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8641)
+- Auteur : Thomas Ménagé, Rassemblement National au dépôt (2026-09-28)
+
+> Un étranger qui porte plainte pour violences sexuelles ne pourrait plus être renvoyé.
+> Il obtiendrait plus facilement un titre de séjour, parfois même sans plainte.
+> Cet amendement supprimerait tout l'article qui prévoit ces mesures.
+
+- **r1** · pour · pôle 0 (attendue) · Sylvie Bonnet (Droite Républicaine, élision « de ») : Protéger une victime ne veut pas dire qu'un simple signalement suffise pour obtenir un titre de séjour.
+  - Extrait (2026-10-09, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N016) : « Protéger une victime ne doit pas pour autant signifier renoncer à toute exigence en matière de droit au séjour. Tel est précisément le problème de cet article, qui prévoit qu'un simple signalement puisse entraîner automatiquement l'octroi d'un titre de séjour. »
+- **r2** · pour · pôle aucun (pratique) · Béatrice Piron (Horizons & Indépendants, élision « de ») : Sans vérification sérieuse des faits, ce dispositif alourdirait le travail des enquêteurs et des juges.
+  - Extrait (2026-10-09, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N016) : « La protection des victimes doit être assurée, quelle que soit leur situation administrative. Toutefois, les garanties de vérification des faits proposées dans cet article paraissent insuffisantes. Le dispositif pourrait ainsi être détourné pour faire obstacle à une mesure d'éloignement, tout en alourdissant la charge des services d'enquête et des juridictions. »
+- **r3** · contre · pôle 1 (attendue) · Sarah Legrain (La France insoumise - Nouveau Front Populaire, élision « de ») : Neuf femmes sur dix qui ont traversé la Méditerranée ont subi des viols : elles doivent être protégées.
+  - Extrait (2026-10-09, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N016) : « Nous défendons des amendements qui visent à protéger modestement des femmes étrangères, dont l'immense majorité a vécu et vit encore des agressions sexuelles : 90 % des filles et des femmes qui ont traversé la Méditerranée ont vécu des viols… »
+- **r4** · contre · pôle aucun (pratique) · Fatiha Keloua Hachi (Socialistes et apparentés, élision « de ») : Aider une victime à porter plainte, c'est aussi protéger chacun d'un agresseur laissé impuni.
+  - Extrait (2026-10-09, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N016) : « J'ajoute que permettre à une femme de déposer plainte, c'est la protéger, mais c'est aussi protéger nos concitoyens de l'agresseur en puissance, qu'on laisse, sinon, dans une impunité notoire. »
+
+**Notes et doutes**
+- Choix : Candidat nouveau du stock de 18 mois : un amendement de suppression adopté, dont la table manque (C21, formes « Supprimer » et phrase fixe, jours 5 à 35). Deuxième fiche du dossier DLR5L17N54776, avec T20 (D-073 point 6). Sort final : le texte, adopté par l'Assemblée le 13 octobre 2026, est au Sénat, qui ne l'a pas encore examiné (dossier lu le 20 décembre 2026) ; à revérifier avant le scellement du lot (D-073 point 7).
+- Objet : Amendement n° 244 de Thomas Ménagé (Rassemblement National) et amendements identiques (dont Agnès Firmin Le Bodo, Horizons & Indépendants ; Guillaume Kasbarian, Ensemble pour la République ; Sylvie Bonnet, Droite Républicaine), suppression de l'article 62 (examen prioritaire, texte de la commission n° 3190) de la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants, première lecture ; déposé le 28 septembre 2026 ; adopté 121 pour, 77 contre. Texte transmis au Sénat : navette. Présentation B (A.7, point 14), titre « Supprimer » (convention 13).
+- Tension : Indépendance ou ouverture : la maîtrise du droit au séjour (pôle 0) contre l'accueil des victimes étrangères (pôle 1). Favorable à la suppression : sens 0.
+- r1 : Attendue « indépendance » : un signalement ne doit pas ouvrir un titre de séjour (Sylvie Bonnet, auteure d'un amendement identique, qui porte aussi T03 r2).
+- r2 et r4 : Inattendues pratiques : la charge des enquêteurs et des juges (r2, Béatrice Piron, qui porte aussi T24 r4, jour 2) ; protéger tout le monde d'un agresseur impuni (r4, hors de la tension : la sécurité ne sert ni l'indépendance ni l'ouverture).
+- r3 : Attendue « ouverture » : protéger des femmes étrangères presque toutes victimes. L'extrait s'arrête avant les accusations et les cas nommés par une nationalité.
+- Écartés : Les propos qui citent une nationalité (Danielle Simonnet, Frédéric Maillot, Elsa Faucillon) ne sont pas retenus ; Elsa Faucillon porte déjà deux raisons et la raison du jour 15.
+- Groupes : Horizons & Indépendants (r2), sous sa borne (D-044).
+- Lignes 1 et 2 : Exposé de l'amendement n° 244 : l'article 62 interdit l'obligation de quitter le territoire contre un étranger qui a porté plainte pour violences sexuelles, traite ou proxénétisme (ou dont les violences sont établies par tout autre moyen), pendant la procédure ; étend la carte de séjour des victimes de traite à toutes les violences sexuelles, portée à deux ans ; crée une autorisation provisoire de séjour d'un an, sans plainte, sur des éléments apportés par tout moyen ; étend la carte des victimes de violences conjugales ; exclut la rétention sur plainte, certificat ou avis d'une association. « renvoyé » rend « obligation de quitter le territoire » et l'exclusion de la rétention ; « parfois même sans plainte » rend l'autorisation provisoire de séjour. Règle générale sur les étrangers, aucune nationalité visée (D-053, point 2 ; C18 à confirmer).
+
+Empreinte : `109d276c0a6b47cc9ca9a248c32e4c8c35f12817c6c784b6521923a2c557ce5d`
+
 ## T15 · reserve 1 · Inscrire le consentement dans la définition du viol
 
 - Tension T, sens 1 · commission : commission des lois
@@ -622,3 +656,36 @@ Empreinte : `5c85a299e86d7bada56fff39ec9e2b9a232c9acc83a1b4035190ff0e85f8df4d`
 - Place : Texte entier adopté : au plus deux textes entiers adoptés par fenêtre de 28 jours (C21, D-073 point 9). Les jours 1 à 28 ont déjà T04 et T09 : la fiche passe en réserve (rang 2) le 20 décembre 2026, à promouvoir au jour 29 ou après (table).
 
 Empreinte : `c23b6409243d63169f6499876baac6843f9ce197110dcc8501ec3d8ab1118760`
+
+## T25 · reserve 3 · Supprimer la baisse du chômage des ruptures conventionnelles
+
+- Tension SR, sens 0 · commission : commission des affaires sociales
+- Objet du vote : amendement · rejete · étape aucune · le 2026-05-26 · suite None · scrutin 6900 (https://www.assemblee-nationale.fr/dyn/17/scrutins/6900)
+- Auteur : Karine Lebon, Gauche Démocrate et Républicaine au dépôt (2026-05-21)
+
+> Une rupture conventionnelle ouvrait les mêmes droits au chômage qu'un licenciement.
+> Le chômage serait plus court : trois mois de moins avant 55 ans, six et demi après 57 ans.
+> Cet amendement supprimerait tout l'article qui prévoit ces mesures.
+
+- **r1** · pour · pôle 0 (attendue) · Hadrien Clouet (La France insoumise - Nouveau Front Populaire, élision « d' ») : Derrière les graphiques, il y a le monde réel : 60 000 personnes risquent de sombrer dans la précarité.
+  - Extrait (2026-05-26, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246) : « Derrière vos graphiques, il y a le monde réel : 60 000 personnes risquent de sombrer dans la précarité d'ici Noël prochain. »
+- **r2** · pour · pôle aucun (pratique) · Yannick Monnet (Gauche Démocrate et Républicaine, élision « de ») : Le déficit de l'assurance chômage vient des prélèvements du gouvernement, pas d'indemnités trop généreuses.
+  - Extrait (2026-05-26, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246) : « Il prétend en effet que cette réforme est rendue nécessaire par le déficit de l'Unedic, lequel n'est dû ni à une mauvaise gestion ni au versement d'indemnités trop généreuses, mais principalement aux ponctions pratiquées par l'État lui-même – 12 milliards d'euros entre 2023 et 2026. Sans ces prélèvements, le solde du régime aurait été, en 2026, de 2 milliards d'euros ! »
+- **r3** · contre · pôle 1 (attendue) · Nathalie Colin-Oesterlé (Horizons & Indépendants, élision « de ») : Qui négocie librement son départ ne devrait pas être indemnisé comme qui subit la perte de son emploi.
+  - Extrait (2026-05-26, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246) : « En matière d'assurance chômage, quitter son emploi d'un commun accord avec son employeur ouvre aujourd'hui exactement les mêmes droits qu'un licenciement contraint. Celui qui négocie librement son départ est indemnisé dans les mêmes conditions que celui qui subit la perte de son emploi. »
+- **r4** · contre · pôle 0 (croisee) · Nicolas Turquois (Les Démocrates, élision « de ») : Ces ruptures ont coûté 9,4 milliards en 2024 : les limiter, c'est faire durer notre modèle social.
+  - Extrait (2026-05-26, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246) : « En 2024, les ruptures conventionnelles représentaient 19 % des entrées à l'assurance chômage, pour un coût de 9,4 milliards d'euros. Il est absolument nécessaire de rompre cette dynamique qui exerce une pression croissante sur notre système de protection sociale. Faire preuve de responsabilité budgétaire n'est pas une option ou même un but en soi : c'est une des conditions indispensables à la pérennité de notre modèle social français, auquel notre groupe est profondément attaché. »
+
+**Notes et doutes**
+- Choix : Candidat nouveau du stock de 18 mois, pour une case « solidarité ou responsabilité, sens 0, rejeté ». Même mesure que la fiche en attente 7260 (vote de l'ensemble, même lecture, 2 juin 2026) et que le scrutin 6283 (première lecture, suppression adoptée, puis texte adopté en deuxième lecture : sort renversé, D-073 point 7) : 6900 est servi à leur place ; 7260 reste en attente, à ne pas servir avec lui (même mesure).
+- Objet : Amendement n° 2 de Karine Lebon (Gauche Démocrate et Républicaine) et amendement identique n° 5 (Hadrien Clouet), suppression de l'article unique du projet de loi portant transposition de l'avenant n° 3 du 25 février 2026 au protocole d'accord du 10 novembre 2023 relatif à l'assurance chômage (dossier DLR5L17N53981), deuxième lecture, texte de la commission n° 2809 ; déposé le 21 mai 2026 ; rejeté 54 pour, 168 contre. L'ensemble a été adopté le 2 juin 2026 (scrutin 7260) ; loi promulguée le 11 juin 2026 : le sort du vote tient. Présentation B (A.7, point 14), titre « Supprimer » (convention 13). Auteur : premier signataire de l'amendement n° 2 (A.7, point 4).
+- Lignes : Ligne 1 à l'imparfait : la loi est promulguée. Ligne 2 : Hendrik Davi (paragraphe 4100247) : « les moins de 55 ans perdront trois mois d'indemnisation ; les 55-56 ans perdront deux mois ; et les plus de 57 ans, eux, perdront six mois et demi » ; Nicolas Turquois (4100350) : « quinze mois au maximum pour les moins de 55 ans, vingt mois et demi pour les 55 ans et plus ». Les 55-56 ans (deux mois) ne sont pas dits, faute de place ; le texte transpose un accord des syndicats et du patronat, non dit.
+- Tension : Solidarité ou responsabilité : les mêmes droits pour tous les chômeurs (pôle 0) contre des droits liés au choix de partir (pôle 1). Favorable à la suppression : sens 0.
+- r1 : Attendue « solidarité » : 60 000 personnes menacées de précarité (Hadrien Clouet, discussion générale, auteur de l'amendement identique n° 5).
+- r2 : Inattendue pratique : le déficit vient des prélèvements de l'État (12 milliards entre 2023 et 2026), pas de la générosité des indemnités. « le gouvernement » rend « l'État lui-même », pour éviter un mot de valeur (C17).
+- r3 : Attendue « responsabilité individuelle » : un départ négocié n'est pas une perte subie (Nathalie Colin-Oesterlé, qui porte aussi T04 r1, jour 1).
+- r4 : Inattendue croisée : défend la baisse au nom du modèle social commun (pôle 0) ; le coût (9,4 milliards en 2024) et « une pression croissante sur notre système de protection sociale ».
+- Groupes : Horizons & Indépendants (r3), sous sa borne (D-044).
+- Place : Amendement de suppression rejeté : au jour 16, il rendait impossible la règle de forme (C21) sur la phrase fixe et sur « Supprimer » (jours 5 à 35 : trop de suppressions rejetées pour les suppressions adoptées disponibles). Passe en réserve (rang 3) le 20 décembre 2026 ; la table le prévoit au jour 33 ou après (case « fiche T25 »).
+
+Empreinte : `559ba7d6576c5fd43654c5677a04767586c72f30a1354ee329eb669373758fcb`
