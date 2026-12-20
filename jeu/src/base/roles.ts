@@ -70,6 +70,9 @@ export const DROITS: Record<Module, DroitsModule> = {
       'compter_reponse(text, boolean)', 'ajouter_compteur(text, date)', 'ajouter_histogramme(date, smallint)',
       'ajouter_mesure(date, text, bigint, bigint)', 'oublier_scores(uuid)', 'cloison_ont_repondu(text)',
       'cloison_etat_lien(text)', // l'état d'un lien (migration 0007) : N12, N13, N15
+      // Le compte (migration 0008, travail 2-3) : le cercle complet et le pseudo pris avant d'entrer ; la fusion d'un
+      // joueur provisoire dans un compte retrouvé.
+      'cloison_entree_du_lien(text, text)', 'cloison_reprendre_le_lien(uuid)',
     ],
   },
   comptes: {

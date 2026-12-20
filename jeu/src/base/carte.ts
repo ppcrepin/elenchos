@@ -84,9 +84,12 @@ export const CARTE: Record<string, Table> = {
     colonnes: { id: 'identifiant', voie: 'liste', but: 'liste', nonce: 'aleatoire', etat_google: 'aleatoire',
       verificateur_google: 'aleatoire', defi: 'aleatoire', joueur_id: 'reference', expire_le: 'instant' },
   },
+  // Le code de retour de Google (migration 0008, travail 2-3) : l'empreinte de l'identité Google et le but, ou un refus ;
+  // `joueur_id` est le joueur provisoire qui a commencé la connexion (le compte n'est créé ou retrouvé qu'à l'échange).
   code_retour: {
     usage: 4, duree: 'Valable une minute ; effacé à son usage, sinon à la passe suivante du ménage',
-    colonnes: { empreinte: 'empreinte', defi: 'aleatoire', joueur_id: 'reference', refus: 'liste', expire_le: 'instant' },
+    colonnes: { empreinte: 'empreinte', defi: 'aleatoire', joueur_id: 'reference', refus: 'liste', expire_le: 'instant',
+      identite: 'empreinte', but: 'liste' },
   },
   code_email: {
     usage: 4, duree: 'Valable 15 minutes, une fois, 5 essais ; ligne gardée 24 heures au plus pour limiter les demandes par adresse, puis effacée par le ménage',

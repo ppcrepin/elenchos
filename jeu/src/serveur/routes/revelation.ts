@@ -291,6 +291,12 @@ function placeDe(id: string, cercles: readonly string[]): number[] | null {
   return null;
 }
 
+/** Une étape qui a pu exister dans la révélation de ce joueur : sa forme est connue, et son cercle est un des siens. */
+function desMiens(id: string, cercles: readonly string[]): boolean {
+  const place = placeDe(id, cercles);
+  return place !== null && (place.length === 1 || (place[1] as number) < cercles.length);
+}
+
 const avant = (a: readonly number[], b: readonly number[]): boolean => {
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
     const x = a[i] ?? -1;
@@ -319,7 +325,7 @@ type CarteLue = {
 };
 
 /** Ce que le calcul rend : la révélation (null si elle n'a aucune étape), et ce que la reprise et « vu » lisent. */
-type Calcul = { readonly jour: string; readonly revelation: Revelation | null; readonly fin: boolean };
+type Calcul = { readonly jour: string; readonly revelation: Revelation | null; readonly fin: boolean; readonly cercles: readonly string[] };
 
 export type OptionsRevelation = {
   /** Le tirage des départages : par défaut, celui du serveur (`tirageDuServeur`). Les tests des journées donnent le leur. */
@@ -347,7 +353,8 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     const fermeture = fermetureDuJour(jourTexte);
     const cercles = await lireMesCercles(c, joueur);
     const reprise = (await c.query<{ etape: string }>('SELECT etape FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [joueur, jour])).rows[0]?.etape ?? null;
-    if (cercles.length === 0) return { jour, revelation: null, fin: false };
+    const ids = cercles.map((k) => k.id);
+    if (cercles.length === 0) return { jour, revelation: null, fin: false, cercles: ids };
     const texte = await texteDuJour(c, jourTexte);
     const etapes: EtapeRevelation[] = [];
     const personnes = [...new Set(cercles.flatMap((k) => k.membres.map((m) => m.joueur)))];
@@ -453,13 +460,14 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
       }
     }
 
-    if (etapes.length === 0) return { jour, revelation: null, fin: false };
+    if (etapes.length === 0) return { jour, revelation: null, fin: false, cercles: ids };
     return {
       jour,
+      cercles: ids,
       revelation: {
         texte: texte !== null && voteEtAuteurs ? texteNomme(texte) : null,
         etapes,
-        reprise: repriseDans(reprise, etapes, cercles.map((k) => k.id)),
+        reprise: repriseDans(reprise, etapes, ids),
       },
       fin: reprise === 'fin',
     };
@@ -542,8 +550,9 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
         const issue = await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
           const r = await calculer(c, ctx.session.joueur, ctx.maintenant, false);
           if (r.revelation === null) return 'rien' as const;
-          // Une étape qui vient de disparaître (un départ) se garde quand même : la reprise donnera la suivante.
-          const connue = e.etape === 'fin' || r.revelation.etapes.some((x) => x.id === e.etape) || placeDe(e.etape, []) !== null;
+          // Une étape qui vient de disparaître (un départ) se garde quand même, si elle est de ses cercles : la reprise
+          // donnera la suivante. Une autre forme n'est pas gardée.
+          const connue = e.etape === 'fin' || r.revelation.etapes.some((x) => x.id === e.etape) || desMiens(e.etape, r.cercles);
           if (connue) {
             await c.query(
               `INSERT INTO reprise_revelation (joueur_id, jour, etape) VALUES ($1, $2, $3)
