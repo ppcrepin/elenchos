@@ -506,6 +506,14 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(cles(ecran), ['invitant', 'obstacle', 'pseudo', 'pseudoPris']);
       assert.deepEqual([ecran.pseudo, ecran.pseudoPris, ecran.obstacle], ['Lea-C3', false, null]);
       await lecturesSansEffet(s, base, [['GET', '/api/rejoindre', { jeton }], ['GET', '/api/etat', { jeton }]]);
+      // La ligne rouge : un membre d'un autre cercle (Inès, avec Léa dans Amis), ou de celui-ci (Thomas), ne reçoit rien
+      // du défi de Léa.
+      for (const autre of [J.ines as Joueur, J.thomas as Joueur]) {
+        const jt = await sessionDe(autre);
+        assert.equal((await s.demande('GET', '/api/rejoindre', { jeton: jt })).json.erreur, 'etape_incorrecte');
+        assert.equal((await s.demande('POST', '/api/rejoindre', { jeton: jt, corps: { pseudo: null } })).json.erreur, 'etape_incorrecte');
+        assert.equal((await s.demande('GET', '/api/etat', { jeton: jt })).json.donnees.defi, null);
+      }
       // Rien avant 18h, rien d'un autre membre : Paul (Famille) et le texte du jour de Thomas n'apparaissent pas.
       for (const x of recu) assert.ok(!x.includes('Paul-Trace3'), 'un autre membre de Famille');
       const j = await demande(jeton, 'POST', '/api/rejoindre', { pseudo: null });

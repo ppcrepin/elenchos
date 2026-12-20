@@ -1,19 +1,19 @@
 # Couvrir les 56 jours de textes
 
-*Contenu et Game design, 20 décembre 2026. Pour l'orchestrateur, puis pour vous. Relu par Cohérence (compatible avec réserves, corrections appliquées) ; passe encore par le Vérificateur avant de vous parvenir. Il ne contient aucun sujet de texte ni aucun nom de député, seulement des comptes. Vous pouvez le lire sans rien gâcher du jeu.*
+*Contenu et Game design, 20 décembre 2026. Pour l'orchestrateur, puis pour vous. Relu par Cohérence (compatible avec réserves, corrections appliquées). La voie B1 a été réécrite ensuite avec la simulation du portrait de Game design (`docs/etape-6/rapports/portrait-huit-semaines.md`) : cette partie n'est pas encore relue. Le tout passe encore par le Vérificateur avant de vous parvenir. Il ne contient aucun sujet de texte ni aucun nom de député, seulement des comptes. Vous pouvez le lire sans rien gâcher du jeu.*
 
 ## En bref
 
 - Il faut au moins 62 textes ; le plan en annonçait environ 70 : la semaine de marge disparaît. 22 sont écrits.
 - Avec les règles d'aujourd'hui, le stock couvre 35 à 45 jours sur 56 (confiance basse) : il manque 14 à 24 textes.
 - Écrire la fin pendant le test n'y suffit pas : environ un texte nouveau par semaine. En secours seulement.
-- L'équipe peut, seule : répartir les tensions moins également, prendre quatre textes par budget au lieu de deux, remonter à 24 mois pour les valeurs rares. Vous pourrez revenir dessus.
+- L'équipe peut, seule : concentrer le lot sur quatre tensions (environ 10 textes chacune), prendre quatre textes par budget au lieu de deux, remonter à 24 mois. Vous pourrez revenir dessus.
+- Sans cette concentration, le portrait ne se formerait presque pour personne pendant le test (moins d'un joueur régulier sur cinq) ; la barre, elle, ne sera pleine pour personne (59 réponses au plus pour 60).
 - Rien n'est relâché sur l'égalité entre groupes, ni sur la règle « autant de textes où approuver sert une valeur que l'autre ».
 - Il faut sans doute aussi quelques textes de plus de deux ans, que vous aviez écartés en octobre (D-064) : c'est la question en fin de document.
-- Avec eux, le lot est couvert dans le cas moyen ; dans le cas défavorable, il manque encore environ 7 textes.
+- Avec eux, le lot est couvert dans le cas moyen, avec une marge d'environ 6 textes ; dans le cas défavorable, il en manque encore environ 5.
 - Coût : 0 € ; quatre à six jours de travail continu des agents, une à trois semaines de calendrier.
 - À part : le test tombera pendant la campagne présidentielle, quelle que soit la voie. Juridique (qui n'est pas avocat) dira ce que cela change avant l'arrivée de vos amis.
-- À part : un calcul rapide laisse penser que le portrait aura du mal à se former en huit semaines, contrairement à ce qui était prévu (D-062, D-052). Game design le vérifie et vous le dira.
 
 ## 1. Où on en est
 
@@ -29,7 +29,7 @@ Les réserves servent à remplacer, sans trou dans le calendrier, un texte corri
 
 Le 20 décembre, trois séances de travail de Contenu ont lu environ 70 candidats (32, puis environ 16, puis environ 22) et en ont gardé 23. Le rendement baisse : un candidat lu sur deux à la première séance, un sur quatre à la troisième. Les meilleurs candidats ont été pris d'abord ; il reste les plus difficiles.
 
-Aucune des 22 fiches n'a encore passé toutes ses vérifications. D'expérience, 2 à 4 tomberont.
+Aucune des 22 fiches n'a encore passé toutes ses vérifications. D'expérience, 2 à 4 tomberont. Pendant la rédaction de ce document, une quatrième séance en a déjà retiré quatre (recoupement avec les essais, règles de l'équipe) et en a écrit deux : le compte de 22 est inchangé.
 
 ## 2. Pourquoi ça coince
 
@@ -53,12 +53,12 @@ Toutes coûtent 0 € : c'est du travail d'agents, sans dépense (D-063). Une «
 |---|---|---|---|---|---|
 | Rien ne change | — (35 à 45 jours couverts) | 3 à 5 séances d'écriture | — | — | aucune |
 | **A.** 4 à 5 semaines prêtes, la suite écrite pendant le test | +4 à 12 au mieux | le même travail, réparti sur chaque semaine du test | élevé : vérifications à flux tendu, jour sans texte possible | moyen : des débats de la campagne elle-même (en plus du risque commun, partie 7) | contrôles C4 et C26 ; votre feu vert à chaque ajout (D-054) ; l'esprit de D-072 |
-| **B1.** Tensions réparties moins strictement | +4 à 6 | aucun | faible | aucun | aucune (C24 est une proposition du format) |
+| **B1.** Concentrer le lot sur quatre tensions (environ 10 textes du jour chacune, les quatre autres entre 3 et 6) | +6 à 10 | aucun : le même nombre de textes | faible : quatre tensions restent floues pendant le test ; les mêmes commissions et orateurs reviennent plus souvent | faible : quatre thèmes reviennent plus souvent | aucune (C24 est une proposition du format) |
 | **B2.** Équilibre des sens relâché sur une ou deux tensions de plus | +2 à 3 | aucun | moyen : le portrait penche | faible | E9 (D-030) |
 | **B3.** Quatre textes par loi de budget au lieu de deux | +3 à 6 | faible | faible : les mêmes débats reviennent (borné par D-073, point 8) | faible | D-073, point 6 (équipe, non ratifié) |
 | **B4.** Un septième texte par commission sur quatre semaines | +1 à 3 | aucun | faible | aucun | plafond signalé au porteur avec D-060, qui remplace déjà les quotas du §8 (équipe) |
-| **C1.** 24 mois avant le jour où le texte est servi, valeurs rares, toutes tensions | +2 à 5 (prudent) ; +3 à 7 si vos amis arrivent mi-février | 1 séance d'écriture | faible | faible : un groupe ne peut pas fournir de raison avant septembre 2025, à compenser sur les textes récents (D-044) | D-073, point 3 (équipe, non ratifié) |
-| **C2.** Toute l'Assemblée actuelle : jusqu'à deux ans et demi, parfois un peu plus | +6 à 12 ; **C1 et C2 ensemble : 8 à 11** (plafond d'un texte sur cinq de plus de 18 mois) | 1 à 2 séances d'écriture | faible : moins d'actualité | faible : même remarque que C1 | **D-064, ratifié par D-069** |
+| **C1.** 24 mois avant le jour où le texte est servi, toutes tensions, valeurs rares d'abord | +2 à 5 (prudent) ; +3 à 7 si vos amis arrivent mi-février | 1 séance d'écriture | faible | faible : un groupe ne peut pas fournir de raison avant septembre 2025, à compenser sur les textes récents (D-044) | D-073, point 3 (équipe, non ratifié) |
+| **C2.** Toute l'Assemblée actuelle : jusqu'à deux ans et demi, parfois un peu plus | +6 à 12 ; **C1 et C2 ensemble : 8 à 12** (plafond d'un texte sur cinq de plus de 18 mois) | 1 à 2 séances d'écriture | faible : moins d'actualité | faible : même remarque que C1 | **D-064, ratifié par D-069** |
 | **C3.** L'Assemblée précédente (2022-2024) | beaucoup | élevé | moyen | élevé : l'égalité entre groupes ne se mesure plus | D-064 ; D-044, de fait |
 | **D1.** Lire les débats plus largement | +2 à 5 (incertain) | moyen | aucun | aucun | aucune |
 | **D2.** Test plus court | 7 à 14 textes de moins à écrire | — | le portrait a moins de temps | — | D-062 |
@@ -69,7 +69,7 @@ Toutes coûtent 0 € : c'est du travail d'agents, sans dépense (D-063). Une «
 ### A. Commencer avec 4 à 5 semaines prêtes, écrire la suite pendant le test
 
 - **Ce qu'il faut.** Il faut 9 à 16 textes du jour de plus avant l'arrivée de vos amis. Pendant le test, il en faut ensuite 21 à 28 : 4 à 7 par semaine.
-- **Ce que les votes nouveaux apportent.** L'Assemblée produit environ un texte utilisable par semaine de séance. Notre stock de 18 mois couvre environ 45 semaines de séance et donne de l'ordre de 38 à 48 textes (35 à 45 jours et les 3 d'entrée). Les votes de janvier et février 2027 donneraient donc 4 à 8 textes, 6 à 12 si l'Assemblée siège jusqu'en mars, et pas forcément sur les valeurs qui manquent. Le reste viendrait du stock ancien, qu'on peut aussi bien écrire maintenant.
+- **Ce que les votes nouveaux apportent.** L'Assemblée produit environ un texte utilisable par semaine de séance. Notre stock de 18 mois couvre environ 45 semaines de séance et donne de l'ordre de 38 à 48 textes (35 à 45 jours et les 3 d'entrée). Les votes de janvier et février 2027 donneraient donc 4 à 8 textes, 6 à 12 si l'Assemblée siège jusqu'en mars, et pas forcément dans les tensions et les sens qui manquent. Le reste viendrait du stock ancien, qu'on peut aussi bien écrire maintenant.
 - **Le calendrier de l'Assemblée.** En 2022, elle a cessé de siéger fin février, pour la présidentielle et les législatives. En 2027, aucune élection législative n'est prévue au calendrier, mais la séance peut être suspendue pendant la campagne, et une dissolution reste possible. Hypothèse : on ne compte pas sur des votes après février.
 - **La marge.** Les 3 réserves couvrent 3 jours. Une semaine ratée passe si l'on garde deux semaines d'avance. Deux semaines ratées de suite ne passent pas.
 - **Si une semaine manque.** Il y a un jour sans texte. Le jeu n'a rien prévu pour ce cas. Le message de 18h annoncerait « la question d'aujourd'hui », qui n'existerait pas, et tout le cercle le verrait le même soir. L'autre issue : arrêter le test plus tôt.
@@ -80,18 +80,23 @@ Toutes coûtent 0 € : c'est du travail d'agents, sans dépense (D-063). Une «
 
 ### B. Relâcher des règles précises
 
-- **B1. Répartir les tensions moins strictement** (contrôle C24). Chaque tension aurait entre 3 et 10 textes sur 56 jours, au lieu de 6 à 8, et jamais la même deux jours de suite.
-  - Les deux tensions où le stock est maigre (« décision locale ou décision nationale », « précaution ou innovation ») descendent à 3 ou 4 textes. Leurs cases vont aux tensions bien fournies.
-  - L'équilibre « autant de textes où approuver sert une valeur que l'autre » reste dans chaque tension (E9 tenu).
-  - Effet sur le portrait : nul pour les tensions maigres. Avec 7 textes, ou 8 avec un texte d'entrée, leur curseur ne pouvait devenir net en 56 jours que si presque toutes les réponses pesaient plein (seuil de 8, règle 17). L'effet est plutôt favorable pour les autres tensions, qui s'approchent du seuil.
-  - Aucune décision touchée : C24 est une proposition du format, que Contenu confirme. Le réglage du portrait (D-052) a été calé sur des tensions tirées au hasard, pas réparties à parts égales (`docs/etape-6/regles.md`, section 5).
+- **B1. Concentrer le lot sur quatre tensions** (contrôle C24 ; cible de Game design, `docs/etape-6/rapports/portrait-huit-semaines.md`).
+  - **La cible.** Quatre tensions reçoivent environ 10 textes du jour chacune (9 à 11). Les quatre autres en reçoivent entre 3 et 6. Il y a 56 textes du jour en tout, et jamais la même tension deux jours de suite.
+  - **Les textes d'entrée** vont sur trois des quatre grandes tensions, avec au moins un texte rejeté (D-028). Deux des trois textes d'entrée changent donc de tension. Les deux actuels deviennent des textes du jour, sans perte.
+  - **Quelles tensions.** Pour les quatre grandes, nous prenons celles où le stock est le plus riche, sans valeur rare : probablement « sécurité ou liberté », « solidarité collective ou responsabilité individuelle », « indépendance ou ouverture » et « État ou privé ». Contenu le confirmera sur le stock, et vérifiera avec Cohérence que ce choix ne fait pas revenir plus souvent les thèmes chers à un seul camp. Les quatre petites sont alors celles des valeurs rares, dont « égalité ou mérite », l'une des quatre tensions jamais essayées (D-053), qui passerait à environ 4 textes.
+  - **L'équilibre « autant de textes où approuver sert une valeur que l'autre »** reste dans chaque tension (E9 tenu). Chacune des quatre grandes demande donc cinq textes de chaque sens. Sur deux d'entre elles, le lot déjà écrit penche à 1 pour 3 : il faudra surtout des textes de l'autre sens.
+  - **Pourquoi pour le portrait.** Game design a simulé le portrait avec le moteur du jeu. Avec un lot réparti presque à parts égales, seuls 18 % des joueurs réguliers verraient un curseur net en huit semaines : aucune tension n'a assez de textes pour atteindre le seuil de 8 (règle 17). Avec la cible, environ 78 % en voient un, vers la septième semaine. Les quatre petites tensions restent floues pour presque tout le monde pendant le test, ce que la règle 18 prévoit déjà (« les autres restent flous plus longtemps »).
+  - **Pourquoi pour les textes.** Avec la répartition actuelle, environ 20 des textes à écrire tombent sur les quatre tensions où le stock est maigre. Avec la cible, il n'en reste que 5 à 9. Les autres, environ 30 textes réserves comprises, vont aux quatre tensions où le stock est le plus riche. Estimation : la cible rend 6 à 10 textes (la répartition plus libre que nous proposions d'abord en rendait 4 à 6).
+  - **Pourquoi pas davantage.** Les quatre grandes tensions demandent beaucoup de textes au même endroit. Deux commissions (les lois, les affaires sociales) en portent l'essentiel, sous le plafond de six sur quatre semaines (C25). Les mêmes orateurs y reviennent, alors qu'un député ne porte pas plus de trois raisons dans le lot (D-073, point 8). Et chaque dossier ne donne que deux textes (point 6).
+  - **La vraie inconnue devient** : le stock récent a-t-il environ 30 textes de plus sur ces quatre tensions ? Nous ne le saurons qu'en lisant.
+  - **Aucune décision touchée.** C24 est une proposition du format, que Contenu confirme. Le seuil de 8 et la barre de 60 (D-052) ne changent pas. Les huit tensions circulent toujours (règle 16). Le réglage du portrait (D-052) a été calé sur des tensions tirées au hasard, pas réparties à parts égales (`docs/etape-6/regles.md`, section 5).
 - **B2. Relâcher l'équilibre des sens sur une ou deux tensions de plus**, comme D-064 l'a fait pour « tradition ou changement » (3 pour 1). Cela touche E9 (D-030) : un joueur qui approuve souvent verrait son portrait pencher vers une valeur sans l'avoir choisie. B1 libère les mêmes cases sans ce défaut. Déconseillé.
 - **B3. Jusqu'à quatre textes par loi de budget au lieu de deux** (D-073, point 6).
   - Les mesures n'auraient aucun rapport entre elles et seraient espacées d'au moins dix jours. Aucun député ne porterait plus de trois raisons dans le lot, ni deux jours de suite (D-073, point 8).
   - La règle qui écarte les mesures tombées avec un budget rejeté, et plus largement les votes renversés ensuite, reste (D-073, points 5 et 7).
   - Une fiche déjà écrite, retirée par la règle des deux par dossier, reviendrait dans le lot.
   - Le plafond de six textes par commission sur quatre semaines borne le tout.
-- **B4. Un septième texte par commission sur quatre semaines** (C25). Il servirait surtout à placer plus tôt des textes déjà prêts. Il éloignerait encore des quotas par commission du §8. En appoint seulement ; non recommandé.
+- **B4. Un septième texte par commission sur quatre semaines** (C25). Il servirait surtout à placer plus tôt des textes déjà prêts. Avec la nouvelle B1, il peut devenir utile : deux commissions portent l'essentiel de trois des quatre grandes tensions. Il éloignerait encore des quotas par commission du §8. Pas d'emblée ; en appoint, si le plafond bloque une grande tension.
 
 **Ce que nous ne relâchons pas :**
 - les quatre groupes différents par texte (§8) ;
@@ -109,7 +114,7 @@ Chacune de ces règles protège l'équilibre politique ou l'honnêteté du jeu.
 
 ### C. Remonter plus loin dans le temps
 
-- **C1. Jusqu'à 24 mois avant le jour où le texte est servi (D-073, point 3), pour les valeurs rares, dans toutes les tensions**, et non plus pour « tradition ou changement » seule. Dix cases au plus.
+- **C1. Jusqu'à 24 mois avant le jour où le texte est servi (D-073, point 3), dans toutes les tensions**, et non plus pour « tradition ou changement » seule : pour les valeurs rares d'abord, puis pour les cases que le stock récent ne pourvoit pas. Dix cases au plus.
   - **Recompte du stock sur cette base.** Les votes valables quel que soit le jour d'arrivée de vos amis (votés après fin mai 2025) ajoutent 87 votes au stock de 18 mois, soit 24 places à deux par dossier. Si vos amis arrivent mi-février et qu'on place ces textes dans les premières semaines, la bande remonte aux votes de mi-février 2025 : 293 votes et 63 places. Nous ne pouvons pas recompter les textes servables sans lire les débats. Fourchette prudente : +2 à 5 ; +3 à 7 dans le cas favorable.
   - Le reste du réservoir que le relevé du stock appelait « 24 mois » aura plus de 24 mois le jour du service : il relève de C2.
   - La qualité demande un contrôle de plus par texte : vérifier que la mesure n'a pas été annulée depuis (« ni abrogés », §8).

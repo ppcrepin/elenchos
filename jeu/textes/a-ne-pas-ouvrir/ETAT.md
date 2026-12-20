@@ -216,3 +216,48 @@ Ne jamais ouvrir `docs/essai/a-ne-pas-ouvrir*/`. Aucun nom de modèle d'IA ni ad
 
 - `construire.py` bloque : un même député qui porte une raison deux jours de suite, ou plus de trois raisons dans tout le lot (entrée, jours, réserve) ; il liste les orateurs à deux ou trois raisons (`controles.md`).
 - Un seul cas : Olivier Fayssat aux jours 9 et 10 (T12, T13) ; réglé en échangeant T13 et T14 (aucune fiche touchée).
+
+### Étape 6 — fiches des jours suivants (en cours ; mis à jour à chaque fiche)
+
+- **T24, jour 2** : voir l'étape 1 (scrutin 5384, contrôle des grands groupes de médias ; EP, sens 1, rejeté).
+- **T25, en réserve (rang 3)** : suppression de l'article unique sur la baisse du chômage après une rupture conventionnelle, scrutin 6900 (SR, sens 0, rejeté ; deuxième lecture, loi promulguée le 11 juin 2026). Écrite pour le jour 16 ; mise en réserve parce qu'une suppression rejetée de plus aux jours 8 à 35 rendait C21 impossible (formes « Supprimer » et phrase fixe) ; la table la prévoit au jour 33 ou après. **Même mesure que la fiche en attente 7260** (vote de l'ensemble) : ne jamais servir les deux.
+- **T26, jour 16** : suppression de l'article 62 (séjour protégé des étrangers victimes de violences sexuelles), scrutin 8641 (SO, sens 0, adopté ; texte au Sénat, sort à revérifier avant le scellement). Deuxième et dernière fiche du dossier DLR5L17N54776 (avec T20). Raisons choisies hors des propos qui nomment une nationalité.
+- **Table recalculée** : 56 jours, 5 réserves (T15, T19, T25 écrites ; 7894, 6513 candidats). Prochains jours à écrire : 17 et suivants, dans l'ordre de `table.md` (l'ordre change à chaque calcul ; seule compte la suite des jours écrits).
+
+**Candidats lus et écartés (quatrième agent)** : 7304 (vaisselle en plastique : les deux côtés invoquent la précaution) ; 8442 (cours criminelles : débat sur deux étages de juridiction, mesure illisible) ; 4857 (Jeux d'hiver 2030, article 18 bis : passage de procédure seulement) ; 2983 (délais de convocation des conseils municipaux : vote de juillet 2025, au-delà de 18 mois, mesure technique) ; 6283 (première lecture de l'assurance chômage : sort renversé en deuxième lecture) ; 6075 et 9925 (un rapport demandé ; une obligation de publication) ; 5355 et 2901 (amendements de rédaction ou de définition) ; 4948 (logement des agents publics, article premier : tension incertaine entre égalité et solidarité, laissé en piste) ; 8641 retenu (T26), 8642 non (même dossier, déjà deux fiches).
+
+**Leçons pour la suite** :
+- Les **suppressions adoptées** sont la ressource la plus rare (C21) : hors budgets, le stock de 18 mois n'en offre presque plus. Les cases L et Q de la table (suppressions adoptées) doivent tomber entre les jours 17 et 35 ; une suppression rejetée de plus avant le jour 36 n'est possible qu'avec une suppression adoptée de plus. Pour les jours 17 à 35, chercher d'abord des amendements qui modifient ou ajoutent (pas de « Supprimer »), des articles, des résolutions.
+- Les **textes entiers adoptés** sont plafonnés à deux par fenêtre de 28 jours : T04 et T09 dans les jours 1 à 28, T15 et T19 ensuite. Aucun autre texte entier adopté n'est à écrire pour les jours ; un texte entier ne peut aller qu'en réserve.
+- **C22** au serveur sur le lot écrit : LIOT sous sa borne (fenêtre 1) ; Rassemblement National, Ensemble pour la République et Droite Républicaine près de la borne haute. Chercher LIOT, Horizons & Indépendants, Les Démocrates, l'UDR.
+- **D-073, point 3** : la fenêtre de 24 mois ne vaut que pour « tradition ou changement ». Les cinq cases « à pourvoir » héritées (décision nationale, innovation, précaution) se pourvoient dans le stock de 18 mois (sujets relibellés dans `source/cases-prevues.json`).
+
+### Paquets de vérification de la vague 4 (`verifications/vague-4/`)
+
+- `annotation/` : 5 textes (T24, T25, T26 ; T15 et T19, dont des lignes ont changé) et 14 raisons (les 12 de T24, T25, T26 ; T15 r1 et T19 r3, réécrites) ; clé à part (`annotation/cle.json`, à ne pas donner à l'annotateur).
+- `releve/` : les 3 scrutins nouveaux (5384, 8641, 6900).
+- `recoupement/liste.md` : la table entière ; **nouveaux candidats à recouper : 5384 (DLR5L17N53329), 6900 (DLR5L17N53981), 8641 (DLR5L17N54776)**.
+- **Fidélité à faire** (brief hors du dépôt) : T24, T25, T26 en entier ; les corrections de T15 (lignes 1 et 3, r1) et de T19 (ligne 1, r3), reprises mot pour mot du rapport n° 3 ; les deux vérifications de sort final (notes « Suite » de T10 et T16).
+- Sous-lots tirés de `lot-test.json` par `outils/sous_lot.py`, puis `outils/paquets.py` (le relevé vient d'un second sous-lot réduit aux trois fiches neuves).
+
+### Points ouverts pour l'orchestrateur (quatrième agent)
+
+1. **C5** (libellés de commission en entier) : trois fiches maintenant (T06, T20, T26) et les libellés de la liste fermée : à lever par Back-end (porter la limite à 320).
+2. **T13 fragile** (tension P ou EP, deux annotations divergentes) : à remplacer si un texte « précaution » plus net se trouve ; gardé en attendant.
+3. **Contrôle du dépôt** : il échouait sur le mot français « plausible » (deux `doutes.md` de la vague 3), pris pour un outil de mesure extérieur. Réglé hors de Contenu pendant cette passe (motif de `jeu/outils/controle.ts` ancré sur les noms de service, modification vue dans l'arbre de travail, pas encore commitée) : `node outils/controle.ts` passe.
+4. **Fichier des confirmations** (`confirmations.json`, FORMAT.md partie 7) : pas encore écrit ; ses clés changent à chaque correction. Sans lui, le serveur tient les constats « à confirmer » pour bloquants : C28 relève déjà T25 (réserve) pour C16 (« d'Hadrien », « de Yannick », lectures de Contenu : h muet, y consonne). À écrire au scellement du lot, avec les lectures déjà notées ici (C16, C17, C18).
+5. **Suppressions adoptées rares** (C21) : si les cases L et Q ne trouvent pas de candidat, il faudra repousser les suppressions rejetées (T25, Y, 8956, 4746) après le jour 36, ou que l'équipe dise si la phrase fixe de suppression, que le serveur ne compte pas, doit rester une forme pour nos outils (je recommande de la garder : D-041).
+6. **Réserve** : trois des cinq réserves sont des fiches écrites qui attendent leur jour (T15, T19, T25). Le lot final demande au moins trois réserves vraies : il en faudra trois autres, écrites, une fois T15, T19 et T25 promues.
+
+### Reste à faire, dans l'ordre (quatrième agent)
+
+1. Jours 17 à 56 dans l'ordre de `table.md` (40 jours ouverts, dont 3 tenus par T15, T19 et T25, à promouvoir) : 25 cases « à remplacer », 7 candidats « à lire », 5 « à pourvoir » (stock de 18 mois) ; en réserve, 2 candidats (7894, 6513). Pistes : 4948 (logement des agents publics), 8609 (résolution sur l'eau potable outre-mer : à lire avec soin), 6185 (sécurité, article premier, dossier de T11 : une place), 7005 et 4724 (logement, suppressions rejetées : après le jour 36).
+2. Vérifications de la vague 4 (paquets ci-dessus), puis corrections (`outils/corriger.py`, `construire.py`, paquets à part).
+3. Recoupement des trois nouveaux candidats (5384, 6900, 8641).
+4. Au scellement : revérifier le sort final des amendements adoptés (D-073 point 7), écrire `confirmations.json`, passer `lot.etat` à `final`.
+
+### Nouveaux candidats, à recouper avec les essais (quatrième agent)
+
+- 5384 (dossier DLR5L17N53329, concentration des médias ; T24).
+- 6900 (dossier DLR5L17N53981, assurance chômage et ruptures conventionnelles ; T25 ; même dossier que la fiche en attente 7260, déjà listée).
+- 8641 (dossier DLR5L17N54776, violences sexuelles et sexistes, article 62 ; T26 ; même dossier que T20, 8517, recoupé libre).

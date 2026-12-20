@@ -65,11 +65,8 @@
 
 ### Résultats exacts des tests
 - `npx tsc -p tsconfig.json` : OK. `npx tsc -p tsconfig.interface.json` : OK.
-- `npm run -s controle` : **ÉCHEC, pour d'autres fichiers que les miens** :
-  - trois adresses de `jeu/tests/socle/compte.test.ts` (2-3, en cours) ;
-  - deux fichiers de `jeu/textes/a-ne-pas-ouvrir/…` (Contenu ; je ne les ai pas ouverts).
-  Aucun constat sur mes fichiers.
-- `IGNORER_HORAIRES=oui npm test` (avec `BASE_DE_TEST_URL`) : **653 sur 653, 0 échec** (103 suites).
+- `npm run -s controle` : **ÉCHEC, pour d'autres fichiers que les miens** : deux fichiers de `jeu/textes/a-ne-pas-ouvrir/…/annotation/doutes.md` (« outil de mesure extérieur » ; travail de Contenu, que je n'ai pas ouvert). Aucun constat sur mes fichiers. (Une passe plus tôt signalait aussi trois adresses de `tests/socle/compte.test.ts`, de 2-3, corrigées depuis.)
+- `IGNORER_HORAIRES=oui npm test` (avec `BASE_DE_TEST_URL`), dernière passe : **668 sur 668, 0 échec** (107 suites ; d'autres travaux ont ajouté des tests pendant le mien).
   - Une passe plus tôt avait montré un échec dans `tests/socle/repondre.test.ts` (2-6, « la durée de la raison ») ; rejoué seul, puis dans la passe complète suivante, il passe. Je ne l'ai pas corrigé.
 - Mes fichiers : **16 sur 16** (socle), **4 sur 4** (sans base), **11 sur 11** (Chromium, aux tailles iPhone 15 et iPhone SE, en clair, en sombre et en palette du soir).
 - **Ce que prouvent les tests sur la base** :

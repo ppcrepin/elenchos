@@ -1,0 +1,143 @@
+{
+ "textes": {
+  "827482": {
+   "id": "T15",
+   "tension": "T",
+   "sens": 1
+  },
+  "1241B0": {
+   "id": "T19",
+   "tension": "EM",
+   "sens": 1
+  },
+  "8B56A9": {
+   "id": "T24",
+   "tension": "EP",
+   "sens": 1
+  },
+  "0D5452": {
+   "id": "T25",
+   "tension": "SR",
+   "sens": 0
+  },
+  "157998": {
+   "id": "T26",
+   "tension": "SO",
+   "sens": 0
+  }
+ },
+ "raisons": {
+  "81A62D": {
+   "id": "T25",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "tension": "SR",
+   "sens": 0
+  },
+  "8EDCF3": {
+   "id": "T19",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "tension": "EM",
+   "sens": 1
+  },
+  "3B2B1F": {
+   "id": "T25",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "SR",
+   "sens": 0
+  },
+  "2EF58B": {
+   "id": "T15",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "tension": "T",
+   "sens": 1
+  },
+  "91381B": {
+   "id": "T26",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "SO",
+   "sens": 0
+  },
+  "D274B0": {
+   "id": "T24",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "tension": "EP",
+   "sens": 1
+  },
+  "C16F4B": {
+   "id": "T26",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "SO",
+   "sens": 0
+  },
+  "A3B958": {
+   "id": "T26",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "tension": "SO",
+   "sens": 0
+  },
+  "3BA150": {
+   "id": "T25",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "SR",
+   "sens": 0
+  },
+  "5374A0": {
+   "id": "T25",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": 0,
+   "tension": "SR",
+   "sens": 0
+  },
+  "186827": {
+   "id": "T24",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "tension": "EP",
+   "sens": 1
+  },
+  "5A924C": {
+   "id": "T24",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "EP",
+   "sens": 1
+  },
+  "755F9B": {
+   "id": "T24",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "EP",
+   "sens": 1
+  },
+  "A8D9B7": {
+   "id": "T26",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "SO",
+   "sens": 0
+  }
+ }
+}

@@ -58,7 +58,8 @@ const SECRETS: [string, RegExp][] = [
 ];
 // La liste est codée, pour qu'aucun nom de modèle n'apparaisse en clair dans le dépôt (règle du porteur).
 const NOMS_MODELES = new RegExp(Buffer.from('XGIoQ2xhdWRlfE9wdXN8U29ubmV0fEhhaWt1fEZhYmxlfEdQVC0/XGR8Q2hhdEdQVHxHZW1pbml8TWlzdHJhbHxMbGFtYSlcYg==', 'base64').toString('utf8'));
-const MESURE_EXTERIEURE = /google-analytics|googletagmanager|sentry|datadog|mixpanel|segment\.io|hotjar|matomo|plausible|posthog/i;
+// Les noms des services, pas des mots français : « plausible » est un adjectif (faux positif relevé le 20 décembre 2026).
+const MESURE_EXTERIEURE = /google-analytics|googletagmanager|sentry\.io|@sentry\/|datadog|mixpanel|segment\.(io|com)|hotjar|matomo|plausible\.io|posthog/i;
 // Les modules du serveur et de la base n'écrivent que par le journal (P-07).
 const DOSSIERS_JOURNAL = ['jeu/src/serveur/', 'jeu/src/base/'];
 

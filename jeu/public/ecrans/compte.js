@@ -128,6 +128,19 @@ function champ(valeur, suivre, attributs) {
   return e;
 }
 
+/** Un champ, ce qui l'accompagne, puis l'avis qui se lit dessous (un pseudo pris, un code faux), serrés ensemble.
+ *  @param {...HTMLElement} elements */
+function blocDuChamp(...elements) {
+  return h('div', { classe: 'field' }, elements, avis(memoire.avisChamp));
+}
+
+/** Un titre qui porte une adresse : il se coupe n'importe où plutôt que de déborder. @param {string} texte @param {string} id */
+function titreLong(texte, id) {
+  const e = h('h1', { classe: 'ttl', tabindex: -1, id }, texte);
+  e.style.overflowWrap = 'anywhere';
+  return e;
+}
+
 /** @param {string} nom */
 function attente(nom) {
   return ecran({ nom, corps: [h('div', { 'aria-busy': 'true' }), avis(memoire.avis)] });
@@ -418,10 +431,9 @@ function dessinerCreation(vue, g, c) {
   return ecran({
     nom: 'compte',
     corps: [
-      h('h1', { classe: 'ttl', tabindex: -1 }, phrase),
-      h('label', { classe: 'field' }, t(K.champPseudo), saisie),
-      small(t(K.aidePseudo)),
-      avis(memoire.avisChamp),
+      // La phrase d'entrée, lue la première (la maquette 1.8 l'écrit en paragraphe) : c'est le titre de l'écran.
+      h('h1', { classe: 'p', tabindex: -1 }, phrase),
+      blocDuChamp(h('label', { classe: 'field' }, t(K.champPseudo), saisie), small(t(K.aidePseudo))),
       p(t(K.comptePerso)),
       boutonsDesVoies(vue, g),
       avis(memoire.avis ?? vue.avis),
@@ -454,8 +466,7 @@ function dessinerAdresse(vue, g) {
     nom: 'compte_adresse',
     corps: [
       retour(C.boutons.retour, () => { aller('voies'); g.rendre(); }),
-      h('label', { classe: 'field' }, t(K.adresse.champ), saisie),
-      avis(memoire.avisChamp),
+      blocDuChamp(h('label', { classe: 'field' }, t(K.adresse.champ), saisie)),
       avis(memoire.avis),
     ],
     bas: btn1(K.adresse.recevoir, () => void recevoirLeCode(g), { inactif: vue.occupe || memoire.occupe }),
@@ -470,10 +481,8 @@ function dessinerCode(vue, g) {
     nom: 'compte_code',
     corps: [
       retour(C.boutons.retour, () => { aller('adresse'); g.rendre(); }),
-      h('h1', { classe: 'ttl', tabindex: -1, id: 'titre-du-code' },
-        memoire.adresseEnvoyee === null ? t(K.code.envoye) : remplir(K.code.envoyeA, { adresse: memoire.adresseEnvoyee })),
-      saisie,
-      avis(memoire.avisChamp),
+      titreLong(memoire.adresseEnvoyee === null ? t(K.code.envoye) : remplir(K.code.envoyeA, { adresse: memoire.adresseEnvoyee }), 'titre-du-code'),
+      blocDuChamp(saisie),
       lien(K.code.renvoyer, () => void renvoyerLeCode(g)),
       small(t(K.code.rienRecu)),
       avis(memoire.avis),
@@ -559,11 +568,11 @@ function dessinerRejoindre(vue, g) {
   if (!e.pseudoPris) corps.push(p(remplir(R.sousTonPseudo, { pseudo: e.pseudo })));
   else {
     corps.push(p(remplir(R.pseudoPris, { pseudo: e.pseudo })));
-    corps.push(h('label', { classe: 'field' }, t(R.champ),
-      champ(memoire.nouveauPseudo, (v) => { memoire.nouveauPseudo = v; }, { maxlength: 24, autocomplete: 'nickname', autocapitalize: 'words' })));
-    corps.push(small(remplir(R.remplacera, { pseudo: e.pseudo })));
+    corps.push(blocDuChamp(h('label', { classe: 'field' }, t(R.champ),
+      champ(memoire.nouveauPseudo, (v) => { memoire.nouveauPseudo = v; }, { maxlength: 24, autocomplete: 'nickname', autocapitalize: 'words' })),
+    small(remplir(R.remplacera, { pseudo: e.pseudo }))));
   }
-  corps.push(avis(memoire.avisChamp), avis(memoire.avis));
+  corps.push(e.pseudoPris ? null : avis(memoire.avisChamp), avis(memoire.avis));
   return ecran({ nom: 'rejoindre', corps, bas: btn1(R.bouton, () => void rejoindre(g), { inactif }) });
 }
 

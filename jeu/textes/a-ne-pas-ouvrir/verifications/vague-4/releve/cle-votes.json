@@ -1,0 +1,125 @@
+{
+ "5384": {
+  "id": "T24",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-02-12",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Philippe Ballard",
+   "feminin": false,
+   "groupe": "Rassemblement National",
+   "depot": "2026-02-06"
+  },
+  "commission": "commission des affaires culturelles et de l'éducation",
+  "orateurs": {
+   "Maxime Michelet": {
+    "groupe": "Union des droites pour la République",
+    "cote": "pour",
+    "date": "2026-02-12"
+   },
+   "Nicolas Tryzna": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2026-02-12"
+   },
+   "Céline Hervieu": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2026-02-12"
+   },
+   "Béatrice Piron": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "contre",
+    "date": "2026-02-12"
+   }
+  }
+ },
+ "8641": {
+  "id": "T26",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-10-09",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Thomas Ménagé",
+   "feminin": false,
+   "groupe": "Rassemblement National",
+   "depot": "2026-09-28"
+  },
+  "commission": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
+  "orateurs": {
+   "Sylvie Bonnet": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2026-10-09"
+   },
+   "Béatrice Piron": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "pour",
+    "date": "2026-10-09"
+   },
+   "Sarah Legrain": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "contre",
+    "date": "2026-10-09"
+   },
+   "Fatiha Keloua Hachi": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2026-10-09"
+   }
+  }
+ },
+ "6900": {
+  "id": "T25",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-05-26",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Karine Lebon",
+   "feminin": true,
+   "groupe": "Gauche Démocrate et Républicaine",
+   "depot": "2026-05-21"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Hadrien Clouet": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2026-05-26"
+   },
+   "Yannick Monnet": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2026-05-26"
+   },
+   "Nathalie Colin-Oesterlé": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "contre",
+    "date": "2026-05-26"
+   },
+   "Nicolas Turquois": {
+    "groupe": "Les Démocrates",
+    "cote": "contre",
+    "date": "2026-05-26"
+   }
+  }
+ }
+}
