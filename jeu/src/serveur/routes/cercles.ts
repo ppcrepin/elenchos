@@ -36,12 +36,12 @@
 // membre (`membre.id`, migration 0001). `contrat.ts` dit « jamais l'identifiant du cercle en base » : la base n'a pas
 // d'autre numéro. Lecture à trancher par le gardien du contrat (2-0) ; `maPlace` est le seul endroit qui le lit.
 
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import {
   MESSAGES_ARRIVEE, type AnnonceArrivee, type Aujourdhui, type BilanDefi, type Cercle, type CercleCourt, type Distinction,
   type EcranInviter, type MembreDuCercle, type MessageApns, type MesCercles, type Miroir, type MiroirRevele, type Position,
-  type RaisonAffichee, type RangRaison, type ReponseAffichee, type TexteNomme, type Visage,
+  type ReponseAffichee, type Visage,
 } from '../../contrat.ts';
 import { REGLES } from '../../regles/constantes.ts';
 import { pseudoComparaison, squelette } from '../../regles/cercle.ts';
@@ -53,6 +53,7 @@ import { ajouterJours, dimancheDeLaSemaine, jourDeJeu, partiesParis } from '../h
 import { typeErreur } from '../journal.ts';
 import { typographier } from '../phrases.ts';
 import { champsExacts, rien } from '../routeur.ts';
+import { lireTexte, raisonsAffichees, textesDEntree, texteNomme } from '../textes.ts';
 import { aLHeure, avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import type { DependancesRoutes } from './commun.ts';
 import type { TableDuModule } from './index.ts';
@@ -139,19 +140,6 @@ export function messageArrivee(pseudo: string, aDeviner: boolean): string {
   return (MESSAGES_ARRIVEE[aDeviner ? 0 : 1] as string).split('{pseudo}').join(pseudo);
 }
 
-/** Les quatre raisons d'un texte dans l'ordre d'affichage (FORMAT.md, partie 4) : rangées selon l'empreinte SHA-256 de
- *  « elenchos|ordre-raisons|{id du texte}|{id de la raison} ». Lit `contenu.raisons` (« r1 » à « r4 », leur argument),
- *  la forme du fichier des textes (`TexteDuLot`). */
-export function raisonsAffichees(idTexte: string, contenu: unknown): RaisonAffichee[] {
-  const raisons = contenu !== null && typeof contenu === 'object' ? (contenu as { raisons?: unknown }).raisons : undefined;
-  if (!Array.isArray(raisons)) return [];
-  return raisons
-    .filter((r): r is { id: string; texte: string } => r !== null && typeof r === 'object' && typeof r.id === 'string' && typeof r.texte === 'string')
-    .map((r) => ({ texte: r.texte, h: createHash('sha256').update(`elenchos|ordre-raisons|${idTexte}|${r.id}`, 'utf8').digest('hex') }))
-    .sort((a, b) => (a.h < b.h ? -1 : a.h > b.h ? 1 : 0))
-    .map((r, i) => ({ rang: (i + 1) as RangRaison, texte: typographier(r.texte) }));
-}
-
 /** Les distinctions sous un visage, dans l'ordre de E10 et R9 : titres de la semaine, puis badges ; les tempéraments
  *  viennent à l'étape 3. */
 const ORDRE_DISTINCTIONS: readonly Distinction[] = ['devin', 'mystere', 'fidele', 'sans_faute', 'pas_de_cote'];
@@ -194,21 +182,13 @@ async function mesPlaces(c: pg.ClientBase, joueur: string): Promise<(Place & { a
 }
 
 /** Les trois textes d'entrée d'un nouveau cercle (règle 15) : pendant le test, le trio commun du lot (D-065, point 2 ;
- *  FORMAT.md, partie 3), les textes de rôle « entree » dans l'ordre de leur rang (`contenu.rang`), le même pour tous
- *  les cercles et pour le défi du créateur. Ce sont donc ceux auxquels le créateur a répondu (CONTRAT.md, 2.6). */
+ *  FORMAT.md, partie 3), dans l'ordre du défi (`textesDEntree`, 2-1), le même pour tous les cercles et pour le défi
+ *  du créateur. Ce sont donc ceux auxquels le créateur a répondu (CONTRAT.md, 2.6). */
 export async function trioDEntree(c: pg.ClientBase): Promise<[string, string, string]> {
-  const r = await c.query<{ id: string }>(
-    `SELECT id FROM texte WHERE role = 'entree'
-      ORDER BY CASE WHEN contenu->>'rang' ~ '^[0-9]{1,4}$' THEN (contenu->>'rang')::int END NULLS LAST, id LIMIT 4`);
-  const ids = r.rows.map((l) => l.id);
+  const ids = (await textesDEntree(c)).map((t) => t.id);
   if (ids.length !== 3) throw new Error('trio d’entrée introuvable dans le lot');
   return ids as [string, string, string];
 }
-
-const titreDe = (contenu: unknown): string => {
-  const t = contenu !== null && typeof contenu === 'object' ? (contenu as { titre?: unknown }).titre : undefined;
-  return typeof t === 'string' ? typographier(t) : '';
-};
 
 const visageDe = (l: { membre: string; pseudo: string | null; rond: string }): Visage => ({ id: l.membre, pseudo: l.pseudo ?? '', rond: l.rond });
 
@@ -245,9 +225,8 @@ export function creerCercles(d: DependancesRoutes): {
       `SELECT m.id AS membre, j.pseudo, m.rond, (m.joueur_id = $2) AS moi FROM membre m JOIN joueur j ON j.id = m.joueur_id
         WHERE m.cercle_id = $1 ORDER BY m.arrive_le, m.id`, [place.cercle.id, ctx.session.joueur])).rows;
     const f = fenetreDesTitres(ctx.maintenant);
-    const titres = (await c.query<{ sorte: string; membre: string | null; texte: string | null; contenu: unknown; jour: string }>(
-      `SELECT t.sorte, t.membre_id AS membre, t.texte_id AS texte, x.contenu, t.jour::text AS jour
-         FROM titre t LEFT JOIN texte x ON x.id = t.texte_id
+    const titres = (await c.query<{ sorte: string; membre: string | null; texte: string | null }>(
+      `SELECT t.sorte, t.membre_id AS membre, t.texte_id AS texte FROM titre t
         WHERE t.cercle_id = $1 AND t.jour >= $2::date AND t.jour < $3::date AND fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`,
       [place.cercle.id, f.depuis, f.avant])).rows;
     const distinctions = new Map<string, Set<Distinction>>();
@@ -257,7 +236,8 @@ export function creerCercles(d: DependancesRoutes): {
       if (!s) { s = new Set(); distinctions.set(t.membre, s); }
       s.add(t.sorte as Distinction);
     }
-    const surprise = titres.find((t) => t.sorte === 'surprise' && t.texte !== null);
+    const idSurprise = titres.find((t) => t.sorte === 'surprise' && t.texte !== null)?.texte ?? null;
+    const surprise = idSurprise === null ? null : await lireTexte(c, idSurprise);
     const vuLance = (await c.query<{ vu: boolean }>(
       `SELECT EXISTS (SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_lance' AND cercle_id = $2) AS vu`,
       [ctx.session.joueur, place.cercle.id])).rows[0]?.vu === true;
@@ -268,7 +248,7 @@ export function creerCercles(d: DependancesRoutes): {
       membres: membres.map((m): MembreDuCercle => ({
         visage: visageDe(m), moi: m.moi, distinctions: ORDRE_DISTINCTIONS.filter((x) => distinctions.get(m.membre)?.has(x)),
       })),
-      surpriseSemaine: surprise && surprise.texte !== null ? { id: surprise.texte, titre: titreDe(surprise.contenu) } : null,
+      surpriseSemaine: surprise === null ? null : texteNomme(surprise),
       barres: [],
       lance,
       complet: n >= REGLES.membresMax,
@@ -423,10 +403,9 @@ export function creerCercles(d: DependancesRoutes): {
             const b = bilanDuMiroir(m.trouves, invite);
             return { etat: 'bilan', cercle, ...b };
           }
-          const texte = [m.e1, m.e2, m.e3][m.faits] as string;
-          const contenu = (await c.query<{ contenu: unknown }>('SELECT contenu FROM texte WHERE id = $1', [texte])).rows[0]?.contenu;
-          const nomme: TexteNomme = { id: texte, titre: titreDe(contenu) };
-          return { etat: 'texte', cercle, invite, rang: (m.faits + 1) as 1 | 2 | 3, texte: nomme };
+          const texte = await lireTexte(c, [m.e1, m.e2, m.e3][m.faits] as string);
+          if (texte === null) throw new Error('texte d’entrée introuvable');
+          return { etat: 'texte', cercle, invite, rang: (m.faits + 1) as 1 | 2 | 3, texte: texteNomme(texte) };
         });
         return r === null ? { erreur: 'rien_a_deviner' } : { donnees: r };
       },
@@ -451,11 +430,11 @@ export function creerCercles(d: DependancesRoutes): {
           // Un seul pari par texte, dans l'ordre : un renvoi, ou un écran resté sur un texte déjà parié, relit le miroir.
           const attendu = [m.e1, m.e2, m.e3][m.faits];
           if (attendu === undefined || e.texte !== attendu) return 'etape_incorrecte';
-          const l = (await c.query<{ chiffre: Buffer; contenu: unknown }>(
-            `SELECT r.chiffre, x.contenu FROM reponse r JOIN texte x ON x.id = r.texte_id
-              WHERE r.joueur_id = $1 AND r.texte_id = $2 AND r.moment = 'entree'`, [m.invite, attendu])).rows[0];
+          const l = (await c.query<{ chiffre: Buffer }>(
+            "SELECT chiffre FROM reponse WHERE joueur_id = $1 AND texte_id = $2 AND moment = 'entree'", [m.invite, attendu])).rows[0];
           const reponse = l ? dechiffrerReponse(cle, m.invite, attendu, l.chiffre) : null;
-          if (!l || reponse === null) throw new Error('réponse d’entrée de l’invité illisible');
+          const texte = await lireTexte(c, attendu);
+          if (reponse === null || texte === null) throw new Error('réponse d’entrée de l’invité illisible');
           const juste = devinetteEntreeJuste(e.pari, reponse.position);
           const maj = await c.query(
             'UPDATE miroir SET faits = faits + 1, trouves = trouves + $2 WHERE invitation_id = $1 AND faits = $3',
@@ -463,7 +442,7 @@ export function creerCercles(d: DependancesRoutes): {
           if (maj.rowCount !== 1) return 'etape_incorrecte';
           let raison: ReponseAffichee['raison'] = 'aucune';
           if (reponse.raison !== 0) {
-            const r = raisonsAffichees(attendu, l.contenu)[reponse.raison - 1];
+            const r = raisonsAffichees(texte)[reponse.raison - 1];
             if (r === undefined) throw new Error('raison introuvable dans le lot');
             raison = r;
           }

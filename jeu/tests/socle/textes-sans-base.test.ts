@@ -196,8 +196,14 @@ describe('A. la forme (C1 à C11)', () => {
     refuse(vote({ objet: 'resolution', issue: 'adopte', etape: 'navette' }), 'C9');
     refuse(vote({ objet: 'motion', issue: 'adopte', etape: 'aucune' }), 'C9');
     refuse(vote({ objet: 'amendement', issue: 'rejete', etape: 'aucune', suite: 'texte_tombe' }), 'C9');
+    refuse(vote({ objet: 'article', issue: 'adopte', etape: 'aucune', suite: 'texte_tombe' }), 'C9');
+    refuse(vote({ objet: 'texte', issue: 'rejete', etape: 'aucune', suite: 'texte_tombe' }), 'C9');
+    // Un amendement adopté qui fait tomber le texte entier (arbitrage de l'équipe, 20 décembre 2026) : le texte ne va
+    // pas au Sénat, l'étape est donc `aucune`.
+    refuse(vote({ objet: 'amendement', issue: 'adopte', etape: 'navette', suite: 'texte_tombe' }), 'C9');
     refuse(vote({ rejetDeProcedure: true }), 'C9');
     for (const ok of [{ objet: 'article', issue: 'rejete', etape: 'aucune', suite: 'texte_tombe' },
+      { objet: 'amendement', issue: 'adopte', etape: 'aucune', suite: 'texte_tombe' },
       { objet: 'amendement', issue: 'adopte', etape: 'navette', suite: 'texte_retire' }]) {
       assert.ok(!controles(controlerLot(vote(ok), { premierJour: P })).has('C9'), JSON.stringify(ok));
     }

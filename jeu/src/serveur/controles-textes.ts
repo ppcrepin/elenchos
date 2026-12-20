@@ -38,6 +38,10 @@
 // commission saisie au fond. `commission` vaut alors `null`, et seulement pour elle (`vote.objet` = `resolution`,
 // contrôle C1). Au plafond par commission (C25), ces résolutions forment ensemble un groupe à part, sous le même
 // plafond de six.
+//
+// Arbitrage de l'équipe (20 décembre 2026, relevé par Contenu), écrit dans FORMAT.md, partie 7 (C9) : un amendement
+// adopté qui fait tomber le texte entier le jour même (la suppression d'un article unique, par exemple) porte la suite
+// `texte_tombe`, comme un article rejeté ; la ligne du vote doit dire vrai. Avec `texte_tombe`, l'étape est `aucune`.
 
 import { createHash } from 'node:crypto';
 import type { CodeTension, FichierTextes, RaisonDuTexte, TexteDuLot } from '../contrat.ts';
@@ -286,11 +290,14 @@ const ETAPES_PERMISES: Readonly<Record<string, Readonly<Record<string, readonly 
   motion: { rejete: ['navette', 'aucune'] },
   resolution: { adopte: ['aucune'], rejete: ['aucune'] },
 };
-/** C9 : la suite permise (`texte_tombe` pour un article rejeté seulement ; `texte_retire` pour un article ou un
- *  amendement). */
-function suitePermise(objet: string, issue: string, suite: string | null): boolean {
+/** C9 : la suite permise. `texte_tombe` : un article rejeté, ou un amendement adopté qui fait tomber le texte entier le
+ *  jour même (la suppression d'un article unique, par exemple), toujours avec l'étape `aucune`, puisque le texte n'ira
+ *  pas au Sénat ; `texte_retire` : un article ou un amendement. */
+function suitePermise(objet: string, issue: string, etape: string, suite: string | null): boolean {
   if (suite === null) return true;
-  if (suite === 'texte_tombe') return objet === 'article' && issue === 'rejete';
+  if (suite === 'texte_tombe') {
+    return etape === 'aucune' && ((objet === 'article' && issue === 'rejete') || (objet === 'amendement' && issue === 'adopte'));
+  }
   if (suite === 'texte_retire') return objet === 'article' || objet === 'amendement';
   return false;
 }
@@ -455,7 +462,7 @@ function controlerUnTexte(t: TexteDuLot, lot: FichierTextes, emp: string, c: Col
   // C9 : les combinaisons du vote.
   const v = t.vote;
   const etapes = ETAPES_PERMISES[v.objet]?.[v.issue];
-  if (etapes === undefined || !etapes.includes(v.etape) || !suitePermise(v.objet, v.issue, v.suite)) {
+  if (etapes === undefined || !etapes.includes(v.etape) || !suitePermise(v.objet, v.issue, v.etape, v.suite)) {
     c.ajouter('C9', 'bloquant', id, 'vote', 'combinaison du vote');
   }
   if (v.rejetDeProcedure && !(v.objet === 'motion' && v.issue === 'rejete')) c.ajouter('C9', 'bloquant', id, 'vote.rejetDeProcedure', 'rejet de procédure');

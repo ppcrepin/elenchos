@@ -117,10 +117,11 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
   before(async () => {
     base = await baseDeTest('roles');
     await contenuPublic(base);
-    // Le trio d'entrée, rangé par le lot dans un autre ordre que celui des identifiants : T03, T01, T02.
+    // Le trio d'entrée, rangé par le lot dans un autre ordre que celui des identifiants : T03, T01, T02. Gardé comme
+    // l'import le garde (src/serveur/textes.ts) : le texte du lot, et l'ordre d'affichage de ses raisons.
     for (const [t, rang] of [['T03', 1], ['T01', 2], ['T02', 3]] as const) {
       await base.module('proprietaire').query('UPDATE texte SET contenu = $2 WHERE id = $1',
-        [t, JSON.stringify({ titre: `Texte d'entrée ${t}`, rang, raisons: RAISONS(t) })]);
+        [t, JSON.stringify({ titre: `Texte d'entrée ${t}`, rang, raisons: RAISONS(t), ordreRaisons: affichees(t).map((r) => r.id) })]);
     }
     s = await serveurDeTest(base, MARDI_15H, { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
     faux = fauxEnvoyeur();

@@ -1,14 +1,14 @@
 # Le fichier des textes : format et contrôles (le jeu entier)
 
-*Phase 0 de la construction (D-060), Back-end et Front-end, 15 octobre 2026, pour Contenu, qui remplit le fichier. Mis à jour le 16 octobre 2026 pour le jeu entier (D-062 ; étape 1, travail A, D-064) : le lot passe à environ 70 textes, les fenêtres de contrôle glissent sur tout le lot, le plafond par commission se compte par fenêtre, la tension « Tradition ou changement » suit l'arbitrage de D-064, les mots après « Entre » suivent E2, et un texte peut recevoir un erratum d'étiquette (règle 20). Les types exacts sont dans `jeu/src/contrat.ts`, partie 14 (`FichierTextes`). Un exemple inventé est à côté : `exemple.json`, inchangé. Aucun texte réel n'apparaît ici. Ce qui n'est tranché par aucune décision est marqué « (proposé) ». À relire par Contenu, puis par Cohérence et le Vérificateur.*
+*Phase 0 de la construction (D-060), Back-end et Front-end, 15 octobre 2026, pour Contenu, qui remplit le fichier. Mis à jour le 16 octobre 2026 pour le jeu entier (D-062 ; étape 1, travail A, D-064) : le lot passe à environ 70 textes, les fenêtres de contrôle glissent sur tout le lot, le plafond par commission se compte par fenêtre, la tension « Tradition ou changement » suit l'arbitrage de D-064, les mots après « Entre » suivent E2, et un texte peut recevoir un erratum d'étiquette (règle 20). Les types exacts sont dans `jeu/src/contrat.ts`, partie 14 (`FichierTextes`). Un exemple inventé est à côté : `exemple.json`, inchangé. Aucun texte réel n'apparaît ici. Ce qui n'est tranché par aucune décision est marqué « (proposé) ». À relire par Contenu, puis par Cohérence et le Vérificateur. Mis à jour le 20 décembre 2026 avec l'import du lot (étape 2, travail 2-1, Back-end) : le chemin du lot (D-070), le fichier des confirmations (partie 7), les lectures de Back-end à confirmer par Contenu (partie 10), et deux arbitrages de l'équipe, une résolution sans commission (C1, C25) et un amendement adopté qui fait tomber le texte (C9).*
 
 ## En bref
 
-- **Un seul fichier JSON**, `jeu/textes/lot-test.json` (nom proposé), avec environ 70 textes : 3 d'entrée, communs à tous les cercles pendant le test (D-065, point 2 ; partie 3), au moins 56 du jour, au moins 3 de réserve. Le test dure au moins huit semaines (D-062) ; les nombres exacts sont fixés par Contenu avec le lot (plan de D-064 : « environ 70 textes, de quoi couvrir deux mois et demi de jeu, plus une réserve »). La version de test en prévoyait 34 (D-058, remplacé par D-062).
-- **Contenu l'écrit dans le dépôt ; le serveur l'importe au démarrage.** Le chemin va dans un seul sens. Aucun agent ne touche la base (D-048).
+- **Un seul fichier JSON**, `jeu/textes/a-ne-pas-ouvrir/lot-test.json`, dans le dossier caché du dépôt (D-070), avec environ 70 textes : 3 d'entrée, communs à tous les cercles pendant le test (D-065, point 2 ; partie 3), au moins 56 du jour, au moins 3 de réserve. Le test dure au moins huit semaines (D-062) ; les nombres exacts sont fixés par Contenu avec le lot (plan de D-064 : « environ 70 textes, de quoi couvrir deux mois et demi de jeu, plus une réserve »). La version de test en prévoyait 34 (D-058, remplacé par D-062).
+- **Contenu l'écrit dans le dépôt ; le serveur l'importe au démarrage.** Le chemin va dans un seul sens. Aucun agent ne touche la base (D-048). En ligne, le serveur lit toujours ce fichier ; en local, il lit `exemple.json`, sauf si le réglage `FICHIER_TEXTES` nomme un autre lot (`jeu/DECISIONS-TECHNIQUES.md`, 1.17).
 - **Chaque texte porte ses faits, jamais ses phrases.** Le serveur tire de ces faits les phrases à l'écran : la ligne du vote, « Proposé par … », la phrase du jour. Les mots restent donc les mêmes partout.
 - **32 contrôles automatiques** vérifient le fichier avant toute mise en ligne (partie 7). Ceux du lot glissent sur des fenêtres de quatre ou huit semaines, comme les règles qu'ils appliquent. Quatre points restent humains (partie 8).
-- **Le dépôt est public** : les textes et les votes à venir y sont lisibles (limite déjà dite au porteur, `docs/etape-6/plan-version-test.md`, partie 1). Si le porteur joue, il n'ouvre pas ce fichier.
+- **Le dépôt est public** : les textes et les votes à venir y sont lisibles (limite déjà dite au porteur, `docs/etape-6/plan-version-test.md`, partie 1). Si le porteur joue, il n'ouvre pas ce dossier.
 
 ## 1. Règles d'écriture
 
@@ -43,7 +43,7 @@
 | `lignes` | les trois lignes du résumé | exactement trois, 90 points de code au plus chacune (comme au second essai) |
 | `tension` | un des huit codes (partie 6) | jamais affiché |
 | `sens` | 0 si être favorable sert le pôle 0 de la tension, 1 s'il sert le pôle 1 | jamais affiché |
-| `commission` | la commission saisie au fond, un `libelle` de `commissions` | sert au plafond de 6 textes par commission (C25) |
+| `commission` | la commission saisie au fond, un `libelle` de `commissions` ; `null` pour une résolution sans commission (`vote.objet` = `resolution`), et pour elle seule (arbitrage de l'équipe, octobre 2026 ; C1) | sert au plafond de 6 textes par commission (C25) ; les résolutions sans commission y forment ensemble un groupe à part, sous le même plafond |
 | `auteur` | voir ci-dessous | mandat et groupe au dépôt (E5) |
 | `vote` | voir ci-dessous | le texte est déjà voté (E11) |
 | `scrutin` | `{ legislature, numero }` | unique dans le lot |
@@ -70,7 +70,7 @@
 
 Le prix : la barre d'un joueur qui rejoint un second cercle n'avance pas pendant ce défi, et l'exemple de la règle 15 (une réponse reprise sur trois) ne peut pas se produire. Le format porte déjà plusieurs trios sans changer de forme (rangs d'entrée 1 à 3k, un trio par cercle) ; seul C4 changera.
 
-**`vote`**, repris du second essai : `objet` (`texte`, `article`, `amendement`, `motion`, `resolution`), `issue` (`adopte`, `rejete`), `etape` (`navette`, `definitif`, `aucune`), `date`, `suite` (`null`, `texte_tombe`, `texte_retire`), et un champ nouveau, `rejetDeProcedure`. Il vaut `true` seulement pour une motion de rejet adoptée par les partisans du texte pour un motif de procédure, qui ne compte pas comme un rejet (D-028, règle d'application de Contenu). Les combinaisons permises sont celles du second essai (C9). Le serveur en tire « Texte adopté. » ou « Texte rejeté. », puis la ligne datée avec l'étape (« Le 9 octobre 2024. Le Sénat devait encore voter. », E4). **Les voix sous le vote ne figurent pas** : E4 reste ouvert (`produit.md`, « Ce que ces décisions laissent à régler »). Si UX et Contenu retiennent les voix, un champ `voix` s'ajoutera.
+**`vote`**, repris du second essai : `objet` (`texte`, `article`, `amendement`, `motion`, `resolution`), `issue` (`adopte`, `rejete`), `etape` (`navette`, `definitif`, `aucune`), `date`, `suite` (`null`, `texte_tombe`, `texte_retire`), et un champ nouveau, `rejetDeProcedure`. Il vaut `true` seulement pour une motion de rejet adoptée par les partisans du texte pour un motif de procédure, qui ne compte pas comme un rejet (D-028, règle d'application de Contenu). Les combinaisons permises sont celles du second essai (C9), plus une : un amendement adopté qui fait tomber le texte entier le jour même (la suppression d'un article unique, par exemple) porte `suite: texte_tombe`, comme un article rejeté (arbitrage de l'équipe, 20 décembre 2026, relevé par Contenu : la ligne du vote doit dire vrai). Le serveur en tire « Texte adopté. » ou « Texte rejeté. », puis la ligne datée avec l'étape (« Le 9 octobre 2024. Le Sénat devait encore voter. », E4). **Les voix sous le vote ne figurent pas** : E4 reste ouvert (`produit.md`, « Ce que ces décisions laissent à régler »). Si UX et Contenu retiennent les voix, un champ `voix` s'ajoutera.
 
 ## 4. Les raisons
 
@@ -125,13 +125,29 @@ La colonne « Après « Entre » » donne le libellé unique de chaque valeur (E
 
 ## 7. Les contrôles automatiques
 
-Ils tournent à chaque changement du fichier, dans le contrôle du code (`npm run controle`), et sur GitHub avant toute mise en ligne. « Bloquant » : le fichier est refusé. « À confirmer » : le contrôle relève, et Contenu confirme dans le rapport, texte par texte ; sans confirmation, c'est bloquant. Un lot `exemple: true` ne passe que les contrôles marqués « texte », sans la fidélité à l'open data de C15.
+Ils tournent à chaque changement du fichier, dans le contrôle du code (`npm run controle`), sur GitHub avant toute mise en ligne, et à chaque import (`jeu/src/serveur/controles-textes.ts`, une seule source). « Bloquant » : le fichier est refusé. « À confirmer » : le contrôle relève, et Contenu confirme, constat par constat, dans le fichier des confirmations (ci-dessous) ; sans confirmation, c'est bloquant. Un lot `exemple: true` ne passe que les contrôles marqués « texte », sans la fidélité à l'open data de C15. Là où Back-end a dû lire une règle pour l'écrire en programme, la lecture est dans la partie 10, marquée « lecture de Back-end, à confirmer par Contenu ».
+
+**Le fichier des confirmations.** Il s'appelle `confirmations.json` et se place à côté du lot (`jeu/textes/a-ne-pas-ouvrir/confirmations.json`) :
+
+```json
+{ "format": "elenchos-confirmations/1", "confirmations": ["C17:T12:1a2b3c4d:raisons[2].texte"] }
+```
+
+- **Une clé par constat confirmé**, en quatre morceaux séparés par « : » : le numéro du contrôle ; le texte (`lot` pour un constat sur le lot) ; les huit premiers caractères de l'empreinte recalculée du texte (`-` pour un constat sur le lot ; pour deux textes qui se suivent, en C24, quatre caractères de chacun) ; l'endroit. Contenu ne l'écrit pas à la main : l'outil la donne à côté de chaque constat à confirmer (« [clé …] »).
+- **Un texte modifié perd ses confirmations** : son empreinte change, donc ses clés aussi. Contenu reconfirme après chaque correction.
+- Une clé qui ne répond à aucun constat est relevée en note (« confirmation sans objet »). Un fichier illisible ne confirme rien : l'outil échoue, et le serveur importe sans aucune confirmation.
+
+**L'outil.** `node outils/controle-textes.ts [fichier …] [--premier-jour AAAA-MM-JJ] [--confirmations fichier] [--organes fichier] [--comptes]`, lancé dans `jeu/`. Sans fichier : `exemple.json`, et le vrai lot s'il est là.
+- Il n'écrit jamais une valeur du fichier : des numéros de contrôle, des identifiants de texte (« T12 »), des endroits (« raisons[2].texte ») et des motifs d'une liste fermée. Avec `--comptes`, des nombres seulement : c'est ainsi que le lancent les agents qui ne lisent pas le lot.
+- `--premier-jour` fait tourner C26 et C27, qui sinon n'attendent que l'import.
+- `--organes` : la copie réduite de l'open data, pour la fidélité de C15 et le nombre de groupes de C22, au format `{ "format": "elenchos-organes/1", "groupes": [{ "identifiant": "PO…", "libelle": "…", "chambre": "assemblee", "legislature": 17 }] }` (`legislature` à `null` pour le Sénat), tirée par Contenu de sa copie d'AMO.
+- Un lot `provisoire` est seulement décrit : il ne part jamais en ligne (C31). Un exemple en défaut, ou un lot `final` en défaut, fait échouer le contrôle du code, donc aussi la fabrication pour TestFlight et la mise en ligne.
 
 **A. La forme**
 
 | # | Contrôle | Source | Sorte |
 |---|---|---|---|
-| C1 | JSON valide ; clés exactement celles de `FichierTextes`, sans clé en plus ni en moins ; `format` = `elenchos-textes/1` | ce document | bloquant, texte |
+| C1 | JSON valide ; clés exactement celles de `FichierTextes`, sans clé en plus ni en moins ; `format` = `elenchos-textes/1` ; `commission` à `null` seulement pour une résolution (`vote.objet` = `resolution`) | ce document ; résolution sans commission : arbitrage de l'équipe (octobre 2026) | bloquant, texte |
 | C2 | Chaînes en NFC ; ni espace au bord, ni espace double ; ni caractère de contrôle, ni caractère invisible, ni espace insécable, ni apostrophe courbe ; aucune marque `A_ECRIRE`, `TODO`, `[`, `]` | partie 1 | bloquant, texte |
 | C3 | `id` unique, de forme `T` suivi de deux chiffres ; `rang` contigu dans chaque rôle (1 à 3, 1 à 28, 1 à 3) ; `r1` à `r4` chacun une fois | partie 3 | bloquant, texte |
 | C4 | 3 textes d'entrée ; au moins 56 du jour ; au moins 3 de réserve. Relevé en plus, sans bloquer : le nombre de jours de jeu que le lot couvre après la date du premier jour | D-062 (au moins huit semaines de test) ; nombres exacts : Contenu, avec le lot ; trio commun pendant le test : partie 3, D-065 (point 2) | bloquant, lot |
@@ -139,7 +155,7 @@ Ils tournent à chaque changement du fichier, dans le contrôle du code (`npm ru
 | C6 | Titre sans « : » ; raison terminée par « . », « ? » ou « ! », sans guillemets autour | E8 ; essais | bloquant, texte |
 | C7 | `lienScrutin` et chaque `source.adresse` en `https://www.assemblee-nationale.fr/…`, au motif du premier essai ; `lienScrutin` égal à `…/dyn/{legislature}/scrutins/{numero}` | essais ; P-09 (rien d'ailleurs) | bloquant, texte |
 | C8 | Dates valides ; `auteur.depot` ≤ `vote.date` ; `source.date` ≤ `vote.date` | ce document | bloquant, texte |
-| C9 | Combinaisons permises de `objet`, `issue`, `etape` et `suite` (tables du second essai) ; `rejetDeProcedure` vrai seulement pour `objet: motion`, `issue: rejete` | second essai ; D-028 | bloquant, texte |
+| C9 | Combinaisons permises de `objet`, `issue`, `etape` et `suite` (tables du second essai). `suite` : `texte_tombe` pour un article rejeté ou un amendement adopté, toujours avec l'étape `aucune` ; `texte_retire` pour un article ou un amendement ; `null` partout ailleurs. `rejetDeProcedure` vrai seulement pour `objet: motion`, `issue: rejete` | second essai (simulation-2.md, §7.10) ; amendement adopté : arbitrage de l'équipe (20 décembre 2026), qui élargit la convention du second essai (« seulement pour un article rejeté ») ; D-028 | bloquant, texte |
 | C10 | `scrutin` unique dans le lot ; titres distincts | ce document | bloquant, lot |
 | C11 | Chaque `empreinte` égale à celle recalculée | partie 5 | bloquant, texte |
 
@@ -150,7 +166,7 @@ Ils tournent à chaque changement du fichier, dans le contrôle du code (`npm ru
 | C12 | `tension` parmi les huit codes ; `sens` à 0 ou 1 | règle 16 | bloquant, texte |
 | C13 | Deux raisons `pour`, deux `contre` ; de chaque côté, au moins une attendue ; autant d'inattendues des deux côtés, 0 ou 1 ; `"aucun"` seulement sur une inattendue, une fois par côté au plus | D-034 ; contrôles du second essai | bloquant, texte |
 | C14 | Les groupes des quatre raisons sont différents ; un non-inscrit au plus par texte | `projet.md` §8 ; D-044, point 3 | bloquant, texte |
-| C15 | Chaque `groupe` (auteur et raisons) est un `libelle` de `groupes`, chaque commission un `libelle` de `commissions` ; chaque ligne des deux tables sert ; un sénateur a un groupe. **Fidélité à l'open data** : avec la copie locale des organes (`amo`), le groupe est le `libelle` de l'organe dont l'élu était membre le jour du dépôt ou de la séance, jamais un sigle ; repli sans copie locale : la liste des codes interdits du second essai | E5 ; second essai, partie 2.10 | bloquant (fidélité : lot) |
+| C15 | Chaque `groupe` (auteur et raisons) est un `libelle` de `groupes`, chaque commission (sauf `null`, C1) un `libelle` de `commissions` ; chaque ligne des deux tables sert ; un sénateur a un groupe. **Fidélité à l'open data** : avec la copie locale des organes (`amo`), le groupe est le `libelle` de l'organe dont l'élu était membre le jour du dépôt ou de la séance, jamais un sigle ; repli sans copie locale : la liste des codes interdits du second essai | E5 ; second essai, partie 2.10 | bloquant (fidélité : lot) |
 | C16 | `elision` : `d'` devant une voyelle, `de` devant une consonne ; un nom qui commence par « H » ou « Y » est à confirmer (h muet, son y) | second essai, partie 2.11 | à confirmer, texte |
 | C17 | Aucun mot de valeur employé dans une raison (« sécurité », « liberté », « égalité », « mérite », « solidarité », « responsabilité », « précaution », « innovation », « tradition », « indépendance », « souveraineté », « ouverture », « État », « privé », « marché » ; « changement », « local », « national » relevés aussi) ; les noms propres d'une liste fermée passent (« Conseil d'État », « États-Unis ») | E2 ; `tensions.md`, partie 1 | à confirmer, texte |
 | C18 | Noms de pays et de nationalités dans le titre et les lignes, relevés | D-053, point 2 (jamais un texte qui vise une nationalité) | à confirmer, texte |
@@ -165,7 +181,7 @@ Ils tournent à chaque changement du fichier, dans le contrôle du code (`npm ru
 | C22 | Égalité entre groupes, sur les textes d'entrée et du jour : chaque groupe de la législature fournit entre deux tiers et quatre tiers de la part égale des raisons, non-inscrits hors du compte. Le nombre de groupes vient de la copie locale de l'open data ; un groupe absent du lot compte zéro (proposé : la fenêtre de douze semaines de D-044 est plus longue que le lot, qui en couvre neuf à dix ; on l'applique au lot entier ; si le lot dépasse douze semaines, à chaque fenêtre glissante de 84 textes du jour) | D-044, point 3 ; règle 7 | bloquant, lot ; s'il échoue, la question revient au porteur, car elle touche D-044, point 3 (D-062, point 5) |
 | C23 | Pour chaque tension, dans chaque fenêtre glissante de 56 textes du jour (huit semaines), autant de textes de sens 0 que de sens 1, à un près ; sur le lot entier s'il est plus court. **Exception pour `T`** : les textes de sens 0 (favorable sert la tradition) font au moins un quart des textes `T` de la fenêtre, soit 1 pour 3 au plus (D-064, arbitrage de l'équipe, qui relâche E9 sur cette seule tension, faute de textes récents « tradition ») | E9 ; règle 16 ; D-064 | bloquant, lot |
 | C24 | Chaque tension entre ⌊n/8⌋ − 1 et ⌈n/8⌉ + 1 fois parmi les n textes du jour (proposé : le seuil de netteté, règle 17, est calé sur huit tensions qui circulent à parts égales ; sur un lot de 63 textes du jour, 6 à 9 par tension) ; jamais la même tension deux jours de suite (comme les cercles simulés de `regles.md`, section 5) | règles 16 et 17 ; `regles.md`, section 5 | à confirmer, lot |
-| C25 | Six textes au plus par commission dans chaque fenêtre glissante de 28 textes du jour, les trois textes d'entrée comptés avec la première (proposé : sur environ 70 textes, six par commission en tout serait impossible ; la proportion du plafond de D-060 est gardée) | D-060 (plafond signalé au porteur, à la place des quotas du §8) | bloquant, lot ; à confirmer par Contenu |
+| C25 | Six textes au plus par commission dans chaque fenêtre glissante de 28 textes du jour, les trois textes d'entrée comptés avec la première (proposé : sur environ 70 textes, six par commission en tout serait impossible ; la proportion du plafond de D-060 est gardée). Les résolutions sans commission comptent ensemble, comme une commission de plus ; une résolution qui a sa commission compte avec elle | D-060 (plafond signalé au porteur, à la place des quotas du §8) ; résolutions : arbitrage de l'équipe (octobre 2026) | bloquant, lot ; à confirmer par Contenu |
 | C26 | Chaque `vote.date` est antérieure au premier jour du test | E11 | bloquant, à l'import (la date du premier jour n'est connue que là) |
 | C27 | Un vote de plus de 18 mois avant le premier jour est relevé | `projet.md` §8 (pas de textes trop anciens) ; risque dit par Contenu (remonter 12 à 18 mois) | à confirmer, à l'import |
 | C28 | Chaque texte de réserve passe tous les contrôles d'un texte du jour | règle 20 | bloquant, lot |
@@ -201,6 +217,27 @@ Dit franchement : un programme vérifie la forme et les comptes, pas le sens. Re
   - l'équilibre des sens par fenêtre de huit semaines, et l'exception de D-064 lue comme « au moins un quart de sens 0 » (C23) ;
   - la répartition des tensions (C24) ;
   - le plafond par commission compté par fenêtre de 28 textes (C25).
+- **Deux arbitrages de l'équipe**, au titre de D-062 point 5, écrits dans les contrôles :
+  - une résolution peut n'avoir aucune commission saisie au fond : `commission` vaut alors `null`, pour elle seule (C1), et ces résolutions forment un groupe à part au plafond (C25). Pris en octobre 2026, avant le point 5 de D-062 ; reporté ici le 20 décembre 2026 ;
+  - un amendement adopté peut faire tomber le texte entier le jour même : `suite: texte_tombe` lui est permis, avec l'étape `aucune` (C9). Relevé par Contenu, 20 décembre 2026. Il élargit une convention du second essai, pas une décision du porteur.
+- **La phrase de cette suite, pour un amendement adopté, reste à fixer par UX.** Aujourd'hui le serveur écrit, sous « Texte adopté. » : « Le 12 mars 2025. C'était un amendement, une modification d'un texte en discussion. Avec lui, l'Assemblée a rejeté le texte entier. » La phrase de suite a été écrite pour un article rejeté (simulation-2.md, §7.10) ; après un amendement adopté, « Avec lui » se lit mal. Proposition de Back-end, à trancher par UX : « En l'adoptant, l'Assemblée a fait tomber le texte entier. »
+- **Lectures de Back-end, à confirmer par Contenu**, faites en écrivant les contrôles, faute de source que l'équipe qui construit puisse lire (aussi en tête de `jeu/src/serveur/controles-textes.ts`) :
+  - C9 : une motion est toujours `rejete`, avec l'étape `navette` ou `aucune`, comme un texte rejeté ; les autres combinaisons sont celles de simulation.md (§7.9) et de simulation-2.md (§7.10). *Lecture de Back-end, à confirmer par Contenu.*
+  - C15 : sans copie de l'open data, un groupe est refusé s'il ressemble à un sigle (aucune minuscule, ou un sigle d'une liste écrite de mémoire par Back-end, qui n'est pas une liste officielle). Le contrôle ne vérifie pas que l'élu était membre de son groupe le jour du dépôt ou de la séance : cela reste aux outils de Contenu. *Lecture de Back-end, à confirmer par Contenu.*
+  - C17 : les mots de valeur sont reconnus avec leurs pluriels et leurs féminins, pas leurs dérivés ; « État » avec sa majuscule seulement (« état » au sens de situation passe) ; « Assemblée nationale » passe, comme « Conseil d'État » et « États-Unis » (ajouté par Back-end à la liste fermée des noms propres). *Lecture de Back-end, à confirmer par Contenu.*
+  - C18 : « France » et « français » sont relevés, comme les autres pays et nationalités de la liste fermée. *Lecture de Back-end, à confirmer par Contenu.*
+  - C21 et C22 : un rejet de procédure n'entre dans aucun compte, comme en C19 et C20 ; C22 ne compte que la législature qui fournit le plus de raisons, les autres sont hors du compte et relevées en note. *Lecture de Back-end, à confirmer par Contenu.*
+  - C26 : sans date du premier jour, chaque vote doit précéder le jour de l'import. *Lecture de Back-end, à confirmer par Contenu.*
+  - C29 : un texte d'entrée ne partage avec un texte du jour ni son identifiant, ni son scrutin, ni son titre. *Lecture de Back-end, à confirmer par Contenu.*
+  - C30 :
+    - un texte d'entrée compte comme ouvert dès qu'il est dans la base, puisqu'il peut être servi à tout moment (le défi, le relecteur d'Apple) ; un texte du jour, dès 18h la veille de son jour de jeu ;
+    - avec `revele`, seuls l'auteur, le vote et les groupes des députés peuvent changer, pas le nom d'un député ;
+    - avec `repondu`, tout peut changer, sauf l'identifiant, le rôle et le rang ;
+    - un import qui porte un erratum `repondu` ou `etiquette` nouveau sur un texte déjà ouvert est refusé de 15h à 19h et le dimanche (règle 20) ;
+    - aucun texte n'arrive sur un jour déjà ouvert, sauf au tout premier import, quand le calendrier est vide ;
+    - sans `PREMIER_JOUR`, l'import est refusé si la base a déjà un calendrier (il ne se reconstruit pas sans sa date).
+
+    *Lectures de Back-end, à confirmer par Contenu.*
 - **Une longueur à fixer** : 110 points de code par raison, à vérifier sur les captures d'iPhone SE de la phase 1 (UX, Front-end).
 - **Les voix sous le vote** (E4) restent ouvertes ; le format ne les porte pas.
 - **Ordre d'affichage des raisons** : tiré par empreinte (partie 4). C'est une précision du « tiré une fois par texte » du §8, sans changement de règle.
