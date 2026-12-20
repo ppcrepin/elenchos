@@ -83,7 +83,7 @@ Chaque fichier de test crée son schéma, dont le propriétaire est un rôle san
 
 ## Ce que le socle ne fait pas encore
 
-- la connexion Google, l'import des textes, les routes du jeu (étape 2). Le serveur HTTP, la connexion Apple, l'envoi vers Apple et le planificateur existent depuis l'étape 1, travail D (`src/serveur/`) ;
+- la connexion Google, les routes du jeu (étape 2). Le serveur HTTP, la connexion Apple, l'envoi vers Apple et le planificateur existent depuis l'étape 1, travail D (`src/serveur/`). L'import des textes et leur calendrier existent depuis l'étape 2, travail 2-1 (`src/serveur/textes.ts`) : au démarrage, au nom du propriétaire, seul à pouvoir écrire `texte` et `calendrier` (migration 0002), après les contrôles de `jeu/textes/FORMAT.md`, partie 7 ;
 - dans « Tout effacer » et « Quitter », le retrait d'une carte pas encore révélée des compteurs de la semaine (règle 4) : c'est le moteur de la journée. Les cartes où le partant était désigné, elles, sont déjà vidées par la base (déclencheur `membre_avant_depart`). Avec le verdict écrit au geste, un départ après 18h ne change que « jumeau » en « juste » (D-067) ; ce qui reste à l'étape 2 : une manche non validée reçoit « passe » sur ses cartes vides à la première lecture après 18h ;
 - la route qui pose ou retire le refus des mesures (la table existe, `mesures_refusees`) : ses mots, avec UX, à l'étape 2 (`CONTRAT.md`, partie 9) ;
 - le cercle de démonstration et le lien de relecture (CONTRAT.md, 2.16), et les vues du rapport des totaux tirées des tables de joueurs (retour à 7 jours, etc.) : chacun viendra par une migration, avec l'étape qui le construit. L'avis du cercle, lui, n'aura jamais de table : il se calcule à la lecture (CONTRAT.md, partie 3) ;

@@ -284,7 +284,7 @@ jeu/
 
 ### 1.17 Les réglages, en une seule liste (noms seulement)
 
-*D'après le serveur (travail D) et la coquille (travail E), 16 octobre 2026. Les valeurs sont saisies par le porteur, jamais écrites dans le dépôt, sauf l'adresse du serveur et l'identifiant de l'application, qui ne sont pas des secrets.*
+*D'après le serveur (travail D) et la coquille (travail E), 16 octobre 2026 ; mis à jour le 20 décembre 2026 avec l'import des textes (étape 2, travail 2-1). Les valeurs sont saisies par le porteur, jamais écrites dans le dépôt, sauf l'adresse du serveur et l'identifiant de l'application, qui ne sont pas des secrets.*
 
 **Chez Scalingo** (l'application du jeu ; chaque réglage manquant est signalé par son nom au démarrage, `config.ts`) :
 - **indispensables** : `ADRESSE_PUBLIQUE`, `SECRET_SESSION`, `CLE_REPONSES`, `CLE_IDENTITES` (les trois clés distinctes ; `CLE_IDENTITES` ne change jamais pendant le test, 1.7), `FIN_DU_TEST`, `PROJECT_DIR=jeu` ;
@@ -294,8 +294,9 @@ jeu/
 - **la version minimale** : `FABRICATION_MINIMALE` (absent : signalé, et toute fabrication est acceptée) ;
 - **l'étape 1 seulement** : `COMPTE_PORTEUR` (D-068), retiré après la première connexion du porteur ;
 - **l'étape 2** : `APPLE_ID_CLE_CONNEXION`, `APPLE_CLE_CONNEXION` (une seconde clé, recommandée, 1.7) ; `GOOGLE_ID_CLIENT`, `GOOGLE_SECRET_CLIENT` ; les trois blancs de N6 (`GET /api/droits`), dont les noms se fixent avec leur route ;
+- **les textes** (`src/serveur/textes.ts`) : `PREMIER_JOUR` (« AAAA-MM-JJ »), le premier jour du test. Le texte du jour de rang 1 s'ouvre ce jour-là à 18h, heure de Paris ; celui de rang k, k − 1 jours plus tard (`jeu/textes/FORMAT.md`, partie 3). Il se saisit avant les premiers joueurs, quand le lot est `final` ; d'ici là, son absence est seulement signalée par son nom au démarrage, et le serveur importe sans calendrier (un lot `provisoire` est de toute façon refusé en ligne, C31). Tant qu'aucun texte du jour n'est ouvert, il peut changer ; ensuite, l'import refuse toute date qui déplacerait un texte ouvert, et refuse aussi un import sans `PREMIER_JOUR` dès que la base a un calendrier (C30). Le serveur en ligne lit toujours `textes/a-ne-pas-ouvrir/lot-test.json` (D-070) : le chemin n'est pas un réglage ;
 - **seulement s'il le faut** : `MODE_ROLES=repli` (si les rôles sont impossibles, 1.6) ; `APPLE_SERVICE_MESSAGES` (jamais avec TestFlight, 1.13) ;
-- **jamais en ligne** (le serveur refuse alors de démarrer, `CONTRAT.md`, partie 5) : `IGNORER_HORAIRES`, `HORLOGE_VITESSE`, `HORLOGE_DEPART`, `CODES_ESSAI_LOCAUX`.
+- **jamais en ligne** (le serveur refuse alors de démarrer, `CONTRAT.md`, partie 5) : `IGNORER_HORAIRES`, `HORLOGE_VITESSE`, `HORLOGE_DEPART`, `CODES_ESSAI_LOCAUX`, et `FICHIER_TEXTES`, refusé aussi sur GitHub. En local, ce dernier nomme le lot à lire (chemin relatif à `jeu/` ou absolu) ; absent, le serveur local lit `textes/exemple.json`, jamais le vrai lot sans qu'on le demande.
 
 **Chez GitHub** :
 - **l'environnement `testflight`**, réservé à la branche `mise-en-ligne`, avec quatre secrets, lus par `app-testflight.yml` seulement : `ASC_CLE_ID`, `ASC_EMETTEUR_ID`, `ASC_CLE_P8` (la clé d'App Store Connect, 1.15), et `APPLE_ID_EQUIPE`, le même nom et la même valeur que chez Scalingo ;

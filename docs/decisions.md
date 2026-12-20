@@ -618,6 +618,14 @@ QCM sur la voie rapide (`docs/etape-6/voie-rapide.md`, relue par Cohérence puis
 - Estimation de l'équipe, non un engagement : premiers amis vers mi-février à fin mars 2027 ; environ 70 à 100 € jusqu'à la fin du test (D-063).
 - Restent à trancher par l'équipe avant la vague 2 de l'étape 2 : quels textes le porteur et le relecteur d'Apple jouent en ligne avant les amis (`plan-etape2.md`, partie 11). Les arbitrages A et B, sur le cercle de démonstration, seront ensuite présentés au porteur pour ratification.
 
+### D-073 — Étape 2 : premiers arbitrages de l'équipe sur les textes · Arbitré par l'équipe (20 décembre 2026), à ratifier par le porteur, renversable
+
+Au titre de D-062 point 5. Aucun ne touche l'argent ni la vision ; le porteur les ratifie au prochain point d'étape (en-tête du journal).
+1. **Une résolution peut n'avoir aucune commission** (le champ vaut `null` pour elle seule) ; ces textes forment un groupe à part sous le plafond de six par commission et par 28 jours (C25). Pris en octobre, jamais reporté jusqu'ici (`jeu/textes/FORMAT.md`).
+2. **Un amendement adopté peut faire tomber le texte entier le jour même**, et la ligne du vote le dit (C9, étape « aucune »). Élargit la convention de `docs/essai/simulation-2.md` §7.10 ; les mots de la phrase sont à fixer par UX.
+3. **Faute de textes récents qui tiennent toutes les règles**, Contenu peut prendre des textes votés jusqu'à 24 mois avant leur service, pour cinq cases au plus et pour la seule tension « tradition ou changement » (le plan disait « 12 à 18 mois, Contenu confirmera »). Quelques textes auront donc environ deux ans quand ils seront joués.
+4. **Une raison de droit** (constitutionnalité, conformité au droit européen) n'est jamais la raison « attendue » d'un côté : elle ne sert aucune des deux valeurs de la tension.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
