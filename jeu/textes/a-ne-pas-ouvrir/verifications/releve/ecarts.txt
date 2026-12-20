@@ -1,0 +1,32 @@
+14 éléments comparés ; 31 écarts
+- scrutin 8750 (T05) : etape navette au lieu de aucune
+- scrutin 8750 : auteur type gouvernement au lieu de depute
+- scrutin 8750 : auteur nom None au lieu de Gabriel Attal
+- scrutin 8750 : auteur groupe None au lieu de Ensemble pour la République
+- scrutin 8750 : auteur depot 2026-10-01 au lieu de 2026-10-15
+- scrutin 6531 (T07) : etape navette au lieu de aucune
+- scrutin 6531 : commission commission du développement durable au lieu de commission du développement durable et de l'aménagement du territoire
+- scrutin 6531 : auteur depot 2025-06-04 au lieu de 2026-05-12
+- scrutin 7433 (T08) : etape navette au lieu de aucune
+- scrutin 7433 : auteur nom Olivier Falorni au lieu de Christophe Bentz
+- scrutin 7433 : auteur groupe Les Démocrates au lieu de Rassemblement National
+- scrutin 7433 : auteur depot 2025-03-11 au lieu de 2026-06-22
+- scrutin 3685 : auteur type gouvernement au lieu de depute
+- scrutin 3685 : auteur nom None au lieu de Sandrine Runel
+- scrutin 3685 : auteur groupe None au lieu de Socialistes et apparentés
+- scrutin 3685 : auteur depot 2025-10-14 au lieu de 2025-11-12
+- scrutin 6201 (T11) : etape navette au lieu de aucune
+- scrutin 6201 : auteur nom Charles Rodwell au lieu de Andy Kerbrat
+- scrutin 6201 : auteur groupe Ensemble pour la République au lieu de La France insoumise - Nouveau Front Populaire
+- scrutin 6201 : auteur depot 2025-12-02 au lieu de 2026-04-15
+- scrutin 10316 (T13) : suite texte_retire au lieu de None
+- scrutin 10316 : commission commission du développement durable au lieu de commission du développement durable et de l'aménagement du territoire
+- scrutin 10316 : auteur nom Hendrik Davi au lieu de Josiane Corneloup
+- scrutin 10316 : auteur groupe Écologiste et Social au lieu de Droite Républicaine
+- scrutin 10316 : auteur depot 2026-10-20 au lieu de 2026-12-03
+- scrutin 4789 (T14) : etape navette au lieu de aucune
+- scrutin 4789 : commission commission des affaires culturelles au lieu de commission des affaires culturelles et de l'éducation
+- scrutin 4789 : auteur type gouvernement au lieu de depute
+- scrutin 4789 : auteur nom None au lieu de Marie-José Allemand
+- scrutin 4789 : auteur groupe None au lieu de Socialistes et apparentés
+- scrutin 4789 : auteur depot 2025-05-15 au lieu de 2025-12-16

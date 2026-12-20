@@ -1,0 +1,660 @@
+{
+ "7454": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-06-23",
+  "suite": null,
+  "auteur": {
+   "type": "gouvernement",
+   "nom": null,
+   "groupe": null,
+   "depot": "2026-04-27"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Jean-Paul Mattei": {
+    "vote": "pour",
+    "groupe": "Les Démocrates"
+   },
+   "Olivier Fayssat": {
+    "vote": "contre",
+    "groupe": "Union des droites pour la République"
+   },
+   "Paul Molac": {
+    "vote": "pour",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   },
+   "Stéphane Rambaud": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V7454.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/7454",
+   "issue": "open data, fichier VTANR5L17V7454.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/7454",
+   "date": "open data, fichier VTANR5L17V7454.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N54218. Dossier : première lecture, Assemblée première saisie ; transmis au Sénat le 2026-06-24 (SN1-DEPOT), que le Sénat a rejeté le 2026-10-26 ; deuxième lecture ouverte à l'Assemblée le 2026-10-28.",
+   "suite": "Rien ce jour-là : texte adopté (AN1-DEBATS-DEC du 2026-06-23).",
+   "auteur": "open data, dossier législatif DLR5L17N54218 et fiche acteur. Projet de loi constitutionnelle ; initiateurs au dossier : le Président de la République (PA702992) et la ministre de l'aménagement du territoire et de la décentralisation (PA266795) ; dépôt AN1-DEPOT du 2026-04-27 (PRJLANR5L17B2697).",
+   "commission": "open data, dossier législatif DLR5L17N54218, acte de renvoi en commission au fond à l'Assemblée (libellé complet au dossier, abrégé ici).",
+   "orateurs": {
+    "Jean-Paul Mattei": "Vote : open data, fichier VTANR5L17V7454.json, ventilation nominative, groupe Les Démocrates, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/7454. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-06-23 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Olivier Fayssat": "Vote : open data, fichier VTANR5L17V7454.json, ventilation nominative, groupe Union des droites pour la République, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/7454. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-06-23 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Paul Molac": "Vote : open data, fichier VTANR5L17V7454.json, ventilation nominative, groupe Libertés, Indépendants, Outre-mer et Territoires, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/7454. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-06-23 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Stéphane Rambaud": "Vote : open data, fichier VTANR5L17V7454.json, ventilation nominative, groupe Rassemblement National, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/7454. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-06-23 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ },
+ "10285": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-12-02",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Constance de Pélichy",
+   "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+   "depot": "2026-10-13"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Arnaud Simion": {
+    "vote": "pour",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Christophe Bentz": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   },
+   "Patrick Hetzel": {
+    "vote": "contre",
+    "groupe": "Droite Républicaine"
+   },
+   "Sabine Gervais": {
+    "vote": "pour",
+    "groupe": "Les Démocrates"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V10285.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10285",
+   "issue": "open data, fichier VTANR5L17V10285.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10285",
+   "date": "open data, fichier VTANR5L17V10285.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N55079. Dossier : adoptée en première lecture le 2026-12-02 (AN1-DEBATS-DEC, voteRef VTANR5L17V10285) ; déposée au Sénat le 2026-12-03 (SN1-DEPOT).",
+   "suite": "Rien ce jour-là : texte adopté.",
+   "auteur": "open data, dossier législatif DLR5L17N55079 et fiche acteur. Initiateur au dossier : PA841359 (Mme Constance de Pélichy, députée) ; AN1-DEPOT du 2026-10-13 (PIONANR5L17B3314) ; mandat de groupe en cours ce jour-là : Libertés, Indépendants, Outre-mer et Territoires (depuis le 2024-07-30).",
+   "commission": "open data, dossier législatif DLR5L17N55079, acte de renvoi en commission au fond à l'Assemblée (libellé complet au dossier, abrégé ici).",
+   "orateurs": {
+    "Arnaud Simion": "Vote : open data, fichier VTANR5L17V10285.json, ventilation nominative, groupe Socialistes et apparentés, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10285. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-12-02 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Christophe Bentz": "Vote : open data, fichier VTANR5L17V10285.json, ventilation nominative, groupe Rassemblement National, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10285. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-12-02 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Patrick Hetzel": "Vote : open data, fichier VTANR5L17V10285.json, ventilation nominative, groupe Droite Républicaine, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10285. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-12-02 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Sabine Gervais": "Vote : open data, fichier VTANR5L17V10285.json, ventilation nominative, groupe Les Démocrates, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10285. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-12-02 dans la fiche acteur (mandat de groupe ouvert le 2026-04-28). Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ },
+ "8611": {
+  "objet": "resolution",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-10-08",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Manon Bouquin",
+   "groupe": "Rassemblement National",
+   "depot": "2026-09-10"
+  },
+  "commission": null,
+  "orateurs": {
+   "Marietta Karamanli": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Matthieu Bloch": {
+    "vote": "pour",
+    "groupe": "Union des droites pour la République"
+   },
+   "Michel Castellani": {
+    "vote": "contre",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   },
+   "Sylvie Bonnet": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V8611.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8611",
+   "issue": "open data, fichier VTANR5L17V8611.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8611",
+   "date": "open data, fichier VTANR5L17V8611.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N54847. Dossier : résolution de l'article 34-1, lecture unique (ANLUNI), rejetée le 2026-10-08 ; aucune navette.",
+   "suite": "Sans objet : résolution rejetée, ni retrait ni chute d'un texte de loi.",
+   "auteur": "open data, dossier législatif DLR5L17N54847 et fiche acteur. Initiateur au dossier : PA841131 (Mme Manon Bouquin, députée) ; ANLUNI-DEPOT du 2026-09-10 (PNREANR5L17B3119) ; mandat de groupe en cours ce jour-là : Rassemblement National (du 2024-07-19 au 2026-09-30).",
+   "commission": "Sans objet : une résolution de l'article 34-1 n'est pas renvoyée en commission (aucun acte de commission au dossier).",
+   "orateurs": {
+    "Marietta Karamanli": "Vote : open data, fichier VTANR5L17V8611.json, ventilation nominative, groupe Socialistes et apparentés, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8611. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-10-08 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Matthieu Bloch": "Vote : open data, fichier VTANR5L17V8611.json, ventilation nominative, groupe Union des droites pour la République, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8611. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-10-08 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Michel Castellani": "Vote : open data, fichier VTANR5L17V8611.json, ventilation nominative, groupe Libertés, Indépendants, Outre-mer et Territoires, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8611. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-10-08 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Sylvie Bonnet": "Vote : open data, fichier VTANR5L17V8611.json, ventilation nominative, groupe Droite Républicaine, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8611. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-10-08 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ },
+ "6023": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-04-07",
+  "suite": null,
+  "auteur": {
+   "type": "gouvernement",
+   "nom": null,
+   "groupe": null,
+   "depot": "2025-10-14"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Nathalie Colin-Oesterlé": {
+    "vote": "pour",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Nicolas Turquois": {
+    "vote": "pour",
+    "groupe": "Les Démocrates"
+   },
+   "Sandrine Runel": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Sophie Taillé-Polian": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V6023.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6023",
+   "issue": "open data, fichier VTANR5L17V6023.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6023",
+   "date": "open data, fichier VTANR5L17V6023.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N52985. Dossier : Sénat premier saisi (adopté le 2025-11-18) ; l'Assemblée modifie le texte le 2026-04-07 (AN1-DEBATS-DEC, voteRef VTANR5L17V6023) ; commission mixte paritaire, puis vote du Sénat le 2026-05-11 ; loi promulguée le 2026-06-25.",
+   "suite": "Rien ce jour-là : texte adopté.",
+   "auteur": "open data, dossier législatif DLR5L17N52985 et fiche acteur. Projet de loi ; initiateur au dossier : le Premier ministre (PA643210) ; premier dépôt au Sénat le 2025-10-14 (PRJLSNR5S479B0024) ; dépôt à l'Assemblée le 2025-11-18 (PRJLANR5L17B2115).",
+   "commission": "open data, dossier législatif DLR5L17N52985, acte de renvoi en commission au fond à l'Assemblée (libellé complet au dossier, abrégé ici).",
+   "orateurs": {
+    "Nathalie Colin-Oesterlé": "Vote : open data, fichier VTANR5L17V6023.json, ventilation nominative, groupe Horizons & Indépendants, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6023. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-04-07 dans la fiche acteur (qualité : membre apparentée). Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Nicolas Turquois": "Vote : open data, fichier VTANR5L17V6023.json, ventilation nominative, groupe Les Démocrates, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6023. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-04-07 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Sandrine Runel": "Vote : open data, fichier VTANR5L17V6023.json, ventilation nominative, groupe Socialistes et apparentés, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6023. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-04-07 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Sophie Taillé-Polian": "Vote : open data, fichier VTANR5L17V6023.json, ventilation nominative, groupe Écologiste et Social, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6023. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-04-07 dans la fiche acteur (vote par délégation). Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ },
+ "8750": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "navette",
+  "date": "2026-10-15",
+  "suite": null,
+  "auteur": {
+   "type": "gouvernement",
+   "nom": null,
+   "groupe": null,
+   "depot": "2026-10-01"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Mickaël Bouloux": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Nicolas Bonnet": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   },
+   "Olivia Grégoire": {
+    "vote": "pour",
+    "groupe": "Ensemble pour la République"
+   },
+   "Philippe Juvin": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V8750.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8750",
+   "issue": "open data, fichier VTANR5L17V8750.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8750",
+   "date": "open data, fichier VTANR5L17V8750.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N54629. Étape relevée pour le projet de loi lui-même : rejeté par l'Assemblée en première lecture le 2026-11-04 (voteRef VTANR5L17V9759), déposé au Sénat le 2026-11-19, que le Sénat a voté le 2026-12-09. L'amendement, lui, est rejeté : si l'étape se lit pour l'amendement seul, la valeur est « aucune ».",
+   "suite": "Rien ce jour-là : la discussion du projet de loi continue jusqu'au 2026-11-04.",
+   "auteur": "open data, dossier législatif DLR5L17N54629 et fiche acteur. Auteur relevé pour le texte : projet de loi de finances, initiateurs au dossier le Premier ministre (PA643210) et deux ministres ; AN1-DEPOT du 2026-10-01 (PRJLANR5L17B3210). L'amendement n° 3649 a pour premier signataire M. Attal (titre du scrutin) ; sa date de dépôt n'a pas été relevée.",
+   "commission": "open data, dossier législatif DLR5L17N54629, acte de renvoi en commission au fond à l'Assemblée (libellé complet au dossier, abrégé ici).",
+   "orateurs": {
+    "Mickaël Bouloux": "Vote : open data, fichier VTANR5L17V8750.json, ventilation nominative, groupe Socialistes et apparentés, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8750. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-10-15 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Nicolas Bonnet": "Vote : open data, fichier VTANR5L17V8750.json, ventilation nominative, groupe Écologiste et Social, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8750. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-10-15 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Olivia Grégoire": "Vote : open data, fichier VTANR5L17V8750.json, ventilation nominative, groupe Ensemble pour la République, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8750. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-10-15 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Philippe Juvin": "Vote : open data, fichier VTANR5L17V8750.json, ventilation nominative, groupe Droite Républicaine, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8750. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-10-15 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ },
+ "8279": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-07-15",
+  "suite": null,
+  "auteur": {
+   "type": "gouvernement",
+   "nom": null,
+   "groupe": null,
+   "depot": "2026-03-25"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Christophe Marion": {
+    "vote": "pour",
+    "groupe": "Ensemble pour la République"
+   },
+   "Laurent Mazaury": {
+    "vote": "pour",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   },
+   "Roger Vicot": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Émeline K/Bidi": {
+    "vote": "contre",
+    "groupe": "Gauche Démocrate et Républicaine"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V8279.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8279",
+   "issue": "open data, fichier VTANR5L17V8279.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8279",
+   "date": "open data, fichier VTANR5L17V8279.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N53980. Dossier : Sénat premier saisi (adopté le 2026-05-26) ; l'Assemblée modifie le texte le 2026-07-15 (AN1-DEBATS-DEC, voteRef VTANR5L17V8279) ; commission mixte paritaire, vote du Sénat le 2026-07-21 ; loi promulguée le 2026-08-18.",
+   "suite": "Rien ce jour-là : texte adopté.",
+   "auteur": "open data, dossier législatif DLR5L17N53980 et fiche acteur. Projet de loi ; initiateur au dossier : le Premier ministre (PA643210) ; premier dépôt au Sénat le 2026-03-25 (PRJLSNR5S479B0472) ; dépôt à l'Assemblée le 2026-05-28 (PRJLANR5L17B2850).",
+   "commission": "open data, dossier législatif DLR5L17N53980, acte de renvoi en commission au fond à l'Assemblée (libellé complet au dossier, abrégé ici).",
+   "orateurs": {
+    "Christophe Marion": "Vote : open data, fichier VTANR5L17V8279.json, ventilation nominative, groupe Ensemble pour la République, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8279. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-07-15 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Laurent Mazaury": "Vote : open data, fichier VTANR5L17V8279.json, ventilation nominative, groupe Libertés, Indépendants, Outre-mer et Territoires, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8279. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-07-15 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Roger Vicot": "Vote : open data, fichier VTANR5L17V8279.json, ventilation nominative, groupe Socialistes et apparentés, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8279. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-07-15 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Émeline K/Bidi": "Vote : open data, fichier VTANR5L17V8279.json, ventilation nominative, groupe Gauche Démocrate et Républicaine, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/8279. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-07-15 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ },
+ "6531": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "navette",
+  "date": "2026-05-12",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Agnès Firmin Le Bodo",
+   "groupe": "Horizons & Indépendants",
+   "depot": "2025-06-04"
+  },
+  "commission": "commission du développement durable",
+  "orateurs": {
+   "Agnès Firmin Le Bodo": {
+    "vote": "pour",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Didier Le Gac": {
+    "vote": "pour",
+    "groupe": "Ensemble pour la République"
+   },
+   "Matthias Tavel": {
+    "vote": "contre",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Timothée Houssin": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V6531.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6531",
+   "issue": "open data, fichier VTANR5L17V6531.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6531",
+   "date": "open data, fichier VTANR5L17V6531.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N52208. Étape relevée pour la proposition de loi : adoptée en première lecture le même jour, 2026-05-12 (AN1-DEBATS-DEC, voteRef VTANR5L17V6541), déposée au Sénat le 2026-05-13. L'amendement, lui, est rejeté.",
+   "suite": "Rien ce jour-là : la proposition de loi est adoptée le même jour.",
+   "auteur": "open data, dossier législatif DLR5L17N52208 et fiche acteur. Initiateur au dossier : PA267780 (Mme Agnès Firmin Le Bodo, députée) ; AN1-DEPOT du 2025-06-04 (PIONANR5L17B1502) ; groupe ce jour-là : Horizons & Indépendants. Elle est aussi première signataire de l'amendement n° 17 mis aux voix (titre du scrutin).",
+   "commission": "open data, dossier législatif DLR5L17N52208, acte de renvoi en commission au fond à l'Assemblée (libellé complet au dossier, abrégé ici).",
+   "orateurs": {
+    "Agnès Firmin Le Bodo": "Vote : open data, fichier VTANR5L17V6531.json, ventilation nominative, groupe Horizons & Indépendants, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6531. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-05-12 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Didier Le Gac": "Vote : open data, fichier VTANR5L17V6531.json, ventilation nominative, groupe Ensemble pour la République, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6531. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-05-12 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Matthias Tavel": "Vote : open data, fichier VTANR5L17V6531.json, ventilation nominative, groupe La France insoumise - Nouveau Front Populaire, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6531. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-05-12 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Timothée Houssin": "Vote : open data, fichier VTANR5L17V6531.json, ventilation nominative, groupe Rassemblement National, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6531. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-05-12 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ },
+ "7433": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "navette",
+  "date": "2026-06-22",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Olivier Falorni",
+   "groupe": "Les Démocrates",
+   "depot": "2025-03-11"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Arnaud Simion": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Justine Gruet": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   },
+   "Philippe Vigier": {
+    "vote": "contre",
+    "groupe": "Les Démocrates"
+   },
+   "Sandrine Dogor-Such": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V7433.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/7433",
+   "issue": "open data, fichier VTANR5L17V7433.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/7433",
+   "date": "open data, fichier VTANR5L17V7433.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N51670. Dossier « Fin de vie » : vote en nouvelle lecture à l'Assemblée ; texte adopté en nouvelle lecture le 2026-06-30, puis soumis au Sénat (rejet le 2026-07-07) ; lecture définitive à l'Assemblée le 2026-07-15 ; loi promulguée le 2026-08-18. Après ce vote, le Sénat devait donc encore se prononcer.",
+   "suite": "Rien ce jour-là : l'article premier est maintenu, la discussion continue.",
+   "auteur": "open data, dossier législatif DLR5L17N51670 et fiche acteur. Initiateur au dossier : PA605694 (M. Olivier Falorni, député) ; AN1-DEPOT du 2025-03-11 (PIONANR5L17B1100) ; groupe ce jour-là : Les Démocrates (mandat du 2024-07-19 au 2026-04-26). L'amendement n° 31 de suppression a pour premier signataire M. Bentz (titre du scrutin).",
+   "commission": "open data, dossier législatif DLR5L17N51670, acte de renvoi en commission au fond à l'Assemblée (libellé complet au dossier, abrégé ici).",
+   "orateurs": {
+    "Arnaud Simion": "Vote : open data, fichier VTANR5L17V7433.json, ventilation nominative, groupe Socialistes et apparentés, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/7433. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-06-22 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Justine Gruet": "Vote : open data, fichier VTANR5L17V7433.json, ventilation nominative, groupe Droite Républicaine, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/7433. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-06-22 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Philippe Vigier": "Vote : open data, fichier VTANR5L17V7433.json, ventilation nominative, groupe Les Démocrates, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/7433. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-06-22 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Sandrine Dogor-Such": "Vote : open data, fichier VTANR5L17V7433.json, ventilation nominative, groupe Rassemblement National, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/7433. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-06-22 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ },
+ "10102": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-11-24",
+  "suite": null,
+  "auteur": {
+   "type": "gouvernement",
+   "nom": null,
+   "groupe": null,
+   "depot": "2026-06-25"
+  },
+  "commission": "commission des affaires économiques",
+  "orateurs": {
+   "Boris Tavernier": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   },
+   "Emeline Rey-Rinchet": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   },
+   "Marie Lebec": {
+    "vote": "pour",
+    "groupe": "Ensemble pour la République"
+   },
+   "Stéphane Peu": {
+    "vote": "contre",
+    "groupe": "Gauche Démocrate et Républicaine"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V10102.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10102",
+   "issue": "open data, fichier VTANR5L17V10102.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10102",
+   "date": "open data, fichier VTANR5L17V10102.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N54608. Dossier : Sénat premier saisi (adopté le 2026-07-08) ; l'Assemblée modifie le texte le 2026-11-24 (AN1-DEBATS-DEC, voteRef VTANR5L17V10102) ; commission mixte paritaire en désaccord le 2026-12-04 ; nouvelle lecture en cours à l'Assemblée (séances du 15 au 18 décembre 2026) : le Sénat doit encore voter.",
+   "suite": "Rien ce jour-là : texte adopté.",
+   "auteur": "open data, dossier législatif DLR5L17N54608 et fiche acteur. Projet de loi ; initiateur au dossier : le Premier ministre (PA643210) ; premier dépôt au Sénat le 2026-06-25 (PRJLSNR5S479B0801) ; dépôt à l'Assemblée le 2026-07-09 (PRJLANR5L17B3058).",
+   "commission": "open data, dossier législatif DLR5L17N54608, acte de renvoi en commission au fond à l'Assemblée (libellé complet au dossier, abrégé ici).",
+   "orateurs": {
+    "Boris Tavernier": "Vote : open data, fichier VTANR5L17V10102.json, ventilation nominative, groupe Écologiste et Social, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10102. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-11-24 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Emeline Rey-Rinchet": "Vote : open data, fichier VTANR5L17V10102.json, ventilation nominative, groupe Droite Républicaine, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10102. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-11-24 dans la fiche acteur (qualité : membre apparentée, mandat de groupe ouvert le 2026-04-22). Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Marie Lebec": "Vote : open data, fichier VTANR5L17V10102.json, ventilation nominative, groupe Ensemble pour la République, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10102. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-11-24 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Stéphane Peu": "Vote : open data, fichier VTANR5L17V10102.json, ventilation nominative, groupe Gauche Démocrate et Républicaine, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10102. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-11-24 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ },
+ "3685": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-11-12",
+  "suite": null,
+  "auteur": {
+   "type": "gouvernement",
+   "nom": null,
+   "groupe": null,
+   "depot": "2025-10-14"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Boris Vallaud": {
+    "vote": "pour",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Guillaume Kasbarian": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   },
+   "Justine Gruet": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   },
+   "Philippe Vigier": {
+    "vote": "contre",
+    "groupe": "Les Démocrates"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V3685.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/3685",
+   "issue": "open data, fichier VTANR5L17V3685.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/3685",
+   "date": "open data, fichier VTANR5L17V3685.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N52922. Dossier retrouvé par son titre (le fichier du scrutin ne porte pas de référence de dossier) : première lecture à l'Assemblée, dernières séances le 2025-11-12, sans décision d'ensemble inscrite au dossier ; dépôt au Sénat le 2025-11-13, vote du Sénat le 2025-11-26 ; loi promulguée le 2025-12-30. L'amendement adopté supprime l'article 44 : si l'étape se lit pour l'article seul, la valeur est « aucune ».",
+   "suite": "Rien ce jour-là pour le texte entier : seul l'article 44 est supprimé.",
+   "auteur": "open data, dossier législatif DLR5L17N52922 et fiche acteur. Projet de loi de financement de la sécurité sociale ; initiateurs au dossier : le Premier ministre (PA643210) et trois ministres ; AN1-DEPOT du 2025-10-14 (PRJLANR5L17B1907). L'amendement de suppression n° 706 a pour première signataire Mme Runel (titre du scrutin).",
+   "commission": "open data, dossier législatif DLR5L17N52922, acte de renvoi en commission au fond à l'Assemblée (libellé complet au dossier, abrégé ici).",
+   "orateurs": {
+    "Boris Vallaud": "Vote : open data, fichier VTANR5L17V3685.json, ventilation nominative, groupe Socialistes et apparentés, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/3685. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2025-11-12 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Guillaume Kasbarian": "Vote : open data, fichier VTANR5L17V3685.json, ventilation nominative, groupe Ensemble pour la République, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/3685. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2025-11-12 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Justine Gruet": "Vote : open data, fichier VTANR5L17V3685.json, ventilation nominative, groupe Droite Républicaine, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/3685. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2025-11-12 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Philippe Vigier": "Vote : open data, fichier VTANR5L17V3685.json, ventilation nominative, groupe Les Démocrates, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/3685. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2025-11-12 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ },
+ "6201": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "navette",
+  "date": "2026-04-15",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Charles Rodwell",
+   "groupe": "Ensemble pour la République",
+   "depot": "2025-12-02"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Charles Rodwell": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   },
+   "Léa Balage El Mariky": {
+    "vote": "pour",
+    "groupe": "Écologiste et Social"
+   },
+   "Michaël Taverne": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   },
+   "Soumya Bourouaha": {
+    "vote": "pour",
+    "groupe": "Gauche Démocrate et Républicaine"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V6201.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6201",
+   "issue": "open data, fichier VTANR5L17V6201.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6201",
+   "date": "open data, fichier VTANR5L17V6201.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N53284. Dossier : proposition de loi adoptée en première lecture le 2026-05-05 (voteRef VTANR5L17V6318), votée par le Sénat le 2026-05-20, commission mixte paritaire, loi promulguée le 2026-07-27.",
+   "suite": "Rien ce jour-là : l'article 2 est maintenu, la discussion continue.",
+   "auteur": "open data, dossier législatif DLR5L17N53284 et fiche acteur. Initiateur au dossier : PA795528 (M. Charles Rodwell, député) ; AN1-DEPOT du 2025-12-02 (PIONANR5L17B2180) ; groupe ce jour-là : Ensemble pour la République. L'amendement n° 44 de suppression a pour premier signataire M. Kerbrat (titre du scrutin).",
+   "commission": "open data, dossier législatif DLR5L17N53284, acte de renvoi en commission au fond à l'Assemblée (libellé complet au dossier, abrégé ici).",
+   "orateurs": {
+    "Charles Rodwell": "Vote : open data, fichier VTANR5L17V6201.json, ventilation nominative, groupe Ensemble pour la République, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6201. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-04-15 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Léa Balage El Mariky": "Vote : open data, fichier VTANR5L17V6201.json, ventilation nominative, groupe Écologiste et Social, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6201. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-04-15 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Michaël Taverne": "Vote : open data, fichier VTANR5L17V6201.json, ventilation nominative, groupe Rassemblement National, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6201. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-04-15 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Soumya Bourouaha": "Vote : open data, fichier VTANR5L17V6201.json, ventilation nominative, groupe Gauche Démocrate et Républicaine, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/6201. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-04-15 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ },
+ "3274": {
+  "objet": "article",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2025-10-30",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Thierry Frappé",
+   "groupe": "Rassemblement National",
+   "depot": "2025-09-16"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Constance de Pélichy": {
+    "vote": "contre",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   },
+   "Nicole Dubré-Chirat": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   },
+   "Olivier Fayssat": {
+    "vote": "pour",
+    "groupe": "Union des droites pour la République"
+   },
+   "Thierry Frappé": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V3274.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/3274",
+   "issue": "open data, fichier VTANR5L17V3274.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/3274",
+   "date": "open data, fichier VTANR5L17V3274.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N52776. Dossier retrouvé par son titre et la date de séance (le fichier du scrutin ne porte pas de référence de dossier ; quatre autres dossiers voisins écartés : dates de séance différentes ou dépôt au Sénat) : une seule séance, le 2025-10-30, aucune décision d'ensemble, aucun dépôt au Sénat.",
+   "suite": "Compte rendu CRSANR5L17S2026O1N023 (séance du 2025-10-30) : après le rejet de l'article premier, la discussion continue (amendement n° 8 après l'article premier, rejeté), puis « La suite de la discussion est renvoyée à une prochaine séance. » Ni retrait ni chute du texte ce jour-là.",
+   "auteur": "open data, dossier législatif DLR5L17N52776 et fiche acteur. Initiateur au dossier : PA794678 (M. Thierry Frappé, député) ; AN1-DEPOT du 2025-09-16 (PIONANR5L17B1826) ; groupe ce jour-là : Rassemblement National.",
+   "commission": "open data, dossier législatif DLR5L17N52776, acte de renvoi en commission au fond à l'Assemblée (libellé complet au dossier, abrégé ici).",
+   "orateurs": {
+    "Constance de Pélichy": "Vote : open data, fichier VTANR5L17V3274.json, ventilation nominative, groupe Libertés, Indépendants, Outre-mer et Territoires, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/3274. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2025-10-30 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Nicole Dubré-Chirat": "Vote : open data, fichier VTANR5L17V3274.json, ventilation nominative, groupe Ensemble pour la République, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/3274. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2025-10-30 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Olivier Fayssat": "Vote : open data, fichier VTANR5L17V3274.json, ventilation nominative, groupe Union des droites pour la République, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/3274. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2025-10-30 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Thierry Frappé": "Vote : open data, fichier VTANR5L17V3274.json, ventilation nominative, groupe Rassemblement National, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/3274. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2025-10-30 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ },
+ "10316": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-12-03",
+  "suite": "texte_retire",
+  "auteur": {
+   "type": "depute",
+   "nom": "Hendrik Davi",
+   "groupe": "Écologiste et Social",
+   "depot": "2026-10-20"
+  },
+  "commission": "commission du développement durable",
+  "orateurs": {
+   "Chantal Jourdan": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Eric Liégeon": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   },
+   "Olivier Fayssat": {
+    "vote": "pour",
+    "groupe": "Union des droites pour la République"
+   },
+   "Sophie Panonacle": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V10316.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10316",
+   "issue": "open data, fichier VTANR5L17V10316.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10316",
+   "date": "open data, fichier VTANR5L17V10316.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N55141. Dossier : une seule séance, le 2026-12-03 ; retrait de l'initiative (AN1-RTRINI), aucun dépôt au Sénat.",
+   "suite": "Compte rendu CRSANR5L17S2027O1N088 (séance du 2026-12-03) : le rapporteur, M. Hendrik Davi, déclare « je vais retirer ce texte » ; le président : « Il est pris acte du retrait de la proposition de loi par son auteur en application de l'article 84, alinéa 2, du règlement. » Le dossier date ce retrait du 2026-12-04 (AN1-RTRINI) : écart d'un jour entre le dossier et le compte rendu, la séance s'étant tenue le 3 au soir (suspension à 23 h 40).",
+   "auteur": "open data, dossier législatif DLR5L17N55141 et fiche acteur. Initiateur au dossier : PA793452 (M. Hendrik Davi, député) ; AN1-DEPOT du 2026-10-20 (PIONANR5L17B3372) ; groupe ce jour-là : Écologiste et Social. L'amendement n° 7 de suppression a pour première signataire Mme Corneloup (titre du scrutin).",
+   "commission": "open data, dossier législatif DLR5L17N55141, acte de renvoi en commission au fond à l'Assemblée (libellé complet au dossier, abrégé ici).",
+   "orateurs": {
+    "Chantal Jourdan": "Vote : open data, fichier VTANR5L17V10316.json, ventilation nominative, groupe Socialistes et apparentés, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10316. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-12-03 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Eric Liégeon": "Vote : open data, fichier VTANR5L17V10316.json, ventilation nominative, groupe Droite Républicaine, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10316. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-12-03 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Olivier Fayssat": "Vote : open data, fichier VTANR5L17V10316.json, ventilation nominative, groupe Union des droites pour la République, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10316. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-12-03 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Sophie Panonacle": "Vote : open data, fichier VTANR5L17V10316.json, ventilation nominative, groupe Ensemble pour la République, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/10316. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2026-12-03 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ },
+ "4789": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "navette",
+  "date": "2025-12-16",
+  "suite": null,
+  "auteur": {
+   "type": "gouvernement",
+   "nom": null,
+   "groupe": null,
+   "depot": "2025-05-15"
+  },
+  "commission": "commission des affaires culturelles",
+  "orateurs": {
+   "Alexis Jolly": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   },
+   "Gabrielle Cathala": {
+    "vote": "pour",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Jean-Victor Castor": {
+    "vote": "pour",
+    "groupe": "Gauche Démocrate et Républicaine"
+   },
+   "Véronique Riotton": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   }
+  },
+  "sources": {
+   "objet": "open data, fichier VTANR5L17V4789.json, champ titre ; même intitulé sur https://www.assemblee-nationale.fr/dyn/17/scrutins/4789",
+   "issue": "open data, fichier VTANR5L17V4789.json, champ sort.code ; même annonce sur https://www.assemblee-nationale.fr/dyn/17/scrutins/4789",
+   "date": "open data, fichier VTANR5L17V4789.json, champ dateScrutin",
+   "etape": "open data, dossier législatif DLR5L17N52100. Dossier retrouvé par son titre (le fichier du scrutin ne porte pas de référence de dossier) : Sénat premier saisi (adopté le 2025-06-24) ; l'Assemblée modifie le texte le 2026-01-13 (voteRef VTANR5L17V4963) ; commission mixte paritaire, vote du Sénat le 2026-02-05 ; loi promulguée le 2026-03-20.",
+   "suite": "Rien ce jour-là : l'article 34 est maintenu, la discussion continue.",
+   "auteur": "open data, dossier législatif DLR5L17N52100 et fiche acteur. Projet de loi ; initiateur au dossier : le Premier ministre de l'époque (PA410) ; premier dépôt au Sénat le 2025-05-15 (PRJLSNR5S459B0630) ; dépôt à l'Assemblée le 2025-06-25 (PRJLANR5L17B1641). L'amendement n° 38 de suppression a pour première signataire Mme Allemand (titre du scrutin).",
+   "commission": "open data, dossier législatif DLR5L17N52100, acte de renvoi en commission au fond à l'Assemblée (libellé complet au dossier, abrégé ici).",
+   "orateurs": {
+    "Alexis Jolly": "Vote : open data, fichier VTANR5L17V4789.json, ventilation nominative, groupe Rassemblement National, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/4789. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2025-12-16 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Gabrielle Cathala": "Vote : open data, fichier VTANR5L17V4789.json, ventilation nominative, groupe La France insoumise - Nouveau Front Populaire, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/4789. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2025-12-16 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Jean-Victor Castor": "Vote : open data, fichier VTANR5L17V4789.json, ventilation nominative, groupe Gauche Démocrate et Républicaine, liste « pour » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/4789. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2025-12-16 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin.",
+    "Véronique Riotton": "Vote : open data, fichier VTANR5L17V4789.json, ventilation nominative, groupe Ensemble pour la République, liste « contre » ; même position sur https://www.assemblee-nationale.fr/dyn/17/scrutins/4789. Groupe : celui sous lequel le vote est rangé dans ce fichier, confirmé par le mandat de groupe en cours le 2025-12-16 dans la fiche acteur. Aucune mise au point ne concerne cet orateur pour ce scrutin."
+   }
+  }
+ }
+}
