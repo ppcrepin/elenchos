@@ -594,6 +594,15 @@ Point d'étape de fin d'étape 1 (relu par Cohérence, puis par le Vérificateur
    - Le guide `docs/etape-6/pas-a-pas-etape1.md` lui est remis. Scalingo ne s'ouvre que quand l'équipe dit « le serveur est prêt ».
 3. Le porteur demande de reprendre l'application (« Voilà, est-ce qu'on peut reprendre l'application ? »). Cela vaut le « on continue » de D-020 : l'étape 2 commence.
 
+### D-070 — TestFlight d'abord ; les textes du jeu rangés dans un dossier caché du dépôt · Décidé (20 décembre 2026)
+
+Le porteur reprend après une pause : « L'objectif est d'avoir l'application sur l'AppStore le plus rapidement possible, à moindre coût. » Deux QCM :
+
+1. **« TestFlight d'abord »** : « l'App Store » s'entend comme le plan de D-062. Les amis testent par TestFlight, puis vient la version publique. D-062 est confirmé, avec une priorité redite : la vitesse et le moindre coût.
+2. **« Dossier caché du dépôt »** : les fiches des textes du jeu, leur table et leurs vérifications sont rangées dans `jeu/textes/a-ne-pas-ouvrir/`, que le porteur n'ouvre pas puisqu'il jouera. Elles ne sont plus seulement dans le dossier de travail temporaire des agents. Cause : une remise à zéro de la machine de travail, pendant la pause, a effacé les brouillons des 23 premiers jours. La limite déjà dite au porteur est acceptée : le dépôt est public, et un joueur curieux pourrait y lire les votes à l'avance (`jeu/CONTRAT.md`, partie 10). Les briefs qui nomment des modèles restent hors du dépôt (règle du porteur).
+
+Piste annoncée au porteur, à chiffrer et relire par l'équipe avant de la lui présenter : faire entrer les amis dès la fin de l'étape 2, avec le cœur du jeu, puis livrer le reste par mises à jour pendant le test (gain estimé : 2 à 3 semaines).
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
