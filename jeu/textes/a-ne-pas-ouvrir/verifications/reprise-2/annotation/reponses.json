@@ -1,0 +1,86 @@
+{
+ "textes": {
+  "E6D33D": {
+   "tension": "S",
+   "favorable": 0
+  },
+  "13BC3A": {
+   "tension": "SO",
+   "favorable": 1
+  },
+  "DA024D": {
+   "tension": "EP",
+   "favorable": 0
+  },
+  "6EAB7D": {
+   "tension": "EP",
+   "favorable": 1
+  },
+  "4E5D50": {
+   "tension": "S",
+   "favorable": 1
+  },
+  "32E2EC": {
+   "tension": "P",
+   "favorable": 1
+  },
+  "73296F": {
+   "tension": "EM",
+   "favorable": 0
+  },
+  "615D32": {
+   "tension": "T",
+   "favorable": 0
+  },
+  "67E5D6": {
+   "tension": "EP",
+   "favorable": 1
+  },
+  "BD4CF4": {
+   "tension": "EP",
+   "favorable": 1
+  },
+  "0B54A4": {
+   "tension": "S",
+   "favorable": 1
+  },
+  "99E918": {
+   "tension": "SO",
+   "favorable": 0
+  },
+  "A40455": {
+   "tension": "SO",
+   "favorable": 0
+  }
+ },
+ "raisons": {
+  "28F128": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "6578F8": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "87D20A": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "9154EA": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "2289DE": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "895511": {
+   "cote": "contre",
+   "valeur": "aucun"
+  },
+  "F172EF": {
+   "cote": "pour",
+   "valeur": 1
+  }
+ }
+}

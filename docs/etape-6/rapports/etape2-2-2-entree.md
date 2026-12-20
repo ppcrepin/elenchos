@@ -55,9 +55,10 @@
 - `journal.ts` : non touché.
 
 ### Résultats exacts des tests
-- `npx tsc -p tsconfig.json` : RESULTAT_TSC. `npx tsc -p tsconfig.interface.json` : RESULTAT_TSCI.
-- `npm run -s controle` : RESULTAT_CONTROLE.
-- `npm test` (avec `IGNORER_HORAIRES=oui`, dimanche) : RESULTAT_TESTS.
+- `npx tsc -p tsconfig.json` : OK. `npx tsc -p tsconfig.interface.json` : OK.
+- `npm run -s controle` : OK, code de sortie 0. Il décrit le lot provisoire de Contenu (« ÉCHEC, 22 constats bloquants ») : sans effet sur le contrôle du code.
+- `npm test`, avec `IGNORER_HORAIRES=oui` (dimanche) et `BASE_DE_TEST_URL` : **588 sur 588, 0 échec**, dont les 13 tests du socle et les 17 du navigateur de 2-2.
+- Un premier passage complet avait donné 8 échecs, venus d'autres travaux en cours : 7 dans les écrans de Deviner (2-5, pendant qu'ils les écrivaient), et 1 dans le test du lien universel de 2-11, à cause du nom de mon écran pendant l'attente. Les 7 de Deviner sont tombés quand 2-5 a fini ses fichiers. Pour celui de 2-11, j'ai corrigé mon écran : il garde `data-ecran="lien"` tant que le lien n'est pas ouvert. Le second passage est entier.
 - La passe WebKit n'a pas tourné (elle demande macOS).
 
 ### Les `A_ECRIRE` restants (mots d'UX)
