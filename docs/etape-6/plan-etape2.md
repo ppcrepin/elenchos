@@ -1,6 +1,6 @@
 # L'étape 2 : l'entrée et la journée, découpée en travaux
 
-*20 décembre 2026. Back-end, Front-end et Game design. Proposition de l'équipe. Elle applique le plan validé (`docs/etape-6/plan-jeu-entier.md`, lancé par D-064), D-069 (point 3 : l'étape 2 commence) et D-070 (TestFlight d'abord, vite et au moindre coût). Elle ne décide rien de ce qui vous revient. Ce qui ne vient d'aucune décision est marqué « proposé ». À relire par Cohérence, puis par le Vérificateur.*
+*20 décembre 2026. Back-end, Front-end et Game design. Proposition de l'équipe. Elle applique le plan lancé par D-064 (`docs/etape-6/plan-jeu-entier.md`), D-069 (point 3 : l'étape 2 commence) et D-070 (TestFlight d'abord, vite et au moindre coût). Elle ne décide rien de ce qui vous revient. Ce qui ne vient d'aucune décision est marqué « proposé ». À relire par Cohérence, puis par le Vérificateur.*
 
 *La piste « vos amis entrent dès la fin de l'étape 2 » est chiffrée à part, dans `docs/etape-6/voie-rapide.md`. Ce qu'elle ajouterait à cette étape est en partie 9.*
 
@@ -19,7 +19,7 @@
 
 **Ce qui vient après, à l'étape 3** : le portrait et ses curseurs, l'écran d'un proche, les tempéraments, les badges rares, les titres passés. Aussi la pause d'un cercle, quitter un cercle et un texte corrigé après coup.
 
-**Durée : 3 à 5 semaines, puis la relecture d'Apple.** Le plan disait 3 à 4 semaines ; le détail des travaux donne une semaine de plus au pire. La relecture d'Apple prend en général un à deux jours (de mémoire), davantage si Apple demande des corrections. Notre confiance est moyenne à basse : ce n'est pas un engagement. Quatre choses peuvent faire glisser :
+**Durée : 4 à 5 semaines, peut-être 6, puis la relecture d'Apple.** Le plan disait 3 à 4 semaines. Le détail des travaux donne un chemin le plus long de 17 à 27 jours ouvrés, avant les fêtes et les feux verts. La relecture d'Apple prend en général un à deux jours (de mémoire), davantage si Apple demande des corrections. Notre confiance est moyenne à basse : ce n'est pas un engagement. Quatre choses peuvent faire glisser :
 - la réponse d'Apple pour la clé qui fabrique l'application (délai inconnu, voir le point 1 ci-dessous) ;
 - les fêtes ;
 - vos feux verts de la veille et vos « on continue » (D-020) ;
@@ -30,11 +30,11 @@
 2. Régler la connexion Google (environ 30 minutes, guidé).
 3. Cocher une case de plus chez Apple, pour qu'un lien d'invitation ouvre l'application (5 minutes, guidé).
 4. Régler chez l'hébergeur votre nom et votre adresse de contact. Ils paraissent dans « Qui, durée, droits », qu'Apple lira (10 minutes).
-5. Donner votre feu vert écrit la veille de chaque mise en ligne (D-043, D-054). Comptez deux ou trois feux verts par semaine.
-6. Jouer sur votre iPhone, dans un cercle de proches inventés, à chaque point d'étape.
+5. Donner votre feu vert écrit la veille de chaque mise en ligne (D-043, D-054). Comptez deux ou trois feux verts par semaine (estimation).
+6. Jouer sur votre iPhone, à chaque point d'étape, dans un cercle de proches inventés : le même genre de cercle que celui du relecteur d'Apple. C'est un arbitrage de l'équipe : il étend une de vos décisions (D-065, point 3) et fait dès l'étape 2 le choix que D-068 plaçait à l'étape 4 (votre compte de l'étape 1 sera effacé). Vous le ratifierez, ou non, au prochain point d'étape (partie 4.2, travail 2-10).
 7. À la fin, remplir le formulaire d'Apple avec nos textes, puis l'envoyer (20 minutes).
 
-**Ce que ça coûte : rien de plus que ce que vous avez accepté.** L'hébergeur est gratuit 30 jours, puis coûte environ 26 € par mois (D-069). La fin de l'essai gratuit vous sera présentée une semaine avant (D-055, D-063). Le domaine elenchos.fr n'est pas nécessaire à cette étape (D-060, point 2). Le reste est gratuit : TestFlight, la fabrication de l'application, les messages de 18h.
+**Ce que ça coûte : rien de plus que ce que vous avez accepté.** L'hébergeur est gratuit 30 jours, puis coûte environ 26 € par mois (D-069). La fin de l'essai gratuit vous sera présentée au moins une semaine avant (D-055, D-063). Le domaine elenchos.fr n'est pas nécessaire à cette étape (D-060, point 2). Le reste est gratuit : TestFlight, la fabrication de l'application, les messages de 18h.
 
 **Ce que seul votre iPhone peut prouver** : la partie 7 en donne la liste. Par exemple : qu'un lien d'invitation ouvre bien l'application, que la connexion Google marche dans l'application, que le message de 18h arrive.
 
@@ -44,7 +44,7 @@
 
 ## 1. Le périmètre
 
-Le plan de D-064 donne à l'étape 2 : le défi, la carte, le compte, jusqu'à trois cercles, l'invitation, Deviner, Répondre, la révélation de 18h, les titres du dimanche, puis l'envoi à Apple. Il ne place pas quelques éléments. Nous les plaçons ainsi (proposé) :
+Le plan lancé par D-064 donne à l'étape 2 : le défi, la carte, le compte, jusqu'à trois cercles, l'invitation, Deviner, Répondre, la révélation de 18h, les titres du dimanche, puis l'envoi à Apple. Il ne place pas quelques éléments. Nous les plaçons ainsi (proposé) :
 
 | Élément | Étape | Pourquoi |
 |---|---|---|
@@ -56,6 +56,7 @@ Le plan de D-064 donne à l'étape 2 : le défi, la carte, le compte, jusqu'à t
 | L'Historique (5.3) et Mes titres (5.2) | 3 | Ils vivent dans Moi, avec le portrait ; leurs données sont gardées dès l'étape 2 |
 | Les barres « Où chacun se place » et les tempéraments sous les visages (4.2) | 3 | Ils font partie du portrait vu par le cercle |
 | 5.9 et 5.10 (le cercle qui dort) | 3 | Ils suivent la pause et le sommeil |
+| L'onglet Moi, réduit au pseudo et à l'entrée des Réglages | 2 | « Tout effacer » se trouve dans Moi › Réglages (N6). Sans portrait à l'étape 2, le bouton « Voir mon portrait » de 2.5 et le toucher sur son propre visage (E3, CONTRAT 2.10) ne mènent nulle part. Proposé : le bouton est caché jusqu'à l'étape 3, et son propre visage ouvre Moi. Renvoyé à UX |
 
 ## 2. Ce qui existe au 20 décembre 2026
 
@@ -100,7 +101,7 @@ Le plan de D-064 donne à l'étape 2 : le défi, la carte, le compte, jusqu'à t
 | 2-12 | Vérification d'ensemble, puis l'envoi à Apple | tous | 4 | tout | 3 à 5 |
 | | **Total** | | | | **45 à 62** |
 
-**Au calendrier : 3 à 5 semaines**, avec trois ou quatre travaux menés en même temps. Le chemin le plus long passe par le socle, le plus long travail de chaque vague, l'assemblage, le message de 18h et la vérification : environ 20 jours ouvrés. Les points d'étape, vos feux verts, les fêtes et les limites d'utilisation font le reste.
+**Au calendrier : 4 à 5 semaines, peut-être 6**, avec trois ou quatre travaux menés en même temps. Le chemin le plus long passe par le socle, le plus long travail de chaque vague, l'assemblage, le message de 18h et la vérification : 17 à 27 jours ouvrés. Les points d'étape, vos feux verts, les fêtes et les limites d'utilisation s'y ajoutent.
 
 ### 4.2 Le détail
 
@@ -152,7 +153,7 @@ Le plan de D-064 donne à l'étape 2 : le défi, la carte, le compte, jusqu'à t
   - la création du compte en une transaction (CONTRAT 2.5) : empreinte, pseudo, accord, réponses d'entrée, lien consommé, entrée dans le cercle ;
   - la fusion d'un joueur provisoire dans un compte retrouvé, avec la fonction de base qu'elle demande (CONTRAT 9, point 11) ;
   - le refus d'un compte Google d'organisation (P-41) ;
-  - l'envoi du code par Scaleway, écrit et testé avec un faux service, allumé seulement avec le domaine (D-060, point 2).
+  - l'envoi du code par Scaleway, écrit et testé avec un faux service, allumé seulement avec le domaine (D-060, point 2). Avant le domaine, l'écran du compte ne montre que Apple et Google (`voies.email` faux) : c'est ce que verra le relecteur d'Apple. D-035 vise les premiers joueurs, et le relecteur n'en est pas un ; la voie e-mail s'allume avec le domaine, avant les amis.
 - *Écrans* : 1.8 (N7, avec « Pourquoi Elenchos ? », D-049), 1.9, N15 (second moment), Rejoindre, le défi d'un joueur inscrit, la ligne « Défi de {pseudo} à finir › », la connexion expirée.
 - *Mots à écrire* : Rejoindre ; le défi d'un joueur inscrit ; la ligne du défi à finir ; la place de « Pourquoi Elenchos ? » ; la feuille Google partagée ou privée (CONTRAT 9, point 7, avec Front-end).
 - *Tests* : E7 (pseudo comparé sans majuscules, accents ni lettres qui imitent) ; pseudo pris dans le cercle de l'invitant ; personne ne peut savoir si une adresse a un compte ; aucune adresse gardée ; faux Apple, faux Google, faux service d'e-mails ; code de retour valable une minute, une fois ; le vérificateur ; la fusion garde la réponse la plus ancienne (règle 7).
@@ -209,12 +210,18 @@ Le plan de D-064 donne à l'étape 2 : le défi, la carte, le compte, jusqu'à t
 **2-10 · Pages web, liens d'invitation, cercle de démonstration** (BE, FE et GD ; 4 à 5 jours ; dépend de 2-2, 2-4, 2-11)
 - *Navigations* : `GET /` (N1) ; `GET /confidentialite` (N6 publié) ; `GET /invitation` (sur iPhone sans l'application, les trois gestes de TestFlight ; ailleurs, N2) ; `GET /.well-known/apple-app-site-association` ; `POST /api/compteur`.
 - *Le cercle de démonstration* (CONTRAT 2.16) : la marque en base (migration 0006, proposé) ; l'outil du lien de relecture, geste du porteur ; le module qui fait répondre les membres inventés avant 17h ; leur exclusion des mesures ; aucune invitation n'en part.
-- *Deux propositions de Game design* :
-  - **À sa naissance, un cercle de démonstration a déjà ses réponses au texte de la veille** (proposé). Le relecteur d'Apple trouve ainsi une manche à deviner dès son premier jour, au lieu de « Rien à deviner pour l'instant ». C'est la situation d'un nouveau venu dans un cercle qui joue déjà (D-039). Précise CONTRAT 2.16.
-  - **Le porteur joue lui aussi dans un cercle de démonstration, pendant l'étape 2** (proposé). C'est la seule façon de jouer en ligne avec des proches inventés : l'outil des joueurs inventés refuse de tourner en ligne (P-19). Étend l'exception de D-065 (point 3) à cet usage ; à dire au porteur.
+- *Deux arbitrages de l'équipe* (Game design, avec Back-end ; renversables). Ils entrent au journal sous « Arbitré par l'équipe », et vous les ratifiez, ou non, au point d'étape suivant (en-tête de `docs/decisions.md`). Ce qui suit est appliqué en attendant.
+  - **A. Un cercle de démonstration naît avec ses réponses au texte de la veille.** Le relecteur d'Apple trouve ainsi une manche à deviner dès son premier jour, au lieu de « Rien à deviner pour l'instant ». C'est la situation d'un nouveau venu dans un cercle qui joue déjà (D-039). Condition : **les membres inventés sont enregistrés comme présents avant la fermeture de ce texte** ; sinon D-052 (point 1) les retirerait des visages proposés, D-065 (point 4) de l'avis du cercle, et la manche serait vide. Aucune décision du porteur n'est modifiée. Textes touchés : CONTRAT 2.16, DECISIONS-TECHNIQUES 1.16, P-19 a et la ligne « Cercle de démonstration » de la carte des données (`docs/etape-6/donnees.md`).
+  - **B. Le porteur joue l'étape 2 dans un cercle de démonstration.** C'est la seule façon de jouer en ligne avec des proches inventés : l'outil des joueurs inventés refuse de tourner en ligne (P-19). Le plan lancé par D-064 demande bien de jouer « avec des proches inventés » à l'étape 2. **Étend D-065 (point 3)**, ratifiée par D-069, au-delà du seul relecteur. Comment :
+    1. *Deux comptes, l'un après l'autre.* D'abord votre compte de l'étape 1 (D-068), qui sert aux trois soirs du message (vague 1). Il entre ensuite dans un cercle de démonstration par le lien de relecture, comme un joueur inscrit qui relève un défi (règle 15). La carte s'affiche avant votre première réponse, puisque ce compte n'a pas d'accord (CONTRAT 2.5). Vous jouez la journée, la révélation et le dimanche pendant les vagues 2 et 3.
+    2. *À la vague 4*, vous touchez « Tout effacer » sur ce compte : c'est la preuve sur votre iPhone de l'effacement et de la révocation chez Apple (partie 7). Votre cercle de démonstration part avec lui. Puis vous rouvrez un lien de relecture et vivez la vraie entrée d'un invité : carte, trois textes, défi, création du compte avec Apple. C'est le parcours de vos amis, que la partie 7 vous fait prouver.
+    3. *Ce que cela fait à D-068.* Le choix « effacé ou gardé », que D-068 laisse à l'équipe à l'étape 4, est fait à l'étape 2 : effacé. Votre compte de joueur pour le test naît, comme celui de tout créateur, par un lien de créateur, juste avant vos amis (N16).
+    4. *Durée et effacement.* Un compte du porteur en démonstration, et son cercle, vivent au plus tard jusqu'au jour où part le premier lien de créateur. Ce jour-là, l'outil l'efface s'il ne l'est pas déjà. La limite de 30 jours de P-19 a vise le compte du relecteur d'Apple, pas le vôtre ; le lien de relecture, lui, vaut 30 jours et se renouvelle (P-19 a).
+    5. *Bornes inchangées.* Un cercle neuf à chaque ouverture du lien, jamais partagé avec une autre personne réelle, relecteur compris ; aucune invitation n'en part ; rien n'entre dans un total ; aucune donnée réelle d'un autre. Vos réponses y sont des données de joueur, comme ailleurs (P-19), et aucun agent ne les voit.
+    6. *Textes à mettre à jour après ratification* (ce plan ne les modifie pas) : P-19 a (un second usager du lien ; la durée du compte du porteur ; la naissance avec les réponses de la veille, membres présents avant la fermeture) ; la ligne « Cercle de démonstration » de la carte des données (`donnees.md`) ; CONTRAT 2.16 (le porteur, second usager ; la naissance), 2.5 et partie 9, point 13 (le choix de D-068 fait) ; DECISIONS-TECHNIQUES 1.14 (le compte du porteur) et 1.16 (le module, la naissance, le porteur) ; le journal (`docs/decisions.md`, par l'orchestrateur) ; votre pas-à-pas de l'étape 2.
 - *Écrans* : N1 (page publique), N2 (page web), la page d'invitation sans l'application, l'écran Inviter d'un cercle de démonstration.
 - *Mots à écrire* : la page d'invitation sans l'application ; l'écran Inviter d'un cercle de démonstration ; N2 en page web (ses mots disent encore « dans Safari »).
-- *Tests* : le module ne touche que les cercles marqués ; la marque ne se pose que par l'outil et le lien ; `POST /api/inviter` sur un cercle marqué répond `introuvable` ; deux relecteurs ne partagent jamais un cercle ; aucune page ne charge rien d'ailleurs (P-09), sans cookie, avec `no-referrer` ; la page d'invitation ne lit pas le jeton.
+- *Tests* : le module ne touche que les cercles marqués ; la marque ne se pose que par l'outil et le lien ; `POST /api/inviter` sur un cercle marqué répond `introuvable` ; deux relecteurs ne partagent jamais un cercle ; les membres inventés d'un cercle neuf sont présents avant la fermeture du texte de la veille, et la manche du nouveau venu a des cartes ; un compte du porteur en démonstration est effacé au plus tard le jour du premier lien de créateur ; aucune page ne charge rien d'ailleurs (P-09), sans cookie, avec `no-referrer` ; la page d'invitation ne lit pas le jeton.
 
 **2-11 · L'iPhone : morceaux natifs, fabrication, TestFlight** (FE, avec BE ; 2 à 3 jours en deux temps ; dépend de vos gestes Apple et GitHub)
 - *Premier temps, dès vos gestes faits* : le premier passage réel de `app-testflight.yml`, à blanc puis avec envoi. Il dira laquelle des trois signatures passe. Vous devenez testeur interne, sans relecture.
@@ -230,13 +237,13 @@ Le plan de D-064 donne à l'étape 2 : le défi, la carte, le compte, jusqu'à t
 - les parcours de bout en bout : quatre joueurs inventés dans Chromium, horloge accélérée ; l'entrée d'un invité, une semaine jouée en une heure, deux cercles, un départ ;
 - les dix journées de `regles.md` rejouées par le serveur ; la passe WebKit ; le relevé du réseau (aucune requête vers un tiers) ; le test du journal de PostgreSQL étendu aux routes nouvelles ;
 - un premier contrôle de lisibilité : VoiceOver nomme chaque bouton, texte agrandi, contrastes, 44 px. La passe complète reste à l'étape 4 ;
-- votre partie sur l'iPhone, dans un cercle inventé, et un soir de contrôle du message de 18h ;
+- votre partie sur l'iPhone : « Tout effacer » sur votre compte de l'étape 1, puis la vraie entrée d'un invité dans un cercle de démonstration (2-10, arbitrage B) ; et un soir de contrôle du message de 18h ;
 - le dossier d'Apple (partie 8) et votre pas-à-pas de l'étape 2 (UX, avec Back-end) ;
 - Cohérence, puis le Vérificateur, puis l'envoi à Apple, un matin de semaine.
 
 ## 5. L'ordre : quatre vagues
 
-*Jours ouvrés depuis le début de l'étape. À la fin de chaque vague, un point d'étape : rien de nouveau ne démarre avant votre « on continue » (D-020).*
+*Jours ouvrés depuis le début de l'étape, au milieu de la fourchette de 17 à 27 jours. À la fin de chaque vague, un point d'étape : rien de nouveau ne démarre avant votre « on continue » (D-020).*
 
 | Vague | Jours | Travaux de l'équipe | En même temps |
 |---|---|---|---|
@@ -255,7 +262,7 @@ Le plan de D-064 donne à l'étape 2 : le défi, la carte, le compte, jusqu'à t
 | Avant | Mots | Pour |
 |---|---|---|
 | **La vague 1** (jour 3) | N12 (déjà membre ; trois cercles) ; N13 sans invitant ; la réponse reprise d'un joueur inscrit ; la ligne « Défi de {pseudo} à finir › » ; Rejoindre ; la place de « Pourquoi Elenchos ? » ; la feuille Google partagée ou privée (avec Front-end) ; la place de la mention IA (N4 a déjà ses mots, proposés) ; les voix sous le vote (E4, avec Contenu : la ligne du vote paraît dès l'entrée, 1.6) | 2-2, 2-3 |
-| **La vague 2** (jour 8) | La réponse en retard acceptée ; le jour écrit entre 18h et minuit ; les réserves sur le repère (avec la Direction artistique) ; la forme du graphique de l'avis du cercle (avec la Direction artistique) ; N14 avec la feuille d'Apple ; le refus des mesures ; « Emporter mes données » ; « Changer de pseudo » ; « Connecté avec Apple » ; « Effacer mes réponses » et sa confirmation ; « Le test se termine le … » ; N6 mis en forme | 2-5, 2-6, 2-7, 2-9 |
+| **La vague 2** (jour 8) | La réponse en retard acceptée ; le jour écrit entre 18h et minuit ; les réserves sur le repère (avec la Direction artistique) ; la forme du graphique de l'avis du cercle (avec la Direction artistique) ; N14 avec la feuille d'Apple ; le refus des mesures ; « Emporter mes données » ; « Changer de pseudo » ; « Connecté avec Apple » ; « Effacer mes réponses » et sa confirmation ; « Le test se termine le … » ; N6 mis en forme ; l'onglet Moi de l'étape 2 (le bouton « Voir mon portrait » et le toucher sur son propre visage, partie 1) | 2-5, 2-6, 2-7, 2-9 |
 | **La vague 3** (jour 14) | La page d'invitation sans l'application (les trois gestes de TestFlight) ; N2 en page web ; l'écran Inviter d'un cercle de démonstration ; le dossier d'Apple (description de la version de test, « What to Test » avec la consigne de ne jamais envoyer de capture qui montre des réponses, notes de relecture), avec Juridique | 2-10, 2-12 |
 | **Les premiers amis** | N17 réécrit (le lien public de TestFlight, puis le lien de créateur) | votre message aux créateurs |
 
@@ -281,11 +288,11 @@ Nos tests tournent dans Chromium, dans WebKit et dans le simulateur d'iPhone. Ce
 
 ## 8. La première relecture par Apple
 
-**Ce qui part.** La fabrication de la fin de la vague 4, numéro de version 1.0 (DECISIONS-TECHNIQUES 1.10), dans un groupe de testeurs extérieurs. Apple relit en entier la première fabrication d'une version ; les suivantes souvent pas (vérifié, plan de D-064, 2.1).
+**Ce qui part.** La fabrication de la fin de la vague 4, numéro de version 1.0 (DECISIONS-TECHNIQUES 1.10), dans un groupe de testeurs extérieurs. Apple relit en entier la première fabrication d'une version ; les suivantes souvent pas (vérifié, `plan-jeu-entier-equipe.md`, 2.1).
 
 **Ce que vous remplissez** (avec nos textes) : la description de la version de test ; l'adresse e-mail des retours ; l'adresse de « Qui, durée, droits » (à `/confidentialite`, sur l'adresse gratuite de l'hébergeur avant le domaine) ; les notes de relecture, avec le lien de relecture ; votre nom, votre téléphone et votre e-mail pour Apple ; la question sur le chiffrement, déjà réglée dans l'application.
 
-**Ce que fait le relecteur.** Il ouvre le lien de relecture et entre dans un cercle neuf de quatre proches inventés. Il suit le vrai parcours : carte, trois textes, défi, compte avec Apple, journée. Avec la proposition de 2-10, il trouve une manche à deviner dès le premier jour. Les notes lui disent que la révélation tombe chaque jour à 18h, heure de Paris (9h sur la côte ouest des États-Unis). Après la relecture, son compte est effacé avec l'outil.
+**Ce que fait le relecteur.** Il ouvre le lien de relecture et entre dans un cercle neuf de quatre proches inventés. Il suit le vrai parcours : carte, trois textes, défi, compte avec Apple, journée. Avant le domaine, l'écran du compte ne lui montre que Apple et Google (2-3). Avec l'arbitrage A de 2-10, il trouve une manche à deviner dès le premier jour. Les notes lui disent que la révélation tombe chaque jour à 18h, heure de Paris (9h sur la côte ouest des États-Unis). Après la relecture, son compte est effacé avec l'outil.
 
 **Ce qu'Apple regarde, et les risques connus** :
 - la règle 5.1.1 (ix) : une application qui garde des opinions politiques devrait venir d'une structure, pas d'un particulier (`testflight-juridique.md`, 1.2). Personne ne peut prédire le verdict ;
@@ -304,12 +311,12 @@ Nos tests tournent dans Chromium, dans WebKit et dans le simulateur d'iPhone. Ce
 |---|---|---|---|
 | 2-13 | **La pause et le sommeil d'un cercle** (règle 5 ; jugés à 18h sur les 7 derniers textes ; écrans 5.9, 5.10) | Une pause peut tomber dès le septième jour, et un cercle de trois s'endort vite (`regles.md`, section 9) | 2 |
 | 2-14 | **Quitter un cercle** (`POST /api/cercle/quitter`, la confirmation de 5.7 avec « un ancien membre », 5.1 sans cercle, la marque `premierCercle`, migration 0007) | Un ami peut vouloir quitter un cercle dès la première semaine. La base fait déjà le départ (`membre_avant_depart`) | 1 à 2 |
-| 2-15 | **Un texte corrigé** (règle 20 : la ligne d'erratum sur la fiche, le texte sorti des portraits, le geste du porteur hors de 15h–19h) | Une erreur peut toucher un texte dès le premier jour (D-044, point 1) | 1 à 2 |
-| 2-16 | **Le Sans-Faute et la phrase de la semaine** (3.2 pour Le Sans-Faute seulement, 3.3e) | Le Sans-Faute peut tomber dès le premier dimanche ; la phrase de la semaine fait partie du rituel du dimanche | 1 à 2 |
+| 2-15 | **Un texte corrigé** (règle 20 : la ligne d'erratum sur la fiche, le texte sorti des portraits, le geste du porteur hors de 15h–19h). La mention dans l'Historique arrive avec l'Historique : d'ici là, la règle 20 n'est tenue qu'en partie | Une erreur peut toucher un texte dès le premier jour (D-044, point 1) | 1 à 2 |
+| 2-16 | **Le Sans-Faute et la phrase de la semaine** (3.2 pour Le Sans-Faute seulement, et sous le visage la semaine suivante, 4.2 ; 3.3e). Mes titres et les titres passés le montreront à leur arrivée : d'ici là, la règle 14 n'est tenue qu'en partie | Le Sans-Faute peut tomber dès le premier dimanche ; la phrase de la semaine fait partie du rituel du dimanche | 1 à 2 |
 | 2-17 | **Moi, réduit** : la barre « Ton portrait se dessine » et les huit curseurs encore flous, le même dessin que le bilan d'entrée (1.7), tenu à jour ; l'entrée des Réglages | La barre est dans le jeu validé (D-026, D-038) et vous l'avez voulue dans le test (D-058, point 2) ; le bouton « Voir mon portrait » de 2.5 y mène | 1 à 1,5 |
-| 2-18 | **Prêt pour les amis** : le domaine et la voie e-mail (D-035, D-057 point 3) ; l'adresse du serveur et les liens passés sur le domaine, puis une nouvelle fabrication ; « Qui, durée, droits » avec votre nom et votre contact ; la base vidée de ce qui était inventé, sauf le cercle du relecteur ; le choix pour votre compte de l'étape 1 (D-068) ; la demi-page « si les données fuient » ; un essai de restauration de la base, fait par vous (environ 30 minutes) ; la passe complète de lisibilité sur les écrans de l'étape | Tout ce que le plan mettait à l'étape 4 et qui doit précéder le premier ami | 2 à 3, plus environ 1 h 30 pour vous |
+| 2-18 | **Prêt pour les amis** : le domaine et la voie e-mail (D-035, D-057 point 3) ; l'adresse du serveur et les liens passés sur le domaine, puis une nouvelle fabrication ; « Qui, durée, droits » avec votre nom et votre contact ; la base vidée de ce qui était inventé, sauf le cercle du relecteur ; votre compte de démonstration effacé, puis votre compte de créateur ouvert par un lien de créateur (2-10, arbitrage B ; D-068) ; la demi-page « si les données fuient » ; un essai de restauration de la base, fait par vous (environ 30 minutes) ; la passe complète de lisibilité sur les écrans de l'étape | Tout ce que le plan mettait à l'étape 4 et qui doit précéder le premier ami | 2 à 3, plus environ 1 h 30 pour vous |
 
-**En tout : 8 à 12 jours de travail de plus, soit environ une semaine au calendrier.** Le domaine s'achète alors juste avant l'envoi à Apple, qui précède de peu les premiers joueurs : D-060 (point 2) tient. Son prix (environ 6 €) vous sera présenté avant l'achat (D-063).
+**En tout : 8 à 12 jours de travail de plus, soit environ une semaine au calendrier.** Le domaine s'achète alors juste avant l'envoi à Apple, qui précède de peu les premiers joueurs : D-060 (point 2) tient, mais le domaine est acheté avant le verdict d'Apple. Si Apple refuse, ces 6 € environ sont dépensés pour rien. Cela vous sera dit au moment de l'achat, avec le prix (D-063).
 
 **Le lot de textes** : au moins 34 textes vérifiés avant le premier ami (3 d'entrée, 28 jours, 3 de réserve), puis Contenu continue pendant le test, avec toujours trois semaines d'avance au moins (proposé). Le lot s'allonge sans toucher aux textes déjà ouverts (C30).
 
@@ -317,14 +324,17 @@ Nos tests tournent dans Chromium, dans WebKit et dans le simulateur d'iPhone. Ce
 
 ## 10. Décisions antérieures touchées
 
-- **Aucune décision du porteur n'est modifiée** par ce découpage. Il applique D-062, le plan de D-064, D-069 (point 3) et D-070.
-- **Propositions de l'équipe, à vous dire** :
-  - vous jouez l'étape 2 dans un cercle de démonstration : **étend D-065 (point 3)**, l'exception à D-006 (arbitrage 3) et à P-29, à cet usage, toujours sans aucune donnée réelle d'un autre ;
-  - un cercle de démonstration naît avec ses réponses au texte de la veille : précise CONTRAT 2.16 ;
+- **Une décision du porteur est étendue, par un arbitrage de l'équipe à ratifier : D-065 (point 3), ratifiée par D-069.** Le reste applique D-062, le plan lancé par D-064, D-069 (point 3) et D-070.
+- **Deux arbitrages de l'équipe, renversables** (2-10). Ils entrent au journal sous « Arbitré par l'équipe » et se ratifient au point d'étape suivant (en-tête de `docs/decisions.md`) :
+  - **A** : un cercle de démonstration naît avec ses réponses au texte de la veille, ses membres présents avant la fermeture de ce texte (D-052 point 1, D-065 point 4). Aucune décision du porteur modifiée ; précise CONTRAT 2.16, DECISIONS-TECHNIQUES 1.16, P-19 a et la carte des données ;
+  - **B** : vous jouez l'étape 2 dans un cercle de démonstration, avec deux comptes successifs. **Étend D-065 (point 3)**, et avec elle l'exception à D-006 (arbitrage 3) et à P-29, toujours sans aucune donnée réelle d'un autre. **Fait à l'étape 2 le choix que D-068 plaçait à l'étape 4** : votre compte de l'étape 1 est effacé. Textes à mettre à jour après ratification : 2-10, point 6.
+- **Un écart avec le plan** : « Avant l'étape 2, UX réécrit les écrans d'entrée, et Contenu confirme le lot de textes » (`plan-jeu-entier.md`). Ici, UX et Contenu travaillent pendant les vagues 0 et 1, et non avant l'étape 2 comme l'écrivait le plan.
+- **Propositions de l'équipe, sans décision du porteur touchée** :
   - l'Historique et Mes titres passent à l'étape 3 ; Réglages, « Tout effacer », la fiche, les pages web, le cercle de démonstration et trois réglages nouveaux sont à l'étape 2. Le plan ne plaçait pas ces éléments ;
   - vos réglages de nom et de contact passent de l'étape 4 à l'étape 2, parce qu'Apple lit « Qui, durée, droits » dès la première relecture ;
   - une fabrication n'est proposée aux testeurs que le matin, sans distribution automatique : tient D-043 et D-054 ;
-  - les barres du Cercle sont servies vides jusqu'à l'étape 3, sans changer le contrat.
+  - les barres du Cercle sont servies vides jusqu'à l'étape 3, sans changer le contrat ;
+  - l'onglet Moi de l'étape 2 réduit au pseudo et aux Réglages (partie 1).
 - **Fin d'une exception** : l'accord pour le message de 18h dès la connexion (D-068) s'arrête à l'étape 2 ; N10 revient après la première révélation (D-005, condition 1). `COMPTE_PORTEUR` est retiré chez l'hébergeur après votre première connexion (CONTRAT 9, point 13).
 - **Voie rapide** : ce qu'elle touche est dans `voie-rapide.md`, partie 5.
 

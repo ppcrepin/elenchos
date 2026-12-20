@@ -5,9 +5,9 @@
 ## En bref
 
 - **L'idée.** Vos amis entrent dès que le cœur du jeu est prêt et accepté par Apple : l'entrée, la journée, la révélation de 18h, les titres du dimanche. Le portrait complet, l'écran d'un proche, Le Pas de Côté et les tempéraments arrivent ensuite, par des mises à jour, pendant le test. Au plus tard à la quatrième semaine (proposé).
-- **Ce qu'on gagne : environ 3 semaines**, entre 2 et 4. Vos amis entreraient entre fin janvier et mi-février 2027, au lieu de mi-février à mi-mars. Tout ce qui suit avance d'autant : la fin du test, le bilan, la version publique.
-- **Ce que ça coûte : rien de plus.** Plutôt 15 à 25 € de moins d'hébergement, parce que le test finit plus tôt. Aucune dépense nouvelle.
-- **Pourquoi le jeu n'y perd presque rien.** Les réponses de vos amis sont gardées dès le premier jour. Quand le portrait arrive, il est déjà dessiné d'après elles. Et presque tout le long terme n'a rien à montrer avant la huitième semaine.
+- **Ce qu'on gagne : environ 3 semaines**, entre 2 et 4. Vos amis entreraient entre fin janvier et fin février 2027, au lieu de mi-février à fin mars. Les dates annoncées en octobre (premiers amis fin décembre ou janvier) ne tiennent plus, dans les deux cas. Tout ce qui suit avance d'autant : la fin du test, le bilan, la version publique.
+- **Ce que ça coûte : rien de plus.** Plutôt 15 à 25 € de moins d'hébergement, parce que le test finit plus tôt : ses huit semaines se comptent depuis le premier ami, et le jeu entier n'y est joué que les quatre à cinq dernières. Aucune dépense nouvelle.
+- **Pourquoi le jeu y perd peu.** Les réponses de vos amis sont gardées dès le premier jour. Quand le portrait arrive, il est déjà dessiné d'après elles. Et le portrait, les tempéraments et le Pas de Côté n'ont presque rien à montrer avant la huitième semaine.
 - **Ce qu'on risque.**
   1. Vous aviez dit : « Pour moi, un test du jeu, c'est un test du jeu en entier » (D-062). Pendant trois ou quatre semaines, ce ne serait pas le cas.
   2. Vos amis rencontreraient plus de défauts, et verraient le jeu changer.
@@ -30,26 +30,30 @@
 
 **Ce qui est avancé, et pourquoi.** Le plan mettait à l'étape 3 la pause, le sommeil, quitter un cercle, un texte corrigé, Le Sans-Faute et la phrase de la semaine. Tout cela peut arriver dès la première ou la deuxième semaine : une pause au septième jour, Le Sans-Faute au premier dimanche, une erreur de texte n'importe quand. La voie rapide les met donc dans la première version (proposé).
 
-**Ce qui attend sans dommage.** Ce qui arrive par mise à jour n'aurait presque rien à montrer avant :
-- les premiers curseurs nets arrivent vers trois mois de jeu (règle 18) ;
+**Ce qui attend sans grand dommage.** Trois des choses qui arrivent par mise à jour n'auraient presque rien à montrer avant la huitième semaine :
+- le premier curseur net arrive vers deux mois, les trois ou quatre premiers vers trois mois (règles 17 et 18) ;
 - un tempérament demande au moins huit semaines de jeu (règle 13) ;
 - un Pas de Côté demande un curseur déjà net (règle 14).
 
 Tout est calculé d'après les réponses gardées depuis le premier jour. Rien ne sera perdu.
 
-**La vraie perte, dite franchement (Game design).** C'est l'écran d'un proche et ses surprises : dès le deuxième jour, il y aurait des surprises à montrer, et cet écran aide à en parler entre proches. Pendant trois ou quatre semaines, vos amis ne l'auraient pas. Quand il arrive, il montre toutes les surprises depuis le début.
+**Les vraies pertes, dites franchement (Game design).**
+- D'abord l'écran d'un proche et ses surprises : dès le deuxième jour, il y aurait des surprises à montrer, et cet écran aide à en parler entre proches.
+- Plus légères : l'Historique, plein dès le deuxième jour ; Mes titres et les titres passés, dès le deuxième dimanche.
+- Pendant trois ou quatre semaines, vos amis ne les auraient pas. À leur arrivée, ils montrent tout depuis le début.
+- D'ici là, deux règles validées ne sont tenues qu'en partie : un texte corrigé n'a pas encore sa mention dans l'Historique (règle 20) ; Le Sans-Faute se voit à la révélation et sous le visage, pas encore dans Mes titres ni dans les titres passés (règle 14).
 
 ## 2. Le temps gagné
 
 | | Le plan actuel | La voie rapide |
 |---|---|---|
-| L'étape 2 | 3 à 5 semaines | 4 à 6 semaines (on y avance ce qui est dit plus haut) |
+| L'étape 2 | 4 à 6 semaines | 5 à 7 semaines (on y avance ce qui est dit plus haut) |
 | L'étape 3 (le long terme) | 2 à 3 semaines | pendant le test |
 | L'étape 4 (les finitions) | 1 à 2 semaines | en partie avant les amis, le reste pendant le test |
-| L'accord d'Apple et vos invitations | 1 à 2 semaines | une demi-semaine à une semaine et demie |
-| **Jusqu'aux premiers amis** | **7 à 12 semaines** | **4 semaines et demie à 7 semaines et demie** |
-| Les premiers amis | mi-février à mi-mars 2027 | fin janvier à mi-février 2027 |
-| La fin du test (huit semaines après le premier ami) | début avril à mi-mai 2027 | mi-mars à début avril 2027 |
+| L'accord d'Apple et vos invitations | 1 à 2 semaines | une demi-semaine à une semaine et demie (estimation : une seule relecture à attendre, et vos invitations partent dès l'accord) |
+| **Jusqu'aux premiers amis** | **8 à 13 semaines** | **5 semaines et demie à 8 semaines et demie** |
+| Les premiers amis | mi-février à fin mars 2027 | fin janvier à fin février 2027 |
+| La fin du test (huit semaines après le premier ami) | mi-avril à mi-mai 2027 | fin mars à mi-avril 2027 |
 
 **Le gain est d'environ 3 semaines.** Nous le comptons entre 2 et 4 : pendant le test, l'équipe avancera plus lentement, parce qu'elle réparera aussi ce que vos amis trouveront.
 
@@ -61,21 +65,21 @@ Ces durées comptent les fêtes et la relecture d'Apple. Notre confiance est moy
 
 | | Le plan actuel | La voie rapide |
 |---|---|---|
-| L'hébergeur | environ 60 à 90 € | environ 45 à 65 € |
+| L'hébergeur | environ 65 à 95 € | environ 50 à 70 € |
 | Le domaine elenchos.fr | environ 6 € | environ 6 €, acheté trois semaines plus tôt |
 | TestFlight, la fabrication de l'application, les messages, les e-mails | 0 € | 0 € |
-| **Total jusqu'à la fin du test** | **environ 65 à 95 €** | **environ 50 à 70 €** |
+| **Total jusqu'à la fin du test** | **environ 70 à 100 €** | **environ 55 à 75 €** |
 
-- **La voie rapide coûte environ 15 à 25 € de moins**, parce que le test finit plus tôt. Elle ne demande aucune dépense nouvelle.
+- **La voie rapide coûte environ 15 à 25 € de moins**, parce que le test finit plus tôt. Cela suppose de compter les huit semaines de test depuis le premier ami, comme D-062 (point 2) le dit à la lettre ; le jeu entier, lui, n'est joué que les quatre à cinq dernières semaines (partie 5). Elle ne demande aucune dépense nouvelle.
 - **Ces totaux sont plus bas que les 110 € annoncés avec D-069**, parce que l'hébergeur n'est probablement pas encore ouvert (le dépôt n'a pas encore son adresse) : ses 30 jours gratuits commencent plus tard.
-- **Dans les deux cas**, votre compte Apple se renouvelle à sa date, pour environ 99 € ; on vous le redemande une semaine avant (D-069).
-- **Chaque dépense vous est présentée avant d'être engagée**, avec son montant (D-063) : le domaine, et la suite de l'hébergeur une semaine avant la fin de l'essai gratuit.
+- **Dans les deux cas**, votre compte Apple se renouvelle à sa date, pour environ 99 € ; on vous le redemande au moins une semaine avant (D-069).
+- **Chaque dépense vous est présentée avant d'être engagée**, avec son montant (D-063) : le domaine, et la suite de l'hébergeur au moins une semaine avant la fin de l'essai gratuit.
 
 ## 4. Les risques, dits franchement
 
 ### 4.1 Apple
 
-- **La relecture complète est la même dans les deux cas.** Le plan envoyait déjà la version de la fin de l'étape 2 à Apple, sans le portrait. Apple relit en entier la première version envoyée ; les mises à jour suivantes ne sont souvent pas relues (vérifié, plan de D-064).
+- **La relecture complète est la même dans les deux cas.** Le plan envoyait déjà la version de la fin de l'étape 2 à Apple, sans le portrait. Apple relit en entier la première version envoyée ; les mises à jour suivantes ne sont souvent pas relues (vérifié, `plan-jeu-entier-equipe.md`, 2.1).
 - **La différence est le moment où l'on apprend la suite.** Dans le plan, le portrait part chez Apple avant vos amis : si Apple le relit et le refuse, vous décidez avant que quiconque joue. Avec la voie rapide, vos amis jouent déjà. Si Apple refuse alors une mise à jour, ils gardent le cœur du jeu, sans le portrait, jusqu'à ce que vous choisissiez une solution.
 - **On ne cache rien à Apple.** Chaque mise à jour dit ce qu'elle ajoute (proposé). Le portrait sera relu en entier de toute façon, avant la version publique.
 
@@ -84,7 +88,7 @@ Ces durées comptent les fêtes et la relecture d'Apple. Notre confiance est moy
 - De nouvelles parties dans Moi et dans Le Cercle ; un toucher sur un visage qui ouvre un nouvel écran ; de nouveaux moments dans la révélation du dimanche.
 - Une mise à jour à installer dans TestFlight, d'elle-même ou d'un toucher (de mémoire, selon le réglage de chacun).
 - Rien de perdu : leurs réponses depuis le premier jour nourrissent le portrait.
-- **Aucune annonce dans le jeu** : le jeu ne relance jamais (D-010, point 3). Les nouveautés seraient dites dans les notes de TestFlight, et vous pourriez le dire vous-même à vos amis. Votre message aux créateurs de cercle dirait dès le départ que le jeu s'enrichit pendant le test (proposé ; mots d'UX).
+- **Aucune annonce dans le jeu** (proposé) : le seul message du jeu est celui de 18h, et ses textes forment une liste fermée (§2 ; D-006, point 4 ; E1 ; P-05). Les nouveautés seraient dites dans les notes de TestFlight, et vous pourriez le dire vous-même à vos amis. Votre message aux créateurs de cercle dirait dès le départ que le jeu s'enrichit pendant le test (proposé ; mots d'UX).
 - **Plus de défauts** : l'équipe vérifie le portrait et l'écran d'un proche pendant que vos amis jouent, et non avant. Un défaut rencontré la première semaine peut décourager un proche. Or un cercle de trois s'endort dès qu'un membre décroche (`regles.md`, section 9).
 
 ### 4.3 Ce que le test mesure moins bien
@@ -115,17 +119,18 @@ Ces durées comptent les fêtes et la relecture d'Apple. Notre confiance est moy
 | Décision | Avec la voie rapide |
 |---|---|
 | **D-062, point 1** (« on construit le jeu entier » ; « un test du jeu, c'est un test du jeu en entier ») | **Touchée.** Pendant trois ou quatre semaines, vos amis jouent sans le long terme. Ce n'est pas un retour à D-058, qui retirait le long terme du test : ici, il arrive pendant le test |
-| **Le plan validé avec D-064** (`plan-jeu-entier.md`, étapes 3 à 5) | **Modifié.** Les étapes 3 et 4 se font en grande partie pendant le test ; l'étape 5 suit directement l'étape 2 |
-| D-062, point 2 (au moins deux mois de test) | Tenu : compté depuis le premier ami (proposé) |
-| D-060, point 2 (le domaine juste avant les premiers joueurs) | Tenu : l'achat avance seulement dans le calendrier |
+| **Le plan lancé par D-064** (`plan-jeu-entier.md`, étapes 3 à 5) | **Modifié.** Les étapes 3 et 4 se font en grande partie pendant le test ; l'étape 5 suit directement l'étape 2 |
+| D-062, point 2 (au moins deux mois de test, « le portrait demande environ huit semaines ») | Tenu à la lettre : huit semaines depuis le premier ami (proposé). Le jeu entier, lui, n'est joué que les quatre à cinq dernières semaines |
+| D-060, point 2 (le domaine juste avant les premiers joueurs) | Tenu, mais le domaine est acheté avant le verdict d'Apple : si Apple refuse, ces 6 € environ sont dépensés pour rien. À vous dire au moment de l'achat (D-063) |
 | D-035 et D-057, point 3 (Apple, Google et e-mail dès les premiers joueurs) | Tenus : la voie e-mail est prête avant vos amis, ce qui fait partie du travail ajouté |
 | D-043, point 2, et D-054 (rien de 15h à 19h ni le dimanche, feu vert la veille) | Tenus, mais plus souvent sollicités |
 | D-020 (points d'étape) | Tenu : un point à chaque mise à jour |
-| D-068 (votre compte de l'étape 1 : effacé ou gardé, choix de l'équipe à l'étape 4) | Le choix se fait à la fin de l'étape 2 |
+| D-068 (votre compte de l'étape 1 : effacé ou gardé, choix de l'équipe à l'étape 4) | Le choix se fait à l'étape 2, dans les deux pistes : effacé ; votre compte de joueur naît ensuite par un lien de créateur (arbitrage de l'équipe, à ratifier ; `plan-etape2.md`, 2-10) |
 | D-041 (mesures sur l'usage du Cercle par les nouveaux venus) | Tenu, mais plus faible pour les premiers entrés (4.3) |
 | D-061, point 2 (tout effacé à la fin du test) | Tenu, plus tôt |
 | D-063 (aucune dépense sans votre avis) | Tenu : aucune dépense nouvelle |
-| D-010, point 3 (aucune relance) | Tenu : aucune annonce des nouveautés dans le jeu |
+| Règle 20 (un texte corrigé porte une mention dans l'Historique) et règle 14 (Le Sans-Faute vit aussi dans Mes titres et les titres passés), validées par D-052 | Tenues en partie pendant trois ou quatre semaines : la fiche, les portraits, la révélation et le visage, oui ; l'Historique, Mes titres et les titres passés, à leur arrivée |
+| Le message unique de 18h, à liste fermée (§2 ; D-006, point 4 ; E1 ; P-05) | Tenu : aucune annonce des nouveautés dans le jeu (proposé) |
 
 Aucune ligne rouge du document de projet (§9) n'est touchée.
 
@@ -133,7 +138,7 @@ Aucune ligne rouge du document de projet (§9) n'est touchée.
 
 **Nous recommandons la voie rapide.** Quatre raisons :
 1. **C'est votre priorité**, redite avec D-070 : le plus vite possible, au moindre coût.
-2. **Le jeu n'y perd presque rien.** Les réponses sont gardées dès le premier jour, et le long terme n'aurait presque rien à montrer avant la huitième semaine. La seule vraie perte est l'écran d'un proche, pendant trois ou quatre semaines.
+2. **Le jeu y perd peu.** Les réponses sont gardées dès le premier jour, et le portrait, les tempéraments et le Pas de Côté n'auraient presque rien à montrer avant la huitième semaine. Les vraies pertes sont l'écran d'un proche et, plus légères, l'Historique, Mes titres et les titres passés, pendant trois ou quatre semaines.
 3. **Elle teste d'abord ce qui est le moins sûr.** Le plaisir de deviner de vrais proches n'a jamais été prouvé (D-039). Si le cœur ne plaît pas, mieux vaut le savoir avant de finir le portrait.
 4. **Elle ne coûte rien de plus**, et plutôt 15 à 25 € de moins.
 
@@ -149,20 +154,20 @@ Aucune ligne rouge du document de projet (§9) n'est touchée.
 
 **Nous recommanderions le plan actuel** si la première impression de vos amis doit être celle du jeu entier, ou si Contenu ne peut pas avoir 34 textes prêts à temps.
 
-**Une variante prudente, en deux temps.** Un ou deux cercles entrent dès la fin de l'étape 2, et les autres avec le jeu entier. On apprend tôt, avec peu d'amis exposés aux défauts. Mais le test ne finit pas plus tôt, si l'on veut deux mois de jeu pour les derniers entrés (D-062, point 2).
+**Une variante prudente, en deux temps.** Un ou deux cercles entrent dès la fin de l'étape 2, et les autres avec le jeu entier. On apprend tôt, avec peu d'amis exposés aux défauts. Mais le test ne finit pas plus tôt, si l'on veut deux mois de jeu pour les derniers entrés (D-062, point 2). Elle coûte donc comme le plan actuel.
 
 ## 7. La question qui vous revient
 
 **Quand vos amis entrent-ils dans le jeu ?**
-*D'où elle vient : la piste annoncée avec D-070. Elle touche D-062 (point 1) et le plan validé avec D-064.*
+*D'où elle vient : la piste annoncée avec D-070. Elle touche D-062 (point 1) et le plan lancé par D-064. Elle vous sera posée par un choix à cliquer, après la relecture du Vérificateur ; ce document en est le support.*
 
 - **Dès la fin de l'étape 2, avec le cœur du jeu (Recommandé).** Environ 3 semaines plus tôt, et 15 à 25 € de moins ; le reste du jeu arrive au plus tard à la quatrième semaine.
 - **Quand tout le jeu est prêt, comme prévu.** Le jeu entier dès le premier jour, comme le dit D-062 ; environ 3 semaines plus tard.
-- **En deux temps.** Un ou deux cercles à la fin de l'étape 2, les autres avec le jeu entier ; on apprend tôt avec peu d'amis, mais le test ne finit pas plus tôt.
+- **En deux temps.** Un ou deux cercles à la fin de l'étape 2, les autres avec le jeu entier ; on apprend tôt avec peu d'amis, mais le test ne finit pas plus tôt. Même coût que le plan actuel ; touche D-062 (point 1) pour ces premiers cercles.
 
 ## Décisions antérieures touchées
 
-- Si la voie rapide est retenue : **D-062 (point 1)** et **le plan validé avec D-064** (étapes 3 à 5), comme dit en partie 5. Le reste est tenu.
+- Si la voie rapide est retenue : **D-062 (point 1)** et **le plan lancé par D-064** (étapes 3 à 5), comme dit en partie 5. D-062 (point 2) n'est tenu qu'à la lettre, et les règles 14 et 20 ne sont tenues qu'en partie pendant trois ou quatre semaines. Le reste est tenu, et D-068 pour le moment du choix (l'étape 2 au lieu de l'étape 4), qui vient du plan de l'étape 2 et vaut dans les deux pistes.
 - Ce document lui-même ne modifie rien.
 
 ## Limites et doutes
