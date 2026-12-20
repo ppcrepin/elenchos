@@ -1,0 +1,5 @@
+30 éléments comparés ; 4 écarts
+- T19 r4 : valeur 0 au lieu de aucun
+- T19 r2 : valeur 1 au lieu de aucun
+- T15 r2 : valeur 0 au lieu de aucun
+- T20 r4 : valeur 0 au lieu de aucun

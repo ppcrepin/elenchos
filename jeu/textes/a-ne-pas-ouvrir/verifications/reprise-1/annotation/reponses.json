@@ -1,0 +1,170 @@
+{
+ "textes": {
+  "FD4E16": {
+   "tension": "SR",
+   "favorable": 1
+  },
+  "E6D33D": {
+   "tension": "S",
+   "favorable": 0
+  },
+  "AC25CC": {
+   "tension": "SR",
+   "favorable": 0
+  },
+  "4E5D50": {
+   "tension": "S",
+   "favorable": 1
+  },
+  "67E5D6": {
+   "tension": "EP",
+   "favorable": 1
+  },
+  "32E2EC": {
+   "tension": "P",
+   "favorable": 1
+  },
+  "73296F": {
+   "tension": "EM",
+   "favorable": 0
+  },
+  "13BC3A": {
+   "tension": "SO",
+   "favorable": 1
+  },
+  "615D32": {
+   "tension": "T",
+   "favorable": 0
+  },
+  "DA024D": {
+   "tension": "EP",
+   "favorable": 0
+  },
+  "74C7EF": {
+   "tension": "S",
+   "favorable": 1
+  },
+  "A40455": {
+   "tension": "SO",
+   "favorable": 0
+  }
+ },
+ "raisons": {
+  "C0BCE4": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "404C81": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "DF919B": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "2B305D": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "3231E1": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "861BBF": {
+   "cote": "contre",
+   "valeur": "aucun"
+  },
+  "1CF4BE": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "6BCD39": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "FB25A0": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "2289DE": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "D65066": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "AC0D2D": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "F772ED": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "3FAE38": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "2CB16B": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "CE97CD": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "936368": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "60BD60": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "88E5E5": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "28F128": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "70962B": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "DA1BB4": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "E4DABA": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "BBCCD6": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "87D20A": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "9154EA": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "AAA421": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "895511": {
+   "cote": "contre",
+   "valeur": "aucun"
+  },
+  "DFA8E3": {
+   "cote": "contre",
+   "valeur": 1
+  }
+ }
+}

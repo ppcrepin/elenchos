@@ -1,0 +1,4 @@
+41 éléments comparés ; 3 écarts
+- T07 r4 : côté pour au lieu de contre (bloquant pour un inattendu, A.7 point 10)
+- T07 r4 : valeur 1 au lieu de aucun
+- T08 r4 : valeur 1 au lieu de aucun
