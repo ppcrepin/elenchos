@@ -23,6 +23,9 @@ export type Contexte = {
   readonly maintenant: Date;
   /** La session de l'en-tête `Authorization`, si elle existe et n'est pas échue. */
   readonly session: SessionLue | null;
+  /** Vrai pour une lecture (`LECTURES`, routes/index.ts : tout `GET`, et les lectures par `POST` de CONTRAT.md, 1.3).
+   *  L'aide des transactions (transaction.ts) l'ouvre alors en lecture seule : une lecture ne peut rien écrire. */
+  readonly lecture: boolean;
 };
 
 export type Gestionnaire<R extends NomRoute> = (ctx: Contexte, envoi: Routes[R]['envoi'])

@@ -5,14 +5,15 @@
 ## En bref
 
 - **L'idée.** Vos amis entrent dès que le cœur du jeu est prêt et accepté par Apple : l'entrée, la journée, la révélation de 18h, les titres du dimanche. Le portrait complet, l'écran d'un proche, Le Pas de Côté et les tempéraments arrivent ensuite, par des mises à jour, pendant le test. Au plus tard à la quatrième semaine (proposé).
-- **Ce qu'on gagne : environ 3 semaines**, entre 2 et 4. Vos amis entreraient entre fin janvier et fin février 2027, au lieu de mi-février à fin mars. Les dates annoncées en octobre (premiers amis fin décembre ou janvier) ne tiennent plus, dans les deux cas. Tout ce qui suit avance d'autant : la fin du test, le bilan, la version publique.
-- **Ce que ça coûte : rien de plus.** Plutôt 15 à 25 € de moins d'hébergement, parce que le test finit plus tôt : ses huit semaines se comptent depuis le premier ami, et le jeu entier n'y est joué que les quatre à cinq dernières. Aucune dépense nouvelle.
+- **Ce qu'on gagne : 2 à 4 semaines, environ 3.** Vos amis entreraient entre fin janvier et fin février 2027, au lieu de mi-février à fin mars. Les dates annoncées en octobre (premiers amis fin décembre ou janvier) ne tiennent plus, dans les deux cas. Tout ce qui suit avance d'autant : la fin du test, le bilan, la version publique.
+- **Ce que ça coûte : rien de plus.** Plutôt 15 à 25 € de moins d'hébergement, parce que le test finit plus tôt. En contrepartie, le jeu entier n'est joué que les quatre à cinq dernières semaines du test, au lieu de huit.
 - **Pourquoi le jeu y perd peu.** Les réponses de vos amis sont gardées dès le premier jour. Quand le portrait arrive, il est déjà dessiné d'après elles. Et le portrait, les tempéraments et le Pas de Côté n'ont presque rien à montrer avant la huitième semaine.
 - **Ce qu'on risque.**
   1. Vous aviez dit : « Pour moi, un test du jeu, c'est un test du jeu en entier » (D-062). Pendant trois ou quatre semaines, ce ne serait pas le cas.
   2. Vos amis rencontreraient plus de défauts, et verraient le jeu changer.
   3. Les mises à jour se feraient avec de vraies réponses dans le jeu.
   4. Si Apple relit une mise à jour et la refuse, vos amis gardent le cœur du jeu, sans le portrait.
+  5. La première relecture d'Apple, la plus incertaine, se trouve sur le chemin de vos amis : si Apple demande des corrections, le gain fond.
 - **Notre recommandation : la voie rapide, avec six garde-fous** (partie 6). Mais c'est à vous de choisir : elle revient en partie sur ce que vous avez dit avec D-062.
 
 ## 1. Ce que vos amis auraient, et quand
@@ -35,7 +36,7 @@
 - un tempérament demande au moins huit semaines de jeu (règle 13) ;
 - un Pas de Côté demande un curseur déjà net (règle 14).
 
-Tout est calculé d'après les réponses gardées depuis le premier jour. Rien ne sera perdu.
+Tout est calculé d'après les réponses gardées depuis le premier jour. Sauf erreur de mise à jour (partie 4.4), rien n'est perdu.
 
 **Les vraies pertes, dites franchement (Game design).**
 - D'abord l'écran d'un proche et ses surprises : dès le deuxième jour, il y aurait des surprises à montrer, et cet écran aide à en parler entre proches.
@@ -50,12 +51,12 @@ Tout est calculé d'après les réponses gardées depuis le premier jour. Rien n
 | L'étape 2 | 4 à 6 semaines | 5 à 7 semaines (on y avance ce qui est dit plus haut) |
 | L'étape 3 (le long terme) | 2 à 3 semaines | pendant le test |
 | L'étape 4 (les finitions) | 1 à 2 semaines | en partie avant les amis, le reste pendant le test |
-| L'accord d'Apple et vos invitations | 1 à 2 semaines | une demi-semaine à une semaine et demie (estimation : une seule relecture à attendre, et vos invitations partent dès l'accord) |
-| **Jusqu'aux premiers amis** | **8 à 13 semaines** | **5 semaines et demie à 8 semaines et demie** |
+| L'accord d'Apple et vos invitations | 1 à 2 semaines | 1 à 2 semaines (ici, c'est la relecture complète d'Apple qui est sur le chemin) |
+| **Jusqu'aux premiers amis** | **8 à 13 semaines** | **6 à 9 semaines** |
 | Les premiers amis | mi-février à fin mars 2027 | fin janvier à fin février 2027 |
 | La fin du test (huit semaines après le premier ami) | mi-avril à mi-mai 2027 | fin mars à mi-avril 2027 |
 
-**Le gain est d'environ 3 semaines.** Nous le comptons entre 2 et 4 : pendant le test, l'équipe avancera plus lentement, parce qu'elle réparera aussi ce que vos amis trouveront.
+**Le gain est de 2 à 4 semaines, environ 3.** Il suppose qu'Apple accepte la première version sans aller-retour.
 
 Ces durées comptent les fêtes et la relecture d'Apple. Notre confiance est moyenne à basse : ce n'est pas un engagement. Dans les deux cas, vos gestes de l'étape 1 passent d'abord : la partie Apple surtout, parce qu'Apple répond sans délai connu (`plan-etape2.md`, « En bref »).
 
@@ -81,13 +82,14 @@ Ces durées comptent les fêtes et la relecture d'Apple. Notre confiance est moy
 
 - **La relecture complète est la même dans les deux cas.** Le plan envoyait déjà la version de la fin de l'étape 2 à Apple, sans le portrait. Apple relit en entier la première version envoyée ; les mises à jour suivantes ne sont souvent pas relues (vérifié, `plan-jeu-entier-equipe.md`, 2.1).
 - **La différence est le moment où l'on apprend la suite.** Dans le plan, le portrait part chez Apple avant vos amis : si Apple le relit et le refuse, vous décidez avant que quiconque joue. Avec la voie rapide, vos amis jouent déjà. Si Apple refuse alors une mise à jour, ils gardent le cœur du jeu, sans le portrait, jusqu'à ce que vous choisissiez une solution.
+- Dans le plan, la relecture complète d'Apple se fait pendant qu'on construit le portrait : un refus ou une demande de correction laisse trois à cinq semaines pour réagir. Avec la voie rapide, elle est sur le chemin de vos amis : chaque jour d'aller-retour avec Apple retarde leur entrée, et un refus efface le gain.
 - **On ne cache rien à Apple.** Chaque mise à jour dit ce qu'elle ajoute (proposé). Le portrait sera relu en entier de toute façon, avant la version publique.
 
 ### 4.2 Ce que vos amis verraient changer
 
 - De nouvelles parties dans Moi et dans Le Cercle ; un toucher sur un visage qui ouvre un nouvel écran ; de nouveaux moments dans la révélation du dimanche.
 - Une mise à jour à installer dans TestFlight, d'elle-même ou d'un toucher (de mémoire, selon le réglage de chacun).
-- Rien de perdu : leurs réponses depuis le premier jour nourrissent le portrait.
+- Sauf erreur de mise à jour (partie 4.4), rien n'est perdu : leurs réponses depuis le premier jour nourrissent le portrait.
 - **Aucune annonce dans le jeu** (proposé) : le seul message du jeu est celui de 18h, et ses textes forment une liste fermée (§2 ; D-006, point 4 ; E1 ; P-05). Les nouveautés seraient dites dans les notes de TestFlight, et vous pourriez le dire vous-même à vos amis. Votre message aux créateurs de cercle dirait dès le départ que le jeu s'enrichit pendant le test (proposé ; mots d'UX).
 - **Plus de défauts** : l'équipe vérifie le portrait et l'écran d'un proche pendant que vos amis jouent, et non avant. Un défaut rencontré la première semaine peut décourager un proche. Or un cercle de trois s'endort dès qu'un membre décroche (`regles.md`, section 9).
 
@@ -111,7 +113,7 @@ Ces durées comptent les fêtes et la relecture d'Apple. Notre confiance est moy
 
 ### 4.6 Les textes
 
-- **La voie rapide demande moins de textes avant vos amis** : au moins 34 textes vérifiés (3 d'entrée, 4 semaines de jeu, 3 de réserve), au lieu d'environ 70 (proposé). Contenu continue pendant le test, avec toujours trois semaines d'avance au moins.
+- **La voie rapide demande moins de textes avant vos amis** : au moins 34 textes vérifiés (3 d'entrée, 4 semaines de jeu, 3 de réserve), au lieu d'environ 70 (proposé). Contenu continue pendant le test, avec toujours trois semaines d'avance au moins. Ce compte ne tient pas les textes que vous et le relecteur d'Apple aurez joués avant vos amis : ce point n'est pas encore tranché (`plan-etape2.md`, partie 11).
 - **Si Contenu est en retard**, c'est la vraie limite du calendrier. Une remise à zéro de la machine de travail a déjà effacé des brouillons (D-070). Contenu dira où en est le lot, sans vous en dire le contenu.
 
 ## 5. Ce qu'elle touche dans vos décisions
@@ -124,6 +126,7 @@ Ces durées comptent les fêtes et la relecture d'Apple. Notre confiance est moy
 | D-060, point 2 (le domaine juste avant les premiers joueurs) | Tenu, mais le domaine est acheté avant le verdict d'Apple : si Apple refuse, ces 6 € environ sont dépensés pour rien. À vous dire au moment de l'achat (D-063) |
 | D-035 et D-057, point 3 (Apple, Google et e-mail dès les premiers joueurs) | Tenus : la voie e-mail est prête avant vos amis, ce qui fait partie du travail ajouté |
 | D-043, point 2, et D-054 (rien de 15h à 19h ni le dimanche, feu vert la veille) | Tenus, mais plus souvent sollicités |
+| D-043, point 2 (vous validez en jouant) | À régler : la façon dont vous jouez le portrait avant vos amis n'est pas encore fixée (`plan-etape2.md`, partie 9). |
 | D-020 (points d'étape) | Tenu : un point à chaque mise à jour |
 | D-068 (votre compte de l'étape 1 : effacé ou gardé, choix de l'équipe à l'étape 4) | Le choix se fait à l'étape 2, dans les deux pistes : effacé ; votre compte de joueur naît ensuite par un lien de créateur (arbitrage de l'équipe, à ratifier ; `plan-etape2.md`, 2-10) |
 | D-041 (mesures sur l'usage du Cercle par les nouveaux venus) | Tenu, mais plus faible pour les premiers entrés (4.3) |
@@ -158,12 +161,15 @@ Aucune ligne rouge du document de projet (§9) n'est touchée.
 
 ## 7. La question qui vous revient
 
-**Quand vos amis entrent-ils dans le jeu ?**
-*D'où elle vient : la piste annoncée avec D-070. Elle touche D-062 (point 1) et le plan lancé par D-064. Elle vous sera posée par un choix à cliquer, après la relecture du Vérificateur ; ce document en est le support.*
+*Elle vous sera posée par un choix à cliquer. Voici son texte exact.*
 
-- **Dès la fin de l'étape 2, avec le cœur du jeu (Recommandé).** Environ 3 semaines plus tôt, et 15 à 25 € de moins ; le reste du jeu arrive au plus tard à la quatrième semaine.
-- **Quand tout le jeu est prêt, comme prévu.** Le jeu entier dès le premier jour, comme le dit D-062 ; environ 3 semaines plus tard.
-- **En deux temps.** Un ou deux cercles à la fin de l'étape 2, les autres avec le jeu entier ; on apprend tôt avec peu d'amis, mais le test ne finit pas plus tôt. Même coût que le plan actuel ; touche D-062 (point 1) pour ces premiers cercles.
+**Contexte, dit avant le clic** : « Avec D-070, nous vous avions annoncé une piste : faire entrer vos amis dès que le cœur du jeu est prêt (l'entrée, la journée, la révélation de 18h, les titres du dimanche), et livrer le reste par mises à jour pendant le test. Elle est chiffrée dans `docs/etape-6/voie-rapide.md`. Elle revient en partie sur votre décision D-062 (« un test du jeu, c'est un test du jeu en entier ») : c'est donc à vous de choisir. Aucune des trois réponses ne demande de dépense nouvelle. »
+
+- **Question :** « Quand vos amis entrent-ils dans le jeu ? »
+- **En-tête :** « Vos amis »
+- **Option 1 — « Dès que le cœur du jeu est prêt (Recommandé) »** : « Vos amis entrent 2 à 4 semaines plus tôt, et vous savez plus tôt si deviner de vrais proches plaît. En échange, ils jouent trois ou quatre semaines sans le portrait complet ni l'écran d'un proche, rencontrent plus de défauts, et la relecture d'Apple peut manger le gain. »
+- **Option 2 — « Quand tout le jeu est prêt, comme prévu »** : « Le jeu entier dès le premier jour, comme le dit D-062, et mieux vérifié. Vos amis entrent 2 à 4 semaines plus tard. »
+- **Option 3 — « En deux temps »** : « Un ou deux cercles dès que le cœur est prêt, les autres avec le jeu entier. On apprend tôt avec peu d'amis exposés aux défauts ; le test ne finit pas plus tôt et coûte comme le plan prévu. Revient aussi sur D-062 pour ces premiers cercles. »
 
 ## Décisions antérieures touchées
 

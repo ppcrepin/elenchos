@@ -76,15 +76,21 @@ export type Declaration = { joueur?: string; jeton?: string; instant?: Date };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 
+/** `lectureSeule` : la transaction est ouverte en lecture seule (`BEGIN READ ONLY`) ; toute écriture y échoue. C'est
+ *  ainsi que l'aide des routes (src/serveur/transaction.ts) tient « les lectures ne changent rien » (CONTRAT.md, 1.5)
+ *  par la base elle-même, et pas seulement par les tests (étape 2, travail 2-0). */
+export type OptionsTransaction = { lectureSeule?: boolean };
+
 /** Une transaction qui déclare d'abord qui la fait (SET LOCAL : la déclaration meurt avec la transaction, et ne
  *  peut donc jamais passer à la demande suivante qui réutiliserait la connexion). */
-export async function enTransaction<T>(pool: pg.Pool, qui: Declaration, travail: (c: pg.PoolClient) => Promise<T>): Promise<T> {
+export async function enTransaction<T>(pool: pg.Pool, qui: Declaration, travail: (c: pg.PoolClient) => Promise<T>,
+  options: OptionsTransaction = {}): Promise<T> {
   if (qui.joueur !== undefined && !UUID.test(qui.joueur)) throw new TypeError('joueur illisible');
   if (qui.jeton !== undefined && !HEX64.test(qui.jeton)) throw new TypeError('jeton illisible');
   if (qui.instant !== undefined && !Number.isFinite(qui.instant.getTime())) throw new TypeError('instant illisible');
   const client = await pool.connect();
   try {
-    await client.query('BEGIN');
+    await client.query(options.lectureSeule === true ? 'BEGIN READ ONLY' : 'BEGIN');
     if (qui.joueur !== undefined) await client.query("SELECT set_config('elenchos.joueur', $1, true)", [qui.joueur]);
     if (qui.jeton !== undefined) await client.query("SELECT set_config('elenchos.jeton', $1, true)", [qui.jeton]);
     if (qui.instant !== undefined) await client.query("SELECT set_config('elenchos.instant', $1, true)", [qui.instant.toISOString()]);

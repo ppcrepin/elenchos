@@ -1,0 +1,331 @@
+"""Construit le lot au format de jeu/textes/FORMAT.md, les fiches lisibles, et passe les contrôles automatiques.
+
+Usage : python3 -I construire.py <source.json> <table.json> <sortie lot.json> <sortie fiches.md> <sortie controles.md>
+
+- source.json : les textes, au format de FORMAT.md, avec en plus un champ « _notes » par texte (jamais publié).
+- table.json : la table des cases (entrée, jours, réserve) ; sert aux contrôles du lot sur les cases encore à écrire.
+Le lot écrit ne contient que les textes rédigés ; les contrôles du lot (C19 à C25) sont passés deux fois :
+sur le lot écrit, et sur la table entière (cases rédigées et cases prévues).
+Typographie : apostrophe courbe et espaces insécables du compte rendu ramenées à la forme simple (partie 1).
+"""
+import hashlib
+import json
+import re
+import sys
+import unicodedata
+from collections import Counter
+
+TENSIONS = ['S', 'EM', 'SR', 'P', 'T', 'SO', 'EP', 'L']
+MOTS_VALEURS = ['sécurité', 'liberté', 'égalité', 'mérite', 'solidarité', 'responsabilité', 'précaution', 'innovation',
+                'tradition', 'indépendance', 'souveraineté', 'ouverture', 'état', 'privé', 'marché', 'changement',
+                'local', 'national']
+NOMS_PROPRES = ["conseil d'état", 'états-unis', "coup d'état"]
+CLES_TEXTE = ['id', 'role', 'rang', 'titre', 'lignes', 'tension', 'sens', 'commission', 'auteur', 'vote', 'scrutin',
+              'lienScrutin', 'raisons', 'erratum', 'empreinte']
+CLES_VOTE = ['objet', 'issue', 'etape', 'date', 'suite', 'rejetDeProcedure']
+CLES_RAISON = ['id', 'cote', 'pole', 'texte', 'depute', 'source']
+PHRASE_SUPPRESSION = "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+INVISIBLES = re.compile('[\u00a0\u202f\u2007\u200b\u200c\u200d\u2060\ufeff\u2019\u2018]')
+
+
+def simple(x):
+    """Typographie simple du fichier (partie 1)."""
+    if isinstance(x, str):
+        x = x.replace('\u2019', "'").replace('\u2018', "'").replace('\u00a0', ' ').replace('\u202f', ' ')
+        x = re.sub(r' {2,}', ' ', x).strip()
+        return unicodedata.normalize('NFC', x)
+    if isinstance(x, list):
+        return [simple(v) for v in x]
+    if isinstance(x, dict):
+        return {k: simple(v) for k, v in x.items()}
+    return x
+
+
+def canonique(o):
+    return json.dumps(o, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+
+
+def empreinte(t):
+    sans = {k: v for k, v in t.items() if k != 'empreinte'}
+    return hashlib.sha256(canonique(sans).encode('utf-8')).hexdigest()
+
+
+def cp(s):
+    return len(s)
+
+
+def attendue(r, sens):
+    servi = sens if r['cote'] == 'pour' else 1 - sens
+    if r['pole'] == 'aucun':
+        return 'pratique'
+    return 'attendue' if r['pole'] == servi else 'croisee'
+
+
+def controles_texte(t, groupes_permis, commissions_permises, pb):
+    i = t['id']
+    if sorted(t.keys()) != sorted(CLES_TEXTE):
+        pb.append(f'C1 {i} : clés {sorted(set(t) ^ set(CLES_TEXTE))}')
+    if sorted(t['vote'].keys()) != sorted(CLES_VOTE):
+        pb.append(f'C1 {i} : clés du vote')
+    for r in t['raisons']:
+        if sorted(r.keys()) != sorted(CLES_RAISON):
+            pb.append(f"C1 {i} {r['id']} : clés de la raison")
+    chaines = [t['titre']] + t['lignes'] + [r['texte'] for r in t['raisons']] + [r['source']['extrait'] for r in t['raisons']]
+    for s in chaines:
+        if s != unicodedata.normalize('NFC', s) or s != s.strip() or '  ' in s or INVISIBLES.search(s) \
+                or any(m in s for m in ('A_ECRIRE', 'TODO', '[', ']')):
+            pb.append(f'C2 {i} : chaîne mal formée : {s[:50]}')
+    if not re.fullmatch(r'T\d\d', i):
+        pb.append(f'C3 {i} : identifiant')
+    if sorted(r['id'] for r in t['raisons']) != ['r1', 'r2', 'r3', 'r4']:
+        pb.append(f'C3 {i} : r1 à r4')
+    if cp(t['titre']) > 60:
+        pb.append(f'C5 {i} : titre de {cp(t["titre"])}')
+    if len(t['lignes']) != 3:
+        pb.append(f'C5 {i} : trois lignes')
+    for l in t['lignes']:
+        if cp(l) > 90:
+            pb.append(f'C5 {i} : ligne de {cp(l)} : {l}')
+    for r in t['raisons']:
+        if cp(r['texte']) > 110:
+            pb.append(f"C5 {i} {r['id']} : raison de {cp(r['texte'])}")
+        if cp(r['source']['extrait']) > 600:
+            pb.append(f"C5 {i} {r['id']} : extrait de {cp(r['source']['extrait'])}")
+        if cp(r['depute']['nom']) > 60:
+            pb.append(f'C5 {i} : nom')
+        if not r['texte'].endswith(('.', '?', '!')) or r['texte'][0] in '«"' or r['texte'][-2] in '»"':
+            pb.append(f"C6 {i} {r['id']} : ponctuation de la raison")
+    if ':' in t['titre']:
+        pb.append(f'C6 {i} : deux-points dans le titre')
+    sc = t['scrutin']
+    if t['lienScrutin'] != f"https://www.assemblee-nationale.fr/dyn/{sc['legislature']}/scrutins/{sc['numero']}":
+        pb.append(f'C7 {i} : lien du scrutin')
+    for r in t['raisons']:
+        if not r['source']['adresse'].startswith('https://www.assemblee-nationale.fr/'):
+            pb.append(f"C7 {i} {r['id']} : adresse")
+    v = t['vote']
+    if t['auteur']['depot'] > v['date']:
+        pb.append(f'C8 {i} : dépôt après le vote')
+    for r in t['raisons']:
+        if r['source']['date'] > v['date']:
+            pb.append(f"C8 {i} {r['id']} : séance après le vote")
+    ok9 = {
+        ('texte', 'adopte'): {'navette', 'definitif'}, ('texte', 'rejete'): {'aucune'},
+        ('article', 'adopte'): {'navette', 'aucune'}, ('article', 'rejete'): {'aucune'},
+        ('amendement', 'adopte'): {'navette', 'aucune'}, ('amendement', 'rejete'): {'aucune'},
+        ('motion', 'rejete'): {'aucune'}, ('resolution', 'adopte'): {'aucune'}, ('resolution', 'rejete'): {'aucune'},
+    }
+    if v['etape'] not in ok9.get((v['objet'], v['issue']), set()):
+        pb.append(f'C9 {i} : combinaison objet/issue/étape')
+    if v['suite'] == 'texte_tombe' and not (v['objet'] == 'article' and v['issue'] == 'rejete'):
+        pb.append(f'C9 {i} : suite texte_tombe')
+    if v['rejetDeProcedure'] and not (v['objet'] == 'motion' and v['issue'] == 'rejete'):
+        pb.append(f'C9 {i} : rejet de procédure')
+    if empreinte(t) != t['empreinte']:
+        pb.append(f'C11 {i} : empreinte')
+    if t['tension'] not in TENSIONS or t['sens'] not in (0, 1):
+        pb.append(f'C12 {i} : tension ou sens')
+    sortes = {c: [attendue(r, t['sens']) for r in t['raisons'] if r['cote'] == c] for c in ('pour', 'contre')}
+    if len(sortes['pour']) != 2 or len(sortes['contre']) != 2:
+        pb.append(f'C13 {i} : deux pour, deux contre')
+    else:
+        inat = {c: sum(1 for s in sortes[c] if s != 'attendue') for c in sortes}
+        if 'attendue' not in sortes['pour'] or 'attendue' not in sortes['contre'] or inat['pour'] != inat['contre'] or inat['pour'] > 1:
+            pb.append(f'C13 {i} : attendues et inattendues {sortes}')
+    gr = [r['depute']['groupe'] for r in t['raisons']]
+    if len(set(gr)) != 4 or gr.count(None) > 1:
+        pb.append(f'C14 {i} : groupes des raisons {gr}')
+    for g in gr + ([t['auteur'].get('groupe')] if t['auteur']['type'] in ('depute', 'senateur') else []):
+        if g is not None and g not in groupes_permis:
+            pb.append(f'C15 {i} : groupe hors liste {g}')
+    if t['commission'] is not None and t['commission'] not in commissions_permises:
+        pb.append(f'C15 {i} : commission hors liste')
+    a_confirmer = []
+    for r in t['raisons']:
+        prenom = r['depute']['nom'][0].lower()
+        voyelle = prenom in 'aeiouyàâéèêëîïôöûüœæ'
+        attendu = "d'" if voyelle else 'de'
+        if prenom in 'hy':
+            a_confirmer.append(f"C16 {r['id']} : élision devant {r['depute']['nom']} ({r['depute']['elision']})")
+        elif r['depute']['elision'] != attendu:
+            pb.append(f"C16 {i} {r['id']} : élision")
+        bas = r['texte'].lower()
+        for np in NOMS_PROPRES:
+            bas = bas.replace(np, '')
+        for m in MOTS_VALEURS:
+            if re.search(r'\b' + m + r's?\b', bas):
+                a_confirmer.append(f"C17 {r['id']} : mot « {m} »")
+    for l in [t['titre']] + t['lignes']:
+        for m in re.findall(r"\b(France|français\w*|europ\w*|Europe|Espagne|étranger\w*|Corse|corse\w*)\b", l, re.I):
+            a_confirmer.append(f'C18 : « {m} » dans « {l[:40]}… »')
+    return a_confirmer
+
+
+def fenetres(seq, n):
+    return [seq[k:k + n] for k in range(0, max(1, len(seq) - n + 1))] if len(seq) >= n else [seq]
+
+
+def controles_lot(cases, pb, quoi):
+    """cases : liste ordonnée de dictionnaires (role, rang, tension, sens, issue, commission, forme, groupes)."""
+    entree = [c for c in cases if c['role'] == 'entree']
+    jours = sorted([c for c in cases if c['role'] == 'jour'], key=lambda c: c['rang'])
+    if len(entree) == 3:
+        if len({c['tension'] for c in entree}) != 3:
+            pb.append(f'C19 ({quoi}) : tensions d\'entrée')
+        if not any(c['issue'] == 'rejete' and not c.get('procedure') for c in entree):
+            pb.append(f'C19 ({quoi}) : aucun rejet à l\'entrée')
+    rej = [1 if c['issue'] == 'rejete' and not c.get('procedure') else 0 for c in jours]
+    if len(jours) >= 28:
+        for k, f in enumerate(fenetres(rej, 28)):
+            if not 10 <= sum(f) <= 18:
+                pb.append(f'C20 ({quoi}) : fenêtre {k + 1}-{k + 28} : {sum(f)} rejets')
+    # C21 : premier mot du titre et phrases fixes des lignes (lecture de l'équipe : pas l'objet du vote)
+    formes = [c.get('formes', []) for c in jours]
+    for k in range(0, max(1, len(jours) - 27)):
+        f = jours[k:k + 28]
+        cpt = Counter()
+        ado = Counter()
+        for c in f:
+            for fo in c.get('formes', []):
+                cpt[fo] += 1
+                ado[fo] += 1 if c['issue'] == 'adopte' else 0
+        for fo, n in cpt.items():
+            if n >= 3 and not (n / 3 <= ado[fo] <= 2 * n / 3):
+                pb.append(f'C21 ({quoi}) : forme « {fo} » fenêtre {k + 1} : {ado[fo]} adoptés sur {n}')
+    # C23 : sens par tension, fenêtres de 56 textes du jour
+    for k, f in enumerate(fenetres(jours, 56)):
+        par = {}
+        for c in f:
+            if c['tension'] in TENSIONS and c['sens'] in (0, 1):
+                par.setdefault(c['tension'], [0, 0])[c['sens']] += 1
+        for t, (z, u) in par.items():
+            if abs(z - u) <= 1:
+                continue
+            if t == 'T' and z <= u and z / (z + u) >= 0.25:
+                continue
+            pb.append(f'C23 ({quoi}) : fenêtre {k + 1} tension {t} : {z} sens 0, {u} sens 1')
+    # C24 : répartition des tensions, jamais deux jours de suite
+    n = len(jours)
+    cpt = Counter(c['tension'] for c in jours)
+    bas, haut = n // 8 - 1, -(-n // 8) + 1
+    a_confirmer = []
+    for t in TENSIONS:
+        if not bas <= cpt.get(t, 0) <= haut:
+            a_confirmer.append(f'C24 ({quoi}) : tension {t} : {cpt.get(t, 0)} textes (attendu {bas} à {haut})')
+    for a, b in zip(jours, jours[1:]):
+        if a['tension'] == b['tension']:
+            pb.append(f"C24 ({quoi}) : même tension jours {a['rang']} et {b['rang']}")
+    # C25 : commission, six au plus par fenêtre de 28 textes du jour, entrée avec la première ; null à part
+    for k in range(0, max(1, n - 27)):
+        f = jours[k:k + 28] + (entree if k == 0 else [])
+        for com, m in Counter(c['commission'] or '(résolution, sans commission)' for c in f).items():
+            if m > 6:
+                pb.append(f'C25 ({quoi}) : {com} : {m} dans la fenêtre {k + 1}')
+    return a_confirmer
+
+
+def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controles):
+    with open(chemin_source, encoding='utf-8') as f:
+        src = simple(json.load(f))
+    with open(chemin_table, encoding='utf-8') as f:
+        table = json.load(f)
+    notes = {}
+    textes = []
+    for t in src['textes']:
+        notes[t['id']] = t.pop('_notes', {})
+        t['empreinte'] = ''
+        t['empreinte'] = empreinte(t)
+        textes.append(t)
+    groupes_utilises = {r['depute']['groupe'] for t in textes for r in t['raisons']} | \
+        {t['auteur'].get('groupe') for t in textes if t['auteur']['type'] in ('depute', 'senateur')}
+    groupes = [g for g in src['groupes'] if g['libelle'] in groupes_utilises]
+    coms_utilisees = {t['commission'] for t in textes}
+    commissions = [c for c in src['commissions'] if c['libelle'] in coms_utilisees]
+    lot = {'format': 'elenchos-textes/1', 'lot': src['lot'], 'groupes': groupes, 'commissions': commissions, 'textes': textes}
+    pb, conf = [], []
+    gp = {g['libelle'] for g in groupes}
+    cm = {c['libelle'] for c in commissions}
+    ids = Counter(t['id'] for t in textes)
+    for i, n in ids.items():
+        if n > 1:
+            pb.append(f'C3 : identifiant {i} en double')
+    scs = Counter((t['scrutin']['legislature'], t['scrutin']['numero']) for t in textes)
+    for s, n in scs.items():
+        if n > 1:
+            pb.append(f'C10 : scrutin {s} en double')
+    if len({t['titre'] for t in textes}) != len(textes):
+        pb.append('C10 : titres en double')
+    for t in textes:
+        for c in controles_texte(t, gp, cm, pb):
+            conf.append(f"{t['id']} {c}")
+        if t['vote']['objet'] == 'amendement' and t['titre'].startswith('Supprimer') and t['lignes'][2] != PHRASE_SUPPRESSION:
+            pb.append(f"A.7-14 {t['id']} : phrase fixe de la ligne 3")
+    # C4 et C29 sur le lot écrit
+    roles = Counter(t['role'] for t in textes)
+    conf.append(f"C4 (lot écrit) : {roles.get('entree', 0)} d'entrée, {roles.get('jour', 0)} du jour, {roles.get('reserve', 0)} de réserve ; le lot complet demande 3, au moins 56, au moins 3")
+    for role in ('entree', 'jour', 'reserve'):
+        rangs = sorted(t['rang'] for t in textes if t['role'] == role)
+        if rangs and rangs != list(range(1, len(rangs) + 1)):
+            pb.append(f'C3 : rangs non contigus pour {role} : {rangs}')
+    # C22 : égalité entre groupes, sur entrée et jours du lot écrit (les 11 groupes de la législature)
+    cpt = Counter(r['depute']['groupe'] for t in textes if t['role'] in ('entree', 'jour') for r in t['raisons'] if r['depute']['groupe'])
+    tous = table['groupesLegislature']
+    total = sum(cpt.values())
+    part = total / len(tous)
+    hors = {g: cpt.get(g, 0) for g in tous if not 2 * part / 3 <= cpt.get(g, 0) <= 4 * part / 3}
+    conf.append(f'C22 (lot écrit, {total} raisons, part égale {part:.1f}, bornes {2 * part / 3:.1f} à {4 * part / 3:.1f}) : ' +
+                ', '.join(f'{g} {cpt.get(g, 0)}' for g in tous) + (f' ; hors bornes : {hors}' if hors else ' ; tous dans les bornes'))
+
+    def forme_de(t):
+        f = [t['titre'].split()[0]]
+        if PHRASE_SUPPRESSION in t['lignes']:
+            f.append('ligne fixe de suppression')
+        return f
+
+    cases_ecrites = [{'role': t['role'], 'rang': t['rang'], 'tension': t['tension'], 'sens': t['sens'],
+                      'issue': t['vote']['issue'], 'procedure': t['vote']['rejetDeProcedure'],
+                      'commission': t['commission'], 'formes': forme_de(t)} for t in textes]
+    conf += controles_lot(cases_ecrites, pb, 'lot écrit')
+    ecrits = {(t['role'], t['rang']): c for t, c in zip(textes, cases_ecrites)}
+    cases_table = []
+    for c in table['cases']:
+        cases_table.append(ecrits.get((c['role'], c['rang'])) or c)
+    conf += controles_lot(cases_table, pb, 'table entière')
+    with open(sortie_lot, 'w', encoding='utf-8') as f:
+        json.dump(lot, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+    # fiches lisibles
+    L = ['# Fiches des textes rédigés', '', f"*Produit par `outils/construire.py` depuis `source/lot-source.json`. Lot « {src['lot']['nom']} », état {src['lot']['etat']}. Ne pas modifier à la main.*", '']
+    for t in textes:
+        v = t['vote']
+        a = t['auteur']
+        aut = 'Gouvernement' if a['type'] == 'gouvernement' else (a.get('libelle') or f"{a['nom']}, {a.get('groupe') or 'sans groupe'}")
+        L += [f"## {t['id']} · {t['role']} {t['rang']} · {t['titre']}", '',
+              f"- Tension {t['tension']}, sens {t['sens']} · commission : {t['commission'] or 'aucune (résolution)'}",
+              f"- Objet du vote : {v['objet']} · {v['issue']} · étape {v['etape']} · le {v['date']} · suite {v['suite']} · scrutin {t['scrutin']['numero']} ({t['lienScrutin']})",
+              f"- Auteur : {aut} au dépôt ({a['depot']})", '']
+        L += [f'> {l}' for l in t['lignes']] + ['']
+        for r in sorted(t['raisons'], key=lambda r: r['id']):
+            d = r['depute']
+            L += [f"- **{r['id']}** · {r['cote']} · pôle {r['pole']} ({attendue(r, t['sens'])}) · {d['nom']} ({d['groupe'] or 'sans groupe'}, élision « {d['elision']} ») : {r['texte']}",
+                  f"  - Extrait ({r['source']['date']}, {r['source']['adresse']}) : « {r['source']['extrait']} »"]
+        n = notes.get(t['id']) or {}
+        if n:
+            L += ['', '**Notes et doutes**']
+            for k, val in n.items():
+                L.append(f'- {k} : {val}')
+        L += ['', f"Empreinte : `{t['empreinte']}`", '']
+    with open(sortie_fiches, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(L))
+    C = ['# Contrôles automatiques (FORMAT.md, partie 7)', '',
+         f'Lot écrit : {len(textes)} textes. Table : {len(table["cases"])} cases.', '',
+         '## Bloquants', ''] + ([f'- {p}' for p in pb] or ['- aucun']) + ['', '## À confirmer par Contenu', ''] + [f'- {c}' for c in conf]
+    with open(sortie_controles, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(C) + '\n')
+    print(f'{len(textes)} textes ; {len(pb)} bloquants ; {len(conf)} à confirmer')
+    for p in pb:
+        print('  BLOQUANT', p)
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:6])

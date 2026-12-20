@@ -19,22 +19,22 @@
 
 **Ce qui vient après, à l'étape 3** : le portrait et ses curseurs, l'écran d'un proche, les tempéraments, les badges rares, les titres passés. Aussi la pause d'un cercle, quitter un cercle et un texte corrigé après coup.
 
-**Durée : 4 à 5 semaines, peut-être 6, puis la relecture d'Apple.** Le plan disait 3 à 4 semaines. Le détail des travaux donne un chemin le plus long de 17 à 27 jours ouvrés, avant les fêtes et les feux verts. La relecture d'Apple prend en général un à deux jours (de mémoire), davantage si Apple demande des corrections. Notre confiance est moyenne à basse : ce n'est pas un engagement. Quatre choses peuvent faire glisser :
+**Durée : 4 à 6 semaines, puis la relecture d'Apple** (un à deux jours en général, de mémoire ; davantage si Apple demande des corrections). Le plan disait 3 à 4 semaines : le détail des travaux en demande plus. Notre confiance est moyenne à basse : ce n'est pas un engagement. Quatre choses peuvent faire glisser :
 - la réponse d'Apple pour la clé qui fabrique l'application (délai inconnu, voir le point 1 ci-dessous) ;
 - les fêtes ;
 - vos feux verts de la veille et vos « on continue » (D-020) ;
 - les limites d'utilisation des sessions d'agents.
 
-**Ce que vous faites** (environ 4 heures sur toute l'étape, plus 20 minutes de jeu à chaque point d'étape) :
-1. **D'abord, finir les gestes de l'étape 1.** Le dépôt n'a pas encore l'adresse de l'hébergeur : Scalingo n'est donc probablement pas ouvert. Et sans cette adresse, l'application ne se fabrique pas pour TestFlight : aucune version n'est encore arrivée sur votre iPhone. Le guide reste `pas-a-pas-etape1.md`. **Le plus urgent est la partie Apple (35 minutes)** : vous y demandez l'accès à la clé qui fabrique l'application, et Apple répond sans délai connu. Sans cette clé, rien ne part sur votre iPhone.
+**Ce que vous faites** (environ 4 heures sur toute l'étape, gestes de l'étape 1 compris, plus 20 minutes de jeu à chaque point d'étape) :
+1. **D'abord, finir les gestes de l'étape 1** (guide `pas-a-pas-etape1.md`). D'après le dépôt, l'hébergeur n'est probablement pas encore ouvert, et aucune version n'est arrivée sur votre iPhone. **Le plus urgent est la partie Apple (environ 40 minutes)** : vous y demandez un accès qu'Apple accorde sans délai connu. Sans lui, rien ne part sur votre iPhone.
 2. Régler la connexion Google (environ 30 minutes, guidé).
 3. Cocher une case de plus chez Apple, pour qu'un lien d'invitation ouvre l'application (5 minutes, guidé).
 4. Régler chez l'hébergeur votre nom et votre adresse de contact. Ils paraissent dans « Qui, durée, droits », qu'Apple lira (10 minutes).
 5. Donner votre feu vert écrit la veille de chaque mise en ligne (D-043, D-054). Comptez deux ou trois feux verts par semaine (estimation).
-6. Jouer sur votre iPhone, à chaque point d'étape, dans un cercle de proches inventés : le même genre de cercle que celui du relecteur d'Apple. C'est un arbitrage de l'équipe : il étend une de vos décisions (D-065, point 3) et fait dès l'étape 2 le choix que D-068 plaçait à l'étape 4 (votre compte de l'étape 1 sera effacé). Vous le ratifierez, ou non, au prochain point d'étape (partie 4.2, travail 2-10).
+6. Jouer sur votre iPhone, à chaque point d'étape, dans un cercle de proches inventés, du même genre que celui du relecteur d'Apple. L'équipe a fait pour cela deux choix qui touchent vos décisions (D-065, D-068) ; elle vous les présentera pour confirmation avant que vous commenciez à y jouer.
 7. À la fin, remplir le formulaire d'Apple avec nos textes, puis l'envoyer (20 minutes).
 
-**Ce que ça coûte : rien de plus que ce que vous avez accepté.** L'hébergeur est gratuit 30 jours, puis coûte environ 26 € par mois (D-069). La fin de l'essai gratuit vous sera présentée au moins une semaine avant (D-055, D-063). Le domaine elenchos.fr n'est pas nécessaire à cette étape (D-060, point 2). Le reste est gratuit : TestFlight, la fabrication de l'application, les messages de 18h.
+**Ce que ça coûte : rien de plus que ce que vous avez accepté.** L'hébergeur est gratuit 30 jours, puis coûte environ 26 € par mois (D-069). La fin de l'essai gratuit vous sera présentée au moins une semaine avant (D-055, D-063). Le domaine elenchos.fr n'est pas nécessaire à cette étape (D-060, point 2), sauf si vous retenez la voie rapide : il s'achète alors à la fin de l'étape (environ 6 €, présenté avant). Le reste est gratuit : TestFlight, la fabrication de l'application, les messages de 18h.
 
 **Ce que seul votre iPhone peut prouver** : la partie 7 en donne la liste. Par exemple : qu'un lien d'invitation ouvre bien l'application, que la connexion Google marche dans l'application, que le message de 18h arrive.
 
@@ -101,7 +101,7 @@ Le plan lancé par D-064 donne à l'étape 2 : le défi, la carte, le compte, ju
 | 2-12 | Vérification d'ensemble, puis l'envoi à Apple | tous | 4 | tout | 3 à 5 |
 | | **Total** | | | | **45 à 62** |
 
-**Au calendrier : 4 à 5 semaines, peut-être 6**, avec trois ou quatre travaux menés en même temps. Le chemin le plus long passe par le socle, le plus long travail de chaque vague, l'assemblage, le message de 18h et la vérification : 17 à 27 jours ouvrés. Les points d'étape, vos feux verts, les fêtes et les limites d'utilisation s'y ajoutent.
+**Au calendrier : 4 à 6 semaines**, avec trois ou quatre travaux menés en même temps. Le chemin le plus long passe par le socle, le plus long travail de chaque vague, l'assemblage, le message de 18h et la vérification : 19 à 29 jours ouvrés. Les points d'étape, vos feux verts, les fêtes et les limites d'utilisation s'y ajoutent.
 
 ### 4.2 Le détail
 
@@ -210,7 +210,7 @@ Le plan lancé par D-064 donne à l'étape 2 : le défi, la carte, le compte, ju
 **2-10 · Pages web, liens d'invitation, cercle de démonstration** (BE, FE et GD ; 4 à 5 jours ; dépend de 2-2, 2-4, 2-11)
 - *Navigations* : `GET /` (N1) ; `GET /confidentialite` (N6 publié) ; `GET /invitation` (sur iPhone sans l'application, les trois gestes de TestFlight ; ailleurs, N2) ; `GET /.well-known/apple-app-site-association` ; `POST /api/compteur`.
 - *Le cercle de démonstration* (CONTRAT 2.16) : la marque en base (migration 0006, proposé) ; l'outil du lien de relecture, geste du porteur ; le module qui fait répondre les membres inventés avant 17h ; leur exclusion des mesures ; aucune invitation n'en part.
-- *Deux arbitrages de l'équipe* (Game design, avec Back-end ; renversables). Ils entrent au journal sous « Arbitré par l'équipe », et vous les ratifiez, ou non, au point d'étape suivant (en-tête de `docs/decisions.md`). Ce qui suit est appliqué en attendant.
+- *Deux arbitrages de l'équipe* (Game design, avec Back-end ; renversables). Ils entrent au journal sous « Arbitré par l'équipe », et vous les ratifiez, ou non, avant la vague 2 (en-tête de `docs/decisions.md`). Ce qui suit est appliqué en attendant.
   - **A. Un cercle de démonstration naît avec ses réponses au texte de la veille.** Le relecteur d'Apple trouve ainsi une manche à deviner dès son premier jour, au lieu de « Rien à deviner pour l'instant ». C'est la situation d'un nouveau venu dans un cercle qui joue déjà (D-039). Condition : **les membres inventés sont enregistrés comme présents avant la fermeture de ce texte** ; sinon D-052 (point 1) les retirerait des visages proposés, D-065 (point 4) de l'avis du cercle, et la manche serait vide. Aucune décision du porteur n'est modifiée. Textes touchés : CONTRAT 2.16, DECISIONS-TECHNIQUES 1.16, P-19 a et la ligne « Cercle de démonstration » de la carte des données (`docs/etape-6/donnees.md`).
   - **B. Le porteur joue l'étape 2 dans un cercle de démonstration.** C'est la seule façon de jouer en ligne avec des proches inventés : l'outil des joueurs inventés refuse de tourner en ligne (P-19). Le plan lancé par D-064 demande bien de jouer « avec des proches inventés » à l'étape 2. **Étend D-065 (point 3)**, ratifiée par D-069, au-delà du seul relecteur. Comment :
     1. *Deux comptes, l'un après l'autre.* D'abord votre compte de l'étape 1 (D-068), qui sert aux trois soirs du message (vague 1). Il entre ensuite dans un cercle de démonstration par le lien de relecture, comme un joueur inscrit qui relève un défi (règle 15). La carte s'affiche avant votre première réponse, puisque ce compte n'a pas d'accord (CONTRAT 2.5). Vous jouez la journée, la révélation et le dimanche pendant les vagues 2 et 3.
@@ -243,7 +243,7 @@ Le plan lancé par D-064 donne à l'étape 2 : le défi, la carte, le compte, ju
 
 ## 5. L'ordre : quatre vagues
 
-*Jours ouvrés depuis le début de l'étape, au milieu de la fourchette de 17 à 27 jours. À la fin de chaque vague, un point d'étape : rien de nouveau ne démarre avant votre « on continue » (D-020).*
+*Jours ouvrés depuis le début de l'étape, au milieu de la fourchette de 19 à 29 jours ; indicatif. À la fin de chaque vague, un point d'étape : rien de nouveau ne démarre avant votre « on continue » (D-020).*
 
 | Vague | Jours | Travaux de l'équipe | En même temps |
 |---|---|---|---|
@@ -316,16 +316,16 @@ Nos tests tournent dans Chromium, dans WebKit et dans le simulateur d'iPhone. Ce
 | 2-17 | **Moi, réduit** : la barre « Ton portrait se dessine » et les huit curseurs encore flous, le même dessin que le bilan d'entrée (1.7), tenu à jour ; l'entrée des Réglages | La barre est dans le jeu validé (D-026, D-038) et vous l'avez voulue dans le test (D-058, point 2) ; le bouton « Voir mon portrait » de 2.5 y mène | 1 à 1,5 |
 | 2-18 | **Prêt pour les amis** : le domaine et la voie e-mail (D-035, D-057 point 3) ; l'adresse du serveur et les liens passés sur le domaine, puis une nouvelle fabrication ; « Qui, durée, droits » avec votre nom et votre contact ; la base vidée de ce qui était inventé, sauf le cercle du relecteur ; votre compte de démonstration effacé, puis votre compte de créateur ouvert par un lien de créateur (2-10, arbitrage B ; D-068) ; la demi-page « si les données fuient » ; un essai de restauration de la base, fait par vous (environ 30 minutes) ; la passe complète de lisibilité sur les écrans de l'étape | Tout ce que le plan mettait à l'étape 4 et qui doit précéder le premier ami | 2 à 3, plus environ 1 h 30 pour vous |
 
-**En tout : 8 à 12 jours de travail de plus, soit environ une semaine au calendrier.** Le domaine s'achète alors juste avant l'envoi à Apple, qui précède de peu les premiers joueurs : D-060 (point 2) tient, mais le domaine est acheté avant le verdict d'Apple. Si Apple refuse, ces 6 € environ sont dépensés pour rien. Cela vous sera dit au moment de l'achat, avec le prix (D-063).
+**En tout : 8 à 13 jours de travail de plus, soit environ une semaine au calendrier.** Le domaine s'achète alors juste avant l'envoi à Apple, qui précède de peu les premiers joueurs : D-060 (point 2) tient, mais le domaine est acheté avant le verdict d'Apple. Si Apple refuse, ces 6 € environ sont dépensés pour rien. Cela vous sera dit au moment de l'achat, avec le prix (D-063).
 
 **Le lot de textes** : au moins 34 textes vérifiés avant le premier ami (3 d'entrée, 28 jours, 3 de réserve), puis Contenu continue pendant le test, avec toujours trois semaines d'avance au moins (proposé). Le lot s'allonge sans toucher aux textes déjà ouverts (C30).
 
-**Ce qui arrive ensuite par mises à jour**, au plus tard à la quatrième semaine du test (proposé) : le portrait complet (4.1, 5.11), les barres et les tempéraments du Cercle, l'écran d'un proche et ses surprises (4.3), Le Pas de Côté, les tempéraments, les titres passés (5.5), Mes titres (5.2), l'Historique (5.3), et le cercle inventé « vieux de trois mois » pour votre vérification.
+**Ce qui arrive ensuite par mises à jour**, au plus tard à la quatrième semaine du test (proposé) : le portrait complet (4.1, 5.11), les barres et les tempéraments du Cercle, l'écran d'un proche et ses surprises (4.3), Le Pas de Côté, les tempéraments, les titres passés (5.5), Mes titres (5.2), l'Historique (5.3), et votre vérification du portrait avant chaque mise à jour. Comment vous la faites alors que vos amis jouent n'est pas tranché : un nouveau cercle de démonstration demanderait d'étendre encore l'arbitrage B (Game design et Back-end, avant la première mise à jour).
 
 ## 10. Décisions antérieures touchées
 
 - **Une décision du porteur est étendue, par un arbitrage de l'équipe à ratifier : D-065 (point 3), ratifiée par D-069.** Le reste applique D-062, le plan lancé par D-064, D-069 (point 3) et D-070.
-- **Deux arbitrages de l'équipe, renversables** (2-10). Ils entrent au journal sous « Arbitré par l'équipe » et se ratifient au point d'étape suivant (en-tête de `docs/decisions.md`) :
+- **Deux arbitrages de l'équipe, renversables** (2-10). Ils entrent au journal sous « Arbitré par l'équipe » et se ratifient avant la vague 2 (en-tête de `docs/decisions.md`) :
   - **A** : un cercle de démonstration naît avec ses réponses au texte de la veille, ses membres présents avant la fermeture de ce texte (D-052 point 1, D-065 point 4). Aucune décision du porteur modifiée ; précise CONTRAT 2.16, DECISIONS-TECHNIQUES 1.16, P-19 a et la carte des données ;
   - **B** : vous jouez l'étape 2 dans un cercle de démonstration, avec deux comptes successifs. **Étend D-065 (point 3)**, et avec elle l'exception à D-006 (arbitrage 3) et à P-29, toujours sans aucune donnée réelle d'un autre. **Fait à l'étape 2 le choix que D-068 plaçait à l'étape 4** : votre compte de l'étape 1 est effacé. Textes à mettre à jour après ratification : 2-10, point 6.
 - **Un écart avec le plan** : « Avant l'étape 2, UX réécrit les écrans d'entrée, et Contenu confirme le lot de textes » (`plan-jeu-entier.md`). Ici, UX et Contenu travaillent pendant les vagues 0 et 1, et non avant l'étape 2 comme l'écrivait le plan.
@@ -340,6 +340,7 @@ Nos tests tournent dans Chromium, dans WebKit et dans le simulateur d'iPhone. Ce
 
 ## 11. Limites et doutes
 
+- **Quels textes sont joués en ligne avant vos amis n'est pas tranché.** En ligne, le serveur n'accepte qu'un lot final (C31) : vous, puis le relecteur d'Apple, joueriez donc les vrais textes avant vos amis. Trois voies, à trancher par Contenu, Game design et Back-end avant la vague 2 : (a) un petit lot à part pour l'étape 2 et les cercles de démonstration, par exemple les textes des deux essais, que vous avez déjà joués (hypothèse, à confirmer par Contenu) ; (b) le calendrier repart de zéro à l'arrivée de vos amis, et vous rejouez des textes déjà vus ; (c) le calendrier continue, et le lot s'allonge d'autant. Tant que ce n'est pas tranché, l'arbitrage B n'est pas présenté à ratification.
 - **Les durées sont des estimations**, sans mesure sur un travail de cette taille. Les écrans et le serveur du jeu entier n'ont jamais été construits ; les premiers morceaux natifs non plus.
 - **L'accès d'Apple à la clé de fabrication** est l'inconnu le plus lourd : délai inconnu, au cas par cas. Le premier repli (signature à la main, une dizaine de gestes gratuits pour vous) demande de changer le workflow (DECISIONS-TECHNIQUES 1.15).
 - **Google peut refuser l'adresse gratuite de l'hébergeur** (D-054, point 2). La voie Google attendrait alors le domaine, et la question vous reviendrait avant tout achat.
