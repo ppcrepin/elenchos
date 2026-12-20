@@ -1,0 +1,376 @@
+// Les écrans des cercles, de l'invitation, de l'annonce et du miroir (travail 2-4 ; public/ecrans/cercles.js), dans
+// Chromium, avec un répondeur à la place du serveur : Le Cercle de l'étape 2 (4.2, 1.15, 5.13) aux deux tailles et
+// dans les trois palettes ; la feuille « Tes cercles » (5.6) ; nommer un cercle (5.1) puis Inviter (1.14), avec la
+// feuille de partage ; l'annonce d'arrivée (1.10), puis le miroir jusqu'au bilan (1.11). Chaque écran passe les
+// vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque bouton, aucun « % ») ;
+// rien ne part ailleurs que vers le serveur ; les mots sont ceux de textes/.
+
+import assert from 'node:assert/strict';
+import { after, describe, test } from 'node:test';
+import type { AnnonceArrivee, Cercle, EcranInviter, Etat, MesCercles, Miroir, MiroirRevele } from '../../src/contrat.ts';
+import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
+
+after(fermerLesNavigateurs);
+
+const etat = (e: Partial<Etat>): Etat => ({
+  session: 'compte', parcours: { etape: 'jeu' }, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
+  voies: { apple: true, google: false, email: false }, message: { disponible: true }, ...e,
+});
+const FAMILLE = { id: 'c-famille', nom: 'Famille' };
+const AMIS = { id: 'c-amis', nom: 'Amis' };
+const v = (id: string, pseudo: string, rond: string) => ({ id, pseudo, rond });
+const THOMAS = v('m-thomas', 'Thomas', 'T');
+const MARIE = v('m-marie', 'Marie', 'M');
+const HUGO = v('m-hugo', 'Hugo', 'H');
+
+const cercleDe = (membres: Cercle['membres'], o: Partial<Cercle> = {}): Cercle => ({
+  cercle: FAMILLE, membres, surpriseSemaine: null, barres: [], lance: membres.length >= 3, complet: false,
+  bandeau: membres.length < 3 ? 'cercle_incomplet' : null, titresPasses: false, ...o,
+});
+const inviterDe = (o: Partial<EcranInviter> = {}): EcranInviter => ({
+  cercle: FAMILLE, accord: { version: '1', phrase: 'Tu envoies tes 3\u00a0réponses à la personne que tu invites. Ce lien est pour elle seule.' },
+  liensEnvoyes: 0, lance: false, complet: false, ...o,
+});
+
+/** Un serveur joué par le test : ce qu'il répond à chaque route, et ce qu'il a reçu (route et corps). */
+function serveur(o: {
+  etat: Etat; cercles?: MesCercles; voir?: Record<string, Cercle>; inviter?: EcranInviter[]; miroirs?: Miroir[];
+  reveles?: MiroirRevele[]; apresCreation?: Etat; apresVu?: Etat;
+}) {
+  const recus: { route: string; corps: unknown }[] = [];
+  let e = o.etat;
+  let inviter = 0;
+  let miroir = 0;
+  let revele = 0;
+  const repondre = (d: Demande) => {
+    recus.push({ route: d.route, corps: d.corps });
+    const corps = (d.corps ?? {}) as Record<string, unknown>;
+    switch (d.route) {
+      case 'GET /api/etat': return enveloppe(e);
+      case 'GET /api/cercles': return o.cercles ? enveloppe(o.cercles) : erreur('introuvable', 404);
+      case 'POST /api/cercle/voir': {
+        const c = o.voir?.[String(corps.cercle)];
+        return c ? enveloppe(c) : erreur('introuvable', 404);
+      }
+      case 'POST /api/inviter/voir': {
+        const i = o.inviter?.[Math.min(inviter, (o.inviter?.length ?? 1) - 1)];
+        return i ? enveloppe(i) : erreur('introuvable', 404);
+      }
+      case 'POST /api/inviter': inviter += 1; return enveloppe({ lien: `http://localhost:8099/invitation#lien=${'L'.repeat(42)}${inviter}` });
+      case 'POST /api/cercle':
+        if (String(corps.nom).includes('@')) return erreur('nom_invalide', 422);
+        if (o.apresCreation) e = o.apresCreation;
+        return enveloppe({ cercle: { id: 'c-neuf', nom: String(corps.nom).trim() } });
+      case 'GET /api/miroir': {
+        const m = o.miroirs?.[miroir];
+        return m ? enveloppe(m) : erreur('rien_a_deviner', 409);
+      }
+      case 'POST /api/miroir/parier': {
+        const r = o.reveles?.[revele];
+        if (!r) return erreur('etape_incorrecte', 409);
+        revele += 1;
+        miroir += 1;
+        return enveloppe(r);
+      }
+      case 'POST /api/vu':
+        if (corps.objet === 'annonces' && o.apresVu) e = o.apresVu;
+        return enveloppe({ note: true });
+      case 'POST /api/geste': return enveloppe({ note: true });
+      default: return erreur('introuvable', 404);
+    }
+  };
+  return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps) };
+}
+
+const texte = async (page: import('playwright-core').Page) => (await page.locator('#application').innerText()).replace(/\s+/g, ' ');
+
+describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
+  const lance = cercleDe([
+    { visage: THOMAS, moi: true, distinctions: [] },
+    { visage: MARIE, moi: false, distinctions: ['devin'] },
+    { visage: HUGO, moi: false, distinctions: ['mystere', 'pas_de_cote'] },
+  ], { bandeau: 'cercle_lance', surpriseSemaine: { id: 'T05', titre: 'Permis de conduire dès 17 ans' } });
+
+  for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
+    for (const theme of ['clair', 'sombre', 'soir'] as Theme[]) {
+      test(`le cercle lancé, ${taille}, ${theme} : visages, titres, surprise, le bandeau noté vu une fois`, async () => {
+        const srv = serveur({ etat: etat({}), cercles: { cercles: [FAMILLE, AMIS], peutCreer: true }, voir: { [FAMILLE.id]: lance } });
+        const o = await ouvrirPage({ taille, theme, pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+        try {
+          await attendreEcran(o.page, 'aujourdhui');
+          await o.page.getByRole('button', { name: 'Le Cercle' }).click();
+          await o.page.waitForSelector('section[data-ecran="cercle"] .faces');
+          assert.deepEqual(await verifierEcran(o.page), []);
+          const tout = await texte(o.page);
+          for (const mot of ['Famille', 'Vous êtes trois : le cercle est lancé.', 'Thomas', 'Marie', 'Le Devin', 'Hugo', 'Le Mystère',
+            'Le Pas de Côté', 'Surprise de la semaine :', 'Permis de conduire dès 17 ans', '+ Inviter']) {
+            assert.ok(tout.includes(mot.replace(/ /g, ' ')) || tout.includes(mot), `${mot} dans « ${tout} »`);
+          }
+          // L'ordre d'arrivée, un titre par ligne (E10).
+          assert.deepEqual(await o.page.locator('.faces .face .nom').allInnerTexts(), ['Thomas', 'Marie', 'Hugo']);
+          assert.deepEqual(await o.page.locator('.faces .face').nth(2).locator('.cap').allInnerTexts(), ['Le Mystère', 'Le Pas de Côté']);
+          assert.equal(await o.page.getByRole('button', { name: 'Inviter', exact: true }).isVisible(), true);
+          assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'cercle_lance', cercle: FAMILLE.id }]);
+          assert.deepEqual(srv.corpsDe('POST /api/geste'), [{ geste: 'cercle_pendant_deviner' }]);
+          assert.deepEqual(o.refusees, []);
+          assert.deepEqual(o.erreurs, []);
+        } finally {
+          await o.fermer();
+        }
+      });
+    }
+  }
+
+  test('à deux membres (5.13) : le bandeau, une place libre, « Inviter » ; son propre visage ouvre Moi', async () => {
+    const deux = cercleDe([{ visage: THOMAS, moi: true, distinctions: [] }, { visage: MARIE, moi: false, distinctions: [] }]);
+    const srv = serveur({ etat: etat({}), cercles: { cercles: [FAMILLE], peutCreer: true }, voir: { [FAMILLE.id]: deux } });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'aujourdhui');
+      await o.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await o.page.waitForSelector('section[data-ecran="cercle"] .banner');
+      assert.equal(await o.page.locator('.banner').innerText(), 'Il faut trois joueurs pour deviner.');
+      assert.equal(await o.page.locator('.faces > .face').count(), 3, 'deux visages et une place libre');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.deepEqual(srv.corpsDe('POST /api/vu'), [], 'rien à noter vu');
+      await o.page.getByRole('button', { name: 'Thomas' }).click();
+      await attendreEcran(o.page, 'moi');
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('« Tes cercles » (5.6) : changer de cercle ; « + Créer un cercle » mène à 5.1, grisé à trois cercles', async () => {
+    const amis = cercleDe([{ visage: v('m-lea', 'Léa', 'L'), moi: false, distinctions: [] }, { visage: v('m-moi', 'Thomas', 'T'), moi: true, distinctions: [] }],
+      { cercle: AMIS });
+    const srv = serveur({
+      etat: etat({}), cercles: { cercles: [FAMILLE, AMIS], peutCreer: true },
+      voir: { [FAMILLE.id]: cercleDe([{ visage: THOMAS, moi: true, distinctions: [] }]), [AMIS.id]: amis },
+    });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'aujourdhui');
+      await o.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await o.page.waitForSelector('section[data-ecran="cercle"] .faces');
+      await o.page.getByRole('button', { name: 'Famille' }).click();
+      await o.page.waitForSelector('.feuille');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.deepEqual(await o.page.locator('.feuille .opt').allInnerTexts(), ['Famille', 'Amis']);
+      assert.equal(await o.page.locator('.feuille .opt[aria-pressed="true"]').innerText(), 'Famille');
+      await o.page.locator('.feuille .opt', { hasText: 'Amis' }).click();
+      await o.page.waitForFunction(() => document.querySelector('.hd-titre')?.textContent?.includes('Amis'));
+      assert.deepEqual(srv.corpsDe('POST /api/cercle/voir').at(-1), { cercle: AMIS.id });
+      await o.page.getByRole('button', { name: 'Amis' }).click();
+      await o.page.getByRole('button', { name: '+ Créer un cercle' }).click();
+      await attendreEcran(o.page, 'nommer_cercle');
+      assert.equal(await o.page.locator('h1').innerText(), 'Nomme ton cercle');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      await o.page.getByRole('button', { name: '← Retour' }).click();
+      await attendreEcran(o.page, 'cercle');
+    } finally {
+      await o.fermer();
+    }
+    const plein = serveur({ etat: etat({}), cercles: { cercles: [FAMILLE, AMIS, { id: 'c3', nom: 'Club' }], peutCreer: false },
+      voir: { [FAMILLE.id]: cercleDe([{ visage: THOMAS, moi: true, distinctions: [] }]) } });
+    const o2 = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: plein.repondre });
+    try {
+      await attendreEcran(o2.page, 'aujourdhui');
+      await o2.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await o2.page.waitForSelector('section[data-ecran="cercle"] .faces');
+      await o2.page.getByRole('button', { name: 'Famille' }).click();
+      assert.equal(await o2.page.getByRole('button', { name: '+ Créer un cercle' }).getAttribute('aria-disabled'), 'true');
+      assert.ok((await texte(o2.page)).includes('Trois cercles au plus.'));
+    } finally {
+      await o2.fermer();
+    }
+  });
+
+  test('le serveur ne sert pas encore Le Cercle : l’écran provisoire, sans erreur', async () => {
+    const srv = serveur({ etat: etat({}) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'aujourdhui');
+      await o.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await o.page.waitForFunction(() => document.querySelector('section[data-ecran="cercle"] h1')?.textContent === 'La connexion a marché');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('nommer un cercle (5.1), puis Inviter (1.14)', () => {
+  test('5.1 : le bouton attend un nom ; un nom refusé le dit ; créé, Inviter s’ouvre, puis la feuille de partage', async () => {
+    const srv = serveur({
+      etat: etat({ parcours: { etape: 'nommer_cercle', premierCercle: true } }), apresCreation: etat({}),
+      cercles: { cercles: [{ id: 'c-neuf', nom: 'Les Martin' }], peutCreer: true },
+      inviter: [inviterDe({ cercle: { id: 'c-neuf', nom: 'Les Martin' } }), inviterDe({ cercle: { id: 'c-neuf', nom: 'Les Martin' }, liensEnvoyes: 1 })],
+    });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'nommer_cercle');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      const creer = o.page.getByRole('button', { name: 'Créer le cercle' });
+      assert.equal(await creer.getAttribute('aria-disabled'), 'true');
+      await o.page.getByLabel('Nom du cercle').fill('a@b');
+      assert.equal(await creer.getAttribute('aria-disabled'), 'false');
+      await creer.click();
+      await o.page.waitForFunction(() => (document.querySelector('.avis-ligne')?.textContent ?? '') !== '');
+      assert.deepEqual(srv.corpsDe('POST /api/cercle'), [{ nom: 'a@b' }]);
+      await o.page.getByLabel('Nom du cercle').fill('Les Martin');
+      // La feuille de partage de l'iPhone (Web Share de WebKit) : notée, sans rien envoyer.
+      await o.page.evaluate(() => {
+        const g = globalThis as unknown as { __partages: unknown[] };
+        g.__partages = [];
+        Object.defineProperty(navigator, 'share', { configurable: true, value: async (d: unknown) => { g.__partages.push(d); } });
+      });
+      await creer.click();
+      await attendreEcran(o.page, 'inviter');
+      await o.page.waitForSelector('section[data-ecran="inviter"] b');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      const tout = await texte(o.page);
+      for (const mot of ['Invite un proche', 'Il faut être trois pour lancer le cercle.', 'Tu crois me connaître',
+        'Tu envoies tes 3 réponses à la personne que tu invites. Ce lien est pour elle seule.', 'Chaque lien ne sert qu’une fois.',
+        'Elenchos se joue seulement sur iPhone']) {
+        assert.ok(tout.replace(/[\u00a0\u202f]/g, ' ').includes(mot), `${mot} dans « ${tout} »`);
+      }
+      await o.page.getByRole('button', { name: 'Envoyer une invitation' }).click();
+      await o.page.getByRole('button', { name: 'Envoyer une autre invitation' }).waitFor();
+      assert.deepEqual(srv.corpsDe('POST /api/inviter'), [{ cercle: 'c-neuf', accordVersion: '1' }]);
+      const partages = await o.page.evaluate(() => (globalThis as unknown as { __partages: { text: string }[] }).__partages);
+      assert.equal(partages.length, 1);
+      assert.match(partages[0]?.text ?? '', /^Tu crois me connaître.* 2 minutes\. http:\/\/localhost:8099\/invitation#lien=L+1$/);
+      assert.ok((await texte(o.page)).includes('Liens envoyés'));
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('un partage annulé garde le lien : le toucher suivant n’en crée pas un second ; « Retour » ramène d’où l’on vient', async () => {
+    const srv = serveur({
+      etat: etat({}), cercles: { cercles: [FAMILLE], peutCreer: true },
+      voir: { [FAMILLE.id]: cercleDe([{ visage: THOMAS, moi: true, distinctions: [] }]) }, inviter: [inviterDe()],
+    });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'aujourdhui');
+      await o.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await o.page.waitForSelector('section[data-ecran="cercle"] .faces');
+      await o.page.evaluate(() => {
+        const g = globalThis as unknown as { __partages: number };
+        g.__partages = 0;
+        Object.defineProperty(navigator, 'share', { configurable: true, value: async () => { g.__partages += 1; throw new DOMException('annulé', 'AbortError'); } });
+      });
+      await o.page.getByRole('button', { name: 'Inviter', exact: true }).click();
+      await attendreEcran(o.page, 'inviter');
+      await o.page.waitForSelector('section[data-ecran="inviter"] b');
+      const envoyer = o.page.getByRole('button', { name: 'Envoyer une invitation' });
+      await envoyer.click();
+      await o.page.waitForFunction(() => (globalThis as unknown as { __partages: number }).__partages === 1);
+      await o.page.waitForFunction(() => document.querySelector('.btn1')?.getAttribute('aria-disabled') !== 'true');
+      await envoyer.click();
+      await o.page.waitForFunction(() => (globalThis as unknown as { __partages: number }).__partages === 2);
+      assert.equal(srv.corpsDe('POST /api/inviter').length, 1, 'un seul lien créé');
+      await o.page.getByRole('button', { name: '← Retour' }).click();
+      await attendreEcran(o.page, 'cercle');
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('l’annonce d’arrivée (1.10) et le miroir (1.11)', () => {
+  const annonceMarie: AnnonceArrivee = {
+    cercle: FAMILLE, visage: MARIE, texte: 'Marie a trouvé 2\u00a0de tes 3\u00a0réponses. À ton tour de deviner Marie.', aDeviner: true,
+  };
+  const textes = [{ id: 'T03', titre: 'Portable interdit au collège et au lycée' }, { id: 'T01', titre: 'Magasins ouverts le dimanche' },
+    { id: 'T02', titre: 'Deux mois de congé pour les pères' }];
+  const miroirs: Miroir[] = [
+    ...textes.map((x, i): Miroir => ({ etat: 'texte', cercle: FAMILLE, invite: MARIE, rang: (i + 1) as 1 | 2 | 3, texte: x })),
+    { etat: 'bilan', cercle: FAMILLE, autre: MARIE, forme: 'score', trouves: 2, surprises: 1 },
+  ];
+  const reveles: MiroirRevele[] = [
+    { rang: 1, pari: { position: 2, verdict: 'juste' }, reponseInvite: { position: 1, raison: { rang: 2, texte: 'C’est aux familles de décider.' } } },
+    { rang: 2, pari: { position: 4, verdict: 'faux' }, reponseInvite: { position: 3, raison: 'aucune' } },
+    { rang: 3, pari: { position: 5, verdict: 'juste' }, reponseInvite: { position: 4, raison: { rang: 1, texte: 'Un argument.' } } },
+  ];
+
+  for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
+    test(`le miroir de bout en bout, ${taille} : trois paris, la réponse de Marie seulement, le bilan, puis Le Cercle`, async () => {
+      const srv = serveur({
+        etat: etat({ annonces: [annonceMarie] }), apresVu: etat({}), miroirs, reveles,
+        cercles: { cercles: [FAMILLE], peutCreer: true }, voir: { [FAMILLE.id]: cercleDe([{ visage: THOMAS, moi: true, distinctions: [] }, { visage: MARIE, moi: false, distinctions: [] }]) },
+      });
+      const o = await ouvrirPage({ taille, pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+      try {
+        await attendreEcran(o.page, 'miroir');
+        assert.deepEqual(await verifierEcran(o.page), []);
+        let tout = (await texte(o.page)).replace(/[\u00a0\u202f]/g, ' ');
+        for (const mot of ['Marie a trouvé 2 de tes 3 réponses. À ton tour de deviner Marie.', 'Les réponses de Marie · Texte 1 sur 3',
+          'Et Marie ? Sa réponse ?', 'Portable interdit au collège et au lycée']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
+        const voir = o.page.getByRole('button', { name: 'Voir sa réponse' });
+        assert.equal(await voir.getAttribute('aria-disabled'), 'true', 'rien sans un pari');
+        for (const [i, pari] of [[0, 'Défavorable'], [1, 'Favorable'], [2, 'Très favorable']] as const) {
+          await o.page.getByRole('button', { name: pari, exact: true }).click();
+          await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+          await attendreEcran(o.page, 'miroir_revele');
+          assert.deepEqual(await verifierEcran(o.page), []);
+          tout = (await texte(o.page)).replace(/[\u00a0\u202f]/g, ' ');
+          if (i === 0) {
+            for (const mot of ['Tu connais ton monde.', 'Ton pari : Défavorable.', 'Marie : Très défavorable', '« C’est aux familles de décider. »']) {
+              assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
+            }
+          }
+          if (i === 1) assert.ok(tout.includes('Ça alors !') && tout.includes('aucune des quatre raisons'), tout);
+          await o.page.getByRole('button', { name: i < 2 ? 'Texte suivant' : 'Continuer' }).click();
+          await attendreEcran(o.page, i < 2 ? 'miroir' : 'miroir_bilan');
+        }
+        assert.deepEqual(srv.corpsDe('POST /api/miroir/parier'), [
+          { cercle: FAMILLE.id, texte: 'T03', pari: 2 }, { cercle: FAMILLE.id, texte: 'T01', pari: 4 }, { cercle: FAMILLE.id, texte: 'T02', pari: 5 },
+        ]);
+        assert.deepEqual(await verifierEcran(o.page), []);
+        tout = (await texte(o.page)).replace(/[\u00a0\u202f]/g, ' ');
+        assert.ok(tout.includes('2 sur 3') && tout.includes('Tu as trouvé 2 réponses de Marie sur 3.'), tout);
+        await o.page.getByRole('button', { name: 'Retour au cercle' }).click();
+        await attendreEcran(o.page, 'cercle');
+        assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'annonces', cercle: null }]);
+        assert.equal(await o.page.locator('[aria-current="page"]').innerText(), 'Le Cercle');
+        assert.deepEqual(o.refusees, []);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+
+  test('le bilan en surprises, à un sur trois (E10)', async () => {
+    const srv = serveur({ etat: etat({ annonces: [annonceMarie] }), miroirs: [{ etat: 'bilan', cercle: FAMILLE, autre: MARIE, forme: 'surprises', trouves: 1, surprises: 2 }] });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'miroir_bilan');
+      assert.equal((await o.page.locator('h1').innerText()).replace(/[\u00a0\u202f]/g, ' '), 'Marie a réussi à te surprendre deux fois.');
+      assert.deepEqual(await verifierEcran(o.page), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('une annonce sans miroir (le troisième membre) : le texte, « Continuer », et l’annonce est notée vue', async () => {
+    const hugo: AnnonceArrivee = { cercle: FAMILLE, visage: HUGO, texte: 'Hugo a trouvé 1\u00a0de tes 3\u00a0réponses.', aDeviner: false };
+    const srv = serveur({ etat: etat({ annonces: [hugo] }), apresVu: etat({}) });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'annonce');
+      assert.equal((await o.page.locator('h1').innerText()).replace(/[\u00a0\u202f]/g, ' '), 'Hugo a trouvé 1 de tes 3 réponses.');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.ok(!o.demandes.includes('GET /api/miroir'), 'rien à deviner : le miroir n’est pas demandé');
+      await o.page.getByRole('button', { name: 'Continuer' }).click();
+      await attendreEcran(o.page, 'cercle');
+      assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'annonces', cercle: null }]);
+    } finally {
+      await o.fermer();
+    }
+  });
+});

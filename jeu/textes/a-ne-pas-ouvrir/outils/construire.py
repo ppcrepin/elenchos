@@ -258,7 +258,10 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
     for t in textes:
         for c in controles_texte(t, gp, cm, pb):
             conf.append(f"{t['id']} {c}")
-        if t['vote']['objet'] == 'amendement' and t['titre'].startswith('Supprimer') and t['lignes'][2] != PHRASE_SUPPRESSION:
+        # A.7, point 14 : seulement pour un amendement de suppression d'un article entier ; une fiche qui retire une
+        # partie d'article le dit par sa note « Ligne 3 hors phrase fixe ».
+        if t['vote']['objet'] == 'amendement' and t['titre'].startswith('Supprimer') and t['lignes'][2] != PHRASE_SUPPRESSION \
+                and 'Ligne 3 hors phrase fixe' not in notes.get(t['id'], {}):
             pb.append(f"A.7-14 {t['id']} : phrase fixe de la ligne 3")
     # C4 et C29 sur le lot écrit
     roles = Counter(t['role'] for t in textes)

@@ -4,6 +4,7 @@
 // (../transaction.ts).
 
 import type pg from 'pg';
+import type { EnvoyeurApns } from '../apns.ts';
 import type { Config } from '../config.ts';
 import type { DependancesConnexion } from '../connexion.ts';
 import type { Horloge } from '../horloge.ts';
@@ -12,8 +13,13 @@ import { PasEncoreConstruit } from '../routeur.ts';
 
 export type DependancesRoutes = DependancesConnexion & {
   pools: { jeu: pg.Pool; comptes: pg.Pool; envoi: pg.Pool };
-  config: DependancesConnexion['config'] & Pick<Config, 'apns' | 'protege' | 'local'>;
+  // `cleReponses` et `adressePublique` : ajoutés par 2-4 (le miroir ouvre les réponses d'entrée de l'invité ; le lien
+  // d'invitation porte l'adresse publique).
+  config: DependancesConnexion['config'] & Pick<Config, 'apns' | 'protege' | 'local' | 'cleReponses' | 'adressePublique'>;
   journal: Journal;
+  /** L'envoyeur vers Apple, pour l'annonce d'arrivée (2-4, CONTRAT.md 2.7) ; null ou absent : aucun message ne part
+   *  (pas de clé des messages, ou en local, comme pour le message de 18h : principal.ts). */
+  envoyeur?: EnvoyeurApns | null;
   /** L'horloge du serveur quand on peut la régler (développement local, tests) : elle sert `POST /dev/horloge`. Absente,
    *  la route répond `introuvable`. Jamais en ligne : les routes `/dev/` n'y sont pas montées (dev.ts). */
   horlogeReglable?: Horloge & { regler(d: Date): void };

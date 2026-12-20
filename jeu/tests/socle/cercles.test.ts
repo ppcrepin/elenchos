@@ -1,0 +1,523 @@
+// Les cercles, l'invitation, l'annonce d'arrivée et le miroir (travail 2-4 ; CONTRAT.md, 2.6 et 2.7 ;
+// src/serveur/routes/cercles.ts), sur une base d'essai et par le vrai serveur HTTP :
+// - créer un cercle (5.1, 5.6) : le trio d'entrée du lot dans l'ordre de son rang, le rond, trois cercles au plus, un
+//   renvoi qui ne crée pas de doublon, les noms refusés ;
+// - Le Cercle (4.2, 1.15, 5.13) : les visages par ordre d'arrivée, les titres de la semaine et la surprise, rien
+//   d'annoncé plus tard, les bandeaux une fois, lancé à trois, complet à dix ;
+// - inviter (1.14) : la phrase d'accord avec sa version (P-35), le lien après « # » et son seul hachage en base (P-29),
+//   7 jours, les liens encore valables ;
+// - l'annonce d'arrivée (1.10) : au deuxième et au troisième membre, jamais au quatrième, à l'invitant, avec le score à
+//   l'écran et sans lui dans le message (D-006, D-011, D-061) ; le message coupé, l'abonnement qu'Apple refuse ;
+// - le miroir (1.11) : le créateur devine son premier invité, texte par texte, jugé sur le côté (D-011), le bilan
+//   (E10), non conservé (D-006) : il part avec le score, à la lecture de l'annonce, au départ de l'invité, au ménage ;
+// - la journée : « Il faut trois joueurs pour deviner. », « Tu as rejoint {nom}. » une fois ;
+// - la ligne rouge du cloisonnement : pour chaque route, un membre d'un autre cercle ne reçoit rien, et le traceur d'un
+//   cercle n'apparaît dans aucune réponse faite à un autre ; les lectures ne changent rien ; listes fermées.
+
+import assert from 'node:assert/strict';
+import { createHash, randomUUID } from 'node:crypto';
+import { after, before, describe, test } from 'node:test';
+import { enTransaction } from '../../src/base/connexion.ts';
+import { toutEffacer } from '../../src/base/effacement.ts';
+import { passerLeMenage } from '../../src/base/menage.ts';
+import { MESSAGES_ARRIVEE, type MessageApns } from '../../src/contrat.ts';
+import type { EnvoyeurApns, ResultatApns } from '../../src/serveur/apns.ts';
+import { b64url, empreinte } from '../../src/serveur/crypto.ts';
+import { creerJournal } from '../../src/serveur/journal.ts';
+import { typographier } from '../../src/serveur/phrases.ts';
+import { candidatsRond, creerCercles, insererPlace, rondLibre, type AnnonceAEnvoyer } from '../../src/serveur/routes/cercles.ts';
+import { ouvrirSession } from '../../src/serveur/sessions.ts';
+import { commeLeJoueur, type ContexteAvecSession } from '../../src/serveur/transaction.ts';
+import { baseDeTest, CLE_REPONSES_TEST, commeJoueur, contenuPublic, nouveauJoueur, repondre, type BaseDeTest, type Joueur } from './aides.ts';
+import { lecturesSansEffet } from './aides-lectures.ts';
+import { ADRESSE_PUBLIQUE, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+
+const MARDI_15H = new Date('2026-10-20T13:00:00Z'); // mardi 20 octobre 2026, 15h à Paris : jour de jeu du mardi
+const PLUS_TARD = (minutes: number) => new Date(MARDI_15H.getTime() + minutes * 60_000);
+
+/** Les raisons des trois textes d'entrée, comme les porte le lot (`contenu.raisons`). */
+const RAISONS = (t: string) => ['r1', 'r2', 'r3', 'r4'].map((id) => ({ id, texte: `Argument ${id} de ${t}.` }));
+/** L'ordre d'affichage, recalculé ici d'après FORMAT.md, partie 4, sans le code du serveur. */
+const affichees = (t: string) => RAISONS(t)
+  .map((r) => ({ ...r, h: createHash('sha256').update(`elenchos|ordre-raisons|${t}|${r.id}`).digest('hex') }))
+  .sort((a, b) => a.h.localeCompare(b.h));
+
+type Fausse = { envoyeur: EnvoyeurApns; envoyes: { jeton: string; message: MessageApns }[]; refuser: Set<string> };
+function fauxEnvoyeur(): Fausse {
+  const envoyes: Fausse['envoyes'] = [];
+  const refuser = new Set<string>();
+  return {
+    envoyes, refuser,
+    envoyeur: {
+      async envoyer(jeton, message): Promise<ResultatApns> {
+        envoyes.push({ jeton, message });
+        return refuser.has(jeton) ? { statut: 410, raison: 'Unregistered', retirer: true } : { statut: 200, raison: null, retirer: false };
+      },
+      fermer() {},
+    },
+  };
+}
+
+describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-4)', () => {
+  let base: BaseDeTest;
+  let s: ServeurDeTest;
+  let faux: Fausse;
+  let cercles: ReturnType<typeof creerCercles>;
+  const lignesJournal: string[] = [];
+  const jetons = new Map<string, string>();
+  const J: Record<string, Joueur> = {};
+
+  const sessionDe = async (j: Joueur): Promise<string> => {
+    const deja = jetons.get(j.id);
+    if (deja) return deja;
+    const jeton = await enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date(MARDI_15H.getTime() + 60 * 86_400_000)));
+    jetons.set(j.id, jeton);
+    return jeton;
+  };
+  const appel = async (j: Joueur | null, methode: 'GET' | 'POST', chemin: string, corps?: unknown) =>
+    s.demande(methode, chemin, { ...(j ? { jeton: await sessionDe(j) } : {}), ...(corps === undefined ? {} : { corps }) });
+  const ctxDe = (j: Joueur, maintenant = s.horloge.maintenant()): ContexteAvecSession =>
+    ({ maintenant, session: { id: randomUUID(), joueur: j.id, etat: 'compte', expireLe: PLUS_TARD(99_999) }, lecture: false });
+  // Chaque création et chaque entrée a lieu une seconde après la précédente : l'ordre d'arrivée (E10) est celui du test.
+  const creer = async (j: Joueur, nom: string): Promise<string> => {
+    s.horloge.avancer(1000);
+    const r = await appel(j, 'POST', '/api/cercle', { nom });
+    assert.equal(r.statut, 200, JSON.stringify(r.json));
+    return r.json.donnees.cercle.id as string;
+  };
+  const lienDe = async (j: Joueur, cercle: string): Promise<string> => {
+    const r = await appel(j, 'POST', '/api/inviter', { cercle, accordVersion: '1' });
+    assert.equal(r.statut, 200, JSON.stringify(r.json));
+    return r.json.donnees.lien as string;
+  };
+
+  /** L'entrée d'un invité, comme la fera 2-3 : le lien lié à lui, sa place, le score de son défi, puis l'accroche de
+   *  2-4 dans la même transaction ; le message après. Rend ce que `noter` a rendu. */
+  async function entrerParLeLien(j: Joueur, lien: string, score: number): Promise<AnnonceAEnvoyer | null> {
+    s.horloge.avancer(1000);
+    const maintenant = s.horloge.maintenant();
+    const jeton = lien.split('#lien=')[1] as string;
+    const h = empreinte(s.config.secretSession as Buffer, 'jeton-invitation', jeton);
+    const ctx = ctxDe(j, maintenant);
+    const annonce = await commeLeJoueur(base.module('jeu'), ctx, async (c) => {
+      const inv = (await c.query<{ id: string; cercle: string }>(
+        `UPDATE invitation SET invite_joueur_id = $1, lie_le = instant_du_jeu(), score_entree = $3
+          WHERE empreinte_jeton = $2 AND lie_le IS NULL RETURNING id, cercle_id AS cercle`, [j.id, h, score])).rows[0];
+      assert.ok(inv, 'le lien existe et n’a pas servi');
+      // Avant d'entrer, l'invité ne voit pas les ronds des membres (P-25) : `insererPlace` les essaie dans l'ordre.
+      assert.equal((await c.query('SELECT rond FROM membre WHERE cercle_id = $1', [inv.cercle])).rowCount, 1, 'seulement l’invitant');
+      const { membre } = await insererPlace(c, { cercle: inv.cercle, joueur: j.id, pseudo: j.pseudo, createur: false });
+      return cercles.arrivee.noter(c, ctx, { invitation: inv.id, membre });
+    }, { jeton: h });
+    if (annonce) await cercles.arrivee.envoyer(annonce, maintenant);
+    return annonce;
+  }
+
+  before(async () => {
+    base = await baseDeTest('roles');
+    await contenuPublic(base);
+    // Le trio d'entrée, rangé par le lot dans un autre ordre que celui des identifiants : T03, T01, T02.
+    for (const [t, rang] of [['T03', 1], ['T01', 2], ['T02', 3]] as const) {
+      await base.module('proprietaire').query('UPDATE texte SET contenu = $2 WHERE id = $1',
+        [t, JSON.stringify({ titre: `Texte d'entrée ${t}`, rang, raisons: RAISONS(t) })]);
+    }
+    s = await serveurDeTest(base, MARDI_15H, { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
+    faux = fauxEnvoyeur();
+    cercles = creerCercles({
+      pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
+      config: s.config, verificateur: null, journal: creerJournal((t) => lignesJournal.push(t)), envoyeur: faux.envoyeur,
+    });
+    for (const [nom, pseudo] of [['thomas', 'Thomas-A7Q2'], ['marie', 'Marie-A7Q2'], ['hugo', 'Hugo-A7Q2'], ['paul', 'Paul-A7Q2'],
+      ['lea', 'Lea-B7Q2'], ['ines', 'Ines-B7Q2'], ['zoe', 'Zoe-C7Q2']] as const) {
+      J[nom] = await nouveauJoueur(base, pseudo, pseudo.charAt(0));
+    }
+    // Les réponses d'entrée de chacun (le défi fait) : Marie, Très défavorable sur T03 (raison de rang 2), Neutre sur
+    // T01 (aucune), Très favorable sur T02 (rang 1).
+    const entree: Record<string, [number, number][]> = { marie: [[1, 2], [3, 0], [5, 1]] };
+    for (const [nom, j] of Object.entries(J)) {
+      const r = entree[nom] ?? [[3, 1], [3, 1], [3, 1]];
+      await commeJoueur(base, j.id, async (c) => {
+        for (const [i, t] of ['T03', 'T01', 'T02'].entries()) {
+          const [position, raison] = r[i] as [number, number];
+          await repondre(c, j, t, { position: position as 1 | 2 | 3 | 4 | 5, raison: raison as 0 | 1 | 2 | 3 | 4 }, 'entree');
+        }
+      });
+    }
+  });
+  after(async () => {
+    await s?.fin();
+    await base?.fin();
+  });
+
+  let famille = '';
+  let lienMarie = '';
+
+  test('créer un cercle : le trio du lot dans l’ordre de son rang, le rond, la place de créateur ; l’état passe au jeu', async () => {
+    const t = J.thomas as Joueur;
+    assert.deepEqual((await appel(t, 'GET', '/api/etat')).json.donnees.parcours, { etape: 'nommer_cercle', premierCercle: true });
+    assert.deepEqual((await appel(t, 'GET', '/api/cercles')).json.donnees, { cercles: [], peutCreer: true });
+    s.horloge.avancer(1000);
+    const r = await appel(t, 'POST', '/api/cercle', { nom: '  Famille   A7Q2 ' });
+    assert.equal(r.statut, 200);
+    assert.deepEqual(Object.keys(r.json.donnees), ['cercle']);
+    assert.deepEqual(Object.keys(r.json.donnees.cercle).sort(), ['id', 'nom']);
+    assert.equal(r.json.donnees.cercle.nom, 'Famille A7Q2');
+    famille = r.json.donnees.cercle.id;
+    const enBase = (await base.admin.query('SELECT intitule, entree_1, entree_2, entree_3 FROM cercle WHERE id = $1', [famille])).rows[0];
+    assert.deepEqual({ ...enBase }, { intitule: 'Famille A7Q2', entree_1: 'T03', entree_2: 'T01', entree_3: 'T02' });
+    const place = (await base.admin.query('SELECT rond, createur FROM membre WHERE cercle_id = $1', [famille])).rows[0];
+    assert.deepEqual({ ...place }, { rond: 'T', createur: true });
+    assert.deepEqual((await appel(t, 'GET', '/api/etat')).json.donnees.parcours, { etape: 'jeu' });
+    // Un renvoi après une coupure : le même cercle, pas un second.
+    const renvoi = await appel(t, 'POST', '/api/cercle', { nom: 'famille a7q2' });
+    assert.equal(renvoi.json.donnees.cercle.id, famille);
+    assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE joueur_id = $1', [t.id])).rowCount, 1);
+  });
+
+  test('trois cercles au plus ; des noms refusés ; sans session, une session provisoire, un corps mal formé', async () => {
+    const z = J.zoe as Joueur;
+    await creer(z, 'Un-C7Q2');
+    await creer(z, 'Deux-C7Q2');
+    assert.deepEqual((await appel(z, 'GET', '/api/cercles')).json.donnees.peutCreer, true);
+    await creer(z, 'Trois-C7Q2');
+    const liste = (await appel(z, 'GET', '/api/cercles')).json.donnees;
+    assert.deepEqual(liste.cercles.map((x: { nom: string }) => x.nom), ['Un-C7Q2', 'Deux-C7Q2', 'Trois-C7Q2']);
+    assert.equal(liste.peutCreer, false);
+    const quatre = await appel(z, 'POST', '/api/cercle', { nom: 'Quatre-C7Q2' });
+    assert.deepEqual([quatre.statut, quatre.json.erreur], [409, 'trois_cercles']);
+    for (const nom of ['', '   ', 'a'.repeat(41), 'x@y', 'a/b', 'c:d', '<b>', 'IP 10.0.0.1', 'zéro\u200blargeur', 'tab\u0007']) {
+      const r = await appel(J.thomas as Joueur, 'POST', '/api/cercle', { nom });
+      assert.deepEqual([r.statut, r.json.erreur], [422, 'nom_invalide'], JSON.stringify(nom));
+    }
+    assert.equal((await appel(J.paul as Joueur, 'POST', '/api/cercle', { nom: 'é'.repeat(40) })).statut, 200, '40 caractères passent');
+    for (const corps of [{}, { nom: 3 }, { nom: 'x', autre: 1 }]) {
+      assert.equal((await appel(J.thomas as Joueur, 'POST', '/api/cercle', corps)).json.erreur, 'requete_invalide');
+    }
+    assert.equal((await appel(null, 'POST', '/api/cercle', { nom: 'x' })).json.erreur, 'non_connecte');
+    assert.equal((await appel(null, 'GET', '/api/cercles')).json.erreur, 'non_connecte');
+    const provisoire = randomUUID();
+    await commeJoueur(base, provisoire, (c) => c.query("INSERT INTO joueur (id, etat, cree_le) VALUES ($1, 'provisoire', now())", [provisoire]));
+    const jp = await enTransaction(base.module('comptes'), {}, (c) => ouvrirSession(c, s.config.secretSession as Buffer, provisoire, PLUS_TARD(600)));
+    for (const [m, c, corps] of [['POST', '/api/cercle', { nom: 'x' }], ['GET', '/api/cercles', undefined]] as const) {
+      assert.equal((await s.demande(m, c, { jeton: jp, ...(corps ? { corps } : {}) })).json.erreur, 'etape_incorrecte');
+    }
+    assert.equal((await s.demande('GET', '/api/miroir', { jeton: jp })).json.erreur, 'rien_a_deviner');
+  });
+
+  test('inviter : la phrase d’accord avec sa version, un lien après « # » valable 7 jours, son empreinte seule en base', async () => {
+    const t = J.thomas as Joueur;
+    const voir = await appel(t, 'POST', '/api/inviter/voir', { cercle: famille });
+    assert.equal(voir.statut, 200);
+    assert.deepEqual(voir.json.donnees, {
+      cercle: { id: famille, nom: 'Famille A7Q2' },
+      accord: { version: '1', phrase: typographier('Tu envoies tes 3 réponses à la personne que tu invites. Ce lien est pour elle seule.') },
+      liensEnvoyes: 0, lance: false, complet: false,
+    });
+    assert.equal((await appel(t, 'POST', '/api/inviter', { cercle: famille, accordVersion: '2' })).json.erreur, 'accord_perime');
+    const t0 = s.horloge.maintenant();
+    lienMarie = await lienDe(t, famille);
+    const m = /^https:\/\/elenchos\.exemple\.invalid\/invitation#lien=([A-Za-z0-9_-]{43})$/.exec(lienMarie);
+    assert.ok(m && lienMarie.startsWith(ADRESSE_PUBLIQUE), lienMarie);
+    const jeton = m[1] as string;
+    const ligne = (await base.admin.query(
+      `SELECT i.sorte, i.empreinte_jeton, i.accord_invitant_version AS version, i.accord_invitant_le AS accord, i.expire_le, i.lie_le,
+              i.invite_joueur_id, m.joueur_id AS invitant FROM invitation i JOIN membre m ON m.id = i.invitant_membre_id
+        WHERE i.cercle_id = $1`, [famille])).rows[0];
+    assert.equal(ligne.sorte, 'invite');
+    assert.equal(ligne.empreinte_jeton, empreinte(s.config.secretSession as Buffer, 'jeton-invitation', jeton));
+    assert.equal(ligne.version, 1);
+    assert.equal(ligne.accord.toISOString(), t0.toISOString());
+    assert.equal(ligne.expire_le.toISOString(), new Date(t0.getTime() + 7 * 86_400_000).toISOString());
+    assert.deepEqual([ligne.lie_le, ligne.invite_joueur_id, ligne.invitant], [null, null, t.id]);
+    assert.ok(!(await base.admin.query('SELECT * FROM invitation')).rows.some((l) => JSON.stringify(l).includes(jeton)), 'le jeton n’est jamais en base');
+    assert.equal((await appel(t, 'POST', '/api/inviter/voir', { cercle: famille })).json.donnees.liensEnvoyes, 1);
+    for (const corps of [{ cercle: famille }, { cercle: famille, accordVersion: 1 }, { cercle: 'x y', accordVersion: '1' }]) {
+      assert.equal((await appel(t, 'POST', '/api/inviter', corps)).json.erreur, 'requete_invalide');
+    }
+  });
+
+  test('le deuxième membre : annonce à l’invitant, avec le score à l’écran, sans lui dans le message ; le miroir est prêt', async () => {
+    const t = J.thomas as Joueur;
+    const annonce = await entrerParLeLien(J.marie as Joueur, lienMarie, 2);
+    assert.deepEqual(annonce, { invitant: t.id, texte: 'Marie-A7Q2 a relevé ton défi. À ton tour de deviner Marie-A7Q2.' });
+    assert.equal(faux.envoyes.length, 1);
+    const e = faux.envoyes[0];
+    assert.equal(e?.jeton, t.jeton);
+    assert.deepEqual(Object.keys(e?.message ?? {}).sort(), ['aps', 'envoi']);
+    assert.equal(e?.message.aps.alert.body, (MESSAGES_ARRIVEE[0] as string).split('{pseudo}').join('Marie-A7Q2'));
+    assert.ok(!e?.message.aps.alert.body.includes('trouvé'), 'jamais le score dans le message (D-061)');
+    assert.equal(e?.message.aps['mutable-content'], 1);
+    const envoi = (await base.admin.query('SELECT sorte, reponse_code FROM envoi WHERE id = $1', [e?.message.envoi])).rows[0];
+    assert.deepEqual({ ...envoi }, { sorte: 'arrivee', reponse_code: 200 });
+    const etat = (await appel(t, 'GET', '/api/etat')).json.donnees;
+    assert.equal(etat.annonces.length, 1);
+    const a = etat.annonces[0];
+    assert.deepEqual(Object.keys(a).sort(), ['aDeviner', 'cercle', 'texte', 'visage']);
+    assert.deepEqual(a.cercle, { id: famille, nom: 'Famille A7Q2' });
+    assert.deepEqual(Object.keys(a.visage).sort(), ['id', 'pseudo', 'rond']);
+    assert.deepEqual([a.visage.pseudo, a.visage.rond, a.aDeviner], ['Marie-A7Q2', 'M', true]);
+    assert.equal(a.texte, 'Marie-A7Q2 a trouvé 2\u00a0de tes 3\u00a0réponses. À ton tour de deviner Marie-A7Q2.');
+    // Marie n'a pas d'annonce ; personne d'autre non plus.
+    assert.deepEqual((await appel(J.marie as Joueur, 'GET', '/api/etat')).json.donnees.annonces, []);
+    assert.equal((await base.admin.query('SELECT faits, trouves FROM miroir')).rowCount, 1);
+  });
+
+  test('le miroir : texte par texte dans l’ordre du trio, jugé sur le côté, la seule réponse de l’invité ; puis le bilan', async () => {
+    const t = J.thomas as Joueur;
+    const visageMarie = (await appel(t, 'GET', '/api/etat')).json.donnees.annonces[0].visage;
+    const premier = await appel(t, 'GET', '/api/miroir');
+    assert.equal(premier.statut, 200);
+    assert.deepEqual(premier.json.donnees, {
+      etat: 'texte', cercle: { id: famille, nom: 'Famille A7Q2' }, invite: visageMarie, rang: 1,
+      texte: { id: 'T03', titre: 'Texte d’entrée T03' },
+    });
+    // Hors de l'ordre : refusé, sans rien changer.
+    assert.equal((await appel(t, 'POST', '/api/miroir/parier', { cercle: famille, texte: 'T01', pari: 3 })).json.erreur, 'etape_incorrecte');
+    const p1 = await appel(t, 'POST', '/api/miroir/parier', { cercle: famille, texte: 'T03', pari: 2 });
+    assert.equal(p1.statut, 200);
+    const r2 = affichees('T03')[1] as { texte: string };
+    assert.deepEqual(p1.json.donnees, {
+      rang: 1, pari: { position: 2, verdict: 'juste' }, reponseInvite: { position: 1, raison: { rang: 2, texte: typographier(r2.texte) } },
+    });
+    // Le même pari renvoyé (une coupure) : pas un second.
+    assert.equal((await appel(t, 'POST', '/api/miroir/parier', { cercle: famille, texte: 'T03', pari: 2 })).json.erreur, 'etape_incorrecte');
+    assert.equal((await appel(t, 'GET', '/api/miroir')).json.donnees.texte.id, 'T01');
+    const p2 = await appel(t, 'POST', '/api/miroir/parier', { cercle: famille, texte: 'T01', pari: 4 });
+    assert.deepEqual(p2.json.donnees, { rang: 2, pari: { position: 4, verdict: 'faux' }, reponseInvite: { position: 3, raison: 'aucune' } });
+    const p3 = await appel(t, 'POST', '/api/miroir/parier', { cercle: famille, texte: 'T02', pari: 4 });
+    assert.equal(p3.json.donnees.pari.verdict, 'juste');
+    assert.deepEqual(p3.json.donnees.reponseInvite.raison, { rang: 1, texte: typographier((affichees('T02')[0] as { texte: string }).texte) });
+    const bilan = await appel(t, 'GET', '/api/miroir');
+    assert.deepEqual(bilan.json.donnees, {
+      etat: 'bilan', cercle: { id: famille, nom: 'Famille A7Q2' }, autre: visageMarie, forme: 'score', trouves: 2, surprises: 1,
+    });
+    assert.equal((await appel(t, 'POST', '/api/miroir/parier', { cercle: famille, texte: 'T02', pari: 4 })).json.erreur, 'etape_incorrecte');
+    // Les paris ne sont pas gardés : seulement combien étaient justes.
+    assert.deepEqual({ ...(await base.admin.query('SELECT faits, trouves FROM miroir')).rows[0] }, { faits: 3, trouves: 2 });
+    // Marie, qui est devinée, n'a rien à deviner ; un corps mal formé est refusé.
+    assert.equal((await appel(J.marie as Joueur, 'GET', '/api/miroir')).json.erreur, 'rien_a_deviner');
+    assert.equal((await appel(J.marie as Joueur, 'POST', '/api/miroir/parier', { cercle: famille, texte: 'T03', pari: 2 })).json.erreur, 'rien_a_deviner');
+    for (const corps of [{ cercle: famille, texte: 'T03', pari: 6 }, { cercle: famille, texte: 'X1', pari: 2 }, { cercle: famille, texte: 'T03' }]) {
+      assert.equal((await appel(t, 'POST', '/api/miroir/parier', corps)).json.erreur, 'requete_invalide');
+    }
+  });
+
+  test('le troisième membre : annoncé à son invitant, sans miroir ; le cercle est lancé, une fois ; le message coupé ne part pas', async () => {
+    const marie = J.marie as Joueur;
+    await commeJoueur(base, marie.id, (c) => c.query('INSERT INTO message_coupe (joueur_id) VALUES ($1)', [marie.id]));
+    const avant = faux.envoyes.length;
+    const annonce = await entrerParLeLien(J.hugo as Joueur, await lienDe(marie, famille), 1);
+    assert.deepEqual(annonce, { invitant: marie.id, texte: 'Hugo-A7Q2 a relevé ton défi.' });
+    assert.equal(faux.envoyes.length, avant, 'Marie a coupé le message : rien ne part');
+    const a = (await appel(marie, 'GET', '/api/etat')).json.donnees.annonces;
+    assert.equal(a.length, 1);
+    assert.deepEqual([a[0].visage.pseudo, a[0].aDeviner, a[0].texte], ['Hugo-A7Q2', false, 'Hugo-A7Q2 a trouvé 1\u00a0de tes 3\u00a0réponses.']);
+    assert.equal((await appel(J.thomas as Joueur, 'GET', '/api/etat')).json.donnees.annonces.length, 1, 'Thomas n’a que celle de Marie');
+    const vu = await appel(marie, 'POST', '/api/cercle/voir', { cercle: famille });
+    assert.equal(vu.json.donnees.bandeau, 'cercle_lance');
+    assert.equal(vu.json.donnees.lance, true);
+    assert.deepEqual(vu.json.donnees.membres.map((x: { visage: { pseudo: string }; moi: boolean }) => [x.visage.pseudo, x.moi]),
+      [['Thomas-A7Q2', false], ['Marie-A7Q2', true], ['Hugo-A7Q2', false]]);
+    assert.deepEqual((await appel(marie, 'POST', '/api/vu', { objet: 'cercle_lance', cercle: famille })).json.donnees, { note: true });
+    assert.equal((await appel(marie, 'POST', '/api/cercle/voir', { cercle: famille })).json.donnees.bandeau, null);
+    assert.equal((await appel(J.thomas as Joueur, 'POST', '/api/cercle/voir', { cercle: famille })).json.donnees.bandeau, 'cercle_lance',
+      'une fois par membre');
+  });
+
+  test('le quatrième membre : aucune annonce, aucun message, et son score part aussitôt', async () => {
+    const t = J.thomas as Joueur;
+    const avant = faux.envoyes.length;
+    assert.equal(await entrerParLeLien(J.paul as Joueur, await lienDe(t, famille), 3), null);
+    assert.equal(faux.envoyes.length, avant);
+    const scores = (await base.admin.query<{ score: number | null }>(
+      'SELECT i.score_entree AS score FROM invitation i WHERE i.invite_joueur_id = $1', [(J.paul as Joueur).id])).rows;
+    assert.deepEqual(scores, [{ score: null }]);
+    assert.equal((await appel(t, 'GET', '/api/etat')).json.donnees.annonces.length, 1);
+    // À quatre, « Vous êtes trois » ne se lit plus : il serait faux.
+    assert.equal((await appel(t, 'POST', '/api/cercle/voir', { cercle: famille })).json.donnees.bandeau, null);
+  });
+
+  test('l’annonce vue : le score et le miroir s’effacent, rien n’est plus à deviner', async () => {
+    const t = J.thomas as Joueur;
+    assert.equal((await appel(t, 'POST', '/api/vu', { objet: 'annonces', cercle: null })).statut, 200);
+    assert.deepEqual((await appel(t, 'GET', '/api/etat')).json.donnees.annonces, []);
+    assert.equal((await base.admin.query('SELECT 1 FROM miroir')).rowCount, 0);
+    assert.equal((await appel(t, 'GET', '/api/miroir')).json.erreur, 'rien_a_deviner');
+    // Celle de Marie, dans le même cercle, reste : ce n'est pas la sienne.
+    assert.equal((await appel(J.marie as Joueur, 'GET', '/api/etat')).json.donnees.annonces.length, 1);
+    assert.equal((await appel(J.marie as Joueur, 'POST', '/api/vu', { objet: 'annonces', cercle: famille })).statut, 200);
+    assert.deepEqual((await appel(J.marie as Joueur, 'GET', '/api/etat')).json.donnees.annonces, []);
+  });
+
+  test('l’invité s’efface : son annonce et le miroir partent avec lui ; l’abonnement qu’Apple refuse est retiré', async () => {
+    const lea = J.lea as Joueur;
+    const amis = await creer(lea, 'Amis-B7Q2');
+    faux.refuser.add(lea.jeton);
+    const annonce = await entrerParLeLien(J.ines as Joueur, await lienDe(lea, amis), 0);
+    assert.equal(annonce?.texte, 'Ines-B7Q2 a relevé ton défi. À ton tour de deviner Ines-B7Q2.');
+    assert.equal((await base.admin.query('SELECT 1 FROM abonnement WHERE joueur_id = $1', [lea.id])).rowCount, 0, 'retiré après le 410');
+    assert.ok(lignesJournal.some((l) => l.includes('"evenement":"envoi"') && l.includes('abonnement retire')));
+    assert.ok(!lignesJournal.join('').includes('B7Q2'), 'rien du joueur dans le journal');
+    const a = (await appel(lea, 'GET', '/api/etat')).json.donnees.annonces;
+    assert.equal(a[0].texte, 'Ines-B7Q2 a trouvé 0\u00a0de tes 3\u00a0réponses. À ton tour de deviner Ines-B7Q2.');
+    assert.equal((await appel(lea, 'GET', '/api/miroir')).json.donnees.etat, 'texte');
+    await toutEffacer(base.module('menage'), (J.ines as Joueur).id, s.horloge.maintenant());
+    assert.deepEqual((await appel(lea, 'GET', '/api/etat')).json.donnees.annonces, []);
+    assert.equal((await appel(lea, 'GET', '/api/miroir')).json.erreur, 'rien_a_deviner');
+    assert.equal((await base.admin.query('SELECT 1 FROM miroir')).rowCount, 0);
+  });
+
+  test('sans envoyeur, aucun message ne part ; l’entrée n’en est pas défaite', async () => {
+    const sans = creerCercles({
+      pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
+      config: s.config, verificateur: null, journal: creerJournal(() => {}),
+    });
+    const avant = (await base.admin.query('SELECT 1 FROM envoi')).rowCount;
+    await sans.arrivee.envoyer({ invitant: (J.thomas as Joueur).id, texte: 'x' }, s.horloge.maintenant());
+    assert.equal((await base.admin.query('SELECT 1 FROM envoi')).rowCount, avant);
+  });
+
+  test('Le Cercle : les titres de la semaine sous les visages, la surprise, rien d’annoncé plus tard ; les barres viennent à l’étape 3', async () => {
+    const t = J.thomas as Joueur;
+    const membres = new Map((await base.admin.query<{ joueur_id: string; id: string }>(
+      'SELECT joueur_id, id FROM membre WHERE cercle_id = $1', [famille])).rows.map((l) => [l.joueur_id, l.id]));
+    const m = (j: string) => membres.get((J[j] as Joueur).id);
+    await commeJoueur(base, t.id, (c) => c.query(
+      `INSERT INTO titre (id, cercle_id, sorte, jour, membre_id, texte_id) VALUES
+         ($1, $9, 'devin', '2026-10-18', $10, NULL), ($2, $9, 'mystere', '2026-10-18', $11, NULL),
+         ($3, $9, 'pas_de_cote', '2026-10-19', $11, 'T04'), ($4, $9, 'surprise', '2026-10-18', NULL, 'T05'),
+         ($5, $9, 'devin', '2026-10-11', $12, NULL), ($6, $9, 'fidele', '2026-10-20', $12, NULL),
+         ($7, $9, 'surprise', '2026-10-11', NULL, 'T06'), ($8, $9, 'fidele', '2026-10-18', $11, NULL)`,
+      [randomUUID(), randomUUID(), randomUUID(), randomUUID(), randomUUID(), randomUUID(), randomUUID(), randomUUID(),
+        famille, m('marie'), m('hugo'), m('thomas')]));
+    const r = await appel(t, 'POST', '/api/cercle/voir', { cercle: famille });
+    assert.equal(r.statut, 200);
+    const c = r.json.donnees;
+    assert.deepEqual(Object.keys(c).sort(), ['bandeau', 'barres', 'cercle', 'complet', 'lance', 'membres', 'surpriseSemaine', 'titresPasses']);
+    for (const x of c.membres) {
+      assert.deepEqual(Object.keys(x).sort(), ['distinctions', 'moi', 'visage']);
+      assert.deepEqual(Object.keys(x.visage).sort(), ['id', 'pseudo', 'rond']);
+    }
+    assert.deepEqual(c.membres.map((x: { visage: { pseudo: string; rond: string }; moi: boolean; distinctions: string[] }) =>
+      [x.visage.pseudo, x.visage.rond, x.moi, x.distinctions]), [
+      ['Thomas-A7Q2', 'T', true, []], ['Marie-A7Q2', 'M', false, ['devin']],
+      ['Hugo-A7Q2', 'H', false, ['mystere', 'fidele', 'pas_de_cote']], ['Paul-A7Q2', 'P', false, []],
+    ]);
+    assert.deepEqual(c.surpriseSemaine, { id: 'T05', titre: 'Texte T05' });
+    assert.deepEqual([c.barres, c.titresPasses, c.lance, c.complet], [[], false, true, false]);
+    // Les visages ne portent que pseudo et rond (P-27) : le numéro de membre n'est pas celui du joueur.
+    for (const j of Object.values(J)) assert.ok(!JSON.stringify(c).includes(j.id));
+    // Le mardi 18h passé, le jour de jeu du mercredi commence : le Fidèle du mardi s'annonce, les autres restent.
+    const maintenant = s.horloge.maintenant();
+    s.horloge.regler(new Date('2026-10-20T16:00:00Z'));
+    try {
+      const apres = (await appel(t, 'POST', '/api/cercle/voir', { cercle: famille })).json.donnees;
+      assert.deepEqual(apres.membres[0].distinctions, ['fidele']);
+      // Le dimanche 25 à 18h, une nouvelle semaine : les titres du 18 ne sont plus « de la semaine ».
+      s.horloge.regler(new Date('2026-10-25T17:00:00Z'));
+      const semaineSuivante = (await appel(t, 'POST', '/api/cercle/voir', { cercle: famille })).json.donnees;
+      assert.ok(semaineSuivante.membres.every((x: { distinctions: string[] }) => x.distinctions.length === 0));
+      assert.equal(semaineSuivante.surpriseSemaine, null);
+    } finally {
+      s.horloge.regler(maintenant);
+    }
+  });
+
+  test('complet à dix : plus d’invitation, et Le Cercle le dit', async () => {
+    const lea = J.lea as Joueur;
+    const dix = await creer(lea, 'Dix-B7Q2');
+    for (let i = 1; i <= 9; i++) {
+      const j = await nouveauJoueur(base, `Membre${i}-B7Q2`, 'X');
+      await entrerParLeLien(j, await lienDe(lea, dix), 1);
+    }
+    const c = (await appel(lea, 'POST', '/api/cercle/voir', { cercle: dix })).json.donnees;
+    assert.deepEqual([c.membres.length, c.complet, c.lance], [10, true, true]);
+    assert.equal(new Set(c.membres.map((x: { visage: { rond: string } }) => x.visage.rond.toLowerCase())).size, 10, 'dix ronds distincts');
+    assert.equal((await appel(lea, 'POST', '/api/inviter/voir', { cercle: dix })).json.donnees.complet, true);
+    const r = await appel(lea, 'POST', '/api/inviter', { cercle: dix, accordVersion: '1' });
+    assert.deepEqual([r.statut, r.json.erreur], [409, 'cercle_complet']);
+  });
+
+  test('la journée : « Il faut trois joueurs pour deviner. » sans cercle à trois ; « Tu as rejoint {nom}. » une fois', async () => {
+    const journee = (j: Joueur) => commeLeJoueur(base.module('jeu'), { ...ctxDe(j), lecture: true }, (c) => cercles.journee(c, ctxDe(j)));
+    assert.deepEqual(await journee(J.marie as Joueur), { bandeau: null, arrivee: { cercle: { id: famille, nom: 'Famille A7Q2' } } });
+    assert.deepEqual(await journee(J.thomas as Joueur), { bandeau: null, arrivee: null }, 'le créateur n’a rejoint personne');
+    assert.equal((await journee(J.zoe as Joueur)).bandeau, 'cercle_incomplet', 'trois cercles, tous à un membre');
+    assert.equal((await appel(J.marie as Joueur, 'POST', '/api/vu', { objet: 'arrivee', cercle: famille })).statut, 200);
+    assert.deepEqual(await journee(J.marie as Joueur), { bandeau: null, arrivee: null });
+    // Un objet qui porte son cercle, sans cercle ou sur un cercle qui n'est pas le sien : introuvable.
+    assert.equal((await appel(J.marie as Joueur, 'POST', '/api/vu', { objet: 'arrivee', cercle: null })).json.erreur, 'introuvable');
+    assert.equal((await appel(J.marie as Joueur, 'POST', '/api/vu', { objet: 'revelation', cercle: null })).json.erreur, 'introuvable',
+      'un objet que son travail ne note pas encore (2-7)');
+  });
+
+  test('la ligne rouge : un membre d’un autre cercle ne reçoit rien, et le traceur ne passe jamais d’un cercle à l’autre', async () => {
+    const t = J.thomas as Joueur;
+    const amis = (await appel(J.lea as Joueur, 'GET', '/api/cercles')).json.donnees.cercles[0].id as string;
+    // Chaque route qui désigne un cercle, sur le cercle d'un autre : la même réponse qu'un cercle qui n'existe pas.
+    const inexistant = randomUUID();
+    for (const cercle of [amis, inexistant]) {
+      for (const [chemin, corps] of [
+        ['/api/cercle/voir', { cercle }], ['/api/inviter/voir', { cercle }], ['/api/inviter', { cercle, accordVersion: '1' }],
+        ['/api/miroir/parier', { cercle, texte: 'T03', pari: 3 }], ['/api/vu', { objet: 'cercle_lance', cercle }],
+        ['/api/vu', { objet: 'arrivee', cercle }], ['/api/vu', { objet: 'annonces', cercle }],
+      ] as const) {
+        const r = await appel(t, 'POST', chemin, corps);
+        assert.deepEqual([r.statut, Object.keys(r.json).sort(), r.json.erreur], [404, ['erreur', 'fabricationMinimale', 'horloge', 'ok'], 'introuvable'],
+          `${chemin} ${cercle === amis ? 'cercle d’un autre' : 'cercle inexistant'}`);
+      }
+    }
+    assert.equal((await base.admin.query("SELECT 1 FROM invitation WHERE cercle_id = $1 AND invitant_membre_id IN (SELECT id FROM membre WHERE joueur_id = $2)",
+      [amis, t.id])).rowCount, 0);
+    // Le traceur : rien de « B7Q2 » (Léa, Inès, leurs cercles) dans tout ce que reçoit Thomas, et inversement.
+    const toutPour = async (j: Joueur, propres: string[]) => {
+      const morceaux = [await appel(j, 'GET', '/api/etat'), await appel(j, 'GET', '/api/cercles'), await appel(j, 'GET', '/api/miroir')];
+      for (const c of propres) {
+        morceaux.push(await appel(j, 'POST', '/api/cercle/voir', { cercle: c }), await appel(j, 'POST', '/api/inviter/voir', { cercle: c }));
+      }
+      return morceaux.map((r) => r.texte).join('\n');
+    };
+    const pourThomas = await toutPour(t, [famille]);
+    assert.ok(pourThomas.includes('A7Q2'));
+    assert.ok(!pourThomas.includes('B7Q2') && !pourThomas.includes('C7Q2'), 'rien d’un autre cercle pour Thomas');
+    const pourLea = await toutPour(J.lea as Joueur, [amis]);
+    assert.ok(!pourLea.includes('A7Q2'), 'rien de Famille pour Léa');
+  });
+
+  test('les lectures ne changent rien, rejouées sur de vraies données', async () => {
+    const t = J.thomas as Joueur;
+    // Un miroir en cours, pour que GET /api/miroir lise vraiment quelque chose.
+    const club = await creer(t, 'Club-A7Q2');
+    await entrerParLeLien(J.marie as Joueur, await lienDe(t, club), 3);
+    const jeton = await sessionDe(t);
+    assert.equal((await appel(t, 'GET', '/api/miroir')).json.donnees.etat, 'texte');
+    const statuts = await lecturesSansEffet(s, base, [
+      ['GET', '/api/etat', { jeton }], ['GET', '/api/cercles', { jeton }], ['GET', '/api/miroir', { jeton }],
+      ['POST', '/api/cercle/voir', { jeton, corps: { cercle: famille } }], ['POST', '/api/inviter/voir', { jeton, corps: { cercle: club } }],
+    ]);
+    assert.ok(statuts.every((x) => x === 200), JSON.stringify(statuts));
+  });
+
+  test('le miroir part au ménage avec le score, 7 jours après la liaison du lien', async () => {
+    assert.ok(((await base.admin.query('SELECT 1 FROM miroir')).rowCount ?? 0) > 0);
+    await passerLeMenage(base.module('menage'), new Date(MARDI_15H.getTime() + 8 * 86_400_000));
+    assert.equal((await base.admin.query('SELECT 1 FROM miroir')).rowCount, 0);
+  });
+});
+
+test('le rond (E7) : l’initiale, puis deux lettres, sans accent, la casse comptée pour une', () => {
+  assert.equal(rondLibre('Marie', []), 'M');
+  assert.equal(rondLibre('Marc', ['M']), 'Ma');
+  assert.equal(rondLibre('Mathilde', ['M', 'ma']), 'Mt');
+  assert.equal(rondLibre('Élodie', ['E']), 'El');
+  assert.equal(rondLibre('123', []), 'X');
+  assert.equal(rondLibre('', ['X']), 'Xa');
+  const pris: string[] = [];
+  for (let i = 0; i < 10; i++) pris.push(rondLibre('Anne', pris));
+  assert.equal(new Set(pris.map((r) => r.toLowerCase())).size, 10);
+  for (const r of pris) assert.match(r, /^[A-Z][a-z]?$/);
+  const c = candidatsRond('Mathilde');
+  assert.deepEqual(c.slice(0, 4), ['M', 'Ma', 'Mt', 'Mh']);
+  assert.equal(new Set(c).size, c.length, 'aucun rond essayé deux fois');
+});

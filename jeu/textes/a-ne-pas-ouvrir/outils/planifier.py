@@ -32,14 +32,18 @@ def ok_partiel(jours, entree):
     return True
 
 
+PHRASE = "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+
+
 def c21(jours):
     for k in range(0, max(1, len(jours) - 27)):
         f = jours[k:k + 28]
-        s = [c for c in f if 'Supprimer' in c.get('formes', [])]
-        if len(s) >= 3:
-            a = sum(1 for c in s if c['issue'] == 'adopte')
-            if not len(s) / 3 <= a <= 2 * len(s) / 3:
-                return False
+        for forme in ('Supprimer', 'ligne fixe de suppression'):
+            s = [c for c in f if forme in c.get('formes', [])]
+            if len(s) >= 3:
+                a = sum(1 for c in s if c['issue'] == 'adopte')
+                if not len(s) / 3 <= a <= 2 * len(s) / 3:
+                    return False
     return True
 
 
@@ -52,7 +56,7 @@ def main(chemin_prevues, chemin_source, sortie):
     for t in src['textes']:
         ecrits.append({'role': t['role'], 'rang': t['rang'], 'id': t['id'], 'tension': t['tension'], 'sens': t['sens'],
                        'issue': t['vote']['issue'], 'commission': t['commission'],
-                       'formes': [t['titre'].split()[0]] + (['ligne fixe de suppression'] if t['titre'].startswith('Supprimer') else []),
+                       'formes': [t['titre'].split()[0]] + (['ligne fixe de suppression'] if PHRASE in t['lignes'] else []),
                        'scrutin': t['scrutin']['numero'], 'etat': 'rédigé (fiche)', 'sujet': t['titre']})
     entree = [c for c in ecrits if c['role'] == 'entree']
     jours0 = sorted([c for c in ecrits if c['role'] == 'jour'], key=lambda c: c['rang'])

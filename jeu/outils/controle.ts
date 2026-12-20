@@ -8,13 +8,16 @@
 // 4. l'adresse du serveur fixée dans l'application (DECISIONS-TECHNIQUES 1.11) : la page embarquée porte sa marque, et
 //    aucune adresse en dur (les licences des polices à part) ; jeu/ios/adresse-serveur.txt est vide ou porte une seule
 //    adresse « https://hôte » ;
-// 5. l'aide unique des transactions (étape 2, 2-0) : aucun module de src/serveur/routes/ ne parle à la base sans elle.
+// 5. l'aide unique des transactions (étape 2, 2-0) : aucun module de src/serveur/routes/ ne parle à la base sans elle ;
+// 6. les fichiers de textes (étape 2, 2-1 ; jeu/textes/FORMAT.md, partie 7) : outils/controle-textes.ts, en comptes
+//    seulement (aucun identifiant de texte dans ce journal-ci).
 // Ce que « cap sync ios » fabrique et que git ignore (copie de l'interface, configuration, modules Cordova) n'est pas lu.
 // Il n'a besoin d'aucune base ni d'aucun réglage : il tourne partout, et jamais sur des données réelles.
 
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { controlerLesTextes } from './controle-textes.ts';
 
 const RACINE = join(import.meta.dirname, '..');
 const DEPOT = join(RACINE, '..');
@@ -108,6 +111,11 @@ if (lignesAdresse.length > 1 || (lignesAdresse.length === 1 && !/^https:\/\/[a-z
   problemes.push('jeu/ios/adresse-serveur.txt : une seule ligne « https://hôte », sans port, sans chemin, sans « / » final, ou aucune');
 }
 
+// Les fichiers de textes (FORMAT.md, partie 7) : l'exemple, et le vrai lot s'il est là, en comptes seulement.
+const textesControles = controlerLesTextes({ comptes: true });
+problemes.push(...textesControles.problemes);
+process.stdout.write(textesControles.lignes.join('\n') + '\n');
+
 // Tout l'historique du dépôt (P-16), si git est là.
 try {
   const historique = execFileSync('git', ['-C', DEPOT, 'log', '-p', '--all', '--no-color', '--', '.', ':(exclude)*.png', ':(exclude)*package-lock.json'], {
@@ -122,4 +130,4 @@ if (problemes.length > 0) {
   process.stdout.write('Contrôle : ÉCHEC\n- ' + problemes.join('\n- ') + '\n');
   process.exit(1);
 }
-process.stdout.write('Contrôle : OK (types, secrets dans les fichiers et l’historique, journaux, adresses, mesure extérieure, noms de modèles, versions exactes).\n');
+process.stdout.write('Contrôle : OK (types, secrets dans les fichiers et l’historique, journaux, adresses, mesure extérieure, noms de modèles, versions exactes, textes).\n');

@@ -34,6 +34,7 @@ import { creerPlanificateur } from './planificateur.ts';
 import { creerServeurPreparation } from './preparation.ts';
 import { creerRoutes } from './routes.ts';
 import { creerServeur } from './serveur.ts';
+import { importerAuDemarrage, lireReglagesTextes } from './textes.ts';
 
 const journal = creerJournal();
 
@@ -49,6 +50,13 @@ process.on('unhandledRejection', (e) => {
 const config = lireConfig(process.env);
 if (config.refuses.length > 0) {
   journal.ecrire({ evenement: 'demarrage', detail: 'reglages refuses', manquants: config.refuses });
+  process.exit(1);
+}
+// Les réglages des textes (étape 2, travail 2-1 ; textes.ts) : FICHIER_TEXTES n'existe qu'en local, comme les réglages
+// de développement ; présent chez l'hébergeur ou sur GitHub, le serveur ne démarre pas.
+const reglagesTextes = lireReglagesTextes(process.env, { enLigne: config.enLigne });
+if (reglagesTextes.refuses.length > 0) {
+  journal.ecrire({ evenement: 'demarrage', detail: 'reglages refuses', manquants: [...reglagesTextes.refuses] });
   process.exit(1);
 }
 if (config.preparation) demarrerPreparation(config);
@@ -115,10 +123,21 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   const horlogeReglable = config.protege ? undefined : horlogeSautable(horlogeDeBase);
   const horloge = horlogeReglable ?? horlogeDeBase;
 
+  // Les textes du jeu (étape 2, travail 2-1 ; textes.ts) : importés au nom du propriétaire, à l'heure de l'horloge du
+  // serveur. Un lot refusé laisse la base telle qu'elle était : le jeu tourne avec le lot précédent, et le journal ne
+  // dit que le numéro du contrôle.
+  if (reglagesTextes.manquants.length > 0) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: [...reglagesTextes.manquants] });
+  try {
+    await importerAuDemarrage({ urlBase, modeRoles: config.modeRoles, reglages: reglagesTextes, enLigne: config.enLigne, horloge, journal });
+  } catch (e) {
+    journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
+    process.exit(1);
+  }
+
   const verificateur = config.apple ? creerVerificateurApple({ audience: config.apple.idApplication, horloge }) : null;
   const envoyeur = config.apns && config.enLigne ? creerEnvoyeurApns({ ...config.apns, horloge }) : null;
   const planificateur = creerPlanificateur({ pools, envoyeur, horloge, journal, vitesse });
-  const { table, recu } = creerRoutes({ pools, config, verificateur, journal, ...(horlogeReglable ? { horlogeReglable } : {}) });
+  const { table, recu } = creerRoutes({ pools, config, verificateur, journal, envoyeur, ...(horlogeReglable ? { horlogeReglable } : {}) });
   const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu });
 
   serveur.listen(config.port, () => {

@@ -15,7 +15,7 @@
 
 import { bandeauReseau } from './composants.js';
 import { chargerAujourdhui, ongletAujourdhui } from './ecrans/aujourdhui.js';
-import { annonce, nommerCercle, ongletCercle } from './ecrans/cercles.js';
+import { annonce, chargerCercle, nommerCercle, ongletCercle } from './ecrans/cercles.js';
 import { carte, entree, finEntree, lien } from './ecrans/entree.js';
 import { ongletMoi } from './ecrans/moi.js';
 import { revelation } from './ecrans/revelation.js';
@@ -40,6 +40,7 @@ const jeu = {
   async charger(vue, g) {
     const c = vue.affichage.choix;
     if (c.ecran === 'jeu' && c.onglet === 'aujourdhui') await chargerAujourdhui(vue, g);
+    if (c.ecran === 'jeu' && c.onglet === 'cercle') await chargerCercle(vue, g);
   },
 };
 

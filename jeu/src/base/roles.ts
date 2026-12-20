@@ -41,6 +41,9 @@ export const DROITS: Record<Module, DroitsModule> = {
       cercle: ['SELECT', 'INSERT', 'UPDATE(intitule)'],
       membre: ['SELECT', 'INSERT', 'DELETE'],
       invitation: ['SELECT', 'INSERT', 'UPDATE(invite_joueur_id, lie_le, score_entree)'],
+      // Le miroir (1.11, migration 0006) : créé à 0 par l'entrée de l'invité, avancé par le créateur ; il s'efface avec
+      // le score du défi, par la base (déclencheur), jamais par le jeu.
+      miroir: ['SELECT', 'INSERT', 'UPDATE(faits, trouves)'],
       reponse: ['SELECT', 'INSERT'],
       manche: ['SELECT', 'INSERT', 'UPDATE(validee, cercle_regarde)'],
       carte: ['SELECT', 'INSERT', 'UPDATE(visage_membre_id, pourquoi, passee, videe_par_depart, verdict)'],
@@ -90,7 +93,7 @@ export const DROITS: Record<Module, DroitsModule> = {
       calendrier: ['SELECT'],
       carte_accord: ['SELECT'],
       ...Object.fromEntries(['joueur', 'identite', 'session', 'connexion_en_cours', 'code_retour', 'code_email',
-        'consentement', 'cercle', 'membre', 'reponse', 'manche', 'carte', 'journee_cercle', 'compte_semaine',
+        'consentement', 'cercle', 'membre', 'miroir', 'reponse', 'manche', 'carte', 'journee_cercle', 'compte_semaine',
         'compte_texte_cercle', 'titre', 'temperament', 'portrait_dimanche', 'vu', 'repondre_ouvert',
         'reprise_revelation', 'abonnement', 'message_coupe', 'mesures_refusees', 'envoi', 'apport_mesure']
         .map((t) => [t, ['SELECT', 'DELETE']])),

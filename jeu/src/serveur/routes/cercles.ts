@@ -1,38 +1,615 @@
 // Les cercles, l'invitation, l'annonce d'arrivée et le miroir (CONTRAT.md, 2.6 et 2.7). Travail 2-4 : seul auteur de
 // ce fichier pendant l'étape 2.
 //
-// Routes à servir ici : `GET /api/cercles`, `POST /api/cercle`, `POST /api/cercle/voir`, `POST /api/inviter/voir`,
+// Routes servies : `GET /api/cercles`, `POST /api/cercle`, `POST /api/cercle/voir`, `POST /api/inviter/voir`,
 // `POST /api/inviter`, `GET /api/miroir`, `POST /api/miroir/parier`. (`POST /api/cercle/titres`, `/quitter` et
 // `POST /api/proche` sont au module « moi », étape 3 et 2-14.)
 //
-// Parties fournies aux assemblages :
-// - `annonces`, pour `GET /api/etat` (etat.ts) : vide tant que 2-4 ne l'a pas construit, ce qui est vrai à l'étape 1
-//   (aucun compte d'invité ne peut encore exister) ;
-// - `journee`, pour `GET /api/aujourdhui` (aujourdhui.ts) : le bandeau « Il faut trois joueurs pour deviner. » et
-//   l'arrivée « Tu as rejoint {nom}. ». Tant qu'elle n'est pas construite (`partieAConstruire`), Aujourd'hui n'est pas
-//   montée et répond `introuvable` (jamais un écran faux) ;
-// - `vu`, pour `POST /api/vu` (vu.ts) : les objets `arrivee`, `cercle_lance`, `annonces`.
+// Parties fournies aux assemblages (routes.ts) :
+// - `annonces`, pour `GET /api/etat` : les annonces d'arrivée faites à l'invitant (1.10), avec le score à l'écran ;
+// - `journee`, pour `GET /api/aujourdhui` : « Il faut trois joueurs pour deviner. » et « Tu as rejoint {nom}. » ;
+// - `vu`, pour `POST /api/vu` : `arrivee`, `cercle_lance`, `annonces` (ce dernier efface aussi les scores du défi, et
+//   avec eux le miroir : migration 0006) ;
+// - `arrivee`, l'accroche du travail 2-3 (le compte d'un invité, Rejoindre) : `noter`, dans la transaction de l'entrée,
+//   juste après la place de l'invité ; puis `envoyer`, après cette transaction. 2-3 la reçoit par routes.ts.
+//
+// Les règles tenues ici, et leurs sources :
+// - l'annonce part à l'entrée d'un invité dans un cercle de moins de trois membres (D-006, arbitrage 4 ; CONTRAT.md,
+//   2.7) : le deuxième et le troisième membre ; au-delà, « tout passe par le message de 18h ». Elle va à son invitant ;
+//   à l'écran avec le score (D-011), en message sans le score (`MESSAGES_ARRIVEE`, D-061), si l'invitant reçoit les
+//   messages et ne les a pas coupés. Une entrée non annoncée efface aussitôt le score du défi : il ne sert plus ;
+// - le créateur devine son premier invité quand ils sont deux (D-006, D-011), dans chaque cercle qu'il crée
+//   (CONTRAT.md, 2.7, proposé) ; jugé sur le côté (D-011) ; bilan « 2 sur 3 », ou les surprises à 0 ou 1 (E10) ; non
+//   conservé (D-006) : le miroir part avec le score ;
+// - trois cercles au plus (règle 3), dix membres au plus (règle 1), le cercle lancé à trois (D-006) ; les membres par
+//   ordre d'arrivée (E10) ; deux pseudos ni deux ronds semblables dans un cercle (E7) ;
+// - aucun lien sans la phrase d'accord de l'invitant (P-35), un lien de 7 jours (règle 2), son jeton jamais gardé
+//   (P-29 : l'empreinte seulement) et jamais dans une adresse lue par un serveur (P-08 : après « # ») ;
+// - le cloisonnement (P-25) : un cercle qui n'est pas le sien répond comme un cercle qui n'existe pas (`introuvable`) ;
+//   rien d'un autre cercle n'entre dans une réponse (testé, tests/socle/cercles.test.ts).
+//
+// Ce que l'étape 2 laisse vide, sans changer le contrat (plan-etape2.md, 2-4) : les huit barres « Où chacun se place »
+// et les tempéraments sous les visages (étape 3 : `barres` vide, aucune distinction de tempérament) ; les titres passés
+// (5.5, étape 3 : `titresPasses` faux) ; la pause et le sommeil (2-13, étape 3) : « actif » vaut ici « membre ».
+//
+// Le numéro d'un cercle (`IdCercle`) est l'identifiant tiré au hasard à sa création (`cercle.id`), comme celui d'un
+// membre (`membre.id`, migration 0001). `contrat.ts` dit « jamais l'identifiant du cercle en base » : la base n'a pas
+// d'autre numéro. Lecture à trancher par le gardien du contrat (2-0) ; `maPlace` est le seul endroit qui le lit.
 
+import { createHash, randomUUID } from 'node:crypto';
 import type pg from 'pg';
-import type { AnnonceArrivee, Aujourdhui } from '../../contrat.ts';
-import type { ContexteAvecSession } from '../transaction.ts';
-import { partieAConstruire, type DependancesRoutes } from './commun.ts';
+import {
+  MESSAGES_ARRIVEE, type AnnonceArrivee, type Aujourdhui, type BilanDefi, type Cercle, type CercleCourt, type Distinction,
+  type EcranInviter, type MembreDuCercle, type MessageApns, type MesCercles, type Miroir, type MiroirRevele, type Position,
+  type RaisonAffichee, type RangRaison, type ReponseAffichee, type TexteNomme, type Visage,
+} from '../../contrat.ts';
+import { REGLES } from '../../regles/constantes.ts';
+import { pseudoComparaison, squelette } from '../../regles/cercle.ts';
+import { bilanDefi, devinetteEntreeJuste } from '../../regles/entree.ts';
+import type { Niveau } from '../../regles/types.ts';
+import type { EnvoyeurApns } from '../apns.ts';
+import { dechiffrerReponse, empreinte, jetonAuHasard } from '../crypto.ts';
+import { ajouterJours, dimancheDeLaSemaine, jourDeJeu, partiesParis } from '../horloge.ts';
+import { typeErreur } from '../journal.ts';
+import { typographier } from '../phrases.ts';
+import { champsExacts, rien } from '../routeur.ts';
+import { aLHeure, avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
+import type { DependancesRoutes } from './commun.ts';
 import type { TableDuModule } from './index.ts';
 import type { GestesVu } from './vu.ts';
 
 export type PartieJournee = (c: pg.PoolClient, ctx: ContexteAvecSession) => Promise<Pick<Aujourdhui, 'bandeau' | 'arrivee'>>;
 
-export function creerCercles(_d: DependancesRoutes): {
+// --- Les règles du cercle, sans base ---------------------------------------------------------------------------------
+
+/** La phrase d'accord de l'invitant (P-35 ; onboarding.md, « Parcours de Thomas » ; maquette 1.14), servie avec sa
+ *  version : c'est elle que `POST /api/inviter` enregistre avec le lien. Une nouvelle phrase prend une nouvelle
+ *  version ; l'ancienne reçoit alors `accord_perime`. */
+export const ACCORD_INVITANT = Object.freeze({
+  version: 1,
+  phrase: 'Tu envoies tes 3 réponses à la personne que tu invites. Ce lien est pour elle seule.',
+});
+
+/** Règle 2 : un lien d'invitation vaut 7 jours (`REGLES.lienInvitationMs`). */
+export const DUREE_LIEN_MS = REGLES.lienInvitationMs;
+
+/** Le nom d'un cercle tel qu'on le garde : NFC, espaces ramenés à un seul, sans espace au bord ; null s'il ne convient
+ *  pas. Mêmes limites que la base (migration 0001) : 1 à 40 caractères, ni « @ », « / », « : », « < », « > », ni
+ *  caractère de contrôle ou invisible, ni adresse IP. */
+export function normaliserNom(brut: string): string | null {
+  const nom = brut.normalize('NFC').replace(/\s+/gu, ' ').trim();
+  const longueur = [...nom].length;
+  if (longueur < 1 || longueur > 40) return null;
+  if (/[@/:<>]/.test(nom) || /[\p{Cc}\p{Cf}\p{Co}\p{Cs}]/u.test(nom) || /[0-9]+([.][0-9]+){3}/.test(nom)) return null;
+  return nom;
+}
+
+/** Les ronds possibles d'un membre, dans l'ordre où on les essaie (E7 ; maquettes 1.15, 4.2) : l'initiale de son
+ *  pseudo, puis deux lettres (« Ma » à côté de « M »), puis toute autre. Les lettres sont celles du squelette du pseudo
+ *  (sans accents, les lettres qui imitent les nôtres ramenées aux nôtres : regles/cercle.ts), pour que la base les
+ *  accepte toujours ; une majuscule, puis une minuscule. */
+export function candidatsRond(pseudo: string): string[] {
+  const lettres = [...squelette(pseudo)].filter((x) => x >= 'a' && x <= 'z');
+  const alphabet = [...'abcdefghijklmnopqrstuvwxyz'];
+  const p = lettres[0] ?? 'x';
+  const tous = [p, ...lettres.slice(1).map((l) => p + l), ...alphabet.map((l) => p + l), ...alphabet,
+    ...alphabet.flatMap((a) => alphabet.map((b) => a + b))];
+  return [...new Set(tous)].map((r) => r.charAt(0).toUpperCase() + r.slice(1));
+}
+
+/** Le premier rond libre parmi ceux qu'on connaît (deux ronds qui ne diffèrent que par la casse comptent pour un).
+ *  Exemple : `rondLibre('Élodie', ['E'])` vaut « El ». */
+export function rondLibre(pseudo: string, pris: readonly string[]): string {
+  const deja = new Set(pris.map((r) => r.toLowerCase()));
+  return candidatsRond(pseudo).find((r) => !deja.has(r.toLowerCase())) ?? 'X';
+}
+
+/** Entrer dans un cercle : la place du joueur, avec le premier rond libre (E7), dans la transaction de l'entrée, au nom
+ *  du joueur. Avant d'entrer, un invité ne voit pas les membres du cercle (P-25 : par le lien, seulement l'invitant) :
+ *  on essaie donc les ronds dans l'ordre, et la base refuse celui qui est pris (EL004, migration 0002), sans rien dire
+ *  de plus. Les autres refus de la base passent tels quels : cercle complet (EL001), trois cercles (EL002), pseudo pris
+ *  dans ce cercle (EL003). Sert à la création d'un cercle ici, et à l'entrée d'un invité (2-3). */
+export async function insererPlace(c: pg.ClientBase, p: { cercle: string; joueur: string; pseudo: string; createur: boolean }): Promise<{ membre: string; rond: string }> {
+  for (const rond of candidatsRond(p.pseudo)) {
+    const membre = randomUUID();
+    await c.query('SAVEPOINT place_dans_le_cercle');
+    try {
+      await c.query(
+        'INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES ($1, $2, $3, $4, $5, instant_du_jeu())',
+        [membre, p.cercle, p.joueur, rond, p.createur]);
+      await c.query('RELEASE SAVEPOINT place_dans_le_cercle');
+      return { membre, rond };
+    } catch (e) {
+      await c.query('ROLLBACK TO SAVEPOINT place_dans_le_cercle');
+      if (typeErreur(e) !== 'EL004') throw e;
+    }
+  }
+  throw new Error('aucun rond libre');
+}
+
+/** L'annonce à l'écran (D-011, maquette 1.10) : « Marie a trouvé 2 de tes 3 réponses. À ton tour de deviner Marie. »,
+ *  ou la première phrase seule. Typographiée par le serveur, sans jamais toucher au pseudo. */
+export function texteAnnonce(pseudo: string, trouves: number, aDeviner: boolean): string {
+  const gabarit = `{pseudo} a trouvé ${trouves} de tes 3 réponses.${aDeviner ? ' À ton tour de deviner {pseudo}.' : ''}`;
+  return gabarit.split('{pseudo}').map(typographier).join(pseudo);
+}
+
+/** Le message d'arrivée envoyé à l'invitant : un des deux textes de `MESSAGES_ARRIVEE`, sans le score (D-061). */
+export function messageArrivee(pseudo: string, aDeviner: boolean): string {
+  return (MESSAGES_ARRIVEE[aDeviner ? 0 : 1] as string).split('{pseudo}').join(pseudo);
+}
+
+/** Les quatre raisons d'un texte dans l'ordre d'affichage (FORMAT.md, partie 4) : rangées selon l'empreinte SHA-256 de
+ *  « elenchos|ordre-raisons|{id du texte}|{id de la raison} ». Lit `contenu.raisons` (« r1 » à « r4 », leur argument),
+ *  la forme du fichier des textes (`TexteDuLot`). */
+export function raisonsAffichees(idTexte: string, contenu: unknown): RaisonAffichee[] {
+  const raisons = contenu !== null && typeof contenu === 'object' ? (contenu as { raisons?: unknown }).raisons : undefined;
+  if (!Array.isArray(raisons)) return [];
+  return raisons
+    .filter((r): r is { id: string; texte: string } => r !== null && typeof r === 'object' && typeof r.id === 'string' && typeof r.texte === 'string')
+    .map((r) => ({ texte: r.texte, h: createHash('sha256').update(`elenchos|ordre-raisons|${idTexte}|${r.id}`, 'utf8').digest('hex') }))
+    .sort((a, b) => (a.h < b.h ? -1 : a.h > b.h ? 1 : 0))
+    .map((r, i) => ({ rang: (i + 1) as RangRaison, texte: typographier(r.texte) }));
+}
+
+/** Les distinctions sous un visage, dans l'ordre de E10 et R9 : titres de la semaine, puis badges ; les tempéraments
+ *  viennent à l'étape 3. */
+const ORDRE_DISTINCTIONS: readonly Distinction[] = ['devin', 'mystere', 'fidele', 'sans_faute', 'pas_de_cote'];
+
+/** Les jours de jeu dont les titres et badges sont « de la semaine » à cet instant : depuis le dernier dimanche dont le
+ *  18h est passé, jusqu'au jour de jeu en cours, exclu (« jusqu'aux titres suivants », règles 12 et 14). Un titre ou un
+ *  badge est rangé sous le jour de jeu à la fin duquel il s'annonce (18h) : un titre du dimanche sous ce dimanche, un
+ *  Pas de Côté sous le jour de sa révélation (à tenir par 2-7). Rien d'annoncé plus tard n'y entre (P-26). */
+export function fenetreDesTitres(maintenant: Date): { depuis: string; avant: string } {
+  const jour = jourDeJeu(maintenant);
+  return { depuis: ajouterJours(dimancheDeLaSemaine(jour), -7), avant: jour };
+}
+
+// --- Les lectures communes -------------------------------------------------------------------------------------------
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** Un numéro de cercle tel que l'application le renvoie (vu.ts : la même forme). */
+const NUMERO = /^[A-Za-z0-9_-]{1,64}$/;
+const ID_TEXTE = /^T[0-9]{2,4}$/;
+
+/** Ma place dans un cercle désigné par son numéro : null s'il n'est pas un des miens (il répond alors comme un cercle
+ *  qui n'existe pas). */
+export type Place = { readonly membre: string; readonly cercle: CercleCourt; readonly createur: boolean };
+
+export async function maPlace(c: pg.ClientBase, joueur: string, cercle: string): Promise<Place | null> {
+  if (!UUID.test(cercle)) return null;
+  const l = (await c.query<{ membre: string; nom: string | null; createur: boolean }>(
+    `SELECT m.id AS membre, c.intitule AS nom, m.createur FROM membre m JOIN cercle c ON c.id = m.cercle_id
+      WHERE m.cercle_id = $1 AND m.joueur_id = $2`, [cercle, joueur])).rows[0];
+  return l ? { membre: l.membre, cercle: { id: cercle, nom: l.nom ?? '' }, createur: l.createur } : null;
+}
+
+/** Mes cercles, dans l'ordre d'entrée (règle 3). */
+async function mesPlaces(c: pg.ClientBase, joueur: string): Promise<(Place & { arrive: Date; membres: number })[]> {
+  const r = await c.query<{ membre: string; cercle: string; nom: string | null; createur: boolean; arrive: Date; membres: number }>(
+    `SELECT m.id AS membre, m.cercle_id AS cercle, c.intitule AS nom, m.createur, m.arrive_le AS arrive,
+            (SELECT count(*) FROM membre x WHERE x.cercle_id = m.cercle_id)::int AS membres
+       FROM membre m JOIN cercle c ON c.id = m.cercle_id WHERE m.joueur_id = $1 ORDER BY m.arrive_le, m.id`, [joueur]);
+  return r.rows.map((l) => ({ membre: l.membre, cercle: { id: l.cercle, nom: l.nom ?? '' }, createur: l.createur, arrive: l.arrive, membres: l.membres }));
+}
+
+/** Les trois textes d'entrée d'un nouveau cercle (règle 15) : pendant le test, le trio commun du lot (D-065, point 2 ;
+ *  FORMAT.md, partie 3), les textes de rôle « entree » dans l'ordre de leur rang (`contenu.rang`), le même pour tous
+ *  les cercles et pour le défi du créateur. Ce sont donc ceux auxquels le créateur a répondu (CONTRAT.md, 2.6). */
+export async function trioDEntree(c: pg.ClientBase): Promise<[string, string, string]> {
+  const r = await c.query<{ id: string }>(
+    `SELECT id FROM texte WHERE role = 'entree'
+      ORDER BY CASE WHEN contenu->>'rang' ~ '^[0-9]{1,4}$' THEN (contenu->>'rang')::int END NULLS LAST, id LIMIT 4`);
+  const ids = r.rows.map((l) => l.id);
+  if (ids.length !== 3) throw new Error('trio d’entrée introuvable dans le lot');
+  return ids as [string, string, string];
+}
+
+const titreDe = (contenu: unknown): string => {
+  const t = contenu !== null && typeof contenu === 'object' ? (contenu as { titre?: unknown }).titre : undefined;
+  return typeof t === 'string' ? typographier(t) : '';
+};
+
+const visageDe = (l: { membre: string; pseudo: string | null; rond: string }): Visage => ({ id: l.membre, pseudo: l.pseudo ?? '', rond: l.rond });
+
+// --- L'annonce d'arrivée, à l'entrée d'un invité (l'accroche de 2-3) ---------------------------------------------------
+
+/** Ce que 2-3 donne à `noter` : le lien qui a fait entrer l'invité, et sa place toute neuve dans le cercle. */
+export type ArriveeDansUnCercle = { readonly invitation: string; readonly membre: string };
+/** Ce que `noter` rend quand un message est à envoyer, pour `envoyer` après la transaction. */
+export type AnnonceAEnvoyer = { readonly invitant: string; readonly texte: string };
+
+/** Le message d'arrivée tel qu'il part chez Apple : le même habit que celui de 18h (planificateur.ts). */
+export function messageApnsArrivee(texte: string, envoi: string): MessageApns {
+  return { aps: { alert: { title: 'Elenchos', body: texte }, sound: 'default', 'mutable-content': 1 }, envoi };
+}
+
+// --- Le module -----------------------------------------------------------------------------------------------------
+
+export function creerCercles(d: DependancesRoutes): {
   table: TableDuModule<'cercles'>;
   annonces(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<readonly AnnonceArrivee[]>;
   journee: PartieJournee;
   vu: GestesVu<'arrivee' | 'cercle_lance' | 'annonces'>;
-} {
-  const table: TableDuModule<'cercles'> = {};
-  return {
-    table,
-    annonces: async () => [],
-    journee: partieAConstruire<PartieJournee>('Aujourd’hui : bandeau et arrivée (2-4)'),
-    vu: {},
+  arrivee: {
+    noter(c: pg.PoolClient, ctx: ContexteAvecSession, a: ArriveeDansUnCercle): Promise<AnnonceAEnvoyer | null>;
+    envoyer(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void>;
   };
+} {
+  const lireCercle = (corps: Record<string, unknown> | null): { readonly cercle: string } | undefined =>
+    champsExacts(corps, ['cercle']) && typeof corps.cercle === 'string' && NUMERO.test(corps.cercle) ? { cercle: corps.cercle } : undefined;
+
+  /** Le Cercle (4.2, 1.15, 5.13) à l'étape 2. */
+  async function cercleVu(c: pg.PoolClient, ctx: ContexteAvecSession, place: Place): Promise<Cercle> {
+    const membres = (await c.query<{ membre: string; pseudo: string | null; rond: string; moi: boolean }>(
+      `SELECT m.id AS membre, j.pseudo, m.rond, (m.joueur_id = $2) AS moi FROM membre m JOIN joueur j ON j.id = m.joueur_id
+        WHERE m.cercle_id = $1 ORDER BY m.arrive_le, m.id`, [place.cercle.id, ctx.session.joueur])).rows;
+    const f = fenetreDesTitres(ctx.maintenant);
+    const titres = (await c.query<{ sorte: string; membre: string | null; texte: string | null; contenu: unknown; jour: string }>(
+      `SELECT t.sorte, t.membre_id AS membre, t.texte_id AS texte, x.contenu, t.jour::text AS jour
+         FROM titre t LEFT JOIN texte x ON x.id = t.texte_id
+        WHERE t.cercle_id = $1 AND t.jour >= $2::date AND t.jour < $3::date AND fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`,
+      [place.cercle.id, f.depuis, f.avant])).rows;
+    const distinctions = new Map<string, Set<Distinction>>();
+    for (const t of titres) {
+      if (t.membre === null || !(ORDRE_DISTINCTIONS as readonly string[]).includes(t.sorte)) continue;
+      let s = distinctions.get(t.membre);
+      if (!s) { s = new Set(); distinctions.set(t.membre, s); }
+      s.add(t.sorte as Distinction);
+    }
+    const surprise = titres.find((t) => t.sorte === 'surprise' && t.texte !== null);
+    const vuLance = (await c.query<{ vu: boolean }>(
+      `SELECT EXISTS (SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_lance' AND cercle_id = $2) AS vu`,
+      [ctx.session.joueur, place.cercle.id])).rows[0]?.vu === true;
+    const n = membres.length;
+    const lance = n >= REGLES.membresMin;
+    return {
+      cercle: place.cercle,
+      membres: membres.map((m): MembreDuCercle => ({
+        visage: visageDe(m), moi: m.moi, distinctions: ORDRE_DISTINCTIONS.filter((x) => distinctions.get(m.membre)?.has(x)),
+      })),
+      surpriseSemaine: surprise && surprise.texte !== null ? { id: surprise.texte, titre: titreDe(surprise.contenu) } : null,
+      barres: [],
+      lance,
+      complet: n >= REGLES.membresMax,
+      // « Vous êtes trois : le cercle est lancé. » se dit une fois, et seulement quand c'est vrai mot pour mot : trois
+      // membres. Arrivé à quatre avant de l'avoir lu, on ne le lit pas.
+      bandeau: n < REGLES.membresEveilles ? 'cercle_incomplet' : n === REGLES.membresMin && !vuLance ? 'cercle_lance' : null,
+      titresPasses: false,
+    };
+  }
+
+  /** Le défi en miroir en cours du créateur (le premier, dans l'ordre d'entrée dans ses cercles). */
+  async function miroirEnCours(c: pg.PoolClient, joueur: string, cercle: string | null) {
+    return (await c.query<{
+      invitation: string; cercle: string; nom: string | null; faits: number; trouves: number; e1: string; e2: string; e3: string;
+      membre: string; rond: string; pseudo: string | null; invite: string;
+    }>(
+      `SELECT mi.invitation_id AS invitation, mi.cercle_id AS cercle, c.intitule AS nom, mi.faits, mi.trouves,
+              c.entree_1 AS e1, c.entree_2 AS e2, c.entree_3 AS e3, inv.id AS membre, inv.rond, j.pseudo, inv.joueur_id AS invite
+         FROM miroir mi
+         JOIN membre moi ON moi.id = mi.devineur_membre_id
+         JOIN cercle c ON c.id = mi.cercle_id
+         JOIN invitation i ON i.id = mi.invitation_id
+         JOIN membre inv ON inv.cercle_id = mi.cercle_id AND inv.joueur_id = i.invite_joueur_id
+         JOIN joueur j ON j.id = inv.joueur_id
+        WHERE moi.joueur_id = $1 AND i.score_entree IS NOT NULL AND ($2::uuid IS NULL OR mi.cercle_id = $2::uuid)
+        ORDER BY moi.arrive_le, mi.invitation_id LIMIT 1`, [joueur, cercle])).rows[0];
+  }
+
+  const table: TableDuModule<'cercles'> = {
+    'GET /api/cercles': {
+      lire: rien,
+      async traiter(ctx) {
+        if (!avecSession(ctx)) return { erreur: 'non_connecte' };
+        if (ctx.session.etat !== 'compte') return { erreur: 'etape_incorrecte' };
+        const places = await commeLeJoueur(d.pools.jeu, ctx, (c) => mesPlaces(c, ctx.session.joueur));
+        const donnees: MesCercles = { cercles: places.map((p) => p.cercle), peutCreer: places.length < REGLES.cerclesMax };
+        return { donnees };
+      },
+    },
+
+    'POST /api/cercle': {
+      lire(corps) {
+        if (!champsExacts(corps, ['nom']) || typeof corps.nom !== 'string' || corps.nom.length > 400) return undefined;
+        return { nom: corps.nom };
+      },
+      async traiter(ctx, e) {
+        if (!avecSession(ctx)) return { erreur: 'non_connecte' };
+        if (ctx.session.etat !== 'compte') return { erreur: 'etape_incorrecte' };
+        const nom = normaliserNom(e.nom);
+        if (nom === null) return { erreur: 'nom_invalide' };
+        try {
+          const r = await commeLeJoueur(d.pools.jeu, ctx, async (c): Promise<CercleCourt | 'trois_cercles'> => {
+            const moi = (await c.query<{ pseudo: string | null }>('SELECT pseudo FROM joueur WHERE id = $1', [ctx.session.joueur])).rows[0];
+            const places = await mesPlaces(c, ctx.session.joueur);
+            // Un renvoi après une coupure (CONTRAT.md, 1.7) ne crée pas un second cercle : un cercle du même nom, créé par
+            // lui, est rendu tel quel.
+            const meme = places.find((p) => p.createur && pseudoComparaison(p.cercle.nom) === pseudoComparaison(nom));
+            if (meme) return meme.cercle;
+            if (places.length >= REGLES.cerclesMax) return 'trois_cercles';
+            const [e1, e2, e3] = await trioDEntree(c);
+            const id = randomUUID();
+            await c.query('INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, $3, $4, $5)', [id, nom, e1, e2, e3]);
+            await insererPlace(c, { cercle: id, joueur: ctx.session.joueur, pseudo: moi?.pseudo ?? '', createur: true });
+            return { id, nom };
+          });
+          return r === 'trois_cercles' ? { erreur: 'trois_cercles' } : { donnees: { cercle: r } };
+        } catch (err) {
+          // Deux créations en même temps : la base garde la règle des trois cercles (EL002, migration 0002).
+          if (typeErreur(err) === 'EL002') return { erreur: 'trois_cercles' };
+          throw err;
+        }
+      },
+    },
+
+    'POST /api/cercle/voir': {
+      lire: lireCercle,
+      async traiter(ctx, e) {
+        if (!avecSession(ctx)) return { erreur: 'non_connecte' };
+        const r = await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
+          const place = await maPlace(c, ctx.session.joueur, e.cercle);
+          return place === null ? null : cercleVu(c, ctx, place);
+        });
+        return r === null ? { erreur: 'introuvable' } : { donnees: r };
+      },
+    },
+
+    'POST /api/inviter/voir': {
+      lire: lireCercle,
+      async traiter(ctx, e) {
+        if (!avecSession(ctx)) return { erreur: 'non_connecte' };
+        const r = await commeLeJoueur(d.pools.jeu, ctx, async (c): Promise<EcranInviter | null> => {
+          const place = await maPlace(c, ctx.session.joueur, e.cercle);
+          if (place === null) return null;
+          const l = (await c.query<{ membres: number; liens: number }>(
+            `SELECT (SELECT count(*) FROM membre WHERE cercle_id = $1)::int AS membres,
+                    (SELECT count(*) FROM invitation WHERE invitant_membre_id = $2 AND sorte = 'invite' AND lie_le IS NULL
+                        AND expire_le > instant_du_jeu())::int AS liens`, [place.cercle.id, place.membre])).rows[0];
+          const membres = l?.membres ?? 0;
+          return {
+            cercle: place.cercle,
+            accord: { version: String(ACCORD_INVITANT.version), phrase: typographier(ACCORD_INVITANT.phrase) },
+            liensEnvoyes: l?.liens ?? 0,
+            lance: membres >= REGLES.membresMin,
+            complet: membres >= REGLES.membresMax,
+          };
+        });
+        return r === null ? { erreur: 'introuvable' } : { donnees: r };
+      },
+    },
+
+    'POST /api/inviter': {
+      lire(corps) {
+        if (!champsExacts(corps, ['cercle', 'accordVersion']) || typeof corps.cercle !== 'string' || !NUMERO.test(corps.cercle)
+          || typeof corps.accordVersion !== 'string' || corps.accordVersion.length > 16) return undefined;
+        return { cercle: corps.cercle, accordVersion: corps.accordVersion };
+      },
+      async traiter(ctx, e) {
+        if (!avecSession(ctx)) return { erreur: 'non_connecte' };
+        const secret = d.config.secretSession;
+        if (secret === null) throw new Error('secret de session absent');
+        const r = await commeLeJoueur(d.pools.jeu, ctx, async (c): Promise<string | 'introuvable' | 'accord_perime' | 'cercle_complet'> => {
+          const place = await maPlace(c, ctx.session.joueur, e.cercle);
+          if (place === null) return 'introuvable';
+          if (e.accordVersion !== String(ACCORD_INVITANT.version)) return 'accord_perime';
+          const n = (await c.query<{ n: number }>('SELECT count(*)::int AS n FROM membre WHERE cercle_id = $1', [place.cercle.id])).rows[0]?.n ?? 0;
+          if (n >= REGLES.membresMax) return 'cercle_complet';
+          // Le jeton ne vit que dans le lien (après « # ») ; la base n'en garde que l'empreinte (P-29), la même que
+          // celle par laquelle `POST /api/lien` le retrouve (2-2).
+          const jeton = jetonAuHasard();
+          await c.query(
+            `INSERT INTO invitation (id, sorte, empreinte_jeton, cercle_id, invitant_membre_id, accord_invitant_version,
+               accord_invitant_le, expire_le) VALUES ($1, 'invite', $2, $3, $4, $5, instant_du_jeu(), $6)`,
+            [randomUUID(), empreinte(secret, 'jeton-invitation', jeton), place.cercle.id, place.membre, ACCORD_INVITANT.version,
+              new Date(ctx.maintenant.getTime() + DUREE_LIEN_MS)]);
+          return jeton;
+        });
+        if (r === 'introuvable' || r === 'accord_perime' || r === 'cercle_complet') return { erreur: r };
+        return { donnees: { lien: `${d.config.adressePublique}/invitation#lien=${r}` } };
+      },
+    },
+
+    'GET /api/miroir': {
+      lire: rien,
+      async traiter(ctx) {
+        if (!avecSession(ctx)) return { erreur: 'non_connecte' };
+        const r = await commeLeJoueur(d.pools.jeu, ctx, async (c): Promise<Miroir | null> => {
+          const m = await miroirEnCours(c, ctx.session.joueur, null);
+          if (!m) return null;
+          const cercle: CercleCourt = { id: m.cercle, nom: m.nom ?? '' };
+          const invite = visageDe(m);
+          if (m.faits >= 3) {
+            const b = bilanDuMiroir(m.trouves, invite);
+            return { etat: 'bilan', cercle, ...b };
+          }
+          const texte = [m.e1, m.e2, m.e3][m.faits] as string;
+          const contenu = (await c.query<{ contenu: unknown }>('SELECT contenu FROM texte WHERE id = $1', [texte])).rows[0]?.contenu;
+          const nomme: TexteNomme = { id: texte, titre: titreDe(contenu) };
+          return { etat: 'texte', cercle, invite, rang: (m.faits + 1) as 1 | 2 | 3, texte: nomme };
+        });
+        return r === null ? { erreur: 'rien_a_deviner' } : { donnees: r };
+      },
+    },
+
+    'POST /api/miroir/parier': {
+      lire(corps) {
+        if (!champsExacts(corps, ['cercle', 'texte', 'pari']) || typeof corps.cercle !== 'string' || !NUMERO.test(corps.cercle)
+          || typeof corps.texte !== 'string' || !ID_TEXTE.test(corps.texte)
+          || typeof corps.pari !== 'number' || !Number.isInteger(corps.pari) || corps.pari < 1 || corps.pari > 5) return undefined;
+        return { cercle: corps.cercle, texte: corps.texte, pari: corps.pari as Position };
+      },
+      async traiter(ctx, e) {
+        if (!avecSession(ctx)) return { erreur: 'non_connecte' };
+        const cle = d.config.cleReponses;
+        if (cle === null) throw new Error('clé des réponses absente');
+        const r = await commeLeJoueur(d.pools.jeu, ctx, async (c): Promise<MiroirRevele | 'introuvable' | 'rien_a_deviner' | 'etape_incorrecte'> => {
+          const place = await maPlace(c, ctx.session.joueur, e.cercle);
+          if (place === null) return 'introuvable';
+          const m = await miroirEnCours(c, ctx.session.joueur, place.cercle.id);
+          if (!m) return 'rien_a_deviner';
+          // Un seul pari par texte, dans l'ordre : un renvoi, ou un écran resté sur un texte déjà parié, relit le miroir.
+          const attendu = [m.e1, m.e2, m.e3][m.faits];
+          if (attendu === undefined || e.texte !== attendu) return 'etape_incorrecte';
+          const l = (await c.query<{ chiffre: Buffer; contenu: unknown }>(
+            `SELECT r.chiffre, x.contenu FROM reponse r JOIN texte x ON x.id = r.texte_id
+              WHERE r.joueur_id = $1 AND r.texte_id = $2 AND r.moment = 'entree'`, [m.invite, attendu])).rows[0];
+          const reponse = l ? dechiffrerReponse(cle, m.invite, attendu, l.chiffre) : null;
+          if (!l || reponse === null) throw new Error('réponse d’entrée de l’invité illisible');
+          const juste = devinetteEntreeJuste(e.pari, reponse.position);
+          const maj = await c.query(
+            'UPDATE miroir SET faits = faits + 1, trouves = trouves + $2 WHERE invitation_id = $1 AND faits = $3',
+            [m.invitation, juste ? 1 : 0, m.faits]);
+          if (maj.rowCount !== 1) return 'etape_incorrecte';
+          let raison: ReponseAffichee['raison'] = 'aucune';
+          if (reponse.raison !== 0) {
+            const r = raisonsAffichees(attendu, l.contenu)[reponse.raison - 1];
+            if (r === undefined) throw new Error('raison introuvable dans le lot');
+            raison = r;
+          }
+          return {
+            rang: (m.faits + 1) as 1 | 2 | 3,
+            pari: { position: e.pari, verdict: juste ? 'juste' : 'faux' },
+            reponseInvite: { position: reponse.position, raison },
+          };
+        });
+        if (r === 'introuvable' || r === 'rien_a_deviner' || r === 'etape_incorrecte') return { erreur: r };
+        return { donnees: r };
+      },
+    },
+  };
+
+  /** Le bilan du créateur (1.11) : sa forme est celle du moteur (« 2 sur 3 », ou les surprises à 0 ou 1 ; D-006, E10).
+   *  Les paris ne sont pas gardés, seulement combien étaient justes : on rejoue le moteur avec autant de devinettes
+   *  justes (Neutre contre Neutre) et le reste fausses (Très défavorable contre Neutre). */
+  function bilanDuMiroir(trouves: number, autre: Visage): BilanDefi {
+    const b = bilanDefi([1, 2, 3].map((i): Niveau => (i <= trouves ? 3 : 1)), [3, 3, 3]);
+    return {
+      autre, forme: b.surprises === null ? 'score' : 'surprises',
+      trouves: b.justes as 0 | 1 | 2 | 3, surprises: (b.sur - b.justes) as 0 | 1 | 2 | 3,
+    };
+  }
+
+  /** Les annonces d'arrivée faites à ce joueur, cercle par cercle dans l'ordre d'entrée, puis par arrivée. Une annonce
+   *  vit tant que le score du défi reste sur le lien (CONTRAT.md, 2.4) ; elle ne parle que d'une entrée dans un cercle
+   *  qui avait alors moins de trois membres (le serveur efface le score des autres à l'entrée : `noter`). */
+  async function annonces(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<readonly AnnonceArrivee[]> {
+    const r = await c.query<{ cercle: string; nom: string | null; score: number; membre: string; rond: string; pseudo: string | null; a_deviner: boolean }>(
+      `SELECT i.cercle_id AS cercle, c.intitule AS nom, i.score_entree AS score, inv.id AS membre, inv.rond, j.pseudo,
+              (mi.invitation_id IS NOT NULL) AS a_deviner
+         FROM membre moi
+         JOIN invitation i ON i.invitant_membre_id = moi.id AND i.sorte = 'invite' AND i.score_entree IS NOT NULL
+         JOIN membre inv ON inv.cercle_id = i.cercle_id AND inv.joueur_id = i.invite_joueur_id
+         JOIN joueur j ON j.id = inv.joueur_id
+         JOIN cercle c ON c.id = i.cercle_id
+         LEFT JOIN miroir mi ON mi.invitation_id = i.id
+        WHERE moi.joueur_id = $1
+          AND (SELECT count(*) FROM membre x WHERE x.cercle_id = i.cercle_id AND x.arrive_le < inv.arrive_le) < $2
+        ORDER BY moi.arrive_le, inv.arrive_le, inv.id`, [ctx.session.joueur, REGLES.membresMin]);
+    return r.rows.map((l) => ({
+      cercle: { id: l.cercle, nom: l.nom ?? '' },
+      visage: visageDe(l),
+      texte: texteAnnonce(l.pseudo ?? '', l.score, l.a_deviner),
+      aDeviner: l.a_deviner,
+    }));
+  }
+
+  const journee: PartieJournee = async (c, ctx) => {
+    const places = await mesPlaces(c, ctx.session.joueur);
+    const vus = new Set((await c.query<{ cercle: string }>(
+      "SELECT cercle_id AS cercle FROM vu WHERE joueur_id = $1 AND objet = 'arrivee' AND cercle_id IS NOT NULL",
+      [ctx.session.joueur])).rows.map((l) => l.cercle));
+    // « Tu as rejoint {nom}. », une fois (1.12) : le dernier cercle où il est entré par une invitation.
+    const rejoint = [...places].reverse().find((p) => !p.createur && !vus.has(p.cercle.id));
+    return {
+      bandeau: places.some((p) => p.membres >= REGLES.membresEveilles) ? null : 'cercle_incomplet',
+      arrivee: rejoint ? { cercle: rejoint.cercle } : null,
+    };
+  };
+
+  /** Un objet vu qui porte son cercle (`arrivee`, `cercle_lance`). */
+  const vuDansLeCercle = (objet: 'arrivee' | 'cercle_lance') => async (c: pg.PoolClient, ctx: ContexteAvecSession, cercle: string | null) => {
+    if (cercle === null) return 'introuvable' as const;
+    const place = await maPlace(c, ctx.session.joueur, cercle);
+    if (place === null) return 'introuvable' as const;
+    await c.query('INSERT INTO vu (joueur_id, objet, cercle_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
+      [ctx.session.joueur, objet, place.cercle.id]);
+    return 'note' as const;
+  };
+
+  const vu: GestesVu<'arrivee' | 'cercle_lance' | 'annonces'> = {
+    arrivee: vuDansLeCercle('arrivee'),
+    cercle_lance: vuDansLeCercle('cercle_lance'),
+    // Les annonces vues (`cercle: null`, toutes ; ou celles d'un de ses cercles) : leurs scores s'effacent (CONTRAT.md,
+    // 2.4 et 2.7), et le miroir qu'ils portaient avec eux (déclencheur, migration 0006).
+    async annonces(c, ctx, cercle) {
+      let cercles: string[];
+      if (cercle === null) cercles = (await mesPlaces(c, ctx.session.joueur)).map((p) => p.cercle.id);
+      else {
+        const place = await maPlace(c, ctx.session.joueur, cercle);
+        if (place === null) return 'introuvable';
+        cercles = [place.cercle.id];
+      }
+      for (const id of cercles) await c.query('SELECT oublier_scores($1)', [id]);
+      return 'note';
+    },
+  };
+
+  /** L'entrée d'un invité, dans la transaction de 2-3, au nom de l'invité, juste après l'insertion de sa place : décide
+   *  si l'arrivée s'annonce (le cercle avait moins de trois membres), prépare le miroir si le créateur doit le deviner
+   *  (le premier invité, quand ils sont deux), et efface le score d'une arrivée qui ne s'annonce pas. Rend le message à
+   *  envoyer après la transaction, ou null. */
+  async function noter(c: pg.PoolClient, ctx: ContexteAvecSession, a: ArriveeDansUnCercle): Promise<AnnonceAEnvoyer | null> {
+    const l = (await c.query<{ cercle: string; invitant: string; createur: boolean; invitant_joueur: string; score: number | null; avant: number; pseudo: string | null }>(
+      `SELECT i.cercle_id AS cercle, i.invitant_membre_id AS invitant, im.createur, im.joueur_id AS invitant_joueur, i.score_entree AS score,
+              (SELECT count(*) FROM membre x WHERE x.cercle_id = i.cercle_id AND x.id <> $2)::int AS avant,
+              (SELECT pseudo FROM joueur WHERE id = $3) AS pseudo
+         FROM invitation i JOIN membre im ON im.id = i.invitant_membre_id
+         JOIN membre moi ON moi.id = $2 AND moi.cercle_id = i.cercle_id AND moi.joueur_id = $3
+        WHERE i.id = $1 AND i.sorte = 'invite' AND i.invite_joueur_id = $3`, [a.invitation, a.membre, ctx.session.joueur])).rows[0];
+    if (!l || l.score === null) return null;
+    if (l.avant >= REGLES.membresMin) {
+      await c.query('UPDATE invitation SET score_entree = NULL WHERE id = $1', [a.invitation]);
+      return null;
+    }
+    const aDeviner = l.avant === 1 && l.createur;
+    if (aDeviner) {
+      await c.query('INSERT INTO miroir (invitation_id, cercle_id, devineur_membre_id) VALUES ($1, $2, $3)', [a.invitation, l.cercle, l.invitant]);
+    }
+    return { invitant: l.invitant_joueur, texte: messageArrivee(l.pseudo ?? '', aDeviner) };
+  }
+
+  /** Après la transaction de l'entrée : le message d'arrivée, vers chaque appareil de l'invitant abonné au message (deux
+   *  comptes sur un même iPhone : un seul message), sauf s'il l'a coupé dans les Réglages. Sans envoyeur (pas de clé des
+   *  messages, ou en local), rien ne part. Un abonnement qu'Apple déclare inactif est retiré, comme à 18h. Les envois
+   *  ne sont gardés que 7 jours (ménage) ; ils ne comptent pas dans « message envoyé » ni « message reçu », qui ne
+   *  mesurent que le message de 18h (CONTRAT.md, 2.13). Ne lève jamais : un message manqué ne défait pas une entrée. */
+  async function envoyer(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void> {
+    const envoyeur: EnvoyeurApns | null | undefined = d.envoyeur;
+    if (!envoyeur) return;
+    const ctx = { maintenant, session: null, lecture: false };
+    try {
+      const abonnements = await aLHeure(d.pools.envoi, ctx, async (c) => (await c.query<{ id: string; jeton: string }>(
+        `SELECT DISTINCT ON (a.jeton) a.id, a.jeton FROM abonnement a
+          WHERE a.joueur_id = $1 AND NOT EXISTS (SELECT 1 FROM message_coupe m WHERE m.joueur_id = a.joueur_id)
+          ORDER BY a.jeton, a.id`, [annonce.invitant])).rows);
+      const jour = partiesParis(maintenant).dateISO;
+      for (const ab of abonnements) {
+        const id = randomUUID();
+        await aLHeure(d.pools.envoi, ctx, (c) => c.query(
+          "INSERT INTO envoi (id, abonnement_id, sorte, jour, envoye_a) VALUES ($1, $2, 'arrivee', $3, $4)", [id, ab.id, jour, maintenant]));
+        const r = await envoyeur.envoyer(ab.jeton, messageApnsArrivee(annonce.texte, id));
+        await aLHeure(d.pools.envoi, ctx, async (c) => {
+          await c.query('UPDATE envoi SET reponse_code = $2 WHERE id = $1', [id, r.statut]);
+          if (r.retirer) await c.query('DELETE FROM abonnement WHERE id = $1', [ab.id]);
+        });
+        d.journal.ecrire({ evenement: 'envoi', statut: r.statut ?? 0, ...(r.retirer ? { detail: 'abonnement retire' as const } : {}),
+          ...(r.raison ? { erreur: r.raison } : {}) });
+      }
+    } catch (e) {
+      d.journal.ecrire({ evenement: 'erreur', detail: 'envoi interrompu', erreur: typeErreur(e) });
+    }
+  }
+
+  return { table, annonces, journee, vu, arrivee: { noter, envoyer } };
 }

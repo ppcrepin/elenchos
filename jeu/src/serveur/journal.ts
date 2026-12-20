@@ -66,6 +66,9 @@ const DETAILS = [
   'mode preparation',
   // Le témoin des clés (src/base/temoin.ts) : rangé au premier démarrage normal ; une clé changée depuis.
   'temoin des cles enregistre', 'cles changees',
+  // L'import des textes au démarrage (étape 2, travail 2-1 ; src/serveur/textes.ts) : son issue ; en cas de refus, le
+  // champ `erreur` porte le seul numéro du contrôle (« C30 »), jamais un texte.
+  'textes importes', 'textes inchanges', 'textes refuses',
 ] as const;
 export type Detail = (typeof DETAILS)[number];
 

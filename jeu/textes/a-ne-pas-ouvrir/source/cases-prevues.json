@@ -14,45 +14,12 @@
  ],
  "jours": [
   {
-   "scrutin": 5192,
-   "tension": "S",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "commission des affaires culturelles et de l'éducation",
-   "sujet": "Réseaux sociaux interdits avant 15 ans (ensemble, 1re lecture) ; un 2e groupe « contre » à trouver",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "basse"
-  },
-  {
-   "scrutin": 7987,
-   "tension": "S",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "commission des lois",
-   "sujet": "Présomption de légitime défense des forces de l'ordre (ensemble) ; passage du compte rendu à relier à la main",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
    "scrutin": 8308,
    "tension": "S",
    "sens": 0,
    "issue": "adopte",
    "commission": "commission spéciale (protection des enfants)",
    "sujet": "Ordonnance de sûreté de l'enfant (amendement après l'article 11)",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
-   "scrutin": 5850,
-   "tension": "S",
-   "sens": 1,
-   "issue": "rejete",
-   "commission": "commission des lois",
-   "sujet": "Droit de visite des lieux de privation de liberté (amendement)",
    "supprimer": false,
    "etat": "candidat, à lire",
    "confiance": "moyenne"
@@ -124,61 +91,6 @@
    "confiance": "basse"
   },
   {
-   "scrutin": 8856,
-   "tension": "EM",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des finances",
-   "sujet": "Rétablir l'ISF au-delà d'un million (budget 2027) ; discussion commune à démêler",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "basse"
-  },
-  {
-   "scrutin": 9341,
-   "tension": "EM",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "commission des finances",
-   "sujet": "Taxe sur les superdividendes (budget 2027) ; 2e orateur « pour » à trouver",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "basse"
-  },
-  {
-   "scrutin": 8828,
-   "tension": "EM",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des finances",
-   "sujet": "Imposer les plus-values latentes des gros héritages (budget 2027)",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
-   "scrutin": 8738,
-   "tension": "EM",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "commission des finances",
-   "sujet": "Supprimer la réforme de l'abattement de 10 % des retraités (budget 2027, article 3)",
-   "supprimer": true,
-   "etat": "candidat, à lire",
-   "confiance": "basse"
-  },
-  {
-   "scrutin": 8811,
-   "tension": "EM",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "commission des finances",
-   "sujet": "Convertir des jours de RTT en salaire (budget 2027)",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
    "scrutin": 8813,
    "tension": "EM",
    "sens": 1,
@@ -212,28 +124,6 @@
    "confiance": "basse"
   },
   {
-   "scrutin": 8610,
-   "tension": "SO",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": null,
-   "sujet": "Commande publique réservée à l'emploi en France (résolution)",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
-   "scrutin": 7259,
-   "tension": "SO",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "commission des affaires économiques",
-   "sujet": "Loi d'urgence agricole (ensemble), lue comme souveraineté alimentaire",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "basse"
-  },
-  {
    "scrutin": 4746,
    "tension": "SO",
    "sens": 0,
@@ -256,23 +146,12 @@
    "confiance": "moyenne"
   },
   {
-   "scrutin": 3261,
-   "tension": "SO",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "commission des lois",
-   "sujet": "Supprimer le rétablissement du délit de séjour irrégulier ; un 2e groupe « contre » à trouver",
-   "supprimer": true,
-   "etat": "candidat, à lire",
-   "confiance": "basse"
-  },
-  {
    "scrutin": 10108,
    "tension": "SO",
-   "sens": 1,
+   "sens": 0,
    "issue": "rejete",
    "commission": "commission des affaires culturelles et de l'éducation",
-   "sujet": "Définition de l'œuvre européenne (amendement) ; sens à fixer",
+   "sujet": "Capitaux européens majoritaires pour les œuvres européennes (amendement) ; sens 0 (indépendance), lu sur le dispositif",
    "supprimer": false,
    "etat": "candidat, à lire",
    "confiance": "basse"
@@ -331,17 +210,6 @@
    "supprimer": false,
    "etat": "candidat, à lire",
    "confiance": "basse"
-  },
-  {
-   "scrutin": 5830,
-   "tension": "EP",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "commission des affaires culturelles et de l'éducation",
-   "sujet": "Droits voisins de la presse (amendement)",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne"
   },
   {
    "scrutin": 8421,
@@ -410,28 +278,6 @@
    "confiance": "basse"
   },
   {
-   "scrutin": 6770,
-   "tension": "P",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des affaires économiques",
-   "sujet": "Supprimer l'article 5 de la loi agricole (irrigation et stockage d'eau)",
-   "supprimer": true,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
-   "scrutin": 9049,
-   "tension": "P",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des affaires sociales",
-   "sujet": "Nutri-score obligatoire (sécurité sociale 2027) ; tension à confirmer",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "basse"
-  },
-  {
    "scrutin": null,
    "tension": "P",
    "sens": 0,
@@ -487,17 +333,6 @@
    "confiance": "moyenne"
   },
   {
-   "scrutin": 4832,
-   "tension": "T",
-   "sens": 1,
-   "issue": "rejete",
-   "commission": "commission des lois",
-   "sujet": "Réparation des personnes condamnées pour homosexualité : amendement de reconnaissance",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "basse"
-  },
-  {
    "scrutin": 7001,
    "tension": "T",
    "sens": 1,
@@ -506,6 +341,116 @@
    "sujet": "Abrogation du « code noir » : article 2 ; passage à relier à la main",
    "supprimer": false,
    "etat": "candidat, à lire",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "S",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement A)",
+   "sujet": "À remplacer (recoupement, ancien jour 40)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "S",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement B)",
+   "sujet": "À remplacer (recoupement, ancien jour 46)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "SO",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement C)",
+   "sujet": "À remplacer (recoupement, ancien jour 26)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "SO",
+   "sens": 1,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement D)",
+   "sujet": "À remplacer (place laissée par 3261, passé au jour 4)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "P",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement E)",
+   "sujet": "À remplacer (recoupement, ancien jour 27)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "EM",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement F)",
+   "sujet": "À remplacer (8738 écarté : tension illisible)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "SR",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement G)",
+   "sujet": "À remplacer (4832 écarté : raisons hors de la mesure ; aucun autre texte tradition dans le stock)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "P",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement H)",
+   "sujet": "À remplacer (9049 écarté : discussion commune mêlée, pas d attendue « contre »)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "S",
+   "sens": 1,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement I)",
+   "sujet": "À remplacer (5850 écarté : la mesure réelle diffère du résumé possible)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": null,
+   "tension": "EM",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement J)",
+   "sujet": "À remplacer (8828 écarté : pas d attendue « mérite » côté contre)",
+   "supprimer": false,
+   "etat": "à remplacer",
    "confiance": "basse"
   }
  ],
@@ -528,17 +473,6 @@
    "issue": "rejete",
    "commission": "commission des finances",
    "sujet": "Contribution sur les surmarges des raffineurs (budget 2027)",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne"
-  },
-  {
-   "scrutin": 8797,
-   "tension": "EM",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des finances",
-   "sujet": "Tripler la contribution exceptionnelle sur les hauts revenus (budget 2027)",
    "supprimer": false,
    "etat": "candidat, à lire",
    "confiance": "moyenne"

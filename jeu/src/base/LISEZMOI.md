@@ -11,6 +11,7 @@
 | `migrations/0003-totaux.sql` | les totaux écrits sans être lus, le refus des mesures, les joueurs distincts, et les vues à seuil des mesures (P-22, P-23 ; D-066, points 3 et 4 ; les compteurs sans personne au-dessus d'un seuil d'apports : 10, 30 ou 70) |
 | `migrations/0004-planificateur.sql` | la tâche du jour : le ménage une fois par jour, jamais deux fois en même temps (étape 1, travail D) |
 | `migrations/0005-temoin-des-cles.sql` | le témoin des clés : une empreinte à sens unique de `CLE_REPONSES` et une de `CLE_IDENTITES`, rangées au premier démarrage normal, lues par le seul propriétaire |
+| `migrations/0006-miroir.sql` | le miroir (1.11 ; D-006) : où en est le créateur qui devine son premier invité, effacé avec le score du défi qu'il suit (déclencheur) ; étape 2, travail 2-4 |
 | `carte.ts` | la carte des données : chaque table, chaque colonne, son usage et sa forme (P-04) |
 | `connexion.ts` | les connexions par module, le chiffrement de la connexion, la déclaration du joueur |
 | `roles.ts` | les cinq rôles et la liste exacte de leurs droits (`DROITS`) |
@@ -63,7 +64,7 @@ Les deux modes passent les mêmes tests de cloisonnement et d'effacement (`tests
 
 ## Les migrations
 
-Des fichiers SQL numérotés, joués au démarrage par le propriétaire seul, dans une transaction, sous un verrou. Une migration jouée ne se modifie plus : le démarrage échoue si son empreinte a changé. **Tant qu'aucune base réelle n'existe, 0001 à 0005 peuvent encore être réécrites** (0001 à 0003 l'ont été le 16 octobre 2026, après les relectures de l'étape 1 ; 0003 encore le même jour, dans un commentaire seulement) ; dès la première mise en ligne, toute correction passe par une migration nouvelle.
+Des fichiers SQL numérotés, joués au démarrage par le propriétaire seul, dans une transaction, sous un verrou. Une migration jouée ne se modifie plus : le démarrage échoue si son empreinte a changé. **Tant qu'aucune base réelle n'existe, 0001 à 0006 peuvent encore être réécrites** (0001 à 0003 l'ont été le 16 octobre 2026, après les relectures de l'étape 1 ; 0003 encore le même jour, dans un commentaire seulement) ; dès la première mise en ligne, toute correction passe par une migration nouvelle.
 
 ## Lancer les tests
 
@@ -109,4 +110,4 @@ L'outil qui fait ces quatre gestes, et son test (« un joueur effacé après la 
 
 ## Les numéros de migration (étape 2)
 
-Le socle de l'étape 2 (travail 2-0) en est le gardien : un travail qui a besoin d'une migration demande son numéro, et n'en prend pas un lui-même. Deux sont réservés par le plan (`docs/etape-6/plan-etape2.md`) : **0006**, la marque « démonstration » des cercles (2-10) ; **0007**, la marque `premierCercle` qui suit « Quitter » (2-14, voie rapide). Les numéros se suivent sans trou (`lireMigrations`) : si 2-14 n'est pas fait, le numéro suivant est rendu au travail qui le demande. Tant qu'aucune base réelle n'existe, 0001 à 0005 peuvent encore être réécrites ; une fois la base de l'hébergeur ouverte, plus jamais.
+Le socle de l'étape 2 (travail 2-0) en est le gardien : un travail qui a besoin d'une migration demande son numéro, et n'en prend pas un lui-même. Le plan (`docs/etape-6/plan-etape2.md`) en réservait deux : 0006 pour la marque « démonstration » des cercles (2-10), 0007 pour la marque `premierCercle` qui suit « Quitter » (2-14, voie rapide). **0006 est pris par le miroir** (2-4, 20 décembre 2026 : le plan n'avait pas prévu où garder ce défi) ; la marque « démonstration » prend donc **0007**, et `premierCercle` le numéro qui suit quand « Quitter » sera construit. Les numéros se suivent sans trou (`lireMigrations`) : si 2-14 n'est pas fait, le numéro suivant est rendu au travail qui le demande. Tant qu'aucune base réelle n'existe, 0001 à 0006 peuvent encore être réécrites ; une fois la base de l'hébergeur ouverte, plus jamais.

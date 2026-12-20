@@ -1,7 +1,8 @@
 // @ts-check
 // Les cercles, l'invitation, l'annonce d'arrivée et le miroir : écrans 5.1, 5.6, 4.2 (version de l'étape 2), 1.14,
 // 1.15, 5.13, 1.10, 1.11 (CONTRAT.md, 2.6 et 2.7). Gardien : travail 2-4.
-// Sources : maquettes finales (D-014) ; annexe d'UX de contenu-test.md (ligne de l'écran Inviter) ; produit.md.
+// Sources : maquettes finales (D-014) ; annexe d'UX de contenu-test.md (ligne de l'écran Inviter) ; produit.md. La
+// révélation et le bilan du miroir (1.11) prennent les mots du défi, dans textes/entree.js (« 1.5 à 1.7 en miroir »).
 // Le message envoyé à l'arrivée d'un invité est un texte du serveur (`MESSAGES_ARRIVEE`, contrat.ts), comme
 // l'annonce à l'écran avec son score (`AnnonceArrivee.texte`).
 
@@ -13,6 +14,9 @@ export const CERCLES = Object.freeze({
     aide: 'Famille, amis… Tes invités le verront.',
     creer: 'Créer le cercle',
     apresQuitter: 'A_ECRIRE',
+    // Sous le champ, quand le serveur refuse le nom (`nom_invalide`) : 40 caractères au plus, sans @ / : < >, pas une
+    // adresse internet (les limites de la base, migration 0001).
+    nomRefuse: 'A_ECRIRE',
   }),
 
   /** 5.6 : changer de cercle. */
@@ -36,6 +40,10 @@ export const CERCLES = Object.freeze({
     iphoneSeulement: 'Elenchos se joue seulement sur iPhone : invite des proches qui en ont un.',
     /** L'écran Inviter d'un cercle de démonstration, où aucune invitation ne part (CONTRAT.md, 2.16 ; 2-10). */
     demonstration: 'A_ECRIRE',
+    // Le cercle est complet (dix membres, règle 1) : plus aucun lien ne part (`EcranInviter.complet`, `cercle_complet`).
+    complet: 'A_ECRIRE',
+    // Sans feuille de partage, le message et son lien ont été copiés : à coller dans une messagerie.
+    copie: 'A_ECRIRE',
   }),
 
   /** 4.2, 1.15, 5.9, 5.13 : Le Cercle. */
@@ -48,6 +56,8 @@ export const CERCLES = Object.freeze({
     encoreFlou: 'Encore flou : {noms}',
     titresPasses: 'Titres des semaines passées →',
     boutonInviter: 'Inviter',
+    /** 1.12, sur Aujourd'hui, une seule fois (`Aujourdhui.arrivee`). */
+    arrivee: 'Tu as rejoint {nom}.',
   }),
 
   /** 1.11 : le créateur devine son premier invité ; son bilan, « Retour au cercle ». */

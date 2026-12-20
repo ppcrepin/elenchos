@@ -29,6 +29,8 @@
 // - portrait_dimanche.nettes : quelles tensions étaient nettes au dernier dimanche, sans leur sens (une ligne par
 //   joueur) ;
 // - compte_semaine, compte_texte_cercle : des comptes de cartes justes, fausses ou passées, sans aucune position.
+// - miroir.trouves (migration 0006) : combien des trois réponses d'entrée de l'invité le créateur a trouvées, par leur
+//   côté, comme le score du défi ; il part avec ce score (déclencheur miroir_apres_score).
 // L'avis du cercle n'est pas gardé : il se calcule à la lecture (CONTRAT.md, partie 3).
 //
 // Les durées ci-dessous valent toutes dans une limite : pendant le test, toute donnée de joueur est effacée au plus
@@ -109,6 +111,11 @@ export const CARTE: Record<string, Table> = {
     colonnes: { id: 'identifiant', sorte: 'liste', empreinte_jeton: 'empreinte', cercle_id: 'reference',
       invitant_membre_id: 'reference', accord_invitant_version: 'entier', accord_invitant_le: 'instant',
       expire_le: 'instant', lie_le: 'instant', invite_joueur_id: 'reference', score_entree: 'entier' },
+  },
+  miroir: {
+    usage: 1, duree: 'Aussi longtemps que le score du défi du lien qu’il suit : effacé avec lui (lecture de l’annonce par le créateur, 7 jours au plus après la liaison, départ ou effacement de l’invité ; migration 0006), ou au départ du créateur',
+    colonnes: { invitation_id: 'reference', cercle_id: 'reference', devineur_membre_id: 'reference', faits: 'entier',
+      trouves: 'entier' },
   },
   reponse: {
     usage: 1, duree: 'Tant que le compte existe ; au départ d’un cercle, elles quittent ce cercle',

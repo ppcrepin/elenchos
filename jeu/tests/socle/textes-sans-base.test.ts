@@ -1,0 +1,507 @@
+// Les contrôles du fichier des textes (src/serveur/controles-textes.ts ; jeu/textes/FORMAT.md, partie 7), le
+// calendrier et les réglages des textes (src/serveur/textes.ts), l'outil en ligne de commande
+// (outils/controle-textes.ts). Étape 2, travail 2-1. Sans base. Aucun texte d'un lot : l'exemple de FORMAT.md et un
+// lot entièrement inventé (outils/lot-invente.ts), qu'un test casse règle par règle.
+
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, test } from 'node:test';
+import type { FichierTextes, TexteDuLot } from '../../src/contrat.ts';
+import {
+  CONTROLES, comptesDuVerdict, controlerFichierTextes, controlerLot, empreinteDuTexte, estBloquant, jsonCanonique, lireConfirmations,
+  lireOrganes, ligneDuConstat, moisAvant, ordreDesRaisons, type Controle, type OptionsControle, type Verdict,
+} from '../../src/serveur/controles-textes.ts';
+import {
+  fermetureDuTexte, jourADeviner, jourARepondre, jourDeJeuDuRang, lireReglagesTextes, LOT_EN_LIGNE, LOT_LOCAL, ouvertureDuTexte,
+  RACINE_DU_JEU, rangDuJourDeJeu, revelationDuTexte, texteOuvert,
+} from '../../src/serveur/textes.ts';
+import { instantParis } from '../../src/serveur/horloge.ts';
+import { controlerLesTextes } from '../../outils/controle-textes.ts';
+import { lotInvente } from '../../outils/lot-invente.ts';
+import { readFileSync } from 'node:fs';
+
+const P = '2027-02-15'; // un lundi
+const EXEMPLE = readFileSync(join(RACINE_DU_JEU, 'textes', 'exemple.json'));
+
+/** Une copie du lot, changée par `f`, chaque empreinte recalculée (sauf si `garder` le demande). */
+function muter(lot: FichierTextes, f: (l: { -readonly [K in keyof FichierTextes]: any }) => void, garder = false): FichierTextes {
+  const copie = structuredClone(lot) as any;
+  f(copie);
+  if (!garder) for (const t of copie.textes) t.empreinte = empreinteDuTexte(t);
+  return copie as FichierTextes;
+}
+const texte = (l: any, id: string): any => l.textes.find((t: any) => t.id === id);
+const jour = (l: any, rang: number): any => l.textes.find((t: any) => t.role === 'jour' && t.rang === rang);
+
+function controles(v: Verdict, sorte: 'bloquant' | 'a_confirmer' | 'note' = 'bloquant'): Set<Controle> {
+  return new Set(v.constats.filter((x) => (sorte === 'bloquant' ? estBloquant(x) && x.sorte === 'bloquant' : x.sorte === sorte && (sorte !== 'a_confirmer' || !x.confirme))).map((x) => x.controle));
+}
+/** Le verdict échoue, et le contrôle attendu est parmi les bloquants. */
+function refuse(lot: FichierTextes, ctrl: Controle, o: OptionsControle = { premierJour: P }): Verdict {
+  const v = controlerLot(lot, o);
+  assert.equal(v.ok, false, `${ctrl} : le verdict devait échouer`);
+  assert.ok(controles(v).has(ctrl), `${ctrl} attendu, constats : ${v.constats.map(ligneDuConstat).join(' / ')}`);
+  return v;
+}
+function aConfirmer(lot: FichierTextes, ctrl: Controle, o: OptionsControle = { premierJour: P }): Verdict {
+  const v = controlerLot(lot, o);
+  assert.equal(v.ok, false, `${ctrl} : sans confirmation, le verdict échoue`);
+  assert.ok(controles(v, 'a_confirmer').has(ctrl), `${ctrl} à confirmer attendu : ${v.constats.map(ligneDuConstat).join(' / ')}`);
+  assert.ok(!v.constats.some((x) => x.sorte === 'bloquant'), 'aucun bloquant');
+  return v;
+}
+
+describe('le format et les empreintes', () => {
+  test('exemple.json passe tous les contrôles d’un texte, sans aucun constat, et ses deux empreintes sont celles de FORMAT.md', () => {
+    const v = controlerFichierTextes(EXEMPLE);
+    assert.equal(v.ok, true);
+    // Un exemple ne passe pas les contrôles du lot (C4 : deux textes seulement) : ils ne tournent pas sur lui.
+    assert.equal(v.constats.length, 0, v.constats.map(ligneDuConstat).join(' / '));
+    const lot = JSON.parse(EXEMPLE.toString('utf8')) as FichierTextes;
+    for (const t of lot.textes) assert.equal(v.empreintes.get(t.id), t.empreinte);
+  });
+
+  test('le lot inventé passe les 32 contrôles, avec deux notes seulement (jours couverts, groupes pris dans le fichier)', () => {
+    const v = controlerLot(lotInvente(), { premierJour: P });
+    assert.equal(v.ok, true, v.constats.map(ligneDuConstat).join(' / '));
+    assert.deepEqual(v.constats.map((x) => `${x.controle}:${x.sorte}`).sort(), ['C22:note', 'C4:note']);
+  });
+
+  test('le JSON canonique : clés triées, aucune espace, entiers, chaînes en NFC ; l’empreinte ignore son propre champ', () => {
+    assert.equal(jsonCanonique({ b: 1, a: [true, null, 'é'], c: { z: 'x', y: -2 } }), '{"a":[true,null,"é"],"b":1,"c":{"y":-2,"z":"x"}}');
+    assert.equal(jsonCanonique('e\u0301'), '"é"');
+    assert.throws(() => jsonCanonique(1.5));
+    const t = { id: 'T01', empreinte: 'quoi que ce soit' };
+    assert.equal(empreinteDuTexte(t), empreinteDuTexte({ id: 'T01' }));
+  });
+
+  test('l’ordre des raisons ne dépend que des deux identifiants (FORMAT.md, partie 4)', () => {
+    const o = ordreDesRaisons('T04', ['r1', 'r2', 'r3', 'r4']);
+    assert.deepEqual([...o].sort(), ['r1', 'r2', 'r3', 'r4']);
+    assert.deepEqual(ordreDesRaisons('T04', ['r4', 'r3', 'r2', 'r1']), o);
+    assert.notDeepEqual(ordreDesRaisons('T05', ['r1', 'r2', 'r3', 'r4']), o, 'deux textes, deux ordres (ici)');
+  });
+});
+
+describe('A. la forme (C1 à C11)', () => {
+  const lot = lotInvente();
+  test('C1 : clé en trop, clé manquante, mauvais type, trois lignes, quatre raisons, format, octets', () => {
+    refuse(muter(lot, (l) => { texte(l, 'T05').voix = 12; }), 'C1');
+    refuse(muter(lot, (l) => { delete texte(l, 'T05').commission; }), 'C1');
+    refuse(muter(lot, (l) => { texte(l, 'T05').rang = '2'; }), 'C1');
+    refuse(muter(lot, (l) => { texte(l, 'T05').lignes.pop(); }), 'C1');
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons.pop(); }), 'C1');
+    refuse(muter(lot, (l) => { l.format = 'elenchos-textes/2'; }), 'C1');
+    refuse(muter(lot, (l) => { l.lot.etat = 'presque'; }), 'C1');
+    refuse(muter(lot, (l) => { (l as any).surplus = true; }), 'C1');
+    refuse(muter(lot, (l) => { texte(l, 'T05').auteur = { type: 'maire', depot: '2026-01-01' }; }), 'C1');
+    refuse(muter(lot, (l) => { texte(l, 'T05').erratum = { date: '2027-01-01', sorte: 'autre', texte: 'Corrigé.' }; }), 'C1');
+    for (const octets of [Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), EXEMPLE]), Buffer.from([0x7b, 0xff, 0x7d]), Buffer.from('{ pas du json')]) {
+      const v = controlerFichierTextes(octets);
+      assert.equal(v.ok, false);
+      assert.deepEqual([...controles(v)], ['C1']);
+    }
+  });
+
+  test('C2 : NFC, espaces, caractères de contrôle et invisibles, insécables, apostrophe courbe, marques de travail', () => {
+    for (const mauvais of ['Robots e\u0301tranges', ' Robots', 'Robots ', 'Robots  rouges', 'Robots\tbleus', 'Robots\u200brouges',
+      'Robots\u00a0rouges', 'Robots\u202frouges', 'Robots l’été', 'Robots A_ECRIRE', 'Robots TODO', 'Robots [x]']) {
+      refuse(muter(lot, (l) => { texte(l, 'T05').titre = mauvais; }), 'C2');
+    }
+    // Partout dans le fichier, extraits et listes fermées compris.
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons[0].source.extrait = 'Il l’a dit.'; }), 'C2');
+    refuse(muter(lot, (l) => { l.commissions[0].libelle += ' '; }), 'C2');
+    // Les guillemets sont permis à l'intérieur d'une raison.
+    assert.equal(controlerLot(muter(lot, (l) => { texte(l, 'T05').raisons[0].texte = 'Ils ont dit « non » trop vite.'; }), { premierJour: P }).ok, true);
+  });
+
+  test('C3 : identifiant, doublon, rang contigu, raisons r1 à r4', () => {
+    refuse(muter(lot, (l) => { texte(l, 'T05').id = 'T5'; }), 'C3');
+    refuse(muter(lot, (l) => { texte(l, 'T05').id = 'T04'; }), 'C3');
+    refuse(muter(lot, (l) => { jour(l, 10).rang = 99; }), 'C3');
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons[3].id = 'r1'; }), 'C3');
+    refuse(muter(lot, (l) => { texte(l, 'T05').role = 'jours'; }), 'C3');
+  });
+
+  test('C4 : trois textes d’entrée, au moins 56 du jour, au moins trois de réserve', () => {
+    refuse(lotInvente({ jours: 55 }), 'C4');
+    refuse(lotInvente({ reserves: 2 }), 'C4');
+    refuse(muter(lot, (l) => { texte(l, 'T03').role = 'reserve'; texte(l, 'T03').rang = 4; }), 'C4');
+    assert.equal(controlerLot(lotInvente({ jours: 56 }), { premierJour: P }).ok, true);
+  });
+
+  test('C5 : les longueurs, en points de code', () => {
+    const n = (k: number) => 'é'.repeat(k);
+    assert.equal(controlerLot(muter(lot, (l) => { texte(l, 'T05').titre = n(60); }), { premierJour: P }).ok, true);
+    refuse(muter(lot, (l) => { texte(l, 'T05').titre = n(61); }), 'C5');
+    refuse(muter(lot, (l) => { texte(l, 'T05').lignes[1] = n(91); }), 'C5');
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons[1].texte = n(110) + '.'; }), 'C5');
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons[1].source.extrait = n(601); }), 'C5');
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons[1].depute.nom = 'B' + n(60); }), 'C5');
+  });
+
+  test('C6 : un titre à deux-points, une raison sans ponctuation finale ou entre guillemets', () => {
+    refuse(muter(lot, (l) => { texte(l, 'T05').titre = 'Robots : la suite'; }), 'C6');
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons[0].texte = 'Les habitants y gagneraient'; }), 'C6');
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons[0].texte = '« Les habitants y gagneraient. »'; }), 'C6');
+    assert.equal(controlerLot(muter(lot, (l) => { texte(l, 'T05').raisons[0].texte = 'Qui paiera ?'; }), { premierJour: P }).ok, true);
+  });
+
+  test('C7 : le lien du scrutin et les adresses des sources', () => {
+    refuse(muter(lot, (l) => { texte(l, 'T05').lienScrutin = 'https://www.assemblee-nationale.fr/dyn/99/scrutins/1'; }), 'C7');
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons[0].source.adresse = 'https://exemple.invalid/compte-rendu'; }), 'C7');
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons[0].source.adresse += '?suivi=1'; }), 'C7');
+    assert.equal(controlerLot(muter(lot, (l) => { texte(l, 'T05').raisons[0].source.adresse += '#p42'; }), { premierJour: P }).ok, true);
+  });
+
+  test('C8 : dates valides, dépôt et séance avant le vote', () => {
+    refuse(muter(lot, (l) => { texte(l, 'T05').vote.date = '2026-02-30'; }), 'C8');
+    refuse(muter(lot, (l) => { texte(l, 'T05').auteur.depot = '2027-01-30'; }), 'C8');
+    refuse(muter(lot, (l) => { const t = texte(l, 'T05'); t.raisons[2].source.date = jourSuivant(t.vote.date); }), 'C8');
+  });
+
+  test('C9 : les combinaisons du vote (simulation.md §7.9, simulation-2.md §7.10)', () => {
+    const vote = (v: object) => muter(lot, (l) => { Object.assign(texte(l, 'T05').vote, v); });
+    refuse(vote({ issue: 'adopte', etape: 'aucune' }), 'C9');
+    refuse(vote({ objet: 'article', issue: 'rejete', etape: 'navette' }), 'C9');
+    refuse(vote({ objet: 'amendement', issue: 'adopte', etape: 'definitif' }), 'C9');
+    refuse(vote({ objet: 'resolution', issue: 'adopte', etape: 'navette' }), 'C9');
+    refuse(vote({ objet: 'motion', issue: 'adopte', etape: 'aucune' }), 'C9');
+    refuse(vote({ objet: 'amendement', issue: 'rejete', etape: 'aucune', suite: 'texte_tombe' }), 'C9');
+    refuse(vote({ rejetDeProcedure: true }), 'C9');
+    for (const ok of [{ objet: 'article', issue: 'rejete', etape: 'aucune', suite: 'texte_tombe' },
+      { objet: 'amendement', issue: 'adopte', etape: 'navette', suite: 'texte_retire' }]) {
+      assert.ok(!controles(controlerLot(vote(ok), { premierJour: P })).has('C9'), JSON.stringify(ok));
+    }
+    // Une motion de rejet de procédure : permise, et elle ne compte pas comme un rejet (C19 à C21).
+    assert.ok(!controles(controlerLot(vote({ objet: 'motion', issue: 'rejete', etape: 'aucune', rejetDeProcedure: true }), { premierJour: P })).has('C9'));
+  });
+
+  test('C10 : un scrutin ou un titre en double', () => {
+    refuse(muter(lot, (l) => { texte(l, 'T06').scrutin = { ...texte(l, 'T05').scrutin }; texte(l, 'T06').lienScrutin = texte(l, 'T05').lienScrutin; }), 'C10');
+    refuse(muter(lot, (l) => { texte(l, 'T06').titre = texte(l, 'T05').titre; }), 'C10');
+  });
+
+  test('C11 : une empreinte fausse', () => {
+    refuse(muter(lot, (l) => { texte(l, 'T05').empreinte = '0'.repeat(64); }, true), 'C11');
+    refuse(muter(lot, (l) => { texte(l, 'T05').titre = 'Robots changés après coup'; }, true), 'C11');
+  });
+});
+
+describe('B. un texte (C12 à C18)', () => {
+  const lot = lotInvente();
+  test('C12 : la tension et le sens', () => {
+    refuse(muter(lot, (l) => { texte(l, 'T05').tension = 'X'; }), 'C12');
+    refuse(muter(lot, (l) => { texte(l, 'T05').sens = 2; }), 'C12');
+  });
+
+  test('C13 : deux raisons de chaque côté, une attendue au moins de chaque côté, autant d’inattendues des deux côtés (D-034)', () => {
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons[2].cote = 'pour'; }), 'C13');
+    // « pour » : deux inattendues (pratique et croisée), aucune attendue.
+    refuse(muter(lot, (l) => { const t = texte(l, 'T05'); t.raisons[0].pole = 1 - t.sens; }), 'C13');
+    // « contre » sans inattendue, « pour » avec une : inégales.
+    refuse(muter(lot, (l) => { const t = texte(l, 'T05'); t.raisons[3].pole = 1 - t.sens; }), 'C13');
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons[3].pole = 'peut-être'; }), 'C13');
+    // Aucune inattendue des deux côtés : permis.
+    assert.ok(!controles(controlerLot(muter(lot, (l) => {
+      const t = texte(l, 'T05'); t.raisons[1].pole = t.sens; t.raisons[3].pole = 1 - t.sens;
+    }), { premierJour: P })).has('C13'));
+  });
+
+  test('C14 : quatre groupes différents, un non-inscrit au plus', () => {
+    refuse(muter(lot, (l) => { const t = texte(l, 'T05'); t.raisons[1].depute.groupe = t.raisons[0].depute.groupe; }), 'C14');
+    refuse(muter(lot, (l) => { const t = texte(l, 'T05'); t.raisons[0].depute.groupe = null; t.raisons[1].depute.groupe = null; }), 'C14');
+  });
+
+  test('C15 : les listes fermées des groupes et des commissions, la chambre, le sénateur, le sigle, l’open data', () => {
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons[0].depute.groupe = 'Groupe inventé des Peupliers'; }), 'C15');
+    refuse(muter(lot, (l) => { texte(l, 'T05').commission = 'commission inventée numéro 9'; }), 'C15');
+    refuse(muter(lot, (l) => { l.groupes.push({ libelle: 'Groupe inventé des Ifs', chambre: 'assemblee', legislature: 99, identifiant: 'PO000099' }); }), 'C15');
+    refuse(muter(lot, (l) => { texte(l, 'T05').auteur = { type: 'senateur', nom: 'Bruno Fictif', feminin: false, groupe: null, depot: texte(l, 'T05').auteur.depot }; }), 'C15');
+    refuse(muter(lot, (l) => {
+      const ancien = l.groupes[0].libelle;
+      l.groupes[0].libelle = 'GIA';
+      for (const t of l.textes) for (const r of t.raisons) if (r.depute.groupe === ancien) r.depute.groupe = 'GIA';
+      for (const t of l.textes) if (t.auteur.groupe === ancien) t.auteur.groupe = 'GIA';
+    }), 'C15');
+    refuse(muter(lot, (l) => { l.commissions[0].libelle = 'Commission inventée'; for (const t of l.textes) { if (t.commission === 'commission inventée numéro 1') t.commission = 'Commission inventée'; if (t.auteur.libelle === 'commission inventée numéro 1') t.auteur.libelle = 'Commission inventée'; } }), 'C15');
+    // Avec la copie de l'open data : le libellé de chaque groupe est celui de son organe.
+    const organes = { groupes: lot.groupes.map((g) => ({ ...g })) };
+    assert.equal(controlerLot(lot, { premierJour: P, organes }).ok, true);
+    refuse(lot, 'C15', { premierJour: P, organes: { groupes: organes.groupes.map((g, i) => (i === 0 ? { ...g, libelle: 'Autre libellé' } : g)) } });
+    refuse(lot, 'C15', { premierJour: P, organes: { groupes: organes.groupes.slice(1) } });
+  });
+
+  test('C16 : l’élision, à confirmer ; un nom en H ou en Y toujours à confirmer', () => {
+    const v = aConfirmer(muter(lot, (l) => { texte(l, 'T05').raisons[0].depute.elision = "d'"; texte(l, 'T05').raisons[0].depute.nom = 'Bruno Fictif'; }), 'C16');
+    // Confirmé par Contenu : le verdict passe.
+    const cles = new Set(v.constats.filter((x) => x.cle !== null).map((x) => x.cle as string));
+    assert.equal(controlerLot(muter(lot, (l) => { texte(l, 'T05').raisons[0].depute.elision = "d'"; texte(l, 'T05').raisons[0].depute.nom = 'Bruno Fictif'; }), { premierJour: P, confirmations: cles }).ok, true);
+    aConfirmer(muter(lot, (l) => { texte(l, 'T05').raisons[0].depute.nom = 'Hugo Fictif'; texte(l, 'T05').raisons[0].depute.elision = 'de'; }), 'C16');
+    refuse(muter(lot, (l) => { texte(l, 'T05').raisons[0].depute.elision = 'du'; }), 'C16');
+  });
+
+  test('C17 : aucun mot de valeur dans une raison, sauf les noms propres de la liste fermée', () => {
+    for (const mot of ['la sécurité', 'des libertés', 'le mérite', 'le marché', 'une décision locale', 'les élus nationaux', "l'État",
+      'le secteur privé', 'ce changement']) {
+      aConfirmer(muter(lot, (l) => { texte(l, 'T05').raisons[0].texte = `Cela touche ${mot}.`; }), 'C17');
+    }
+    for (const permis of ["Le Conseil d'État l'a déjà jugé.", 'Les États-Unis le font déjà.', "L'Assemblée nationale a déjà voté.", 'Cet état de fait dure.']) {
+      assert.equal(controlerLot(muter(lot, (l) => { texte(l, 'T05').raisons[0].texte = permis; }), { premierJour: P }).ok, true, permis);
+    }
+  });
+
+  test('C18 : les pays et les nationalités du titre et des lignes sont relevés', () => {
+    aConfirmer(muter(lot, (l) => { texte(l, 'T05').titre = 'Robots venus de Chine'; }), 'C18');
+    aConfirmer(muter(lot, (l) => { texte(l, 'T05').lignes[2] = 'Les travailleurs algériens seraient concernés.'; }), 'C18');
+    assert.equal(controlerLot(muter(lot, (l) => { texte(l, 'T05').titre = 'Robots au chili doux'; }), { premierJour: P }).ok, true);
+  });
+});
+
+describe('C. le lot (C19 à C29)', () => {
+  const lot = lotInvente();
+  test('C19 : trois tensions d’entrée différentes, au moins un rejet (un rejet de procédure ne compte pas)', () => {
+    refuse(muter(lot, (l) => { texte(l, 'T02').tension = 'S'; }), 'C19');
+    refuse(muter(lot, (l) => { Object.assign(texte(l, 'T02').vote, { objet: 'motion', issue: 'rejete', etape: 'aucune', rejetDeProcedure: true }); }), 'C19');
+  });
+
+  test('C20 : sur 28 textes du jour glissants, de 10 à 18 rejets (D-028) ; note : les échanges avec la réserve hors bornes', () => {
+    // Rangs 2 à 10 : cinq rejets deviennent des adoptions ; la première fenêtre tombe à 9 rejets.
+    const peu = muter(lot, (l) => { for (const r of [2, 4, 6, 8, 10]) Object.assign(jour(l, r).vote, { issue: 'adopte', etape: 'navette' }); });
+    const v = refuse(peu, 'C20');
+    assert.ok(v.constats.some((x) => x.controle === 'C20' && x.sorte === 'note'), 'la note des échanges');
+    // Un rejet de procédure ne compte pas comme un rejet.
+    refuse(muter(lot, (l) => { for (const r of [2, 4, 6, 8, 10]) Object.assign(jour(l, r).vote, { objet: 'motion', rejetDeProcedure: true }); }), 'C20');
+  });
+
+  test('C21 : une forme reconnaissable (premier mot du titre, objet du vote) n’annonce pas le vote ; le constat ne cite jamais le mot', () => {
+    const v = refuse(muter(lot, (l) => {
+      for (const r of [1, 3, 5]) jour(l, r).titre = `Tramways de l'essai numéro ${r}`;
+    }), 'C21');
+    assert.ok(!JSON.stringify(v.constats).toLowerCase().includes('tramways'));
+    refuse(muter(lot, (l) => { for (const r of [2, 4, 6]) Object.assign(jour(l, r).vote, { objet: 'amendement' }); }), 'C21');
+  });
+
+  test('C22 : chaque groupe fournit de 2/3 à 4/3 de la part égale des raisons ; un groupe absent compte zéro avec l’open data', () => {
+    refuse(muter(lot, (l) => {
+      for (const t of l.textes.filter((x: any) => x.role !== 'reserve').slice(0, 30)) {
+        if (t.raisons.some((r: any) => r.depute.groupe === l.groupes[0].libelle)) continue;
+        t.raisons[0].depute.groupe = l.groupes[0].libelle;
+      }
+    }), 'C22');
+    const organes = { groupes: [...lot.groupes, { libelle: 'Groupe inventé des Ifs', chambre: 'assemblee' as const, legislature: 99, identifiant: 'PO000099' }] };
+    const v = refuse(lot, 'C22', { premierJour: P, organes });
+    assert.ok(v.constats.some((x) => x.controle === 'C22' && x.ou?.endsWith('PO000099')));
+  });
+
+  test('C23 : autant de sens 0 que de sens 1 par tension, à un près ; « T » à 3 pour 1 au plus (D-064)', () => {
+    // Changer le sens d'un texte retourne aussi les pôles de ses raisons, pour que C13 tienne.
+    const sensDe = (tension: string, sens: number[]) => muter(lot, (l) => {
+      l.textes.filter((x: any) => x.role === 'jour' && x.tension === tension).slice(0, 7).forEach((t: any, i: number) => {
+        const s = sens[i] as number;
+        if (t.sens === s) return;
+        t.sens = s;
+        for (const r of t.raisons) if (r.pole !== 'aucun') r.pole = 1 - r.pole;
+      });
+    });
+    refuse(sensDe('S', [0, 0, 0, 0, 0, 1, 1]), 'C23');
+    // « T » : 5 « changement » pour 2 « tradition » passe ; 7 pour 0 échoue ; l'exception ne vaut que dans un sens.
+    assert.ok(!controles(controlerLot(sensDe('T', [1, 1, 1, 1, 1, 0, 0]), { premierJour: P })).has('C23'));
+    refuse(sensDe('T', [1, 1, 1, 1, 1, 1, 1]), 'C23');
+    refuse(sensDe('T', [0, 0, 0, 0, 0, 1, 1]), 'C23');
+    refuse(sensDe('EP', [1, 1, 1, 1, 1, 0, 0]), 'C23');
+  });
+
+  test('C24 : la répartition des tensions et jamais la même deux jours de suite, à confirmer', () => {
+    // Les rangs 2 et 9 échangés : « S » deux jours de suite (rangs 1 et 2). D'autres équilibres bougent aussi ; on ne
+    // regarde ici que C24, qui est à confirmer, et que sa confirmation lève.
+    const deuxFois = muter(lot, (l) => { const b = jour(l, 9); const c = jour(l, 2); [c.rang, b.rang] = [b.rang, c.rang]; });
+    const v = controlerLot(deuxFois, { premierJour: P });
+    const c24 = v.constats.filter((x) => x.controle === 'C24');
+    assert.ok(c24.length > 0 && c24.every((x) => x.sorte === 'a_confirmer' && x.cle !== null && !x.confirme));
+    assert.ok(c24.some((x) => x.motif === 'même tension deux jours'));
+    const confirme = controlerLot(deuxFois, { premierJour: P, confirmations: new Set(c24.map((x) => x.cle as string)) });
+    assert.ok(confirme.constats.filter((x) => x.controle === 'C24').every((x) => x.confirme && !estBloquant(x)));
+    // La répartition : sur 60 textes du jour, de 6 à 9 par tension ; 10 « S » sont relevés.
+    const repartition = controlerLot(muter(lotInvente({ jours: 60 }), (l) => { jour(l, 3).tension = 'S'; jour(l, 11).tension = 'S'; }), { premierJour: P });
+    assert.ok(repartition.constats.some((x) => x.controle === 'C24' && x.motif === 'répartition des tensions'));
+  });
+
+  test('C25 : six textes au plus par commission sur 28 textes du jour, les textes d’entrée comptés avec la première fenêtre', () => {
+    refuse(muter(lot, (l) => { for (const r of [2, 3]) { jour(l, r).commission = l.commissions[0].libelle; if (jour(l, r).auteur.type === 'commission') jour(l, r).auteur.libelle = l.commissions[0].libelle; } }), 'C25');
+  });
+
+  test('C26 : chaque vote avant le premier jour ; sans premier jour, avant le jour de l’import ; C27 : plus de 18 mois, à confirmer', () => {
+    refuse(lot, 'C26', { premierJour: '2027-01-01' });
+    refuse(lot, 'C26', { jourImport: '2027-01-01' });
+    assert.equal(controlerLot(lot, { jourImport: '2027-02-14' }).ok, true);
+    aConfirmer(lot, 'C27', { premierJour: '2028-12-01' });
+    assert.equal(moisAvant('2027-08-31', 18), '2026-02-28');
+    assert.equal(moisAvant('2028-08-31', 18), '2027-02-28');
+    assert.equal(moisAvant('2027-02-15', 18), '2025-08-15');
+  });
+
+  test('C28 : un texte de réserve en défaut ; C29 : un texte d’entrée servi aussi le jour', () => {
+    const v = refuse(muter(lot, (l) => { l.textes.find((t: any) => t.role === 'reserve').titre = 'Lampadaires : la suite'; }), 'C28');
+    assert.ok(controles(v).has('C6'));
+    refuse(muter(lot, (l) => { jour(l, 5).titre = texte(l, 'T01').titre; }), 'C29');
+  });
+
+  test('un lot d’exemple ne passe que les contrôles d’un texte', () => {
+    const exemple = muter(lotInvente({ jours: 3 }), (l) => { l.lot.exemple = true; l.lot.etat = 'provisoire'; });
+    assert.equal(controlerLot(exemple, { premierJour: P }).ok, true);
+  });
+});
+
+describe('les confirmations et la copie de l’open data', () => {
+  test('le fichier des confirmations : liste fermée de clés ; une clé sans objet est notée', () => {
+    assert.deepEqual(lireConfirmations(null), new Set());
+    const ok = lireConfirmations(Buffer.from(JSON.stringify({ format: 'elenchos-confirmations/1', confirmations: ['C17:T05:0123abcd:raisons[0].texte'] })));
+    assert.deepEqual(ok, new Set(['C17:T05:0123abcd:raisons[0].texte']));
+    for (const mauvais of ['{', JSON.stringify({ format: 'autre', confirmations: [] }), JSON.stringify({ format: 'elenchos-confirmations/1', confirmations: ['libre texte'] }),
+      JSON.stringify({ format: 'elenchos-confirmations/1', confirmations: [], motif: 'x' })]) {
+      assert.equal(lireConfirmations(Buffer.from(mauvais)), null, mauvais);
+    }
+    const v = controlerLot(lotInvente(), { premierJour: P, confirmations: ok ?? new Set() });
+    assert.equal(v.ok, true);
+    assert.ok(v.constats.some((x) => x.controle === 'C17' && x.sorte === 'note' && x.motif === 'confirmation sans objet'));
+  });
+
+  test('un texte modifié perd ses confirmations : la clé porte son empreinte', () => {
+    const lot = muter(lotInvente(), (l) => { texte(l, 'T05').raisons[0].texte = 'La sécurité des passants compte.'; });
+    const cle = controlerLot(lot, { premierJour: P }).constats.find((x) => x.controle === 'C17')?.cle as string;
+    assert.match(cle, /^C17:T05:[0-9a-f]{8}:raisons\[0\]\.texte$/);
+    const change = muter(lot, (l) => { texte(l, 'T05').lignes[0] = 'Une ligne réécrite pour l’essai.'.replace('’', "'"); });
+    assert.equal(controlerLot(change, { premierJour: P, confirmations: new Set([cle]) }).ok, false);
+  });
+
+  test('la copie réduite de l’open data se lit, ou rend null', () => {
+    assert.deepEqual(lireOrganes(Buffer.from(JSON.stringify({ format: 'elenchos-organes/1', groupes: [{ identifiant: 'PO1', libelle: 'Groupe', chambre: 'senat', legislature: null }] }))),
+      { groupes: [{ identifiant: 'PO1', libelle: 'Groupe', chambre: 'senat', legislature: null }] });
+    assert.equal(lireOrganes(Buffer.from('{}')), null);
+  });
+});
+
+describe('ce que les contrôles écrivent : jamais une valeur du fichier', () => {
+  test('les constats, les lignes et l’outil ne portent ni titre, ni ligne, ni raison, ni nom, ni groupe, ni vote', () => {
+    const TRACE = 'Zorglub';
+    const lot = muter(lotInvente(), (l) => {
+      const t = texte(l, 'T05');
+      t.titre = `${TRACE} : un titre fautif`;
+      t.lignes[0] = `${TRACE} ${'x'.repeat(95)}`;
+      t.raisons[0].texte = `${TRACE} et la sécurité`;
+      t.raisons[1].depute.nom = `${TRACE} Hédé`;
+      t.raisons[1].depute.groupe = `${TRACE} groupe`;
+      t.commission = `${TRACE} commission`;
+      t.vote.etape = TRACE;
+      texte(l, 'T06').titre = `Robots ${TRACE} venus de Chine`;
+    });
+    const v = controlerLot(lot, { premierJour: P });
+    assert.equal(v.ok, false);
+    assert.ok(!JSON.stringify(v.constats).includes(TRACE));
+    assert.ok(!v.constats.map(ligneDuConstat).join('\n').includes(TRACE));
+    const dossier = mkdtempSync(join(tmpdir(), 'backend-textes-'));
+    try {
+      const f = join(dossier, 'lot.json');
+      writeFileSync(f, JSON.stringify(lot));
+      for (const comptes of [false, true]) {
+        const r = controlerLesTextes({ fichiers: [f], premierJour: P, comptes });
+        const tout = [...r.lignes, ...r.problemes].join('\n');
+        assert.ok(!tout.includes(TRACE));
+        assert.ok(r.problemes.length > 0, 'un lot final en défaut fait échouer');
+        if (comptes) assert.ok(!/T0[0-9]/.test(tout), 'en comptes seulement, aucun identifiant de texte');
+      }
+      // Un lot provisoire est décrit, sans faire échouer le contrôle du code.
+      writeFileSync(f, JSON.stringify(muter(lot, (l) => { l.lot.etat = 'provisoire'; })));
+      assert.deepEqual(controlerLesTextes({ fichiers: [f], comptes: true }).problemes, []);
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  });
+
+  test('les comptes d’un verdict, par contrôle et par sorte', () => {
+    const v = controlerLot(muter(lotInvente(), (l) => { texte(l, 'T05').titre = 'Robots : la suite'; }), { premierJour: P });
+    const { parControle } = comptesDuVerdict(v);
+    assert.equal(parControle.get('C6')?.bloquants, 1);
+    assert.equal(CONTROLES.length, 32);
+  });
+
+  test('l’outil contrôle l’exemple (le vrai lot n’est jamais lu par un test)', () => {
+    const r = controlerLesTextes({ fichiers: [LOT_LOCAL], comptes: true });
+    assert.ok(r.lignes[0]?.startsWith('Textes, textes/exemple.json (exemple) : 2 textes, OK.'));
+  });
+});
+
+describe('le calendrier (FORMAT.md, partie 3 ; CONTRAT.md, partie 3)', () => {
+  test('le texte de rang k est celui du jour de jeu P + k : il s’ouvre la veille à 18h, se ferme à 18h, se révèle le lendemain', () => {
+    assert.equal(jourDeJeuDuRang(P, 1), '2027-02-16');
+    assert.equal(rangDuJourDeJeu(P, '2027-02-16'), 1);
+    assert.equal(ouvertureDuTexte('2027-02-16').toISOString(), '2027-02-15T17:00:00.000Z');
+    assert.equal(fermetureDuTexte('2027-02-16').toISOString(), '2027-02-16T17:00:00.000Z');
+    assert.equal(revelationDuTexte('2027-02-16').toISOString(), '2027-02-17T17:00:00.000Z');
+  });
+
+  test('17:59:59 contre 18:00:00, heure de Paris', () => {
+    const veille = instantParis(P, 17, 59);
+    assert.equal(texteOuvert('2027-02-16', new Date(veille.getTime() + 59_000)), false);
+    assert.equal(texteOuvert('2027-02-16', instantParis(P, 18, 0)), true);
+    assert.equal(jourARepondre(new Date(veille.getTime() + 59_000)), P);
+    assert.equal(jourARepondre(instantParis(P, 18, 0)), '2027-02-16');
+    assert.equal(jourADeviner(instantParis(P, 18, 0)), P);
+  });
+
+  test('aux deux changements d’heure : un jour de jeu de 25 heures (25 octobre 2026), de 23 heures (28 mars 2027)', () => {
+    // Passage à l'heure d'hiver la nuit du 24 au 25 octobre 2026 : ouvert à 18h CEST (16h UTC), fermé à 18h CET (17h UTC).
+    assert.equal(ouvertureDuTexte('2026-10-25').toISOString(), '2026-10-24T16:00:00.000Z');
+    assert.equal(fermetureDuTexte('2026-10-25').toISOString(), '2026-10-25T17:00:00.000Z');
+    assert.equal(fermetureDuTexte('2026-10-25').getTime() - ouvertureDuTexte('2026-10-25').getTime(), 25 * 3_600_000);
+    // Passage à l'heure d'été la nuit du 27 au 28 mars 2027 : ouvert à 18h CET (17h UTC), fermé à 18h CEST (16h UTC).
+    assert.equal(ouvertureDuTexte('2027-03-28').toISOString(), '2027-03-27T17:00:00.000Z');
+    assert.equal(fermetureDuTexte('2027-03-28').toISOString(), '2027-03-28T16:00:00.000Z');
+    assert.equal(fermetureDuTexte('2027-03-28').getTime() - ouvertureDuTexte('2027-03-28').getTime(), 23 * 3_600_000);
+    for (const [jourDeJeu, veille] of [['2026-10-25', '2026-10-24'], ['2026-10-26', '2026-10-25'], ['2027-03-28', '2027-03-27'], ['2027-03-29', '2027-03-28']] as const) {
+      const avant = new Date(instantParis(veille, 17, 59).getTime() + 59_000);
+      assert.equal(texteOuvert(jourDeJeu, avant), false, `${jourDeJeu} à 17:59:59`);
+      assert.equal(texteOuvert(jourDeJeu, instantParis(veille, 18, 0)), true, `${jourDeJeu} à 18:00:00`);
+    }
+  });
+});
+
+describe('les réglages des textes', () => {
+  test('en local, l’exemple par défaut ; FICHIER_TEXTES en local seulement ; en ligne, toujours le vrai lot', () => {
+    const local = lireReglagesTextes({}, { enLigne: false });
+    assert.equal(local.fichier, join(RACINE_DU_JEU, LOT_LOCAL));
+    assert.equal(local.confirmations, join(RACINE_DU_JEU, 'textes', 'confirmations.json'));
+    assert.deepEqual(local.manquants, ['PREMIER_JOUR']);
+    assert.deepEqual(local.refuses, []);
+    assert.equal(lireReglagesTextes({ FICHIER_TEXTES: '/tmp/lot.json' }, { enLigne: false }).fichier, '/tmp/lot.json');
+    for (const env of [{ FICHIER_TEXTES: 'x.json', CI: 'true' }, { FICHIER_TEXTES: 'x.json', GITHUB_ACTIONS: 'true' }]) {
+      assert.deepEqual(lireReglagesTextes(env, { enLigne: false }).refuses, ['FICHIER_TEXTES']);
+    }
+    const enLigne = lireReglagesTextes({ PREMIER_JOUR: P, CONTAINER: 'web-1', FICHIER_TEXTES: 'textes/exemple.json' }, { enLigne: true });
+    assert.equal(enLigne.fichier, join(RACINE_DU_JEU, LOT_EN_LIGNE));
+    assert.deepEqual(enLigne.refuses, ['FICHIER_TEXTES']);
+    assert.equal(enLigne.premierJour, P);
+    assert.deepEqual(enLigne.manquants, []);
+  });
+
+  test('PREMIER_JOUR illisible : signalé par son nom, jamais par sa valeur', () => {
+    for (const v of ['2027-02-30', 'lundi', '15/02/2027']) {
+      const r = lireReglagesTextes({ PREMIER_JOUR: v }, { enLigne: false });
+      assert.equal(r.premierJour, null);
+      assert.deepEqual(r.manquants, ['PREMIER_JOUR']);
+      assert.ok(!JSON.stringify(r).includes(v));
+    }
+  });
+});
+
+function jourSuivant(d: string): string {
+  const x = new Date(d + 'T12:00:00Z');
+  x.setUTCDate(x.getUTCDate() + 1);
+  return x.toISOString().slice(0, 10);
+}
+
+// Les types des mutations restent ceux du contrat : un test qui casse le format le fait exprès.
+export type _Typage = TexteDuLot;

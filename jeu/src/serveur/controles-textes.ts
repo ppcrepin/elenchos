@@ -1,0 +1,921 @@
+// Les 32 contrôles du fichier des textes (jeu/textes/FORMAT.md, partie 7 ; étape 2, travail 2-1). Purs : ni base, ni
+// horloge, ni réseau. Deux appelants, une seule source : le contrôle du code (`npm run controle`, par
+// outils/controle-textes.ts) et l'import du lot au démarrage du serveur (src/serveur/textes.ts), qui y ajoute C30 à
+// C32, propres à la base.
+//
+// Ce que rend un contrôle : des constats, jamais une valeur du fichier. Un constat dit le numéro du contrôle, sa sorte,
+// le texte (« T12 ») et l'endroit (« raisons[2].texte »), et un motif d'une liste fermée (« trop long »). Ni titre, ni
+// ligne, ni raison, ni nom, ni vote : sur le vrai lot, l'outil ne rend que des verdicts (plan-etape2.md, 2-1), et le
+// journal du serveur n'en reçoit que le numéro du contrôle (P-07).
+//
+// Les trois sortes de FORMAT.md, partie 7 :
+// - « bloquant » : le fichier est refusé ;
+// - « à confirmer » : le contrôle relève ; Contenu confirme, constat par constat, dans le fichier des confirmations
+//   (`confirmations.json`, à côté du lot) ; sans confirmation, c'est bloquant. La clé d'un constat porte les huit
+//   premiers chiffres de l'empreinte recalculée du texte : un texte modifié perd ses confirmations ;
+// - « note » : un relevé sans effet sur le verdict (C4 : jours couverts ; C20 : échanges avec la réserve ; C22 : nombre
+//   de groupes pris dans le fichier ; une confirmation sans objet).
+// Un lot `exemple: true` ne passe que les contrôles marqués « texte » (FORMAT.md, partie 7) : ni ceux du lot, ni ceux de
+// l'import, ni la fidélité à l'open data.
+//
+// Lectures de Back-end, faites ici faute de source lisible par l'équipe qui construit, à confirmer par Contenu :
+// - C9 : les combinaisons du vote sont celles écrites dans docs/essai/simulation.md (§7.9) et simulation-2.md (§7.10) ;
+//   une motion est toujours `rejete`, avec l'étape `navette` ou `aucune`, comme un texte rejeté ;
+// - C15 : sans copie locale de l'open data, un groupe est refusé s'il ressemble à un sigle (aucune minuscule, ou un
+//   sigle connu des groupes de l'Assemblée et du Sénat) ; avec la copie (`organes`, format plus bas), le libellé de
+//   chaque groupe permis est comparé à celui de son organe. L'appartenance de l'élu au groupe à la date du dépôt ou de
+//   la séance n'est pas vérifiée ici : elle reste aux outils de Contenu ;
+// - C17 : les mots de valeur sont reconnus avec leurs pluriels et leurs féminins, sans les mots dérivés ; « État » avec
+//   sa majuscule seulement (« état » au sens de situation n'est pas relevé) ; passent les noms propres « Conseil
+//   d'État », « États-Unis » et « Assemblée nationale » (ce dernier ajouté par Back-end) ;
+// - C18 : les pays et les nationalités d'une liste fermée, France et « français » compris ;
+// - C21 et C22 : un rejet de procédure n'entre dans aucun compte (comme C19 et C20) ; C22 ne compte que la législature
+//   qui fournit le plus de raisons, les autres sont hors du compte (relevé en note) ;
+// - C26 : sans date du premier jour, chaque vote doit être antérieur au jour de l'import ;
+// - C29 : un texte d'entrée ne partage avec un texte du jour ni son identifiant, ni son scrutin, ni son titre.
+
+import { createHash } from 'node:crypto';
+import type { CodeTension, FichierTextes, RaisonDuTexte, TexteDuLot } from '../contrat.ts';
+import { TENSIONS } from '../contrat.ts';
+import { controleGroupes, controleMelange, controleSens } from '../regles/contenu.ts';
+import { REGLES } from '../regles/constantes.ts';
+import { jourDeDateISO } from './horloge.ts';
+
+// --- Les constats ------------------------------------------------------------------------------------------------
+
+export const CONTROLES = [
+  'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18',
+  'C19', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28', 'C29', 'C30', 'C31', 'C32',
+] as const;
+export type Controle = (typeof CONTROLES)[number];
+
+export type Sorte = 'bloquant' | 'a_confirmer' | 'note';
+
+/** Les motifs, liste fermée : ce qu'un constat dit de ce qui ne va pas, sans jamais citer la valeur. */
+export const MOTIFS = [
+  // C1, C2, C3
+  'fichier illisible', 'pas en UTF-8', 'marque d’ordre des octets', 'clé en trop', 'clé manquante', 'type inattendu',
+  'format inconnu', 'nombre de lignes', 'nombre de raisons', 'pas en NFC', 'espace au bord', 'espace double',
+  'caractère de contrôle', 'caractère invisible', 'espace insécable', 'apostrophe courbe', 'marque de travail',
+  'identifiant mal formé', 'identifiant en double', 'rang non contigu', 'raison en double', 'rôle inconnu',
+  // C4 à C11
+  'nombre de textes', 'trop long', 'deux-points', 'ponctuation finale', 'guillemets autour', 'adresse hors du site',
+  'lien du scrutin', 'date invalide', 'dépôt après le vote', 'séance après le vote', 'combinaison du vote',
+  'rejet de procédure', 'scrutin en double', 'titre en double', 'empreinte',
+  // C12 à C18
+  'tension inconnue', 'sens inconnu', 'côtés', 'pôle inconnu', 'aucune attendue', 'inattendues inégales',
+  'groupes répétés', 'non-inscrits', 'groupe inconnu', 'commission inconnue', 'groupe inutilisé', 'commission inutilisée',
+  'sénateur sans groupe', 'chambre du groupe', 'sigle', 'libellé de l’organe', 'organe inconnu', 'libellé en double',
+  'identifiant d’organe', 'commission mal écrite', 'élision', 'nom en H ou Y', 'mot de valeur', 'pays ou nationalité',
+  // C19 à C29
+  'tensions d’entrée', 'aucun rejet à l’entrée', 'mélange du vote', 'forme qui annonce le vote', 'égalité des groupes',
+  'équilibre des sens', 'répartition des tensions', 'même tension deux jours', 'plafond par commission',
+  'vote après le premier jour', 'vote trop ancien', 'réserve en défaut', 'entrée servie aussi le jour',
+  // Notes
+  'jours couverts', 'échanges hors bornes', 'groupes pris dans le fichier', 'autre législature',
+  'confirmation sans objet', 'confirmations illisibles', 'copie de l’open data illisible',
+  // C30 à C32 (import)
+  'texte ouvert changé sans erratum', 'texte ouvert retiré', 'texte ouvert déplacé', 'erratum repondu changé de sorte',
+  'champ hors de l’erratum', 'jour déjà ouvert', 'premier jour absent', 'lot provisoire', 'lot d’exemple',
+  'ordre des raisons changé', 'heure du retrait',
+] as const;
+export type Motif = (typeof MOTIFS)[number];
+
+export type Constat = {
+  readonly controle: Controle;
+  readonly sorte: Sorte;
+  /** L'identifiant du texte (« T12 »), ou null pour un constat sur le lot. */
+  readonly texte: string | null;
+  /** L'endroit dans le texte ou dans le lot (« raisons[2].texte », « groupes[1] »), jamais une valeur. */
+  readonly ou: string | null;
+  readonly motif: Motif;
+  /** La clé de confirmation, pour un constat « à confirmer ». */
+  readonly cle: string | null;
+  /** Vrai si la clé figure dans le fichier des confirmations. */
+  readonly confirme: boolean;
+};
+
+export type Verdict = {
+  /** Vrai si aucun constat bloquant, ni aucun constat « à confirmer » non confirmé. */
+  readonly ok: boolean;
+  readonly constats: readonly Constat[];
+  /** Le fichier lu, si sa structure est sûre (C1 passé) : l'import n'utilise que lui. */
+  readonly lot: FichierTextes | null;
+  /** Les empreintes recalculées, texte par texte (C11). */
+  readonly empreintes: ReadonlyMap<string, string>;
+};
+
+/** Un constat qui compte contre le verdict. */
+export function estBloquant(c: Constat): boolean {
+  return c.sorte === 'bloquant' || (c.sorte === 'a_confirmer' && !c.confirme);
+}
+
+// --- Les options ----------------------------------------------------------------------------------------------------
+
+/** Une copie locale de l'open data, réduite aux organes « groupe » (format écrit par Back-end, à remplir par Contenu
+ *  depuis sa copie d'AMO) : `{ "format": "elenchos-organes/1", "groupes": [{ "identifiant": "PO…", "libelle": "…",
+ *  "chambre": "assemblee" | "senat", "legislature": 17 | null }] }`. */
+export type Organes = {
+  readonly groupes: readonly { readonly identifiant: string; readonly libelle: string; readonly chambre: 'assemblee' | 'senat'; readonly legislature: number | null }[];
+};
+
+export type OptionsControle = {
+  /** Les clés confirmées par Contenu (fichier des confirmations). */
+  readonly confirmations?: ReadonlySet<string>;
+  /** La date du premier jour (« AAAA-MM-JJ »), connue à l'import : C26 et C27. */
+  readonly premierJour?: string | null;
+  /** Le jour de l'import (« AAAA-MM-JJ », à Paris) : C26 sans premier jour. Absent : C26 et C27 ne tournent pas. */
+  readonly jourImport?: string | null;
+  readonly organes?: Organes | null;
+};
+
+// --- Le JSON canonique et l'empreinte (FORMAT.md, partie 5) ------------------------------------------------------------
+
+/** Le JSON canonique : clés triées dans l'ordre de leurs octets (toutes en ASCII), aucune espace hors des chaînes,
+ *  entiers en décimal, chaînes en NFC échappées comme le fait `JSON.stringify`. */
+export function jsonCanonique(v: unknown): string {
+  if (v === null || typeof v === 'boolean') return JSON.stringify(v);
+  if (typeof v === 'number') {
+    if (!Number.isInteger(v)) throw new TypeError('nombre non entier dans un texte');
+    return String(v);
+  }
+  if (typeof v === 'string') return JSON.stringify(v.normalize('NFC'));
+  if (Array.isArray(v)) return `[${v.map(jsonCanonique).join(',')}]`;
+  if (typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    const cles = Object.keys(o).filter((k) => o[k] !== undefined).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${cles.map((k) => `${JSON.stringify(k)}:${jsonCanonique(o[k])}`).join(',')}}`;
+  }
+  throw new TypeError('valeur hors du JSON');
+}
+
+/** L'empreinte d'un texte : SHA-256, en hexadécimal, du JSON canonique du texte privé de son champ `empreinte`. */
+export function empreinteDuTexte(t: object): string {
+  const { empreinte: _ignoree, ...reste } = t as Record<string, unknown>;
+  return createHash('sha256').update(jsonCanonique(reste), 'utf8').digest('hex');
+}
+
+/** L'ordre d'affichage des raisons (FORMAT.md, partie 4) : les identifiants « r1 » à « r4 » rangés selon l'empreinte
+ *  SHA-256 de « elenchos|ordre-raisons|{id du texte}|{id de la raison} », de la plus petite à la plus grande. Il ne
+ *  dépend que des deux identifiants : il ne bouge pas quand le texte est corrigé, et chacun peut le refaire. */
+export function ordreDesRaisons(idTexte: string, idsRaisons: readonly string[]): string[] {
+  return idsRaisons
+    .map((id) => ({ id, h: createHash('sha256').update(`elenchos|ordre-raisons|${idTexte}|${id}`, 'utf8').digest('hex') }))
+    .sort((a, b) => (a.h < b.h ? -1 : a.h > b.h ? 1 : 0))
+    .map((x) => x.id);
+}
+
+// --- C1 : la structure ------------------------------------------------------------------------------------------------
+
+type Spec =
+  | 'chaine' | 'entier' | 'booleen' | 'chaine_ou_null' | 'entier_ou_null' | 'pole'
+  | { readonly objet: Readonly<Record<string, Spec>> }
+  | { readonly tableau: Spec; readonly longueur?: number; readonly motif?: Motif }
+  | { readonly auteur: true }
+  | { readonly erratum: true };
+
+const ELU: Record<string, Spec> = { nom: 'chaine', feminin: 'booleen', groupe: 'chaine_ou_null' };
+const RAISON: Spec = {
+  objet: {
+    id: 'chaine', cote: 'chaine', pole: 'pole', texte: 'chaine',
+    depute: { objet: { ...ELU, elision: 'chaine' } },
+    source: { objet: { adresse: 'chaine', date: 'chaine', extrait: 'chaine' } },
+  },
+};
+const TEXTE: Spec = {
+  objet: {
+    id: 'chaine', role: 'chaine', rang: 'entier', titre: 'chaine', lignes: { tableau: 'chaine', longueur: 3, motif: 'nombre de lignes' },
+    tension: 'chaine', sens: 'entier', commission: 'chaine', auteur: { auteur: true },
+    vote: { objet: { objet: 'chaine', issue: 'chaine', etape: 'chaine', date: 'chaine', suite: 'chaine_ou_null', rejetDeProcedure: 'booleen' } },
+    scrutin: { objet: { legislature: 'entier', numero: 'entier' } }, lienScrutin: 'chaine',
+    raisons: { tableau: RAISON, longueur: 4, motif: 'nombre de raisons' }, erratum: { erratum: true }, empreinte: 'chaine',
+  },
+};
+const FICHIER: Spec = {
+  objet: {
+    format: 'chaine',
+    lot: { objet: { nom: 'chaine', exemple: 'booleen', etat: 'chaine', date: 'chaine' } },
+    groupes: { tableau: { objet: { libelle: 'chaine', chambre: 'chaine', legislature: 'entier_ou_null', identifiant: 'chaine' } } },
+    commissions: { tableau: { objet: { libelle: 'chaine', identifiant: 'chaine' } } },
+    textes: { tableau: TEXTE },
+  },
+};
+
+type Probleme = { ou: string; motif: Motif };
+
+function verifierSpec(v: unknown, s: Spec, ou: string, sortie: Probleme[]): void {
+  const type = (ok: boolean) => { if (!ok) sortie.push({ ou, motif: 'type inattendu' }); };
+  if (s === 'chaine') return type(typeof v === 'string');
+  if (s === 'entier') return type(Number.isSafeInteger(v));
+  if (s === 'booleen') return type(typeof v === 'boolean');
+  if (s === 'chaine_ou_null') return type(v === null || typeof v === 'string');
+  if (s === 'entier_ou_null') return type(v === null || Number.isSafeInteger(v));
+  if (s === 'pole') return type(Number.isSafeInteger(v) || typeof v === 'string');
+  if ('tableau' in s) {
+    if (!Array.isArray(v)) return type(false);
+    if (s.longueur !== undefined && v.length !== s.longueur) sortie.push({ ou, motif: s.motif ?? 'type inattendu' });
+    v.forEach((x, i) => verifierSpec(x, s.tableau, `${ou}[${i}]`, sortie));
+    return;
+  }
+  if ('auteur' in s) {
+    if (!estObjet(v)) return type(false);
+    const t = v.type;
+    const champs: Record<string, Spec> = t === 'depute' || t === 'senateur' ? { type: 'chaine', ...ELU, depot: 'chaine' }
+      : t === 'gouvernement' ? { type: 'chaine', depot: 'chaine' }
+        : t === 'commission' ? { type: 'chaine', libelle: 'chaine', depot: 'chaine' } : {};
+    if (Object.keys(champs).length === 0) { sortie.push({ ou: `${ou}.type`, motif: 'type inattendu' }); return; }
+    return verifierSpec(v, { objet: champs }, ou, sortie);
+  }
+  if ('erratum' in s) {
+    if (v === null) return;
+    if (!estObjet(v)) return type(false);
+    verifierSpec(v, { objet: { date: 'chaine', sorte: 'chaine', texte: 'chaine' } }, ou, sortie);
+    if (v.sorte !== 'revele' && v.sorte !== 'repondu' && v.sorte !== 'etiquette' && typeof v.sorte === 'string') {
+      sortie.push({ ou: `${ou}.sorte`, motif: 'type inattendu' });
+    }
+    return;
+  }
+  if (!estObjet(v)) return type(false);
+  for (const k of Object.keys(v)) if (!(k in s.objet)) sortie.push({ ou: chemin(ou, k), motif: 'clé en trop' });
+  for (const [k, sk] of Object.entries(s.objet)) {
+    if (!(k in v)) sortie.push({ ou: chemin(ou, k), motif: 'clé manquante' });
+    else verifierSpec(v[k], sk, chemin(ou, k), sortie);
+  }
+}
+
+function estObjet(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+const chemin = (ou: string, k: string) => (ou === '' ? k : `${ou}.${k}`);
+
+// --- Le collecteur ------------------------------------------------------------------------------------------------------
+
+class Collecteur {
+  readonly constats: Constat[] = [];
+  readonly cles = new Set<string>();
+  private readonly confirmations: ReadonlySet<string>;
+  constructor(confirmations: ReadonlySet<string>) {
+    this.confirmations = confirmations;
+  }
+  ajouter(controle: Controle, sorte: Sorte, texte: string | null, ou: string | null, motif: Motif, empreinte8?: string): void {
+    let cle: string | null = null;
+    if (sorte === 'a_confirmer') {
+      cle = [controle, texte ?? 'lot', empreinte8 ?? '-', ou ?? '-'].join(':');
+      this.cles.add(cle);
+    }
+    this.constats.push({ controle, sorte, texte, ou, motif, cle, confirme: cle !== null && this.confirmations.has(cle) });
+  }
+}
+
+// --- Les listes fermées des contrôles -----------------------------------------------------------------------------------
+
+const ROLES = ['entree', 'jour', 'reserve'] as const;
+const CODES_TENSION = Object.keys(TENSIONS) as CodeTension[];
+
+/** C9 : les étapes permises pour chaque objet et chaque issue (docs/essai/simulation.md §7.9, simulation-2.md §7.10). */
+const ETAPES_PERMISES: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
+  texte: { adopte: ['navette', 'definitif'], rejete: ['navette', 'aucune'] },
+  article: { adopte: ['navette', 'aucune'], rejete: ['aucune'] },
+  amendement: { adopte: ['navette', 'aucune'], rejete: ['aucune'] },
+  motion: { rejete: ['navette', 'aucune'] },
+  resolution: { adopte: ['aucune'], rejete: ['aucune'] },
+};
+/** C9 : la suite permise (`texte_tombe` pour un article rejeté seulement ; `texte_retire` pour un article ou un
+ *  amendement). */
+function suitePermise(objet: string, issue: string, suite: string | null): boolean {
+  if (suite === null) return true;
+  if (suite === 'texte_tombe') return objet === 'article' && issue === 'rejete';
+  if (suite === 'texte_retire') return objet === 'article' || objet === 'amendement';
+  return false;
+}
+
+/** C15 : les sigles des groupes de l'Assemblée et du Sénat (législatures 16 et 17), écrits de mémoire par Back-end : un
+ *  repli, pas une liste officielle. Un libellé sans aucune minuscule est aussi pris pour un sigle. */
+const SIGLES = new Set(['RN', 'LFI', 'LFI-NFP', 'FI', 'EPR', 'RE', 'REN', 'ENS', 'SOC', 'DR', 'LR', 'ECO', 'ECOS', 'ECOLO',
+  'DEM', 'MODEM', 'HOR', 'LIOT', 'GDR', 'GDR-NUPES', 'UDR', 'UDI', 'NI', 'NUPES', 'NFP', 'UC', 'RDPI', 'RDSE', 'CRCE',
+  'CRCE-K', 'GEST', 'SER', 'LIRT', 'INDEP', 'LI', 'LIOT-NUPES']);
+
+/** C17 : les mots de valeur (E2 ; tensions.md, partie 1), avec leurs pluriels et leurs féminins. */
+const MOTS_DE_VALEUR: readonly RegExp[] = [
+  'sécurités?', 'libertés?', 'égalités?', 'mérites?', 'solidarités?', 'responsabilités?', 'précautions?', 'innovations?',
+  'traditions?', 'indépendances?', 'souverainetés?', 'ouvertures?', 'privée?s?', 'marchés?', 'changements?',
+  'loca(l|le|les|ux)', 'nationa(l|le|les|ux)',
+].map((m) => new RegExp(`(?<![\\p{L}\\p{N}])${m}(?![\\p{L}\\p{N}])`, 'iu'))
+  .concat([/(?<![\p{L}\p{N}])[ÉE]tats?(?![\p{L}\p{N}])/u]);
+/** C17 : les noms propres qui passent (liste fermée). */
+const NOMS_PROPRES_PERMIS = ["Conseil d'État", "Conseil d'Etat", 'États-Unis', 'Etats-Unis', 'Assemblée nationale'];
+
+/** C18 : pays (avec leur majuscule) et nationalités (toute casse), liste fermée écrite par Back-end. */
+const PAYS = ['France', 'Allemagne', 'Belgique', 'Suisse', 'Luxembourg', 'Italie', 'Espagne', 'Portugal', 'Royaume-Uni',
+  'Angleterre', 'Écosse', 'Irlande', 'Pays-Bas', 'Autriche', 'Pologne', 'Hongrie', 'Roumanie', 'Bulgarie', 'Grèce',
+  'Croatie', 'Serbie', 'Albanie', 'Kosovo', 'Bosnie', 'Slovénie', 'Slovaquie', 'Tchéquie', 'Danemark', 'Suède',
+  'Norvège', 'Finlande', 'Islande', 'Estonie', 'Lettonie', 'Lituanie', 'Ukraine', 'Russie', 'Biélorussie', 'Moldavie',
+  'Géorgie', 'Arménie', 'Azerbaïdjan', 'Turquie', 'Chypre', 'Malte', 'Israël', 'Palestine', 'Gaza', 'Liban', 'Syrie',
+  'Jordanie', 'Irak', 'Iran', 'Arabie', 'Qatar', 'Émirats', 'Yémen', 'Oman', 'Koweït', 'Égypte', 'Libye', 'Tunisie',
+  'Algérie', 'Maroc', 'Mauritanie', 'Sénégal', 'Mali', 'Niger', 'Burkina', 'Tchad', 'Soudan', 'Éthiopie', 'Somalie',
+  'Kenya', 'Nigeria', 'Ghana', 'Cameroun', 'Gabon', 'Congo', 'Rwanda', 'Burundi', 'Angola', 'Mozambique', 'Madagascar',
+  'Comores', 'Mayotte', 'Guinée', 'Bénin', 'Togo', 'Côte d\'Ivoire', 'Afrique', 'Chine', 'Japon', 'Corée', 'Inde',
+  'Pakistan', 'Afghanistan', 'Bangladesh', 'Vietnam', 'Viêt Nam', 'Cambodge', 'Laos', 'Thaïlande', 'Birmanie',
+  'Indonésie', 'Philippines', 'Malaisie', 'Australie', 'Nouvelle-Zélande', 'Canada', 'Québec', 'États-Unis',
+  'Etats-Unis', 'Amérique', 'Mexique', 'Cuba', 'Haïti', 'Brésil', 'Argentine', 'Chili', 'Pérou', 'Colombie',
+  'Venezuela', 'Bolivie', 'Équateur', 'Uruguay', 'Paraguay', 'Groenland', 'Taïwan', 'Ouzbékistan', 'Kazakhstan'];
+const NATIONALITES = ['français(e|es)?', 'allemand(e|s|es)?', 'belges?', 'suisses?', 'italien(s|ne|nes)?',
+  'espagnol(e|s|es)?', 'portugais(e|es)?', 'britanniques?', 'anglais(e|es)?', 'irlandais(e|es)?', 'néerlandais(e|es)?',
+  'polonais(e|es)?', 'hongrois(e|es)?', 'roumain(e|s|es)?', 'bulgares?', 'grec(s|que|ques)?', 'croates?', 'serbes?',
+  'albanais(e|es)?', 'kosovar(e|s|es)?', 'danois(e|es)?', 'suédois(e|es)?', 'norvégien(s|ne|nes)?',
+  'finlandais(e|es)?', 'ukrainien(s|ne|nes)?', 'russes?', 'géorgien(s|ne|nes)?', 'arménien(s|ne|nes)?',
+  'turc(s)?', 'turques?', 'israélien(s|ne|nes)?', 'palestinien(s|ne|nes)?', 'libanais(e|es)?', 'syrien(s|ne|nes)?',
+  'irakien(s|ne|nes)?', 'iranien(s|ne|nes)?', 'saoudien(s|ne|nes)?', 'qatari(e|s|es)?', 'égyptien(s|ne|nes)?',
+  'libyen(s|ne|nes)?', 'tunisien(s|ne|nes)?', 'algérien(s|ne|nes)?', 'marocain(e|s|es)?', 'maghrébin(e|s|es)?',
+  'sénégalais(e|es)?', 'malien(s|ne|nes)?', 'nigérien(s|ne|nes)?', 'nigérian(e|s|es)?', 'tchadien(s|ne|nes)?',
+  'soudanais(e|es)?', 'éthiopien(s|ne|nes)?', 'somalien(s|ne|nes)?', 'camerounais(e|es)?', 'congolais(e|es)?',
+  'rwandais(e|es)?', 'comorien(s|ne|nes)?', 'mahorais(e|es)?', 'guinéen(s|ne|nes)?', 'ivoirien(s|ne|nes)?',
+  'africain(e|s|es)?', 'chinois(e|es)?', 'japonais(e|es)?', 'coréen(s|ne|nes)?', 'indien(s|ne|nes)?',
+  'pakistanais(e|es)?', 'afghan(e|s|es)?', 'vietnamien(s|ne|nes)?', 'cambodgien(s|ne|nes)?', 'australien(s|ne|nes)?',
+  'canadien(s|ne|nes)?', 'québécois(e|es)?', 'américain(e|s|es)?', 'mexicain(e|s|es)?', 'cubain(e|s|es)?',
+  'haïtien(s|ne|nes)?', 'brésilien(s|ne|nes)?', 'argentin(e|s|es)?', 'chilien(s|ne|nes)?', 'colombien(s|ne|nes)?',
+  'vénézuélien(s|ne|nes)?', 'ouïghours?', 'kurdes?', 'tchétchènes?', 'roms?'];
+const RE_PAYS = PAYS.map((p) => new RegExp(`(?<![\\p{L}\\p{N}])${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u'));
+const RE_NATIONALITES = NATIONALITES.map((n) => new RegExp(`(?<![\\p{L}\\p{N}])${n}(?![\\p{L}\\p{N}])`, 'iu'));
+
+const VOYELLE = /^[aeiouàâäéèêëîïôöùûüæœ]/i;
+
+// --- C2 : les chaînes -------------------------------------------------------------------------------------------------
+
+const CONTROLE_CAR = /\p{Cc}/u;
+const INVISIBLE = /[\p{Cf}\u034f\u115f\u1160\u17b4\u17b5\u180e\u3164\ufe00-\ufe0f\uffa0]/u;
+const INSECABLE = /[\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/u;
+const APOSTROPHE_COURBE = /[\u2018\u2019\u02bc]/u;
+
+function problemesDeChaine(s: string): Motif[] {
+  const m: Motif[] = [];
+  if (s !== s.normalize('NFC')) m.push('pas en NFC');
+  if (s !== s.trim() || /^\s|\s$/u.test(s)) m.push('espace au bord');
+  if (s.includes('  ')) m.push('espace double');
+  if (CONTROLE_CAR.test(s)) m.push('caractère de contrôle');
+  if (INVISIBLE.test(s)) m.push('caractère invisible');
+  if (INSECABLE.test(s)) m.push('espace insécable');
+  if (APOSTROPHE_COURBE.test(s)) m.push('apostrophe courbe');
+  if (s.includes('A_ECRIRE') || s.includes('TODO') || s.includes('[') || s.includes(']')) m.push('marque de travail');
+  return m;
+}
+
+/** Toutes les chaînes d'une valeur, avec leur chemin. */
+function chaines(v: unknown, ou: string, sortie: [string, string][]): void {
+  if (typeof v === 'string') sortie.push([ou, v]);
+  else if (Array.isArray(v)) v.forEach((x, i) => chaines(x, `${ou}[${i}]`, sortie));
+  else if (estObjet(v)) for (const [k, x] of Object.entries(v)) chaines(x, chemin(ou, k), sortie);
+}
+
+const longueur = (s: string): number => [...s].length;
+
+function dateValide(s: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  try {
+    jourDeDateISO(s);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// --- Les contrôles d'un texte -------------------------------------------------------------------------------------------
+
+/** Ce qui sert le pôle du côté : `pour` sert `sens`, `contre` sert `1 − sens`. */
+export function natureDeLaRaison(r: Pick<RaisonDuTexte, 'cote' | 'pole'>, sens: 0 | 1): 'attendue' | 'croisee' | 'pratique' {
+  if (r.pole === 'aucun') return 'pratique';
+  const servi = r.cote === 'pour' ? sens : 1 - sens;
+  return r.pole === servi ? 'attendue' : 'croisee';
+}
+
+function controlerUnTexte(t: TexteDuLot, lot: FichierTextes, emp: string, c: Collecteur): void {
+  const id = t.id;
+  const e8 = emp.slice(0, 8);
+  const groupes = new Map(lot.groupes.map((g) => [g.libelle, g]));
+  const commissions = new Set(lot.commissions.map((x) => x.libelle));
+
+  // C3 : identifiant, rôle, raisons r1 à r4.
+  if (!/^T[0-9]{2}$/.test(id)) c.ajouter('C3', 'bloquant', null, 'id', 'identifiant mal formé');
+  if (!(ROLES as readonly string[]).includes(t.role)) c.ajouter('C3', 'bloquant', id, 'role', 'rôle inconnu');
+  const idsRaisons: string[] = t.raisons.map((r) => r.id);
+  if (new Set(idsRaisons).size !== 4 || !['r1', 'r2', 'r3', 'r4'].every((r) => idsRaisons.includes(r))) {
+    c.ajouter('C3', 'bloquant', id, 'raisons', 'raison en double');
+  }
+
+  // C5 : longueurs.
+  const trop = (s: string, n: number, ouCh: string, ctrl: Controle = 'C5') => { if (longueur(s) > n) c.ajouter(ctrl, 'bloquant', id, ouCh, 'trop long'); };
+  trop(t.titre, 60, 'titre');
+  t.lignes.forEach((l, i) => trop(l, 90, `lignes[${i}]`));
+  trop(t.commission, 80, 'commission');
+  if (t.auteur.type === 'depute' || t.auteur.type === 'senateur') {
+    trop(t.auteur.nom, 60, 'auteur.nom');
+    if (t.auteur.groupe !== null) trop(t.auteur.groupe, 70, 'auteur.groupe');
+  }
+  if (t.auteur.type === 'commission') trop(t.auteur.libelle, 80, 'auteur.libelle');
+  t.raisons.forEach((r, i) => {
+    trop(r.texte, 110, `raisons[${i}].texte`);
+    trop(r.source.extrait, 600, `raisons[${i}].source.extrait`);
+    trop(r.depute.nom, 60, `raisons[${i}].depute.nom`);
+    if (r.depute.groupe !== null) trop(r.depute.groupe, 70, `raisons[${i}].depute.groupe`);
+  });
+
+  // C6 : titre sans « : » ; raison terminée par « . », « ? » ou « ! », sans guillemets autour.
+  if (t.titre.includes(':')) c.ajouter('C6', 'bloquant', id, 'titre', 'deux-points');
+  t.raisons.forEach((r, i) => {
+    if (!/[.?!]$/u.test(r.texte)) c.ajouter('C6', 'bloquant', id, `raisons[${i}].texte`, 'ponctuation finale');
+    if (/^[«"“]/u.test(r.texte) && /[»"”][.?!]?$/u.test(r.texte)) c.ajouter('C6', 'bloquant', id, `raisons[${i}].texte`, 'guillemets autour');
+  });
+
+  // C7 : les adresses.
+  const lien = `https://www.assemblee-nationale.fr/dyn/${t.scrutin.legislature}/scrutins/${t.scrutin.numero}`;
+  if (t.lienScrutin !== lien) c.ajouter('C7', 'bloquant', id, 'lienScrutin', 'lien du scrutin');
+  t.raisons.forEach((r, i) => {
+    if (!/^https:\/\/www\.assemblee-nationale\.fr\/[A-Za-z0-9._~%/-]+(#[A-Za-z0-9._-]+)?$/.test(r.source.adresse)) {
+      c.ajouter('C7', 'bloquant', id, `raisons[${i}].source.adresse`, 'adresse hors du site');
+    }
+  });
+
+  // C8 : les dates.
+  const dates: [string, string][] = [['auteur.depot', t.auteur.depot], ['vote.date', t.vote.date],
+    ...t.raisons.map((r, i) => [`raisons[${i}].source.date`, r.source.date] as [string, string])];
+  if (t.erratum !== null) dates.push(['erratum.date', t.erratum.date]);
+  let datesSures = true;
+  for (const [ouD, d] of dates) if (!dateValide(d)) { c.ajouter('C8', 'bloquant', id, ouD, 'date invalide'); datesSures = false; }
+  if (datesSures) {
+    if (t.auteur.depot > t.vote.date) c.ajouter('C8', 'bloquant', id, 'auteur.depot', 'dépôt après le vote');
+    t.raisons.forEach((r, i) => { if (r.source.date > t.vote.date) c.ajouter('C8', 'bloquant', id, `raisons[${i}].source.date`, 'séance après le vote'); });
+  }
+
+  // C9 : les combinaisons du vote.
+  const v = t.vote;
+  const etapes = ETAPES_PERMISES[v.objet]?.[v.issue];
+  if (etapes === undefined || !etapes.includes(v.etape) || !suitePermise(v.objet, v.issue, v.suite)) {
+    c.ajouter('C9', 'bloquant', id, 'vote', 'combinaison du vote');
+  }
+  if (v.rejetDeProcedure && !(v.objet === 'motion' && v.issue === 'rejete')) c.ajouter('C9', 'bloquant', id, 'vote.rejetDeProcedure', 'rejet de procédure');
+
+  // C11 : l'empreinte.
+  if (t.empreinte !== emp) c.ajouter('C11', 'bloquant', id, 'empreinte', 'empreinte');
+
+  // C12 : tension et sens.
+  if (!(CODES_TENSION as readonly string[]).includes(t.tension)) c.ajouter('C12', 'bloquant', id, 'tension', 'tension inconnue');
+  const sensSur = t.sens === 0 || t.sens === 1;
+  if (!sensSur) c.ajouter('C12', 'bloquant', id, 'sens', 'sens inconnu');
+
+  // C13 : deux raisons de chaque côté ; au moins une attendue de chaque côté ; autant d'inattendues des deux côtés, 0 ou 1.
+  const cotesSurs = t.raisons.every((r) => r.cote === 'pour' || r.cote === 'contre');
+  const polesSurs = t.raisons.every((r) => r.pole === 0 || r.pole === 1 || r.pole === 'aucun');
+  t.raisons.forEach((r, i) => {
+    if (r.cote !== 'pour' && r.cote !== 'contre') c.ajouter('C13', 'bloquant', id, `raisons[${i}].cote`, 'côtés');
+    if (r.pole !== 0 && r.pole !== 1 && r.pole !== 'aucun') c.ajouter('C13', 'bloquant', id, `raisons[${i}].pole`, 'pôle inconnu');
+  });
+  if (cotesSurs && t.raisons.filter((r) => r.cote === 'pour').length !== 2) c.ajouter('C13', 'bloquant', id, 'raisons', 'côtés');
+  else if (cotesSurs && polesSurs && sensSur) {
+    const inattendues: number[] = [];
+    for (const cote of ['pour', 'contre'] as const) {
+      const natures = t.raisons.filter((r) => r.cote === cote).map((r) => natureDeLaRaison(r, t.sens));
+      if (!natures.includes('attendue')) c.ajouter('C13', 'bloquant', id, 'raisons', 'aucune attendue');
+      inattendues.push(natures.filter((n) => n !== 'attendue').length);
+    }
+    if (inattendues[0] !== inattendues[1] || (inattendues[0] ?? 0) > 1) c.ajouter('C13', 'bloquant', id, 'raisons', 'inattendues inégales');
+  }
+
+  // C14 : quatre groupes différents ; un non-inscrit au plus.
+  const gr = t.raisons.map((r) => r.depute.groupe);
+  const inscrits = gr.filter((g): g is string => g !== null);
+  if (new Set(inscrits).size !== inscrits.length) c.ajouter('C14', 'bloquant', id, 'raisons', 'groupes répétés');
+  if (gr.length - inscrits.length > 1) c.ajouter('C14', 'bloquant', id, 'raisons', 'non-inscrits');
+
+  // C15 (texte) : chaque groupe et chaque commission dans les listes fermées, de la bonne chambre ; un sénateur a un groupe.
+  const groupeDe = (g: string | null, chambre: 'assemblee' | 'senat', ouG: string) => {
+    if (g === null) return;
+    const p = groupes.get(g);
+    if (!p) c.ajouter('C15', 'bloquant', id, ouG, 'groupe inconnu');
+    else if (p.chambre !== chambre) c.ajouter('C15', 'bloquant', id, ouG, 'chambre du groupe');
+  };
+  if (t.auteur.type === 'depute') groupeDe(t.auteur.groupe, 'assemblee', 'auteur.groupe');
+  if (t.auteur.type === 'senateur') {
+    if (t.auteur.groupe === null) c.ajouter('C15', 'bloquant', id, 'auteur.groupe', 'sénateur sans groupe');
+    groupeDe(t.auteur.groupe, 'senat', 'auteur.groupe');
+  }
+  t.raisons.forEach((r, i) => groupeDe(r.depute.groupe, 'assemblee', `raisons[${i}].depute.groupe`));
+  if (!commissions.has(t.commission)) c.ajouter('C15', 'bloquant', id, 'commission', 'commission inconnue');
+  if (t.auteur.type === 'commission' && !commissions.has(t.auteur.libelle)) c.ajouter('C15', 'bloquant', id, 'auteur.libelle', 'commission inconnue');
+
+  // C16 : l'élision (à confirmer pour un nom en H ou en Y).
+  t.raisons.forEach((r, i) => {
+    const ouE = `raisons[${i}].depute.elision`;
+    if (r.depute.elision !== 'de' && r.depute.elision !== "d'") { c.ajouter('C16', 'bloquant', id, ouE, 'élision'); return; }
+    if (/^[HhYy]/.test(r.depute.nom)) c.ajouter('C16', 'a_confirmer', id, ouE, 'nom en H ou Y', e8);
+    else if ((r.depute.elision === "d'") !== VOYELLE.test(r.depute.nom)) c.ajouter('C16', 'a_confirmer', id, ouE, 'élision', e8);
+  });
+
+  // C17 : aucun mot de valeur dans une raison.
+  t.raisons.forEach((r, i) => {
+    let s = r.texte;
+    for (const p of NOMS_PROPRES_PERMIS) s = s.split(p).join(' ');
+    if (MOTS_DE_VALEUR.some((m) => m.test(s))) c.ajouter('C17', 'a_confirmer', id, `raisons[${i}].texte`, 'mot de valeur', e8);
+  });
+
+  // C18 : pays et nationalités dans le titre et les lignes.
+  [['titre', t.titre] as const, ...t.lignes.map((l, i) => [`lignes[${i}]`, l] as const)].forEach(([ouP, s]) => {
+    if (RE_PAYS.some((m) => m.test(s)) || RE_NATIONALITES.some((m) => m.test(s))) c.ajouter('C18', 'a_confirmer', id, ouP, 'pays ou nationalité', e8);
+  });
+}
+
+// --- Les contrôles du lot -----------------------------------------------------------------------------------------------
+
+/** Les fenêtres glissantes de `taille` éléments (le lot entier s'il est plus court). */
+function fenetres<T>(xs: readonly T[], taille: number): T[][] {
+  if (xs.length <= taille) return xs.length === 0 ? [] : [[...xs]];
+  const f: T[][] = [];
+  for (let i = 0; i + taille <= xs.length; i++) f.push(xs.slice(i, i + taille));
+  return f;
+}
+
+const premierMot = (titre: string): string => (titre.split(' ')[0] ?? '').toLowerCase();
+const compteRejet = (t: TexteDuLot): 'adopte' | 'rejete' | null => (t.vote.rejetDeProcedure ? null : t.vote.issue);
+
+function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, string>, o: OptionsControle, c: Collecteur,
+  textesSurs: ReadonlySet<string>): void {
+  const tous = lot.textes;
+  const parRole = (r: string) => tous.filter((t) => t.role === r).sort((a, b) => a.rang - b.rang);
+  const entree = parRole('entree');
+  const jour = parRole('jour');
+  const reserve = parRole('reserve');
+
+  // C4 : les nombres.
+  if (entree.length !== 3) c.ajouter('C4', 'bloquant', null, 'entree', 'nombre de textes');
+  if (jour.length < 56) c.ajouter('C4', 'bloquant', null, 'jour', 'nombre de textes');
+  if (reserve.length < 3) c.ajouter('C4', 'bloquant', null, 'reserve', 'nombre de textes');
+  if (o.premierJour) c.ajouter('C4', 'note', null, `jours:${jour.length}`, 'jours couverts');
+
+  // C10 : scrutins et titres distincts.
+  const vus = new Map<string, string>();
+  const titres = new Map<string, string>();
+  for (const t of tous) {
+    const k = `${t.scrutin.legislature}/${t.scrutin.numero}`;
+    if (vus.has(k)) c.ajouter('C10', 'bloquant', t.id, 'scrutin', 'scrutin en double');
+    vus.set(k, t.id);
+    if (titres.has(t.titre)) c.ajouter('C10', 'bloquant', t.id, 'titre', 'titre en double');
+    titres.set(t.titre, t.id);
+  }
+
+  // C15 (lot) : chaque ligne des deux tables sert ; libellés uniques, identifiants d'organe, sigles, open data.
+  const employes = new Set<string>();
+  const commissionsEmployees = new Set<string>();
+  for (const t of tous) {
+    if (t.auteur.type === 'depute' || t.auteur.type === 'senateur') { if (t.auteur.groupe !== null) employes.add(t.auteur.groupe); }
+    if (t.auteur.type === 'commission') commissionsEmployees.add(t.auteur.libelle);
+    for (const r of t.raisons) if (r.depute.groupe !== null) employes.add(r.depute.groupe);
+    commissionsEmployees.add(t.commission);
+  }
+  const libelles = new Set<string>();
+  lot.groupes.forEach((g, i) => {
+    const ouG = `groupes[${i}]`;
+    if (libelles.has(g.libelle)) c.ajouter('C15', 'bloquant', null, ouG, 'libellé en double');
+    libelles.add(g.libelle);
+    if (!employes.has(g.libelle)) c.ajouter('C15', 'bloquant', null, ouG, 'groupe inutilisé');
+    if (longueur(g.libelle) > 70) c.ajouter('C5', 'bloquant', null, `${ouG}.libelle`, 'trop long');
+    if (!/^PO[0-9]{1,10}$/.test(g.identifiant)) c.ajouter('C15', 'bloquant', null, `${ouG}.identifiant`, 'identifiant d’organe');
+    if (g.chambre !== 'assemblee' && g.chambre !== 'senat') c.ajouter('C15', 'bloquant', null, `${ouG}.chambre`, 'chambre du groupe');
+    else if ((g.chambre === 'assemblee') !== (g.legislature !== null)) c.ajouter('C15', 'bloquant', null, `${ouG}.legislature`, 'chambre du groupe');
+    if (!/\p{Ll}/u.test(g.libelle) || SIGLES.has(g.libelle.toUpperCase())) c.ajouter('C15', 'bloquant', null, `${ouG}.libelle`, 'sigle');
+    if (o.organes) {
+      const org = o.organes.groupes.find((x) => x.identifiant === g.identifiant);
+      if (!org) c.ajouter('C15', 'bloquant', null, ouG, 'organe inconnu');
+      else if (org.libelle !== g.libelle || org.chambre !== g.chambre || org.legislature !== g.legislature) {
+        c.ajouter('C15', 'bloquant', null, ouG, 'libellé de l’organe');
+      }
+    }
+  });
+  const libellesCommissions = new Set<string>();
+  lot.commissions.forEach((x, i) => {
+    const ouC = `commissions[${i}]`;
+    if (libellesCommissions.has(x.libelle)) c.ajouter('C15', 'bloquant', null, ouC, 'libellé en double');
+    libellesCommissions.add(x.libelle);
+    if (!commissionsEmployees.has(x.libelle)) c.ajouter('C15', 'bloquant', null, ouC, 'commission inutilisée');
+    if (longueur(x.libelle) > 80) c.ajouter('C5', 'bloquant', null, `${ouC}.libelle`, 'trop long');
+    if (!x.libelle.startsWith('commission ')) c.ajouter('C15', 'bloquant', null, `${ouC}.libelle`, 'commission mal écrite');
+    if (!/^PO[0-9]{1,10}$/.test(x.identifiant)) c.ajouter('C15', 'bloquant', null, `${ouC}.identifiant`, 'identifiant d’organe');
+  });
+
+  // Les contrôles qui suivent demandent des textes sûrs.
+  if (![...entree, ...jour, ...reserve].every((t) => textesSurs.has(t.id))) return;
+
+  // C19 : les trois textes d'entrée.
+  if (new Set(entree.map((t) => t.tension)).size !== entree.length) c.ajouter('C19', 'bloquant', null, 'entree', 'tensions d’entrée');
+  if (!entree.some((t) => compteRejet(t) === 'rejete')) c.ajouter('C19', 'bloquant', null, 'entree', 'aucun rejet à l’entrée');
+
+  // C20 : sur 28 textes du jour glissants, 10 à 18 rejets (rejets de procédure non comptés) ; note : les échanges avec
+  // la réserve qui sortiraient des bornes.
+  const issues = (xs: readonly TexteDuLot[]) => xs.map((t) => (compteRejet(t) === 'rejete' ? 'rejete' : 'adopte') as 'adopte' | 'rejete');
+  const melange = (xs: readonly TexteDuLot[]): number[] => {
+    const is = issues(xs);
+    if (is.length >= REGLES.melangeFenetre) return controleMelange(is);
+    const r = is.filter((x) => x === 'rejete').length;
+    return is.length > 0 && (3 * r < is.length || 3 * r > 2 * is.length) ? [0] : [];
+  };
+  for (const debut of melange(jour)) c.ajouter('C20', 'bloquant', null, `jour:rang:${debut + 1}`, 'mélange du vote');
+  if (reserve.length > 0 && jour.length > 0) {
+    let hors = 0;
+    for (const r of reserve) {
+      for (let i = 0; i < jour.length; i++) {
+        const essai = [...jour];
+        essai[i] = r;
+        if (melange(essai).length > 0) hors += 1;
+      }
+    }
+    if (hors > 0) c.ajouter('C20', 'note', null, `echanges:${hors}/${reserve.length * jour.length}`, 'échanges hors bornes');
+  }
+
+  // C21 : une forme reconnaissable n'annonce jamais le vote.
+  // La forme elle-même (un premier mot de titre) ne sort jamais d'ici : le constat dit sa sorte et sa fenêtre.
+  const fautesForme = new Set<string>();
+  for (const [i, f] of fenetres(jour, REGLES.melangeFenetre).entries()) {
+    const formes = new Map<string, { a: number; r: number }>();
+    for (const t of f) {
+      const issue = compteRejet(t);
+      if (issue === null) continue;
+      for (const forme of [`titre:${premierMot(t.titre)}`, `objet:${t.vote.objet}`]) {
+        const x = formes.get(forme) ?? { a: 0, r: 0 };
+        if (issue === 'adopte') x.a += 1; else x.r += 1;
+        formes.set(forme, x);
+      }
+    }
+    for (const [forme, x] of formes) {
+      const n = x.a + x.r;
+      if (n < 3 || (3 * x.a >= n && 3 * x.a <= 2 * n) || fautesForme.has(forme)) continue;
+      fautesForme.add(forme);
+      c.ajouter('C21', 'bloquant', null, `${forme.startsWith('titre:') ? 'premier mot du titre' : 'objet du vote'}:fenetre:${i + 1}`,
+        'forme qui annonce le vote');
+    }
+  }
+
+  // C22 : l'égalité entre groupes, sur les textes d'entrée et du jour (lot entier, ou fenêtres de 84 textes du jour).
+  const groupesParLibelle = new Map(lot.groupes.map((g) => [g.libelle, g]));
+  const fen22 = jour.length > 84 ? fenetres(jour, 84).map((f, i) => (i === 0 ? [...entree, ...f] : f)) : [[...entree, ...jour]];
+  for (const [i, f] of fen22.entries()) {
+    const parLeg = new Map<number, Map<string, number>>();
+    let horsLeg = 0;
+    for (const t of f) {
+      for (const r of t.raisons) {
+        if (r.depute.groupe === null) continue;
+        const g = groupesParLibelle.get(r.depute.groupe);
+        if (!g || g.legislature === null) continue;
+        const m = parLeg.get(g.legislature) ?? new Map<string, number>();
+        m.set(g.identifiant, (m.get(g.identifiant) ?? 0) + 1);
+        parLeg.set(g.legislature, m);
+      }
+    }
+    const legislatures = [...parLeg.entries()].sort((a, b) => sommeMap(b[1]) - sommeMap(a[1]));
+    const principale = legislatures[0];
+    if (!principale) continue;
+    for (const [, m] of legislatures.slice(1)) horsLeg += sommeMap(m);
+    if (horsLeg > 0) c.ajouter('C22', 'note', null, `fenetre:${i + 1}:raisons:${horsLeg}`, 'autre législature');
+    const [leg, comptes] = principale;
+    const duCompte = new Map<string, number>();
+    if (o.organes) {
+      for (const g of o.organes.groupes) if (g.chambre === 'assemblee' && g.legislature === leg) duCompte.set(g.identifiant, 0);
+    } else {
+      for (const g of lot.groupes) if (g.chambre === 'assemblee' && g.legislature === leg) duCompte.set(g.identifiant, 0);
+      if (i === 0) c.ajouter('C22', 'note', null, `legislature:${leg}`, 'groupes pris dans le fichier');
+    }
+    for (const [g, n] of comptes) duCompte.set(g, (duCompte.get(g) ?? 0) + n);
+    for (const g of controleGroupes(duCompte)) c.ajouter('C22', 'bloquant', null, `fenetre:${i + 1}:${g}`, 'égalité des groupes');
+  }
+
+  // C23 : l'équilibre des sens, par tension, sur 56 textes du jour glissants (D-064 pour « T »).
+  const fautesSens = new Set<string>();
+  for (const [i, f] of fenetres(jour, 56).entries()) {
+    for (const tension of controleSens(f.map((t) => ({ tension: t.tension, sens: t.sens })))) {
+      if (fautesSens.has(tension)) continue;
+      fautesSens.add(tension);
+      c.ajouter('C23', 'bloquant', null, `tension:${tension}:fenetre:${i + 1}`, 'équilibre des sens');
+    }
+  }
+
+  // C24 : la répartition des tensions ; jamais la même tension deux jours de suite (à confirmer).
+  const n = jour.length;
+  if (n > 0) {
+    const min = Math.floor(n / 8) - 1;
+    const max = Math.ceil(n / 8) + 1;
+    for (const code of CODES_TENSION) {
+      const k = jour.filter((t) => t.tension === code).length;
+      if (k < min || k > max) c.ajouter('C24', 'a_confirmer', null, `tension:${code}:${k}`, 'répartition des tensions');
+    }
+    for (let i = 1; i < n; i++) {
+      const a = jour[i - 1];
+      const b = jour[i];
+      if (a && b && a.tension === b.tension) {
+        c.ajouter('C24', 'a_confirmer', null, `suite:${a.id}-${b.id}`, 'même tension deux jours', `${(empreintes.get(a.id) ?? '').slice(0, 4)}${(empreintes.get(b.id) ?? '').slice(0, 4)}`);
+      }
+    }
+  }
+
+  // C25 : six textes au plus par commission sur 28 textes du jour glissants, les textes d'entrée comptés avec la première.
+  const fautesCommission = new Set<string>();
+  for (const [i, f] of fenetres(jour, REGLES.melangeFenetre).entries()) {
+    const fenetre = i === 0 ? [...entree, ...f] : f;
+    const parCommission = new Map<string, number>();
+    for (const t of fenetre) parCommission.set(t.commission, (parCommission.get(t.commission) ?? 0) + 1);
+    for (const [com, k] of parCommission) {
+      if (k <= 6 || fautesCommission.has(com)) continue;
+      fautesCommission.add(com);
+      const ident = lot.commissions.find((x) => x.libelle === com)?.identifiant ?? '?';
+      c.ajouter('C25', 'bloquant', null, `${ident}:fenetre:${i + 1}`, 'plafond par commission');
+    }
+  }
+
+  // C28 : chaque texte de réserve passe tous les contrôles d'un texte du jour (les contrôles d'un texte tournent sur
+  // tous les textes ; C28 relève la réserve en défaut).
+  const enDefaut = new Set(c.constats.filter((x) => x.texte !== null && estBloquant(x)).map((x) => x.texte));
+  for (const t of reserve) if (enDefaut.has(t.id)) c.ajouter('C28', 'bloquant', t.id, null, 'réserve en défaut');
+
+  // C29 : aucun texte d'entrée ne sert aussi le jour.
+  for (const t of entree) {
+    if (jour.some((j) => j.id === t.id || j.titre === t.titre
+      || (j.scrutin.legislature === t.scrutin.legislature && j.scrutin.numero === t.scrutin.numero))) {
+      c.ajouter('C29', 'bloquant', t.id, null, 'entrée servie aussi le jour');
+    }
+  }
+}
+
+function sommeMap(m: ReadonlyMap<string, number>): number {
+  let s = 0;
+  for (const v of m.values()) s += v;
+  return s;
+}
+
+/** C26 et C27 : chaque vote antérieur au premier jour (au jour de l'import, sans premier jour) ; un vote de plus de 18
+ *  mois avant le premier jour est relevé (à confirmer). */
+function controlerLesDatesDImport(lot: FichierTextes, empreintes: ReadonlyMap<string, string>, o: OptionsControle, c: Collecteur): void {
+  const reference = o.premierJour ?? o.jourImport ?? null;
+  if (reference === null || !dateValide(reference)) return;
+  for (const t of lot.textes) {
+    if (!dateValide(t.vote.date)) continue;
+    if (t.vote.date >= reference) c.ajouter('C26', 'bloquant', t.id, 'vote.date', 'vote après le premier jour');
+    if (o.premierJour && dateValide(o.premierJour)) {
+      const limite = moisAvant(o.premierJour, 18);
+      if (t.vote.date < limite) c.ajouter('C27', 'a_confirmer', t.id, 'vote.date', 'vote trop ancien', (empreintes.get(t.id) ?? '').slice(0, 8));
+    }
+  }
+}
+
+/** La date `mois` mois avant `date` (le dernier jour du mois s'il n'existe pas). */
+export function moisAvant(date: string, mois: number): string {
+  const [a, m, j] = date.split('-').map(Number) as [number, number, number];
+  const total = a * 12 + (m - 1) - mois;
+  const annee = Math.floor(total / 12);
+  const moisNouveau = total - annee * 12 + 1;
+  const dernier = new Date(Date.UTC(annee, moisNouveau, 0)).getUTCDate();
+  return `${String(annee).padStart(4, '0')}-${String(moisNouveau).padStart(2, '0')}-${String(Math.min(j, dernier)).padStart(2, '0')}`;
+}
+
+// --- Le point d'entrée ----------------------------------------------------------------------------------------------------
+
+/** Lit et contrôle un fichier des textes, octets compris (UTF-8 sans marque d'ordre). Ne lève jamais : un fichier
+ *  illisible rend un verdict en échec. */
+export function controlerFichierTextes(octets: Uint8Array, o: OptionsControle = {}): Verdict {
+  const c = new Collecteur(o.confirmations ?? new Set());
+  const echec = (motif: Motif): Verdict => {
+    c.ajouter('C1', 'bloquant', null, null, motif);
+    return { ok: false, constats: c.constats, lot: null, empreintes: new Map() };
+  };
+  if (octets.length >= 3 && octets[0] === 0xef && octets[1] === 0xbb && octets[2] === 0xbf) return echec('marque d’ordre des octets');
+  let texte: string;
+  try {
+    texte = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(octets);
+  } catch {
+    return echec('pas en UTF-8');
+  }
+  let brut: unknown;
+  try {
+    brut = JSON.parse(texte);
+  } catch {
+    return echec('fichier illisible');
+  }
+  return controler(brut, o, c);
+}
+
+/** Contrôle un fichier déjà lu (une valeur JSON). */
+export function controlerLot(brut: unknown, o: OptionsControle = {}): Verdict {
+  return controler(brut, o, new Collecteur(o.confirmations ?? new Set()));
+}
+
+function controler(brut: unknown, o: OptionsControle, c: Collecteur): Verdict {
+  // C1 : la structure, sans rien supposer.
+  const problemes: Probleme[] = [];
+  verifierSpec(brut, FICHIER, '', problemes);
+  const parTexte = (ou: string): string | null => {
+    const m = /^textes\[(\d+)\]/.exec(ou);
+    if (!m || !estObjet(brut) || !Array.isArray(brut.textes)) return null;
+    const t: unknown = brut.textes[Number(m[1])];
+    return estObjet(t) && typeof t.id === 'string' && /^T[0-9]{2}$/.test(t.id) ? t.id : null;
+  };
+  const relatif = (ou: string): string => ou.replace(/^textes\[\d+\]\.?/, '') || ou;
+  for (const p of problemes) c.ajouter('C1', 'bloquant', parTexte(p.ou), relatif(p.ou), p.motif);
+  if (estObjet(brut) && brut.format !== 'elenchos-textes/1') c.ajouter('C1', 'bloquant', null, 'format', 'format inconnu');
+  if (estObjet(brut) && estObjet(brut.lot) && brut.lot.etat !== 'provisoire' && brut.lot.etat !== 'final') {
+    c.ajouter('C1', 'bloquant', null, 'lot.etat', 'type inattendu');
+  }
+
+  // C2 : toutes les chaînes du fichier.
+  const toutes: [string, string][] = [];
+  chaines(brut, '', toutes);
+  for (const [ou, s] of toutes) for (const motif of problemesDeChaine(s)) c.ajouter('C2', 'bloquant', parTexte(ou), relatif(ou), motif);
+
+  const sansStructure = (): Verdict => ({ ok: false, constats: c.constats, lot: null, empreintes: new Map() });
+  if (!estObjet(brut) || problemes.some((p) => !/^textes\[\d+\]/.test(p.ou))
+    || c.constats.some((x) => x.controle === 'C1' && x.ou !== null && /^(format|lot)/.test(x.ou) && x.texte === null)) {
+    return sansStructure();
+  }
+  const lot = brut as unknown as FichierTextes;
+  const empreintes = new Map<string, string>();
+  const surs = new Set<string>();
+  const vusIds = new Set<string>();
+  lot.textes.forEach((t, i) => {
+    if (problemes.some((p) => p.ou.startsWith(`textes[${i}]`))) return;
+    const emp = empreinteDuTexte(t);
+    if (vusIds.has(t.id)) c.ajouter('C3', 'bloquant', t.id, 'id', 'identifiant en double');
+    vusIds.add(t.id);
+    empreintes.set(t.id, emp);
+    const avant = c.constats.length;
+    controlerUnTexte(t, lot, emp, c);
+    if (!c.constats.slice(avant).some((x) => ['C3', 'C12', 'C13'].includes(x.controle) && x.sorte === 'bloquant')) surs.add(t.id);
+  });
+
+  // C3 : les rangs contigus dans chaque rôle.
+  const structureSure = problemes.length === 0;
+  if (structureSure) {
+    for (const role of ROLES) {
+      const rangs = lot.textes.filter((t) => t.role === role).map((t) => t.rang).sort((a, b) => a - b);
+      if (rangs.some((r, i) => r !== i + 1)) c.ajouter('C3', 'bloquant', null, role, 'rang non contigu');
+    }
+  }
+
+  // Les contrôles du lot et de l'import, sauf pour un exemple ; jamais sur un fichier dont un texte est mal formé.
+  if (lot.lot.exemple !== true && structureSure) {
+    controlerLeLot(lot, empreintes, o, c, surs);
+    controlerLesDatesDImport(lot, empreintes, o, c);
+  }
+  for (const cle of o.confirmations ?? []) {
+    if (c.cles.has(cle)) continue;
+    const ctrl = cle.split(':')[0];
+    c.ajouter((CONTROLES as readonly string[]).includes(ctrl ?? '') ? (ctrl as Controle) : 'C1', 'note', null, null, 'confirmation sans objet');
+  }
+  return { ok: !c.constats.some(estBloquant), constats: c.constats, lot, empreintes };
+}
+
+// --- Les fichiers d'à côté : confirmations et copie de l'open data ------------------------------------------------------------
+
+/** Le fichier des confirmations de Contenu : `{ "format": "elenchos-confirmations/1", "confirmations": ["C17:T12:…"] }`.
+ *  Illisible : null (aucune confirmation, et le constat le dit). */
+export function lireConfirmations(octets: Uint8Array | null): ReadonlySet<string> | null {
+  if (octets === null) return new Set();
+  try {
+    const v: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(octets));
+    if (!estObjet(v) || v.format !== 'elenchos-confirmations/1' || !Array.isArray(v.confirmations) || Object.keys(v).length !== 2) return null;
+    const cles = v.confirmations;
+    if (!cles.every((k): k is string => typeof k === 'string' && /^C[0-9]{1,2}:[A-Za-z0-9]+:[0-9a-f-]{1,8}:[^\s]{1,120}$/.test(k))) return null;
+    return new Set(cles);
+  } catch {
+    return null;
+  }
+}
+
+/** La copie locale réduite de l'open data (`Organes`). Illisible : null. */
+export function lireOrganes(octets: Uint8Array): Organes | null {
+  try {
+    const v: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(octets));
+    if (!estObjet(v) || v.format !== 'elenchos-organes/1' || !Array.isArray(v.groupes)) return null;
+    const ok = v.groupes.every((g) => estObjet(g) && typeof g.identifiant === 'string' && typeof g.libelle === 'string'
+      && (g.chambre === 'assemblee' || g.chambre === 'senat') && (g.legislature === null || Number.isSafeInteger(g.legislature)));
+    return ok ? { groupes: v.groupes as unknown as Organes['groupes'] } : null;
+  } catch {
+    return null;
+  }
+}
+
+// --- Le résumé, sans aucune valeur -----------------------------------------------------------------------------------------
+
+/** Les comptes d'un verdict : combien de constats, par contrôle et par sorte. Rien d'autre. */
+export function comptesDuVerdict(v: Verdict): { textes: number; parControle: Map<Controle, { bloquants: number; aConfirmer: number; confirmes: number; notes: number }> } {
+  const parControle = new Map<Controle, { bloquants: number; aConfirmer: number; confirmes: number; notes: number }>();
+  for (const x of v.constats) {
+    const e = parControle.get(x.controle) ?? { bloquants: 0, aConfirmer: 0, confirmes: 0, notes: 0 };
+    if (x.sorte === 'bloquant') e.bloquants += 1;
+    else if (x.sorte === 'note') e.notes += 1;
+    else if (x.confirme) e.confirmes += 1;
+    else e.aConfirmer += 1;
+    parControle.set(x.controle, e);
+  }
+  return { textes: v.lot?.textes.length ?? 0, parControle };
+}
+
+/** Une ligne lisible pour un constat : numéro, sorte, texte, endroit, motif. Jamais une valeur du fichier. */
+export function ligneDuConstat(x: Constat): string {
+  const sorte = x.sorte === 'bloquant' ? 'bloquant' : x.sorte === 'note' ? 'note' : x.confirme ? 'confirmé' : 'à confirmer';
+  const ou = [x.texte, x.ou].filter((s) => s !== null).join(' ');
+  return `${x.controle} (${sorte}) ${ou ? ou + ' : ' : ''}${x.motif}${x.cle !== null && !x.confirme ? ` [clé ${x.cle}]` : ''}`;
+}

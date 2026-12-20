@@ -2,33 +2,34 @@
 
 *Produit par `outils/construire.py` depuis `source/lot-source.json`. Lot « test », état provisoire. Ne pas modifier à la main.*
 
-## T01 · entree 1 · Autonomie de la Corse dans la Constitution
+## T01 · entree 1 · Rétablir l'impôt sur la fortune au-delà d'un million
 
-- Tension L, sens 0 · commission : commission des lois
-- Objet du vote : texte · adopte · étape navette · le 2026-06-23 · suite None · scrutin 7454 (https://www.assemblee-nationale.fr/dyn/17/scrutins/7454)
-- Auteur : Gouvernement au dépôt (2026-04-27)
+- Tension EM, sens 0 · commission : commission des finances
+- Objet du vote : amendement · rejete · étape aucune · le 2026-10-16 · suite None · scrutin 8856 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8856)
+- Auteur : Marianne Maximi, La France insoumise - Nouveau Front Populaire au dépôt (2026-10-08)
 
-> La Constitution reconnaîtrait à la Corse un statut d'autonomie au sein de la République.
-> La collectivité de Corse pourrait adapter certaines lois à ses particularités.
-> La justice, la police, la défense et la monnaie resteraient du ressort de l'État.
+> Depuis 2018, seul l'immobilier des plus aisés est soumis à un impôt sur la fortune.
+> L'impôt sur la fortune serait rétabli pour les patrimoines de plus d'un million d'euros.
+> Il porterait sur tout le patrimoine, et plus seulement sur l'immobilier.
 
-- **r1** · pour · pôle 0 (attendue) · Paul Molac (Libertés, Indépendants, Outre-mer et Territoires, élision « de ») : Les Corses ont voté deux fois en nombre pour ceux qui portaient ce projet.
-  - Extrait (2026-06-23, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N280) : « On se rappelle la large victoire du camp nationaliste, à deux reprises, aux élections territoriales, avec au cœur de son projet une autre voie pour la Corse. »
-- **r2** · pour · pôle 1 (croisee) · Jean-Paul Mattei (Les Démocrates, élision « de ») : Le texte garde la Corse dans la République, avec la même loi pour tous.
-  - Extrait (2026-06-23, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N280) : « Les réponses que l'Assemblée nationale a apportées garantissent l'inclusion de la Corse dans la nation française – le rappel du principe d'égalité devant la loi et la préservation des domaines régaliens le prouvent. »
-- **r3** · contre · pôle 1 (attendue) · Olivier Fayssat (Union des droites pour la République, élision « d' ») : Inscrire une communauté à part dans la Constitution diviserait le peuple français.
-  - Extrait (2026-06-23, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N280) : « Mais soit cette communauté désigne tous les habitants, et alors la mention ne sert à rien car ils sont déjà des citoyens français comme les autres ; soit elle désigne autre chose, et alors elle crée dans notre loi suprême une catégorie à part au sein du peuple français. »
-- **r4** · contre · pôle aucun (pratique) · Stéphane Rambaud (Rassemblement National, élision « de ») : Ce statut ne réglera aucune des vraies difficultés de la vie en Corse.
-  - Extrait (2026-06-23, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N280) : « Le texte soumis à notre vote ne permettra nullement à la Corse de répondre aux difficultés particulières qui sont les siennes. »
+- **r1** · pour · pôle 0 (attendue) · Aurélien Le Coq (La France insoumise - Nouveau Front Populaire, élision « d' ») : Mieux vaut demander l'effort aux millionnaires qu'aux malades et aux retraités.
+  - Extrait (2026-10-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N028) : « Plutôt que d'aller chercher, comme vous l'avez évoqué, 2 milliards d'euros dans les poches des malades, et jusqu'à 5 milliards dans celles des retraités, nous vous proposons d'aller les chercher dans les poches des millionnaires à qui vous avez fait de tels cadeaux depuis votre arrivée au pouvoir qu'ils les ont bien pleines. Ils n'auront donc aucun mal à participer à la solidarité et à l'effort collectifs. »
+- **r2** · pour · pôle aucun (pratique) · Alexis Corbière (Écologiste et Social, élision « d' ») : Les plus riches quittent moins la France que les autres : la peur de leur départ ne tient pas.
+  - Extrait (2026-10-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N028) : « On estime à 0,2 % la part des plus riches qui quitteraient le pays. Je rappelle que la moyenne nationale, tous revenus confondus, est de 0,38 %. Il existe un mouvement naturel de gens qui partent vivre à l'étranger, pour plein de raisons : on se marie, on part pour une expérience – la vie, quoi ! On constate même que les ultrariches, comparés à la moyenne nationale, partent moins à l'étranger. »
+- **r3** · contre · pôle 1 (attendue) · Daniel Labaronne (Ensemble pour la République, élision « de ») : Il ne faut pas taxer davantage ceux qui créent la richesse dont le pays a besoin.
+  - Extrait (2026-10-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N028) : « Bien évidemment, nous voterons contre votre stratégie qui consiste à taxer ceux qui créent de la richesse et dont nous avons besoin. »
+- **r4** · contre · pôle aucun (pratique) · Frédéric-Pierre Vos (Rassemblement National, élision « de ») : Avec la hausse des prix, une veuve à petite pension peut posséder une maison qui vaut une fortune.
+  - Extrait (2026-10-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N028) : « Aujourd'hui, un pavillon qui se trouve à Cuise-la-Motte vaut cinq à six fois moins que son jumeau à Arradon. Pourtant, ce sont des personnes ayant des patrimoines identiques qui les ont achetés.Un jour, j'ai discuté avec la veuve d'un paludier, qui recevait une pension de réversion de 800 euros après la mort de son mari, mais qui s'est retrouvée mécaniquement, parce qu'elle vivait à l'île de Ré, à la tête d'une fortune de 5 millions d'euros. »
 
 **Notes et doutes**
-- Choix : Texte d'entrée accessible : une mesure qui se comprend seule et qui divise (271 pour, 202 contre). Rang 1, premier contact.
-- Lignes 2 et 3 : À vérifier sur le texte adopté (T.A.) : le pouvoir d'adaptation des lois et la liste des domaines exclus. « monnaie » vient de la liste habituelle des compétences régaliennes ; si le texte ne la nomme pas, l'enlever.
-- r2 : Inattendue croisée : défend le « pour » au nom de l'unité de la loi nationale (pôle 1). Réécrite sans le mot de la valeur (convention 9).
-- r3 et r4 : Fayssat (UDR, après le 5 septembre 2025 : libellé entier, A.7 point 2 tenu) ; Rambaud, pratique (hors tension).
-- Vote : Projet de loi constitutionnelle, première lecture : le Sénat doit encore voter (navette).
+- Choix : Remplace l'ancien T01 (autonomie de la Corse, scrutin 7454), qui recoupe le premier essai. Texte d'entrée clivant qui se lit seul (A.4) ; rejeté (69 contre 32), le trio en compte alors deux. Tension EM : aucune tension rare n'est prise à la table des jours.
+- Objet : Amendement I-1077 de Marianne Maximi (La France insoumise) après l'article 4 du projet de loi de finances pour 2027, première lecture, texte 3210 ; déposé le 8 octobre 2026 (open data des amendements). Discussion commune avec d'autres amendements sur l'ISF et sur la « taxe Zucman » (patrimoines de plus de 100 millions) : les quatre raisons retenues visent l'ISF (r1 présente l'amendement 1077 ; r2, r3 et r4 répondent à la discussion commune, et r4 vise un patrimoine immobilier de quelques millions, hors de la taxe Zucman).
+- Lignes : Dispositif de l'amendement : ISF rétabli pour les personnes dont la valeur nette taxable du patrimoine dépasse 1 000 000 euros (article 885 A rétabli), assiette « l'ensemble des biens, droits et valeurs imposables » (885 E) ; l'exposé rappelle le remplacement de l'ISF par l'impôt sur la fortune immobilière au 1er janvier 2018. L'amendement compte aussi une part « climatique » (fractions socle, chapeau et plancher, selon le rapporteur général) : non dite, pour garder trois lignes simples ; à juger par la fidélité.
+- r2 : Inattendue pratique (exil fiscal). Extrait : 0,2 % des plus riches partiraient, contre 0,38 % en moyenne nationale.
+- r4 : Inattendue pratique : un patrimoine immobilier qui a pris de la valeur fait d'une personne modeste un « riche » sur le papier. L'annotation dira si elle se lit comme un argument d'égalité (pôle 0) ; dans ce cas, le côté « contre » n'aurait plus d'inattendue, et r2 serait à remplacer par une raison attendue.
+- Vote : Amendement rejeté (32 pour, 69 contre) : étape aucune (C9).
 
-Empreinte : `7a08c2a2a471ce25d612a4a63f845c6f08ece346c2a1b6edd422a63685489fd3`
+Empreinte : `832088c1c7af433f5ea39953903e42d3accbf63411c9daa3fa8942d374d06bbf`
 
 ## T02 · entree 2 · Examiner les chromosomes des embryons en FIV
 
@@ -37,25 +38,28 @@ Empreinte : `7a08c2a2a471ce25d612a4a63f845c6f08ece346c2a1b6edd422a63685489fd3`
 - Auteur : Constance de Pélichy, Libertés, Indépendants, Outre-mer et Territoires au dépôt (2026-10-13)
 
 > Lors d'une FIV, les embryons pourraient être examinés avant d'être implantés.
-> On repérerait ceux qui ont un nombre anormal de chromosomes, souvent non viables.
-> L'examen serait ouvert aux couples et aux femmes seules en parcours de PMA.
+> On repérerait ceux qui ont un nombre anormal de chromosomes.
+> Il serait réservé à des cas précis, par exemple après des fausses couches à répétition.
 
 - **r1** · pour · pôle 1 (attendue) · Sabine Gervais (Les Démocrates, élision « de ») : Cet examen repère les embryons qui ne pourraient pas vivre, avant de les implanter.
   - Extrait (2026-12-02, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N085) : « Le DPI-A permet justement de repérer, parmi les embryons déjà conçus, ceux qui portent une anomalie chromosomique, le plus souvent incompatible avec la vie. »
-- **r2** · pour · pôle aucun (pratique) · Arnaud Simion (Socialistes et apparentés, élision « d' ») : Aujourd'hui, seuls ceux qui peuvent payer vont le faire en Espagne ou ailleurs.
-  - Extrait (2026-12-02, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N085) : « Des femmes et des couples français se rendent en Espagne ou ailleurs en Europe pour en bénéficier – mais combien peuvent se le permettre ? »
-- **r3** · contre · pôle 0 (attendue) · Patrick Hetzel (Droite Républicaine, élision « de ») : Un choix aussi grave demande d'abord une étude complète, pas une loi au coup par coup.
+- **r2** · pour · pôle 1 (attendue) · Nicole Dubré-Chirat (Ensemble pour la République, élision « de ») : Cet examen peut aider à obtenir une grossesse et éviter un avortement en cas d'anomalie.
+  - Extrait (2026-12-02, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N085) : « Un DPI-A peut améliorer les possibilités de grossesse et, surtout, leur éviter un avortement thérapeutique en cas d'anomalie chromosomique. »
+- **r3** · contre · pôle 0 (attendue) · Patrick Hetzel (Droite Républicaine, élision « de ») : Une telle décision demande une étude complète et une réflexion d'ensemble, pas une loi isolée.
   - Extrait (2026-12-02, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N085) : « Une telle décision mérite une étude d'impact, une réflexion d'ensemble, et non une réforme ponctuelle, aussi bien intentionnée soit-elle. »
-- **r4** · contre · pôle aucun (pratique) · Christophe Bentz (Rassemblement National, élision « de ») : Écarter des embryons dirait à certains vivants qu'ils n'auraient pas dû naître.
+- **r4** · contre · pôle 0 (attendue) · Christophe Bentz (Rassemblement National, élision « de ») : Écarter des embryons dirait à certains vivants qu'ils n'auraient pas dû naître.
   - Extrait (2026-12-02, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N085) : « Prenons garde au signal que nous envoyons à ceux qui ont franchi tous les obstacles de la vie, précisément pour vivre : imaginez qu'ils interprètent leur existence comme une simple contingence. Personne ne doit avoir le sentiment qu'il aurait pu ne pas vivre ou, pire, qu'il n'aurait pas dû vivre. »
 
 **Notes et doutes**
 - Tension : Précaution ou innovation : une technique médicale nouvelle (pôle 1) contre la prudence d'une loi de bioéthique d'ensemble (pôle 0). Annotation à l'aveugle à faire : le texte touche aussi à la bioéthique (tradition).
-- r4 : Pôle « aucun » : argument moral, hors de la tension précaution/innovation. L'extrait vient de l'intervention de Christophe Bentz dans la même séance (paragraphes 4247451), avant les explications de vote ; son vote contre est relevé au scrutin.
-- Ligne 3 : « femmes seules » rend « femmes non mariées » du titre du texte ; à vérifier.
+- r4 : Annotation à l'aveugle : lue « précaution » (pôle 0). Adoptée : r4 devient une raison attendue. L'extrait vient de l'intervention de Christophe Bentz dans la même séance (paragraphe 4247451), avant le vote.
+- Ligne 3 : Réécrite (vérification de fidélité du 20 décembre 2026) : l'examen répond à des indications médicales précises (âge, fausses couches à répétition, échecs d'implantation), pas à tout parcours de PMA. « souvent non viables » retiré de la ligne 2 : il reprenait l'argument de r1.
 - Vote : Proposition de loi, première lecture, adoptée 121 pour, 26 contre ; le Sénat doit encore voter.
+- r2 : Remplace Arnaud Simion (inattendue pratique) : avec r4 attendue, le côté « contre » n'a plus d'inattendue, donc le côté « pour » non plus (A.7, point 6). Le côté « contre » n'a que deux groupes (Droite Républicaine, Rassemblement National) : pas d'autre inattendue possible. Nicole Dubré-Chirat, paragraphe 4248422, explication de vote.
+- r3 : Retouchée (vérification de fidélité du 20 décembre 2026) : « un choix aussi grave » n'était pas dans l'extrait.
+- Clivage : 121 pour, 26 contre : peu clivant pour un texte d'entrée (vérification de fidélité). Gardé : le trio compte maintenant l'impôt sur la fortune (T01), très clivant.
 
-Empreinte : `c530544b5bb05fbc5af2039f408c7923ced18ab0e21f7338090f18b5056380a6`
+Empreinte : `5b54ff9f951f08b9d2006df480ec62f5175e2eb5c0be06a6c40d1020233e0a31`
 
 ## T03 · entree 3 · Contrôles aux frontières nationales dans Schengen
 
@@ -64,26 +68,27 @@ Empreinte : `c530544b5bb05fbc5af2039f408c7923ced18ab0e21f7338090f18b5056380a6`
 - Auteur : Manon Bouquin, Rassemblement National au dépôt (2026-09-10)
 
 > L'espace Schengen permet de passer d'un pays européen à l'autre sans contrôle.
-> Il serait refondé avec une double frontière : celle de l'Europe et celle de chaque pays.
-> La France pourrait ainsi contrôler à nouveau ses propres frontières.
+> Le texte demande de le refonder avec deux frontières : l'Europe, puis chaque pays.
+> Chaque pays pourrait contrôler à sa frontière les voyageurs qui ne sont pas européens.
 
 - **r1** · pour · pôle 0 (attendue) · Matthieu Bloch (Union des droites pour la République, élision « de ») : Une porte peut rester ouverte, à condition de pouvoir la fermer quand il le faut.
   - Extrait (2026-10-08, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N014) : « Une porte peut rester ouverte sans qu'il soit nécessaire de l'arracher de ses gonds, car on doit pouvoir la fermer si nécessaire. Ainsi, derrière la frontière, la question qui se pose est celle de la souveraineté. »
-- **r2** · pour · pôle 1 (croisee) · Sylvie Bonnet (Droite Républicaine, élision « de ») : Circuler sans contrôle en Europe ne durera que si chacun peut se fier aux autres pays.
-  - Extrait (2026-10-08, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N014) : « Pour des millions d'Européens, elle signifie une chose simple : pouvoir travailler, étudier, entreprendre, voyager d'un pays à l'autre sans avoir à franchir une succession de contrôles aux frontières. Cette liberté est précieuse et nous y sommes habitués. Elle l'est particulièrement pour les habitants des territoires frontaliers et, plus largement, pour tous ceux dont la vie quotidienne, professionnelle et familiale est européenne. Mais une liberté ne peut durer que si elle repose sur la confiance. »
+- **r2** · pour · pôle 1 (croisee) · Sylvie Bonnet (Droite Républicaine, élision « de ») : Refonder Schengen, ce n'est pas l'abandonner : c'est le moyen de le faire durer.
+  - Extrait (2026-10-08, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N014) : « Refonder, ce n'est pas abandonner ; au contraire, c'est garantir sa pérennité. »
 - **r3** · contre · pôle 1 (attendue) · Marietta Karamanli (Socialistes et apparentés, élision « de ») : Des pays qui s'étaient fait la guerre ont choisi de se faire confiance : il faut le garder.
-  - Extrait (2026-10-08, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N014) : « En 1985, à Schengen, des États qui s'étaient fait la guerre ont décidé de se faire confiance. »
+  - Extrait (2026-10-08, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N014) : « En 1985, à Schengen, des États qui s'étaient fait la guerre ont décidé de se faire confiance. Supprimer les contrôles entre eux ne revenait pas à abandonner leur souveraineté : c'était un acte de confiance, adossé à une frontière extérieure commune.Quarante ans plus tard, vous proposez de remplacer cette confiance par un guichet. »
 - **r4** · contre · pôle aucun (pratique) · Michel Castellani (Libertés, Indépendants, Outre-mer et Territoires, élision « de ») : Les règles actuelles permettent déjà de rétablir des contrôles en cas de menace grave.
   - Extrait (2026-10-08, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N014) : « Le droit européen permet déjà de rétablir temporairement des contrôles face à une menace grave – la France le fait depuis 2015. »
 
 **Notes et doutes**
 - Choix : Le texte rejeté du trio d'entrée (D-028, C19). Règle générale sur les frontières, aucune nationalité visée (D-053, point 2).
-- Auteur : Manon Bouquin, membre du groupe Rassemblement National du 19 juillet 2024 au 30 septembre 2026 (open data) : groupe du jour du dépôt, le 10 septembre 2026 (E5). Elle a quitté le groupe avant le vote : la règle du moment le veut ainsi, à signaler à UX.
+- Auteur : Manon Bouquin, membre du groupe Rassemblement National au dépôt (10 septembre 2026, E5). Son mandat de députée a pris fin le 30 septembre 2026 (élection au Sénat, open data des acteurs) : elle n'a pas quitté le groupe.
 - Commission : Résolution (article 34-1) : pas de commission saisie au fond ; `commission` à null, groupe à part pour C25 (arbitrage de l'équipe). Le type `contrat.ts` porte une chaîne : Back-end doit l'ouvrir à null.
-- r2 : Inattendue croisée : défend le « pour » au nom de la libre circulation (pôle 1). Les deux derniers mots de l'extrait (« la confiance ») portent la raison ; trois phrases de contexte gardées pour la fidélité.
-- Lignes : La ligne 1 décrit l'existant pour que la mesure se comprenne seule. L'objet « résolution » ne paraît pas dans les lignes : il ne se lit qu'à 18h.
+- r2 : Nouvelle phrase de Sylvie Bonnet (paragraphe 4177659) : l'ancienne (« se fier aux autres pays ») employait le même mot que r3 pour le côté opposé. Inattendue croisée : défend le « pour » au nom de la durée de Schengen (pôle 1).
+- Lignes : Lignes 2 et 3 réécrites (vérification de fidélité du 20 décembre 2026) : une résolution demande, elle ne refonde rien ; la France contrôle déjà ses frontières depuis 2015 (« à nouveau » était faux) ; le contrôle proposé vise les ressortissants des pays tiers. Règle générale, aucune nationalité visée (D-053, point 2).
+- r3 : Extrait allongé des deux phrases suivantes du même paragraphe (4177644), qui portent « il faut le garder ».
 
-Empreinte : `ff4ce97017789ba57398e913867f15b1cc5d1e55f37f0a3ce20e23351b528dd7`
+Empreinte : `6ebaf15135a79ffb7aae2c3ba856c438998ae2c3de69c613f3d59b214b9c40db`
 
 ## T04 · jour 1 · Lutter contre les fraudes sociales et fiscales
 
@@ -93,32 +98,32 @@ Empreinte : `ff4ce97017789ba57398e913867f15b1cc5d1e55f37f0a3ce20e23351b528dd7`
 
 > Les administrations pourraient croiser davantage leurs fichiers pour repérer les fraudes.
 > Les sanctions contre les fraudeurs les plus organisés seraient renforcées.
-> Sont visés aussi bien les faux arrêts de travail que l'impôt non payé.
+> Le texte porte sur les fraudes aux aides sociales, aux cotisations et à l'impôt.
 
 - **r1** · pour · pôle 1 (attendue) · Nathalie Colin-Oesterlé (Horizons & Indépendants, élision « de ») : Qui triche, sur ses impôts ou sur ses arrêts de travail, doit en répondre.
   - Extrait (2026-04-07, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193) : « Que vous fraudiez le fisc ou que vous organisiez un réseau de faux arrêts de travail, vous devez rendre des comptes ! »
-- **r2** · pour · pôle 0 (croisee) · Nicolas Turquois (Les Démocrates, élision « de ») : La fraude fait perdre aux gens l'envie de cotiser pour aider les autres.
-  - Extrait (2026-04-07, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193) : « Elle fragilise ce consentement à la solidarité sans lequel notre modèle social ne peut survivre. »
+- **r2** · pour · pôle 1 (attendue) · Jocelyn Dessigny (Rassemblement National, élision « de ») : La fraude, c'est de l'argent volé à ceux qui se lèvent le matin et paient leurs impôts.
+  - Extrait (2026-04-07, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193) : « Ce ne sont pas des chiffres abstraits mais de l'argent volé à ceux qui se lèvent le matin, payent leurs impôts, font confiance au système et qui, en retour, méritent que l'État les protège vraiment. »
 - **r3** · contre · pôle 0 (attendue) · Sophie Taillé-Polian (Écologiste et Social, élision « de ») : Ce texte montre du doigt les plus précaires.
   - Extrait (2026-04-07, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193) : « Ce texte s'inscrit donc dans une dynamique de stigmatisation des plus précaires. »
-- **r4** · contre · pôle aucun (pratique) · Sandrine Runel (Socialistes et apparentés, élision « de ») : Le texte évite de frapper fort là où ça coûte le plus : la fraude fiscale.
-  - Extrait (2026-04-07, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193) : « Vous affichez des intentions mais refusez d'agir là où cela dérangerait vraiment. La fraude fiscale coûte des milliards à notre pays. »
+- **r4** · contre · pôle 0 (attendue) · Emmanuel Maurel (Gauche Démocrate et Républicaine, élision « d' ») : Ce texte soupçonne ceux qui peuvent le moins frauder et s'intéresse trop peu à ceux qui le peuvent le plus.
+  - Extrait (2026-04-07, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193) : « Ce texte est déséquilibré car il porte toujours le soupçon sur ceux qui peuvent le moins frauder et ne s'intéresse pas assez à ceux qui peuvent le plus frauder. »
 
 **Notes et doutes**
 - Sens : Solidarité ou responsabilité : être favorable sert la responsabilité individuelle (sens 1).
-- r2 : Inattendue croisée : défend le « pour » au nom de la solidarité (pôle 0), sans nommer la valeur. « Elle » = la fraude (phrase précédente de Nicolas Turquois).
+- r2 : Remplace Nicolas Turquois (inattendue croisée) : l'annotation à l'aveugle a lu r4 (Sandrine Runel) comme « solidarité » (attendue) ; le côté « contre » n'ayant plus d'inattendue, le côté « pour » n'en garde pas (A.7, point 6). Jocelyn Dessigny, explication de vote (paragraphe 4054655) ; attendue (responsabilité : l'argent de ceux qui respectent les règles).
 - r3 : Raison courte ; l'annotation dira si elle se lit bien du côté « contre ».
-- r4 : Le compte rendu met un saut de ligne entre les deux phrases ; rendu ici par une espace.
-- Ligne 3 : Tirée des explications de vote (fisc, faux arrêts de travail) ; à vérifier sur le texte adopté.
+- r4 : Remplace Sandrine Runel, dont la raison redisait le désaccord de la ligne 3 ; Emmanuel Maurel (paragraphe 4054439), attendue (solidarité). « ceux qui peuvent le plus frauder » : selon lui, la fraude des employeurs aux cotisations (paragraphe suivant, 4054446).
+- Ligne 3 : Réécrite (vérification de fidélité du 20 décembre 2026) : savoir si le texte vise vraiment la fraude fiscale est l'objet même du désaccord ; la ligne neutre dit seulement ce qu'il couvre.
 - Vote : Première lecture à l'Assemblée après le Sénat, puis commission mixte paritaire : le 7 avril 2026, le Sénat devait encore voter.
 
-Empreinte : `0d118ede4febd91a20b484db66c4a5b639f1cd453f8fcdde8d39ee2775d8478e`
+Empreinte : `fba8faea785cdc3903e4ad151be9c05b414766918ecc38742cd09dc279268fcf`
 
 ## T05 · jour 2 · Heures supplémentaires sans impôt, sans plafond
 
 - Tension EM, sens 1 · commission : commission des finances
 - Objet du vote : amendement · rejete · étape aucune · le 2026-10-15 · suite None · scrutin 8750 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8750)
-- Auteur : Gabriel Attal, Ensemble pour la République au dépôt (2026-10-15)
+- Auteur : Gabriel Attal, Ensemble pour la République au dépôt (2026-10-10)
 
 > Les heures supplémentaires échappent à l'impôt sur le revenu jusqu'à 7 500 euros par an.
 > Ce plafond serait supprimé : au-delà, elles resteraient aussi sans impôt.
@@ -135,96 +140,104 @@ Empreinte : `0d118ede4febd91a20b484db66c4a5b639f1cd453f8fcdde8d39ee2775d8478e`
 
 **Notes et doutes**
 - Objet : Amendement n° 3649 de Gabriel Attal après l'article 3 du projet de loi de finances pour 2027, première lecture. Discussion commune avec d'autres amendements sur le même plafond (7 500 portés à 10 000 ou 15 000 euros) : les quatre extraits visent ce plafond ; Nicolas Bonnet cite nommément la suppression voulue par M. Attal.
-- Dépôt : Date de dépôt de l'amendement à relever dans l'open data des amendements (non téléchargé) : la date du vote est mise en attendant. Le groupe de Gabriel Attal ne change pas entre les deux dates (mandats de l'open data).
+- Dépôt : Amendement n° 3649 (texte 3210) déposé le 10 octobre 2026 (vérification de fidélité du 20 décembre 2026) ; groupe inchangé.
 - Raisons : Aucune inattendue de chaque côté (règle interne A.7, point 6) : le débat n'en offrait pas de nette du côté « contre ».
 - Titre : Convention 13 lue comme visant la suppression d'un article ou d'un dispositif, pas le retrait d'un plafond : à confirmer par l'orchestrateur.
+- r2 : Philippe Juvin parle comme rapporteur général de la commission des finances (paragraphe 4188761) ; il a voté pour. Permis : seul le Gouvernement est exclu (A.7, point 8).
 
-Empreinte : `16055c3097fe59b410a3898949a988a7ddf341ccddc2af1183fbdbcaba8eb464`
+Empreinte : `f890f667062c7883a152ba98ea1ed20235f09b5d8968e4c7076d79997bc486de`
 
-## T06 · jour 3 · Punir plus vite les troubles du quotidien
+## T06 · jour 3 · Supprimer l'interdiction d'affaiblir le chiffrement
 
-- Tension S, sens 0 · commission : commission des lois
-- Objet du vote : texte · adopte · étape navette · le 2026-07-15 · suite None · scrutin 8279 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8279)
-- Auteur : Gouvernement au dépôt (2026-03-25)
+- Tension S, sens 0 · commission : commission spéciale sur la cybersécurité
+- Objet du vote : amendement · adopte · étape navette · le 2026-11-10 · suite None · scrutin 9794 (https://www.assemblee-nationale.fr/dyn/17/scrutins/9794)
+- Auteur : Gouvernement au dépôt (2026-10-03)
 
-> Policiers et gendarmes pourraient plus souvent punir un délit d'une amende immédiate.
-> Organiser une rave-party sauvage serait plus sévèrement puni.
-> Le texte vise aussi les rodéos urbains et d'autres nuisances de la vie de tous les jours.
+> On ne pourrait obliger aucun service de chiffrement à affaiblir la protection des données.
+> Une messagerie ne pourrait donc pas être obligée d'ouvrir un accès caché aux messages.
+> Cet amendement supprimerait tout l'article qui prévoit ces mesures.
 
-- **r1** · pour · pôle 0 (attendue) · Laurent Mazaury (Libertés, Indépendants, Outre-mer et Territoires, élision « de ») : Quand des milliers de fêtards s'installent sans cadre, les riverains n'en peuvent plus.
-  - Extrait (2026-07-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N014) : « Quand 2 000 à 3 000 personnes s'installent sans cadre, avec des risques sanitaires et des dégradations massives, comment ne pas entendre l'exaspération des élus locaux, des agriculteurs et des riverains ? »
-- **r2** · pour · pôle 1 (croisee) · Christophe Marion (Ensemble pour la République, élision « de ») : Sans ordre dans la rue, chacun perd le droit d'aller et venir comme il l'entend.
-  - Extrait (2026-07-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N014) : « À gauche, les députés disent que le texte est trop répressif, qu'il criminalise la misère, qu'il risque de faire de la France un État policier – comme si la sécurité était l'ennemi de la liberté, alors même qu'elle en est la condition. »
-- **r3** · contre · pôle 1 (attendue) · Émeline K/Bidi (Gauche Démocrate et Républicaine, élision « d' ») : Ce texte installe une surveillance généralisée et des sanctions automatiques.
-  - Extrait (2026-07-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N014) : « Sous couvert d'un prétendu choc d'efficacité, vous faites le choix de la surveillance généralisée, du durcissement et de la systématisation des sanctions. »
-- **r4** · contre · pôle aucun (pratique) · Roger Vicot (Socialistes et apparentés, élision « de ») : Le texte fait de l'affichage au lieu de régler vraiment les problèmes.
-  - Extrait (2026-07-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N014) : « Nous pensons toutefois que l'État a l'obligation d'y apporter des solutions efficaces, alors que ce texte privilégie l'affichage et les coups de menton et, surtout, préfère l'incantation à la réalité. »
-
-**Notes et doutes**
-- Lignes : Amendes forfaitaires délictuelles (Ian Boucard), rave-parties (Laurent Mazaury, Christophe Marion), rodéos urbains (débats de l'article sur les rodéos, scrutin 8060) : à vérifier sur le texte adopté. Le nom du projet (« Ripost ») n'est pas repris.
-- r2 : Inattendue croisée : défend le « pour » au nom de la liberté (pôle 1), sans nommer la valeur (convention 9).
-- Vote : Projet de loi, première lecture ; le Sénat doit encore voter.
-
-Empreinte : `674c422e44c050f3e67e1fccdeb207c4f293ad7199d00e2d91e5f3a4126e6a8d`
-
-## T07 · jour 4 · Aides aux cargos à voile, même construits à l'étranger
-
-- Tension SO, sens 1 · commission : commission du développement durable et de l'aménagement du territoire
-- Objet du vote : amendement · rejete · étape aucune · le 2026-05-12 · suite None · scrutin 6531 (https://www.assemblee-nationale.fr/dyn/17/scrutins/6531)
-- Auteur : Agnès Firmin Le Bodo, Horizons & Indépendants au dépôt (2026-05-12)
-
-> Un avantage fiscal soutiendrait les navires de commerce qui avancent à la voile.
-> Le texte réserve cette aide aux navires produits en France.
-> Cette condition serait retirée : l'aide vaudrait aussi pour des navires faits ailleurs.
-
-- **r1** · pour · pôle 1 (attendue) · Didier Le Gac (Ensemble pour la République, élision « de ») : Réserver l'aide aux navires faits en France irait contre les règles européennes.
-  - Extrait (2026-05-12, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N230) : « Il faut au moins respecter le droit communautaire. »
-- **r2** · pour · pôle aucun (pratique) · Agnès Firmin Le Bodo (Horizons & Indépendants, élision « d' ») : Les petites entreprises du secteur n'ont pas les moyens de prouver où tout est fabriqué.
-  - Extrait (2026-05-12, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N230) : « Très petites, petites ou moyennes, ces entreprises n'ont pas forcément les ressources ou le temps d'apporter de telles garanties. »
-- **r3** · contre · pôle 0 (attendue) · Matthias Tavel (La France insoumise - Nouveau Front Populaire, élision « de ») : Ces aides doivent faire naître une vraie industrie navale chez nous.
-  - Extrait (2026-05-12, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N230) : « Mais il faut ensuite que cette décarbonation se traduise par un développement industriel sur le territoire français. »
-- **r4** · contre · pôle aucun (pratique) · Timothée Houssin (Rassemblement National, élision « de ») : Sans cette condition, la jeune filière risque de partir demain à l'étranger.
-  - Extrait (2026-05-12, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N230) : « C'est le moment de choisir, soit de la consolider, soit de prendre le risque de la voir partir demain à l'étranger. »
+- **r1** · pour · pôle 0 (attendue) · Vincent Thiébaut (Horizons & Indépendants, élision « de ») : Écrit aussi largement, l'article gênerait les enquêtes et avantagerait pédocriminels et trafiquants.
+  - Extrait (2026-11-10, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N059) : « l'adoption de cet article dans sa présente rédaction, très large et excessive, remettrait en cause tous les outils numériques utilisés dans le cadre des enquêtes judiciaires – jusqu'à compromettre des enquêtes en cours. Nous donnerions une longueur d'avance aux pédocriminels et aux narcotrafiquants. »
+- **r2** · pour · pôle aucun (pratique) · Philippe Latombe (Les Démocrates, élision « de ») : Sans vrai rapport avec le reste du texte, cet article serait très probablement censuré.
+  - Extrait (2026-11-10, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N059) : « d'autant que celui-ci, ayant peu de rapport avec la directive NIS 2, serait très certainement censuré en tant que cavalier législatif, comme le suggèrent le rapport Boudié, ainsi que les discussions que nous avons pu avoir avec le Conseil d'État et des constitutionnalistes. »
+- **r3** · contre · pôle 1 (attendue) · René Pilato (La France insoumise - Nouveau Front Populaire, élision « de ») : Messages aux enfants, résultats médicaux, sources des journalistes : tout tient au chiffrement.
+  - Extrait (2026-11-10, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N059) : « Messages à nos enfants, résultats médicaux, échanges avec des avocats, sources d'un journaliste : la confidentialité de tous ces éléments ne tient qu'à une chose, le chiffrement. Or un chiffrement entrouvert, cela n'existe pas : soit il est fermé, soit il est ouvert. »
+- **r4** · contre · pôle 0 (croisee) · Catherine Hervieu (Écologiste et Social, élision « de ») : Un accès prévu pour les services de renseignement pourrait être détourné par des criminels.
+  - Extrait (2026-11-10, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N059) : « En second lieu, il est impossible de garantir absolument qu'un accès exceptionnel, conçu pour les services de renseignement, ne puisse jamais être détourné par des acteurs criminels ou des puissances étrangères. »
 
 **Notes et doutes**
-- Objet : Amendement n° 17 d'Agnès Firmin Le Bodo et amendement identique, article 3 de la proposition de loi sur le transport maritime à propulsion vélique, première lecture : retire « et produits en France » de l'alinéa 4.
-- Dépôt : Date de dépôt de l'amendement à relever (open data des amendements) ; date du vote mise en attendant ; groupe inchangé.
-- r1 : Extrait très court : la fidélité doit vérifier que « droit communautaire » vise bien la condition de fabrication en France. Sinon, remplacer par un autre orateur « pour » d'un autre groupe (Jimmy Pahun, Les Démocrates).
-- r2 : L'auteure de l'amendement est aussi l'oratrice de la raison : rien n'en paraît avant 18h. Pôle « aucun » (pratique).
-- r4 : Pôle « aucun » (risque économique pour la filière) ; l'annotation dira si elle se lit comme un argument d'indépendance (pôle 0).
-- Titre : Pas de « Supprimer » : le retrait d'une condition, pas d'un article (convention 13, lecture à confirmer). C18 relève « l'étranger » et « France » : aucune nationalité visée.
+- Choix : Remplace l'ancien T06 (troubles du quotidien, scrutin 8279), qui recoupe les deux essais. Même case : sécurité ou liberté, sens 0, adopté.
+- Objet : Amendement n° 358 du Gouvernement et amendements identiques (5 de Laurent Mazaury, 200 de Marie-Agnès Poussier-Winsback, 300 d'Éric Bothorel, 397 de Jean-Louis Thiériot), suppression de l'article 16 bis du projet de loi relatif à la résilience des infrastructures critiques et au renforcement de la cybersécurité, première lecture à l'Assemblée après le Sénat ; déposé le 3 octobre 2026. Présentation B (A.7, point 14), titre « Supprimer » (convention 13).
+- Lignes 1 et 2 : Article 16 bis, inséré au Sénat (exposé de l'amendement n° 358) : « il ne peut être imposé aux fournisseurs de services de chiffrement […] l'intégration de dispositifs techniques visant à affaiblir volontairement la sécurité des systèmes d'information et des communications électroniques tels que des clés de déchiffrement maîtresses ou tout autre mécanisme […] permettant un accès non consenti aux données protégées ». La ligne 2 en donne un exemple (messagerie) : à vérifier par la fidélité.
+- Équilibre : Les orateurs « pour » disent que supprimer l'article n'autorise pas les accès cachés (Vincent Thiébaut, Philippe Latombe) : c'est le cœur de leur position, la fiche ne le tranche pas.
+- r1 : Vincent Thiébaut parle comme rapporteur de la commission spéciale (paragraphe 4224900) ; il a voté pour.
+- r2 : Inattendue pratique (droit : cavalier législatif). Philippe Latombe est président de la commission spéciale et parle aussi au nom de son groupe.
+- r4 : Inattendue croisée : défend le maintien de l'article au nom de la sécurité (pôle 0), sans nommer la valeur (convention 9).
+- Commission : Commission spéciale chargée d'examiner le projet de loi relatif à la résilience des infrastructures critiques et au renforcement de la cybersécurité (organe PO866672) ; libellé raccourci dans le lot (C5 : 80 caractères au plus ; la commission n'est pas affichée).
+- Vote : Adopté 69 pour, 37 contre ; le texte est ensuite allé en commission mixte paritaire (décision le 11 décembre 2026) : le Sénat devait encore voter (navette).
 
-Empreinte : `4bc6d28b91f10d41900b7d206309c6f78d39fe5c1b78103b6b0df711bec20705`
+Empreinte : `de501571e6d9963149166d311b77ef5167c98c55c91fdb64049ee8121f30ba6e`
+
+## T07 · jour 4 · Supprimer le retour du délit de séjour irrégulier
+
+- Tension SO, sens 1 · commission : commission des lois
+- Objet du vote : amendement · adopte · étape aucune · le 2025-10-30 · suite None · scrutin 3261 (https://www.assemblee-nationale.fr/dyn/17/scrutins/3261)
+- Auteur : Paul Christophle, Socialistes et apparentés au dépôt (2025-10-22)
+
+> Rester en France sans titre de séjour redeviendrait un délit, comme avant 2012.
+> Ce délit serait puni de 3 750 euros d'amende et de trois ans d'interdiction du territoire.
+> Cet amendement supprimerait tout l'article qui prévoit ces mesures.
+
+- **r1** · pour · pôle 1 (attendue) · Elsa Faucillon (Gauche Démocrate et Républicaine, élision « d' ») : La France est une nation d'hospitalité, où l'on soigne et nourrit chacun, avec ou sans papiers.
+  - Extrait (2025-10-30, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N022) : « Mais ne trahissez pas la nature profonde de notre nation, une nation d'hospitalité (Mêmes mouvements) où des médecins soignent, que les patients aient ou non des papiers, où des bénévoles distribuent des repas dans les banques alimentaires, que les bénéficiaires aient ou non des papiers, où des milliers de citoyens aident aux devoirs d'enfants dont les parents n'ont peut-être pas de papiers ! »
+- **r2** · pour · pôle aucun (pratique) · Thomas Cazenave (Ensemble pour la République, élision « de ») : Quand ce délit existait, moins d'une personne mise en cause sur cent était condamnée.
+  - Extrait (2025-10-30, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N022) : « Un seul chiffre suffit à le démontrer : en 2009, sur 100 000 mises en cause pour séjour irrégulier, seules 597 condamnations ont été prononcées, soit moins de 1 %. »
+- **r3** · contre · pôle 0 (attendue) · Jean-Pierre Vigier (Droite Républicaine, élision « de ») : Depuis la suppression de ce délit en 2012, l'immigration irrégulière n'a cessé d'augmenter.
+  - Extrait (2025-10-30, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N022) : « Depuis sa suppression, en 2012, l'immigration irrégulière n'a cessé d'augmenter. On estime à plus de 700 000 le nombre d'étrangers en situation illégale dans notre pays, pendant que les obligations de quitter le territoire français (OQTF) ne sont exécutées qu'à 15 %. Ce chiffre dit tout. »
+- **r4** · contre · pôle aucun (pratique) · Sylvie Josserand (Rassemblement National, élision « de ») : Prononcée comme une peine, l'interdiction du territoire s'appliquerait dix ans, sans réexamen.
+  - Extrait (2025-10-30, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N022) : « Qui plus est, lors de l'interpellation d'un étranger, sa situation est réexaminée. Au contraire, une interdiction du territoire français (ITF) est une peine : inscrite au casier judiciaire, elle est exécutoire et le reste jusqu'à sa prescription, au bout de dix ans, ce qui dispense de quelque réexamen que ce soit. »
+
+**Notes et doutes**
+- Choix : Remplace l'ancien T07 (cargos à voile, scrutin 6531) : après la vérification de fidélité (la condition visait les équipements) et l'annotation à l'aveugle (r1 lue « aucune valeur », r4 lue « indépendance »), le côté « pour » n'avait plus aucune raison attendue, et le débat n'en offrait pas (orateurs « pour » : complexité, droit européen, filière déjà là). Même tension et même sens ; l'issue passe de rejeté à adopté, la table est recalculée.
+- Objet : Amendement de suppression n° 2 de Paul Christophle et amendements identiques, article unique de la proposition de loi visant au rétablissement du délit de séjour irrégulier (dossier DLR5L17N52801, Sylvie Josserand, commission des lois), première lecture ; déposé le 22 octobre 2025 (open data des amendements). Présentation B (A.7, point 14), titre « Supprimer » (convention 13).
+- Suite : Avec l'article unique supprimé, le texte entier tombe le jour même. La table C9 ne permet `texte_tombe` que pour un article rejeté : `suite` reste null, et la ligne du vote ne le dit pas. Point à ouvrir avec Back-end et UX (faut-il permettre `texte_tombe` pour un amendement adopté qui supprime l'article unique ?).
+- Règle générale : Le texte vise tout séjour sans titre, aucune nationalité (D-053, point 2). Le débat est très vif ; les quatre extraits gardés n'en reprennent pas les invectives.
+- Lignes 1 et 2 : Délit abrogé par la loi du 31 décembre 2012 (exposé de l'amendement) ; peines citées par Jean-Pierre Vigier (paragraphe 3871712) : 3 750 euros d'amende et trois ans d'interdiction du territoire. À vérifier sur l'article unique de la proposition n° 1839.
+- r2 : Inattendue pratique (inefficacité : 597 condamnations pour 100 000 mises en cause en 2009). Thomas Cazenave cite ce chiffre en réponse à la rapporteure.
+- r4 : Inattendue pratique (une peine exécutoire, sans réexamen, contre l'obligation de quitter le territoire). Extrait arrêté avant la phrase suivante de l'oratrice, qui cite deux victimes de crimes.
+- Vote : Adopté 209 pour, 169 contre ; le texte tombe, aucune navette : étape aucune.
+
+Empreinte : `405256cc99739af920e9a35510ac2fb6dde5f76baa99b0f88758e4377d3e1475`
 
 ## T08 · jour 5 · Supprimer le droit à l'aide à mourir
 
 - Tension T, sens 0 · commission : commission des affaires sociales
-- Objet du vote : amendement · rejete · étape aucune · le 2026-06-22 · suite None · scrutin 7433 (https://www.assemblee-nationale.fr/dyn/17/scrutins/7433)
-- Auteur : Christophe Bentz, Rassemblement National au dépôt (2026-06-22)
+- Objet du vote : amendement · rejete · étape aucune · le 2026-06-22 · suite None · scrutin 7438 (https://www.assemblee-nationale.fr/dyn/17/scrutins/7438)
+- Auteur : Christophe Bentz, Rassemblement National au dépôt (2026-06-11)
 
 > La loi créerait un droit à l'aide à mourir pour certains malades incurables.
-> Sous conditions strictes, un malade pourrait recevoir un produit qui provoque la mort.
+> Sous conditions, un malade pourrait prendre un produit mortel, ou se le faire administrer.
 > Cet amendement supprimerait tout l'article qui prévoit ces mesures.
 
-- **r1** · pour · pôle 0 (attendue) · Sandrine Dogor-Such (Rassemblement National, élision « de ») : Un texte qui bouleverse notre rapport à la vie et à la mort demande bien plus de clarté.
-  - Extrait (2026-06-22, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278) : « Une réforme qui bouleverse à ce point notre rapport à la vie, à la mort, au soin et à la vulnérabilité exige une totale clarté vis-à-vis des Français. »
-- **r2** · pour · pôle aucun (pratique) · Justine Gruet (Droite Républicaine, élision « de ») : Ceux qui défendent ce texte n'ont aucun doute sur ce qu'il fera demain à la société.
-  - Extrait (2026-06-22, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278) : « Non pas la peur de légiférer – nous en avons ici l'habitude et la responsabilité –, mais celle que provoque l'attitude des promoteurs du texte : ils n'ont aucune hésitation, aucun doute sur l'impact que cette loi aura demain sur notre société. »
-- **r3** · contre · pôle 1 (attendue) · Arnaud Simion (Socialistes et apparentés, élision « d' ») : Ce texte donne aux malades un droit nouveau, strictement encadré par des médecins.
-  - Extrait (2026-06-22, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278) : « La proposition de loi crée une liberté nouvelle, strictement encadrée par des critères précis et un contrôle médical rigoureux. »
-- **r4** · contre · pôle aucun (pratique) · Philippe Vigier (Les Démocrates, élision « de ») : Ce texte a été débattu plus de six ans : il est temps de conclure.
-  - Extrait (2026-06-22, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278) : « Connaissez-vous beaucoup de textes qui ont cheminé pendant plus de six ans à l'Assemblée nationale ? »
+- **r1** · pour · pôle 0 (attendue) · Dominique Potier (Socialistes et apparentés, élision « de ») : Ce texte romprait avec un acquis de notre civilisation : l'interdit de donner la mort.
+  - Extrait (2026-06-22, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278) : « En divisant la société entre les éligibles et les non-éligibles, nous rompons de manière fondamentale avec une conquête de notre démocratie et de notre civilisation : l'interdit de donner la mort. »
+- **r2** · pour · pôle aucun (pratique) · Hanane Mansouri (Union des droites pour la République, élision « d' ») : Sans soins palliatifs partout, le malade n'aurait pas de vrai choix.
+  - Extrait (2026-06-22, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278) : « pour qu'il y ait une liberté de choix, il faut qu'il y ait des choix, et pour qu'il y ait des choix, il faut qu'il ait des options. Deux options donc : les soins palliatifs ou l'euthanasie. (M. le rapporteur général, Mme Brigitte Liso, rapporteure, et Mme Danielle Simonnet protestent.)Vous considérez donc que les personnes ont de manière égalitaire le choix entre les soins palliatifs et l'euthanasie, alors même qu'on aura accès à l'euthanasie partout sur le territoire français, mais pas aux soins palliatifs. »
+- **r3** · contre · pôle 1 (attendue) · Sandrine Rousseau (Écologiste et Social, élision « de ») : Croyant ou non, chacun aurait un vrai choix, en conscience, dans des conditions encadrées.
+  - Extrait (2026-06-22, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278) : « ce texte propose un choix aux personnes, un choix en conscience, exercé dans des conditions encadrées, mais un choix véritable. Que vous croyiez ou non, que vous vous reconnaissiez dans une morale ou dans une autre, cette possibilité vous est offerte. »
+- **r4** · contre · pôle aucun (pratique) · Mathilde Feld (La France insoumise - Nouveau Front Populaire, élision « de ») : Aujourd'hui, seuls ceux qui en ont les moyens peuvent aller mourir en Suisse ou en Belgique.
+  - Extrait (2026-06-22, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278) : « Quiconque a de l'argent peut aller mourir ailleurs qu'en France – nous l'avons dit à de multiples reprises, il est possible de se rendre en Suisse ou en Belgique, par exemple. »
 
 **Notes et doutes**
-- Choix : Le texte « tradition » le plus net du stock (sens 0 : être favorable à la suppression sert la tradition). Vote libre dans plusieurs groupes : il ne suit pas une ligne de parti (règle de Tradition/Changement).
-- Objet : Amendement n° 31 de Christophe Bentz et amendements identiques de suppression de l'article premier, proposition de loi relative au droit à l'aide à mourir, nouvelle lecture. Présentation B (A.7, point 14) ; titre « Supprimer » (convention 13).
-- Mesure déjà jouée : La même suppression a été votée en première lecture (février 2026) : un seul des deux scrutins peut entrer au lot (A.5).
-- Dépôt : Date de dépôt de l'amendement à relever ; date du vote mise en attendant ; groupe inchangé.
-- Lignes 1 et 2 : À vérifier sur le texte en nouvelle lecture : ce que contient l'article premier, et la phrase sur le produit (auto-administration ou par un soignant).
-- r2 : Pôle « aucun » : argument de prudence (hors de la tension tradition/changement). La phrase commence par « Non pas la peur… » : elle suit « La peur, voilà le sentiment qui m'envahit… » ; vérifier que l'extrait se lit seul.
-- r4 : Raison faible (durée du débat) ; l'adversaire dira si elle affaiblit le côté « contre ». Autre choix possible : Agnès Firmin Le Bodo (Horizons & Indépendants).
+- Choix : Remplace le scrutin 7433 (suppression de l'article premier, qui ne crée pas le droit : vérification de fidélité) par le scrutin 7438, le même jour : suppression de l'article 2, qui « définit le droit à l'aide à mourir ». Même case (tradition, sens 0, rejeté). Vote libre dans plusieurs groupes : il ne suit pas une ligne de parti.
+- Objet : Amendements identiques de suppression de l'article 2 de la proposition de loi relative au droit à l'aide à mourir, nouvelle lecture, texte 2915 : n° 18 (Patrick Hetzel), 94 (Christophe Bentz), 607, 801, 831, 1123, 1267, 1383 et 1499, tous rejetés ensemble (78 pour, 103 contre). Le titre du scrutin dit « l'amendement n° 18 de M. Bentz » ; dans l'open data des amendements, le n° 18 est celui de Patrick Hetzel (Droite Républicaine) et celui de Christophe Bentz est le n° 94, déposés tous deux le 11 juin 2026. L'auteur suit le titre du scrutin (A.7, point 4), qui est aussi ce que montre la page du scrutin. À trancher par l'orchestrateur si le titre est jugé fautif (auteur alors : Patrick Hetzel, Droite Républicaine, même date).
+- Mesure déjà jouée : La suppression de l'article premier a été votée trois fois (scrutins 1773, 5510 et 7433) et celle de l'article 2 aussi en lectures précédentes : un seul scrutin du dossier au lot, hors la réserve 1 (texte entier), à ne servir que si celui-ci tombe (A.5).
+- Lignes : Article 2 : définition du droit à l'aide à mourir (recours à une substance létale, administrée par la personne ou, si elle ne le peut pas, par un médecin ou un infirmier) ; « Sous conditions » sans « strictes » (vérification de fidélité). Les conditions (malades concernés) sont à l'article 4 : « certains malades incurables » à vérifier.
+- Raisons : Les quatre extraits viennent du débat de l'article 2, avant le vote (orateurs inscrits sur l'article et amendements). r2 et r4 : inattendues pratiques (accès aux soins palliatifs ; accès à l'étranger selon les moyens). L'annotation dira si r2 se lit comme un argument de liberté de choix.
+- Élision : « d'Hanane Mansouri » : h muet retenu (C16, à confirmer).
 
-Empreinte : `effdad38f41c8443d5debb79899e54ad9a1e9ef3ad1b60700fa60f5869b9146a`
+Empreinte : `8a38aa3603d7b82f2c9e0ca50cc9359ef1ef64a0cd27f21d2615bd845a6c3466`
 
 ## T09 · jour 6 · Relancer la construction et la location de logements
 
@@ -234,33 +247,35 @@ Empreinte : `effdad38f41c8443d5debb79899e54ad9a1e9ef3ad1b60700fa60f5869b9146a`
 
 > Les collectivités auraient plus de pouvoirs pour décider de la politique du logement.
 > Un avantage fiscal serait étendu pour pousser des particuliers à acheter pour louer.
-> L'obligation de rénover les logements mal isolés serait repoussée de trois à cinq ans.
+> L'interdiction de louer les logements les plus mal isolés serait supprimée.
 
 - **r1** · pour · pôle 1 (attendue) · Marie Lebec (Ensemble pour la République, élision « de ») : Aider les particuliers qui achètent pour louer, c'est plus de logements à louer.
   - Extrait (2026-11-24, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N073) : « Nous avons soutenu l'extension de votre dispositif fiscal, monsieur le ministre, pour relancer l'investissement locatif privé. Contrairement à ce que voudrait nous faire croire La France insoumise, il ne s'agit pas simplement de soutenir les propriétaires, mais de rendre davantage de logements disponibles à la location. »
 - **r2** · pour · pôle aucun (pratique) · Emeline Rey-Rinchet (Droite Républicaine, élision « d' ») : Il faut construire vite : l'objectif est de 2 millions de logements d'ici 2030.
   - Extrait (2026-11-24, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N073) : « Il doit au contraire permettre de créer un choc d'offre, avec la production de 2 millions de logements d'ici à 2030. »
-- **r3** · contre · pôle 0 (attendue) · Stéphane Peu (Gauche Démocrate et Républicaine, élision « de ») : Il faut d'abord renforcer les HLM, qui construisent les logements à loyer modéré.
-  - Extrait (2026-11-24, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N073) : « Au moment même où il fallait construire davantage de logements à loyer modéré, l'État a fragilisé ceux qui avaient pour mission de les produire. »
-- **r4** · contre · pôle aucun (pratique) · Boris Tavernier (Écologiste et Social, élision « de ») : On agrandit un cadeau fiscal tout neuf sans savoir s'il marche.
+- **r3** · contre · pôle 0 (attendue) · Stéphane Peu (Gauche Démocrate et Républicaine, élision « de ») : Il faut construire massivement des HLM pour les plus modestes et maîtriser les loyers.
+  - Extrait (2026-11-24, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N073) : « Construire massivement des logements HLM accessibles aux plus modestes, maîtriser les loyers, aider les primo-accédants, soutenir la rénovation et garantir effectivement le droit de chacun à un logement digne : voilà les exigences que nous avons défendues au cours des débats. »
+- **r4** · contre · pôle aucun (pratique) · Boris Tavernier (Écologiste et Social, élision « de ») : On agrandit un avantage fiscal tout neuf sans savoir s'il marche.
   - Extrait (2026-11-24, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N073) : « Ainsi, avec l'article 4, une niche fiscale toute neuve s'agrandit déjà, alors que son efficacité n'a pas été démontrée. »
 
 **Notes et doutes**
-- Tension : Le projet porte aussi la décentralisation du logement (tension Local/National). Les explications de vote opposent surtout l'investissement locatif des particuliers et le logement social : tension État/Privé, sens 1. À confirmer par l'annotation à l'aveugle.
+- Tension : Le projet porte aussi la décentralisation du logement (Local/National). Avec la ligne 3 corrigée, la tension État/Privé (sens 1) est à revoir à l'annotation. Doute de la vérification : aucune raison « contre » ne porte sur la mesure la plus disputée (les logements mal isolés) ; les orateurs « contre » relus n'en offrent pas d'extrait net.
 - Ligne 1 : « décentralisation » du titre du projet : à vérifier (autorités organisatrices de l'habitat, article 8, citées par Valérie Létard).
-- Ligne 3 : Report de trois à cinq ans de l'obligation de rénover les passoires thermiques (Sandrine Nosbé) : à vérifier sur le texte adopté.
+- Ligne 3 : Réécrite (vérification de fidélité du 20 décembre 2026) : le texte adopté supprime les interdictions de louer fondées sur la classe énergétique (paragraphes 4238365, 4237992), il ne les repousse pas.
 - Extraits : « Emeline » sans accent : écriture de l'open data, à garder.
 - Vote : Projet de loi, première lecture ; le Sénat doit encore voter.
+- r3 : Nouvel extrait du même orateur (paragraphe 4238236) : l'ancien était un bilan du passé.
+- r4 : « cadeau fiscal » remplacé par « avantage fiscal » (l'orateur dit « niche fiscale »).
 
-Empreinte : `8b28751a88be8fb7c715660440a59e4843077c30a86f3be06e5fed5633606481`
+Empreinte : `f0c6189fa354688e1f58e10d0a0d45ad84ed49e4dc572e1d47d2a5bf0510406e`
 
-## T10 · jour 7 · Supprimer le gel des pensions de retraite en 2026
+## T10 · jour 7 · Supprimer le gel des retraites et des aides en 2026
 
 - Tension SR, sens 0 · commission : commission des affaires sociales
 - Objet du vote : amendement · adopte · étape navette · le 2025-11-12 · suite None · scrutin 3685 (https://www.assemblee-nationale.fr/dyn/17/scrutins/3685)
-- Auteur : Sandrine Runel, Socialistes et apparentés au dépôt (2025-11-12)
+- Auteur : Sandrine Runel, Socialistes et apparentés au dépôt (2025-10-30)
 
-> En 2026, les pensions de retraite ne seraient pas augmentées comme les prix.
+> En 2026, ni les retraites ni les aides sociales ne suivraient la hausse des prix.
 > Ce gel ferait économiser environ 3,6 milliards d'euros.
 > Cet amendement supprimerait tout l'article qui prévoit ces mesures.
 
@@ -276,42 +291,44 @@ Empreinte : `8b28751a88be8fb7c715660440a59e4843077c30a86f3be06e5fed5633606481`
 **Notes et doutes**
 - Objet : Amendement de suppression n° 706 de Sandrine Runel et amendements identiques, article 44 du projet de loi de financement de la sécurité sociale pour 2026, première lecture. Le dossier n'a pas d'identifiant dans l'open data des scrutins (titre seul) ; il n'est pas le budget de l'État pour 2026, écarté.
 - Recoupement : Le projet de loi de financement de la sécurité sociale pour 2026 est à vérifier contre les essais en priorité (même saison que le budget écarté).
-- Lignes 1 et 2 : Gel des pensions (« désindexer les pensions de retraite », Justine Gruet) ; 3,6 milliards (Guillaume Kasbarian, Éric Ciotti). À vérifier : l'article 44 gelait-il aussi d'autres prestations ? Si oui, le dire en ligne 1.
+- Lignes 1 et 2 : L'article 44 gèle les pensions de retraite et les prestations sociales (vérification de fidélité du 20 décembre 2026, paragraphes 3905774 et 3905033, exposé de l'amendement n° 706) : titre et ligne 1 complétés. 3,6 milliards confirmés (paragraphe 3906455).
 - r2 : Inattendue croisée : défend la suppression au nom de la responsabilité (pôle 1).
 - r3 : Attendue (pôle 1), lecture à confirmer : l'argument est surtout le coût porté par les actifs ; l'annotation dira s'il se lit comme une raison pratique.
 - r4 : Inattendue croisée : refuse la suppression au nom d'une aide ciblée (pôle 0).
-- Dépôt : Date de dépôt de l'amendement à relever ; date du vote mise en attendant ; groupe inchangé.
+- Dépôt : Amendement n° 706 (texte 1907) déposé le 30 octobre 2025 (vérification de fidélité du 20 décembre 2026) ; groupe inchangé.
 - Vote : Adopté en première lecture : le Sénat devait encore voter le texte (étape navette, A.7 point 3).
+- Mesure revotée : La même suppression a été revotée en nouvelle lecture le 5 décembre 2025 (scrutin 4641, adoptée) : un seul des deux scrutins au lot (A.5). Dossier DLR5L17N52922.
 
-Empreinte : `a4eb7193673c13c19783eccb4669a5be532db2b249018e88539d8f26b2529b44`
+Empreinte : `ede848e282b3609f0fbf4f5f9fb830888fb733902a0069011c277a03c6933d23`
 
 ## T11 · jour 8 · Supprimer la rétention des terroristes après leur peine
 
 - Tension S, sens 1 · commission : commission des lois
 - Objet du vote : amendement · rejete · étape aucune · le 2026-04-15 · suite None · scrutin 6201 (https://www.assemblee-nationale.fr/dyn/17/scrutins/6201)
-- Auteur : Andy Kerbrat, La France insoumise - Nouveau Front Populaire au dépôt (2026-04-15)
+- Auteur : Andy Kerbrat, La France insoumise - Nouveau Front Populaire au dépôt (2026-04-09)
 
 > Un condamné pour terrorisme jugé encore dangereux pourrait rester enfermé après sa peine.
-> Cette mesure existe déjà pour d'autres crimes graves, mais pas pour le terrorisme.
+> Il faudrait une peine de plus de quinze ans, un trouble grave et une idéologie tenace.
 > Cet amendement supprimerait tout l'article qui prévoit ces mesures.
 
 - **r1** · pour · pôle 1 (attendue) · Soumya Bourouaha (Gauche Démocrate et Républicaine, élision « de ») : On enfermerait des personnes qui ont déjà fini de purger leur peine.
   - Extrait (2026-04-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N205) : « La rétention de sûreté terroriste permettrait de priver les personnes de leur liberté après qu'elles ont purgé leur peine. »
-- **r2** · pour · pôle aucun (pratique) · Léa Balage El Mariky (Écologiste et Social, élision « de ») : Si l'on en arrive là, c'est que la prison n'a pas fait son travail.
-  - Extrait (2026-04-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N205) : « Si la rétention de sûreté s'avère nécessaire, cela veut dire que le système carcéral est devenu tellement inefficace qu'il faudrait prolonger l'exécution des peines ! »
-- **r3** · contre · pôle 0 (attendue) · Michaël Taverne (Rassemblement National, élision « de ») : Les magistrats qui luttent contre le terrorisme réclament eux-mêmes cette mesure.
+- **r2** · pour · pôle 1 (attendue) · Élisa Martin (La France insoumise - Nouveau Front Populaire, élision « d' ») : Après quinze ans de prison, on prolongerait l'enfermement sans procès ni débat contradictoire.
+  - Extrait (2026-04-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N205) : « Que se passe-t-il donc pendant tout ce temps-là, pour qu'à la fin de l'histoire, la seule réponse soit la poursuite de l'enfermement hors de tout jugement en cour d'assises, donc sans débat contradictoire ? »
+- **r3** · contre · pôle 0 (attendue) · Michaël Taverne (Rassemblement National, élision « de ») : Le procureur national antiterroriste demande lui-même cette mesure.
   - Extrait (2026-04-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N205) : « J'ajoute que cette disposition est une demande du procureur du parquet national antiterroriste (Pnat), qui est certainement mieux renseigné que vous. »
-- **r4** · contre · pôle aucun (pratique) · Charles Rodwell (Ensemble pour la République, élision « de ») : Aujourd'hui, ce dispositif ne s'applique pas aux terroristes : il y a un vide.
+- **r4** · contre · pôle 0 (attendue) · Charles Rodwell (Ensemble pour la République, élision « de ») : Aujourd'hui, ce dispositif ne s'applique pas aux terroristes : il y a un vide.
   - Extrait (2026-04-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N205) : « D'abord, en l'état du droit, la rétention de sûreté n'est pas conçue pour les actes terroristes. »
 
 **Notes et doutes**
 - Objet : Amendement n° 44 d'Andy Kerbrat et amendements identiques de suppression de l'article 2 de la proposition de loi « renforcer la sécurité, la rétention administrative et la prévention des risques d'attentat » (Charles Rodwell), première lecture. Présentation B.
-- Dépôt : Date de dépôt de l'amendement à relever ; date du vote mise en attendant ; groupe inchangé.
-- Ligne 2 : Tirée de Charles Rodwell (« la rétention de sûreté n'est pas conçue pour les actes terroristes ») ; « d'autres crimes graves » à vérifier sur le code de procédure pénale (rétention de sûreté de 2008).
-- r3 : Argument d'autorité (le parquet antiterroriste le demande) lu comme attendu (pôle 0) : à confirmer par l'annotation. Charles Rodwell est l'auteur de la proposition de loi, pas de l'amendement servi.
-- r4 : Pôle « aucun » : vide juridique (pratique).
+- Dépôt : Amendement n° 44 (texte 2468) déposé le 9 avril 2026 (vérification de fidélité du 20 décembre 2026) ; groupe inchangé.
+- Ligne 2 : Réécrite (vérification de fidélité du 20 décembre 2026) : l'ancienne ligne redisait r4 mot pour mot. Faits neutres : peine de plus de quinze ans, trouble grave de la personnalité, adhésion persistante à une idéologie terroriste (alinéa 1 lu en séance, paragraphe 4064931 ; Élisa Martin, 4064739). À vérifier sur l'article 2.
+- r3 : Retouchée (vérification de fidélité du 20 décembre 2026) : l'extrait parle du seul procureur du parquet national antiterroriste.
+- r4 : Pôle 0, lu ainsi par l'annotation (attendue). Charles Rodwell parle comme rapporteur (paragraphe 4064919) ; il est l'auteur de la proposition de loi, pas de l'amendement servi.
+- r2 : Remplace Léa Balage El Mariky (inattendue pratique) : l'annotation à l'aveugle a lu r4 comme « sécurité » (attendue), le côté « contre » n'a donc plus d'inattendue (A.7, point 6) ; il n'a que deux groupes. Élisa Martin, paragraphe 4064901 ; attendue (liberté).
 
-Empreinte : `516851dc4f229f412a98b2e94cca30ffe377200ed7d680fb18e66a3a7a129b28`
+Empreinte : `fd98174b5032637f84a15fdc210256dd6645d85f0500e689fb5e529b835362e3`
 
 ## T12 · jour 9 · Parkings gratuits dans les hôpitaux publics
 
@@ -319,7 +336,7 @@ Empreinte : `516851dc4f229f412a98b2e94cca30ffe377200ed7d680fb18e66a3a7a129b28`
 - Objet du vote : article · rejete · étape aucune · le 2025-10-30 · suite None · scrutin 3274 (https://www.assemblee-nationale.fr/dyn/17/scrutins/3274)
 - Auteur : Thierry Frappé, Rassemblement National au dépôt (2025-09-16)
 
-> Se garer à l'hôpital public deviendrait gratuit pour patients, proches et soignants.
+> Se garer à l'hôpital public deviendrait gratuit pour patients, visiteurs et personnel.
 > L'État paierait aux hôpitaux ce que ces parkings leur coûtent.
 > Confier un nouveau parking d'hôpital à une société privée serait interdit.
 
@@ -327,26 +344,28 @@ Empreinte : `516851dc4f229f412a98b2e94cca30ffe377200ed7d680fb18e66a3a7a129b28`
   - Extrait (2025-10-30, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023) : « Mes chers collègues, la santé n'est pas un marché. Elle est un droit. »
 - **r2** · pour · pôle aucun (pratique) · Olivier Fayssat (Union des droites pour la République, élision « d' ») : Ces frais de parking sont souvent élevés et ne se justifient pas.
   - Extrait (2025-10-30, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023) : « Ces frais de stationnement dans les parkings des hôpitaux publics sont à la fois injustifiés et souvent élevés. »
-- **r3** · contre · pôle 1 (attendue) · Nicole Dubré-Chirat (Ensemble pour la République, élision « de ») : Gérer un parking est un métier : des sociétés spécialisées le font mieux.
+- **r3** · contre · pôle 1 (attendue) · Nicole Dubré-Chirat (Ensemble pour la République, élision « de ») : Gérer un parking est un métier : celui de sociétés spécialisées, pas celui de l'hôpital.
   - Extrait (2025-10-30, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023) : « C'est pourquoi 80 % des hôpitaux – ceux qui disposaient de surfaces foncières disponibles – ont délégué cet aménagement à des sociétés privées, dont c'est le métier et qui possèdent les compétences spécifiques nécessaires. »
 - **r4** · contre · pôle aucun (pratique) · Constance de Pélichy (Libertés, Indépendants, Outre-mer et Territoires, élision « de ») : Entretenir et éclairer un parking a un prix, que quelqu'un devra payer.
   - Extrait (2025-10-30, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023) : « Entretenir, sécuriser, éclairer, rénover un parking a un prix, aujourd'hui assumé par les établissements hospitaliers. »
 
 **Notes et doutes**
 - Objet : Article premier de la proposition de loi relative à la gratuité des parkings d'hôpitaux publics (dossier DLR5L17N52776, Thierry Frappé), première lecture, rejeté 134 pour, 144 contre. Le débat continue après le vote (amendement n° 8) : pas de « texte tombé ».
-- Lignes : Tirées de l'exposé du rapporteur (compensation par l'État, interdiction des nouvelles délégations, contrats en cours respectés). À vérifier sur l'article premier lui-même : s'il ne porte que le principe de gratuité, réécrire les lignes 2 et 3 (ce que fait l'article, pas le texte entier).
+- Lignes : Lignes 2 et 3 confirmées pour le texte (paragraphes 3872640, 3872667), mais les orateurs décrivent le texte, pas l'article premier seul : à vérifier sur la proposition n° 1826 avant scellement.
 - Mesure voisine : Une autre proposition de loi sur la même mesure a été votée en janvier 2026 (scrutins 5249 et 5254, adoptés) : elle ne doit pas entrer au lot (A.5). Le résultat servi ici reste exact pour ce scrutin.
 - r1 : L'auteur du texte est aussi l'orateur de la raison (rapporteur) ; rien n'en paraît avant 18h.
 - r2 : Pôle « aucun » (coût pour les familles).
 - Choix des « contre » : Plusieurs groupes de gauche ont voté contre pour d'autres motifs (Jean-Paul Lecoq : l'austérité a forcé les hôpitaux à déléguer) ; les deux raisons retenues portent sur la mesure elle-même.
+- Ligne 1 : « personnel » au lieu de « soignants » (vérification de fidélité du 20 décembre 2026, paragraphe 3872667).
+- r3 : Retouchée (vérification de fidélité du 20 décembre 2026) : l'oratrice ne compare pas.
 
-Empreinte : `35d914b448f4129ea7548735dc9f178eb62b259c7f4bf8aec93e146a518ddc2c`
+Empreinte : `26e8b5ed2356183e68331545a2156f943301987b7c2e2faa1f7a574783d6e1c3`
 
 ## T13 · jour 10 · Supprimer l'encadrement des coupes rases en forêt
 
 - Tension P, sens 1 · commission : commission du développement durable et de l'aménagement du territoire
-- Objet du vote : amendement · rejete · étape aucune · le 2026-12-03 · suite None · scrutin 10316 (https://www.assemblee-nationale.fr/dyn/17/scrutins/10316)
-- Auteur : Josiane Corneloup, Droite Républicaine au dépôt (2026-12-03)
+- Objet du vote : amendement · rejete · étape aucune · le 2026-12-03 · suite texte_retire · scrutin 10316 (https://www.assemblee-nationale.fr/dyn/17/scrutins/10316)
+- Auteur : Josiane Corneloup, Droite Républicaine au dépôt (2026-11-28)
 
 > La coupe rase, qui abat d'un coup tous les arbres d'une parcelle, serait plus encadrée.
 > La loi la définirait et fixerait des limites à ces coupes dans les forêts.
@@ -366,35 +385,184 @@ Empreinte : `35d914b448f4129ea7548735dc9f178eb62b259c7f4bf8aec93e146a518ddc2c`
 - Tension : Précaution ou innovation : renouveler les essences face aux sécheresses (pôle 1) contre protéger sols et eau (pôle 0). Lecture à confirmer par l'annotation ; repli : tension État/Privé (liberté des propriétaires), à ne pas retenir si l'annotation hésite.
 - Groupes : Deux raisons « pour » de deux groupes : Union des droites pour la République et Droite Républicaine. L'auteure de l'amendement (Droite Républicaine) n'est pas l'oratrice de r2 (Eric Liégeon).
 - Lignes 1 et 2 : À vérifier sur l'article premier (définition et limites). « Eric » sans accent : écriture de l'open data.
-- Dépôt : Date de dépôt de l'amendement à relever ; date du vote mise en attendant ; groupe inchangé.
+- Dépôt : Amendement n° 7 (texte 3533) déposé le 28 novembre 2026 (vérification de fidélité du 20 décembre 2026) ; groupe inchangé. Le lien de la page du scrutin mène à l'amendement n° 7 d'un autre texte de la même séance (texte 3373) : sans effet sur la fiche.
+- Suite : Le soir même du vote (séance du 3 décembre 2026, 21h30, compte rendu CRSANR5L17S2027O1N088, paragraphes 4250646 et 4250649), l'auteur a retiré la proposition de loi (article 84, alinéa 2, du règlement) : suite texte_retire (relevé indépendant des votes, confirmé à la source). Le dossier date le retrait du 4 décembre : la séance du 3 s'est prolongée.
+- r4 : La raison (« pas de définition dans la loi ») et la ligne 2 (« La loi la définirait ») se répondent : signalé par la vérification, gardé (faible).
 
-Empreinte : `a3683f9d62671bcc47de330859f2239b7d080ac0b9fa3c8c39b60e0e0e0a4571`
+Empreinte : `033b1e0cb6d710ff22bcb333aac07927725f0be7b89775d0eb023e773b450f78`
 
 ## T14 · jour 11 · Supprimer l'interdiction de paraître aux grands événements
 
 - Tension S, sens 1 · commission : commission des affaires culturelles et de l'éducation
 - Objet du vote : amendement · rejete · étape aucune · le 2025-12-16 · suite None · scrutin 4789 (https://www.assemblee-nationale.fr/dyn/17/scrutins/4789)
-- Auteur : Marie-José Allemand, Socialistes et apparentés au dépôt (2025-12-16)
+- Auteur : Marie-José Allemand, Socialistes et apparentés au dépôt (2025-12-11)
 
-> Le ministre de l'Intérieur pourrait interdire des lieux précis à une personne dangereuse.
-> Elle vaudrait le temps d'un grand événement, deux mois au plus, contre le terrorisme.
+> Le ministre de l'Intérieur pourrait interdire des lieux à une personne jugée menaçante.
+> L'interdiction vaudrait pour un grand événement, deux mois au plus, contre le terrorisme.
 > Cet amendement supprimerait tout l'article qui prévoit ces mesures.
 
-- **r1** · pour · pôle 1 (attendue) · Jean-Victor Castor (Gauche Démocrate et Républicaine, élision « de ») : Au nom de bons principes, on donne à l'administration trop de pouvoirs sur chacun.
+- **r1** · pour · pôle 1 (attendue) · Jean-Victor Castor (Gauche Démocrate et Républicaine, élision « de ») : Au nom de principes justes, on dépasse les bornes : l'administration reçoit trop de pouvoirs.
   - Extrait (2025-12-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N095) : « Au nom de principes justes – il faut lutter contre le narcotrafic ; il faut lutter contre le terrorisme –, on dépasse les bornes, on donne à l'autorité administrative trop de pouvoirs. »
 - **r2** · pour · pôle 1 (attendue) · Gabrielle Cathala (La France insoumise - Nouveau Front Populaire, élision « de ») : La mesure n'offre aucune garantie, et la Défenseure des droits a alerté sur ses dangers.
   - Extrait (2025-12-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N095) : « Aucune garantie n'est apportée et la Défenseure des droits, là encore, nous a alertés quant aux dangers d'une telle procédure. »
-- **r3** · contre · pôle 0 (attendue) · Véronique Riotton (Ensemble pour la République, élision « de ») : Face à un risque terroriste réel, il faut un outil rapide et opérationnel.
+- **r3** · contre · pôle 0 (attendue) · Véronique Riotton (Ensemble pour la République, élision « de ») : Face à un risque terroriste réel, il faut un outil plus opérationnel.
   - Extrait (2025-12-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N095) : « L'article 34 prévoit une mesure plus opérationnelle, tout à fait nécessaire face à un risque terroriste réel. »
 - **r4** · contre · pôle 0 (attendue) · Alexis Jolly (Rassemblement National, élision « d' ») : La menace terroriste dure : il faut des outils efficaces, mais strictement encadrés.
   - Extrait (2025-12-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N095) : « Dans un contexte de menace terroriste durable, notre responsabilité est de doter l'État d'outils efficaces, adaptés mais strictement encadrés. »
 
 **Notes et doutes**
 - Objet : Amendement de suppression n° 38 de Marie-José Allemand et amendements identiques, article 34 du projet de loi relatif à l'organisation des jeux Olympiques et Paralympiques de 2030 (dossier DLR5L17N52100, commission des affaires culturelles et de l'éducation), première lecture. Présentation B.
-- Lignes 1 et 2 : Tirées du débat : interdiction de paraître prononcée par le ministre de l'Intérieur, lieux précis, durée de l'événement, deux mois au plus, pour prévenir le terrorisme ; à vérifier sur l'article 34.
+- Lignes 1 et 2 : Réécrites (vérification de fidélité du 20 décembre 2026) : « dangereuse » affirmait ce qui est en débat (critère : des raisons sérieuses de penser que le comportement constitue une menace, paragraphe 3974448) ; « Elle » ne renvoyait à rien ; durée confirmée (paragraphe 3974441).
 - r1 : Jean-Victor Castor (Gauche Démocrate et Républicaine), paragraphe 3975662 du compte rendu. Un autre orateur « pour » (Écologiste et Social) a été écarté : son prénom tombe sous le filtre des noms de modèles du contrôle du dépôt ; règle à garder pour tout le lot.
 - Raisons : Aucune inattendue de chaque côté (règle interne A.7, point 6). Repli si l'annotation le demande : Stéphane Mazars (même groupe que r3) défend l'article au nom de la liberté d'aller et venir (moins attentatoire que les Micas).
-- Dépôt : Date de dépôt de l'amendement à relever ; date du vote mise en attendant ; groupe inchangé.
+- Dépôt : Amendement n° 38 (texte 2233) déposé le 11 décembre 2025 (vérification de fidélité du 20 décembre 2026) ; groupe inchangé.
 - Choix : Avance la case du jour 14 de la table au jour 11 ; la table est recalculée.
+- r1 et r3 : Retouchées (vérification de fidélité du 20 décembre 2026) : « sur chacun » et « rapide » n'étaient pas dans les extraits. Véronique Riotton parle comme rapporteure pour avis.
 
-Empreinte : `e3b664ec344e2a6d569bf54933fb33ba1cd37822fbad68d03f415467e3c36303`
+Empreinte : `9ba94f1f8984ed16242a258fcf81dc11e77abe9d3ab730c2b1beb95ec1eb13ed`
+
+## T15 · jour 12 · Taxer les superdividendes des grandes entreprises
+
+- Tension EM, sens 0 · commission : commission des finances
+- Objet du vote : amendement · adopte · étape navette · le 2026-10-30 · suite None · scrutin 9341 (https://www.assemblee-nationale.fr/dyn/17/scrutins/9341)
+- Auteur : Nicolas Sansu, Gauche Démocrate et Républicaine au dépôt (2026-10-10)
+
+> Une taxe viserait les entreprises de plus d'un milliard d'euros de chiffre d'affaires.
+> Elle s'appliquerait quand leurs dividendes dépassent de 20 % leur moyenne sur cinq ans.
+> Ce surplus serait taxé à 5 % ; les dividendes sont les bénéfices versés aux actionnaires.
+
+- **r1** · pour · pôle 0 (attendue) · Nicolas Sansu (Gauche Démocrate et Républicaine, élision « de ») : 92 % des dividendes vont à 1 % des actionnaires : ce ne sont pas les petits épargnants.
+  - Extrait (2026-10-30, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N047) : « Souvent, certains collègues du bloc central nous expliquent qu'avec nos propositions, les petits actionnaires vont être défavorisés. Je rappelle que 92 % de la totalité du versement des dividendes concerne 1 % des personnes qui possèdent des actions. »
+- **r2** · pour · pôle aucun (pratique) · Éric Coquerel (La France insoumise - Nouveau Front Populaire, élision « d' ») : L'argent laissé aux entreprises n'est allé ni à l'investissement ni à l'emploi, mais aux dividendes.
+  - Extrait (2026-10-30, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N047) : « Que s'est-il passé ? Où est parti cet argent que vous avez favorisé ? Il n'est pas parti dans la productivité, elle a baissé. Il n'est pas parti dans l'investissement, il est en berne. Il n'est pas parti dans l'emploi, contrairement à ce que vous dites, puisque le chômage est en train de remonter à vue de nez après que les statistiques du chômage ont été largement déformées. Il est parti dans les dividendes, c'est-à-dire dans la part non investie et non productive du capital, pour laquelle nous sommes effectivement champions d'Europe et vice-champions du monde. »
+- **r3** · contre · pôle 1 (attendue) · Paul Midy (Ensemble pour la République, élision « de ») : Dès qu'on crée un euro de valeur, l'impôt en prend la moitié : il faut d'abord plus d'activité.
+  - Extrait (2026-10-30, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N047) : « Dès que vous créez 1 euro de valeur, il en est prélevé 50 % en impôt, lequel est redistribué au bénéfice des 70 % de Français qui sont bénéficiaires nets du système. Ce système de redistribution, il marche bien, c'est le plus puissant au monde. Ce qui ne marche pas suffisamment, c'est la création d'activité. Je ne sais pas si vous avez déjà essayé de faire un marathon sans respirer, mais c'est plus dur ! Quand on respire bien, on va beaucoup plus loin. Il faut augmenter le niveau d'activité dans notre pays pour faire marcher le système. »
+- **r4** · contre · pôle aucun (pratique) · Philippe Juvin (Droite Républicaine, élision « de ») : Une entreprise qui verse toujours beaucoup de dividendes n'aurait jamais de « superdividendes » à payer.
+  - Extrait (2026-10-30, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N047) : « Selon moi, une telle mesure comporte un biais : il suffirait qu'une entreprise verse beaucoup de dividendes en permanence, de manière régulière, pour qu'il n'y ait jamais de superdividendes. La mesure serait donc inopérante, sans parler du problème de la directive « mère-fille ». »
+
+**Notes et doutes**
+- Choix : Pris au jour 32 de la table pour le jour 12 : le candidat du jour 12 (scrutin 8738, abattement de 10 % des retraités) est écarté, les deux côtés y invoquent la même valeur (effort et solidarité ; retraités modestes) et le côté « contre » n'a pas de raison « mérite ». Une case « égalité, sens 0, adopté » est rouverte plus loin (F).
+- Objet : Amendement I-3944 de Nicolas Sansu (Gauche Démocrate et Républicaine) après l'article 15 du projet de loi de finances pour 2027, première lecture, texte 3210 ; déposé le 10 octobre 2026. Discussion commune avec l'amendement n° 2141 (Carlos Martens Bilongo, repli).
+- Lignes : Dispositif : sociétés à l'impôt sur les sociétés dont le chiffre d'affaires est d'au moins un milliard d'euros ; contribution due quand les revenus distribués atteignent 1,2 fois la moyenne des cinq exercices précédents ; assise sur la fraction qui dépasse ce seuil, au taux de 5 % (taux réduit entre 1,2 et 1,32 fois la moyenne : non dit).
+- r2 : Inattendue pratique (le pari économique a échoué). L'annotation dira si elle se lit comme un argument d'égalité ; dans ce cas, remplacer r4 par une raison attendue (aucune n'a été trouvée dans ce court débat) ou remplacer le texte.
+- r3 : Attendue « mérite » (valeur créée, déjà taxée) ; lecture à confirmer par l'annotation : si elle est lue « aucune », le côté « contre » aurait deux raisons hors tension, et le texte serait à remplacer.
+- r4 : Inattendue pratique (mesure inopérante). Philippe Juvin parle comme rapporteur général de la commission des finances ; il a voté contre.
+- Vote : Adopté 27 pour, 18 contre, en première lecture : le Sénat devait encore voter le texte (navette, A.7 point 3).
+- Dépôt : Date de dépôt lue dans l'open data des amendements ; groupe inchangé.
+
+Empreinte : `5234c862a8c1d83f3d648889250e21060ef39dffc9b78f2a6c4cbd0f12f4acca`
+
+## T16 · jour 13 · Supprimer le minimum de 25 % pour les journalistes
+
+- Tension EP, sens 1 · commission : commission des affaires culturelles et de l'éducation
+- Objet du vote : amendement · adopte · étape navette · le 2026-03-26 · suite None · scrutin 5830 (https://www.assemblee-nationale.fr/dyn/17/scrutins/5830)
+- Auteur : Erwan Balanant, Les Démocrates au dépôt (2025-03-03)
+
+> Les plateformes numériques paient la presse pour diffuser ses articles : le droit voisin.
+> Le texte garantissait aux journalistes au moins 25 % de ce qu'en touche leur éditeur.
+> Ce minimum serait retiré : la part serait fixée par accord dans chaque entreprise.
+
+- **r1** · pour · pôle 1 (attendue) · Erwan Balanant (Les Démocrates, élision « d' ») : La part des journalistes doit se négocier de gré à gré, dans chaque rédaction et chaque titre.
+  - Extrait (2026-03-26, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N181) : « Ce seuil présente plusieurs risques. D'abord, il va à l'encontre de la volonté du législateur, qui a souhaité que les éditeurs négocient de gré à gré, dans chaque rédaction et chaque titre, la part revenant aux journalistes, conformément à l'article L. 218-5 du code de la propriété intellectuelle. »
+- **r2** · pour · pôle 1 (attendue) · Philippe Ballard (Rassemblement National, élision « de ») : C'est à la négociation salariale, entre syndicats et direction, d'attribuer leur part aux journalistes.
+  - Extrait (2026-03-26, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N181) : « Il y a dans les rédactions des comités d'entreprise, que l'on appelle désormais comités sociaux et économiques (CSE). J'y ai siégé vingt ans ; j'en ai été secrétaire. Lors de la négociation annuelle obligatoire, c'est-à-dire la négociation salariale, un dialogue, parfois un rapport de force, s'instaure entre syndicats et direction : c'est à ce moment que la part réservée aux journalistes leur est attribuée. »
+- **r3** · contre · pôle 0 (attendue) · Anne Stambach-Terrenoir (La France insoumise - Nouveau Front Populaire, élision « d' ») : Sans plancher dans la loi, des journalistes précaires négocieraient seuls face à des groupes puissants.
+  - Extrait (2026-03-26, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N181) : « Autrement dit, il n'y aurait plus aucun plancher garanti dans la loi – sous prétexte de souplesse.Cela revient à laisser chaque rédaction négocier seule, dans un rapport de force que l'on sait défavorable. La vérité, c'est que ces négociations ne sont pas équilibrées : ce sont des journalistes précaires face à des groupes puissants, eux-mêmes dépendants de plateformes comme Google ou Meta qui captent toute la valeur. »
+- **r4** · contre · pôle 0 (attendue) · Sophie Taillé-Polian (Écologiste et Social, élision « de ») : La seule négociation ne suffit pas : il faut un minimum garanti, en dessous duquel on ne descend pas.
+  - Extrait (2026-03-26, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N181) : « Pour ce faire, renvoyer à la seule négociation, sans aucun cadrage, ne serait pas opérant ; il importe de garantir un minimum au-dessous duquel les entreprises ne pourraient descendre. »
+
+**Notes et doutes**
+- Objet : Amendement n° 13 d'Erwan Balanant (rapporteur, Les Démocrates), article 1er bis de la proposition de loi visant à renforcer l'effectivité des droits voisins des éditeurs et des agences de presse (dossier DLR5L17N51330, commission des affaires culturelles et de l'éducation), première lecture. Il réécrit les alinéas 1 à 3 et retire le seuil de 25 % adopté en commission (amendement de Sophie Taillé-Polian). Titre « Supprimer » : la mesure retire un seuil (convention 13) ; ce n'est pas la suppression d'un article entier, la ligne 3 dit donc ce qui est retiré, sans la phrase fixe.
+- Lignes : Exposé de l'amendement : la « part appropriée et équitable de la rémunération, due au titre du droit voisin », revenant aux journalistes et auteurs « ne peut être inférieure à 25 % » ; à défaut, accords d'entreprise ou décision de la commission prévue par l'article L. 218-5 du code de la propriété intellectuelle (non dite en ligne 3, faute de place).
+- Dépôt : Date de dépôt de l'open data des amendements : 3 mars 2025, un an avant la séance (le texte avait été inscrit plus tôt) ; à vérifier par la fidélité. Groupe inchangé.
+- Raisons : Aucune inattendue de chaque côté (A.7, point 6). r1 : Erwan Balanant parle comme rapporteur et auteur de l'amendement ; rien n'en paraît avant 18h.
+- Vote : Adopté 80 pour, 29 contre ; le Sénat a examiné le texte ensuite (navette).
+- Ligne 3 hors phrase fixe : L'amendement retire un seuil dans un article, pas l'article entier : la ligne 3 dit ce qui est retiré, sans la phrase fixe de A.7, point 14.
+
+Empreinte : `007ec632451c420b500101e4aa57c4f43ff9b5415a0844f74f8de944bc49c569`
+
+## T17 · jour 14 · Tripler la contribution sur les très hauts revenus
+
+- Tension EM, sens 0 · commission : commission des finances
+- Objet du vote : amendement · rejete · étape aucune · le 2026-10-15 · suite None · scrutin 8797 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8797)
+- Auteur : Éric Coquerel, La France insoumise - Nouveau Front Populaire au dépôt (2026-10-09)
+
+> Au-delà de 250 000 euros par an, les très hauts revenus paient une contribution en plus.
+> Elle est aujourd'hui de 3 %, puis de 4 % au-delà de 500 000 euros pour une personne seule.
+> Ces taux seraient triplés : 9 % et 12 %.
+
+- **r1** · pour · pôle 0 (attendue) · Tristan Lahais (Écologiste et Social, élision « de ») : Les riches doivent payer à proportion de leurs moyens : ceux qui ont le plus doivent contribuer davantage.
+  - Extrait (2026-10-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N026) : « Il faut en effet que les riches payent comme les autres à due proportion de leurs capacités, alors que nombre d'entre eux échappent aujourd'hui à l'impôt – une singularité française. À l'heure où la France est menacée par une crise de la dette causée par des déficits excessifs, ce n'est pas tenable. Puisqu'il faut corriger ces déficits, il va de soi que celles et ceux qui ont le plus de moyens doivent contribuer davantage. »
+- **r2** · pour · pôle 0 (attendue) · Shéhérazade Bentorki (La France insoumise - Nouveau Front Populaire, élision « de ») : Ce budget prend aux plus modestes et épargne les plus riches : il faut corriger cette injustice.
+  - Extrait (2026-10-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N026) : « Sur un produit total de 1,4 milliard d'euros, 96,7 % seraient acquittés par les 0,1 % des foyers les plus aisés. Votre budget est une sorte de Robin des bois à l'envers : vous prenez aux plus modestes pour épargner les plus riches ! Notre amendement vise à atténuer l'injustice fiscale, qui mine le consentement à l'impôt. »
+- **r3** · contre · pôle 1 (attendue) · Jean-René Cazeneuve (Ensemble pour la République, élision « de ») : Ces hausses d'impôts ne marchent pas : elles feraient fuir ceux qui font tourner l'économie.
+  - Extrait (2026-10-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N026) : « Ça ne marche pas comme ça. Je vous le dis une fois de plus : vous allez faire fuir ceux qui font fonctionner notre économie. »
+- **r4** · contre · pôle 1 (attendue) · Philippe Juvin (Droite Républicaine, élision « de ») : Tripler cette contribution porterait l'impôt sur le dernier euro gagné à 75,6 %.
+  - Extrait (2026-10-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N026) : « En effet, l'amendement no 2517 aboutirait à un taux marginal d'imposition de 75,6 % »
+
+**Notes et doutes**
+- Choix : Ancienne réserve 3, passée au jour (case de l'ancien scrutin 8856, devenu le texte d'entrée T01).
+- Objet : Amendement I-2517 d'Éric Coquerel (La France insoumise) après l'article 3 du projet de loi de finances pour 2027, première lecture, texte 3210 ; déposé le 9 octobre 2026. Discussion commune avec les amendements 448 (Tristan Lahais, doublement) et 3189 (Michel Castellani, hausse plus faible) : les quatre raisons visent le triplement ou la hausse de la contribution en général.
+- Lignes : Exposé : contribution exceptionnelle sur les hauts revenus, 3 % de 250 000 à 500 000 euros, 4 % au-delà, pour une personne seule (seuils doublés pour un couple : non dit) ; taux portés à 9 % et 12 %.
+- r4 : Philippe Juvin parle comme rapporteur général. « taux marginal d'imposition » rendu par « l'impôt sur le dernier euro gagné ». Attendue « mérite » (impôt confiscatoire), lecture à confirmer par l'annotation : si elle est lue « aucune », le côté « contre » aurait une inattendue sans pendant, et il faudrait une inattendue « pour » (Michel Castellani, efficacité budgétaire, n'a pas voté à ce scrutin).
+- Raisons : Aucune inattendue de chaque côté (A.7, point 6).
+- Vote : Rejeté 40 pour, 77 contre : étape aucune.
+
+Empreinte : `e203c25c6647473ce3668b40ea5540d02fbde92964b917ddaea801cedc137745`
+
+## T18 · jour 15 · Priorité à la production française dans les achats publics
+
+- Tension SO, sens 0 · commission : aucune (résolution)
+- Objet du vote : resolution · rejete · étape aucune · le 2026-10-08 · suite None · scrutin 8610 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8610)
+- Auteur : Alexandre Loubet, Rassemblement National au dépôt (2026-09-07)
+
+> Chaque année, État, collectivités et hôpitaux achètent pour 400 milliards d'euros.
+> Le texte demande de donner dans ces achats une priorité à ce qui est produit en France.
+> Le choix tiendrait compte des emplois, des usines et des savoir-faire situés en France.
+
+- **r1** · pour · pôle 0 (attendue) · Éric Michoux (Union des droites pour la République, élision « d' ») : Acheter français en priorité, même parfois plus cher, c'est des emplois pour nos PME et des apprentis.
+  - Extrait (2026-10-08, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N013) : « Ce critère offre une nouvelle liberté : celle de prendre en compte les emplois, la production et les savoir-faire situés en France ; celle de payer, parfois plus cher, une production 100 % française. En bref, il offre la liberté de consommer en priorité français.Il enclenche ainsi un cercle vertueux : pour les PME, ce sont des emplois à la clé ; dans nos lycées professionnels, ce sont des apprentis. »
+- **r2** · pour · pôle aucun (pratique) · Alexandre Loubet (Rassemblement National, élision « d' ») : Nos entreprises préfèrent des commandes publiques à des aides en chèques, lourdes et coûteuses.
+  - Extrait (2026-10-08, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N013) : « J'ajoute que nos entreprises préfèrent être soutenues par la puissance publique à travers leurs carnets de commandes plutôt que de subir votre politique socialiste du chèque, aussi bureaucratique que coûteuse. »
+- **r3** · contre · pôle 1 (attendue) · Constance de Pélichy (Libertés, Indépendants, Outre-mer et Territoires, élision « de ») : Si nous fermons nos marchés aux entreprises européennes, nos voisins fermeront les leurs.
+  - Extrait (2026-10-08, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N013) : « Surtout, votre logique risque de se retourner contre nous : si nous fermons nos marchés aux entreprises européennes, croyez-vous sincèrement que les pays voisins continueront de nous ouvrir les leurs ? »
+- **r4** · contre · pôle aucun (pratique) · Thomas Lam (Horizons & Indépendants, élision « de ») : Presque tous les fournisseurs de l'administration sont français, et la moitié des marchés à moins de 50 km.
+  - Extrait (2026-10-08, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N013) : « Les faits sont là : 96,66 % des fournisseurs de l'État sont des entreprises françaises ; 73 % des trente plus gros fournisseurs de l'État sont à capital français ; 50 % des marchés sont attribués à moins de 49 kilomètres de l'acheteur. »
+
+**Notes et doutes**
+- Objet : Proposition de résolution (article 34-1 de la Constitution) d'Alexandre Loubet (Rassemblement National), « visant à mobiliser la commande publique au service de l'emploi, de la production et de l'innovation en France » (dossier DLR5L17N54841), déposée le 7 septembre 2026, rejetée le 8 octobre 2026. Pas de commission saisie au fond (`commission` à null, comme T03).
+- Règle générale : Le texte vise l'origine de la production achetée, pas une nationalité de personnes (D-053, point 2). Le mot de l'auteur, « priorité nationale », n'est pas repris.
+- Lignes : Ligne 1 : 400 milliards par an (Éric Michoux, paragraphe 4177791). Lignes 2 et 3 : ce que l'auteur et ses soutiens décrivent (Éric Michoux, 4177795 ; Alexandre Loubet, 4178040 : « nous ne proposons pas ici d'imposer un achat français systématique ») ; le texte de la résolution n'a pas été lu (non téléchargé) : à vérifier par la fidélité.
+- r2 : Inattendue pratique (moyen d'aider les entreprises). L'auteur du texte est aussi l'orateur de la raison : rien n'en paraît avant 18h.
+- r4 : Inattendue pratique (le problème n'existe pas : 96,66 % des fournisseurs de l'État sont français, 50 % des marchés à moins de 49 km). « l'État » rendu par « publics » (C17).
+- Proximité : Même séance et même groupe que le texte d'entrée T03 (résolution sur Schengen, rejetée) : deux résolutions du Rassemblement national rejetées le même jour dans le lot ; servies à quinze jours d'écart au moins.
+
+Empreinte : `312dea634bbed53cf1f25aecf10f10e867ad88b1313d06fdc0202807f2a1788b`
+
+## T19 · jour 16 · Convertir des jours de RTT en salaire jusqu'en 2029
+
+- Tension EM, sens 1 · commission : commission des finances
+- Objet du vote : amendement · adopte · étape navette · le 2026-10-16 · suite None · scrutin 8811 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8811)
+- Auteur : Félicie Gérard, Horizons & Indépendants au dépôt (2026-10-07)
+
+> Depuis 2022, un salarié peut, si son employeur l'accepte, se faire payer des jours de RTT.
+> Ces jours sont payés plus cher et bénéficient du régime fiscal des heures supplémentaires.
+> Ce droit prend fin en 2026 : il serait prolongé de trois ans, jusqu'à fin 2029.
+
+- **r1** · pour · pôle 1 (attendue) · Félicie Gérard (Horizons & Indépendants, élision « de ») : Qui le souhaite doit pouvoir gagner davantage en travaillant davantage.
+  - Extrait (2026-10-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N027) : « Il vise à ce que les salariés qui le souhaitent puissent convertir des jours de RTT en salaire, avec l'accord de leur employeur, jusqu'au 31 décembre 2029. La rémunération de ces journées est majorée et elles bénéficient d'un régime fiscal et social adapté. Il s'agit de préserver la possibilité de gagner davantage en travaillant davantage. »
+- **r2** · pour · pôle aucun (pratique) · Corentin Le Fur (Droite Républicaine, élision « de ») : Le prix des carburants étouffe ceux qui travaillent, surtout à la campagne : cela leur donnerait de l'air.
+  - Extrait (2026-10-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N027) : « Le coût des carburants asphyxie le pouvoir d'achat de ceux qui travaillent et qui, singulièrement en zone rurale, sont obligés d'utiliser leur voiture pour se déplacer. Cette mesure concrète allégerait un peu cette contrainte, même si cela ne doit pas nous exonérer d'un débat fondamental, en 2027, sur la hausse des salaires nets, qui doit évidemment passer par une baisse des charges. »
+- **r3** · contre · pôle 0 (attendue) · Tristan Lahais (Écologiste et Social, élision « de ») : Les moins payés devront sacrifier leurs congés pour obtenir le salaire décent qu'on leur refuse.
+  - Extrait (2026-10-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N027) : « Ces mesures résument bien votre politique à l'égard de ceux qui gagnent le moins : plutôt que de favoriser l'augmentation des salaires, vous rognez progressivement les droits sociaux acquis en offrant la possibilité de les vendre contre une petite augmentation de revenu. Ainsi, ceux qui n'ont pas les moyens seront obligés de sacrifier leurs congés pour obtenir le salaire décent qu'on leur refuse par ailleurs. »
+- **r4** · contre · pôle aucun (pratique) · Éric Coquerel (La France insoumise - Nouveau Front Populaire, élision « d' ») : On pousse à travailler plus faute de vrais salaires, et les recettes publiques y perdent.
+  - Extrait (2026-10-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N027) : « J'ai dit tout le mal que je pensais de ces rafistolages liés aux heures supplémentaires, auxquelles on incite les salariés à recourir parce que leurs salaires sont insuffisants, au détriment des recettes de l'État. »
+
+**Notes et doutes**
+- Objet : Amendement I-266 de Félicie Gérard (Horizons & Indépendants) et amendement identique, après l'article 3 du projet de loi de finances pour 2027, première lecture, texte 3210 ; déposé le 7 octobre 2026. Le projet de loi de financement de la sécurité sociale pour 2027 prévoyait aussi de pérenniser la mesure (rapporteur général, sagesse).
+- Lignes : Exposé : prolonger de trois ans, jusqu'au 31 décembre 2029, la conversion en salaire, avec l'accord de l'employeur, des jours de réduction du temps de travail ; jours payés au moins au taux de majoration de la première heure supplémentaire, régime social et fiscal des heures supplémentaires ; ouvert par la loi de finances rectificative pour 2022. « prend fin en 2026 » : déduit de « prolonger de trois ans, jusqu'au 31 décembre 2029 ».
+- r2 : Inattendue pratique (pouvoir d'achat face au prix des carburants).
+- r4 : Inattendue pratique (coût pour les recettes publiques). « l'État » rendu par « publiques » (C17).
+- Vote : Adopté 58 pour, 38 contre, en première lecture : navette.
+
+Empreinte : `03b0161836b64814344e28534195f4e37887cda5841ee105678768456dfc082e`
