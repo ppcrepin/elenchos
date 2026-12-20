@@ -109,13 +109,15 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
           assert.deepEqual(srv.corpsDe('POST /api/deviner/ouvrir'), [{ cercle: FAMILLE.id }], 'une ouverture, une seule');
           assert.deepEqual(await verifierEcran(o.page), []);
           const tout = await texte(o.page);
-          for (const mot of ['Aujourd’hui · jeudi', 'Famille', 'Hier : Cantine gratuite en primaire', 'Relire', 'À qui sont ces réponses ?',
+          assert.equal(await o.page.locator('section.ecran .corps > .label').textContent(), 'Famille');
+          for (const mot of ['Aujourd’hui · jeudi', 'Hier : Cantine gratuite en primaire', 'Relire', 'À qui sont ces réponses ?',
             'Un proche par réponse, chacun une fois. Si deux ont donné la même, l’un ou l’autre est juste.',
             'Défavorable · « Ça coûte trop cher. »', 'Neutre · aucune des quatre raisons', 'Très favorable · raison cachée',
             'Thomas', 'Hugo', 'Inès', 'Paul', 'Passer', 'Valider', 'Une fois validé, tu ne peux plus changer.']) {
             assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
           }
-          for (const mot of ['juste', 'Juste', 'C’était', 'pause', 'inattendu']) assert.ok(!tout.includes(mot), mot);
+          // Ni verdict, ni auteur, ni pause, ni réponse « inattendue » (maquette 2.1) : tout tombe à 18h.
+          for (const mot of ['Tu connais ton monde', 'Ça alors', 'C’était', 'pause', 'inattendu']) assert.ok(!tout.includes(mot), mot);
           // Le repère : lu par VoiceOver en une phrase par étape ; jamais touchable.
           const lu = (await o.page.locator('[role="group"][aria-label^="Étape"]').getAttribute('aria-label'))?.replace(/\s+/g, ' ');
           assert.equal(lu, 'Étape 1 sur 2, deviner les réponses d’hier : en cours. Étape 2 sur 2, répondre au texte du jour : à venir.');
@@ -149,7 +151,7 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       await o.page.getByRole('button', { name: 'Devine aussi pourquoi' }).click();
       await o.page.waitForSelector('.feuille');
       assert.deepEqual(await verifierEcran(o.page), []);
-      assert.equal(await o.page.locator('.feuille h2').innerText(), 'Pourquoi, d’après toi ?');
+      assert.equal((await o.page.locator('.feuille h2').innerText()).replace(/\s+/g, ' '), 'Pourquoi, d’après toi ?');
       assert.deepEqual((await o.page.locator('.feuille .opt').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ')), RAISONS.map((r) => `« ${r.texte} »`));
       assert.equal(await o.page.getByRole('button', { name: 'Choisir' }).getAttribute('aria-disabled'), 'true');
       await o.page.locator('.feuille .opt').nth(0).click();
@@ -181,7 +183,7 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       await attendreEcran(o.page, 'deviner');
       await o.page.getByRole('button', { name: 'Relire' }).click();
       await o.page.waitForSelector('.feuille');
-      const f = (await o.page.locator('.feuille').innerText()).replace(/\s+/g, ' ');
+      const f = (await o.page.locator('.feuille').textContent() ?? '').replace(/\s+/g, ' ');
       for (const mot of ['Cantine gratuite en primaire', 'La cantine serait gratuite en primaire.', 'Un vrai texte de l’Assemblée nationale']) assert.ok(f.includes(mot), mot);
       await o.page.locator('.voile').click();
       await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
@@ -200,7 +202,8 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
     try {
       await attendreEcran(o.page, 'deviner');
       const tout = await texte(o.page);
-      for (const mot of ['Amis · 2 sur 2', 'Famille ✓', 'Rien à deviner dans Club aujourd’hui.', 'Léa', 'Sam']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
+      assert.equal((await o.page.locator('section.ecran .corps > .label').textContent())?.replace(/\s+/g, ' '), 'Amis · 2 sur 2');
+      for (const mot of ['Famille ✓', 'Rien à deviner dans Club aujourd’hui.', 'Léa', 'Sam']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
       assert.deepEqual(await verifierEcran(o.page), []);
     } finally {
       await o.fermer();

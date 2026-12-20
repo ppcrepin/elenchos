@@ -131,6 +131,7 @@ async function geste(g, f) {
 function aller(etape) {
   memoire.etape = etape;
   memoire.avis = null;
+  memoire.unDefi = false;
   focaliserTitre();
 }
 
@@ -303,11 +304,10 @@ function enteteDuDefi(x) {
   return [band(remplir(E.bandeauDefi, { pseudo, n: x.rang })), small(remplir(x.reprise !== null ? E.consigneReprise : E.consigneDefi, { pseudo }))];
 }
 
-/** Le bandeau « Un défi à la fois », une fois. */
+/** Le bandeau « Un défi à la fois », jusqu'au premier geste sur le défi repris (l'écran se redessine souvent : il ne
+ *  s'efface qu'au geste). */
 function bandeauUnDefi() {
-  if (!memoire.unDefi) return null;
-  memoire.unDefi = false;
-  return banner(t(E.unDefiALaFois));
+  return memoire.unDefi ? banner(t(E.unDefiALaFois)) : null;
 }
 
 /** Le texte : l'étiquette, le titre, les trois lignes, la mention IA juste dessous, jamais repliée (N4 ; mots-etape2.md,
@@ -345,6 +345,7 @@ function dessinerTexte(vue, g, x) {
       bandeauUnDefi(), ...enteteDuDefi(x), ...blocDuTexte(x.texte), q(t(E.tonAvis)),
       positions(memoire.position, (pos) => {
         memoire.position = pos;
+        memoire.unDefi = false;
         // Au premier toucher sur une position, la carte s'ouvre, avant tout enregistrement (maquette 1.2).
         if (carteAMontrer(vue)) { aller('carte'); g.rendre(); void geste(g, () => chargerLaCarte(g)); return; }
         g.rendre();

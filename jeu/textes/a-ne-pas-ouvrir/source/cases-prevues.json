@@ -202,17 +202,6 @@
   },
   {
    "scrutin": null,
-   "tension": "S",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement B)",
-   "sujet": "À remplacer (recoupement, ancien jour 46) ; un amendement de suppression adopté (C21)",
-   "supprimer": true,
-   "etat": "à remplacer",
-   "confiance": "basse"
-  },
-  {
-   "scrutin": null,
    "tension": "SO",
    "sens": 1,
    "issue": "rejete",

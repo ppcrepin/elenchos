@@ -676,3 +676,33 @@ Empreinte : `8008bed9ab9c237db06ae4bb41b9895a4af5b537cf81aa1b909e3151761aa876`
 - Groupes : Horizons & Indépendants et l'Union des droites pour la République, sous leur borne (D-044).
 
 Empreinte : `e1d350baa7c25dd7fb764baffb102e8f26e68a016f68b4043323009944ebc7c3`
+
+## T23 · jour 20 · Supprimer le délai réduit pour déclarer un enfant délaissé
+
+- Tension T, sens 0 · commission : commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants
+- Objet du vote : amendement · adopte · étape navette · le 2026-07-16 · suite None · scrutin 8322 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8322)
+- Auteur : Fatiha Keloua Hachi, Socialistes et apparentés au dépôt (2026-07-08)
+
+> Un enfant sans lien avec ses parents serait déclaré délaissé après six mois, et non un an.
+> Pour les moins de 3 ans, il pourrait ainsi être proposé plus tôt à l'adoption.
+> Cet amendement supprimerait tout l'article qui prévoit ces mesures.
+
+- **r1** · pour · pôle 0 (attendue) · Fatiha Keloua Hachi (Socialistes et apparentés, élision « de ») : La protection de l'enfance doit d'abord aider les parents et garder, dès que possible, le lien avec l'enfant.
+  - Extrait (2026-07-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N017) : « La protection de l'enfance ne peut pas devenir, faute de moyens, une politique d'accélération de la rupture avec les familles. Sa vocation est avant tout d'accompagner les familles, de soutenir les parents lorsqu'ils traversent des difficultés et de préserver, chaque fois que possible, le lien entre l'enfant et sa famille. »
+- **r2** · pour · pôle 0 (attendue) · Ersilia Soudais (La France insoumise - Nouveau Front Populaire, élision « d' ») : Couper un enfant de sa famille doit rester un ultime recours, pas une réponse à toutes les situations.
+  - Extrait (2026-07-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N017) : « Nous refusons d'accélérer artificiellement le délaissement parental pour les enfants de moins de 3 ans. Il est hors de question que la rupture des liens familiaux soit considérée comme une réponse adaptée à l'ensemble des situations qui appellent des mesures de protection. Elle doit rester un ultime recours. »
+- **r3** · contre · pôle 1 (attendue) · Charlotte Parmentier-Lecocq (Horizons & Indépendants, élision « de ») : Attendre un an un abandon dont on sait dès le départ qu'il ne changera pas : il faut en finir.
+  - Extrait (2026-07-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N017) : « Ce sont des enfants que l'on voit grandir dans nos services de protection de l'enfance et pour lesquels, à un moment, l'adoption n'est même plus envisageable, parce qu'ils sont devenus trop grands, alors qu'ils n'ont aucun lien avec les parents qui les ont délaissés. Il faut que nous changions cela. »
+- **r4** · contre · pôle 1 (attendue) · Perrine Goulet (Les Démocrates, élision « de ») : Après vingt essais pour renouer avec sa mère, un enfant n'est devenu pupille de l'État qu'à 8 ans.
+  - Extrait (2026-07-16, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N017) : « je vais vous parler d'un petit garçon de ma circonscription qui a été enlevé à sa maman lorsqu'il était un tout petit bébé. On a essayé plus de vingt fois de renouer avec la maman. Résultat, l'enfant est devenu pupille à 8 ans. On a perdu huit ans de vie pour cet enfant, »
+
+**Notes et doutes**
+- Choix : Pour la tension « Tradition ou changement » (consigne de l'orchestrateur) : candidat nouveau du stock de 18 mois, à la place de la case B (sécurité, sens 0, amendement de suppression adopté) ; la case garde la forme « suppression adoptée » dont C21 a besoin. Même dossier que le candidat 8308 (deux fiches au plus, point b ; tensions différentes).
+- Objet : Amendement n° 181 de Fatiha Keloua Hachi (Socialistes et apparentés) et amendement identique, suppression de l'article 2 du projet de loi relatif à la protection des enfants (dossier DLR5L17N54372), première lecture ; déposé le 8 juillet 2026 ; adopté 60 pour, 59 contre, 32 abstentions. Présentation B (A.7, point 14). Le texte est ensuite allé au Sénat (première lecture le 3 novembre 2026), puis en commission mixte paritaire : navette.
+- Lignes 1 et 2 : Exposé de l'amendement : l'article abaisse à six mois le délai pour constater le délaissement parental et crée une suppléance parentale. Perrine Goulet (paragraphe 4162034) : pour les enfants de moins de 3 ans, dans certains cas, d'un an à six mois, avant que la commission d'examen étudie le statut de l'enfant et, peut-être, le propose à l'adoption. La suppléance parentale n'est pas dite, faute de place.
+- Tension : Lue « tradition ou changement » : garder d'abord le lien familial, culture française de la protection de l'enfance (Marianne Maximi, paragraphe 4161679 ; Constance de Pélichy, 4162308), contre un « changement fort » (Charlotte Parmentier-Lecocq). Autres lectures possibles à l'annotation : Solidarité/Responsabilité ou Sécurité/Liberté ; à vérifier.
+- Raisons : Aucune inattendue de chaque côté (A.7, point 6). r1 et r2 : attendues « tradition » (le lien avec la famille) ; r3 et r4 : attendues « changement » (ne plus attendre un lien qui ne viendra pas). Le mot « changeons » est dans l'extrait de r3, pas dans la raison (C17).
+- Commission : Libellé de l'organe PO883517, en entier (arbitrage de l'équipe, point d) : il dépasse les 80 caractères de C5, comme T06 et T20.
+- Groupes : Horizons & Indépendants et Les Démocrates, sous leur borne (D-044), portent le côté « contre ».
+
+Empreinte : `6ee0bc812a7ed1840af221a7cd04b8f71085cd7b1bf6661a5d5b31dbc0697e77`

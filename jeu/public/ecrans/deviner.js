@@ -268,11 +268,14 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
       repereEtVides(a),
       bandeauArrivee(a, g),
       bandeauIncomplet(a),
-      label(nomDeLaManche(e)),
-      h('div', { classe: 'small hier' }, h('span', null, remplir(D.hier, { titre: e.texteHier.titre })), h('span', { 'aria-hidden': 'true' }, '·'),
-        lien(D.relire, () => { memoire.feuille = { sorte: 'relire' }; g.rendre(); })),
-      h('h2', { classe: 'q', tabindex: -1 }, t(D.question)),
-      h('div', { classe: 'small regle' }, t(D.regle)),
+      // Le cercle, le texte d'hier, la question et sa règle forment un seul bloc, serré, comme sur la maquette 2.1 : les
+      // cartes montent d'autant, et la première se voit sans défiler sur un iPhone SE.
+      h('div', null,
+        label(nomDeLaManche(e)),
+        h('div', { classe: 'small hier' }, h('span', null, remplir(D.hier, { titre: e.texteHier.titre })), h('span', { 'aria-hidden': 'true' }, '·'),
+          lien(D.relire, () => { memoire.feuille = { sorte: 'relire' }; g.rendre(); })),
+        h('h2', { classe: 'q', tabindex: -1 }, t(D.question)),
+        h('div', { classe: 'small' }, t(D.regle))),
       h('div', { classe: 'cartes' }, e.cartes.map((k) => carte(g, e, k, inactif))),
     ],
     bas: [
