@@ -120,8 +120,12 @@ def controles_texte(t, groupes_permis, commissions_permises, pb):
     }
     if v['etape'] not in ok9.get((v['objet'], v['issue']), set()):
         pb.append(f'C9 {i} : combinaison objet/issue/étape')
-    if v['suite'] == 'texte_tombe' and not (v['objet'] == 'article' and v['issue'] == 'rejete'):
+    # texte_tombe : article rejeté, ou amendement adopté qui fait tomber le texte (arbitrage de l'équipe, FORMAT.md C9)
+    if v['suite'] == 'texte_tombe' and not ((v['objet'] == 'article' and v['issue'] == 'rejete')
+                                            or (v['objet'] == 'amendement' and v['issue'] == 'adopte')):
         pb.append(f'C9 {i} : suite texte_tombe')
+    if v['suite'] == 'texte_tombe' and v['etape'] != 'aucune':
+        pb.append(f'C9 {i} : suite texte_tombe sans l\'étape aucune')
     if v['rejetDeProcedure'] and not (v['objet'] == 'motion' and v['issue'] == 'rejete'):
         pb.append(f'C9 {i} : rejet de procédure')
     if empreinte(t) != t['empreinte']:
@@ -182,13 +186,15 @@ def controles_lot(cases, pb, quoi):
         for k, f in enumerate(fenetres(rej, 28)):
             if not 10 <= sum(f) <= 18:
                 pb.append(f'C20 ({quoi}) : fenêtre {k + 1}-{k + 28} : {sum(f)} rejets')
-    # C21 : premier mot du titre et phrases fixes des lignes (lecture de l'équipe : pas l'objet du vote)
-    # une fenêtre n'existe que pleine (28 textes du jour) : un lot plus court n'est pas encore jugé ici
-    for k in range(0, len(jours) - 27):
-        f = jours[k:k + 28]
+    # C21, comme le serveur (controles-textes.ts) : premier mot du titre, objet du vote (« objet:… » : arbitrage de
+    # l'équipe, D-073 point 9, 20 décembre 2026), et en plus la phrase fixe de suppression ; fenêtres glissantes de
+    # 28 textes du jour, le lot entier s'il est plus court ; les rejets de procédure n'entrent dans aucun compte.
+    for k, f in enumerate(fenetres(jours, 28)):
         cpt = Counter()
         ado = Counter()
         for c in f:
+            if c.get('procedure'):
+                continue
             for fo in c.get('formes', []):
                 cpt[fo] += 1
                 ado[fo] += 1 if c['issue'] == 'adopte' else 0
@@ -286,7 +292,7 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
                 ', '.join(f'{g} {cpt.get(g, 0)}' for g in tous) + (f' ; hors bornes : {hors}' if hors else ' ; tous dans les bornes'))
 
     def forme_de(t):
-        f = [t['titre'].split()[0]]
+        f = [t['titre'].split()[0], 'objet:' + t['vote']['objet']]
         if PHRASE_SUPPRESSION in t['lignes']:
             f.append('ligne fixe de suppression')
         return f
@@ -295,6 +301,18 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
                       'issue': t['vote']['issue'], 'procedure': t['vote']['rejetDeProcedure'],
                       'commission': t['commission'], 'formes': forme_de(t)} for t in textes]
     conf += controles_lot(cases_ecrites, pb, 'lot écrit')
+    # Orateurs (arbitrage de l'équipe, D-073 point 8) : un même député ne porte pas de raison deux jours de suite,
+    # et au plus trois raisons dans tout le lot (entrée, jours et réserve).
+    par_jour = {t['rang']: {r['depute']['nom'] for r in t['raisons']} for t in textes if t['role'] == 'jour'}
+    for k in sorted(par_jour):
+        if k + 1 in par_jour:
+            for nom in sorted(par_jour[k] & par_jour[k + 1]):
+                pb.append(f'Orateurs : {nom} porte une raison aux jours {k} et {k + 1}')
+    for nom, m in Counter(r['depute']['nom'] for t in textes for r in t['raisons']).items():
+        if m > 3:
+            pb.append(f'Orateurs : {nom} porte {m} raisons (trois au plus)')
+    multi = Counter(r['depute']['nom'] for t in textes for r in t['raisons'])
+    conf.append('Orateurs à deux ou trois raisons : ' + (', '.join(f'{n} {m}' for n, m in sorted(multi.items()) if m >= 2) or 'aucun'))
     ecrits = {(t['role'], t['rang']): c for t, c in zip(textes, cases_ecrites)}
     cases_table = []
     for c in table['cases']:

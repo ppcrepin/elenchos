@@ -24,7 +24,7 @@ export function deB64url(s: string): Buffer {
 
 /** Les usages d'une clé dérivée du secret de session (SECRET_SESSION). Une liste fermée : deux usages n'ont jamais la
  *  même clé. Changer ce secret déconnecte tout le monde (les empreintes des jetons changent), sans perdre aucun compte. */
-export type Usage = 'session' | 'jeton-invitation' | 'code-email' | 'abonnement' | 'tirage' | 'comparaison';
+export type Usage = 'session' | 'jeton-invitation' | 'code-email' | 'code-retour' | 'abonnement' | 'tirage' | 'comparaison';
 
 /** Les usages de la clé des identités (CLE_IDENTITES) : l'identifiant Apple ou Google (« identite »), l'adresse e-mail
  *  (« adresse »). Cette clé ne sert qu'à elles, et ne se change jamais pendant le test : la changer rendrait tous les

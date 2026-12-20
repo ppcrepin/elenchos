@@ -1,50 +1,80 @@
-"""Range les cases prévues (jours 11 à 56) derrière les jours déjà rédigés, pour que les contrôles du lot tiennent.
+"""Range les cases prévues derrière les jours déjà rédigés, pour que les contrôles du lot tiennent.
 
 Usage : python3 -I planifier.py <cases-prevues.json> <source.json> <sortie table.json>
 
 Contraintes cherchées (FORMAT.md, partie 7) : jamais la même tension deux jours de suite (C24) ; 10 à 18 rejets dans
 chaque fenêtre de 28 jours (C20) ; six textes au plus par commission et par fenêtre de 28 jours, l'entrée comptée
-avec la première (C25) ; formes « Supprimer » adoptées et rejetées entre un tiers et deux tiers dès trois par
-fenêtre (C21). L'équilibre des sens (C23) dépend du choix des cases, pas de leur ordre, sur 56 jours : il est vérifié
-par construire.py. Le tirage est déterministe (graine fixe), comme l'ordre « tiré au hasard » de D-028.
+avec la première (C25) ; règle de forme (C21) comme le serveur (jeu/src/serveur/controles-textes.ts) : pour chaque
+forme, dès trois occurrences dans une fenêtre de 28 jours, adoptés et rejetés chacun entre un tiers et deux tiers.
+Les formes sont le premier mot du titre (« Supprimer » pour une case « supprimer »), la phrase fixe de suppression,
+et l'objet du vote (« objet:texte », « objet:amendement »… ; arbitrage de l'équipe, D-073 point 9, 20 décembre 2026 :
+une suite de textes entiers tous adoptés annoncerait le vote). Une case prévue porte son objet (« objet », par défaut
+« amendement ») et peut porter « jour_min » (jamais avant ce jour). Les rejets de procédure ne comptent pas.
+L'équilibre des sens (C23) dépend du choix des cases, pas de leur ordre : il est vérifié par construire.py.
+Les fiches écrites en réserve (rôle « reserve » dans la source) ouvrent la réserve de la table ; une case du jour
+peut porter « fiche » (l'identifiant d'une fiche en réserve, à promouvoir à ce jour).
+Le tirage est déterministe (graine fixe), comme l'ordre « tiré au hasard » de D-028.
 """
 import json
 import random
 import sys
 from collections import Counter
 
+PHRASE = "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+
+
+def formes_ecrit(t):
+    f = [t['titre'].split()[0], 'objet:' + t['vote']['objet']]
+    if PHRASE in t['lignes']:
+        f.append('ligne fixe de suppression')
+    return f
+
+
+def formes_prevue(c):
+    f = ['objet:' + c.get('objet', 'amendement')]
+    if c.get('supprimer'):
+        f += ['Supprimer', 'ligne fixe de suppression']
+    return f
+
+
+def fenetre_c21_ok(f):
+    cpt, ado = Counter(), Counter()
+    for c in f:
+        if c.get('procedure'):
+            continue
+        for fo in c.get('formes', []):
+            cpt[fo] += 1
+            ado[fo] += c['issue'] == 'adopte'
+    return all(n < 3 or n <= 3 * ado[fo] <= 2 * n for fo, n in cpt.items())
+
 
 def ok_partiel(jours, entree):
     n = len(jours)
     if n >= 2 and jours[-1]['tension'] == jours[-2]['tension']:
         return False
-    # C25 sur la dernière fenêtre ouverte
+    if jours[-1].get('jour_min') and n < jours[-1]['jour_min']:
+        return False
     deb = max(0, n - 28)
     f = jours[deb:n] + (entree if deb == 0 else [])
     if any(m > 6 for m in Counter(c['commission'] or '-' for c in f).values()):
         return False
-    # C20 : borne haute dès maintenant, borne basse quand la fenêtre est pleine
-    rej = sum(1 for c in jours[deb:n] if c['issue'] == 'rejete')
+    rej = sum(1 for c in jours[deb:n] if c['issue'] == 'rejete' and not c.get('procedure'))
     if rej > 18 or (n >= 28 and rej < 10):
         return False
-    if n < 28 and rej + 0 > 18:
+    # C21 dès qu'une fenêtre de 28 jours est pleine (élague tôt les ordres perdus)
+    if n >= 28 and not fenetre_c21_ok(jours[n - 28:n]):
+        return False
+    # C21, borne haute des textes entiers : sans texte entier rejeté prévu, deux adoptés au plus par fenêtre
+    if sum(1 for c in jours[deb:n] if 'objet:texte' in c.get('formes', []) and c['issue'] == 'adopte') > 2 \
+            and not any('objet:texte' in c.get('formes', []) and c['issue'] == 'rejete' for c in jours):
         return False
     return True
-
-
-PHRASE = "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
 
 
 def c21(jours):
-    for k in range(0, max(1, len(jours) - 27)):
-        f = jours[k:k + 28]
-        for forme in ('Supprimer', 'ligne fixe de suppression'):
-            s = [c for c in f if forme in c.get('formes', [])]
-            if len(s) >= 3:
-                a = sum(1 for c in s if c['issue'] == 'adopte')
-                if not len(s) / 3 <= a <= 2 * len(s) / 3:
-                    return False
-    return True
+    """Comme le serveur : fenêtres glissantes de 28 jours ; le lot entier s'il est plus court."""
+    fen = [jours[k:k + 28] for k in range(0, len(jours) - 27)] if len(jours) >= 28 else [jours]
+    return all(fenetre_c21_ok(f) for f in fen)
 
 
 def main(chemin_prevues, chemin_source, sortie):
@@ -55,15 +85,25 @@ def main(chemin_prevues, chemin_source, sortie):
     ecrits = []
     for t in src['textes']:
         ecrits.append({'role': t['role'], 'rang': t['rang'], 'id': t['id'], 'tension': t['tension'], 'sens': t['sens'],
-                       'issue': t['vote']['issue'], 'commission': t['commission'],
-                       'formes': [t['titre'].split()[0]] + (['ligne fixe de suppression'] if PHRASE in t['lignes'] else []),
+                       'issue': t['vote']['issue'], 'procedure': t['vote']['rejetDeProcedure'], 'commission': t['commission'],
+                       'objet': t['vote']['objet'], 'formes': formes_ecrit(t),
                        'scrutin': t['scrutin']['numero'], 'etat': 'rédigé (fiche)', 'sujet': t['titre']})
     entree = [c for c in ecrits if c['role'] == 'entree']
     jours0 = sorted([c for c in ecrits if c['role'] == 'jour'], key=lambda c: c['rang'])
-    a_placer = [dict(c, formes=(['Supprimer', 'ligne fixe de suppression'] if c.get('supprimer') else [])) for c in prev['jours']]
+    reserve0 = sorted([c for c in ecrits if c['role'] == 'reserve'], key=lambda c: c['rang'])
+    par_id = {c['id']: c for c in ecrits}
+    a_placer = []
+    for c in prev['jours']:
+        if c.get('fiche'):
+            e = par_id[c['fiche']]
+            c = dict(e, **{k: v for k, v in c.items() if k in ('jour_min', 'fiche')},
+                     etat=f"rédigé (fiche {e['id']}, en réserve dans le lot : à promouvoir à ce jour)")
+        else:
+            c = dict(c, formes=formes_prevue(c))
+        a_placer.append(c)
     rng = random.Random(20261220)
     meilleur = None
-    for essai in range(20000):
+    for essai in range(40000):
         reste = a_placer[:]
         rng.shuffle(reste)
         jours = jours0[:]
@@ -80,16 +120,16 @@ def main(chemin_prevues, chemin_source, sortie):
     if meilleur is None:
         print('aucun ordre trouvé')
         sys.exit(1)
-    cases = []
-    for c in entree:
-        cases.append(c)
+    cases = list(entree)
     for k, c in enumerate(meilleur, start=1):
         c = dict(c)
         c['role'] = 'jour'
         c['rang'] = k
         cases.append(c)
-    for k, c in enumerate(prev['reserve'], start=1):
-        c = dict(c, role='reserve', rang=k, formes=(['Supprimer', 'ligne fixe de suppression'] if c.get('supprimer') else []))
+    for k, c in enumerate(reserve0 + prev['reserve'], start=1):
+        c = dict(c, role='reserve', rang=k)
+        if 'formes' not in c:
+            c['formes'] = formes_prevue(c)
         cases.append(c)
     with open(sortie, 'w', encoding='utf-8') as f:
         json.dump({'groupesLegislature': prev['groupesLegislature'], 'cases': cases}, f, ensure_ascii=False, indent=1)

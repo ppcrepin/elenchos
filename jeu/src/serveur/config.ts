@@ -74,6 +74,10 @@ export type Config = {
    *  il n'est pas signalé ici : seule la carte en dépend (accord.ts le dit au démarrage). */
   responsable: string | null;
   google: { idClient: string; secretClient: string } | null;
+  /** La voie e-mail (étape 2, travail 2-3 ; email.ts) : l'envoi du code par le service d'e-mails de Scaleway. ÉTEINTE
+   *  tant que VOIE_EMAIL ne vaut pas « allumee » : elle ne s'allume qu'avec le domaine (D-060, point 2 ; étape 4), qui
+   *  donne l'adresse d'expédition. Allumée sans tous ses réglages, elle reste éteinte et leurs noms sont signalés. */
+  email: { cle: string; projet: string; expediteur: string; region: string } | null;
   /** AAAA-MM-JJ : aucune session ne dure au-delà (DECISIONS-TECHNIQUES 1.8 ; D-061, point 2). Exigée en ligne. */
   finDuTest: string | null;
   /** Réglages de développement, lus seulement hors environnement protégé. */
@@ -259,6 +263,26 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
     if (!gSecret) signaler('GOOGLE_SECRET_CLIENT');
   }
 
+  // La voie e-mail : éteinte sans VOIE_EMAIL=allumee, sans rien signaler (c'est l'état voulu avant le domaine).
+  let email: Config['email'] = null;
+  const voieEmail = val('VOIE_EMAIL');
+  if (voieEmail !== null && voieEmail !== 'allumee') signaler('VOIE_EMAIL');
+  if (voieEmail === 'allumee') {
+    const cleEmail = val('SCALEWAY_CLE_SECRETE');
+    const projet = val('SCALEWAY_ID_PROJET');
+    const expediteur = val('EMAIL_EXPEDITEUR');
+    const region = val('SCALEWAY_REGION') ?? 'fr-par';
+    const cleOk = cleEmail !== null && /^[A-Za-z0-9-]{16,128}$/.test(cleEmail);
+    const projetOk = projet !== null && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(projet);
+    const expediteurOk = expediteur !== null && expediteur.length <= 254 && /^[a-z0-9._+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(expediteur);
+    const regionOk = /^[a-z]{2}-[a-z]{3}$/.test(region);
+    if (!cleOk) signaler('SCALEWAY_CLE_SECRETE');
+    if (!projetOk) signaler('SCALEWAY_ID_PROJET');
+    if (!expediteurOk) signaler('EMAIL_EXPEDITEUR');
+    if (!regionOk) signaler('SCALEWAY_REGION');
+    if (cleOk && projetOk && expediteurOk && regionOk) email = { cle: cleEmail, projet: projet.toLowerCase(), expediteur, region };
+  }
+
   const fin = val('FIN_DU_TEST');
   const finDuTest = fin ? dateCivile(fin) : null;
   if (!finDuTest) signaler('FIN_DU_TEST');
@@ -297,7 +321,7 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
   const preparation = resteEnPlace && CLES_DU_SERVEUR.every((nom) => val(nom) === null);
   return {
     enLigne, protege, port, adressePublique, version, urlBase, modeRoles, secretSession, cleReponses, cleIdentites, apple, apns,
-    revocation, association, fabricationMinimale, comptePorteur, responsable, google, finDuTest, local, manquants: [...new Set(manquants)],
+    revocation, association, fabricationMinimale, comptePorteur, responsable, google, email, finDuTest, local, manquants: [...new Set(manquants)],
     refuses: [...new Set(refuses)], peutDemarrer, preparation,
   };
 }

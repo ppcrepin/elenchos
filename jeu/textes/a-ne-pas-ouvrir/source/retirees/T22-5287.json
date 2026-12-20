@@ -1,0 +1,118 @@
+{
+ "id": "T22",
+ "role": "jour",
+ "rang": 19,
+ "titre": "Supprimer l'analyse automatique des vidéos dans les magasins",
+ "lignes": [
+  "Les magasins pourraient faire analyser par un logiciel les images de leurs caméras.",
+  "Ce serait un essai, pour repérer les vols, sans reconnaissance faciale.",
+  "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+ ],
+ "tension": "S",
+ "sens": 1,
+ "commission": "commission des lois",
+ "auteur": {
+  "type": "depute",
+  "nom": "Jean-François Coulomme",
+  "feminin": false,
+  "groupe": "La France insoumise - Nouveau Front Populaire",
+  "depot": "2026-01-29"
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-02-02",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 5287
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/5287",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "On doit pouvoir faire ses courses ou aller chez le coiffeur sans être surveillé par un logiciel.",
+   "depute": {
+    "nom": "Cyrielle Chatelain",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
+    "date": "2026-02-02",
+    "extrait": "soit elle n'est pas utilisée dans ce cadre et les conséquences pourraient en être très dangereuses pour nos libertés du fait du caractère intrusif du dispositif – je pense à la liberté d'aller et venir mais aussi à celle d'accomplir les actes du quotidien sans être surveillé, qu'il s'agisse de faire ses courses, d'aller chez le coiffeur ou le fleuriste."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Cette technologie n'est pas au point : aux Jeux olympiques, elle a donné plus de fausses alertes que de gains.",
+   "depute": {
+    "nom": "Hervé Saulignac",
+    "feminin": false,
+    "groupe": "Socialistes et apparentés",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
+    "date": "2026-02-02",
+    "extrait": "alors que le collège de personnes qualifiées chargées de tirer les conclusions de l'expérimentation des JO déclare dans son rapport que cette technologie génère davantage de faux positifs que de gains réels en matière de sécurité."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Face à des menaces qui évoluent, les outils pour prévenir les vols doivent se moderniser.",
+   "depute": {
+    "nom": "Agnès Firmin Le Bodo",
+    "feminin": true,
+    "groupe": "Horizons & Indépendants",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
+    "date": "2026-02-02",
+    "extrait": "Notre groupe soutient entièrement le recours à cette technologie. Nous estimons en effet que, face à des menaces qui évoluent, les outils de police administrative et judiciaire doivent se moderniser."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Les vols coûtent jusqu'à 4 % des ventes, quand la marge moyenne d'un commerçant est de 2 %.",
+   "depute": {
+    "nom": "Olivier Fayssat",
+    "feminin": false,
+    "groupe": "Union des droites pour la République",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
+    "date": "2026-02-02",
+    "extrait": "Les pertes liées au vol à l'étalage représentent jusqu'à 4 % des ventes annuelles, ce qui menace directement la rentabilité de nombreuses entreprises. En effet, les marges nettes des commerçants correspondent en moyenne à 2 % du chiffre d'affaires annuel, ce qui les rend très vulnérables aux pertes liées à ce phénomène."
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Pourvoit la case « à remplacer » I (sécurité ou liberté, sens 1, rejeté ; 5850 écarté) : candidat nouveau du stock de 18 mois.",
+  "Objet": "Amendement n° 1 de Jean-François Coulomme (La France insoumise) et amendements identiques, suppression de l'article unique (texte de la commission n° 2400) de la proposition de loi visant à améliorer la protection des commerçants grâce à l'usage d'outils numériques (dossier DLR5L17N51720, Paul Midy, commission des lois), première lecture ; déposé le 29 janvier 2026 ; rejeté 30 pour, 83 contre. Présentation B (A.7, point 14), titre « Supprimer » (convention 13).",
+  "Lignes 1 et 2": "Exposé de l'amendement : l'article autorise les commerces à recourir à l'analyse automatique des images de vidéoprotection (« vidéosurveillance algorithmique ») ; texte réécrit en commission : expérimentation bornée dans le temps, limitée à la prévention des vols, sans reconnaissance faciale ni données biométriques, information du public, décret après avis de la Cnil (Katiana Levavasseur, paragraphe 4006703 ; Stéphane Lenormand, 4006604).",
+  "r1": "Attendue « liberté » (faire ses courses sans être surveillé). Cyrielle Chatelain présente l'amendement identique de son groupe.",
+  "r2 et r4": "Inattendues pratiques : la technologie n'est pas au point (r2, bilan des Jeux de 2024) ; le poids des vols pour des marges faibles (r4).",
+  "r3": "Attendue « sécurité » (moderniser la prévention face aux menaces) ; Agnès Firmin Le Bodo parle en discussion générale, sur l'article unique (A.7, point 8).",
+  "Écartés": "Éric Martineau (Les Démocrates) a voté contre l'amendement, mais son propos critique le texte : il n'est pas retenu.",
+  "Groupes": "Horizons & Indépendants et l'Union des droites pour la République, sous leur borne (D-044).",
+  "Élision": "« d'Hervé Saulignac » : h muet (C16, confirmé par Contenu).",
+  "Retrait": "Retirée le 20 décembre 2026 : le scrutin 5287 recoupe un essai (même dossier, même mesure ; recoupement n° 3)."
+ }
+}
