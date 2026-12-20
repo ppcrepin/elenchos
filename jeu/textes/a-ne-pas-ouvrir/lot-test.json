@@ -1,0 +1,1577 @@
+{
+  "format": "elenchos-textes/1",
+  "lot": {
+    "nom": "test",
+    "exemple": false,
+    "etat": "provisoire",
+    "date": "2026-12-20"
+  },
+  "groupes": [
+    {
+      "libelle": "Rassemblement National",
+      "chambre": "assemblee",
+      "legislature": 17,
+      "identifiant": "PO845401"
+    },
+    {
+      "libelle": "Ensemble pour la République",
+      "chambre": "assemblee",
+      "legislature": 17,
+      "identifiant": "PO845407"
+    },
+    {
+      "libelle": "La France insoumise - Nouveau Front Populaire",
+      "chambre": "assemblee",
+      "legislature": 17,
+      "identifiant": "PO845413"
+    },
+    {
+      "libelle": "Socialistes et apparentés",
+      "chambre": "assemblee",
+      "legislature": 17,
+      "identifiant": "PO845419"
+    },
+    {
+      "libelle": "Droite Républicaine",
+      "chambre": "assemblee",
+      "legislature": 17,
+      "identifiant": "PO845425"
+    },
+    {
+      "libelle": "Écologiste et Social",
+      "chambre": "assemblee",
+      "legislature": 17,
+      "identifiant": "PO845439"
+    },
+    {
+      "libelle": "Les Démocrates",
+      "chambre": "assemblee",
+      "legislature": 17,
+      "identifiant": "PO845454"
+    },
+    {
+      "libelle": "Horizons & Indépendants",
+      "chambre": "assemblee",
+      "legislature": 17,
+      "identifiant": "PO845470"
+    },
+    {
+      "libelle": "Libertés, Indépendants, Outre-mer et Territoires",
+      "chambre": "assemblee",
+      "legislature": 17,
+      "identifiant": "PO845485"
+    },
+    {
+      "libelle": "Gauche Démocrate et Républicaine",
+      "chambre": "assemblee",
+      "legislature": 17,
+      "identifiant": "PO845514"
+    },
+    {
+      "libelle": "Union des droites pour la République",
+      "chambre": "assemblee",
+      "legislature": 17,
+      "identifiant": "PO872880"
+    }
+  ],
+  "commissions": [
+    {
+      "libelle": "commission des affaires sociales",
+      "identifiant": "PO420120"
+    },
+    {
+      "libelle": "commission des lois",
+      "identifiant": "PO59051"
+    },
+    {
+      "libelle": "commission des finances",
+      "identifiant": "PO59048"
+    },
+    {
+      "libelle": "commission des affaires économiques",
+      "identifiant": "PO419610"
+    },
+    {
+      "libelle": "commission du développement durable et de l'aménagement du territoire",
+      "identifiant": "PO419865"
+    },
+    {
+      "libelle": "commission des affaires culturelles et de l'éducation",
+      "identifiant": "PO419604"
+    }
+  ],
+  "textes": [
+    {
+      "id": "T01",
+      "role": "entree",
+      "rang": 1,
+      "titre": "Autonomie de la Corse dans la Constitution",
+      "lignes": [
+        "La Constitution reconnaîtrait à la Corse un statut d'autonomie au sein de la République.",
+        "La collectivité de Corse pourrait adapter certaines lois à ses particularités.",
+        "La justice, la police, la défense et la monnaie resteraient du ressort de l'État."
+      ],
+      "tension": "L",
+      "sens": 0,
+      "commission": "commission des lois",
+      "auteur": {
+        "type": "gouvernement",
+        "depot": "2026-04-27"
+      },
+      "vote": {
+        "objet": "texte",
+        "issue": "adopte",
+        "etape": "navette",
+        "date": "2026-06-23",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 7454
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7454",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Les Corses ont voté deux fois en nombre pour ceux qui portaient ce projet.",
+          "depute": {
+            "nom": "Paul Molac",
+            "feminin": false,
+            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N280",
+            "date": "2026-06-23",
+            "extrait": "On se rappelle la large victoire du camp nationaliste, à deux reprises, aux élections territoriales, avec au cœur de son projet une autre voie pour la Corse."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Le texte garde la Corse dans la République, avec la même loi pour tous.",
+          "depute": {
+            "nom": "Jean-Paul Mattei",
+            "feminin": false,
+            "groupe": "Les Démocrates",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N280",
+            "date": "2026-06-23",
+            "extrait": "Les réponses que l'Assemblée nationale a apportées garantissent l'inclusion de la Corse dans la nation française – le rappel du principe d'égalité devant la loi et la préservation des domaines régaliens le prouvent."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Inscrire une communauté à part dans la Constitution diviserait le peuple français.",
+          "depute": {
+            "nom": "Olivier Fayssat",
+            "feminin": false,
+            "groupe": "Union des droites pour la République",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N280",
+            "date": "2026-06-23",
+            "extrait": "Mais soit cette communauté désigne tous les habitants, et alors la mention ne sert à rien car ils sont déjà des citoyens français comme les autres ; soit elle désigne autre chose, et alors elle crée dans notre loi suprême une catégorie à part au sein du peuple français."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Ce statut ne réglera aucune des vraies difficultés de la vie en Corse.",
+          "depute": {
+            "nom": "Stéphane Rambaud",
+            "feminin": false,
+            "groupe": "Rassemblement National",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N280",
+            "date": "2026-06-23",
+            "extrait": "Le texte soumis à notre vote ne permettra nullement à la Corse de répondre aux difficultés particulières qui sont les siennes."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "7a08c2a2a471ce25d612a4a63f845c6f08ece346c2a1b6edd422a63685489fd3"
+    },
+    {
+      "id": "T02",
+      "role": "entree",
+      "rang": 2,
+      "titre": "Examiner les chromosomes des embryons en FIV",
+      "lignes": [
+        "Lors d'une FIV, les embryons pourraient être examinés avant d'être implantés.",
+        "On repérerait ceux qui ont un nombre anormal de chromosomes, souvent non viables.",
+        "L'examen serait ouvert aux couples et aux femmes seules en parcours de PMA."
+      ],
+      "tension": "P",
+      "sens": 1,
+      "commission": "commission des affaires sociales",
+      "auteur": {
+        "type": "depute",
+        "nom": "Constance de Pélichy",
+        "feminin": true,
+        "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+        "depot": "2026-10-13"
+      },
+      "vote": {
+        "objet": "texte",
+        "issue": "adopte",
+        "etape": "navette",
+        "date": "2026-12-02",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 10285
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/10285",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Cet examen repère les embryons qui ne pourraient pas vivre, avant de les implanter.",
+          "depute": {
+            "nom": "Sabine Gervais",
+            "feminin": true,
+            "groupe": "Les Démocrates",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N085",
+            "date": "2026-12-02",
+            "extrait": "Le DPI-A permet justement de repérer, parmi les embryons déjà conçus, ceux qui portent une anomalie chromosomique, le plus souvent incompatible avec la vie."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Aujourd'hui, seuls ceux qui peuvent payer vont le faire en Espagne ou ailleurs.",
+          "depute": {
+            "nom": "Arnaud Simion",
+            "feminin": false,
+            "groupe": "Socialistes et apparentés",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N085",
+            "date": "2026-12-02",
+            "extrait": "Des femmes et des couples français se rendent en Espagne ou ailleurs en Europe pour en bénéficier – mais combien peuvent se le permettre ?"
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Un choix aussi grave demande d'abord une étude complète, pas une loi au coup par coup.",
+          "depute": {
+            "nom": "Patrick Hetzel",
+            "feminin": false,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N085",
+            "date": "2026-12-02",
+            "extrait": "Une telle décision mérite une étude d'impact, une réflexion d'ensemble, et non une réforme ponctuelle, aussi bien intentionnée soit-elle."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Écarter des embryons dirait à certains vivants qu'ils n'auraient pas dû naître.",
+          "depute": {
+            "nom": "Christophe Bentz",
+            "feminin": false,
+            "groupe": "Rassemblement National",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N085",
+            "date": "2026-12-02",
+            "extrait": "Prenons garde au signal que nous envoyons à ceux qui ont franchi tous les obstacles de la vie, précisément pour vivre : imaginez qu'ils interprètent leur existence comme une simple contingence. Personne ne doit avoir le sentiment qu'il aurait pu ne pas vivre ou, pire, qu'il n'aurait pas dû vivre."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "c530544b5bb05fbc5af2039f408c7923ced18ab0e21f7338090f18b5056380a6"
+    },
+    {
+      "id": "T03",
+      "role": "entree",
+      "rang": 3,
+      "titre": "Contrôles aux frontières nationales dans Schengen",
+      "lignes": [
+        "L'espace Schengen permet de passer d'un pays européen à l'autre sans contrôle.",
+        "Il serait refondé avec une double frontière : celle de l'Europe et celle de chaque pays.",
+        "La France pourrait ainsi contrôler à nouveau ses propres frontières."
+      ],
+      "tension": "SO",
+      "sens": 0,
+      "commission": null,
+      "auteur": {
+        "type": "depute",
+        "nom": "Manon Bouquin",
+        "feminin": true,
+        "groupe": "Rassemblement National",
+        "depot": "2026-09-10"
+      },
+      "vote": {
+        "objet": "resolution",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-10-08",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 8611
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/8611",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Une porte peut rester ouverte, à condition de pouvoir la fermer quand il le faut.",
+          "depute": {
+            "nom": "Matthieu Bloch",
+            "feminin": false,
+            "groupe": "Union des droites pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N014",
+            "date": "2026-10-08",
+            "extrait": "Une porte peut rester ouverte sans qu'il soit nécessaire de l'arracher de ses gonds, car on doit pouvoir la fermer si nécessaire. Ainsi, derrière la frontière, la question qui se pose est celle de la souveraineté."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Circuler sans contrôle en Europe ne durera que si chacun peut se fier aux autres pays.",
+          "depute": {
+            "nom": "Sylvie Bonnet",
+            "feminin": true,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N014",
+            "date": "2026-10-08",
+            "extrait": "Pour des millions d'Européens, elle signifie une chose simple : pouvoir travailler, étudier, entreprendre, voyager d'un pays à l'autre sans avoir à franchir une succession de contrôles aux frontières. Cette liberté est précieuse et nous y sommes habitués. Elle l'est particulièrement pour les habitants des territoires frontaliers et, plus largement, pour tous ceux dont la vie quotidienne, professionnelle et familiale est européenne. Mais une liberté ne peut durer que si elle repose sur la confiance."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Des pays qui s'étaient fait la guerre ont choisi de se faire confiance : il faut le garder.",
+          "depute": {
+            "nom": "Marietta Karamanli",
+            "feminin": true,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N014",
+            "date": "2026-10-08",
+            "extrait": "En 1985, à Schengen, des États qui s'étaient fait la guerre ont décidé de se faire confiance."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Les règles actuelles permettent déjà de rétablir des contrôles en cas de menace grave.",
+          "depute": {
+            "nom": "Michel Castellani",
+            "feminin": false,
+            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N014",
+            "date": "2026-10-08",
+            "extrait": "Le droit européen permet déjà de rétablir temporairement des contrôles face à une menace grave – la France le fait depuis 2015."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "ff4ce97017789ba57398e913867f15b1cc5d1e55f37f0a3ce20e23351b528dd7"
+    },
+    {
+      "id": "T04",
+      "role": "jour",
+      "rang": 1,
+      "titre": "Lutter contre les fraudes sociales et fiscales",
+      "lignes": [
+        "Les administrations pourraient croiser davantage leurs fichiers pour repérer les fraudes.",
+        "Les sanctions contre les fraudeurs les plus organisés seraient renforcées.",
+        "Sont visés aussi bien les faux arrêts de travail que l'impôt non payé."
+      ],
+      "tension": "SR",
+      "sens": 1,
+      "commission": "commission des affaires sociales",
+      "auteur": {
+        "type": "gouvernement",
+        "depot": "2025-10-14"
+      },
+      "vote": {
+        "objet": "texte",
+        "issue": "adopte",
+        "etape": "navette",
+        "date": "2026-04-07",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 6023
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6023",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Qui triche, sur ses impôts ou sur ses arrêts de travail, doit en répondre.",
+          "depute": {
+            "nom": "Nathalie Colin-Oesterlé",
+            "feminin": true,
+            "groupe": "Horizons & Indépendants",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
+            "date": "2026-04-07",
+            "extrait": "Que vous fraudiez le fisc ou que vous organisiez un réseau de faux arrêts de travail, vous devez rendre des comptes !"
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "La fraude fait perdre aux gens l'envie de cotiser pour aider les autres.",
+          "depute": {
+            "nom": "Nicolas Turquois",
+            "feminin": false,
+            "groupe": "Les Démocrates",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
+            "date": "2026-04-07",
+            "extrait": "Elle fragilise ce consentement à la solidarité sans lequel notre modèle social ne peut survivre."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Ce texte montre du doigt les plus précaires.",
+          "depute": {
+            "nom": "Sophie Taillé-Polian",
+            "feminin": true,
+            "groupe": "Écologiste et Social",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
+            "date": "2026-04-07",
+            "extrait": "Ce texte s'inscrit donc dans une dynamique de stigmatisation des plus précaires."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Le texte évite de frapper fort là où ça coûte le plus : la fraude fiscale.",
+          "depute": {
+            "nom": "Sandrine Runel",
+            "feminin": true,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
+            "date": "2026-04-07",
+            "extrait": "Vous affichez des intentions mais refusez d'agir là où cela dérangerait vraiment. La fraude fiscale coûte des milliards à notre pays."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "0d118ede4febd91a20b484db66c4a5b639f1cd453f8fcdde8d39ee2775d8478e"
+    },
+    {
+      "id": "T05",
+      "role": "jour",
+      "rang": 2,
+      "titre": "Heures supplémentaires sans impôt, sans plafond",
+      "lignes": [
+        "Les heures supplémentaires échappent à l'impôt sur le revenu jusqu'à 7 500 euros par an.",
+        "Ce plafond serait supprimé : au-delà, elles resteraient aussi sans impôt.",
+        "La mesure vaudrait pour les heures supplémentaires et les heures complémentaires."
+      ],
+      "tension": "EM",
+      "sens": 1,
+      "commission": "commission des finances",
+      "auteur": {
+        "type": "depute",
+        "nom": "Gabriel Attal",
+        "feminin": false,
+        "groupe": "Ensemble pour la République",
+        "depot": "2026-10-15"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-10-15",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 8750
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/8750",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Une heure en plus doit rapporter autant, qu'elle soit la première ou la dernière de l'année.",
+          "depute": {
+            "nom": "Olivia Grégoire",
+            "feminin": true,
+            "groupe": "Ensemble pour la République",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N024",
+            "date": "2026-10-15",
+            "extrait": "Une heure supplémentaire travaillée doit rapporter la même chose au salarié, qu'elle soit la première ou la dernière de l'année."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Le pays ne produit pas assez de richesses : il faut encourager ceux qui travaillent plus.",
+          "depute": {
+            "nom": "Philippe Juvin",
+            "feminin": false,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N024",
+            "date": "2026-10-15",
+            "extrait": "Les difficultés budgétaires de la France viennent en partie du fait que nous ne produisons pas suffisamment de richesses, et l'une des pistes pour y parvenir est effectivement d'encourager le travail."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Le vrai problème, c'est qu'un salarié à temps plein ne gagne pas de quoi vivre.",
+          "depute": {
+            "nom": "Mickaël Bouloux",
+            "feminin": false,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N024",
+            "date": "2026-10-15",
+            "extrait": "Quand vous demanderez-vous pourquoi un salarié qui travaille à temps plein ne gagne pas assez pour vivre dignement ?"
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "L'impôt doit porter sur tous les revenus, pour partager entre ceux qui ont beaucoup et peu.",
+          "depute": {
+            "nom": "Nicolas Bonnet",
+            "feminin": false,
+            "groupe": "Écologiste et Social",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N024",
+            "date": "2026-10-15",
+            "extrait": "Pourquoi l'impôt sur le revenu, qui doit permettre de partager les richesses entre ceux qui ont beaucoup et ceux qui ont peu, et de financer les services publics, ne devrait-il pas être calculé sur la base de tous les revenus ?"
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "16055c3097fe59b410a3898949a988a7ddf341ccddc2af1183fbdbcaba8eb464"
+    },
+    {
+      "id": "T06",
+      "role": "jour",
+      "rang": 3,
+      "titre": "Punir plus vite les troubles du quotidien",
+      "lignes": [
+        "Policiers et gendarmes pourraient plus souvent punir un délit d'une amende immédiate.",
+        "Organiser une rave-party sauvage serait plus sévèrement puni.",
+        "Le texte vise aussi les rodéos urbains et d'autres nuisances de la vie de tous les jours."
+      ],
+      "tension": "S",
+      "sens": 0,
+      "commission": "commission des lois",
+      "auteur": {
+        "type": "gouvernement",
+        "depot": "2026-03-25"
+      },
+      "vote": {
+        "objet": "texte",
+        "issue": "adopte",
+        "etape": "navette",
+        "date": "2026-07-15",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 8279
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/8279",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Quand des milliers de fêtards s'installent sans cadre, les riverains n'en peuvent plus.",
+          "depute": {
+            "nom": "Laurent Mazaury",
+            "feminin": false,
+            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N014",
+            "date": "2026-07-15",
+            "extrait": "Quand 2 000 à 3 000 personnes s'installent sans cadre, avec des risques sanitaires et des dégradations massives, comment ne pas entendre l'exaspération des élus locaux, des agriculteurs et des riverains ?"
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Sans ordre dans la rue, chacun perd le droit d'aller et venir comme il l'entend.",
+          "depute": {
+            "nom": "Christophe Marion",
+            "feminin": false,
+            "groupe": "Ensemble pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N014",
+            "date": "2026-07-15",
+            "extrait": "À gauche, les députés disent que le texte est trop répressif, qu'il criminalise la misère, qu'il risque de faire de la France un État policier – comme si la sécurité était l'ennemi de la liberté, alors même qu'elle en est la condition."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Ce texte installe une surveillance généralisée et des sanctions automatiques.",
+          "depute": {
+            "nom": "Émeline K/Bidi",
+            "feminin": true,
+            "groupe": "Gauche Démocrate et Républicaine",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N014",
+            "date": "2026-07-15",
+            "extrait": "Sous couvert d'un prétendu choc d'efficacité, vous faites le choix de la surveillance généralisée, du durcissement et de la systématisation des sanctions."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Le texte fait de l'affichage au lieu de régler vraiment les problèmes.",
+          "depute": {
+            "nom": "Roger Vicot",
+            "feminin": false,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N014",
+            "date": "2026-07-15",
+            "extrait": "Nous pensons toutefois que l'État a l'obligation d'y apporter des solutions efficaces, alors que ce texte privilégie l'affichage et les coups de menton et, surtout, préfère l'incantation à la réalité."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "674c422e44c050f3e67e1fccdeb207c4f293ad7199d00e2d91e5f3a4126e6a8d"
+    },
+    {
+      "id": "T07",
+      "role": "jour",
+      "rang": 4,
+      "titre": "Aides aux cargos à voile, même construits à l'étranger",
+      "lignes": [
+        "Un avantage fiscal soutiendrait les navires de commerce qui avancent à la voile.",
+        "Le texte réserve cette aide aux navires produits en France.",
+        "Cette condition serait retirée : l'aide vaudrait aussi pour des navires faits ailleurs."
+      ],
+      "tension": "SO",
+      "sens": 1,
+      "commission": "commission du développement durable et de l'aménagement du territoire",
+      "auteur": {
+        "type": "depute",
+        "nom": "Agnès Firmin Le Bodo",
+        "feminin": true,
+        "groupe": "Horizons & Indépendants",
+        "depot": "2026-05-12"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-05-12",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 6531
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6531",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Réserver l'aide aux navires faits en France irait contre les règles européennes.",
+          "depute": {
+            "nom": "Didier Le Gac",
+            "feminin": false,
+            "groupe": "Ensemble pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N230",
+            "date": "2026-05-12",
+            "extrait": "Il faut au moins respecter le droit communautaire."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Les petites entreprises du secteur n'ont pas les moyens de prouver où tout est fabriqué.",
+          "depute": {
+            "nom": "Agnès Firmin Le Bodo",
+            "feminin": true,
+            "groupe": "Horizons & Indépendants",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N230",
+            "date": "2026-05-12",
+            "extrait": "Très petites, petites ou moyennes, ces entreprises n'ont pas forcément les ressources ou le temps d'apporter de telles garanties."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Ces aides doivent faire naître une vraie industrie navale chez nous.",
+          "depute": {
+            "nom": "Matthias Tavel",
+            "feminin": false,
+            "groupe": "La France insoumise - Nouveau Front Populaire",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N230",
+            "date": "2026-05-12",
+            "extrait": "Mais il faut ensuite que cette décarbonation se traduise par un développement industriel sur le territoire français."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Sans cette condition, la jeune filière risque de partir demain à l'étranger.",
+          "depute": {
+            "nom": "Timothée Houssin",
+            "feminin": false,
+            "groupe": "Rassemblement National",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N230",
+            "date": "2026-05-12",
+            "extrait": "C'est le moment de choisir, soit de la consolider, soit de prendre le risque de la voir partir demain à l'étranger."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "4bc6d28b91f10d41900b7d206309c6f78d39fe5c1b78103b6b0df711bec20705"
+    },
+    {
+      "id": "T08",
+      "role": "jour",
+      "rang": 5,
+      "titre": "Supprimer le droit à l'aide à mourir",
+      "lignes": [
+        "La loi créerait un droit à l'aide à mourir pour certains malades incurables.",
+        "Sous conditions strictes, un malade pourrait recevoir un produit qui provoque la mort.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "T",
+      "sens": 0,
+      "commission": "commission des affaires sociales",
+      "auteur": {
+        "type": "depute",
+        "nom": "Christophe Bentz",
+        "feminin": false,
+        "groupe": "Rassemblement National",
+        "depot": "2026-06-22"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-06-22",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 7433
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7433",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Un texte qui bouleverse notre rapport à la vie et à la mort demande bien plus de clarté.",
+          "depute": {
+            "nom": "Sandrine Dogor-Such",
+            "feminin": true,
+            "groupe": "Rassemblement National",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
+            "date": "2026-06-22",
+            "extrait": "Une réforme qui bouleverse à ce point notre rapport à la vie, à la mort, au soin et à la vulnérabilité exige une totale clarté vis-à-vis des Français."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Ceux qui défendent ce texte n'ont aucun doute sur ce qu'il fera demain à la société.",
+          "depute": {
+            "nom": "Justine Gruet",
+            "feminin": true,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
+            "date": "2026-06-22",
+            "extrait": "Non pas la peur de légiférer – nous en avons ici l'habitude et la responsabilité –, mais celle que provoque l'attitude des promoteurs du texte : ils n'ont aucune hésitation, aucun doute sur l'impact que cette loi aura demain sur notre société."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Ce texte donne aux malades un droit nouveau, strictement encadré par des médecins.",
+          "depute": {
+            "nom": "Arnaud Simion",
+            "feminin": false,
+            "groupe": "Socialistes et apparentés",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
+            "date": "2026-06-22",
+            "extrait": "La proposition de loi crée une liberté nouvelle, strictement encadrée par des critères précis et un contrôle médical rigoureux."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Ce texte a été débattu plus de six ans : il est temps de conclure.",
+          "depute": {
+            "nom": "Philippe Vigier",
+            "feminin": false,
+            "groupe": "Les Démocrates",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
+            "date": "2026-06-22",
+            "extrait": "Connaissez-vous beaucoup de textes qui ont cheminé pendant plus de six ans à l'Assemblée nationale ?"
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "effdad38f41c8443d5debb79899e54ad9a1e9ef3ad1b60700fa60f5869b9146a"
+    },
+    {
+      "id": "T09",
+      "role": "jour",
+      "rang": 6,
+      "titre": "Relancer la construction et la location de logements",
+      "lignes": [
+        "Les collectivités auraient plus de pouvoirs pour décider de la politique du logement.",
+        "Un avantage fiscal serait étendu pour pousser des particuliers à acheter pour louer.",
+        "L'obligation de rénover les logements mal isolés serait repoussée de trois à cinq ans."
+      ],
+      "tension": "EP",
+      "sens": 1,
+      "commission": "commission des affaires économiques",
+      "auteur": {
+        "type": "gouvernement",
+        "depot": "2026-06-25"
+      },
+      "vote": {
+        "objet": "texte",
+        "issue": "adopte",
+        "etape": "navette",
+        "date": "2026-11-24",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 10102
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/10102",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Aider les particuliers qui achètent pour louer, c'est plus de logements à louer.",
+          "depute": {
+            "nom": "Marie Lebec",
+            "feminin": true,
+            "groupe": "Ensemble pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N073",
+            "date": "2026-11-24",
+            "extrait": "Nous avons soutenu l'extension de votre dispositif fiscal, monsieur le ministre, pour relancer l'investissement locatif privé. Contrairement à ce que voudrait nous faire croire La France insoumise, il ne s'agit pas simplement de soutenir les propriétaires, mais de rendre davantage de logements disponibles à la location."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Il faut construire vite : l'objectif est de 2 millions de logements d'ici 2030.",
+          "depute": {
+            "nom": "Emeline Rey-Rinchet",
+            "feminin": true,
+            "groupe": "Droite Républicaine",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N073",
+            "date": "2026-11-24",
+            "extrait": "Il doit au contraire permettre de créer un choc d'offre, avec la production de 2 millions de logements d'ici à 2030."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Il faut d'abord renforcer les HLM, qui construisent les logements à loyer modéré.",
+          "depute": {
+            "nom": "Stéphane Peu",
+            "feminin": false,
+            "groupe": "Gauche Démocrate et Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N073",
+            "date": "2026-11-24",
+            "extrait": "Au moment même où il fallait construire davantage de logements à loyer modéré, l'État a fragilisé ceux qui avaient pour mission de les produire."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "On agrandit un cadeau fiscal tout neuf sans savoir s'il marche.",
+          "depute": {
+            "nom": "Boris Tavernier",
+            "feminin": false,
+            "groupe": "Écologiste et Social",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N073",
+            "date": "2026-11-24",
+            "extrait": "Ainsi, avec l'article 4, une niche fiscale toute neuve s'agrandit déjà, alors que son efficacité n'a pas été démontrée."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "8b28751a88be8fb7c715660440a59e4843077c30a86f3be06e5fed5633606481"
+    },
+    {
+      "id": "T10",
+      "role": "jour",
+      "rang": 7,
+      "titre": "Supprimer le gel des pensions de retraite en 2026",
+      "lignes": [
+        "En 2026, les pensions de retraite ne seraient pas augmentées comme les prix.",
+        "Ce gel ferait économiser environ 3,6 milliards d'euros.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "SR",
+      "sens": 0,
+      "commission": "commission des affaires sociales",
+      "auteur": {
+        "type": "depute",
+        "nom": "Sandrine Runel",
+        "feminin": true,
+        "groupe": "Socialistes et apparentés",
+        "depot": "2025-11-12"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "adopte",
+        "etape": "navette",
+        "date": "2025-11-12",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 3685
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3685",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "L'effort doit venir de ceux qui le peuvent, pas des retraités qui n'en peuvent plus.",
+          "depute": {
+            "nom": "Boris Vallaud",
+            "feminin": false,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N046",
+            "date": "2025-11-12",
+            "extrait": "La justice, c'est de faire participer plus et mieux ceux qui le peuvent à la solidarité nationale et ne pas tondre celles et ceux qui n'en peuvent déjà plus."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Pour économiser, mieux vaut s'attaquer à la fraude et à l'assistanat qu'aux pensions.",
+          "depute": {
+            "nom": "Justine Gruet",
+            "feminin": true,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N046",
+            "date": "2025-11-12",
+            "extrait": "Nous pensons que la recherche d'économies doit passer par la lutte contre l'assistanat et la fraude, pour mieux valoriser le travail."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Augmenter les pensions sans le financer, c'est faire payer ceux qui travaillent.",
+          "depute": {
+            "nom": "Guillaume Kasbarian",
+            "feminin": false,
+            "groupe": "Ensemble pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N046",
+            "date": "2025-11-12",
+            "extrait": "Ce sont les actifs, ce sont les travailleurs qui financeront votre folie dépensière !"
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Mieux vaut augmenter seulement les petites retraites que toutes les pensions.",
+          "depute": {
+            "nom": "Philippe Vigier",
+            "feminin": false,
+            "groupe": "Les Démocrates",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N046",
+            "date": "2025-11-12",
+            "extrait": "Voilà pourquoi nous proposons tout simplement de revaloriser les petites retraites, celles des gens ordinaires que nous rencontrons dans nos circonscriptions."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "a4eb7193673c13c19783eccb4669a5be532db2b249018e88539d8f26b2529b44"
+    },
+    {
+      "id": "T11",
+      "role": "jour",
+      "rang": 8,
+      "titre": "Supprimer la rétention des terroristes après leur peine",
+      "lignes": [
+        "Un condamné pour terrorisme jugé encore dangereux pourrait rester enfermé après sa peine.",
+        "Cette mesure existe déjà pour d'autres crimes graves, mais pas pour le terrorisme.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "S",
+      "sens": 1,
+      "commission": "commission des lois",
+      "auteur": {
+        "type": "depute",
+        "nom": "Andy Kerbrat",
+        "feminin": false,
+        "groupe": "La France insoumise - Nouveau Front Populaire",
+        "depot": "2026-04-15"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-04-15",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 6201
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6201",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "On enfermerait des personnes qui ont déjà fini de purger leur peine.",
+          "depute": {
+            "nom": "Soumya Bourouaha",
+            "feminin": true,
+            "groupe": "Gauche Démocrate et Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N205",
+            "date": "2026-04-15",
+            "extrait": "La rétention de sûreté terroriste permettrait de priver les personnes de leur liberté après qu'elles ont purgé leur peine."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Si l'on en arrive là, c'est que la prison n'a pas fait son travail.",
+          "depute": {
+            "nom": "Léa Balage El Mariky",
+            "feminin": true,
+            "groupe": "Écologiste et Social",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N205",
+            "date": "2026-04-15",
+            "extrait": "Si la rétention de sûreté s'avère nécessaire, cela veut dire que le système carcéral est devenu tellement inefficace qu'il faudrait prolonger l'exécution des peines !"
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Les magistrats qui luttent contre le terrorisme réclament eux-mêmes cette mesure.",
+          "depute": {
+            "nom": "Michaël Taverne",
+            "feminin": false,
+            "groupe": "Rassemblement National",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N205",
+            "date": "2026-04-15",
+            "extrait": "J'ajoute que cette disposition est une demande du procureur du parquet national antiterroriste (Pnat), qui est certainement mieux renseigné que vous."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Aujourd'hui, ce dispositif ne s'applique pas aux terroristes : il y a un vide.",
+          "depute": {
+            "nom": "Charles Rodwell",
+            "feminin": false,
+            "groupe": "Ensemble pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N205",
+            "date": "2026-04-15",
+            "extrait": "D'abord, en l'état du droit, la rétention de sûreté n'est pas conçue pour les actes terroristes."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "516851dc4f229f412a98b2e94cca30ffe377200ed7d680fb18e66a3a7a129b28"
+    },
+    {
+      "id": "T12",
+      "role": "jour",
+      "rang": 9,
+      "titre": "Parkings gratuits dans les hôpitaux publics",
+      "lignes": [
+        "Se garer à l'hôpital public deviendrait gratuit pour patients, proches et soignants.",
+        "L'État paierait aux hôpitaux ce que ces parkings leur coûtent.",
+        "Confier un nouveau parking d'hôpital à une société privée serait interdit."
+      ],
+      "tension": "EP",
+      "sens": 0,
+      "commission": "commission des affaires sociales",
+      "auteur": {
+        "type": "depute",
+        "nom": "Thierry Frappé",
+        "feminin": false,
+        "groupe": "Rassemblement National",
+        "depot": "2025-09-16"
+      },
+      "vote": {
+        "objet": "article",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2025-10-30",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 3274
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3274",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Se soigner est un droit : on ne devrait pas payer pour se garer devant l'hôpital.",
+          "depute": {
+            "nom": "Thierry Frappé",
+            "feminin": false,
+            "groupe": "Rassemblement National",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023",
+            "date": "2025-10-30",
+            "extrait": "Mes chers collègues, la santé n'est pas un marché. Elle est un droit."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Ces frais de parking sont souvent élevés et ne se justifient pas.",
+          "depute": {
+            "nom": "Olivier Fayssat",
+            "feminin": false,
+            "groupe": "Union des droites pour la République",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023",
+            "date": "2025-10-30",
+            "extrait": "Ces frais de stationnement dans les parkings des hôpitaux publics sont à la fois injustifiés et souvent élevés."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Gérer un parking est un métier : des sociétés spécialisées le font mieux.",
+          "depute": {
+            "nom": "Nicole Dubré-Chirat",
+            "feminin": true,
+            "groupe": "Ensemble pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023",
+            "date": "2025-10-30",
+            "extrait": "C'est pourquoi 80 % des hôpitaux – ceux qui disposaient de surfaces foncières disponibles – ont délégué cet aménagement à des sociétés privées, dont c'est le métier et qui possèdent les compétences spécifiques nécessaires."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Entretenir et éclairer un parking a un prix, que quelqu'un devra payer.",
+          "depute": {
+            "nom": "Constance de Pélichy",
+            "feminin": true,
+            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023",
+            "date": "2025-10-30",
+            "extrait": "Entretenir, sécuriser, éclairer, rénover un parking a un prix, aujourd'hui assumé par les établissements hospitaliers."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "35d914b448f4129ea7548735dc9f178eb62b259c7f4bf8aec93e146a518ddc2c"
+    },
+    {
+      "id": "T13",
+      "role": "jour",
+      "rang": 10,
+      "titre": "Supprimer l'encadrement des coupes rases en forêt",
+      "lignes": [
+        "La coupe rase, qui abat d'un coup tous les arbres d'une parcelle, serait plus encadrée.",
+        "La loi la définirait et fixerait des limites à ces coupes dans les forêts.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "P",
+      "sens": 1,
+      "commission": "commission du développement durable et de l'aménagement du territoire",
+      "auteur": {
+        "type": "depute",
+        "nom": "Josiane Corneloup",
+        "feminin": true,
+        "groupe": "Droite Républicaine",
+        "depot": "2026-12-03"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-12-03",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 10316
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/10316",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Couper d'un coup permet de replanter des arbres qui résistent mieux aux sécheresses.",
+          "depute": {
+            "nom": "Olivier Fayssat",
+            "feminin": false,
+            "groupe": "Union des droites pour la République",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
+            "date": "2026-12-03",
+            "extrait": "Lorsqu'une essence ne résiste plus aux sécheresses répétées, cette intervention permet également d'en installer d'autres, mieux adaptées."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "De nouvelles contraintes fragiliseraient toute la filière du bois.",
+          "depute": {
+            "nom": "Eric Liégeon",
+            "feminin": false,
+            "groupe": "Droite Républicaine",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
+            "date": "2026-12-03",
+            "extrait": "Au-delà de la gestion de nos forêts, il ne faut pas fragiliser toute une filière économique qui s'inquiète des dispositions envisagées."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Une coupe rase met les sols à nu : ils s'érodent et retiennent moins l'eau.",
+          "depute": {
+            "nom": "Chantal Jourdan",
+            "feminin": true,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
+            "date": "2026-12-03",
+            "extrait": "En dénudant brutalement les sols, la coupe rase provoque une érosion rapide et dégrade la capacité de rétention d'eau des terres."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Aujourd'hui, la coupe rase n'a même pas de définition dans la loi.",
+          "depute": {
+            "nom": "Sophie Panonacle",
+            "feminin": true,
+            "groupe": "Ensemble pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
+            "date": "2026-12-03",
+            "extrait": "Elle est sensible, d'abord parce que, comme l'a souligné l'expertise collective du groupement d'intérêt public (GIP) Ecofor, il n'existe pas de définition juridique de la coupe rase."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "a3683f9d62671bcc47de330859f2239b7d080ac0b9fa3c8c39b60e0e0e0a4571"
+    },
+    {
+      "id": "T14",
+      "role": "jour",
+      "rang": 11,
+      "titre": "Supprimer l'interdiction de paraître aux grands événements",
+      "lignes": [
+        "Le ministre de l'Intérieur pourrait interdire des lieux précis à une personne dangereuse.",
+        "Elle vaudrait le temps d'un grand événement, deux mois au plus, contre le terrorisme.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "S",
+      "sens": 1,
+      "commission": "commission des affaires culturelles et de l'éducation",
+      "auteur": {
+        "type": "depute",
+        "nom": "Marie-José Allemand",
+        "feminin": true,
+        "groupe": "Socialistes et apparentés",
+        "depot": "2025-12-16"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2025-12-16",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 4789
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/4789",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Au nom de bons principes, on donne à l'administration trop de pouvoirs sur chacun.",
+          "depute": {
+            "nom": "Jean-Victor Castor",
+            "feminin": false,
+            "groupe": "Gauche Démocrate et Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N095",
+            "date": "2025-12-16",
+            "extrait": "Au nom de principes justes – il faut lutter contre le narcotrafic ; il faut lutter contre le terrorisme –, on dépasse les bornes, on donne à l'autorité administrative trop de pouvoirs."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "La mesure n'offre aucune garantie, et la Défenseure des droits a alerté sur ses dangers.",
+          "depute": {
+            "nom": "Gabrielle Cathala",
+            "feminin": true,
+            "groupe": "La France insoumise - Nouveau Front Populaire",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N095",
+            "date": "2025-12-16",
+            "extrait": "Aucune garantie n'est apportée et la Défenseure des droits, là encore, nous a alertés quant aux dangers d'une telle procédure."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Face à un risque terroriste réel, il faut un outil rapide et opérationnel.",
+          "depute": {
+            "nom": "Véronique Riotton",
+            "feminin": true,
+            "groupe": "Ensemble pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N095",
+            "date": "2025-12-16",
+            "extrait": "L'article 34 prévoit une mesure plus opérationnelle, tout à fait nécessaire face à un risque terroriste réel."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "La menace terroriste dure : il faut des outils efficaces, mais strictement encadrés.",
+          "depute": {
+            "nom": "Alexis Jolly",
+            "feminin": false,
+            "groupe": "Rassemblement National",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N095",
+            "date": "2025-12-16",
+            "extrait": "Dans un contexte de menace terroriste durable, notre responsabilité est de doter l'État d'outils efficaces, adaptés mais strictement encadrés."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "e3b664ec344e2a6d569bf54933fb33ba1cd37822fbad68d03f415467e3c36303"
+    }
+  ]
+}

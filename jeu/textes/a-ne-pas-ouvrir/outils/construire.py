@@ -180,8 +180,8 @@ def controles_lot(cases, pb, quoi):
             if not 10 <= sum(f) <= 18:
                 pb.append(f'C20 ({quoi}) : fenêtre {k + 1}-{k + 28} : {sum(f)} rejets')
     # C21 : premier mot du titre et phrases fixes des lignes (lecture de l'équipe : pas l'objet du vote)
-    formes = [c.get('formes', []) for c in jours]
-    for k in range(0, max(1, len(jours) - 27)):
+    # une fenêtre n'existe que pleine (28 textes du jour) : un lot plus court n'est pas encore jugé ici
+    for k in range(0, len(jours) - 27):
         f = jours[k:k + 28]
         cpt = Counter()
         ado = Counter()

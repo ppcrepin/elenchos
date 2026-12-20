@@ -16,7 +16,7 @@ import { b64url, empreinte, empreinteIdentite } from '../../src/serveur/crypto.t
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { pseudoComparaison } from '../../src/regles/cercle.ts';
 import { AUDIENCE, cleDeTest, contenuJuste, jetonApple } from './aides-apple.ts';
-import { baseDeTest, commeJoueur, contenuPublic, creerCercle, inviter, nouveauJoueur, repondre, type BaseDeTest } from './aides.ts';
+import { ACCORD_DES_TESTS, baseDeTest, commeJoueur, contenuPublic, creerCercle, inviter, nouveauJoueur, repondre, type BaseDeTest } from './aides.ts';
 import { CLE_APPLE, serveurDeTest, verificateurEtDefi, type ServeurDeTest } from './aides-serveur.ts';
 
 const MERCREDI_10H = new Date('2026-10-21T08:00:00Z');
@@ -163,7 +163,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         "INSERT INTO invitation (id, sorte, empreinte_jeton, expire_le) VALUES ($1, 'createur', $2, now() + interval '7 days')", [lien.id, lien.jeton]);
       await commeJoueur(base, id, async (c) => {
         await c.query("INSERT INTO joueur (id, etat, cree_le) VALUES ($1, 'provisoire', now())", [id]);
-        await c.query('INSERT INTO consentement (id, joueur_id, version, donne_le, quinze_ans_et_plus) VALUES ($1, $2, 1, now(), true)', [consentement, id]);
+        await c.query('INSERT INTO consentement (id, joueur_id, version, donne_le, quinze_ans_et_plus) VALUES ($1, $2, 1, $3, true)',
+          [consentement, id, ACCORD_DES_TESTS]);
         await c.query('UPDATE invitation SET invite_joueur_id = $1, lie_le = now() WHERE empreinte_jeton = $2', [id, lien.jeton]);
         for (const t of ['T01', 'T02']) await repondre(c, { id, consentement } as never, t, { position: 4, raison: 1 }, 'entree');
       }, lien.jeton, MERCREDI_10H);
@@ -200,7 +201,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const consentement = randomUUID();
       await commeJoueur(base, id, async (c) => {
         await c.query("INSERT INTO joueur (id, etat, pseudo, pseudo_comparaison, cree_le) VALUES ($1, 'provisoire', 'Marie-Q7', 'marie-q7', now())", [id]);
-        await c.query('INSERT INTO consentement (id, joueur_id, version, donne_le, quinze_ans_et_plus) VALUES ($1, $2, 1, now(), true)', [consentement, id]);
+        await c.query('INSERT INTO consentement (id, joueur_id, version, donne_le, quinze_ans_et_plus) VALUES ($1, $2, 1, $3, true)',
+          [consentement, id, ACCORD_DES_TESTS]);
         await c.query('UPDATE invitation SET invite_joueur_id = $1, lie_le = now() WHERE empreinte_jeton = $2', [id, inv.jeton]);
         for (const t of ['T01', 'T02', 'T03']) await repondre(c, { id, consentement } as never, t, { position: 3, raison: 2 }, 'entree');
       }, inv.jeton, MERCREDI_10H);

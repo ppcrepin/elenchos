@@ -6,7 +6,9 @@
 //    domaine réservé exemple.invalid (P-17) ; aucun outil de mesure extérieur (P-09) ; aucun nom de modèle d'IA ;
 //    des versions exactes pour chaque bibliothèque ;
 // 4. l'adresse du serveur fixée dans l'application (DECISIONS-TECHNIQUES 1.11) : la page embarquée porte sa marque, et
-//    aucune adresse en dur ; jeu/ios/adresse-serveur.txt est vide ou porte une seule adresse « https://hôte ».
+//    aucune adresse en dur (les licences des polices à part) ; jeu/ios/adresse-serveur.txt est vide ou porte une seule
+//    adresse « https://hôte » ;
+// 5. l'aide unique des transactions (étape 2, 2-0) : aucun module de src/serveur/routes/ ne parle à la base sans elle.
 // Ce que « cap sync ios » fabrique et que git ignore (copie de l'interface, configuration, modules Cordova) n'est pas lu.
 // Il n'a besoin d'aucune base ni d'aucun réglage : il tourne partout, et jamais sur des données réelles.
 
@@ -76,6 +78,11 @@ for (const f of textes) {
     && /console\.|process\.(stdout|stderr)\.write/.test(contenu)) {
     problemes.push(`${nom} : écrit hors du journal (P-07)`);
   }
+  // L'aide unique des transactions (étape 2, 2-0) : une route ne parle à la base que par src/serveur/transaction.ts,
+  // qui déclare le joueur et l'heure, et ouvre les lectures en lecture seule.
+  if (nom.startsWith('jeu/src/serveur/routes/') && /base\/connexion\.ts|\benTransaction\b|pools\.[a-z]+\.(query|connect)\(/.test(contenu)) {
+    problemes.push(`${nom} : parle à la base sans l’aide des transactions (src/serveur/transaction.ts)`);
+  }
 }
 
 const paquet = JSON.parse(readFileSync(join(RACINE, 'package.json'), 'utf8')) as Record<string, Record<string, string>>;
@@ -90,6 +97,8 @@ const page = readFileSync(join(RACINE, 'public', 'index.html'), 'utf8');
 if (page.split(MARQUE_SERVEUR).length - 1 !== 2) problemes.push(`jeu/public/index.html : la marque ${MARQUE_SERVEUR} doit y être exactement deux fois`);
 for (const f of fichiers(join(RACINE, 'public'))) {
   if (/\.(png|woff2?|ico)$/.test(f)) continue;
+  // Les licences des polices (SIL OFL) sont embarquées telles quelles, avec leurs adresses : ce ne sont pas du code.
+  if (/[\\/]polices[\\/]OFL-[a-z]+\.txt$/.test(f)) continue;
   for (const adresse of readFileSync(f, 'utf8').match(/https?:\/\/[^\s'"`)<>]+/g) ?? []) {
     if (!/^http:\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(adresse)) problemes.push(`${relative(DEPOT, f)} : adresse en dur (${adresse.replace(/^(https?:\/\/[^/]+).*$/, '$1')})`);
   }

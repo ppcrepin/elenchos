@@ -1,0 +1,92 @@
+// Les mots de l'application (public/textes/ ; CONTRAT.md, 1.6 ; étape 2, travail 2-0), la typographie de
+// l'interface (public/typo.js) et les petits calculs d'affichage (public/composants.js), sans navigateur :
+// - chaque mot est un texte ; un mot manquant vaut exactement « A_ECRIRE », et la marque n'est écrite que là, entre
+//   guillemets, dans les familles de mots (c'est ce que cherche la fabrication pour TestFlight) ;
+// - aucun mot ne porte un pourcentage (§9) ;
+// - les tensions de l'interface sont celles du contrat (TENSIONS, D-053, E2), les positions sont cinq ;
+// - la typographie de l'interface rend exactement celle du serveur (src/serveur/phrases.ts) ;
+// - les gabarits se remplissent sans retoucher un pseudo ; le compte à rebours ne lit jamais l'heure du téléphone.
+
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { test } from 'node:test';
+import { TENSIONS, type Horloge } from '../../src/contrat.ts';
+import { de as deServeur, typographier as typoServeur } from '../../src/serveur/phrases.ts';
+import { interfaceJs, PUBLIC } from './aides.ts';
+
+type Mots = Record<string, unknown>;
+const { TEXTES } = await interfaceJs<{ TEXTES: Record<string, Mots> }>('textes.js');
+const typo = await interfaceJs<{ typographier(s: string): string; de(n: string): string; remplir(g: string, v?: Record<string, string | number>): string }>('typo.js');
+const composants = await interfaceJs<{ tempsRestantMs(h: Horloge, ecoule: number): number; heuresMinutes(ms: number): { h: number; mm: string } }>('composants.js');
+
+/** Toutes les feuilles des mots, avec leur chemin. */
+function feuilles(o: unknown, chemin: string, sortie: [string, unknown][] = []): [string, unknown][] {
+  if (o !== null && typeof o === 'object') for (const [k, v] of Object.entries(o)) feuilles(v, `${chemin}.${k}`, sortie);
+  else sortie.push([chemin, o]);
+  return sortie;
+}
+const TOUS = feuilles(TEXTES, 'TEXTES');
+
+test('chaque mot est un texte ; un mot qui manque vaut exactement la marque ; aucun pourcentage', (t) => {
+  assert.ok(TOUS.length > 150);
+  for (const [chemin, v] of TOUS) {
+    assert.equal(typeof v, 'string', chemin);
+    const s = v as string;
+    assert.ok(s === 'A_ECRIRE' || !s.includes('A_ECRIRE'), chemin);
+    assert.ok(!s.includes('%'), chemin);
+    assert.equal(s, s.trim(), chemin);
+    assert.ok(!/ {2}/.test(s), chemin);
+  }
+  const manquants = TOUS.filter(([, v]) => v === 'A_ECRIRE').map(([c]) => c);
+  t.diagnostic(`${manquants.length} mots encore à écrire par UX : ${manquants.join(', ')}`);
+  // Chaque famille a son gardien (textes.js) ; les familles attendues sont là.
+  assert.deepEqual(Object.keys(TEXTES).sort(), ['accueil', 'cercles', 'commun', 'compte', 'deviner', 'entree', 'reglages', 'repondre', 'revelation']);
+});
+
+test('la marque n’est écrite, entre guillemets, que dans les familles de mots', () => {
+  const fichiers = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? fichiers(join(d, n)) : [join(d, n)]));
+  for (const f of fichiers(PUBLIC).filter((x) => /\.(js|html|css)$/.test(x))) {
+    const contenu = readFileSync(f, 'utf8');
+    if (/['"]A_ECRIRE['"]/.test(contenu)) assert.match(relative(PUBLIC, f), /^textes[\\/][a-z]+\.js$/, relative(PUBLIC, f));
+  }
+});
+
+test('les tensions et les positions de l’interface sont celles du contrat', () => {
+  const tensions = TEXTES.commun?.tensions as Record<string, [string, string]>;
+  assert.deepEqual(Object.keys(tensions), Object.keys(TENSIONS));
+  const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  for (const [code, t] of Object.entries(TENSIONS)) assert.deepEqual(tensions[code], t.sansArticle.map(majuscule), code);
+  assert.deepEqual(TEXTES.commun?.positions, ['Très défavorable', 'Défavorable', 'Neutre', 'Favorable', 'Très favorable']);
+});
+
+test('la typographie de l’interface rend exactement celle du serveur, sur tous les mots et des phrases d’essai', () => {
+  const phrases = [
+    "L'Assemblée ?", 'Vote : adopté le 9 octobre 2024.', 'Révélation dans 9 h 48', '1 point aujourd’hui · 4 cette semaine',
+    '« Ça coûte trop cher. »', 'Le 1er mars 2025.', '10 000 gestes', 'Et Thomas ? Sa réponse !', '← Retour', 'Famille ✓ · Amis',
+  ];
+  for (const s of [...TOUS.map(([, v]) => v as string), ...phrases]) {
+    assert.equal(typo.typographier(s), typoServeur(s), s);
+    assert.equal(typo.typographier(typo.typographier(s)), typo.typographier(s), s);
+  }
+  for (const nom of ['Hugo', 'Inès', 'Éloi', 'Thomas', 'Yann', 'œil']) assert.equal(typo.de(nom), typoServeur(deServeur(nom)), nom);
+});
+
+test('les gabarits : les nombres prennent la typographie, un pseudo n’est jamais retouché, une variable sans valeur se voit', () => {
+  assert.equal(typo.remplir('Défi de {pseudo} · Texte {n} sur 3', { pseudo: 'Thomas', n: 1 }), 'Défi de Thomas\u00a0· Texte 1\u00a0sur 3');
+  assert.equal(typo.remplir('{n} sur 3', { n: 2 }), '2\u00a0sur 3');
+  // Un pseudo avec une apostrophe droite et des espaces reste tel quel.
+  assert.equal(typo.remplir('Et {pseudo} ? Sa réponse ?', { pseudo: "J'ai 2 chats" }), "Et J'ai 2 chats\u202f? Sa réponse\u202f?");
+  assert.equal(typo.remplir('Et {pseudo} ?'), 'Et {pseudo}\u202f?');
+});
+
+test('le compte à rebours : l’heure du serveur et le temps écoulé, jamais l’heure du téléphone ; arrondi au-dessus', () => {
+  const h: Horloge = { instant: '2026-12-16T08:12:00.000Z', bascule: '2026-12-16T17:00:00.000Z', vitesse: 1 };
+  assert.equal(composants.tempsRestantMs(h, 0), (8 * 60 + 48) * 60_000);
+  assert.deepEqual(composants.heuresMinutes(composants.tempsRestantMs(h, 0)), { h: 8, mm: '48' });
+  assert.deepEqual(composants.heuresMinutes(composants.tempsRestantMs(h, 30_000)), { h: 8, mm: '48' });
+  assert.deepEqual(composants.heuresMinutes(59_000), { h: 0, mm: '01' });
+  assert.equal(composants.tempsRestantMs(h, 10 * 3_600_000), 0);
+  // L'horloge accélérée du développement local : une semaine en une heure (vitesse 168).
+  assert.equal(composants.tempsRestantMs({ ...h, vitesse: 168 }, 0), (8 * 60 + 48) * 60_000 / 168);
+});

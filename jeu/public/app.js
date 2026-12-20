@@ -1,23 +1,35 @@
 // @ts-check
-// Elenchos, étape 1 (coquille). Le point d'entrée : il lit l'appareil et le trousseau, demande l'état au serveur,
-// choisit l'écran et redessine tout à chaque changement (DECISIONS-TECHNIQUES.md 1.2 et 1.3).
+// Le point d'entrée de l'application (étape 1, travail E ; étape 2, travail 2-0) : il lit l'appareil et le trousseau,
+// demande l'état au serveur, choisit l'écran (ecran.js) et redessine tout à chaque changement (ecrans.js ;
+// DECISIONS-TECHNIQUES 1.2 et 1.3).
 //
-// Ce que fait la coquille, et rien de plus :
-// - l'accueil, et la connexion avec Apple (feuille native ; nonce et vérificateur, CONTRAT.md 2.5) ;
-// - une fois connecté, l'accord d'iOS pour le message de 18h, demandé seulement après un toucher, puis le jeton
-//   d'appareil envoyé au serveur (`POST /api/abonnement`, CONTRAT.md 2.13), et renvoyé à chaque ouverture ;
-// - l'écran de mise à jour sous `fabricationMinimale`, l'écran de l'iPad ou du Mac, l'écran sans réseau.
-// Rien n'est gardé dans le téléphone, sauf le jeton de session dans le trousseau (P-11) ; aucune trace écrite.
+// Ce que fait ce fichier, et rien de plus :
+// - la mémoire de l'application : le dernier état reçu, l'issue du dernier échange (le réseau, N18), l'onglet ouvert,
+//   le lien d'invitation qui vient d'arriver ;
+// - relire l'état à l'ouverture, au retour au premier plan, au toucher d'un message, au retour du réseau, et après
+//   chaque geste qui le change (CONTRAT.md, 2.1) ;
+// - les gestes communs : la connexion avec Apple (CONTRAT.md, 2.5), et l'accord d'iOS pour le message de 18h,
+//   demandé seulement après un toucher (2.13), puis le jeton d'appareil envoyé, et renvoyé à chaque ouverture.
+// Chaque écran a ses propres gestes, dans son module (ecrans/). Rien n'est gardé dans le téléphone, sauf le jeton de
+// session dans le trousseau (P-11) ; aucune trace écrite.
+// Place réservée (travail 2-11) : le lien universel reçu d'iOS (`appUrlOpen`) se lit avec `jetonDuLien` (ecran.js) et
+// se range dans `memoire.lien` ; l'écran « lien » le consomme.
 
 import * as client from './client.js';
-import { choisirEcran, butConnexion } from './ecran.js';
-import { dessiner } from './ecrans.js';
+import { butConnexion, choisirEcran } from './ecran.js';
+import { charger, dessiner } from './ecrans.js';
 import * as natif from './natif.js';
 import { TEXTES } from './textes.js';
 
 /** @typedef {import('./ecran.js').ReponseEtat} ReponseEtat */
-/** @typedef {import('./ecrans.js').Vue} Vue */
+/** @typedef {import('./ecran.js').Reseau} Reseau */
+/** @typedef {import('./ecrans/type.js').Vue} Vue */
+/** @typedef {import('./ecrans/type.js').Gestes} Gestes */
+/** @typedef {import('./onglets.js').Onglet} Onglet */
 /** @typedef {import('../src/contrat.ts').CodeErreur} CodeErreur */
+
+const C = TEXTES.commun;
+const K = TEXTES.compte.connexion;
 
 // Le signal attendu par secours.js : le script a démarré.
 document.documentElement.dataset.demarre = 'oui';
@@ -26,15 +38,24 @@ const memoire = {
   /** @type {import('./ecran.js').Appareil} */
   appareil: 'iphone',
   fabrication: 0,
-  /** @type {ReponseEtat | null} */
+  /** La dernière réponse de `GET /api/etat` qui a abouti. @type {ReponseEtat | null} */
   etat: null,
+  /** @type {{ horloge: import('../src/contrat.ts').Horloge, recuA: number } | null} */
+  horloge: null,
+  /** @type {Reseau} */
+  reseau: 'ok',
+  /** Le jeton d'un lien d'invitation qui vient d'arriver, pas encore ouvert. @type {string | null} */
+  lien: null,
+  /** @type {Onglet} */
+  onglet: 'aujourdhui',
   /** Le jeton d'appareil a été envoyé depuis l'ouverture de l'application. */
   abonnementEnvoye: false,
 };
 
-/** @type {Vue} */
+/** @type {Omit<Vue, 'affichage'>} */
 const vue = {
-  ecran: 'accueil',
+  etat: null,
+  horloge: null,
   occupe: false,
   avis: null,
   message: { disponible: false, accord: null, abonne: false, avis: null },
@@ -43,39 +64,69 @@ const vue = {
 /** @type {string | null} */
 let ecranAffiche = null;
 
-function rendre() {
-  const racine = document.getElementById('application');
-  if (!racine) return;
-  vue.ecran = choisirEcran({
+function affichage() {
+  return choisirEcran({
     appareil: memoire.appareil,
     fabrication: memoire.fabrication,
     fabricationMinimale: client.fabricationMinimale(),
     etat: memoire.etat,
-    enLigne: navigator.onLine,
+    reseau: memoire.reseau,
+    lien: memoire.lien,
+    onglet: memoire.onglet,
   });
-  vue.message.disponible = memoire.etat !== null && memoire.etat.ok && memoire.etat.donnees.message.disponible;
-  racine.replaceChildren(dessiner(vue, { reessayer: actualiser, connexionApple, recevoirMessage }));
-  if (vue.ecran !== ecranAffiche) {
-    ecranAffiche = vue.ecran;
-    const h1 = racine.querySelector('h1');
-    if (h1) h1.focus();
+}
+
+/** @returns {Vue} */
+function vueEntiere() {
+  vue.etat = memoire.etat !== null && memoire.etat.ok ? memoire.etat.donnees : null;
+  vue.horloge = memoire.horloge;
+  vue.message.disponible = vue.etat !== null && vue.etat.message.disponible;
+  return { ...vue, affichage: affichage() };
+}
+
+function rendre() {
+  const racine = document.getElementById('application');
+  if (!racine) return;
+  const v = vueEntiere();
+  racine.replaceChildren(dessiner(v, gestes));
+  const nom = v.affichage.choix.ecran + (v.affichage.choix.ecran === 'jeu' ? `:${v.affichage.choix.onglet}` : '');
+  if (nom !== ecranAffiche) {
+    ecranAffiche = nom;
+    const titre = racine.querySelector('h1, h2');
+    if (titre instanceof HTMLElement) titre.focus();
   }
 }
 
 /** Le message d'une erreur commune (CONTRAT.md, partie 6). @param {CodeErreur} code */
 function messageErreur(code) {
-  return code === 'trop_de_demandes' ? TEXTES.erreurs.tropDeDemandes : TEXTES.erreurs.neutre;
+  return code === 'trop_de_demandes' ? C.erreurs.tropDeDemandes : C.erreurs.neutre;
 }
 
-/** Relit l'état : à l'ouverture, au retour au premier plan, après un message touché, après une connexion. */
+/** Relit l'état, puis ce que l'écran montre : à l'ouverture, au retour au premier plan, après un message touché,
+ *  après une connexion, au retour du réseau. */
 async function actualiser() {
   vue.occupe = true;
   rendre();
   const r = await client.appeler('GET /api/etat', null);
-  memoire.etat = r.joint ? r.reponse : null;
+  if (r.joint && r.reponse.ok) {
+    memoire.etat = r.reponse;
+    memoire.horloge = { horloge: r.reponse.horloge, recuA: performance.now() };
+    memoire.reseau = 'ok';
+  } else {
+    memoire.reseau = navigator.onLine ? 'injoignable' : 'hors_ligne';
+  }
   vue.occupe = false;
   rendre();
-  if (vue.ecran === 'connecte') await preparerMessage();
+  await charger(vueEntiere(), gestes);
+  rendre();
+  if (vue.etat !== null && vue.etat.session === 'compte') await preparerMessage();
+}
+
+/** @param {Onglet} o */
+function choisirOnglet(o) {
+  memoire.onglet = o;
+  rendre();
+  void charger(vueEntiere(), gestes).then(rendre);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -89,7 +140,7 @@ async function connexionApple() {
   try {
     vue.avis = await connecter();
   } catch {
-    vue.avis = TEXTES.erreurs.neutre;
+    vue.avis = C.erreurs.neutre;
   } finally {
     vue.occupe = false;
     rendre();
@@ -100,18 +151,18 @@ async function connexionApple() {
 async function connecter() {
   const { verificateur, defi } = await natif.verificateur();
   const debut = await client.appeler('POST /api/connexion/debut', { voie: 'apple', but: butConnexion(memoire.etat), defi });
-  if (!debut.joint) return TEXTES.reseau.injoignable;
+  if (!debut.joint) return C.reseau.injoignable;
   if (!debut.reponse.ok) return apresErreur(debut.reponse.erreur);
-  if (debut.reponse.donnees.voie !== 'apple') return TEXTES.erreurs.neutre;
+  if (debut.reponse.donnees.voie !== 'apple') return C.erreurs.neutre;
 
   const feuille = await natif.connexionApple(debut.reponse.donnees.nonce);
   if (feuille.issue === 'annule') return null;
-  if (feuille.issue === 'echec') return TEXTES.erreurs.neutre;
+  if (feuille.issue === 'echec') return C.erreurs.neutre;
 
   const fin = await client.appeler('POST /api/connexion/apple', { jetonIdentite: feuille.jetonIdentite, verificateur });
-  if (!fin.joint) return TEXTES.reseau.injoignable;
+  if (!fin.joint) return C.reseau.injoignable;
   if (!fin.reponse.ok) {
-    if (fin.reponse.erreur === 'connexion_expiree') return TEXTES.connexion.expiree;
+    if (fin.reponse.erreur === 'connexion_expiree') return K.expiree;
     return apresErreur(fin.reponse.erreur);
   }
   const resultat = fin.reponse.donnees;
@@ -121,12 +172,12 @@ async function connecter() {
       await actualiser();
       return null;
     case 'compte_inconnu':
-      return TEXTES.connexion.compteInconnu;
+      return K.compteInconnu;
     case 'connexion_echouee':
-      return TEXTES.connexion.echouee;
+      return K.echouee;
     default:
-      // Les autres refus (cercle complet, pseudo pris, refus de Google…) ont leurs écrans à l'étape 2.
-      return TEXTES.erreurs.neutre;
+      // Les autres refus (cercle complet, pseudo pris, refus de Google…) ont leurs écrans avec 2-3.
+      return C.erreurs.neutre;
   }
 }
 
@@ -142,8 +193,8 @@ async function apresErreur(code) {
 // ---------------------------------------------------------------------------------------------------------------
 // Le message de 18h (CONTRAT.md 2.13)
 
-/** À l'arrivée sur l'écran connecté : lire l'accord d'iOS, sans rien demander ; s'il est déjà donné, renvoyer le
- *  jeton d'appareil une fois par ouverture (iOS peut le changer). */
+/** Pour un compte : lire l'accord d'iOS, sans rien demander ; s'il est déjà donné, renvoyer le jeton d'appareil une
+ *  fois par ouverture (iOS peut le changer). */
 async function preparerMessage() {
   if (!vue.message.disponible) return;
   try {
@@ -165,7 +216,7 @@ async function recevoirMessage() {
     vue.message.accord = await natif.demanderAccordMessages();
     if (vue.message.accord === 'accorde') await abonner(true);
   } catch {
-    vue.message.avis = TEXTES.erreurs.neutre;
+    vue.message.avis = C.erreurs.neutre;
   } finally {
     vue.occupe = false;
     rendre();
@@ -178,7 +229,7 @@ async function abonner(dire) {
     const jeton = await natif.jetonAppareil();
     const r = await client.appeler('POST /api/abonnement', { jeton });
     if (!r.joint) {
-      if (dire) vue.message.avis = TEXTES.reseau.injoignable;
+      if (dire) vue.message.avis = C.reseau.injoignable;
     } else if (r.reponse.ok) {
       memoire.abonnementEnvoye = true;
       vue.message.abonne = true;
@@ -186,10 +237,13 @@ async function abonner(dire) {
       vue.message.avis = messageErreur(r.reponse.erreur);
     }
   } catch {
-    if (dire) vue.message.avis = TEXTES.erreurs.neutre;
+    if (dire) vue.message.avis = C.erreurs.neutre;
   }
   rendre();
 }
+
+/** @type {Gestes} */
+const gestes = { actualiser, rendre, appeler: client.appeler, choisirOnglet, connexionApple, recevoirMessage, messageErreur };
 
 // ---------------------------------------------------------------------------------------------------------------
 // Le démarrage
@@ -220,6 +274,7 @@ async function demarrer() {
   natif.surRetourPremierPlan(() => void actualiser());
   natif.surToucherMessage(() => void actualiser());
   window.addEventListener('online', () => void actualiser());
+  window.addEventListener('offline', () => { memoire.reseau = 'hors_ligne'; rendre(); });
   await actualiser();
 }
 

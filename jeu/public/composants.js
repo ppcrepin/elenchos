@@ -1,0 +1,335 @@
+// @ts-check
+// Les petits blocs de La Tablée (étape 2, travail 2-0 ; gardien : 2-0). Origine : le haut d'`interface.js` du second
+// essai (docs/essai/a-ne-pas-ouvrir-2/outillage/page/ : outils du DOM et « Blocs du téléphone »), repris le 20 décembre
+// 2026, le code seulement, réécrit en modules typés : ils lisent une réponse du serveur au lieu du socle, du moteur et
+// du calendrier de l'essai. Les classes sont celles de style.css.
+//
+// Les règles de l'essai, gardées :
+// - tout se dessine avec `createElement` et `textContent`, jamais `innerHTML` (DECISIONS-TECHNIQUES 1.2) ;
+// - chaque bouton a un nom lu par VoiceOver (son texte, ou `aria-label` pour un rond) ; une zone qu'on touche fait au
+//   moins 44 px (style.css) ;
+// - les mots viennent de textes/ et passent par la typographie (typo.js) ; aucun bloc n'invente un mot ;
+// - aucun bloc n'écrit un pourcentage ni un classement : les places d'un curseur passent par le style, pas par le texte.
+// Les mots qu'un bloc affiche lui sont toujours passés : un bloc ne lit pas textes/ lui-même, sauf les mots communs
+// (positions, tensions, « Aucune de ces raisons », réseau).
+//
+// Un écran : `ecran({ corps, bas, onglets, croix, feuille, bandeau })`. Le geste principal porte
+// `data-geste-principal` : le harnais vérifie qu'il se voit sans défiler (tests/navigateur/).
+
+import { COMMUN } from './textes/commun.js';
+import { typographier } from './typo.js';
+
+/** @typedef {import('../src/contrat.ts').Visage} Visage */
+/** @typedef {import('../src/contrat.ts').RaisonAffichee} RaisonAffichee */
+/** @typedef {import('../src/contrat.ts').ChoixRaison} ChoixRaison */
+/** @typedef {import('../src/contrat.ts').Position} Position */
+/** @typedef {import('../src/contrat.ts').CurseurAffiche} CurseurAffiche */
+/** @typedef {import('../src/contrat.ts').CodeTension} CodeTension */
+/** @typedef {import('../src/contrat.ts').Horloge} Horloge */
+/** @typedef {import('../src/contrat.ts').Repere} Repere */
+/** @typedef {Node | string | null | undefined | false} EnfantSimple */
+/** @typedef {EnfantSimple | readonly (EnfantSimple | readonly EnfantSimple[])[]} Enfant */
+/**
+ * Les attributs d'un élément : `classe`, `geste` (le toucher), puis tout attribut HTML (`aria-…`, `data-…`, `role`…).
+ * Une valeur null, undefined ou false n'est pas posée ; true pose l'attribut vide.
+ * @typedef {{ classe?: string, geste?: () => void } & Record<string, string | number | boolean | null | undefined | (() => void)>} Attributs
+ */
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les outils du DOM
+
+/** @param {HTMLElement} e @param {Enfant} c */
+function ajouter(e, c) {
+  if (c === null || c === undefined || c === false) return;
+  if (Array.isArray(c)) { for (const x of c) ajouter(e, x); return; }
+  if (typeof c === 'string') { e.appendChild(document.createTextNode(c)); return; }
+  e.appendChild(/** @type {Node} */ (c));
+}
+
+/**
+ * Un élément. Exemple : `h('div', { classe: 'box' }, h('span', null, 'Texte'))`.
+ * @param {string} balise
+ * @param {Attributs | null} [attributs]
+ * @param {...Enfant} enfants
+ * @returns {HTMLElement}
+ */
+export function h(balise, attributs, ...enfants) {
+  const e = document.createElement(balise);
+  for (const [k, v] of Object.entries(attributs ?? {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'classe') e.className = String(v);
+    else if (k === 'geste') e.addEventListener('click', /** @type {() => void} */ (v));
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, String(v));
+  }
+  for (const c of enfants) ajouter(e, c);
+  return e;
+}
+
+/** Un mot fixe, typographié. @param {string} s */
+export const t = (s) => typographier(s);
+
+// ---------------------------------------------------------------------------------------------------------------
+// L'écran
+
+/**
+ * Le titre de l'écran : il reçoit le focus à chaque changement d'écran, et VoiceOver le lit.
+ * @param {string} texte @param {1 | 2} [niveau]
+ */
+export function titre(texte, niveau = 1) {
+  return h(niveau === 1 ? 'h1' : 'h2', { classe: 'ttl', tabindex: -1 }, t(texte));
+}
+
+/**
+ * Un écran entier : le corps qui défile, le bas (le geste principal), la barre des onglets, la croix des révélations,
+ * une feuille au-dessus, et un bandeau en haut (le réseau, N18).
+ * @param {{ corps: Enfant, bas?: Enfant, onglets?: HTMLElement | null, croix?: { nom: string, geste: () => void } | null,
+ *   feuille?: HTMLElement | null, bandeau?: HTMLElement | null, nom?: string, seul?: boolean }} o
+ */
+export function ecran(o) {
+  const e = h('section', { classe: `ecran${o.onglets ? ' avec-onglets' : ''}`, 'data-ecran': o.nom ?? null },
+    o.bandeau ?? null,
+    h('div', { classe: `corps${o.seul ? ' seul' : ''}` }, o.corps));
+  const bas = Array.isArray(o.bas) ? o.bas.filter((x) => x) : o.bas ? [o.bas] : [];
+  if (bas.length > 0) e.appendChild(h('div', { classe: 'bas' }, bas));
+  if (o.onglets) e.appendChild(o.onglets);
+  if (o.croix) e.appendChild(h('button', { type: 'button', classe: 'croix', 'aria-label': t(o.croix.nom), geste: o.croix.geste }, '×'));
+  if (o.feuille) e.appendChild(o.feuille);
+  return e;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les boutons
+
+/**
+ * Le bouton principal (noir). `principal` : c'est le geste principal de l'écran (le harnais vérifie qu'il se voit).
+ * @param {string} texte @param {() => void} geste @param {{ inactif?: boolean, principal?: boolean }} [o]
+ */
+export function btn1(texte, geste, o = {}) {
+  return h('button', { type: 'button', classe: 'btn1', geste: o.inactif ? undefined : geste, 'aria-disabled': o.inactif ? 'true' : null,
+    'data-geste-principal': o.principal === false ? null : true }, t(texte));
+}
+
+/** Le bouton secondaire (cerné). @param {string} texte @param {() => void} geste @param {{ inactif?: boolean }} [o] */
+export function btn2(texte, geste, o = {}) {
+  return h('button', { type: 'button', classe: 'btn2', geste: o.inactif ? undefined : geste, 'aria-disabled': o.inactif ? 'true' : null }, t(texte));
+}
+
+/** Un lien souligné (un bouton : il ne quitte jamais l'application). @param {string} texte @param {() => void} geste */
+export function lien(texte, geste) {
+  return h('button', { type: 'button', classe: 'link', geste }, t(texte));
+}
+
+/** « ← Retour » (maquettes). @param {string} texte @param {() => void} geste */
+export function retour(texte, geste) {
+  return h('button', { type: 'button', classe: 'plain back', geste }, t(`← ${texte}`));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les textes
+
+/** @param {string} classe @param {Enfant} contenu */
+const bloc = (classe, contenu) => h('div', { classe }, contenu);
+/** Le bandeau à double filet caramel (« Défi de Thomas · Texte 1 sur 3 »). @param {string} s */
+export const band = (s) => bloc('band', s);
+/** La bannière (« Il faut trois joueurs pour deviner. »). @param {string} s */
+export const banner = (s) => h('div', { classe: 'banner', role: 'status' }, s);
+/** @param {string} s */ export const label = (s) => bloc('label', s);
+/** @param {string} s */ export const q = (s) => bloc('q', s);
+/** @param {Enfant} s */ export const p = (s) => h('p', { classe: 'p' }, s);
+/** @param {string} s */ export const small = (s) => bloc('small', s);
+/** @param {string} s */ export const big = (s) => bloc('big', s);
+/** @param {string} s */ export const huge = (s) => bloc('huge', s);
+export const rule = () => h('hr', { classe: 'rule' });
+/** Une boîte (« Ta phrase du jour »). @param {Enfant} contenu */
+export const boite = (contenu) => bloc('box', contenu);
+/** Les trois lignes d'un texte. @param {readonly string[]} l */
+export const lignes = (l) => h('div', { classe: 'lines' }, l.map((x) => h('span', null, x)));
+/** Une ligne d'avis, lue par VoiceOver dès qu'elle change. @param {string | null} s */
+export const avis = (s) => h('p', { classe: 'avis-ligne', role: 'status' }, s ?? '');
+
+// ---------------------------------------------------------------------------------------------------------------
+// La liste des cinq positions, les raisons
+
+/**
+ * Une liste de choix, un seul pressé.
+ * @template {string | number} V
+ * @param {readonly { valeur: V, libelle: string, ecart?: boolean }[]} liste
+ * @param {V | null} choisie
+ * @param {(v: V) => void} choisir
+ * @param {string} [nom] le nom du groupe, lu par VoiceOver
+ */
+export function choix(liste, choisie, choisir, nom) {
+  return h('div', { classe: 'opts', role: 'group', 'aria-label': nom ?? null }, liste.map((x) => h('button', {
+    type: 'button', classe: `opt${x.ecart ? ' gap' : ''}`, 'aria-pressed': choisie === x.valeur ? 'true' : 'false',
+    geste: () => choisir(x.valeur),
+  }, t(x.libelle))));
+}
+
+/** Les cinq positions, de Très défavorable à Très favorable. @param {Position | null} choisie @param {(p: Position) => void} choisir */
+export function positions(choisie, choisir) {
+  const l = COMMUN.positions.map((libelle, i) => ({ valeur: /** @type {Position} */ (i + 1), libelle }));
+  return choix(l, choisie, choisir);
+}
+
+/** Le nom d'une position. @param {Position} p */
+export const nomPosition = (p) => COMMUN.positions[p - 1] ?? '';
+
+/** Une raison citée en fin de ligne : entre guillemets, ponctuation gardée. @param {string} texte */
+export const raisonCitee = (texte) => t(`« ${texte} »`);
+
+/**
+ * Les quatre raisons dans l'ordre d'affichage, puis « Aucune de ces raisons », un peu à part.
+ * @param {readonly RaisonAffichee[]} raisons @param {ChoixRaison | null} choisie @param {(r: ChoixRaison) => void} choisir
+ */
+export function raisons(raisons, choisie, choisir) {
+  /** @type {{ valeur: ChoixRaison, libelle: string, ecart?: boolean }[]} */
+  const l = raisons.map((r) => ({ valeur: r.rang, libelle: `« ${r.texte} »` }));
+  l.push({ valeur: 'aucune', libelle: COMMUN.aucuneRaison, ecart: true });
+  return choix(l, choisie, choisir);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les visages et les ronds de serviette (E7)
+
+/**
+ * Un visage : le rond (une ou deux lettres) et le pseudo dessous. Touchable s'il a un geste : son nom pour VoiceOver est
+ * le pseudo, le rond lui-même n'est pas lu.
+ * @param {Visage} v
+ * @param {{ taille?: 'S' | 'L' | null, pose?: boolean, grise?: boolean, geste?: () => void, legendes?: readonly string[],
+ *   sansNom?: boolean }} [o]
+ */
+export function visage(v, o = {}) {
+  const touchable = o.geste !== undefined;
+  return h(touchable ? 'button' : 'div', {
+    type: touchable ? 'button' : null, classe: `face${o.taille ? ` ${o.taille}` : ''}`,
+    'aria-pressed': touchable ? (o.pose ? 'true' : 'false') : null, 'aria-disabled': o.grise ? 'true' : null,
+    'aria-label': touchable ? v.pseudo : null, geste: o.grise ? undefined : o.geste, 'data-membre': v.id,
+  },
+  h('span', { classe: 'dot', 'aria-hidden': 'true' }, v.rond),
+  o.sansNom ? null : h('span', { classe: 'nom' }, v.pseudo),
+  (o.legendes ?? []).map((l) => h('span', { classe: 'cap' }, t(l))));
+}
+
+/** Une rangée de visages, dans l'ordre donné (le serveur range par ordre d'arrivée, E10). @param {Enfant} liste */
+export const visages = (liste) => h('div', { classe: 'faces' }, liste);
+
+// ---------------------------------------------------------------------------------------------------------------
+// La feuille qui monte du bas (2.2, « Relire »)
+
+/** @param {Enfant} contenu @param {{ fermer: () => void, nomFermer: string, nom?: string }} o */
+export function feuille(contenu, o) {
+  return h('div', { classe: 'feuille-fond' },
+    h('button', { type: 'button', classe: 'voile', 'aria-label': t(o.nomFermer), geste: o.fermer }),
+    h('div', { classe: 'feuille', role: 'dialog', 'aria-modal': 'true', 'aria-label': o.nom ? t(o.nom) : null },
+      h('div', { classe: 'grab', 'aria-hidden': 'true' }),
+      h('div', { classe: 'feuille-defile' }, contenu)));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les bandeaux
+
+/** Le bandeau du réseau (N18) : en haut, lu par VoiceOver dès qu'il apparaît. @param {'hors_ligne' | 'injoignable'} sorte */
+export function bandeauReseau(sorte) {
+  return h('div', { classe: 'bandeau-reseau', role: 'status', 'aria-live': 'polite' },
+    t(sorte === 'hors_ligne' ? COMMUN.reseau.bandeau : COMMUN.reseau.injoignable));
+}
+
+/** La ligne « Finir la révélation › » ou « Revoir la révélation › » (E3). @param {string} texte @param {() => void} geste */
+export function rouvrir(texte, geste) {
+  return h('button', { type: 'button', classe: 'rouvrir', geste }, t(texte));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Le curseur flou, le curseur net (règle 17 ; maquettes 1.7, 4.1, 4.3, 5.11)
+
+/** Une place d'affichage, en millièmes, en part de la largeur (CSS seulement). @param {number} m */
+const part = (m) => `${Math.max(0, Math.min(1000, m)) / 10}%`;
+
+/**
+ * Un curseur : ses deux pôles, et sa marque. Flou : une zone de sa largeur, centrée, rognée au bord, jamais décalée.
+ * Net : un point (creux pour un proche, 4.3). Le serveur donne centre et largeur en millièmes (`CurseurAffiche`).
+ * @param {CurseurAffiche} c @param {{ creux?: boolean, autre?: CurseurAffiche | null }} [o]
+ */
+export function curseur(c, o = {}) {
+  const [pole0, pole1] = COMMUN.tensions[c.tension];
+  /** @param {CurseurAffiche} x @param {boolean} creux */
+  const marque = (x, creux) => {
+    if (x.net) {
+      const e = h('span', { classe: `pt${creux ? ' hollow' : ''}` });
+      e.style.left = part(x.centre);
+      return e;
+    }
+    const g = Math.max(0, x.centre - x.largeur / 2);
+    const d = Math.min(1000, x.centre + x.largeur / 2);
+    const e = h('span', { classe: `haze${creux ? ' rev' : ''}` });
+    e.style.left = part(g);
+    e.style.width = part(d - g);
+    return e;
+  };
+  return h('div', { classe: 'slider', role: 'img', 'aria-label': t(COMMUN.curseurLu.replace('{pole0}', pole0).replace('{pole1}', pole1)) },
+    h('div', { classe: 'poles', 'aria-hidden': 'true' }, h('span', null, t(pole0)), h('span', null, t(pole1))),
+    h('div', { classe: 'track' }, marque(c, o.creux === true), o.autre ? marque(o.autre, true) : null));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Le repère de la journée (D-038)
+
+/**
+ * Les deux étapes, puis la ligne des cercles. Les états passent par la forme et la graisse, jamais par la seule
+ * couleur ; le repère ne se touche jamais.
+ * @param {Repere} r
+ * @param {{ deviner: string, repondre: string, fait: string, rienHier: string, lu: string }} mots
+ */
+export function repere(r, mots) {
+  /** @param {string} nom @param {string} etat */
+  const etape = (nom, etat) => h('span', { classe: etat }, t(etat === 'fait' ? `${nom} · ${mots.fait}` : etat === 'rien' ? `${nom} · ${mots.rienHier}` : nom));
+  return h('div', { role: 'group', 'aria-label': t(mots.lu) },
+    h('div', { classe: 'steps' }, etape(mots.deviner, r.deviner), etape(mots.repondre, r.repondre)),
+    r.cercles.length > 0 ? h('div', { classe: 'steps' }, r.cercles.map((c, i) => h('span', { classe: c.etat },
+      t(`${i > 0 ? '· ' : ''}${c.nom}${c.etat === 'fait' ? ' ✓' : ''}`)))) : null);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Le compte à rebours (CONTRAT.md, partie 3)
+
+/**
+ * Le temps qui reste avant `horloge.bascule`, en millisecondes : `(bascule − instant) / vitesse`, moins le temps écoulé
+ * depuis la réception de la réponse, mesuré par l'horloge monotone. Jamais l'heure du téléphone (R10).
+ * @param {Horloge} horloge @param {number} ecouleMs
+ */
+export function tempsRestantMs(horloge, ecouleMs) {
+  const brut = (Date.parse(horloge.bascule) - Date.parse(horloge.instant)) / horloge.vitesse;
+  return Math.max(0, brut - ecouleMs);
+}
+
+/** Heures et minutes, arrondies à la minute au-dessus : « 0 h 01 » jusqu'à la dernière seconde, jamais « 0 h 00 »
+ *  avant l'heure. @param {number} ms */
+export function heuresMinutes(ms) {
+  const minutes = Math.ceil(ms / 60_000);
+  return { h: Math.floor(minutes / 60), mm: String(minutes % 60).padStart(2, '0') };
+}
+
+/**
+ * Le compte à rebours : « Révélation dans 9 h 48 ». Il se met à jour chaque seconde, tant qu'il est dans la page, et
+ * appelle `aZero` une fois, à zéro : l'application redemande alors l'état (CONTRAT.md, partie 3). `recuA` : le
+ * `performance.now()` de la réception de la réponse qui porte `horloge`.
+ * @param {string} gabarit « Révélation dans {h} h {mm} » @param {Horloge} horloge @param {number} recuA @param {() => void} aZero
+ */
+export function compteARebours(gabarit, horloge, recuA, aZero) {
+  const e = h('div', { classe: 'rebours', role: 'timer' });
+  let fini = false;
+  const maj = () => {
+    const reste = tempsRestantMs(horloge, performance.now() - recuA);
+    const { h: heures, mm } = heuresMinutes(reste);
+    e.textContent = typographier(gabarit.replace('{h}', String(heures)).replace('{mm}', mm));
+    if (reste <= 0 && !fini) { fini = true; aZero(); }
+  };
+  maj();
+  // L'écran est redessiné en entier à chaque changement : un compte à rebours qui n'est plus dans la page s'arrête.
+  const minuterie = setInterval(() => {
+    if (!e.isConnected) { clearInterval(minuterie); return; }
+    maj();
+  }, 1000);
+  return e;
+}

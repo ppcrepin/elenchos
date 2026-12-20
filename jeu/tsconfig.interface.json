@@ -15,5 +15,5 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": ["public/**/*.js", "pages/**/*.js"]
+  "include": ["public/**/*.js", "pages/**/*.js", "tests/navigateur/**/*.js"]
 }

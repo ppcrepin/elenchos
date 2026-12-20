@@ -24,7 +24,7 @@
 //   moi         routes/moi.ts          3    Moi, l'écran d'un proche, les titres passés, quitter un cercle (2-14)
 //   dev         ../dev.ts              2-0  les deux routes du développement local, jamais montées en ligne
 
-import type { NomRoute } from '../routeur.ts';
+import type { NomRoute, RouteServie } from '../routeur.ts';
 
 export const MODULES_DE_ROUTES = [
   'etat', 'entree', 'compte', 'cercles', 'aujourdhui', 'deviner', 'repondre', 'revelation', 'vu', 'reglages', 'message', 'web',
@@ -39,7 +39,7 @@ export const TRAVAIL_DU_MODULE: Readonly<Record<NomModule, string>> = {
 };
 
 /** Le module de chaque route du contrat. Le type exige toutes les routes de `Routes`, et rien d'autre. */
-export const ROUTES_PAR_MODULE: { readonly [R in NomRoute]: NomModule } = {
+export const ROUTES_PAR_MODULE = {
   'GET /api/etat': 'etat',
   'POST /api/lien': 'entree', 'GET /api/accord': 'entree', 'POST /api/accord': 'entree', 'GET /api/entree': 'entree',
   'POST /api/entree/repondre': 'entree', 'GET /api/entree/bilan': 'entree',
@@ -62,7 +62,13 @@ export const ROUTES_PAR_MODULE: { readonly [R in NomRoute]: NomModule } = {
   'POST /api/abonnement': 'message',
   'POST /api/compteur': 'web',
   'POST /dev/connexion': 'dev', 'POST /dev/horloge': 'dev',
-};
+} as const satisfies { readonly [R in NomRoute]: NomModule };
+
+/** Les routes d'un module, d'après le registre (un type) : `RoutesDuModule<'entree'>` vaut `'POST /api/lien' | …`. */
+export type RoutesDuModule<M extends NomModule> = { [R in NomRoute]: (typeof ROUTES_PAR_MODULE)[R] extends M ? R : never }[NomRoute];
+
+/** La table d'un module : elle ne peut servir que les routes de ce module. Une route d'un autre module ne compile pas. */
+export type TableDuModule<M extends NomModule> = { [R in RoutesDuModule<M>]?: RouteServie<R> };
 
 /** Les lectures (CONTRAT.md, 1.3 et 1.5) : tout `GET`, et les lectures qui ont besoin d'un paramètre, faites par `POST`
  *  (l'ouverture d'un lien, un cercle, ses titres passés, un proche, l'écran Inviter, la fiche d'un texte). Le serveur
@@ -78,5 +84,5 @@ export function estUneLecture(route: NomRoute): boolean {
 
 /** Toutes les routes d'un module, dans l'ordre du registre. */
 export function routesDuModule(module: NomModule): NomRoute[] {
-  return (Object.keys(ROUTES_PAR_MODULE) as NomRoute[]).filter((r) => ROUTES_PAR_MODULE[r] === module);
+  return (Object.keys(ROUTES_PAR_MODULE) as NomRoute[]).filter((r) => (ROUTES_PAR_MODULE[r] as NomModule) === module);
 }

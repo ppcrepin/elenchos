@@ -44,7 +44,7 @@ export async function serveurDeTest(base: BaseDeTest, depart: Date, complements:
   const cles = fauxServiceDeCles(() => [CLE_APPLE]);
   const verificateur = config.apple ? creerVerificateurApple({ audience: config.apple.idApplication, horloge, fetch: cles.fetch }) : null;
   const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
-  const { table, recu } = creerRoutes({ pools, config, verificateur, journal });
+  const { table, recu } = creerRoutes({ pools, config, verificateur, journal, horlogeReglable: horloge });
   const serveur = creerServeur({ config, pools, horloge, vitesse: 1, journal, table, recu });
   await new Promise<void>((r) => serveur.listen(0, '127.0.0.1', r));
   const port = (serveur.address() as AddressInfo).port;

@@ -106,3 +106,7 @@ Une restauration remplace toute la base par une copie plus ancienne, **journal d
 4. Vérifier qu'il ne reste rien de chacun (`restesDuJoueur`), puis effacer la liste gardée en 1.
 
 L'outil qui fait ces quatre gestes, et son test (« un joueur effacé après la copie reste effacé après la restauration »), viendront avec le pas-à-pas de restauration (P-32). À la fin du test, la base est supprimée, non vidée, et sans sauvegarde manuelle (P-32).
+
+## Les numéros de migration (étape 2)
+
+Le socle de l'étape 2 (travail 2-0) en est le gardien : un travail qui a besoin d'une migration demande son numéro, et n'en prend pas un lui-même. Deux sont réservés par le plan (`docs/etape-6/plan-etape2.md`) : **0006**, la marque « démonstration » des cercles (2-10) ; **0007**, la marque `premierCercle` qui suit « Quitter » (2-14, voie rapide). Les numéros se suivent sans trou (`lireMigrations`) : si 2-14 n'est pas fait, le numéro suivant est rendu au travail qui le demande. Tant qu'aucune base réelle n'existe, 0001 à 0005 peuvent encore être réécrites ; une fois la base de l'hébergeur ouverte, plus jamais.

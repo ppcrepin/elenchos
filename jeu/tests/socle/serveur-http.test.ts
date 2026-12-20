@@ -98,9 +98,10 @@ describe('le serveur HTTP de l’étape 1', () => {
     });
   });
 
-  test('une route du contrat pas encore construite, une route /dev/, une adresse inconnue : introuvable (404)', async () => {
-    // `/preparer` n'existe qu'en mode préparation (preparation.ts) : le jeu, lui, ne la sert pas.
-    for (const [methode, chemin] of [['GET', '/api/aujourdhui'], ['POST', '/api/repondre'], ['POST', '/dev/horloge'],
+  test('une route du contrat pas encore construite, une adresse inconnue : introuvable (404)', async () => {
+    // `/preparer` n'existe qu'en mode préparation (preparation.ts) : le jeu, lui, ne la sert pas. Les routes `/dev/`,
+    // montées en local seulement depuis l'étape 2 (2-0), ont leur test : dev.test.ts.
+    for (const [methode, chemin] of [['GET', '/api/aujourdhui'], ['POST', '/api/repondre'], ['POST', '/api/vu'],
       ['GET', '/api/inconnue'], ['GET', '/'], ['GET', '/preparer'], ['GET', '/preparer.js']] as const) {
       const r = await s.demande(methode, chemin, methode === 'POST' ? { corps: {} } : {});
       assert.equal(r.statut, 404, `${methode} ${chemin}`);

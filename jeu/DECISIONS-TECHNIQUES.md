@@ -33,7 +33,7 @@
 | Interface | Modules JavaScript, `// @ts-check`, types en JSDoc vérifiés par `tsc` | Partie 1.2 |
 | Emballage | Capacitor 8.5.3 (CLI, core, ios), @capacitor/push-notifications 8.1.3 et @capacitor/app 8.1.2 (le cycle de vie : liens reçus, retour au premier plan), épinglés, en devDependencies : rien de cela ne tourne sur le serveur ; Swift Package Manager, sans CocoaPods | Partie 1.3 ; le plan, 2.1 |
 | Morceaux natifs | Un petit module Swift à nous, et une extension Swift de réception du message | Ce que le web ne fait pas ; pas de module tiers de plus |
-| Outils de développement | `typescript`, `@types/node`, `@types/pg`, et Capacitor (ci-dessus) ; `playwright-core` viendra avec les tests dans un navigateur (1.11) | Ceux du test de 18h, plus Capacitor |
+| Outils de développement | `typescript`, `@types/node`, `@types/pg`, Capacitor (ci-dessus), et `playwright-core` 1.63.0, épinglé (étape 2, 2-0 : le harnais du navigateur, 1.11) | Ceux du test de 18h, plus Capacitor ; `playwright-core` 1.63.0 est la version dont le Chromium est celui de la machine de l'équipe (1243), et il porte un WebKit pour macOS 14, 15 et 26 (la passe WebKit). Il ne télécharge aucun navigateur à l'installation, et ne tourne jamais sur le serveur |
 
 `jeu/` a son propre `package.json`, de type module, et son `Procfile` (`web: node src/serveur/principal.ts`) ; Scalingo installe ce dossier (`PROJECT_DIR=jeu`). À l'installation, le script `build` joue la garde des horaires puis les tests sans base (`tests/socle/*-sans-base.test.ts`) : de 15h à 19h et le dimanche, l'installation échoue (D-043, D-054). Au démarrage, le serveur joue les migrations et prépare les rôles lui-même (`principal.ts`). Les versions sont épinglées exactement, comme aujourd'hui. Les fichiers repris de `test-18h/` sont copiés dans `jeu/`, avec en tête leur origine ; `test-18h/` reste intact (D-060, point 3).
 
@@ -68,6 +68,12 @@ Le principe de l'essai est gardé : à chaque changement, l'écran entier est re
 - `secours.js` : la vue de secours, si `app.js` n'a pas démarré au bout de 4 secondes ;
 - `index.html`, avec sa règle stricte de chargement : seule l'adresse du serveur est permise pour les échanges (1.11) ;
 - les écrans du jeu, par lot, à partir de l'étape 2.
+
+**Le socle de l'étape 2** (travail 2-0, 20 décembre 2026) range l'interface pour que chaque travail écrive ses seuls fichiers :
+- `style.css` : La Tablée en entier (reprise du second essai), l'écran sur tout l'iPhone, zones sûres comprises ; la palette du soir sur `<html data-palette="soir">` ; `polices/` : les six faces réduites d'Alegreya et d'Alegreya Sans, leurs licences (SIL OFL 1.1) et leurs empreintes ;
+- `composants.js` (les petits blocs : boutons, cinq positions, raisons, visages et ronds, feuille, bandeaux, curseur flou, repère de la journée, compte à rebours), `typo.js` (la typographie, la même que celle du serveur, et les gabarits), `onglets.js` (les trois onglets) ;
+- `ecran.js` couvre tout le tableau de `CONTRAT.md`, 2.1, plus l'écran vide du chargement ; `ecrans.js` passe chaque choix au module de son travail (`ecrans/` : `socle.js`, `entree.js` 2-2, `cercles.js` 2-4, `aujourdhui.js` 2-0, `deviner.js` 2-5, `repondre.js` 2-6, `revelation.js` 2-7, `moi.js`) ; un écran pas encore construit montre l'écran provisoire de l'étape 1 ;
+- `textes.js` réexporte les mots rangés par famille (`textes/`), chacune avec son travail pour gardien.
 
 **Les morceaux Swift** (`jeu/ios/App/App/`), un seul module à nous, `ElenchosNatif.swift`, inscrit par `ElenchosBridgeViewController.swift` :
 - le trousseau : lire, écrire, effacer le jeton de session (base64url, 16 à 128 caractères ; autre chose est refusé). L'élément n'est lisible qu'après le premier déverrouillage depuis le démarrage, et n'est jamais copié vers un autre appareil (« ThisDeviceOnly ») ;
@@ -206,17 +212,21 @@ jeu/
   ios/                                    le projet iOS que Capacitor fabrique, avec nos morceaux Swift (App/App/),
                                           l'extension (App/Reception/), fixer-adresse.sh, et adresse-serveur.txt
                                           (l'adresse visée par la fabrication pour TestFlight)
-  src/                                    serveur (TypeScript) ; contrat.ts ; regles/, le moteur ; serveur/ ; base/
+  src/                                    serveur (TypeScript) ; contrat.ts ; regles/, le moteur ; serveur/ (routes/ :
+                                          un module par travail, routes/index.ts : le registre) ; base/
   src/base/migrations/                    SQL numérotés
-  public/                                 l'interface embarquée (JavaScript, JSDoc), styles ; polices : étape 2
+  public/                                 l'interface embarquée (JavaScript, JSDoc) : styles, polices/, textes/,
+                                          ecrans/ (un module par travail)
   pages/                                  les pages web du serveur : /preparer, la page du mode préparation (1.17) ;
                                           N1, confidentialité et invitation : étape 2
   textes/                                 FORMAT.md, exemple.json, puis le lot de Contenu
   outils/                                 contrôle, garde des horaires, migrations, table des lettres qui imitent les
-                                          nôtres ; plus tard : liens de créateur et de relecture, cercle de
-                                          démonstration, proches simulés
+                                          nôtres, joueurs inventés (base locale seulement) ; plus tard : liens de
+                                          créateur et de relecture, cercle de démonstration
   tests/                                  regles/ (le moteur), socle/ (serveur sans base, et base : exigent un
-                                          PostgreSQL jetable) ; plus tard : navigateur/, journal-base/
+                                          PostgreSQL jetable), interface/ (les modules de public/, sans navigateur),
+                                          navigateur/ (le harnais, le faux pont de Capacitor, la passe WebKit ;
+                                          exigent Chromium) ; plus tard : journal-base/
 .github/workflows/app-simulateur.yml, app-testflight.yml   la fabrication de l'application (1.11, 1.15)
 ```
 

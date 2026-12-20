@@ -1,0 +1,38 @@
+// Ce que reçoit chaque module de routes (étape 2, travail 2-0) : les connexions à la base, les réglages, le
+// vérificateur d'Apple, le journal, et, en local seulement, l'horloge réglable du développement (dev.ts).
+// Un module n'ouvre jamais de connexion lui-même, et ne parle à la base que par l'aide des transactions
+// (../transaction.ts).
+
+import type pg from 'pg';
+import type { Config } from '../config.ts';
+import type { DependancesConnexion } from '../connexion.ts';
+import type { Horloge } from '../horloge.ts';
+import type { Journal } from '../journal.ts';
+import { PasEncoreConstruit } from '../routeur.ts';
+
+export type DependancesRoutes = DependancesConnexion & {
+  pools: { jeu: pg.Pool; comptes: pg.Pool; envoi: pg.Pool };
+  config: DependancesConnexion['config'] & Pick<Config, 'apns' | 'protege' | 'local'>;
+  journal: Journal;
+  /** L'horloge du serveur quand on peut la régler (développement local, tests) : elle sert `POST /dev/horloge`. Absente,
+   *  la route répond `introuvable`. Jamais en ligne : les routes `/dev/` n'y sont pas montées (dev.ts). */
+  horlogeReglable?: Horloge & { regler(d: Date): void };
+};
+
+// --- Les parties pas encore construites --------------------------------------------------------------------------
+
+const A_CONSTRUIRE: unique symbol = Symbol('partie à construire');
+
+/** Une partie d'un assemblage qu'un travail n'a pas encore construite : appelée, elle lève `PasEncoreConstruit` (la
+ *  route répond `introuvable`). Un assemblage qui en reçoit une ne monte pas sa route du tout : une route à moitié
+ *  construite répond `introuvable` à tous, avec ou sans session, comme à l'étape 1 (CONTRAT.md, partie 6). Le travail
+ *  qui construit la partie remplace simplement cet appel par sa fonction. */
+export function partieAConstruire<F extends (...a: never[]) => Promise<unknown>>(quoi: string): F {
+  const f = async (): Promise<never> => { throw new PasEncoreConstruit(quoi); };
+  return Object.assign(f, { [A_CONSTRUIRE]: true }) as unknown as F;
+}
+
+/** Vrai si la partie est encore à construire. */
+export function estAConstruire(f: unknown): boolean {
+  return typeof f === 'function' && (f as unknown as Record<symbol, unknown>)[A_CONSTRUIRE] === true;
+}

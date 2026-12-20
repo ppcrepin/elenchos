@@ -1,90 +1,226 @@
 /*
-  Elenchos, étape 1 (coquille). Le minimum pour que les écrans se lisent, aux couleurs de La Tablée (D-012 ;
-  docs/identite/logo/LISEZMOI.md) : lin et brou le jour, soir et lin du soir la nuit, une seule teinte d'accent.
-  Pas encore de police embarquée : les polices Alegreya arrivent avec les vrais écrans (étape 2) ; d'ici là, celles
-  de l'iPhone. L'écran occupe tout l'iPhone, zones sûres comprises.
+  Elenchos : La Tablée en entier (D-012, D-014 ; étape 2, travail 2-0).
+  Origine : le style du second essai (docs/essai/a-ne-pas-ouvrir-2/outillage/page/style.css, partie « Téléphone : La
+  Tablée (maquettes finales) »), repris le 20 décembre 2026, le code seulement. Ce qui change :
+  - l'écran occupe tout l'iPhone, zones sûres comprises (encoche, île, barre d'accueil) : le cadre de l'essai (contour,
+    coins, croix placée dans le cadre, pages du cadre, frise, messagerie et écran verrouillé simulés) est retiré ;
+  - les couleurs sont des variables de :root, avec le sombre de l'iPhone, et la palette du soir posée par
+    l'application sur <html data-palette="soir"> le temps de la révélation (D-014) ;
+  - les polices Alegreya et Alegreya Sans sont des fichiers de l'application (polices/, licence SIL OFL 1.1), et non
+    plus des données insérées dans la page ;
+  - l'avis du cercle (l'escalier de l'essai) n'est pas repris : sa forme se décide avec 2-7 (une barre en cinq parts,
+    d'une seule teinte, DECISIONS-TECHNIQUES 2.2 ; UX et Direction artistique).
+  Les blocs que ces classes habillent sont dans composants.js. Aucune couleur, police ni taille nouvelle : celles des
+  maquettes finales, telles que l'essai les a mesurées.
 */
 
+@font-face { font-family: "Alegreya"; font-style: normal; font-weight: 700; font-display: block; src: url("polices/alegreya-700.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya"; font-style: italic; font-weight: 500; font-display: block; src: url("polices/alegreya-italique-500.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya"; font-style: italic; font-weight: 700; font-display: block; src: url("polices/alegreya-italique-700.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 400; font-display: block; src: url("polices/alegreya-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 700; font-display: block; src: url("polices/alegreya-sans-700.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: italic; font-weight: 400; font-display: block; src: url("polices/alegreya-sans-italique-400.woff2") format("woff2"); }
+
 :root {
-  --fond: #F2EEE8;      /* lin */
-  --encre: #2A211C;     /* brou */
-  --accent: #8A5714;    /* caramel */
-  --bouton-fond: #2A211C;
-  --bouton-encre: #F2EEE8;
+  /* Le jour : lin et brou, caramel et miel. */
+  --screen: #F2EEE8; --ink: #2A211C; --muted: #6B5F57; --line: rgba(42, 33, 28, 0.18); --fill: #FFFFFF; --hatch: #6B5F57;
+  --caramel: #8A5714; --honey: #E9B45A; --btn-bg: #2A211C; --btn-fg: #F2EEE8; --shadow: rgba(42, 33, 28, 0.09);
+  --ft: "Alegreya", Georgia, serif; --fb: "Alegreya Sans", "Trebuchet MS", system-ui, sans-serif;
+  --gouttiere: 16px;
   color-scheme: light dark;
 }
-
 @media (prefers-color-scheme: dark) {
-  :root {
-    --fond: #1C1612;    /* soir */
-    --encre: #F2ECE3;   /* lin du soir */
-    --accent: #E9B45A;  /* miel */
-    --bouton-fond: #F2ECE3;
-    --bouton-encre: #1C1612;
-  }
+  :root { --screen: #1C1612; --ink: #F2ECE3; --muted: #B8ACA2; --line: rgba(242, 236, 227, 0.18); --fill: #29211B; --hatch: #B8ACA2;
+    --caramel: #E9B45A; --honey: rgba(233, 180, 90, 0.25); --btn-bg: #E9B45A; --btn-fg: #1C1612; --shadow: rgba(0, 0, 0, 0.4); }
 }
+/* La palette du soir, le temps de la révélation (maquettes 2.7a à 3.3e) : la même, de jour comme de nuit. */
+:root[data-palette="soir"] { --screen: #1C1612; --ink: #F2ECE3; --muted: #B8ACA2; --line: rgba(242, 236, 227, 0.18); --fill: #29211B; --hatch: #B8ACA2;
+  --caramel: #E9B45A; --honey: rgba(233, 180, 90, 0.25); --btn-bg: #E9B45A; --btn-fg: #1C1612; --shadow: rgba(0, 0, 0, 0.4); color-scheme: dark; }
 
 * { box-sizing: border-box; }
-
-html, body {
-  margin: 0;
-  min-height: 100%;
-  background: var(--fond);
-  color: var(--encre);
-  font-family: -apple-system, system-ui, sans-serif;
-  font-size: 17px;
-  line-height: 1.45;
-  -webkit-text-size-adjust: 100%;
-}
-
-body {
-  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
-           max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
-}
-
 [hidden] { display: none !important; }
 
-.ecran {
-  max-width: 34rem;
-  margin: 12vh auto 0;
-}
+html, body { margin: 0; height: 100%; background: var(--screen); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { font-family: var(--fb); font-size: 16px; line-height: 1.45; font-synthesis: none; -webkit-tap-highlight-color: transparent; }
+button { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--caramel); outline-offset: 2px; }
+h1:focus, h2:focus { outline: none; }
 
-h1 {
-  font-family: ui-serif, Georgia, serif;
-  font-size: 1.75rem;
-  line-height: 1.2;
-  margin: 0 0 1rem;
-}
+/* L'écran : tout l'iPhone. Le haut du contenu sous l'encoche ; le bas au-dessus de la barre d'accueil. */
+#application { height: 100%; }
+.ecran { height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; background: var(--screen);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+.corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 12px var(--gouttiere) 12px; display: flex; flex-direction: column; gap: 10px;
+  background:
+    linear-gradient(var(--screen) 30%, transparent) center top,
+    linear-gradient(transparent, var(--screen) 70%) center bottom,
+    radial-gradient(farthest-side at 50% 0, var(--shadow), transparent) center top,
+    radial-gradient(farthest-side at 50% 100%, var(--shadow), transparent) center bottom;
+  background-repeat: no-repeat; background-size: 100% 36px, 100% 36px, 100% 12px, 100% 12px; background-attachment: local, local, scroll, scroll; }
+/* dans l'écran qui défile, rien ne se comprime pour faire tenir le contenu : c'est l'écran qui défile */
+.corps > * { flex-shrink: 0; }
+:root[data-palette="soir"] .corps { background: radial-gradient(circle at 50% 42%, rgba(233, 180, 90, 0.38), transparent 60%); }
+/* Le geste principal, en bas, toujours visible sans défiler ; au-dessus de la barre d'accueil s'il n'y a pas d'onglets. */
+.bas { flex: none; display: grid; gap: 8px; padding: 8px var(--gouttiere) max(8px, env(safe-area-inset-bottom)); }
+.bas + .tabbar, .ecran.avec-onglets .bas { padding-bottom: 8px; }
+/* Un écran seul (accueil, réseau, mise à jour, appareil, secours) : le texte au premier tiers. */
+.corps.seul { justify-content: flex-start; padding-top: 12vh; }
 
-h1:focus { outline: none; }
+/* Les boutons */
+.btn1 { font: 700 16px/1.3 var(--fb); width: 100%; min-height: 48px; background: var(--btn-bg); color: var(--btn-fg) !important; border: 0; border-radius: 12px;
+  padding: 12px; cursor: pointer; text-align: center; text-decoration: none; display: block; }
+.btn1[aria-disabled="true"], .btn1:disabled { opacity: 0.4; cursor: default; }
+.btn2 { font: inherit; width: 100%; min-height: 44px; background: transparent; border: 1.5px solid var(--ink); border-radius: 12px; padding: 9px; cursor: pointer; text-align: center; }
+.btn2[aria-disabled="true"], .btn2:disabled { opacity: 0.4; cursor: default; }
+.link, .plain { font: inherit; background: none; border: 0; padding: 0; color: var(--ink); text-align: left; cursor: pointer; }
+.link { text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; min-height: 44px; }
+.link.en-ligne { min-height: 0; display: inline; font-size: inherit; color: inherit; }
+.back { font-size: 0.9rem; align-self: flex-start; min-height: 44px; }
+.croix { position: absolute; top: calc(env(safe-area-inset-top) + 4px); right: max(4px, env(safe-area-inset-right)); width: 44px; height: 44px;
+  display: grid; place-items: center; font: 400 1.4rem/1 var(--fb); background: none; border: 0; cursor: pointer; z-index: 2; }
 
-p { margin: 0 0 1rem; }
+/* Les onglets (§6) : Aujourd'hui, Le Cercle, Moi */
+.tabbar { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); padding: 8px 0 env(safe-area-inset-bottom); background: var(--screen); }
+.tab { font: inherit; background: none; border: 0; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.78rem;
+  color: var(--muted) !important; min-height: 44px; }
+.tab::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 3px double currentColor; }
+.tab[aria-current="page"] { color: var(--ink) !important; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
-.bouton {
-  display: block;
-  width: 100%;
-  min-height: 48px;
-  margin: 1.5rem 0 0.75rem;
-  padding: 0.75rem 1rem;
-  border: 0;
-  border-radius: 12px;
-  background: var(--bouton-fond);
-  color: var(--bouton-encre);
-  font: inherit;
-  font-weight: 600;
-}
+/* L'en-tête, les bandeaux, les boîtes */
+.hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hd-titre { font-family: var(--ft); font-weight: 700; font-size: 1.3rem; margin: 0; line-height: 1.25; }
+.hd .droite { font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+.texte-systeme { font-family: system-ui, -apple-system, sans-serif; text-decoration: none; display: inline-block; font-variant-emoji: text; }
+.band { background: transparent; border-top: 6px double var(--caramel); padding: 6px 0 0; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+.banner, .box, .guess { background: var(--fill); border: 0; border-top: 6px double var(--caramel); border-radius: 14px; box-shadow: 0 1px 2px var(--shadow), 0 6px 16px var(--shadow); }
+.banner { padding: 10px 12px; font-size: 0.9rem; }
+.box { padding: 10px; display: grid; gap: 8px; }
+.label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.ttl { font-family: var(--ft); font-weight: 700; font-size: 1.3rem; line-height: 1.25; margin: 0; text-wrap: balance; }
+h1.ttl { font-size: 1.75rem; line-height: 1.2; }
+.lines { display: grid; gap: 2px; font-size: 1rem; }
+.q { font-weight: 700; font-size: 1rem; }
+.small { font-size: 0.85rem; color: var(--muted); }
+.small.regle { margin-top: -8px; text-wrap: pretty; }
+.p { font-size: 1rem; margin: 0; }
+.p b { font-weight: 700; }
+.big { font-family: var(--ft); font-weight: 700; font-size: 1.8rem; line-height: 1.15; text-wrap: balance; }
+.huge { font-family: var(--ft); font-weight: 700; font-size: 3rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.rule { border: 0; border-top: 1px solid var(--line); margin: 2px 0; width: 100%; }
+.insecable { white-space: nowrap; }
+.avis-ligne { min-height: 1.45em; margin: 0; font-size: 0.9rem; }
 
-.bouton:disabled { opacity: 0.5; }
+/* La liste des cinq positions, les raisons */
+.opts { display: grid; gap: 6px; }
+.opt { font: inherit; font-size: 1rem; text-align: left; background: var(--fill); border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; cursor: pointer; min-height: 44px; }
+.opt[aria-pressed="true"] { background: var(--ink); color: var(--screen) !important; border-color: var(--ink); }
+.opt.gap { margin-top: 6px; }
 
-.bouton:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
+/* Les visages et les ronds de serviette (E7) */
+.faces { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.face { font: inherit; background: none; border: 0; padding: 0; display: grid; justify-items: center; gap: 2px; font-size: 0.72rem; max-width: 64px; text-align: center; overflow-wrap: anywhere; }
+button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
+.dot { width: 40px; height: 40px; border-radius: 50%; border: 4px double var(--ink); background: var(--fill); display: grid; place-items: center;
+  font-family: var(--ft); font-style: italic; font-weight: 500; }
+.face.L { max-width: 130px; }
+.face.L .dot { width: 64px; height: 64px; font-size: 1.7rem; }
+.face.S .dot { width: 34px; height: 34px; font-size: 0.85rem; }
+.face[aria-pressed="true"] .dot { background: var(--ink); color: var(--screen); }
+.face[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+.face .cap { color: var(--muted); font-size: 0.68rem; line-height: 1.2; }
+:root[data-palette="soir"] .face.L .dot { background: #F2EEE8; color: #2A211C; border-color: #2A211C; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); }
+.faceline { display: flex; gap: 10px; align-items: center; flex-wrap: nowrap; }
+.faceline .p { min-width: 0; }
 
-.avis { min-height: 1.45em; }
+/* Une carte de Deviner */
+.cartes { display: grid; gap: 10px; }
+.guess { padding: 10px; display: grid; gap: 8px; }
+.guess .ans { font-size: 0.92rem; font-weight: 700; }
+.guess .why { font-style: italic; font-size: 0.85rem; }
+.guess .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.guess .faces { gap: 8px; }
+.guess .row > .link { min-height: 44px; display: flex; align-items: center; }
+.guess.passee .ans, .guess.passee .faces { opacity: 0.6; }
 
-.bloc-message {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--accent);
-}
+/* Le repère de la journée (D-038) */
+.steps { display: flex; gap: 14px; font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
+.steps .en_cours { color: var(--ink); font-weight: 700; }
+.steps .rien { font-style: italic; }
+
+/* Le curseur flou, le curseur net (maquettes 1.7, 4.1, 4.3, 5.11) */
+.slider { display: grid; gap: 4px; }
+.poles { display: flex; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--muted); }
+.track { position: relative; height: 18px; }
+.track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid var(--ink); }
+.haze { position: absolute; top: 4px; height: 10px; border-radius: 6px; background: linear-gradient(90deg, transparent, var(--honey) 22%, var(--caramel) 50%, var(--honey) 78%, transparent); }
+.haze.rev { height: 8px; top: 5px; background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 4px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
+.pt { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); transform: translate(-50%, -50%); }
+.pt.hollow { width: 15px; height: 15px; background: var(--fill); border: 4px double var(--ink); }
+.track.barre-cercle { height: 28px; }
+.ini { position: absolute; top: 50%; min-width: 24px; height: 24px; padding: 0 3px; border-radius: 12px; background: var(--fill); border: 3px double var(--ink);
+  transform: translate(-50%, -50%); font: italic 700 0.65rem/1 var(--ft); display: grid; place-items: center; white-space: nowrap; }
+
+/* La barre du portrait (D-026) */
+.barre-zone { position: relative; height: 16px; }
+.barre-zone .chemin { position: absolute; left: 0; right: 0; top: 4px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.barre-zone .fait { display: block; height: 100%; background: var(--caramel); border-radius: 4px; }
+.barre-zone .borne { position: absolute; right: 0; top: 0; width: 2px; height: 16px; border-radius: 1px; background: var(--ink); }
+
+/* Le compte à rebours (2.5, 1.13) */
+.rebours { font-family: var(--ft); font-weight: 700; font-size: 1.8rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+
+/* La révélation : points de progression, carte fermée et rond « ? » qui se retourne (E10) */
+.dots { display: flex; gap: 5px; justify-content: center; padding-top: 18px; min-height: 8px; flex: none; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--ink); }
+.dots i.on { background: var(--ink); }
+.apres { display: grid; gap: 10px; }
+.apres.cache { visibility: hidden; }
+.rond { width: 64px; height: 64px; perspective: 600px; }
+.rond-interieur { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 450ms ease; }
+.rond.retourne .rond-interieur { transform: rotateX(180deg); }
+.rond-face { position: absolute; inset: 0; border-radius: 50%; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: grid; place-items: center;
+  background: #F2EEE8; color: #2A211C; border: 4px double #2A211C; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); padding: 0; }
+.rond-recto { font: 700 1.7rem/1 var(--ft); cursor: pointer; min-width: 64px; min-height: 64px; }
+.rond-verso { transform: rotateX(180deg); font: italic 500 1.7rem/1 var(--ft); }
+@media (prefers-reduced-motion: reduce) { .rond-interieur { transition: none; } }
+
+/* Les champs, le code à six chiffres */
+.field { display: grid; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+.champ { border: 1.5px solid var(--line); border-radius: 8px; padding: 9px 10px; color: var(--ink); font: 400 16px/1.3 var(--fb); background: var(--fill); width: 100%; min-height: 44px; }
+.voies { display: grid; gap: 8px; }
+
+/* Les listes, les sous-onglets, l'interrupteur (Réglages 5.7, Moi 5.2, 5.3) */
+.listrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; align-content: center; gap: 2px 10px;
+  border-bottom: 1px solid var(--line); padding: 7px 0; font: inherit; font-size: 0.88rem; width: 100%;
+  background: none; border-top: 0; border-left: 0; border-right: 0; text-align: left; }
+button.listrow { cursor: pointer; min-height: 44px; }
+.listrow > * { flex: 1 0 0; min-width: auto; max-width: max-content; text-wrap: balance; }
+.listrow > span:last-child { color: var(--muted); text-align: right; }
+.subtabs { display: flex; align-items: baseline; gap: 14px; font-size: 0.86rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.subtabs [aria-current="page"] { color: var(--ink); font-weight: 700; }
+.subtabs .plain { color: var(--muted) !important; font-size: inherit; min-height: 44px; }
+.toggle { display: flex; justify-content: space-between; align-items: center; font: inherit; font-size: 0.9rem; background: none; border: 0; padding: 0; width: 100%; min-height: 44px; cursor: pointer; text-align: left; }
+.toggle i { width: 38px; height: 22px; border-radius: 11px; border: 1.5px solid var(--ink); position: relative; flex: none; }
+.toggle i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 15px; height: 15px; border-radius: 50%; background: var(--ink); }
+.toggle[aria-checked="true"] i::after { left: auto; right: 2px; }
+
+/* La ligne « Finir / Revoir la révélation › » (E3) */
+.rouvrir { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; width: 100%; font: inherit; font-size: 0.9rem;
+  background: none; border: 0; border-bottom: 1px solid var(--line); padding: 0; cursor: pointer; text-align: left; color: var(--ink); }
+
+/* La feuille qui monte du bas (2.2 « Devine aussi pourquoi », « Relire ») */
+.feuille-fond { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end; }
+.voile { position: absolute; inset: 0; background: rgba(28, 22, 18, 0.45); border: 0; padding: 0; cursor: pointer; }
+.feuille { position: relative; background: var(--screen); border-radius: 16px 16px 0 0; padding: 8px var(--gouttiere) max(14px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; max-height: 85%; }
+.feuille-defile { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: grid; gap: 10px; min-height: 0; }
+.grab { width: 38px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 4px; }
+
+/* Le bandeau du réseau (N18) : encre sur lin, sans rouge (D-012) ; il ne cache jamais le geste principal. */
+.bandeau-reseau { flex: none; padding: 8px var(--gouttiere); font-size: 0.85rem; background: var(--fill); border-bottom: 1px solid var(--line); }
+
+/* La vue de secours (index.html) */
+#secours { padding: max(12vh, env(safe-area-inset-top)) var(--gouttiere) 0; }
+#secours h1 { font-family: var(--ft); font-weight: 700; font-size: 1.75rem; line-height: 1.2; margin: 0 0 1rem; }

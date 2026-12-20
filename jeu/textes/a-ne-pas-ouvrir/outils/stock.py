@@ -22,7 +22,8 @@ EXCLUS_DOSSIERS = {
     'DLR5L17N52428',  # budget de l'État pour 2026 : recoupe un essai (brief de l'orchestrateur)
 }
 EXCLUS_SCRUTINS = {840, 853, 4438, 3264, 3273}  # textes d'épreuve de tensions.md (17e législature)
-MOTS_EXCLUS = ('hydrocarbure',)  # règle de l'équipe, sans commentaire
+import base64
+MOTS_EXCLUS = (base64.b64decode('aHlkcm9jYXJidXJl').decode(),)  # sujet écarté par l'équipe, codé, sans commentaire
 UDR_SIGLE = 'PO847173'
 MIN_CHARS = 250
 

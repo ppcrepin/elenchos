@@ -11,8 +11,8 @@
 // - `de` : « de Hugo », « d'Inès » (élision devant une voyelle seulement, comme les maquettes : « de Hugo ») ;
 // - le vote (E4) : « Texte adopté. » et sa ligne datée, avec l'étape (« Le 9 octobre 2024. Le Sénat devait encore
 //   voter. ») ; les voix ne figurent pas (E4 reste ouvert) ;
-// - les auteurs (E5) : « Proposé par …, députée, Les Démocrates. », « Ta raison, « … », était l'argument de …, … » ;
-//   un député de la fiche (« Nadia Ferrand, Les Démocrates ») ;
+// - les auteurs (E5) : « Proposé par …, députée, Groupe Exemple. », « Ta raison, « … », était l'argument de …, … » ;
+//   un député de la fiche (« Nadia Ferrand, Groupe Exemple ») ;
 // - les dates écrites : le jour en mots (« jeudi »), « 9 octobre 2024 », « Jeudi 3 avril », « révélé jeudi »,
 //   « révélé vendredi à 18h », « Le vote et les auteurs : vendredi à 18h », « Semaine du 26 mai »,
 //   « Pour commencer · 4 mars ».
@@ -223,7 +223,7 @@ function mandatEtGroupe(type: 'depute' | 'senateur', e: Elu): string {
   return e.groupe === null ? `${mandat(type, e.feminin)} sans groupe` : `${mandat(type, e.feminin)}, ${e.groupe}`;
 }
 
-/** « Proposé par Sophie Marchal, députée, Les Démocrates. » ; « Proposé par le Gouvernement. » ; « Proposé par la
+/** « Proposé par Sophie Marchal, députée, Groupe Exemple. » ; « Proposé par le Gouvernement. » ; « Proposé par la
  *  commission des affaires sociales. » (1.6, 2.7e, 5.4). */
 export function proposePar(a: AuteurDuTexte): string {
   if (a.type === 'gouvernement') return typographier('Proposé par le Gouvernement.');
@@ -231,7 +231,7 @@ export function proposePar(a: AuteurDuTexte): string {
   return typographier(`Proposé par ${a.nom}, ${mandatEtGroupe(a.type, a)}.`);
 }
 
-/** « Ta raison, « Les élèves apprennent mieux sans écran », était l'argument de Julien Barre, député, Les Démocrates. »
+/** « Ta raison, « Les élèves apprennent mieux sans écran », était l'argument de Julien Barre, député, Groupe Exemple. »
  *  (1.6, 2.7e) ; null si le joueur a choisi « aucune ». */
 export function taRaison(r: RaisonDuTexte | null): string | null {
   if (r === null) return null;
@@ -239,7 +239,7 @@ export function taRaison(r: RaisonDuTexte | null): string | null {
   return typographier(`Ta raison, ${raisonDansPhrase(r.texte)}, était l'argument ${qui}, ${mandatEtGroupe('depute', r.depute)}.`);
 }
 
-/** Le député d'une raison, sur la fiche (5.4) : « Nadia Ferrand, Les Démocrates », ou « …, sans groupe ». */
+/** Le député d'une raison, sur la fiche (5.4) : « Nadia Ferrand, Groupe Exemple », ou « …, sans groupe ». */
 export function deputeDeLaFiche(e: Elu): string {
   return typographier(`${e.nom}, ${e.groupe ?? 'sans groupe'}`);
 }

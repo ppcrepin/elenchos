@@ -25,6 +25,7 @@ import type { Config } from './config.ts';
 import { fermetureDuJour, jourDeJeu, type Horloge } from './horloge.ts';
 import { ROUTES, typeErreur, type Detail, type Journal, type Route } from './journal.ts';
 import { PasEncoreConstruit, STATUTS, type Contexte, type NomRoute, type RouteServie, type TableDesRoutes } from './routeur.ts';
+import { estUneLecture } from './routes/index.ts';
 import { jetonDeLEntete, lireSession, type SessionLue } from './sessions.ts';
 
 /** L'origine de l'interface embarquée (Capacitor, iOS). */
@@ -41,7 +42,7 @@ export const LIMITES = {
 };
 
 export type DependancesServeur = {
-  config: Pick<Config, 'enLigne' | 'adressePublique' | 'secretSession' | 'fabricationMinimale'>;
+  config: Pick<Config, 'enLigne' | 'protege' | 'adressePublique' | 'secretSession' | 'fabricationMinimale'>;
   pools: { comptes: pg.Pool };
   horloge: Horloge;
   /** 1 en ligne ; plus en local, horloge accélérée (CONTRAT.md, partie 5). */
@@ -202,7 +203,10 @@ export function creerServeur(d: DependancesServeur): Server {
       }
     }
 
-    // Une route du contrat pas encore construite, une route /dev/ (jamais montée à l'étape 1), une adresse inconnue.
+    // Une route /dev/ dans un environnement protégé (Scalingo, GitHub) : introuvable, avant même de chercher la route
+    // (le deuxième des trois verrous de CONTRAT.md, partie 5 ; dev.ts).
+    if (chemin.startsWith('/dev/') && config.protege) throw new ErreurDemande('introuvable');
+    // Une route du contrat pas encore construite, une adresse inconnue.
     const servie = (d.table as Record<string, RouteServie<NomRoute> | undefined>)[cle];
     if (route === '(autre)' || servie === undefined) {
       if (route !== '(autre)') suivi.detail = 'pas encore construit';
@@ -225,7 +229,9 @@ export function creerServeur(d: DependancesServeur): Server {
     const envoi = servie.lire(corps);
     if (envoi === undefined) throw new ErreurDemande('requete_invalide');
 
-    const ctx: Contexte = { maintenant, session };
+    // Une lecture (tout GET, et les lectures par POST : routes/index.ts) : l'aide des transactions l'ouvre en lecture
+    // seule (transaction.ts ; CONTRAT.md, 1.5).
+    const ctx: Contexte = { maintenant, session, lecture: estUneLecture(route as NomRoute) };
     const r = await (servie.traiter as (c: Contexte, e: unknown) => Promise<{ donnees: unknown } | { erreur: CodeErreur }>)(ctx, envoi);
     if ('erreur' in r) erreur(res, r.erreur, maintenant);
     else envoyer(res, 200, { ok: true, fabricationMinimale: config.fabricationMinimale, horloge: horlogeDe(maintenant), donnees: r.donnees });

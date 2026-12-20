@@ -36,6 +36,17 @@ export function horlogeAcceleree(depart: Date | null, vitesse: number, systeme: 
   return { maintenant: () => new Date(d0 + (systeme() - t0) * vitesse) };
 }
 
+/** L'horloge du développement local qu'on fait sauter (`POST /dev/horloge`, CONTRAT.md, partie 5 ; dev.ts) : elle suit
+ *  `base` (celle du système, ou l'horloge accélérée), décalée de ce que le dernier saut a demandé. Après un saut, elle
+ *  continue à la vitesse de `base`. Jamais en ligne : principal.ts ne la crée que hors d'un environnement protégé. */
+export function horlogeSautable(base: Horloge): Horloge & { regler(d: Date): void } {
+  let decalage = 0;
+  return {
+    maintenant: () => new Date(base.maintenant().getTime() + decalage),
+    regler: (d: Date) => { decalage = d.getTime() - base.maintenant().getTime(); },
+  };
+}
+
 /** L'heure du rendez-vous : 18h00, heure de Paris (§2). */
 export const HEURE_DU_RENDEZ_VOUS = 18;
 

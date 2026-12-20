@@ -610,6 +610,14 @@ Le porteur : « N'hésite pas à utiliser les meilleurs modèles pour avoir quel
 - **Toutes les relectures et vérifications** passent sur Claude Fable 5.1, le plus capable, différent du modèle des auteurs : le Vérificateur (inchangé), Cohérence, la vérification de fidélité des fiches (inchangée), les annotations à l'aveugle et le relevé des votes en double. D-001 est tenu : le Vérificateur ne tourne pas sur le modèle de la session principale.
 - **Le mécanique** (comptes, comparaisons, contrôles de forme) reste aux scripts : c'est plus sûr qu'un agent.
 
+### D-072 — Les amis entrent quand tout le jeu est prêt · Décidé (20 décembre 2026)
+
+QCM sur la voie rapide (`docs/etape-6/voie-rapide.md`, relue par Cohérence puis par le Vérificateur, OK avec corrections faites) : « Quand vos amis entrent-ils dans le jeu ? » Le porteur répond **« Quand tout est prêt »**. Il n'a pas suivi la recommandation de l'équipe, qui était d'entrer dès que le cœur du jeu est prêt.
+
+- **D-062, point 1, est confirmé** : les amis jouent le jeu entier dès le premier jour. Le plan lancé par D-064 garde ses étapes 3 à 5 avant les amis. Le découpage de l'étape 2 est celui de `docs/etape-6/plan-etape2.md`, sans sa partie 9 (« Si la voie rapide est retenue »).
+- Estimation de l'équipe, non un engagement : premiers amis vers mi-février à fin mars 2027 ; environ 70 à 100 € jusqu'à la fin du test (D-063).
+- Restent à trancher par l'équipe avant la vague 2 de l'étape 2 : quels textes le porteur et le relecteur d'Apple jouent en ligne avant les amis (`plan-etape2.md`, partie 11). Les arbitrages A et B, sur le cercle de démonstration, seront ensuite présentés au porteur pour ratification.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.

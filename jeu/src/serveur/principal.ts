@@ -28,7 +28,7 @@ import { ClesChangees, verifierTemoinDesCles } from '../base/temoin.ts';
 import { creerEnvoyeurApns } from './apns.ts';
 import { creerVerificateurApple } from './apple.ts';
 import { lireConfig, type Config } from './config.ts';
-import { horlogeAcceleree, horlogeSysteme } from './horloge.ts';
+import { horlogeAcceleree, horlogeSautable, horlogeSysteme } from './horloge.ts';
 import { creerJournal, typeErreur } from './journal.ts';
 import { creerPlanificateur } from './planificateur.ts';
 import { creerServeurPreparation } from './preparation.ts';
@@ -108,14 +108,17 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   };
 
   // L'horloge : celle du système en ligne ; accélérée en local seulement (ses réglages sont refusés en ligne).
+  // En local, elle saute aussi sur demande (`POST /dev/horloge`, dev.ts) ; en ligne, jamais.
   const accelere = !config.protege && (config.local.horlogeVitesse !== null || config.local.horlogeDepart !== null);
   const vitesse = accelere ? (config.local.horlogeVitesse ?? 1) : 1;
-  const horloge = accelere ? horlogeAcceleree(config.local.horlogeDepart, vitesse) : horlogeSysteme;
+  const horlogeDeBase = accelere ? horlogeAcceleree(config.local.horlogeDepart, vitesse) : horlogeSysteme;
+  const horlogeReglable = config.protege ? undefined : horlogeSautable(horlogeDeBase);
+  const horloge = horlogeReglable ?? horlogeDeBase;
 
   const verificateur = config.apple ? creerVerificateurApple({ audience: config.apple.idApplication, horloge }) : null;
   const envoyeur = config.apns && config.enLigne ? creerEnvoyeurApns({ ...config.apns, horloge }) : null;
   const planificateur = creerPlanificateur({ pools, envoyeur, horloge, journal, vitesse });
-  const { table, recu } = creerRoutes({ pools, config, verificateur, journal });
+  const { table, recu } = creerRoutes({ pools, config, verificateur, journal, ...(horlogeReglable ? { horlogeReglable } : {}) });
   const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu });
 
   serveur.listen(config.port, () => {

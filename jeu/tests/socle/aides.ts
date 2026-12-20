@@ -73,6 +73,8 @@ export function empreinteDe(mot: string): string {
 }
 
 export const JOURS = { lundi: '2026-10-19', mardi: '2026-10-20', mercredi: '2026-10-21', dimanche: '2026-10-25' };
+/** L'heure des accords du monde inventé : avant toutes les heures que déclarent les tests. */
+export const ACCORD_DES_TESTS = new Date('2026-10-01T08:00:00Z');
 /** Le mardi 20 octobre 2026 à midi, heure de Paris : avant la fermeture du texte du mardi. */
 export const MARDI_MIDI = '2026-10-20T10:00:00Z';
 
@@ -125,8 +127,10 @@ export async function nouveauJoueur(base: BaseDeTest, pseudo: string, rond: stri
   };
   await commeJoueur(base, j.id, async (c) => {
     await c.query("INSERT INTO joueur (id, etat, cree_le) VALUES ($1, 'provisoire', now())", [j.id]);
-    await c.query('INSERT INTO consentement (id, joueur_id, version, donne_le, quinze_ans_et_plus) VALUES ($1, $2, 1, now(), true)',
-      [j.consentement, j.id]);
+    // L'accord est daté d'avant toutes les heures que les tests déclarent (octobre 2026) : daté de l'heure réelle, il
+    // serait « donné après » la réponse d'un test qui déclare une heure passée, et la base refuserait la réponse (P-34).
+    await c.query('INSERT INTO consentement (id, joueur_id, version, donne_le, quinze_ans_et_plus) VALUES ($1, $2, 1, $3, true)',
+      [j.consentement, j.id, ACCORD_DES_TESTS]);
     await c.query('UPDATE joueur SET pseudo = $2, pseudo_comparaison = $3 WHERE id = $1', [j.id, pseudo, pseudoComparaison(pseudo)]);
   });
   await enTransaction(base.module('comptes'), {}, async (c) => {
