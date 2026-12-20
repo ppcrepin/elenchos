@@ -90,3 +90,21 @@ Six fiches nouvelles, dans l'ordre de la table (recalculée après chaque fiche)
 ### Règles à garder en tête
 
 Ne jamais ouvrir `docs/essai/a-ne-pas-ouvrir*/`. Aucun nom de modèle d'IA ni adresse e-mail dans ce dossier (le contrôle du dépôt les refuse ; attention aux députés dont le prénom est un nom de modèle). Un sujet exclu par l'équipe n'est pas cité. Aucun commit par Contenu : l'orchestrateur s'en charge.
+
+## 20 décembre 2026, nuit — reprise par un troisième agent Contenu : jours 18 et suivants
+
+*Même méthode, mêmes outils. T01 à T20 et leurs paquets ne sont pas touchés (vérifications en cours ailleurs). Copie de l'état de départ (source, table, lot) gardée dans le dossier de travail (`contenu-suite/sauvegarde/`). Fiches de travail : `contenu-suite/fiches/`.*
+
+### Consignes de l'orchestrateur (arbitrages de l'équipe, D-062 point 5)
+
+1. « Tradition ou changement » : chercher aussi dans la fenêtre de 24 mois pour cette seule tension, pour atteindre au moins 6 textes du jour (C24), au moins un quart de « tradition » (D-064).
+2. Égalité entre groupes (D-044) : privilégier Les Démocrates, Horizons & Indépendants et LIOT.
+3. Éviter les dossiers et scrutins qui recoupent un essai ; noter ici chaque nouveau candidat (il repasse le recoupement).
+
+### Avancement (mis à jour à chaque fiche)
+
+- **T21, jour 18** : listes paritaires dans les communes de moins de 1 000 habitants, scrutin 1303 (ensemble, adopté définitivement le 7 avril 2025 ; tension T, sens 1). Case ajoutée à la place de la case « à remplacer » C (SO, sens 1, adopté). Auteure d'une autre législature (Élodie Jacquier-Laforge, groupe de la 15e législature ajouté à la liste fermée). Contrôles : aucun bloquant.
+
+### Nouveaux candidats, à recouper avec les essais
+
+- 1303 (dossier DLR5L15N43846, mode de scrutin municipal et parité).

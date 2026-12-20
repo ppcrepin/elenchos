@@ -347,17 +347,6 @@
    "scrutin": null,
    "tension": "SO",
    "sens": 1,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement C)",
-   "sujet": "À remplacer (recoupement, ancien jour 26)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse"
-  },
-  {
-   "scrutin": null,
-   "tension": "SO",
-   "sens": 1,
    "issue": "rejete",
    "commission": "à déterminer (remplacement D)",
    "sujet": "À remplacer (place laissée par 3261, passé au jour 4)",

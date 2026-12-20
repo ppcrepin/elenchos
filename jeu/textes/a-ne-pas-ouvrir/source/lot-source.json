@@ -71,6 +71,12 @@
    "chambre": "assemblee",
    "legislature": 17,
    "identifiant": "PO872880"
+  },
+  {
+   "libelle": "Mouvement Démocrate (MoDem) et Démocrates apparentés",
+   "chambre": "assemblee",
+   "legislature": 15,
+   "identifiant": "PO774834"
   }
  ],
  "commissions": [
@@ -2382,6 +2388,123 @@
     "r2 et r4": "Inattendues pratiques : inutilité pour prévenir (r2) ; effet de bord de la suppression (r4).",
     "Commission": "Commission spéciale chargée d'examiner la proposition de loi (organe PO884839) ; libellé raccourci (C5).",
     "Vote": "Rejeté : étape aucune."
+   }
+  },
+  {
+   "id": "T21",
+   "role": "jour",
+   "rang": 18,
+   "titre": "Listes paritaires même dans les plus petites communes",
+   "lignes": [
+    "Dans les communes de moins de 1 000 habitants, on peut rayer des noms sur son bulletin.",
+    "On y voterait désormais pour une liste entière, avec autant de femmes que d'hommes.",
+    "Une liste pourrait compter jusqu'à deux candidats de moins que de sièges à pourvoir."
+   ],
+   "tension": "T",
+   "sens": 1,
+   "commission": "commission des lois",
+   "auteur": {
+    "type": "depute",
+    "nom": "Élodie Jacquier-Laforge",
+    "feminin": true,
+    "groupe": "Mouvement Démocrate (MoDem) et Démocrates apparentés",
+    "depot": "2021-10-19"
+   },
+   "vote": {
+    "objet": "texte",
+    "issue": "adopte",
+    "etape": "definitif",
+    "date": "2025-04-07",
+    "suite": null,
+    "rejetDeProcedure": false
+   },
+   "scrutin": {
+    "legislature": 17,
+    "numero": 1303
+   },
+   "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/1303",
+   "raisons": [
+    {
+     "id": "r1",
+     "cote": "pour",
+     "pole": 1,
+     "texte": "Ce sont des préjugés d'un autre temps qui tiennent les femmes des villages loin des conseils municipaux.",
+     "depute": {
+      "nom": "Hervé Saulignac",
+      "feminin": false,
+      "groupe": "Socialistes et apparentés",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N162",
+      "date": "2025-04-07",
+      "extrait": "Les femmes de nos villages seraient-elles moins aptes, moins disponibles, moins portées à l'engagement par je ne sais quel blocage ? La vérité, c'est que ces femmes sont déjà depuis longtemps au cœur de la vie locale, et que ce sont des préjugés ou des appréhensions d'un autre temps qui les tiennent à distance des instances démocratiques."
+     }
+    },
+    {
+     "id": "r2",
+     "cote": "pour",
+     "pole": "aucun",
+     "texte": "Un conseil municipal serait complet avec moins d'élus : trouver assez de volontaires serait plus simple.",
+     "depute": {
+      "nom": "Marc Fesneau",
+      "feminin": false,
+      "groupe": "Les Démocrates",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N162",
+      "date": "2025-04-07",
+      "extrait": "Troisièmement, chacun sait combien il devient difficile de trouver des volontaires. En abaissant le seuil à partir duquel un conseil municipal est réputé complet, le texte facilitera la tâche de ceux qui auront la lourde charge de préparer les élections municipales de 2026 : ce seuil sera fixé à cinq élus dans les communes de moins de 100 habitants, neuf élus dans les communes de moins de 500 habitants et treize élus dans celles de moins de 1 000 habitants. Quoi qu'en disent ses détracteurs, cette proposition de loi rendra donc plus facile la constitution des conseils municipaux."
+     }
+    },
+    {
+     "id": "r3",
+     "cote": "contre",
+     "pole": 0,
+     "texte": "Rayer des noms est une habitude si ancrée qu'on ne change pas les mentalités en deux ans.",
+     "depute": {
+      "nom": "Michel Guiniot",
+      "feminin": false,
+      "groupe": "Rassemblement National",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N162",
+      "date": "2025-04-07",
+      "extrait": "La réforme concernera 56 % des élus municipaux de France. Il aura donc fallu cent vingt-neuf années pour changer le mode de désignation de 123 000 élus, mais vous comptez changer les mentalités en deux ans seulement de travaux parlementaires : c'est trop court ! De surcroît, l'habitude du panachage est si ancrée que de nombreux bulletins seront déclarés nuls aux prochaines élections !"
+     }
+    },
+    {
+     "id": "r4",
+     "cote": "contre",
+     "pole": "aucun",
+     "texte": "Former une liste serait difficile : bien des villages n'auraient plus qu'une seule liste à l'élection.",
+     "depute": {
+      "nom": "Jean-Pierre Bataille",
+      "feminin": false,
+      "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N162",
+      "date": "2025-04-07",
+      "extrait": "Dans les plus petites communes, la constitution des listes pourrait s'avérer particulièrement difficile, et ce d'autant plus que certaines d'entre elles, en vue des élections de l'année prochaine, ont déjà engagé le processus. Nous risquerions de nous retrouver, dans un grand nombre de communes, avec une seule liste, ce qui serait de nature à menacer la représentativité et la vitalité démocratique du scrutin."
+     }
+    }
+   ],
+   "erratum": null,
+   "empreinte": "",
+   "_notes": {
+    "Choix": "Case ajoutée pour la tension « Tradition ou changement » (consigne de l'orchestrateur : chercher dans la fenêtre de 24 mois pour cette seule tension, au moins 6 textes du jour, D-064) ; elle prend la place de la case « à remplacer » C (indépendance ou ouverture, sens 1, adopté). Vote du 7 avril 2025 : un peu moins de deux ans au premier jour du test, un peu plus de deux ans s'il est servi après le 7 avril 2027 ; D-064 n'avait pas retenu « un texte de plus de deux ans » (à dire au porteur, C27 le relèvera).",
+    "Objet": "Ensemble de la proposition de loi visant à harmoniser le mode de scrutin aux élections municipales afin de garantir la vitalité démocratique, la cohésion municipale et la parité, deuxième lecture, adoptée sans modification (dossier DLR5L15N43846, déposé le 19 octobre 2021 ; promulguée le 21 mai 2025 après le Conseil constitutionnel) : étape « definitif ». Le texte voté est celui du Sénat (première lecture du 11 mars 2025).",
+    "Auteur": "Élodie Jacquier-Laforge, première signataire au dépôt (15e législature), groupe au dépôt : Mouvement Démocrate (MoDem) et Démocrates apparentés (organe PO774834, législature 15), ajouté à la liste fermée des groupes (le format porte la législature de chaque groupe). Elle n'est plus députée en 2025 : « Proposé par » dit le mandat au dépôt (E5). À juger par UX et Back-end : un auteur d'une autre législature.",
+    "Lignes": "Débat (rapporteure Delphine Lingemann, Laurent Alexandre, Emmanuel Duplessy) : scrutin majoritaire plurinominal avec panachage (rayer des noms) dans les communes de moins de 1 000 habitants ; extension du scrutin de liste paritaire ; listes incomplètes admises, jusqu'à deux personnes de moins que l'effectif légal (Laurent Alexandre, paragraphe 3699614). « on peut rayer des noms » rend le panachage sans le mot.",
+    "Tension": "Lue « tradition ou changement » : le vote par noms et le panachage, usage ancien des villages, contre une règle commune nouvelle. Risque : l'annotateur peut y lire « égalité ou mérite » (parité contre choix des personnes) ; dans ce cas, le texte sort de la tension T et la table se recalcule.",
+    "r1": "Attendue « changement » (préjugés d'un autre temps). À confirmer par l'annotation : elle peut se lire comme un argument d'égalité, hors tension.",
+    "r2 et r4": "Inattendues pratiques, en miroir : former l'équipe municipale serait plus simple (seuil du conseil complet abaissé, r2) ou plus difficile (une seule liste, r4). r4 vient de la discussion générale (A.7, point 8 : même lecture, même mesure) ; Jean-Pierre Bataille a voté contre l'ensemble.",
+    "r3": "Attendue « tradition » (habitude ancrée). Michel Guiniot dit aussi, juste avant, que l'enjeu « n'est pas la préservation de cette législation centenaire » mais l'engagement dans les petites communes : la raison retient l'habitude des électeurs, qu'il dit trop ancrée pour changer en deux ans ; à vérifier par la fidélité.",
+    "Groupes": "Les Démocrates et LIOT, sous leur borne sur les 20 premières fiches (D-044), sont pris ici. Horizons & Indépendants s'est abstenu : aucun de ses orateurs ne peut porter une raison."
    }
   }
  ]
