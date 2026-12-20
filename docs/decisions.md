@@ -627,6 +627,9 @@ Au titre de D-062 point 5. Aucun ne touche l'argent ni la vision ; le porteur le
 4. **Une raison de droit** (constitutionnalité, conformité au droit européen) n'est jamais la raison « attendue » d'un côté : elle ne sert aucune des deux valeurs de la tension.
 5. **Un amendement adopté dans un budget que l'Assemblée a ensuite rejeté n'est pas servi** : « Texte adopté. » tromperait le joueur sur une mesure tombée avec le budget.
 6. **Au plus deux textes du même dossier législatif dans tout le lot**, pour qu'un même budget et les mêmes orateurs ne reviennent pas sans cesse.
+7. **Plus largement, un vote dont le sort final a été renversé ensuite** (mesure rétablie par la commission mixte paritaire, budget rejeté) n'est pas servi quand « Texte adopté. » ou « Texte rejeté. » tromperait le joueur.
+8. **Un même député ne porte pas de raison deux jours de suite**, et au plus trois raisons dans tout le lot.
+9. **L'objet du vote compte comme une forme** : une suite de textes entiers tous adoptés annoncerait l'issue (D-041). Les outils de Contenu suivent le contrôle du serveur.
 
 ### Points ouverts du §11 — toujours ouverts
 
