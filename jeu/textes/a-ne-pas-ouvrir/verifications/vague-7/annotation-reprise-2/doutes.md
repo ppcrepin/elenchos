@@ -1,0 +1,1 @@
+- 1287CE : aucun doute sérieux ; vœu sans effet légal, mais la tension reste solidarité (retraite garantie plus tôt) contre responsabilité (travailler plus longtemps).
