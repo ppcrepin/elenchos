@@ -2326,6 +2326,112 @@
       ],
       "erratum": null,
       "empreinte": "f06fff59399eed80e6b54ce7890c86513c3e0a0e72fe846861c1525c1910a4e6"
+    },
+    {
+      "id": "T28",
+      "role": "jour",
+      "rang": 19,
+      "titre": "Demander l'abrogation de la retraite à 64 ans",
+      "lignes": [
+        "En 2023, une loi a reculé de 62 à 64 ans l'âge légal de départ à la retraite.",
+        "Elle a aussi avancé de 2035 à 2027 les 43 années de cotisation pour une retraite complète.",
+        "Le texte demande d'abroger ces deux mesures. C'est un vœu : il ne change pas la loi."
+      ],
+      "tension": "SR",
+      "sens": 0,
+      "commission": null,
+      "auteur": {
+        "type": "depute",
+        "nom": "Stéphane Peu",
+        "feminin": false,
+        "groupe": "Gauche Démocrate et Républicaine",
+        "depot": "2025-04-29"
+      },
+      "vote": {
+        "objet": "resolution",
+        "issue": "adopte",
+        "etape": "aucune",
+        "date": "2025-06-05",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 2257
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/2257",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Cette réforme pousse vers une société du chacun pour soi, où même nos vies deviennent une marchandise.",
+          "depute": {
+            "nom": "Stéphane Peu",
+            "feminin": false,
+            "groupe": "Gauche Démocrate et Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N227",
+            "date": "2025-06-05",
+            "extrait": "Cette réforme des retraites est donc aussi une bataille idéologique emportant avec elle un choix de société. Elle s'inscrit dans une logique libérale et inégalitaire et propose une société du chacun pour soi, où la marchandisation des vies règne au détriment des principes de solidarité, d'universalité et de démocratie."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "La retraite à 64 ans n'a jamais été votée par l'Assemblée : elle est passée en force.",
+          "depute": {
+            "nom": "Mathilde Panot",
+            "feminin": true,
+            "groupe": "La France insoumise - Nouveau Front Populaire",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N227",
+            "date": "2025-06-05",
+            "extrait": "Oublier que la retraite à 64 ans n'a jamais été votée par l'Assemblée. Oublier que le centième 49.3 de la Ve République a été utilisé pour passer en force cette réforme contre l'ensemble des syndicats, contre des millions de grévistes et de manifestants, contre un peuple tout entier."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Ajoutons une dose de retraite par capitalisation : chacun doit pouvoir investir et décider de son avenir.",
+          "depute": {
+            "nom": "Éric Michoux",
+            "feminin": false,
+            "groupe": "Union des droites pour la République",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N227",
+            "date": "2025-06-05",
+            "extrait": "Oui, ayons le courage de regarder en face cette proposition d'introduire une dose de capitalisation. Elle permettrait de sauver notre système et d'assurer aux générations futures une retraite à la hauteur de leurs cotisations. L'UDR propose également des mesures fiscales qui encouragent une épargne libre et complémentaire. Nos concitoyens doivent retrouver plus de liberté d'investir et doivent pouvoir décider de leur avenir."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Travailler un peu plus longtemps, c'est garantir qu'en 2040 chacun touche encore une pension décente.",
+          "depute": {
+            "nom": "Marie-Agnès Poussier-Winsback",
+            "feminin": true,
+            "groupe": "Horizons & Indépendants",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N227",
+            "date": "2025-06-05",
+            "extrait": "Ces impératifs doivent également nous pousser à travailler un peu plus longtemps – non par plaisir, mais pour garantir qu'en 2040, chacun perçoive encore une pension décente dans un système lisible et crédible."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "0eabcc39a3e4334b38e91ff7f10e7cbc236e9972ab01d5d6cc0ce9f9199664ce"
     }
   ]
 }

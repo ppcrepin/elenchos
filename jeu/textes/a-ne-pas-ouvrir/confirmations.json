@@ -9,6 +9,7 @@
     "C18:T18:75003afe:lignes[1]",
     "C18:T18:75003afe:lignes[2]",
     "C24:lot:-:tension:L:0",
-    "C16:T27:f06fff59:raisons[1].depute.elision"
+    "C16:T27:f06fff59:raisons[1].depute.elision",
+    "C27:T28:0eabcc39:vote.date"
   ]
 }

@@ -67,7 +67,7 @@
 | `{ "type": "gouvernement", "depot" }` | « Proposé par le Gouvernement. » |
 | `{ "type": "commission", "libelle", "depot" }` | « Proposé par la {libelle}. » |
 
-`depot` est le jour du dépôt : le groupe est celui de ce jour-là (règle du moment, E5).
+`depot` est le jour du dépôt : le groupe est celui de ce jour-là (règle du moment, E5). Un groupe renommé depuis, ou quitté depuis : même règle que pour les raisons (partie 4, « Un groupe qui a changé depuis »).
 
 **Les trois textes d'entrée, communs à tous les cercles pendant le test.** C'est une **suspension, pour le test, de `onboarding.md` et de la règle 15**, qui fixent trois textes par cercle à sa création : retenue par Game design, arbitrée par l'équipe et consignée dans D-065 (point 2), renversable par le porteur ; `contenu-test.md` (partie 8) la rangeait déjà parmi les décisions touchées. **À rétablir pour la version publique** : quelques trios en rotation, pour les créateurs jamais invités. Pendant le test, elle a trois effets, voulus :
 - les textes d'entrée d'un cercle créé par un joueur déjà inscrit sont ceux de sa propre entrée, auxquels il a déjà répondu (`CONTRAT.md`, 2.6) ;
@@ -90,6 +90,10 @@ Chaque raison :
 | `texte` | l'argument, sans guillemets, terminé par « . », « ? » ou « ! » ; 110 points de code au plus (proposé, à vérifier sur un iPhone SE en phase 1) |
 | `depute` | `{ nom, feminin, groupe, elision }` ; `groupe` à `null` pour un non-inscrit ; `elision` vaut `de` ou `d'` (« l'argument de Julien Barre », « l'argument d'Alice Exemple ») |
 | `source` | `{ adresse, date, extrait }` : la page du compte rendu, le jour de la séance (le groupe est celui de ce jour-là), et les mots du député, recopiés tels quels, 600 points de code au plus |
+
+**Un groupe qui a changé depuis la séance** (règle précisée le 22 décembre 2026 par Contenu, à la demande de l'orchestrateur, après une vérification de fidélité ; elle tient la pratique du lot). Le groupe reste celui du jour de la séance (du dépôt pour l'auteur) ; seul son nom peut être celui d'aujourd'hui :
+- **un député qui a quitté son groupe** depuis la séance (devenu non-inscrit, ou passé dans un autre groupe) garde le groupe du jour où il a parlé : c'est en son nom qu'il a parlé, et C22 compte la raison pour ce groupe. La note de la fiche dit le départ et sa date ;
+- **un groupe qui a seulement changé de nom** (le même groupe, que l'open data range sous un nouvel organe : l'ancien se ferme la veille du jour où le nouveau s'ouvre, et ses membres passent de l'un à l'autre) s'écrit sous son nom actuel, celui de la liste `groupes` et de la copie des organes (C15). Sinon le même groupe aurait deux libellés dans le lot, et C22 le compterait comme deux groupes. La note de la fiche dit l'ancien nom.
 
 **Attendue ou inattendue (D-034) : ce n'est pas un champ, cela se calcule**, comme au second essai. Le côté `pour` sert le pôle `sens`, le côté `contre` le pôle `1 − sens`. Une raison est *attendue* si son `pole` est celui que sert son côté, *inattendue croisée* s'il est l'autre, *inattendue pratique* s'il vaut `"aucun"`. Un champ de plus créerait une seconde vérité à tenir d'accord avec la première.
 

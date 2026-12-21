@@ -1,0 +1,19 @@
+{
+ "textes": {
+  "62EAD7": {
+   "id": "T29",
+   "tension": "EP",
+   "sens": 0
+  }
+ },
+ "raisons": {
+  "7DB89C": {
+   "id": "T29",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "tension": "EP",
+   "sens": 0
+  }
+ }
+}

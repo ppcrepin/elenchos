@@ -459,19 +459,6 @@
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse"
-  },
-  {
-   "scrutin": 2257,
-   "tension": "SR",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": null,
-   "objet": "resolution",
-   "supprimer": false,
-   "jour_min": 19,
-   "etat": "fiche écrite, en attente (titre et ligne 2 retouchés le 22 décembre 2026 ; annotation de reprise du texte, vague 7)",
-   "confiance": "fiche écrite",
-   "sujet": "Demander l abrogation de la retraite à 64 ans (T28, en attente : source/en-attente/)"
   }
  ],
  "reserve": [
