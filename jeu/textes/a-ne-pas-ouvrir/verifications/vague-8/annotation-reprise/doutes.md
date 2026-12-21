@@ -1,0 +1,2 @@
+- 62EAD7 : racheter la filiale par l'État sert « l'État » ; la tension pourrait aussi toucher la souveraineté (indépendance), mais l'enjeu du rachat public reste l'État contre le privé.
+- 7DB89C : la raison défend un redressement sans rachat public, donc défavorable au texte ; valeur : le privé.
