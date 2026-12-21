@@ -2114,6 +2114,112 @@
       ],
       "erratum": null,
       "empreinte": "d5fe31e07c98233a9ae349d3d6e449c37867c5f6ec649d4b8f0fb4b013bab4e4"
+    },
+    {
+      "id": "T24",
+      "role": "jour",
+      "rang": 17,
+      "titre": "Supprimer le contrôle des grands groupes de médias",
+      "lignes": [
+        "Les plafonds de 1986 par média feraient place à un seuil d'influence tous supports.",
+        "Un propriétaire qui le dépasse serait contrôlé par l'Arcom, qui pourrait le sanctionner.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "EP",
+      "sens": 1,
+      "commission": "commission des affaires culturelles et de l'éducation",
+      "auteur": {
+        "type": "depute",
+        "nom": "Philippe Ballard",
+        "feminin": false,
+        "groupe": "Rassemblement National",
+        "depot": "2026-02-06"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-02-12",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 5384
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/5384",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Le pluralisme naît des entrepreneurs qui créent et font vivre des médias, pas de la surveillance d'un censeur.",
+          "depute": {
+            "nom": "Maxime Michelet",
+            "feminin": false,
+            "groupe": "Union des droites pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
+            "date": "2026-02-12",
+            "extrait": "Face à ce texte, le groupe UDR défend la liberté d'entreprendre et d'investir, qu'il faut encourager et non décourager, comme vous le proposez, car, dans une démocratie libérale, la pluralité des opinions ne repose jamais sur la surveillance d'un censeur étatique mais toujours sur la capacité des entrepreneurs, des investisseurs, des éditeurs, des acteurs du secteur médiatique à créer, développer et faire prospérer des outils et des voix alternatives, particulièrement à l'heure où la linéarité des médias a définitivement volé en éclats."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Certains médias n'existent encore que parce que leurs actionnaires ont accepté d'y remettre des fonds.",
+          "depute": {
+            "nom": "Nicolas Tryzna",
+            "feminin": false,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
+            "date": "2026-02-12",
+            "extrait": "Ce qui compte, ce n'est pas qui possède un média, mais qui y travaille. Les journalistes, les sociétés de rédaction doivent être protégés et disposer de garanties concrètes. Ayez l'honnêteté d'avouer que, si certains médias existent encore, c'est parce que leurs actionnaires ont accepté d'y remettre des fonds : Le Point, par exemple, n'existerait pas sans l'action de François Pinault, ni Le Monde sans Xavier Niel."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "La loi a quarante ans, la concentration a grandi depuis : la puissance publique doit réagir fortement.",
+          "depute": {
+            "nom": "Céline Hervieu",
+            "feminin": true,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
+            "date": "2026-02-12",
+            "extrait": "En France, la loi régulant la concentration dans les médias date d'il y a quarante ans. Internet est passé par là, les médias globaux et la concentration capitalistique également. La puissance publique doit réagir par des mesures fortes."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Posséder un journal ou une chaîne ne dit plus l'influence : il faut regarder tous les canaux d'un groupe.",
+          "depute": {
+            "nom": "Nicole Sanquer",
+            "feminin": true,
+            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
+            "date": "2026-02-12",
+            "extrait": "Autrement dit, il n'est aujourd'hui plus pertinent de mesurer la capacité d'influence à la possession d'un journal ou d'une chaîne. Il faut considérer la maîtrise, par certains acteurs, d'écosystèmes entiers de diffusion."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "2d6799a29b4b5f19e2041b5401d32bb91fd1f58e85c27176d5ec842de065666b"
     }
   ]
 }

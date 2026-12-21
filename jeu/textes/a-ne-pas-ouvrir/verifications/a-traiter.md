@@ -1,13 +1,17 @@
 # À traiter (orchestrateur)
 
-*Mis à jour le 21 décembre 2026, soir, par le sixième agent Contenu : les écarts de la vague 5 sont tranchés et le lot de lancement est scellé (16 textes du jour ; détail dans `ETAT.md`, section « sixième agent »). Reste ici ce qui attend quelqu'un d'autre que Contenu.*
+*Mis à jour le 22 décembre 2026, nuit, par le septième agent Contenu : T24 est entrée au lot (jour 17), les reprises de la vague 6 sont faites, T19 est retirée, T28 est écrite pour le jour 19 (détail dans `ETAT.md`, section « septième agent »). Reste ici ce qui attend quelqu'un d'autre que Contenu.*
 
-## Pour allonger le lot avant le 5 janvier (dernier texte du lot scellé : 5 janvier à 18h avec P = 21, 6 janvier avec P = 22)
+## Pour allonger le lot (dernier texte du lot scellé, rang 17 : 6 janvier à 18h avec P = 21, 7 janvier avec P = 22)
 
-- **Fidélité, vague 6** : `vague-6/fidelite/a-verifier.md` (portée, huit points précis) et `vague-6/fidelite/fiches-en-attente.md`. Par ordre d'urgence : **T24 r2** (une raison ; T24 entre au jour 17 dès ce retour), **T27 en entier** (jamais vérifiée ; r2 neuve), T25 r3 et r4 (et un doute sur son titre), T19 lignes 1 et 2. Brief qui nomme le modèle : hors du dépôt.
-- **Annotation à l'aveugle, vague 6** : `vague-6/annotation/` (3 textes, dont **T19 en quatrième lecture** ; 3 raisons : T25 r3 et r4, T27 r2). La clé `cle.json` ne va pas à l'annotateur. **Le paquet A d'abord, le paquet B ensuite.** Les deux paquets disent désormais ce que veut dire « favorable » pour un titre en « Supprimer … ».
-- **Relevé indépendant, vague 6** : `vague-6/releve/` (scrutins 4746 et 6900, deux orateurs nouveaux).
-- **Recoupement** : rien de nouveau (aucun scrutin nouveau). Les deux fiches neuves des jours 19 et 20, quand elles seront écrites, auront le leur.
+- **Annotation de reprise** (pour T27 au jour 18 et T25) : `vague-7/annotation-reprise/` : `paquet-textes.md` (T25, titre changé), `paquet-raisons.md` (T27 r2 et r3), `cle.json` à part. Paquet A d'abord.
+- **Vague 7, fiche T28 (scrutin 2257, jour 19)** :
+  - fidélité : `vague-7/fidelite/a-verifier.md` (toute la fiche, dix points) et `vague-7/fidelite/fiches-en-attente.md` ; brief qui nomme le modèle : hors du dépôt ;
+  - annotation à l'aveugle : `vague-7/annotation/` (1 texte, 4 raisons ; `cle.json` ne va pas à l'annotateur ; paquet A d'abord) ;
+  - relevé indépendant : `vague-7/releve/` (le libellé « UDR » au scrutin pour Éric Michoux est attendu : même groupe, renommé en septembre 2025) ;
+  - recoupement : `vague-7/recoupement/liste.md` (ligne neuve : jour 19 ; chercher aussi la retraite à 64 ans et les 43 annuités dans tout autre dossier).
+- **À l'entrée de T27 et T28** (allongement, pas avant) : deux clés à confirmer, `C16:T27:f06fff59:raisons[1].depute.elision` et `C27:T28:62bac917:vote.date` (vote de plus de 18 mois).
+- **Jour 20 : pas de fiche.** Trois voies dans `ETAT.md` (septième agent, étape 3) ; la première demande une confirmation de C24 (« sécurité » ou « État ou privé » à 5 textes du jour sur 20), dans le sens de B1.
 
 ## À ratifier ou à savoir
 

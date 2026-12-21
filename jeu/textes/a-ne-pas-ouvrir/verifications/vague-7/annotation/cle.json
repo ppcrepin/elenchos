@@ -1,0 +1,43 @@
+{
+ "textes": {
+  "1287CE": {
+   "id": "T28",
+   "tension": "SR",
+   "sens": 0
+  }
+ },
+ "raisons": {
+  "9157D2": {
+   "id": "T28",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": 0,
+   "tension": "SR",
+   "sens": 0
+  },
+  "61D0D8": {
+   "id": "T28",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "SR",
+   "sens": 0
+  },
+  "0CA845": {
+   "id": "T28",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "tension": "SR",
+   "sens": 0
+  },
+  "35FD0C": {
+   "id": "T28",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "SR",
+   "sens": 0
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "2257": {
+  "id": "T28",
+  "vote": {
+   "objet": "resolution",
+   "issue": "adopte",
+   "etape": "aucune",
+   "date": "2025-06-05",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Stéphane Peu",
+   "feminin": false,
+   "groupe": "Gauche Démocrate et Républicaine",
+   "depot": "2025-04-29"
+  },
+  "commission": null,
+  "orateurs": {
+   "Stéphane Peu": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2025-06-05"
+   },
+   "Mathilde Panot": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2025-06-05"
+   },
+   "Éric Michoux": {
+    "groupe": "Union des droites pour la République",
+    "cote": "contre",
+    "date": "2025-06-05"
+   },
+   "Marie-Agnès Poussier-Winsback": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "contre",
+    "date": "2025-06-05"
+   }
+  }
+ }
+}

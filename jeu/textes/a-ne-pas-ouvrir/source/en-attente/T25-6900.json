@@ -2,7 +2,7 @@
  "id": "T25",
  "role": "reserve",
  "rang": 3,
- "titre": "Supprimer le chômage raccourci après rupture conventionnelle",
+ "titre": "Supprimer la baisse des droits après rupture conventionnelle",
  "lignes": [
   "Une rupture conventionnelle ouvrait les mêmes droits au chômage qu'un licenciement.",
   "Ils dureraient jusqu'à trois mois de moins avant 55 ans, et six mois et demi dès 57 ans.",
@@ -114,8 +114,10 @@
   "r4": "Inattendue pratique, remplacée le 21 décembre 2026 (sixième agent Contenu ; A.7 point 10 : côté de l'ancienne r4, Nicolas Turquois, non retrouvé à l'annotation n° 5, lue « pour » et « solidarité »). Autre inattendue du côté « contre » : Stéphane Viry (LIOT, sous sa borne de C22), discussion générale [4100372], vote « contre » vérifié par programme : le texte vient d'une négociation paritaire, le rejeter balaierait le travail des partenaires sociaux (respect de la négociation, ni solidarité ni responsabilité). Préférée aux inattendues croisées « solidarité » du débat (Nicolas Turquois, Olivier Fayssat : la pérennité du régime), lues tantôt « coût », tantôt « solidarité » par deux annotations. « une négociation paritaire » rendue par « une négociation du patronat et des syndicats ». À vérifier : fidélité et annotation (vague 6).",
   "Groupes": "LFI, GDR, Horizons & Indépendants (r3), LIOT (r4) : Horizons et LIOT sont sous leur borne (D-044).",
   "Place": "Amendement de suppression rejeté : au jour 16, il rendait impossible la règle de forme (C21) sur la phrase fixe et sur « Supprimer » (jours 5 à 35 : trop de suppressions rejetées pour les suppressions adoptées disponibles). Passe en réserve (rang 3) le 20 décembre 2026 ; la table le prévoit au jour 33 ou après (case « fiche T25 »).",
-  "Titre": "Repris mot pour mot de la vérification de fidélité, quatrième passe (21 décembre 2026) : « la baisse du chômage » se lisait comme la baisse du nombre de chômeurs ; ce qui baisse est la durée des droits. 60 caractères.",
-  "Attente": "Sortie du lot de lancement le 21 décembre 2026 (rôle d'avant : reserve 3). Annotation à l'aveugle n° 5 : côtés de r3 et r4 non retrouvés (A.7 point 10). Raisons à réécrire ou remplacer, même côté, puis réannotation (vague 6) et fidélité des raisons changées. Ne jamais servir avec 7260 (même mesure). Jour 33 ou après (C21).",
-  "Annotation (vague 5)": "Texte lu SR, favorable 0 : sans écart. r3 et r4 lues « pour » : le lecteur a pris le vote pour celui de l'article, pas de sa suppression. Doute pour la vague 6 : le titre (« Supprimer le chômage raccourci… », repris de la fidélité n° 4) peut se lire comme une mesure qui raccourcit le chômage ; à juger par la fidélité."
+  "Titre": "Repris mot pour mot de la vérification de fidélité, cinquième passe (21 décembre 2026, septième agent Contenu) : « Supprimer le chômage raccourci… » se lisait d'abord « Supprimer le chômage », l'inverse de l'amendement, qui rend les droits entiers. La forme d'avant (fidélité n° 4) réglait « la baisse du chômage », lue comme la baisse du nombre de chômeurs. Le mot « chômage » passe à la ligne 1 (« des droits au chômage » ferait 71 caractères). 60 caractères. À juger aussi par UX.",
+  "Attente": "Sortie du lot de lancement le 21 décembre 2026 (rôle d'avant : reserve 3). Vérifications : fidélité (rapports n° 4 et 5 : titre changé le 21 décembre 2026), annotation de la vague 6 sans écart, relevé (l'écart de la vague 6 sur l'étape est de convention, tranché par l'orchestrateur), recoupement (libre). Attend l'annotation de reprise du titre (texte seulement, verifications/vague-7/annotation-reprise/). Ne jamais servir avec 7260 (même mesure). Jour 33 ou après (C21).",
+  "Annotation (vague 5)": "Texte lu SR, favorable 0 : sans écart. r3 et r4 lues « pour » : le lecteur a pris le vote pour celui de l'article, pas de sa suppression. Doute pour la vague 6 : le titre (« Supprimer le chômage raccourci… », repris de la fidélité n° 4) peut se lire comme une mesure qui raccourcit le chômage ; à juger par la fidélité.",
+  "Fidélité (rapport n° 5)": "r3 et r4 fidèles ; titre à corriger (fait, forme du rapport). Si l'annotation ne retrouve toujours pas le côté de r3, variante du rapport, mêmes mots de l'oratrice : « Une rupture choisie librement ne peut être traitée comme un licenciement subi : gardons cette règle. »",
+  "Annotation (vague 6)": "r3 et r4 lues du bon côté (« contre » ; r3 attendue « responsabilité individuelle », r4 pratique) ; texte lu SR, favorable sert la solidarité : sans écart."
  }
 }

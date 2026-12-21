@@ -1,0 +1,27 @@
+{
+ "textes": {
+  "0D5452": {
+   "id": "T25",
+   "tension": "SR",
+   "sens": 0
+  }
+ },
+ "raisons": {
+  "A72E30": {
+   "id": "T27",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "tension": "SO",
+   "sens": 0
+  },
+  "094C48": {
+   "id": "T27",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "SO",
+   "sens": 0
+  }
+ }
+}

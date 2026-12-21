@@ -14,27 +14,15 @@
  ],
  "jours": [
   {
-   "scrutin": 3478,
+   "scrutin": null,
    "tension": "SR",
    "sens": 0,
    "issue": "rejete",
-   "commission": "commission des affaires sociales",
-   "sujet": "Geler les exonérations de cotisations plutôt que les allocations (sécurité sociale 2026)",
+   "commission": "à déterminer (remplacement AJ)",
+   "sujet": "À remplacer (3478 écarté : discussion commune de dix amendements, sur le coût du travail plus que sur la solidarité)",
    "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne",
-   "objet": "amendement"
-  },
-  {
-   "scrutin": 6077,
-   "tension": "SR",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des affaires sociales",
-   "sujet": "Prestations familiales des enfants placés (sous-amendement)",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne",
+   "etat": "à remplacer",
+   "confiance": "basse",
    "objet": "amendement"
   },
   {
@@ -399,19 +387,6 @@
    "sujet": "Inscrire le consentement dans la définition du viol (T15, en attente : source/en-attente/)"
   },
   {
-   "scrutin": 10429,
-   "tension": "EM",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "commission des affaires sociales",
-   "objet": "texte",
-   "supprimer": false,
-   "jour_min": 29,
-   "etat": "fiche écrite, en attente (lignes 1 et 2 réécrites le 21 décembre 2026 : fidélité et annotation, vague 6)",
-   "confiance": "fiche écrite",
-   "sujet": "Débloquer jusqu'à 7 500 euros d'épargne salariale (T19, en attente : source/en-attente/)"
-  },
-  {
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -468,22 +443,9 @@
    "objet": "amendement",
    "supprimer": true,
    "jour_min": 33,
-   "etat": "fiche écrite, en attente (r3 réécrite et r4 remplacée le 21 décembre 2026 : fidélité et annotation, vague 6)",
+   "etat": "fiche écrite, en attente (titre changé le 22 décembre 2026 ; annotation de reprise, vague 7)",
    "confiance": "fiche écrite",
-   "sujet": "Supprimer le chômage raccourci après rupture conventionnelle (T25, en attente : source/en-attente/)"
-  },
-  {
-   "scrutin": 5384,
-   "tension": "EP",
-   "sens": 1,
-   "issue": "rejete",
-   "commission": "commission des affaires culturelles et de l'éducation",
-   "objet": "amendement",
-   "supprimer": true,
-   "jour_min": 17,
-   "etat": "fiche écrite, en attente (fidélité de r2 seulement ; le reste est vérifié)",
-   "confiance": "fiche écrite",
-   "sujet": "Supprimer le contrôle des grands groupes de médias (T24, en attente : source/en-attente/)"
+   "sujet": "Supprimer la baisse des droits après rupture conventionnelle (T25, en attente : source/en-attente/)"
   },
   {
    "scrutin": 4746,
@@ -493,10 +455,35 @@
    "commission": "commission des lois",
    "objet": "amendement",
    "supprimer": true,
-   "jour_min": 17,
-   "etat": "fiche écrite, en attente (r2 remplacée le 21 décembre 2026 : fidélité de toute la fiche et annotation, vague 6)",
+   "jour_min": 18,
+   "etat": "fiche écrite, en attente (r2 et r3 retouchées le 22 décembre 2026 ; annotation de reprise, vague 7)",
    "confiance": "fiche écrite",
    "sujet": "Supprimer le renouvellement automatique des titres de séjour (T27, en attente : source/en-attente/)"
+  },
+  {
+   "scrutin": null,
+   "tension": "EM",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement AI)",
+   "objet": "amendement",
+   "sujet": "À remplacer (T19, 10429, retirée le 21 décembre 2026 : quatrième lecture à l aveugle en « sécurité ou liberté », pas en « égalité ou mérite »)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse"
+  },
+  {
+   "scrutin": 2257,
+   "tension": "SR",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": null,
+   "objet": "resolution",
+   "supprimer": false,
+   "jour_min": 19,
+   "etat": "fiche écrite, en attente (vague 7 : fidélité, annotation, relevé, recoupement)",
+   "confiance": "fiche écrite",
+   "sujet": "Abroger la retraite à 64 ans (T28, en attente : source/en-attente/)"
   }
  ],
  "reserve": [
