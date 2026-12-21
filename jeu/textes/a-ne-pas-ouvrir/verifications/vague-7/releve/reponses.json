@@ -1,0 +1,10 @@
+{
+  "2257": {"objet": "resolution", "issue": "adopte", "etape": "aucune", "date": "2025-06-05", "suite": null,
+    "auteur": {"type": "depute", "nom": "Stéphane Peu", "groupe": "Gauche Démocrate et Républicaine", "depot": "2025-04-29"},
+    "commission": null,
+    "orateurs": {
+      "Marie-Agnès Poussier-Winsback": {"vote": "contre", "groupe": "Horizons & Indépendants"},
+      "Mathilde Panot": {"vote": "pour", "groupe": "La France insoumise - Nouveau Front Populaire"},
+      "Stéphane Peu": {"vote": "pour", "groupe": "Gauche Démocrate et Républicaine"},
+      "Éric Michoux": {"vote": "contre", "groupe": "Union des droites pour la République"}}}
+}
