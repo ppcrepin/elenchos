@@ -67,6 +67,8 @@ Exception (D-019) : la branche `gh-pages` ne porte que les pages publiées de l'
 
 Ajout (D-054) : la branche `mise-en-ligne` est celle d'où Scalingo installe. Elle ne reçoit que des versions déjà sur `main`, en avance rapide, jamais de 15h à 19h ni le dimanche (D-043), et seulement après le feu vert écrit du porteur, donné la veille ; elle n'est jamais fusionnée ailleurs et ne réécrit rien.
 
+Suspension (D-075), jusqu'à la sortie sur l'App Store : la règle des heures (15h à 19h, dimanche) et celle du feu vert la veille ne s'appliquent pas ; l'« allez-y » écrit du porteur, le jour même, suffit. Le reste tient : versions déjà sur `main`, avance rapide, jamais de fusion ailleurs ni de réécriture, et jamais sans l'« allez-y » écrit du porteur.
+
 ## Après chaque arbitrage du porteur
 
 L'orchestrateur ajoute une entrée datée dans `docs/decisions.md` (format décrit en tête du fichier), puis commit. C'est ce qui rend les agents constants d'une session à l'autre.
