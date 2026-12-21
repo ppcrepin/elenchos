@@ -22,11 +22,13 @@
 //   tourner, jamais de 17h30 à 18h30 (P-31) : de 4h à 17h30. Sa ligne de `tache_du_jour` (migration 0004) le fait
 //   tourner une fois par jour, jamais deux fois en même temps, même avec deux serveurs ou après un redémarrage.
 // Rien ne se calcule à 18h pile (D-043) : à 18h, le planificateur compare l'heure et envoie. Ce qui attend chaque
-// joueur (`ceQuiAttend`) est préparé avant 18h et seulement lu à 18h : à l'étape 1, c'est une constante
-// (`rienNAttendEncore`, sans base ni calcul) ; à l'étape 2, ce sera une simple lecture de ce que la base aura noté
-// au moment des gestes de la journée (une manche ouverte avec ses cartes, une réponse enregistrée, une semaine qui
-// aura des titres), jamais un calcul fait à 18h. On ne peut pas le préparer hors de 15h–19h : un joueur qui ouvre
-// Deviner à 17h change ce qui l'attend, et le message doit dire ce qui attend vraiment (E1).
+// joueur (`ceQuiAttend`) est noté au moment des gestes et seulement lu à 18h : à l'étape 1, c'était une constante
+// (`rienNAttendEncore`, sans base ni calcul, gardée ici comme forme de repli) ; à l'étape 2 (travail 2-8), c'est la
+// lecture de ce que les gestes de la journée ont écrit (une manche ouverte avec ses cartes, une réponse enregistrée, les
+// comptes d'une semaine qui aura des titres), telle qu'au dernier instant du jour de jeu, par la règle unique de
+// attente.ts, celle du compte à rebours et de la révélation. principal.ts la branche (`creerCeQuiAttend`). On ne peut
+// pas le préparer hors de 15h–19h : un joueur qui ouvre Deviner à 17h change ce qui l'attend, et le message doit dire
+// ce qui attend vraiment (E1).
 // Le journal ne reçoit aucune valeur de joueur : ni jeton d'appareil, ni identifiant, ni texte.
 
 import { randomUUID } from 'node:crypto';
@@ -64,8 +66,9 @@ export type CeQuiAttend = (joueur: string, jour: string) => Promise<Attente>;
 
 /** À L'ÉTAPE 1, SANS JEU : rien n'attend que la question du jour (aucune manche, aucune réponse, aucun titre n'existe
  *  encore). Le texte qui part est donc « 18h. La question d'aujourd'hui t'attend. », la forme que le contrat donne
- *  quand ni cartes ni vote n'attendent (E1), et le dimanche aussi, puisqu'il n'y a pas de titres. L'étape 2 remplace
- *  cette fonction par la vraie, sans rien changer d'autre. */
+ *  quand ni cartes ni vote n'attendent (E1), et le dimanche aussi, puisqu'il n'y a pas de titres. À l'étape 2, la vraie
+ *  (attente.ts, `creerCeQuiAttend`) la remplace, sans rien changer d'autre ; celle-ci reste la forme la plus neutre,
+ *  envoyée si la lecture échoue, et la valeur par défaut sans base. */
 export const rienNAttendEncore: CeQuiAttend = () =>
   Promise.resolve({ avaitDesCartes: false, avaitReponduAuTexteRevele: false, titresCeSoir: false });
 
@@ -115,6 +118,11 @@ export type DependancesPlanificateur = {
    *  routes/revelation.ts, `figerLesTitresEnAttente`) : chaque jour, juste avant le ménage, qui efface le mardi les
    *  comptes qu'ils lisent (CONTRAT.md, partie 9, point 11). Absent : rien. */
   titresEnAttente?: (maintenant: Date) => Promise<unknown>;
+  /** Le cercle de démonstration du relecteur d'Apple (travail 2-10 ; demonstration.ts, `matinDeLaDemonstration`) : ses
+   *  membres inventés répondent au texte du jour, et un relecteur arrivé il y a 30 jours part. Une fois par jour, dans le
+   *  créneau du ménage, à part de lui (un échec se retente un quart d'heure plus tard, sans retarder le ménage).
+   *  Absent : rien. */
+  demonstration?: (maintenant: Date) => Promise<unknown>;
   minuteur?: Minuteur;
   /** 1 en ligne ; l'horloge accélérée du développement local avance plus vite que les minuteurs. */
   vitesse?: number;
@@ -136,6 +144,9 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   let menageEnCours = false;
   let menageFait: string | null = null;
   let menageEchoueLe = -Infinity;
+  let demonstrationEnCours = false;
+  let demonstrationFaite: string | null = null;
+  let demonstrationEchoueeLe = -Infinity;
   let attente: { annuler(): void } | null = null;
   let arrete = true;
 
@@ -228,6 +239,19 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
         d.journal.ecrire({ evenement: 'menage', erreur: typeErreur(e) });
       } finally {
         menageEnCours = false;
+      }
+    }
+    if (d.demonstration && jourMenage !== null && demonstrationFaite !== jourMenage && !demonstrationEnCours
+      && maintenant.getTime() - demonstrationEchoueeLe >= MENAGE_REESSAI_MS) {
+      demonstrationEnCours = true;
+      try {
+        await d.demonstration(maintenant);
+        demonstrationFaite = jourMenage;
+      } catch (e) {
+        demonstrationEchoueeLe = maintenant.getTime();
+        d.journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
+      } finally {
+        demonstrationEnCours = false;
       }
     }
   }

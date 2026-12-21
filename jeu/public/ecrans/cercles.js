@@ -199,6 +199,15 @@ function dessinerInviter(vue, g, s) {
   const I = M.inviter;
   const e = s.ecran;
   const occupe = vue.occupe || memoire.occupe;
+  // Un cercle de démonstration (le relecteur d'Apple, CONTRAT.md, 2.16) : aucune invitation n'en part, et l'écran le dit
+  // au lieu du bouton, pour que rien n'y ressemble à une panne (travail 2-10).
+  if (e !== null && e.demonstration) {
+    return ecran({
+      nom: 'inviter',
+      corps: [retour(C.boutons.retour, () => fermerSous(g)), titre(I.titre), p(t(I.demonstration))],
+      bas: [btn1(C.boutons.retour, () => fermerSous(g))],
+    });
+  }
   return ecran({
     nom: 'inviter',
     corps: [

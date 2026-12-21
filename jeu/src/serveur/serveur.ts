@@ -25,6 +25,7 @@ import { CHEMIN_ASSOCIATION, fichierAssociation } from './association.ts';
 import type { Config } from './config.ts';
 import { fermetureDuJour, jourDeJeu, type Horloge } from './horloge.ts';
 import { ROUTES, typeErreur, type Detail, type Journal, type Route } from './journal.ts';
+import type { Pages } from './pages.ts';
 import { PasEncoreConstruit, STATUTS, type Contexte, type NomRoute, type RouteServie, type TableDesRoutes } from './routeur.ts';
 import { estUneLecture } from './routes/index.ts';
 import { jetonDeLEntete, lireSession, type SessionLue } from './sessions.ts';
@@ -53,6 +54,8 @@ export type DependancesServeur = {
   recu(corps: unknown, maintenant: Date): Promise<void>;
   /** Le retour de Google (travail 2-3 ; connexion.ts) : l'adresse où mener la feuille du système. Absent : 404. */
   retourGoogle?: (parametres: URLSearchParams, maintenant: Date) => Promise<string>;
+  /** Les pages web et leurs fichiers (travail 2-10 ; pages.ts). Absentes : 404. */
+  pages?: Pages;
 };
 
 /** Ce que le journal dira d'une demande : sa route (liste fermée) et, s'il y a lieu, un détail (liste fermée). */
@@ -277,8 +280,17 @@ export function creerServeur(d: DependancesServeur): Server {
       res.end(`<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${adresse}"><title>Elenchos</title>`);
       return 'POST /connexion/google/retour';
     }
-    // Les autres navigations (la page publique, la confidentialité, l'invitation : CONTRAT.md, 2.14) viennent avec 2-10.
-    // D'ici là : introuvable, sans corps.
+    // Les pages web (la page publique, la confidentialité, l'invitation, et leurs fichiers : CONTRAT.md, 2.14 ; travail
+    // 2-10, pages.ts) : faites au démarrage, sans cookie, avec leur règle de chargement ; aucun corps de demande n'est lu.
+    const page = d.pages?.servir(methode, chemin) ?? null;
+    if (page !== null) {
+      entetesCommuns(res, false);
+      res.setHeader('Content-Security-Policy', page.csp);
+      res.writeHead(page.statut, { 'Content-Type': page.type, 'Content-Length': String(page.corps.length) });
+      res.end(methode === 'HEAD' ? undefined : page.corps);
+      return page.route;
+    }
+    // Toute autre adresse : introuvable, sans corps.
     entetesCommuns(res, false);
     res.writeHead(404);
     res.end();

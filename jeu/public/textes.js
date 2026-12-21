@@ -11,6 +11,8 @@
 //   repondre.js    2-6   Répondre, l'attente de 18h, le bloc N10 (1.12, 1.13, 2.3 à 2.5, 5.10, 5.12)
 //   revelation.js  2-7   la révélation, les titres, la fiche (2.7a à 2.7f, 3.2, 3.3a à 3.3e, 5.4)
 //   reglages.js    2-9   Réglages, N6, N14, les réglages nouveaux
+//   pages.js       2-10  les pages web du serveur (N1 et N2 en page web, l'invitation sans l'application), et le
+//                        texte de N6, le même dans l'application et à /confidentialite (CONTRAT.md, 1.6)
 // (Moi, le portrait, l'écran d'un proche, les titres passés : étape 3, une famille `moi.js` à créer alors.)
 //
 // Un mot qui manque vaut exactement « A_ECRIRE » : la fabrication pour TestFlight refuse de partir tant qu'il en
@@ -23,6 +25,7 @@ import { COMMUN } from './textes/commun.js';
 import { COMPTE } from './textes/compte.js';
 import { DEVINER } from './textes/deviner.js';
 import { ENTREE } from './textes/entree.js';
+import { PAGES } from './textes/pages.js';
 import { REGLAGES } from './textes/reglages.js';
 import { REPONDRE } from './textes/repondre.js';
 import { REVELATION } from './textes/revelation.js';
@@ -37,4 +40,5 @@ export const TEXTES = Object.freeze({
   repondre: REPONDRE,
   revelation: REVELATION,
   reglages: REGLAGES,
+  pages: PAGES,
 });

@@ -4,7 +4,7 @@
 
 ## En bref
 
-- **Une application, et des échanges JSON.** L'interface vit dans l'application ; le serveur ne sert que des données. 51 routes sous `/api/` (dont `POST /api/recu`, réservée à l'extension qui signale la réception du message), deux routes `/dev/` qui n'existent qu'en développement local, et cinq navigations web (la page publique, la page de confidentialité, la page d'invitation, le fichier d'association avec l'application, le retour de Google). L'index écran par écran est en partie 7.
+- **Une application, et des échanges JSON.** L'interface vit dans l'application ; le serveur ne sert que des données. 54 routes sous `/api/` (dont les trois réglages nouveaux du travail 2-9, et `POST /api/recu`, réservée à l'extension qui signale la réception du message), deux routes `/dev/` qui n'existent qu'en développement local, et cinq navigations web (la page publique, la page de confidentialité, la page d'invitation, le fichier d'association avec l'application, le retour de Google). L'index écran par écran est en partie 7.
 - **Le jeu entier est dans le contrat** : jusqu'à trois cercles par personne, le portrait et ses curseurs, l'écran d'un proche, les titres passés et « un ancien membre », les tempéraments, les badges rares, la surprise et la phrase de la semaine, la pause et le sommeil d'un cercle, quitter un cercle, le texte corrigé, les cartes les plus inattendues, la réponse en retard jusqu'à 18h10, la révélation rouverte là où on l'avait laissée.
 - **Les règles du contrat ne changent pas** (partie 1) : le serveur calcule, l'application montre ; liste fermée (P-27) ; rien dans les adresses (P-08) ; rien avant 18h (P-26) ; les lectures ne changent rien. Une règle s'y ajoute, déjà écrite dans la règle 19 : ce qu'on reçoit d'un autre membre se calcule d'après ses seules réponses déjà révélées.
 - **Ce qui change avec l'application** (partie 4) :
@@ -150,6 +150,7 @@ L'application en tire l'écran, dans cet ordre de priorité :
 | `entree_finie` | 1.7 (N16 pour un créateur), puis 1.8 ; N15 à la place de 1.8 si `EcranCompte.cercleComplet` | `GET /api/entree/bilan`, `GET /api/compte` |
 | `nommer_cercle` | 5.1 (variante si `premierCercle` est faux) | `POST /api/cercle` |
 | `jeu` et `revelationAOuvrir` | la révélation, à sa reprise | `GET /api/revelation` |
+| `finDuTest` (un compte, `jeu` ou `nommer_cercle`) | « Le test se termine le … », plein écran, une fois (travail 2-9) | `POST /api/vu` (`fin_du_test`) ; ou N14 |
 | `jeu` et `annonces` non vide | le bandeau d'arrivée (1.10) ; si `aDeviner`, 1.11 | `GET /api/miroir` |
 | `jeu` | Aujourd'hui ; avec `defi`, la ligne « Défi de {pseudo} à finir › » (`A_ECRIRE`) | `GET /api/aujourdhui` ; la ligne mène à `GET /api/entree`, ou à 1.7 puis `GET /api/rejoindre` si `defi.faits` vaut 3 |
 | Le script de l'application ne démarre pas | la vue de secours | aucun |
@@ -303,7 +304,7 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
   - un cercle dont le dernier membre part est effacé avec son histoire (carte des données, proposé).
 
   Confirmation : les mots de la maquette 5.7, « Tes réponses quittent ce cercle. Tes titres passés y restent. », sont à reprendre par UX pour dire « sous « un ancien membre » » (`produit.md`, annexe, D-045).
-- `POST /api/inviter/voir { cercle }` → `EcranInviter` : le cercle, la phrase de l'invitant avec sa version (P-35), le nombre de liens envoyés, `lance`, `complet`.
+- `POST /api/inviter/voir { cercle }` → `EcranInviter` : le cercle, la phrase de l'invitant avec sa version (P-35), le nombre de liens envoyés, `lance`, `complet`, et `demonstration` (vrai pour un cercle de démonstration, 2.16 : l'écran dit qu'aucune invitation n'en part, au lieu d'« Envoyer une invitation » ; ajouté à l'étape 2, travail 2-10).
 - `POST /api/inviter { cercle, accordVersion }` → `{ lien }`, l'adresse complète de la page d'invitation, avec le jeton après « # ». Aucun lien sans la ligne d'accord de l'invitant (P-35). **Erreurs** : `accord_perime`, `cercle_complet`, `introuvable`, `non_connecte`.
 - Le message d'invitation (« Tu crois me connaître ? … ») est un mot fixe. L'application ouvre la feuille de partage de l'iPhone avec le message et le lien ; jamais d'accès aux contacts.
 
@@ -406,29 +407,34 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
   - les textes d'entrée sous « Pour commencer · {date} » (E6) ;
   - « Texte corrigé après ta réponse. » sous une réponse dont le texte est sorti des portraits (`corrige`, règle 20).
 
-### 2.12 Réglages, droits, effacement : `GET /api/reglages`, `POST /api/message`, `GET /api/droits`, `POST /api/tout-effacer`, `POST /api/deconnexion`
+### 2.12 Réglages, droits, effacement : `GET /api/reglages`, `POST /api/message`, `GET /api/droits`, `POST /api/tout-effacer`, `POST /api/deconnexion`, `POST /api/reglages/pseudo`, `POST /api/reglages/mesures`, `GET /api/reglages/donnees`
 
-- **Écrans** : 5.7, N6, N14, N15.
-- `GET /api/reglages` → `Reglages` :
-  - ton pseudo et ta voie (« Connecté avec Apple », mots d'UX). Jamais l'adresse e-mail : elle n'est pas gardée ;
-  - tes cercles, chacun avec « Quitter » (2.6) ;
-  - le message de 18h, de notre côté.
-- `POST /api/message { actif }` : couper ou rallumer le message de 18h pour tous ses appareils (D-029). Si iOS a refusé l'accord, l'interrupteur renvoie aux Réglages de l'iPhone (mots de N10).
-- `GET /api/droits` → `Droits` : les blancs de « Qui, durée, droits » (N6), `responsable`, `prenom` et `contact`, réglés par le porteur chez l'hébergeur, jamais écrits dans le dépôt. **Erreur** : `indisponible` tant qu'ils ne sont pas réglés ; un test refuse alors la mise en ligne. N6 est à compléter par Juridique pour l'application et TestFlight (partie 9).
+*Construit au travail 2-9 (`src/serveur/routes/reglages.ts`, `src/serveur/revocation.ts`, `src/serveur/emporter.ts` ; `public/ecrans/reglages.js` ; migration 0010).*
+
+- **Écrans** : l'onglet Moi de l'étape 2 (le pseudo, et l'entrée des Réglages ; le portrait vient à l'étape 3), 5.7, N6, N14, N15, « Changer de pseudo », « Emporter mes données », « Me déconnecter », « Le test se termine le … ».
+- `GET /api/reglages` → `Reglages` (un compte ; un joueur provisoire reçoit `etape_incorrecte`) :
+  - ton pseudo et ta voie (« Connexion : Apple », mots d'UX, sans marque de genre : D-011). Jamais l'adresse e-mail : elle n'est pas gardée ;
+  - tes cercles, dans l'ordre d'entrée. « Quitter » (2.6) vient avec l'étape 3 ;
+  - le message de 18h, de notre côté ; `mesures.compter`, faux si tu as refusé qu'on compte tes gestes ; `finDuTest`, le dernier jour du test, écrit par le serveur (« Tout est effacé à la fin du test, le 31 mars 2027. »).
+- `POST /api/message { actif }` : couper ou rallumer le message de 18h pour tous ses appareils (D-029). L'interrupteur des Réglages n'est allumé que si le message part vraiment (accord d'iOS donné, et rien de coupé) ; éteint, un toucher le rallume de notre côté, puis demande l'accord d'iOS s'il n'a jamais été demandé (le joueur a vu la révélation de son défi : D-005, condition 1). Si iOS a refusé, la phrase de N10 renvoie aux Réglages de l'iPhone.
+- `GET /api/droits` → `Droits` : les blancs de « Qui, durée, droits » (N6), `responsable`, `prenom` et `contact`, réglés par le porteur chez l'hébergeur (`RESPONSABLE`, `RESPONSABLE_PRENOM`, `RESPONSABLE_CONTACT`), jamais écrits dans le dépôt. Sans session. **Erreur** : `indisponible` en ligne tant qu'ils ne sont pas tous réglés (en local, les crochets de l'annexe). Le texte de N6 est un mot fixe de l'application (`public/textes/reglages.js`), complété par Juridique au travail 2-9 ; sa mise en forme par UX reste à faire (la marque `A_ECRIRE` de `miseEnFormeUX` retient la fabrication pour TestFlight).
 - `POST /api/tout-effacer` : **envoyé** `EnvoiToutEffacer` ; **reçu** `ToutEfface` (`efface`, `voie`, `revoque`).
-  - **La feuille d'Apple, pour un compte Apple.** Au toucher sur « Tout effacer » (N14), l'application ouvre la feuille d'Apple (Face ID). Elle envoie le code d'autorisation qu'elle rend, ou `apple: null` si le joueur l'a fermée.
-  - **L'effacement d'abord**, en une transaction (P-33, P-38), immédiat et réel dans la base ; aucun message au cercle (D-045). Partent aussi ses abonnements au message et toutes ses sessions.
-  - **La révocation ensuite** : le serveur échange le code chez Apple, demande la révocation, puis ne garde rien. Si Apple ne répond pas, ou sans code, `revoque` est faux, et N14 dit comment retirer Elenchos soi-même. Un échec chez Apple ne bloque jamais l'effacement.
-  - **Pour Google**, le lien est coupé de notre côté seulement, comme D-061 l'avait arrêté pour le test : N14 dit comment le retirer chez Google.
+  - **La feuille d'Apple, pour un compte Apple.** Au toucher sur « Tout effacer » (N14), l'application ouvre la feuille d'Apple (Face ID). Elle envoie le code d'autorisation qu'elle rend, ou `apple: null` si le joueur l'a fermée. Les autres comptes n'ouvrent pas la feuille.
+  - **L'effacement d'abord** (P-33, P-38), immédiat et réel dans la base ; aucun message au cercle (D-045). Deux transactions, dans cet ordre : sous le module du jeu, au nom du joueur, l'accroche des départs de Deviner (`deviner.avantDepart`, 2-5 : la règle 4 sur les comptes de la semaine) puis le départ de toutes ses places ; sous le module du ménage, le joueur et tout ce qui porte son identifiant, et les cercles restés sans membre (`src/base/effacement.ts`). Le ménage n'a pas le droit d'écrire les comptes de la semaine : d'où les deux temps. Rejouées une fois si la seconde échoue (sans effet la seconde fois). Partent aussi ses abonnements au message et toutes ses sessions.
+  - **La révocation ensuite** (`src/serveur/revocation.ts`) : le serveur échange le code chez Apple (`/auth/token`, avec un secret client ES256 signé par la clé « Se connecter avec Apple »), vérifie que l'identifiant Apple rendu est bien celui du compte effacé (son empreinte, lue avant l'effacement : on ne révoque jamais le lien d'un autre compte Apple ouvert sur l'iPhone), demande la révocation du jeton de rafraîchissement (`/auth/revoke`), puis ne garde rien. Si Apple ne répond pas, refuse, rend un autre compte, ou sans code, `revoque` est faux, et N14 dit comment retirer Elenchos soi-même. Un échec chez Apple ne bloque jamais l'effacement. Le journal ne dit que l'issue, et une raison d'une liste fermée.
+  - **Pour Google**, le lien est coupé de notre côté seulement, comme D-061 l'avait arrêté pour le test : N14 dit comment le retirer chez Google. Aucun appel ne part chez Google.
   - **La règle 4 s'applique aux manches du jour** (J10) dans chacun de ses cercles :
     - une carte de l'effacé déjà servie mais pas encore révélée disparaît de la manche (elle ne compte ni juste ni fausse) ;
     - une carte où son visage était posé redevient vide, manche validée ou non, sans que la manche se rouvre ;
     - un titre de la semaine qu'il détenait disparaît avec son visage, et reste sous « un ancien membre » dans les titres passés, sauf Le Pas de Côté, effacé (D-066, point 1).
   - **L'avis du cercle ne compte plus ses réponses** : il n'est jamais gardé, il se calcule à chaque lecture sur les membres présents (règle 10, partie 3).
-  - **Accepté en session provisoire** (« Effacer mes réponses », 2.5) : le joueur provisoire, ses réponses et son score sont effacés comme ceux d'un compte (P-38) ; le lien reste servi, pour qu'il ne s'ouvre pas à un autre (P-29).
-  - L'application efface ensuite le jeton du trousseau.
-- `POST /api/deconnexion` → `{ deconnecte: true }` : la session de cet appareil et son abonnement au message sont révoqués ; l'application efface le jeton du trousseau.
-- **Refuser qu'on compte ses gestes** (droit d'opposition, promis par « Qui, durée, droits » ; D-066, point 3) : la base garde le refus (`mesures_refusees`, une ligne tant qu'il dure) et n'ajoute plus rien aux totaux pour ce joueur, quel que soit le module qui écrit (migration 0003 ; testé). Ce qui était déjà compté reste : un total anonyme ne se décompte pas (P-23). La route qui pose et retire le refus, et ses mots dans les Réglages, sont à écrire avec UX à l'étape 2 (partie 9).
+  - **Accepté en session provisoire** (« Effacer mes réponses », 2.5) : le joueur provisoire, ses réponses et son score sont effacés comme ceux d'un compte (P-38) ; le lien reste servi, pour qu'il ne s'ouvre pas à un autre (P-29) ; `voie` vaut null.
+  - L'application efface ensuite le jeton du trousseau et de sa mémoire (`oublierJeton`) ; « Fermer » mène à N1.
+- `POST /api/deconnexion` → `{ deconnecte: true }` : la session de cet appareil et son abonnement au message sont révoqués ; l'application efface le jeton du trousseau et de sa mémoire. Les Réglages demandent d'abord une confirmation (mots d'UX).
+- **« Changer de pseudo »** : `POST /api/reglages/pseudo { pseudo }` → `{ pseudo }`, le pseudo tel qu'il est gardé (forme NFC, espaces resserrés). Il vaut pour tous ses cercles (P-03 a) ; la base le refuse s'il est pris dans l'un d'eux (E7 : sans majuscules, accents ni lettres qui imitent). Le rond ne change pas. **Erreurs** : `pseudo_pris`, `pseudo_invalide`, `etape_incorrecte` (joueur provisoire).
+- **Refuser qu'on compte ses gestes** (droit d'opposition, promis par « Qui, durée, droits » ; D-066, point 3) : `POST /api/reglages/mesures { compter }` → `{ compter }`. La base garde le refus (`mesures_refusees`, une ligne tant qu'il dure) et n'ajoute plus rien aux totaux pour ce joueur, quel que soit le module qui écrit (migration 0003 ; testé). Ce qui était déjà compté reste : un total anonyme ne se décompte pas (P-23). **Erreur** : `etape_incorrecte` (joueur provisoire).
+- **« Emporter mes données »** (droits d'accès et de portabilité, RGPD art. 15 et 20 ; P-36) : `GET /api/reglages/donnees` → `FichierDonnees` (`nom`, `contenu`), un fichier JSON lisible, aux clés en français, fait par le serveur sous la seule session du joueur, sans que personne d'autre n'ouvre la base (P-42). Il contient tout ce que la base garde sous son identifiant (compte, accords, cercles, réponses ouvertes, devinettes, titres, tempéraments, portrait recalculé, tensions nettes, comptes de la semaine, liens envoyés, défi en cours, « déjà vu », réglages, appareils, envois du message, verrous de mesure : migration 0010). Jamais rien d'un autre joueur (ni réponse, ni pseudo, ni auteur d'une carte), aucun verdict avant 18h (P-26), aucune empreinte ni identifiant de la base. L'application le demande à l'ouverture de sa feuille, pour que le toucher sur « Préparer le fichier » ouvre tout de suite la feuille de partage. **Erreur** : `etape_incorrecte` (joueur provisoire).
+- **« Le test se termine le … »** : `Etat.finDuTest`, « mercredi 31 mars », pour un compte, pendant la dernière semaine du test (du jour `FIN_DU_TEST` − 7 au dernier jour, heure de Paris), tant que `POST /api/vu { objet: 'fin_du_test', cercle: null }` n'a pas été fait. L'écran vient après la révélation à ouvrir (E3), avant le reste ; il propose « Tout effacer dès maintenant » (N14) et « Compris ».
 
 ### 2.13 Le message de 18h : `POST /api/abonnement`, le contenu, `POST /api/recu`
 
@@ -462,6 +468,13 @@ Toutes sur le domaine, ou sur l'adresse gratuite de l'hébergeur avant lui. Tout
 | `GET /.well-known/apple-app-site-association` | Le fichier d'association : il dit à iOS que `/invitation` s'ouvre dans l'application Elenchos |
 | `POST /connexion/google/retour` | Le retour de Google, dans la feuille du système (2.5) ; répond par une redirection vers `elenchos://connexion#code=…` |
 | `GET /preparer` | En mode préparation seulement (2.17) : la page où le porteur tire les trois clés du serveur. Hors de ce mode, introuvable |
+
+**Construit à l'étape 2, travail 2-10** (`src/serveur/pages.ts`, les mots dans `public/textes/pages.js`, `pages/pages.css` et `pages/invitation.js`) :
+- les pages sont faites une fois, au démarrage, avec les mots de l'application, typographiés de même : `public/textes/pages.js` pour N1, N2 et l'invitation ; `REGLAGES.n6` (`public/textes/reglages.js`, travail 2-9) pour N6, la seule version de ce texte ; leurs fichiers : `/pages/pages.css`, `/pages/invitation.js`, trois polices de l'application et leurs licences (`/polices/…`). `GET` et `HEAD` ; toute autre méthode ou adresse : 404 sans corps ;
+- la règle de chargement : rien d'ailleurs, aucune image ; aucun script ni échange, sauf la page d'invitation (son script, et `POST /api/compteur` vers le serveur). Aucun cookie, `X-Robots-Tag: noindex` ;
+- `/confidentialite`, en ligne, sans les trois blancs (`RESPONSABLE`, `RESPONSABLE_PRENOM`, `RESPONSABLE_CONTACT`) : 503, corps neutre, comme `GET /api/droits` répond `indisponible` ; en local, des blancs visibles (« [Prénom Nom] »…) ;
+- la page d'invitation montre d'abord les trois gestes, et son script montre N2 sur un iPad, un Android ou un ordinateur. Il ne lit jamais l'adresse de la page (le jeton après « # ») ; il envoie seulement `POST /api/compteur { sorte }`, sans cookie. Les deux boutons mènent à TestFlight dans l'App Store, et au lien public du test, réglage `LIEN_TESTFLIGHT` (il n'existe qu'après la relecture d'Apple ; absent, le second bouton n'apparaît pas, et le démarrage le signale par son nom) ;
+- `POST /api/compteur` (`routes/web.ts`) ajoute 1 au compteur du jour de jeu de sa sorte ; avec une session, la base écarte qui a refusé qu'on compte ses gestes, et le joueur d'un cercle de démonstration.
 
 ### 2.15 Les mesures
 
@@ -505,6 +518,13 @@ Apple relit l'application avant les testeurs extérieurs, et demande un accès q
 - **Après la relecture**, le porteur efface son compte avec l'outil (ou le relecteur touche « Tout effacer ») ; son cercle de démonstration part avec lui. Les cercles de démonstration n'entrent dans aucune mesure.
 - Ce qu'il faut écrire dans le formulaire d'Apple (notes de relecture, « What to Test ») : l'équipe le prépare à la fin de l'étape 2. Les consignes aux testeurs y demandent de ne jamais envoyer de capture qui montre des réponses (`testflight-juridique.md`, 1.4).
 
+**Construit à l'étape 2, travail 2-10** (migration 0009 ; `src/serveur/demonstration.ts` ; `outils/lien-relecture.ts`) :
+- le lien de relecture est une sorte de lien, `relecture`, sans cercle ni invitant, que la base ne lie jamais (il resert). `POST /api/lien` le rend `ouvert` (mode `invite`, invitant : le visage de Camille, sous un numéro sans sens), `expire` à son échéance ; à un compte déjà membre d'un cercle de démonstration, `deja_membre` de ce cercle ; à tout autre compte, `inconnu` (l'arbitrage B, le porteur dans un cercle de démonstration, n'est pas ratifié) ;
+- à la première réponse du joueur provisoire qui a accepté la carte avec ce lien, le cercle naît : quatre membres inventés (Camille, Sacha, Alex, Morgan ; noms proposés, à relire par UX), arrivés à l'ouverture du texte de la veille, avec leurs réponses d'entrée, au texte de la veille et au texte du jour (arbitrage A, `plan-etape2.md`, 2-10, appliqué en attendant sa ratification) ; et un lien ordinaire de Camille, déjà lié au joueur. La suite est celle de tout invité ;
+- chaque matin, dans le créneau du ménage, les membres inventés répondent au texte du jour, par un tirage fixe tiré du numéro du cercle (`matinDeLaDemonstration`). Ils ne devinent pas. Les textes sont ceux du calendrier du serveur, quel qu'il soit : quels textes le relecteur joue avant les amis se règle par le lot et `PREMIER_JOUR`, jamais ici (point ouvert, `plan-etape2.md`, partie 11) ;
+- le compte du relecteur part avec l'outil (`--effacer`) ou au plus 30 jours après la naissance de son cercle (le module du matin) ; son cercle et ses membres inventés partent avec la dernière vraie personne, quel que soit son départ (« Tout effacer », « Effacer mes réponses », le joueur provisoire à 7 jours) ;
+- la fusion d'un joueur provisoire dans un compte existant ne passe jamais le lien d'un cercle de démonstration : un compte déjà ouvert n'y entre pas, même déconnecté.
+
 ### 2.17 Ce que le serveur sert à l'étape 1
 
 *Étape 1, travail D (16 octobre 2026) : le serveur de « la première application presque vide » (plan de D-064). Il prouve la chaîne d'Apple sur l'iPhone du porteur : la connexion, l'abonnement, le message de 18h, sa réception, la mise à jour requise. Le code : `jeu/src/serveur/` ; le démarrage chez l'hébergeur : `jeu/Procfile`. Sur l'iPhone du porteur dès l'étape 1 **sous réserve de la réponse du porteur à la question de D-064** ; si elle est « à l'étape 4 », le compte du porteur, `COMPTE_PORTEUR` et les trois soirs de vérification passent à l'étape 4 (D-068). Aucune dépense n'est engagée d'ici là (D-063).*
@@ -526,7 +546,7 @@ Toutes les autres routes répondent `introuvable` (partie 6). Parmi elles, `POST
 
 L'application de l'étape 1 (travail E, `jeu/public/`) n'appelle que `GET /api/etat`, `POST /api/connexion/debut`, `POST /api/connexion/apple`, `POST /api/abonnement` et `POST /api/compteur` ; l'extension, `POST /api/recu`.
 
-**L'accord pour le message de 18h, à l'étape 1 seulement** (D-068, relevé par Cohérence) : le bloc N10 s'affiche sur l'écran provisoire dès la connexion du porteur, sans révélation préalable, et l'accord d'iOS n'est demandé qu'après un toucher sur « Recevoir le message de 18h ». C'est une **exception à `docs/produit.md` §5 et à D-005, condition 1** (« jamais avant la première révélation »), limitée à ce compte et à ce test. Dès l'étape 2, N10 revient à sa place : au compte à rebours, après la révélation du défi (2.13).
+**L'accord pour le message de 18h, à l'étape 1 seulement** (D-068, relevé par Cohérence) : le bloc N10 s'affiche sur l'écran provisoire dès la connexion du porteur, sans révélation préalable, et l'accord d'iOS n'est demandé qu'après un toucher sur « Recevoir le message de 18h ». C'est une **exception à `docs/produit.md` §5 et à D-005, condition 1** (« jamais avant la première révélation »), limitée à ce compte et à ce test. Dès l'étape 2, N10 revient à sa place : au compte à rebours, après la révélation du défi (2.13). **L'exception a pris fin au travail 2-9** : l'écran provisoire ne montre plus le bloc (`public/ecrans/socle.js`) ; le message se coupe ou se rallume dans les Réglages (2.12).
 
 ## 3. Avant et après 18h : l'heure du serveur
 
@@ -689,7 +709,7 @@ Le corps d'une erreur ne contient que son code : jamais de message, de valeur re
 | 5.4 Fiche d'un texte | `POST /api/fiche` | `Fiche` |
 | 5.5 Le Cercle : titres passés | `POST /api/cercle/titres` | `TitresPasses` |
 | 5.6 Changer de cercle | `GET /api/cercles` ; « + Créer un cercle » → 5.1 | `MesCercles` |
-| 5.7 Réglages | `GET /api/reglages`, `POST /api/message`, `GET /api/droits`, `POST /api/cercle/quitter`, `POST /api/tout-effacer`, `POST /api/deconnexion` | `Reglages`, `Droits`, `ToutEfface` |
+| 5.7 Réglages | `GET /api/reglages`, `POST /api/message`, `GET /api/droits`, `POST /api/cercle/quitter` (étape 3), `POST /api/tout-effacer`, `POST /api/deconnexion`, `POST /api/reglages/pseudo`, `POST /api/reglages/mesures`, `GET /api/reglages/donnees` | `Reglages`, `Droits`, `ToutEfface`, `FichierDonnees` |
 | 5.8 Deviner avec deux cercles | `GET /api/aujourdhui` (manche avec cercle, rang, total ; `Repere.cercles`) | `Aujourdhui` |
 | 5.9 Le Cercle, quand il dort | `POST /api/cercle/voir` (bandeau `cercle_incomplet`) | `Cercle` |
 | 5.10 Aujourd'hui, quand le cercle dort | `GET /api/aujourdhui` (bandeau, « Nouveau texte dans … ») | `Aujourdhui` |
@@ -707,7 +727,7 @@ Le corps d'une erreur ne contient que son code : jamais de message, de valeur re
 | N3 Hors Safari | **retiré** | — | — |
 | N4 Mention IA | gardé | mot fixe, sous chaque texte et sur la fiche | — |
 | N5 Carte, version de test | gardé (D-061) | `GET /api/accord` | `CarteAccord` |
-| N6 « Qui, durée, droits » | gardé, à compléter par Juridique (partie 9) ; dans l'application et à `/confidentialite` | ses blancs : `GET /api/droits` | `Droits` |
+| N6 « Qui, durée, droits » | complété par Juridique (travail 2-9 ; `public/textes/reglages.js`), mise en forme d'UX à faire ; dans l'application et à `/confidentialite` | ses blancs : `GET /api/droits` | `Droits` |
 | N7 Compte | gardé ; « Continuer avec Apple » ouvre la feuille d'Apple, « Continuer avec Google » la feuille du système | comme 1.8 | `EcranCompte` |
 | N8 Bloc et guide de l'icône | **retiré** | — | — |
 | N9 Première ouverture de l'icône | **retiré** | — | — |
@@ -811,29 +831,27 @@ Et deux précisions de Juridique, sans décision touchée : le lien d'invitation
    - quitter un cercle (5.7, avec « un ancien membre »), et 5.1 sans cercle ;
    - la réponse en retard acceptée ;
    - « un ancien membre » sur l'écran d'un proche et dans les titres passés ;
-   - « Connecté avec Apple » dans les Réglages ;
+   - ~~« Connecté avec Apple » dans les Réglages~~ : « Connexion : Apple » (UX, `mots-etape2.md`, partie 17 ; travail 2-9) ;
    - N13 sans invitant ; « Effacer mes réponses » et sa confirmation ;
-   - l'écran Inviter dans un cercle de démonstration, où aucune invitation ne part (2.16).
-4. **N6 à compléter par Juridique** : les ajouts de `testflight-juridique.md` (1.6), la révocation chez Apple, l'iPad, la voie Google par la feuille du système, et la publication à `/confidentialite`. Juridique relit aussi `MESSAGES_ARRIVEE`, désormais lisible par Apple.
+   - l'écran Inviter dans un cercle de démonstration, où aucune invitation ne part (2.16) : `cercles.inviter.demonstration`, branché (travail 2-10) ;
+   - les pages web (travail 2-10, `public/textes/pages.js`) : N2 en page web (sa deuxième phrase), la page d'invitation sans l'application (titre, trois gestes, deux boutons). La forme de N6 est à 2-9 (`REGLAGES.n6.miseEnFormeUX`).
+4. **N6 à compléter par Juridique** : les ajouts de `testflight-juridique.md` (1.6), la révocation chez Apple, l'iPad, la voie Google par la feuille du système, et la publication à `/confidentialite`. Juridique relit aussi `MESSAGES_ARRIVEE`, désormais lisible par Apple. **Complété au travail 2-9** (`public/textes/reglages.js`, `n6`), avec les chemins d'UX et les retouches de genre ; **reste** : la mise en forme d'UX (marque `miseEnFormeUX`), et, avant d'allumer la voie e-mail, les phrases de Scaleway avec sa durée vérifiée.
 5. **Les sept lectures de la partie 8** sont tranchées ; reste à les dire au porteur au point d'étape (D-065), avec les quatre arbitrages de D-066, celui de D-067 et celui de D-068.
 6. **Les durées proposées** : connexion en cours 10 minutes ; code de retour une minute ; code e-mail 15 minutes, sa ligne gardée 24 heures ; lien de créateur 7 jours ; lien de relecture 30 jours ; joueur provisoire 7 jours ; lien lié lisible par l'invité 7 jours ; score d'entrée effacé à la lecture de l'annonce, 7 jours au plus après la liaison ; envois 7 jours ; comptes de la semaine, la semaine en cours et la précédente ; comptes d'attributions par texte, jusqu'au lundi 18h qui suit leur semaine ; sessions de compte 30 jours, prolongées à chaque ouverture, jamais au-delà de la fin du test ; tâche du jour du ménage, 7 jours. Toutes sont tenues par le ménage quotidien (`src/base/menage.ts`, P-31), **branché sur le planificateur depuis l'étape 1** : chaque jour à 4h, heure de Paris (proposé), ou dès que possible jusqu'à 17h30 s'il n'a pas pu tourner, jamais de 17h30 à 18h30, une fois par jour, jamais deux fois en même temps (`tache_du_jour`, migration 0004).
 7. **La feuille de Google, partagée ou privée** : partagée, elle reprend la session Google de Safari mais iOS demande d'abord un accord ; privée, il faut retaper son mot de passe Google. À trancher par UX et Front-end à l'étape 2. **Tranché par UX : privée** (`mots-etape2.md`, partie 8) ; l'application l'ouvre ainsi depuis le travail 2-3 (`privee: true`), à vérifier sur un iPhone (l'alerte d'iOS absente, le trousseau d'iCloud qui remplit le mot de passe).
-8. **`GET /api/droits`** : les trois blancs de N6 sont des réglages du serveur, pour ne pas les écrire dans le dépôt public. À confirmer par Juridique.
+8. **`GET /api/droits`** : les trois blancs de N6 sont des réglages du serveur, pour ne pas les écrire dans le dépôt public. Confirmé par Juridique (travail 2-9) : `RESPONSABLE`, `RESPONSABLE_PRENOM`, `RESPONSABLE_CONTACT` ; en ligne, `indisponible` tant que l'un manque.
 9. **Le jour écrit entre 18h et minuit.** L'en-tête « Aujourd'hui · … » donne le jour civil (`Aujourdhui.jour`) : le mercredi à 20h, « mercredi ». Le texte auquel on répond ce soir-là est pourtant celui du jeudi (partie 3), et l'historique l'écrira « Jeudi 3 avril » (maquette 5.3). À confirmer par UX à l'étape 2 ; le serveur suivra ce choix.
 10. **Deux points nés de la relecture de Juridique (D-066, D-067)** ; le « soir même » (2.9) et le « jumeau » changé en « juste » (D-067) sont tranchés :
-   - **à écrire avec UX à l'étape 2** : la route qui pose et retire le refus des mesures, et ses mots dans les Réglages (2.12 ; point 11) ;
+   - ~~**à écrire avec UX à l'étape 2** : la route qui pose et retire le refus des mesures, et ses mots dans les Réglages (2.12 ; point 11)~~ : `POST /api/reglages/mesures`, travail 2-9 ;
    - « a joué avant 18h le lendemain » se tire des envois, qui ne vivent que 7 jours : le calcul doit se faire dans ce délai (2.15).
 11. **À construire à l'étape 2, en plus des routes du jeu** (relevés de Cohérence et du Vérificateur, et du serveur de l'étape 1). Chaque route nouvelle entre dans `Routes` (`contrat.ts`) et dans la liste du journal (`src/serveur/journal.ts`), que la compilation compare :
-   - **le refus des mesures** dans les Réglages : poser et retirer le refus (`mesures_refusees`), mots d'UX (2.12) ;
-   - **« Emporter mes données »** (droits d'accès et de portabilité, RGPD art. 15 et 20) : sous sa session, un fichier lisible de ses données (pseudo, cercles, réponses déchiffrées, titres, tempéraments…), fait par le serveur, sans que personne d'autre n'ouvre la base (P-36, P-42) ;
-   - **« Changer de pseudo »** dans les Réglages : le nouveau pseudo vaut pour tous ses cercles, comme à la règle 15 (P-03 a) ; mêmes refus que pour un pseudo pris (`pseudo_pris` dans un de ses cercles, E7 ; `pseudo_invalide`) ;
-   - **l'écran « Le test se termine le … »**, montré une semaine avant la fin du test (`FIN_DU_TEST`), qui propose « Tout effacer » : N6 le promet ; un champ de `Etat` à ajouter, et ses mots d'UX ;
+   - ~~**le refus des mesures**, **« Emporter mes données »**, **« Changer de pseudo »** dans les Réglages, et **l'écran « Le test se termine le … »**~~ : travail 2-9 (2.12) : `POST /api/reglages/mesures`, `GET /api/reglages/donnees`, `POST /api/reglages/pseudo`, `Etat.finDuTest` et l'objet vu `fin_du_test` (migration 0010) ;
    - **l'état « pari d'un membre parti »** de la révélation : `CarteRevelee.pari` vaut `'parti'` (ajouté à `contrat.ts` à l'étape 1), distinct de null (carte passée ou vide) ; la révélation n'y montre que le verdict et « C'était {auteur}. » (D-067, partie 3) ;
    - ~~**le compte d'un invité** (entrée dans le cercle, rond, cercle complet, pseudo pris, annonce d'arrivée en message et dans `Etat.annonces`) et **la fusion** d'un joueur provisoire dans un compte retrouvé (2.5)~~ : travail 2-3 (`src/serveur/connexion.ts`, `routes/compte.ts`) ; la fusion passe le lien par une fonction de la base (`cloison_reprendre_le_lien`, migration 0008), et les réponses sont rouvertes puis rechiffrées par le serveur pour le compte ; le cercle complet et le pseudo pris avant d'entrer, par `cloison_entree_du_lien` (même migration) ;
    - ~~**où garder le lien entre l'accord et la première réponse** d'un joueur provisoire (il ne se lie qu'à sa première réponse, P-29) : `Etat` en a besoin pour dire `mode` et `invitant`~~ : le défi en cours (migration 0007 ; 2.3), travail 2-2 ;
    - **`premierCercle` faux** après « Quitter » tous ses cercles : aucune date de départ n'est gardée ; une marque est à décider avec « Quitter » ;
    - ~~**la voie Google** (feuille du système, retour par formulaire, code de retour), reprise de `test-18h/src/connexion.ts`~~ : travail 2-3 (`src/serveur/google.ts`) ;
-   - **la révocation chez Apple** à « Tout effacer » (2.12) : les réglages sont prêts (`config.revocation`) ;
+   - ~~**la révocation chez Apple** à « Tout effacer » (2.12)~~ : travail 2-9 (`src/serveur/revocation.ts`), testée contre un faux Apple ; à prouver sur l'iPhone ;
    - **ce qui attend chaque joueur à 18h** (cartes, vote, titres du dimanche), branché à la place de `rienNAttendEncore` (`src/serveur/planificateur.ts`) : noté au moment des gestes de la journée, seulement lu à 18h (2.13 ; D-043) ;
    - **les titres du dimanche calculés avant le lundi 18h**, même si personne n'ouvre le jeu : les comptes d'attributions par texte partent alors (point 6) ;
    - **un refus après 18h compté une fois par joueur et par texte**, pour que le seuil des compteurs tienne (2.15) ;

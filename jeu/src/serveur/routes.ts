@@ -63,7 +63,8 @@ export function creerRoutes(d: DependancesRoutes): {
   const repondre = creerRepondre(d, { aujourdhui: (c, ctx) => lireAujourdhui(c, ctx) });
   const revelation = creerRevelation(d);
   const moi = creerMoi(d);
-  const reglages = creerReglages(d);
+  // « Tout effacer » appelle l'accroche des départs de Deviner avant d'effacer les places (2-9, avec 2-5).
+  const reglages = creerReglages(d, { avantDepart: deviner.avantDepart });
   const message = creerMessage(d);
   const web = creerWeb(d);
 
@@ -73,6 +74,7 @@ export function creerRoutes(d: DependancesRoutes): {
     annonces: cercles.annonces,
     revelationAOuvrir: revelation.aOuvrir,
     premierCercle: moi.premierCercle,
+    finDuTest: reglages.finDuTest,
   });
   const aujourdhui = creerAujourdhui(d, {
     deviner: deviner.partie,
@@ -82,7 +84,7 @@ export function creerRoutes(d: DependancesRoutes): {
     revoir: revelation.revoir,
   });
   lireAujourdhui = aujourdhui.lireAujourdhui;
-  const vu = creerVu(d, { ...cercles.vu, ...revelation.vu, ...moi.vu });
+  const vu = creerVu(d, { ...cercles.vu, ...revelation.vu, ...moi.vu, ...reglages.vu });
 
   const table = assembler({
     etat: etat.table, entree: entree.table, compte: compte.table, cercles: cercles.table, aujourdhui: aujourdhui.table,

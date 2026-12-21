@@ -73,6 +73,12 @@ export type Config = {
    *  (la carte, src/serveur/accord.ts) ; le prénom et le contact de N6 viennent avec `GET /api/droits` (2-9). Absent,
    *  il n'est pas signalé ici : seule la carte en dépend (accord.ts le dit au démarrage). */
   responsable: string | null;
+  /** Les deux autres blancs de « Qui, durée, droits » (N6 ; `GET /api/droits`, CONTRAT.md, 2.12), saisis par le porteur
+   *  chez l'hébergeur, jamais écrits dans le dépôt (étape 2, travail 2-9) : RESPONSABLE_PRENOM, le prénom seul ;
+   *  RESPONSABLE_CONTACT, l'adresse e-mail de contact. Absents, ils ne sont pas signalés ici (comme RESPONSABLE) :
+   *  `GET /api/droits` répond alors `indisponible`, et l'écran de N6 le dit. Présents mais illisibles, ils le sont. */
+  prenom: string | null;
+  contact: string | null;
   google: { idClient: string; secretClient: string } | null;
   /** La voie e-mail (étape 2, travail 2-3 ; email.ts) : l'envoi du code par le service d'e-mails de Scaleway. ÉTEINTE
    *  tant que VOIE_EMAIL ne vaut pas « allumee » : elle ne s'allume qu'avec le domaine (D-060, point 2 ; étape 4), qui
@@ -254,6 +260,20 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
     else signaler('RESPONSABLE');
   }
 
+  // Le prénom (1 à 40 caractères) et l'adresse de contact de N6 : illisibles, ils sont signalés par leur nom.
+  let prenom: string | null = null;
+  const pr = val('RESPONSABLE_PRENOM');
+  if (pr !== null) {
+    if ([...pr].length <= 40 && !/[\u0000-\u001f\u007f-\u009f<>@/:]/.test(pr)) prenom = pr.normalize('NFC').replace(/\s+/g, ' ');
+    else signaler('RESPONSABLE_PRENOM');
+  }
+  let contact: string | null = null;
+  const co = val('RESPONSABLE_CONTACT');
+  if (co !== null) {
+    if (co.length <= 254 && /^[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(co)) contact = co;
+    else signaler('RESPONSABLE_CONTACT');
+  }
+
   let google: Config['google'] = null;
   const gId = val('GOOGLE_ID_CLIENT');
   const gSecret = val('GOOGLE_SECRET_CLIENT');
@@ -321,7 +341,7 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
   const preparation = resteEnPlace && CLES_DU_SERVEUR.every((nom) => val(nom) === null);
   return {
     enLigne, protege, port, adressePublique, version, urlBase, modeRoles, secretSession, cleReponses, cleIdentites, apple, apns,
-    revocation, association, fabricationMinimale, comptePorteur, responsable, google, email, finDuTest, local, manquants: [...new Set(manquants)],
+    revocation, association, fabricationMinimale, comptePorteur, responsable, prenom, contact, google, email, finDuTest, local, manquants: [...new Set(manquants)],
     refuses: [...new Set(refuses)], peutDemarrer, preparation,
   };
 }

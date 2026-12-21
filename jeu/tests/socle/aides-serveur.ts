@@ -45,7 +45,8 @@ export async function serveurDeTest(base: BaseDeTest, depart: Date, complements:
   const horloge = horlogeReglable(depart);
   const cles = fauxServiceDeCles(() => [CLE_APPLE]);
   const verificateur = config.apple ? creerVerificateurApple({ audience: config.apple.idApplication, horloge, fetch: cles.fetch }) : null;
-  const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
+  // `menage` : « Tout effacer » efface le joueur sous le module du ménage (travail 2-9).
+  const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi'), menage: base.module('menage') };
   const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, horlogeReglable: horloge,
     ...(externes.fetch ? { fetchExterne: externes.fetch } : {}) });
   const serveur = creerServeur({ config, pools, horloge, vitesse: 1, journal, table, recu, retourGoogle });

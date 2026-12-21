@@ -51,9 +51,7 @@ export const REPONDRE = Object.freeze({
   message: Object.freeze({
     titre: 'Le message de 18h',
     explication: 'Chaque soir à 18h, un message : la révélation t’attend. Pas de relance. Ton iPhone va te demander ton accord.',
-    // L'exception de l'étape 1 (D-068), pour le seul compte du porteur : l'écran provisoire (ecrans/socle.js, 2-0) la
-    // garde tant qu'un écran du jeu ne l'a pas remplacé.
-    explicationEtape1: 'Chaque soir à 18h, un message : la question du jour t’attend. Pas de relance. Ton iPhone va te demander ton accord.',
+    // La formule de l'étape 1 (l'exception de D-068, sur l'écran provisoire) est retirée avec cette exception (2-9).
     bouton: 'Recevoir le message de 18h',
     abonne: 'C’est fait. À 18h.',
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.',

@@ -110,7 +110,7 @@ export const CARTE: Record<string, Table> = {
       arrive_le: 'instant' },
   },
   invitation: {
-    usage: 1, duree: 'Jamais servi : jusqu’à son échéance (7 jours). Servi : tant que le cercle existe, sans plus désigner personne après le départ ou l’effacement de l’invité ; ne fait lire l’invité que 7 jours après sa liaison. Lien de créateur : effacé à son échéance. Score d’entrée : jusqu’à la lecture de l’annonce par l’invitant, 7 jours au plus après la liaison, effacé avec l’invité ou à son départ',
+    usage: 1, duree: 'Jamais servi : jusqu’à son échéance (7 jours). Servi : tant que le cercle existe, sans plus désigner personne après le départ ou l’effacement de l’invité ; ne fait lire l’invité que 7 jours après sa liaison. Lien de créateur : effacé à son échéance. Lien de relecture (migration 0009) : jamais lié, sert plusieurs fois, effacé à son échéance (30 jours). Score d’entrée : jusqu’à la lecture de l’annonce par l’invitant, 7 jours au plus après la liaison, effacé avec l’invité ou à son départ',
     colonnes: { id: 'identifiant', sorte: 'liste', empreinte_jeton: 'empreinte', cercle_id: 'reference',
       invitant_membre_id: 'reference', accord_invitant_version: 'entier', accord_invitant_le: 'instant',
       expire_le: 'instant', lie_le: 'instant', invite_joueur_id: 'reference', score_entree: 'entier' },
@@ -125,6 +125,17 @@ export const CARTE: Record<string, Table> = {
   defi_en_cours: {
     usage: 1, duree: 'Joueur provisoire : jusqu’à sa première réponse (le lien est alors lié à lui), 7 jours au plus avec lui. Compte : jusqu’à Rejoindre, 7 jours au plus après la liaison du lien (ménage) ; effacé avec le joueur, ou avec le lien',
     colonnes: { joueur_id: 'reference', empreinte_jeton: 'empreinte', faits: 'entier' },
+  },
+  // Le cercle de démonstration du relecteur d'Apple (migration 0009, travail 2-10 ; P-19 a) : la marque du cercle, et
+  // l'heure de sa naissance ; la marque de chacun de ses quatre joueurs inventés, et son rang (le personnage dont il tient
+  // ses réponses inventées). Pas des données personnelles : les joueurs marqués n'existent pas.
+  demonstration_cercle: {
+    usage: 1, duree: 'Tant que le cercle a une vraie personne (son relecteur, membre ou joueur provisoire) : effacée avec le cercle au départ de la dernière (Tout effacer, Effacer mes réponses, joueur provisoire effacé à 7 jours, outil du porteur) ; le compte du relecteur part au plus 30 jours après la naissance',
+    colonnes: { cercle_id: 'reference', nait_le: 'instant' },
+  },
+  demonstration_joueur: {
+    usage: 1, duree: 'Comme son cercle de démonstration : effacée avec le joueur inventé, que le rangement efface avec le cercle',
+    colonnes: { joueur_id: 'reference', cercle_id: 'reference', rang: 'entier' },
   },
   reponse: {
     usage: 1, duree: 'Tant que le compte existe ; au départ d’un cercle, elles quittent ce cercle',
@@ -171,7 +182,7 @@ export const CARTE: Record<string, Table> = {
     colonnes: { joueur_id: 'reference', jour: 'date', nettes: 'entier' },
   },
   vu: {
-    usage: 1, duree: 'Sans heure. Révélation : jusqu’au 18h suivant (ménage). Objets d’un cercle : jusqu’au départ de ce cercle. Barre pleine : tant que le compte existe',
+    usage: 1, duree: 'Sans heure. Révélation : jusqu’au 18h suivant (ménage). Objets d’un cercle : jusqu’au départ de ce cercle. Barre pleine, et « le test se termine » (migration 0010) : tant que le compte existe',
     colonnes: { joueur_id: 'reference', objet: 'liste', jour: 'date', cercle_id: 'reference' },
   },
   repondre_ouvert: {

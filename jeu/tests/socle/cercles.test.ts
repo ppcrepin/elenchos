@@ -6,8 +6,10 @@
 //   d'annoncé plus tard, les bandeaux une fois, lancé à trois, complet à dix ;
 // - inviter (1.14) : la phrase d'accord avec sa version (P-35), le lien après « # » et son seul hachage en base (P-29),
 //   7 jours, les liens encore valables ;
-// - l'annonce d'arrivée (1.10) : au deuxième et au troisième membre, jamais au quatrième, à l'invitant, avec le score à
-//   l'écran et sans lui dans le message (D-006, D-011, D-061) ; le message coupé, l'abonnement qu'Apple refuse ;
+// - l'annonce d'arrivée (1.10) : au deuxième membre seulement, jamais au troisième, qui lance le cercle, ni ensuite
+//   (`produit.md` §5, maquettes 1.10 et 1.15 ; lecture de Game design, etape2-lectures-gd.md, 2-4 lecture 1), à
+//   l'invitant, avec le score à l'écran, ou la phrase des surprises à 0 ou 1 (E10 ; même lecture, 2-4 lecture 7), et
+//   sans lui dans le message (D-006, D-011, D-061) ; le message coupé, l'abonnement qu'Apple refuse ;
 // - le miroir (1.11) : le créateur devine son premier invité, texte par texte, jugé sur le côté (D-011), le bilan
 //   (E10), non conservé (D-006) : il part avec le score, à la lecture de l'annonce, au départ de l'invité, au ménage ;
 // - la journée : « Il faut trois joueurs pour deviner. », « Tu as rejoint {nom}. » une fois ;
@@ -25,7 +27,7 @@ import type { EnvoyeurApns, ResultatApns } from '../../src/serveur/apns.ts';
 import { b64url, empreinte } from '../../src/serveur/crypto.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
-import { candidatsRond, creerCercles, insererPlace, rondLibre, type AnnonceAEnvoyer } from '../../src/serveur/routes/cercles.ts';
+import { candidatsRond, creerCercles, insererPlace, rondLibre, texteAnnonce, type AnnonceAEnvoyer } from '../../src/serveur/routes/cercles.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { commeLeJoueur, type ContexteAvecSession } from '../../src/serveur/transaction.ts';
 import { baseDeTest, CLE_REPONSES_TEST, commeJoueur, contenuPublic, nouveauJoueur, repondre, type BaseDeTest, type Joueur } from './aides.ts';
@@ -213,7 +215,7 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
     assert.deepEqual(voir.json.donnees, {
       cercle: { id: famille, nom: 'Famille A7Q2' },
       accord: { version: '1', phrase: typographier('Tu envoies tes 3 réponses à la personne que tu invites. Ce lien est pour elle seule.') },
-      liensEnvoyes: 0, lance: false, complet: false,
+      liensEnvoyes: 0, lance: false, complet: false, demonstration: false,
     });
     assert.equal((await appel(t, 'POST', '/api/inviter', { cercle: famille, accordVersion: '2' })).json.erreur, 'accord_perime');
     const t0 = s.horloge.maintenant();
@@ -304,16 +306,15 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
     }
   });
 
-  test('le troisième membre : annoncé à son invitant, sans miroir ; le cercle est lancé, une fois ; le message coupé ne part pas', async () => {
+  test('le troisième membre lance le cercle : ni annonce ni message, son score part aussitôt ; « lancé » une fois', async () => {
     const marie = J.marie as Joueur;
-    await commeJoueur(base, marie.id, (c) => c.query('INSERT INTO message_coupe (joueur_id) VALUES ($1)', [marie.id]));
     const avant = faux.envoyes.length;
-    const annonce = await entrerParLeLien(J.hugo as Joueur, await lienDe(marie, famille), 1);
-    assert.deepEqual(annonce, { invitant: marie.id, texte: 'Hugo-A7Q2 a relevé ton défi.' });
-    assert.equal(faux.envoyes.length, avant, 'Marie a coupé le message : rien ne part');
-    const a = (await appel(marie, 'GET', '/api/etat')).json.donnees.annonces;
-    assert.equal(a.length, 1);
-    assert.deepEqual([a[0].visage.pseudo, a[0].aDeviner, a[0].texte], ['Hugo-A7Q2', false, 'Hugo-A7Q2 a trouvé 1\u00a0de tes 3\u00a0réponses.']);
+    assert.equal(await entrerParLeLien(J.hugo as Joueur, await lienDe(marie, famille), 1), null);
+    assert.equal(faux.envoyes.length, avant, 'aucun message : dès trois membres, il ne reste que celui de 18h');
+    const scores = (await base.admin.query<{ score: number | null }>(
+      'SELECT i.score_entree AS score FROM invitation i WHERE i.invite_joueur_id = $1', [(J.hugo as Joueur).id])).rows;
+    assert.deepEqual(scores, [{ score: null }]);
+    assert.deepEqual((await appel(marie, 'GET', '/api/etat')).json.donnees.annonces, [], 'aucune annonce à l’écran non plus');
     assert.equal((await appel(J.thomas as Joueur, 'GET', '/api/etat')).json.donnees.annonces.length, 1, 'Thomas n’a que celle de Marie');
     const vu = await appel(marie, 'POST', '/api/cercle/voir', { cercle: famille });
     assert.equal(vu.json.donnees.bandeau, 'cercle_lance');
@@ -345,10 +346,27 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
     assert.deepEqual((await appel(t, 'GET', '/api/etat')).json.donnees.annonces, []);
     assert.equal((await base.admin.query('SELECT 1 FROM miroir')).rowCount, 0);
     assert.equal((await appel(t, 'GET', '/api/miroir')).json.erreur, 'rien_a_deviner');
-    // Celle de Marie, dans le même cercle, reste : ce n'est pas la sienne.
-    assert.equal((await appel(J.marie as Joueur, 'GET', '/api/etat')).json.donnees.annonces.length, 1);
-    assert.equal((await appel(J.marie as Joueur, 'POST', '/api/vu', { objet: 'annonces', cercle: famille })).statut, 200);
-    assert.deepEqual((await appel(J.marie as Joueur, 'GET', '/api/etat')).json.donnees.annonces, []);
+  });
+
+  test('à 1 réponse trouvée, la phrase des surprises à l’écran ; le message coupé ne part pas ; « vu » d’un seul cercle', async () => {
+    const zoe = J.zoe as Joueur;
+    const [z1, z2] = ((await appel(zoe, 'GET', '/api/cercles')).json.donnees.cercles as { id: string }[]).map((x) => x.id);
+    await commeJoueur(base, zoe.id, (c) => c.query('INSERT INTO message_coupe (joueur_id) VALUES ($1)', [zoe.id]));
+    const avant = faux.envoyes.length;
+    const annonce = await entrerParLeLien(J.paul as Joueur, await lienDe(zoe, z1 as string), 1);
+    // Le message, sans le score, est prêt (le deuxième membre, que la créatrice doit deviner) ; il ne part pas.
+    assert.deepEqual(annonce, { invitant: zoe.id, texte: 'Paul-A7Q2 a relevé ton défi. À ton tour de deviner Paul-A7Q2.' });
+    assert.equal(faux.envoyes.length, avant, 'Zoé a coupé le message : rien ne part');
+    const a = (await appel(zoe, 'GET', '/api/etat')).json.donnees.annonces;
+    assert.equal(a.length, 1);
+    assert.deepEqual([a[0].visage.pseudo, a[0].aDeviner, a[0].texte],
+      ['Paul-A7Q2', true, 'Tu as réussi à surprendre Paul-A7Q2 deux fois. À ton tour de deviner Paul-A7Q2.']);
+    assert.ok(!a[0].texte.includes('trouvé'), 'jamais « a trouvé 1 de tes 3 réponses »');
+    // « Vu » dans un autre de ses cercles n'efface que celles de ce cercle-là.
+    assert.equal((await appel(zoe, 'POST', '/api/vu', { objet: 'annonces', cercle: z2 })).statut, 200);
+    assert.equal((await appel(zoe, 'GET', '/api/etat')).json.donnees.annonces.length, 1);
+    assert.equal((await appel(zoe, 'POST', '/api/vu', { objet: 'annonces', cercle: z1 })).statut, 200);
+    assert.deepEqual((await appel(zoe, 'GET', '/api/etat')).json.donnees.annonces, []);
   });
 
   test('l’invité s’efface : son annonce et le miroir partent avec lui ; l’abonnement qu’Apple refuse est retiré', async () => {
@@ -361,7 +379,7 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
     assert.ok(lignesJournal.some((l) => l.includes('"evenement":"envoi"') && l.includes('abonnement retire')));
     assert.ok(!lignesJournal.join('').includes('B7Q2'), 'rien du joueur dans le journal');
     const a = (await appel(lea, 'GET', '/api/etat')).json.donnees.annonces;
-    assert.equal(a[0].texte, 'Ines-B7Q2 a trouvé 0\u00a0de tes 3\u00a0réponses. À ton tour de deviner Ines-B7Q2.');
+    assert.equal(a[0].texte, 'Tu as réussi à surprendre Ines-B7Q2 trois fois. À ton tour de deviner Ines-B7Q2.', 'à 0 : la phrase des surprises (E10)');
     assert.equal((await appel(lea, 'GET', '/api/miroir')).json.donnees.etat, 'texte');
     await toutEffacer(base.module('menage'), (J.ines as Joueur).id, s.horloge.maintenant());
     assert.deepEqual((await appel(lea, 'GET', '/api/etat')).json.donnees.annonces, []);
@@ -444,7 +462,7 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
     const journee = (j: Joueur) => commeLeJoueur(base.module('jeu'), { ...ctxDe(j), lecture: true }, (c) => cercles.journee(c, ctxDe(j)));
     assert.deepEqual(await journee(J.marie as Joueur), { bandeau: null, arrivee: { cercle: { id: famille, nom: 'Famille A7Q2' } } });
     assert.deepEqual(await journee(J.thomas as Joueur), { bandeau: null, arrivee: null }, 'le créateur n’a rejoint personne');
-    assert.equal((await journee(J.zoe as Joueur)).bandeau, 'cercle_incomplet', 'trois cercles, tous à un membre');
+    assert.equal((await journee(J.zoe as Joueur)).bandeau, 'cercle_incomplet', 'trois cercles, aucun à trois membres');
     assert.equal((await appel(J.marie as Joueur, 'POST', '/api/vu', { objet: 'arrivee', cercle: famille })).statut, 200);
     assert.deepEqual(await journee(J.marie as Joueur), { bandeau: null, arrivee: null });
     // Un objet qui porte son cercle, sans cercle ou sur un cercle qui n'est pas le sien : introuvable.
@@ -521,4 +539,15 @@ test('le rond (E7) : l’initiale, puis deux lettres, sans accent, la casse comp
   const c = candidatsRond('Mathilde');
   assert.deepEqual(c.slice(0, 4), ['M', 'Ma', 'Mt', 'Mh']);
   assert.equal(new Set(c).size, c.length, 'aucun rond essayé deux fois');
+});
+
+test('l’annonce à l’écran (1.10) : le score à 2 ou 3, la phrase des surprises à 0 ou 1 (E10), sans genre (D-011)', () => {
+  const nb = (x: string) => x.replace(/\u00a0/g, ' ');
+  assert.equal(nb(texteAnnonce('Marie', 3, true)), 'Marie a trouvé 3 de tes 3 réponses. À ton tour de deviner Marie.');
+  assert.equal(nb(texteAnnonce('Marie', 2, false)), 'Marie a trouvé 2 de tes 3 réponses.');
+  assert.equal(texteAnnonce('Marie', 1, true), 'Tu as réussi à surprendre Marie deux fois. À ton tour de deviner Marie.');
+  assert.equal(texteAnnonce('Marie', 1, false), 'Tu as réussi à surprendre Marie deux fois.');
+  assert.equal(texteAnnonce('Marie', 0, true), 'Tu as réussi à surprendre Marie trois fois. À ton tour de deviner Marie.');
+  // Le pseudo n'est jamais typographié.
+  assert.equal(texteAnnonce("Zo'e :", 0, false), "Tu as réussi à surprendre Zo'e : trois fois.");
 });

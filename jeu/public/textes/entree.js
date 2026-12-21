@@ -75,7 +75,17 @@ export const ENTREE = Object.freeze({
     creerCompte: 'Créer mon compte',
   }),
 
-  /** N13 (et 5.14) : un lien qui ne marche plus ; CONTRAT.md, partie 11 (avec {pseudo}) ; mots-etape2.md, 3. */
+  /** 5.14 : un lien d'invitation qui a déjà servi (`deja_servi` avec son invitant), les mots validés de la maquette
+   *  (D-014), avec « Me connecter » (`lienMort.meConnecter`). Lecture de Game design (etape2-lectures-gd.md, 2-2
+   *  lecture 9) : « Ce lien a déjà servi » est vrai ici, et seulement ici. */
+  lienServi: Object.freeze({
+    titre: 'Ce lien a déjà servi',
+    texte: 'Chaque invitation ne sert qu’une fois. Demande à {pseudo} de t’en envoyer une nouvelle.',
+    dejaUnCompte: 'Tu as déjà un compte ? Connecte-toi pour retrouver ton cercle.',
+  }),
+
+  /** N13 : un lien échu (`expire`), et un lien de créateur échu ou déjà servi ; CONTRAT.md, partie 11 (avec {pseudo}) ;
+   *  mots-etape2.md, 3. Le titre de 5.14 serait faux pour un lien qui n'a jamais servi. */
   lienMort: Object.freeze({
     titre: 'Ce lien ne marche plus',
     // « Demandes-en », avec un s (mots-etape2.md, 3 c).

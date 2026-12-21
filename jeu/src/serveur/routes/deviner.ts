@@ -4,6 +4,7 @@
 //
 // Routes servies : `POST /api/deviner/ouvrir`, `/poser`, `/pourquoi`, `/passer`, `/valider`, `POST /api/geste`.
 // Partie fournie à `GET /api/aujourdhui` (aujourdhui.ts) : `partie`, la manche à jouer et le repère de Deviner.
+// Fonction fournie à Répondre (2-6) : `rejugerApresUnRetard`, à l'acceptation d'une réponse en retard.
 // Accroche fournie aux départs (2-9 « Tout effacer », 2-14 « Quitter ») : `avantDepart`, à appeler au nom du partant,
 // sous le module du jeu, dans la transaction qui efface ses places, AVANT de les effacer. Le ménage n'a pas le droit
 // d'écrire les comptes de la semaine (roles.ts) : « Tout effacer » efface donc d'abord les places du joueur dans une
@@ -28,7 +29,10 @@
 //   verdict de chaque carte de la manche est écrit, et les comptes de la semaine (`compte_semaine`) et du texte
 //   (`compte_texte_cercle`) suivent, dans la même transaction, par différence entre l'apport de la manche avant le geste
 //   et son apport après. L'apport d'une manche est ce qu'elle donnerait si 18h sonnait maintenant : une carte vide est
-//   passée (règle 10) ;
+//   passée (règle 10). Une réponse en retard acceptée (18h00 à 18h10) fait rejuger, dans sa transaction, les manches
+//   déjà ouvertes sur son texte dans les cercles de son auteur, validées ou non (`rejugerApresUnRetard`, appelée par
+//   Répondre ; lecture de Game design, etape2-lectures-gd.md, 2-5 lecture 7) : aucun verdict écrit ne diffère de la
+//   règle 11 jugée avec toutes les réponses ;
 // - 18h ferme la manche telle qu'elle est : un geste arrivé à 18:00:00 sur une carte de la veille reçoit `manche_fermee`.
 //
 // LE VERDICT ÉCRIT SUR CHAQUE CARTE (pour 2-7) : `juste`, `juste_et_raison`, `jumeau`, `jumeau_et_raison`, `faux` ou
@@ -380,6 +384,101 @@ async function ajouterLaDifference(c: pg.ClientBase, m: {
          attributions = GREATEST(0, compte_texte_cercle.attributions + $3), fausses = GREATEST(0, compte_texte_cercle.fausses + $4)`,
       [m.cercle.id, m.texte, da, df]);
   }
+}
+
+// --- Une réponse en retard : les manches déjà ouvertes sont rejugées ------------------------------------------------
+
+/**
+ * Une réponse en retard vient d'être acceptée (de 18h00 à 18h10, règle 6 ; `POST /api/repondre`, 2-6) : dans la même
+ * transaction, les manches déjà ouvertes sur ce texte, aujourd'hui, dans les cercles de son auteur, sont rejugées,
+ * validées ou non. Le principe : aucun verdict écrit ne diffère de celui que donne la règle 11 à 18h, une fois connues
+ * toutes les réponses au texte, retard compris (lecture de Game design, etape2-lectures-gd.md, 2-5 lecture 7 ; D-024).
+ * « Valider » fige les gestes du joueur, pas le jugement.
+ *
+ * Exemple (inventé) : Marie ouvre sa manche à 18h02 et pose Inès sur la carte « Défavorable · R3 » d'Hugo : c'est faux,
+ * Inès n'a pas répondu. À 18h04, la réponse en retard d'Inès arrive, « Défavorable · R3 » : la carte devient un jumeau,
+ * et les comptes suivent (Marie y gagne un point, Hugo n'a plus subi d'erreur, le texte une attribution fausse de moins).
+ *
+ * Ce qui est rejugé : les verdicts, puis les comptes de la semaine et du texte, par différence, comme au geste
+ * (`ajouterLaDifference`). Le hasard de la manche n'est pas gardé en base : rien d'autre à refaire. Une réponse en retard
+ * n'est jamais servie (règle 6) : les cartes et les visages ne changent pas ; seul un visage posé sur une carte de même
+ * réponse peut changer de verdict, d'un faux vers un jumeau, jamais l'inverse.
+ *
+ * Le cloisonnement (P-25) : tout se lit et s'écrit au nom de l'auteur de la réponse, dans ses seuls cercles, comme la base
+ * le permet à tout membre (manches, cartes et comptes d'un cercle : migration 0002) ; rien d'un autre cercle n'est lu,
+ * et rien de ce qui est rejugé ne revient dans la réponse qu'il reçoit. Les manches sont verrouillées comme pour un geste,
+ * dans un ordre fixe : un geste de Deviner en même temps attend, puis relit les verdicts rejugés.
+ *
+ * Rend le nombre de cartes dont le verdict a changé (pour les tests ; le journal n'en reçoit rien).
+ */
+export async function rejugerApresUnRetard(c: pg.ClientBase, cle: Buffer, joueur: string, texte: string, maintenant: Date): Promise<number> {
+  const jour = jourDeJeu(maintenant);
+  const D = jourDeDateISO(jour);
+  const manches = (await c.query<{ id: string; cercle: string; devineur: string; validee: boolean }>(
+    `SELECT m.id, m.cercle_id AS cercle, m.devineur_membre_id AS devineur, m.validee FROM manche m
+      WHERE m.jour = $2 AND m.texte_id = $3
+        AND m.cercle_id IN (SELECT cercle_id FROM membre WHERE joueur_id = $1)
+        AND m.devineur_membre_id NOT IN (SELECT id FROM membre WHERE joueur_id = $1)
+      ORDER BY m.id FOR UPDATE`, [joueur, jour, texte])).rows;
+  let changees = 0;
+  for (const cercle of [...new Set(manches.map((m) => m.cercle))]) {
+    const membres = (await c.query<{ membre: string; joueur: string; arrive: Date }>(
+      'SELECT id AS membre, joueur_id AS joueur, arrive_le AS arrive FROM membre WHERE cercle_id = $1 ORDER BY arrive_le, id', [cercle])).rows;
+    const lu: CercleLu = {
+      id: cercle, nom: '', moi: '', eveille: true,
+      membres: membres.map((m) => ({ membre: m.membre, joueur: m.joueur, pseudo: '', rond: '', jourArrivee: jourMoteurDe(m.arrive) })),
+    };
+    const reponses = new Map<string, ReponseMoteur>();
+    const lignes = (await c.query<{ joueur: string; chiffre: Buffer }>(
+      'SELECT joueur_id AS joueur, chiffre FROM reponse WHERE texte_id = $1 AND joueur_id = ANY ($2::uuid[])',
+      [texte, membres.map((m) => m.joueur)])).rows;
+    for (const l of lignes) {
+      const r = dechiffrerReponse(cle, l.joueur, texte, l.chiffre);
+      if (r === null) throw new Error('deviner : une réponse ne s’ouvre pas');
+      reponses.set(l.joueur, reponseMoteur(r.position, r.raison));
+    }
+    const ordre = ordreArrivee(lu);
+    for (const m of manches.filter((x) => x.cercle === cercle)) {
+      const devineur = joueurDuMembre(lu, m.devineur);
+      if (devineur === null) continue;
+      const cartes = (await c.query<{
+        id: string; auteur: string; cachee: boolean; visage: string | null; pourquoi: Buffer | null; passee: boolean; videe: boolean; verdict: Verdict | null;
+      }>(
+        `SELECT id, auteur_membre_id AS auteur, qui_et_pourquoi AS cachee, visage_membre_id AS visage, pourquoi, passee,
+                videe_par_depart AS videe, verdict FROM carte WHERE manche_id = $1 ORDER BY ordre`, [m.id])).rows
+        // Comme Deviner : une carte dont la réponse n'est plus là sort de la manche (lireJournee).
+        .filter((k) => reponses.has(joueurDuMembre(lu, k.auteur) ?? ''));
+      if (cartes.length === 0) continue;
+      const etat: EtatManche = {
+        cercle, ouverte: true, validee: m.validee, visages: [],
+        cartes: cartes.map((k): CarteEnJeu => {
+          const auteur = joueurDuMembre(lu, k.auteur) as string;
+          return {
+            auteur, reponse: reponses.get(auteur) as ReponseMoteur, cachee: k.cachee,
+            visage: k.visage === null ? null : joueurDuMembre(lu, k.visage), passee: k.passee, videeParDepart: k.videe,
+            pourquoi: k.pourquoi === null ? null : dechiffrerPourquoi(cle, k.id, k.pourquoi),
+          };
+        }),
+      };
+      // Les verdicts de la règle 11, avec toutes les réponses du cercle (la même lecture que `verdictsDe`).
+      const r = revelerManche({ etat, jour: D, texte, devineur, reponses, ordreArrivee: ordre });
+      const nouveaux = etat.cartes.map((k, i) => (k.videeParDepart && k.visage === null ? null : (r.cartes[i]?.verdict ?? 'passe')));
+      if (nouveaux.every((v, i) => v === (cartes[i] as { verdict: Verdict | null }).verdict)) continue;
+      for (const [i, k] of cartes.entries()) {
+        if (nouveaux[i] === k.verdict) continue;
+        await c.query('UPDATE carte SET verdict = $2 WHERE id = $1', [k.id, nouveaux[i] ?? null]);
+        changees += 1;
+      }
+      const lues = (verdicts: readonly (Verdict | null)[]): CarteComptee[] => etat.cartes.map((k, i) => ({
+        auteur: k.auteur, reponse: k.reponse, designe: k.visage, verdict: verdicts[i] ?? null, videe: k.videeParDepart,
+      }));
+      await ajouterLaDifference(c, {
+        cercle: lu, devineur: m.devineur, semaine: dimancheDeLaSemaine(jour), texte,
+        avant: apportDeLaManche(lues(cartes.map((k) => k.verdict)), ordre), apres: apportDeLaManche(lues(nouveaux), ordre),
+      });
+    }
+  }
+  return changees;
 }
 
 // --- La manche, entre la base et le moteur -------------------------------------------------------------------------

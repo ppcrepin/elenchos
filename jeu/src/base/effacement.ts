@@ -20,8 +20,10 @@
 // Un cercle resté sans membre est effacé avec son histoire (carte des données, « Titres passés »).
 // Aucun message au cercle (D-045).
 //
-// Ce que ce module ne fait pas encore (moteur de la journée, étape 2) : retirer des compteurs de la semaine une carte
-// de l'effacé servie mais pas encore révélée (règle 4, « elle ne compte ni juste ni fausse »).
+// Ce que ce module ne fait pas : retirer des comptes de la semaine une carte de l'effacé servie mais pas encore révélée
+// (règle 4, « elle ne compte ni juste ni fausse »). Le ménage n'a pas le droit d'écrire ces comptes : `POST
+// /api/tout-effacer` (src/serveur/routes/reglages.ts, travail 2-9) appelle d'abord, sous le module du jeu, l'accroche des
+// départs de Deviner, puis efface les places du joueur, et seulement ensuite le joueur, ici.
 
 import type pg from 'pg';
 import { partiesParis } from '../serveur/horloge.ts';
@@ -30,12 +32,16 @@ import { CARTE, TABLES_SANS_JOUEUR } from './carte.ts';
 export type BilanEffacement = { joueurEfface: boolean; cerclesEffaces: number };
 
 /** Efface des joueurs dans une transaction déjà ouverte, sous le module du ménage, l'instant déjà déclaré
- *  (`elenchos.instant`). `jour` : la date du journal des effacements. Rend les joueurs effacés et le nombre de cercles
+ *  (`elenchos.instant`). `jour` : la date du journal des effacements. `cerclesQuittes` : les cercles dont ces joueurs
+ *  viennent de partir, dans une transaction précédente (« Tout effacer », travail 2-9, efface d'abord les places sous le
+ *  module du jeu) ; ceux qui sont restés sans membre partent aussi. Rend les joueurs effacés et le nombre de cercles
  *  restés vides, effacés avec eux. */
-export async function effacerJoueurs(client: pg.ClientBase, joueurs: string[], jour: string): Promise<{ effaces: string[]; cerclesEffaces: number }> {
+export async function effacerJoueurs(client: pg.ClientBase, joueurs: string[], jour: string, cerclesQuittes: readonly string[] = []):
+  Promise<{ effaces: string[]; cerclesEffaces: number }> {
   if (joueurs.length === 0) return { effaces: [], cerclesEffaces: 0 };
-  const cercles = await client.query<{ cercle_id: string }>(
+  const places = await client.query<{ cercle_id: string }>(
     'SELECT DISTINCT cercle_id FROM membre WHERE joueur_id = ANY ($1::uuid[])', [joueurs]);
+  const cercles = { rows: [...new Set([...places.rows.map((l) => l.cercle_id), ...cerclesQuittes])].map((cercle_id) => ({ cercle_id })) };
   await client.query('UPDATE invitation SET score_entree = NULL WHERE invite_joueur_id = ANY ($1::uuid[]) AND score_entree IS NOT NULL',
     [joueurs]);
   const effaces = (await client.query<{ id: string }>('DELETE FROM joueur WHERE id = ANY ($1::uuid[]) RETURNING id', [joueurs]))
@@ -52,13 +58,14 @@ export async function effacerJoueurs(client: pg.ClientBase, joueurs: string[], j
 }
 
 /** `pool` : le module du ménage. `instant` : l'heure de l'horloge du serveur (horloge.ts) ; elle dit à la base si les
- *  manches du jour sont encore ouvertes (avant 18h), et donne la date du journal des effacements. */
-export async function toutEffacer(pool: pg.Pool, joueur: string, instant: Date): Promise<BilanEffacement> {
+ *  manches du jour sont encore ouvertes (avant 18h), et donne la date du journal des effacements. `cerclesQuittes` :
+ *  voir `effacerJoueurs`. */
+export async function toutEffacer(pool: pg.Pool, joueur: string, instant: Date, cerclesQuittes: readonly string[] = []): Promise<BilanEffacement> {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     await client.query("SELECT set_config('elenchos.instant', $1, true)", [instant.toISOString()]);
-    const r = await effacerJoueurs(client, [joueur], partiesParis(instant).dateISO);
+    const r = await effacerJoueurs(client, [joueur], partiesParis(instant).dateISO, cerclesQuittes);
     await client.query('COMMIT');
     return { joueurEfface: r.effaces.length === 1, cerclesEffaces: r.cerclesEffaces };
   } catch (e) {

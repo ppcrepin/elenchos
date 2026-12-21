@@ -218,7 +218,8 @@ jeu/
   public/                                 l'interface embarquée (JavaScript, JSDoc) : styles, polices/, textes/,
                                           ecrans/ (un module par travail)
   pages/                                  les pages web du serveur : /preparer, la page du mode préparation (1.17) ;
-                                          N1, confidentialité et invitation : étape 2
+                                          la feuille de style et le script de N1, de la confidentialité et de
+                                          l'invitation (étape 2, 2-10 ; leur HTML : src/serveur/pages.ts)
   textes/                                 FORMAT.md, exemple.json, puis le lot de Contenu
   outils/                                 contrôle, garde des horaires, migrations, table des lettres qui imitent les
                                           nôtres, joueurs inventés (base locale seulement) ; plus tard : liens de
@@ -281,6 +282,7 @@ jeu/
 - **Les mesures** excluent les cercles marqués.
 - **Après la relecture**, l'outil efface le compte du relecteur comme « Tout effacer ».
 - Il mêle des données inventées à la base réelle : c'est une exception écrite au principe de P-19 (une base est « inventée » ou « réelle » ; P-19 et P-20, allégés pour le test avec D-060), bornée à ces cercles (`CONTRAT.md`, partie 8) ; `donnees.md` l'écrit désormais (P-19 a).
+- **Construit à l'étape 2, travail 2-10** : la migration 0009 (le lien de sorte `relecture`, jamais lié ; les marques ; la naissance ; les réponses inventées ; l'exclusion des totaux ; le rangement), `src/serveur/demonstration.ts` (les quatre membres inventés et leur tirage fixe, la naissance à la première réponse, avec l'arbitrage A ; le module du matin, branché sur le planificateur dans le créneau du ménage ; le départ du relecteur à 30 jours) et `outils/lien-relecture.ts` (fabriquer, retirer, effacer après la relecture). Le détail : `CONTRAT.md`, 2.16.
 
 ### 1.17 Les réglages, en une seule liste (noms seulement)
 
@@ -293,7 +295,7 @@ jeu/
 - **la connexion Apple et le message de 18h** : `APPLE_ID_APPLICATION` (`io.github.ppcrepin.elenchos`), `APPLE_ID_EQUIPE`, `APPLE_ID_CLE_MESSAGES`, `APPLE_CLE_MESSAGES` ;
 - **la version minimale** : `FABRICATION_MINIMALE` (absent : signalé, et toute fabrication est acceptée) ;
 - **l'étape 1 seulement** : `COMPTE_PORTEUR` (D-068), retiré après la première connexion du porteur ;
-- **l'étape 2** : `APPLE_ID_CLE_CONNEXION`, `APPLE_CLE_CONNEXION` (une seconde clé, recommandée, 1.7) ; `GOOGLE_ID_CLIENT`, `GOOGLE_SECRET_CLIENT` ; les trois blancs de N6 (`GET /api/droits`), dont les noms se fixent avec leur route ;
+- **l'étape 2** : `APPLE_ID_CLE_CONNEXION`, `APPLE_CLE_CONNEXION` (une seconde clé, recommandée, 1.7) ; `GOOGLE_ID_CLIENT`, `GOOGLE_SECRET_CLIENT` ; les trois blancs de N6 (`GET /api/droits`), dont les noms se fixent avec leur route ; `LIEN_TESTFLIGHT`, le lien public du test que donne App Store Connect après la relecture d'Apple (« https://testflight.apple.com/join/… » ; la page d'invitation, travail 2-10 : absent, son second bouton n'apparaît pas) ;
 - **les textes** (`src/serveur/textes.ts`) : `PREMIER_JOUR` (« AAAA-MM-JJ »), le premier jour du test. Le texte du jour de rang 1 s'ouvre ce jour-là à 18h, heure de Paris ; celui de rang k, k − 1 jours plus tard (`jeu/textes/FORMAT.md`, partie 3). Il se saisit avant les premiers joueurs, quand le lot est `final` ; d'ici là, son absence est seulement signalée par son nom au démarrage, et le serveur importe sans calendrier (un lot `provisoire` est de toute façon refusé en ligne, C31). Tant qu'aucun texte du jour n'est ouvert, il peut changer ; ensuite, l'import refuse toute date qui déplacerait un texte ouvert, et refuse aussi un import sans `PREMIER_JOUR` dès que la base a un calendrier (C30). Le serveur en ligne lit toujours `textes/a-ne-pas-ouvrir/lot-test.json` (D-070) : le chemin n'est pas un réglage ;
 - **seulement s'il le faut** : `MODE_ROLES=repli` (si les rôles sont impossibles, 1.6) ; `APPLE_SERVICE_MESSAGES` (jamais avec TestFlight, 1.13) ;
 - **jamais en ligne** (le serveur refuse alors de démarrer, `CONTRAT.md`, partie 5) : `IGNORER_HORAIRES`, `HORLOGE_VITESSE`, `HORLOGE_DEPART`, `CODES_ESSAI_LOCAUX`, et `FICHIER_TEXTES`, refusé aussi sur GitHub. En local, ce dernier nomme le lot à lire (chemin relatif à `jeu/` ou absolu) ; absent, le serveur local lit `textes/exemple.json`, jamais le vrai lot sans qu'on le demande.

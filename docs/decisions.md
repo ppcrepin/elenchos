@@ -631,6 +631,20 @@ Au titre de D-062 point 5. Aucun ne touche l'argent ni la vision ; le porteur le
 8. **Un même député ne porte pas de raison deux jours de suite**, et au plus trois raisons dans tout le lot.
 9. **L'objet du vote compte comme une forme** : une suite de textes entiers tous adoptés annoncerait l'issue (D-041). Les outils de Contenu suivent le contrôle du serveur.
 
+### D-074 — Textes du jeu : des textes un peu plus anciens et un septième texte par commission si besoin · Décidé (21 décembre 2026)
+
+Recommandation de l'équipe : `docs/etape-6/couvrir-les-textes.md`. Elle a été relue deux fois par Cohérence, puis par le Vérificateur (OK avec corrections, faites), et intègre la simulation du portrait par Game design et l'avis de Juridique sur la campagne présidentielle. Le QCM : « Pour couvrir neuf semaines de jeu, l'équipe peut-elle revenir sur ces deux choix d'octobre ? » Le porteur répond **« Oui, les deux »**. Il suit la recommandation.
+
+1. **La cible** : 69 textes, soit 3 d'entrée, 63 textes du jour (neuf semaines) et 3 de réserve. D-062 point 2 tient (« au moins deux mois »), et les tempéraments peuvent paraître la dernière semaine.
+2. **Des textes de l'Assemblée actuelle jusqu'à environ deux ans et demi avant leur service**, avec au plus un cinquième du lot voté il y a plus de 18 mois. **Modifie D-064** (option « un texte de plus de deux ans » écartée en octobre, ratifiée par D-069) et étend D-073 point 3.
+3. **Un septième texte par commission sur une fenêtre de 28 jours, seulement si le plafond de six bloque une des quatre grandes tensions.** **Modifie D-064** (option au-dessus du plafond écartée), pour ce seul cas.
+4. **Si le lot reste malgré tout en dessous de 63 textes du jour**, l'équipe revient vers le porteur avec les vrais comptes, avant l'arrivée de ses amis. Aucun repli n'est décidé d'avance.
+5. **Restent des arbitrages de l'équipe, à ratifier au prochain point d'étape** :
+   - la concentration du lot sur quatre des huit tensions, environ 10 textes chacune, pour que le portrait se forme ;
+   - quatre textes par loi de budget au lieu de deux ;
+   - 24 mois pour les valeurs rares ;
+   - les quatre garde-fous de la campagne présidentielle.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.

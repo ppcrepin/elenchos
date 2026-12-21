@@ -51,6 +51,13 @@ export async function changerJeton(jeton) {
   etat.jeton = jeton;
 }
 
+/** Oublie le jeton de session, dans la mémoire du script et dans le trousseau (après « Tout effacer » ou la
+ *  déconnexion, travail 2-9) : les échanges suivants partent sans session. */
+export async function oublierJeton() {
+  etat.jeton = null;
+  await natif.effacerJeton().catch(() => {});
+}
+
 /** La plus récente `fabricationMinimale` reçue, ou null avant le premier échange. */
 export function fabricationMinimale() {
   return etat.fabricationMinimale;

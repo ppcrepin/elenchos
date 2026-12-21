@@ -12,11 +12,15 @@ import type { Journal } from '../journal.ts';
 import { PasEncoreConstruit } from '../routeur.ts';
 
 export type DependancesRoutes = DependancesConnexion & {
-  pools: { jeu: pg.Pool; comptes: pg.Pool; envoi: pg.Pool };
+  // `menage` : ajouté par 2-9. « Tout effacer » efface le joueur sous le module du ménage (src/base/effacement.ts), le
+  // seul qui le peut ; absent (des tests qui n'en ont pas besoin), `POST /api/tout-effacer` ne peut pas aboutir.
+  pools: { jeu: pg.Pool; comptes: pg.Pool; envoi: pg.Pool; menage?: pg.Pool };
   // `cleReponses` et `adressePublique` : ajoutés par 2-4 (le miroir ouvre les réponses d'entrée de l'invité ; le lien
   // d'invitation porte l'adresse publique). `responsable` : ajouté par 2-2 (la carte de consentement nomme le
-  // responsable, D-061 point 1).
-  config: DependancesConnexion['config'] & Pick<Config, 'apns' | 'protege' | 'local' | 'cleReponses' | 'adressePublique' | 'responsable'>;
+  // responsable, D-061 point 1). `revocation`, `prenom`, `contact` : ajoutés par 2-9 (la révocation chez Apple ; les
+  // blancs de « Qui, durée, droits »).
+  config: DependancesConnexion['config'] & Pick<Config, 'apns' | 'protege' | 'local' | 'cleReponses' | 'adressePublique' | 'responsable'
+    | 'revocation' | 'prenom' | 'contact'>;
   journal: Journal;
   /** L'envoyeur vers Apple, pour l'annonce d'arrivée (2-4, CONTRAT.md 2.7) ; null ou absent : aucun message ne part
    *  (pas de clé des messages, ou en local, comme pour le message de 18h : principal.ts). */

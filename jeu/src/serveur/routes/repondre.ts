@@ -6,13 +6,16 @@
 //   première fois, et son heure, rien d'autre : c'est la condition de la réponse en retard (règle 6) ;
 // - `POST /api/repondre { texte, position, raison }` : la réponse du jour, une seule, valable dans tous ses cercles
 //   (règle 3), définitive (règle 7). Pendant le jour de jeu du texte ; en retard, de 18h00 à 18h10 (18:10:00 exclu), si
-//   l'écran Répondre s'était affiché avant 18h00 (le moteur : `reponseAcceptee`, regles/heure.ts). Elle rend le nouvel
-//   Aujourd'hui, et, en retard, sa phrase du jour ;
+//   l'écran Répondre s'était affiché avant 18h00 (le moteur : `reponseAcceptee`, regles/heure.ts). Acceptée en retard,
+//   elle fait rejuger, dans la même transaction, les manches déjà ouvertes sur ce texte dans ses cercles
+//   (`rejugerApresUnRetard`, routes/deviner.ts). Elle rend le nouvel Aujourd'hui, et, en retard, sa phrase du jour ;
 // - `POST /api/duree-raison { secondes }` : la durée de l'écran de la raison (2.4), rangée aussitôt dans l'histogramme
 //   de la semaine, sans joueur ni texte (P-40).
 //
 // Les parties d'Aujourd'hui (aujourdhui.ts) : `partie` (le texte du jour, s'il n'a pas encore de réponse, et le bandeau
-// de 1.12) et `enAttendant` (la phrase du jour, le compte à rebours, « Déjà joué aujourd'hui »).
+// de 1.12) et `enAttendant` (la phrase du jour, le compte à rebours, « Déjà joué aujourd'hui »). Le compte à rebours suit
+// la règle de ../attente.ts (2-8), titres du dimanche compris.
+// Pour l'entrée dans un cercle (2-3, 2-4) : `compterLaReponseDejaDonnee`, Le Fidèle d'un joueur qui avait déjà répondu.
 //
 // Compter une fois par joueur et par texte, sans rien garder de plus sous la personne (CONTRAT.md, 2.15 et partie 9,
 // point 11 ; D-066, point 4). Les seuils des compteurs (10 par jour, 70 par tranche et par semaine) supposent qu'un
@@ -33,8 +36,8 @@ import type {
   ChoixRaison, EnvoiReponseDuJour, EtapeEnAttendant, EtapeRepondre, Position, ReponseFaite, Visage,
 } from '../../contrat.ts';
 import { ajouterCompteur, ajouterHistogramme, compterReponse } from '../../base/totaux.ts';
-import { formeMessage18h } from '../../regles/cercle.ts';
 import { REGLES } from '../../regles/constantes.ts';
+import type { Hasard } from '../../regles/index.ts';
 import { reponseAcceptee } from '../../regles/heure.ts';
 import { phraseDuJour } from '../../regles/phrases.ts';
 import { chiffrerReponse, dechiffrerReponse, type ReponseClaire } from '../crypto.ts';
@@ -48,10 +51,13 @@ import {
   texteMoteur, type TexteGarde,
 } from '../textes.ts';
 import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
+import { ceQuiAttend, compteARebours } from '../attente.ts';
 import type { LireAujourdhui, PartieEnAttendant, PartieRepondre, ResultatDeviner } from './aujourdhui.ts';
 import type { DependancesRoutes } from './commun.ts';
+import { rejugerApresUnRetard } from './deviner.ts';
 import { accordAJour } from './etat.ts';
 import type { TableDuModule } from './index.ts';
+import { tirageDuServeur } from './revelation.ts';
 
 const ID_TEXTE = /^T[0-9]{2,4}$/;
 
@@ -99,20 +105,34 @@ export function phraseDe(t: TexteGarde, r: { position: Position; raison: ChoixRa
   return typographier(phraseDuJour(texteMoteur(t), { niveau: r.position, raison: r.raison }).phrase);
 }
 
+// Ce qui se révèle au prochain 18h (E1 ; CONTRAT.md, 2.13) : la règle vit dans ../attente.ts (2-8), une seule pour le
+// compte à rebours, le message de 18h et la révélation (lecture de Game design, etape2-lectures-gd.md, 2-6 lecture 6).
+export { ceQuiSeRevele } from '../attente.ts';
+
 /**
- * Ce qui se révèle au prochain 18h, tous cercles confondus (E1 ; CONTRAT.md, 2.13) : des cartes dans la manche du jour
- * de jeu en cours, dans un de ses cercles ; sa réponse au texte de la veille, dont le vote tombe. Le compte à rebours
- * dit « Révélation dans … » si l'un ou l'autre ; le message de 18h (2-8) part du même calcul (`Attente`,
- * planificateur.ts), le dimanche avec les titres en plus.
+ * Le Fidèle à l'entrée dans un cercle (règle 12 ; lecture de Game design, etape2-lectures-gd.md, 2-6 lecture 12). Le
+ * compte se fait au moment de la réponse, dans les cercles où le joueur est déjà (`POST /api/repondre`). Un joueur qui a
+ * déjà répondu au texte encore ouvert, puis entre dans un cercle avant sa fermeture, y sera membre à cette fermeture : sa
+ * réponse y compte donc aussi pour Le Fidèle, comme elle y compte déjà pour les cartes et l'avis du cercle (règles 8 et
+ * 10 : un texte se répond, se devine et se révèle entre les mêmes personnes). Exemple (inventé) : Hugo répond le matin,
+ * puis rejoint « Amis » à 14h ; à 18h, « Amis » compte sa réponse, et Hugo peut y être Le Fidèle de la semaine.
+ *
+ * À appeler dans la transaction de l'entrée, au nom du joueur, juste après sa place (`insererPlace`, 2-4) : la création
+ * d'un cercle (2-4), l'entrée d'un invité devenu compte et Rejoindre (2-3). Sans réponse au texte du jour, rien. Rejouée,
+ * elle ne compte pas deux fois : la place est neuve, sa ligne de la semaine n'existe que par elle. Rend vrai si la
+ * réponse a compté.
  */
-export async function ceQuiSeRevele(c: pg.ClientBase, joueur: string, maintenant: Date): Promise<{ avaitDesCartes: boolean; avaitReponduAuTexteRevele: boolean }> {
-  const r = (await c.query<{ cartes: boolean; vote: boolean }>(
-    `SELECT EXISTS (SELECT 1 FROM manche m JOIN membre mb ON mb.id = m.devineur_membre_id JOIN carte k ON k.manche_id = m.id
-                     WHERE mb.joueur_id = $1 AND m.jour = $2) AS cartes,
-            EXISTS (SELECT 1 FROM reponse r JOIN calendrier k ON k.texte_id = r.texte_id
-                     WHERE r.joueur_id = $1 AND r.moment = 'jour' AND k.jour = $3) AS vote`,
-    [joueur, jourARepondre(maintenant), jourADeviner(maintenant)])).rows[0];
-  return { avaitDesCartes: r?.cartes === true, avaitReponduAuTexteRevele: r?.vote === true };
+export async function compterLaReponseDejaDonnee(c: pg.ClientBase, membre: string, maintenant: Date): Promise<boolean> {
+  const jour = jourARepondre(maintenant);
+  const r = await c.query(
+    `INSERT INTO compte_semaine (cercle_id, membre_id, semaine, textes_repondus)
+     SELECT m.cercle_id, m.id, $2::date, 1 FROM membre m
+       JOIN calendrier k ON k.jour = $3::date
+       JOIN reponse r ON r.joueur_id = m.joueur_id AND r.texte_id = k.texte_id AND r.moment = 'jour'
+      WHERE m.id = $1 AND m.arrive_le < $4
+     ON CONFLICT (membre_id, semaine) DO NOTHING`,
+    [membre, dimancheDeLaSemaine(jour), jour, fermetureDuTexte(jour)]);
+  return r.rowCount === 1;
 }
 
 /**
@@ -179,6 +199,10 @@ export function creerRepondre(d: DependancesRoutes, x: DependancesRepondre): {
     if (d.config.cleReponses === null) throw new Error('clé des réponses absente');
     return d.config.cleReponses;
   };
+  // Le tirage du serveur, celui de Deviner et de la révélation : les titres du dimanche se calculent comme à 18h. Il ne
+  // départage que des titulaires ; qu'un titre tombe ou non n'en dépend pas.
+  let tirage: Hasard | null = null;
+  const hasard = (): Hasard => (tirage ??= tirageDuServeur(d.config.secretSession));
 
   // --- Les parties d'Aujourd'hui (des lectures : la transaction est en lecture seule) --------------------------------
 
@@ -200,11 +224,13 @@ export function creerRepondre(d: DependancesRoutes, x: DependancesRepondre): {
         phrase = phraseDe(t, { position: r.position, raison: r.raison === 0 ? 'aucune' : r.raison });
       }
     }
-    const revele = formeMessage18h({ ...(await ceQuiSeRevele(c, joueur, ctx.maintenant)), titresCeSoir: false });
+    // La règle de ../attente.ts, la même que le message de 18h et la révélation (E1) : les cartes, le vote, et, le
+    // dimanche, les titres (lecture de Game design, etape2-lectures-gd.md, 2-6 lecture 6).
+    const attente = await ceQuiAttend(c, hasard(), joueur, ctx.maintenant);
     return {
       type: 'en_attendant',
       phraseDuJour: phrase,
-      compteARebours: revele.forme === 'question' ? 'nouveau_texte' : 'revelation',
+      compteARebours: compteARebours(attente),
       dejaJoue: t === null ? [] : await dejaJoue(c, joueur, t.id),
     };
   };
@@ -285,7 +311,12 @@ export function creerRepondre(d: DependancesRoutes, x: DependancesRepondre): {
               [joueur, e.texte, chiffrerReponse(cle(), joueur, e.texte, clair), accepte.tardive, accord.id]);
             if (ecrite.rowCount !== 1) return 'deja_repondu';
             await compterReponse(c, e.texte, e.raison === 'aucune');
-            if (accepte.tardive) await ajouterCompteur(c, 'reponse_en_retard', jour);
+            if (accepte.tardive) {
+              await ajouterCompteur(c, 'reponse_en_retard', jour);
+              // Les manches déjà ouvertes sur ce texte, dans ses cercles, sont rejugées avec sa réponse (D-024 : elle
+              // peut faire un jumeau ; lecture de Game design, etape2-lectures-gd.md, 2-5 lecture 7 ; routes/deviner.ts).
+              await rejugerApresUnRetard(c, cle(), joueur, e.texte, maintenant);
+            }
             // Le Fidèle (règle 12), tenu au moment du geste (D-043) : dans chacun de ses cercles où il était membre à la
             // fermeture du texte (règle 8 : un texte se répond, se devine et se révèle entre les mêmes personnes), pour
             // la semaine du texte. Une réponse en retard compte (règle 6).

@@ -2,6 +2,9 @@
 // Les écrans du socle (étape 2, travail 2-0 ; gardien : 2-0) : l'iPad ou le Mac (N2), la mise à jour requise, sans
 // réseau et sans réponse (N18), le chargement, l'accueil (N1) ; et l'écran provisoire d'un compte, celui de l'étape 1,
 // qui tient la place des écrans du jeu tant que leurs travaux ne les ont pas construits (ici, `provisoire`).
+// L'exception de D-068 (le bloc du message de 18h sur cet écran, dès la connexion du porteur) a pris fin avec le travail
+// 2-9 : le bloc N10 ne vit plus qu'au compte à rebours, après la révélation du défi (D-005, condition 1 ; ecrans/
+// repondre.js), et le message se coupe ou se rallume dans les Réglages (D-029 ; ecrans/reglages.js).
 
 import { avis, btn1, ecran, h, p, t, titre } from '../composants.js';
 import { TEXTES } from '../textes.js';
@@ -11,7 +14,7 @@ import { basDeLAccueil, ecranDeConnexion } from './compte.js';
 /** @typedef {import('./type.js').Vue} Vue */
 /** @typedef {import('./type.js').Gestes} Gestes */
 
-const { commun: C, accueil: A, repondre: R } = TEXTES;
+const { commun: C, accueil: A } = TEXTES;
 
 /** @type {Ecran} */
 export const appareil = { dessiner: () => ecran({ nom: 'appareil', seul: true, corps: [titre(C.appareil.titre), p(t(C.appareil.texte))] }) };
@@ -52,28 +55,13 @@ export const accueil = {
 };
 
 /**
- * N10, le bloc du message de 18h, dans sa forme de l'étape 1 (l'exception de D-068, pour le seul compte du porteur) :
- * l'accord d'iOS n'est demandé qu'après un toucher. Le travail 2-6 le remet à sa place, au compte à rebours, avec la
- * formule de l'étape 2 (textes/repondre.js, `message.explication`).
- * @param {Vue} vue @param {Gestes} g
- */
-export function blocMessageEtape1(vue, g) {
-  const m = vue.message;
-  return h('div', { classe: 'box' },
-    m.abonne ? p(t(R.message.abonne))
-      : m.accord === 'refuse' ? p(t(R.message.refuse))
-        : [p(t(R.message.explicationEtape1)), btn1(R.message.bouton, g.recevoirMessage, { inactif: vue.occupe || m.accord === null, principal: false })],
-    avis(m.avis));
-}
-
-/**
  * L'écran provisoire d'un compte (étape 1) : il tient la place d'un écran du jeu tant que son travail ne l'a pas
- * construit. Il garde le bloc du message de 18h, pour que le porteur continue de vérifier sa réception.
- * @param {Vue} vue @param {Gestes} g @param {{ onglets?: HTMLElement | null, nom?: string }} [o]
+ * construit (un onglet que le serveur ne sert pas encore).
+ * @param {Vue} _vue @param {Gestes} _g @param {{ onglets?: HTMLElement | null, nom?: string }} [o]
  */
-export function provisoire(vue, g, o = {}) {
+export function provisoire(_vue, _g, o = {}) {
   return ecran({
     nom: o.nom ?? 'provisoire', onglets: o.onglets ?? null,
-    corps: [titre(A.provisoire.titre), p(t(A.provisoire.texte)), vue.message.disponible ? blocMessageEtape1(vue, g) : null],
+    corps: [titre(A.provisoire.titre), p(t(A.provisoire.texte))],
   });
 }

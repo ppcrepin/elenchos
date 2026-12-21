@@ -1,0 +1,61 @@
+/*
+  Les pages web du serveur (src/serveur/pages.ts ; travail 2-10) : la page publique, « Qui, durée, droits » et la page
+  d'invitation sans l'application. La Tablée (D-012, D-014), comme l'application : les mêmes couleurs (public/style.css,
+  « :root »), le même sombre, les mêmes polices, servies par le serveur lui-même (licence SIL OFL 1.1, à côté d'elles :
+  /polices/OFL-*.txt). Rien n'est chargé d'ailleurs (P-09). Une colonne de lecture, des boutons de 48 px et des liens
+  de 44 px au moins, le texte qui s'agrandit avec les réglages de l'iPhone.
+*/
+
+@font-face { font-family: "Alegreya"; font-style: normal; font-weight: 700; font-display: swap; src: url("/polices/alegreya-700.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("/polices/alegreya-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url("/polices/alegreya-sans-700.woff2") format("woff2"); }
+
+:root {
+  /* Le jour : lin et brou, caramel et miel. */
+  --screen: #F2EEE8; --ink: #2A211C; --muted: #6B5F57; --line: rgba(42, 33, 28, 0.18); --fill: #FFFFFF;
+  --caramel: #8A5714; --btn-bg: #2A211C; --btn-fg: #F2EEE8;
+  --ft: "Alegreya", Georgia, serif; --fb: "Alegreya Sans", "Trebuchet MS", system-ui, sans-serif;
+  --gouttiere: 16px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --screen: #1C1612; --ink: #F2ECE3; --muted: #B8ACA2; --line: rgba(242, 236, 227, 0.18); --fill: #29211B;
+    --caramel: #E9B45A; --btn-bg: #E9B45A; --btn-fg: #1C1612; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { background: var(--screen); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--screen); color: var(--ink); font-family: var(--fb); font-size: 17px; line-height: 1.5;
+  font-synthesis: none; overflow-wrap: break-word; }
+:focus-visible { outline: 3px solid var(--caramel); outline-offset: 2px; }
+
+.page { max-width: 36rem; margin: 0 auto;
+  padding: max(24px, env(safe-area-inset-top)) max(var(--gouttiere), env(safe-area-inset-right))
+    max(32px, env(safe-area-inset-bottom)) max(var(--gouttiere), env(safe-area-inset-left)); }
+
+h1 { font: 700 2rem/1.15 var(--ft); margin: 0.4em 0 0.5em; }
+h2 { font: 700 1.3rem/1.25 var(--ft); margin: 1.6em 0 0.4em; }
+p, li { margin: 0 0 0.75em; }
+ul, ol { padding-left: 1.3em; margin: 0 0 0.75em; }
+li::marker { color: var(--muted); }
+/* Les parties de « Qui, durée, droits » : un filet entre elles. */
+.partie + .partie { border-top: 1px solid var(--line); margin-top: 1.4em; }
+.partie > h2:first-child { margin-top: 0.9em; }
+.chapeau { font-size: 1.15rem; }
+
+/* Un lien dans le texte : une zone de toucher de 44 px au moins. */
+.lien { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--ink);
+  text-decoration: underline; text-underline-offset: 3px; }
+
+/* Le bouton principal, comme dans l'application. */
+.btn1 { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin: 0.25em 0 0.5em;
+  padding: 12px; border-radius: 12px; background: var(--btn-bg); color: var(--btn-fg); font: 700 1rem/1.3 var(--fb);
+  text-align: center; text-decoration: none; }
+
+/* Les trois gestes de TestFlight. */
+.gestes { list-style: none; padding: 0; counter-reset: geste; }
+.gestes > li { counter-increment: geste; position: relative; padding: 0.9em 0 0.4em 2.6em; border-top: 1px solid var(--line); }
+.gestes > li::before { content: counter(geste); position: absolute; left: 0; top: 0.8em; width: 1.8em; height: 1.8em;
+  display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; font: 700 1rem/1 var(--ft); }

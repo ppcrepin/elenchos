@@ -70,7 +70,7 @@ function serveur(o: {
       case 'GET /api/cercles': return enveloppe({ cercles: [FAMILLE], peutCreer: true });
       case 'POST /api/inviter/voir': return enveloppe({
         cercle: FAMILLE, accord: { version: '1', phrase: 'Tu envoies tes 3 réponses à la personne que tu invites. Ce lien est pour elle seule.' },
-        liensEnvoyes: 0, lance: false, complet: false,
+        liensEnvoyes: 0, lance: false, complet: false, demonstration: false,
       });
       default: return erreur('introuvable', 404);
     }

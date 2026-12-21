@@ -14,6 +14,8 @@
 //   8. `entree_finie`                                              → `fin_entree` (1.7 ou N16, puis 1.8 ou N15)
 //   9. `nommer_cercle`                                             → `nommer_cercle` (5.1, variante si pas le premier)
 //  10. `jeu` et `revelationAOuvrir`                                → `revelation`, à sa reprise
+//  10 bis. `finDuTest` (un compte, `jeu` ou `nommer_cercle`)       → `fin_du_test` (« Le test se termine le … » : après
+//      la révélation, avant tout le reste ; ajout de 2-9, CONTRAT.md, partie 9, point 11)
 //  11. `jeu` et `annonces` non vide                                → `annonce` (1.10 ; 1.11 si `aDeviner`)
 //  12. `jeu`                                                       → `jeu`, à l'onglet ouvert, avec le défi en cours
 //  13. le script ne démarre pas                                    → la vue de secours (secours.js, pas ici)
@@ -48,6 +50,7 @@
  *   | { ecran: 'fin_entree', mode: ModeEntree }
  *   | { ecran: 'nommer_cercle', premierCercle: boolean }
  *   | { ecran: 'revelation' }
+ *   | { ecran: 'fin_du_test', le: string }
  *   | { ecran: 'annonce', annonce: AnnonceArrivee }
  *   | { ecran: 'jeu', onglet: Onglet, defi: DefiEnCours | null }} Choix
  */
@@ -102,9 +105,12 @@ export function choisirEcran(entree) {
     case 'dehors': return avec({ ecran: 'accueil' });
     case 'entree': return avec({ ecran: 'entree', mode: p.mode, invitant: p.invitant, faits: p.faits });
     case 'entree_finie': return avec({ ecran: 'fin_entree', mode: p.mode });
-    case 'nommer_cercle': return avec({ ecran: 'nommer_cercle', premierCercle: p.premierCercle });
+    case 'nommer_cercle':
+      if (etat.finDuTest) return avec({ ecran: 'fin_du_test', le: etat.finDuTest });
+      return avec({ ecran: 'nommer_cercle', premierCercle: p.premierCercle });
     case 'jeu': {
       if (etat.revelationAOuvrir) return avec({ ecran: 'revelation' });
+      if (etat.finDuTest) return avec({ ecran: 'fin_du_test', le: etat.finDuTest });
       const annonce = etat.annonces[0];
       if (annonce !== undefined) return avec({ ecran: 'annonce', annonce });
       return avec({ ecran: 'jeu', onglet: entree.onglet, defi: etat.defi });

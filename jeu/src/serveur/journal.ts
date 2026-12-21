@@ -33,6 +33,7 @@ const ROUTES_DU_CONTRAT = [
   'GET /api/revelation', 'POST /api/revelation/etape', 'POST /api/fiche', 'POST /api/vu',
   'GET /api/moi', 'GET /api/moi/titres', 'GET /api/moi/historique', 'GET /api/reglages', 'POST /api/message',
   'GET /api/droits', 'POST /api/tout-effacer', 'POST /api/deconnexion',
+  'POST /api/reglages/pseudo', 'POST /api/reglages/mesures', 'GET /api/reglages/donnees',
   'POST /api/abonnement', 'POST /api/geste', 'POST /api/duree-raison', 'POST /api/compteur',
   'POST /dev/connexion', 'POST /dev/horloge',
 ] as const;
@@ -71,6 +72,9 @@ const DETAILS = [
   'textes importes', 'textes inchanges', 'textes refuses',
   // Le compte (étape 2, travail 2-3 ; connexion.ts) : un compte Google d'organisation refusé (P-41).
   'compte organisation',
+  // « Tout effacer » (étape 2, travail 2-9 ; revocation.ts) : la révocation chez Apple, faite ou non ; la raison d'un
+  // échec va dans `erreur`, tirée d'une liste fermée (`RAISONS_REVOCATION`), jamais une réponse d'Apple.
+  'revocation faite', 'revocation echouee',
 ] as const;
 export type Detail = (typeof DETAILS)[number];
 

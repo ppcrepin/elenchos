@@ -46,6 +46,8 @@ export const DROITS: Record<Module, DroitsModule> = {
       miroir: ['SELECT', 'INSERT', 'UPDATE(faits, trouves)'],
       // Le défi en cours (migration 0007, travail 2-2) : le sien seulement.
       defi_en_cours: ['SELECT', 'INSERT', 'UPDATE(faits)', 'DELETE'],
+      // La marque des cercles de démonstration (migration 0009, travail 2-10) : de ses cercles seulement (l'écran Inviter).
+      demonstration_cercle: ['SELECT'],
       reponse: ['SELECT', 'INSERT'],
       manche: ['SELECT', 'INSERT', 'UPDATE(validee, cercle_regarde)'],
       carte: ['SELECT', 'INSERT', 'UPDATE(visage_membre_id, pourquoi, passee, videe_par_depart, verdict)'],
@@ -73,6 +75,11 @@ export const DROITS: Record<Module, DroitsModule> = {
       // Le compte (migration 0008, travail 2-3) : le cercle complet et le pseudo pris avant d'entrer ; la fusion d'un
       // joueur provisoire dans un compte retrouvé.
       'cloison_entree_du_lien(text, text)', 'cloison_reprendre_le_lien(uuid)',
+      // « Emporter mes données » (migration 0010, travail 2-9) : ses verrous de mesure, sorte et période (P-36).
+      'cloison_mes_verrous()',
+      // Le cercle de démonstration (migration 0009, travail 2-10) : sa naissance à la première réponse d'un lien de
+      // relecture, les réponses de ses membres inventés, et ceux qui n'ont pas encore répondu au texte du jour.
+      'demonstration_naitre(text, jsonb)', 'demonstration_repondre(uuid, text, text, bytea)', 'demonstration_a_repondre(text)',
     ],
   },
   comptes: {
@@ -109,6 +116,10 @@ export const DROITS: Record<Module, DroitsModule> = {
       effacement: ['SELECT', 'INSERT', 'DELETE'],
       // La tâche du jour : le ménage ne tourne qu'une fois par jour (migration 0004, menage.ts).
       tache_du_jour: ['SELECT', 'INSERT', 'DELETE'],
+      // Les cercles de démonstration (migration 0009, travail 2-10) : trouver les vrais joueurs à effacer au bout de
+      // 30 jours ou à la fin d'une relecture ; le rangement efface ensuite le cercle et ses joueurs inventés.
+      demonstration_cercle: ['SELECT'],
+      demonstration_joueur: ['SELECT'],
     },
     fonctions: [...FONCTIONS_DES_REGLES],
   },

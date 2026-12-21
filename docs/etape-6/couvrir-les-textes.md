@@ -1,40 +1,39 @@
 # Couvrir les neuf semaines de textes
 
-*Contenu et Game design, 20 décembre 2026. Pour l'orchestrateur, puis pour vous. Relu par Cohérence (deux passes), Vérificateur à venir. Il ne contient aucun sujet de texte ni aucun nom de député, seulement des comptes. Vous pouvez le lire sans rien gâcher du jeu.*
+*Contenu et Game design, 20 décembre 2026. Pour l'orchestrateur, puis pour vous. Relu par Cohérence (deux passes) et par le Vérificateur (OK avec corrections, appliquées). Il ne contient aucun sujet de texte ni aucun nom de député, seulement des comptes. Vous pouvez le lire sans rien gâcher du jeu.*
 
 ## En bref
 
-- Nous visons 69 textes : 3 d'entrée, 63 textes du jour (neuf semaines) et 3 réserves, proche des 70 annoncés. 22 sont écrits.
-- Avec les règles d'aujourd'hui, le stock couvre 35 à 45 jours (confiance basse) : il manque 21 à 31 textes.
-- Écrire la fin pendant le test n'y suffit pas : environ un texte nouveau par semaine. En secours seulement.
-- L'équipe peut, seule : concentrer le lot sur quatre tensions, prendre quatre textes par budget au lieu de deux, remonter à 24 mois. Vous pourrez revenir dessus.
-- Sans cette concentration, le portrait ne se formerait presque pour personne pendant le test. Avec 56 textes du jour, la barre ne serait pleine pour personne (59 réponses au plus pour 60).
-- Rien n'est relâché sur l'égalité entre groupes, ni sur la règle « autant de textes où approuver sert une valeur que l'autre ».
-- Il faut aussi deux options que vous aviez écartées en octobre (D-064) : une dizaine de textes de plus de deux ans, et un septième texte par commission. C'est la question.
-- Avec elles, le cas moyen est couvert avec une marge d'environ 4 textes ; dans le cas défavorable, il en manque encore une dizaine.
-- Coût : 0 € ; cinq à sept jours de travail continu des agents, deux à trois semaines de calendrier.
-- À part : la campagne présidentielle. Pour Juridique (pas avocat, aucune source officielle ouverte), un test privé n'a aucune obligation nouvelle ; le risque est d'image. Quatre garde-fous gratuits, à ratifier (partie 7).
+- Il faut 69 textes pour neuf semaines de jeu : 3 d'entrée, 63 textes du jour, 3 de réserve. 22 sont écrits.
+- Les votes récents de l'Assemblée ne suffiront sans doute pas : il manquerait 21 à 31 textes. Cette estimation est peu sûre.
+- L'équipe a pris trois mesures seule, sans toucher à l'égalité entre groupes : plus de textes sur quatre des huit tensions, quatre textes par budget au lieu de deux, quelques textes de deux ans. Vous pourrez les renverser au point d'étape.
+- La première sert aussi le portrait : sans elle, un joueur régulier sur cinq seulement verrait un curseur net pendant le test ; avec elle, environ trois sur quatre (joueurs simulés).
+- Pour le reste, il faut revenir sur deux choix d'octobre que vous aviez confirmés (D-064) : des textes de plus de deux ans, et un septième texte par commission. C'est la question.
+- Avec ces deux choix, le cas moyen est couvert, avec environ 4 textes de marge. Dans le cas défavorable, il en manque encore une dizaine : nous reviendrions alors vers vous.
+- Coût : 0 €. Cela ne retarde pas vos amis : c'est l'application qui fixe leur arrivée (mi-février à fin mars), et les textes seront prêts avant.
+- À part : la campagne présidentielle. Selon Juridique (qui n'est pas avocat et n'a pu ouvrir aucune source officielle), un test privé n'a aucune obligation nouvelle ; le risque est d'image. L'équipe retient quatre garde-fous gratuits (partie 7).
 
 ## 1. Où on en est
 
 | | Textes |
 |---|---|
 | Nous visons | **69** : 3 d'entrée, 63 textes du jour (neuf semaines), 3 de réserve |
-| Écrits et gardés | **22** : les 3 d'entrée et 19 textes du jour. Un 23e est prêt et attend une place libre dans le calendrier |
-| Reste à écrire | **46** : 43 textes du jour et 3 réserves. Avec B1 (partie 3), cela devient 2 textes d'entrée, 41 du jour et 3 réserves |
+| Écrits et gardés | **22** : les 3 d'entrée et 19 textes du jour. Une fiche de plus est prête, mais elle porte la même mesure qu'une des 22 : elle ne compte pas |
+| Reste à écrire | **47** : 44 textes du jour et 3 réserves. Avec B1 (partie 3), cela devient 2 textes d'entrée, 42 du jour et 3 réserves |
 
 **Pourquoi 63 textes du jour, et pas 56.** Le minimum du contrôle C4 est de 56 textes du jour, soit huit semaines. Avec 56 textes du jour exactement :
 - le test durerait un peu moins de deux mois, alors que D-062 (point 2) dit « au moins deux mois » ;
 - les tempéraments demandent une première réponse vieille de 56 jours (règle 13) : ils ne paraîtraient qu'au dernier dimanche, ou pas du tout ;
-- Le Pas de Côté ne tomberait presque jamais (rapport de Game design, `docs/etape-6/rapports/portrait-huit-semaines.md`, partie 7).
+- Le Pas de Côté ne tomberait presque jamais (rapport de Game design, `docs/etape-6/rapports/portrait-huit-semaines.md`, partie 7) ;
+- la barre du portrait (60 réponses, règle 18) ne serait pleine pour personne : un joueur donne au plus 59 réponses (3 d'entrée et 56 du jour).
 
-Cela toucherait D-062 (point 1, le jeu entier, tempéraments compris). Avec 63 textes du jour, les tempéraments peuvent paraître à partir du 56e jour, soit au moins une semaine avant la fin. Le plan vous annonçait environ 70 textes : 69 en est proche. Si le lot plafonne à 56, c'est une option de la question en fin de document.
+Cela toucherait D-062 (point 1, le jeu entier, tempéraments compris). Avec 63 textes du jour, les tempéraments peuvent paraître la dernière semaine, pour les joueurs entrés dès les premiers jours. Un ami entré plus tard ne les verra pas pendant le test. Le plan vous annonçait environ 70 textes : 69 en est proche. Si le lot plafonne en dessous de 63, nous reviendrons vers vous avec les vrais comptes, avant l'arrivée de vos amis.
 
 Les réserves servent à remplacer, sans trou dans le calendrier, un texte corrigé après coup (règle 20). Le contrôle du lot les exige (C4).
 
 Le 20 décembre, trois séances de travail de Contenu ont lu environ 70 candidats (32, puis environ 16, puis environ 22) et en ont gardé 23. Le rendement baisse : un candidat lu sur deux à la première séance, un sur quatre à la troisième. Les meilleurs candidats ont été pris d'abord ; il reste les plus difficiles.
 
-Aucune des 22 fiches n'a encore passé toutes ses vérifications. D'expérience, 2 à 4 tomberont. Pendant la rédaction de ce document, une quatrième séance en a déjà retiré quatre (recoupement avec les essais, règles de l'équipe) et en a écrit deux : le compte de 22 est inchangé.
+Aucune des 22 fiches n'a encore passé toutes ses vérifications. D'expérience, 2 à 4 tomberont. Depuis, une quatrième séance en a retiré quatre (recoupement avec les essais, règles de l'équipe) et en a écrit trois : 23 avant elle, 22 aujourd'hui.
 
 ## 2. Pourquoi ça coince
 
@@ -43,7 +42,7 @@ Le manque ne vient pas du temps de travail : il vient du stock. Un vote de l'Ass
 - **Le débat lui-même.** Il faut deux orateurs « pour » et deux « contre », de quatre groupes différents, avec, de chaque côté, l'argument attendu (§8, D-034). Environ un débat sur trois ne les offre pas.
 - **Des valeurs rares dans les votes.** Ce sont l'innovation, la tradition, la décision nationale, et le mérite en dehors des budgets. Or chaque tension doit compter autant de textes où approuver sert une valeur que de textes où approuver sert l'autre (E9). Elle doit aussi revenir presque aussi souvent que les autres (contrôle C24 : 6 à 8 textes sur 56 jours). La tension « décision locale ou décision nationale » en demande 7 et n'en a encore aucun.
 - **Deux textes au plus par dossier** (D-073, point 6). Un budget offre des dizaines de mesures, mais n'en donne que deux.
-- **Des textes récents** : votés 18 mois au plus avant, ou 24 mois avant le jour où le texte est servi pour quelques cases (D-073, point 3).
+- **Des textes récents** : votés 18 mois au plus avant (18 mois comptés avant le premier jour du test, contrôle C27 ; le relevé du stock a pris fin janvier 2027), ou 24 mois avant le jour où le texte est servi pour quelques cases (D-073, point 3).
 - **Les équilibres du lot.** L'égalité entre groupes (D-044), les plafonds par commission et par forme (C21, C25) et la règle des députés (un même député au plus trois raisons dans le lot, jamais deux jours de suite, D-073, point 8) obligent à choisir, parmi les bons débats, ceux qui équilibrent le lot.
 
 **Estimation : avec les règles d'aujourd'hui, le stock couvre environ 35 à 45 jours sur les 63 visés**, en comptant les textes qui tomberont. La confiance est basse. Le relevé du stock en annonçait environ 50. Depuis, les règles ajoutées par l'équipe (D-073, points 5 à 9) ont retiré des candidats, et le rendement a baissé.
@@ -62,7 +61,7 @@ Toutes coûtent 0 € : c'est du travail d'agents, sans dépense (D-063). Une «
 | **B2.** Équilibre des sens relâché sur une ou deux tensions de plus | +2 à 3 | aucun | moyen : le portrait penche | faible | E9 (D-030) |
 | **B3.** Quatre textes par loi de budget au lieu de deux | +3 à 6 | faible | faible : les mêmes débats reviennent (borné par D-073, point 8) | faible | D-073, point 6 (équipe, non ratifié) |
 | **B4.** Un septième texte par commission sur quatre semaines | +1 à 3 | aucun | faible | aucun | plafond de 6 (D-060) ; option au-dessus du plafond écartée par D-064, ratifié par D-069 : **votre accord** |
-| **C1.** 24 mois avant le jour où le texte est servi, toutes tensions, valeurs rares d'abord | +2 à 5 (prudent) ; +3 à 7 si vos amis arrivent mi-février | 1 séance d'écriture | faible | faible : un groupe ne peut pas fournir de raison avant septembre 2025, à compenser sur les textes récents (D-044) | D-073, point 3 (équipe, non ratifié) |
+| **C1.** 24 mois avant le jour où le texte est servi, toutes tensions, valeurs rares d'abord | +2 à 5 (prudent) ; +3 à 7 si vos amis arrivent mi-février | 1 séance d'écriture | faible | faible : pour une raison de forme (la source officielle ne donne que son sigle), un groupe ne peut pas fournir de raison avant septembre 2025 ; à compenser sur les textes récents (D-044) | D-073, point 3 (équipe, non ratifié) |
 | **C2.** Toute l'Assemblée actuelle : jusqu'à deux ans et demi, parfois un peu plus | +6 à 12 ; **C1 et C2 ensemble : 8 à 13** (plafond d'un texte sur cinq de plus de 18 mois) | 1 à 2 séances d'écriture | faible : moins d'actualité | faible : même remarque que C1 | **D-064, ratifié par D-069 : votre accord** |
 | **C3.** L'Assemblée précédente (2022-2024) | beaucoup | élevé | moyen | élevé : l'égalité entre groupes ne se mesure plus | D-064 ; D-044, de fait |
 | **D1.** Lire les débats plus largement | +2 à 5 (incertain) | moyen | aucun | aucun | aucune |
@@ -88,12 +87,12 @@ Toutes coûtent 0 € : c'est du travail d'agents, sans dépense (D-063). Une «
 - **B1. Concentrer le lot sur quatre tensions** (contrôle C24 ; cible de Game design, `docs/etape-6/rapports/portrait-huit-semaines.md`).
   - **La cible de Game design**, calée sur huit semaines : quatre tensions à 10 textes du jour chacune (au moins 9), les quatre autres entre 3 et 6, jamais la même tension deux jours de suite. Avec neuf semaines, les 7 textes du jour de plus vont surtout aux quatre grandes tensions (11 à 12 chacune), là où le stock est le plus riche.
   - **Les textes d'entrée** vont sur trois des quatre grandes tensions, avec au moins un texte rejeté (D-028). Deux des trois textes d'entrée changent donc de tension. Les deux actuels deviennent des textes du jour, sans perte.
-  - **Quelles tensions.** Pour les quatre grandes, nous prenons celles où le stock est le plus riche, sans valeur rare : probablement « sécurité ou liberté », « solidarité collective ou responsabilité individuelle », « indépendance ou ouverture » et « État ou privé ». Contenu le confirmera sur le stock, et vérifiera que l'égalité entre groupes (D-044, C22) et le plafond par commission (C25) tiennent avec ce choix. Les quatre petites sont alors celles des valeurs rares, dont « égalité ou mérite », l'une des quatre tensions jamais essayées (D-053), qui passerait à environ 4 textes.
+  - **Quelles tensions.** Pour les quatre grandes, nous prenons celles où le stock est le plus riche, sans valeur rare ; Contenu les confirmera, et vérifiera que l'égalité entre groupes (D-044, C22) et le plafond par commission (C25) tiennent avec ce choix. Vous jouerez : nous ne les nommons pas ici. Les quatre petites sont alors celles des valeurs rares (partie 2) ; l'une d'elles est une des quatre tensions jamais essayées (D-053), qui passerait à environ 4 textes.
   - **L'équilibre « autant de textes où approuver sert une valeur que l'autre »** reste dans chaque tension (E9 tenu). Chacune des quatre grandes demande donc autant de textes de chaque sens, à un près. Sur deux d'entre elles, le lot déjà écrit penche à 1 pour 3 : il faudra surtout des textes de l'autre sens.
   - **Pourquoi pour le portrait.** Game design a simulé le portrait avec le moteur du jeu, sur huit semaines. Avec un lot réparti presque à parts égales, seuls 18 % des joueurs réguliers verraient un curseur net. Cinq tensions n'ont pas assez de textes pour atteindre le seuil de 8 (règle 17) ; les trois autres en ont 8 ou 9, et il faudrait presque tout répondre à plein poids. Avec la cible, environ 78 % des réguliers en voient un à 10 textes, 58 % à 9, vers la septième semaine. Neuf semaines feront mieux ; c'est à simuler. Les quatre petites tensions restent floues pour presque tout le monde pendant le test, ce que la règle 18 prévoit déjà (« les autres restent flous plus longtemps »).
-  - **Pourquoi pour les textes.** Avec la répartition actuelle, environ 20 à 24 des textes à écrire tomberaient sur les quatre tensions où le stock est maigre. Avec la cible, il n'en reste que 7 à 9. Les autres, environ 37 à 39 textes, réserves et textes d'entrée compris, vont aux quatre grandes. Estimation : la cible rend 7 à 12 textes.
+  - **Pourquoi pour les textes.** Avec la répartition actuelle, environ 20 à 24 des textes à écrire tomberaient sur les quatre tensions où le stock est maigre. Avec la cible, il n'en reste que 7 à 9. Les autres, environ 38 à 40 textes, réserves et textes d'entrée compris, vont aux quatre grandes. Estimation : la cible rend 7 à 12 textes.
   - **Pourquoi pas davantage.** Les quatre grandes tensions demandent beaucoup de textes au même endroit. Deux commissions (les lois, les affaires sociales) en portent l'essentiel, sous le plafond de six sur quatre semaines (C25). Les mêmes orateurs y reviennent, alors qu'un député ne porte pas plus de trois raisons dans le lot (D-073, point 8). Et chaque dossier ne donne que deux textes (point 6).
-  - **La vraie inconnue devient** : le stock récent a-t-il 37 à 39 textes de plus sur ces quatre tensions ? Nous ne le saurons qu'en lisant.
+  - **La vraie inconnue devient** : le stock récent a-t-il 38 à 40 textes de plus sur ces quatre tensions ? Nous ne le saurons qu'en lisant.
   - **Aucune décision touchée.** C24 est une proposition du format, que Contenu confirme. Le seuil de 8 et la barre de 60 (D-052) ne changent pas. Les huit tensions circulent toujours (règle 16). Le réglage du portrait (D-052) a été calé sur des tensions tirées au hasard, pas réparties à parts égales (`docs/etape-6/regles.md`, section 5).
 - **B2. Relâcher l'équilibre des sens sur une ou deux tensions de plus**, comme D-064 l'a fait pour « tradition ou changement » (3 pour 1). Cela touche E9 (D-030) : un joueur qui approuve souvent verrait son portrait pencher vers une valeur sans l'avoir choisie. B1 libère les mêmes cases sans ce défaut. Déconseillé.
 - **B3. Jusqu'à quatre textes par loi de budget au lieu de deux** (D-073, point 6).
@@ -126,13 +125,14 @@ Chacune de ces règles protège l'équilibre politique ou l'honnêteté du jeu.
   - **Recompte du stock sur cette base.** Les votes valables quel que soit le jour d'arrivée de vos amis (votés après fin mai 2025) ajoutent 87 votes au stock de 18 mois, soit 24 places à deux par dossier. Si vos amis arrivent mi-février et qu'on place ces textes dans les premières semaines, la bande remonte aux votes de mi-février 2025 : 293 votes et 63 places. Nous ne pouvons pas recompter les textes servables sans lire les débats. Fourchette prudente : +2 à 5 ; +3 à 7 dans le cas favorable.
   - Le reste du réservoir que le relevé du stock appelait « 24 mois » aura plus de 24 mois le jour du service : il relève de C2.
   - La qualité demande un contrôle de plus par texte : vérifier que la mesure n'a pas été annulée depuis (« ni abrogés », §8).
-  - Nos règles écartent les raisons d'un groupe avant septembre 2025. L'égalité entre groupes (D-044) se mesure comme avant, mais elle est plus difficile à tenir : on compense sur les textes récents.
-  - C1 corrige aussi un écart déjà commis : la table compte cinq cases à 24 mois hors de « tradition ou changement », ce que D-073 point 3 ne permet pas à la lettre. Selon la date des votes retenus, certaines de ces cases relèveront de C2.
+  - Pour une raison de forme, un groupe ne peut pas fournir de raison avant septembre 2025 : la source officielle ne donne alors que son sigle, et nos règles n'écrivent jamais un sigle (E5). L'égalité entre groupes (D-044) se mesure comme avant, mais elle est plus difficile à tenir : on compense sur les textes récents.
+  - Piste à faire examiner par Contenu, qui ne touche aucune décision du porteur : écrire le nom entier de ce groupe pour ces dates, comme `docs/etape-6/tensions.md` l'a fait à l'étape 6. L'asymétrie disparaîtrait, et des débats aujourd'hui exclus rentreraient au stock. Elle reviendrait sur une convention de l'essai (jamais le libellé d'un autre organe). Le gain n'est pas chiffré.
+  - La table avait prévu cinq cases à 24 mois hors de « tradition ou changement », ce que D-073 point 3 ne permet pas à la lettre. Elles ont été ramenées à 18 mois et aucune n'a été pourvue ; C1 les rouvre. Selon la date des votes retenus, certaines relèveront de C2.
 - **C2. Toute l'Assemblée actuelle, élue en 2024**, soit des votes jusqu'à deux ans et demi avant le jour où le texte est servi, parfois un peu plus : un vote d'octobre 2024 servi en mai 2027 a environ deux ans et sept mois.
-  - Plafond : au plus un texte sur cinq du lot voté il y a plus de 18 mois, C1 compris, soit 13 textes au plus, dont une dizaine au plus de plus de deux ans. Aucun texte écrit aujourd'hui n'a plus de 18 mois.
+  - Plafond : au plus un texte sur cinq du lot voté il y a plus de 18 mois, C1 compris, soit 13 textes au plus, dont une dizaine au plus de plus de deux ans. Aucun texte écrit n'a aujourd'hui plus de 18 mois ; Contenu recomptera à la date du premier jour.
   - Réservoir : par rapport au stock de 18 mois, toute l'Assemblée actuelle ajoute 387 votes, 64 dossiers et 93 places à deux par dossier, dont environ 69 places au-delà de la bande sûre de C1. Gain : +6 à 12. Avec C1, 8 à 13 en tout, à cause du plafond.
   - Avec la nouvelle B1, C2 sert surtout à trouver des dossiers neufs pour les quatre grandes tensions, et plus seulement pour les valeurs rares.
-  - Les groupes sont les mêmes, et la plupart des députés aussi. La même remarque qu'en C1 vaut pour le groupe écarté avant septembre 2025.
+  - Les groupes sont les mêmes, et la plupart des députés aussi. La même remarque qu'en C1 vaut pour le groupe dont la source ne donne que le sigle avant septembre 2025.
   - Ces dossiers n'ont presque pas été lus. On y choisirait de bons textes au lieu de prendre les restes du stock récent.
   - C2 revient sur D-064 : l'équipe y avait écarté « un texte de plus de deux ans », et vous l'avez ratifié (D-069). **C'est donc à vous de trancher.**
 - **C3. L'Assemblée précédente (2022-2024).** Les textes auraient trois à quatre ans et demi. Plusieurs groupes n'existent plus sous ce nom : l'égalité entre groupes ne se mesurerait plus. Plusieurs dossiers ont déjà servi aux essais. Déconseillé.
@@ -144,21 +144,21 @@ Chacune de ces règles protège l'équilibre politique ou l'honnêteté du jeu.
   - Essayer un autre vote du même dossier quand le premier tombe.
   - Pourvoir d'abord les cases les plus difficiles.
   - En plus, la règle déjà assouplie pour « tradition ou changement » (D-064) permet de pourvoir la case la plus difficile de cette tension avec un texte plus courant. C'est un gain sans rien changer.
-- **D2. Raccourcir le test** à ce que les textes couvrent. Cela touche D-062 (au moins deux mois, le jeu entier). Déconseillé : même avec B1, le premier curseur net n'arrive que vers la septième semaine, et les tempéraments demandent 56 jours (partie 1). Le cas d'un lot qui plafonne à 56 textes du jour est une option de la question.
+- **D2. Raccourcir le test** à ce que les textes couvrent. Cela touche D-062 (au moins deux mois, le jeu entier). Déconseillé : même avec B1, le premier curseur net n'arrive que vers la septième semaine, et les tempéraments demandent 56 jours (partie 1). Si le lot plafonne en dessous de 63 textes du jour, ce choix vous reviendra, avec les vrais comptes.
 - **D3. Un jour sans texte par semaine.** Cela touche la vision (un texte chaque jour) et le message de 18h validé. Déconseillé.
 - **D4. Prendre aussi des votes du Sénat**, que le §8 envisage. Il faudrait bâtir une chaîne entière, les arguments seraient ceux de sénateurs et non de députés (§2), et le jeu ne servirait plus « un texte examiné à l'Assemblée ». Hors de portée pour le test.
 - **D5. Reprendre des textes déjà joués aux essais.** Vous en connaîtriez le vote. Dernier recours seulement.
 
 ## 4. Ce que nous recommandons
 
-**B1, B3, C1 et D1 tout de suite ; C2 et B4 avec votre accord ; A seulement en secours.**
+**B1, B3, C1 et D1 tout de suite ; C2 et B4 avec votre accord ; A seulement en secours, et avec votre accord.**
 
 1. **Sans rien changer** : finir les vérifications des 22 textes écrits, et appliquer D1.
 2. **Arbitrages de l'équipe** : B1 (quatre tensions à 10 textes du jour au moins, 11 à 12 avec neuf semaines ; les quatre autres entre 3 et 6 ; deux textes d'entrée déplacés), B3 et C1. Ils seront consignés dans une nouvelle entrée du journal, « Arbitré par l'équipe », qui cite D-073 points 3 et 6, et vous seront présentés pour ratification avec D-073. Ils sont renversables.
 3. **Avec votre accord** (la question en fin de document) :
    - C2 : au plus un texte sur cinq, en tout, voté il y a plus de 18 mois (13 au plus), qu'il vienne de C1 ou de C2 ;
    - B4 : un septième texte par commission sur quatre semaines, seulement si le plafond bloque une grande tension.
-4. **En secours seulement** : A, si un texte tombe tard aux vérifications ou si le lot reste en dessous de 63 textes du jour. Back-end n'adaptera C4 et C26 que si l'on en a besoin.
+4. **En secours, et seulement avec votre accord** : si le lot reste en dessous de 63 textes du jour, nous reviendrons vers vous avec les comptes réels, avant l'arrivée de vos amis. Deux issues alors : écrire la fin pendant le test (A, qui s'écarte de D-072), ou arrêter le test à ce que le lot couvre (touche D-062). Le remplacement d'un texte tombé tard par une réserve n'est pas A : c'est la règle 20. Back-end n'adaptera C4 et C26 que si l'on en a besoin.
 5. **Quelle que soit la voie** : les quatre garde-fous de la campagne présidentielle (partie 7), retenus par l'équipe au titre de D-062 point 5, consignés dans la même entrée du journal et présentés à votre ratification. S'y ajoute une recommandation qui vous concerne vous : ne pas communiquer publiquement sur le jeu avant le second tour.
 
 Si le stock donne plus de 63 textes du jour, nous les ajouterons en fin de calendrier.
@@ -167,13 +167,13 @@ Si le stock donne plus de 63 textes du jour, nous les ajouterons en fin de calen
 - **Sans C2 ni B4**, B1 (7 à 12), B3 (3 à 6), C1 (2 à 5) et D1 (2 à 5) apportent 14 à 28 textes, pour un manque de 21 à 31. En prenant le milieu des fourchettes (21 contre 26), il manque environ 5 textes : le lot couvrirait un peu plus de huit semaines. Dans le cas défavorable, il en manque jusqu'à 17 : le lot ne couvrirait qu'environ six semaines et demie.
 - **Avec C2 et B4**, C1 et C2 ensemble apportent 8 à 13 textes : au moins 2 pour C1 et 6 pour C2, au plus 13 à cause du plafond. B1, B3 et D1 en apportent 12 à 23, et B4 1 à 3. Le total va de 21 à 39. Au milieu des fourchettes (30 contre 26), le lot est couvert avec une marge d'environ 4 textes. Dans le cas défavorable (21 contre 31), il en manque encore une dizaine : le lot plafonnerait vers 53 textes du jour, un peu moins de huit semaines.
 - **C2 suffit-elle encore ? Franchement : non, plus à coup sûr.** Avec neuf semaines, il faut environ 7 textes de plus. C2 et B4 couvrent le cas moyen de justesse, pas le cas défavorable.
-- **Dans le cas défavorable**, deux issues : A en secours (les votes de janvier à mars 2027, 4 à 12 textes, si l'Assemblée siège), ou un test arrêté à ce que le lot couvre, vers huit semaines. La seconde touche D-062 : un peu moins de deux mois, et des tempéraments qui ne paraîtraient presque pas. C'est une option de la question.
+- **Dans le cas défavorable**, deux issues : A en secours (les votes de janvier à mars 2027, 4 à 12 textes, si l'Assemblée siège), ou un test arrêté à ce que le lot couvre, vers huit semaines. La seconde touche D-062 : un peu moins de deux mois, et des tempéraments qui ne paraîtraient presque pas. Ce choix vous reviendra à ce moment-là, avec les vrais comptes.
 - **C2 sert aussi le portrait.** Elle apporte des dossiers neufs pour monter les quatre grandes tensions à 10 textes au moins. Si elles n'y arrivent pas, Game design vous proposerait d'abaisser le seuil du portrait, ce qui touche D-052.
 
 Ces gains ne s'additionnent pas exactement et reposent sur 70 lectures. Confiance moyenne à basse.
 
 **Combien de temps.**
-- Il reste environ 48 à 52 textes à écrire, dont 2 textes d'entrée : les 46 qui manquent, plus les 2 à 4 qui tomberont et 0 à 2 pour le garde-fou des candidats (partie 7).
+- Il reste environ 49 à 53 textes à écrire, dont 2 textes d'entrée : les 47 qui manquent, plus les 2 à 4 qui tomberont et 0 à 2 pour le garde-fou des candidats (partie 7).
 - Cela fait 7 à 9 séances d'écriture, chacune suivie de son tour de vérifications et de sa séance de corrections.
 - Le 20 décembre, trois séances d'écriture et leurs vérifications ont tenu en une journée. Le tout représente donc cinq à sept jours de travail continu des agents.
 - Nous comptons deux à trois semaines de calendrier, pour trois raisons : chaque texte remplacé repasse toutes ses vérifications ; le rendement baisse à mesure que le stock s'épuise ; les points d'étape suspendent le travail jusqu'à votre « on continue » (D-020).
@@ -191,7 +191,9 @@ Ces gains ne s'additionnent pas exactement et reposent sur 70 lectures. Confianc
 - **C2** : des textes votés il y a plus de deux ans ;
 - **B4** : un septième texte par commission sur quatre semaines.
 
-Une de ses options vous laisse aussi choisir d'arrêter le test à huit semaines si le lot plafonne à 56 textes du jour, ce qui touche D-062.
+Elle a deux réponses : les deux, ou aucun des deux.
+
+Si, malgré tout, le lot ne couvre pas neuf semaines, nous reviendrons vers vous avec les vrais comptes, avant l'arrivée de vos amis. Deux issues alors : écrire la fin pendant le test (A, qui s'écarte de D-072), ou arrêter le test à ce que le lot couvre (touche D-062).
 
 B1, B3, C1 et les garde-fous de la campagne sont des arbitrages de l'équipe ; vous pourrez les renverser au point d'étape.
 
@@ -200,9 +202,9 @@ La campagne présidentielle n'est pas une question : elle ne dépend d'aucune vo
 ## 6. Décisions touchées
 
 **Par la recommandation :**
-- **Le lot visé** : 69 textes, dont 63 textes du jour (neuf semaines), proche des 70 annoncés (plan lancé par D-064, `docs/etape-6/plan-jeu-entier.md` ; `jeu/textes/FORMAT.md`). Il tient D-062 (au moins deux mois, le jeu entier). Avec 56 textes du jour exactement, le minimum du contrôle C4, il toucherait D-062 : test d'un peu moins de deux mois (point 2), tempéraments au dernier dimanche ou pas du tout, Le Pas de Côté presque jamais (point 1 ; rapport de Game design, partie 7). Ce cas est une option de la question.
+- **Le lot visé** : 69 textes, dont 63 textes du jour (neuf semaines), proche des 70 annoncés (plan lancé par D-064, `docs/etape-6/plan-jeu-entier.md` ; `jeu/textes/FORMAT.md`). Il tient D-062 (au moins deux mois, le jeu entier). Avec 56 textes du jour exactement, le minimum du contrôle C4, il toucherait D-062 : test d'un peu moins de deux mois (point 2), tempéraments au dernier dimanche ou pas du tout, Le Pas de Côté presque jamais (point 1 ; rapport de Game design, partie 7). Ce choix vous reviendrait, avec les vrais comptes.
 - **D-064, ratifié par D-069** : modifié par C2 (option « un texte de plus de deux ans ») et par B4 (option « un quatrième texte sur Solidarité », au-dessus du plafond de 6), si vous l'acceptez.
-- **D-073, point 3** (24 mois avant le jour où le texte est servi, pour « tradition ou changement » seule et cinq cases au plus) : élargi par C1 à toutes les tensions, dix cases au plus. C'est un arbitrage de l'équipe, pas encore ratifié. C1 corrige un écart déjà commis : la table compte cinq cases à 24 mois hors de « tradition ou changement », ce que D-073 point 3 ne permet pas à la lettre.
+- **D-073, point 3** (24 mois avant le jour où le texte est servi, pour « tradition ou changement » seule et cinq cases au plus) : élargi par C1 à toutes les tensions, dix cases au plus. C'est un arbitrage de l'équipe, pas encore ratifié. La table avait prévu cinq cases à 24 mois hors de « tradition ou changement », ce que D-073 point 3 ne permet pas à la lettre. Elles ont été ramenées à 18 mois et aucune n'a été pourvue ; C1 les rouvre.
 - **D-073, point 6** (deux textes par dossier) : quatre pour les lois de budget (B3). C'est aussi un arbitrage de l'équipe, pas encore ratifié.
 - **Une nouvelle entrée du journal**, « Arbitré par l'équipe », consignera B1, B3, C1 et les garde-fous de la campagne en citant D-073 points 3 et 6 (en-tête du journal : une décision ne se modifie que par une nouvelle entrée).
 - **Contrôle C24** du format (répartition des tensions, une proposition, à confirmer par Contenu) : remplacé par la cible de B1.
@@ -225,10 +227,10 @@ La campagne présidentielle n'est pas une question : elle ne dépend d'aucune vo
 - **Les estimations reposent sur environ 70 lectures.** À la lecture, environ une case sur trois change de tension ou de sens. La confiance est basse pour la couverture actuelle, moyenne pour l'ordre des voies.
 - **Le recompte de C1 porte sur le stock, pas sur les textes servables.** Les nombres de votes et de places sont comptés ; les gains en textes sont estimés.
 - **Le contrôle des formes**, qui veille à ce qu'une forme n'annonce jamais le vote, l'objet du vote compris (D-041 ; D-073, point 9), a obligé à déplacer deux textes écrits plus loin dans le calendrier, sans perte. Il limite aussi la place des textes entiers dans le lot.
-- **Le texte écrit qui avait près de deux ans a été retiré depuis** (il recoupait un essai). Aucun texte écrit n'a aujourd'hui plus de 18 mois.
+- **Le texte écrit qui avait près de deux ans a été retiré depuis** (il recoupait un essai). Aucun texte écrit n'a aujourd'hui plus de 18 mois ; Contenu recomptera à la date du premier jour.
 - **Le gain de B1 est l'estimation la plus fragile.** Il dépend de la profondeur du stock sur les quatre grandes tensions, que nous n'avons pas encore lue. Les plafonds par commission (C25) et par orateur (D-073, point 8) peuvent le réduire.
 - **La campagne présidentielle, quelle que soit la voie** (avis de Juridique : `docs/etape-6/rapports/periode-electorale-juridique.md`).
-  - Le plan prévoyait une fin de test vers mars 2027. Avec l'estimation de D-072 (amis de mi-février à fin mars) et neuf semaines de jeu, le test irait plutôt jusqu'en avril ou fin mai, en pleine campagne. Les deux tours sont annoncés pour le 18 avril et le 2 mai 2027 ; ces dates peuvent encore bouger.
+  - Le plan prévoyait une fin de test vers mars 2027. Avec l'estimation de D-072 (amis de mi-février à fin mars) et neuf semaines de jeu, le test finirait plutôt de fin avril à début juin, en pleine campagne. Les deux tours sont annoncés pour le 18 avril et le 2 mai 2027 ; ces dates peuvent encore bouger.
   - **Conclusion de Juridique : pour un test privé de 20 à 30 personnes, la campagne ne crée aucune obligation nouvelle.** Ni les règles du temps de parole, ni celles de la propagande, ni la loi sur les sondages ne visent un tel jeu ; « l'avis du cercle » n'est pas un sondage. Le RGPD s'applique comme avant.
   - **Le vrai risque est d'image.** Le dépôt est public (D-070), le lien TestFlight peut circuler, et une capture peut sortir d'un cercle.
   - **Ses limites, dites par lui.** Juridique n'est pas avocat. Il n'a pu ouvrir aucune source officielle depuis cette session : les textes de loi sont cités de mémoire, les faits récents d'après des résumés. Un lien TestFlight public et un dépôt public affaiblissent l'argument du cercle privé ; seul un avocat peut trancher. La relecture par un avocat, « période électorale comprise », reste due avant toute ouverture publique (D-044, point 4, suspendue pour le test par D-056 ; `docs/projet.md`, §11.4).
@@ -251,17 +253,29 @@ La campagne présidentielle n'est pas une question : elle ne dépend d'aucune vo
   - Deux phrases ne valent qu'avec des tensions tirées au hasard : « le portrait demande environ huit semaines » (D-062, point 2) et « à 60 réponses, plus de trois joueurs réguliers sur quatre ont déjà un curseur net » (D-052, `regles.md`). Elles seront précisées par la nouvelle entrée du journal (comme D-055 l'a fait pour D-048), sans retoucher D-062 ni `regles.md`.
   - Avec la cible reprise en B1, environ 78 % des réguliers en voient un à 10 textes par grande tension, 58 % à 9, vers la septième semaine. Le seuil de 8 et la barre de 60 ne changent pas. Neuf semaines et 11 à 12 textes par grande tension feront mieux : Game design relancera la simulation sur le vrai calendrier.
   - **La barre** (60 réponses, règle 18). Avec 56 textes du jour, elle ne serait pleine pour personne (59 réponses au plus). Avec 63, un joueur peut donner jusqu'à 66 réponses : elle se remplirait chez les plus assidus, et peut-être chez un régulier sur deux (extrapolation, à confirmer par Game design). La barre ne promet aucune arrivée (D-038).
-  - **Les tempéraments** peuvent paraître à partir du 56e jour (règle 13), soit au moins une semaine avant la fin avec neuf semaines. **Le Pas de Côté** restera presque invisible dans tous les cas (rapport de Game design, partie 7).
+  - **Les tempéraments** : avec 63 textes du jour, ils peuvent paraître la dernière semaine, pour les joueurs entrés dès les premiers jours. Un ami entré plus tard ne les verra pas pendant le test. **Le Pas de Côté** restera presque invisible dans tous les cas (rapport de Game design, partie 7).
   - Ces chiffres supposent qu'un texte sur deux offre une raison inattendue de chaque côté ; Contenu le comptera sur le vrai lot, et Game design relancera la simulation.
   - Game design vous proposera, en QCM, d'abaisser le seuil à 7, ce qui touche D-052, dans deux cas : si les quatre grandes tensions ne montent pas à 9 ou 10 textes, ou si le vrai lot offre des raisons inattendues sur presque tous ses textes.
 
 ## La question
 
-Quelle que soit votre réponse, B1 (le lot concentré sur quatre tensions), B3, C1 et les garde-fous de la campagne s'appliquent. Ce sont des arbitrages de l'équipe, que vous pourrez renverser au point d'étape.
+*Texte à poser au porteur. En-tête court du QCM : « Textes ».*
 
-**Pour avoir de bonnes chances de couvrir neuf semaines, peut-on assouplir deux choix que vous aviez ratifiés en octobre (D-064) ?**
+**Contexte (avant la question) :**
 
-- **Oui, dans des limites : jusqu'à une dizaine de textes votés il y a plus de deux ans (un texte sur cinq au plus de plus de 18 mois), et un septième texte par commission sur quatre semaines si le plafond bloque une grande tension (Recommandé)** — Ce sont les voies qui ajoutent le plus de textes sans toucher aux règles d'équilibre ; tous viennent de l'Assemblée actuelle, élue en 2024. Modifie D-064, que vous avez ratifié (D-069).
-- **Non ; s'il manque des textes, on écrit les derniers jours pendant le test** — Garde D-064 ; mais les votes nouveaux donnent environ un texte par semaine, il faudrait quatre à huit feux verts de votre part pendant le test (D-054), et un jour sans texte se verrait par tout le cercle à 18h.
-- **Non ; si le lot plafonne à 56 textes du jour, le test dure huit semaines** — Garde D-064 ; touche D-062 : le test durerait un peu moins de deux mois, et les tempéraments ne paraîtraient presque pas.
-- **Non ; on relâche plutôt l'équilibre des sens sur une ou deux tensions** — Déconseillé par l'équipe : cela modifie E9 (D-030), et un joueur qui approuve souvent verrait son portrait pencher sans l'avoir choisi.
+> **Les textes du jeu : où on en est**
+> - Il faut 69 textes pour neuf semaines de jeu. 22 sont écrits.
+> - Les votes récents de l'Assemblée ne suffiront sans doute pas : il manquerait 21 à 31 textes. Cette estimation est peu sûre.
+> - L'équipe a déjà pris trois mesures seule, sans toucher à l'égalité entre groupes. Vous pourrez les renverser au point d'étape.
+> - Pour le reste, il faudrait revenir sur deux choix d'octobre que vous aviez confirmés (D-064) : pas de texte de plus de deux ans, et pas plus de six textes par commission sur quatre semaines.
+> - Si, malgré tout, le lot ne couvre pas neuf semaines, nous reviendrons vers vous avec les vrais comptes, avant l'arrivée de vos amis.
+> - Coût : 0 €. Cela ne retarde pas vos amis : c'est l'application qui fixe leur arrivée (mi-février à fin mars).
+>
+> Le détail : `docs/etape-6/couvrir-les-textes.md`. Il ne dévoile aucun texte du jeu.
+
+**Question :**
+
+> **Pour couvrir neuf semaines de jeu, l'équipe peut-elle revenir sur ces deux choix d'octobre ?**
+>
+> 1. **Oui, les deux (Recommandé)** — Jusqu'à une dizaine de textes de plus de deux ans (deux ans et demi environ au plus, tous de l'Assemblée actuelle), et un septième texte par commission seulement si le plafond bloque. C'est ce qui ajoute le plus de textes sans toucher à l'égalité entre groupes : le cas moyen est couvert, avec environ 4 textes de marge.
+> 2. **Non, aucun des deux** — D-064 reste tel quel. Il manquerait environ 5 textes dans le cas moyen, jusqu'à 17 dans le cas défavorable : le test couvrirait alors six semaines et demie à huit semaines.

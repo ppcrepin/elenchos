@@ -26,11 +26,14 @@ import { installerBase, RepliSansCloison } from '../base/installation.ts';
 import { MigrationModifiee } from '../base/migrations.ts';
 import { ClesChangees, verifierTemoinDesCles } from '../base/temoin.ts';
 import { creerEnvoyeurApns } from './apns.ts';
+import { creerCeQuiAttend } from './attente.ts';
 import { composerLaCarte, enregistrerLaCarte, responsableDeLaCarte } from './accord.ts';
 import { creerVerificateurApple } from './apple.ts';
 import { lireConfig, type Config } from './config.ts';
 import { horlogeAcceleree, horlogeSautable, horlogeSysteme } from './horloge.ts';
 import { creerJournal, typeErreur } from './journal.ts';
+import { matinDeLaDemonstration } from './demonstration.ts';
+import { creerPages, lireReglagesPages } from './pages.ts';
 import { creerPlanificateur } from './planificateur.ts';
 import { creerServeurPreparation } from './preparation.ts';
 import { creerRoutes } from './routes.ts';
@@ -158,9 +161,20 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   const titresEnAttente = (maintenant: Date) => figerLesTitresEnAttente({
     pools: { jeu: pools.jeu, menage: pools.menage }, hasard: tirageDuServeur(config.secretSession), journal, maintenant,
   });
-  const planificateur = creerPlanificateur({ pools, envoyeur, horloge, journal, vitesse, titresEnAttente });
+  // Ce qui attend chaque joueur à 18h, lu dans ce que les gestes ont noté (travail 2-8 ; attente.ts).
+  let tirage: ReturnType<typeof tirageDuServeur> | null = null;
+  const ceQuiAttend = creerCeQuiAttend({ pool: pools.jeu, hasard: () => (tirage ??= tirageDuServeur(config.secretSession)) });
+  // Le cercle de démonstration du relecteur d'Apple, chaque matin (travail 2-10 ; demonstration.ts).
+  const cleReponses = config.cleReponses;
+  const demonstration = (maintenant: Date) => matinDeLaDemonstration({ pools: { jeu: pools.jeu, menage: pools.menage }, cle: cleReponses, maintenant });
+  const planificateur = creerPlanificateur({ pools, envoyeur, horloge, journal, vitesse, titresEnAttente, ceQuiAttend, demonstration });
   const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, envoyeur, ...(horlogeReglable ? { horlogeReglable } : {}) });
-  const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu, retourGoogle });
+  // Les pages web (travail 2-10 ; pages.ts) : LIEN_TESTFLIGHT n'existe qu'après la relecture d'Apple ; son absence est
+  // seulement signalée par son nom.
+  const reglagesPages = lireReglagesPages(process.env);
+  if (reglagesPages.manquants.length > 0) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: [...reglagesPages.manquants] });
+  const pages = await creerPages({ config, lienTestflight: reglagesPages.lienTestflight });
+  const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu, retourGoogle, pages });
 
   serveur.listen(config.port, () => {
     journal.ecrire({ evenement: 'demarrage', detail: 'pret' });

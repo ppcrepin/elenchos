@@ -14,7 +14,8 @@ import { baseDeTest, peupler, type BaseDeTest, type Monde } from './aides.ts';
 import { ADRESSE_PUBLIQUE, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 const MARDI_15H = new Date('2026-10-20T13:00:00Z'); // mardi 20 octobre 2026, 15h à Paris
-const CLES_ETAT = ['accordAJour', 'annonces', 'defi', 'message', 'parcours', 'revelationAOuvrir', 'session', 'voies'];
+// `finDuTest` : ajouté au contrat par le travail 2-9 (« Le test se termine le … »).
+const CLES_ETAT = ['accordAJour', 'annonces', 'defi', 'finDuTest', 'message', 'parcours', 'revelationAOuvrir', 'session', 'voies'];
 const JETON_APPAREIL = 'f'.repeat(63) + 'a';
 
 describe('le serveur HTTP de l’étape 1', () => {
@@ -94,7 +95,7 @@ describe('le serveur HTTP de l’étape 1', () => {
     assert.deepEqual(Object.keys(r.json.donnees).sort(), CLES_ETAT);
     assert.deepEqual(r.json.donnees, {
       session: 'aucune', parcours: { etape: 'dehors' }, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
-      voies: { apple: true, google: false, email: false }, message: { disponible: true },
+      voies: { apple: true, google: false, email: false }, message: { disponible: true }, finDuTest: null,
     });
   });
 

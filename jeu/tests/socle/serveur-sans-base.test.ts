@@ -205,8 +205,9 @@ test('le journal connaît chaque route du contrat (vérifié aussi à la compila
     'GET /api/moi/titres', 'GET /api/moi/historique', 'POST /api/inviter/voir', 'POST /api/recu', 'GET /confidentialite'] as const) {
     assert.equal(assainir({ evenement: 'requete', route: r }).route, r, r);
   }
-  // 50 routes de `Routes` sous /api/ et /dev/, plus POST /api/recu : les 51 routes /api/ du contrat et les deux /dev/.
-  assert.equal(ROUTES.filter((r) => r.startsWith('GET /api/') || r.startsWith('POST /api/')).length, 51);
+  // 53 routes de `Routes` sous /api/, plus POST /api/recu : les 54 routes /api/ du contrat (dont les trois réglages
+  // nouveaux du travail 2-9), et les deux /dev/.
+  assert.equal(ROUTES.filter((r) => r.startsWith('GET /api/') || r.startsWith('POST /api/')).length, 54);
   assert.equal(ROUTES.filter((r) => r.includes(' /dev/')).length, 2);
   // Les routes de la version de test qui n'existent plus s'écrivent « (autre) ».
   for (const r of ['POST /api/passage', 'POST /api/cercle/voir?cercle=x', 'GET /api/cercle']) {

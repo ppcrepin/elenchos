@@ -52,6 +52,7 @@ import { bilanDefi, devinetteEntreeJuste } from '../../regles/entree.ts';
 import type { Niveau } from '../../regles/types.ts';
 import type { EnvoyeurApns } from '../apns.ts';
 import { dechiffrerReponse, empreinte, jetonAuHasard } from '../crypto.ts';
+import { estUnCercleDeDemonstration } from '../demonstration.ts';
 import { ajouterJours, dimancheDeLaSemaine, jourDeJeu, partiesParis } from '../horloge.ts';
 import { typeErreur } from '../journal.ts';
 import { typographier } from '../phrases.ts';
@@ -59,6 +60,7 @@ import { champsExacts, rien } from '../routeur.ts';
 import { lireTexte, raisonsAffichees, textesDEntree, texteNomme } from '../textes.ts';
 import { aLHeure, avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import type { DependancesRoutes } from './commun.ts';
+import { compterLaReponseDejaDonnee } from './repondre.ts';
 import type { TableDuModule } from './index.ts';
 import type { GestesVu } from './vu.ts';
 
@@ -329,7 +331,9 @@ export function creerCercles(d: DependancesRoutes): {
             const [e1, e2, e3] = await trioDEntree(c);
             const id = randomUUID();
             await c.query('INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, $3, $4, $5)', [id, nom, e1, e2, e3]);
-            await insererPlace(c, { cercle: id, joueur: ctx.session.joueur, pseudo: moi?.pseudo ?? '', createur: true });
+            const place = await insererPlace(c, { cercle: id, joueur: ctx.session.joueur, pseudo: moi?.pseudo ?? '', createur: true });
+            // Sa réponse au texte encore ouvert compte aussi pour Le Fidèle de ce cercle (règle 12 ; routes/repondre.ts).
+            await compterLaReponseDejaDonnee(c, place.membre, ctx.maintenant);
             return { id, nom };
           });
           return r === 'trois_cercles' ? { erreur: 'trois_cercles' } : { donnees: { cercle: r } };
@@ -371,6 +375,8 @@ export function creerCercles(d: DependancesRoutes): {
             liensEnvoyes: l?.liens ?? 0,
             lance: membres >= REGLES.membresMin,
             complet: membres >= REGLES.membresMax,
+            // Aucune invitation ne part d'un cercle de démonstration (CONTRAT.md, 2.16 ; travail 2-10) : l'écran le dit.
+            demonstration: await estUnCercleDeDemonstration(c, place.cercle.id),
           };
         });
         return r === null ? { erreur: 'introuvable' } : { donnees: r };
@@ -390,6 +396,9 @@ export function creerCercles(d: DependancesRoutes): {
         const r = await commeLeJoueur(d.pools.jeu, ctx, async (c): Promise<string | 'introuvable' | 'accord_perime' | 'cercle_complet'> => {
           const place = await maPlace(c, ctx.session.joueur, e.cercle);
           if (place === null) return 'introuvable';
+          // Un cercle de démonstration répond comme un cercle inconnu : aucune invitation n'en part (CONTRAT.md, 2.16 ;
+          // P-19 a ; travail 2-10).
+          if (await estUnCercleDeDemonstration(c, place.cercle.id)) return 'introuvable';
           if (e.accordVersion !== String(ACCORD_INVITANT.version)) return 'accord_perime';
           const n = (await c.query<{ n: number }>('SELECT count(*)::int AS n FROM membre WHERE cercle_id = $1', [place.cercle.id])).rows[0]?.n ?? 0;
           if (n >= REGLES.membresMax) return 'cercle_complet';

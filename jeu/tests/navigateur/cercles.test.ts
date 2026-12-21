@@ -29,7 +29,7 @@ const cercleDe = (membres: Cercle['membres'], o: Partial<Cercle> = {}): Cercle =
 });
 const inviterDe = (o: Partial<EcranInviter> = {}): EcranInviter => ({
   cercle: FAMILLE, accord: { version: '1', phrase: 'Tu envoies tes 3\u00a0réponses à la personne que tu invites. Ce lien est pour elle seule.' },
-  liensEnvoyes: 0, lance: false, complet: false, ...o,
+  liensEnvoyes: 0, lance: false, complet: false, demonstration: false, ...o,
 });
 
 /** Un serveur joué par le test : ce qu'il répond à chaque route, et ce qu'il a reçu (route et corps). */

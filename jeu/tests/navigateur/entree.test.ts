@@ -5,7 +5,8 @@
 //   provisoire rangée dans le trousseau ; la réponse et le pari envoyés ensemble ;
 // - « Non merci » n'envoie rien ; le créateur (N16), sans pari ; le joueur inscrit, réponses reprises, le jeton à sa
 //   seule première réponse, son bilan sans le portrait ;
-// - les issues du lien (N12, N13, N15) et « Un défi à la fois » ; un envoi sans réseau (N18).
+// - les issues du lien (N12, N13, 5.14, N15) et « Un défi à la fois » ; un envoi sans réseau (N18), renvoyé une fois tout
+//   seul, le choix figé (lecture de Game design, etape2-lectures-gd.md, 2-2 lectures 9 et 15).
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
 // bouton, aucun « % ») ; rien ne part ailleurs que vers le serveur ; les mots sont ceux de textes/.
 
@@ -184,7 +185,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
     }
   });
 
-  test('un envoi parti sans réseau : « Pas encore envoyé », le choix gardé ; le toucher suivant l’envoie', async () => {
+  test('un envoi parti sans réseau : « Pas encore envoyé », le choix figé ; renvoyé une fois, tout seul, au retour du réseau', async () => {
     const srv = serveur({ lien: OUVERT, coupe: true });
     const o = await ouvrirPage({ pont: lienRecu(), api: srv.repondre });
     try {
@@ -198,10 +199,18 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
       await o.page.locator('.avis-ligne', { hasText: 'Pas encore envoyé' }).waitFor();
+      assert.deepEqual(await verifierEcran(o.page), []);
       assert.equal(await o.page.locator('.opt[aria-pressed="true"]').innerText(), 'Favorable');
-      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      // Le pari reste et ne peut plus changer ; « Voir sa réponse » attend le renvoi automatique (comme Répondre, N18).
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      assert.equal(await o.page.locator('.opt[aria-pressed="true"]').innerText(), 'Favorable');
+      assert.equal(await o.page.getByRole('button', { name: 'Voir sa réponse' }).getAttribute('aria-disabled'), 'true');
+      await o.page.evaluate("window.dispatchEvent(new Event('online'))");
       await attendreEcran(o.page, 'entree_revele');
-      assert.equal(srv.corpsDe('POST /api/entree/repondre').length, 2);
+      const envois = srv.corpsDe('POST /api/entree/repondre').map((x) => x.corps);
+      assert.equal(envois.length, 2);
+      assert.deepEqual(envois[1], envois[0], 'renvoyé tel quel');
+      assert.deepEqual((envois[0] as { pari: number }).pari, 4);
     } finally {
       await o.fermer();
     }
@@ -280,6 +289,9 @@ describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () =
   const cas: [string, LienOuvert, string, string[], boolean][] = [
     ['échu, avec l’invitant', { etat: 'expire', invitant: 'Thomas' }, 'lien_mort',
       ['Ce lien ne marche plus', 'Une invitation ne sert qu’une fois, pendant 7 jours. Demandes-en une nouvelle à Thomas.', 'Tu as déjà un compte ?'], true],
+    ['déjà servi, avec l’invitant (5.14)', { etat: 'deja_servi', invitant: 'Thomas' }, 'lien_servi',
+      ['Ce lien a déjà servi', 'Chaque invitation ne sert qu’une fois. Demande à Thomas de t’en envoyer une nouvelle.',
+        'Tu as déjà un compte ? Connecte-toi pour retrouver ton cercle.'], true],
     ['déjà servi, un lien de créateur', { etat: 'deja_servi', invitant: null }, 'lien_mort',
       ['Ce lien ne sert qu’une fois, pendant 7 jours. Demandes-en un nouveau à la personne qui te l’a envoyé.'], true],
     ['illisible', { etat: 'inconnu' }, 'lien_illisible', ['Ce lien ne marche pas', 'Il est peut-être incomplet.'], true],
@@ -299,6 +311,8 @@ describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () =
         const tout = await texte(o.page);
         for (const mot of mots) assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
         assert.ok(!tout.includes(m('quitte d’abord')), 'pas de « Quitter » avant l’étape 3');
+        // « Ce lien a déjà servi » seulement quand c'est vrai (5.14) ; un lien échu, ou de créateur, dit N13.
+        if (ecran === 'lien_mort') assert.ok(!tout.includes(m('déjà servi')), tout);
         if (connexion) assert.equal(await o.page.getByRole('button', { name: 'Me connecter' }).isVisible(), true);
         else {
           await o.page.getByRole('button', { name: 'Continuer' }).click();

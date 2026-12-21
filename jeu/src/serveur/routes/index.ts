@@ -59,6 +59,7 @@ export const ROUTES_PAR_MODULE = {
   'GET /api/moi': 'moi', 'GET /api/moi/titres': 'moi', 'GET /api/moi/historique': 'moi',
   'GET /api/reglages': 'reglages', 'POST /api/message': 'reglages', 'GET /api/droits': 'reglages',
   'POST /api/tout-effacer': 'reglages', 'POST /api/deconnexion': 'reglages',
+  'POST /api/reglages/pseudo': 'reglages', 'POST /api/reglages/mesures': 'reglages', 'GET /api/reglages/donnees': 'reglages',
   'POST /api/abonnement': 'message',
   'POST /api/compteur': 'web',
   'POST /dev/connexion': 'dev', 'POST /dev/horloge': 'dev',

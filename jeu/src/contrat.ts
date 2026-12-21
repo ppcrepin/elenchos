@@ -272,6 +272,12 @@ export type Etat = {
   readonly voies: Voies;
   /** Faux si le message de 18h est coupé faute de clé chez l'hébergeur : le bloc N10 n'apparaît pas. */
   readonly message: { readonly disponible: boolean };
+  /** « mercredi 31 mars » : le dernier jour du test, écrit par le serveur, pendant la dernière semaine du test et tant
+   *  que l'écran « Le test se termine le … » n'a pas été vu (`POST /api/vu`, objet `fin_du_test`) ; null sinon, et
+   *  toujours pour un joueur provisoire (ajout du travail 2-9 ; CONTRAT.md, partie 9, point 11). Le serveur l'envoie
+   *  toujours ; le champ est facultatif dans le type parce qu'il enrichit le contrat : une application qui ne le connaît
+   *  pas l'ignore (absent vaut null), et le numéro minimal de fabrication ne monte pas (CONTRAT.md, 1.7). */
+  readonly finDuTest?: string | null;
 };
 
 // ============================================================================================================
@@ -488,6 +494,10 @@ export type EcranInviter = {
   readonly lance: boolean;
   /** Vrai à dix membres : plus d'« Inviter » (règle 1, N15). */
   readonly complet: boolean;
+  /** Vrai pour un cercle de démonstration (le relecteur d'Apple, CONTRAT.md, 2.16) : aucune invitation n'en part
+   *  (`POST /api/inviter` y répond `introuvable`), et l'écran le dit au lieu d'« Envoyer une invitation » (ajout du
+   *  travail 2-10). */
+  readonly demonstration: boolean;
 };
 
 export type LienCree = {
@@ -910,6 +920,21 @@ export type Reglages = {
   /** Le message de 18h, de notre côté : coupé ici, il ne part plus vers aucun de ses appareils (D-029). L'accord
    *  d'iOS, lui, se lit dans le téléphone. */
   readonly message: { readonly actif: boolean };
+  /** Faux si le joueur a refusé qu'on compte ses gestes (D-066, point 3) : l'interrupteur « Compter mes gestes dans
+   *  les totaux » (ajout du travail 2-9). */
+  readonly mesures: { readonly compter: boolean };
+  /** « 31 mars 2027 » : le dernier jour du test, écrit par le serveur (« Tout est effacé à la fin du test, le … ») ;
+   *  null sans le réglage FIN_DU_TEST, en local (ajout du travail 2-9). */
+  readonly finDuTest: string | null;
+};
+
+/** `GET /api/reglages/donnees` (« Emporter mes données », RGPD art. 15 et 20 ; P-36) : le fichier fait par le serveur,
+ *  sous la seule session du joueur. `contenu` est le texte du fichier (JSON lisible, en français), que l'application
+ *  passe tel quel à la feuille de partage d'iOS ; jamais les réponses des autres (ajout du travail 2-9). */
+export type FichierDonnees = {
+  /** « elenchos-mes-donnees-2026-12-20.json » */
+  readonly nom: string;
+  readonly contenu: string;
 };
 
 /** Les blancs de « Qui, durée, droits » (N6), réglés par le porteur chez l'hébergeur, jamais écrits dans le dépôt. */
@@ -1015,8 +1040,9 @@ export type SorteCompteurServeur = (typeof SORTES_COMPTEUR_SERVEUR)[number];
 
 /** Ce qu'on marque comme vu, sans heure. `revelation` (première ouverture) déclenche aussi les compteurs du jour
  *  `revelation_ouverte` et `revelation_ouverte_le_soir` (D-066, point 4). `arrivee` et `cercle_lance` portent le cercle
- *  concerné, et s'effacent au départ de ce cercle ; les autres, `cercle: null`. */
-export const OBJETS_VU = ['revelation', 'arrivee', 'cercle_lance', 'annonces', 'barre_pleine'] as const;
+ *  concerné, et s'effacent au départ de ce cercle ; les autres, `cercle: null`. `fin_du_test` : l'écran « Le test se
+ *  termine le … », vu une fois (ajout du travail 2-9 ; migration 0010). */
+export const OBJETS_VU = ['revelation', 'arrivee', 'cercle_lance', 'annonces', 'barre_pleine', 'fin_du_test'] as const;
 export type ObjetVu = (typeof OBJETS_VU)[number];
 
 /** `POST /api/duree-raison` : la durée de l'écran de la raison (2.4), en secondes entières, plafonnée à 600. Rangée
@@ -1135,6 +1161,12 @@ export type Routes = {
   /** Accepté en session provisoire (« Effacer mes réponses », 1.8) ; `voie` est null pour un joueur provisoire. */
   'POST /api/tout-effacer': Route<EnvoiToutEffacer, ToutEfface, AvecSession>;
   'POST /api/deconnexion': Route<null, { readonly deconnecte: true }, never>;
+  // Les trois réglages nouveaux de l'étape 2 (travail 2-9 ; CONTRAT.md, 2.12 et partie 9, point 11) : changer de pseudo
+  // (P-03 a, E7 : il vaut pour tous ses cercles) ; poser ou retirer le refus des mesures (D-066, point 3) ; emporter ses
+  // données (P-36). Un compte seulement : un joueur provisoire reçoit `etape_incorrecte`.
+  'POST /api/reglages/pseudo': Route<{ readonly pseudo: string }, { readonly pseudo: string }, AvecSession | 'pseudo_pris' | 'pseudo_invalide' | 'etape_incorrecte'>;
+  'POST /api/reglages/mesures': Route<{ readonly compter: boolean }, { readonly compter: boolean }, AvecSession | 'etape_incorrecte'>;
+  'GET /api/reglages/donnees': Route<null, FichierDonnees, AvecSession | 'etape_incorrecte'>;
   // Le message de 18h, les mesures
   'POST /api/abonnement': Route<EnvoiAbonnement, { readonly abonne: true }, AvecSession | 'abonnement_invalide' | 'indisponible'>;
   'POST /api/geste': Route<{ readonly geste: Geste }, { readonly note: true }, AvecSession>;

@@ -7,6 +7,7 @@
 //   annonces            cercles.ts (2-4)    les annonces d'arrivée (1.10)
 //   revelationAOuvrir   revelation.ts (2-7) la première ouverture après 18h (E3)
 //   premierCercle       moi.ts (2-14)       faux quand le joueur a quitté tous ses cercles
+//   finDuTest           reglages.ts (2-9)   la dernière semaine du test, tant que l'écran n'est pas vu (ajout de 2-9)
 // Une lecture : sa transaction est en lecture seule (transaction.ts). Seule la prolongation de la session s'écrit, à
 // part, au plus une fois par jour (sessions.ts ; CONTRAT.md, 1.5).
 
@@ -25,6 +26,7 @@ export type PartiesEtat = {
   annonces(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<readonly AnnonceArrivee[]>;
   revelationAOuvrir(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<boolean>;
   premierCercle(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<boolean>;
+  finDuTest(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<string | null>;
 };
 
 /** Le joueur a-t-il accepté la dernière carte qui demande un nouvel accord (P-34) ? Même règle que la base
@@ -47,7 +49,8 @@ export function creerEtat(d: DependancesRoutes, parties: PartiesEtat): { table: 
         };
         if (ctx.session === null) {
           const dehors: Etat = {
-            session: 'aucune', parcours: { etape: 'dehors' }, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null, ...communs,
+            session: 'aucune', parcours: { etape: 'dehors' }, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
+            finDuTest: null, ...communs,
           };
           return { donnees: dehors };
         }
@@ -58,7 +61,7 @@ export function creerEtat(d: DependancesRoutes, parties: PartiesEtat): { table: 
           if (s.etat === 'provisoire') {
             return {
               session: 'provisoire', parcours: await parties.parcoursProvisoire(c, c0), accordAJour: accord,
-              revelationAOuvrir: false, annonces: [], defi: null, ...communs,
+              revelationAOuvrir: false, annonces: [], defi: null, finDuTest: null, ...communs,
             };
           }
           const n = (await c.query<{ n: number }>('SELECT count(*)::int AS n FROM membre WHERE joueur_id = $1', [s.joueur])).rows[0]?.n ?? 0;
@@ -68,6 +71,7 @@ export function creerEtat(d: DependancesRoutes, parties: PartiesEtat): { table: 
             revelationAOuvrir: n > 0 ? await parties.revelationAOuvrir(c, c0) : false,
             annonces: n > 0 ? await parties.annonces(c, c0) : [],
             defi: await parties.defi(c, c0),
+            finDuTest: await parties.finDuTest(c, c0),
             ...communs,
           };
         });

@@ -351,13 +351,13 @@ async function validerLeCode(vue, g) {
 }
 
 /** « Effacer » (mots-etape2.md, partie 18) : `POST /api/tout-effacer`, accepté en session provisoire (CONTRAT.md, 2.12 ;
- *  route du travail 2-9). Le jeton du trousseau part ensuite. @param {Gestes} g */
+ *  route du travail 2-9). Le jeton part ensuite, du trousseau et de la mémoire (`oublierJeton`, 2-9). @param {Gestes} g */
 async function effacerMesReponses(g) {
   await geste(g, async () => {
     const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
     if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
     if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); return; }
-    await natif.effacerJeton().catch(() => {});
+    await g.oublierJeton();
     aller('efface');
   });
 }

@@ -96,9 +96,10 @@ describe('le cadre du jeu : les trois onglets', () => {
         const onglets = o.page.getByRole('navigation').getByRole('button');
         assert.deepEqual(await onglets.allInnerTexts(), ['Aujourd’hui', 'Le Cercle', 'Moi']);
         assert.equal(await o.page.locator('[aria-current="page"]').innerText(), 'Aujourd’hui');
-        // Le serveur ne sert pas encore Aujourd'hui (introuvable) : l'écran provisoire, avec le bloc du message.
+        // Le serveur ne sert pas encore Aujourd'hui (introuvable) : l'écran provisoire, sans le bloc du message, dont
+        // l'exception (D-068) a pris fin avec le travail 2-9 : N10 ne vient qu'au compte à rebours (D-005, condition 1).
         assert.ok(o.demandes.includes('GET /api/aujourdhui'));
-        assert.equal(await o.page.getByRole('button', { name: 'Recevoir le message de 18h' }).isVisible(), true);
+        assert.equal(await o.page.getByRole('button', { name: 'Recevoir le message de 18h' }).count(), 0);
         assert.deepEqual(await verifierEcran(o.page), []);
         await o.page.getByRole('button', { name: 'Le Cercle' }).click();
         await attendreEcran(o.page, 'cercle');

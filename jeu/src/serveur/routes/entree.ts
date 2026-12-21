@@ -48,7 +48,8 @@ import { champsExacts, rien } from '../routeur.ts';
 import { finDuTest, ouvrirSession } from '../sessions.ts';
 import { lireTexte, lireTextes, raisonDeRang, raisonsAffichees, texteARepondre, texteMoteur, type TexteGarde } from '../textes.ts';
 import { aLHeure, avecSession, commeJoueurDesigne, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
-import { trioDEntree } from './cercles.ts';
+import { DEMONSTRATION_POUR_UN_COMPTE, INVITANT_AVANT_LA_NAISSANCE, naitreCercleDeDemonstration } from '../demonstration.ts';
+import { ACCORD_INVITANT, trioDEntree } from './cercles.ts';
 import type { DependancesRoutes } from './commun.ts';
 import { accordAJour } from './etat.ts';
 import type { TableDuModule } from './index.ts';
@@ -131,10 +132,12 @@ async function declarerLeLien(c: pg.ClientBase, h: string): Promise<void> {
 }
 
 type EtatLien = 'inconnu' | 'a_moi' | 'servi' | 'expire' | 'deja_membre' | 'complet' | 'ouvert';
+/** La sorte d'un lien ; « relecture » : le lien de relecture d'Apple (travail 2-10, migration 0009). */
+type SorteLien = 'createur' | 'invite' | 'relecture';
 
-/** L'état d'un lien (migration 0007, `cloison_etat_lien`). */
-async function etatDuLien(c: pg.ClientBase, h: string): Promise<{ etat: EtatLien; sorte: 'createur' | 'invite' | null; invitant: string | null; cercle: string | null }> {
-  const l = (await c.query<{ etat: EtatLien; sorte: 'createur' | 'invite' | null; invitant: string | null; cercle: string | null }>(
+/** L'état d'un lien (migration 0007, `cloison_etat_lien` ; le lien de relecture, migration 0009). */
+async function etatDuLien(c: pg.ClientBase, h: string): Promise<{ etat: EtatLien; sorte: SorteLien | null; invitant: string | null; cercle: string | null }> {
+  const l = (await c.query<{ etat: EtatLien; sorte: SorteLien | null; invitant: string | null; cercle: string | null }>(
     'SELECT etat, sorte, invitant, cercle FROM cloison_etat_lien($1)', [h])).rows[0];
   if (!l) throw new Error('état du lien illisible');
   return l;
@@ -145,6 +148,9 @@ type Defi = {
   readonly empreinte: string;
   readonly invitation: string;
   readonly sorte: 'createur' | 'invite';
+  /** Un lien de relecture (travail 2-10) : pas encore de cercle ; sa première réponse en fait naître un, avec un lien
+   *  ordinaire déjà lié au joueur (demonstration.ts). Il se joue comme une invitation. */
+  readonly relecture: boolean;
   readonly cercle: string | null;
   readonly invitant: Visage | null;
   readonly invitantJoueur: string | null;
@@ -156,7 +162,7 @@ type Defi = {
 /** Le lien d'empreinte `h`, lisible dans la transaction (déclaré, ou lié au joueur). */
 async function lireLeLien(c: pg.ClientBase, h: string): Promise<Defi | null> {
   const l = (await c.query<{
-    id: string; sorte: 'createur' | 'invite'; cercle: string | null; lie: boolean; score: number | null;
+    id: string; sorte: SorteLien; cercle: string | null; lie: boolean; score: number | null;
     e1: string | null; e2: string | null; e3: string | null; membre: string | null; rond: string | null; joueur: string | null; pseudo: string | null;
   }>(
     `SELECT i.id, i.sorte, i.cercle_id AS cercle, (i.lie_le IS NOT NULL) AS lie, i.score_entree AS score,
@@ -167,6 +173,14 @@ async function lireLeLien(c: pg.ClientBase, h: string): Promise<Defi | null> {
        LEFT JOIN joueur j ON j.id = m.joueur_id
       WHERE i.empreinte_jeton = $1`, [h])).rows[0];
   if (!l) return null;
+  // Le lien de relecture (travail 2-10) : le défi d'un invité, sur le trio commun (D-065, point 2), face à l'invitant
+  // que la naissance du cercle fera exister, à la première réponse (demonstration.ts).
+  if (l.sorte === 'relecture') {
+    return {
+      empreinte: h, invitation: l.id, sorte: 'invite', relecture: true, cercle: null, invitant: INVITANT_AVANT_LA_NAISSANCE,
+      invitantJoueur: null, lie: false, score: null, textes: await trioDEntree(c),
+    };
+  }
   let textes: readonly [IdTexte, IdTexte, IdTexte];
   if (l.sorte === 'createur') textes = await trioDEntree(c);
   else {
@@ -177,7 +191,7 @@ async function lireLeLien(c: pg.ClientBase, h: string): Promise<Defi | null> {
     ? { id: l.membre, pseudo: l.pseudo ?? '', rond: l.rond } : null;
   if (l.sorte === 'invite' && invitant === null) return null;
   return {
-    empreinte: h, invitation: l.id, sorte: l.sorte, cercle: l.cercle, invitant, invitantJoueur: l.joueur, lie: l.lie,
+    empreinte: h, invitation: l.id, sorte: l.sorte, relecture: false, cercle: l.cercle, invitant, invitantJoueur: l.joueur, lie: l.lie,
     score: l.score, textes,
   };
 }
@@ -364,6 +378,9 @@ export function creerEntree(d: DependancesRoutes): {
             }
             default: break;
           }
+          // Un compte qui ouvre le lien de relecture : l'arbitrage B (le porteur dans un cercle de démonstration) n'est pas
+          // ratifié ; le lien ne lui ouvre rien (travail 2-10 ; demonstration.ts).
+          if (l.sorte === 'relecture' && inscrit !== null && !DEMONSTRATION_POUR_UN_COMPTE) return { etat: 'inconnu' };
           if (inscrit !== null && (await sesCercles(c, inscrit)) >= 3) return { etat: 'trois_cercles' };
           if (l.etat === 'complet') return { etat: 'complet', invitant: l.invitant ?? '' };
           const defi = await lireLeLien(c, h);
@@ -575,7 +592,22 @@ export function creerEntree(d: DependancesRoutes): {
             }
 
             // 2. Les écritures : la liaison du lien à la première réponse (P-29), la réponse, où en est le défi.
-            if (!defi.lie) {
+            if (!defi.lie && defi.relecture) {
+              // Le lien de relecture ne se lie jamais : cette première réponse fait naître un cercle de démonstration neuf,
+              // et un lien ordinaire de ce cercle, déjà lié à ce joueur ; le défi continue sur lui (travail 2-10 ;
+              // demonstration.ts ; P-19 a). Le joueur provisoire n'a plus besoin de son défi en cours.
+              const neuf = await naitreCercleDeDemonstration(c, {
+                relecture: defi.empreinte, cle: cleReponses(), maintenant: ctx.maintenant, entree: defi.textes, accordInvitant: ACCORD_INVITANT.version,
+              });
+              if (neuf === null) {
+                // Un renvoi arrivé pendant la première réponse : le cercle est né par elle, le lien neuf est à ce joueur.
+                const ne = (await c.query('SELECT 1 FROM invitation WHERE invite_joueur_id = $1', [joueur])).rowCount === 1;
+                return refuser(ne ? 'deja_repondu' : 'lien_expire');
+              }
+              defi = await lireLeLien(c, neuf);
+              if (defi === null) throw new Error('cercle de démonstration illisible');
+              await finirLeDefi(c, joueur);
+            } else if (!defi.lie) {
               const refus = await lier(c, joueur, defi.empreinte);
               if (refus !== null) return refuser(refus);
               // Le joueur provisoire n'a plus besoin de son défi en cours : le lien est à lui. Le compte en garde un,

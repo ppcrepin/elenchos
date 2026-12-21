@@ -11,7 +11,9 @@
 //   revelation                                                             ecrans/revelation.js (2-7), qui tient aussi
 //                                                                          l'écran du jeu, sur l'onglet, le temps d'une
 //                                                                          révélation rouverte ou d'une fiche (ajout de 2-7)
-//   l'onglet Moi (et les Réglages)                                         ecrans/moi.js (étape 3 ; 2-9)
+//   l'onglet Moi (et les Réglages)                                         ecrans/moi.js (étape 3), qui passe à
+//                                                                          l'étape 2 la main à ecrans/reglages.js (2-9)
+//   fin_du_test (« Le test se termine le … »)                              ecrans/reglages.js (2-9)
 // Les écrans du compte (1.8, 1.9, Rejoindre) sont des suites de fin_entree et de l'accueil : ecrans/compte.js (2-3), à
 // créer par 2-3.
 
@@ -19,7 +21,8 @@ import { bandeauReseau } from './composants.js';
 import { chargerAujourdhui, ongletAujourdhui } from './ecrans/aujourdhui.js';
 import { annonce, chargerCercle, nommerCercle, ongletCercle } from './ecrans/cercles.js';
 import { carte, entree, finEntree, lien } from './ecrans/entree.js';
-import { ongletMoi } from './ecrans/moi.js';
+import { chargerMoi, ongletMoi } from './ecrans/moi.js';
+import { finDuTest } from './ecrans/reglages.js';
 import { revelation, revelationPrendLaMain } from './ecrans/revelation.js';
 import { accueil, appareil, chargement, horsLigne, injoignable, miseAJour } from './ecrans/socle.js';
 import { barreOnglets } from './onglets.js';
@@ -46,6 +49,7 @@ const jeu = {
     const c = vue.affichage.choix;
     if (c.ecran === 'jeu' && c.onglet === 'aujourdhui') await chargerAujourdhui(vue, g);
     if (c.ecran === 'jeu' && c.onglet === 'cercle') await chargerCercle(vue, g);
+    if (c.ecran === 'jeu' && c.onglet === 'moi') await chargerMoi(vue, g);
   },
 };
 
@@ -55,6 +59,7 @@ export const ECRANS = Object.freeze({
   lien, carte, entree, fin_entree: finEntree,
   nommer_cercle: nommerCercle, annonce,
   revelation,
+  fin_du_test: finDuTest,
   jeu,
 });
 

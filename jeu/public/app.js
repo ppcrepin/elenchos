@@ -251,9 +251,18 @@ function oublierLien() {
 /** Ranger le jeton d'une session neuve (la session provisoire du défi, travail 2-2 ; ou un compte) dans le trousseau. */
 const rangerJeton = (/** @type {string} */ jeton) => client.changerJeton(jeton);
 
+/** Oublier la session (après « Tout effacer » ou la déconnexion, travail 2-9) : le jeton part de la mémoire et du
+ *  trousseau, et l'abonnement de cet appareil sera renvoyé à la prochaine connexion. */
+async function oublierJeton() {
+  await client.oublierJeton();
+  memoire.abonnementEnvoye = false;
+  vue.message.abonne = false;
+}
+
 /** @type {Gestes} */
 const gestes = {
   actualiser, rendre, appeler: client.appeler, choisirOnglet, connexionApple, recevoirMessage, messageErreur, oublierLien, rangerJeton,
+  oublierJeton,
 };
 
 // ---------------------------------------------------------------------------------------------------------------

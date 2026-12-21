@@ -37,6 +37,7 @@
  *   messageErreur: (code: import('../../src/contrat.ts').CodeErreur) => string,
  *   oublierLien: () => void,
  *   rangerJeton: (jeton: string) => Promise<void>,
+ *   oublierJeton: () => Promise<void>,
  * }} Gestes
  */
 

@@ -15,7 +15,8 @@
 //
 // Ce que ce module garde, dans la mémoire du script seulement, le temps du défi (P-11) : le jeton du lien en cours
 // d'ouverture (jusqu'à l'accord, ou jusqu'au bout du défi d'un joueur inscrit), ce que le serveur en a dit, le texte à
-// l'écran, la position, la raison et le pari choisis mais pas encore envoyés, la dernière révélation, le bilan.
+// l'écran, la position, la raison et le pari choisis mais pas encore envoyés, un envoi parti sans réponse (N18, renvoyé
+// une fois tout seul), la dernière révélation, le bilan.
 //
 // Ce que d'autres écrans prennent ici : `ouvrirLeDefi(g)`, pour la ligne « Défi de {pseudo} à finir › » d'Aujourd'hui
 // (2-3), qui reprend le défi d'un joueur inscrit ; `oublierLeDefi()`, quand le compte est créé ou le cercle rejoint.
@@ -57,6 +58,11 @@ const { commun: C, entree: E } = TEXTES;
  *   `jeton` : le jeton du lien, à envoyer avec la première réponse d'un joueur inscrit, null ensuite.
  */
 /** Une issue du lien qui n'ouvre pas de défi (N12, N13, N15, 5.14). @typedef {Exclude<LienOuvert, { etat: 'ouvert' } | { etat: 'entree_en_cours' }>} Issue */
+/** La réponse et le pari tels qu'ils sont partis (`POST /api/entree/repondre`). @typedef {{ texte: string, reponse: { position: Position, raison: ChoixRaison } | null, pari: Position | null, jeton: string | null }} EnvoiDuDefi */
+
+/** Un envoi du défi qui n'est pas parti est renvoyé une fois, au retour du réseau, ou au bout de ce délai (N18), comme
+ *  sur Répondre et Deviner (lecture de Game design, etape2-lectures-gd.md, 2-2 lecture 15). */
+const RENVOI_MS = 15_000;
 /** @typedef {'texte' | 'carte' | 'refus' | 'raison' | 'pari' | 'revele' | 'bilan' | 'suite'} Etape */
 
 const memoire = {
@@ -92,13 +98,16 @@ const memoire = {
   avis: null,
   /** Un geste de ce module est en cours : ses boutons attendent. */
   occupe: false,
+  /** Un envoi parti sans réponse (N18) : le choix est figé, et il est renvoyé une fois, tel quel ; le serveur ne compte
+   *  jamais deux fois. @type {null | { envoi: EnvoiDuDefi, renvoye: boolean }} */
+  enAttente: null,
 };
 
 /** Tout oublier : un nouveau lien, un défi fini (le compte créé, le cercle rejoint : 2-3), un refus. */
 export function oublierLeDefi() {
   Object.assign(memoire, {
     jeton: null, etatLien: 'a_charger', issue: null, texte: null, etape: 'texte', carte: null, droits: false, accordFait: false,
-    position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false,
+    position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null,
   });
 }
 
@@ -181,7 +190,7 @@ async function chargerLeTexte(vue, g) {
     mode: x.mode, invitant: x.invitant, rang: x.rang, texte: x.texte, reprise: x.reprise, inscrit: vue.etat?.session === 'compte',
     depuisLien: false, jeton: meme ? memoire.texte?.jeton ?? null : null,
   };
-  if (!meme) Object.assign(memoire, { position: null, raison: null, pari: null, revele: null });
+  if (!meme) Object.assign(memoire, { position: null, raison: null, pari: null, revele: null, enAttente: null });
   memoire.etape = 'texte';
 }
 
@@ -252,19 +261,32 @@ function montrerLienMort(code) {
   focaliserTitre();
 }
 
-/** La réponse et le pari, ensemble (1.5, ou 1.4 pour le créateur) : `POST /api/entree/repondre`, puis 1.6.
- *  @param {Vue} vue @param {Gestes} g */
-async function envoyer(vue, g) {
+/** La réponse et le pari, ensemble (1.5, ou 1.4 pour le créateur) : `POST /api/entree/repondre`, puis 1.6. Sans réponse
+ *  du serveur (N18) : « Pas encore envoyé », le choix figé, puis un renvoi automatique, une fois (`attendreLeReseau`) ;
+ *  s'il échoue aussi, le bouton se touche de nouveau. @param {Vue} vue @param {Gestes} g @param {boolean} [renvoi] */
+async function envoyer(vue, g, renvoi = false) {
   await geste(g, async () => {
     const x = memoire.texte;
     if (x === null) return;
-    const reponse = x.reprise !== null ? null
-      : memoire.position !== null && memoire.raison !== null ? { position: memoire.position, raison: memoire.raison } : undefined;
-    if (reponse === undefined) return;
-    const pari = x.mode === 'invite' ? memoire.pari : null;
-    if (x.mode === 'invite' && pari === null) return;
-    const r = await g.appeler('POST /api/entree/repondre', { texte: x.texte.id, reponse, pari, jeton: x.jeton });
-    if (!r.joint) { memoire.avis = C.reseau.pasEnvoye; return; }
+    /** @type {EnvoiDuDefi} */
+    let envoi;
+    if (memoire.enAttente !== null) envoi = memoire.enAttente.envoi;
+    else {
+      const reponse = x.reprise !== null ? null
+        : memoire.position !== null && memoire.raison !== null ? { position: memoire.position, raison: memoire.raison } : undefined;
+      if (reponse === undefined) return;
+      const pari = x.mode === 'invite' ? memoire.pari : null;
+      if (x.mode === 'invite' && pari === null) return;
+      envoi = { texte: x.texte.id, reponse, pari, jeton: x.jeton };
+    }
+    const r = await g.appeler('POST /api/entree/repondre', envoi);
+    if (!r.joint) {
+      memoire.enAttente = { envoi, renvoye: renvoi };
+      memoire.avis = C.reseau.pasEnvoye;
+      if (!renvoi) attendreLeReseau(vue, g);
+      return;
+    }
+    memoire.enAttente = null;
     if (r.reponse.ok) {
       x.jeton = null;
       memoire.revele = r.reponse.donnees;
@@ -280,13 +302,32 @@ async function envoyer(vue, g) {
   });
 }
 
+/** Le renvoi, une fois : au retour du réseau, ou au bout de `RENVOI_MS` si le téléphone croit en avoir (le serveur ne
+ *  répondait pas). Si un autre geste occupe le module à ce moment, le renvoi n'a pas lieu, et le bouton se touche de
+ *  nouveau. @param {Vue} vue @param {Gestes} g */
+function attendreLeReseau(vue, g) {
+  let fait = false;
+  const relancer = () => {
+    if (fait) return;
+    fait = true;
+    window.removeEventListener('online', relancer);
+    clearTimeout(minuterie);
+    const x = memoire.enAttente;
+    if (x === null || x.renvoye || memoire.texte?.texte.id !== x.envoi.texte) return;
+    if (memoire.occupe) { x.renvoye = true; g.rendre(); return; }
+    void envoyer(vue, g, true);
+  };
+  window.addEventListener('online', relancer);
+  const minuterie = setTimeout(relancer, RENVOI_MS);
+}
+
 /** Après 1.6 : le texte suivant, ou, après le troisième, le bilan (puis l'état relu : `entree_finie` pour un joueur
  *  provisoire). @param {Vue} vue @param {Gestes} g */
 async function apresRevele(vue, g) {
   await geste(g, async () => {
     const rang = memoire.revele?.rang ?? 1;
     memoire.revele = null;
-    Object.assign(memoire, { position: null, raison: null, pari: null });
+    Object.assign(memoire, { position: null, raison: null, pari: null, enAttente: null });
     if (rang < 3) { await chargerLeTexte(vue, g); focaliserTitre(); return; }
     await chargerLeBilan(vue, g);
     focaliserTitre();
@@ -402,14 +443,17 @@ function dessinerRefus(vue, g) {
 function dessinerRaison(vue, g, x) {
   const position = memoire.position;
   const occupe = vue.occupe || memoire.occupe;
+  // Un envoi du créateur parti sans réponse : le choix est figé, et « Valider » attend le renvoi automatique (N18).
+  const fige = memoire.enAttente !== null;
+  const attend = fige && !memoire.enAttente?.renvoye;
   return ecran({
     nom: 'entree_raison',
     corps: [
-      retour(E.changerPosition, () => { memoire.raison = null; aller('texte'); g.rendre(); }),
+      fige ? null : retour(E.changerPosition, () => { memoire.raison = null; aller('texte'); g.rendre(); }),
       ...enteteDuDefi(x).slice(0, 1),
       small(remplir(E.rappelAvis, { titre: x.texte.titre, position: t(position === null ? '' : nomPosition(position)) })),
       h('h2', { classe: 'q', tabindex: -1 }, t(E.quaPese)),
-      raisons(x.texte.raisons, memoire.raison, (r) => { if (!occupe) { memoire.raison = r; g.rendre(); } }),
+      raisons(x.texte.raisons, memoire.raison, (r) => { if (!occupe && !fige) { memoire.raison = r; g.rendre(); } }),
       small(t(E.definitive)),
     ],
     bas: [
@@ -418,7 +462,7 @@ function dessinerRaison(vue, g, x) {
         if (x.mode === 'createur') { void envoyer(vue, g); return; }
         aller('pari');
         g.rendre();
-      }, { inactif: memoire.raison === null || occupe }),
+      }, { inactif: memoire.raison === null || occupe || attend }),
       avis(memoire.avis),
     ],
   });
@@ -429,6 +473,9 @@ function dessinerRaison(vue, g, x) {
 function dessinerPari(vue, g, x) {
   const invitant = x.invitant;
   const occupe = vue.occupe || memoire.occupe;
+  // Un envoi parti sans réponse : le pari est figé, et « Voir sa réponse » attend le renvoi automatique (N18).
+  const fige = memoire.enAttente !== null;
+  const attend = fige && !memoire.enAttente?.renvoye;
   return ecran({
     nom: 'entree_pari',
     corps: [
@@ -436,10 +483,10 @@ function dessinerPari(vue, g, x) {
       invitant === null ? null : visages([visage(invitant, { taille: 'L' })]),
       h('h1', { classe: 'big', tabindex: -1 }, remplir(E.etLui, { pseudo: invitant?.pseudo ?? '' })),
       small(x.texte.titre),
-      positions(memoire.pari, (pos) => { if (!occupe) { memoire.pari = pos; g.rendre(); } }),
+      positions(memoire.pari, (pos) => { if (!occupe && !fige) { memoire.pari = pos; g.rendre(); } }),
     ],
     bas: [
-      btn1(E.voirSaReponse, () => void envoyer(vue, g), { inactif: memoire.pari === null || occupe }),
+      btn1(E.voirSaReponse, () => void envoyer(vue, g), { inactif: memoire.pari === null || occupe || attend }),
       avis(memoire.avis),
     ],
   });
@@ -531,12 +578,13 @@ function attente(nom) {
 // Les issues du lien (N12, N13, N15, 5.14)
 
 /** Le bouton d'une issue : « Me connecter » sans session (N13, 5.14), sinon « Continuer » ; le lien est rendu à
- *  l'application, qui relit l'état. @param {Vue} vue @param {Gestes} g @param {boolean} connexion */
-function sortie(vue, g, connexion) {
+ *  l'application, qui relit l'état. `petite` : la ligne au-dessus de « Me connecter » (celle de N13, ou celle de 5.14).
+ *  @param {Vue} vue @param {Gestes} g @param {boolean} connexion @param {string} [petite] */
+function sortie(vue, g, connexion, petite = E.lienMort.dejaUnCompte) {
   const sansSession = vue.etat === null || vue.etat.session === 'aucune';
   if (connexion && sansSession) {
     // « Me connecter » : la feuille d'Apple, ou « Retrouver ton compte » s'il y a d'autres voies (2-3, ecrans/compte.js).
-    return [small(t(E.lienMort.dejaUnCompte)), btn1(E.lienMort.meConnecter, () => { oublierLeDefi(); g.oublierLien(); meConnecter(vue, g); },
+    return [small(t(petite)), btn1(E.lienMort.meConnecter, () => { oublierLeDefi(); g.oublierLien(); meConnecter(vue, g); },
       { inactif: vue.occupe })];
   }
   return btn1(C.boutons.continuer, () => { oublierLeDefi(); g.oublierLien(); void g.actualiser(); }, { inactif: vue.occupe });
@@ -544,15 +592,20 @@ function sortie(vue, g, connexion) {
 
 /** @param {Vue} vue @param {Gestes} g @param {Issue | { etat: 'createur_inscrit' }} i */
 function dessinerIssue(vue, g, i) {
-  /** @param {string} nom @param {string} titre @param {HTMLElement[]} corps @param {boolean} connexion */
-  const page = (nom, titre, corps, connexion) => ecran({
-    nom, seul: true, corps: [h('h1', { classe: 'ttl', tabindex: -1 }, titre), ...corps, avis(vue.avis)], bas: sortie(vue, g, connexion),
+  /** @param {string} nom @param {string} titre @param {HTMLElement[]} corps @param {boolean} connexion @param {string} [petite] */
+  const page = (nom, titre, corps, connexion, petite) => ecran({
+    nom, seul: true, corps: [h('h1', { classe: 'ttl', tabindex: -1 }, titre), ...corps, avis(vue.avis)], bas: sortie(vue, g, connexion, petite),
   });
+  /** N13 : un lien échu, ou un lien de créateur échu ou servi. @param {string | null} invitant */
+  const lienMort = (invitant) => page('lien_mort', t(E.lienMort.titre),
+    [p(invitant === null ? t(E.lienMort.texteSansInvitant) : remplir(E.lienMort.texte, { pseudo: invitant }))], true);
   switch (i.etat) {
     case 'expire':
+      return lienMort(i.invitant);
     case 'deja_servi':
-      return page('lien_mort', t(E.lienMort.titre),
-        [p(i.invitant === null ? t(E.lienMort.texteSansInvitant) : remplir(E.lienMort.texte, { pseudo: i.invitant }))], true);
+      // 5.14 : une invitation qui a déjà servi. Un lien de créateur (sans invitant) prend N13, comme un lien échu.
+      if (i.invitant === null) return lienMort(null);
+      return page('lien_servi', t(E.lienServi.titre), [p(remplir(E.lienServi.texte, { pseudo: i.invitant }))], true, E.lienServi.dejaUnCompte);
     case 'inconnu':
       return page('lien_illisible', t(E.lienIllisible.titre), [p(t(E.lienIllisible.texte))], true);
     case 'complet':

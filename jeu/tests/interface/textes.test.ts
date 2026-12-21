@@ -41,7 +41,7 @@ test('chaque mot est un texte ; un mot qui manque vaut exactement la marque ; au
   const manquants = TOUS.filter(([, v]) => v === 'A_ECRIRE').map(([c]) => c);
   t.diagnostic(`${manquants.length} mots encore à écrire par UX : ${manquants.join(', ')}`);
   // Chaque famille a son gardien (textes.js) ; les familles attendues sont là.
-  assert.deepEqual(Object.keys(TEXTES).sort(), ['accueil', 'cercles', 'commun', 'compte', 'deviner', 'entree', 'reglages', 'repondre', 'revelation']);
+  assert.deepEqual(Object.keys(TEXTES).sort(), ['accueil', 'cercles', 'commun', 'compte', 'deviner', 'entree', 'pages', 'reglages', 'repondre', 'revelation']);
 });
 
 test('la marque n’est écrite, entre guillemets, que dans les familles de mots', () => {
