@@ -1,10 +1,11 @@
 {
   "format": "elenchos-textes/1",
   "lot": {
-    "nom": "test",
+    "nom": "lancement",
     "exemple": false,
-    "etat": "provisoire",
-    "date": "2026-12-20"
+    "etat": "final",
+    "date": "2026-12-21",
+    "lancement": true
   },
   "groupes": [
     {
@@ -72,12 +73,6 @@
       "chambre": "assemblee",
       "legislature": 17,
       "identifiant": "PO872880"
-    },
-    {
-      "libelle": "Les Républicains",
-      "chambre": "senat",
-      "legislature": null,
-      "identifiant": "PO286005"
     }
   ],
   "commissions": [
@@ -1273,115 +1268,9 @@
       "empreinte": "64e9752c3d4d8fc78f9872d005e140d9197f615541af8237ee4da59e8042b258"
     },
     {
-      "id": "T24",
-      "role": "jour",
-      "rang": 9,
-      "titre": "Supprimer le contrôle des grands groupes de médias",
-      "lignes": [
-        "Les plafonds de 1986 par média feraient place à un seuil d'influence tous supports.",
-        "Un propriétaire qui le dépasse serait contrôlé par l'Arcom, qui pourrait le sanctionner.",
-        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
-      ],
-      "tension": "EP",
-      "sens": 1,
-      "commission": "commission des affaires culturelles et de l'éducation",
-      "auteur": {
-        "type": "depute",
-        "nom": "Philippe Ballard",
-        "feminin": false,
-        "groupe": "Rassemblement National",
-        "depot": "2026-02-06"
-      },
-      "vote": {
-        "objet": "amendement",
-        "issue": "rejete",
-        "etape": "aucune",
-        "date": "2026-02-12",
-        "suite": null,
-        "rejetDeProcedure": false
-      },
-      "scrutin": {
-        "legislature": 17,
-        "numero": 5384
-      },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/5384",
-      "raisons": [
-        {
-          "id": "r1",
-          "cote": "pour",
-          "pole": 1,
-          "texte": "Le pluralisme naît des entrepreneurs qui créent et font vivre des médias, pas de la surveillance d'un censeur.",
-          "depute": {
-            "nom": "Maxime Michelet",
-            "feminin": false,
-            "groupe": "Union des droites pour la République",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
-            "date": "2026-02-12",
-            "extrait": "Face à ce texte, le groupe UDR défend la liberté d'entreprendre et d'investir, qu'il faut encourager et non décourager, comme vous le proposez, car, dans une démocratie libérale, la pluralité des opinions ne repose jamais sur la surveillance d'un censeur étatique mais toujours sur la capacité des entrepreneurs, des investisseurs, des éditeurs, des acteurs du secteur médiatique à créer, développer et faire prospérer des outils et des voix alternatives, particulièrement à l'heure où la linéarité des médias a définitivement volé en éclats."
-          }
-        },
-        {
-          "id": "r2",
-          "cote": "pour",
-          "pole": 1,
-          "texte": "Certains médias n'existent encore que parce que leurs actionnaires ont accepté d'y remettre des fonds.",
-          "depute": {
-            "nom": "Nicolas Tryzna",
-            "feminin": false,
-            "groupe": "Droite Républicaine",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
-            "date": "2026-02-12",
-            "extrait": "Ce qui compte, ce n'est pas qui possède un média, mais qui y travaille. Les journalistes, les sociétés de rédaction doivent être protégés et disposer de garanties concrètes. Ayez l'honnêteté d'avouer que, si certains médias existent encore, c'est parce que leurs actionnaires ont accepté d'y remettre des fonds : Le Point, par exemple, n'existerait pas sans l'action de François Pinault, ni Le Monde sans Xavier Niel."
-          }
-        },
-        {
-          "id": "r3",
-          "cote": "contre",
-          "pole": 0,
-          "texte": "La loi a quarante ans, la concentration a grandi depuis : la puissance publique doit réagir fortement.",
-          "depute": {
-            "nom": "Céline Hervieu",
-            "feminin": true,
-            "groupe": "Socialistes et apparentés",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
-            "date": "2026-02-12",
-            "extrait": "En France, la loi régulant la concentration dans les médias date d'il y a quarante ans. Internet est passé par là, les médias globaux et la concentration capitalistique également. La puissance publique doit réagir par des mesures fortes."
-          }
-        },
-        {
-          "id": "r4",
-          "cote": "contre",
-          "pole": 0,
-          "texte": "Posséder un journal ou une chaîne ne dit plus l'influence : il faut regarder tous les canaux d'un groupe.",
-          "depute": {
-            "nom": "Nicole Sanquer",
-            "feminin": true,
-            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
-            "date": "2026-02-12",
-            "extrait": "Autrement dit, il n'est aujourd'hui plus pertinent de mesurer la capacité d'influence à la possession d'un journal ou d'une chaîne. Il faut considérer la maîtrise, par certains acteurs, d'écosystèmes entiers de diffusion."
-          }
-        }
-      ],
-      "erratum": null,
-      "empreinte": "8da25015cb4db7c001c2e35f1293951ce9595284d0b84013bccacd49be1ab590"
-    },
-    {
       "id": "T14",
       "role": "jour",
-      "rang": 10,
+      "rang": 9,
       "titre": "Supprimer l'interdiction de paraître aux grands événements",
       "lignes": [
         "Le ministre de l'Intérieur pourrait interdire des lieux à une personne jugée menaçante.",
@@ -1482,12 +1371,12 @@
         }
       ],
       "erratum": null,
-      "empreinte": "1260b4994014d10a45a918dfce9551e33307e8b422cc1fc41a690c76f96a7018"
+      "empreinte": "7940f10ae01e7d7a0a26cce5ab432777c265158c3b06f2dc9065daac14e744d7"
     },
     {
       "id": "T13",
       "role": "jour",
-      "rang": 11,
+      "rang": 10,
       "titre": "Supprimer l'encadrement des coupes rases en forêt",
       "lignes": [
         "La coupe rase, qui abat d'un coup tous les arbres d'une parcelle, serait plus encadrée.",
@@ -1588,12 +1477,12 @@
         }
       ],
       "erratum": null,
-      "empreinte": "bb435330b6da64abc418d00fbcb7649a4b1d36bea1cddc8a2f4954a521f6161d"
+      "empreinte": "a9dce7058e908f268aa47816440f5e145547b564d458744890020cf88d56ef14"
     },
     {
       "id": "T16",
       "role": "jour",
-      "rang": 12,
+      "rang": 11,
       "titre": "Supprimer le minimum de 25 % pour les journalistes",
       "lignes": [
         "Les plateformes numériques paient la presse pour diffuser ses articles : le droit voisin.",
@@ -1694,12 +1583,12 @@
         }
       ],
       "erratum": null,
-      "empreinte": "18aab7dbea562988d82bdfb1d346e8f6711b45e7155c63f8f0ffafdcdc5b0959"
+      "empreinte": "700649c5ee233294b4c057db72d1a60c8e9372a80310d77007b84f492ef1c592"
     },
     {
       "id": "T17",
       "role": "jour",
-      "rang": 13,
+      "rang": 12,
       "titre": "Tripler la contribution sur les très hauts revenus",
       "lignes": [
         "Au-delà de 250 000 euros par an, les très hauts revenus paient une contribution en plus.",
@@ -1800,12 +1689,12 @@
         }
       ],
       "erratum": null,
-      "empreinte": "118db724ab83ee5c0c91f04d06dffcb77a2ddccb6a400cb19fbbd92bd6cf2eb8"
+      "empreinte": "062b4dc440f6da6a2db2ed913cf39dabf8f7bdaa326e0912fe32c97bc717e74a"
     },
     {
       "id": "T18",
       "role": "jour",
-      "rang": 14,
+      "rang": 13,
       "titre": "Priorité à la production française dans les achats publics",
       "lignes": [
         "Chaque année, les achats publics représentent près de 400 milliards d'euros.",
@@ -1906,12 +1795,12 @@
         }
       ],
       "erratum": null,
-      "empreinte": "9ffb4039c7c56e1d30fe4bac4a88b340b7bbd1607dfcdb793e68e0941f89c276"
+      "empreinte": "75003afec600a1e656195a1a65dd91afc01bd2e7d80bfcdcd159b72c4df00527"
     },
     {
       "id": "T20",
       "role": "jour",
-      "rang": 15,
+      "rang": 14,
       "titre": "Supprimer la perpétuité pour le meurtre d'une prostituée",
       "lignes": [
         "Tuer une personne prostituée serait puni de la réclusion criminelle à perpétuité.",
@@ -2012,12 +1901,12 @@
         }
       ],
       "erratum": null,
-      "empreinte": "a28d434c41f986aa750c08e86d2550c6f7e0ac5a4b4fea862a1fa07366fee583"
+      "empreinte": "0fb33364eef5f8c15e3c39a64fef278827fbcd25514adda8958ac6b1be2927fb"
     },
     {
       "id": "T26",
       "role": "jour",
-      "rang": 16,
+      "rang": 15,
       "titre": "Supprimer le séjour protégé des victimes étrangères",
       "lignes": [
         "Un étranger ne pourrait être renvoyé tant que dure sa plainte pour violences sexuelles.",
@@ -2118,12 +2007,12 @@
         }
       ],
       "erratum": null,
-      "empreinte": "e290c87b653314c96a6b61134d20d04756fcfbc577ff92f2e88b5ab8039bfe18"
+      "empreinte": "ee5f6920ae07add1cdacce50db4680a7e948cc4b04e35191794b75fd60d36415"
     },
     {
       "id": "T05",
       "role": "jour",
-      "rang": 17,
+      "rang": 16,
       "titre": "Heures supplémentaires sans impôt, sans plafond",
       "lignes": [
         "Les heures supplémentaires échappent à l'impôt sur le revenu jusqu'à 7 500 euros par an.",
@@ -2224,431 +2113,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "3aff5bf18e32de484638229af65a3b8d7877c003560e39bfe4e189582c3aaa35"
-    },
-    {
-      "id": "T27",
-      "role": "jour",
-      "rang": 18,
-      "titre": "Supprimer le renouvellement automatique des titres de séjour",
-      "lignes": [
-        "Un titre de séjour de longue durée se renouvelle sur demande, preuves à l'appui.",
-        "Le renouvellement deviendrait automatique pour les cartes pluriannuelles et de résident.",
-        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
-      ],
-      "tension": "SO",
-      "sens": 0,
-      "commission": "commission des lois",
-      "auteur": {
-        "type": "depute",
-        "nom": "Éric Pauget",
-        "feminin": false,
-        "groupe": "Droite Républicaine",
-        "depot": "2025-12-03"
-      },
-      "vote": {
-        "objet": "amendement",
-        "issue": "rejete",
-        "etape": "aucune",
-        "date": "2025-12-11",
-        "suite": null,
-        "rejetDeProcedure": false
-      },
-      "scrutin": {
-        "legislature": 17,
-        "numero": 4746
-      },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/4746",
-      "raisons": [
-        {
-          "id": "r1",
-          "cote": "pour",
-          "pole": 0,
-          "texte": "Le pays demande une immigration beaucoup plus contrôlée : ce texte va à rebours.",
-          "depute": {
-            "nom": "Jonathan Gery",
-            "feminin": false,
-            "groupe": "Rassemblement National",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
-            "date": "2025-12-11",
-            "extrait": "Cette proposition de loi va à rebours de l'aspiration des Français, qui souhaitent que l'immigration soit beaucoup plus contrôlée et réellement maîtrisée."
-          }
-        },
-        {
-          "id": "r2",
-          "cote": "pour",
-          "pole": "aucun",
-          "texte": "Mieux vaudrait simplifier et numériser la procédure, avec un guichet pour les cas simples.",
-          "depute": {
-            "nom": "Caroline Yadan",
-            "feminin": true,
-            "groupe": "Ensemble pour la République",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
-            "date": "2025-12-11",
-            "extrait": "On pourrait imaginer de simplifier davantage la procédure pour les cartes de résident de dix ans, de la numériser, ou encore de créer un guichet dédié pour traiter plus rapidement les dossiers les moins complexes."
-          }
-        },
-        {
-          "id": "r3",
-          "cote": "contre",
-          "pole": 1,
-          "texte": "Ceux qui respectent les lois font tourner nos entreprises et nos hôpitaux : cessons d'en faire des suspects.",
-          "depute": {
-            "nom": "Stéphane Lenormand",
-            "feminin": false,
-            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
-            "date": "2025-12-11",
-            "extrait": "Mais arrêtons de criminaliser ceux qui respectent les lois et font tourner nos entreprises, nos hôpitaux, nos services publics."
-          }
-        },
-        {
-          "id": "r4",
-          "cote": "contre",
-          "pole": "aucun",
-          "texte": "Les tribunaux administratifs sont engorgés, les préfectures manquent d'agents, et cela coûte cher.",
-          "depute": {
-            "nom": "Colette Capdevielle",
-            "feminin": true,
-            "groupe": "Socialistes et apparentés",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
-            "date": "2025-12-11",
-            "extrait": "les tribunaux administratifs font face à une embolie. La situation devient insupportable – les fonctionnaires de préfecture sont en nombre insuffisant, il faut recruter des vacataires, les délais s'allongent – et le coût pour nos finances publiques est énorme."
-          }
-        }
-      ],
-      "erratum": null,
-      "empreinte": "3994e06d36ded20b58e41845ad0bbcbda0aec877b8f1808be4e1170b3b582ea8"
-    },
-    {
-      "id": "T15",
-      "role": "reserve",
-      "rang": 1,
-      "titre": "Inscrire le consentement dans la définition du viol",
-      "lignes": [
-        "Le viol était défini par la violence, la contrainte, la menace ou la surprise.",
-        "Tout acte sexuel sans consentement deviendrait une agression sexuelle ou un viol.",
-        "Le consentement devrait être libre et éclairé ; le silence seul ne vaudrait pas accord."
-      ],
-      "tension": "T",
-      "sens": 1,
-      "commission": "commission des lois",
-      "auteur": {
-        "type": "depute",
-        "nom": "Marie-Charlotte Garin",
-        "feminin": true,
-        "groupe": "Écologiste et Social",
-        "depot": "2025-01-21"
-      },
-      "vote": {
-        "objet": "texte",
-        "issue": "adopte",
-        "etape": "navette",
-        "date": "2025-10-23",
-        "suite": null,
-        "rejetDeProcedure": false
-      },
-      "scrutin": {
-        "legislature": 17,
-        "numero": 3061
-      },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3061",
-      "raisons": [
-        {
-          "id": "r1",
-          "cote": "pour",
-          "pole": 1,
-          "texte": "Le droit pénal évolue avec la société : il aura fallu des siècles pour admettre le principe du consentement.",
-          "depute": {
-            "nom": "Lise Magnier",
-            "feminin": true,
-            "groupe": "Horizons & Indépendants",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
-            "date": "2025-10-23",
-            "extrait": "Depuis toujours, notre droit pénal évolue avec les époques, les évolutions de la société et les affaires judiciaires. La proposition de loi modifiant la définition pénale du viol et des agressions sexuelles que nous examinons est l'un de ces textes qui marquent une époque et qui apportent une contribution cruciale à notre société. Il aura fallu plusieurs décennies, plus exactement plusieurs siècles, pour que nous admettions le principe du consentement."
-          }
-        },
-        {
-          "id": "r2",
-          "cote": "pour",
-          "pole": "aucun",
-          "texte": "Aujourd'hui, 73 % des plaintes pour viol sont classées sans suite, faute de preuves matérielles.",
-          "depute": {
-            "nom": "Émilie Bonnivard",
-            "feminin": true,
-            "groupe": "Droite Républicaine",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
-            "date": "2025-10-23",
-            "extrait": "Par ailleurs, même quand une plainte est déposée, les viols font l'objet d'une forme d'impunité persistante liée à la rédaction actuelle du code pénal. Ainsi, 73 % des plaintes sont classées sans suite faute de preuves ou d'éléments matériels, et les condamnations restent rares. En 2021, 168 000 viols ou tentatives de viol ont été enregistrés en France, mais seules 10 000 plaintes ont abouti à une condamnation. Huit victimes sur dix ne portent pas plainte, par peur que leur témoignage ne soit pas pris au sérieux ou que la justice ne donne pas suite."
-          }
-        },
-        {
-          "id": "r3",
-          "cote": "contre",
-          "pole": 0,
-          "texte": "Sous couvert de protéger les femmes, ce texte bouleverse un équilibre vieux de plusieurs siècles.",
-          "depute": {
-            "nom": "Sophie Blanc",
-            "feminin": true,
-            "groupe": "Rassemblement National",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
-            "date": "2025-10-23",
-            "extrait": "Nous voilà réunis pour adopter une réforme qui prétend protéger les femmes, mais qui risque en réalité de leur nuire et, plus largement, de porter atteinte à l'équilibre social. (Exclamations sur plusieurs bancs des groupes LFI-NFP et EcoS.) Derrière le vernis moral et les slogans faciles, cette proposition de loi bouleverse un équilibre vieux de plusieurs siècles."
-          }
-        },
-        {
-          "id": "r4",
-          "cote": "contre",
-          "pole": "aucun",
-          "texte": "L'accusé devrait prouver qu'il avait l'accord de l'autre : c'est inverser la charge de la preuve.",
-          "depute": {
-            "nom": "Sophie Ricourt Vaginay",
-            "feminin": true,
-            "groupe": "Union des droites pour la République",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
-            "date": "2025-10-23",
-            "extrait": "Derrière ce glissement s'en cache un autre, plus profond encore : celui de l'inversion de la charge de la preuve. Depuis toujours dans notre droit, c'est à l'accusation de démontrer la culpabilité, jamais à l'accusé de prouver son innocence. Or, en fondant le viol uniquement sur le non-consentement, sans exigence de preuve matérielle, on place l'accusé dans une position impossible : devoir démontrer qu'il avait l'accord de la victime. Mais comment prouver un consentement ? Par un mot ? Un geste ? Une intention ? C'est juridiquement intenable et moralement dangereux."
-          }
-        }
-      ],
-      "erratum": null,
-      "empreinte": "5c85a299e86d7bada56fff39ec9e2b9a232c9acc83a1b4035190ff0e85f8df4d"
-    },
-    {
-      "id": "T19",
-      "role": "reserve",
-      "rang": 2,
-      "titre": "Débloquer jusqu'à 7 500 euros d'épargne salariale",
-      "lignes": [
-        "Les primes d'intéressement et de participation placées sur un plan sont bloquées cinq ans.",
-        "Pendant un an, chaque salarié pourrait en retirer une fois jusqu'à 7 500 euros.",
-        "Un parent pourrait aussi la débloquer dès son premier enfant, et non plus au troisième."
-      ],
-      "tension": "EM",
-      "sens": 1,
-      "commission": "commission des affaires sociales",
-      "auteur": {
-        "type": "senateur",
-        "nom": "Olivier Rietmann",
-        "feminin": false,
-        "groupe": "Les Républicains",
-        "depot": "2026-01-29"
-      },
-      "vote": {
-        "objet": "texte",
-        "issue": "adopte",
-        "etape": "navette",
-        "date": "2026-12-15",
-        "suite": null,
-        "rejetDeProcedure": false
-      },
-      "scrutin": {
-        "legislature": 17,
-        "numero": 10429
-      },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/10429",
-      "raisons": [
-        {
-          "id": "r1",
-          "cote": "pour",
-          "pole": 1,
-          "texte": "Cette épargne n'est pas un cadeau : c'est le fruit de leur travail, il est juste qu'ils en disposent.",
-          "depute": {
-            "nom": "Valérie Létard",
-            "feminin": true,
-            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
-            "date": "2026-12-15",
-            "extrait": "L'épargne salariale – vous l'avez dit, chère collègue Louise Morel – n'est pas un cadeau ; c'est le fruit du travail des salariés et il est légitime qu'ils puissent en disposer plus librement."
-          }
-        },
-        {
-          "id": "r2",
-          "cote": "pour",
-          "pole": "aucun",
-          "texte": "Les dépenses d'un enfant ne commencent pas au troisième : il faut pouvoir débloquer dès le premier.",
-          "depute": {
-            "nom": "Isabelle Rauch",
-            "feminin": true,
-            "groupe": "Horizons & Indépendants",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
-            "date": "2026-12-15",
-            "extrait": "Depuis un décret de 1987, un salarié qui devient parent ne peut débloquer par anticipation l'épargne qu'il a constituée grâce à la participation et à l'intéressement qu'à la naissance ou à l'adoption de son troisième enfant, comme si les dépenses qu'entraîne l'arrivée d'un enfant ne commençaient qu'au troisième."
-          }
-        },
-        {
-          "id": "r3",
-          "cote": "contre",
-          "pole": 0,
-          "texte": "Cela profite aux salariés des entreprises de plus de cinquante salariés, surtout aux cadres : un privilège.",
-          "depute": {
-            "nom": "Océane Godard",
-            "feminin": true,
-            "groupe": "Socialistes et apparentés",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
-            "date": "2026-12-15",
-            "extrait": "Posons-nous la question que tout législateur doit se poser : à qui profite cette règle ? Aux salariés des entreprises de plus de cinquante salariés, aux bénéficiaires d'un intéressement que l'entreprise a choisi ou non de verser. En réalité, essentiellement aux cadres et à ceux dont les rémunérations sont les plus élevées. Pas aux indépendants, ni aux agents publics, ni aux millions de salariés de TPE et de PME qui n'ont jamais vu la couleur d'un plan d'épargne salariale. Un droit offert uniquement aux mieux dotés n'est pas un droit : c'est un privilège."
-          }
-        },
-        {
-          "id": "r4",
-          "cote": "contre",
-          "pole": "aucun",
-          "texte": "Débloquer cette épargne ne crée pas un euro de pouvoir d'achat : on avance juste son usage.",
-          "depute": {
-            "nom": "Eva Sas",
-            "feminin": true,
-            "groupe": "Écologiste et Social",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
-            "date": "2026-12-15",
-            "extrait": "Le déblocage de l'épargne salariale est une vieille recette et un artifice ; il ne crée pas 1 euro de pouvoir d'achat et se contente d'avancer l'usage d'une épargne appartenant déjà aux salariés."
-          }
-        }
-      ],
-      "erratum": null,
-      "empreinte": "c23b6409243d63169f6499876baac6843f9ce197110dcc8501ec3d8ab1118760"
-    },
-    {
-      "id": "T25",
-      "role": "reserve",
-      "rang": 3,
-      "titre": "Supprimer le chômage raccourci après rupture conventionnelle",
-      "lignes": [
-        "Une rupture conventionnelle ouvrait les mêmes droits au chômage qu'un licenciement.",
-        "Ils dureraient jusqu'à trois mois de moins avant 55 ans, et six mois et demi dès 57 ans.",
-        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
-      ],
-      "tension": "SR",
-      "sens": 0,
-      "commission": "commission des affaires sociales",
-      "auteur": {
-        "type": "depute",
-        "nom": "Karine Lebon",
-        "feminin": true,
-        "groupe": "Gauche Démocrate et Républicaine",
-        "depot": "2026-05-21"
-      },
-      "vote": {
-        "objet": "amendement",
-        "issue": "rejete",
-        "etape": "aucune",
-        "date": "2026-05-26",
-        "suite": null,
-        "rejetDeProcedure": false
-      },
-      "scrutin": {
-        "legislature": 17,
-        "numero": 6900
-      },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6900",
-      "raisons": [
-        {
-          "id": "r1",
-          "cote": "pour",
-          "pole": 0,
-          "texte": "Derrière les graphiques, il y a le monde réel : 60 000 personnes risquent de sombrer dans la précarité.",
-          "depute": {
-            "nom": "Hadrien Clouet",
-            "feminin": false,
-            "groupe": "La France insoumise - Nouveau Front Populaire",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246",
-            "date": "2026-05-26",
-            "extrait": "Derrière vos graphiques, il y a le monde réel : 60 000 personnes risquent de sombrer dans la précarité d'ici Noël prochain."
-          }
-        },
-        {
-          "id": "r2",
-          "cote": "pour",
-          "pole": "aucun",
-          "texte": "Le déficit de l'assurance chômage vient des prélèvements du gouvernement, pas d'indemnités trop généreuses.",
-          "depute": {
-            "nom": "Yannick Monnet",
-            "feminin": false,
-            "groupe": "Gauche Démocrate et Républicaine",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246",
-            "date": "2026-05-26",
-            "extrait": "Il prétend en effet que cette réforme est rendue nécessaire par le déficit de l'Unedic, lequel n'est dû ni à une mauvaise gestion ni au versement d'indemnités trop généreuses, mais principalement aux ponctions pratiquées par l'État lui-même – 12 milliards d'euros entre 2023 et 2026. Sans ces prélèvements, le solde du régime aurait été, en 2026, de 2 milliards d'euros !"
-          }
-        },
-        {
-          "id": "r3",
-          "cote": "contre",
-          "pole": 1,
-          "texte": "Une rupture choisie librement ne peut pas être traitée exactement comme un licenciement subi.",
-          "depute": {
-            "nom": "Nathalie Colin-Oesterlé",
-            "feminin": true,
-            "groupe": "Horizons & Indépendants",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246",
-            "date": "2026-05-26",
-            "extrait": "Mais une rupture choisie, consentie librement et en connaissance de cause, ne peut être traitée exactement comme un licenciement subi."
-          }
-        },
-        {
-          "id": "r4",
-          "cote": "contre",
-          "pole": "aucun",
-          "texte": "Ces ruptures ont coûté 9,4 milliards en 2024 : freiner cette dépense, c'est faire durer notre modèle social.",
-          "depute": {
-            "nom": "Nicolas Turquois",
-            "feminin": false,
-            "groupe": "Les Démocrates",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246",
-            "date": "2026-05-26",
-            "extrait": "En 2024, les ruptures conventionnelles représentaient 19 % des entrées à l'assurance chômage, pour un coût de 9,4 milliards d'euros. Il est absolument nécessaire de rompre cette dynamique qui exerce une pression croissante sur notre système de protection sociale. Faire preuve de responsabilité budgétaire n'est pas une option ou même un but en soi : c'est une des conditions indispensables à la pérennité de notre modèle social français, auquel notre groupe est profondément attaché."
-          }
-        }
-      ],
-      "erratum": null,
-      "empreinte": "947a2a4cf349b583429c502d8dc3a8143d445e3c315b303de3fb57e41d6208c6"
+      "empreinte": "d5fe31e07c98233a9ae349d3d6e449c37867c5f6ec649d4b8f0fb4b013bab4e4"
     }
   ]
 }

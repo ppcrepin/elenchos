@@ -1,0 +1,14 @@
+{
+  "format": "elenchos-confirmations/1",
+  "confirmations": [
+    "C18:T07:49588291:lignes[0]",
+    "C17:T11:a6e84c51:raisons[2].texte",
+    "C17:T18:75003afe:raisons[2].texte",
+    "C17:T18:75003afe:raisons[3].texte",
+    "C18:T18:75003afe:titre",
+    "C18:T18:75003afe:lignes[1]",
+    "C18:T18:75003afe:lignes[2]",
+    "C24:lot:-:tension:S:4",
+    "C24:lot:-:tension:L:0"
+  ]
+}

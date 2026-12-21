@@ -12,6 +12,8 @@ Usage : python3 -I paquets.py <lot.json> <table.json> <dossier de sortie>
 - releve/cle-votes.json : nos réponses, pour la comparaison ;
 - recoupement/liste.md : scrutins, dossiers et mesures du lot et de la table, pour le recoupement avec les essais.
 Graine fixe : le même lot donne les mêmes paquets.
+Depuis le 21 décembre 2026 (vague 6), les deux paquets disent ce que veut dire « favorable » pour un titre en
+« Supprimer … » : à la vague 5, trois raisons d'amendements de suppression ont été lues du côté de l'article.
 """
 import hashlib
 import json
@@ -44,6 +46,7 @@ def main(chemin_lot, chemin_table, sortie):
     liste_t = '\n'.join(f'- {k} : {a} ou {b}' for k, (a, b) in TENSIONS.items())
     A = ['# Paquet A · les textes', '',
          'Pour chaque texte : (1) la tension principale, parmi les huit ci-dessous ; (2) la valeur que sert le fait d\'être *favorable* au texte ; (3) une ligne de doute si besoin. Ne cherchez aucune information extérieure.', '',
+         '« Favorable » veut dire favorable à ce que propose le titre : pour un titre en « Supprimer … », favorable à la suppression.', '',
          liste_t, '']
     cle = {'textes': {}, 'raisons': {}}
     for t in textes:
@@ -53,7 +56,8 @@ def main(chemin_lot, chemin_table, sortie):
     raisons = [(t, r) for t in lot['textes'] for r in t['raisons']]
     rng.shuffle(raisons)
     B = ['# Paquet B · les raisons, une par une', '',
-         'Chaque fiche montre un texte et UNE raison. Dites : (1) si la raison défend une position favorable ou défavorable au texte ; (2) la valeur qu\'elle sert, parmi les deux valeurs de la tension indiquée, ou « aucune des deux » (raison pratique : coût, faisabilité, droit…). Ne regardez pas les autres fiches du même texte avant d\'avoir répondu.', '']
+         'Chaque fiche montre un texte et UNE raison. Dites : (1) si la raison défend une position favorable ou défavorable au texte ; (2) la valeur qu\'elle sert, parmi les deux valeurs de la tension indiquée, ou « aucune des deux » (raison pratique : coût, faisabilité, droit…). Ne regardez pas les autres fiches du même texte avant d\'avoir répondu.', '',
+         '« Favorable » veut dire favorable à ce que propose le titre : pour un titre en « Supprimer … », une raison favorable défend la suppression, une raison défavorable défend ce que l\'article prévoit. Répondez au paquet A avant d\'ouvrir ce paquet.', '']
     for t, r in raisons:
         c = code('raison', t['id'], r['id'])
         a, b = TENSIONS[t['tension']]

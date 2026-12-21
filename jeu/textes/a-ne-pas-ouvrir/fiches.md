@@ -1,6 +1,6 @@
 # Fiches des textes rédigés
 
-*Produit par `outils/construire.py` depuis `source/lot-source.json`. Lot « test », état provisoire. Ne pas modifier à la main.*
+*Produit par `outils/construire.py` depuis `source/lot-source.json`. Lot « lancement », état final. Ne pas modifier à la main.*
 
 ## T01 · entree 1 · Rétablir l'impôt sur la fortune au-delà d'un million
 
@@ -350,41 +350,7 @@ Empreinte : `a6e84c510c9578267c8d7af14383c5f1717361c20e648db6255f793aab2fda1b`
 
 Empreinte : `64e9752c3d4d8fc78f9872d005e140d9197f615541af8237ee4da59e8042b258`
 
-## T24 · jour 9 · Supprimer le contrôle des grands groupes de médias
-
-- Tension EP, sens 1 · commission : commission des affaires culturelles et de l'éducation
-- Objet du vote : amendement · rejete · étape aucune · le 2026-02-12 · suite None · scrutin 5384 (https://www.assemblee-nationale.fr/dyn/17/scrutins/5384)
-- Auteur : Philippe Ballard, Rassemblement National au dépôt (2026-02-06)
-
-> Les plafonds de 1986 par média feraient place à un seuil d'influence tous supports.
-> Un propriétaire qui le dépasse serait contrôlé par l'Arcom, qui pourrait le sanctionner.
-> Cet amendement supprimerait tout l'article qui prévoit ces mesures.
-
-- **r1** · pour · pôle 1 (attendue) · Maxime Michelet (Union des droites pour la République, élision « de ») : Le pluralisme naît des entrepreneurs qui créent et font vivre des médias, pas de la surveillance d'un censeur.
-  - Extrait (2026-02-12, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148) : « Face à ce texte, le groupe UDR défend la liberté d'entreprendre et d'investir, qu'il faut encourager et non décourager, comme vous le proposez, car, dans une démocratie libérale, la pluralité des opinions ne repose jamais sur la surveillance d'un censeur étatique mais toujours sur la capacité des entrepreneurs, des investisseurs, des éditeurs, des acteurs du secteur médiatique à créer, développer et faire prospérer des outils et des voix alternatives, particulièrement à l'heure où la linéarité des médias a définitivement volé en éclats. »
-- **r2** · pour · pôle 1 (attendue) · Nicolas Tryzna (Droite Républicaine, élision « de ») : Certains médias n'existent encore que parce que leurs actionnaires ont accepté d'y remettre des fonds.
-  - Extrait (2026-02-12, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148) : « Ce qui compte, ce n'est pas qui possède un média, mais qui y travaille. Les journalistes, les sociétés de rédaction doivent être protégés et disposer de garanties concrètes. Ayez l'honnêteté d'avouer que, si certains médias existent encore, c'est parce que leurs actionnaires ont accepté d'y remettre des fonds : Le Point, par exemple, n'existerait pas sans l'action de François Pinault, ni Le Monde sans Xavier Niel. »
-- **r3** · contre · pôle 0 (attendue) · Céline Hervieu (Socialistes et apparentés, élision « de ») : La loi a quarante ans, la concentration a grandi depuis : la puissance publique doit réagir fortement.
-  - Extrait (2026-02-12, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148) : « En France, la loi régulant la concentration dans les médias date d'il y a quarante ans. Internet est passé par là, les médias globaux et la concentration capitalistique également. La puissance publique doit réagir par des mesures fortes. »
-- **r4** · contre · pôle 0 (attendue) · Nicole Sanquer (Libertés, Indépendants, Outre-mer et Territoires, élision « de ») : Posséder un journal ou une chaîne ne dit plus l'influence : il faut regarder tous les canaux d'un groupe.
-  - Extrait (2026-02-12, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148) : « Autrement dit, il n'est aujourd'hui plus pertinent de mesurer la capacité d'influence à la possession d'un journal ou d'une chaîne. Il faut considérer la maîtrise, par certains acteurs, d'écosystèmes entiers de diffusion. »
-
-**Notes et doutes**
-- Choix : Remplace T05 (scrutin 8750, budget de l'État pour 2027 déjà deux fois au lot : T01, T17 ; D-073 point 6) au jour 2. Candidat nouveau du stock de 18 mois ; même mesure que le candidat 5412 (article premier adopté), retiré de la table : un seul des deux scrutins au lot.
-- Objet : Amendement n° 8 de Philippe Ballard (Rassemblement National) et amendements identiques n° 14 (Nicolas Tryzna) et 40 (Éric Ciotti), suppression de l'article premier (texte de la commission n° 2429) de la proposition de loi visant à empêcher la constitution de monopoles économiques dans le secteur des médias d'information (dossier DLR5L17N53329, Sophie Taillé-Polian), première lecture ; déposé le 6 février 2026 ; rejeté 66 pour, 91 contre. L'article premier a ensuite été adopté le même jour, à la séance suivante (scrutin 5412, séance du soir, RUANR5L17S2026IDS30264 ; note corrigée après la vérification de fidélité, quatrième passe, qui avait relevé « même séance ») ; la discussion n'est pas allée au vote de l'ensemble, rien depuis le 12 février 2026 (page du dossier lue le 21 décembre 2026). Présentation B (A.7, point 14), titre « Supprimer » (convention 13).
-- Lignes 1 et 2 : Article premier du texte n° 2429 : l'article 41 de la loi du 30 septembre 1986 est réécrit et les articles 41-1 à 41-3, qui portent les plafonds en vigueur, sont abrogés (« Nous passons donc d'interdictions absolues à des avis consultatifs », Béatrice Piron, paragraphe 4015633). À leur place : une « part d'influence cumulée » d'un ensemble de médias d'information contrôlés par une même personne, appréciée sur tous les supports (imprimé, numérique, télévision, radio, plateformes de vidéos, réseaux sociaux), la nature des contenus, la présence plurimédia et les synergies ; au-delà d'un seuil fixé par décret, l'Arcom « ouvre un contrôle pour s'assurer du respect du pluralisme » et « peut […] émettre des recommandations, des injonctions et des sanctions ». Lignes 1 et 2 reprises mot pour mot de la vérification de fidélité, quatrième passe (le résumé laissait croire à un contrôle qui s'ajoute, sans dire ce qu'il remplace ; « sanctions possibles » plutôt que « avec des sanctions »). L'interdiction de posséder au-delà du seuil, retirée en commission sur l'avis du Conseil d'État (Nicole Sanquer, 4015643), n'est plus dans le texte. « l'Arcom » est nommée, comme dans le débat (le régulateur des médias).
-- Tension : État ou privé : la règle publique contre la concentration (pôle 0) contre la liberté d'entreprendre et d'investir dans les médias (pôle 1). Favorable à la suppression : sens 1.
-- r1 : Attendue « privé » : le pluralisme vient des entrepreneurs, pas d'un censeur (Maxime Michelet, discussion générale, sur l'article premier, A.7 point 8).
-- r3 : Attendue « État » : « La puissance publique doit réagir par des mesures fortes » (Céline Hervieu, discussion générale). Retouchée mot pour mot selon la vérification de fidélité, quatrième passe : le sujet de sa phrase est la loi de quarante ans, la concentration « également » passée par là [4016235].
-- Groupes : Union des droites pour la République (r1) et Libertés, Indépendants, Outre-mer et Territoires (r4), sous leur borne (D-044). Horizons & Indépendants perd la raison de Béatrice Piron (elle garde T26 r2).
-- r2 : Attendue « privé » (21 décembre 2026, remplace l'inattendue pratique « usine à gaz » du même orateur, A.7 point 6, voir la note « Annotation ») : des médias ne vivent que des fonds remis par leurs actionnaires (Nicolas Tryzna, auteur de l'amendement identique n° 14, discussion générale, paragraphe 4016298 ; il a voté pour la suppression). « Certains médias » rend ses mots (« si certains médias existent encore »), pas « bien des journaux ».
-- r4 : Attendue « État » (21 décembre 2026) : Nicole Sanquer remplace Béatrice Piron, comme le recommande la vérification de fidélité, quatrième passe (l'ancienne raison faisait dire « il faut » à une oratrice qui saluait l'idée « pour le diagnostic » puis annonçait que son groupe ne voterait pas le texte). Raison et extrait repris du rapport, mot pour mot [4015643] ; elle a voté contre la suppression (scrutin 5384) ; groupe au jour de la séance vérifié par ajouter.resoudre. Pôle « État », comme l'annotation à l'aveugle (vague 4) a lu l'ancienne raison de même sens.
-- Annotation : Vague 4 : l'ancienne r4 (inattendue pratique) a été lue « État », côté retrouvé. Lecture de l'annotateur retenue (règle des passes précédentes), puis A.7 point 6 : le côté « contre » n'a plus d'inattendue, donc le côté « pour » non plus ; r2 (inattendue pratique) est remplacée par une attendue « privé » du même orateur. La fiche a quatre attendues. Lignes 1 et 2, r2, r3 et r4 repassent l'annotation (vague 5).
-- Place : Passe du jour 2 au jour 9 le 21 décembre 2026 (composition du lot de lancement, cinquième agent Contenu), par échange avec T12 : ses lignes et trois raisons viennent d'être corrigées (vérification de fidélité, quatrième passe ; annotation, vague 4), et r2 est neuve ; l'annotation de la vague 5 et la vérification de fidélité de r2 doivent revenir avant qu'il s'ouvre (le jour 2 s'ouvrait le 23 décembre à 18h, le jour 9 s'ouvre le 30 décembre à 18h). Table recalculée : elle tient (planifier.py, construire.py).
-
-Empreinte : `8da25015cb4db7c001c2e35f1293951ce9595284d0b84013bccacd49be1ab590`
-
-## T14 · jour 10 · Supprimer l'interdiction de paraître aux grands événements
+## T14 · jour 9 · Supprimer l'interdiction de paraître aux grands événements
 
 - Tension S, sens 1 · commission : commission des affaires culturelles et de l'éducation
 - Objet du vote : amendement · rejete · étape aucune · le 2025-12-16 · suite None · scrutin 4789 (https://www.assemblee-nationale.fr/dyn/17/scrutins/4789)
@@ -412,9 +378,9 @@ Empreinte : `8da25015cb4db7c001c2e35f1293951ce9595284d0b84013bccacd49be1ab590`
 - Choix : Avance la case du jour 14 de la table au jour 11 ; la table est recalculée.
 - r1 et r3 : Retouchées (vérification de fidélité du 20 décembre 2026) : « sur chacun » et « rapide » n'étaient pas dans les extraits. Véronique Riotton parle comme rapporteure pour avis.
 
-Empreinte : `1260b4994014d10a45a918dfce9551e33307e8b422cc1fc41a690c76f96a7018`
+Empreinte : `7940f10ae01e7d7a0a26cce5ab432777c265158c3b06f2dc9065daac14e744d7`
 
-## T13 · jour 11 · Supprimer l'encadrement des coupes rases en forêt
+## T13 · jour 10 · Supprimer l'encadrement des coupes rases en forêt
 
 - Tension P, sens 1 · commission : commission du développement durable et de l'aménagement du territoire
 - Objet du vote : amendement · rejete · étape aucune · le 2026-12-03 · suite texte_retire · scrutin 10316 (https://www.assemblee-nationale.fr/dyn/17/scrutins/10316)
@@ -444,9 +410,9 @@ Empreinte : `1260b4994014d10a45a918dfce9551e33307e8b422cc1fc41a690c76f96a7018`
 - Ligne 2 : Réécrite (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md), amélioration) : article premier du texte n° 3533 (définition à partir de 0,5 hectare, interdictions, autorisations) ; l'écho entre la ligne 2 et r4 disparaît.
 - Tension (annotation) : Deux annotations à l'aveugle, deux lectures, toutes deux hésitantes entre précaution ou innovation et État ou privé : P à la première vague (« innovation colle mal à la suppression d'un encadrement »), EP à la troisième (« très hésitant »). Tension gardée (P), comme le prévoyait la note « Tension » écrite avant : les raisons ont été annotées en P sans écart, et EP demanderait d'autres raisons. Fiche fragile : à remplacer si un texte « précaution » plus net se trouve (point ouvert pour l'orchestrateur, 20 décembre 2026).
 
-Empreinte : `bb435330b6da64abc418d00fbcb7649a4b1d36bea1cddc8a2f4954a521f6161d`
+Empreinte : `a9dce7058e908f268aa47816440f5e145547b564d458744890020cf88d56ef14`
 
-## T16 · jour 12 · Supprimer le minimum de 25 % pour les journalistes
+## T16 · jour 11 · Supprimer le minimum de 25 % pour les journalistes
 
 - Tension EP, sens 1 · commission : commission des affaires culturelles et de l'éducation
 - Objet du vote : amendement · adopte · étape navette · le 2026-03-26 · suite None · scrutin 5830 (https://www.assemblee-nationale.fr/dyn/17/scrutins/5830)
@@ -475,9 +441,9 @@ Empreinte : `bb435330b6da64abc418d00fbcb7649a4b1d36bea1cddc8a2f4954a521f6161d`
 - r2 : Retouchée (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md)) : l'orateur décrit ce qui se passe, la raison n'en fait plus une règle.
 - Suite : Sort final vérifié le 20 décembre 2026 (extension de D-073, point 7) : le Sénat a adopté l'article 1er bis conforme (absent du texte de la commission mixte paritaire n° 3435, entre l'article 1er bis A et l'article 2) ; le texte adopté par l'Assemblée (T.A. 250) porte « 1° (Supprimé) » à l'article 1er bis : le minimum de 25 % n'est pas dans la loi promulguée (loi n° 2026-1086). « Texte adopté. » ne trompe pas.
 
-Empreinte : `18aab7dbea562988d82bdfb1d346e8f6711b45e7155c63f8f0ffafdcdc5b0959`
+Empreinte : `700649c5ee233294b4c057db72d1a60c8e9372a80310d77007b84f492ef1c592`
 
-## T17 · jour 13 · Tripler la contribution sur les très hauts revenus
+## T17 · jour 12 · Tripler la contribution sur les très hauts revenus
 
 - Tension EM, sens 0 · commission : commission des finances
 - Objet du vote : amendement · rejete · étape aucune · le 2026-10-15 · suite None · scrutin 8797 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8797)
@@ -504,9 +470,9 @@ Empreinte : `18aab7dbea562988d82bdfb1d346e8f6711b45e7155c63f8f0ffafdcdc5b0959`
 - Raisons : Aucune inattendue de chaque côté (A.7, point 6).
 - Vote : Rejeté 40 pour, 77 contre : étape aucune.
 
-Empreinte : `118db724ab83ee5c0c91f04d06dffcb77a2ddccb6a400cb19fbbd92bd6cf2eb8`
+Empreinte : `062b4dc440f6da6a2db2ed913cf39dabf8f7bdaa326e0912fe32c97bc717e74a`
 
-## T18 · jour 14 · Priorité à la production française dans les achats publics
+## T18 · jour 13 · Priorité à la production française dans les achats publics
 
 - Tension SO, sens 0 · commission : aucune (résolution)
 - Objet du vote : resolution · rejete · étape aucune · le 2026-10-08 · suite None · scrutin 8610 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8610)
@@ -533,9 +499,9 @@ Empreinte : `118db724ab83ee5c0c91f04d06dffcb77a2ddccb6a400cb19fbbd92bd6cf2eb8`
 - r4 : Inattendue pratique (le problème n'existe pas : 96,66 % des fournisseurs de l'État sont français, 50 % des marchés à moins de 49 km). « l'État » rendu par « publics » (C17).
 - Proximité : Même séance et même groupe que le texte d'entrée T03 (résolution sur Schengen, rejetée) : deux résolutions du Rassemblement national rejetées le même jour dans le lot ; servies à quinze jours d'écart au moins.
 
-Empreinte : `9ffb4039c7c56e1d30fe4bac4a88b340b7bbd1607dfcdb793e68e0941f89c276`
+Empreinte : `75003afec600a1e656195a1a65dd91afc01bd2e7d80bfcdcd159b72c4df00527`
 
-## T20 · jour 15 · Supprimer la perpétuité pour le meurtre d'une prostituée
+## T20 · jour 14 · Supprimer la perpétuité pour le meurtre d'une prostituée
 
 - Tension S, sens 1 · commission : commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales
 - Objet du vote : amendement · rejete · étape aucune · le 2026-10-05 · suite None · scrutin 8517 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8517)
@@ -566,9 +532,9 @@ Empreinte : `9ffb4039c7c56e1d30fe4bac4a88b340b7bbd1607dfcdb793e68e0941f89c276`
 - r2 : Remplace Gabrielle Cathala (inattendue pratique : l'article ne préviendrait rien), puisque le côté « contre » n'a plus d'inattendue. Elsa Faucillon (Gauche Démocrate et Républicaine, a voté pour), paragraphe 4172623 : attendue (liberté : chacun peut s'amender). Proche de r1 : deux attendues voisines, permises.
 - Suite : Sort relu le 21 décembre 2026 sur la page du dossier (DLR5L17N54776) : l'article 16 est dans le texte adopté par l'Assemblée le 13 octobre 2026 (T.A. n° 356) ; texte au Sénat (n° 45), commission des lois saisie le 13 octobre 2026, rien depuis. « Texte rejeté. » (la suppression) ne trompe pas : la mesure tient. À relire au scellement.
 
-Empreinte : `a28d434c41f986aa750c08e86d2550c6f7e0ac5a4b4fea862a1fa07366fee583`
+Empreinte : `0fb33364eef5f8c15e3c39a64fef278827fbcd25514adda8958ac6b1be2927fb`
 
-## T26 · jour 16 · Supprimer le séjour protégé des victimes étrangères
+## T26 · jour 15 · Supprimer le séjour protégé des victimes étrangères
 
 - Tension SO, sens 0 · commission : commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales
 - Objet du vote : amendement · adopte · étape navette · le 2026-10-09 · suite None · scrutin 8641 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8641)
@@ -599,9 +565,9 @@ Empreinte : `a28d434c41f986aa750c08e86d2550c6f7e0ac5a4b4fea862a1fa07366fee583`
 - Lignes 1 et 2 : Exposé de l'amendement n° 244 et texte n° 3190, article 62 : aucune obligation de quitter le territoire contre un étranger qui a porté plainte pour violences sexuelles, traite ou proxénétisme (ou dont les violences sont établies par tout autre moyen), « tant qu'il n'a pas été définitivement statué sur sa demande de titre de séjour et pendant toute la durée de la procédure pénale » (1°) ; carte de séjour des victimes de traite étendue à toutes les violences sexuelles, portée à deux ans, « octroyée automatiquement » sur signalement (2°, b) ; autorisation provisoire de séjour d'un an, « sans avoir déposé plainte », sur des éléments apportés par tout moyen (3°) ; carte des victimes de violences conjugales étendue ; rétention exclue sur plainte, certificat ou avis d'une association. Lignes 1 et 2 reprises mot pour mot de la vérification de fidélité, quatrième passe : « ne pourrait plus être renvoyé » disait pour toujours ce que l'article limite à la durée de la procédure (et c'était le mot des auteurs de l'amendement, « inexpulsable ») ; « parfois même sans plainte » appuyait. Règle générale sur les étrangers, aucune nationalité visée (D-053, point 2 ; C18 à confirmer).
 - Suite : Sort final relu le 21 décembre 2026 sur la page du dossier (DLR5L17N54776) : article 62 « (Supprimé) » dans le texte adopté par l'Assemblée le 13 octobre 2026 (T.A. n° 356) ; transmis au Sénat le même jour (texte n° 45), commission des lois du Sénat saisie le 13 octobre 2026, rien depuis. « Texte adopté. » et « navette » ne trompent pas. À relire encore au scellement et pendant le jeu : si le Sénat rétablit l'article et que la mesure est définitivement adoptée, D-073 point 7 s'applique (la fiche sort avant d'être servie).
 
-Empreinte : `e290c87b653314c96a6b61134d20d04756fcfbc577ff92f2e88b5ab8039bfe18`
+Empreinte : `ee5f6920ae07add1cdacce50db4680a7e948cc4b04e35191794b75fd60d36415`
 
-## T05 · jour 17 · Heures supplémentaires sans impôt, sans plafond
+## T05 · jour 16 · Heures supplémentaires sans impôt, sans plafond
 
 - Tension EM, sens 1 · commission : commission des finances
 - Objet du vote : amendement · rejete · étape aucune · le 2026-10-15 · suite None · scrutin 8750 (https://www.assemblee-nationale.fr/dyn/17/scrutins/8750)
@@ -630,141 +596,4 @@ Empreinte : `e290c87b653314c96a6b61134d20d04756fcfbc577ff92f2e88b5ab8039bfe18`
 - Suite : Budget 2027 adopté le 18 décembre 2026 (texte adopté n° 413, texte définitif, article 49, alinéa 3) : aucune disposition sur les heures supplémentaires ni sur leur plafond de 7 500 euros. L'issue « rejeté » reste exacte et rien ne l'a renversée (D-073 point 7). À relire au scellement.
 - Orateurs : Philippe Juvin porte aussi T17 r4 (jour 13) : deux raisons dans le lot, jamais deux jours de suite (D-073 point 8). Dit franchement : T01, T17 et T05 viennent du même débat budgétaire et de la même tension ; la variété y est faible, c'est le prix de B3.
 
-Empreinte : `3aff5bf18e32de484638229af65a3b8d7877c003560e39bfe4e189582c3aaa35`
-
-## T27 · jour 18 · Supprimer le renouvellement automatique des titres de séjour
-
-- Tension SO, sens 0 · commission : commission des lois
-- Objet du vote : amendement · rejete · étape aucune · le 2025-12-11 · suite None · scrutin 4746 (https://www.assemblee-nationale.fr/dyn/17/scrutins/4746)
-- Auteur : Éric Pauget, Droite Républicaine au dépôt (2025-12-03)
-
-> Un titre de séjour de longue durée se renouvelle sur demande, preuves à l'appui.
-> Le renouvellement deviendrait automatique pour les cartes pluriannuelles et de résident.
-> Cet amendement supprimerait tout l'article qui prévoit ces mesures.
-
-- **r1** · pour · pôle 0 (attendue) · Jonathan Gery (Rassemblement National, élision « de ») : Le pays demande une immigration beaucoup plus contrôlée : ce texte va à rebours.
-  - Extrait (2025-12-11, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092) : « Cette proposition de loi va à rebours de l'aspiration des Français, qui souhaitent que l'immigration soit beaucoup plus contrôlée et réellement maîtrisée. »
-- **r2** · pour · pôle aucun (pratique) · Caroline Yadan (Ensemble pour la République, élision « de ») : Mieux vaudrait simplifier et numériser la procédure, avec un guichet pour les cas simples.
-  - Extrait (2025-12-11, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092) : « On pourrait imaginer de simplifier davantage la procédure pour les cartes de résident de dix ans, de la numériser, ou encore de créer un guichet dédié pour traiter plus rapidement les dossiers les moins complexes. »
-- **r3** · contre · pôle 1 (attendue) · Stéphane Lenormand (Libertés, Indépendants, Outre-mer et Territoires, élision « de ») : Ceux qui respectent les lois font tourner nos entreprises et nos hôpitaux : cessons d'en faire des suspects.
-  - Extrait (2025-12-11, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092) : « Mais arrêtons de criminaliser ceux qui respectent les lois et font tourner nos entreprises, nos hôpitaux, nos services publics. »
-- **r4** · contre · pôle aucun (pratique) · Colette Capdevielle (Socialistes et apparentés, élision « de ») : Les tribunaux administratifs sont engorgés, les préfectures manquent d'agents, et cela coûte cher.
-  - Extrait (2025-12-11, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092) : « les tribunaux administratifs font face à une embolie. La situation devient insupportable – les fonctionnaires de préfecture sont en nombre insuffisant, il faut recruter des vacataires, les délais s'allongent – et le coût pour nos finances publiques est énorme. »
-
-**Notes et doutes**
-- Choix : Candidat de la table (case « indépendance ou ouverture », sens 0, rejeté, prévue au jour 44), écrit le 21 décembre 2026 par le cinquième agent Contenu et placé au jour 18 pour allonger le lot de lancement (s'ouvre le 8 janvier). Le débat sur l'amendement a des orateurs des deux côtés ; les groupes pris (RN, EPR, LIOT, SOC) évitent la Droite Républicaine, au-dessus de sa borne de C22.
-- Objet : Amendement de suppression n° 1 d'Éric Pauget (Droite Républicaine) et amendements identiques n° 4 (Jonathan Gery), 9 (Hanane Mansouri) et 21, à l'article 1er de la proposition de loi de Fatiha Keloua Hachi visant à garantir un renouvellement automatique des titres de séjour de longue durée (dossier DLR5L17N52749, n° 1799 ; texte de la commission des lois n° 2199), première lecture ; déposé le 3 décembre 2025 ; rejeté le 11 décembre 2025, 30 pour, 102 contre. Le gouvernement était favorable à la suppression.
-- Lignes : Article 1er du texte de la commission (n° 2199, lu sur la page de l'Assemblée le 21 décembre 2026) : nouvel article L. 411-3-1 du code de l'entrée et du séjour des étrangers : « La carte de séjour pluriannuelle mentionnée au 4° de l'article L. 411-1 et les cartes de résident mentionnées aux 5° et 6° du même article L. 411-1 sont renouvelées automatiquement par l'autorité administrative. » Ligne 1 : le droit actuel, tel que Caroline Yadan le résume (le demandeur montre qu'il remplit toujours les conditions et prouve sa résidence, paragraphe 3970388). L'article 2 (nouveau), non visé par l'amendement, prévoit la consultation de la commission du titre de séjour quand la préfecture s'apprête à refuser le renouvellement : non dit.
-- Titre : Convention 13 : « Supprimer » + la mesure ; 60 caractères.
-- r1 : Jonathan Gery présente l'amendement identique n° 4 : « l'aspiration des Français » rendue par « le pays ». Attendue « indépendance » (maîtrise de l'immigration).
-- r2 : Caroline Yadan, discussion générale (elle a voté pour la suppression) : contre l'automaticité, elle propose d'autres pistes. Inattendue pratique (la procédure, pas la valeur).
-- r3 : Stéphane Lenormand, discussion générale (l'article 1er est tout le dispositif du texte) : « criminaliser » rendu par « en faire des suspects ». Attendue « ouverture ».
-- r4 : Colette Capdevielle, rapporteure, répond aux amendements de suppression (elle a voté contre). Inattendue pratique (l'engorgement et le coût).
-- Raisons : Une inattendue de chaque côté (A.7, point 6) : r2 et r4, toutes deux pratiques. Écartés : Hanane Mansouri (« subversion migratoire », mot chargé), Jordan Guitton (même raison que r1, même groupe), Nicolas Tryzna (Droite Républicaine, au-dessus de sa borne), les échanges vifs de la fin du débat.
-- Groupes : RN, EPR, LIOT, SOC. Ensemble pour la République passe à 11 raisons sur 84 (borne haute 10,2 sur le lot écrit) : les fiches suivantes l'évitent ; LIOT monte à 6.
-- Vote : Amendement rejeté, 30 pour, 102 contre : étape aucune (C9). La proposition de loi a été adoptée par l'Assemblée le 11 décembre 2025 (T.A. n° 197) avec son article 1er ; rien ne renverse le rejet de la suppression (D-073 point 7).
-- Suite : Sort relu le 21 décembre 2026 sur la page du dossier (DLR5L17N52749) : transmise au Sénat le 12 décembre 2025 (texte n° 218), commission des lois du Sénat saisie le même jour, rien depuis. À relire avant que le texte s'ouvre (8 janvier) : si le Sénat supprimait l'article 1er et que la loi devenait définitive, l'issue « rejeté » tromperait le joueur.
-- Dépôt : Amendement n° 1 (texte 2199) déposé le 3 décembre 2025 (open data des amendements) ; Éric Pauget, Droite Républicaine (PO845425) au dépôt.
-
-Empreinte : `3994e06d36ded20b58e41845ad0bbcbda0aec877b8f1808be4e1170b3b582ea8`
-
-## T15 · reserve 1 · Inscrire le consentement dans la définition du viol
-
-- Tension T, sens 1 · commission : commission des lois
-- Objet du vote : texte · adopte · étape navette · le 2025-10-23 · suite None · scrutin 3061 (https://www.assemblee-nationale.fr/dyn/17/scrutins/3061)
-- Auteur : Marie-Charlotte Garin, Écologiste et Social au dépôt (2025-01-21)
-
-> Le viol était défini par la violence, la contrainte, la menace ou la surprise.
-> Tout acte sexuel sans consentement deviendrait une agression sexuelle ou un viol.
-> Le consentement devrait être libre et éclairé ; le silence seul ne vaudrait pas accord.
-
-- **r1** · pour · pôle 1 (attendue) · Lise Magnier (Horizons & Indépendants, élision « de ») : Le droit pénal évolue avec la société : il aura fallu des siècles pour admettre le principe du consentement.
-  - Extrait (2025-10-23, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008) : « Depuis toujours, notre droit pénal évolue avec les époques, les évolutions de la société et les affaires judiciaires. La proposition de loi modifiant la définition pénale du viol et des agressions sexuelles que nous examinons est l'un de ces textes qui marquent une époque et qui apportent une contribution cruciale à notre société. Il aura fallu plusieurs décennies, plus exactement plusieurs siècles, pour que nous admettions le principe du consentement. »
-- **r2** · pour · pôle aucun (pratique) · Émilie Bonnivard (Droite Républicaine, élision « d' ») : Aujourd'hui, 73 % des plaintes pour viol sont classées sans suite, faute de preuves matérielles.
-  - Extrait (2025-10-23, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008) : « Par ailleurs, même quand une plainte est déposée, les viols font l'objet d'une forme d'impunité persistante liée à la rédaction actuelle du code pénal. Ainsi, 73 % des plaintes sont classées sans suite faute de preuves ou d'éléments matériels, et les condamnations restent rares. En 2021, 168 000 viols ou tentatives de viol ont été enregistrés en France, mais seules 10 000 plaintes ont abouti à une condamnation. Huit victimes sur dix ne portent pas plainte, par peur que leur témoignage ne soit pas pris au sérieux ou que la justice ne donne pas suite. »
-- **r3** · contre · pôle 0 (attendue) · Sophie Blanc (Rassemblement National, élision « de ») : Sous couvert de protéger les femmes, ce texte bouleverse un équilibre vieux de plusieurs siècles.
-  - Extrait (2025-10-23, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008) : « Nous voilà réunis pour adopter une réforme qui prétend protéger les femmes, mais qui risque en réalité de leur nuire et, plus largement, de porter atteinte à l'équilibre social. (Exclamations sur plusieurs bancs des groupes LFI-NFP et EcoS.) Derrière le vernis moral et les slogans faciles, cette proposition de loi bouleverse un équilibre vieux de plusieurs siècles. »
-- **r4** · contre · pôle aucun (pratique) · Sophie Ricourt Vaginay (Union des droites pour la République, élision « de ») : L'accusé devrait prouver qu'il avait l'accord de l'autre : c'est inverser la charge de la preuve.
-  - Extrait (2025-10-23, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008) : « Derrière ce glissement s'en cache un autre, plus profond encore : celui de l'inversion de la charge de la preuve. Depuis toujours dans notre droit, c'est à l'accusation de démontrer la culpabilité, jamais à l'accusé de prouver son innocence. Or, en fondant le viol uniquement sur le non-consentement, sans exigence de preuve matérielle, on place l'accusé dans une position impossible : devoir démontrer qu'il avait l'accord de la victime. Mais comment prouver un consentement ? Par un mot ? Un geste ? Une intention ? C'est juridiquement intenable et moralement dangereux. »
-
-**Notes et doutes**
-- Choix : Remplace l'ancien T15 (superdividendes, scrutin 9341) : amendement adopté en première lecture dans la première partie du projet de loi de finances pour 2027, que l'Assemblée a rejetée le 4 novembre 2026 (scrutin 9759) ; l'amendement est tombé avec elle (arbitrage de l'équipe, point a ; D-073 point 5). Le budget a ensuite été adopté en lecture définitive le 18 décembre 2026 (texte adopté n° 413, article 49, alinéa 3, de la Constitution) : le remplacement tient, car le vote servi aurait été celui d'une mesure tombée en première lecture, et la mesure n'est pas dans le texte n° 413 (aucune « contribution additionnelle sur les revenus distribués », le dispositif de l'amendement n° I-3944 ; recherche dans le texte faite le 21 décembre 2026). Pour tout futur candidat de ce budget, lire le texte n° 413, pas seulement le rejet de novembre. Le budget 2027 garde deux fiches au plus (D-073 point 6 : T01 et T17, dont les mesures ne sont pas non plus dans le texte n° 413, vérification de fidélité, quatrième passe). Le scrutin 3061 était dans la table (tradition ou changement, sens 1, adopté) ; la case du jour 12 a changé de tension (égalité ou mérite devenue tradition ou changement).
-- Objet : Ensemble de la proposition de loi modifiant la définition pénale du viol et des agressions sexuelles (dossier DLR5L17N51349), texte de la commission mixte paritaire, adopté le 23 octobre 2025 (155 pour, 31 contre) ; le Sénat l'a voté le 29 octobre 2025 : à la date du vote, le Sénat devait encore voter (navette). Loi promulguée le 6 novembre 2025.
-- Auteur : Marie-Charlotte Garin, première signataire, avec Véronique Riotton ; déposée le 21 janvier 2025 ; groupe au dépôt : Écologiste et Social (organe PO845439).
-- Lignes : Débat : critères matériels (violence, contrainte, menace ou surprise : Lise Magnier, Émilie Bonnivard), gardés par le texte, qui ajoute l'absence de consentement à la définition ; consentement « libre et éclairé, spécifique, préalable et révocable », qui « ne peut être déduit du seul silence ou de la seule absence de réaction de la victime » (texte n° 1982, article premier ; Sophie Ricourt Vaginay, paragraphe 3854061). « spécifique, préalable et révocable » non dits, faute de place. Ligne 1 à l'imparfait : la loi est promulguée depuis le 6 novembre 2025 (vérification de fidélité, troisième passe) ; ligne 3 : « seul » ajouté (même vérification).
-- Tension : Lue « tradition ou changement » : une définition ancienne, bâtie par des siècles de droit et de jurisprudence, contre une définition nouvelle. Autre lecture possible à l'annotation : Sécurité/Liberté (protéger les victimes contre les droits de la défense).
-- r2 et r4 : Inattendues pratiques : l'impunité chiffrée (r2) ; la charge de la preuve (r4, raison de droit : jamais attendue, A.7 et règle de la reprise du 20 décembre 2026).
-- Groupes : Horizons & Indépendants (r1), sous sa borne (D-044). L'Union des droites pour la République a son nom en toutes lettres depuis le 5 septembre 2025 : la séance est du 23 octobre 2025.
-- r1 : Retouchée (vérification de fidélité, troisième passe) : l'oratrice parle d'admettre le principe du consentement, pas de l'inscrire dans le droit pénal [3854136].
-- Place : Texte entier adopté : au plus deux textes entiers adoptés par fenêtre de 28 jours (C21, l'objet du vote compte comme une forme, arbitrage de l'équipe, D-073 point 9). Les jours 1 à 28 ont déjà T04 et T09 : la fiche passe en réserve (rang 1) le 20 décembre 2026, à promouvoir au jour 29 ou après (table).
-
-Empreinte : `5c85a299e86d7bada56fff39ec9e2b9a232c9acc83a1b4035190ff0e85f8df4d`
-
-## T19 · reserve 2 · Débloquer jusqu'à 7 500 euros d'épargne salariale
-
-- Tension EM, sens 1 · commission : commission des affaires sociales
-- Objet du vote : texte · adopte · étape navette · le 2026-12-15 · suite None · scrutin 10429 (https://www.assemblee-nationale.fr/dyn/17/scrutins/10429)
-- Auteur : Olivier Rietmann, Les Républicains au dépôt (2026-01-29)
-
-> Les primes d'intéressement et de participation placées sur un plan sont bloquées cinq ans.
-> Pendant un an, chaque salarié pourrait en retirer une fois jusqu'à 7 500 euros.
-> Un parent pourrait aussi la débloquer dès son premier enfant, et non plus au troisième.
-
-- **r1** · pour · pôle 1 (attendue) · Valérie Létard (Libertés, Indépendants, Outre-mer et Territoires, élision « de ») : Cette épargne n'est pas un cadeau : c'est le fruit de leur travail, il est juste qu'ils en disposent.
-  - Extrait (2026-12-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101) : « L'épargne salariale – vous l'avez dit, chère collègue Louise Morel – n'est pas un cadeau ; c'est le fruit du travail des salariés et il est légitime qu'ils puissent en disposer plus librement. »
-- **r2** · pour · pôle aucun (pratique) · Isabelle Rauch (Horizons & Indépendants, élision « d' ») : Les dépenses d'un enfant ne commencent pas au troisième : il faut pouvoir débloquer dès le premier.
-  - Extrait (2026-12-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101) : « Depuis un décret de 1987, un salarié qui devient parent ne peut débloquer par anticipation l'épargne qu'il a constituée grâce à la participation et à l'intéressement qu'à la naissance ou à l'adoption de son troisième enfant, comme si les dépenses qu'entraîne l'arrivée d'un enfant ne commençaient qu'au troisième. »
-- **r3** · contre · pôle 0 (attendue) · Océane Godard (Socialistes et apparentés, élision « d' ») : Cela profite aux salariés des entreprises de plus de cinquante salariés, surtout aux cadres : un privilège.
-  - Extrait (2026-12-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101) : « Posons-nous la question que tout législateur doit se poser : à qui profite cette règle ? Aux salariés des entreprises de plus de cinquante salariés, aux bénéficiaires d'un intéressement que l'entreprise a choisi ou non de verser. En réalité, essentiellement aux cadres et à ceux dont les rémunérations sont les plus élevées. Pas aux indépendants, ni aux agents publics, ni aux millions de salariés de TPE et de PME qui n'ont jamais vu la couleur d'un plan d'épargne salariale. Un droit offert uniquement aux mieux dotés n'est pas un droit : c'est un privilège. »
-- **r4** · contre · pôle aucun (pratique) · Eva Sas (Écologiste et Social, élision « d' ») : Débloquer cette épargne ne crée pas un euro de pouvoir d'achat : on avance juste son usage.
-  - Extrait (2026-12-15, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101) : « Le déblocage de l'épargne salariale est une vieille recette et un artifice ; il ne crée pas 1 euro de pouvoir d'achat et se contente d'avancer l'usage d'une épargne appartenant déjà aux salariés. »
-
-**Notes et doutes**
-- Choix : Remplace l'ancien T19 (conversion des RTT en salaire, scrutin 8811) : amendement adopté en première lecture au projet de loi de finances pour 2027, dans la première partie, que l'Assemblée a rejetée le 4 novembre 2026 (scrutin 9759) ; l'amendement est tombé avec elle (arbitrage de l'équipe, point a ; D-073 point 5). Le budget a ensuite été adopté en lecture définitive le 18 décembre 2026 (texte adopté n° 413, article 49, alinéa 3, de la Constitution) : le remplacement tient, car le vote servi aurait été celui d'une mesure tombée en première lecture, et la mesure n'est pas dans le texte n° 413 (il ne touche pas l'article 5 de la loi n° 2022-1157 du 16 août 2022, que prolongeait l'amendement n° I-266 ; recherche dans le texte faite le 21 décembre 2026 ; l'exposé de l'amendement renvoyait aussi au budget de la sécurité sociale pour 2027, non lu). Même case : égalité ou mérite, sens 1, adopté. Le scrutin 10429 était dans la table (jour 43 au calcul d'alors).
-- Objet : Ensemble de la proposition de loi visant au renforcement de l'attractivité de l'épargne salariale et à la mise en œuvre d'une procédure de déblocage exceptionnelle (dossier DLR5L17N53699), texte de la commission mixte paritaire modifié par un amendement adopté par l'Assemblée, le 15 décembre 2026 (325 pour, 159 contre). Le Sénat devait encore voter ce texte : navette.
-- Auteur : Olivier Rietmann, sénateur, premier signataire (avec Mathieu Darnaud et Christine Lavarde), déposée au Sénat le 29 janvier 2026 ; groupe au dépôt : Les Républicains (organe PO286005, groupe du Sénat), ajouté à la liste fermée.
-- Lignes : Débat (Isabelle Rauch, paragraphe 4259451) : plafond de 7 500 euros net, une seule demande, pendant un an, pour les sommes placées avant le 1er janvier 2027 ; épargne retraite, fonds solidaires et abondement de l'employeur exclus ; déblocage anticipé dès le premier enfant (et non plus au troisième, décret de 1987), et pour un enfant gravement malade. La reprise d'entreprise par les salariés n'est pas dite, faute de place. Ligne 1 précisée (vérification de fidélité, troisième passe) : seules les sommes placées sont bloquées, cinq ans (« l'indisponibilité de cinq ans », rapporteure, [4258754]). Le texte exige que la somme serve à acheter des biens ou des services : non dit, sans tromper.
-- Tension : Lue « égalité ou mérite » : le fruit du travail, à la disposition de qui l'a gagné, contre un avantage réservé aux salariés des grandes entreprises. Autres lectures possibles à l'annotation : Solidarité/Responsabilité (sécurité sociale contre épargne individuelle, Océane Godard) ou État/Privé.
-- r1 : Valérie Létard parle lors de la motion de rejet préalable, dans la même séance et sur le même texte (A.7, point 8) ; elle a voté pour l'ensemble.
-- r2 et r4 : Inattendues pratiques : les dépenses d'un enfant (r2) ; aucun pouvoir d'achat créé (r4, Eva Sas, pendant la motion de rejet préalable ; elle a voté contre l'ensemble).
-- Groupes : LIOT et Horizons & Indépendants, sous leur borne (D-044), portent le côté « pour ».
-- r3 : Retouchée (vérification de fidélité, troisième passe) : « entreprises de plus de cinquante salariés », les mots de l'oratrice [4259602], au lieu de « grandes entreprises ».
-- Vote : Le Sénat a adopté le texte le 17 décembre 2026, après l'Assemblée (vérification de fidélité, troisième passe ; relevé des votes, vague 3) : navette exact à la date du vote.
-- Place : Texte entier adopté : au plus deux textes entiers adoptés par fenêtre de 28 jours (C21, D-073 point 9). Les jours 1 à 28 ont déjà T04 et T09 : la fiche passe en réserve (rang 2) le 20 décembre 2026, à promouvoir au jour 29 ou après (table).
-- Tension (annotation) : Deux annotations à l'aveugle du texte, deux lectures, toutes deux hésitantes : EM à la première (jours 18 et suivants, « sans conviction ; SR ou EP plausibles »), SR à la vague 4 (« aucune tension ne s'impose » ; ligne 1 changée entre les deux). Tension gardée (EM), le 21 décembre 2026, comme pour T13 : les raisons ont été lues en EM sans écart (r1 à r4 à la première vague, r3 réécrite à la vague 4), et la lecture SR n'a pas d'attendue « contre » dans le débat (le « privilège » des cadres est un argument d'égalité, pas de solidarité) : passer en SR demanderait d'autres raisons, et l'arbitrage de la tension se ferait sur une seule lecture hésitante contre une autre. Troisième lecture demandée, texte seul, sans ses raisons ni sa tension (vague 5) : si elle n'est pas EM, la fiche est réécrite ou sort de la réserve avant d'être promue (jour 29 ou après). Fiche fragile.
-
-Empreinte : `c23b6409243d63169f6499876baac6843f9ce197110dcc8501ec3d8ab1118760`
-
-## T25 · reserve 3 · Supprimer le chômage raccourci après rupture conventionnelle
-
-- Tension SR, sens 0 · commission : commission des affaires sociales
-- Objet du vote : amendement · rejete · étape aucune · le 2026-05-26 · suite None · scrutin 6900 (https://www.assemblee-nationale.fr/dyn/17/scrutins/6900)
-- Auteur : Karine Lebon, Gauche Démocrate et Républicaine au dépôt (2026-05-21)
-
-> Une rupture conventionnelle ouvrait les mêmes droits au chômage qu'un licenciement.
-> Ils dureraient jusqu'à trois mois de moins avant 55 ans, et six mois et demi dès 57 ans.
-> Cet amendement supprimerait tout l'article qui prévoit ces mesures.
-
-- **r1** · pour · pôle 0 (attendue) · Hadrien Clouet (La France insoumise - Nouveau Front Populaire, élision « d' ») : Derrière les graphiques, il y a le monde réel : 60 000 personnes risquent de sombrer dans la précarité.
-  - Extrait (2026-05-26, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246) : « Derrière vos graphiques, il y a le monde réel : 60 000 personnes risquent de sombrer dans la précarité d'ici Noël prochain. »
-- **r2** · pour · pôle aucun (pratique) · Yannick Monnet (Gauche Démocrate et Républicaine, élision « de ») : Le déficit de l'assurance chômage vient des prélèvements du gouvernement, pas d'indemnités trop généreuses.
-  - Extrait (2026-05-26, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246) : « Il prétend en effet que cette réforme est rendue nécessaire par le déficit de l'Unedic, lequel n'est dû ni à une mauvaise gestion ni au versement d'indemnités trop généreuses, mais principalement aux ponctions pratiquées par l'État lui-même – 12 milliards d'euros entre 2023 et 2026. Sans ces prélèvements, le solde du régime aurait été, en 2026, de 2 milliards d'euros ! »
-- **r3** · contre · pôle 1 (attendue) · Nathalie Colin-Oesterlé (Horizons & Indépendants, élision « de ») : Une rupture choisie librement ne peut pas être traitée exactement comme un licenciement subi.
-  - Extrait (2026-05-26, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246) : « Mais une rupture choisie, consentie librement et en connaissance de cause, ne peut être traitée exactement comme un licenciement subi. »
-- **r4** · contre · pôle aucun (pratique) · Nicolas Turquois (Les Démocrates, élision « de ») : Ces ruptures ont coûté 9,4 milliards en 2024 : freiner cette dépense, c'est faire durer notre modèle social.
-  - Extrait (2026-05-26, https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246) : « En 2024, les ruptures conventionnelles représentaient 19 % des entrées à l'assurance chômage, pour un coût de 9,4 milliards d'euros. Il est absolument nécessaire de rompre cette dynamique qui exerce une pression croissante sur notre système de protection sociale. Faire preuve de responsabilité budgétaire n'est pas une option ou même un but en soi : c'est une des conditions indispensables à la pérennité de notre modèle social français, auquel notre groupe est profondément attaché. »
-
-**Notes et doutes**
-- Choix : Candidat nouveau du stock de 18 mois, pour une case « solidarité ou responsabilité, sens 0, rejeté ». Même mesure que la fiche en attente 7260 (vote de l'ensemble, même lecture, 2 juin 2026) et que le scrutin 6283 (première lecture, suppression adoptée, puis texte adopté en deuxième lecture : sort renversé, D-073 point 7) : 6900 est servi à leur place ; 7260 reste en attente, à ne pas servir avec lui (même mesure).
-- Objet : Amendement n° 2 de Karine Lebon (Gauche Démocrate et Républicaine) et amendement identique n° 5 (Hadrien Clouet), suppression de l'article unique du projet de loi portant transposition de l'avenant n° 3 du 25 février 2026 au protocole d'accord du 10 novembre 2023 relatif à l'assurance chômage (dossier DLR5L17N53981), deuxième lecture, texte de la commission n° 2809 ; déposé le 21 mai 2026 ; rejeté 54 pour, 168 contre. L'ensemble a été adopté le 2 juin 2026 (scrutin 7260) ; loi promulguée le 11 juin 2026 : le sort du vote tient. Présentation B (A.7, point 14), titre « Supprimer » (convention 13). Auteur : premier signataire de l'amendement n° 2 (A.7, point 4).
-- Lignes : Ligne 1 à l'imparfait : la loi est promulguée (loi n° 2026-470 du 11 juin 2026). Ligne 2 reprise mot pour mot de la vérification de fidélité, quatrième passe : le texte permet de moduler une durée maximale (« quinze mois au maximum pour les moins de 55 ans, vingt mois et demi pour les 55 ans et plus », Nicolas Turquois, paragraphe 4100350 ; l'exposé de l'amendement n° 2 dit « jusqu'à 6,5 mois ») : « jusqu'à » dit le plafond, et « Ils dureraient » ne se lit plus comme une baisse du nombre de chômeurs. Chiffres : Hendrik Davi (4100247) : « les moins de 55 ans perdront trois mois d'indemnisation ; les 55-56 ans perdront deux mois ; et les plus de 57 ans, eux, perdront six mois et demi ». Les 55-56 ans (deux mois) et la prolongation possible pour les 55 ans et plus (rapporteur, 4100836) ne sont pas dits, faute de place ; le texte transpose un accord des syndicats et du patronat, non dit.
-- Tension : Solidarité ou responsabilité : les mêmes droits pour tous les chômeurs (pôle 0) contre des droits liés au choix de partir (pôle 1). Favorable à la suppression : sens 0.
-- r1 : Attendue « solidarité » : 60 000 personnes menacées de précarité (Hadrien Clouet, discussion générale, auteur de l'amendement identique n° 5).
-- r2 : Inattendue pratique : le déficit vient des prélèvements de l'État (12 milliards entre 2023 et 2026), pas de la générosité des indemnités. « le gouvernement » rend « l'État lui-même », pour éviter un mot de valeur (C17).
-- r3 : Attendue « responsabilité individuelle » : une rupture choisie n'est pas un licenciement subi (Nathalie Colin-Oesterlé, qui porte aussi T04 r1, jour 1). Extrait et raison changés selon la vérification de fidélité, quatrième passe : l'ancien extrait constatait seulement (« est indemnisé dans les mêmes conditions ») ; la phrase qui porte le jugement est plus loin dans la même intervention [4100361], raison reprise mot pour mot.
-- r4 : Inattendue pratique (21 décembre 2026 ; auparavant inattendue croisée « solidarité ») : l'annotation à l'aveugle (vague 4) l'a lue « aucune des deux » (le coût), côté retrouvé ; lecture de l'annotateur retenue. Le côté « pour » garde son inattendue pratique (r2) : A.7 point 6 tenu. Texte repris mot pour mot de la vérification de fidélité, quatrième passe (« freiner cette dépense » au lieu de « les limiter », qui laissait croire que le texte limite les ruptures ; l'orateur dit « rompre cette dynamique » [4100344]). Repasse l'annotation (vague 5).
-- Groupes : Horizons & Indépendants (r3), sous sa borne (D-044).
-- Place : Amendement de suppression rejeté : au jour 16, il rendait impossible la règle de forme (C21) sur la phrase fixe et sur « Supprimer » (jours 5 à 35 : trop de suppressions rejetées pour les suppressions adoptées disponibles). Passe en réserve (rang 3) le 20 décembre 2026 ; la table le prévoit au jour 33 ou après (case « fiche T25 »).
-- Titre : Repris mot pour mot de la vérification de fidélité, quatrième passe (21 décembre 2026) : « la baisse du chômage » se lisait comme la baisse du nombre de chômeurs ; ce qui baisse est la durée des droits. 60 caractères.
-
-Empreinte : `947a2a4cf349b583429c502d8dc3a8143d445e3c315b303de3fb57e41d6208c6`
+Empreinte : `d5fe31e07c98233a9ae349d3d6e449c37867c5f6ec649d4b8f0fb4b013bab4e4`

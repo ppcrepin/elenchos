@@ -1,0 +1,17 @@
+{"textes": {
+"8B56A9": {"tension": "EP", "favorable": 1},
+"157998": {"tension": "SO", "favorable": 0},
+"964B16": {"tension": "SO", "favorable": 0},
+"1241B0": {"tension": "SR", "favorable": 1},
+"0D5452": {"tension": "SR", "favorable": 0},
+"6EAB7D": {"tension": "P", "favorable": 1}},
+"raisons": {
+"094C48": {"cote": "contre", "valeur": "aucun"},
+"755F9B": {"cote": "pour", "valeur": 1},
+"81A62D": {"cote": "pour", "valeur": 1},
+"4F1285": {"cote": "contre", "valeur": "aucun"},
+"5A924C": {"cote": "contre", "valeur": 0},
+"5374A0": {"cote": "pour", "valeur": 0},
+"A72E30": {"cote": "contre", "valeur": 1},
+"112D23": {"cote": "pour", "valeur": 0},
+"186827": {"cote": "contre", "valeur": 0}}}

@@ -1,0 +1,45 @@
+{
+ "textes": {
+  "0D5452": {
+   "id": "T25",
+   "tension": "SR",
+   "sens": 0
+  },
+  "1241B0": {
+   "id": "T19",
+   "tension": "EM",
+   "sens": 1
+  },
+  "964B16": {
+   "id": "T27",
+   "tension": "SO",
+   "sens": 0
+  }
+ },
+ "raisons": {
+  "5374A0": {
+   "id": "T25",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "SR",
+   "sens": 0
+  },
+  "81A62D": {
+   "id": "T25",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "tension": "SR",
+   "sens": 0
+  },
+  "094C48": {
+   "id": "T27",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "SO",
+   "sens": 0
+  }
+ }
+}

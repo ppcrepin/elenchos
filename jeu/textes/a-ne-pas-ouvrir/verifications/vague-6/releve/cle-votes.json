@@ -1,0 +1,54 @@
+{
+ "4746": {
+  "id": "T27",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2025-12-11",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Éric Pauget",
+   "feminin": false,
+   "groupe": "Droite Républicaine",
+   "depot": "2025-12-03"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Hanane Mansouri": {
+    "groupe": "Union des droites pour la République",
+    "cote": "pour",
+    "date": "2025-12-11"
+   }
+  }
+ },
+ "6900": {
+  "id": "T25",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-05-26",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Karine Lebon",
+   "feminin": true,
+   "groupe": "Gauche Démocrate et Républicaine",
+   "depot": "2026-05-21"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Stéphane Viry": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2026-05-26"
+   }
+  }
+ }
+}

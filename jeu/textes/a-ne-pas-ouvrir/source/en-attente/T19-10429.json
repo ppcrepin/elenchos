@@ -1,0 +1,122 @@
+{
+ "id": "T19",
+ "role": "reserve",
+ "rang": 2,
+ "titre": "Débloquer jusqu'à 7 500 euros d'épargne salariale",
+ "lignes": [
+  "L'épargne salariale existe surtout dans les entreprises d'au moins 50 salariés.",
+  "Bloquée cinq ans, elle pourrait pendant un an être retirée une fois, jusqu'à 7 500 euros.",
+  "Un parent pourrait aussi la débloquer dès son premier enfant, et non plus au troisième."
+ ],
+ "tension": "EM",
+ "sens": 1,
+ "commission": "commission des affaires sociales",
+ "auteur": {
+  "type": "senateur",
+  "nom": "Olivier Rietmann",
+  "feminin": false,
+  "groupe": "Les Républicains",
+  "depot": "2026-01-29"
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-12-15",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 10429
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/10429",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Cette épargne n'est pas un cadeau : c'est le fruit de leur travail, il est juste qu'ils en disposent.",
+   "depute": {
+    "nom": "Valérie Létard",
+    "feminin": true,
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
+    "date": "2026-12-15",
+    "extrait": "L'épargne salariale – vous l'avez dit, chère collègue Louise Morel – n'est pas un cadeau ; c'est le fruit du travail des salariés et il est légitime qu'ils puissent en disposer plus librement."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Les dépenses d'un enfant ne commencent pas au troisième : il faut pouvoir débloquer dès le premier.",
+   "depute": {
+    "nom": "Isabelle Rauch",
+    "feminin": true,
+    "groupe": "Horizons & Indépendants",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
+    "date": "2026-12-15",
+    "extrait": "Depuis un décret de 1987, un salarié qui devient parent ne peut débloquer par anticipation l'épargne qu'il a constituée grâce à la participation et à l'intéressement qu'à la naissance ou à l'adoption de son troisième enfant, comme si les dépenses qu'entraîne l'arrivée d'un enfant ne commençaient qu'au troisième."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Cela profite aux salariés des entreprises de plus de cinquante salariés, surtout aux cadres : un privilège.",
+   "depute": {
+    "nom": "Océane Godard",
+    "feminin": true,
+    "groupe": "Socialistes et apparentés",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
+    "date": "2026-12-15",
+    "extrait": "Posons-nous la question que tout législateur doit se poser : à qui profite cette règle ? Aux salariés des entreprises de plus de cinquante salariés, aux bénéficiaires d'un intéressement que l'entreprise a choisi ou non de verser. En réalité, essentiellement aux cadres et à ceux dont les rémunérations sont les plus élevées. Pas aux indépendants, ni aux agents publics, ni aux millions de salariés de TPE et de PME qui n'ont jamais vu la couleur d'un plan d'épargne salariale. Un droit offert uniquement aux mieux dotés n'est pas un droit : c'est un privilège."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Débloquer cette épargne ne crée pas un euro de pouvoir d'achat : on avance juste son usage.",
+   "depute": {
+    "nom": "Eva Sas",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N101",
+    "date": "2026-12-15",
+    "extrait": "Le déblocage de l'épargne salariale est une vieille recette et un artifice ; il ne crée pas 1 euro de pouvoir d'achat et se contente d'avancer l'usage d'une épargne appartenant déjà aux salariés."
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Remplace l'ancien T19 (conversion des RTT en salaire, scrutin 8811) : amendement adopté en première lecture au projet de loi de finances pour 2027, dans la première partie, que l'Assemblée a rejetée le 4 novembre 2026 (scrutin 9759) ; l'amendement est tombé avec elle (arbitrage de l'équipe, point a ; D-073 point 5). Le budget a ensuite été adopté en lecture définitive le 18 décembre 2026 (texte adopté n° 413, article 49, alinéa 3, de la Constitution) : le remplacement tient, car le vote servi aurait été celui d'une mesure tombée en première lecture, et la mesure n'est pas dans le texte n° 413 (il ne touche pas l'article 5 de la loi n° 2022-1157 du 16 août 2022, que prolongeait l'amendement n° I-266 ; recherche dans le texte faite le 21 décembre 2026 ; l'exposé de l'amendement renvoyait aussi au budget de la sécurité sociale pour 2027, non lu). Même case : égalité ou mérite, sens 1, adopté. Le scrutin 10429 était dans la table (jour 43 au calcul d'alors).",
+  "Objet": "Ensemble de la proposition de loi visant au renforcement de l'attractivité de l'épargne salariale et à la mise en œuvre d'une procédure de déblocage exceptionnelle (dossier DLR5L17N53699), texte de la commission mixte paritaire modifié par un amendement adopté par l'Assemblée, le 15 décembre 2026 (325 pour, 159 contre). Le Sénat devait encore voter ce texte : navette.",
+  "Auteur": "Olivier Rietmann, sénateur, premier signataire (avec Mathieu Darnaud et Christine Lavarde), déposée au Sénat le 29 janvier 2026 ; groupe au dépôt : Les Républicains (organe PO286005, groupe du Sénat), ajouté à la liste fermée.",
+  "Lignes": "Réécrites le 21 décembre 2026 (note « Tension (vague 5) »). Débat (Isabelle Rauch, paragraphe 4259451) : plafond de 7 500 euros net, une seule demande, pendant un an, pour les sommes placées avant le 1er janvier 2027 ; épargne retraite, fonds solidaires et abondement de l'employeur exclus ; déblocage anticipé dès le premier enfant (et non plus au troisième, décret de 1987), et pour un enfant gravement malade. Blocage de cinq ans : « l'indisponibilité de cinq ans », rapporteure, [4258754]. Ce que la ligne 1 ne dit plus : les mots « intéressement » et « participation » (le titre dit « épargne salariale ») ; l'intéressement peut exister dans une petite entreprise, d'où « surtout ». La reprise d'entreprise par les salariés et l'usage exigé de la somme (biens ou services) ne sont pas dits, faute de place.",
+  "Tension": "Lue « égalité ou mérite » : le fruit du travail, à la disposition de qui l'a gagné, contre un avantage réservé aux salariés des grandes entreprises. Autres lectures possibles à l'annotation : Solidarité/Responsabilité (sécurité sociale contre épargne individuelle, Océane Godard) ou État/Privé.",
+  "r1": "Valérie Létard parle lors de la motion de rejet préalable, dans la même séance et sur le même texte (A.7, point 8) ; elle a voté pour l'ensemble.",
+  "r2 et r4": "Inattendues pratiques : les dépenses d'un enfant (r2) ; aucun pouvoir d'achat créé (r4, Eva Sas, pendant la motion de rejet préalable ; elle a voté contre l'ensemble).",
+  "Groupes": "LIOT et Horizons & Indépendants, sous leur borne (D-044), portent le côté « pour ».",
+  "r3": "Retouchée (vérification de fidélité, troisième passe) : « entreprises de plus de cinquante salariés », les mots de l'oratrice [4259602], au lieu de « grandes entreprises ».",
+  "Vote": "Le Sénat a adopté le texte le 17 décembre 2026, après l'Assemblée (vérification de fidélité, troisième passe ; relevé des votes, vague 3) : navette exact à la date du vote.",
+  "Place": "Texte entier adopté : au plus deux textes entiers adoptés par fenêtre de 28 jours (C21, D-073 point 9). Les jours 1 à 28 ont déjà T04 et T09 : la fiche passe en réserve (rang 2) le 20 décembre 2026, à promouvoir au jour 29 ou après (table).",
+  "Tension (annotation)": "Deux annotations à l'aveugle du texte, deux lectures, toutes deux hésitantes : EM à la première (jours 18 et suivants, « sans conviction ; SR ou EP plausibles »), SR à la vague 4 (« aucune tension ne s'impose » ; ligne 1 changée entre les deux). Tension gardée (EM), le 21 décembre 2026, comme pour T13 : les raisons ont été lues en EM sans écart (r1 à r4 à la première vague, r3 réécrite à la vague 4), et la lecture SR n'a pas d'attendue « contre » dans le débat (le « privilège » des cadres est un argument d'égalité, pas de solidarité) : passer en SR demanderait d'autres raisons, et l'arbitrage de la tension se ferait sur une seule lecture hésitante contre une autre. Troisième lecture demandée, texte seul, sans ses raisons ni sa tension (vague 5) : si elle n'est pas EM, la fiche est réécrite ou sort de la réserve avant d'être promue (jour 29 ou après). Fiche fragile.",
+  "Attente": "Sortie du lot de lancement le 21 décembre 2026 (rôle d'avant : reserve 2). Tension : deux lectures à l'aveugle indépendantes du texte seul donnent SR (vagues 4 et 5), une EM (première). Décision du 21 décembre 2026 : voir la note « Tension (vague 5) ». Jour 29 ou après (C21, texte entier adopté).",
+  "Tension (vague 5)": "Troisième lecture à l'aveugle du texte seul : SR, favorable 1, « aucune tension ne colle nettement » ; avec la vague 4, deux lectures indépendantes donnent SR. Décision du 21 décembre 2026 (sixième agent Contenu) : la tension reste EM et les lignes 1 et 2 sont réécrites. Le débat est en égalité ou mérite (r1 : le fruit du travail ; r3 : un privilège des salariés des grandes entreprises), raisons lues en EM sans écart ; c'est le résumé qui ne portait aucun indice de cet axe : il ne disait que « bloqué » et « retirer », ce qui se lit comme la liberté de disposer de son argent. La ligne 1 dit désormais le fait sur lequel les deux côtés s'opposent : qui a cette épargne (« elle n'est obligatoire que pour les entreprises d'au moins cinquante salariés », Romain Eskenazi [4259395], côté défavorable ; « aux salariés des entreprises de plus de cinquante salariés », Océane Godard [4259602] ; « si l'on peut regretter que tous les travailleurs ne disposent pas d'une épargne salariale », Valérie Létard [4258931], côté favorable). La ligne 2 reprend le blocage de cinq ans et le déblocage (une fois, pendant un an, jusqu'à 7 500 euros) ; « placées sur un plan » s'efface : l'épargne salariale est par définition placée sur un plan d'entreprise. Aligner sur SR aurait demandé deux raisons nouvelles du côté « contre » (aucune attendue « solidarité collective » nette dans le débat). Si la quatrième lecture (vague 6) n'est pas EM, la fiche est remplacée. À vérifier aussi : fidélité des lignes 1 et 2."
+ }
+}

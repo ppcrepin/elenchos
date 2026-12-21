@@ -365,3 +365,93 @@ Relevés par `construire.py` seulement (le serveur ne les relève pas, rien à c
   - Vérifications à faire (dans `verifications/vague-5/`) : annotation (paquet refait, 6 textes, 9 raisons), fidélité de toute la fiche, relevé indépendant (`releve/`), recoupement avec les essais (**candidat nouveau : 4746**, dossier DLR5L17N52749). Avant le 8 janvier.
 - **Écarté en lisant** : 5428 (préemption des baux commerciaux, case « décision locale », jour 26 de l'ancienne table) : l'amendement est technique (priorité du locataire sur la commune), un seul orateur l'a défendu et aucun député qui a voté contre n'a parlé de lui ; la case devient « à remplacer » (remplacement AH) dans `source/cases-prevues.json`.
 - **Reste à écrire pour 20 jours** : les jours 19 et 20 de la table recalculée (« tradition », sens 0, rejeté ; puis le candidat 6077, solidarité, sens 0, rejeté, sous-amendement douteux). Le plan B1 de D-074 (quatre grandes tensions) n'est pas encore appliqué à la table : à faire avant d'écrire beaucoup plus loin.
+
+## 21 décembre 2026, soir — sixième agent Contenu : écarts de la vague 5, lot de lancement scellé
+
+*Même méthode, mêmes outils. Copie de l'état de départ : `contenu-v6-sauvegarde/` du dossier de travail ; scripts : `contenu-v6-scripts/` (`sortir.py`, `cases_attente.py`, `attente.py`, `allonger.py`) ; corrections : `contenu-v6-fiches/corr-v6.json` ; essais sur copies : `contenu-v6-essai/`. Ordre suivi : les écarts tranchés (décisions), puis le scellement, puis les réécritures et les paquets (le scellement ne dépendait que de la liste des fiches qui sortent).*
+
+### Étape 1 — écarts de l'annotation n° 5 tranchés (fait)
+
+Sources : `verifications/vague-5/annotation/comparaison.txt` (15 éléments, 5 écarts), `doutes.md`. Règle : A.7 points 6 et 10 (`docs/essai/simulation-2.md`).
+
+| Écart | Décision | Comment |
+|---|---|---|
+| T19, tension lue SR (deuxième lecture indépendante qui lit SR) | **Tension gardée EM ; lignes 1 et 2 réécrites** | Le débat est en égalité ou mérite (r1 : le fruit du travail ; r3 : un privilège), raisons lues en EM sans écart ; c'est le résumé qui ne portait aucun indice de cet axe (« bloqué », « retirer » : la liberté de disposer de son argent). Ligne 1 : qui a cette épargne (« L'épargne salariale existe surtout dans les entreprises d'au moins 50 salariés. », sources dans la note « Tension (vague 5) ») ; ligne 2 : blocage et déblocage en une ligne. Aligner sur SR aurait demandé deux raisons « contre » nouvelles, sans attendue « solidarité collective » nette au débat. **Si la quatrième lecture (vague 6) n'est pas EM, T19 est remplacée.** |
+| T27 r2, côté lu « contre » (inattendue pratique « pour ») | **r2 remplacée** par une autre inattendue du même côté (A.7 point 10) | Hanane Mansouri (UDR), [3969974] : « Le problème est une administration trop lente : ce texte ne la répare pas, il la contourne. » Caroline Yadan (« simplifier et numériser ») se lisait comme un appui à la réforme. Ensemble pour la République, au-dessus de sa borne, sort de la fiche ; l'UDR, sous la sienne, y entre. r4 (inattendue pratique « contre ») reste : A.7 point 6 tenu. |
+| T25 r3, côté lu « pour » (attendue « contre ») | **r3 réécrite**, même oratrice, même extrait | « Supprimer cette règle, ce serait traiter une rupture choisie librement exactement comme un licenciement subi. » La raison dit ce que ferait la suppression servie. |
+| T25 r4, côté lu « pour », valeur lue 0 (inattendue pratique « contre ») | **r4 remplacée** par une autre inattendue du même côté (A.7 point 10) | Stéphane Viry (LIOT), [4100372] : « Cette règle vient d'une négociation du patronat et des syndicats : la supprimer balaierait leur travail. » (respect de la négociation, ni solidarité ni responsabilité). L'ancienne (Nicolas Turquois) a été lue « coût » puis « solidarité » par deux annotations : instable. r2 (inattendue pratique « pour ») reste. |
+| T13 (troisième lecture du texte seul) | **P confirmée** (deux lectures P sur trois) | Fiche gardée au lot, au jour 10. |
+
+- **Cause probable des trois côtés inversés** : la consigne du paquet B disait « favorable ou défavorable au texte » ; pour un titre en « Supprimer … », le lecteur a pu prendre « le texte » pour l'article. `outils/paquets.py` dit désormais, dans les deux paquets, que « favorable » veut dire favorable à ce que propose le titre (pour « Supprimer … », à la suppression). Les paquets anciens ne sont pas touchés.
+- Corrections appliquées par `outils/corriger.py` (extraits recopiés du compte rendu ; orateur, vote et groupe vérifiés par programme), sur une source de travail des fiches en attente, puis rendues à `source/en-attente/` (`contenu-v6-scripts/attente.py`). Notes des fiches mises à jour (T25 « r3 », « r4 », « Annotation (vague 5) », « Groupes » ; T27 « r2 », « Raisons », « Groupes » ; T19 « Tension (vague 5) », « Lignes »).
+
+### Étape 2 — fiches en attente et paquets de la vague 6 (fait)
+
+- **Sorties du lot, rangées dans `source/en-attente/`** (un fichier par fiche, format de la source, note « Attente » qui dit pourquoi et le rôle d'avant) : **T24** (jour 9 : fidélité de r2), **T27** (jour 18 : r2 remplacée, jamais vérifiée en fidélité), **T25** (réserve 3 : r3 et r4), **T19** (réserve 2 : lignes 1 et 2), **T15** (réserve 1 : toutes ses vérifications sont passées, mais texte entier adopté, jour 29 ou après ; sortie pour que le lot scellé ne porte que des textes à servir). 7260 y était déjà (même mesure que T25 : ne jamais servir les deux).
+- `source/cases-prevues.json` : les cases « fiche » de T15, T19 et T25 deviennent des cases ordinaires tirées de la fiche (scrutin, tension, sens, issue, commission, objet, suppression, `jour_min`) ; cases ajoutées pour T24 et T27 (`jour_min` 17). Table recalculée (`planifier.py`) : 56 jours, elle tient.
+- **`verifications/vague-6/`** :
+  - `annotation/` : paquet A (3 textes : T25, T27, déjà lus sans écart, et **T19, quatrième lecture**), paquet B (3 raisons : T25 r3 et r4, T27 r2), `cle.json` à part (ne va pas à l'annotateur). Paquet A d'abord. Tiré par `outils/sous_lot.py` puis `outils/paquets.py` d'un lot de travail des fiches en attente (`contenu-v6-essai/attente-lot.json`).
+  - `releve/` : scrutins 4746 et 6900, orateurs nouveaux seulement (Hanane Mansouri, Stéphane Viry).
+  - `recoupement/liste.md` : la table entière ; **aucun scrutin nouveau** (6900, 4746, 10429, 5384, 3061 déjà libres).
+  - `fidelite/a-verifier.md` (portée et huit points précis) et `fidelite/fiches-en-attente.md` (les cinq fiches lisibles). Brief qui nomme le modèle : hors du dépôt.
+- Comparaison au retour : `python3 -I outils/comparer.py annotation verifications/vague-6/annotation/cle.json <reponses.json>` ; `python3 -I outils/comparer.py votes verifications/vague-6/releve/cle-votes.json <reponses.json>`.
+
+### Étape 3 — le lot de lancement, scellé (fait)
+
+- **Fichier** : `jeu/textes/a-ne-pas-ouvrir/lot-test.json`, nom et place inchangés (c'est le seul lot que le serveur lise en ligne : `LOT_EN_LIGNE`, `jeu/src/serveur/textes.ts` ; FORMAT.md, « En bref »). `"lot": { "nom": "lancement", "exemple": false, "etat": "final", "date": "2026-12-21", "lancement": true }`, posé dans `source/lot-source.json`, puis `construire.py`. **`confirmations.json`** à côté (9 clés, tableau plus bas).
+- **Composition** : seules les fiches dont la fidélité, l'annotation, le relevé et le recoupement sont tous passés. 3 textes d'entrée, 16 textes du jour, aucune réserve. Le texte de rang k s'ouvre à 18h le jour P + k − 1.
+
+| Rang | S'ouvre (P = 21) | S'ouvre (P = 22) | Texte | Tension, sens | Vote |
+|---|---|---|---|---|---|
+| entrée 1 à 3 | dès l'import | dès l'import | T01, T02, T03 | EM 0, P 1, SO 0 | amendement rejeté, texte adopté, résolution rejetée |
+| jour 1 | lun. 21 déc. | mar. 22 déc. | T04 | SR 1 | texte adopté |
+| jour 2 | 22 déc. | 23 déc. | T12 | EP 0 | article rejeté |
+| jour 3 | 23 déc. | 24 déc. | T06 | S 0 | amendement adopté |
+| jour 4 | 24 déc. | 25 déc. | T07 | SO 1 | amendement adopté (texte retiré) |
+| jour 5 | 25 déc. | 26 déc. | T08 | T 0 | amendement rejeté |
+| jour 6 | 26 déc. | 27 déc. | T09 | EP 1 | texte adopté |
+| jour 7 | 27 déc. | 28 déc. | T11 | S 1 | amendement rejeté |
+| jour 8 | 28 déc. | 29 déc. | T10 | SR 0 | amendement adopté |
+| jour 9 | 29 déc. | 30 déc. | T14 | S 1 | amendement rejeté |
+| jour 10 | 30 déc. | 31 déc. | T13 | P 1 | amendement rejeté (texte retiré) |
+| jour 11 | 31 déc. | 1er janv. | T16 | EP 1 | amendement adopté |
+| jour 12 | 1er janv. | 2 janv. | T17 | EM 0 | amendement rejeté |
+| jour 13 | 2 janv. | 3 janv. | T18 | SO 0 | résolution rejetée |
+| jour 14 | 3 janv. | 4 janv. | T20 | S 1 | amendement rejeté |
+| jour 15 | 4 janv. | 5 janv. | T26 | SO 0 | amendement adopté |
+| jour 16 | mar. 5 janv. | mer. 6 janv. | T05 | EM 1 | amendement rejeté |
+
+- Ordre : celui du cinquième agent, sans T24 (les jours 10 à 17 remontent d'un rang). Jamais la même tension deux jours de suite ; aucun orateur deux jours de suite ; 9 rejets sur 16 (3 sur 7 la première semaine) ; « Supprimer » 5 adoptés pour 5 rejetés ; « objet:amendement » 5 adoptés sur 12 ; deux textes entiers, adoptés (T04, T09) ; affaires sociales 5 sur la première fenêtre, entrée comprise (C25). Budget 2027 : T01, T17, T05 (trois, sous les quatre de D-074 point 5, arbitrage à ratifier).
+- **Sort final relu le 21 décembre 2026, soir** (D-073 point 7 ; pages des dossiers, `contenu-v6-web/`, identiques à celles de 14h43) : T26 et T20 (au Sénat, commission saisie le 13 octobre, rien depuis), T02 (au Sénat depuis le 3 décembre), T09 (nouvelle lecture adoptée le 16 décembre, au Sénat depuis le 17). Aucun sort renversé. T05, T01, T17 : budget 2027 adopté définitivement le 18 décembre (texte n° 413, lu par le cinquième agent). Les autres : fidélité n° 4, partie 4 (sort inchangé, définitif). **À relire pendant le jeu** : T26 avant le 4 janvier (si le Sénat rétablit l'article 62 et que la loi devient définitive avant que T26 s'ouvre).
+- **Confirmations** (`confirmations.json`) : les huit caractères d'empreinte de T18 ont changé avec son rang (13 au lieu de 14 : le rang est dans l'empreinte).
+
+| Clé | Ce qui est relevé | Lecture de Contenu |
+|---|---|---|
+| `C18:T07:49588291:lignes[0]` | « France » | règle générale sur le séjour irrégulier ; aucune nationalité visée (D-053 point 2) |
+| `C17:T11:a6e84c51:raisons[2].texte` | « national » | « procureur national antiterroriste », nom d'une fonction, pas une valeur |
+| `C17:T18:75003afe:raisons[2].texte`, `…raisons[3].texte` | « marché » | les marchés publics (la commande publique), pas une valeur |
+| `C18:T18:75003afe:titre`, `…lignes[1]`, `…lignes[2]` | « française », « France » | origine de la production achetée ; aucune nationalité de personne visée |
+| `C24:lot:-:tension:S:4` | 4 textes S sur 16 (bornes 1 à 3) | lot de lancement : la répartition se juge sur la table entière (S 7 sur 56) ; la borne passe à 4 dès 17 jours |
+| `C24:lot:-:tension:L:0` | aucun texte L | lot de lancement : la table en place 7 ; aucune fiche L écrite à ce jour (trois candidats écartés à la lecture) ; à reconfirmer à chaque allongement |
+
+- **Contrôles** (dans `jeu/`) :
+  - avant, lot provisoire : `node outils/controle-textes.ts textes/a-ne-pas-ouvrir/lot-test.json --premier-jour 2026-12-21 --lancement --comptes` : 19 textes, 9 constats bloquants, tous des « à confirmer » sans confirmation (C17 3, C18 4, C24 2), aucun autre ; même résultat avec `--premier-jour 2026-12-22` et avec `--organes textes/a-ne-pas-ouvrir/organes.json` (C15 et C22 passent) ;
+  - après le scellement, sans `--lancement` : **« OK »** avec `--premier-jour 2026-12-21` **et** avec `--premier-jour 2026-12-22` (avec et sans `--comptes`, avec et sans `--organes`) ; C27 : aucun vote de plus de 18 mois (le plus ancien : 30 octobre 2025) ;
+  - `node outils/controle.ts` : **« Contrôle : OK »** (le vrai lot y est jugé, lot final : OK).
+- `construire.py` : 0 bloquant ; il relève, sans bloquer, C22 (Ensemble pour la République 10 au-dessus de 9,2 ; Horizons, LIOT et UDR à 4 sous 4,6 : le serveur l'accepte en lancement, ce qui reste possible), C23 (S 1 sens 0 pour 3) et C24, comme le serveur.
+
+### Étape 4 — le reste du stock et l'allongement (en cours)
+
+- **Le lot couvre 16 jours de textes.** Dernier texte : rang 16, ouvert le **mardi 5 janvier à 18h avec P = 21**, le **mercredi 6 janvier avec P = 22**. Premier soir sans texte : le 6 janvier (P = 21) ou le 7 (P = 22). Le serveur écrit « jours bientot epuises » dès qu'il reste moins de sept jours, soit vers le 30 ou le 31 décembre.
+- **Prête, vérifiée, à ajouter par allongement** : T15, mais pas avant le jour 29 (C21 : deux textes entiers adoptés au plus par fenêtre de 28 jours, T04 et T09 tiennent la première).
+- **En attente d'une vérification** :
+  - T24 : fidélité de r2 seule → jour 17 dès ce retour ;
+  - T27 : fidélité de toute la fiche, annotation de r2 (vague 6) ; relevé et recoupement faits → jour 18 ;
+  - T19 : fidélité des lignes 1 et 2, quatrième lecture du texte (vague 6) → jour 29 ou après ;
+  - T25 : fidélité de r3 et r4 (et doute sur le titre), annotation de r3 et r4 (vague 6) → jour 33 ou après ;
+  - 7260 : fiche prête, jamais vérifiée ; même mesure que T25 (l'une ou l'autre).
+- **Essai d'allongement fait** (copie, `contenu-v6-essai/allong/`, `contenu-v6-scripts/allonger.py`) : T24 au jour 17 et T27 au jour 18 → `construire.py` 0 bloquant (table recalculée sur la copie), serveur : une seule clé nouvelle à confirmer, `C16:T27:…:raisons[1].depute.elision` (« d'Hanane Mansouri », h muet) ; la clé C24 S:4 devient sans objet (S 4 sur 18 est dans les bornes). 18 jours : dernier texte le 7 janvier (P = 21) ou le 8 (P = 22).
+- **Le geste d'allongement**, dans l'ordre : (1) déplacer la fiche de `source/en-attente/` dans `source/lot-source.json`, rôle `jour`, rang suivant, note « Attente » retirée (`allonger.py` le fait sur une copie : le refaire sur la source, ou copier sa sortie) ; (2) retirer sa case de `source/cases-prevues.json` ; (3) `plan`, puis `bld` (`contenu-v5-scripts/env.sh`) ; (4) `node outils/controle-textes.ts textes/a-ne-pas-ouvrir/lot-test.json --premier-jour <P réel>` : les clés données doivent être celles qu'on attend, et rien d'autre ; les ajouter à `confirmations.json`, retirer celles « sans objet » ; « OK » attendu ; (5) `node outils/controle.ts`. **Ne jamais toucher un texte déjà ouvert** (rôle, rang, contenu : C30, C32) ; `"lancement": true` reste tant qu'il y a moins de 56 jours ou moins de 3 réserves.
+- **Pour 20 jours vérifiés avant le 2 janvier** : T24 et T27 (vérifications ci-dessus), puis deux fiches neuves, jours 19 et 20 de la table recalculée sur la copie : case AB (« tradition », sens 0, rejeté, à remplacer) et la case de 6077 (solidarité, sens 0, rejeté), puis leurs quatre vérifications.
+- **Candidats lus et écartés (sixième agent)** : 6077 (sous-amendement à un amendement lui-même rejeté : la mesure ne se lit pas seule) ; 6203 (amendement de précision ; les orateurs « contre » parlent de l'article 2, pas de l'amendement) ; recherche d'une tension T dans `stock-tout` : rien d'utilisable. Pistes non lues jusqu'au bout : 9202 (article premier adopté, corps de catégorie B pour les AESH, 161-119 : orateurs des deux côtés, dont Horizons et UDR contre), 5106 et 5107 (dossier « usage » u1), 6125, 6288, 5441. À éviter : 8609 (conflit avec l'essai 2, recoupement de la vague 5).
+- Table : la case du jour 26 (précaution, sens 0, adopté) nommait deux pistes en conflit avec l'essai 2 (recoupement de la vague 5) : à ne pas prendre.

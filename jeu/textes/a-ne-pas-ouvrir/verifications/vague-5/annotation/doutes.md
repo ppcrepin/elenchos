@@ -1,0 +1,6 @@
+- 157998 : tension SO ou S (sécurité/liberté) ; j'ai pris SO, mais le texte parle aussi de protection des victimes.
+- 1241B0 : SR (responsabilité individuelle) retenu, mais S (liberté) ou EM possibles ; aucune tension ne colle nettement.
+- 6EAB7D : P retenu (précaution/innovation), mais innovation convient mal ; L, S ou EP possibles.
+- 094C48 : raison pratique (simplifier) ou ouverture ? j'ai répondu contre, aucune des deux.
+- 5A924C : argument factuel sur la mesure de l'influence ; rattaché à l'État par défaut, aucune des deux possible.
+- 5374A0 : argument de coût (aucune des deux possible) mais conclusion sur le modèle social ; j'ai pris la solidarité.

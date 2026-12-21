@@ -1,0 +1,122 @@
+{
+ "id": "T27",
+ "role": "jour",
+ "rang": 18,
+ "titre": "Supprimer le renouvellement automatique des titres de séjour",
+ "lignes": [
+  "Un titre de séjour de longue durée se renouvelle sur demande, preuves à l'appui.",
+  "Le renouvellement deviendrait automatique pour les cartes pluriannuelles et de résident.",
+  "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+ ],
+ "tension": "SO",
+ "sens": 0,
+ "commission": "commission des lois",
+ "auteur": {
+  "type": "depute",
+  "nom": "Éric Pauget",
+  "feminin": false,
+  "groupe": "Droite Républicaine",
+  "depot": "2025-12-03"
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2025-12-11",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 4746
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/4746",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Le pays demande une immigration beaucoup plus contrôlée : ce texte va à rebours.",
+   "depute": {
+    "nom": "Jonathan Gery",
+    "feminin": false,
+    "groupe": "Rassemblement National",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
+    "date": "2025-12-11",
+    "extrait": "Cette proposition de loi va à rebours de l'aspiration des Français, qui souhaitent que l'immigration soit beaucoup plus contrôlée et réellement maîtrisée."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Le problème est une administration trop lente : ce texte ne la répare pas, il la contourne.",
+   "depute": {
+    "nom": "Hanane Mansouri",
+    "feminin": true,
+    "groupe": "Union des droites pour la République",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
+    "date": "2025-12-11",
+    "extrait": "Cela signifie très clairement que le problème n'est ni l'arbitraire, ni une sévérité excessive, ni encore un État qui multiplierait les refus ; le problème, c'est la machine administrative, trop lente, trop complexe, trop fragile. Or votre texte ne règle absolument pas ce problème-là. Pire encore, il le contourne, comme si renoncer à vérifier équivalait à simplifier."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Ceux qui respectent les lois font tourner nos entreprises et nos hôpitaux : cessons d'en faire des suspects.",
+   "depute": {
+    "nom": "Stéphane Lenormand",
+    "feminin": false,
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
+    "date": "2025-12-11",
+    "extrait": "Mais arrêtons de criminaliser ceux qui respectent les lois et font tourner nos entreprises, nos hôpitaux, nos services publics."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Les tribunaux administratifs sont engorgés, les préfectures manquent d'agents, et cela coûte cher.",
+   "depute": {
+    "nom": "Colette Capdevielle",
+    "feminin": true,
+    "groupe": "Socialistes et apparentés",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
+    "date": "2025-12-11",
+    "extrait": "les tribunaux administratifs font face à une embolie. La situation devient insupportable – les fonctionnaires de préfecture sont en nombre insuffisant, il faut recruter des vacataires, les délais s'allongent – et le coût pour nos finances publiques est énorme."
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Candidat de la table (case « indépendance ou ouverture », sens 0, rejeté, prévue au jour 44), écrit le 21 décembre 2026 par le cinquième agent Contenu et placé au jour 18 pour allonger le lot de lancement (s'ouvre le 8 janvier). Le débat sur l'amendement a des orateurs des deux côtés ; les groupes pris (RN, EPR, LIOT, SOC) évitent la Droite Républicaine, au-dessus de sa borne de C22.",
+  "Objet": "Amendement de suppression n° 1 d'Éric Pauget (Droite Républicaine) et amendements identiques n° 4 (Jonathan Gery), 9 (Hanane Mansouri) et 21, à l'article 1er de la proposition de loi de Fatiha Keloua Hachi visant à garantir un renouvellement automatique des titres de séjour de longue durée (dossier DLR5L17N52749, n° 1799 ; texte de la commission des lois n° 2199), première lecture ; déposé le 3 décembre 2025 ; rejeté le 11 décembre 2025, 30 pour, 102 contre. Le gouvernement était favorable à la suppression.",
+  "Lignes": "Article 1er du texte de la commission (n° 2199, lu sur la page de l'Assemblée le 21 décembre 2026) : nouvel article L. 411-3-1 du code de l'entrée et du séjour des étrangers : « La carte de séjour pluriannuelle mentionnée au 4° de l'article L. 411-1 et les cartes de résident mentionnées aux 5° et 6° du même article L. 411-1 sont renouvelées automatiquement par l'autorité administrative. » Ligne 1 : le droit actuel, tel que Caroline Yadan le résume (le demandeur montre qu'il remplit toujours les conditions et prouve sa résidence, paragraphe 3970388). L'article 2 (nouveau), non visé par l'amendement, prévoit la consultation de la commission du titre de séjour quand la préfecture s'apprête à refuser le renouvellement : non dit.",
+  "Titre": "Convention 13 : « Supprimer » + la mesure ; 60 caractères.",
+  "r1": "Jonathan Gery présente l'amendement identique n° 4 : « l'aspiration des Français » rendue par « le pays ». Attendue « indépendance » (maîtrise de l'immigration).",
+  "r2": "Inattendue pratique, remplacée le 21 décembre 2026 (sixième agent Contenu ; A.7 point 10 : côté de l'ancienne r2, Caroline Yadan, non retrouvé à l'annotation n° 5, lue « contre » : « simplifier et numériser la procédure » se lisait comme un appui à la réforme). Autre inattendue du côté « pour » : Hanane Mansouri (UDR, sous sa borne de C22 ; Ensemble pour la République, au-dessus de la sienne, sort de la fiche), discussion générale [3969974], vote « pour » vérifié par programme : le problème est la machine administrative, que le texte contourne au lieu de la réparer (l'efficacité, pas la valeur). Extrait pris hors de ses propos chargés (« subversion migratoire », autre paragraphe, écarté). Élision « d' » devant un h muet (C16, à confirmer). À vérifier : fidélité et annotation (vague 6).",
+  "r3": "Stéphane Lenormand, discussion générale (l'article 1er est tout le dispositif du texte) : « criminaliser » rendu par « en faire des suspects ». Attendue « ouverture ».",
+  "r4": "Colette Capdevielle, rapporteure, répond aux amendements de suppression (elle a voté contre). Inattendue pratique (l'engorgement et le coût).",
+  "Raisons": "Une inattendue de chaque côté (A.7, point 6) : r2 et r4, toutes deux pratiques. Écartés : Hanane Mansouri pour son paragraphe [3970696] (« subversion migratoire », mot chargé), Jordan Guitton (même raison que r1, même groupe), Nicolas Tryzna (Droite Républicaine, au-dessus de sa borne ; porte déjà T24 r2), Caroline Yadan (côté non retrouvé, vague 5), les échanges vifs de la fin du débat.",
+  "Groupes": "RN, UDR, LIOT, SOC (21 décembre 2026, soir : UDR remplace Ensemble pour la République, au-dessus de sa borne).",
+  "Vote": "Amendement rejeté, 30 pour, 102 contre : étape aucune (C9). La proposition de loi a été adoptée par l'Assemblée le 11 décembre 2025 (T.A. n° 197) avec son article 1er ; rien ne renverse le rejet de la suppression (D-073 point 7).",
+  "Suite": "Sort relu le 21 décembre 2026 sur la page du dossier (DLR5L17N52749) : transmise au Sénat le 12 décembre 2025 (texte n° 218), commission des lois du Sénat saisie le même jour, rien depuis. À relire avant que le texte s'ouvre (8 janvier) : si le Sénat supprimait l'article 1er et que la loi devenait définitive, l'issue « rejeté » tromperait le joueur.",
+  "Dépôt": "Amendement n° 1 (texte 2199) déposé le 3 décembre 2025 (open data des amendements) ; Éric Pauget, Droite Républicaine (PO845425) au dépôt.",
+  "Attente": "Sortie du lot de lancement le 21 décembre 2026 (rôle d'avant : jour 18). Annotation à l'aveugle n° 5 : côté de r2 (inattendue pratique « pour ») non retrouvé (A.7 point 10). Raisons à réécrire, puis réannotation (vague 6), fidélité de toute la fiche (jamais faite) ; relevé (vague 5, sans écart) et recoupement (libre) faits."
+ }
+}

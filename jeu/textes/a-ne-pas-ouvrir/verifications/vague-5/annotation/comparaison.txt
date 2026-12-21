@@ -1,0 +1,6 @@
+15 éléments comparés ; 5 écarts
+- texte T19 : tension SR au lieu de EM
+- T27 r2 : côté contre au lieu de pour (bloquant pour un inattendu, A.7 point 10)
+- T25 r3 : côté pour au lieu de contre (bloquant pour un inattendu, A.7 point 10)
+- T25 r4 : côté pour au lieu de contre (bloquant pour un inattendu, A.7 point 10)
+- T25 r4 : valeur 0 au lieu de aucun

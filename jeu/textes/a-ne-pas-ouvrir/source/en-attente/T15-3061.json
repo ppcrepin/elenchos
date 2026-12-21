@@ -1,0 +1,118 @@
+{
+ "id": "T15",
+ "role": "reserve",
+ "rang": 1,
+ "titre": "Inscrire le consentement dans la définition du viol",
+ "lignes": [
+  "Le viol était défini par la violence, la contrainte, la menace ou la surprise.",
+  "Tout acte sexuel sans consentement deviendrait une agression sexuelle ou un viol.",
+  "Le consentement devrait être libre et éclairé ; le silence seul ne vaudrait pas accord."
+ ],
+ "tension": "T",
+ "sens": 1,
+ "commission": "commission des lois",
+ "auteur": {
+  "type": "depute",
+  "nom": "Marie-Charlotte Garin",
+  "feminin": true,
+  "groupe": "Écologiste et Social",
+  "depot": "2025-01-21"
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-10-23",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 3061
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3061",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Le droit pénal évolue avec la société : il aura fallu des siècles pour admettre le principe du consentement.",
+   "depute": {
+    "nom": "Lise Magnier",
+    "feminin": true,
+    "groupe": "Horizons & Indépendants",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
+    "date": "2025-10-23",
+    "extrait": "Depuis toujours, notre droit pénal évolue avec les époques, les évolutions de la société et les affaires judiciaires. La proposition de loi modifiant la définition pénale du viol et des agressions sexuelles que nous examinons est l'un de ces textes qui marquent une époque et qui apportent une contribution cruciale à notre société. Il aura fallu plusieurs décennies, plus exactement plusieurs siècles, pour que nous admettions le principe du consentement."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Aujourd'hui, 73 % des plaintes pour viol sont classées sans suite, faute de preuves matérielles.",
+   "depute": {
+    "nom": "Émilie Bonnivard",
+    "feminin": true,
+    "groupe": "Droite Républicaine",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
+    "date": "2025-10-23",
+    "extrait": "Par ailleurs, même quand une plainte est déposée, les viols font l'objet d'une forme d'impunité persistante liée à la rédaction actuelle du code pénal. Ainsi, 73 % des plaintes sont classées sans suite faute de preuves ou d'éléments matériels, et les condamnations restent rares. En 2021, 168 000 viols ou tentatives de viol ont été enregistrés en France, mais seules 10 000 plaintes ont abouti à une condamnation. Huit victimes sur dix ne portent pas plainte, par peur que leur témoignage ne soit pas pris au sérieux ou que la justice ne donne pas suite."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Sous couvert de protéger les femmes, ce texte bouleverse un équilibre vieux de plusieurs siècles.",
+   "depute": {
+    "nom": "Sophie Blanc",
+    "feminin": true,
+    "groupe": "Rassemblement National",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
+    "date": "2025-10-23",
+    "extrait": "Nous voilà réunis pour adopter une réforme qui prétend protéger les femmes, mais qui risque en réalité de leur nuire et, plus largement, de porter atteinte à l'équilibre social. (Exclamations sur plusieurs bancs des groupes LFI-NFP et EcoS.) Derrière le vernis moral et les slogans faciles, cette proposition de loi bouleverse un équilibre vieux de plusieurs siècles."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "L'accusé devrait prouver qu'il avait l'accord de l'autre : c'est inverser la charge de la preuve.",
+   "depute": {
+    "nom": "Sophie Ricourt Vaginay",
+    "feminin": true,
+    "groupe": "Union des droites pour la République",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N008",
+    "date": "2025-10-23",
+    "extrait": "Derrière ce glissement s'en cache un autre, plus profond encore : celui de l'inversion de la charge de la preuve. Depuis toujours dans notre droit, c'est à l'accusation de démontrer la culpabilité, jamais à l'accusé de prouver son innocence. Or, en fondant le viol uniquement sur le non-consentement, sans exigence de preuve matérielle, on place l'accusé dans une position impossible : devoir démontrer qu'il avait l'accord de la victime. Mais comment prouver un consentement ? Par un mot ? Un geste ? Une intention ? C'est juridiquement intenable et moralement dangereux."
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Remplace l'ancien T15 (superdividendes, scrutin 9341) : amendement adopté en première lecture dans la première partie du projet de loi de finances pour 2027, que l'Assemblée a rejetée le 4 novembre 2026 (scrutin 9759) ; l'amendement est tombé avec elle (arbitrage de l'équipe, point a ; D-073 point 5). Le budget a ensuite été adopté en lecture définitive le 18 décembre 2026 (texte adopté n° 413, article 49, alinéa 3, de la Constitution) : le remplacement tient, car le vote servi aurait été celui d'une mesure tombée en première lecture, et la mesure n'est pas dans le texte n° 413 (aucune « contribution additionnelle sur les revenus distribués », le dispositif de l'amendement n° I-3944 ; recherche dans le texte faite le 21 décembre 2026). Pour tout futur candidat de ce budget, lire le texte n° 413, pas seulement le rejet de novembre. Le budget 2027 garde deux fiches au plus (D-073 point 6 : T01 et T17, dont les mesures ne sont pas non plus dans le texte n° 413, vérification de fidélité, quatrième passe). Le scrutin 3061 était dans la table (tradition ou changement, sens 1, adopté) ; la case du jour 12 a changé de tension (égalité ou mérite devenue tradition ou changement).",
+  "Objet": "Ensemble de la proposition de loi modifiant la définition pénale du viol et des agressions sexuelles (dossier DLR5L17N51349), texte de la commission mixte paritaire, adopté le 23 octobre 2025 (155 pour, 31 contre) ; le Sénat l'a voté le 29 octobre 2025 : à la date du vote, le Sénat devait encore voter (navette). Loi promulguée le 6 novembre 2025.",
+  "Auteur": "Marie-Charlotte Garin, première signataire, avec Véronique Riotton ; déposée le 21 janvier 2025 ; groupe au dépôt : Écologiste et Social (organe PO845439).",
+  "Lignes": "Débat : critères matériels (violence, contrainte, menace ou surprise : Lise Magnier, Émilie Bonnivard), gardés par le texte, qui ajoute l'absence de consentement à la définition ; consentement « libre et éclairé, spécifique, préalable et révocable », qui « ne peut être déduit du seul silence ou de la seule absence de réaction de la victime » (texte n° 1982, article premier ; Sophie Ricourt Vaginay, paragraphe 3854061). « spécifique, préalable et révocable » non dits, faute de place. Ligne 1 à l'imparfait : la loi est promulguée depuis le 6 novembre 2025 (vérification de fidélité, troisième passe) ; ligne 3 : « seul » ajouté (même vérification).",
+  "Tension": "Lue « tradition ou changement » : une définition ancienne, bâtie par des siècles de droit et de jurisprudence, contre une définition nouvelle. Autre lecture possible à l'annotation : Sécurité/Liberté (protéger les victimes contre les droits de la défense).",
+  "r2 et r4": "Inattendues pratiques : l'impunité chiffrée (r2) ; la charge de la preuve (r4, raison de droit : jamais attendue, A.7 et règle de la reprise du 20 décembre 2026).",
+  "Groupes": "Horizons & Indépendants (r1), sous sa borne (D-044). L'Union des droites pour la République a son nom en toutes lettres depuis le 5 septembre 2025 : la séance est du 23 octobre 2025.",
+  "r1": "Retouchée (vérification de fidélité, troisième passe) : l'oratrice parle d'admettre le principe du consentement, pas de l'inscrire dans le droit pénal [3854136].",
+  "Place": "Texte entier adopté : au plus deux textes entiers adoptés par fenêtre de 28 jours (C21, l'objet du vote compte comme une forme, arbitrage de l'équipe, D-073 point 9). Les jours 1 à 28 ont déjà T04 et T09 : la fiche passe en réserve (rang 1) le 20 décembre 2026, à promouvoir au jour 29 ou après (table).",
+  "Attente": "Sortie du lot de lancement le 21 décembre 2026 (rôle d'avant : reserve 1). Toutes ses vérifications sont passées (fidélité n° 3 et n° 4, annotation vague 4 sans écart, relevé, recoupement libre). Texte entier adopté : jour 29 ou après (C21, deux textes entiers adoptés au plus par fenêtre de 28 jours ; T04 et T09 tiennent la première). Sortie de la réserve pour que le lot scellé ne porte que des textes à servir ; revient par allongement."
+ }
+}

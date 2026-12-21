@@ -1,0 +1,120 @@
+{
+ "id": "T24",
+ "role": "jour",
+ "rang": 9,
+ "titre": "Supprimer le contrôle des grands groupes de médias",
+ "lignes": [
+  "Les plafonds de 1986 par média feraient place à un seuil d'influence tous supports.",
+  "Un propriétaire qui le dépasse serait contrôlé par l'Arcom, qui pourrait le sanctionner.",
+  "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+ ],
+ "tension": "EP",
+ "sens": 1,
+ "commission": "commission des affaires culturelles et de l'éducation",
+ "auteur": {
+  "type": "depute",
+  "nom": "Philippe Ballard",
+  "feminin": false,
+  "groupe": "Rassemblement National",
+  "depot": "2026-02-06"
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-02-12",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 5384
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/5384",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Le pluralisme naît des entrepreneurs qui créent et font vivre des médias, pas de la surveillance d'un censeur.",
+   "depute": {
+    "nom": "Maxime Michelet",
+    "feminin": false,
+    "groupe": "Union des droites pour la République",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
+    "date": "2026-02-12",
+    "extrait": "Face à ce texte, le groupe UDR défend la liberté d'entreprendre et d'investir, qu'il faut encourager et non décourager, comme vous le proposez, car, dans une démocratie libérale, la pluralité des opinions ne repose jamais sur la surveillance d'un censeur étatique mais toujours sur la capacité des entrepreneurs, des investisseurs, des éditeurs, des acteurs du secteur médiatique à créer, développer et faire prospérer des outils et des voix alternatives, particulièrement à l'heure où la linéarité des médias a définitivement volé en éclats."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Certains médias n'existent encore que parce que leurs actionnaires ont accepté d'y remettre des fonds.",
+   "depute": {
+    "nom": "Nicolas Tryzna",
+    "feminin": false,
+    "groupe": "Droite Républicaine",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
+    "date": "2026-02-12",
+    "extrait": "Ce qui compte, ce n'est pas qui possède un média, mais qui y travaille. Les journalistes, les sociétés de rédaction doivent être protégés et disposer de garanties concrètes. Ayez l'honnêteté d'avouer que, si certains médias existent encore, c'est parce que leurs actionnaires ont accepté d'y remettre des fonds : Le Point, par exemple, n'existerait pas sans l'action de François Pinault, ni Le Monde sans Xavier Niel."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "La loi a quarante ans, la concentration a grandi depuis : la puissance publique doit réagir fortement.",
+   "depute": {
+    "nom": "Céline Hervieu",
+    "feminin": true,
+    "groupe": "Socialistes et apparentés",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
+    "date": "2026-02-12",
+    "extrait": "En France, la loi régulant la concentration dans les médias date d'il y a quarante ans. Internet est passé par là, les médias globaux et la concentration capitalistique également. La puissance publique doit réagir par des mesures fortes."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Posséder un journal ou une chaîne ne dit plus l'influence : il faut regarder tous les canaux d'un groupe.",
+   "depute": {
+    "nom": "Nicole Sanquer",
+    "feminin": true,
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
+    "date": "2026-02-12",
+    "extrait": "Autrement dit, il n'est aujourd'hui plus pertinent de mesurer la capacité d'influence à la possession d'un journal ou d'une chaîne. Il faut considérer la maîtrise, par certains acteurs, d'écosystèmes entiers de diffusion."
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Remplace T05 (scrutin 8750, budget de l'État pour 2027 déjà deux fois au lot : T01, T17 ; D-073 point 6) au jour 2. Candidat nouveau du stock de 18 mois ; même mesure que le candidat 5412 (article premier adopté), retiré de la table : un seul des deux scrutins au lot.",
+  "Objet": "Amendement n° 8 de Philippe Ballard (Rassemblement National) et amendements identiques n° 14 (Nicolas Tryzna) et 40 (Éric Ciotti), suppression de l'article premier (texte de la commission n° 2429) de la proposition de loi visant à empêcher la constitution de monopoles économiques dans le secteur des médias d'information (dossier DLR5L17N53329, Sophie Taillé-Polian), première lecture ; déposé le 6 février 2026 ; rejeté 66 pour, 91 contre. L'article premier a ensuite été adopté le même jour, à la séance suivante (scrutin 5412, séance du soir, RUANR5L17S2026IDS30264 ; note corrigée après la vérification de fidélité, quatrième passe, qui avait relevé « même séance ») ; la discussion n'est pas allée au vote de l'ensemble, rien depuis le 12 février 2026 (page du dossier lue le 21 décembre 2026). Présentation B (A.7, point 14), titre « Supprimer » (convention 13).",
+  "Lignes 1 et 2": "Article premier du texte n° 2429 : l'article 41 de la loi du 30 septembre 1986 est réécrit et les articles 41-1 à 41-3, qui portent les plafonds en vigueur, sont abrogés (« Nous passons donc d'interdictions absolues à des avis consultatifs », Béatrice Piron, paragraphe 4015633). À leur place : une « part d'influence cumulée » d'un ensemble de médias d'information contrôlés par une même personne, appréciée sur tous les supports (imprimé, numérique, télévision, radio, plateformes de vidéos, réseaux sociaux), la nature des contenus, la présence plurimédia et les synergies ; au-delà d'un seuil fixé par décret, l'Arcom « ouvre un contrôle pour s'assurer du respect du pluralisme » et « peut […] émettre des recommandations, des injonctions et des sanctions ». Lignes 1 et 2 reprises mot pour mot de la vérification de fidélité, quatrième passe (le résumé laissait croire à un contrôle qui s'ajoute, sans dire ce qu'il remplace ; « sanctions possibles » plutôt que « avec des sanctions »). L'interdiction de posséder au-delà du seuil, retirée en commission sur l'avis du Conseil d'État (Nicole Sanquer, 4015643), n'est plus dans le texte. « l'Arcom » est nommée, comme dans le débat (le régulateur des médias).",
+  "Tension": "État ou privé : la règle publique contre la concentration (pôle 0) contre la liberté d'entreprendre et d'investir dans les médias (pôle 1). Favorable à la suppression : sens 1.",
+  "r1": "Attendue « privé » : le pluralisme vient des entrepreneurs, pas d'un censeur (Maxime Michelet, discussion générale, sur l'article premier, A.7 point 8).",
+  "r3": "Attendue « État » : « La puissance publique doit réagir par des mesures fortes » (Céline Hervieu, discussion générale). Retouchée mot pour mot selon la vérification de fidélité, quatrième passe : le sujet de sa phrase est la loi de quarante ans, la concentration « également » passée par là [4016235].",
+  "Groupes": "Union des droites pour la République (r1) et Libertés, Indépendants, Outre-mer et Territoires (r4), sous leur borne (D-044). Horizons & Indépendants perd la raison de Béatrice Piron (elle garde T26 r2).",
+  "r2": "Attendue « privé » (21 décembre 2026, remplace l'inattendue pratique « usine à gaz » du même orateur, A.7 point 6, voir la note « Annotation ») : des médias ne vivent que des fonds remis par leurs actionnaires (Nicolas Tryzna, auteur de l'amendement identique n° 14, discussion générale, paragraphe 4016298 ; il a voté pour la suppression). « Certains médias » rend ses mots (« si certains médias existent encore »), pas « bien des journaux ».",
+  "r4": "Attendue « État » (21 décembre 2026) : Nicole Sanquer remplace Béatrice Piron, comme le recommande la vérification de fidélité, quatrième passe (l'ancienne raison faisait dire « il faut » à une oratrice qui saluait l'idée « pour le diagnostic » puis annonçait que son groupe ne voterait pas le texte). Raison et extrait repris du rapport, mot pour mot [4015643] ; elle a voté contre la suppression (scrutin 5384) ; groupe au jour de la séance vérifié par ajouter.resoudre. Pôle « État », comme l'annotation à l'aveugle (vague 4) a lu l'ancienne raison de même sens.",
+  "Annotation": "Vague 4 : l'ancienne r4 (inattendue pratique) a été lue « État », côté retrouvé. Lecture de l'annotateur retenue (règle des passes précédentes), puis A.7 point 6 : le côté « contre » n'a plus d'inattendue, donc le côté « pour » non plus ; r2 (inattendue pratique) est remplacée par une attendue « privé » du même orateur. La fiche a quatre attendues. Lignes 1 et 2, r2, r3 et r4 repassent l'annotation (vague 5).",
+  "Place": "Passe du jour 2 au jour 9 le 21 décembre 2026 (composition du lot de lancement, cinquième agent Contenu), par échange avec T12 : ses lignes et trois raisons viennent d'être corrigées (vérification de fidélité, quatrième passe ; annotation, vague 4), et r2 est neuve ; l'annotation de la vague 5 et la vérification de fidélité de r2 doivent revenir avant qu'il s'ouvre (le jour 2 s'ouvrait le 23 décembre à 18h, le jour 9 s'ouvre le 30 décembre à 18h). Table recalculée : elle tient (planifier.py, construire.py).",
+  "Attente": "Sortie du lot de lancement le 21 décembre 2026 (rôle d'avant : jour 9). Vérifications passées : annotation à l'aveugle (vague 5, sans écart), relevé (vague 4), recoupement (libre). Attend la vérification de fidélité de r2, raison neuve écrite par Contenu (vague 4). Prête à ajouter par allongement dès ce retour, au jour 17 ou après."
+ }
+}

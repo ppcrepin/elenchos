@@ -115,7 +115,7 @@
    "sens": 0,
    "issue": "adopte",
    "commission": "à déterminer (fenêtre de 18 mois)",
-   "sujet": "À pourvoir : précaution, stock actuel (eau potable, ZFE) (18 mois, D-073 point 3)",
+   "sujet": "À pourvoir : précaution, stock de 18 mois (D-073 point 3) ; les deux pistes notées avant (eau potable, ZFE) sont en conflit avec l'essai 2 (recoupement de la vague 5) : écartées",
    "supprimer": false,
    "etat": "à pourvoir",
    "confiance": "basse",
@@ -386,18 +386,30 @@
    "objet": "amendement"
   },
   {
-   "fiche": "T15",
-   "jour_min": 29,
    "scrutin": 3061,
-   "sujet": "Inscrire le consentement dans la définition du viol (T15, en réserve : texte entier adopté, C21)",
-   "confiance": "fiche écrite"
+   "tension": "T",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "commission des lois",
+   "objet": "texte",
+   "supprimer": false,
+   "jour_min": 29,
+   "etat": "fiche écrite, vérifiée, en attente (texte entier adopté : jour 29 ou après, C21)",
+   "confiance": "fiche écrite",
+   "sujet": "Inscrire le consentement dans la définition du viol (T15, en attente : source/en-attente/)"
   },
   {
-   "fiche": "T19",
-   "jour_min": 29,
    "scrutin": 10429,
-   "sujet": "Débloquer jusqu'à 7 500 euros d'épargne salariale (T19, en réserve : texte entier adopté, C21)",
-   "confiance": "fiche écrite"
+   "tension": "EM",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "commission des affaires sociales",
+   "objet": "texte",
+   "supprimer": false,
+   "jour_min": 29,
+   "etat": "fiche écrite, en attente (lignes 1 et 2 réécrites le 21 décembre 2026 : fidélité et annotation, vague 6)",
+   "confiance": "fiche écrite",
+   "sujet": "Débloquer jusqu'à 7 500 euros d'épargne salariale (T19, en attente : source/en-attente/)"
   },
   {
    "supprimer": false,
@@ -448,13 +460,43 @@
    "confiance": "basse"
   },
   {
-   "fiche": "T25",
-   "jour_min": 33,
    "scrutin": 6900,
-   "sujet": "Supprimer la baisse du chômage des ruptures conventionnelles (T25, en réserve : suppression rejetée, C21)",
+   "tension": "SR",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "commission des affaires sociales",
+   "objet": "amendement",
+   "supprimer": true,
+   "jour_min": 33,
+   "etat": "fiche écrite, en attente (r3 réécrite et r4 remplacée le 21 décembre 2026 : fidélité et annotation, vague 6)",
    "confiance": "fiche écrite",
-   "supprimer": false,
-   "etat": "à remplacer"
+   "sujet": "Supprimer le chômage raccourci après rupture conventionnelle (T25, en attente : source/en-attente/)"
+  },
+  {
+   "scrutin": 5384,
+   "tension": "EP",
+   "sens": 1,
+   "issue": "rejete",
+   "commission": "commission des affaires culturelles et de l'éducation",
+   "objet": "amendement",
+   "supprimer": true,
+   "jour_min": 17,
+   "etat": "fiche écrite, en attente (fidélité de r2 seulement ; le reste est vérifié)",
+   "confiance": "fiche écrite",
+   "sujet": "Supprimer le contrôle des grands groupes de médias (T24, en attente : source/en-attente/)"
+  },
+  {
+   "scrutin": 4746,
+   "tension": "SO",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "commission des lois",
+   "objet": "amendement",
+   "supprimer": true,
+   "jour_min": 17,
+   "etat": "fiche écrite, en attente (r2 remplacée le 21 décembre 2026 : fidélité de toute la fiche et annotation, vague 6)",
+   "confiance": "fiche écrite",
+   "sujet": "Supprimer le renouvellement automatique des titres de séjour (T27, en attente : source/en-attente/)"
   }
  ],
  "reserve": [
