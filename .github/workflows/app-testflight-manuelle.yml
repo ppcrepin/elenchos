@@ -1,0 +1,643 @@
+# Elenchos : plan B de la fabrication pour TestFlight, si Apple ne donne pas l'accès à l'API d'App Store Connect
+# (pas-à-pas-etape1.md, 1.9). Même fabrication et mêmes gardes que app-testflight.yml, mais signée « à la main » :
+# un certificat Apple Distribution et deux profils App Store, faits par le porteur sur developer.apple.com
+# (docs/etape-6/plan-b-signature.md), puis l'envoi à App Store Connect par altool, avec le compte Apple du porteur et un
+# mot de passe pour app, sans clé d'API. app-testflight.yml reste le plan A, inchangé.
+#
+# Il refuse de démarrer (tâche « garde », sur Linux, avant toute machine macOS), comme app-testflight.yml :
+# - hors de la branche mise-en-ligne, ou si la version n'est pas déjà sur main (vérifié par git) (D-054) ;
+# - si c'est une relance (« Re-run ») qui doit envoyer : elle garderait le numéro de fabrication déjà donné ;
+# - si `npm run controle` échoue, ou si un texte de l'interface porte encore la marque A_ECRIRE (CONTRAT.md 1.6) ;
+# - si l'adresse du serveur n'est pas fixée (jeu/ios/adresse-serveur.txt) ;
+# - la règle des heures, quand elle s'applique : à partir de 14h, heure de Paris, et le dimanche, puis de nouveau à 15h
+#   juste avant l'envoi (D-043, D-054).
+# Puis (tâche « coffre », sur Linux) : si un des sept secrets manque, ou n'a pas la forme attendue.
+#
+# LA RÈGLE DES HEURES EST SUSPENDUE JUSQU'À LA SORTIE SUR L'APP STORE (D-075), comme dans app-testflight.yml : même
+# ligne REGLE_DES_HEURES, même sens. Qui la remet dans app-testflight.yml la remet ici aussi (et dans les deux autres
+# endroits que nomme l'en-tête de app-testflight.yml).
+#
+# Les secrets sont saisis par le porteur lui-même, dans l'environnement GitHub « testflight » (réservé à la branche
+# mise-en-ligne) ; jamais dans le dépôt, jamais affichés (GitHub masque leurs valeurs dans le journal ; le nom du
+# certificat, qui porte le nom du porteur, est masqué aussi). Fichiers de signature et trousseau effacés à la fin.
+#   APPLE_ID_EQUIPE             identifiant d'équipe (Team ID), le même que pour app-testflight.yml
+#   SIGNATURE_P12               le fichier .p12 (certificat Apple Distribution et sa clé privée), en base64
+#   SIGNATURE_P12_MOT_DE_PASSE  le mot de passe de ce fichier .p12
+#   PROFIL_APPLICATION          le profil App Store de io.github.ppcrepin.elenchos, en base64
+#   PROFIL_EXTENSION            le profil App Store de io.github.ppcrepin.elenchos.reception, en base64
+#   ENVOI_COMPTE_APPLE          l'adresse e-mail du compte développeur Apple (titulaire du compte)
+#   ENVOI_MOT_DE_PASSE          un mot de passe pour app de ce compte (account.apple.com), jamais le mot de passe du compte
+# Le journal ne dit que « juste », « ÉCART », « permis », « refusé », « réussi », « échoué » ou « à voir », et les lignes
+# d'erreur de xcodebuild ou d'altool en cas d'échec.
+#
+# Trois choix au lancement :
+# - « envoyer » : décoché (par défaut), tout est fabriqué, vérifié, puis validé par Apple (altool --validate-app, qui
+#   éprouve aussi le compte et le mot de passe pour app), mais rien n'est envoyé ;
+# - « signature de l'archive » :
+#     manuelle  par défaut. L'archive est signée par Xcode avec le certificat et les deux profils (chaque cible reçoit
+#               le sien, par son identifiant ; les bibliothèques n'en reçoivent aucun). Les droits du projet sont pris
+#               avec le message en « production », la valeur du profil d'App Store.
+#     droits    repli : la même archive que le défaut de app-testflight.yml (sans signature, puis signée sur place avec
+#               les droits de App.entitlements) ; seul l'export signe avec le certificat et les profils.
+#   Les deux mènent au même export, signé à la main ; la vérification de l'IPA dit si le résultat est bon.
+# - « numero_app » : vide d'ordinaire. Si altool répond qu'il ne trouve pas l'application d'après son identifiant,
+#   relancer avec l'Apple ID de la fiche (chiffres seuls, App Store Connect › l'app › Informations sur l'app).
+#
+# Numéro de fabrication : 1000 + le numéro d'exécution de ce workflow (github.run_number, propre à chaque workflow).
+# Le décalage évite qu'il retombe sur un numéro déjà pris par app-testflight.yml. Apple demande un numéro plus grand à
+# chaque envoi d'une même version : si l'on revient un jour au plan A après un envoi d'ici, app-testflight.yml doit
+# d'abord prendre des numéros plus grands que le dernier envoyé d'ici.
+# Machine : macos-26, Xcode 26.6 choisi explicitement. Actions figées par leur empreinte de commit, les mêmes que dans
+# app-testflight.yml : actions/checkout v7.0.1, actions/setup-node v7.0.0.
+name: App - TestFlight (signature à la main)
+on:
+  workflow_dispatch:
+    inputs:
+      envoyer:
+        description: "Envoyer à App Store Connect (décoché : tout fabriquer, vérifier et faire valider par Apple, sans rien envoyer)"
+        type: boolean
+        default: false
+      signature_archive:
+        description: "Signature de l'archive (voir l'en-tête du fichier)"
+        type: choice
+        options:
+          - manuelle
+          - droits
+        default: manuelle
+      numero_app:
+        description: "Facultatif : l'Apple ID de la fiche d'Elenchos (chiffres seuls), seulement si altool ne trouve pas l'application"
+        type: string
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  # Le même groupe que app-testflight.yml : jamais deux fabrications pour Apple en même temps.
+  group: app-testflight
+  cancel-in-progress: false
+env:
+  # D-075 : « suspendue » jusqu'à la sortie sur l'App Store ; « appliquee » ensuite (voir l'en-tête de app-testflight.yml).
+  REGLE_DES_HEURES: suspendue
+  DECALAGE_NUMERO: "1000"
+jobs:
+  garde:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: jeu
+    steps:
+      - name: Branche, relance, heure, jour et choix du lancement
+        working-directory: .
+        env:
+          ENVOYER: ${{ inputs.envoyer }}
+          NUMERO_APP: ${{ inputs.numero_app }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/mise-en-ligne" ]; then
+            echo "refusé : la fabrication pour Apple ne part que de la branche mise-en-ligne (D-054)."
+            exit 1
+          fi
+          if [ "$ENVOYER" = "true" ] && [ "${GITHUB_RUN_ATTEMPT:-1}" != "1" ]; then
+            echo "refusé : une relance garde le numéro de fabrication $((DECALAGE_NUMERO + GITHUB_RUN_NUMBER)) ; pour envoyer, lancer une nouvelle exécution (Run workflow)."
+            exit 1
+          fi
+          if [ -n "$NUMERO_APP" ] && ! [[ "$NUMERO_APP" =~ ^[0-9]{6,12}$ ]]; then
+            echo "refusé : numero_app doit être l'Apple ID de la fiche, en chiffres seuls (6 à 12), ou rester vide."
+            exit 1
+          fi
+          if [ "$REGLE_DES_HEURES" = "suspendue" ]; then
+            echo "permis : branche mise-en-ligne ; règle des heures suspendue jusqu'à la sortie sur l'App Store (D-075)."
+            exit 0
+          fi
+          heure=$(TZ=Europe/Paris date +%H)
+          jour=$(TZ=Europe/Paris date +%u)
+          if [ "$jour" = "7" ] || [ "$((10#$heure))" -ge 14 ]; then
+            echo "refusé : pas de fabrication pour Apple à partir de 14h, heure de Paris, ni le dimanche (D-043, D-054)."
+            exit 1
+          fi
+          echo "permis : branche mise-en-ligne, avant 14h, en semaine."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Déjà sur main
+        working-directory: .
+        run: |
+          if git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "juste : cette version est déjà sur main (D-054)."
+          else
+            echo "refusé : mise-en-ligne ne reçoit que des versions déjà sur main (D-054)."
+            exit 1
+          fi
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+          package-manager-cache: false
+      - name: Bibliothèques
+        run: |
+          npm ci --no-audit --no-fund > /dev/null 2>&1 || { echo "échoué : npm ci"; exit 1; }
+      - name: Contrôle
+        run: npm run controle
+      - name: Aucun texte à écrire
+        run: |
+          if grep -rqE "['\"]A_ECRIRE['\"]" public; then
+            echo "refusé : des textes de l'interface portent encore la marque A_ECRIRE (CONTRAT.md 1.6) ; fichiers :"
+            grep -rlE "['\"]A_ECRIRE['\"]" public
+            exit 1
+          fi
+          echo "juste : aucun texte à écrire"
+      - name: Adresse du serveur
+        run: |
+          adresse=$(grep -v '^#' ios/adresse-serveur.txt | tr -d '[:space:]')
+          if [ -z "$adresse" ]; then
+            echo "refusé : l'adresse du serveur n'est pas encore écrite dans jeu/ios/adresse-serveur.txt (une ligne « https://nom.osc-fr1.scalingo.io », sous les commentaires)."
+            exit 1
+          fi
+          if ! [[ "$adresse" =~ ^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]]; then
+            echo "refusé : l'adresse du serveur est mal écrite dans jeu/ios/adresse-serveur.txt (attendu : https://hôte, sans port, sans chemin, sans « / » final)."
+            exit 1
+          fi
+          echo "juste : adresse du serveur fixée"
+
+  coffre:
+    # Sur Linux, en quelques secondes : les sept secrets sont-ils là, et de la bonne forme ? Rien n'est déchiffré ici.
+    needs: garde
+    runs-on: ubuntu-24.04
+    environment: testflight
+    timeout-minutes: 5
+    steps:
+      - name: Secrets présents et de la bonne forme
+        env:
+          APPLE_ID_EQUIPE: ${{ secrets.APPLE_ID_EQUIPE }}
+          SIGNATURE_P12: ${{ secrets.SIGNATURE_P12 }}
+          SIGNATURE_P12_MOT_DE_PASSE: ${{ secrets.SIGNATURE_P12_MOT_DE_PASSE }}
+          PROFIL_APPLICATION: ${{ secrets.PROFIL_APPLICATION }}
+          PROFIL_EXTENSION: ${{ secrets.PROFIL_EXTENSION }}
+          ENVOI_COMPTE_APPLE: ${{ secrets.ENVOI_COMPTE_APPLE }}
+          ENVOI_MOT_DE_PASSE: ${{ secrets.ENVOI_MOT_DE_PASSE }}
+        run: |
+          manque=""
+          for nom in APPLE_ID_EQUIPE SIGNATURE_P12 SIGNATURE_P12_MOT_DE_PASSE PROFIL_APPLICATION PROFIL_EXTENSION ENVOI_COMPTE_APPLE ENVOI_MOT_DE_PASSE; do
+            [ -n "${!nom}" ] || manque="$manque $nom"
+          done
+          if [ -n "$manque" ]; then
+            echo "refusé : il manque des secrets dans l'environnement testflight de GitHub :$manque."
+            echo "Rien n'est fabriqué. Les ajouter (docs/etape-6/plan-b-signature.md, geste 1.11 bis.9), puis lancer une nouvelle exécution."
+            exit 1
+          fi
+          refus=0
+          refuser() { echo "refusé : $1"; refus=$((refus + 1)); }
+          [[ "$APPLE_ID_EQUIPE" =~ ^[A-Z0-9]{10}$ ]] || refuser "APPLE_ID_EQUIPE n'a pas la forme d'un Team ID (10 lettres capitales ou chiffres)."
+          [[ "$ENVOI_COMPTE_APPLE" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || refuser "ENVOI_COMPTE_APPLE n'a pas la forme d'une adresse e-mail (celle du compte développeur Apple)."
+          # Un mot de passe pour app : quatre groupes de quatre lettres minuscules. Tout autre chose ressemble au mot de
+          # passe du compte Apple lui-même, qui n'a rien à faire dans GitHub.
+          [[ "$ENVOI_MOT_DE_PASSE" =~ ^[a-z]{4}-[a-z]{4}-[a-z]{4}-[a-z]{4}$ ]] || refuser "ENVOI_MOT_DE_PASSE n'a pas la forme d'un mot de passe pour app (abcd-efgh-ijkl-mnop) ; n'y mettez jamais le mot de passe de votre compte Apple (geste 1.11 bis.7)."
+          # Les fichiers en base64 : décodables, assez grands, et commençant comme un fichier signé (DER : « MII » ou « MIA »).
+          fichier() { # nom du secret, taille minimale en octets, ce qu'il doit être
+            local valeur octets
+            valeur=$(tr -d '[:space:]' <<<"${!1}")
+            if ! octets=$(base64 -d <<<"$valeur" 2>/dev/null | wc -c) || [ "$octets" -lt "$2" ] || ! [[ "$valeur" =~ ^MI[IA] ]]; then
+              refuser "$1 n'est pas $3 copié en base64 (refaire la copie, geste 1.11 bis.9)."
+            fi
+          }
+          fichier SIGNATURE_P12 1000 "un fichier .p12"
+          fichier PROFIL_APPLICATION 2000 "un profil (.mobileprovision)"
+          fichier PROFIL_EXTENSION 2000 "un profil (.mobileprovision)"
+          # Chaque profil est-il bien celui de sa cible ? Le contenu d'un profil est lisible sans déchiffrer.
+          compte() { base64 -d <<<"$(tr -d '[:space:]' <<<"${!1}")" 2>/dev/null | grep -a -c -F "<string>$APPLE_ID_EQUIPE.$2</string>" || true; }
+          [ "$(compte PROFIL_APPLICATION io.github.ppcrepin.elenchos)" -ge 1 ] || refuser "PROFIL_APPLICATION n'est pas le profil de io.github.ppcrepin.elenchos et de votre équipe (inversé avec l'extension ? gestes 1.11 bis.5 et 1.11 bis.9)."
+          [ "$(compte PROFIL_EXTENSION io.github.ppcrepin.elenchos.reception)" -ge 1 ] || refuser "PROFIL_EXTENSION n'est pas le profil de io.github.ppcrepin.elenchos.reception et de votre équipe (gestes 1.11 bis.6 et 1.11 bis.9)."
+          if [ "$refus" -gt 0 ]; then echo "Rien n'est fabriqué : $refus secret(s) à reprendre."; exit 1; fi
+          echo "juste : sept secrets présents, de la bonne forme"
+
+  fabriquer:
+    needs: coffre
+    runs-on: macos-26
+    environment: testflight
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: jeu
+    env:
+      XCODE: /Applications/Xcode_26.6.app
+      APPLICATION: io.github.ppcrepin.elenchos
+      SIGNATURE: ${{ inputs.signature_archive }}
+    steps:
+      - name: Numéro de fabrication
+        working-directory: .
+        run: |
+          echo "NUMERO=$((DECALAGE_NUMERO + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "juste : fabrication $((DECALAGE_NUMERO + GITHUB_RUN_NUMBER))"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+          package-manager-cache: false
+      - name: Machine et Xcode
+        run: |
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          echo "machine : macOS $(sw_vers -productVersion), image ${ImageVersion:-inconnue} ; $(xcodebuild -version | head -1)"
+      - name: Bibliothèques et interface copiée dans le projet iOS
+        run: |
+          npm ci --no-audit --no-fund > /dev/null 2>&1 || { echo "échoué : npm ci"; exit 1; }
+          npx cap sync ios > /dev/null 2>&1 || { echo "échoué : cap sync ios"; exit 1; }
+          if git diff --quiet -- ios; then echo "juste : le projet iOS du dépôt est celui que donne cap sync"; else echo "ÉCART : cap sync modifie le projet iOS du dépôt"; git diff --stat -- ios; exit 1; fi
+      - name: Trousseau, certificat et profils
+        env:
+          APPLE_ID_EQUIPE: ${{ secrets.APPLE_ID_EQUIPE }}
+          SIGNATURE_P12: ${{ secrets.SIGNATURE_P12 }}
+          SIGNATURE_P12_MOT_DE_PASSE: ${{ secrets.SIGNATURE_P12_MOT_DE_PASSE }}
+          PROFIL_APPLICATION: ${{ secrets.PROFIL_APPLICATION }}
+          PROFIL_EXTENSION: ${{ secrets.PROFIL_EXTENSION }}
+        run: |
+          umask 077
+          cles="$RUNNER_TEMP/cles"
+          mkdir -p "$cles"
+          trousseau="$cles/signature.keychain-db"
+          tr -d '[:space:]' <<<"$SIGNATURE_P12" | base64 --decode > "$cles/distribution.p12"
+          tr -d '[:space:]' <<<"$PROFIL_APPLICATION" | base64 --decode > "$cles/profil-application.mobileprovision"
+          tr -d '[:space:]' <<<"$PROFIL_EXTENSION" | base64 --decode > "$cles/profil-extension.mobileprovision"
+
+          # Un trousseau temporaire, au mot de passe tiré au hasard ici et jamais gardé.
+          mdp_trousseau=$(openssl rand -hex 24)
+          echo "::add-mask::$mdp_trousseau"
+          security create-keychain -p "$mdp_trousseau" "$trousseau"
+          security set-keychain-settings -lut 21600 "$trousseau"
+          security unlock-keychain -p "$mdp_trousseau" "$trousseau"
+          if ! security import "$cles/distribution.p12" -k "$trousseau" -f pkcs12 -P "$SIGNATURE_P12_MOT_DE_PASSE" -T /usr/bin/codesign -T /usr/bin/security > /dev/null 2>&1; then
+            echo "refusé : le fichier .p12 ne s'ouvre pas avec SIGNATURE_P12_MOT_DE_PASSE (mot de passe différent, ou fichier mal copié ; gestes 1.11 bis.4 et 1.11 bis.9)."
+            exit 1
+          fi
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$mdp_trousseau" "$trousseau" > /dev/null 2>&1 || { echo "échoué : réglage du trousseau temporaire"; exit 1; }
+          avant=()
+          while IFS= read -r ligne; do
+            ligne="${ligne#"${ligne%%[![:space:]]*}"}"; ligne="${ligne#\"}"; ligne="${ligne%\"}"
+            if [ -n "$ligne" ]; then avant+=("$ligne"); fi
+          done < <(security list-keychains -d user)
+          security list-keychains -d user -s "$trousseau" "${avant[@]}"
+
+          # L'identité de distribution (certificat et clé privée). Sans elle, ou si macOS ne remonte pas sa chaîne jusqu'à
+          # Apple, on importe le certificat intermédiaire d'Apple (WWDR G3), puis on regarde de nouveau.
+          identite() { local s; s=$(security find-identity -v -p codesigning "$trousseau" 2>/dev/null || true); grep -m1 -E '"(Apple|iPhone) Distribution: ' <<<"$s" || true; }
+          ligne=$(identite)
+          if [ -z "$ligne" ]; then
+            if curl -fsSL --max-time 60 -o "$cles/wwdr-g3.cer" https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer; then
+              security import "$cles/wwdr-g3.cer" -k "$trousseau" > /dev/null 2>&1 || true
+            fi
+            ligne=$(identite)
+          fi
+          if [ -z "$ligne" ]; then
+            toutes=$(security find-identity -p codesigning "$trousseau" 2>/dev/null || true)
+            if grep -qE '"(Apple|iPhone) Distribution: ' <<<"$toutes"; then
+              echo "refusé : le certificat du .p12 est là, mais macOS ne le reconnaît pas comme valable (chaîne d'Apple incomplète, ou certificat révoqué ou expiré)."
+            else
+              echo "refusé : le .p12 ne contient pas de certificat Apple Distribution avec sa clé privée (geste 1.11 bis.4 : l'export a-t-il pris la clé ?)."
+            fi
+            exit 1
+          fi
+          nom=$(sed -E 's/^[^"]*"([^"]*)".*$/\1/' <<<"$ligne")
+          personne="${nom#*: }"; personne="${personne% (*}"
+          echo "::add-mask::$nom"
+          if [ "${#personne}" -ge 4 ]; then echo "::add-mask::$personne"; fi
+          empreinte=$(awk '{print $2}' <<<"$ligne")
+          type_identite="${nom%%:*}"
+          [[ "$empreinte" =~ ^[0-9A-F]{40}$ ]] || { echo "échoué : empreinte du certificat illisible"; exit 1; }
+          echo "juste : certificat de distribution et sa clé, valables"
+
+          # Les deux profils : lisibles, App Store, de la bonne cible, faits avec ce certificat, avec les bons droits.
+          cat > "$cles/lire-profil.py" <<'PY'
+          import datetime, hashlib, plistlib, sys
+
+          chemin, role, identifiant, equipe, empreinte, sortie = sys.argv[1:7]
+          geste = {"application": "1.11 bis.5", "extension": "1.11 bis.6"}[role]
+          with open(chemin, "rb") as f:
+              profil = plistlib.load(f)
+          droits = profil.get("Entitlements", {})
+          ecarts = 0
+
+          def verdict(juste, texte, remede):
+              global ecarts
+              if juste:
+                  print(f"juste : profil de l'{role}, {texte}")
+              else:
+                  ecarts += 1
+                  print(f"ÉCART : profil de l'{role}, {texte} ; {remede}")
+
+          refaire = f"refaire ce profil ({geste}), puis remplacer son secret (1.11 bis.9)"
+          cocher = "cocher la case sur l'identifiant de l'application (1.11 bis.1), puis " + refaire
+          verdict(droits.get("application-identifier") == f"{equipe}.{identifiant}", f"fait pour {identifiant} et votre équipe", refaire)
+          verdict("ProvisionedDevices" not in profil and not profil.get("ProvisionsAllDevices") and droits.get("get-task-allow") is False,
+                  "de type App Store", "le refaire en choisissant « App Store Connect » sous Distribution (" + geste + ")")
+          fin = profil.get("ExpirationDate")
+          if fin is not None and fin.tzinfo is None:
+              fin = fin.replace(tzinfo=datetime.timezone.utc)
+          maintenant = datetime.datetime.now(datetime.timezone.utc)
+          verdict(fin is not None and fin > maintenant + datetime.timedelta(days=2), "pas expiré", refaire)
+          certificats = {hashlib.sha1(c).hexdigest().upper() for c in profil.get("DeveloperCertificates", [])}
+          verdict(empreinte.upper() in certificats, "fait avec le certificat du fichier .p12",
+                  "le refaire en cochant le certificat Apple Distribution de 1.11 bis.3 (" + geste + ")")
+          if role == "application":
+              verdict(droits.get("aps-environment") == "production", "messages (Push Notifications, production)", cocher)
+              verdict("Default" in droits.get("com.apple.developer.applesignin", []), "connexion avec Apple (Sign In with Apple)", cocher)
+              verdict(bool(droits.get("com.apple.developer.associated-domains")), "liens universels (Associated Domains)", cocher)
+          with open(sortie, "w") as f:
+              f.write(str(profil.get("UUID", "")))
+          sys.exit(1 if ecarts else 0)
+          PY
+          ecarts=0
+          for role in application extension; do
+            if [ "$role" = "application" ]; then identifiant="$APPLICATION"; else identifiant="$APPLICATION.reception"; fi
+            if ! security cms -D -i "$cles/profil-$role.mobileprovision" > "$cles/profil-$role.plist" 2>/dev/null; then
+              echo "ÉCART : le profil de l'$role n'est pas lisible (fichier mal copié ? geste 1.11 bis.9)"; ecarts=$((ecarts + 1)); continue
+            fi
+            python3 -I "$cles/lire-profil.py" "$cles/profil-$role.plist" "$role" "$identifiant" "$APPLE_ID_EQUIPE" "$empreinte" "$cles/uuid-$role.txt" || ecarts=$((ecarts + 1))
+          done
+          if [ "$ecarts" -gt 0 ]; then echo "refusé : les profils ne vont pas avec le certificat ou les identifiants ; rien n'est fabriqué"; exit 1; fi
+          uuid_app=$(cat "$cles/uuid-application.txt"); uuid_ext=$(cat "$cles/uuid-extension.txt")
+          motif='^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$'
+          if ! [[ "$uuid_app" =~ $motif ]] || ! [[ "$uuid_ext" =~ $motif ]] || [ "$uuid_app" = "$uuid_ext" ]; then
+            echo "échoué : identifiants des profils illisibles, ou les deux secrets portent le même profil"
+            exit 1
+          fi
+
+          # Installés là où Xcode 16 et suivants les lisent, et à l'ancienne place, par prudence. La liste sert au ménage.
+          for dossier in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME/Library/MobileDevice/Provisioning Profiles"; do
+            mkdir -p "$dossier"
+            cp "$cles/profil-application.mobileprovision" "$dossier/$uuid_app.mobileprovision"
+            cp "$cles/profil-extension.mobileprovision" "$dossier/$uuid_ext.mobileprovision"
+            printf '%s\n' "$dossier/$uuid_app.mobileprovision" "$dossier/$uuid_ext.mobileprovision" >> "$cles/profils-installes.txt"
+          done
+          {
+            echo "TROUSSEAU=$trousseau"
+            echo "IDENTITE_EMPREINTE=$empreinte"
+            echo "IDENTITE_TYPE=$type_identite"
+            echo "PROFIL_UUID_APP=$uuid_app"
+            echo "PROFIL_UUID_EXT=$uuid_ext"
+          } >> "$GITHUB_ENV"
+          echo "juste : deux profils App Store installés, faits avec ce certificat"
+      - name: Archive
+        env:
+          APPLE_ID_EQUIPE: ${{ secrets.APPLE_ID_EQUIPE }}
+        run: |
+          adresse=$(grep -v '^#' ios/adresse-serveur.txt | tr -d '[:space:]')
+          hote="${adresse#https://}"
+          case "$SIGNATURE" in
+            manuelle)
+              # Les droits du projet, messages en production comme le profil d'App Store (le fichier dit « development »
+              # pour Xcode sur un Mac ; ce changement ne vit que sur cette machine).
+              /usr/libexec/PlistBuddy -c "Set :aps-environment production" ios/App/App/App.entitlements
+              # Chaque cible reçoit le profil de son identifiant ; les bibliothèques (Capacitor…), aucun.
+              cat > "$RUNNER_TEMP/cles/signature-manuelle.xcconfig" <<FIN
+          CODE_SIGN_STYLE = Manual
+          DEVELOPMENT_TEAM = $APPLE_ID_EQUIPE
+          CODE_SIGN_IDENTITY = $IDENTITE_TYPE
+          PROFIL_io_github_ppcrepin_elenchos = $PROFIL_UUID_APP
+          PROFIL_io_github_ppcrepin_elenchos_reception = $PROFIL_UUID_EXT
+          PROVISIONING_PROFILE_SPECIFIER = \$(PROFIL_\$(PRODUCT_BUNDLE_IDENTIFIER:c99extidentifier))
+          OTHER_CODE_SIGN_FLAGS = --keychain $TROUSSEAU
+          FIN
+              signature=(-xcconfig "$RUNNER_TEMP/cles/signature-manuelle.xcconfig")
+              attendu_aps=production
+              ;;
+            droits)
+              signature=(CODE_SIGNING_ALLOWED=NO)
+              attendu_aps=development
+              ;;
+            *) echo "refusé : signature inconnue"; exit 1 ;;
+          esac
+          # ELENCHOS_HOTE est donné ici en plus du projet (qui le tire de l'adresse par `:file`) : fixer-adresse.sh refuse
+          # la fabrication s'ils diffèrent (rapport 2-11, la parade).
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" -derivedDataPath "$RUNNER_TEMP/derive" "${signature[@]}" \
+            DEVELOPMENT_TEAM="$APPLE_ID_EQUIPE" CURRENT_PROJECT_VERSION="$NUMERO" ELENCHOS_SERVEUR="$adresse" ELENCHOS_HOTE="$hote" \
+            > "$RUNNER_TEMP/archive.log" 2>&1 || {
+              grep -E "error:|\*\* ARCHIVE FAILED" "$RUNNER_TEMP/archive.log" | head -60 || true
+              echo "échoué : archive (signature : $SIGNATURE ; l'autre choix de « signature de l'archive » est à essayer)"
+              exit 1
+            }
+          echo "réussi : archive (signature : $SIGNATURE)"
+          app="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          ext="$app/PlugIns/Reception.appex"
+          [ -d "$app" ] && [ -d "$ext" ] || { echo "échoué : l'archive n'a pas l'application ou son extension à leur place"; exit 1; }
+          if [ "$SIGNATURE" = "droits" ]; then
+            # Les droits du projet, avec l'hôte des liens universels écrit en clair, comme Xcode l'aurait fait.
+            sed "s#\$(ELENCHOS_HOTE)#$hote#g" ios/App/App/App.entitlements > "$RUNNER_TEMP/cles/droits-archive.plist"
+            # shellcheck disable=SC2016 # « $( » cherché tel quel : un réglage resté sans valeur
+            if grep -q '\$(' "$RUNNER_TEMP/cles/droits-archive.plist"; then echo "échoué : un réglage n'est pas remplacé dans les droits"; exit 1; fi
+            signer() { codesign --force --sign - --timestamp=none "$@" > /dev/null 2>&1; }
+            # Du plus profond au plus haut : les bibliothèques embarquées, l'extension (sans droits), puis l'application.
+            for f in "$app"/Frameworks/*.framework "$app"/Frameworks/*.dylib; do
+              [ -e "$f" ] || continue
+              signer "$f" || { echo "échoué : signature locale de $(basename "$f")"; exit 1; }
+            done
+            signer "$ext" || { echo "échoué : signature locale de l'extension"; exit 1; }
+            signer --entitlements "$RUNNER_TEMP/cles/droits-archive.plist" --generate-entitlement-der "$app" || { echo "échoué : signature locale de l'application"; exit 1; }
+            echo "réussi : archive signée localement, avec les droits du projet"
+          fi
+          # Ce que l'export lira : les droits portés par l'archive.
+          codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/droits-lus.plist" 2>/dev/null || true
+          lire() { /usr/libexec/PlistBuddy -c "Print :$1" "$RUNNER_TEMP/droits-lus.plist" 2>/dev/null || true; }
+          ecarts=0
+          verifier() { if [ "$2" = "$3" ]; then echo "juste : archive, $1"; else echo "ÉCART : archive, $1"; ecarts=$((ecarts + 1)); fi; }
+          verifier "droit des messages" "$(lire aps-environment)" "$attendu_aps"
+          verifier "droit de la connexion avec Apple" "$(lire com.apple.developer.applesignin:0)" "Default"
+          verifier "droit des liens universels" "$(lire com.apple.developer.associated-domains:0)" "applinks:$hote"
+          if [ "$SIGNATURE" = "manuelle" ]; then
+            distribution() { local s; s=$(codesign -dvv "$1" 2>&1 || true); if grep -Eq '^Authority=(Apple|iPhone) Distribution: ' <<<"$s"; then echo "oui"; else echo "non"; fi; }
+            profil_embarque() {
+              if security cms -D -i "$1/embedded.mobileprovision" > "$RUNNER_TEMP/cles/embarque.plist" 2>/dev/null; then
+                /usr/libexec/PlistBuddy -c "Print :UUID" "$RUNNER_TEMP/cles/embarque.plist" 2>/dev/null || echo "illisible"
+              else
+                echo "absent"
+              fi
+            }
+            verifier "application signée par le certificat de distribution" "$(distribution "$app")" "oui"
+            verifier "extension signée par le certificat de distribution" "$(distribution "$ext")" "oui"
+            verifier "profil de l'application" "$(profil_embarque "$app")" "$PROFIL_UUID_APP"
+            verifier "profil de l'extension" "$(profil_embarque "$ext")" "$PROFIL_UUID_EXT"
+          fi
+          if [ "$ecarts" -gt 0 ]; then echo "échoué : l'archive ne porte pas ses droits ou sa signature ; essayer l'autre choix de « signature de l'archive »"; exit 1; fi
+      - name: Export pour l'App Store, signé à la main
+        env:
+          APPLE_ID_EQUIPE: ${{ secrets.APPLE_ID_EQUIPE }}
+        run: |
+          cat > "$RUNNER_TEMP/cles/export.plist" <<FIN
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>teamID</key><string>$APPLE_ID_EQUIPE</string>
+            <key>signingCertificate</key><string>$IDENTITE_EMPREINTE</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>$APPLICATION</key><string>$PROFIL_UUID_APP</string>
+              <key>$APPLICATION.reception</key><string>$PROFIL_UUID_EXT</string>
+            </dict>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          FIN
+          plutil -lint "$RUNNER_TEMP/cles/export.plist" > /dev/null || { echo "échoué : options d'export illisibles"; exit 1; }
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/cles/export.plist" -exportPath "$RUNNER_TEMP/export" \
+            > "$RUNNER_TEMP/export.log" 2>&1 || {
+              grep -E "error:|\*\* EXPORT FAILED" "$RUNNER_TEMP/export.log" | head -60 || true
+              echo "échoué : export (signature de l'archive : $SIGNATURE)"
+              exit 1
+            }
+          echo "réussi : export"
+      - name: Vérification de ce qui a été fabriqué
+        env:
+          APPLE_ID_EQUIPE: ${{ secrets.APPLE_ID_EQUIPE }}
+        run: |
+          adresse=$(grep -v '^#' ios/adresse-serveur.txt | tr -d '[:space:]')
+          ipa=$(find "$RUNNER_TEMP/export" -maxdepth 1 -name '*.ipa' | head -1)
+          [ -n "$ipa" ] || { echo "échoué : aucun fichier .ipa exporté"; exit 1; }
+          rm -rf "$RUNNER_TEMP/ipa" && mkdir -p "$RUNNER_TEMP/ipa" && unzip -q "$ipa" -d "$RUNNER_TEMP/ipa"
+          app="$RUNNER_TEMP/ipa/Payload/App.app"
+          ext="$app/PlugIns/Reception.appex"
+          ecarts=0
+          verifier() { if [ "$2" = "$3" ]; then echo "juste : $1"; else echo "ÉCART : $1"; ecarts=$((ecarts + 1)); fi; }
+          lire() { /usr/libexec/PlistBuddy -c "Print :$2" "$1" 2>/dev/null || true; }
+          faux_ou_absent() { case "$1" in ""|false) echo "oui" ;; *) echo "non" ;; esac; }
+          present() { if [ -e "$1" ]; then echo "oui"; else echo "non"; fi; }
+          distribution() { local s; s=$(codesign -dvv "$1" 2>&1 || true); if grep -Eq '^Authority=(Apple|iPhone) Distribution: ' <<<"$s"; then echo "oui"; else echo "non"; fi; }
+          intacte() { if codesign --verify --deep --strict "$1" > /dev/null 2>&1; then echo "oui"; else echo "non"; fi; }
+          profil_embarque() {
+            if security cms -D -i "$1/embedded.mobileprovision" > "$RUNNER_TEMP/ipa/embarque.plist" 2>/dev/null; then
+              lire "$RUNNER_TEMP/ipa/embarque.plist" UUID
+            else
+              echo "absent"
+            fi
+          }
+          codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/ipa/droits-app.plist" 2>/dev/null || true
+          codesign -d --entitlements - --xml "$ext" > "$RUNNER_TEMP/ipa/droits-ext.plist" 2>/dev/null || true
+          verifier "identifiant de l'application" "$(lire "$app/Info.plist" CFBundleIdentifier)" "$APPLICATION"
+          verifier "identifiant de l'extension" "$(lire "$ext/Info.plist" CFBundleIdentifier)" "$APPLICATION.reception"
+          verifier "numéro de fabrication de l'application" "$(lire "$app/Info.plist" CFBundleVersion)" "$NUMERO"
+          verifier "numéro de fabrication de l'extension" "$(lire "$ext/Info.plist" CFBundleVersion)" "$NUMERO"
+          verifier "version 1.0 (application)" "$(lire "$app/Info.plist" CFBundleShortVersionString)" "1.0"
+          verifier "version 1.0 (extension)" "$(lire "$ext/Info.plist" CFBundleShortVersionString)" "1.0"
+          verifier "iPhone seulement (D-054)" "$(lire "$app/Info.plist" UIDeviceFamily:0)/$(lire "$app/Info.plist" UIDeviceFamily:1)" "1/"
+          verifier "chiffrement exempté déclaré (ITSAppUsesNonExemptEncryption)" "$(lire "$app/Info.plist" ITSAppUsesNonExemptEncryption)" "false"
+          verifier "icône de l'application" "$(lire "$app/Info.plist" CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName)" "AppIcon"
+          verifier "icônes compilées" "$(present "$app/Assets.car")" "oui"
+          verifier "écran de lancement" "$(lire "$app/Info.plist" UILaunchScreen:UIColorName)" "FondLancement"
+          verifier "manifeste de confidentialité de l'application" "$(present "$app/PrivacyInfo.xcprivacy")" "oui"
+          verifier "manifeste de confidentialité de l'extension" "$(present "$ext/PrivacyInfo.xcprivacy")" "oui"
+          # Capacitor et Cordova sont sur la liste d'Apple des bibliothèques courantes : chacune doit porter son manifeste,
+          # sinon Apple refuse l'envoi (ITMS-91061). Elles viennent de capacitor-swift-pm, en bibliothèques embarquées.
+          for nom in Capacitor Cordova; do
+            if [ -d "$app/Frameworks/$nom.framework" ]; then
+              verifier "manifeste de confidentialité de $nom" "$(present "$app/Frameworks/$nom.framework/PrivacyInfo.xcprivacy")" "oui"
+            else
+              echo "à voir : $nom.framework n'est pas dans l'application (liée autrement ?) ; son manifeste n'est pas vérifié ici"
+            fi
+          done
+          verifier "messages d'Apple en production" "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" aps-environment)" "production"
+          verifier "connexion avec Apple" "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" com.apple.developer.applesignin:0)" "Default"
+          verifier "liens universels : le domaine du serveur" "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" com.apple.developer.associated-domains:0)" "applinks:${adresse#https://}"
+          verifier "liens universels : un seul domaine" "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" com.apple.developer.associated-domains:1)" ""
+          verifier "pas de droit de débogage (application)" "$(faux_ou_absent "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" get-task-allow)")" "oui"
+          verifier "pas de droit de débogage (extension)" "$(faux_ou_absent "$(lire "$RUNNER_TEMP/ipa/droits-ext.plist" get-task-allow)")" "oui"
+          verifier "équipe de l'application" "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" com.apple.developer.team-identifier)" "$APPLE_ID_EQUIPE"
+          verifier "application signée par le certificat de distribution" "$(distribution "$app")" "oui"
+          verifier "extension signée par le certificat de distribution" "$(distribution "$ext")" "oui"
+          # Avis seulement : la validation par Apple, juste après, est le juge de la signature.
+          if [ "$(intacte "$app")" != "oui" ]; then echo "à voir : codesign --verify --deep --strict n'approuve pas la signature ; la validation par Apple dira si c'est grave"; fi
+          verifier "profil App Store de l'application" "$(profil_embarque "$app")" "$PROFIL_UUID_APP"
+          verifier "profil App Store de l'extension" "$(profil_embarque "$ext")" "$PROFIL_UUID_EXT"
+          if [ "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" beta-reports-active)" != "true" ]; then
+            echo "à voir : le droit de TestFlight (beta-reports-active) n'est pas dans l'application ; Apple le dira à l'envoi"
+          fi
+          verifier "adresse du serveur dans l'extension" "$(lire "$ext/Info.plist" ElenchosServeur)" "$adresse"
+          verifier "adresse du serveur dans la règle de chargement" "$(grep -cF "connect-src $adresse;" "$app/public/index.html")" "1"
+          verifier "adresse du serveur lue par l'interface" "$(grep -cF "content=\"$adresse\"" "$app/public/index.html")" "1"
+          verifier "plus de marque d'adresse" "$(grep -cF "__ELENCHOS_SERVEUR__" "$app/public/index.html")" "0"
+          verifier "aucun texte à écrire" "$(grep -rlE "['\"]A_ECRIRE['\"]" "$app/public" | wc -l | tr -d ' ')" "0"
+          if [ "$ecarts" -gt 0 ]; then echo "échoué : $ecarts écart(s), rien n'est envoyé"; exit 1; fi
+          echo "IPA=$ipa" >> "$GITHUB_ENV"
+          echo "réussi : vérification"
+      - name: Validation par Apple (rien n'est envoyé)
+        env:
+          ENVOI_COMPTE_APPLE: ${{ secrets.ENVOI_COMPTE_APPLE }}
+          ENVOI_MOT_DE_PASSE: ${{ secrets.ENVOI_MOT_DE_PASSE }}
+        run: |
+          # altool lit le mot de passe dans l'environnement (@env:), jamais sur la ligne de commande. On ne se fie pas à
+          # son seul code de sortie : on lit aussi ce qu'il écrit.
+          set +e
+          xcrun altool --validate-app -f "$IPA" -t ios -u "$ENVOI_COMPTE_APPLE" -p @env:ENVOI_MOT_DE_PASSE > "$RUNNER_TEMP/validation.log" 2>&1
+          code=$?
+          set -e
+          erreurs=$(grep -E '\*\*\* Error|ERROR ITMS|ERROR:|Error Domain=|error:' "$RUNNER_TEMP/validation.log" | grep -viE 'no errors' || true)
+          if [ "$code" -ne 0 ] || [ -n "$erreurs" ]; then
+            printf '%s\n' "$erreurs" | head -40 || true
+            if grep -qE 'Code=1235|app-specific password|-22938' "$RUNNER_TEMP/validation.log"; then
+              echo "refusé : Apple ne prend pas ENVOI_MOT_DE_PASSE ; il faut un mot de passe pour app neuf (geste 1.11 bis.7)."
+            elif grep -qiE 'Unable to authenticate|-19209|incorrect' "$RUNNER_TEMP/validation.log"; then
+              echo "refusé : Apple ne reconnaît pas ENVOI_COMPTE_APPLE avec ce mot de passe pour app (gestes 1.11 bis.7 et 1.11 bis.9)."
+            elif grep -qiE 'provider' "$RUNNER_TEMP/validation.log"; then
+              echo "refusé : ce compte Apple appartient à plusieurs équipes ; altool demande laquelle (à régler par l'équipe dans ce workflow)."
+            fi
+            echo "échoué : validation par Apple (code $code) ; rien n'est envoyé"
+            exit 1
+          fi
+          if grep -qiE 'No errors validating|VALIDATION SUCCEEDED' "$RUNNER_TEMP/validation.log"; then
+            echo "réussi : Apple valide l'application, avec ce compte et ce mot de passe pour app"
+          else
+            echo "à voir : altool n'a dit ni erreur ni réussite ; la validation est tenue pour passée"
+          fi
+      - name: Envoi à App Store Connect
+        if: ${{ inputs.envoyer }}
+        env:
+          ENVOI_COMPTE_APPLE: ${{ secrets.ENVOI_COMPTE_APPLE }}
+          ENVOI_MOT_DE_PASSE: ${{ secrets.ENVOI_MOT_DE_PASSE }}
+          NUMERO_APP: ${{ inputs.numero_app }}
+        run: |
+          if [ "$REGLE_DES_HEURES" != "suspendue" ]; then
+            heure=$(TZ=Europe/Paris date +%H)
+            jour=$(TZ=Europe/Paris date +%u)
+            if [ "$jour" = "7" ] || [ "$((10#$heure))" -ge 15 ]; then
+              echo "refusé : il est 15h passées à Paris, ou dimanche ; rien n'est envoyé (D-043). Relancer demain matin."
+              exit 1
+            fi
+          fi
+          if [ -n "$NUMERO_APP" ]; then
+            commande=(--upload-package "$IPA" -t ios --apple-id "$NUMERO_APP" --bundle-id "$APPLICATION" --bundle-version "$NUMERO" --bundle-short-version-string 1.0)
+          else
+            commande=(--upload-app -f "$IPA" -t ios)
+          fi
+          set +e
+          xcrun altool "${commande[@]}" -u "$ENVOI_COMPTE_APPLE" -p @env:ENVOI_MOT_DE_PASSE > "$RUNNER_TEMP/envoi.log" 2>&1
+          code=$?
+          set -e
+          erreurs=$(grep -E '\*\*\* Error|ERROR ITMS|ERROR:|Error Domain=|error:' "$RUNNER_TEMP/envoi.log" | grep -viE 'no errors' || true)
+          if [ "$code" -ne 0 ] || [ -n "$erreurs" ]; then
+            printf '%s\n' "$erreurs" | head -40 || true
+            if grep -qiE 'determine the appleID|appleID from bundleID' "$RUNNER_TEMP/envoi.log"; then
+              echo "à voir : altool ne trouve pas l'application d'après son identifiant ; lancer une nouvelle exécution avec numero_app."
+            fi
+            echo "échoué : envoi de la fabrication $NUMERO (code $code). Si l'erreur dit que ce numéro est déjà pris, lancer une nouvelle exécution."
+            exit 1
+          fi
+          if grep -qiE 'No errors uploading|UPLOAD SUCCEEDED' "$RUNNER_TEMP/envoi.log"; then
+            echo "réussi : fabrication $NUMERO envoyée à App Store Connect ; Apple la traite (souvent 10 à 30 minutes) avant de la proposer dans TestFlight."
+          else
+            echo "à voir : altool n'a dit ni erreur ni réussite pour la fabrication $NUMERO ; regarder dans App Store Connect › TestFlight si elle arrive (30 minutes) avant toute nouvelle exécution."
+          fi
+      - name: Effacer le trousseau, les profils et les fichiers de signature
+        if: ${{ always() }}
+        run: |
+          cles="$RUNNER_TEMP/cles"
+          if [ -e "$cles/signature.keychain-db" ]; then security delete-keychain "$cles/signature.keychain-db" > /dev/null 2>&1 || true; fi
+          if [ -f "$cles/profils-installes.txt" ]; then
+            while IFS= read -r f; do [ -n "$f" ] && rm -f "$f"; done < "$cles/profils-installes.txt"
+          fi
+          rm -rf "$cles" "$RUNNER_TEMP/ipa" "$RUNNER_TEMP/export" "$RUNNER_TEMP/droits-lus.plist" \
+            "$RUNNER_TEMP/archive.log" "$RUNNER_TEMP/export.log" "$RUNNER_TEMP/validation.log" "$RUNNER_TEMP/envoi.log"
+          echo "réussi : trousseau, profils et fichiers de signature effacés de la machine"
