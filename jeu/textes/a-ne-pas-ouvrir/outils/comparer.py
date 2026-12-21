@@ -41,6 +41,13 @@ def annotation(cle, rep):
     return n, ecarts
 
 
+def memes_commissions(a, b):
+    if a is None or b is None:
+        return a == b
+    a, b = a.replace('\u2019', "'"), b.replace('\u2019', "'")
+    return a[:1].lower() + a[1:] == b[:1].lower() + b[1:]
+
+
 def votes(cle, rep):
     ecarts, n = [], 0
     for num, k in cle.items():
@@ -52,7 +59,11 @@ def votes(cle, rep):
         for champ in ('objet', 'issue', 'etape', 'date', 'suite'):
             if r.get(champ) != k['vote'][champ]:
                 ecarts.append(f"scrutin {num} ({k['id']}) : {champ} {r.get(champ)} au lieu de {k['vote'][champ]}")
-        if r.get('commission') != k['commission']:
+        # La commission se compare sans sa majuscule initiale : le lot écrit le libellé d'édition de l'organe, sans
+        # « de la » et en minuscule (« commission des … », arbitrage d ; FORMAT.md, C15 : le serveur refuse un libellé qui
+        # ne commence pas par « commission »), le releveur donne souvent le libellé de l'organe (« Commission des … »).
+        # Différence de forme seule (vague 4, 21 décembre 2026) : tout autre écart reste relevé.
+        if not memes_commissions(r.get('commission'), k['commission']):
             ecarts.append(f"scrutin {num} : commission {r.get('commission')} au lieu de {k['commission']}")
         a, ra = k['auteur'], r.get('auteur') or {}
         for champ in ('type', 'nom', 'groupe', 'depot'):

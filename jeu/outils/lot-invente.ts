@@ -107,6 +107,19 @@ export function lotInvente(o: OptionsLotInvente = {}): FichierTextes {
   };
 }
 
+/** Un lot de lancement tiré d'un lot complet (FORMAT.md, partie 2 ; D-075) : ses textes d'entrée, ses `jours` premiers
+ *  textes du jour, et ses `reserves` premiers textes de réserve (aucun par défaut), chacun inchangé, empreinte comprise.
+ *  Le lot complet en est donc l'allongement exact : mêmes textes aux mêmes rangs, d'autres à la suite (C30, C32). */
+export function lotDeLancement(complet: FichierTextes, jours: number, o: { readonly reserves?: number; readonly lancement?: boolean } = {}): FichierTextes {
+  const reserves = o.reserves ?? 0;
+  const garder = (t: TexteDuLot) => t.role === 'entree' || (t.role === 'jour' && t.rang <= jours) || (t.role === 'reserve' && t.rang <= reserves);
+  return {
+    ...complet,
+    lot: { ...complet.lot, ...(o.lancement === false ? {} : { lancement: true }) },
+    textes: complet.textes.filter(garder),
+  };
+}
+
 /** Recalcule l'empreinte d'un texte modifié par un test (FORMAT.md, partie 5). */
 export function avecEmpreinte(t: Omit<TexteDuLot, 'empreinte'> & { empreinte?: string }): TexteDuLot {
   return { ...t, empreinte: empreinteDuTexte(t) } as TexteDuLot;

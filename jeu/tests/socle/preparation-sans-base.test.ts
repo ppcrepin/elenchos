@@ -77,7 +77,7 @@ test('une clé illisible, ou deux clés égales : refus de démarrer, jamais la 
 test('les trois clés absentes, mais autre chose empêche de démarrer : refus, pas de préparation', () => {
   const cas: Record<string, string | undefined>[] = [
     { ...SANS_CLES, DATABASE_URL: undefined }, // pas de base
-    { ...SANS_CLES, ...EN_LIGNE, FIN_DU_TEST: undefined }, // en ligne sans fin du test
+    { ...SANS_CLES, ...EN_LIGNE, FIN_DU_TEST: '2027-02-30' }, // une fin du test illisible (facultative depuis D-075)
     { ...SANS_CLES, ...EN_LIGNE, ADRESSE_PUBLIQUE: undefined }, // en ligne sans adresse
     { ...SANS_CLES, ...EN_LIGNE, ADRESSE_PUBLIQUE: 'http://elenchos.exemple.invalid' }, // en ligne sans https
     { ...SANS_CLES, ...EN_LIGNE, HORLOGE_VITESSE: '168' }, // un réglage dangereux en ligne

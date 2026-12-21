@@ -48,6 +48,7 @@ import type { CodeTension, FichierTextes, RaisonDuTexte, TexteDuLot } from '../c
 import { TENSIONS } from '../contrat.ts';
 import { controleGroupes, controleMelange, controleSens } from '../regles/contenu.ts';
 import { REGLES } from '../regles/constantes.ts';
+import type { Pole } from '../regles/types.ts';
 import { jourDeDateISO } from './horloge.ts';
 
 // --- Les constats ------------------------------------------------------------------------------------------------
@@ -82,7 +83,7 @@ export const MOTIFS = [
   'équilibre des sens', 'répartition des tensions', 'même tension deux jours', 'plafond par commission',
   'vote après le premier jour', 'vote trop ancien', 'réserve en défaut', 'entrée servie aussi le jour',
   // Notes
-  'jours couverts', 'échanges hors bornes', 'groupes pris dans le fichier', 'autre législature',
+  'jours couverts', 'lot de lancement', 'échanges hors bornes', 'groupes pris dans le fichier', 'autre législature',
   'confirmation sans objet', 'confirmations illisibles', 'copie de l’open data illisible',
   // C30 à C32 (import)
   'texte ouvert changé sans erratum', 'texte ouvert retiré', 'texte ouvert déplacé', 'erratum repondu changé de sorte',
@@ -182,7 +183,9 @@ type Spec =
   | { readonly objet: Readonly<Record<string, Spec>> }
   | { readonly tableau: Spec; readonly longueur?: number; readonly motif?: Motif }
   | { readonly auteur: true }
-  | { readonly erratum: true };
+  | { readonly erratum: true }
+  /** Une clé qui peut manquer ; présente, elle suit sa spécification (`lot.lancement`). */
+  | { readonly facultatif: Spec };
 
 const ELU: Record<string, Spec> = { nom: 'chaine', feminin: 'booleen', groupe: 'chaine_ou_null' };
 const RAISON: Spec = {
@@ -204,7 +207,7 @@ const TEXTE: Spec = {
 const FICHIER: Spec = {
   objet: {
     format: 'chaine',
-    lot: { objet: { nom: 'chaine', exemple: 'booleen', etat: 'chaine', date: 'chaine' } },
+    lot: { objet: { nom: 'chaine', exemple: 'booleen', etat: 'chaine', date: 'chaine', lancement: { facultatif: 'booleen' } } },
     groupes: { tableau: { objet: { libelle: 'chaine', chambre: 'chaine', legislature: 'entier_ou_null', identifiant: 'chaine' } } },
     commissions: { tableau: { objet: { libelle: 'chaine', identifiant: 'chaine' } } },
     textes: { tableau: TEXTE },
@@ -236,6 +239,7 @@ function verifierSpec(v: unknown, s: Spec, ou: string, sortie: Probleme[]): void
     if (Object.keys(champs).length === 0) { sortie.push({ ou: `${ou}.type`, motif: 'type inattendu' }); return; }
     return verifierSpec(v, { objet: champs }, ou, sortie);
   }
+  if ('facultatif' in s) return verifierSpec(v, s.facultatif, ou, sortie);
   if ('erratum' in s) {
     if (v === null) return;
     if (!estObjet(v)) return type(false);
@@ -248,7 +252,7 @@ function verifierSpec(v: unknown, s: Spec, ou: string, sortie: Probleme[]): void
   if (!estObjet(v)) return type(false);
   for (const k of Object.keys(v)) if (!(k in s.objet)) sortie.push({ ou: chemin(ou, k), motif: 'clé en trop' });
   for (const [k, sk] of Object.entries(s.objet)) {
-    if (!(k in v)) sortie.push({ ou: chemin(ou, k), motif: 'clé manquante' });
+    if (!(k in v)) { if (typeof sk === 'string' || !('facultatif' in sk)) sortie.push({ ou: chemin(ou, k), motif: 'clé manquante' }); }
     else verifierSpec(v[k], sk, chemin(ou, k), sortie);
   }
 }
@@ -426,7 +430,10 @@ function controlerUnTexte(t: TexteDuLot, lot: FichierTextes, emp: string, c: Col
     trop(t.auteur.nom, 60, 'auteur.nom');
     if (t.auteur.groupe !== null) trop(t.auteur.groupe, 70, 'auteur.groupe');
   }
-  if (t.auteur.type === 'commission') trop(t.auteur.libelle, 80, 'auteur.libelle');
+  // Une commission autrice garde son libellé entier, celui de la liste `commissions` (C15) : 320 points de code
+  // (demande de Contenu, 21 décembre 2026 ; trois fiches dépassaient 80 avec des libellés de la liste). Celui-ci est
+  // affiché à la révélation (« Proposé par la … »), d'où une limite plus basse que pour `commission`.
+  if (t.auteur.type === 'commission') trop(t.auteur.libelle, 320, 'auteur.libelle');
   t.raisons.forEach((r, i) => {
     trop(r.texte, 110, `raisons[${i}].texte`);
     trop(r.source.extrait, 600, `raisons[${i}].source.extrait`);
@@ -551,6 +558,81 @@ function fenetres<T>(xs: readonly T[], taille: number): T[][] {
 const premierMot = (titre: string): string => (titre.split(' ')[0] ?? '').toLowerCase();
 const compteRejet = (t: TexteDuLot): 'adopte' | 'rejete' | null => (t.vote.rejetDeProcedure ? null : t.vote.issue);
 
+/** Le nombre minimal de textes du jour d'un lot de lancement (C4 ; D-075 : une semaine servie avant le premier ajout). */
+export const JOURS_DU_LANCEMENT = 7;
+
+// --- Ce qui reste possible, pour un lot de lancement plus court qu'une fenêtre --------------------------------------
+// Chaque fonction dit s'il existe une suite, de `place` textes du jour au plus, qui ferait passer la première fenêtre
+// complète. Chaque contrôle est jugé seul : la suite qui sauve l'un n'est pas cherchée pour tous à la fois (limite dite
+// dans FORMAT.md, partie 1).
+
+/** C20 : `r` rejets et `a` autres textes ; une fenêtre complète de `w` textes en compte entre w/3 et 2w/3. */
+export function melangePossible(r: number, a: number, w: number): boolean {
+  const place = w - r - a;
+  return place >= 0 && 3 * r <= 2 * w && 3 * (r + place) >= w;
+}
+
+/** C21 : une forme vue `a` fois adoptée et `r` fois rejetée ; il faut, dès 3 occurrences, 2a ≥ r et 2r ≥ a. */
+export function formePossible(a: number, r: number, place: number): boolean {
+  if (a + r < 3) return true;
+  const manque = r > 2 * a ? Math.ceil(r / 2) - a : a > 2 * r ? Math.ceil(a / 2) - r : 0;
+  return manque <= place;
+}
+
+/** C22 : les raisons par groupe ; `textes` textes du jour peuvent encore s'ajouter, chacun au plus une raison par
+ *  groupe et quatre en tout. Vrai s'il existe un total S et des comptes, chacun entre 2/3 et 4/3 de S / G, atteignables. */
+export function groupesPossibles(comptes: ReadonlyMap<string, number>, textes: number): boolean {
+  const cs = [...comptes.values()];
+  const g = cs.length;
+  if (g === 0) return true;
+  const total = cs.reduce((x, y) => x + y, 0);
+  const pMin = REGLES.groupesPartMin;
+  const pMax = REGLES.groupesPartMax;
+  for (let s = total; s <= total + 4 * Math.max(0, textes); s++) {
+    // k ≥ pMin · s / g et k ≤ pMax · s / g, en entiers (fractions exactes).
+    const bMin = pMin.d * BigInt(g);
+    const bMax = pMax.d * BigInt(g);
+    const bas = Number((pMin.n * BigInt(s) + bMin - 1n) / bMin);
+    const haut = Number((pMax.n * BigInt(s)) / bMax);
+    let somBas = 0;
+    let somHaut = 0;
+    let ok = true;
+    for (const k of cs) {
+      const lo = Math.max(k, bas);
+      const hi = Math.min(k + textes, haut);
+      if (lo > hi) { ok = false; break; }
+      somBas += lo;
+      somHaut += hi;
+    }
+    if (ok && somBas <= s && s <= somHaut) return true;
+  }
+  return false;
+}
+
+/** C23 : les sens par tension ; `place` textes du jour peuvent encore s'ajouter. Vrai si le nombre minimal de textes
+ *  qui ferait passer chaque tension (exception de D-064 comprise, `controleSens`) tient dans `place`. */
+export function sensPossibles(textes: readonly { readonly tension: CodeTension; readonly sens: Pole }[], place: number): boolean {
+  const parTension = new Map<CodeTension, [number, number]>();
+  for (const t of textes) {
+    const x = parTension.get(t.tension) ?? [0, 0];
+    x[t.sens === 0 ? 0 : 1] += 1;
+    parTension.set(t.tension, x);
+  }
+  let besoin = 0;
+  for (const [tension, [x0, x1]] of parTension) {
+    let mini = Infinity;
+    for (let k0 = 0; k0 <= place && mini > 0; k0++) {
+      for (let k1 = 0; k0 + k1 <= place && k0 + k1 < mini; k1++) {
+        const essai = [...Array(x0 + k0).fill(0), ...Array(x1 + k1).fill(1)].map((sens) => ({ tension, sens: sens as Pole }));
+        if (controleSens(essai).length === 0) { mini = k0 + k1; break; }
+      }
+    }
+    besoin += mini;
+    if (besoin > place) return false;
+  }
+  return true;
+}
+
 function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, string>, o: OptionsControle, c: Collecteur,
   textesSurs: ReadonlySet<string>): void {
   const tous = lot.textes;
@@ -558,12 +640,18 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
   const entree = parRole('entree');
   const jour = parRole('jour');
   const reserve = parRole('reserve');
+  // Un lot de lancement (D-075 ; FORMAT.md, partie 1) : il sera allongé par la fin, jours servis inchangés (C30). Une
+  // fenêtre plus longue que lui n'est jugée que sur ce qui reste possible : le contrôle bloque seulement si la première
+  // fenêtre complète échouera quoi qu'on ajoute (`lancementCourt`).
+  const lancement = lot.lot.lancement === true;
+  const lancementCourt = (taille: number) => lancement && jour.length < taille;
 
   // C4 : les nombres.
   if (entree.length !== 3) c.ajouter('C4', 'bloquant', null, 'entree', 'nombre de textes');
-  if (jour.length < 56) c.ajouter('C4', 'bloquant', null, 'jour', 'nombre de textes');
-  if (reserve.length < 3) c.ajouter('C4', 'bloquant', null, 'reserve', 'nombre de textes');
+  if (jour.length < (lancement ? JOURS_DU_LANCEMENT : 56)) c.ajouter('C4', 'bloquant', null, 'jour', 'nombre de textes');
+  if (!lancement && reserve.length < 3) c.ajouter('C4', 'bloquant', null, 'reserve', 'nombre de textes');
   if (o.premierJour) c.ajouter('C4', 'note', null, `jours:${jour.length}`, 'jours couverts');
+  if (lancement) c.ajouter('C4', 'note', null, `lancement:jours:${jour.length}:reserve:${reserve.length}`, 'lot de lancement');
 
   // C10 : scrutins et titres distincts.
   const vus = new Map<string, string>();
@@ -629,6 +717,7 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
     const is = issues(xs);
     if (is.length >= REGLES.melangeFenetre) return controleMelange(is);
     const r = is.filter((x) => x === 'rejete').length;
+    if (lancement) return melangePossible(r, is.length - r, REGLES.melangeFenetre) ? [] : [0];
     return is.length > 0 && (3 * r < is.length || 3 * r > 2 * is.length) ? [0] : [];
   };
   for (const debut of melange(jour)) c.ajouter('C20', 'bloquant', null, `jour:rang:${debut + 1}`, 'mélange du vote');
@@ -661,6 +750,7 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
     for (const [forme, x] of formes) {
       const n = x.a + x.r;
       if (n < 3 || (3 * x.a >= n && 3 * x.a <= 2 * n) || fautesForme.has(forme)) continue;
+      if (lancementCourt(REGLES.melangeFenetre) && formePossible(x.a, x.r, REGLES.melangeFenetre - jour.length)) continue;
       fautesForme.add(forme);
       c.ajouter('C21', 'bloquant', null, `${forme.startsWith('titre:') ? 'premier mot du titre' : 'objet du vote'}:fenetre:${i + 1}`,
         'forme qui annonce le vote');
@@ -697,13 +787,18 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
       if (i === 0) c.ajouter('C22', 'note', null, `legislature:${leg}`, 'groupes pris dans le fichier');
     }
     for (const [g, n] of comptes) duCompte.set(g, (duCompte.get(g) ?? 0) + n);
+    // Lot de lancement plus court que la fenêtre de 84 : chaque texte du jour ajouté apporte au plus une raison par
+    // groupe (C14) et quatre en tout.
+    if (lancementCourt(84) && groupesPossibles(duCompte, 84 - jour.length)) continue;
     for (const g of controleGroupes(duCompte)) c.ajouter('C22', 'bloquant', null, `fenetre:${i + 1}:${g}`, 'égalité des groupes');
   }
 
   // C23 : l'équilibre des sens, par tension, sur 56 textes du jour glissants (D-064 pour « T »).
   const fautesSens = new Set<string>();
   for (const [i, f] of fenetres(jour, 56).entries()) {
-    for (const tension of controleSens(f.map((t) => ({ tension: t.tension, sens: t.sens })))) {
+    const sens = f.map((t) => ({ tension: t.tension, sens: t.sens }));
+    if (lancementCourt(56) && sensPossibles(sens, 56 - jour.length)) continue;
+    for (const tension of controleSens(sens)) {
       if (fautesSens.has(tension)) continue;
       fautesSens.add(tension);
       c.ajouter('C23', 'bloquant', null, `tension:${tension}:fenetre:${i + 1}`, 'équilibre des sens');

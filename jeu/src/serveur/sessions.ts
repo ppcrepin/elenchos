@@ -28,7 +28,8 @@ export type SessionLue = {
   readonly expireLe: Date;
 };
 
-/** La fin du test : minuit, heure de Paris, à la fin du jour FIN_DU_TEST. null en local sans ce réglage. */
+/** La fin du test : minuit, heure de Paris, à la fin du jour FIN_DU_TEST. null sans ce réglage, facultatif depuis D-075 :
+ *  aucune borne alors. */
 export function finDuTest(fin: string | null): Date | null {
   return fin === null ? null : instantParis(ajouterJours(fin, 1), 0, 0);
 }

@@ -7,16 +7,17 @@
 // l'annonce à l'écran avec son score (`AnnonceArrivee.texte`).
 
 export const CERCLES = Object.freeze({
-  /** 5.1 : nommer le cercle. La variante après avoir quitté tous ses cercles (`premierCercle` faux) : A_ECRIRE. */
+  /** 5.1 : nommer le cercle. `apresQuitter` : la variante après avoir quitté tous ses cercles (`premierCercle` faux),
+   *  qui ne s'affiche pas avant « Quitter » (étape 3). Mots d'UX du 21 décembre 2026. */
   nommer: Object.freeze({
     titre: 'Nomme ton cercle',
     champ: 'Nom du cercle',
     aide: 'Famille, amis… Tes invités le verront.',
     creer: 'Créer le cercle',
-    apresQuitter: 'A_ECRIRE',
+    apresQuitter: 'Tu n’es plus dans aucun cercle. Crée-en un pour rejouer, puis invite tes proches.',
     // Sous le champ, quand le serveur refuse le nom (`nom_invalide`) : 40 caractères au plus, sans @ / : < >, pas une
     // adresse internet (les limites de la base, migration 0001).
-    nomRefuse: 'A_ECRIRE',
+    nomRefuse: 'Ce nom ne convient pas : 40 caractères au plus, sans les signes @ / : < >.',
   }),
 
   /** 5.6 : changer de cercle. */
@@ -39,11 +40,11 @@ export const CERCLES = Object.freeze({
     /** Sous le bouton d'envoi (UX, phase 0, b). */
     iphoneSeulement: 'Elenchos se joue seulement sur iPhone : invite des proches qui en ont un.',
     /** L'écran Inviter d'un cercle de démonstration, où aucune invitation ne part (CONTRAT.md, 2.16 ; 2-10). */
-    demonstration: 'A_ECRIRE',
+    demonstration: 'Ce cercle est une démonstration : ses membres sont inventés, et aucune invitation n’en part.',
     // Le cercle est complet (dix membres, règle 1) : plus aucun lien ne part (`EcranInviter.complet`, `cercle_complet`).
-    complet: 'A_ECRIRE',
+    complet: 'Ce cercle est complet : dix membres, c’est le maximum.',
     // Sans feuille de partage, le message et son lien ont été copiés : à coller dans une messagerie.
-    copie: 'A_ECRIRE',
+    copie: 'Le message et son lien sont copiés. Colle-les dans une conversation avec ce proche.',
   }),
 
   /** 4.2, 1.15, 5.9, 5.13 : Le Cercle. */

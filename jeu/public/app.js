@@ -259,10 +259,40 @@ async function oublierJeton() {
   vue.message.abonne = false;
 }
 
+/** « Créer mon cercle », à l'accueil (revue de code du 21 décembre 2026, A1 ; D-075) : le serveur tire un lien de
+ *  créateur (`POST /api/creer`), que l'écran « lien » ouvre aussitôt, comme un lien reçu ; le parcours du créateur suit
+ *  (onboarding.md, parcours de Thomas). Le jeton ne vit que dans la mémoire du script (P-11). */
+async function creerMonCercle() {
+  if (vue.occupe) return;
+  vue.occupe = true;
+  vue.avis = null;
+  rendre();
+  /** @type {string | null} */
+  let jeton = null;
+  try {
+    const r = await client.appeler('POST /api/creer', null);
+    if (!r.joint) vue.avis = C.reseau.injoignable;
+    else if (r.reponse.ok) jeton = r.reponse.donnees.jeton;
+    else vue.avis = messageErreur(r.reponse.erreur);
+  } catch {
+    vue.avis = C.erreurs.neutre;
+  } finally {
+    vue.occupe = false;
+  }
+  if (jeton === null) {
+    rendre();
+    return;
+  }
+  memoire.lien = jeton;
+  rendre();
+  await charger(vueEntiere(), gestes);
+  rendre();
+}
+
 /** @type {Gestes} */
 const gestes = {
   actualiser, rendre, appeler: client.appeler, choisirOnglet, connexionApple, recevoirMessage, messageErreur, oublierLien, rangerJeton,
-  oublierJeton,
+  oublierJeton, creerMonCercle,
 };
 
 // ---------------------------------------------------------------------------------------------------------------

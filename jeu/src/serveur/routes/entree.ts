@@ -1,8 +1,11 @@
 // Le lien, la carte de consentement, le défi des trois textes (CONTRAT.md, 2.2 à 2.4). Travail 2-2 : seul auteur de ce
 // fichier pendant l'étape 2.
 //
-// Routes servies : `POST /api/lien`, `GET /api/accord`, `POST /api/accord`, `GET /api/entree`,
+// Routes servies : `POST /api/lien`, `POST /api/creer`, `GET /api/accord`, `POST /api/accord`, `GET /api/entree`,
 // `POST /api/entree/repondre`, `GET /api/entree/bilan`.
+// `POST /api/creer` (corrections de la revue de code, 21 décembre 2026, A1 ; D-075) : « Créer mon cercle », à
+// l'accueil. Le serveur tire un lien de créateur, comme l'outil du porteur (outils/lien-createur.ts), et le rend une
+// seule fois ; l'application l'ouvre aussitôt par `POST /api/lien`, et le parcours du créateur suit, sans rien de neuf.
 // Partie fournie à `GET /api/etat` (etat.ts) : `parcoursProvisoire`, le parcours d'un joueur provisoire.
 // Aides exportées pour 2-3 (le compte d'un invité, Rejoindre, `Etat.defi`) : `defiEnCours`, `finirLeDefi`.
 //
@@ -42,7 +45,7 @@ import type { Fraction } from '../../regles/fraction.ts';
 import type { Curseur, Niveau, ReponseDatee } from '../../regles/types.ts';
 import { compterReponse } from '../../base/totaux.ts';
 import { carteDuJour, responsableDeLaCarte } from '../accord.ts';
-import { chiffrerReponse, dechiffrerReponse, empreinte, type ReponseClaire } from '../crypto.ts';
+import { chiffrerReponse, dechiffrerReponse, empreinte, jetonAuHasard, type ReponseClaire } from '../crypto.ts';
 import { proposePar, taRaison, voteAffiche } from '../phrases.ts';
 import { champsExacts, rien } from '../routeur.ts';
 import { finDuTest, ouvrirSession } from '../sessions.ts';
@@ -72,6 +75,10 @@ class Refus<E extends string> extends Error {
     this.code = code;
   }
 }
+
+/** Un lien de créateur vaut 7 jours (CONTRAT.md, partie 9, point 6), qu'il vienne de l'outil du porteur ou de
+ *  `POST /api/creer` (migration 0011 : la base n'en accepte pas de plus long). */
+export const DUREE_LIEN_CREATEUR_MS = 7 * 24 * 3_600_000;
 
 /** Un joueur provisoire vit 7 jours au plus (DECISIONS-TECHNIQUES, partie 3), sa session aussi. */
 export const DUREE_PROVISOIRE_MS = 7 * 24 * 3_600_000;
@@ -397,6 +404,28 @@ export function creerEntree(d: DependancesRoutes): {
           ? await commeLeJoueur(d.pools.jeu, ctx, travail, { jeton: h })
           : await aLHeure(d.pools.jeu, ctx, travail, { jeton: h });
         return { donnees: r };
+      },
+    },
+
+    // « Créer mon cercle » (A1) : un lien de créateur neuf, sans cercle ni invitant ; seule son empreinte est rangée
+    // (P-29). Un compte crée son cercle depuis Le Cercle (`POST /api/cercle`, trois cercles au plus) ; un joueur
+    // provisoire dont le défi est en cours le finit d'abord. Un joueur provisoire sans défi (son lien a disparu) peut
+    // repartir d'ici : `POST /api/accord` lui rattache le nouveau lien. La cadence est tenue par le limiteur
+    // (serveur.ts : par client, et en tout).
+    'POST /api/creer': {
+      lire: rien,
+      async traiter(ctx) {
+        if (ctx.session?.etat === 'compte') return { erreur: 'etape_incorrecte' };
+        if (avecSession(ctx)) {
+          const enCours = await commeLeJoueur(d.pools.jeu, ctx, async (c) => (await defiProvisoire(c, ctx.session.joueur)) !== null);
+          if (enCours) return { erreur: 'etape_incorrecte' };
+        }
+        const jeton = jetonAuHasard();
+        const h = empreinteDuLien(secret(), jeton);
+        await aLHeure(d.pools.jeu, ctx, (c) => c.query(
+          "INSERT INTO invitation (id, sorte, empreinte_jeton, expire_le) VALUES ($1, 'createur', $2, $3)",
+          [randomUUID(), h, new Date(ctx.maintenant.getTime() + DUREE_LIEN_CREATEUR_MS)]), { jeton: h });
+        return { donnees: { jeton } };
       },
     },
 

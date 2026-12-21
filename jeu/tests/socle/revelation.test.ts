@@ -177,7 +177,25 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       [cercle, membre(cercle, nom), semaine, c.points ?? 0, c.raisons ?? 0, c.tentatives ?? 0, c.erreursSubies ?? 0, c.jours ?? 0,
         c.erreurs ?? 0, c.passes ?? 0, c.repondus ?? 0]);
   }
-  const pointsDeMarie = (cercle: string, p: number) => comptes(cercle, 'Marie', { points: p });
+  /** Les points que Deviner a déjà ajoutés à la semaine de `nom` pour la manche du jour de jeu qui suit le jour révélé :
+   *  dès 18h, elle s'ouvre, et ses gestes entrent au compte de la semaine. Le serveur les retire du total montré (revue
+   *  de code du 21 décembre 2026, B2 : rien d'une manche pas encore révélée ; `pointsReveles`, revelation.ts) ; les
+   *  comptes que pose le test les y ajoutent donc, comme Deviner l'aurait fait, pour que le total montré reste celui des
+   *  jours déjà révélés. (Le décor pose aussi les manches des jours d'après, qui ne pourraient pas encore exister : le
+   *  serveur n'en lit pas les réponses, dont le texte n'est pas fermé, et ne les compte pas.) */
+  const pointsAVenir = async (cercle: string, nom: string, revele: string): Promise<number> => (await base.admin.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM carte k JOIN manche m ON m.id = k.manche_id
+      WHERE m.devineur_membre_id = $1 AND m.jour = $2::date + 1 AND m.jour <= '2026-10-25'
+        AND k.verdict IN ('juste', 'juste_et_raison', 'jumeau', 'jumeau_et_raison')
+        AND EXISTS (SELECT 1 FROM reponse r JOIN membre a ON a.joueur_id = r.joueur_id WHERE a.id = k.auteur_membre_id AND r.texte_id = m.texte_id)`,
+    [membre(cercle, nom), revele])).rows[0]?.n ?? 0;
+  /** Les points de la semaine de Marie, vus à la révélation du jour `revele` : `p`, plus ceux de la manche suivante. */
+  const pointsDeMarie = async (cercle: string, p: number, revele: string) =>
+    comptes(cercle, 'Marie', { points: p + (await pointsAVenir(cercle, 'Marie', revele)) });
+  /** Les seuls points de la semaine (les autres comptes restent), vus à la révélation du jour `revele`. */
+  const seulsPoints = async (cercle: string, nom: string, p: number, revele: string) => base.admin.query(
+    'UPDATE compte_semaine SET points = $3 WHERE membre_id = $1 AND semaine = $2',
+    [membre(cercle, nom), '2026-10-25', p + (await pointsAVenir(cercle, nom, revele))]);
   const enOrdre = <T>(l: T[]): T[] => l.sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
   const titresEnBase = async (cercle: string) => enOrdre((await base.admin.query<{ sorte: string; membre: string | null; texte: string | null }>(
     "SELECT sorte, membre_id AS membre, texte_id AS texte FROM titre WHERE cercle_id = $1 AND jour = '2026-10-25'", [cercle])).rows);
@@ -257,7 +275,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
 
   describe('les journées de regles.md, vues à 18h', () => {
     test('J1 · lundi : rien avant 18h (17:59:59), puis à 18h00 les attributions, le vote et l’avis, les auteurs', async () => {
-      await pointsDeMarie(FAMILLE.id, 2);
+      await pointsDeMarie(FAMILLE.id, 2, JOUR(0));
       s.horloge.regler(A_PARIS(JOUR(0), 17, 59, 59));
       await rien('Marie');
       // La fiche de A, avant 18h : le texte et la réponse de Marie, rien d'autre (P-26).
@@ -329,7 +347,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
     });
 
     test('J2 · mardi : le jumeau compte juste et se dit (D-024) ; « Sa raison » sous une raison cachée manquée (R5)', async () => {
-      await pointsDeMarie(FAMILLE.id, 5);
+      await pointsDeMarie(FAMILLE.id, 5, JOUR(1));
       s.horloge.regler(A_PARIS(JOUR(1), 18, 5));
       const r = await revelation('Marie');
       assert.deepEqual(r.etapes, [
@@ -341,7 +359,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
     });
 
     test('J3 · mercredi : deux cartes identiques servies ensemble, « C’était … » après la redistribution (R4) ; avis pair et partagé', async () => {
-      await pointsDeMarie(FAMILLE.id, 7);
+      await pointsDeMarie(FAMILLE.id, 7, JOUR(2));
       s.horloge.regler(A_PARIS(JOUR(2), 18, 5));
       const r = await revelation('Marie');
       assert.deepEqual(r.etapes, [
@@ -355,8 +373,8 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
     });
 
     test('J4 · jeudi : deux cercles, « Famille » puis « Amis », puis le vote et les auteurs une fois ; « Amis » sous le seuil', async () => {
-      await pointsDeMarie(FAMILLE.id, 8);
-      await pointsDeMarie(AMIS.id, 1);
+      await pointsDeMarie(FAMILLE.id, 8, JOUR(3));
+      await pointsDeMarie(AMIS.id, 1, JOUR(3));
       s.horloge.regler(A_PARIS(JOUR(3), 18, 5));
       const r = await revelation('Marie');
       assert.deepEqual(r.etapes, [
@@ -372,8 +390,8 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
     });
 
     test('J5 · vendredi : une carte passée (« Tu avais passé. », sa raison) ; l’avis d’« Amis » au seuil de trois', async () => {
-      await pointsDeMarie(FAMILLE.id, 9);
-      await pointsDeMarie(AMIS.id, 2);
+      await pointsDeMarie(FAMILLE.id, 9, JOUR(4));
+      await pointsDeMarie(AMIS.id, 2, JOUR(4));
       s.horloge.regler(A_PARIS(JOUR(4), 18, 5));
       const r = await revelation('Marie');
       const avis = [
@@ -394,8 +412,8 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
     });
 
     test('J6 · samedi : une manche à deux cartes ; la manche jamais ouverte de Hugo : sa révélation commence au vote (R10) ; le retard compte', async () => {
-      await pointsDeMarie(FAMILLE.id, 11);
-      await pointsDeMarie(AMIS.id, 3);
+      await pointsDeMarie(FAMILLE.id, 11, JOUR(5));
+      await pointsDeMarie(AMIS.id, 3, JOUR(5));
       s.horloge.regler(A_PARIS(JOUR(5), 18, 5));
       const avisF = [{ cercle: FAMILLE, avis: { ligne: avisLigne('partage'), comptes: [0, 2, 1, 1, 1], milieu: [3] } }];
       const r = await revelation('Marie');
@@ -589,6 +607,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
     test('un départ à 17h : à 18h, le partant n’apparaît dans aucune révélation ; la carte où il était posé est passée', async () => {
       // Thomas quitte « Famille » le vendredi à 17h, au milieu du jour de jeu de la manche E de Marie.
       await commeJoueur(base, n('Thomas').id, (c) => c.query('DELETE FROM membre WHERE id = $1', [membre(FAMILLE.id, 'Thomas')]), undefined, A_PARIS(JOUR(4), 17));
+      await seulsPoints(FAMILLE.id, 'Marie', 14, JOUR(4));
       s.horloge.regler(A_PARIS(JOUR(4), 18, 5));
       const r = await revelation('Marie');
       const famille = r.etapes.filter((e) => e.type === 'attribution' && e.cercle.id === FAMILLE.id);
@@ -610,6 +629,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       // Paul quitte « Famille » le mardi à 18h30, une demi-heure après la révélation de B, où Marie l'avait désigné en
       // jumeau sur la carte de Hugo.
       await commeJoueur(base, n('Paul').id, (c) => c.query('DELETE FROM membre WHERE id = $1', [membre(FAMILLE.id, 'Paul')]), undefined, A_PARIS(JOUR(1), 18, 30));
+      await seulsPoints(FAMILLE.id, 'Marie', 14, JOUR(1));
       s.horloge.regler(A_PARIS(JOUR(1), 18, 31));
       const r = await revelation('Marie');
       assert.deepEqual(r.etapes.slice(0, 2), [

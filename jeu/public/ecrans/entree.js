@@ -424,13 +424,16 @@ function dessinerCarte(vue, g, retourAuTexte) {
   });
 }
 
-/** Après « Non merci » : rien n'a été gardé (N5). @param {Vue} vue @param {Gestes} g */
+/** Après « Non merci » : rien n'a été gardé (N5). Un créateur peut toujours repartir de l'accueil (« Créer mon cercle »,
+ *  version publique, D-075) : pour lui, la phrase sans lien, vraie qu'il soit venu de l'accueil ou d'un lien du porteur
+ *  (mots d'UX, sortie-mots.md, partie 4). @param {Vue} vue @param {Gestes} g */
 function dessinerRefus(vue, g) {
   const sansSession = vue.etat === null || vue.etat.session === 'aucune';
+  const apres = memoire.texte?.mode === 'createur' ? E.carte.apresRefusSansLien : E.carte.apresRefus;
   return ecran({
     nom: 'entree_refus',
     seul: true,
-    corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(sansSession ? E.carte.apresRefus : E.carte.apresRefusAvecSession))],
+    corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(sansSession ? apres : E.carte.apresRefusAvecSession))],
     bas: btn2(sansSession ? E.carte.retourAuTexte : C.boutons.retour, () => {
       if (sansSession) memoire.position = null;
       aller(sansSession ? 'texte' : 'carte');

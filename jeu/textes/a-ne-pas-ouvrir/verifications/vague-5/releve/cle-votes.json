@@ -1,0 +1,43 @@
+{
+ "4746": {
+  "id": "T27",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2025-12-11",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Éric Pauget",
+   "feminin": false,
+   "groupe": "Droite Républicaine",
+   "depot": "2025-12-03"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Jonathan Gery": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2025-12-11"
+   },
+   "Caroline Yadan": {
+    "groupe": "Ensemble pour la République",
+    "cote": "pour",
+    "date": "2025-12-11"
+   },
+   "Stéphane Lenormand": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2025-12-11"
+   },
+   "Colette Capdevielle": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2025-12-11"
+   }
+  }
+ }
+}

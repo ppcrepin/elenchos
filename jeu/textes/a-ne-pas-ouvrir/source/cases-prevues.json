@@ -62,18 +62,6 @@
    "objet": "amendement"
   },
   {
-   "scrutin": 4746,
-   "tension": "SO",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des lois",
-   "sujet": "Supprimer le renouvellement automatique des titres de séjour de longue durée",
-   "supprimer": true,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne",
-   "objet": "amendement"
-  },
-  {
    "scrutin": 7880,
    "tension": "EP",
    "sens": 0,
@@ -86,15 +74,15 @@
    "objet": "amendement"
   },
   {
-   "scrutin": 5428,
+   "scrutin": null,
    "tension": "L",
    "sens": 0,
    "issue": "rejete",
-   "commission": "commission des affaires économiques",
-   "sujet": "Préemption des baux commerciaux par les mairies (amendement)",
+   "commission": "à déterminer (remplacement AH)",
+   "sujet": "À remplacer (5428 écarté le 21 décembre 2026 : amendement technique, aucun député du côté « contre » n en parle)",
    "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne",
+   "etat": "à remplacer",
+   "confiance": "basse",
    "objet": "amendement"
   },
   {
@@ -446,18 +434,6 @@
    "issue": "rejete",
    "commission": "à déterminer (remplacement AD)",
    "sujet": "À remplacer (T22, 5287, retirée : recoupe un essai)"
-  },
-  {
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement",
-   "scrutin": null,
-   "tension": "EM",
-   "sens": 1,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement AF)",
-   "sujet": "À remplacer (8434 écarté : texte entier adopté, C21) ; égalité ou mérite, sens 1, rejeté (T05 retirée)"
   },
   {
    "scrutin": null,

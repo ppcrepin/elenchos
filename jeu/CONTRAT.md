@@ -104,7 +104,7 @@ Une seule exception, qui ne touche pas au jeu : `GET /api/etat` prolonge l'éch�
   - `Content-Type` sur un `POST`.
 - **La session** (partie 4 ; `DECISIONS-TECHNIQUES.md`, 1.8) :
   - c'est un jeton tiré au hasard, rangé dans le trousseau de l'iPhone. La base n'en garde que l'empreinte avec clé, un par appareil ;
-  - elle vaut 30 jours, prolongée à chaque ouverture (`GET /api/etat`, au plus une fois par jour : 1.5), jamais au-delà de la fin du test, minuit, heure de Paris, à la fin du jour `FIN_DU_TEST` (D-061, point 2) ;
+  - elle vaut 30 jours, prolongée à chaque ouverture (`GET /api/etat`, au plus une fois par jour : 1.5), jamais au-delà de la fin du test, minuit, heure de Paris, à la fin du jour `FIN_DU_TEST` (D-061, point 2), quand ce réglage est posé : il est facultatif depuis D-075, et sans lui aucune session n'est bornée ;
   - elle est révoquée à la déconnexion et à l'effacement (P-38, P-41).
 
   Le joueur provisoire du défi a son propre jeton, rendu par `POST /api/accord`, valable 7 jours au plus. Une connexion réussie rend le jeton du compte, qui le remplace dans le trousseau.
@@ -121,7 +121,7 @@ Une seule exception, qui ne touche pas au jeu : `GET /api/etat` prolonge l'éch�
   - une position choisie mais pas encore envoyée ;
   - l'adresse tapée pour le code e-mail (2.5) ;
   - le vérificateur d'une connexion en cours (2.5).
-- **Limiteur** propre à chaque session, et un compteur commun pour les routes sans session (repris du test de 18h). Ses fenêtres durent un quart d'heure au plus, pour que le message fixe « réessaie dans un quart d'heure » soit vrai (partie 6). À l'étape 1 : 600 demandes par quart d'heure et par session, 300 pour toutes les demandes sans session ensemble ; `POST /api/recu` a son propre compteur (3 000), et au-delà sa réception n'est pas comptée, sans rien répondre d'autre que 204. Aucune adresse internet n'est gardée.
+- **Limiteur** (`src/serveur/limiteur.ts` ; corrections de la revue de code du 21 décembre 2026, A4, I1, I2, I4). Chaque compteur se vide d'une demande permise et se remplit en un quart d'heure au plus, pour que le message fixe « réessaie dans un quart d'heure » soit vrai (partie 6) ; **une demande refusée n'est jamais comptée**. Par quart d'heure : 600 demandes par session ; sans session, 300 par client et 30 000 pour tous les clients ensemble (la limite haute, contre l'emballement) ; 30 jetons de session inconnus par client, comptés **avant** de chercher la session en base ; `POST /api/creer`, 10 par client et 300 en tout, avec ou sans session ; `POST /api/accord` sans session, 3 par lien ; `POST /api/recu`, son propre compteur (3 000), au-delà duquel sa réception n'est pas comptée, sans rien répondre d'autre que 204. **Un client**, c'est son adresse internet (une IPv6 : son préfixe /64). Derrière le routeur de Scalingo, elle se lit dans `X-Forwarded-For`, de droite à gauche : la première adresse publique, celle que le routeur a ajoutée ; ce que le client y écrit lui-même est à gauche et n'est jamais lu. **Aucune adresse internet n'est gardée** : le limiteur ne garde qu'une empreinte (HMAC d'un secret tiré au démarrage, jamais écrit), en mémoire seulement, un quart d'heure au plus après la dernière demande comptée, jamais au journal ; 20 000 clients au plus par compteur.
 - **Sans réseau (N18)** : l'application s'ouvre même sans réseau, puisque l'interface est embarquée. Elle montre alors l'écran entier de N18.
   - Un geste parti sans réponse est renvoyé tel quel, une fois, quand le réseau revient.
   - Le renvoi ne peut pas créer de doublon : si le premier envoi était arrivé, le serveur répond `deja_repondu` ou `deja_validee`, ou rend le même `Aujourdhui` (poser deux fois le même visage ne change rien), et l'application relit l'état.
@@ -140,12 +140,12 @@ L'application en tire l'écran, dans cet ordre de priorité :
 
 | Contexte, puis `Etat` | Écran | Échange suivant |
 |---|---|---|
-| L'application s'ouvre sur un iPad ou un Mac (avant tout appel) | N2, variante application | `POST /api/compteur` (`ipad`) ; rien d'autre |
+| L'application s'ouvre sur un Mac (avant tout appel ; sur un iPad, elle se joue en mode iPhone, 21 décembre 2026) | N2, variante application | `POST /api/compteur` (`ipad`) ; rien d'autre |
 | Numéro de fabrication sous `fabricationMinimale` | Mise à jour requise | `GET /api/etat` au retour au premier plan |
 | Aucune réponse : pas de réseau, ou le serveur ne répond pas | N18 : écran entier si rien n'est encore chargé, sinon bandeau ; ligne « Pas encore envoyé » sous un geste qui n'est pas parti | `GET /api/etat` dès que le réseau revient |
 | Une adresse avec `#lien=…` vient d'arriver (lien universel) | 1.2 (N16 pour un créateur), ou l'issue du lien | `POST /api/lien` |
 | `accordAJour` faux | la carte de consentement, avant la prochaine réponse | `GET /api/accord` |
-| `dehors`, sans lien | N1, variante application | bouton « Se connecter avec Apple » (remplace « J'ai déjà un compte », UX, 16 octobre) ; à l'étape 1, `POST /api/connexion/debut` directement (2.17) |
+| `dehors`, sans lien | N1, variante application (version publique, D-075) | « Créer mon cercle » : `POST /api/creer`, puis `POST /api/lien` avec le jeton reçu (2.2) ; « J'ai déjà un compte » : « Retrouver ton compte », puis `POST /api/connexion/debut` (2.5) |
 | `entree` | 1.2 ou 1.4 du texte suivant | `GET /api/entree` |
 | `entree_finie` | 1.7 (N16 pour un créateur), puis 1.8 ; N15 à la place de 1.8 si `EcranCompte.cercleComplet` | `GET /api/entree/bilan`, `GET /api/compte` |
 | `nommer_cercle` | 5.1 (variante si `premierCercle` est faux) | `POST /api/cercle` |
@@ -155,14 +155,14 @@ L'application en tire l'écran, dans cet ordre de priorité :
 | `jeu` | Aujourd'hui ; avec `defi`, la ligne « Défi de {pseudo} à finir › » (`A_ECRIRE`) | `GET /api/aujourdhui` ; la ligne mène à `GET /api/entree`, ou à 1.7 puis `GET /api/rejoindre` si `defi.faits` vaut 3 |
 | Le script de l'application ne démarre pas | la vue de secours | aucun |
 
-L'appareil n'est pas une règle du jeu : l'application lit seulement si elle tourne sur un iPad ou un Mac (D-054 ; `produit.md` §5, l'iPad n'est pas admis, proposé). Le serveur ne lit pas l'appareil (P-07).
+L'appareil n'est pas une règle du jeu : l'application lit seulement si elle tourne sur un Mac (sur un iPad, elle se joue en mode iPhone, décision de l'équipe du 21 décembre 2026 ; D-054 ; `produit.md` §5, l'iPad n'est pas admis, proposé). Le serveur ne lit pas l'appareil (P-07).
 
 ### 2.2 Le lien : la page d'invitation, puis `POST /api/lien`
 
 - **L'adresse d'un lien** : `https://elenchos.fr/invitation#lien={jeton}`, pour une invitation, un lien de créateur ou un lien de relecture. Avant le domaine (D-060, point 2), la même chose sur l'adresse gratuite de l'hébergeur.
 - **Si l'application est installée**, iOS l'ouvre directement sur cette adresse : c'est un « lien universel », déclaré par le fichier d'association (2.14). L'application lit le jeton après « # », puis appelle `POST /api/lien`.
 - **Sinon, Safari ouvre la page d'invitation** (2.14) :
-  - sur un iPhone, elle dit comment entrer : installer TestFlight, installer Elenchos, revenir toucher le lien (mots d'UX) ;
+  - sur un iPhone, elle dit comment entrer : installer Elenchos depuis l'App Store, revenir dans la conversation, toucher le lien (mots d'UX ; plus de TestFlight pour les joueurs, D-075) ;
   - ailleurs, elle montre N2.
 
   Elle ne lit pas le jeton et ne l'envoie nulle part : le lien n'est ni consommé, ni lié. Elle envoie seulement `POST /api/compteur`, sans session et sans rien de la personne.
@@ -172,7 +172,9 @@ L'appareil n'est pas une règle du jeu : l'application lit seulement si elle tou
   - `complet` porte le pseudo de l'invitant, pour « Tu peux le dire à {pseudo}. » (N15).
 - **Ouvrir un lien n'enregistre rien et ne le consomme pas** (P-29). Le lien se lie au joueur à sa première réponse enregistrée (2.4) : au joueur provisoire, ou au compte d'un joueur inscrit. Rien de l'invitant ne vient avec, sauf son visage (pseudo et rond), qu'affiche le bandeau « Défi de Thomas ».
 - **Avec une session de compte** (règle 15), `ouvert` porte `dejaInscrit: true` et, si le joueur avait déjà répondu au premier texte, sa réponse `reprise`. S'il a déjà trois cercles, l'issue est `trois_cercles` ; s'il est déjà membre de ce cercle, `deja_membre` (N12, réécrit).
-- **Le lien de créateur** est un lien du même type, sans invitant. Le porteur le fabrique avec un outil du serveur, un par créateur, à usage unique, valable 7 jours, et le colle dans son message (N17). C'est un geste du porteur, à mettre dans son pas-à-pas. L'outil n'est pas un écran : il ne montre ni réponse, ni pseudo, ni adresse (P-42).
+- **Le lien de créateur** est un lien du même type, sans invitant, à usage unique, valable 7 jours. Il naît de deux façons :
+  - **« Créer mon cercle », à l'accueil (N1)** : `POST /api/creer` (corrections de la revue de code, 21 décembre 2026, A1 ; D-075, l'application est publique). **Envoyé** : rien. **Reçu** : `{ jeton }`, une seule fois ; l'application le garde dans la mémoire du script (P-11) et appelle aussitôt `POST /api/lien` : le parcours du créateur suit (N16, la carte au premier texte, 1.7, le compte, 5.1, « Inviter »), sans rien de neuf. Seule l'empreinte du jeton est rangée (P-29 ; migration 0011, qui ne laisse au module du jeu que ce lien-là). **Erreurs** : `etape_incorrecte` pour un compte (il crée son cercle par `POST /api/cercle`, trois au plus) et pour un joueur provisoire dont le défi est en cours ; un joueur provisoire sans défi (son lien a disparu) repart d'ici. Cadence : 10 par client et 300 en tout par quart d'heure (1.7) ;
+  - **l'outil du porteur** (`outils/lien-createur.ts`), un par créateur, que le porteur colle dans son message (N17). L'outil n'est pas un écran : il ne montre ni réponse, ni pseudo, ni adresse (P-42).
 
 ### 2.3 La carte de consentement : `GET /api/accord`, `POST /api/accord`
 
@@ -434,7 +436,7 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
 - **« Changer de pseudo »** : `POST /api/reglages/pseudo { pseudo }` → `{ pseudo }`, le pseudo tel qu'il est gardé (forme NFC, espaces resserrés). Il vaut pour tous ses cercles (P-03 a) ; la base le refuse s'il est pris dans l'un d'eux (E7 : sans majuscules, accents ni lettres qui imitent). Le rond ne change pas. **Erreurs** : `pseudo_pris`, `pseudo_invalide`, `etape_incorrecte` (joueur provisoire).
 - **Refuser qu'on compte ses gestes** (droit d'opposition, promis par « Qui, durée, droits » ; D-066, point 3) : `POST /api/reglages/mesures { compter }` → `{ compter }`. La base garde le refus (`mesures_refusees`, une ligne tant qu'il dure) et n'ajoute plus rien aux totaux pour ce joueur, quel que soit le module qui écrit (migration 0003 ; testé). Ce qui était déjà compté reste : un total anonyme ne se décompte pas (P-23). **Erreur** : `etape_incorrecte` (joueur provisoire).
 - **« Emporter mes données »** (droits d'accès et de portabilité, RGPD art. 15 et 20 ; P-36) : `GET /api/reglages/donnees` → `FichierDonnees` (`nom`, `contenu`), un fichier JSON lisible, aux clés en français, fait par le serveur sous la seule session du joueur, sans que personne d'autre n'ouvre la base (P-42). Il contient tout ce que la base garde sous son identifiant (compte, accords, cercles, réponses ouvertes, devinettes, titres, tempéraments, portrait recalculé, tensions nettes, comptes de la semaine, liens envoyés, défi en cours, « déjà vu », réglages, appareils, envois du message, verrous de mesure : migration 0010). Jamais rien d'un autre joueur (ni réponse, ni pseudo, ni auteur d'une carte), aucun verdict avant 18h (P-26), aucune empreinte ni identifiant de la base. L'application le demande à l'ouverture de sa feuille, pour que le toucher sur « Préparer le fichier » ouvre tout de suite la feuille de partage. **Erreur** : `etape_incorrecte` (joueur provisoire).
-- **« Le test se termine le … »** : `Etat.finDuTest`, « mercredi 31 mars », pour un compte, pendant la dernière semaine du test (du jour `FIN_DU_TEST` − 7 au dernier jour, heure de Paris), tant que `POST /api/vu { objet: 'fin_du_test', cercle: null }` n'a pas été fait. L'écran vient après la révélation à ouvrir (E3), avant le reste ; il propose « Tout effacer dès maintenant » (N14) et « Compris ».
+- **« Le test se termine le … »** : `Etat.finDuTest`, « mercredi 31 mars », pour un compte, pendant la dernière semaine du test (du jour `FIN_DU_TEST` − 7 au dernier jour, heure de Paris ; jamais sans ce réglage, D-075), tant que `POST /api/vu { objet: 'fin_du_test', cercle: null }` n'a pas été fait. L'écran vient après la révélation à ouvrir (E3), avant le reste ; il propose « Tout effacer dès maintenant » (N14) et « Compris ».
 
 ### 2.13 Le message de 18h : `POST /api/abonnement`, le contenu, `POST /api/recu`
 
@@ -464,7 +466,7 @@ Toutes sur le domaine, ou sur l'adresse gratuite de l'hébergeur avant lui. Tout
 |---|---|
 | `GET /` | N1, page publique : ce qu'est le jeu, « Pendant le test, on entre seulement par invitation. », le lien vers « Qui, durée, droits » |
 | `GET /confidentialite` | « Qui, durée, droits » (N6), publié comme politique de confidentialité, que demande Apple ; mêmes blancs que `GET /api/droits` |
-| `GET /invitation` | La page d'invitation (2.2) : sur iPhone, les trois gestes de TestFlight ; ailleurs, N2. Balises d'aperçu fixes, sans pseudo (1.1). `POST /api/compteur` ; jamais le jeton |
+| `GET /invitation` | La page d'invitation (2.2) : sur iPhone, les trois gestes (installer Elenchos depuis l'App Store, revenir, toucher le lien) ; ailleurs, N2. Balises d'aperçu fixes, sans pseudo (1.1). `POST /api/compteur` ; jamais le jeton |
 | `GET /.well-known/apple-app-site-association` | Le fichier d'association : il dit à iOS que `/invitation` s'ouvre dans l'application Elenchos |
 | `POST /connexion/google/retour` | Le retour de Google, dans la feuille du système (2.5) ; répond par une redirection vers `elenchos://connexion#code=…` |
 | `GET /preparer` | En mode préparation seulement (2.17) : la page où le porteur tire les trois clés du serveur. Hors de ce mode, introuvable |
@@ -473,7 +475,7 @@ Toutes sur le domaine, ou sur l'adresse gratuite de l'hébergeur avant lui. Tout
 - les pages sont faites une fois, au démarrage, avec les mots de l'application, typographiés de même : `public/textes/pages.js` pour N1, N2 et l'invitation ; `REGLAGES.n6` (`public/textes/reglages.js`, travail 2-9) pour N6, la seule version de ce texte ; leurs fichiers : `/pages/pages.css`, `/pages/invitation.js`, trois polices de l'application et leurs licences (`/polices/…`). `GET` et `HEAD` ; toute autre méthode ou adresse : 404 sans corps ;
 - la règle de chargement : rien d'ailleurs, aucune image ; aucun script ni échange, sauf la page d'invitation (son script, et `POST /api/compteur` vers le serveur). Aucun cookie, `X-Robots-Tag: noindex` ;
 - `/confidentialite`, en ligne, sans les trois blancs (`RESPONSABLE`, `RESPONSABLE_PRENOM`, `RESPONSABLE_CONTACT`) : 503, corps neutre, comme `GET /api/droits` répond `indisponible` ; en local, des blancs visibles (« [Prénom Nom] »…) ;
-- la page d'invitation montre d'abord les trois gestes, et son script montre N2 sur un iPad, un Android ou un ordinateur. Il ne lit jamais l'adresse de la page (le jeton après « # ») ; il envoie seulement `POST /api/compteur { sorte }`, sans cookie. Les deux boutons mènent à TestFlight dans l'App Store, et au lien public du test, réglage `LIEN_TESTFLIGHT` (il n'existe qu'après la relecture d'Apple ; absent, le second bouton n'apparaît pas, et le démarrage le signale par son nom) ;
+- la page d'invitation montre d'abord les trois gestes, et son script montre N2 sur un iPad, un Android ou un ordinateur. Il ne lit jamais l'adresse de la page (le jeton après « # ») ; il envoie seulement `POST /api/compteur { sorte }`, sans cookie. Le bouton du premier geste mène à la page d'Elenchos dans l'App Store, réglage `LIEN_APP_STORE` (`https://apps.apple.com/app/id<numéro>`, connu dès que la fiche existe dans App Store Connect ; absent, pas de bouton : la phrase dit de chercher Elenchos dans l'App Store, et le démarrage le signale par son nom). Avec ce réglage, la page porte aussi la balise `apple-itunes-app`, par laquelle Safari propose l'application (D-075, 21 décembre 2026 ; `LIEN_TESTFLIGHT` n'est plus lu) ;
 - `POST /api/compteur` (`routes/web.ts`) ajoute 1 au compteur du jour de jeu de sa sorte ; avec une session, la base écarte qui a refusé qu'on compte ses gestes, et le joueur d'un cercle de démonstration.
 
 ### 2.15 Les mesures
@@ -490,7 +492,7 @@ Et une règle de seuil pour ce qui est compté sans personne (arbitrage de l'éq
 - **Envoyées par l'application**, listes fermées, sans position, ni raison, ni tension :
   - `POST /api/geste { geste: 'cercle_pendant_deviner' }`, quand Le Cercle ou l'écran d'un proche s'ouvre pendant une manche pas encore validée (« Qui regarde Le Cercle pour deviner », `produit.md` §8). Le serveur vérifie qu'une manche est bien ouverte, et ajoute 1 au compteur du jour `cercle_pendant_deviner`, une fois par manche (le verrou `manche.cercle_regarde`) ;
   - `POST /api/duree-raison { secondes }`, à la validation de 2.4. Rangée aussitôt dans l'histogramme de la semaine, jamais sous l'identifiant du joueur, ni par texte (P-40) ;
-  - `POST /api/compteur { sorte }`, sans session, depuis la page d'invitation ou l'application ouverte sur un iPad ou un Mac : `android`, `ordinateur`, `ipad` (la page ouverte sur un iPad, ou l'application ouverte sur un iPad ou un Mac : les deux comptent `ipad`), `iphone_sans_application`. Ce dernier dit combien d'invités arrivent sans l'application, pour savoir combien vont au bout des gestes de TestFlight.
+  - `POST /api/compteur { sorte }`, sans session, depuis la page d'invitation ou l'application ouverte sur un Mac : `android`, `ordinateur`, `ipad` (la page ouverte sur un iPad, ou l'application ouverte sur un Mac : les deux comptent `ipad` ; sur un iPad, l'application se joue et ne compte rien), `iphone_sans_application`. Ce dernier dit combien d'invités arrivent sans l'application, pour savoir combien vont au bout des gestes d'installation.
 - **Tirées de la base par le serveur**, sans geste de plus. Celles marquées « proposé » viennent de `contenu-test.md` (partie 5, « Ce que le test mesure »), dont le périmètre est remplacé par D-062 : ce sont des mesures sur des gestes (usage 3), à ajouter à `produit.md` (section 8) ; les autres y sont déjà.
   - le retour à 7, 14 et 21 jours (proposé), et la part qui répond au moins cinq jours sur sept ;
   - les manches où un visage est posé (proposé), et la justesse comparée au hasard ;
@@ -538,7 +540,7 @@ Apple relit l'application avant les testeurs extérieurs, et demande un accès q
 | `POST /api/deconnexion` | 2.12. |
 | `POST /api/recu` | 2.13. |
 
-Toutes les autres routes répondent `introuvable` (partie 6). Parmi elles, `POST /api/compteur`, que l'application envoie déjà à chaque ouverture sur un iPad ou un Mac (2.1) : ces ouvertures ne sont pas comptées avant l'étape 2. Le serveur envoie aussi le message de 18h (2.13) et fait le ménage quotidien (partie 3), sans route.
+Toutes les autres routes répondent `introuvable` (partie 6). Parmi elles, `POST /api/compteur`, que l'application envoie déjà à chaque ouverture sur un Mac (2.1) : ces ouvertures ne sont pas comptées avant l'étape 2. Le serveur envoie aussi le message de 18h (2.13) et fait le ménage quotidien (partie 3), sans route.
 
 **Le mode préparation**, avant la première vraie mise en route : si les trois clés du serveur (`SECRET_SESSION`, `CLE_REPONSES`, `CLE_IDENTITES`) manquent toutes et que rien d'autre n'empêche de démarrer, le serveur ne sert que `GET /preparer` et ses deux fichiers, la page où le porteur les tire dans son navigateur, sans rien envoyer ; il ne touche pas à la base, n'envoie aucun message, ne fait aucun ménage, et toute autre adresse répond 503 avec un corps neutre, hors de l'enveloppe (l'application y voit N18, « Elenchos ne répond pas pour l'instant »). Une ou deux clés seulement, une clé illisible ou deux clés égales : le serveur refuse de démarrer (`src/serveur/preparation.ts` ; `DECISIONS-TECHNIQUES.md`, 1.17).
 
@@ -723,7 +725,7 @@ Le corps d'une erreur ne contient que son code : jamais de message, de valeur re
 | Écran | Sort | Échange | Type reçu |
 |---|---|---|---|
 | N1 Sans invitation | gardé, en deux variantes (UX) : la page publique `GET /`, et l'application ouverte sans session ni lien, qui dit aussi de toucher à nouveau le lien reçu | `GET /api/etat` (`dehors`) ; bouton « Se connecter avec Apple » (remplace « J'ai déjà un compte », UX, 16 octobre) ; à l'étape 1, `POST /api/connexion/debut` directement (2.17) | `Etat` ; à l'étape 1, `DebutConnexion` |
-| N2 Hors iPhone | gardé : page d'invitation sur Android, ordinateur, iPad ; variante dans l'application ouverte sur un iPad ou un Mac | `POST /api/compteur` | — |
+| N2 Hors iPhone | gardé : page d'invitation sur Android, ordinateur, iPad ; variante dans l'application ouverte sur un Mac | `POST /api/compteur` | — |
 | N3 Hors Safari | **retiré** | — | — |
 | N4 Mention IA | gardé | mot fixe, sous chaque texte et sur la fiche | — |
 | N5 Carte, version de test | gardé (D-061) | `GET /api/accord` | `CarteAccord` |
@@ -744,7 +746,7 @@ Le corps d'une erreur ne contient que son code : jamais de message, de valeur re
 | Refus après 18h | gardé ; vaut après 18h10, ou dès 18h si Répondre ne s'était pas affiché | `texte_ferme`, `manche_fermee` | — |
 | Ligne de l'écran Inviter | gardé | mot fixe | — |
 | Mise à jour requise | **nouveau** (mots d'UX, dans `public/textes.js`) : ouvrir TestFlight et mettre à jour Elenchos | `fabricationMinimale`, `mise_a_jour_requise` | — |
-| Page d'invitation, sans l'application | **nouveau** (`A_ECRIRE`) : installer TestFlight, installer Elenchos, revenir toucher le lien | `GET /invitation` ; `POST /api/compteur` (`iphone_sans_application`) | — |
+| Page d'invitation, sans l'application | **nouveau** : installer Elenchos depuis l'App Store, revenir, toucher le lien (D-075) | `GET /invitation` ; `POST /api/compteur` (`iphone_sans_application`) | — |
 | Défi d'un joueur inscrit | **nouveau** (`A_ECRIRE`) : la réponse reprise ; la ligne « Défi de {pseudo} à finir › » | `Entree.reprise`, `Etat.defi` | `Entree`, `Etat` |
 | Rejoindre un cercle | **nouveau** (`A_ECRIRE`) : garder ou changer son pseudo (règle 15), obstacles | `GET /api/rejoindre`, `POST /api/rejoindre` | `EcranRejoindre` |
 | Quitter un cercle | **nouveau** (mots de 5.7 à reprendre) ; 5.1 quand il ne reste aucun cercle | `POST /api/cercle/quitter` | — |

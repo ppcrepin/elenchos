@@ -1,9 +1,9 @@
 // @ts-check
 // Les mots communs à plusieurs familles d'écrans (étape 2, travail 2-0 ; gardien : 2-0). Les mots ne sont pas écrits
 // par Front-end : ils viennent d'UX, et chacun dit sa source. Un mot qui manque vaut exactement « A_ECRIRE », avec en
-// commentaire l'écran et ce qu'il doit dire : la fabrication pour TestFlight refuse de partir tant qu'il en reste
-// (CONTRAT.md, 1.6 ; app-testflight.yml). Les gabarits portent leurs variables entre accolades ({pseudo}, {nom}…) :
-// typo.js les remplit, après la typographie.
+// commentaire l'écran et ce qu'il doit dire : la fabrication pour Apple (TestFlight puis l'App Store) refuse de partir
+// tant qu'il en reste (CONTRAT.md, 1.6 ; app-testflight.yml). Les gabarits portent leurs variables entre accolades
+// ({pseudo}, {nom}…) : typo.js les remplit, après la typographie.
 //
 // Sources : maquettes finales (D-014, docs/maquettes/maquettes-finales.html) ; docs/produit.md (D-010, D-038, D-052,
 // E10) ; annexe d'UX de docs/etape-6/contenu-test.md (N1 à N18, D-061) ; CONTRAT.md, partie 11 ; les mots de
@@ -35,8 +35,9 @@ export const COMMUN = Object.freeze({
     continuer: 'Continuer', // CONTRAT.md, partie 11 (refus après 18h)
     choisir: 'Choisir', // maquette 2.2
     plusTard: 'Plus tard', // maquettes 1.9, 1.14
-    // Le nom lu par VoiceOver du bouton « × » en haut à droite (révélation 2.7a à 3.3e) : fermer, revenir à Aujourd'hui.
-    fermer: 'A_ECRIRE',
+    // Le nom lu par VoiceOver du bouton « × » en haut à droite (révélation 2.7a à 3.3e, feuilles) : fermer, revenir à
+    // Aujourd'hui (UX, 21 décembre 2026).
+    fermer: 'Fermer',
   }),
 
   /** Les trois onglets (§6 ; maquettes). */
@@ -44,8 +45,8 @@ export const COMMUN = Object.freeze({
     aujourdhui: 'Aujourd’hui',
     cercle: 'Le Cercle',
     moi: 'Moi',
-    // Le nom de la barre des onglets, lu par VoiceOver (« Onglets », ou ce qu'UX préfère).
-    barre: 'A_ECRIRE',
+    // Le nom de la barre des onglets, lu par VoiceOver (UX, 21 décembre 2026).
+    barre: 'Onglets',
   }),
 
   /** Les huit tensions sur un curseur (règle 16 ; mots de D-053 et E2, sans article, avec la majuscule) : pôle 0,
@@ -88,15 +89,16 @@ export const COMMUN = Object.freeze({
     tropDeDemandes: 'Elenchos reçoit trop de demandes pour l’instant. Réessaie dans un quart d’heure.',
   }),
 
-  /** « Mise à jour requise » (CONTRAT.md, 1.7 ; mots d'UX de l'étape 1). */
+  /** « Mise à jour requise » (CONTRAT.md, 1.7 ; mots d'UX de l'étape 1, version publique : D-075). */
   miseAJour: Object.freeze({
     titre: 'Une nouvelle version t’attend',
-    texte: 'Pour continuer, ouvre TestFlight et mets à jour Elenchos. Tu ne perds rien de ce que tu as joué.',
+    texte: 'Pour continuer, mets à jour Elenchos depuis l’App Store. Tu ne perds rien de ce que tu as joué.',
   }),
 
-  /** N2, variante application : ouverte sur un iPad ou un Mac (D-054 ; mots d'UX de l'étape 1). */
+  /** N2, variante application : ouverte sur un Mac (D-054 ; mots d'UX de l'étape 1). Depuis le 21 décembre 2026, l'iPad
+   *  joue, en mode compatibilité (ecran.js, ligne 1) : le texte ne dit plus « sans iPhone, tu ne peux pas jouer ». */
   appareil: Object.freeze({
     titre: 'Elenchos se joue sur iPhone',
-    texte: 'Le jeu est fait pour un téléphone : ouvre Elenchos sur ton iPhone. Sans iPhone, tu ne peux pas jouer.',
+    texte: 'Le jeu est fait pour un téléphone : il ne s’ouvre pas sur Mac. Ouvre Elenchos sur ton iPhone.',
   }),
 });

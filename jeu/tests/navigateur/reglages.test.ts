@@ -100,7 +100,7 @@ describe('l’onglet Moi de l’étape 2, puis les Réglages (5.7)', () => {
           const tout = await texte(p.page);
           contient(tout, ['← Moi', 'Réglages', 'Compte', 'Pseudo', 'Marie ›', 'Connexion', 'Apple', 'Me déconnecter', 'Cercles', 'Famille · Amis',
             'Message de 18h', 'Recevoir le message de 18h', 'Tes données', 'Qui, durée, droits', 'Emporter mes données',
-            'Compter mes gestes dans les totaux', 'jamais sur ce qu’ils répondent', 'Tout est effacé à la fin du test, le 31 mars 2027.', 'Tout effacer']);
+            'Compter mes gestes dans les totaux', 'jamais sur ce qu’ils répondent', 'Elenchos s’arrête le 31 mars 2027 : ce jour-là, tout est effacé.', 'Tout effacer']);
           // L'interrupteur du message : allumé, puisque iOS a donné son accord et que rien n'est coupé.
           assert.equal(await p.page.getByRole('switch', { name: 'Recevoir le message de 18h' }).getAttribute('aria-checked'), 'true');
           assert.equal(await p.page.getByRole('switch', { name: 'Compter mes gestes dans les totaux' }).getAttribute('aria-checked'), 'true');
@@ -190,7 +190,7 @@ describe('les gestes des Réglages', () => {
       await attendreEcran(p.page, 'droits');
       await p.page.getByText('Camille Exemple', { exact: false }).first().waitFor();
       const n6 = await texte(p.page);
-      contient(n6, ['Tes réponses révèlent tes opinions politiques.', 'tenu à titre personnel par Camille Exemple', 'contact-k4@exemple.invalid',
+      contient(n6, ['Tes réponses révèlent tes opinions politiques.', 'publié à titre personnel par Camille Exemple', 'contact-k4@exemple.invalid',
         'Camille a les clés du jeu', 'Tes droits', 'cherche « Se connecter avec Apple »', 'myaccount.google.com', 'cnil.fr', 'Dès 15 ans']);
       assert.ok(!n6.includes('{'), 'chaque blanc est rempli');
       assert.deepEqual(await verifierEcran(p.page), []);
@@ -269,7 +269,7 @@ describe('N14 : « Tout effacer »', () => {
         await p.page.getByRole('button', { name: 'Tout effacer' }).click();
         await verifie(p.page, 'efface');
         const apres = await texte(p.page);
-        contient(apres, ['C’est effacé.', ...lignes, 'Tu peux aussi supprimer l’application de ton iPhone, et arrêter le test dans TestFlight.']);
+        contient(apres, ['C’est effacé.', ...lignes, 'Tu peux aussi supprimer l’application de ton iPhone.']);
         for (const x of absentes) assert.ok(!apres.includes(m(x)), x);
         const code = pont.autorisation.issue === 'code' ? { codeAutorisation: pont.autorisation.codeAutorisation } : null;
         assert.deepEqual(srv.corpsDe('POST /api/tout-effacer'), [{ confirmation: 'tout-effacer', apple: code }]);
@@ -328,7 +328,7 @@ describe('« Le test se termine le … »', () => {
       const p = await ouvrirPage({ taille, pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
       try {
         await verifie(p.page, 'fin_du_test');
-        contient(await texte(p.page), ['Le test se termine le mercredi 31 mars', 'Merci de tester Elenchos.', 'À la fin de ce jour-là, tout est effacé',
+        contient(await texte(p.page), ['Elenchos s’arrête le mercredi 31 mars', 'À la fin de ce jour-là, tout est effacé',
           'Tout effacer dès maintenant', 'Compris']);
         await p.page.getByRole('button', { name: 'Compris' }).click();
         await attendreEcran(p.page, 'aujourdhui');

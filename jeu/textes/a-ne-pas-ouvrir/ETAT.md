@@ -261,3 +261,107 @@ Ne jamais ouvrir `docs/essai/a-ne-pas-ouvrir*/`. Aucun nom de modèle d'IA ni ad
 - 5384 (dossier DLR5L17N53329, concentration des médias ; T24).
 - 6900 (dossier DLR5L17N53981, assurance chômage et ruptures conventionnelles ; T25 ; même dossier que la fiche en attente 7260, déjà listée).
 - 8641 (dossier DLR5L17N54776, violences sexuelles et sexistes, article 62 ; T26 ; même dossier que T20, 8517, recoupé libre).
+
+## 21 décembre 2026 — cinquième agent Contenu : corrections de la fidélité n° 4, lot de lancement (D-075)
+
+*Même méthode, mêmes outils. Copie de l'état de départ : `contenu-v5-sauvegarde/` du dossier de travail ; scripts : `contenu-v5-scripts/` ; corrections et fiches de travail : `contenu-v5-fiches/` ; pages lues : `contenu-v5-web/` ; essais de lot (copies) : `contenu-v5-essai/`. D-075 : le jeu ouvre le 22 décembre 2026 avec un lot de lancement (3 d'entrée, au moins 7 jours, réserve facultative ; `lot.lancement`, FORMAT.md partie 2, ajouté par Back-end dans l'arbre de travail).*
+
+### Étape 1 — fidélité n° 4 appliquée (fait ; `outils/corriger.py`, puis `construire.py`)
+
+- **T24** : lignes 1 et 2 du rapport, mot pour mot (les plafonds de 1986 remplacés, « qui pourrait le sanctionner ») ; r3 du rapport ; **r4 : Nicole Sanquer** (LIOT) remplace Béatrice Piron, option recommandée, raison et extrait [4015643] du rapport, vote et groupe vérifiés par programme ; note « Objet » corrigée (scrutin 5412 : même jour, séance suivante). r2 changée aussi (étape 2).
+- **T25** : titre (« Supprimer le chômage raccourci après rupture conventionnelle », 60) ; ligne 2 (« jusqu'à », plafonds) ; r3 : nouvel extrait [4100361] et raison du rapport ; r4 : texte du rapport (« freiner cette dépense »).
+- **T26** : lignes 1 (« tant que dure sa plainte ») et 2 (« dans certains cas sans plainte »), du rapport.
+- Longueurs recomptées : titres ≤ 60 (T25 : 60), lignes ≤ 90 (max 88), raisons ≤ 110 (max 110, T24 r1 inchangée), extraits ≤ 600. Notes devenues fausses corrigées (T24 « Objet », « r2 et r4 », « Groupes » ; T26 « r2 et r4 », qui citait T24 r4).
+
+### Étape 2 — écarts de la vague 4 tranchés (fait ; détail : `verifications/vague-4/ecarts-tranches.md`)
+
+- **T19 (tension SR au lieu de EM)** : gardée EM, fiche fragile, comme T13 (deux lectures hésitantes et divergentes, raisons lues EM sans écart, pas d'attendue « contre » en SR). Troisième lecture demandée, texte seul (vague 5). T19 est en réserve : à trancher avant sa promotion (jour 29 ou après).
+- **T25 r4 (lue « aucune »)** : appliqué, inattendue pratique ; A.7 point 6 tenu (r2 pratique de l'autre côté).
+- **T24 r4 (lue « État »)** : appliqué, la nouvelle r4 (Nicole Sanquer) est attendue « État » ; A.7 point 6 : **r2 devient une attendue « privé »**, même orateur (Nicolas Tryzna, [4016298], « si certains médias existent encore, c'est parce que leurs actionnaires ont accepté d'y remettre des fonds »). **Raison neuve, écrite par Contenu : elle doit passer une vérification de fidélité** (seule de ce cas ; les autres textes neufs viennent du rapport).
+- **Relevé** (3 écarts : majuscule initiale de la commission) : la fiche est juste (libellé d'édition sans « de la », arbitrage d ; le serveur exige « commission … ») ; `outils/comparer.py` compare désormais sans la majuscule initiale ni l'apostrophe courbe : 0 écart.
+
+### Étape 3 — notes et sort final (fait)
+
+- **T15 et T19, notes « Choix »** : le budget pour 2027 est adopté en lecture définitive le 18 décembre 2026 (texte adopté n° 413, article 49, alinéa 3) ; les remplacements tiennent (amendements tombés avec la première partie en première lecture ; mesures absentes du texte n° 413, recherche faite dans le texte : ni « contribution additionnelle sur les revenus distribués », ni l'article 5 de la loi n° 2022-1157). Pour tout futur candidat de ce budget : lire le texte n° 413.
+- **Sort relu le 21 décembre 2026** (pages des dossiers, `contenu-v5-web/`), notes « Suite » ajoutées : T26 et T20 (DLR5L17N54776 : au Sénat, commission des lois saisie le 13 octobre, rien depuis ; article 62 toujours supprimé, article 16 toujours dans le texte) ; T02 (DLR5L17N55079 : au Sénat depuis le 3 décembre, rien depuis) ; T09 (DLR5L17N54608 : nouvelle lecture adoptée par l'Assemblée le 16 décembre, T.A. 411, au Sénat depuis le 17). **Aucun sort renversé.** À relire encore au scellement, et T26 pendant le jeu (si le Sénat rétablit l'article 62 et que la mesure est définitivement adoptée avant que T26 s'ouvre, D-073 point 7).
+
+### Étape 4 — paquet d'annotation n° 5 (fait)
+
+- `verifications/vague-5/annotation/` : `paquet-textes.md` (6 textes : T24, T25, T26, dont le titre ou des lignes ont changé ; **T19 et T13 en troisième lecture**, texte seul, pour départager leurs deux lectures divergentes ; **T27**, neuve, étape 7), `paquet-raisons.md` (9 raisons : T24 r2, r3, r4 ; T25 r3, r4 ; T27 r1 à r4), `cle.json` à part (ne va pas à l'annotateur). Tiré de `lot-test.json` par `outils/sous_lot.py`, puis `outils/paquets.py` (refait après T27 : les codes des cinq premiers textes et des cinq premières raisons sont inchangés). À côté : `vague-5/releve/` (feuille et clé du relevé indépendant, T27 seule) et `vague-5/recoupement/liste.md` (la table entière ; nouveau depuis le recoupement n° 3 : le scrutin 4746).
+- **Consigne pour l'annotateur** : répondre au paquet A avant d'ouvrir le paquet B (les fiches du paquet B impriment la tension de T24 et T25 ; la vague 4 l'a signalé dans `doutes.md`).
+- Comparaison au retour : `python3 -I outils/comparer.py annotation verifications/vague-5/annotation/cle.json <reponses.json>`.
+
+### Étape 5 — contrôles et composition du lot de lancement (fait)
+
+- `construire.py` : limite de C5 alignée sur le serveur (commission 400, commission autrice 320) : **0 bloquant** (les trois « C5 » de la vague 4 tombent).
+- **Serveur, lot tel quel** (`node outils/controle-textes.ts textes/a-ne-pas-ouvrir/lot-test.json --premier-jour 2026-12-22`) : bloquants C4 (16 jours au lieu de 56), C22 (Horizons & Indépendants sous sa borne : 4 raisons sur 76, après la sortie de Béatrice Piron de T24), C23 (EP et S, 1 sens 0 pour 3 sens 1), C28 (T25, à cause de C16) ; 12 « à confirmer ». C'est le lot complet qui est jugé : attendu.
+- **Serveur, même lot avec `"lancement": true`** (copie dans `contenu-v5-essai/`, avec `--organes textes/a-ne-pas-ouvrir/organes.json`) : C4, C22 et C23 passent (ce qui reste possible) ; restent les 12 « à confirmer » et C28 (T25), qui tombe avec C16. **Essai à blanc** avec les 12 clés (fichier de confirmations dans le dossier de travail, pas dans le dépôt) et `etat: final` : **lot OK**.
+- `outils/organes.py` (nouveau) : copie réduite des organes pour `--organes` (11 groupes en fonction de la 17e législature, hors non-inscrits ; plus Les Républicains du Sénat, pour T19) : `organes.json`, à côté du lot. Avec elle, C15 (fidélité des groupes) passe.
+- **Contrôle du dépôt** (`node outils/controle.ts`) : OK.
+- **Ordre des jours changé** (rangs, aucune ligne touchée ; table recalculée, elle tient ; notes « Place » dans les fiches) : **T12 ↔ T24** (T24, corrigé aujourd'hui et porteur d'une raison neuve, s'ouvrait le 23 décembre à 18h ; au jour 9, il s'ouvre le 30 décembre, le temps de l'annotation n° 5 et de la fidélité de sa r2) ; **T10 ↔ T11** (trois rejets sur sept la première semaine au lieu de deux). Renversable tant que rien n'est ouvert.
+
+**Composition proposée du lot de lancement** (PREMIER_JOUR = 2026-12-22 ; le texte de rang k s'ouvre à 18h le 22 décembre + k − 1, `jeu/src/serveur/textes.ts`) :
+
+| Rang | S'ouvre à 18h | Texte | Tension, sens | Vote |
+|---|---|---|---|---|
+| entrée 1 à 3 | dès l'import | T01, T02, T03 | EM 0, P 1, SO 0 | rejeté, adopté, rejeté |
+| jour 1 | mar. 22 déc. | T04 | SR 1 | texte adopté |
+| jour 2 | mer. 23 déc. | T12 | EP 0 | article rejeté |
+| jour 3 | jeu. 24 déc. | T06 | S 0 | amendement adopté |
+| jour 4 | ven. 25 déc. | T07 | SO 1 | amendement adopté (texte retiré) |
+| jour 5 | sam. 26 déc. | T08 | T 0 | amendement rejeté |
+| jour 6 | dim. 27 déc. | T09 | EP 1 | texte adopté |
+| jour 7 | lun. 28 déc. | T11 | S 1 | amendement rejeté |
+| jour 8 | mar. 29 déc. | T10 | SR 0 | amendement adopté |
+| jour 9 | mer. 30 déc. | T24 | EP 1 | amendement rejeté |
+| jour 10 | jeu. 31 déc. | T14 | S 1 | amendement rejeté |
+| jour 11 | ven. 1er janv. | T13 | P 1 | amendement rejeté (texte retiré) |
+| jour 12 | sam. 2 janv. | T16 | EP 1 | amendement adopté |
+| jour 13 | dim. 3 janv. | T17 | EM 0 | amendement rejeté |
+| jour 14 | lun. 4 janv. | T18 | SO 0 | résolution rejetée |
+| jour 15 | mar. 5 janv. | T20 | S 1 | amendement rejeté |
+| jour 16 | mer. 6 janv. | T26 | SO 0 | amendement adopté |
+| jour 17 | jeu. 7 janv. | T05 | EM 1 | amendement rejeté (remis au lot, étape 7) |
+| jour 18 | ven. 8 janv. | T27 | SO 0 | amendement rejeté (neuve, étape 7 : seulement si ses vérifications sont revenues) |
+| réserve 1 à 3 | jamais servie seule | T15, T19, T25 | T 1, EM 1, SR 0 | prévues aux jours 34, 29, 33 de la table |
+
+- Contrôles : jamais la même tension deux jours de suite ; aucun orateur deux jours de suite ; 10 rejets sur 17 (3 sur 7 la première semaine) ; « Supprimer » 5 adoptés pour 6 rejetés ; deux textes entiers (T04, T09), tous deux adoptés, sous le seuil de C21 (trois). C24, sur 17 jours : L 0 seulement (S 4 et EP 4 rentrent dans les bornes avec le jour 17) : à confirmer comme lecture de lancement (« décision locale ou nationale » n'a encore aucune fiche écrite ; la table la place plus loin).
+- **Jours 1 à 8 : fiches sans vérification en attente.** Jour 9 (T24) : annotation n° 5 et fidélité de r2. Jour 11 (T13) : troisième lecture de la tension. Jour 16 (T26) : annotation n° 5 (lignes).
+- Le 2 janvier, le calendrier ouvre le jour 12. Avec T05 au jour 17, le lot s'ouvre jusqu'au 7 janvier : **il faut le jour 18 avant le 8 janvier à 18h** (le serveur prévient dès qu'il reste moins de sept jours, soit dès le 1er janvier), et 20 jours écrits et vérifiés couvrent jusqu'au 10 janvier.
+
+### Étape 6 — le scellement, prêt (rien n'est scellé)
+
+Lectures à confirmer (10 clés au 21 décembre 2026, soir, lot de 17 jours ; 12 avec 16 jours ; l'outil les redonne, une clé change avec l'empreinte du texte) :
+
+| Clé | Ce qui est relevé | Lecture de Contenu |
+|---|---|---|
+| `C18:T07:49588291:lignes[0]` | « France » | règle générale sur le séjour irrégulier ; aucune nationalité visée (D-053 point 2) |
+| `C17:T11:a6e84c51:raisons[2].texte` | « national » | « procureur national antiterroriste », nom d'une fonction, pas une valeur |
+| `C17:T18:9ffb4039:raisons[2].texte`, `…raisons[3].texte` | « marché » | « marchés publics », la commande publique, pas une valeur |
+| `C18:T18:9ffb4039:titre`, `…lignes[1]`, `…lignes[2]` | « française », « France » | origine de la production achetée ; aucune nationalité de personne visée |
+| `C16:T25:947a2a4c:raisons[0].depute.elision` | « d'Hadrien Clouet » | h muet |
+| `C16:T25:947a2a4c:raisons[1].depute.elision` | « de Yannick Monnet » | y consonne |
+| `C24:lot:-:tension:L:0` | répartition sur 17 jours | lot de lancement : la répartition se juge sur la table entière ; à reconfirmer à chaque allongement (les comptes changent ; avec 16 jours, `C24:lot:-:tension:S:4` et `…EP:4` s'y ajoutaient) |
+
+Relevés par `construire.py` seulement (le serveur ne les relève pas, rien à confirmer) : C18 sur T03 (« européen », « Europe », « européens » : l'espace Schengen) et T26 (« étranger » : règle générale). C27 : aucun vote de plus de 18 mois avant le 22 décembre 2026 (le plus ancien : 30 octobre 2025).
+
+**T27 (jour 18) est neuve** : si l'annotation n° 5, sa fidélité, son relevé et son recoupement ne sont pas revenus au scellement, la sortir du lot scellé (fiche déplacée dans `source/en-attente/`, `bld`) ; elle reviendra par le premier allongement. Le lot de 17 jours passe seul (essai à blanc fait).
+
+**Le geste, dans l'ordre** (dans `jeu/`, après le retour de l'annotation n° 5 et de la fidélité de T24 r2, corrections faites) :
+1. relire le sort de T26, T20, T02, T09 (pages des dossiers) ; T05, T01 et T17 : rien à relire (budget 2027 adopté définitivement le 18 décembre, texte n° 413, lu) ;
+2. dans `source/lot-source.json`, objet `lot` : `"nom": "lancement", "etat": "final", "date": "<jour du scellement>", "lancement": true` ; relancer `construire.py` (`bld`) ;
+3. `node outils/controle-textes.ts textes/a-ne-pas-ouvrir/lot-test.json --premier-jour 2026-12-22 --organes textes/a-ne-pas-ouvrir/organes.json` : vérifier que les clés données sont exactement celles du tableau (mêmes contrôles, mêmes endroits ; les huit caractères d'empreinte changent pour un texte corrigé), et rien d'autre ;
+4. écrire `textes/a-ne-pas-ouvrir/confirmations.json` (`{"format": "elenchos-confirmations/1", "confirmations": [ … ]}`) avec ces clés, relancer avec `--confirmations textes/a-ne-pas-ouvrir/confirmations.json` : « OK » attendu (essai à blanc fait avec les 10 clés, lot de 17 jours) ;
+5. `node outils/controle.ts` : OK attendu.
+
+### Étape 7 — fiches des jours suivants (en cours ; mis à jour à chaque fiche)
+
+- **T05 remise au lot, jour 17** (scrutin 8750, égalité ou mérite, sens 1, rejeté ; s'ouvre le 7 janvier) : la case du jour 17 (remplacement AF) est exactement la sienne, et elle n'avait été retirée que pour le plafond de deux textes par dossier ; **quatre textes par loi de budget** (D-074 point 5, arbitrage de l'équipe, à ratifier ; B3) la rendent possible : budget 2027 = T01, T17, T05. Fiche inchangée (fidélité OK au rapport n° 2, annotation à l'aveugle sans écart, 8750 ne recoupe pas) ; extraits, orateurs, votes et groupes revérifiés dans le compte rendu par `contenu-v5-scripts/remettre.py` ; texte n° 413 lu : rien sur les heures supplémentaires, l'issue tient (D-073 point 7). Notes « Retour », « Suite », « Orateurs » ; « À remplacer » et « Retrait » enlevées. Philippe Juvin : 2 raisons (T17, T05), pas deux jours de suite. Dit franchement : trois textes du même débat, tous en « égalité ou mérite ».
+  - Contrôles : `construire.py` 0 bloquant ; serveur, copie de lancement : 10 « à confirmer » + C28 (T25, tombe avec C16) ; essai à blanc `final` avec les 10 clés : OK ; contrôle du dépôt : OK.
+  - **C22 sur le lot écrit** (80 raisons, bornes 4,8 à 9,7) : Ensemble pour la République 10 et Droite Républicaine 10 passent au-dessus, Horizons & Indépendants reste à 4 ; le serveur ne bloque pas en lancement (ce qui reste possible), mais **les prochaines fiches doivent éviter ces deux groupes et chercher Horizons, LIOT, Les Démocrates, GDR, UDR**.
+  - Rien de nouveau pour le recoupement (8750 déjà fait).
+- **T27 écrite, jour 18** (scrutin 4746, indépendance ou ouverture, sens 0, rejeté ; s'ouvre le 8 janvier) : suppression de l'article 1er de la proposition de loi sur le renouvellement automatique des titres de séjour de longue durée (candidat de la table, prévu au jour 44 ; placé au jour 18 pour allonger le lot). Lignes tirées du texte de la commission (n° 2199, lu sur la page de l'Assemblée) ; quatre raisons du débat de l'amendement et de la discussion générale, une inattendue pratique de chaque côté (A.7, point 6) ; groupes RN, EPR, LIOT, SOC (la Droite Républicaine évitée). Sort relu : T.A. n° 197, au Sénat depuis le 12 décembre 2025, rien depuis. `ajouter.py` : orateurs, votes et groupes vérifiés par programme.
+  - Contrôles : `construire.py` 0 bloquant ; serveur, copie de lancement de 18 jours : aucune clé nouvelle (les mêmes 10) ; essai à blanc `final` : OK. C23 sur le lot écrit : SO 3 sens 0 pour 1 sens 1 dans la première fenêtre (le serveur l'accepte en lancement ; les prochaines fiches SO doivent être de sens 1). C22 : Ensemble pour la République à 11 (borne haute 10,2), Droite Républicaine 10, Horizons & Indépendants 4 (borne basse 5,1) : **les prochaines fiches évitent EPR et DR, cherchent Horizons**.
+  - Vérifications à faire (dans `verifications/vague-5/`) : annotation (paquet refait, 6 textes, 9 raisons), fidélité de toute la fiche, relevé indépendant (`releve/`), recoupement avec les essais (**candidat nouveau : 4746**, dossier DLR5L17N52749). Avant le 8 janvier.
+- **Écarté en lisant** : 5428 (préemption des baux commerciaux, case « décision locale », jour 26 de l'ancienne table) : l'amendement est technique (priorité du locataire sur la commune), un seul orateur l'a défendu et aucun député qui a voté contre n'a parlé de lui ; la case devient « à remplacer » (remplacement AH) dans `source/cases-prevues.json`.
+- **Reste à écrire pour 20 jours** : les jours 19 et 20 de la table recalculée (« tradition », sens 0, rejeté ; puis le candidat 6077, solidarité, sens 0, rejeté, sous-amendement douteux). Le plan B1 de D-074 (quatre grandes tensions) n'est pas encore appliqué à la table : à faire avant d'écrire beaucoup plus loin.

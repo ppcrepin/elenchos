@@ -22,10 +22,12 @@
 import type pg from 'pg';
 import { TENSIONS, type CodeTension, type FichierDonnees, type Voie } from '../contrat.ts';
 import { ordreMoi, portrait, barre as barreDuPortrait } from '../regles/portrait.ts';
-import type { ReponseDatee } from '../regles/types.ts';
+import type { Verdict } from '../regles/revelation.ts';
+import type { Niveau, RangRaison, ReponseDatee, ReponseMoteur } from '../regles/types.ts';
 import { dechiffrerPourquoi, dechiffrerReponse } from './crypto.ts';
-import { fermetureDuJour, partiesParis } from './horloge.ts';
+import { dimancheDeLaSemaine, fermetureDuJour, jourDeJeu, partiesParis } from './horloge.ts';
 import { typographier } from './phrases.ts';
+import { apportDeLaManche } from './routes/deviner.ts';
 import { curseurAffiche } from './routes/entree.ts';
 import { lireTextes, raisonsAffichees, texteMoteur } from './textes.ts';
 
@@ -50,9 +52,115 @@ const ENTETE = [
   'Il ne contient rien de tes proches : ni leurs réponses, ni leurs pseudos.',
   'Ton adresse e-mail et ton identifiant Apple ou Google ne sont pas gardés : seulement une empreinte, qui sert à te reconnaître.',
   'Les heures sont en temps universel (UTC), au format ISO 8601.',
+  'Les comptes de la semaine en cours s’arrêtent à la dernière révélation de 18h : tes devinettes du jour y entreront à la prochaine.',
 ].map(typographier);
 
 const iso = (d: Date | null): string | null => (d === null ? null : d.toISOString());
+
+// --- Les comptes de la semaine, tels qu'à la dernière révélation (revue de code du 21 décembre 2026, B1) ------------
+//
+// `compte_semaine` est tenu au geste (Deviner, 2-5) : un visage posé à 10h y change tout de suite les points, les raisons
+// trouvées et les erreurs du joueur qui devine, et les tentatives et erreurs subies de l'auteur de la carte. Donnés tels
+// quels, ces comptes feraient du fichier un oracle avant 18h : poser un visage, demander le fichier, voir si `points` a
+// monté (preuve : tests/socle/fuite-export.test.ts). Le fichier les donne donc tels qu'ils étaient à la dernière
+// révélation : on retire de chaque ligne de la semaine en cours l'apport des manches du jour de jeu en cours, les seules
+// qui ne sont pas encore révélées (une manche du jour d se révèle à 18h, fin du jour d). L'apport est calculé par la même
+// fonction que Deviner (`apportDeLaManche`), sur les mêmes cartes (une carte dont la réponse manque n'est pas dans la
+// manche) et avec le même ordre d'arrivée : ce qui est retiré est exactement ce que les gestes du jour ont ajouté.
+//
+// Pourquoi une soustraction, et pas la somme des seules cartes révélées : une carte révélée dont l'auteur part après 18h
+// part avec lui, mais ses points restent à la semaine (règle 4, « scores figés »). Le compte tenu au geste les garde.
+//
+// `textes_repondus` ne compte que les réponses du joueur lui-même : il ne dit rien des autres, et reste tel quel.
+//
+// Tout se lit en UNE requête : une seule photographie de la base. Lus en deux fois, un geste arrivé entre les deux se
+// lirait dans la différence.
+
+const COMPTES = ['points', 'raisons_trouvees', 'tentatives_subies', 'erreurs_subies', 'jours_avec_cartes', 'erreurs_faites',
+  'passes_faites', 'textes_repondus'] as const;
+type LigneDeLaSemaine = { cercle: string; semaine: string } & Record<(typeof COMPTES)[number], number>;
+type CarteDuJour = { manche: string; cercle: string; devineur: string; texte: string; auteur: string; visage: string | null; verdict: string | null; videe: boolean };
+
+/** Les comptes de la semaine du joueur, sans la part des manches du jour de jeu `jourEnCours`, pas encore révélées. */
+export async function comptesReveles(c: pg.ClientBase, cle: Buffer, joueur: string, membres: readonly string[], cercles: readonly string[],
+  jourEnCours: string): Promise<LigneDeLaSemaine[]> {
+  const l = (await c.query<{
+    semaines: (LigneDeLaSemaine & { membre: string })[]; cartes: CarteDuJour[];
+    membres: { membre: string; cercle: string; joueur: string }[]; reponses: { joueur: string; texte: string; chiffre: string }[];
+  }>(
+    `SELECT
+       (SELECT coalesce(json_agg(json_build_object('membre', membre_id, 'cercle', cercle_id, 'semaine', semaine::text, 'points', points,
+                 'raisons_trouvees', raisons_trouvees, 'tentatives_subies', tentatives_subies, 'erreurs_subies', erreurs_subies,
+                 'jours_avec_cartes', jours_avec_cartes, 'erreurs_faites', erreurs_faites, 'passes_faites', passes_faites,
+                 'textes_repondus', textes_repondus) ORDER BY semaine, cercle_id), '[]'::json)
+          FROM compte_semaine WHERE membre_id = ANY ($1::uuid[])) AS semaines,
+       (SELECT coalesce(json_agg(json_build_object('manche', m.id, 'cercle', m.cercle_id, 'devineur', m.devineur_membre_id,
+                 'texte', m.texte_id, 'auteur', k.auteur_membre_id, 'visage', k.visage_membre_id, 'verdict', k.verdict,
+                 'videe', k.videe_par_depart) ORDER BY m.id, k.ordre), '[]'::json)
+          FROM manche m JOIN carte k ON k.manche_id = m.id WHERE m.cercle_id = ANY ($2::uuid[]) AND m.jour = $3::date) AS cartes,
+       (SELECT coalesce(json_agg(json_build_object('membre', id, 'cercle', cercle_id, 'joueur', joueur_id) ORDER BY arrive_le, id), '[]'::json)
+          FROM membre WHERE cercle_id = ANY ($2::uuid[])) AS membres,
+       (SELECT coalesce(json_agg(json_build_object('joueur', r.joueur_id, 'texte', r.texte_id, 'chiffre', encode(r.chiffre, 'base64'))), '[]'::json)
+          FROM reponse r
+         WHERE r.texte_id IN (SELECT texte_id FROM manche WHERE cercle_id = ANY ($2::uuid[]) AND jour = $3::date)
+           AND r.joueur_id IN (SELECT joueur_id FROM membre WHERE cercle_id = ANY ($2::uuid[]))) AS reponses`,
+    [membres, cercles, jourEnCours])).rows[0];
+  if (l === undefined) throw new Error('emporter : comptes illisibles');
+  const semaineEnCours = dimancheDeLaSemaine(jourEnCours);
+  const mien = new Map<string, string>(); // cercle → mon membre
+  for (const m of l.membres) if (m.joueur === joueur) mien.set(m.cercle, m.membre);
+  const reponses = new Map<string, ReponseMoteur>(); // « joueur:texte » → réponse
+  for (const r of l.reponses) {
+    const x = dechiffrerReponse(cle, r.joueur, r.texte, Buffer.from(r.chiffre, 'base64'));
+    if (x === null) throw new Error('emporter : réponse illisible');
+    reponses.set(`${r.joueur}:${r.texte}`, { niveau: x.position as Niveau, raison: x.raison === 0 ? 'aucune' : (x.raison as RangRaison) });
+  }
+  // Ce que les manches du jour ont ajouté, par membre (le mien, dans chacun de mes cercles).
+  const aRetirer = new Map<string, Partial<Record<(typeof COMPTES)[number], number>>>();
+  const retirer = (membre: string, champ: (typeof COMPTES)[number], n: number) => {
+    if (n === 0) return;
+    const x = aRetirer.get(membre) ?? {};
+    x[champ] = (x[champ] ?? 0) + n;
+    aRetirer.set(membre, x);
+  };
+  for (const manche of new Set(l.cartes.map((k) => k.manche))) {
+    const ici = l.cartes.filter((k) => k.manche === manche);
+    const premiere = ici[0] as CarteDuJour;
+    const moi = mien.get(premiere.cercle);
+    if (moi === undefined) continue;
+    const joueurDe = new Map(l.membres.filter((m) => m.cercle === premiere.cercle).map((m) => [m.membre, m.joueur]));
+    const ordre = l.membres.filter((m) => m.cercle === premiere.cercle).map((m) => m.joueur);
+    const cartes: Parameters<typeof apportDeLaManche>[0][number][] = ici.flatMap((k) => {
+      const auteur = joueurDe.get(k.auteur);
+      const reponse = auteur === undefined ? undefined : reponses.get(`${auteur}:${k.texte}`);
+      if (auteur === undefined || reponse === undefined) return [];
+      return [{ auteur, reponse, designe: k.visage === null ? null : (joueurDe.get(k.visage) ?? null), verdict: k.verdict as Verdict | null, videe: k.videe }];
+    });
+    const a = apportDeLaManche(cartes, ordre);
+    if (premiere.devineur === moi) {
+      retirer(moi, 'points', a.points);
+      retirer(moi, 'raisons_trouvees', a.raisons);
+      retirer(moi, 'erreurs_faites', a.erreurs);
+      retirer(moi, 'passes_faites', a.passes);
+      retirer(moi, 'jours_avec_cartes', a.jours);
+    } else {
+      const subi = a.auteurs.get(joueur);
+      if (subi !== undefined) {
+        retirer(moi, 'tentatives_subies', subi.tentatives);
+        retirer(moi, 'erreurs_subies', subi.erreurs);
+      }
+    }
+  }
+  return l.semaines.flatMap(({ membre, ...ligne }) => {
+    if (ligne.semaine !== semaineEnCours) return [ligne];
+    const x = aRetirer.get(membre) ?? {};
+    const r = { ...ligne };
+    for (const champ of COMPTES) r[champ] = Math.max(0, r[champ] - (x[champ] ?? 0));
+    // Une ligne née d'un geste du jour (le premier visage posé sur une carte de Paul crée la ligne de Paul, et elle reste,
+    // à zéro, si le visage est retiré) dirait, par sa seule présence, qu'on a deviné sur lui : vide, elle ne s'écrit pas.
+    return COMPTES.every((champ) => r[champ] === 0) ? [] : [r];
+  });
+}
 const tension = (code: CodeTension) => typographier(`entre ${TENSIONS[code].pole0} et ${TENSIONS[code].pole1}`);
 
 export type SourcesDuFichier = {
@@ -91,10 +199,7 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
       `SELECT sorte, cercle_id AS cercle, depuis::text AS depuis FROM temperament
         WHERE joueur_id = $1 OR membre_id = ANY ($2::uuid[]) ORDER BY depuis, sorte`, [joueur, membres]);
     const nettes = (await q<{ jour: string; nettes: number }>('SELECT jour::text AS jour, nettes FROM portrait_dimanche WHERE joueur_id = $1'))[0] ?? null;
-    const semaines = await q<Record<string, number | string>>(
-      `SELECT cercle_id AS cercle, semaine::text AS semaine, points, raisons_trouvees, tentatives_subies, erreurs_subies,
-              jours_avec_cartes, erreurs_faites, passes_faites, textes_repondus
-         FROM compte_semaine WHERE membre_id = ANY ($1::uuid[]) ORDER BY semaine, cercle_id`, [membres]);
+    const semaines = await comptesReveles(c, cle, joueur, membres, places.map((p) => p.cercle), jourDeJeu(maintenant));
     const liens = await q<{ cercle: string; version: number; le: Date; echeance: Date; servi: boolean }>(
       `SELECT cercle_id AS cercle, accord_invitant_version AS version, accord_invitant_le AS le, expire_le AS echeance,
               lie_le IS NOT NULL AS servi
@@ -205,7 +310,7 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
     temperaments: jeu.temperaments.map((te) => ({ temperament: TEMPERAMENTS[te.sorte] ?? te.sorte, cercle: cercle(te.cercle), depuis: te.depuis })),
     portrait: { curseurs, barre: { crans: b.crans, sur: b.sur } },
     tensions_nettes_au_dernier_dimanche: nettesDuDimanche,
-    comptes_de_la_semaine: jeu.semaines.map(({ cercle: id, ...reste }) => ({ cercle: cercle(String(id)), ...reste })),
+    comptes_de_la_semaine: jeu.semaines.map(({ cercle: id, ...reste }) => ({ cercle: cercle(id), ...reste })),
     defi_en_cours: jeu.defi === null ? null : { textes_devines: jeu.defi.faits },
     deja_vu: jeu.vus.map((v) => ({ quoi: VUS[v.objet] ?? v.objet, jour: v.jour, cercle: cercle(v.cercle) })),
     en_cours: {

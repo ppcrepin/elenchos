@@ -21,7 +21,7 @@
 // preparation.ts tourne : sans base, sans planificateur ni ménage, il ne sert que la page `/preparer`. Le journal dit
 // seulement « mode preparation », sans la liste des réglages manquants.
 
-import { creerPoolModule } from '../base/connexion.ts';
+import { creerPoolModule, enTransaction } from '../base/connexion.ts';
 import { installerBase, RepliSansCloison } from '../base/installation.ts';
 import { MigrationModifiee } from '../base/migrations.ts';
 import { ClesChangees, verifierTemoinDesCles } from '../base/temoin.ts';
@@ -39,7 +39,7 @@ import { creerServeurPreparation } from './preparation.ts';
 import { creerRoutes } from './routes.ts';
 import { figerLesTitresEnAttente, tirageDuServeur } from './routes/revelation.ts';
 import { creerServeur } from './serveur.ts';
-import { importerAuDemarrage, lireReglagesTextes } from './textes.ts';
+import { importerAuDemarrage, JOURS_D_AVANCE, joursAServir, lireReglagesTextes, texteSOuvreLe } from './textes.ts';
 
 const journal = creerJournal();
 
@@ -167,13 +167,20 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   // Le cercle de démonstration du relecteur d'Apple, chaque matin (travail 2-10 ; demonstration.ts).
   const cleReponses = config.cleReponses;
   const demonstration = (maintenant: Date) => matinDeLaDemonstration({ pools: { jeu: pools.jeu, menage: pools.menage }, cle: cleReponses, maintenant });
-  const planificateur = creerPlanificateur({ pools, envoyeur, horloge, journal, vitesse, titresEnAttente, ceQuiAttend, demonstration });
+  // Le lot de lancement (D-075 ; textes.ts) : pas de message un soir sans texte ; moins de sept jours à servir, dit
+  // chaque jour au journal.
+  const texteCeSoir = (jour: string) => enTransaction(pools.jeu, {}, (c) => texteSOuvreLe(c, jour), { lectureSeule: true });
+  const joursRestants = (maintenant: Date) => enTransaction(pools.jeu, {}, (c) => joursAServir(c, maintenant), { lectureSeule: true });
+  const planificateur = creerPlanificateur({
+    pools, envoyeur, horloge, journal, vitesse, titresEnAttente, ceQuiAttend, demonstration,
+    texteCeSoir, joursAServir: joursRestants, seuilJours: JOURS_D_AVANCE,
+  });
   const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, envoyeur, ...(horlogeReglable ? { horlogeReglable } : {}) });
-  // Les pages web (travail 2-10 ; pages.ts) : LIEN_TESTFLIGHT n'existe qu'après la relecture d'Apple ; son absence est
+  // Les pages web (travail 2-10 ; pages.ts) : LIEN_APP_STORE n'existe qu'une fois l'application publiée ; son absence est
   // seulement signalée par son nom.
   const reglagesPages = lireReglagesPages(process.env);
   if (reglagesPages.manquants.length > 0) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: [...reglagesPages.manquants] });
-  const pages = await creerPages({ config, lienTestflight: reglagesPages.lienTestflight });
+  const pages = await creerPages({ config, lienAppStore: reglagesPages.lienAppStore });
   const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu, retourGoogle, pages });
 
   serveur.listen(config.port, () => {

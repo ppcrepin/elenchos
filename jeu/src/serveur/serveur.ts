@@ -1,7 +1,8 @@
 // Le serveur HTTP du jeu (CONTRAT.md, parties 1, 4 et 6 ; DECISIONS-TECHNIQUES 1.8 et 1.10). Étape 1, travail D
 // (16 octobre 2026). Origine : test-18h/src/serveur.ts (12 octobre 2026), adapté. Repris : `node:http` sans cadre web,
 // le corps lu jusqu'à 16 Kio, les en-têtes de sécurité, « rien dans les adresses » (P-08), la redirection vers https
-// derrière le routeur de Scalingo, le journal à listes fermées (P-07), un limiteur sans aucune adresse internet gardée.
+// derrière le routeur de Scalingo, le journal à listes fermées (P-07), un limiteur sans aucune adresse internet gardée
+// (limiteur.ts : seule une empreinte, en mémoire, un quart d'heure au plus).
 // Changé pour l'application :
 // - plus de cookie ni de contrôle d'origine par cookie : la session est un jeton dans `Authorization: Bearer`
 //   (sessions.ts) ;
@@ -13,8 +14,11 @@
 // - la version minimale : `fabricationMinimale` dans chaque enveloppe, et `mise_a_jour_requise` (426) à toute demande
 //   dont l'en-tête `Elenchos-Fabrication` porte un numéro plus petit, jamais à `GET /api/etat` ;
 // - l'enveloppe `Reponse<T>` du contrat, et le routeur typé contre `Routes` (routeur.ts) ;
-// - le limiteur : un par session, et un compteur commun pour les demandes sans session, sur un quart d'heure au plus
-//   (le message fixe « réessaie dans un quart d'heure » reste vrai) ; un troisième, à part, pour `POST /api/recu`.
+// - le limiteur (limiteur.ts ; revue de code du 21 décembre 2026, A4, I1, I2, I4) : un compteur par session ; sans
+//   session, un par client (son adresse, ramenée à une empreinte) et une limite haute commune ; les jetons de session
+//   inconnus, comptés par client AVANT de chercher la session en base ; `POST /api/creer` et l'accord sans session d'un
+//   même lien ont les leurs ; `POST /api/recu`, à part. Un refus ne compte jamais. Tout seau vide est de nouveau plein
+//   au bout d'un quart d'heure (le message fixe « réessaie dans un quart d'heure » reste vrai).
 // Non repris : les pages et la page de résultats du test, le code d'accès du porteur, les codes d'essai.
 
 import { randomBytes } from 'node:crypto';
@@ -28,6 +32,7 @@ import { ROUTES, typeErreur, type Detail, type Journal, type Route } from './jou
 import type { Pages } from './pages.ts';
 import { PasEncoreConstruit, STATUTS, type Contexte, type NomRoute, type RouteServie, type TableDesRoutes } from './routeur.ts';
 import { estUneLecture } from './routes/index.ts';
+import { adresseDuClient, creerCompteur, creerEmpreinteMemoire, FENETRE_MS, passer, type Compteur } from './limiteur.ts';
 import { jetonDeLEntete, lireSession, type SessionLue } from './sessions.ts';
 
 /** L'origine de l'interface embarquée (Capacitor, iOS). */
@@ -35,11 +40,22 @@ export const ORIGINE_APPLICATION = 'capacitor://localhost';
 const ENTETES_PERMIS = ['authorization', 'content-type', 'elenchos-fabrication'];
 const TAILLE_MAX_CORPS = 16_384;
 
-/** Le limiteur : `maximum` demandes par fenêtre glissante d'un quart d'heure au plus (CONTRAT.md, 1.7). */
+/** Le limiteur (CONTRAT.md, 1.7 ; limiteur.ts) : combien de demandes par quart d'heure. */
 export const LIMITES = {
-  fenetreMs: 15 * 60_000,
+  fenetreMs: FENETRE_MS,
   parSession: 600,
+  /** Sans session, pour un même client (une adresse internet, ou le préfixe /64 d'une IPv6). */
   sansSession: 300,
+  /** Sans session, tous les clients ensemble : la limite haute, contre l'emballement. */
+  sansSessionEnTout: 30_000,
+  /** Les jetons de session inconnus d'un même client (I2) : chacun coûte une lecture de la base. Au-delà, ce client
+   *  ne fait plus chercher de session, jusqu'à ce que son seau se remplisse. */
+  jetonsInconnus: 30,
+  /** `POST /api/creer` (un lien de créateur tiré par l'application) : par client, et en tout. */
+  creer: 10,
+  creerEnTout: 300,
+  /** `POST /api/accord` sans session, pour un même lien (I4) : chaque accord crée un joueur provisoire. */
+  accordParLien: 3,
   recu: 3000,
 };
 
@@ -56,6 +72,9 @@ export type DependancesServeur = {
   retourGoogle?: (parametres: URLSearchParams, maintenant: Date) => Promise<string>;
   /** Les pages web et leurs fichiers (travail 2-10 ; pages.ts). Absentes : 404. */
   pages?: Pages;
+  /** Vrai derrière le routeur de Scalingo : l'adresse du client se lit alors dans `X-Forwarded-For` (limiteur.ts).
+   *  Par défaut, `config.enLigne`. */
+  derriereLeRouteur?: boolean;
 };
 
 /** Ce que le journal dira d'une demande : sa route (liste fermée) et, s'il y a lieu, un détail (liste fermée). */
@@ -68,23 +87,6 @@ class ErreurDemande extends Error {
     super(code);
     this.code = code;
   }
-}
-
-function creerLimiteur(horloge: Horloge, maximum: number) {
-  const fenetres = new Map<string, number[]>();
-  return {
-    /** Compte une demande ; vrai si la limite est dépassée. */
-    depasse(cle: string): boolean {
-      const t = horloge.maintenant().getTime();
-      const l = (fenetres.get(cle) ?? []).filter((x) => t - x < LIMITES.fenetreMs);
-      l.push(t);
-      fenetres.set(cle, l);
-      if (fenetres.size > 10_000) {
-        for (const [k, v] of fenetres) if (v.every((x) => t - x >= LIMITES.fenetreMs)) fenetres.delete(k);
-      }
-      return l.length > maximum;
-    },
-  };
 }
 
 async function lireCorps(req: IncomingMessage): Promise<string> {
@@ -123,9 +125,22 @@ async function ignorerCorps(req: IncomingMessage): Promise<void> {
 
 export function creerServeur(d: DependancesServeur): Server {
   const { config, journal, horloge } = d;
-  const limiteSession = creerLimiteur(horloge, LIMITES.parSession);
-  const limiteCommune = creerLimiteur(horloge, LIMITES.sansSession);
-  const limiteRecu = creerLimiteur(horloge, LIMITES.recu);
+  const derriereLeRouteur = d.derriereLeRouteur ?? config.enLigne;
+  const empreinteMemoire = creerEmpreinteMemoire();
+  const compteurs = {
+    session: creerCompteur(horloge, LIMITES.parSession),
+    client: creerCompteur(horloge, LIMITES.sansSession),
+    tous: creerCompteur(horloge, LIMITES.sansSessionEnTout),
+    jetonsInconnus: creerCompteur(horloge, LIMITES.jetonsInconnus),
+    creer: creerCompteur(horloge, LIMITES.creer),
+    creerEnTout: creerCompteur(horloge, LIMITES.creerEnTout),
+    accordParLien: creerCompteur(horloge, LIMITES.accordParLien),
+    recu: creerCompteur(horloge, LIMITES.recu),
+  };
+  /** L'empreinte du client d'une demande : jamais son adresse (limiteur.ts). */
+  const clientDe = (req: IncomingMessage): string => empreinteMemoire(adresseDuClient(req, derriereLeRouteur));
+  /** Les compteurs d'une demande sans session : son client, et tous les clients. */
+  const sansSession = (client: string): [Compteur, string][] => [[compteurs.client, client], [compteurs.tous, '']];
   const routesDuContrat = new Set<string>(ROUTES);
 
   function horlogeDe(maintenant: Date): HorlogeContrat {
@@ -188,7 +203,7 @@ export function creerServeur(d: DependancesServeur): Server {
       try {
         corps = await lireJson(req);
       } catch { /* un corps illisible ne change rien : 204 */ }
-      if (!limiteRecu.depasse('recu')) await d.recu(corps, maintenant);
+      if (passer([[compteurs.recu, '']])) await d.recu(corps, maintenant);
       res.writeHead(204);
       res.end();
       return 'POST /api/recu';
@@ -219,14 +234,26 @@ export function creerServeur(d: DependancesServeur): Server {
       throw new ErreurDemande('introuvable');
     }
 
-    // La session, puis le limiteur (un par session ; commun sans session).
-    let session: SessionLue | null = null;
-    const jeton = jetonDeLEntete(req.headers.authorization);
-    if (jeton !== null && config.secretSession) session = await lireSession(d.pools.comptes, config.secretSession, jeton, maintenant);
-    if (session ? limiteSession.depasse(session.id) : limiteCommune.depasse('commun')) {
+    // La session, puis le limiteur (un par session ; sans session, par client et en tout). Un jeton bien formé coûte
+    // une lecture de la base : celui d'un client qui en a déjà trop envoyé d'inconnus n'est pas cherché (I2).
+    const trop = (): never => {
       suivi.detail = 'trop de demandes';
       throw new ErreurDemande('trop_de_demandes');
+    };
+    let client: string | null = null;
+    const leClient = (): string => (client ??= clientDe(req));
+    let session: SessionLue | null = null;
+    const jeton = jetonDeLEntete(req.headers.authorization);
+    if (jeton !== null && config.secretSession) {
+      if (!compteurs.jetonsInconnus.permis(leClient())) trop();
+      session = await lireSession(d.pools.comptes, config.secretSession, jeton, maintenant);
+      if (session === null) compteurs.jetonsInconnus.compter(leClient());
     }
+    const regles: [Compteur, string][] = session ? [[compteurs.session, session.id]] : sansSession(leClient());
+    // Un lien de créateur neuf, avec ou sans session (un joueur provisoire sans défi peut en tirer un) : par client, et en
+    // tout.
+    if (cle === 'POST /api/creer') regles.push([compteurs.creer, leClient()], [compteurs.creerEnTout, '']);
+    if (!passer(regles)) trop();
 
     // Le corps : un GET n'en a pas ; un POST porte du JSON, vérifié champ par champ.
     let corps: Record<string, unknown> | null = null;
@@ -234,12 +261,33 @@ export function creerServeur(d: DependancesServeur): Server {
     else await ignorerCorps(req);
     const envoi = servie.lire(corps);
     if (envoi === undefined) throw new ErreurDemande('requete_invalide');
+    // L'accord sans session crée un joueur provisoire : trois par lien et par quart d'heure au plus (I4). L'accord est
+    // compté d'avance (deux demandes simultanées ne passent pas ensemble), puis rendu si la route le refuse (carte
+    // changée, lien échu…) : seuls comptent les joueurs créés. Le lien n'est gardé que par son empreinte, en mémoire.
+    let lienCompte: string | null = null;
+    if (cle === 'POST /api/accord' && session === null) {
+      const lien = (envoi as { jeton: string | null }).jeton;
+      if (lien !== null) {
+        lienCompte = empreinteMemoire(`lien ${lien}`);
+        if (!passer([[compteurs.accordParLien, lienCompte]])) trop();
+      }
+    }
+    const rendreLeLien = (): void => { if (lienCompte !== null) compteurs.accordParLien.rendre(lienCompte); };
 
     // Une lecture (tout GET, et les lectures par POST : routes/index.ts) : l'aide des transactions l'ouvre en lecture
     // seule (transaction.ts ; CONTRAT.md, 1.5).
     const ctx: Contexte = { maintenant, session, lecture: estUneLecture(route as NomRoute) };
-    const r = await (servie.traiter as (c: Contexte, e: unknown) => Promise<{ donnees: unknown } | { erreur: CodeErreur }>)(ctx, envoi);
-    if ('erreur' in r) erreur(res, r.erreur, maintenant);
+    let r: { donnees: unknown } | { erreur: CodeErreur };
+    try {
+      r = await (servie.traiter as (c: Contexte, e: unknown) => Promise<{ donnees: unknown } | { erreur: CodeErreur }>)(ctx, envoi);
+    } catch (e) {
+      rendreLeLien();
+      throw e;
+    }
+    if ('erreur' in r) {
+      rendreLeLien();
+      erreur(res, r.erreur, maintenant);
+    }
     else envoyer(res, 200, { ok: true, fabricationMinimale: config.fabricationMinimale, horloge: horlogeDe(maintenant), donnees: r.donnees });
     return route;
   }
@@ -270,7 +318,7 @@ export function creerServeur(d: DependancesServeur): Server {
       try {
         const corps = await lireCorps(req);
         const type = req.headers['content-type'] ?? '';
-        if (!limiteCommune.depasse('commun') && /^application\/x-www-form-urlencoded(;|$)/.test(type)) {
+        if (passer(sansSession(clientDe(req))) && /^application\/x-www-form-urlencoded(;|$)/.test(type)) {
           adresse = await d.retourGoogle(new URLSearchParams(corps), maintenant);
         }
       } catch (e) {

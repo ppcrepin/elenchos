@@ -6,7 +6,7 @@
 // - le pseudo pris, puis Google (la feuille PRIVÉE) et ses refus ; l'e-mail allumé : l'adresse, 1.9, le code faux puis
 //   juste ;
 // - N15 (second moment) et « Effacer mes réponses » ; la fusion qui mène à Rejoindre ; Rejoindre et ses obstacles ;
-// - N1 : « Se connecter avec Apple » tant qu'Apple est seule, sinon « Me connecter » et « Retrouver ton compte » ;
+// - N1 : « Créer mon cercle », et « J'ai déjà un compte », qui ouvre « Retrouver ton compte » (version publique, D-075) ;
 // - la ligne « Défi de Thomas à finir › » d'Aujourd'hui, qui rouvre le défi jusqu'à Rejoindre.
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
 // bouton, aucun « % ») ; rien ne part ailleurs que vers le serveur.
@@ -242,7 +242,7 @@ describe('N15, « Effacer mes réponses », la fusion, Rejoindre', () => {
       contient(await texte(page), ['Effacer tes réponses ?', 'Tes réponses aux trois textes et tes paris sont effacés tout de suite. Ce lien ne servira plus.']);
       await page.getByRole('button', { name: 'Effacer', exact: true }).click();
       await verifie(page, 'compte_efface');
-      contient(await texte(page), ['C’est effacé.', 'arrêter le test dans TestFlight']);
+      contient(await texte(page), ['C’est effacé.', 'Tu peux aussi supprimer l’application de ton iPhone.']);
       assert.deepEqual(srv.corpsDe('POST /api/tout-effacer'), [{ confirmation: 'tout-effacer', apple: null }]);
       assert.equal(await page.evaluate('globalThis.__fauxPont.trousseau()'), null, 'le jeton est parti du trousseau');
       await page.getByRole('button', { name: 'Fermer' }).click();
@@ -333,12 +333,16 @@ describe('N15, « Effacer mes réponses », la fusion, Rejoindre', () => {
 });
 
 describe('N1 et « Retrouver ton compte »', () => {
-  test('Apple seule : N1 garde « Se connecter avec Apple » ; avec Google : « Me connecter », puis « Retrouver ton compte »', async () => {
+  test('N1 : « J’ai déjà un compte » ouvre « Retrouver ton compte », Apple seule comme avec Google', async () => {
     const seul = serveur({ depart: 'dehors', voies: { apple: true, google: false, email: false } });
     const a = await ouvrirPage({ api: seul.repondre });
     try {
       await verifie(a.page, 'accueil');
-      assert.ok(await a.page.getByRole('button', { name: 'Se connecter avec Apple' }).isVisible());
+      assert.ok(await a.page.getByRole('button', { name: 'Créer mon cercle' }).isVisible());
+      await a.page.getByRole('button', { name: 'J’ai déjà un compte' }).click();
+      await verifie(a.page, 'connexion');
+      contient(await texte(a.page), ['Retrouver ton compte', 'Se connecter avec Apple']);
+      assert.equal(seul.corpsDe('POST /api/connexion/debut').length, 0, 'rien d’Apple avant le toucher');
     } finally {
       await a.fermer();
     }
@@ -347,10 +351,10 @@ describe('N1 et « Retrouver ton compte »', () => {
     try {
       const page = o.page;
       await verifie(page, 'accueil');
-      await page.getByRole('button', { name: 'Me connecter' }).click();
+      await page.getByRole('button', { name: 'J’ai déjà un compte' }).click();
       await verifie(page, 'connexion');
       const tout = await texte(page);
-      contient(tout, ['Retrouver ton compte', 'Connecte-toi par la même voie que la première fois.', 'Continuer avec Apple', 'Continuer avec Google']);
+      contient(tout, ['Retrouver ton compte', 'Connecte-toi par la même voie que la première fois.', 'Se connecter avec Apple', 'Continuer avec Google']);
       assert.ok(!tout.includes(m('Pourquoi Elenchos')) && !tout.includes(m('Ton pseudo')), 'ni pseudo, ni nom du jeu');
       await page.getByRole('button', { name: 'Continuer avec Google' }).click();
       await page.getByText('Aucun compte Elenchos n’est lié à ce compte Google. Tu as peut-être utilisé une autre voie la première fois.', { exact: false }).waitFor();

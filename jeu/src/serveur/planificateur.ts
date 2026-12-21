@@ -30,6 +30,11 @@
 // pas le préparer hors de 15h–19h : un joueur qui ouvre Deviner à 17h change ce qui l'attend, et le message doit dire
 // ce qui attend vraiment (E1).
 // Le journal ne reçoit aucune valeur de joueur : ni jeton d'appareil, ni identifiant, ni texte.
+// Le lot de lancement (D-075, 21 décembre 2026) : le lot s'allonge par la fin, et pourrait s'épuiser. Deux ajouts, que
+// principal.ts branche (absents, rien ne change) : un soir où aucun texte ne s'ouvre, le message de 18h ne part pas
+// (ses six formes annoncent toutes « la question d'aujourd'hui ») et le journal le dit une fois (« aucun texte ce
+// soir ») ; chaque jour, dans le créneau du ménage, le journal dit le nombre de jours encore à servir quand il en
+// reste moins de sept (« jours bientot epuises »).
 
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -123,6 +128,13 @@ export type DependancesPlanificateur = {
    *  créneau du ménage, à part de lui (un échec se retente un quart d'heure plus tard, sans retarder le ménage).
    *  Absent : rien. */
   demonstration?: (maintenant: Date) => Promise<unknown>;
+  /** D-075 : vrai si un texte s'ouvre à 18h ce jour civil (textes.ts, `texteSOuvreLe`). Faux : pas de message ce soir.
+   *  Une lecture qui échoue laisse partir le message, comme avant. Absent : le message part toujours. */
+  texteCeSoir?: (jour: string) => Promise<boolean>;
+  /** D-075 : le nombre de jours du calendrier encore à servir (textes.ts, `joursAServir`), lu une fois par jour dans le
+   *  créneau du ménage ; sous `seuilJours` (7), une ligne au journal. Absent : rien. */
+  joursAServir?: (maintenant: Date) => Promise<number>;
+  seuilJours?: number;
   minuteur?: Minuteur;
   /** 1 en ligne ; l'horloge accélérée du développement local avance plus vite que les minuteurs. */
   vitesse?: number;
@@ -147,6 +159,9 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   let demonstrationEnCours = false;
   let demonstrationFaite: string | null = null;
   let demonstrationEchoueeLe = -Infinity;
+  let soirSansTexte: string | null = null; // le dernier soir sans texte, déjà écrit au journal
+  let joursLus: string | null = null;
+  let joursEchouesLe = -Infinity;
   let attente: { annuler(): void } | null = null;
   let arrete = true;
 
@@ -207,13 +222,31 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     d.journal.ecrire({ evenement: 'planificateur', detail: 'soir fini', nombre: envoyes });
   }
 
+  /** Vrai si aucun texte ne s'ouvre ce soir : le message ne part pas, et le journal le dit une fois par soir. */
+  async function aucunTexteCeSoir(jour: string): Promise<boolean> {
+    if (!d.texteCeSoir) return false;
+    let ouvre: boolean;
+    try {
+      ouvre = await d.texteCeSoir(jour);
+    } catch (e) {
+      d.journal.ecrire({ evenement: 'erreur', detail: 'creneau', erreur: typeErreur(e) });
+      return false;
+    }
+    if (ouvre) return false;
+    if (soirSansTexte !== jour) {
+      soirSansTexte = jour;
+      d.journal.ecrire({ evenement: 'planificateur', detail: 'aucun texte ce soir' });
+    }
+    return true;
+  }
+
   async function tic(): Promise<void> {
     const maintenant = d.horloge.maintenant();
     const soir = creneauDuSoir(maintenant);
     if (soir !== null && d.envoyeur && !envoiEnCours) {
       envoiEnCours = true;
       try {
-        await envoyerLeSoir(d.envoyeur, soir);
+        if (!(await aucunTexteCeSoir(soir))) await envoyerLeSoir(d.envoyeur, soir);
       } catch (e) {
         d.journal.ecrire({ evenement: 'erreur', detail: 'envoi interrompu', erreur: typeErreur(e) });
       } finally {
@@ -239,6 +272,17 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
         d.journal.ecrire({ evenement: 'menage', erreur: typeErreur(e) });
       } finally {
         menageEnCours = false;
+      }
+    }
+    if (d.joursAServir && jourMenage !== null && joursLus !== jourMenage && maintenant.getTime() - joursEchouesLe >= MENAGE_REESSAI_MS) {
+      joursLus = jourMenage;
+      try {
+        const n = await d.joursAServir(maintenant);
+        if (n < (d.seuilJours ?? 7)) d.journal.ecrire({ evenement: 'planificateur', detail: 'jours bientot epuises', nombre: n });
+      } catch (e) {
+        joursLus = null;
+        joursEchouesLe = maintenant.getTime();
+        d.journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
       }
     }
     if (d.demonstration && jourMenage !== null && demonstrationFaite !== jourMenage && !demonstrationEnCours

@@ -166,6 +166,21 @@ describe('A. la forme (C1 à C11)', () => {
     refuse(muter(lot, (l) => { texte(l, 'T05').raisons[1].texte = n(110) + '.'; }), 'C5');
     refuse(muter(lot, (l) => { texte(l, 'T05').raisons[1].source.extrait = n(601); }), 'C5');
     refuse(muter(lot, (l) => { texte(l, 'T05').raisons[1].depute.nom = 'B' + n(60); }), 'C5');
+    // Une commission autrice garde son libellé entier, jusqu'à 320 points de code (demande de Contenu, 21 décembre
+    // 2026) ; la commission du texte, jamais affichée, jusqu'à 400. T03 a une commission pour autrice (lot inventé).
+    const renommer = (k: number) => (l: any) => {
+      const long = 'commission ' + n(k - 'commission '.length);
+      const ancien = texte(l, 'T03').auteur.libelle;
+      for (const t of l.textes) { if (t.commission === ancien) t.commission = long; if (t.auteur.type === 'commission' && t.auteur.libelle === ancien) t.auteur.libelle = long; }
+      for (const x of l.commissions) if (x.libelle === ancien) x.libelle = long;
+    };
+    assert.equal(texte(lot, 'T03').auteur.type, 'commission');
+    assert.equal(controlerLot(muter(lot, renommer(320)), { premierJour: P }).ok, true);
+    const v = refuse(muter(lot, renommer(321)), 'C5');
+    assert.ok(v.constats.some((x) => x.controle === 'C5' && x.ou === 'auteur.libelle'), 'C5 sur auteur.libelle');
+    assert.ok(!v.constats.some((x) => x.controle === 'C5' && x.ou !== 'auteur.libelle'), 'la commission du texte et la liste tiennent jusqu’à 400');
+    const w = refuse(muter(lot, (l) => { renommer(401)(l); }), 'C5');
+    assert.ok(w.constats.some((x) => x.controle === 'C5' && /commissions\[\d\]\.libelle/.test(x.ou ?? '')), 'C5 sur la liste au-delà de 400');
   });
 
   test('C6 : un titre à deux-points, une raison sans ponctuation finale ou entre guillemets', () => {

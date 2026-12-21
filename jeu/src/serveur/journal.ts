@@ -21,7 +21,7 @@ export type Evenement = (typeof EVENEMENTS)[number];
 /** Les routes JSON du contrat, dans l'ordre de `Routes` (jeu/src/contrat.ts). */
 const ROUTES_DU_CONTRAT = [
   'GET /api/etat',
-  'POST /api/lien', 'GET /api/accord', 'POST /api/accord', 'GET /api/entree', 'POST /api/entree/repondre',
+  'POST /api/lien', 'POST /api/creer', 'GET /api/accord', 'POST /api/accord', 'GET /api/entree', 'POST /api/entree/repondre',
   'GET /api/entree/bilan',
   'GET /api/compte', 'POST /api/compte/pseudo', 'POST /api/connexion/debut', 'POST /api/connexion/apple',
   'POST /api/connexion/echanger', 'POST /api/compte/email', 'POST /api/compte/code', 'GET /api/rejoindre',
@@ -70,6 +70,9 @@ const DETAILS = [
   // L'import des textes au démarrage (étape 2, travail 2-1 ; src/serveur/textes.ts) : son issue ; en cas de refus, le
   // champ `erreur` porte le seul numéro du contrôle (« C30 »), jamais un texte.
   'textes importes', 'textes inchanges', 'textes refuses',
+  // Le lot de lancement (D-075) : des jours ouverts restés vides, sautés à l'allongement (textes.ts) ; moins de sept
+  // jours à servir, dit chaque jour (planificateur.ts) ; un soir sans texte qui s'ouvre, sans message de 18h.
+  'jours sautes', 'jours bientot epuises', 'aucun texte ce soir',
   // Le compte (étape 2, travail 2-3 ; connexion.ts) : un compte Google d'organisation refusé (P-41).
   'compte organisation',
   // « Tout effacer » (étape 2, travail 2-9 ; revocation.ts) : la révocation chez Apple, faite ou non ; la raison d'un

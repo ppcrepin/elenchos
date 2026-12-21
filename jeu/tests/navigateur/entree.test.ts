@@ -61,6 +61,7 @@ function serveur(o: { lien: LienOuvert; mode?: ModeEntree; inscrit?: boolean; re
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(etat());
       case 'POST /api/lien': return enveloppe(o.lien);
+      case 'POST /api/creer': return enveloppe({ jeton: JETON });
       case 'GET /api/accord': return enveloppe(CARTE);
       case 'POST /api/accord': session = 'provisoire'; return enveloppe({ jeton: PROVISOIRE });
       case 'GET /api/entree':
@@ -244,6 +245,37 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       await verifie(o.page, 'entree_bilan');
       assert.ok((await texte(o.page)).includes(m('Tes 3 réponses sont prêtes. Tes proches vont essayer de les deviner.')));
       assert.equal(await o.page.locator('.slider').count(), 3);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('« Créer mon cercle », à l’accueil (A1 ; D-075) : le lien tiré par le serveur ouvre le défi du créateur, sans rien garder', async () => {
+    const srv = serveur({ lien: { ...OUVERT, mode: 'createur', invitant: null }, mode: 'createur' });
+    const o = await ouvrirPage({ taille: 'iphoneSE', api: srv.repondre });
+    try {
+      await verifie(o.page, 'accueil');
+      assert.equal(srv.corpsDe('POST /api/creer').length, 0, 'rien avant le toucher');
+      await o.page.getByRole('button', { name: 'Créer mon cercle' }).click();
+      await verifie(o.page, 'entree_texte');
+      assert.ok((await texte(o.page)).includes(m('Pour commencer · Texte 1 sur 3')));
+      assert.deepEqual(srv.corpsDe('POST /api/creer').map((x) => x.jeton), [null], 'une seule demande, sans session');
+      assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => x.corps), [{ jeton: JETON }], 'le lien neuf, ouvert aussitôt');
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      // « Non merci » : la phrase sans lien (il n'en a jamais vu), puis retour au texte.
+      await o.page.getByRole('button', { name: 'Non merci' }).click();
+      await verifie(o.page, 'entree_refus');
+      assert.ok((await texte(o.page)).includes(m('D’accord, rien n’a été gardé. Tu peux revenir quand tu veux.')));
+      await o.page.getByRole('button', { name: 'Retour au texte' }).click();
+      await attendreEcranCharge(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await verifie(o.page, 'entree_texte');
+      assert.deepEqual(srv.corpsDe('POST /api/accord').map((x) => (x.corps as { jeton: string }).jeton), [JETON]);
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), PROVISOIRE, 'seule la session provisoire est gardée');
+      assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
     }

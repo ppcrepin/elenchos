@@ -21,10 +21,11 @@ import type pg from 'pg';
 import { creerPoolModule } from '../src/base/connexion.ts';
 import { lireConfig } from '../src/serveur/config.ts';
 import { jetonAuHasard } from '../src/serveur/crypto.ts';
-import { empreinteDuLien } from '../src/serveur/routes/entree.ts';
+import { DUREE_LIEN_CREATEUR_MS, empreinteDuLien } from '../src/serveur/routes/entree.ts';
 
-/** Un lien de créateur vaut 7 jours (CONTRAT.md, partie 9, point 6). */
-export const DUREE_LIEN_CREATEUR_MS = 7 * 24 * 3_600_000;
+/** Un lien de créateur vaut 7 jours (CONTRAT.md, partie 9, point 6) : la même durée que ceux de « Créer mon cercle »
+ *  (`POST /api/creer`, entree.ts). */
+export { DUREE_LIEN_CREATEUR_MS };
 
 /** Fabrique un lien de créateur. `pool` : le module « proprietaire ». Rend l'adresse complète du lien. */
 export async function fabriquerLienDeCreateur(pool: pg.Pool, o: { secret: Buffer; adressePublique: string; maintenant: Date }): Promise<string> {

@@ -38,7 +38,7 @@ import { defiInscrit, oublierLeDefi, ouvrirLeDefi } from './entree.js';
 /** @typedef {import('../../src/contrat.ts').Voies} Voies */
 /** @typedef {'voies' | 'adresse' | 'code' | 'effacer' | 'efface' | 'rejoindre'} Etape */
 
-const { commun: C, compte: K, accueil: A, entree: E } = TEXTES;
+const { commun: C, compte: K, accueil: A } = TEXTES;
 
 const memoire = {
   /** `GET /api/compte`. @type {EcranCompte | null} */
@@ -412,13 +412,13 @@ function nomDuJeu() {
     K.nom.paragraphes.map((x) => p(t(x))));
 }
 
-/** Les boutons des voies : Apple d'abord, le plus visible (règle 4.8 d'Apple), puis Google, puis l'e-mail.
- *  @param {Vue} vue @param {Gestes} g */
-function boutonsDesVoies(vue, g) {
+/** Les boutons des voies : Apple d'abord, le plus visible (règle 4.8 d'Apple), puis Google, puis l'e-mail. `apple` :
+ *  l'intitulé du bouton d'Apple, un des trois qu'Apple accepte. @param {Vue} vue @param {Gestes} g @param {string} [apple] */
+function boutonsDesVoies(vue, g, apple = K.voies.apple) {
   const v = voies(vue);
   const inactif = vue.occupe || memoire.occupe;
   return h('div', { classe: 'voies' },
-    v.apple ? btn1(K.voies.apple, () => void connecter(vue, g, 'apple'), { inactif }) : null,
+    v.apple ? btn1(apple, () => void connecter(vue, g, 'apple'), { inactif }) : null,
     v.google ? btn2(K.voies.google, () => void connecter(vue, g, 'google'), { inactif }) : null,
     v.email ? btn2(K.voies.email, () => void allerAdresse(g), { inactif }) : null);
 }
@@ -444,7 +444,8 @@ function dessinerCreation(vue, g, c) {
   });
 }
 
-/** « Retrouver ton compte » (mots-etape2.md, 11 b). @param {Vue} vue @param {Gestes} g */
+/** « Retrouver ton compte » (mots-etape2.md, 11 b). Le bouton d'Apple y dit « Se connecter avec Apple » (`ACCUEIL.apple`,
+ *  un des trois intitulés d'Apple ; mots d'UX, sortie-mots.md, partie 4). @param {Vue} vue @param {Gestes} g */
 function dessinerConnexion(vue, g) {
   return ecran({
     nom: 'connexion',
@@ -452,7 +453,7 @@ function dessinerConnexion(vue, g) {
       retour(C.boutons.retour, () => { oublier(); g.rendre(); }),
       titre(K.retrouver.titre),
       p(t(K.retrouver.texte)),
-      boutonsDesVoies(vue, g),
+      boutonsDesVoies(vue, g, A.apple),
       avis(memoire.avis ?? vue.avis),
     ],
   });
@@ -505,12 +506,15 @@ function dessinerComplet(vue, g, c) {
   });
 }
 
-/** « Effacer tes réponses ? » (mots-etape2.md, partie 18). @param {Vue} vue @param {Gestes} g @param {EcranCompte | null} c */
+/** « Effacer tes réponses ? » (mots-etape2.md, partie 18). Pour un créateur, la phrase sans lien (version publique,
+ *  D-075 ; mots d'UX, sortie-mots.md, partie 4) : vraie qu'il soit venu de « Créer mon cercle » ou d'un lien du porteur,
+ *  et sans drapeau en mémoire, qu'iOS perdrait en fermant l'application (la session provisoire, elle, dure 7 jours).
+ *  @param {Vue} vue @param {Gestes} g @param {EcranCompte | null} c */
 function dessinerEffacer(vue, g, c) {
   const inactif = vue.occupe || memoire.occupe;
   return ecran({
     nom: 'compte_effacer',
-    corps: [titre(K.effacer.titre), p(t(c?.pour === 'createur' ? K.effacer.createur : K.effacer.invite)), avis(memoire.avis)],
+    corps: [titre(K.effacer.titre), p(t(c?.pour === 'createur' ? K.effacer.createurSansLien : K.effacer.invite)), avis(memoire.avis)],
     bas: [
       btn1(K.effacer.effacer, () => void effacerMesReponses(g), { inactif }),
       btn2(K.effacer.annuler, () => { aller('voies'); g.rendre(); }, { inactif }),
@@ -619,12 +623,17 @@ export function meConnecter(vue, g) {
   g.rendre();
 }
 
-/** Le bas de N1 (ecrans/socle.js) : « Se connecter avec Apple » tant qu'Apple est la seule voie, sinon « Me connecter ».
+/** Le bas de N1 (ecrans/socle.js), version publique (D-075 ; revue de code A1) : « Créer mon cercle », le geste
+ *  principal, et ce qui attend le créateur ; la ligne de l'invité ; puis « J'ai déjà un compte », qui ouvre « Retrouver
+ *  ton compte » quelles que soient les voies (mots d'UX : textes/accueil.js, qui donne cet ordre).
  *  @param {Vue} vue @param {Gestes} g */
 export function basDeLAccueil(vue, g) {
-  const v = vue.etat?.voies;
-  if (v === undefined || (!v.google && !v.email)) return btn1(A.apple, g.connexionApple, { inactif: vue.occupe });
-  return btn1(E.lienMort.meConnecter, () => meConnecter(vue, g), { inactif: vue.occupe });
+  return [
+    btn1(A.creer, g.creerMonCercle, { inactif: vue.occupe }),
+    small(t(A.creerAide)),
+    p(t(A.invitation)),
+    btn2(A.dejaUnCompte, () => { oublier(); memoire.connexionOuverte = true; focaliserTitre(); g.rendre(); }, { inactif: vue.occupe }),
+  ];
 }
 
 /** « Retrouver ton compte », à la place de N1, s'il est ouvert ; null sinon. La voie e-mail y a ses deux écrans.

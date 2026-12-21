@@ -43,13 +43,13 @@ export const injoignable = {
 /** Le temps de la toute première réponse : un écran vide, sans mot (ni « ne répond pas », ni un écran faux). @type {Ecran} */
 export const chargement = { dessiner: () => ecran({ nom: 'chargement', corps: h('div', { 'aria-busy': 'true' }) }) };
 
-/** N1, variante application. Son bouton, et « Retrouver ton compte » qui peut prendre sa place, viennent du compte
- *  (2-3, ecrans/compte.js) : « Se connecter avec Apple » tant qu'Apple est la seule voie, sinon « Me connecter ».
+/** N1, variante application. Son bas, et « Retrouver ton compte » qui peut prendre sa place, viennent du compte
+ *  (2-3, ecrans/compte.js) : « Créer mon cercle », puis « J'ai déjà un compte » (version publique, D-075).
  *  @type {Ecran} */
 export const accueil = {
   dessiner: (vue, g) => ecranDeConnexion(vue, g) ?? ecran({
     nom: 'accueil', seul: true,
-    corps: [titre(A.titre), p(t(A.texte)), avis(vue.avis)],
+    corps: [titre(A.titre), p(t(A.promesse)), p(t(A.texte)), avis(vue.avis)],
     bas: basDeLAccueil(vue, g),
   }),
 };

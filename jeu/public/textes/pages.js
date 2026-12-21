@@ -4,13 +4,17 @@
 // - « Qui, durée, droits », publié à `GET /confidentialite` comme politique de confidentialité, que lit Apple (N6) : son
 //   texte est celui de l'application, `REGLAGES.n6` (textes/reglages.js, gardien 2-9), pour qu'il n'y en ait qu'une
 //   version (CONTRAT.md, 1.6) ; il n'est pas recopié ici ;
-// - la page d'invitation, `GET /invitation`, quand l'application n'est pas là : sur un iPhone, les trois gestes de
-//   TestFlight ; ailleurs, N2 en page web ; et ses balises d'aperçu, fixes, sans pseudo (1.1).
+// - la page d'invitation, `GET /invitation`, quand l'application n'est pas là : sur un iPhone, les trois gestes pour
+//   installer Elenchos depuis l'App Store puis revenir au lien ; ailleurs, N2 en page web ; et ses balises d'aperçu,
+//   fixes, sans pseudo (1.1).
 // Le serveur les lit au démarrage (src/serveur/pages.ts), les typographie et remplit leurs blancs. Ils sont aussi dans
-// l'application, comme tous les mots : la fabrication pour TestFlight refuse de partir tant qu'un de ces mots vaut
+// l'application, comme tous les mots : la fabrication pour Apple refuse de partir tant qu'un de ces mots vaut
 // « A_ECRIRE ». L'envoi à Apple, qui lira ces pages, attend donc qu'elles soient finies.
-// Aucune adresse internet ici (le contrôle du code les refuse dans public/) : les liens vers l'App Store et TestFlight
-// sont posés par le serveur.
+// Aucune adresse internet ici (le contrôle du code les refuse dans public/) : le lien vers l'App Store est posé par le
+// serveur.
+// Version publique (D-075 ; UX, 21 décembre 2026 ; rapport docs/etape-6/rapports/sortie-mots.md) : plus de test, plus
+// de TestFlight pour les joueurs. Les noms des clés de `sansApplication` (`testflight`, `boutonTestflight`…) restent
+// ceux que lit le serveur ; leurs mots disent l'App Store.
 
 export const PAGES = Object.freeze({
   /** N1, page publique (annexe, N1 ; CONTRAT.md, 2.14). Le bouton « J'ai déjà un compte » de N1 n'a pas de sens sur le
@@ -18,35 +22,39 @@ export const PAGES = Object.freeze({
   publique: Object.freeze({
     titre: 'Elenchos',
     texte: 'Un jeu entre proches, sur iPhone : chaque jour, un vrai texte de l’Assemblée. Tu donnes ton avis, puis tu devines celui de tes proches.',
-    invitation: 'Pendant le test, on entre seulement par invitation.',
+    invitation: 'Elenchos s’installe depuis l’App Store. Dans l’application, crée ton cercle, ou touche le lien d’invitation qu’un proche t’a envoyé.',
     droits: 'Qui, durée, droits',
+    /** La ligne de contact, sous le lien (facultative pour le serveur) ; {contact} : RESPONSABLE_CONTACT. */
+    contact: 'Une question : {contact}.',
   }),
 
   /** N2, en page web : la page d'invitation ouverte sur Android, un ordinateur ou un iPad (annexe, N2 ; D-054). Aucun
    *  bouton, aucune promesse d'une version Android ; le lien n'est pas consommé. */
   horsIphone: Object.freeze({
     titre: 'Elenchos se joue seulement sur iPhone.',
-    // La deuxième phrase de N2 dit encore « Ouvre ce lien dessus, dans Safari » : avec l'application (D-062), on ne
-    // joue plus dans Safari. À réécrire par UX (plan-etape2.md, partie 6, vague 3).
-    ouvrir: 'A_ECRIRE',
+    // Avec l'application (D-062), on ne joue plus dans Safari : la phrase ne dit plus « dans Safari » (UX, 21 décembre
+    // 2026).
+    ouvrir: 'Tu as un iPhone ? Ouvre ce lien sur ton iPhone.',
     sinon: 'Sinon, tu ne peux pas jouer. Tu peux le dire à qui t’a envoyé ce lien.',
   }),
 
   /** La page d'invitation sur un iPhone où l'application n'est pas encore installée (CONTRAT.md, 2.2 et partie 7, « Page
-   *  d'invitation, sans l'application » ; plan-etape2.md, partie 6, vague 3). Trois gestes : installer TestFlight,
-   *  installer Elenchos, revenir toucher le lien. Mots d'UX à écrire. */
+   *  d'invitation, sans l'application »). Trois gestes, dans une liste numérotée : installer Elenchos depuis l'App Store,
+   *  revenir dans la conversation, toucher de nouveau le lien. */
   sansApplication: Object.freeze({
-    // Le titre de la page (ce qu'il faut faire pour relever le défi).
-    titre: 'A_ECRIRE',
-    // 1. Installer TestFlight, l'outil d'Apple pour les versions de test, depuis l'App Store ; et le nom du bouton.
-    testflight: 'A_ECRIRE',
-    boutonTestflight: 'A_ECRIRE',
-    // 2. Installer Elenchos dans TestFlight, par le lien public du test ; et le nom du bouton (absent tant que le lien
-    //    public n'existe pas, avant l'accord d'Apple : réglage LIEN_TESTFLIGHT).
-    elenchos: 'A_ECRIRE',
-    boutonElenchos: 'A_ECRIRE',
-    // 3. Revenir dans sa messagerie et toucher à nouveau le lien reçu : il s'ouvre alors dans Elenchos.
-    revenir: 'A_ECRIRE',
+    // Le titre de la page.
+    titre: 'D’abord, installe Elenchos',
+    // 1. Installer Elenchos depuis l'App Store ; et le nom du bouton, qui mène à la page d'Elenchos dans l'App Store
+    //    (réglage LIEN_APP_STORE, posé par le serveur). Sans ce réglage, pas de bouton : `chercher` remplace la phrase.
+    testflight: 'Installe Elenchos depuis l’App Store. C’est gratuit.',
+    boutonTestflight: 'Installer Elenchos',
+    chercher: 'Cherche « Elenchos » dans l’App Store, et installe-le. C’est gratuit.',
+    // 2. Revenir dans la conversation où le lien est arrivé. `boutonElenchos` n'est plus affiché (plus de TestFlight,
+    //    D-075) ; le serveur exige encore la clé.
+    elenchos: 'Reviens ensuite dans la conversation où tu as reçu ce lien.',
+    boutonElenchos: 'Installer Elenchos',
+    // 3. Toucher à nouveau le lien reçu : il s'ouvre alors dans Elenchos.
+    revenir: 'Touche le lien à nouveau : il s’ouvre dans Elenchos, et tu peux jouer.',
   }),
 
   /** Les balises d'aperçu du lien (1.1 : fixes, sans pseudo ; CONTRAT.md, 2.14). Les mots de N1, repris tels quels. */

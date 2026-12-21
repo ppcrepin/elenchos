@@ -924,7 +924,7 @@ export type Reglages = {
    *  les totaux » (ajout du travail 2-9). */
   readonly mesures: { readonly compter: boolean };
   /** « 31 mars 2027 » : le dernier jour du test, écrit par le serveur (« Tout est effacé à la fin du test, le … ») ;
-   *  null sans le réglage FIN_DU_TEST, en local (ajout du travail 2-9). */
+   *  null sans le réglage FIN_DU_TEST, facultatif depuis D-075 (ajout du travail 2-9). */
   readonly finDuTest: string | null;
 };
 
@@ -1016,8 +1016,8 @@ export const GESTES = ['cercle_pendant_deviner'] as const;
 export type Geste = (typeof GESTES)[number];
 
 /** Liens arrêtés avant le premier texte, comptés sans rien garder de la personne (N2 ; page d'invitation) : `android`,
- *  `ordinateur`, `ipad` (la page web ouverte sur un iPad, ou l'application ouverte sur un iPad ou un Mac : les deux
- *  comptent `ipad`) ; `iphone_sans_application` (la page d'invitation s'est affichée sur un iPhone : l'application
+ *  `ordinateur`, `ipad` (la page web ouverte sur un iPad, ou l'application ouverte sur un Mac, qui y montre N2 : les deux
+ *  comptent `ipad` ; sur un iPad, l'application s'ouvre en mode iPhone, se joue, et ne compte rien, 21 décembre 2026) ; `iphone_sans_application` (la page d'invitation s'est affichée sur un iPhone : l'application
  *  n'y est pas encore). */
 export const SORTES_COMPTEUR = ['android', 'ordinateur', 'ipad', 'iphone_sans_application'] as const;
 export type SorteCompteur = (typeof SORTES_COMPTEUR)[number];
@@ -1087,6 +1087,11 @@ export type Routes = {
   'GET /api/etat': RouteEtat<Etat>;
   // Le lien, la carte, le défi
   'POST /api/lien': Route<{ readonly jeton: string }, LienOuvert, never>;
+  /** « Créer mon cercle », à l'accueil (revue de code du 21 décembre 2026, A1 ; D-075) : un lien de créateur tiré par
+   *  le serveur, comme ceux de l'outil du porteur (usage unique, 7 jours), rendu une seule fois. L'application l'ouvre
+   *  aussitôt par `POST /api/lien`, sans le garder (P-11). Sans session, ou joueur provisoire sans défi en cours ; un
+   *  compte crée son cercle par `POST /api/cercle`. */
+  'POST /api/creer': Route<null, { readonly jeton: string }, 'etape_incorrecte'>;
   'GET /api/accord': Route<null, CarteAccord, never>;
   'POST /api/accord': Route<EnvoiAccord, AccordEnregistre, 'accord_perime' | 'lien_expire' | 'lien_deja_servi' | 'etape_incorrecte'>;
   'GET /api/entree': Route<null, Entree, AvecSession | 'etape_incorrecte'>;
@@ -1302,6 +1307,9 @@ export type FichierTextes = {
     readonly exemple: boolean;
     readonly etat: 'provisoire' | 'final';
     readonly date: DateCivile;
+    /** Facultatif : vrai pour un lot « de lancement » (FORMAT.md, partie 1 ; D-075) : 3 textes d'entrée, 7 textes du jour
+     *  au moins, réserve facultative ; les contrôles à fenêtre jugent ce qui reste possible (C20 à C23). */
+    readonly lancement?: boolean;
   };
   readonly groupes: readonly GroupePermis[];
   readonly commissions: readonly CommissionPermise[];

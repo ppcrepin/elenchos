@@ -28,8 +28,9 @@ describe('le harnais ouvre la page aux deux tailles et dans les trois palettes',
           await attendreEcran(o.page, 'accueil');
           assert.deepEqual(await verifierEcran(o.page), []);
           assert.equal(await o.page.locator('#application h1').innerText(), 'Elenchos');
-          const bouton = o.page.getByRole('button', { name: 'Se connecter avec Apple' });
-          assert.equal(await bouton.isVisible(), true);
+          // Version publique (D-075 ; revue de code A1) : « Créer mon cercle », puis « J'ai déjà un compte ».
+          assert.equal(await o.page.getByRole('button', { name: 'Créer mon cercle' }).isVisible(), true);
+          assert.equal(await o.page.getByRole('button', { name: 'J’ai déjà un compte' }).isVisible(), true);
           assert.deepEqual(o.demandes, ['GET /api/etat']);
           assert.deepEqual(o.refusees, []);
           assert.deepEqual(o.erreurs, []);
@@ -64,7 +65,7 @@ describe('les écrans du socle', () => {
     try {
       await attendreEcran(o.page, 'accueil');
       assert.equal(await o.page.locator('#application h1').innerText(), 'Elenchos');
-      assert.equal(await o.page.getByRole('button', { name: 'Se connecter avec Apple' }).isVisible(), true);
+      assert.equal(await o.page.getByRole('button', { name: 'Créer mon cercle' }).isVisible(), true);
       assert.deepEqual(await verifierEcran(o.page), []);
       await o.page.waitForTimeout(100);
       assert.deepEqual(o.demandes, ['GET /api/etat']);

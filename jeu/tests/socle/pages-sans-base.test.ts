@@ -22,13 +22,14 @@ import { b64url } from '../../src/serveur/crypto.ts';
 import { horlogeReglable } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import {
-  creerPages, CSP_INVITATION, CSP_PAGE, echapper, lireLesMots, lireReglagesPages, remplir, TESTFLIGHT_DANS_L_APP_STORE,
+  creerPages, CSP_INVITATION, CSP_PAGE, echapper, lireLesMots, lireReglagesPages, remplir, type LienAppStore, type MotsDesPages,
 } from '../../src/serveur/pages.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
 import { DOSSIER_PAGES } from '../../src/serveur/preparation.ts';
 import { creerServeur } from '../../src/serveur/serveur.ts';
 
-const LIEN_TF = 'https://testflight.apple.com/join/AbCd1234';
+// La page d'Elenchos dans l'App Store (D-075 : plus de TestFlight), un numéro inventé.
+const LIEN_AS: LienAppStore = { adresse: 'https://apps.apple.com/app/id1234567890', id: '1234567890' };
 const DROITS = { RESPONSABLE: 'Prénom Nom-Q4', RESPONSABLE_PRENOM: 'Prénom-Q4', RESPONSABLE_CONTACT: 'contact-q4@exemple.invalid' };
 
 function env(complements: Record<string, string | undefined> = {}): NodeJS.ProcessEnv {
@@ -48,10 +49,10 @@ function env(complements: Record<string, string | undefined> = {}): NodeJS.Proce
 }
 
 /** Le serveur sans base, avec ses pages. */
-async function serveur(e: NodeJS.ProcessEnv, lienTestflight: string | null = LIEN_TF) {
+async function serveur(e: NodeJS.ProcessEnv, lienAppStore: LienAppStore | null = LIEN_AS) {
   const lignes: string[] = [];
   const config = lireConfig(e);
-  const pages = await creerPages({ config, lienTestflight });
+  const pages = await creerPages({ config, lienAppStore });
   const s = creerServeur({
     config, pools: { comptes: null as unknown as pg.Pool }, horloge: horlogeReglable(new Date('2026-12-21T09:00:00Z')),
     vitesse: 1, journal: creerJournal((t) => lignes.push(t)), table: {}, recu: async () => {}, pages,
@@ -154,7 +155,7 @@ test('la page publique (N1) : ses mots, typographiés ; le lien vers « Qui, dur
     const r = (await s.demande('GET', '/')).texte;
     assert.ok(r.includes(`<h1>Elenchos</h1>`));
     assert.ok(r.includes(echapper(typographier(m.publique.texte))));
-    assert.ok(r.includes(echapper(typographier('Pendant le test, on entre seulement par invitation.'))));
+    assert.ok(r.includes(echapper(typographier('Elenchos s’installe depuis l’App Store. Dans l’application, crée ton cercle, ou touche le lien d’invitation qu’un proche t’a envoyé.'))));
     assert.ok(r.includes(`<a class="lien" href="/confidentialite">Qui, durée, droits</a>`));
     assert.deepEqual(adresses(r).mene, ['/confidentialite']);
     assert.ok(r.includes(`<meta property="og:title" content="Elenchos">`));
@@ -180,14 +181,14 @@ test('« Qui, durée, droits » (N6) : le texte de l’application, en entier, s
       depuis = i;
     }
     for (const section of m.confidentialite.sections) assert.ok(r.includes(`<h2>${echapper(typographier(section.titre))}</h2>`), section.titre);
-    assert.ok(r.includes(`tenu à titre personnel par ${DROITS.RESPONSABLE}.`));
+    assert.ok(r.includes(`publié à titre personnel par ${DROITS.RESPONSABLE}.`));
     assert.ok(r.includes(`${DROITS.RESPONSABLE_PRENOM} a les clés du jeu`));
-    assert.equal(r.split(DROITS.RESPONSABLE_CONTACT).length - 1, 4, 'le contact, partout où N6 le demande (En bref, Qui, Tes droits, Les textes)');
+    assert.equal(r.split(DROITS.RESPONSABLE_CONTACT).length - 1, 5, 'le contact, partout où N6 le demande (En bref, Qui, Tes droits, Les textes, Mentions légales)');
     // Aucune note de travail, aucun crochet ni blanc restés dans le texte.
     assert.ok(!/\[|\]|\{[a-zA-Z]+\}|UX|Juridique|à vérifier/.test(r.replace(/<[^>]+>/g, '')), 'notes de travail');
     // Les corrections d'UX pour la mise en forme (mots-etape2.md, partie 20) : sans marque de genre.
     for (const bout of ['Tu seras prévenu', 'Si tu t’es connecté', 'celle qui t’a invité']) assert.ok(!r.includes(bout), bout);
-    assert.ok(r.includes('On te préviendra dans le jeu une semaine avant.'));
+    assert.ok(r.includes(echapper(typographier('on te prévient dans le jeu au moins un mois avant.'))));
     // Seul lien : la page publique.
     assert.deepEqual(adresses(r).mene, ['/']);
   } finally {
@@ -195,13 +196,13 @@ test('« Qui, durée, droits » (N6) : le texte de l’application, en entier, s
   }
   // En ligne (un conteneur de l'hébergeur), sans un des trois blancs : 503, neutre, comme `GET /api/droits`.
   for (const manque of Object.keys(DROITS)) {
-    const enLigne = await creerPages({ config: lireConfig(env({ CONTAINER: 'web-1', [manque]: undefined })), lienTestflight: null });
+    const enLigne = await creerPages({ config: lireConfig(env({ CONTAINER: 'web-1', [manque]: undefined })), lienAppStore: null });
     const p = enLigne.servir('GET', '/confidentialite');
     assert.deepEqual([p?.statut, p?.corps.toString('utf8')], [503, 'Service indisponible.\n'], manque);
     assert.equal(enLigne.servir('GET', '/')?.statut, 200);
   }
   // En local, sans eux : des blancs visibles, comme la carte de consentement.
-  const local = await creerPages({ config: lireConfig(env({ RESPONSABLE: undefined, RESPONSABLE_PRENOM: undefined, RESPONSABLE_CONTACT: undefined })), lienTestflight: null });
+  const local = await creerPages({ config: lireConfig(env({ RESPONSABLE: undefined, RESPONSABLE_PRENOM: undefined, RESPONSABLE_CONTACT: undefined })), lienAppStore: null });
   const texte = local.servir('GET', '/confidentialite')?.corps.toString('utf8') ?? '';
   for (const blanc of ['[Prénom Nom]', '[Prénom]', '[adresse e-mail]']) assert.ok(texte.includes(blanc), blanc);
 });
@@ -219,17 +220,28 @@ test('la page d’invitation : les trois gestes et N2, ses balises d’aperçu f
     assert.ok(r.texte.includes(`<h1>${echapper(typographier(m.horsIphone.titre))}</h1>`));
     assert.ok(r.texte.includes(echapper(typographier(m.horsIphone.sinon))));
     assert.ok(r.texte.includes('<script src="/pages/invitation.js" defer></script>'));
-    // Les deux seules navigations hors du site : TestFlight dans l'App Store, et le lien public du test.
-    assert.deepEqual(adresses(r.texte).mene, [TESTFLIGHT_DANS_L_APP_STORE, LIEN_TF]);
+    // La seule navigation hors du site : la page d'Elenchos dans l'App Store (D-075 : plus de TestFlight) ; et le
+    // bandeau de Safari, par son numéro.
+    assert.deepEqual(adresses(r.texte).mene, [LIEN_AS.adresse]);
+    assert.ok(r.texte.includes('<meta name="apple-itunes-app" content="app-id=1234567890">'));
+    assert.ok(!r.texte.toLowerCase().includes('testflight'));
     // L'aperçu : les mots de N1, fixes ; aucun pseudo possible, la page ne dépend de rien.
     assert.ok(r.texte.includes(`<meta property="og:title" content="Elenchos">`));
     assert.ok(r.texte.includes(`<meta property="og:description" content="${echapper(typographier(m.apercu.description))}">`));
   } finally {
     await s.fin();
   }
-  // Sans le lien public de TestFlight (avant l'accord d'Apple) : pas de bouton « Installer Elenchos ».
-  const sans = await creerPages({ config: lireConfig(env()), lienTestflight: null });
-  assert.deepEqual(adresses(sans.servir('GET', '/invitation')?.corps.toString('utf8') ?? '').mene, [TESTFLIGHT_DANS_L_APP_STORE]);
+  // Sans LIEN_APP_STORE (avant la publication) : ni bouton ni bandeau ; la phrase de repli si les mots l'ont, sinon le
+  // geste 1 tel quel.
+  const sans = await creerPages({ config: lireConfig(env()), lienAppStore: null });
+  const sansTexte = sans.servir('GET', '/invitation')?.corps.toString('utf8') ?? '';
+  assert.deepEqual(adresses(sansTexte).mene, []);
+  assert.ok(!sansTexte.includes('apple-itunes-app') && !sansTexte.includes('class="btn1"'));
+  assert.ok(sansTexte.includes(echapper(typographier(m.sansApplication.chercher ?? m.sansApplication.testflight))));
+  const avecRepli: MotsDesPages = { ...m, sansApplication: { ...m.sansApplication, chercher: 'Cherche Elenchos dans l’App Store.' } };
+  const repli = (await creerPages({ config: lireConfig(env()), lienAppStore: null, mots: avecRepli })).servir('GET', '/invitation')?.corps.toString('utf8') ?? '';
+  assert.ok(repli.includes(echapper(typographier('Cherche Elenchos dans l’App Store.'))));
+  assert.ok(!repli.includes(echapper(typographier(m.sansApplication.testflight))));
   // Le script ne lit jamais l'adresse de la page, ni ce qu'elle garde ; il n'envoie que la sorte, à notre serveur.
   const script = readFileSync(join(DOSSIER_PAGES, 'invitation.js'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   for (const interdit of ['location', 'hash', 'URL', 'href', 'document.cookie', 'localStorage', 'sessionStorage', 'indexedDB', 'referrer:']) {
@@ -240,12 +252,30 @@ test('la page d’invitation : les trois gestes et N2, ses balises d’aperçu f
   assert.ok(script.includes("credentials: 'omit'"));
 });
 
-test('LIEN_TESTFLIGHT : la seule forme d’Apple ; absent ou autre chose, signalé par son nom', () => {
-  assert.deepEqual(lireReglagesPages({ LIEN_TESTFLIGHT: LIEN_TF }), { lienTestflight: LIEN_TF, manquants: [] });
-  for (const v of [undefined, '', 'http://testflight.apple.com/join/AbCd1234', 'https://testflight.apple.com/join/AbCd1234?x=1',
-    'https://exemple.invalid/join/AbCd1234', 'https://testflight.apple.com/join/"><script>']) {
-    assert.deepEqual(lireReglagesPages(v === undefined ? {} : { LIEN_TESTFLIGHT: v }), { lienTestflight: null, manquants: ['LIEN_TESTFLIGHT'] }, String(v));
+test('LIEN_APP_STORE : la forme d’Apple, avec ou sans pays et nom ; absent ou autre chose, signalé par son nom ; LIEN_TESTFLIGHT n’est plus lu', () => {
+  assert.deepEqual(lireReglagesPages({ LIEN_APP_STORE: LIEN_AS.adresse }), { lienAppStore: LIEN_AS, manquants: [] });
+  assert.deepEqual(lireReglagesPages({ LIEN_APP_STORE: ' https://apps.apple.com/fr/app/elenchos/id1234567890 ' }),
+    { lienAppStore: { adresse: 'https://apps.apple.com/fr/app/elenchos/id1234567890', id: '1234567890' }, manquants: [] });
+  for (const v of [undefined, '', 'http://apps.apple.com/app/id1234567890', 'https://apps.apple.com/app/id1234567890?x=1',
+    'https://exemple.invalid/app/id1234567890', 'https://apps.apple.com/app/id"><script>', 'https://testflight.apple.com/join/AbCd1234']) {
+    assert.deepEqual(lireReglagesPages(v === undefined ? {} : { LIEN_APP_STORE: v }), { lienAppStore: null, manquants: ['LIEN_APP_STORE'] }, String(v));
   }
+  assert.deepEqual(lireReglagesPages({ LIEN_TESTFLIGHT: 'https://testflight.apple.com/join/AbCd1234' }), { lienAppStore: null, manquants: ['LIEN_APP_STORE'] });
+});
+
+test('la page publique : la ligne de contact (`publique.contact`, RESPONSABLE_CONTACT) si les mots l’ont ; le bandeau de Safari avec LIEN_APP_STORE', async () => {
+  const m = await lireLesMots();
+  const avecContact: MotsDesPages = { ...m, publique: { ...m.publique, contact: 'Une question ? Écris à {contact}.' } };
+  const page = async (mots: MotsDesPages, e: NodeJS.ProcessEnv, lien: LienAppStore | null) =>
+    (await creerPages({ config: lireConfig(e), lienAppStore: lien, mots })).servir('GET', '/')?.corps.toString('utf8') ?? '';
+  const r = await page(avecContact, env({ CONTAINER: 'web-1' }), LIEN_AS);
+  assert.ok(r.includes(`<p>${echapper(typographier('Une question ? Écris à '))}${DROITS.RESPONSABLE_CONTACT}.</p>`), r);
+  assert.ok(r.includes('<meta name="apple-itunes-app" content="app-id=1234567890">'));
+  // En ligne sans le contact : pas de ligne ; sans la clé dans les mots : pas de ligne ; sans le lien : pas de bandeau.
+  assert.ok(!(await page(avecContact, env({ CONTAINER: 'web-1', RESPONSABLE_CONTACT: undefined }), null)).includes('Écris à'));
+  const sansCle = await page(m, env(), null);
+  assert.ok(!sansCle.includes(DROITS.RESPONSABLE_CONTACT) || m.publique.contact !== undefined);
+  assert.ok(!sansCle.includes('apple-itunes-app'));
 });
 
 test('les gabarits : le texte typographié, les valeurs jamais retouchées, tout échappé', () => {

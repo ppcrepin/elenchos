@@ -1,0 +1,77 @@
+{
+ "format": "elenchos-organes/1",
+ "groupes": [
+  {
+   "identifiant": "PO845401",
+   "libelle": "Rassemblement National",
+   "chambre": "assemblee",
+   "legislature": 17
+  },
+  {
+   "identifiant": "PO845407",
+   "libelle": "Ensemble pour la République",
+   "chambre": "assemblee",
+   "legislature": 17
+  },
+  {
+   "identifiant": "PO845413",
+   "libelle": "La France insoumise - Nouveau Front Populaire",
+   "chambre": "assemblee",
+   "legislature": 17
+  },
+  {
+   "identifiant": "PO845419",
+   "libelle": "Socialistes et apparentés",
+   "chambre": "assemblee",
+   "legislature": 17
+  },
+  {
+   "identifiant": "PO845425",
+   "libelle": "Droite Républicaine",
+   "chambre": "assemblee",
+   "legislature": 17
+  },
+  {
+   "identifiant": "PO845439",
+   "libelle": "Écologiste et Social",
+   "chambre": "assemblee",
+   "legislature": 17
+  },
+  {
+   "identifiant": "PO845454",
+   "libelle": "Les Démocrates",
+   "chambre": "assemblee",
+   "legislature": 17
+  },
+  {
+   "identifiant": "PO845470",
+   "libelle": "Horizons & Indépendants",
+   "chambre": "assemblee",
+   "legislature": 17
+  },
+  {
+   "identifiant": "PO845485",
+   "libelle": "Libertés, Indépendants, Outre-mer et Territoires",
+   "chambre": "assemblee",
+   "legislature": 17
+  },
+  {
+   "identifiant": "PO845514",
+   "libelle": "Gauche Démocrate et Républicaine",
+   "chambre": "assemblee",
+   "legislature": 17
+  },
+  {
+   "identifiant": "PO872880",
+   "libelle": "Union des droites pour la République",
+   "chambre": "assemblee",
+   "legislature": 17
+  },
+  {
+   "identifiant": "PO286005",
+   "libelle": "Les Républicains",
+   "chambre": "senat",
+   "legislature": null
+  }
+ ]
+}

@@ -537,110 +537,110 @@
       "empreinte": "fba8faea785cdc3903e4ad151be9c05b414766918ecc38742cd09dc279268fcf"
     },
     {
-      "id": "T24",
+      "id": "T12",
       "role": "jour",
       "rang": 2,
-      "titre": "Supprimer le contrôle des grands groupes de médias",
+      "titre": "Parkings gratuits dans les hôpitaux publics",
       "lignes": [
-        "L'influence d'un propriétaire de plusieurs médias serait mesurée sur tous leurs supports.",
-        "Au-delà d'un seuil, l'Arcom vérifierait le pluralisme de ses médias, avec des sanctions.",
-        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+        "Se garer à l'hôpital public deviendrait gratuit pour patients, visiteurs et personnel.",
+        "L'État paierait aux hôpitaux ce que ces parkings leur coûtent.",
+        "Aucun contrat avec une société privée ne pourrait être signé ni renouvelé pour les gérer."
       ],
       "tension": "EP",
-      "sens": 1,
-      "commission": "commission des affaires culturelles et de l'éducation",
+      "sens": 0,
+      "commission": "commission des affaires sociales",
       "auteur": {
         "type": "depute",
-        "nom": "Philippe Ballard",
+        "nom": "Thierry Frappé",
         "feminin": false,
         "groupe": "Rassemblement National",
-        "depot": "2026-02-06"
+        "depot": "2025-09-16"
       },
       "vote": {
-        "objet": "amendement",
+        "objet": "article",
         "issue": "rejete",
         "etape": "aucune",
-        "date": "2026-02-12",
+        "date": "2025-10-30",
         "suite": null,
         "rejetDeProcedure": false
       },
       "scrutin": {
         "legislature": 17,
-        "numero": 5384
+        "numero": 3274
       },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/5384",
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3274",
       "raisons": [
         {
           "id": "r1",
           "cote": "pour",
-          "pole": 1,
-          "texte": "Le pluralisme naît des entrepreneurs qui créent et font vivre des médias, pas de la surveillance d'un censeur.",
+          "pole": 0,
+          "texte": "Se soigner est un droit : on ne devrait pas payer pour se garer devant l'hôpital.",
           "depute": {
-            "nom": "Maxime Michelet",
+            "nom": "Thierry Frappé",
             "feminin": false,
-            "groupe": "Union des droites pour la République",
+            "groupe": "Rassemblement National",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
-            "date": "2026-02-12",
-            "extrait": "Face à ce texte, le groupe UDR défend la liberté d'entreprendre et d'investir, qu'il faut encourager et non décourager, comme vous le proposez, car, dans une démocratie libérale, la pluralité des opinions ne repose jamais sur la surveillance d'un censeur étatique mais toujours sur la capacité des entrepreneurs, des investisseurs, des éditeurs, des acteurs du secteur médiatique à créer, développer et faire prospérer des outils et des voix alternatives, particulièrement à l'heure où la linéarité des médias a définitivement volé en éclats."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023",
+            "date": "2025-10-30",
+            "extrait": "Mes chers collègues, la santé n'est pas un marché. Elle est un droit."
           }
         },
         {
           "id": "r2",
           "cote": "pour",
           "pole": "aucun",
-          "texte": "Des critères comme le « pouvoir suggestif » d'un média, fixés puis appliqués par l'Arcom : une usine à gaz.",
+          "texte": "Ces frais de parking sont souvent élevés et ne se justifient pas.",
           "depute": {
-            "nom": "Nicolas Tryzna",
+            "nom": "Olivier Fayssat",
             "feminin": false,
-            "groupe": "Droite Républicaine",
-            "elision": "de"
+            "groupe": "Union des droites pour la République",
+            "elision": "d'"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
-            "date": "2026-02-12",
-            "extrait": "Vous avez alors cherché une solution hybride qui a accouché d'une usine à gaz. Vous prévoyez des critères d'influence fondés sur le pouvoir suggestif, la pénétration et le degré d'actualité, avec cinq facteurs déterminés par l'Arcom, puis vous renvoyez les décisions à cette même Arcom."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023",
+            "date": "2025-10-30",
+            "extrait": "Ces frais de stationnement dans les parkings des hôpitaux publics sont à la fois injustifiés et souvent élevés."
           }
         },
         {
           "id": "r3",
           "cote": "contre",
-          "pole": 0,
-          "texte": "Les grands groupes se sont concentrés depuis la loi de 1986 : la puissance publique doit réagir fortement.",
+          "pole": 1,
+          "texte": "Gérer un parking est un métier : celui de sociétés spécialisées, pas celui de l'hôpital.",
           "depute": {
-            "nom": "Céline Hervieu",
+            "nom": "Nicole Dubré-Chirat",
             "feminin": true,
-            "groupe": "Socialistes et apparentés",
+            "groupe": "Ensemble pour la République",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
-            "date": "2026-02-12",
-            "extrait": "En France, la loi régulant la concentration dans les médias date d'il y a quarante ans. Internet est passé par là, les médias globaux et la concentration capitalistique également. La puissance publique doit réagir par des mesures fortes."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023",
+            "date": "2025-10-30",
+            "extrait": "C'est pourquoi 80 % des hôpitaux – ceux qui disposaient de surfaces foncières disponibles – ont délégué cet aménagement à des sociétés privées, dont c'est le métier et qui possèdent les compétences spécifiques nécessaires."
           }
         },
         {
           "id": "r4",
           "cote": "contre",
           "pole": "aucun",
-          "texte": "Les seuils de 1986 ignorent le numérique et le streaming : il faut mesurer l'influence sur tous les supports.",
+          "texte": "Entretenir et éclairer un parking a un prix, que quelqu'un devra payer.",
           "depute": {
-            "nom": "Béatrice Piron",
+            "nom": "Constance de Pélichy",
             "feminin": true,
-            "groupe": "Horizons & Indépendants",
+            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
-            "date": "2026-02-12",
-            "extrait": "Le cadre anticoncentration de la loi du 30 septembre 1986 est devenu obsolète. Ses seuils monomédias et sa règle dite « deux sur trois » ignorent la révolution numérique, les plateformes de streaming et la convergence des médias. Personne sur ces bancs ne peut le contester. L'idée d'un indicateur plurimédia mesurant l'influence réelle d'un opérateur, tous supports confondus, va dans le sens des recommandations des états généraux de l'information de 2024. Nous saluons cette approche moderne et sérieuse."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023",
+            "date": "2025-10-30",
+            "extrait": "Entretenir, sécuriser, éclairer, rénover un parking a un prix, aujourd'hui assumé par les établissements hospitaliers."
           }
         }
       ],
       "erratum": null,
-      "empreinte": "55be6e139b88783d311e23794410c73a3bd767da439c2a0edd2651ed36dddd62"
+      "empreinte": "0aca5925b0217c8eef7baf766cbbb0b8f65126f282c72ca5c7d669001405e4a7"
     },
     {
       "id": "T06",
@@ -1061,115 +1061,9 @@
       "empreinte": "f52eb36677c4039238abfe4cb2d21616d41aa9fa05771ce07da3cf53448dc48c"
     },
     {
-      "id": "T10",
-      "role": "jour",
-      "rang": 7,
-      "titre": "Supprimer le gel des retraites et des aides en 2026",
-      "lignes": [
-        "En 2026, ni les retraites ni les aides sociales ne suivraient la hausse des prix.",
-        "Ce gel ferait économiser environ 3,6 milliards d'euros.",
-        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
-      ],
-      "tension": "SR",
-      "sens": 0,
-      "commission": "commission des affaires sociales",
-      "auteur": {
-        "type": "depute",
-        "nom": "Sandrine Runel",
-        "feminin": true,
-        "groupe": "Socialistes et apparentés",
-        "depot": "2025-10-30"
-      },
-      "vote": {
-        "objet": "amendement",
-        "issue": "adopte",
-        "etape": "navette",
-        "date": "2025-11-12",
-        "suite": null,
-        "rejetDeProcedure": false
-      },
-      "scrutin": {
-        "legislature": 17,
-        "numero": 3685
-      },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3685",
-      "raisons": [
-        {
-          "id": "r1",
-          "cote": "pour",
-          "pole": 0,
-          "texte": "L'effort doit venir de ceux qui le peuvent, pas des retraités qui n'en peuvent plus.",
-          "depute": {
-            "nom": "Boris Vallaud",
-            "feminin": false,
-            "groupe": "Socialistes et apparentés",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N046",
-            "date": "2025-11-12",
-            "extrait": "La justice, c'est de faire participer plus et mieux ceux qui le peuvent à la solidarité nationale et ne pas tondre celles et ceux qui n'en peuvent déjà plus."
-          }
-        },
-        {
-          "id": "r2",
-          "cote": "pour",
-          "pole": 1,
-          "texte": "Pour économiser, mieux vaut s'attaquer à la fraude et à l'assistanat qu'aux pensions.",
-          "depute": {
-            "nom": "Justine Gruet",
-            "feminin": true,
-            "groupe": "Droite Républicaine",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N046",
-            "date": "2025-11-12",
-            "extrait": "Nous pensons que la recherche d'économies doit passer par la lutte contre l'assistanat et la fraude, pour mieux valoriser le travail."
-          }
-        },
-        {
-          "id": "r3",
-          "cote": "contre",
-          "pole": 1,
-          "texte": "Augmenter les pensions sans le financer, c'est faire payer ceux qui travaillent.",
-          "depute": {
-            "nom": "Guillaume Kasbarian",
-            "feminin": false,
-            "groupe": "Ensemble pour la République",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N046",
-            "date": "2025-11-12",
-            "extrait": "Ce sont les actifs, ce sont les travailleurs qui financeront votre folie dépensière !"
-          }
-        },
-        {
-          "id": "r4",
-          "cote": "contre",
-          "pole": 0,
-          "texte": "Mieux vaut augmenter seulement les petites retraites que toutes les pensions.",
-          "depute": {
-            "nom": "Philippe Vigier",
-            "feminin": false,
-            "groupe": "Les Démocrates",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N046",
-            "date": "2025-11-12",
-            "extrait": "Voilà pourquoi nous proposons tout simplement de revaloriser les petites retraites, celles des gens ordinaires que nous rencontrons dans nos circonscriptions."
-          }
-        }
-      ],
-      "erratum": null,
-      "empreinte": "ede848e282b3609f0fbf4f5f9fb830888fb733902a0069011c277a03c6933d23"
-    },
-    {
       "id": "T11",
       "role": "jour",
-      "rang": 8,
+      "rang": 7,
       "titre": "Supprimer la rétention des terroristes après leur peine",
       "lignes": [
         "Un condamné pour terrorisme jugé encore dangereux pourrait rester enfermé après sa peine.",
@@ -1270,113 +1164,219 @@
         }
       ],
       "erratum": null,
-      "empreinte": "8c122bff17080b5d6d97d85be3f5218ae052a199b7723b1c9982804e83d0e830"
+      "empreinte": "a6e84c510c9578267c8d7af14383c5f1717361c20e648db6255f793aab2fda1b"
     },
     {
-      "id": "T12",
+      "id": "T10",
       "role": "jour",
-      "rang": 9,
-      "titre": "Parkings gratuits dans les hôpitaux publics",
+      "rang": 8,
+      "titre": "Supprimer le gel des retraites et des aides en 2026",
       "lignes": [
-        "Se garer à l'hôpital public deviendrait gratuit pour patients, visiteurs et personnel.",
-        "L'État paierait aux hôpitaux ce que ces parkings leur coûtent.",
-        "Aucun contrat avec une société privée ne pourrait être signé ni renouvelé pour les gérer."
+        "En 2026, ni les retraites ni les aides sociales ne suivraient la hausse des prix.",
+        "Ce gel ferait économiser environ 3,6 milliards d'euros.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
       ],
-      "tension": "EP",
+      "tension": "SR",
       "sens": 0,
       "commission": "commission des affaires sociales",
       "auteur": {
         "type": "depute",
-        "nom": "Thierry Frappé",
-        "feminin": false,
-        "groupe": "Rassemblement National",
-        "depot": "2025-09-16"
+        "nom": "Sandrine Runel",
+        "feminin": true,
+        "groupe": "Socialistes et apparentés",
+        "depot": "2025-10-30"
       },
       "vote": {
-        "objet": "article",
-        "issue": "rejete",
-        "etape": "aucune",
-        "date": "2025-10-30",
+        "objet": "amendement",
+        "issue": "adopte",
+        "etape": "navette",
+        "date": "2025-11-12",
         "suite": null,
         "rejetDeProcedure": false
       },
       "scrutin": {
         "legislature": 17,
-        "numero": 3274
+        "numero": 3685
       },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3274",
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3685",
       "raisons": [
         {
           "id": "r1",
           "cote": "pour",
           "pole": 0,
-          "texte": "Se soigner est un droit : on ne devrait pas payer pour se garer devant l'hôpital.",
+          "texte": "L'effort doit venir de ceux qui le peuvent, pas des retraités qui n'en peuvent plus.",
           "depute": {
-            "nom": "Thierry Frappé",
+            "nom": "Boris Vallaud",
             "feminin": false,
-            "groupe": "Rassemblement National",
+            "groupe": "Socialistes et apparentés",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023",
-            "date": "2025-10-30",
-            "extrait": "Mes chers collègues, la santé n'est pas un marché. Elle est un droit."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N046",
+            "date": "2025-11-12",
+            "extrait": "La justice, c'est de faire participer plus et mieux ceux qui le peuvent à la solidarité nationale et ne pas tondre celles et ceux qui n'en peuvent déjà plus."
           }
         },
         {
           "id": "r2",
           "cote": "pour",
-          "pole": "aucun",
-          "texte": "Ces frais de parking sont souvent élevés et ne se justifient pas.",
+          "pole": 1,
+          "texte": "Pour économiser, mieux vaut s'attaquer à la fraude et à l'assistanat qu'aux pensions.",
           "depute": {
-            "nom": "Olivier Fayssat",
-            "feminin": false,
-            "groupe": "Union des droites pour la République",
-            "elision": "d'"
+            "nom": "Justine Gruet",
+            "feminin": true,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023",
-            "date": "2025-10-30",
-            "extrait": "Ces frais de stationnement dans les parkings des hôpitaux publics sont à la fois injustifiés et souvent élevés."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N046",
+            "date": "2025-11-12",
+            "extrait": "Nous pensons que la recherche d'économies doit passer par la lutte contre l'assistanat et la fraude, pour mieux valoriser le travail."
           }
         },
         {
           "id": "r3",
           "cote": "contre",
           "pole": 1,
-          "texte": "Gérer un parking est un métier : celui de sociétés spécialisées, pas celui de l'hôpital.",
+          "texte": "Augmenter les pensions sans le financer, c'est faire payer ceux qui travaillent.",
           "depute": {
-            "nom": "Nicole Dubré-Chirat",
-            "feminin": true,
+            "nom": "Guillaume Kasbarian",
+            "feminin": false,
             "groupe": "Ensemble pour la République",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023",
-            "date": "2025-10-30",
-            "extrait": "C'est pourquoi 80 % des hôpitaux – ceux qui disposaient de surfaces foncières disponibles – ont délégué cet aménagement à des sociétés privées, dont c'est le métier et qui possèdent les compétences spécifiques nécessaires."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N046",
+            "date": "2025-11-12",
+            "extrait": "Ce sont les actifs, ce sont les travailleurs qui financeront votre folie dépensière !"
           }
         },
         {
           "id": "r4",
           "cote": "contre",
-          "pole": "aucun",
-          "texte": "Entretenir et éclairer un parking a un prix, que quelqu'un devra payer.",
+          "pole": 0,
+          "texte": "Mieux vaut augmenter seulement les petites retraites que toutes les pensions.",
           "depute": {
-            "nom": "Constance de Pélichy",
+            "nom": "Philippe Vigier",
+            "feminin": false,
+            "groupe": "Les Démocrates",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N046",
+            "date": "2025-11-12",
+            "extrait": "Voilà pourquoi nous proposons tout simplement de revaloriser les petites retraites, celles des gens ordinaires que nous rencontrons dans nos circonscriptions."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "64e9752c3d4d8fc78f9872d005e140d9197f615541af8237ee4da59e8042b258"
+    },
+    {
+      "id": "T24",
+      "role": "jour",
+      "rang": 9,
+      "titre": "Supprimer le contrôle des grands groupes de médias",
+      "lignes": [
+        "Les plafonds de 1986 par média feraient place à un seuil d'influence tous supports.",
+        "Un propriétaire qui le dépasse serait contrôlé par l'Arcom, qui pourrait le sanctionner.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "EP",
+      "sens": 1,
+      "commission": "commission des affaires culturelles et de l'éducation",
+      "auteur": {
+        "type": "depute",
+        "nom": "Philippe Ballard",
+        "feminin": false,
+        "groupe": "Rassemblement National",
+        "depot": "2026-02-06"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-02-12",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 5384
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/5384",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Le pluralisme naît des entrepreneurs qui créent et font vivre des médias, pas de la surveillance d'un censeur.",
+          "depute": {
+            "nom": "Maxime Michelet",
+            "feminin": false,
+            "groupe": "Union des droites pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
+            "date": "2026-02-12",
+            "extrait": "Face à ce texte, le groupe UDR défend la liberté d'entreprendre et d'investir, qu'il faut encourager et non décourager, comme vous le proposez, car, dans une démocratie libérale, la pluralité des opinions ne repose jamais sur la surveillance d'un censeur étatique mais toujours sur la capacité des entrepreneurs, des investisseurs, des éditeurs, des acteurs du secteur médiatique à créer, développer et faire prospérer des outils et des voix alternatives, particulièrement à l'heure où la linéarité des médias a définitivement volé en éclats."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Certains médias n'existent encore que parce que leurs actionnaires ont accepté d'y remettre des fonds.",
+          "depute": {
+            "nom": "Nicolas Tryzna",
+            "feminin": false,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
+            "date": "2026-02-12",
+            "extrait": "Ce qui compte, ce n'est pas qui possède un média, mais qui y travaille. Les journalistes, les sociétés de rédaction doivent être protégés et disposer de garanties concrètes. Ayez l'honnêteté d'avouer que, si certains médias existent encore, c'est parce que leurs actionnaires ont accepté d'y remettre des fonds : Le Point, par exemple, n'existerait pas sans l'action de François Pinault, ni Le Monde sans Xavier Niel."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "La loi a quarante ans, la concentration a grandi depuis : la puissance publique doit réagir fortement.",
+          "depute": {
+            "nom": "Céline Hervieu",
+            "feminin": true,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
+            "date": "2026-02-12",
+            "extrait": "En France, la loi régulant la concentration dans les médias date d'il y a quarante ans. Internet est passé par là, les médias globaux et la concentration capitalistique également. La puissance publique doit réagir par des mesures fortes."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Posséder un journal ou une chaîne ne dit plus l'influence : il faut regarder tous les canaux d'un groupe.",
+          "depute": {
+            "nom": "Nicole Sanquer",
             "feminin": true,
             "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N023",
-            "date": "2025-10-30",
-            "extrait": "Entretenir, sécuriser, éclairer, rénover un parking a un prix, aujourd'hui assumé par les établissements hospitaliers."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
+            "date": "2026-02-12",
+            "extrait": "Autrement dit, il n'est aujourd'hui plus pertinent de mesurer la capacité d'influence à la possession d'un journal ou d'une chaîne. Il faut considérer la maîtrise, par certains acteurs, d'écosystèmes entiers de diffusion."
           }
         }
       ],
       "erratum": null,
-      "empreinte": "558399a79dc89fe6b992c9a4b18ec7de873b5cea1573400eb01e2d95274954be"
+      "empreinte": "8da25015cb4db7c001c2e35f1293951ce9595284d0b84013bccacd49be1ab590"
     },
     {
       "id": "T14",
@@ -2020,8 +2020,8 @@
       "rang": 16,
       "titre": "Supprimer le séjour protégé des victimes étrangères",
       "lignes": [
-        "Un étranger qui porte plainte pour violences sexuelles ne pourrait plus être renvoyé.",
-        "Il obtiendrait plus facilement un titre de séjour, parfois même sans plainte.",
+        "Un étranger ne pourrait être renvoyé tant que dure sa plainte pour violences sexuelles.",
+        "Il obtiendrait plus facilement un titre de séjour, dans certains cas sans plainte.",
         "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
       ],
       "tension": "SO",
@@ -2118,7 +2118,219 @@
         }
       ],
       "erratum": null,
-      "empreinte": "109d276c0a6b47cc9ca9a248c32e4c8c35f12817c6c784b6521923a2c557ce5d"
+      "empreinte": "e290c87b653314c96a6b61134d20d04756fcfbc577ff92f2e88b5ab8039bfe18"
+    },
+    {
+      "id": "T05",
+      "role": "jour",
+      "rang": 17,
+      "titre": "Heures supplémentaires sans impôt, sans plafond",
+      "lignes": [
+        "Les heures supplémentaires échappent à l'impôt sur le revenu jusqu'à 7 500 euros par an.",
+        "Ce plafond serait supprimé : au-delà, elles resteraient aussi sans impôt.",
+        "La mesure vaudrait pour les heures supplémentaires et les heures complémentaires."
+      ],
+      "tension": "EM",
+      "sens": 1,
+      "commission": "commission des finances",
+      "auteur": {
+        "type": "depute",
+        "nom": "Gabriel Attal",
+        "feminin": false,
+        "groupe": "Ensemble pour la République",
+        "depot": "2026-10-10"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-10-15",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 8750
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/8750",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Une heure en plus doit rapporter autant, qu'elle soit la première ou la dernière de l'année.",
+          "depute": {
+            "nom": "Olivia Grégoire",
+            "feminin": true,
+            "groupe": "Ensemble pour la République",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N024",
+            "date": "2026-10-15",
+            "extrait": "Une heure supplémentaire travaillée doit rapporter la même chose au salarié, qu'elle soit la première ou la dernière de l'année."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Le pays ne produit pas assez de richesses : il faut encourager ceux qui travaillent plus.",
+          "depute": {
+            "nom": "Philippe Juvin",
+            "feminin": false,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N024",
+            "date": "2026-10-15",
+            "extrait": "Les difficultés budgétaires de la France viennent en partie du fait que nous ne produisons pas suffisamment de richesses, et l'une des pistes pour y parvenir est effectivement d'encourager le travail."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Le vrai problème, c'est qu'un salarié à temps plein ne gagne pas de quoi vivre.",
+          "depute": {
+            "nom": "Mickaël Bouloux",
+            "feminin": false,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N024",
+            "date": "2026-10-15",
+            "extrait": "Quand vous demanderez-vous pourquoi un salarié qui travaille à temps plein ne gagne pas assez pour vivre dignement ?"
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "L'impôt doit porter sur tous les revenus, pour partager entre ceux qui ont beaucoup et peu.",
+          "depute": {
+            "nom": "Nicolas Bonnet",
+            "feminin": false,
+            "groupe": "Écologiste et Social",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N024",
+            "date": "2026-10-15",
+            "extrait": "Pourquoi l'impôt sur le revenu, qui doit permettre de partager les richesses entre ceux qui ont beaucoup et ceux qui ont peu, et de financer les services publics, ne devrait-il pas être calculé sur la base de tous les revenus ?"
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "3aff5bf18e32de484638229af65a3b8d7877c003560e39bfe4e189582c3aaa35"
+    },
+    {
+      "id": "T27",
+      "role": "jour",
+      "rang": 18,
+      "titre": "Supprimer le renouvellement automatique des titres de séjour",
+      "lignes": [
+        "Un titre de séjour de longue durée se renouvelle sur demande, preuves à l'appui.",
+        "Le renouvellement deviendrait automatique pour les cartes pluriannuelles et de résident.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "SO",
+      "sens": 0,
+      "commission": "commission des lois",
+      "auteur": {
+        "type": "depute",
+        "nom": "Éric Pauget",
+        "feminin": false,
+        "groupe": "Droite Républicaine",
+        "depot": "2025-12-03"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2025-12-11",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 4746
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/4746",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Le pays demande une immigration beaucoup plus contrôlée : ce texte va à rebours.",
+          "depute": {
+            "nom": "Jonathan Gery",
+            "feminin": false,
+            "groupe": "Rassemblement National",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
+            "date": "2025-12-11",
+            "extrait": "Cette proposition de loi va à rebours de l'aspiration des Français, qui souhaitent que l'immigration soit beaucoup plus contrôlée et réellement maîtrisée."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Mieux vaudrait simplifier et numériser la procédure, avec un guichet pour les cas simples.",
+          "depute": {
+            "nom": "Caroline Yadan",
+            "feminin": true,
+            "groupe": "Ensemble pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
+            "date": "2025-12-11",
+            "extrait": "On pourrait imaginer de simplifier davantage la procédure pour les cartes de résident de dix ans, de la numériser, ou encore de créer un guichet dédié pour traiter plus rapidement les dossiers les moins complexes."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Ceux qui respectent les lois font tourner nos entreprises et nos hôpitaux : cessons d'en faire des suspects.",
+          "depute": {
+            "nom": "Stéphane Lenormand",
+            "feminin": false,
+            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
+            "date": "2025-12-11",
+            "extrait": "Mais arrêtons de criminaliser ceux qui respectent les lois et font tourner nos entreprises, nos hôpitaux, nos services publics."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Les tribunaux administratifs sont engorgés, les préfectures manquent d'agents, et cela coûte cher.",
+          "depute": {
+            "nom": "Colette Capdevielle",
+            "feminin": true,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
+            "date": "2025-12-11",
+            "extrait": "les tribunaux administratifs font face à une embolie. La situation devient insupportable – les fonctionnaires de préfecture sont en nombre insuffisant, il faut recruter des vacataires, les délais s'allongent – et le coût pour nos finances publiques est énorme."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "3994e06d36ded20b58e41845ad0bbcbda0aec877b8f1808be4e1170b3b582ea8"
     },
     {
       "id": "T15",
@@ -2336,10 +2548,10 @@
       "id": "T25",
       "role": "reserve",
       "rang": 3,
-      "titre": "Supprimer la baisse du chômage des ruptures conventionnelles",
+      "titre": "Supprimer le chômage raccourci après rupture conventionnelle",
       "lignes": [
         "Une rupture conventionnelle ouvrait les mêmes droits au chômage qu'un licenciement.",
-        "Le chômage serait plus court : trois mois de moins avant 55 ans, six et demi après 57 ans.",
+        "Ils dureraient jusqu'à trois mois de moins avant 55 ans, et six mois et demi dès 57 ans.",
         "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
       ],
       "tension": "SR",
@@ -2404,7 +2616,7 @@
           "id": "r3",
           "cote": "contre",
           "pole": 1,
-          "texte": "Qui négocie librement son départ ne devrait pas être indemnisé comme qui subit la perte de son emploi.",
+          "texte": "Une rupture choisie librement ne peut pas être traitée exactement comme un licenciement subi.",
           "depute": {
             "nom": "Nathalie Colin-Oesterlé",
             "feminin": true,
@@ -2414,14 +2626,14 @@
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246",
             "date": "2026-05-26",
-            "extrait": "En matière d'assurance chômage, quitter son emploi d'un commun accord avec son employeur ouvre aujourd'hui exactement les mêmes droits qu'un licenciement contraint. Celui qui négocie librement son départ est indemnisé dans les mêmes conditions que celui qui subit la perte de son emploi."
+            "extrait": "Mais une rupture choisie, consentie librement et en connaissance de cause, ne peut être traitée exactement comme un licenciement subi."
           }
         },
         {
           "id": "r4",
           "cote": "contre",
-          "pole": 0,
-          "texte": "Ces ruptures ont coûté 9,4 milliards en 2024 : les limiter, c'est faire durer notre modèle social.",
+          "pole": "aucun",
+          "texte": "Ces ruptures ont coûté 9,4 milliards en 2024 : freiner cette dépense, c'est faire durer notre modèle social.",
           "depute": {
             "nom": "Nicolas Turquois",
             "feminin": false,
@@ -2436,7 +2648,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "559ba7d6576c5fd43654c5677a04767586c72f30a1354ee329eb669373758fcb"
+      "empreinte": "947a2a4cf349b583429c502d8dc3a8143d445e3c315b303de3fb57e41d6208c6"
     }
   ]
 }

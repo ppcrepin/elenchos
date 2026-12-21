@@ -147,10 +147,18 @@ test('P-35 : aucun lien d’invitation sans l’accord de l’invitant (version 
      VALUES ($1, 'invite', $2, $3, $4, now() + interval '7 days')`,
     [randomUUID(), randomBytes(32).toString('hex'), m.a.id, m.a.membres.get(m.marie.id)])),
   (e) => (e as { code?: string }).code === '23514');
-  // Un lien de créateur n'a ni cercle ni invitant : seul le porteur le fabrique (module « proprietaire »).
-  await assert.rejects(commeJoueur(base, m.marie.id, (c) => c.query(
-    "INSERT INTO invitation (id, sorte, empreinte_jeton, expire_le) VALUES ($1, 'createur', $2, now() + interval '7 days')",
-    [randomUUID(), randomBytes(32).toString('hex')])), (e) => (e as { code?: string }).code === '42501');
+  // Un lien de créateur n'a ni cercle ni invitant. Le porteur le fabrique (module « proprietaire »), et le jeu aussi,
+  // pour « Créer mon cercle » (migration 0011) : jamais lié ni désigné à sa naissance, sans score, 7 jours au plus.
+  const lienDeCreateur = (expire: string, colonnes: string[] = [], valeurs: unknown[] = []) => commeJoueur(base, m.marie.id, (c) => c.query(
+    `INSERT INTO invitation (id, sorte, empreinte_jeton, expire_le${colonnes.map((x) => `, ${x}`).join('')})
+     VALUES ($1, 'createur', $2, ${expire}${valeurs.map((_, i) => `, $${i + 3}`).join('')})`,
+    [randomUUID(), randomBytes(32).toString('hex'), ...valeurs]));
+  const refusParLaRegle = (e: unknown) => (e as { code?: string }).code === '42501';
+  await assert.rejects(lienDeCreateur("instant_du_jeu() + interval '7 days 1 second'"), refusParLaRegle);
+  await assert.rejects(lienDeCreateur("instant_du_jeu() + interval '7 days'", ['score_entree'], [0]), refusParLaRegle);
+  await assert.rejects(lienDeCreateur("instant_du_jeu() + interval '7 days'", ['lie_le', 'invite_joueur_id'], [new Date(), m.marie.id]), refusParLaRegle);
+  await assert.rejects(lienDeCreateur("instant_du_jeu() + interval '7 days'", ['cercle_id'], [m.a.id]), (e) => (e as { code?: string }).code === '23514');
+  await lienDeCreateur("instant_du_jeu() + interval '7 days'");
   await base.module('proprietaire').query(
     "INSERT INTO invitation (id, sorte, empreinte_jeton, expire_le) VALUES ($1, 'createur', $2, now() + interval '7 days')",
     [randomUUID(), randomBytes(32).toString('hex')]);

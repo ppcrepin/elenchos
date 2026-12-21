@@ -1,15 +1,15 @@
 # À traiter (orchestrateur)
 
-*Vidé le 20 décembre 2026 par la quatrième passe de Contenu : le recoupement n° 3, la fidélité n° 3, l'annotation et le relevé de la vague 3 et le blocage C21 du serveur sont traités (détail dans `ETAT.md`, section « quatrième agent »). Reste ici ce qui attend quelqu'un d'autre que Contenu.*
+*Mis à jour le 21 décembre 2026 par la cinquième passe de Contenu : la fidélité n° 4, l'annotation et le relevé de la vague 4 sont traités (détail dans `ETAT.md`, section « cinquième agent », et `vague-4/ecarts-tranches.md`). Reste ici ce qui attend quelqu'un d'autre que Contenu.*
 
-## Vérifications de la vague 4 (paquets dans `vague-4/`)
+## Avant le scellement du lot de lancement
 
-- **Fidélité n° 4** (brief hors du dépôt) : T24 (scrutin 5384), T25 (6900, en réserve) et T26 (8641), en entier ; les corrections de T15 (lignes 1 et 3, r1) et de T19 (ligne 1, r3), reprises du rapport n° 3 ; les notes « Suite » de T10 et T16 (sort final vérifié sur les textes adoptés).
-- **Annotation à l'aveugle** : `vague-4/annotation/` (5 textes, 14 raisons ; la clé `cle.json` ne va pas à l'annotateur).
-- **Relevé des votes** : `vague-4/releve/` (5384, 8641, 6900).
-- **Recoupement n° 4** : les nouveaux candidats 5384, 6900, 8641 (liste de la table : `vague-4/recoupement/liste.md`).
+- **Annotation à l'aveugle n° 5** : `vague-5/annotation/` (6 textes, dont T19 et T13 en troisième lecture, texte seul, et T27, neuve ; 9 raisons ; la clé `cle.json` ne va pas à l'annotateur). **Le paquet A d'abord, le paquet B ensuite** : les fiches du paquet B impriment la tension de deux des textes du paquet A.
+- **Fidélité, une raison** (brief hors du dépôt) : T24 r2, neuve (Nicolas Tryzna, paragraphe 4016298 du compte rendu CRSANR5L17S2026O1N148, scrutin 5384), écrite par Contenu pour tenir A.7 point 6 après l'annotation de la vague 4. Les autres textes changés (T24 lignes 1 et 2, r3, r4 ; T25 titre, ligne 2, r3, r4 ; T26 lignes 1 et 2) sont repris mot pour mot du rapport n° 4.
+- **T05 remise au lot au jour 17** (s'ouvre le 7 janvier ; fiche inchangée depuis la fidélité n° 2, l'annotation et le recoupement) : rien à revérifier sur la fiche ; à ratifier avec D-074 point 5, car elle n'entre que par « quatre textes par loi de budget » (B3, arbitrage de l'équipe). Si le porteur renverse B3, la case du jour 17 redevient « à remplacer ».
+- **T27, neuve (jour 18, s'ouvre le 8 janvier)** : fidélité de toute la fiche (lignes tirées du texte de la commission n° 2199 ; quatre raisons) ; relevé indépendant des votes (`vague-5/releve/`) ; recoupement avec les essais (`vague-5/recoupement/liste.md`, candidat nouveau depuis le recoupement n° 3 : **4746**). Sans ces retours, elle sort du lot scellé (`ETAT.md`, étape 6).
+- **T24 s'ouvre le 30 décembre 2026 à 18h** (jour 9), T13 le 1er janvier (jour 11), T26 le 6 janvier (jour 16) : les retours ci-dessus doivent arriver avant.
 
 ## Pour Back-end
 
-- **C5** : libellés de commission en entier (arbitrage d) : T06, T20, T26 et deux libellés de la liste fermée dépassent 80 caractères.
-- **Contrôle du dépôt** : le faux positif « plausible » est réglé dans `jeu/outils/controle.ts` (arbre de travail, à commiter avec le reste).
+- Le mode « lot de lancement » (`lot.lancement`, FORMAT.md partie 2) est lu et essayé par Contenu sur une copie du lot : avec lui et les 10 confirmations (lot de 17 jours), le lot passe (`ETAT.md`, étape 5). Rien d'autre à demander.

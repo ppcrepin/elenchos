@@ -201,7 +201,7 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
     try {
       await attendreEcran(o.page, 'aujourdhui');
       await o.page.getByRole('button', { name: 'Le Cercle' }).click();
-      await o.page.locator('section[data-ecran="cercle"] h1', { hasText: 'La connexion a marché' }).waitFor();
+      await o.page.locator('section[data-ecran="cercle"] h1', { hasText: 'Bientôt ici' }).waitFor();
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();

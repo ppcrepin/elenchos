@@ -3,8 +3,8 @@
 // - `GET /` : la page publique, N1 dans sa variante web ;
 // - `GET /confidentialite` : « Qui, durée, droits » (N6), la politique de confidentialité que lit Apple, avec les mêmes
 //   blancs que `GET /api/droits` (RESPONSABLE, RESPONSABLE_PRENOM, RESPONSABLE_CONTACT) ;
-// - `GET /invitation` : la page d'invitation quand l'application n'est pas là (2.2). Sur un iPhone, les trois gestes de
-//   TestFlight ; ailleurs, N2. Ses balises d'aperçu sont fixes, sans pseudo (1.1). Son script (pages/invitation.js) ne
+// - `GET /invitation` : la page d'invitation quand l'application n'est pas là (2.2). Sur un iPhone, les trois gestes
+//   (installer Elenchos depuis l'App Store, revenir à la conversation, toucher de nouveau le lien) ; ailleurs, N2. Ses balises d'aperçu sont fixes, sans pseudo (1.1). Son script (pages/invitation.js) ne
 //   lit jamais le jeton (ce qui suit « # ») et n'envoie que `POST /api/compteur { sorte }`. Quand l'application est là,
 //   iOS l'ouvre à la place de cette page (le fichier d'association, association.ts, travail 2-11) ;
 // - leurs fichiers : la feuille de style et le script (pages/), trois polices de l'application (public/polices/) et leurs
@@ -16,6 +16,11 @@
 // Les règles, tenues par serveur.ts et ci-dessous : aucun cookie ; `Referrer-Policy: no-referrer` ; une règle de
 // chargement stricte (rien d'ailleurs, P-09 : ni script, ni police, ni image ; le script et l'échange avec le serveur, pour
 // la page d'invitation seulement) ; `X-Robots-Tag: noindex` ; rien ne se lit après « ? » (P-08).
+// Sortie sur l'App Store (D-075, 21 décembre 2026) : plus aucune étape TestFlight. Le bouton « Installer Elenchos » mène
+// à la page d'Elenchos dans l'App Store, réglage LIEN_APP_STORE (facultatif : il n'existe qu'une fois l'application
+// publiée) ; sans lui, pas de bouton, et la phrase de repli `sansApplication.chercher` si les mots l'ont (sinon le geste
+// 1 tel quel). Avec lui, la balise `apple-itunes-app` (le bandeau de Safari) sur `/` et `/invitation`. Sur `/`, une ligne
+// de contact, `publique.contact` avec `{contact}` (RESPONSABLE_CONTACT), si les mots l'ont.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -28,14 +33,11 @@ import { DOSSIER_PAGES } from './preparation.ts';
 /** Le dossier de l'interface embarquée : les mots (textes/pages.js) et les polices. */
 export const DOSSIER_PUBLIC = join(import.meta.dirname, '..', '..', 'public');
 
-/** TestFlight dans l'App Store (l'application d'Apple pour les versions de test ; son numéro : à vérifier sur un iPhone,
- *  au premier passage, comme les autres chemins d'Apple). Une navigation, pas un chargement : la règle de chargement de
- *  la page ne la concerne pas. */
-export const TESTFLIGHT_DANS_L_APP_STORE = 'https://apps.apple.com/app/testflight/id899247664';
-
-/** Le lien public du test dans TestFlight, que donne App Store Connect une fois la relecture d'Apple passée : le
- *  réglage LIEN_TESTFLIGHT, saisi par le porteur chez l'hébergeur. */
-const FORME_LIEN_TESTFLIGHT = /^https:\/\/testflight\.apple\.com\/join\/[A-Za-z0-9]{8,12}$/;
+/** La page d'Elenchos dans l'App Store, que donne App Store Connect une fois l'application publiée : le réglage
+ *  LIEN_APP_STORE, saisi par le porteur chez l'hébergeur, de la forme `https://apps.apple.com/app/id<numéro>` (avec ou
+ *  sans le pays et le nom, comme Apple les écrit : `https://apps.apple.com/fr/app/elenchos/id<numéro>`). Une
+ *  navigation, pas un chargement : la règle de chargement de la page ne la concerne pas. */
+const FORME_LIEN_APP_STORE = /^https:\/\/apps\.apple\.com\/(?:[a-z]{2}\/)?app\/(?:[a-z0-9-]{1,60}\/)?id([0-9]{6,12})$/;
 
 /** Les règles de chargement : rien d'ailleurs. Le script et l'échange avec le serveur, pour la page d'invitation seule. */
 export const CSP_PAGE = [
@@ -53,24 +55,31 @@ export const CORPS_INDISPONIBLE = 'Service indisponible.\n';
 /** Les blancs de N6 tant qu'ils ne sont pas réglés, en local seulement (comme la carte de consentement, accord.ts). */
 const BLANCS_LOCAUX = { responsable: '[Prénom Nom]', prenom: '[Prénom]', contact: '[adresse e-mail]' } as const;
 
-export type ReglagesPages = { readonly lienTestflight: string | null; readonly manquants: readonly string[] };
+/** Le lien de l'App Store et le numéro d'Elenchos qu'il porte (pour la balise `apple-itunes-app`). */
+export type LienAppStore = { readonly adresse: string; readonly id: string };
+export type ReglagesPages = { readonly lienAppStore: LienAppStore | null; readonly manquants: readonly string[] };
 
-/** Le réglage des pages : LIEN_TESTFLIGHT, facultatif (il n'existe qu'après la relecture d'Apple) ; absent ou illisible,
- *  il est signalé par son NOM, et le bouton « Installer Elenchos » n'apparaît pas. */
+/** Le réglage des pages : LIEN_APP_STORE, facultatif (il n'existe qu'une fois l'application publiée) ; absent ou
+ *  illisible, il est signalé par son NOM, et le bouton « Installer Elenchos » n'apparaît pas. LIEN_TESTFLIGHT n'est
+ *  plus lu (D-075). */
 export function lireReglagesPages(env: NodeJS.ProcessEnv): ReglagesPages {
-  const v = env.LIEN_TESTFLIGHT?.trim() ?? '';
-  return v !== '' && FORME_LIEN_TESTFLIGHT.test(v) ? { lienTestflight: v, manquants: [] } : { lienTestflight: null, manquants: ['LIEN_TESTFLIGHT'] };
+  const v = env.LIEN_APP_STORE?.trim() ?? '';
+  const id = FORME_LIEN_APP_STORE.exec(v)?.[1];
+  return id !== undefined ? { lienAppStore: { adresse: v, id }, manquants: [] } : { lienAppStore: null, manquants: ['LIEN_APP_STORE'] };
 }
 
 // --- Les mots (public/textes/pages.js) -------------------------------------------------------------------------------
 
 type Section = { readonly titre: string; readonly lignes: readonly string[] };
 export type MotsDesPages = {
-  readonly publique: { readonly titre: string; readonly texte: string; readonly invitation: string; readonly droits: string };
+  /** `contact` : facultatif, avec `{contact}` (RESPONSABLE_CONTACT). */
+  readonly publique: { readonly titre: string; readonly texte: string; readonly invitation: string; readonly droits: string; readonly contact?: string };
   readonly horsIphone: { readonly titre: string; readonly ouvrir: string; readonly sinon: string };
   readonly sansApplication: {
     readonly titre: string; readonly testflight: string; readonly boutonTestflight: string; readonly elenchos: string;
     readonly boutonElenchos: string; readonly revenir: string;
+    /** Facultatif : le geste 1 sans LIEN_APP_STORE (« cherche Elenchos dans l'App Store »), sans bouton. */
+    readonly chercher?: string;
   };
   readonly apercu: { readonly titre: string; readonly description: string };
   /** N6 : `REGLAGES.n6` (public/textes/reglages.js). */
@@ -88,7 +97,10 @@ export async function lireLesMots(): Promise<MotsDesPages> {
   const textes = (o: unknown, cles: readonly string[]): boolean =>
     typeof o === 'object' && o !== null && cles.every((k) => typeof (o as Record<string, unknown>)[k] === 'string');
   const liste = (l: unknown): boolean => Array.isArray(l) && l.length > 0 && l.every((x) => typeof x === 'string');
-  if (!p || !textes(p.publique, ['titre', 'texte', 'invitation', 'droits']) || !textes(p.horsIphone, ['titre', 'ouvrir', 'sinon'])
+  const facultatifs = (o: unknown, cles: readonly string[]): boolean =>
+    typeof o === 'object' && o !== null && cles.every((k) => (o as Record<string, unknown>)[k] === undefined || typeof (o as Record<string, unknown>)[k] === 'string');
+  if (!p || !textes(p.publique, ['titre', 'texte', 'invitation', 'droits']) || !facultatifs(p.publique, ['contact'])
+    || !facultatifs(p.sansApplication, ['chercher']) || !textes(p.horsIphone, ['titre', 'ouvrir', 'sinon'])
     || !textes(p.sansApplication, ['titre', 'testflight', 'boutonTestflight', 'elenchos', 'boutonElenchos', 'revenir'])
     || !textes(p.apercu, ['titre', 'description']) || !n6 || !textes(n6, ['titre', 'miseEnFormeUX']) || !liste(n6.enBref)
     || !Array.isArray(n6.sections) || n6.sections.length === 0 || !n6.sections.every((s) => textes(s, ['titre']) && liste(s.lignes))) {
@@ -118,10 +130,10 @@ export function remplir(gabarit: string, valeurs: Readonly<Record<string, string
   }).join('');
 }
 
-function document(o: { titre: string; corps: string; script?: boolean; apercu?: { titre: string; description: string } }): Buffer {
-  const apercu = o.apercu
+function document(o: { titre: string; corps: string; script?: boolean; apercu?: { titre: string; description: string }; appStore?: LienAppStore | null }): Buffer {
+  const apercu = (o.apercu
     ? `\n<meta property="og:type" content="website">\n<meta property="og:title" content="${mot(o.apercu.titre)}">\n<meta property="og:description" content="${mot(o.apercu.description)}">\n<meta name="description" content="${mot(o.apercu.description)}">`
-    : '';
+    : '') + (o.appStore ? `\n<meta name="apple-itunes-app" content="app-id=${echapper(o.appStore.id)}">` : '');
   return Buffer.from(`<!doctype html>
 <html lang="fr">
 <head>
@@ -142,15 +154,16 @@ ${o.corps}
 `, 'utf8');
 }
 
-/** La page publique (N1). */
-export function pagePublique(m: MotsDesPages): Buffer {
+/** La page publique (N1). `contact` : RESPONSABLE_CONTACT, pour la ligne `publique.contact` si les mots l'ont. */
+export function pagePublique(m: MotsDesPages, o: { contact?: string | null; appStore?: LienAppStore | null } = {}): Buffer {
   const n1 = m.publique;
+  const contact = n1.contact !== undefined && o.contact ? `\n<p>${remplir(n1.contact, { contact: o.contact })}</p>` : '';
   return document({
-    titre: n1.titre, apercu: m.apercu,
+    titre: n1.titre, apercu: m.apercu, appStore: o.appStore ?? null,
     corps: `<h1>${mot(n1.titre)}</h1>
 <p class="chapeau">${mot(n1.texte)}</p>
 <p>${mot(n1.invitation)}</p>
-<p><a class="lien" href="/confidentialite">${mot(n1.droits)}</a></p>`,
+<p><a class="lien" href="/confidentialite">${mot(n1.droits)}</a></p>${contact}`,
   });
 }
 
@@ -172,20 +185,22 @@ ${sections}`,
 }
 
 /** La page d'invitation, sans l'application : les trois gestes sur un iPhone (montrés d'abord), N2 ailleurs (le script
- *  choisit). Ses balises d'aperçu sont fixes. */
-export function pageInvitation(m: MotsDesPages, lienTestflight: string | null): Buffer {
+ *  choisit). Ses balises d'aperçu sont fixes. Le seul bouton, « Installer Elenchos », mène à l'App Store
+ *  (LIEN_APP_STORE) ; sans ce réglage, pas de bouton (D-075 : plus de TestFlight). */
+export function pageInvitation(m: MotsDesPages, appStore: LienAppStore | null): Buffer {
   const s = m.sansApplication;
   const n2 = m.horsIphone;
   const bouton = (adresse: string, nom: string) =>
     `<a class="btn1" href="${echapper(adresse)}" rel="noreferrer noopener">${mot(nom)}</a>`;
+  const installer = appStore !== null ? `<li><p>${mot(s.testflight)}</p>\n${bouton(appStore.adresse, s.boutonTestflight)}</li>`
+    : `<li><p>${mot(s.chercher ?? s.testflight)}</p></li>`;
   return document({
-    titre: m.apercu.titre, apercu: m.apercu, script: true,
+    titre: m.apercu.titre, apercu: m.apercu, script: true, appStore,
     corps: `<section id="sur-iphone">
 <h1>${mot(s.titre)}</h1>
 <ol class="gestes">
-<li><p>${mot(s.testflight)}</p>
-${bouton(TESTFLIGHT_DANS_L_APP_STORE, s.boutonTestflight)}</li>
-<li><p>${mot(s.elenchos)}</p>${lienTestflight === null ? '' : `\n${bouton(lienTestflight, s.boutonElenchos)}`}</li>
+${installer}
+<li><p>${mot(s.elenchos)}</p></li>
 <li><p>${mot(s.revenir)}</p></li>
 </ol>
 </section>
@@ -223,7 +238,7 @@ const FICHIERS: Readonly<Record<string, { dossier: string; fichier: string; type
 /** Les pages, faites une fois, au démarrage. `config` : en ligne, sans les trois blancs de N6, `/confidentialite`
  *  répond 503, comme `GET /api/droits` répond `indisponible` ; en local, des blancs visibles les remplacent. */
 export async function creerPages(o: {
-  readonly config: Pick<Config, 'enLigne' | 'responsable' | 'prenom' | 'contact'>; readonly lienTestflight: string | null;
+  readonly config: Pick<Config, 'enLigne' | 'responsable' | 'prenom' | 'contact'>; readonly lienAppStore: LienAppStore | null;
   readonly mots?: MotsDesPages;
 }): Promise<Pages> {
   const m = o.mots ?? (await lireLesMots());
@@ -233,11 +248,11 @@ export async function creerPages(o: {
     : c.enLigne ? null : { responsable: c.responsable ?? BLANCS_LOCAUX.responsable, prenom: c.prenom ?? BLANCS_LOCAUX.prenom, contact: c.contact ?? BLANCS_LOCAUX.contact };
   const html = 'text/html; charset=utf-8';
   const pages = new Map<string, PageServie>([
-    ['/', { route: 'GET /', statut: 200, type: html, csp: CSP_PAGE, corps: pagePublique(m) }],
+    ['/', { route: 'GET /', statut: 200, type: html, csp: CSP_PAGE, corps: pagePublique(m, { contact: c.contact ?? (c.enLigne ? null : BLANCS_LOCAUX.contact), appStore: o.lienAppStore }) }],
     ['/confidentialite', blancs === null
       ? { route: 'GET /confidentialite', statut: 503, type: 'text/plain; charset=utf-8', csp: CSP_FICHIER, corps: Buffer.from(CORPS_INDISPONIBLE) }
       : { route: 'GET /confidentialite', statut: 200, type: html, csp: CSP_PAGE, corps: pageConfidentialite(m, blancs) }],
-    ['/invitation', { route: 'GET /invitation', statut: 200, type: html, csp: CSP_INVITATION, corps: pageInvitation(m, o.lienTestflight) }],
+    ['/invitation', { route: 'GET /invitation', statut: 200, type: html, csp: CSP_INVITATION, corps: pageInvitation(m, o.lienAppStore) }],
   ]);
   // Lus une fois : un fichier manquant arrête le démarrage, au lieu d'une page sans style.
   for (const [chemin, f] of Object.entries(FICHIERS)) {

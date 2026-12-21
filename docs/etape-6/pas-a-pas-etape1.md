@@ -1,6 +1,6 @@
 # Voir le jeu sur votre iPhone dès l'étape 1 : votre pas-à-pas
 
-*État, 16 octobre 2026 : relu par le Vérificateur (OK avec corrections mineures, appliquées). Ce guide ne sert que si vous choisissez, au point d'étape, de voir le jeu sur votre iPhone dès l'étape 1 (plan, `plan-jeu-entier.md`, « La question qui vous revient »). Il vous est remis avec cette question : n'ouvrez pas Scalingo avant d'y avoir répondu.*
+*État, 21 décembre 2026 : parties 3 à 6 mises à jour pour la mise en ligne du mardi 22 décembre (D-075 : l'App Store visé dans la semaine). Jusqu'à la sortie sur l'App Store, il n'y a plus d'heures interdites ni de feu vert la veille : votre « allez-y » écrit, le jour même, suffit. Plus de `FIN_DU_TEST` ni de `COMPTE_PORTEUR` : vous entrez dans le jeu par « Créer mon cercle ». Première version du 16 octobre 2026, relue par le Vérificateur.*
 
 *UX, avec Back-end. Écrans d'Apple et de GitHub d'après leurs pages d'aide (relevé de Front-end, 16 octobre 2026) ; écrans de Scalingo d'après sa documentation (relue le 16 octobre 2026, deux fois : la seconde pour le redémarrage, règle 3) et le pas-à-pas du test de 18h. Ce qui n'a pas pu être vérifié est marqué ▲.*
 
@@ -15,16 +15,16 @@
 | Jour 1 | 1. Votre compte Apple (sauf 1.11) | 35 min |
 | Dès qu'Apple a donné son accord (1.9) | 1.11, puis 2. GitHub | 15 min |
 | Quand l'équipe vous écrit « le serveur est prêt » | 3. Scalingo, puis 4. Ce que vous nous écrivez | 1 h |
-| La veille de la mise en ligne | Votre feu vert écrit (4) | 1 min |
-| Le jour J, un matin de semaine | 5.1 à 5.4 : mise en ligne, les trois clés du serveur, Elenchos sur votre iPhone | 45 min |
-| Les trois soirs suivants | 5.5 : le message est-il arrivé ? | 2 min par soir |
+| Le jour J, avant de commencer | Votre « allez-y » écrit (4) | 1 min |
+| Le jour J, le matin | 5.1 à 5.3 : mise en ligne, les trois clés du serveur, Elenchos sur votre iPhone | 45 min |
+| Les soirs suivants | 5.4 : le message de 18h est-il arrivé ? | 2 min par soir |
 
 En cas de souci : partie 6.
 
 **Trois règles, pour tout ce qui suit.**
 1. **Vous ne nous envoyez jamais un secret** : ni clé, ni mot de passe, ni code, ni capture d'écran qui en montre un (D-048). Vous les tapez vous-même chez Apple, GitHub et Scalingo, et vous les gardez dans votre gestionnaire de mots de passe (l'app Mots de passe de l'iPhone convient).
-2. **Ce que vous pouvez nous écrire** se limite à la partie 4, aux lignes du soir (5.5) et à ce que la partie 6 vous demande.
-3. **Rien ne se met en ligne de 15h à 19h ni le dimanche** (D-043). Une fois le serveur en ligne, un réglage changé chez Scalingo ne compte qu'au démarrage suivant du serveur : après un changement, c'est vous qui redémarrez l'application (5.2). Ce redémarrage compte comme une mise en ligne. Changer un réglage et redémarrer se font donc aux mêmes heures : avant 15h ou après 19h, jamais le dimanche. L'application pour votre iPhone, elle, se fabrique **le matin** : l'équipe la lance avant 14h (sa règle, une heure de marge), pour qu'Apple ait fini de la traiter avant 15h.
+2. **Ce que vous pouvez nous écrire** se limite à la partie 4, aux lignes du soir (5.4) et à ce que la partie 6 vous demande.
+3. **Rien ne se met en ligne sans votre « allez-y » écrit, le jour même** (D-075). Jusqu'à la sortie sur l'App Store, c'est la seule règle : ni heures interdites, ni feu vert la veille (D-075 suspend D-043 et le feu vert de D-054 ; il n'y a pas encore de joueurs dont la révélation de 18h serait à protéger). Une fois le serveur en ligne, un réglage changé chez Scalingo ne compte qu'au démarrage suivant du serveur : après un changement, c'est vous qui redémarrez l'application (5.2). Dès la sortie, les règles d'avant reviennent : rien de 15h à 19h ni le dimanche, et votre feu vert écrit la veille.
 
 **Cinq mots, une fois pour toutes.**
 - **Clé** : un fichier, ou une ligne de lettres, qui ouvre un accès, comme un mot de passe.
@@ -186,7 +186,7 @@ Laissez les sauvegardes programmées comme elles sont : elles protègent le jeu.
 2. N'activez pas les **journaux du routeur** (désactivés par défaut) : ils noteraient chaque visite, gardée un an. Ne changez pas non plus le nombre ni la taille des conteneurs : le montant de 26 € suppose un seul conteneur, de taille par défaut ▲.
 
 ### 3.7 Les réglages (15 min, 0 €)
-Onglet **Environment** de l'application. Ajoutez ces lignes, une par une (le nom avant le « = », la valeur après) ou en bloc ▲. Tant que rien n'est installé, l'heure n'a pas d'importance.
+Onglet **Environment** de l'application. Ajoutez ces lignes, une par une (le nom avant le « = », la valeur après) ou en bloc ▲.
 
 **Pas secrets** (remplacez `elenchos` si vous avez pris un autre nom) :
 ```
@@ -194,11 +194,18 @@ ADRESSE_PUBLIQUE=https://elenchos.osc-fr1.scalingo.io
 PROJECT_DIR=jeu
 APPLE_ID_APPLICATION=io.github.ppcrepin.elenchos
 FABRICATION_MINIMALE=0
-FIN_DU_TEST=2027-03-31
-COMPTE_PORTEUR=…votre pseudo
+PREMIER_JOUR=2026-12-22
 ```
-- `FIN_DU_TEST` est provisoire (proposé) : l'équipe vous donnera la vraie date avant l'arrivée de vos amis.
-- `COMPTE_PORTEUR` : votre pseudo dans le jeu (1 à 24 signes ; ni @, ni /, ni « : », ni < ou > ; pas d'espace au début ni à la fin). Il ouvre votre compte à votre première connexion, sans le défi d'entrée qui n'existe pas encore ; vous le retirerez juste après (5.4). Ce réglage a été décidé par l'équipe (D-068), pas par vous, et vous pouvez le refuser : votre compte et les trois soirs passent alors à l'étape 4.
+- `PREMIER_JOUR` : le jour où s'ouvre, à 18h, le premier texte du jeu. Avec le 22 décembre, il s'ouvre le mardi 22 à 18h, et sa révélation commune a lieu le jeudi 24 à 18h. **Ne le changez jamais une fois le serveur installé** : le calendrier des textes est bâti dessus, et le serveur refuserait les textes.
+
+**Vous, le responsable du jeu** (pas secrets, mais publics : ils s'affichent sur la carte d'accord, dans « Qui, durée, droits » et sur la page publique du serveur) :
+```
+RESPONSABLE=…votre prénom et votre nom
+RESPONSABLE_PRENOM=…votre prénom
+RESPONSABLE_CONTACT=…une adresse e-mail
+```
+- `RESPONSABLE` : 80 signes au plus, sans < ni >. `RESPONSABLE_PRENOM` : 40 signes au plus, sans @, ni /, ni « : ».
+- `RESPONSABLE_CONTACT` : l'adresse où les joueurs, et Apple, vous écrivent. Elle sera visible de tous : choisissez celle que vous acceptez de montrer.
 
 **Apple** (tirés de votre gestionnaire, partie 1) :
 ```
@@ -208,11 +215,13 @@ APPLE_CLE_MESSAGES=…le contenu du fichier de 1.4, sur une seule ligne
 APPLE_ID_CLE_CONNEXION=…le Key ID de la clé de connexion (1.5)
 APPLE_CLE_CONNEXION=…le contenu du fichier de 1.5, sur une seule ligne
 ```
-**Mettre un fichier .p8 sur une seule ligne** (Scalingo gère mal les valeurs sur plusieurs lignes) : ouvrez le fichier avec TextEdit ou le Bloc-notes ; cliquez au tout début de la deuxième ligne et appuyez une fois sur la touche d'effacement : elle remonte au bout de la première. Recommencez jusqu'à ce que tout tienne sur une ligne (cinq fois environ), sans rien retirer d'autre. **Tout sélectionner**, copiez, collez comme valeur. Fermez **sans enregistrer**. Après le premier soir réussi (5.5), supprimez les deux fichiers des Téléchargements : leur copie reste dans votre gestionnaire.
+**Mettre un fichier .p8 sur une seule ligne** (Scalingo gère mal les valeurs sur plusieurs lignes) : ouvrez le fichier avec TextEdit ou le Bloc-notes ; cliquez au tout début de la deuxième ligne et appuyez une fois sur la touche d'effacement : elle remonte au bout de la première. Recommencez jusqu'à ce que tout tienne sur une ligne (cinq fois environ), sans rien retirer d'autre. **Tout sélectionner**, copiez, collez comme valeur. Fermez **sans enregistrer**. Après le premier soir réussi (5.4), supprimez les deux fichiers des Téléchargements : leur copie reste dans votre gestionnaire.
 
 **Les trois clés du serveur** (`SECRET_SESSION`, `CLE_REPONSES`, `CLE_IDENTITES`) : ne les ajoutez pas maintenant. Elles viennent juste après la mise en ligne (5.2) : tant qu'elles manquent toutes les trois, le serveur ne fait rien d'autre que servir une page qui les crée au hasard dans votre navigateur.
 
-N'ajoutez rien d'autre. Ne touchez pas à `SCALINGO_POSTGRESQL_URL`, posé par Scalingo avec la base, et ne la copiez nulle part. Les réglages de Google viendront à l'étape 2.
+**Google** (`GOOGLE_ID_CLIENT`, `GOOGLE_SECRET_CLIENT`) : seulement quand l'équipe vous en donne les gestes. Sans eux, Elenchos propose seulement la connexion avec Apple.
+
+N'ajoutez rien d'autre. Ne touchez pas à `SCALINGO_POSTGRESQL_URL`, posé par Scalingo avec la base, et ne la copiez nulle part. **Ni `FIN_DU_TEST`, ni `COMPTE_PORTEUR`** : ils ne servent plus (D-075) ; si vous les aviez déjà ajoutés, supprimez-les avant 5.1. `LIEN_APP_STORE`, l'adresse d'Elenchos dans l'App Store, viendra le jour de la sortie : l'équipe vous écrira la ligne.
 
 ---
 
@@ -225,50 +234,47 @@ Aucun de ces messages ne contient de secret.
 
 L'équipe en tire l'adresse du serveur, que l'application doit connaître, et vous préviendra une semaine avant chacune des deux dates.
 
-**La veille de la mise en ligne**, quand l'équipe vous dit que tout est relu (D-054) :
-> Feu vert : mise en ligne demain, [jour et date], le matin.
+**Le jour de la mise en ligne**, quand l'équipe vous dit que tout est relu :
+> Allez-y.
 
-Un jour de semaine, pas un dimanche. **Le lendemain matin, écrivez « allez-y »** : sans conversation ouverte, rien ne part. Chaque nouvelle version, y compris un correctif après un échec, demande un nouveau feu vert la veille (D-054).
+Jusqu'à la sortie sur l'App Store, cet « allez-y » écrit le jour même suffit, à toute heure et tout jour (D-075). Sans lui, rien ne part. Celui du jour J vaut pour la mise en ligne et pour la fabrication de votre application qui la suit (5.1 à 5.3). Chaque nouvelle version, y compris un correctif après un échec, demande un nouvel « allez-y », et l'envoi à Apple pour l'App Store aussi.
 
 ---
 
-## 5. La mise en ligne, puis les trois soirs
+## 5. La mise en ligne, puis les premiers soirs
 
 ### 5.1 Brancher la branche (le jour J, 15 min, 0 €)
 Dès que l'équipe vous écrit qu'elle a poussé le code sur `mise-en-ligne` :
 1. Application `elenchos`, onglet **Deploy** › **Configuration** : dépôt `ppcrepin/elenchos`, branche **`mise-en-ligne`**, **Automatic deployments** activé. Si un réglage « Review apps » (ou « Deploy review apps ») est proposé ▲, laissez-le **désactivé** : il créerait d'autres applications, facturées, à partir de code que personne n'a relu.
 2. Si rien ne démarre dans les dix minutes, écrivez-le-nous d'abord. Ensuite seulement : **Manual deployment**, branche `mise-en-ligne`.
-3. Attendez la fin (quelques minutes). Si l'installation échoue, copiez-nous son message d'erreur, rien d'autre. De 15h à 19h et le dimanche, elle devrait échouer exprès ▲ (« Horaires : aucune installation de 15h à 19h ni le dimanche ») : c'est voulu.
+3. Attendez la fin (quelques minutes). Si l'installation échoue, copiez-nous son message d'erreur, rien d'autre. Jusqu'à la sortie, elle part à toute heure : son journal le dit par la ligne « Horaires : règle suspendue jusqu'à la sortie (D-075). » ▲.
 
 Enchaînez aussitôt avec 5.2.
 
 ### 5.2 Les trois clés du serveur (juste après 5.1, 10 min, 0 €)
-Le serveur vient de démarrer sans ses trois clés : il ne fait rien d'autre que servir une page qui les crée au hasard **dans votre navigateur**. Elle n'envoie rien, ni à nous ni ailleurs, et ne garde rien. Faites ceci le matin, avant 13h : le redémarrage du geste 5 compte comme une mise en ligne (règle 3), et l'équipe lance ensuite la fabrication de l'application, qui doit partir avant 14h.
+Le serveur vient de démarrer sans ses trois clés : il ne fait rien d'autre que servir une page qui les crée au hasard **dans votre navigateur**. Elle n'envoie rien, ni à nous ni ailleurs, et ne garde rien. Faites-le dans la foulée : l'équipe lance ensuite la fabrication de l'application, et plus tôt elle part, plus tôt vous l'avez.
 1. Sur votre ordinateur, ouvrez `https://elenchos.osc-fr1.scalingo.io/preparer` (avec le nom choisi en 3.4). La page « Préparer le serveur » s'affiche.
 2. Touchez **Créer les trois clés**, puis **Copier les trois lignes**.
 3. Collez-les dans une nouvelle fiche de votre gestionnaire de mots de passe, « Elenchos serveur ».
 4. Chez Scalingo, onglet **Environment** : ajoutez les trois lignes, en bloc ou une par une (le nom avant le « = », la valeur après) ▲. Enregistrez.
 5. Redémarrez l'application : bouton **Restart** de l'application ▲. Le serveur ne lit ses réglages qu'en démarrant : enregistrer ne suffit pas (la documentation de Scalingo demande ce redémarrage après l'ajout d'un réglage). Si Scalingo vous propose lui-même de redémarrer, acceptez : cela revient au même.
-6. Deux minutes plus tard, chez Scalingo, onglet **Logs** de l'application ▲ : la dernière ligne qui contient « demarrage » doit contenir **« pret »**. C'est le signe que le serveur a démarré avec ses clés. Une ligne « reglages incomplets » qui ne nomme que `GOOGLE_ID_CLIENT`, `GOOGLE_SECRET_CLIENT` ou `PREMIER_JOUR` est normale à cette étape, comme une ligne qui contient « textes refuses » (les textes du jeu ne sont pas encore prêts). Allez à la partie 6 si la ligne « demarrage » dit « reglages incomplets » ou « pas de base », si une ligne dit « cles changees », ou si rien ne vient au bout de dix minutes ; et ne créez pas d'autres clés. Rechargée, la page « Préparer le serveur » ne doit plus s'afficher ; mais une page vide ou d'erreur ne prouve rien à elle seule.
+6. Deux minutes plus tard, chez Scalingo, onglet **Logs** de l'application ▲ : la dernière ligne qui contient « demarrage » doit contenir **« pret »**. C'est le signe que le serveur a démarré avec ses clés. Une ligne « reglages incomplets » qui ne nomme que `LIEN_APP_STORE` (et `GOOGLE_ID_CLIENT`, `GOOGLE_SECRET_CLIENT`, tant que Google n'est pas réglé) est normale. Allez à la partie 6 si la ligne « demarrage » dit « reglages incomplets » ou « pas de base », si une ligne dit « cles changees » ou « textes refuses », ou si rien ne vient au bout de dix minutes ; et ne créez pas d'autres clés. Rechargée, la page « Préparer le serveur » ne doit plus s'afficher ; mais une page vide ou d'erreur ne prouve rien à elle seule.
 
 Ne rechargez pas la page avant d'avoir tout collé : elle créerait d'autres clés.
 
-> **`CLE_REPONSES` et `CLE_IDENTITES` ne changent jamais pendant le test.** Sans elles, les réponses deviennent illisibles et les comptes introuvables. Gardez-en la copie. Si un jour la page « Préparer le serveur » s'affiche de nouveau, ne créez pas de nouvelles clés : écrivez-nous. Le serveur s'en protège aussi : il retient une empreinte de ces deux clés à son premier démarrage (une empreinte ne permet pas de retrouver la clé), et refuse de démarrer avec d'autres. Rien n'est alors perdu : il suffit de remettre les clés de votre fiche (partie 6).
+> **`CLE_REPONSES` et `CLE_IDENTITES` ne changent jamais.** Sans elles, les réponses deviennent illisibles et les comptes introuvables. Gardez-en la copie. Si un jour la page « Préparer le serveur » s'affiche de nouveau, ne créez pas de nouvelles clés : écrivez-nous. Le serveur s'en protège aussi : il retient une empreinte de ces deux clés à son premier démarrage (une empreinte ne permet pas de retrouver la clé), et refuse de démarrer avec d'autres. Rien n'est alors perdu : il suffit de remettre les clés de votre fiche (partie 6).
 
 L'équipe fabrique ensuite l'application ; vous n'avez rien à faire. Elle vous écrit quand Apple l'a traitée (comptez une à deux heures).
 
 ### 5.3 Elenchos sur votre iPhone (15 min, 0 €)
 1. App Store : installez **TestFlight**, l'application gratuite d'Apple (vous pouvez le faire avant).
 2. Un e-mail d'Apple arrive à l'adresse de votre compte Apple. Ouvrez-le sur l'iPhone : **View in TestFlight**, puis **Accepter** et **Installer** ▲. Il se peut aussi qu'Elenchos apparaisse directement dans TestFlight ▲ : touchez **Installer**.
-3. Ouvrez Elenchos : **Se connecter avec Apple**, confirmez (Face ID ou code). L'écran dit « La connexion a marché ».
-4. Touchez **Recevoir le message de 18h**, puis **Autoriser** dans la fenêtre de l'iPhone. L'écran dit « C'est fait. À 18h. »
+3. Ouvrez Elenchos et touchez **Créer mon cercle**. Elenchos vous guide ▲ : la carte d'accord (lisez-la, puis acceptez), trois textes auxquels vous répondez, votre pseudo, puis votre compte, avec **Continuer avec Apple** (confirmez par Face ID ou par votre code). Ne touchez pas « J'ai déjà un compte » : votre compte n'existe pas encore.
+4. Quand Elenchos vous le propose, touchez **Recevoir le message de 18h**, puis **Autoriser** dans la fenêtre de l'iPhone. L'écran dit « C'est fait. À 18h. »
 
-### 5.4 Retirer `COMPTE_PORTEUR` (2 min, 0 €)
-Chez Scalingo, onglet **Environment**, supprimez la ligne `COMPTE_PORTEUR` ▲. Inutile de redémarrer : votre compte existe, ce réglage n'a déjà plus d'effet, et il quittera le serveur au prochain redémarrage. Faites-le quand même aux heures permises (avant 15h, ou après 19h, jamais un dimanche), au cas où Scalingo redémarrerait de lui-même.
-
-### 5.5 Les trois soirs (2 minutes vers 18h05, 0 €)
-Pendant trois soirs de suite, à partir du jour J si vous avez fini 5.3 avant 18h :
-1. Vers 18h05, regardez l'écran verrouillé, ou le centre de notifications (glissez depuis le haut de l'écran). Le message attendu : **« Elenchos — 18h. La question d'aujourd'hui t'attend. »** L'application n'a pas encore de question à montrer : c'est normal à cette étape.
+### 5.4 Les premiers soirs (2 minutes vers 18h05, 0 €)
+Chaque soir jusqu'à l'envoi à Apple, à partir du jour J si vous avez fini 5.3 avant 18h :
+1. Vers 18h05, regardez l'écran verrouillé, ou le centre de notifications (glissez depuis le haut de l'écran). Le message attendu vient d'Elenchos et commence par **« 18h. »**, par exemple « 18h. La question d'aujourd'hui t'attend. » Touchez-le : il ouvre le texte du jour.
 2. L'iPhone indique quand il est arrivé (« il y a 5 min », ou l'heure) ▲.
 3. Écrivez une ligne dans la conversation, par exemple :
    > Soir 1 : arrivé à 18h00.
@@ -277,7 +283,7 @@ Pendant trois soirs de suite, à partir du jour J si vous avez fini 5.3 avant 18
 
 Si une Concentration (Ne pas déranger, Sommeil…) ou un Résumé programmé était actif vers 18h, ajoutez-le à la ligne : ils peuvent retenir l'affichage. Un soir où l'iPhone était éteint ne compte pas : on en ajoute un.
 
-Après le troisième soir, l'équipe vous fait le point d'étape.
+La première révélation commune a lieu le jeudi 24 à 18h, la deuxième le vendredi 25. Après ces deux révélations, l'équipe vous propose l'envoi à Apple (D-075).
 
 ---
 
@@ -291,15 +297,16 @@ Après le troisième soir, l'équipe vous fait le point d'étape.
 | Le nom est pris chez Apple (1.8) ou chez Scalingo (3.4) | Prenez le nom proposé à côté, et dites-nous celui de Scalingo (partie 4). |
 | L'installation échoue chez Scalingo (5.1) | Copiez-nous son message d'erreur, rien d'autre. |
 | La page « Préparer le serveur » ne s'affiche pas, ou le navigateur tourne sans fin (5.2, geste 1) | N'ajoutez aucun réglage. Écrivez-nous les mots exacts de l'écran et l'état de l'application dans le tableau de bord de Scalingo ▲. |
-| Le serveur ne démarre pas (Scalingo le signale, ou Elenchos dit « Elenchos ne répond pas pour l'instant ») | Onglet **Logs** de l'application : sur la ligne qui contient « reglages incomplets », copiez-nous seulement les noms en majuscules. Les noms qui commencent par `GOOGLE_`, et `PREMIER_JOUR`, y figurent toujours à cette étape : c'est normal. L'équipe peut vous demander d'ajouter une ligne, par exemple `MODE_ROLES=repli` : ce n'est pas un secret. |
-| Le serveur ne démarre pas, et l'onglet **Logs** montre une ligne qui contient « cles changees » | Une des clés du serveur n'est plus celle du premier démarrage : le serveur refuse de démarrer pour ne rien perdre. Ne créez pas de nouvelles clés. Onglet **Environment**, remettez les trois lignes de votre fiche « Elenchos serveur », puis redémarrez (5.2, geste 5), aux heures permises. Écrivez-nous le nom en majuscules qui suit « manquants » sur cette ligne, sans aucune valeur. |
-| Elenchos dit « Aucun compte Elenchos n'est lié à ce compte Apple » (5.3) | `COMPTE_PORTEUR` manque ou est mal écrit. Écrivez-le-nous ; ne réessayez pas en boucle. |
-| Pas de message à 18h05 (5.5) | Vérifiez : iPhone allumé, réseau, **Réglages › Notifications › Elenchos** autorisé. Regardez si l'application est en marche dans le tableau de bord de Scalingo ▲. Envoyez votre ligne du soir. **Ne redémarrez rien** : il est entre 15h et 19h. Le soir manqué est ajouté. |
+| Le serveur ne démarre pas (Scalingo le signale, ou Elenchos dit « Elenchos ne répond pas pour l'instant ») | Onglet **Logs** de l'application : sur la ligne qui contient « reglages incomplets », copiez-nous seulement les noms en majuscules. `LIEN_APP_STORE`, et les noms qui commencent par `GOOGLE_` tant que Google n'est pas réglé, y figurent : c'est normal. L'équipe peut vous demander d'ajouter une ligne, par exemple `MODE_ROLES=repli` : ce n'est pas un secret. |
+| Le serveur ne démarre pas, et l'onglet **Logs** montre une ligne qui contient « cles changees » | Une des clés du serveur n'est plus celle du premier démarrage : le serveur refuse de démarrer pour ne rien perdre. Ne créez pas de nouvelles clés. Onglet **Environment**, remettez les trois lignes de votre fiche « Elenchos serveur », puis redémarrez (5.2, geste 5). Écrivez-nous le nom en majuscules qui suit « manquants » sur cette ligne, sans aucune valeur. |
+| L'onglet **Logs** montre une ligne qui contient « textes refuses » | Copiez-nous seulement le code qui suit (par exemple `C31`). Le serveur tourne quand même, avec les textes qu'il avait déjà. |
+| Elenchos dit « Aucun compte Elenchos n'est lié à ce compte Apple » (5.3) | Vous avez touché « J'ai déjà un compte ». Revenez en arrière et touchez **Créer mon cercle**. Si le message revient, écrivez-le-nous ; ne réessayez pas en boucle. |
+| Pas de message à 18h05 (5.4) | Vérifiez : iPhone allumé, réseau, **Réglages › Notifications › Elenchos** autorisé. Regardez si l'application est en marche dans le tableau de bord de Scalingo ▲. Envoyez votre ligne du soir. **Ne redémarrez rien** sans nous en parler. Le soir manqué est ajouté. |
 | Une clé ou un fichier .p8 est perdu | Pas grave : on révoque la clé (même page que sa création, **Revoke**), on en crée une autre, gratuitement, et vous la ressaisissez là où vivait l'ancienne (GitHub ou Scalingo). |
 | Une clé a été montrée (envoyée, capturée, collée au mauvais endroit) | Même chose, tout de suite. Écrivez-nous « une clé a été exposée », sans sa valeur. |
 | Un e-mail « Apple », « GitHub » ou « Scalingo » vous demande d'agir | Ne cliquez pas. Ouvrez le site à la main. |
 
-À cette étape seulement, nous vous demandons parfois un extrait du journal du serveur (onglet **Logs**) : aucun joueur n'existe encore, et le journal ne contient que des mots d'une liste fermée. Avec de vrais joueurs, aucun extrait de journal ne nous sera demandé (D-052, point 3).
+Jusqu'à la sortie seulement, nous vous demandons parfois un extrait du journal du serveur (onglet **Logs**) : il n'y a pas encore d'autres joueurs que vous et le relecteur d'Apple, et le journal ne contient que des mots d'une liste fermée. Avec de vrais joueurs, aucun extrait de journal ne nous sera demandé (D-052, point 3).
 
 **Ce que vous ne faites jamais :**
 - nous envoyer une clé, un mot de passe, un code, le contenu d'un fichier .p8, ni une capture de l'onglet **Environment** de Scalingo, des secrets de GitHub ou d'un fichier .p8 ouvert ;
@@ -307,16 +314,16 @@ Après le troisième soir, l'équipe vous fait le point d'étape.
 - faire une sauvegarde manuelle de la base ;
 - choisir la branche `main` chez Scalingo ;
 - changer `CLE_REPONSES` ou `CLE_IDENTITES` ;
-- changer un réglage ou redémarrer le serveur de 15h à 19h ou le dimanche ;
+- une fois Elenchos sur l'App Store : changer un réglage ou redémarrer le serveur de 15h à 19h ou le dimanche (les heures reviennent à la sortie) ;
 - sans nous en parler : rendre le dépôt GitHub privé (la fabrication deviendrait payante), supprimer l'application ou la base chez Scalingo (le jeu perdrait ses données).
 
 ---
 
 ## Ce qui n'est pas encore sûr
 
-- **L'installation chez Scalingo** : qu'elle refuse bien de partir de 15h à 19h et le dimanche (repris du test de 18h, non revérifié).
+- **L'installation chez Scalingo** : si Scalingo attend la vérification de GitHub avant d'installer ▲, celle-ci applique encore l'ancienne règle des heures ; une installation de 15h à 19h ou le dimanche pourrait donc être retenue. L'équipe le corrige ; le matin, rien ne change.
 - **Ce qui est déjà prouvé** : la fabrication pour le simulateur, sans signature, a réussi sur GitHub le 16 octobre 2026 (« App - simulateur », exécution n° 1) : le Swift compile et l'application s'ouvre. Ce qui reste à prouver, c'est la signature et l'envoi à Apple.
 - **Chez Apple** : l'accord pour la clé de fabrication (1.9) ; le rôle **Admin** de cette clé, nécessaire d'après des développeurs, pas d'après Apple ; la fabrication sans Mac du premier coup.
 - **Les écrans marqués ▲.**
 - **Le redémarrage chez Scalingo** (règle 3, 5.2) : sa documentation dit que les réglages sont donnés au serveur quand il démarre, et demande de redémarrer l'application après l'ajout d'un réglage (pages « Environment Variables », mise à jour le 20 mars 2026, et « Access Your Database », le 9 février 2026, relues le 16 octobre 2026). Elle ne dit pas si son tableau de bord propose ou fait lui-même ce redémarrage. D'où le redémarrage à la main, sans risque s'il était déjà fait.
-- **Le serveur, page des trois clés comprise (5.2), n'a encore jamais tourné chez Scalingo, ni écrit au vrai service d'Apple** : il a passé ses tests sur les machines de l'équipe. C'est précisément ce que les trois soirs vérifient.
+- **Le serveur, page des trois clés comprise (5.2), n'a encore jamais tourné chez Scalingo, ni écrit au vrai service d'Apple** : il a passé ses tests sur les machines de l'équipe. C'est précisément ce que les premiers soirs vérifient.

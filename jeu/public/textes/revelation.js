@@ -24,8 +24,8 @@ export const REVELATION = Object.freeze({
   }),
   // Une carte dont le membre désigné est parti après 18h (D-067) n'a pas de mot à elle : son verdict, puis « C'était
   // {pseudo}. », sans pari (D-067 ; regles.md, règle 4). Le mot `parti` de 2-0 n'a donc plus lieu d'être.
-  /** Le rond fermé qu'on touche pour retourner la carte (E10) : son nom pour VoiceOver. */
-  retourner: 'A_ECRIRE',
+  /** Le rond fermé qu'on touche pour retourner la carte (E10) : son nom pour VoiceOver (UX, 21 décembre 2026). */
+  retourner: 'Retourner la carte',
   points: '{n} point aujourd’hui · {semaine} cette semaine',
   pointsPluriel: '{n} points aujourd’hui · {semaine} cette semaine',
 
@@ -56,7 +56,8 @@ export const REVELATION = Object.freeze({
     etiquette: 'Badge rare',
     decroche: '{pseudo} décroche {badge}.',
     sansFaute: 'Sept jours sans erreur, sans rien passer.',
-    pasDeCote: 'A_ECRIRE',
+    // Sous « {pseudo} décroche Le Pas de Côté. » (règle 14 ; UX, 21 décembre 2026).
+    pasDeCote: 'Une réponse nettement contre son penchant habituel.',
   }),
   /** 3.3a à 3.3d : les titres de la semaine. Un seul titulaire, ou plusieurs (R6). */
   titres: Object.freeze({

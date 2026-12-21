@@ -4,8 +4,10 @@
 // - quatre réglages sont indispensables : la base, SECRET_SESSION, CLE_REPONSES et CLE_IDENTITES (la clé des
 //   empreintes d'identité, à part depuis le 16 octobre 2026 : changer SECRET_SESSION ne doit jamais rendre les comptes
 //   introuvables). Sans l'un d'eux, le serveur refuse de démarrer, au lieu de tourner à moitié (P-02 : « sans clé, le
-//   serveur refuse de démarrer »). Les trois clés doivent être distinctes. En ligne, FIN_DU_TEST l'est aussi : sans
-//   elle, rien ne garantirait qu'aucune session ne dure au-delà de la fin du test (D-061, point 2) ;
+//   serveur refuse de démarrer »). Les trois clés doivent être distinctes. FIN_DU_TEST était indispensable en ligne
+//   (D-061, point 2) ; depuis D-075 (21 décembre 2026 : sortie sur l'App Store, plus de fin de test), il est
+//   facultatif : absent, aucune session n'est coupée et rien ne vise une date de fin (sessions.ts, routes/reglages.ts) ;
+//   présent mais illisible, il est signalé et le serveur ne démarre pas. Le code de la fin de test reste, pour plus tard ;
 // - les autres coupent seulement la fonction qui en dépend (connexion Apple ou Google, message de 18h, révocation
 //   chez Apple, version minimale) ;
 // - les réglages dangereux (horloge accélérée, connexion d'essai, garde des horaires levée) n'existent qu'en local :
@@ -84,7 +86,8 @@ export type Config = {
    *  tant que VOIE_EMAIL ne vaut pas « allumee » : elle ne s'allume qu'avec le domaine (D-060, point 2 ; étape 4), qui
    *  donne l'adresse d'expédition. Allumée sans tous ses réglages, elle reste éteinte et leurs noms sont signalés. */
   email: { cle: string; projet: string; expediteur: string; region: string } | null;
-  /** AAAA-MM-JJ : aucune session ne dure au-delà (DECISIONS-TECHNIQUES 1.8 ; D-061, point 2). Exigée en ligne. */
+  /** AAAA-MM-JJ : aucune session ne dure au-delà (DECISIONS-TECHNIQUES 1.8 ; D-061, point 2). Facultative depuis D-075 :
+   *  null, pas de fin de test (aucune session coupée, pas d’écran « Le test se termine », pas de date dans Réglages). */
   finDuTest: string | null;
   /** Réglages de développement, lus seulement hors environnement protégé. */
   local: { horlogeVitesse: number | null; horlogeDepart: Date | null; codesEssai: string[] | null };
@@ -303,9 +306,12 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
     if (cleOk && projetOk && expediteurOk && regionOk) email = { cle: cleEmail, projet: projet.toLowerCase(), expediteur, region };
   }
 
+  // Facultatif depuis D-075 : absent, pas de fin de test. Présent, il doit se lire, sinon le serveur ne démarre pas
+  // (une date mal tapée ne doit pas passer pour une absence).
   const fin = val('FIN_DU_TEST');
   const finDuTest = fin ? dateCivile(fin) : null;
-  if (!finDuTest) signaler('FIN_DU_TEST');
+  const finIllisible = fin !== null && finDuTest === null;
+  if (finIllisible) signaler('FIN_DU_TEST');
 
   // Réglages dangereux : refusés dans un environnement protégé, quelle que soit leur valeur.
   const local: Config['local'] = { horlogeVitesse: null, horlogeDepart: null, codesEssai: null };
@@ -335,7 +341,7 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
   }
 
   // Ce qui empêcherait de démarrer, en dehors des trois clés.
-  const resteEnPlace = urlBase !== null && refuses.length === 0 && (!enLigne || (adresseOk && finDuTest !== null));
+  const resteEnPlace = urlBase !== null && refuses.length === 0 && !finIllisible && (!enLigne || adresseOk);
   const peutDemarrer = resteEnPlace && secretSession !== null && cleReponses !== null && cleIdentites !== null;
   // « Absente » : non définie, ou vide (`val`). Une clé présente mais illisible n'est pas absente.
   const preparation = resteEnPlace && CLES_DU_SERVEUR.every((nom) => val(nom) === null);

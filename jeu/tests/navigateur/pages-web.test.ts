@@ -37,7 +37,7 @@ describe('les pages web dans Chromium (2-10)', () => {
       APPLE_CLE_MESSAGES: Buffer.from(privateKey.export({ type: 'pkcs8', format: 'pem' }).toString()).toString('base64'),
       FIN_DU_TEST: '2027-03-31', RESPONSABLE: 'Prénom Nom-N9', RESPONSABLE_PRENOM: 'Prénom-N9', RESPONSABLE_CONTACT: 'contact-n9@exemple.invalid',
     });
-    const pages = await creerPages({ config, lienTestflight: 'https://testflight.apple.com/join/AbCd1234' });
+    const pages = await creerPages({ config, lienAppStore: { adresse: 'https://apps.apple.com/app/id1234567890', id: '1234567890' } });
     const s = creerServeur({
       config, pools: { comptes: null as unknown as pg.Pool }, horloge: horlogeReglable(new Date('2027-02-10T11:00:00Z')),
       vitesse: 1, journal: creerJournal(() => {}), table: {}, recu: async () => {}, pages,
@@ -112,7 +112,7 @@ describe('les pages web dans Chromium (2-10)', () => {
       assert.equal(await o.page.locator('#ailleurs').isVisible(), false);
       assert.equal(await o.page.locator('#sur-iphone ol > li').count(), 3);
       assert.deepEqual(await o.page.evaluate("[...document.querySelectorAll('#sur-iphone a.btn1')].map((a) => a.getAttribute('href'))"),
-        ['https://apps.apple.com/app/testflight/id899247664', 'https://testflight.apple.com/join/AbCd1234']);
+        ['https://apps.apple.com/app/id1234567890']); // D-075 : la page d'Elenchos dans l'App Store, plus de TestFlight
       assert.deepEqual(o.compteurs, [{ methode: 'POST', corps: { sorte: 'iphone_sans_application' }, cookie: null }]);
       assert.equal(await o.page.evaluate('document.cookie'), '');
     } finally {

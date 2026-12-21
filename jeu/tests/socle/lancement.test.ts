@@ -1,0 +1,406 @@
+// La sortie sur l'App Store (D-075), sur une base d'essai : le lot de lancement, son allongement, son épuisement, et
+// les chemins du lendemain avec les réglages de production (CONTAINER posé). Aucun texte d'un lot : le lot inventé
+// (outils/lot-invente.ts), coupé par `lotDeLancement`.
+//
+// - Premier jour le mardi 22 décembre 2026 : le lot de lancement (3 textes d'entrée, 7 du jour) s'importe le matin ; le
+//   premier texte du jour s'ouvre à 18h ; un allongement qui reprend les jours servis à l'identique passe, un
+//   allongement qui en change un est refusé ; le lot complet, sans la clé, passe ensuite.
+// - Premier jour le lundi 21 : le tout premier import, le mardi matin, a déjà un jour ouvert (permis : calendrier vide).
+// - Le lot épuisé : plus aucun jour à servir ; le soir sans texte, pas de message de 18h, une ligne au journal ; moins
+//   de sept jours à servir, une ligne par jour ; un allongement arrivé en retard saute les jours ouverts restés vides.
+// - Les réglages de production : le porteur entre par un lien de créateur (le défi, son compte Apple, son cercle) ; le
+//   relecteur d'Apple, par le lien de relecture (le cercle de démonstration, ses cartes le lendemain) ; les voies Apple et
+//   Google ouvertes, l'e-mail fermé ; sans FIN_DU_TEST, aucune date de fin ; le lot épuisé, aucun écran cassé.
+
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, describe, test } from 'node:test';
+import type pg from 'pg';
+import type { FichierTextes, MessageApns } from '../../src/contrat.ts';
+import { enTransaction } from '../../src/base/connexion.ts';
+import type { EnvoyeurApns, ResultatApns } from '../../src/serveur/apns.ts';
+import { composerLaCarte, enregistrerLaCarte } from '../../src/serveur/accord.ts';
+import { empreinteDuTexte } from '../../src/serveur/controles-textes.ts';
+import { b64url } from '../../src/serveur/crypto.ts';
+import { PERSONNAGES } from '../../src/serveur/demonstration.ts';
+import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
+import { creerJournal } from '../../src/serveur/journal.ts';
+import { creerPages } from '../../src/serveur/pages.ts';
+import { creerPlanificateur } from '../../src/serveur/planificateur.ts';
+import { creerServeur } from '../../src/serveur/serveur.ts';
+import {
+  importerAuDemarrage, importerLot, JOURS_D_AVANCE, joursAServir, lireReglagesTextes, texteSOuvreLe, type ResultatImport,
+} from '../../src/serveur/textes.ts';
+import { fabriquerLienDeCreateur } from '../../outils/lien-createur.ts';
+import { fabriquerLienDeRelecture } from '../../outils/lien-relecture.ts';
+import { lotDeLancement, lotInvente } from '../../outils/lot-invente.ts';
+import { baseDeTest, CLE_REPONSES_TEST, peupler, JOURS, type BaseDeTest } from './aides.ts';
+import { contenuJuste, jetonApple } from './aides-apple.ts';
+import { CLE_APPLE, serveurDeTest, verificateurEtDefi, type ServeurDeTest } from './aides-serveur.ts';
+
+const P = '2026-12-22'; // mardi
+const COMPLET = lotInvente({ jours: 63, premierJour: P });
+const L7 = lotDeLancement(COMPLET, 7);
+const L20 = lotDeLancement(COMPLET, 20);
+const MARDI_10H = instantParis('2026-12-22', 10, 0);
+const octets = (l: FichierTextes) => Buffer.from(JSON.stringify(l));
+
+function muter(lot: FichierTextes, f: (l: any) => void): FichierTextes {
+  const copie = structuredClone(lot) as any;
+  f(copie);
+  for (const t of copie.textes) t.empreinte = empreinteDuTexte(t);
+  return copie as FichierTextes;
+}
+
+function outilsDeBase(base: () => BaseDeTest) {
+  const importer = (lot: FichierTextes, maintenant: Date, premierJour = P): Promise<ResultatImport> =>
+    importerLot(base().module('proprietaire'), { octets: octets(lot), confirmations: new Set(), premierJour, maintenant, enLigne: false });
+  const calendrier = async () => (await base().admin.query<{ jour: string; id: string }>(
+    'SELECT jour::text AS jour, texte_id AS id FROM calendrier ORDER BY jour')).rows;
+  const lignesDe = async (ids: string[]) => JSON.stringify((await base().admin.query(
+    'SELECT * FROM texte WHERE id = ANY($1::text[]) ORDER BY id', [ids])).rows);
+  const commeLeJeu = <T>(f: (c: pg.PoolClient) => Promise<T>) => enTransaction(base().module('jeu'), {}, f, { lectureSeule: true });
+  return { importer, calendrier, lignesDe, commeLeJeu };
+}
+
+describe('le lot de lancement, premier jour le mardi 22 décembre (D-075)', () => {
+  let base: BaseDeTest;
+  const { importer, calendrier, lignesDe, commeLeJeu } = outilsDeBase(() => base);
+  before(async () => { base = await baseDeTest('roles'); });
+  after(async () => { await base?.fin(); });
+
+  test('importé le mardi à 10h : 10 textes, les jours de jeu du 23 au 29 ; le premier texte s’ouvre le mardi à 18h', async () => {
+    const r = await importer(L7, MARDI_10H);
+    assert.equal(r.issue, 'importe');
+    if (r.issue === 'importe') assert.deepEqual([r.textes, r.calendrier, r.sautes], [10, 7, 0]);
+    const cal = await calendrier();
+    assert.deepEqual(cal.map((l) => l.jour), ['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29']);
+    assert.equal(cal[0]?.id, 'T04');
+    assert.equal(await commeLeJeu((c) => joursAServir(c, MARDI_10H)), 7);
+    assert.equal(await commeLeJeu((c) => joursAServir(c, instantParis('2026-12-22', 18, 0))), 6);
+    assert.equal(await commeLeJeu((c) => texteSOuvreLe(c, '2026-12-22')), true, 'le premier texte, mardi 18h');
+    assert.equal(await commeLeJeu((c) => texteSOuvreLe(c, '2026-12-28')), true);
+    assert.equal(await commeLeJeu((c) => texteSOuvreLe(c, '2026-12-29')), false, 'après le dernier jour, rien');
+    assert.equal((await importer(L7, instantParis('2026-12-22', 12, 0))).issue, 'inchange', 'relancé, rien ne change');
+  });
+
+  test('allongé le samedi 26 : les jours servis restent intacts, 13 jours de plus ; un jour servi changé est refusé', async () => {
+    const samedi = instantParis('2026-12-26', 10, 0); // ouverts : les textes d'entrée et ceux du 23 au 26 (T04 à T07)
+    const ouverts = ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07'];
+    const avant = await lignesDe(ouverts);
+    const calAvant = (await calendrier()).slice(0, 4);
+    const change = muter(L20, (l) => { l.textes.find((t: any) => t.id === 'T05').lignes[0] = 'Une ligne changée après coup.'; });
+    const refus = await importer(change, samedi);
+    assert.equal(refus.issue, 'refuse');
+    if (refus.issue === 'refuse') assert.deepEqual([refus.controle, refus.motif], ['C30', 'texte ouvert changé sans erratum']);
+    const r = await importer(L20, samedi);
+    assert.equal(r.issue, 'importe');
+    if (r.issue === 'importe') assert.deepEqual([r.calendrier, r.sautes], [13, 0]);
+    assert.equal(await lignesDe(ouverts), avant, 'les textes déjà ouverts, octet pour octet');
+    const cal = await calendrier();
+    assert.equal(cal.length, 20);
+    assert.deepEqual(cal.slice(0, 4), calAvant);
+    assert.equal(cal.at(-1)?.jour, '2027-01-11');
+    // Puis le lot complet, sans la clé : 63 jours, 3 textes de réserve.
+    const lundi = instantParis('2026-12-28', 10, 0);
+    const complet = await importer(COMPLET, lundi);
+    assert.equal(complet.issue, 'importe');
+    assert.equal((await calendrier()).length, 63);
+    assert.equal(await lignesDe(ouverts), avant);
+    // Lundi 28 à 10h, six jours déjà ouverts (du 23 au 28 : le texte du 28 s'est ouvert le 27 à 18h).
+    assert.equal(await commeLeJeu((c) => joursAServir(c, lundi)), 63 - 6);
+  });
+});
+
+describe('premier jour le lundi 21 : le tout premier import, le mardi matin, a déjà un jour ouvert', () => {
+  let base: BaseDeTest;
+  const { importer, calendrier, commeLeJeu } = outilsDeBase(() => base);
+  before(async () => { base = await baseDeTest('roles'); });
+  after(async () => { await base?.fin(); });
+
+  test('permis au tout premier import (calendrier vide) : le texte du 22, ouvert depuis lundi 18h, se répond le mardi', async () => {
+    const lundi = lotDeLancement(lotInvente({ jours: 63, premierJour: '2026-12-21' }), 7);
+    const huit = instantParis('2026-12-22', 8, 0);
+    const r = await importer(lundi, huit, '2026-12-21');
+    assert.equal(r.issue, 'importe');
+    if (r.issue === 'importe') assert.equal(r.sautes, 0);
+    assert.deepEqual((await calendrier())[0], { jour: '2026-12-22', id: 'T04' });
+    assert.equal(await commeLeJeu((c) => joursAServir(c, huit)), 6);
+  });
+});
+
+describe('le lot épuisé, puis allongé en retard (D-075)', () => {
+  let base: BaseDeTest;
+  const { importer, calendrier, commeLeJeu } = outilsDeBase(() => base);
+  before(async () => { base = await baseDeTest('roles'); });
+  after(async () => { await base?.fin(); });
+
+  test('plus rien à servir après le 29 ; l’allongement du jeudi 31 saute le 30 et le 31, ouverts et vides ; le 1er janvier reprend', async () => {
+    assert.equal((await importer(L7, MARDI_10H)).issue, 'importe');
+    const mardi29 = instantParis('2026-12-29', 18, 30);
+    assert.equal(await commeLeJeu((c) => joursAServir(c, mardi29)), 0);
+    const jeudi = instantParis('2026-12-31', 10, 0);
+    const r = await importer(L20, jeudi);
+    assert.equal(r.issue, 'importe');
+    if (r.issue === 'importe') assert.equal(r.sautes, 2);
+    const cal = await calendrier();
+    const jours = cal.map((l) => l.jour);
+    assert.ok(!jours.includes('2026-12-30') && !jours.includes('2026-12-31'), 'les deux jours ouverts restent vides');
+    assert.ok(jours.includes('2026-12-29'));
+    assert.deepEqual(cal.find((l) => l.jour === '2027-01-01'), { jour: '2027-01-01', id: 'T13' }, 'rang 10 : le jour de jeu du 1er janvier');
+    assert.equal(cal.length, 18);
+    // Le texte d'un jour sauté est rangé, jamais servi.
+    assert.equal((await base.admin.query("SELECT 1 FROM texte WHERE id IN ('T11', 'T12')")).rowCount, 2);
+    assert.equal(await commeLeJeu((c) => texteSOuvreLe(c, '2026-12-31')), true, 'le texte du 1er janvier s’ouvre le 31 à 18h');
+    const relance = await importer(L20, instantParis('2026-12-31', 11, 0));
+    assert.equal(relance.issue, 'inchange');
+    if (relance.issue === 'inchange') assert.equal(relance.sautes, 2);
+  });
+
+  test('l’import au démarrage dit les jours sautés au journal, par leur nombre seulement', async () => {
+    const dossier = mkdtempSync(join(tmpdir(), 'backend-lancement-'));
+    try {
+      const lignes: string[] = [];
+      const fichier = join(dossier, 'lot.json');
+      writeFileSync(fichier, JSON.stringify(L20));
+      const reglages = lireReglagesTextes({ FICHIER_TEXTES: fichier, PREMIER_JOUR: P }, { enLigne: false });
+      const r = await importerAuDemarrage({
+        urlBase: base.urlProprietaire, modeRoles: 'roles', reglages, enLigne: false, journal: creerJournal((t) => lignes.push(t)),
+        schema: base.schema, horloge: horlogeReglable(instantParis('2026-12-31', 12, 0)),
+      });
+      assert.equal(r.issue, 'inchange');
+      assert.deepEqual(lignes.map((l) => JSON.parse(l)), [
+        { evenement: 'demarrage', detail: 'textes inchanges' }, { evenement: 'demarrage', detail: 'jours sautes', nombre: 2 },
+      ]);
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('le planificateur et le lot qui s’épuise : pas de message un soir sans texte ; moins de sept jours, dit chaque jour', () => {
+  let base: BaseDeTest;
+  const lignes: string[] = [];
+  const journal = creerJournal((t) => lignes.push(t));
+  const lu = () => lignes.map((l) => JSON.parse(l) as Record<string, unknown>);
+  before(async () => {
+    base = await baseDeTest('roles');
+    await peupler(base); // calendrier : lundi 19, mardi 20, mercredi 21 octobre 2026
+  });
+  after(async () => { await base?.fin(); });
+
+  function fauxEnvoyeur() {
+    const envoyes: MessageApns[] = [];
+    const e: EnvoyeurApns = {
+      async envoyer(_jeton, message): Promise<ResultatApns> { envoyes.push(message); return { statut: 200, raison: null, retirer: false }; },
+      fermer() {},
+    };
+    return { e, envoyes };
+  }
+  const commeLeJeu = <T>(f: (c: pg.PoolClient) => Promise<T>) => enTransaction(base.module('jeu'), {}, f, { lectureSeule: true });
+  // Branché comme dans principal.ts.
+  const planificateur = (horloge: ReturnType<typeof horlogeReglable>, e: EnvoyeurApns, texteCeSoir?: (jour: string) => Promise<boolean>) =>
+    creerPlanificateur({
+      pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: e, horloge, journal,
+      texteCeSoir: texteCeSoir ?? ((jour) => commeLeJeu((c) => texteSOuvreLe(c, jour))),
+      joursAServir: (maintenant) => commeLeJeu((c) => joursAServir(c, maintenant)), seuilJours: JOURS_D_AVANCE,
+    });
+
+  test('lundi 19 à 18h, le texte du mardi s’ouvre : le message part ; mercredi 21 à 18h, aucun texte : rien ne part', async () => {
+    const { e, envoyes } = fauxEnvoyeur();
+    const horloge = horlogeReglable(instantParis(JOURS.lundi, 18, 0));
+    const p = planificateur(horloge, e);
+    await p.tic();
+    assert.ok(envoyes.length > 0, `le message du mardi ${lignes.join('')}`);
+    const n = envoyes.length;
+    lignes.length = 0;
+    horloge.regler(instantParis(JOURS.mercredi, 18, 0));
+    await p.tic();
+    horloge.avancer(15_000);
+    await p.tic();
+    assert.equal(envoyes.length, n, 'aucun message un soir sans texte');
+    assert.deepEqual(lu().filter((l) => l.detail === 'aucun texte ce soir'), [{ evenement: 'planificateur', detail: 'aucun texte ce soir' }], 'une seule ligne');
+    assert.equal((await base.admin.query("SELECT 1 FROM envoi WHERE jour = $1 AND sorte = 'soir'", [JOURS.mercredi])).rowCount, 0);
+  });
+
+  test('une lecture qui échoue laisse partir le message, comme avant', async () => {
+    const { e, envoyes } = fauxEnvoyeur();
+    const p = planificateur(horlogeReglable(instantParis('2026-10-22', 18, 0)), e, () => Promise.reject(new Error('base muette')));
+    await p.tic();
+    assert.ok(envoyes.length > 0);
+  });
+
+  test('chaque jour, dans le créneau du ménage : le nombre de jours encore à servir, sous sept ; une fois par jour', async () => {
+    const { e } = fauxEnvoyeur();
+    lignes.length = 0;
+    const horloge = horlogeReglable(instantParis(JOURS.mardi, 10, 0)); // reste le texte du 21, qui s'ouvre le 20 à 18h
+    const p = planificateur(horloge, e);
+    await p.tic();
+    horloge.avancer(3_600_000);
+    await p.tic();
+    horloge.regler(instantParis(JOURS.mercredi, 10, 0));
+    await p.tic();
+    assert.deepEqual(lu().filter((l) => l.detail === 'jours bientot epuises'), [
+      { evenement: 'planificateur', detail: 'jours bientot epuises', nombre: 1 },
+      { evenement: 'planificateur', detail: 'jours bientot epuises', nombre: 0 },
+    ]);
+  });
+});
+
+describe('les réglages de production (CONTAINER) : le porteur, le relecteur d’Apple, les voies, sans fin du test, le lot épuisé', () => {
+  let base: BaseDeTest;
+  let s: ServeurDeTest;
+  const RESPONSABLE = 'Prénom Nom-S5';
+  const PRODUCTION = {
+    CONTAINER: 'web-1', FIN_DU_TEST: undefined, COMPTE_PORTEUR: undefined, VOIE_EMAIL: undefined,
+    RESPONSABLE, RESPONSABLE_PRENOM: 'Prénom-S5', RESPONSABLE_CONTACT: 'contact-s5@exemple.invalid',
+    GOOGLE_ID_CLIENT: 'client-s5.apps.googleusercontent.com', GOOGLE_SECRET_CLIENT: 'secret-s5',
+    CLE_REPONSES: b64url(CLE_REPONSES_TEST),
+  };
+  // En ligne, le routeur de Scalingo dit la connexion chiffrée par X-Forwarded-Proto (serveur.ts).
+  const appel = (jeton: string | null, methode: 'GET' | 'POST', chemin: string, corps?: unknown) =>
+    s.demande(methode, chemin, { ...(jeton ? { jeton } : {}), ...(corps === undefined ? {} : { corps }), entetes: { 'x-forwarded-proto': 'https' } });
+  const jetonDuLien = (lien: string) => lien.split('#lien=')[1] as string;
+  const accepter = async (lien: string): Promise<string> => {
+    const carte = (await appel(null, 'GET', '/api/accord')).json.donnees;
+    const r = await appel(null, 'POST', '/api/accord', { version: carte.version, empreinte: carte.empreinte, quinzeAnsEtPlus: true, jeton: jetonDuLien(lien) });
+    assert.equal(r.statut, 200, r.texte);
+    return r.json.donnees.jeton as string;
+  };
+  const compteApple = async (jeton: string, pseudo: string, sub: string): Promise<string> => {
+    assert.deepEqual((await appel(jeton, 'POST', '/api/compte/pseudo', { pseudo })).json.donnees, { accepte: true });
+    const { verificateur, defi } = verificateurEtDefi();
+    const d = await appel(jeton, 'POST', '/api/connexion/debut', { voie: 'apple', but: 'creation', defi });
+    assert.equal(d.statut, 200, d.texte);
+    const r = await appel(jeton, 'POST', '/api/connexion/apple', {
+      jetonIdentite: jetonApple(CLE_APPLE, contenuJuste(s.horloge.maintenant(), d.json.donnees.nonce, sub)), verificateur,
+    });
+    assert.equal(r.json.donnees?.etat, 'connecte', r.texte);
+    return r.json.donnees.jeton as string;
+  };
+  let porteur = '';
+
+  before(async () => {
+    base = await baseDeTest('roles');
+    const r = await importerLot(base.module('proprietaire'), { octets: octets(L7), confirmations: new Set(), premierJour: P, maintenant: MARDI_10H, enLigne: false });
+    assert.equal(r.issue, 'importe');
+    await enregistrerLaCarte(base.module('proprietaire'), composerLaCarte(RESPONSABLE));
+    s = await serveurDeTest(base, MARDI_10H, PRODUCTION);
+  });
+  after(async () => {
+    await s?.fin();
+    await base?.fin();
+  });
+
+  test('la configuration : en ligne, protégée, elle démarre ; Apple et Google ouverts, e-mail fermé ; aucune fin du test, aucun compte du porteur', async () => {
+    assert.equal(s.config.enLigne, true);
+    assert.equal(s.config.protege, true);
+    assert.equal(s.config.peutDemarrer, true);
+    assert.deepEqual(s.config.manquants, []);
+    assert.equal(s.config.finDuTest, null);
+    assert.equal(s.config.comptePorteur, null);
+    assert.equal(s.config.email, null);
+    const etat = (await appel(null, 'GET', '/api/etat')).json.donnees;
+    assert.deepEqual(etat.voies, { apple: true, google: true, email: false });
+    assert.equal(etat.finDuTest, null);
+  });
+
+  test('les pages web, sans session : `/confidentialite` (la « Support URL » de la fiche App Store), `/`, `/invitation`', async () => {
+    const pages = await creerPages({ config: s.config, lienAppStore: null });
+    const conf = pages.servir('GET', '/confidentialite');
+    assert.equal(conf?.statut, 200);
+    const texte = conf?.corps.toString('utf8') ?? '';
+    assert.ok(texte.includes(RESPONSABLE) && texte.includes(PRODUCTION.RESPONSABLE_CONTACT));
+    assert.equal(pages.servir('GET', '/')?.statut, 200);
+    assert.equal(pages.servir('GET', '/invitation')?.statut, 200);
+    // Par le serveur lui-même, sans jeton ni cookie, derrière le routeur de l'hébergeur (X-Forwarded-Proto).
+    const serveur = creerServeur({
+      config: s.config, pools: { comptes: base.module('comptes') }, horloge: s.horloge, vitesse: 1, journal: creerJournal(() => {}),
+      table: {}, recu: async () => {}, pages,
+    });
+    await new Promise<void>((r) => serveur.listen(0, '127.0.0.1', r));
+    try {
+      const port = (serveur.address() as AddressInfo).port;
+      const lire = (entetes: Record<string, string>) => new Promise<{ statut: number; type: string; texte: string }>((ok, ko) => {
+        http.get({ host: '127.0.0.1', port, path: '/confidentialite', headers: entetes }, (res) => {
+          const m: Buffer[] = [];
+          res.on('data', (x: Buffer) => m.push(x));
+          res.on('end', () => ok({ statut: res.statusCode ?? 0, type: String(res.headers['content-type']), texte: Buffer.concat(m).toString('utf8') }));
+        }).on('error', ko);
+      });
+      const r = await lire({ 'x-forwarded-proto': 'https' });
+      assert.equal(r.statut, 200);
+      assert.match(r.type, /^text\/html/);
+      assert.ok(r.texte.includes(PRODUCTION.RESPONSABLE_CONTACT));
+      // En clair, l'hébergeur renvoie vers l'adresse chiffrée.
+      assert.equal((await lire({})).statut, 308);
+    } finally {
+      await new Promise<void>((r) => { serveur.close(() => r()); serveur.closeAllConnections(); });
+    }
+  });
+
+  test('le porteur, mardi 10h, par un lien de créateur : la carte, les trois textes d’entrée, son compte Apple, son cercle', async () => {
+    const lien = await fabriquerLienDeCreateur(base.module('proprietaire'), { secret: s.config.secretSession as Buffer, adressePublique: s.config.adressePublique, maintenant: MARDI_10H });
+    const provisoire = await accepter(lien);
+    for (const t of ['T01', 'T02', 'T03']) {
+      const r = await appel(provisoire, 'POST', '/api/entree/repondre', { texte: t, reponse: { position: 2, raison: 1 }, pari: null, jeton: null });
+      assert.equal(r.statut, 200, r.texte);
+    }
+    porteur = await compteApple(provisoire, 'Porteur-S5', 'sub.porteur.s5.0001');
+    const etat = (await appel(porteur, 'GET', '/api/etat')).json.donnees;
+    assert.equal(etat.session, 'compte');
+    assert.equal(etat.finDuTest, null);
+    const cercle = await appel(porteur, 'POST', '/api/cercle', { nom: 'Famille-S5' });
+    assert.equal(cercle.statut, 200, cercle.texte);
+    // Sa session : 30 jours, sans borne de fin du test.
+    const expire = (await base.admin.query<{ e: Date }>(
+      "SELECT max(s.expire_le) AS e FROM session s JOIN joueur j ON j.id = s.joueur_id WHERE j.etat = 'compte' AND j.pseudo = 'Porteur-S5'")).rows[0]?.e;
+    assert.ok(expire && expire.getTime() >= MARDI_10H.getTime() + 29 * 86_400_000, 'une session de compte de 30 jours');
+    const reglages = (await appel(porteur, 'GET', '/api/reglages')).json.donnees;
+    assert.equal(reglages.finDuTest, null);
+  });
+
+  test('le relecteur d’Apple, jeudi 24 à 11h, par le lien de relecture : le cercle de démonstration, et des cartes dès son premier jour', async () => {
+    const jeudi = instantParis('2026-12-24', 11, 0);
+    s.horloge.regler(jeudi);
+    const lien = await fabriquerLienDeRelecture(base.module('proprietaire'), { secret: s.config.secretSession as Buffer, adressePublique: s.config.adressePublique, maintenant: jeudi });
+    const provisoire = await accepter(lien);
+    for (const [i, t] of ['T01', 'T02', 'T03'].entries()) {
+      const r = await appel(provisoire, 'POST', '/api/entree/repondre', { texte: t, reponse: { position: 4, raison: 1 }, pari: 3, jeton: null });
+      assert.equal(r.statut, 200, `${i} ${r.texte}`);
+    }
+    const compte = await compteApple(provisoire, 'Relecteur-S5', 'sub.relecteur.s5.0001');
+    const cercles = (await base.admin.query<{ c: string }>('SELECT cercle_id AS c FROM demonstration_cercle')).rows;
+    assert.equal(cercles.length, 1);
+    const voir = (await appel(compte, 'POST', '/api/cercle/voir', { cercle: cercles[0]?.c })).json.donnees;
+    assert.deepEqual(voir.membres.map((m: { visage: { pseudo: string } }) => m.visage.pseudo), [...PERSONNAGES.map((p) => p.pseudo), 'Relecteur-S5']);
+    const ouverte = (await appel(compte, 'POST', '/api/deviner/ouvrir', { cercle: cercles[0]?.c })).json.donnees;
+    assert.equal(ouverte.etape.type, 'deviner', JSON.stringify(ouverte.etape));
+    assert.equal(ouverte.etape.ouverte, true);
+    assert.equal(ouverte.etape.texteHier.id, 'T04', 'le texte du 23, la veille');
+    assert.equal(ouverte.etape.cartes.length, 3);
+  });
+
+  test('le lot épuisé (du 30 décembre au 2 janvier) : chaque écran répond, sans erreur', async () => {
+    for (const jour of ['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-02']) {
+      for (const [h, mn] of [[12, 0], [18, 5]] as const) {
+        s.horloge.regler(instantParis(jour, h, mn));
+        for (const chemin of ['/api/etat', '/api/aujourdhui', '/api/revelation', '/api/cercles', '/api/reglages']) {
+          const r = await appel(porteur, 'GET', chemin);
+          // La révélation sans rien à révéler répond `rien_a_reveler` (409, une réponse du contrat que l'application
+          // sait lire) ; tout le reste, 200. Jamais d'erreur du serveur.
+          if (chemin === '/api/revelation' && r.statut === 409) assert.equal(r.json.erreur, 'rien_a_reveler', `${jour} ${h}h${mn}`);
+          else assert.equal(r.statut, 200, `${jour} ${h}h${mn} ${chemin} : ${r.texte}`);
+        }
+      }
+    }
+    s.horloge.regler(instantParis('2026-12-31', 12, 0));
+    const a = (await appel(porteur, 'GET', '/api/aujourdhui')).json.donnees;
+    assert.equal(a.etape.type, 'en_attendant', JSON.stringify(a.etape));
+    assert.equal(a.etape.phraseDuJour, null);
+  });
+});

@@ -37,12 +37,15 @@ export const ENTREE = Object.freeze({
     droits: 'Qui, durée, droits',
     retourAuTexte: 'Retour au texte',
     apresRefus: 'D’accord, rien n’a été gardé. Tu peux revenir par ce lien pendant 7 jours.',
+    /** Le créateur entré par « Créer mon cercle », sans lien (version publique, D-075 ; UX, 21 décembre 2026). */
+    apresRefusSansLien: 'D’accord, rien n’a été gardé. Tu peux revenir quand tu veux.',
     // Un joueur qui a déjà une session (une nouvelle version de la carte, ou un compte sans accord) touche « Non
-    // merci » : rien n'est enregistré, et il ne peut pas répondre tant qu'il n'a pas accepté (P-34). Mots : UX.
-    apresRefusAvecSession: 'A_ECRIRE',
-    // « Qui, durée, droits » (N6), dans l'application : son texte vient avec 2-9 (mots d'UX après Juridique, CONTRAT.md,
-    // partie 9, point 4). D'ici là, la feuille dit seulement qu'il arrive.
-    droitsAVenir: 'A_ECRIRE',
+    // merci » : rien n'est enregistré, et il ne peut pas répondre tant qu'il n'a pas accepté (P-34). Un seul titre, puis
+    // « Retour » vers la carte (UX, 21 décembre 2026, d'après la proposition de Juridique, sortie/juridique.md, 1.1).
+    apresRefusAvecSession: 'D’accord. Sans ton accord, tu ne peux pas répondre aux textes.',
+    // La feuille « Qui, durée, droits » de la carte. Mot de transition (UX, 21 décembre 2026) : la feuille devrait
+    // montrer N6 lui-même (`REGLAGES.n6`, avec `GET /api/droits`, qui marche sans session) ; ce mot tombe alors.
+    droitsAVenir: 'L’essentiel est sur cette carte. Le texte entier est la politique de confidentialité d’Elenchos : tu le trouves sur sa page dans l’App Store et, une fois ton compte créé, dans Moi › Réglages › Qui, durée, droits.',
   }),
 
   /** 1.5 : « Et Thomas ? » */
@@ -122,10 +125,11 @@ export const ENTREE = Object.freeze({
     dire: 'Tu peux le dire à qui t’a envoyé ce lien.',
   }),
 
-  /** Un joueur qui a déjà un compte ouvre un lien de créateur (fabriqué par le porteur pour quelqu'un qui n'a pas de
-   *  compte) : il n'a rien à y relever ; pour un autre cercle, Le Cercle › « + Créer un cercle ». Mots : UX. */
+  /** Un joueur qui a déjà un compte ouvre un lien de créateur (fabriqué pour quelqu'un qui n'a pas de compte) : il n'a
+   *  rien à y relever ; pour un autre cercle, Le Cercle › son nom (5.6) › « + Créer un cercle ». Un bouton,
+   *  « Continuer ». Mots d'UX du 21 décembre 2026. */
   createurDejaInscrit: Object.freeze({
-    titre: 'A_ECRIRE',
-    texte: 'A_ECRIRE',
+    titre: 'Tu as déjà un compte',
+    texte: 'Ce lien sert à créer un premier cercle. Pour en créer un autre, va dans Le Cercle, touche le nom de ton cercle, puis « + Créer un cercle ».',
   }),
 });

@@ -6,6 +6,9 @@
 // proposées aux testeurs (plan-jeu-entier-equipe.md, 2.2) : la fabrication pour TestFlight la tient par sa propre
 // règle, plus stricte, écrite dans .github/workflows/app-testflight.yml (dès 14h), et non par ce module.
 // La variable IGNORER_HORAIRES=oui lève la garde en local seulement : elle est refusée chez Scalingo et sur GitHub.
+// D-075 (21 décembre 2026) suspend la règle jusqu'à la sortie sur l'App Store : `HORAIRES_SUSPENDUS` fait passer
+// `verifierHoraires` à toute heure, avec son propre message. Le code de la règle reste entier et testé ; il suffit de
+// remettre la constante à false à la sortie pour le rallumer.
 
 import { partiesParis } from './horloge.ts';
 
@@ -23,9 +26,14 @@ export function environnementProtege(env: NodeJS.ProcessEnv): boolean {
   return MARQUEURS_PROTEGES.some((nom) => env[nom] !== undefined && env[nom] !== '');
 }
 
+/** D-075 : suspendue jusqu'à la sortie sur l'App Store ; à remettre à false à la sortie. */
+export const HORAIRES_SUSPENDUS: boolean = true;
+
 export type VerdictHoraires = { ok: boolean; message: string };
 
-export function verifierHoraires(d: Date, env: NodeJS.ProcessEnv): VerdictHoraires {
+/** Le troisième paramètre ne sert qu'aux tests, qui vérifient la règle elle-même en le forçant à false. */
+export function verifierHoraires(d: Date, env: NodeJS.ProcessEnv, suspendus: boolean = HORAIRES_SUSPENDUS): VerdictHoraires {
+  if (suspendus) return { ok: true, message: "Horaires : règle suspendue jusqu'à la sortie (D-075)." };
   if (!fenetreInterdite(d)) return { ok: true, message: 'Horaires : installation permise.' };
   const demande = env.IGNORER_HORAIRES === 'oui';
   if (demande && !environnementProtege(env)) {

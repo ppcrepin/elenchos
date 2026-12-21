@@ -38,6 +38,7 @@
  *   oublierLien: () => void,
  *   rangerJeton: (jeton: string) => Promise<void>,
  *   oublierJeton: () => Promise<void>,
+ *   creerMonCercle: () => void,
  * }} Gestes
  */
 

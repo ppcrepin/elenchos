@@ -88,21 +88,20 @@
   {
    "role": "jour",
    "rang": 2,
-   "id": "T24",
+   "id": "T12",
    "tension": "EP",
-   "sens": 1,
+   "sens": 0,
    "issue": "rejete",
    "procedure": false,
-   "commission": "commission des affaires culturelles et de l'éducation",
-   "objet": "amendement",
+   "commission": "commission des affaires sociales",
+   "objet": "article",
    "formes": [
-    "Supprimer",
-    "objet:amendement",
-    "ligne fixe de suppression"
+    "Parkings",
+    "objet:article"
    ],
-   "scrutin": 5384,
+   "scrutin": 3274,
    "etat": "rédigé (fiche)",
-   "sujet": "Supprimer le contrôle des grands groupes de médias"
+   "sujet": "Parkings gratuits dans les hôpitaux publics"
   },
   {
    "role": "jour",
@@ -182,25 +181,6 @@
   {
    "role": "jour",
    "rang": 7,
-   "id": "T10",
-   "tension": "SR",
-   "sens": 0,
-   "issue": "adopte",
-   "procedure": false,
-   "commission": "commission des affaires sociales",
-   "objet": "amendement",
-   "formes": [
-    "Supprimer",
-    "objet:amendement",
-    "ligne fixe de suppression"
-   ],
-   "scrutin": 3685,
-   "etat": "rédigé (fiche)",
-   "sujet": "Supprimer le gel des retraites et des aides en 2026"
-  },
-  {
-   "role": "jour",
-   "rang": 8,
    "id": "T11",
    "tension": "S",
    "sens": 1,
@@ -219,21 +199,41 @@
   },
   {
    "role": "jour",
-   "rang": 9,
-   "id": "T12",
-   "tension": "EP",
+   "rang": 8,
+   "id": "T10",
+   "tension": "SR",
    "sens": 0,
-   "issue": "rejete",
+   "issue": "adopte",
    "procedure": false,
    "commission": "commission des affaires sociales",
-   "objet": "article",
+   "objet": "amendement",
    "formes": [
-    "Parkings",
-    "objet:article"
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
    ],
-   "scrutin": 3274,
+   "scrutin": 3685,
    "etat": "rédigé (fiche)",
-   "sujet": "Parkings gratuits dans les hôpitaux publics"
+   "sujet": "Supprimer le gel des retraites et des aides en 2026"
+  },
+  {
+   "role": "jour",
+   "rang": 9,
+   "id": "T24",
+   "tension": "EP",
+   "sens": 1,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des affaires culturelles et de l'éducation",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 5384,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer le contrôle des grands groupes de médias"
   },
   {
    "role": "jour",
@@ -366,21 +366,58 @@
    "sujet": "Supprimer le séjour protégé des victimes étrangères"
   },
   {
+   "role": "jour",
+   "rang": 17,
+   "id": "T05",
+   "tension": "EM",
+   "sens": 1,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des finances",
+   "objet": "amendement",
+   "formes": [
+    "Heures",
+    "objet:amendement"
+   ],
+   "scrutin": 8750,
+   "etat": "rédigé (fiche)",
+   "sujet": "Heures supplémentaires sans impôt, sans plafond"
+  },
+  {
+   "role": "jour",
+   "rang": 18,
+   "id": "T27",
+   "tension": "SO",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des lois",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 4746,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer le renouvellement automatique des titres de séjour"
+  },
+  {
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
    "objet": "amendement",
    "scrutin": null,
-   "tension": "EM",
-   "sens": 1,
+   "tension": "T",
+   "sens": 0,
    "issue": "rejete",
-   "commission": "à déterminer (remplacement AF)",
-   "sujet": "À remplacer (8434 écarté : texte entier adopté, C21) ; égalité ou mérite, sens 1, rejeté (T05 retirée)",
+   "commission": "à déterminer (remplacement AB)",
+   "sujet": "À remplacer (T23, 8322, retirée : mesure rétablie par la commission mixte paritaire, D-073 point 7) ; tradition",
    "formes": [
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 17
+   "rang": 19
   },
   {
    "scrutin": 6077,
@@ -397,49 +434,15 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 18
-  },
-  {
-   "scrutin": null,
-   "tension": "SO",
-   "sens": 1,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement D)",
-   "sujet": "À remplacer (place laissée par 3261, passé au jour 4)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement"
-   ],
-   "role": "jour",
-   "rang": 19
-  },
-  {
-   "scrutin": null,
-   "tension": "L",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement Z)",
-   "sujet": "À remplacer (8421 écarté : aucune raison « décision nationale »)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement"
-   ],
-   "role": "jour",
    "rang": 20
   },
   {
    "scrutin": null,
-   "tension": "SO",
+   "tension": "P",
    "sens": 0,
    "issue": "rejete",
-   "commission": "à déterminer (remplacement K)",
-   "sujet": "À remplacer (10108 écarté : les deux côtés défendent la même protection des œuvres européennes ; le « contre » juge le texte déjà suffisant)",
+   "commission": "à déterminer (remplacement E)",
+   "sujet": "À remplacer (recoupement, ancien jour 27)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -452,11 +455,11 @@
   },
   {
    "scrutin": null,
-   "tension": "S",
-   "sens": 0,
+   "tension": "EP",
+   "sens": 1,
    "issue": "adopte",
-   "commission": "à déterminer (remplacement AA)",
-   "sujet": "À remplacer (8308 écarté : les raisons « contre » portent sur la méthode et le droit, aucune attendue « liberté »)",
+   "commission": "à déterminer (remplacement M)",
+   "sujet": "À remplacer (9359 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -466,40 +469,6 @@
    ],
    "role": "jour",
    "rang": 22
-  },
-  {
-   "scrutin": null,
-   "tension": "SO",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement W)",
-   "sujet": "À remplacer (8696 écarté : convention avec un pays précis, tension illisible)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement"
-   ],
-   "role": "jour",
-   "rang": 23
-  },
-  {
-   "scrutin": null,
-   "tension": "L",
-   "sens": 1,
-   "issue": "rejete",
-   "commission": "à déterminer (fenêtre de 24 mois) bis",
-   "sujet": "À pourvoir : décision nationale, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
-   "supprimer": false,
-   "etat": "à pourvoir",
-   "confiance": "basse",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement"
-   ],
-   "role": "jour",
-   "rang": 24
   },
   {
    "scrutin": null,
@@ -516,18 +485,52 @@
     "objet:amendement"
    ],
    "role": "jour",
+   "rang": 23
+  },
+  {
+   "scrutin": null,
+   "tension": "EP",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement O)",
+   "sujet": "À remplacer (9143 retiré : budget 2027 déjà deux fois au lot, arbitrage b)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 24
+  },
+  {
+   "scrutin": null,
+   "tension": "SO",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement W)",
+   "sujet": "À remplacer (8696 écarté : convention avec un pays précis, tension illisible)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
    "rang": 25
   },
   {
-   "scrutin": 5428,
-   "tension": "L",
+   "scrutin": null,
+   "tension": "P",
    "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des affaires économiques",
-   "sujet": "Préemption des baux commerciaux par les mairies (amendement)",
+   "issue": "adopte",
+   "commission": "à déterminer (fenêtre de 18 mois)",
+   "sujet": "À pourvoir : précaution, stock actuel (eau potable, ZFE) (18 mois, D-073 point 3)",
    "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne",
+   "etat": "à pourvoir",
+   "confiance": "basse",
    "objet": "amendement",
    "formes": [
     "objet:amendement"
@@ -537,11 +540,11 @@
   },
   {
    "scrutin": null,
-   "tension": "EM",
-   "sens": 1,
+   "tension": "S",
+   "sens": 0,
    "issue": "adopte",
-   "commission": "à déterminer (remplacement N)",
-   "sujet": "À remplacer (8813 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a)",
+   "commission": "à déterminer (remplacement AA)",
+   "sujet": "À remplacer (8308 écarté : les raisons « contre » portent sur la méthode et le droit, aucune attendue « liberté »)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -555,12 +558,12 @@
   {
    "scrutin": null,
    "tension": "L",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement V)",
-   "sujet": "À remplacer (case ajoutée : 3061 pris pour le jour 12)",
+   "sens": 1,
+   "issue": "rejete",
+   "commission": "à déterminer (fenêtre de 24 mois) bis",
+   "sujet": "À pourvoir : décision nationale, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
    "supprimer": false,
-   "etat": "à remplacer",
+   "etat": "à pourvoir",
    "confiance": "basse",
    "objet": "amendement",
    "formes": [
@@ -592,12 +595,12 @@
   {
    "scrutin": null,
    "tension": "L",
-   "sens": 1,
+   "sens": 0,
    "issue": "adopte",
-   "commission": "à déterminer (fenêtre de 24 mois)",
-   "sujet": "À pourvoir : décision nationale, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
+   "commission": "à déterminer (remplacement V)",
+   "sujet": "À remplacer (case ajoutée : 3061 pris pour le jour 12)",
    "supprimer": false,
-   "etat": "à pourvoir",
+   "etat": "à remplacer",
    "confiance": "basse",
    "objet": "amendement",
    "formes": [
@@ -608,17 +611,19 @@
   },
   {
    "scrutin": null,
-   "tension": "SO",
+   "tension": "SR",
    "sens": 1,
    "issue": "adopte",
-   "commission": "à déterminer (remplacement R)",
-   "sujet": "À remplacer (case ajoutée : 10429 pris pour le jour 16)",
-   "supprimer": false,
+   "commission": "à déterminer (remplacement Q)",
+   "sujet": "À remplacer (3434 retiré : sécurité sociale 2026 déjà deux fois au lot, arbitrage b) ; un amendement de suppression adopté (C21)",
+   "supprimer": true,
    "etat": "à remplacer",
    "confiance": "basse",
    "objet": "amendement",
    "formes": [
-    "objet:amendement"
+    "objet:amendement",
+    "Supprimer",
+    "ligne fixe de suppression"
    ],
    "role": "jour",
    "rang": 31
@@ -643,25 +648,21 @@
    "rang": 32
   },
   {
-   "role": "jour",
-   "rang": 33,
-   "id": "T25",
-   "tension": "SR",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "scrutin": null,
+   "tension": "S",
    "sens": 0,
    "issue": "rejete",
-   "procedure": false,
-   "commission": "commission des affaires sociales",
-   "objet": "amendement",
+   "commission": "à déterminer (remplacement AD)",
+   "sujet": "À remplacer (T22, 5287, retirée : recoupe un essai)",
    "formes": [
-    "Supprimer",
-    "objet:amendement",
-    "ligne fixe de suppression"
+    "objet:amendement"
    ],
-   "scrutin": 6900,
-   "etat": "rédigé (fiche T25, en réserve dans le lot : à promouvoir à ce jour)",
-   "sujet": "Supprimer la baisse du chômage des ruptures conventionnelles",
-   "fiche": "T25",
-   "jour_min": 33
+   "role": "jour",
+   "rang": 33
   },
   {
    "role": "jour",
@@ -685,30 +686,28 @@
   },
   {
    "scrutin": null,
-   "tension": "SR",
+   "tension": "SO",
    "sens": 1,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement Q)",
-   "sujet": "À remplacer (3434 retiré : sécurité sociale 2026 déjà deux fois au lot, arbitrage b) ; un amendement de suppression adopté (C21)",
-   "supprimer": true,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement D)",
+   "sujet": "À remplacer (place laissée par 3261, passé au jour 4)",
+   "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
    "objet": "amendement",
    "formes": [
-    "objet:amendement",
-    "Supprimer",
-    "ligne fixe de suppression"
+    "objet:amendement"
    ],
    "role": "jour",
    "rang": 35
   },
   {
    "scrutin": null,
-   "tension": "T",
+   "tension": "L",
    "sens": 0,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement S)",
-   "sujet": "À remplacer (8612 écarté : le débat porte sur l auteur de la résolution et la méthode, pas sur une valeur) ; tradition",
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement Z)",
+   "sujet": "À remplacer (8421 écarté : aucune raison « décision nationale »)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -721,11 +720,11 @@
   },
   {
    "scrutin": null,
-   "tension": "P",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement H)",
-   "sujet": "À remplacer (9049 écarté : discussion commune mêlée, pas d attendue « contre »)",
+   "tension": "SO",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement R)",
+   "sujet": "À remplacer (case ajoutée : 10429 pris pour le jour 16)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -737,38 +736,25 @@
    "rang": 37
   },
   {
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement",
-   "scrutin": null,
-   "tension": "T",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement AC)",
-   "sujet": "À remplacer (T21, 1303, retirée : recoupe un essai) ; changement",
-   "formes": [
-    "objet:amendement"
-   ],
    "role": "jour",
-   "rang": 38
-  },
-  {
-   "scrutin": null,
-   "tension": "EP",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement M)",
-   "sujet": "À remplacer (9359 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
+   "rang": 38,
+   "id": "T25",
+   "tension": "SR",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des affaires sociales",
    "objet": "amendement",
    "formes": [
-    "objet:amendement"
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
    ],
-   "role": "jour",
-   "rang": 39
+   "scrutin": 6900,
+   "etat": "rédigé (fiche T25, en réserve dans le lot : à promouvoir à ce jour)",
+   "sujet": "Supprimer le chômage raccourci après rupture conventionnelle",
+   "fiche": "T25",
+   "jour_min": 33
   },
   {
    "scrutin": null,
@@ -785,24 +771,58 @@
     "objet:amendement"
    ],
    "role": "jour",
+   "rang": 39
+  },
+  {
+   "scrutin": null,
+   "tension": "L",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement AH)",
+   "sujet": "À remplacer (5428 écarté le 21 décembre 2026 : amendement technique, aucun député du côté « contre » n en parle)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
    "rang": 40
   },
   {
-   "scrutin": 7880,
-   "tension": "EP",
-   "sens": 0,
+   "scrutin": null,
+   "tension": "EM",
+   "sens": 1,
    "issue": "adopte",
-   "commission": "commission des affaires culturelles et de l'éducation",
-   "sujet": "Sport professionnel : amendement après l'article 9",
+   "commission": "à déterminer (remplacement N)",
+   "sujet": "À remplacer (8813 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a)",
    "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne",
+   "etat": "à remplacer",
+   "confiance": "basse",
    "objet": "amendement",
    "formes": [
     "objet:amendement"
    ],
    "role": "jour",
    "rang": 41
+  },
+  {
+   "scrutin": null,
+   "tension": "SO",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement K)",
+   "sujet": "À remplacer (10108 écarté : les deux côtés défendent la même protection des œuvres européennes ; le « contre » juge le texte déjà suffisant)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 42
   },
   {
    "scrutin": 8956,
@@ -821,15 +841,15 @@
     "ligne fixe de suppression"
    ],
    "role": "jour",
-   "rang": 42
+   "rang": 43
   },
   {
    "scrutin": null,
-   "tension": "P",
+   "tension": "EM",
    "sens": 0,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement E)",
-   "sujet": "À remplacer (recoupement, ancien jour 27)",
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement F)",
+   "sujet": "À remplacer (8738 écarté : tension illisible)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -838,26 +858,24 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 43
+   "rang": 44
   },
   {
-   "scrutin": 4746,
-   "tension": "SO",
+   "scrutin": 7880,
+   "tension": "EP",
    "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des lois",
-   "sujet": "Supprimer le renouvellement automatique des titres de séjour de longue durée",
-   "supprimer": true,
+   "issue": "adopte",
+   "commission": "commission des affaires culturelles et de l'éducation",
+   "sujet": "Sport professionnel : amendement après l'article 9",
+   "supprimer": false,
    "etat": "candidat, à lire",
    "confiance": "moyenne",
    "objet": "amendement",
    "formes": [
-    "objet:amendement",
-    "Supprimer",
-    "ligne fixe de suppression"
+    "objet:amendement"
    ],
    "role": "jour",
-   "rang": 44
+   "rang": 45
   },
   {
    "scrutin": null,
@@ -876,41 +894,7 @@
     "ligne fixe de suppression"
    ],
    "role": "jour",
-   "rang": 45
-  },
-  {
-   "scrutin": null,
-   "tension": "P",
-   "sens": 1,
-   "issue": "rejete",
-   "commission": "à déterminer (fenêtre de 24 mois) quater",
-   "sujet": "À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
-   "supprimer": false,
-   "etat": "à pourvoir",
-   "confiance": "basse",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement"
-   ],
-   "role": "jour",
    "rang": 46
-  },
-  {
-   "scrutin": 3478,
-   "tension": "SR",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des affaires sociales",
-   "sujet": "Geler les exonérations de cotisations plutôt que les allocations (sécurité sociale 2026)",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement"
-   ],
-   "role": "jour",
-   "rang": 47
   },
   {
    "scrutin": null,
@@ -927,15 +911,32 @@
     "objet:amendement"
    ],
    "role": "jour",
+   "rang": 47
+  },
+  {
+   "scrutin": 3478,
+   "tension": "SR",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "commission des affaires sociales",
+   "sujet": "Geler les exonérations de cotisations plutôt que les allocations (sécurité sociale 2026)",
+   "supprimer": false,
+   "etat": "candidat, à lire",
+   "confiance": "moyenne",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
    "rang": 48
   },
   {
    "scrutin": null,
-   "tension": "EM",
+   "tension": "T",
    "sens": 0,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement F)",
-   "sujet": "À remplacer (8738 écarté : tension illisible)",
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement S)",
+   "sujet": "À remplacer (8612 écarté : le débat porte sur l auteur de la résolution et la méthode, pas sur une valeur) ; tradition",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -945,6 +946,40 @@
    ],
    "role": "jour",
    "rang": 49
+  },
+  {
+   "scrutin": null,
+   "tension": "L",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (fenêtre de 24 mois)",
+   "sujet": "À pourvoir : décision nationale, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
+   "supprimer": false,
+   "etat": "à pourvoir",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 50
+  },
+  {
+   "scrutin": null,
+   "tension": "P",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement H)",
+   "sujet": "À remplacer (9049 écarté : discussion commune mêlée, pas d attendue « contre »)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 51
   },
   {
    "scrutin": null,
@@ -961,7 +996,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 50
+   "rang": 52
   },
   {
    "scrutin": 9242,
@@ -978,58 +1013,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 51
-  },
-  {
-   "scrutin": null,
-   "tension": "P",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "à déterminer (fenêtre de 18 mois)",
-   "sujet": "À pourvoir : précaution, stock actuel (eau potable, ZFE) (18 mois, D-073 point 3)",
-   "supprimer": false,
-   "etat": "à pourvoir",
-   "confiance": "basse",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement"
-   ],
-   "role": "jour",
-   "rang": 52
-  },
-  {
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement",
-   "scrutin": null,
-   "tension": "S",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement AD)",
-   "sujet": "À remplacer (T22, 5287, retirée : recoupe un essai)",
-   "formes": [
-    "objet:amendement"
-   ],
-   "role": "jour",
    "rang": 53
-  },
-  {
-   "scrutin": null,
-   "tension": "EP",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement O)",
-   "sujet": "À remplacer (9143 retiré : budget 2027 déjà deux fois au lot, arbitrage b)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement"
-   ],
-   "role": "jour",
-   "rang": 54
   },
   {
    "scrutin": null,
@@ -1046,7 +1030,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 55
+   "rang": 54
   },
   {
    "supprimer": false,
@@ -1055,10 +1039,27 @@
    "objet": "amendement",
    "scrutin": null,
    "tension": "T",
-   "sens": 0,
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement AC)",
+   "sujet": "À remplacer (T21, 1303, retirée : recoupe un essai) ; changement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 55
+  },
+  {
+   "scrutin": null,
+   "tension": "P",
+   "sens": 1,
    "issue": "rejete",
-   "commission": "à déterminer (remplacement AB)",
-   "sujet": "À remplacer (T23, 8322, retirée : mesure rétablie par la commission mixte paritaire, D-073 point 7) ; tradition",
+   "commission": "à déterminer (fenêtre de 24 mois) quater",
+   "sujet": "À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
+   "supprimer": false,
+   "etat": "à pourvoir",
+   "confiance": "basse",
+   "objet": "amendement",
    "formes": [
     "objet:amendement"
    ],
@@ -1118,7 +1119,7 @@
    ],
    "scrutin": 6900,
    "etat": "rédigé (fiche)",
-   "sujet": "Supprimer la baisse du chômage des ruptures conventionnelles"
+   "sujet": "Supprimer le chômage raccourci après rupture conventionnelle"
   },
   {
    "scrutin": 7894,

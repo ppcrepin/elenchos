@@ -41,7 +41,7 @@ export const TRAVAIL_DU_MODULE: Readonly<Record<NomModule, string>> = {
 /** Le module de chaque route du contrat. Le type exige toutes les routes de `Routes`, et rien d'autre. */
 export const ROUTES_PAR_MODULE = {
   'GET /api/etat': 'etat',
-  'POST /api/lien': 'entree', 'GET /api/accord': 'entree', 'POST /api/accord': 'entree', 'GET /api/entree': 'entree',
+  'POST /api/lien': 'entree', 'POST /api/creer': 'entree', 'GET /api/accord': 'entree', 'POST /api/accord': 'entree', 'GET /api/entree': 'entree',
   'POST /api/entree/repondre': 'entree', 'GET /api/entree/bilan': 'entree',
   'GET /api/compte': 'compte', 'POST /api/compte/pseudo': 'compte', 'POST /api/connexion/debut': 'compte',
   'POST /api/connexion/apple': 'compte', 'POST /api/connexion/echanger': 'compte', 'POST /api/compte/email': 'compte',

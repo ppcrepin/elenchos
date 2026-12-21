@@ -6,6 +6,7 @@ import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { test } from 'node:test';
 import { chiffrementBase, creerPoolModule } from '../../src/base/connexion.ts';
 import { lireConfig, REGLAGES_DANGEREUX } from '../../src/serveur/config.ts';
+import { echeanceCompte, finDuTest } from '../../src/serveur/sessions.ts';
 import {
   b64url, chiffrerPourquoi, chiffrerReponse, dechiffrerPourquoi, dechiffrerReponse, deriverCle, deriverCleIdentite, empreinte,
   empreinteIdentite, LONGUEUR_POURQUOI_CHIFFRE, LONGUEUR_REPONSE_CHIFFREE,
@@ -76,18 +77,33 @@ test('les trois clés sont distinctes : la même valeur collée deux fois est re
   }
 });
 
-test('en ligne, FIN_DU_TEST est exigée : sans elle, le serveur refuse de démarrer (D-061, point 2) ; en local, elle peut manquer', () => {
+test('FIN_DU_TEST est facultative, en ligne comme en local (D-075) : absente, pas de fin de test ; illisible, le serveur refuse de démarrer', () => {
   const enLigne = envComplet({ CONTAINER: 'web-1' });
   assert.equal(lireConfig(enLigne).peutDemarrer, true);
+  assert.equal(lireConfig(enLigne).finDuTest, '2027-03-31');
   delete enLigne.FIN_DU_TEST;
   const c = lireConfig(enLigne);
   assert.equal(c.enLigne, true);
-  assert.equal(c.peutDemarrer, false);
-  assert.ok(c.manquants.includes('FIN_DU_TEST'));
-  assert.equal(lireConfig(envComplet({ CONTAINER: 'web-1', FIN_DU_TEST: '2027-02-30' })).peutDemarrer, false);
+  assert.equal(c.peutDemarrer, true);
+  assert.equal(c.finDuTest, null);
+  assert.ok(!c.manquants.includes('FIN_DU_TEST'));
+  assert.equal(lireConfig({ ...enLigne, FIN_DU_TEST: '' }).peutDemarrer, true);
+  const illisible = lireConfig(envComplet({ CONTAINER: 'web-1', FIN_DU_TEST: '2027-02-30' }));
+  assert.equal(illisible.peutDemarrer, false);
+  assert.ok(illisible.manquants.includes('FIN_DU_TEST'));
+  assert.equal(lireConfig(envComplet({ FIN_DU_TEST: '31/03/2027' })).peutDemarrer, false);
   const local = envComplet();
   delete local.FIN_DU_TEST;
   assert.equal(lireConfig(local).peutDemarrer, true);
+});
+
+test('sans FIN_DU_TEST, une session de compte dure ses 30 jours, sans borne (D-075 ; le code de la fin du test reste)', () => {
+  const maintenant = new Date('2027-03-30T10:00:00Z');
+  const trente = new Date(maintenant.getTime() + 30 * 24 * 3600 * 1000);
+  assert.equal(finDuTest(null), null);
+  assert.equal(echeanceCompte(maintenant, null).getTime(), trente.getTime());
+  // Avec le réglage, la borne joue toujours : minuit, heure de Paris, à la fin du 31 mars.
+  assert.equal(echeanceCompte(maintenant, '2027-03-31').toISOString(), '2027-03-31T22:00:00.000Z');
 });
 
 test('un réglage absent ou illisible est signalé par son nom, jamais par sa valeur ; la fonction qui en dépend est coupée', () => {
@@ -205,9 +221,10 @@ test('le journal connaît chaque route du contrat (vérifié aussi à la compila
     'GET /api/moi/titres', 'GET /api/moi/historique', 'POST /api/inviter/voir', 'POST /api/recu', 'GET /confidentialite'] as const) {
     assert.equal(assainir({ evenement: 'requete', route: r }).route, r, r);
   }
-  // 53 routes de `Routes` sous /api/, plus POST /api/recu : les 54 routes /api/ du contrat (dont les trois réglages
-  // nouveaux du travail 2-9), et les deux /dev/.
-  assert.equal(ROUTES.filter((r) => r.startsWith('GET /api/') || r.startsWith('POST /api/')).length, 54);
+  // 54 routes de `Routes` sous /api/, plus POST /api/recu : les 55 routes /api/ du contrat (dont les trois réglages
+  // nouveaux du travail 2-9, et `POST /api/creer`, « Créer mon cercle », corrections de la revue de code A1), et les
+  // deux /dev/.
+  assert.equal(ROUTES.filter((r) => r.startsWith('GET /api/') || r.startsWith('POST /api/')).length, 55);
   assert.equal(ROUTES.filter((r) => r.includes(' /dev/')).length, 2);
   // Les routes de la version de test qui n'existent plus s'écrivent « (autre) ».
   for (const r of ['POST /api/passage', 'POST /api/cercle/voir?cercle=x', 'GET /api/cercle']) {

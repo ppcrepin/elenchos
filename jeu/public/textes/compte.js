@@ -50,8 +50,8 @@ export const COMPTE = Object.freeze({
   adresse: Object.freeze({
     champ: 'E-mail',
     recevoir: 'Recevoir mon code',
-    // `adresse_invalide`, sous le champ (CONTRAT.md, partie 6 : « mots : UX ») ; avant d'allumer la voie e-mail.
-    invalide: 'A_ECRIRE',
+    // `adresse_invalide`, sous le champ (CONTRAT.md, partie 6 : « mots : UX » ; UX, 21 décembre 2026).
+    invalide: 'Cette adresse ne semble pas juste. Vérifie-la.',
   }),
 
   /** 1.9 : l'écran du code (CONTRAT.md, partie 11 ; N7). Sans « Plus tard » : le jeu attend le code (D-058). */
@@ -70,9 +70,10 @@ export const COMPTE = Object.freeze({
   /** La connexion (mots d'UX de l'étape 1 ; CONTRAT.md, 2.5 et partie 6 ; mots-etape2.md, 8 et 11 c). */
   connexion: Object.freeze({
     expiree: 'La connexion à ton compte a pris trop de temps. Il suffit de recommencer.',
-    compteInconnu: 'Aucun compte Elenchos n’est lié à ce compte Apple. Pour entrer, touche le lien d’invitation qu’un proche t’a envoyé.',
+    // Version publique (D-075) : on peut aussi entrer en créant son cercle, depuis l'accueil (textes/accueil.js, `creer`).
+    compteInconnu: 'Aucun compte Elenchos n’est lié à ce compte Apple. Pour commencer, touche « Créer mon cercle », ou le lien d’invitation qu’un proche t’a envoyé.',
     /** `compte_inconnu`, dès que deux voies existent (mots-etape2.md, 11 c). {voie} : « Apple » ou « Google ». */
-    compteInconnuVoie: 'Aucun compte Elenchos n’est lié à ce compte {voie}. Tu as peut-être utilisé une autre voie la première fois. Sinon, pour entrer, touche le lien d’invitation qu’un proche t’a envoyé.',
+    compteInconnuVoie: 'Aucun compte Elenchos n’est lié à ce compte {voie}. Tu as peut-être utilisé une autre voie la première fois. Sinon, pour commencer, touche « Créer mon cercle », ou le lien d’invitation qu’un proche t’a envoyé.',
     nomsDesVoies: Object.freeze({ apple: 'Apple', google: 'Google' }),
     echouee: 'La connexion à ton compte n’a pas abouti. Tu peux recommencer.',
     // Le refus d'un compte Google d'organisation (P-41 ; règle 4 de Juridique).
@@ -96,10 +97,12 @@ export const COMPTE = Object.freeze({
     titre: 'Effacer tes réponses ?',
     invite: 'Tes réponses aux trois textes et tes paris sont effacés tout de suite. Ce lien ne servira plus.',
     createur: 'Tes réponses aux trois textes sont effacées tout de suite. Ce lien ne servira plus.',
+    /** Le créateur entré par « Créer mon cercle », sans lien (version publique, D-075 ; UX, 21 décembre 2026). */
+    createurSansLien: 'Tes réponses aux trois textes sont effacées tout de suite.',
     effacer: 'Effacer',
     annuler: 'Annuler',
     fait: 'C’est effacé.',
-    apres: 'Tu peux supprimer l’application de ton iPhone, et arrêter le test dans TestFlight.',
+    apres: 'Tu peux aussi supprimer l’application de ton iPhone.',
     fermer: 'Fermer',
   }),
 

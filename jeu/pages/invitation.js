@@ -1,8 +1,8 @@
 // @ts-check
 // Le seul script des pages web (DECISIONS-TECHNIQUES 1.3) : celui de la page d'invitation sans l'application
 // (CONTRAT.md, 2.2 et 2.14 ; src/serveur/pages.ts ; travail 2-10). Il fait deux choses, et rien d'autre :
-// 1. il montre le bon bloc : sur un iPhone, les trois gestes de TestFlight (montrés d'avance) ; sur un iPad, un
-//    Android ou un ordinateur, N2 ;
+// 1. il montre le bon bloc : sur un iPhone, les trois gestes pour installer Elenchos depuis l'App Store et revenir au
+//    lien (montrés d'avance) ; sur un iPad, un Android ou un ordinateur, N2 ;
 // 2. il compte la visite : `POST /api/compteur { sorte }`, sans session, sans cookie, sans rien de la personne (CONTRAT.md,
 //    2.15). `iphone_sans_application` dit combien d'invités arrivent sans l'application.
 // Il ne lit JAMAIS l'adresse de la page : le jeton du lien (après « # ») n'est ni lu, ni envoyé, ni gardé, et le lien

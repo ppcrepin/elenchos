@@ -36,8 +36,10 @@
 // - une carte dont le membre désigné est parti après 18h garde son verdict, et son pari vaut `parti` : ni pseudo, ni
 //   « un ancien membre », ni « … avait répondu la même chose. » (D-067) ;
 // - les points du jour se comptent sur les cartes encore là ; ceux de la semaine viennent des comptes tenus au geste
-//   (`compte_semaine.points`). Si l'auteur d'une carte révélée part après 18h, sa carte part avec lui (règle 4 : « ses
-//   réponses partent avec lui ») et le point du jour disparaît de l'écran ; celui de la semaine reste (« scores figés ») ;
+//   (`compte_semaine.points`), moins la part de la manche en cours, pas encore révélée (`pointsReveles` ; revue de code,
+//   B2 : sinon le total bougerait avec chaque visage posé après 18h). Si l'auteur d'une carte révélée part après 18h,
+//   sa carte part avec lui (règle 4 : « ses réponses partent avec lui ») et le point du jour disparaît de l'écran ;
+//   celui de la semaine reste (« scores figés ») ;
 // - les titres se figent à la première lecture de la révélation à partir de 18h10, et non 18h : une réponse en retard au
 //   texte du dimanche, jusqu'à 18h10, compte pour Le Fidèle (règles 6 et 12). Entre 18h et 18h10, ils se calculent de la
 //   même façon, sans être écrits ; seul Le Fidèle peut encore y gagner un titulaire. Le planificateur les fige au plus
@@ -319,6 +321,32 @@ export function repriseDans(vue: string | null, etapes: readonly EtapeRevelation
 
 const juste = (v: Verdict): boolean => v === 'juste' || v === 'juste_et_raison' || v === 'jumeau' || v === 'jumeau_et_raison';
 
+/**
+ * Les points de la semaine d'un membre, tels qu'ils étaient à la dernière révélation (revue de code du 21 décembre 2026,
+ * B2 ; CONTRAT.md, 1.4). `compte_semaine.points` est tenu au geste (Deviner, 2-5) : après 18h, il porte déjà les points
+ * de la manche en cours, pas encore révélée. Le lire tel quel ferait de « · 1 cette semaine » un oracle : poser un
+ * visage, relire la révélation, voir si le total a monté. On en retire donc la part de la manche en cours (jour de manche
+ * après le jour révélé, dans la même semaine) : ses cartes justes, comptées comme Deviner les compte (une carte dont la
+ * réponse manque n'est pas dans la manche). Une seule requête, donc une seule photographie de la base : un geste qui
+ * arrive en même temps ne peut pas se lire dans la différence.
+ *
+ * Pourquoi pas la somme des seules cartes révélées : une carte révélée dont l'auteur part après 18h part avec lui, mais
+ * son point reste à la semaine (règle 4, « scores figés » ; en-tête). Le compte tenu au geste le garde ; la soustraction
+ * aussi.
+ */
+export async function pointsReveles(c: pg.ClientBase, membre: string, jourRevele: string): Promise<number> {
+  const r = await c.query<{ points: number }>(
+    `SELECT GREATEST(0,
+              coalesce((SELECT points FROM compte_semaine WHERE membre_id = $1 AND semaine = $2::date), 0)
+              - (SELECT count(*) FROM carte k JOIN manche m ON m.id = k.manche_id
+                  WHERE m.devineur_membre_id = $1 AND m.jour > $3::date AND m.jour <= $2::date
+                    AND k.verdict IN ('juste', 'juste_et_raison', 'jumeau', 'jumeau_et_raison')
+                    AND EXISTS (SELECT 1 FROM reponse r JOIN membre a ON a.joueur_id = r.joueur_id
+                                 WHERE a.id = k.auteur_membre_id AND r.texte_id = m.texte_id)))::int AS points`,
+    [membre, dimancheDeLaSemaine(jourRevele), jourRevele]);
+  return r.rows[0]?.points ?? 0;
+}
+
 type CarteLue = {
   readonly id: string; readonly manche: string; readonly ordre: number; readonly auteur: string; readonly cachee: boolean;
   readonly visage: string | null; readonly pourquoi: Buffer | null; readonly verdict: Verdict | null;
@@ -388,8 +416,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
         })), k.membres.map((m) => m.joueur));
         const parJoueur = new Map(k.membres.map((m) => [m.joueur, m]));
         const points = ici.filter((x) => x.verdict !== null && juste(x.verdict)).length;
-        const semaine = (await c.query<{ points: number }>(
-          'SELECT points FROM compte_semaine WHERE membre_id = $1 AND semaine = $2', [k.moi, dimancheDeLaSemaine(jour)])).rows[0]?.points ?? 0;
+        const semaine = await pointsReveles(c, k.moi, jour);
         ici.forEach((x, i) => {
           const r = reponseDe(x);
           const verdict: Verdict = x.verdict ?? 'passe';

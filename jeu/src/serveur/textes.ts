@@ -178,8 +178,9 @@ function versLaBase(t: TexteDuLot): Record<string, unknown> {
 
 /** Ce que l'import a fait. `refuse` laisse la base telle qu'elle était. */
 export type ResultatImport =
-  | { readonly issue: 'importe'; readonly textes: number; readonly calendrier: number; readonly verdict: Verdict }
-  | { readonly issue: 'inchange'; readonly verdict: Verdict }
+  /** `sautes` : les jours déjà ouverts, restés vides, dont le texte n'est jamais servi (D-075 ; C30, FORMAT.md, partie 10). */
+  | { readonly issue: 'importe'; readonly textes: number; readonly calendrier: number; readonly sautes: number; readonly verdict: Verdict }
+  | { readonly issue: 'inchange'; readonly sautes: number; readonly verdict: Verdict }
   | { readonly issue: 'refuse'; readonly controle: Controle | 'fichier'; readonly motif: Motif | null; readonly verdict: Verdict | null };
 
 export type EntreeImport = {
@@ -282,9 +283,16 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
       }
       // Le retrait des portraits et le recalcul des curseurs : hors de 15h–19h, jamais le dimanche (règle 20).
       if (retraitDemande && !retraitPermis(e.maintenant.getTime())) throw new Refus('C30', 'heure du retrait');
-      // Un jour déjà ouvert ne reçoit pas de texte après coup, sauf au tout premier import (calendrier vide).
+      // Un jour déjà ouvert ne reçoit pas de texte après coup, sauf au tout premier import (calendrier vide). Un jour
+      // ouvert resté VIDE (le lot s'était épuisé avant son allongement, D-075) reste vide : son texte est rangé, jamais
+      // servi, et les jours suivants reçoivent les leurs (`sautes`). Un jour ouvert qui avait un texte le garde (refus).
+      const sautes = new Set<string>();
       if (calBase.size > 0) {
-        for (const [j, id] of calVoulu) if (ouvert(j) && calBase.get(j) !== id) throw new Refus('C30', 'jour déjà ouvert');
+        for (const [j, id] of calVoulu) {
+          if (!ouvert(j) || calBase.get(j) === id) continue;
+          if (calBase.has(j)) throw new Refus('C30', 'jour déjà ouvert');
+          sautes.add(j);
+        }
       }
 
       // C32 : l'ordre d'affichage des raisons, recalculé, est celui du précédent import.
@@ -326,11 +334,12 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
         textes += 1;
       }
       for (const [j, id] of calVoulu) {
-        if (calBase.get(j) === id) continue;
+        if (calBase.get(j) === id || sautes.has(j)) continue;
         await c.query('INSERT INTO calendrier (jour, texte_id) VALUES ($1, $2)', [j, id]);
         calendrier += 1;
       }
-      return textes === 0 && calendrier === 0 ? { issue: 'inchange', verdict } as const : { issue: 'importe', textes, calendrier, verdict } as const;
+      return textes === 0 && calendrier === 0 ? { issue: 'inchange', sautes: sautes.size, verdict } as const
+        : { issue: 'importe', textes, calendrier, sautes: sautes.size, verdict } as const;
     });
   } catch (err) {
     if (err instanceof Refus) return { issue: 'refuse', controle: err.controle, motif: err.motif, verdict };
@@ -360,6 +369,7 @@ export async function importerAuDemarrage(d: {
     if (r.issue === 'importe') d.journal.ecrire({ evenement: 'demarrage', detail: 'textes importes', nombre: r.textes + r.calendrier });
     else if (r.issue === 'inchange') d.journal.ecrire({ evenement: 'demarrage', detail: 'textes inchanges' });
     else d.journal.ecrire({ evenement: 'demarrage', detail: 'textes refuses', erreur: r.controle });
+    if (r.issue !== 'refuse' && r.sautes > 0) d.journal.ecrire({ evenement: 'demarrage', detail: 'jours sautes', nombre: r.sautes });
     return r;
   } finally {
     await pool.end();
@@ -367,6 +377,21 @@ export async function importerAuDemarrage(d: {
 }
 
 // --- La lecture, pour les autres travaux -----------------------------------------------------------------------------------
+
+/** Les jours du calendrier dont le texte ne s'est pas encore ouvert à cet instant (D-075 : le planificateur prévient
+ *  chaque jour quand il en reste moins de sept, `JOURS_D_AVANCE`). */
+export async function joursAServir(c: pg.ClientBase, maintenant: Date): Promise<number> {
+  const jours = (await c.query<{ jour: string }>('SELECT jour::text AS jour FROM calendrier')).rows;
+  return jours.filter((l) => !texteOuvert(l.jour, maintenant)).length;
+}
+
+/** En dessous de ce nombre de jours à servir, le journal le dit chaque jour (« jours bientot epuises »). */
+export const JOURS_D_AVANCE = 7;
+
+/** Vrai si un texte du jour s'ouvre à 18h le jour civil `jour` : celui du jour de jeu `jour` + 1 (partie 2). */
+export async function texteSOuvreLe(c: pg.ClientBase, jour: DateCivile): Promise<boolean> {
+  return ((await c.query('SELECT 1 FROM calendrier WHERE jour = $1', [ajouterJours(jour, 1)])).rowCount ?? 0) > 0;
+}
 
 /** Un texte par son identifiant, ou null. */
 export async function lireTexte(c: pg.ClientBase, id: IdTexte): Promise<TexteGarde | null> {

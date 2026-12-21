@@ -220,9 +220,16 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const sansDernier = muter(echange, (l) => { l.textes = l.textes.filter((t: any) => !(t.role === 'jour' && t.rang === 63)); });
       assert.equal((await importer(sansDernier, jeudi)).issue, 'importe');
       assert.equal((await base.admin.query("SELECT count(*)::int AS n FROM texte WHERE id = 'T66'")).rows[0].n, 0);
-      // Le calendrier ne reçoit pas de texte sur un jour déjà ouvert : bien après la fin, rallonger est refusé.
+      // Le calendrier ne reçoit pas de texte sur un jour déjà ouvert. Bien après la fin, rallonger ne bloque plus le jeu
+      // (D-075, lot de lancement, 21 décembre 2026 ; avant : refusé, C30 « jour déjà ouvert ») : le jour déjà ouvert sans
+      // texte est sauté, son texte gardé sans jour. Puis la base revient à son état d'avant (le test suivant en part).
       const tard = instantParis('2027-06-01', 10, 0);
-      await refuse(importer(echange, tard), 'C30', 'jour déjà ouvert');
+      const t = await importer(echange, tard);
+      assert.equal(t.issue, 'importe');
+      if (t.issue === 'importe') assert.equal(t.sautes, 1);
+      assert.equal(await commeLeJeu((c) => jourDuTexte(c, 'T66')), null);
+      assert.equal((await importer(sansDernier, tard)).issue, 'importe');
+      assert.equal((await base.admin.query("SELECT count(*)::int AS n FROM texte WHERE id = 'T66'")).rows[0].n, 0);
     });
 
     test('C32 : l’ordre des raisons gardé en base doit être celui que l’import recalcule', async () => {
