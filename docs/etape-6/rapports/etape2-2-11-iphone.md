@@ -159,3 +159,6 @@ Sur developer.apple.com, dans Certificates, Identifiers & Profiles, puis Identif
 - WebKit, bogues 197779, 225559 et 216913 : Web Share et le toucher en cours.
 - Capacitor 8.5.3 (`node_modules`) : `CAPSceneDelegateProxy.swift` et `AppPlugin.swift`, pour `appUrlOpen` gardé jusqu'à son écoute.
 - WWDC 2021, session 10210 : les opérateurs des réglages de fabrication.
+
+### Compilation sur un Mac de GitHub, 21 décembre 2026
+Essai `app-simulateur.yml` n° 2, lancé par le porteur, sur le commit e2841d5 : **réussi**. Fabrication réussie, aucun avertissement dans nos fichiers Swift, simulateur iPhone 17 sous iOS 26.5, deux captures prises. Trois « juste » : le projet iOS du dépôt est bien celui que donne `cap sync` ; l'application demande l'état au serveur à chaque ouverture ; l'en-tête `Elenchos-Fabrication` arrive. Les captures restent sur GitHub trois jours ; elles n'ont pas pu être téléchargées d'ici, le site de stockage étant refusé par le réseau de la session. Ce qui reste à prouver sur un vrai iPhone est inchangé (liste ci-dessus).
