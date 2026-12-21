@@ -16,9 +16,10 @@
 // - l'enveloppe `Reponse<T>` du contrat, et le routeur typé contre `Routes` (routeur.ts) ;
 // - le limiteur (limiteur.ts ; revue de code du 21 décembre 2026, A4, I1, I2, I4) : un compteur par session ; sans
 //   session, un par client (son adresse, ramenée à une empreinte) et une limite haute commune ; les jetons de session
-//   inconnus, comptés par client AVANT de chercher la session en base ; `POST /api/creer` et l'accord sans session d'un
-//   même lien ont les leurs ; `POST /api/recu`, à part. Un refus ne compte jamais. Tout seau vide est de nouveau plein
-//   au bout d'un quart d'heure (le message fixe « réessaie dans un quart d'heure » reste vrai).
+//   inconnus, comptés par client AVANT de chercher la session en base ; `POST /api/creer` et l'accord sans session, qui
+//   crée un joueur provisoire, partagent les leurs, par client et en tout (revue de code, seconde passe, F2), et l'accord
+//   a en plus le sien, par lien ; `POST /api/recu`, à part. Un refus ne compte jamais. Tout seau vide est de nouveau
+//   plein au bout d'un quart d'heure (le message fixe « réessaie dans un quart d'heure » reste vrai).
 // Non repris : les pages et la page de résultats du test, le code d'accès du porteur, les codes d'essai.
 
 import { randomBytes } from 'node:crypto';
@@ -51,7 +52,8 @@ export const LIMITES = {
   /** Les jetons de session inconnus d'un même client (I2) : chacun coûte une lecture de la base. Au-delà, ce client
    *  ne fait plus chercher de session, jusqu'à ce que son seau se remplisse. */
   jetonsInconnus: 30,
-  /** `POST /api/creer` (un lien de créateur tiré par l'application) : par client, et en tout. */
+  /** `POST /api/creer` (un lien de créateur tiré par l'application) et `POST /api/accord` sans session (un joueur
+   *  provisoire créé, F2), ensemble : par client, et en tout. Un créateur en dépense deux, un invité un. */
   creer: 10,
   creerEnTout: 300,
   /** `POST /api/accord` sans session, pour un même lien (I4) : chaque accord crée un joueur provisoire. */
@@ -267,15 +269,22 @@ export function creerServeur(d: DependancesServeur): Server {
     // L'accord sans session crée un joueur provisoire : trois par lien et par quart d'heure au plus (I4). L'accord est
     // compté d'avance (deux demandes simultanées ne passent pas ensemble), puis rendu si la route le refuse (carte
     // changée, lien échu…) : seuls comptent les joueurs créés. Le lien n'est gardé que par son empreinte, en mémoire.
-    let lienCompte: string | null = null;
+    // Il coûte aussi autant qu'un lien de créateur (revue de code du 21 décembre 2026, F2) : il compte dans les mêmes
+    // seaux que `POST /api/creer`, par client et en tout. Sans quoi un seul lien jamais lié fabriquerait des joueurs
+    // provisoires sans fin, trois par quart d'heure. Les trois seaux jugent ensemble : un refus de l'un n'est compté dans
+    // aucun. Sans lien, aucun joueur ne peut naître (la route refuse) : rien n'est compté de plus.
+    let accordCompte: [Compteur, string][] = [];
     if (cle === 'POST /api/accord' && session === null) {
       const lien = (envoi as { jeton: string | null }).jeton;
       if (lien !== null) {
-        lienCompte = empreinteMemoire(`lien ${lien}`);
-        if (!passer([[compteurs.accordParLien, lienCompte]])) trop();
+        const seaux: [Compteur, string][] = [
+          [compteurs.accordParLien, empreinteMemoire(`lien ${lien}`)], [compteurs.creer, leClient()], [compteurs.creerEnTout, ''],
+        ];
+        if (!passer(seaux)) trop();
+        accordCompte = seaux;
       }
     }
-    const rendreLeLien = (): void => { if (lienCompte !== null) compteurs.accordParLien.rendre(lienCompte); };
+    const rendreLAccord = (): void => { for (const [c, k] of accordCompte) c.rendre(k); };
 
     // Une lecture (tout GET, et les lectures par POST : routes/index.ts) : l'aide des transactions l'ouvre en lecture
     // seule (transaction.ts ; CONTRAT.md, 1.5).
@@ -284,11 +293,11 @@ export function creerServeur(d: DependancesServeur): Server {
     try {
       r = await (servie.traiter as (c: Contexte, e: unknown) => Promise<{ donnees: unknown } | { erreur: CodeErreur }>)(ctx, envoi);
     } catch (e) {
-      rendreLeLien();
+      rendreLAccord();
       throw e;
     }
     if ('erreur' in r) {
-      rendreLeLien();
+      rendreLAccord();
       erreur(res, r.erreur, maintenant);
     }
     else envoyer(res, 200, { ok: true, fabricationMinimale: config.fabricationMinimale, horloge: horlogeDe(maintenant), donnees: r.donnees });

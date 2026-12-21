@@ -43,12 +43,15 @@ export const ENTREE = Object.freeze({
     /** Le créateur entré par « Créer mon cercle », sans lien (version publique, D-075 ; UX, 21 décembre 2026). */
     apresRefusSansLien: 'D’accord, rien n’a été gardé. Tu peux revenir quand tu veux.',
     // Un joueur qui a déjà une session (une nouvelle version de la carte, ou un compte sans accord) touche « Non
-    // merci » : rien n'est enregistré, et il ne peut pas répondre tant qu'il n'a pas accepté (P-34). Un seul titre, puis
-    // « Retour » vers la carte (UX, 21 décembre 2026, d'après la proposition de Juridique, sortie/juridique.md, 1.1).
+    // merci » : rien n'est enregistré, et il ne peut pas répondre tant qu'il n'a pas accepté (P-34). Un seul titre
+    // (UX, 21 décembre 2026, d'après la proposition de Juridique, sortie/juridique.md, 1.1), puis de quoi tout effacer
+    // sans accepter (revue de Cohérence, écart 7) : inscrit, « Tout effacer » (N14, les mots des Réglages) ; provisoire,
+    // « Effacer mes réponses » (les mots de compte.js) ; enfin « Retour » vers la carte.
     apresRefusAvecSession: 'D’accord. Sans ton accord, tu ne peux pas répondre aux textes.',
-    // La feuille « Qui, durée, droits » de la carte. Mot de transition (UX, 21 décembre 2026) : la feuille devrait
-    // montrer N6 lui-même (`REGLAGES.n6`, avec `GET /api/droits`, qui marche sans session) ; ce mot tombe alors.
-    droitsAVenir: 'L’essentiel est sur cette carte. Le texte entier est la politique de confidentialité d’Elenchos : tu le trouves sur sa page dans l’App Store et, une fois ton compte créé, dans Moi › Réglages › Qui, durée, droits.',
+    // La confirmation d'« Effacer mes réponses » depuis ce refus : le titre et les boutons de compte.js, mais une phrase
+    // vraie à tout moment du défi, même avant la première réponse (« aux trois textes » ne l'est qu'à la fin).
+    effacerInvite: 'Tes réponses et tes paris sont effacés tout de suite. Ce lien ne servira plus.',
+    effacerCreateur: 'Tes réponses sont effacées tout de suite.',
   }),
 
   /** 1.5 : « Et Thomas ? » */
@@ -76,7 +79,9 @@ export const ENTREE = Object.freeze({
     surprises: '{pseudo} a réussi à te surprendre {fois}.',
     fois: Object.freeze({ 2: 'deux fois', 3: 'trois fois' }),
     portraitCommence: 'Ton portrait commence',
-    chaqueReponse: 'Chaque réponse les précise.',
+    // Dans la 1.0, ces trois curseurs ne se revoient pas : le portrait entier arrive avec une mise à jour (D-077,
+    // point 9 ; N6, « Ce qu'on compte »). « Chaque réponse les précise. » promettait de les voir bouger.
+    leResteDuPortrait: 'Le reste de ton portrait arrive avec une mise à jour.',
     createur: 'Tes 3 réponses sont prêtes. Tes proches vont essayer de les deviner.',
     creerCompte: 'Créer mon compte',
   }),

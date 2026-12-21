@@ -163,13 +163,13 @@ export const REGLAGES = Object.freeze({
         lignes: Object.freeze([
           'Tes données ne servent qu’à ce qui suit, et à rien d’autre.',
           'Faire tourner le jeu. Pour tes réponses, c’est avec ton accord, donné sur la carte avant ta première réponse : sans cet accord, tu ne peux pas jouer. Ton compte, lui, est nécessaire pour te fournir le jeu.',
-          'Protéger le jeu, et compter des gestes pour savoir s’il marche. Ces deux usages reposent sur notre intérêt légitime, c’est-à-dire un besoin raisonnable du jeu qui ne passe pas avant tes droits. Tu peux refuser qu’on compte tes gestes : Moi › Réglages › Compter mes gestes.',
+          'Protéger le jeu, et compter des gestes pour savoir s’il marche. Ces deux usages reposent sur notre intérêt légitime, c’est-à-dire un besoin raisonnable du jeu qui ne passe pas avant tes droits. Tu peux refuser qu’on compte tes gestes : Moi › Réglages › Compter mes gestes dans les totaux.',
           // Retouche d'UX, confirmée et corrigée par Juridique (sortie-juridique-confirmations.md, partie 1) : « une
           // position nette sur au moins une des huit tensions du portrait » au lieu de « un portrait déjà net » (le
           // compte de D-052, point 2, porte sur « au moins un curseur net », pas sur un portrait entier ; « au moins
           // une », pour qu'on ne lise pas « sur une seule »).
           'Plus tard, quand les joueurs seront assez nombreux, deux sortes de totaux sans nom seront tirées des réponses, couvertes par ton accord. D’abord la part de « aucune de ces raisons » sur chaque texte, pour repérer un texte mal écrit. Ensuite, sur tous les joueurs à la fois, combien ont une position nette sur au moins une des huit tensions du portrait, un tempérament ou un Pas de Côté, pour régler les seuils du jeu. Ces totaux ne sont pas encore calculés.',
-          'Avec la mise à jour qui l’apporte, ton portrait sera calculé par le jeu à partir de tes réponses. Il ne servira qu’au jeu : aucune décision ne sera prise à ton sujet à partir de lui.',
+          'Dès ton entrée, le jeu esquisse trois curseurs de ton portrait ; le reste arrive à l’écran avec une mise à jour. Ton portrait est calculé par le jeu à partir de tes réponses. Il ne sert qu’au jeu : aucune décision n’est prise à ton sujet à partir de lui.',
           'Rien d’autre : tes données ne sont ni vendues, ni louées, ni utilisées pour de la publicité ou pour une autre activité. Elenchos n’a pas de publicité.',
         ]),
       }),
@@ -213,9 +213,9 @@ export const REGLAGES = Object.freeze({
         lignes: Object.freeze([
           'Des gestes, en totaux : combien ont fini leur entrée, combien ont joué avant 18h, si le message de 18h est arrivé, si les devinettes sont plus justes que le hasard. Jamais ce que tu réponds.',
           'Sur un Mac, où le jeu ne s’ouvre pas, l’application compte seulement qu’elle a été ouverte, sans rien garder de la personne.',
-          'Ces totaux ne sont jamais publiés. {prenom} les lit, et peut en montrer certains aux assistants d’IA qui l’aident à construire le jeu : sans nom ni réponse, et jamais un total qui porte sur moins de dix joueurs.',
+          'Ces totaux ne sont jamais publiés. {prenom} les lit, et peut en montrer certains aux assistants d’IA qui l’aident à construire le jeu : sans nom ni réponse, et jamais un total qui porte sur moins de dix gestes.',
           'Les totaux tirés des réponses (voir « Pourquoi ») ne seront calculés qu’au-dessus de 30 joueurs. Ils porteront sur tous les joueurs à la fois, jamais par cercle ni par personne, et ne seront jamais publiés. {prenom} pourra en montrer aux assistants d’IA qui l’aident à régler le jeu : des totaux seulement, sans nom ni réponse.',
-          'Si tu refuses qu’on compte tes gestes (Moi › Réglages › Compter mes gestes), ceux que tu feras ensuite n’entrent dans aucun total. Ce qui avait déjà été compté reste, sans ton nom.',
+          'Si tu refuses qu’on compte tes gestes (Moi › Réglages › Compter mes gestes dans les totaux), ceux que tu feras ensuite n’entrent dans aucun total. Ce qui avait déjà été compté reste, sans ton nom.',
         ]),
       }),
       Object.freeze({
@@ -283,9 +283,9 @@ export const REGLAGES = Object.freeze({
     /** Les blancs ne sont pas encore réglés chez l'hébergeur (`indisponible`) : le texte ne s'affiche pas à moitié
      *  (proposé par Juridique, sortie/juridique.md, 2.1). */
     indisponible: 'Cette page n’est pas encore prête. Réessaie dans un moment.',
-    /** La garde de la fabrication (CONTRAT.md, 1.6). La mise en forme d'UX est faite (21 décembre 2026), et la version
-     *  corrigée de Juridique y est reportée ; la marque tombe seulement après la relecture d'ensemble (Cohérence, puis le
-     *  Vérificateur) : c'est l'orchestrateur qui la remplace alors par un texte quelconque (le serveur exige un texte). */
-    miseEnFormeUX: 'A_ECRIRE',
+    /** La garde de la fabrication (CONTRAT.md, 1.6), levée le 21 décembre 2026 : la mise en forme d'UX est faite, la
+     *  version corrigée de Juridique y est reportée, et l'ensemble a passé la relecture (Cohérence, puis le
+     *  Vérificateur ; seconde revue de code, F1). La clé reste : le serveur exige un texte (src/serveur/pages.ts). */
+    miseEnFormeUX: 'Faite le 21 décembre 2026, relue par Cohérence et le Vérificateur.',
   }),
 });

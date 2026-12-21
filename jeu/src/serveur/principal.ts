@@ -33,7 +33,7 @@ import { lireConfig, type Config } from './config.ts';
 import { horlogeAcceleree, horlogeSautable, horlogeSysteme } from './horloge.ts';
 import { creerJournal, typeErreur } from './journal.ts';
 import { matinDeLaDemonstration } from './demonstration.ts';
-import { creerPages, lireReglagesPages } from './pages.ts';
+import { blancsDeN6Manquants, creerPages, lireReglagesPages } from './pages.ts';
 import { creerPlanificateur } from './planificateur.ts';
 import { creerServeurPreparation } from './preparation.ts';
 import { creerRoutes } from './routes.ts';
@@ -90,6 +90,11 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   if (config.manquants.length > 0) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: config.manquants });
   // Le compte du porteur (étape 1) : on dit seulement que le réglage est présent, jamais sa valeur.
   if (config.comptePorteur) journal.ecrire({ evenement: 'reglages', detail: 'compte porteur', manquants: ['COMPTE_PORTEUR'] });
+  // Les noms de la carte et de N6 (revue de code, seconde passe, F3) : sans RESPONSABLE, la carte n'est pas servie ;
+  // en ligne, sans l'un des trois blancs, `/confidentialite` répond 503 et `GET /api/droits` « indisponible ». Une
+  // seule ligne, dite avant la base, nomme chaque réglage qui manque ; jamais une valeur.
+  const blancsDeLaCarte = [...new Set([...(responsableDeLaCarte(config) === null ? ['RESPONSABLE'] : []), ...blancsDeN6Manquants(config)])];
+  if (blancsDeLaCarte.length > 0) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: blancsDeLaCarte });
 
   try {
     await installerBase(urlBase, config.modeRoles, {}, journal);
@@ -140,10 +145,10 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   }
 
   // La carte de consentement (étape 2, travail 2-2 ; accord.ts) : rangée au nom du propriétaire, avec le nom du
-  // responsable (RESPONSABLE). Sans lui, en ligne, elle n'est pas servie, et le journal le dit par le nom du réglage.
+  // responsable (RESPONSABLE). Sans lui, en ligne, elle n'est pas servie ; le journal l'a dit plus haut, par le nom du
+  // réglage.
   const responsable = responsableDeLaCarte(config);
-  if (responsable === null) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: ['RESPONSABLE'] });
-  else {
+  if (responsable !== null) {
     const proprietaire = creerPoolModule(urlBase, 'proprietaire', config.modeRoles, { max: 1 });
     try {
       await enregistrerLaCarte(proprietaire, composerLaCarte(responsable));

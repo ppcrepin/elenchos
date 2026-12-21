@@ -238,7 +238,7 @@ describe('nommer un cercle (5.1), puis Inviter (1.14)', () => {
       const tout = await texte(o.page);
       for (const mot of ['Invite un proche', 'Il faut être trois pour lancer le cercle.', 'Tu crois me connaître',
         'Tu envoies tes 3 réponses à la personne que tu invites. Ce lien est pour elle seule.', 'Chaque lien ne sert qu’une fois.',
-        'Elenchos se joue seulement sur iPhone']) {
+        'Elenchos se joue sur iPhone ou iPad : invite des proches qui en ont un.']) {
         assert.ok(tout.replace(/[\u00a0\u202f]/g, ' ').includes(mot), `${mot} dans « ${tout} »`);
       }
       await o.page.getByRole('button', { name: 'Envoyer une invitation' }).click();

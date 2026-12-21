@@ -6,7 +6,9 @@
 // - I2 : des jetons de session inventés ne coûtent qu'un nombre borné de lectures de la base, par client ;
 // - A1 : sans aucun lien, « Créer mon cercle » (`POST /api/creer`) mène au bout du parcours du créateur (la carte, les
 //   trois textes, le bilan, le compte, le nom du cercle, « Inviter ») ; un créateur d'un autre cercle n'en reçoit rien ;
-//   la cadence de `POST /api/creer` et l'accord sans session d'un même lien (I4) sont bornés.
+//   la cadence de `POST /api/creer` et l'accord sans session d'un même lien (I4) sont bornés ;
+// - F2 (seconde revue, sortie-revue-code-2.md) : l'accord sans session, qui crée un joueur provisoire, compte dans les
+//   mêmes seaux que `POST /api/creer`, par client et en tout ; un accord que la route refuse est rendu à tous.
 // Les premiers tests montent le serveur seul, sans base (une table de routes jouée par le test) ; les derniers, sur une
 // base d'essai, avec les vraies routes.
 
@@ -184,6 +186,34 @@ describe('le limiteur, par client (A4, I1, I2)', () => {
       assert.equal(await s.rafale(LIMITES.accordParLien + 2, { xff: '198.51.100.9', corps: lien }, '/api/accord', 'POST'), 2);
       assert.equal(await s.demande('POST', '/api/accord', { xff: '198.51.100.10', corps: lien }), 429, 'par lien, d’où qu’on vienne');
       assert.equal(await s.demande('POST', '/api/accord', { xff: '198.51.100.10', corps: { jeton: 'M'.repeat(43) } }), 200);
+      // F2 : un accord sans session crée un joueur, et coûte autant qu'un lien de créateur. A, qui a déjà tiré ses dix
+      // liens de ce quart d'heure, n'en crée plus par un accord, même sur un lien neuf.
+      assert.equal(await s.demande('POST', '/api/accord', { ...A, corps: { jeton: 'N'.repeat(43) } }), 429);
+    } finally {
+      await s.fin();
+    }
+  });
+
+  test('l’accord sans session et « Créer mon cercle » partagent leurs seaux, par client et en tout ; un accord refusé par la route est rendu à tous (F2)', async () => {
+    const s = await serveurSeul({ derriereLeRouteur: true, limites: { creerEnTout: 4 } });
+    try {
+      // Deux liens de créateur et deux accords, de quatre clients : la limite commune est atteinte, pour les deux routes.
+      assert.equal(await s.demande('POST', '/api/creer', { xff: '198.51.100.31' }), 200);
+      assert.equal(await s.demande('POST', '/api/creer', { xff: '198.51.100.32' }), 200);
+      assert.equal(await s.demande('POST', '/api/accord', { xff: '198.51.100.33', corps: { jeton: 'A'.repeat(43) } }), 200);
+      assert.equal(await s.demande('POST', '/api/accord', { xff: '198.51.100.34', corps: { jeton: 'B'.repeat(43) } }), 200);
+      assert.equal(await s.demande('POST', '/api/creer', { xff: '198.51.100.35' }), 429);
+      assert.equal(await s.demande('POST', '/api/accord', { xff: '198.51.100.35', corps: { jeton: 'C'.repeat(43) } }), 429);
+      // Un peu plus d'un quart d'heure plus tard (le seau est alors plein, arrondis compris) : vingt accords que la route
+      // refuse (rien n'est créé) ne coûtent rien ; puis quatre accords acceptés remplissent de nouveau la limite commune.
+      s.horloge.avancer(QUART + 1_000);
+      s.accord.refuser = true;
+      assert.equal(await s.rafale(20, { xff: '198.51.100.36', corps: { jeton: 'D'.repeat(43) } }, '/api/accord', 'POST'), 0);
+      s.accord.refuser = false;
+      for (const x of ['E', 'F', 'G', 'H']) {
+        assert.equal(await s.demande('POST', '/api/accord', { xff: '198.51.100.37', corps: { jeton: x.repeat(43) } }), 200, x);
+      }
+      assert.equal(await s.demande('POST', '/api/creer', { xff: '198.51.100.38' }), 429);
     } finally {
       await s.fin();
     }
@@ -308,7 +338,7 @@ describe('« Créer mon cercle », sans aucun lien (A1, I4)', () => {
     const debut = await appel(qui, provisoire, 'POST', '/api/connexion/debut', { voie: 'apple', but: 'creation', defi });
     assert.equal(debut.statut, 200, debut.texte);
     const fin = await appel(qui, provisoire, 'POST', '/api/connexion/apple', {
-      jetonIdentite: jetonApple(CLE_APPLE, contenuJuste(DEPART, debut.json.donnees.nonce, sub)), verificateur });
+      jetonIdentite: jetonApple(CLE_APPLE, contenuJuste(s.horloge.maintenant(), debut.json.donnees.nonce, sub)), verificateur });
     assert.equal(fin.json.donnees.etat, 'connecte', fin.texte);
     const compte = fin.json.donnees.jeton as string;
     assert.deepEqual((await appel(qui, compte, 'GET', '/api/etat')).json.donnees.parcours, { etape: 'nommer_cercle', premierCercle: true });
@@ -319,6 +349,10 @@ describe('« Créer mon cercle », sans aucun lien (A1, I4)', () => {
     const inv = await appel(qui, compte, 'POST', '/api/inviter', { cercle: cercle.id, accordVersion: '1' });
     assert.equal(inv.statut, 200, inv.texte);
     assert.match(inv.json.donnees.lien, /#lien=[A-Za-z0-9_-]{43}$/);
+    // Tous les créateurs de ce test viennent de la même adresse, et chacun y dépense quatre demandes du seau des
+    // créations (deux `POST /api/creer` refusés par la route, le sien, et son accord sans session : F2). Le suivant
+    // arrive un quart d'heure plus tard, comme deux personnes distinctes.
+    s.horloge.avancer(QUART);
     return { lien, compte, cercle: cercle as { id: string; nom: string } };
   }
 
@@ -346,31 +380,38 @@ describe('« Créer mon cercle », sans aucun lien (A1, I4)', () => {
     for (const x of ['Anna-Q9', 'Famille-Q9', a.cercle.id]) assert.ok(!tout.includes(x), `${x} reçu par Bruno`);
   });
 
-  test('la cadence : dix créations par client et par quart d’heure ; trois accords sans session par lien (I4)', async () => {
+  test('la cadence : dix liens de créateur et joueurs provisoires ensemble, par client et par quart d’heure ; trois accords sans session par lien (I4, F2)', async () => {
     const t = await serveurDeTest(base, DEPART, { CLE_REPONSES: b64url(CLE_REPONSES_TEST), RESPONSABLE });
     try {
+      const provisoires = async () => Number((await base.admin.query<{ n: string }>("SELECT count(*) AS n FROM joueur WHERE etat = 'provisoire'")).rows[0]?.n);
       const jetons: string[] = [];
-      for (let i = 0; i < LIMITES.creer; i += 1) {
+      for (let i = 0; i < 5; i += 1) {
         const r = await t.demande('POST', '/api/creer');
         assert.equal(r.statut, 200, r.texte);
         jetons.push(r.json.donnees.jeton);
       }
-      assert.equal((await t.demande('POST', '/api/creer')).json.erreur, 'trop_de_demandes');
-      assert.equal((await t.demande('GET', '/api/etat')).statut, 200, 'le reste de l’entrée reste ouvert');
       const carte = (await t.demande('GET', '/api/accord')).json.donnees;
       const accepter = (jeton: string) => t.demande('POST', '/api/accord', {
         corps: { version: carte.version, empreinte: carte.empreinte, quinzeAnsEtPlus: true, jeton } });
-      const avant = Number((await base.admin.query<{ n: string }>("SELECT count(*) AS n FROM joueur WHERE etat = 'provisoire'")).rows[0]?.n);
+      const avant = await provisoires();
+      // Trois accords au plus par lien : le quatrième est refusé, et n'est compté nulle part.
       for (let i = 0; i < LIMITES.accordParLien; i += 1) assert.equal((await accepter(jetons[0] as string)).statut, 200);
       assert.equal((await accepter(jetons[0] as string)).json.erreur, 'trop_de_demandes');
-      const apres = Number((await base.admin.query<{ n: string }>("SELECT count(*) AS n FROM joueur WHERE etat = 'provisoire'")).rows[0]?.n);
-      assert.equal(apres - avant, LIMITES.accordParLien, 'pas un joueur provisoire de plus');
+      assert.equal(await provisoires() - avant, LIMITES.accordParLien, 'pas un joueur provisoire de plus');
+      // Cinq liens et trois joueurs : il en reste deux à ce client pour ce quart d'heure.
       const autre = await accepter(jetons[1] as string);
       assert.equal(autre.statut, 200, 'un autre lien, lui, s’accepte');
+      assert.equal((await accepter(jetons[2] as string)).statut, 200);
+      // F2 : le joueur suivant serait le onzième lien ou joueur neuf du quart d'heure : refusé, comme un onzième lien.
+      assert.equal((await accepter(jetons[3] as string)).json.erreur, 'trop_de_demandes');
+      assert.equal((await t.demande('POST', '/api/creer')).json.erreur, 'trop_de_demandes');
+      assert.equal(await provisoires() - avant, LIMITES.accordParLien + 2, 'pas un joueur provisoire de plus');
+      assert.equal((await t.demande('GET', '/api/etat')).statut, 200, 'le reste de l’entrée reste ouvert');
       assert.equal((await t.demande('POST', '/api/creer', { jeton: autre.json.donnees.jeton })).json.erreur, 'trop_de_demandes',
         'une session ne contourne pas la cadence des créations');
       t.horloge.avancer(QUART);
-      assert.equal((await t.demande('POST', '/api/creer')).statut, 200, 'un quart d’heure après, de nouveau');
+      assert.equal((await accepter(jetons[3] as string)).statut, 200, 'un quart d’heure après, de nouveau');
+      assert.equal((await t.demande('POST', '/api/creer')).statut, 200);
     } finally {
       await t.fin();
     }

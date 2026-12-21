@@ -38,7 +38,7 @@ export const CERCLES = Object.freeze({
     envoyerAutre: 'Envoyer une autre invitation',
     liensEnvoyes: 'Liens envoyés : {n}',
     /** Sous le bouton d'envoi (UX, phase 0, b). */
-    iphoneSeulement: 'Elenchos se joue seulement sur iPhone : invite des proches qui en ont un.',
+    iphoneSeulement: 'Elenchos se joue sur iPhone ou iPad : invite des proches qui en ont un.',
     /** L'écran Inviter d'un cercle de démonstration, où aucune invitation ne part (CONTRAT.md, 2.16 ; 2-10). */
     demonstration: 'Ce cercle est une démonstration : ses membres sont inventés, et aucune invitation n’en part.',
     // Le cercle est complet (dix membres, règle 1) : plus aucun lien ne part (`EcranInviter.complet`, `cercle_complet`).

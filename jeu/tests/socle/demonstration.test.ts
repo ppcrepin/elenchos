@@ -173,8 +173,14 @@ for (const mode of ['roles', 'repli'] as const) describe(`le lien de relecture e
     assert.deepEqual([o.etat, o.mode, o.dejaInscrit, o.reprise, o.premierTexte.id], ['ouvert', 'invite', false, null, trio[0]]);
     assert.deepEqual(o.invitant, { id: '00000000-0000-0000-0000-000000000000', pseudo: 'Camille', rond: 'C' });
     assert.deepEqual(await cerclesDeDemonstration(), []);
+    // « Qui, durée, droits » sur la carte (revue de Cohérence, écart 6) : les blancs de N6, avant l'accord, sans session.
+    const droitsAvant = await relecteur(null, 'GET', '/api/droits');
+    assert.equal(droitsAvant.statut, 200, droitsAvant.texte);
+    assert.equal(droitsAvant.json.donnees.responsable, RESPONSABLE);
     // L'accord crée le joueur provisoire et son défi en cours, sur le lien de relecture ; toujours pas de cercle.
     premier = await accepter();
+    // Après l'accord, avec la session provisoire : les mêmes blancs.
+    assert.deepEqual((await relecteur(premier, 'GET', '/api/droits')).json.donnees, droitsAvant.json.donnees);
     const etat = (await relecteur(premier, 'GET', '/api/etat')).json.donnees;
     assert.deepEqual(etat.parcours, { etape: 'entree', mode: 'invite', invitant: o.invitant, faits: 0 });
     assert.deepEqual(await cerclesDeDemonstration(), []);

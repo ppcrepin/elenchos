@@ -235,6 +235,15 @@ const FICHIERS: Readonly<Record<string, { dossier: string; fichier: string; type
   '/polices/OFL-alegreyasans.txt': { dossier: join(DOSSIER_PUBLIC, 'polices'), fichier: 'OFL-alegreyasans.txt', type: 'text/plain; charset=utf-8' },
 };
 
+/** Les blancs de N6 qui manquent en ligne, par le nom de leur réglage, dans l'ordre : ce qui fait répondre 503 à
+ *  `/confidentialite`. Le démarrage les nomme dans le journal (principal.ts ; revue de code, seconde passe, F3), jamais
+ *  leur valeur. En local, rien ne manque : des blancs visibles les remplacent. */
+export function blancsDeN6Manquants(c: Pick<Config, 'enLigne' | 'responsable' | 'prenom' | 'contact'>): string[] {
+  if (!c.enLigne) return [];
+  return ([['RESPONSABLE', c.responsable], ['RESPONSABLE_PRENOM', c.prenom], ['RESPONSABLE_CONTACT', c.contact]] as const)
+    .filter(([, v]) => v === null).map(([nom]) => nom);
+}
+
 /** Les pages, faites une fois, au démarrage. `config` : en ligne, sans les trois blancs de N6, `/confidentialite`
  *  répond 503, comme `GET /api/droits` répond `indisponible` ; en local, des blancs visibles les remplacent. */
 export async function creerPages(o: {
@@ -243,9 +252,9 @@ export async function creerPages(o: {
 }): Promise<Pages> {
   const m = o.mots ?? (await lireLesMots());
   const c = o.config;
-  const blancs = c.responsable !== null && c.prenom !== null && c.contact !== null
-    ? { responsable: c.responsable, prenom: c.prenom, contact: c.contact }
-    : c.enLigne ? null : { responsable: c.responsable ?? BLANCS_LOCAUX.responsable, prenom: c.prenom ?? BLANCS_LOCAUX.prenom, contact: c.contact ?? BLANCS_LOCAUX.contact };
+  const blancs = blancsDeN6Manquants(c).length > 0 ? null : {
+    responsable: c.responsable ?? BLANCS_LOCAUX.responsable, prenom: c.prenom ?? BLANCS_LOCAUX.prenom, contact: c.contact ?? BLANCS_LOCAUX.contact,
+  };
   const html = 'text/html; charset=utf-8';
   const pages = new Map<string, PageServie>([
     ['/', { route: 'GET /', statut: 200, type: html, csp: CSP_PAGE, corps: pagePublique(m, { contact: c.contact ?? (c.enLigne ? null : BLANCS_LOCAUX.contact), appStore: o.lienAppStore }) }],

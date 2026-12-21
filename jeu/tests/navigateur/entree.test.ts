@@ -5,6 +5,10 @@
 //   provisoire rangée dans le trousseau ; la réponse et le pari envoyés ensemble ;
 // - « Non merci » n'envoie rien ; le créateur (N16), sans pari ; le joueur inscrit, réponses reprises, le jeton à sa
 //   seule première réponse, son bilan sans le portrait ;
+// - « Qui, durée, droits » ouvre N6 entier, avec ses blancs (`GET /api/droits`), avant toute session (l'invité, le
+//   créateur de « Créer mon cercle ») comme avec une session (revue de Cohérence, écart 6 ; Vérificateur, correction 4) ;
+// - une nouvelle carte refusée par un joueur qui a déjà une session : il peut tout effacer sans l'accepter, N14 pour un
+//   inscrit, « Effacer mes réponses » pour un joueur provisoire (écart 7) ;
 // - les issues du lien (N12, N13, 5.14, N15) et « Un défi à la fois » ; un envoi sans réseau (N18), renvoyé une fois tout
 //   seul, le choix figé (lecture de Game design, etape2-lectures-gd.md, 2-2 lectures 9 et 15).
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
@@ -13,7 +17,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type {
-  BilanEntree, CarteAccord, Etat, LienOuvert, ModeEntree, ReponseAffichee, RevelationEntree, TexteARepondre, Visage,
+  BilanEntree, CarteAccord, Droits, Etat, LienOuvert, ModeEntree, Reglages, ReponseAffichee, RevelationEntree, TexteARepondre, Visage,
 } from '../../src/contrat.ts';
 import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
 
@@ -40,16 +44,26 @@ const revelationDe = (rang: 1 | 2 | 3, pari: number | null): RevelationEntree =>
   taRaison: 'Ta raison, «\u00a0Argument numéro 2\u00a0», était l’argument de Bruno Fictif, député, Groupe inventé des Bouleaux.',
 });
 const CURSEURS = (['S', 'EM', 'SR'] as const).map((tension) => ({ tension, net: false, centre: 500, largeur: 900 }));
+const DROITS: Droits = { responsable: 'Camille Exemple-K9', prenom: 'Camille-K9', contact: 'contact-k9@exemple.invalid' };
+const COMPTE = 'C'.repeat(43);
+const REGLAGES: Reglages = {
+  pseudo: 'Marie', voie: 'apple', cercles: [{ id: 'c-famille', nom: 'Famille' }], message: { actif: true }, mesures: { compter: true }, finDuTest: null,
+};
 
-/** Un serveur joué par le test : le défi d'un invité, d'un créateur ou d'un joueur inscrit, et ce qu'il a reçu. */
-function serveur(o: { lien: LienOuvert; mode?: ModeEntree; inscrit?: boolean; reprises?: (ReponseAffichee | null)[]; coupe?: boolean }) {
+/** Un serveur joué par le test : le défi d'un invité, d'un créateur ou d'un joueur inscrit, et ce qu'il a reçu. `session`
+ *  et `accordAJour` : un joueur qui a déjà une session, devant une nouvelle carte. */
+function serveur(o: {
+  lien: LienOuvert; mode?: ModeEntree; inscrit?: boolean; reprises?: (ReponseAffichee | null)[]; coupe?: boolean;
+  session?: Etat['session']; accordAJour?: boolean;
+}) {
   const mode = o.mode ?? 'invite';
   const recus: { route: string; corps: unknown; jeton: string | null }[] = [];
-  let session: Etat['session'] = o.inscrit ? 'compte' : 'aucune';
+  let session: Etat['session'] = o.session ?? (o.inscrit ? 'compte' : 'aucune');
+  let accordAJour = o.accordAJour ?? true;
   let faits = 0;
   let coupe = o.coupe === true;
   const etat = (): Etat => ({
-    session, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
+    session, accordAJour, revelationAOuvrir: false, annonces: [], defi: null,
     voies: { apple: true, google: false, email: false }, message: { disponible: true },
     parcours: session === 'aucune' ? { etape: 'dehors' } : session === 'compte' ? { etape: 'jeu' }
       : faits < 3 ? { etape: 'entree', mode, invitant: mode === 'invite' ? THOMAS : null, faits: faits as 0 } : { etape: 'entree_finie', mode },
@@ -63,7 +77,20 @@ function serveur(o: { lien: LienOuvert; mode?: ModeEntree; inscrit?: boolean; re
       case 'POST /api/lien': return enveloppe(o.lien);
       case 'POST /api/creer': return enveloppe({ jeton: JETON });
       case 'GET /api/accord': return enveloppe(CARTE);
-      case 'POST /api/accord': session = 'provisoire'; return enveloppe({ jeton: PROVISOIRE });
+      case 'POST /api/accord': {
+        accordAJour = true;
+        if (session !== 'aucune') return enveloppe({ jeton: null });
+        session = 'provisoire';
+        return enveloppe({ jeton: PROVISOIRE });
+      }
+      case 'GET /api/droits': return enveloppe(DROITS);
+      case 'GET /api/reglages': return session === 'compte' ? enveloppe(REGLAGES) : erreur('etape_incorrecte', 409);
+      case 'POST /api/tout-effacer': {
+        if (session === 'aucune') return erreur('non_connecte', 401);
+        const voie = session === 'compte' ? REGLAGES.voie : null;
+        session = 'aucune';
+        return enveloppe({ efface: true, voie, revoque: true });
+      }
       case 'GET /api/entree':
         return enveloppe(faits < 3 ? { etat: 'texte', mode, invitant: mode === 'invite' ? THOMAS : null, rang: faits + 1, texte: texteDe(faits + 1),
           reprise: o.reprises?.[faits] ?? null } : { etat: 'finie' });
@@ -85,6 +112,29 @@ const m = (s: string) => s.toLowerCase();
  *  minuscules aussi (`m`). */
 const texte = async (page: import('playwright-core').Page) => (await page.locator('#application').innerText()).replace(/\s+/g, ' ').toLowerCase();
 const lienRecu = (jeton = JETON) => ({ adresseAuLancement: `${ADRESSE}/invitation#lien=${jeton}` });
+/** Le texte de la feuille ouverte, en minuscules, les espaces insécables comme les autres. */
+const texteFeuille = async (page: import('playwright-core').Page) =>
+  (await page.locator('.feuille').innerText()).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+
+/** « Qui, durée, droits » sur la carte : N6 entier, ses blancs remplis, ses parties sous le titre de la feuille ; plus le
+ *  mot de transition d'avant (`droitsAVenir`). */
+async function verifierN6(page: import('playwright-core').Page): Promise<void> {
+  await page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+  await page.locator('.feuille h3', { hasText: 'Pourquoi' }).waitFor();
+  const n6 = await texteFeuille(page);
+  for (const mot of ['Qui, durée, droits', 'Tes réponses révèlent tes opinions politiques.', `publié à titre personnel par ${DROITS.responsable}`,
+    DROITS.contact, 'Ce qu’on compte', 'Combien de temps', 'Tes droits', 'cnil.fr', 'Compter mes gestes dans les totaux']) {
+    assert.ok(n6.includes(m(mot)), `« ${mot} » dans « ${n6} »`);
+  }
+  assert.ok(!n6.includes('{'), 'chaque blanc est rempli');
+  assert.ok(!n6.includes(m('L’essentiel est sur cette carte')), 'le mot de transition est tombé');
+  assert.equal(await page.locator('.feuille h2').count(), 1, 'un seul titre de feuille');
+  assert.ok(await page.locator('.feuille h3').count() >= 6, 'les parties de N6, sous lui');
+  assert.deepEqual(await verifierEcran(page), []);
+  // Longue, la feuille couvre 85 % de l'écran : on la ferme par la bande voilée du haut, comme toute feuille.
+  await page.locator('.voile').click({ position: { x: 20, y: 20 } });
+  await page.locator('.feuille').waitFor({ state: 'detached' });
+}
 const OUVERT: LienOuvert = { etat: 'ouvert', mode: 'invite', invitant: THOMAS, dejaInscrit: false, premierTexte: texteDe(1), reprise: null };
 
 async function verifie(page: import('playwright-core').Page, ecran: string): Promise<void> {
@@ -148,7 +198,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
           assert.ok(envois.every((x) => x.jeton === PROVISOIRE));
           await verifie(page, 'entree_bilan');
           tout = await texte(page);
-          for (const mot of ['2 sur 3', 'Tu as trouvé 2 réponses de Thomas sur 3.', 'Ton portrait commence', 'Chaque réponse les précise.', 'Créer mon compte']) {
+          for (const mot of ['2 sur 3', 'Tu as trouvé 2 réponses de Thomas sur 3.', 'Ton portrait commence', 'Le reste de ton portrait arrive avec une mise à jour.', 'Créer mon compte']) {
             assert.ok(tout.includes(m(mot)), mot);
           }
           assert.equal(await page.locator('.slider').count(), 3);
@@ -170,10 +220,12 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       await attendreEcran(o.page, 'entree_texte');
       await o.page.getByRole('button', { name: 'Très défavorable' }).click();
       await attendreEcran(o.page, 'entree_carte');
+      // N6 entier, avant toute session : `GET /api/droits` part sans jeton ; rouverte, la feuille ne le redemande pas.
+      await verifierN6(o.page);
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
-      await o.page.waitForSelector('.feuille');
-      assert.deepEqual(await verifierEcran(o.page), []);
-      await o.page.locator('.voile').click();
+      await o.page.locator('.feuille h3', { hasText: 'Pourquoi' }).waitFor();
+      await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
+      assert.deepEqual(srv.recus.filter((x) => x.route === 'GET /api/droits').map((x) => x.jeton), [null]);
       await o.page.getByRole('button', { name: 'Non merci' }).click();
       await verifie(o.page, 'entree_refus');
       assert.ok((await texte(o.page)).includes(m('D’accord, rien n’a été gardé. Tu peux revenir par ce lien pendant 7 jours.')));
@@ -263,6 +315,9 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => x.corps), [{ jeton: JETON }], 'le lien neuf, ouvert aussitôt');
       await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
       await verifie(o.page, 'entree_carte');
+      // N6 entier, sans session ni lien reçu : le lien tiré par le serveur n'y change rien.
+      await verifierN6(o.page);
+      assert.deepEqual(srv.recus.filter((x) => x.route === 'GET /api/droits').map((x) => x.jeton), [null]);
       // « Non merci » : la phrase sans lien (il n'en a jamais vu), puis retour au texte.
       await o.page.getByRole('button', { name: 'Non merci' }).click();
       await verifie(o.page, 'entree_refus');
@@ -381,4 +436,79 @@ describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () =
       await o.fermer();
     }
   });
+});
+
+describe('une nouvelle carte, refusée par un joueur qui a déjà une session (revue de Cohérence, écart 7)', () => {
+  test('inscrit : « Non merci », puis « Tout effacer » mène à N14, sans accepter ; « Annuler » ramène au refus ; « Fermer », à l’accueil', async () => {
+    const srv = serveur({ lien: OUVERT, session: 'compte', accordAJour: false });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: COMPTE, autorisation: { issue: 'code', codeAutorisation: 'code-k9' } }, api: srv.repondre });
+    try {
+      await verifie(o.page, 'entree_carte');
+      // N6 entier aussi avec une session.
+      await verifierN6(o.page);
+      assert.deepEqual(srv.recus.filter((x) => x.route === 'GET /api/droits').map((x) => x.jeton), [COMPTE]);
+      await o.page.getByRole('button', { name: 'Non merci' }).click();
+      await verifie(o.page, 'entree_refus');
+      assert.ok((await texte(o.page)).includes(m('D’accord. Sans ton accord, tu ne peux pas répondre aux textes.')));
+      assert.equal(await o.page.getByRole('button', { name: 'Effacer mes réponses' }).count(), 0);
+      await o.page.getByRole('button', { name: 'Tout effacer' }).click();
+      await verifie(o.page, 'effacer');
+      let tout = await texte(o.page);
+      for (const mot of ['Tout effacer ?', 'Ton compte, tes réponses et tes devinettes sont effacés du jeu', 'Apple va te demander de confirmer']) {
+        assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
+      }
+      await o.page.getByRole('button', { name: 'Annuler' }).click();
+      await verifie(o.page, 'entree_refus');
+      await o.page.getByRole('button', { name: 'Tout effacer' }).click();
+      await verifie(o.page, 'effacer');
+      await o.page.getByRole('button', { name: 'Tout effacer' }).click();
+      await verifie(o.page, 'efface');
+      tout = await texte(o.page);
+      for (const mot of ['C’est effacé.', 'Elenchos est aussi retiré de ton compte Apple.']) assert.ok(tout.includes(m(mot)), mot);
+      assert.deepEqual(srv.corpsDe('POST /api/tout-effacer').map((x) => [x.jeton, x.corps]),
+        [[COMPTE, { confirmation: 'tout-effacer', apple: { codeAutorisation: 'code-k9' } }]]);
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null, 'le jeton est parti du trousseau');
+      assert.equal(srv.corpsDe('POST /api/accord').length, 0, 'la carte n’a jamais été acceptée');
+      await o.page.getByRole('button', { name: 'Fermer' }).click();
+      await verifie(o.page, 'accueil');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  for (const mode of ['invite', 'createur'] as const) {
+    test(`provisoire (${mode}) : « Non merci », puis « Effacer mes réponses », avec la phrase vraie à tout moment du défi`, async () => {
+      const srv = serveur({ lien: OUVERT, mode, session: 'provisoire', accordAJour: false });
+      const o = await ouvrirPage({ pont: { jeton: PROVISOIRE }, api: srv.repondre });
+      try {
+        await verifie(o.page, 'entree_carte');
+        await o.page.getByRole('button', { name: 'Non merci' }).click();
+        await verifie(o.page, 'entree_refus');
+        assert.equal(await o.page.getByRole('button', { name: 'Tout effacer' }).count(), 0);
+        await o.page.getByRole('button', { name: 'Effacer mes réponses' }).click();
+        await verifie(o.page, 'entree_effacer');
+        let tout = await texte(o.page);
+        const phrase = mode === 'invite' ? 'Tes réponses et tes paris sont effacés tout de suite. Ce lien ne servira plus.' : 'Tes réponses sont effacées tout de suite.';
+        assert.ok(tout.includes(m('Effacer tes réponses ?')) && tout.includes(m(phrase)), tout);
+        assert.ok(!tout.includes(m('aux trois textes')), tout);
+        await o.page.getByRole('button', { name: 'Annuler' }).click();
+        await verifie(o.page, 'entree_refus');
+        await o.page.getByRole('button', { name: 'Effacer mes réponses' }).click();
+        await o.page.getByRole('button', { name: 'Effacer', exact: true }).click();
+        await verifie(o.page, 'entree_efface');
+        tout = await texte(o.page);
+        assert.ok(tout.includes(m('C’est effacé.')) && tout.includes(m('Tu peux aussi supprimer l’application de ton iPhone.')), tout);
+        assert.deepEqual(srv.corpsDe('POST /api/tout-effacer').map((x) => [x.jeton, x.corps]), [[PROVISOIRE, { confirmation: 'tout-effacer', apple: null }]]);
+        assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+        assert.equal(srv.corpsDe('POST /api/accord').length, 0);
+        await o.page.getByRole('button', { name: 'Fermer' }).click();
+        await verifie(o.page, 'accueil');
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
 });

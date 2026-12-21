@@ -50,7 +50,8 @@ const { commun: C, reglages: R, repondre: REP, compte: K } = TEXTES;
 const memoire = {
   /** @type {Vue2} */
   ou: 'moi',
-  /** D'où l'on vient dans N14 : l'onglet Moi, ou l'écran d'arrêt. @type {'reglages' | 'fin_du_test'} */
+  /** D'où l'on vient dans N14 : l'onglet Moi, l'écran d'arrêt, ou le refus d'une nouvelle carte (entree.js).
+   *  @type {'reglages' | 'fin_du_test' | 'carte'} */
   depuis: 'reglages',
   /** `GET /api/reglages`. @type {Reglages | null} */
   reglages: null,
@@ -134,11 +135,20 @@ export async function chargerMoi(_vue, g) {
   await chargerReglages(g);
 }
 
-/** `GET /api/droits`. @param {Gestes} g */
-async function chargerDroits(g) {
+/** `GET /api/droits`, qui ne demande aucune session : les blancs de N6 ; `indisponible` si l'hébergeur ne les a pas ;
+ *  null si le serveur ne répond pas. Lu aussi par la feuille « Qui, durée, droits » de la carte (entree.js).
+ *  @param {Gestes} g @returns {Promise<Droits | 'indisponible' | null>} */
+export async function lireDroits(g) {
   const r = await g.appeler('GET /api/droits', null);
-  if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
-  memoire.droits = r.reponse.ok ? r.reponse.donnees : 'indisponible';
+  if (!r.joint) return null;
+  return r.reponse.ok ? r.reponse.donnees : 'indisponible';
+}
+
+/** `GET /api/droits`, pour N6 et « Signaler un problème ». @param {Gestes} g */
+async function chargerDroits(g) {
+  const d = await lireDroits(g);
+  if (d === null) { memoire.avis = C.reseau.injoignable; return; }
+  memoire.droits = d;
 }
 
 /** L'interrupteur du message de 18h. @param {Vue} vue @param {Gestes} g */
@@ -441,6 +451,19 @@ function dessinerPseudo(vue, g, r, onglets) {
   });
 }
 
+/** Le texte de N6, avec ses blancs : l'encadré « En bref », puis chaque partie. Le même dans les Réglages et dans la
+ *  feuille « Qui, durée, droits » de la carte de consentement (entree.js) ; dans la feuille, dont le titre est déjà un
+ *  h2, les parties sont des h3. @param {Droits} d @param {2 | 3} niveau */
+export function texteDeN6(d, niveau = 2) {
+  const N = R.n6;
+  const blancs = { responsable: d.responsable, prenom: d.prenom, contact: d.contact };
+  const partie = (/** @type {string} */ x) => (niveau === 2 ? titre(x, 2) : h('h3', { classe: 'ttl' }, t(x)));
+  return [
+    h('div', { classe: 'box' }, N.enBref.map((x) => p(remplir(x, blancs)))),
+    ...N.sections.flatMap((s) => [partie(s.titre), ...s.lignes.map((x) => p(remplir(x, blancs)))]),
+  ];
+}
+
 /** N6 dans l'application, avec ses blancs (`GET /api/droits`). @param {Vue} _vue @param {Gestes} g @param {HTMLElement} onglets */
 function dessinerDroits(_vue, g, onglets) {
   const d = memoire.droits;
@@ -448,15 +471,7 @@ function dessinerDroits(_vue, g, onglets) {
   const haut = [retour(C.boutons.retour, () => { aller('reglages'); g.rendre(); }), titre(N.titre)];
   if (d === null) return ecran({ nom: 'droits', onglets, corps: [...haut, h('div', { 'aria-busy': memoire.avis === null ? 'true' : 'false' }), avis(memoire.avis)] });
   if (d === 'indisponible') return ecran({ nom: 'droits', onglets, corps: [...haut, p(t(N.indisponible))] });
-  const blancs = { responsable: d.responsable, prenom: d.prenom, contact: d.contact };
-  return ecran({
-    nom: 'droits', onglets,
-    corps: [
-      ...haut,
-      h('div', { classe: 'box' }, N.enBref.map((x) => p(remplir(x, blancs)))),
-      ...N.sections.flatMap((s) => [titre(s.titre, 2), ...s.lignes.map((x) => p(remplir(x, blancs)))]),
-    ],
-  });
+  return ecran({ nom: 'droits', onglets, corps: [...haut, ...texteDeN6(d)] });
 }
 
 /** La confirmation de « Me déconnecter ». @param {Vue} vue @param {Gestes} g */
@@ -481,7 +496,8 @@ function dessinerEffacer(vue, g) {
   }
   const E = R.effacer;
   const inactif = vue.occupe || memoire.occupe;
-  const annuler = () => { aller(memoire.depuis === 'fin_du_test' ? 'moi' : 'reglages'); memoire.depuis = 'reglages'; g.rendre(); };
+  // Venu de l'écran d'arrêt ou du refus de la carte, « Annuler » y ramène : cet écran-là se dessine de nouveau.
+  const annuler = () => { aller(memoire.depuis === 'reglages' ? 'reglages' : 'moi'); memoire.depuis = 'reglages'; g.rendre(); };
   return ecran({
     nom: 'effacer', seul: true,
     corps: [titre(E.titre), p(t(E.texte)), p(t(E.copies)), r.voie === 'apple' ? p(t(E.apple)) : null, avis(memoire.avis)],
@@ -505,6 +521,25 @@ function dessinerEfface(vue, g) {
     ],
     bas: btn1(E.fermer, fermer, { inactif: vue.occupe }),
   });
+}
+
+/** N14 depuis l'écran du refus d'une nouvelle carte (entree.js ; revue de Cohérence, écart 7) : un joueur inscrit qui
+ *  refuse la carte peut toujours tout effacer, sans l'accepter. « Annuler » ramène au refus ; après l'effacement,
+ *  « Fermer » mène à N1, comme depuis les Réglages. */
+export function ouvrirToutEffacerDepuisLaCarte() {
+  memoire.depuis = 'carte';
+  aller('effacer');
+}
+
+/** Où en est N14 ouvert depuis le refus de la carte : sa confirmation, ce qui suit l'effacement, ou rien.
+ *  @returns {'effacer' | 'efface' | null} */
+export function toutEffacerDepuisLaCarte() {
+  return memoire.depuis === 'carte' && (memoire.ou === 'effacer' || memoire.ou === 'efface') ? memoire.ou : null;
+}
+
+/** N14, dessiné par l'écran de la carte. @param {Vue} vue @param {Gestes} g */
+export function dessinerToutEffacer(vue, g) {
+  return memoire.ou === 'efface' ? dessinerEfface(vue, g) : dessinerEffacer(vue, g);
 }
 
 /** L'écran d'arrêt, « Elenchos s'arrête le … » (`fin_du_test`) : « Compris » le note comme vu, puis l'écran où l'on

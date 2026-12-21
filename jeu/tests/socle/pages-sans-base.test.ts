@@ -22,7 +22,7 @@ import { b64url } from '../../src/serveur/crypto.ts';
 import { horlogeReglable } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import {
-  creerPages, CSP_INVITATION, CSP_PAGE, echapper, lireLesMots, lireReglagesPages, remplir, type LienAppStore, type MotsDesPages,
+  blancsDeN6Manquants, creerPages, CSP_INVITATION, CSP_PAGE, echapper, lireLesMots, lireReglagesPages, remplir, type LienAppStore, type MotsDesPages,
 } from '../../src/serveur/pages.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
 import { DOSSIER_PAGES } from '../../src/serveur/preparation.ts';
@@ -200,7 +200,13 @@ test('« Qui, durée, droits » (N6) : le texte de l’application, en entier, s
     const p = enLigne.servir('GET', '/confidentialite');
     assert.deepEqual([p?.statut, p?.corps.toString('utf8')], [503, 'Service indisponible.\n'], manque);
     assert.equal(enLigne.servir('GET', '/')?.statut, 200);
+    // Ce que le démarrage nomme dans le journal (F3) : exactement le réglage qui manque, la même règle que le 503.
+    assert.deepEqual(blancsDeN6Manquants(lireConfig(env({ CONTAINER: 'web-1', [manque]: undefined }))), [manque]);
   }
+  assert.deepEqual(blancsDeN6Manquants(lireConfig(env({ CONTAINER: 'web-1' }))), []);
+  assert.equal((await creerPages({ config: lireConfig(env({ CONTAINER: 'web-1' })), lienAppStore: null })).servir('GET', '/confidentialite')?.statut, 200);
+  assert.deepEqual(blancsDeN6Manquants(lireConfig(env({ RESPONSABLE: undefined, RESPONSABLE_PRENOM: undefined, RESPONSABLE_CONTACT: undefined }))), [],
+    'en local, rien ne manque : des blancs visibles');
   // En local, sans eux : des blancs visibles, comme la carte de consentement.
   const local = await creerPages({ config: lireConfig(env({ RESPONSABLE: undefined, RESPONSABLE_PRENOM: undefined, RESPONSABLE_CONTACT: undefined })), lienAppStore: null });
   const texte = local.servir('GET', '/confidentialite')?.corps.toString('utf8') ?? '';

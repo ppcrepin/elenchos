@@ -21,7 +21,10 @@
 // Ce que d'autres écrans prennent ici : `ouvrirLeDefi(g)`, pour la ligne « Défi de {pseudo} à finir › » d'Aujourd'hui
 // (2-3), qui reprend le défi d'un joueur inscrit ; `oublierLeDefi()`, quand le compte est créé ou le cercle rejoint.
 // L'écran du compte (1.8), après « Créer mon compte », et Rejoindre, après « Continuer » du bilan d'un joueur inscrit,
-// viennent de 2-3 (ecrans/compte.js). Ce qui attend 2-9 : « Qui, durée, droits » (N6) dans l'application.
+// viennent de 2-3 (ecrans/compte.js). « Qui, durée, droits », sur la carte, ouvre N6 lui-même, avec ses blancs
+// (`GET /api/droits`, sans session ; revue de Cohérence, écart 6) ; le dessin est celui des Réglages (ecrans/reglages.js).
+// Un joueur qui a déjà une session et refuse une nouvelle carte peut tout effacer sans l'accepter (écart 7) : inscrit, par
+// N14 des Réglages ; provisoire, par « Effacer mes réponses », ici.
 
 import {
   avis, band, banner, btn1, btn2, curseur, ecran, feuille, h, label, lien, lignes, nomPosition, p, positions, q, raisonCitee, raisons,
@@ -30,6 +33,7 @@ import {
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
 import { ecranCompte, ecranRejoindre, meConnecter } from './compte.js';
+import { dessinerToutEffacer, lireDroits, ouvrirToutEffacerDepuisLaCarte, texteDeN6, toutEffacerDepuisLaCarte } from './reglages.js';
 
 /** @typedef {import('./type.js').Ecran} Ecran */
 /** @typedef {import('./type.js').Vue} Vue */
@@ -38,6 +42,7 @@ import { ecranCompte, ecranRejoindre, meConnecter } from './compte.js';
 /** @typedef {import('../../src/contrat.ts').CarteAccord} CarteAccord */
 /** @typedef {import('../../src/contrat.ts').ChoixRaison} ChoixRaison */
 /** @typedef {import('../../src/contrat.ts').CodeErreur} CodeErreur */
+/** @typedef {import('../../src/contrat.ts').Droits} Droits */
 /** @typedef {import('../../src/contrat.ts').LienOuvert} LienOuvert */
 /** @typedef {import('../../src/contrat.ts').ModeEntree} ModeEntree */
 /** @typedef {import('../../src/contrat.ts').Position} Position */
@@ -46,7 +51,7 @@ import { ecranCompte, ecranRejoindre, meConnecter } from './compte.js';
 /** @typedef {import('../../src/contrat.ts').TexteARepondre} TexteARepondre */
 /** @typedef {import('../../src/contrat.ts').Visage} Visage */
 
-const { commun: C, entree: E } = TEXTES;
+const { commun: C, entree: E, reglages: R, compte: K } = TEXTES;
 
 /**
  * Le texte du défi à l'écran.
@@ -63,7 +68,7 @@ const { commun: C, entree: E } = TEXTES;
 /** Un envoi du défi qui n'est pas parti est renvoyé une fois, au retour du réseau, ou au bout de ce délai (N18), comme
  *  sur Répondre et Deviner (lecture de Game design, etape2-lectures-gd.md, 2-2 lecture 15). */
 const RENVOI_MS = 15_000;
-/** @typedef {'texte' | 'carte' | 'refus' | 'raison' | 'pari' | 'revele' | 'bilan' | 'suite'} Etape */
+/** @typedef {'texte' | 'carte' | 'refus' | 'effacer' | 'efface' | 'raison' | 'pari' | 'revele' | 'bilan' | 'suite'} Etape */
 
 const memoire = {
   /** Le jeton du lien que ce module a ouvert. @type {string | null} */
@@ -80,6 +85,10 @@ const memoire = {
   carte: null,
   /** La feuille « Qui, durée, droits » est ouverte. */
   droits: false,
+  /** Ses blancs (`GET /api/droits`, sans session), ou `indisponible` sans eux chez l'hébergeur. @type {Droits | 'indisponible' | null} */
+  n6: null,
+  /** La feuille n'a pas pu lire ses blancs (N18). @type {string | null} */
+  avisN6: null,
   /** La carte vient d'être acceptée sur cet appareil. */
   accordFait: false,
   /** @type {Position | null} */
@@ -106,7 +115,7 @@ const memoire = {
 /** Tout oublier : un nouveau lien, un défi fini (le compte créé, le cercle rejoint : 2-3), un refus. */
 export function oublierLeDefi() {
   Object.assign(memoire, {
-    jeton: null, etatLien: 'a_charger', issue: null, texte: null, etape: 'texte', carte: null, droits: false, accordFait: false,
+    jeton: null, etatLien: 'a_charger', issue: null, texte: null, etape: 'texte', carte: null, droits: false, n6: null, avisN6: null, accordFait: false,
     position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null,
   });
 }
@@ -403,25 +412,48 @@ function dessinerTexte(vue, g, x) {
   });
 }
 
+/** Les blancs de N6 pour la feuille de la carte : `GET /api/droits`, qui ne demande aucune session. @param {Gestes} g */
+async function chargerN6(g) {
+  memoire.avisN6 = null;
+  const d = await lireDroits(g);
+  if (d === null) memoire.avisN6 = C.reseau.injoignable;
+  else memoire.n6 = d;
+}
+
+/** La feuille « Qui, durée, droits » de la carte : N6 entier, avec ses blancs, comme dans les Réglages (revue de
+ *  Cohérence, écart 6 ; Vérificateur, correction 4) ; une attente tant que le serveur n'a pas répondu ; sans les blancs
+ *  chez l'hébergeur, la phrase de N6. @param {Gestes} g */
+function feuilleN6(g) {
+  const d = memoire.n6;
+  const fermer = () => { memoire.droits = false; memoire.avisN6 = null; g.rendre(); };
+  const contenu = d === null ? [h('div', { 'aria-busy': memoire.avisN6 === null ? 'true' : 'false' }), avis(memoire.avisN6)]
+    : d === 'indisponible' ? [p(t(R.n6.indisponible))] : texteDeN6(d, 3);
+  return feuille([h('h2', { classe: 'ttl', tabindex: -1 }, t(E.carte.droits)), ...contenu],
+    { fermer, nomFermer: C.boutons.fermer, nom: E.carte.droits });
+}
+
 /** 1.3 (N5) : la carte servie par le serveur, avec ses boutons. @param {Vue} vue @param {Gestes} g @param {boolean} retourAuTexte */
 function dessinerCarte(vue, g, retourAuTexte) {
   const c = memoire.carte;
   const occupe = vue.occupe || memoire.occupe;
-  const fermerDroits = () => { memoire.droits = false; g.rendre(); };
+  const ouvrirDroits = () => {
+    memoire.droits = true;
+    g.rendre();
+    if (memoire.n6 === null) void chargerN6(g).then(() => g.rendre());
+  };
   return ecran({
     nom: 'entree_carte',
     corps: [
       retourAuTexte ? retour(E.carte.retourAuTexte, () => { memoire.position = null; aller('texte'); g.rendre(); }) : null,
       ...(c === null ? [h('div', { 'aria-busy': 'true' })] : [h('h1', { classe: 'ttl', tabindex: -1 }, c.titre), ...c.paragraphes.map((x) => p(x))]),
-      lien(E.carte.droits, () => { memoire.droits = true; g.rendre(); }),
+      lien(E.carte.droits, ouvrirDroits),
       avis(memoire.avis),
     ],
     bas: [
       btn1(E.carte.accepter, () => void accepter(vue, g), { inactif: c === null || occupe }),
       btn2(E.carte.refuser, () => { aller('refus'); g.rendre(); }, { inactif: occupe }),
     ],
-    feuille: memoire.droits ? feuille([h('h2', { classe: 'ttl', tabindex: -1 }, t(E.carte.droits)), p(t(E.carte.droitsAVenir))],
-      { fermer: fermerDroits, nomFermer: C.boutons.fermer, nom: E.carte.droits }) : null,
+    feuille: memoire.droits ? feuilleN6(g) : null,
   });
 }
 
@@ -429,17 +461,60 @@ function dessinerCarte(vue, g, retourAuTexte) {
  *  version publique, D-075) : pour lui, la phrase sans lien, vraie qu'il soit venu de l'accueil ou d'un lien du porteur
  *  (mots d'UX, sortie-mots.md, partie 4). @param {Vue} vue @param {Gestes} g */
 function dessinerRefus(vue, g) {
-  const sansSession = vue.etat === null || vue.etat.session === 'aucune';
+  const session = vue.etat?.session ?? 'aucune';
+  const sansSession = session === 'aucune';
   const apres = memoire.texte?.mode === 'createur' ? E.carte.apresRefusSansLien : E.carte.apresRefus;
+  // Avec une session, de quoi tout effacer sans accepter (revue de Cohérence, écart 7).
+  const effacer = session === 'compte' ? lien(R.toutEffacer, () => { ouvrirToutEffacerDepuisLaCarte(); focaliserTitre(); g.rendre(); })
+    : session === 'provisoire' ? lien(K.effacer.lien, () => { aller('effacer'); g.rendre(); }) : null;
   return ecran({
     nom: 'entree_refus',
     seul: true,
-    corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(sansSession ? apres : E.carte.apresRefusAvecSession))],
+    corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(sansSession ? apres : E.carte.apresRefusAvecSession)), effacer, avis(memoire.avis)],
     bas: btn2(sansSession ? E.carte.retourAuTexte : C.boutons.retour, () => {
       if (sansSession) memoire.position = null;
       aller(sansSession ? 'texte' : 'carte');
       g.rendre();
     }),
+  });
+}
+
+/** « Effacer mes réponses » depuis le refus d'une nouvelle carte, pour un joueur provisoire : `POST /api/tout-effacer`,
+ *  accepté en session provisoire (CONTRAT.md, 2.12), puis le jeton part du trousseau et de la mémoire. @param {Gestes} g */
+function effacerMesReponses(g) {
+  void geste(g, async () => {
+    const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
+    if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
+    if (!r.reponse.ok) {
+      if (r.reponse.erreur === 'non_connecte') { await g.oublierJeton(); oublierLeDefi(); await g.actualiser(); return; }
+      memoire.avis = g.messageErreur(r.reponse.erreur);
+      return;
+    }
+    await g.oublierJeton();
+    aller('efface');
+  });
+}
+
+/** Sa confirmation : le titre et les boutons de compte.js (mots-etape2.md, partie 18), et une phrase vraie à tout moment
+ *  du défi ; puis « C'est effacé. », et « Fermer » mène à N1. @param {Vue} vue @param {Gestes} g */
+function dessinerEffacerMesReponses(vue, g) {
+  const occupe = vue.occupe || memoire.occupe;
+  if (memoire.etape === 'efface') {
+    return ecran({
+      nom: 'entree_efface', seul: true,
+      corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(K.effacer.fait)), p(t(K.effacer.apres))],
+      bas: btn1(K.effacer.fermer, () => { oublierLeDefi(); void g.actualiser(); }, { inactif: vue.occupe }),
+    });
+  }
+  const parcours = vue.etat?.parcours;
+  const createur = parcours !== undefined && 'mode' in parcours && parcours.mode === 'createur';
+  return ecran({
+    nom: 'entree_effacer', seul: true,
+    corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(K.effacer.titre)), p(t(createur ? E.carte.effacerCreateur : E.carte.effacerInvite)), avis(memoire.avis)],
+    bas: [
+      btn1(K.effacer.effacer, () => effacerMesReponses(g), { inactif: occupe }),
+      btn2(K.effacer.annuler, () => { aller('refus'); g.rendre(); }, { inactif: occupe }),
+    ],
   });
 }
 
@@ -545,7 +620,7 @@ function dessinerBilan(vue, g, b) {
     nom: 'entree_bilan',
     corps: [
       ...tete,
-      ...(inscrit ? [] : [rule(), label(t(B.portraitCommence)), ...b.curseurs.map((c) => curseur(c)), small(t(B.chaqueReponse))]),
+      ...(inscrit ? [] : [rule(), label(t(B.portraitCommence)), ...b.curseurs.map((c) => curseur(c)), small(t(B.leResteDuPortrait))]),
     ],
     bas: [
       btn1(inscrit ? C.boutons.continuer : B.creerCompte, () => { aller('suite'); g.rendre(); }, { inactif: vue.occupe || memoire.occupe }),
@@ -566,6 +641,7 @@ function dessinerLeDefi(vue, g) {
   switch (memoire.etape) {
     case 'carte': return dessinerCarte(vue, g, x.depuisLien || x.reprise === null);
     case 'refus': return dessinerRefus(vue, g);
+    case 'effacer': case 'efface': return dessinerEffacerMesReponses(vue, g);
     case 'raison': return memoire.position === null ? dessinerTexte(vue, g, x) : dessinerRaison(vue, g, x);
     case 'pari': return dessinerPari(vue, g, x);
     case 'revele': return memoire.revele === null ? dessinerTexte(vue, g, x) : dessinerRevele(vue, g, x, memoire.revele);
@@ -657,7 +733,12 @@ export { lienRecu as lien };
  *  sans lien ; acceptée, l'état est relu. @type {Ecran} */
 export const carte = {
   dessiner(vue, g) {
+    // N14, ouvert depuis le refus par un joueur inscrit : une fois l'effacement fait, rien du défi ne reste en mémoire.
+    const n14 = toutEffacerDepuisLaCarte();
+    if (n14 === 'efface' && memoire.etape !== 'texte') oublierLeDefi();
+    if (n14 !== null) return dessinerToutEffacer(vue, g);
     if (memoire.etape === 'refus') return dessinerRefus(vue, g);
+    if (memoire.etape === 'effacer' || memoire.etape === 'efface') return dessinerEffacerMesReponses(vue, g);
     return dessinerCarte(vue, g, false);
   },
   async charger(_vue, g) {
