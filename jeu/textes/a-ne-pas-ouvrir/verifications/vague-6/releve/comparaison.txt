@@ -1,0 +1,5 @@
+2 éléments comparés ; 2 écarts
+- scrutin 4746 (T27) : etape navette au lieu de aucune
+- scrutin 6900 (T25) : etape definitif au lieu de aucune
+
+Tranché par l orchestrateur (21 décembre 2026) : les deux écarts sont de convention, pas de fait. Pour un amendement rejeté, le format ne permet que l étape « aucune » (C9, combinaisons du second essai, simulation-2.md §7.10) ; le relevé de la vague 5 lisait déjà « aucune » pour 4746. La clé tient ; les faits relevés (adoption du texte, transmission, promulgation) confirment le reste.

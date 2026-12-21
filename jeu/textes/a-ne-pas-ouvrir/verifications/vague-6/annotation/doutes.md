@@ -1,0 +1,4 @@
+- 1241B0 : tension hésitante entre S (liberté d'user de son épargne) et SR (responsabilité individuelle) ; j'ai retenu S, liberté.
+- 964B16 : hésitation entre SO (contrôle des preuves) et S (sécurité) ; retenu SO, indépendance.
+- 094C48 : « ce texte » pourrait désigner l'amendement ou l'article ; lu comme l'article (critique de la mesure, donc favorable à la suppression). Valeur : raison pratique, aucune.
+- 5374A0 : raison de méthode (respect de la négociation), lue comme défavorable à la suppression ; valeur aucune des deux.
