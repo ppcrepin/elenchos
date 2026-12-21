@@ -1,0 +1,14 @@
+{"textes": {"A6D250": {"tension": "T", "favorable": 1}, "F420AB": {"tension": "P", "favorable": 0}, "0516AB": {"tension": "P", "favorable": 0}},
+ "raisons": {
+ "9F7624": {"cote": "pour", "valeur": 1},
+ "A70A56": {"cote": "contre", "valeur": 0},
+ "6F568E": {"cote": "contre", "valeur": "aucun"},
+ "E24F70": {"cote": "contre", "valeur": 1},
+ "1F05D5": {"cote": "pour", "valeur": 0},
+ "B5BA47": {"cote": "pour", "valeur": 0},
+ "3CB77F": {"cote": "pour", "valeur": "aucun"},
+ "B9EAE9": {"cote": "contre", "valeur": "aucun"},
+ "2CC966": {"cote": "pour", "valeur": 0},
+ "826CC2": {"cote": "pour", "valeur": 1},
+ "21805D": {"cote": "contre", "valeur": 0},
+ "C90E16": {"cote": "contre", "valeur": 1}}}

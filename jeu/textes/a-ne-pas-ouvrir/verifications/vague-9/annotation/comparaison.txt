@@ -1,0 +1,6 @@
+15 éléments comparés ; 5 écarts
+- T31 r1 : côté contre au lieu de pour (bloquant pour un inattendu, A.7 point 10)
+- T32 r4 : côté pour au lieu de contre (bloquant pour un inattendu, A.7 point 10)
+- T32 r4 : valeur 0 au lieu de aucun
+- T31 r2 : valeur 0 au lieu de aucun
+- T30 r2 : valeur 1 au lieu de aucun

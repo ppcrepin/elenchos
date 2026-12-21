@@ -1,0 +1,6 @@
+- A6D250 : tension pouvant aussi être S (sécurité ou liberté) ; retenu T, favorable = changement.
+- 6F568E : le procès équitable est un argument de droit, pas une valeur de la paire : aucune des deux.
+- 1F05D5 : « la sacrifier » lu comme la montagne et son environnement (donc pour la suppression, précaution) ; lecture économique possible.
+- 3CB77F : critique de rédaction (absence de priorité), pratique : aucune des deux.
+- B9EAE9 : défend un critère d'âge fondé sur la science, donc contre le retrait ; raison de méthode : aucune des deux.
+- 2CC966 : défend le résultat de l'amendement (seuls les cas médicaux), lu comme précaution ; peut être jugé pratique.
