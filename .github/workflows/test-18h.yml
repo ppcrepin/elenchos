@@ -1,7 +1,31 @@
 # REPRIS pour le vrai jeu (proposé) : la vérification que Scalingo attend avant d'installer
 # (« We will always wait that all these tools succeed before deploying your app », documentation de Scalingo).
-# Elle ne tourne que sur la branche mise-en-ligne (D-054). De 15h à 19h et le dimanche (heure de Paris), elle échoue
-# exprès et Scalingo n'installe pas (D-043) ; IGNORER_HORAIRES y est refusé (variables CI et GITHUB_ACTIONS).
+# Hors suspension, elle tourne à chaque envoi sur la branche mise-en-ligne (D-054). De 15h à 19h et le dimanche (heure
+# de Paris), elle échoue exprès et Scalingo n'installe pas (D-043) ; IGNORER_HORAIRES y est refusé (variables CI et
+# GITHUB_ACTIONS).
+#
+# SUSPENDUE JUSQU'À LA SORTIE SUR L'APP STORE (D-075, décision d'équipe du 21 décembre 2026) : elle ne se lance plus
+# d'elle-même. Tant que D-075 suspend la règle des heures, aucune vérification de GitHub ne tourne sur mise-en-ligne, et
+# Scalingo installe dès que le code y arrive. Deux raisons :
+# - la garde des heures qu'elle porte ne sert à rien pendant la suspension ; celle de l'installation chez Scalingo
+#   (jeu/src/serveur/garde-horaires.ts, script « build » de jeu/package.json) reste, avec les tests sans base de jeu ;
+# - cinq de ses tests échouent à toute heure depuis le 17 octobre 2026 : le faux fournisseur d'identité signe des jetons
+#   datés du 17 octobre à 9h, valables 10 minutes, que la bibliothèque OpenID juge avec la vraie heure
+#   (tests/sans-base/connexion.test.ts, tests 52 à 54 ; tests/avec-base/serveur.test.ts, tests 26 et 32). Lancée, elle
+#   passerait au rouge, et Scalingo n'installerait plus rien (docs/etape-6/rapports/sortie-integration-serveur.md, 0).
+# Elle se lance encore à la main (workflow_dispatch). Tant que REGLE_DES_HEURES vaut « suspendue » (bloc `env`
+# ci-dessous), le seul test de la garde (test-18h/tests/sans-base/garde-active.test.ts) ne tourne pas ; tous les autres
+# tournent comme avant.
+#
+# À LA SORTIE, dans cet ordre, puis faire suivre par main et mise-en-ligne :
+# 1. corriger les cinq tests (dater les jetons du faux fournisseur avec l'heure de la machine), puis lancer ce workflow
+#    à la main et le voir réussir ;
+# 2. remettre le déclencheur, au-dessus de `workflow_dispatch` :
+#      push:
+#        branches: [mise-en-ligne]
+# 3. remplacer « suspendue » par « appliquee » dans REGLE_DES_HEURES (toute autre valeur que « suspendue » applique la
+#    règle), en même temps que dans app-testflight.yml et que HORAIRES_SUSPENDUS à false dans
+#    jeu/src/serveur/garde-horaires.ts. Qui remet l'une remet les trois.
 # Aucun secret ici : la base est jetable, sans mot de passe, détruite à la fin.
 # Actions figées par leur empreinte de commit (versions publiées plus de deux semaines avant le 12 octobre 2026) :
 #   actions/checkout v7.0.1 (17 juillet 2026), actions/setup-node v7.0.0 (13 juillet 2026), toutes deux en node24.
@@ -9,11 +33,13 @@
 # Le test du journal de la base (npm run test:journal-base) ne tourne pas ici : il lit le journal d'un PostgreSQL local.
 name: test-18h
 on:
-  push:
-    branches: [mise-en-ligne]
+  # D-075 : pas de `push` jusqu'à la sortie (voir l'en-tête, « À LA SORTIE », pour le remettre).
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  # D-075 : « suspendue » jusqu'à la sortie sur l'App Store ; « appliquee » ensuite (voir l'en-tête).
+  REGLE_DES_HEURES: suspendue
 jobs:
   verifier:
     runs-on: ubuntu-24.04
@@ -43,4 +69,11 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - run: npm run controle
-      - run: npm test
+      - name: Tests
+        run: |
+          if [ "$REGLE_DES_HEURES" = "suspendue" ]; then
+            echo "permis : règle des heures suspendue jusqu'à la sortie sur l'App Store (D-075) ; la garde des horaires ne tourne pas."
+            node --test --test-concurrency=1 $(ls tests/sans-base/*.test.ts | grep -v '/garde-active\.test\.ts$') tests/avec-base/*.test.ts tests/navigateur/*.test.ts
+          else
+            npm test
+          fi

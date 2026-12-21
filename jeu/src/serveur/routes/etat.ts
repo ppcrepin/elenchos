@@ -7,7 +7,7 @@
 //   annonces            cercles.ts (2-4)    les annonces d'arrivée (1.10)
 //   revelationAOuvrir   revelation.ts (2-7) la première ouverture après 18h (E3)
 //   premierCercle       moi.ts (2-14)       faux quand le joueur a quitté tous ses cercles
-//   finDuTest           reglages.ts (2-9)   la dernière semaine du test, tant que l'écran n'est pas vu (ajout de 2-9)
+//   finDuTest           reglages.ts (2-9)   le mois avant l'arrêt (31 jours), tant que l'écran n'est pas vu (ajout de 2-9)
 // Une lecture : sa transaction est en lecture seule (transaction.ts). Seule la prolongation de la session s'écrit, à
 // part, au plus une fois par jour (sessions.ts ; CONTRAT.md, 1.5).
 

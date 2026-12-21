@@ -1,9 +1,16 @@
 // La carte de consentement (1.3, N5 ; CONTRAT.md, 1.6 et 2.3). Étape 2, travail 2-2 : seul auteur de ce fichier.
 //
-// Le texte est celui que le porteur a choisi (D-061, point 1 : la carte corrigée par Juridique, son nom en bas), tel
-// que l'annexe d'UX de `docs/etape-6/contenu-test.md` l'écrit (N5), au mot près ; seul « [Prénom Nom] » est rempli, par
-// le réglage RESPONSABLE (config.ts), jamais écrit dans le dépôt. Les boutons (« J'ai 15 ans ou plus, j'accepte »,
-// « Non merci », « Qui, durée, droits ») sont des mots de l'application (public/textes/entree.js).
+// Le texte est la version publique de la carte (D-075, point 1 : la carte de test de D-061, point 1, est réécrite pour
+// une version publique avant l'envoi à Apple), telle que Juridique l'écrit dans `docs/etape-6/sortie/juridique.md`,
+// partie 1.1, relue par Cohérence et par le Vérificateur, au mot près ; seul `{responsable}` est rempli, par le
+// réglage RESPONSABLE (config.ts), jamais écrit dans le dépôt. Les boutons (« J'ai 15 ans ou plus, j'accepte », D-076,
+// point 1 ; « Non merci » ; « Qui, durée, droits ») sont des mots de l'application
+// (public/textes/entree.js). Le portrait et les totaux sans nom y sont au futur : ils arrivent par mises à jour, et
+// la carte n'aura pas à changer une seconde fois (juridique.md, 1.1, « Pourquoi ces changements »).
+//
+// Ce texte remplace la carte de test du 16 octobre 2026 (« Version de test, tenue par {responsable}. Tout peut être
+// effacé à la fin. ») : son empreinte change, une version nouvelle est rangée au démarrage, et chaque joueur redonne
+// son accord avant sa réponse suivante (P-34). C'est voulu.
 //
 // Le serveur sert la carte avec sa version et l'empreinte de son texte exact (P-34) : l'accord enregistré est celui du
 // texte réellement lu. La version est un numéro de `carte_accord` (migration 0001), rangé au démarrage par le
@@ -20,13 +27,13 @@ import type pg from 'pg';
 import type { CarteAccord } from '../contrat.ts';
 import { typographier } from './phrases.ts';
 
-/** Les mots de N5 (D-061, point 1), au mot près. `{responsable}` : « Prénom Nom ». */
+/** La carte publique (juridique.md, 1.1 ; D-075), au mot près. `{responsable}` : « Prénom Nom ». */
 export const TEXTE_CARTE = Object.freeze({
   titre: 'Avant ta première réponse',
   paragraphes: Object.freeze([
-    'Tes réponses révèlent tes opinions politiques. Elles servent au jeu : le lendemain, ton cercle essaie de deviner qui a répondu quoi. À 18h, il découvre lesquelles étaient de toi. Ton portrait se dessine.',
-    'Seul ton cercle les voit, et tes trois premières vont aussi aux proches que tu invites. Elles ne sont jamais vendues. Tu peux tout effacer, quand tu veux.',
-    'Version de test, tenue par {responsable}. Tout peut être effacé à la fin.',
+    'Tes réponses révèlent tes opinions politiques. Elles servent au jeu : le lendemain, ton cercle essaie de deviner qui a répondu quoi. À 18h, il découvre lesquelles étaient de toi. Elles dessineront aussi ton portrait, que ton cercle verra.',
+    'Seul ton cercle les voit, et tes trois premières vont aussi aux proches que tu invites. Hors de ton cercle, elles ne serviront qu\'à des totaux sans nom. Elles ne sont jamais vendues, ni confiées à une IA. Tu peux tout effacer, quand tu veux.',
+    'Elenchos est publié à titre personnel par {responsable}.',
   ]),
 });
 

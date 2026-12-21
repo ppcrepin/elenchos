@@ -5,7 +5,9 @@
 // - Premier jour le mardi 22 décembre 2026 : le lot de lancement (3 textes d'entrée, 7 du jour) s'importe le matin ; le
 //   premier texte du jour s'ouvre à 18h ; un allongement qui reprend les jours servis à l'identique passe, un
 //   allongement qui en change un est refusé ; le lot complet, sans la clé, passe ensuite.
-// - Premier jour le lundi 21 : le tout premier import, le mardi matin, a déjà un jour ouvert (permis : calendrier vide).
+// - Premier jour le lundi 21 : le tout premier import, le mardi matin, a déjà un jour ouvert (permis : calendrier vide) ;
+//   en réglages de production, le porteur crée son cercle le mardi à 10h et répond aussitôt au premier texte du jour
+//   (D-077, point 4 : PREMIER_JOUR est la veille du jour de la première installation ; pas-à-pas, 3.7).
 // - Le lot épuisé : plus aucun jour à servir ; le soir sans texte, pas de message de 18h, une ligne au journal ; moins
 //   de sept jours à servir, une ligne par jour ; un allongement arrivé en retard saute les jours ouverts restés vides.
 // - Les réglages de production : le porteur entre par un lien de créateur (le défi, son compte Apple, son cercle) ; le
@@ -130,6 +132,73 @@ describe('premier jour le lundi 21 : le tout premier import, le mardi matin, a d
     if (r.issue === 'importe') assert.equal(r.sautes, 0);
     assert.deepEqual((await calendrier())[0], { jour: '2026-12-22', id: 'T04' });
     assert.equal(await commeLeJeu((c) => joursAServir(c, huit)), 6);
+  });
+});
+
+// D-077, point 4 (pas-à-pas, 3.7) : PREMIER_JOUR est la veille du jour de la première installation, pour que le
+// porteur réponde au premier texte dès qu'il a créé son cercle. Ici, en réglages de production, le mardi 22 à 10h.
+describe('premier jour le lundi 21, en production : le porteur crée son cercle le mardi matin et répond aussitôt au premier texte', () => {
+  let base: BaseDeTest;
+  let s: ServeurDeTest;
+  const LUNDI = '2026-12-21';
+  const RESPONSABLE = 'Prénom Nom-S6';
+  const appel = (jeton: string | null, methode: 'GET' | 'POST', chemin: string, corps?: unknown) =>
+    s.demande(methode, chemin, { ...(jeton ? { jeton } : {}), ...(corps === undefined ? {} : { corps }), entetes: { 'x-forwarded-proto': 'https' } });
+
+  before(async () => {
+    base = await baseDeTest('roles');
+    const lot = lotDeLancement(lotInvente({ jours: 63, premierJour: LUNDI }), 7);
+    const r = await importerLot(base.module('proprietaire'), {
+      octets: octets(lot), confirmations: new Set(), premierJour: LUNDI, maintenant: instantParis('2026-12-22', 9, 30), enLigne: false });
+    assert.equal(r.issue, 'importe');
+    await enregistrerLaCarte(base.module('proprietaire'), composerLaCarte(RESPONSABLE));
+    s = await serveurDeTest(base, MARDI_10H, {
+      CONTAINER: 'web-1', FIN_DU_TEST: undefined, COMPTE_PORTEUR: undefined, VOIE_EMAIL: undefined,
+      RESPONSABLE, RESPONSABLE_PRENOM: 'Prénom-S6', RESPONSABLE_CONTACT: 'contact-s6@exemple.invalid',
+      CLE_REPONSES: b64url(CLE_REPONSES_TEST),
+    });
+  });
+  after(async () => {
+    await s?.fin();
+    await base?.fin();
+  });
+
+  test('« Créer mon cercle », le défi, le compte Apple, le cercle, puis la réponse au texte du jour, ouvert depuis lundi 18h', async () => {
+    const lien = (await appel(null, 'POST', '/api/creer')).json.donnees.jeton as string;
+    assert.equal((await appel(null, 'POST', '/api/lien', { jeton: lien })).json.donnees.mode, 'createur');
+    const carte = (await appel(null, 'GET', '/api/accord')).json.donnees;
+    assert.equal(carte.paragraphes[2], `Elenchos est publié à titre personnel par ${RESPONSABLE}.`);
+    const a = await appel(null, 'POST', '/api/accord', { version: carte.version, empreinte: carte.empreinte, quinzeAnsEtPlus: true, jeton: lien });
+    assert.equal(a.statut, 200, a.texte);
+    const provisoire = a.json.donnees.jeton as string;
+    for (const t of ['T01', 'T02', 'T03']) {
+      const r = await appel(provisoire, 'POST', '/api/entree/repondre', { texte: t, reponse: { position: 2, raison: 1 }, pari: null, jeton: null });
+      assert.equal(r.statut, 200, r.texte);
+    }
+    assert.equal((await appel(provisoire, 'POST', '/api/compte/pseudo', { pseudo: 'Porteur-S6' })).statut, 200);
+    const { verificateur, defi } = verificateurEtDefi();
+    const d = await appel(provisoire, 'POST', '/api/connexion/debut', { voie: 'apple', but: 'creation', defi });
+    assert.equal(d.statut, 200, d.texte);
+    const c = await appel(provisoire, 'POST', '/api/connexion/apple', {
+      jetonIdentite: jetonApple(CLE_APPLE, contenuJuste(s.horloge.maintenant(), d.json.donnees.nonce, 'sub.porteur.s6.0001')), verificateur });
+    assert.equal(c.json.donnees?.etat, 'connecte', c.texte);
+    const porteur = c.json.donnees.jeton as string;
+    assert.equal((await appel(porteur, 'POST', '/api/cercle', { nom: 'Famille-S6' })).statut, 200);
+
+    // Le mardi à 10h : le texte du jour de jeu du 22 (T04), ouvert depuis lundi 18h, attend sa réponse.
+    const matin = (await appel(porteur, 'GET', '/api/aujourdhui')).json.donnees;
+    assert.equal(matin.etape.type, 'repondre', JSON.stringify(matin.etape));
+    assert.equal(matin.etape.texte.id, 'T04');
+    assert.equal((await appel(porteur, 'POST', '/api/repondre/ouvrir', { texte: 'T04' })).statut, 200);
+    const r = await appel(porteur, 'POST', '/api/repondre', { texte: 'T04', position: 2, raison: 1 });
+    assert.equal(r.statut, 200, r.texte);
+    assert.equal(r.json.donnees.enRetard, null);
+
+    // Le mardi à 18h05 : le texte suivant (T05) s'est ouvert, comme chaque soir.
+    s.horloge.regler(instantParis('2026-12-22', 18, 5));
+    const soir = (await appel(porteur, 'GET', '/api/aujourdhui')).json.donnees;
+    assert.equal(soir.etape.type, 'repondre', JSON.stringify(soir.etape));
+    assert.equal(soir.etape.texte.id, 'T05');
   });
 });
 

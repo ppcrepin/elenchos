@@ -21,7 +21,7 @@ import { composerLaCarte, enregistrerLaCarte } from '../../src/serveur/accord.ts
 import { b64url } from '../../src/serveur/crypto.ts';
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
-import { adresseDuClient, adresseNormale, creerCompteur, passer } from '../../src/serveur/limiteur.ts';
+import { adresseDuClient, adresseNormale, creerCompteur, passer, PAS_DE_L_OUBLI_MS } from '../../src/serveur/limiteur.ts';
 import { empreinteDuLien } from '../../src/serveur/routes/entree.ts';
 import type { TableDesRoutes } from '../../src/serveur/routeur.ts';
 import { creerServeur, LIMITES, ORIGINE_APPLICATION } from '../../src/serveur/serveur.ts';
@@ -205,6 +205,34 @@ describe('le limiteur, par client (A4, I1, I2)', () => {
     assert.equal(e.permis('k'), true);
     horloge.avancer(QUART);
     for (let i = 0; i < 9; i += 1) assert.equal(passer([[e, 'k']]), true);
+  });
+
+  test('l’oubli dans le temps : aucune empreinte en mémoire plus d’un quart d’heure après sa dernière demande comptée', () => {
+    const horloge = horlogeReglable(DEPART);
+    const c = creerCompteur(horloge, 300);
+    assert.equal(passer([[c, 'ancien']]), true);
+    horloge.avancer(5 * 60_000);
+    assert.equal(passer([[c, 'recent']]), true);
+    horloge.avancer(QUART - PAS_DE_L_OUBLI_MS - 5 * 60_000 - 1);
+    c.oublier();
+    assert.equal(c.taille(), 2, 'avant 14 min 30 s, rien n’est oublié');
+    horloge.avancer(1);
+    c.oublier();
+    assert.equal(c.taille(), 1, 'à 14 min 30 s, le premier est oublié');
+    assert.equal(passer([[c, 'recent']]), true, 'une demande comptée remet le client au bout');
+    horloge.avancer(10 * 60_000);
+    c.oublier();
+    assert.equal(c.taille(), 1, 'le client revenu reste');
+    horloge.avancer(5 * 60_000);
+    c.oublier();
+    assert.equal(c.taille(), 0, 'puis il est oublié à son tour');
+    // Un client bloqué, oublié au plus tôt 14 min 30 s après sa dernière demande acceptée, avait de nouveau au moins
+    // 29 trentièmes de sa limite : l'oublier ne lui rend presque rien.
+    const d = creerCompteur(horloge, 30);
+    for (let i = 0; i < 30; i += 1) assert.equal(passer([[d, 'bloque']]), true);
+    assert.equal(d.permis('bloque'), false);
+    horloge.avancer(QUART - PAS_DE_L_OUBLI_MS);
+    for (let i = 0; i < 29; i += 1) assert.equal(passer([[d, 'bloque']]), true);
   });
 
   test('l’adresse d’un client : la forme, les sauts internes, les valeurs fausses', () => {

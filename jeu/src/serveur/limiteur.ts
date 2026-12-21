@@ -6,11 +6,15 @@
 // Maintenant :
 // - chaque client a son compteur. Un client, c'est son adresse internet, ramenée à une empreinte tirée au hasard au
 //   démarrage (`cleDuClient`) : l'adresse elle-même n'est gardée nulle part, ni en mémoire ni au journal (P-07), et
-//   l'empreinte ne vit qu'en mémoire, un quart d'heure au plus après la dernière demande comptée ;
+//   l'empreinte ne vit qu'en mémoire, un quart d'heure au plus après la dernière demande comptée (D-077, point 8) ;
 // - une limite haute, commune à tous, reste en plus, contre l'emballement (des milliers d'adresses à la fois) ;
 // - un refus ne compte pas : celui qui insiste retrouve sa limite au bout d'un quart d'heure, jamais plus tard ;
 // - la mémoire est bornée : au-delà de `clesMax` clients, les seaux les plus pleins sont oubliés d'abord (un seau plein
-//   vaut un seau absent), et ceux des clients proches de leur limite restent.
+//   vaut un seau absent), et ceux des clients proches de leur limite restent ;
+// - l'oubli est tenu dans le temps : toutes les 30 secondes (`PAS_DE_L_OUBLI_MS`, serveur.ts), chaque compteur oublie
+//   les clients dont la dernière demande comptée date de 14 min 30 s ou plus (`oublier`). Aucune empreinte ne reste
+//   donc en mémoire plus d'un quart d'heure après la dernière demande comptée, même quand plus personne ne vient.
+//   Un seau oublié à 14 min 30 s est plein aux 29 trentièmes au moins : l'oublier ne rend presque rien au client.
 //
 // Chaque compteur est un seau : il contient `maximum` demandes et se remplit au rythme de `maximum` par quart d'heure.
 // Une demande permise en retire une. Un seau vide refuse ; il est de nouveau plein un quart d'heure après, au plus tard :
@@ -36,6 +40,9 @@ export const FENETRE_MS = 15 * 60_000;
 /** Combien de clients un compteur suit au plus avant de faire de la place (environ 150 octets chacun). */
 export const CLES_MAX = 20_000;
 
+/** Tous les combien le serveur fait oublier les clients d'il y a un quart d'heure (`oublier`, serveur.ts). */
+export const PAS_DE_L_OUBLI_MS = 30_000;
+
 export type Compteur = {
   /** Vrai s'il reste au moins une demande dans le seau de `cle`. Ne compte rien. */
   permis(cle: string): boolean;
@@ -43,6 +50,10 @@ export type Compteur = {
   compter(cle: string): void;
   /** Rend au seau de `cle` une demande comptée d'avance, que la route a finalement refusée. */
   rendre(cle: string): void;
+  /** Oublie les clients dont la dernière demande comptée date de la fenêtre moins un pas d'oubli, ou plus (14 min 30 s
+   *  pour un quart d'heure). Appelé tous les `PAS_DE_L_OUBLI_MS` par le serveur : aucune empreinte ne reste en mémoire
+   *  plus d'une fenêtre après la dernière demande comptée. */
+  oublier(): void;
   /** Le nombre de clients suivis (pour les tests). */
   taille(): number;
 };
@@ -51,7 +62,9 @@ type Seau = { reste: number; le: number };
 
 export function creerCompteur(horloge: Horloge, maximum: number, o: { clesMax?: number; fenetreMs?: number } = {}): Compteur {
   const clesMax = o.clesMax ?? CLES_MAX;
-  const debit = maximum / (o.fenetreMs ?? FENETRE_MS);
+  const fenetre = o.fenetreMs ?? FENETRE_MS;
+  const debit = maximum / fenetre;
+  const ageDeLOubli = Math.max(0, fenetre - PAS_DE_L_OUBLI_MS);
   const seaux = new Map<string, Seau>();
   const reste = (s: Seau | undefined, t: number): number =>
     s === undefined ? maximum : Math.min(maximum, s.reste + Math.max(0, t - s.le) * debit);
@@ -82,6 +95,15 @@ export function creerCompteur(horloge: Horloge, maximum: number, o: { clesMax?: 
     rendre(cle) {
       const s = seaux.get(cle);
       if (s !== undefined) s.reste = Math.min(maximum, s.reste + 1);
+    },
+    oublier() {
+      const t = horloge.maintenant().getTime();
+      // `compter` remet chaque seau au bout : la Map est rangée par dernière demande comptée, la plus ancienne d'abord
+      // (`rendre` et `faireDeLaPlace` ne changent pas cet ordre). On s'arrête au premier seau trop récent.
+      for (const [k, s] of seaux) {
+        if (t - s.le < ageDeLOubli) break;
+        seaux.delete(k);
+      }
     },
     taille: () => seaux.size,
   };

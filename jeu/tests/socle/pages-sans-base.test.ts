@@ -183,7 +183,7 @@ test('« Qui, durée, droits » (N6) : le texte de l’application, en entier, s
     for (const section of m.confidentialite.sections) assert.ok(r.includes(`<h2>${echapper(typographier(section.titre))}</h2>`), section.titre);
     assert.ok(r.includes(`publié à titre personnel par ${DROITS.RESPONSABLE}.`));
     assert.ok(r.includes(`${DROITS.RESPONSABLE_PRENOM} a les clés du jeu`));
-    assert.equal(r.split(DROITS.RESPONSABLE_CONTACT).length - 1, 5, 'le contact, partout où N6 le demande (En bref, Qui, Tes droits, Les textes, Mentions légales)');
+    assert.equal(r.split(DROITS.RESPONSABLE_CONTACT).length - 1, 6, 'le contact, partout où N6 le demande (En bref, Qui, Ce qui est gardé, Tes droits, Les textes, Mentions légales : juridique.md, 2.1)');
     // Aucune note de travail, aucun crochet ni blanc restés dans le texte.
     assert.ok(!/\[|\]|\{[a-zA-Z]+\}|UX|Juridique|à vérifier/.test(r.replace(/<[^>]+>/g, '')), 'notes de travail');
     // Les corrections d'UX pour la mise en forme (mots-etape2.md, partie 20) : sans marque de genre.

@@ -11,8 +11,8 @@
 // - les trois routes nouvelles : `POST /api/reglages/pseudo` (« Changer de pseudo », P-03 a, E7),
 //   `POST /api/reglages/mesures` (le refus des mesures, D-066 point 3), `GET /api/reglages/donnees` (« Emporter mes
 //   données », P-36).
-// Parties fournies aux assemblages : `finDuTest`, pour `GET /api/etat` (l'écran « Le test se termine le … ») ; `vu`, pour
-// `POST /api/vu` (l'objet `fin_du_test`).
+// Parties fournies aux assemblages : `finDuTest`, pour `GET /api/etat` (l'écran d'arrêt « Elenchos s'arrête le … ») ; `vu`,
+// pour `POST /api/vu` (l'objet `fin_du_test`).
 //
 // « TOUT EFFACER », dans cet ordre (P-33, P-38 ; règle 4 ; CONTRAT.md, 2.12) :
 // 1. lire, sous le module des comptes, la voie du compte et ses empreintes Apple : elles partent avec lui, et la
@@ -47,8 +47,13 @@ import type { GestesVu } from './vu.ts';
 /** L'accroche des départs de Deviner (routes/deviner.ts, `avantDepart`), passée par routes.ts. */
 export type AvantDepart = (c: pg.ClientBase, joueur: string, maintenant: Date, cercles?: readonly string[]) => Promise<void>;
 
-/** Combien de jours avant la fin du test l'écran « Le test se termine le … » se montre (N6 : « une semaine avant »). */
-export const JOURS_AVANT_LA_FIN = 7;
+/**
+ * Combien de jours avant le jour `FIN_DU_TEST` l'écran d'arrêt « Elenchos s'arrête le … » se montre : 31, pour tenir la
+ * promesse de N6 et de D-077 (point 7), « on te prévient dans le jeu au moins un mois avant » (sortie/juridique.md, 2.3,
+ * point 1). Il ne la tient que si `FIN_DU_TEST` est posé au moins 31 jours à l'avance : le serveur ne peut pas le vérifier
+ * à sa place (un redémarrage pendant ce mois est normal).
+ */
+export const JOURS_AVANT_LA_FIN = 31;
 
 /** Les blancs de N6 en local, comme la carte de consentement (accord.ts) : les crochets de l'annexe. En ligne, jamais. */
 export const DROITS_LOCAUX: Droits = { responsable: '[Prénom Nom]', prenom: '[Prénom]', contact: '[adresse e-mail]' };
@@ -63,16 +68,16 @@ export function creerReglages(d: DependancesRoutes, parties: { avantDepart: Avan
 } {
   const fin = d.config.finDuTest;
 
-  /** Vrai pendant la dernière semaine du test : du jour J − 7 (heure de Paris) au dernier jour compris. */
-  function derniereSemaine(maintenant: Date): boolean {
+  /** Vrai pendant le mois qui précède l'arrêt : du jour J − 31 (heure de Paris) au dernier jour J compris. */
+  function dernierMois(maintenant: Date): boolean {
     if (fin === null) return false;
     const aujourdhui = partiesParis(maintenant).dateISO;
     return aujourdhui >= ajouterJours(fin, -JOURS_AVANT_LA_FIN) && aujourdhui <= fin;
   }
 
-  /** `Etat.finDuTest` : « mercredi 31 mars », pour un compte, pendant la dernière semaine, tant que l'écran n'est pas vu. */
+  /** `Etat.finDuTest` : « mercredi 31 mars », pour un compte, pendant le dernier mois, tant que l'écran n'est pas vu. */
   async function finDuTest(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<string | null> {
-    if (fin === null || ctx.session.etat !== 'compte' || !derniereSemaine(ctx.maintenant)) return null;
+    if (fin === null || ctx.session.etat !== 'compte' || !dernierMois(ctx.maintenant)) return null;
     const vu = await c.query("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'fin_du_test'", [ctx.session.joueur]);
     return (vu.rowCount ?? 0) > 0 ? null : typographier(`${jourEnMots(fin)} ${dateCourte(fin)}`);
   }

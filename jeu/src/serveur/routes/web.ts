@@ -1,11 +1,11 @@
-// Les compteurs des pages web et de l'application ouverte sur un iPad ou un Mac (`POST /api/compteur`, CONTRAT.md,
+// Les compteurs des pages web et de l'application ouverte sur un Mac (`POST /api/compteur`, CONTRAT.md,
 // 2.15). Travail 2-10 : seul auteur de ce fichier pendant l'étape 2. Les navigations web (la page publique, la
 // confidentialité, la page d'invitation : CONTRAT.md, 2.14) ne sont pas des routes JSON : elles sont servies par
 // ../pages.ts, branché dans ../serveur.ts (le fichier d'association, par 2-11 ; le retour de Google, par 2-3).
 //
 // `POST /api/compteur { sorte }`, sans session le plus souvent : la page d'invitation (pages/invitation.js) dit sur quel
-// appareil elle s'est affichée (`iphone_sans_application`, `ipad`, `android`, `ordinateur`), et l'application ouverte
-// sur un iPad ou un Mac envoie `ipad` (CONTRAT.md, 2.1). Le serveur ajoute 1 au compteur du jour de jeu de cette sorte,
+// appareil elle s'est affichée (`iphone_sans_application` sur un iPhone ou un iPad, `android`, `ordinateur`), et
+// l'application ouverte sur un Mac envoie `ipad` (CONTRAT.md, 2.1 ; sur un iPad, elle se joue : D-077, point 2). Le serveur ajoute 1 au compteur du jour de jeu de cette sorte,
 // un total sans personne (D-066, point 4), et ne garde rien d'autre : ni appareil, ni adresse, ni heure (P-07). Avec une
 // session, la transaction déclare le joueur : la base écarte alors celui qui a refusé qu'on compte ses gestes, et le
 // joueur d'un cercle de démonstration (migration 0009). Ces compteurs comptent des visites, pas des joueurs distincts

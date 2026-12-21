@@ -45,14 +45,16 @@ const VERDICTS: Record<string, string> = {
 };
 const VUS: Record<string, string> = {
   revelation: 'la révélation de ce jour', arrivee: 'l’annonce d’une arrivée', cercle_lance: '« le cercle est lancé »',
-  annonces: 'les annonces d’arrivée', barre_pleine: 'la barre du portrait pleine', fin_du_test: '« le test se termine »',
+  annonces: 'les annonces d’arrivée', barre_pleine: 'la barre du portrait pleine', fin_du_test: '« Elenchos s’arrête »',
 };
 const ENTETE = [
   'Ce fichier contient ce qu’Elenchos garde de toi, préparé à ta demande.',
   'Il ne contient rien de tes proches : ni leurs réponses, ni leurs pseudos.',
   'Ton adresse e-mail et ton identifiant Apple ou Google ne sont pas gardés : seulement une empreinte, qui sert à te reconnaître.',
   'Les heures sont en temps universel (UTC), au format ISO 8601.',
-  'Les comptes de la semaine en cours s’arrêtent à la dernière révélation de 18h : tes devinettes du jour y entreront à la prochaine.',
+  // Pas « tous les comptes » : `textes_repondus` est tenu à chaque réponse et donné tel quel (il ne dit rien des autres ;
+  // voir plus bas). La phrase le dit, pour rester vraie.
+  'Les comptes de la semaine s’arrêtent à la dernière révélation de 18h, sauf « textes_repondus », à jour à chaque réponse. Les devinettes faites depuis, les tiennes comme celles des autres sur tes réponses, y entreront à la prochaine.',
 ].map(typographier);
 
 const iso = (d: Date | null): string | null => (d === null ? null : d.toISOString());

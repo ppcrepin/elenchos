@@ -32,7 +32,7 @@ import { ROUTES, typeErreur, type Detail, type Journal, type Route } from './jou
 import type { Pages } from './pages.ts';
 import { PasEncoreConstruit, STATUTS, type Contexte, type NomRoute, type RouteServie, type TableDesRoutes } from './routeur.ts';
 import { estUneLecture } from './routes/index.ts';
-import { adresseDuClient, creerCompteur, creerEmpreinteMemoire, FENETRE_MS, passer, type Compteur } from './limiteur.ts';
+import { adresseDuClient, creerCompteur, creerEmpreinteMemoire, FENETRE_MS, PAS_DE_L_OUBLI_MS, passer, type Compteur } from './limiteur.ts';
 import { jetonDeLEntete, lireSession, type SessionLue } from './sessions.ts';
 
 /** L'origine de l'interface embarquée (Capacitor, iOS). */
@@ -137,6 +137,9 @@ export function creerServeur(d: DependancesServeur): Server {
     accordParLien: creerCompteur(horloge, LIMITES.accordParLien),
     recu: creerCompteur(horloge, LIMITES.recu),
   };
+  // L'oubli dans le temps (limiteur.ts) : toutes les 30 secondes, même sans demande ; arrêté avec le serveur.
+  const oubli = setInterval(() => { for (const c of Object.values(compteurs)) c.oublier(); }, PAS_DE_L_OUBLI_MS);
+  oubli.unref();
   /** L'empreinte du client d'une demande : jamais son adresse (limiteur.ts). */
   const clientDe = (req: IncomingMessage): string => empreinteMemoire(adresseDuClient(req, derriereLeRouteur));
   /** Les compteurs d'une demande sans session : son client, et tous les clients. */
@@ -346,7 +349,7 @@ export function creerServeur(d: DependancesServeur): Server {
     return (ROUTES as readonly string[]).includes(nav) ? (nav as Route) : '(autre)';
   }
 
-  return createServer((req, res) => {
+  const serveur = createServer((req, res) => {
     const debut = performance.now();
     const requete = randomBytes(4).toString('hex');
     // Chez Scalingo, la connexion chiffrée s'arrête au routeur, qui le dit par X-Forwarded-Proto.
@@ -380,4 +383,6 @@ export function creerServeur(d: DependancesServeur): Server {
       },
     );
   });
+  serveur.on('close', () => clearInterval(oubli));
+  return serveur;
 }

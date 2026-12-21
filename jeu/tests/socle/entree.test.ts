@@ -146,7 +146,7 @@ describe('le lien, la carte, le défi (2-2)', () => {
     assert.equal((await base.admin.query("SELECT 1 FROM joueur WHERE etat = 'provisoire'")).rowCount, 0);
   });
 
-  test('la carte : le texte de D-061 avec le nom du responsable, sa version, l’empreinte de son texte exact', async () => {
+  test('la carte : le texte public (juridique.md, 1.1 ; D-075) avec le nom du responsable, sa version, l’empreinte de son texte exact', async () => {
     const r = await entrant(null, 'GET', '/api/accord');
     const c = r.json.donnees;
     assert.deepEqual(cles(c), ['empreinte', 'paragraphes', 'titre', 'version']);
@@ -154,7 +154,10 @@ describe('le lien, la carte, le défi (2-2)', () => {
     assert.equal(c.titre, 'Avant ta première réponse');
     assert.equal(c.paragraphes.length, 3);
     assert.match(c.paragraphes[0], /^Tes réponses révèlent tes opinions politiques\. Elles servent au jeu\u00a0: le lendemain/);
-    assert.equal(c.paragraphes[2], `Version de test, tenue par ${RESPONSABLE}. Tout peut être effacé à la fin.`);
+    assert.match(c.paragraphes[0], /Elles dessineront aussi ton portrait, que ton cercle verra\.$/);
+    assert.equal(c.paragraphes[1], 'Seul ton cercle les voit, et tes trois premières vont aussi aux proches que tu invites. Hors de ton cercle, elles ne serviront qu’à des totaux sans nom. Elles ne sont jamais vendues, ni confiées à une IA. Tu peux tout effacer, quand tu veux.');
+    assert.equal(c.paragraphes[2], `Elenchos est publié à titre personnel par ${RESPONSABLE}.`);
+    assert.ok(!/\btest/i.test(c.paragraphes.join(' ').split(RESPONSABLE).join('')), 'plus aucun mot du test');
     assert.equal(c.empreinte, hash(JSON.stringify([c.titre, ...c.paragraphes])));
     assert.equal((await base.admin.query<{ e: string }>('SELECT empreinte AS e FROM carte_accord WHERE version = 1')).rows[0]?.e, c.empreinte);
   });

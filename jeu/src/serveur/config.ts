@@ -87,7 +87,7 @@ export type Config = {
    *  donne l'adresse d'expédition. Allumée sans tous ses réglages, elle reste éteinte et leurs noms sont signalés. */
   email: { cle: string; projet: string; expediteur: string; region: string } | null;
   /** AAAA-MM-JJ : aucune session ne dure au-delà (DECISIONS-TECHNIQUES 1.8 ; D-061, point 2). Facultative depuis D-075 :
-   *  null, pas de fin de test (aucune session coupée, pas d’écran « Le test se termine », pas de date dans Réglages). */
+   *  null, pas de fin de test (aucune session coupée, pas d’écran d’arrêt « Elenchos s’arrête le … », pas de date dans Réglages). */
   finDuTest: string | null;
   /** Réglages de développement, lus seulement hors environnement protégé. */
   local: { horlogeVitesse: number | null; horlogeDepart: Date | null; codesEssai: string[] | null };

@@ -443,7 +443,7 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
     assert.equal(ligne(await histogramme()), ligne(avant) + 1);
     // Rien d'autre n'a bougé dans les réponses, et l'histogramme ne porte ni joueur ni texte.
     assert.equal(JSON.stringify((await base.admin.query('SELECT * FROM reponse ORDER BY joueur_id, texte_id')).rows), avantLignes);
-    assert.deepEqual((await base.admin.query("SELECT column_name FROM information_schema.columns WHERE table_name = 'histogramme_raison' ORDER BY column_name")).rows
+    assert.deepEqual((await base.admin.query("SELECT column_name FROM information_schema.columns WHERE table_schema = $1 AND table_name = 'histogramme_raison' ORDER BY column_name", [base.schema])).rows
       .map((l) => l.column_name), ['nombre', 'semaine', 'tranche']);
     for (const corps of [{}, { secondes: -1 }, { secondes: 601 }, { secondes: 2.5 }, { secondes: '7' }, { secondes: 7, texte: 'T05' }]) {
       assert.equal((await appel(m, 'POST', '/api/duree-raison', corps)).json.erreur, 'requete_invalide', JSON.stringify(corps));

@@ -15,7 +15,10 @@
 # (D-075 suspend aussi le feu vert de la veille de D-054). Pour la remettre, dès la sortie : remplacer « suspendue » par
 # « appliquee » dans la ligne REGLE_DES_HEURES ci-dessous (bloc `env`), puis faire suivre ce changement par main et
 # mise-en-ligne, comme tout changement. Toute autre valeur que « suspendue » applique la règle. La même suspension vaut
-# pour l'installation chez Scalingo (outils/garde-horaires.ts) : qui remet l'une remet l'autre.
+# pour l'installation chez Scalingo (HORAIRES_SUSPENDUS, jeu/src/serveur/garde-horaires.ts) et pour la vérification que
+# Scalingo attend (test-18h.yml : même ligne REGLE_DES_HEURES, et son déclencheur `push` sur mise-en-ligne, retiré
+# jusqu'à la sortie ; ses cinq tests en échec sont à corriger avant de le remettre, voir son en-tête) : qui remet l'une
+# remet les trois.
 #
 # Les secrets sont saisis par le porteur lui-même, dans l'environnement GitHub « testflight » (réservé à la branche
 # mise-en-ligne) ; ils ne sont jamais dans le dépôt, jamais affichés. Une clé écrite sur la machine est effacée à la fin.

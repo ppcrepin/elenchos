@@ -1,6 +1,6 @@
 # Voir le jeu sur votre iPhone dès l'étape 1 : votre pas-à-pas
 
-*État, 21 décembre 2026 : parties 3 à 6 mises à jour pour la mise en ligne du mardi 22 décembre (D-075 : l'App Store visé dans la semaine). Jusqu'à la sortie sur l'App Store, il n'y a plus d'heures interdites ni de feu vert la veille : votre « allez-y » écrit, le jour même, suffit. Plus de `FIN_DU_TEST` ni de `COMPTE_PORTEUR` : vous entrez dans le jeu par « Créer mon cercle ». Première version du 16 octobre 2026, relue par le Vérificateur.*
+*État, 21 décembre 2026 : parties 3 à 6 mises à jour pour la mise en ligne du mardi 22 décembre (D-075 : l'App Store visé dans la semaine). Jusqu'à la sortie sur l'App Store, il n'y a plus d'heures interdites ni de feu vert la veille : votre « allez-y » écrit, le jour même, suffit. Plus de `FIN_DU_TEST` ni de `COMPTE_PORTEUR` : vous entrez dans le jeu par « Créer mon cercle ». `PREMIER_JOUR` est la veille du jour de l'installation (3.7), pour que vous répondiez au premier texte dès votre entrée. Première version du 16 octobre 2026, relue par le Vérificateur.*
 
 *UX, avec Back-end. Écrans d'Apple et de GitHub d'après leurs pages d'aide (relevé de Front-end, 16 octobre 2026) ; écrans de Scalingo d'après sa documentation (relue le 16 octobre 2026, deux fois : la seconde pour le redémarrage, règle 3) et le pas-à-pas du test de 18h. Ce qui n'a pas pu être vérifié est marqué ▲.*
 
@@ -194,9 +194,12 @@ ADRESSE_PUBLIQUE=https://elenchos.osc-fr1.scalingo.io
 PROJECT_DIR=jeu
 APPLE_ID_APPLICATION=io.github.ppcrepin.elenchos
 FABRICATION_MINIMALE=0
-PREMIER_JOUR=2026-12-22
+PREMIER_JOUR=2026-12-21
 ```
-- `PREMIER_JOUR` : le jour où s'ouvre, à 18h, le premier texte du jeu. Avec le 22 décembre, il s'ouvre le mardi 22 à 18h, et sa révélation commune a lieu le jeudi 24 à 18h. **Ne le changez jamais une fois le serveur installé** : le calendrier des textes est bâti dessus, et le serveur refuserait les textes.
+- `PREMIER_JOUR` : **la veille du jour où vous installez le serveur (5.1 et 5.2). Si vous installez le mardi 22, écrivez 2026-12-21** (D-077, point 4).
+  - Le premier texte du jeu s'ouvre à 18h le jour écrit, ici le lundi 21 : il est donc déjà ouvert quand vous entrez dans Elenchos (5.3). Vous y répondez tout de suite, et sa révélation commune a lieu le lendemain de l'installation à 18h.
+  - Si l'installation glisse d'un jour, changez la date avant 5.2. Si vous ne pouvez pas entrer dans Elenchos (5.3) avant 18h ce jour-là, par exemple parce que vous commencez 5.1 l'après-midi, écrivez plutôt le jour même : sinon, le premier texte se fermerait avant votre entrée.
+  - **Ne la changez jamais une fois le serveur démarré avec ses clés (5.2)** : le calendrier des textes est bâti dessus, et le serveur refuserait les textes.
 
 **Vous, le responsable du jeu** (pas secrets, mais publics : ils s'affichent sur la carte d'accord, dans « Qui, durée, droits » et sur la page publique du serveur) :
 ```
@@ -271,6 +274,7 @@ L'équipe fabrique ensuite l'application ; vous n'avez rien à faire. Elle vous 
 2. Un e-mail d'Apple arrive à l'adresse de votre compte Apple. Ouvrez-le sur l'iPhone : **View in TestFlight**, puis **Accepter** et **Installer** ▲. Il se peut aussi qu'Elenchos apparaisse directement dans TestFlight ▲ : touchez **Installer**.
 3. Ouvrez Elenchos et touchez **Créer mon cercle**. Elenchos vous guide ▲ : la carte d'accord (lisez-la, puis acceptez), trois textes auxquels vous répondez, votre pseudo, puis votre compte, avec **Continuer avec Apple** (confirmez par Face ID ou par votre code). Ne touchez pas « J'ai déjà un compte » : votre compte n'existe pas encore.
 4. Quand Elenchos vous le propose, touchez **Recevoir le message de 18h**, puis **Autoriser** dans la fenêtre de l'iPhone. L'écran dit « C'est fait. À 18h. »
+5. Répondez au texte du jour qu'Elenchos vous montre ▲ : c'est celui de la première révélation commune, le lendemain à 18h (3.7).
 
 ### 5.4 Les premiers soirs (2 minutes vers 18h05, 0 €)
 Chaque soir jusqu'à l'envoi à Apple, à partir du jour J si vous avez fini 5.3 avant 18h :
@@ -283,7 +287,7 @@ Chaque soir jusqu'à l'envoi à Apple, à partir du jour J si vous avez fini 5.3
 
 Si une Concentration (Ne pas déranger, Sommeil…) ou un Résumé programmé était actif vers 18h, ajoutez-le à la ligne : ils peuvent retenir l'affichage. Un soir où l'iPhone était éteint ne compte pas : on en ajoute un.
 
-La première révélation commune a lieu le jeudi 24 à 18h, la deuxième le vendredi 25. Après ces deux révélations, l'équipe vous propose l'envoi à Apple (D-075).
+La première révélation commune a lieu le lendemain de l'installation à 18h (le mercredi 23, si vous installez le mardi 22), la deuxième le jour suivant. Après ces deux révélations, l'équipe vous propose l'envoi à Apple (D-075).
 
 ---
 
@@ -296,6 +300,7 @@ La première révélation commune a lieu le jeudi 24 à 18h, la deuxième le ven
 | Apple refuse l'accès, ou ne répond pas au bout d'une semaine (1.9) | Écrivez-le-nous : l'équipe passe à la signature à la main et vous écrit les gestes (encadré de 1.9). |
 | Le nom est pris chez Apple (1.8) ou chez Scalingo (3.4) | Prenez le nom proposé à côté, et dites-nous celui de Scalingo (partie 4). |
 | L'installation échoue chez Scalingo (5.1) | Copiez-nous son message d'erreur, rien d'autre. |
+| Vous installez un autre jour que prévu | Avant 5.2 : remettez `PREMIER_JOUR` à la veille du jour de l'installation (3.7), puis continuez. Après 5.2 : n'y touchez plus, écrivez-nous. |
 | La page « Préparer le serveur » ne s'affiche pas, ou le navigateur tourne sans fin (5.2, geste 1) | N'ajoutez aucun réglage. Écrivez-nous les mots exacts de l'écran et l'état de l'application dans le tableau de bord de Scalingo ▲. |
 | Le serveur ne démarre pas (Scalingo le signale, ou Elenchos dit « Elenchos ne répond pas pour l'instant ») | Onglet **Logs** de l'application : sur la ligne qui contient « reglages incomplets », copiez-nous seulement les noms en majuscules. `LIEN_APP_STORE`, et les noms qui commencent par `GOOGLE_` tant que Google n'est pas réglé, y figurent : c'est normal. L'équipe peut vous demander d'ajouter une ligne, par exemple `MODE_ROLES=repli` : ce n'est pas un secret. |
 | Le serveur ne démarre pas, et l'onglet **Logs** montre une ligne qui contient « cles changees » | Une des clés du serveur n'est plus celle du premier démarrage : le serveur refuse de démarrer pour ne rien perdre. Ne créez pas de nouvelles clés. Onglet **Environment**, remettez les trois lignes de votre fiche « Elenchos serveur », puis redémarrez (5.2, geste 5). Écrivez-nous le nom en majuscules qui suit « manquants » sur cette ligne, sans aucune valeur. |
@@ -321,7 +326,7 @@ Jusqu'à la sortie seulement, nous vous demandons parfois un extrait du journal 
 
 ## Ce qui n'est pas encore sûr
 
-- **L'installation chez Scalingo** : si Scalingo attend la vérification de GitHub avant d'installer ▲, celle-ci applique encore l'ancienne règle des heures ; une installation de 15h à 19h ou le dimanche pourrait donc être retenue. L'équipe le corrige ; le matin, rien ne change.
+- **L'installation chez Scalingo** : jusqu'à la sortie, aucune vérification de GitHub ne tourne sur `mise-en-ligne` ; Scalingo installe dès que le code y arrive. Si rien ne démarre, c'est 5.1, geste 2.
 - **Ce qui est déjà prouvé** : la fabrication pour le simulateur, sans signature, a réussi sur GitHub le 16 octobre 2026 (« App - simulateur », exécution n° 1) : le Swift compile et l'application s'ouvre. Ce qui reste à prouver, c'est la signature et l'envoi à Apple.
 - **Chez Apple** : l'accord pour la clé de fabrication (1.9) ; le rôle **Admin** de cette clé, nécessaire d'après des développeurs, pas d'après Apple ; la fabrication sans Mac du premier coup.
 - **Les écrans marqués ▲.**

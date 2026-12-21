@@ -8,7 +8,10 @@
 // La variable IGNORER_HORAIRES=oui lève la garde en local seulement : elle est refusée chez Scalingo et sur GitHub.
 // D-075 (21 décembre 2026) suspend la règle jusqu'à la sortie sur l'App Store : `HORAIRES_SUSPENDUS` fait passer
 // `verifierHoraires` à toute heure, avec son propre message. Le code de la règle reste entier et testé ; il suffit de
-// remettre la constante à false à la sortie pour le rallumer.
+// remettre la constante à false à la sortie pour le rallumer, en même temps que REGLE_DES_HEURES dans
+// .github/workflows/app-testflight.yml et dans .github/workflows/test-18h.yml (la vérification que Scalingo attend).
+// Celle-ci ne se lance plus d'elle-même jusqu'à la sortie : son déclencheur `push` sur mise-en-ligne est retiré, et ses
+// cinq tests en échec depuis le 17 octobre 2026 sont à corriger avant de le remettre (son en-tête, « À LA SORTIE »).
 
 import { partiesParis } from './horloge.ts';
 

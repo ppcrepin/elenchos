@@ -272,8 +272,8 @@ export type Etat = {
   readonly voies: Voies;
   /** Faux si le message de 18h est coupé faute de clé chez l'hébergeur : le bloc N10 n'apparaît pas. */
   readonly message: { readonly disponible: boolean };
-  /** « mercredi 31 mars » : le dernier jour du test, écrit par le serveur, pendant la dernière semaine du test et tant
-   *  que l'écran « Le test se termine le … » n'a pas été vu (`POST /api/vu`, objet `fin_du_test`) ; null sinon, et
+  /** « mercredi 31 mars » : le dernier jour avant l'arrêt (`FIN_DU_TEST`), écrit par le serveur, pendant les 31 jours
+   *  qui le précèdent et tant que l'écran d'arrêt « Elenchos s'arrête le … » n'a pas été vu (`POST /api/vu`, objet `fin_du_test`) ; null sinon, et
    *  toujours pour un joueur provisoire (ajout du travail 2-9 ; CONTRAT.md, partie 9, point 11). Le serveur l'envoie
    *  toujours ; le champ est facultatif dans le type parce qu'il enrichit le contrat : une application qui ne le connaît
    *  pas l'ignore (absent vaut null), et le numéro minimal de fabrication ne monte pas (CONTRAT.md, 1.7). */
@@ -1016,9 +1016,9 @@ export const GESTES = ['cercle_pendant_deviner'] as const;
 export type Geste = (typeof GESTES)[number];
 
 /** Liens arrêtés avant le premier texte, comptés sans rien garder de la personne (N2 ; page d'invitation) : `android`,
- *  `ordinateur`, `ipad` (la page web ouverte sur un iPad, ou l'application ouverte sur un Mac, qui y montre N2 : les deux
- *  comptent `ipad` ; sur un iPad, l'application s'ouvre en mode iPhone, se joue, et ne compte rien, 21 décembre 2026) ; `iphone_sans_application` (la page d'invitation s'est affichée sur un iPhone : l'application
- *  n'y est pas encore). */
+ *  `ordinateur`, `ipad` (l'application ouverte sur un Mac, qui y montre N2 ; le nom est resté celui d'avant : sur un
+ *  iPad, l'application se joue en mode iPhone et ne compte rien, D-077, point 2) ; `iphone_sans_application` (la page
+ *  d'invitation s'est affichée sur un iPhone ou un iPad : l'application n'y est pas encore). */
 export const SORTES_COMPTEUR = ['android', 'ordinateur', 'ipad', 'iphone_sans_application'] as const;
 export type SorteCompteur = (typeof SORTES_COMPTEUR)[number];
 

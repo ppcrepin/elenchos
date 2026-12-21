@@ -10,7 +10,7 @@
 //   des départs de Deviner (règle 4, J10) ; la révocation chez Apple contre un faux Apple (feuille confirmée, fermée,
 //   Apple en panne, un autre compte Apple, un compte Google) : un échec chez Apple ne bloque jamais l'effacement ;
 //   « Effacer mes réponses » en session provisoire ;
-// - « Le test se termine le … » : la dernière semaine du test, une fois ;
+// - l'écran d'arrêt « Elenchos s'arrête le … » : dès 31 jours avant (N6 : « au moins un mois avant »), une fois ;
 // - la ligne rouge : un membre d'un autre cercle ne reçoit rien ; les lectures ne changent rien ; le journal ne dit rien.
 // Textes, joueurs et réponses inventés (lot inventé, jamais le vrai lot).
 
@@ -27,7 +27,7 @@ import { b64url, chiffrerReponse, deB64url, empreinteIdentite } from '../../src/
 import { instantParis } from '../../src/serveur/horloge.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
-import { creerReglages } from '../../src/serveur/routes/reglages.ts';
+import { creerReglages, JOURS_AVANT_LA_FIN } from '../../src/serveur/routes/reglages.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { AUDIENCE } from './aides-apple.ts';
 import {
@@ -240,13 +240,15 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.ok(statuts.every((x) => x === 200));
     });
 
-    test('« Le test se termine le … » : la dernière semaine du test, une fois, pour un compte seulement', async () => {
+    test('l’écran d’arrêt « Elenchos s’arrête le … » : dès 31 jours avant (N6, D-077 point 7 : « au moins un mois avant »), une fois, pour un compte seulement', async () => {
       const paul = await sessionDe(m.paul.id);
       const fin = async () => (await lire(paul, '/api/etat')).json.donnees.finDuTest;
-      s.horloge.regler(A_PARIS('2027-03-23', 23, 59));
-      assert.equal(await fin(), null, 'huit jours avant : rien');
-      s.horloge.regler(A_PARIS('2027-03-24', 0, 0));
-      assert.equal(await fin(), 'mercredi 31\u00a0mars');
+      // `FIN_DU_TEST` vaut le 31 mars 2027 : l'écran vient dès le 28 février, 31 jours avant, à minuit, heure de Paris.
+      assert.equal(JOURS_AVANT_LA_FIN, 31);
+      s.horloge.regler(A_PARIS('2027-02-27', 23, 59));
+      assert.equal(await fin(), null, 'trente-deux jours avant : rien');
+      s.horloge.regler(A_PARIS('2027-02-28', 0, 0));
+      assert.equal(await fin(), 'mercredi 31\u00a0mars', 'trente et un jours avant : l’écran, plus d’un mois avant la fin du dernier jour');
       // Une seule fois.
       assert.deepEqual((await ecrire(paul, '/api/vu', { objet: 'fin_du_test', cercle: null })).json.donnees, { note: true });
       assert.equal(await fin(), null);

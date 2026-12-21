@@ -33,9 +33,12 @@
 //   côté, comme le score du défi ; il part avec ce score (déclencheur miroir_apres_score).
 // L'avis du cercle n'est pas gardé : il se calcule à la lecture (CONTRAT.md, partie 3).
 //
-// Les durées ci-dessous valent toutes dans une limite : pendant le test, toute donnée de joueur est effacée au plus
-// tard à la fin du test (D-061, point 2). « Valable N minutes » est une validité : la ligne part à la passe du ménage
-// qui suit (P-31 ; src/base/menage.ts).
+// Les durées ci-dessous sont celles de « Qui, durée, droits », version publique (docs/etape-6/sortie/juridique.md, 2.1,
+// « Combien de temps » ; D-075 met fin au test et à la borne de D-061, point 2). Toute donnée de joueur vit au plus
+// tant que son compte existe : « Tout effacer » l'efface tout de suite ; 12 mois sans ouverture effacent le compte
+// comme « Tout effacer » (D-045, point 1 : pas encore déclenché, à construire avant décembre 2027, juridique.md, 2.3,
+// point 3) ; si Elenchos s'arrête, tout est effacé, annoncé dans le jeu au moins un mois avant. « Valable N minutes »
+// est une validité : la ligne part à la passe du ménage qui suit (P-31 ; src/base/menage.ts).
 
 import type pg from 'pg';
 
@@ -68,7 +71,7 @@ export const CARTE: Record<string, Table> = {
     colonnes: { version: 'entier', empreinte: 'empreinte', nouvel_accord: 'booleen' },
   },
   joueur: {
-    usage: 1, duree: 'Tant que le compte existe ; joueur provisoire : 7 jours au plus ; au plus jusqu’à la fin du test (D-061)',
+    usage: 1, duree: 'Tant que le compte existe ; 12 mois sans ouverture : effacé comme par « Tout effacer » (D-045, point 1 ; pas encore déclenché, juridique.md, 2.3, point 3) ; joueur provisoire : 7 jours au plus',
     colonnes: { id: 'identifiant', etat: 'liste', pseudo: 'pseudo', pseudo_comparaison: 'pseudo', cree_le: 'instant' },
   },
   identite: {
@@ -76,7 +79,7 @@ export const CARTE: Record<string, Table> = {
     colonnes: { voie: 'liste', empreinte: 'empreinte', joueur_id: 'reference' },
   },
   session: {
-    usage: 4, duree: 'Jusqu’à la déconnexion de l’appareil ou l’échéance, jamais au-delà de la fin du test ; joueur provisoire : 7 jours au plus',
+    usage: 4, duree: 'Jusqu’à la déconnexion de l’appareil ou l’échéance : 30 jours après la dernière ouverture, jamais au-delà du compte ; joueur provisoire : 7 jours au plus',
     colonnes: { id: 'identifiant', empreinte: 'empreinte', joueur_id: 'reference', expire_le: 'instant' },
   },
   connexion_en_cours: {
@@ -182,7 +185,7 @@ export const CARTE: Record<string, Table> = {
     colonnes: { joueur_id: 'reference', jour: 'date', nettes: 'entier' },
   },
   vu: {
-    usage: 1, duree: 'Sans heure. Révélation : jusqu’au 18h suivant (ménage). Objets d’un cercle : jusqu’au départ de ce cercle. Barre pleine, et « le test se termine » (migration 0010) : tant que le compte existe',
+    usage: 1, duree: 'Sans heure. Révélation : jusqu’au 18h suivant (ménage). Objets d’un cercle : jusqu’au départ de ce cercle. Barre pleine, et l’écran d’arrêt « Elenchos s’arrête le … » (objet fin_du_test, migration 0010) : tant que le compte existe',
     colonnes: { joueur_id: 'reference', objet: 'liste', jour: 'date', cercle_id: 'reference' },
   },
   repondre_ouvert: {
@@ -211,7 +214,7 @@ export const CARTE: Record<string, Table> = {
       reponse_code: 'entier', recu_a: 'instant' },
   },
   compte_aucune: {
-    usage: 2, duree: 'Sans limite : anonyme ; non écrit pendant le test (D-066, point 2)',
+    usage: 2, duree: 'Pas encore écrit, tant que les joueurs sont peu nombreux (D-066, point 2 ; D-075) ; anonyme ; sa durée sera écrite dans « Qui, durée, droits » avant son premier calcul (juridique.md, 2.1)',
     colonnes: { texte_id: 'texte_id', reponses: 'entier', aucune: 'entier' },
   },
   compteur: { usage: 3, duree: 'Sans limite : anonyme (des totaux par jour, sans personne)', colonnes: { sorte: 'liste', jour: 'date', nombre: 'entier' } },
@@ -220,7 +223,7 @@ export const CARTE: Record<string, Table> = {
     colonnes: { semaine: 'date', tranche: 'entier', nombre: 'entier' },
   },
   total_mesure: {
-    usage: 3, duree: 'Sans limite : anonyme ; trois comptes de mi-bêta (usage 5) : non écrits pendant le test (D-066, point 2), durée à fixer dans l’analyse d’impact',
+    usage: 3, duree: 'Sans limite : anonyme ; trois comptes de mi-bêta (usage 5, tirés des réponses) : pas encore écrits, tant que les joueurs sont peu nombreux (D-066, point 2 ; D-075), leur durée sera écrite dans « Qui, durée, droits » avant leur premier calcul (juridique.md, 2.1)',
     colonnes: { periode: 'date', sorte: 'liste', numerateur: 'entier', denominateur: 'entier', joueurs: 'entier' },
   },
   apport_mesure: {
@@ -236,7 +239,7 @@ export const CARTE: Record<string, Table> = {
     colonnes: { tache: 'liste', jour: 'date' },
   },
   temoin_cle: {
-    usage: 'technique', duree: 'Jusqu’à la fin du test : il part avec la base. Une empreinte à sens unique de CLE_REPONSES et une de CLE_IDENTITES, qui ne permettent pas de retrouver les clés (migration 0005 ; src/base/temoin.ts)',
+    usage: 'technique', duree: 'Tant que la base existe : il part avec elle. Une empreinte à sens unique de CLE_REPONSES et une de CLE_IDENTITES, qui ne permettent pas de retrouver les clés (migration 0005 ; src/base/temoin.ts)',
     colonnes: { cle: 'liste', empreinte: 'empreinte' },
   },
   migration: {
