@@ -24,8 +24,8 @@
 #      push:
 #        branches: [mise-en-ligne]
 # 3. remplacer « suspendue » par « appliquee » dans REGLE_DES_HEURES (toute autre valeur que « suspendue » applique la
-#    règle), en même temps que dans app-testflight.yml et que HORAIRES_SUSPENDUS à false dans
-#    jeu/src/serveur/garde-horaires.ts. Qui remet l'une remet les trois.
+#    règle), en même temps que dans app-testflight.yml et app-testflight-manuelle.yml (plan B), et que
+#    HORAIRES_SUSPENDUS à false dans jeu/src/serveur/garde-horaires.ts. Qui remet l'une remet les quatre.
 # Aucun secret ici : la base est jetable, sans mot de passe, détruite à la fin.
 # Actions figées par leur empreinte de commit (versions publiées plus de deux semaines avant le 12 octobre 2026) :
 #   actions/checkout v7.0.1 (17 juillet 2026), actions/setup-node v7.0.0 (13 juillet 2026), toutes deux en node24.

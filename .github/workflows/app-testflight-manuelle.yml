@@ -2,7 +2,8 @@
 # (pas-à-pas-etape1.md, 1.9). Même fabrication et mêmes gardes que app-testflight.yml, mais signée « à la main » :
 # un certificat Apple Distribution et deux profils App Store, faits par le porteur sur developer.apple.com
 # (docs/etape-6/plan-b-signature.md), puis l'envoi à App Store Connect par altool, avec le compte Apple du porteur et un
-# mot de passe pour app, sans clé d'API. app-testflight.yml reste le plan A, inchangé.
+# mot de passe pour app, sans clé d'API. app-testflight.yml reste le plan A ; seul son en-tête nomme ce fichier dans
+# la liste « à la sortie ».
 #
 # Il refuse de démarrer (tâche « garde », sur Linux, avant toute machine macOS), comme app-testflight.yml :
 # - hors de la branche mise-en-ligne, ou si la version n'est pas déjà sur main (vérifié par git) (D-054) ;
@@ -14,8 +15,8 @@
 # Puis (tâche « coffre », sur Linux) : si un des sept secrets manque, ou n'a pas la forme attendue.
 #
 # LA RÈGLE DES HEURES EST SUSPENDUE JUSQU'À LA SORTIE SUR L'APP STORE (D-075), comme dans app-testflight.yml : même
-# ligne REGLE_DES_HEURES, même sens. Qui la remet dans app-testflight.yml la remet ici aussi (et dans les deux autres
-# endroits que nomme l'en-tête de app-testflight.yml).
+# ligne REGLE_DES_HEURES, même sens. Ce fichier est l'un des quatre endroits que nomme l'en-tête de app-testflight.yml
+# (avec app-testflight.yml, test-18h.yml et jeu/src/serveur/garde-horaires.ts) : qui remet l'une remet les quatre.
 #
 # Les secrets sont saisis par le porteur lui-même, dans l'environnement GitHub « testflight » (réservé à la branche
 # mise-en-ligne) ; jamais dans le dépôt, jamais affichés (GitHub masque leurs valeurs dans le journal ; le nom du
@@ -32,7 +33,7 @@
 #
 # Trois choix au lancement :
 # - « envoyer » : décoché (par défaut), tout est fabriqué, vérifié, puis validé par Apple (altool --validate-app, qui
-#   éprouve aussi le compte et le mot de passe pour app), mais rien n'est envoyé ;
+#   éprouve aussi le compte et le mot de passe pour app), mais rien n'est déposé dans App Store Connect ;
 # - « signature de l'archive » :
 #     manuelle  par défaut. L'archive est signée par Xcode avec le certificat et les deux profils (chaque cible reçoit
 #               le sien, par son identifiant ; les bibliothèques n'en reçoivent aucun). Les droits du projet sont pris
@@ -40,8 +41,10 @@
 #     droits    repli : la même archive que le défaut de app-testflight.yml (sans signature, puis signée sur place avec
 #               les droits de App.entitlements) ; seul l'export signe avec le certificat et les profils.
 #   Les deux mènent au même export, signé à la main ; la vérification de l'IPA dit si le résultat est bon.
-# - « numero_app » : vide d'ordinaire. Si altool répond qu'il ne trouve pas l'application d'après son identifiant,
-#   relancer avec l'Apple ID de la fiche (chiffres seuls, App Store Connect › l'app › Informations sur l'app).
+# - « numero_app » : vide d'ordinaire. Si altool répond qu'il ne trouve pas l'application d'après son identifiant (la
+#   validation le dit aussi, et passe outre quand numero_app est donné), lancer une nouvelle exécution avec l'Apple ID
+#   de la fiche (un nombre, chiffres seuls, App Store Connect › l'app › Informations sur l'app ; ni l'adresse du compte
+#   ni un mot de passe : le porteur le lit et l'écrit à l'équipe, plan-b-signature.md, « En cas de souci »).
 #
 # Numéro de fabrication : 1000 + le numéro d'exécution de ce workflow (github.run_number, propre à chaque workflow).
 # Le décalage évite qu'il retombe sur un numéro déjà pris par app-testflight.yml. Apple demande un numéro plus grand à
@@ -54,7 +57,7 @@ on:
   workflow_dispatch:
     inputs:
       envoyer:
-        description: "Envoyer à App Store Connect (décoché : tout fabriquer, vérifier et faire valider par Apple, sans rien envoyer)"
+        description: "Envoyer à App Store Connect (décoché : tout fabriquer, vérifier et faire valider par Apple, sans rien déposer)"
         type: boolean
         default: false
       signature_archive:
@@ -186,8 +189,8 @@ jobs:
           fi
           refus=0
           refuser() { echo "refusé : $1"; refus=$((refus + 1)); }
-          [[ "$APPLE_ID_EQUIPE" =~ ^[A-Z0-9]{10}$ ]] || refuser "APPLE_ID_EQUIPE n'a pas la forme d'un Team ID (10 lettres capitales ou chiffres)."
-          [[ "$ENVOI_COMPTE_APPLE" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || refuser "ENVOI_COMPTE_APPLE n'a pas la forme d'une adresse e-mail (celle du compte développeur Apple)."
+          [[ "$APPLE_ID_EQUIPE" =~ ^[A-Z0-9]{10}$ ]] || refuser "APPLE_ID_EQUIPE n'a pas la forme d'un Team ID (10 lettres capitales ou chiffres : le Team ID du guide, 1.6 ; geste 1.11 bis.9)."
+          [[ "$ENVOI_COMPTE_APPLE" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || refuser "ENVOI_COMPTE_APPLE n'a pas la forme d'une adresse e-mail (celle du compte développeur Apple ; geste 1.11 bis.9)."
           # Un mot de passe pour app : quatre groupes de quatre lettres minuscules. Tout autre chose ressemble au mot de
           # passe du compte Apple lui-même, qui n'a rien à faire dans GitHub.
           [[ "$ENVOI_MOT_DE_PASSE" =~ ^[a-z]{4}-[a-z]{4}-[a-z]{4}-[a-z]{4}$ ]] || refuser "ENVOI_MOT_DE_PASSE n'a pas la forme d'un mot de passe pour app (abcd-efgh-ijkl-mnop) ; n'y mettez jamais le mot de passe de votre compte Apple (geste 1.11 bis.7)."
@@ -563,10 +566,11 @@ jobs:
           if [ "$ecarts" -gt 0 ]; then echo "échoué : $ecarts écart(s), rien n'est envoyé"; exit 1; fi
           echo "IPA=$ipa" >> "$GITHUB_ENV"
           echo "réussi : vérification"
-      - name: Validation par Apple (rien n'est envoyé)
+      - name: Validation par Apple (rien n'est déposé)
         env:
           ENVOI_COMPTE_APPLE: ${{ secrets.ENVOI_COMPTE_APPLE }}
           ENVOI_MOT_DE_PASSE: ${{ secrets.ENVOI_MOT_DE_PASSE }}
+          NUMERO_APP: ${{ inputs.numero_app }}
         run: |
           # altool lit le mot de passe dans l'environnement (@env:), jamais sur la ligne de commande. On ne se fie pas à
           # son seul code de sortie : on lit aussi ce qu'il écrit.
@@ -577,6 +581,13 @@ jobs:
           erreurs=$(grep -E '\*\*\* Error|ERROR ITMS|ERROR:|Error Domain=|error:' "$RUNNER_TEMP/validation.log" | grep -viE 'no errors' || true)
           if [ "$code" -ne 0 ] || [ -n "$erreurs" ]; then
             printf '%s\n' "$erreurs" | head -40 || true
+            if grep -qiE 'determine the appleID|appleID from bundleID' "$RUNNER_TEMP/validation.log"; then
+              if [ -n "$NUMERO_APP" ]; then
+                echo "à voir : altool ne trouve pas l'application d'après son identifiant pour la valider ; numero_app est donné, l'envoi s'en sert et Apple jugera à l'envoi."
+                exit 0
+              fi
+              echo "refusé : altool ne trouve pas l'application d'après son identifiant ; lancer une nouvelle exécution avec numero_app (voir l'en-tête du fichier)."
+            fi
             if grep -qE 'Code=1235|app-specific password|-22938' "$RUNNER_TEMP/validation.log"; then
               echo "refusé : Apple ne prend pas ENVOI_MOT_DE_PASSE ; il faut un mot de passe pour app neuf (geste 1.11 bis.7)."
             elif grep -qiE 'Unable to authenticate|-19209|incorrect' "$RUNNER_TEMP/validation.log"; then
@@ -584,7 +595,7 @@ jobs:
             elif grep -qiE 'provider' "$RUNNER_TEMP/validation.log"; then
               echo "refusé : ce compte Apple appartient à plusieurs équipes ; altool demande laquelle (à régler par l'équipe dans ce workflow)."
             fi
-            echo "échoué : validation par Apple (code $code) ; rien n'est envoyé"
+            echo "échoué : validation par Apple (code $code) ; rien n'est déposé"
             exit 1
           fi
           if grep -qiE 'No errors validating|VALIDATION SUCCEEDED' "$RUNNER_TEMP/validation.log"; then
