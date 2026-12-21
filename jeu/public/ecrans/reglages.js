@@ -6,11 +6,16 @@
 //   vient à l'étape 3 (ecrans/moi.js le reprendra) ;
 // - 5.7, les Réglages : le pseudo et « Changer de pseudo » ; la voie (« Connexion : Apple ») ; « Me déconnecter » ; les
 //   cercles ; le message de 18h, coupé ou rallumé pour tous ses appareils (D-029) ; « Qui, durée, droits » (N6) ;
-//   « Emporter mes données » (P-36) ; « Compter mes gestes dans les totaux » (D-066, point 3) ; la date de la fin du
-//   test ; « Tout effacer » (N14) ;
+//   « Emporter mes données » (P-36) ; « Compter mes gestes dans les totaux » (D-066, point 3) ; la date de l'arrêt du
+//   jeu, s'il y en a une ; « Signaler un problème » (sortie/juridique.md, 2.3, point 5) ; « Tout effacer » (N14), et sous
+//   lui la durée de 12 mois sans ouverture (D-045) ;
 // - N14 : la confirmation, la feuille d'Apple pour un compte Apple (natif.autorisationApple, travail 2-11), puis ce qui
 //   suit selon la voie et la révocation ; le jeton part du trousseau et de la mémoire (`oublierJeton`) ;
-// - « Le test se termine le … » (`fin_du_test`, un `Choix` de ecran.js) : plein écran, une fois, après la révélation.
+// - l'écran d'arrêt, « Elenchos s'arrête le … » (`fin_du_test`, un `Choix` de ecran.js) : plein écran, une fois, après la
+//   révélation, quand le serveur l'annonce (`Etat.finDuTest`) ;
+// - « Signaler un problème » : une feuille avec l'adresse de contact de N6 (`GET /api/droits`), à copier, et un bouton
+//   qui ouvre un e-mail vers elle (un lien `mailto:`, que l'application confie à iOS : Capacitor ouvre hors de la page
+//   toute adresse qui n'est pas la sienne). Seul l'objet est rempli.
 //
 // Le message de 18h : l'interrupteur n'est allumé que si le message part vraiment, c'est-à-dire si iOS a donné son accord
 // et que le joueur ne l'a pas coupé (maquette 5.7 : « jamais coché d'office sans explication »). Éteint, un toucher le
@@ -23,7 +28,7 @@
 // rapport de 2-11). Sans le partage de fichiers du web, la feuille native (`natif.partager`) prend le texte, si elle le
 // peut ; sinon, un message neutre (à prouver sur l'iPhone : rapport de 2-9).
 
-import { avis, btn1, btn2, ecran, feuille, h, label, lien, p, retour, rule, small, t, titre } from '../composants.js';
+import { avis, btn1, btn2, ecran, feuille, h, label, lien, p, retour, small, t, titre } from '../composants.js';
 import * as natif from '../natif.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
@@ -38,13 +43,14 @@ import { remplir } from '../typo.js';
 /** @typedef {'moi' | 'reglages' | 'pseudo' | 'droits' | 'deconnexion' | 'effacer' | 'efface'} Vue2 */
 /** La feuille « Emporter mes données » : ouverte ou non, le fichier quand il est prêt, un avis.
  *  @typedef {{ ouvert: boolean, fichier: FichierDonnees | null, avis: string | null }} Emporter */
+/** La feuille « Signaler un problème » : ouverte ou non, un avis (l'adresse copiée). @typedef {{ ouvert: boolean, avis: string | null }} Signaler */
 
 const { commun: C, reglages: R, repondre: REP, compte: K } = TEXTES;
 
 const memoire = {
   /** @type {Vue2} */
   ou: 'moi',
-  /** D'où l'on vient dans N14 : l'onglet Moi, ou l'écran « Le test se termine le … ». @type {'reglages' | 'fin_du_test'} */
+  /** D'où l'on vient dans N14 : l'onglet Moi, ou l'écran d'arrêt. @type {'reglages' | 'fin_du_test'} */
   depuis: 'reglages',
   /** `GET /api/reglages`. @type {Reglages | null} */
   reglages: null,
@@ -54,6 +60,8 @@ const memoire = {
   droits: null,
   /** « Emporter mes données ». @type {Emporter} */
   emporter: { ouvert: false, fichier: null, avis: null },
+  /** « Signaler un problème ». @type {Signaler} */
+  signaler: { ouvert: false, avis: null },
   nouveauPseudo: '',
   /** @type {string | null} */
   avisChamp: null,
@@ -79,6 +87,7 @@ function oublier() {
   memoire.etatReglages = 'a_charger';
   memoire.droits = null;
   memoire.emporter = { ouvert: false, fichier: null, avis: null };
+  memoire.signaler = { ouvert: false, avis: null };
   memoire.nouveauPseudo = '';
   memoire.avisChamp = null;
   memoire.avis = null;
@@ -351,11 +360,19 @@ function dessinerReglages(vue, g, r, onglets) {
       interrupteur(R.mesures.interrupteur, r.mesures.compter, () => basculerMesures(g), inactif),
       small(t(r.mesures.compter ? R.mesures.allume : R.mesures.eteint)),
       r.finDuTest !== null ? small(remplir(R.duree, { date: r.finDuTest })) : null,
-      rule(),
+      label(t(R.signaler.rubrique)),
+      ligne(R.signaler.lien, '', () => {
+        memoire.signaler = { ouvert: true, avis: null };
+        g.rendre();
+        if (memoire.droits === null) void chargerDroits(g).then(() => g.rendre());
+      }),
+      // Le filet de la ligne « Signaler un problème » sépare déjà « Tout effacer » du reste, comme celui de « Connexion »
+      // sépare « Me déconnecter » : pas de second filet.
       lien(R.toutEffacer, () => { memoire.depuis = 'reglages'; aller('effacer'); g.rendre(); }),
+      small(t(R.dureeInactivite)),
       avis(memoire.avis),
     ],
-    feuille: memoire.emporter.ouvert ? dessinerEmporter(vue, g) : null,
+    feuille: memoire.emporter.ouvert ? dessinerEmporter(vue, g) : memoire.signaler.ouvert ? dessinerSignaler(g) : null,
   });
 }
 
@@ -370,6 +387,41 @@ function dessinerEmporter(vue, g) {
       btn1(R.emporter.bouton, () => partagerLeFichier(g), { inactif: vue.occupe || e.fichier === null, principal: false })),
     avis(e.avis),
   ], { fermer, nomFermer: C.boutons.retour, nom: R.emporter.titre });
+}
+
+/** L'adresse d'un e-mail vers le contact, avec son seul objet (sortie/juridique.md, 2.3, point 5). @param {string} contact */
+export function adresseSignalement(contact) {
+  return `mailto:${encodeURI(contact)}?subject=${encodeURIComponent(R.signaler.objet)}`;
+}
+
+/** La feuille « Signaler un problème » : l'adresse de contact, à copier, et un bouton qui ouvre un e-mail vers elle.
+ *  Tant que `GET /api/droits` n'a pas répondu, une attente ; sans les blancs chez l'hébergeur, la phrase de N6. @param {Gestes} g */
+function dessinerSignaler(g) {
+  const S = R.signaler;
+  const d = memoire.droits;
+  const fermer = () => { memoire.signaler = { ouvert: false, avis: null }; g.rendre(); };
+  const copier = (/** @type {string} */ contact) => {
+    const fait = (/** @type {string} */ x) => { memoire.signaler.avis = x; g.rendre(); };
+    try {
+      navigator.clipboard.writeText(contact).then(() => fait(t(S.copiee)), () => fait(C.erreurs.neutre));
+    } catch {
+      // Pas de presse-papiers : l'adresse reste à l'écran, à recopier.
+      fait(C.erreurs.neutre);
+    }
+  };
+  /** @type {import('../composants.js').EnfantSimple[]} */
+  let contenu;
+  if (d === null) contenu = [h('div', { 'aria-busy': memoire.avis === null ? 'true' : 'false' }), avis(memoire.avis)];
+  else if (d === 'indisponible') contenu = [p(t(R.n6.indisponible))];
+  else {
+    contenu = [
+      p(remplir(S.adresse, { contact: d.contact })),
+      h('a', { classe: 'btn1', href: adresseSignalement(d.contact) }, t(S.ecrire)),
+      btn2(S.copier, () => copier(d.contact)),
+      avis(memoire.signaler.avis),
+    ];
+  }
+  return feuille([titre(S.titre, 2), p(t(S.texte)), ...contenu], { fermer, nomFermer: C.boutons.retour, nom: S.titre });
 }
 
 /** « Changer de pseudo ». @param {Vue} vue @param {Gestes} g @param {Reglages} r @param {HTMLElement} onglets */
@@ -455,8 +507,8 @@ function dessinerEfface(vue, g) {
   });
 }
 
-/** « Le test se termine le … » (`fin_du_test`) : « Compris » le note comme vu, puis l'écran où l'on allait ; « Tout
- *  effacer dès maintenant » mène à N14. @type {Ecran} */
+/** L'écran d'arrêt, « Elenchos s'arrête le … » (`fin_du_test`) : « Compris » le note comme vu, puis l'écran où l'on
+ *  allait ; « Tout effacer dès maintenant » mène à N14. @type {Ecran} */
 export const finDuTest = {
   dessiner(vue, g) {
     if (memoire.ou === 'effacer') return dessinerEffacer(vue, g);

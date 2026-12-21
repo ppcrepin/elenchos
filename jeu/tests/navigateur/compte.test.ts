@@ -7,6 +7,7 @@
 //   juste ;
 // - N15 (second moment) et « Effacer mes réponses » ; la fusion qui mène à Rejoindre ; Rejoindre et ses obstacles ;
 // - N1 : « Créer mon cercle », et « J'ai déjà un compte », qui ouvre « Retrouver ton compte » (version publique, D-075) ;
+//   aucun compte lié : l'avis nomme « Créer mon cercle », et le bouton est là, sous l'avis (D-077 point 1) ;
 // - la ligne « Défi de Thomas à finir › » d'Aujourd'hui, qui rouvre le défi jusqu'à Rejoindre.
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
 // bouton, aucun « % ») ; rien ne part ailleurs que vers le serveur.
@@ -358,11 +359,33 @@ describe('N1 et « Retrouver ton compte »', () => {
       assert.ok(!tout.includes(m('Pourquoi Elenchos')) && !tout.includes(m('Ton pseudo')), 'ni pseudo, ni nom du jeu');
       await page.getByRole('button', { name: 'Continuer avec Google' }).click();
       await page.getByText('Aucun compte Elenchos n’est lié à ce compte Google. Tu as peut-être utilisé une autre voie la première fois.', { exact: false }).waitFor();
+      // L'avis nomme « Créer mon cercle » : le bouton est là, sous l'avis, sans revenir à l'accueil (D-077 point 1).
+      contient(await texte(page), ['Sinon, pour commencer, touche « Créer mon cercle », ou le lien d’invitation qu’un proche t’a envoyé.']);
+      assert.ok(await page.getByRole('button', { name: 'Créer mon cercle' }).isVisible());
+      assert.deepEqual(await verifierEcran(page), []);
       const debut = srv.corpsDe('POST /api/connexion/debut')[0] as { voie: string; but: string };
       assert.deepEqual([debut.voie, debut.but], ['google', 'connexion']);
       assert.equal(srv.corpsDe('POST /api/compte/pseudo').length, 0);
       await page.getByRole('button', { name: '← Retour' }).click();
       await attendreEcran(page, 'accueil');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('« Retrouver ton compte », aucun compte : « Créer mon cercle » sous l’avis demande un lien de créateur, sans session', async () => {
+    const srv = serveur({ depart: 'dehors', fin: () => enveloppe({ etat: 'compte_inconnu' }) });
+    const o = await ouvrirPage({ pont: { google: { issue: 'retour', adresseRetour: RETOUR_GOOGLE } }, api: srv.repondre });
+    try {
+      await verifie(o.page, 'accueil');
+      await o.page.getByRole('button', { name: 'J’ai déjà un compte' }).click();
+      await verifie(o.page, 'connexion');
+      assert.equal(await o.page.getByRole('button', { name: 'Créer mon cercle' }).count(), 0, 'pas avant l’avis');
+      await o.page.getByRole('button', { name: 'Continuer avec Google' }).click();
+      await o.page.getByRole('button', { name: 'Créer mon cercle' }).click();
+      for (let i = 0; i < 50 && srv.corpsDe('POST /api/creer').length === 0; i++) await o.page.waitForTimeout(20);
+      assert.deepEqual(srv.recus.filter((x) => x.route === 'POST /api/creer').map((x) => x.jeton), [null], 'une seule demande, sans session');
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();

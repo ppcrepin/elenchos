@@ -3,6 +3,14 @@
 // avec le harnais des tests (tests/navigateur/harnais.ts) et un répondeur à la place du serveur : aucune base, aucun
 // vrai texte. Les textes, les raisons et les proches montrés ici sont inventés pour les captures, et ne viennent pas du
 // lot du jeu (jeu/textes/a-ne-pas-ouvrir/, jamais lu ici) : le porteur joue, il ne doit rien voir à l'avance.
+// Elles ne montrent que ce que la version 1.0 contient (D-075) : ni portrait (« Où chacun se place »), ni tempérament,
+// ni badge rare (Le Sans-Faute, Le Pas de Côté), qui arrivent par mises à jour. La capture 4 montre donc la semaine
+// comme la 1.0 la montre : un titre du dimanche à la révélation (« Le Devin : Camille »), sans classement ni chiffre
+// (§9). Le Cercle de la 1.0, sans les barres du portrait, laisserait les trois quarts de l'écran vides : il sert ici de
+// décor (le répondeur le donne tel que le serveur de la 1.0 le sert), pas de capture.
+// À remplacer avant l'envoi à Apple (règle 2.3.7, des métadonnées exactes) : les titres et les lignes inventés qui
+// paraissent sous l'étiquette « Un vrai texte de l'Assemblée nationale », ou comme le texte du jour (rapport
+// docs/etape-6/rapports/sortie-integration-application.md, partie 6).
 //
 // Format : 1290 × 2796 pixels (430 × 932 points, écran 3×), celui de l'iPhone de 6,7 pouces, qu'App Store Connect
 // accepte pour l'emplacement de 6,9 pouces ; PNG en RVB, sans couche de transparence (règle d'Apple).
@@ -33,6 +41,7 @@ const CAMILLE = v('m-camille', 'Camille', 'C');
 const HUGO = v('m-hugo', 'Hugo', 'H');
 const INES = v('m-ines', 'Inès', 'I');
 const PAUL = v('m-paul', 'Paul', 'P');
+const SACHA = v('m-sacha', 'Sacha', 'S');
 
 // Le texte du jour (inventé) : ce que le joueur lit puis juge.
 const TEXTE_DU_JOUR = {
@@ -104,23 +113,34 @@ const APRES_REVELATION = aujourdhuiBase(
   { deviner: 'fait', repondre: 'fait', cercles: [] },
 );
 
-// 4. Le cercle : cinq proches, leurs titres de la semaine, et où chacun se place.
+// Le Cercle, tel que la 1.0 le montre : six proches, les titres du dimanche sous leurs visages (Le Devin, Le Mystère,
+// Le Fidèle : règle 12), la surprise de la semaine ; pas de barres (le portrait vient par une mise à jour), pas de badge
+// rare (src/serveur/routes/cercles.ts : `barres: []`).
 const CERCLE: Cercle = {
   cercle: FAMILLE,
   membres: [
     { visage: MOI, moi: true, distinctions: ['fidele'] },
     { visage: CAMILLE, moi: false, distinctions: ['devin'] },
     { visage: HUGO, moi: false, distinctions: ['mystere'] },
-    { visage: INES, moi: false, distinctions: [] },
-    { visage: PAUL, moi: false, distinctions: ['pas_de_cote'] },
+    { visage: INES, moi: false, distinctions: ['fidele'] },
+    { visage: PAUL, moi: false, distinctions: [] },
+    { visage: SACHA, moi: false, distinctions: [] },
   ],
   surpriseSemaine: { id: 'X09', titre: 'La semaine de quatre jours à l’école' },
-  barres: [
-    { tension: 'S', nets: [{ membre: MOI.id, centre: 620 }, { membre: CAMILLE.id, centre: 310 }, { membre: HUGO.id, centre: 780 }], flous: [INES.id, PAUL.id] },
-    { tension: 'EM', nets: [{ membre: MOI.id, centre: 420 }, { membre: INES.id, centre: 560 }, { membre: PAUL.id, centre: 230 }], flous: [CAMILLE.id, HUGO.id] },
-    { tension: 'L', nets: [{ membre: HUGO.id, centre: 350 }, { membre: CAMILLE.id, centre: 690 }], flous: [MOI.id, INES.id, PAUL.id] },
-  ],
+  barres: [],
   lance: true, complet: false, bandeau: null, titresPasses: false,
+};
+
+// 4. Le dimanche à 18h, les titres de la semaine (3.3a à 3.3c) : un dimanche sans texte révélé pour ce joueur, trois
+// titres dans le cercle Famille ; la capture montre le premier, Le Devin, à un seul titulaire (son visage en grand).
+const TITRES_DU_DIMANCHE: Revelation = {
+  texte: null,
+  etapes: [
+    { id: 't-devin', type: 'titre', cercle: FAMILLE, titre: 'devin', titulaires: [CAMILLE] },
+    { id: 't-mystere', type: 'titre', cercle: FAMILLE, titre: 'mystere', titulaires: [HUGO] },
+    { id: 't-fidele', type: 'titre', cercle: FAMILLE, titre: 'fidele', titulaires: [MOI, INES] },
+  ],
+  reprise: null,
 };
 
 type Scene = { etat?: Etat; aujourdhui: Aujourdhui; revelation?: Revelation };
@@ -177,11 +197,12 @@ try {
     await page.waitForSelector('.rond.retourne');
     await page.waitForTimeout(1200);
   });
-  await capture('4-le-cercle', { aujourdhui: APRES_REVELATION }, async (page) => {
-    await attendreEcran(page, 'en_attendant');
-    await page.getByRole('button', { name: 'Le Cercle' }).click();
-    await page.waitForSelector('section[data-ecran="cercle"] .faces');
-  });
+  await capture('4-titres-du-dimanche', { etat: { ...ETAT, revelationAOuvrir: true }, aujourdhui: APRES_REVELATION, revelation: TITRES_DU_DIMANCHE },
+    async (page) => {
+      // Le premier titre de la semaine, en palette du soir (posée par l'application).
+      await attendreEcran(page, 'revelation_titre');
+      await page.waitForTimeout(600);
+    });
 } finally {
   await fermerLesNavigateurs();
 }

@@ -69,6 +69,9 @@ const memoire = {
   defiOuvert: false,
   /** L'avis général, et celui qui se lit sous le champ. @type {string | null} */
   avis: null,
+  /** « Retrouver ton compte » n'a trouvé aucun compte (`compte_inconnu`, Apple ou Google) : l'avis dit « touche « Créer
+   *  mon cercle » », et le bouton est alors sous lui (version publique, D-075). */
+  compteInconnu: false,
   /** @type {string | null} */
   avisChamp: null,
   occupe: false,
@@ -79,7 +82,7 @@ function oublier() {
   Object.assign(memoire, {
     compte: null, etatCompte: 'a_charger', etape: 'voies', connexionOuverte: false, pseudo: '', pseudoAccepte: null, adresse: '',
     adresseEnvoyee: null, code: '', rejoindre: null, etatRejoindre: 'a_charger', nouveauPseudo: '', refusRejoindre: null, defiOuvert: false,
-    avis: null, avisChamp: null, occupe: false,
+    avis: null, compteInconnu: false, avisChamp: null, occupe: false,
   });
 }
 
@@ -95,6 +98,7 @@ function focaliserTitre() {
 function aller(etape) {
   memoire.etape = etape;
   memoire.avis = null;
+  memoire.compteInconnu = false;
   memoire.avisChamp = null;
   focaliserTitre();
 }
@@ -104,6 +108,7 @@ async function geste(g, f) {
   if (memoire.occupe) return;
   memoire.occupe = true;
   memoire.avis = null;
+  memoire.compteInconnu = false;
   g.rendre();
   try {
     await f();
@@ -278,6 +283,7 @@ async function apresConnexion(vue, g, fin, voie) {
     }
     case 'compte_inconnu':
       memoire.avis = voie === 'email' ? t(K.connexion.echouee) : remplir(K.connexion.compteInconnuVoie, { voie: K.connexion.nomsDesVoies[voie] });
+      memoire.compteInconnu = voie !== 'email';
       return;
     case 'connexion_echouee': memoire.avis = t(K.connexion.echouee); return;
     case 'refus_fournisseur': memoire.avis = t(K.connexion.refusFournisseur); return;
@@ -445,7 +451,9 @@ function dessinerCreation(vue, g, c) {
 }
 
 /** « Retrouver ton compte » (mots-etape2.md, 11 b). Le bouton d'Apple y dit « Se connecter avec Apple » (`ACCUEIL.apple`,
- *  un des trois intitulés d'Apple ; mots d'UX, sortie-mots.md, partie 4). @param {Vue} vue @param {Gestes} g */
+ *  un des trois intitulés d'Apple ; mots d'UX, sortie-mots.md, partie 4). Si aucun compte n'est lié à la voie touchée,
+ *  « Créer mon cercle » vient sous l'avis qui le nomme (`COMPTE.connexion.compteInconnuVoie`) : le même geste que sur
+ *  l'accueil, sans revenir en arrière. @param {Vue} vue @param {Gestes} g */
 function dessinerConnexion(vue, g) {
   return ecran({
     nom: 'connexion',
@@ -455,6 +463,7 @@ function dessinerConnexion(vue, g) {
       p(t(K.retrouver.texte)),
       boutonsDesVoies(vue, g, A.apple),
       avis(memoire.avis ?? vue.avis),
+      memoire.compteInconnu ? btn2(A.creer, () => { oublier(); g.creerMonCercle(); }, { inactif: vue.occupe || memoire.occupe }) : null,
     ],
   });
 }

@@ -5,10 +5,10 @@
 // 2026 ; rapport docs/etape-6/rapports/sortie-mots.md) : on entre aussi sans invitation, en créant son cercle (le
 // parcours de Thomas, docs/onboarding.md).
 //
-// L'ordre de l'écran, de haut en bas : `titre`, `promesse`, `texte` ; en bas, `creer` (bouton principal) et `creerAide`
-// sous lui, puis `invitation`, puis `dejaUnCompte` (bouton second, qui ouvre « Retrouver ton compte », où le bouton
-// d'Apple garde son intitulé `apple`). Tant que « Créer mon cercle » n'est pas branché, l'écran garde son bas d'avant
-// (`apple`), et `texte` reste juste.
+// L'ordre de l'écran, de haut en bas : `titre`, `promesse`, `texte` ; en bas, `creer` (bouton principal, branché sur
+// `POST /api/creer` : le parcours du créateur, sans lien reçu) et `creerAide` sous lui, puis `invitation`, puis
+// `dejaUnCompte` (bouton second, qui ouvre toujours « Retrouver ton compte »). `apple` ne sert plus sur l'accueil : c'est
+// l'intitulé du bouton d'Apple sur « Retrouver ton compte » (ecrans/compte.js).
 
 export const ACCUEIL = Object.freeze({
   titre: 'Elenchos',

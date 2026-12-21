@@ -5,7 +5,8 @@
 // - aucun mot ne porte un pourcentage (§9) ;
 // - les tensions de l'interface sont celles du contrat (TENSIONS, D-053, E2), les positions sont cinq ;
 // - la typographie de l'interface rend exactement celle du serveur (src/serveur/phrases.ts) ;
-// - les gabarits se remplissent sans retoucher un pseudo ; le compte à rebours ne lit jamais l'heure du téléphone.
+// - les gabarits se remplissent sans retoucher un pseudo ; le compte à rebours ne lit jamais l'heure du téléphone ;
+// - l'âge minimum ne se règle qu'à un endroit (textes/age.js) : le bouton de la carte et la ligne « Âge » de N6 le suivent.
 
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -89,4 +90,18 @@ test('le compte à rebours : l’heure du serveur et le temps écoulé, jamais l
   assert.equal(composants.tempsRestantMs(h, 10 * 3_600_000), 0);
   // L'horloge accélérée du développement local : une semaine en une heure (vitesse 168).
   assert.equal(composants.tempsRestantMs({ ...h, vitesse: 168 }, 0), (8 * 60 + 48) * 60_000 / 168);
+});
+
+test('l’âge minimum, réglé dans textes/age.js seul : le bouton de la carte et la ligne « Âge » de N6 disent le même', async () => {
+  const { AGE_MINIMUM } = await interfaceJs<{ AGE_MINIMUM: number }>('textes/age.js');
+  assert.ok([15, 16, 18].includes(AGE_MINIMUM), `${AGE_MINIMUM} : 15, 16 ou 18`);
+  const carte = (TEXTES.entree as { carte: { accepter: string } }).carte.accepter;
+  assert.equal(carte, `J’ai ${AGE_MINIMUM} ans ou plus, j’accepte`);
+  const n6 = (TEXTES.reglages as { n6: { sections: readonly { titre: string; lignes: readonly string[] }[] } }).n6;
+  const age = n6.sections.find((x) => x.titre === 'Âge');
+  assert.equal(age?.lignes.length, 1, 'une section « Âge », d’une ligne');
+  const ligne = age?.lignes[0] ?? '';
+  assert.ok(ligne.startsWith(`Il faut avoir ${AGE_MINIMUM} ans ou plus pour jouer.`), ligne);
+  // Le consentement sans les parents (article 8 du RGPD, 15 ans en France) ne se dit qu'à 15 ans.
+  assert.equal(ligne.includes('sans tes parents'), AGE_MINIMUM === 15);
 });

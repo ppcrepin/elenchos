@@ -2,13 +2,13 @@
 // serveur :
 // - l'onglet Moi de l'étape 2, puis 5.7, aux deux tailles et dans les trois palettes : le pseudo, « Connexion : Apple »,
 //   les cercles, le message de 18h, « Qui, durée, droits », « Emporter mes données », « Compter mes gestes dans les
-//   totaux », la date de la fin du test, « Tout effacer » ;
+//   totaux », la date d'arrêt, « Signaler un problème », « Tout effacer » et la durée sans ouverture ;
 // - le message de 18h : allumé seulement s'il part vraiment ; coupé, puis rallumé ; jamais demandé à iOS sans toucher ;
 // - « Changer de pseudo » et ses refus ; le refus des mesures ; N6 avec ses blancs ; « Emporter mes données » par la
-//   feuille de partage ; « Me déconnecter » ;
+//   feuille de partage ; « Signaler un problème » (un e-mail au contact de N6, l'objet seul rempli) ; « Me déconnecter » ;
 // - N14 : un compte Apple (la feuille d'Apple, confirmée ou fermée), un compte Google ; le jeton part du trousseau et de
 //   la mémoire ; « Fermer » mène à N1 ;
-// - « Le test se termine le … » : « Compris », et « Tout effacer dès maintenant ».
+// - l'écran d'arrêt « Elenchos s'arrête le … » : « Compris », et « Tout effacer dès maintenant ».
 // Chaque écran passe les vérifications communes ; rien ne part ailleurs que vers le serveur.
 
 import assert from 'node:assert/strict';
@@ -100,7 +100,10 @@ describe('l’onglet Moi de l’étape 2, puis les Réglages (5.7)', () => {
           const tout = await texte(p.page);
           contient(tout, ['← Moi', 'Réglages', 'Compte', 'Pseudo', 'Marie ›', 'Connexion', 'Apple', 'Me déconnecter', 'Cercles', 'Famille · Amis',
             'Message de 18h', 'Recevoir le message de 18h', 'Tes données', 'Qui, durée, droits', 'Emporter mes données',
-            'Compter mes gestes dans les totaux', 'jamais sur ce qu’ils répondent', 'Elenchos s’arrête le 31 mars 2027 : ce jour-là, tout est effacé.', 'Tout effacer']);
+            'Compter mes gestes dans les totaux', 'jamais sur ce qu’ils répondent', 'Elenchos s’arrête le 31 mars 2027 : ce jour-là, tout est effacé.',
+            'Aide', 'Signaler un problème', 'Tout effacer', 'Si tu n’ouvres pas le jeu pendant 12 mois, ton compte est effacé.']);
+          // Aucun mot de l'essai n'atteint un joueur de la version publique.
+          assert.ok(!/\btest\b|testflight/.test(tout), `ni « test » ni « TestFlight » dans « ${tout} »`);
           // L'interrupteur du message : allumé, puisque iOS a donné son accord et que rien n'est coupé.
           assert.equal(await p.page.getByRole('switch', { name: 'Recevoir le message de 18h' }).getAttribute('aria-checked'), 'true');
           assert.equal(await p.page.getByRole('switch', { name: 'Compter mes gestes dans les totaux' }).getAttribute('aria-checked'), 'true');
@@ -191,8 +194,12 @@ describe('les gestes des Réglages', () => {
       await p.page.getByText('Camille Exemple', { exact: false }).first().waitFor();
       const n6 = await texte(p.page);
       contient(n6, ['Tes réponses révèlent tes opinions politiques.', 'publié à titre personnel par Camille Exemple', 'contact-k4@exemple.invalid',
-        'Camille a les clés du jeu', 'Tes droits', 'cherche « Se connecter avec Apple »', 'myaccount.google.com', 'cnil.fr', 'Dès 15 ans']);
+        'Camille a les clés du jeu', 'Tes droits', 'cherche « Se connecter avec Apple »', 'myaccount.google.com', 'cnil.fr',
+        'Il faut avoir 15 ans ou plus pour jouer. Dès 15 ans', 'Si tu écris à contact-k4@exemple.invalid', 'Une capture de la révélation',
+        'Signaler un problème']);
       assert.ok(!n6.includes('{'), 'chaque blanc est rempli');
+      // Les lignes de l'essai (TestFlight, « Quitter ») ne sont pas dans la version publique.
+      assert.ok(!/\btest\b|testflight|quitter/.test(n6), 'aucune ligne de l’essai dans N6');
       assert.deepEqual(await verifierEcran(p.page), []);
       await p.page.getByRole('button', { name: '← Retour' }).click();
       await attendreEcran(p.page, 'reglages');
@@ -227,6 +234,38 @@ describe('les gestes des Réglages', () => {
       await p.page.waitForSelector('.feuille', { state: 'detached' });
       assert.deepEqual(await p.page.evaluate('globalThis.__fichiers'), ['elenchos-mes-donnees-2026-12-16.json application/json']);
       assert.deepEqual(await p.page.evaluate('globalThis.__fauxPont.partages()'), []);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('« Signaler un problème » : le contact de N6, un e-mail à l’objet seul rempli, et « Copier l’adresse »', async () => {
+    const srv = serveur();
+    const p = await versLesReglages({ srv });
+    try {
+      // Le presse-papiers, posé dans la page (Chromium sans tête le refuse sans permission).
+      await p.page.evaluate(`
+        globalThis.__copie = [];
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (x) => { globalThis.__copie.push(x); } } });
+      `);
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      const feuille = p.page.getByRole('dialog', { name: 'Signaler un problème' });
+      await feuille.waitFor();
+      await feuille.getByText('contact-k4@exemple.invalid', { exact: false }).waitFor();
+      contient(await texte(p.page), ['Un pseudo, un nom de cercle, une erreur dans un texte : écris-nous.', 'Notre adresse : contact-k4@exemple.invalid',
+        'Écrire un e-mail', 'Copier l’adresse']);
+      assert.deepEqual(await verifierEcran(p.page), []);
+      // Le lien : le contact, et l'objet seul ; ni corps ni copie (iOS l'ouvre dans l'application d'e-mail).
+      assert.equal(await feuille.getByRole('link', { name: 'Écrire un e-mail' }).getAttribute('href'),
+        'mailto:contact-k4@exemple.invalid?subject=Elenchos%20%3A%20signalement');
+      await feuille.getByRole('button', { name: 'Copier l’adresse' }).click();
+      await feuille.getByText('L’adresse est copiée.').waitFor();
+      assert.deepEqual(await p.page.evaluate('globalThis.__copie'), ['contact-k4@exemple.invalid']);
+      // Le contact vient de GET /api/droits, une seule fois.
+      assert.equal(srv.corpsDe('GET /api/droits').length, 1);
+      await p.page.locator('.voile').click();
+      await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await attendreEcran(p.page, 'reglages');
     } finally {
       await p.fermer();
     }
@@ -321,15 +360,15 @@ describe('N14 : « Tout effacer »', () => {
   });
 });
 
-describe('« Le test se termine le … »', () => {
+describe('l’écran d’arrêt « Elenchos s’arrête le … »', () => {
   for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
     test(`${taille} : plein écran, puis « Compris » le note vu, et l’écran où l’on allait`, async () => {
       const srv = serveur({ finDuTest: 'mercredi 31\u00a0mars' });
       const p = await ouvrirPage({ taille, pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
       try {
         await verifie(p.page, 'fin_du_test');
-        contient(await texte(p.page), ['Elenchos s’arrête le mercredi 31 mars', 'À la fin de ce jour-là, tout est effacé',
-          'Tout effacer dès maintenant', 'Compris']);
+        contient(await texte(p.page), ['Elenchos s’arrête le mercredi 31 mars', 'Tu peux jouer jusqu’à la fin de ce jour-là.',
+          'Ensuite, tout est effacé : ton compte, tes réponses, tes cercles.', 'Tout effacer dès maintenant', 'Compris']);
         await p.page.getByRole('button', { name: 'Compris' }).click();
         await attendreEcran(p.page, 'aujourdhui');
         assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'fin_du_test', cercle: null }]);

@@ -6,6 +6,8 @@
 // (E10, D-011) ; CONTRAT.md, partie 11 ; les mots de l'étape 2 (`docs/etape-6/mots-etape2.md`, UX, 20 décembre 2026,
 // proposés, pas encore relus : parties 1 à 4 et 10).
 
+import { AGE_MINIMUM } from './age.js';
+
 export const ENTREE = Object.freeze({
   /** 1.2, 1.4, 1.5 : le bandeau du défi d'un invité (maquette 1.2). */
   bandeauDefi: 'Défi de {pseudo} · Texte {n} sur 3',
@@ -32,7 +34,8 @@ export const ENTREE = Object.freeze({
 
   /** 1.3 et N5 : les boutons de la carte (le texte vient du serveur). */
   carte: Object.freeze({
-    accepter: 'J’ai 15 ans ou plus, j’accepte',
+    /** Le bouton suit le réglage d'âge (textes/age.js ; sortie/juridique.md, 1.1 : 15, 16 ou 18 ans). */
+    accepter: `J’ai ${AGE_MINIMUM} ans ou plus, j’accepte`,
     refuser: 'Non merci',
     droits: 'Qui, durée, droits',
     retourAuTexte: 'Retour au texte',

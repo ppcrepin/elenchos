@@ -221,8 +221,9 @@ function carteAMontrer(vue) {
   return vue.etat !== null && vue.etat.session !== 'aucune' && !vue.etat.accordAJour;
 }
 
-/** « J'ai 15 ans ou plus, j'accepte » : `POST /api/accord`. Le premier accord rend la session provisoire, rangée dans
- *  le trousseau ; le lien est alors rendu à l'application, qui relit l'état. @param {Vue} vue @param {Gestes} g */
+/** « J'ai 15 ans ou plus, j'accepte » (l'âge suit textes/age.js) : `POST /api/accord`. Le premier accord rend la
+ *  session provisoire, rangée dans le trousseau ; le lien est alors rendu à l'application, qui relit l'état.
+ *  @param {Vue} vue @param {Gestes} g */
 async function accepter(vue, g) {
   await geste(g, async () => {
     const c = memoire.carte;

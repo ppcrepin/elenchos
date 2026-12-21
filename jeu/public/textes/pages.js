@@ -28,8 +28,9 @@ export const PAGES = Object.freeze({
     contact: 'Une question : {contact}.',
   }),
 
-  /** N2, en page web : la page d'invitation ouverte sur Android, un ordinateur ou un iPad (annexe, N2 ; D-054). Aucun
-   *  bouton, aucune promesse d'une version Android ; le lien n'est pas consommé. */
+  /** N2, en page web : la page d'invitation ouverte sur Android ou un ordinateur (annexe, N2 ; D-054). Aucun bouton,
+   *  aucune promesse d'une version Android ; le lien n'est pas consommé. Sur un iPad, la page montre les gestes de
+   *  l'iPhone (`sansApplication`) : l'application pour iPhone s'y installe et s'y joue (D-077, point 2). */
   horsIphone: Object.freeze({
     titre: 'Elenchos se joue seulement sur iPhone.',
     // Avec l'application (D-062), on ne joue plus dans Safari : la phrase ne dit plus « dans Safari » (UX, 21 décembre
@@ -38,9 +39,10 @@ export const PAGES = Object.freeze({
     sinon: 'Sinon, tu ne peux pas jouer. Tu peux le dire à qui t’a envoyé ce lien.',
   }),
 
-  /** La page d'invitation sur un iPhone où l'application n'est pas encore installée (CONTRAT.md, 2.2 et partie 7, « Page
-   *  d'invitation, sans l'application »). Trois gestes, dans une liste numérotée : installer Elenchos depuis l'App Store,
-   *  revenir dans la conversation, toucher de nouveau le lien. */
+  /** La page d'invitation sur un iPhone (ou un iPad, en mode iPhone) où l'application n'est pas encore installée
+   *  (CONTRAT.md, 2.2 et partie 7, « Page d'invitation, sans l'application »). Trois gestes, dans une liste numérotée :
+   *  installer Elenchos depuis l'App Store, revenir dans la conversation, toucher de nouveau le lien. Aucun mot n'y dit
+   *  « iPhone » : ils valent aussi sur un iPad. */
   sansApplication: Object.freeze({
     // Le titre de la page.
     titre: 'D’abord, installe Elenchos',

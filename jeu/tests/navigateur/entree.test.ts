@@ -29,7 +29,7 @@ const texteDe = (n: number): TexteARepondre => ({
 });
 const CARTE: CarteAccord = {
   version: '1', empreinte: 'e'.repeat(64), titre: 'Avant ta première réponse',
-  paragraphes: ['Tes réponses révèlent tes opinions politiques.', 'Seul ton cercle les voit.', 'Version de test, tenue par Prénom Nom.'],
+  paragraphes: ['Tes réponses révèlent tes opinions politiques.', 'Seul ton cercle les voit.', 'Elenchos est publié à titre personnel par Prénom Nom.'],
 };
 const revelationDe = (rang: 1 | 2 | 3, pari: number | null): RevelationEntree => ({
   rang,
@@ -110,7 +110,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
           await page.getByRole('button', { name: 'Favorable', exact: true }).click();
           await verifie(page, 'entree_carte');
           tout = await texte(page);
-          for (const mot of ['Avant ta première réponse', 'Version de test, tenue par Prénom Nom.', 'J’ai 15 ans ou plus, j’accepte', 'Non merci',
+          for (const mot of ['Avant ta première réponse', 'Elenchos est publié à titre personnel par Prénom Nom.', 'J’ai 15 ans ou plus, j’accepte', 'Non merci',
             'Qui, durée, droits']) assert.ok(tout.includes(m(mot)), mot);
           assert.equal(srv.corpsDe('POST /api/accord').length, 0);
           await page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();

@@ -111,15 +111,11 @@ Les quatre captures sont faites par `jeu/outils/captures-app-store.ts` (Front-en
 | `1-question-du-jour` (Répondre) | Chaque jour, un vrai texte de l’Assemblée. | Tu donnes ton avis, et ta raison. |
 | `2-deviner` (Deviner) | Qui, dans ton cercle, a pensé ça ? | Le lendemain, tu devines. |
 | `3-revelation-18h` (la révélation) | À 18h, le cercle découvre tout. | Les réponses, le vote, l’auteur. |
-| `4-le-cercle` (Le Cercle) | Entre proches, de 3 à 10. | Le dimanche, les titres de la semaine. |
+| `4-titres-du-dimanche` (le premier titre du dimanche : « Le Devin : Camille ») | Entre proches, de 3 à 10. | Le dimanche, les titres de la semaine. |
 
 Les trois premières captures sont celles qu'on voit dans les résultats de recherche : elles portent la promesse et le rendez-vous de 18h.
 
-**À corriger dans la capture 4, avant l'envoi** (pour Front-end). Telle qu'elle est préparée, elle montre deux choses absentes de la version 1.0 :
-- le badge Le Pas de Côté sous un visage (`distinctions: ['pas_de_cote']`) ;
-- les barres « Où chacun se place », qui sont le portrait.
-
-Apple refuse les captures qui montrent ce que l'application ne fait pas, et la fiche ne promettrait plus ce qu'elle contient. Il faut retirer le badge et les barres, ou choisir un autre écran. La légende ne parle que des titres du dimanche, qui sont dans la 1.0.
+**Capture 4, corrigée** (Front-end, `docs/etape-6/rapports/sortie-integration-application.md`, partie 5). Elle ne montre plus Le Cercle avec le badge Le Pas de Côté et les barres « Où chacun se place » (le portrait), absents de la version 1.0. Elle montre l'écran qu'on voit le dimanche à 18h : « Le Devin : Camille », « a le mieux deviné les autres cette semaine ». Le Cercle de la 1.0, sans les barres, laissait les trois quarts de l'écran vides. La légende ne change pas : elle parlait déjà des titres du dimanche.
 
 ---
 

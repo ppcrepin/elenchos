@@ -3,8 +3,9 @@
 // - les vérifications de chaque écran du harnais (rien ne déborde, zones de toucher de 44 px, chaque lien a un nom,
 //   aucun « % ») ; les polices du serveur chargées ; le fond de La Tablée ;
 // - le relevé du réseau : rien ne part ailleurs que vers notre serveur (P-09) ;
-// - la page d'invitation : sur un iPhone, les trois gestes ; sur un Android, un iPad ou un ordinateur, N2 ; et la seule
-//   demande qu'elle fait, `POST /api/compteur { sorte }`, sans le jeton du lien, qui n'est envoyé nulle part.
+// - la page d'invitation : sur un iPhone ou un iPad (qui joue en mode iPhone, D-077 point 2), même quand l'iPad se dit
+//   « Macintosh », les trois gestes ; sur un Android ou un ordinateur, Mac compris, N2 ; et la seule demande qu'elle fait,
+//   `POST /api/compteur { sorte }`, sans le jeton du lien, qui n'est envoyé nulle part.
 // Exige Chromium (PLAYWRIGHT_BROWSERS_PATH) ; ces tests ne sont jamais sautés.
 
 import assert from 'node:assert/strict';
@@ -53,10 +54,14 @@ describe('les pages web dans Chromium (2-10)', () => {
   });
 
   /** Ouvre une page du serveur sur un appareil ; relève tout ce qui part, et les demandes à `POST /api/compteur`. */
-  async function ouvrir(chemin: string, appareil: keyof typeof devices, sombre = false) {
+  async function ouvrir(chemin: string, appareil: keyof typeof devices, sombre = false, pointsDeToucher?: number) {
     const d = { ...devices[appareil] } as Record<string, unknown>;
     delete d.defaultBrowserType;
     const contexte = await navigateur.newContext({ ...d, locale: 'fr-FR', colorScheme: sombre ? 'dark' : 'light', serviceWorkers: 'block' });
+    // Un iPad récent se dit « Macintosh » dans Safari ; seul son écran tactile le distingue d'un Mac.
+    if (pointsDeToucher !== undefined) {
+      await contexte.addInitScript(`Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => ${pointsDeToucher} });`);
+    }
     const refusees: string[] = [];
     const demandes: string[] = [];
     const compteurs: unknown[] = [];
@@ -103,9 +108,15 @@ describe('les pages web dans Chromium (2-10)', () => {
     }
   }
 
-  test('la page d’invitation sur un iPhone : les trois gestes, la visite comptée « iphone_sans_application », sans le jeton', async () => {
-    const o = await ouvrir(`/invitation#lien=${JETON}`, 'iPhone 15');
+  for (const [nom, appareil, points] of [
+    ['un iPhone', 'iPhone 15', undefined],
+    ['un iPad', 'iPad Pro 11', undefined],
+    ['un iPad qui se dit « Macintosh »', 'Desktop Safari', 5],
+  ] as const) {
+  test(`la page d’invitation sur ${nom} : les trois gestes, la visite comptée « iphone_sans_application », sans le jeton`, async () => {
+    const o = await ouvrir(`/invitation#lien=${JETON}`, appareil, false, points);
     try {
+      assert.deepEqual(await verifierEcran(o.page), []);
       await o.page.waitForFunction('document.readyState === "complete"');
       for (let i = 0; i < 50 && o.compteurs.length === 0; i++) await o.page.waitForTimeout(20);
       assert.equal(await o.page.locator('#sur-iphone').isVisible(), true);
@@ -115,14 +126,18 @@ describe('les pages web dans Chromium (2-10)', () => {
         ['https://apps.apple.com/app/id1234567890']); // D-075 : la page d'Elenchos dans l'App Store, plus de TestFlight
       assert.deepEqual(o.compteurs, [{ methode: 'POST', corps: { sorte: 'iphone_sans_application' }, cookie: null }]);
       assert.equal(await o.page.evaluate('document.cookie'), '');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fin();
     }
   });
+  }
 
-  for (const [appareil, sorte] of [['Pixel 7', 'android'], ['iPad Pro 11', 'ipad'], ['Desktop Chrome', 'ordinateur']] as const) {
-    test(`la page d’invitation sur ${appareil} : N2, la visite comptée « ${sorte} »`, async () => {
-      const o = await ouvrir(`/invitation#lien=${JETON}`, appareil);
+  // Le Mac (Safari, sans écran tactile) est un ordinateur : N2. `ipad` ne compte plus que l'application ouverte sur un Mac.
+  for (const [appareil, sorte, points] of [['Pixel 7', 'android', undefined], ['Desktop Chrome', 'ordinateur', undefined], ['Desktop Safari', 'ordinateur', 0]] as const) {
+    test(`la page d’invitation sur ${appareil}${points === 0 ? ' (un Mac)' : ''} : N2, la visite comptée « ${sorte} »`, async () => {
+      const o = await ouvrir(`/invitation#lien=${JETON}`, appareil, false, points);
       try {
         for (let i = 0; i < 50 && o.compteurs.length === 0; i++) await o.page.waitForTimeout(20);
         assert.equal(await o.page.locator('#sur-iphone').isVisible(), false);

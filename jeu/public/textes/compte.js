@@ -70,7 +70,9 @@ export const COMPTE = Object.freeze({
   /** La connexion (mots d'UX de l'étape 1 ; CONTRAT.md, 2.5 et partie 6 ; mots-etape2.md, 8 et 11 c). */
   connexion: Object.freeze({
     expiree: 'La connexion à ton compte a pris trop de temps. Il suffit de recommencer.',
-    // Version publique (D-075) : on peut aussi entrer en créant son cercle, depuis l'accueil (textes/accueil.js, `creer`).
+    // Version publique (D-075) : on peut aussi entrer en créant son cercle (textes/accueil.js, `creer`). `compteInconnu`
+    // se lit sur l'accueil, sous « Créer mon cercle » (Apple seule voie, depuis N13) ; `compteInconnuVoie`, sur
+    // « Retrouver ton compte », où « Créer mon cercle » apparaît alors sous la phrase (ecrans/compte.js).
     compteInconnu: 'Aucun compte Elenchos n’est lié à ce compte Apple. Pour commencer, touche « Créer mon cercle », ou le lien d’invitation qu’un proche t’a envoyé.',
     /** `compte_inconnu`, dès que deux voies existent (mots-etape2.md, 11 c). {voie} : « Apple » ou « Google ». */
     compteInconnuVoie: 'Aucun compte Elenchos n’est lié à ce compte {voie}. Tu as peut-être utilisé une autre voie la première fois. Sinon, pour commencer, touche « Créer mon cercle », ou le lien d’invitation qu’un proche t’a envoyé.',
