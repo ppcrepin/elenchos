@@ -1,0 +1,122 @@
+{
+ "id": "T29",
+ "role": "jour",
+ "rang": 20,
+ "titre": "Nationaliser ArcelorMittal France",
+ "lignes": [
+  "L'État achèterait cette filiale du géant mondial de l'acier : environ 15 000 salariés.",
+  "Prix fixé par une commission : au plus sa valeur moyenne d'octobre 2024 à septembre 2025.",
+  "Dix sites en dépendent, dont les hauts-fourneaux de Dunkerque et de Fos-sur-Mer."
+ ],
+ "tension": "EP",
+ "sens": 0,
+ "commission": "commission des finances",
+ "auteur": {
+  "type": "depute",
+  "nom": "Aurélie Trouvé",
+  "feminin": true,
+  "groupe": "La France insoumise - Nouveau Front Populaire",
+  "depot": "2025-10-14"
+ },
+ "vote": {
+  "objet": "article",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-06-11",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 7372
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7372",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Le propriétaire refuse d'investir pour l'avenir : il est urgent que la puissance publique reprenne la main.",
+   "depute": {
+    "nom": "Nicolas Sansu",
+    "feminin": false,
+    "groupe": "Gauche Démocrate et Républicaine",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N267",
+    "date": "2026-06-11",
+    "extrait": "Si 2026 sonne comme un répit, le refus du propriétaire actionnaire, M. Mittal, de réaliser les investissements d'avenir est porteur de sang et de larmes. Il est donc d'autant plus urgent que l'État reprenne la main."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Le rachat coûterait environ 3 milliards d'euros, trois fois moins que celui d'EDF.",
+   "depute": {
+    "nom": "Philippe Brun",
+    "feminin": false,
+    "groupe": "Socialistes et apparentés",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N267",
+    "date": "2026-06-11",
+    "extrait": "La nationalisation n'aurait aucun sens et serait particulièrement coûteuse ? Selon les estimations figurant dans le rapport de nos excellents corapporteurs, elle coûterait 3 milliards d'euros, soit trois fois moins que la nationalisation d'EDF, qui en a coûté 9,7 milliards – une entreprise que nous contrôlions de part en part et que vous souhaitiez découper, avant que l'adoption par l'Assemblée nationale de la loi visant à protéger le groupe Électricité de France d'un démembrement ne vous en empêche."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "L'acier se relèvera avec les industriels, les chercheurs et les investisseurs, sans rachat public.",
+   "depute": {
+    "nom": "Emmanuel Mandon",
+    "feminin": false,
+    "groupe": "Les Démocrates",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N267",
+    "date": "2026-06-11",
+    "extrait": "Nous croyons à l'implication de l'ensemble des acteurs de la filière industrielle plutôt qu'à la seule intervention d'un État stratège. Cette mobilisation collective doit associer les centres de recherche, les centres de formation, les partenariats entre industriels et investisseurs. Bref, nous croyons à une nouvelle ambition et elle nous semble possible sans la nationalisation."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Des milliards d'euros à engager, alors que le déficit et la dette battent des records.",
+   "depute": {
+    "nom": "Matthieu Bloch",
+    "feminin": false,
+    "groupe": "Union des droites pour la République",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N267",
+    "date": "2026-06-11",
+    "extrait": "Nous parlons de plusieurs milliards d'euros potentiellement mobilisés, alors même que nos déficits et notre dette battent des records."
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Écrite le 22 décembre 2026 (huitième agent Contenu) pour le jour 20, option (a) de la note du septième agent retenue par l'orchestrateur : « État ou privé », sens 0, avec une confirmation de C24 (5 textes du jour sur 20 ; clé C24:lot:-:tension:EP:5, à confirmer jusqu'au jour 24, où la borne monte à 5). Va dans le sens de B1 (grande tension) et de C23 (« État ou privé » passe de 1 sens 0 pour 3 sens 1 à 2 pour 3). Pourvoit la case « remplacement AG » (EP, sens 0, adopté ; 5412 retiré). Article adopté : la forme « article » passe à un adopté pour un rejeté (T12) ; l'objet « amendement » (5 adoptés, 9 rejetés aux jours) n'est pas chargé. Premier mot « Nationaliser » : nouveau au lot (C21).",
+  "Objet": "Article premier de la proposition de loi « visant à la nationalisation d'ArcelorMittal France afin de préserver la souveraineté industrielle de la France » (dossier DLR5L17N52977), deuxième lecture, texte de la commission des finances n° 2872 ; adopté le 11 juin 2026, scrutin 7372, 93 pour, 44 contre, 42 abstentions (RN). Proposition déposée le 14 octobre 2025 (n° 1950) par Aurélie Trouvé et les députés de La France insoumise ; deuxième lecture inscrite par le groupe Gauche Démocrate et Républicaine (Nicolas Sansu et Aurélie Trouvé, corapporteurs). Commission saisie au fond : commission des finances.",
+  "Titre": "« Nationaliser ArcelorMittal France » (33 signes) : la mesure de l'article, mot de l'intitulé. « France » est dans le nom de la société (C18, à confirmer : clé attendue sur le titre ; aucune nationalité visée, D-053 point 2). « ArcelorMittal » seul serait faux : seule la filiale française est visée, pas le groupe.",
+  "Lignes": "Article 1er du texte de la commission n° 2872 (lu sur la page de l'Assemblée le 22 décembre 2026) : « La société ArcelorMittal France est nationalisée. Il est constitué une commission administrative chargée de déterminer la valeur à laquelle l'État achète la société. Cette valeur ne peut excéder la valeur réelle moyenne des actions de la société entre le 1er octobre 2024 et le 30 septembre 2025. » Ligne 1 : « 15 400 aujourd'hui » (rapport de première lecture n° 2123 : « les effectifs ont été réduits de moitié pour atteindre 15 400 aujourd'hui ») ; « plus de 15 000 salariés » (Édouard Bénard, discussion générale du 11 juin 2026) : « environ 15 000 ». « géant mondial de l'acier » : le groupe est l'un des tout premiers producteurs mondiaux (l'exposé des motifs n° 1950 dit « premier producteur d'acier mondial » : non repris). Ligne 3 : rapport de deuxième lecture n° 2872 : « ses dix sites : les deux sites amont – Dunkerque et Fos-sur-Mer – et les sites aval – Mardyck, Montataire, Desvres, Florange, Mouzon, Basse-Indre, Saint-Chély-d'Apcher et Maizières-lès-Metz » ; rapport n° 2123 : le périmètre « inclut ArcelorMittal Méditerranée, détenue à 100 % par ArcelorMittal France » (Fos-sur-Mer). « Une quarantaine de sites » (exposé des motifs) n'est pas repris : les rapports disent dix. Les articles 1er bis et 2 sont « (Supprimés) » dans le texte n° 2872 ; l'article 3 est le gage (taxe sur le tabac), non dit.",
+  "Suite": "Sort relu le 22 décembre 2026 sur la page du dossier (DLR5L17N52977) : adoptée par l'Assemblée en première lecture le 27 novembre 2025 (T.A. n° 184), rejetée par le Sénat le 25 février 2026 ; adoptée en deuxième lecture le 11 juin 2026 (T.A. n° 309), rejetée par le Sénat en deuxième lecture le 10 décembre 2026 ; troisième lecture à l'Assemblée : texte n° 3613 déposé le 10 décembre 2026, commission des finances saisie le même jour, rien depuis. Aucune loi : l'article n'a jamais été en vigueur. D-073 point 7 ne joue pas, comme pour T09 : le vote servi reste un vote d'adoption de l'Assemblée, la navette continue, et « Texte adopté. » suivi de « Le Sénat devait encore voter. » ne trompe pas. À relire avant que le texte s'ouvre : si une loi était promulguée ou le dossier clos autrement, la note et l'étape seraient à revoir.",
+  "Tension": "État ou privé : l'État propriétaire de la sidérurgie (pôle 0) contre les acteurs privés de la filière (pôle 1). Favorable à l'article : sens 0. L'article touche aussi l'indépendance industrielle (« souveraineté », dans l'intitulé) : aucune raison retenue ne porte sur elle, pour que la tension reste lisible.",
+  "r1": "Attendue « État » : « le refus du propriétaire actionnaire […] de réaliser les investissements d'avenir » ; « il est donc d'autant plus urgent que l'État reprenne la main ». « l'État » rendu par « la puissance publique » (C17) ; « M. Mittal » non nommé. Extrait arrêté avant « bras d'honneur ».",
+  "r2": "Inattendue pratique (le coût, ni État ni privé) : « elle coûterait 3 milliards d'euros, soit trois fois moins que la nationalisation d'EDF, qui en a coûté 9,7 milliards ». Le chiffre est celui du rapport des corapporteurs, cité par l'orateur.",
+  "r3": "Attendue « privé » : « l'implication de l'ensemble des acteurs de la filière industrielle plutôt qu'à la seule intervention d'un État stratège […] les partenariats entre industriels et investisseurs […] possible sans la nationalisation ». La phrase suivante de l'orateur (paragraphe 4119651) : « l'État n'a pas les compétences pour assurer la gestion d'ArcelorMittal ».",
+  "r4": "Inattendue pratique (les finances publiques) : « plusieurs milliards d'euros potentiellement mobilisés, alors même que nos déficits et notre dette battent des records ». Extrait réduit à cette phrase (le paragraphe nomme aussi deux présidents de la République).",
+  "Groupes": "GDR, SOC, Démocrates, UDR : GDR (7), Démocrates (6) et UDR (7) sont parmi les plus bas du lot ; SOC passe à 10 sur 92, sous sa borne (11,15) ; ni RN, ni EPR, ni DR, au haut de leur borne de C22 (10). Horizons (5) reste le plus bas : aucun député Horizons n'a voté et parlé sur cet article (les 7 votants Horizons, contre, n'ont pas pris la parole ; Pierre Henriet, Horizons, a parlé dans la discussion générale sans voter à ce scrutin) ; à favoriser aux jours suivants. Aucun des quatre orateurs n'a de raison au lot ; aucun n'est dans T28 (jour 19).",
+  "Âge": "Vote du 11 juin 2026 : environ sept mois au jour 20 (9 ou 10 janvier 2027).",
+  "Campagne": "Servi en janvier, loin des deux week-ends de vote (garde-fou 3) ; le garde-fou 2 est sans objet en janvier. Les auteurs en font un thème national (Nicolas Sansu : « le débat national qui s'ouvre placera ArcelorMittal et sa nationalisation au cœur du débat public ») ; c'est un vote de l'Assemblée, pas le programme d'un candidat (garde-fou 1).",
+  "Attente": "En attente des vérifications de la vague 8 (verifications/vague-8/) : fidélité, annotation à l'aveugle, relevé indépendant du vote, recoupement avec les essais. Puis allongement au jour 20, avec la clé C24:lot:-:tension:EP:5 et la clé C18 du titre dans confirmations.json."
+ }
+}

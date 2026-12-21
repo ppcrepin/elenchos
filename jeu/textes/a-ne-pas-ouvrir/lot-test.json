@@ -2220,6 +2220,112 @@
       ],
       "erratum": null,
       "empreinte": "2d6799a29b4b5f19e2041b5401d32bb91fd1f58e85c27176d5ec842de065666b"
+    },
+    {
+      "id": "T27",
+      "role": "jour",
+      "rang": 18,
+      "titre": "Supprimer le renouvellement automatique des titres de séjour",
+      "lignes": [
+        "Un titre de séjour de longue durée se renouvelle sur demande, preuves à l'appui.",
+        "Le renouvellement deviendrait automatique pour les cartes pluriannuelles et de résident.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "SO",
+      "sens": 0,
+      "commission": "commission des lois",
+      "auteur": {
+        "type": "depute",
+        "nom": "Éric Pauget",
+        "feminin": false,
+        "groupe": "Droite Républicaine",
+        "depot": "2025-12-03"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2025-12-11",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 4746
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/4746",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Le pays demande une immigration beaucoup plus contrôlée : ce texte va à rebours.",
+          "depute": {
+            "nom": "Jonathan Gery",
+            "feminin": false,
+            "groupe": "Rassemblement National",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
+            "date": "2025-12-11",
+            "extrait": "Cette proposition de loi va à rebours de l'aspiration des Français, qui souhaitent que l'immigration soit beaucoup plus contrôlée et réellement maîtrisée."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Le problème est une administration trop lente : renoncer à vérifier, ce n'est pas la réparer.",
+          "depute": {
+            "nom": "Hanane Mansouri",
+            "feminin": true,
+            "groupe": "Union des droites pour la République",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
+            "date": "2025-12-11",
+            "extrait": "Cela signifie très clairement que le problème n'est ni l'arbitraire, ni une sévérité excessive, ni encore un État qui multiplierait les refus ; le problème, c'est la machine administrative, trop lente, trop complexe, trop fragile. Or votre texte ne règle absolument pas ce problème-là. Pire encore, il le contourne, comme si renoncer à vérifier équivalait à simplifier."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Cessons de traiter en suspects ceux qui respectent les lois et font tourner nos entreprises, nos hôpitaux.",
+          "depute": {
+            "nom": "Stéphane Lenormand",
+            "feminin": false,
+            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
+            "date": "2025-12-11",
+            "extrait": "Mais arrêtons de criminaliser ceux qui respectent les lois et font tourner nos entreprises, nos hôpitaux, nos services publics."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Les tribunaux administratifs sont engorgés, les préfectures manquent d'agents, et cela coûte cher.",
+          "depute": {
+            "nom": "Colette Capdevielle",
+            "feminin": true,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
+            "date": "2025-12-11",
+            "extrait": "les tribunaux administratifs font face à une embolie. La situation devient insupportable – les fonctionnaires de préfecture sont en nombre insuffisant, il faut recruter des vacataires, les délais s'allongent – et le coût pour nos finances publiques est énorme."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "f06fff59399eed80e6b54ce7890c86513c3e0a0e72fe846861c1525c1910a4e6"
     }
   ]
 }

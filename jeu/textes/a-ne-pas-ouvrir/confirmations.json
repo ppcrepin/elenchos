@@ -8,6 +8,7 @@
     "C18:T18:75003afe:titre",
     "C18:T18:75003afe:lignes[1]",
     "C18:T18:75003afe:lignes[2]",
-    "C24:lot:-:tension:L:0"
+    "C24:lot:-:tension:L:0",
+    "C16:T27:f06fff59:raisons[1].depute.elision"
   ]
 }

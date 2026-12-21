@@ -1,22 +1,26 @@
 # À traiter (orchestrateur)
 
-*Mis à jour le 22 décembre 2026, nuit, par le septième agent Contenu : T24 est entrée au lot (jour 17), les reprises de la vague 6 sont faites, T19 est retirée, T28 est écrite pour le jour 19 (détail dans `ETAT.md`, section « septième agent »). Reste ici ce qui attend quelqu'un d'autre que Contenu.*
+*Mis à jour le 22 décembre 2026, nuit, par le huitième agent Contenu : T27 est entrée au lot (jour 18) ; les retouches de T28 sont faites ; T29 (jour 20) est écrite et attend la vague 8. Détail dans `ETAT.md`, section « huitième agent ». Reste ici ce qui attend quelqu'un d'autre que Contenu.*
 
-## Pour allonger le lot (dernier texte du lot scellé, rang 17 : 6 janvier à 18h avec P = 21, 7 janvier avec P = 22)
+## Pour allonger le lot (dernier texte du lot scellé, rang 18 : 7 janvier à 18h avec P = 21, 8 janvier avec P = 22)
 
-- **Annotation de reprise** (pour T27 au jour 18 et T25) : `vague-7/annotation-reprise/` : `paquet-textes.md` (T25, titre changé), `paquet-raisons.md` (T27 r2 et r3), `cle.json` à part. Paquet A d'abord.
-- **Vague 7, fiche T28 (scrutin 2257, jour 19)** :
-  - fidélité : `vague-7/fidelite/a-verifier.md` (toute la fiche, dix points) et `vague-7/fidelite/fiches-en-attente.md` ; brief qui nomme le modèle : hors du dépôt ;
-  - annotation à l'aveugle : `vague-7/annotation/` (1 texte, 4 raisons ; `cle.json` ne va pas à l'annotateur ; paquet A d'abord) ;
-  - relevé indépendant : `vague-7/releve/` (le libellé « UDR » au scrutin pour Éric Michoux est attendu : même groupe, renommé en septembre 2025) ;
-  - recoupement : `vague-7/recoupement/liste.md` (ligne neuve : jour 19 ; chercher aussi la retraite à 64 ans et les 43 annuités dans tout autre dossier).
-- **À l'entrée de T27 et T28** (allongement, pas avant) : deux clés à confirmer, `C16:T27:f06fff59:raisons[1].depute.elision` et `C27:T28:62bac917:vote.date` (vote de plus de 18 mois).
-- **Jour 20 : pas de fiche.** Trois voies dans `ETAT.md` (septième agent, étape 3) ; la première demande une confirmation de C24 (« sécurité » ou « État ou privé » à 5 textes du jour sur 20), dans le sens de B1.
+- **Jour 19, T28** : annotation de reprise n° 2, `vague-7/annotation-reprise-2/paquet-textes.md` (le texte seul, titre et ligne 2 changés), `cle.json` à part. Pas de paquet B : les raisons n'ont pas changé.
+- **Titre de T28 à juger par UX** (le rapport de fidélité n° 6 le demande) : « Demander l'abrogation de la retraite à 64 ans ».
+- **À l'entrée de T28** (allongement, pas avant) : la clé `C27:T28:…:vote.date` (vote de plus de 18 mois) est à reprendre de l'outil : l'empreinte a changé avec les retouches.
+- **Jour 20, T29 (scrutin 7372) : vague 8, quatre paquets prêts** dans `vague-8/` :
+  - `fidelite/a-verifier.md` (dix points) et `fidelite/fiches-en-attente.md` ;
+  - `annotation/paquet-textes.md` et `annotation/paquet-raisons.md` ; la clé `annotation/cle.json` ne va jamais à l'annotateur ;
+  - `releve/feuille-votes.md` ; la clé `releve/cle-votes.json` reste à part, pour la comparaison ;
+  - `recoupement/liste.md` : une ligne neuve, « jour 20 · 7372 ».
+- **À l'entrée de T29** (après T28, pas avant) : deux clés à ajouter à `confirmations.json`, `C24:lot:-:tension:EP:5` (option (a) retenue pour le jour 20) et `C18:T29:…:titre` (« France » dans le nom de la société) ; l'empreinte est à reprendre de l'outil si la fidélité retouche la fiche.
+- **Jours 21 à 26 : aucune fiche écrite.** Avec T28 et T29, le lot irait jusqu'au jour 20 : 9 janvier à 18h avec P = 21, 10 janvier avec P = 22. Raisons et pistes : `ETAT.md`, huitième agent, étape 3.
 
 ## À ratifier ou à savoir
 
 - **T05 au jour 16** (s'ouvre le 5 ou le 6 janvier) n'entre que par « quatre textes par loi de budget » (D-074 point 5, arbitrage de l'équipe, à ratifier ; B3) : si le porteur renverse B3, T05 est remplacée avant de s'ouvrir.
 - **T26 (jour 15)** : texte encore au Sénat ; sort à relire avant le 4 janvier (D-073 point 7).
+- **T27 (jour 18)** : texte encore au Sénat ; sort à relire avant le 7 janvier (note « Suite »).
+- **T29 (jour 20)** : troisième lecture à l'Assemblée (texte n° 3613, déposé le 10 décembre 2026) ; sort à relire avant le 9 janvier (note « Suite »).
 
 ## Pour Back-end
 

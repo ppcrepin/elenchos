@@ -1,0 +1,43 @@
+{
+ "textes": {
+  "62EAD7": {
+   "id": "T29",
+   "tension": "EP",
+   "sens": 0
+  }
+ },
+ "raisons": {
+  "BA25B8": {
+   "id": "T29",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "EP",
+   "sens": 0
+  },
+  "DF429E": {
+   "id": "T29",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "EP",
+   "sens": 0
+  },
+  "7DB89C": {
+   "id": "T29",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "tension": "EP",
+   "sens": 0
+  },
+  "24A427": {
+   "id": "T29",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "EP",
+   "sens": 0
+  }
+ }
+}

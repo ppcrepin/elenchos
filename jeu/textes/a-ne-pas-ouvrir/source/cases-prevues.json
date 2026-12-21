@@ -423,16 +423,17 @@
    "sujet": "À remplacer (T22, 5287, retirée : recoupe un essai)"
   },
   {
-   "scrutin": null,
+   "scrutin": 7372,
    "tension": "EP",
    "sens": 0,
    "issue": "adopte",
-   "commission": "à déterminer (remplacement AG)",
-   "sujet": "À remplacer (5412 retiré : même mesure que T24, scrutin 5384)",
-   "objet": "amendement",
+   "commission": "commission des finances",
+   "sujet": "Nationaliser ArcelorMittal France (T29, en attente : source/en-attente/)",
+   "objet": "article",
    "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse"
+   "etat": "fiche écrite, en attente (vague 8 : fidélité, annotation, relevé, recoupement)",
+   "confiance": "fiche écrite",
+   "jour_min": 20
   },
   {
    "scrutin": 6900,
@@ -446,19 +447,6 @@
    "etat": "fiche écrite, en attente (titre changé le 22 décembre 2026 ; annotation de reprise, vague 7)",
    "confiance": "fiche écrite",
    "sujet": "Supprimer la baisse des droits après rupture conventionnelle (T25, en attente : source/en-attente/)"
-  },
-  {
-   "scrutin": 4746,
-   "tension": "SO",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des lois",
-   "objet": "amendement",
-   "supprimer": true,
-   "jour_min": 18,
-   "etat": "fiche écrite, en attente (r2 et r3 retouchées le 22 décembre 2026 ; annotation de reprise, vague 7)",
-   "confiance": "fiche écrite",
-   "sujet": "Supprimer le renouvellement automatique des titres de séjour (T27, en attente : source/en-attente/)"
   },
   {
    "scrutin": null,
@@ -481,9 +469,9 @@
    "objet": "resolution",
    "supprimer": false,
    "jour_min": 19,
-   "etat": "fiche écrite, en attente (vague 7 : fidélité, annotation, relevé, recoupement)",
+   "etat": "fiche écrite, en attente (titre et ligne 2 retouchés le 22 décembre 2026 ; annotation de reprise du texte, vague 7)",
    "confiance": "fiche écrite",
-   "sujet": "Abroger la retraite à 64 ans (T28, en attente : source/en-attente/)"
+   "sujet": "Demander l abrogation de la retraite à 64 ans (T28, en attente : source/en-attente/)"
   }
  ],
  "reserve": [

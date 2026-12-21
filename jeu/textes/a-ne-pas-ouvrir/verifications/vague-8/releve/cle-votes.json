@@ -1,0 +1,43 @@
+{
+ "7372": {
+  "id": "T29",
+  "vote": {
+   "objet": "article",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-06-11",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Aurélie Trouvé",
+   "feminin": true,
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2025-10-14"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Nicolas Sansu": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2026-06-11"
+   },
+   "Philippe Brun": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "pour",
+    "date": "2026-06-11"
+   },
+   "Emmanuel Mandon": {
+    "groupe": "Les Démocrates",
+    "cote": "contre",
+    "date": "2026-06-11"
+   },
+   "Matthieu Bloch": {
+    "groupe": "Union des droites pour la République",
+    "cote": "contre",
+    "date": "2026-06-11"
+   }
+  }
+ }
+}
