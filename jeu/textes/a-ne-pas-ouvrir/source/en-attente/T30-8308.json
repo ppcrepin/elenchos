@@ -1,0 +1,124 @@
+{
+ "id": "T30",
+ "role": "jour",
+ "rang": 22,
+ "titre": "Rendre imprescriptibles les crimes commis sur des mineurs",
+ "lignes": [
+  "Un viol sur mineur ne peut en principe plus être poursuivi après les 48 ans de la victime.",
+  "Cette limite disparaîtrait pour ce crime et d'autres crimes graves commis sur des enfants.",
+  "La victime pourrait aussi demander réparation à tout moment, tant que l'auteur est en vie."
+ ],
+ "tension": "T",
+ "sens": 1,
+ "commission": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
+ "auteur": {
+  "type": "depute",
+  "nom": "Arnaud Bonnet",
+  "feminin": false,
+  "groupe": "Écologiste et Social",
+  "depot": "2026-07-09"
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-07-16",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 8308
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/8308",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Le droit évolue en Europe et dans le monde, mais notre société reste archaïque dans ses principes.",
+   "depute": {
+    "nom": "Arnaud Bonnet",
+    "feminin": false,
+    "groupe": "Écologiste et Social",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
+    "date": "2026-07-16",
+    "extrait": "Non seulement notre société ne considère pas la parole des enfants, mais elle va plus loin : elle ne considère pas la parole des adultes, des associations et des collectifs qui s'occupent d'eux. Cela ne date pas d'aujourd'hui, pas plus que le débat sur l'imprescriptibilité. Depuis plus de trente ans, voire quarante ou cinquante ans, des associations en parlent, expliquent, essayent de le faire comprendre à tout le monde. Le droit européen, les législations des pays de l'Union et le droit international évoluent, alors que notre société reste archaïque dans ses principes."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "L'amnésie traumatique retarde souvent la parole des victimes, parfois bien au-delà de 48 ans.",
+   "depute": {
+    "nom": "Nathalie Colin-Oesterlé",
+    "feminin": true,
+    "groupe": "Horizons & Indépendants",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
+    "date": "2026-07-16",
+    "extrait": "Ses auteurs se sont appuyés sur les recherches menées sur les mécanismes psychotraumatiques, qui sont bien documentés, en particulier sur l'amnésie dissociative qui retarde souvent la prise de parole de la victime et peut la repousser bien au-delà de ses 48 ans, ainsi que sur les nouveaux moyens probatoires dont nous disposons aujourd'hui."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "En France, seuls les crimes contre l'humanité sont imprescriptibles : l'étendre modifierait cet équilibre.",
+   "depute": {
+    "nom": "Sophie Blanc",
+    "feminin": true,
+    "groupe": "Rassemblement National",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
+    "date": "2026-07-16",
+    "extrait": "En revanche, nous ne pensons pas que l'imprescriptibilité constitue la bonne réponse puisque, en droit français, elle demeure une exception réservée aux crimes contre l'humanité, précisément en raison de leur gravité exceptionnelle : je pense notamment aux génocides, aux faits de torture et à la déportation. Le droit international reconnaît du reste la spécificité du crime contre l'humanité. Étendre l'imprescriptibilité à d'autres infractions, aussi graves soient-elles, modifierait profondément cet équilibre."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Des avocats le disent : plus le temps passe, plus on risque de ne pas avoir de procès équitable.",
+   "depute": {
+    "nom": "Yannick Monnet",
+    "feminin": false,
+    "groupe": "Gauche Démocrate et Républicaine",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
+    "date": "2026-07-16",
+    "extrait": "Je n'ai quant à moi pas de certitude. Des avocats expliquent que l'imprescriptibilité est une promesse d'illusions et que plus le temps passe, plus on risque de ne pas avoir de procès équitable."
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Écrite le 22 décembre 2026 (neuvième agent Contenu) pour le jour 22 (d'abord prévue au jour 21 ; T31 passe devant pour que T32, « précaution », ne suive pas T31 de même tension). Les jours 21 à 24 ne peuvent porter ni « sécurité ou liberté », ni « indépendance ou ouverture » : 4 textes chacun, au plafond de C24 jusqu'à 24 textes du jour (borne ⌈n/8⌉ + 1). « Tradition ou changement » n'a qu'un texte (T08) : il en faut deux quand le lot atteint 24 textes du jour (borne basse ⌊n/8⌋ − 1). Sens 1 : la tension T garde au moins un quart de sens 0 (D-064 ; 1 sur 2). Hors commission des affaires sociales, au plafond de C25 sur la première fenêtre (cinq textes, entrée comprise). Amendement adopté : l'objet « amendement » passe à 6 adoptés pour 9 rejetés. Premier mot « Rendre » : nouveau au lot (C21).",
+  "Objet": "Amendement n° 362 d'Arnaud Bonnet et des députés Écologiste et Social, portant article additionnel après l'article 11 (examen prioritaire) du projet de loi relatif à la protection des enfants (dossier DLR5L17N54372, commission spéciale), première lecture ; adopté le 16 juillet 2026, scrutin 8308, 93 pour, 51 contre, 8 abstentions. Discussion commune de douze amendements (imprescriptibilité, puis peines planchers) : les quatre extraits portent sur l'imprescriptibilité, objet de l'amendement 362.",
+  "Dépôt": "Amendement n° 362 (texte de la commission n° 3018) déposé le 9 juillet 2026 par Arnaud Bonnet, Écologiste et Social, et vingt cosignataires du même groupe.",
+  "Titre": "« Rendre imprescriptibles les crimes commis sur des mineurs » (57 signes) : les mots de l'exposé de l'amendement (« Le présent amendement rend imprescriptibles les crimes commis sur les mineurs »).",
+  "Lignes": "Ligne 1 : article 7 du code de procédure pénale avant l'amendement, cité par Nathalie Colin-Oesterlé (paragraphe 4161387) : trente années révolues à compter de la majorité, « soit un dépôt de plainte possible jusqu'aux 48 ans de la victime » ; « en principe » couvre la prescription glissante de 2021 (réitération sur un autre mineur). Ligne 2 : partie II du dispositif (action publique imprescriptible pour les crimes de l'article 706-47 et une liste d'autres crimes commis sur un mineur). Ligne 3 : partie I (article 2226 du code civil : action civile imprescriptible, « s'éteint au décès du responsable du dommage »).",
+  "Suite": "Sort relu le 22 décembre 2026 (textes de l'Assemblée, n° 3018 et 3558) : la commission mixte paritaire garde l'imprescriptibilité, mais pour les seuls viols sur mineurs (article 11 bis A : articles 222-23 à 222-26 du code pénal) ; la partie civile (ligne 3) est supprimée. Texte de la commission mixte paritaire adopté par l'Assemblée le 9 décembre 2026 (scrutin 10382). Le vote n'est pas renversé (l'imprescriptibilité des viols sur mineurs reste) mais il est réduit : à juger par la fidélité (D-073 point 7) ; si elle le demande, la ligne 3 peut dire le sort à la place de la partie civile.",
+  "Tension": "Tradition ou changement : changer un principe ancien du droit pénal, comme l'ont fait d'autres pays (pôle 1), contre la règle française qui réserve l'imprescriptibilité aux crimes contre l'humanité (pôle 0). Favorable à l'amendement : changement, sens 1. Lecture « sécurité ou liberté » possible (réprimer sans limite de temps contre les droits de la défense) : les deux raisons attendues ont été choisies sur le changement et la tradition ; l'annotation à l'aveugle tranchera. Le même scrutin avait été écarté en « sécurité ou liberté » par un agent précédent (case « remplacement AA » : aucune attendue « liberté » côté contre) ; ici il est lu en « tradition ou changement », où la raison contre attendue (Sophie Blanc) défend une règle de droit ancienne.",
+  "r1": "Attendue « changement » : « Le droit européen, les législations des pays de l'Union et le droit international évoluent, alors que notre société reste archaïque dans ses principes. »",
+  "r2": "Inattendue pratique (ce que vivent les victimes, ni tradition ni changement) : « l'amnésie dissociative qui retarde souvent la prise de parole de la victime et peut la repousser bien au-delà de ses 48 ans ». « Traumatique » plutôt que « dissociative » : le mot courant ; « parfois » rend « peut ». Raison resserrée le 22 décembre 2026 (première rédaction : « repousse souvent […] bien au-delà », plus fort que l'extrait).",
+  "r3": "Attendue « tradition » : « en droit français, elle demeure une exception réservée aux crimes contre l'humanité » ; « Étendre l'imprescriptibilité à d'autres infractions, aussi graves soient-elles, modifierait profondément cet équilibre. »",
+  "r4": "Inattendue pratique (le procès équitable, ni tradition ni changement) : « Des avocats expliquent que l'imprescriptibilité est une promesse d'illusions et que plus le temps passe, plus on risque de ne pas avoir de procès équitable. » La raison garde « Des avocats le disent » : Yannick Monnet rapporte cet avis et se dit sans certitude.",
+  "Groupes": "Écologiste et Social, Horizons & Indépendants, Rassemblement National, Gauche Démocrate et Républicaine. Horizons (5 raisons sur 92) est le plus bas du lot (C22) ; Gauche Démocrate et Républicaine (8) bas aussi. Aucun orateur des jours 21 (T31) et 23 (T32).",
+  "Âge": "Vote du 16 juillet 2026 : environ six mois au jour 22.",
+  "Campagne": "Servi en janvier, loin des deux week-ends de vote (garde-fou 3) ; le garde-fou 2 est sans objet en janvier. Aucun candidat déclaré parmi les orateurs à ce jour.",
+  "Attente": "En attente des vérifications de la vague 9 (verifications/vague-9/) : fidélité, annotation à l'aveugle, relevé indépendant du vote, recoupement avec les essais.",
+  "Place": "Remplace la case « à déterminer (remplacement AC) » (changement, sens 1, adoption), retirée de source/cases-prevues.json."
+ }
+}

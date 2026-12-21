@@ -1,0 +1,124 @@
+{
+ "id": "T32",
+ "role": "jour",
+ "rang": 23,
+ "titre": "Supprimer l'encouragement à stocker l'eau en montagne",
+ "lignes": [
+  "Ce texte encouragerait à stocker l'eau en montagne quand elle abonde, dans des retenues.",
+  "Elle servirait à boire, aux secours, aux cultures, aux bêtes et à enneiger les pistes.",
+  "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+ ],
+ "tension": "P",
+ "sens": 0,
+ "commission": "commission du développement durable et de l'aménagement du territoire",
+ "auteur": {
+  "type": "depute",
+  "nom": "Sylvie Ferrer",
+  "feminin": true,
+  "groupe": "La France insoumise - Nouveau Front Populaire",
+  "depot": "2026-05-07"
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-05-13",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 6586
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6586",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Des études montrent que stocker l'eau ne suffit pas face aux sécheresses et peut abîmer les rivières.",
+   "depute": {
+    "nom": "Sylvie Ferrer",
+    "feminin": true,
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N232",
+    "date": "2026-05-13",
+    "extrait": "Plusieurs travaux scientifiques, notamment ceux de l'Institut national de recherche pour l'agriculture, l'alimentation et l'environnement (Inrae), démontrent que les dispositifs de stockage ne constituent pas une réponse suffisante aux épisodes de sécheresse et qu'ils peuvent fragiliser les écosystèmes aquatiques, notamment lorsqu'ils sont implantés sur des zones humides ou des cours d'eau sensibles."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "L'article ne fixe aucune priorité : les loisirs y pèsent autant que les besoins essentiels.",
+   "depute": {
+    "nom": "Marie Pochon",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N232",
+    "date": "2026-05-13",
+    "extrait": "Dans un contexte de raréfaction de la ressource, la rédaction de l'article 4 pose plusieurs difficultés : elle ne hiérarchise pas les usages, je le répète, elle ne prévoit aucune exigence préalable de sobriété et place des usages récréatifs au même niveau que des besoins essentiels. Elle risque ainsi d'accentuer la pression sur la ressource et les conflits d'usage, et revient à organiser la gestion de la pénurie sans s'attaquer aux pressions qui l'aggravent."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "La montagne a besoin qu'on autorise ses retenues d'eau et qu'on modernise ses équipements.",
+   "depute": {
+    "nom": "Alexis Jolly",
+    "feminin": false,
+    "groupe": "Rassemblement National",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N232",
+    "date": "2026-05-13",
+    "extrait": "La montagne n'a pas besoin qu'on l'accompagne mais qu'on sécurise ses ressources en eau, qu'on autorise ses retenues, qu'on modernise ses infrastructures."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Les élus de montagne y vivent et y travaillent ensemble : ils ne veulent pas la sacrifier.",
+   "depute": {
+    "nom": "Didier Padey",
+    "feminin": false,
+    "groupe": "Les Démocrates",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N232",
+    "date": "2026-05-13",
+    "extrait": "Franchement, croyez-vous que les élus de montagne veulent sacrifier la montagne, alors qu'ils y vivent ? Je souhaite vous lire la définition de l'intelligence collective : il s'agit de « la capacité d'un groupe à collaborer pour résoudre des problèmes, créer ou innover de manière plus efficace qu'un individu seul ». Or les élus de montagne travaillent ensemble, pour leurs montagnes, leurs villages, leurs stations."
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Écrite le 22 décembre 2026 (neuvième agent Contenu) pour le jour 23. Les jours 21 à 24 ne peuvent porter ni « sécurité ou liberté » ni « indépendance ou ouverture » (4 textes chacun, plafond de C24 jusqu'à 24 textes du jour), ni « État ou privé » (5, clé EP:5). La commission des affaires sociales est au plafond de C25 sur la première fenêtre depuis T31. Après recherche large, ce texte « précaution » est le seul net hors affaires sociales : il impose l'ordre T31 (jour 21), T30 (jour 22), T32 (jour 23), pour ne pas mettre deux « précaution ou innovation » de suite. Sens 0 : « précaution ou innovation » passe à 2 sens 0 pour 1 sens 1 (C23 tenu). Commission du développement durable : deuxième texte de la première fenêtre (T13). Formes (C21) : « Supprimer » 5 adoptés sur 13 ; phrase fixe de suppression 4 adoptés sur 12, à la borne basse (un tiers) : **le prochain texte à phrase fixe doit être adopté** ; objet « amendement » 6 adoptés sur 17.",
+  "Objet": "Amendement n° 66 de Sylvie Ferrer (La France insoumise) et amendement identique n° 116 de Marie Pochon (Écologiste et Social), de suppression de l'article 4 de la proposition de loi pour une montagne vivante et souveraine (dossier DLR5L17N54006, commission du développement durable), première lecture ; rejetés le 13 mai 2026, scrutin 6586, 18 pour, 52 contre, 1 abstention. Texte de la commission n° 2755.",
+  "Dépôt": "Amendement n° 66 déposé le 7 mai 2026 par Sylvie Ferrer et les députés La France insoumise.",
+  "Titre": "« Supprimer l'encouragement à stocker l'eau en montagne » (53 signes) : l'article 4 inscrit dans les objectifs de la loi montagne de 1985 « une politique d'usage partagé et de stockage de la ressource en eau » (texte de la commission n° 2755, lu sur la page de l'Assemblée le 22 décembre 2026).",
+  "Lignes": "Ligne 1 : article 4 du texte de la commission (« favoriser une politique d'usage partagé et de stockage de la ressource en eau ») ; « quand elle abonde » et « retenues » reprennent le rapporteur (paragraphe 4087457 : « on la capte quand elle est abondante ; on la stocke puis on la redistribue en temps utile » ; « La création de retenues collinaires »). Ligne 2 : usages listés par l'article (eau potable, sécurité civile, irrigation des sols, abreuvement du bétail, loisirs de neige, rendus par « enneiger les pistes » ; aussi biodiversité, industrie et production d'électricité, non repris faute de place). Ligne 3 : phrase fixe (dispositif « Supprimer cet article »).",
+  "Suite": "Sort relu le 22 décembre 2026 : texte de la commission mixte paritaire n° 3068, adopté par l'Assemblée le 20 juillet 2026 et par le Sénat le 21 juillet 2026 ; l'article 4 y demeure (« et de stockage », usages dont « les loisirs de neige », « en excluant le pompage dans les nappes inertielles »). L'amendement de suppression rejeté n'est donc pas renversé (D-073 point 7). La mention de la biodiversité n'est plus dans la liste finale : sans effet sur les lignes.",
+  "Tension": "Précaution ou innovation : renoncer à stocker l'eau tant que les effets sur les milieux ne sont pas maîtrisés (pôle 0) contre autoriser de nouvelles retenues et moderniser les équipements de montagne (pôle 1). Favorable à l'amendement : précaution, sens 0. Lecture « tradition ou changement » possible (garder le modèle des stations ou en changer) : à trancher par l'annotation ; si elle l'emporte, le jour 23 suivrait le jour 22 de même tension et l'ordre serait à revoir.",
+  "r1": "Attendue « précaution » : « Plusieurs travaux scientifiques, notamment ceux de l'Institut national de recherche pour l'agriculture, l'alimentation et l'environnement (Inrae), démontrent que les dispositifs de stockage ne constituent pas une réponse suffisante aux épisodes de sécheresse et qu'ils peuvent fragiliser les écosystèmes aquatiques ».",
+  "r2": "Inattendue pratique (l'ordre des usages, ni précaution ni innovation) : « elle ne hiérarchise pas les usages » ; « place des usages récréatifs au même niveau que des besoins essentiels ».",
+  "r3": "Attendue « innovation » : « La montagne n'a pas besoin qu'on l'accompagne mais qu'on sécurise ses ressources en eau, qu'on autorise ses retenues, qu'on modernise ses infrastructures. » La suite du paragraphe (polémique) n'est pas reprise.",
+  "r4": "Inattendue pratique (la confiance dans les élus locaux) : « croyez-vous que les élus de montagne veulent sacrifier la montagne, alors qu'ils y vivent ? » ; « les élus de montagne travaillent ensemble, pour leurs montagnes, leurs villages, leurs stations ». Le paragraphe précédent du même orateur (« vous prenez les élus de montagne pour des imbéciles ») n'est pas repris.",
+  "Groupes": "La France insoumise, Écologiste et Social, Rassemblement National, Les Démocrates. Les Démocrates (7 raisons) sont parmi les plus bas du lot (C22). Aucun orateur des jours 22 (T30) et 20 ; Marie Pochon et Alexis Jolly n'ont pas d'autre raison au lot. Rassemblement National passe à 13 raisons sur 104, au-dessus de la borne haute du lot écrit (12,6, C22, à confirmer) : Alexis Jolly est gardé pour r3 parce qu'il est le seul du côté contre à défendre l'« innovation » ; les jours suivants devront éviter ce groupe.",
+  "Âge": "Vote du 13 mai 2026 : environ huit mois au jour 23.",
+  "Campagne": "Servi en janvier, loin des deux week-ends de vote (garde-fou 3) ; garde-fou 2 sans objet en janvier.",
+  "Place": "Remplace la case « à déterminer (remplacement H) » (précaution, sens 0, rejet), retirée de source/cases-prevues.json.",
+  "Attente": "En attente des vérifications de la vague 9 (verifications/vague-9/) : fidélité, annotation à l'aveugle, relevé indépendant du vote, recoupement avec les essais."
+ }
+}

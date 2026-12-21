@@ -1,0 +1,124 @@
+{
+ "id": "T31",
+ "role": "jour",
+ "rang": 21,
+ "titre": "Retirer le critère d'âge pour examiner les embryons",
+ "lignes": [
+  "En FIV, une loi ouvrirait l'examen des chromosomes des embryons avant leur implantation.",
+  "Une femme de plus de 35 ans y aurait droit, comme après des fausses couches répétées.",
+  "Cet amendement retirerait le critère d'âge : resteraient les seuls cas médicaux prévus."
+ ],
+ "tension": "P",
+ "sens": 0,
+ "commission": "commission des affaires sociales",
+ "auteur": {
+  "type": "depute",
+  "nom": "Anne-Laure Blin",
+  "feminin": true,
+  "groupe": "Droite Républicaine",
+  "depot": "2026-11-27"
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-12-02",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 10277
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/10277",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Plus de la moitié des femmes en FIV ont plus de 35 ans : l'examen deviendrait un geste de routine.",
+   "depute": {
+    "nom": "Anne-Laure Blin",
+    "feminin": true,
+    "groupe": "Droite Républicaine",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N084",
+    "date": "2026-12-02",
+    "extrait": "En tout cas, le rejet des amendements identiques précédents signifie que les critères seront alternatifs plutôt que cumulatifs. Dès lors, la simple existence d'un critère d'âge fait du DPI-A un examen de routine, puisque l'âge d'une femme suffira à lui en ouvrir l'accès. Or l'Agence de la biomédecine a rappelé que plus de la moitié des femmes engagées dans un parcours de FIV avaient plus de 35 ans. Toutes ces femmes seraient donc concernées. Autrement dit, vous allez multiplier les cas où il sera possible de recourir au DPI-A."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Mieux vaut s'en tenir aux critères médicaux et laisser les équipes médicales juger au cas par cas.",
+   "depute": {
+    "nom": "Lisette Pollet",
+    "feminin": true,
+    "groupe": "Rassemblement National",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N084",
+    "date": "2026-12-02",
+    "extrait": "Le texte prévoit déjà d'autres critères, comme les échecs répétés d'implantation embryonnaire ou les fausses couches à répétition. Il nous apparaît préférable de nous en tenir à ces critères médicaux et de laisser aux équipes médicales le soin d'apprécier l'intérêt du DPI-A dans chaque situation."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "À 38 ou 40 ans, attendre plusieurs échecs avant d'avoir droit au test réduirait encore les chances de succès.",
+   "depute": {
+    "nom": "Constance de Pélichy",
+    "feminin": true,
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N084",
+    "date": "2026-12-02",
+    "extrait": "Une femme de 38, 39 ou 40 ans qui s'engage dans un parcours de PMA dispose d'une réserve ovarienne réduite ; devoir attendre plusieurs échecs avant de pouvoir recourir à ce test réduirait d'autant plus les chances de succès. C'est précisément pour cette raison que je tiens au critère d'âge."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Le bon critère d'âge doit reposer sur des données scientifiques, que la ministre peut faire réunir.",
+   "depute": {
+    "nom": "Léa Balage El Mariky",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N084",
+    "date": "2026-12-02",
+    "extrait": "La réponse me paraît devoir reposer sur des données scientifiques. Madame la ministre, vous avez déclaré ne pas souhaiter prendre de décret sans disposer de données scientifiques suffisantes. Vous avez de la chance : en tant que ministre, vous pouvez mobiliser les agences de l'État et les services du ministère pour accélérer le recueil de données et pour les fiabiliser !"
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Écrite le 22 décembre 2026 (neuvième agent Contenu) pour le jour 21 (jour 20 : « État ou privé », T29). « Précaution ou innovation » n'a qu'un texte (T13, sens 1) : il en faut deux quand le lot atteint 24 textes du jour (C24, borne basse) et le suivant doit être de sens 0 (C23 : 1 pour 1). Après une recherche large, c'est le seul texte « précaution » net du stock. **Point à juger par l'orchestrateur** : il vient du même débat que T02 (texte d'entrée, même proposition de loi, même séance du 2 décembre 2026) ; D-073 point 6 le permet (deux textes du dossier), mais un joueur qui se souvient de T02 (texte adopté) peut deviner le rejet de cet amendement. Commission des affaires sociales : sixième texte de la première fenêtre, entrée comprise (C25, plafond atteint jusqu'au jour 28). Amendement rejeté (objet « amendement » : 6 adoptés pour 10 rejetés avec T30). Premier mot « Retirer » : nouveau au lot (C21) ; « Supprimer » a été évité, l'amendement ne retirant qu'un alinéa et non l'article entier (A.7, point 14).",
+  "Objet": "Amendement n° 32 d'Anne-Laure Blin et amendements identiques n° 77 (Lisette Pollet), 82 (Patrick Hetzel) et 126 (Thibault Bazin), de suppression de l'alinéa 3 de l'article premier de la proposition de loi autorisant le diagnostic préimplantatoire des aneuploïdies (dossier DLR5L17N55079, commission des affaires sociales), première lecture ; rejeté le 2 décembre 2026, scrutin 10277, 43 pour, 66 contre, 6 abstentions.",
+  "Dépôt": "Amendement n° 32 (texte de la commission n° 3531) déposé le 27 novembre 2026 par Anne-Laure Blin, Droite Républicaine.",
+  "Titre": "« Retirer le critère d'âge pour examiner les embryons » (51 signes) : l'alinéa 3 supprimé est « Un âge maternel supérieur à 35 ans » (Lisette Pollet, paragraphe 4247655). « Retirer » plutôt que « Supprimer » : l'amendement ne supprime pas un article entier, la phrase fixe de suppression ne convient pas.",
+  "Lignes": "Ligne 1 : objet de la proposition de loi (diagnostic préimplantatoire des aneuploïdies, en FIV). Ligne 2 : critères alternatifs, rappelés par la rapporteure (paragraphe 4247663 : « les arrêts de grossesse répétés, les échecs de transfert, les anomalies génétiques identifiées chez le parent ou l'anomalie de l'embryon ») et par Anne-Laure Blin (« les critères seront alternatifs plutôt que cumulatifs »). Ligne 3 : dispositif « Supprimer l'alinéa 3 ».",
+  "Suite": "Proposition de loi adoptée par l'Assemblée le 2 décembre 2026 (T02) ; au Sénat depuis le 3 décembre (note de T02). Amendement rejeté : aucun sort à renverser tant que le Sénat n'a pas statué ; à relire avant le jour 21, comme T02.",
+  "Tension": "Précaution ou innovation : s'en tenir aux cas médicaux pour ne pas banaliser un examen nouveau (pôle 0) contre ouvrir la technique à toutes les femmes de plus de 35 ans pour leurs chances de grossesse (pôle 1). Favorable à l'amendement : précaution, sens 0. Même tension que T02, de sens contraire.",
+  "r1": "Attendue « précaution » : « la simple existence d'un critère d'âge fait du DPI-A un examen de routine » ; « plus de la moitié des femmes engagées dans un parcours de FIV avaient plus de 35 ans ».",
+  "r2": "Inattendue pratique (qui décide, ni précaution ni innovation) : « Il nous apparaît préférable de nous en tenir à ces critères médicaux et de laisser aux équipes médicales le soin d'apprécier l'intérêt du DPI-A dans chaque situation. »",
+  "r3": "Attendue « innovation » : « devoir attendre plusieurs échecs avant de pouvoir recourir à ce test réduirait d'autant plus les chances de succès ». Constance de Pélichy parle comme rapporteure et autrice de la proposition de loi ; c'est sa troisième raison au lot (plafond de D-073 point 8 atteint).",
+  "r4": "Inattendue pratique (la méthode) : « La réponse me paraît devoir reposer sur des données scientifiques » ; « en tant que ministre, vous pouvez mobiliser les agences de l'État et les services du ministère pour accélérer le recueil de données et pour les fiabiliser ! » Elle vote contre l'amendement et défend un seuil fixé sur ces données. « La ministre » plutôt que « l'État » dans la raison : le mot « État » signale une autre tension (C17).",
+  "Groupes": "Droite Républicaine, Rassemblement National, Libertés, Indépendants, Outre-mer et Territoires, Écologiste et Social. LIOT (6 sur 92) est parmi les plus bas (C22). Aucun orateur des jours 20 (T29) et 22 (T30).",
+  "Âge": "Vote du 2 décembre 2026 : environ cinq semaines au jour 21.",
+  "Campagne": "Servi en janvier, loin des deux week-ends de vote (garde-fou 3) ; garde-fou 2 sans objet en janvier.",
+  "Attente": "En attente des vérifications de la vague 9 (verifications/vague-9/) : fidélité, annotation à l'aveugle, relevé indépendant du vote, recoupement avec les essais.",
+  "Place": "Remplace la case « à déterminer (remplacement E) » (précaution, sens 0, rejet), retirée de source/cases-prevues.json."
+ }
+}
