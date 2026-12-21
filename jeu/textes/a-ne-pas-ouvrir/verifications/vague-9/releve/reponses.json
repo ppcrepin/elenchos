@@ -1,0 +1,29 @@
+{
+  "10277": {"objet": "amendement", "issue": "rejete", "etape": "navette", "date": "2026-12-02", "suite": null,
+    "auteur": {"type": "depute", "nom": "Anne-Laure Blin", "groupe": "Droite Républicaine", "depot": "2026-11-27"},
+    "auteur_texte": {"type": "depute", "nom": "Constance de Pélichy", "groupe": "Libertés, Indépendants, Outre-mer et Territoires", "depot": "2026-10-13"},
+    "commission": "Commission des affaires sociales",
+    "orateurs": {
+      "Anne-Laure Blin": {"vote": "pour", "groupe": "Droite Républicaine"},
+      "Constance de Pélichy": {"vote": "contre", "groupe": "Libertés, Indépendants, Outre-mer et Territoires"},
+      "Lisette Pollet": {"vote": "pour", "groupe": "Rassemblement National"},
+      "Léa Balage El Mariky": {"vote": "contre", "groupe": "Écologiste et Social"}}},
+  "8308": {"objet": "amendement", "issue": "adopte", "etape": "navette", "date": "2026-07-16", "suite": null,
+    "auteur": {"type": "depute", "nom": "Arnaud Bonnet", "groupe": "Écologiste et Social", "depot": "2026-07-09"},
+    "auteur_texte": {"type": "gouvernement", "nom": "Gouvernement (Premier ministre Sébastien Lecornu)", "groupe": null, "depot": "2026-05-27"},
+    "commission": "Commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
+    "orateurs": {
+      "Arnaud Bonnet": {"vote": "pour", "groupe": "Écologiste et Social"},
+      "Nathalie Colin-Oesterlé": {"vote": "pour", "groupe": "Horizons & Indépendants"},
+      "Sophie Blanc": {"vote": "contre", "groupe": "Rassemblement National"},
+      "Yannick Monnet": {"vote": "contre", "groupe": "Gauche Démocrate et Républicaine"}}},
+  "6586": {"objet": "amendement", "issue": "rejete", "etape": "navette", "date": "2026-05-13", "suite": null,
+    "auteur": {"type": "depute", "nom": "Sylvie Ferrer", "groupe": "La France insoumise - Nouveau Front Populaire", "depot": "2026-05-07"},
+    "auteur_texte": {"type": "depute", "nom": "Jean-Pierre Vigier", "groupe": "Droite Républicaine", "depot": "2026-03-27"},
+    "commission": "Commission du développement durable et de l'aménagement du territoire",
+    "orateurs": {
+      "Alexis Jolly": {"vote": "contre", "groupe": "Rassemblement National"},
+      "Didier Padey": {"vote": "contre", "groupe": "Les Démocrates"},
+      "Marie Pochon": {"vote": "pour", "groupe": "Écologiste et Social"},
+      "Sylvie Ferrer": {"vote": "pour", "groupe": "La France insoumise - Nouveau Front Populaire"}}}
+}
