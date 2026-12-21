@@ -10,7 +10,7 @@
 > 3. Vous vous arrêtez.
 >
 > **Ensuite, vous reprenez sur deux signaux, l'un après l'autre :**
-> - Apple a donné son accord (1.9) : vous faites 1.11 et la fin de la partie 2 (15 min), puis vous nous écrivez « Partie 2 faite. » L'équipe fabrique alors l'application, avec votre « allez-y » du jour. Sans accord d'Apple le mercredi 23 décembre au soir, écrivez-le-nous (partie 6).
+> - Apple a donné son accord (1.9), même si c'est avant 5.1 : vous faites 1.11 et la fin de la partie 2 (15 min), puis vous nous écrivez « Partie 2 faite. » L'équipe fabrique alors l'application, avec votre « allez-y » du jour. Sans accord d'Apple le mercredi 23 décembre au soir, écrivez-le-nous (partie 6).
 > - L'équipe vous écrit « Elenchos est dans TestFlight », avec la date à écrire dans `PREMIER_JOUR` : vous faites 5.2 et 5.3 d'affilée (35 min).
 
 *UX, avec Back-end ; relu par Cohérence et le Vérificateur (OK avec corrections, appliquées), 21 décembre 2026 au soir. Écrans d'Apple et de GitHub d'après leurs pages d'aide (relevé de Front-end, 16 octobre 2026) ; écrans de Scalingo d'après sa documentation (relue le 16 octobre 2026, deux fois : la seconde pour le redémarrage, règle 3 ; copie du 21 décembre 2026 pour la répétition) et le pas-à-pas du test de 18h. Le côté serveur de 5.1 à 5.3 a été rejoué par Back-end au plus près de Scalingo le 21 décembre 2026, sans ses écrans ni un iPhone. Ce qui n'a pas pu être vérifié est marqué ▲. Ce qui a changé depuis la première version : tout à la fin.*
@@ -251,7 +251,7 @@ N'ajoutez rien d'autre. Ne touchez pas à `SCALINGO_POSTGRESQL_URL`, posé par S
 
 Aucun de ces messages ne contient de secret.
 
-**À la fin de la partie 3**, dans la conversation :
+**À la fin de la partie 3 (fait : l'équipe a l'adresse du serveur et les deux dates)**, dans la conversation :
 > Application Scalingo : elenchos. Fin de l'essai Scalingo : [date]. Renouvellement Apple : [date], automatique [oui/non].
 
 L'équipe en tire l'adresse du serveur, que l'application doit connaître, et vous préviendra une semaine avant chacune des deux dates.
@@ -272,15 +272,15 @@ Ce message n'est pas un « allez-y » : il dit seulement que les secrets sont ra
 
 ### 5.1 Brancher la branche, puis deux minutes de vérifications (le jour J, mardi 22 décembre, 20 min, 0 €)
 Dès que l'équipe vous écrit « Le code est sur mise-en-ligne » :
-1. Application `elenchos`, onglet **Deploy** › **Configuration** : dépôt `ppcrepin/elenchos`, branche **`mise-en-ligne`**, **Automatic deployments** activé. Si un réglage « Review apps » (ou « Deploy review apps ») est proposé ▲, laissez-le **désactivé** : il créerait d'autres applications, facturées, à partir de code que personne n'a relu. Validez si l'écran le demande ▲. La page montre alors le dépôt et la branche `mise-en-ligne`.
+1. Ouvrez `https://dashboard.scalingo.com` en tapant l'adresse à la main, et connectez-vous (mot de passe, puis code à six chiffres). Application `elenchos`, onglet **Deploy** › **Configuration** : dépôt `ppcrepin/elenchos`, branche **`mise-en-ligne`**, **Automatic deployments** activé. Si un réglage « Review apps » (ou « Deploy review apps ») est proposé ▲, laissez-le **désactivé** : il créerait d'autres applications, facturées, à partir de code que personne n'a relu. Validez si l'écran le demande ▲. La page montre alors le dépôt et la branche `mise-en-ligne`. Si le dépôt ou la branche `mise-en-ligne` n'est pas proposé, ne choisissez rien d'autre, surtout pas `main` : arrêtez-vous et écrivez-nous ce que l'écran propose.
 2. Regardez la liste des installations, toujours dans **Deploy** ▲. Si aucune ligne n'y apparaît au bout d'une minute, ouvrez **Manual deployment**, dans la colonne de gauche de **Deploy** : branche `mise-en-ligne`, puis le bouton **Trigger deployment** ▲ (son nom dans la documentation de Scalingo). Nous nous y attendons : d'après cette documentation, Scalingo n'installe de lui-même qu'au prochain envoi de l'équipe, pas au moment où vous branchez. Si vous ne trouvez ni la liste ni ce bouton, arrêtez-vous et écrivez-nous les mots des onglets que vous voyez dans **Deploy**.
 3. Attendez la fin (quelques minutes).
    - Si l'installation échoue : copiez-nous son message d'erreur, rien d'autre, et arrêtez-vous.
    - Le signe de réussite : onglet **Logs** de l'application ▲, une ligne contient « mode preparation ». Le serveur attend ses trois clés (5.2).
    - Si vous ne trouvez pas cette ligne : ouvrez `https://elenchos.osc-fr1.scalingo.io/preparer` (avec le nom choisi en 3.4). La page « Préparer le serveur » s'affiche : c'est le même signe. Ne touchez aucun bouton de cette page : elle sert en 5.2.
    - Le journal ne dit encore rien de vos réglages de 3.7 : sans ses clés, le serveur ne les relit pas. S'il en manque un, `RESPONSABLE…` compris, une ligne le dira en 5.2 (geste 6).
-4. **Votre compte Apple sur l'iPhone (1 min) ▲.** Ouvrez **Réglages** et touchez votre nom, tout en haut. Si une ligne, en haut des Réglages ou sur la page de votre nom, dit que l'iPhone ou le compte est « géré par » une organisation, arrêtez-vous et écrivez-nous « compte géré », sans le nom de l'organisation : un compte géré peut refuser TestFlight ou « Continuer avec Apple » (5.3), et l'équipe doit le savoir avant. Sinon, rien à faire.
-5. **Le Bloc-notes (1 min) ▲.** Sur votre PC, ouvrez le Bloc-notes : il peut rouvrir de lui-même un onglet de 3.7 que vous n'avez pas enregistré. Si un onglet contient une clé (un texte qui commence par « -----BEGIN PRIVATE KEY----- », ou une longue suite de signes), fermez cet onglet et choisissez **Ne pas enregistrer**. Faites-le pour chacun, puis fermez le Bloc-notes. C'est du ménage : vos clés restent dans votre gestionnaire.
+4. **Votre compte Apple sur l'iPhone (1 min) ▲.** Ouvrez **Réglages** et touchez votre nom, tout en haut. Si une ligne, en haut des Réglages ou sur la page de votre nom, dit que l'iPhone ou le compte est « géré par » une organisation, faites quand même le geste 5, puis écrivez-nous « 5.1 faite, compte géré », sans le nom de l'organisation : un compte géré peut refuser TestFlight ou « Continuer avec Apple » (5.3), et l'équipe doit le savoir avant. Sinon, rien à faire.
+5. **Le Bloc-notes (1 min) ▲.** Sur votre PC, ouvrez le Bloc-notes (menu **Démarrer**, tapez « Bloc-notes ») : il peut rouvrir de lui-même un onglet de 3.7 que vous n'avez pas enregistré. Si un onglet contient une clé (un texte qui commence par « -----BEGIN PRIVATE KEY----- », ou une longue suite de signes), fermez cet onglet ; si le Bloc-notes pose la question, choisissez **Ne pas enregistrer**. Faites-le pour chacun, puis fermez le Bloc-notes. Si aucun onglet ne contient de clé, il n'y a rien à faire. C'est du ménage : vos clés restent dans votre gestionnaire.
 
 Écrivez-nous : « 5.1 faite. »
 
@@ -347,6 +347,7 @@ La première révélation commune a lieu le lendemain de 5.2 à 18h (le mercredi
 | Apple refuse l'accès, ou n'a pas répondu 48 heures après votre demande, donc le mercredi 23 décembre au soir (1.9) | Écrivez-le-nous : l'équipe passe à la signature à la main : ses gestes sont écrits dans `docs/etape-6/plan-b-signature.md` (environ 55 minutes, gratuits). Vous les faites quand elle vous écrit « on passe au plan B » (encadré de 1.9). |
 | Le nom est pris chez Apple (1.8) ou chez Scalingo (3.4) | Prenez le nom proposé à côté, et dites-nous celui de Scalingo (partie 4). |
 | L'installation échoue chez Scalingo (5.1) | Copiez-nous son message d'erreur, rien d'autre. |
+| Chez Scalingo, le dépôt `ppcrepin/elenchos` ou la branche `mise-en-ligne` n'est pas proposé (5.1, geste 1) | Ne choisissez rien d'autre, jamais `main`. Écrivez-nous les mots de l'écran. |
 | Vous commencez 5.2 plus tard que ne le prévoit le message de l'équipe (après 16h30, ou un autre jour) | Avant 5.2 : écrivez-nous ; l'équipe vous donne la nouvelle date de `PREMIER_JOUR` (3.7), la veille du jour de 5.2 si vous commencez avant 16h30, le jour même après. Puis continuez. Après 5.2 : n'y touchez plus, écrivez-nous. |
 | La page « Préparer le serveur » ne s'affiche pas, ou le navigateur tourne sans fin (5.2, geste 1) | N'ajoutez aucun réglage. Écrivez-nous les mots exacts de l'écran et l'état de l'application dans le tableau de bord de Scalingo ▲. |
 | Le serveur ne démarre pas (Scalingo le signale, ou Elenchos dit « Elenchos ne répond pas pour l'instant ») | Onglet **Logs** de l'application : sur la ligne qui contient « reglages incomplets », copiez-nous seulement les noms en majuscules. Sur toute ligne qui contient « erreur », copiez-nous aussi le code qui suit, par exemple `42501` (voir 5.2, geste 6). `LIEN_APP_STORE`, et les noms qui commencent par `GOOGLE_` tant que Google n'est pas réglé, y figurent : c'est normal. L'équipe peut vous demander d'ajouter une ligne, par exemple `MODE_ROLES=repli` : ce n'est pas un secret. |
