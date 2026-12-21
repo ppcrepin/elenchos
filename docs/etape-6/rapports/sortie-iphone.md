@@ -179,7 +179,7 @@ Une cinquième capture, l'attente du rendez-vous de 18h, a été écartée : les
 **Ce qui pourrait gêner Apple.**
 - **Règle 2.3.3** : elle demande des captures de l'application en usage, pas un écran-titre ni de l'art. C'est respecté.
 - **Règle 2.3.7, des métadonnées exactes** :
-  - un texte inventé apparaît sous l'étiquette « UN VRAI TEXTE DE L'ASSEMBLÉE NATIONALE ». Risque faible, mais réel. Parade : le remplacer, après la sortie, par un vrai texte déjà révélé, que le porteur aura déjà joué ;
+  - un texte inventé apparaît sous l'étiquette « UN VRAI TEXTE DE L'ASSEMBLÉE NATIONALE ». Risque faible, mais réel. Parade : le remplacer, avant l'envoi à Apple, par un vrai texte du jour déjà révélé, que le porteur aura déjà joué ;
   - aucun nom de député ni de candidat n'apparaît (Juridique, partie 6).
 - **Pas de barre d'état** en haut. C'est sans gravité, et courant.
 

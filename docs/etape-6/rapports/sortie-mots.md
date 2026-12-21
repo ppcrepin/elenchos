@@ -90,7 +90,7 @@ Le texte de `sortie/juridique.md`, partie 2.1, est dans `REGLAGES.n6`, dans son 
 - TestFlight pour d'autres testeurs : pas posée ;
 - la voie e-mail : pas posée, elle est éteinte ;
 - l'iPad : la ligne dit maintenant le Mac seul, puisque l'iPad joue (« Sur un Mac, où le jeu ne s'ouvre pas, l'application compte seulement qu'elle a été ouverte… ») ;
-- l'âge : la variante 15 ans, décision en vigueur (D-058, point 4), tant que vous n'avez pas tranché le choix 1 de Juridique. Si vous retenez 18 ans, trois mots changent : la ligne « Âge » de N6, `ENTREE.carte.accepter` et un test du navigateur (`entree.test.ts`).
+- l'âge : la variante 15 ans, décision en vigueur (D-058, point 4) ; tranché : D-076, point 1.
 
 ### 3.2 Les retouches, ligne par ligne
 
@@ -127,7 +127,7 @@ Le texte de Juridique (1.1), avec **une** retouche de clarté : « Ailleurs » d
 >
 > Elenchos est publié à titre personnel par {responsable}.
 
-Le bouton reste « J'ai 15 ans ou plus, j'accepte » (`ENTREE.carte.accepter`) tant que le choix 1 n'est pas fait. **Tant que `accord.ts` n'est pas changé, chaque joueur lit encore « Version de test, tenue par {responsable}. Tout peut être effacé à la fin. »** La garde de la fabrication ne le voit pas : elle ne cherche que les marques de `public/`. Les tests qui citent l'ancien texte sont listés par Juridique (1.2).
+Le bouton reste « J'ai 15 ans ou plus, j'accepte » (`ENTREE.carte.accepter`) ; tranché : D-076, point 1. **Tant que `accord.ts` n'est pas changé, chaque joueur lit encore « Version de test, tenue par {responsable}. Tout peut être effacé à la fin. »** La garde de la fabrication ne le voit pas : elle ne cherche que les marques de `public/`. Les tests qui citent l'ancien texte sont listés par Juridique (1.2).
 
 ---
 
@@ -224,7 +224,7 @@ Chacune de ces vérifications portait sur le mot lui-même. Aucun autre test n'a
 - **D-061, point 1** (la carte) : remplacée par la version publique de Juridique, comme D-075 le prévoit, plus ma retouche « Hors de ton cercle ». Elle n'est pas encore posée (3.4).
 - **N1** (`contenu-test.md`, annexe) : « Pendant le test, on entre seulement par invitation » est remplacé, dans l'application et sur la page web. C'est la suite de D-075 et du point A1 de la revue de code.
 - **D-054** : le texte de N2 dans l'application suit la décision de l'équipe du 21 décembre (l'iPad joue). C'est une décision d'équipe, pas la vôtre : je la signale sans la trancher.
-- **D-058, point 4** (15 ans) : inchangé, en attendant le choix 1 de Juridique.
+- **D-058, point 4** (15 ans) : inchangé ; tranché : D-076, point 1.
 - **Doute : « 2 minutes »** dans le message d'invitation (`CERCLES.inviter.message`, validé par D-014). Pour qui doit d'abord installer l'application depuis l'App Store, c'est optimiste. Je ne l'ai pas touché.
 - **Doute : le portrait dans N6 et sur la carte.** Juridique décrit le jeu entier, portrait compris, pour ne pas changer la carte deux fois. Or le portrait n'est pas dans la 1.0. C'est un choix juridique assumé, mais un joueur pourra chercher ce qu'on lui annonce. À relire par Cohérence.
 - **Doute : `apresQuitter`** ne s'affichera pas avant « Quitter ». Je l'ai écrit sans rien promettre, pour lever la marque.

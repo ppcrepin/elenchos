@@ -94,7 +94,7 @@ Ce qui doit être prêt **avant** son geste 5.1, et qui ne dépend pas de lui :
 
 Le parcours du porteur, d'après le guide corrigé :
 1. **Partie 3** (Scalingo, environ 1 h). En 3.7, il entre ces réglages, et pas d'autres :
-   - `ADRESSE_PUBLIQUE`, `PROJECT_DIR=jeu`, `APPLE_ID_APPLICATION=io.github.ppcrepin.elenchos`, `FABRICATION_MINIMALE=0`, `PREMIER_JOUR=2026-12-22` ;
+   - `ADRESSE_PUBLIQUE`, `PROJECT_DIR=jeu`, `APPLE_ID_APPLICATION=io.github.ppcrepin.elenchos`, `FABRICATION_MINIMALE=0`, `PREMIER_JOUR` : la veille du jour où il pose les trois clés (5.2), ou le jour même s'il les pose après 16h30 (D-077, point 4, à ratifier ; pas-à-pas 3.7) ;
    - `RESPONSABLE`, `RESPONSABLE_PRENOM`, `RESPONSABLE_CONTACT`. Ils sont publics, et le guide le dit ;
    - les cinq réglages d'Apple (`APPLE_ID_EQUIPE`, `APPLE_ID_CLE_MESSAGES`, `APPLE_CLE_MESSAGES`, `APPLE_ID_CLE_CONNEXION`, `APPLE_CLE_CONNEXION`) ;
    - plus tard : Google, quand l'équipe lui en donne les gestes, puis `LIEN_APP_STORE` le jour de la sortie ;
@@ -105,8 +105,10 @@ Le parcours du porteur, d'après le guide corrigé :
 3. **5.1** : il branche la branche `mise-en-ligne` ; le journal d'installation montre la ligne de suspension.
 4. **5.2** : les trois clés, le redémarrage, puis la ligne « pret » dans **Logs**. Une ligne « reglages incomplets » est normale si elle ne nomme que `LIEN_APP_STORE` (et Google tant que Google n'est pas réglé). « textes refuses » l'envoie à la partie 6.
 5. **5.3** : TestFlight, puis dans Elenchos **Créer mon cercle**. Viennent ensuite la carte d'accord, trois textes, le pseudo, **Continuer avec Apple**, puis **Recevoir le message de 18h**. L'ordre des écrans est marqué ▲.
-6. **5.4** : le message de 18h chaque soir, à partir du mardi 22 si 5.3 est fini avant 18h. Première révélation commune le **jeudi 24 à 18h**, la deuxième le vendredi 25. L'envoi à Apple est proposé ensuite (D-075).
+6. **5.4** : le message de 18h chaque soir, dès que 5.3 est fini. Première révélation commune deux jours après `PREMIER_JOUR`, à 18h, la deuxième le lendemain. L'envoi à Apple est proposé ensuite (D-075).
 7. **Partie 6** : les lignes sur `COMPTE_PORTEUR` et sur les heures sont remplacées. Une ligne est ajoutée pour « textes refuses ».
+
+*Tranché depuis : la veille (D-077, point 4, à ratifier), puis rendu conditionnel à l'heure de 5.2 par le pas-à-pas (3.7). Ce qui suit est gardé pour mémoire.*
 
 **À trancher par vous : `PREMIER_JOUR` le 21 ou le 22.** Les deux sont testés.
 - Avec le **22** (c'est ce que dit le guide) : le premier texte s'ouvre le mardi 22 à 18h, et la première révélation a lieu le jeudi 24.
@@ -155,7 +157,7 @@ Le relecteur doit ouvrir le lien **après le mercredi 23 à 18h**. Avant, avec P
   - **C30** (FORMAT, travail 2-1) : un jour ouvert et vide est sauté au lieu de faire refuser l'import ;
   - **C4** : la règle des 56 textes venait de D-062, que D-075 remplace ; avec la clé, 7 suffisent ;
   - **C5** : `auteur.libelle` passe à 320 signes ;
-  - **D-068** (`COMPTE_PORTEUR`, décidé par l'équipe) : sorti du parcours, code gardé.
+  - **D-068** (`COMPTE_PORTEUR`) : arbitré par l'équipe puis ratifié par D-069, pour l'étape 1 seulement ; sorti du parcours, code gardé. Rien n'est modifié : D-068 ne valait que pour l'étape 1.
 - `FIN_DU_TEST` n'est plus exigé en ligne. La revue de code (A3) le demandait, et D-075 met fin au « test ».
 
 ---

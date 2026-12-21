@@ -1,6 +1,6 @@
 # La sortie sur l'App Store : les textes juridiques et les réponses à Apple
 
-*21 décembre 2026. Juridique, avec UX pour les mots à l'écran. Ce document applique D-075 : publication en votre nom propre, sans la mise à niveau prévue avant le public. Relu par Cohérence (« compatible avec réserves », 13 écarts) et par le Vérificateur (« OK avec corrections », 14 corrections). Corrections appliquées le même jour, avec les arbitrages de l'orchestrateur ; pas de seconde relecture. Aucun fichier du code n'est modifié ici.*
+*21 décembre 2026. Juridique, avec UX pour les mots à l'écran. Ce document applique D-075 : publication en votre nom propre, sans la mise à niveau prévue avant le public. Relu par Cohérence (« compatible avec réserves », 13 écarts) et par le Vérificateur (« OK avec corrections », 14 corrections). Corrections appliquées le même jour, avec les arbitrages de l'orchestrateur ; pas de seconde relecture. Aucun fichier du code n'est modifié ici. Mis à jour le soir même d'après les relectures finales (`docs/etape-6/rapports/sortie-coherence-finale.md`, `sortie-verification-finale.md`) : les quatre choix tranchés par D-076, l'iPad et la France (D-077, points 2 et 10), la vidéo du parcours du relecteur, l'étape 1 des notes à Apple.*
 
 *Juridique n'est pas avocat. Ce document rend la publication aussi sûre et honnête que possible, sans frais. Il ne remplace pas la relecture d'avocat que D-044 prévoyait et que D-075 reporte.*
 
@@ -12,8 +12,8 @@
 
 1. **Une nouvelle carte d'accord** remplace celle du test. Chaque joueur, ancien ou nouveau, l'accepte avant sa réponse suivante. Elle ne parle plus de test. Elle dit que le cercle verra le portrait, et que les réponses ne vont à aucune IA.
 2. **« Qui, durée, droits » devient la politique de confidentialité publique du jeu.** Les données sont gardées tant que le compte existe, effacées après 12 mois sans ouverture, et effaçables à tout moment.
-3. **Votre nom apparaît comme éditeur du jeu, avec une adresse de contact** (choix 4). Votre adresse postale et votre téléphone restent privés (choix 3).
-4. **L'âge minimum suit le choix 1.**
+3. **Votre nom apparaît comme éditeur du jeu, avec votre adresse personnelle comme contact** (D-076, point 4). Votre adresse postale et votre téléphone restent privés (D-076, point 3).
+4. **L'âge minimum : 15 ans et plus.** L'App Store affiche 16+ (D-076, point 1).
 
 ### En bref : trois engagements que vous prenez en validant ces textes
 
@@ -25,28 +25,9 @@ Deux habitudes en plus, proposées par l'équipe (aucune décision ne les prévo
 - corriger au plus vite une erreur signalée dans un texte, en visant 24 heures ;
 - une fois par an, effacer de la boîte de contact les messages de plus d'un an.
 
-### Les quatre choix qui vous reviennent
+### Les quatre choix : tranchés
 
-**Choix 1.** « Vos joueurs donnent des opinions politiques, que leurs proches voient. Pour la version publique, quel âge minimum pour jouer ? »
-*D'où vient la question :* la carte d'accord et la note d'âge de l'App Store. Elle revient sur D-006 (15 ans, décidé pour le produit) et sur D-061, point 1 (le bouton « J'ai 15 ans ou plus »). Vous avez déjà écarté 18 ans une fois, pour le test privé (D-058, point 4).
-- **18 ans et plus, jusqu'à la relecture d'un avocat (Recommandé)** : plus aucune opinion politique de mineur dans le jeu, et ce choix se défait sans peine plus tard. Le coût : l'App Store affiche 18+, sa note la plus haute, et les familles avec des adolescents attendent.
-- **15 ans et plus, comme décidé** : les familles avec des adolescents de 15 à 17 ans peuvent jouer. Par prudence, l'App Store affiche alors 16+.
-- **16 ans partout** : le jeu et l'App Store disent le même âge, mais aucune règle française ne fixe ce seuil.
-
-**Choix 2.** « Le jeu sort quatre mois avant la présidentielle, sans relecture d'avocat. Jusqu'au second tour (2 mai 2027), comment faire connaître Elenchos ? »
-*D'où vient la question :* la période électorale (partie 6). Le garde-fou de discrétion de D-074 (point 5) voulait aucune communication publique avant le 2 mai : la publication le contredit.
-- **Lancement discret (Recommandé)** : du bouche-à-oreille entre proches, sans publicité payante et sans prise de parole qui relie le jeu à la campagne. Cela éloigne le pire scénario : un article sur « l'application qui fiche les opinions politiques des familles ».
-- **Communication ouverte, sans lien avec la campagne** : réseaux et presse, pour plus de joueurs, mais plus de regards sur un jeu publié sans avocat. Jamais de publicité ciblée sur des centres d'intérêt politiques.
-
-**Choix 3.** « Apple demande à chaque développeur s'il est "commerçant" au sens européen. Si oui, il publie son adresse et son téléphone sur la page du jeu. Publiez-vous Elenchos en dehors de votre métier, sans en tirer de revenu ? »
-*D'où vient la question :* la déclaration d'Apple (4.3) et les mentions légales, plus légères pour un éditeur non professionnel (partie 3).
-- **Oui, hors de mon métier et sans revenu (Recommandé)** : c'est le cas d'un jeu gratuit, sans publicité, sans lien avec votre travail. Vous déclarez « not a trader », et ni votre adresse ni votre téléphone ne sont publiés.
-- **Non, ou je ne suis pas sûr** : Apple publierait une adresse, un téléphone et un e-mail, qu'il vérifie. On regarde ensemble lesquels avant l'envoi.
-
-**Choix 4.** « Les joueurs écriront à cette adresse pour leurs droits, une erreur dans un texte ou un signalement, et elle sera visible de tous. Quelle adresse de contact publier dans le jeu et sur l'App Store ? »
-*D'où vient la question :* le réglage de contact du jeu, qui remplit « Qui, durée, droits », les mentions légales et les notes à Apple (parties 2 et 5).
-- **Une adresse gratuite créée pour le jeu (Recommandé)** : vos adresses personnelle et professionnelle restent privées, et l'adresse pourra passer plus tard à une structure. À faire par vous : la créer vous-même, chez un service d'e-mail gratuit, puis la relever chaque semaine et la donner à l'équipe pour le réglage.
-- **Votre adresse personnelle** : rien à créer, mais elle devient publique et reçoit tous les messages du jeu.
+Tranché le 21 décembre 2026 (D-076) : 15 ans et plus, note 16+ sur l'App Store ; lancement discret jusqu'au 2 mai 2027 ; « not a trader » ; adresse personnelle, posée par vous chez l'hébergeur, jamais dans le dépôt.
 
 ### Ce que vous ferez vous-même dans App Store Connect
 
@@ -54,12 +35,12 @@ Le détail est dans la partie 4. Les noms des menus sont donnés de mémoire et 
 
 - [ ] **Confidentialité de l'app (« App Privacy »)** : répondre « Yes » à la collecte, puis déclarer les cinq types de données du tableau 4.1. Tous sont « liés à la personne », aucun ne sert au pistage.
 - [ ] **Adresse de la politique de confidentialité** : `https://{adresse du jeu}/confidentialite`. Mettre la même page en « Support URL ».
-- [ ] **Classement par âge** : les réponses du tableau 4.2. Puis « Override to Higher Age Rating » : 18+ si le choix 1 est 18 ans, 16+ s'il est 15 ou 16 ans. « Made for Kids » : non.
-- [ ] **Statut de commerçant (DSA)** : « This is not a trader account » si votre réponse au choix 3 est oui.
+- [ ] **Classement par âge** : les réponses du tableau 4.2. Puis « Override to Higher Age Rating » : 16+ (D-076, point 1). « Made for Kids » : non.
+- [ ] **Statut de commerçant (DSA)** : « This is not a trader account » (D-076, point 3).
 - [ ] **Chiffrement** : rien à faire, le réglage est déjà dans l'application. Si la question apparaît : « None of the algorithms mentioned above ».
 - [ ] **Droits sur le contenu (« Content Rights »)** : « Yes », puis « I have the necessary rights ».
-- [ ] **Disponibilité** : décocher le Mac et l'Apple Vision Pro. Le jeu y montre un écran de refus.
-- [ ] **Informations pour la relecture (« App Review Information »)** : coller les notes de la partie 5, avec le lien de relecture que l'équipe vous fabrique. Dans les champs de connexion, indiquer que le compte se crée avec Apple, comme expliqué dans les notes. Vos coordonnées, dans ces champs, ne sont vues que par Apple. Recommandé : joindre une courte vidéo de l'écran, qui montre le parcours entier, révélation comprise.
+- [ ] **Disponibilité** : la France seulement (D-077, point 10, à ratifier). Décocher le Mac et l'Apple Vision Pro : le jeu y montre un écran de refus.
+- [ ] **Informations pour la relecture (« App Review Information »)** : coller les notes de la partie 5, avec le lien de relecture que l'équipe vous fabrique. « Sign-in required » : décoché ; les notes expliquent que le compte se crée avec Apple. Vos coordonnées de contact ne sont vues que par Apple. En pièce jointe : la vidéo du parcours du relecteur, que vous enregistrez vous-même (fiche technique, partie 5, point 4).
 - [ ] **Description** : ajouter « Elenchos n'est pas lié à l'Assemblée nationale. » Aucun nom ni visage de député, de candidat ou de parti sur les captures d'écran.
 
 ---
@@ -76,7 +57,7 @@ Légifrance, la CNIL et les sites d'avocats sont hors du réseau de cette sessio
 **En bref, pour l'équipe.**
 - La carte et « Qui, durée, droits » sont écrites pour le jeu entier, mises à jour des deux premières semaines comprises. Ce qui n'est pas encore dans la première version y est au futur : le portrait, les tempéraments, le Pas de Côté et les totaux tirés des réponses. La carte n'aura donc pas à changer une seconde fois, ce qui ferait redonner leur accord à tous les joueurs.
 - Trois promesses demandent du code pour rester vraies (partie 2.3) : l'effacement après 12 mois sans ouverture, le ménage du journal des effacements, et l'écran qui annonce un arrêt un mois avant. Il faut aussi un petit lien « Signaler un problème ».
-- Côté Apple, la règle 5.1.1 (ix) reste le premier risque de refus, mais ce n'est pas le seul : le classement est dans « Limites ». La règle d'âge d'Apple conduit, par prudence, à afficher au moins 16+ si le jeu garde « 15 ans et plus ». Sur l'iPad, le jeu s'ouvre maintenant en mode iPhone (changement du 21 décembre). Il reste à l'essayer sur un vrai iPad avant l'envoi.
+- Côté Apple, la règle 5.1.1 (ix) reste le premier risque de refus, mais ce n'est pas le seul : le classement est dans « Limites ». La règle d'âge d'Apple conduit, par prudence, à afficher 16+, puisque le jeu garde « 15 ans et plus » (D-076, point 1). Sur l'iPad, le jeu s'ouvre maintenant en mode iPhone (D-077, point 2, à ratifier). Il reste à l'essayer sur un vrai iPad avant l'envoi.
 
 ---
 
@@ -96,7 +77,7 @@ Elle remplace la carte de test de D-061, comme D-075 le prévoit.
 >
 > [ J'ai 15 ans ou plus, j'accepte ] · [ Non merci ] · Qui, durée, droits
 
-- **Le bouton suit le choix 1** : « J'ai 18 ans ou plus, j'accepte », « J'ai 16 ans ou plus, j'accepte » ou « J'ai 15 ans ou plus, j'accepte ».
+- **Le bouton** : « J'ai 15 ans ou plus, j'accepte » (D-076, point 1).
 - **Le blanc `{responsable}`** est rempli par le réglage RESPONSABLE (prénom et nom), saisi chez l'hébergeur. Le nom n'est jamais écrit dans le dépôt (`jeu/src/serveur/accord.ts`).
 - **Longueur** (paragraphes seuls, sans le titre ni le bouton, `{responsable}` compté pour un mot) : 91 mots, contre 74 pour la carte de test. La version relue en comptait 89 : le passage au futur n'ajoute aucun mot, la phrase des totaux, reformulée, en prend deux.
 
@@ -120,7 +101,7 @@ Elle remplace la carte de test de D-061, comme D-075 le prévoit.
 | Fichier | Ce qu'il contient | À faire |
 |---|---|---|
 | `jeu/src/serveur/accord.ts`, `TEXTE_CARTE` | le titre et les trois paragraphes, dont « Version de test, tenue par {responsable}. Tout peut être effacé à la fin. » | Remplacer les paragraphes. L'empreinte change, ce qui crée une version marquée « nouvel accord » (P-34) : chaque compte redonne son accord avant sa réponse suivante. C'est voulu. |
-| `jeu/public/textes/entree.js`, `carte.accepter` | « J'ai 15 ans ou plus, j'accepte » | Suit le choix 1. |
+| `jeu/public/textes/entree.js`, `carte.accepter` | « J'ai 15 ans ou plus, j'accepte » | Ne change pas (D-076, point 1). |
 | `jeu/public/ecrans/entree.js`, ligne 224 | un commentaire qui cite le bouton | Suit le bouton. |
 | `jeu/tests/socle/entree.test.ts`, ligne 157 | le troisième paragraphe attendu | Suit le texte. |
 | `jeu/tests/navigateur/entree.test.ts`, lignes 32, 112, 115, 195 et 230 | « Version de test, tenue par Prénom Nom. » et le bouton | Suivent le texte. |
@@ -221,10 +202,8 @@ UX a déjà posé la première version de ce texte dans le travail en cours, ave
 - [Si d'autres personnes que le porteur testent des versions à venir par TestFlight] Si {prenom} t'invite à essayer une version à venir avec TestFlight, l'outil de test d'Apple : Apple lui montre, pour chaque testeur, l'installation, les ouvertures et les plantages, jamais tes réponses. Ce que tu envoies avec le bouton de retour de TestFlight passe par Apple : n'y mets pas de capture qui montre des réponses.
 - Aucune de tes réponses, ni rien qui porte ton nom, ne va à une IA. Ni vente, ni publicité.
 
-**Âge** (une seule des trois lignes, selon le choix 1)
-- *18 ans* : Il faut avoir 18 ans ou plus pour jouer.
-- *16 ans* : Il faut avoir 16 ans ou plus pour jouer.
-- *15 ans* : Il faut avoir 15 ans ou plus pour jouer. Dès 15 ans, tu peux donner ton accord sans tes parents.
+**Âge** (D-076, point 1 ; vrai en droit français, d'où la France seulement : D-077, point 10)
+- Il faut avoir 15 ans ou plus pour jouer. Dès 15 ans, tu peux donner ton accord sans tes parents.
 
 **Les textes**
 - Les textes, les votes et les noms des députés viennent des données publiques de l'Assemblée nationale. Elenchos n'est pas lié à l'Assemblée nationale.
@@ -276,7 +255,7 @@ Rien de ceci n'est fait ici. C'est à confier à Back-end et Front-end, par ordr
    - Il suffit d'une date de dernière ouverture, au jour près, sans heure : c'est la minimisation, dans l'esprit de D-066, point 4.
    - Le premier compte à atteindre 12 mois le ferait vers le 22 décembre 2027 : la promesse est tenable si ce code arrive dans l'année. Le faire dans le premier mois est plus sûr.
    - La ligne des Réglages est prête (`REGLAGES.dureeInactivite`).
-4. **Les réglages chez l'hébergeur** : RESPONSABLE, RESPONSABLE_PRENOM et RESPONSABLE_CONTACT, ce dernier selon le choix 4. Sans eux, la carte n'est pas servie et `/confidentialite` répond « indisponible ».
+4. **Les réglages chez l'hébergeur** : RESPONSABLE, RESPONSABLE_PRENOM et RESPONSABLE_CONTACT, ce dernier avec votre adresse personnelle (D-076, point 4). Sans eux, la carte n'est pas servie et `/confidentialite` répond « indisponible ».
 5. **Un lien « Signaler un problème » dans les Réglages** (Front-end, mots d'UX). C'est la parade la moins chère à la règle 1.2 d'Apple sur le contenu écrit par les joueurs.
    - Le lien ouvre un e-mail vers `{contact}`, avec un objet déjà écrit (« Elenchos : signalement ») et rien d'autre de rempli : ni pseudo, ni réponse, ni identifiant.
    - S'il n'y a pas d'application d'e-mail sur l'iPhone, l'écran montre l'adresse, à copier.
@@ -314,12 +293,12 @@ Les mots à l'écran qui parlent de test ou de TestFlight sont une cause de refu
 - Les articles ont été renumérotés par la loi SREN du 21 mai 2024. Selon les résumés de recherche, l'ancien article 6, III est devenu l'article 1-1. Le numéro exact n'a pas pu être vérifié sur Légifrance.
 - Le fond n'a pas changé, d'après les mêmes résumés.
 
-| Ce que la loi demande | Éditeur professionnel | Éditeur non professionnel (si le choix 3 est oui) | Ce que je recommande |
+| Ce que la loi demande | Éditeur professionnel | Éditeur non professionnel (votre cas : D-076, point 3) | Ce que je recommande |
 |---|---|---|---|
 | Nom et prénom | obligatoire | peut rester anonyme, à condition que l'hébergeur ait son identité (c'est le cas : votre compte Scalingo est à votre nom) | **publier** : votre nom est déjà public par ailleurs (voir sous le tableau) |
 | Adresse du domicile | obligatoire | non obligatoire | **ne pas publier** |
 | Téléphone | obligatoire | non obligatoire | **ne pas publier** |
-| Adresse e-mail | obligatoire | non obligatoire au titre de la LCEN, mais obligatoire au titre du RGPD (art. 13.1.a : les coordonnées du responsable) | **publier** `{contact}` (choix 4) |
+| Adresse e-mail | obligatoire | non obligatoire au titre de la LCEN, mais obligatoire au titre du RGPD (art. 13.1.a : les coordonnées du responsable) | **publier** `{contact}` (D-076, point 4) |
 | Responsable de la publication | obligatoire (loi du 29 juillet 1982, art. 93-2, de mémoire) | couvert par l'anonymat permis | **publier** : c'est vous, et cela situe le droit de réponse |
 | Hébergeur : nom, adresse, téléphone | obligatoire | seul élément obligatoire pour qui reste anonyme | **publier** le nom et l'adresse. Le téléphone de Scalingo ne figure pas sur sa page légale (recherche) : à recopier de scalingo.com s'il existe. |
 | Numéro RCS, TVA | si inscrit | sans objet | sans objet |
@@ -331,7 +310,7 @@ Les mots à l'écran qui parlent de test ou de TestFlight sont une cause de refu
 
 Publier votre nom comme éditeur ne coûte donc rien de plus. Votre adresse et votre téléphone, eux, peuvent rester privés.
 
-**« Non professionnel » : les conditions.** Elles sont posées au choix 3. Elles tiennent si :
+**« Non professionnel » : les conditions.** Vous les avez confirmées (D-076, point 3). Elles tiennent si :
 - vous publiez Elenchos hors de votre métier ;
 - le jeu ne rapporte rien : ni publicité, ni achat, ni abonnement ;
 - vous n'agissez pas pour le compte d'une entreprise.
@@ -402,15 +381,10 @@ Le questionnaire actuel et les âges qu'il produit (4+, 9+, 13+, 16+, 18+) ont �
 
 - **Âge calculé : 13+**, à cause des deux réponses « Infrequent » en gras (définitions d'Apple, vérifié).
 - **Ensuite, forcer un âge plus élevé, par prudence.** Apple écrit, mot pour mot : « If your app has a EULA with minimum age requirements that exceed the rating that Apple calculated, you must override to a rating that adheres to the requirements » (vérifié). La phrase vise un contrat de licence propre (EULA), que nous n'avons pas. Notre âge minimum, posé sur la carte d'accord, en tient lieu. C'est une lecture prudente, pas une obligation établie, mais une note sous l'âge du jeu serait incohérente.
-- Dans « Age Categories and Override », choisir **« Override to Higher Age Rating »** :
-  - **18+** si le choix 1 est 18 ans ;
-  - **16+** s'il est 16 ans ;
-  - **16+** s'il est 15 ans : c'est le premier âge d'Apple qui ne descend pas sous 15 ans.
+- Dans « Age Categories and Override », choisir **« Override to Higher Age Rating »**, puis **16+** (D-076, point 1) : c'est le premier âge d'Apple qui ne descend pas sous 15 ans.
 - **« Made for Kids »** : non.
 
-La recommandation d'âge, avec ses raisons et son coût, est au choix 1 (« Pour vous »). En résumé :
-- un adolescent dans un cercle familial livre à ses parents un profil de ses opinions politiques. C'est le point 4 de l'analyse d'impact (`donnees.md`, partie 6), dont la parade n'a jamais été conçue ;
-- passer de 18 à 15 ans plus tard ne demande rien, alors que passer de 15 à 18 ans oblige à effacer des comptes.
+L'âge est tranché : 15 ans et plus (D-076, point 1 ; l'équipe recommandait 18 ans). Le risque qui fondait cette recommandation reste à traiter : un adolescent dans un cercle familial livre à ses parents un profil de ses opinions politiques. C'est le point 4 de l'analyse d'impact (`donnees.md`, partie 6), dont la parade n'a jamais été conçue.
 
 ### 4.3 Le statut de « commerçant » dans l'Union européenne (DSA)
 
@@ -420,7 +394,7 @@ Ce qu'Apple écrit (vérifié) :
 - un amateur peut ne pas en être un ;
 - c'est au développeur de juger, et chaque développeur doit déclarer un statut.
 
-**Recommandation : « This is not a trader account »**, si votre réponse au choix 3 est oui. Les conséquences, d'après la page d'Apple :
+**Décidé : « This is not a trader account »** (D-076, point 3). Les conséquences, d'après la page d'Apple :
 - aucune coordonnée à donner ;
 - les joueurs de l'Union sont informés que le droit de la consommation propre aux commerçants ne s'applique pas entre vous et eux. C'est sans effet pour un jeu gratuit ;
 - l'application reste distribuée dans l'Union. La page d'Apple ne le dit pas mot pour mot ; c'est ma lecture, de mémoire.
@@ -452,10 +426,10 @@ Ce qu'Apple écrit (vérifié) :
 Arbitrage de l'orchestrateur : on ne cite pas la règle 5.1.1 (ix). Les faits restent, sous le titre « Privacy and data ».
 
 > **What Elenchos is**
-> Elenchos is a daily game for small private circles of friends or family (3 to 10 people). A player creates a circle from the home screen, or joins one through a link received from a member. Each day the app shows one real bill or amendment voted by the French National Assembly, summarised in three lines, with its author hidden. Each player gives their opinion and the reason that weighed most. The next day, the other members try to guess who answered what. The answers, the Assembly's vote and the authors are revealed to the circle every day at 6:00 pm Paris time (17:00 UTC; 9:00 am Pacific Time in winter). The app is in French and is designed for iPhone. On iPad it runs in iPhone compatibility mode.
+> Elenchos is a daily game for small private circles of friends or family (3 to 10 people). A player creates a circle from the home screen, or joins one through a link received from a member. On each game day, the app shows one real bill or amendment voted by the French National Assembly, summarised in three lines, with its author hidden. Each player gives their opinion and the reason that weighed most. The next day, the other members try to guess who answered what. The answers, the Assembly's vote and the authors are revealed to the circle at 6:00 pm Paris time (17:00 UTC; 9:00 am Pacific Time in winter). The app is in French and is designed for iPhone. On iPad it runs in iPhone compatibility mode.
 >
 > **How to review**
-> 1. Open this review link on the review device: {REVIEW_LINK}. Please tap it from Notes or Messages so that it opens the app; typed into Safari's address bar, it opens the web page instead. It works several times and stays valid for 30 days.
+> 1. Open this review link on the review device: {REVIEW_LINK}. Please tap it from Notes or Messages so that it opens the app; typed into Safari's address bar, it opens the web page instead. It works several times and stays valid for 30 days. If the link opens Safari instead of the app, touch and hold the link and choose "Open in Elenchos" ▲. Without the link you can still tap "Créer mon cercle" on the home screen: you can review consent, the three entry texts, sign-in and account deletion, but you will be alone in your circle.
 > 2. Accept the consent card, answer the three entry texts, and guess what "Camille" answered. Each of the three entry texts ends with an immediate reveal (your guess, Camille's answer, the Assembly's vote), so the core loop can be reviewed at any time of day.
 > 3. Create the account with Sign in with Apple (Google is also offered). No demo credentials are needed. You then join "Cercle de démonstration", a demo circle whose four other members (Camille, Sacha, Alex, Morgan) and all their answers are invented. You never see a real circle or a real player's answers.
 > 4. You can then guess the demo members' answers from the previous day and answer today's text. The daily reveal at 6:00 pm Paris time shows the same kind of screen for the daily text.
@@ -469,7 +443,7 @@ Arbitrage de l'orchestrateur : on ne cite pas la règle 5.1.1 (ix). Les faits re
 >
 > Contact: {contact}
 
-Cinq remarques pour qui colle ce texte.
+Six remarques pour qui colle ce texte.
 - **Rien de faux.** Chaque phrase est tenue par le code ou par une décision :
   - lien de relecture, cercle de démonstration et effacement à 30 jours : D-065 (point 3), P-19 a, rapport 2-10 ;
   - ordre du parcours : défi, puis compte, puis entrée dans le cercle (`jeu/src/serveur/demonstration.ts`, en tête) ;
@@ -479,18 +453,19 @@ Cinq remarques pour qui colle ce texte.
 - **« (Google is also offered) »** ne reste que si GOOGLE_ID_CLIENT et GOOGLE_SECRET_CLIENT sont posés chez l'hébergeur ce jour-là.
 - **« Signaler un problème »** ne reste que si le lien de 2.3 (point 5) est construit. Sinon, écrire : « Abuse can be reported to {contact}, shown in the app under Moi › Réglages › Qui, durée, droits. »
 - **L'iPad** : la phrase de compatibilité suppose que le jeu a été essayé sur un vrai iPad avant l'envoi : connexion Apple, feuille de partage, mise en page.
+- **Le ▲ de l'étape 1** : « touch and hold the link and choose "Open in Elenchos" » est un geste d'iOS cité de mémoire. À essayer pendant l'enregistrement de la vidéo (fiche technique, partie 5, point 4) : s'il marche, retirer le ▲ ; sinon, retirer la phrase. Le ▲ ne part jamais chez Apple.
 
 ---
 
 ## 6. La période électorale : ce qui change avec une publication ouverte à tous
 
-*Les quatre garde-fous sont des arbitrages de l'équipe, pas encore ratifiés (D-074, point 5). Ce qui suit est une proposition, à ratifier avec eux. Base : l'avis du 20 décembre (`rapports/periode-electorale-juridique.md`), repris pour le public, en dix lignes.*
+*Le premier élément du garde-fou 4 est remplacé par D-076, point 2 (décidé) ; les autres restent à ratifier (D-074, point 5). Ce qui suit est une proposition, à ratifier avec eux. Base : l'avis du 20 décembre (`rapports/periode-electorale-juridique.md`), repris pour le public, en dix lignes.*
 
 1. **Le droit applicable ne change pas de nature.** Ce n'est pas un sondage : aucun chiffre hors d'un cercle, jamais plusieurs cercles additionnés. Ce n'est pas de la propagande : des textes déjà votés, des arguments des deux côtés, aucun appel au vote. L'argument « jeu privé de 20 à 30 personnes » tombe, mais chaque cercle reste privé. L'avis du 20 décembre renvoyait deux points à l'avocat pour la version publique : le message de 18h et la révélation la veille et le jour du vote, et toute publicité payante. D-075 reporte cette relecture.
 2. **Garde-fou 1** (pas de surcouche présidentielle, §11.7) : **étendu**, de « pendant le test » à « jusqu'au second tour ».
 3. **Garde-fou 2** (aucun candidat officiel cité, de la publication de la liste, vers la mi-mars, au second tour) : inchangé. Il s'étend à la page de l'App Store et aux captures : aucun député, aucun candidat, aucun parti, aucune couleur de parti.
 4. **Garde-fou 3** (textes éloignés des thèmes de campagne les deux week-ends de vote, samedi compris) : inchangé.
-5. **Garde-fou 4** (discrétion) : son premier élément, aucune communication publique avant le 2 mai, est contredit par la publication (D-075) : c'est le choix 2. Sa consigne aux testeurs est sans objet. La ligne de « Qui, durée, droits » sur les captures (« garde-la dans ton cercle ») en prend le relais.
+5. **Garde-fou 4** (discrétion) : son premier élément, aucune communication publique avant le 2 mai, contredit par la publication (D-075), est remplacé par le lancement discret jusqu'au 2 mai 2027 (D-076, point 2, décidé). Sa consigne aux testeurs est sans objet. La ligne de « Qui, durée, droits » sur les captures (« garde-la dans ton cercle ») en prend le relais.
 6. **Nouveau, la communication** : jamais « sondage », « intention de vote » ni « présidentielle » sur la page du jeu ou dans les messages. Aucune publicité ciblée sur des centres d'intérêt politiques (règlement sur les services numériques, art. 26.3 ; règlement 2024/900 sur la publicité politique ; de mémoire).
 7. **Nouveau, les erreurs** : une erreur de l'IA sur un député devenu candidat ou porte-parole pèse plus lourd. Correction datée au plus vite, en visant 24 heures, et droit de réponse honoré (délai proposé, sans décision antérieure ; D-044, point 1, ne fixe que l'erratum daté).
 8. **Nouveau, l'analyse d'impact** : elle devient la parade principale (risque 2, partie 7), parce qu'une fuite en pleine campagne est le pire scénario.
@@ -509,7 +484,7 @@ Cinq remarques pour qui colle ce texte.
 2. **Une plainte ou un contrôle de la CNIL sur la conformité.** Le traitement est à risque élevé : opinions politiques, profilage, peut-être des mineurs. Il tourne sans analyse d'impact (art. 35) ni registre des traitements (art. 30), tous deux obligatoires ici (de mémoire, critères du G29). *Sans frais* :
    - écrire l'analyse d'impact avec l'outil gratuit de la CNIL (PIA). L'équipe la prépare depuis `donnees.md`, parties 4 et 6 ; vous la signez ;
    - tenir le registre : la carte des données en est la base ;
-   - 18 ans (choix 1) ;
+   - l'âge : 15 ans et plus, décidé (D-076, point 1) ; la parade de 18 ans n'est pas retenue ;
    - tenir chaque durée promise (partie 2.3).
 3. **Diffamation ou droit de réponse.** Un résumé ou une raison rédigés avec une IA peuvent déformer la position d'un député nommé à 18h, peut-être candidat (loi de 1881 ; LCEN, droit de réponse ; D-044, point 1). *Sans frais* :
    - seulement des arguments réellement prononcés ;
@@ -529,25 +504,29 @@ Hors classement, parce qu'ils ne sont pas juridiques au sens strict :
 - **D-061, point 1 (texte de la carte)** : remplacé pour le public, comme D-075 le prévoit. Trois ajouts touchent la lettre du texte validé : le portrait reformulé (au futur), les totaux sans nom, et « ni confiées à une IA ».
 - **D-061, point 2 (tout effacé à la fin du test)** : remplacé par des durées réelles, comme D-075 le prévoit.
 - **D-057, point 5** : la phrase « version de test, tout peut être effacé à la fin » disparaît, comme D-075 le prévoit. « Aucun outil de mesure extérieur » reste vrai dans l'application. Les chiffres d'ensemble qu'Apple donne de l'App Store viennent d'Apple, pas d'un outil ajouté au jeu.
-- **D-045, point 1 : modifié de fait.** Les 12 mois sont tenus. L'e-mail envoyé 30 jours avant tombe, parce qu'aucune adresse n'est gardée (P-30). Le texte public annonce donc un effacement sans message, option que vous aviez écartée. C'est à vous de dire, avant décembre 2027, s'il faut un autre moyen de prévenir.
-- **D-027 et D-052, points 2 et 3 : arbitrage de l'équipe, à ratifier par vous, à revoir à la relecture d'avocat.** D-027 et D-052 (point 2) laissaient l'avocat dire s'il faut un accord séparé, ou un réglage « Ne pas compter mes réponses », pour les totaux tirés des réponses. Faute d'avocat (D-075), l'équipe retient provisoirement l'accord unique de la carte, sans réglage de refus. Ce choix s'applique à la part de « aucune » et aux trois comptes de mi-bêta. N6 dit aussi que ces totaux pourront être montrés aux assistants d'IA, en totaux seulement, comme D-052 (point 3) le permet par un rapport du porteur.
+- **D-045, point 1 : modifié de fait par D-077, point 7 (à ratifier).** Les 12 mois tiennent ; l'e-mail 30 jours avant tombe, parce qu'aucune adresse n'est gardée (P-30). Un autre moyen de prévenir est à trouver avant décembre 2027. L'effacement à 12 mois est à construire avant la première échéance (vers le 22 décembre 2027).
+- **D-027 et D-052, points 2 et 3 : arbitrage de l'équipe (D-077, point 5), à ratifier par vous, à revoir à la relecture d'avocat.** D-027 et D-052 (point 2) laissaient l'avocat dire s'il faut un accord séparé, ou un réglage « Ne pas compter mes réponses », pour les totaux tirés des réponses. Faute d'avocat (D-075), l'équipe retient provisoirement l'accord unique de la carte, sans réglage de refus. Ce choix s'applique à la part de « aucune » et aux trois comptes de mi-bêta. N6 dit aussi que ces totaux pourront être montrés aux assistants d'IA, en totaux seulement, comme D-052 (point 3) le permet par un rapport du porteur.
 - **D-042, point 1** : le « probablement, à confirmer par l'avocat » devient un engagement ferme. Si le jeu passe à une association ou une société, les joueurs sont prévenus avant, et leur accord est redemandé.
-- **D-006 et D-061, point 1 (15 ans, et le bouton)** : modifiés seulement si le choix 1 est 18 ou 16 ans. Vous aviez écarté 18 ans pour le test (D-058, point 4).
-- **D-074, point 5 (les quatre garde-fous, arbitrages de l'équipe à ratifier)** : le garde-fou 1 est étendu, le 2 est étendu à la page de l'App Store, le 4 est remplacé, et trois points sont ajoutés (partie 6).
+- **D-074, point 5 (les quatre garde-fous, arbitrages de l'équipe à ratifier)** : le garde-fou 1 est étendu, le 2 est étendu à la page de l'App Store, le premier élément du 4 est remplacé par D-076, point 2 (décidé), et trois points sont ajoutés (partie 6).
 
 **Appliquées ou reprises**
+- **D-006 et D-061, point 1 (15 ans, et le bouton)** : tiennent (D-076, point 1).
 - **D-042, point 2** : appliqué dans la politique de confidentialité (N6), en liste fermée. Ce document n'écrit pas de conditions d'utilisation, où D-042 voulait aussi cet engagement : c'est reporté avec la relecture d'avocat (D-075). La moitié de la décision reste à faire.
 - **D-042, point 3** : la contribution libre n'est pas dans la première version ; elle reste à venir.
 - **D-044, point 1** : l'erratum daté est repris. Le délai de 24 heures et le droit de réponse sont proposés, sans décision antérieure.
-- **D-044, point 4** : la relecture d'avocat est reportée (D-075). Le choix 1 en dépend.
+- **D-044, point 4** : la relecture d'avocat est reportée (D-075).
 - **D-066** : le point 2 (totaux éteints) est maintenu. Les points 1 (Pas de Côté effacé au départ), 3 et 4 (gestes comptés, refus possible) sont repris.
 - **D-065, point 3** : le lien de relecture et le cercle de démonstration sont repris dans les notes à Apple.
-- **D-054, point 3** : l'iPad restait « proposé ». L'équipe l'a tranché le 21 décembre (l'iPad joue en mode iPhone) : ce document en suit les conséquences.
+- **D-054, point 3** : l'iPad restait « proposé ». L'équipe l'a tranché le 21 décembre (l'iPad joue en mode iPhone ; D-077, point 2, à ratifier) : ce document en suit les conséquences.
 - **D-035, D-057, point 3, et D-075** : la voie e-mail est éteinte. Ses lignes s'ajoutent au jour de son allumage.
 - **D-055** : la trace d'un an chez l'hébergeur est dite.
 - **D-043, point 3** : Apple s'ajoute, pour la distribution par l'App Store, comme intermédiaire hors d'Europe inévitable (comme pour TestFlight dans `testflight-juridique.md`).
 - **D-061, point 3 (pas de phrase sur l'absence d'avocat dans le jeu)** : tenu.
 - **`testflight-juridique.md`, 1.6** : les ajouts sur TestFlight dans N6 deviennent une ligne conditionnelle.
+
+**Décidées ou arbitrées depuis ce document**
+- **D-076** (décidé) : les quatre choix de « Pour vous » sont tranchés : 15 ans et plus, note 16+ ; lancement discret jusqu'au 2 mai 2027 ; « not a trader » ; adresse personnelle.
+- **D-077** (arbitré par l'équipe, à ratifier) : ce document en applique les points 1 (« Créer mon cercle »), 2 (l'iPad), 5 (les totaux tirés des réponses), 6 (les notes à Apple), 7 (les trois engagements), 8 (le limiteur) et 10 (la France seulement).
 
 **Engagements nouveaux, sans décision antérieure** (à valider avec ce document) :
 - le préavis d'un mois avant un arrêt ;
@@ -564,10 +543,10 @@ Hors classement, parce qu'ils ne sont pas juridiques au sens strict :
 **Les risques de refus par Apple, classés** (d'après le Vérificateur, repris et complétés).
 1. **Règle 5.1.1 (ix), données sensibles publiées par un particulier : probabilité élevée.** Parade : les notes ne citent pas la règle et gardent les faits. Si Apple refuse, la question de la structure vous revient (D-075).
 2. **Règle 2.1, le relecteur n'arrive pas à entrer : moyenne à élevée.** Parades :
-   - la vidéo d'écran du parcours complet, révélation comprise ;
+   - la vidéo du parcours du relecteur, jointe aux notes (fiche technique, partie 5, point 4). Après vos deux révélations : Moi › Réglages › Tout effacer, car le lien de relecture ne s'ouvre pas sur un compte qui existe déjà. Lancez l'enregistrement de l'écran, touchez le lien de relecture depuis Notes, et jouez tout le parcours : la carte, les trois textes, le compte avec Apple, Deviner, Répondre. Après 18h, enregistrez la révélation. Puis « Tout effacer » de nouveau, et recréez votre cercle. Ce passage vérifie aussi « Tout effacer » contre le vrai Apple (règle 5.1.1 (v)) ; il vous coûte votre premier cercle, encore vide. Avec un iPad sous la main, le même parcours s'y refait une fois ;
    - la révélation immédiate des trois textes d'entrée, dite dans les notes ;
-   - essayer soi-même le lien depuis Notes avant l'envoi ;
-   - dire que le compte se crée avec Apple.
+   - dire que le compte se crée avec Apple ;
+   - si le lien s'ouvre dans Safari, le geste « Open in Elenchos », et sans le lien, « Créer mon cercle » (notes, étape 1).
 3. **Règles 4.2 et 2.1, un inconnu qui télécharge ne peut rien faire : moyenne.** La vraie parade est « Créer mon cercle » sur l'accueil (en cours, d'après la revue du code). Sans lui, la description doit dire qu'on entre par invitation.
 4. **Règle 2.2, des mots de test à l'écran : nulle si la partie 2.4 est faite.**
 5. **Règle 1.2, contenu écrit par les joueurs : faible à moyenne.** Apple demande un filtre, un moyen de signaler, un moyen de bloquer et un contact publié. Parades : le paragraphe « User-written content » des notes, et le lien « Signaler un problème » (2.3, point 5). Ni filtre ni blocage n'existent : le risque reste, faible pour des cercles privés.
@@ -588,7 +567,7 @@ Hors classement, parce qu'ils ne sont pas juridiques au sens strict :
 - le seuil « à grande échelle » qui rendrait obligatoire un délégué à la protection des données (art. 37). Petit aujourd'hui, il se rapprochera avec quelques milliers de joueurs ;
 - la durée d'un an pour la boîte de contact (proposée, à confirmer dans l'analyse d'impact).
 
-**Hypothèses** : vous publiez hors de votre métier (choix 3), et aucun joueur n'est candidat, élu ou salarié d'une campagne.
+**Hypothèses** : vous publiez hors de votre métier (D-076, point 3), et aucun joueur n'est candidat, élu ou salarié d'une campagne.
 
 **Le plus gros écart de conformité** : l'absence d'analyse d'impact et de registre. L'équipe peut les écrire sans frais depuis `donnees.md` (risque 2).
 
@@ -613,7 +592,7 @@ Consultées le 21 décembre 2026 :
 Relectures appliquées : Cohérence et Vérificateur, 21 décembre 2026 (fichiers de travail de la session).
 
 Fichiers du projet lus :
-- consignes et décisions : `.claude/agents/juridique.md`, `.claude/agents/ux.md`, `CLAUDE.md`, `docs/decisions.md` (en entier, jusqu'à D-075) ;
+- consignes et décisions : `.claude/agents/juridique.md`, `.claude/agents/ux.md`, `CLAUDE.md`, `docs/decisions.md` (en entier, jusqu'à D-077) ;
 - documents de l'étape 6 : `docs/etape-6/cap-une-semaine.md`, `docs/etape-6/testflight-juridique.md`, `docs/etape-6/donnees.md`, `docs/etape-6/rapports/periode-electorale-juridique.md`, `docs/etape-6/couvrir-les-textes.md` (partie 7), `docs/etape-6/rapports/etape2-2-10-pages-demonstration.md`, `docs/etape-6/mots-etape2.md` (parties 16 à 20), `docs/onboarding.md` ;
 - code du serveur : `jeu/src/serveur/accord.ts`, `config.ts`, `demonstration.ts`, `routes/cercles.ts` ;
 - textes de l'application : `jeu/public/textes/` (entree, reglages, compte, accueil, pages, commun), avec le travail en cours non commité ;

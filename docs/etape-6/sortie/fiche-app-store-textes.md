@@ -1,6 +1,6 @@
 # La fiche de l'App Store : les textes
 
-*21 décembre 2026. UX. Application de D-075 (publication sur l'App Store dans la semaine). Proposé, non relu : à passer par Cohérence puis par le Vérificateur avant d'aller au porteur.*
+*21 décembre 2026. UX. Application de D-075 (publication sur l'App Store dans la semaine). Relu le 21 décembre 2026 par Cohérence (`docs/etape-6/rapports/sortie-coherence-finale.md`) et par le Vérificateur (`sortie-verification-finale.md`) ; corrections appliquées le même soir, sans seconde relecture.*
 
 **Ce qu'il y a ici** : chaque champ de la fiche, prêt à coller dans App Store Connect, avec sa longueur. Les longueurs sont comptées par un script, en caractères ; entre parenthèses, en octets, au cas où App Store Connect compterait ainsi les lettres accentuées.
 
@@ -15,7 +15,7 @@
 | Nom | 8 | 30 |
 | Sous-titre | 28 (30 octets) | 30 |
 | Texte promotionnel | 155 (163 octets) | 170 |
-| Description | 1 276 (1 348 octets), 244 mots | 4 000 |
+| Description | 1 309 (1 381 octets), 250 mots | 4 000 |
 | Mots-clés | 93 (96 octets) | 100 |
 | Nouveautés de la version 1.0 | 119 (126 octets) | 4 000 |
 
@@ -65,7 +65,7 @@ ENTRE PROCHES
 Un cercle, c’est ta famille ou tes amis, de 3 à 10 personnes. Pour le créer, tu réponds à 3 textes, puis tu invites tes proches par un lien. Chacun commence par un défi : deviner tes 3 réponses. Tu peux jouer dans trois cercles au plus.
 
 TES RÉPONSES RESTENT ENTRE VOUS
-Seul ton cercle voit tes réponses. Elles ne sont jamais vendues, ni confiées à une IA. Pas de publicité. Tu peux tout effacer, quand tu veux, depuis le jeu.
+Seuls ton cercle et les proches que tu invites voient tes réponses. Elles ne sont jamais vendues, ni confiées à une IA. Pas de publicité. Tu peux tout effacer, quand tu veux, depuis le jeu.
 
 BON À SAVOIR
 Les résumés et les raisons sont rédigés avec une IA, d’après le texte et les débats. Elenchos n’est pas lié à l’Assemblée nationale. Le jeu est gratuit, et fait pour l’iPhone.
@@ -77,10 +77,10 @@ Chaque phrase est tenue par la version 1.0 :
 - les trois titres du dimanche : règle 12 ;
 - le cercle de 3 à 10, les trois textes du créateur, le défi de l'invité : `docs/onboarding.md` ; règle 1 ;
 - trois cercles au plus : règle 3 ;
-- jamais vendues, jamais à une IA, tout effacer : la carte d'accord et « Qui, durée, droits » (`sortie/juridique.md`, 1.1 et 2.1) ;
+- le cercle et les proches invités, seuls à voir les réponses (les invités voient les trois premières), jamais vendues, jamais à une IA, tout effacer : la carte d'accord et « Qui, durée, droits » (`sortie/juridique.md`, 1.1 et 2.1) ;
 - l'IA des résumés : la mention N4, à l'écran sous chaque texte.
 
-L'âge n'y est pas : l'App Store l'affiche lui-même, et le porteur n'a pas encore tranché entre 15 et 18 ans (choix 1 de `sortie/juridique.md`).
+L'âge n'y est pas : l'App Store affiche lui-même 16+ (D-076, point 1).
 
 ### Mots-clés
 
@@ -106,11 +106,13 @@ Première version d’Elenchos : crée ton cercle, invite tes proches, et rendez
 
 Les quatre captures sont faites par `jeu/outils/captures-app-store.ts` (Front-end), dans cet ordre, qui raconte une journée. Une légende tient en deux lignes posées au-dessus de l'écran : une ligne forte, puis une ligne plus petite.
 
+**Où vont les légendes.** L'équipe les compose sur les images quand elle refait les captures : chaque fichier porte sa légende en haut, au-dessus de l'écran. Rien ne se tape dans App Store Connect, qui n'a pas de champ pour une légende.
+
 | Capture | Ligne forte | Ligne plus petite |
 |---|---|---|
 | `1-question-du-jour` (Répondre) | Chaque jour, un vrai texte de l’Assemblée. | Tu donnes ton avis, et ta raison. |
 | `2-deviner` (Deviner) | Qui, dans ton cercle, a pensé ça ? | Le lendemain, tu devines. |
-| `3-revelation-18h` (la révélation) | À 18h, le cercle découvre tout. | Les réponses, le vote, l’auteur. |
+| `3-revelation-18h` (la révélation) | À 18h, le cercle découvre qui avait dit quoi. | aucune, tant que l'écran ne montre ni le vote ni l'auteur |
 | `4-titres-du-dimanche` (le premier titre du dimanche : « Le Devin : Camille ») | Entre proches, de 3 à 10. | Le dimanche, les titres de la semaine. |
 
 Les trois premières captures sont celles qu'on voit dans les résultats de recherche : elles portent la promesse et le rendez-vous de 18h.
@@ -121,6 +123,5 @@ Les trois premières captures sont celles qu'on voit dans les résultats de rech
 
 ## 3. Ce qui doit suivre ailleurs
 
-- **Les notes au relecteur d'Apple** (`sortie/juridique.md`, partie 5) disent « It is invitation-only: a player joins through a link received from a member ». Avec « Créer mon cercle » sur l'accueil, ce n'est plus vrai. À réécrire par Juridique : on entre aussi en créant son cercle depuis l'accueil.
-- **La catégorie** : Jeux, puis « Jeux de société » ou « Trivia » (« Questions-réponses »). Ce choix ne demande aucun texte ; je le signale seulement.
+- **La catégorie** : Games, sous-catégories Trivia et Board (choix de l'équipe ; fiche technique, partie 1). Ce choix ne demande aucun texte.
 - **Les adresses de la fiche** (assistance, confidentialité) : `https://{adresse publique}/confidentialite` pour la confidentialité (`sortie/juridique.md`, 4.1). L'adresse d'assistance peut être la même page, qui donne le contact.

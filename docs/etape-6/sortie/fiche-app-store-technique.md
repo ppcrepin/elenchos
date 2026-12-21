@@ -1,6 +1,6 @@
 # La fiche App Store d'Elenchos : la part technique
 
-*21 décembre 2026. Front-end. Application de D-075 (l'App Store dans la semaine). Non relu : à passer par Cohérence puis par le Vérificateur avant d'aller au porteur.*
+*21 décembre 2026. Front-end. Application de D-075 (l'App Store dans la semaine). Relu le 21 décembre 2026 par Cohérence (`docs/etape-6/rapports/sortie-coherence-finale.md`, compatible avec réserves) et par le Vérificateur (`sortie-verification-finale.md`, OK avec corrections) ; corrections appliquées le même soir, sans seconde relecture.*
 
 **Ce que c'est.** La liste de tous les champs que vous remplirez dans App Store Connect pour la première version, dans l'ordre des pages d'Apple. Pour chaque champ, une des trois réponses :
 - **une valeur**, quand elle est technique : à taper telle quelle ;
@@ -23,9 +23,9 @@
 | **SKU** | `elenchos-1` | Posé en 1.8. Jamais montré. |
 | **Identifiant Apple** (« Apple ID », une suite de chiffres) | **à lire, pas à taper** | Il donne l'adresse de la fiche : `https://apps.apple.com/app/id<ce numéro>`. **Envoyez-le à l'équipe** : la page d'invitation en a besoin pour envoyer vers l'App Store (rapport `sortie-iphone.md`, partie A3). |
 | **Langue principale** | French (France) | Posé en 1.8. |
-| **Catégorie** | UX | Aucune contrainte technique. Proposition à confirmer par UX : **Games**, avec les sous-catégories **Trivia** et **Family**. Choisir « Games » n'oblige à rien d'autre (pas de Game Center). |
+| **Catégorie** | **Games**, sous-catégories **Trivia** et **Board** (choix de l'équipe) | Une seule proposition, celle du Vérificateur : « Family » va mal avec la note 16+. Choisir « Games » n'oblige à rien d'autre (pas de Game Center). |
 | **Droits sur le contenu** (« Content Rights ») | Juridique, partie 4.5 | Réponse attendue : « Yes », puis « I have the necessary rights ». |
-| **Classement par âge** (« Age Rating ») | Juridique, partie 4.2 | Dépend de votre choix 1 de Juridique (18 ou 15 ans). |
+| **Classement par âge** (« Age Rating ») | Juridique, partie 4.2 : **16+** | 16+ (D-076, point 1). |
 | **Contrat de licence** (« License Agreement ») | Juridique | Par défaut, le contrat standard d'Apple. |
 | **Chiffrement** | rien à remplir | `Info.plist` porte `ITSAppUsesNonExemptEncryption = false` : Apple ne pose pas la question. Si elle est posée quand même : Juridique, partie 4.4. |
 
@@ -36,14 +36,14 @@
 | Champ | Réponse | Pourquoi, ou d'où |
 |---|---|---|
 | **Prix** | **0 € (« Free »)** | Aucun achat, aucune publicité (D-042). |
-| **Pays** | Vous, avec Juridique | Techniquement, le jeu marche partout : l'heure de 18h est celle de Paris, calculée par le serveur. Il est en français. Proposition : la **France**. |
+| **Pays** | **France seulement** pour la 1.0 | La ligne d'âge de « Qui, durée, droits » (« Dès 15 ans, tu peux donner ton accord sans tes parents ») n'est vraie qu'en droit français. Arbitrage de l'équipe, à ratifier (D-077, point 10). Techniquement, le jeu marche partout : l'heure de 18h est celle de Paris, calculée par le serveur. |
 | **Précommande** | Non | — |
 | **Apps pour iPhone et iPad sur Mac à puce Apple** | **décocher** | Sur un Mac, l'application montre l'écran « Elenchos se joue sur iPhone » (N2). Un joueur sur Mac la téléchargerait pour ne rien pouvoir faire. |
 | **Apple Vision Pro** | **décocher** | Le code ne le refuse pas : l'application s'y croirait sur un iPhone ou un iPad. Mais rien n'y a jamais été essayé, et rien ne pourra l'être avant la sortie. |
 | **Méthode de distribution** | Publique | — |
-| **Statut de commerçant dans l'Union** (DSA) | Juridique, partie 4.3 | Il se déclare dans App Store Connect › **Business** (de mémoire). **Sans lui, Apple ne distribue pas l'application dans l'Union**, donc pas en France (de mémoire, règle en vigueur depuis février 2025). |
+| **Statut de commerçant dans l'Union** (DSA) | « not a trader », décidé (D-076, point 3) | Il se déclare dans App Store Connect › **Business** (de mémoire). **Sans lui, Apple ne distribue pas l'application dans l'Union**, donc pas en France (de mémoire, règle en vigueur depuis février 2025). |
 
-L'iPad, lui, reste coché d'office : une application pour iPhone s'installe aussi sur un iPad, en mode compatibilité. Le jeu s'y joue comme sur l'iPhone (décision de l'équipe du 21 décembre 2026, règle 2.4.1 d'Apple). Il n'y a rien à cocher pour cela, et **aucune capture d'iPad n'est demandée**.
+L'iPad, lui, reste coché d'office : une application pour iPhone s'installe aussi sur un iPad, en mode compatibilité. Le jeu s'y joue comme sur l'iPhone (arbitrage de l'équipe, à ratifier : D-077, point 2 ; règle 2.4.1 d'Apple). Il n'y a rien à cocher pour cela, et **aucune capture d'iPad n'est demandée**.
 
 ---
 
@@ -84,7 +84,7 @@ L'iPad, lui, reste coché d'office : une application pour iPhone s'installe auss
 | **Texte promotionnel** (170 signes) | UX | — |
 | **Description** (4 000 signes) | UX | Avec la phrase de Juridique (partie 4.5) : « Elenchos n'est pas lié à l'Assemblée nationale. » |
 | **Mots-clés** (100 signes) | UX | — |
-| **URL d'assistance** (« Support URL », obligatoire) | `https://<adresse du serveur>/confidentialite` | Apple demande une page où l'on trouve un moyen de contact. Aujourd'hui, seule `/confidentialite` en montre un (`RESPONSABLE_CONTACT`). La page d'accueil `/` n'en a pas. Mieux, plus tard : une ligne de contact sur `/` (mots d'UX, code de Back-end), puis `https://<adresse du serveur>/`. |
+| **URL d'assistance** (« Support URL », obligatoire) | `https://<adresse du serveur>/confidentialite` | Apple demande une page où l'on trouve un moyen de contact. `/confidentialite` en montre un (`RESPONSABLE_CONTACT`), comme la page d'accueil `/` depuis le 21 décembre. On garde `/confidentialite`, que Juridique donne aussi (4.5). |
 | **URL marketing** | vide | Facultatif. |
 | **Version** | `1.0` | Elle doit être celle de l'application (`MARKETING_VERSION`). La fabrication le vérifie. |
 | **Copyright** | `2026 Prénom Nom` | Vos prénom et nom, tels que sur votre compte développeur. L'année, puis le titulaire, sans le signe ©. |
@@ -99,8 +99,8 @@ L'iPad, lui, reste coché d'office : une application pour iPhone s'installe auss
 |---|---|---|
 | **Connexion obligatoire** (« Sign-in required ») | **décocher** | Il n'existe pas de compte de démonstration à donner : le relecteur crée le sien avec « Se connecter avec Apple », après le lien de relecture. Les notes l'expliquent. Juridique (partie 5) dit la même chose, de mémoire. |
 | **Contact** (prénom, nom, téléphone, e-mail) | Vous | Vu d'Apple seul. |
-| **Notes** | Juridique, partie 5 | Le lien `{REVIEW_LINK}` est fabriqué chez l'hébergeur par `node outils/lien-relecture.ts`. Il s'affiche une seule fois, est valable 30 jours et sert plusieurs fois. Back-end donne la commande exacte chez Scalingo (guide, parties 3 à 6). **La phrase proposée par Juridique pour l'iPad est inutile** : le jeu s'ouvre maintenant sur iPad. |
-| **Pièce jointe** | aucune | — |
+| **Notes** | Juridique, partie 5 | Le lien `{REVIEW_LINK}` est fabriqué chez l'hébergeur par `node outils/lien-relecture.ts`. Il s'affiche une seule fois, est valable 30 jours et sert plusieurs fois. Back-end donne la commande exacte chez Scalingo (guide, parties 3 à 6). La phrase de Juridique sur l'iPad reste. Elle suppose un essai sur un vrai iPad avant l'envoi (Juridique, partie 5). |
+| **Pièce jointe** | **la vidéo** du parcours du relecteur | Faite par vous (partie 5, point 4). Elle montre au relecteur le parcours entier, révélation comprise (règle 2.1). |
 
 ---
 
@@ -111,7 +111,10 @@ Apple relit l'application **branchée sur le vrai serveur**. S'il ne répond pas
 1. Le serveur est en ligne, à l'adresse écrite dans `jeu/ios/adresse-serveur.txt` au moment de la fabrication.
 2. `https://<adresse>/confidentialite` s'ouvre, avec le texte public de Juridique.
 3. Un lien d'invitation, touché depuis Notes sur un iPhone qui a l'application, ouvre bien l'application. Cela prouve que le fichier d'association `/.well-known/apple-app-site-association` est servi.
-4. Le lien de relecture est fabriqué, collé dans les notes, et essayé une fois par vous.
+4. Le lien de relecture est fabriqué et collé dans les notes. Après vos deux révélations : Moi › Réglages › Tout effacer. Lancez l'enregistrement de l'écran, touchez le lien de relecture depuis Notes, et jouez tout le parcours : la carte, les trois textes, le compte avec Apple, Deviner, Répondre. Après 18h, enregistrez la révélation. Puis « Tout effacer » de nouveau, et recréez votre cercle. La vidéo se joint aux notes.
+   - Pourquoi effacer d'abord : le lien de relecture ne s'ouvre pas sur un compte qui existe déjà ; il répondrait « Ce lien ne marche pas ».
+   - Ce passage vérifie aussi « Tout effacer » contre le vrai Apple (règle 5.1.1 (v)). Il vous coûte votre premier cercle, encore vide.
+   - Si vous avez un iPad sous la main, refaites-y le même parcours une fois.
 5. `COMPTE_PORTEUR` est retiré chez Scalingo (revue du code, I3).
 6. Le statut de commerçant (DSA) est déclaré.
 7. La fabrication choisie dans « Build » est celle que vous avez essayée dans TestFlight.

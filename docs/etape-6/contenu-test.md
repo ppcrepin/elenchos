@@ -1,6 +1,6 @@
 # Ce que contient la version de test
 
-*Parties 1 à 8 : périmètre du test réduit (D-058), remplacé par D-062 le 15 octobre 2026. Seule l'annexe (textes d'écran) reste en usage.*
+*Parties 1 à 8 : périmètre du test réduit (D-058), remplacé par D-062 le 15 octobre 2026. Seule l'annexe (textes d'écran) reste en usage.* *Depuis le 21 décembre 2026, l'annexe reste en usage, sauf N1, N2, N5 et N6 (D-075 ; D-077, points 1 et 2).*
 
 *13 octobre 2026. Application de D-056 et D-057. Ce document assemble deux travaux : celui de Game design sur les règles, et celui d'UX sur les écrans et le parcours. Il ne modifie pas le jeu (`docs/produit.md`). Ce qui est marqué « après le test » est absent du test, pas du jeu : il revient à la mise à niveau (D-056). Le document a été relu par Cohérence (compatible avec réserves) et par le Vérificateur (OK avec corrections) ; leurs corrections sont appliquées.*
 
@@ -168,10 +168,10 @@ Ce qui reste intact : les lignes rouges, D-002, D-024 et D-025 (l'avis du cercle
 
 *Textes proposés par UX, à confirmer en construction. Entre crochets : ce qui manque.*
 
-**N1. elenchos.fr ouvert sans invitation**
+**N1. elenchos.fr ouvert sans invitation** *Remplacé pour la version publique par `jeu/public/textes/accueil.js` et, sur la page web, par `pages.js` (D-075 ; D-077, point 1, à ratifier).*
 « Elenchos » / « Un jeu entre proches, sur iPhone : chaque jour, un vrai texte de l'Assemblée. Tu donnes ton avis, puis tu devines celui de tes proches. » / « Pendant le test, on entre seulement par invitation. » / bouton « J'ai déjà un compte ».
 
-**N2. Hors iPhone (Android, ordinateur, iPad) : une seule page**
+**N2. Hors iPhone (Android, ordinateur, iPad) : une seule page** *Remplacé pour la version publique par `jeu/public/textes/pages.js` et `commun.js` (D-077, point 2, à ratifier).*
 « Elenchos se joue seulement sur iPhone. » / « Tu as un iPhone ? Ouvre ce lien dessus, dans Safari. » / « Sinon, tu ne peux pas jouer. Tu peux le dire à qui t'a envoyé ce lien. » (cette dernière phrase seulement pour un lien d'invitation)
 Aucun bouton, aucune promesse d'une version Android. Le lien n'est pas consommé.
 
@@ -181,11 +181,11 @@ Aucun bouton, aucune promesse d'une version Android. Le lien n'est pas consommé
 **N4. Mention IA**, en petit sous les trois lignes de chaque texte (1.2, 1.12, 2.3, 5.12) et sur la fiche 5.4 :
 « Résumé et raisons rédigés avec une IA, d'après le texte et les débats. »
 
-**N5. Version de test.** La carte 1.3 devient (D-061, point 1 ; texte de Juridique, deuxième phrase coupée en deux sur avis du Vérificateur) :
+**N5. Version de test.** *Remplacé pour la version publique par `docs/etape-6/sortie/juridique.md`, 1.1 (D-075).* La carte 1.3 devient (D-061, point 1 ; texte de Juridique, deuxième phrase coupée en deux sur avis du Vérificateur) :
 « Avant ta première réponse » / « Tes réponses révèlent tes opinions politiques. Elles servent au jeu : le lendemain, ton cercle essaie de deviner qui a répondu quoi. À 18h, il découvre lesquelles étaient de toi. Ton portrait se dessine. » / « Seul ton cercle les voit, et tes trois premières vont aussi aux proches que tu invites. Elles ne sont jamais vendues. Tu peux tout effacer, quand tu veux. » / « Version de test, tenue par [Prénom Nom]. Tout peut être effacé à la fin. » / boutons « J'ai 15 ans ou plus, j'accepte » · « Non merci » / « Qui, durée, droits »
 Après « Non merci » : « D'accord, rien n'a été gardé. Tu peux revenir par ce lien pendant 7 jours. » Rien n'est enregistré, et le lien n'est pas consommé.
 
-**N6. « Qui, durée, droits »** (texte de Juridique, D-061 ; mis à jour le 16 octobre 2026 d'après la relecture du schéma par Juridique, D-062 à D-066, et son avis du 15 octobre sur TestFlight, `docs/etape-6/testflight-juridique.md` ; corrigé le même jour d'après la relecture de Cohérence ; entre crochets, ce qui manque ou reste à vérifier ; relu par le Vérificateur le 16 octobre 2026 : fond complet, **forme à faire par UX à l'étape 2**, à ne pas montrer tel quel à un joueur)
+**N6. « Qui, durée, droits »** (texte de Juridique, D-061 ; mis à jour le 16 octobre 2026 d'après la relecture du schéma par Juridique, D-062 à D-066, et son avis du 15 octobre sur TestFlight, `docs/etape-6/testflight-juridique.md` ; corrigé le même jour d'après la relecture de Cohérence ; entre crochets, ce qui manque ou reste à vérifier ; relu par le Vérificateur le 16 octobre 2026 : fond complet, **forme à faire par UX à l'étape 2**, à ne pas montrer tel quel à un joueur) *Remplacé pour la version publique par `jeu/public/textes/reglages.js`, `REGLAGES.n6` (D-075).*
 - **En bref** (proposé par le Vérificateur ; mots : UX). « Tes réponses révèlent tes opinions politiques. Seul ton cercle les voit, selon les règles du jeu ; personne ne les vend, aucune IA ne les reçoit. Elles sont gardées tant que ton compte existe, et au plus jusqu'à la fin du test. Tu peux tout effacer quand tu veux : Moi › Réglages › Tout effacer. Une question : [adresse]. »
 - **Qui.** « Elenchos est un jeu en test, tenu à titre personnel par [Prénom Nom]. C'est lui qui décide de ce que deviennent tes données, et qui en répond. Contact : [adresse e-mail]. »
 - **Pourquoi.** « Tes réponses révèlent tes opinions politiques. Elles servent à faire tourner le jeu, avec ton accord, donné sur la carte avant ta première réponse. Sans cet accord, tu ne peux pas jouer. Ton compte sert à te reconnaître d'un jour à l'autre : il est nécessaire pour te fournir le jeu. La sécurité du jeu et le compte des gestes (plus bas) reposent sur notre intérêt légitime : protéger le jeu et savoir s'il marche. Tu peux refuser qu'on compte tes gestes : Moi › Réglages. » (chemin et mots finaux : UX ; le réglage et sa route sont à écrire à l'étape 2, `jeu/CONTRAT.md`, 2.12 ; D-066, point 3)
