@@ -422,13 +422,15 @@ async function chargerN6(g) {
 
 /** La feuille « Qui, durée, droits » de la carte : N6 entier, avec ses blancs, comme dans les Réglages (revue de
  *  Cohérence, écart 6 ; Vérificateur, correction 4) ; une attente tant que le serveur n'a pas répondu ; sans les blancs
- *  chez l'hébergeur, la phrase de N6. @param {Gestes} g */
+ *  chez l'hébergeur, la phrase de N6. Dans ces trois états, un « Fermer » secondaire à la fin, en plus de la bande voilée
+ *  du haut : même mot que le nom qu'en lit VoiceOver (Vérificateur, delta, correction 2 ; UX, sortie-ux-mots-delta.md,
+ *  point 3). @param {Gestes} g */
 function feuilleN6(g) {
   const d = memoire.n6;
   const fermer = () => { memoire.droits = false; memoire.avisN6 = null; g.rendre(); };
   const contenu = d === null ? [h('div', { 'aria-busy': memoire.avisN6 === null ? 'true' : 'false' }), avis(memoire.avisN6)]
     : d === 'indisponible' ? [p(t(R.n6.indisponible))] : texteDeN6(d, 3);
-  return feuille([h('h2', { classe: 'ttl', tabindex: -1 }, t(E.carte.droits)), ...contenu],
+  return feuille([h('h2', { classe: 'ttl', tabindex: -1 }, t(E.carte.droits)), ...contenu, btn2(C.boutons.fermer, fermer)],
     { fermer, nomFermer: C.boutons.fermer, nom: E.carte.droits });
 }
 
@@ -439,7 +441,9 @@ function dessinerCarte(vue, g, retourAuTexte) {
   const ouvrirDroits = () => {
     memoire.droits = true;
     g.rendre();
-    if (memoire.n6 === null) void chargerN6(g).then(() => g.rendre());
+    // Pas encore lue, ou « indisponible » (429 compris) : la feuille redemande à chaque ouverture, pour que « Réessaie dans
+    // un moment » marche (Vérificateur, delta, correction 1).
+    if (memoire.n6 === null || memoire.n6 === 'indisponible') void chargerN6(g).then(() => g.rendre());
   };
   return ecran({
     nom: 'entree_carte',
@@ -496,7 +500,8 @@ function effacerMesReponses(g) {
 }
 
 /** Sa confirmation : le titre et les boutons de compte.js (mots-etape2.md, partie 18), et une phrase vraie à tout moment
- *  du défi ; puis « C'est effacé. », et « Fermer » mène à N1. @param {Vue} vue @param {Gestes} g */
+ *  du défi (celle du créateur pour un invité qui n'a pas encore répondu) ; puis « C'est effacé. », et « Fermer » mène à
+ *  N1. @param {Vue} vue @param {Gestes} g */
 function dessinerEffacerMesReponses(vue, g) {
   const occupe = vue.occupe || memoire.occupe;
   if (memoire.etape === 'efface') {
@@ -508,9 +513,14 @@ function dessinerEffacerMesReponses(vue, g) {
   }
   const parcours = vue.etat?.parcours;
   const createur = parcours !== undefined && 'mode' in parcours && parcours.mode === 'createur';
+  // Avant la première réponse, le lien n'est pas encore lié à l'invité (CONTRAT.md, 2.3) : effacé, il s'ouvre de
+  // nouveau, et « Ce lien ne servira plus. » serait faux. Le cas rare : l'accord donné, puis la carte changée avant la
+  // première réponse, refusée, et l'effacement (UX, sortie-ux-mots-delta.md, point 1).
+  const avantLaPremiereReponse = parcours !== undefined && parcours.etape === 'entree' && parcours.faits === 0;
+  const phrase = createur || avantLaPremiereReponse ? E.carte.effacerCreateur : E.carte.effacerInvite;
   return ecran({
     nom: 'entree_effacer', seul: true,
-    corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(K.effacer.titre)), p(t(createur ? E.carte.effacerCreateur : E.carte.effacerInvite)), avis(memoire.avis)],
+    corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(K.effacer.titre)), p(t(phrase)), avis(memoire.avis)],
     bas: [
       btn1(K.effacer.effacer, () => effacerMesReponses(g), { inactif: occupe }),
       btn2(K.effacer.annuler, () => { aller('refus'); g.rendre(); }, { inactif: occupe }),
@@ -620,7 +630,7 @@ function dessinerBilan(vue, g, b) {
     nom: 'entree_bilan',
     corps: [
       ...tete,
-      ...(inscrit ? [] : [rule(), label(t(B.portraitCommence)), ...b.curseurs.map((c) => curseur(c)), small(t(B.leResteDuPortrait))]),
+      ...(inscrit ? [] : [rule(), label(t(B.portraitCommence)), ...b.curseurs.map((c) => curseur(c)), small(t(B.chaqueReponse))]),
     ],
     bas: [
       btn1(inscrit ? C.boutons.continuer : B.creerCompte, () => { aller('suite'); g.rendre(); }, { inactif: vue.occupe || memoire.occupe }),

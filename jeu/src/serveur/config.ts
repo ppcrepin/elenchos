@@ -73,7 +73,7 @@ export type Config = {
   /** « [Prénom Nom] » de la carte de consentement (N5, D-061 point 1) et de « Qui, durée, droits » (N6) : RESPONSABLE,
    *  saisi par le porteur chez l'hébergeur, jamais écrit dans le dépôt (CONTRAT.md, 2.3 et 2.12). Étape 2, travail 2-2
    *  (la carte, src/serveur/accord.ts) ; le prénom et le contact de N6 viennent avec `GET /api/droits` (2-9). Absent,
-   *  il n'est pas signalé ici : seule la carte en dépend (accord.ts le dit au démarrage). */
+   *  il n'est pas signalé ici : principal.ts le nomme au démarrage, avec les deux autres blancs de N6. */
   responsable: string | null;
   /** Les deux autres blancs de « Qui, durée, droits » (N6 ; `GET /api/droits`, CONTRAT.md, 2.12), saisis par le porteur
    *  chez l'hébergeur, jamais écrits dans le dépôt (étape 2, travail 2-9) : RESPONSABLE_PRENOM, le prénom seul ;

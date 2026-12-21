@@ -7,8 +7,11 @@
 //   seule première réponse, son bilan sans le portrait ;
 // - « Qui, durée, droits » ouvre N6 entier, avec ses blancs (`GET /api/droits`), avant toute session (l'invité, le
 //   créateur de « Créer mon cercle ») comme avec une session (revue de Cohérence, écart 6 ; Vérificateur, correction 4) ;
+//   le serveur en erreur, ou muet : la phrase de N6, ou le message du réseau ; « Fermer » dans chaque état, et, rouverte,
+//   la feuille redemande (Vérificateur, delta, corrections 1 à 3) ;
 // - une nouvelle carte refusée par un joueur qui a déjà une session : il peut tout effacer sans l'accepter, N14 pour un
-//   inscrit, « Effacer mes réponses » pour un joueur provisoire (écart 7) ;
+//   inscrit, « Effacer mes réponses » pour un joueur provisoire (écart 7), avec la phrase du créateur pour un invité qui
+//   n'a pas encore répondu : son lien, pas encore lié, s'ouvrira de nouveau (UX, sortie-ux-mots-delta.md, point 1) ;
 // - les issues du lien (N12, N13, 5.14, N15) et « Un défi à la fois » ; un envoi sans réseau (N18), renvoyé une fois tout
 //   seul, le choix figé (lecture de Game design, etape2-lectures-gd.md, 2-2 lectures 9 et 15).
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
@@ -51,16 +54,17 @@ const REGLAGES: Reglages = {
 };
 
 /** Un serveur joué par le test : le défi d'un invité, d'un créateur ou d'un joueur inscrit, et ce qu'il a reçu. `session`
- *  et `accordAJour` : un joueur qui a déjà une session, devant une nouvelle carte. */
+ *  et `accordAJour` : un joueur qui a déjà une session, devant une nouvelle carte ; `faits` : les textes auxquels il a
+ *  déjà répondu. */
 function serveur(o: {
   lien: LienOuvert; mode?: ModeEntree; inscrit?: boolean; reprises?: (ReponseAffichee | null)[]; coupe?: boolean;
-  session?: Etat['session']; accordAJour?: boolean;
+  session?: Etat['session']; accordAJour?: boolean; faits?: 0 | 1 | 2;
 }) {
   const mode = o.mode ?? 'invite';
   const recus: { route: string; corps: unknown; jeton: string | null }[] = [];
   let session: Etat['session'] = o.session ?? (o.inscrit ? 'compte' : 'aucune');
   let accordAJour = o.accordAJour ?? true;
-  let faits = 0;
+  let faits: number = o.faits ?? 0;
   let coupe = o.coupe === true;
   const etat = (): Etat => ({
     session, accordAJour, revelationAOuvrir: false, annonces: [], defi: null,
@@ -116,6 +120,10 @@ const lienRecu = (jeton = JETON) => ({ adresseAuLancement: `${ADRESSE}/invitatio
 const texteFeuille = async (page: import('playwright-core').Page) =>
   (await page.locator('.feuille').innerText()).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').toLowerCase();
 
+/** Le « Fermer » secondaire de la feuille, à la fin de son texte ; la bande voilée du haut porte le même nom, hors de la
+ *  feuille. */
+const fermerLaFeuille = (page: import('playwright-core').Page) => page.locator('.feuille').getByRole('button', { name: 'Fermer', exact: true });
+
 /** « Qui, durée, droits » sur la carte : N6 entier, ses blancs remplis, ses parties sous le titre de la feuille ; plus le
  *  mot de transition d'avant (`droitsAVenir`). */
 async function verifierN6(page: import('playwright-core').Page): Promise<void> {
@@ -130,6 +138,8 @@ async function verifierN6(page: import('playwright-core').Page): Promise<void> {
   assert.ok(!n6.includes(m('L’essentiel est sur cette carte')), 'le mot de transition est tombé');
   assert.equal(await page.locator('.feuille h2').count(), 1, 'un seul titre de feuille');
   assert.ok(await page.locator('.feuille h3').count() >= 6, 'les parties de N6, sous lui');
+  assert.equal(await fermerLaFeuille(page).count(), 1, '« Fermer », à la fin de la feuille (Vérificateur, delta, correction 2)');
+  assert.equal(await page.locator('.feuille-defile > button.btn2:last-child', { hasText: 'Fermer' }).count(), 1, 'en dernier');
   assert.deepEqual(await verifierEcran(page), []);
   // Longue, la feuille couvre 85 % de l'écran : on la ferme par la bande voilée du haut, comme toute feuille.
   await page.locator('.voile').click({ position: { x: 20, y: 20 } });
@@ -198,7 +208,8 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
           assert.ok(envois.every((x) => x.jeton === PROVISOIRE));
           await verifie(page, 'entree_bilan');
           tout = await texte(page);
-          for (const mot of ['2 sur 3', 'Tu as trouvé 2 réponses de Thomas sur 3.', 'Ton portrait commence', 'Le reste de ton portrait arrive avec une mise à jour.', 'Créer mon compte']) {
+          for (const mot of ['2 sur 3', 'Tu as trouvé 2 réponses de Thomas sur 3.', 'Ton portrait commence', 'Chaque réponse les précise. Tu verras ton portrait en entier avec une mise à jour.',
+            'Créer mon compte']) {
             assert.ok(tout.includes(m(mot)), mot);
           }
           assert.equal(await page.locator('.slider').count(), 3);
@@ -234,6 +245,89 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       assert.equal(await o.page.locator('.opt[aria-pressed="true"]').count(), 0);
       assert.equal(srv.corpsDe('POST /api/accord').length, 0, 'rien n’est enregistré');
       assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  // Les deux échecs de `GET /api/droits` (Vérificateur, delta, correction 3) : la feuille garde son « Fermer » dans
+  // chaque état, et, rouverte, redemande (correction 1).
+  test('« Qui, durée, droits », le serveur en erreur : « Cette page n’est pas encore prête », « Fermer » ; rouverte, la feuille redemande', async () => {
+    const srv = serveur({ lien: OUVERT });
+    let droits = 0;
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: (d) => {
+      if (d.route !== 'GET /api/droits') return srv.repondre(d);
+      droits += 1;
+      return droits === 1 ? erreur('indisponible', 503) : enveloppe(DROITS);
+    } });
+    try {
+      await attendreEcran(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await o.page.locator('.feuille p', { hasText: 'Cette page n’est pas encore prête' }).waitFor();
+      assert.ok((await texteFeuille(o.page)).includes(m('Cette page n’est pas encore prête. Réessaie dans un moment.')));
+      assert.equal(await o.page.locator('.feuille h3').count(), 0, 'jamais un texte à moitié rempli');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.equal(await fermerLaFeuille(o.page).count(), 1);
+      await fermerLaFeuille(o.page).click();
+      await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      assert.equal(droits, 1);
+      // Rouverte, elle redemande : le serveur a ses blancs, cette fois.
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await o.page.locator('.feuille h3', { hasText: 'Pourquoi' }).waitFor();
+      assert.equal(droits, 2, 'la réouverture redemande');
+      assert.ok(!(await texteFeuille(o.page)).includes(m('pas encore prête')));
+      await fermerLaFeuille(o.page).click();
+      await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      await verifie(o.page, 'entree_carte');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('« Qui, durée, droits », sans réponse du serveur : l’attente, puis le message du réseau, « Fermer » dans les deux ; rouverte, la feuille redemande', async () => {
+    const srv = serveur({ lien: OUVERT });
+    let droits = 0;
+    let lacher = () => {};
+    const suspens = new Promise<void>((r) => { lacher = r; });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: async (d) => {
+      if (d.route !== 'GET /api/droits') return srv.repondre(d);
+      droits += 1;
+      if (droits > 1) return enveloppe(DROITS);
+      // La première demande attend, puis le serveur ne répond pas (une coupure).
+      await suspens;
+      return null;
+    } });
+    try {
+      await attendreEcran(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      // L'attente : « Fermer » y est déjà.
+      await o.page.locator('.feuille [aria-busy="true"]').waitFor({ state: 'attached' });
+      assert.equal(await fermerLaFeuille(o.page).count(), 1, '« Fermer » pendant l’attente');
+      lacher();
+      await o.page.locator('.feuille .avis-ligne', { hasText: 'Elenchos ne répond pas pour l’instant' }).waitFor();
+      assert.ok((await texteFeuille(o.page)).includes(m('Elenchos ne répond pas pour l’instant. Réessaie dans quelques minutes.')));
+      assert.equal(await o.page.locator('.feuille [aria-busy="true"]').count(), 0, 'l’attente est finie');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.equal(await fermerLaFeuille(o.page).count(), 1, '« Fermer » avec le message du réseau');
+      await fermerLaFeuille(o.page).click();
+      await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      assert.equal(droits, 1);
+      assert.ok(!(await texte(o.page)).includes(m('Elenchos ne répond pas')), 'le message part avec la feuille');
+      // Rouverte, elle redemande, et le serveur répond.
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await o.page.locator('.feuille h3', { hasText: 'Pourquoi' }).waitFor();
+      assert.equal(droits, 2, 'la réouverture redemande');
+      assert.ok(!(await texteFeuille(o.page)).includes(m('Elenchos ne répond pas')));
+      await fermerLaFeuille(o.page).click();
+      await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      await verifie(o.page, 'entree_carte');
+      // La coupure, et elle seule, est notée par le navigateur.
+      assert.deepEqual(o.erreurs.filter((e) => !e.includes('Failed to load resource: net::')), []);
     } finally {
       await o.fermer();
     }
@@ -478,9 +572,17 @@ describe('une nouvelle carte, refusée par un joueur qui a déjà une session (r
     }
   });
 
-  for (const mode of ['invite', 'createur'] as const) {
-    test(`provisoire (${mode}) : « Non merci », puis « Effacer mes réponses », avec la phrase vraie à tout moment du défi`, async () => {
-      const srv = serveur({ lien: OUVERT, mode, session: 'provisoire', accordAJour: false });
+  // La phrase vraie à ce moment du défi : « Ce lien ne servira plus. » une fois le lien lié, à la première réponse ;
+  // avant, le lien s'ouvre de nouveau après l'effacement, et l'invité lit la phrase du créateur (UX,
+  // sortie-ux-mots-delta.md, point 1 ; CONTRAT.md, 2.3).
+  const casDEffacement: [ModeEntree, 0 | 1, string][] = [
+    ['invite', 1, 'Tes réponses et tes paris sont effacés tout de suite. Ce lien ne servira plus.'],
+    ['invite', 0, 'Tes réponses sont effacées tout de suite.'],
+    ['createur', 0, 'Tes réponses sont effacées tout de suite.'],
+  ];
+  for (const [mode, faitsAvant, phrase] of casDEffacement) {
+    test(`provisoire (${mode}, ${faitsAvant === 0 ? 'avant' : 'après'} sa première réponse) : « Non merci », puis « Effacer mes réponses », avec la phrase vraie à ce moment`, async () => {
+      const srv = serveur({ lien: OUVERT, mode, session: 'provisoire', accordAJour: false, faits: faitsAvant });
       const o = await ouvrirPage({ pont: { jeton: PROVISOIRE }, api: srv.repondre });
       try {
         await verifie(o.page, 'entree_carte');
@@ -490,9 +592,9 @@ describe('une nouvelle carte, refusée par un joueur qui a déjà une session (r
         await o.page.getByRole('button', { name: 'Effacer mes réponses' }).click();
         await verifie(o.page, 'entree_effacer');
         let tout = await texte(o.page);
-        const phrase = mode === 'invite' ? 'Tes réponses et tes paris sont effacés tout de suite. Ce lien ne servira plus.' : 'Tes réponses sont effacées tout de suite.';
         assert.ok(tout.includes(m('Effacer tes réponses ?')) && tout.includes(m(phrase)), tout);
         assert.ok(!tout.includes(m('aux trois textes')), tout);
+        if (faitsAvant === 0) assert.ok(!tout.includes(m('Ce lien ne servira plus')), 'le lien, pas encore lié, s’ouvrira de nouveau');
         await o.page.getByRole('button', { name: 'Annuler' }).click();
         await verifie(o.page, 'entree_refus');
         await o.page.getByRole('button', { name: 'Effacer mes réponses' }).click();

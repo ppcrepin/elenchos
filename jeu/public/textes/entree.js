@@ -49,7 +49,9 @@ export const ENTREE = Object.freeze({
     // « Effacer mes réponses » (les mots de compte.js) ; enfin « Retour » vers la carte.
     apresRefusAvecSession: 'D’accord. Sans ton accord, tu ne peux pas répondre aux textes.',
     // La confirmation d'« Effacer mes réponses » depuis ce refus : le titre et les boutons de compte.js, mais une phrase
-    // vraie à tout moment du défi, même avant la première réponse (« aux trois textes » ne l'est qu'à la fin).
+    // vraie à tout moment du défi (« aux trois textes » ne l'est qu'à la fin). « Ce lien ne servira plus. » n'est vrai
+    // qu'une fois le lien lié à l'invité, à sa première réponse (CONTRAT.md, 2.3) : avant, il lit la phrase du créateur,
+    // car le lien s'ouvre de nouveau après l'effacement (UX, sortie-ux-mots-delta.md, point 1).
     effacerInvite: 'Tes réponses et tes paris sont effacés tout de suite. Ce lien ne servira plus.',
     effacerCreateur: 'Tes réponses sont effacées tout de suite.',
   }),
@@ -79,9 +81,10 @@ export const ENTREE = Object.freeze({
     surprises: '{pseudo} a réussi à te surprendre {fois}.',
     fois: Object.freeze({ 2: 'deux fois', 3: 'trois fois' }),
     portraitCommence: 'Ton portrait commence',
-    // Dans la 1.0, ces trois curseurs ne se revoient pas : le portrait entier arrive avec une mise à jour (D-077,
-    // point 9 ; N6, « Pourquoi »). « Chaque réponse les précise. » promettait de les voir bouger.
-    leResteDuPortrait: 'Le reste de ton portrait arrive avec une mise à jour.',
+    // Dans la 1.0, ces trois curseurs ne se revoient pas : l'écran du portrait arrive avec une mise à jour (D-077,
+    // point 9, à ratifier ; N6, « Pourquoi »). « Chaque réponse les précise. » est la phrase de la maquette 1.7 (D-014) ;
+    // la seconde phrase s'y ajoute jusqu'à cette mise à jour, puis part (avis d'UX, sortie-ux-mots-delta.md, point 2).
+    chaqueReponse: 'Chaque réponse les précise. Tu verras ton portrait en entier avec une mise à jour.',
     createur: 'Tes 3 réponses sont prêtes. Tes proches vont essayer de les deviner.',
     creerCompte: 'Créer mon compte',
   }),

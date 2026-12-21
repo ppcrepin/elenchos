@@ -92,7 +92,8 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   if (config.comptePorteur) journal.ecrire({ evenement: 'reglages', detail: 'compte porteur', manquants: ['COMPTE_PORTEUR'] });
   // Les noms de la carte et de N6 (revue de code, seconde passe, F3) : sans RESPONSABLE, la carte n'est pas servie ;
   // en ligne, sans l'un des trois blancs, `/confidentialite` répond 503 et `GET /api/droits` « indisponible ». Une
-  // seule ligne, dite avant la base, nomme chaque réglage qui manque ; jamais une valeur.
+  // ligne, dite avant la base, nomme chaque réglage qui manque (un réglage illisible est aussi nommé par la ligne
+  // d'au-dessus) ; jamais une valeur.
   const blancsDeLaCarte = [...new Set([...(responsableDeLaCarte(config) === null ? ['RESPONSABLE'] : []), ...blancsDeN6Manquants(config)])];
   if (blancsDeLaCarte.length > 0) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: blancsDeLaCarte });
 
