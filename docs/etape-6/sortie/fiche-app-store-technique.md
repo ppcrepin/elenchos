@@ -78,7 +78,7 @@ L'iPad, lui, reste coché d'office : une application pour iPhone s'installe auss
 
 | Champ | Réponse | Pourquoi, ou d'où |
 |---|---|---|
-| **Captures, iPhone 6,9 pouces** | les 4 fichiers de `docs/etape-6/sortie/captures/`, dans l'ordre de leur numéro | 1290 × 2796 pixels, PNG sans transparence. Ce format est accepté pour l'emplacement de 6,9 pouces (de mémoire). App Store Connect refuse sur-le-champ une taille qu'il n'accepte pas : vous le sauriez tout de suite. Les autres tailles d'iPhone sont tirées de celles-ci par Apple. |
+| **Captures, iPhone 6,9 pouces** | les 4 fichiers de `docs/etape-6/sortie/captures/`, dans l'ordre de leur numéro (pas le sous-dossier `ecrans/` : les mêmes écrans, sans légende) | 1290 × 2796 pixels, PNG sans transparence, légende posée sur l'image (fiche des textes, partie 2). Ce format est accepté pour l'emplacement de 6,9 pouces (de mémoire). App Store Connect refuse sur-le-champ une taille qu'il n'accepte pas : vous le sauriez tout de suite. Les autres tailles d'iPhone sont tirées de celles-ci par Apple. |
 | **Captures d'iPad** | aucune | L'application est pour iPhone seulement (`TARGETED_DEVICE_FAMILY = 1`). |
 | **Aperçus vidéo** | aucun | — |
 | **Texte promotionnel** (170 signes) | UX | — |

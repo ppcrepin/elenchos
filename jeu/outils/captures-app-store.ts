@@ -15,7 +15,11 @@
 // Format : 1290 × 2796 pixels (430 × 932 points, écran 3×), celui de l'iPhone de 6,7 pouces, qu'App Store Connect
 // accepte pour l'emplacement de 6,9 pouces ; PNG en RVB, sans couche de transparence (règle d'Apple).
 //
-// Usage (machine de l'équipe : PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers) :
+// Deux temps : les écrans bruts, pris ici, vont dans <dossier>/ecrans/ecran-<nom>.png ; puis legendes-app-store.ts pose
+// sur chacun sa légende de la fiche (docs/etape-6/sortie/fiche-app-store-textes.md, partie 2) et écrit les quatre
+// captures à envoyer à Apple, <dossier>/<nom>.png, au même format.
+//
+// Usage (machine de l'équipe : PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers), lancé dans jeu/ :
 //   node outils/captures-app-store.ts <dossier de sortie>
 // Chromium écrit des PNG en RVB, sans couche de transparence : rien à convertir ensuite (vérifié le 21 décembre 2026).
 
@@ -23,9 +27,11 @@ import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Aujourdhui, CarteADeviner, Cercle, EtapeRevelation, Etat, Revelation, Visage } from '../src/contrat.ts';
 import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande } from '../tests/navigateur/harnais.ts';
+import { composerLesCaptures, SOUS_DOSSIER_ECRANS } from './legendes-app-store.ts';
 
 const sortie = resolve(process.argv[2] ?? 'captures');
-mkdirSync(sortie, { recursive: true });
+const ecrans = join(sortie, SOUS_DOSSIER_ECRANS);
+mkdirSync(ecrans, { recursive: true });
 
 const LARGEUR = 430;
 const HAUTEUR = 932;
@@ -173,8 +179,8 @@ async function capture(nom: string, scene: Scene, geste: (page: import('playwrig
     const problemes = await verifierEcran(o.page);
     if (problemes.length > 0) process.stdout.write(`${nom} : à voir : ${problemes.join(' ; ')}\n`);
     if (o.erreurs.length > 0 || o.refusees.length > 0) throw new Error(`${nom} : ${[...o.erreurs, ...o.refusees].join(' ; ')}`);
-    await o.page.screenshot({ path: join(sortie, `${nom}.png`), fullPage: false });
-    process.stdout.write(`${nom} : faite\n`);
+    await o.page.screenshot({ path: join(ecrans, `ecran-${nom}.png`), fullPage: false });
+    process.stdout.write(`${nom} : écran pris\n`);
   } finally {
     await o.fermer();
   }
@@ -206,3 +212,4 @@ try {
 } finally {
   await fermerLesNavigateurs();
 }
+await composerLesCaptures(sortie);

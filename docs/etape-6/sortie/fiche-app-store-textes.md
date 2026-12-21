@@ -106,7 +106,7 @@ Première version d’Elenchos : crée ton cercle, invite tes proches, et rendez
 
 Les quatre captures sont faites par `jeu/outils/captures-app-store.ts` (Front-end), dans cet ordre, qui raconte une journée. Une légende tient en deux lignes posées au-dessus de l'écran : une ligne forte, puis une ligne plus petite.
 
-**Où vont les légendes.** L'équipe les compose sur les images quand elle refait les captures : chaque fichier porte sa légende en haut, au-dessus de l'écran. Rien ne se tape dans App Store Connect, qui n'a pas de champ pour une légende.
+**Où vont les légendes.** Elles sont posées sur les images (Front-end, 21 décembre 2026, `docs/etape-6/rapports/captures-legendes.md`) : chaque fichier porte sa légende en haut, au-dessus de l'écran réduit. Rien ne se tape dans App Store Connect, qui n'a pas de champ pour une légende. Sur l'image, la typographie est française : espace fine insécable avant « ? » (capture 2), apostrophe courbe. Les écrans sans légende restent à part, dans `captures/ecrans/`. Les captures se refont d'une seule commande, légendes comprises (`jeu/outils/captures-app-store.ts`) ; une légende changée dans ce tableau se recopie aussi dans `jeu/outils/legendes-app-store.ts`, qui refuse de composer tant que les deux diffèrent.
 
 | Capture | Ligne forte | Ligne plus petite |
 |---|---|---|
