@@ -2432,6 +2432,112 @@
       ],
       "erratum": null,
       "empreinte": "0eabcc39a3e4334b38e91ff7f10e7cbc236e9972ab01d5d6cc0ce9f9199664ce"
+    },
+    {
+      "id": "T29",
+      "role": "jour",
+      "rang": 20,
+      "titre": "Nationaliser ArcelorMittal France",
+      "lignes": [
+        "L'État achèterait cette filiale. Le groupe, géant de l'acier, a 15 000 salariés en France.",
+        "Prix fixé par une commission : au plus sa valeur moyenne d'octobre 2024 à septembre 2025.",
+        "Une dizaine de sites en dépendent, dont les hauts-fourneaux de Dunkerque et Fos-sur-Mer."
+      ],
+      "tension": "EP",
+      "sens": 0,
+      "commission": "commission des finances",
+      "auteur": {
+        "type": "depute",
+        "nom": "Aurélie Trouvé",
+        "feminin": true,
+        "groupe": "La France insoumise - Nouveau Front Populaire",
+        "depot": "2025-10-14"
+      },
+      "vote": {
+        "objet": "article",
+        "issue": "adopte",
+        "etape": "navette",
+        "date": "2026-06-11",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 7372
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7372",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Le propriétaire refuse d'investir pour l'avenir : il est urgent que la puissance publique reprenne la main.",
+          "depute": {
+            "nom": "Nicolas Sansu",
+            "feminin": false,
+            "groupe": "Gauche Démocrate et Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N267",
+            "date": "2026-06-11",
+            "extrait": "Si 2026 sonne comme un répit, le refus du propriétaire actionnaire, M. Mittal, de réaliser les investissements d'avenir est porteur de sang et de larmes. Il est donc d'autant plus urgent que l'État reprenne la main."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Le rachat coûterait environ 3 milliards d'euros, trois fois moins que celui d'EDF.",
+          "depute": {
+            "nom": "Philippe Brun",
+            "feminin": false,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N267",
+            "date": "2026-06-11",
+            "extrait": "La nationalisation n'aurait aucun sens et serait particulièrement coûteuse ? Selon les estimations figurant dans le rapport de nos excellents corapporteurs, elle coûterait 3 milliards d'euros, soit trois fois moins que la nationalisation d'EDF, qui en a coûté 9,7 milliards – une entreprise que nous contrôlions de part en part et que vous souhaitiez découper, avant que l'adoption par l'Assemblée nationale de la loi visant à protéger le groupe Électricité de France d'un démembrement ne vous en empêche."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "L'acier peut se relever avec les industriels, les chercheurs et les investisseurs, sans rachat public.",
+          "depute": {
+            "nom": "Emmanuel Mandon",
+            "feminin": false,
+            "groupe": "Les Démocrates",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N267",
+            "date": "2026-06-11",
+            "extrait": "Nous croyons à l'implication de l'ensemble des acteurs de la filière industrielle plutôt qu'à la seule intervention d'un État stratège. Cette mobilisation collective doit associer les centres de recherche, les centres de formation, les partenariats entre industriels et investisseurs. Bref, nous croyons à une nouvelle ambition et elle nous semble possible sans la nationalisation."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Des milliards d'euros à engager, alors que le déficit et la dette battent des records.",
+          "depute": {
+            "nom": "Matthieu Bloch",
+            "feminin": false,
+            "groupe": "Union des droites pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N267",
+            "date": "2026-06-11",
+            "extrait": "Nous parlons de plusieurs milliards d'euros potentiellement mobilisés, alors même que nos déficits et notre dette battent des records."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "0679dc4ef9c6b2cbece5a3ad0fd005922de3701991469956949939d4cd980aaf"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Contrôles automatiques (FORMAT.md, partie 7)
 
-Lot écrit : 22 textes. Table : 61 cases.
+Lot écrit : 23 textes. Table : 61 cases.
 
 ## Bloquants
 
@@ -20,10 +20,12 @@ Lot écrit : 22 textes. Table : 61 cases.
 - T18 C18 : « France » dans « Ils pourraient tenir compte des emplois,… »
 - T26 C18 : « étranger » dans « Un étranger ne pourrait être renvoyé tan… »
 - T27 C16 r2 : élision devant Hanane Mansouri (d')
-- C4 (lot écrit) : 3 d'entrée, 19 du jour, 0 de réserve ; le lot complet demande 3, au moins 56, au moins 3
-- C22 (lot écrit, 88 raisons, part égale 8.0, bornes 5.3 à 10.7) : Rassemblement National 10, Ensemble pour la République 10, La France insoumise - Nouveau Front Populaire 9, Socialistes et apparentés 9, Droite Républicaine 10, Écologiste et Social 9, Les Démocrates 6, Horizons & Indépendants 5, Libertés, Indépendants, Outre-mer et Territoires 6, Gauche Démocrate et Républicaine 7, Union des droites pour la République 7 ; hors bornes : {'Horizons & Indépendants': 5}
-- C23 (lot écrit) : fenêtre 1 tension EP : 1 sens 0, 3 sens 1
+- T29 C18 : « France » dans « Nationaliser ArcelorMittal France… »
+- T29 C18 : « France » dans « L'État achèterait cette filiale. Le grou… »
+- C4 (lot écrit) : 3 d'entrée, 20 du jour, 0 de réserve ; le lot complet demande 3, au moins 56, au moins 3
+- C22 (lot écrit, 92 raisons, part égale 8.4, bornes 5.6 à 11.2) : Rassemblement National 10, Ensemble pour la République 10, La France insoumise - Nouveau Front Populaire 9, Socialistes et apparentés 10, Droite Républicaine 10, Écologiste et Social 9, Les Démocrates 7, Horizons & Indépendants 5, Libertés, Indépendants, Outre-mer et Territoires 6, Gauche Démocrate et Républicaine 8, Union des droites pour la République 8 ; hors bornes : {'Horizons & Indépendants': 5}
 - C23 (lot écrit) : fenêtre 1 tension S : 1 sens 0, 3 sens 1
 - C23 (lot écrit) : fenêtre 1 tension SO : 3 sens 0, 1 sens 1
+- C24 (lot écrit) : tension EP : 5 textes (attendu 1 à 4)
 - C24 (lot écrit) : tension L : 0 textes (attendu 1 à 4)
-- Orateurs à deux ou trois raisons : Colette Capdevielle 2, Constance de Pélichy 2, Elsa Faucillon 2, Nicole Dubré-Chirat 2, Olivier Fayssat 2, Philippe Juvin 2, Sophie Taillé-Polian 2, Stéphane Peu 2, Sylvie Bonnet 2, Éric Michoux 2
+- Orateurs à deux ou trois raisons : Colette Capdevielle 2, Constance de Pélichy 2, Elsa Faucillon 2, Matthieu Bloch 2, Nicole Dubré-Chirat 2, Olivier Fayssat 2, Philippe Juvin 2, Sophie Taillé-Polian 2, Stéphane Peu 2, Sylvie Bonnet 2, Éric Michoux 2
