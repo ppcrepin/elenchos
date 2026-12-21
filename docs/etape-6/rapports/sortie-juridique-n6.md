@@ -221,3 +221,41 @@ Rien à changer dans « Pour vous » (l. 13) : « Elle dit que le cercle verra l
   - un joueur qui voit trois curseurs à l'entrée croit-il que son cercle les voit déjà ?
   - « dix gestes » se lit-il comme une protection, ou comme du jargon ?
   - « Elles dessinent aussi ton portrait » fait-il comprendre que ce portrait est politique ?
+
+---
+
+## Appliqué le 22 décembre
+
+*Back-end, avec UX. Rien n'est commis. Aucun fichier de `docs/essai/` ni d'un dossier `a-ne-pas-ouvrir` n'a été ouvert ; la recherche les a exclus.*
+
+**1. La carte.**
+- `jeu/src/serveur/accord.ts` : « dessineront » devient « dessinent » (la phrase est maintenant l. 35). Le commentaire des l. 8-9 est remplacé mot pour mot par celui de la partie 1 ; il tient sur trois lignes (l. 8-10).
+- `jeu/tests/socle/entree.test.ts`, l. 157 : `/Elles dessinent aussi ton portrait, que ton cercle verra\.$/`.
+- **L'empreinte** n'est écrite nulle part dans le dépôt : les tests la recalculent. `jeu/CONTRAT.md` ne cite ni la phrase ni l'empreinte (2.3 renvoie à `juridique.md`, 1.1) : rien n'y change.
+- **Restent au futur, volontairement, quatre rapports datés**, qui disent ce qui était vrai à leur date : `sortie-mots.md` (3.4), `sortie-integration-serveur.md` (partie 2), `sortie-corrections-finales-code.md` (point 1) et `sortie-coherence-finale.md` (l. 84). Les réécrire effacerait l'historique.
+
+**2. Les commentaires de 2.4.**
+- `textes/entree.js`, l. 83 : « N6, « Pourquoi » ».
+- `textes/reglages.js`, l. 138-140 (désormais l. 139-141) : « l'écran du portrait », et la phrase « L'esquisse d'entrée, dans la 1.0, est au présent (D-077, point 9). » est ajoutée.
+- Le commentaire facultatif est fait aussi (l. 15) : « 2.1 porte désormais les cinq retouches ». Le paragraphe des l. 15-20 est remis à la largeur du fichier, sans qu'aucun mot change ; il prend une ligne de plus.
+- Rien ne change à l'écran.
+
+**3. `docs/etape-6/sortie/juridique.md` : les 23 corrections de la partie 3.**
+- Un script a lu les textes « Avant » et « Après » dans ce rapport, puis les a appliqués.
+- Chaque « Avant » a été trouvé une fois exactement, à la ligne que donne ce rapport : aucune exception.
+- Correction 8 : seul « [Quand le lien existe] » est retiré ; la ligne qui reste est celle du « Après ».
+- Correction 17 : la phrase est ajoutée à la fin de l'en-tête, dans l'italique.
+- Résultat : 23 lignes changées, rien d'autre.
+
+**4. La comparaison de `REGLAGES.n6` avec 2.1** (script : `scratchpad/n6-comparaison/backend-comparer.py`, hors dépôt).
+- Le texte de l'application est lu en important le module lui-même : la ligne de l'âge est donc résolue. Seule normalisation : ’ devient '.
+- **0 écart.** Le titre et les 67 lignes de l'application, en 11 sections, sont identiques aux puces de 2.1, apostrophes mises à part. 2.1 compte 69 puces.
+- **Lignes à condition** : celle du Mac est posée dans l'application, et identique. Celles de « Quitter un cercle » et de TestFlight ne sont pas posées : elles sont ignorées.
+- **Contre-essai** : deux écarts posés exprès dans une copie (« dix joueurs », une ligne retirée). Le script a trouvé les deux.
+- Aucun texte de l'application ne paraît faux : rien à signaler.
+
+**5. Contrôles.**
+- `tsc` (serveur et interface) : OK.
+- `npm run controle` : OK.
+- `npm test`, sur la base de test : **853 tests sur 853**, 135 suites, aucun échec. Le test de la carte en fait partie.
+- Au prochain démarrage, la nouvelle empreinte range une version nouvelle de `carte_accord`.

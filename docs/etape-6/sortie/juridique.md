@@ -1,6 +1,6 @@
 # La sortie sur l'App Store : les textes juridiques et les réponses à Apple
 
-*21 décembre 2026. Juridique, avec UX pour les mots à l'écran. Ce document applique D-075 : publication en votre nom propre, sans la mise à niveau prévue avant le public. Relu par Cohérence (« compatible avec réserves », 13 écarts) et par le Vérificateur (« OK avec corrections », 14 corrections). Corrections appliquées le même jour, avec les arbitrages de l'orchestrateur ; pas de seconde relecture. Aucun fichier du code n'est modifié ici. Mis à jour le soir même d'après les relectures finales (`docs/etape-6/rapports/sortie-coherence-finale.md`, `sortie-verification-finale.md`) : les quatre choix tranchés par D-076, l'iPad et la France (D-077, points 2 et 10), la vidéo du parcours du relecteur, l'étape 1 des notes à Apple.*
+*21 décembre 2026. Juridique, avec UX pour les mots à l'écran. Ce document applique D-075 : publication en votre nom propre, sans la mise à niveau prévue avant le public. Relu par Cohérence (« compatible avec réserves », 13 écarts) et par le Vérificateur (« OK avec corrections », 14 corrections). Corrections appliquées le même jour, avec les arbitrages de l'orchestrateur ; pas de seconde relecture. Aucun fichier du code n'est modifié ici. Mis à jour le soir même d'après les relectures finales (`docs/etape-6/rapports/sortie-coherence-finale.md`, `sortie-verification-finale.md`) : les quatre choix tranchés par D-076, l'iPad et la France (D-077, points 2 et 10), la vidéo du parcours du relecteur, l'étape 1 des notes à Apple. Mis à jour une seconde fois le soir même d'après `rapports/sortie-juridique-n6.md` : la carte (« dessinent ») et la partie 2.1, alignée mot pour mot sur l'application.*
 
 *Juridique n'est pas avocat. Ce document rend la publication aussi sûre et honnête que possible, sans frais. Il ne remplace pas la relecture d'avocat que D-044 prévoyait et que D-075 reporte.*
 
@@ -55,7 +55,7 @@ Le détail est dans la partie 4. Les noms des menus sont donnés de mémoire et 
 Légifrance, la CNIL et les sites d'avocats sont hors du réseau de cette session : aucun texte de loi n'a pu être lu à la source.
 
 **En bref, pour l'équipe.**
-- La carte et « Qui, durée, droits » sont écrites pour le jeu entier, mises à jour des deux premières semaines comprises. Ce qui n'est pas encore dans la première version y est au futur : le portrait, les tempéraments, le Pas de Côté et les totaux tirés des réponses. La carte n'aura donc pas à changer une seconde fois, ce qui ferait redonner leur accord à tous les joueurs.
+- La carte et « Qui, durée, droits » sont écrites pour le jeu entier, mises à jour des deux premières semaines comprises. Ce qui n'est pas encore dans la première version y est au futur : l'écran du portrait et ce que le cercle en verra, les tempéraments, le Pas de Côté et les totaux tirés des réponses. L'esquisse du portrait à l'entrée est dans la 1.0 : elle est au présent (D-077, point 9). La carte n'aura donc pas à changer une seconde fois, ce qui ferait redonner leur accord à tous les joueurs.
 - Trois promesses demandent du code pour rester vraies (partie 2.3) : l'effacement après 12 mois sans ouverture, le ménage du journal des effacements, et l'écran qui annonce un arrêt un mois avant. Il faut aussi un petit lien « Signaler un problème ».
 - Côté Apple, la règle 5.1.1 (ix) reste le premier risque de refus, mais ce n'est pas le seul : le classement est dans « Limites ». La règle d'âge d'Apple conduit, par prudence, à afficher 16+, puisque le jeu garde « 15 ans et plus » (D-076, point 1). Sur l'iPad, le jeu s'ouvre maintenant en mode iPhone (D-077, point 2, à ratifier). Il reste à l'essayer sur un vrai iPad avant l'envoi.
 
@@ -69,7 +69,7 @@ Elle remplace la carte de test de D-061, comme D-075 le prévoit.
 
 > **Avant ta première réponse**
 >
-> Tes réponses révèlent tes opinions politiques. Elles servent au jeu : le lendemain, ton cercle essaie de deviner qui a répondu quoi. À 18h, il découvre lesquelles étaient de toi. Elles dessineront aussi ton portrait, que ton cercle verra.
+> Tes réponses révèlent tes opinions politiques. Elles servent au jeu : le lendemain, ton cercle essaie de deviner qui a répondu quoi. À 18h, il découvre lesquelles étaient de toi. Elles dessinent aussi ton portrait, que ton cercle verra.
 >
 > Seul ton cercle les voit, et tes trois premières vont aussi aux proches que tu invites. Hors de ton cercle, elles ne serviront qu'à des totaux sans nom. Elles ne sont jamais vendues, ni confiées à une IA. Tu peux tout effacer, quand tu veux.
 >
@@ -79,22 +79,22 @@ Elle remplace la carte de test de D-061, comme D-075 le prévoit.
 
 - **Le bouton** : « J'ai 15 ans ou plus, j'accepte » (D-076, point 1).
 - **Le blanc `{responsable}`** est rempli par le réglage RESPONSABLE (prénom et nom), saisi chez l'hébergeur. Le nom n'est jamais écrit dans le dépôt (`jeu/src/serveur/accord.ts`).
-- **Longueur** (paragraphes seuls, sans le titre ni le bouton, `{responsable}` compté pour un mot) : 91 mots, contre 74 pour la carte de test. La version relue en comptait 89 : le passage au futur n'ajoute aucun mot, la phrase des totaux, reformulée, en prend deux.
+- **Longueur** (paragraphes seuls, sans le titre ni le bouton, `{responsable}` compté pour un mot) : 91 mots, contre 74 pour la carte de test. La version relue en comptait 89 : la phrase des totaux, reformulée, en prend deux ; les temps des verbes n'en changent aucun.
 
 **Ce qui change, en quatre points.**
 1. La dernière ligne : « Version de test… Tout peut être effacé à la fin » devient le nom de qui publie le jeu (D-075).
-2. « Ton portrait se dessine » devient « Elles dessineront aussi ton portrait, que ton cercle verra ».
+2. « Ton portrait se dessine » devient « Elles dessinent aussi ton portrait, que ton cercle verra ».
 3. Ajout : « Hors de ton cercle, elles ne serviront qu'à des totaux sans nom ».
 4. Ajout : « ni confiées à une IA ».
 
 **Pourquoi ces changements.**
-- **Le portrait** : un accord explicite (RGPD, art. 9.2.a) n'est éclairé que si l'on sait qui verra les données. Or le portrait est un profil politique montré à des proches, et « Ton portrait se dessine » ne le disait pas. Le futur est juste : le portrait arrive par une mise à jour (D-075). Il le reste une fois le portrait arrivé, puisqu'une réponse donnée aujourd'hui le dessinera.
+- **Le portrait** : un accord explicite (RGPD, art. 9.2.a) n'est éclairé que si l'on sait qui verra les données. Or le portrait est un profil politique montré à des proches, et « Ton portrait se dessine » ne le disait pas. « Dessinent » est au présent : dès l'entrée, les réponses esquissent trois curseurs, et le portrait entier est déjà calculé (D-077, point 9). « Verra » est au futur : dans la 1.0, le cercle ne voit aucun portrait, l'écran arrive avec une mise à jour (D-075). Le futur reste juste ensuite, puisqu'une réponse n'est vue par le cercle qu'après sa révélation. La carte n'aura pas à changer.
 - **Les totaux sans nom** : la part de « aucune » (D-027) et les trois comptes de mi-bêta (D-052, point 2) seront tirés des réponses. Ils ne sont pas encore calculés (D-066, point 2 ; D-075). L'accord doit pourtant les couvrir dès maintenant. Sinon, le jour où on les allume, il faudrait une nouvelle carte, et l'accord de tous à redonner. Le futur dit qu'ils n'existent pas encore.
 - **« ni confiées à une IA »** : c'est la garantie de D-043 (point 3) et de D-057 (point 5). Elle rassure là où l'inquiétude naît, puisque le jeu dit plus loin que ses textes sont rédigés avec une IA.
 
 **Les deux mots qui manquaient** (`jeu/public/textes/entree.js`) sont déjà posés par UX dans le travail en cours, non commité au 21 décembre.
 - `apresRefusAvecSession` : « D'accord. Sans ton accord, tu ne peux pas répondre aux textes. » C'est une version courte de la proposition de Juridique ; elle convient.
-- `droitsAVenir` : un mot de transition qui renvoie au texte entier.
+- `droitsAVenir` : retiré. Le lien « Qui, durée, droits » de la carte ouvre N6 entier dans une feuille, sans session (`GET /api/droits` ; sortie-corrections-finales-code.md, tâche 3).
 
 ### 1.2 Où vit l'ancien texte (rien n'est modifié ici)
 
@@ -113,11 +113,11 @@ Elle remplace la carte de test de D-061, comme D-075 le prévoit.
 
 ### 2.1 Le texte, prêt à poser
 
-Mis à jour le 21 décembre 2026 d'après sortie-juridique-confirmations.md.
+Mis à jour le 21 décembre 2026 d'après sortie-juridique-confirmations.md, puis le soir d'après sortie-corrections-finales-code.md et sortie-juridique-n6.md : l'esquisse du portrait (D-077, point 9), « dix gestes », le nom exact du réglage des gestes, et trois retouches d'UX reportées.
 
 Il garde la forme que lit le serveur : un titre, trois lignes « En bref », puis des sections faites d'un titre et de lignes (`REGLAGES.n6`, `jeu/public/textes/reglages.js`). Le même texte est publié à `/confidentialite` (travail 2-10). Les blancs restent les trois réglages déjà prévus : `{responsable}` (prénom et nom), `{prenom}` et `{contact}`. Une ligne entre crochets ne se pose que si sa condition est remplie.
 
-UX a déjà posé la première version de ce texte dans le travail en cours, avec ses retouches de clarté et de genre. Ce qui suit est la version corrigée : UX y reporte les écarts.
+Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX comprises. Seules diffèrent les apostrophes (droites ici, typographiques dans l'application) et les lignes entre crochets, posées seulement quand leur condition est remplie.
 
 **Titre** : Qui, durée, droits
 
@@ -135,9 +135,9 @@ UX a déjà posé la première version de ce texte dans le travail en cours, ave
 **Pourquoi**
 - Tes données ne servent qu'à ce qui suit, et à rien d'autre.
 - Faire tourner le jeu. Pour tes réponses, c'est avec ton accord, donné sur la carte avant ta première réponse : sans cet accord, tu ne peux pas jouer. Ton compte, lui, est nécessaire pour te fournir le jeu.
-- Protéger le jeu, et compter des gestes pour savoir s'il marche. Ces deux usages reposent sur notre intérêt légitime, c'est-à-dire un besoin raisonnable du jeu qui ne passe pas avant tes droits. Tu peux refuser qu'on compte tes gestes : Moi › Réglages › Compter mes gestes.
+- Protéger le jeu, et compter des gestes pour savoir s'il marche. Ces deux usages reposent sur notre intérêt légitime, c'est-à-dire un besoin raisonnable du jeu qui ne passe pas avant tes droits. Tu peux refuser qu'on compte tes gestes : Moi › Réglages › Compter mes gestes dans les totaux.
 - Plus tard, quand les joueurs seront assez nombreux, deux sortes de totaux sans nom seront tirées des réponses, couvertes par ton accord. D'abord la part de « aucune de ces raisons » sur chaque texte, pour repérer un texte mal écrit. Ensuite, sur tous les joueurs à la fois, combien ont une position nette sur au moins une des huit tensions du portrait, un tempérament ou un Pas de Côté, pour régler les seuils du jeu. Ces totaux ne sont pas encore calculés.
-- Avec la mise à jour qui l'apporte, ton portrait sera calculé par le jeu à partir de tes réponses. Il ne servira qu'au jeu : aucune décision ne sera prise à ton sujet à partir de lui.
+- Dès ton entrée, le jeu esquisse trois curseurs de ton portrait ; le reste arrive à l'écran avec une mise à jour. Ton portrait est calculé par le jeu à partir de tes réponses. Il ne sert qu'au jeu : aucune décision n'est prise à ton sujet à partir de lui.
 - Rien d'autre : tes données ne sont ni vendues, ni louées, ni utilisées pour de la publicité ou pour une autre activité. Elenchos n'a pas de publicité.
 
 **Ce qui est gardé**
@@ -154,7 +154,7 @@ UX a déjà posé la première version de ce texte dans le travail en cours, ave
 
 **Qui voit quoi**
 - Le lendemain de ta réponse, des proches de ton cercle la voient sur une carte, sans ton nom, et essaient de deviner qu'elle est de toi. À 18h, ils découvrent si c'était toi.
-- Si un proche te désigne alors que vous aviez donné exactement la même réponse, il l'apprend aussi.
+- Si un proche te désigne sur une carte qui n'est pas la tienne, mais qui porte exactement ta réponse, la révélation lui dit que tu avais répondu la même chose.
 - À 18h, ton cercle voit aussi la répartition des réponses du cercle sur le texte, c'est-à-dire combien ont choisi chaque position, sans les noms. Dans un petit cercle, elle peut laisser deviner qui a dit quoi, ou qui n'a pas répondu.
 - Ton cercle voit si tu as déjà joué dans la journée, et les titres du dimanche.
 - Avec une prochaine mise à jour, ton cercle verra aussi ton portrait : où tu te situes sur huit grandes tensions, par exemple entre sécurité et liberté, d'après tes réponses déjà révélées. Il verra aussi tes tempéraments, par exemple « souvent neutre » ou « souvent à contre-courant du cercle ». Et si une de tes réponses va nettement contre ton penchant habituel, il verra l'annonce d'un « Pas de Côté » sur ce texte.
@@ -168,9 +168,9 @@ UX a déjà posé la première version de ce texte dans le travail en cours, ave
 **Ce qu'on compte**
 - Des gestes, en totaux : combien ont fini leur entrée, combien ont joué avant 18h, si le message de 18h est arrivé, si les devinettes sont plus justes que le hasard. Jamais ce que tu réponds.
 - [Tant que le jeu ne s'ouvre pas sur Mac] Sur un Mac, où le jeu ne s'ouvre pas, l'application compte seulement qu'elle a été ouverte, sans rien garder de la personne.
-- Ces totaux ne sont jamais publiés. {prenom} les lit, et peut en montrer certains aux assistants d'IA qui l'aident à construire le jeu : sans nom ni réponse, et jamais un total qui porte sur moins de dix joueurs.
+- Ces totaux ne sont jamais publiés. {prenom} les lit, et peut en montrer certains aux assistants d'IA qui l'aident à construire le jeu : sans nom ni réponse, et jamais un total qui porte sur moins de dix gestes.
 - Les totaux tirés des réponses (voir « Pourquoi ») ne seront calculés qu'au-dessus de 30 joueurs. Ils porteront sur tous les joueurs à la fois, jamais par cercle ni par personne, et ne seront jamais publiés. {prenom} pourra en montrer aux assistants d'IA qui l'aident à régler le jeu : des totaux seulement, sans nom ni réponse.
-- Si tu refuses qu'on compte tes gestes (Moi › Réglages › Compter mes gestes), ceux que tu feras ensuite n'entrent dans aucun total. Ce qui avait déjà été compté reste, sans ton nom.
+- Si tu refuses qu'on compte tes gestes (Moi › Réglages › Compter mes gestes dans les totaux), ceux que tu feras ensuite n'entrent dans aucun total. Ce qui avait déjà été compté reste, sans ton nom.
 
 **Combien de temps**
 - Tes données sont gardées tant que ton compte existe. « Tout effacer » les efface tout de suite.
@@ -185,16 +185,16 @@ UX a déjà posé la première version de ce texte dans le travail en cours, ave
 
 **Tes droits**
 - Tout effacer, quand tu veux : Moi › Réglages › Tout effacer. C'est immédiat dans le jeu, et c'est aussi la façon de retirer ton accord. Tes titres du dimanche et Le Sans-Faute restent dans l'historique du cercle, sous « un ancien membre ». Le Pas de Côté, lui, est effacé. Les copies de secours suivent (voir « Combien de temps »).
-- Si ton compte passe par Apple, « Tout effacer » retire aussi Elenchos de ton compte Apple, quand tu confirmes dans la fenêtre d'Apple. Dans les autres cas (compte Google, fenêtre d'Apple fermée, compte effacé après 12 mois), Elenchos reste dans la liste des connexions de ton compte Apple ou Google, sans aucune donnée du jeu. Tu peux l'en retirer toi-même : pour Apple, ouvre les Réglages de l'iPhone et cherche « Se connecter avec Apple » ; pour Google, myaccount.google.com, rubrique « Sécurité », puis les connexions aux applications tierces.
+- Si ton compte passe par Apple, « Tout effacer » retire aussi Elenchos de ton compte Apple, quand tu confirmes dans la fenêtre d'Apple. Elenchos reste en revanche dans la liste des connexions de ton compte Apple ou Google, sans aucune donnée du jeu, si ton compte passe par Google, si tu fermes la fenêtre d'Apple, ou si ton compte est effacé après 12 mois sans ouverture. Tu peux l'en retirer toi-même : pour Apple, ouvre les Réglages de l'iPhone et cherche « Se connecter avec Apple » ; pour Google, myaccount.google.com, rubrique « Sécurité », puis les connexions aux applications tierces.
 - Pour voir ou emporter tes données : Moi › Réglages › Emporter mes données. Tu reçois un fichier lisible, et personne d'autre n'ouvre la base pour ça.
 - Pour changer ton pseudo : Moi › Réglages › Pseudo.
-- [Quand le lien existe] Pour signaler un pseudo, un nom de cercle ou une erreur dans un texte : Moi › Réglages › Signaler un problème.
+- Pour signaler un pseudo, un nom de cercle ou une erreur dans un texte : Moi › Réglages › Signaler un problème.
 - Pour toute autre demande, par exemple qu'on limite un usage de tes données, ou qu'on en arrête un autre que le compte de tes gestes : écris à {contact}. Réponse sous un mois. Comme le jeu ne garde pas ton adresse, on pourra te demander de montrer que le compte est bien le tien.
 - Si ça ne va pas, tu peux te plaindre à la CNIL, l'autorité française de protection des données (cnil.fr).
 
 **Où, et chez qui**
 - Le jeu et tes données sont chez un hébergeur français, Scalingo, sur des serveurs en France. Il ne traite tes données que pour Elenchos, sur nos instructions, selon un contrat qui l'y oblige (RGPD, article 28). Il garde, de son côté, une trace technique des connexions pendant un an : probablement l'adresse internet et l'heure, car il ne décrit pas ce qu'elle contient. Ni toi ni nous ne pouvons l'effacer. Elle ne contient aucune de tes réponses.
-- Elenchos s'installe depuis l'App Store. Comme pour toute application, Apple sait que tu l'as téléchargée. Il donne à {prenom} des chiffres d'ensemble, sans nom. Il y a le nombre de téléchargements, et, pour les seules personnes qui ont accepté dans les réglages de leur iPhone de partager leurs données d'analyse avec les développeurs, l'utilisation et les plantages.
+- Elenchos s'installe depuis l'App Store. Comme pour toute application, Apple sait que tu l'as téléchargée. Il donne à {prenom} des chiffres d'ensemble, sans nom : le nombre de téléchargements et, pour les seules personnes qui ont accepté dans les réglages de leur iPhone de partager leurs données d'analyse avec les développeurs, l'utilisation et les plantages.
 - Le message de 18h passe par Apple, sans tes réponses. L'annonce de ton arrivée, faite à la personne qui t'invite, cite ton pseudo, jamais ton score ; Apple peut la lire.
 - Pour te connecter, une fenêtre d'Apple ou de Google s'ouvre : c'est elle qui te demande ton mot de passe, jamais Elenchos. Elle ne nous donne qu'un identifiant, jamais ton adresse e-mail ni ton nom. Apple ou Google savent alors que tu as un compte Elenchos et quand tu t'y connectes, jamais ce que tu réponds.
 - Ces deux sociétés sont américaines. Ce passage hors d'Europe repose sur la décision de la Commission européenne du 10 juillet 2023, qui reconnaît le cadre de protection des données entre l'Union européenne et les États-Unis.
@@ -220,7 +220,7 @@ UX a déjà posé la première version de ce texte dans le travail en cours, ave
 
 **Les deux marques de N6.**
 - `n6.indisponible` : « Cette page n'est pas encore prête. Réessaie dans un moment. » (déjà posé par UX).
-- `n6.miseEnFormeUX` : le texte ci-dessus est la mise en forme. L'orchestrateur retire la marque une fois les écarts reportés.
+- `n6.miseEnFormeUX` : marque levée le 21 décembre 2026 (« Faite le 21 décembre 2026, relue par Cohérence et le Vérificateur. »). La clé reste : le serveur exige un texte (`jeu/src/serveur/pages.ts`).
 
 ### 2.2 Ce qui change par rapport au texte de test, et pourquoi
 
@@ -233,7 +233,7 @@ UX a déjà posé la première version de ce texte dans le travail en cours, ave
 | Changement du texte | — | accord redemandé si l'usage des réponses change | Tenu par le code : une nouvelle carte crée une nouvelle version et redemande l'accord (P-34). Aucun mécanisme n'annonce dans le jeu les autres changements : on ne le promet donc pas. |
 | Engagement « ni vente, ni exploitation, ni publicité » | « Ni vente, ni publicité. » | liste fermée des usages, et « rien d'autre » | D-042, point 2 : liste fermée dans la politique de confidentialité. C'est ce qui rend l'engagement opposable. |
 | Totaux tirés des réponses | absents (non calculés pendant le test) | annoncés au futur, « pas encore calculés » ; peuvent être montrés aux assistants d'IA, en totaux | D-052 (points 2 et 3) : à dire dès le premier joueur pour qui ils seront calculés. D-075 les garde éteints tant que les joueurs sont peu nombreux. |
-| Portrait, tempéraments, Pas de Côté | au présent | au futur | Ils arrivent par mises à jour (D-075). Un joueur de la première semaine ne doit pas lire une promesse qu'il ne voit pas à l'écran. |
+| Portrait, tempéraments, Pas de Côté | au présent | l'esquisse d'entrée au présent ; le reste du portrait à l'écran, ce que le cercle en verra, les tempéraments et le Pas de Côté au futur | L'esquisse est dans la 1.0 (D-077, point 9) ; le reste arrive par mises à jour (D-075). Un joueur de la première semaine ne doit pas lire une promesse qu'il ne voit pas à l'écran. |
 | Profilage | absent | une ligne : aucune décision prise à partir du portrait | RGPD, art. 13 et 22 : le portrait est un profilage, sans effet juridique. Le dire coûte une ligne. |
 | TestFlight | canal unique, compteurs par testeur | l'App Store, chiffres d'ensemble ; TestFlight en ligne conditionnelle | D-075 : TestFlight n'est plus l'unique canal. |
 | iPad | refusé | joue en mode iPhone ; seul le Mac est compté | Changement du code du 21 décembre (`jeu/public/ecran.js`, `app.js`). |
@@ -265,7 +265,7 @@ Rien de ceci n'est fait ici. C'est à confier à Back-end et Front-end, par ordr
 ### 2.4 Les autres mots qui disent encore « test »
 
 Les mots à l'écran qui parlent de test ou de TestFlight sont une cause de refus possible (règle 2.2 d'Apple, de mémoire).
-- Le Vérificateur comptait 26 marques `A_ECRIRE` sur le dernier commit. Dans le travail en cours d'UX (non commité), il n'en reste qu'une dans les textes de l'application : `n6.miseEnFormeUX`, à retirer après report des écarts de 2.1.
+- Le Vérificateur comptait 26 marques `A_ECRIRE` sur le dernier commit. Il n'en reste plus aucune dans `jeu/public/` : `n6.miseEnFormeUX` est levée (sortie-corrections-finales-code.md, tâche 8).
 - La fabrication pour Apple refuse de partir tant qu'il en reste une.
 
 **Déjà repris par UX dans le travail en cours**, à vérifier au commit :
@@ -501,7 +501,7 @@ Hors classement, parce qu'ils ne sont pas juridiques au sens strict :
 ## Décisions antérieures touchées
 
 **Remplacées ou modifiées**
-- **D-061, point 1 (texte de la carte)** : remplacé pour le public, comme D-075 le prévoit. Trois ajouts touchent la lettre du texte validé : le portrait reformulé (au futur), les totaux sans nom, et « ni confiées à une IA ».
+- **D-061, point 1 (texte de la carte)** : remplacé pour le public, comme D-075 le prévoit. Trois ajouts touchent la lettre du texte validé : le portrait reformulé (« dessinent » au présent, « que ton cercle verra » au futur), les totaux sans nom, et « ni confiées à une IA ».
 - **D-061, point 2 (tout effacé à la fin du test)** : remplacé par des durées réelles, comme D-075 le prévoit.
 - **D-057, point 5** : la phrase « version de test, tout peut être effacé à la fin » disparaît, comme D-075 le prévoit. « Aucun outil de mesure extérieur » reste vrai dans l'application. Les chiffres d'ensemble qu'Apple donne de l'App Store viennent d'Apple, pas d'un outil ajouté au jeu.
 - **D-045, point 1 : modifié de fait par D-077, point 7 (à ratifier).** Les 12 mois tiennent ; l'e-mail 30 jours avant tombe, parce qu'aucune adresse n'est gardée (P-30). Un autre moyen de prévenir est à trouver avant décembre 2027. L'effacement à 12 mois est à construire avant la première échéance (vers le 22 décembre 2027).
@@ -526,7 +526,7 @@ Hors classement, parce qu'ils ne sont pas juridiques au sens strict :
 
 **Décidées ou arbitrées depuis ce document**
 - **D-076** (décidé) : les quatre choix de « Pour vous » sont tranchés : 15 ans et plus, note 16+ ; lancement discret jusqu'au 2 mai 2027 ; « not a trader » ; adresse personnelle.
-- **D-077** (arbitré par l'équipe, à ratifier) : ce document en applique les points 1 (« Créer mon cercle »), 2 (l'iPad), 5 (les totaux tirés des réponses), 6 (les notes à Apple), 7 (les trois engagements), 8 (le limiteur) et 10 (la France seulement).
+- **D-077** (arbitré par l'équipe, à ratifier) : ce document en applique les points 1 (« Créer mon cercle »), 2 (l'iPad), 5 (les totaux tirés des réponses), 6 (les notes à Apple), 7 (les trois engagements), 8 (le limiteur), 9 (l'esquisse du portrait : la carte et N6, « Pourquoi ») et 10 (la France seulement).
 
 **Engagements nouveaux, sans décision antérieure** (à valider avec ce document) :
 - le préavis d'un mois avant un arrêt ;
@@ -573,7 +573,7 @@ Hors classement, parce qu'ils ne sont pas juridiques au sens strict :
 
 **À tester avec de vraies personnes**
 - La nouvelle carte : la lisent-ils ? Comprennent-ils que le cercle verra leur portrait ?
-- Le futur : un joueur de la première semaine comprend-il que le portrait viendra plus tard ?
+- L'esquisse : un joueur qui voit trois curseurs dès son entrée comprend-il que son cercle ne les voit pas encore, et que le reste viendra plus tard ?
 - « Qui, durée, droits » : est-elle ouverte ? Rassure-t-elle ou inquiète-t-elle ?
 - Avec 15 ans : les adolescents dans un cercle familial.
 - Les captures de la révélation qui sortent d'un cercle, malgré la ligne qui demande de les garder.

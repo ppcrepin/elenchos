@@ -80,7 +80,7 @@ export const ENTREE = Object.freeze({
     fois: Object.freeze({ 2: 'deux fois', 3: 'trois fois' }),
     portraitCommence: 'Ton portrait commence',
     // Dans la 1.0, ces trois curseurs ne se revoient pas : le portrait entier arrive avec une mise à jour (D-077,
-    // point 9 ; N6, « Ce qu'on compte »). « Chaque réponse les précise. » promettait de les voir bouger.
+    // point 9 ; N6, « Pourquoi »). « Chaque réponse les précise. » promettait de les voir bouger.
     leResteDuPortrait: 'Le reste de ton portrait arrive avec une mise à jour.',
     createur: 'Tes 3 réponses sont prêtes. Tes proches vont essayer de les deviner.',
     creerCompte: 'Créer mon compte',

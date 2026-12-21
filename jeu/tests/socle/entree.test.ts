@@ -154,7 +154,7 @@ describe('le lien, la carte, le défi (2-2)', () => {
     assert.equal(c.titre, 'Avant ta première réponse');
     assert.equal(c.paragraphes.length, 3);
     assert.match(c.paragraphes[0], /^Tes réponses révèlent tes opinions politiques\. Elles servent au jeu\u00a0: le lendemain/);
-    assert.match(c.paragraphes[0], /Elles dessineront aussi ton portrait, que ton cercle verra\.$/);
+    assert.match(c.paragraphes[0], /Elles dessinent aussi ton portrait, que ton cercle verra\.$/);
     assert.equal(c.paragraphes[1], 'Seul ton cercle les voit, et tes trois premières vont aussi aux proches que tu invites. Hors de ton cercle, elles ne serviront qu’à des totaux sans nom. Elles ne sont jamais vendues, ni confiées à une IA. Tu peux tout effacer, quand tu veux.');
     assert.equal(c.paragraphes[2], `Elenchos est publié à titre personnel par ${RESPONSABLE}.`);
     assert.ok(!/\btest/i.test(c.paragraphes.join(' ').split(RESPONSABLE).join('')), 'plus aucun mot du test');

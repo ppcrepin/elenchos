@@ -12,11 +12,12 @@
 //   partie 2.1, mise à jour d'après docs/etape-6/rapports/sortie-juridique-confirmations.md), reportée telle quelle,
 //   avec cinq retouches d'UX (liste : docs/etape-6/rapports/sortie-integration-application.md, partie 2). Trois sont de
 //   clarté ou de genre et n'en changent pas le sens ; deux touchent un fait (« Pourquoi », 4e ligne ; « Qui voit quoi »,
-//   6e ligne) : Juridique les a confirmées en les corrigeant, et 2.1 porte désormais leur version. Les lignes à condition
-//   de Juridique : « Quitter un cercle » et TestFlight ne sont pas posées (sans objet dans la version 1.0 ; celle de
-//   TestFlight est à poser avant d'inviter quiconque dans TestFlight) ; celle du Mac l'est (le jeu ne s'ouvre pas sur
-//   Mac) ; « Signaler un problème » l'est (le lien est dans les Réglages) ; l'âge suit le réglage de textes/age.js
-//   (15 ans, D-076, point 1). Le même texte est publié à `/confidentialite` (travail 2-10, qui l'importe d'ici) ;
+//   6e ligne) : Juridique les a confirmées en les corrigeant, et 2.1 porte désormais les cinq retouches. Les lignes à
+//   condition de Juridique : « Quitter un cercle » et TestFlight ne sont pas posées (sans objet dans la version 1.0 ;
+//   celle de TestFlight est à poser avant d'inviter quiconque dans TestFlight) ; celle du Mac l'est (le jeu ne
+//   s'ouvre pas sur Mac) ; « Signaler un problème » l'est (le lien est dans les Réglages) ; l'âge suit le réglage de
+//   textes/age.js (15 ans, D-076, point 1). Le même texte est publié à `/confidentialite` (travail 2-10, qui
+//   l'importe d'ici) ;
 // - « Signaler un problème » : sortie/juridique.md, 2.3, point 5 (un e-mail vers le contact de N6, l'objet seul
 //   rempli), mots d'UX (21 décembre 2026).
 // Retiré : `quitter` (« Quitter un cercle » vient avec l'étape 3, et ses mots avec lui).
@@ -135,9 +136,9 @@ export const REGLAGES = Object.freeze({
 
   /**
    * N6, « Qui, durée, droits », version publique (sortie/juridique.md, 2.1, corrigée après relecture) : {responsable},
-   * {prenom} et {contact} sont les blancs de `GET /api/droits`. Ce qui n'est pas encore dans la 1.0 (le portrait, les
-   * tempéraments, le Pas de Côté, Le Sans-Faute, les totaux tirés des réponses, le code par e-mail) est au futur, comme
-   * Juridique l'a écrit.
+   * {prenom} et {contact} sont les blancs de `GET /api/droits`. Ce qui n'est pas encore dans la 1.0 (l'écran du
+   * portrait, les tempéraments, le Pas de Côté, Le Sans-Faute, les totaux tirés des réponses, le code par e-mail) est au
+   * futur, comme Juridique l'a écrit. L'esquisse d'entrée, dans la 1.0, est au présent (D-077, point 9).
    * Les deux phrases de la voie e-mail (Scaleway, la demande de code gardée 24 heures) ne sont pas ici : rien ne passe
    * par Scaleway tant que la voie est éteinte. Elles s'ajoutent quand elle s'allume.
    */
