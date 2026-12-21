@@ -1,0 +1,2 @@
+- 9157D2 : défavorable à l'abrogation ; valeur hésitante entre solidarité (pension garantie pour tous) et aucune des deux (raison de financement) ; retenu solidarité.
+- 35FD0C : raison de procédure (légitimité du vote), valeur aucune des deux.

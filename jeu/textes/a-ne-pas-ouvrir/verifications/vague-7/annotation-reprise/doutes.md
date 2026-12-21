@@ -1,0 +1,2 @@
+- A72E30 : le titre est « Supprimer le renouvellement automatique » ; la raison dénonce la suspicion envers les titulaires, donc défend le renouvellement automatique : défavorable au texte. Valeur : ouverture.
+- 094C48 : « renoncer à vérifier n'est pas réparer » défend le contrôle, donc favorable à la suppression du renouvellement automatique. Raison pratique : aucune des deux.
