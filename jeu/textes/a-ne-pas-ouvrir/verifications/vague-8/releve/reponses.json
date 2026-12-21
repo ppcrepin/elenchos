@@ -1,0 +1,10 @@
+{
+  "7372": {"objet": "article", "issue": "adopte", "etape": "navette", "date": "2026-06-11", "suite": null,
+    "auteur": {"type": "depute", "nom": "Aurélie Trouvé", "groupe": "La France insoumise - Nouveau Front Populaire", "depot": "2025-10-14"},
+    "commission": "Commission des finances, de l'économie générale et du contrôle budgétaire",
+    "orateurs": {
+      "Emmanuel Mandon": {"vote": "contre", "groupe": "Les Démocrates"},
+      "Matthieu Bloch": {"vote": "contre", "groupe": "Union des droites pour la République"},
+      "Nicolas Sansu": {"vote": "pour", "groupe": "Gauche Démocrate et Républicaine"},
+      "Philippe Brun": {"vote": "pour", "groupe": "Socialistes et apparentés"}}}
+}
