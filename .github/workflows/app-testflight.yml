@@ -1,13 +1,21 @@
-# Elenchos, étape 1 (coquille) : fabrique l'application, la signe automatiquement avec la clé d'API d'App Store Connect
-# du porteur, vérifie ce qui a été fabriqué, puis l'envoie à TestFlight (DECISIONS-TECHNIQUES.md 1.15).
+# Elenchos : fabrique l'application, la fait signer par Apple (signature « dans le nuage », avec la clé d'API d'App Store
+# Connect du porteur), vérifie ce qui a été fabriqué, puis l'envoie à App Store Connect, d'où elle part vers TestFlight
+# et, la même fabrication, vers la relecture de l'App Store (DECISIONS-TECHNIQUES.md 1.15 ; D-075).
 #
 # Il refuse de démarrer (tâche « garde », sur Linux, avant toute machine macOS) :
-# - hors de la branche mise-en-ligne, qui ne reçoit que des versions déjà sur main, après le feu vert écrit du porteur
-#   la veille (D-054), ou si la version n'est pas déjà sur main (vérifié par git) ;
-# - à partir de 14h, heure de Paris, et le dimanche : une heure de marge avant 15h pour le traitement d'Apple
-#   (D-043, D-054 ; DECISIONS-TECHNIQUES.md 1.15). Juste avant l'envoi, il refuse encore à partir de 15h ;
+# - hors de la branche mise-en-ligne, ou si la version n'est pas déjà sur main (vérifié par git) (D-054) ;
+# - si c'est une relance (« Re-run ») qui doit envoyer : elle garderait le numéro de fabrication déjà donné ;
 # - si `npm run controle` échoue, ou si un texte de l'interface porte encore la marque A_ECRIRE (CONTRAT.md 1.6) ;
-# - si l'adresse du serveur n'est pas fixée (jeu/ios/adresse-serveur.txt).
+# - si l'adresse du serveur n'est pas fixée (jeu/ios/adresse-serveur.txt) ;
+# - la règle des heures, quand elle s'applique : à partir de 14h, heure de Paris, et le dimanche (une heure de marge
+#   avant 15h pour le traitement d'Apple), puis de nouveau à 15h juste avant l'envoi (D-043, D-054).
+#
+# LA RÈGLE DES HEURES EST SUSPENDUE JUSQU'À LA SORTIE SUR L'APP STORE (D-075) : il n'y a pas encore de joueurs dont la
+# révélation de 18h serait à protéger. Pendant la suspension, l'« allez-y » écrit du porteur, le jour même, suffit
+# (D-075 suspend aussi le feu vert de la veille de D-054). Pour la remettre, dès la sortie : remplacer « suspendue » par
+# « appliquee » dans la ligne REGLE_DES_HEURES ci-dessous (bloc `env`), puis faire suivre ce changement par main et
+# mise-en-ligne, comme tout changement. Toute autre valeur que « suspendue » applique la règle. La même suspension vaut
+# pour l'installation chez Scalingo (outils/garde-horaires.ts) : qui remet l'une remet l'autre.
 #
 # Les secrets sont saisis par le porteur lui-même, dans l'environnement GitHub « testflight » (réservé à la branche
 # mise-en-ligne) ; ils ne sont jamais dans le dépôt, jamais affichés. Une clé écrite sur la machine est effacée à la fin.
@@ -15,21 +23,28 @@
 #   ASC_EMETTEUR_ID   identifiant de l'émetteur (Issuer ID) de cette clé
 #   ASC_CLE_P8        contenu du fichier .p8 de cette clé
 #   APPLE_ID_EQUIPE   identifiant d'équipe (Team ID) du compte développeur
-# Le journal ne dit que « juste », « ÉCART », « permis », « refusé », « réussi » ou « échoué », et les lignes d'erreur
-# de xcodebuild en cas d'échec ; les sorties complètes de xcodebuild restent sur la machine, effacée à la fin.
+# Le journal ne dit que « juste », « ÉCART », « permis », « refusé », « réussi », « échoué » ou « à voir », et les lignes
+# d'erreur de xcodebuild en cas d'échec ; les sorties complètes de xcodebuild restent sur la machine, effacée à la fin.
 #
 # Deux choix au lancement :
 # - « envoyer » : décoché (par défaut), tout est fait et vérifié, mais rien ne part chez Apple ;
-# - « signature de l'archive » : comment l'archive est signée avant que l'export la signe pour l'App Store, par les
-#   certificats gérés par Apple (« cloud signing ») :
-#     sans         l'archive n'est pas signée (aucun certificat créé) ; choix par défaut ;
-#     ponctuelle   signature locale sans certificat (« ad hoc ») ;
-#     automatique  signature de développement automatique, qui crée un certificat de développement à chaque machine.
-#   Les trois mènent au même export ; la vérification de l'IPA (droits d'Apple, adresse, numéros) dit si le résultat
-#   est bon avant tout envoi. Sans Mac, on ne peut pas savoir d'avance lequel passe : le premier passage le dira.
+# - « signature de l'archive » : comment l'archive porte ses droits (messages, connexion avec Apple, liens universels)
+#   avant que l'export la signe pour l'App Store, par les certificats gérés par Apple. L'export lit les droits dans la
+#   signature de l'archive : une archive sans signature n'en a aucun, et l'application exportée n'aurait ni le message
+#   de 18h ni la connexion avec Apple (la vérification de l'IPA l'arrêterait).
+#     droits       par défaut. L'archive est fabriquée sans signature, puis ce workflow la signe lui-même, en signature
+#                  locale sans certificat (« ad hoc », `codesign --sign -`), avec les droits de App.entitlements. Aucun
+#                  certificat, aucun profil, aucun appareil enregistré n'est demandé avant l'export.
+#     ponctuelle   la même signature locale sans certificat, faite par Xcode pendant l'archive.
+#     automatique  signature de développement automatique : elle crée un certificat de développement à chaque machine,
+#                  et demande au moins un appareil enregistré dans le compte (sinon : « Your team has no devices »).
+#   Les trois mènent au même export ; la vérification de l'IPA (droits, adresse, numéros, manifestes) dit si le résultat
+#   est bon avant tout envoi.
 #
-# Numéro de fabrication : celui de l'exécution de ce workflow (github.run_number), qui ne fait que monter. Relancer une
-# exécution (« Re-run ») garde son numéro, qu'Apple refuserait : lancer une nouvelle exécution.
+# Numéro de fabrication : celui de l'exécution de ce workflow (github.run_number), qui ne fait que monter ; Apple demande
+# un numéro plus grand à chaque envoi d'une même version (1.0). Un passage à blanc consomme un numéro sans rien envoyer :
+# les trous sont permis. Relancer une exécution (« Re-run ») garde son numéro : pour envoyer, lancer une nouvelle
+# exécution (« Run workflow »).
 # Machine : macos-26 (arm64, machine standard, gratuite pour un dépôt public), Xcode 26.6 choisi explicitement.
 # Actions figées par leur empreinte de commit, comme test-18h.yml : actions/checkout v7.0.1, actions/setup-node v7.0.0.
 name: App - TestFlight
@@ -37,22 +52,25 @@ on:
   workflow_dispatch:
     inputs:
       envoyer:
-        description: "Envoyer à TestFlight (décoché : tout fabriquer et vérifier, sans rien envoyer)"
+        description: "Envoyer à App Store Connect (décoché : tout fabriquer et vérifier, sans rien envoyer)"
         type: boolean
         default: false
       signature_archive:
         description: "Signature de l'archive (voir l'en-tête du fichier)"
         type: choice
         options:
-          - sans
+          - droits
           - ponctuelle
           - automatique
-        default: sans
+        default: droits
 permissions:
   contents: read
 concurrency:
   group: app-testflight
   cancel-in-progress: false
+env:
+  # D-075 : « suspendue » jusqu'à la sortie sur l'App Store ; « appliquee » ensuite (voir l'en-tête).
+  REGLE_DES_HEURES: suspendue
 jobs:
   garde:
     runs-on: ubuntu-24.04
@@ -61,17 +79,27 @@ jobs:
       run:
         working-directory: jeu
     steps:
-      - name: Branche, heure et jour
+      - name: Branche, relance, heure et jour
         working-directory: .
+        env:
+          ENVOYER: ${{ inputs.envoyer }}
         run: |
           if [ "$GITHUB_REF" != "refs/heads/mise-en-ligne" ]; then
-            echo "refusé : la fabrication pour TestFlight ne part que de la branche mise-en-ligne (D-054)."
+            echo "refusé : la fabrication pour Apple ne part que de la branche mise-en-ligne (D-054)."
             exit 1
+          fi
+          if [ "$ENVOYER" = "true" ] && [ "${GITHUB_RUN_ATTEMPT:-1}" != "1" ]; then
+            echo "refusé : une relance garde le numéro de fabrication $GITHUB_RUN_NUMBER ; pour envoyer, lancer une nouvelle exécution (Run workflow)."
+            exit 1
+          fi
+          if [ "$REGLE_DES_HEURES" = "suspendue" ]; then
+            echo "permis : branche mise-en-ligne ; règle des heures suspendue jusqu'à la sortie sur l'App Store (D-075)."
+            exit 0
           fi
           heure=$(TZ=Europe/Paris date +%H)
           jour=$(TZ=Europe/Paris date +%u)
           if [ "$jour" = "7" ] || [ "$((10#$heure))" -ge 14 ]; then
-            echo "refusé : pas de fabrication pour TestFlight à partir de 14h, heure de Paris, ni le dimanche (D-043, D-054)."
+            echo "refusé : pas de fabrication pour Apple à partir de 14h, heure de Paris, ni le dimanche (D-043, D-054)."
             exit 1
           fi
           echo "permis : branche mise-en-ligne, avant 14h, en semaine."
@@ -108,8 +136,12 @@ jobs:
       - name: Adresse du serveur
         run: |
           adresse=$(grep -v '^#' ios/adresse-serveur.txt | tr -d '[:space:]')
+          if [ -z "$adresse" ]; then
+            echo "refusé : l'adresse du serveur n'est pas encore écrite dans jeu/ios/adresse-serveur.txt (une ligne « https://nom.osc-fr1.scalingo.io », sous les commentaires)."
+            exit 1
+          fi
           if ! printf '%s' "$adresse" | grep -Eq '^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'; then
-            echo "refusé : l'adresse du serveur n'est pas fixée, ou mal écrite (jeu/ios/adresse-serveur.txt)."
+            echo "refusé : l'adresse du serveur est mal écrite dans jeu/ios/adresse-serveur.txt (attendu : https://hôte, sans port, sans chemin, sans « / » final)."
             exit 1
           fi
           echo "juste : adresse du serveur fixée"
@@ -143,7 +175,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund > /dev/null 2>&1 || { echo "échoué : npm ci"; exit 1; }
           npx cap sync ios > /dev/null 2>&1 || { echo "échoué : cap sync ios"; exit 1; }
-          if git diff --quiet -- ios; then echo "juste : le projet iOS du dépôt est celui que donne cap sync"; else echo "ÉCART : cap sync modifie le projet iOS du dépôt"; exit 1; fi
+          if git diff --quiet -- ios; then echo "juste : le projet iOS du dépôt est celui que donne cap sync"; else echo "ÉCART : cap sync modifie le projet iOS du dépôt"; git diff --stat -- ios; exit 1; fi
       - name: Réglages présents
         env:
           ASC_CLE_ID: ${{ secrets.ASC_CLE_ID }}
@@ -157,11 +189,15 @@ jobs:
           [ -n "$ASC_CLE_P8" ] || manque="$manque ASC_CLE_P8"
           [ -n "$APPLE_ID_EQUIPE" ] || manque="$manque APPLE_ID_EQUIPE"
           if [ -n "$manque" ]; then echo "refusé : secrets absents de l'environnement testflight :$manque"; exit 1; fi
+          # Les formes attendues, sans jamais afficher les valeurs : une erreur de copie se voit ici, pas dans l'export.
+          printf '%s' "$ASC_CLE_ID" | grep -Eq '^[A-Z0-9]{10}$' || { echo "refusé : ASC_CLE_ID n'a pas la forme d'un Key ID (10 lettres capitales ou chiffres)"; exit 1; }
+          printf '%s' "$APPLE_ID_EQUIPE" | grep -Eq '^[A-Z0-9]{10}$' || { echo "refusé : APPLE_ID_EQUIPE n'a pas la forme d'un Team ID (10 lettres capitales ou chiffres)"; exit 1; }
+          printf '%s' "$ASC_EMETTEUR_ID" | grep -Eiq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' || { echo "refusé : ASC_EMETTEUR_ID n'a pas la forme d'un Issuer ID (une suite avec quatre tirets)"; exit 1; }
           umask 077
           mkdir -p "$RUNNER_TEMP/cles"
           printf '%s\n' "$ASC_CLE_P8" > "$RUNNER_TEMP/cles/cle-asc.p8"
-          if ! grep -q "BEGIN PRIVATE KEY" "$RUNNER_TEMP/cles/cle-asc.p8"; then echo "refusé : ASC_CLE_P8 n'a pas la forme d'un fichier .p8"; exit 1; fi
-          echo "juste : quatre secrets présents"
+          if ! grep -q "BEGIN PRIVATE KEY" "$RUNNER_TEMP/cles/cle-asc.p8" || ! grep -q "END PRIVATE KEY" "$RUNNER_TEMP/cles/cle-asc.p8"; then echo "refusé : ASC_CLE_P8 n'a pas la forme d'un fichier .p8 (lignes BEGIN et END comprises)"; exit 1; fi
+          echo "juste : quatre secrets présents, de la bonne forme"
       - name: Archive
         env:
           ASC_CLE_ID: ${{ secrets.ASC_CLE_ID }}
@@ -169,22 +205,51 @@ jobs:
           APPLE_ID_EQUIPE: ${{ secrets.APPLE_ID_EQUIPE }}
         run: |
           adresse=$(grep -v '^#' ios/adresse-serveur.txt | tr -d '[:space:]')
+          hote="${adresse#https://}"
           case "$SIGNATURE" in
-            sans) signature="CODE_SIGNING_ALLOWED=NO" ;;
-            ponctuelle) signature="CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER=" ;;
+            droits) signature="CODE_SIGNING_ALLOWED=NO" ;;
+            ponctuelle) signature="CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER=" ;;
             automatique) signature="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/cles/cle-asc.p8 -authenticationKeyID $ASC_CLE_ID -authenticationKeyIssuerID $ASC_EMETTEUR_ID" ;;
             *) echo "refusé : signature inconnue"; exit 1 ;;
           esac
+          # ELENCHOS_HOTE est donné ici en plus du projet (qui le tire de l'adresse par `:file`) : fixer-adresse.sh refuse
+          # la fabrication s'ils diffèrent (rapport 2-11, la parade).
           # shellcheck disable=SC2086
           xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" -derivedDataPath "$RUNNER_TEMP/derive" \
-            DEVELOPMENT_TEAM="$APPLE_ID_EQUIPE" CURRENT_PROJECT_VERSION="$NUMERO" ELENCHOS_SERVEUR="$adresse" $signature \
+            DEVELOPMENT_TEAM="$APPLE_ID_EQUIPE" CURRENT_PROJECT_VERSION="$NUMERO" ELENCHOS_SERVEUR="$adresse" ELENCHOS_HOTE="$hote" $signature \
             > "$RUNNER_TEMP/archive.log" 2>&1 || {
               grep -E "error:|\*\* ARCHIVE FAILED" "$RUNNER_TEMP/archive.log" | head -60
               echo "échoué : archive (signature : $SIGNATURE)"
               exit 1
             }
           echo "réussi : archive (signature : $SIGNATURE)"
+          app="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          ext="$app/PlugIns/Reception.appex"
+          [ -d "$app" ] && [ -d "$ext" ] || { echo "échoué : l'archive n'a pas l'application ou son extension à leur place"; exit 1; }
+          if [ "$SIGNATURE" = "droits" ]; then
+            # Les droits du projet, avec l'hôte des liens universels écrit en clair, comme Xcode l'aurait fait.
+            sed "s#\$(ELENCHOS_HOTE)#$hote#g" ios/App/App/App.entitlements > "$RUNNER_TEMP/cles/droits-archive.plist"
+            if grep -q '\$(' "$RUNNER_TEMP/cles/droits-archive.plist"; then echo "échoué : un réglage n'est pas remplacé dans les droits"; exit 1; fi
+            signer() { codesign --force --sign - --timestamp=none "$@" > /dev/null 2>&1; }
+            # Du plus profond au plus haut : les bibliothèques embarquées, l'extension (sans droits), puis l'application.
+            for f in "$app"/Frameworks/*.framework "$app"/Frameworks/*.dylib; do
+              [ -e "$f" ] || continue
+              signer "$f" || { echo "échoué : signature locale de $(basename "$f")"; exit 1; }
+            done
+            signer "$ext" || { echo "échoué : signature locale de l'extension"; exit 1; }
+            signer --entitlements "$RUNNER_TEMP/cles/droits-archive.plist" --generate-entitlement-der "$app" || { echo "échoué : signature locale de l'application"; exit 1; }
+            echo "réussi : archive signée localement, avec les droits du projet"
+          fi
+          # Ce que l'export lira : les droits portés par l'archive.
+          codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/droits-lus.plist" 2>/dev/null || true
+          lire() { /usr/libexec/PlistBuddy -c "Print :$1" "$RUNNER_TEMP/droits-lus.plist" 2>/dev/null || true; }
+          ecarts=0
+          verifier() { if [ "$2" = "$3" ]; then echo "juste : archive, $1"; else echo "ÉCART : archive, $1"; ecarts=$((ecarts + 1)); fi; }
+          verifier "droit des messages" "$(lire aps-environment)" "development"
+          verifier "droit de la connexion avec Apple" "$(lire com.apple.developer.applesignin:0)" "Default"
+          verifier "droit des liens universels" "$(lire com.apple.developer.associated-domains:0)" "applinks:$hote"
+          if [ "$ecarts" -gt 0 ]; then echo "échoué : l'archive ne porte pas ses droits ; essayer une autre signature de l'archive"; exit 1; fi
       - name: Export pour l'App Store, signé par Apple (pour vérifier)
         env:
           ASC_CLE_ID: ${{ secrets.ASC_CLE_ID }}
@@ -231,6 +296,7 @@ jobs:
           verifier() { if [ "$2" = "$3" ]; then echo "juste : $1"; else echo "ÉCART : $1"; ecarts=$((ecarts + 1)); fi; }
           lire() { /usr/libexec/PlistBuddy -c "Print :$2" "$1" 2>/dev/null || true; }
           faux_ou_absent() { case "$1" in ""|false) echo "oui" ;; *) echo "non" ;; esac; }
+          present() { if [ -e "$1" ]; then echo "oui"; else echo "non"; fi; }
           codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/ipa/droits-app.plist" 2>/dev/null || true
           codesign -d --entitlements - --xml "$ext" > "$RUNNER_TEMP/ipa/droits-ext.plist" 2>/dev/null || true
           verifier "identifiant de l'application" "$(lire "$app/Info.plist" CFBundleIdentifier)" "$APPLICATION"
@@ -239,6 +305,22 @@ jobs:
           verifier "numéro de fabrication de l'extension" "$(lire "$ext/Info.plist" CFBundleVersion)" "$NUMERO"
           verifier "version 1.0 (application)" "$(lire "$app/Info.plist" CFBundleShortVersionString)" "1.0"
           verifier "version 1.0 (extension)" "$(lire "$ext/Info.plist" CFBundleShortVersionString)" "1.0"
+          verifier "iPhone seulement (D-054)" "$(lire "$app/Info.plist" UIDeviceFamily:0)/$(lire "$app/Info.plist" UIDeviceFamily:1)" "1/"
+          verifier "chiffrement exempté déclaré (ITSAppUsesNonExemptEncryption)" "$(lire "$app/Info.plist" ITSAppUsesNonExemptEncryption)" "false"
+          verifier "icône de l'application" "$(lire "$app/Info.plist" CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName)" "AppIcon"
+          verifier "icônes compilées" "$(present "$app/Assets.car")" "oui"
+          verifier "écran de lancement" "$(lire "$app/Info.plist" UILaunchScreen:UIColorName)" "FondLancement"
+          verifier "manifeste de confidentialité de l'application" "$(present "$app/PrivacyInfo.xcprivacy")" "oui"
+          verifier "manifeste de confidentialité de l'extension" "$(present "$ext/PrivacyInfo.xcprivacy")" "oui"
+          # Capacitor et Cordova sont sur la liste d'Apple des bibliothèques courantes : chacune doit porter son manifeste,
+          # sinon Apple refuse l'envoi (ITMS-91061). Elles viennent de capacitor-swift-pm, en bibliothèques embarquées.
+          for nom in Capacitor Cordova; do
+            if [ -d "$app/Frameworks/$nom.framework" ]; then
+              verifier "manifeste de confidentialité de $nom" "$(present "$app/Frameworks/$nom.framework/PrivacyInfo.xcprivacy")" "oui"
+            else
+              echo "à voir : $nom.framework n'est pas dans l'application (liée autrement ?) ; son manifeste n'est pas vérifié ici"
+            fi
+          done
           verifier "messages d'Apple en production" "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" aps-environment)" "production"
           verifier "connexion avec Apple" "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" com.apple.developer.applesignin:0)" "Default"
           verifier "liens universels : le domaine du serveur" "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" com.apple.developer.associated-domains:0)" "applinks:${adresse#https://}"
@@ -252,17 +334,19 @@ jobs:
           verifier "aucun texte à écrire" "$(grep -rlE "['\"]A_ECRIRE['\"]" "$app/public" | wc -l | tr -d ' ')" "0"
           if [ "$ecarts" -gt 0 ]; then echo "échoué : $ecarts écart(s), rien n'est envoyé"; exit 1; fi
           echo "réussi : vérification"
-      - name: Envoi à TestFlight
+      - name: Envoi à App Store Connect
         if: ${{ inputs.envoyer }}
         env:
           ASC_CLE_ID: ${{ secrets.ASC_CLE_ID }}
           ASC_EMETTEUR_ID: ${{ secrets.ASC_EMETTEUR_ID }}
         run: |
-          heure=$(TZ=Europe/Paris date +%H)
-          jour=$(TZ=Europe/Paris date +%u)
-          if [ "$jour" = "7" ] || [ "$((10#$heure))" -ge 15 ]; then
-            echo "refusé : il est 15h passées à Paris, ou dimanche ; rien n'est envoyé (D-043). Relancer demain matin."
-            exit 1
+          if [ "$REGLE_DES_HEURES" != "suspendue" ]; then
+            heure=$(TZ=Europe/Paris date +%H)
+            jour=$(TZ=Europe/Paris date +%u)
+            if [ "$jour" = "7" ] || [ "$((10#$heure))" -ge 15 ]; then
+              echo "refusé : il est 15h passées à Paris, ou dimanche ; rien n'est envoyé (D-043). Relancer demain matin."
+              exit 1
+            fi
           fi
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/cles/export-envoyer.plist" -exportPath "$RUNNER_TEMP/envoi" \
@@ -273,9 +357,9 @@ jobs:
               echo "échoué : envoi"
               exit 1
             }
-          echo "réussi : envoyé à App Store Connect ; Apple traite la fabrication avant de la proposer dans TestFlight."
+          echo "réussi : fabrication $NUMERO envoyée à App Store Connect ; Apple la traite (souvent 10 à 30 minutes) avant de la proposer dans TestFlight."
       - name: Effacer la clé et les fichiers de signature
         if: ${{ always() }}
         run: |
-          rm -rf "$RUNNER_TEMP/cles" "$RUNNER_TEMP/ipa" "$RUNNER_TEMP/export" "$RUNNER_TEMP/envoi"
+          rm -rf "$RUNNER_TEMP/cles" "$RUNNER_TEMP/ipa" "$RUNNER_TEMP/export" "$RUNNER_TEMP/envoi" "$RUNNER_TEMP/droits-lus.plist"
           echo "réussi : clé effacée de la machine"

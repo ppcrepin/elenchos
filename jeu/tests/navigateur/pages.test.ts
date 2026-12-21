@@ -1,6 +1,6 @@
 // Le harnais ouvre la page embarquée dans Chromium (étape 2, travail 2-0) : aux deux tailles (iPhone 15, iPhone SE),
 // en clair, en sombre et en palette du soir, avec un répondeur à la place du serveur. Il vérifie les écrans du socle
-// (l'accueil, l'iPad, la mise à jour, sans réponse) et le cadre du jeu (les trois onglets), avec les vérifications
+// (l'accueil, le Mac et l'iPad, la mise à jour, sans réponse) et le cadre du jeu (les trois onglets), avec les vérifications
 // communes de chaque écran (verifierEcran), le relevé du réseau (rien ne part ailleurs) et les polices embarquées.
 // Exige Chromium (PLAYWRIGHT_BROWSERS_PATH) ; ces tests ne sont jamais sautés.
 
@@ -46,14 +46,29 @@ describe('le harnais ouvre la page aux deux tailles et dans les trois palettes',
 });
 
 describe('les écrans du socle', () => {
-  test('sur un iPad : N2, et le compteur ; rien d’autre n’est demandé', async () => {
-    const o = await ouvrirPage({ pont: { appareil: 'ipad' }, api: repondeur(etat({})) });
+  test('sur un Mac : N2, et le compteur ; rien d’autre n’est demandé', async () => {
+    const o = await ouvrirPage({ pont: { appareil: 'mac' }, api: repondeur(etat({})) });
     try {
       await attendreEcran(o.page, 'appareil');
       assert.equal(await o.page.locator('#application h1').innerText(), 'Elenchos se joue sur iPhone');
       assert.deepEqual(await verifierEcran(o.page), []);
       await o.page.waitForTimeout(100);
       assert.deepEqual(o.demandes, ['POST /api/compteur']);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('sur un iPad : le jeu s’ouvre comme sur l’iPhone (mode compatibilité, règle 2.4.1 d’Apple), sans compteur', async () => {
+    const o = await ouvrirPage({ pont: { appareil: 'ipad' }, api: repondeur(etat({})) });
+    try {
+      await attendreEcran(o.page, 'accueil');
+      assert.equal(await o.page.locator('#application h1').innerText(), 'Elenchos');
+      assert.equal(await o.page.getByRole('button', { name: 'Se connecter avec Apple' }).isVisible(), true);
+      assert.deepEqual(await verifierEcran(o.page), []);
+      await o.page.waitForTimeout(100);
+      assert.deepEqual(o.demandes, ['GET /api/etat']);
+      assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
     }

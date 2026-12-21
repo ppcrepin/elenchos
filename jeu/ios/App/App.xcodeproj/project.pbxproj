@@ -14,6 +14,8 @@
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		8B3BB5B2875EE46AAE059DFE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2DB56DB6579BF87F3CCFD83C /* PrivacyInfo.xcprivacy */; };
+		E10A13A27A7C05E7FAC18E76 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = ED17503D34F59D9708872358 /* PrivacyInfo.xcprivacy */; };
 		73329920D09D12B6860A761D /* ElenchosBridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78E4990677F4551A467F4AB /* ElenchosBridgeViewController.swift */; };
 		90CF84DEE95919667C6306D5 /* ElenchosNatif.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FAE3BE633FC6919D2C9264D /* ElenchosNatif.swift */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
@@ -48,6 +50,7 @@
 		0254CFAFDA0171CE8B1590B0 /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		1FAE3BE633FC6919D2C9264D /* ElenchosNatif.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ElenchosNatif.swift; sourceTree = "<group>"; };
 		1FCD4ECB15879D6DA613D831 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		2DB56DB6579BF87F3CCFD83C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -60,6 +63,7 @@
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		998CEDC154359778CF349DEB /* fixer-adresse.sh */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.script.sh; path = "fixer-adresse.sh"; sourceTree = "<group>"; };
 		C78E4990677F4551A467F4AB /* ElenchosBridgeViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ElenchosBridgeViewController.swift; sourceTree = "<group>"; };
+		ED17503D34F59D9708872358 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F723CD5CDDEC8156E58CF8ED /* NotificationService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -115,6 +119,7 @@
 				C78E4990677F4551A467F4AB /* ElenchosBridgeViewController.swift */,
 				1FAE3BE633FC6919D2C9264D /* ElenchosNatif.swift */,
 				0254CFAFDA0171CE8B1590B0 /* App.entitlements */,
+				2DB56DB6579BF87F3CCFD83C /* PrivacyInfo.xcprivacy */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -124,6 +129,7 @@
 			children = (
 				F723CD5CDDEC8156E58CF8ED /* NotificationService.swift */,
 				1FCD4ECB15879D6DA613D831 /* Info.plist */,
+				ED17503D34F59D9708872358 /* PrivacyInfo.xcprivacy */,
 			);
 			name = Reception;
 			path = Reception;
@@ -219,6 +225,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E10A13A27A7C05E7FAC18E76 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -230,6 +237,7 @@
 				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+				8B3BB5B2875EE46AAE059DFE /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

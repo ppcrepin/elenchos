@@ -292,7 +292,9 @@ async function demarrer() {
   const infos = await natif.appareil();
   memoire.appareil = infos.appareil;
   memoire.fabrication = infos.fabrication;
-  if (memoire.appareil !== 'iphone') {
+  // Sur un Mac, N2 et le compteur (qui compte le Mac sous « ipad », CONTRAT.md 2.1). Sur un iPad, le jeu démarre comme
+  // sur l'iPhone (ecran.js, ligne 1 du tableau) : rien n'est compté.
+  if (memoire.appareil === 'mac') {
     rendre();
     const serveur = client.adresseServeur();
     if (serveur) {

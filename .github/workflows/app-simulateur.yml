@@ -1,6 +1,9 @@
 # Elenchos, étape 1 (coquille) : fabrique l'application pour le simulateur d'iPhone, sans signature, l'ouvre contre un
 # faux serveur local, et prend deux captures (l'accueil, puis l'écran de mise à jour). C'est la preuve que le Swift
 # compile et que l'application s'ouvre, puisque personne dans l'équipe n'a de Mac (DECISIONS-TECHNIQUES.md 1.11).
+# Depuis le 21 décembre 2026, une troisième capture, sur un iPad simulé : l'application pour iPhone s'y ouvre en mode
+# compatibilité et doit montrer l'accueil, comme sur l'iPhone, et non « Elenchos se joue sur iPhone » (décision de
+# l'équipe, règle 2.4.1 d'Apple). Non bloquante : elle se regarde.
 # Règles de la maison, comme les autres workflows : lancement manuel seulement ; droits en lecture seule ; aucun secret ;
 # aucune valeur du jeu dans le journal (il ne dit que « juste », « ÉCART », « réussi » ou « échoué », et les erreurs de
 # fabrication). Captures gardées 3 jours.
@@ -83,6 +86,7 @@ jobs:
               return;
             }
             if (req.method === 'POST' && req.url === '/outil/mise-a-jour') { minimale = 1000000; res.writeHead(204); res.end(); return; }
+            if (req.method === 'POST' && req.url === '/outil/remise') { minimale = 1; res.writeHead(204); res.end(); return; }
             if (req.method === 'GET' && req.url === '/outil/bilan') {
               res.writeHead(200, { 'Content-Type': 'application/json' });
               res.end(JSON.stringify({ etats, fabrication }));
@@ -130,6 +134,23 @@ jobs:
           sleep 10
           xcrun simctl io "$appareil" screenshot "$RUNNER_TEMP/captures/2-mise-a-jour.png" > /dev/null 2>&1
           echo "réussi : capture de l'écran de mise à jour"
+          # Sur un iPad simulé, en mode compatibilité (voir l'en-tête). Rien ici n'arrête le workflow.
+          curl -sf -X POST "$FAUX_SERVEUR/outil/remise" > /dev/null || true
+          xcrun simctl shutdown "$appareil" > /dev/null 2>&1 || true
+          modele=$(xcrun simctl list runtimes -j | python3 -I -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x.get('identifier')==sys.argv[1]]; t=[d for d in (r[0].get('supportedDeviceTypes', []) if r else []) if d.get('productFamily')=='iPad']; t.sort(key=lambda d: (not d['name'].startswith('iPad ('), d['name'])); print(t[0]['identifier'] if t else '')" "$runtime") || modele=""
+          ipad=""
+          [ -n "$modele" ] && { ipad=$(xcrun simctl create elenchos-ipad "$modele" "$runtime" 2>/dev/null) || ipad=""; }
+          if [ -z "$ipad" ]; then
+            echo "à voir : aucun iPad simulé n'a pu être créé"
+          elif xcrun simctl boot "$ipad" > /dev/null 2>&1 && xcrun simctl bootstatus "$ipad" -b > /dev/null 2>&1 \
+            && xcrun simctl install "$ipad" "$RUNNER_TEMP/derive/Build/Products/Debug-iphonesimulator/App.app" > /dev/null 2>&1 \
+            && xcrun simctl launch "$ipad" "$APPLICATION" > /dev/null 2>&1; then
+            sleep 10
+            xcrun simctl io "$ipad" screenshot "$RUNNER_TEMP/captures/3-ipad-accueil.png" > /dev/null 2>&1 || true
+            echo "réussi : capture sur iPad (${modele##*.}) ; à regarder : l'accueil, et non « Elenchos se joue sur iPhone »"
+          else
+            echo "à voir : l'application pour iPhone ne s'est pas ouverte sur l'iPad simulé (${modele##*.})"
+          fi
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
         with:

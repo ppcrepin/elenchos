@@ -37,9 +37,12 @@ const choix = (e: Partial<Entree>) => choisirEcran({ ...base, ...e });
 const annonce: AnnonceArrivee = { cercle: { id: 'c', nom: 'Famille' }, visage: { id: 'm', pseudo: 'Marie', rond: 'M' }, texte: 'Marie a trouvé 2 de tes 3 réponses.', aDeviner: true };
 
 describe('chaque ligne du tableau de CONTRAT.md, 2.1', () => {
-  test('1. un iPad ou un Mac : N2, avant tout appel', () => {
-    assert.deepEqual(choix({ appareil: 'ipad', etat: null }), { choix: { ecran: 'appareil' }, bandeau: null });
+  test('1. un Mac : N2, avant tout appel ; un iPad joue comme un iPhone (mode compatibilité, règle 2.4.1 d’Apple)', () => {
+    assert.deepEqual(choix({ appareil: 'mac', etat: null }), { choix: { ecran: 'appareil' }, bandeau: null });
     assert.equal(choix({ appareil: 'mac' }).choix.ecran, 'appareil');
+    assert.deepEqual(choix({ appareil: 'ipad' }), choix({ appareil: 'iphone' }));
+    assert.equal(choix({ appareil: 'ipad', etat: null }).choix.ecran, 'chargement');
+    assert.equal(choix({ appareil: 'ipad', fabrication: 0 }).choix.ecran, 'mise_a_jour');
   });
   test('2. une fabrication sous la version minimale : la mise à jour requise', () => {
     assert.equal(choix({ fabrication: 2 }).choix.ecran, 'mise_a_jour');
@@ -94,7 +97,7 @@ describe('chaque ligne du tableau de CONTRAT.md, 2.1', () => {
 
 describe('l’ordre de priorité', () => {
   test('l’appareil passe avant la mise à jour, qui passe avant le réseau', () => {
-    assert.equal(choix({ appareil: 'ipad', fabrication: 0 }).choix.ecran, 'appareil');
+    assert.equal(choix({ appareil: 'mac', fabrication: 0 }).choix.ecran, 'appareil');
     assert.equal(choix({ fabrication: 0, etat: null, reseau: 'hors_ligne' }).choix.ecran, 'mise_a_jour');
   });
   test('le lien passe avant la carte, qui passe avant le parcours ; la révélation avant les annonces', () => {

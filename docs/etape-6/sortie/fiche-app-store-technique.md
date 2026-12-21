@@ -1,0 +1,119 @@
+# La fiche App Store d'Elenchos : la part technique
+
+*21 décembre 2026. Front-end. Application de D-075 (l'App Store dans la semaine). Non relu : à passer par Cohérence puis par le Vérificateur avant d'aller au porteur.*
+
+**Ce que c'est.** La liste de tous les champs que vous remplirez dans App Store Connect pour la première version, dans l'ordre des pages d'Apple. Pour chaque champ, une des trois réponses :
+- **une valeur**, quand elle est technique : à taper telle quelle ;
+- **« Juridique »** ou **« UX »** : le texte vient de ces agents (le fichier est cité). Les réponses de Juridique sont dans `docs/etape-6/sortie/juridique.md` ;
+- **« Vous »** : vos coordonnées, ou un choix qui vous revient.
+
+**Où.** App Store Connect › **Apps** › **Elenchos**. La fiche existe depuis l'étape 1.8 du pas-à-pas (`docs/etape-6/pas-a-pas-etape1.md`).
+
+**Les sources.** « De mémoire » : non revérifié ce jour sur une page d'Apple, car cette session n'y a pas accès. Tout le reste vient du code du dépôt.
+
+---
+
+## 1. Informations sur l'app (« App Information »)
+
+| Champ | Réponse | Pourquoi, ou d'où |
+|---|---|---|
+| **Nom** (« Name », 30 signes au plus) | `Elenchos` | Déjà posé en 1.8. Si Apple a imposé `Elenchos – le jeu`, gardez-le. |
+| **Sous-titre** (« Subtitle », 30 signes au plus) | UX | — |
+| **Bundle ID** | `io.github.ppcrepin.elenchos` | Fixé en 1.2. Il ne change plus. |
+| **SKU** | `elenchos-1` | Posé en 1.8. Jamais montré. |
+| **Identifiant Apple** (« Apple ID », une suite de chiffres) | **à lire, pas à taper** | Il donne l'adresse de la fiche : `https://apps.apple.com/app/id<ce numéro>`. **Envoyez-le à l'équipe** : la page d'invitation en a besoin pour envoyer vers l'App Store (rapport `sortie-iphone.md`, partie A3). |
+| **Langue principale** | French (France) | Posé en 1.8. |
+| **Catégorie** | UX | Aucune contrainte technique. Proposition à confirmer par UX : **Games**, avec les sous-catégories **Trivia** et **Family**. Choisir « Games » n'oblige à rien d'autre (pas de Game Center). |
+| **Droits sur le contenu** (« Content Rights ») | Juridique, partie 4.5 | Réponse attendue : « Yes », puis « I have the necessary rights ». |
+| **Classement par âge** (« Age Rating ») | Juridique, partie 4.2 | Dépend de votre choix 1 de Juridique (18 ou 15 ans). |
+| **Contrat de licence** (« License Agreement ») | Juridique | Par défaut, le contrat standard d'Apple. |
+| **Chiffrement** | rien à remplir | `Info.plist` porte `ITSAppUsesNonExemptEncryption = false` : Apple ne pose pas la question. Si elle est posée quand même : Juridique, partie 4.4. |
+
+---
+
+## 2. Prix et disponibilité (« Pricing and Availability »)
+
+| Champ | Réponse | Pourquoi, ou d'où |
+|---|---|---|
+| **Prix** | **0 € (« Free »)** | Aucun achat, aucune publicité (D-042). |
+| **Pays** | Vous, avec Juridique | Techniquement, le jeu marche partout : l'heure de 18h est celle de Paris, calculée par le serveur. Il est en français. Proposition : la **France**. |
+| **Précommande** | Non | — |
+| **Apps pour iPhone et iPad sur Mac à puce Apple** | **décocher** | Sur un Mac, l'application montre l'écran « Elenchos se joue sur iPhone » (N2). Un joueur sur Mac la téléchargerait pour ne rien pouvoir faire. |
+| **Apple Vision Pro** | **décocher** | Le code ne le refuse pas : l'application s'y croirait sur un iPhone ou un iPad. Mais rien n'y a jamais été essayé, et rien ne pourra l'être avant la sortie. |
+| **Méthode de distribution** | Publique | — |
+| **Statut de commerçant dans l'Union** (DSA) | Juridique, partie 4.3 | Il se déclare dans App Store Connect › **Business** (de mémoire). **Sans lui, Apple ne distribue pas l'application dans l'Union**, donc pas en France (de mémoire, règle en vigueur depuis février 2025). |
+
+L'iPad, lui, reste coché d'office : une application pour iPhone s'installe aussi sur un iPad, en mode compatibilité. Le jeu s'y joue comme sur l'iPhone (décision de l'équipe du 21 décembre 2026, règle 2.4.1 d'Apple). Il n'y a rien à cocher pour cela, et **aucune capture d'iPad n'est demandée**.
+
+---
+
+## 3. Confidentialité de l'app (« App Privacy »)
+
+| Champ | Réponse | Pourquoi, ou d'où |
+|---|---|---|
+| **URL de la politique de confidentialité** | `https://<adresse du serveur>/confidentialite` | Aujourd'hui, l'adresse de Scalingo : `https://<nom>.osc-fr1.scalingo.io/confidentialite`. Deux conditions avant la soumission : (1) les trois réglages `RESPONSABLE`, `RESPONSABLE_PRENOM` et `RESPONSABLE_CONTACT` sont posés chez Scalingo, sinon la page répond « Service indisponible » (revue du code, M2) ; (2) elle porte le texte public de Juridique (partie 2.1), et non plus celui du test. |
+| **URL des choix de confidentialité** | vide | Facultatif. |
+| **« Do you collect data from this app? »** | **Yes** | Juridique, partie 4.1. |
+| **Les types de données** | le tableau ci-dessous | Le même que les deux manifestes de l'application. **Qui change l'un change l'autre.** |
+
+**La liste finale.** Les trois sources disent la même chose : Juridique (partie 4.1), cette fiche, et les manifestes `jeu/ios/App/App/PrivacyInfo.xcprivacy` et `jeu/ios/App/Reception/PrivacyInfo.xcprivacy`. Elle a été vérifiée dans le code du serveur le 21 décembre 2026.
+
+| Type chez Apple | Finalités à cocher | Liée à la personne | Pistage |
+|---|---|---|---|
+| Sensitive Info | App Functionality | Oui | Non |
+| User Content › Gameplay Content | App Functionality | Oui | Non |
+| Identifiers › User ID | App Functionality | Oui | Non |
+| Identifiers › Device ID | App Functionality | Oui | Non |
+| Usage Data › Product Interaction | App Functionality, Analytics | Oui | Non |
+
+- **Rien d'autre** : ni adresse e-mail (la connexion par e-mail est éteinte), ni diagnostics, ni localisation, ni contacts.
+- **« Data Used to Track You »** : aucune.
+- **Deux ajouts à prévoir plus tard**, à faire dans la fiche et dans le manifeste le même jour :
+  - « Analytics » sur Sensitive Info, le jour où la part de « aucune » ou les comptes de réglage s'allument (`COMPTES_DE_REGLAGE`, `jeu/src/base/totaux.ts`) ;
+  - « Analytics » sur Gameplay Content, le jour où les mesures de justesse sont écrites (`ajouterMesure`, que rien n'appelle aujourd'hui).
+
+---
+
+## 4. La version 1.0 (onglet « App Store », « 1.0 Prepare for Submission »)
+
+| Champ | Réponse | Pourquoi, ou d'où |
+|---|---|---|
+| **Captures, iPhone 6,9 pouces** | les 4 fichiers de `docs/etape-6/sortie/captures/`, dans l'ordre de leur numéro | 1290 × 2796 pixels, PNG sans transparence. Ce format est accepté pour l'emplacement de 6,9 pouces (de mémoire). App Store Connect refuse sur-le-champ une taille qu'il n'accepte pas : vous le sauriez tout de suite. Les autres tailles d'iPhone sont tirées de celles-ci par Apple. |
+| **Captures d'iPad** | aucune | L'application est pour iPhone seulement (`TARGETED_DEVICE_FAMILY = 1`). |
+| **Aperçus vidéo** | aucun | — |
+| **Texte promotionnel** (170 signes) | UX | — |
+| **Description** (4 000 signes) | UX | Avec la phrase de Juridique (partie 4.5) : « Elenchos n'est pas lié à l'Assemblée nationale. » |
+| **Mots-clés** (100 signes) | UX | — |
+| **URL d'assistance** (« Support URL », obligatoire) | `https://<adresse du serveur>/confidentialite` | Apple demande une page où l'on trouve un moyen de contact. Aujourd'hui, seule `/confidentialite` en montre un (`RESPONSABLE_CONTACT`). La page d'accueil `/` n'en a pas. Mieux, plus tard : une ligne de contact sur `/` (mots d'UX, code de Back-end), puis `https://<adresse du serveur>/`. |
+| **URL marketing** | vide | Facultatif. |
+| **Version** | `1.0` | Elle doit être celle de l'application (`MARKETING_VERSION`). La fabrication le vérifie. |
+| **Copyright** | `2026 Prénom Nom` | Vos prénom et nom, tels que sur votre compte développeur. L'année, puis le titulaire, sans le signe ©. |
+| **Fabrication** (« Build ») | `1.0 (N)` | N est le numéro du lancement GitHub, écrit dans le message de réussite de la fabrication (« numéro de fabrication N »). Elle apparaît ici 10 à 30 minutes après l'envoi, une fois traitée par Apple (de mémoire). |
+| **Game Center** | Non | — |
+| **Publication de la version** (« Version Release ») | **Manuelle** (« Manually release this version ») | Une fois acceptée, la version attend votre geste. Vous choisissez le moment : serveur en ligne, réglages vérifiés, et jamais vers 17h55. |
+| **Étiquettes d'accessibilité** | UX | Facultatives pour l'instant (de mémoire). À laisser vides pour la 1.0. |
+
+### Informations pour la relecture (« App Review Information »)
+
+| Champ | Réponse | Pourquoi, ou d'où |
+|---|---|---|
+| **Connexion obligatoire** (« Sign-in required ») | **décocher** | Il n'existe pas de compte de démonstration à donner : le relecteur crée le sien avec « Se connecter avec Apple », après le lien de relecture. Les notes l'expliquent. Juridique (partie 5) dit la même chose, de mémoire. |
+| **Contact** (prénom, nom, téléphone, e-mail) | Vous | Vu d'Apple seul. |
+| **Notes** | Juridique, partie 5 | Le lien `{REVIEW_LINK}` est fabriqué chez l'hébergeur par `node outils/lien-relecture.ts`. Il s'affiche une seule fois, est valable 30 jours et sert plusieurs fois. Back-end donne la commande exacte chez Scalingo (guide, parties 3 à 6). **La phrase proposée par Juridique pour l'iPad est inutile** : le jeu s'ouvre maintenant sur iPad. |
+| **Pièce jointe** | aucune | — |
+
+---
+
+## 5. Ce qui doit être vrai avant « Soumettre pour relecture »
+
+Apple relit l'application **branchée sur le vrai serveur**. S'il ne répond pas, la relecture échoue. Avant de soumettre :
+
+1. Le serveur est en ligne, à l'adresse écrite dans `jeu/ios/adresse-serveur.txt` au moment de la fabrication.
+2. `https://<adresse>/confidentialite` s'ouvre, avec le texte public de Juridique.
+3. Un lien d'invitation, touché depuis Notes sur un iPhone qui a l'application, ouvre bien l'application. Cela prouve que le fichier d'association `/.well-known/apple-app-site-association` est servi.
+4. Le lien de relecture est fabriqué, collé dans les notes, et essayé une fois par vous.
+5. `COMPTE_PORTEUR` est retiré chez Scalingo (revue du code, I3).
+6. Le statut de commerçant (DSA) est déclaré.
+7. La fabrication choisie dans « Build » est celle que vous avez essayée dans TestFlight.
+
+Le relecteur ne verra la révélation qu'après 18h, heure de Paris (9h du matin en Californie, en hiver). Les notes de Juridique le disent.

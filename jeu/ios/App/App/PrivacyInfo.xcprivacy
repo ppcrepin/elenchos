@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Elenchos : le manifeste de confidentialité de l'application (exigé par Apple, avec les raisons des API qui en demandent).
+  - Aucune API « à raison obligatoire » n'est appelée par notre code Swift, ni par les modules de Capacitor compilés
+    dans l'application (@capacitor/app, @capacitor/push-notifications ; vérifié dans node_modules le 21 décembre 2026 :
+    ni UserDefaults, ni dates de fichiers, ni temps depuis le démarrage, ni espace disque, ni claviers actifs).
+    Capacitor et Cordova portent leur propre manifeste ; app-testflight.yml vérifie qu'il est dans l'application.
+  - Aucun pistage (aucun outil de mesure extérieur, D-056, D-057 point 5).
+  - Les données qui partent vers notre serveur, liées au compte, pour le jeu lui-même : l'identifiant Apple ou Google (gardé
+    en empreinte) et le pseudo ; les réponses aux textes, qui sont des opinions politiques ; les paris, points et titres ;
+    le jeton d'appareil du message de 18h.
+  - Les gestes (« Product Interaction »), pour deux usages, lus dans le code le 21 décembre 2026 :
+    le jeu lui-même (les « déjà vu », l'heure d'ouverture de Répondre pour la réponse en retard, la reprise de la
+    révélation, la manche validée, le verrou d'un message par soir) ; et les mesures (D-066, point 4 : le verrou
+    « Le Cercle ouvert pendant Deviner », la réception du message de 18h, gardée 7 jours).
+  - Analytics s'ajoute aux réponses (« Sensitive Info ») le jour où la part de « aucune » ou les comptes de réglage
+    s'allument (COMPTES_DE_REGLAGE, src/base/totaux.ts), et aux paris (« Gameplay Content ») le jour où les mesures de
+    justesse sont écrites (ajouterMesure, appelée nulle part aujourd'hui).
+  - Pas d'adresse e-mail dans cette version (la connexion par e-mail viendra avec le domaine, D-075) : à ajouter ici
+    ce jour-là. Pas de diagnostics : aucun outil de plantage, aucune route d'erreur vers le serveur.
+  Ces lignes doivent dire la même chose que la « confidentialité de l'app » remplie dans App Store Connect
+  (docs/etape-6/sortie/fiche-app-store-technique.md) ; qui change l'une change l'autre.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeUserID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeSensitiveInfo</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeGameplayContent</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

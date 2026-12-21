@@ -3,7 +3,9 @@
 // (tests/interface/ecran.test.ts). Étape 2, travail 2-0 : elle couvre tout le tableau de 2.1, dans son ordre de
 // priorité, ligne par ligne :
 //
-//   1. l'application s'ouvre sur un iPad ou un Mac                 → `appareil` (N2, variante application)
+//   1. l'application s'ouvre sur un Mac                              → `appareil` (N2, variante application) ; sur un
+//      iPad, le jeu s'ouvre et se joue comme sur l'iPhone, en mode compatibilité (décision de l'équipe du 21 décembre
+//      2026, rapport sortie-iphone.md : Apple relit souvent sur iPad, règle 2.4.1)
 //   2. le numéro de fabrication est sous `fabricationMinimale`     → `mise_a_jour`
 //   3. aucune réponse : pas de réseau, ou le serveur muet          → `hors_ligne` ou `injoignable` si rien n'est encore
 //      chargé ; sinon l'écran du dernier état reçu, avec le bandeau du réseau (N18)
@@ -23,7 +25,8 @@
 // Un écran de plus, hors du tableau parce qu'il n'est pas un écran du jeu : `chargement`, le temps de la toute
 // première réponse (rien n'est montré : ni « ne répond pas », ni un écran faux).
 //
-// L'appareil n'est pas une règle du jeu : l'application lit seulement si elle tourne sur un iPad ou un Mac (D-054). Le
+// L'appareil n'est pas une règle du jeu : l'application lit seulement si elle tourne sur un iPad ou un Mac (D-054) ; seul
+// le Mac est refusé. Le
 // serveur ne lit pas l'appareil (P-07). Les deux adresses que l'application reçoit d'iOS se lisent ici aussi
 // (`jetonDuLien`, `codeDuRetourGoogle` ; CONTRAT.md, partie 4) : toute autre adresse est ignorée.
 
@@ -81,8 +84,9 @@
 export function choisirEcran(entree) {
   /** @param {Choix} choix @returns {Affichage} */
   const seul = (choix) => ({ choix, bandeau: null });
-  // 1. L'appareil, avant tout appel.
-  if (entree.appareil !== 'iphone') return seul({ ecran: 'appareil' });
+  // 1. L'appareil, avant tout appel : le Mac seulement. L'iPad joue, en mode compatibilité iPhone (D-054 : pas de
+  // version iPad dédiée ; une application iPhone doit marcher sur iPad, règle 2.4.1 d'Apple).
+  if (entree.appareil === 'mac') return seul({ ecran: 'appareil' });
   // 2. La version minimale.
   if (entree.fabricationMinimale !== null && entree.fabrication < entree.fabricationMinimale) return seul({ ecran: 'mise_a_jour' });
   // 3. Le réseau : rien de chargé, l'écran entier ; sinon le dernier état, sous le bandeau.

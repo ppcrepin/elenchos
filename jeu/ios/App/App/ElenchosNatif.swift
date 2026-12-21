@@ -59,9 +59,10 @@ public class ElenchosNatif: CAPPlugin, CAPBridgedPlugin {
 
     // MARK: L'appareil et la fabrication
 
-    /// `{ appareil: 'iphone' | 'ipad' | 'mac', fabrication: number }`. Le jeu se joue sur iPhone seulement (D-054) :
-    /// sur un iPad ou un Mac, l'interface montre N2 (CONTRAT.md, 2.1). Une application pour iPhone ouverte sur un iPad
-    /// s'y croit sur un iPhone : on lit donc aussi le modèle de l'appareil.
+    /// `{ appareil: 'iphone' | 'ipad' | 'mac', fabrication: number }`. Le jeu est fait pour l'iPhone (D-054) : sur un
+    /// Mac, l'interface montre N2 (CONTRAT.md, 2.1) ; sur un iPad, le jeu se joue en mode compatibilité, comme sur
+    /// l'iPhone (décision de l'équipe du 21 décembre 2026, règle 2.4.1 d'Apple). Une application pour iPhone ouverte sur
+    /// un iPad s'y croit sur un iPhone : on lit donc aussi le modèle de l'appareil.
     @objc func appareil(_ call: CAPPluginCall) {
         let fabrication = Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0
         DispatchQueue.main.async {
@@ -250,7 +251,8 @@ public class ElenchosNatif: CAPPlugin, CAPBridgedPlugin {
                     call.reject("annule", "annule")
                 }
             }
-            // Sur un iPad, la feuille est une bulle qui doit savoir d'où elle part (l'application y montre N2 ; par prudence).
+            // Sur un iPad, la feuille peut être une bulle, qui doit savoir d'où elle part (en mode compatibilité, iOS la
+            // montre d'ordinaire comme sur l'iPhone ; par prudence).
             if let bulle = feuille.popoverPresentationController {
                 bulle.sourceView = hote.view
                 bulle.sourceRect = CGRect(x: hote.view.bounds.midX, y: hote.view.bounds.maxY, width: 0, height: 0)

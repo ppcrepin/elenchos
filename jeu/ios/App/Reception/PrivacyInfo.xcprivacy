@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Elenchos : le manifeste de confidentialité de l'extension de réception (NotificationService.swift). Elle n'appelle
+  aucune API « à raison obligatoire » et ne piste rien. Elle envoie seulement le numéro d'envoi du message reçu
+  (`POST /api/recu`), qui sert la mesure « message reçu » (D-066, point 4). Les finalités sont celles de « Product
+  Interaction » dans le manifeste de l'application (App/PrivacyInfo.xcprivacy), App Functionality et Analytics, pour
+  que les deux manifestes et la fiche App Store disent la même chose (arbitrage de l'équipe du 21 décembre 2026).
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
