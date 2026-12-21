@@ -4,7 +4,7 @@
 # de Paris), elle échoue exprès et Scalingo n'installe pas (D-043) ; IGNORER_HORAIRES y est refusé (variables CI et
 # GITHUB_ACTIONS).
 #
-# SUSPENDUE JUSQU'À LA SORTIE SUR L'APP STORE (D-075, décision d'équipe du 21 décembre 2026) : elle ne se lance plus
+# SUSPENDUE JUSQU'À LA SORTIE SUR L'APP STORE (D-075, point 2 ; retrait du déclencheur `push` : choix de l'équipe du 21 décembre 2026) : elle ne se lance plus
 # d'elle-même. Tant que D-075 suspend la règle des heures, aucune vérification de GitHub ne tourne sur mise-en-ligne, et
 # Scalingo installe dès que le code y arrive. Deux raisons :
 # - la garde des heures qu'elle porte ne sert à rien pendant la suspension ; celle de l'installation chez Scalingo

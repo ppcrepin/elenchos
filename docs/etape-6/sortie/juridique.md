@@ -92,11 +92,13 @@ Elle remplace la carte de test de D-061, comme D-075 le prévoit.
 - **Les totaux sans nom** : la part de « aucune » (D-027) et les trois comptes de mi-bêta (D-052, point 2) seront tirés des réponses. Ils ne sont pas encore calculés (D-066, point 2 ; D-075). L'accord doit pourtant les couvrir dès maintenant. Sinon, le jour où on les allume, il faudrait une nouvelle carte, et l'accord de tous à redonner. Le futur dit qu'ils n'existent pas encore.
 - **« ni confiées à une IA »** : c'est la garantie de D-043 (point 3) et de D-057 (point 5). Elle rassure là où l'inquiétude naît, puisque le jeu dit plus loin que ses textes sont rédigés avec une IA.
 
-**Les deux mots qui manquaient** (`jeu/public/textes/entree.js`) sont déjà posés par UX dans le travail en cours, non commité au 21 décembre.
+**Les deux mots qui manquaient** (`jeu/public/textes/entree.js`) :
 - `apresRefusAvecSession` : « D'accord. Sans ton accord, tu ne peux pas répondre aux textes. » C'est une version courte de la proposition de Juridique ; elle convient.
 - `droitsAVenir` : retiré. Le lien « Qui, durée, droits » de la carte ouvre N6 entier dans une feuille, sans session (`GET /api/droits` ; sortie-corrections-finales-code.md, tâche 3).
 
 ### 1.2 Où vit l'ancien texte (rien n'est modifié ici)
+
+*Fait le 21 décembre 2026 (CONTRAT 2.3).*
 
 | Fichier | Ce qu'il contient | À faire |
 |---|---|---|

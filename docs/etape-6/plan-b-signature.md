@@ -182,9 +182,9 @@ Dans la conversation, sans aucune valeur :
 L'équipe vous demande d'abord votre « allez-y » écrit du jour. Il vaut pour mettre la fabrication « à la main » sur `main` et `mise-en-ligne` (si 5.1 est fait, Scalingo réinstalle alors aussi le serveur), et pour son passage à blanc. L'envoi pour de bon demande un second « allez-y » (règle 3 du guide, D-075).
 - **Le passage à blanc** fabrique, vérifie, et fait examiner l'application par Apple, sans rien déposer : rien n'apparaît dans App Store Connect ni dans TestFlight ▲. Il éprouve aussi votre compte et le mot de passe pour app.
 - **Avant le passage à blanc**, les parties 3 et 4 du guide doivent être faites : la fabrication, même à blanc, attend l'adresse du serveur (partie 4). Si elles ne le sont pas, faites-les d'abord.
-- **Ensuite**, la suite est celle du guide : 5.1 s'il n'est pas fait, puis 5.2 et 5.3 quand Elenchos apparaît dans TestFlight (D-077, point 4).
+- **Ensuite**, la suite est celle du guide : 5.1 s'il n'est pas fait, puis 5.2 et 5.3 quand Elenchos apparaît dans TestFlight (D-077, point 4, à ratifier).
 
-Le plan B retarde 5.2 : avant 5.2, remettez `PREMIER_JOUR` comme le dit 3.7 du guide (D-077, point 4). Après 5.2, n'y touchez plus.
+Le plan B retarde 5.2 : avant 5.2, remettez `PREMIER_JOUR` comme le dit 3.7 du guide (D-077, point 4, à ratifier). Après 5.2, n'y touchez plus.
 
 ### 1.11 bis.11 Plus tard : effacer ce qui traîne sur le PC (5 min, 0 €)
 **Quand :** après que l'équipe vous a écrit « premier passage réussi ». Pas avant : si un secret était mal collé, vous en auriez encore besoin.
