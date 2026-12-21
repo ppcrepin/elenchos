@@ -1,0 +1,128 @@
+{
+ "5384": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-02-12",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Philippe Ballard",
+   "groupe": "Rassemblement National",
+   "depot": "2026-02-06"
+  },
+  "commission": "Commission des affaires culturelles et de l'éducation",
+  "orateurs": {
+   "Béatrice Piron": {
+    "vote": "contre",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Céline Hervieu": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Maxime Michelet": {
+    "vote": "pour",
+    "groupe": "Union des droites pour la République"
+   },
+   "Nicolas Tryzna": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   }
+  },
+  "sources": {
+   "objet": "scrutins VTANR5L17V5384.json, titre : amendement de suppression d'article et identiques",
+   "issue": "scrutins VTANR5L17V5384.json, sort.code et syntheseVote ; confirmé par le compte rendu CRSANR5L17S2026O1N148.xml",
+   "date": "scrutins VTANR5L17V5384.json, dateScrutin ; séance RUANR5L17S2026IDS30263",
+   "etape": "convention : amendement rejeté = aucune",
+   "suite": "comptes rendus CRSANR5L17S2026O1N148.xml et N149.xml : la discussion s'interrompt à minuit, fin de la journée réservée, sans retrait ni rejet du texte (la rapporteure dit maintenir le texte) ; le dossier DLR5L17N53329 ne porte aucune décision. Ni tombé ni retiré : null. À noter : le texte n'a pas été voté ce jour-là et n'a pas été réinscrit dans les données lues.",
+   "auteur": "amendements.zip, json/DLR5L17N53329/PIONANR5L17BTC2429/AMANR5L17PO838901BTC2429P0D1N000008.json : signataires.auteur (PA794562, groupePolitiqueRef), cycleDeVie.dateDepot ; groupe recoupé avec les mandats GP de la fiche acteur",
+   "commission": "dossier DLR5L17N53329.json, acte AN-COM-FOND de la lecture concernée, organeRef PO419604 ; libellé dans organe/PO419604.json",
+   "orateurs": "scrutins VTANR5L17V5384.json, ventilationVotes (decompteNominatif par groupe, aucune mise au point) ; groupe recoupé avec le mandat GP en cours à la date de séance (acteur/PA….json)"
+  }
+ },
+ "8641": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-10-09",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Thomas Ménagé",
+   "groupe": "Rassemblement National",
+   "depot": "2026-09-28"
+  },
+  "commission": "Commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
+  "orateurs": {
+   "Béatrice Piron": {
+    "vote": "pour",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Fatiha Keloua Hachi": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Sarah Legrain": {
+    "vote": "contre",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Sylvie Bonnet": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   }
+  },
+  "sources": {
+   "objet": "scrutins VTANR5L17V8641.json, titre : amendement de suppression d'article et identiques",
+   "issue": "scrutins VTANR5L17V8641.json, sort.code et syntheseVote ; confirmé par le compte rendu CRSANR5L17S2027O1N016.xml",
+   "date": "scrutins VTANR5L17V8641.json, dateScrutin ; séance RUANR5L17S2027IDS30933",
+   "etape": "HÉSITATION : amendement adopté en première lecture ; dossier DLR5L17N54776 : texte adopté par l'Assemblée le 2026-10-13 puis déposé au Sénat (SN1-DEPOT) : le Sénat devait encore voter, d'où navette. Si la convention « amendement = aucune » vaut aussi pour un amendement adopté, la réponse serait aucune.",
+   "suite": "compte rendu CRSANR5L17S2027O1N016.xml : l'article est supprimé, les amendements suivants à l'article tombent, la discussion du texte continue ; dossier : adoption le 2026-10-13. null. À noter : Fatiha Keloua Hachi a changé de groupe le 2026-11-17 (Écologiste et Social) ; le groupe relevé est celui du jour de la séance.",
+   "auteur": "amendements.zip, json/DLR5L17N54776/PIONANR5L17BTC3190/AMANR5L17PO838901BTC3190P0D1N000244.json : signataires.auteur (PA794322, groupePolitiqueRef), cycleDeVie.dateDepot ; groupe recoupé avec les mandats GP de la fiche acteur",
+   "commission": "dossier DLR5L17N54776.json, acte AN-COM-FOND de la lecture concernée, organeRef PO884839 ; libellé dans organe/PO884839.json",
+   "orateurs": "scrutins VTANR5L17V8641.json, ventilationVotes (decompteNominatif par groupe, aucune mise au point) ; groupe recoupé avec le mandat GP en cours à la date de séance (acteur/PA….json)"
+  }
+ },
+ "6900": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-05-26",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Karine Lebon",
+   "groupe": "Gauche Démocrate et Républicaine",
+   "depot": "2026-05-21"
+  },
+  "commission": "Commission des affaires sociales",
+  "orateurs": {
+   "Hadrien Clouet": {
+    "vote": "pour",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Nathalie Colin-Oesterlé": {
+    "vote": "contre",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Nicolas Turquois": {
+    "vote": "contre",
+    "groupe": "Les Démocrates"
+   },
+   "Yannick Monnet": {
+    "vote": "pour",
+    "groupe": "Gauche Démocrate et Républicaine"
+   }
+  },
+  "sources": {
+   "objet": "scrutins VTANR5L17V6900.json, titre : amendement de suppression d'article et identiques",
+   "issue": "scrutins VTANR5L17V6900.json, sort.code et syntheseVote ; confirmé par le compte rendu CRSANR5L17S2026O1N246.xml",
+   "date": "scrutins VTANR5L17V6900.json, dateScrutin ; séance RUANR5L17S2026IDS30611",
+   "etape": "convention : amendement rejeté = aucune",
+   "suite": "dossier DLR5L17N53981 : la deuxième lecture se poursuit et le texte est adopté sans modification le 2026-06-02 (scrutin VTANR5L17V7260) ; null. À noter : l'amendement n° 2 a été soutenu en séance par un autre député que sa première signataire ; Nathalie Colin-Oesterlé est membre apparentée de son groupe ; le n° 2 de séance (texte BTC2809, dépôt 2026-05-21) est distinct de l'amendement n° 2 de commission du même auteur (texte B2805, dépôt 2026-05-19, non soutenu).",
+   "auteur": "amendements.zip, json/DLR5L17N53981/PRJLANR5L17BTC2809/AMANR5L17PO838901BTC2809P0D1N000002.json : signataires.auteur (PA774962, groupePolitiqueRef), cycleDeVie.dateDepot ; groupe recoupé avec les mandats GP de la fiche acteur",
+   "commission": "dossier DLR5L17N53981.json, acte AN-COM-FOND de la lecture concernée, organeRef PO420120 ; libellé dans organe/PO420120.json",
+   "orateurs": "scrutins VTANR5L17V6900.json, ventilationVotes (decompteNominatif par groupe, aucune mise au point) ; groupe recoupé avec le mandat GP en cours à la date de séance (acteur/PA….json)"
+  }
+ }
+}

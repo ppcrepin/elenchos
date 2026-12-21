@@ -1,0 +1,4 @@
+19 éléments comparés ; 3 écarts
+- texte T19 : tension SR au lieu de EM
+- T25 r4 : valeur aucun au lieu de 0
+- T24 r4 : valeur 0 au lieu de aucun
