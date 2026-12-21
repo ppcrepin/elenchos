@@ -142,7 +142,9 @@ describe('les pages web dans Chromium (2-10)', () => {
         for (let i = 0; i < 50 && o.compteurs.length === 0; i++) await o.page.waitForTimeout(20);
         assert.equal(await o.page.locator('#sur-iphone').isVisible(), false);
         assert.equal(await o.page.locator('#ailleurs').isVisible(), true);
-        assert.match(await o.page.locator('#ailleurs h1').innerText(), /^Elenchos se joue seulement sur iPhone\.$/);
+        // L'iPad joue en mode iPhone (D-077, point 2) : N2 le nomme.
+        assert.match(await o.page.locator('#ailleurs h1').innerText(), /^Elenchos se joue seulement sur iPhone ou iPad\.$/);
+        assert.ok((await o.page.locator('#ailleurs').innerText()).replace(/\s+/g, ' ').includes('Tu en as un ? Ouvre ce lien dessus.'));
         assert.equal(await o.page.locator('#ailleurs a, #ailleurs button').count(), 0, 'aucun bouton, aucune promesse');
         assert.deepEqual(o.compteurs, [{ methode: 'POST', corps: { sorte }, cookie: null }]);
         assert.deepEqual(o.refusees, []);

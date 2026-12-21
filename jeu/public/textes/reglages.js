@@ -9,12 +9,14 @@
 //   publique (D-075 ; UX, 21 décembre 2026 ; rapport docs/etape-6/rapports/sortie-mots.md) ;
 // - 5.7 : les maquettes finales (« Message de 18h », « Recevoir le message de 18h », « Tes données ») ;
 // - N6 : la version publique de Juridique, corrigée après Cohérence et le Vérificateur (`docs/etape-6/sortie/juridique.md`,
-//   partie 2.1), reportée telle quelle, avec les seules retouches de clarté et de genre d'UX qui n'en changent pas le
-//   sens (liste : docs/etape-6/rapports/sortie-integration-application.md, partie 1). Les lignes à condition de
-//   Juridique : « Quitter un cercle » et TestFlight ne sont pas posées (sans objet dans la version 1.0) ; celle du Mac
-//   l'est (le jeu ne s'ouvre pas sur Mac) ; « Signaler un problème » l'est (le lien est dans les Réglages) ; l'âge suit
-//   le réglage de textes/age.js (15 ans en vigueur, D-058, point 4, tant que le porteur n'a pas tranché le choix 1 de
-//   Juridique). Le même texte est publié à `/confidentialite` (travail 2-10, qui l'importe d'ici) ;
+//   partie 2.1, mise à jour d'après docs/etape-6/rapports/sortie-juridique-confirmations.md), reportée telle quelle,
+//   avec cinq retouches d'UX (liste : docs/etape-6/rapports/sortie-integration-application.md, partie 2). Trois sont de
+//   clarté ou de genre et n'en changent pas le sens ; deux touchent un fait (« Pourquoi », 4e ligne ; « Qui voit quoi »,
+//   6e ligne) : Juridique les a confirmées en les corrigeant, et 2.1 porte désormais leur version. Les lignes à condition
+//   de Juridique : « Quitter un cercle » et TestFlight ne sont pas posées (sans objet dans la version 1.0 ; celle de
+//   TestFlight est à poser avant d'inviter quiconque dans TestFlight) ; celle du Mac l'est (le jeu ne s'ouvre pas sur
+//   Mac) ; « Signaler un problème » l'est (le lien est dans les Réglages) ; l'âge suit le réglage de textes/age.js
+//   (15 ans, D-076, point 1). Le même texte est publié à `/confidentialite` (travail 2-10, qui l'importe d'ici) ;
 // - « Signaler un problème » : sortie/juridique.md, 2.3, point 5 (un e-mail vers le contact de N6, l'objet seul
 //   rempli), mots d'UX (21 décembre 2026).
 // Retiré : `quitter` (« Quitter un cercle » vient avec l'étape 3, et ses mots avec lui).
@@ -72,7 +74,7 @@ export const REGLAGES = Object.freeze({
    *  point 3). `duree` ne s'affiche que si le réglage FIN_DU_TEST est posé (le jeu s'arrête ce jour-là) : il ne doit pas
    *  l'être (D-075). */
   dureeInactivite: 'Si tu n’ouvres pas le jeu pendant 12 mois, ton compte est effacé.',
-  duree: 'Elenchos s’arrête le {date} : ce jour-là, tout est effacé.',
+  duree: 'Elenchos s’arrête le {date}. Ensuite, tout est effacé.',
   toutEffacer: 'Tout effacer',
 
   /** « Signaler un problème » (sortie/juridique.md, 2.3, point 5 ; la ligne « Tes droits » de N6 y renvoie) : une
@@ -121,10 +123,12 @@ export const REGLAGES = Object.freeze({
   /** L'écran d'arrêt (mots-etape2.md, partie 19, sans le test) : plein écran, une fois. C'est lui qui tient la promesse
    *  de N6 (« Si Elenchos s'arrête un jour, tout est effacé, et on te prévient dans le jeu au moins un mois avant ») :
    *  il doit donc venir dès le mois qui précède le jour FIN_DU_TEST (sortie/juridique.md, 2.3, point 1). Le moment est
-   *  choisi par le serveur (`Etat.finDuTest`). Sans ce réglage, il ne s'affiche jamais (D-075). */
+   *  choisi par le serveur (`Etat.finDuTest`). Sans ce réglage, il ne s'affiche jamais (D-075). La dernière phrase de
+   *  `texte`, et `duree` plus haut, sont de Juridique (sortie-juridique-confirmations.md, partie 4) ; le chemin suit les
+   *  noms de l'application (l'onglet « Moi », la ligne « Réglages », la ligne `emporter.lien`). */
   finDuTest: Object.freeze({
     titre: 'Elenchos s’arrête le {date}',
-    texte: 'Tu peux jouer jusqu’à la fin de ce jour-là. Ensuite, tout est effacé : ton compte, tes réponses, tes cercles. Tu n’as rien à faire.',
+    texte: 'Tu peux jouer jusqu’à la fin de ce jour-là. Ensuite, tout est effacé : ton compte, tes réponses, tes cercles. Tu n’as rien à faire. Pour garder une copie de tes données, emporte-les avant : Moi › Réglages › Emporter mes données.',
     toutEffacer: 'Tout effacer dès maintenant',
     compris: 'Compris',
   }),
@@ -132,7 +136,8 @@ export const REGLAGES = Object.freeze({
   /**
    * N6, « Qui, durée, droits », version publique (sortie/juridique.md, 2.1, corrigée après relecture) : {responsable},
    * {prenom} et {contact} sont les blancs de `GET /api/droits`. Ce qui n'est pas encore dans la 1.0 (le portrait, les
-   * tempéraments, le Pas de Côté, Le Sans-Faute, les totaux tirés des réponses) est au futur, comme Juridique l'a écrit.
+   * tempéraments, le Pas de Côté, Le Sans-Faute, les totaux tirés des réponses, le code par e-mail) est au futur, comme
+   * Juridique l'a écrit.
    * Les deux phrases de la voie e-mail (Scaleway, la demande de code gardée 24 heures) ne sont pas ici : rien ne passe
    * par Scaleway tant que la voie est éteinte. Elles s'ajoutent quand elle s'allume.
    */
@@ -159,9 +164,11 @@ export const REGLAGES = Object.freeze({
           'Tes données ne servent qu’à ce qui suit, et à rien d’autre.',
           'Faire tourner le jeu. Pour tes réponses, c’est avec ton accord, donné sur la carte avant ta première réponse : sans cet accord, tu ne peux pas jouer. Ton compte, lui, est nécessaire pour te fournir le jeu.',
           'Protéger le jeu, et compter des gestes pour savoir s’il marche. Ces deux usages reposent sur notre intérêt légitime, c’est-à-dire un besoin raisonnable du jeu qui ne passe pas avant tes droits. Tu peux refuser qu’on compte tes gestes : Moi › Réglages › Compter mes gestes.',
-          // Retouche d'UX gardée : « une position nette sur une des huit tensions du portrait » au lieu de « un portrait
-          // déjà net » (le compte de D-052, point 2, porte sur « au moins un curseur net », pas sur un portrait entier).
-          'Plus tard, quand les joueurs seront assez nombreux, deux sortes de totaux sans nom seront tirées des réponses, couvertes par ton accord. D’abord la part de « aucune de ces raisons » sur chaque texte, pour repérer un texte mal écrit. Ensuite, sur tous les joueurs à la fois, combien ont une position nette sur une des huit tensions du portrait, un tempérament ou un Pas de Côté, pour régler les seuils du jeu. Ces totaux ne sont pas encore calculés.',
+          // Retouche d'UX, confirmée et corrigée par Juridique (sortie-juridique-confirmations.md, partie 1) : « une
+          // position nette sur au moins une des huit tensions du portrait » au lieu de « un portrait déjà net » (le
+          // compte de D-052, point 2, porte sur « au moins un curseur net », pas sur un portrait entier ; « au moins
+          // une », pour qu'on ne lise pas « sur une seule »).
+          'Plus tard, quand les joueurs seront assez nombreux, deux sortes de totaux sans nom seront tirées des réponses, couvertes par ton accord. D’abord la part de « aucune de ces raisons » sur chaque texte, pour repérer un texte mal écrit. Ensuite, sur tous les joueurs à la fois, combien ont une position nette sur au moins une des huit tensions du portrait, un tempérament ou un Pas de Côté, pour régler les seuils du jeu. Ces totaux ne sont pas encore calculés.',
           'Avec la mise à jour qui l’apporte, ton portrait sera calculé par le jeu à partir de tes réponses. Il ne servira qu’au jeu : aucune décision ne sera prise à ton sujet à partir de lui.',
           'Rien d’autre : tes données ne sont ni vendues, ni louées, ni utilisées pour de la publicité ou pour une autre activité. Elenchos n’a pas de publicité.',
         ]),
@@ -170,7 +177,9 @@ export const REGLAGES = Object.freeze({
         titre: 'Ce qui est gardé',
         lignes: Object.freeze([
           'Ton pseudo, et le nom de tes cercles.',
-          'Une empreinte de l’identifiant que donne Apple ou Google, ou de ton adresse e-mail si tu choisis le code par e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître, mais on ne peut pas en retrouver l’identifiant. L’adresse e-mail elle-même n’est jamais gardée.',
+          // Au futur, comme le code par e-mail, absent de la 1.0 (D-075 ; sortie-juridique-confirmations.md, partie 2).
+          // Le jour où la voie s'allume, cette ligne repasse au présent, avec les deux lignes de la voie e-mail (2.1).
+          'Une empreinte de l’identifiant que donne Apple ou Google, ou, quand le code par e-mail arrivera, de ton adresse e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître, mais on ne peut pas en retrouver l’identifiant. L’adresse e-mail elle-même ne sera jamais gardée.',
           'Ton accord : sa date et la version de la carte.',
           'Tes réponses (chiffrées), tes devinettes, tes points et tes titres du dimanche.',
           'Avec les mises à jour qui les apportent : Le Sans-Faute si tu l’obtiens, tes tempéraments, ton Pas de Côté s’il y en a un, et les tensions sur lesquelles tes réponses sont nettes (sans leur sens).',
@@ -190,8 +199,9 @@ export const REGLAGES = Object.freeze({
           'À 18h, ton cercle voit aussi la répartition des réponses du cercle sur le texte, c’est-à-dire combien ont choisi chaque position, sans les noms. Dans un petit cercle, elle peut laisser deviner qui a dit quoi, ou qui n’a pas répondu.',
           'Ton cercle voit si tu as déjà joué dans la journée, et les titres du dimanche.',
           'Avec une prochaine mise à jour, ton cercle verra aussi ton portrait : où tu te situes sur huit grandes tensions, par exemple entre sécurité et liberté, d’après tes réponses déjà révélées. Il verra aussi tes tempéraments, par exemple « souvent neutre » ou « souvent à contre-courant du cercle ». Et si une de tes réponses va nettement contre ton penchant habituel, il verra l’annonce d’un « Pas de Côté » sur ce texte.',
-          // Retouche d'UX gardée : « cette personne » (genre, D-011), et l'invité devine avant de découvrir.
-          'Tes trois premières réponses : si tu es la première personne à rejoindre un cercle, la personne qui t’invite les devine à son tour, puis les découvre. Tant que le cercle a moins de trois membres, elle apprend aussi combien des siennes tu as trouvées. Quand tu invites quelqu’un, tu lui envoies les tiennes : cette personne les devine, puis les découvre, avant d’entrer dans le cercle.',
+          // Retouche d'UX, confirmée et corrigée par Juridique (sortie-juridique-confirmations.md, partie 1) : « cette
+          // personne » (genre, D-011), l'invité devine avant de découvrir, « avant même » d'entrer dans le cercle.
+          'Tes trois premières réponses : si tu es la première personne à rejoindre un cercle, la personne qui t’invite les devine à son tour, puis les découvre. Tant que le cercle a moins de trois membres, elle apprend aussi combien des siennes tu as trouvées. Quand tu invites quelqu’un, tu lui envoies les tiennes : cette personne les devine, puis les découvre, avant même d’entrer dans le cercle.',
           'Si tu es dans plusieurs cercles (trois au plus), chacun voit la même chose de toi, séparément. Rien n’est jamais additionné ni partagé entre deux cercles.',
           'Personne d’autre ne voit tes réponses. {prenom} a les clés du jeu, mais aucun écran ne lui montre une réponse. La base n’est ouverte que pour réparer une panne, ou pour une demande de ta part que tu ne peux pas faire toi-même dans le jeu.',
           'Ce que ton cercle a vu, il l’a vu : effacer ne l’enlève ni des mémoires ni des captures d’écran.',
@@ -216,6 +226,9 @@ export const REGLAGES = Object.freeze({
           'Si tu t’arrêtes avant de créer ton compte : 7 jours. Une invitation vaut 7 jours.',
           'La trace de chaque message de 18h envoyé est gardée 7 jours. Il n’en reste ensuite qu’un total du jour, sans nom.',
           'Après un effacement, les copies de secours de l’hébergeur disparaissent en quatre semaines environ. Si l’une d’elles sert après une panne, ton effacement est refait.',
+          // Le limiteur de demandes (D-077, point 8 ; sortie-juridique-confirmations.md, partie 3) : « peut garder », car
+          // avec une session ouverte il compte par session.
+          'Pour se protéger de qui envoie trop de demandes à la fois, le jeu peut garder en mémoire une empreinte de ton adresse internet, sans jamais l’écrire, ni dans la base ni ailleurs. Il l’oublie au plus tard un quart d’heure après le dernier échange entre ton iPhone et le jeu.',
           'L’hébergeur garde aussi, de son côté, une trace technique des connexions pendant un an (voir « Où, et chez qui »).',
           'Les totaux de gestes, qui ne portent aucun nom, sont gardés sans limite. La durée des totaux tirés des réponses sera écrite ici avant leur premier calcul.',
           'Si Elenchos s’arrête un jour, tout est effacé, et on te prévient dans le jeu au moins un mois avant.',

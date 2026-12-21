@@ -28,14 +28,16 @@ export const PAGES = Object.freeze({
     contact: 'Une question : {contact}.',
   }),
 
-  /** N2, en page web : la page d'invitation ouverte sur Android ou un ordinateur (annexe, N2 ; D-054). Aucun bouton,
-   *  aucune promesse d'une version Android ; le lien n'est pas consommé. Sur un iPad, la page montre les gestes de
-   *  l'iPhone (`sansApplication`) : l'application pour iPhone s'y installe et s'y joue (D-077, point 2). */
+  /** N2, en page web : la page d'invitation ouverte sur Android ou un ordinateur, Mac compris (annexe, N2 ; D-054).
+   *  Aucun bouton, aucune promesse d'une version Android ; le lien n'est pas consommé. Sur un iPad, la page montre les
+   *  gestes de l'iPhone (`sansApplication`) : l'application pour iPhone s'y installe et s'y joue (D-077, point 2). N2
+   *  nomme donc l'iPad avec l'iPhone (Front-end, 21 décembre 2026, rapport sortie-integration-application.md) ; le Mac
+   *  n'y est pas, puisqu'il est décoché dans App Store Connect (D-077, point 2). */
   horsIphone: Object.freeze({
-    titre: 'Elenchos se joue seulement sur iPhone.',
+    titre: 'Elenchos se joue seulement sur iPhone ou iPad.',
     // Avec l'application (D-062), on ne joue plus dans Safari : la phrase ne dit plus « dans Safari » (UX, 21 décembre
-    // 2026).
-    ouvrir: 'Tu as un iPhone ? Ouvre ce lien sur ton iPhone.',
+    // 2026). « Tu en as un ? » reprend l'iPhone ou l'iPad du titre.
+    ouvrir: 'Tu en as un ? Ouvre ce lien dessus.',
     sinon: 'Sinon, tu ne peux pas jouer. Tu peux le dire à qui t’a envoyé ce lien.',
   }),
 

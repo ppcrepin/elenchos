@@ -132,6 +132,8 @@ Elle remplace la carte de test de D-061, comme D-075 le prévoit.
 
 ### 2.1 Le texte, prêt à poser
 
+Mis à jour le 21 décembre 2026 d'après sortie-juridique-confirmations.md.
+
 Il garde la forme que lit le serveur : un titre, trois lignes « En bref », puis des sections faites d'un titre et de lignes (`REGLAGES.n6`, `jeu/public/textes/reglages.js`). Le même texte est publié à `/confidentialite` (travail 2-10). Les blancs restent les trois réglages déjà prévus : `{responsable}` (prénom et nom), `{prenom}` et `{contact}`. Une ligne entre crochets ne se pose que si sa condition est remplie.
 
 UX a déjà posé la première version de ce texte dans le travail en cours, avec ses retouches de clarté et de genre. Ce qui suit est la version corrigée : UX y reporte les écarts.
@@ -153,13 +155,13 @@ UX a déjà posé la première version de ce texte dans le travail en cours, ave
 - Tes données ne servent qu'à ce qui suit, et à rien d'autre.
 - Faire tourner le jeu. Pour tes réponses, c'est avec ton accord, donné sur la carte avant ta première réponse : sans cet accord, tu ne peux pas jouer. Ton compte, lui, est nécessaire pour te fournir le jeu.
 - Protéger le jeu, et compter des gestes pour savoir s'il marche. Ces deux usages reposent sur notre intérêt légitime, c'est-à-dire un besoin raisonnable du jeu qui ne passe pas avant tes droits. Tu peux refuser qu'on compte tes gestes : Moi › Réglages › Compter mes gestes.
-- Plus tard, quand les joueurs seront assez nombreux, deux sortes de totaux sans nom seront tirées des réponses, couvertes par ton accord. D'abord la part de « aucune de ces raisons » sur chaque texte, pour repérer un texte mal écrit. Ensuite, sur tous les joueurs à la fois, combien ont un portrait déjà net, un tempérament ou un Pas de Côté, pour régler les seuils du jeu. Ces totaux ne sont pas encore calculés.
+- Plus tard, quand les joueurs seront assez nombreux, deux sortes de totaux sans nom seront tirées des réponses, couvertes par ton accord. D'abord la part de « aucune de ces raisons » sur chaque texte, pour repérer un texte mal écrit. Ensuite, sur tous les joueurs à la fois, combien ont une position nette sur au moins une des huit tensions du portrait, un tempérament ou un Pas de Côté, pour régler les seuils du jeu. Ces totaux ne sont pas encore calculés.
 - Avec la mise à jour qui l'apporte, ton portrait sera calculé par le jeu à partir de tes réponses. Il ne servira qu'au jeu : aucune décision ne sera prise à ton sujet à partir de lui.
 - Rien d'autre : tes données ne sont ni vendues, ni louées, ni utilisées pour de la publicité ou pour une autre activité. Elenchos n'a pas de publicité.
 
 **Ce qui est gardé**
 - Ton pseudo, et le nom de tes cercles.
-- Une empreinte de l'identifiant que donne Apple ou Google, ou de ton adresse e-mail si tu choisis le code par e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître, mais on ne peut pas en retrouver l'identifiant. L'adresse e-mail elle-même n'est jamais gardée.
+- Une empreinte de l'identifiant que donne Apple ou Google, ou, quand le code par e-mail arrivera, de ton adresse e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître, mais on ne peut pas en retrouver l'identifiant. L'adresse e-mail elle-même ne sera jamais gardée.
 - Ton accord : sa date et la version de la carte.
 - Tes réponses (chiffrées), tes devinettes, tes points et tes titres du dimanche.
 - Avec les mises à jour qui les apportent : Le Sans-Faute si tu l'obtiens, tes tempéraments, ton Pas de Côté s'il y en a un, et les tensions sur lesquelles tes réponses sont nettes (sans leur sens).
@@ -175,7 +177,7 @@ UX a déjà posé la première version de ce texte dans le travail en cours, ave
 - À 18h, ton cercle voit aussi la répartition des réponses du cercle sur le texte, c'est-à-dire combien ont choisi chaque position, sans les noms. Dans un petit cercle, elle peut laisser deviner qui a dit quoi, ou qui n'a pas répondu.
 - Ton cercle voit si tu as déjà joué dans la journée, et les titres du dimanche.
 - Avec une prochaine mise à jour, ton cercle verra aussi ton portrait : où tu te situes sur huit grandes tensions, par exemple entre sécurité et liberté, d'après tes réponses déjà révélées. Il verra aussi tes tempéraments, par exemple « souvent neutre » ou « souvent à contre-courant du cercle ». Et si une de tes réponses va nettement contre ton penchant habituel, il verra l'annonce d'un « Pas de Côté » sur ce texte.
-- Tes trois premières réponses : si tu es la première personne à rejoindre un cercle, la personne qui t'invite les devine à son tour, puis les découvre. Tant que le cercle a moins de trois membres, elle apprend aussi combien des siennes tu as trouvées. Quand tu invites quelqu'un, tu lui envoies les tiennes : il les découvre avant d'entrer dans le cercle.
+- Tes trois premières réponses : si tu es la première personne à rejoindre un cercle, la personne qui t'invite les devine à son tour, puis les découvre. Tant que le cercle a moins de trois membres, elle apprend aussi combien des siennes tu as trouvées. Quand tu invites quelqu'un, tu lui envoies les tiennes : cette personne les devine, puis les découvre, avant même d'entrer dans le cercle.
 - Si tu es dans plusieurs cercles (trois au plus), chacun voit la même chose de toi, séparément. Rien n'est jamais additionné ni partagé entre deux cercles.
 - [Quand « Quitter un cercle » est dans l'application] Si tu quittes un cercle, tes réponses n'y apparaissent plus. Tes titres du dimanche y restent, sous « un ancien membre ».
 - Personne d'autre ne voit tes réponses. {prenom} a les clés du jeu, mais aucun écran ne lui montre une réponse. La base n'est ouverte que pour réparer une panne, ou pour une demande de ta part que tu ne peux pas faire toi-même dans le jeu.
@@ -195,6 +197,7 @@ UX a déjà posé la première version de ce texte dans le travail en cours, ave
 - Si tu t'arrêtes avant de créer ton compte : 7 jours. Une invitation vaut 7 jours.
 - La trace de chaque message de 18h envoyé est gardée 7 jours. Il n'en reste ensuite qu'un total du jour, sans nom.
 - Après un effacement, les copies de secours de l'hébergeur disparaissent en quatre semaines environ. Si l'une d'elles sert après une panne, ton effacement est refait.
+- Pour se protéger de qui envoie trop de demandes à la fois, le jeu peut garder en mémoire une empreinte de ton adresse internet, sans jamais l'écrire, ni dans la base ni ailleurs. Il l'oublie au plus tard un quart d'heure après le dernier échange entre ton iPhone et le jeu.
 - L'hébergeur garde aussi, de son côté, une trace technique des connexions pendant un an (voir « Où, et chez qui »).
 - Les totaux de gestes, qui ne portent aucun nom, sont gardés sans limite. La durée des totaux tirés des réponses sera écrite ici avant leur premier calcul.
 - Si Elenchos s'arrête un jour, tout est effacé, et on te prévient dans le jeu au moins un mois avant.

@@ -205,3 +205,69 @@ Un constat, sans lien avec mon travail : pendant mes contrôles, des fichiers no
 3. **La carte d'accord ne donne toujours pas accès à N6** (recommandation d'UX antérieure, `droitsAVenir`) : non fait, hors brief.
 4. **Le mot « Aide »** pour la rubrique de « Signaler un problème » est un choix d'UX, sans maquette.
 5. **Les deux retouches de N6 qui touchent un fait** (partie 2, lignes 1 et 3) sont à confirmer par Juridique.
+
+---
+
+## Second passage : décisions de Juridique
+
+*21 décembre 2026. Front-end, avec UX pour les mots. Application de `docs/etape-6/rapports/sortie-juridique-confirmations.md`. Proposé, non relu : à passer par Cohérence puis par le Vérificateur. Aucun commit. Rien d'écrit dans `jeu/src/`, `.github/`, `docs/etape-6/pas-a-pas-etape1.md` ni `jeu/tests/socle/`.*
+
+**En bref.** Les décisions de Juridique sont appliquées mot pour mot. N6 passe de 66 à 67 lignes, avec toujours 6 adresses de contact. L'écran d'arrêt donne le chemin d'« Emporter mes données », et ce chemin suit les vrais noms de l'application. N2 nomme l'iPad. Les contrôles passent : **846 tests sur 846**.
+
+### Les dix tâches
+
+| # | Tâche | État | Détail |
+|---|---|---|---|
+| 1 | Retouches 1 et 3 de N6 | **Fait** | Les deux lignes entières de Juridique, mot pour mot : « sur **au moins une** des huit tensions » et « avant **même** d'entrer dans le cercle ». |
+| 2 | La ligne du limiteur | **Fait** | Mot pour mot, dans « Combien de temps », entre « Après un effacement, les copies de secours… » et « L'hébergeur garde aussi… ». N6 compte **67 lignes**, et toujours **6 contacts** : la nouvelle ligne n'en porte pas. |
+| 3 | « Ce qui est gardé », 2e ligne | **Fait** | « ou, quand le code par e-mail arrivera, de ton adresse e-mail » ; « ne sera jamais gardée ». Un commentaire dit que la ligne repasse au présent le jour où la voie e-mail s'allume. |
+| 4 | Les commentaires de `reglages.js` | **Fait** | Lignes 12-13 : cinq retouches, dont deux qui touchent un fait, confirmées et corrigées par Juridique ; la liste est en **partie 2**. Ligne 16 : « 15 ans, D-076, point 1 ». Le commentaire au-dessus de la retouche 1 suit le nouveau texte. Deux ajouts dans les commentaires : la ligne TestFlight est à poser avant d'inviter quiconque dans TestFlight ; le commentaire de la retouche 3 cite aussi Juridique. Rien ne change à l'écran. |
+| 5 | Écran d'arrêt : la phrase d'« Emporter mes données » | **Fait** | Posée après « Tu n'as rien à faire. », dans le même paragraphe. **Le chemin est juste, sans aucun écart** : l'onglet s'appelle « Moi » (`COMMUN.onglets.moi`), sa ligne « Réglages » (`REGLAGES.titre`), la ligne du réglage « Emporter mes données » (`REGLAGES.emporter.lien`). Un test vérifie que la phrase reprend ces trois noms. |
+| 6 | `REGLAGES.duree` | **Fait** | « Elenchos s'arrête le {date}. Ensuite, tout est effacé. » |
+| 7 | N2 | **Fait** | Ma phrase de la partie 11 est posée : « Elenchos se joue seulement sur iPhone ou iPad. » / « Tu en as un ? Ouvre ce lien dessus. » La 3e phrase ne change pas. Détail ci-dessous. |
+| 8 | `sortie/juridique.md`, 2.1 | **Fait** | Ajout de la ligne « Mis à jour le 21 décembre 2026 d'après sortie-juridique-confirmations.md. », juste sous le titre de 2.1. Cinq changements en tout, rien d'autre dans le fichier : les retouches 1 et 3, la ligne du limiteur à sa place, le temps de « Ce qui est gardé ». Un script compare 2.1 et N6 ligne à ligne. Il ne reste comme écarts que les trois retouches de clarté gardées (2, 4, 5), les deux lignes à condition (« Quitter », TestFlight) et la forme des trois variantes d'« Âge ». 2.1 compte désormais 69 lignes, l'application 67. |
+| 9 | Les tests | **Fait** | Voir plus bas. Les tests du socle ne changent pas : ils lisent N6 dans `reglages.js`, et `pages-sans-base.test.ts` compte toujours 6 contacts. Son test de N2 lit aussi les mots dans le fichier. |
+| 10 | `miseEnFormeUX: 'A_ECRIRE'` | **Gardé** | Inchangé. |
+
+### N2 : pourquoi la phrase est vraie pour ceux qui la lisent
+
+N2 n'est que la page web d'invitation, vue sur un Android ou sur un ordinateur, Mac compris. Dans l'application, le Mac a son propre écran, « Elenchos se joue sur iPhone » (`commun.js`). Cet écran n'est pas N2, et je ne l'ai pas touché.
+
+- **Un lecteur sur Android ou sur un ordinateur** qui a un iPad peut jouer, si la promesse est tenue. Elle l'est sur trois points :
+  - l'iPad joue en mode iPhone (D-077 point 2) ;
+  - le projet iOS ne demande que `arm64` et vise la famille iPhone : l'App Store le propose donc sur iPad ;
+  - la page d'invitation, sur iPad, montre les trois gestes (premier passage, partie 6).
+- **Le Mac n'est pas nommé**, et il ne doit pas l'être : il est décoché dans App Store Connect (D-077 point 2).
+- **D'où viennent les mots changés** : ce sont les mots d'équipe de N2 (`contenu-test.md`, annexe N2), écrits sous D-054 « iPhone seulement ». C'est D-077 point 2 qui change cette lecture. Aucune décision du porteur n'est modifiée.
+
+### Fichiers changés
+
+- `jeu/public/textes/reglages.js` : N6 (retouches 1 et 3, le limiteur, « Ce qui est gardé »), `duree`, `finDuTest.texte`, les commentaires.
+- `jeu/public/textes/pages.js` : `horsIphone.titre`, `horsIphone.ouvrir` et leur commentaire.
+- `docs/etape-6/sortie/juridique.md` : 2.1 seulement (cinq changements).
+- `jeu/tests/navigateur/reglages.test.ts` :
+  - la ligne de durée des Réglages ;
+  - dans N6, les quatre lignes en entier ; le limiteur est vérifié à sa place, entre ses deux voisines ; un dernier contrôle vérifie que rien ne parle du code par e-mail au présent ;
+  - la nouvelle phrase de l'écran d'arrêt.
+- `jeu/tests/navigateur/pages-web.test.ts` : le titre de N2 et sa 2e phrase, sur Android, sur un ordinateur et sur un Mac.
+- `jeu/tests/interface/textes.test.ts` : un nouveau test, sans navigateur. Il vérifie que N6 compte 67 lignes et 6 contacts, que le limiteur est à sa place et que rien n'est au présent pour le code par e-mail. Il vérifie aussi que le chemin de l'écran d'arrêt est fait des vrais noms, et contrôle `duree`.
+
+### Les contrôles
+
+Lancés dans `jeu/`, avec la base de test déjà en marche sur le port 54329 :
+`npx tsc -p tsconfig.json && npx tsc -p tsconfig.interface.json && npm run -s controle && BASE_DE_TEST_URL=… IGNORER_HORAIRES=oui npm test`
+
+- **`tsc` OK (les deux), `controle` OK.**
+- **846 tests sur 846, 0 échec, 0 sauté**, tests du navigateur compris. Le 846e est le nouveau test de `textes.test.ts`.
+- L'écran d'arrêt, plus long d'une phrase, passe la vérification d'écran sur iPhone 15 et sur iPhone SE.
+
+### Décisions touchées
+
+Aucune n'est modifiée. Appliquées : D-052 point 2, D-075, D-076 point 1, D-077 points 2, 7 et 8.
+
+### Limites et doutes
+
+1. **La ligne de l'écran Inviter** (`cercles.js`, `iphoneSeulement`) dit encore « Elenchos se joue seulement sur iPhone : invite des proches qui en ont un. ». Depuis D-077 point 2, c'est inexact pour un proche qui a un iPad. Je ne l'ai pas changée, car elle n'est pas dans le brief. Une phrase prête : « Elenchos se joue seulement sur iPhone ou iPad : invite des proches qui en ont un. » `CONTRAT.md` et un test de `cercles.test.ts` la citent.
+2. **Les documents qui décrivent N2** disent encore « seulement sur iPhone » : `docs/produit.md`, section 5, et `docs/onboarding.md`. À aligner par l'orchestrateur ou par UX. Je n'y ai pas touché.
+3. **Sur un vrai iPad**, il reste à vérifier deux choses : que le lien d'invitation ouvre bien l'application, une fois installée ; et que la recherche de secours marche sans `LIEN_APP_STORE` (premier passage, partie 11, point 2).
+4. **Une seule phrase pour deux idées** : sur l'écran d'arrêt, la phrase d'« Emporter » suit « Tu n'as rien à faire. » dans le même paragraphe, comme le dit le brief. Une ligne à part la détacherait mieux, mais il faudrait toucher l'écran : c'est à voir à la relecture d'UX.

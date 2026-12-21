@@ -100,7 +100,7 @@ describe('l’onglet Moi de l’étape 2, puis les Réglages (5.7)', () => {
           const tout = await texte(p.page);
           contient(tout, ['← Moi', 'Réglages', 'Compte', 'Pseudo', 'Marie ›', 'Connexion', 'Apple', 'Me déconnecter', 'Cercles', 'Famille · Amis',
             'Message de 18h', 'Recevoir le message de 18h', 'Tes données', 'Qui, durée, droits', 'Emporter mes données',
-            'Compter mes gestes dans les totaux', 'jamais sur ce qu’ils répondent', 'Elenchos s’arrête le 31 mars 2027 : ce jour-là, tout est effacé.',
+            'Compter mes gestes dans les totaux', 'jamais sur ce qu’ils répondent', 'Elenchos s’arrête le 31 mars 2027. Ensuite, tout est effacé.',
             'Aide', 'Signaler un problème', 'Tout effacer', 'Si tu n’ouvres pas le jeu pendant 12 mois, ton compte est effacé.']);
           // Aucun mot de l'essai n'atteint un joueur de la version publique.
           assert.ok(!/\btest\b|testflight/.test(tout), `ni « test » ni « TestFlight » dans « ${tout} »`);
@@ -197,6 +197,14 @@ describe('les gestes des Réglages', () => {
         'Camille a les clés du jeu', 'Tes droits', 'cherche « Se connecter avec Apple »', 'myaccount.google.com', 'cnil.fr',
         'Il faut avoir 15 ans ou plus pour jouer. Dès 15 ans', 'Si tu écris à contact-k4@exemple.invalid', 'Une capture de la révélation',
         'Signaler un problème']);
+      // Les lignes que Juridique a confirmées ou écrites (sortie-juridique-confirmations.md, parties 1 à 3), en entier.
+      contient(n6, [
+        'Ensuite, sur tous les joueurs à la fois, combien ont une position nette sur au moins une des huit tensions du portrait, un tempérament ou un Pas de Côté, pour régler les seuils du jeu.',
+        'Quand tu invites quelqu’un, tu lui envoies les tiennes : cette personne les devine, puis les découvre, avant même d’entrer dans le cercle.',
+        'Une empreinte de l’identifiant que donne Apple ou Google, ou, quand le code par e-mail arrivera, de ton adresse e-mail.',
+        'L’adresse e-mail elle-même ne sera jamais gardée.',
+        'Après un effacement, les copies de secours de l’hébergeur disparaissent en quatre semaines environ. Si l’une d’elles sert après une panne, ton effacement est refait. Pour se protéger de qui envoie trop de demandes à la fois, le jeu peut garder en mémoire une empreinte de ton adresse internet, sans jamais l’écrire, ni dans la base ni ailleurs. Il l’oublie au plus tard un quart d’heure après le dernier échange entre ton iPhone et le jeu. L’hébergeur garde aussi, de son côté,']);
+      assert.ok(!n6.includes('n’est jamais gardée'), 'le code par e-mail, absent de la 1.0, n’est pas au présent');
       assert.ok(!n6.includes('{'), 'chaque blanc est rempli');
       // Les lignes de l'essai (TestFlight, « Quitter ») ne sont pas dans la version publique.
       assert.ok(!/\btest\b|testflight|quitter/.test(n6), 'aucune ligne de l’essai dans N6');
@@ -368,7 +376,8 @@ describe('l’écran d’arrêt « Elenchos s’arrête le … »', () => {
       try {
         await verifie(p.page, 'fin_du_test');
         contient(await texte(p.page), ['Elenchos s’arrête le mercredi 31 mars', 'Tu peux jouer jusqu’à la fin de ce jour-là.',
-          'Ensuite, tout est effacé : ton compte, tes réponses, tes cercles.', 'Tout effacer dès maintenant', 'Compris']);
+          'Ensuite, tout est effacé : ton compte, tes réponses, tes cercles. Tu n’as rien à faire. Pour garder une copie de tes données, emporte-les avant : Moi › Réglages › Emporter mes données.',
+          'Tout effacer dès maintenant', 'Compris']);
         await p.page.getByRole('button', { name: 'Compris' }).click();
         await attendreEcran(p.page, 'aujourdhui');
         assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'fin_du_test', cercle: null }]);
