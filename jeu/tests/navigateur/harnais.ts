@@ -191,6 +191,14 @@ export async function attendreEcran(page: Page, nom: string): Promise<void> {
   await page.evaluate('document.fonts.ready.then(() => undefined)');
 }
 
+/** Comme `attendreEcran`, l'écran chargé en plus. Plusieurs écrans montrent, le temps de leur lecture au serveur, une
+ *  attente qui porte déjà leur nom (`aria-busy="true"` : ecrans/compte.js, entree.js, reglages.js). Pour lire ou vérifier
+ *  l'écran lui-même ; `attendreEcran` seul dit seulement qu'on y est arrivé (réparation des tests de l'étape 2). */
+export async function attendreEcranCharge(page: Page, nom: string): Promise<void> {
+  await page.waitForSelector(`section.ecran[data-ecran="${nom}"]:not(:has([aria-busy="true"]))`, { timeout: 10_000 });
+  await page.evaluate('document.fonts.ready.then(() => undefined)');
+}
+
 /**
  * Les vérifications communes à chaque écran (repris de l'essai 2) ; rend la liste des défauts, vide si tout va bien :
  * - rien ne déborde à droite (aucun défilement de côté, aucun élément visible au-delà du bord) ;

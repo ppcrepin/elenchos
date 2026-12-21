@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { BilanEntree, EcranCompte, EcranRejoindre, Etat, Voies, Visage } from '../../src/contrat.ts';
-import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
+import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
 
 after(fermerLesNavigateurs);
 
@@ -88,7 +88,8 @@ const texte = async (page: import('playwright-core').Page) => m((await page.loca
 const contient = (tout: string, mots: string[]) => { for (const x of mots) assert.ok(tout.includes(m(x)), `« ${x} » dans « ${tout} »`); };
 
 async function verifie(page: import('playwright-core').Page, ecran: string): Promise<void> {
-  await attendreEcran(page, ecran);
+  // L'écran chargé, pas son attente du serveur, qui porte le même nom (harnais.ts, `attendreEcranCharge`).
+  await attendreEcranCharge(page, ecran);
   assert.deepEqual(await verifierEcran(page), [], ecran);
 }
 

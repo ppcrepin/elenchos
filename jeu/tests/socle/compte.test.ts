@@ -252,7 +252,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
 
     // --- Le compte d'un invité ----------------------------------------------------------------------------------------
 
-    test('Apple : l’invité devient un compte, entre dans le cercle, son arrivée s’annonce à Thomas ; sa session provisoire est remplacée', async () => {
+    test('Apple : l’invité devient un compte, entre dans le cercle ; troisième, il le lance, sans annonce à Thomas, et son score part ; sa session provisoire est remplacée', async () => {
       const avant = await base.admin.query("SELECT 1 FROM membre WHERE cercle_id = $1", [famille.id]);
       const r = await apple(marie, 'creation', '000222.marie-c3.0002');
       assert.equal(r.statut, 200, JSON.stringify(r.json));
@@ -269,11 +269,13 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Ses réponses d'entrée, son accord (daté de l'accord), une seule identité, en empreinte.
       assert.equal((await base.admin.query('SELECT 1 FROM reponse WHERE joueur_id = $1', [id?.id])).rowCount, 3);
       assert.deepEqual((await base.admin.query<{ v: string }>('SELECT voie AS v FROM identite WHERE joueur_id = $1', [id?.id])).rows, [{ v: 'apple' }]);
-      // Thomas : le cercle avait deux membres, l'annonce part (le score à l'écran, D-011), sans miroir (Paul est déjà là).
+      // Thomas : le cercle avait deux membres (Thomas, Paul) ; Marie, la troisième, le lance. Ni annonce ni message, et
+      // son score part aussitôt (correction 1 de Game design, etape2-lectures-gd.md ; `produit.md` §5). L'annonce du
+      // deuxième membre, par le même crochet d'entrée, est vérifiée au test suivant (Zoé, dans Duo).
       const t = (await s.demande('GET', '/api/etat', { jeton: await sessionDe(J.thomas as Joueur) })).json.donnees;
-      assert.equal(t.annonces.length, 1);
-      assert.match(t.annonces[0].texte, /^Marie C3 a trouvé [0-3]\sde tes 3\sréponses\.$/);
-      assert.equal(t.annonces[0].aDeviner, false);
+      assert.deepEqual(t.annonces, []);
+      assert.deepEqual((await base.admin.query<{ score: number | null }>(
+        'SELECT score_entree AS score FROM invitation WHERE invite_joueur_id = $1', [id?.id])).rows, [{ score: null }]);
     });
 
     test('le créateur devine son premier invité : le miroir naît à l’entrée (D-006) ; Google crée le compte, à l’échange seulement', async () => {
@@ -579,6 +581,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         const r = await demande(jeton, 'POST', '/api/entree/repondre', { texte: t, reponse: null, pari: 3, jeton: i === 0 ? lien : null });
         assert.equal(r.statut, 200, JSON.stringify(r.json));
       }
+      // Inès répond au texte du jour ce matin, avant de rejoindre (pour Le Fidèle, plus bas).
+      await commeJoueur(base, ines.id, (c) => repondre(c, ines, duJour, { position: 4, raison: 1 }, 'jour'), undefined, MERCREDI_11H);
       const ecran = (await demande(jeton, 'GET', '/api/rejoindre')).json.donnees;
       assert.deepEqual([ecran.pseudo, ecran.pseudoPris, ecran.obstacle], ['Ines-Trace3', true, null]);
       assert.equal(ecran.invitant.pseudo, 'Hugo-C3');
@@ -590,9 +594,16 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const j = await demande(jeton, 'POST', '/api/rejoindre', { pseudo: 'Ines-Nouvelle' });
       assert.deepEqual(j.json.donnees, { cercle: { id: autre.id, nom: 'Autre-C3' } });
       assert.equal((await base.admin.query<{ p: string }>('SELECT pseudo AS p FROM joueur WHERE id = $1', [ines.id])).rows[0]?.p, 'Ines-Nouvelle');
-      // Le cercle avait deux membres : l'annonce part vers Hugo, l'invitant.
+      // Le cercle avait deux membres (Hugo, l'homonyme) ; Inès, la troisième, le lance : aucune annonce vers Hugo pour ce
+      // cercle, et son score part aussitôt (correction 1 de Game design, etape2-lectures-gd.md).
       const h = (await s.demande('GET', '/api/etat', { jeton: await sessionDe(J.hugo as Joueur) })).json.donnees;
-      assert.ok(h.annonces.some((x: { cercle: { id: string }; texte: string }) => x.cercle.id === autre.id && /^Ines-Nouvelle a trouvé\s/.test(x.texte)));
+      assert.ok(!h.annonces.some((x: { cercle: { id: string } }) => x.cercle.id === autre.id), JSON.stringify(h.annonces));
+      assert.deepEqual((await base.admin.query<{ score: number | null }>(
+        'SELECT score_entree AS score FROM invitation WHERE invite_joueur_id = $1 AND cercle_id = $2', [ines.id, autre.id])).rows, [{ score: null }]);
+      // Le Fidèle (correction 5) : sa réponse du matin, donnée avant d'entrer, compte aussi pour Autre-C3, une fois.
+      assert.deepEqual((await base.admin.query<{ n: number }>(
+        `SELECT cs.textes_repondus AS n FROM compte_semaine cs JOIN membre m ON m.id = cs.membre_id
+          WHERE m.cercle_id = $1 AND m.joueur_id = $2`, [autre.id, ines.id])).rows, [{ n: 1 }]);
     });
 
     test('Rejoindre : trois cercles pris pendant le défi ; le lien échu après 7 jours ; sans session, ou en provisoire : refusé', async () => {

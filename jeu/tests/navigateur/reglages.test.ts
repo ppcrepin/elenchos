@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Etat, Reglages, ToutEfface } from '../../src/contrat.ts';
-import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type ReglagesPont, type Taille, type Theme } from './harnais.ts';
+import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type ReglagesPont, type Taille, type Theme } from './harnais.ts';
 
 after(fermerLesNavigateurs);
 
@@ -68,7 +68,8 @@ const texte = async (page: import('playwright-core').Page) => m((await page.loca
 const contient = (tout: string, mots: string[]) => { for (const x of mots) assert.ok(tout.includes(m(x)), `« ${x} » dans « ${tout} »`); };
 
 async function verifie(page: import('playwright-core').Page, ecran: string): Promise<void> {
-  await attendreEcran(page, ecran);
+  // L'écran chargé, pas son attente du serveur, qui porte le même nom (harnais.ts, `attendreEcranCharge`).
+  await attendreEcranCharge(page, ecran);
   assert.deepEqual(await verifierEcran(page), [], ecran);
 }
 
@@ -292,7 +293,7 @@ describe('N14 : « Tout effacer »', () => {
     try {
       contient(await texte(p.page), ['Connexion', 'Google']);
       await p.page.getByRole('button', { name: 'Tout effacer' }).click();
-      await attendreEcran(p.page, 'effacer');
+      await attendreEcranCharge(p.page, 'effacer');
       assert.ok(!(await texte(p.page)).includes(m('Apple va te demander')));
       await p.page.getByRole('button', { name: 'Tout effacer' }).click();
       await verifie(p.page, 'efface');

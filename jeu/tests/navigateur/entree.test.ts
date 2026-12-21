@@ -15,7 +15,7 @@ import { after, describe, test } from 'node:test';
 import type {
   BilanEntree, CarteAccord, Etat, LienOuvert, ModeEntree, ReponseAffichee, RevelationEntree, TexteARepondre, Visage,
 } from '../../src/contrat.ts';
-import { ADRESSE, attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
+import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
 
 after(fermerLesNavigateurs);
 
@@ -87,7 +87,8 @@ const lienRecu = (jeton = JETON) => ({ adresseAuLancement: `${ADRESSE}/invitatio
 const OUVERT: LienOuvert = { etat: 'ouvert', mode: 'invite', invitant: THOMAS, dejaInscrit: false, premierTexte: texteDe(1), reprise: null };
 
 async function verifie(page: import('playwright-core').Page, ecran: string): Promise<void> {
-  await attendreEcran(page, ecran);
+  // L'écran chargé, pas son attente du serveur, qui porte le même nom (harnais.ts, `attendreEcranCharge`).
+  await attendreEcranCharge(page, ecran);
   assert.deepEqual(await verifierEcran(page), [], ecran);
 }
 
@@ -176,7 +177,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       await verifie(o.page, 'entree_refus');
       assert.ok((await texte(o.page)).includes(m('D’accord, rien n’a été gardé. Tu peux revenir par ce lien pendant 7 jours.')));
       await o.page.getByRole('button', { name: 'Retour au texte' }).click();
-      await attendreEcran(o.page, 'entree_texte');
+      await attendreEcranCharge(o.page, 'entree_texte');
       assert.equal(await o.page.locator('.opt[aria-pressed="true"]').count(), 0);
       assert.equal(srv.corpsDe('POST /api/accord').length, 0, 'rien n’est enregistré');
       assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);

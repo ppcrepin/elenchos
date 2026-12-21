@@ -23,6 +23,10 @@
 // Les obstacles : déjà membre (une fusion dans un compte qui y était déjà : Rejoindre le dit, et le défi s'arrête),
 // trois cercles, cercle complet ; tant qu'un obstacle dure, le défi reste en cours, 7 jours au plus après la liaison du
 // lien (ménage) : quitter un cercle (étape 3) ou une place libérée le rouvre.
+//
+// À chaque entrée (l'invité devenu compte, Rejoindre), juste après la place : une réponse déjà donnée au texte encore
+// ouvert compte aussi pour Le Fidèle de ce cercle (`compterLaReponseDejaDonnee`, routes/repondre.ts ; correction 5 de
+// Game design, etape2-lectures-gd.md, 2-6 lecture 12).
 
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -38,6 +42,7 @@ import { insererPlace, type AnnonceAEnvoyer, type ArriveeDansUnCercle } from './
 import type { DependancesRoutes } from './commun.ts';
 import { defiEnCours, finirLeDefi } from './entree.ts';
 import type { TableDuModule } from './index.ts';
+import { compterLaReponseDejaDonnee } from './repondre.ts';
 
 /** L'accroche de l'annonce d'arrivée (routes/cercles.ts, 2-4), passée par routes.ts. */
 export type Arrivee = {
@@ -166,6 +171,7 @@ export function creerCompte(d: DependancesRoutes, parties: { arrivee: Arrivee })
           const pseudo = (await c.query<{ pseudo: string | null }>('SELECT pseudo FROM joueur WHERE id = $1', [joueur])).rows[0]?.pseudo;
           if (!pseudo) throw new Refus('etape' as const);
           const place = await insererPlace(c, { cercle: lien.cercle, joueur, pseudo, createur: false });
+          await compterLaReponseDejaDonnee(c, place.membre, ctx.maintenant);
           const a = await arrivee.noter(c, contexteDe(ctx, joueur), { invitation: lien.invitation, membre: place.membre });
           await finirLeDefi(c, joueur);
           return a;
@@ -340,6 +346,7 @@ export function creerCompte(d: DependancesRoutes, parties: { arrivee: Arrivee })
             }
             const pseudo = (await c.query<{ pseudo: string }>('SELECT pseudo FROM joueur WHERE id = $1', [joueur])).rows[0]?.pseudo ?? '';
             const place = await insererPlace(c, { cercle: dr.cercle.id, joueur, pseudo, createur: false });
+            await compterLaReponseDejaDonnee(c, place.membre, ctx.maintenant);
             const annonce = await arrivee.noter(c, ctx, { invitation: dr.invitation, membre: place.membre });
             await finirLeDefi(c, joueur);
             return { cercle: dr.cercle, annonce };
