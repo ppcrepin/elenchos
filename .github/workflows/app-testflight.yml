@@ -122,7 +122,7 @@ jobs:
           fi
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 22.22.0
+          node-version: 22.24.0
           package-manager-cache: false
       - name: Bibliothèques
         run: |
@@ -169,7 +169,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 22.22.0
+          node-version: 22.24.0
           package-manager-cache: false
       - name: Machine et Xcode
         run: |
@@ -348,7 +348,7 @@ jobs:
             heure=$(TZ=Europe/Paris date +%H)
             jour=$(TZ=Europe/Paris date +%u)
             if [ "$jour" = "7" ] || [ "$((10#$heure))" -ge 15 ]; then
-              echo "refusé : il est 15h passées à Paris, ou dimanche ; rien n'est envoyé (D-043). Relancer demain matin."
+              echo "refusé : il est 15h passées à Paris, ou dimanche ; rien n'est déposé (D-043). Lancer une nouvelle exécution demain matin."
               exit 1
             fi
           fi

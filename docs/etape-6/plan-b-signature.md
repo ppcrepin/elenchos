@@ -2,7 +2,7 @@
 
 *Front-end, 21 décembre 2026 ; relu par Cohérence et le Vérificateur (OK avec corrections, appliquées). Complète `pas-a-pas-etape1.md`, sans le modifier : ses gestes « 1.11 bis » remplacent 1.11 et la partie 2 du guide ; les parties 3 à 5 ne changent pas. Écrans d'Apple, de GitHub et de Windows : ceux marqués ▲ sont décrits de mémoire ; les autres d'après les pages d'aide d'Apple et de GitHub relevées pour le guide (relevé de Front-end, 16 octobre 2026), car ce sont ceux de ses gestes 1.2, 1.3 et de sa partie 2.*
 
-**Quand :** seulement quand l'équipe vous écrit « on passe au plan B ». Elle vous le propose si Apple n'a pas donné l'accès demandé en 1.9 (la clé de fabrication) au bout de 48 heures (le guide, partie 6, disait une semaine : l'équipe raccourcit ce délai pour tenir le cap de D-075). Si Apple donne l'accès d'ici là, ne faites rien de cette page : vous faites 1.11 et la partie 2 du guide, comme prévu.
+**Quand :** seulement quand l'équipe vous écrit « on passe au plan B ». Elle vous le propose si Apple n'a pas donné l'accès demandé en 1.9 (la clé de fabrication) au bout de 48 heures (délai choisi par l'équipe pour tenir le cap de D-075). Si Apple donne l'accès d'ici là, ne faites rien de cette page : vous faites 1.11 et la partie 2 du guide, comme prévu.
 
 **Ce que ça change.** Sans la clé de fabrication, Apple ne signe pas l'application à notre place. Vous fabriquez donc vous-même, une fois, les trois pièces de la signature :
 - un **certificat** de distribution, avec sa clé privée ;
@@ -181,7 +181,8 @@ Dans la conversation, sans aucune valeur :
 
 L'équipe vous demande d'abord votre « allez-y » écrit du jour. Il vaut pour mettre la fabrication « à la main » sur `main` et `mise-en-ligne` (si 5.1 est fait, Scalingo réinstalle alors aussi le serveur), et pour son passage à blanc. L'envoi pour de bon demande un second « allez-y » (règle 3 du guide, D-075).
 - **Le passage à blanc** fabrique, vérifie, et fait examiner l'application par Apple, sans rien déposer : rien n'apparaît dans App Store Connect ni dans TestFlight ▲. Il éprouve aussi votre compte et le mot de passe pour app.
-- **Ensuite**, la suite est celle du guide : les parties 3, 4 et 5.1 si elles ne sont pas faites (la fabrication attend l'adresse du serveur, partie 4), puis 5.2 et 5.3 quand Elenchos apparaît dans TestFlight (D-077, point 4).
+- **Avant le passage à blanc**, les parties 3 et 4 du guide doivent être faites : la fabrication, même à blanc, attend l'adresse du serveur (partie 4). Si elles ne le sont pas, faites-les d'abord.
+- **Ensuite**, la suite est celle du guide : 5.1 s'il n'est pas fait, puis 5.2 et 5.3 quand Elenchos apparaît dans TestFlight (D-077, point 4).
 
 Le plan B retarde 5.2 : avant 5.2, remettez `PREMIER_JOUR` comme le dit 3.7 du guide (D-077, point 4). Après 5.2, n'y touchez plus.
 
@@ -199,7 +200,7 @@ Write-Host "Effacé."
 ```
 2. Il efface de Windows le certificat et sa clé privée, puis les fichiers de Téléchargements. Il vide aussi le presse-papiers. Les fichiers effacés ainsi ne passent pas par la corbeille.
 3. Si l'historique du presse-papiers de Windows est allumé (touche Windows + V) : **Paramètres** › **Système** › **Presse-papiers** › **Effacer** ▲.
-4. **Seulement si un mot de passe ou une longue suite de signes a été collé par erreur dans PowerShell** (une ligne rouge le montrait) : PowerShell l'a gardé dans son historique, un fichier de votre PC. Collez cette ligne, puis **Entrée** ▲ :
+4. **Seulement si un mot de passe ou une longue suite de signes a été collé par erreur dans PowerShell** (une ligne rouge le montrait) : PowerShell l'a gardé dans son historique, un fichier de votre PC. Ce geste-ci n'attend pas le « premier passage réussi » : faites-le dès que cela arrive. Collez cette ligne, puis **Entrée** ▲ :
    ```powershell
    Remove-Item (Get-PSReadLineOption).HistorySavePath -ErrorAction SilentlyContinue
    ```
@@ -212,7 +213,7 @@ Désormais, la seule copie du .p12 est dans le coffre GitHub, qui ne la remontre
 
 ## En cas de souci
 
-Comme dans le guide : arrêtez-vous, et écrivez-nous le numéro du geste et les mots exacts de l'écran, sans aucun secret. Les lignes rouges de PowerShell n'en contiennent pas, sauf si un mot de passe ou une valeur copiée a été collé au mauvais moment : relisez-les avant de nous les écrire. Si vous y voyez un mot de passe ou une longue suite de signes, ne nous les envoyez pas, et suivez la dernière ligne du tableau.
+Comme dans le guide : arrêtez-vous, et écrivez-nous le numéro du geste et les mots exacts de l'écran, sans aucun secret. Les lignes rouges de PowerShell n'en contiennent pas, sauf si un mot de passe ou une valeur copiée a été collé au mauvais moment : relisez-les avant de nous les écrire. Si vous y voyez un mot de passe ou une longue suite de signes, ne nous les envoyez pas. Écrivez-nous seulement « une ligne rouge montre un secret », avec le numéro du geste, et faites tout de suite le geste 4 de 1.11 bis.11. Rien n'est sorti de votre PC : il n'y a rien à révoquer.
 
 | Ce qui arrive | Ce que vous faites |
 |---|---|
@@ -226,7 +227,7 @@ Comme dans le guide : arrêtez-vous, et écrivez-nous le numéro du geste et les
 | Apple dit que le nombre maximal de certificats est atteint (1.11 bis.3) | Écrivez-nous. Ne révoquez rien seul. |
 | La fabrication s'arrête sur « refusé : » en nommant un secret ou un geste | L'équipe vous recopie la ligne. Refaites le geste nommé, puis remplacez le secret (**Update**). |
 | L'équipe vous demande l'« Apple ID » de la fiche d'Elenchos | C'est un nombre, sur App Store Connect › **Apps** › Elenchos › **Informations sur l'app** (en anglais : App Information) ▲. Ce n'est ni l'adresse de votre compte ni un mot de passe : écrivez-le-nous. |
-| Un fichier .p12 ou un mot de passe a été montré (envoyé, capturé, collé au mauvais endroit) | Écrivez-nous « un secret du plan B a été exposé », sans sa valeur. Pour le .p12, on révoque le certificat et on en refait un (1.11 bis.2 à 1.11 bis.6, puis 1.11 bis.9). Pour le mot de passe pour app, on le révoque sur account.apple.com et on en crée un autre. |
+| Un fichier .p12 ou un mot de passe a été montré (envoyé, capturé, collé dans un message, un document ou un site) | Écrivez-nous « un secret du plan B a été exposé », sans sa valeur. Pour le .p12, on révoque le certificat et on en refait un (1.11 bis.2 à 1.11 bis.6, puis 1.11 bis.9). Pour le mot de passe pour app, on le révoque sur account.apple.com et on en crée un autre. |
 
 **Ce que vous ne faites jamais :** nous envoyer le .p12, son mot de passe ou le mot de passe pour app ; vous les envoyer à vous-même, par e-mail, message ou note partagée ; les coller ailleurs que chez GitHub, dans votre gestionnaire, ou dans PowerShell quand le bloc de 1.11 bis.4 le demande ; mettre le mot de passe de votre compte Apple dans GitHub ; faire une capture de l'écran d'Apple qui affiche le mot de passe pour app (1.11 bis.7), d'un secret en cours de saisie chez GitHub (1.11 bis.9), ou d'une fenêtre PowerShell où un mot de passe a été collé ; révoquer un certificat sans nous en parler.
 

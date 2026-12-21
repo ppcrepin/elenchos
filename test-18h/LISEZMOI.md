@@ -87,7 +87,7 @@ Une ligne JSON par événement, avec des champs d'une liste fermée (`src/journa
 
 Pas de cadre web (le module `http` de Node suffit pour une dizaine de routes). Pas de bibliothèque d'envoi de messages : le chiffrement (RFC 8291) et la signature (RFC 8292) tiennent en 150 lignes sur `node:crypto`, et l'exemple chiffré de la RFC 8291 est rejoué octet pour octet par les tests. Toutes les versions, dépendances indirectes comprises, ont été publiées plus de deux semaines avant le 12 octobre 2026. `npm audit` : aucune faille connue ce jour-là.
 
-Node 22.22.0 (figé dans `engines`) lit le TypeScript directement (types effacés, sans fabrication) : `erasableSyntaxOnly` l'impose.
+Node 22.24.0 (figé dans `engines`) lit le TypeScript directement (types effacés, sans fabrication) : `erasableSyntaxOnly` l'impose.
 
 ## Vérifier sur sa machine
 

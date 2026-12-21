@@ -4,7 +4,7 @@
   "description": "Test du message de 18h (Elenchos, étape 6, travail 4). Jetable, sauf ce que chaque fichier marque « REPRIS ».",
   "type": "module",
   "engines": {
-    "node": "22.22.0"
+    "node": "22.24.0"
   },
   "scripts": {
     "start": "node src/principal.ts",
