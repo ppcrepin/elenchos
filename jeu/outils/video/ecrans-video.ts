@@ -107,10 +107,10 @@ async function garder(page: Page, nom: string) {
   await page.waitForTimeout(700);
   const problemes = await verifierEcran(page);
   if (problemes.length > 0) process.stdout.write(`${nom} : à voir : ${problemes.join(' ; ')}\n`);
-  const r = await page.evaluate(() => ({
+  const r = await page.evaluate(`({
     palette: document.documentElement.getAttribute('data-palette'),
-    html: (document.getElementById('application') as HTMLElement).outerHTML,
-  }));
+    html: document.getElementById('application').outerHTML,
+  })`) as { palette: string | null; html: string };
   gardes[nom] = r;
   writeFileSync(join(sortie, `${nom}.html`), r.html);
   await page.screenshot({ path: join(sortie, `${nom}.png`) });
