@@ -1,0 +1,98 @@
+{
+ "6525": {
+  "objet": "resolution",
+  "issue": "adopte",
+  "etape": "aucune",
+  "date": "2026-05-11",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Constance Le Grip",
+   "groupe": "Ensemble pour la République",
+   "depot": "2025-09-24"
+  },
+  "commission": "commission des affaires étrangères",
+  "orateurs": {
+   "Carole Guillerm": {
+    "vote": "pour",
+    "groupe": "Les Démocrates"
+   },
+   "Charlotte Parmentier-Lecocq": {
+    "vote": "pour",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Maxime Michelet": {
+    "vote": "contre",
+    "groupe": "Union des droites pour la République"
+   },
+   "Nadège Abomangoli": {
+    "vote": "contre",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   }
+  }
+ },
+ "2745": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-06-27",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Anchya Bamana",
+   "groupe": "Rassemblement National",
+   "depot": "2025-06-16"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Davy Rimane": {
+    "vote": "pour",
+    "groupe": "Gauche Démocrate et Républicaine"
+   },
+   "Dominique Voynet": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   },
+   "Estelle Youssouffa": {
+    "vote": "pour",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   },
+   "Maud Petit": {
+    "vote": "contre",
+    "groupe": "Les Démocrates"
+   }
+  }
+ },
+ "832": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-02-17",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Daniel Grenon",
+   "groupe": "Non inscrit",
+   "depot": "2024-12-03"
+  },
+  "commission": "commission du développement durable et de l'aménagement du territoire",
+  "orateurs": {
+   "Christelle Petex": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   },
+   "Daniel Grenon": {
+    "vote": "pour",
+    "groupe": "Non inscrit"
+   },
+   "Julie Ozenne": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   },
+   "Pierre Cazeneuve": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   }
+  }
+ }
+}
