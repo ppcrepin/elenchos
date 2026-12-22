@@ -704,6 +704,16 @@ Ces trois points sont présentés au porteur avec D-077, pour ratification.
 
 *Titre et point 3 reformulés le 22 décembre 2026, avant ratification (`docs/etape-6/rapports/guides-delta-coherence-d071.md`, point 4) : le fond ne change pas.*
 
+### D-080 — Âge des votes : comment le contrôle C27 lit D-074, point 2 · Arbitré par l'équipe (22 décembre 2026), à ratifier par le porteur, renversable
+
+Au titre de D-062 point 5. Relevé par Cohérence (`docs/etape-6/rapports/code-coherence-d071.md`, point 1 ; `docs/etape-6/rapports/c27-coherence-d071.md`). D-074 n'est pas modifié : ces quatre points le précisent.
+1. **« Environ deux ans et demi »** : un vote de plus de 30 mois avant le jour où son texte est servi n'est pas refusé ; Contenu le confirme, texte par texte. D-074 dit « environ », et la recommandation qu'il suit dit « parfois un peu plus », avec un cas à deux ans et sept mois (`docs/etape-6/couvrir-les-textes.md`, C2). Aucun plafond chiffré au-delà : seule la borne de l'Assemblée actuelle arrête. Avant de confirmer un texte de plus de 31 mois, l'équipe revient vers le porteur.
+2. **« L'Assemblée actuelle »** : un vote antérieur au 18 juillet 2024, première séance de la XVIIe législature, est refusé.
+3. **La base** : l'âge se compte depuis le jour où le texte est servi (premier jour plus rang), pour les 30 mois comme pour le cinquième de plus de 18 mois. Un texte d'entrée ou de réserve compte depuis le premier jour ; un texte d'entrée vieillit ensuite sans contrôle.
+4. **Le cinquième** se compte sur le lot importé, entrée et réserve comprises, arrondi vers le bas (13 sur 69), y compris sur un lot de lancement (D-077, point 3).
+
+Présenté au porteur avec les autres arbitrages de l'équipe sur les textes (D-073, D-074 point 5), avec la question des textes après le 15 janvier.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
