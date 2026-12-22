@@ -1,6 +1,6 @@
 # L'envoi à Apple, refusé une deuxième fois : le message au porteur et sa question
 
-*22 décembre 2026. Message séparé de celui de la vidéo (le porteur a reçu la vidéo seule, à sa demande). Les faits, le raisonnement et le changement de la fabrication sont en partie 6 de `video-3-conclusion.md`. Relu par le Vérificateur (`rapports/video-3-livraison-verification-2.md`), par Cohérence (`rapports/video-3-livraison-apple-coherence.md`) et par le Front-end (`rapports/envoi-apple-refus-frontend.md`) ; leurs corrections sont faites. Passe finale du Vérificateur : `rapports/envoi-apple-refus-verification.md` (OK avec corrections, clarté 8,5/10) ; ses corrections 1 à 4 et 6 à 15 sont faites, la 5 (le modèle des relectures) est tranchée par D-088.*
+*22 décembre 2026. Message séparé de celui de la vidéo (le porteur a reçu la vidéo seule, à sa demande). Les faits, le raisonnement et le changement de la fabrication sont en partie 6 de `video-3-conclusion.md`. Relu par le Vérificateur (`rapports/video-3-livraison-verification-2.md`), par Cohérence (`rapports/video-3-livraison-apple-coherence.md`) et par le Front-end (`rapports/envoi-apple-refus-frontend.md`) ; leurs corrections sont faites. Passe finale du Vérificateur : `rapports/envoi-apple-refus-verification.md` (OK avec corrections, clarté 8,5/10) ; ses corrections 1 à 4 et 6 à 15 sont faites, la 5 (le modèle des relectures) est tranchée par D-088 ; sa limite 10 aussi (l'option 1 dit TestFlight).*
 
 ## Le message
 
@@ -23,7 +23,7 @@
 ## La question, posée quand le porteur a dit qu'il a lu
 
 **En-tête « Apple »** — « Pour l'envoi à Apple, que fait-on ? »
-1. **Allez-y : lire le refus (Recommandé)** : je mets en ligne la version du jour (le jeu est le même) et je relance l'envoi ; rien à faire de votre côté, et l'on devrait enfin lire ce qu'Apple reproche.
+1. **Allez-y : lire le refus (Recommandé)** : je mets en ligne la version du jour (le jeu est le même) et je relance l'envoi ; rien à faire de votre côté. S'il passe, l'application arrive dans TestFlight ; sinon, l'on devrait enfin lire ce qu'Apple reproche.
 2. **Plan B tout de suite** : vous fabriquez le certificat sur votre PC, en 45 minutes environ (puis 5 un autre jour) ; mais si la cause est ailleurs que dans la signature automatique, il ne suffira pas.
 
 **Ce que couvre la réponse 1** (lecture de l'équipe, D-075 ; précédent d'un « allez-y » par QCM : D-082 point 1 ; l'« Allez y » précédent : D-087) :
