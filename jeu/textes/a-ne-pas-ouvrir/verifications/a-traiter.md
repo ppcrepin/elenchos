@@ -52,8 +52,24 @@
 - **T39 (jour 27) et T38 (jour 28)**, toujours en attente, entrent ensemble quand leurs relectures sont revenues : T39 (retouches du rapport n° 13 appliquées ; r4 « aucun ») à l'annotation ; T38 (r2 lue attendue, r4 nouvelle) à la fidélité et à l'annotation. Essai sur copie : un ordre sans toucher à la case Q ; OK avec cinq clés de plus (`ETAT.md`, point 7), dont deux tiennent à b1 (D-074 point 5, à ratifier).
 - **Réserve 2 (6513) retirée de la table** : même mesure que T38 (recoupement n° 12). Une réserve reste (7894).
 - **Relevé de la reprise** : 2257, écart de forme (groupe renommé, libellé actuel juste) ; 3264 (T36), `null` tient (à l'écran rien de faux ; `texte_tombe` dirait un lien faux) ; 10316 `texte_retire`, 7438 auteur, 3685 `navette` : inchangés.
-- **Attestation D-074 point 2** (lot actuel, 29 textes) : P = 21 et P = 22, 1 texte voté plus de 18 mois avant P et 1 avant son jour (T28, 19,1 mois) ; aucun au-delà de 30 mois ; un cinquième vaut 5,8. Tenu.
+- **Attestation D-074 point 2** (lot actuel, 29 textes ; corrigée au second tour, base du serveur : jour de jeu P + rang, plafond ⌊n/5⌋) : P = 21 et P = 22, 1 texte voté plus de 18 mois avant son service (T28, servi le 9 ou le 10 janvier 2027) ; aucun au-delà de 30 mois ; plafond 5. Tenu.
 - Contrôles P = 21 et P = 22 (`--lancement --comptes`, et avec `--organes`), `npm run -s controle`, `construire.py` : **OK**, 0 bloquant ; **16 clés** (trois reprises : empreinte changée, constat inchangé).
+
+### Second tour (même jour) : seconde lecture à l'aveugle et fidélité n° 14 tranchées
+
+*Remplace, pour T04, T07, T27, T30 et T39, les points ci-dessus. Détail : `ETAT.md`, section « dix-huitième agent Contenu, second tour ».*
+
+- **Bloquant pour l'import : T04 (jour 1).** La ligne 1 du faux arrêt de travail est retirée : la mesure a été supprimée par la commission mixte paritaire (rapport n° 14). Nouvelle ligne : « Les sommes soustraites par la fraude seraient mieux récupérées. » (le titre III du texte voté et du texte final). Avant l'import, il faut deux choses :
+  - la fidélité, point 1 de `verifications/reprise-modele-22-decembre/fidelite/a-verifier-2.md` ;
+  - la lecture à l'aveugle du texte seul (paquet A du troisième tour).
+  Si elle ne lit pas « solidarité ou responsabilité », T04 sort. T04 r2 est gardée (2 lectures sur 3), marquée fragile, et relue au paquet B.
+- **T30 (jour 23) : sort.** Quatre lectures à l'aveugle « sécurité ou liberté ». La fiche reste au jour 23, non ouverte (ouverture le 12 janvier 2027 à 18h avec P = 21, le 13 avec P = 22), jusqu'à son remplacement : sans elle, C3 ou C24 échoue. **Il faut un remplaçant « tradition ou changement » au jour 23**, écrit et vérifié avant cette date. C'est un amendement ou un article : un texte entier adopté est exclu par C21. Aucun réordonnancement ne tient C24 : T15 ne peut pas venir avant le jour 29 (C21), et la réserve 1 se heurte à la même borne. Aucun candidat propre n'est connu. **Repli, choix de l'équipe à dire au porteur** : un remplaçant d'une autre tension (ni P ni L), avec la clé `C24:lot:-:tension:T:1` jusqu'à l'entrée de T15 au jour 29. **Si rien n'est prêt à temps, T30 ne doit pas s'ouvrir.**
+- **T27 r4 (jour 18)** : retouche facultative du rapport n° 14 prise ; elle est relue au paquet B. **T07 (jour 4)** garde sa place (3 lectures sur 4). **T39** : tension confirmée ; attend avec T38. À son entrée, C27 relève « vote de plus de 18 mois » : c'est une clé de plus, sous le plafond (2 sur 31, plafond 6).
+- **À faire passer** :
+  - annotation à l'aveugle, en deux dossiers séparés : paquet A, textes seuls (T04 et deux témoins), scratchpad, `annotation-reprise-modele-3/paquet-A/` ; paquet B, raisons de T04 et de T27, `annotation-reprise-modele-3/paquet-B/`, à donner à d'autres lecteurs ou après le paquet A ; clé : `verifications/reprise-modele-22-decembre/annotation-3/cle.json` ;
+  - fidélité : `fidelite/a-verifier-2.md`.
+- **Outils alignés sur C27 (D-073 point 9)** : `outils/construire.py --premier-jour AAAA-MM-JJ` (répétable) porte C26 et C27 comme le serveur, avec la même base (P + rang), les mêmes motifs et les mêmes clés. Un essai différentiel donne les mêmes constats sur quatre premiers jours, cas limites compris. `planifier.py` ne compte pas l'âge, puisque les cases prévues n'ont pas de date.
+- Contrôles P = 21 et P = 22 (`--lancement --comptes`, et avec `--organes`), `npm run -s controle`, `construire.py` : **OK**, 0 bloquant ; **16 clés** (deux reprises : empreinte changée, constat inchangé).
 
 ## À ratifier ou à savoir
 

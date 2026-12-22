@@ -1,13 +1,23 @@
 """Construit le lot au format de jeu/textes/FORMAT.md, les fiches lisibles, et passe les contrôles automatiques.
 
 Usage : python3 -I construire.py <source.json> <table.json> <sortie lot.json> <sortie fiches.md> <sortie controles.md>
+        [--premier-jour AAAA-MM-JJ ...]
 
 - source.json : les textes, au format de FORMAT.md, avec en plus un champ « _notes » par texte (jamais publié).
 - table.json : la table des cases (entrée, jours, réserve) ; sert aux contrôles du lot sur les cases encore à écrire.
 Le lot écrit ne contient que les textes rédigés ; les contrôles du lot (C19 à C25) sont passés deux fois :
 sur le lot écrit, et sur la table entière (cases rédigées et cases prévues).
+C26 et C27 (dates des votes), comme le serveur (controles-textes.ts, controlerLesDatesDImport ; FORMAT.md, C27 ;
+D-080) : un vote antérieur au 18 juillet 2024 bloque toujours ; pour chaque premier jour P donné par --premier-jour
+(répétable), un vote du jour P ou après bloque (C26), et l'âge se compte depuis le jour où le texte est servi : P plus
+son rang pour un texte du jour, P pour un texte d'entrée ou de réserve. Au-delà de 30 mois : « vote de plus de 30 mois »,
+clé `vote.date:30-mois` ; sinon au-delà de 18 mois : « vote de plus de 18 mois », clé `vote.date` ; plus de ⌊n/5⌋ votes
+de plus de 18 mois (n : tous les textes du lot écrit, ceux de plus de 30 mois compris) : « trop de votes de plus de
+18 mois », bloquant. Sans --premier-jour, seule la borne du 18 juillet 2024 est contrôlée, comme le serveur.
 Typographie : apostrophe courbe et espaces insécables du compte rendu ramenées à la forme simple (partie 1).
 """
+import calendar
+import datetime
 import hashlib
 import json
 import re
@@ -28,6 +38,10 @@ CLES_TEXTE = ['id', 'role', 'rang', 'titre', 'lignes', 'tension', 'sens', 'commi
 CLES_VOTE = ['objet', 'issue', 'etape', 'date', 'suite', 'rejetDeProcedure']
 CLES_RAISON = ['id', 'cote', 'pole', 'texte', 'depute', 'source']
 PHRASE_SUPPRESSION = "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+# C27, comme le serveur (controles-textes.ts : DEBUT_DE_L_ASSEMBLEE_ACTUELLE, MOIS_DU_RELEVE, MOIS_AU_PLUS) ; D-080.
+DEBUT_DE_L_ASSEMBLEE_ACTUELLE = '2024-07-18'
+MOIS_DU_RELEVE = 18
+MOIS_AU_PLUS = 30
 INVISIBLES = re.compile('[\u00a0\u202f\u2007\u200b\u200c\u200d\u2060\ufeff\u2019\u2018]')
 
 
@@ -181,6 +195,51 @@ def empreinte_des_sept(ids):
     return hashlib.sha256(','.join(sorted(ids)).encode('utf-8')).hexdigest()[:8]
 
 
+def mois_avant(date, mois):
+    """La date `mois` mois avant `date` (le dernier jour du mois s'il n'existe pas), comme moisAvant du serveur."""
+    a, m, j = map(int, date.split('-'))
+    total = a * 12 + (m - 1) - mois
+    annee, m0 = divmod(total, 12)
+    return f'{annee:04d}-{m0 + 1:02d}-{min(j, calendar.monthrange(annee, m0 + 1)[1]):02d}'
+
+
+def jour_du_service(t, premier_jour):
+    """Le jour où un texte est servi, comme jourDuService du serveur : P + rang pour un texte du jour, P sinon."""
+    if t['role'] != 'jour':
+        return premier_jour
+    return (datetime.date.fromisoformat(premier_jour) + datetime.timedelta(days=t['rang'])).isoformat()
+
+
+def controles_dates(textes, premiers_jours, pb, conf):
+    """C26 et C27, comme controlerLesDatesDImport du serveur, pour chaque premier jour donné."""
+    for t in textes:
+        if t['vote']['date'] < DEBUT_DE_L_ASSEMBLEE_ACTUELLE:
+            pb.append(f"C27 {t['id']} : vote avant l’Assemblée actuelle ({t['vote']['date']})")
+    for p in premiers_jours:
+        anciens = []
+        for t in textes:
+            v, e8 = t['vote']['date'], t['empreinte'][:8]
+            if v >= p:
+                pb.append(f"C26 (premier jour {p}) {t['id']} : vote après le premier jour ({v})")
+            service = jour_du_service(t, p)
+            ancien = v < mois_avant(service, MOIS_DU_RELEVE)
+            if ancien:
+                anciens.append(t['id'])
+            if v < mois_avant(service, MOIS_AU_PLUS):
+                conf.append(f"C27 (premier jour {p}) {t['id']} : vote de plus de 30 mois (vote du {v}, servi le {service}) "
+                            f"[clé C27:{t['id']}:{e8}:vote.date:30-mois]")
+            elif ancien:
+                conf.append(f"C27 (premier jour {p}) {t['id']} : vote de plus de 18 mois (vote du {v}, servi le {service}) "
+                            f"[clé C27:{t['id']}:{e8}:vote.date]")
+        plafond = len(textes) // 5
+        if len(anciens) > plafond:
+            pb.append(f"C27 (premier jour {p}) : trop de votes de plus de 18 mois ({len(anciens)}, plafond {plafond} : "
+                      f"{', '.join(anciens)}) [clé C27:lot:-:plus-de-18-mois:{len(anciens)}:plafond:{plafond}]")
+        else:
+            conf.append(f"C27 (premier jour {p}) : {len(anciens)} vote(s) de plus de 18 mois avant leur service sur "
+                        f"{len(textes)} textes, plafond {plafond} ({', '.join(anciens) or 'aucun'})")
+
+
 def fenetres(seq, n):
     return [seq[k:k + n] for k in range(0, max(1, len(seq) - n + 1))] if len(seq) >= n else [seq]
 
@@ -279,7 +338,7 @@ def controles_lot(cases, pb, quoi):
     return a_confirmer
 
 
-def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controles):
+def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controles, premiers_jours=()):
     with open(chemin_source, encoding='utf-8') as f:
         src = simple(json.load(f))
     with open(chemin_table, encoding='utf-8') as f:
@@ -344,6 +403,7 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
                       'issue': t['vote']['issue'], 'procedure': t['vote']['rejetDeProcedure'],
                       'commission': t['commission'], 'formes': forme_de(t)} for t in textes]
     conf += controles_lot(cases_ecrites, pb, 'lot écrit')
+    controles_dates(textes, premiers_jours, pb, conf)
     # Orateurs (arbitrage de l'équipe, D-073 point 8) : un même député ne porte pas de raison deux jours de suite,
     # et au plus trois raisons dans tout le lot (entrée, jours et réserve).
     par_jour = {t['rang']: {r['depute']['nom'] for r in t['raisons']} for t in textes if t['role'] == 'jour'}
@@ -398,4 +458,10 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:6])
+    reste = sys.argv[6:]
+    if len(reste) % 2 or any(r != '--premier-jour' for r in reste[::2]):
+        sys.exit('arguments en trop : seul --premier-jour AAAA-MM-JJ (répétable) suit les cinq chemins')
+    premiers = reste[1::2]
+    for p in premiers:
+        datetime.date.fromisoformat(p)
+    main(*sys.argv[1:6], premiers_jours=premiers)

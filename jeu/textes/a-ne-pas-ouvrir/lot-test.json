@@ -438,7 +438,7 @@
       "rang": 1,
       "titre": "Lutter contre les fraudes sociales et fiscales",
       "lignes": [
-        "Un faux arrêt de travail ferait suspendre les indemnités journalières au moins six mois.",
+        "Les sommes soustraites par la fraude seraient mieux récupérées.",
         "Les sanctions contre les fraudeurs les plus organisés seraient renforcées.",
         "Le texte porte sur les fraudes aux aides sociales, aux cotisations et à l'impôt."
       ],
@@ -533,7 +533,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "a17aa8cc0bf0c8e27f4aba05f5a4e42abc19bce9697b3a68b3b6c072f9e46903"
+      "empreinte": "bc642eac371458fd01e0806cb88e36a812741b501becfd57da6f6cbb268a0881"
     },
     {
       "id": "T12",
@@ -2314,7 +2314,7 @@
           "id": "r4",
           "cote": "contre",
           "pole": 1,
-          "texte": "Ces gens ont droit au séjour : travailleurs, étudiants, conjoints de Français, parents d'enfants français.",
+          "texte": "Ce sont des personnes qui ont droit au séjour : travailleurs, étudiants, conjoints ou parents de Français.",
           "depute": {
             "nom": "Colette Capdevielle",
             "feminin": true,
@@ -2329,7 +2329,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "6d8f2177637a708a0651bb49796ab9cf2591bc250e9dbed3fac61acfb1847008"
+      "empreinte": "84da77b415c7550fb9b301659b599cd759bd414e5dd8b5a120389dd41f1b8bc7"
     },
     {
       "id": "T28",
@@ -2763,7 +2763,7 @@
       "lignes": [
         "En 2026, un viol sur mineur ne peut plus être poursuivi après les 48 ans de la victime.",
         "Cette limite disparaîtrait pour ce crime et d'autres crimes graves commis sur des enfants.",
-        "Depuis 1989, ce délai n'a cessé de s'allonger : 10, 20, puis 30 ans après la majorité."
+        "La justice pourrait alors poursuivre l'auteur à tout moment, tant qu'il est en vie."
       ],
       "tension": "T",
       "sens": 1,
@@ -2859,7 +2859,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "2829e352152f80c773f7ec8b2de9ba7ac447f9626172b44ce57f10afc04459ce"
+      "empreinte": "cd213e86d253b28887fb6b66d5dcb3a364c5a96066ab62e930c25c646736f8ac"
     },
     {
       "id": "T34",

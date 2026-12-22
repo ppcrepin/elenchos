@@ -1044,13 +1044,15 @@ Lus : `verifications/reprise-modele-22-decembre/` (annotation : `comparaison.txt
 
 ### 8. Attestation (D-074 point 2 ; demande de Cohérence)
 
-J'atteste, pour le lot `lot-test.json` tel qu'il est ce soir (29 textes : 3 d'entrée, 26 du jour ; le texte de rang k servi le jour P + k − 1, les textes d'entrée le jour P) :
+*Corrigée au second tour (même jour) : la première version comptait le service au jour P + k − 1 et écrivait le plafond « 5,8 » ; le serveur (C27, D-080 point 3) compte depuis le jour de jeu P + k (le texte de rang k s'ouvre à 18h la veille, FORMAT.md, partie 3) et plafonne à ⌊n/5⌋. Les nombres de textes ne changent pas ; deux dates et les plafonds changent. Recompté avec le serveur lui-même et avec `outils/construire.py --premier-jour` (point 11).*
 
-- **P = 21 décembre 2026** : 1 texte voté plus de 18 mois avant le premier jour (T28, vote du 5 juin 2025) ; 1 texte voté plus de 18 mois avant son jour de service (T28, 19,1 mois au 8 janvier 2027). Le plus ancien à son service : T28, 19,1 mois. Aucun au-delà de 30 mois.
-- **P = 22 décembre 2026** : mêmes nombres (T28, 19,1 mois au 9 janvier 2027).
-- Borne d'un cinquième : 1 texte sur 29 (un cinquième vaut 5,8). Les deux bornes de D-074 point 2 sont tenues.
-- Avec T39 et T38 entrés (31 textes) : 1 texte plus de 18 mois avant P (T28), 2 avant leur service (T28 ; T39, 18,7 mois au 16 ou 17 janvier 2027) ; le plus ancien, T28, 19,1 mois ; un cinquième vaut 6,2. Tenu aussi.
-- Calcul par programme (scratchpad : `contenu-18-scripts/age.py`, mois civils) ; le code des contrôles n'est pas touché.
+J'atteste, pour le lot `lot-test.json` tel qu'il est ce soir (29 textes : 3 d'entrée, 26 du jour ; le texte de rang k servi le jour de jeu P + k, les textes d'entrée le jour P) :
+
+- **P = 21 décembre 2026** : 1 texte voté plus de 18 mois avant son service (T28, vote du 5 juin 2025, servi le 9 janvier 2027 ; 583 jours). Aucun au-delà de 30 mois ; aucun avant le 18 juillet 2024.
+- **P = 22 décembre 2026** : mêmes nombres (T28, servi le 10 janvier 2027 ; 584 jours).
+- Plafond d'un cinquième : 1 texte sur 29, plafond ⌊29/5⌋ = 5. Les bornes de D-074 point 2, lues par D-080, sont tenues.
+- Avec T39 et T38 entrés (31 textes) : 2 textes de plus de 18 mois avant leur service, T28 et T39 (vote du 27 juin 2025, servi le 17 ou le 18 janvier 2027) ; plafond 6 ; aucun au-delà de 30 mois. Tenu aussi. **À l'entrée, T39 lève donc « vote de plus de 18 mois » (clé `C27:T39:<empreinte>:vote.date`), qu'il ne levait pas quand l'âge se comptait depuis le premier jour : une clé de plus à confirmer à l'entrée.**
+- Calcul : le serveur (`node outils/controle-textes.ts … --premier-jour`), `outils/construire.py --premier-jour` et le script de travail `contenu-18-scripts/age.py` (scratchpad), alignés sur le serveur ; le code des contrôles du serveur n'est pas touché.
 
 ### 9. Vérifications à faire passer
 
@@ -1063,3 +1065,65 @@ J'atteste, pour le lot `lot-test.json` tel qu'il est ce soir (29 textes : 3 d'en
 Lot : jours 1 (T04), 4 (T07, notes seulement), 7 (T11), 10 (T13), 14 (T20), 17 (T24), 18 (T27), 23 (T30). En attente : jours 27 (T39) et 28 (T38). Jour 30 à pourvoir (T40 retirée) ; jour 29 (T15) attend avec lui ; jour 31 toujours sans fiche.
 
 Outils du dix-huitième agent (scratchpad, `contenu-18-scripts/`) : `faire_corr.py` (corrections du lot, pour `outils/corriger.py`), `attente.py` (corrections de T38 et T39 par `corriger.py`, sur un lot enveloppe), `paquet18.py` (paquet d'annotation : textes et raisons choisis séparément), `age.py` (attestation), `voir.py`, `txt.py`.
+
+## 22 décembre 2026 — dix-huitième agent Contenu, second tour : seconde lecture à l'aveugle et fidélité n° 14 tranchées
+
+Sources : `verifications/reprise-modele-22-decembre/annotation-2/` (LISEZ-MOI.md, comparaisons), `verifications/reprise-modele-22-decembre/fidelite/rapport-14-2026-12-22.md`. Lot de test relu et contrôlé après chaque enregistrement (premiers jours 21 et 22, avec et sans `--organes`) : OK ; `npm run -s controle` : OK.
+
+### 1. Ce qui compte dans la seconde lecture
+
+- a1 et a2 ont lu le paquet B avant le paquet A : leurs tensions ne comptent pas, leurs raisons comptent. Un écart : T04 r2, lue 0 (solidarité) par a1 ; a2 lit 1, la clé.
+- a3 et a4 ont lu le paquet A seul : T04 « solidarité ou responsabilité » (la clé), T07 « indépendance ou ouverture » (la clé), T39 la clé ; T30 « sécurité ou liberté », toutes deux.
+
+### 2. Décisions
+
+- **T04 r2 : gardée, marquée fragile.** Deux lectures sur trois tiennent la clé (règle du cas T13). Relue dans le paquet B du troisième tour ; si elle est encore lue 0, remplacée par une autre attendue « responsabilité » du côté « pour ». Note « r2 (reprise) ».
+- **T04 ligne 1 : réécrite une seconde fois.** « Les sommes soustraites par la fraude seraient mieux récupérées. » (63 signes ; le titre III, même intitulé au texte voté, T.A. n° 263, et au texte final, T.A. n° 279). La ligne proposée par le rapport n° 14 (suspension jusqu'à trois mois sur indices) n'est pas prise : la décision n° 2026-904 DC (« Partiellement conforme ») n'a pas pu être lue, faute d'accès aux sites du Conseil constitutionnel, de Légifrance et de vie-publique ; et une suspension sur indices porte l'axe « sécurité ou liberté ». Notes E2 (« Ligne 1 ») et E3 (« Vote ») appliquées. Nouvelle lecture du texte seul (paquet A du troisième tour) ; si elle ne lit pas « solidarité ou responsabilité », T04 sort et le jour 1 est à repourvoir avant l'import.
+- **T30 : sort.** Quatre lectures à l'aveugle « sécurité ou liberté » sur deux versions de la ligne 3 ; aucune « tradition ou changement ». La règle était posée d'avance : la retouche E1 du rapport n° 14 n'est pas tentée, car une cinquième lecture pour la même ligne reviendrait à chercher la lecture voulue. La ligne 3 vérifiée est rétablie (rapports n° 8 et 9). La fiche reste au jour 23 du lot de test, **non ouverte** (elle s'ouvre le 12 janvier 2027 à 18h avec P = 21, le 13 avec P = 22), jusqu'à son remplacement : la retirer seule ferait échouer C3 ou C24. Note « Retrait (décidé) ».
+- **C24 sans T30 : il faut un remplaçant « tradition ou changement » au jour 23.** Aucun réordonnancement ne tient la borne basse (2 textes T pour 25 à 28 textes du jour) :
+  - T15, le seul autre texte T écrit et vérifié, ne peut pas venir avant le jour 29 (C21 : T04 et T09, deux textes entiers adoptés, tiennent la fenêtre 1-28) ;
+  - la réserve 1 (7894, texte entier adopté) se heurte à la même borne de C21 ; elle est d'ailleurs du dossier du jour 5 ;
+  - T21 et T23 sont retirées.
+  Le remplaçant doit être un amendement ou un article (pas un texte entier adopté, C21). Il ne doit être du dossier d'aucun texte du lot. Pas de raison d'un orateur des jours 22 ou 24 (D-073 point 8). Il doit être écrit et vérifié (fidélité, lecture à l'aveugle, relevé) avant le 12 janvier 2027. **Aucun candidat propre n'est connu** : stock de 18 mois et fenêtre de 24 mois fouillés par les agents précédents (points plus haut). Une recherche de ce tour, par mots-clés, n'a rien trouvé de nouveau ; elle n'a pas été poussée plus loin. **Repli** si rien n'est trouvé : un remplaçant d'une autre tension, ni P (jour 22) ni L (jour 24), avec la clé `C24:lot:-:tension:T:1` jusqu'à l'entrée de T15 au jour 29 (29 textes du jour, 2 textes T : la borne). Ce repli est un choix de l'équipe, à dire au porteur.
+- **T27 r4 : retouche facultative prise**, mot pour mot du rapport n° 14 : « Ce sont des personnes qui ont droit au séjour : travailleurs, étudiants, conjoints ou parents de Français. » Relue dans le paquet B du troisième tour.
+- **T07 : garde sa place.** Trois lectures sur quatre tiennent la clé ; note « Tension (seconde lecture) » ; pas de réécriture.
+- **T39 : tension confirmée** ; attend avec T38 (jours 27 et 28) ; note « Tension (seconde lecture) ».
+
+### 3. Confirmations
+
+Deux clés réindexées. Les empreintes ont changé, mais les constats et les noms sont les mêmes ; il y a toujours 16 clés :
+- `C16:T27:6d8f2177:raisons[1].depute.elision` devient `C16:T27:84da77b4:raisons[1].depute.elision` ;
+- `C16:T30:2829e352:raisons[3].depute.elision` devient `C16:T30:cd213e86:raisons[3].depute.elision` (retour à l'empreinte d'avant la ligne 3 réécrite).
+
+### 4. Troisième tour de lecture à l'aveugle
+
+Les paquets sont dans deux dossiers séparés : la leçon de annotation-2 est qu'un lecteur du paquet A ne doit pas voir le paquet B.
+- Paquet A, textes seuls : `annotation-reprise-modele-3/paquet-A/paquet-textes.md` (scratchpad). Il contient T04, qui compte, et deux témoins (T10, T16), qui ne comptent pas. Aucune tension n'y est montrée.
+- Paquet B, raisons : `annotation-reprise-modele-3/paquet-B/paquet-raisons.md`. Il contient les quatre raisons de T04 et les quatre de T27, et il montre la tension de chaque fiche. Il est à donner à d'autres lecteurs, ou après le paquet A.
+- Clé : `verifications/reprise-modele-22-decembre/annotation-3/cle.json` (le champ `compte` marque les témoins). Les codes sont neufs : 227 codes déjà pris évités.
+
+### 5. Fidélité
+
+`verifications/reprise-modele-22-decembre/fidelite/a-verifier-2.md` :
+- T04 ligne 1, vérification entière (urgent : jour 1) ;
+- notes E2 et E3 de T04 ;
+- T27 r4 ;
+- T30 ligne 3 rétablie, contrôle court.
+
+### 6. Outils alignés sur C27 du serveur (D-073 point 9 ; D-080)
+
+- `outils/construire.py` porte maintenant C26 et C27 comme `controlerLesDatesDImport` du serveur :
+  - option `--premier-jour AAAA-MM-JJ`, répétable ;
+  - service au jour P + rang pour un texte du jour, P pour un texte d'entrée ou de réserve ;
+  - mêmes bornes (18 juillet 2024, 18 mois, 30 mois, plafond ⌊n/5⌋), même calcul des mois (dernier jour du mois s'il n'existe pas) ;
+  - mêmes motifs (« vote de plus de 18 mois », « vote de plus de 30 mois », « vote avant l'Assemblée actuelle », « trop de votes de plus de 18 mois ») et mêmes clés (`vote.date`, `vote.date:30-mois`).
+  - Sans `--premier-jour`, seule la borne du 18 juillet 2024, comme le serveur sans premier jour. L'ancien motif « vote trop ancien » n'apparaît dans aucun outil.
+- Essai différentiel contre le serveur (`contenu-18-scripts/c27_diff.py`, scratchpad), sur quatre premiers jours, dont deux conçus pour les cas limites : 18 et 30 mois au jour près, fin de mois, vote d'avant l'Assemblée, C26, plafond dépassé (10 pour un plafond de 5). Mêmes constats des deux côtés, partout. Clé de T28 identique (`C27:T28:0eabcc39:vote.date`).
+- `outils/planifier.py` ne compte pas l'âge : les cases prévues n'ont pas de date, et les jours écrits gardent leur rang. C'est `construire.py`, passé après chaque planification, qui le contrôle.
+- Le lot produit ne change pas ; seul `controles.md` gagne les lignes C27. À passer désormais : `construire.py … --premier-jour 2026-12-21 --premier-jour 2026-12-22`.
+
+### 7. Jours touchés
+
+Lot : jours 1 (T04), 4 (T07, note), 18 (T27), 23 (T30, sort ; reste non ouverte jusqu'au remplaçant). En attente : jour 27 (T39, note). Jour 23 à repourvoir avant le 12 janvier 2027 ; jour 1 à repourvoir avant l'import si la nouvelle lecture de T04 ne lit pas la clé.
+
+Outils de ce tour (scratchpad, `contenu-18-scripts/`) : `faire_corr2.py`, `paquet18b.py` (paquets A et B dans deux dossiers, témoins), `c27_diff.py`, `age.py` (aligné sur le serveur).

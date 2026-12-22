@@ -32,4 +32,8 @@ Lot écrit : 29 textes. Table : 60 cases.
 - C23 (lot écrit) : fenêtre 1 tension SR : 3 sens 0, 1 sens 1
 - C23 (lot écrit) : fenêtre 1 tension SO : 4 sens 0, 1 sens 1
 - C24 (lot écrit) : tension L : 1 textes (attendu 2 à 5)
+- C27 (premier jour 2026-12-21) T28 : vote de plus de 18 mois (vote du 2025-06-05, servi le 2027-01-09) [clé C27:T28:0eabcc39:vote.date]
+- C27 (premier jour 2026-12-21) : 1 vote(s) de plus de 18 mois avant leur service sur 29 textes, plafond 5 (T28)
+- C27 (premier jour 2026-12-22) T28 : vote de plus de 18 mois (vote du 2025-06-05, servi le 2027-01-10) [clé C27:T28:0eabcc39:vote.date]
+- C27 (premier jour 2026-12-22) : 1 vote(s) de plus de 18 mois avant leur service sur 29 textes, plafond 5 (T28)
 - Orateurs à deux ou trois raisons : Alexis Jolly 2, Charles Rodwell 2, Colette Capdevielle 2, Constance de Pélichy 3, Gabrielle Cathala 2, Jean-Pierre Vigier 2, Léa Balage El Mariky 2, Matthieu Bloch 2, Michaël Taverne 2, Nathalie Colin-Oesterlé 2, Nicole Dubré-Chirat 2, Olivier Fayssat 2, Philippe Juvin 2, Sabine Gervais 2, Shéhérazade Bentorki 2, Sophie Taillé-Polian 2, Stéphane Peu 2, Sylvie Bonnet 2, Yannick Monnet 2, Éric Michoux 2
