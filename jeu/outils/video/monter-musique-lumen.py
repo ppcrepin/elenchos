@@ -12,7 +12,7 @@ Le montage (points choisis par mesure : attaques, et ressemblance de l'harmonie 
   la reprise forte (1:42,56) sur la fin du retournement : aucune retenue fabriquée ;
 - coupe 2 une mesure après la reprise (1:46,55), vers 2:10,26, même place dans la mesure (ressemblance 0,96) ;
 - l'attaque de 2:13,22 tombe avec le logo (0,33 s après sa première image), la descente pendant le sens du mot, le
-  dernier accord après « Fait pour l'iPhone. » ; fondu sur la dernière seconde.
+  dernier accord après « Fait pour l'iPhone. » ; fondu de 0,8 s, fini 0,1 s avant la fin.
 
 Usage : python3 -I monter-musique-lumen.py <morceau.mp3> <sortie.wav> --retournement S --logo L --fin E
 """
