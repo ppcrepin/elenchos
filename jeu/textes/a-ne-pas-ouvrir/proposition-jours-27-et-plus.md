@@ -31,14 +31,14 @@
 | (a) Exception C21 `objet:texte`, fenêtre 1, un texte (T15 au jour 27) | **0 jour net** : T15 passe du jour 29 au jour 27 ; la première échéance d'un texte neuf recule du 02/01 au 03/01 | D-041 (règle de forme ; D-073 pt 9 l'applique à l'objet) | Porteur |
 | (b1) Clés C24 de borne haute pour S, EP et SO (6 avant n = 33, 7 avant n = 41) | Aucun texte par elle-même ; ouvre aux jours 27 à 32 les trois tensions au plus gros stock | C24 (à confirmer, proposé par Contenu) ; conforme à D-074 pt 5 (concentration sur S, SR, SO, EP, environ 10 sur 63, au-dessus de la borne 9 de C24 à n = 63) | Équipe (orchestrateur ; ratification de D-074 pt 5 en attente) |
 | (b2) Clés C24 de borne basse (EM, L, P, T sous floor(n/8)−1 à partir de n = 32), comme la clé L:1 | Lève l'obligation de 5 jours mineurs sur 6 (jours 27 à 32) | C24 (à confirmer) | Équipe |
-| (b3) Septième texte des affaires sociales (D-074 pt 3), jours 27 et 28 seulement | Ouvre ce stock aux jours 27 et 28 (dans la liste neuve : 44 amendements rejetés et 28 articles adoptés ; ses 4 textes adoptés restent bloqués par C21 dans la fenêtre 1), pour une grande tension : SR sans clé ; S, EP et SO avec (b1) | Aucune : application d'une décision du porteur (cas « le plafond bloque une grande tension ») | Équipe |
+| (b3) Septième texte des affaires sociales (D-074 pt 3), jours 27 et 28 seulement | Ouvre ce stock aux jours 27 et 28 (dans la liste neuve : 44 amendements rejetés et 28 articles adoptés ; ses 4 textes adoptés restent bloqués par C21 dans la fenêtre 1), pour une grande tension : SR sans clé ; S, EP et SO avec (b1) | Aucune : applique D-074 pt 3 ; la liste des grandes tensions, et (b1) pour S, EP et SO, reposent sur D-074 pt 5, à ratifier ; condition de C25 attestée par confirmation | Équipe |
 | (b4) C23 assoupli | Rien avant le jour 56 (non bloquant en lancement) | E9 (D-030) | Porteur |
 | (b5) C21 : bande d'un quart à trois quarts pour `objet:` | 7 formes rares → **5** jusqu'au jour 43 ; 9 → 6 jusqu'au jour 56 | D-041 | Porteur |
 | (b6) C21 : `objet:texte` hors contrôle | 7 → **4** jusqu'au jour 43 ; des textes entiers adoptés remplissent 7 jours sur 17 | D-041, D-073 pt 9 | Porteur |
 | (b7) C21 : l'objet ne compte plus | 7 → **0** jusqu'au jour 56 | D-041 (le « type d'objet » y figure), D-073 pt 9 | Porteur |
 | (c) Recherche neuve, règles telles qu'écrites | Tous les jours 27 à 43 en principe ; limite réelle : le rendement de lecture et la cadence (partie 4) | Aucune | Équipe |
 | (d) Textes retirés | 0, ou 1 au mieux (T19, réécrite) | Aucune pour T19 | Équipe |
-| (e1) C26 lu « vote antérieur à l'entrée au lot » | Votes à partir du 05/01 ; service au plus tôt vers le jour 35 (05/01 + 4 jours de circuit + 14 jours) | C26 (lecture de Back-end ; E11, « déjà voté », tient) ; touche la pratique de D-073 pt 7 | Équipe (Back-end, Cohérence, Juridique) |
+| (e1) C26 lu « vote antérieur au jour d'ouverture du texte » (proposition de Back-end, sortie-serveur.md 7.3 ; E11 tient) | Votes à partir du 05/01 ; service au plus tôt vers le jour 35 (05/01 + 4 jours de circuit + 14 jours) | C26 (lecture de Back-end ; E11, « déjà voté », tient) ; touche la pratique de D-073 pt 7 | Équipe (Back-end, Cohérence, Juridique) |
 | (e2) Marge ramenée de 14 à 7 jours | Aucun texte ; chaque échéance recule de 7 jours (jour 27 : 09/01 ; jour 43 : 25/01) | Règle de l'équipe | Équipe |
 | (e3) Jour vide décidé d'avance (mécanique de D-077 pt 3) | Aucun ; chaque date manquée coûte un jour de jeu | D-074 pt 4 (« aucun repli décidé d'avance ») | Porteur |
 | (e4) D-073 pt 6 (2 par dossier) ou pt 8 (député) assouplis | pt 6 : 288 votes écartés par le crible pour ce motif, mais un même débat reviendrait ; pt 8 : un seul orateur bloqué, gain nul | D-073 pts 6 et 8 | Équipe (arbitrages à ratifier) |
@@ -113,3 +113,5 @@ Un QCM, quatre options : (c)+(b) sans changement (recommandé), (a), (b5), (e3).
 ## 7. Contrôle de fin de passe
 
 Empreintes de départ : `contenu-14/sha256-depart.txt`. Les empreintes de fin sont relues sur les mêmes fichiers, plus `FORMAT.md`, `controles-textes.ts` et `construire.py` (le résultat est dans le rapport de la passe).
+
+*Corrigé le 22 décembre d'après Cohérence (`docs/etape-6/rapports/textes-apres-jour-26-coherence.md`) : lignes (b3) et (e1).*
