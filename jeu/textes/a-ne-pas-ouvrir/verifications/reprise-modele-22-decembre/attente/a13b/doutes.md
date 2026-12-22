@@ -1,0 +1,5 @@
+- 012B03 : SO retenue, mais S (liberté face à la dérive autoritaire) se défend ; le texte gèle l'adhésion tout en la laissant ouverte, donc « ouverture » conditionnelle.
+- DF96CA : reproche d'incohérence passée, aucune des deux valeurs ; le côté défavorable est déduit du ton, la raison ne conclut pas explicitement.
+- BC7F63 : ouverture retenue ; « face aux ingérences » peut aussi se lire comme indépendance (de l'Europe ou de la Géorgie).
+- E04F76 : hésitation réelle entre ouverture (entrer dans l'Union) et indépendance (droit d'un peuple à choisir seul) ; ouverture retenue.
+- C266E3 : indépendance retenue au sens de préserver l'Union de l'élargissement ; pourrait être « aucune » (argument d'efficacité institutionnelle).

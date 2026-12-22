@@ -1,0 +1,36 @@
+- 13BC3A : hésitation entre S (liberté) et SO (ouverture) ; le sens est le même (deuxième valeur).
+- 6EAB7D : P retenu, mais EP (privé, liberté du propriétaire forestier) se défend ; « innovation » colle mal à la coupe rase.
+- 0B54A4 : S retenu ; « liberté » lu comme refus de la peine sans issue, lecture un peu forcée.
+- 964B16 : SO ou S (sécurité, contrôle) ; même sens (première valeur).
+- 157998 : SO retenu ; SR (solidarité envers les victimes) ou S possibles.
+- 1287CE : SR retenu ; T (retour à l'état antérieur) possible.
+- A40455 : SO retenu ; S (sécurité) possible, même sens.
+- 67E5D6 : texte à trois volets (L locale, EP privé, P innovation) ; EP retenu sans conviction.
+- 8B56A9 : EP retenu ; S (liberté d'entreprendre et d'informer) possible.
+- A6D250 : S (sécurité) retenu ; T (changement) possible, et le sens s'inverserait alors (1).
+- 615D32 : T (tradition) retenu ; S (protéger ou laisser choisir) possible, même sens.
+- FD4E16 : S (croisement de fichiers) retenu ; SR (responsabilité, donc 1) tout aussi défendable, sens inversé.
+- BD4CF4 : EP retenu ; L (accord d'entreprise contre règle nationale) ou EM possibles.
+- 671582 : SO retenu ; P (précaution, information du consommateur) possible.
+- E6D33D : S, mais « sécurité » est ambigu : le chiffrement protège aussi la sécurité des données.
+- Paquet B : le fichier a été lu d'un seul tenant ; chaque fiche a été jugée sur son seul contenu, mais les autres fiches du même texte étaient déjà visibles.
+- 826CC2 : réfute une objection pratique (preuves) ; « aucun » retenu, « changement » possible.
+- 6578F8 : phrase descriptive ; lue comme favorable (la négociation existe déjà), côté incertain.
+- C924BA : argument d'adaptation des forêts ; « innovation » retenu, mais pourrait aussi se lire comme précaution face aux sécheresses.
+- 6BCD39 : argument d'autorité ; « aucun » retenu, « sécurité » possible.
+- D65066 : « liberté » (vie privée) retenu ; se lit aussi comme sécurité des données.
+- 6B9FF8 : « liberté » retenu ; l'argument est en partie factuel (aucun).
+- F172EF : « liberté » retenu faute de mieux ; la valeur réelle est la réinsertion (aucune des deux).
+- 0F72B2 : même remarque que F172EF.
+- A6180A : constat juridique ; côté défavorable déduit (il faut bien encadrer), valeur « aucun ».
+- 731E68 : objection éthique ; « précaution » retenu, « aucun » possible.
+- 8BC0E4 : chiffre brut ; « mérite » retenu (taux jugé confiscatoire), « aucun » possible.
+- E507D6 : argument de droit aux soins et de gratuité ; « État » retenu, lien indirect.
+- 5A924C : justification technique du nouveau seuil ; « aucun » retenu, « État » possible.
+- 094C48 : en partie pratique ; « indépendance » retenu pour le maintien du contrôle, « aucun » possible.
+- 3FAE38 : défend le texte au nom de la survie de Schengen, donc « ouverture », à contre-sens du texte ; « aucun » possible.
+- 936368 : « responsabilité » retenu ; « solidarité » (protéger le pot commun) possible.
+- 0CA845 : ne répond pas directement au texte ; lue comme défavorable à l'abrogation, côté incertain.
+- F4D210 : lue comme défavorable (ne pas tout dégeler) au nom d'une solidarité ciblée ; valeur 0 à contre-sens, « aucun » possible.
+- 19EB31 : « responsabilité » retenu ; argument de financement, « aucun » possible.
+- AAA421 : argument d'égalité devant la mort ; « changement » retenu, « aucun » possible.

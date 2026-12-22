@@ -1,0 +1,10 @@
+- 753740 : T retenue au paquet A (supprimer = garder le thermique plus longtemps), mais P se défend autant, et S (liberté de choix) aussi ; sous P, le sens de « favorable » est ambigu (précaution climatique d'un côté, prudence face à l'électrique de l'autre).
+- 2D475B : EP retenue ; S (sécurité des infrastructures contre liberté de propriété) est une lecture voisine.
+- 9A4CA8 : précaution retenue (méfiance envers l'électrique), mais c'est aussi une raison pratique de ressources ; « aucune » possible.
+- D70113 : précaution au sens climatique ; elle se trouve alors du côté opposé à la précaution de 9A4CA8, les deux camps se réclament de la même valeur.
+- 6F916A : innovation nette, pas de doute sur le côté ; l'argument est aussi de compétitivité industrielle.
+- 28FB08 : coût, aucune des deux.
+- 50B5EC : argument d'inutilité pratique, aucune des deux ; la mention du département et des mairies évoque plutôt la tension locale/nationale.
+- 9A0880 : privé retenu (protection du propriétaire) ; peut se lire comme simple défiance pratique envers l'État payeur, donc « aucune ».
+- 572CD0 : garantie pratique, aucune des deux ; pourrait compter comme rassurance en faveur de l'État.
+- 3D0561 : État retenu au sens d'intérêt général et de services publics ; la raison parle de droits, pas d'État, le rattachement est indirect.

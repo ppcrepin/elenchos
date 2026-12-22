@@ -1,0 +1,41 @@
+# Doutes — paquet A (textes)
+- 13BC3A : hésitation SO / S (délit pénal) ; dans les deux cas, favorable sert la seconde valeur.
+- 0833DB : EM retenu ; SR (responsabilité individuelle) possible.
+- 6EAB7D : P retenu faute de mieux ; « innovation » décrit mal l'exploitation forestière, EP (privé) possible.
+- 0B54A4 : S retenu, mais la suppression sert mal « la liberté » (plutôt proportionnalité des peines).
+- 964B16 : SO retenu ; S possible.
+- 157998 : SO retenu ; la protection des victimes relève aussi de S, sens alors incertain.
+- 1287CE : SR retenu ; T (retour à l'état antérieur) possible.
+- A40455 : SO retenu ; S ou L possibles.
+- 67E5D6 : texte à trois mesures hétérogènes (L, EP, P) ; EP retenu, sans conviction.
+- 8B56A9 : EP retenu ; S (liberté de la presse / pluralisme) possible.
+- A6D250 : S retenu ; T (changement d'un principe ancien du droit) possible.
+- 615D32 : T retenu ; S (liberté de choisir) ou P possibles ; favorable sert la première valeur dans tous les cas.
+- FD4E16 : S retenu (croisement de fichiers) ; SR (responsabilité) possible, le sens s'inverserait.
+- BD4CF4 : EP retenu (loi contre accord d'entreprise) ; L possible, le sens s'inverserait.
+- 671582 : SO retenu (« sans feu vert européen ») ; P possible.
+
+# Doutes — paquet B (raisons)
+- CE97CD : solidarité retenue, mais la raison parle surtout d'équité du ciblage ; « aucun » possible.
+- 91381B : indépendance retenue ; raison surtout de rigueur procédurale, « aucun » possible.
+- 65010F : « vide » juridique, mais au service de la sécurité ; « aucun » possible.
+- 0E4672 : argument d'effet collatéral, « aucun » retenu ; sécurité possible.
+- 244669 : innovation retenue ; la raison décrit un bénéfice médical, ni vraiment précaution ni innovation.
+- 9157D2 : côté défavorable sûr ; valeur incertaine (pérennité du système pour tous = solidarité, effort de chacun = responsabilité).
+- 6AB0FE : « aucun » (vide juridique) ; précaution possible.
+- 6F568E : « aucun » (procès équitable, droit) ; tradition possible.
+- 60BD60 : changement retenu, mais la raison invoque en réalité la liberté de choix.
+- AC0D2D : la raison défend le côté « liberté » du texte par un argument de sécurité ; sécurité retenue.
+- 82E04E : côté incertain (article inutile donc à supprimer, lecture retenue ; ou sans danger donc à garder).
+- 195054 : « aucun » (efficacité de l'outil) ; indépendance possible.
+- 75256A : innovation retenue par défaut ; argument économique, « aucun » possible.
+- 1DE7E0 : raison à deux faces (efficace mais encadré) ; lu comme défense de l'article, sécurité.
+- 404C81 : réfutation factuelle, « aucun » ; égalité possible.
+- EDA556 : mérite retenu ; argument d'efficacité, « aucun » possible.
+- CBBF82 : « aucun » ; ni État ni privé n'est invoqué.
+- 36DB76 : « aucun » (information du consommateur) ; aucune des deux valeurs ne convient bien.
+- 5374A0 : « aucun » (respect du dialogue social) ; responsabilité possible.
+- 8688D4 : « aucun » ; décision locale possible.
+- 3B2B1F : « aucun » (cause du déficit) ; solidarité possible.
+- C16F4B : « aucun » : la raison relève de la sécurité, hors de la tension affichée.
+- 2289DE : État retenu (la règle protège les locataires) ; lien indirect.

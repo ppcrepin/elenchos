@@ -1,0 +1,354 @@
+{
+ "textes": {
+  "73296F": {
+   "tension": "EM",
+   "favorable": 0
+  },
+  "13BC3A": {
+   "tension": "SO",
+   "favorable": 1
+  },
+  "0833DB": {
+   "tension": "EM",
+   "favorable": 1
+  },
+  "6EAB7D": {
+   "tension": "P",
+   "favorable": 1
+  },
+  "0B54A4": {
+   "tension": "S",
+   "favorable": 1
+  },
+  "99E918": {
+   "tension": "SO",
+   "favorable": 0
+  },
+  "8ACCC7": {
+   "tension": "EM",
+   "favorable": 0
+  },
+  "964B16": {
+   "tension": "SO",
+   "favorable": 0
+  },
+  "157998": {
+   "tension": "SO",
+   "favorable": 0
+  },
+  "4E5D50": {
+   "tension": "S",
+   "favorable": 1
+  },
+  "AC25CC": {
+   "tension": "SR",
+   "favorable": 0
+  },
+  "32E2EC": {
+   "tension": "P",
+   "favorable": 1
+  },
+  "1287CE": {
+   "tension": "SR",
+   "favorable": 0
+  },
+  "A40455": {
+   "tension": "SO",
+   "favorable": 0
+  },
+  "67E5D6": {
+   "tension": "EP",
+   "favorable": 1
+  },
+  "8B56A9": {
+   "tension": "EP",
+   "favorable": 1
+  },
+  "4A1FEC": {
+   "tension": "S",
+   "favorable": 0
+  },
+  "82DF72": {
+   "tension": "P",
+   "favorable": 0
+  },
+  "66E630": {
+   "tension": "L",
+   "favorable": 1
+  },
+  "0D5452": {
+   "tension": "SR",
+   "favorable": 0
+  },
+  "A6D250": {
+   "tension": "S",
+   "favorable": 0
+  },
+  "615D32": {
+   "tension": "T",
+   "favorable": 0
+  },
+  "FD4E16": {
+   "tension": "S",
+   "favorable": 0
+  },
+  "74C7EF": {
+   "tension": "S",
+   "favorable": 1
+  },
+  "BD4CF4": {
+   "tension": "EP",
+   "favorable": 1
+  },
+  "DA024D": {
+   "tension": "EP",
+   "favorable": 0
+  },
+  "671582": {
+   "tension": "SO",
+   "favorable": 0
+  },
+  "62EAD7": {
+   "tension": "EP",
+   "favorable": 0
+  },
+  "E6D33D": {
+   "tension": "S",
+   "favorable": 0
+  }
+ },
+ "raisons": {
+  "179D8B": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "DA1BB4": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "88E5E5": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "CE97CD": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "3BA150": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "479544": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "57DA80": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "91381B": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "65010F": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "0315B5": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "0A5372": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "90B4ED": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "0E4672": {
+   "cote": "contre",
+   "valeur": "aucun"
+  },
+  "57EEED": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "E51BEC": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "244669": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "9157D2": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "6AB0FE": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "75F5D5": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "9F7624": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "6F568E": {
+   "cote": "contre",
+   "valeur": "aucun"
+  },
+  "123AB0": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "B847AF": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "60BD60": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "DFA8E3": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "AC0D2D": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "A0FDDC": {
+   "cote": "contre",
+   "valeur": "aucun"
+  },
+  "081737": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "1CF4BE": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "82E04E": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "5A23A0": {
+   "cote": "contre",
+   "valeur": "aucun"
+  },
+  "195054": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "E4DABA": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "EE5B2B": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "394F7B": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "75256A": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "BC70DB": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "F772ED": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "CFD7A7": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "2289DE": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "1DE7E0": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "404C81": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "24A427": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "EDA556": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "13AD4A": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "2B305D": {
+   "cote": "pour",
+   "valeur": 0
+  },
+  "9C4548": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "CBBF82": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "895511": {
+   "cote": "contre",
+   "valeur": "aucun"
+  },
+  "36DB76": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "5374A0": {
+   "cote": "contre",
+   "valeur": "aucun"
+  },
+  "A8D9B7": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "8688D4": {
+   "cote": "contre",
+   "valeur": "aucun"
+  },
+  "81A62D": {
+   "cote": "contre",
+   "valeur": 1
+  },
+  "BBCCD6": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "3B2B1F": {
+   "cote": "pour",
+   "valeur": "aucun"
+  },
+  "C16F4B": {
+   "cote": "contre",
+   "valeur": "aucun"
+  },
+  "E83F49": {
+   "cote": "pour",
+   "valeur": 1
+  }
+ }
+}

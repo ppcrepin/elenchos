@@ -1,0 +1,20 @@
+## a1 (textes) + a1 et a2 (raisons)
+145 éléments comparés ; 8 écarts
+- texte T07 : tension S au lieu de SO
+- texte T30 : tension S au lieu de T
+- texte T04 : tension S au lieu de SR
+- T11 r3 : valeur aucun au lieu de 0
+- T24 r4 : valeur aucun au lieu de 0
+- T27 r2 : valeur 0 au lieu de aucun
+- T20 r4 : valeur aucun au lieu de 0
+- T13 r2 : valeur 1 au lieu de aucun
+## a2 (textes)
+- texte T30 : tension S au lieu de T
+- texte T04 : tension S au lieu de SR
+## T38 (clé : vague-13/annotation-reprise/cle.json)
+5 éléments comparés ; 1 écarts
+- T38 r2 : valeur 1 au lieu de 0
+## T39 et T40 (clé : vague-14/annotation/cle.json)
+10 éléments comparés ; 2 écarts
+- texte T40 : tension T au lieu de P
+- T39 r4 : valeur aucun au lieu de 1
