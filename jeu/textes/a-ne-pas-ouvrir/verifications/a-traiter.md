@@ -21,14 +21,15 @@
 - **T36 est proche de T18** (même tension, sens, issue, groupe auteur ; même oratrice « contre ») : C24 et D-073 point 8 tenus, ce dernier à la borne (trois raisons, jours 2, 13 et 26) : plus aucune raison d'elle au lot.
 - **« Indépendance ou ouverture » : le sens 0 perd quatre fois sur cinq**, le sens 1 gagne une fois sur une. Régularité de fond, que ni C21 ni C23 ne voient : en pourvoyant les cases de sens 1 de cette tension (jours 43, 45, 47), préférer un rejet de plus si C20 le permet. **À savoir pour l'orchestrateur ; aucune décision demandée.**
 
-## Jours 27 et 28 : deux fiches en attente (quinzième agent Contenu, 22 décembre 2026)
+## Jour 28 : une fiche en attente, jours 27, 30 et 31 à pourvoir (seizième agent Contenu, 22 décembre 2026)
 
-- **T37 (4813), jour 27** et **T38 (6525), jour 28**, dans `source/en-attente/` ; vague 13 prête (`verifications/vague-13/` ; copies à l'aveugle `annotation-v13/` et `releve-v13/` dans le scratchpad). Détail : `ETAT.md`, quinzième agent.
-- **À entrer ensemble** (C22 : T37 a une raison RN, la seule possible). **T15 au jour 29 à entrer avec le texte du jour 30**, sans raison RN : sinon RN 16 pour une borne de 15,5 (relevé de `construire.py`).
-- **Le jour 30 doit être un article rejeté** (C21, forme « article », à la sortie de T12 de la fenêtre) ; `planifier.py` ne trouve pas d'ordre sans cela ; la table du dépôt est à refaire à l'entrée (une case rejetée passe à l'objet « article »).
-- **T37 : la décision n° 2026-902 DC reste à lire** (comme celle de T35) : y chercher « traitements algorithmiques » ; une censure ferait sortir T37 (D-073 point 7).
-- Clés à poser à l'entrée (empreintes de l'essai) : `C16:T37:58401610:raisons[0].depute.elision`, `C17:T37:58401610:raisons[2].texte`, `C18:T38:fb39e251:titre`, `C18:T38:fb39e251:lignes[0]`, `C24:lot:-:tension:S:6`, `C24:lot:-:tension:SO:6` (b1, D-074 point 5, à ratifier). T38 ajoute la commission des affaires étrangères (`PO59047`) à la table des commissions de la source.
-- Jours 30 et 31 : pas de fiche ; la piste des fraudes est écartée pour cette passe (raisons « pour » RN ou DR seulement, décision n° 2026-904 DC « partiellement conforme » non lue, articles adoptés).
+- **T37 (4813) retirée** (recoupement n° 10 : « recoupe ») : `source/retirees/T37-4813.json`. Sa case de la table reste à remplacer ; ses clés sont sans objet.
+- **T38 (6525), jour 28**, dans `source/en-attente/`, retouchée d'après le rapport de fidélité n° 12 (ligne 3 et quatre notes). **Reprise de l'annotation à l'aveugle de T38 à faire passer** : `verifications/vague-13/annotation-reprise/` (clé à part ; copies sans clé `annotation-v13b/` dans le scratchpad). Détail : `ETAT.md`, seizième agent.
+- **T38 ne peut pas entrer seule** : au jour 27, C24 (deux jours de suite « indépendance ou ouverture » après T36) ; au jour 28 sans jour 27, C3. **Elle entre avec un texte neuf au jour 27**, d'une autre tension, sans raison RN (C22 : 15 pour 15,5 à 128 raisons avec T15). **T15 au jour 29** entre avec le texte du jour 30.
+- **C22 : Horizons & Indépendants sous la borne basse** (7 pour 7,3 à 7,5) : un des textes des jours 27, 30 et 31 doit apporter une raison HOR.
+- La consigne « le jour 30 doit être un article rejeté » tombe avec T37.
+- Clés à poser à l'entrée de T38 (empreinte nouvelle) : `C18:T38:213fb7a1:titre`, `C18:T38:213fb7a1:lignes[0]`, `C24:lot:-:tension:SO:6` (b1, D-074 point 5, à ratifier). La clé `C24:lot:204e213f:suite:T36-T38`, demandée si T38 était au jour 27, n'est pas à poser. T38 ajoute la commission des affaires étrangères (`PO59047`) à la table des commissions de la source.
+- **Vague 14 : recoupement d'abord** : `verifications/vague-14/recoupement/liste.md` (huit scrutins, rangés ; 2745 en tête pour le jour 27, 1719 pour le jour 30 ou 31). Aucune fiche écrite.
 
 ## À ratifier ou à savoir
 

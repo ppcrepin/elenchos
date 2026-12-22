@@ -1,0 +1,43 @@
+{
+ "textes": {
+  "012B03": {
+   "id": "T38",
+   "tension": "SO",
+   "sens": 1
+  }
+ },
+ "raisons": {
+  "DF96CA": {
+   "id": "T38",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "SO",
+   "sens": 1
+  },
+  "BC7F63": {
+   "id": "T38",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "tension": "SO",
+   "sens": 1
+  },
+  "E04F76": {
+   "id": "T38",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "SO",
+   "sens": 1
+  },
+  "C266E3": {
+   "id": "T38",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "tension": "SO",
+   "sens": 1
+  }
+ }
+}

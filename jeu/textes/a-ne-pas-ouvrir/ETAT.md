@@ -879,3 +879,53 @@ Brief de l'orchestrateur : candidats pour les jours 27, 28 et, si le temps le pe
 - T38 est le deuxième texte « indépendance ou ouverture » de sens 1, adopté comme T07 : le sens 1 gagne deux fois sur deux (point 4 des notes du treizième agent). Les cases restantes de sens 1 de cette tension (une adoption, un rejet) : pourvoir d'abord le rejet.
 - T37 et T14 : même loi, même tension, sens opposés, dix-huit jours d'écart ; T37 ne nomme ni la loi ni les Jeux.
 - Aucun texte du 30 octobre 2025, du 8 octobre 2026, du 15 octobre 2026 ou du 15 avril 2026 ; aucune raison de Constance de Pélichy ; aucun orateur de T36 au jour 27.
+
+## 22 décembre 2026 — seizième agent Contenu : T37 retirée, T38 retouchée, jours 27, 30 et 31 à pourvoir
+
+Rien n'est entré dans `lot-test.json` ; `confirmations.json`, la table, `FORMAT.md`, `controles-textes.ts` et `construire.py` sont inchangés (sommes de contrôle relues en fin de passe). Rien n'est commité.
+
+### 1. T37 retirée (fait)
+
+- Résultat 10 du recoupement : 4813 « recoupe » (même mesure). Fiche déplacée vers `source/retirees/T37-4813.json`, avec une note « Retrait » comme celle de T31. Ses retouches du rapport de fidélité n° 12 ne sont pas appliquées.
+- Sa case de la table (« sécurité ou liberté », sens 0, adoption, « À remplacer (recoupement, ancien jour 40) ») n'avait jamais quitté le dépôt : elle reste à remplacer. Les clés prévues pour T37 (`C16:T37:…`, `C17:T37:…`, `C24:lot:-:tension:S:6`) sont sans objet.
+
+### 2. T38 : retouches du rapport de fidélité n° 12 (fait)
+
+- **Ligne 3** (`lignes[2]`), à la lettre du rapport : « Elle veut l'adhésion à l'Union gelée, mais ouverte si droits et vote libre sont garantis. » Comptes : 85, 84 et 89 signes (≤ 90).
+- **Quatre notes** : « Lignes » réécrite d'après le T.A. n° 282 (téléchargé et lu : neuf amendements adoptés, nouvelle numérotation des points, condition de pluralisme et de droits fondamentaux ajoutée par l'amendement 23, ancienne ligne 3 gardée en note) ; r1 et r2 : retour récent dans un groupe (E3), dates lues dans l'AMO, et r2 porte l'avertissement du point 8 sur le repli ; note « Auteur » ajoutée (E4 : apparentée au groupe depuis le 19 juillet 2024, AMO). Notes « Choix » (T37 retirée) et « Attente » mises à jour.
+- **L'empreinte change** : les clés C18 deviennent `C18:T38:213fb7a1:titre` et `C18:T38:213fb7a1:lignes[0]` (celles en `fb39e251` sont sans objet ; à reprendre de l'outil à l'entrée).
+- **Reprise de l'annotation à l'aveugle, T38 seule** : `verifications/vague-13/annotation-reprise/` (`cle.json`, codes neufs tirés au hasard, aucun déjà employé dans le dépôt ; `paquet-textes.md`, `paquet-raisons.md`) ; copies sans clé dans le scratchpad de la session, `annotation-v13b/`.
+
+### 3. Sans T37 : ce que devient la contrainte de placement
+
+- **T38 ne peut pas entrer seule.** Au jour 27, elle suit T36 (même tension, « indépendance ou ouverture ») : C24 bloque, jamais deux jours de suite. Au jour 28 sans jour 27 : C3 (rangs non contigus). **T38 reste au jour 28 et entre avec un texte neuf au jour 27** ; T15 reste au jour 29.
+- **Essais sur copie** (`contenu-16/essai/A27/` : T38 au jour 27 ; `contenu-16/essai/B28/` : T38 au jour 28, rien au 27). Serveur, `--lancement --comptes`, P = 21 et P = 22 (et avec `--organes`) : A27 **ÉCHEC, 4 bloquants à confirmer** (les deux C18 ci-dessus, `C24:lot:-:tension:SO:6`, `C24:lot:204e213f:suite:T36-T38`) ; B28 **ÉCHEC, 5** (C3 en plus). A27 avec ces quatre clés : OK partout. **La clé de suite ne doit pas être posée** (elle plie la règle « jamais deux jours de suite ») : à l'entrée réelle, avec un texte d'une autre tension au jour 27, il reste trois clés (les deux C18 et `SO:6`). `construire.py` sur A27 : 30 textes, 2 bloquants (C24, jours 26 et 27).
+- **La consigne « le jour 30 doit être un article rejeté » tombe** avec T37 : dans la fenêtre des jours 3 à 30, la forme « article » ferait 2 adoptés et 1 rejeté. Un article adopté aux jours 27, 30 ou 31 demanderait un article rejeté dans les mêmes fenêtres. Formes permises (C21, `fenetres.py`) : texte rejeté, article rejeté, amendement adopté, résolution rejetée, motion rejetée ; un amendement rejeté échoue (6 adoptés sur 19), une résolution adoptée aussi (3 sur 4) ; un titre en « Supprimer » rejeté échoue dans la fenêtre des jours 4 à 31.
+- **C22 (observation du rapport n° 12, lot écrit)** :
+  - Rassemblement National : la contrainte se desserre. Lot + T38 : 120 raisons, RN 14 pour une borne haute de 14,5. Avec le texte du jour 27 et T15 (qui porte une raison RN) : 128 raisons, RN 15 pour 15,5 : **le texte du jour 27 ne doit porter aucune raison RN** si T15 entre dans le même allongement. À 132 raisons, une raison RN tient tout juste (16 pour 16,0).
+  - **Horizons & Indépendants est sous la borne basse** : 7 pour 7,3 (120 raisons ; le rapport : 7 pour 7,5 à 124). T15 le porte à 8 (bornes 7,8 à 128 et 8,0 à 132) ; à 136 raisons, la borne est 8,2 : **un des textes des jours 27, 30 et 31 doit apporter une raison HOR**, puis environ une tous les quatre textes.
+- **Autres bornes par jour** :
+  - jour 27 : pas « indépendance ou ouverture » ; « sécurité ou liberté » ou « État ou privé » seulement avec la clé (b1) à 6 (une seule fois « État ou privé » des jours 27 à 31) ; pas la commission des affaires sociales (6 dans la fenêtre 1) ; la commission des lois une fois au plus des jours 27 à 31 (T15 en est) ; aucun orateur de T36 ni de T38 ; aucune raison RN ;
+  - jour 30 : pas « tradition ou changement » (T15 au 29) ; affaires sociales permises aux jours 30 et 31 (3 dans les fenêtres 3-30 et 4-31) ;
+  - à 32 textes, sous la borne basse de C24 (3) : « décision locale ou décision nationale » (1), « égalité ou mérite » (2), « précaution ou innovation » (2). À pourvoir d'abord.
+
+### 4. Candidats pour les jours 27, 30 et 31 (vague 14 : recoupement d'abord)
+
+Liste : `verifications/vague-14/recoupement/liste.md` (huit scrutins, numéros seulement). Aucune fiche écrite.
+
+1. **2745** (jour 27) : amendement adopté, refondation de Mayotte, suppression de l'article 19 (expropriation dérogatoire) ; commission des lois (le seul texte des lois des jours 27 à 31) ; « État ou privé », sens 1 (case M), ou « décision locale ou décision nationale », sens 0, préférable si la lecture le tient (tension sous la borne basse) ; pour, hors RN : LIOT, LFI-NFP, GDR ; contre : Dem (deux rapporteurs et un orateur), ÉcoS (paragraphe 3818601) ; sort tenu (T.A. 164, article 19 « Supprimé ») ; vote à plus de 18 mois (deuxième après T28, quota tenu) ; « État ou privé » demande la clé à 6.
+2. **1719** (jour 30 ou 31) : amendement adopté, lutte contre la mortalité infantile, article 2 (moratoire de trois ans sur les fermetures de maternités) ; affaires sociales ; « décision locale ou décision nationale » probable ; pour : GDR, **HOR (raison de fond)**, SOC, LIOT ; contre : EPR, Dem ; aucune raison RN ; texte au Sénat depuis le 16 mai 2025 (sort non renversé) ; vote à plus de 18 mois.
+3. **832** (jour 30 ou 31) : suppression de l'article 35 adoptée, loi d'adaptation au droit de l'Union de 2025 (fin des ventes de voitures thermiques neuves en 2035) ; développement durable ; « précaution ou innovation » (« indépendance ou ouverture » exclue : ce serait la septième) ; pour, hors RN : DR, EPR ; contre : ÉcoS, LFI-NFP, EPR ; **sort final de l'article 35 à lire** (loi promulguée le 30 avril 2025).
+4. **8365** (jour 30 ou 31) : amendement adopté, protection des enfants, article 7 (un seul lieu de vie et d'accueil par personne) ; commission spéciale ; « État ou privé » ou « solidarité ou responsabilité », à trancher à la lecture ; pour : ÉcoS, Dem ; contre : LFI-NFP, GDR ; deuxième texte du dossier (T30 au lot ; D-073 point 6 tenu) ; **sort après la commission mixte paritaire (scrutin 10382) à lire**.
+5. **5476** (jour 30 ou 31) : sous-amendement adopté, soins palliatifs, deuxième lecture (maisons d'accompagnement à but non lucratif) ; affaires sociales ; « État ou privé », sens 0, **seulement si 2745 n'est pas « État ou privé »** ; contre : HOR, DR, Dem ; **sort final à lire** (loi promulguée le 26 mai 2026).
+6. **532** : remplaçant de 2745 (même territoire : jamais les deux) ; amendement adopté, urgence pour Mayotte, article 3 ; affaires économiques ; tension à trancher ; pour : LFI-NFP, LIOT, RN ; contre : ÉcoS, Dem, DR ; sort final de l'article 3 à lire.
+7. **998** : amendement adopté, fermetures abusives de comptes bancaires, article 1er rétabli ; finances ; le « contre » plaide surtout le droit de l'Union (D-073 point 4 : jamais la raison attendue) ; sort final à lire. Faible.
+8. **581** : amendement adopté, démocratie agricole, article 1er ; affaires économiques ; tension floue ; contre : LFI-NFP et ÉcoS seulement. Faible.
+
+À relire pour chacun, à l'écriture : C25 avec `fenetres.py` (développement durable et commission spéciale non calculées), D-073 point 8 (orateurs déjà au lot), et l'absence d'orateur de T36 ou de T38 au jour 27.
+
+**Lus et écartés dans cette passe** : 7880 et 7820 (« indépendance ou ouverture », une septième) ; 8399 (même dossier que 8365, débat hors de la mesure) ; 2415 et 7386 (dossiers des essais) ; 827 (aucun orateur) ; 219 (au « contre », un seul orateur de fond hors RN, et un orateur de T38) ; 3005 et 3033 (débat faible) ; 891 et 2425 (une raison RN nécessaire) ; 218, 709 et 2886 (D-053 point 2).
+
+### 5. Prochaine passe
+
+Après la vague 14 (recoupement de la liste) : écrire la fiche du jour 27 (2745 en tête), puis celles des jours 30 et 31 (1719 en tête, pour la raison HOR et la tension « décision locale ») ; faire passer la reprise d'annotation de T38 ; entrer ensuite les jours 27 et 28 ensemble, puis T15 (jour 29) avec le jour 30.
