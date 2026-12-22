@@ -1,0 +1,1 @@
+B33666 : côté hésitant. La raison ne dit pas directement non au déblocage ; je la lis comme défavorable (mieux vaut la protection financée par les cotisations que de puiser dans son épargne), mais un joueur pourrait la lire comme neutre ou hors sujet.

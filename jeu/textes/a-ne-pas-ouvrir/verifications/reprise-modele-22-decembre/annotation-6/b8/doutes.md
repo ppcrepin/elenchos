@@ -1,0 +1,1 @@
+B33666 : côté hésitant. La raison ne dit pas explicitement qu'elle s'oppose au texte ; je la lis comme défavorable (mieux vaut financer par les cotisations que faire puiser chacun dans son épargne exonérée), mais un joueur peut la lire comme hors sujet ou ne pas voir le lien avec l'exonération. Valeur : solidarité collective, sans hésitation.

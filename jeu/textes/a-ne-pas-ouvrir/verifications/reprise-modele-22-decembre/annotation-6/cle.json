@@ -1,0 +1,46 @@
+{
+ "textes": {
+  "D44630": {
+   "id": "T12",
+   "tension": "EP",
+   "sens": 0,
+   "compte": false
+  },
+  "A5A23B": {
+   "id": "T42",
+   "tension": "SR",
+   "sens": 1,
+   "compte": true
+  },
+  "4D1088": {
+   "id": "T41",
+   "tension": "SR",
+   "sens": 1,
+   "compte": true
+  },
+  "FF0FDE": {
+   "id": "T25",
+   "tension": "SR",
+   "sens": 0,
+   "compte": false
+  }
+ },
+ "raisons": {
+  "B33666": {
+   "id": "T42",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "tension": "SR",
+   "sens": 1
+  },
+  "203D31": {
+   "id": "T41",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "tension": "SR",
+   "sens": 1
+  }
+ }
+}
