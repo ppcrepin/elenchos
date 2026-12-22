@@ -26,13 +26,13 @@
    - Couper arrête le jeu, pas la base. Si l'adresse de la base ou votre compte Scalingo ont pu fuir, faites d'abord le geste 5 pour Scalingo, puis la première ligne du tableau.
    - Les joueurs lisent « Elenchos ne répond pas pour l'instant. Réessaie dans quelques minutes. » Ni message de 18h, ni ménage, ni « Tout effacer ». Rien n'est effacé, rien ne se paie en plus.
    - On rouvre à 1 conteneur, même taille, avec l'équipe, une fois le trou fermé.
-   - **Il n'existe aucun mode maintenance.** `MODE_ROLES` ne sert qu'à la base. Le mode préparation n'est pas une coupure : il faut retirer les trois clés du serveur, au risque de les perdre.
+   - **Il n'existe aucun mode maintenance.** `MODE_ROLES` ne sert qu'à la base. Le mode préparation n'est pas une coupure : il demanderait de retirer les trois clés du serveur, au risque de les perdre. Ne le faites pas.
 4. **Coupez l'installation automatique** si GitHub est en doute, ou si l'origine est inconnue : **Deploy** › **Configuration** › **Automatic deployments** désactivé ▲. Sinon, un code poussé par un intrus sur `mise-en-ligne` s'installerait. Rien ne casse pour les joueurs.
 5. **Reprenez vos comptes** : mot de passe neuf, double vérification, puis, pour chaque chose inconnue, notez d'abord son nom et sa date dans votre note (une capture gardée chez vous, jamais envoyée), ensuite retirez-la. Rien ne casse pour les joueurs.
    - Scalingo : jetons d'API, collaborateurs de l'application ▲.
-   - GitHub : sessions, jetons personnels, clés SSH, applications, collaborateurs du dépôt ▲. L'équipe passe par une application GitHub ▲ : la retirer l'empêche de pousser.
+   - GitHub : sessions, jetons personnels, clés SSH, applications, collaborateurs du dépôt ▲. L'équipe passe par une application GitHub ▲ : ne la retirez pas sans nous le dire, sans elle l'équipe ne peut plus pousser.
    - Apple : `account.apple.com`, appareils et numéros de confiance ▲ ; App Store Connect › **Users and Access**. Le nouveau mot de passe arrête `ENVOI_MOT_DE_PASSE` (plan B seulement) ▲.
-6. **Changez ce qui a pu fuir**, selon le tableau. Chez Scalingo, un changement compte au redémarrage (**Restart** ▲), ou à la réouverture si le jeu est coupé.
+6. **Changez ce qui a pu fuir**, selon le tableau. Chez Scalingo, un changement compte au redémarrage (**Restart** ▲), ou à la réouverture si le jeu est coupé. Seule exception à « toute heure » : `SECRET_SESSION`, qui suit les heures de sa ligne.
 
 | Ce qui a pu fuir | Comment | Ce qui casse |
 |---|---|---|
@@ -74,7 +74,7 @@
 > {prenom}, qui publie Elenchos
 
 **Par où.** Le jeu ne garde aucune adresse (D-075 ; D-077, point 7), et l'application n'affiche aucun avis venu du serveur. Dans l'ordre :
-1. ceux que vous connaissez : un message privé, comme pour le lien de TestFlight ;
+1. ceux que vous connaissez : un message privé, par le même moyen que leur invitation ;
 2. tous, à la réouverture (exception proposée, pas encore construite, à ratifier par vous) : l'équipe ajouterait une page sur le site du jeu et, un soir, à la place du message de 18h du jour, un message exceptionnel qui en donne l'adresse ▲. Pas de nouvelle version de l'application, mais du code neuf sur le serveur : il faut l'écrire, le tester, puis le mettre en ligne. Cette mise en ligne suit les règles du moment : votre « allez-y » écrit ; une fois la règle des heures revenue (partie 2), jamais de 15h à 19h ni le dimanche, l'outil le refuse ; après la sortie, ce feu vert se donne la veille (D-054). Ce message n'atteint que ceux qui ont accepté le message de 18h ;
 3. les autres : une communication publique (art. 34.3.c), par la page du point 2 et par le texte promotionnel de la fiche App Store, qui se change sans nouvelle version ▲.
 
@@ -102,4 +102,4 @@
 
 **Décisions antérieures touchées** (propositions de l'équipe, à ratifier par vous) : une fuite se traite à toute heure, même pendant une relecture d'Apple (exception à D-043, point 2, appliqué aux réglages et aux redémarrages par le guide, partie 6, et par le pas-à-pas App Store, 5.3 et liste « jamais » ; de retour à la sortie, ou dès votre première invitation si vous avez répondu « Oui, et les heures reviennent ») ; un message de 18h exceptionnel, un soir, à la place de celui du jour, pour tenir l'art. 34 (exception à D-014, E1, D-077 point 3 et P-05 ; sa mise en ligne suit D-043 point 2 et D-054 tels qu'ils valent ce jour-là) ; 0 conteneur pour couper (exception au guide, 3.6) ; changer `SECRET_SESSION` en journée peut enfreindre R8 (D-065, point 1) ce jour-là ; l'avis aux joueurs que l'équipe propose de construire toucherait D-075, point 1, et D-014 s'il entrait dans la 1.0.
 
-**Limites** : articles 33 et 34 cités de mémoire (textes stables depuis 2018) ; non vérifiés ▲ : le service de la CNIL, les écrans de Scalingo, d'Apple et de GitHub, le contrat d'Apple, l'effet d'un certificat révoqué, le texte promotionnel ; jamais essayés : la coupure à 0 conteneur et la réouverture, le changement de `SECRET_SESSION` (lu dans le code par Back-end) ; à tester avec de vraies personnes : le message aux joueurs est-il compris, sans affoler ni rassurer à tort ?
+**Limites** : articles 33 et 34 cités de mémoire (textes stables depuis 2018) ; non vérifiés ▲ : le service de la CNIL, les écrans de Scalingo, d'Apple et de GitHub, le contrat d'Apple, l'effet d'un certificat révoqué, le texte promotionnel ; jamais essayés : la coupure à 0 conteneur et la réouverture (l'équipe vous proposera de l'essayer une fois avant vos premiers joueurs), le changement de `SECRET_SESSION` (lu dans le code par Back-end) ; à tester avec de vraies personnes : le message aux joueurs est-il compris, sans affoler ni rassurer à tort ?
