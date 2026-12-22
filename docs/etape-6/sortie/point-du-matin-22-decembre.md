@@ -1,6 +1,6 @@
 # Point du mardi 22 décembre au matin : message et QCM
 
-*Orchestrateur, 21 décembre 2026, dans la nuit. Deuxième version, d'après les relectures de Cohérence (`rapports/point-matin-coherence.md`, compatible avec réserves) et du Vérificateur (`rapports/point-matin-verification.md`, OK avec corrections) : toutes leurs corrections sont appliquées. Le message part en texte. Les quatre questions partent ensuite ensemble, en un seul QCM (outil `AskUserQuestion`). Ce qui est entre crochets se met à jour le matin même.*
+*Orchestrateur, 21 décembre 2026, dans la nuit. Deuxième version, d'après les relectures de Cohérence (`rapports/point-matin-coherence.md`, compatible avec réserves) et du Vérificateur (`rapports/point-matin-verification.md`, OK avec corrections) : toutes leurs corrections sont appliquées. Puis relecture courte du Vérificateur (`rapports/point-matin-verification-2.md`, OK avec corrections mineures, clarté 8/10) : ses corrections A à G sont appliquées. Le message part en texte. Les quatre questions partent ensuite ensemble, en un seul QCM (outil `AskUserQuestion`). Ce qui est entre crochets se met à jour le matin même.*
 
 Sources :
 - `docs/decisions.md` : D-014, D-035, D-045, D-054, D-057, D-062, D-063 et D-075 à D-077 ;
@@ -15,19 +15,20 @@ Sources :
 Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nuit, et enfin quatre questions, dont votre « allez-y » pour ce matin.
 
 **Où en est la date.** C'est une estimation, pas un engagement.
-- **Elenchos sur votre iPhone, dans TestFlight** : dès qu'Apple ouvre l'accès demandé lundi soir (1.9), la fabrication prend environ une heure. Si l'accès n'est pas ouvert mercredi 23 au soir, on passe à la solution de secours, qui ne dépend pas de cet accès.
-- **L'envoi à Apple** : après deux vrais soirs de révélation à 18h (D-075), et quand les textes couvrent trois semaines d'avance : vers le 26 ou 27 décembre, si l'écriture des textes tient son rythme.
-- **L'App Store** : vers le 28 au 31 décembre, si Apple accepte du premier coup. Les fêtes peuvent allonger sa relecture : Apple n'a rien annoncé à ce sujet cette année.
-- **Ce matin** : environ 20 minutes de votre temps, 0 €.
+- **Elenchos sur votre iPhone, dans TestFlight** : dès qu'Apple ouvre l'accès demandé lundi soir (guide, 1.9), la fabrication prend environ une heure. Si l'accès n'est pas ouvert mercredi 23 au soir, on passe à la solution de secours, qui ne dépend pas de cet accès : environ 55 minutes de gestes pour vous, gratuits.
+- **L'envoi à Apple** : vers le 26 ou 27 décembre. Il attend quatre choses : TestFlight d'ici mercredi, deux vrais soirs de révélation à 18h (D-075), la connexion avec Google, et trois semaines de textes d'avance. Les textes sont le point le plus fragile : il en faut six ou sept de plus, et cette nuit un seul sur trois a été gardé.
+- **L'App Store** : vers le 28 au 31 décembre si Apple accepte du premier coup, début janvier s'il demande une correction. C'est deux jours de plus que l'estimation de lundi (26 à 30 décembre). Les fêtes peuvent allonger sa relecture : Apple n'a rien annoncé à ce sujet cette année.
+- **Ce matin** : environ 20 minutes de votre temps, 0 €. L'hébergement reste gratuit jusque vers le 20 janvier, puis coûte environ 26 € par mois : la question vous sera posée le 13 janvier (D-063).
 
 **Ce qui est prêt**
-- **Le code de la première version est relu deux fois**, par Cohérence et par le Vérificateur. Les corrections demandées sont faites, et les 864 tests passent.
+- **Le code de la première version est relu deux fois**, par Cohérence et par le Vérificateur. Les corrections demandées sont faites, et les 864 tests passent. Un ajout de cette nuit, dans le contrôle des textes, est testé mais pas encore relu : il le sera avant l'envoi à Apple.
 - **La carte d'accord change d'un mot**, à la demande de Juridique : « dessineront » devient « dessinent » (« Elles dessinent aussi ton portrait, que ton cercle verra. »). Le futur laissait croire qu'aucun portrait n'était encore fait. Le corriger maintenant ne coûte rien, puisque personne n'a encore donné son accord.
 - **Le guide de ce matin est relu deux fois.** Il commence par un encadré « Mardi 22 décembre au matin ».
-- **Les captures de la fiche App Store portent leurs légendes.** Trois d'entre elles montrent encore des textes d'exemple sous « Un vrai texte de l'Assemblée nationale » : elles seront refaites avec les vrais textes des deux premiers jours du jeu, une fois que vous les aurez joués.
-- **Les textes** : [20] textes du jour sont vérifiés, plus les 3 d'entrée. Le jeu tient jusqu'au [9 ou 10] janvier, selon la date du premier jour. L'équipe s'est donné une marge, plus prudente que le choix 3 ci-dessous : 21 jours de textes d'avance le jour de l'envoi à Apple. Pour un envoi vers le 26 décembre, il faut donc tenir jusqu'au 16 janvier, soit [six ou sept] textes de plus. Cette nuit, sur trois textes vérifiés, un est gardé avec des retouches et deux sont écartés (l'un recoupait vos essais, l'autre un texte d'entrée). [Six] autres sont en écriture. Votre règle du septième texte d'une même commission, quand elle débloque une grande question (D-074, point 3), est maintenant dans les outils de contrôle.
+- **Les textes** : 20 textes du jour sont vérifiés, plus les 3 d'entrée. Le jeu tient jusqu'au 9 ou 10 janvier, selon la date du premier jour. L'équipe s'est donné une marge, plus prudente que le choix 3 ci-dessous : 21 jours de textes d'avance le jour de l'envoi à Apple. Pour un envoi le 26 décembre, il faut tenir jusqu'au 16 janvier. Cette nuit, sur trois textes vérifiés, un est gardé avec des retouches et deux sont écartés (l'un recoupait vos essais, l'autre un texte d'entrée). Six autres sont en écriture.
 
 **Ce qui n'est pas encore éprouvé par l'usage** : l'installation chez Scalingo, le parcours sur votre iPhone, et la solution de secours si Apple tarde à ouvrir l'accès. C'est ce que les jours qui viennent vont vérifier.
+
+**Les captures de la fiche App Store ne sont pas prêtes.** Leurs légendes sont posées, mais trois captures sur quatre montrent des textes inventés sous « Un vrai texte de l'Assemblée nationale ». Elles ne partent pas chez Apple ainsi : l'équipe les refait avec les vrais textes des deux premiers jours du jeu, une fois que vous les aurez joués.
 
 **Une phrase change sur un écran que vous aviez validé (maquette 1.7, D-014).** Sous les trois curseurs du bilan d'entrée, « Chaque réponse les précise. » est maintenant suivie de « Tu verras ton portrait en entier avec une mise à jour. ». Dans la première version, on ne revoit pas ces curseurs après l'entrée. La phrase ajoutée part quand l'écran du portrait arrive. Elle fait partie du choix 9 de la liste.
 
@@ -56,7 +57,7 @@ Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nu
 
 **Question :** Ce matin, vous faites 5.1 du guide (environ 20 minutes, 0 €). Je mets le code relu à l'endroit d'où Scalingo l'installe. Vous lancez ensuite l'installation et faites deux vérifications d'une minute. Ce choix vaut votre « allez-y » écrit du jour (D-075 ; guide, partie 4) : pour cette mise en ligne, et pour la fabrication de l'application si Apple ouvre l'accès aujourd'hui. L'envoi à l'App Store en demandera un autre. On y va ?
 
-- **Allez-y (Recommandé)** : le code est relu et testé ; une installation ratée chez Scalingo n'abîme rien et se refait.
+- **Allez-y (Recommandé)** : le code est relu et testé, sauf un ajout de cette nuit au contrôle des textes, testé seulement ; une installation ratée chez Scalingo n'abîme rien et se refait.
 - **Pas ce matin** : rien ne bouge ; vous me dites quand.
 
 ### Question 2 · en-tête « Dix choix »
@@ -64,14 +65,14 @@ Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nu
 **Question :** Les dix choix de l'équipe pour la sortie, listés dans mon message (D-077) : les validez-vous ?
 
 - **Oui, les dix (Recommandé)** : relus par Cohérence et le Vérificateur, et par Juridique pour ceux qui touchent aux données ; l'envoi à Apple les attend. Vous acceptez aussi la dépense du choix 7 : environ 26 €, seulement en cas d'arrêt (D-063).
-- **Oui, sauf l'esquisse** : le bilan d'entrée perd ses trois curseurs jusqu'à l'écran du portrait (retrait sur la maquette 1.7, D-014). Une ligne de « Qui, durée, droits » change. Le code et ce texte sont à reprendre et à relire, délai à chiffrer. La carte d'accord reste vraie.
+- **Oui, sauf l'esquisse** : le bilan d'entrée perd ses trois curseurs jusqu'à l'écran du portrait (retrait sur la maquette 1.7, D-014). Une ligne de « Qui, durée, droits » (la page du jeu sur les données) change. Le code et ce texte sont à reprendre et à relire, délai à chiffrer. La carte d'accord reste vraie.
 - **Point par point** : je vous les présente un à un, en trois QCM courts.
 
 ### Question 3 · en-tête « Proches »
 
 **Question :** Avant l'App Store, voulez-vous faire jouer 3 à 5 proches avec TestFlight ? Seul, vous ne pouvez pas essayer de deviner vos proches. Ils installent l'app TestFlight d'Apple, puis ouvrent un lien que vous leur envoyez. Apple relit d'abord cette version de test, sans délai publié. L'équipe la demande dès que le jeu est dans TestFlight. L'envoi à l'App Store n'attend ni cette relecture ni vos proches.
 
-- **Oui, quelques proches (Recommandé)** : c'est le seul moyen d'essayer le cœur du jeu avant le public. Il faut d'abord ajouter à « Qui, durée, droits » la ligne prévue pour TestFlight : petit retard possible, non chiffré. Si Apple tarde, ils jouent moins de soirs, et la sortie ne bouge pas. Vous aurez quelques gestes de plus, ajoutés au guide. Modifie D-075, point 1 (vous seul dans TestFlight), et reprend en partie D-062, point 2 (vos amis dans TestFlight), sans les deux mois.
+- **Oui, quelques proches (Recommandé)** : c'est le seul moyen d'essayer le cœur du jeu avant le public. Il faut d'abord ajouter à « Qui, durée, droits » (la page du jeu sur les données) la ligne prévue pour TestFlight : retard possible, non chiffré. Si Apple tarde, ils jouent moins de soirs, ou pas du tout, et la sortie ne bouge pas. Vous aurez quelques gestes de plus, ajoutés au guide. Modifie D-075, point 1 (vous seul dans TestFlight), et reprend en partie D-062, point 2 (vos amis dans TestFlight), sans les deux mois.
 - **Non, seul jusqu'au store** : vos proches arrivent avec l'App Store, comme prévu par D-075.
 
 ### Question 4 · en-tête « E-mail »
