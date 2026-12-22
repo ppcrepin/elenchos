@@ -24,14 +24,14 @@ Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nu
 - **Le code de la première version est relu deux fois**, par Cohérence et par le Vérificateur. Les corrections demandées sont faites, et les 856 tests passent.
 - **La carte d'accord change d'un mot**, à la demande de Juridique : « dessineront » devient « dessinent » (« Elles dessinent aussi ton portrait, que ton cercle verra. »). Le futur laissait croire qu'aucun portrait n'était encore fait. Le corriger maintenant ne coûte rien, puisque personne n'a encore donné son accord.
 - **Le guide de ce matin est relu deux fois.** Il commence par un encadré « Mardi 22 décembre au matin ».
-- **Les captures de la fiche App Store portent leurs légendes.** [Il reste à remplacer les textes d'exemple qu'elles montrent par un vrai texte de l'Assemblée, que vous ne jouerez pas.]
+- **Les captures de la fiche App Store portent leurs légendes.** Trois d'entre elles montrent encore des textes d'exemple sous « Un vrai texte de l'Assemblée nationale » : elles seront refaites avec les vrais textes des deux premiers jours du jeu, une fois que vous les aurez joués.
 - **Les textes** : [20] textes du jour sont vérifiés, plus les 3 d'entrée. Le jeu tient jusqu'au [9 ou 10] janvier, selon la date du premier jour. L'équipe s'est donné une marge, plus prudente que le choix 3 ci-dessous : 21 jours de textes d'avance le jour de l'envoi à Apple. Pour un envoi vers le 25 décembre, il faut donc tenir jusqu'au 15 janvier : [six] textes de plus sont en écriture, dont [trois] passent leurs vérifications.
 
 **Ce qui n'est pas encore éprouvé par l'usage** : l'installation chez Scalingo, le parcours sur votre iPhone, et la solution de secours si Apple tarde à ouvrir l'accès. C'est ce que les jours qui viennent vont vérifier.
 
 **Une phrase change sur un écran que vous aviez validé (maquette 1.7, D-014).** Sous les trois curseurs du bilan d'entrée, « Chaque réponse les précise. » est maintenant suivie de « Tu verras ton portrait en entier avec une mise à jour. ». Dans la première version, on ne revoit pas ces curseurs après l'entrée. La phrase ajoutée part quand l'écran du portrait arrive. Elle fait partie du choix 9 de la liste.
 
-**La connexion avec Google** demande environ 25 minutes de gestes dans Google Cloud. C'est gratuit, et ce n'est pas pour ce matin. Cela ne bloque pas TestFlight. C'est à faire avant la sortie sur l'App Store, pour que Google soit dans la première version (D-075, point 1). Le guide l'ajoute en 5.5. [à garder seulement si la relecture de 5.5 le confirme]
+**La connexion avec Google** demande 25 à 40 minutes de gestes dans Google Cloud. C'est gratuit, et ce n'est pas pour ce matin. Cela ne bloque pas TestFlight. C'est à faire avant l'envoi à Apple : la première version prévoit Google (D-075, point 1), et le relecteur d'Apple doit le voir. Le guide l'ajoute en 5.5.
 
 **Dix choix de l'équipe à valider (D-077).** Aucun ne touche la vision. Cinq changent la lettre d'une décision déjà prise, et le septième engage une dépense.
 1. **L'entrée sans invitation** : « Créer mon cercle », sur l'accueil.
