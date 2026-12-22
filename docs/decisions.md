@@ -829,6 +829,13 @@ Le porteur, après avoir vu les deux propositions de D-089 : « j'ai vu les deux
 
 Question « Promesse » (QCM, posée après D-090), réponse du porteur : « Non, la laisser dehors (Recommandé) ». **Confirme D-086 point 2** : la promesse (D-002, mot pour mot) reste sur l'écran d'accueil de l'application et sur sa fiche de l'App Store ; la vidéo garde un seul message à la fin, le nom et son sens (D-086 point 1). La fin « promesse » reste dans l'outil, derrière un paramètre, sans effet sur la vidéo.
 
+### D-092 — « allez-y » : mise en ligne de 620c2cf et nouvel envoi à Apple · Décidé (22 décembre 2026)
+
+Après le message sur le second refus d'Apple (`docs/etape-6/envoi-apple-refus.md`), le porteur demande : « que faire ensuite pour que l'application puisse être testable ». Réponse de l'orchestrateur : « il suffit de m'écrire « allez-y » : je mets alors en ligne la version du jour et je relance l'envoi à Apple, sans rien d'autre à faire pour vous ». Le porteur, le même soir : « allez-y ». C'est l'« allez-y » écrit du jour (D-075), pour ce que couvre la réponse 1 de la question préparée (`envoi-apple-refus.md`, « Ce que couvre la réponse 1 »), qui n'a donc pas été posée :
+1. **Une mise en ligne** : `mise-en-ligne` avance en avance rapide de c594911 à 620c2cf6ea5a64c0dd8cf1b9ad47685a4bc9fb70, l'empreinte de `main` fixée avant la réponse. Vérifié avant la poussée : depuis c594911, rien n'a changé hors des documents, des outils de la vidéo et de la fabrication (`jeu/outils/`), des deux workflows de fabrication et de `jeu/DECISIONS-TECHNIQUES.md`.
+2. **Un envoi** : une exécution de `app-testflight.yml` avec `envoyer` et la signature `droits`, deux tentatives au plus (l'export, puis altool). Une exécution arrêtée avant l'étape d'envoi, sans que rien soit parti chez Apple, peut être relancée sur la même version ; toute correction demande une nouvelle mise en ligne, donc un nouvel « allez-y » ; un envoi refusé aussi.
+3. Si Apple accepte, la fabrication arrive dans TestFlight. Sinon, on lit le refus masqué, puis le plan B s'il le faut, avec ses propres « allez-y ».
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
