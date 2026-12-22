@@ -56,6 +56,10 @@
 # Machine : macos-26 (arm64, machine standard, gratuite pour un dépôt public), Xcode 26.6 choisi explicitement. Option
 # « machine » : macos-26-intel (x64, même macOS 26 et même Xcode 26.6 d'après la liste des images de GitHub, lue le
 # 22 décembre 2026), pour le soir où GitHub ne trouve aucune machine arm64 (« not acquired […] capacity constraints »).
+# C'est une machine standard, gratuite pour un dépôt public, comme macos-26 : documentation de GitHub, tableau
+# « Standard GitHub-hosted runners for public repositories » (« free and unlimited on public repositories »), lu le
+# 22 décembre 2026 dans sa source (github/docs, data/reusables/actions/supported-github-runners.md). Jamais essayée
+# avant le 22 décembre : la vérification de l'IPA arrête tout écart avant l'envoi.
 # Actions figées par leur empreinte de commit, comme test-18h.yml : actions/checkout v7.0.1, actions/setup-node v7.0.0.
 name: App - TestFlight
 on:

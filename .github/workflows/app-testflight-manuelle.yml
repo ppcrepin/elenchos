@@ -51,8 +51,9 @@
 # Le décalage évite qu'il retombe sur un numéro déjà pris par app-testflight.yml. Apple demande un numéro plus grand à
 # chaque envoi d'une même version : si l'on revient un jour au plan A après un envoi d'ici, app-testflight.yml doit
 # d'abord prendre des numéros plus grands que le dernier envoyé d'ici.
-# Machine : macos-26, Xcode 26.6 choisi explicitement ; option « machine » : macos-26-intel, comme app-testflight.yml. Actions figées par leur empreinte de commit, les mêmes que dans
-# app-testflight.yml : actions/checkout v7.0.1, actions/setup-node v7.0.0.
+# Machine : macos-26, Xcode 26.6 choisi explicitement ; option « machine » : macos-26-intel, comme app-testflight.yml
+# (voir son en-tête). Actions figées par leur empreinte de commit, les mêmes que dans app-testflight.yml :
+# actions/checkout v7.0.1, actions/setup-node v7.0.0.
 name: App - TestFlight (signature à la main)
 on:
   workflow_dispatch:
