@@ -386,7 +386,7 @@
     // L'heure de la barre d'état.
     let h = '', ho = 0;
     if (t < 23.77) { h = '12:30'; ho = 1; }
-    else if (t < ECRANS[7].t) { h = '08:10'; ho = 1 - kSoir(t); }
+    else if (t < ECRANS[7].t) { h = '08:10'; ho = 1 - K.douce(avance(t, SOIR.t0, 0.6)); } // partie avant l'écran verrouillé
     else { h = '18:00'; ho = K.etat(avance(t, ECRANS[7].t, DUREE_TR.ecran)); }
     heure.textContent = h;
     heure.style.color = t >= ECRANS[7].t ? P.linSoir : P.brou;
@@ -462,7 +462,9 @@
   /** Le pliage (fin du plan 4) : tout s'efface sauf la raison choisie, dont le rectangle devient la carte de la table. */
   function pliage(t) {
     const cal = calqueDe(3);
-    const choisie = C.nom(cal) === ECRANS[3].nom ? cal.querySelector('.opt[aria-pressed="true"]') : null;
+    // Le pliage n'existe qu'au plan 4 : le calque garde la raison choisie jusqu'à 36,23 s, et la carte serait reposée
+    // sur Deviner dès le retour du téléphone (défaut relevé par les deux relectures de la version 1).
+    const choisie = t < TEL_VISIBLE[0].t1 && C.nom(cal) === ECRANS[3].nom ? cal.querySelector('.opt[aria-pressed="true"]') : null;
     if (!choisie) { poser(carteJeu, 0); return; }
     const actif = t >= PLI.efface;
     // Tout l'écran s'efface (300 ms) : à chaque niveau, les frères de la branche qui mène à la raison choisie.
