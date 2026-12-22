@@ -811,8 +811,8 @@ Au titre de D-062 point 5 et de D-075. **Précise D-071 sans en changer l'esprit
 ### D-089 — Vidéo : deux propositions de musique demandées · Demandé (22 décembre 2026)
 
 Après la version 3 (D-086), le porteur : « je ne suis finalement pas très fan de la musique ». Il propose lui-même deux morceaux de Pixabay et demande « deux propositions un peu différentes » :
-1. **« Echoes of Lumen » sur la vidéo actuelle.** Montée (`jeu/outils/video/monter-musique-lumen.py`) et envoyée sans relecture, comme il l'avait accepté pour les vidéos de musique. Sa réponse : « J'aime bien Lumen, j'attends la version grecque ».
-2. **Une version « un peu plus épique »**, avec « Epic » de Viacheslav Starostin (« mais là, peut-être, ça fait un peu Age of Empire »), et la vidéo « revue juste un tout petit peu » avec une touche grecque : « démocratie grecque… un forum, enfin le Colisée… ou un dieu grec… à quelques moments ». Faite : `docs/etape-6/video-grecque.md`.
+1. **« Echoes of Lumen » sur la vidéo actuelle.** Montée (`jeu/outils/video/monter-musique-lumen.py`) et envoyée sans passer par les relectures, sur son « Envoie-moi dès que l'un des deux est prêt » : un écart au circuit (`docs/etape-6/rapports/video-grecque-verification.md`, limite 4) ; si le porteur la choisit, elle est relue avant de partir à la famille. Sa réponse : « J'aime bien Lumen, j'attends la version grecque ».
+2. **Une version « un peu plus épique »**, avec « Epic » de Viacheslav Starostin (« mais là, peut-être, ça fait un peu Age of Empire »), et la vidéo à « revoir juste un tout petit peu » avec une touche grecque : « démocratie grecque… un forum, enfin le Colisée… ou un dieu grec… à quelques moments ». Faite : `docs/etape-6/video-grecque.md`.
 
 Rien n'est encore choisi. D-084 point 1 et D-085 point 5 (le nocturne, le montage M1) tiennent tant que le porteur n'a pas répondu à la question du choix de la version, inscrite alors. Aucune dépense (D-063).
 
