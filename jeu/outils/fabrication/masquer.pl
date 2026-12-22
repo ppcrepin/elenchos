@@ -12,9 +12,11 @@
 #     « <ligne retirée : nom possible> » : on sait qu'il y avait quelque chose, sans le lire ;
 #   - une longue suite base64 (60 signes et plus, peu de « / », pour ne pas prendre les chemins de fichiers) ou
 #     hexadécimale (par groupes de huit) devient « <suite retirée> » : elle pourrait recopier un certificat ;
-#   - les adresses, puis le nom (tel quel, puis mot par mot, quelle que soit l'écriture des lettres accentuées :
-#     « é », \U00e9, sans accent, capitales), puis l'identifiant d'équipe, puis tout nom après « Apple Distribution: »
-#     et ses variantes, puis tout identifiant de dix lettres capitales ou chiffres ;
+#   - les adresses, puis tout jeton après « Bearer », puis le nom (tel quel, puis mot par mot, quelle que soit
+#     l'écriture des lettres accentuées : « é », \U00e9, sans accent, capitales), puis l'identifiant d'équipe, puis
+#     tout nom après « Apple Distribution: » et ses variantes, puis tout nom entre guillemets après « Team » (forme
+#     d'un message de xcodebuild, qui peut sortir avant que le nom soit connu), puis tout identifiant de dix lettres
+#     capitales ou chiffres ;
 #   - la ligne est coupée à 4 000 signes.
 # Essai : jeu/outils/fabrication/essai-masquer.sh (lignes inventées, nom inventé).
 use strict;
@@ -39,11 +41,13 @@ push @motifs, qr/\Q$equipe\E/i if length $equipe > 2;
 my $personne = qr/common ?name|subject|team ?name|teamname|provider ?name|full ?name|user ?name|first ?name|last ?name|display ?name|given ?name|family ?name|\bCN=|\bOU=/i;
 while (my $l = <STDIN>) {
   if ($l =~ $personne) { print "<ligne retirée : nom possible>\n"; next; }
-  $l =~ s{([A-Za-z0-9+/=]{60,})}{ (($1 =~ tr!/!!) * 20 <= length $1) ? "<suite retirée>" : $1 }ge;
+  $l =~ s{([A-Za-z0-9+/=]{60,})}{ (($1 =~ tr!/!!) * 12 <= length $1) ? "<suite retirée>" : $1 }ge;
   $l =~ s/(?:\b[0-9A-Fa-f]{8}\b\s*){6,}/<suite retirée>/g;
   $l =~ s/[\w.%+-]+@[\w.-]+\.\w+/<adresse masquée>/g;
+  $l =~ s/\b(bearer\s+)\S+/$1<jeton retiré>/gi;
   $l =~ s/$_/<masqué>/g for @motifs;
   $l =~ s/((?:Apple|iPhone|Mac) (?:Distribution|Development|Developer)[^:\n]*): [^,)"\n]*/$1: <nom masqué>/g;
+  $l =~ s/\b([Tt]eam) "[^"\n]*"/$1 "<nom masqué>"/g;
   $l =~ s/\b[A-Z0-9]{10}\b/<identifiant masqué>/g;
   chomp $l;
   print substr($l, 0, 4000), "\n";

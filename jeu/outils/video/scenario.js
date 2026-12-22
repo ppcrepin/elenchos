@@ -13,7 +13,11 @@
   const { avance, melange, couleur, px, el, poser, entreeSortie, COURBES: K } = V;
   // La fin (version 3 : une seule conclusion ; docs/etape-6/video-3-conclusion.md). Sans paramètre : « le nom et son
   // sens », que les trois spécialistes recommandent ; ?version=nom, toi ou promesse : les autres fins proposées.
-  const FIN = ['nom', 'toi', 'promesse'].includes(new URLSearchParams(location.search).get('version')) ? new URLSearchParams(location.search).get('version') : 'sens';
+  // ?version=grecque : la proposition 2 du 22 décembre 2026 (docs/etape-6/video-grecque.md), la même vidéo et la même
+  // fin, avec une frise grecque sous la table (Direction artistique, rapports/video-grecque-da.md, partie 2).
+  const VERSION = new URLSearchParams(location.search).get('version');
+  const FIN = ['nom', 'toi', 'promesse'].includes(VERSION) ? VERSION : 'sens';
+  const GRECQUE = VERSION === 'grecque';
   /** Le temps de l'image n (30 images par seconde) : le numéro d'image fait foi (découpage d'UX, partie 1). */
   const f = (n) => n / 30;
 
@@ -228,6 +232,28 @@
     Ines: { rond: [940, 1040], carte: [740, 1040], depuis: [24, 0], ini: 'I', nom: 'Inès' },
     Toi: { rond: [540, 1440], carte: [540, 1240], depuis: [0, 24], ini: 'Toi' },
   };
+  // La frise grecque (proposition 2) : une grecque simple, un seul trait continu de 4 px, pas de 16 px, douze motifs
+  // de 64 × 48 px, de x 156 à 924 et y 1 602 à 1 650 (axes), sous le rond « Toi ». Elle fait partie de la table : elle
+  // entre et sort avec elle, ne bouge jamais seule, et prend l'étain du jour ou du soir. Bornes de la Direction
+  // artistique : jamais un motif seul, jamais dans un carré ni un rond, jamais pivotée, jamais en caramel ni en miel.
+  let frise = null;
+  if (GRECQUE) {
+    let d = 'M156 1650';
+    for (let k = 0; k < 12; k++) {
+      const x = 156 + 64 * k;
+      d += ` L${x} 1602 L${x + 48} 1602 L${x + 48} 1634 L${x + 32} 1634 L${x + 32} 1618 L${x + 16} 1618 L${x + 16} 1650 L${x + 64} 1650`;
+    }
+    d += ' L924 1602';
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', '1080'); svg.setAttribute('height', '1920'); svg.setAttribute('viewBox', '0 0 1080 1920');
+    Object.assign(svg.style, { position: 'absolute', left: '0', top: '0', overflow: 'visible' });
+    frise = document.createElementNS(ns, 'path');
+    frise.setAttribute('d', d); frise.setAttribute('fill', 'none'); frise.setAttribute('stroke-width', '4');
+    frise.setAttribute('stroke-linejoin', 'miter'); frise.setAttribute('stroke-linecap', 'square');
+    svg.appendChild(frise);
+    tableEl.appendChild(svg);
+  }
   const cartes = {}, ronds = {}, noms = {};
   for (const [n] of Object.entries(PLACES)) {
     cartes[n] = el(tableEl, 'div', { classe: 'table-carte' });
@@ -391,6 +417,7 @@
       disque.style.background = s ? P.noyer : P.assiette;
       disque.style.border = `3px solid ${s ? 'rgba(242, 236, 227, 0.18)' : 'rgba(42, 33, 28, 0.18)'}`;
       poser(lueurTable, tb.cle === 'C' ? 1 - K.douce(avance(t, LAMPE_TABLE_ETEINTE, D_LAMPE_TABLE)) : 0);
+      if (frise) frise.setAttribute('stroke', s ? P.etainSoir : P.etain);
       for (const [n, p] of Object.entries(PLACES)) {
         const r = ronds[n];
         r.style.background = s ? P.lin : P.assiette;
@@ -648,6 +675,11 @@
         const ph = c.querySelector('.box .p'); const rp = ph.getBoundingClientRect();
         out.push(`  phrase du jour : ${lignesDe(ph)} ligne(s), y ${Math.round(rp.top)}–${Math.round(rp.bottom)} ; compte à rebours y ${Math.round(c.querySelector('.rebours').getBoundingClientRect().top)}`);
       }
+    }
+    if (frise) {
+      // Le bas du rond « Toi » une fois posé (le contrôle peut tomber pendant son entrée, décalée de 24 px).
+      const r = frise.getBoundingClientRect(), basToi = PLACES.Toi.rond[1] + 72;
+      out.push(`frise : x ${Math.round(r.left)}–${Math.round(r.right)}, y ${Math.round(r.top)}–${Math.round(r.bottom)} (axes) ; ${Math.round(r.top - basToi)} px sous le rond « Toi » posé${r.top - basToi < 80 ? ' : TROP PRÈS' : ''} ; ${Math.round(1800 - r.bottom)} px au-dessus des commandes de la messagerie${r.bottom > 1800 ? ' : DÉBORDE' : ''}`);
     }
     { const r = notif.getBoundingClientRect(); out.push(`notification : hauteur ${Math.round(r.height)}`); }
     { const c = calqueDe(0); C.remplir(c, ECRANS[0].nom); out.push(`titre de Répondre : ${lignesDe(c.querySelector('.ttl'))} ligne(s)`); }

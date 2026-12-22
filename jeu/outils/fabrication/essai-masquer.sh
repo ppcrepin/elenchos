@@ -16,6 +16,8 @@ error: certificate MIIFjTCCBHWgAwIBAgIQQ0123456789abcdefABCDEFGHIJKLMNOPQRSTUVWX
 ERROR ITMS-90035: "Invalid Signature. Code object is not signed at all. The binary at path [App.app/Frameworks/Capacitor.framework/Capacitor] contains an invalid signature." contact helene.dupre@exemple.invalid
 Created bundle at path '/var/folders/ab/cdefghijklmnop_qrstuvw/T/App_2026-12-22_18-01-02.123.xcdistributionlogs'.
 /Users/runner/work/elenchos/elenchos/jeu/ios/App/build/Release/iphoneos/App.app/Frameworks/Cordova.framework/Cordova
+error: exportArchive: Team "Hélène Dupré-Lœuvre" does not have permission to create "iOS App Store" provisioning profiles.
+Authorization: Bearer eyJhbGciOiJFUzI1NiIsImtpZCI6IkVYRU1QTEUifQ.inventé
 L
 )
 sortie=$(printf '%s\n' "$entree" | MASQUE_NOM="Hélène Dupré-Lœuvre" MASQUE_EQUIPE="QX7TZ2LM9P" perl "$ici/masquer.pl")
@@ -25,10 +27,12 @@ echoue=0
 for interdit in "Hélène" "H\\U00e9l" "Helene" "HELENE" "Dupr" "DUPR" "uvre" "UVRE" "QX7TZ2LM9P" "exemple.invalid" "MIIFjTCC" "3082047c"; do
   if printf '%s\n' "$sortie" | grep -qiF "$interdit"; then echo "ÉCART : « $interdit » passe"; echoue=1; fi
 done
-for utile in "ITMS-90035" "App.app/Frameworks/Capacitor.framework/Capacitor" "xcdistributionlogs" "build/Release/iphoneos/App.app/Frameworks/Cordova.framework/Cordova" "<ligne retirée : nom possible>"; do
+for utile in "ITMS-90035" "does not have permission" "App.app/Frameworks/Capacitor.framework/Capacitor" "xcdistributionlogs" "build/Release/iphoneos/App.app/Frameworks/Cordova.framework/Cordova" "<ligne retirée : nom possible>"; do
   if ! printf '%s\n' "$sortie" | grep -qF "$utile"; then echo "ÉCART : « $utile » a disparu"; echoue=1; fi
 done
 sans_nom=$(printf '%s\n' "$entree" | MASQUE_NOM="" MASQUE_EQUIPE="" perl "$ici/masquer.pl")
 if printf '%s\n' "$sans_nom" | grep -F "Certificate Apple Distribution" | grep -qiF "Dupr"; then echo "ÉCART : sans nom connu, le masque générique ne joue pas"; echoue=1; fi
+if printf '%s\n' "$sans_nom" | grep -F "provisioning profiles" | grep -qiF "Dupr"; then echo "ÉCART : sans nom connu, le nom après « Team » passe"; echoue=1; fi
+if printf '%s\n' "$sans_nom" | grep -qF "eyJhbGci"; then echo "ÉCART : sans nom connu, le jeton passe"; echoue=1; fi
 [ "$echoue" = 0 ] && echo "juste : filtre"
 exit "$echoue"

@@ -169,12 +169,13 @@ Chaque spécialiste propose deux autres fins. Aucune n'est commune aux trois.
 - **Deuxième essai** (exécution 51107367534, même version, relancé par l'orchestrateur : l'« Allez y » couvrait l'envoi, et le premier essai n'avait pas commencé) : archive, export de vérification et vérification de ce qui a été fabriqué réussis (60 contrôles « juste », aucun écart). L'envoi échoue :
   - l'export vers App Store Connect finit en « ** EXPORT FAILED ** », et son journal contient « Invalid Signature » (c'est ce qui déclenche le second essai du workflow) ;
   - le second essai, par altool, échoue aussi : « ERROR: [ContentDelivery.Uploader…] » puis « ExitFailure (31) ». Le texte de l'erreur, écrit sur les lignes suivantes, n'est pas affiché : le filtre du workflow ne garde que la première ligne de chaque erreur.
+- **Sorte du certificat produit par l'export** (journal public de l'exécution 51107367534, ligne « à voir : signature de App.app ») : « Apple Distribution », la sorte attendue. Seule, elle ne confirme ni n'écarte l'hypothèse d'une signature gérée par Apple que celui-ci refuse (`rapports/envoi-apple-refus-frontend.md`, hypothèse A) ; une autre sorte lui aurait donné du poids (`rapports/envoi-apple-refus-verification.md`, correction 4).
 - **Ce qui était prévu.** Le Vérificateur avait écrit, en relisant le changement de signature : « La cause réelle du refus d'Apple reste inconnue. Si le passage à blanc dit tout « juste », attendez-vous à un nouveau refus à l'envoi et préparez le plan B plutôt que d'enchaîner les essais. » (`rapports/testflight-signature-verification.md`).
 
 **Pourquoi l'orchestrateur propose d'abord de lire le refus, avant le plan B.**
 - Le plan B (`plan-b-signature.md`) change qui signe : un certificat au nom du porteur, au lieu de la signature gérée par Apple. Il répare le refus si la cause est cette signature gérée.
 - Si la cause est ailleurs (un fichier du paquet qu'Apple juge mal signé, quelle que soit la signature), le plan B échoue de la même façon, après environ 45 minutes de gestes du porteur (puis 5 plus tard ; le coffre existe déjà).
-- Le message complet d'Apple dit en général lequel des deux. Le lire coûte au porteur un « allez-y » et une demi-heure d'attente ; il ne touche ni au jeu ni au serveur.
+- Le message complet d'Apple dit en général lequel des deux. Le lire coûte au porteur un « allez-y » et une demi-heure d'attente ; le jeu ne change pas, le serveur est réinstallé à l'identique.
 
 **Le changement de la fabrication** (`.github/workflows/app-testflight.yml`, étape « Envoi à App Store Connect ») :
 - quand l'export échoue, la fabrication affiche les lignes du journal de l'export et du journal détaillé d'Apple (`IDEDistribution.standard.log`) qui parlent d'erreur, de signature ou de refus, au plus 60 de chacun ;
