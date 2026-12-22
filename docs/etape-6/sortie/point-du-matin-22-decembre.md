@@ -3,7 +3,7 @@
 *Orchestrateur, 21 et 22 décembre 2026. Les relectures de Cohérence antérieures au 22 décembre 8h ont tourné sur le modèle des auteurs et sont nulles (D-071 ; `rapports/ecart-modeles-22-decembre.md`) ; passe officielle : `rapports/point-matin-coherence-d071.md` (compatible avec réserves), corrections 1 à 12 appliquées ; puis le Vérificateur sur le bon modèle (`rapports/point-matin-verification-d071.md`, OK avec corrections, clarté 7/10), corrections 1 à 7 appliquées. Les relectures du Vérificateur restent valables : `rapports/point-matin-verification.md`, `point-matin-verification-2.md`, `testflight-proches-verification.md` et `textes-apres-jour-26-verification.md`, corrections appliquées ; l'avis de Juridique sur la question 3 : `rapports/testflight-proches-juridique.md`. Le message part en texte. Les quatre questions partent ensuite ensemble, en un seul QCM (outil `AskUserQuestion`). Ce qui est entre crochets se met à jour le matin même.*
 
 Sources :
-- `docs/decisions.md` : D-014, D-027, D-035, D-043, D-045, D-052, D-054, D-057, D-062, D-063, D-066, D-071 et D-075 à D-078 ;
+- `docs/decisions.md` : D-014, D-027, D-035, D-043, D-045, D-052, D-054, D-057, D-062, D-063, D-066, D-071 et D-075 à D-079 ;
 - les rapports de cette nuit : `sortie-coherence-delta.md`, `sortie-verification-delta.md`, `sortie-ux-mots-delta.md`, `sortie-juridique-n6.md`, `sortie-corrections-delta.md`, `guide-verification-2.md`, `email-estimation.md`, `google-guide.md` ;
 - `sortie/echeances.md` ;
 - les pages TestFlight d'Apple, lues le 21 décembre au soir et le 22 décembre dans la nuit (Juridique).
@@ -21,7 +21,7 @@ Résultat à cette heure, sur 29 textes : 3 textes et 5 des 116 raisons sont cla
 Le guide de ce matin est relu par le Vérificateur et par Cohérence sur le bon modèle : rien de faux dans 5.1, que vous ferez dès mon message « Le code est sur mise-en-ligne ». Ce matin, c'est 5.1 seulement : 5.2 et 5.3 attendent mon message « Elenchos est dans TestFlight », qui vous donne la date du premier jour. Fin prévue des relectures et des corrections : vers midi. Les dates ci-dessous ne changent pas, sauf si un texte sort du lot : je vous donnerais alors le nouveau compte.
 
 **Où en est la date.** C'est une estimation, pas un engagement.
-- **Elenchos sur votre iPhone, dans TestFlight** : dès qu'Apple ouvre l'accès demandé lundi soir (guide, 1.9), la fabrication prend environ une heure. Si l'accès n'est pas ouvert mercredi 23 au soir, on passe à la solution de secours (le « plan B » du guide), qui ne dépend pas de cet accès : environ 55 minutes de gestes pour vous, gratuits.
+- **Elenchos sur votre iPhone, dans TestFlight** : dès qu'Apple ouvre l'accès demandé lundi soir (guide, 1.9), la fabrication prend environ une heure. Si l'accès n'est pas ouvert mercredi 23 au soir, on passe à le plan B (la signature à la main, `plan-b-signature.md`) (le « plan B » du guide), qui ne dépend pas de cet accès : environ 55 minutes de gestes pour vous, gratuits.
 - **L'envoi à Apple** : vers le 26 ou 27 décembre. Il attend surtout trois choses : TestFlight d'ici mercredi, deux vrais soirs de révélation à 18h (D-075), et la connexion avec Google. Côté équipe, il attend aussi les captures à refaire et vos réponses aux dix choix. Les trois semaines de textes d'avance sont tenues pour un envoi jusqu'au cinquième jour du jeu ; chaque jour de plus demande un texte neuf de plus, que l'équipe cherche ; s'il manque, elle vous le dit avant l'envoi. Repère : premier jour le 21, envoi au plus tard le 25 ; le 22, le 26 ; le 23, le 27.
 - **L'App Store** : vers le 28 au 31 décembre si Apple accepte du premier coup, début janvier s'il demande une correction. C'est deux jours de plus que l'estimation de lundi (26 à 30 décembre). Les fêtes peuvent allonger sa relecture : Apple n'a rien annoncé à ce sujet cette année.
 - **Ce matin** : environ 20 minutes de votre temps, 0 €. L'hébergement reste gratuit jusque vers le 20 janvier, puis coûte environ 26 € par mois : la question vous sera posée le 13 janvier (D-063).
@@ -32,7 +32,7 @@ Le guide de ce matin est relu par le Vérificateur et par Cohérence sur le bon 
 - **Le guide de ce matin est relu par le Vérificateur, et par Cohérence sur le bon modèle** (deux retouches faites, dont la forme de votre « allez-y »). Il commence par un encadré « Mardi 22 décembre au matin ».
 - **Les textes** : 26 textes du jour sont au lot, plus les 3 d'entrée ; quelques-uns sont à revoir (voir plus haut). Si tous restent, le jeu tient 26 jours à partir du premier jour : jusqu'au 15 janvier s'il est le 21 décembre, un jour plus tard pour chaque jour de décalage. L'équipe s'est donné une marge, plus prudente que le choix 3 ci-dessous : 21 jours de textes d'avance le jour de l'envoi à Apple. Elle est tenue si l'envoi part au plus tard le cinquième jour du jeu, par exemple le 26 décembre si le premier jour est le 22 ; chaque jour d'envoi plus tard demande un texte neuf de plus, que l'équipe cherche sans en avoir encore ; s'il manque, elle vous le dit avant l'envoi. Cette nuit, six textes sont entrés (jours 21 à 26), et deux ont été écartés (l'un recoupait vos essais, l'autre un texte d'entrée) ; les vérifications refaites sur le bon modèle font revoir quelques textes, avant toute mise en ligne ; si l'un d'eux sort du lot, je vous donne le nouveau compte. Au-delà, il faut à peu près un texte neuf et vérifié par jour, ce que les règles de choix rendent difficile. L'équipe vous dira d'ici le 31 décembre, par une question à cocher, s'il faut assouplir une règle pour garder deux semaines de textes d'avance après l'envoi à Apple.
 
-**Ce qui n'est pas encore éprouvé par l'usage** : l'installation chez Scalingo, le parcours sur votre iPhone, la solution de secours si Apple tarde à ouvrir l'accès, la connexion avec le vrai Google, et le jeu sur un vrai iPad (choix 2). C'est ce que les jours qui viennent vont vérifier.
+**Ce qui n'est pas encore éprouvé par l'usage** : l'installation chez Scalingo, le parcours sur votre iPhone, le plan B (la signature à la main, `plan-b-signature.md`) si Apple tarde à ouvrir l'accès, la connexion avec le vrai Google, et le jeu sur un vrai iPad (choix 2). C'est ce que les jours qui viennent vont vérifier.
 
 **Les captures de la fiche App Store ne sont pas prêtes.** Leurs légendes sont posées, mais trois captures sur quatre montrent des textes inventés sous « Un vrai texte de l'Assemblée nationale ». Elles ne partent pas chez Apple ainsi : l'équipe les refait avec les vrais textes des deux premiers jours du jeu, une fois que vous les aurez joués.
 
@@ -55,6 +55,11 @@ Le guide de ce matin est relu par le Vérificateur et par Cohérence sur le bon 
 9. **L'esquisse du portrait** (trois curseurs) reste à l'entrée, avec la phrase ajoutée ci-dessus (modifie D-014).
 10. **La sortie se fait en France seulement** : « Dès 15 ans, tu peux donner ton accord sans tes parents » n'est vrai qu'en droit français.
 
+**Et trois compléments, relevés par Cohérence (D-079)** :
+- **La catégorie sur l'App Store** : Jeux, sous-catégories Questions-réponses et Jeux de société.
+- **Quatre engagements de plus**, déjà écrits dans « Qui, durée, droits » : votre accord redemandé aux joueurs avant tout changement d'usage de leurs réponses, et si Elenchos passe à une association ou une société (modifie D-042, point 1, où c'était « probablement ») ; la base ouverte seulement pour une panne ou une demande du joueur ; les totaux de gestes gardés sans limite ; la boîte de contact vidée après un an au plus. Corriger une erreur en visant 24 heures reste une habitude de l'équipe, pas un engagement écrit.
+- **Une vérification automatique de GitHub ne se lance plus qu'à la main jusqu'à la sortie** (elle va au-delà de la simple suspension prévue lundi, D-075, point 2). L'équipe lance les tests elle-même avant chaque mise en ligne.
+
 D'autres choix de l'équipe attendent aussi votre validation : sur les textes (D-073, D-074 point 5), avec la question des textes après le 15 janvier, d'ici le 31 décembre ; sur une fuite de données (D-078), avec la page « si les données fuient », avant votre première invitation d'un proche ou, au plus tard, avant l'envoi à Apple. Aucun ne bloque ce matin.
 
 ---
@@ -70,9 +75,9 @@ D'autres choix de l'équipe attendent aussi votre validation : sur les textes (D
 
 ### Question 2 · en-tête « Dix choix »
 
-**Question :** Les dix choix de l'équipe pour la sortie, listés dans mon message (D-077) : les validez-vous ?
+**Question :** Les dix choix de l'équipe pour la sortie et leurs trois compléments, listés dans mon message (D-077, D-079) : les validez-vous ?
 
-- **Oui, les dix (Recommandé)** : relus par le Vérificateur, et par Juridique pour ceux qui touchent aux données ; l'envoi à Apple les attend. Vous acceptez aussi la dépense du choix 7 : environ 26 €, seulement en cas d'arrêt (D-063).
+- **Oui, les dix et les trois compléments (Recommandé)** : relus par le Vérificateur, et par Juridique pour ceux qui touchent aux données ; l'envoi à Apple les attend. Vous acceptez aussi la dépense du choix 7 : environ 26 €, seulement en cas d'arrêt (D-063).
 - **Oui, sauf l'esquisse** : le bilan d'entrée perd ses trois curseurs jusqu'à l'écran du portrait (retrait sur la maquette 1.7, D-014). Une ligne de « Qui, durée, droits » (la page du jeu sur les données) change. Le code et ce texte sont à reprendre et à relire, délai à chiffrer. La carte d'accord reste vraie.
 - **Point par point** : je vous les présente un à un, en trois QCM courts.
 

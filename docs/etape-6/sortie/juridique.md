@@ -541,7 +541,7 @@ Hors classement, parce qu'ils ne sont pas juridiques au sens strict :
 - la base ouverte seulement pour une panne ou une demande du joueur ;
 - les totaux de gestes gardés sans limite (D-045 ne donnait que des durées proposées) ;
 - la boîte de contact vidée après un an ;
-- la correction en visant 24 heures.
+- la correction en visant 24 heures (habitude proposée, pas écrite dans le texte public : D-079, point 2).
 
 ---
 
