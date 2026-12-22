@@ -112,6 +112,8 @@ Chaque spécialiste propose deux autres fins. Aucune n'est commune aux trois.
 >
 > *Renvois : D-002, D-049, D-054, D-063, D-075, D-082, D-084, D-085, D-086, D-087 ; `docs/etape-6/video-3-conclusion.md`, `docs/etape-6/plan-b-signature.md` et les rapports qu'ils citent.*
 
+**Envoi en deux temps.** Le porteur a demandé où en était la vidéo pendant la relecture de la partie Apple. La partie « La vidéo », relue jusqu'au bout, est partie seule avec la vidéo, le 22 décembre, avec cette dernière phrase : « Dites-moi quand vous avez regardé : je vous poserai deux questions, sur la promesse et sur une éventuelle seconde version de la vidéo. » La partie « L'envoi à Apple » et la question 3 partiront après les relectures de Cohérence et du Front-end.
+
 **Pièce jointe :** la vidéo de la version 3 (`elenchos-decouverte-v3.mp4`, 61,20 s). La planche des quatre fins (`planche-quatre-fins.png`) n'est pas envoyée : le porteur a choisi.
 
 ## Partie 3. Le QCM, posé quand le porteur a dit qu'il a lu et regardé

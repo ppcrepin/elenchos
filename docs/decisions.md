@@ -794,11 +794,13 @@ Trois rapports « une seule conclusion » (UX, Direction artistique, Game design
 
 ### D-087 — « Allez y » : mise en ligne de c594911 et envoi à Apple · Décidé (22 décembre 2026, inscrit après coup)
 
-Donné le 22 décembre, vers 16h45 à Paris, avant le QCM de D-085 ; oublié au journal, inscrit le même jour après la relecture du Vérificateur (`docs/etape-6/rapports/video-3-livraison-verification-2.md`, correction 7). Le porteur, après le compte rendu de l'essai à blanc (60 contrôles « juste », aucun écart), mot pour mot : « Allez y ».
+Par sa date, cette entrée se place entre D-084 et D-085. Oubliée au journal, inscrite le même jour après la relecture du Vérificateur (`docs/etape-6/rapports/video-3-livraison-verification-2.md`, correction 7), corrigée après celle de Cohérence (`rapports/video-3-livraison-apple-coherence.md`, écart 1).
 
-1. **Ce qu'il couvrait** : `mise-en-ligne` avancée en avance rapide de d3215ef à c594911 (version déjà sur `main` ; seuls le workflow de fabrication et un lot de textes d'essai changeaient pour le serveur), puis l'envoi de la fabrication à App Store Connect, le jour même (D-075 : l'« allez-y » écrit du jour suffit).
-2. **Ce qui s'est passé** (`docs/etape-6/video-3-conclusion.md`, partie 6) : un premier envoi annulé faute de machine macOS chez GitHub, avant toute fabrication ; un second, relancé sur la même version, refusé par Apple pour la signature (« Invalid Signature »), par l'export puis par altool.
-3. **Ce qu'il ne couvre pas** : toute nouvelle version de `mise-en-ligne` et tout nouvel envoi après ce refus. Ils demandent un nouvel « allez-y » écrit.
+Le porteur avait demandé si l'essai de fabrication avait réussi. L'orchestrateur lui avait répondu, à 16h46 à Paris : l'essai sans envoi a réussi, mais Apple a refusé l'envoi pour la signature ; la correction est prête et relue ; pour la mettre en ligne, il faut déplacer la branche d'où partent la fabrication et le serveur, avec son « allez-y » écrit ; ensuite viennent un essai sans envoi, puis l'envoi s'il est bon. Question posée, mot pour mot : « Je mets la correction en ligne et je relance l'envoi à Apple ? ». Réponse du porteur, à 16h47, mot pour mot : « Allez y ».
+
+1. **Ce qu'il couvrait** (lecture de l'équipe, d'après la question posée) : `mise-en-ligne` avancée en avance rapide de d3215ef à c594911, version déjà sur `main`, poussée à 16h47, après la réponse ; puis un essai sans envoi, et l'envoi à App Store Connect s'il était bon, le jour même (D-075 : l'« allez-y » écrit du jour suffit).
+2. **Ce qui s'est passé** (`docs/etape-6/video-3-conclusion.md`, partie 6) : l'essai sans envoi a réussi ; un premier envoi s'est annulé faute de machine macOS chez GitHub, avant toute fabrication ; l'orchestrateur l'a relancé sur la même version (lecture de l'orchestrateur : le premier essai n'avait rien fabriqué ; dite au porteur dans le message sur l'envoi à Apple) ; ce second envoi a été refusé par Apple pour la signature (« Invalid Signature »), par l'export puis par altool.
+3. **Ce qu'il ne couvre pas** (lecture de l'équipe, restrictive) : toute nouvelle version de `mise-en-ligne` et tout nouvel envoi après ce refus. Ils demandent un nouvel « allez-y » écrit.
 
 ### Points ouverts du §11 — toujours ouverts
 
