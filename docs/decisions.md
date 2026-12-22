@@ -816,6 +816,15 @@ Après la version 3 (D-086), le porteur : « je ne suis finalement pas très fan
 
 Rien n'est encore choisi. D-084 point 1 et D-085 point 5 (le nocturne, le montage M1) tiennent tant que le porteur n'a pas répondu à la question du choix de la version, inscrite alors. Aucune dépense (D-063).
 
+### D-090 — Vidéo : la version Lumen · Décidé (22 décembre 2026)
+
+Le porteur, après avoir vu les deux propositions de D-089 : « j'ai vu les deux et je préfère la premiere lumen ». Il répond ainsi, en clair, à la question « Version » préparée dans `docs/etape-6/video-grecque.md` (partie 6), qui n'a donc pas été posée.
+1. **La musique de la vidéo est « Echoes of Lumen »** (Pixabay, usage gratuit, D-063), sur la vidéo de la version 3, montée par `jeu/outils/video/monter-musique-lumen.py`. **Modifie D-084 point 1 et D-085 point 5** (le nocturne n° 2 et son montage M1).
+2. **La version grecque est écartée** : ni « Epic », ni la frise sous la table. Les règles de musique de la Direction artistique (`rapports/video-musique-tensions-da.md`, 1.2) tiennent. Le dessin de la frise reste dans l'outil, derrière un paramètre, sans effet sur la vidéo.
+3. **La version Lumen est relue avant de partir à la famille** : elle avait été envoyée sans passer par les relectures (D-089).
+4. **D-086 point 4** (la question d'une seconde version) : lecture de l'équipe, close par la demande des deux propositions et par ce choix ; le porteur peut la rouvrir.
+5. Restent dues : la question de la promesse dans la vidéo (D-086 point 2), posée maintenant ; et la demande de Game design (ἔλεγχος seul environ une seconde au lieu de 0,40 s, `video-grecque.md`, partie 6, note), à appliquer selon cette réponse et à dire au porteur.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
