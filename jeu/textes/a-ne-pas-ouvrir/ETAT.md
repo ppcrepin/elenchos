@@ -847,3 +847,35 @@ Relevées par le rapport n° 11, vérifiées dans `source/lot-source.json`. Pour
   - exclues : « indépendance ou ouverture » (jamais deux jours de suite : T36 au jour 26) ; sans clé C24, « sécurité ou liberté » et « État ou privé », à la borne haute (un sixième texte sur 27 jours) ;
   - utile : « décision locale ou décision nationale », sous la borne basse (1 pour 2) : un texte de cette tension au jour 27 rendrait la clé `C24:lot:-:tension:L:1` sans objet (T34 est au jour 24, pas de jours de suite) ; la table place au jour 27 une case « État ou privé » (« remplacement M ») : le planificateur compte sur 56 jours ; sur un lot de lancement de 27 jours, le serveur la relèverait par C24 (à confirmer, non bloquant) ;
   - orateurs et groupes : aucune raison de Constance de Pélichy (D-073 point 8), ni d'un orateur de T36 (deux jours de suite) ; aucune raison du Rassemblement National (C22 : 14 pour une borne haute de 14,1, qui monte à 14,5 avec 120 raisons : un quinzième la franchirait) ; une raison d'Horizons & Indépendants rapprocherait ce groupe de la borne basse de C22 sans l'atteindre (6 raisons ; borne 7,0, puis 7,3 avec 120 raisons : il en faudrait deux, donc deux textes, C14 interdisant deux raisons du même groupe dans un texte).
+
+## 22 décembre 2026 — quinzième agent Contenu : jours 27 et 28 écrits, en attente de la vague 13
+
+Brief de l'orchestrateur : candidats pour les jours 27, 28 et, si le temps le permet, 30 et 31, pris au stock jamais cité ; T15 au jour 29. Rien n'est entré au lot ; `lot-test.json`, `confirmations.json`, `FORMAT.md`, `controles-textes.ts` et `construire.py` inchangés (empreintes de départ : `contenu-15/sha256-depart.txt`).
+
+### 1. Deux fiches en attente (`source/en-attente/`)
+
+- **T37 (scrutin 4813), jour 27** : « Prolonger l'essai des caméras reliées à un logiciel d'alerte » ; article 35 du projet de loi sur les Jeux de 2030, adopté le 17 décembre 2025 ; « sécurité ou liberté », sens 0 ; dossier DLR5L17N52100, deuxième et dernier texte du dossier (T14, jour 9). Raisons : RN et EPR « pour », LFI et SOC « contre » ; une inattendue « aucune » de chaque côté. Clé C24 `S:6` (b1).
+- **T38 (scrutin 6525), jour 28** : « Soutenir l'avenir européen de la Géorgie » ; résolution européenne adoptée le 11 mai 2026 ; « indépendance ou ouverture », sens 1 ; dossier DLR5L17N52820, premier texte. Raisons : HOR et Dem « pour » (la Dem, inattendue croisée « indépendance »), UDR et LFI « contre » (LFI, inattendue « aucune »). Clé C24 `SO:6` (b1). Nouvelle commission au lot : commission des affaires étrangères (`PO59047`), ligne à ajouter à la table des commissions de la source à l'entrée.
+- Les deux fiches passent la règle proposée (« Sous un autre titre », « Son parce que »), avec deux points à juger notés dans les fiches (T37 r1 et r4) ; D-073 points 4, 6, 7 et 8 tenus (point 7 : sous réserve de la décision n° 2026-902 DC pour T37, non lue) ; D-074 point 2 : sans effet (13 et 8 mois) ; C27 : sans objet.
+
+### 2. Essai sur copie (`contenu-15/essai/j27-28/`)
+
+- T37 au jour 27, T38 au jour 28, T15 au jour 29 ; trois cases prévues retirées de la copie (« À remplacer (recoupement, ancien jour 40) », « À remplacer (case ajoutée : 10429… », la case de T15).
+- **`planifier.py` ne trouve aucun ordre** tant qu'aucune case rejetée n'est un article : quand T12 (jour 2, article rejeté) sort de la fenêtre au jour 30, la forme « article » ferait 3 adoptés sur 4 (T29, T35, T37 ; T36 seul rejeté). Sur la copie seule, la case « À remplacer (8828 écarté… » (égalité ou mérite, sens 0, rejet) a reçu l'objet « article » : ordre trouvé (61 cases), elle tombe au jour 30. **Pour la suite : le texte du jour 30 doit être un article rejeté** (ou bien un article rejeté au jour 30 au plus tard) ; le serveur ne le voit qu'à l'allongement suivant (fenêtre jours 3 à 30).
+- `construire.py` : 32 textes, 0 bloquant. Serveur, `--lancement --comptes`, P = 21 et P = 22, avec et sans `--organes` : **OK** avec six clés : `C16:T37:58401610:raisons[0].depute.elision` (« de Yoann »), `C17:T37:58401610:raisons[2].texte` (« vie privée », pas la valeur « privé »), `C18:T38:fb39e251:titre`, `C18:T38:fb39e251:lignes[0]`, `C24:lot:-:tension:S:6`, `C24:lot:-:tension:SO:6`. Sans elles : 6 bloquants (ces six-là).
+- **C22, relevé de `construire.py`** : avec T15, Rassemblement National à 16 raisons pour une borne haute de 15,5 (128 raisons) ; sans T15 (variante `contenu-15/essai/j27-28-sans-T15/`, serveur OK aussi), 15 pour 15,0, et Horizons & Indépendants à 7 pour 7,5. Cause : au « pour » de T37, les seuls orateurs de fond qui ont voté sont EPR, RN et Éric Martineau (orateur de T36, jour 26 : D-073 point 8). **T37 entre avec T38 ; T15 entre avec le texte du jour 30, sans raison RN** (borne 16,0 à 132 raisons).
+
+### 3. Jours 30 et 31 : pas de fiche
+
+- Piste lue : les articles 27 et 24 bis de la loi contre les fraudes (dossier de T04, deuxième texte permis ; « solidarité ou responsabilité », sens 1 ; commission des affaires sociales, à placer au jour 30 ou 31 pour C25). Écartée pour cette passe : au « pour », les orateurs de fond qui ont voté sont DR et RN seulement (Annie Vidal, EPR, a voté contre l'article 27) ; une raison RN de plus franchirait C22 ; la décision n° 2026-904 DC est « Partiellement conforme » et n'a pas pu être lue (D-073 point 7) ; et les deux sont des articles **adoptés**, alors que le jour 30 demande un article rejeté (partie 2).
+
+### 4. Vague 13, paquets prêts
+
+- Dans le dépôt : `verifications/vague-13/` (annotation avec `cle.json`, relevé avec `cle-votes.json`, fidélité : `a-verifier.md` et `fiches-en-attente.md`, recoupement : `liste.md`, deux numéros de dossier seulement).
+- Copies à l'aveugle, sans clé : `annotation-v13/` (paquet-textes.md, paquet-raisons.md) et `releve-v13/` (feuille-votes.md), dans le scratchpad de la session.
+
+### 5. Notes d'équilibre
+
+- T38 est le deuxième texte « indépendance ou ouverture » de sens 1, adopté comme T07 : le sens 1 gagne deux fois sur deux (point 4 des notes du treizième agent). Les cases restantes de sens 1 de cette tension (une adoption, un rejet) : pourvoir d'abord le rejet.
+- T37 et T14 : même loi, même tension, sens opposés, dix-huit jours d'écart ; T37 ne nomme ni la loi ni les Jeux.
+- Aucun texte du 30 octobre 2025, du 8 octobre 2026, du 15 octobre 2026 ou du 15 avril 2026 ; aucune raison de Constance de Pélichy ; aucun orateur de T36 au jour 27.

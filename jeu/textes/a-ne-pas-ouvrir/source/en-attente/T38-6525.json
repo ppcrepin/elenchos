@@ -1,0 +1,122 @@
+{
+ "id": "T38",
+ "role": "jour",
+ "rang": 28,
+ "titre": "Soutenir l'avenir européen de la Géorgie",
+ "lignes": [
+  "Cette résolution condamne la dérive autoritaire du gouvernement géorgien depuis 2024.",
+  "Elle demande des sanctions ciblées et un soutien aux ONG et aux médias indépendants.",
+  "Elle veut garder l'adhésion à l'Union gelée, mais ouverte si les élections sont libres."
+ ],
+ "tension": "SO",
+ "sens": 1,
+ "commission": "commission des affaires étrangères",
+ "auteur": {
+  "type": "depute",
+  "nom": "Constance Le Grip",
+  "feminin": true,
+  "groupe": "Ensemble pour la République",
+  "depot": "2025-09-24"
+ },
+ "vote": {
+  "objet": "resolution",
+  "issue": "adopte",
+  "etape": "aucune",
+  "date": "2026-05-11",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 6525
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6525",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Soutenir les Géorgiens, c'est défendre une Europe du pluralisme face aux ingérences autoritaires.",
+   "depute": {
+    "nom": "Charlotte Parmentier-Lecocq",
+    "feminin": true,
+    "groupe": "Horizons & Indépendants",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N228",
+    "date": "2026-05-11",
+    "extrait": "Le groupe Horizons & indépendants souhaite le redire clairement : la perspective européenne de la Géorgie doit demeurer ouverte, mais l'adhésion à l'Union européenne ne peut être dissociée du respect des valeurs démocratiques et de l'État de droit. Soutenir le peuple géorgien aujourd'hui, c'est défendre une certaine idée de l'Europe – une Europe fondée sur les libertés, le pluralisme et la souveraineté démocratique – face aux ingérences autoritaires. Pour toutes ces raisons, le groupe Horizons & indépendants votera en faveur de cette proposition de résolution européenne."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Plus de 80 % des Géorgiens veulent entrer dans l'Union : chaque peuple a le droit de choisir son avenir.",
+   "depute": {
+    "nom": "Carole Guillerm",
+    "feminin": true,
+    "groupe": "Les Démocrates",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N228",
+    "date": "2026-05-11",
+    "extrait": "La Géorgie a fait un choix clair, celui de l'Europe. Plus de 80 % des Géorgiens continuent de soutenir la perspective d'une adhésion à l'Union européenne. Ce choix relève du principe fondamental selon lequel chaque peuple souverain a le droit de décider librement de son avenir. Il s'exprime depuis des années dans les urnes, dans la rue, dans le débat public."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Plus l'Union s'élargit, plus elle s'affaiblit : l'avenir de la Géorgie n'est pas en son sein.",
+   "depute": {
+    "nom": "Maxime Michelet",
+    "feminin": false,
+    "groupe": "Union des droites pour la République",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N228",
+    "date": "2026-05-11",
+    "extrait": "car nous ne pensons pas que l'avenir de la Géorgie, libre et démocratique, soit au sein de l'Union européenne. Et nous le disons « en Européens » – si vous nous permettez d'employer une de vos expressions favorites, collègues macronistes. En effet, plus l'Union européenne s'élargira, plus sa colonne vertébrale s'affaiblira, plus la cohérence de son projet se diluera, plus les conditions d'effectivité des coopérations dont elle porte l'ambition se fragiliseront. Les derniers élargissements l'ont d'ailleurs démontré."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Indignation bien tardive : en 2021, la France décorait encore l'homme fort de ce régime.",
+   "depute": {
+    "nom": "Nadège Abomangoli",
+    "feminin": true,
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N228",
+    "date": "2026-05-11",
+    "extrait": "Il est en effet étonnant de voir le camp présidentiel dénoncer la satellisation par la Russie de l'oligarque pro-Poutine Ivanichvili, dirigeant occulte de la Géorgie et fondateur du parti au pouvoir. N'est-ce pas M. Macron qui, en 2021, le décorait de la Légion d'honneur, que vous appelez désormais à lui retirer ?"
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Jour 28 (quinzième agent Contenu, 22 décembre 2026), pris au stock jamais cité (« neuf »). « Indépendance ou ouverture » : sens 1 demandé (C23 ; notes d'équilibre du treizième agent, point 4) ; sixième texte de la tension avant n = 41 : demande la clé C24 « indépendance ou ouverture » à 6 (b1). Tension permise au jour 28 (jour 27 « sécurité ou liberté », jour 29 T15 « tradition ou changement »). Forme : résolution adoptée, 2 adoptées sur 3 dans la première fenêtre (C21 tenu). Prend la case prévue « indépendance ou ouverture », sens 1, adoption (« À remplacer (case ajoutée : 10429 pris pour le jour 16) »), retirée à l'essai. Pas d'orateur de T37 (jour 27) ni de T15 (jour 29) (D-073 point 8).",
+  "Lignes": "Proposition de résolution européenne n° 1860 (Constance Le Grip), texte de la commission des affaires étrangères n° 2251 (open data, PNREANR5L17BTC2251, lu le 22 décembre 2026), article unique, adopté amendé (amendements n° 17 à 20, 23, 6, 22 : considérants d'actualisation et précisions, adoptés avant le vote de l'article). Ligne 1 : « Condamne la dérive autoritaire du gouvernement géorgien, les atteintes aux droits fondamentaux, les restrictions à la liberté d'expression et de manifestation et l'usage disproportionné de la force contre les manifestants pacifiques » ; « depuis 2024 » : les élections législatives contestées d'octobre 2024 (considérants ; Charlotte Parmentier-Lecocq, paragraphe 4082719). Ligne 2 : « l'adoption de sanctions individuelles ciblées » ; « soutenir activement les acteurs démocratiques en Géorgie, notamment les organisations non gouvernementales, les médias indépendants et les institutions universitaires ». Ligne 3 : « maintenir l'interruption de fait du processus d'adhésion […] tant que le respect des critères politiques, en particulier la tenue d'élections législatives libres […] n'est pas effectif » et « maintenir ouverte la perspective d'adhésion pour autant que les conditions politiques soient réunies et que cessent les atteintes à l'État de droit » ; « si les élections sont libres » abrège ces conditions. Non dits : la libération des prisonniers politiques, le retrait d'une décoration française, la dénonciation des ingérences russes (pas la place ; aucune n'est au cœur du vote, qui porte sur le « destin européen »). À vérifier à la fidélité : le texte définitif après les amendements adoptés en séance (aucun ne touche ces trois points d'après leur présentation, paragraphes 4083503 à 4082323).",
+  "Titre": "« Soutenir » : premier mot neuf au lot (C21). « L'avenir européen » rend le « destin européen » du titre de la résolution, mot que les opposants visent (Nadège Abomangoli, paragraphe 4083011 ; Maxime Michelet, paragraphe 4082737). 40 signes. C18 : « Géorgie » au titre, « géorgien » et « Union » aux lignes, relevés à confirmer ; D-053 point 2 : la résolution vise un gouvernement, pas une nationalité (« Cette résolution ne vise évidemment pas à condamner une nation », Carole Guillerm).",
+  "Tension": "Indépendance ou ouverture. Favorable à la résolution : la France s'engage, avec l'Union, pour l'ancrage européen d'un pays tiers (ouverture, pôle 1), sens 1. Le débat le dit des deux côtés : pour, « défendre une certaine idée de l'Europe » (Charlotte Parmentier-Lecocq), « la capacité de l'Europe à défendre son voisinage et ses valeurs » (Pierre Pribetich) ; contre, « une Europe des nations », « les seuls intérêts qu'il est légitime de défendre dans cet hémicycle : les intérêts du peuple français » (Maxime Michelet), « Depuis quand l'Assemblée nationale française se transforme-t-elle en bureau politique de l'Union européenne ? » (Marine Hamelet, paragraphe 4082993), « Il appartient au peuple géorgien de décider de son destin » (Nadège Abomangoli). Autre lecture possible : aucune autre tension n'est dite par un orateur. C23 : premier texte de sens 1 de la tension depuis T07 (jour 4) ; la tension passe à 5 sens 0 pour 2 sens 1 au lot écrit.",
+  "Suite": "Article unique adopté le 11 mai 2026 (scrutin 6525 : 68 pour, 28 contre, 1 abstention), en lecture unique, « ainsi que l'ensemble de la proposition de résolution européenne » (paragraphe 4082527) ; l'amendement de suppression n° 5 (RN) a été rejeté avant (scrutin du paragraphe 4083017 : 18 pour, 65 contre). Résolution de l'Assemblée : pas de navette ; étape « aucune », suite `null`, comme T28.",
+  "Dossier": "Dossier DLR5L17N52820, premier texte au lot (D-073 point 6). Aucune autre date du 11 mai 2026 au lot. Le seul autre texte européen du lot est T36 (étiquetage, jour 26, sens 0) : deux jours d'écart, sens opposés, objets sans lien.",
+  "Groupes": "Horizons & Indépendants, Les Démocrates, Union des droites pour la République, La France insoumise - Nouveau Front Populaire. Au scrutin 6525 : pour EPR 34, SOC 10, DR 6, EcoS 6, Dem 6, HOR 5, un non-inscrit ; contre RN 13 (1 abstention), LFI 10, UDR 4, un non-inscrit ; GDR et LIOT ne votent pas (GDR annonce l'abstention, paragraphe 4082735). **Aucune raison du Rassemblement National** (C22 : la raison RN de T37 au jour 27, puis celle de T15 au jour 29, mettent RN à la borne haute). Une raison d'Horizons & Indépendants (7 raisons, borne basse 7,5 à 124 raisons ; 8 avec T15, pour 8,0 à 132). Écartés : la rapporteure (EPR, la plus longue intervention, mais EPR est déjà au jour 27), Pierre Pribetich (SOC), Steevy Gustave (EcoS), Cendrine Chazé (DR), Nathalie Coggia (EPR), Marine Hamelet (RN, C22), Daniel Grenon (non-inscrit, amendements seulement).",
+  "r1": "Charlotte Parmentier-Lecocq (HOR), paragraphe 4082719, discussion générale. Règle proposée : question 1, passe (la résolution a un seul article ; aucune autre mesure du même débat n'est d'un autre objet, sinon des considérants ajoutés par amendement) ; question 2, passe (« Pour toutes ces raisons, le groupe Horizons & indépendants votera en faveur », même paragraphe, juste après la raison). « Libertés » et « souveraineté » ne sont pas repris (C17).",
+  "r2": "Carole Guillerm (Dem), paragraphe 4082552, discussion générale. **Inattendue croisée** : une raison « pour » qui sert l'indépendance (pôle 0), le droit d'un peuple à décider seul de son avenir ; son vote y est lié (« Elle soutient un peuple qui aspire à vivre libre […]. Pour toutes ces raisons, le groupe Les Démocrates votera en sa faveur », même paragraphe). Règle proposée : question 1 et question 2, passent. Doute pour l'annotation : un annotateur peut lire « veulent entrer dans l'Union » comme de l'ouverture (pôle 1) ; si l'annotation à l'aveugle la classe ainsi, la raison est attendue et T38 a deux attendues « pour » contre une inattendue « contre » (C13 échoue) : repli, r4 remplacée par une attendue « contre » de Nadège Abomangoli (« Il appartient au peuple géorgien de décider de son destin, avec ou sans nous », paragraphe 4082454).",
+  "r3": "Maxime Michelet (UDR), paragraphe 4082968 (suite de 4082737), discussion générale. Règle proposée : question 1, passe ; question 2, passe (« Le groupe Union des droites pour la République ne saurait donc souscrire à la logique infinie de l'élargissement. Refusant cette fuite en avant, […] il votera contre », même paragraphe).",
+  "r4": "Nadège Abomangoli (LFI), paragraphe 4082454, discussion générale. Pôle « aucun » : la cohérence de la France, ni indépendance ni ouverture. « L'homme fort de ce régime » rend « l'oligarque pro-Poutine Ivanichvili, dirigeant occulte de la Géorgie et fondateur du parti au pouvoir » ; la résolution elle-même demande « d'envisager le retrait » de sa Légion d'honneur, ce qui confirme la décoration (date de 2021 : celle de l'oratrice, à vérifier à la fidélité). Règle proposée : question 1, passe ; question 2, passe (« En définitive, cette résolution porte en elle trop d'hypocrisies et d'indignations sélectives […]. Nous ne voterons donc pas pour », même paragraphe).",
+  "Âge": "Vote du 11 mai 2026 : environ huit mois au jour 28 (17 janvier 2027 avec P = 21, 18 janvier avec P = 22). D-074 point 2 : sans effet. C27 ne joue pas.",
+  "Place": "Écrite pour le jour 28 (quinzième agent Contenu, 22 décembre 2026), en attente (source/en-attente/) de la vague 13.",
+  "Attente": "Vague 13, puis entrée avec T37 dans le même allongement (C22, note « Groupes » de T37). Clé C24 « indépendance ou ouverture » à 6 (b1, D-074 point 5, à ratifier). Clé C18 si le serveur la demande."
+ }
+}

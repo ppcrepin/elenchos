@@ -1,0 +1,81 @@
+{
+ "4813": {
+  "id": "T37",
+  "vote": {
+   "objet": "article",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2025-12-17",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "gouvernement",
+   "depot": "2025-05-15"
+  },
+  "commission": "commission des affaires culturelles et de l'éducation",
+  "orateurs": {
+   "Yoann Gillet": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2025-12-17"
+   },
+   "Florent Boudié": {
+    "groupe": "Ensemble pour la République",
+    "cote": "pour",
+    "date": "2025-12-17"
+   },
+   "Élisa Martin": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "contre",
+    "date": "2025-12-16"
+   },
+   "Marie-José Allemand": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2025-12-17"
+   }
+  }
+ },
+ "6525": {
+  "id": "T38",
+  "vote": {
+   "objet": "resolution",
+   "issue": "adopte",
+   "etape": "aucune",
+   "date": "2026-05-11",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Constance Le Grip",
+   "feminin": true,
+   "groupe": "Ensemble pour la République",
+   "depot": "2025-09-24"
+  },
+  "commission": "commission des affaires étrangères",
+  "orateurs": {
+   "Charlotte Parmentier-Lecocq": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "pour",
+    "date": "2026-05-11"
+   },
+   "Carole Guillerm": {
+    "groupe": "Les Démocrates",
+    "cote": "pour",
+    "date": "2026-05-11"
+   },
+   "Maxime Michelet": {
+    "groupe": "Union des droites pour la République",
+    "cote": "contre",
+    "date": "2026-05-11"
+   },
+   "Nadège Abomangoli": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "contre",
+    "date": "2026-05-11"
+   }
+  }
+ }
+}

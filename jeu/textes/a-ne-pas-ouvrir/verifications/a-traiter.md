@@ -21,10 +21,14 @@
 - **T36 est proche de T18** (même tension, sens, issue, groupe auteur ; même oratrice « contre ») : C24 et D-073 point 8 tenus, ce dernier à la borne (trois raisons, jours 2, 13 et 26) : plus aucune raison d'elle au lot.
 - **« Indépendance ou ouverture » : le sens 0 perd quatre fois sur cinq**, le sens 1 gagne une fois sur une. Régularité de fond, que ni C21 ni C23 ne voient : en pourvoyant les cases de sens 1 de cette tension (jours 43, 45, 47), préférer un rejet de plus si C20 le permet. **À savoir pour l'orchestrateur ; aucune décision demandée.**
 
-## Jour 27 : aucune fiche
+## Jours 27 et 28 : deux fiches en attente (quinzième agent Contenu, 22 décembre 2026)
 
-- **Jour 27 : aucun candidat propre** (lecture de 322 votes sur un article ou un texte et des amendements adoptés restants ; écartés nommés dans `ETAT.md`, douzième agent, partie 4). Le septième texte de D-074 point 3 n'aide pas : seule SR est ouverte parmi les grandes tensions, et son seul candidat des affaires sociales a une issue trompeuse. Aucun réordonnancement des jours 24 à 27 ne fait entrer un texte de plus.
-- **À trancher, si l'on veut le jour 27 avant le jour 29** : le plus petit changement est une exception à C21 (**D-041**) admettant, dans la première fenêtre, un troisième texte entier adopté sur trois. T15 (vérifiée) pourrait alors entrer au jour 27 ; essai sur copie : seul C21 bloque. Non appliqué. Sinon, le lot s'arrête au jour 26 jusqu'à une nouvelle recherche.
+- **T37 (4813), jour 27** et **T38 (6525), jour 28**, dans `source/en-attente/` ; vague 13 prête (`verifications/vague-13/` ; copies à l'aveugle `annotation-v13/` et `releve-v13/` dans le scratchpad). Détail : `ETAT.md`, quinzième agent.
+- **À entrer ensemble** (C22 : T37 a une raison RN, la seule possible). **T15 au jour 29 à entrer avec le texte du jour 30**, sans raison RN : sinon RN 16 pour une borne de 15,5 (relevé de `construire.py`).
+- **Le jour 30 doit être un article rejeté** (C21, forme « article », à la sortie de T12 de la fenêtre) ; `planifier.py` ne trouve pas d'ordre sans cela ; la table du dépôt est à refaire à l'entrée (une case rejetée passe à l'objet « article »).
+- **T37 : la décision n° 2026-902 DC reste à lire** (comme celle de T35) : y chercher « traitements algorithmiques » ; une censure ferait sortir T37 (D-073 point 7).
+- Clés à poser à l'entrée (empreintes de l'essai) : `C16:T37:58401610:raisons[0].depute.elision`, `C17:T37:58401610:raisons[2].texte`, `C18:T38:fb39e251:titre`, `C18:T38:fb39e251:lignes[0]`, `C24:lot:-:tension:S:6`, `C24:lot:-:tension:SO:6` (b1, D-074 point 5, à ratifier). T38 ajoute la commission des affaires étrangères (`PO59047`) à la table des commissions de la source.
+- Jours 30 et 31 : pas de fiche ; la piste des fraudes est écartée pour cette passe (raisons « pour » RN ou DR seulement, décision n° 2026-904 DC « partiellement conforme » non lue, articles adoptés).
 
 ## À ratifier ou à savoir
 

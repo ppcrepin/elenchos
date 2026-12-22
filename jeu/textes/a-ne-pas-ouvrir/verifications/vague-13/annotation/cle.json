@@ -1,0 +1,80 @@
+{
+ "textes": {
+  "8FAFFC": {
+   "id": "T38",
+   "tension": "SO",
+   "sens": 1
+  },
+  "EB5353": {
+   "id": "T37",
+   "tension": "S",
+   "sens": 0
+  }
+ },
+ "raisons": {
+  "33FC6C": {
+   "id": "T38",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "tension": "SO",
+   "sens": 1
+  },
+  "6B8F31": {
+   "id": "T38",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "tension": "SO",
+   "sens": 1
+  },
+  "1C0725": {
+   "id": "T38",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "SO",
+   "sens": 1
+  },
+  "B2032F": {
+   "id": "T37",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "S",
+   "sens": 0
+  },
+  "5D9E2D": {
+   "id": "T38",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "SO",
+   "sens": 1
+  },
+  "B79E6E": {
+   "id": "T37",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "S",
+   "sens": 0
+  },
+  "AF2EDF": {
+   "id": "T37",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "S",
+   "sens": 0
+  },
+  "311BE0": {
+   "id": "T37",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "tension": "S",
+   "sens": 0
+  }
+ }
+}
