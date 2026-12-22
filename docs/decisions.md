@@ -691,6 +691,8 @@ Au titre de D-062 point 5 et de D-066 (rappel de Juridique : une page « si les 
 
 Dit, pas décidé : changer `SECRET_SESSION` en journée ne perd ni pari ni verdict, mais peut enfreindre R8 (D-065, point 1) ce jour-là chez un joueur de plusieurs cercles. Proposés, non construits : un avis aux joueurs réglable chez Scalingo et un mode maintenance ; les poser dans la 1.0 toucherait D-075 point 1 et D-014, et demanderait l'accord du porteur.
 
+Complément de l'orchestrateur (22 décembre, vers 9h ; l'entrée n'est pas réécrite) : la relecture de Cohérence citée plus haut a tourné sur le modèle des auteurs et ne compte pas (D-071 ; `docs/etape-6/rapports/ecart-modeles-22-decembre.md`) ; passe officielle : `docs/etape-6/rapports/trois-livrables-coherence-d071.md`, partie 2, corrections appliquées à la page. R8, cité plus haut, vient de D-030 (D-065, point 1, en est la lecture). D-076, point 2 (lancement discret) tient : la page d'incident et la fiche ne disent que l'incident, sans un mot de la campagne.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.

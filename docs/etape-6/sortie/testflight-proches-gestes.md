@@ -1,6 +1,6 @@
 # Brouillon : 5.6 Vos proches dans TestFlight
 
-*Brouillon d'UX, avec Front-end, 22 décembre 2026, pour le guide `docs/etape-6/pas-a-pas-etape1.md`. Il n'y entre que si vous répondez « Oui » (l'une des deux réponses « Oui ») à la question 3 du point du matin, et après le Vérificateur. Deuxième version : les corrections de Juridique (`docs/etape-6/rapports/testflight-proches-juridique.md` : option (c), rien dans l'application) et de Cohérence (`docs/etape-6/rapports/testflight-proches-coherence.md`) sont appliquées ; la liste est à la fin. Les mots d'Apple viennent de ses pages d'aide, lues le 22 décembre 2026 (« Invite external testers », « View tester feedback », « Provide test information », « TestFlight tester information », « TestFlight overview »). Aucun de ses écrans n'a été vu, d'où les ▲. Ce qui touche la relecture d'Apple (contact, connexion, notes) n'est pas dans ces pages : c'est de mémoire. Les mots d'Elenchos sont ceux de l'application.*
+*Brouillon d'UX, avec Front-end, 22 décembre 2026, pour le guide `docs/etape-6/pas-a-pas-etape1.md`. Il n'y entre que si vous répondez « Oui » (l'une des deux réponses « Oui ») à la question 3 du point du matin, et après le Vérificateur. Deuxième version : les corrections de Juridique (`docs/etape-6/rapports/testflight-proches-juridique.md` : option (c), rien dans l'application) et de Cohérence (`docs/etape-6/rapports/testflight-proches-coherence.md`) sont appliquées ; la liste est à la fin. Les mots d'Apple viennent de ses pages d'aide, lues le 22 décembre 2026 (« Invite external testers », « View tester feedback », « Provide test information », « TestFlight tester information », « TestFlight overview »). Aucun de ses écrans n'a été vu, d'où les ▲. Ce qui touche la relecture d'Apple (contact, connexion, notes) n'est pas dans ces pages : c'est de mémoire. Les mots d'Elenchos sont ceux de l'application. Les relectures de Cohérence antérieures au 22 décembre 8h sont nulles (D-071) ; passe officielle : `docs/etape-6/rapports/trois-livrables-coherence-d071.md`, partie 3, corrections appliquées.*
 
 ### 5.6 Vos proches dans TestFlight (après 5.2, quand l'équipe vous envoie les notes pour Apple ; environ 1 heure en tout ; 0 €, sauf une commande chez Scalingo)
 
@@ -10,10 +10,11 @@ Trois à cinq proches jouent avec vous avant l'App Store. Pour toute personne ex
 - **5.2 est faite** : Elenchos est dans TestFlight pour vous, le serveur a ses clés, et la page « Qui, durée, droits » s'affiche (5.2, geste 7). Le relecteur d'Apple en a besoin pour jouer.
 - **Vos proches sont informés par TestFlight lui-même.** Les informations de test (gestes 1 à 4) leur disent ce qu'Apple vous montre pour chacun : l'installation, les ouvertures et les plantages, jamais les réponses. Aucune nouvelle version n'est nécessaire.
 
-**Avant le geste 12, votre première invitation, trois conditions de plus.**
+**Avant le geste 12, votre première invitation, quatre conditions de plus.**
 - **Votre cercle existe** (5.3 ; « Créer mon cercle » : D-077, point 1, à ratifier). Les invitations partent de votre cercle.
 - **La vidéo pour le relecteur est tournée** (pas-à-pas de l'envoi à l'App Store, `docs/etape-6/pas-a-pas-app-store.md`, partie 3, jusqu'à 3.7). Elle fait deux fois « Tout effacer » sur votre compte : une fois vos proches entrés, cela vous sortirait de leur cercle, avec vos réponses. Vos proches entrent donc au plus tôt le soir du jour où vous la tournez. L'autre voie, la tourner avec un autre compte Apple que le vôtre, n'est pas encore écrite : si vous la préférez, écrivez-le-nous.
-- **La demi-page « si les données fuient » vous est remise** (D-066) : qui prévenir, quelles clés changer, la CNIL sous 72 heures. Juridique la rédige.
+- **Vous avez lu la page « Si les données fuient »** (`docs/etape-6/sortie/si-les-donnees-fuient.md`, promise par D-066) et répondu sur ses trois exceptions (D-078, arbitrage de l'équipe, à ratifier) : couper le jeu, quelles clés changer, la CNIL sous 72 heures.
+- **L'essai de la coupure est fait** (page « Si les données fuient », geste 3 ; D-078, point 3, à ratifier) : `web` à 0, puis à 1, sur votre « allez-y », jamais de 17h30 à 18h30.
 
 **Ce qui change dès votre première invitation (geste 12)** : vos proches sont de vrais joueurs. Du journal du serveur, vous ne nous écrivez plus que les mots que nomme la partie 6, dernier paragraphe.
 
@@ -63,7 +64,7 @@ Un quart d'heure de moins si le lien du relecteur existe déjà. Chaque proche y
 
 **Le lien, une fois la version acceptée, juste avant vos invitations (3 min)**
 
-Faites les gestes 9, 10, 12 et 13 d'affilée, quand les trois conditions du geste 12 sont réunies. Le geste 11 vient à la fin : vous coupez le lien quand tous sont entrés, au plus tard 7 jours après.
+Faites les gestes 9, 10, 12 et 13 d'affilée, quand les quatre conditions du geste 12 sont réunies. Le geste 11 vient à la fin : vous coupez le lien quand tous sont entrés, au plus tard 7 jours après.
 
 9. Groupe `Proches`, onglet **Testers**, **Create Public Link** ▲. Choisissez **Open to Anyone** ▲.
 10. Sous **Tester Limit**, **Set Limit** ▲ : le nombre exact de proches que vous invitez, cinq au plus. **Confirm** ▲. Copiez le lien. Il commence sans doute par `https://testflight.apple.com/join/` ▲.
@@ -102,7 +103,7 @@ Faites les gestes 9, 10, 12 et 13 d'affilée, quand les trois conditions du gest
 - Ajouter un proche dans **Users and Access** : un testeur interne doit être membre de votre « organisation » (contrat d'Apple, article 7.4(1) ; `testflight-juridique.md`, 1.1).
 - Nous envoyer une capture qui montre un secret ou une réponse, la vôtre ou celle d'un proche, même si c'est lui qui vous l'a envoyée (règle 1 ; partie 6).
 - Nous envoyer la liste des testeurs de TestFlight ou ses chiffres : elle montre, testeur par testeur, la date d'installation, les ouvertures, les plantages, le modèle de l'iPhone et la version d'iOS. Ces chiffres ne servent qu'à réparer le jeu (`testflight-juridique.md`, 1.4).
-- Nous écrire quoi que ce soit sur un proche : ni s'il a joué, ni ce qu'il a répondu, ni un total, car à quatre ou six joueurs un total désigne quelqu'un. Seulement un fait, sans nom ni pseudo, par exemple « un proche ne reçoit pas le message de 18h ».
+- Nous écrire quoi que ce soit sur un proche : ni s'il a joué, ni ce qu'il a répondu, ni un total de ce qu'ils font dans le jeu, car à quatre ou six joueurs un tel total désigne quelqu'un. Seulement un fait, sans nom ni pseudo, par exemple « un proche ne reçoit pas le message de 18h ».
 
 **En cas de souci**
 
@@ -152,7 +153,8 @@ Quand Elenchos est visible sur l'App Store (pas-à-pas App Store, 6.1). Sans ce 
 *Quand l'équipe envoie les notes (geste 3)* : y appliquer, le jour de l'envoi, les remarques de `sortie/juridique.md`, partie 5, reprises par Juridique (1.3) : retirer « (Google is also offered) » si 5.5 n'est pas faite ; retirer la phrase sur l'iPad si aucun vrai iPad n'a été essayé ; retirer « If the link opens Safari… "Open in Elenchos" », que personne n'a essayé ; garder ou adapter la ligne « Signaler un problème » selon que le lien est construit ou non.
 
 *À l'insertion dans le guide*
-- Remplir la ligne « Les heures » d'après la réponse à la question 3.
+- Remplir la ligne « Les heures » d'après la réponse à la question 3. Pour « Oui, et les heures reviennent » : « **Les heures** : dès le geste 12, plus rien ne s'installe chez Scalingo ni ne se fabrique pour Apple de 15h à 19h ni le dimanche ; à ces heures, vous ne changez aucun réglage et ne redémarrez pas le serveur. Seule exception : une fuite de données (D-078, à ratifier). Faites 5.5 (Google) avant, ou un matin de semaine. » (Cohérence, `rapports/trois-livrables-coherence-d071.md`, 3.3). Pour « Oui, sans les heures » : le texte B3, option 2, de `rapports/testflight-proches-verification.md`.
+- Dans l'entrée du journal de la question 3, sur un « Oui », écrire aussi : « Touche, pour les 3 à 5 proches et jusqu'à leur passage à l'App Store, D-057 point 5 et les conditions de D-052 point 2 : TestFlight montre au porteur des chiffres par testeur. Encadré par l'avis de Juridique du 22 décembre : les proches en sont informés dans TestFlight, le porteur ne copie ces chiffres nulle part et ne les donne jamais à l'équipe, les testeurs sont retirés au passage. » Et dans `sortie/juridique.md`, « Décisions antérieures touchées », ligne D-057 point 5, ajouter : « sauf pour les proches invités par TestFlight (5.6) » (Cohérence, même rapport, 3.4).
 - Sommaire, une ligne après celle de 5.5 : `| Si vos proches jouent avant l'App Store (question 3 du 22 décembre) : après 5.2, quand l'équipe vous envoie les notes | 5.6 : vos proches dans TestFlight, puis leur passage à l'App Store le jour de la sortie | de 50 min à 1 h, en quatre fois |`
 - « En tout », une phrase à la fin : « Si vos proches jouent avant l'App Store (5.6), de 50 minutes à 1 heure de plus, en quatre fois, dont 10 minutes le jour de la sortie. »
 - Retirer cette partie « Pour l'équipe ».
