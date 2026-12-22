@@ -35,3 +35,7 @@ Cause : les définitions d'agents ne fixent aucun modèle ; il faut le passer à
 ## Pour ne pas recommencer
 
 Ligne ajoutée aux « Règles pratiques apprises » de `CLAUDE.md` : toute relecture ou vérification se lance avec le modèle de relecture de D-071, passé explicitement à l'outil `Agent`.
+
+## Version du modèle de relecture
+
+D-071 nomme une version précise du modèle de relecture, « le plus capable ». Les passes refaites le 22 décembre ont tourné sur la version la plus récente de ce même modèle, différente du modèle des auteurs : c'est l'intention de D-071 (« le plus capable »), relevée par Cohérence (`point-matin-coherence-d071.md`, limites ; `trois-livrables-coherence-d071.md`, C2). Aucune décision n'est modifiée.

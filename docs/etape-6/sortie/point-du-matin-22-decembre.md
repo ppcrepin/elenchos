@@ -1,9 +1,9 @@
 # Point du mardi 22 décembre au matin : message et QCM
 
-*Orchestrateur, 21 décembre 2026, dans la nuit. Deuxième version, d'après les relectures de Cohérence (`rapports/point-matin-coherence.md`, compatible avec réserves) et du Vérificateur (`rapports/point-matin-verification.md`, OK avec corrections) : toutes leurs corrections sont appliquées. Puis relecture courte du Vérificateur (`rapports/point-matin-verification-2.md`, OK avec corrections mineures, clarté 8/10) : ses corrections A à G sont appliquées ; la réserve de A est levée depuis, l'ajout au contrôle des textes ayant été relu par Cohérence et le Vérificateur (`rapports/d074-point3-coherence.md`, `d074-point3-verification.md`), corrections appliquées, 868 tests. Le 22 décembre vers 5h, la question 3 et sa suite sont refaites d'après l'avis de Juridique (`rapports/testflight-proches-juridique.md` : rien dans l'application) et la relecture de Cohérence (`rapports/testflight-proches-coherence.md` : D-075, point 2, touché, d'où le choix sur les heures) ; relues ensuite par le Vérificateur (`rapports/testflight-proches-verification.md`, OK avec corrections, clarté 7/10), corrections A1 à A3 et C3 appliquées ; puis Cohérence sur ce delta (`rapports/testflight-proches-coherence-2.md`, compatible avec réserves), A1 à A7 appliquées ; la puce « Les textes » et la date de l'envoi suivent la relecture de Cohérence (`rapports/textes-apres-jour-26-coherence.md`) et celle du Vérificateur (`rapports/textes-apres-jour-26-verification.md`, corrections B1 à B3 appliquées), toutes deux du 22 décembre. Le message part en texte. Les quatre questions partent ensuite ensemble, en un seul QCM (outil `AskUserQuestion`). Ce qui est entre crochets se met à jour le matin même.*
+*Orchestrateur, 21 et 22 décembre 2026. Les relectures de Cohérence antérieures au 22 décembre 8h ont tourné sur le modèle des auteurs et sont nulles (D-071 ; `rapports/ecart-modeles-22-decembre.md`) ; passe officielle : `rapports/point-matin-coherence-d071.md` (compatible avec réserves), corrections 1 à 12 appliquées. Les relectures du Vérificateur restent valables : `rapports/point-matin-verification.md`, `point-matin-verification-2.md`, `testflight-proches-verification.md` et `textes-apres-jour-26-verification.md`, corrections appliquées ; l'avis de Juridique sur la question 3 : `rapports/testflight-proches-juridique.md`. Le message part en texte. Les quatre questions partent ensuite ensemble, en un seul QCM (outil `AskUserQuestion`). Ce qui est entre crochets se met à jour le matin même.*
 
 Sources :
-- `docs/decisions.md` : D-014, D-035, D-045, D-054, D-057, D-062, D-063 et D-075 à D-077 ;
+- `docs/decisions.md` : D-014, D-027, D-035, D-043, D-045, D-052, D-054, D-057, D-062, D-063, D-066, D-071 et D-075 à D-078 ;
 - les rapports de cette nuit : `sortie-coherence-delta.md`, `sortie-verification-delta.md`, `sortie-ux-mots-delta.md`, `sortie-juridique-n6.md`, `sortie-corrections-delta.md`, `guide-verification-2.md`, `email-estimation.md`, `google-guide.md` ;
 - `sortie/echeances.md` ;
 - les pages TestFlight d'Apple, lues le 21 décembre au soir et le 22 décembre dans la nuit (Juridique).
@@ -14,19 +14,21 @@ Sources :
 
 Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nuit, et enfin quatre questions, dont votre « allez-y » pour ce matin.
 
+**À dire d'abord, franchement.** Plusieurs relectures et vérifications de cette nuit ont tourné sur un autre modèle que celui de votre règle du 20 décembre (D-071) : Cohérence, les lectures à l'aveugle, les relevés des votes et le recoupement avec vos essais. Le Vérificateur et la vérification de fidélité, eux, étaient sur le bon. Ces passes ne comptent pas, et l'équipe les refait sur le bon modèle : ce message, refait ; les lectures à l'aveugle et les relevés des votes de tous les textes, refaits ; le code, le guide de ce matin et ses documents, le recoupement et les gestes de 5.6, en cours. Les lectures refaites demandent de revoir quelques textes, que personne n'a encore joués. Rien n'est mis en ligne avant que tout soit fini et corrigé, même avec votre « allez-y » : je vous l'écris dès que c'est fait.
+
 **Où en est la date.** C'est une estimation, pas un engagement.
-- **Elenchos sur votre iPhone, dans TestFlight** : dès qu'Apple ouvre l'accès demandé lundi soir (guide, 1.9), la fabrication prend environ une heure. Si l'accès n'est pas ouvert mercredi 23 au soir, on passe à la solution de secours, qui ne dépend pas de cet accès : environ 55 minutes de gestes pour vous, gratuits.
-- **L'envoi à Apple** : vers le 26 ou 27 décembre. Il attend trois choses : TestFlight d'ici mercredi, deux vrais soirs de révélation à 18h (D-075), et la connexion avec Google. Les trois semaines de textes d'avance sont tenues pour un envoi jusqu'au cinquième jour du jeu ; chaque jour de plus demande un texte neuf de plus, que l'équipe cherche ; s'il manque, elle vous le dit avant l'envoi. Repère : premier jour le 21, envoi au plus tard le 25 ; le 22, le 26 ; le 23, le 27.
+- **Elenchos sur votre iPhone, dans TestFlight** : dès qu'Apple ouvre l'accès demandé lundi soir (guide, 1.9), la fabrication prend environ une heure. Si l'accès n'est pas ouvert mercredi 23 au soir, on passe à la solution de secours (le « plan B » du guide), qui ne dépend pas de cet accès : environ 55 minutes de gestes pour vous, gratuits.
+- **L'envoi à Apple** : vers le 26 ou 27 décembre. Il attend surtout trois choses : TestFlight d'ici mercredi, deux vrais soirs de révélation à 18h (D-075), et la connexion avec Google. Côté équipe, il attend aussi les captures à refaire et vos réponses aux dix choix. Les trois semaines de textes d'avance sont tenues pour un envoi jusqu'au cinquième jour du jeu ; chaque jour de plus demande un texte neuf de plus, que l'équipe cherche ; s'il manque, elle vous le dit avant l'envoi. Repère : premier jour le 21, envoi au plus tard le 25 ; le 22, le 26 ; le 23, le 27.
 - **L'App Store** : vers le 28 au 31 décembre si Apple accepte du premier coup, début janvier s'il demande une correction. C'est deux jours de plus que l'estimation de lundi (26 à 30 décembre). Les fêtes peuvent allonger sa relecture : Apple n'a rien annoncé à ce sujet cette année.
 - **Ce matin** : environ 20 minutes de votre temps, 0 €. L'hébergement reste gratuit jusque vers le 20 janvier, puis coûte environ 26 € par mois : la question vous sera posée le 13 janvier (D-063).
 
 **Ce qui est prêt**
-- **Le code de la première version est relu deux fois**, par Cohérence et par le Vérificateur. Les corrections demandées sont faites, et les 868 tests passent. Cela vaut aussi pour l'ajout de cette nuit au contrôle des textes, relu par les deux après coup.
-- **La carte d'accord change d'un mot**, à la demande de Juridique : « dessineront » devient « dessinent » (« Elles dessinent aussi ton portrait, que ton cercle verra. »). Le futur laissait croire qu'aucun portrait n'était encore fait. Le corriger maintenant ne coûte rien, puisque personne n'a encore donné son accord.
-- **Le guide de ce matin est relu deux fois.** Il commence par un encadré « Mardi 22 décembre au matin ».
-- **Les textes** : 26 textes du jour sont vérifiés, plus les 3 d'entrée. Le jeu tient 26 jours à partir du premier jour : jusqu'au 15 janvier s'il est le 21 décembre, un jour plus tard pour chaque jour de décalage. L'équipe s'est donné une marge, plus prudente que le choix 3 ci-dessous : 21 jours de textes d'avance le jour de l'envoi à Apple. Elle est tenue si l'envoi part au plus tard le cinquième jour du jeu, par exemple le 26 décembre si le premier jour est le 22 ; chaque jour d'envoi plus tard demande un texte neuf de plus, que l'équipe cherche sans en avoir encore ; s'il manque, elle vous le dit avant l'envoi. Cette nuit, six textes sont entrés (jours 21 à 26), chacun après ses quatre vérifications, et deux ont été écartés (l'un recoupait vos essais, l'autre un texte d'entrée). Au-delà, il faut à peu près un texte neuf et vérifié par jour, dont plusieurs d'une forme de vote rare, pour que la forme ne trahisse pas l'issue. L'équipe vous dira d'ici le 31 décembre, par une question à cocher, s'il faut assouplir une règle pour garder deux semaines de textes d'avance après l'envoi à Apple.
+- **Le code de la première version est relu par le Vérificateur ; la relecture de Cohérence est refaite, en cours.** Les corrections demandées jusqu'ici sont faites, et les 868 tests passent. Cela vaut aussi pour l'ajout de cette nuit au contrôle des textes.
+- **La carte d'accord change d'un mot**, à la demande de Juridique : « dessineront » devient « dessinent » (« Elles dessinent aussi ton portrait, que ton cercle verra. »). Le futur laissait croire qu'aucun portrait n'était encore fait. Le corriger maintenant ne coûte rien, puisque personne n'a encore donné son accord. Ce mot fait partie du choix 9 de la liste.
+- **Le guide de ce matin est relu par le Vérificateur ; la relecture de Cohérence est refaite, en cours.** Il commence par un encadré « Mardi 22 décembre au matin ».
+- **Les textes** : 26 textes du jour sont vérifiés, plus les 3 d'entrée. Le jeu tient 26 jours à partir du premier jour : jusqu'au 15 janvier s'il est le 21 décembre, un jour plus tard pour chaque jour de décalage. L'équipe s'est donné une marge, plus prudente que le choix 3 ci-dessous : 21 jours de textes d'avance le jour de l'envoi à Apple. Elle est tenue si l'envoi part au plus tard le cinquième jour du jeu, par exemple le 26 décembre si le premier jour est le 22 ; chaque jour d'envoi plus tard demande un texte neuf de plus, que l'équipe cherche sans en avoir encore ; s'il manque, elle vous le dit avant l'envoi. Cette nuit, six textes sont entrés (jours 21 à 26), et deux ont été écartés (l'un recoupait vos essais, l'autre un texte d'entrée) ; les vérifications refaites sur le bon modèle font revoir quelques textes, avant toute mise en ligne. Au-delà, il faut à peu près un texte neuf et vérifié par jour, ce que les règles de choix rendent difficile. L'équipe vous dira d'ici le 31 décembre, par une question à cocher, s'il faut assouplir une règle pour garder deux semaines de textes d'avance après l'envoi à Apple.
 
-**Ce qui n'est pas encore éprouvé par l'usage** : l'installation chez Scalingo, le parcours sur votre iPhone, et la solution de secours si Apple tarde à ouvrir l'accès. C'est ce que les jours qui viennent vont vérifier.
+**Ce qui n'est pas encore éprouvé par l'usage** : l'installation chez Scalingo, le parcours sur votre iPhone, la solution de secours si Apple tarde à ouvrir l'accès, la connexion avec le vrai Google, et le jeu sur un vrai iPad (choix 2). C'est ce que les jours qui viennent vont vérifier.
 
 **Les captures de la fiche App Store ne sont pas prêtes.** Leurs légendes sont posées, mais trois captures sur quatre montrent des textes inventés sous « Un vrai texte de l'Assemblée nationale ». Elles ne partent pas chez Apple ainsi : l'équipe les refait avec les vrais textes des deux premiers jours du jeu, une fois que vous les aurez joués.
 
@@ -36,10 +38,10 @@ Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nu
 
 **Dix choix de l'équipe à valider (D-077).** Aucun ne touche la vision. Cinq changent la lettre d'une décision déjà prise, et le septième engage une dépense.
 1. **L'entrée sans invitation** : « Créer mon cercle », sur l'accueil.
-2. **L'iPad** : le jeu s'y joue en mode iPhone ; seul le Mac montre « Elenchos se joue sur iPhone » (modifie D-054).
+2. **L'iPad** : le jeu s'y joue en mode iPhone ; seul le Mac montre « Elenchos se joue sur iPhone » (modifie D-054, point 3).
 3. **Le lot de textes** : le jeu ouvre avec au moins 3 textes d'entrée et 7 textes du jour, puis le lot s'allonge au fil des jours. Un soir sans texte, aucun message de 18h ne part : cela change une règle validée du produit (E1).
 4. **Le premier jour du jeu** : c'est la veille du jour où vous posez les trois clés du serveur (5.2), ou ce jour-là si vous commencez après 16h30. L'équipe vous donne la date.
-5. **Les totaux tirés des réponses** (au-dessus de 30 joueurs) sont couverts par l'accord de la carte, sans réglage pour les refuser. C'est provisoire, faute d'avocat (D-027 et D-052, point 2). Ils peuvent être montrés, en totaux seulement, aux assistants d'IA qui vous aident.
+5. **Les totaux tirés des réponses** (pas encore calculés ; seulement au-dessus de 30 joueurs) sont couverts par l'accord de la carte, sans réglage pour les refuser. C'est provisoire, faute d'avocat (D-027 et D-052, point 2). Ils peuvent être montrés, en totaux seulement, aux assistants d'IA qui vous aident.
 6. **Les notes au relecteur d'Apple** disent les faits sur les données, sans citer sa règle sur les données sensibles.
 7. **Trois engagements publics** :
    - prévenir les joueurs un mois avant un arrêt d'Elenchos, soit environ 26 € d'hébergement de plus, payés par vous, seulement si le jeu s'arrête un jour ;
@@ -49,22 +51,24 @@ Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nu
 9. **L'esquisse du portrait** (trois curseurs) reste à l'entrée, avec la phrase ajoutée ci-dessus (modifie D-014).
 10. **La sortie se fait en France seulement** : « Dès 15 ans, tu peux donner ton accord sans tes parents » n'est vrai qu'en droit français.
 
+D'autres choix de l'équipe attendent aussi votre validation : sur les textes (D-073, D-074 point 5), avec la question des textes après le 15 janvier, d'ici le 31 décembre ; sur une fuite de données (D-078), avec la page « si les données fuient », avant votre première invitation d'un proche ou, au plus tard, avant l'envoi à Apple. Aucun ne bloque ce matin.
+
 ---
 
 ## 2. Le QCM
 
 ### Question 1 · en-tête « Allez-y »
 
-**Question :** Ce matin, vous faites 5.1 du guide (environ 20 minutes, 0 €). Je mets le code relu à l'endroit d'où Scalingo l'installe. Vous lancez ensuite l'installation et faites deux vérifications d'une minute. Ce choix vaut votre « allez-y » écrit du jour (D-075 ; guide, partie 4) : pour cette mise en ligne, et pour la fabrication de l'application si Apple ouvre l'accès aujourd'hui. L'envoi à l'App Store en demandera un autre. On y va ?
+**Question :** Ce matin, vous faites 5.1 du guide (environ 20 minutes, 0 €). Dès que les relectures refaites sont finies et corrigées, je mets le code à l'endroit d'où Scalingo l'installe, et je vous l'écris. Vous lancez ensuite l'installation et faites deux vérifications d'une minute. Ce choix vaut votre « allez-y » écrit du jour (D-075 ; guide, partie 4) : pour cette mise en ligne, et pour la fabrication de l'application si Apple ouvre l'accès aujourd'hui. L'envoi à l'App Store en demandera un autre. On y va ?
 
-- **Allez-y (Recommandé)** : le code est relu et testé ; une installation ratée chez Scalingo n'abîme rien et se refait.
+- **Allez-y (Recommandé)** : le code est testé et relu par le Vérificateur ; il ne part qu'une fois les relectures refaites finies, et je vous l'écris. Une installation ratée chez Scalingo n'abîme rien et se refait.
 - **Pas ce matin** : rien ne bouge ; vous me dites quand.
 
 ### Question 2 · en-tête « Dix choix »
 
 **Question :** Les dix choix de l'équipe pour la sortie, listés dans mon message (D-077) : les validez-vous ?
 
-- **Oui, les dix (Recommandé)** : relus par Cohérence et le Vérificateur, et par Juridique pour ceux qui touchent aux données ; l'envoi à Apple les attend. Vous acceptez aussi la dépense du choix 7 : environ 26 €, seulement en cas d'arrêt (D-063).
+- **Oui, les dix (Recommandé)** : relus par le Vérificateur, et par Juridique pour ceux qui touchent aux données ; l'envoi à Apple les attend. Vous acceptez aussi la dépense du choix 7 : environ 26 €, seulement en cas d'arrêt (D-063).
 - **Oui, sauf l'esquisse** : le bilan d'entrée perd ses trois curseurs jusqu'à l'écran du portrait (retrait sur la maquette 1.7, D-014). Une ligne de « Qui, durée, droits » (la page du jeu sur les données) change. Le code et ce texte sont à reprendre et à relire, délai à chiffrer. La carte d'accord reste vraie.
 - **Point par point** : je vous les présente un à un, en trois QCM courts.
 
@@ -74,33 +78,33 @@ Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nu
 
 - **Oui, et les heures reviennent (Recommandé)** : le seul moyen d'essayer le jeu avec de vrais proches avant le public. Dès votre première invitation, plus rien ne s'installe chez Scalingo ni ne se fabrique pour Apple de 15h à 19h ni le dimanche, pour protéger leur 18h (D-043) ; les outils le font respecter. Le prix : une correction trouvée l'après-midi ou un dimanche (le 27 décembre en est un) attend le lendemain matin. Votre « allez-y » du jour suffit toujours. Modifie D-075, points 1 (vous seul dans TestFlight) et 2, pour les seules heures (le feu vert de la veille reste suspendu), et reprend en partie D-062, point 2, sans les deux mois.
 - **Oui, sans les heures** : mêmes proches, mêmes gestes. Tout reste possible à toute heure jusqu'à la sortie : plus rapide, mais une mise en ligne vers 18h peut gâcher une révélation de vos proches. Modifie D-075, point 1, et reprend en partie D-062, point 2.
-- **Non, seul jusqu'au store** : vos proches arrivent avec l'App Store, comme prévu par D-075.
+- **Non, seul jusqu'à l'App Store** : vos proches arrivent avec l'App Store, comme prévu par D-075.
 
 ### Question 4 · en-tête « E-mail »
 
-**Question :** La connexion par e-mail : dans la première version, ou dans la première mise à jour, dans les deux premières semaines après la sortie (D-075) ? Le code est écrit, mais n'a jamais été essayé sur le vrai service d'envoi. Il manque :
+**Question :** La connexion par e-mail : dans la première version, ou par mise à jour, dans les deux premières semaines après la sortie (D-075, point 1) ? Le code est écrit, mais n'a jamais été essayé sur le vrai service d'envoi. Il manque :
 - un nom de domaine (6 à 10 € par an) ;
 - un compte chez Scaleway, le service français d'envoi des e-mails (gratuit sous 300 e-mails par mois, puis 0,25 € les 1 000 ; une carte sera sans doute demandée) ;
 - une nouvelle version de l'application à fabriquer.
 
 Apple et Google restent les connexions de la première version.
 
-- **Première mise à jour (Recommandé)** : aucun retard sur la sortie ; ce qui manque dépend de l'extérieur (domaine, vérification, arrivée des e-mails). Je vous présente le domaine cette semaine, avec son prix, pour que la mise à jour ne l'attende pas.
-- **Dès la première version** : modifie D-075, point 1, et revient à D-035 et D-057, point 3 (les trois voies dès les premiers joueurs). Le domaine et Scaleway sont à ouvrir aujourd'hui, avec votre accord sur leur prix (D-063). 1 à 3 jours de retard possibles sur l'envoi à Apple.
+- **Par mise à jour, comme décidé lundi (Recommandé)** : D-075, point 1, inchangé ; aucun retard sur la sortie ; ce qui manque dépend de l'extérieur (domaine, vérification, arrivée des e-mails). Je vous présente le domaine cette semaine, avec son prix, pour que la mise à jour ne l'attende pas.
+- **Dès la première version** : modifie D-075, point 1, et revient à D-035 et D-057, point 3 (les trois voies dès les premiers joueurs). Le domaine et Scaleway sont à ouvrir aujourd'hui, avec votre accord sur leur prix (D-063). 1 à 3 jours de retard possibles sur l'envoi à Apple. La fiche de confidentialité d'Apple est à mettre à jour avant (`sortie/juridique.md`, tableau 4.1).
 
 ---
 
 ## 3. Après les réponses
 
-- **Pour chaque réponse, une entrée datée dans `docs/decisions.md`**, avant « ### Points ouverts du §11 ». D-077 passe de « à ratifier » à « ratifié », ou prend son nouveau texte, et les marques « à ratifier » des documents suivent.
+- **Pour chaque réponse, une entrée datée dans `docs/decisions.md`**, avant « ### Points ouverts du §11 ». Une nouvelle entrée ratifie D-077, ou dit ce qui en change ; l'entrée D-077 n'est pas réécrite ; les marques « à ratifier » des documents suivent.
 - **Sur « Allez-y »** :
-  - avance rapide de `main` vers `mise-en-ligne` ;
+  - seulement quand les relectures refaites (D-071) sont finies et leurs corrections appliquées, avance rapide de `main` vers `mise-en-ligne` ;
   - puis le message exact « Le code est sur mise-en-ligne » ;
   - l'entrée du journal note « allez-y écrit du 22 décembre, donné par QCM ».
 - **Sur l'une des deux réponses « Oui »** :
   - rien ne change dans l'application : les textes de TestFlight (description et « What to Test ») informent les proches, et le retour par capture est coupé (avis de Juridique du 22 décembre, `rapports/testflight-proches-juridique.md`) ;
-  - les gestes de 5.6 (`sortie/testflight-proches-gestes.md`), relus par Juridique, Cohérence (deux fois) et le Vérificateur, corrections appliquées, s'ajoutent au guide ; la ligne « Les heures » de 5.6 suit la réponse (textes prêts : `rapports/testflight-proches-verification.md`, B3) ;
-  - avant la première invitation : la vidéo du relecteur d'Apple est tournée (elle fait « Tout effacer »), 5.2 et 5.3 sont finis (votre cercle existe : il dépend du choix 1 de la question 2, D-077, point 1), et la page « si les données fuient » vous est remise (D-066) ;
+  - les gestes de 5.6 (`sortie/testflight-proches-gestes.md`), relus par Juridique et le Vérificateur, corrections appliquées, et par Cohérence (passe refaite sur le bon modèle, en cours), s'ajoutent au guide ; la ligne « Les heures » de 5.6 suit la réponse (textes prêts : `rapports/testflight-proches-verification.md`, B3) ;
+  - avant la première invitation : la vidéo du relecteur d'Apple est tournée (elle fait « Tout effacer »), 5.2 et 5.3 sont finis (votre cercle existe : il dépend du choix 1 de la question 2, D-077, point 1), et la page « si les données fuient » vous est remise (D-066), et la coupure du jeu est essayée une fois, sur votre « allez-y » (D-078, point 3, à ratifier) ;
   - le prix de la commande Scalingo du lien de relecture vous est dit avant le geste 3 de 5.6 (D-063) ;
   - dès la première invitation, l'équipe ne voit plus rien du journal du serveur que les mots nommés par le guide (partie 6), ni aucun total des mesures.
 - **Sur « Oui, et les heures reviennent »** :
