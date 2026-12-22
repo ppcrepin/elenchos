@@ -702,6 +702,8 @@ Au titre de D-062 point 5 et de D-075. D-077 n'est pas réécrit (en-tête du jo
 
 Ces trois points sont présentés au porteur avec D-077, pour ratification.
 
+*Titre et point 3 reformulés le 22 décembre 2026, avant ratification (`docs/etape-6/rapports/guides-delta-coherence-d071.md`, point 4) : le fond ne change pas.*
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.

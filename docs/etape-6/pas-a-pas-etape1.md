@@ -293,7 +293,7 @@ D'ici là, tant qu'Apple n'a pas donné son accord (1.9), ouvrez une fois le mat
 
 ### 5.2 Les trois clés du serveur (quand l'équipe vous écrit « Elenchos est dans TestFlight », 15 min, 0 €)
 
-**Avant de commencer** : vous avez répondu à la question « Dix choix » du 22 décembre (D-077). Sinon, écrivez-nous.
+**Avant de commencer** : vous avez répondu à la question « Dix choix » du 22 décembre (D-077, D-079). Sinon, écrivez-nous.
 Depuis 5.1, le serveur tourne sans ses trois clés : il ne fait rien d'autre que servir une page qui les crée au hasard **dans votre navigateur**. Elle n'envoie rien, ni à nous ni ailleurs, et ne garde rien. Faites-le dès que l'équipe vous écrit « Elenchos est dans TestFlight ». D'abord, `PREMIER_JOUR` : le message de l'équipe vous donne la date à écrire, déjà contrôlée avec les textes, si vous commencez 5.2 le jour même avant 16h30 ; sinon, écrivez-nous avant de commencer. Onglet **Environment**, écrivez-la à la place de l'ancienne et enregistrez, avant d'ajouter les clés : le redémarrage du geste 5 la prendra en compte. Puis enchaînez avec 5.3 sans attendre.
 1. Sur votre ordinateur, ouvrez `https://elenchos.osc-fr1.scalingo.io/preparer` (avec le nom choisi en 3.4). La page « Préparer le serveur » s'affiche. L'adresse seule, sans `/preparer`, affiche « Service indisponible. » : c'est normal à ce stade. Avant de toucher un bouton : si votre gestionnaire de mots de passe n'est que sur l'iPhone, ne vous envoyez pas les lignes du geste 2 par e-mail ni par message. Arrêtez-vous et écrivez-nous « gestionnaire sur iPhone seulement ».
 2. Touchez **Créer les trois clés**, puis **Copier les trois lignes**.

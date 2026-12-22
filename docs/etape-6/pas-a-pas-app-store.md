@@ -1,6 +1,6 @@
 # Envoyer Elenchos à Apple pour l'App Store : votre pas-à-pas
 
-*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées.*
+*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées ; corrections relues le même jour par Cohérence et par le Vérificateur (`rapports/app-store-delta-coherence-d071.md`, `rapports/app-store-delta-verification-d071.md`), retouches appliquées. Restent à régler par l'équipe avant le jour de l'envoi : `rapports/pas-a-pas-app-store-points-a-confirmer.md`, points 1, 2 et 5.*
 
 **En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
 
@@ -40,7 +40,7 @@
 
 ## 1. Avant de commencer (10 minutes, 0 €)
 
-Neuf conditions. S'il manque une des huit premières, on ne commence pas. La neuvième, votre « allez-y », peut venir plus tard dans la journée : sans elle, seul l'envoi (5.1) attend.
+Neuf conditions. S'il manque une des huit premières, on ne commence pas (pour 1.6 : sauf si vous avez choisi, par QCM, de sortir avec Apple seul). La neuvième, votre « allez-y », peut venir plus tard dans la journée : sans elle, seul l'envoi (5.1) attend.
 
 ### 1.1 Deux révélations faites (rien à faire)
 Les deux premières révélations de 18h ont eu lieu, et vous avez envoyé vos lignes du soir (premier pas-à-pas, `docs/etape-6/pas-a-pas-etape1.md`, 5.4). Si vous faites 5.2 le mardi 22 avant 16h30, ce sont le mercredi 23 et le jeudi 24 à 18h. Un soir où l'iPhone était éteint ne compte pas : on en ajoute un.
@@ -69,7 +69,7 @@ Vous avez répondu à la question « Dix choix » (D-077, D-079). Sinon, l'envoi
 5.5 du premier pas-à-pas est faite. Sinon, l'envoi attend. Envoyer la 1.0 sans Google modifierait D-075, point 1 : c'est vous qui tranchez, par un QCM.
 
 ### 1.7 La page « si les données fuient » (rien à faire)
-L'équipe vous l'a remise, et la coupure du jeu a été essayée une fois, sur votre « allez-y » (D-078, point 3).
+L'équipe vous l'a remise, et la coupure du jeu a été essayée une fois, sur votre « allez-y » (D-078, point 3, à ratifier). Vous avez aussi répondu à la question qui l'accompagne. Sinon, l'envoi attend.
 
 ### 1.8 Le prix des commandes Scalingo (rien à faire)
 L'équipe vous a écrit le prix des commandes des parties 2 et 6, et vous avez répondu oui (D-063). Sans cela, ne faites pas 2.3.
@@ -119,7 +119,7 @@ Pour coller une ligne de ce guide dans PowerShell : copiez-la ici, puis faites u
    Scalingo démarre une copie du serveur, ce qui prend de quelques secondes à une minute. Puis le lien s'affiche, une seule fois.
 7. **Envoyez-vous le lien par e-mail, à vous-même, tout de suite.** Pour le copier : sélectionnez-le avec la souris, puis Ctrl+C ou clic droit ▲. Il vous servira sur l'iPhone (3.1) et dans la fiche (4.5 i). Gardez cet e-mail tant que le lien sert (6.3). Ensuite, tapez `.\scalingo.exe logout`, puis Entrée, et fermez la fenêtre.
 
-Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3), puis refaites les gestes 5 et 6 : un nouveau lien est créé. Scalingo garde une copie de ce que la commande affiche, lisible par vous seul dans l'onglet **Activity** de l'application.
+Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3), puis refaites les gestes 5 à 7 : un nouveau lien est créé. Scalingo garde une copie de ce que la commande affiche, lisible par vous seul dans l'onglet **Activity** de l'application.
 
 **Ne touchez pas ce lien sur votre iPhone avant 3.3.** Votre compte y est encore ouvert, et le serveur n'ouvre ce lien qu'à quelqu'un qui n'a pas de compte : l'écran vous dirait que le lien ne marche pas.
 
@@ -213,7 +213,7 @@ Les pages 4.1 à 4.4 ne dépendent ni des captures, ni du lien, ni des vidéos :
 | **« Nom »** (Name) | Déjà `Elenchos`. N'y touchez pas. S'il dit autre chose, gardez-le et dites-le-nous. |
 | **« Sous-titre »** (Subtitle) ▲ | `Devine l’avis de tes proches` (28 signes, apostrophe comprise) |
 | **« Langue principale »** (Primary Language) ▲ | Déjà Français (France). N'y touchez pas. |
-| **« Catégorie »** (Category) ▲ | Principale : **« Jeux »** (Games). Sous-catégories : **« Questions-réponses »** (Trivia) ▲ et **« Jeux de société »** (Board) ▲. Rien d'autre. *Arbitrage de l'équipe (D-079, point 1) : voir « Dix choix ».* |
+| **« Catégorie »** (Category) ▲ | Principale : **« Jeux »** (Games). Sous-catégories : **« Questions-réponses »** (Trivia) ▲ et **« Jeux de société »** (Board) ▲. Rien d'autre. *Arbitrage de l'équipe, à ratifier (D-079, point 1) : voir « Dix choix ».* |
 | **« Droits relatifs au contenu »** (Content Rights) ▲ | À « Votre app contient-elle, affiche-t-elle ou donne-t-elle accès à du contenu tiers ? » (Does your app contain, show, or access third-party content?) ▲ : **« Oui »** (Yes), puis **« J'ai les droits nécessaires »** (I have the necessary rights) ▲. Les textes et les votes sont des données publiques de l'Assemblée (`juridique.md`, 4.5). |
 | **« Contrat de licence »** (License Agreement) ▲ | Laissez le contrat standard d'Apple. |
 | **« Identifiant Apple »** (Apple ID) ▲ | Une suite de chiffres, **à lire, pas à taper**. Ce n'est pas votre identifiant de connexion. **Envoyez-le-nous** : ce n'est pas un secret. Il donne l'adresse d'Elenchos sur l'App Store, qui servira en 6.2. |
@@ -260,7 +260,7 @@ Apple demande à chaque développeur s'il est « commerçant » au sens de la lo
 | Champ | Ce que vous mettez |
 |---|---|
 | **« Prix »** (Price) ▲ | **0,00 €, « Gratuit »** (Free) ▲. Aucun achat, aucune publicité (D-042). |
-| **« Disponibilité de l'app »** (App Availability) ▲, les pays | **La France seulement**, pour la 1.0. « Qui, durée, droits » dit : « Dès 15 ans, tu peux donner ton accord sans tes parents », ce qui n'est vrai qu'en droit français. *Arbitrage de l'équipe (D-077, point 10) : voir « Dix choix ».* |
+| **« Disponibilité de l'app »** (App Availability) ▲, les pays | **La France seulement**, pour la 1.0. « Qui, durée, droits » dit : « Dès 15 ans, tu peux donner ton accord sans tes parents », ce qui n'est vrai qu'en droit français. *Arbitrage de l'équipe, à ratifier (D-077, point 10) : voir « Dix choix ».* |
 | **« Précommande »** (Pre-Order) ▲ | Non. |
 | **« Apps pour iPhone et iPad sur les Mac avec puce Apple »** (iPhone and iPad Apps on Apple Silicon Macs) ▲ | **Décochez.** Sur un Mac, Elenchos ne montre que l'écran « Elenchos se joue sur iPhone » (D-077, point 2, à ratifier). |
 | **« Apple Vision Pro »** (Apple Vision Pro Availability) ▲ | **Décochez.** Rien n'y a jamais été essayé. |
