@@ -1,6 +1,6 @@
 # Logo Elenchos : fichiers maîtres
 
-**Dessin final proposé, à valider par le porteur.** La piste « La citation » (D-049) : des guillemets autour d'un rond de serviette, et le mot « Elenchos » entre guillemets. Le mot seul garde ses guillemets. Pour le logo complet, l'équipe propose une seule paire, celle du symbole, pour éviter quatre guillemets à la suite ; la variante à la lettre de D-049 (le mot aussi entre guillemets) est fournie à côté, en attendant le choix. Dessin de l'équipe (D-047). Présentation complète : `docs/maquettes/logo-final.html`.
+**Dessin final validé par le porteur (D-050, 11 octobre 2026).** La piste « La citation » (D-049) : des guillemets autour d'un rond de serviette, et le mot « Elenchos » entre guillemets. Le mot seul garde ses guillemets. Dans le logo complet, une seule paire, celle du symbole, pour éviter quatre guillemets à la suite (D-050, point 1) ; la variante à la lettre de D-049 (le mot aussi entre guillemets), non retenue, reste fournie à côté. Dessin de l'équipe (D-047). Présentation complète : `docs/maquettes/logo-final.html`.
 
 **Le nom reste un nom de travail, en cours de vérification (D-013, D-043). S'il est écarté, ces fichiers sont à refaire (D-047).**
 
@@ -8,8 +8,8 @@
 
 Toutes les lettres sont des tracés tirés d'Alegreya (licence SIL OFL ; à notre lecture, cet usage est permis dans un logo, à confirmer par le conseil). Aucune police à installer.
 
-- `svg/elenchos-logo-complet-<couleur>.svg` : symbole + mot, une seule paire de guillemets (proposition de l'équipe).
-- `svg/elenchos-logo-complet-deux-paires-<couleur>.svg` : symbole + « Elenchos », à la lettre de D-049.
+- `svg/elenchos-logo-complet-<couleur>.svg` : symbole + mot, une seule paire de guillemets (retenu, D-050).
+- `svg/elenchos-logo-complet-deux-paires-<couleur>.svg` : symbole + « Elenchos », à la lettre de D-049 (non retenu, D-050).
 - `svg/elenchos-symbole-<couleur>.svg` : le symbole, grand dessin (48 px de large et plus).
 - `svg/elenchos-symbole-petite-taille-<couleur>.svg` : le symbole pour 24 à 47 px de large.
 - `svg/elenchos-mot-<couleur>.svg` : « Elenchos », guillemets compris.

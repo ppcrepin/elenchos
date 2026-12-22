@@ -1,37 +1,46 @@
-// La vidéo de découverte, plan par plan (22 décembre 2026).
-// Sources : le découpage d'UX (docs/etape-6/rapports/video-decoupage.md), l'ajout à la charte de la Direction
-// artistique (video-charte-ajout.md), la charte (video-charte-visuelle.md) et les arbitrages de l'orchestrateur
-// (video-arbitrages-orchestrateur.md, video-fabrication.md). Les temps sont ceux du découpage, décalés par les gestes que
-// la Direction artistique a dessinés après lui : le pliage de la réponse finit le plan 4 1,17 s plus tard ; la carte de
-// « Toi » arrive avec la table, ce qui rend 0,50 s (+0,67 s pour le reste du plan 5) ; le mélange dure 0,33 s de plus
-// (+1,00 s du plan 6 à la fin). Durée : 67,50 s. Tous les mots viennent de la 1.0 ou du découpage, typographiés comme
-// la 1.0 (jeu/public/typo.js) : espace fine insécable avant ? et !, insécable avant : et dans « ».
-/* global window, document */
+// La vidéo de découverte, plan par plan : version 2 (22 décembre 2026).
+// Sources : le découpage d'UX, version 2 (docs/etape-6/rapports/video-decoupage-2.md), qui fixe les temps ; le passage
+// des tensions et les gestes plus courts de la Direction artistique (video-musique-tensions-da.md), le mot grec de la fin
+// en version B (video-nom-grec-da.md) ; les faits de Game design (video-tensions-game-design.md) ; l'ajout à la charte
+// (video-charte-ajout.md) ; les arbitrages de l'orchestrateur (video-fabrication.md). Les temps sont ceux d'UX ; les
+// gestes, ceux de la Direction artistique, plus courts, glissés dans ces temps (un geste plus court laisse le texte plus
+// longtemps lisible). Durée : 70,50 s ; 73,70 s en version B. Tous les mots viennent de la 1.0 ou des découpages,
+// typographiés comme la 1.0 (jeu/public/typo.js) : espace fine insécable avant ? et !, insécable avant : et dans « ».
+/* global window, document, location */
 (function () {
   'use strict';
   const V = window.V;
   const { avance, melange, couleur, px, el, poser, entreeSortie, COURBES: K } = V;
+  const VERSION_B = new URLSearchParams(location.search).get('version') === 'B';
+  /** Le temps de l'image n (30 images par seconde) : le numéro d'image fait foi (découpage d'UX, partie 1). */
+  const f = (n) => n / 30;
 
   // --- La palette (style.css, lignes 26, 27, 37, 38) -------------------------------------------------------------
   const P = {
     lin: '#F2EEE8', assiette: '#FFFFFF', brou: '#2A211C', etain: '#6B5F57',
     soir: '#1C1612', noyer: '#29211B', linSoir: '#F2ECE3', etainSoir: '#B8ACA2',
+    miel: '#E9B45A', caramel: '#8A5714',
   };
 
+  // --- Les gestes (Direction artistique, version 2, partie 4) -----------------------------------------------------
+  const LEG = { entree: 0.4, sortie: 0.25, montee: 16 };
+  const ENTREE_TEL = 0.6, SORTIE_TEL = 0.45, MONTEE_TEL = 96;
+  const ENTREE_TABLE = 0.4, SORTIE_TABLE = 0.25, MONTEE_TABLE = 32;
+
   // --- Le temps (secondes) ---------------------------------------------------------------------------------------
-  const DUREE = 67.5;
-  const SOIR = { t0: 38.2, d: 1.5 }; // le soir tombe (plan 8)
+  const DUREE = VERSION_B ? 73.7 : 70.5;
+  const SOIR = { t0: 42.8, d: 1.0 }; // le soir tombe (plan 8)
   const kSoir = (t) => K.douce(avance(t, SOIR.t0, SOIR.d));
-  const TEL_VISIBLE = [{ t0: 8.8, t1: 23.77 }, { t0: 29.6, t1: 51.8 }];
-  const ENTREE_TEL = 0.9, SORTIE_TEL = 0.6;
+  const TEL_VISIBLE = [{ t0: 6.2, t1: 23.45 }, { t0: 33.2, t1: 55.55 }];
 
   // Les mots (typographiés comme la 1.0).
   const M = {
     accroche: 'Tu crois connaître tes proches\u202F?',
-    l2: 'Un jeu avec ton cercle\u00A0: / famille ou amis.',
+    l2: 'Un jeu avec ton cercle.',
     l3: 'Chaque jour, un vrai texte / de l\u2019Assemblée nationale.',
     l4: 'Tu donnes ton avis, / et ta raison.',
-    l5: 'Tes proches aussi.',
+    l4b: 'Jour après jour, / ton portrait se dessine.',
+    l5: 'Tes proches répondent aussi.',
     l6: 'Le lendemain, tu devines / qui a dit quoi.',
     l7: '«\u00A0Hugo, sûrement.\u00A0»',
     l8: 'À 18h, le cercle découvre / qui avait dit quoi.',
@@ -43,60 +52,70 @@
     fin: 'Fait pour l\u2019iPhone.',
     etiquette: 'Texte inventé / pour l\u2019exemple',
     notif: '18h. Qui avait dit quoi\u202F? La révélation d\u2019hier t\u2019attend, et la question d\u2019aujourd\u2019hui.',
+    // Version B : le mot de l'écran du compte (jeu/public/textes/compte.js, ligne 35) et un fragment, mot pour mot, du
+    // texte validé (D-049) : « … questionner pour mettre à l'épreuve ce qu'on croit savoir. »
+    grec: '\u1F14\u03BB\u03B5\u03B3\u03C7\u03BF\u03C2',
+    sens: 'Mettre à l\u2019épreuve / ce qu\u2019on croit savoir.',
   };
 
   // Les légendes : t0, début de l'entrée ; t1, fin de la sortie.
   const LEGENDES = [
-    { cle: 'l2', t0: 4.0, t1: 8.5 },
-    { cle: 'l3', t0: 8.5, t1: 15.8 },
-    { cle: 'l4', t0: 15.8, t1: 23.77 },
-    { cle: 'l5', t0: 24.27, t1: 27.17 },
-    { cle: 'l6', t0: 27.17, t1: 35.3 },
-    { cle: 'l7', t0: 35.3, t1: 38.2 },
-    { cle: 'l8', t0: 39.7, t1: 44.2 },
-    { cle: 'l11', t0: 51.8, t1: 55.3 },
+    { cle: 'l2', t0: 3.0, t1: 5.9 },
+    { cle: 'l3', t0: 5.9, t1: 11.2 },
+    { cle: 'l4', t0: 11.2, t1: 17.5 },
+    { cle: 'l4b', t0: 23.3, t1: 27.55 },
+    { cle: 'l5', t0: 27.8, t1: 31.0 },
+    { cle: 'l6', t0: 31.0, t1: 39.9 },
+    { cle: 'l7', t0: 39.9, t1: 42.8 },
+    { cle: 'l8', t0: 44.0, t1: 48.4 },
+    { cle: 'l11', t0: 55.7, t1: 59.2 },
   ];
 
-  // Les écrans du téléphone : depuis t, avec la façon d'y passer (coupe, état 200 ms, écran 450 ms, soir 1 500 ms).
+  // Les écrans du téléphone : depuis t, avec la façon d'y passer (coupe, état 200 ms, écran 360 ms, soir 1 000 ms).
   const ECRANS = [
-    { t: 8.8, nom: '1-repondre', tr: 'coupe' },
-    { t: 16.73, nom: '2-repondre-favorable', tr: 'etat' },
-    { t: 18.33, nom: '3-raison', tr: 'ecran' },
-    { t: 20.13, nom: '4-raison-choisie', tr: 'etat' },
-    { t: 29.6, nom: '5-deviner', tr: 'coupe' },
-    { t: 36.23, nom: '6-deviner-hugo', tr: 'etat' },
+    { t: 6.2, nom: '1-repondre', tr: 'coupe' },
+    { t: f(364), nom: '2-repondre-favorable', tr: 'etat' },
+    { t: f(410), nom: '3-raison', tr: 'ecran' },
+    { t: f(464), nom: '4-raison-choisie', tr: 'etat' },
+    { t: f(530), nom: '4b-attente', tr: 'ecran' },
+    { t: 33.2, nom: '5-deviner', tr: 'coupe' },
+    { t: f(1225), nom: '6-deviner-hugo', tr: 'etat' },
     { t: SOIR.t0, nom: 'verrou', tr: 'soir' },
-    { t: 44.33, nom: '7-revelation-fermee', tr: 'ecran' },
+    { t: f(1456), nom: '7-revelation-fermee', tr: 'ecran' },
   ];
-  const DUREE_TR = { coupe: 0, etat: 0.2, ecran: 0.45, soir: SOIR.d };
+  const DUREE_TR = { coupe: 0, etat: 0.2, ecran: 0.36, soir: SOIR.d };
+  const I_REV = ECRANS.findIndex((e) => e.nom.startsWith('7-revelation'));
 
   // Les touchers : t, la cible (par ses mots exacts, ou un sélecteur), la taille de l'anneau.
   const TOUCHERS = [
-    { t: 16.6, cible: { texte: 'Favorable', exact: true } },
-    { t: 18.2, cible: { texte: 'Suivant' } },
-    { t: 20.0, cible: { selecteur: '.opts .opt:nth-child(2)' } },
-    { t: 21.6, cible: { texte: 'Valider' } },
-    { t: 36.1, cible: { carte: 0, visage: 'Hugo' } },
-    { t: 44.2, cible: { notification: true } },
-    { t: 47.0, cible: { selecteur: '.rond' }, grand: true },
+    { t: 12.0, cible: { texte: 'Favorable', exact: true } },
+    { t: f(406), cible: { texte: 'Suivant' } },
+    { t: f(460), cible: { selecteur: '.opts .opt:nth-child(1)' } },
+    { t: f(526), cible: { texte: 'Valider' } },
+    { t: 40.7, cible: { carte: 0, visage: 'Hugo' } },
+    { t: 48.4, cible: { notification: true } },
+    { t: 51.2, cible: { selecteur: '.rond' }, grand: true },
   ];
 
-  // Le pliage de la réponse (fin du plan 4).
-  const PLI = { efface: 21.72, texte: 22.02, retrecit: 22.22, filet: 22.67 };
-  // La révélation (plan 9).
-  const REV = { lampe: 44.9, retourne: 47.13, etait: 48.0, alors: 48.4 };
+  // Le portrait (plan 4b, temps 2) : les trois curseurs paraissent l'un après l'autre (Direction artistique, 2.5).
+  const PORTRAIT = { p: 23.6, pFlou: 23.85, s: 24.15, l: 24.25, d: 0.3, t1: 27.55 };
+  // La révélation (plan 9) : le retournement dure 19 images, un nombre impair (Direction artistique, correction 6).
+  const REV = { lampe: 49.1, dLampe: 0.9, retourne: f(1540), images: 19, etait: 52.2, alors: 52.6 };
   // Les tables.
   const TABLES = {
-    A: { t0: 0, t1: 8.5, soir: false, deja: true },
-    B: { t0: 23.77, t1: 29.6, soir: false },
-    C: { t0: 52.1, t1: 55.8, soir: true },
+    A: { t0: 0, t1: 5.9, soir: false, deja: true },
+    B: { t0: 27.6, t1: 33.2, soir: false },
+    C: { t0: 56.0, t1: 59.5, soir: true },
   };
-  const TOI_POSE = 4.8;
-  const POSES = { Marie: 25.07, Hugo: 25.27, Ines: 25.47 };
-  const MELANGE = { glisse: 27.97, coupe1: 28.42, coupe2: 28.86, fin: 29.3 };
-  const LAMPE_TABLE_ETEINTE = 54.7; // 800 ms, puis la table sort (55,50 à 55,80)
+  const TOI_POSE = 3.7;
+  const POSES = { Marie: 28.6, Hugo: 28.8, Ines: 29.0 };
+  // Le mélange : glissement de 360 ms, puis deux coupes de 400 ms (200 aller, 200 retour), sans pause (Direction
+  // artistique, partie 4 : sous 200 ms par trajet, les cartes sautent). Il dépasse de 160 ms la réserve d'UX : la table
+  // sort à 32,95 et le téléphone entre à 33,20 au lieu de 33,10 ; le temps de lecture de la carte 1 n'y perd rien.
+  const MELANGE = { glisse: 31.8, dGlisse: 0.36, coupe1: 32.16, coupe2: 32.56, fin: 32.96, dTrajet: 0.2 };
+  const LAMPE_TABLE_ETEINTE = 58.4, D_LAMPE_TABLE = 0.6;
   // Les plans pleins.
-  const PLEIN = { p1: 55.8, p2: 59.5, sortie: 63.6, logo: 63.9, promesse: 64.0, fin: 64.7 };
+  const PLEIN = { p1: 59.5, p2: 63.2, t1: 67.5, logo: 67.5, promesse: 67.6, fin: VERSION_B ? 68.2 : 67.9, grec: 67.7, sens: 67.9 };
 
   // --- La géométrie (ajout à la charte, partie 1) ------------------------------------------------------------------
   const G = {
@@ -108,13 +127,25 @@
     accueil: { x: 273, y: 1444, l: 240, h: 10 },
     etiquette: { x: 744, y: 380, l: 296, h: 104 },
   };
+  // Les curseurs du portrait (Direction artistique, 2.4) : la piste de x 160 à 920 ; la zone floue, de la largeur que
+  // le calcul donne (règle 17, sur la seule réponse de « Toi » à T01 : centre et largeur en millièmes), rognée au bord.
+  const CURSEURS = [
+    { mots: ['Précaution', 'Innovation'], yMots: 660, centre: 600, largeur: 862.5, cle: 'p' },
+    { mots: ['Sécurité', 'Liberté'], yMots: 820, centre: 500, largeur: 950, cle: 's' },
+    { mots: ['Décision locale', 'Décision nationale'], yMots: 980, centre: 500, largeur: 950, cle: 'l' },
+  ];
+  const PISTE = { x0: 160, x1: 920 };
 
   // --- La scène ----------------------------------------------------------------------------------------------------
   const cadre = document.getElementById('cadre');
   const css = el(document.head, 'style');
   css.textContent = `
+    @font-face { font-family: "Alegreya Grec"; src: url("polices/alegreya-700-grec.ttf"); font-weight: 700; font-style: normal; }
     .hote .hd, .hote div[role="group"]:has(.steps), .hote .tabbar { display: none !important; }
     .hote [data-ecran="repondre"] .ttl { font-size: 22px; }
+    .hote [data-ecran="raison"] .opts .opt { font-size: 21px; } /* les raisons à 42 px : le repli d'UX (version 2, partie 4), 44 px faisant passer la dernière sous la barre du bas */
+    .hote [data-ecran="en_attendant"] .box .p { font-size: 26px; text-wrap: balance; } /* 52 px (découpage d'UX, partie 4) */
+    .hote [data-ecran="en_attendant"] .box .label { font-size: 14px; }
     .hote [data-ecran="deviner"] h2.q { font-size: 22px; margin-block: 13.28px; }
     .hote [data-ecran="deviner"] .guess .ans { font-size: 21px; } /* 22 px mettait la carte 2 sur trois lignes (ajout à la charte, partie 7) */
     .hote [data-ecran="revelation_attribution"] .small { font-size: 22px; }
@@ -132,6 +163,12 @@
     .ligne { display: block; white-space: nowrap; }
     .plein { position: absolute; left: 64px; right: 64px; text-align: center; font: 700 72px/84px "Alegreya", serif; color: ${P.linSoir}; font-synthesis: none; }
     .petit { position: absolute; left: 64px; right: 64px; text-align: center; font: 400 40px/52px "Alegreya Sans", sans-serif; }
+    .curseur-mots { position: absolute; left: ${PISTE.x0}px; width: ${PISTE.x1 - PISTE.x0}px; height: 56px; display: flex; justify-content: space-between;
+      font: 400 48px/56px "Alegreya Sans", sans-serif; color: ${P.brou}; white-space: nowrap; }
+    .curseur-trait { position: absolute; left: ${PISTE.x0}px; width: ${PISTE.x1 - PISTE.x0}px; height: 4px; background: ${P.brou}; }
+    .curseur-flou { position: absolute; height: 24px; border-radius: 12px;
+      background: linear-gradient(90deg, transparent, ${P.miel} 22%, ${P.caramel} 50%, ${P.miel} 78%, transparent); }
+    .grec { position: absolute; left: 64px; right: 64px; text-align: center; font: 700 64px/74px "Alegreya Grec", serif; color: ${P.etainSoir}; font-synthesis: none; }
   `;
 
   // Le grain fixe du soir : la même image de bruit à chaque image (tirage fixe).
@@ -159,7 +196,7 @@
     Toi: { rond: [540, 1440], carte: [540, 1240], depuis: [0, 24], ini: 'Toi' },
   };
   const cartes = {}, ronds = {}, noms = {};
-  for (const [n, p] of Object.entries(PLACES)) {
+  for (const [n] of Object.entries(PLACES)) {
     cartes[n] = el(tableEl, 'div', { classe: 'table-carte' });
     el(cartes[n], 'i');
   }
@@ -169,18 +206,39 @@
     else noms[n] = el(tableEl, 'div', { classe: 'table-nom', style: { left: px(p.rond[0] - 150), top: px(p.rond[1] + 72 + 12) } }, p.nom ?? n);
   }
 
+  // Le portrait : trois curseurs, dessinés pour la vidéo comme la table (plan 4b, temps 2).
+  const portraitEl = el(cadre, 'div', { classe: 'abs', style: { inset: '0' } });
+  const curseurEls = CURSEURS.map((c) => {
+    const mots = el(portraitEl, 'div', { classe: 'curseur-mots', style: { top: px(c.yMots) } });
+    for (const m of c.mots) el(mots, 'span', null, m);
+    // La piste : une boîte de 46 px sous les mots (10 px d'écart), le trait de 4 px en son milieu.
+    const yPiste = c.yMots + 56 + 10;
+    const trait = el(portraitEl, 'div', { classe: 'curseur-trait', style: { top: px(yPiste + 21) } });
+    const g = Math.max(0, c.centre - c.largeur / 2), d = Math.min(1000, c.centre + c.largeur / 2);
+    const l = PISTE.x1 - PISTE.x0;
+    const flou = el(portraitEl, 'div', { classe: 'curseur-flou', style: { top: px(yPiste + 11), left: px(PISTE.x0 + (l * g) / 1000), width: px((l * (d - g)) / 1000) } });
+    return { c, mots, trait, flou };
+  });
+
   // Le téléphone.
   const telGroupe = el(cadre, 'div', { classe: 'abs', style: { inset: '0' } });
   const corps = el(telGroupe, 'div', { id: 'tel', style: { left: px(G.corps.x), top: px(G.corps.y), width: px(G.corps.l), height: px(G.corps.h), borderRadius: px(G.corps.r) } });
   const ecran = el(telGroupe, 'div', { id: 'ecran', style: { left: px(G.ecran.x), top: px(G.ecran.y), width: px(G.ecran.l), height: px(G.ecran.h), borderRadius: px(G.ecran.r) } });
-  // L'écran forme son propre empilement : les calques de la 1.0 (z-index 1 et 2) restent dessous la carte du pliage
-  // et l'étiquette, posées après lui.
+  // L'écran forme son propre empilement : les calques de la 1.0 (z-index 1 et 2) restent dessous l'étiquette.
   ecran.style.zIndex = '0';
   const hotes = el(ecran, 'div', { classe: 'abs', style: { left: '0', top: px(G.hote.y), width: px(G.ecran.l), height: px(G.hote.points.h * G.hote.zoom), overflow: 'hidden' } });
   const C = V.calques(hotes, {
     largeurPoints: G.hote.points.l, hauteurPoints: G.hote.points.h, zoom: G.hote.zoom,
     apresRemplir: (calque, nom) => {
       const corpsApp = calque.querySelector('.corps');
+      if (nom.includes('raison')) {
+        // Les raisons, montrées déjà défilées : le haut de la zone 8 pt au-dessus du rappel « Robots de livraison… ». Sans
+        // cela, « Ta réponse sera définitive. » passe à moitié sous « Valider ».
+        corpsApp.scrollTop = 0;
+        const rappel = calque.querySelector('.small');
+        const d = (rappel.getBoundingClientRect().top - corpsApp.getBoundingClientRect().top) / G.hote.zoom;
+        corpsApp.scrollTop = Math.round(d - 8);
+      }
       if (nom.includes('deviner')) {
         // Deviner, montré déjà défilé : le haut de la zone visible 8 pt au-dessus de « À qui sont ces réponses ? ».
         corpsApp.scrollTop = 0;
@@ -207,8 +265,6 @@
   const pastille = el(ecran, 'div', { id: 'pastille', style: { left: px(G.pastille.x), top: px(G.pastille.y), width: px(G.pastille.l), height: px(G.pastille.h), borderRadius: '26px' } });
   const heure = el(ecran, 'div', { classe: 'abs', style: { left: px(G.heure.cx - 100), width: '200px', top: px(G.heure.cy - 20), height: '40px', lineHeight: '40px', textAlign: 'center', font: '700 34px/40px "Alegreya Sans", sans-serif' } });
   const accueil = el(ecran, 'div', { classe: 'abs', style: { left: px(G.accueil.x), top: px(G.accueil.y), width: px(G.accueil.l), height: px(G.accueil.h), borderRadius: '5px' } });
-  const carteJeu = el(telGroupe, 'div', { classe: 'abs', style: { background: P.brou, visibility: 'hidden' } });
-  const carteJeuFilet = el(carteJeu, 'i', { classe: 'abs', style: { inset: '10px', borderRadius: '6px', border: '9px double rgba(242, 238, 232, 0.5)' } });
   const etiquette = el(telGroupe, 'div', { id: 'etiquette', style: { left: px(G.etiquette.x), top: px(G.etiquette.y), width: px(G.etiquette.l), height: px(G.etiquette.h), boxSizing: 'border-box', padding: '10px 22px', borderRadius: '10px', font: '700 40px/42px "Alegreya Sans", sans-serif' } });
   for (const l of M.etiquette.split(' / ')) el(etiquette, 'span', { classe: 'ligne' }, l);
 
@@ -231,29 +287,35 @@
   const promesse = el(cadre, 'div', { classe: 'petit', style: { top: '910px', color: P.linSoir } });
   el(promesse, 'span', { classe: 'ligne' }, M.p1court);
   el(promesse, 'span', { classe: 'ligne' }, M.p2court);
-  const derniere = el(cadre, 'div', { classe: 'petit', style: { top: '1078px', color: P.etainSoir } }, M.fin);
+  // Version B (Direction artistique, complément, partie 4) : le mot grec sous le logo, en étain du soir ; son sens
+  // dessous, en lin du soir ; la dernière ligne descend d'autant.
+  const grec = el(cadre, 'div', { classe: 'grec', style: { top: '910px' } }, M.grec);
+  grec.lang = 'grc';
+  const sens = el(cadre, 'div', { classe: 'petit', style: { top: '1000px', color: P.linSoir } });
+  for (const x of M.sens.split(' / ')) el(sens, 'span', { classe: 'ligne' }, x);
+  const derniere = el(cadre, 'div', { classe: 'petit', style: { top: VERSION_B ? '1168px' : '1078px', color: P.etainSoir } }, M.fin);
   const anneau = el(cadre, 'div', { id: 'anneau' });
   cadre.appendChild(grain);
   Object.assign(grain.style, { position: 'absolute', left: '0', top: '0', width: '1080px', height: '1920px', pointerEvents: 'none', mixBlendMode: 'normal' });
 
   // --- Les gestes --------------------------------------------------------------------------------------------------
-  /** Le téléphone : entrée (montée de 120 px et fondu, 900 ms), sortie (descente de 120 px et fondu, 600 ms). */
+  /** Le téléphone : entrée (montée de 96 px et fondu, 600 ms), sortie (descente de 96 px et fondu, 450 ms). */
   function etatTelephone(t) {
     for (const v of TEL_VISIBLE) {
       if (t < v.t0 || t >= v.t1) continue;
       const ke = K.entree(avance(t, v.t0, ENTREE_TEL));
       const ks = K.sortie(avance(t, v.t1 - SORTIE_TEL, SORTIE_TEL));
-      return { o: ke * (1 - ks), y: (1 - ke) * 120 + ks * 120 };
+      return { o: ke * (1 - ks), y: (1 - ke) * MONTEE_TEL + ks * MONTEE_TEL };
     }
     return { o: 0, y: 0 };
   }
-  /** Une table : entrée (fondu et descente de 48 px, 500 ms), sortie (fondu et montée de 48 px, 300 ms). */
+  /** Une table : entrée (fondu et descente de 32 px, 400 ms), sortie (fondu et montée de 32 px, 250 ms). */
   function etatTable(t) {
     for (const [cle, v] of Object.entries(TABLES)) {
       if (t < v.t0 || t >= v.t1) continue;
-      const ke = v.deja ? 1 : K.entree(avance(t, v.t0, 0.5));
-      const ks = K.sortie(avance(t, v.t1 - 0.3, 0.3));
-      return { cle, v, o: ke * (1 - ks), y: -(1 - ke) * 48 - ks * 48 };
+      const ke = v.deja ? 1 : K.entree(avance(t, v.t0, ENTREE_TABLE));
+      const ks = K.sortie(avance(t, v.t1 - SORTIE_TABLE, SORTIE_TABLE));
+      return { cle, v, o: ke * (1 - ks), y: -(1 - ke) * MONTEE_TABLE - ks * MONTEE_TABLE };
     }
     return null;
   }
@@ -275,20 +337,19 @@
   // --- L'image du temps t -----------------------------------------------------------------------------------------
   function dessiner(t) {
     const ks = kSoir(t);
-    const soir = ks > 0;
     cadre.style.background = couleur(P.lin, P.soir, ks);
     grain.style.opacity = String(0.025 * ks);
     grain.style.visibility = ks > 0 ? 'visible' : 'hidden';
-    document.documentElement.dataset.palette = t >= ECRANS[7].t ? 'soir' : '';
+    document.documentElement.dataset.palette = t >= ECRANS[I_REV].t ? 'soir' : '';
 
     // Les légendes et l'accroche.
     LEGENDES.forEach((l, i) => {
       const e = legendeEls[i];
-      const a = entreeSortie(t, l.t0, l.t1);
+      const a = entreeSortie(t, l.t0, l.t1, LEG);
       e.style.color = l.t0 >= SOIR.t0 ? P.linSoir : P.brou;
       poser(e, a.o, 0, a.y);
     });
-    { const a = entreeSortie(t, 0, 4.0, { deja: true }); accroche.style.color = P.brou; poser(accroche, a.o, 0, a.y); }
+    { const a = entreeSortie(t, 0, 3.0, { ...LEG, deja: true }); accroche.style.color = P.brou; poser(accroche, a.o, 0, a.y); }
 
     // La table.
     const tb = etatTable(t);
@@ -298,7 +359,7 @@
       const s = tb.v.soir;
       disque.style.background = s ? P.noyer : P.assiette;
       disque.style.border = `3px solid ${s ? 'rgba(242, 236, 227, 0.18)' : 'rgba(42, 33, 28, 0.18)'}`;
-      poser(lueurTable, tb.cle === 'C' ? 1 - K.douce(avance(t, LAMPE_TABLE_ETEINTE, 0.8)) : 0);
+      poser(lueurTable, tb.cle === 'C' ? 1 - K.douce(avance(t, LAMPE_TABLE_ETEINTE, D_LAMPE_TABLE)) : 0);
       for (const [n, p] of Object.entries(PLACES)) {
         const r = ronds[n];
         r.style.background = s ? P.lin : P.assiette;
@@ -308,7 +369,7 @@
         // Le rond de « Toi » : absent au plan 1, posé au plan 2.
         if (n === 'Toi' && tb.cle === 'A') { const k = K.entree(avance(t, TOI_POSE, 0.4)); poser(r, k, 0, (1 - k) * 24); }
         else poser(r, 1);
-        // Les cartes.
+        // Les cartes : celle de « Toi » est déjà posée quand la table du plan 5 entre.
         const c = cartes[n];
         c.style.boxShadow = s ? '0 0 0 3px rgba(242, 236, 227, 0.18), 0 12px 32px rgba(0, 0, 0, 0.4)' : '0 2px 4px rgba(42, 33, 28, 0.09), 0 12px 32px rgba(42, 33, 28, 0.09)';
         let o = 0, x = p.carte[0], y = p.carte[1], z = 1;
@@ -316,7 +377,7 @@
         if (tb.cle === 'B') {
           if (n === 'Toi') o = 1;
           else {
-            const k = K.entree(avance(t, POSES[n], 0.4));
+            const k = K.entree(avance(t, POSES[n], 0.3));
             o = k; x += (1 - k) * p.depuis[0]; y += (1 - k) * p.depuis[1];
             const m = melangeCarte(n, t);
             if (m) { x = m.x; y = m.y; z = m.z; }
@@ -327,18 +388,42 @@
       }
     }
 
+    // Le portrait (plan 4b, temps 2).
+    dessinerPortrait(t);
+
     // Le téléphone.
     const tel = etatTelephone(t);
     poser(telGroupe, tel.o, 0, tel.y);
     if (tel.o > 0) dessinerTelephone(t, ks);
-    else { poser(carteJeu, 0); poser(anneau, 0); }
+    else poser(anneau, 0);
 
     // Les plans pleins.
-    { const a = entreeSortie(t, PLEIN.p1, PLEIN.sortie + 0.3); poser(plein1, a.o, 0, a.y); }
-    { const a = entreeSortie(t, PLEIN.p2, PLEIN.sortie + 0.3); poser(plein2, a.o, 0, a.y); }
-    { const a = entreeSortie(t, PLEIN.logo, DUREE + 1, { entree: 0.8 }); poser(logo, a.o, 0, a.y); }
-    { const a = entreeSortie(t, PLEIN.promesse, DUREE + 1); poser(promesse, a.o, 0, a.y); }
-    { const a = entreeSortie(t, PLEIN.fin, DUREE + 1); poser(derniere, a.o, 0, a.y); }
+    { const a = entreeSortie(t, PLEIN.p1, PLEIN.t1, LEG); poser(plein1, a.o, 0, a.y); }
+    { const a = entreeSortie(t, PLEIN.p2, PLEIN.t1, LEG); poser(plein2, a.o, 0, a.y); }
+    { const a = entreeSortie(t, PLEIN.logo, DUREE + 1, { ...LEG, entree: 0.7 }); poser(logo, a.o, 0, a.y); }
+    if (VERSION_B) {
+      poser(promesse, 0);
+      { const a = entreeSortie(t, PLEIN.grec, DUREE + 1, LEG); poser(grec, a.o, 0, a.y); }
+      { const a = entreeSortie(t, PLEIN.sens, DUREE + 1, LEG); poser(sens, a.o, 0, a.y); }
+    } else {
+      poser(grec, 0); poser(sens, 0);
+      { const a = entreeSortie(t, PLEIN.promesse, DUREE + 1, LEG); poser(promesse, a.o, 0, a.y); }
+    }
+    { const a = entreeSortie(t, PLEIN.fin, DUREE + 1, LEG); poser(derniere, a.o, 0, a.y); }
+  }
+
+  /** Les trois curseurs : P d'abord (ses mots et son trait, puis sa zone floue, déjà à sa taille), puis S et L.
+   *  Rien ne grandit, ne rétrécit ni ne glisse ; tout s'efface ensemble (Direction artistique, 2.5). */
+  function dessinerPortrait(t) {
+    if (t < PORTRAIT.p || t >= PORTRAIT.t1) { poser(portraitEl, 0); return; }
+    const kSortie = 1 - K.sortie(avance(t, PORTRAIT.t1 - 0.25, 0.25));
+    poser(portraitEl, kSortie);
+    for (const ce of curseurEls) {
+      const debut = PORTRAIT[ce.c.cle];
+      const k = K.entree(avance(t, debut, PORTRAIT.d));
+      poser(ce.mots, k); poser(ce.trait, k);
+      poser(ce.flou, ce.c.cle === 'p' ? K.entree(avance(t, PORTRAIT.pFlou, PORTRAIT.d)) : k);
+    }
   }
 
   /** Le mélange du plan 6 : la pile, puis deux coupes (jamais trois cartes échangées en rang). */
@@ -346,7 +431,7 @@
     if (t < MELANGE.glisse) return null;
     const PILE = [[534, 1034], [540, 1040], [546, 1046]];
     const depart = { Marie: 0, Hugo: 1, Ines: 2 };
-    const kg = K.etat(avance(t, MELANGE.glisse, 0.45));
+    const kg = K.etat(avance(t, MELANGE.glisse, MELANGE.dGlisse));
     if (t < MELANGE.coupe1) {
       const p = PLACES[n].carte, q = PILE[depart[n]];
       return { x: melange(p[0], q[0], kg), y: melange(p[1], q[1], kg), z: 2 + depart[n] };
@@ -359,10 +444,11 @@
     if (t >= MELANGE.fin) etape = 2;
     if (etape === 2) { const r = rangs[2][n]; return { x: PILE[r][0], y: PILE[r][1], z: 2 + r }; }
     const c = coupes[etape], avant = rangs[etape], apres = rangs[etape + 1];
-    const k1 = K.etat(avance(t, c.t, 0.22)), k2 = K.etat(avance(t, c.t + 0.22, 0.22));
+    const d = MELANGE.dTrajet;
+    const k1 = K.etat(avance(t, c.t, d)), k2 = K.etat(avance(t, c.t + d, d));
     if (avant[n] === 2) {
       // La carte du dessus sort sur le côté, passe dessous, revient en bas de la pile.
-      if (t < c.t + 0.22) return { x: melange(PILE[2][0], PILE[2][0] + c.dx, k1), y: PILE[2][1], z: 6 };
+      if (t < c.t + d) return { x: melange(PILE[2][0], PILE[2][0] + c.dx, k1), y: PILE[2][1], z: 6 };
       return { x: melange(PILE[2][0] + c.dx, PILE[0][0], k2), y: melange(PILE[2][1], PILE[0][1], k2), z: 1 };
     }
     const a = PILE[avant[n]], b = PILE[apres[n]];
@@ -383,13 +469,14 @@
       ? `inset 0 0 0 2px rgba(242, 236, 227, ${0.18 * ks}), 0 8px 20px rgba(0, 0, 0, ${0.5 * ks})`
       : 'inset 0 0 0 2px rgba(42, 33, 28, 0.18), 0 2px 4px rgba(42, 33, 28, 0.12), 0 8px 20px rgba(42, 33, 28, 0.16)';
 
-    // L'heure de la barre d'état.
+    // L'heure de la barre d'état : 12:30 le jour de la réponse, 08:10 le lendemain matin (effacée avec la légende 7,
+    // avant le soir : une seule heure à l'image, correction 4), rien sur l'écran verrouillé, 18:00 avec la révélation.
     let h = '', ho = 0;
-    if (t < 23.77) { h = '12:30'; ho = 1; }
-    else if (t < ECRANS[7].t) { h = '08:10'; ho = 1 - K.douce(avance(t, SOIR.t0, 0.6)); } // partie avant l'écran verrouillé
-    else { h = '18:00'; ho = K.etat(avance(t, ECRANS[7].t, DUREE_TR.ecran)); }
+    if (t < TEL_VISIBLE[0].t1) { h = '12:30'; ho = 1; }
+    else if (t < SOIR.t0) { h = '08:10'; ho = 1 - K.sortie(avance(t, 42.5, 0.3)); }
+    else if (t >= ECRANS[I_REV].t) { h = '18:00'; ho = K.etat(avance(t, ECRANS[I_REV].t, DUREE_TR.ecran)); }
     heure.textContent = h;
-    heure.style.color = t >= ECRANS[7].t ? P.linSoir : P.brou;
+    heure.style.color = t >= ECRANS[I_REV].t ? P.linSoir : P.brou;
     poser(heure, ho);
 
     // Les écrans : le courant, et le précédent tant que le passage dure.
@@ -397,7 +484,7 @@
     for (let j = 0; j < ECRANS.length; j++) if (t >= ECRANS[j].t) i = j;
     const courant = ECRANS[i];
     const k = courant.tr === 'coupe' ? 1 : avance(t, courant.t, DUREE_TR[courant.tr]);
-    const cCour = calqueDe(i), cPrec = i > 0 && k < 1 ? calqueDe(i - 1) : null;
+    const cCour = calqueDe(i), cPrec = i > 0 && k < 1 && courant.tr !== 'coupe' ? calqueDe(i - 1) : null;
     if (cCour !== verrou) C.remplir(cCour, courant.nom);
     if (cPrec && cPrec !== verrou) C.remplir(cPrec, ECRANS[i - 1].nom);
     for (const c of [C.a, C.b, verrou]) { c.style.zIndex = '1'; if (c !== cCour && c !== cPrec) poser(c, 0); }
@@ -406,8 +493,8 @@
     const z = (c) => (c === verrou ? 1 : G.hote.zoom);
     if (!cPrec) poser(cCour, 1);
     else if (courant.tr === 'ecran') {
-      // Passage d'écran (450 ms) : le contenu se fond en glissant de 48 px vers la gauche. L'ancien part d'abord, le
-      // nouveau arrive ensuite (ils ne se croisent que sur 90 ms, à faible opacité) : deux écrans superposés brouillent.
+      // Passage d'écran (360 ms) : le contenu se fond en glissant de 48 px vers la gauche. L'ancien part d'abord, le
+      // nouveau arrive ensuite (ils ne se croisent qu'à faible opacité) : deux écrans superposés brouillent.
       const d = DUREE_TR.ecran, kS = K.etat(avance(t, courant.t, d * 0.6)), kE = K.etat(avance(t, courant.t + d * 0.4, d * 0.6));
       poser(cPrec, 1 - kS, (-48 * kS) / z(cPrec), 0);
       poser(cCour, kE, (48 * (1 - kE)) / z(cCour), 0);
@@ -415,23 +502,21 @@
       // Changement d'état (200 ms) : le nouvel état se pose en fondu sur l'ancien.
       poser(cPrec, 1); poser(cCour, K.etat(k));
     } else {
-      // Le soir tombe (1 500 ms) : Deviner s'efface dans le fond qui s'assombrit (800 ms), puis l'écran verrouillé
-      // apparaît (de 600 à 1 500 ms).
-      poser(cPrec, 1 - K.douce(avance(t, courant.t, 0.8)));
-      poser(cCour, K.douce(avance(t, courant.t + 0.6, 0.9)));
+      // Le soir tombe (1 000 ms) : Deviner s'efface dans le fond qui s'assombrit (550 ms), puis l'écran verrouillé
+      // apparaît (de 400 à 1 000 ms).
+      poser(cPrec, 1 - K.douce(avance(t, courant.t, 0.55)));
+      poser(cCour, K.douce(avance(t, courant.t + 0.4, 0.6)));
     }
     // Le verrou : la notification glisse (plan 8).
-    { const kn = K.entree(avance(t, 40.5, 0.5)); poser(notif, kn, 0, (1 - kn) * 48); }
+    { const kn = K.entree(avance(t, 44.8, 0.5)); poser(notif, kn, 0, (1 - kn) * 48); }
 
-    // Le pliage de la réponse (fin du plan 4).
-    pliage(t);
     // La révélation (plan 9).
     if (courant.nom.startsWith('7-revelation')) revelation(t, cCour);
 
     // L'anneau du toucher.
     let actif = false;
     for (const to of TOUCHERS) {
-      if (t < to.t || t > to.t + 0.4) continue;
+      if (t < to.t || t > to.t + 0.32) continue;
       // La cible se cherche dans l'écran d'avant le toucher (le même, en ses éléments).
       let j = 0;
       for (let m = 0; m < ECRANS.length; m++) if (to.t >= ECRANS[m].t) j = m;
@@ -445,13 +530,13 @@
     if (!actif) poser(anneau, 0);
   }
 
-  /** L'anneau : 88 px puis 64 px ; sur le rond de la révélation, 160 puis 136 px. */
+  /** L'anneau : 88 px puis 64 px ; sur le rond de la révélation, 160 puis 136 px (100 + 220 ms). */
   function anneauGrand(t, t0, x, y, teinte, grand) {
     const [d0, d1, d2] = grand ? [100, 160, 136] : [48, 88, 64];
-    if (t < t0 || t > t0 + 0.4) return false;
-    const k1 = avance(t, t0, 0.12), k2 = avance(t, t0 + 0.12, 0.28);
-    const d = t < t0 + 0.12 ? melange(d0, d1, K.entree(k1)) : melange(d1, d2, K.etat(k2));
-    const o = t < t0 + 0.12 ? K.entree(k1) : 1 - K.sortie(k2);
+    if (t < t0 || t > t0 + 0.32) return false;
+    const k1 = avance(t, t0, 0.1), k2 = avance(t, t0 + 0.1, 0.22);
+    const d = t < t0 + 0.1 ? melange(d0, d1, K.entree(k1)) : melange(d1, d2, K.etat(k2));
+    const o = t < t0 + 0.1 ? K.entree(k1) : 1 - K.sortie(k2);
     Object.assign(anneau.style, { width: px(d), height: px(d), left: px(x - d / 2), top: px(y - d / 2), borderColor: teinte, borderStyle: 'solid' });
     anneau.style.opacity = String(o);
     anneau.style.visibility = 'visible';
@@ -459,40 +544,21 @@
     return true;
   }
 
-  /** Le pliage (fin du plan 4) : tout s'efface sauf la raison choisie, dont le rectangle devient la carte de la table. */
-  function pliage(t) {
-    const cal = calqueDe(3);
-    // Le pliage n'existe qu'au plan 4 : le calque garde la raison choisie jusqu'à 36,23 s, et la carte serait reposée
-    // sur Deviner dès le retour du téléphone (défaut relevé par les deux relectures de la version 1).
-    const choisie = t < TEL_VISIBLE[0].t1 && C.nom(cal) === ECRANS[3].nom ? cal.querySelector('.opt[aria-pressed="true"]') : null;
-    if (!choisie) { poser(carteJeu, 0); return; }
-    const actif = t >= PLI.efface;
-    // Tout l'écran s'efface (300 ms) : à chaque niveau, les frères de la branche qui mène à la raison choisie.
-    const kEff = K.sortie(avance(t, PLI.efface, 0.3));
-    for (let n = choisie; n.parentElement && n !== cal; n = n.parentElement) {
-      for (const f of n.parentElement.children) if (f !== n) f.style.opacity = actif ? String(1 - kEff) : '';
-    }
-    // Son texte s'efface (200 ms).
-    const kTxt = K.sortie(avance(t, PLI.texte, 0.2));
-    if (actif) choisie.style.setProperty('color', `rgba(242, 238, 232, ${(1 - kTxt).toFixed(3)})`, 'important');
-    else choisie.style.removeProperty('color');
-    if (t < PLI.retrecit) { choisie.style.visibility = ''; poser(carteJeu, 0); return; }
-    // Le rectangle, sans texte, devient une carte de 104 × 144 px, sur le même centre (450 ms), puis son filet (200 ms).
-    const r = choisie.getBoundingClientRect();
-    const k = K.etat(avance(t, PLI.retrecit, 0.45));
-    const l = melange(r.width, 104, k), hh = melange(r.height, 144, k);
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2 - etatTelephone(t).y;
-    Object.assign(carteJeu.style, { left: px(cx - l / 2), top: px(cy - hh / 2), width: px(l), height: px(hh), borderRadius: px(melange(24, 14, k)) });
-    choisie.style.visibility = 'hidden';
-    poser(carteJeu, 1);
-    poser(carteJeuFilet, K.entree(avance(t, PLI.filet, 0.2)));
-  }
-
   function revelation(t, calque) {
+    const kLampe = K.douce(avance(t, REV.lampe, REV.dLampe));
     const lampe = calque.querySelector('.lampe-video');
-    if (lampe) poser(lampe, K.douce(avance(t, REV.lampe, 1.2)));
+    if (lampe) poser(lampe, kLampe);
+    // « Suivant » passe dans la pénombre de la lampe : 60 %, jamais l'état inactif de la 1.0 (40 %) (correction 3).
+    const suivant = [...calque.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Suivant');
+    if (suivant) suivant.style.opacity = String(1 - 0.4 * kLampe);
+    // Le retournement : 19 images ; sous 8 px de haut, le rond vu par la tranche est masqué (correction 6).
     const rond = calque.querySelector('.rond-interieur');
-    if (rond) rond.style.transform = `rotateX(${(180 * K.etat(avance(t, REV.retourne, 0.6))).toFixed(3)}deg)`;
+    if (rond) {
+      const angle = 180 * K.etat(avance(t, REV.retourne, REV.images / 30));
+      rond.style.transform = `rotateX(${angle.toFixed(3)}deg)`;
+      const hauteur = rond.offsetHeight * G.hote.zoom * Math.abs(Math.cos((angle * Math.PI) / 180));
+      rond.style.visibility = hauteur < 8 ? 'hidden' : '';
+    }
     const big = calque.querySelector('.apres .big');
     const p = calque.querySelector('.apres .p');
     const a = entreeSortie(t, REV.etait, DUREE + 1, { entree: 0.45, montee: 16 });
@@ -504,11 +570,16 @@
   // --- Les contrôles de mise en page -------------------------------------------------------------------------------
   window.controler = () => {
     const out = [];
-    const largeur = (e) => Math.max(...[...e.querySelectorAll('.ligne')].map((x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect().width; }));
-    LEGENDES.forEach((l, i) => { const w = largeur(legendeEls[i]); if (w > 880) out.push(`légende ${l.cle} : ${Math.round(w)} px > 880`); });
-    { const w = largeur(accroche); if (w > 952) out.push(`accroche : ${Math.round(w)} px > 952`); else out.push(`accroche : ${Math.round(w)} px (une ligne)`); }
-    for (const [n, e] of [['phrase 1', plein1], ['phrase 2', plein2]]) { const w = largeur(e); out.push(`${n} : ${Math.round(w)} px${w > 952 ? ' > 952' : ''}`); }
-    { const w = largeur(promesse); out.push(`promesse sous le logo : ${Math.round(w)} px${w > 952 ? ' > 952' : ''}`); }
+    const largeur = (e) => Math.max(...[...e.querySelectorAll('.ligne, span')].map((x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect().width; }));
+    const lignesDe = (e) => { const cs = getComputedStyle(e); const h = e.getBoundingClientRect().height / G.hote.zoom - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth); return Math.round(h / parseFloat(cs.lineHeight)); };
+    LEGENDES.forEach((l, i) => { const w = largeur(legendeEls[i]); if (w > 880) out.push(`légende ${l.cle} : ${Math.round(w)} px > 880`); else out.push(`légende ${l.cle} : ${Math.round(w)} px`); });
+    { const w = largeur(accroche); out.push(`accroche : ${Math.round(w)} px${w > 952 ? ' > 952' : ' (une ligne)'}`); }
+    for (const [n, e] of [['phrase 1', plein1], ['phrase 2', plein2], ['promesse sous le logo', promesse], ['sens du mot', sens]]) { const w = largeur(e); out.push(`${n} : ${Math.round(w)} px${w > 952 ? ' > 952' : ''}`); }
+    { const r = document.createRange(); r.selectNodeContents(grec); const b = r.getBoundingClientRect(); out.push(`mot grec : ${Math.round(b.width)} × ${Math.round(b.height)} px ; police : ${document.fonts.check('700 64px "Alegreya Grec"', M.grec) ? 'Alegreya Grec chargée' : 'ABSENTE'}`); }
+    for (const ce of curseurEls) {
+      const [g, d] = [...ce.mots.children].map((x) => x.getBoundingClientRect());
+      out.push(`curseur ${ce.c.cle} : mots ${Math.round(g.width)} + ${Math.round(d.width)} px sur ${PISTE.x1 - PISTE.x0}, écart ${Math.round(d.left - g.right)} px ; flou x ${Math.round(ce.flou.getBoundingClientRect().left)}–${Math.round(ce.flou.getBoundingClientRect().right)}`);
+    }
     for (const [i, n] of ECRANS.entries()) {
       if (n.nom === 'verrou') continue;
       const c = calqueDe(i); C.remplir(c, n.nom);
@@ -519,17 +590,32 @@
       out.push(`${n.nom} : contenu jusqu'à ${Math.round(r.bottom)} ; zone jusqu'à ${Math.round(bas)} ; défilé de ${Math.round(corpsApp.scrollTop)} pt${r.bottom > bas - 16 ? ' : DÉBORDE' : ''}`);
       if (n.nom.includes('deviner')) {
         for (const [k, g] of [...c.querySelectorAll('.guess')].entries()) { const rg = g.getBoundingClientRect(); out.push(`  carte ${k + 1} : y ${Math.round(rg.top)}–${Math.round(rg.bottom)}`); }
-        const lignes = [...c.querySelectorAll('.guess .ans')].map((x) => Math.round(x.getBoundingClientRect().height / (parseFloat(getComputedStyle(x).lineHeight) * G.hote.zoom)));
-        out.push(`  lignes des réponses : ${lignes.join(', ')}`);
+        out.push(`  lignes des réponses : ${[...c.querySelectorAll('.guess .ans')].map(lignesDe).join(', ')}`);
+      }
+      if (n.nom.includes('raison')) {
+        const b = [...c.querySelectorAll('button')].find((x) => x.textContent.includes('Valider'));
+        const vue = hotes.getBoundingClientRect().bottom;
+        if (b) { const rb = b.getBoundingClientRect(); out.push(`  « Valider » : y ${Math.round(rb.top)}–${Math.round(rb.bottom)}${rb.bottom > vue ? ' : HORS DE VUE' : ''}`); }
+        for (const o of c.querySelectorAll('.opts .opt')) { const ro = o.getBoundingClientRect(); if (ro.bottom > bas) out.push(`  raison sous la barre du bas : « ${o.textContent.trim().slice(0, 30)} » y ${Math.round(ro.top)}–${Math.round(ro.bottom)}`); }
+        out.push(`  lignes des raisons : ${[...c.querySelectorAll('.opts .opt')].map(lignesDe).join(', ')}`);
+      }
+      if (n.nom.includes('attente')) {
+        const ph = c.querySelector('.box .p'); const rp = ph.getBoundingClientRect();
+        out.push(`  phrase du jour : ${lignesDe(ph)} ligne(s), y ${Math.round(rp.top)}–${Math.round(rp.bottom)} ; compte à rebours y ${Math.round(c.querySelector('.rebours').getBoundingClientRect().top)}`);
       }
     }
     { const r = notif.getBoundingClientRect(); out.push(`notification : hauteur ${Math.round(r.height)}`); }
-    { const t = calqueDe(0); C.remplir(t, ECRANS[0].nom); const e = t.querySelector('.ttl'); out.push(`titre de Répondre : ${Math.round(e.getBoundingClientRect().height / (parseFloat(getComputedStyle(e).lineHeight) * G.hote.zoom))} ligne(s)`); }
-    for (const sel of ['.croix']) { const c = calqueDe(7); C.remplir(c, ECRANS[7].nom); const r = c.querySelector(sel).getBoundingClientRect(); out.push(`croix : x ${Math.round(r.left)}–${Math.round(r.right)}, y ${Math.round(r.top)}–${Math.round(r.bottom)}`); }
+    { const c = calqueDe(0); C.remplir(c, ECRANS[0].nom); out.push(`titre de Répondre : ${lignesDe(c.querySelector('.ttl'))} ligne(s)`); }
+    { const c = calqueDe(I_REV); C.remplir(c, ECRANS[I_REV].nom); const r = c.querySelector('.croix').getBoundingClientRect(); out.push(`croix : x ${Math.round(r.left)}–${Math.round(r.right)}, y ${Math.round(r.top)}–${Math.round(r.bottom)}`); const ro = c.querySelector('.rond-interieur'); out.push(`rond : ${Math.round(ro.offsetHeight * G.hote.zoom)} px de haut`); }
     return out;
   };
 
   window.DUREE = DUREE;
-  window.prete = (async () => { await V.polices(); await V.images(); dessiner(0); })();
+  window.prete = (async () => {
+    await V.polices();
+    await document.fonts.load('700 64px "Alegreya Grec"', M.grec);
+    await V.images();
+    dessiner(0);
+  })();
   window.dessiner = dessiner;
 })();

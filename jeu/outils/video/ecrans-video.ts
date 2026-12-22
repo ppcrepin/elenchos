@@ -157,11 +157,11 @@ try {
     await page.getByRole('button', { name: RAISON_DE_TOI.texte }).click();
     await garder(page, '4-raison-choisie');
   });
-  // Juste après « Valider » : l'écran « En attendant 18h » et sa phrase du jour (2.5). L'horloge dit 8 h 10 à Paris,
-  // comme la barre d'état de la vidéo : la révélation est dans 9 h 50.
+  // Juste après « Valider » : l'écran « En attendant 18h » et sa phrase du jour (2.5). L'horloge dit 12 h 30 à Paris,
+  // comme la barre d'état de la vidéo sur Répondre : la révélation est dans 5 h 30 (le compte à rebours arrondit à la minute du dessus).
   for (const [nom, deja] of [['4b-attente', []], ['4c-attente-deja-joue', [{ cercle: FAMILLE.nom, visages: [MARIE, HUGO] }]]] as const) {
     const attente = base({ type: 'en_attendant', phraseDuJour: PHRASE_DE_TOI, compteARebours: 'revelation', dejaJoue: [...deja] }, { deviner: 'rien', repondre: 'fait', cercles: [] });
-    await scene({ aujourdhui: attente, horloge: '2026-12-16T07:09:40.000Z' }, 'clair', async (page) => {
+    await scene({ aujourdhui: attente, horloge: '2026-12-16T11:30:15.000Z' }, 'clair', async (page) => {
       await attendreEcran(page, 'en_attendant');
       await garder(page, nom);
     });
