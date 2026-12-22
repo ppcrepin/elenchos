@@ -1,6 +1,6 @@
 # Plan B : signer l'application à la main, sans Mac
 
-*Front-end, 21 décembre 2026 ; relu par Cohérence et le Vérificateur (OK avec corrections, appliquées). Complète `pas-a-pas-etape1.md`, sans le modifier : ses gestes « 1.11 bis » remplacent 1.11 et la partie 2 du guide ; les parties 3 à 5 ne changent pas. Écrans d'Apple, de GitHub et de Windows : ceux marqués ▲ sont décrits de mémoire ; les autres d'après les pages d'aide d'Apple et de GitHub relevées pour le guide (relevé de Front-end, 16 octobre 2026), car ce sont ceux de ses gestes 1.2, 1.3 et de sa partie 2.*
+*Front-end, 21 décembre 2026 ; relu par Cohérence et le Vérificateur (OK avec corrections, appliquées). Complète `pas-a-pas-etape1.md`, sans le modifier : ses gestes « 1.11 bis » remplacent 1.11 et la partie 2 du guide ; les parties 3 à 5 ne changent pas. Écrans d'Apple, de GitHub et de Windows : ceux marqués ▲ sont décrits de mémoire ; les autres d'après les pages d'aide d'Apple et de GitHub relevées pour le guide (relevé de Front-end, 16 octobre 2026), car ce sont ceux de ses gestes 1.2, 1.3 et de sa partie 2. Cohérence : les passes du 21 décembre après-midi au 22 décembre au matin sont nulles (D-071, `rapports/ecart-modeles-22-decembre.md`) ; relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), compatible avec réserves, corrections appliquées.*
 
 **Quand :** seulement quand l'équipe vous écrit « on passe au plan B ». Elle vous le propose si Apple n'a pas donné l'accès demandé en 1.9 (la clé de fabrication) au bout de 48 heures (délai choisi par l'équipe pour tenir le cap de D-075). Si Apple donne l'accès d'ici là, ne faites rien de cette page : vous faites 1.11 et la partie 2 du guide, comme prévu.
 
@@ -182,9 +182,9 @@ Dans la conversation, sans aucune valeur :
 L'équipe vous demande d'abord votre « allez-y » écrit du jour. Il vaut pour mettre la fabrication « à la main » sur `main` et `mise-en-ligne` (si 5.1 est fait, Scalingo réinstalle alors aussi le serveur), et pour son passage à blanc. L'envoi pour de bon demande un second « allez-y » (règle 3 du guide, D-075).
 - **Le passage à blanc** fabrique, vérifie, et fait examiner l'application par Apple, sans rien déposer : rien n'apparaît dans App Store Connect ni dans TestFlight ▲. Il éprouve aussi votre compte et le mot de passe pour app.
 - **Avant le passage à blanc**, les parties 3 et 4 du guide doivent être faites : la fabrication, même à blanc, attend l'adresse du serveur (partie 4). Si elles ne le sont pas, faites-les d'abord.
-- **Ensuite**, la suite est celle du guide : 5.1 s'il n'est pas fait, puis 5.2 et 5.3 quand Elenchos apparaît dans TestFlight (D-077, point 4, à ratifier).
+- **Ensuite**, la suite est celle du guide : 5.1 s'il n'est pas fait, puis 5.2 et 5.3 quand l'équipe vous écrit « Elenchos est dans TestFlight », avec la date de `PREMIER_JOUR` (D-077, point 4, à ratifier).
 
-Le plan B retarde 5.2 : avant 5.2, remettez `PREMIER_JOUR` comme le dit 3.7 du guide (D-077, point 4, à ratifier). Après 5.2, n'y touchez plus.
+Le plan B retarde 5.2 : n'écrivez que la date de ce message, ne la calculez pas seul. Après 5.2, n'y touchez plus.
 
 ### 1.11 bis.11 Plus tard : effacer ce qui traîne sur le PC (5 min, 0 €)
 **Quand :** après que l'équipe vous a écrit « premier passage réussi ». Pas avant : si un secret était mal collé, vous en auriez encore besoin.

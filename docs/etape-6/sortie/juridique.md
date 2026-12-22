@@ -4,6 +4,8 @@
 
 *Mis à jour le 22 décembre 2026 d'après l'avis de Juridique sur les proches dans TestFlight (`rapports/testflight-proches-juridique.md`, 1.1, option (c)) : la ligne TestFlight est retirée de 2.1 et n'est jamais posée dans l'application ; les testeurs sont informés par TestFlight lui-même (2.2, 2.4). Plus bas, dans « Décisions antérieures touchées », la mention de `testflight-juridique.md`, 1.6 (« une ligne conditionnelle ») se lit donc ainsi : aucun ajout sur TestFlight n'entre dans N6.*
 
+*Cohérence : les passes du 21 décembre après-midi au 22 décembre au matin sont nulles (D-071, `rapports/ecart-modeles-22-decembre.md`) ; relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), compatible avec réserves, corrections appliquées.*
+
 *Juridique n'est pas avocat. Ce document rend la publication aussi sûre et honnête que possible, sans frais. Il ne remplace pas la relecture d'avocat que D-044 prévoyait et que D-075 reporte.*
 
 ---
@@ -455,7 +457,7 @@ Six remarques pour qui colle ce texte.
   - longueurs du pseudo et du nom de cercle : 24 et 40 caractères (`config.ts`, `routes/cercles.ts`) ;
   - réponses chiffrées : P-02 ; aucune IA : D-043 ; « Tout effacer » : P-38.
 - **« A player creates a circle from the home screen »** ne vaut que si « Créer mon cercle » est branché le jour de l'envoi (travail en cours, `accueil.js`). Sinon, écrire : « It is invitation-only: a player joins through a link received from a member. »
-- **« (Google is also offered) »** ne reste que si GOOGLE_ID_CLIENT et GOOGLE_SECRET_CLIENT sont posés chez l'hébergeur ce jour-là.
+- **« (Google is also offered) »** ne se retire que si vous avez choisi, par QCM, de sortir avec Apple seul. Sans ce choix, l'envoi attend que Google soit réglé (D-075, point 1 ; `pas-a-pas-app-store.md`, 1.6).
 - **« Signaler un problème »** ne reste que si le lien de 2.3 (point 5) est construit. Sinon, écrire : « Abuse can be reported to {contact}, shown in the app under Moi › Réglages › Qui, durée, droits. »
 - **L'iPad** : la phrase de compatibilité suppose que le jeu a été essayé sur un vrai iPad avant l'envoi : connexion Apple, feuille de partage, mise en page.
 - **Le ▲ de l'étape 1** : « touch and hold the link and choose "Open in Elenchos" » est un geste d'iOS cité de mémoire. À essayer pendant l'enregistrement de la vidéo (fiche technique, partie 5, point 4) : s'il marche, retirer le ▲ ; sinon, retirer la phrase. Le ▲ ne part jamais chez Apple.
@@ -511,7 +513,7 @@ Hors classement, parce qu'ils ne sont pas juridiques au sens strict :
 - **D-057, point 5** : la phrase « version de test, tout peut être effacé à la fin » disparaît, comme D-075 le prévoit. « Aucun outil de mesure extérieur » reste vrai dans l'application. Les chiffres d'ensemble qu'Apple donne de l'App Store viennent d'Apple, pas d'un outil ajouté au jeu.
 - **D-045, point 1 : modifié de fait par D-077, point 7 (à ratifier).** Les 12 mois tiennent ; l'e-mail 30 jours avant tombe, parce qu'aucune adresse n'est gardée (P-30). Un autre moyen de prévenir est à trouver avant décembre 2027. L'effacement à 12 mois est à construire avant la première échéance (vers le 22 décembre 2027).
 - **D-027 et D-052, points 2 et 3 : arbitrage de l'équipe (D-077, point 5), à ratifier par vous, à revoir à la relecture d'avocat.** D-027 et D-052 (point 2) laissaient l'avocat dire s'il faut un accord séparé, ou un réglage « Ne pas compter mes réponses », pour les totaux tirés des réponses. Faute d'avocat (D-075), l'équipe retient provisoirement l'accord unique de la carte, sans réglage de refus. Ce choix s'applique à la part de « aucune » et aux trois comptes de mi-bêta. N6 dit aussi que ces totaux pourront être montrés aux assistants d'IA, en totaux seulement, comme D-052 (point 3) le permet par un rapport du porteur.
-- **D-042, point 1** : le « probablement, à confirmer par l'avocat » devient un engagement ferme. Si le jeu passe à une association ou une société, les joueurs sont prévenus avant, et leur accord est redemandé.
+- **D-042, point 1** : le « probablement, à confirmer par l'avocat » devient un engagement ferme. Si le jeu passe à une association ou une société, les joueurs sont prévenus avant, et leur accord est redemandé. Consigné au journal : D-079, point 2, à ratifier.
 - **D-074, point 5 (les quatre garde-fous, arbitrages de l'équipe à ratifier)** : le garde-fou 1 est étendu, le 2 est étendu à la page de l'App Store, le premier élément du 4 est remplacé par D-076, point 2 (décidé), et trois points sont ajoutés (partie 6).
 
 **Appliquées ou reprises**

@@ -1,6 +1,6 @@
 # La fiche App Store d'Elenchos : la part technique
 
-*21 décembre 2026. Front-end. Application de D-075 (l'App Store dans la semaine). Relu le 21 décembre 2026 par Cohérence (`docs/etape-6/rapports/sortie-coherence-finale.md`, compatible avec réserves) et par le Vérificateur (`sortie-verification-finale.md`, OK avec corrections) ; corrections appliquées le même soir, sans seconde relecture. La ligne des captures (partie 4), et la partie 2 de la fiche des textes, ont été modifiées ensuite par Front-end (`docs/etape-6/rapports/captures-legendes.md`), puis relues le 22 décembre 2026 par Cohérence (`google-captures-coherence.md`, compatible avec réserves) et par le Vérificateur (`google-captures-verification.md` : captures 1 à 3 à reprendre ; capture 4, légendes et mise en page OK). Le pari de la capture 3 est corrigé ; les captures 1 à 3 restent à refaire avant l'envoi (partie 4).*
+*21 décembre 2026. Front-end. Application de D-075 (l'App Store dans la semaine). Relu le 21 décembre 2026 par Cohérence (`docs/etape-6/rapports/sortie-coherence-finale.md`, compatible avec réserves) et par le Vérificateur (`sortie-verification-finale.md`, OK avec corrections) ; corrections appliquées le même soir, sans seconde relecture. La ligne des captures (partie 4), et la partie 2 de la fiche des textes, ont été modifiées ensuite par Front-end (`docs/etape-6/rapports/captures-legendes.md`), puis relues le 22 décembre 2026 par Cohérence (`google-captures-coherence.md`, compatible avec réserves) et par le Vérificateur (`google-captures-verification.md` : captures 1 à 3 à reprendre ; capture 4, légendes et mise en page OK). Le pari de la capture 3 est corrigé ; les captures 1 à 3 restent à refaire avant l'envoi (partie 4). Cohérence : les passes du 21 décembre après-midi au 22 décembre au matin sont nulles (D-071, `rapports/ecart-modeles-22-decembre.md`) ; relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), compatible avec réserves, corrections appliquées.*
 
 **Ce que c'est.** La liste de tous les champs que vous remplirez dans App Store Connect pour la première version, dans l'ordre des pages d'Apple. Pour chaque champ, une des trois réponses :
 - **une valeur**, quand elle est technique : à taper telle quelle ;
@@ -23,7 +23,7 @@
 | **SKU** | `elenchos-1` | Posé en 1.8. Jamais montré. |
 | **Identifiant Apple** (« Apple ID », une suite de chiffres) | **à lire, pas à taper** | Il donne l'adresse de la fiche : `https://apps.apple.com/app/id<ce numéro>`. **Envoyez-le à l'équipe** : la page d'invitation en a besoin pour envoyer vers l'App Store (rapport `sortie-iphone.md`, partie A3). |
 | **Langue principale** | French (France) | Posé en 1.8. |
-| **Catégorie** | **Games**, sous-catégories **Trivia** et **Board** (choix de l'équipe) | Une seule proposition, celle du Vérificateur : « Family » va mal avec la note 16+. Choisir « Games » n'oblige à rien d'autre (pas de Game Center). |
+| **Catégorie** | **Games**, sous-catégories **Trivia** et **Board** (choix de l'équipe, à ratifier : D-079, point 1) | Une seule proposition, celle du Vérificateur : « Family » va mal avec la note 16+. Choisir « Games » n'oblige à rien d'autre (pas de Game Center). |
 | **Droits sur le contenu** (« Content Rights ») | Juridique, partie 4.5 | Réponse attendue : « Yes », puis « I have the necessary rights ». |
 | **Classement par âge** (« Age Rating ») | Juridique, partie 4.2 : **16+** | 16+ (D-076, point 1). |
 | **Contrat de licence** (« License Agreement ») | Juridique | Par défaut, le contrat standard d'Apple. |
@@ -99,8 +99,8 @@ L'iPad, lui, reste coché d'office : une application pour iPhone s'installe auss
 |---|---|---|
 | **Connexion obligatoire** (« Sign-in required ») | **décocher** | Il n'existe pas de compte de démonstration à donner : le relecteur crée le sien avec « Se connecter avec Apple », après le lien de relecture. Les notes l'expliquent. Juridique (partie 5) dit la même chose, de mémoire. |
 | **Contact** (prénom, nom, téléphone, e-mail) | Vous | Vu d'Apple seul. |
-| **Notes** | Juridique, partie 5 | Le lien `{REVIEW_LINK}` est fabriqué chez l'hébergeur par `node outils/lien-relecture.ts`. Il s'affiche une seule fois, est valable 30 jours et sert plusieurs fois. Back-end donne la commande exacte chez Scalingo (guide, parties 3 à 6). La phrase de Juridique sur l'iPad reste. Elle suppose un essai sur un vrai iPad avant l'envoi (Juridique, partie 5). |
-| **Pièce jointe** | **la vidéo** du parcours du relecteur | Faite par vous (partie 5, point 4). Elle montre au relecteur le parcours entier, révélation comprise (règle 2.1). |
+| **Notes** | Juridique, partie 5 | Le lien `{REVIEW_LINK}` est fabriqué chez l'hébergeur par `node outils/lien-relecture.ts`. Il s'affiche une seule fois, est valable 30 jours et sert plusieurs fois. Back-end donne la commande exacte chez Scalingo (`pas-a-pas-app-store.md`, partie 2). La phrase de Juridique sur l'iPad reste. Elle suppose un essai sur un vrai iPad avant l'envoi (Juridique, partie 5). |
+| **Pièce jointe** | **les deux vidéos** (le parcours, puis la révélation) | Faites par vous (partie 5, point 4). Elles montrent au relecteur le parcours entier, révélation comprise (règle 2.1). |
 
 ---
 
@@ -111,7 +111,7 @@ Apple relit l'application **branchée sur le vrai serveur**. S'il ne répond pas
 1. Le serveur est en ligne, à l'adresse écrite dans `jeu/ios/adresse-serveur.txt` au moment de la fabrication.
 2. `https://<adresse>/confidentialite` s'ouvre, avec le texte public de Juridique.
 3. Un lien d'invitation, touché depuis Notes sur un iPhone qui a l'application, ouvre bien l'application. Cela prouve que le fichier d'association `/.well-known/apple-app-site-association` est servi.
-4. Le lien de relecture est fabriqué et collé dans les notes. Après vos deux révélations : Moi › Réglages › Tout effacer. Lancez l'enregistrement de l'écran, touchez le lien de relecture depuis Notes, et jouez tout le parcours : la carte, les trois textes, le compte avec Apple, Deviner, Répondre. Après 18h, enregistrez la révélation. Puis « Tout effacer » de nouveau, et recréez votre cercle. La vidéo se joint aux notes.
+4. Le lien de relecture est fabriqué et collé dans les notes. Après vos deux révélations : Moi › Réglages › Tout effacer. Lancez l'enregistrement de l'écran, touchez le lien de relecture depuis Notes, et jouez tout le parcours : la carte, les trois textes, le compte avec Apple, Deviner, Répondre. Après 18h, enregistrez la révélation. Puis « Tout effacer » de nouveau, et recréez votre cercle. Les deux vidéos (le parcours, puis la révélation) se joignent aux notes.
    - Pourquoi effacer d'abord : le lien de relecture ne s'ouvre pas sur un compte qui existe déjà ; il répondrait « Ce lien ne marche pas ».
    - Ce passage vérifie aussi « Tout effacer » contre le vrai Apple (règle 5.1.1 (v)). Il vous coûte votre premier cercle, encore vide.
    - Si vous avez un iPad sous la main, refaites-y le même parcours une fois.
