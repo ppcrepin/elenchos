@@ -1,0 +1,6 @@
+- 753740 : hésitation entre T (garder le thermique = statu quo) et P (précaution climatique contre pari technologique) ; S (liberté de choisir sa voiture) possible aussi. Retenu T, car le cœur du titre est d'avancer ou non un changement ; en P, le sens « favorable » serait ambigu (précaution climatique côté article, précaution industrielle côté suppression).
+- 2D475B : EP retenu (l'État prend des terrains privés) ; L possible en second plan (urgence décidée par l'État pour un territoire).
+- 9A4CA8 : précaution (méfiance envers les risques de l'électrique) ; peut aussi se lire comme une raison pratique (pénurie de métaux), donc « aucun ».
+- 50B5EC : « aucun » (le foncier est déjà réglé, l'expropriation est inutile) ; on pourrait y voir la décision locale (département, mairies), valeur absente de la tension affichée.
+- 572CD0 : « aucun » (assurance pratique sur le paiement) ; on pourrait aussi y voir une raison qui sert le privé, puisqu'elle répond à l'inquiétude des propriétaires tout en défendant l'article.
+- 3D0561 : État retenu (l'intérêt général et les services publics passent avant la propriété) ; c'est plutôt de l'intérêt collectif que de l'État au sens strict.

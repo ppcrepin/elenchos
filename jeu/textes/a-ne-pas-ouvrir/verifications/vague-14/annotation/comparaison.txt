@@ -1,0 +1,3 @@
+10 éléments comparés ; 2 écarts
+- texte T40 : tension T au lieu de P
+- T39 r4 : valeur aucun au lieu de 1
