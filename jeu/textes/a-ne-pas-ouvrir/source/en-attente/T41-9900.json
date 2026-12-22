@@ -1,0 +1,125 @@
+{
+ "id": "T41",
+ "role": "jour",
+ "rang": 21,
+ "titre": "Débloquer jusqu'à 5 000 euros d'épargne salariale",
+ "lignes": [
+  "L'épargne salariale vient de primes de l'entreprise, bloquées en principe cinq ans.",
+  "Pendant un an, on pourrait en retirer une fois jusqu'à 5 000 euros, pour tout achat.",
+  "Ces sommes resteraient exonérées d'impôt sur le revenu et de cotisations sociales."
+ ],
+ "tension": "SR",
+ "sens": 1,
+ "commission": "commission des affaires sociales",
+ "auteur": {
+  "type": "depute",
+  "nom": "Sylvie Bonnet",
+  "feminin": true,
+  "groupe": "Droite Républicaine",
+  "depot": "2026-11-12"
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-11-16",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 9900
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/9900",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "C'est leur argent : le récupérer ne coûte pas un euro de dépense publique, ni un impôt nouveau.",
+   "depute": {
+    "nom": "Christophe Mongardien",
+    "feminin": false,
+    "groupe": "Ensemble pour la République",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+    "date": "2026-11-16",
+    "extrait": "des millions de salariés ont de l'argent qui leur appartient sur un plan d'épargne, mais qui reste bloqué. Ce texte leur permet, pendant un an, de récupérer jusqu'à 5 000 euros pour financer un achat ou un projet – sans un euro supplémentaire de dépense publique, sans impôt nouveau et avec des garde-fous pour la trésorerie des entreprises."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Les Français manquent de pouvoir d'achat : ils pourront acheter une voiture ou partir en vacances.",
+   "depute": {
+    "nom": "Alexandre Dufosset",
+    "feminin": false,
+    "groupe": "Rassemblement National",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+    "date": "2026-11-16",
+    "extrait": "Ce texte a été rétabli dans sa version initiale : nous avons réintroduit les dispositions permettant aux salariés de retirer jusqu'à 5 000 euros de leur plan d'épargne entreprise, que la gauche avait supprimées la semaine dernière en commission. Cela permettra aux Français, qui souffrent aujourd'hui d'un manque de pouvoir d'achat, de retirer cet argent pour acheter un véhicule, partir en vacances ou acheter des choses de la vie quotidienne."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Cette épargne échappe aux cotisations : elle ne verse rien au pot commun qui paie les soins de tous.",
+   "depute": {
+    "nom": "Yannick Monnet",
+    "feminin": false,
+    "groupe": "Gauche Démocrate et Républicaine",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+    "date": "2026-11-16",
+    "extrait": "Si vous refusez de soumettre ces revenus à cotisations, cela signifie que vous refusez que l'ensemble des salaires contribue au pot commun de la solidarité. C'est un véritable problème et, je le répète, ce sont deux choix de société qui s'affrontent dans cet hémicycle. De notre côté, nous estimons que, puisque vous considérez l'épargne salariale comme un salaire, elle doit être soumise à cotisations afin que les salariés aient le droit de se soigner dans ce pays."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Déjà tenté en 2004, 2008, 2013 et 2022 : cela ne crée aucun pouvoir d'achat, on dépense juste plus tôt.",
+   "depute": {
+    "nom": "Eva Sas",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+    "date": "2026-11-16",
+    "extrait": "Des dispositifs similaires de déblocage de l'épargne salariale ont déjà été appliqués en 2004, 2008, 2013 et 2022, sans succès. La dernière réforme n'a permis de débloquer que 1,3 milliard d'euros, cela pour une raison simple : il existe déjà quatorze cas de déblocage anticipé, notamment pour financer l'achat d'un véhicule propre ou des travaux de rénovation. Le déblocage exceptionnel n'a jamais augmenté le pouvoir d'achat. Il ne fait que modifier le calendrier d'utilisation d'une épargne existante."
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Jour 21 (dix-neuvième agent Contenu, 22 décembre 2026), à la place de T08 (sortie, D-081). D-081 point 3 : les jours 21, 23 et 26 vont d'abord à « solidarité ou responsabilité » de sens 1 (ses trois textes du lot sont de sens 0). Tension permise au jour 21 (voisins : T29, « État ou privé », et T33, « précaution ou innovation »). Quatrième texte « solidarité ou responsabilité » du lot, avec T42 cinquième (C24 : borne haute 5 sur 28). Forme (C21, contenu-16-scripts/fenetres.py) : amendement adopté, permis ; titre « Débloquer » : deux occurrences avec T42, sous le seuil de 3. Liste courte : verifications/a-traiter.md, section « Jour 23 : candidats, dix-neuvième agent ».",
+  "Objet": "Amendement n° 1 (rect.) de Sylvie Bonnet (Droite Républicaine), rapporteure, de rétablissement de l'article premier (supprimé par la commission) de la proposition de loi visant au renforcement de l'attractivité de l'épargne salariale et à la mise en œuvre d'une procédure de déblocage exceptionnelle (texte de la commission n° 3468), première lecture ; déposé le 12 novembre 2026 ; adopté le 16 novembre 2026 (scrutin 9900 : 66 pour, 23 contre). Compte rendu CRSANR5L17S2027O1N062. Le sous-amendement n° 24 de Valérie Létard (scrutin 9897), adopté juste avant, enrichit seulement le rapport d'évaluation (VIII) ; il ne change pas les lignes.",
+  "Lignes": "Amendement n° 1 (rect.), dispositif (open data, archive des amendements du 20 décembre 2026, AMANR5L17PO838901BTC3468P0D1N000001) : I, droits de participation et sommes d'intéressement affectés avant le 1er janvier 2026 à un plan d'épargne salariale, « négociables ou exigibles […] avant l'expiration des délais » (L. 3323-5, L. 3324-10, L. 3332-25 du code du travail : cinq ans en principe) « pour financer l'achat d'un ou de plusieurs biens ou la fourniture d'une ou de plusieurs prestations de services » ; II, « jusqu'à l'expiration d'un délai d'un an à compter de la promulgation », « en une seule fois » ; III, « un plafond global de 5 000 €, net de prélèvements sociaux » ; IV, les sommes « bénéficient des déductions et des exonérations prévues aux articles L. 3312-4, L. 3315-2, L. 3325-1 et L. 3325-2 du code du travail » (ni salaire pour les cotisations, ni impôt sur le revenu). Non dits, faute de place : les fonds solidaires et l'épargne retraite exclus (V) ; l'accord d'entreprise requis pour les titres de l'entreprise (I bis) ; la CSG et la CRDS restent dues (« net de prélèvements sociaux »). Ligne 3 : le fait sur lequel les deux côtés s'opposent (r3 : les cotisations ; r1 : aucun impôt nouveau).",
+  "Titre": "« Débloquer » ; 49 signes. Le montant voté est 5 000 euros (la CMP l'a porté à 7 500 euros, note « Suite »).",
+  "Tension": "Solidarité collective ou responsabilité individuelle, sens 1 : être favorable, c'est que chacun puise dans sa propre épargne, sans dépense collective (pôle 1) ; défavorable, que ces primes cotisent au pot commun de la sécurité sociale (pôle 0, Yannick Monnet, 4227920 ; Hadrien Clouet, 4227909 ; Gabrielle Cathala, 4227923). **Fiche fragile** : lectures concurrentes « sécurité ou liberté » (« une mesure de liberté », rapporteure, 4227676 ; « disposer plus librement de leur épargne », Christophe Mongardien, 4227715) et « égalité ou mérite » (« le fruit de leur travail », rapporteure, 4227678 ; « un quart des salariés […] surtout aux cadres », Yannick Monnet, 4227980). Même loi que T19 (10429), retirée le 21 décembre 2026 : ses lignes 2 et 3 portaient les mesures de T41 et de T42. Raison du retrait (note « Retrait » de T19) : quatre lectures à l'aveugle dispersées (« égalité ou mérite », deux fois « solidarité ou responsabilité », puis « sécurité ou liberté », liberté d'user de son épargne) ; la règle fixée d'avance faisait sortir la fiche si la quatrième lecture n'était pas « égalité ou mérite ». Cette raison vaut en partie ici : le côté favorable du débat parle lui-même de « liberté » (rapporteure, paragraphe 4227676 : « une mesure de liberté » ; Gérault Verny, 4227858). La tension voulue ici, « solidarité ou responsabilité », est celle de deux des quatre lectures de T19. Règle posée d'avance : si la lecture à l'aveugle du paquet A ne lit pas « solidarité ou responsabilité » pour ce texte, il n'entre pas (pas de réécriture suivie d'une nouvelle lecture).",
+  "Suite": "Sort final relu le 22 décembre 2026 (D-073 point 7) dans le texte élaboré par la commission mixte paritaire (n° 3599, open data PIONANR5L17BTC3599, téléchargé le 22 décembre 2026), adopté par l'Assemblée le 15 décembre 2026 (scrutin 10429 : 325 pour, 159 contre) : l'article premier y est gardé, plafond porté à 7 500 euros nets (III) et date d'affectation reportée au 1er janvier 2027 (I) ; les exonérations (IV) restent. Le sort tient : « Texte adopté. », la mesure votée a continué sa route ; le montant voté était 5 000 euros. Le vote du Sénat sur ce texte n'est pas dans la copie du dossier (téléchargée le 20 décembre 2026) : « navette » reste juste au jour du vote.",
+  "Auteur": "Sylvie Bonnet, première signataire de l'amendement n° 1 (rect.), déposé le 12 novembre 2026 (archive des amendements : groupe au dépôt PO845425, Droite Républicaine).",
+  "Dossier": "Dossier DLR5L17N53699 (proposition de loi d'Olivier Rietmann et Mathieu Darnaud, sénateurs, adoptée par le Sénat le 7 avril 2026, transmise à l'Assemblée, n° 2625). Deux textes au lot, T41 et T42 : le plafond de D-073, point 6. T19 (10429, texte entier, CMP), retirée (source/retirees/T19-10429.json), n'est plus au lot.",
+  "Groupes": "Ensemble pour la République, Rassemblement National, Gauche Démocrate et Républicaine, Écologiste et Social. Votes personnels au scrutin 9900 (index du relevé) : Christophe Mongardien pour, Alexandre Dufosset pour, Yannick Monnet contre, Eva Sas contre. Écartés : Ian Boucard (Droite Républicaine, non votant au scrutin ; même groupe que l'auteure) ; la France insoumise (12 raisons au lot, le plus haut ; Hadrien Clouet et Gabrielle Cathala portent le même argument que r3) ; Louise Morel (Les Démocrates, r4 de T42).",
+  "r1": "Christophe Mongardien (Ensemble pour la République), paragraphe 4227715, explication contre la motion de rejet préalable, qui porte sur l'article premier (« récupérer jusqu'à 5 000 euros »). Attendue « responsabilité individuelle » (pôle 1) : chacun reprend l'argent qui lui appartient, sans dépense publique. Règle proposée : question 1, passe (la mesure de l'article premier) ; question 2, passe (pour au scrutin 9900). **Doute pour l'annotation** : un lecteur peut lire « aucune des deux » (le coût nul) ; si r1 est lue ainsi, le côté favorable n'a plus d'attendue et C13 échoue : le texte n'entre pas. « C'est leur argent » rend « de l'argent qui leur appartient ».",
+  "r2": "Alexandre Dufosset (Rassemblement National), paragraphe 4228021, explication de vote sur l'ensemble, juste après le rétablissement de l'article premier. Pôle « aucun » : le pouvoir d'achat, une raison pratique. Règle proposée : question 1, passe (« retirer jusqu'à 5 000 euros », dans l'extrait) ; question 2, passe (pour au scrutin 9900). « Une voiture » rend « un véhicule ».",
+  "r3": "Yannick Monnet (Gauche Démocrate et Républicaine), paragraphe 4227920, sur les sous-amendements à l'amendement n° 1 (rect.). Attendue « solidarité collective » (pôle 0). Règle proposée : question 1, passe (soumettre ces sommes à cotisations : le IV de l'article voté) ; question 2, passe (contre au scrutin 9900 ; « nous sommes contre ce texte », 4228706). « Les soins de tous » rend « le pot commun de la solidarité » et « afin que les salariés aient le droit de se soigner ».",
+  "r4": "Eva Sas (Écologiste et Social), paragraphe 4227761, discussion générale. Pôle « aucun » : l'effet sur le pouvoir d'achat, une raison pratique. Règle proposée : question 1, passe (« le déblocage exceptionnel », la mesure de l'article premier) ; question 2, passe (contre au scrutin 9900 ; « Abandonnons les leurres, comme le déblocage de l'épargne salariale », même paragraphe). « On dépense juste plus tôt » rend « Il ne fait que modifier le calendrier d'utilisation d'une épargne existante ».",
+  "Âge": "Vote du 16 novembre 2026 : servi le 10 janvier 2027 (P = 21) ou le 11 (P = 22), moins de deux mois (C27 ne joue pas).",
+  "Place": "Écrite pour le jour 21 (dix-neuvième agent Contenu, 22 décembre 2026), en attente (source/en-attente/).",
+  "Recoupement": "Recoupement n° 13 (verifications/recoupement/resultat-13-2026-12-22.md) : libre, au regard des essais et du lot.",
+  "Attente": "À faire avant l'entrée : lecture à l'aveugle (paquet A : verifications/reprise-modele-22-decembre/annotation-5/, clé cle.json ; paquet B : les raisons), relevé des votes (releve-5/cle-votes.json), fidélité (verifications/reprise-modele-22-decembre/fidelite/a-verifier-4.md). Clés à l'entrée : C16 pour r3 (« Yannick », nom en Y), à reprendre de l'outil sur la fiche finale (l'empreinte change à chaque retouche)."
+ }
+}

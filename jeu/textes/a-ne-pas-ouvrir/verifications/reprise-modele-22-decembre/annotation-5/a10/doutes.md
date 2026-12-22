@@ -1,0 +1,2 @@
+C3F1BD : hésitation avec S (la liberté de disposer de son argent contre la sécurité d'une épargne bloquée) ; retenu SR, côté responsabilité individuelle, parce que chacun déciderait seul de l'usage d'une somme exonérée de cotisations.
+868465 : hésitation sur le sens plus que sur la tension : SR retenu, côté responsabilité individuelle (on puise dans sa propre épargne), mais on peut y lire un soutien aux familles, donc la solidarité ; autre tension envisagée : T (changement d'une règle ancienne) et S (liberté).

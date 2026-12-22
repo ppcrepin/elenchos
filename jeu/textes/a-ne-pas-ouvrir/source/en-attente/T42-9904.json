@@ -1,0 +1,125 @@
+{
+ "id": "T42",
+ "role": "jour",
+ "rang": 23,
+ "titre": "Débloquer l'épargne salariale dès le premier enfant",
+ "lignes": [
+  "Une naissance ne permet de débloquer son épargne salariale qu'au troisième enfant.",
+  "Ce serait possible dès le premier, et si un enfant à charge est gravement malade.",
+  "Cette épargne vient de primes de l'entreprise, exonérées de cotisations sociales."
+ ],
+ "tension": "SR",
+ "sens": 1,
+ "commission": "commission des affaires sociales",
+ "auteur": {
+  "type": "depute",
+  "nom": "Sylvie Bonnet",
+  "feminin": true,
+  "groupe": "Droite Républicaine",
+  "depot": "2026-11-12"
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-11-16",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 9904
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/9904",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Cela ne remplace aucune aide : les familles pourraient en plus puiser dans leur propre épargne.",
+   "depute": {
+    "nom": "Sylvie Bonnet",
+    "feminin": true,
+    "groupe": "Droite Républicaine",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+    "date": "2026-11-16",
+    "extrait": "Cette dernière faculté ne se substituerait en rien à la solidarité nationale, mais s'ajouterait aux prestations existantes, notamment l'allocation journalière de présence parentale (AJPP), en permettant aux familles de mobiliser leur propre épargne face à des dépenses imprévues."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Pouvoir s'en servir à la naissance d'un enfant rend cette épargne plus attractive pour les salariés.",
+   "depute": {
+    "nom": "Gérault Verny",
+    "feminin": false,
+    "groupe": "Union des droites pour la République",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+    "date": "2026-11-16",
+    "extrait": "Cette proposition de loi représente bien plus qu'un coup de pouce ponctuel à la consommation, elle renforce la confiance. En effet, on accepte plus facilement d'épargner lorsqu'on sait que cet effort pourra servir le jour où l'on en aura besoin. Rendre l'épargne accessible lors d'une naissance, d'une adoption, de la maladie grave d'un enfant, c'est la rendre plus attractive."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Avec des cotisations, on n'a pas à vider son épargne quand son enfant tombe gravement malade.",
+   "depute": {
+    "nom": "Yannick Monnet",
+    "feminin": false,
+    "groupe": "Gauche Démocrate et Républicaine",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+    "date": "2026-11-16",
+    "extrait": "En fait, voilà les deux sociétés un peu différentes que j'évoquais. Dans la société que nous défendons, les salariés n'ont pas besoin de taper dans leur épargne pour faire face à la maladie grave de leur enfant, parce qu'ils cotisent. Dans votre société, où il n'y a pas de cotisations, que se passe-t-il ? La personne tape dans son épargne quand elle a un enfant gravement malade. Ce sont là nos deux points de vue, nos deux visions de la société. Et c'est pour cela que nous sommes contre ce texte."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "C'est au décret d'en décider : certains cas seraient dans la loi, d'autres non, la loi serait mal écrite.",
+   "depute": {
+    "nom": "Louise Morel",
+    "feminin": true,
+    "groupe": "Les Démocrates",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+    "date": "2026-11-16",
+    "extrait": "Sur de nombreux textes, nous confondons le domaine législatif et le domaine réglementaire. C'est le cas pour le déblocage de l'épargne salariale lors de l'arrivée d'un enfant. Le groupe Les Démocrates est favorable à cette disposition, mais nous aurions préféré qu'elle relève du domaine réglementaire. La loi sera mal écrite : certains cas de déblocage auront une valeur législative et seront à la main du Parlement, d'autres auront une valeur réglementaire et seront à la main du gouvernement. Nous pensons que ce n'est pas sérieux"
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Jour 23 (dix-neuvième agent Contenu, 22 décembre 2026), à la place de T30 (sortie). D-081 point 3 : « solidarité ou responsabilité » de sens 1 d'abord. Tension permise au jour 23 (voisins : T33, « précaution ou innovation », et T34, « décision locale ou décision nationale »). Cinquième texte « solidarité ou responsabilité » du lot avec T41 (C24 : borne haute 5 sur 28). Forme (C21) : amendement adopté, permis.",
+  "Objet": "Amendement n° 3 de Sylvie Bonnet (Droite Républicaine), rapporteure, de rétablissement de l'article 2 bis (supprimé par la commission) de la même proposition de loi (texte de la commission n° 3468), première lecture ; déposé le 12 novembre 2026 ; adopté le 16 novembre 2026 (scrutin 9904 : 60 pour, 38 contre, 2 abstentions). Compte rendu CRSANR5L17S2027O1N062. L'amendement n° 12, en discussion commune, tombe.",
+  "Lignes": "Amendement n° 3, dispositif (AMANR5L17PO838901BTC3468P0D1N000003) : article L. 3324-10 du code du travail, les droits « peuvent être exceptionnellement liquidés ou transférés avant l'expiration de ces délais, en cas de naissance ou d'adoption d'un enfant, en cas d'affection grave, de handicap ou de survenance d'un accident d'une particulière gravité chez l'enfant à la charge du salarié » ; II, pour les naissances et adoptions survenues après la promulgation. Ligne 1 : la règle en place, « ne permet aujourd'hui de débloquer l'épargne salariale que si cet enfant est au moins le troisième : il s'agit d'une règle datant de 1987 » (rapporteure, 4228458). Ligne 2 : « gravement malade » rend « affection grave » ; le handicap et l'accident grave ne sont pas dits, faute de place. Ligne 3 : participation et intéressement ne sont pas des salaires pour les cotisations (L. 3312-4, L. 3325-1) ; la CSG et la CRDS restent dues ; « exonérées de cotisations sociales » est exact. Elle dit le fait sur lequel r1 et r3 s'opposent.",
+  "Titre": "« Débloquer » ; 51 signes.",
+  "Tension": "Solidarité collective ou responsabilité individuelle, sens 1 : être favorable, c'est que la famille puise dans sa propre épargne face aux dépenses d'un enfant, en plus des aides (pôle 1, rapporteure : « mobiliser leur propre épargne », « ne se substituerait en rien à la solidarité nationale ») ; défavorable, que ce soit aux cotisations d'y pourvoir (pôle 0, Yannick Monnet : « parce qu'ils cotisent »). Les deux côtés le disent dans le passage du vote. Lecture concurrente : « sécurité ou liberté » (Gérault Verny, 4227858 : « une liberté supplémentaire donnée aux salariés »). Même loi que T19 (10429), retirée le 21 décembre 2026 : ses lignes 2 et 3 portaient les mesures de T41 et de T42. Raison du retrait (note « Retrait » de T19) : quatre lectures à l'aveugle dispersées (« égalité ou mérite », deux fois « solidarité ou responsabilité », puis « sécurité ou liberté », liberté d'user de son épargne) ; la règle fixée d'avance faisait sortir la fiche si la quatrième lecture n'était pas « égalité ou mérite ». Cette raison vaut en partie ici : le côté favorable du débat parle lui-même de « liberté » (rapporteure, paragraphe 4227676 : « une mesure de liberté » ; Gérault Verny, 4227858). La tension voulue ici, « solidarité ou responsabilité », est celle de deux des quatre lectures de T19. Règle posée d'avance : si la lecture à l'aveugle du paquet A ne lit pas « solidarité ou responsabilité » pour ce texte, il n'entre pas (pas de réécriture suivie d'une nouvelle lecture).",
+  "Suite": "Sort final relu le 22 décembre 2026 (D-073 point 7) dans le texte élaboré par la commission mixte paritaire (n° 3599, open data PIONANR5L17BTC3599, téléchargé le 22 décembre 2026), adopté par l'Assemblée le 15 décembre 2026 (scrutin 10429 : 325 pour, 159 contre) : l'article 2 bis y est gardé (naissance ou adoption d'un enfant, dès le premier ; maladie, handicap ou accident d'une particulière gravité d'un enfant à charge ; II inchangé). Le sort tient.",
+  "Auteur": "Sylvie Bonnet, première signataire de l'amendement n° 3, déposé le 12 novembre 2026 (archive des amendements : groupe au dépôt PO845425, Droite Républicaine).",
+  "Dossier": "Dossier DLR5L17N53699 (proposition de loi d'Olivier Rietmann et Mathieu Darnaud, sénateurs, adoptée par le Sénat le 7 avril 2026, transmise à l'Assemblée, n° 2625). Deux textes au lot, T41 et T42 : le plafond de D-073, point 6. T19 (10429, texte entier, CMP), retirée (source/retirees/T19-10429.json), n'est plus au lot.",
+  "Groupes": "Droite Républicaine, Union des droites pour la République, Gauche Démocrate et Républicaine, Les Démocrates. Votes personnels au scrutin 9904 : Sylvie Bonnet pour, Gérault Verny pour, Yannick Monnet contre, Louise Morel contre. Écartés : Hadrien Clouet (il parle du smic dans le passage du vote : question 1 échoue) ; Romain Eskenazi (Socialistes et apparentés, 4228041 : son argument est celui de r3). Sylvie Bonnet atteint 3 raisons au lot (T03, T26, T42), le plafond de D-073 point 8 ; Yannick Monnet 3 (T25, T41, T42), jamais deux jours de suite.",
+  "r1": "Sylvie Bonnet (Droite Républicaine), rapporteure et auteure, paragraphe 4228458, présentation de l'amendement. Attendue « responsabilité individuelle » (pôle 1). Règle proposée : question 1, passe (« cette dernière faculté » : le déblocage pour un enfant gravement malade, dans l'article voté) ; question 2, passe (pour au scrutin 9904). « Cela ne remplace aucune aide » rend « ne se substituerait en rien à la solidarité nationale, mais s'ajouterait aux prestations existantes ».",
+  "r2": "Gérault Verny (Union des droites pour la République), paragraphe 4227858, discussion générale : il nomme la mesure (« ajoute de nouveaux cas – liés aux enfants – »). Pôle « aucun » : rendre le produit d'épargne attractif, une raison pratique. Règle proposée : question 1, passe ; question 2, passe (pour au scrutin 9904 ; « Nous voterons donc en faveur des amendements de Mme la rapporteure », même paragraphe). **Doute pour l'annotation** : « on accepte plus facilement d'épargner lorsqu'on sait que cet effort pourra servir » peut se lire « responsabilité individuelle » (la prévoyance) ; lue ainsi, le côté favorable a deux attendues et le côté défavorable une inattendue (r4) : C13 échoue, et r2 serait à remplacer.",
+  "r3": "Yannick Monnet (Gauche Démocrate et Républicaine), paragraphe 4228706, juste avant le vote. Attendue « solidarité collective » (pôle 0). Règle proposée : question 1, passe (la maladie grave d'un enfant, cas de l'article voté) ; question 2, passe (contre au scrutin 9904 ; « c'est pour cela que nous sommes contre », dans l'extrait).",
+  "r4": "Louise Morel (Les Démocrates), paragraphe 4227997, explication de vote sur l'ensemble. Pôle « aucun » : le partage entre la loi et le décret, une raison pratique. Règle proposée : question 1, passe (« le déblocage de l'épargne salariale lors de l'arrivée d'un enfant ») ; question 2, passe (contre au scrutin 9904, comme son argument : la mesure relève du décret ; son groupe soutient le texte entier, dit-elle ensuite). Le Gouvernement disait de même (Serge Papin, 4228465 : « privilégier la voie du règlement »).",
+  "Âge": "Vote du 16 novembre 2026 : servi le 12 janvier 2027 (P = 21) ou le 13 (P = 22), moins de deux mois (C27 ne joue pas).",
+  "Place": "Écrite pour le jour 23 (dix-neuvième agent Contenu, 22 décembre 2026), en attente (source/en-attente/).",
+  "Recoupement": "Recoupement n° 13 (verifications/recoupement/resultat-13-2026-12-22.md) : libre, au regard des essais et du lot.",
+  "Attente": "À faire avant l'entrée : lecture à l'aveugle (annotation-5), relevé des votes (releve-5), fidélité (a-verifier-4.md). Clés à l'entrée : C16 pour r3 (« Yannick »), à reprendre de l'outil sur la fiche finale."
+ }
+}
