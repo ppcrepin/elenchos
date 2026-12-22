@@ -1,0 +1,34 @@
+{
+  "6615": {
+    "objet": "amendement (n° 83, article additionnel après l'article 6 de la proposition de loi pour une montagne vivante et souveraine)",
+    "issue": "rejeté",
+    "etape": "navette (première lecture à l'Assemblée, 1re assemblée saisie ; le Sénat devait encore voter le texte)",
+    "date": "2026-05-13",
+    "suite": "ni tombé ni retiré : l'ensemble du texte a été adopté le même jour (scrutin 6645)",
+    "auteur": {
+      "type": "premier signataire (député)",
+      "nom": "Jean-François Coulomme",
+      "groupe": "La France insoumise - Nouveau Front Populaire (LFI-NFP)",
+      "depot": "2026-05-07"
+    },
+    "commission": "Commission du développement durable et de l'aménagement du territoire",
+    "orateurs": {
+      "Alexis Jolly": {
+        "vote": "contre",
+        "groupe": "Rassemblement National (RN)"
+      },
+      "Jean-Pierre Vigier": {
+        "vote": "contre",
+        "groupe": "Droite Républicaine (DR)"
+      },
+      "Marie Pochon": {
+        "vote": "pour",
+        "groupe": "Écologiste et Social (ECOS)"
+      },
+      "Sylvie Ferrer": {
+        "vote": "pour",
+        "groupe": "La France insoumise - Nouveau Front Populaire (LFI-NFP)"
+      }
+    }
+  }
+}

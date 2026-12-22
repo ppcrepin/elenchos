@@ -1,0 +1,11 @@
+1 éléments comparés ; 10 écarts
+- scrutin 6615 (T33) : objet amendement (n° 83, article additionnel après l'article 6 de la proposition de loi pour une montagne vivante et souveraine) au lieu de amendement
+- scrutin 6615 (T33) : issue rejeté au lieu de rejete
+- scrutin 6615 (T33) : etape navette (première lecture à l'Assemblée, 1re assemblée saisie ; le Sénat devait encore voter le texte) au lieu de aucune
+- scrutin 6615 (T33) : suite ni tombé ni retiré : l'ensemble du texte a été adopté le même jour (scrutin 6645) au lieu de None
+- scrutin 6615 : auteur type premier signataire (député) au lieu de depute
+- scrutin 6615 : auteur groupe La France insoumise - Nouveau Front Populaire (LFI-NFP) au lieu de La France insoumise - Nouveau Front Populaire
+- scrutin 6615 : groupe de Sylvie Ferrer La France insoumise - Nouveau Front Populaire (LFI-NFP) au lieu de La France insoumise - Nouveau Front Populaire
+- scrutin 6615 : groupe de Marie Pochon Écologiste et Social (ECOS) au lieu de Écologiste et Social
+- scrutin 6615 : groupe de Alexis Jolly Rassemblement National (RN) au lieu de Rassemblement National
+- scrutin 6615 : groupe de Jean-Pierre Vigier Droite Républicaine (DR) au lieu de Droite Républicaine
