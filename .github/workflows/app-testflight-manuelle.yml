@@ -51,7 +51,7 @@
 # Le décalage évite qu'il retombe sur un numéro déjà pris par app-testflight.yml. Apple demande un numéro plus grand à
 # chaque envoi d'une même version : si l'on revient un jour au plan A après un envoi d'ici, app-testflight.yml doit
 # d'abord prendre des numéros plus grands que le dernier envoyé d'ici.
-# Machine : macos-26, Xcode 26.6 choisi explicitement. Actions figées par leur empreinte de commit, les mêmes que dans
+# Machine : macos-26, Xcode 26.6 choisi explicitement ; option « machine » : macos-26-intel, comme app-testflight.yml. Actions figées par leur empreinte de commit, les mêmes que dans
 # app-testflight.yml : actions/checkout v7.0.1, actions/setup-node v7.0.0.
 name: App - TestFlight (signature à la main)
 on:
@@ -72,6 +72,13 @@ on:
         description: "Facultatif : l'Apple ID de la fiche d'Elenchos (chiffres seuls), seulement si altool ne trouve pas l'application"
         type: string
         default: ""
+      machine:
+        description: "Le Mac de GitHub : macos-26 (arm64, d'habitude) ; macos-26-intel si aucun arm64 n'est libre (même macOS, même Xcode 26.6)"
+        type: choice
+        options:
+          - macos-26
+          - macos-26-intel
+        default: macos-26
 permissions:
   contents: read
 concurrency:
@@ -215,7 +222,7 @@ jobs:
 
   fabriquer:
     needs: coffre
-    runs-on: macos-26
+    runs-on: ${{ inputs.machine }}
     environment: testflight
     timeout-minutes: 75
     defaults:
@@ -241,7 +248,7 @@ jobs:
       - name: Machine et Xcode
         run: |
           sudo xcode-select -s "$XCODE/Contents/Developer"
-          echo "machine : macOS $(sw_vers -productVersion), image ${ImageVersion:-inconnue} ; $(xcodebuild -version | head -1)"
+          echo "machine : macOS $(sw_vers -productVersion), $(uname -m), image ${ImageVersion:-inconnue} ; $(xcodebuild -version | head -1)"
       - name: Bibliothèques et interface copiée dans le projet iOS
         run: |
           npm ci --no-audit --no-fund > /dev/null 2>&1 || { echo "échoué : npm ci"; exit 1; }

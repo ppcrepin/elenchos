@@ -53,7 +53,9 @@
 # un numéro plus grand à chaque envoi d'une même version (1.0). Un passage à blanc consomme un numéro sans rien envoyer :
 # les trous sont permis. Relancer une exécution (« Re-run ») garde son numéro : pour envoyer, lancer une nouvelle
 # exécution (« Run workflow »).
-# Machine : macos-26 (arm64, machine standard, gratuite pour un dépôt public), Xcode 26.6 choisi explicitement.
+# Machine : macos-26 (arm64, machine standard, gratuite pour un dépôt public), Xcode 26.6 choisi explicitement. Option
+# « machine » : macos-26-intel (x64, même macOS 26 et même Xcode 26.6 d'après la liste des images de GitHub, lue le
+# 22 décembre 2026), pour le soir où GitHub ne trouve aucune machine arm64 (« not acquired […] capacity constraints »).
 # Actions figées par leur empreinte de commit, comme test-18h.yml : actions/checkout v7.0.1, actions/setup-node v7.0.0.
 name: App - TestFlight
 on:
@@ -71,6 +73,13 @@ on:
           - ponctuelle
           - automatique
         default: droits
+      machine:
+        description: "Le Mac de GitHub : macos-26 (arm64, d'habitude) ; macos-26-intel si aucun arm64 n'est libre (même macOS, même Xcode 26.6)"
+        type: choice
+        options:
+          - macos-26
+          - macos-26-intel
+        default: macos-26
 permissions:
   contents: read
 concurrency:
@@ -156,7 +165,7 @@ jobs:
 
   fabriquer:
     needs: garde
-    runs-on: macos-26
+    runs-on: ${{ inputs.machine }}
     environment: testflight
     timeout-minutes: 75
     defaults:
@@ -178,7 +187,7 @@ jobs:
       - name: Machine et Xcode
         run: |
           sudo xcode-select -s "$XCODE/Contents/Developer"
-          echo "machine : macOS $(sw_vers -productVersion), image ${ImageVersion:-inconnue} ; $(xcodebuild -version | head -1)"
+          echo "machine : macOS $(sw_vers -productVersion), $(uname -m), image ${ImageVersion:-inconnue} ; $(xcodebuild -version | head -1)"
       - name: Bibliothèques et interface copiée dans le projet iOS
         run: |
           npm ci --no-audit --no-fund > /dev/null 2>&1 || { echo "échoué : npm ci"; exit 1; }
