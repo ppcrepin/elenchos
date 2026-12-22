@@ -782,6 +782,16 @@ Message « Mes propositions pour la version 3 de la vidéo » (`docs/etape-6/vid
 4. **« La garder »** : la variante qui explique le mot Elenchos reste. Si la conclusion choisie au point 3 la rend sans objet, la question lui sera reposée.
 5. **La musique** : le montage M1 de la Direction artistique (début du morceau moins un court passage à une respiration, puis la fin), avec une adaptation de la règle 1.4 du rapport sur la musique que cite D-084 point 1 : même tonique des deux côtés de la coupe (si bémol mineur, puis majeur), et non même tonalité. Le porteur jugera à l'écoute.
 
+### D-086 — Vidéo, version 3 : la fin « le nom et son sens » · Décidé (22 décembre 2026)
+
+Trois rapports « une seule conclusion » (UX, Direction artistique, Game design : `docs/etape-6/rapports/video-3-conclusion-*.md`), recopiés mot pour mot et poussés sur `main`, recommandaient chacun en premier la même fin. Avant l'envoi du message de synthèse (`docs/etape-6/video-3-conclusion.md`), le porteur a écrit, mot pour mot : « J'aime la première fin. Élenkos avec le mot en grec, puis mettre à l'épreuve ce qu'on croit savoir. » (« Élenkos » : dictée d'« Elenchos ».)
+
+1. **La fin de la vidéo** : le logo complet du soir, puis ἔλεγχος, puis « Mettre à l'épreuve / ce qu'on croit savoir. » (fragment mot pour mot du texte de D-049), puis « Fait pour l'iPhone. ». Un seul message, qui répond à la question d'ouverture. Elle remplace la fin de D-085 point 3.
+2. **La promesse sort de la vidéo.** D-002 ne change pas : la formule reste mot pour mot sur l'écran d'accueil de la 1.0 et dans le texte de la fiche de l'App Store. Le porteur a choisi avant de lire le message qui le dit : le message de livraison le lui dira en clair, et s'il veut la garder dans la vidéo, la question lui sera reposée.
+3. **La durée** passe à 60,80 s : le plan de la promesse disparaît ; le rythme de D-085 point 1 ne change pas jusqu'à 53,07 s.
+4. **La variante (D-085, point 4)** devient la vidéo : il n'y a plus deux fins à comparer. La question d'une seconde version lui sera reposée en QCM, après la livraison.
+5. **Décisions d'équipe** (`video-3-conclusion.md`, partie 4) : le logo reste seul 1,50 s, calé sur les accords mesurés de 5:24,54 (logo) et 5:26,44 (sens) ; « Fait pour l'iPhone. » n'entre qu'une fois le sens lu (UX) ; le sens en 48/60 px (Direction artistique).
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.

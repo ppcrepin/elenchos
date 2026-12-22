@@ -3,8 +3,9 @@
 Montage M1 de la Direction artistique (docs/etape-6/rapports/video-3-propositions-da.md, partie 3 ; D-085, point 5) :
 le début du morceau, moins une mesure retirée à la respiration de 0:26, un peu pressé (2,7 %, sous le plafond de 3 %),
 pour que l'attaque forte de 0:52,40 tombe à la fin du retournement ; puis un fondu enchaîné de 0,8 s vers la fin du
-morceau, calé pour que l'accord de 5:26,44 tombe avec le logo. Les points de coupe viennent de mesures (flux spectral,
-docs/etape-6/video-musique-mesures/), pas de l'oreille.
+morceau, dans la respiration de 5:20 à 5:23 (Direction artistique, une seule conclusion, fin 1), calé pour que l'accord
+de 5:24,54 tombe avec le logo, et celui de 5:26,44, le plus fort de la fin, avec le sens du mot. Les points de coupe
+viennent de mesures (flux spectral, docs/etape-6/video-musique-mesures/), pas de l'oreille.
 
 Usage : python3 -I monter-musique.py <nocturne.flac ou .wav> <sortie.wav> --retournement S --logo L --fin E
   S : fin du retournement (s) ; L : première image du logo (s) ; E : durée de la vidéo (s).
@@ -18,9 +19,9 @@ COUPE1_SORTIE = 26.46  # attaque après la respiration de 0:26 (temps fort proba
 COUPE1_REPRISE = 30.56  # la même place, une mesure plus loin (12 croches de 0,343 s)
 FONDU1 = 0.15
 ARRIVEE = 52.40        # l'attaque forte du début de la phrase 4, sur la fin du retournement
-ACCORD = 326.44        # l'attaque la plus forte de la fin (5:26,44), avec le logo
+ACCORD = 324.54        # l'accord de 5:24,54, avec le logo (celui de 5:26,44 tombe 1,90 s plus tard, avec le sens)
 FONDU2 = 0.8
-TENUE = 4.5            # après le retournement, la phrase 4 continue 4,5 s avant le fondu enchaîné
+TENUE = 3.97           # après le retournement, la phrase 4 continue 4 s : le fondu enchaîné commence à 50,0 s
 RETENUE = -9.0         # dB : la musique se retient pendant le silence d'avant le « ? »
 
 
@@ -41,8 +42,9 @@ def main() -> None:
     long_a = s + TENUE + FONDU2 / 2          # en temps de la vidéo
     debut_b = long_a - FONDU2                # la vidéo où la fin du morceau commence
     t = ACCORD - (logo - debut_b)            # l'instant du morceau où commence la fin
-    if not 315.0 <= t <= 318.5:
-        raise SystemExit(f'la fin commencerait à {t:.2f} s du morceau, hors de 5:15–5:18,5')
+    # Entre l'attaque de 5:19,78 et celle de 5:23,16 : le morceau y respire (−24 à −27 dB).
+    if not 320.0 <= t <= 322.9:
+        raise SystemExit(f'la fin commencerait à {t:.2f} s du morceau, hors de la respiration de 5:20 à 5:22,9')
     # La retenue : de la lampe pleine (s − 1,66) jusqu'au « ? » (s − 0,76), en temps de la vidéo.
     r0, r1 = s - 1.66, s - 0.63
     graphe = (

@@ -1,17 +1,19 @@
-// La vidéo de découverte, plan par plan : version 2 (22 décembre 2026).
-// Sources : le découpage d'UX, version 2 (docs/etape-6/rapports/video-decoupage-2.md), qui fixe les temps ; le passage
-// des tensions et les gestes plus courts de la Direction artistique (video-musique-tensions-da.md), le mot grec de la fin
-// en version B (video-nom-grec-da.md) ; les faits de Game design (video-tensions-game-design.md) ; l'ajout à la charte
-// (video-charte-ajout.md) ; les arbitrages de l'orchestrateur (video-fabrication-2.md). Les temps sont ceux d'UX ; les
-// gestes, ceux de la Direction artistique, plus courts, glissés dans ces temps (un geste plus court laisse le texte plus
-// longtemps lisible). Durée : 70,50 s ; 73,70 s en version B. Tous les mots viennent de la 1.0 ou des découpages,
+// La vidéo de découverte, plan par plan : version 3 (22 décembre 2026).
+// Sources : le découpage d'UX, version 3 (docs/etape-6/rapports/video-3-propositions-ux.md, 1.1), qui fixe les temps
+// jusqu'à 53,07 s ; la fin, d'après les trois rapports « une seule conclusion » (video-3-conclusion-*.md) ; le flou qui
+// se resserre de la Direction artistique (video-3-propositions-da.md, option A) ; avant cela, la version 2
+// (video-decoupage-2.md, video-musique-tensions-da.md, video-nom-grec-da.md, video-tensions-game-design.md,
+// video-charte-ajout.md, video-fabrication-2.md). Durée : 60,80 s avec la fin « le nom et son sens » ; 63,00 s, 59,50 s
+// et 66,10 s avec les fins « toi », « nom » et « promesse ». Tous les mots viennent de la 1.0 ou des découpages,
 // typographiés comme la 1.0 (jeu/public/typo.js) : espace fine insécable avant ? et !, insécable avant : et dans « ».
 /* global window, document, location */
 (function () {
   'use strict';
   const V = window.V;
   const { avance, melange, couleur, px, el, poser, entreeSortie, COURBES: K } = V;
-  const VERSION_B = new URLSearchParams(location.search).get('version') === 'B';
+  // La fin (version 3 : une seule conclusion ; docs/etape-6/video-3-conclusion.md). Sans paramètre : « le nom et son
+  // sens », que les trois spécialistes recommandent ; ?version=nom, toi ou promesse : les autres fins proposées.
+  const FIN = ['nom', 'toi', 'promesse'].includes(new URLSearchParams(location.search).get('version')) ? new URLSearchParams(location.search).get('version') : 'sens';
   /** Le temps de l'image n (30 images par seconde) : le numéro d'image fait foi (découpage d'UX, partie 1). */
   const f = (n) => n / 30;
 
@@ -30,7 +32,7 @@
   // --- Le temps (secondes) ---------------------------------------------------------------------------------------
   // Version 3 : le découpage d'UX à 66 s (rapports/video-3-propositions-ux.md, 1.1 ; D-085, point 1). Le numéro
   // d'image fait foi : f(n) est le début de l'image n.
-  const DUREE = VERSION_B ? f(1983) + 3.2 : f(1983);
+  const DUREE = { sens: f(1824), toi: f(1890), nom: f(1785), promesse: f(1983) }[FIN];
   const SOIR = { t0: f(1150), d: 1.0 }; // le soir tombe (plan 8)
   const kSoir = (t) => K.douce(avance(t, SOIR.t0, SOIR.d));
   const TEL_VISIBLE = [{ t0: f(165), t1: f(629) }, { t0: f(882), t1: f(1500) }];
@@ -49,15 +51,14 @@
     l11: 'Tes réponses restent / entre vous.',
     p1: 'Le jeu ne demande pas / ce que tu penses.',
     p2: 'Il demande qui, / dans ton cercle, / a pensé ça.',
-    p1court: 'Le jeu ne demande pas ce que tu penses.',
-    p2court: 'Il demande qui, dans ton cercle, a pensé ça.',
     fin: 'Fait pour l\u2019iPhone.',
     etiquette: 'Texte inventé / pour l\u2019exemple',
     notif: '18h. Qui avait dit quoi\u202F? La révélation d\u2019hier t\u2019attend, et la question d\u2019aujourd\u2019hui.',
-    // Version B : le mot de l'écran du compte (jeu/public/textes/compte.js, ligne 35) et un fragment, mot pour mot, du
-    // texte validé (D-049) : « … questionner pour mettre à l'épreuve ce qu'on croit savoir. »
+    // Le mot de l'écran du compte (jeu/public/textes/compte.js, ligne 35) et un fragment, mot pour mot, du texte validé
+    // (D-049) : « … questionner pour mettre à l'épreuve ce qu'on croit savoir. » La fin « toi compris » (UX, version 3,
+    // fin C) dit la même chose en mots nouveaux, jamais validés.
     grec: '\u1F14\u03BB\u03B5\u03B3\u03C7\u03BF\u03C2',
-    sens: 'Mettre à l\u2019épreuve / ce qu\u2019on croit savoir.',
+    sens: FIN === 'toi' ? 'Mettre à l\u2019épreuve / ce que tu crois savoir / de ton cercle, toi compris.' : 'Mettre à l\u2019épreuve / ce qu\u2019on croit savoir.',
   };
 
   // Les légendes : t0, début de l'entrée ; t1, fin de la sortie.
@@ -118,8 +119,13 @@
   const MELANGE = { glisse: f(839), dGlisse: 0.36, coupe1: f(839) + 0.36, coupe2: f(839) + 0.76, fin: f(839) + 1.16, dTrajet: 0.2 };
   const LAMPE_TABLE_ETEINTE = f(1566), D_LAMPE_TABLE = 0.6;
   const NOTIFICATION = f(1198);
-  // Les plans pleins.
-  const PLEIN = { p1: f(1592), p2: f(1697), t1: f(1820), logo: f(1820), promesse: f(1823), fin: VERSION_B ? f(1820) + 0.7 : f(1832), grec: f(1820) + 0.2, sens: f(1820) + 0.4 };
+  // Les plans pleins. La promesse en grand ne reste que dans la fin « promesse » ; ailleurs, le nom arrive dès que la
+  // table du soir est sortie (53,07). Le logo tombe sur l'accord de 5:24,54 et le sens sur celui de 5:26,44, le plus
+  // fort de la fin (mesures : docs/etape-6/video-musique-mesures/) ; « Fait pour l'iPhone. » n'entre qu'une fois le
+  // sens lu, à 15 signes par seconde plus 0,5 s (UX, une seule conclusion), et reste lisible 2 s.
+  const PLEIN = FIN === 'promesse'
+    ? { p1: f(1592), p2: f(1697), t1: f(1820), logo: f(1820), fin: f(1832) }
+    : { logo: f(1592), grec: f(1637), sens: f(1649), fin: { sens: f(1746), toi: f(1812), nom: f(1635) }[FIN] };
 
   // --- La géométrie (ajout à la charte, partie 1) ------------------------------------------------------------------
   const G = {
@@ -182,6 +188,7 @@
     .ligne { display: block; white-space: nowrap; }
     .plein { position: absolute; left: 64px; right: 64px; text-align: center; font: 700 72px/84px "Alegreya", serif; color: ${P.linSoir}; font-synthesis: none; }
     .petit { position: absolute; left: 64px; right: 64px; text-align: center; font: 400 40px/52px "Alegreya Sans", sans-serif; }
+    .sens { position: absolute; left: 64px; right: 64px; text-align: center; font: 400 48px/60px "Alegreya Sans", sans-serif; }
     .curseur-mots { position: absolute; left: ${PISTE.x0}px; width: ${PISTE.x1 - PISTE.x0}px; height: 56px; display: flex; justify-content: space-between;
       font: 400 48px/56px "Alegreya Sans", sans-serif; color: ${P.brou}; white-space: nowrap; }
     .curseur-trait { position: absolute; left: ${PISTE.x0}px; width: ${PISTE.x1 - PISTE.x0}px; height: 4px; background: ${P.brou}; z-index: 2; }
@@ -305,17 +312,16 @@
   for (const x of M.p1.split(' / ')) el(plein1, 'span', { classe: 'ligne' }, x);
   const plein2 = el(cadre, 'div', { classe: 'plein', style: { top: '892px' } });
   for (const x of M.p2.split(' / ')) el(plein2, 'span', { classe: 'ligne' }, x);
-  const logo = el(cadre, 'img', { src: '../../../docs/identite/logo/svg/elenchos-logo-complet-soir.svg', classe: 'abs', style: { left: '150px', top: '700px', width: '780px', height: '114px' } });
-  const promesse = el(cadre, 'div', { classe: 'petit', style: { top: '910px', color: P.linSoir } });
-  el(promesse, 'span', { classe: 'ligne' }, M.p1court);
-  el(promesse, 'span', { classe: 'ligne' }, M.p2court);
-  // Version B (Direction artistique, complément, partie 4) : le mot grec sous le logo, en étain du soir ; son sens
-  // dessous, en lin du soir ; la dernière ligne descend d'autant.
+  // Le logo complet du soir, à sa taille validée (D-050) ; seul, il se met au centre de l'image (Direction artistique,
+  // une seule conclusion, fin 3).
+  const logo = el(cadre, 'img', { src: '../../../docs/identite/logo/svg/elenchos-logo-complet-soir.svg', classe: 'abs', style: { left: '150px', top: FIN === 'nom' ? '843px' : '700px', width: '780px', height: '114px' } });
+  // Le mot grec sous le logo, en étain du soir ; son sens dessous, en lin du soir, en 48/60 maintenant qu'il est le
+  // seul message (Direction artistique, une seule conclusion, fin 1) ; la dernière ligne en étain du soir.
   const grec = el(cadre, 'div', { classe: 'grec', style: { top: '910px' } }, M.grec);
   grec.lang = 'grc';
-  const sens = el(cadre, 'div', { classe: 'petit', style: { top: '1000px', color: P.linSoir } });
+  const sens = el(cadre, 'div', { classe: 'sens', style: { top: '1004px', color: P.linSoir } });
   for (const x of M.sens.split(' / ')) el(sens, 'span', { classe: 'ligne' }, x);
-  const derniere = el(cadre, 'div', { classe: 'petit', style: { top: VERSION_B ? '1168px' : '1078px', color: P.etainSoir } }, M.fin);
+  const derniere = el(cadre, 'div', { classe: 'petit', style: { top: { sens: '1200px', toi: '1260px', nom: '1500px', promesse: '910px' }[FIN], color: P.etainSoir } }, M.fin);
   const anneau = el(cadre, 'div', { id: 'anneau' });
   cadre.appendChild(grain);
   Object.assign(grain.style, { position: 'absolute', left: '0', top: '0', width: '1080px', height: '1920px', pointerEvents: 'none', mixBlendMode: 'normal' });
@@ -420,17 +426,15 @@
     else poser(anneau, 0);
 
     // Les plans pleins.
-    { const a = entreeSortie(t, PLEIN.p1, PLEIN.t1, LEG); poser(plein1, a.o, 0, a.y); }
-    { const a = entreeSortie(t, PLEIN.p2, PLEIN.t1, LEG); poser(plein2, a.o, 0, a.y); }
+    if (FIN === 'promesse') {
+      { const a = entreeSortie(t, PLEIN.p1, PLEIN.t1, LEG); poser(plein1, a.o, 0, a.y); }
+      { const a = entreeSortie(t, PLEIN.p2, PLEIN.t1, LEG); poser(plein2, a.o, 0, a.y); }
+    } else { poser(plein1, 0); poser(plein2, 0); }
     { const a = entreeSortie(t, PLEIN.logo, DUREE + 1, { ...LEG, entree: 0.7 }); poser(logo, a.o, 0, a.y); }
-    if (VERSION_B) {
-      poser(promesse, 0);
+    if (FIN === 'sens' || FIN === 'toi') {
       { const a = entreeSortie(t, PLEIN.grec, DUREE + 1, LEG); poser(grec, a.o, 0, a.y); }
       { const a = entreeSortie(t, PLEIN.sens, DUREE + 1, LEG); poser(sens, a.o, 0, a.y); }
-    } else {
-      poser(grec, 0); poser(sens, 0);
-      { const a = entreeSortie(t, PLEIN.promesse, DUREE + 1, LEG); poser(promesse, a.o, 0, a.y); }
-    }
+    } else { poser(grec, 0); poser(sens, 0); }
     { const a = entreeSortie(t, PLEIN.fin, DUREE + 1, LEG); poser(derniere, a.o, 0, a.y); }
   }
 
@@ -612,7 +616,7 @@
     const lignesDe = (e) => { const cs = getComputedStyle(e); const h = e.getBoundingClientRect().height / G.hote.zoom - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth); return Math.round(h / parseFloat(cs.lineHeight)); };
     LEGENDES.forEach((l, i) => { const w = largeur(legendeEls[i]); if (w > 880) out.push(`légende ${l.cle} : ${Math.round(w)} px > 880`); else out.push(`légende ${l.cle} : ${Math.round(w)} px`); });
     { const w = largeur(accroche); out.push(`accroche : ${Math.round(w)} px${w > 952 ? ' > 952' : ' (une ligne)'}`); }
-    for (const [n, e] of [['phrase 1', plein1], ['phrase 2', plein2], ['promesse sous le logo', promesse], ['sens du mot', sens]]) { const w = largeur(e); out.push(`${n} : ${Math.round(w)} px${w > 952 ? ' > 952' : ''}`); }
+    for (const [n, e] of [['phrase 1', plein1], ['phrase 2', plein2], ['sens du mot', sens]]) { const w = largeur(e); out.push(`${n} : ${Math.round(w)} px${w > 952 ? ' > 952' : ''}`); }
     { const r = document.createRange(); r.selectNodeContents(grec); const b = r.getBoundingClientRect(); out.push(`mot grec : ${Math.round(b.width)} × ${Math.round(b.height)} px ; police : ${document.fonts.check('700 64px "Alegreya Grec"', M.grec) ? 'Alegreya Grec chargée' : 'ABSENTE'}`); }
     for (const ce of curseurEls) {
       const [g, d] = [...ce.mots.children].map((x) => x.getBoundingClientRect());

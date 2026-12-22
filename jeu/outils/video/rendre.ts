@@ -5,7 +5,7 @@
 // Usage, lancé dans jeu/ (machine de l'équipe : PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers) :
 //   node outils/video/rendre.ts <ecrans.json> <sortie.mp4> [--echelle 2] [--debut s] [--fin s]
 //   node outils/video/rendre.ts <ecrans.json> <dossier> --images 0.5,12,44.2     (images fixes en PNG)
-//   ajouter --version B pour la fin qui dit le sens du mot Elenchos ;
+//   ajouter --version nom, toi ou promesse pour les autres fins proposées (sans : « le nom et son sens ») ;
 //   ajouter --musique musique.wav pour la piste son (sinon, muette) ;
 //   ajouter --controler pour écrire les mesures de mise en page (largeurs des lignes, débordements, cartes de Deviner)
 // <ecrans.json> : les écrans de la 1.0 tirés par outils/video/ecrans-video.ts.
@@ -35,7 +35,7 @@ try {
   p.on('pageerror', (e) => erreurs.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') erreurs.push(m.text()); else process.stdout.write(`[page] ${m.text()}\n`); });
   await p.addInitScript(`window.ECRANS = ${JSON.stringify(ecrans)};`);
-  // --version B : la fin qui dit le sens du mot Elenchos (découpage d'UX, version 2, partie 8).
+  // --version nom, toi ou promesse : les autres fins proposées au porteur (docs/etape-6/video-3-conclusion.md).
   const version = opt('version');
   await p.goto(`file://${page}${version !== undefined ? `?version=${encodeURIComponent(version)}` : ''}`);
   await p.evaluate('window.prete');
