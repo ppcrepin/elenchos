@@ -1,0 +1,15 @@
+{"textes": {
+  "4A1FEC": {"tension": "S", "favorable": 0},
+  "66E630": {"tension": "L", "favorable": 1}
+ },
+ "raisons": {
+  "E51BEC": {"cote": "contre", "valeur": 1},
+  "179D8B": {"cote": "pour", "valeur": 0},
+  "BC70DB": {"cote": "pour", "valeur": 0},
+  "DC972B": {"cote": "pour", "valeur": 1},
+  "6B9FF8": {"cote": "contre", "valeur": 1},
+  "8688D4": {"cote": "contre", "valeur": "aucun"},
+  "82E04E": {"cote": "pour", "valeur": "aucun"},
+  "479544": {"cote": "contre", "valeur": 0}
+ }
+}

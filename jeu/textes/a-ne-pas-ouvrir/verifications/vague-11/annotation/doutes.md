@@ -1,0 +1,4 @@
+- E51BEC : argument de légalité (« si un juge déclare la mesure illégale ») ; je le classe liberté, mais on pourrait y voir une raison de droit (« aucune des deux »).
+- BC70DB : raison très générale ; « ce dispositif » est lu comme la mesure de surveillance (donc côté pour), et « efficace » comme sécurité, alors qu'on pourrait y voir un argument d'efficacité pratique (« aucune des deux »).
+- 8688D4 : « ce n'est qu'une expérimentation » minimise l'enjeu sans invoquer la décision locale ; classé « aucune des deux », mais on pourrait y lire la décision locale.
+- 82E04E : le côté est ambigu ; « deux sur 1 250 » est lu comme « l'essai ne sert à rien » (pour la suppression), mais « n'invente rien » peut aussi vouloir dire « l'essai est sans danger » (contre la suppression).

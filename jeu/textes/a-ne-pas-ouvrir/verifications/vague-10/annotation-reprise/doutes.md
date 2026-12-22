@@ -1,0 +1,1 @@
+- 6D414E : la raison parle de « développement » et de « projets » bloqués, pas d'innovation à proprement parler ; je la range du côté innovation parce que c'est l'opposé le plus proche de la précaution.
