@@ -387,19 +387,6 @@
    "sujet": "À remplacer (T22, 5287, retirée : recoupe un essai)"
   },
   {
-   "scrutin": 6900,
-   "tension": "SR",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des affaires sociales",
-   "objet": "amendement",
-   "supprimer": true,
-   "jour_min": 21,
-   "etat": "fiche écrite, vérifiée, en attente (toutes vérifications faites ; jour 21 voulu)",
-   "confiance": "fiche écrite",
-   "sujet": "Supprimer la baisse des droits après rupture conventionnelle (T25, en attente : source/en-attente/)"
-  },
-  {
    "scrutin": null,
    "tension": "EM",
    "sens": 1,

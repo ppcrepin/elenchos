@@ -1,0 +1,121 @@
+{
+ "id": "T35",
+ "role": "jour",
+ "rang": 25,
+ "titre": "Maintenir une surveillance annulée le temps de l'appel",
+ "lignes": [
+  "Contre le terrorisme, le ministre peut obliger une personne jugée dangereuse à pointer.",
+  "Si un juge annule le renouvellement de cette mesure, elle cesse aussitôt, même en appel.",
+  "Cet article la garderait jusqu'à cinq jours, le temps qu'un juge d'appel tranche."
+ ],
+ "tension": "S",
+ "sens": 0,
+ "commission": "commission des lois",
+ "auteur": {
+  "type": "depute",
+  "nom": "Charles Rodwell",
+  "feminin": false,
+  "groupe": "Ensemble pour la République",
+  "depot": "2025-12-02"
+ },
+ "vote": {
+  "objet": "article",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-04-15",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 6229
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6229",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "On cesse de suivre des gens peut-être très dangereux, alors qu'en appel 57 % de ces suivis sont jugés fondés.",
+   "depute": {
+    "nom": "Charles Rodwell",
+    "feminin": false,
+    "groupe": "Ensemble pour la République",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N206",
+    "date": "2026-04-15",
+    "extrait": "alors même que, dans plus d'un cas sur deux – 57 % des cas, pour être précis –, le juge d'appel considère, plusieurs mois plus tard, que le renouvellement de la Micas était fondé. Concrètement, que se passe-t-il alors ? Nos forces de sécurité sont obligées de suspendre le suivi de personnes potentiellement très dangereuses, alors même que le juge établit lui-même, dans plus d'un cas sur deux, que ce suivi était fondé."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "C'est un dispositif efficace : il faut le conserver et le valoriser.",
+   "depute": {
+    "nom": "Michaël Taverne",
+    "feminin": false,
+    "groupe": "Rassemblement National",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N206",
+    "date": "2026-04-15",
+    "extrait": "Nous voterons évidemment contre l'amendement : il faut conserver les Micas et valoriser ce dispositif efficace."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Si un juge déclare cette mesure illégale, elle doit cesser aussitôt, même si le ministre fait appel.",
+   "depute": {
+    "nom": "Léa Balage El Mariky",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N206",
+    "date": "2026-04-15",
+    "extrait": "Si le juge estime qu'elle est illégale, elle doit cesser immédiatement. L'appel ne peut pas être suspensif. Même si le ministre de l'intérieur fait appel de la décision du juge, la mesure en question ne doit plus produire d'effets."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Aux Jeux olympiques, beaucoup de ces mesures ont été annulées : les prolonger cinq jours ne se justifie pas.",
+   "depute": {
+    "nom": "Sacha Houlié",
+    "feminin": false,
+    "groupe": "Socialistes et apparentés",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N206",
+    "date": "2026-04-15",
+    "extrait": "Durant les Jeux olympiques, il y a eu un contentieux de masse pour contester ces mesures administratives, et nombres d'entre elles ont fait l'objet d'une annulation devant les tribunaux administratifs parce qu'elles présentaient une irrégularité. Et vous, vous voudriez prolonger ces mesures pendant cinq jours lorsqu'elles ont été jugées irrégulières ? Cinq jours, vraiment, pour une mesure qui n'est pas justifiée et alors que se déroule un événement aussi important que les JO, ce n'est pas anecdotique."
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Jour 25 (onzième agent Contenu, 22 décembre 2026). « Sécurité ou liberté » en était à 3 textes de sens 1 pour 1 de sens 0 : le suivant devait être de sens 0 (C23). Piste laissée par le dixième agent (dossier DLR5L17N53284, scrutins 6224 ou 6229). 6224 (article 4, information du préfet sur les sorties d'hospitalisation psychiatrique) écarté : au « contre », seuls des orateurs de La France insoumise parlent au fond (l'orateur socialiste ne fait que demander une suspension ; les deux orateurs écologistes n'ont pas voté), C14 impossible.",
+  "Lignes": "Proposition de loi « visant à renforcer la sécurité, la rétention administrative et la prévention des risques d'attentat », texte de la commission n° 2468 (lu sur le site de l'Assemblée le 22 décembre 2026), article 5 : après le huitième alinéa de l'article L. 228-2 du code de la sécurité intérieure (et de même à l'article L. 228-5) : « Lorsqu'une demande de sursis à exécution d'un jugement annulant une décision prise sur le fondement de la procédure mentionnée au huitième alinéa est présentée à l'appui d'un appel formé contre ce même jugement dans un délai de quarante-huit heures à compter de sa notification, la juridiction saisie statue sur la demande de sursis dans un délai de 72 heures à compter de sa saisine. La mesure annulée demeure en vigueur jusqu'à l'expiration du délai durant lequel le ministre de l'intérieur peut solliciter le sursis à exécution du jugement ou, lorsque cette demande est présentée, jusqu'à ce qu'il soit statué sur cette dernière. » (le 2° supprimé en commission). Ligne 1 : les mesures individuelles de contrôle administratif et de surveillance (articles L. 228-1 et suivants, loi du 30 octobre 2017) : le ministre de l'intérieur peut, « aux seules fins de prévenir la commission d'actes de terrorisme », imposer à une personne dont le comportement constitue une menace d'une particulière gravité de ne pas quitter un périmètre, de se présenter aux services de police (« pointer »), ou (L. 228-5) de ne pas fréquenter certaines personnes ; « jugée dangereuse » abrège la condition ; « pointer » ne dit pas les autres obligations (pas la place). Ligne 2 : « même en appel » : même si le ministre fait appel ; la procédure visée est celle du recours contre le renouvellement de la mesure (septième et huitième alinéas de L. 228-2 ; troisième et quatrième de L. 228-5) ; « cette mesure » (ligne 1 dit l'obligation de pointer ; écrit ainsi pour que « elle » ne renvoie pas à « une personne ») ; « elle cesse aussitôt » : le rapporteur, « l'annulation d'une Micas en première instance entraîne une levée immédiate de celle-ci ». Ligne 3 : 48 heures pour demander le sursis, puis 72 heures au plus pour que le juge statue : « jusqu'à cinq jours » est le maximum (Sacha Houlié parle de « cinq jours ») ; « qu'un juge d'appel tranche » rend « qu'il soit statué sur cette dernière » (la demande de sursis, jugée par la juridiction d'appel).",
+  "Titre": "« Maintenir » : premier mot neuf au lot. « Surveillance » pour « mesure individuelle de contrôle administratif et de surveillance ».",
+  "Tension": "Sécurité ou liberté. Favorable à l'article : garder la mesure en vigueur pendant l'appel (sécurité, pôle 0), sens 0. Le débat le dit des deux côtés : « suivi de personnes potentiellement très dangereuses » (le rapporteur) contre « une restriction des libertés pour la personne concernée » (Élisa Martin), « des mesures gravement attentatoires aux libertés individuelles » (Sacha Houlié).",
+  "Suite": "Article 5 adopté le 15 avril 2026 (scrutin 6229, 72 pour, 47 contre), en première lecture ; proposition de loi adoptée le 5 mai 2026 (scrutin 6318 ; T.A. n° 278) ; Sénat ; commission mixte paritaire, texte n° 2877 du 4 juin 2026, dont l'article 5 garde la mesure (lu le 22 décembre 2026 sur le site de l'Assemblée : « La mesure annulée demeure en vigueur […] ») ; adopté par les deux chambres (Assemblée le 16 juin 2026) ; décision du Conseil constitutionnel n° 2026-906 DC du 23 juillet 2026, « conforme avec réserve » (fiche du dossier en open data) ; loi n° 2026-667 du 27 juillet 2026. **Non vérifié : le site du Conseil constitutionnel n'est pas joignable de cette session ; la vérification de fidélité doit lire la décision pour dire si l'article 5 a été censuré ou s'il porte la réserve.** S'il était censuré : le vote servi reste une adoption de l'Assemblée (D-073 point 7 ne joue pas, comme pour T29), mais la note et peut-être l'étape seraient à revoir. Étape « navette » : le Sénat devait encore voter le texte (feuille du relevé, vague 11).",
+  "Dossier": "Deuxième texte du dossier DLR5L17N53284 au lot (D-073 point 6 : deux au plus) ; le premier est T11 (jour 7, amendement de suppression de l'article 2, la rétention après la peine, « sécurité ou liberté », sens 1). Mesure différente (article 5 : les mesures de surveillance pendant l'appel) ; aucune ligne de T11 ne la nomme. Le dossier est désormais plein : 6224 et les autres scrutins du dossier ne peuvent plus servir. Le voisinage (même loi, même tension, jours 7 et 25) est assumé : les deux textes sont de sens opposés.",
+  "Groupes": "Ensemble pour la République, Rassemblement national, Écologiste et Social, Socialistes et apparentés. Au « pour », les orateurs de fond avant le vote sont le rapporteur et Michaël Taverne ; Thibault Bazin et Justine Gruet (Droite républicaine) ne font que des interruptions. Au « contre » : Léa Balage El Mariky, Sacha Houlié, Élisa Martin, Ugo Bernalicis ; Élisa Martin est déjà au lot sur ce dossier (T11), Ugo Bernalicis parle surtout de la parole donnée en 2017. Coût assumé pour C22 : quatre groupes au-dessus de la part égale (aucun orateur de Les Démocrates, Horizons, LIOT ou UDR au fond). Charles Rodwell et Michaël Taverne sont aussi orateurs de T11 (jour 7) : deuxième raison chacun (D-073 point 8 : trois au plus ; jamais deux jours de suite).",
+  "r1": "Attendue « sécurité » : « …alors même que, dans plus d'un cas sur deux – 57 % des cas, pour être précis –, le juge d'appel considère, plusieurs mois plus tard, que le renouvellement de la Micas était fondé. […] Nos forces de sécurité sont obligées de suspendre le suivi de personnes potentiellement très dangereuses, alors même que le juge établit lui-même, dans plus d'un cas sur deux, que ce suivi était fondé. » (Charles Rodwell, rapporteur, avis défavorable aux amendements de suppression ; il vote pour). Le paragraphe continue la phrase du paragraphe précédent (4065648), d'où l'extrait qui commence par « alors même que ». « Sécurité » n'est pas repris (C17). « Peut-être » rend « potentiellement ».",
+  "r2": "Attendue « sécurité » : « Nous voterons évidemment contre l'amendement : il faut conserver les Micas et valoriser ce dispositif efficace. » (Michaël Taverne, sur l'amendement n° 57, qui supprimait les alinéas 7 à 9 de l'article, la voie d'appel ; mis aux voix juste avant l'article ; il vote pour). Mot pour mot. Lue « sécurité » (garder un dispositif de surveillance) ; une lecture « pratique » (l'efficacité) est possible : à trancher par l'annotation (si elle la lit inattendue, il faudrait une inattendue au « contre » : r4 de Sacha Houlié, 4066243, « Utilisez les mesures existantes ! », le code de justice administrative permet déjà le sursis).",
+  "r3": "Attendue « liberté » : « Si le juge estime qu'elle est illégale, elle doit cesser immédiatement. L'appel ne peut pas être suspensif. Même si le ministre de l'intérieur fait appel de la décision du juge, la mesure en question ne doit plus produire d'effets. » (Léa Balage El Mariky ; elle vote contre). « Libertés » n'est pas repris (C17).",
+  "r4": "Attendue « liberté » : « Durant les Jeux olympiques, il y a eu un contentieux de masse pour contester ces mesures administratives, et nombres d'entre elles ont fait l'objet d'une annulation devant les tribunaux administratifs parce qu'elles présentaient une irrégularité. Et vous, vous voudriez prolonger ces mesures pendant cinq jours lorsqu'elles ont été jugées irrégulières ? […] » (Sacha Houlié ; il vote contre ; le paragraphe 4066192 qui précède dit 559 mesures pendant les Jeux). « Beaucoup » rend « nombre d'entre elles ». Il dit ailleurs (4065045, 4066243) être favorable aux mesures elles-mêmes : sa raison vise seulement le maintien pendant l'appel, ce que dit la raison.",
+  "Âge": "Vote du 15 avril 2026 : environ neuf mois au jour 25 (14 janvier 2027 avec P = 21, 15 janvier avec P = 22).",
+  "Attente": "Fiche neuve (onzième agent Contenu, 22 décembre 2026), en attente des vérifications de la vague 11 (verifications/vague-11/) : fidélité (dont la décision n° 2026-906 DC), annotation à l'aveugle, relevé indépendant du vote, recoupement avec les essais. Rôle prévu : jour 25."
+ }
+}

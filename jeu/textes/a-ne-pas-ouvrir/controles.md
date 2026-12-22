@@ -1,6 +1,6 @@
 # Contrôles automatiques (FORMAT.md, partie 7)
 
-Lot écrit : 23 textes. Table : 61 cases.
+Lot écrit : 24 textes. Table : 61 cases.
 
 ## Bloquants
 
@@ -22,10 +22,13 @@ Lot écrit : 23 textes. Table : 61 cases.
 - T27 C16 r2 : élision devant Hanane Mansouri (d')
 - T29 C18 : « France » dans « Nationaliser ArcelorMittal France… »
 - T29 C18 : « France » dans « L'État achèterait cette filiale. Le grou… »
-- C4 (lot écrit) : 3 d'entrée, 20 du jour, 0 de réserve ; le lot complet demande 3, au moins 56, au moins 3
-- C22 (lot écrit, 92 raisons, part égale 8.4, bornes 5.6 à 11.2) : Rassemblement National 10, Ensemble pour la République 10, La France insoumise - Nouveau Front Populaire 9, Socialistes et apparentés 10, Droite Républicaine 10, Écologiste et Social 9, Les Démocrates 7, Horizons & Indépendants 5, Libertés, Indépendants, Outre-mer et Territoires 6, Gauche Démocrate et Républicaine 8, Union des droites pour la République 8 ; hors bornes : {'Horizons & Indépendants': 5}
+- T25 C16 r1 : élision devant Hadrien Clouet (d')
+- T25 C16 r2 : élision devant Yannick Monnet (de)
+- C4 (lot écrit) : 3 d'entrée, 21 du jour, 0 de réserve ; le lot complet demande 3, au moins 56, au moins 3
+- C22 (lot écrit, 96 raisons, part égale 8.7, bornes 5.8 à 11.6) : Rassemblement National 10, Ensemble pour la République 10, La France insoumise - Nouveau Front Populaire 10, Socialistes et apparentés 10, Droite Républicaine 10, Écologiste et Social 9, Les Démocrates 7, Horizons & Indépendants 6, Libertés, Indépendants, Outre-mer et Territoires 7, Gauche Démocrate et Républicaine 9, Union des droites pour la République 8 ; tous dans les bornes
+- C23 (lot écrit) : fenêtre 1 tension SR : 3 sens 0, 1 sens 1
 - C23 (lot écrit) : fenêtre 1 tension S : 1 sens 0, 3 sens 1
 - C23 (lot écrit) : fenêtre 1 tension SO : 3 sens 0, 1 sens 1
 - C24 (lot écrit) : tension EP : 5 textes (attendu 1 à 4)
 - C24 (lot écrit) : tension L : 0 textes (attendu 1 à 4)
-- Orateurs à deux ou trois raisons : Colette Capdevielle 2, Constance de Pélichy 2, Elsa Faucillon 2, Matthieu Bloch 2, Nicole Dubré-Chirat 2, Olivier Fayssat 2, Philippe Juvin 2, Sophie Taillé-Polian 2, Stéphane Peu 2, Sylvie Bonnet 2, Éric Michoux 2
+- Orateurs à deux ou trois raisons : Colette Capdevielle 2, Constance de Pélichy 2, Elsa Faucillon 2, Matthieu Bloch 2, Nathalie Colin-Oesterlé 2, Nicole Dubré-Chirat 2, Olivier Fayssat 2, Philippe Juvin 2, Sophie Taillé-Polian 2, Stéphane Peu 2, Sylvie Bonnet 2, Éric Michoux 2

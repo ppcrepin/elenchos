@@ -14,6 +14,10 @@ Usage : python3 -I paquets.py <lot.json> <table.json> <dossier de sortie>
 Graine fixe : le même lot donne les mêmes paquets.
 Depuis le 21 décembre 2026 (vague 6), les deux paquets disent ce que veut dire « favorable » pour un titre en
 « Supprimer … » : à la vague 5, trois raisons d'amendements de suppression ont été lues du côté de l'article.
+Depuis le 22 décembre 2026 (vague 11), la feuille du relevé dit l'« étape » au sens du jeu (C9 : un amendement ou un
+article rejeté est toujours « aucune », même si le texte continue) et l'auteur de ce qui est voté (pour un amendement,
+son premier signataire), et demande les mots du format seuls : aux vagues 6, 9 et 10, cinq relevés ont donné l'étape
+du texte (« navette ») pour un amendement rejeté, et la vague 10 a donné des mots libres (accents, sigles, détails).
 """
 import hashlib
 import json
@@ -74,13 +78,14 @@ def main(chemin_lot, chemin_table, sortie):
     # relevé indépendant des votes
     V = ['# Relevé indépendant des votes', '',
          'Pour chaque scrutin, relevez dans l\'open data de l\'Assemblée (fichier du scrutin, dossier législatif, acteurs et organes) et sur la page du scrutin, sans autre aide :',
-         '- objet du vote : texte entier, article, amendement, motion ou résolution ;',
-         '- issue : adopté ou rejeté ; date ;',
-         '- étape : après ce vote, le Sénat devait-il encore voter le texte (navette), était-ce le vote définitif du Parlement, ou aucune (rejet, résolution) ;',
-         '- suite : le jour même, le texte entier est-il tombé ou a-t-il été retiré ;',
-         '- auteur : Gouvernement, ou premier signataire (nom, mandat, groupe le jour du dépôt, date du dépôt) ;',
+         'Dans chaque case, écrivez le mot demandé seul (les mots entre guillemets ci-dessous, sans accent) ; le détail et les preuves vont dans vos sources.',
+         '- objet du vote : « texte » (le texte entier), « article », « amendement », « motion » ou « resolution » ;',
+         '- issue : « adopte » ou « rejete » ; date du vote (AAAA-MM-JJ) ;',
+         '- étape, au sens du jeu : elle ne dit pas où en est le texte, mais si ce que le vote a décidé part au Sénat. « aucune » pour un amendement ou un article rejeté, même si le texte continue sa navette ; « aucune » aussi pour une résolution, et pour un amendement ou un article adopté dans un texte qui n\'a jamais été transmis au Sénat. « navette » si le Sénat devait encore voter le texte qui porte la mesure adoptée (ou le texte rejeté qui lui est quand même transmis) ; « definitif » si c\'était le vote définitif du Parlement sur le texte. Notez à part, dans vos sources, où en était le texte lui-même ;',
+         '- suite : « texte_tombe » si le texte entier est tombé le jour même, « texte_retire » s\'il a été retiré le jour même, sinon « null » ;',
+         '- auteur, de ce qui est voté : pour un amendement, son premier signataire (pas l\'auteur du texte) ; pour un texte entier, un article ou une résolution, l\'auteur du texte. Type (« depute », « senateur », « gouvernement » ou « commission »), nom, groupe le jour du dépôt (libellé entier de l\'organe, sans sigle), date du dépôt ;',
          '- commission saisie au fond à l\'Assemblée ;',
-         '- pour chaque orateur nommé : son vote personnel à ce scrutin et son groupe le jour de la séance.', '']
+         '- pour chaque orateur nommé : son vote personnel à ce scrutin (« pour » ou « contre ») et son groupe le jour de la séance (libellé entier de l\'organe, sans sigle).', '']
     cv = {}
     for t in lot['textes']:
         sc = t['scrutin']

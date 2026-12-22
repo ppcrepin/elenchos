@@ -2538,6 +2538,112 @@
       ],
       "erratum": null,
       "empreinte": "0679dc4ef9c6b2cbece5a3ad0fd005922de3701991469956949939d4cd980aaf"
+    },
+    {
+      "id": "T25",
+      "role": "jour",
+      "rang": 21,
+      "titre": "Supprimer la baisse des droits après rupture conventionnelle",
+      "lignes": [
+        "Une rupture conventionnelle ouvrait les mêmes droits au chômage qu'un licenciement.",
+        "Ils dureraient jusqu'à trois mois de moins avant 55 ans, et six mois et demi dès 57 ans.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "SR",
+      "sens": 0,
+      "commission": "commission des affaires sociales",
+      "auteur": {
+        "type": "depute",
+        "nom": "Karine Lebon",
+        "feminin": true,
+        "groupe": "Gauche Démocrate et Républicaine",
+        "depot": "2026-05-21"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-05-26",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 6900
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6900",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Derrière les graphiques, il y a le monde réel : 60 000 personnes risquent de sombrer dans la précarité.",
+          "depute": {
+            "nom": "Hadrien Clouet",
+            "feminin": false,
+            "groupe": "La France insoumise - Nouveau Front Populaire",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246",
+            "date": "2026-05-26",
+            "extrait": "Derrière vos graphiques, il y a le monde réel : 60 000 personnes risquent de sombrer dans la précarité d'ici Noël prochain."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Le déficit de l'assurance chômage vient des prélèvements du gouvernement, pas d'indemnités trop généreuses.",
+          "depute": {
+            "nom": "Yannick Monnet",
+            "feminin": false,
+            "groupe": "Gauche Démocrate et Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246",
+            "date": "2026-05-26",
+            "extrait": "Il prétend en effet que cette réforme est rendue nécessaire par le déficit de l'Unedic, lequel n'est dû ni à une mauvaise gestion ni au versement d'indemnités trop généreuses, mais principalement aux ponctions pratiquées par l'État lui-même – 12 milliards d'euros entre 2023 et 2026. Sans ces prélèvements, le solde du régime aurait été, en 2026, de 2 milliards d'euros !"
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Supprimer cette règle, ce serait traiter une rupture choisie librement exactement comme un licenciement subi.",
+          "depute": {
+            "nom": "Nathalie Colin-Oesterlé",
+            "feminin": true,
+            "groupe": "Horizons & Indépendants",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246",
+            "date": "2026-05-26",
+            "extrait": "Mais une rupture choisie, consentie librement et en connaissance de cause, ne peut être traitée exactement comme un licenciement subi."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Cette règle vient d'une négociation du patronat et des syndicats : la supprimer balaierait leur travail.",
+          "depute": {
+            "nom": "Stéphane Viry",
+            "feminin": false,
+            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N246",
+            "date": "2026-05-26",
+            "extrait": "Pour toutes ces raisons et dans le respect du dialogue social, qui doit guider notre action, le groupe LIOT appelle à voter pour ce texte – non qu'il soit parfait, mais parce qu'il résulte d'une négociation paritaire dont, encore une fois, nous devons respecter l'équilibre. Voter contre enverrait aux partenaires sociaux un message funeste : celui que leur travail peut être balayé d'un revers de main par le législateur."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "d3e99a756154647049ee4277d855ace1a53319a811ff809233ba6bec861a4fa6"
     }
   ]
 }
