@@ -441,21 +441,20 @@
   {
    "role": "jour",
    "rang": 21,
-   "id": "T08",
-   "tension": "T",
-   "sens": 0,
-   "issue": "rejete",
+   "id": "T41",
+   "tension": "SR",
+   "sens": 1,
+   "issue": "adopte",
    "procedure": false,
    "commission": "commission des affaires sociales",
    "objet": "amendement",
    "formes": [
-    "Supprimer",
-    "objet:amendement",
-    "ligne fixe de suppression"
+    "Débloquer",
+    "objet:amendement"
    ],
-   "scrutin": 7438,
+   "scrutin": 9900,
    "etat": "rédigé (fiche)",
-   "sujet": "Supprimer la création d'un droit à l'aide à mourir"
+   "sujet": "Débloquer jusqu'à 10 000 euros d'épargne salariale"
   },
   {
    "role": "jour",
@@ -478,20 +477,20 @@
   {
    "role": "jour",
    "rang": 23,
-   "id": "T30",
-   "tension": "T",
+   "id": "T42",
+   "tension": "SR",
    "sens": 1,
    "issue": "adopte",
    "procedure": false,
-   "commission": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
+   "commission": "commission des affaires sociales",
    "objet": "amendement",
    "formes": [
-    "Rendre",
+    "Débloquer",
     "objet:amendement"
    ],
-   "scrutin": 8308,
+   "scrutin": 9904,
    "etat": "rédigé (fiche)",
-   "sujet": "Rendre imprescriptibles les crimes commis sur des mineurs"
+   "sujet": "Débloquer l'épargne salariale dès le premier enfant"
   },
   {
    "role": "jour",

@@ -107,10 +107,6 @@
     {
       "libelle": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
       "identifiant": "PO884839"
-    },
-    {
-      "libelle": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
-      "identifiant": "PO883517"
     }
   ],
   "textes": [
@@ -748,110 +744,110 @@
       "empreinte": "4958829106f80546c8a8dac5c9e283ae85ed8de8f049406e17b6fb1e286963bc"
     },
     {
-      "id": "T08",
+      "id": "T41",
       "role": "jour",
       "rang": 21,
-      "titre": "Supprimer la création d'un droit à l'aide à mourir",
+      "titre": "Débloquer jusqu'à 10 000 euros d'épargne salariale",
       "lignes": [
-        "La loi créerait un droit à l'aide à mourir pour certains malades incurables.",
-        "Le malade prendrait un produit mortel ; s'il ne le peut pas, un soignant le lui donnerait.",
-        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+        "L'épargne salariale vient de primes de l'entreprise, bloquées en principe cinq ans.",
+        "Pendant un an, on pourrait en retirer une fois jusqu'à 10 000 euros, pour tout achat.",
+        "Ces sommes resteraient exonérées d'impôt sur le revenu et de cotisations sociales."
       ],
-      "tension": "T",
-      "sens": 0,
+      "tension": "SR",
+      "sens": 1,
       "commission": "commission des affaires sociales",
       "auteur": {
         "type": "depute",
-        "nom": "Patrick Hetzel",
-        "feminin": false,
+        "nom": "Sylvie Bonnet",
+        "feminin": true,
         "groupe": "Droite Républicaine",
-        "depot": "2026-06-11"
+        "depot": "2026-11-12"
       },
       "vote": {
         "objet": "amendement",
-        "issue": "rejete",
-        "etape": "aucune",
-        "date": "2026-06-22",
+        "issue": "adopte",
+        "etape": "navette",
+        "date": "2026-11-16",
         "suite": null,
         "rejetDeProcedure": false
       },
       "scrutin": {
         "legislature": 17,
-        "numero": 7438
+        "numero": 9900
       },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7438",
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/9900",
       "raisons": [
         {
           "id": "r1",
           "cote": "pour",
-          "pole": 0,
-          "texte": "Ce texte romprait avec un acquis de notre civilisation : l'interdit de donner la mort.",
+          "pole": 1,
+          "texte": "C'est leur argent : le récupérer ne coûte pas un euro de dépense publique, ni un impôt nouveau.",
           "depute": {
-            "nom": "Dominique Potier",
+            "nom": "Christophe Mongardien",
             "feminin": false,
-            "groupe": "Socialistes et apparentés",
+            "groupe": "Ensemble pour la République",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
-            "date": "2026-06-22",
-            "extrait": "En divisant la société entre les éligibles et les non-éligibles, nous rompons de manière fondamentale avec une conquête de notre démocratie et de notre civilisation : l'interdit de donner la mort."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+            "date": "2026-11-16",
+            "extrait": "des millions de salariés ont de l'argent qui leur appartient sur un plan d'épargne, mais qui reste bloqué. Ce texte leur permet, pendant un an, de récupérer jusqu'à 5 000 euros pour financer un achat ou un projet – sans un euro supplémentaire de dépense publique, sans impôt nouveau et avec des garde-fous pour la trésorerie des entreprises."
           }
         },
         {
           "id": "r2",
           "cote": "pour",
-          "pole": 0,
-          "texte": "Donner la mort, même à la demande du malade, n'est pas un soin : la médecine ne doit pas servir à cela.",
+          "pole": "aucun",
+          "texte": "Les Français manquent de pouvoir d'achat : ils pourront acheter une voiture ou partir en vacances.",
           "depute": {
-            "nom": "Lisette Pollet",
-            "feminin": true,
+            "nom": "Alexandre Dufosset",
+            "feminin": false,
             "groupe": "Rassemblement National",
-            "elision": "de"
+            "elision": "d'"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
-            "date": "2026-06-22",
-            "extrait": "Donner la mort, même à la demande de celui qui souffre, n'est pas un acte de soin. Les mots ont un sens, le droit aussi. Depuis la loi Claeys-Leonetti, notre pays a fait le choix d'accompagner, de soulager et de ne jamais abandonner. Ce choix permet de répondre à la souffrance sans jamais franchir l'interdit de donner la mort. C'est pourquoi je vous propose de supprimer cet article, qui institue ce que le texte appelle une aide à mourir. La médecine ne doit pas devenir l'instrument de la mort."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+            "date": "2026-11-16",
+            "extrait": "Ce texte a été rétabli dans sa version initiale : nous avons réintroduit les dispositions permettant aux salariés de retirer jusqu'à 5 000 euros de leur plan d'épargne entreprise, que la gauche avait supprimées la semaine dernière en commission. Cela permettra aux Français, qui souffrent aujourd'hui d'un manque de pouvoir d'achat, de retirer cet argent pour acheter un véhicule, partir en vacances ou acheter des choses de la vie quotidienne."
           }
         },
         {
           "id": "r3",
           "cote": "contre",
-          "pole": 1,
-          "texte": "Croyant ou non, chacun aurait un vrai choix, en conscience, dans des conditions encadrées.",
+          "pole": 0,
+          "texte": "Cette épargne échappe aux cotisations, donc au pot commun qui permet à chacun de se soigner.",
           "depute": {
-            "nom": "Sandrine Rousseau",
-            "feminin": true,
-            "groupe": "Écologiste et Social",
+            "nom": "Yannick Monnet",
+            "feminin": false,
+            "groupe": "Gauche Démocrate et Républicaine",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
-            "date": "2026-06-22",
-            "extrait": "ce texte propose un choix aux personnes, un choix en conscience, exercé dans des conditions encadrées, mais un choix véritable. Que vous croyiez ou non, que vous vous reconnaissiez dans une morale ou dans une autre, cette possibilité vous est offerte."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+            "date": "2026-11-16",
+            "extrait": "Si vous refusez de soumettre ces revenus à cotisations, cela signifie que vous refusez que l'ensemble des salaires contribue au pot commun de la solidarité. C'est un véritable problème et, je le répète, ce sont deux choix de société qui s'affrontent dans cet hémicycle. De notre côté, nous estimons que, puisque vous considérez l'épargne salariale comme un salaire, elle doit être soumise à cotisations afin que les salariés aient le droit de se soigner dans ce pays."
           }
         },
         {
           "id": "r4",
           "cote": "contre",
-          "pole": 1,
-          "texte": "Aujourd'hui, seuls ceux qui en ont les moyens peuvent aller mourir en Suisse ou en Belgique.",
+          "pole": "aucun",
+          "texte": "Déjà tenté en 2004, 2008, 2013 et 2022 : cela ne crée aucun pouvoir d'achat, on dépense juste plus tôt.",
           "depute": {
-            "nom": "Mathilde Feld",
+            "nom": "Eva Sas",
             "feminin": true,
-            "groupe": "La France insoumise - Nouveau Front Populaire",
-            "elision": "de"
+            "groupe": "Écologiste et Social",
+            "elision": "d'"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
-            "date": "2026-06-22",
-            "extrait": "Quiconque a de l'argent peut aller mourir ailleurs qu'en France – nous l'avons dit à de multiples reprises, il est possible de se rendre en Suisse ou en Belgique, par exemple."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+            "date": "2026-11-16",
+            "extrait": "Des dispositifs similaires de déblocage de l'épargne salariale ont déjà été appliqués en 2004, 2008, 2013 et 2022, sans succès. La dernière réforme n'a permis de débloquer que 1,3 milliard d'euros, cela pour une raison simple : il existe déjà quatorze cas de déblocage anticipé, notamment pour financer l'achat d'un véhicule propre ou des travaux de rénovation. Le déblocage exceptionnel n'a jamais augmenté le pouvoir d'achat. Il ne fait que modifier le calendrier d'utilisation d'une épargne existante."
           }
         }
       ],
       "erratum": null,
-      "empreinte": "43c8b93250b0e1afdba0c968b4f404cacf0f71216b8efa17ea4099708af1ea07"
+      "empreinte": "c8fbf0d272135fcb4fd044649d4d6a60e36ac06ef2fe21998e4c77a82bd1d8e3"
     },
     {
       "id": "T09",
@@ -2653,95 +2649,78 @@
       "empreinte": "799d43481e9825139dc5678d98d40afe4fb9b34faac371f776870105a3a7f29c"
     },
     {
-      "id": "T30",
+      "id": "T42",
       "role": "jour",
       "rang": 23,
-      "titre": "Rendre imprescriptibles les crimes commis sur des mineurs",
+      "titre": "Débloquer l'épargne salariale dès le premier enfant",
       "lignes": [
-        "En 2026, un viol sur mineur ne peut plus être poursuivi après les 48 ans de la victime.",
-        "Cette limite disparaîtrait pour ce crime et d'autres crimes graves commis sur des enfants.",
-        "La justice pourrait alors poursuivre l'auteur à tout moment, tant qu'il est en vie."
+        "Une naissance ne permet de débloquer son épargne salariale qu'au troisième enfant.",
+        "Ce serait possible dès le premier, et si un enfant à charge est gravement malade.",
+        "Cette épargne reçoit des primes de l'entreprise, exonérées de cotisations sociales."
       ],
-      "tension": "T",
+      "tension": "SR",
       "sens": 1,
-      "commission": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
+      "commission": "commission des affaires sociales",
       "auteur": {
         "type": "depute",
-        "nom": "Arnaud Bonnet",
-        "feminin": false,
-        "groupe": "Écologiste et Social",
-        "depot": "2026-07-09"
+        "nom": "Sylvie Bonnet",
+        "feminin": true,
+        "groupe": "Droite Républicaine",
+        "depot": "2026-11-12"
       },
       "vote": {
         "objet": "amendement",
         "issue": "adopte",
         "etape": "navette",
-        "date": "2026-07-16",
+        "date": "2026-11-16",
         "suite": null,
         "rejetDeProcedure": false
       },
       "scrutin": {
         "legislature": 17,
-        "numero": 8308
+        "numero": 9904
       },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/8308",
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/9904",
       "raisons": [
         {
           "id": "r1",
           "cote": "pour",
           "pole": 1,
-          "texte": "Le droit européen et international évolue, mais notre société reste archaïque dans ses principes.",
+          "texte": "Cela ne remplace aucune aide : les familles pourraient en plus puiser dans leur propre épargne.",
           "depute": {
-            "nom": "Arnaud Bonnet",
-            "feminin": false,
-            "groupe": "Écologiste et Social",
-            "elision": "d'"
+            "nom": "Sylvie Bonnet",
+            "feminin": true,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
-            "date": "2026-07-16",
-            "extrait": "Non seulement notre société ne considère pas la parole des enfants, mais elle va plus loin : elle ne considère pas la parole des adultes, des associations et des collectifs qui s'occupent d'eux. Cela ne date pas d'aujourd'hui, pas plus que le débat sur l'imprescriptibilité. Depuis plus de trente ans, voire quarante ou cinquante ans, des associations en parlent, expliquent, essayent de le faire comprendre à tout le monde. Le droit européen, les législations des pays de l'Union et le droit international évoluent, alors que notre société reste archaïque dans ses principes."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+            "date": "2026-11-16",
+            "extrait": "Cette dernière faculté ne se substituerait en rien à la solidarité nationale, mais s'ajouterait aux prestations existantes, notamment l'allocation journalière de présence parentale (AJPP), en permettant aux familles de mobiliser leur propre épargne face à des dépenses imprévues."
           }
         },
         {
           "id": "r2",
           "cote": "pour",
           "pole": "aucun",
-          "texte": "Il est faux de dire que les preuves seront trop anciennes : chaque dossier doit être examiné.",
+          "texte": "Pouvoir s'en servir à la naissance d'un enfant rend cette épargne plus attractive pour les salariés.",
           "depute": {
-            "nom": "Sabine Gervais",
-            "feminin": true,
-            "groupe": "Les Démocrates",
+            "nom": "Gérault Verny",
+            "feminin": false,
+            "groupe": "Union des droites pour la République",
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
-            "date": "2026-07-16",
-            "extrait": "Il est par ailleurs faux d'affirmer que les preuves seront trop anciennes. Nous devons aux victimes la garantie que chaque dossier sera examiné."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+            "date": "2026-11-16",
+            "extrait": "Cette proposition de loi représente bien plus qu'un coup de pouce ponctuel à la consommation, elle renforce la confiance. En effet, on accepte plus facilement d'épargner lorsqu'on sait que cet effort pourra servir le jour où l'on en aura besoin. Rendre l'épargne accessible lors d'une naissance, d'une adoption, de la maladie grave d'un enfant, c'est la rendre plus attractive."
           }
         },
         {
           "id": "r3",
           "cote": "contre",
           "pole": 0,
-          "texte": "En France, seuls les crimes contre l'humanité sont imprescriptibles : l'étendre modifierait cet équilibre.",
-          "depute": {
-            "nom": "Sophie Blanc",
-            "feminin": true,
-            "groupe": "Rassemblement National",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
-            "date": "2026-07-16",
-            "extrait": "En revanche, nous ne pensons pas que l'imprescriptibilité constitue la bonne réponse puisque, en droit français, elle demeure une exception réservée aux crimes contre l'humanité, précisément en raison de leur gravité exceptionnelle : je pense notamment aux génocides, aux faits de torture et à la déportation. Le droit international reconnaît du reste la spécificité du crime contre l'humanité. Étendre l'imprescriptibilité à d'autres infractions, aussi graves soient-elles, modifierait profondément cet équilibre."
-          }
-        },
-        {
-          "id": "r4",
-          "cote": "contre",
-          "pole": "aucun",
-          "texte": "Des avocats le disent : plus le temps passe, plus on risque de ne pas avoir de procès équitable.",
+          "texte": "Avec des cotisations, on n'a pas à puiser dans son épargne quand son enfant tombe gravement malade.",
           "depute": {
             "nom": "Yannick Monnet",
             "feminin": false,
@@ -2749,14 +2728,31 @@
             "elision": "de"
           },
           "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
-            "date": "2026-07-16",
-            "extrait": "Je n'ai quant à moi pas de certitude. Des avocats expliquent que l'imprescriptibilité est une promesse d'illusions et que plus le temps passe, plus on risque de ne pas avoir de procès équitable."
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+            "date": "2026-11-16",
+            "extrait": "En fait, voilà les deux sociétés un peu différentes que j'évoquais. Dans la société que nous défendons, les salariés n'ont pas besoin de taper dans leur épargne pour faire face à la maladie grave de leur enfant, parce qu'ils cotisent. Dans votre société, où il n'y a pas de cotisations, que se passe-t-il ? La personne tape dans son épargne quand elle a un enfant gravement malade. Ce sont là nos deux points de vue, nos deux visions de la société. Et c'est pour cela que nous sommes contre ce texte."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "C'est au décret d'en décider : certains cas seraient dans la loi, d'autres non, la loi serait mal écrite.",
+          "depute": {
+            "nom": "Louise Morel",
+            "feminin": true,
+            "groupe": "Les Démocrates",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+            "date": "2026-11-16",
+            "extrait": "Sur de nombreux textes, nous confondons le domaine législatif et le domaine réglementaire. C'est le cas pour le déblocage de l'épargne salariale lors de l'arrivée d'un enfant. Le groupe Les Démocrates est favorable à cette disposition, mais nous aurions préféré qu'elle relève du domaine réglementaire. La loi sera mal écrite : certains cas de déblocage auront une valeur législative et seront à la main du Parlement, d'autres auront une valeur réglementaire et seront à la main du gouvernement. Nous pensons que ce n'est pas sérieux"
           }
         }
       ],
       "erratum": null,
-      "empreinte": "cd213e86d253b28887fb6b66d5dcb3a364c5a96066ab62e930c25c646736f8ac"
+      "empreinte": "735e73f6082e70c855a12bcad7f9977ac694bc1a1c3e6220b8c207a69ef989a5"
     },
     {
       "id": "T34",

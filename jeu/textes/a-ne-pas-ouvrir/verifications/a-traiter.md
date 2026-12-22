@@ -9,7 +9,7 @@
 - **Jour 26 : T36 (3264), entrée** le 22 décembre 2026. Fidélité (rapport n° 11) : OK, notes corrigées ; annotation (vague 12) : 0 écart ; recoupement n° 9 : libre ; relevé (vague 12) : l'écart de « suite » tranché, la fiche est juste (le texte entier a été rejeté le même jour, mais par un vote à part, sur l'ensemble, après l'adoption d'autres articles ; à l'écran, rien de faux). Retouche facultative de r1 non appliquée.
 - **Confirmations** : ajoutées, les deux clés proposées par l'outil (`C16:T36:204ee789:raisons[0].depute.elision`, `C24:lot:-:tension:L:1`) ; retirées, deux clés devenues sans objet (`C24:lot:-:tension:L:0`, `C24:lot:-:tension:EP:5`) ; **16 clés**.
 - Contrôles P = 21 et P = 22 (`--lancement --comptes`, et avec `--organes`) et `npm run -s controle` : **OK**, 0 bloquant. `docs/etape-6/sortie/echeances.md` (« Les textes devant soi ») mis à jour : 26 jours couverts.
-- **T30, à relire avant le jour 23 (12 ou 13 janvier)** : promulgation, saisine du Conseil constitutionnel, sort de l'article 11 bis A ; **si la loi est promulguée avant le 1er janvier 2027**, appliquer à la ligne 1 le remplacement tenu prêt (note « Suite » ; le texte, déjà au lot et pas encore ouvert, repasse alors l'annotation). Ce rappel n'a pas de gardien nommé : à confier.
+- *(Sans objet depuis le 22 décembre 2026 : T30 est sortie, vingt et unième agent.)* **T30, à relire avant le jour 23 (12 ou 13 janvier)** : promulgation, saisine du Conseil constitutionnel, sort de l'article 11 bis A ; **si la loi est promulguée avant le 1er janvier 2027**, appliquer à la ligne 1 le remplacement tenu prêt (note « Suite » ; le texte, déjà au lot et pas encore ouvert, repasse alors l'annotation). Ce rappel n'a pas de gardien nommé : à confier.
 - **T34, à relire avant le jour 24 (13 ou 14 janvier)** : lecture définitive, promulgation ; **si la loi est promulguée avant**, appliquer la note « Ligne 1 tenue prête » (le texte, pas encore ouvert, repasse alors l'annotation). Sans gardien nommé : à confier, avec T30.
 - **T35 : la décision n° 2026-906 DC reste à lire** (point 19 du rapport n° 10 ; site du Conseil refusé à Contenu comme à la vérification). Quelqu'un qui y a accès cherche « L. 228-2 » (dix minutes) ; une censure de la mesure ferait sortir T35 avant le jour 25 (14 ou 15 janvier ; D-073 point 7). Dans la même lecture, « 706-25-23 » pour T11 (jour 7).
 - **Règle d'équipe proposée** (`ETAT.md`, douzième agent, section 3, précisée par le treizième agent) : une raison n'est servie que si elle plaide la mesure du titre et si c'est le motif que l'orateur donne lui-même à son vote ; test en deux questions, la première précisée (« une autre mesure du même texte, d'un autre objet », défini). T33 r3, T30 r4, T35 r2 et T36 r1 y échouent ; T34 r4, T36 r2, r3 et r4 passent. **À trancher par l'orchestrateur** ; si elle est adoptée, T36 r1 serait à remplacer (variante A du rapport n° 11), puis à annoter à l'aveugle.
@@ -148,6 +148,23 @@
 - **Entrée** : si les deux passent, ensemble ; si un seul passe, il entre seul, et l'autre jour garde T08 ou T30, qui ne doit pas s'ouvrir, jusqu'à son remplacement. Dans les deux cas, dans une version suivante, avec un nouvel « allez-y » du porteur (D-082, point 1).
 - **Même erreur ailleurs** (rapport n° 17, « Hors demande ») : quatre mentions de la liste courte du dix-neuvième agent, ci-dessus, sont corrigées et marquées. Le recoupement n° 13 avait signalé le montant comme non vérifié. T19 (retirée) n'en dit rien.
 
+## Jours 21 et 23 : entrée au lot, vingt et unième agent
+
+*Vingt et unième agent Contenu, 22 décembre 2026. Détail : `ETAT.md`, section « vingt et unième agent ». Rien n'est commité.*
+
+- **T41 au jour 21, T42 au jour 23**, entrées après toutes leurs vérifications sur le modèle de relecture : lectures à l'aveugle n° 5 et n° 6, relevé n° 5, fidélité n° 17 (retouches appliquées) puis n° 18 (OK). Les deux précisions de note du rapport n° 18 sont appliquées à T42 ; les empreintes ne changent pas.
+- **T08 et T30 sortent**, jamais ouvertes : `source/retirees/T08-7438.json`, `source/retirees/T30-8308.json`, avec une note « Sortie du lot ».
+- **Aucun autre jour ne bouge** : les 26 autres textes de `lot-test.json` sont identiques octet pour octet. Dans la table, seules les cases 21 et 23 changent.
+- **Confirmations, 18 clés.** Ajoutées : `C16:T41:c8fbf0d2:raisons[2].depute.elision`, `C16:T42:735e73f6:raisons[2].depute.elision` et `C24:lot:-:tension:T:0`. Retirée : `C16:T30:cd213e86:raisons[3].depute.elision`, devenue sans objet. La raison de chaque clé est dans `ETAT.md`, point 4.
+- **Contrôles** : premier jour au 21 et au 22 décembre (`--lancement --comptes`, avec et sans `--organes`), `npm run -s controle`, `construire.py` : **OK**, 0 bloquant.
+- **Fragile, à savoir** : les lecteurs retiennent la clé pour T41 et T42, mais T42 se lit aussi comme un soutien aux familles (quatre lecteurs sur quatre hésitent sur son sens). Aucune décision n'est demandée.
+- **Plus aucune raison** de Yannick Monnet ni de Sylvie Bonnet au lot (trois chacun, le plafond) ; le dossier de T41 et T42 est à son plafond de deux textes.
+- **Sur la table entière** (notes de `construire.py`, non bloquantes) : SR passe à 9 cases (attendu 5 à 8) et T reste à 4 (attendu 5 à 8). Les cases prévues après le jour 28 sont à revoir à l'allongement.
+- **À relire avant le jour 21** (le 10 ou le 11 janvier) : la promulgation de la loi de T41 et T42, et une saisine du Conseil constitutionnel. Au 22 décembre, la page du dossier ne montre ni l'une ni l'autre. Aucun gardien n'est nommé : à confier.
+- **Jour 26 : vide** ; question au porteur au plus tard le 3 janvier (D-081, point 3).
+- **Mise en service** : dans une version suivante, avec un nouvel « allez-y » du porteur (D-082, point 1).
+- **Devenus sans objet** : les deux rappels sur T30, plus haut (« Le lot » et « À ratifier ou à savoir »).
+
 ## À ratifier ou à savoir
 
 - **Deux questions du rapport de fidélité n° 9** : (1) T33 r3 et T30 r4 sont deux raisons « contre » dont l'orateur donne une autre raison à son vote (l'origine de l'amendement, la méthode) ; rien de faux ; faut-il une règle qui le borne ? (2) Pour T33, l'argument le plus solide du « contre » n'est dit que par le ministre, sans groupe : même question que pour les rapporteurs (rapport n° 7), à poser une fois.
@@ -156,7 +173,7 @@
 - **T27 (jour 18)** : texte encore au Sénat ; sort à relire avant le 7 janvier (note « Suite »).
 - **T29 (jour 20)** : troisième lecture à l'Assemblée (texte n° 3613, déposé le 10 décembre 2026) ; sort à relire avant le 9 janvier (note « Suite »).
 - **T02 (entrée 2)** : proposition de loi au Sénat depuis le 3 décembre 2026 ; sort à relire avant le 10 janvier.
-- **T30 (jour 23)** : loi adoptée par les deux assemblées ; promulgation, saisine du Conseil constitutionnel et sort de l'article 11 bis A à relire avant le 12 janvier.
+- *(Sans objet depuis le 22 décembre 2026 : T30 est sortie, vingt et unième agent.)* **T30 (jour 23)** : loi adoptée par les deux assemblées ; promulgation, saisine du Conseil constitutionnel et sort de l'article 11 bis A à relire avant le 12 janvier.
 - **C23 depuis l'entrée de T25** : « solidarité ou responsabilité » est à 3 sens 0 pour 1 sens 1 sur la première fenêtre ; note confirmée par Contenu (la table finit à 4 pour 4 sur 56 jours ; le serveur ne relève rien en lancement). Les prochains textes de cette tension doivent être de sens 1.
 
 ## Pour Back-end

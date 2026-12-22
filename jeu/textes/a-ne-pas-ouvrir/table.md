@@ -27,9 +27,9 @@
 | jour 18 | SO | 0 | rejete | commission des lois | 4746 | Supprimer le renouvellement automatique des titres de séjour | rédigé (fiche) | fiche écrite |
 | jour 19 | SR | 0 | adopte | (résolution) | 2257 | Demander l'abrogation de la retraite à 64 ans | rédigé (fiche) | fiche écrite |
 | jour 20 | EP | 0 | adopte | commission des finances | 7372 | Nationaliser ArcelorMittal France | rédigé (fiche) | fiche écrite |
-| jour 21 | T | 0 | rejete | commission des affaires sociales | 7438 | Supprimer la création d'un droit à l'aide à mourir | rédigé (fiche) | fiche écrite |
+| jour 21 | SR | 1 | adopte | commission des affaires sociales | 9900 | Débloquer jusqu'à 10 000 euros d'épargne salariale | rédigé (fiche) | fiche écrite |
 | jour 22 | P | 0 | rejete | commission du développement durable et de l'aménagement du territoire | 6615 | Interdire les constructions nouvelles sur les glaciers | rédigé (fiche) | fiche écrite |
-| jour 23 | T | 1 | adopte | commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants | 8308 | Rendre imprescriptibles les crimes commis sur des mineurs | rédigé (fiche) | fiche écrite |
+| jour 23 | SR | 1 | adopte | commission des affaires sociales | 9904 | Débloquer l'épargne salariale dès le premier enfant | rédigé (fiche) | fiche écrite |
 | jour 24 | L | 1 | rejete | commission des affaires économiques | 10090 | Supprimer l'essai qui confie le droit au logement aux villes | rédigé (fiche) | fiche écrite |
 | jour 25 | SO | 0 | rejete | commission des affaires économiques | 3264 | Indiquer le pays d'origine de tous les aliments | rédigé (fiche) | fiche écrite |
 | jour 26 | EP | 1 | adopte | à déterminer (remplacement M) | — | À remplacer (9359 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a) | à remplacer | basse |
@@ -66,9 +66,9 @@
 
 ## Comptes
 
-- Rejets parmi les 55 jours : 28 (fenêtres de 28 jours : 10 à 18, C20, vérifié).
-- Par tension (sens 0 / sens 1) : S 4/3 ; EM 3/3 ; SR 4/3 ; P 3/3 ; T 3/3 ; SO 4/4 ; EP 4/4 ; L 4/3.
-- « Tradition ou changement » : 3 « tradition » pour 3 « changement » (D-064 : au moins un quart de « tradition ») ; 6 textes du jour (C24 : 6 à 8 sur 56).
+- Rejets parmi les 55 jours : 27 (fenêtres de 28 jours : 10 à 18, C20, vérifié).
+- Par tension (sens 0 / sens 1) : S 4/3 ; EM 3/3 ; SR 4/5 ; P 3/3 ; T 2/2 ; SO 4/4 ; EP 4/4 ; L 4/3.
+- « Tradition ou changement » : 2 « tradition » pour 2 « changement » (D-064 : au moins un quart de « tradition ») ; 4 textes du jour (C24 : 6 à 8 sur 56).
 - Commissions : plafond de 6 par fenêtre de 28 jours tenu (C25) ; la commission des affaires sociales est au plafond dans la fenêtre des jours 1 à 28.
 - Textes entiers adoptés : deux au plus par fenêtre de 28 jours (C21, objet du vote) ; T04 et T09 tiennent la première fenêtre, T15 et T19 attendent en réserve leur jour (29 ou après).
 - États : rédigé (fiche) 28, à remplacer 21, à pourvoir 5, candidat, à lire 4, fiche écrite, vérifiée, en attente (texte entier adopté : jour 29 ou après, C21) 1.

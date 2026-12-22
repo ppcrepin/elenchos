@@ -1279,3 +1279,58 @@ Les notes des fiches sont corrigées.
    **Changer le seul libellé du paquet, sans changer celui des joueurs, serait truquer la mesure** : je l'écarte.
 
 Outils de ce tour (scratchpad, `contenu-18-scripts/`) : `tour4.py`. Essais sur copie : `contenu-18/essai-r4/` (`sim2`, `sim3`, `swap`) et `contenu-18/travail-r4/` (T15 retouchée au jour 26).
+
+## 22 décembre 2026 — vingt et unième agent Contenu : T41 et T42 entrées aux jours 21 et 23
+
+Sources : `verifications/reprise-modele-22-decembre/` (`annotation-5/`, `annotation-6/`, `releve-5/`, `fidelite/rapport-17-2026-12-22.md`, `fidelite/rapport-18-2026-12-22.md`) ; `verifications/a-traiter.md`, sections du dix-neuvième et du vingtième agent. Rien n'est commité.
+
+### 1. Les vérifications, toutes sur le modèle de relecture (D-071)
+
+- **Lecture à l'aveugle n° 5** (`annotation-5/`) : paquet A, la tension et le sens de T41 et de T42 lus comme la clé par les deux lecteurs (a9, a10) ; paquet B, les huit raisons lues comme la clé, côté et valeur (b5, b6).
+- **Lecture à l'aveugle n° 6**, sur les fiches retouchées (`annotation-6/`) : la tension et le sens lus comme la clé (a11, a12) ; les deux r3 retouchées aussi (b7, b8).
+- Les « écarts » des fichiers de comparaison sont les éléments non demandés à chaque lecteur (« sans réponse ») : relu sur `cle.json` et les réponses, aucun écart de fond.
+- **Relevé des votes n° 5** (`releve-5/`) : 0 écart pour les deux lecteurs.
+- **Fidélité** : rapport n° 17, retouches requises, appliquées par le vingtième agent ; rapport n° 18, OK pour les deux.
+- **Fragilité, à savoir** (doutes des lecteurs a9 à a12) : pour T41, les quatre lecteurs du paquet A hésitent avec « sécurité ou liberté » (disposer de son argent). Pour T42, trois sur quatre hésitent ainsi, trois avec « tradition ou changement », et les quatre hésitent sur le sens (un soutien aux familles, lu « solidarité »). Tous retiennent la clé ; la règle posée d'avance est tenue. Le mot « reçoit », que le rapport n° 18 demandait de surveiller, n'est relevé par aucun lecteur.
+
+### 2. Les notes de T42 (rapport n° 18, B.6)
+
+- « Suite » : « le II, même règle, rédaction retouchée » devient « le II, inchangé », mot pour mot celui du texte adopté n° 365. Ajouté : la commission mixte paritaire a resserré la fin de la phrase (« dans d'autres situations déterminées par décret ») ; les deux cas de la fiche n'en sont pas touchés.
+- « Lignes » : « voté tel quel […] identique » devient « voté sans sous-amendement » ; le I est identique ; le II garde la règle, avec d'autres mots, cités.
+- « Lignes », en plus (B.6, « Détail ») : les articles L. 3312-4 et L. 3325-1 sont ceux que le rapport n° 3468 cite pour l'intéressement et la participation ; pour l'abondement, il dit un « régime comparable », sans article.
+- Les notes n'entrent pas dans l'empreinte : T42 garde `735e73f6`, T41 `c8fbf0d2`. Rien ne repasse la lecture à l'aveugle.
+- Notes d'entrée, sur les deux fiches : « Fidélité (rapport n° 18) », « Entrée » (à la place de « Attente »), « Place ».
+
+### 3. L'entrée
+
+- **T41 au jour 21**, à la place de T08 ; **T42 au jour 23**, à la place de T30. Chacune prend la position de la fiche sortie dans `source/lot-source.json`.
+- **Rien d'autre ne bouge.** Dans `lot-test.json`, les 26 autres textes sont identiques octet pour octet, empreinte comprise, et l'ordre des places est le même. Comparaison : `contenu-21/comparer.py` (scratchpad), contre la copie d'avant, `contenu-21/avant/`.
+- **T08 et T30 sortent**, jamais ouvertes, comme T04 ce matin : `source/retirees/T08-7438.json` et `source/retirees/T30-8308.json`. Chacune garde sa fiche, avec une note « Sortie du lot » : remplacée par T41 ou T42 ; motif, sa note « Retrait (décidé) » et D-081, point 1.
+- **`source/en-attente/`** ne garde plus T41 ni T42 : elles vivent dans `source/lot-source.json`. Restent 7260, T15, T38 et T39.
+- **La table** : `planifier.py` trouve un ordre à l'essai 1 (59 cases) ; seules les cases des jours 21 et 23 changent. `table.md`, `fiches.md` et `controles.md` sont refaits par les outils.
+- La commission spéciale de T30 ne sert plus aucun texte : elle sort de `lot-test.json` (C15) et reste dans la source.
+- Outil : `contenu-21/entrer.py` (scratchpad), passé d'abord sur une copie (`contenu-21/essai/`), puis sur le lot. Les deux résultats sont identiques.
+
+### 4. Les confirmations (18 clés)
+
+Une ligne par clé, avec le contrôle qui la demande et la vérification qui la fonde :
+- `C16:T41:c8fbf0d2:raisons[2].depute.elision` : C16 relève un nom en Y. « De Yannick Monnet » est juste, puisque le y se prononce comme une consonne. C'est le même constat que celui déjà confirmé pour T25 ; l'orateur est confirmé par les rapports de fidélité n° 17 et 18.
+- `C16:T42:735e73f6:raisons[2].depute.elision` : même constat, même orateur, mêmes rapports.
+- `C24:lot:-:tension:T:0` : C24 relève 0 texte « tradition ou changement » (borne basse 2 pour 25 textes du jour). Il est confirmé par D-081, point 1 : le lot de lancement n'en a aucun, après les lectures propres à l'aveugle (`lot-propre/`, `annotation-4/`). Cette clé est à retirer dès qu'un vrai texte de cette tension entre (D-081, point 4).
+- **Retirée** : `C16:T30:cd213e86:raisons[3].depute.elision`, sans objet puisque T30 est sortie (le serveur la relevait en note « confirmation sans objet »).
+- `C24:lot:-:tension:L:1` reste demandée : il n'y a toujours qu'un texte « décision locale ou décision nationale ».
+
+### 5. Contrôles
+
+- `node outils/controle-textes.ts textes/a-ne-pas-ouvrir/lot-test.json --lancement --comptes`, avec le premier jour au 21 puis au 22 décembre : **OK** (28 textes). Avec `--organes` : **OK**. `npm run -s controle` : **OK**. `construire.py` : 28 textes, **0 bloquant**.
+- Notes de `construire.py`, non bloquantes :
+  - sur la table entière, C24 donne SR à 9 cases (attendu 5 à 8) et T à 4 (attendu 5 à 8). Les cases prévues après le jour 28 sont donc à revoir à l'allongement (D-081, points 3 à 5) ;
+  - C22 sur le lot écrit : Horizons & Indépendants reste à 5 raisons (bornes 6,8 à 13,6), comme avant l'entrée ; le serveur, qui juge un lot de lancement sur ce qui reste possible, ne bloque pas.
+- **Orateurs** (D-073, point 8) : Yannick Monnet et Sylvie Bonnet sont à 3 raisons, le plafond. Plus aucune raison d'eux au lot. Personne ne parle deux jours de suite.
+- **Dossier** (D-073, point 6) : T41 et T42 viennent du même dossier, soit 2 textes, le plafond ; T19, du même dossier, est retirée.
+
+### 6. Ce qui reste
+
+- **Jour 26 : vide.** D-081, point 3 : la question au porteur se pose au plus tard le 3 janvier.
+- **Mise en service** : ce lot part dans une version suivante, avec un nouvel « allez-y » du porteur (D-082, point 1). La branche d'installation n'est pas touchée.
+- **Le sort de T41 et de T42 est à relire avant le jour 21** (le 10 ou le 11 janvier) : promulgation, saisine du Conseil constitutionnel. Au 22 décembre, la page du dossier ne montre ni l'une ni l'autre. Aucun gardien n'est nommé : à confier.

@@ -1,0 +1,121 @@
+{
+ "id": "T08",
+ "role": "jour",
+ "rang": 21,
+ "titre": "Supprimer la création d'un droit à l'aide à mourir",
+ "lignes": [
+  "La loi créerait un droit à l'aide à mourir pour certains malades incurables.",
+  "Le malade prendrait un produit mortel ; s'il ne le peut pas, un soignant le lui donnerait.",
+  "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+ ],
+ "tension": "T",
+ "sens": 0,
+ "commission": "commission des affaires sociales",
+ "auteur": {
+  "type": "depute",
+  "nom": "Patrick Hetzel",
+  "feminin": false,
+  "groupe": "Droite Républicaine",
+  "depot": "2026-06-11"
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-06-22",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 7438
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7438",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Ce texte romprait avec un acquis de notre civilisation : l'interdit de donner la mort.",
+   "depute": {
+    "nom": "Dominique Potier",
+    "feminin": false,
+    "groupe": "Socialistes et apparentés",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
+    "date": "2026-06-22",
+    "extrait": "En divisant la société entre les éligibles et les non-éligibles, nous rompons de manière fondamentale avec une conquête de notre démocratie et de notre civilisation : l'interdit de donner la mort."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Donner la mort, même à la demande du malade, n'est pas un soin : la médecine ne doit pas servir à cela.",
+   "depute": {
+    "nom": "Lisette Pollet",
+    "feminin": true,
+    "groupe": "Rassemblement National",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
+    "date": "2026-06-22",
+    "extrait": "Donner la mort, même à la demande de celui qui souffre, n'est pas un acte de soin. Les mots ont un sens, le droit aussi. Depuis la loi Claeys-Leonetti, notre pays a fait le choix d'accompagner, de soulager et de ne jamais abandonner. Ce choix permet de répondre à la souffrance sans jamais franchir l'interdit de donner la mort. C'est pourquoi je vous propose de supprimer cet article, qui institue ce que le texte appelle une aide à mourir. La médecine ne doit pas devenir l'instrument de la mort."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Croyant ou non, chacun aurait un vrai choix, en conscience, dans des conditions encadrées.",
+   "depute": {
+    "nom": "Sandrine Rousseau",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
+    "date": "2026-06-22",
+    "extrait": "ce texte propose un choix aux personnes, un choix en conscience, exercé dans des conditions encadrées, mais un choix véritable. Que vous croyiez ou non, que vous vous reconnaissiez dans une morale ou dans une autre, cette possibilité vous est offerte."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Aujourd'hui, seuls ceux qui en ont les moyens peuvent aller mourir en Suisse ou en Belgique.",
+   "depute": {
+    "nom": "Mathilde Feld",
+    "feminin": true,
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
+    "date": "2026-06-22",
+    "extrait": "Quiconque a de l'argent peut aller mourir ailleurs qu'en France – nous l'avons dit à de multiples reprises, il est possible de se rendre en Suisse ou en Belgique, par exemple."
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Remplace le scrutin 7433 (suppression de l'article premier, qui ne crée pas le droit : vérification de fidélité) par le scrutin 7438, le même jour : suppression de l'article 2, qui « définit le droit à l'aide à mourir ». Même case (tradition, sens 0, rejeté). Vote libre dans plusieurs groupes : il ne suit pas une ligne de parti.",
+  "Objet": "Amendements identiques de suppression de l'article 2 de la proposition de loi relative au droit à l'aide à mourir, nouvelle lecture, texte 2915 : n° 18 (Patrick Hetzel), 94 (Christophe Bentz), 607, 801, 831, 1123, 1267, 1383 et 1499, tous rejetés ensemble (78 pour, 103 contre). L'auteur retenu est Patrick Hetzel : voir la note « Auteur » (le titre du scrutin, qui nomme Christophe Bentz, est fautif).",
+  "Mesure déjà jouée": "La suppression de l'article premier a été votée trois fois (scrutins 1773, 5510 et 7433) et celle de l'article 2 aussi en lectures précédentes : un seul scrutin du dossier au lot, hors la réserve 1 (texte entier), à ne servir que si celui-ci tombe (A.5).",
+  "Lignes": "Article 2 : définition du droit à l'aide à mourir (recours à une substance létale, administrée par la personne ou, si elle ne le peut pas, par un médecin ou un infirmier) ; « Sous conditions » sans « strictes » (vérification de fidélité). Les conditions (malades concernés) sont à l'article 4 : « certains malades incurables » à vérifier.",
+  "Raisons": "Les quatre extraits viennent du débat de l'article 2, avant le vote. r1 et r2 : attendues « tradition » ; r3 et r4 : attendues « changement ».",
+  "Auteur": "Patrick Hetzel (Droite Républicaine), premier signataire de l'amendement n° 18, déposé le 11 juin 2026 : open data des amendements (texte 2915), compte rendu (« La parole est à M. Patrick Hetzel, pour soutenir l'amendement no 18 », paragraphe 4127012) et lien de la page du scrutin concordent contre le titre du scrutin, qui a gardé le nom du scrutin précédent (7433). Consigne de l'orchestrateur : suivre l'open data et le compte rendu (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md) ; relevé des votes, reprise-1).",
+  "Titre": "« Supprimer la création d'un droit à l'aide à mourir » (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md)) : l'ancien titre laissait croire que ce droit existe déjà.",
+  "Ligne 2": "Réécrite (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md)) : l'article 2 dit que la personne s'administre la substance « ou, lorsqu'elle n'est physiquement pas en mesure de le faire », se la fait administrer par un médecin ou un infirmier (texte n° 2915).",
+  "r4": "Pôle 1 (changement), lu ainsi par Annotation à l'aveugle, reprise-1 (verifications/reprise-1/annotation/ecarts.txt) : l'accès inégal à l'aide à mourir à l'étranger devient l'attendue du côté « contre ». Le côté « contre » n'a donc plus d'inattendue (A.7, point 6).",
+  "r2": "Remplace Hanane Mansouri (inattendue pratique : les soins palliatifs manquent), puisque le côté « contre » n'a plus d'inattendue (r4). Lisette Pollet (Rassemblement National, a voté pour), paragraphe 4127043 : attendue (tradition : la vocation de la médecine, ne jamais donner la mort).",
+  "Retrait (décidé)": "Décidé le 22 décembre 2026 (dix-huitième agent Contenu, quatrième tour), règle posée d'avance. Lectures propres du texte seul, sur le modèle de relecture : t1 « sécurité ou liberté », t2 « tradition ou changement » (verifications/reprise-modele-22-decembre/lot-propre/) ; un seul lecteur s'écarte, donc cas T13 : troisième lecture ; a7 et a8, où T08 servait de témoin (verifications/reprise-modele-22-decembre/annotation-4/), lisent tous deux « sécurité ou liberté ». Une lecture sur quatre tient la clé : T08 ne doit pas être servie sous « tradition ou changement ». Pas de réécriture : les lecteurs citent le fond du débat (« protéger les plus fragiles » contre « la liberté de choisir sa fin de vie »), non un mot des lignes ; une ligne qui ferait lire la tradition ajouterait un indice que le vote ne porte pas. Pas de clé « sécurité ou liberté » : 5 textes S pour 25 textes du jour, la borne haute de C24 ; un sixième la dépasserait. Échangée avec T25 le même jour (jour 5 -> jour 21), pour que le jour à repourvoir s'ouvre le 10 ou le 11 janvier 2027 à 18h au lieu du 25 ou du 26 décembre ; reste au lot, non ouverte, jusqu'à son remplacement (sans elle, C3 ou C24 échoue). La réserve 1 (7894, même dossier, même débat) tombe avec elle. La lecture des tensions du matin (verifications/reprise-modele-22-decembre/annotation/, a1 et a2) est nulle : les lecteurs avaient vu le paquet B, qui montre la tension ; elle a été refaite proprement (verifications/reprise-modele-22-decembre/lot-propre/).",
+  "Place (jour 21)": "Venue du jour 5 le 22 décembre 2026 (échange avec T25). Aucun orateur commun avec T29 (jour 20) ni T33 (jour 22) ; tensions voisines EP et P.",
+  "Sortie du lot": "Sortie du lot le 22 décembre 2026 (vingt et unième agent Contenu), jamais ouverte : remplacée au jour 21 par T41 (scrutin 9900), entrée après toutes ses vérifications. Motif : la note « Retrait (décidé) » (lue « sécurité ou liberté » à l'aveugle) et D-081, point 1 (aucun texte « tradition ou changement » au lot de lancement)."
+ }
+}

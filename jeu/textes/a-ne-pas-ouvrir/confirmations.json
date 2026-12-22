@@ -14,8 +14,10 @@
     "C18:T29:0679dc4e:lignes[0]",
     "C16:T25:83acef61:raisons[0].depute.elision",
     "C16:T25:83acef61:raisons[1].depute.elision",
-    "C16:T30:cd213e86:raisons[3].depute.elision",
     "C24:lot:-:tension:L:1",
-    "C16:T36:b8a572eb:raisons[0].depute.elision"
+    "C16:T36:b8a572eb:raisons[0].depute.elision",
+    "C16:T41:c8fbf0d2:raisons[2].depute.elision",
+    "C16:T42:735e73f6:raisons[2].depute.elision",
+    "C24:lot:-:tension:T:0"
   ]
 }

@@ -823,123 +823,130 @@
    }
   },
   {
-   "id": "T08",
+   "id": "T41",
    "role": "jour",
    "rang": 21,
-   "titre": "Supprimer la création d'un droit à l'aide à mourir",
+   "titre": "Débloquer jusqu'à 10 000 euros d'épargne salariale",
    "lignes": [
-    "La loi créerait un droit à l'aide à mourir pour certains malades incurables.",
-    "Le malade prendrait un produit mortel ; s'il ne le peut pas, un soignant le lui donnerait.",
-    "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+    "L'épargne salariale vient de primes de l'entreprise, bloquées en principe cinq ans.",
+    "Pendant un an, on pourrait en retirer une fois jusqu'à 10 000 euros, pour tout achat.",
+    "Ces sommes resteraient exonérées d'impôt sur le revenu et de cotisations sociales."
    ],
-   "tension": "T",
-   "sens": 0,
+   "tension": "SR",
+   "sens": 1,
    "commission": "commission des affaires sociales",
    "auteur": {
     "type": "depute",
-    "nom": "Patrick Hetzel",
-    "feminin": false,
+    "nom": "Sylvie Bonnet",
+    "feminin": true,
     "groupe": "Droite Républicaine",
-    "depot": "2026-06-11"
+    "depot": "2026-11-12"
    },
    "vote": {
     "objet": "amendement",
-    "issue": "rejete",
-    "etape": "aucune",
-    "date": "2026-06-22",
+    "issue": "adopte",
+    "etape": "navette",
+    "date": "2026-11-16",
     "suite": null,
     "rejetDeProcedure": false
    },
    "scrutin": {
     "legislature": 17,
-    "numero": 7438
+    "numero": 9900
    },
-   "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7438",
+   "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/9900",
    "raisons": [
     {
      "id": "r1",
      "cote": "pour",
-     "pole": 0,
-     "texte": "Ce texte romprait avec un acquis de notre civilisation : l'interdit de donner la mort.",
+     "pole": 1,
+     "texte": "C'est leur argent : le récupérer ne coûte pas un euro de dépense publique, ni un impôt nouveau.",
      "depute": {
-      "nom": "Dominique Potier",
+      "nom": "Christophe Mongardien",
       "feminin": false,
-      "groupe": "Socialistes et apparentés",
+      "groupe": "Ensemble pour la République",
       "elision": "de"
      },
      "source": {
-      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
-      "date": "2026-06-22",
-      "extrait": "En divisant la société entre les éligibles et les non-éligibles, nous rompons de manière fondamentale avec une conquête de notre démocratie et de notre civilisation : l'interdit de donner la mort."
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+      "date": "2026-11-16",
+      "extrait": "des millions de salariés ont de l'argent qui leur appartient sur un plan d'épargne, mais qui reste bloqué. Ce texte leur permet, pendant un an, de récupérer jusqu'à 5 000 euros pour financer un achat ou un projet – sans un euro supplémentaire de dépense publique, sans impôt nouveau et avec des garde-fous pour la trésorerie des entreprises."
      }
     },
     {
      "id": "r2",
      "cote": "pour",
-     "pole": 0,
-     "texte": "Donner la mort, même à la demande du malade, n'est pas un soin : la médecine ne doit pas servir à cela.",
+     "pole": "aucun",
+     "texte": "Les Français manquent de pouvoir d'achat : ils pourront acheter une voiture ou partir en vacances.",
      "depute": {
-      "nom": "Lisette Pollet",
-      "feminin": true,
+      "nom": "Alexandre Dufosset",
+      "feminin": false,
       "groupe": "Rassemblement National",
-      "elision": "de"
+      "elision": "d'"
      },
      "source": {
-      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
-      "date": "2026-06-22",
-      "extrait": "Donner la mort, même à la demande de celui qui souffre, n'est pas un acte de soin. Les mots ont un sens, le droit aussi. Depuis la loi Claeys-Leonetti, notre pays a fait le choix d'accompagner, de soulager et de ne jamais abandonner. Ce choix permet de répondre à la souffrance sans jamais franchir l'interdit de donner la mort. C'est pourquoi je vous propose de supprimer cet article, qui institue ce que le texte appelle une aide à mourir. La médecine ne doit pas devenir l'instrument de la mort."
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+      "date": "2026-11-16",
+      "extrait": "Ce texte a été rétabli dans sa version initiale : nous avons réintroduit les dispositions permettant aux salariés de retirer jusqu'à 5 000 euros de leur plan d'épargne entreprise, que la gauche avait supprimées la semaine dernière en commission. Cela permettra aux Français, qui souffrent aujourd'hui d'un manque de pouvoir d'achat, de retirer cet argent pour acheter un véhicule, partir en vacances ou acheter des choses de la vie quotidienne."
      }
     },
     {
      "id": "r3",
      "cote": "contre",
-     "pole": 1,
-     "texte": "Croyant ou non, chacun aurait un vrai choix, en conscience, dans des conditions encadrées.",
+     "pole": 0,
+     "texte": "Cette épargne échappe aux cotisations, donc au pot commun qui permet à chacun de se soigner.",
      "depute": {
-      "nom": "Sandrine Rousseau",
-      "feminin": true,
-      "groupe": "Écologiste et Social",
+      "nom": "Yannick Monnet",
+      "feminin": false,
+      "groupe": "Gauche Démocrate et Républicaine",
       "elision": "de"
      },
      "source": {
-      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
-      "date": "2026-06-22",
-      "extrait": "ce texte propose un choix aux personnes, un choix en conscience, exercé dans des conditions encadrées, mais un choix véritable. Que vous croyiez ou non, que vous vous reconnaissiez dans une morale ou dans une autre, cette possibilité vous est offerte."
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+      "date": "2026-11-16",
+      "extrait": "Si vous refusez de soumettre ces revenus à cotisations, cela signifie que vous refusez que l'ensemble des salaires contribue au pot commun de la solidarité. C'est un véritable problème et, je le répète, ce sont deux choix de société qui s'affrontent dans cet hémicycle. De notre côté, nous estimons que, puisque vous considérez l'épargne salariale comme un salaire, elle doit être soumise à cotisations afin que les salariés aient le droit de se soigner dans ce pays."
      }
     },
     {
      "id": "r4",
      "cote": "contre",
-     "pole": 1,
-     "texte": "Aujourd'hui, seuls ceux qui en ont les moyens peuvent aller mourir en Suisse ou en Belgique.",
+     "pole": "aucun",
+     "texte": "Déjà tenté en 2004, 2008, 2013 et 2022 : cela ne crée aucun pouvoir d'achat, on dépense juste plus tôt.",
      "depute": {
-      "nom": "Mathilde Feld",
+      "nom": "Eva Sas",
       "feminin": true,
-      "groupe": "La France insoumise - Nouveau Front Populaire",
-      "elision": "de"
+      "groupe": "Écologiste et Social",
+      "elision": "d'"
      },
      "source": {
-      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N278",
-      "date": "2026-06-22",
-      "extrait": "Quiconque a de l'argent peut aller mourir ailleurs qu'en France – nous l'avons dit à de multiples reprises, il est possible de se rendre en Suisse ou en Belgique, par exemple."
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+      "date": "2026-11-16",
+      "extrait": "Des dispositifs similaires de déblocage de l'épargne salariale ont déjà été appliqués en 2004, 2008, 2013 et 2022, sans succès. La dernière réforme n'a permis de débloquer que 1,3 milliard d'euros, cela pour une raison simple : il existe déjà quatorze cas de déblocage anticipé, notamment pour financer l'achat d'un véhicule propre ou des travaux de rénovation. Le déblocage exceptionnel n'a jamais augmenté le pouvoir d'achat. Il ne fait que modifier le calendrier d'utilisation d'une épargne existante."
      }
     }
    ],
    "erratum": null,
    "empreinte": "",
    "_notes": {
-    "Choix": "Remplace le scrutin 7433 (suppression de l'article premier, qui ne crée pas le droit : vérification de fidélité) par le scrutin 7438, le même jour : suppression de l'article 2, qui « définit le droit à l'aide à mourir ». Même case (tradition, sens 0, rejeté). Vote libre dans plusieurs groupes : il ne suit pas une ligne de parti.",
-    "Objet": "Amendements identiques de suppression de l'article 2 de la proposition de loi relative au droit à l'aide à mourir, nouvelle lecture, texte 2915 : n° 18 (Patrick Hetzel), 94 (Christophe Bentz), 607, 801, 831, 1123, 1267, 1383 et 1499, tous rejetés ensemble (78 pour, 103 contre). L'auteur retenu est Patrick Hetzel : voir la note « Auteur » (le titre du scrutin, qui nomme Christophe Bentz, est fautif).",
-    "Mesure déjà jouée": "La suppression de l'article premier a été votée trois fois (scrutins 1773, 5510 et 7433) et celle de l'article 2 aussi en lectures précédentes : un seul scrutin du dossier au lot, hors la réserve 1 (texte entier), à ne servir que si celui-ci tombe (A.5).",
-    "Lignes": "Article 2 : définition du droit à l'aide à mourir (recours à une substance létale, administrée par la personne ou, si elle ne le peut pas, par un médecin ou un infirmier) ; « Sous conditions » sans « strictes » (vérification de fidélité). Les conditions (malades concernés) sont à l'article 4 : « certains malades incurables » à vérifier.",
-    "Raisons": "Les quatre extraits viennent du débat de l'article 2, avant le vote. r1 et r2 : attendues « tradition » ; r3 et r4 : attendues « changement ».",
-    "Auteur": "Patrick Hetzel (Droite Républicaine), premier signataire de l'amendement n° 18, déposé le 11 juin 2026 : open data des amendements (texte 2915), compte rendu (« La parole est à M. Patrick Hetzel, pour soutenir l'amendement no 18 », paragraphe 4127012) et lien de la page du scrutin concordent contre le titre du scrutin, qui a gardé le nom du scrutin précédent (7433). Consigne de l'orchestrateur : suivre l'open data et le compte rendu (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md) ; relevé des votes, reprise-1).",
-    "Titre": "« Supprimer la création d'un droit à l'aide à mourir » (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md)) : l'ancien titre laissait croire que ce droit existe déjà.",
-    "Ligne 2": "Réécrite (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md)) : l'article 2 dit que la personne s'administre la substance « ou, lorsqu'elle n'est physiquement pas en mesure de le faire », se la fait administrer par un médecin ou un infirmier (texte n° 2915).",
-    "r4": "Pôle 1 (changement), lu ainsi par Annotation à l'aveugle, reprise-1 (verifications/reprise-1/annotation/ecarts.txt) : l'accès inégal à l'aide à mourir à l'étranger devient l'attendue du côté « contre ». Le côté « contre » n'a donc plus d'inattendue (A.7, point 6).",
-    "r2": "Remplace Hanane Mansouri (inattendue pratique : les soins palliatifs manquent), puisque le côté « contre » n'a plus d'inattendue (r4). Lisette Pollet (Rassemblement National, a voté pour), paragraphe 4127043 : attendue (tradition : la vocation de la médecine, ne jamais donner la mort).",
-    "Retrait (décidé)": "Décidé le 22 décembre 2026 (dix-huitième agent Contenu, quatrième tour), règle posée d'avance. Lectures propres du texte seul, sur le modèle de relecture : t1 « sécurité ou liberté », t2 « tradition ou changement » (verifications/reprise-modele-22-decembre/lot-propre/) ; un seul lecteur s'écarte, donc cas T13 : troisième lecture ; a7 et a8, où T08 servait de témoin (verifications/reprise-modele-22-decembre/annotation-4/), lisent tous deux « sécurité ou liberté ». Une lecture sur quatre tient la clé : T08 ne doit pas être servie sous « tradition ou changement ». Pas de réécriture : les lecteurs citent le fond du débat (« protéger les plus fragiles » contre « la liberté de choisir sa fin de vie »), non un mot des lignes ; une ligne qui ferait lire la tradition ajouterait un indice que le vote ne porte pas. Pas de clé « sécurité ou liberté » : 5 textes S pour 25 textes du jour, la borne haute de C24 ; un sixième la dépasserait. Échangée avec T25 le même jour (jour 5 -> jour 21), pour que le jour à repourvoir s'ouvre le 10 ou le 11 janvier 2027 à 18h au lieu du 25 ou du 26 décembre ; reste au lot, non ouverte, jusqu'à son remplacement (sans elle, C3 ou C24 échoue). La réserve 1 (7894, même dossier, même débat) tombe avec elle. La lecture des tensions du matin (verifications/reprise-modele-22-decembre/annotation/, a1 et a2) est nulle : les lecteurs avaient vu le paquet B, qui montre la tension ; elle a été refaite proprement (verifications/reprise-modele-22-decembre/lot-propre/).",
-    "Place (jour 21)": "Venue du jour 5 le 22 décembre 2026 (échange avec T25). Aucun orateur commun avec T29 (jour 20) ni T33 (jour 22) ; tensions voisines EP et P."
+    "Choix": "Jour 21 (dix-neuvième agent Contenu, 22 décembre 2026), à la place de T08 (sortie, D-081). D-081 point 3 : les jours 21, 23 et 26 vont d'abord à « solidarité ou responsabilité » de sens 1 (ses trois textes du lot sont de sens 0). Tension permise au jour 21 (voisins : T29, « État ou privé », et T33, « précaution ou innovation »). Quatrième texte « solidarité ou responsabilité » du lot, avec T42 cinquième (C24 : borne haute 5 sur 28). Forme (C21, contenu-16-scripts/fenetres.py) : amendement adopté, permis ; titre « Débloquer » : deux occurrences avec T42, sous le seuil de 3. Liste courte : verifications/a-traiter.md, section « Jour 23 : candidats, dix-neuvième agent ».",
+    "Objet": "Amendement n° 1 (rect.) de Sylvie Bonnet (Droite Républicaine), rapporteure, de rétablissement de l'article premier (supprimé par la commission) de la proposition de loi visant au renforcement de l'attractivité de l'épargne salariale et à la mise en œuvre d'une procédure de déblocage exceptionnelle (texte de la commission n° 3468), première lecture ; déposé le 12 novembre 2026 ; adopté le 16 novembre 2026, **tel que sous-amendé** (scrutin 9900 : 66 pour, 23 contre ; « Je mets aux voix l'amendement no 1 rectifié, tel qu'il a été sous-amendé », 4228107 ; « L'amendement no 1 rectifié, sous-amendé, est adopté », 4228110). Compte rendu CRSANR5L17S2027O1N062. Un seul sous-amendement est adopté, juste avant : le n° 24 de Valérie Létard, qui porte le plafond de 5 000 à 10 000 euros (scrutin 9897 : 48 pour, 30 contre, 4228092 et 4228093 ; « Nous proposons donc de porter à 10 000 euros le plafond du déblocage exceptionnel », 4227825). Les autres, mis aux voix de 4228094 à 4228106, sont rejetés, dont le n° 25 de la même députée, qui enrichissait le rapport d'évaluation (4228061 ; 32 pour, 45 contre, 4228104 et 4228105). Le texte adopté n° 365 (article premier, III) porte bien 10 000 euros. Corrigé le 22 décembre 2026 (vingtième agent Contenu, rapport de fidélité n° 17, point 3 ; relu sur le compte rendu) : la note disait que le n° 24 enrichissait seulement le rapport d'évaluation ; c'était le n° 25, rejeté.",
+    "Lignes": "Amendement n° 1 (rect.), dispositif (open data, archive des amendements du 20 décembre 2026, AMANR5L17PO838901BTC3468P0D1N000001), tel que voté, avec le sous-amendement n° 24 (note « Objet ») ; texte adopté n° 365, article premier (lu le 22 décembre 2026) : I, droits de participation et sommes d'intéressement affectés avant le 1er janvier 2026 à un plan d'épargne salariale, « négociables ou exigibles […] avant l'expiration des délais » (L. 3323-5, L. 3324-10, L. 3332-25 du code du travail : cinq ans en principe) « pour financer l'achat d'un ou de plusieurs biens ou la fourniture d'une ou de plusieurs prestations de services » ; II, « jusqu'à l'expiration d'un délai d'un an à compter de la promulgation », « en une seule fois » ; III, « un plafond global de 10 000 €, net de prélèvements sociaux » (5 000 € dans l'amendement déposé) ; IV, les sommes « bénéficient des déductions et des exonérations prévues aux articles L. 3312-4, L. 3315-2, L. 3325-1 et L. 3325-2 du code du travail » (ni salaire pour les cotisations, ni impôt sur le revenu). Ligne 1, deux raccourcis (rapport n° 3468, relu le 22 décembre 2026) : le délai est de huit ans pour la participation sans accord, ce que « en principe » couvre ; le salarié peut aussi toucher ces primes tout de suite, et elles sont alors imposables : le blocage ne vaut que pour ce qui est placé. Un plan reçoit aussi des versements volontaires du salarié ; la mesure ne vise que la participation et l'intéressement (I) : la ligne tient. Non dits, faute de place : les fonds solidaires et l'épargne retraite exclus (V) ; l'accord d'entreprise ou la décision de l'employeur requis pour les titres de l'entreprise (I bis) ; la CSG et la CRDS restent dues (« net de prélèvements sociaux »), et l'employeur paie en principe le forfait social, à 20 %, sauf exceptions selon la taille (rapport n° 3468). Ligne 3 : une disposition de la mesure (IV), que les deux côtés disent (rapporteure, 4227819 : « Ce dispositif ne crée aucune exonération nouvelle » ; côté « contre », 4227909 et 4227923) ; r3 en fait son argument, la ligne donne le fait. Corrigé le 22 décembre 2026 (vingtième agent Contenu, rapport de fidélité n° 17, A.1) : le III citait le plafond de l'amendement déposé, 5 000 €.",
+    "Titre": "« Débloquer » ; 50 signes. Le montant est celui du vote du 16 novembre 2026 : l'amendement sous-amendé, 10 000 euros (note « Objet » ; texte adopté n° 365, article premier, III). La commission mixte paritaire l'a ramené à 7 500 euros (note « Suite ») : la fiche dit le vote, la note dit la suite. Corrigé le 22 décembre 2026 (vingtième agent Contenu, rapport de fidélité n° 17, E1) : le titre et la ligne 2 disaient 5 000 euros, le montant de l'amendement déposé ; textes repris mot pour mot du rapport.",
+    "Tension": "Solidarité collective ou responsabilité individuelle, sens 1 : être favorable, c'est que chacun puise dans sa propre épargne, sans dépense collective (pôle 1) ; défavorable, que ces primes cotisent au pot commun de la sécurité sociale (pôle 0, Yannick Monnet, 4227920 ; Hadrien Clouet, 4227909 ; Gabrielle Cathala, 4227923). **Fiche fragile** : lectures concurrentes « sécurité ou liberté » (« une mesure de liberté », rapporteure, 4227676 ; « disposer plus librement de leur épargne », Christophe Mongardien, 4227715) et « égalité ou mérite » (« le fruit de leur travail », rapporteure, 4227678 ; « un quart des salariés […] surtout aux cadres », Yannick Monnet, 4227980). Même loi que T19 (10429), retirée le 21 décembre 2026 : ses lignes 2 et 3 portaient les mesures de T41 et de T42. Raison du retrait (note « Retrait » de T19) : quatre lectures à l'aveugle dispersées (« égalité ou mérite », deux fois « solidarité ou responsabilité », puis « sécurité ou liberté », liberté d'user de son épargne) ; la règle fixée d'avance faisait sortir la fiche si la quatrième lecture n'était pas « égalité ou mérite ». Cette raison vaut en partie ici : le côté favorable du débat parle lui-même de « liberté » (rapporteure, paragraphe 4227676 : « une mesure de liberté » ; Gérault Verny, 4227858). La tension voulue ici, « solidarité ou responsabilité », est celle de deux des quatre lectures de T19. Règle posée d'avance : si la lecture à l'aveugle du paquet A ne lit pas « solidarité ou responsabilité » pour ce texte, il n'entre pas (pas de réécriture suivie d'une nouvelle lecture). **La règle posée d'avance et la retouche de fidélité** (vingtième agent Contenu, 22 décembre 2026, réponse au rapport de fidélité n° 17, E1) : la règle interdit de réécrire un texte pour obtenir une autre lecture de sa tension, ce qui fausserait la mesure (D-081, point 4). Elle ne vise pas une correction de fait demandée par la vérification de fidélité : ici, le paquet A de la cinquième lecture avait déjà lu « solidarité ou responsabilité » (deux lecteurs sur deux), et la retouche ne cherche pas une autre lecture. Le texte corrigé repasse la lecture à l'aveugle (annotation-6), et la règle s'applique à cette nouvelle lecture : si le paquet A ne lit pas « solidarité ou responsabilité », le texte n'entre pas, sans autre réécriture.",
+    "Suite": "Sort final relu le 22 décembre 2026 (D-073 point 7). Trois montants, dans l'ordre : 5 000 euros au texte du Sénat (n° 2625, III) ; 10 000 euros au vote de la fiche (16 novembre 2026, texte adopté n° 365, article premier, III) ; 7 500 euros au texte de la commission mixte paritaire (n° 3599, open data PIONANR5L17BTC3599, III : « un plafond global de 7 500 €, net de prélèvements sociaux » ; date d'affectation reportée au 1er janvier 2027, I ; exonérations du IV et règle du II inchangées). La CMP a donc ramené le plafond de 10 000 à 7 500 euros. Ce texte est adopté par l'Assemblée le 15 décembre 2026 (scrutin 10429 : 325 pour, 159 contre ; T.A. n° 407), puis par le Sénat le 17 décembre 2026 (T.A. n° 57, « dans les conditions prévues à l'article 45, alinéa 3, de la Constitution » ; page du dossier lue le 22 décembre 2026). Sur cette page, au 22 décembre 2026, ni promulgation ni saisine du Conseil constitutionnel ; Légifrance et le site du Conseil n'ont pas été consultés. Le sort tient : « Texte adopté. », la mesure votée a continué sa route ; « navette » est juste au jour du vote (première lecture). **À savoir pour le registre** : un joueur voit 10 000 euros, le montant voté ce jour-là ; la loi votée dit 7 500 euros. Corrigé le 22 décembre 2026 (vingtième agent Contenu, rapport de fidélité n° 17, A.2) : la note donnait 5 000 euros pour le vote, disait que la CMP avait « porté » le plafond à 7 500 euros, et que le vote du Sénat n'était pas au dossier (c'était vrai dans la copie du 20 décembre).",
+    "Auteur": "Sylvie Bonnet, première signataire de l'amendement n° 1 (rect.), déposé le 12 novembre 2026 (archive des amendements : groupe au dépôt PO845425, Droite Républicaine).",
+    "Dossier": "Dossier DLR5L17N53699 (proposition de loi d'Olivier Rietmann et Mathieu Darnaud, sénateurs, adoptée par le Sénat le 7 avril 2026, transmise à l'Assemblée, n° 2625). Deux textes au lot, T41 et T42 : le plafond de D-073, point 6. T19 (10429, texte entier, CMP), retirée (source/retirees/T19-10429.json), n'est plus au lot.",
+    "Groupes": "Ensemble pour la République, Rassemblement National, Gauche Démocrate et Républicaine, Écologiste et Social. Votes personnels au scrutin 9900 (index du relevé) : Christophe Mongardien pour, Alexandre Dufosset pour, Yannick Monnet contre, Eva Sas contre. Écartés : Ian Boucard (Droite Républicaine, non votant au scrutin ; même groupe que l'auteure) ; la France insoumise (12 raisons au lot, le plus haut ; Hadrien Clouet et Gabrielle Cathala portent le même argument que r3) ; Louise Morel (Les Démocrates, r4 de T42). À savoir (rapport de fidélité n° 17) : Louise Morel vote pour au scrutin 9900, tout en regrettant le plafond à 10 000 euros (4227995).",
+    "r1": "Christophe Mongardien (Ensemble pour la République), paragraphe 4227715, explication contre la motion de rejet préalable, qui porte sur l'article premier (« récupérer jusqu'à 5 000 euros »). Attendue « responsabilité individuelle » (pôle 1) : chacun reprend l'argent qui lui appartient, sans dépense publique. Règle proposée : question 1, passe (la mesure de l'article premier) ; question 2, passe (pour au scrutin 9900). **Doute pour l'annotation** : un lecteur peut lire « aucune des deux » (le coût nul) ; si r1 est lue ainsi, le côté favorable n'a plus d'attendue et C13 échoue : le texte n'entre pas. « C'est leur argent » rend « de l'argent qui leur appartient ». Il parle avant le sous-amendement n° 24 : son « 5 000 euros » est exact à ce moment, et la raison ne porte pas de montant. À savoir (rapport de fidélité n° 17) : le texte adopté porte un gage (X) pour « la perte de recettes […] résultant du relèvement » du plafond ; c'est une clause de forme, et l'argument reste celui de l'orateur.",
+    "r2": "Alexandre Dufosset (Rassemblement National), paragraphe 4228021, explication de vote sur l'ensemble, juste après le rétablissement de l'article premier. Pôle « aucun » : le pouvoir d'achat, une raison pratique. Règle proposée : question 1, passe (« retirer jusqu'à 5 000 euros », dans l'extrait) ; question 2, passe (pour au scrutin 9900). « Une voiture » rend « un véhicule ». À savoir (rapport de fidélité n° 17, A.3) : il parle après le vote et dit « jusqu'à 5 000 euros » et « rétabli dans sa version initiale » ; les deux sont inexacts à ce moment (l'article est rétabli sous-amendé, à 10 000 euros). La raison ne reprend ni l'un ni l'autre. L'extrait ira un jour au registre public à côté d'un titre à 10 000 euros : le registre devra le signaler.",
+    "r3": "Yannick Monnet (Gauche Démocrate et Républicaine), paragraphe 4227920, sur les sous-amendements à l'amendement n° 1 (rect.). Attendue « solidarité collective » (pôle 0). Règle proposée : question 1, passe (soumettre ces sommes à cotisations : le IV de l'article voté) ; question 2, passe (contre au scrutin 9900 ; « nous sommes contre ce texte », 4228706). Texte retouché le 22 décembre 2026 (vingtième agent Contenu, rapport de fidélité n° 17, E2), mot pour mot comme proposé : l'ancien texte disait que cette épargne « ne verse rien » au pot commun ; l'orateur ne le dit pas, et ces sommes paient la CSG et la CRDS, l'employeur le forfait social (rapport n° 3468). « Donc au pot commun » rend « vous refusez que l'ensemble des salaires contribue au pot commun de la solidarité » ; « qui permet à chacun de se soigner » rend « afin que les salariés aient le droit de se soigner dans ce pays ». Le pôle attendu ne change pas ; la raison repasse la lecture à l'aveugle (annotation-6, paquet B).",
+    "r4": "Eva Sas (Écologiste et Social), paragraphe 4227761, discussion générale. Pôle « aucun » : l'effet sur le pouvoir d'achat, une raison pratique. Règle proposée : question 1, passe (« le déblocage exceptionnel », la mesure de l'article premier) ; question 2, passe (contre au scrutin 9900 ; « Abandonnons les leurres, comme le déblocage de l'épargne salariale », même paragraphe). « On dépense juste plus tôt » rend « Il ne fait que modifier le calendrier d'utilisation d'une épargne existante ». Les quatre années sont celles de l'oratrice ; le rapport n° 3468 compte six mesures temporaires depuis 1994, dont 2004 et 2022 (rapport de fidélité n° 17).",
+    "Âge": "Vote du 16 novembre 2026 : servi le 10 janvier 2027 (P = 21) ou le 11 (P = 22), moins de deux mois (C27 ne joue pas).",
+    "Place": "Écrite pour le jour 21 (dix-neuvième agent Contenu, 22 décembre 2026) ; entrée à ce jour le 22 décembre 2026 (vingt et unième agent Contenu), à la place de T08, sortie (source/retirees/) ; s'ouvre le 10 janvier 2027 à 18h avec P = 21, le 11 avec P = 22. Aucun autre jour ne bouge.",
+    "Recoupement": "Recoupement n° 13 (verifications/recoupement/resultat-13-2026-12-22.md) : libre, au regard des essais et du lot.",
+    "Fidélité (rapport n° 17)": "Rapport verifications/reprise-modele-22-decembre/fidelite/rapport-17-2026-12-22.md : retouche requise, importante. Appliquée le 22 décembre 2026 (vingtième agent Contenu) : titre et ligne 2 (10 000 euros) et r3, mot pour mot comme proposé ; notes « Objet », « Titre », « Suite » et « Lignes » corrigées ; « r1 », « r2 », « r4 », « Groupes » et « Tension » complétées. Relu par Contenu sur les sources : compte rendu (4228092 à 4228110), texte du Sénat n° 2625 (III), texte adopté n° 365 (article premier, III), texte de la CMP n° 3599 (III), page du dossier (vote du Sénat du 17 décembre 2026). Ce que le vote décide ne change pas (objet, issue, étape, suite) : seul le montant affiché était faux.",
+    "Fidélité (rapport n° 18)": "OK, aucune retouche : titre, ligne 2 (10 000 euros), r3 et notes corrigées exacts (rapport de fidélité n° 18 (verifications/reprise-modele-22-decembre/fidelite/rapport-18-2026-12-22.md)).",
+    "Entrée": "Entrée au lot le 22 décembre 2026 (vingt et unième agent Contenu), toutes ses vérifications faites sur le modèle de relecture et conformes : lecture à l'aveugle n° 5 (verifications/reprise-modele-22-decembre/annotation-5/ : tension, sens et quatre raisons lus comme la clé, deux lecteurs par paquet) et n° 6 sur la fiche retouchée (verifications/reprise-modele-22-decembre/annotation-6/ : tension, sens et r3) ; relevé des votes n° 5 (verifications/reprise-modele-22-decembre/releve-5/ : 0 écart) ; fidélité n° 17 (retouches appliquées) puis n° 18 (OK). Clé à l'entrée : C16 pour r3 (« de Yannick Monnet »)."
    }
   },
   {
@@ -2965,95 +2972,78 @@
    }
   },
   {
-   "id": "T30",
+   "id": "T42",
    "role": "jour",
    "rang": 23,
-   "titre": "Rendre imprescriptibles les crimes commis sur des mineurs",
+   "titre": "Débloquer l'épargne salariale dès le premier enfant",
    "lignes": [
-    "En 2026, un viol sur mineur ne peut plus être poursuivi après les 48 ans de la victime.",
-    "Cette limite disparaîtrait pour ce crime et d'autres crimes graves commis sur des enfants.",
-    "La justice pourrait alors poursuivre l'auteur à tout moment, tant qu'il est en vie."
+    "Une naissance ne permet de débloquer son épargne salariale qu'au troisième enfant.",
+    "Ce serait possible dès le premier, et si un enfant à charge est gravement malade.",
+    "Cette épargne reçoit des primes de l'entreprise, exonérées de cotisations sociales."
    ],
-   "tension": "T",
+   "tension": "SR",
    "sens": 1,
-   "commission": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
+   "commission": "commission des affaires sociales",
    "auteur": {
     "type": "depute",
-    "nom": "Arnaud Bonnet",
-    "feminin": false,
-    "groupe": "Écologiste et Social",
-    "depot": "2026-07-09"
+    "nom": "Sylvie Bonnet",
+    "feminin": true,
+    "groupe": "Droite Républicaine",
+    "depot": "2026-11-12"
    },
    "vote": {
     "objet": "amendement",
     "issue": "adopte",
     "etape": "navette",
-    "date": "2026-07-16",
+    "date": "2026-11-16",
     "suite": null,
     "rejetDeProcedure": false
    },
    "scrutin": {
     "legislature": 17,
-    "numero": 8308
+    "numero": 9904
    },
-   "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/8308",
+   "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/9904",
    "raisons": [
     {
      "id": "r1",
      "cote": "pour",
      "pole": 1,
-     "texte": "Le droit européen et international évolue, mais notre société reste archaïque dans ses principes.",
+     "texte": "Cela ne remplace aucune aide : les familles pourraient en plus puiser dans leur propre épargne.",
      "depute": {
-      "nom": "Arnaud Bonnet",
-      "feminin": false,
-      "groupe": "Écologiste et Social",
-      "elision": "d'"
+      "nom": "Sylvie Bonnet",
+      "feminin": true,
+      "groupe": "Droite Républicaine",
+      "elision": "de"
      },
      "source": {
-      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
-      "date": "2026-07-16",
-      "extrait": "Non seulement notre société ne considère pas la parole des enfants, mais elle va plus loin : elle ne considère pas la parole des adultes, des associations et des collectifs qui s'occupent d'eux. Cela ne date pas d'aujourd'hui, pas plus que le débat sur l'imprescriptibilité. Depuis plus de trente ans, voire quarante ou cinquante ans, des associations en parlent, expliquent, essayent de le faire comprendre à tout le monde. Le droit européen, les législations des pays de l'Union et le droit international évoluent, alors que notre société reste archaïque dans ses principes."
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+      "date": "2026-11-16",
+      "extrait": "Cette dernière faculté ne se substituerait en rien à la solidarité nationale, mais s'ajouterait aux prestations existantes, notamment l'allocation journalière de présence parentale (AJPP), en permettant aux familles de mobiliser leur propre épargne face à des dépenses imprévues."
      }
     },
     {
      "id": "r2",
      "cote": "pour",
      "pole": "aucun",
-     "texte": "Il est faux de dire que les preuves seront trop anciennes : chaque dossier doit être examiné.",
+     "texte": "Pouvoir s'en servir à la naissance d'un enfant rend cette épargne plus attractive pour les salariés.",
      "depute": {
-      "nom": "Sabine Gervais",
-      "feminin": true,
-      "groupe": "Les Démocrates",
+      "nom": "Gérault Verny",
+      "feminin": false,
+      "groupe": "Union des droites pour la République",
       "elision": "de"
      },
      "source": {
-      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
-      "date": "2026-07-16",
-      "extrait": "Il est par ailleurs faux d'affirmer que les preuves seront trop anciennes. Nous devons aux victimes la garantie que chaque dossier sera examiné."
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+      "date": "2026-11-16",
+      "extrait": "Cette proposition de loi représente bien plus qu'un coup de pouce ponctuel à la consommation, elle renforce la confiance. En effet, on accepte plus facilement d'épargner lorsqu'on sait que cet effort pourra servir le jour où l'on en aura besoin. Rendre l'épargne accessible lors d'une naissance, d'une adoption, de la maladie grave d'un enfant, c'est la rendre plus attractive."
      }
     },
     {
      "id": "r3",
      "cote": "contre",
      "pole": 0,
-     "texte": "En France, seuls les crimes contre l'humanité sont imprescriptibles : l'étendre modifierait cet équilibre.",
-     "depute": {
-      "nom": "Sophie Blanc",
-      "feminin": true,
-      "groupe": "Rassemblement National",
-      "elision": "de"
-     },
-     "source": {
-      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
-      "date": "2026-07-16",
-      "extrait": "En revanche, nous ne pensons pas que l'imprescriptibilité constitue la bonne réponse puisque, en droit français, elle demeure une exception réservée aux crimes contre l'humanité, précisément en raison de leur gravité exceptionnelle : je pense notamment aux génocides, aux faits de torture et à la déportation. Le droit international reconnaît du reste la spécificité du crime contre l'humanité. Étendre l'imprescriptibilité à d'autres infractions, aussi graves soient-elles, modifierait profondément cet équilibre."
-     }
-    },
-    {
-     "id": "r4",
-     "cote": "contre",
-     "pole": "aucun",
-     "texte": "Des avocats le disent : plus le temps passe, plus on risque de ne pas avoir de procès équitable.",
+     "texte": "Avec des cotisations, on n'a pas à puiser dans son épargne quand son enfant tombe gravement malade.",
      "depute": {
       "nom": "Yannick Monnet",
       "feminin": false,
@@ -3061,38 +3051,51 @@
       "elision": "de"
      },
      "source": {
-      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
-      "date": "2026-07-16",
-      "extrait": "Je n'ai quant à moi pas de certitude. Des avocats expliquent que l'imprescriptibilité est une promesse d'illusions et que plus le temps passe, plus on risque de ne pas avoir de procès équitable."
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+      "date": "2026-11-16",
+      "extrait": "En fait, voilà les deux sociétés un peu différentes que j'évoquais. Dans la société que nous défendons, les salariés n'ont pas besoin de taper dans leur épargne pour faire face à la maladie grave de leur enfant, parce qu'ils cotisent. Dans votre société, où il n'y a pas de cotisations, que se passe-t-il ? La personne tape dans son épargne quand elle a un enfant gravement malade. Ce sont là nos deux points de vue, nos deux visions de la société. Et c'est pour cela que nous sommes contre ce texte."
+     }
+    },
+    {
+     "id": "r4",
+     "cote": "contre",
+     "pole": "aucun",
+     "texte": "C'est au décret d'en décider : certains cas seraient dans la loi, d'autres non, la loi serait mal écrite.",
+     "depute": {
+      "nom": "Louise Morel",
+      "feminin": true,
+      "groupe": "Les Démocrates",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N062",
+      "date": "2026-11-16",
+      "extrait": "Sur de nombreux textes, nous confondons le domaine législatif et le domaine réglementaire. C'est le cas pour le déblocage de l'épargne salariale lors de l'arrivée d'un enfant. Le groupe Les Démocrates est favorable à cette disposition, mais nous aurions préféré qu'elle relève du domaine réglementaire. La loi sera mal écrite : certains cas de déblocage auront une valeur législative et seront à la main du Parlement, d'autres auront une valeur réglementaire et seront à la main du gouvernement. Nous pensons que ce n'est pas sérieux"
      }
     }
    ],
    "erratum": null,
    "empreinte": "",
    "_notes": {
-    "Choix": "Écrite le 22 décembre 2026 (neuvième agent Contenu) pour le jour 22 (d'abord prévue au jour 21 ; T31 passe devant pour que T32, « précaution », ne suive pas T31 de même tension). Les jours 21 à 24 ne peuvent porter ni « sécurité ou liberté », ni « indépendance ou ouverture » : 4 textes chacun, au plafond de C24 jusqu'à 24 textes du jour (borne ⌈n/8⌉ + 1). « Tradition ou changement » n'a qu'un texte (T08) : il en faut deux quand le lot atteint 24 textes du jour (borne basse ⌊n/8⌋ − 1). Sens 1 : la tension T garde au moins un quart de sens 0 (D-064 ; 1 sur 2). Hors commission des affaires sociales, au plafond de C25 sur la première fenêtre (cinq textes, entrée comprise). Amendement adopté : l'objet « amendement » passe à 6 adoptés pour 9 rejetés. Premier mot « Rendre » : nouveau au lot (C21).",
-    "Objet": "Amendement n° 362 d'Arnaud Bonnet et des députés Écologiste et Social, portant article additionnel après l'article 11 (examen prioritaire) du projet de loi relatif à la protection des enfants (dossier DLR5L17N54372, commission spéciale), première lecture ; adopté le 16 juillet 2026, scrutin 8308, 93 pour, 51 contre, 8 abstentions. Discussion commune de douze amendements (n° 362, 8, 11, 940, 239, 240, 6, 97, 39, 7, 5 et 906), tous sur l'imprescriptibilité [4161377] ; corrigée le 22 décembre 2026 (vérification de fidélité, rapport n° 8, écart 7 : « puis peines planchers » ne décrivait aucun d'eux).",
-    "Dépôt": "Amendement n° 362 (texte de la commission n° 3018) déposé le 9 juillet 2026 par Arnaud Bonnet, Écologiste et Social, et vingt cosignataires du même groupe.",
-    "Titre": "« Rendre imprescriptibles les crimes commis sur des mineurs » (57 signes) : les mots de l'exposé de l'amendement (« Le présent amendement rend imprescriptibles les crimes commis sur les mineurs »).",
-    "Lignes": "Ligne 1 reprise mot pour mot du rapport de fidélité n° 8 (écart 1, 22 décembre 2026) : article 7 du code de procédure pénale avant la loi, cité par Nathalie Colin-Oesterlé (paragraphe 4161387) : trente années révolues à compter de la majorité, « soit un dépôt de plainte possible jusqu'aux 48 ans de la victime ». « En 2026 » date la règle, que la loi adoptée le 17 décembre changera à sa promulgation ; « en principe » est retiré faute de place (il couvrait la prescription glissante de 2021, qui ne joue qu'en cas de nouveau crime sur un autre mineur). Ligne 2 : partie II du dispositif (action publique imprescriptible pour les crimes de l'article 706-47 et une liste d'autres crimes commis sur un mineur), gardée : elle dit ce que les députés ont voté. Ligne 3 reprise mot pour mot du même rapport (écart 2) : l'action publique s'éteint au décès de l'auteur (exposé de l'amendement) ; vraie du vote et du texte final pour le viol. L'ancienne ligne 3 (partie I, action civile imprescriptible) décrivait une mesure supprimée par le Sénat et la commission mixte paritaire.",
-    "Suite": "Sort relu le 22 décembre 2026 (textes de l'Assemblée n° 3018 et 3558 ; rapport de fidélité n° 8, point 16 ; rapport n° 9, point 17 : page du dossier identique octet pour octet). Le Sénat réécrit l'article le 3 novembre 2026 (devenu 11 bis A) ; la commission mixte paritaire l'adopte le 3 décembre dans la rédaction du Sénat : l'imprescriptibilité ne vaut plus que pour les viols sur mineurs (articles 222-23 à 222-26 du code pénal) ; la partie civile est supprimée ; les autres crimes gardent trente ans après la majorité, sans la prescription glissante. Texte adopté par l'Assemblée le 9 décembre 2026 (T.A. n° 394 ; scrutin 10382, 321 pour, 5 contre, 138 abstentions) et par le Sénat le 17 décembre 2026 (T.A. n° 53). Ni promulgation ni saisine du Conseil constitutionnel sur la page du dossier au 22 décembre. Vote réduit, pas renversé (D-073 point 7, lecture du rapport n° 8). **À relire avant le jour 23** (12 ou 13 janvier 2027) : promulgation, saisine, censure de l'article 11 bis A (si l'article tombait, le vote serait renversé et la fiche ne servirait plus). **Si la loi est promulguée avant le 1er janvier 2027**, la ligne 1 devient, mot pour mot, le remplacement tenu prêt par le rapport n° 9 (écart 3, 87 signes) : « Mi-2026, un viol sur mineur ne peut plus être poursuivi après les 48 ans de la victime. » ; sinon, la ligne 1 reste telle quelle (juste au 22 décembre 2026).",
-    "Tension": "Tradition ou changement : changer un principe ancien du droit pénal, comme l'ont fait d'autres pays (pôle 1), contre la règle française qui réserve l'imprescriptibilité aux crimes contre l'humanité (pôle 0). Favorable à l'amendement : changement, sens 1. Lecture « sécurité ou liberté » possible (réprimer sans limite de temps contre les droits de la défense) : les deux raisons attendues ont été choisies sur le changement et la tradition ; l'annotation à l'aveugle tranchera. Le même scrutin avait été écarté en « sécurité ou liberté » par un agent précédent (case « remplacement AA » : aucune attendue « liberté » côté contre) ; ici il est lu en « tradition ou changement », où la raison contre attendue (Sophie Blanc) défend une règle de droit ancienne.",
-    "r1": "Attendue « changement » : le droit européen et international évolue, la règle française reste archaïque (Arnaud Bonnet, auteur de l'amendement, extrait [4162073]). Retouchée le 22 décembre 2026, mot pour mot du rapport de fidélité n° 8 (écart 3) : « dans le monde » faisait entendre que les pays du monde changent leurs lois ; l'orateur dit « le droit européen, les législations des pays de l'Union et le droit international évoluent ».",
-    "r2": "Inattendue pratique (la preuve, ni tradition ni changement) : « Il est par ailleurs faux d'affirmer que les preuves seront trop anciennes. Nous devons aux victimes la garantie que chaque dossier sera examiné. » (Sabine Gervais, Les Démocrates, vote « pour » vérifié par programme ; elle porte aussi la raison de l'entrée 2, et n'est pas aux jours 22 et 24). « Il est faux de dire » rend « il est par ailleurs faux d'affirmer » ; « doit être examiné » rend « la garantie que chaque dossier sera examiné ». La raison répond à l'objection de r4 (le procès équitable). Remplace le 22 décembre 2026 (dixième agent Contenu) l'ancienne r2 : voir la note « Écart (vague 9) ».",
-    "r3": "Attendue « tradition » : « en droit français, elle demeure une exception réservée aux crimes contre l'humanité » ; « Étendre l'imprescriptibilité à d'autres infractions, aussi graves soient-elles, modifierait profondément cet équilibre. »",
-    "r4": "Inattendue pratique (le procès équitable, ni tradition ni changement) : « Des avocats expliquent que l'imprescriptibilité est une promesse d'illusions et que plus le temps passe, plus on risque de ne pas avoir de procès équitable. » La raison garde « Des avocats le disent » : Yannick Monnet rapporte cet avis et se dit sans certitude. Complément du rapport de fidélité n° 8 (point 20) : l'orateur se dit « plutôt favorable intuitivement » [4161913], le paragraphe de l'extrait (numéro corrigé d'après le rapport de fidélité n° 9, écart 1 ; le [4161910] porte le reproche de méthode) ; son vote contre tient d'abord à la méthode (« Je voterai contre ces amendements et je partage en tous points ce qu'a dit la rapporteure »). Raison la plus fragile de la vague 9, gardée : pas de meilleur candidat de fond hors du groupe de r3 ; l'annotation de la vague 9 l'a lue du bon côté et sans valeur. Même cas que T33 r3 (l'orateur donne une autre raison à son vote) : question posée à l'orchestrateur.",
-    "Groupes": "Écologiste et Social (r1), Les Démocrates (r2, depuis le 22 décembre 2026), Rassemblement National (r3), Gauche Démocrate et Républicaine (r4). Les Démocrates est sous sa borne (C22) ; Horizons & Indépendants, qu'elle remplace, l'était aussi. Aucun orateur des jours 22 (T33) et 24 (non pourvu). Yannick Monnet (r4) porte aussi r2 de T25, prévue au jour 21 : un jour d'écart (D-073 point 8 tenu).",
-    "Âge": "Vote du 16 juillet 2026 : environ six mois au jour 23 (12 janvier 2027 avec P = 21, 13 janvier avec P = 22).",
-    "Campagne": "Servi en janvier, loin des deux week-ends de vote (garde-fou 3) ; le garde-fou 2 est sans objet en janvier. Aucun candidat déclaré parmi les orateurs à ce jour.",
-    "Place": "Entrée au lot par allongement le 22 décembre 2026 (douzième agent Contenu), jour 23 : s'ouvre le mardi 12 janvier à 18h avec P = 21, le mercredi 13 janvier avec P = 22. Remplit la case « à déterminer (remplacement AC) » (changement, sens 1, adoption), dont la ligne (scrutin 8308) est retirée de source/cases-prevues.json à l'entrée. Au jour 23 et non au jour 22 : voisine de T25, elle ferait parler Yannick Monnet (r4 ici, r2 de T25) deux jours de suite (D-073 point 8).",
-    "Ancienne r2": "Nathalie Colin-Oesterlé (Horizons & Indépendants), extrait [4161387] : « L'amnésie traumatique retarde souvent la parole des victimes, parfois bien au-delà de 48 ans. » Inattendue pratique, lue « pour » et « changement » (valeur 1) par l'annotation à l'aveugle de la vague 9 : la raison se lisait comme un argument pour changer la règle, non comme un fait neutre (A.7 point 6). Note du rapport de fidélité n° 8 (écart 5), qui la concernait : l'oratrice ne défend pas l'amendement n° 362 ; elle soutient, comme rapporteure, l'amendement n° 11, identique aux n° 8 et 940, dans la même discussion commune ; la phrase citée rapporte ce sur quoi « se sont appuyés » les auteurs d'un rapport d'information, et elle la reprend à son compte ; elle vote pour le n° 362, son amendement tombe. Précédent du remplacement : vague 5, T25 r4.",
-    "Écart (vague 9)": "Annotation à l'aveugle de la vague 9 : texte lu sans écart (tradition ou changement, favorable sert le changement) ; r1, r3 et r4 sans écart ; r2 lue « pour » mais valeur 1 (changement) au lieu de « aucune des deux ». Analyse (dixième agent Contenu, 22 décembre 2026) : la clé était juste (A.7 point 6 : une inattendue par côté, r4 l'est du côté « contre ») ; c'est la fiche qui avait tort : une raison sur ce que vivent les victimes, du côté de la réforme, se lit comme un argument pour changer. La nouvelle r2 porte sur la preuve, comme r4, et se lit sans valeur. Le relevé de la vague 9 est sans écart pour 8308 (les écarts d'étape ne visaient que 10277 et 6586) ; le recoupement n° 6 le dit libre.",
-    "Fidélité (rapport n° 8)": "Retouches appliquées mot pour mot le 22 décembre 2026 : lignes 1 et 3 (écarts 1 et 2), r1 (écart 3), notes « Suite », « r2 » (reportée sous « Ancienne r2 »), « r4 » et « Objet » (écarts 4 à 7). Point 16 : servir, avec les lignes 1 et 3 retouchées (vote réduit, pas renversé). La nouvelle r2 n'a pas encore été vérifiée : fidélité et annotation à l'aveugle de la vague 10.",
-    "Fidélité (rapport n° 9)": "Nouvelle r2 et retouches du rapport n° 8 vérifiées le 22 décembre 2026 : OK, aucune retouche à l'écran ; notes « r4 », « Suite », « Âge » mises à jour le même jour (onzième agent Contenu). Remplacement de la ligne 1 tenu prêt, à n'appliquer que si la loi est promulguée avant le 1er janvier 2027 (note « Suite »).",
-    "Vérifications": "Toutes passées, relues dans les fichiers de vérification le 22 décembre 2026 : fidélité (rapport n° 8 : retouches ; rapport n° 9 : OK, nouvelle r2 fidèle, retouches mot pour mot), annotation à l'aveugle (vague 9 : un écart, r2 remplacée ; reprise, verifications/vague-9/annotation-reprise/ : 3 éléments, 0 écart), relevé indépendant (vague 9 : sans écart pour 8308), recoupement avec les essais (vague 9 : libre). Dossier relu à l'entrée (page du dossier, 22 décembre 2026) : dernière étape, le Sénat le 17 décembre 2026 (T.A. n° 53) ; ni promulgation ni décision du Conseil constitutionnel ; ligne 1 inchangée. Clé C16 (r4, « de Yannick Monnet », y consonne) dans confirmations.json. Reste : relire le dossier avant le jour 23 (note « Suite »).",
-    "Ligne 3 (reprise)": "Ligne réécrite le 22 décembre 2026 (« Depuis 1989, ce délai n'a cessé de s'allonger : 10, 20, puis 30 ans après la majorité. »), puis rétablie le même jour dans sa version vérifiée (rapport de fidélité n° 8, écart 2 ; rapport n° 9, OK) : la réécriture a été lue « sécurité ou liberté » par les deux lecteurs du paquet A seul (verifications/reprise-modele-22-decembre/annotation-2/, a3 et a4), et le rapport de fidélité n° 14 (verifications/reprise-modele-22-decembre/fidelite/rapport-14-2026-12-22.md) demandait de la retoucher (« ce délai » sans antécédent ; le tour penche pour le changement). T30 sort (note « Retrait (décidé) ») ; la ligne vérifiée reste tant que la fiche occupe le jour 23.",
-    "Tension (reprise)": "Reprise du 22 décembre 2026 : texte lu « sécurité ou liberté » par les deux annotateurs ; raisons sans écart. Clé gardée, ligne 3 réécrite (note « Ligne 3 (reprise) »). Si T30 sort, C24 demande un second texte « tradition ou changement » (T15 ou la réserve 7894).",
-    "Retrait (décidé)": "Décidé le 22 décembre 2026 (dix-huitième agent Contenu), règle posée d'avance (cas T19) : quatre lectures propres à l'aveugle sur le modèle de relecture lisent « sécurité ou liberté » (a3 et a4 sur la ligne 3 réécrite pour porter l'axe ; t1 et t2, verifications/reprise-modele-22-decembre/lot-propre/, sur la ligne 3 vérifiée ; la lecture du matin, nulle, disait de même) ; aucune ne lit « tradition ou changement ». T30 ne doit pas être servie. Elle reste au jour 23 de lot-test.json, non ouverte (elle ne s'ouvre que le 12 ou le 13 janvier 2027), parce que la retirer seule ferait échouer C3 (rangs 24 à 26 sans rang 23) ou, rangs resserrés, C24 (« tradition ou changement » à 1 pour 25 textes du jour, borne basse 2). Aucun réordonnancement ne tient C24 : T15, seul texte « tradition ou changement » écrit et vérifié, ne peut pas venir avant le jour 29 (C21, textes entiers adoptés : T04 et T09 tiennent la fenêtre 1-28) ; la réserve 1 (7894) est du dossier du jour 5. Il faut donc un remplaçant « tradition ou changement » au jour 23, écrit et vérifié, avant le 12 janvier 2027 à 18h (P = 21) ou le 13 (P = 22), au plus tard dans la version du lot qui précède ce jour. Repli s'il n'y en a pas : un remplaçant d'une autre tension (ni « précaution ou innovation », jour 22, ni « décision locale ou décision nationale », jour 24), avec la clé C24:lot:-:tension:T:1 jusqu'à l'entrée de T15 au jour 29 (29 textes du jour : 2 textes « tradition ou changement », la borne)."
+    "Choix": "Jour 23 (dix-neuvième agent Contenu, 22 décembre 2026), à la place de T30 (sortie). D-081 point 3 : « solidarité ou responsabilité » de sens 1 d'abord. Tension permise au jour 23 (voisins : T33, « précaution ou innovation », et T34, « décision locale ou décision nationale »). Cinquième texte « solidarité ou responsabilité » du lot avec T41 (C24 : borne haute 5 sur 28). Forme (C21) : amendement adopté, permis.",
+    "Objet": "Amendement n° 3 de Sylvie Bonnet (Droite Républicaine), rapporteure, de rétablissement de l'article 2 bis (supprimé par la commission) de la même proposition de loi (texte de la commission n° 3468), première lecture ; déposé le 12 novembre 2026 ; adopté le 16 novembre 2026 (scrutin 9904 : 60 pour, 38 contre, 2 abstentions). Compte rendu CRSANR5L17S2027O1N062. L'amendement n° 12, en discussion commune, tombe.",
+    "Lignes": "Amendement n° 3, dispositif (AMANR5L17PO838901BTC3468P0D1N000003), voté sans sous-amendement (texte adopté n° 365, article 2 bis : le I identique ; le II, même règle en d'autres mots, « que pour les naissances et les adoptions survenues après la promulgation » au lieu de « que pour celles survenues après la promulgation » ; rapport de fidélité n° 18 (verifications/reprise-modele-22-decembre/fidelite/rapport-18-2026-12-22.md), B.6, précision 2) : article L. 3324-10 du code du travail, les droits « peuvent être exceptionnellement liquidés ou transférés avant l'expiration de ces délais, en cas de naissance ou d'adoption d'un enfant, en cas d'affection grave, de handicap ou de survenance d'un accident d'une particulière gravité chez l'enfant à la charge du salarié » ; II, pour les naissances et adoptions survenues après la promulgation. Ligne 1 : la règle en place, « ne permet aujourd'hui de débloquer l'épargne salariale que si cet enfant est au moins le troisième : il s'agit d'une règle datant de 1987 » (rapporteure, 4228458 ; articles R. 3324-22 et R. 3332-28 du code du travail, cités par le rapport n° 3468). La précision facultative du rapport de fidélité n° 17 (« qu'à partir du 3e enfant ») n'est pas prise : « qu'au troisième enfant » se lit ainsi en français courant, ce que le rapport dit aussi, et chaque mot changé repasse la lecture à l'aveugle. Ligne 2 : « gravement malade » rend « affection grave » ; le handicap et l'accident grave ne sont pas dits, faute de place (le handicap est déjà un cas de déblocage, rapport n° 3468). Ligne 3, retouchée le 22 décembre 2026 (vingtième agent Contenu, rapport de fidélité n° 17, E4) : « vient de primes » devient « reçoit des primes ». La mesure touche tout le plan d'épargne d'entreprise (3°, L. 3332-25), qui reçoit aussi des versements volontaires du salarié, qui ne sont pas des primes (rapport n° 3468 : sommes « qu'elles proviennent de la participation, de l'intéressement, de versements volontaires ou de l'abondement de l'employeur »). Le rapport proposait « vient surtout de primes » : non retenu, parce que la part des primes dans cette épargne n'est dans aucune source de l'Assemblée (le rapport de fidélité le dit ; rapport n° 3468, relu le 22 décembre 2026 : 11,4 milliards d'euros de participation et 11,9 d'intéressement distribués en 2024, dont une partie touchée tout de suite, et 2,16 milliards d'abondement sur les plans ; aucun montant pour les versements volontaires). « Reçoit des primes » est exact sans chiffre. Participation, intéressement et abondement sont exclus de l'assiette des cotisations (rapport n° 3468 : L. 3312-4 et L. 3325-1, cités pour l'intéressement et la participation ; pour l'abondement, un « régime comparable », sans article cité ; code non relu, rapport de fidélité n° 18 (verifications/reprise-modele-22-decembre/fidelite/rapport-18-2026-12-22.md), B.6) ; la CSG et la CRDS restent dues. Ton (rapport n° 17, E4) : la ligne ne décrit pas la mesure votée ; c'est un fait de contexte, vrai, et la prémisse du côté « contre » (r3) ; le côté « pour » ne parle pas des cotisations dans ce débat. Gardée : r3 s'appuie sur elle, et le rapport ne la fait pas retirer. Corrigé : la note disait qu'elle donne « le fait sur lequel r1 et r3 s'opposent » ; c'est vrai pour r3 seulement, r1 répond sur les aides.",
+    "Titre": "« Débloquer » ; 51 signes.",
+    "Tension": "Solidarité collective ou responsabilité individuelle, sens 1 : être favorable, c'est que la famille puise dans sa propre épargne face aux dépenses d'un enfant, en plus des aides (pôle 1, rapporteure : « mobiliser leur propre épargne », « ne se substituerait en rien à la solidarité nationale ») ; défavorable, que ce soit aux cotisations d'y pourvoir (pôle 0, Yannick Monnet : « parce qu'ils cotisent »). Les deux côtés le disent dans le passage du vote. Lecture concurrente : « sécurité ou liberté » (Gérault Verny, 4227858 : « une liberté supplémentaire donnée aux salariés »). Même loi que T19 (10429), retirée le 21 décembre 2026 : ses lignes 2 et 3 portaient les mesures de T41 et de T42. Raison du retrait (note « Retrait » de T19) : quatre lectures à l'aveugle dispersées (« égalité ou mérite », deux fois « solidarité ou responsabilité », puis « sécurité ou liberté », liberté d'user de son épargne) ; la règle fixée d'avance faisait sortir la fiche si la quatrième lecture n'était pas « égalité ou mérite ». Cette raison vaut en partie ici : le côté favorable du débat parle lui-même de « liberté » (rapporteure, paragraphe 4227676 : « une mesure de liberté » ; Gérault Verny, 4227858). La tension voulue ici, « solidarité ou responsabilité », est celle de deux des quatre lectures de T19. Règle posée d'avance : si la lecture à l'aveugle du paquet A ne lit pas « solidarité ou responsabilité » pour ce texte, il n'entre pas (pas de réécriture suivie d'une nouvelle lecture). **La règle posée d'avance et la retouche de fidélité** (vingtième agent Contenu, 22 décembre 2026, réponse au rapport de fidélité n° 17, E1, E3 et E4) : la règle interdit de réécrire un texte pour obtenir une autre lecture de sa tension, ce qui fausserait la mesure (D-081, point 4). Elle ne vise pas une correction de fait demandée par la vérification de fidélité : ici, le paquet A de la cinquième lecture avait déjà lu « solidarité ou responsabilité » (deux lecteurs sur deux), et la retouche ne cherche pas une autre lecture. Le texte corrigé repasse la lecture à l'aveugle (annotation-6), et la règle s'applique à cette nouvelle lecture : si le paquet A ne lit pas « solidarité ou responsabilité », le texte n'entre pas, sans autre réécriture.",
+    "Suite": "Sort final relu le 22 décembre 2026 (D-073 point 7) dans le texte de la commission mixte paritaire (n° 3599, open data PIONANR5L17BTC3599), adopté par l'Assemblée le 15 décembre 2026 (scrutin 10429 : 325 pour, 159 contre ; T.A. n° 407), puis par le Sénat le 17 décembre 2026 (T.A. n° 57, « dans les conditions prévues à l'article 45, alinéa 3, de la Constitution » ; page du dossier lue le 22 décembre 2026). L'article 2 bis y est gardé : la naissance ou l'adoption d'un enfant, dès le premier, inchangée ; le II, inchangé : mot pour mot celui du texte adopté n° 365 (rapport de fidélité n° 18 (verifications/reprise-modele-22-decembre/fidelite/rapport-18-2026-12-22.md), B.6, précision 1). La commission mixte paritaire a aussi resserré la fin de la phrase (« dans d'autres situations déterminées par décret ») ; les deux cas de la fiche n'en sont pas touchés. **Une condition est ajoutée au second cas**, « nécessitant une présence soutenue et des soins contraignants » ; le texte entier : « en cas de maladie, de handicap ou d'accident, d'une particulière gravité, d'un enfant à charge nécessitant une présence soutenue et des soins contraignants ». Elle resserre le cas de l'enfant gravement malade ; la ligne 2 reste juste pour le vote du 16 novembre 2026 (texte adopté n° 365, article 2 bis : « en cas d'affection grave, de handicap ou de survenance d'un accident d'une particulière gravité chez l'enfant à la charge du salarié »). Sur la page du dossier, au 22 décembre 2026, ni promulgation ni saisine du Conseil constitutionnel. Le sort tient : « Texte adopté. » ; « navette » est juste au jour du vote. Complété le 22 décembre 2026 (vingtième agent Contenu, rapport de fidélité n° 17, B.7) : la condition ajoutée et le vote du Sénat manquaient.",
+    "Auteur": "Sylvie Bonnet, première signataire de l'amendement n° 3, déposé le 12 novembre 2026 (archive des amendements : groupe au dépôt PO845425, Droite Républicaine).",
+    "Dossier": "Dossier DLR5L17N53699 (proposition de loi d'Olivier Rietmann et Mathieu Darnaud, sénateurs, adoptée par le Sénat le 7 avril 2026, transmise à l'Assemblée, n° 2625). Deux textes au lot, T41 et T42 : le plafond de D-073, point 6. T19 (10429, texte entier, CMP), retirée (source/retirees/T19-10429.json), n'est plus au lot.",
+    "Groupes": "Droite Républicaine, Union des droites pour la République, Gauche Démocrate et Républicaine, Les Démocrates. Votes personnels au scrutin 9904 : Sylvie Bonnet pour, Gérault Verny pour, Yannick Monnet contre, Louise Morel contre. Écartés : Hadrien Clouet (il parle du smic dans le passage du vote : question 1 échoue) ; Romain Eskenazi (Socialistes et apparentés, 4228041 : son argument est celui de r3). Sylvie Bonnet atteint 3 raisons au lot (T03, T26, T42), le plafond de D-073 point 8 ; Yannick Monnet 3 (T25, T41, T42), jamais deux jours de suite.",
+    "r1": "Sylvie Bonnet (Droite Républicaine), rapporteure et auteure, paragraphe 4228458, présentation de l'amendement. Attendue « responsabilité individuelle » (pôle 1). Règle proposée : question 1, passe (« cette dernière faculté » : le déblocage pour un enfant gravement malade, dans l'article voté) ; question 2, passe (pour au scrutin 9904). « Cela ne remplace aucune aide » rend « ne se substituerait en rien à la solidarité nationale, mais s'ajouterait aux prestations existantes ». Nuance (rapport de fidélité n° 17, B.8) : la rapporteure le dit de « cette dernière faculté », le cas de l'enfant gravement malade, pas de la naissance ; « Cela », à l'écran, couvre les deux, sans conséquence : rien n'est remplacé non plus pour une naissance.",
+    "r2": "Gérault Verny (Union des droites pour la République), paragraphe 4227858, discussion générale : il nomme la mesure (« ajoute de nouveaux cas – liés aux enfants – »). Pôle « aucun » : rendre le produit d'épargne attractif, une raison pratique. Règle proposée : question 1, passe ; question 2, passe (pour au scrutin 9904 ; « Nous voterons donc en faveur des amendements de Mme la rapporteure », même paragraphe). **Doute pour l'annotation** : « on accepte plus facilement d'épargner lorsqu'on sait que cet effort pourra servir » peut se lire « responsabilité individuelle » (la prévoyance) ; lue ainsi, le côté favorable a deux attendues et le côté défavorable une inattendue (r4) : C13 échoue, et r2 serait à remplacer.",
+    "r3": "Yannick Monnet (Gauche Démocrate et Républicaine), paragraphe 4228706, juste avant le vote. Attendue « solidarité collective » (pôle 0). Règle proposée : question 1, passe (la maladie grave d'un enfant, cas de l'article voté) ; question 2, passe (contre au scrutin 9904 ; « c'est pour cela que nous sommes contre », dans l'extrait). Texte retouché le 22 décembre 2026 (vingtième agent Contenu, rapport de fidélité n° 17, E3), mot pour mot comme proposé : « vider » devient « puiser dans ». L'orateur dit « taper dans leur épargne », c'est-à-dire y puiser, pas la vider ; r1 dit « puiser dans leur propre épargne » : les deux raisons nomment le même geste. Le pôle attendu ne change pas ; la raison repasse la lecture à l'aveugle (annotation-6, paquet B).",
+    "r4": "Louise Morel (Les Démocrates), paragraphe 4227997, explication de vote sur l'ensemble. Pôle « aucun » : le partage entre la loi et le décret, une raison pratique. Règle proposée : question 1, passe (« le déblocage de l'épargne salariale lors de l'arrivée d'un enfant ») ; question 2, passe (contre au scrutin 9904, comme son argument : la mesure relève du décret ; son groupe soutient le texte entier, dit-elle ensuite). Le Gouvernement disait de même (Serge Papin, 4228465 : « privilégier la voie du règlement »). À garder pour le registre (rapport de fidélité n° 17, B.8) : favorable sur le fond (« Le groupe Les Démocrates est favorable à cette disposition »), contre sur la forme (« nous aurions préféré qu'elle relève du domaine réglementaire »). Elle vote contre au scrutin 9904, comme la majorité de son groupe (8 contre, 2 pour, 1 abstention) ; elle vote pour l'amendement n° 1 (scrutin 9900) et annonce le soutien de son groupe au texte entier (4227995). Un joueur qui lit son nom du côté « contre » doit pouvoir le comprendre.",
+    "Âge": "Vote du 16 novembre 2026 : servi le 12 janvier 2027 (P = 21) ou le 13 (P = 22), moins de deux mois (C27 ne joue pas).",
+    "Place": "Écrite pour le jour 23 (dix-neuvième agent Contenu, 22 décembre 2026) ; entrée à ce jour le 22 décembre 2026 (vingt et unième agent Contenu), à la place de T30, sortie (source/retirees/) ; s'ouvre le 12 janvier 2027 à 18h avec P = 21, le 13 avec P = 22. Aucun autre jour ne bouge.",
+    "Recoupement": "Recoupement n° 13 (verifications/recoupement/resultat-13-2026-12-22.md) : libre, au regard des essais et du lot.",
+    "Fidélité (rapport n° 17)": "Rapport verifications/reprise-modele-22-decembre/fidelite/rapport-17-2026-12-22.md : retouche requise, légère. Appliquée le 22 décembre 2026 (vingtième agent Contenu) : r3 mot pour mot comme proposé (E3) ; ligne 3 retouchée autrement que proposé (E4 ; raison dans la note « Lignes ») ; notes « Suite », « Lignes », « r1 », « r3 », « r4 » et « Tension » complétées. Mesure, vote, auteure et orateurs confirmés par le rapport.",
+    "Fidélité (rapport n° 18)": "OK, aucune retouche à l'écran : ligne 3 et r3 exactes. Deux précisions de note conseillées (B.6), appliquées le 22 décembre 2026 (vingt et unième agent Contenu) : « Suite » (le II n'a pas été retouché par la commission mixte paritaire) et « Lignes » (le II du texte adopté n° 365 diffère de l'amendement par ses mots, pas par sa règle) ; dans « Lignes », la référence des articles du code pour l'abondement, dite incertaine, est précisée. Les notes n'entrent pas dans l'empreinte ; rien ne repasse la lecture à l'aveugle.",
+    "Entrée": "Entrée au lot le 22 décembre 2026 (vingt et unième agent Contenu), toutes ses vérifications faites sur le modèle de relecture et conformes : lecture à l'aveugle n° 5 (verifications/reprise-modele-22-decembre/annotation-5/ : tension, sens et quatre raisons lus comme la clé, deux lecteurs par paquet) et n° 6 sur la fiche retouchée (verifications/reprise-modele-22-decembre/annotation-6/ : tension, sens et r3) ; relevé des votes n° 5 (verifications/reprise-modele-22-decembre/releve-5/ : 0 écart) ; fidélité n° 17 (retouches appliquées) puis n° 18 (OK). Clé à l'entrée : C16 pour r3 (« de Yannick Monnet »)."
    }
   },
   {
