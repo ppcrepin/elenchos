@@ -28,16 +28,18 @@
   const ENTREE_TABLE = 0.4, SORTIE_TABLE = 0.25, MONTEE_TABLE = 32;
 
   // --- Le temps (secondes) ---------------------------------------------------------------------------------------
-  const DUREE = VERSION_B ? 73.7 : 70.5;
-  const SOIR = { t0: 42.8, d: 1.0 }; // le soir tombe (plan 8)
+  // Version 3 : le découpage d'UX à 66 s (rapports/video-3-propositions-ux.md, 1.1 ; D-085, point 1). Le numéro
+  // d'image fait foi : f(n) est le début de l'image n.
+  const DUREE = VERSION_B ? f(1983) + 3.2 : f(1983);
+  const SOIR = { t0: f(1150), d: 1.0 }; // le soir tombe (plan 8)
   const kSoir = (t) => K.douce(avance(t, SOIR.t0, SOIR.d));
-  const TEL_VISIBLE = [{ t0: 6.2, t1: 23.45 }, { t0: 33.2, t1: 55.55 }];
+  const TEL_VISIBLE = [{ t0: f(165), t1: f(629) }, { t0: f(882), t1: f(1500) }];
 
   // Les mots (typographiés comme la 1.0).
   const M = {
     accroche: 'Tu crois connaître tes proches\u202F?',
     l2: 'Un jeu avec ton cercle.',
-    l3: 'Chaque jour, un vrai texte / de l\u2019Assemblée nationale.',
+    l3: 'Chaque jour, un vrai texte / de l\u2019Assemblée.',
     l4: 'Tu donnes ton avis, / et ta raison.',
     l4b: 'Jour après jour, / ton portrait se dessine.',
     l5: 'Tes proches répondent aussi.',
@@ -60,62 +62,64 @@
 
   // Les légendes : t0, début de l'entrée ; t1, fin de la sortie.
   const LEGENDES = [
-    { cle: 'l2', t0: 3.0, t1: 5.9 },
-    { cle: 'l3', t0: 5.9, t1: 11.2 },
-    { cle: 'l4', t0: 11.2, t1: 17.5 },
-    { cle: 'l4b', t0: 23.3, t1: 27.55 },
-    { cle: 'l5', t0: 27.8, t1: 31.0 },
-    { cle: 'l6', t0: 31.0, t1: 39.9 },
-    { cle: 'l7', t0: 39.9, t1: 42.8 },
-    { cle: 'l8', t0: 44.0, t1: 48.4 },
-    { cle: 'l11', t0: 55.7, t1: 59.2 },
+    { cle: 'l2', t0: f(80), t1: f(156) },
+    { cle: 'l3', t0: f(156), t1: f(266) },
+    { cle: 'l4', t0: f(266), t1: f(457) },
+    { cle: 'l4b', t0: f(622), t1: f(730) },
+    { cle: 'l5', t0: f(736), t1: f(821) },
+    { cle: 'l6', t0: f(821), t1: f(1081) },
+    { cle: 'l7', t0: f(1081), t1: f(1150) },
+    { cle: 'l8', t0: f(1180), t1: f(1295) },
+    { cle: 'l11', t0: f(1500), t1: f(1592) },
   ];
 
   // Les écrans du téléphone : depuis t, avec la façon d'y passer (coupe, état 200 ms, écran 360 ms, soir 1 000 ms).
   const ECRANS = [
-    { t: 6.2, nom: '1-repondre', tr: 'coupe' },
-    { t: f(364), nom: '2-repondre-favorable', tr: 'etat' },
-    { t: f(410), nom: '3-raison', tr: 'ecran' },
-    { t: f(464), nom: '4-raison-choisie', tr: 'etat' },
-    { t: f(530), nom: '4b-attente', tr: 'ecran' },
-    { t: 33.2, nom: '5-deviner', tr: 'coupe' },
-    { t: f(1225), nom: '6-deviner-hugo', tr: 'etat' },
+    { t: f(165), nom: '1-repondre', tr: 'coupe' },
+    { t: f(294), nom: '2-repondre-favorable', tr: 'etat' },
+    { t: f(347), nom: '3-raison', tr: 'ecran' },
+    { t: f(398), nom: '4-raison-choisie', tr: 'etat' },
+    { t: f(461), nom: '4b-attente', tr: 'ecran' },
+    { t: f(882), nom: '5-deviner', tr: 'coupe' },
+    { t: f(1109), nom: '6-deviner-hugo', tr: 'etat' },
     { t: SOIR.t0, nom: 'verrou', tr: 'soir' },
-    { t: f(1456), nom: '7-revelation-fermee', tr: 'ecran' },
+    { t: f(1299), nom: '7-revelation-fermee', tr: 'ecran' },
   ];
   const DUREE_TR = { coupe: 0, etat: 0.2, ecran: 0.36, soir: SOIR.d };
   const I_REV = ECRANS.findIndex((e) => e.nom.startsWith('7-revelation'));
 
   // Les touchers : t, la cible (par ses mots exacts, ou un sélecteur), la taille de l'anneau.
   const TOUCHERS = [
-    { t: 12.0, cible: { texte: 'Favorable', exact: true } },
-    { t: f(406), cible: { texte: 'Suivant' } },
-    { t: f(460), cible: { selecteur: '.opts .opt:nth-child(1)' } },
-    { t: f(526), cible: { texte: 'Valider' } },
-    { t: 40.7, cible: { carte: 0, visage: 'Hugo' } },
-    { t: 48.4, cible: { notification: true } },
-    { t: 51.2, cible: { selecteur: '.rond' }, grand: true },
+    { t: f(290), cible: { texte: 'Favorable', exact: true } },
+    { t: f(343), cible: { texte: 'Suivant' } },
+    { t: f(394), cible: { selecteur: '.opts .opt:nth-child(1)' } },
+    { t: f(457), cible: { texte: 'Valider' } },
+    { t: f(1105), cible: { carte: 0, visage: 'Hugo' } },
+    { t: f(1295), cible: { notification: true } },
+    { t: f(1370), cible: { selecteur: '.rond' }, grand: true },
   ];
 
-  // Le portrait (plan 4b, temps 2) : les trois curseurs paraissent l'un après l'autre (Direction artistique, 2.5).
-  const PORTRAIT = { p: 23.6, pFlou: 23.85, s: 24.15, l: 24.25, d: 0.3, t1: 27.55 };
+  // Le portrait (plan 4b, temps 2) : le flou qui se resserre (D-085, point 2). Les trois curseurs paraissent ensemble
+  // (300 ms), puis onze pas, un seul curseur par pas (Direction artistique, version 3, option A) ; les trois premiers
+  // plus lents (200 ms), pour qu'on lise « une réponse, un pas » ; puis 5 images par pas. Tout sort à 24,08 (UX).
+  const PORTRAIT = { t0: f(629), d: 0.3, pas0: f(638), lents: 3, dLent: 0.2, dVif: 5 / 30, geste: 0.12, t1: f(730) };
   // La révélation (plan 9) : le retournement dure 19 images, un nombre impair (Direction artistique, correction 6).
-  const REV = { lampe: 49.1, dLampe: 0.9, retourne: f(1540), images: 19, etait: 52.2, alors: 52.6 };
+  const REV = { lampe: f(1316), dLampe: 0.9, retourne: f(1374), images: 19, etait: f(1400), alors: f(1412) };
   // Les tables.
   const TABLES = {
-    A: { t0: 0, t1: 5.9, soir: false, deja: true },
-    B: { t0: 27.6, t1: 33.2, soir: false },
-    C: { t0: 56.0, t1: 59.5, soir: true },
+    A: { t0: 0, t1: f(156), soir: false, deja: true },
+    B: { t0: f(730), t1: f(882), soir: false },
+    C: { t0: f(1506), t1: f(1592), soir: true },
   };
-  const TOI_POSE = 3.7;
-  const POSES = { Marie: 28.6, Hugo: 28.8, Ines: 29.0 };
+  const TOI_POSE = f(98);
+  const POSES = { Marie: f(754), Hugo: f(760), Ines: f(766) };
   // Le mélange : glissement de 360 ms, puis deux coupes de 400 ms (200 aller, 200 retour), sans pause (Direction
-  // artistique, partie 4 : sous 200 ms par trajet, les cartes sautent). Il dépasse de 160 ms la réserve d'UX : la table
-  // sort à 32,95 et le téléphone entre à 33,20 au lieu de 33,10 ; le temps de lecture de la carte 1 n'y perd rien.
-  const MELANGE = { glisse: 31.8, dGlisse: 0.36, coupe1: 32.16, coupe2: 32.56, fin: 32.96, dTrajet: 0.2 };
-  const LAMPE_TABLE_ETEINTE = 58.4, D_LAMPE_TABLE = 0.6;
+  // artistique, partie 4 : sous 200 ms par trajet, les cartes sautent). De 27,97 à 29,13 (UX, version 3).
+  const MELANGE = { glisse: f(839), dGlisse: 0.36, coupe1: f(839) + 0.36, coupe2: f(839) + 0.76, fin: f(839) + 1.16, dTrajet: 0.2 };
+  const LAMPE_TABLE_ETEINTE = f(1566), D_LAMPE_TABLE = 0.6;
+  const NOTIFICATION = f(1198);
   // Les plans pleins.
-  const PLEIN = { p1: 59.5, p2: 63.2, t1: 67.5, logo: 67.5, promesse: 67.6, fin: VERSION_B ? 68.2 : 67.9, grec: 67.7, sens: 67.9 };
+  const PLEIN = { p1: f(1592), p2: f(1697), t1: f(1820), logo: f(1820), promesse: f(1823), fin: VERSION_B ? f(1820) + 0.7 : f(1832), grec: f(1820) + 0.2, sens: f(1820) + 0.4 };
 
   // --- La géométrie (ajout à la charte, partie 1) ------------------------------------------------------------------
   const G = {
@@ -127,14 +131,29 @@
     accueil: { x: 273, y: 1444, l: 240, h: 10 },
     etiquette: { x: 744, y: 380, l: 296, h: 104 },
   };
-  // Les curseurs du portrait (Direction artistique, 2.4) : la piste de x 160 à 920 ; la zone floue, de la largeur que
-  // le calcul donne (règle 17, sur la seule réponse de « Toi » à T01 : centre et largeur en millièmes), rognée au bord.
+  // Les curseurs du portrait (Direction artistique, 2.4) : la piste de x 160 à 920. La zone a la largeur et la place
+  // que donne le calcul de la 1.0 (règle 17 : c = (2 + Σwπ) / (4 + W) ; ℓ = max(19/20 − 7/80 × W ; 1/4)), rognée au
+  // bord, pour des réponses pleines (w = 1). « Toi » part de sa réponse à T01 (P : W = 1, vers Innovation) ; S et L de
+  // rien. Les pas (Direction artistique, version 3, option A) : P sept fois, dont une vers la précaution, jusqu'au
+  // plancher d'un quart (W = 8) ; S quatre fois, deux de chaque côté, sans pencher (UX : aucun autre curseur ne penche du
+  // même côté que le premier) ; L jamais. Un seul curseur bouge à chaque pas.
   const CURSEURS = [
-    { mots: ['Précaution', 'Innovation'], yMots: 660, centre: 600, largeur: 862.5, cle: 'p' },
-    { mots: ['Sécurité', 'Liberté'], yMots: 820, centre: 500, largeur: 950, cle: 's' },
-    { mots: ['Décision locale', 'Décision nationale'], yMots: 980, centre: 500, largeur: 950, cle: 'l' },
+    { mots: ['Précaution', 'Innovation'], yMots: 660, cle: 'p', W: 1, S: 1 },
+    { mots: ['Sécurité', 'Liberté'], yMots: 820, cle: 's', W: 0, S: 0 },
+    { mots: ['Décision locale', 'Décision nationale'], yMots: 980, cle: 'l', W: 0, S: 0 },
   ];
+  const PAS = [['p', 1], ['s', 0], ['p', 1], ['p', 1], ['s', 1], ['p', 0], ['s', 0], ['p', 1], ['p', 1], ['s', 1], ['p', 1]];
   const PISTE = { x0: 160, x1: 920 };
+  /** La zone [gauche, droite] en part de la piste, et sa largeur avant rognage. */
+  const zone = (W, S) => { const c = (2 + S) / (4 + W), l = Math.max(0.95 - 0.0875 * W, 0.25); return [Math.max(0, c - l / 2), Math.min(1, c + l / 2), l]; };
+  // Les états de chaque curseur après chaque pas (l'état 0 est celui d'avant le premier pas).
+  const ETATS = Object.fromEntries(CURSEURS.map((c) => {
+    let W = c.W, S = c.S; const e = [zone(W, S)];
+    for (const [cle, vers] of PAS) { if (cle === c.cle) { W += 1; S += vers; } e.push(zone(W, S)); }
+    return [c.cle, e];
+  }));
+  // Le début de chaque pas.
+  const DEBUT_PAS = PAS.map((_, i) => PORTRAIT.pas0 + Math.min(i, PORTRAIT.lents) * PORTRAIT.dLent + Math.max(0, i - PORTRAIT.lents) * PORTRAIT.dVif);
 
   // --- La scène ----------------------------------------------------------------------------------------------------
   const cadre = document.getElementById('cadre');
@@ -165,9 +184,13 @@
     .petit { position: absolute; left: 64px; right: 64px; text-align: center; font: 400 40px/52px "Alegreya Sans", sans-serif; }
     .curseur-mots { position: absolute; left: ${PISTE.x0}px; width: ${PISTE.x1 - PISTE.x0}px; height: 56px; display: flex; justify-content: space-between;
       font: 400 48px/56px "Alegreya Sans", sans-serif; color: ${P.brou}; white-space: nowrap; }
-    .curseur-trait { position: absolute; left: ${PISTE.x0}px; width: ${PISTE.x1 - PISTE.x0}px; height: 4px; background: ${P.brou}; }
-    .curseur-flou { position: absolute; height: 24px; border-radius: 12px;
-      background: linear-gradient(90deg, transparent, ${P.miel} 22%, ${P.caramel} 50%, ${P.miel} 78%, transparent); }
+    .curseur-trait { position: absolute; left: ${PISTE.x0}px; width: ${PISTE.x1 - PISTE.x0}px; height: 4px; background: ${P.brou}; z-index: 2; }
+    .curseur-borne { position: absolute; width: 4px; height: 24px; background: ${P.brou}; z-index: 2; }
+    /* Version 3 (Direction artistique, option A) : une bande unie, caramel, sans centre foncé ni reflet ; les bords
+       adoucis sur 16 px ; plus dense quand elle se resserre (72 % à 95 % de la piste, 100 % à un quart). */
+    .curseur-flou { position: absolute; height: 24px; z-index: 1;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent); }
     .grec { position: absolute; left: 64px; right: 64px; text-align: center; font: 700 64px/74px "Alegreya Grec", serif; color: ${P.etainSoir}; font-synthesis: none; }
   `;
 
@@ -214,10 +237,9 @@
     // La piste : une boîte de 46 px sous les mots (10 px d'écart), le trait de 4 px en son milieu.
     const yPiste = c.yMots + 56 + 10;
     const trait = el(portraitEl, 'div', { classe: 'curseur-trait', style: { top: px(yPiste + 21) } });
-    const g = Math.max(0, c.centre - c.largeur / 2), d = Math.min(1000, c.centre + c.largeur / 2);
-    const l = PISTE.x1 - PISTE.x0;
-    const flou = el(portraitEl, 'div', { classe: 'curseur-flou', style: { top: px(yPiste + 11), left: px(PISTE.x0 + (l * g) / 1000), width: px((l * (d - g)) / 1000) } });
-    return { c, mots, trait, flou };
+    const bornes = [PISTE.x0, PISTE.x1 - 4].map((x) => el(portraitEl, 'div', { classe: 'curseur-borne', style: { top: px(yPiste + 11), left: px(x) } }));
+    const flou = el(portraitEl, 'div', { classe: 'curseur-flou', style: { top: px(yPiste + 11) } });
+    return { c, mots, trait, bornes, flou };
   });
 
   // Le téléphone.
@@ -349,7 +371,7 @@
       e.style.color = l.t0 >= SOIR.t0 ? P.linSoir : P.brou;
       poser(e, a.o, 0, a.y);
     });
-    { const a = entreeSortie(t, 0, 3.0, { ...LEG, deja: true }); accroche.style.color = P.brou; poser(accroche, a.o, 0, a.y); }
+    { const a = entreeSortie(t, 0, f(80), { ...LEG, deja: true }); accroche.style.color = P.brou; poser(accroche, a.o, 0, a.y); }
 
     // La table.
     const tb = etatTable(t);
@@ -412,17 +434,28 @@
     { const a = entreeSortie(t, PLEIN.fin, DUREE + 1, LEG); poser(derniere, a.o, 0, a.y); }
   }
 
-  /** Les trois curseurs : P d'abord (ses mots et son trait, puis sa zone floue, déjà à sa taille), puis S et L.
-   *  Rien ne grandit, ne rétrécit ni ne glisse ; tout s'efface ensemble (Direction artistique, 2.5). */
+  /** La zone d'un curseur au temps t : entre deux états, le temps du geste d'un pas (120 ms). */
+  function zoneA(cle, t) {
+    const e = ETATS[cle];
+    let i = 0;
+    while (i < PAS.length && t >= DEBUT_PAS[i]) i++;
+    if (i === 0) return e[0];
+    const k = K.etat(avance(t, DEBUT_PAS[i - 1], PORTRAIT.geste));
+    return e[i].map((v, j) => melange(e[i - 1][j], v, k));
+  }
+  /** Les trois curseurs paraissent ensemble, puis se resserrent pas à pas ; tout s'efface ensemble. */
   function dessinerPortrait(t) {
-    if (t < PORTRAIT.p || t >= PORTRAIT.t1) { poser(portraitEl, 0); return; }
-    const kSortie = 1 - K.sortie(avance(t, PORTRAIT.t1 - 0.25, 0.25));
-    poser(portraitEl, kSortie);
+    if (t < PORTRAIT.t0 || t >= PORTRAIT.t1) { poser(portraitEl, 0); return; }
+    poser(portraitEl, 1 - K.sortie(avance(t, PORTRAIT.t1 - 0.25, 0.25)));
+    const k = K.entree(avance(t, PORTRAIT.t0, PORTRAIT.d));
+    const l = PISTE.x1 - PISTE.x0;
     for (const ce of curseurEls) {
-      const debut = PORTRAIT[ce.c.cle];
-      const k = K.entree(avance(t, debut, PORTRAIT.d));
-      poser(ce.mots, k); poser(ce.trait, k);
-      poser(ce.flou, ce.c.cle === 'p' ? K.entree(avance(t, PORTRAIT.pFlou, PORTRAIT.d)) : k);
+      for (const x of [ce.mots, ce.trait, ce.flou, ...ce.bornes]) poser(x, k);
+      const [g, d, largeur] = zoneA(ce.c.cle, t);
+      const a = 0.72 + 0.28 * Math.min(1, Math.max(0, (0.95 - largeur) / 0.7));
+      ce.flou.style.left = px(PISTE.x0 + l * g);
+      ce.flou.style.width = px(l * (d - g));
+      ce.flou.style.background = `rgba(138, 87, 20, ${a.toFixed(3)})`;
     }
   }
 
@@ -473,7 +506,7 @@
     // avant le soir : une seule heure à l'image, correction 4), rien sur l'écran verrouillé, 18:00 avec la révélation.
     let h = '', ho = 0;
     if (t < TEL_VISIBLE[0].t1) { h = '12:30'; ho = 1; }
-    else if (t < SOIR.t0) { h = '08:10'; ho = 1 - K.sortie(avance(t, 42.5, 0.3)); }
+    else if (t < SOIR.t0) { h = '08:10'; ho = 1 - K.sortie(avance(t, SOIR.t0 - 0.3, 0.3)); }
     else if (t >= ECRANS[I_REV].t) { h = '18:00'; ho = K.etat(avance(t, ECRANS[I_REV].t, DUREE_TR.ecran)); }
     heure.textContent = h;
     heure.style.color = t >= ECRANS[I_REV].t ? P.linSoir : P.brou;
@@ -513,7 +546,7 @@
     }
     for (const c of [C.a, C.b]) { const page = c.querySelector('.ecran'); if (page) page.style.background = c === fondTransparent ? 'transparent' : ''; }
     // Le verrou : la notification glisse (plan 8).
-    { const kn = K.entree(avance(t, 44.8, 0.5)); poser(notif, kn, 0, (1 - kn) * 48); }
+    { const kn = K.entree(avance(t, NOTIFICATION, 0.5)); poser(notif, kn, 0, (1 - kn) * 48); }
 
     // La révélation (plan 9).
     if (courant.nom.startsWith('7-revelation')) revelation(t, cCour);
