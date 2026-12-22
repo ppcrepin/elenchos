@@ -48,8 +48,8 @@ import { retraitPermis } from '../regles/heure.ts';
 import type { TexteMoteur } from '../regles/types.ts';
 import type { ModeRoles } from './config.ts';
 import {
-  controlerFichierTextes, estBloquant, jsonCanonique, lireConfirmations, ordreDesRaisons, type Constat, type Controle,
-  type Motif, type Verdict,
+  controlerFichierTextes, estBloquant, jourDeJeuDuRang, jsonCanonique, lireConfirmations, ordreDesRaisons, type Constat,
+  type Controle, type Motif, type Verdict,
 } from './controles-textes.ts';
 import { environnementProtege } from './garde-horaires.ts';
 import { ajouterJours, fermetureDuJour, jourDeDateISO, jourDeJeu, ouvertureDuJour, partiesParis, type Horloge } from './horloge.ts';
@@ -103,10 +103,9 @@ export function lireReglagesTextes(env: NodeJS.ProcessEnv, o: { readonly enLigne
 
 // --- Le calendrier ----------------------------------------------------------------------------------------------------
 
-/** Le jour de jeu du texte du jour de rang k : P + k (FORMAT.md, partie 3). */
-export function jourDeJeuDuRang(premierJour: DateCivile, rang: number): DateCivile {
-  return ajouterJours(premierJour, rang);
-}
+/** Le jour de jeu du texte du jour de rang k : P + k (FORMAT.md, partie 3). Défini dans controles-textes.ts, qui reste
+ *  sans base et compte l'âge des votes depuis ce jour-là (C27) : le calendrier et le contrôle ont la même source. */
+export { jourDeJeuDuRang };
 
 /** Le rang du texte du jour de jeu d : d − P (0 ou moins : avant le premier texte). */
 export function rangDuJourDeJeu(premierJour: DateCivile, jour: DateCivile): number {

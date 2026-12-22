@@ -32,6 +32,9 @@
 // - C21 et C22 : un rejet de procédure n'entre dans aucun compte (comme C19 et C20) ; C22 ne compte que la législature
 //   qui fournit le plus de raisons, les autres sont hors du compte (relevé en note) ;
 // - C26 : sans date du premier jour, chaque vote doit être antérieur au jour de l'import ;
+// - C27 : l'âge d'un vote se compte depuis le jour où le texte est servi (D-074, point 2, « avant leur service ») ; un
+//   texte d'entrée ou de réserve, qui n'a pas de jour dans le calendrier, compte depuis le premier jour. Une réserve
+//   mise à la place d'un texte du jour (règle 20) prend son rang, et C27 la recompte à ce jour-là ;
 // - C29 : un texte d'entrée ne partage avec un texte du jour ni son identifiant, ni son scrutin, ni son titre.
 //
 // Arbitrage de l'équipe (octobre 2026), écrit dans FORMAT.md, parties 3 et 7 : une résolution peut n'avoir aucune
@@ -55,7 +58,7 @@ import { TENSIONS } from '../contrat.ts';
 import { controleGroupes, controleMelange, controleSens } from '../regles/contenu.ts';
 import { REGLES } from '../regles/constantes.ts';
 import type { Pole } from '../regles/types.ts';
-import { jourDeDateISO } from './horloge.ts';
+import { ajouterJours, jourDeDateISO } from './horloge.ts';
 
 // --- Les constats ------------------------------------------------------------------------------------------------
 
@@ -87,7 +90,8 @@ export const MOTIFS = [
   // C19 à C29
   'tensions d’entrée', 'aucun rejet à l’entrée', 'mélange du vote', 'forme qui annonce le vote', 'égalité des groupes',
   'équilibre des sens', 'répartition des tensions', 'même tension deux jours', 'plafond par commission',
-  'septième texte de la commission', 'vote après le premier jour', 'vote trop ancien', 'réserve en défaut', 'entrée servie aussi le jour',
+  'septième texte de la commission', 'vote après le premier jour', 'vote de plus de 18 mois', 'vote de plus de 30 mois',
+  'vote avant l’Assemblée actuelle', 'trop de votes de plus de 18 mois', 'réserve en défaut', 'entrée servie aussi le jour',
   // Notes
   'jours couverts', 'lot de lancement', 'échanges hors bornes', 'groupes pris dans le fichier', 'autre législature',
   'confirmation sans objet', 'confirmations illisibles', 'copie de l’open data illisible',
@@ -141,7 +145,8 @@ export type OptionsControle = {
   readonly confirmations?: ReadonlySet<string>;
   /** La date du premier jour (« AAAA-MM-JJ »), connue à l'import : C26 et C27. */
   readonly premierJour?: string | null;
-  /** Le jour de l'import (« AAAA-MM-JJ », à Paris) : C26 sans premier jour. Absent : C26 et C27 ne tournent pas. */
+  /** Le jour de l'import (« AAAA-MM-JJ », à Paris) : C26 sans premier jour. Absents tous deux : C26 ne tourne pas, et C27
+   *  ne garde que sa borne fixe (l'Assemblée actuelle). */
   readonly jourImport?: string | null;
   readonly organes?: Organes | null;
 };
@@ -918,18 +923,64 @@ function sommeMap(m: ReadonlyMap<string, number>): number {
   return s;
 }
 
-/** C26 et C27 : chaque vote antérieur au premier jour (au jour de l'import, sans premier jour) ; un vote de plus de 18
- *  mois avant le premier jour est relevé (à confirmer). */
+/** La première séance de l'Assemblée actuelle, la XVIIe législature : le 18 juillet 2024. D-074, point 2 (décision du
+ *  porteur, 21 décembre 2026) : « des textes de l'Assemblée actuelle » ; un vote d'avant est refusé (C27). Seule
+ *  définition de cette date dans le code ; à revoir si l'Assemblée est dissoute. */
+export const DEBUT_DE_L_ASSEMBLEE_ACTUELLE = '2024-07-18';
+/** C27, D-074, point 2 : un vote de plus de 18 mois avant son service est relevé, et le lot en compte au plus un
+ *  cinquième ; un vote de plus de 30 mois (« environ deux ans et demi ») est refusé. */
+const MOIS_DU_RELEVE = 18;
+const MOIS_AU_PLUS = 30;
+
+/** Le jour de jeu du texte du jour de rang k : P + k (FORMAT.md, partie 3). Seule définition : le calendrier de l'import
+ *  (textes.ts, qui la reprend) et C27 s'en servent. */
+export function jourDeJeuDuRang(premierJour: string, rang: number): string {
+  return ajouterJours(premierJour, rang);
+}
+
+/** Le jour où un texte est servi, base de C27 : son jour de jeu pour un texte du jour ; le premier jour pour un texte
+ *  d'entrée ou de réserve, qui n'a pas de jour dans le calendrier (lecture de Back-end, en tête du fichier). */
+export function jourDuService(t: Pick<TexteDuLot, 'role' | 'rang'>, premierJour: string): string {
+  return t.role === 'jour' ? jourDeJeuDuRang(premierJour, t.rang) : premierJour;
+}
+
+/** C26 et C27 (FORMAT.md, partie 7).
+ *  - C26 : chaque vote antérieur au premier jour (au jour de l'import, sans premier jour).
+ *  - C27, D-074, point 2 (décision du porteur, 21 décembre 2026 ; modifie D-064) : « des textes de l'Assemblée actuelle
+ *    jusqu'à environ deux ans et demi avant leur service, avec au plus un cinquième du lot voté il y a plus de 18 mois ».
+ *    Trois bornes, toutes bloquantes :
+ *    1. un vote antérieur à la première séance de l'Assemblée actuelle (`DEBUT_DE_L_ASSEMBLEE_ACTUELLE`) ; date fixe,
+ *       contrôlée même sans premier jour ;
+ *    2. un vote de plus de 30 mois avant le jour où le texte est servi ;
+ *    3. plus d'un cinquième du lot (⌊n/5⌋ textes au plus, n comptant tous les textes, entrée et réserve comprises) voté
+ *       plus de 18 mois avant son service. Chacun de ces textes reste aussi relevé seul, à confirmer par Contenu, comme
+ *       avant D-074.
+ *    La base est le jour du service (`jourDuService`), comme le dit D-074, et non le premier jour : le texte du 40e jour
+ *    a 40 jours de plus qu'au premier jour. Elle ne dépend que du premier jour et du rang, jamais du jour de l'import :
+ *    un même lot, avec le même premier jour, reçoit le même verdict quel que soit le jour où on l'importe. */
 function controlerLesDatesDImport(lot: FichierTextes, empreintes: ReadonlyMap<string, string>, o: OptionsControle, c: Collecteur): void {
+  for (const t of lot.textes) {
+    if (dateValide(t.vote.date) && t.vote.date < DEBUT_DE_L_ASSEMBLEE_ACTUELLE) {
+      c.ajouter('C27', 'bloquant', t.id, 'vote.date', 'vote avant l’Assemblée actuelle');
+    }
+  }
   const reference = o.premierJour ?? o.jourImport ?? null;
   if (reference === null || !dateValide(reference)) return;
+  const premierJour = o.premierJour && dateValide(o.premierJour) ? o.premierJour : null;
+  let anciens = 0;
   for (const t of lot.textes) {
     if (!dateValide(t.vote.date)) continue;
     if (t.vote.date >= reference) c.ajouter('C26', 'bloquant', t.id, 'vote.date', 'vote après le premier jour');
-    if (o.premierJour && dateValide(o.premierJour)) {
-      const limite = moisAvant(o.premierJour, 18);
-      if (t.vote.date < limite) c.ajouter('C27', 'a_confirmer', t.id, 'vote.date', 'vote trop ancien', (empreintes.get(t.id) ?? '').slice(0, 8));
-    }
+    if (premierJour === null) continue;
+    const service = jourDuService(t, premierJour);
+    const ancien = t.vote.date < moisAvant(service, MOIS_DU_RELEVE);
+    if (ancien) anciens += 1;
+    if (t.vote.date < moisAvant(service, MOIS_AU_PLUS)) c.ajouter('C27', 'bloquant', t.id, 'vote.date', 'vote de plus de 30 mois');
+    else if (ancien) c.ajouter('C27', 'a_confirmer', t.id, 'vote.date', 'vote de plus de 18 mois', (empreintes.get(t.id) ?? '').slice(0, 8));
+  }
+  const plafond = Math.floor(lot.textes.length / 5);
+  if (premierJour !== null && anciens > plafond) {
+    c.ajouter('C27', 'bloquant', null, `plus-de-18-mois:${anciens}:plafond:${plafond}`, 'trop de votes de plus de 18 mois');
   }
 }
 

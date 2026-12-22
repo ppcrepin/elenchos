@@ -11,14 +11,15 @@ import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import type { FichierTextes, TexteDuLot } from '../../src/contrat.ts';
 import {
-  CONTROLES, comptesDuVerdict, controlerFichierTextes, controlerLot, empreinteDuTexte, estBloquant, jsonCanonique, lireConfirmations,
-  lireOrganes, ligneDuConstat, moisAvant, ordreDesRaisons, type Controle, type OptionsControle, type Verdict,
+  CONTROLES, comptesDuVerdict, controlerFichierTextes, controlerLot, DEBUT_DE_L_ASSEMBLEE_ACTUELLE, empreinteDuTexte, estBloquant,
+  jourDuService, jsonCanonique, lireConfirmations, lireOrganes, ligneDuConstat, moisAvant, ordreDesRaisons, type Controle,
+  type OptionsControle, type Verdict,
 } from '../../src/serveur/controles-textes.ts';
 import {
   fermetureDuTexte, jourADeviner, jourARepondre, jourDeJeuDuRang, lireReglagesTextes, LOT_EN_LIGNE, LOT_LOCAL, ouvertureDuTexte,
   RACINE_DU_JEU, rangDuJourDeJeu, revelationDuTexte, texteOuvert,
 } from '../../src/serveur/textes.ts';
-import { instantParis } from '../../src/serveur/horloge.ts';
+import { ajouterJours, instantParis } from '../../src/serveur/horloge.ts';
 import { controlerLesTextes } from '../../outils/controle-textes.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import { readFileSync } from 'node:fs';
@@ -603,14 +604,106 @@ describe('C. le lot (C19 à C29)', () => {
     });
   });
 
-  test('C26 : chaque vote avant le premier jour ; sans premier jour, avant le jour de l’import ; C27 : plus de 18 mois, à confirmer', () => {
+  test('C26 : chaque vote avant le premier jour ; sans premier jour, avant le jour de l’import', () => {
     refuse(lot, 'C26', { premierJour: '2027-01-01' });
     refuse(lot, 'C26', { jourImport: '2027-01-01' });
     assert.equal(controlerLot(lot, { jourImport: '2027-02-14' }).ok, true);
-    aConfirmer(lot, 'C27', { premierJour: '2028-12-01' });
     assert.equal(moisAvant('2027-08-31', 18), '2026-02-28');
     assert.equal(moisAvant('2028-08-31', 18), '2027-02-28');
     assert.equal(moisAvant('2027-02-15', 18), '2025-08-15');
+    assert.equal(moisAvant('2027-02-25', 30), '2024-08-25');
+  });
+
+  describe('C27, l’âge des votes (D-074, point 2), compté depuis le jour où chaque texte est servi', () => {
+    // Le lot inventé : 69 textes, donc 13 au plus de plus de 18 mois ; P = 2027-02-15 ; le texte du jour de rang k est
+    // servi le jour P + k. Le rang 10 est servi le 25 février 2027 : 18 mois avant, le 25 août 2025 ; 30 mois avant, le
+    // 25 août 2024. Comptées depuis le premier jour, ces bornes tomberaient le 15 août : les cas entre les deux le
+    // distinguent.
+    /** Le vote d'un texte daté de `date` : le dépôt le précède de 40 jours, les séances des raisons tombent le même jour
+     *  (C8 : ni dépôt ni séance après le vote). */
+    const voteLe = (t: any, date: string): void => {
+      t.vote.date = date;
+      t.auteur.depot = ajouterJours(date, -40);
+      for (const r of t.raisons) r.source.date = date;
+    };
+    const c27 = (v: Verdict) => v.constats.filter((x) => x.controle === 'C27');
+    const sortes = (v: Verdict) => c27(v).map((x) => [x.texte, x.sorte, x.motif]);
+    /** Le verdict, toutes les clés C27 « à confirmer » posées par Contenu. */
+    const toutConfirme = (l: FichierTextes, o: OptionsControle = { premierJour: P }): Verdict => {
+      const cles = c27(controlerLot(l, o)).flatMap((x) => (x.cle === null ? [] : [x.cle]));
+      return controlerLot(l, { ...o, confirmations: new Set(cles) });
+    };
+    const R10 = jour(lot, 10).id;
+
+    test('le jour du service : P + rang pour un texte du jour, la même fonction que le calendrier ; le premier jour pour l’entrée et la réserve', () => {
+      assert.equal(jourDuService({ role: 'jour', rang: 10 }, P), '2027-02-25');
+      assert.equal(jourDuService({ role: 'jour', rang: 10 }, P), jourDeJeuDuRang(P, 10));
+      assert.equal(jourDuService({ role: 'entree', rang: 2 }, P), P);
+      assert.equal(jourDuService({ role: 'reserve', rang: 3 }, P), P);
+    });
+
+    test('plus de 18 mois avant le service : relevé seul, à confirmer ; à 18 mois pile, rien ; la base est le jour du service', () => {
+      assert.ok(!c27(controlerLot(muter(lot, (l) => voteLe(jour(l, 10), '2025-08-25')), { premierJour: P })).length);
+      // Le 20 août 2025 : moins de 18 mois avant le premier jour, plus de 18 mois avant le jour du service.
+      const vieux = muter(lot, (l) => voteLe(jour(l, 10), '2025-08-20'));
+      assert.deepEqual(sortes(aConfirmer(vieux, 'C27')), [[R10, 'a_confirmer', 'vote de plus de 18 mois']]);
+      assert.equal(toutConfirme(vieux).ok, true);
+      // Un texte d'entrée n'a pas de jour : sa base est le premier jour.
+      assert.ok(!c27(controlerLot(muter(lot, (l) => voteLe(texte(l, 'T01'), '2025-08-15')), { premierJour: P })).length);
+      aConfirmer(muter(lot, (l) => voteLe(texte(l, 'T01'), '2025-08-14')), 'C27');
+    });
+
+    test('plus de 30 mois avant le service : refusé, aucune confirmation n’y fait rien ; à 30 mois pile, il passe (à confirmer)', () => {
+      const pile = muter(lot, (l) => voteLe(jour(l, 10), '2024-08-25'));
+      assert.deepEqual(sortes(aConfirmer(pile, 'C27')), [[R10, 'a_confirmer', 'vote de plus de 18 mois']]);
+      assert.equal(toutConfirme(pile).ok, true);
+      // Le 20 août 2024 : moins de 30 mois avant le premier jour, plus de 30 mois avant le jour du service.
+      const trop = muter(lot, (l) => voteLe(jour(l, 10), '2024-08-20'));
+      assert.deepEqual(sortes(refuse(trop, 'C27')), [[R10, 'bloquant', 'vote de plus de 30 mois']]);
+      assert.equal(toutConfirme(trop).ok, false);
+    });
+
+    test('un vote d’avant l’Assemblée actuelle (première séance le 18 juillet 2024) : refusé, même sans premier jour ; le 18 juillet passe', () => {
+      assert.equal(DEBUT_DE_L_ASSEMBLEE_ACTUELLE, '2024-07-18');
+      // Premier jour le 22 décembre 2026 : 30 mois avant, le 22 juin 2024, avant l'Assemblée actuelle ; seule cette borne
+      // refuse le 17 juillet 2024.
+      const PA = '2026-12-22';
+      const lotA = lotInvente({ premierJour: PA });
+      const avant = muter(lotA, (l) => voteLe(texte(l, 'T01'), '2024-07-17'));
+      assert.deepEqual(sortes(refuse(avant, 'C27', { premierJour: PA })),
+        [['T01', 'bloquant', 'vote avant l’Assemblée actuelle'], ['T01', 'a_confirmer', 'vote de plus de 18 mois']]);
+      assert.equal(toutConfirme(avant, { premierJour: PA }).ok, false);
+      assert.deepEqual(sortes(refuse(avant, 'C27', {})), [['T01', 'bloquant', 'vote avant l’Assemblée actuelle']]);
+      refuse(avant, 'C27', { jourImport: '2026-12-20' });
+      const premiere = muter(lotA, (l) => voteLe(texte(l, 'T01'), '2024-07-18'));
+      aConfirmer(premiere, 'C27', { premierJour: PA });
+      assert.equal(toutConfirme(premiere, { premierJour: PA }).ok, true);
+      assert.equal(controlerLot(premiere, {}).ok, true);
+    });
+
+    test('au plus un cinquième du lot voté plus de 18 mois avant son service : 13 sur 69 passent, 14 sont refusés même confirmés', () => {
+      assert.equal(lot.textes.length, 69);
+      const anciens = (n: number) => muter(lot, (l) => { for (let k = 1; k <= n; k++) voteLe(jour(l, k), '2025-06-01'); });
+      const treize = anciens(13);
+      assert.equal(c27(controlerLot(treize, { premierJour: P })).filter((x) => x.sorte === 'a_confirmer').length, 13);
+      assert.equal(toutConfirme(treize).ok, true);
+      const v = toutConfirme(anciens(14));
+      assert.equal(v.ok, false);
+      assert.deepEqual(c27(v).filter((x) => x.sorte === 'bloquant').map((x) => [x.texte, x.ou, x.motif]),
+        [[null, 'plus-de-18-mois:14:plafond:13', 'trop de votes de plus de 18 mois']]);
+    });
+
+    test('le cinquième se compte aussi depuis le jour du service', () => {
+      // Treize anciens, et le rang 40 voté 18 mois pile avant le premier jour (15 août 2025) : depuis le premier jour, il
+      // ne compterait pas ; servi le 27 mars 2027, il a plus de 18 mois, et c'est le quatorzième.
+      const l14 = muter(lot, (l) => {
+        for (let k = 1; k <= 13; k++) voteLe(jour(l, k), '2025-06-01');
+        voteLe(jour(l, 40), moisAvant(P, 18));
+      });
+      const v = toutConfirme(l14);
+      assert.equal(v.ok, false);
+      assert.deepEqual(c27(v).filter((x) => x.sorte === 'bloquant').map((x) => x.ou), ['plus-de-18-mois:14:plafond:13']);
+    });
   });
 
   test('C28 : un texte de réserve en défaut ; C29 : un texte d’entrée servi aussi le jour', () => {
