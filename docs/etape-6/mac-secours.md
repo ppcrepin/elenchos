@@ -1,6 +1,6 @@
 # Le Mac de secours
 
-*22 décembre 2026, au soir. Demande d'« allez-y » au porteur pour une nouvelle mise en ligne. Code relu par le Vérificateur à `242577c` (`rapports/mac-secours-verification.md`, OK avec corrections mineures, appliquées : en-têtes des deux workflows ; gratuité vérifiée depuis dans la documentation de GitHub). Demande relue par Cohérence (`rapports/mac-secours-coherence.md`, compatible avec réserves, 6 écarts, appliqués). Le message, la question et le périmètre ayant changé depuis la première relecture du Vérificateur, une passe courte du Vérificateur sur la version finale : `rapports/mac-secours-verification-2.md`.*
+*22 décembre 2026, au soir. Demande d'« allez-y » au porteur pour une nouvelle mise en ligne. Code relu par le Vérificateur à `242577c` (`rapports/mac-secours-verification.md`, OK avec corrections mineures, appliquées : en-têtes des deux workflows ; gratuité vérifiée depuis dans la documentation de GitHub). Demande relue par Cohérence (`rapports/mac-secours-coherence.md`, compatible avec réserves, 6 écarts, appliqués). Le message, la question et le périmètre ayant changé depuis la première relecture du Vérificateur, une passe courte du Vérificateur sur la version finale : `rapports/mac-secours-verification-2.md` (OK avec corrections mineures, clarté 9/10, correction appliquée).*
 
 ## Les faits
 
@@ -13,8 +13,8 @@
 ## Ce que couvrirait l'« allez-y »
 
 1. Pousser `mise-en-ligne` en avance rapide jusqu'à `df2edd3`, et seulement jusque-là.
-2. Arrêter la boucle de relance sur le Mac habituel.
-3. Lancer l'envoi, signature `droits`, sur le Mac de secours. S'il manque aussi, alterner les deux Mac toutes les dix minutes, jusque vers 23h, puis reprendre le lendemain matin, sur la même version : ce sont des relances au sens de D-092, la mise en ligne, elle, a lieu le jour même (D-075). La reprise du lendemain est écrite dans l'option cliquée.
+2. Arrêter la boucle de relance sur le Mac habituel et annuler l'exécution 51156236588 si elle attend encore : les deux workflows partagent le groupe `app-testflight`, une seule exécution à la fois. Si elle a obtenu une machine entre-temps, la laisser finir et ne rien lancer d'autre : c'est l'envoi de D-092. Pendant l'alternance, annuler l'exécution en attente avant de lancer la suivante.
+3. Lancer l'envoi, signature `droits`, sur le Mac de secours. S'il manque aussi, alterner les deux Mac toutes les dix minutes, jusque vers 23h, puis reprendre le lendemain matin, sur la même version : ce sont des relances au sens de D-092, la mise en ligne, elle, a lieu le jour même (D-075). La reprise du lendemain est écrite dans l'option cliquée ; elle s'arrête à midi : au-delà, redemander.
 4. Un seul envoi chez Apple, deux tentatives au plus (l'export, puis altool), comme D-092. Une exécution arrêtée avant l'étape d'envoi, sans rien envoyer, peut être relancée sur la même version.
 5. Si Apple refuse, ou si un contrôle échoue et demande une correction, rien de plus sans nouvel accord.
 
