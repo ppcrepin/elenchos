@@ -2860,6 +2860,324 @@
       ],
       "erratum": null,
       "empreinte": "cd213e86d253b28887fb6b66d5dcb3a364c5a96066ab62e930c25c646736f8ac"
+    },
+    {
+      "id": "T34",
+      "role": "jour",
+      "rang": 24,
+      "titre": "Supprimer l'essai qui confie le droit au logement aux villes",
+      "lignes": [
+        "Aujourd'hui, l'État doit reloger en priorité les mal-logés reconnus par une commission.",
+        "Un essai de cinq ans confierait cette charge aux villes et intercommunalités volontaires.",
+        "Cet amendement supprimerait cet essai : cette obligation resterait à l'État."
+      ],
+      "tension": "L",
+      "sens": 1,
+      "commission": "commission des affaires économiques",
+      "auteur": {
+        "type": "depute",
+        "nom": "Boris Tavernier",
+        "feminin": false,
+        "groupe": "Écologiste et Social",
+        "depot": "2026-11-12"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-11-20",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 10090
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/10090",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Ce droit ne doit pas être délégué aux communes, sans quoi il ne peut plus être garanti.",
+          "depute": {
+            "nom": "Iñaki Echaniz",
+            "feminin": false,
+            "groupe": "Socialistes et apparentés",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N071",
+            "date": "2026-11-20",
+            "extrait": "Nous considérons que le Dalo est une compétence de l'État et qu'il ne doit pas être délégué aux communes. Cette délégation risque d'entraîner, par un effet boomerang, un transfert de l'hébergement d'urgence aux mêmes collectivités. Monsieur le ministre, vous vous êtes engagé en commission à ce que ce ne soit pas le cas – vous pourriez réaffirmer cet engagement ici. Le droit au logement opposable doit rester de la compétence de l'État, sans quoi il ne peut être garanti."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "L'article n'invente rien : c'est déjà possible, mais seules deux intercommunalités sur 1 250 l'ont choisi.",
+          "depute": {
+            "nom": "Shéhérazade Bentorki",
+            "feminin": true,
+            "groupe": "La France insoumise - Nouveau Front Populaire",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N071",
+            "date": "2026-11-20",
+            "extrait": "L'article n'invente rien : la possibilité existe déjà, mais, sur 1 250 intercommunalités, seules deux ont fait ce choix."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "La métropole de Rennes gère déjà ce droit sans fuir ses devoirs : il faut faire confiance aux collectivités.",
+          "depute": {
+            "nom": "Annaïg Le Meur",
+            "feminin": true,
+            "groupe": "Ensemble pour la République",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N071",
+            "date": "2026-11-20",
+            "extrait": "Je souhaite appeler votre attention sur la métropole de Rennes, qui exerce la compétence Dalo par délégation dans un autre cadre. Cette collectivité n'est pas connue pour fuir ses responsabilités sociales, vous me l'accorderez ! Il faut faire confiance aux collectivités territoriales."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Il s'agit d'une expérimentation : votons contre sa suppression.",
+          "depute": {
+            "nom": "Valérie Létard",
+            "feminin": true,
+            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N071",
+            "date": "2026-11-20",
+            "extrait": "Je voterai contre ces amendements de suppression, étant donné qu'il s'agit d'une expérimentation."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "bb523dfeb74d9ef99d4f279d211981c30e3561a1204c6b1048259b7145cadb34"
+    },
+    {
+      "id": "T35",
+      "role": "jour",
+      "rang": 25,
+      "titre": "Maintenir cinq jours une surveillance annulée par un juge",
+      "lignes": [
+        "Contre le terrorisme, le ministre peut obliger à pointer quelqu'un qu'il estime dangereux.",
+        "En avril 2026, si un juge annule le renouvellement de cette mesure, elle cesse aussitôt.",
+        "Cet article la garderait jusqu'à cinq jours : un juge d'appel dirait si elle continue."
+      ],
+      "tension": "S",
+      "sens": 0,
+      "commission": "commission des lois",
+      "auteur": {
+        "type": "depute",
+        "nom": "Charles Rodwell",
+        "feminin": false,
+        "groupe": "Ensemble pour la République",
+        "depot": "2025-12-02"
+      },
+      "vote": {
+        "objet": "article",
+        "issue": "adopte",
+        "etape": "navette",
+        "date": "2026-04-15",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 6229
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6229",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "On cesse de suivre des gens peut-être très dangereux, alors qu'en appel 57 % de ces suivis sont jugés fondés.",
+          "depute": {
+            "nom": "Charles Rodwell",
+            "feminin": false,
+            "groupe": "Ensemble pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N206",
+            "date": "2026-04-15",
+            "extrait": "alors même que, dans plus d'un cas sur deux – 57 % des cas, pour être précis –, le juge d'appel considère, plusieurs mois plus tard, que le renouvellement de la Micas était fondé. Concrètement, que se passe-t-il alors ? Nos forces de sécurité sont obligées de suspendre le suivi de personnes potentiellement très dangereuses, alors même que le juge établit lui-même, dans plus d'un cas sur deux, que ce suivi était fondé."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Ces mesures de surveillance sont efficaces : il faut les conserver et les valoriser.",
+          "depute": {
+            "nom": "Michaël Taverne",
+            "feminin": false,
+            "groupe": "Rassemblement National",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N206",
+            "date": "2026-04-15",
+            "extrait": "Nous voterons évidemment contre l'amendement : il faut conserver les Micas et valoriser ce dispositif efficace."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Si un juge déclare cette mesure illégale, elle doit cesser aussitôt, même si le ministre fait appel.",
+          "depute": {
+            "nom": "Léa Balage El Mariky",
+            "feminin": true,
+            "groupe": "Écologiste et Social",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N206",
+            "date": "2026-04-15",
+            "extrait": "Si le juge estime qu'elle est illégale, elle doit cesser immédiatement. L'appel ne peut pas être suspensif. Même si le ministre de l'intérieur fait appel de la décision du juge, la mesure en question ne doit plus produire d'effets."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Aux Jeux olympiques, beaucoup de ces mesures ont été annulées : les prolonger cinq jours ne se justifie pas.",
+          "depute": {
+            "nom": "Sacha Houlié",
+            "feminin": false,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N206",
+            "date": "2026-04-15",
+            "extrait": "Durant les Jeux olympiques, il y a eu un contentieux de masse pour contester ces mesures administratives, et nombres d'entre elles ont fait l'objet d'une annulation devant les tribunaux administratifs parce qu'elles présentaient une irrégularité. Et vous, vous voudriez prolonger ces mesures pendant cinq jours lorsqu'elles ont été jugées irrégulières ? Cinq jours, vraiment, pour une mesure qui n'est pas justifiée et alors que se déroule un événement aussi important que les JO, ce n'est pas anecdotique."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "3231d661db5f499b9c6248f53ad59619b2f53eaeead11ae29d56a2be1657e75a"
+    },
+    {
+      "id": "T36",
+      "role": "jour",
+      "rang": 26,
+      "titre": "Indiquer le pays d'origine de tous les aliments",
+      "lignes": [
+        "En 2025, seuls certains aliments, comme la viande ou le miel, doivent dire leur origine.",
+        "Cet article l'imposerait pour tout aliment, brut ou transformé, sans feu vert européen.",
+        "Un produit transformé dirait aussi l'origine de chaque ingrédient d'au moins 10 %."
+      ],
+      "tension": "SO",
+      "sens": 0,
+      "commission": "commission des affaires économiques",
+      "auteur": {
+        "type": "depute",
+        "nom": "Hélène Laporte",
+        "feminin": true,
+        "groupe": "Rassemblement National",
+        "depot": "2025-09-16"
+      },
+      "vote": {
+        "objet": "article",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2025-10-30",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 3264
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3264",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Protégeons nos producteurs et refusons la dilution de nos exigences dans une mondialisation sans conscience.",
+          "depute": {
+            "nom": "Hélène Laporte",
+            "feminin": true,
+            "groupe": "Rassemblement National",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N022",
+            "date": "2025-10-30",
+            "extrait": "Cependant, il trace un cap et envoie un signal, celui d'une France qui veut savoir ce qu'elle mange, qui veut protéger ses producteurs et qui refuse la dilution de ses exigences dans une mondialisation sans conscience."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Chaque Français doit pouvoir choisir, en connaissance de cause, les produits qu'il met dans son assiette.",
+          "depute": {
+            "nom": "Pierre-Henri Carbonnel",
+            "feminin": false,
+            "groupe": "Union des droites pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N022",
+            "date": "2025-10-30",
+            "extrait": "Le groupe UDR votera avec conviction en faveur de la proposition de loi, parce que nous croyons à une agriculture fière et reconnue, parce que nous croyons à la transparence comme condition de la confiance, parce que nous croyons que chaque Français doit pouvoir choisir, en connaissance de cause, les produits qu'il met dans son assiette."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Légiférer uniquement en France n'est pas judicieux : il faut renforcer l'information au niveau européen.",
+          "depute": {
+            "nom": "Éric Martineau",
+            "feminin": false,
+            "groupe": "Les Démocrates",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N022",
+            "date": "2025-10-30",
+            "extrait": "D'autre part, les dispositions de ce texte dérogent au droit européen. Elles sont inconstitutionnelles, et vous le savez. Inutile de faire croire aux agriculteurs qu'il est possible de les appliquer, puisque c'est faux ! En l'espèce, légiférer uniquement en France n'est pas judicieux ; sanctionner les manquements très lourdement l'est encore moins. C'est au niveau européen qu'il faut renforcer l'information relative à l'origine des produits alimentaires, en déterminant quelles doivent être les mentions obligatoires en la matière."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Contraire au droit européen, sans portée juridique réelle, ce texte n'aidera ni consommateurs ni agriculteurs.",
+          "depute": {
+            "nom": "Constance de Pélichy",
+            "feminin": true,
+            "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N022",
+            "date": "2025-10-30",
+            "extrait": "Toutefois, nous ne soutenons pas la réponse que vous proposez avec ce texte. Nous ne croyons pas qu'une solution non conforme au droit européen et dépourvue de portée juridique réelle puisse améliorer la situation des consommateurs ou des agriculteurs."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "204ee78963415b9b11de9076b33a2e66248e23512f19f179a89a25af974a9a19"
     }
   ]
 }

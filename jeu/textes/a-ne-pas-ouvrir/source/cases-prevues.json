@@ -182,18 +182,6 @@
    "objet": "amendement"
   },
   {
-   "scrutin": 3264,
-   "tension": "SO",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des affaires économiques",
-   "sujet": "Indiquer le pays d'origine de tous les aliments (T36, en attente : source/en-attente/)",
-   "supprimer": false,
-   "etat": "fiche écrite, en attente de la vague 12",
-   "confiance": "fiche écrite",
-   "objet": "article"
-  },
-  {
    "scrutin": null,
    "tension": "L",
    "sens": 0,
@@ -316,34 +304,10 @@
   {
    "scrutin": null,
    "tension": "L",
-   "sens": 1,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement Y)",
-   "supprimer": true,
-   "sujet": "À remplacer (10401 écarté : les deux côtés invoquent la décision locale) ; amendement de suppression rejeté",
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement"
-  },
-  {
-   "scrutin": null,
-   "tension": "L",
    "sens": 0,
    "issue": "adopte",
    "commission": "à déterminer (remplacement Z)",
    "sujet": "À remplacer (8421 écarté : aucune raison « décision nationale »)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement"
-  },
-  {
-   "scrutin": null,
-   "tension": "S",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement AA)",
-   "sujet": "À remplacer (8308 écarté : les raisons « contre » portent sur la méthode et le droit, aucune attendue « liberté »)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
