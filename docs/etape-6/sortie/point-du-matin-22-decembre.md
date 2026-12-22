@@ -3,7 +3,7 @@
 *Orchestrateur, 21 et 22 décembre 2026. Les relectures de Cohérence antérieures au 22 décembre 8h ont tourné sur le modèle des auteurs et sont nulles (D-071 ; `rapports/ecart-modeles-22-decembre.md`) ; passe officielle : `rapports/point-matin-coherence-d071.md` (compatible avec réserves), corrections 1 à 12 appliquées ; puis le Vérificateur sur le bon modèle (`rapports/point-matin-verification-d071.md`, OK avec corrections, clarté 7/10), corrections 1 à 7 appliquées. Les relectures du Vérificateur restent valables : `rapports/point-matin-verification.md`, `point-matin-verification-2.md`, `testflight-proches-verification.md` et `textes-apres-jour-26-verification.md`, corrections appliquées ; l'avis de Juridique sur la question 3 : `rapports/testflight-proches-juridique.md`. Le message part en texte. Les quatre questions partent ensuite ensemble, en un seul QCM (outil `AskUserQuestion`). Ce qui est entre crochets se met à jour le matin même.*
 
 Sources :
-- `docs/decisions.md` : D-014, D-027, D-035, D-043, D-045, D-052, D-054, D-057, D-062, D-063, D-066, D-071 et D-075 à D-079 ;
+- `docs/decisions.md` : D-014, D-027, D-035, D-043, D-045, D-052, D-054, D-057, D-062, D-063, D-066, D-071 et D-075 à D-081 ;
 - les rapports de cette nuit : `sortie-coherence-delta.md`, `sortie-verification-delta.md`, `sortie-ux-mots-delta.md`, `sortie-juridique-n6.md`, `sortie-corrections-delta.md`, `guide-verification-2.md`, `email-estimation.md`, `google-guide.md` ;
 - `sortie/echeances.md` ;
 - les pages TestFlight d'Apple, lues le 21 décembre au soir et le 22 décembre dans la nuit (Juridique).
@@ -12,7 +12,7 @@ Sources :
 
 ## 1. Le message
 
-Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nuit, et enfin quatre questions, dont votre « allez-y » pour ce matin.
+Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nuit, et enfin cinq questions, dont votre « allez-y » pour ce matin.
 
 **À dire d'abord, franchement.** Depuis lundi après-midi, plusieurs relectures et vérifications ont tourné sur un autre modèle que celui de votre règle du 20 décembre (D-071) : Cohérence (qui relit contre vos décisions), les lectures à l'aveugle (deux lecteurs classent chaque texte sans voir le classement de l'équipe), les relevés des votes, et le recoupement (aucun texte du jeu ne doit reprendre un texte de vos essais). Le Vérificateur et le contrôle de chaque résumé contre le texte officiel, eux, étaient sur le bon. Ces passes ne comptent pas, et l'équipe les refait sur le bon modèle : ce message, refait ; les lectures à l'aveugle, les relevés des votes et le recoupement de tous les textes, refaits ; le code, refait, et rien n'y bloque la mise en ligne ; le guide de ce matin et ses documents, refaits, rien de faux dans 5.1 ; les gestes pour inviter des proches (question 3), refaits et corrigés.
 
@@ -60,6 +60,8 @@ Le guide de ce matin est relu par le Vérificateur et par Cohérence sur le bon 
 - **Quatre engagements de plus**, déjà écrits dans « Qui, durée, droits » : l'accord des joueurs redemandé avant tout changement d'usage de leurs réponses, et avant un passage d'Elenchos à une association ou une société (modifie D-042, point 1, où c'était « probablement ») ; la base ouverte seulement pour une panne ou une demande du joueur ; les totaux de gestes gardés sans limite ; la boîte de contact vidée après un an au plus. Corriger une erreur en visant 24 heures reste une habitude proposée par l'équipe, pas un engagement écrit.
 - **Une vérification automatique de GitHub ne se lance plus qu'à la main jusqu'à la sortie** (elle va au-delà de la simple suspension prévue lundi, D-075, point 2). Conséquence : cinq tests de l'ancien essai de 18h, en échec depuis le 17 octobre, ne se voient plus ; l'équipe les corrige à la sortie, et la vérification automatique revient alors. Les 875 tests du jeu, eux, passent.
 
+**Une famille de valeurs manque au début du jeu (D-081, arbitrage de l'équipe, à ratifier).** Le jeu range chaque texte dans une de huit familles de valeurs, par exemple « la sécurité ou la liberté » (règle 16). Les nouveaux lecteurs ont lu tous les textes que l'équipe avait rangés sous « la tradition ou le changement » comme des textes « sécurité ou liberté » : ce sont trois des quatre textes écartés plus haut. Le jeu ouvre donc sans cette famille. Dans la première version, rien ne se voit : la famille d'un texte n'est jamais montrée avant la réponse, et aucun écran ne montre celle-ci. Les trois jours à repourvoir vont à deux familles qui manquent de textes (« la solidarité collective ou la responsabilité individuelle », puis « la décision locale ou la décision nationale »). Le seuil du portrait ne change pas. La question 5 vous demande la suite, à trancher avant la mise à jour qui apportera le portrait.
+
 D'autres choix de l'équipe attendent aussi votre validation : sur les textes (D-073, D-074 point 5), avec la question des textes après le 15 janvier, d'ici le 31 décembre ; sur une fuite de données (D-078), avec la page « si les données fuient », avant votre première invitation d'un proche ou, au plus tard, avant l'envoi à Apple. Aucun ne bloque ce matin.
 
 ---
@@ -68,9 +70,9 @@ D'autres choix de l'équipe attendent aussi votre validation : sur les textes (D
 
 ### Question 1 · en-tête « Allez-y »
 
-**Question :** Ce matin, vous faites 5.1 du guide (environ 20 minutes, 0 €). Dès que les relectures refaites sont finies et leurs corrections faites, je mets le code à l'endroit d'où Scalingo l'installe, et je vous l'écris. Vous lancez ensuite l'installation et faites deux vérifications d'une minute. Ce choix vaut votre « allez-y » écrit du jour (D-075 ; guide, partie 4) : pour cette mise en ligne, et pour la fabrication de l'application si Apple ouvre l'accès aujourd'hui. L'envoi à l'App Store en demandera un autre. Rien n'est fabriqué pour Apple non plus avant cela. Si les relectures ne finissent pas aujourd'hui, je vous redemande votre « allez-y » demain. On y va ?
+**Question :** Ce matin, vous faites 5.1 du guide (environ 20 minutes, 0 €). Les relectures refaites sont finies et leurs corrections faites : dès votre réponse, je mets le code à l'endroit d'où Scalingo l'installe, et je vous l'écris. Vous lancez ensuite l'installation et faites deux vérifications d'une minute. Ce choix vaut votre « allez-y » écrit du jour (D-075 ; guide, partie 4) : pour cette mise en ligne, et pour la fabrication de l'application si Apple ouvre l'accès aujourd'hui. L'envoi à l'App Store en demandera un autre. Rien n'est fabriqué pour Apple non plus avant cela. Les textes neufs des jours 21, 23 et 26 partiront par une version suivante, avec un nouvel « allez-y ». On y va ?
 
-- **Allez-y (Recommandé)** : le code est testé et relu par le Vérificateur ; il ne part qu'une fois les relectures refaites finies et corrigées, et je vous l'écris. Une installation ratée chez Scalingo n'abîme rien et se refait.
+- **Allez-y (Recommandé)** : le code est testé et relu par le Vérificateur ; les relectures refaites sont finies et corrigées, et je vous écris dès qu'il est en place. Une installation ratée chez Scalingo n'abîme rien et se refait.
 - **Pas ce matin** : rien ne bouge ; vous me dites quand.
 
 ### Question 2 · en-tête « Dix choix »
@@ -101,6 +103,16 @@ Apple et Google restent les connexions de la première version.
 - **Par mise à jour, comme décidé lundi (Recommandé)** : D-075, point 1, inchangé ; aucun retard sur la sortie ; ce qui manque dépend de l'extérieur (domaine, vérification, arrivée des e-mails). Je vous présente le domaine cette semaine, avec son prix, pour que la mise à jour ne l'attende pas.
 - **Dès la première version** : modifie D-075, point 1, et revient à D-035 et D-057, point 3 (les trois voies dès les premiers joueurs). Le domaine et Scaleway sont à ouvrir aujourd'hui, avec votre accord sur leur prix (D-063). 1 à 3 jours de retard possibles sur l'envoi à Apple. La fiche de confidentialité d'Apple est à mettre à jour avant (`sortie/juridique.md`, tableau 4.1).
 
+### Question 5 · en-tête « Familles »
+
+*Posée dans un second QCM, juste après les quatre premières.*
+
+**Question :** Les lecteurs n'ont reconnu aucun texte de la famille « la tradition ou le changement » : ils les lisent comme des textes « la sécurité ou la liberté ». L'équipe ouvre donc le jeu sans elle (D-081, à ratifier). Pour la suite, à trancher avant la mise à jour qui apportera le portrait : que fait-on de cette famille ? Les trois réponses ratifient D-081.
+
+- **Sept familles (Recommandé)** : avis de Game design. Les lecteurs ont raison : dans le modèle de référence des valeurs, la tradition va avec la sécurité. Aucun joueur n'a encore vu huit curseurs ; en retirer un plus tard se verrait. Modifie la règle 16 et des décisions que vous avez validées (E2, D-053 point 3, §5). Une phrase de « Qui, durée, droits » passe de « huit » à « sept » avant votre première invitation.
+- **Garder huit familles** : l'équipe cherche des textes dont le sujet même est une tradition (une coutume, un patrimoine, une langue), pour le 28e jour et après. Avis de Contenu : c'est à essayer avant de toucher aux familles. Mais ces textes sont rares, et Game design craint un curseur qui ne bouge jamais, à trois mois.
+- **Vos proches lisent d'abord** : trois à cinq personnes lisent deux de ces textes, écartés et jamais servis, sans voir leur famille ; vous tranchez ensuite. Les lecteurs de l'équipe sont des modèles, pas des gens : Game design le note comme limite. Environ 10 minutes pour vous.
+
 ---
 
 ## 3. Après les réponses
@@ -121,4 +133,5 @@ Apple et Google restent les connexions de la première version.
   - choix de l'équipe (D-062, point 5), écrit dans l'entrée du journal : les outils sont rallumés plutôt que de tenir les heures à la main. `HORAIRES_SUSPENDUS` (`jeu/src/serveur/garde-horaires.ts`) et `REGLE_DES_HEURES` (`app-testflight.yml`, `app-testflight-manuelle.yml`, `test-18h.yml`) repassent à la règle par une mise en ligne, le matin de la première invitation, avec votre « allez-y ».
 - **Sur « Oui, sans les heures »** : dès la première invitation, la règle 3 du guide remplace « il n'y a pas encore de joueurs dont la révélation de 18h serait à protéger » par « risque accepté pour la révélation de vos proches (réponse du 22 décembre) ».
 - **Sur « Non »** : retirer « , ou jusqu'à votre première invitation d'un proche par TestFlight si vous en invitez avant » (guide, partie 6), et les deux renvois à 5.6 du pas-à-pas App Store (partie 3 ; 6.1, point 4). Dans `echeances.md`, la ligne de la page « si les données fuient » devient « avant l'envoi à l'App Store ».
+- **Sur la question 5** : une entrée ratifie D-081. Sur « Sept familles » : la règle 16 et les décisions citées suivent ; « Qui, durée, droits » passe à « sept » (relu par Juridique) ; le portrait est resimulé sur la vraie table avant la mise à jour qui l'apporte (Game design). Sur « Garder huit familles » : la recherche continue (D-081, point 4). Sur « Vos proches lisent d'abord » : l'équipe vous prépare une page de deux textes, sans leur famille, et vous pose la question après leur lecture.
 - **Les achats** (domaine, Scaleway) ne se font qu'après un accord à part, avec le prix exact (D-063).
