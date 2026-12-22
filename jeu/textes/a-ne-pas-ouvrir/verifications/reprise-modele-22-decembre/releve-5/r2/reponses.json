@@ -1,0 +1,66 @@
+{
+ "9900": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-11-16",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Sylvie Bonnet",
+   "groupe": "Droite Républicaine",
+   "depot": "2026-11-12"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Alexandre Dufosset": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   },
+   "Christophe Mongardien": {
+    "vote": "pour",
+    "groupe": "Ensemble pour la République"
+   },
+   "Eva Sas": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   },
+   "Yannick Monnet": {
+    "vote": "contre",
+    "groupe": "Gauche Démocrate et Républicaine"
+   }
+  }
+ },
+ "9904": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-11-16",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Sylvie Bonnet",
+   "groupe": "Droite Républicaine",
+   "depot": "2026-11-12"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Gérault Verny": {
+    "vote": "pour",
+    "groupe": "Union des droites pour la République"
+   },
+   "Louise Morel": {
+    "vote": "contre",
+    "groupe": "Les Démocrates"
+   },
+   "Sylvie Bonnet": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   },
+   "Yannick Monnet": {
+    "vote": "contre",
+    "groupe": "Gauche Démocrate et Républicaine"
+   }
+  }
+ }
+}
