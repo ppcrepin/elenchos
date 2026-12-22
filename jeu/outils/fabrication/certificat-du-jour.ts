@@ -70,7 +70,7 @@ async function idPaquet(identifiant: string): Promise<string> {
 
 async function creer(demande: string, dossier: string): Promise<void> {
   const application = process.env.APPLICATION ?? '';
-  const etiquette = `Elenchos ${process.env.NUMERO ?? ''} ${process.env.GITHUB_RUN_ID ?? String(Date.now())}`;
+  const etiquette = `Elenchos ${process.env.NUMERO ?? ''} ${process.env.GITHUB_RUN_ID ?? String(Date.now())}-${process.env.GITHUB_RUN_ATTEMPT ?? '1'}`;
   const etat: Etat = { certificat: '', profils: [] };
   const garder = (): void => writeFileSync(join(dossier, 'etat.json'), JSON.stringify(etat));
   garder();
@@ -129,7 +129,11 @@ async function retirer(dossier: string): Promise<void> {
       console.log(`à voir : le certificat du jour n'a pas pu être révoqué (${e instanceof Error ? e.message : String(e)})`);
     }
   }
-  if (restes > 0) console.log("à voir : à retirer à la main dans Certificates, Identifiers & Profiles (les pièces datées d'aujourd'hui)");
+  if (restes > 0) {
+    console.log(
+      `à voir : à retirer à la main dans Certificates, Identifiers & Profiles : les profils « Elenchos ${process.env.NUMERO ?? ''} … » et le seul certificat de distribution créé pendant cette exécution ; ne toucher à aucun autre certificat (ceux des fabrications déjà envoyées doivent rester)`,
+    );
+  }
 }
 
 const [action, a, b] = process.argv.slice(2);

@@ -346,9 +346,9 @@ jobs:
           security create-keychain -p "$mdp_trousseau" "$trousseau"
           security set-keychain-settings -lut 21600 "$trousseau"
           security unlock-keychain -p "$mdp_trousseau" "$trousseau"
-          security import "$d/identite.p12" -k "$trousseau" -f pkcs12 -P "$mdp_p12" -T /usr/bin/codesign -T /usr/bin/security > /dev/null 2>&1 || { echo "échoué : le certificat du jour n'entre pas dans le trousseau"; exit 1; }
+          security import "$d/identite.p12" -k "$trousseau" -f pkcs12 -P "$mdp_p12" -T /usr/bin/codesign -T /usr/bin/security > "$d/outil.log" 2>&1 || { masquer < "$d/outil.log" | tail -8 || true; echo "échoué : le certificat du jour n'entre pas dans le trousseau"; exit 1; }
           rm -f "$d/identite.p12"
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$mdp_trousseau" "$trousseau" > /dev/null 2>&1 || { echo "échoué : réglage du trousseau temporaire"; exit 1; }
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$mdp_trousseau" "$trousseau" > /dev/null 2> "$d/outil.log" || { masquer < "$d/outil.log" | tail -8 || true; echo "échoué : réglage du trousseau temporaire"; exit 1; }
           avant=()
           while IFS= read -r ligne; do
             ligne="${ligne#"${ligne%%[![:space:]]*}"}"; ligne="${ligne#\"}"; ligne="${ligne%\"}"
@@ -361,12 +361,19 @@ jobs:
           valable() { security find-identity -v -p codesigning "$trousseau" 2>/dev/null | grep -F "$empreinte" | head -1 || true; }
           ligne=$(valable)
           if [ -z "$ligne" ]; then
-            if curl -fsSL --max-time 60 -o "$d/wwdr-g3.cer" https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer; then
-              security import "$d/wwdr-g3.cer" -k "$trousseau" > /dev/null 2>&1 || true
+            # La génération de l'intermédiaire (G3 aujourd'hui) est lue dans le certificat : l'émetteur ne porte aucun nom de personne.
+            generation=$(/usr/bin/openssl x509 -in "$d/certificat.pem" -noout -issuer 2>/dev/null | sed -n 's/.*OU *= *\(G[0-9][0-9]*\).*/\1/p' | head -1 || true)
+            echo "à voir : le certificat intermédiaire d'Apple (${generation:-G3}) n'est pas sur la machine ; il est téléchargé"
+            if curl -fsSL --max-time 60 -o "$d/wwdr.cer" "https://www.apple.com/certificateauthority/AppleWWDRCA${generation:-G3}.cer"; then
+              security import "$d/wwdr.cer" -k "$trousseau" > /dev/null 2>&1 || true
             fi
             ligne=$(valable)
           fi
-          [ -n "$ligne" ] || { echo "échoué : macOS ne tient pas le certificat du jour pour valable (chaîne d'Apple incomplète ?)"; exit 1; }
+          if [ -z "$ligne" ]; then
+            # Ce que dit macOS de l'identité, sans le nom du certificat (retiré ici, puis par le filtre).
+            security find-identity -p codesigning "$trousseau" 2>&1 | sed -E 's/"[^"]*"/"<nom retiré>"/g' | masquer | tail -12 || true
+            echo "échoué : macOS ne tient pas le certificat du jour pour valable (chaîne d'Apple incomplète ?)"; exit 1
+          fi
           nom=$(sed -E 's/^[^"]*"([^"]*)".*$/\1/' <<<"$ligne")
           personne="${nom#*: }"; personne="${personne% (*}"
           echo "::add-mask::$nom"
@@ -583,6 +590,29 @@ jobs:
           # l'application qui ne serait pas signé par l'équipe (chemins internes à l'application seulement).
           if codesign --verify --deep --strict "$app" > /dev/null 2>&1; then echo "à voir : contrôle strict (codesign --verify --deep --strict) : approuvé"; else echo "à voir : contrôle strict (codesign --verify --deep --strict) : pas approuvé"; fi
           for p in "$app" "$ext"; do echo "à voir : profil embarqué de $(basename "$p") : $(present "$p/embedded.mobileprovision")"; done
+          # En « à voir » aussi : ce que codesign ne contrôle pas sur un Mac, et qu'Apple peut contrôler à l'arrivée. Le
+          # certificat de chaque signature est-il l'un de ceux du profil embarqué (celui de l'application pour les
+          # bibliothèques) ; est-ce le certificat du jour ? Un oui ou un non, jamais un nom.
+          cat > "$RUNNER_TEMP/ipa/feuille.py" <<'PY'
+          import hashlib, plistlib, sys
+
+          nom, feuille, profil, du_jour = sys.argv[1:5]
+          empreinte = hashlib.sha1(open(feuille, "rb").read()).hexdigest().upper()
+          with open(profil, "rb") as f:
+              certificats = {hashlib.sha1(c).hexdigest().upper() for c in plistlib.load(f).get("DeveloperCertificates", [])}
+          oui = lambda v: "oui" if v else "non"
+          print(f"à voir : signature de {nom} : son certificat est dans le profil embarqué : {oui(empreinte in certificats)} ({len(certificats)} certificat(s) dans le profil)")
+          if du_jour:
+              print(f"à voir : signature de {nom} : faite avec le certificat du jour : {oui(empreinte == du_jour.upper())}")
+          PY
+          for f in "$app" "$ext" "$app"/Frameworks/*.framework; do
+            [ -e "$f" ] || continue
+            p="$f/embedded.mobileprovision"; [ -e "$p" ] || p="$app/embedded.mobileprovision"
+            rm -f "$RUNNER_TEMP/ipa/feuille-"* "$RUNNER_TEMP/ipa/profil-embarque.plist"
+            codesign -d --extract-certificates="$RUNNER_TEMP/ipa/feuille-" "$f" > /dev/null 2>&1 || true
+            security cms -D -i "$p" > "$RUNNER_TEMP/ipa/profil-embarque.plist" 2>/dev/null || true
+            python3 -I "$RUNNER_TEMP/ipa/feuille.py" "$(basename "$f")" "$RUNNER_TEMP/ipa/feuille-0" "$RUNNER_TEMP/ipa/profil-embarque.plist" "${IDENTITE_EMPREINTE:-}" 2>/dev/null || echo "à voir : signature de $(basename "$f") : certificat ou profil embarqué illisible"
+          done
           binaires=0
           while IFS= read -r b; do
             if file -b "$b" 2>/dev/null | grep -q 'Mach-O'; then
@@ -615,11 +645,11 @@ jobs:
           for m in "$MASQUE_NOM" "$MASQUE_EQUIPE"; do if [ "${#m}" -gt 2 ]; then echo "::add-mask::$m"; fi; done
           masquer() { MASQUE_NOM="$MASQUE_NOM" MASQUE_EQUIPE="$MASQUE_EQUIPE" perl "$GITHUB_WORKSPACE/jeu/outils/fabrication/masquer.pl"; }
 
-          # Indices, sans aucun nom : l'exigence de chaque signature cite-t-elle le nom du certificat ; ce nom a-t-il des
-          # lettres hors ASCII ; est-il écrit pareil, octet pour octet, dans l'exigence et dans le certificat (cas publiés :
-          # composé dans le certificat, décomposé dans l'exigence, refus 90035).
+          # Indices, sans aucun nom ni rien sur ses lettres (journal public ; choix de l'orchestrateur, 22 décembre 2026) :
+          # l'exigence de chaque signature cite-t-elle le nom du certificat ; est-il écrit pareil, octet pour octet, dans
+          # l'exigence et dans le certificat (cas publiés d'un nom écrit sous deux formes Unicode, refus 90035).
           cat > "$RUNNER_TEMP/cles/exigence.py" <<'PY'
-          import re, sys, unicodedata
+          import re, sys
 
           nom, chemin_exigence, chemin_certificat = sys.argv[1:4]
           exigence = open(chemin_exigence, "rb").read()
@@ -640,18 +670,8 @@ jobs:
           oui = lambda v: "oui" if v else "non"
           ecrite = re.search(rb"^designated =>", exigence, re.M) is not None
           print(f"à voir : exigence de {nom} : écrite dans la signature : {oui(ecrite)} ; cite le nom du certificat : {oui(m)}")
-          if cn is not None:
-              hors_ascii = any(o > 0x7F for o in cn)
-              print(f"à voir : nom du certificat ({nom}) : lettres hors ASCII : {oui(hors_ascii)}")
-              if m:
-                  pareil = m.group(1) == cn
-                  ligne = f"à voir : {nom} : nom écrit pareil dans l'exigence et dans le certificat : {oui(pareil)}"
-                  if not pareil:
-                      a, b = cn.decode("utf-8", "replace"), m.group(1).decode("utf-8", "replace")
-                      if unicodedata.normalize("NFC", a) == unicodedata.normalize("NFC", b):
-                          forme = lambda s: "composée" if unicodedata.is_normalized("NFC", s) else "décomposée"
-                          ligne += f" (même texte ; forme {forme(a)} dans le certificat, {forme(b)} dans l'exigence)"
-                  print(ligne)
+          if cn is not None and m:
+              print(f"à voir : {nom} : nom écrit pareil dans l'exigence et dans le certificat : {oui(m.group(1) == cn)}")
           PY
           for f in "$app1" "$app1/PlugIns/Reception.appex" "$app1"/Frameworks/*.framework; do
             [ -e "$f" ] || continue
@@ -668,10 +688,13 @@ jobs:
           # Signature », 90035), muet (ni erreur ni réussite) ou echec. Le code de sortie seul ne suffit pas.
           juger() {
             local erreurs
-            erreurs=$(grep -E '\*\*\* Error|ERROR ITMS|ERROR:|Error Domain=|error:' "$1" | grep -viE 'no errors' || true)
+            # Une réussite écrite en toutes lettres, avec le code 0 et sans aucun mot de refus, est une réussite, même si un
+            # avertissement (90725, attendu à chaque envoi) ressemble à une erreur : sinon le certificat d'une fabrication
+            # déposée serait révoqué.
+            if [ "$2" -eq 0 ] && grep -qiE "$3" "$1" && ! grep -qE 'FAILED|Invalid Signature|ERROR ITMS-' "$1"; then echo reussi; return 0; fi
+            erreurs=$(grep -E '\*\*\* Error|ERROR ITMS|ERROR:|Error Domain=|error:|(UPLOAD|VALIDATION) FAILED|Invalid Signature' "$1" | grep -viE 'no errors' || true)
             if [ "$2" -ne 0 ] || [ -n "$erreurs" ]; then
               if grep -qE '90035|Invalid Signature' "$1"; then echo signature; else echo echec; fi
-            elif grep -qiE "$3" "$1"; then echo reussi
             else echo muet
             fi
           }
@@ -699,10 +722,10 @@ jobs:
               codesign -d --entitlements - --xml "$1" > "$droits" 2>/dev/null || true
               if [ -s "$droits" ]; then
                 codesign --force --sign "$IDENTITE_EMPREINTE" --keychain "$TROUSSEAU" --identifier "$id" --entitlements "$droits" --generate-entitlement-der \
-                  -r="designated => anchor apple generic and identifier \"$id\" and certificate leaf[subject.OU] = \"$APPLE_ID_EQUIPE\"" "$1" > /dev/null 2>&1 || return 1
+                  -r="designated => anchor apple generic and identifier \"$id\" and certificate leaf[subject.OU] = \"$APPLE_ID_EQUIPE\"" "$1" > "$RUNNER_TEMP/cles/codesign.log" 2>&1 || { masquer < "$RUNNER_TEMP/cles/codesign.log" | tail -8 || true; return 1; }
               else
                 codesign --force --sign "$IDENTITE_EMPREINTE" --keychain "$TROUSSEAU" --identifier "$id" \
-                  -r="designated => anchor apple generic and identifier \"$id\" and certificate leaf[subject.OU] = \"$APPLE_ID_EQUIPE\"" "$1" > /dev/null 2>&1 || return 1
+                  -r="designated => anchor apple generic and identifier \"$id\" and certificate leaf[subject.OU] = \"$APPLE_ID_EQUIPE\"" "$1" > "$RUNNER_TEMP/cles/codesign.log" 2>&1 || { masquer < "$RUNNER_TEMP/cles/codesign.log" | tail -8 || true; return 1; }
               fi
               # Contrôles : l'exigence ne cite que l'équipe ; les droits n'ont pas changé ; la signature tient.
               codesign -d -r- "$1" 2>/dev/null | grep -q 'leaf\[subject\.OU\]' || return 1
@@ -725,7 +748,9 @@ jobs:
           candidat="$ipa1"
           case "$verdict" in
             reussi) echo "réussi : Apple valide l'application signée avec le certificat du jour (rien n'est déposé)" ;;
-            muet) echo "à voir : la validation n'a dit ni erreur ni réussite ; elle est tenue pour passée" ;;
+            muet)
+              echo "à voir : la validation n'a dit ni erreur ni réussite ; elle est tenue pour passée ; ce qu'altool a écrit, masqué :"
+              masquer < "$RUNNER_TEMP/validation-1.log" | tail -30 || true ;;
             indisponible) echo "à voir : cet altool ne sait pas valider ; l'envoi jugera (deux tentatives au plus)" ;;
             signature)
               echo "à voir : Apple refuse la signature à la validation ; ce qu'altool a écrit, masqué :"
@@ -771,15 +796,23 @@ jobs:
             candidat="$sans_nom"; journal="$RUNNER_TEMP/envoi-2.log"
             verdict=$(deposer "$candidat" "$journal")
           fi
+          if [ "$candidat" = "$ipa1" ]; then quoi="signature de l'export"; else quoi="exigence sans le nom"; fi
           case "$verdict" in
             reussi)
-              echo "réussi : fabrication $NUMERO envoyée à App Store Connect ($([ "$candidat" = "$ipa1" ] && echo "signature de l'export" || echo "exigence sans le nom")) ; Apple la traite (souvent 10 à 30 minutes) avant de la proposer dans TestFlight." ;;
+              echo "réussi : fabrication $NUMERO envoyée à App Store Connect ($quoi) ; Apple la traite (souvent 10 à 30 minutes) avant de la proposer dans TestFlight." ;;
             muet)
-              echo "à voir : altool n'a dit ni erreur ni réussite pour la fabrication $NUMERO ; regarder dans App Store Connect › TestFlight si elle arrive (30 minutes) avant toute nouvelle exécution." ;;
+              echo "à voir : altool n'a dit ni erreur ni réussite pour la fabrication $NUMERO ; regarder dans App Store Connect › TestFlight si elle arrive (30 minutes) avant toute nouvelle exécution. Ce qu'altool a écrit, masqué :"
+              masquer < "$journal" | tail -30 || true ;;
             *)
-              rm -f "$garder"
               echo "à voir : ce qu'altool a écrit, masqué :"; masquer < "$journal" | tail -80 || true
-              echo "échoué : envoi de la fabrication $NUMERO ; rien n'est déposé"
+              # Le certificat n'est révoqué que si Apple a écrit son refus : un échec sans refus écrit (coupure, délai dépassé)
+              # peut cacher une fabrication arrivée, que la révocation rendrait invalide.
+              if grep -qE 'Validation failed|ERROR ITMS|ITMS-[0-9]+|Invalid Signature|90035' "$journal"; then
+                rm -f "$garder"
+                echo "échoué : envoi de la fabrication $NUMERO, refusé par Apple ; rien n'est déposé"
+              else
+                echo "échoué : envoi de la fabrication $NUMERO, sans refus écrit d'Apple ; elle est peut-être arrivée : le certificat du jour est gardé. Regarder dans App Store Connect › TestFlight avant toute nouvelle exécution."
+              fi
               exit 1 ;;
           esac
       - name: Envoi à App Store Connect
