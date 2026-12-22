@@ -145,8 +145,8 @@ export type OptionsControle = {
   readonly confirmations?: ReadonlySet<string>;
   /** La date du premier jour (« AAAA-MM-JJ »), connue à l'import : C26 et C27. */
   readonly premierJour?: string | null;
-  /** Le jour de l'import (« AAAA-MM-JJ », à Paris) : C26 sans premier jour. Absents tous deux : C26 ne tourne pas, et C27
-   *  ne garde que sa borne fixe (l'Assemblée actuelle). */
+  /** Le jour de l'import (« AAAA-MM-JJ », à Paris) : C26 sans premier jour. Sans premier jour, C27 ne garde que sa borne
+   *  fixe (l'Assemblée actuelle) ; sans premier jour ni jour d'import, C26 ne tourne pas. */
   readonly jourImport?: string | null;
   readonly organes?: Organes | null;
 };
@@ -952,14 +952,15 @@ export function jourDuService(t: Pick<TexteDuLot, 'role' | 'rang'>, premierJour:
  *    1. bloquant : un vote antérieur à la première séance de l'Assemblée actuelle (`DEBUT_DE_L_ASSEMBLEE_ACTUELLE`) ;
  *       date fixe, contrôlée même sans premier jour ;
  *    2. à confirmer : un vote de plus de 30 mois avant le jour où le texte est servi. Arbitrage de l'équipe du
- *       22 décembre 2026 : D-074 dit « environ », et la recommandation qu'il suit (docs/etape-6/couvrir-les-textes.md,
+ *       22 décembre 2026 (D-080, point 1, à ratifier) : D-074 dit « environ », et la recommandation qu'il suit (docs/etape-6/couvrir-les-textes.md,
  *       C2) dit « parfois un peu plus ». Sa clé a son propre endroit (`vote.date:30-mois`) : la confirmation d'un vote de
  *       plus de 18 mois ne la couvre pas, et un texte qui passe les 30 mois est redemandé ;
  *    3. bloquant : plus d'un cinquième du lot (⌊n/5⌋ textes au plus, n comptant tous les textes, entrée et réserve
  *       comprises) voté plus de 18 mois avant son service, les textes de plus de 30 mois compris. Chacun de ces textes
  *       reste aussi relevé seul, à confirmer par Contenu, comme avant D-074 (une seule fois : au-delà de 30 mois, le
  *       relevé de 30 mois remplace celui de 18).
- *    La base est le jour du service (`jourDuService`), comme le dit D-074, et non le premier jour : le texte du 40e jour
+ *    La base est le jour du service (`jourDuService`), et non le premier jour : D-074 le dit pour les deux ans et demi
+ *    (« avant leur service ») ; pour le cinquième, c'est la lecture de l'équipe (D-080, point 3). Le texte du 40e jour
  *    a 40 jours de plus qu'au premier jour. Elle ne dépend que du premier jour et du rang, jamais du jour de l'import :
  *    un même lot, avec le même premier jour, reçoit le même verdict quel que soit le jour où on l'importe. */
 function controlerLesDatesDImport(lot: FichierTextes, empreintes: ReadonlyMap<string, string>, o: OptionsControle, c: Collecteur): void {

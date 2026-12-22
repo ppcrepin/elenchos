@@ -612,6 +612,8 @@ describe('C. le lot (C19 à C29)', () => {
     assert.equal(moisAvant('2028-08-31', 18), '2027-02-28');
     assert.equal(moisAvant('2027-02-15', 18), '2025-08-15');
     assert.equal(moisAvant('2027-02-25', 30), '2024-08-25');
+    assert.equal(moisAvant('2026-08-31', 30), '2024-02-29');
+    assert.equal(moisAvant('2027-08-31', 30), '2025-02-28');
   });
 
   describe('C27, l’âge des votes (D-074, point 2), compté depuis le jour où chaque texte est servi', () => {
@@ -697,6 +699,18 @@ describe('C. le lot (C19 à C29)', () => {
       assert.equal(v.ok, false);
       assert.deepEqual(c27(v).filter((x) => x.sorte === 'bloquant').map((x) => [x.texte, x.ou, x.motif]),
         [[null, 'plus-de-18-mois:14:plafond:13', 'trop de votes de plus de 18 mois']]);
+    });
+
+    test('un vote de plus de 30 mois compte dans le cinquième', () => {
+      // Treize anciens, et le rang 14 voté le 1er août 2024 (plus de 30 mois avant son service, après l'Assemblée actuelle) :
+      // c'est le quatorzième, refusé même confirmé.
+      const l14 = muter(lot, (l) => {
+        for (let k = 1; k <= 13; k++) voteLe(jour(l, k), '2025-06-01');
+        voteLe(jour(l, 14), '2024-08-01');
+      });
+      const v = toutConfirme(l14);
+      assert.equal(v.ok, false);
+      assert.deepEqual(c27(v).filter((x) => x.sorte === 'bloquant').map((x) => x.ou), ['plus-de-18-mois:14:plafond:13']);
     });
 
     test('le cinquième se compte aussi depuis le jour du service', () => {
