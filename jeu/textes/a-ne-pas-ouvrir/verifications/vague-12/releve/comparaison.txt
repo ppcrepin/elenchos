@@ -1,0 +1,2 @@
+1 éléments comparés ; 1 écarts
+- scrutin 3264 (T36) : suite texte_tombe au lieu de None
