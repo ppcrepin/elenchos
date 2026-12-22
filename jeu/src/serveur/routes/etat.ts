@@ -44,8 +44,12 @@ export function creerEtat(d: DependancesRoutes, parties: PartiesEtat): { table: 
       lire: rien,
       async traiter(ctx) {
         const communs = {
-          voies: voiesOffertes(d), // les trois voies (2-3, connexion.ts)
-          message: { disponible: d.config.apns !== null },
+          voies: voiesOffertes(d, ctx.porte), // les trois voies (2-3, connexion.ts) ; jamais Apple sur la porte web
+          // La porte web (CONTRAT.md, partie 12, C5) : le message par le navigateur, avec la clé publique d'envoi quand
+          // les deux clés VAPID sont posées. L'application reçoit exactement ce qu'elle recevait (règle 0).
+          message: ctx.porte === 'web'
+            ? (d.config.vapid === null ? { disponible: false } : { disponible: true, cleWeb: d.config.vapid.publique })
+            : { disponible: d.config.apns !== null },
         };
         if (ctx.session === null) {
           const dehors: Etat = {

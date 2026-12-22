@@ -12,7 +12,8 @@
 //   chez Apple, version minimale) ;
 // - les réglages dangereux (horloge accélérée, connexion d'essai, garde des horaires levée) n'existent qu'en local :
 //   présents chez Scalingo ou sur GitHub, ils sont REFUSÉS et le serveur ne démarre pas (CONTRAT.md, partie 5).
-// Retirés : les codes d'essai, le calendrier des soirs, la clé VAPID (propres au test de 18h).
+// Retirés : les codes d'essai, le calendrier des soirs (propres au test de 18h). Les clés VAPID, retirées le 16 octobre
+// 2026, reviennent avec la porte web (ci-dessous).
 //
 // Étape 1, travail D (16 octobre 2026) : les réglages d'Apple sont séparés par fonction, pour qu'un manque ne coupe
 // que la sienne (DECISIONS-TECHNIQUES 1.7) :
@@ -31,10 +32,19 @@
 // vrai : le serveur ne sert que la page qui les tire dans le navigateur (preparation.ts), sans toucher à la base. Une
 // ou deux clés seulement, une clé illisible ou deux clés égales : c'est une erreur de saisie, jamais une préparation,
 // et le serveur refuse de démarrer.
+//
+// La porte web (D-094, 22 décembre 2026 ; CONTRAT.md, partie 12) : un proche sans iPhone joue dans son navigateur.
+// ÉTEINTE tant que VOIE_WEB ne vaut pas exactement « oui » : le serveur fait alors exactement ce qu'il faisait avant
+// (règle 0 du cahier, docs/etape-6/android-construction.md). Une autre valeur n'est pas signalée : elle laisse la porte
+// éteinte, comme l'absence ; le démarrage dit « porte web » au journal quand elle est allumée (principal.ts). Allumée,
+// elle lit les deux clés de son message (VAPID_CLE_PUBLIQUE, VAPID_CLE_PRIVEE, RFC 8292) ; sans elles, ou illisibles,
+// ou qui ne vont pas ensemble, leurs noms sont signalés et la porte marche sans message. Éteinte, ces deux réglages ne
+// sont pas même lus.
 
 import { createPrivateKey, type KeyObject } from 'node:crypto';
 import { deB64url } from './crypto.ts';
 import { environnementProtege } from './garde-horaires.ts';
+import { lireClesVapid, type ClesVapid } from './message-web.ts';
 
 export type ModeRoles = 'roles' | 'repli';
 /** Le service d'Apple pour les messages : « production » (les fabrications TestFlight), ou « essai » (sandbox). */
@@ -86,6 +96,10 @@ export type Config = {
    *  tant que VOIE_EMAIL ne vaut pas « allumee » : elle ne s'allume qu'avec le domaine (D-060, point 2 ; étape 4), qui
    *  donne l'adresse d'expédition. Allumée sans tous ses réglages, elle reste éteinte et leurs noms sont signalés. */
   email: { cle: string; projet: string; expediteur: string; region: string } | null;
+  /** La porte web (CONTRAT.md, partie 12) : vraie seulement si VOIE_WEB vaut « oui ». */
+  voieWeb: boolean;
+  /** Les deux clés du message dans un navigateur (VAPID) : lues seulement porte web allumée ; null sinon, ou sans elles. */
+  vapid: ClesVapid | null;
   /** AAAA-MM-JJ : aucune session ne dure au-delà (DECISIONS-TECHNIQUES 1.8 ; D-061, point 2). Facultative depuis D-075 :
    *  null, pas de fin de test (aucune session coupée, pas d’écran d’arrêt « Elenchos s’arrête le … », pas de date dans Réglages). */
   finDuTest: string | null;
@@ -306,6 +320,21 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
     if (cleOk && projetOk && expediteurOk && regionOk) email = { cle: cleEmail, projet: projet.toLowerCase(), expediteur, region };
   }
 
+  // La porte web : éteinte sans VOIE_WEB=oui, sans rien signaler ni lire de plus (règle 0 du cahier).
+  const voieWeb = val('VOIE_WEB') === 'oui';
+  let vapid: Config['vapid'] = null;
+  if (voieWeb) {
+    const publique = val('VAPID_CLE_PUBLIQUE');
+    const privee = val('VAPID_CLE_PRIVEE');
+    vapid = publique !== null && privee !== null ? lireClesVapid(publique, privee) : null;
+    if (vapid === null) {
+      // Absentes : chacune par son nom. Présentes mais illisibles, ou qui ne vont pas ensemble : les deux, puisqu'on ne
+      // sait pas laquelle est fausse.
+      if (publique === null || privee !== null) signaler('VAPID_CLE_PUBLIQUE');
+      if (privee === null || publique !== null) signaler('VAPID_CLE_PRIVEE');
+    }
+  }
+
   // Facultatif depuis D-075 : absent, pas de fin de test. Présent, il doit se lire, sinon le serveur ne démarre pas
   // (une date mal tapée ne doit pas passer pour une absence).
   const fin = val('FIN_DU_TEST');
@@ -347,7 +376,8 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
   const preparation = resteEnPlace && CLES_DU_SERVEUR.every((nom) => val(nom) === null);
   return {
     enLigne, protege, port, adressePublique, version, urlBase, modeRoles, secretSession, cleReponses, cleIdentites, apple, apns,
-    revocation, association, fabricationMinimale, comptePorteur, responsable, prenom, contact, google, email, finDuTest, local, manquants: [...new Set(manquants)],
+    revocation, association, fabricationMinimale, comptePorteur, responsable, prenom, contact, google, email, voieWeb, vapid, finDuTest, local,
+    manquants: [...new Set(manquants)],
     refuses: [...new Set(refuses)], peutDemarrer, preparation,
   };
 }

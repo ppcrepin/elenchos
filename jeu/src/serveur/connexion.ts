@@ -61,6 +61,14 @@
 // QU'AUCUN COMPTE N'EXISTE DANS LA BASE, le compte du porteur à sa première connexion Apple sans joueur provisoire,
 // d'une identité inconnue, sans défi ni carte. Dès qu'un compte existe, le réglage n'a plus d'effet ; le porteur le
 // retire chez Scalingo après sa première connexion. Ce compte n'a ni accord, ni réponse, ni cercle.
+//
+// LA PORTE WEB (D-094 ; CONTRAT.md, partie 12, C5 et C6), réglage VOIE_WEB allumé : la page du navigateur passe par
+// Google ou l'e-mail, jamais Apple (`indisponible`). Une connexion par Google commencée sur la porte web s'écrit avec
+// `porte = 'web'` (migration 0012), et son état commence par « web- » : au retour, même si la connexion est perdue, le
+// serveur sait où mener le navigateur, la page `/jouer/connexion` de l'adresse publique, avec le code après « # »
+// (jamais envoyé au serveur) ou sans code, au lieu de `elenchos://connexion`. La suite est la même : la page envoie le
+// code avec son vérificateur (`POST /api/connexion/echanger`). Réglage éteint, rien de cela n'existe : un état « web- »
+// est traité comme un autre, et ne retrouve jamais de connexion (aucune n'a été écrite avec lui).
 
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import type pg from 'pg';
@@ -92,10 +100,21 @@ const VERROU_PORTEUR = 6_202_613; // un nombre fixe, propre à ce verrou (6 202 
 /** L'adresse où la feuille du système revient quand il n'y a rien à rendre (un état inconnu) : l'application y lit
  *  un échec, sans code (natif.js, `codeDuRetourGoogle`). */
 export const RETOUR_SANS_CODE = 'elenchos://connexion';
+/** Le début de l'état d'une connexion par Google commencée sur la porte web (en tête). */
+export const PREFIXE_ETAT_WEB = 'web-';
+/** Vrai si cet état (`state`, au retour de Google) est celui d'une connexion de la porte web. */
+export function estUnEtatWeb(etat: string | null): boolean {
+  return etat !== null && etat.startsWith(PREFIXE_ETAT_WEB);
+}
+/** La page de la porte web où mène le retour de Google (C6), sans code. */
+export function retourWebSansCode(adressePublique: string): string {
+  return `${adressePublique}/jouer/connexion`;
+}
 
 export type DependancesConnexion = {
   pools: { jeu: pg.Pool; comptes: pg.Pool };
-  config: Pick<Config, 'secretSession' | 'cleIdentites' | 'apple' | 'comptePorteur' | 'finDuTest' | 'google' | 'email' | 'adressePublique'>;
+  config: Pick<Config, 'secretSession' | 'cleIdentites' | 'apple' | 'comptePorteur' | 'finDuTest' | 'google' | 'email' | 'adressePublique'
+    | 'voieWeb'>;
   verificateur: VerificateurApple | null;
   journal: Journal;
   /** Les appels vers Google et vers le service d'e-mails : `fetch`, remplaçable par les tests (de faux services). */
@@ -115,10 +134,11 @@ export type CrochetsCompte = {
 /** Les voies offertes (`Etat.voies`, `EcranCompte.voies`), d'après les réglages : Apple avec l'identifiant de
  *  l'application ; Google avec son client (GOOGLE_ID_CLIENT, GOOGLE_SECRET_CLIENT) ; l'e-mail seulement allumé
  *  (VOIE_EMAIL=allumee, avec le domaine). Les trois clés du serveur, sans lesquelles il ne démarre pas, en plus. */
-export function voiesOffertes(d: Pick<DependancesConnexion, 'config' | 'verificateur'>): Voies {
+export function voiesOffertes(d: Pick<DependancesConnexion, 'config' | 'verificateur'>, porte?: 'web'): Voies {
   const secrets = d.config.secretSession !== null && d.config.cleIdentites !== null;
   return {
-    apple: d.config.apple !== null && d.verificateur !== null,
+    // Sur la porte web, jamais Apple : sa connexion passe par l'application (CONTRAT.md, partie 12, C5).
+    apple: porte !== 'web' && d.config.apple !== null && d.verificateur !== null,
     google: d.config.google !== null && secrets,
     email: d.config.email !== null && secrets,
   };
@@ -154,7 +174,7 @@ export function creerConnexion(d: DependancesConnexion, crochets: CrochetsCompte
   code: RouteServie<'POST /api/compte/code'>;
   /** La navigation `POST /connexion/google/retour` : rend l'adresse où mener la feuille (`elenchos://connexion#…`). */
   retourGoogle(parametres: URLSearchParams, maintenant: Date): Promise<string>;
-  voies(): Voies;
+  voies(porte?: 'web'): Voies;
 } {
   const { comptes, jeu } = d.pools;
   const fetchExterne = d.fetchExterne ?? fetch;
@@ -166,7 +186,7 @@ export function creerConnexion(d: DependancesConnexion, crochets: CrochetsCompte
   const secret = (): Buffer => d.config.secretSession as Buffer;
   const cleIdentites = (): Buffer => d.config.cleIdentites as Buffer;
 
-  const voies = (): Voies => voiesOffertes(d);
+  const voies = (porte?: 'web'): Voies => voiesOffertes(d, porte);
 
   async function etatProvisoire(joueur: string, instant: Date): Promise<EtatProvisoire> {
     return enTransaction(jeu, { joueur, instant }, async (c) => {
@@ -367,16 +387,26 @@ export function creerConnexion(d: DependancesConnexion, crochets: CrochetsCompte
         if (google === null) return { erreur: 'indisponible' };
         const refus = await verifierLeDebut(ctx, e.but);
         if (refus !== null) return { erreur: refus };
-        const etat = jetonAuHasard();
         const nonce = jetonAuHasard();
         const verificateur = jetonAuHasard();
+        if (ctx.porte === 'web') {
+          // La porte web (C6) : la connexion s'écrit avec sa porte, et son état le dit au retour.
+          const etat = PREFIXE_ETAT_WEB + jetonAuHasard();
+          await comptes.query(
+            `INSERT INTO connexion_en_cours (id, voie, but, nonce, etat_google, verificateur_google, defi, joueur_id, expire_le, porte)
+             VALUES ($1, 'google', $2, $3, $4, $5, $6, $7, $8, 'web')`,
+            [randomUUID(), e.but, nonce, etat, verificateur, e.defi, s?.joueur ?? null, expire]);
+          return { donnees: { voie: 'google', adresse: await google.adresse({ etat, nonce, verificateur }), schemaRetour: 'elenchos' } };
+        }
+        const etat = jetonAuHasard();
         await comptes.query(
           `INSERT INTO connexion_en_cours (id, voie, but, nonce, etat_google, verificateur_google, defi, joueur_id, expire_le)
            VALUES ($1, 'google', $2, $3, $4, $5, $6, $7, $8)`,
           [randomUUID(), e.but, nonce, etat, verificateur, e.defi, s?.joueur ?? null, expire]);
         return { donnees: { voie: 'google', adresse: await google.adresse({ etat, nonce, verificateur }), schemaRetour: 'elenchos' } };
       }
-      if (!d.config.apple || !d.verificateur) return { erreur: 'indisponible' };
+      // Apple n'est jamais une voie de la porte web (C5).
+      if (!d.config.apple || !d.verificateur || ctx.porte === 'web') return { erreur: 'indisponible' };
       if (s?.etat === 'compte') return { erreur: 'etape_incorrecte' };
       if (e.but === 'creation') {
         if (s === null) {
@@ -433,17 +463,23 @@ export function creerConnexion(d: DependancesConnexion, crochets: CrochetsCompte
     },
   };
 
-  /** Le retour de Google (navigation, en tête) : jamais d'erreur, toujours une adresse où mener la feuille. */
+  /** Le retour de Google (navigation, en tête) : jamais d'erreur, toujours une adresse où mener la feuille, ou, pour la
+   *  porte web, le navigateur. */
   async function retourGoogle(parametres: URLSearchParams, maintenant: Date): Promise<string> {
     const etat = parametres.get('state');
-    if (google === null || !secrets() || etat === null || !/^[A-Za-z0-9_-]{16,128}$/.test(etat)) return RETOUR_SANS_CODE;
-    const cx = (await comptes.query<{ but: 'creation' | 'connexion'; defi: string; joueur_id: string | null; nonce: string; verificateur: string; expire_le: Date }>(
+    // La porte web (C6), seulement réglage allumé : sa page, avec ou sans code. La connexion retrouvée dit sa porte ;
+    // perdue (échue et effacée, ou déjà servie), son état le dit (« web- »).
+    const sansCode = d.config.voieWeb && estUnEtatWeb(etat) ? retourWebSansCode(d.config.adressePublique) : RETOUR_SANS_CODE;
+    if (google === null || !secrets() || etat === null || !/^[A-Za-z0-9_-]{16,128}$/.test(etat)) return sansCode;
+    const cx = (await comptes.query<{ but: 'creation' | 'connexion'; defi: string; joueur_id: string | null; nonce: string; verificateur: string; expire_le: Date;
+      porte: 'web' | null }>(
       `DELETE FROM connexion_en_cours WHERE etat_google = $1 AND voie = 'google'
-        RETURNING but, defi, joueur_id, nonce, verificateur_google AS verificateur, expire_le`, [etat])).rows[0];
+        RETURNING but, defi, joueur_id, nonce, verificateur_google AS verificateur, expire_le, porte`, [etat])).rows[0];
     if (!cx) {
       d.journal.ecrire({ evenement: 'connexion', detail: 'connexion expiree' });
-      return RETOUR_SANS_CODE;
+      return sansCode;
     }
+    const web = d.config.voieWeb && cx.porte === 'web';
     let refus: RefusConnexion | null = null;
     let identite: string | null = null;
     if (cx.expire_le <= maintenant) {
@@ -467,7 +503,7 @@ export function creerConnexion(d: DependancesConnexion, crochets: CrochetsCompte
       `INSERT INTO code_retour (empreinte, defi, joueur_id, refus, identite, but, expire_le) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [empreinte(secret(), 'code-retour', code), cx.defi, identite === null ? null : cx.joueur_id, refus, identite,
         identite === null ? null : cx.but, new Date(maintenant.getTime() + DUREE_CODE_RETOUR_MS)]);
-    return `elenchos://connexion#code=${code}`;
+    return web ? `${retourWebSansCode(d.config.adressePublique)}#code=${code}` : `elenchos://connexion#code=${code}`;
   }
 
   const echanger: RouteServie<'POST /api/connexion/echanger'> = {

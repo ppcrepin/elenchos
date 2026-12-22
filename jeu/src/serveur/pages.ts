@@ -21,6 +21,10 @@
 // publiée) ; sans lui, pas de bouton, et la phrase de repli `sansApplication.chercher` si les mots l'ont (sinon le geste
 // 1 tel quel). Avec lui, la balise `apple-itunes-app` (le bandeau de Safari) sur `/` et `/invitation`. Sur `/`, une ligne
 // de contact, `publique.contact` avec `{contact}` (RESPONSABLE_CONTACT), si les mots l'ont.
+// La porte web (D-094 ; CONTRAT.md, partie 12, C10), réglage VOIE_WEB allumé seulement : la page d'invitation porte la
+// marque `<meta name="elenchos-porte-web" content="/jouer/">`, par laquelle son script sait qu'un téléphone qui n'est
+// pas un iPhone peut jouer dans son navigateur, à cette adresse (`/jouer/#lien=<jeton>`). Réglage éteint, la page est
+// exactement celle d'avant, octet pour octet.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -38,6 +42,9 @@ export const DOSSIER_PUBLIC = join(import.meta.dirname, '..', '..', 'public');
  *  sans le pays et le nom, comme Apple les écrit : `https://apps.apple.com/fr/app/elenchos/id<numéro>`). Une
  *  navigation, pas un chargement : la règle de chargement de la page ne la concerne pas. */
 const FORME_LIEN_APP_STORE = /^https:\/\/apps\.apple\.com\/(?:[a-z]{2}\/)?app\/(?:[a-z0-9-]{1,60}\/)?id([0-9]{6,12})$/;
+
+/** La marque de la porte web sur la page d'invitation (C10), et l'adresse qu'elle donne. */
+export const MARQUE_PORTE_WEB = '<meta name="elenchos-porte-web" content="/jouer/">';
 
 /** Les règles de chargement : rien d'ailleurs. Le script et l'échange avec le serveur, pour la page d'invitation seule. */
 export const CSP_PAGE = [
@@ -130,10 +137,12 @@ export function remplir(gabarit: string, valeurs: Readonly<Record<string, string
   }).join('');
 }
 
-function document(o: { titre: string; corps: string; script?: boolean; apercu?: { titre: string; description: string }; appStore?: LienAppStore | null }): Buffer {
+function document(o: { titre: string; corps: string; script?: boolean; apercu?: { titre: string; description: string }; appStore?: LienAppStore | null;
+  porteWeb?: boolean }): Buffer {
   const apercu = (o.apercu
     ? `\n<meta property="og:type" content="website">\n<meta property="og:title" content="${mot(o.apercu.titre)}">\n<meta property="og:description" content="${mot(o.apercu.description)}">\n<meta name="description" content="${mot(o.apercu.description)}">`
-    : '') + (o.appStore ? `\n<meta name="apple-itunes-app" content="app-id=${echapper(o.appStore.id)}">` : '');
+    : '') + (o.appStore ? `\n<meta name="apple-itunes-app" content="app-id=${echapper(o.appStore.id)}">` : '')
+    + (o.porteWeb ? `\n${MARQUE_PORTE_WEB}` : '');
   return Buffer.from(`<!doctype html>
 <html lang="fr">
 <head>
@@ -187,7 +196,7 @@ ${sections}`,
 /** La page d'invitation, sans l'application : les trois gestes sur un iPhone (montrés d'abord), N2 ailleurs (le script
  *  choisit). Ses balises d'aperçu sont fixes. Le seul bouton, « Installer Elenchos », mène à l'App Store
  *  (LIEN_APP_STORE) ; sans ce réglage, pas de bouton (D-075 : plus de TestFlight). */
-export function pageInvitation(m: MotsDesPages, appStore: LienAppStore | null): Buffer {
+export function pageInvitation(m: MotsDesPages, appStore: LienAppStore | null, porteWeb = false): Buffer {
   const s = m.sansApplication;
   const n2 = m.horsIphone;
   const bouton = (adresse: string, nom: string) =>
@@ -195,7 +204,7 @@ export function pageInvitation(m: MotsDesPages, appStore: LienAppStore | null): 
   const installer = appStore !== null ? `<li><p>${mot(s.testflight)}</p>\n${bouton(appStore.adresse, s.boutonTestflight)}</li>`
     : `<li><p>${mot(s.chercher ?? s.testflight)}</p></li>`;
   return document({
-    titre: m.apercu.titre, apercu: m.apercu, script: true, appStore,
+    titre: m.apercu.titre, apercu: m.apercu, script: true, appStore, porteWeb,
     corps: `<section id="sur-iphone">
 <h1>${mot(s.titre)}</h1>
 <ol class="gestes">
@@ -245,10 +254,11 @@ export function blancsDeN6Manquants(c: Pick<Config, 'enLigne' | 'responsable' | 
 }
 
 /** Les pages, faites une fois, au démarrage. `config` : en ligne, sans les trois blancs de N6, `/confidentialite`
- *  répond 503, comme `GET /api/droits` répond `indisponible` ; en local, des blancs visibles les remplacent. */
+ *  répond 503, comme `GET /api/droits` répond `indisponible` ; en local, des blancs visibles les remplacent.
+ *  `porteWeb` : vrai seulement réglage VOIE_WEB allumé (la marque de C10 sur la page d'invitation). */
 export async function creerPages(o: {
   readonly config: Pick<Config, 'enLigne' | 'responsable' | 'prenom' | 'contact'>; readonly lienAppStore: LienAppStore | null;
-  readonly mots?: MotsDesPages;
+  readonly mots?: MotsDesPages; readonly porteWeb?: boolean;
 }): Promise<Pages> {
   const m = o.mots ?? (await lireLesMots());
   const c = o.config;
@@ -261,7 +271,7 @@ export async function creerPages(o: {
     ['/confidentialite', blancs === null
       ? { route: 'GET /confidentialite', statut: 503, type: 'text/plain; charset=utf-8', csp: CSP_FICHIER, corps: Buffer.from(CORPS_INDISPONIBLE) }
       : { route: 'GET /confidentialite', statut: 200, type: html, csp: CSP_PAGE, corps: pageConfidentialite(m, blancs) }],
-    ['/invitation', { route: 'GET /invitation', statut: 200, type: html, csp: CSP_INVITATION, corps: pageInvitation(m, o.lienAppStore) }],
+    ['/invitation', { route: 'GET /invitation', statut: 200, type: html, csp: CSP_INVITATION, corps: pageInvitation(m, o.lienAppStore, o.porteWeb === true) }],
   ]);
   // Lus une fois : un fichier manquant arrête le démarrage, au lieu d'une page sans style.
   for (const [chemin, f] of Object.entries(FICHIERS)) {

@@ -35,6 +35,13 @@
 // (ses six formes annoncent toutes « la question d'aujourd'hui ») et le journal le dit une fois (« aucun texte ce
 // soir ») ; chaque jour, dans le créneau du ménage, le journal dit le nombre de jours encore à servir quand il en
 // reste moins de sept (« jours bientot epuises »).
+// La porte web (D-094, 22 décembre 2026 ; CONTRAT.md, partie 12, C8) : le même message part aussi vers les navigateurs
+// abonnés (`abonnement_web`, migration 0012), par l'envoyeur web (message-web.ts). Sa file est à part : lancée à chaque
+// réveil du créneau sans être attendue, avec ses propres ouvriers, son propre verrou par soir (`envoi_web_un_par_soir`),
+// et 15 secondes au plus par envoi ; elle ne retarde jamais celle d'Apple, et un service qui ne répond pas n'arrête
+// qu'elle. Deux abonnements au même chemin (deux comptes dans un même navigateur) ne font partir qu'un message. Un
+// abonnement que le service déclare inconnu ou expiré (404, 410) est retiré. Absent (réglage VOIE_WEB éteint, pas de
+// clés VAPID, ou en local), rien de cela ne tourne, et la file d'Apple est exactement celle d'avant.
 
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -45,6 +52,7 @@ import { formeMessage18h } from '../regles/cercle.ts';
 import type { EnvoyeurApns } from './apns.ts';
 import { ajouterJours, instantParis, partiesParis, type Horloge } from './horloge.ts';
 import { typeErreur, type Journal } from './journal.ts';
+import { messageWeb, type EnvoyeurWeb } from './message-web.ts';
 
 /** Le message part à 18h00, heure de Paris ; il se rattrape jusqu'à 18h30. */
 export const RATTRAPAGE_MS = 30 * 60_000;
@@ -56,6 +64,7 @@ const PAS_HORS_CRENEAU_MS = 60_000;
 /** Un ménage qui a échoué (la base ne répondait pas) est retenté un quart d'heure plus tard. */
 const MENAGE_REESSAI_MS = 15 * 60_000;
 const ENVOIS_EN_PARALLELE = 8;
+const ENVOIS_WEB_EN_PARALLELE = 8;
 
 /** Ce qui attend un joueur à 18h, tous cercles confondus (E1 ; CONTRAT.md, 2.13). Préparé avant 18h, seulement lu à
  *  18h (D-043). */
@@ -116,6 +125,9 @@ export type DependancesPlanificateur = {
   pools: { envoi: pg.Pool; menage: pg.Pool };
   /** null : le message de 18h est coupé (pas de clé, ou en local : aucun message ne part). */
   envoyeur: EnvoyeurApns | null;
+  /** La porte web : l'envoyeur vers les navigateurs, et l'adresse publique (l'adresse à ouvrir, `/jouer/`). Absent ou
+   *  null : rien ne part par le web. */
+  web?: { envoyeur: EnvoyeurWeb; adressePublique: string } | null;
   horloge: Horloge;
   journal: Journal;
   ceQuiAttend?: CeQuiAttend;
@@ -144,15 +156,19 @@ export type Planificateur = {
   tic(): Promise<void>;
   demarrer(): void;
   arreter(): void;
+  /** La file web en cours, s'il y en a une (pour les tests : elle n'est jamais attendue par `tic`). */
+  attendreLeWeb(): Promise<void>;
 };
 
 type LigneAbonnement = { id: string; jeton: string; joueur_id: string };
+type LigneAbonnementWeb = { id: string; jeton_web: string; p256dh: string; auth: string; joueur_id: string };
 
 export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   const minuteur = d.minuteur ?? minuteurSysteme;
   const ceQuiAttend = d.ceQuiAttend ?? rienNAttendEncore;
   const vitesse = d.vitesse ?? 1;
   let envoiEnCours = false;
+  let envoiWeb: Promise<void> | null = null;
   let menageEnCours = false;
   let menageFait: string | null = null;
   let menageEchoueLe = -Infinity;
@@ -204,6 +220,79 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     return true;
   }
 
+  // --- La file web ---------------------------------------------------------------------------------------------------
+
+  async function abonnementsWebSansEnvoi(jour: string): Promise<LigneAbonnementWeb[]> {
+    const r = await d.pools.envoi.query<LigneAbonnementWeb>(
+      `SELECT DISTINCT ON (a.jeton_web) a.id, a.jeton_web, a.cle_publique AS p256dh, a.cle_auth AS auth, a.joueur_id FROM abonnement_web a
+        WHERE NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)
+          AND NOT EXISTS (SELECT 1 FROM envoi_web e JOIN abonnement_web b ON b.id = e.abonnement_web_id
+                           WHERE b.jeton_web = a.jeton_web AND e.jour = $1 AND e.sorte = 'soir')
+        ORDER BY a.jeton_web, a.id`, [jour]);
+    return r.rows;
+  }
+
+  /** Un envoi par le web, comme `envoyerA` : le verrou d'abord. « Message envoyé » se compte quand le service accepte
+   *  (201 pour celui de Chrome : tout code 2xx). */
+  async function envoyerAWeb(web: { envoyeur: EnvoyeurWeb; adressePublique: string }, ab: LigneAbonnementWeb, jour: string): Promise<boolean> {
+    const id = randomUUID();
+    const pris = await d.pools.envoi.query(
+      `INSERT INTO envoi_web (id, abonnement_web_id, sorte, jour, envoye_a) VALUES ($1, $2, 'soir', $3, $4)
+       ON CONFLICT (abonnement_web_id, jour) WHERE sorte = 'soir' DO NOTHING RETURNING id`,
+      [id, ab.id, jour, d.horloge.maintenant()]);
+    if (pris.rowCount !== 1) return false;
+    let attente: Attente;
+    try {
+      attente = await ceQuiAttend(ab.joueur_id, jour);
+    } catch (e) {
+      d.journal.ecrire({ evenement: 'erreur', detail: 'creneau web', erreur: typeErreur(e) });
+      attente = await rienNAttendEncore(ab.joueur_id, jour);
+    }
+    const r = await web.envoyeur.envoyer({ jetonWeb: ab.jeton_web, p256dh: ab.p256dh, auth: ab.auth },
+      messageWeb(texteDuMessage18h(attente), id, web.adressePublique));
+    const accepte = r.statut !== null && r.statut >= 200 && r.statut < 300;
+    await enTransaction(d.pools.envoi, { joueur: ab.joueur_id, instant: d.horloge.maintenant() }, async (c) => {
+      await c.query('UPDATE envoi_web SET reponse_code = $2 WHERE id = $1', [id, r.statut]);
+      if (accepte) await c.query("SELECT ajouter_compteur('message_envoye', $1::date)", [jour]);
+      if (r.retirer) await c.query('DELETE FROM abonnement_web WHERE id = $1', [ab.id]);
+    });
+    d.journal.ecrire({
+      evenement: 'envoi', detail: r.retirer ? 'abonnement web retire' : 'creneau web', statut: r.statut ?? 0,
+      ...(r.raison ? { erreur: r.raison } : {}),
+    });
+    return true;
+  }
+
+  async function envoyerLeSoirParLeWeb(web: { envoyeur: EnvoyeurWeb; adressePublique: string }, jour: string): Promise<void> {
+    const file = await abonnementsWebSansEnvoi(jour);
+    if (file.length === 0) return;
+    let envoyes = 0;
+    const ouvriers = Array.from({ length: Math.min(ENVOIS_WEB_EN_PARALLELE, file.length) }, async () => {
+      for (let ab = file.shift(); ab !== undefined; ab = file.shift()) {
+        try {
+          if (await envoyerAWeb(web, ab, jour)) envoyes += 1;
+        } catch (e) {
+          d.journal.ecrire({ evenement: 'erreur', detail: 'envoi interrompu', erreur: typeErreur(e) });
+        }
+      }
+    });
+    await Promise.all(ouvriers);
+    d.journal.ecrire({ evenement: 'planificateur', detail: 'soir web fini', nombre: envoyes });
+  }
+
+  /** Lance la file web du soir si elle ne tourne pas déjà, sans l'attendre. Ne lève jamais. */
+  function lancerLeWeb(soir: string): void {
+    const web = d.web;
+    if (!web || envoiWeb !== null) return;
+    envoiWeb = (async () => {
+      try {
+        if (!(await aucunTexteCeSoir(soir))) await envoyerLeSoirParLeWeb(web, soir);
+      } catch (e) {
+        d.journal.ecrire({ evenement: 'erreur', detail: 'envoi interrompu', erreur: typeErreur(e) });
+      }
+    })().finally(() => { envoiWeb = null; });
+  }
+
   async function envoyerLeSoir(envoyeur: EnvoyeurApns, jour: string): Promise<void> {
     const file = await abonnementsSansEnvoi(jour);
     if (file.length === 0) return;
@@ -243,6 +332,8 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   async function tic(): Promise<void> {
     const maintenant = d.horloge.maintenant();
     const soir = creneauDuSoir(maintenant);
+    // La file web d'abord, sans l'attendre : elle ne retarde jamais celle d'Apple (en tête).
+    if (soir !== null) lancerLeWeb(soir);
     if (soir !== null && d.envoyeur && !envoiEnCours) {
       envoiEnCours = true;
       try {
@@ -332,6 +423,9 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
       arrete = true;
       attente?.annuler();
       d.envoyeur?.fermer();
+    },
+    async attendreLeWeb() {
+      await envoiWeb;
     },
   };
 }

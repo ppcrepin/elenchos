@@ -48,6 +48,7 @@ export type Forme =
   | 'reference' // uuid d'une autre ligne
   | 'empreinte' // 64 chiffres hexadécimaux (HMAC ou SHA-256)
   | 'jeton_appareil' // hexadécimal : l'adresse technique d'Apple pour le message de 18h
+  | 'jeton_web' // le chemin de l'adresse du service de Chrome pour le message de 18h (« /fcm/send/… », jamais l'hôte)
   | 'aleatoire' // base64url ou identifiant opaque tiré par le serveur ou l'application (nonce, défi, étape)
   | 'liste' // une valeur d'une liste fermée
   | 'texte_id' // « T01 »
@@ -85,7 +86,9 @@ export const CARTE: Record<string, Table> = {
   connexion_en_cours: {
     usage: 4, duree: 'Valable 10 minutes ; effacée à son usage, sinon à la passe suivante du ménage',
     colonnes: { id: 'identifiant', voie: 'liste', but: 'liste', nonce: 'aleatoire', etat_google: 'aleatoire',
-      verificateur_google: 'aleatoire', defi: 'aleatoire', joueur_id: 'reference', expire_le: 'instant' },
+      verificateur_google: 'aleatoire', defi: 'aleatoire', joueur_id: 'reference', expire_le: 'instant',
+      // La porte web (migration 0012) : « web » pour une connexion par Google commencée dans un navigateur, vide sinon.
+      porte: 'liste' },
   },
   // Le code de retour de Google (migration 0008, travail 2-3) : l'empreinte de l'identité Google et le but, ou un refus ;
   // `joueur_id` est le joueur provisoire qui a commencé la connexion (le compte n'est créé ou retrouvé qu'à l'échange).
@@ -211,6 +214,19 @@ export const CARTE: Record<string, Table> = {
   envoi: {
     usage: 1, duree: 'Usages 1 (un envoi par soir) et 3 (message reçu). 7 jours (ménage), puis seulement des totaux par jour, comptés à l’envoi et à la réception (D-066, point 4)',
     colonnes: { id: 'identifiant', abonnement_id: 'reference', sorte: 'liste', jour: 'date', envoye_a: 'instant',
+      reponse_code: 'entier', recu_a: 'instant' },
+  },
+  // La porte web (migration 0012 ; D-094) : l'abonnement d'un navigateur au message de 18h, et ses envois. Le service
+  // est toujours celui de Chrome (`https://fcm.googleapis.com`) : seul le chemin est gardé. Les deux clés chiffrent le
+  // message pour ce seul navigateur (P-06) : la clé publique qu'il a tirée, et son secret.
+  abonnement_web: {
+    usage: 1, duree: 'Jusqu’au retrait, à la déconnexion de l’appareil, à l’effacement, ou au refus du service du navigateur',
+    colonnes: { id: 'identifiant', joueur_id: 'reference', session_id: 'reference', jeton_web: 'jeton_web', cle_publique: 'aleatoire',
+      cle_auth: 'aleatoire' },
+  },
+  envoi_web: {
+    usage: 1, duree: 'Usages 1 (un envoi par soir) et 3 (message reçu). 7 jours (ménage), puis seulement des totaux par jour, comptés à l’envoi et à la réception (D-066, point 4)',
+    colonnes: { id: 'identifiant', abonnement_web_id: 'reference', sorte: 'liste', jour: 'date', envoye_a: 'instant',
       reponse_code: 'entier', recu_a: 'instant' },
   },
   compte_aucune: {

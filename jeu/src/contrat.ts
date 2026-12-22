@@ -270,8 +270,11 @@ export type Etat = {
   /** Un défi d'un autre cercle en cours, pour un compte (règle 15) ; null sinon. */
   readonly defi: DefiEnCours | null;
   readonly voies: Voies;
-  /** Faux si le message de 18h est coupé faute de clé chez l'hébergeur : le bloc N10 n'apparaît pas. */
-  readonly message: { readonly disponible: boolean };
+  /** Faux si le message de 18h est coupé faute de clé chez l'hébergeur : le bloc N10 n'apparaît pas. Sur la porte web
+   *  seulement (CONTRAT.md, partie 12, C5) : `disponible` dit si les deux clés VAPID sont posées, et `cleWeb` porte alors
+   *  la clé publique d'envoi (65 octets en base64url), que la page donne au navigateur (`applicationServerKey`). Absent
+   *  partout ailleurs : l'application ne le reçoit jamais. */
+  readonly message: { readonly disponible: boolean; readonly cleWeb?: string };
   /** « mercredi 31 mars » : le dernier jour avant l'arrêt (`FIN_DU_TEST`), écrit par le serveur, pendant les 31 jours
    *  qui le précèdent et tant que l'écran d'arrêt « Elenchos s'arrête le … » n'a pas été vu (`POST /api/vu`, objet `fin_du_test`) ; null sinon, et
    *  toujours pour un joueur provisoire (ajout du travail 2-9 ; CONTRAT.md, partie 9, point 11). Le serveur l'envoie
@@ -974,6 +977,31 @@ export type EnvoiAbonnement = {
   readonly jeton: string;
 };
 
+/** `POST /api/abonnement/web` (porte web seulement ; CONTRAT.md, partie 12, C7) : l'abonnement que donne le navigateur
+ *  (`PushSubscription`), après son accord : `adresse` est son `endpoint`, sur la seule `https://fcm.googleapis.com`
+ *  (Chrome) ; `cles` sont ses deux clés de chiffrement (`getKey('p256dh')`, 65 octets, et `getKey('auth')`, 16 octets),
+ *  en base64url, avec ou sans « = ». Renvoyé à chaque ouverture si l'accord est déjà donné, sans créer de doublon. */
+export type EnvoiAbonnementWeb = {
+  readonly adresse: string;
+  readonly cles: { readonly p256dh: string; readonly auth: string };
+};
+
+/** Le contenu d'un message envoyé dans un navigateur (porte web ; CONTRAT.md, partie 12, C8), chiffré pour ce seul
+ *  navigateur (RFC 8291, P-06) : Google l'achemine sans pouvoir le lire. Le même texte que pour Apple (`MESSAGES_18H`,
+ *  `MESSAGES_ARRIVEE`). Le service worker de la page (`web/sw.js`) l'affiche (`title`, `body`, `lang`), prévient
+ *  `POST /api/recu { envoi }`, et au toucher ramène l'onglet du jeu, ou ouvre `navigate`, toujours l'adresse publique
+ *  suivie de `/jouer/`. Sans la clé `web_push`, le navigateur le traite comme un message ordinaire. */
+export type MessageWeb = {
+  readonly notification: {
+    readonly title: 'Elenchos';
+    readonly body: string;
+    readonly lang: 'fr';
+    readonly navigate: string;
+    /** Le numéro d'envoi, tiré au hasard (un UUID), sans lien avec le joueur. */
+    readonly data: { readonly envoi: string };
+  };
+};
+
 /** Le contenu d'un message, envoyé à Apple (APNs) sans intermédiaire. Apple peut le lire : il ne contient rien de
  *  personnel, sauf le pseudo de l'annonce d'arrivée (P-05). Le texte est fait par le serveur (E1). */
 export type MessageApns = {
@@ -1174,6 +1202,8 @@ export type Routes = {
   'GET /api/reglages/donnees': Route<null, FichierDonnees, AvecSession | 'etape_incorrecte'>;
   // Le message de 18h, les mesures
   'POST /api/abonnement': Route<EnvoiAbonnement, { readonly abonne: true }, AvecSession | 'abonnement_invalide' | 'indisponible'>;
+  // La porte web seulement (réglage VOIE_WEB=oui ; CONTRAT.md, partie 12, C7) : sans lui, la route n'existe pas.
+  'POST /api/abonnement/web': Route<EnvoiAbonnementWeb, { readonly abonne: true }, AvecSession | 'abonnement_invalide' | 'indisponible'>;
   'POST /api/geste': Route<{ readonly geste: Geste }, { readonly note: true }, AvecSession>;
   'POST /api/duree-raison': Route<EnvoiDureeRaison, { readonly note: true }, AvecSession>;
   'POST /api/compteur': Route<{ readonly sorte: SorteCompteur }, { readonly note: true }, never>;
