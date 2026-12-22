@@ -28,7 +28,7 @@
 #   ASC_CLE_P8        contenu du fichier .p8 de cette clé
 #   APPLE_ID_EQUIPE   identifiant d'équipe (Team ID) du compte développeur
 # Le journal ne dit que « juste », « ÉCART », « permis », « refusé », « réussi », « échoué » ou « à voir », et les lignes
-# d'erreur de xcodebuild en cas d'échec ; les sorties complètes de xcodebuild restent sur la machine, effacée à la fin.
+# d'erreur de xcodebuild ou d'altool en cas d'échec ; les sorties complètes de xcodebuild restent sur la machine, effacée à la fin.
 #
 # Deux choix au lancement :
 # - « envoyer » : décoché (par défaut), tout est fait et vérifié, mais rien ne part chez Apple ;
@@ -42,8 +42,10 @@
 #     ponctuelle   la même signature locale sans certificat, faite par Xcode pendant l'archive.
 #     automatique  signature de développement automatique : elle crée un certificat de développement à chaque machine,
 #                  et demande au moins un appareil enregistré dans le compte (sinon : « Your team has no devices »).
-#   Les trois mènent au même export ; la vérification de l'IPA (droits, adresse, numéros, manifestes) dit si le résultat
-#   est bon avant tout envoi.
+#   Les trois mènent au même export ; la vérification de l'IPA (droits, adresse, numéros, manifestes, signatures) dit si
+#   le résultat est bon avant tout envoi.
+# Si Apple refuse la signature du second export, le fichier déjà vérifié est envoyé par altool, avec la même clé
+# (second essai, sans certitude ; si Apple le refuse aussi, c'est le plan B, app-testflight-manuelle.yml).
 #
 # Numéro de fabrication : celui de l'exécution de ce workflow (github.run_number), qui ne fait que monter ; Apple demande
 # un numéro plus grand à chaque envoi d'une même version (1.0). Un passage à blanc consomme un numéro sans rien envoyer :
@@ -231,18 +233,30 @@ jobs:
           app="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
           ext="$app/PlugIns/Reception.appex"
           [ -d "$app" ] && [ -d "$ext" ] || { echo "échoué : l'archive n'a pas l'application ou son extension à leur place"; exit 1; }
+          paquet() { /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$1/Info.plist" 2>/dev/null || true; }
+          signataire() { codesign -dv "$1" 2>&1 | sed -n 's/^Identifier=//p'; }
           if [ "$SIGNATURE" = "droits" ]; then
             # Les droits du projet, avec l'hôte des liens universels écrit en clair, comme Xcode l'aurait fait.
             sed "s#\$(ELENCHOS_HOTE)#$hote#g" ios/App/App/App.entitlements > "$RUNNER_TEMP/cles/droits-archive.plist"
             if grep -q '\$(' "$RUNNER_TEMP/cles/droits-archive.plist"; then echo "échoué : un réglage n'est pas remplacé dans les droits"; exit 1; fi
             signer() { codesign --force --sign - --timestamp=none "$@" > /dev/null 2>&1; }
+            # Chaque signature porte, écrit en clair, l'identifiant de son paquet (CFBundleIdentifier). Hypothèse, non
+            # confirmée par Apple : une signature qui garderait l'identifiant mis par l'éditeur de liens serait recopiée par
+            # l'export et refusée à l'envoi (« Invalid Signature », fabrication 8, 22 décembre). codesign prend déjà cet
+            # identifiant dans Info.plist par défaut : l'écrire ne coûte rien, et il se contrôle plus bas.
             # Du plus profond au plus haut : les bibliothèques embarquées, l'extension (sans droits), puis l'application.
-            for f in "$app"/Frameworks/*.framework "$app"/Frameworks/*.dylib; do
+            for f in "$app"/Frameworks/*.framework; do
+              [ -e "$f" ] || continue
+              id=$(paquet "$f")
+              [ -n "$id" ] || { echo "échoué : $(basename "$f") n'a pas d'identifiant de paquet"; exit 1; }
+              signer --identifier "$id" "$f" || { echo "échoué : signature locale de $(basename "$f")"; exit 1; }
+            done
+            for f in "$app"/Frameworks/*.dylib; do
               [ -e "$f" ] || continue
               signer "$f" || { echo "échoué : signature locale de $(basename "$f")"; exit 1; }
             done
-            signer "$ext" || { echo "échoué : signature locale de l'extension"; exit 1; }
-            signer --entitlements "$RUNNER_TEMP/cles/droits-archive.plist" --generate-entitlement-der "$app" || { echo "échoué : signature locale de l'application"; exit 1; }
+            signer --identifier "$(paquet "$ext")" "$ext" || { echo "échoué : signature locale de l'extension"; exit 1; }
+            signer --identifier "$(paquet "$app")" --entitlements "$RUNNER_TEMP/cles/droits-archive.plist" --generate-entitlement-der "$app" || { echo "échoué : signature locale de l'application"; exit 1; }
             echo "réussi : archive signée localement, avec les droits du projet"
           fi
           # Ce que l'export lira : les droits portés par l'archive.
@@ -253,7 +267,12 @@ jobs:
           verifier "droit des messages" "$(lire aps-environment)" "development"
           verifier "droit de la connexion avec Apple" "$(lire com.apple.developer.applesignin:0)" "Default"
           verifier "droit des liens universels" "$(lire com.apple.developer.associated-domains:0)" "applinks:$hote"
-          if [ "$ecarts" -gt 0 ]; then echo "échoué : l'archive ne porte pas ses droits ; essayer une autre signature de l'archive"; exit 1; fi
+          # L'identifiant de chaque signature, celui que l'export recopiera : celui du paquet.
+          for f in "$app" "$ext" "$app"/Frameworks/*.framework; do
+            [ -e "$f" ] || continue
+            verifier "identifiant de la signature de $(basename "$f")" "$(signataire "$f")" "$(paquet "$f")"
+          done
+          if [ "$ecarts" -gt 0 ]; then echo "échoué : l'archive ne porte pas ses droits, ou une signature n'a pas l'identifiant de son paquet ; essayer une autre signature de l'archive"; exit 1; fi
       - name: Export pour l'App Store, signé par Apple (pour vérifier)
         env:
           ASC_CLE_ID: ${{ secrets.ASC_CLE_ID }}
@@ -289,9 +308,11 @@ jobs:
             }
           echo "réussi : export"
       - name: Vérification de ce qui a été fabriqué
+        env:
+          APPLE_ID_EQUIPE: ${{ secrets.APPLE_ID_EQUIPE }}
         run: |
           adresse=$(grep -v '^#' ios/adresse-serveur.txt | tr -d '[:space:]')
-          ipa=$(ls "$RUNNER_TEMP"/export/*.ipa 2>/dev/null | head -1)
+          ipa=$(find "$RUNNER_TEMP/export" -maxdepth 1 -name '*.ipa' 2>/dev/null | head -1 || true)
           [ -n "$ipa" ] || { echo "échoué : aucun fichier .ipa exporté"; exit 1; }
           rm -rf "$RUNNER_TEMP/ipa" && mkdir -p "$RUNNER_TEMP/ipa" && unzip -q "$ipa" -d "$RUNNER_TEMP/ipa"
           app="$RUNNER_TEMP/ipa/Payload/App.app"
@@ -332,6 +353,29 @@ jobs:
           verifier "pas de droit de débogage (application)" "$(faux_ou_absent "$(lire "$RUNNER_TEMP/ipa/droits-app.plist" get-task-allow)")" "oui"
           verifier "pas de droit de débogage (extension)" "$(faux_ou_absent "$(lire "$RUNNER_TEMP/ipa/droits-ext.plist" get-task-allow)")" "oui"
           verifier "adresse du serveur dans l'extension" "$(lire "$ext/Info.plist" ElenchosServeur)" "$adresse"
+          # La signature de chaque partie, au plus près de ce qu'Apple contrôle à l'envoi (l'export pour vérifier ne le
+          # contrôle pas) : identifiant du paquet, pas de signature locale, équipe du compte, pas de certificat de
+          # développement, chaîne d'Apple, exigence satisfaite (codesign -R, le test que nomme le message d'Apple).
+          # Rien n'est écrit du nom du certificat, qui porte celui du titulaire : seulement sa sorte (« Apple
+          # Distribution », par exemple), pour savoir, si Apple refuse encore, ce que l'export a produit.
+          for f in "$app" "$ext" "$app"/Frameworks/*.framework; do
+            [ -e "$f" ] || continue
+            nom=$(basename "$f")
+            id=$(lire "$f/Info.plist" CFBundleIdentifier)
+            sorte=$(codesign -dvv "$f" 2>&1 | sed -n 's/^Authority=\([^:]*\):.*/\1/p' | head -1 || true)
+            echo "à voir : signature de $nom : certificat « ${sorte:-aucun} »"
+            verifier "signature de $nom : identifiant du paquet" "$(codesign -dv "$f" 2>&1 | sed -n 's/^Identifier=//p')" "$id"
+            verifier "signature de $nom : pas une signature locale" "$(codesign -dv "$f" 2>&1 | grep -c '^Signature=adhoc$')" "0"
+            verifier "signature de $nom : équipe du compte" "$(codesign -dv "$f" 2>&1 | sed -n 's/^TeamIdentifier=//p')" "$APPLE_ID_EQUIPE"
+            verifier "signature de $nom : pas un certificat de développement" "$(printf '%s\n' "$sorte" | grep -ci 'develop')" "0"
+            verifier "signature de $nom : chaîne d'Apple" "$(codesign -dvv "$f" 2>&1 | grep -c '^Authority=Apple Root CA')" "1"
+            if codesign --verify -R="anchor apple generic and identifier \"$id\" and certificate leaf[subject.OU] = \"$APPLE_ID_EQUIPE\"" "$f" > /dev/null 2>&1; then
+              echo "juste : signature de $nom : exigence d'Apple satisfaite"
+            else
+              echo "ÉCART : signature de $nom : exigence d'Apple satisfaite"; ecarts=$((ecarts + 1))
+            fi
+          done
+          if codesign --verify --deep "$app" > /dev/null 2>&1; then echo "juste : signatures intactes (codesign --verify)"; else echo "ÉCART : signatures intactes (codesign --verify)"; ecarts=$((ecarts + 1)); fi
           verifier "adresse du serveur dans la règle de chargement" "$(grep -cF "connect-src $adresse;" "$app/public/index.html")" "1"
           verifier "adresse du serveur lue par l'interface" "$(grep -cF "content=\"$adresse\"" "$app/public/index.html")" "1"
           verifier "plus de marque d'adresse" "$(grep -cF "__ELENCHOS_SERVEUR__" "$app/public/index.html")" "0"
@@ -358,12 +402,36 @@ jobs:
             -authenticationKeyID "$ASC_CLE_ID" -authenticationKeyIssuerID "$ASC_EMETTEUR_ID" \
             > "$RUNNER_TEMP/envoi.log" 2>&1 || {
               grep -E "error:|\*\* EXPORT FAILED" "$RUNNER_TEMP/envoi.log" | head -60
-              echo "échoué : envoi"
-              exit 1
+              if ! grep -q "Invalid Signature" "$RUNNER_TEMP/envoi.log"; then echo "échoué : envoi"; exit 1; fi
+              # Second essai, sans certitude : Apple a refusé la signature du second export. On envoie le fichier vérifié
+              # plus haut (contrôles locaux, pas ceux d'Apple), par altool, avec la même clé. Ce qui part est exactement ce
+              # qui a été vérifié. Si Apple le refuse aussi, la parade est le plan B (app-testflight-manuelle.yml).
+              ipa=$(find "$RUNNER_TEMP/export" -maxdepth 1 -name '*.ipa' 2>/dev/null | head -1 || true)
+              [ -n "$ipa" ] || { echo "échoué : envoi (aucun fichier vérifié à envoyer)"; exit 1; }
+              echo "à voir : envoi par l'export refusé pour la signature ; envoi du fichier vérifié, par altool"
+              mkdir -p "$RUNNER_TEMP/cles/private_keys"
+              cp "$RUNNER_TEMP/cles/cle-asc.p8" "$RUNNER_TEMP/cles/private_keys/AuthKey_$ASC_CLE_ID.p8"
+              # Le code de sortie d'altool ne suffit pas (comme dans app-testflight-manuelle.yml) : on lit aussi ce qu'il
+              # écrit, erreurs et mots de réussite.
+              set +e
+              ( cd "$RUNNER_TEMP/cles" && API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/cles/private_keys" xcrun altool --upload-app -f "$ipa" -t ios \
+                  --apiKey "$ASC_CLE_ID" --apiIssuer "$ASC_EMETTEUR_ID" ) > "$RUNNER_TEMP/altool.log" 2>&1
+              code=$?
+              set -e
+              erreurs=$(grep -E '\*\*\* Error|ERROR ITMS|ERROR:|Error Domain=|error:' "$RUNNER_TEMP/altool.log" | grep -viE 'no errors' || true)
+              if [ "$code" -ne 0 ] || [ -n "$erreurs" ]; then
+                printf '%s\n' "$erreurs" | head -40 || true
+                echo "échoué : envoi, par l'export puis par altool (code $code)"
+                exit 1
+              fi
+              if ! grep -qiE 'No errors uploading|UPLOAD SUCCEEDED' "$RUNNER_TEMP/altool.log"; then
+                echo "à voir : altool n'a dit ni erreur ni réussite pour la fabrication $NUMERO ; regarder dans App Store Connect › TestFlight si elle arrive (30 minutes) avant toute nouvelle exécution."
+                exit 0
+              fi
             }
           echo "réussi : fabrication $NUMERO envoyée à App Store Connect ; Apple la traite (souvent 10 à 30 minutes) avant de la proposer dans TestFlight."
       - name: Effacer la clé et les fichiers de signature
         if: ${{ always() }}
         run: |
-          rm -rf "$RUNNER_TEMP/cles" "$RUNNER_TEMP/ipa" "$RUNNER_TEMP/export" "$RUNNER_TEMP/envoi" "$RUNNER_TEMP/droits-lus.plist"
+          rm -rf "$RUNNER_TEMP/cles" "$RUNNER_TEMP/ipa" "$RUNNER_TEMP/export" "$RUNNER_TEMP/envoi" "$RUNNER_TEMP/droits-lus.plist" "$RUNNER_TEMP/envoi.log" "$RUNNER_TEMP/altool.log"
           echo "réussi : clé effacée de la machine"
