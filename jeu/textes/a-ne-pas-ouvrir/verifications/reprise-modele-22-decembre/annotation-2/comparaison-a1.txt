@@ -1,0 +1,2 @@
+22 éléments comparés ; 1 écarts
+- T04 r2 : valeur 0 au lieu de 1

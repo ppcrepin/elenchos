@@ -985,3 +985,81 @@ Seules les lignes de verdict ont servi : 2745, 1719, 832, 5476, 532, 998 et 581 
 - **Entrée ensemble** : T39 (jour 27), T38 (jour 28), T15 (jour 29), T40 (jour 30), après le retour de la vague 14 (annotation, relevé, fidélité) et de la reprise d'annotation de T38 (`verifications/vague-13/annotation-reprise/`). À l'entrée : retirer les quatre cases, la case Q perd « supprimer », ajouter `PO59047`, poser les six clés reprises de l'outil.
 - Si T40 sort (tension), le jour 30 redevient à pourvoir (pas « tradition ou changement ») ; T15 attend alors avec lui. Si T39 sort, T38 attend aussi (C24, C3).
 - Prochaine passe : le jour 31 (bornes au point 3), en cherchant d'abord la raison Horizons & Indépendants ; relire 5476 si l'article final de la loi n° 2026-404 devient lisible.
+
+## 22 décembre 2026 — dix-huitième agent Contenu : écarts de la reprise sur le modèle de relecture le plus fort (D-071) tranchés
+
+Lus : `verifications/reprise-modele-22-decembre/` (annotation : `comparaison.txt`, doutes de `a1/` et `a2/` ; attente : `attente/a13b/`, `attente/a14/` ; relevé : `releve/comparaison.txt`, doutes de `r1/` à `r3/` ; `attente/releve/comparaison.txt`), le rapport de fidélité n° 13, les lignes de verdict du résultat n° 12 du recoupement. Modifiés : `source/lot-source.json` (T04, T07 en notes seulement, T11, T13, T20, T24, T27, T30), `source/en-attente/T38-6525.json` et `T39-2745.json`, `source/cases-prevues.json` (réserve 2 retirée), la table, `lot-test.json`, `fiches.md`, `controles.md`, `confirmations.json` (trois clés reprises, point 7). T40 passe dans `source/retirees/`. `FORMAT.md`, `controles-textes.ts` et `construire.py` sont inchangés (sommes de contrôle relues). Rien n'est commité.
+
+### 1. La règle appliquée
+
+- **Valeur d'une raison** : lecture de l'annotateur retenue, puis A.7 point 6 (une inattendue de chaque côté, ou aucune) ; la raison qui rétablit l'équilibre est, quand elle existe, une raison déjà vérifiée (la raison d'origine retirée par une passe précédente), sinon une nouvelle, du même orateur ou du même groupe quand c'est possible (C22).
+- **Tension lue autrement par un seul annotateur** : cas T13 (clé gardée, texte marqué fragile, troisième lecture).
+- **Tension lue autrement par les deux annotateurs, raisons lues sans écart sur l'axe de la clé** : cas T19. On ne change pas la clé (les quatre raisons, lues sans écart, sont sur son axe : une autre étiquette n'aurait aucune raison attendue) ; on réécrit la ligne qui porte la lecture divergente, puis une nouvelle lecture à l'aveugle tranche. **Si elle ne lit pas la clé, le texte sort.**
+
+### 2. Les tensions
+
+- **T04 (6023, jour 1) : garde sa place, sous condition.** Les deux annotateurs lisent « sécurité ou liberté » et citent tous deux la ligne 1 (le croisement des fichiers) ; les quatre raisons sont lues sans écart, en « solidarité ou responsabilité ». Ligne 1 réécrite : « Un faux arrêt de travail ferait suspendre les indemnités journalières au moins six mois. » (texte adopté n° 263, article 17 quater A, article L. 114-17-3 du code de la sécurité sociale ; note « Ligne 1 »). **Jour 1 : la fidélité (point 1 de `fidelite/a-verifier.md`) et l'annotation du texte doivent revenir avant l'import.** Si la relecture ne lit pas « solidarité ou responsabilité », T04 sort, et le jour 1 est à repourvoir avant l'import (replanification). Une fois le texte importé, il est ouvert pour C30 : seul un erratum pourrait encore le toucher.
+- **T30 (8308, jour 23) : garde sa place, sous condition.** Même cas : les deux annotateurs lisent « sécurité ou liberté » (tous deux disent « tradition ou changement » possible) ; raisons sans écart. Ligne 3 réécrite : « Depuis 1989, ce délai n'a cessé de s'allonger : 10, 20, puis 30 ans après la majorité. » (la rapporteure, paragraphe 4161387). Si la relecture ne lit pas « tradition ou changement », T30 sort, et C24 demande un second texte de cette tension (T15 ou la réserve 7894) : le retrait sans remplaçant ferait échouer C24 (un seul texte « tradition ou changement » pour 25 textes du jour, borne basse 2).
+- **T07 (3261, jour 4) : garde sa place, marquée fragile.** Un annotateur lit « sécurité ou liberté », l'autre la clé, même sens. Troisième lecture du texte seul. Si elle lit encore « sécurité ou liberté », T07 sort ou est réécrite.
+- **T40 (832, en attente, jour 30) : sort.** Deux annotateurs à l'aveugle, sur deux modèles de relecture différents, lisent « tradition ou changement » ; l'un écrit que, sous « précaution ou innovation », le sens de « favorable » est ambigu. La règle était posée d'avance par le dix-septième agent (« si l'annotation lit T ou SO, T40 sort »). Le rapport de fidélité n° 13 juge la tension tenable, mais il lit le débat ; l'annotation mesure ce que lit le joueur, et c'est elle que la règle suit (cas T19, où la fidélité n'avait pas sauvé non plus). Le jour 30 redevient à pourvoir (pas « tradition ou changement ») ; T15 attend avec lui. Ses retouches de notes du rapport n° 13 ne sont pas appliquées. La clé `C27:T40:578d52b6:vote.date` n'est pas à ajouter.
+
+### 3. Les valeurs de raisons
+
+- **Attendue lue « aucun » : lecture retenue, l'autre côté reprend son inattendue d'origine, déjà vérifiée** (annotation seulement) :
+  - T11 r3 → « aucun » ; r2 redevient Léa Balage El Mariky (inattendue pratique ; rapport de fidélité du 20 décembre, sans remarque) au lieu d'Élisa Martin. Groupes : LFI − 1, Écologiste et Social + 1.
+  - T20 r4 → « aucun » ; r2 redevient Gabrielle Cathala, auteure de l'amendement (rapport n° 2 : « Les quatre raisons fidèles ») au lieu d'Elsa Faucillon. Groupes : GDR − 1, LFI + 1.
+  - T24 r4 → « aucun » ; r2 redevient l'« usine à gaz » de Nicolas Tryzna (rapport n° 4 : fidèle), même orateur. Groupes inchangés.
+- **Inattendue lue attendue : lecture retenue, l'inattendue de l'autre côté est remplacée par une attendue nouvelle** (fidélité et annotation ; précédent T08 et T20) :
+  - T27 r2 → 0 ; r4 : Colette Capdevielle, même paragraphe que l'ancienne r4 (3970712), attendue « ouverture ». Groupes inchangés.
+  - T13 r2 → 1 ; r4 : Bérenger Cernon (LFI, paragraphe 4249951), attendue « précaution », au lieu de Sophie Panonacle. Groupes : Ensemble pour la République − 1, LFI + 1.
+  - T38 r2 → 1 ; r4 : Nadège Abomangoli, même oratrice, même paragraphe (4082454), attendue « indépendance » (la mise sous tutelle d'un pays faible). Le repli noté sur la fiche n'est pas pris : il redisait r2 (rapport n° 12, point 8). « État » est évité dans la raison (C17).
+- **T39 r4, inattendue croisée lue « aucun » par deux annotateurs** : lecture retenue, pôle « aucun » ; C13 tient (r2 « pour » et r4 « contre » inattendues), rien d'autre ne change.
+- C22 du lot écrit (116 raisons, bornes 7,0 à 14,1) : RN 14, EPR 11, LFI 13, SOC 12, DR 11, Écologiste et Social 13, Dem 9, HOR 6 (hors borne, comme avant), LIOT 9, GDR 9, UDR 9.
+
+### 4. Le relevé de la reprise
+
+- **2257 (T28)** : écart de forme. Le groupe a changé de nom (organe PO847173 « UDR », clos le 4 septembre 2025, puis PO872880) ; FORMAT, partie 4, veut le libellé actuel : la fiche est juste.
+- **3264 (T36)** : `null` tient. L'article rejeté n'a pas fait tomber le texte : l'examen a continué (article 1er bis adopté, articles 2 et 3 rejetés), puis l'ensemble a été rejeté par un vote à part (scrutin 3273). Avec `texte_tombe`, l'écran dirait « Avec lui, l'Assemblée a rejeté le texte entier. » : un lien faux. Avec `null`, il dit « Texte rejeté. », la date et « C'était un article d'un texte plus long. » : rien de faux (le rejet de l'ensemble n'est pas dit).
+- **10316 (T13)** : `texte_retire` tient : le retrait est dans la troisième séance du jeudi 3 décembre 2026 (compte rendu CRSANR5L17S2027O1N088, ouverte à 21h30, paragraphe 4250646), le jour du vote ; « Le jour même » est vrai. Le dossier date le retrait du 4 décembre (fin de séance après minuit).
+- **7438 (T08)** : l'auteur reste Patrick Hetzel (amendement n° 18, open data et compte rendu) ; le titre du scrutin nomme à tort un autre député.
+- **3685 (T10)** : `navette` tient (le texte part au Sénat ; « Le Sénat devait encore voter ce texte » est vrai le jour du vote).
+- Doutes sans écart (auteur et dépôt de 6023 et 10102, navette de 9794) : rien à changer. Attente : 6525 et 2745 sans écart ; 832, deux écarts de forme (non-inscrit écrit en libellé ; `null` est la bonne écriture), sans objet.
+
+### 5. Le rapport de fidélité n° 13
+
+- T39 : E1 (r3, le texte proposé), E2 (ligne 2), E4 (r1, prise : T39 repasse l'annotation), E3 (extrait de r2, [3819473]), E5 et E6 (notes) appliqués mot pour mot ; E7 sans objet (r4 lue « aucun »).
+- T38 : retouches du rapport n° 12 confirmées ; notes « Choix » et « Groupes » mises à jour (T39 au jour 27, plus T37) ; la date de 2021 est dite confirmée (note « Ancienne r4 »).
+
+### 6. T38 contre la réserve 2 (recoupement n° 12)
+
+- 6525 (T38) et 6513 (réserve 2, amendement de suppression de la même résolution, jamais rédigée) portent la même mesure. **T38 garde le jour 28 ; la réserve 2 est retirée de la table** (`source/cases-prevues.json`, puis `planifier.py` : une seule réserve, 7894). Une réserve qui ne peut pas servir à côté de T38 n'est pas une réserve.
+- Jours 27 et 28 : rien ne change dans leur ordre. T39 (27) et T38 (28) entrent ensemble, quand leurs relectures sont revenues ; ni l'un ni l'autre seul (C24, C3).
+- Réserve 1 (7894) recoupe le jour 5 : déjà déclaré dans la table, inchangé.
+
+### 7. Contrôles
+
+- `construire.py` : 29 textes, 0 bloquant, 25 à confirmer. Serveur (dans `jeu/`, `--lancement --comptes`), P = 21 et P = 22, et avec `--organes` : **OK**. `npm run -s controle` : **OK**.
+- `confirmations.json` : trois clés reprises, parce que l'empreinte de la fiche a changé et que le constat, lui, est le même sur un texte inchangé : `C17:T11:37fe0c91:raisons[2].texte` (« national » dans r3), `C16:T27:6d8f2177:raisons[1].depute.elision` (Hanane Mansouri), `C16:T30:2829e352:raisons[3].depute.elision` (Yannick Monnet) ; les trois anciennes étaient devenues sans objet. **16 clés.**
+- **Essai d'entrée sur copie** (scratchpad : `contenu-18/essai/J27-28/`) : T39 au jour 27 (case « remplacement M »), T38 au jour 28 (case « 10429 pris pour le jour 16 »), commission `PO59047` ajoutée ; `planifier.py` trouve un ordre **sans toucher à la case Q** (une seule suppression adoptée de plus) ; `construire.py` : 31 textes, 0 bloquant ; serveur, P = 21 et 22, avec et sans `--organes` : OK avec cinq clés de plus, toutes légitimes (`C18:T39:0acf4930:titre`, `C18:T38:2a69101a:titre`, `C18:T38:2a69101a:lignes[0]`, `C24:lot:-:tension:SO:6`, `C24:lot:-:tension:EP:6`, ces deux dernières tenant à b1, D-074 point 5, à ratifier). Les empreintes changeront si les relectures font retoucher T38 ou T39 : à reprendre de l'outil à l'entrée réelle.
+
+### 8. Attestation (D-074 point 2 ; demande de Cohérence)
+
+J'atteste, pour le lot `lot-test.json` tel qu'il est ce soir (29 textes : 3 d'entrée, 26 du jour ; le texte de rang k servi le jour P + k − 1, les textes d'entrée le jour P) :
+
+- **P = 21 décembre 2026** : 1 texte voté plus de 18 mois avant le premier jour (T28, vote du 5 juin 2025) ; 1 texte voté plus de 18 mois avant son jour de service (T28, 19,1 mois au 8 janvier 2027). Le plus ancien à son service : T28, 19,1 mois. Aucun au-delà de 30 mois.
+- **P = 22 décembre 2026** : mêmes nombres (T28, 19,1 mois au 9 janvier 2027).
+- Borne d'un cinquième : 1 texte sur 29 (un cinquième vaut 5,8). Les deux bornes de D-074 point 2 sont tenues.
+- Avec T39 et T38 entrés (31 textes) : 1 texte plus de 18 mois avant P (T28), 2 avant leur service (T28 ; T39, 18,7 mois au 16 ou 17 janvier 2027) ; le plus ancien, T28, 19,1 mois ; un cinquième vaut 6,2. Tenu aussi.
+- Calcul par programme (scratchpad : `contenu-18-scripts/age.py`, mois civils) ; le code des contrôles n'est pas touché.
+
+### 9. Vérifications à faire passer
+
+- **Annotation à l'aveugle** (le modèle de relecture le plus fort, D-071) : paquets sans clé dans le scratchpad, `annotation-reprise-modele/` (`paquet-textes.md` : 4 textes, T04, T07, T30, T39 ; `paquet-raisons.md` : 18 fiches, les quatre raisons de T04, T30 et T39 sous leurs nouvelles lignes, et T11 r2, T13 r4, T20 r2, T24 r2, T27 r4, T38 r4) ; clé : `verifications/reprise-modele-22-decembre/annotation-2/cle.json` (codes tirés au hasard, aucun déjà pris dans le dépôt). Les deux annotateurs peuvent lire tout le paquet : il est court.
+- **Fidélité** : `verifications/reprise-modele-22-decembre/fidelite/a-verifier.md` (5 nouveautés à l'écran, les retouches de T39 à confirmer, les trois raisons d'origine rétablies en contrôle court). Le point 1 (T04) d'abord.
+- Ce qui décide : pour T04 et T30, la lecture du texte (la clé, sinon le texte sort) ; pour T07, la troisième lecture ; pour une raison nouvelle, la règle du point 1 de nouveau.
+
+### 10. Jours touchés
+
+Lot : jours 1 (T04), 4 (T07, notes seulement), 7 (T11), 10 (T13), 14 (T20), 17 (T24), 18 (T27), 23 (T30). En attente : jours 27 (T39) et 28 (T38). Jour 30 à pourvoir (T40 retirée) ; jour 29 (T15) attend avec lui ; jour 31 toujours sans fiche.
+
+Outils du dix-huitième agent (scratchpad, `contenu-18-scripts/`) : `faire_corr.py` (corrections du lot, pour `outils/corriger.py`), `attente.py` (corrections de T38 et T39 par `corriger.py`, sur un lot enveloppe), `paquet18.py` (paquet d'annotation : textes et raisons choisis séparément), `age.py` (attestation), `voir.py`, `txt.py`.

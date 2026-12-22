@@ -2,19 +2,19 @@
   "format": "elenchos-confirmations/1",
   "confirmations": [
     "C18:T07:49588291:lignes[0]",
-    "C17:T11:a6e84c51:raisons[2].texte",
+    "C17:T11:37fe0c91:raisons[2].texte",
     "C17:T18:75003afe:raisons[2].texte",
     "C17:T18:75003afe:raisons[3].texte",
     "C18:T18:75003afe:titre",
     "C18:T18:75003afe:lignes[1]",
     "C18:T18:75003afe:lignes[2]",
-    "C16:T27:f06fff59:raisons[1].depute.elision",
+    "C16:T27:6d8f2177:raisons[1].depute.elision",
     "C27:T28:0eabcc39:vote.date",
     "C18:T29:0679dc4e:titre",
     "C18:T29:0679dc4e:lignes[0]",
     "C16:T25:d3e99a75:raisons[0].depute.elision",
     "C16:T25:d3e99a75:raisons[1].depute.elision",
-    "C16:T30:cd213e86:raisons[3].depute.elision",
+    "C16:T30:2829e352:raisons[3].depute.elision",
     "C24:lot:-:tension:L:1",
     "C16:T36:204ee789:raisons[0].depute.elision"
   ]

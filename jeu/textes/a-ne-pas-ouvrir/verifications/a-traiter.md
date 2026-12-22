@@ -33,11 +33,27 @@
 
 ## Jours 27 et 30 : deux fiches en attente, jour 31 non pourvu (dix-septième agent Contenu, 22 décembre 2026)
 
+*Dépassé en partie : T40 retirée, réserve 2 retirée, entrée de T39 et T38 seules ; voir la section suivante (dix-huitième agent).*
+
 - **T39 (2745), jour 27** et **T40 (832), jour 30**, dans `source/en-attente/` ; jamais vérifiées. **Vague 14 à faire passer** : annotation (`verifications/vague-14/annotation/`, clé à part ; copies sans clé `annotation-v14/` dans le scratchpad), relevé (`verifications/vague-14/releve/`, clé à part ; copie `releve-v14/`), fidélité (`verifications/vague-14/fidelite/a-verifier.md` et `fiches-en-attente.md`). Recoupement n° 11 : « libre » pour les deux.
 - **Entrée ensemble** : T39 (27), T38 (28), T15 (29), T40 (30), avec la reprise d'annotation de T38. À l'entrée : la case prévue « remplacement Q » perd « supprimer » (sans cela, `planifier.py` ne trouve aucun ordre : T39 et T40 sont les suppressions adoptées que cette case devait apporter) ; quatre cases retirées ; commission `PO59047` ajoutée.
 - Essai sur copie : `construire.py`, 33 textes, 0 bloquant ; serveur `--lancement --comptes`, P = 21 et P = 22, avec et sans `--organes` : **OK avec six clés de plus**, toutes légitimes : `C18:T39:27b5b214:titre`, `C18:T38:a3a84997:titre`, `C18:T38:a3a84997:lignes[0]`, `C24:lot:-:tension:SO:6`, `C24:lot:-:tension:EP:6` (ces deux-là tiennent à b1, D-074 point 5, à ratifier), `C27:T40:578d52b6:vote.date` (D-074 point 2). Aucune clé de suite ni de C13, C14 ou C22.
 - **La tension de T40 est le point fragile** : si l'annotation lit « tradition ou changement » ou « indépendance ou ouverture », T40 sort, et T15 attend avec le jour 30.
 - **Jour 31 sans fiche** : 1719 écarté (tension hors des huit, C13 impossible honnêtement), 5476 en attente (article final de la loi n° 2026-404 illisible : sites du Sénat et de Légifrance refusés ; quelqu'un qui y a accès le lit), 532, 998 et 581 faibles. **La raison Horizons & Indépendants passe au jour 31** (C22 : 8 raisons, borne basse 8,2 à 135 raisons). Bornes du jour 31 : `ETAT.md`, dix-septième agent, point 3.
+
+## Reprise sur le modèle de relecture le plus fort (D-071) : écarts tranchés (dix-huitième agent Contenu, 22 décembre 2026)
+
+*Remplace, pour T39, T38 et T40, la section précédente. Détail : `ETAT.md`, section « dix-huitième agent ».*
+
+- **Bloquant pour l'import : T04 (jour 1).** Les deux annotateurs ont lu « sécurité ou liberté » ; ligne 1 réécrite (règle du cas T19). Avant l'import : fidélité, point 1 de `verifications/reprise-modele-22-decembre/fidelite/a-verifier.md`, et lecture à l'aveugle du texte. Si elle ne lit pas « solidarité ou responsabilité », T04 sort et le jour 1 est à repourvoir. Après l'import, T04 est ouvert (C30) : seul un erratum le toucherait.
+- **Sous condition, avant leur jour** : T30 (jour 23, ligne 3 réécrite, même règle ; sans lui, C24 demande un autre « tradition ou changement ») ; T07 (jour 4, marquée fragile, troisième lecture). Raisons nouvelles : T13 r4 (jour 10), T27 r4 (jour 18). Raisons d'origine rétablies, déjà vérifiées : T11 r2 (jour 7), T20 r2 (jour 14), T24 r2 (jour 17). Pôles changés selon la lecture : T11 r3, T13 r2, T20 r4, T24 r4, T27 r2.
+- **À faire passer** : annotation à l'aveugle (paquets sans clé : scratchpad, `annotation-reprise-modele/` ; clé : `verifications/reprise-modele-22-decembre/annotation-2/cle.json` ; 4 textes, 18 raisons) et fidélité (`verifications/reprise-modele-22-decembre/fidelite/a-verifier.md`).
+- **T40 retirée** (`source/retirees/T40-832.json`) : la lecture à l'aveugle (deux annotateurs, deux modèles) l'emporte sur le rapport de fidélité n° 13 ; règle posée d'avance. Le jour 30 est à pourvoir (pas « tradition ou changement ») ; T15 (jour 29) attend avec lui.
+- **T39 (jour 27) et T38 (jour 28)**, toujours en attente, entrent ensemble quand leurs relectures sont revenues : T39 (retouches du rapport n° 13 appliquées ; r4 « aucun ») à l'annotation ; T38 (r2 lue attendue, r4 nouvelle) à la fidélité et à l'annotation. Essai sur copie : un ordre sans toucher à la case Q ; OK avec cinq clés de plus (`ETAT.md`, point 7), dont deux tiennent à b1 (D-074 point 5, à ratifier).
+- **Réserve 2 (6513) retirée de la table** : même mesure que T38 (recoupement n° 12). Une réserve reste (7894).
+- **Relevé de la reprise** : 2257, écart de forme (groupe renommé, libellé actuel juste) ; 3264 (T36), `null` tient (à l'écran rien de faux ; `texte_tombe` dirait un lien faux) ; 10316 `texte_retire`, 7438 auteur, 3685 `navette` : inchangés.
+- **Attestation D-074 point 2** (lot actuel, 29 textes) : P = 21 et P = 22, 1 texte voté plus de 18 mois avant P et 1 avant son jour (T28, 19,1 mois) ; aucun au-delà de 30 mois ; un cinquième vaut 5,8. Tenu.
+- Contrôles P = 21 et P = 22 (`--lancement --comptes`, et avec `--organes`), `npm run -s controle`, `construire.py` : **OK**, 0 bloquant ; **16 clés** (trois reprises : empreinte changée, constat inchangé).
 
 ## À ratifier ou à savoir
 

@@ -5,7 +5,7 @@
  "titre": "Supprimer l'expropriation d'urgence à Mayotte",
  "lignes": [
   "Durant dix ans, les terrains utiles aux ports et aéroports pourraient être pris d'urgence.",
-  "Le propriétaire aurait une somme estimée par l'État ; le juge fixerait le prix ensuite.",
+  "Une somme estimée par l'État serait versée ou bloquée ; le juge fixerait le prix ensuite.",
   "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
  ],
  "tension": "EP",
@@ -36,7 +36,7 @@
    "id": "r1",
    "cote": "pour",
    "pole": 1,
-   "texte": "En Guyane, des familles expropriées pour la base spatiale n'ont jamais été dédommagées.",
+   "texte": "En Guyane, des habitants expropriés pour la base spatiale n'ont jamais été dédommagés.",
    "depute": {
     "nom": "Davy Rimane",
     "feminin": false,
@@ -63,14 +63,14 @@
    "source": {
     "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N260",
     "date": "2025-06-27",
-    "extrait": "Je veux que l'on comprenne bien ce qui est en jeu ici. Ces projets ont été annoncés depuis des années mais jamais concrétisés, il n'y a aucun projet neuf. En réalité, les questions foncières ont déjà été traitées avec le conseil départemental et avec les mairies. Alors que les sujets fonciers n'ont toujours pas été réglés, on ne peut pas nous dire aujourd'hui qu'une expropriation est nécessaire."
+    "extrait": "Nous nous apprêtons à voir enfin se concrétiser des projets qui ont été annoncés il y a plusieurs années, bien avant le passage de Chido. Les négociations avec le conseil départemental et les mairies ont eu lieu. Il n'y a pas de problème de foncier pour les projets en question. Ou alors les membres du gouvernement qui ont répondu aux questions des députés mahorais ont menti à la représentation nationale quand ils ont affirmé que le sujet était réglé !"
    }
   },
   {
    "id": "r3",
    "cote": "contre",
    "pole": 0,
-   "texte": "Face au droit de propriété, il y a le droit d'être soigné, de se déplacer et d'avoir de l'eau au robinet.",
+   "texte": "Le droit de propriété compte, celui de se déplacer aussi : limité aux ports et aéroports, c'est raisonnable.",
    "depute": {
     "nom": "Dominique Voynet",
     "feminin": true,
@@ -86,7 +86,7 @@
   {
    "id": "r4",
    "cote": "contre",
-   "pole": 1,
+   "pole": "aucun",
    "texte": "Le paiement est garanti : l'argent attend sur un compte bloqué que la propriété du terrain soit reconnue.",
    "depute": {
     "nom": "Maud Petit",
@@ -119,6 +119,13 @@
   "r4": "Maud Petit (Les Démocrates), paragraphe 3818608. **Inattendue croisée** : une raison « contre » qui sert le privé (pôle 1), le droit des propriétaires à être payés. Règle proposée : question 1, passe ; question 2, passe (« je vous invite à repousser ces amendements de suppression », dans l'extrait). « Le paiement est garanti » rend « une garantie sur l'effectivité des paiements. Or cette garantie est prévue par l'article 19 » ; « un compte bloqué […] après levée de l'indivision et reconnaissance de la propriété du terrain ». Doute pour l'annotation : un annotateur peut lire « aucune des deux » ; si l'annotation à l'aveugle la classe ainsi, C13 tient encore (une inattendue de chaque côté, « aucun » une fois par côté). Repli si elle la lit « État » (deux attendues « contre ») : Frantz Gumbs (Les Démocrates, pôle « aucun », paragraphe 3818626 : la préfecture de Saint-Martin n'est toujours pas reconstruite huit ans après Irma).",
   "Âge": "Vote du 27 juin 2025 : 17 mois et 24 jours avant P = 21 décembre 2026 (C27 ne joue pas) ; environ 18,6 mois au jour 27 (16 janvier 2027 avec P = 21). D-074 point 2 : compte parmi les textes votés il y a plus de 18 mois au service (avec T28 et T40 : 3 sur 30 textes du jour, sous le cinquième).",
   "Place": "Écrite pour le jour 27 (dix-septième agent Contenu, 22 décembre 2026), en attente (source/en-attente/) de la vague 14.",
-  "Attente": "Vague 14 : annotation à l'aveugle, relevé des votes, fidélité ; recoupement n° 11 : « libre ». Entre au jour 27 avec T38 (jour 28), T15 (jour 29) et T40 (jour 30). Clés à l'entrée : C18 (titre, empreinte à prendre de l'outil) et `C24:lot:-:tension:EP:6` (b1)."
+  "Attente": "Vague 14 : annotation à l'aveugle, relevé, fidélité n° 13, recoupement n° 11 (« libre »). Reprise du 22 décembre 2026 : r4 lue « aucun » (note « r4 (reprise) ») ; retouches E1, E2, E4 et notes E3, E5, E6 appliquées mot pour mot ; relevé sans écart pour 2745 ; recoupement n° 12 : libre. Reste avant l'entrée : annotation à l'aveugle des retouches (verifications/reprise-modele-22-decembre/annotation-2/) et confirmation de fidélité qu'elles sont appliquées mot pour mot (verifications/reprise-modele-22-decembre/fidelite/a-verifier.md). Entre au jour 27 avec T38 (jour 28) ; T15 (jour 29) attend le jour 30, redevenu à pourvoir (T40 retirée). Clés à l'entrée : C18 (titre, empreinte à prendre de l'outil) et C24 « État ou privé » à 6 (b1).",
+  "Ligne 2 (fidélité n° 13)": "Retouchée le 22 décembre 2026, mot pour mot du rapport de fidélité n° 13 (verifications/fidelite/rapport-13-2026-12-22.md), E2 : « aurait une somme » disait que le propriétaire la reçoit ; dans le cas le plus débattu (propriétaire non identifié ou qui refuse l'offre), la somme est consignée (rapport n° 1573, commentaire de l'article 19). r4 parle d'un compte bloqué : le joueur peut relier la raison à la ligne.",
+  "r1 (fidélité n° 13)": "Retouchée le 22 décembre 2026, mot pour mot du rapport de fidélité n° 13 (verifications/fidelite/rapport-13-2026-12-22.md), E4 (facultative, prise puisque T39 repasse l'annotation) : « des habitants » au lieu de « des familles » (l'orateur dit « Des gens ont été mis à la porte de chez eux »).",
+  "r3 (fidélité n° 13)": "Retouchée le 22 décembre 2026, mot pour mot du rapport de fidélité n° 13 (verifications/fidelite/rapport-13-2026-12-22.md), E1. Même extrait, même côté, même pôle attendu (« État »). La phrase qui suit l'extrait, dans le même paragraphe 3818601, porte la retouche : « La commission a été raisonnable quand elle a limité le champ de l'article à la réalisation des infrastructures portuaires et aéroportuaires » (l'extrait entier, jusqu'à elle, dépasserait 600 signes).",
+  "r2 extrait": "Remplacé le 22 décembre 2026, rapport de fidélité n° 13 (verifications/fidelite/rapport-13-2026-12-22.md), E3 : l'ancien extrait [3819365] se contredisait lu seul. Nouvel extrait [3819473], même oratrice, même débat, avant le vote ; la raison à l'écran ne change pas.",
+  "r4 (reprise)": "Pôle « aucun » depuis le 22 décembre 2026 : les deux annotateurs de la reprise du 22 décembre 2026 (verifications/reprise-modele-22-decembre/annotation/comparaison.txt, partie « en attente ») lisent r4 sans valeur (garantie pratique). Lecture de l'annotateur retenue ; C13 tient (une inattendue de chaque côté : r2 « pour », r4 « contre »), comme la note « r4 » le prévoyait. Le repli de la note « r4 » (fragile, rapport de fidélité n° 13 (verifications/fidelite/rapport-13-2026-12-22.md), E7) n'est plus nécessaire.",
+  "Vote (fidélité n° 13)": "rapport de fidélité n° 13 (verifications/fidelite/rapport-13-2026-12-22.md), E5 : un député du groupe Les Démocrates, qui n'avait pas pris part au vote, a fait savoir qu'il avait voulu voter « contre » ; le résultat officiel ne change pas (40 pour, 19 contre, 4 abstentions).",
+  "Commission (fidélité n° 13)": "rapport de fidélité n° 13 (verifications/fidelite/rapport-13-2026-12-22.md), E6 : la commission des affaires économiques, à qui la commission des lois avait délégué l'article 19, a adopté l'amendement CE37 (champ réduit aux ports et aéroports), contre l'avis de son rapporteur pour avis. La commission saisie au fond reste celle des lois : le champ « commission » est juste."
  }
 }

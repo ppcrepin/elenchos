@@ -1080,25 +1080,6 @@
    "formes": [
     "objet:texte"
    ]
-  },
-  {
-   "scrutin": 6513,
-   "tension": "SO",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "commission des affaires étrangères",
-   "sujet": "Supprimer la résolution de soutien à la Géorgie (amendement de suppression)",
-   "supprimer": true,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne",
-   "objet": "amendement",
-   "role": "reserve",
-   "rang": 2,
-   "formes": [
-    "objet:amendement",
-    "Supprimer",
-    "ligne fixe de suppression"
-   ]
   }
  ]
 }

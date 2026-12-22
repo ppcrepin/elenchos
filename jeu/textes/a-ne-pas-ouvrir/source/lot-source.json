@@ -475,7 +475,7 @@
    "rang": 1,
    "titre": "Lutter contre les fraudes sociales et fiscales",
    "lignes": [
-    "Les administrations pourraient croiser davantage leurs fichiers pour repérer les fraudes.",
+    "Un faux arrêt de travail ferait suspendre les indemnités journalières au moins six mois.",
     "Les sanctions contre les fraudeurs les plus organisés seraient renforcées.",
     "Le texte porte sur les fraudes aux aides sociales, aux cotisations et à l'impôt."
    ],
@@ -576,7 +576,9 @@
     "r3": "Raison courte ; l'annotation dira si elle se lit bien du côté « contre ».",
     "r4": "Remplace Sandrine Runel, dont la raison redisait le désaccord de la ligne 3 ; Emmanuel Maurel (paragraphe 4054439), attendue (solidarité). « ceux qui peuvent le plus frauder » : selon lui, la fraude des employeurs aux cotisations (paragraphe suivant, 4054446).",
     "Ligne 3": "Réécrite (vérification de fidélité du 20 décembre 2026) : savoir si le texte vise vraiment la fraude fiscale est l'objet même du désaccord ; la ligne neutre dit seulement ce qu'il couvre.",
-    "Vote": "Première lecture à l'Assemblée après le Sénat, puis commission mixte paritaire : le 7 avril 2026, le Sénat devait encore voter."
+    "Vote": "Première lecture à l'Assemblée après le Sénat, puis commission mixte paritaire : le 7 avril 2026, le Sénat devait encore voter.",
+    "Ligne 1": "Réécrite le 22 décembre 2026 (dix-huitième agent Contenu). Ancienne ligne : « Les administrations pourraient croiser davantage leurs fichiers pour repérer les fraudes. » Les deux annotateurs de la reprise du 22 décembre 2026 (verifications/reprise-modele-22-decembre/annotation/comparaison.txt) ont lu le texte « sécurité ou liberté » et citent tous deux le croisement des fichiers ; les quatre raisons ont été lues sans écart, en « solidarité ou responsabilité ». Règle des passes précédentes (cas T19) : la clé reste, le résumé est réécrit pour porter l'axe, puis une nouvelle lecture à l'aveugle tranche ; si elle ne lit pas « solidarité ou responsabilité », T04 sort. Nouvelle ligne : article 17 quater A du texte adopté n° 263 du 7 avril 2026 (open data PRJLANR5L17BTA0263), article L. 114-17-3 du code de la sécurité sociale : « La constatation de l'usage d'un faux certificat médical ou de la falsification d'un arrêt de travail entraîne de plein droit, pour l'assuré, la suspension du versement des indemnités journalières pour une durée qui ne peut être inférieure à six mois ». À vérifier : fidélité (verifications/reprise-modele-22-decembre/fidelite/a-verifier.md) et annotation (verifications/reprise-modele-22-decembre/annotation-2/). Jour 1 : la relecture doit être rendue avant l'import.",
+    "Tension (reprise)": "Reprise du 22 décembre 2026 : texte lu « sécurité ou liberté » par les deux annotateurs (l'un dit « solidarité ou responsabilité » tout aussi défendable, sens inversé) ; raisons lues sans écart. Clé gardée, ligne 1 réécrite (note « Ligne 1 »)."
    }
   },
   {
@@ -926,7 +928,8 @@
     "r2": "Remplace Thomas Cazenave (inattendue pratique) : Annotation à l'aveugle, reprise-1 (verifications/reprise-1/annotation/ecarts.txt) n'a pas retrouvé le côté de r4, inattendue ; aucune autre inattendue « contre » ne passe dans ce débat (les autres arguments pratiques portent aussi sur l'interdiction du territoire) : A.7, point 10, puis point 6, aucune inattendue de chaque côté. Richard Ramos (Les Démocrates, a voté pour), paragraphe 3872793 : attendue (ouverture). Extrait arrêté avant la suite du propos, qui vise un groupe.",
     "r4": "Remplace Sylvie Josserand (côté non retrouvé, Annotation à l'aveugle, reprise-1 (verifications/reprise-1/annotation/ecarts.txt)). Marine Le Pen (Rassemblement National, a voté contre), paragraphe 3871198 : attendue (indépendance : la volonté nationale sur qui s'installe dans le pays). Le mot « squattent » de l'extrait n'est pas repris dans la raison.",
     "Vote": "Adopté 209 pour, 169 contre ; l'auteure retire le texte le jour même ; rien n'est allé au Sénat : étape aucune (arbitrage de l'équipe, point c).",
-    "Ligne 2": "Réécrite (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md)) : l'article unique punit de 3 750 euros d'amende ; l'interdiction du territoire est une peine complémentaire que l'étranger « encourt » (texte n° 1839)."
+    "Ligne 2": "Réécrite (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md)) : l'article unique punit de 3 750 euros d'amende ; l'interdiction du territoire est une peine complémentaire que l'étranger « encourt » (texte n° 1839).",
+    "Tension (reprise)": "Reprise du 22 décembre 2026 : un annotateur lit « sécurité ou liberté », l'autre « indépendance ou ouverture » (la clé) ; même sens ; raisons sans écart. Règle des passes précédentes (cas T13) : clé gardée, texte marqué fragile, troisième lecture du texte seul (verifications/reprise-modele-22-decembre/annotation-2/). Si elle lit encore « sécurité ou liberté », T07 sort ou est réécrite."
    }
   },
   {
@@ -1213,24 +1216,24 @@
     {
      "id": "r2",
      "cote": "pour",
-     "pole": 1,
-     "texte": "Après quinze ans de prison, on prolongerait l'enfermement sans procès ni débat contradictoire.",
+     "pole": "aucun",
+     "texte": "Si l'on en arrive là, c'est que la prison n'a pas fait son travail.",
      "depute": {
-      "nom": "Élisa Martin",
+      "nom": "Léa Balage El Mariky",
       "feminin": true,
-      "groupe": "La France insoumise - Nouveau Front Populaire",
-      "elision": "d'"
+      "groupe": "Écologiste et Social",
+      "elision": "de"
      },
      "source": {
       "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N205",
       "date": "2026-04-15",
-      "extrait": "Mais nous, sommes-nous capables de créer les conditions de la réinsertion, après quinze ans de prison ? C'est long, quinze ans ; c'est beaucoup de jours, beaucoup de mois ! Que se passe-t-il donc pendant tout ce temps-là, pour qu'à la fin de l'histoire, la seule réponse soit la poursuite de l'enfermement hors de tout jugement en cour d'assises, donc sans débat contradictoire ?"
+      "extrait": "Si la rétention de sûreté s'avère nécessaire, cela veut dire que le système carcéral est devenu tellement inefficace qu'il faudrait prolonger l'exécution des peines !"
      }
     },
     {
      "id": "r3",
      "cote": "contre",
-     "pole": 0,
+     "pole": "aucun",
      "texte": "Le procureur national antiterroriste demande lui-même cette mesure.",
      "depute": {
       "nom": "Michaël Taverne",
@@ -1267,12 +1270,12 @@
     "Objet": "Amendement n° 44 d'Andy Kerbrat et amendements identiques de suppression de l'article 2 de la proposition de loi « renforcer la sécurité, la rétention administrative et la prévention des risques d'attentat » (Charles Rodwell), première lecture. Présentation B.",
     "Dépôt": "Amendement n° 44 (texte 2468) déposé le 9 avril 2026 (vérification de fidélité du 20 décembre 2026) ; groupe inchangé.",
     "Ligne 2": "Corrigée (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md)) : l'article 2 exige une peine « d'une durée égale ou supérieure à quinze ans » (texte n° 2468) ; trouble grave de la personnalité et adhésion persistante à une idéologie incitant au terrorisme confirmés.",
-    "r3": "Retouchée (vérification de fidélité du 20 décembre 2026) : l'extrait parle du seul procureur du parquet national antiterroriste.",
+    "r3": "Retouchée (vérification de fidélité du 20 décembre 2026) : l'extrait parle du seul procureur du parquet national antiterroriste. Pôle « aucun » depuis le 22 décembre 2026 : les deux annotateurs de la reprise du 22 décembre 2026 (verifications/reprise-modele-22-decembre/annotation/comparaison.txt) la lisent ainsi (argument d'autorité ; l'un dit « sécurité » possible). Lecture de l'annotateur retenue.",
     "r4": "Pôle 0, lu ainsi par l'annotation (attendue). Charles Rodwell parle comme rapporteur (paragraphe 4064919) ; il est l'auteur de la proposition de loi, pas de l'amendement servi.",
-    "r2": "Remplace Léa Balage El Mariky (inattendue pratique) : l'annotation à l'aveugle a lu r4 comme « sécurité » (attendue), le côté « contre » n'a donc plus d'inattendue (A.7, point 6) ; il n'a que deux groupes. Élisa Martin, paragraphe 4064901 ; attendue (liberté).",
-    "r2 extrait": "Allongé (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md)) : « après quinze ans de prison » est dans l'extrait.",
+    "r2": "Inattendue pratique, rétablie le 22 décembre 2026 (dix-huitième agent Contenu) : r3 étant lue « aucun », le côté « contre » a une inattendue ; le côté « pour » en reprend une (A.7, point 6). C'est la raison d'origine, retirée le 20 décembre quand r4 avait été lue « sécurité » : Léa Balage El Mariky (Écologiste et Social, vote « pour » vérifié par programme), paragraphe 4064896 ; vérifiée au rapport de fidélité du 20 décembre 2026 (aucune remarque). Remplace Élisa Martin (attendue « liberté », note « Ancienne r2 »).",
     "Place": "Passe du jour 8 au jour 7 le 21 décembre 2026, par échange avec T10 : la première semaine compte trois rejets sur sept au lieu de deux (D-028 se compte sur 28 jours ; c'est la première impression du lancement). Table recalculée : elle tient.",
-    "Suite": "Amendement n° 44 d'Andy Kerbrat et amendements identiques de suppression de l'article 2 rejetés le 15 avril 2026 (scrutin 6201, 48 pour, 67 contre), en première lecture ; article 2 adopté ; proposition de loi adoptée le 5 mai 2026 (scrutin 6318 ; T.A. n° 278) ; Sénat le 20 mai 2026 (T.A. n° 116) ; accord en commission mixte paritaire, texte n° 2877 du 4 juin 2026, dont l'article 2 garde la rétention de sûreté terroriste (nouvel article 706-25-23 du code de procédure pénale) ; Sénat le 15 juin (T.A. n° 136) ; Assemblée le 16 juin (T.A. n° 315, texte définitif, scrutin 7405 : 345 pour, 177 contre) ; deux saisines du Conseil constitutionnel le 23 juin 2026 ; décision n° 2026-906 DC du 23 juillet 2026, portée « Conforme avec réserve » par l'Assemblée ; loi n° 2026-667 du 27 juillet 2026, Journal officiel du 28 juillet. Dans le texte définitif n° 315 (relu le 22 décembre 2026 sur sa page open data, comparé par programme au texte n° 2877), les articles sont renumérotés : la mesure est à l'article 3, dans les termes de la commission mixte paritaire à la ponctuation près et à un membre de phrase déplacé (les « six semaines » d'observation) ; la peine « égale ou supérieure à quinze ans », le trouble grave de la personnalité et l'adhésion persistante à une idéologie de la ligne 2 y sont. Le rejet de la suppression tient : l'article est devenu loi (D-073 point 7 : rien à renverser). Non vérifié (site du Conseil constitutionnel refusé par le réseau de cette session et de la vérification de fidélité) : le texte de la décision. La seule réserve que les pages de l'Assemblée situent vise l'article 1er de la loi (l'examen par un psychiatre), pas l'article 3 ; le libellé « Conforme avec réserve » exclut une censure si l'Assemblée a suivi son usage (rapport de fidélité n° 10, point 19) ; une réserve sur l'article 3 ne renverserait pas le vote, une censure le renverserait (à relire avant le jour 7 : chercher « 706-25-23 » dans la décision, en même temps que « L. 228-2 » pour T35). Les trois lignes sont au conditionnel (« pourrait », « faudrait », « supprimerait ») : elles décrivent ce qui était voté, aucune ne dit au présent l'état du droit (leçon du rapport n° 10, relue pour le jour 7). Étape « aucune », suite « null » (C9). Note ajoutée le 22 décembre 2026 par le douzième agent Contenu (constat du rapport n° 10, point 20 : T11 n'avait pas de note « Suite » alors que sa loi est promulguée)."
+    "Suite": "Amendement n° 44 d'Andy Kerbrat et amendements identiques de suppression de l'article 2 rejetés le 15 avril 2026 (scrutin 6201, 48 pour, 67 contre), en première lecture ; article 2 adopté ; proposition de loi adoptée le 5 mai 2026 (scrutin 6318 ; T.A. n° 278) ; Sénat le 20 mai 2026 (T.A. n° 116) ; accord en commission mixte paritaire, texte n° 2877 du 4 juin 2026, dont l'article 2 garde la rétention de sûreté terroriste (nouvel article 706-25-23 du code de procédure pénale) ; Sénat le 15 juin (T.A. n° 136) ; Assemblée le 16 juin (T.A. n° 315, texte définitif, scrutin 7405 : 345 pour, 177 contre) ; deux saisines du Conseil constitutionnel le 23 juin 2026 ; décision n° 2026-906 DC du 23 juillet 2026, portée « Conforme avec réserve » par l'Assemblée ; loi n° 2026-667 du 27 juillet 2026, Journal officiel du 28 juillet. Dans le texte définitif n° 315 (relu le 22 décembre 2026 sur sa page open data, comparé par programme au texte n° 2877), les articles sont renumérotés : la mesure est à l'article 3, dans les termes de la commission mixte paritaire à la ponctuation près et à un membre de phrase déplacé (les « six semaines » d'observation) ; la peine « égale ou supérieure à quinze ans », le trouble grave de la personnalité et l'adhésion persistante à une idéologie de la ligne 2 y sont. Le rejet de la suppression tient : l'article est devenu loi (D-073 point 7 : rien à renverser). Non vérifié (site du Conseil constitutionnel refusé par le réseau de cette session et de la vérification de fidélité) : le texte de la décision. La seule réserve que les pages de l'Assemblée situent vise l'article 1er de la loi (l'examen par un psychiatre), pas l'article 3 ; le libellé « Conforme avec réserve » exclut une censure si l'Assemblée a suivi son usage (rapport de fidélité n° 10, point 19) ; une réserve sur l'article 3 ne renverserait pas le vote, une censure le renverserait (à relire avant le jour 7 : chercher « 706-25-23 » dans la décision, en même temps que « L. 228-2 » pour T35). Les trois lignes sont au conditionnel (« pourrait », « faudrait », « supprimerait ») : elles décrivent ce qui était voté, aucune ne dit au présent l'état du droit (leçon du rapport n° 10, relue pour le jour 7). Étape « aucune », suite « null » (C9). Note ajoutée le 22 décembre 2026 par le douzième agent Contenu (constat du rapport n° 10, point 20 : T11 n'avait pas de note « Suite » alors que sa loi est promulguée).",
+    "Ancienne r2": "Élisa Martin (La France insoumise - Nouveau Front Populaire), paragraphe 4064901 : « Après quinze ans de prison, on prolongerait l'enfermement sans procès ni débat contradictoire. » Attendue « liberté », extrait allongé à la seconde vérification de fidélité. Retirée le 22 décembre 2026 (A.7, point 6)."
    }
   },
   {
@@ -1561,7 +1564,7 @@
     {
      "id": "r2",
      "cote": "pour",
-     "pole": "aucun",
+     "pole": 1,
      "texte": "De nouvelles contraintes fragiliseraient toute la filière du bois.",
      "depute": {
       "nom": "Eric Liégeon",
@@ -1595,18 +1598,18 @@
     {
      "id": "r4",
      "cote": "contre",
-     "pole": "aucun",
-     "texte": "Aujourd'hui, la coupe rase n'a même pas de définition dans la loi.",
+     "pole": 0,
+     "texte": "On a trop longtemps raisonné comme si une forêt détruite se reconstituait à l'identique en replantant.",
      "depute": {
-      "nom": "Sophie Panonacle",
-      "feminin": true,
-      "groupe": "Ensemble pour la République",
+      "nom": "Bérenger Cernon",
+      "feminin": false,
+      "groupe": "La France insoumise - Nouveau Front Populaire",
       "elision": "de"
      },
      "source": {
       "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
       "date": "2026-12-03",
-      "extrait": "Elle est sensible, d’abord parce que, comme l’a souligné l’expertise collective du groupement d’intérêt public (GIP) Ecofor, il n’existe pas de définition juridique de la coupe rase."
+      "extrait": "Nous avons trop longtemps raisonné comme si la forêt pouvait supporter indéfiniment les prélèvements, comme si elle pouvait être détruite puis reconstituée à l'identique par de simples plantations."
      }
     }
    ],
@@ -1614,13 +1617,15 @@
    "_notes": {
     "Objet": "Amendement n° 7 de Josiane Corneloup et amendements identiques de suppression de l'article premier de la proposition de loi « protéger nos forêts en encadrant les coupes rases » (Hendrik Davi), première lecture. Présentation B.",
     "Tension": "Précaution ou innovation : renouveler les essences face aux sécheresses (pôle 1) contre protéger sols et eau (pôle 0). Lecture à confirmer par l'annotation ; repli : tension État/Privé (liberté des propriétaires), à ne pas retenir si l'annotation hésite.",
-    "Groupes": "Deux raisons « pour » de deux groupes : Union des droites pour la République et Droite Républicaine. L'auteure de l'amendement (Droite Républicaine) n'est pas l'oratrice de r2 (Eric Liégeon).",
+    "Groupes": "Deux raisons « pour » de deux groupes : Union des droites pour la République et Droite Républicaine. L'auteure de l'amendement (Droite Républicaine) n'est pas l'oratrice de r2 (Eric Liégeon). Côté « contre » depuis le 22 décembre 2026 : Socialistes et apparentés (r3), La France insoumise - Nouveau Front Populaire (r4, au lieu d'Ensemble pour la République).",
     "Lignes 1 et 2": "À vérifier sur l'article premier (définition et limites). « Eric » sans accent : écriture de l'open data.",
     "Dépôt": "Amendement n° 7 (texte 3533) déposé le 28 novembre 2026 (vérification de fidélité du 20 décembre 2026) ; groupe inchangé. Le lien de la page du scrutin mène à l'amendement n° 7 d'un autre texte de la même séance (texte 3373) : sans effet sur la fiche.",
     "Suite": "Le soir même du vote (séance du 3 décembre 2026, 21h30, compte rendu CRSANR5L17S2027O1N088, paragraphes 4250646 et 4250649), l'auteur a retiré la proposition de loi (article 84, alinéa 2, du règlement) : suite texte_retire (relevé indépendant des votes, confirmé à la source). Le dossier date le retrait du 4 décembre : la séance du 3 s'est prolongée.",
-    "r4": "La raison (« pas de définition dans la loi ») ne répète plus la ligne 2, réécrite à la seconde vérification de fidélité (elle ne dit plus « La loi la définirait »).",
+    "r4": "Attendue « précaution » (22 décembre 2026, dix-huitième agent Contenu) : r2 étant lue attendue, le côté « pour » n'a plus d'inattendue ; le côté « contre » non plus (A.7, point 6, précédent T08 et T20). Bérenger Cernon (La France insoumise - Nouveau Front Populaire), discussion générale, paragraphe 4249951 : « Nous avons trop longtemps raisonné comme si la forêt pouvait supporter indéfiniment les prélèvements, comme si elle pouvait être détruite puis reconstituée à l'identique par de simples plantations. » Vote « contre » la suppression vérifié par programme. Elle répond à r1 (replanter des essences plus résistantes) sans redire r3 (les sols). Nouvelle : fidélité et annotation à faire.",
     "Ligne 2": "Réécrite (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md), amélioration) : article premier du texte n° 3533 (définition à partir de 0,5 hectare, interdictions, autorisations) ; l'écho entre la ligne 2 et r4 disparaît.",
-    "Tension (annotation)": "Deux annotations à l'aveugle, deux lectures, toutes deux hésitantes entre précaution ou innovation et État ou privé : P à la première vague (« innovation colle mal à la suppression d'un encadrement »), EP à la troisième (« très hésitant »). Tension gardée (P), comme le prévoyait la note « Tension » écrite avant : les raisons ont été annotées en P sans écart, et EP demanderait d'autres raisons. Fiche fragile : à remplacer si un texte « précaution » plus net se trouve (point ouvert pour l'orchestrateur, 20 décembre 2026)."
+    "Tension (annotation)": "Deux annotations à l'aveugle, deux lectures, toutes deux hésitantes entre précaution ou innovation et État ou privé : P à la première vague (« innovation colle mal à la suppression d'un encadrement »), EP à la troisième (« très hésitant »). Tension gardée (P), comme le prévoyait la note « Tension » écrite avant : les raisons ont été annotées en P sans écart, et EP demanderait d'autres raisons. Fiche fragile : à remplacer si un texte « précaution » plus net se trouve (point ouvert pour l'orchestrateur, 20 décembre 2026).",
+    "r2": "Pôle 1 (« innovation ») depuis le 22 décembre 2026 : les deux annotateurs de la reprise du 22 décembre 2026 (verifications/reprise-modele-22-decembre/annotation/comparaison.txt) la lisent attendue (l'un dit « aucun » possible, argument économique). Lecture de l'annotateur retenue.",
+    "Ancienne r4": "Sophie Panonacle (Ensemble pour la République), paragraphe 4249913 : « Aujourd'hui, la coupe rase n'a même pas de définition dans la loi. » Inattendue pratique, retirée le 22 décembre 2026 (A.7, point 6)."
    }
   },
   {
@@ -2021,18 +2026,18 @@
     {
      "id": "r2",
      "cote": "pour",
-     "pole": 1,
-     "texte": "Tout le monde est amendable : c'est là-dessus qu'il faut travailler, même si c'est difficile à dire.",
+     "pole": "aucun",
+     "texte": "Cet article ne préviendrait aucune violence et n'empêcherait aucune récidive.",
      "depute": {
-      "nom": "Elsa Faucillon",
+      "nom": "Gabrielle Cathala",
       "feminin": true,
-      "groupe": "Gauche Démocrate et Républicaine",
-      "elision": "d'"
+      "groupe": "La France insoumise - Nouveau Front Populaire",
+      "elision": "de"
      },
      "source": {
       "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N007",
       "date": "2026-10-05",
-      "extrait": "Nous considérons que tout le monde est amendable. C'est là-dessus qu'il faut travailler ; c'est compliqué à faire et difficile à dire, mais c'est la condition pour que nous soyons la société évoluée que nous prétendons être."
+      "extrait": "Cet article est le symbole des articles qui ne servent en rien à lutter contre les violences car ils ne servent ni à les prévenir ni à empêcher la récidive. Ce sont des articles inutiles."
      }
     },
     {
@@ -2055,7 +2060,7 @@
     {
      "id": "r4",
      "cote": "contre",
-     "pole": 0,
+     "pole": "aucun",
      "texte": "Supprimer l'article ferait tomber aussi des mesures consensuelles contre les viols aggravés.",
      "depute": {
       "nom": "David Taupiac",
@@ -2080,9 +2085,10 @@
     "Commission": "Libellé de l'organe, en entier (arbitrage de l'équipe, point d ; relevé des votes) : il dépasse les 80 caractères de C5 (FORMAT.md), à accorder avec Back-end ; la commission n'est pas affichée.",
     "Vote": "Rejeté : étape aucune.",
     "Ligne 2": "Sujet rétabli (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md)) : « Il » ne renvoyait à rien.",
-    "r4": "Pôle 0 (sécurité), lu ainsi par Annotation à l'aveugle, jours 12 et suivants (verifications/jours-12-et-suivants/annotation/ecarts.txt) : la protection contre les viols aggravés devient l'attendue du côté « contre ». Le côté « contre » n'a plus d'inattendue (A.7, point 6).",
-    "r2": "Remplace Gabrielle Cathala (inattendue pratique : l'article ne préviendrait rien), puisque le côté « contre » n'a plus d'inattendue. Elsa Faucillon (Gauche Démocrate et Républicaine, a voté pour), paragraphe 4172623 : attendue (liberté : chacun peut s'amender). Proche de r1 : deux attendues voisines, permises.",
-    "Suite": "Sort relu le 21 décembre 2026 sur la page du dossier (DLR5L17N54776) : l'article 16 est dans le texte adopté par l'Assemblée le 13 octobre 2026 (T.A. n° 356) ; texte au Sénat (n° 45), commission des lois saisie le 13 octobre 2026, rien depuis. « Texte rejeté. » (la suppression) ne trompe pas : la mesure tient. À relire au scellement."
+    "r4": "Pôle « aucun » depuis le 22 décembre 2026 : les deux annotateurs de la reprise du 22 décembre 2026 (verifications/reprise-modele-22-decembre/annotation/comparaison.txt) la lisent ainsi (effet collatéral ; l'un dit « sécurité » possible). Lecture de l'annotateur retenue ; c'était le pôle d'origine de la fiche.",
+    "r2": "Inattendue pratique, rétablie le 22 décembre 2026 (dix-huitième agent Contenu) : r4 étant lue « aucun », le côté « contre » a une inattendue ; le côté « pour » en reprend une (A.7, point 6). C'est la raison d'origine : Gabrielle Cathala, auteure de l'amendement, paragraphe 4172606 ; vérifiée au rapport de fidélité n° 2 (« Les quatre raisons fidèles »). Remplace Elsa Faucillon (note « Ancienne r2 »).",
+    "Suite": "Sort relu le 21 décembre 2026 sur la page du dossier (DLR5L17N54776) : l'article 16 est dans le texte adopté par l'Assemblée le 13 octobre 2026 (T.A. n° 356) ; texte au Sénat (n° 45), commission des lois saisie le 13 octobre 2026, rien depuis. « Texte rejeté. » (la suppression) ne trompe pas : la mesure tient. À relire au scellement.",
+    "Ancienne r2": "Elsa Faucillon (Gauche Démocrate et Républicaine), paragraphe 4172623 : « Tout le monde est amendable : c'est là-dessus qu'il faut travailler, même si c'est difficile à dire. » Attendue « liberté », retirée le 22 décembre 2026 (A.7, point 6)."
    }
   },
   {
@@ -2373,8 +2379,8 @@
     {
      "id": "r2",
      "cote": "pour",
-     "pole": 1,
-     "texte": "Certains médias n'existent encore que parce que leurs actionnaires ont accepté d'y remettre des fonds.",
+     "pole": "aucun",
+     "texte": "Des critères comme le « pouvoir suggestif » d'un média, fixés puis appliqués par l'Arcom : une usine à gaz.",
      "depute": {
       "nom": "Nicolas Tryzna",
       "feminin": false,
@@ -2384,7 +2390,7 @@
      "source": {
       "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
       "date": "2026-02-12",
-      "extrait": "Ce qui compte, ce n'est pas qui possède un média, mais qui y travaille. Les journalistes, les sociétés de rédaction doivent être protégés et disposer de garanties concrètes. Ayez l'honnêteté d'avouer que, si certains médias existent encore, c'est parce que leurs actionnaires ont accepté d'y remettre des fonds : Le Point, par exemple, n'existerait pas sans l'action de François Pinault, ni Le Monde sans Xavier Niel."
+      "extrait": "Vous avez alors cherché une solution hybride qui a accouché d'une usine à gaz. Vous prévoyez des critères d'influence fondés sur le pouvoir suggestif, la pénétration et le degré d'actualité, avec cinq facteurs déterminés par l'Arcom, puis vous renvoyez les décisions à cette même Arcom."
      }
     },
     {
@@ -2407,7 +2413,7 @@
     {
      "id": "r4",
      "cote": "contre",
-     "pole": 0,
+     "pole": "aucun",
      "texte": "Posséder un journal ou une chaîne ne dit plus l'influence : il faut regarder tous les canaux d'un groupe.",
      "depute": {
       "nom": "Nicole Sanquer",
@@ -2432,11 +2438,13 @@
     "r1": "Attendue « privé » : le pluralisme vient des entrepreneurs, pas d'un censeur (Maxime Michelet, discussion générale, sur l'article premier, A.7 point 8).",
     "r3": "Attendue « État » : « La puissance publique doit réagir par des mesures fortes » (Céline Hervieu, discussion générale). Retouchée mot pour mot selon la vérification de fidélité, quatrième passe : le sujet de sa phrase est la loi de quarante ans, la concentration « également » passée par là [4016235].",
     "Groupes": "Union des droites pour la République (r1) et Libertés, Indépendants, Outre-mer et Territoires (r4), sous leur borne (D-044). Horizons & Indépendants perd la raison de Béatrice Piron (elle garde T26 r2).",
-    "r2": "Attendue « privé » (21 décembre 2026, remplace l'inattendue pratique « usine à gaz » du même orateur, A.7 point 6, voir la note « Annotation ») : des médias ne vivent que des fonds remis par leurs actionnaires (Nicolas Tryzna, auteur de l'amendement identique n° 14, discussion générale, paragraphe 4016298 ; il a voté pour la suppression). « Certains médias » rend ses mots (« si certains médias existent encore »), pas « bien des journaux ».",
-    "r4": "Attendue « État » (21 décembre 2026) : Nicole Sanquer remplace Béatrice Piron, comme le recommande la vérification de fidélité, quatrième passe (l'ancienne raison faisait dire « il faut » à une oratrice qui saluait l'idée « pour le diagnostic » puis annonçait que son groupe ne voterait pas le texte). Raison et extrait repris du rapport, mot pour mot [4015643] ; elle a voté contre la suppression (scrutin 5384) ; groupe au jour de la séance vérifié par ajouter.resoudre. Pôle « État », comme l'annotation à l'aveugle (vague 4) a lu l'ancienne raison de même sens.",
+    "r2": "Inattendue pratique, rétablie le 22 décembre 2026 (dix-huitième agent Contenu) : r4 étant lue « aucun », le côté « contre » a une inattendue ; le côté « pour » en reprend une (A.7, point 6). C'est la raison d'origine du même orateur : Nicolas Tryzna, auteur de l'amendement identique n° 14, paragraphe 4016284 ; vérifiée au rapport de fidélité n° 4 (« la raison est fidèle »). Remplace l'attendue « privé » du même orateur (note « Ancienne r2 »).",
+    "r4": "Nicole Sanquer (21 décembre 2026, rapport de fidélité n° 4, mot pour mot [4015643]). Pôle « aucun » depuis le 22 décembre 2026 : les deux annotateurs de la reprise du 22 décembre 2026 (verifications/reprise-modele-22-decembre/annotation/comparaison.txt) la lisent ainsi (justification technique du seuil ; l'un dit « État » possible). Lecture de l'annotateur retenue.",
     "Annotation": "Vague 4 : l'ancienne r4 (inattendue pratique) a été lue « État », côté retrouvé. Lecture de l'annotateur retenue (règle des passes précédentes), puis A.7 point 6 : le côté « contre » n'a plus d'inattendue, donc le côté « pour » non plus ; r2 (inattendue pratique) est remplacée par une attendue « privé » du même orateur. La fiche a quatre attendues. Lignes 1 et 2, r2, r3 et r4 repassent l'annotation (vague 5).",
     "Place": "Entré au lot par allongement le 21 décembre 2026 (septième agent Contenu), jour 17 : s'ouvre le 6 janvier à 18h avec P = 21, le 7 janvier avec P = 22. Avant : jour 2, puis jour 9 (échange avec T12, cinquième agent), puis sorti du lot de lancement le 21 décembre (fidélité de r2 en attente).",
-    "Vérifications": "Toutes passées : fidélité (rapport n° 4 ; r2 au rapport n° 5, OK), annotation à l'aveugle (vague 5, sans écart), relevé indépendant (vague 4), recoupement avec les essais (libre)."
+    "Vérifications": "Toutes passées : fidélité (rapport n° 4 ; r2 au rapport n° 5, OK), annotation à l'aveugle (vague 5, sans écart), relevé indépendant (vague 4), recoupement avec les essais (libre).",
+    "Ancienne r2": "Nicolas Tryzna, paragraphe 4016298 : « Certains médias n'existent encore que parce que leurs actionnaires ont accepté d'y remettre des fonds. » Attendue « privé » (vague 4), retirée le 22 décembre 2026 (A.7, point 6).",
+    "Annotation (reprise)": "Reprise du 22 décembre 2026 : r4 lue « aucun » ; r2 rétablie (note « r2 »). Les deux raisons repassent l'annotation (verifications/reprise-modele-22-decembre/annotation-2/)."
    }
   },
   {
@@ -2493,7 +2501,7 @@
     {
      "id": "r2",
      "cote": "pour",
-     "pole": "aucun",
+     "pole": 0,
      "texte": "Le problème est une administration trop lente : renoncer à vérifier, ce n'est pas la réparer.",
      "depute": {
       "nom": "Hanane Mansouri",
@@ -2527,8 +2535,8 @@
     {
      "id": "r4",
      "cote": "contre",
-     "pole": "aucun",
-     "texte": "Les tribunaux administratifs sont engorgés, les préfectures manquent d'agents, et cela coûte cher.",
+     "pole": 1,
+     "texte": "Ces gens ont droit au séjour : travailleurs, étudiants, conjoints de Français, parents d'enfants français.",
      "depute": {
       "nom": "Colette Capdevielle",
       "feminin": true,
@@ -2538,7 +2546,7 @@
      "source": {
       "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
       "date": "2025-12-11",
-      "extrait": "les tribunaux administratifs font face à une embolie. La situation devient insupportable – les fonctionnaires de préfecture sont en nombre insuffisant, il faut recruter des vacataires, les délais s'allongent – et le coût pour nos finances publiques est énorme."
+      "extrait": "Je rappelle par ailleurs que nous parlons de personnes qui ont droit au séjour : des travailleurs, des parents d'élève, des étudiants, des conjoints de Français ou des parents d'enfant français."
      }
     }
    ],
@@ -2550,9 +2558,9 @@
     "Lignes": "Article 1er du texte de la commission (n° 2199, lu sur la page de l'Assemblée le 21 décembre 2026) : nouvel article L. 411-3-1 du code de l'entrée et du séjour des étrangers : « La carte de séjour pluriannuelle mentionnée au 4° de l'article L. 411-1 et les cartes de résident mentionnées aux 5° et 6° du même article L. 411-1 sont renouvelées automatiquement par l'autorité administrative. » Ligne 1 : le droit actuel, tel que Caroline Yadan le résume (le demandeur montre qu'il remplit toujours les conditions et prouve sa résidence, paragraphe 3970388). L'article 2 (nouveau), non visé par l'amendement, prévoit la consultation de la commission du titre de séjour quand la préfecture s'apprête à refuser le renouvellement : non dit.",
     "Titre": "Convention 13 : « Supprimer » + la mesure ; 60 caractères.",
     "r1": "Jonathan Gery présente l'amendement identique n° 4 : « l'aspiration des Français » rendue par « le pays ». Attendue « indépendance » (maîtrise de l'immigration).",
-    "r2": "Inattendue pratique, remplacée le 21 décembre 2026 (sixième agent Contenu ; A.7 point 10 : côté de l'ancienne r2, Caroline Yadan, non retrouvé à l'annotation n° 5, lue « contre » : « simplifier et numériser la procédure » se lisait comme un appui à la réforme). Autre inattendue du côté « pour » : Hanane Mansouri (UDR, sous sa borne de C22 ; Ensemble pour la République, au-dessus de la sienne, sort de la fiche), discussion générale [3969974], vote « pour » vérifié par programme : le problème est la machine administrative, que le texte contourne au lieu de la réparer (l'efficacité, pas la valeur). Extrait pris hors de ses propos chargés (« subversion migratoire », autre paragraphe, écarté). Élision « d' » devant un h muet (C16, à confirmer). À vérifier : fidélité et annotation (vague 6). Retouchée le 21 décembre 2026 (septième agent Contenu), texte repris mot pour mot de la vérification de fidélité, cinquième passe, option (a) recommandée : l'ancienne raison (« ce texte ne la répare pas, il la contourne ») coupait la pointe de l'extrait (« comme si renoncer à vérifier équivalait à simplifier ») et faisait de l'administration l'objet de « contourne » (c'est le problème). Même extrait. À repasser à l'annotation (vague 7, reprise) : si le pôle est lu « indépendance », prendre l'option (b) du rapport (« Le problème est une administration trop lente : ce texte ne le règle pas, il le contourne. »).",
+    "r2": "Hanane Mansouri (UDR), discussion générale [3969974]. Pôle 0 (« indépendance ») depuis le 22 décembre 2026 : les deux annotateurs de la reprise du 22 décembre 2026 (verifications/reprise-modele-22-decembre/annotation/comparaison.txt) la lisent attendue (maintenir le contrôle ; l'un dit « aucun » possible). Lecture de l'annotateur retenue.",
     "r3": "Stéphane Lenormand, discussion générale (l'article 1er est tout le dispositif du texte) : « criminaliser » rendu par « traiter en suspects ». Attendue « ouverture ». Retouchée le 21 décembre 2026 (septième agent Contenu), texte repris mot pour mot de la vérification de fidélité, cinquième passe : l'ancienne raison (« Ceux qui respectent les lois font tourner nos entreprises et nos hôpitaux ») affirmait ce que l'orateur suppose (« arrêtons de criminaliser ceux qui respectent les lois et font tourner… »). Même extrait.",
-    "r4": "Colette Capdevielle, rapporteure, répond aux amendements de suppression (elle a voté contre). Inattendue pratique (l'engorgement et le coût).",
+    "r4": "Attendue « ouverture » (22 décembre 2026, dix-huitième agent Contenu) : r2 étant lue attendue, le côté « pour » n'a plus d'inattendue ; le côté « contre » non plus (A.7, point 6, précédent T08 et T20). Même oratrice et même paragraphe que l'ancienne r4 (Colette Capdevielle, rapporteure, paragraphe 3970712, vote « contre » la suppression vérifié par programme) : « Je rappelle par ailleurs que nous parlons de personnes qui ont droit au séjour : des travailleurs, des parents d'élève, des étudiants, des conjoints de Français ou des parents d'enfant français. » Groupes inchangés (C22). Nouvelle : fidélité et annotation à faire.",
     "Raisons": "Une inattendue de chaque côté (A.7, point 6) : r2 et r4, toutes deux pratiques. Écartés : Hanane Mansouri pour son paragraphe [3970696] (« subversion migratoire », mot chargé), Jordan Guitton (même raison que r1, même groupe), Nicolas Tryzna (Droite Républicaine, au-dessus de sa borne ; porte déjà T24 r2), Caroline Yadan (côté non retrouvé, vague 5), les échanges vifs de la fin du débat.",
     "Groupes": "RN, UDR, LIOT, SOC (21 décembre 2026, soir : UDR remplace Ensemble pour la République, au-dessus de sa borne).",
     "Vote": "Amendement rejeté, 30 pour, 102 contre : étape aucune (C9). La proposition de loi a été adoptée par l'Assemblée le 11 décembre 2025 (T.A. n° 197) avec son article 1er ; rien ne renverse le rejet de la suppression (D-073 point 7).",
@@ -2560,7 +2568,8 @@
     "Dépôt": "Amendement n° 1 (texte 2199) déposé le 3 décembre 2025 (open data des amendements) ; Éric Pauget, Droite Républicaine (PO845425) au dépôt.",
     "Fidélité (rapport n° 5)": "Toute la fiche vérifiée le 21 décembre 2026 : à corriger, retouches légères de r2 et r3 (faites, textes du rapport) et de la note « Choix » (faite) ; le reste confirmé (titre, trois lignes, auteur et dépôt, vote, commission, sort au Sénat : rien depuis le 12 décembre 2025). Élision « d' » devant « Hanane » (C16) : non tranchée par le rapport, à confirmer par UX.",
     "Place": "Entrée au lot par allongement le 22 décembre 2026 (huitième agent Contenu), jour 18 : s'ouvre le 7 janvier à 18h avec P = 21, le 8 janvier avec P = 22. Avant : jour 18 du lot de lancement proposé, sorti le 21 décembre (vérifications en attente), puis en attente (source/en-attente/).",
-    "Vérifications": "Toutes passées : fidélité (rapport n° 5 : retouches de r2 et r3 faites ; rapport n° 6 : OK, r2, r3, note « Choix », sort au Sénat relu le 22 décembre 2026, rien depuis le 12 décembre 2025), annotation à l'aveugle (vague 6, et reprise de la vague 7 sur r2 et r3 : sans écart), relevé indépendant (vagues 5 et 6 ; écart de convention tranché), recoupement avec les essais (libre). À relire avant l'ouverture : le sort au Sénat (note « Suite »)."
+    "Vérifications": "Toutes passées : fidélité (rapport n° 5 : retouches de r2 et r3 faites ; rapport n° 6 : OK, r2, r3, note « Choix », sort au Sénat relu le 22 décembre 2026, rien depuis le 12 décembre 2025), annotation à l'aveugle (vague 6, et reprise de la vague 7 sur r2 et r3 : sans écart), relevé indépendant (vagues 5 et 6 ; écart de convention tranché), recoupement avec les essais (libre). À relire avant l'ouverture : le sort au Sénat (note « Suite »).",
+    "Ancienne r4": "Colette Capdevielle, même paragraphe : « Les tribunaux administratifs sont engorgés, les préfectures manquent d'agents, et cela coûte cher. » Inattendue pratique, retirée le 22 décembre 2026 (A.7, point 6)."
    }
   },
   {
@@ -3070,7 +3079,7 @@
    "lignes": [
     "En 2026, un viol sur mineur ne peut plus être poursuivi après les 48 ans de la victime.",
     "Cette limite disparaîtrait pour ce crime et d'autres crimes graves commis sur des enfants.",
-    "La justice pourrait alors poursuivre l'auteur à tout moment, tant qu'il est en vie."
+    "Depuis 1989, ce délai n'a cessé de s'allonger : 10, 20, puis 30 ans après la majorité."
    ],
    "tension": "T",
    "sens": 1,
@@ -3187,7 +3196,9 @@
     "Écart (vague 9)": "Annotation à l'aveugle de la vague 9 : texte lu sans écart (tradition ou changement, favorable sert le changement) ; r1, r3 et r4 sans écart ; r2 lue « pour » mais valeur 1 (changement) au lieu de « aucune des deux ». Analyse (dixième agent Contenu, 22 décembre 2026) : la clé était juste (A.7 point 6 : une inattendue par côté, r4 l'est du côté « contre ») ; c'est la fiche qui avait tort : une raison sur ce que vivent les victimes, du côté de la réforme, se lit comme un argument pour changer. La nouvelle r2 porte sur la preuve, comme r4, et se lit sans valeur. Le relevé de la vague 9 est sans écart pour 8308 (les écarts d'étape ne visaient que 10277 et 6586) ; le recoupement n° 6 le dit libre.",
     "Fidélité (rapport n° 8)": "Retouches appliquées mot pour mot le 22 décembre 2026 : lignes 1 et 3 (écarts 1 et 2), r1 (écart 3), notes « Suite », « r2 » (reportée sous « Ancienne r2 »), « r4 » et « Objet » (écarts 4 à 7). Point 16 : servir, avec les lignes 1 et 3 retouchées (vote réduit, pas renversé). La nouvelle r2 n'a pas encore été vérifiée : fidélité et annotation à l'aveugle de la vague 10.",
     "Fidélité (rapport n° 9)": "Nouvelle r2 et retouches du rapport n° 8 vérifiées le 22 décembre 2026 : OK, aucune retouche à l'écran ; notes « r4 », « Suite », « Âge » mises à jour le même jour (onzième agent Contenu). Remplacement de la ligne 1 tenu prêt, à n'appliquer que si la loi est promulguée avant le 1er janvier 2027 (note « Suite »).",
-    "Vérifications": "Toutes passées, relues dans les fichiers de vérification le 22 décembre 2026 : fidélité (rapport n° 8 : retouches ; rapport n° 9 : OK, nouvelle r2 fidèle, retouches mot pour mot), annotation à l'aveugle (vague 9 : un écart, r2 remplacée ; reprise, verifications/vague-9/annotation-reprise/ : 3 éléments, 0 écart), relevé indépendant (vague 9 : sans écart pour 8308), recoupement avec les essais (vague 9 : libre). Dossier relu à l'entrée (page du dossier, 22 décembre 2026) : dernière étape, le Sénat le 17 décembre 2026 (T.A. n° 53) ; ni promulgation ni décision du Conseil constitutionnel ; ligne 1 inchangée. Clé C16 (r4, « de Yannick Monnet », y consonne) dans confirmations.json. Reste : relire le dossier avant le jour 23 (note « Suite »)."
+    "Vérifications": "Toutes passées, relues dans les fichiers de vérification le 22 décembre 2026 : fidélité (rapport n° 8 : retouches ; rapport n° 9 : OK, nouvelle r2 fidèle, retouches mot pour mot), annotation à l'aveugle (vague 9 : un écart, r2 remplacée ; reprise, verifications/vague-9/annotation-reprise/ : 3 éléments, 0 écart), relevé indépendant (vague 9 : sans écart pour 8308), recoupement avec les essais (vague 9 : libre). Dossier relu à l'entrée (page du dossier, 22 décembre 2026) : dernière étape, le Sénat le 17 décembre 2026 (T.A. n° 53) ; ni promulgation ni décision du Conseil constitutionnel ; ligne 1 inchangée. Clé C16 (r4, « de Yannick Monnet », y consonne) dans confirmations.json. Reste : relire le dossier avant le jour 23 (note « Suite »).",
+    "Ligne 3 (reprise)": "Réécrite le 22 décembre 2026 (dix-huitième agent Contenu). Ancienne ligne : « La justice pourrait alors poursuivre l'auteur à tout moment, tant qu'il est en vie. » Les deux annotateurs de la reprise du 22 décembre 2026 (verifications/reprise-modele-22-decembre/annotation/comparaison.txt) ont lu le texte « sécurité ou liberté » (tous deux disent « tradition ou changement » possible) ; les quatre raisons ont été lues sans écart. Règle des passes précédentes (cas T19) : clé gardée, résumé réécrit pour porter l'axe (l'histoire d'une règle qui change), nouvelle lecture à l'aveugle ; si elle ne lit pas « tradition ou changement », T30 sort. Source : Nathalie Colin-Oesterlé, rapporteure, même discussion commune (paragraphe 4161387) : « Depuis 1989, le délai de prescription applicable aux crimes visés à l'article 706-47 du code de procédure pénale lorsqu'ils sont commis sur un mineur n'a cessé d'être allongé : dix ans à compter de la majorité en 1989, vingt ans en 2004 et trente années révolues depuis la loi du 3 août 2018 ». Point à juger à la fidélité : la ligne ne doit pas plaider pour le changement. À vérifier : verifications/reprise-modele-22-decembre/fidelite/a-verifier.md et verifications/reprise-modele-22-decembre/annotation-2/.",
+    "Tension (reprise)": "Reprise du 22 décembre 2026 : texte lu « sécurité ou liberté » par les deux annotateurs ; raisons sans écart. Clé gardée, ligne 3 réécrite (note « Ligne 3 (reprise) »). Si T30 sort, C24 demande un second texte « tradition ou changement » (T15 ou la réserve 7894)."
    }
   },
   {

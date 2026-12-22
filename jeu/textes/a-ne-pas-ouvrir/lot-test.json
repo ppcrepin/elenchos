@@ -438,7 +438,7 @@
       "rang": 1,
       "titre": "Lutter contre les fraudes sociales et fiscales",
       "lignes": [
-        "Les administrations pourraient croiser davantage leurs fichiers pour repérer les fraudes.",
+        "Un faux arrêt de travail ferait suspendre les indemnités journalières au moins six mois.",
         "Les sanctions contre les fraudeurs les plus organisés seraient renforcées.",
         "Le texte porte sur les fraudes aux aides sociales, aux cotisations et à l'impôt."
       ],
@@ -533,7 +533,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "fba8faea785cdc3903e4ad151be9c05b414766918ecc38742cd09dc279268fcf"
+      "empreinte": "a17aa8cc0bf0c8e27f4aba05f5a4e42abc19bce9697b3a68b3b6c072f9e46903"
     },
     {
       "id": "T12",
@@ -1113,24 +1113,24 @@
         {
           "id": "r2",
           "cote": "pour",
-          "pole": 1,
-          "texte": "Après quinze ans de prison, on prolongerait l'enfermement sans procès ni débat contradictoire.",
+          "pole": "aucun",
+          "texte": "Si l'on en arrive là, c'est que la prison n'a pas fait son travail.",
           "depute": {
-            "nom": "Élisa Martin",
+            "nom": "Léa Balage El Mariky",
             "feminin": true,
-            "groupe": "La France insoumise - Nouveau Front Populaire",
-            "elision": "d'"
+            "groupe": "Écologiste et Social",
+            "elision": "de"
           },
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N205",
             "date": "2026-04-15",
-            "extrait": "Mais nous, sommes-nous capables de créer les conditions de la réinsertion, après quinze ans de prison ? C'est long, quinze ans ; c'est beaucoup de jours, beaucoup de mois ! Que se passe-t-il donc pendant tout ce temps-là, pour qu'à la fin de l'histoire, la seule réponse soit la poursuite de l'enfermement hors de tout jugement en cour d'assises, donc sans débat contradictoire ?"
+            "extrait": "Si la rétention de sûreté s'avère nécessaire, cela veut dire que le système carcéral est devenu tellement inefficace qu'il faudrait prolonger l'exécution des peines !"
           }
         },
         {
           "id": "r3",
           "cote": "contre",
-          "pole": 0,
+          "pole": "aucun",
           "texte": "Le procureur national antiterroriste demande lui-même cette mesure.",
           "depute": {
             "nom": "Michaël Taverne",
@@ -1163,7 +1163,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "a6e84c510c9578267c8d7af14383c5f1717361c20e648db6255f793aab2fda1b"
+      "empreinte": "37fe0c91f1f21d99cece51a6af1ad8b7054f5ae8fa7b5bb96510a3b6399cb056"
     },
     {
       "id": "T10",
@@ -1431,7 +1431,7 @@
         {
           "id": "r2",
           "cote": "pour",
-          "pole": "aucun",
+          "pole": 1,
           "texte": "De nouvelles contraintes fragiliseraient toute la filière du bois.",
           "depute": {
             "nom": "Eric Liégeon",
@@ -1465,23 +1465,23 @@
         {
           "id": "r4",
           "cote": "contre",
-          "pole": "aucun",
-          "texte": "Aujourd'hui, la coupe rase n'a même pas de définition dans la loi.",
+          "pole": 0,
+          "texte": "On a trop longtemps raisonné comme si une forêt détruite se reconstituait à l'identique en replantant.",
           "depute": {
-            "nom": "Sophie Panonacle",
-            "feminin": true,
-            "groupe": "Ensemble pour la République",
+            "nom": "Bérenger Cernon",
+            "feminin": false,
+            "groupe": "La France insoumise - Nouveau Front Populaire",
             "elision": "de"
           },
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N087",
             "date": "2026-12-03",
-            "extrait": "Elle est sensible, d'abord parce que, comme l'a souligné l'expertise collective du groupement d'intérêt public (GIP) Ecofor, il n'existe pas de définition juridique de la coupe rase."
+            "extrait": "Nous avons trop longtemps raisonné comme si la forêt pouvait supporter indéfiniment les prélèvements, comme si elle pouvait être détruite puis reconstituée à l'identique par de simples plantations."
           }
         }
       ],
       "erratum": null,
-      "empreinte": "a9dce7058e908f268aa47816440f5e145547b564d458744890020cf88d56ef14"
+      "empreinte": "69fbe9869647f2425ac55509bd3f0253e8341e1a0ddca633c963dddbe1e32850"
     },
     {
       "id": "T16",
@@ -1855,18 +1855,18 @@
         {
           "id": "r2",
           "cote": "pour",
-          "pole": 1,
-          "texte": "Tout le monde est amendable : c'est là-dessus qu'il faut travailler, même si c'est difficile à dire.",
+          "pole": "aucun",
+          "texte": "Cet article ne préviendrait aucune violence et n'empêcherait aucune récidive.",
           "depute": {
-            "nom": "Elsa Faucillon",
+            "nom": "Gabrielle Cathala",
             "feminin": true,
-            "groupe": "Gauche Démocrate et Républicaine",
-            "elision": "d'"
+            "groupe": "La France insoumise - Nouveau Front Populaire",
+            "elision": "de"
           },
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2027O1N007",
             "date": "2026-10-05",
-            "extrait": "Nous considérons que tout le monde est amendable. C'est là-dessus qu'il faut travailler ; c'est compliqué à faire et difficile à dire, mais c'est la condition pour que nous soyons la société évoluée que nous prétendons être."
+            "extrait": "Cet article est le symbole des articles qui ne servent en rien à lutter contre les violences car ils ne servent ni à les prévenir ni à empêcher la récidive. Ce sont des articles inutiles."
           }
         },
         {
@@ -1889,7 +1889,7 @@
         {
           "id": "r4",
           "cote": "contre",
-          "pole": 0,
+          "pole": "aucun",
           "texte": "Supprimer l'article ferait tomber aussi des mesures consensuelles contre les viols aggravés.",
           "depute": {
             "nom": "David Taupiac",
@@ -1905,7 +1905,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "0fb33364eef5f8c15e3c39a64fef278827fbcd25514adda8958ac6b1be2927fb"
+      "empreinte": "d2d19480dd80d650c2357c8097a1f1c1fbd9218a59b008be8165ea3df81afb2b"
     },
     {
       "id": "T26",
@@ -2173,8 +2173,8 @@
         {
           "id": "r2",
           "cote": "pour",
-          "pole": 1,
-          "texte": "Certains médias n'existent encore que parce que leurs actionnaires ont accepté d'y remettre des fonds.",
+          "pole": "aucun",
+          "texte": "Des critères comme le « pouvoir suggestif » d'un média, fixés puis appliqués par l'Arcom : une usine à gaz.",
           "depute": {
             "nom": "Nicolas Tryzna",
             "feminin": false,
@@ -2184,7 +2184,7 @@
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
             "date": "2026-02-12",
-            "extrait": "Ce qui compte, ce n'est pas qui possède un média, mais qui y travaille. Les journalistes, les sociétés de rédaction doivent être protégés et disposer de garanties concrètes. Ayez l'honnêteté d'avouer que, si certains médias existent encore, c'est parce que leurs actionnaires ont accepté d'y remettre des fonds : Le Point, par exemple, n'existerait pas sans l'action de François Pinault, ni Le Monde sans Xavier Niel."
+            "extrait": "Vous avez alors cherché une solution hybride qui a accouché d'une usine à gaz. Vous prévoyez des critères d'influence fondés sur le pouvoir suggestif, la pénétration et le degré d'actualité, avec cinq facteurs déterminés par l'Arcom, puis vous renvoyez les décisions à cette même Arcom."
           }
         },
         {
@@ -2207,7 +2207,7 @@
         {
           "id": "r4",
           "cote": "contre",
-          "pole": 0,
+          "pole": "aucun",
           "texte": "Posséder un journal ou une chaîne ne dit plus l'influence : il faut regarder tous les canaux d'un groupe.",
           "depute": {
             "nom": "Nicole Sanquer",
@@ -2223,7 +2223,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "2d6799a29b4b5f19e2041b5401d32bb91fd1f58e85c27176d5ec842de065666b"
+      "empreinte": "f6e23a0011da46dcd373491195f47293c65911cf6ad1b67582210e1037d275c1"
     },
     {
       "id": "T27",
@@ -2279,7 +2279,7 @@
         {
           "id": "r2",
           "cote": "pour",
-          "pole": "aucun",
+          "pole": 0,
           "texte": "Le problème est une administration trop lente : renoncer à vérifier, ce n'est pas la réparer.",
           "depute": {
             "nom": "Hanane Mansouri",
@@ -2313,8 +2313,8 @@
         {
           "id": "r4",
           "cote": "contre",
-          "pole": "aucun",
-          "texte": "Les tribunaux administratifs sont engorgés, les préfectures manquent d'agents, et cela coûte cher.",
+          "pole": 1,
+          "texte": "Ces gens ont droit au séjour : travailleurs, étudiants, conjoints de Français, parents d'enfants français.",
           "depute": {
             "nom": "Colette Capdevielle",
             "feminin": true,
@@ -2324,12 +2324,12 @@
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
             "date": "2025-12-11",
-            "extrait": "les tribunaux administratifs font face à une embolie. La situation devient insupportable – les fonctionnaires de préfecture sont en nombre insuffisant, il faut recruter des vacataires, les délais s'allongent – et le coût pour nos finances publiques est énorme."
+            "extrait": "Je rappelle par ailleurs que nous parlons de personnes qui ont droit au séjour : des travailleurs, des parents d'élève, des étudiants, des conjoints de Français ou des parents d'enfant français."
           }
         }
       ],
       "erratum": null,
-      "empreinte": "f06fff59399eed80e6b54ce7890c86513c3e0a0e72fe846861c1525c1910a4e6"
+      "empreinte": "6d8f2177637a708a0651bb49796ab9cf2591bc250e9dbed3fac61acfb1847008"
     },
     {
       "id": "T28",
@@ -2763,7 +2763,7 @@
       "lignes": [
         "En 2026, un viol sur mineur ne peut plus être poursuivi après les 48 ans de la victime.",
         "Cette limite disparaîtrait pour ce crime et d'autres crimes graves commis sur des enfants.",
-        "La justice pourrait alors poursuivre l'auteur à tout moment, tant qu'il est en vie."
+        "Depuis 1989, ce délai n'a cessé de s'allonger : 10, 20, puis 30 ans après la majorité."
       ],
       "tension": "T",
       "sens": 1,
@@ -2859,7 +2859,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "cd213e86d253b28887fb6b66d5dcb3a364c5a96066ab62e930c25c646736f8ac"
+      "empreinte": "2829e352152f80c773f7ec8b2de9ba7ac447f9626172b44ce57f10afc04459ce"
     },
     {
       "id": "T34",
