@@ -18,6 +18,7 @@ Tout agent relit 1 et 2 (et 3 si présent) **avant** de travailler. Toute propos
 - **Toutes les questions au porteur sont des QCM cliquables** (outil `AskUserQuestion`). Option recommandée en premier, marquée « (Recommandé) », avec une ligne de justification. Jamais de question ouverte en texte libre.
 - **Niveau d'exigence extrême, compétence de niveau mondial à tous les niveaux.** Un livrable « sans erreur » ne suffit pas : il doit être ce qu'un expert mondial du domaine signerait. Clarté incluse : un texte exact mais indigeste est un échec.
 - **Français clair et pédagogique**, exemples concrets plutôt que principes abstraits. Le produit parle en « tu » ; les échanges avec le porteur en « vous ».
+- **Un message au porteur se lit sans connaître le projet** (D-082) : pas de codes de décision, de numéros de règle ni de sigles dans le corps du texte, les renvois à la fin ; une idée par phrase ; le plus court possible. Le message part seul ; le QCM suit quand le porteur a dit qu'il a lu.
 - **Dire franchement** quand un niveau n'est pas atteignable sur un point.
 - **Aucun code applicatif** avant l'étape 6 de la méthode (§0) et un accord explicite du porteur. Jusque-là, le dépôt ne contient que de la documentation et l'outillage de travail.
 

@@ -728,6 +728,15 @@ Au titre de D-062 point 5 et de D-075. Sources : `jeu/textes/a-ne-pas-ouvrir/ETA
 
 Présenté au porteur dans le point du 22 décembre (`docs/etape-6/sortie/point-du-matin-22-decembre.md`, question 5). Relu par Cohérence (`docs/etape-6/rapports/point-matin-d081-coherence.md`, compatible avec réserves) et par le Vérificateur (`docs/etape-6/rapports/point-matin-d081-verification.md`, OK avec corrections) ; corrections appliquées.
 
+### D-082 — Mise en ligne de la première version ; des messages en français courant · Décidé (22 décembre 2026)
+
+1. **« Allez-y » écrit du 22 décembre, donné par QCM** (question 1 du point du 22 décembre ; D-075 : la règle des heures et celle du feu vert la veille sont suspendues). `main` (d3215ef) est poussé sur `mise-en-ligne`, qui n'existait pas encore : la branche est créée à ce commit, sans réécriture (D-054). Cet « allez-y » vaut aussi pour la fabrication de l'application pour TestFlight si Apple ouvre l'accès aujourd'hui. L'envoi à l'App Store en demandera un autre ; les textes neufs des jours 21, 23 et 26 partiront dans une version suivante, avec un nouvel « allez-y ».
+2. **Demande du porteur, sur la forme** : il n'a pas répondu aux questions 2 à 5. Il trouve le message « rédigé comme si c'était un robot », demande qu'on lui parle « en français normal », et ne veut pas valider « avant même [d'avoir] le temps de lire ». D'où, pour tout message au porteur :
+   - il se lit sans connaître le projet : pas de codes de décision, de numéros de règle ni de sigles dans le corps du texte ; les renvois, s'il en faut, vont à la fin ;
+   - une idée par phrase, des exemples concrets, le plus court possible ;
+   - le message part seul ; le QCM suit quand le porteur a dit qu'il a lu.
+   Les questions 2 à 5 du point du 22 décembre (dix choix et trois compléments, proches dans TestFlight, connexion par e-mail, la tension manquante) sont réécrites ainsi, relues, puis reposées. D-077, D-079, D-080 et D-081 restent à ratifier ; rien ne part chez Apple sans elles.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
