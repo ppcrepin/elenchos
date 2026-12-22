@@ -1,0 +1,1182 @@
+{
+ "8856": {
+  "id": "T01",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-10-16",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Marianne Maximi",
+   "feminin": true,
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-10-08"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Aurélien Le Coq": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2026-10-16"
+   },
+   "Alexis Corbière": {
+    "groupe": "Écologiste et Social",
+    "cote": "pour",
+    "date": "2026-10-16"
+   },
+   "Daniel Labaronne": {
+    "groupe": "Ensemble pour la République",
+    "cote": "contre",
+    "date": "2026-10-16"
+   },
+   "Jean-Paul Mattei": {
+    "groupe": "Les Démocrates",
+    "cote": "contre",
+    "date": "2026-10-16"
+   }
+  }
+ },
+ "10285": {
+  "id": "T02",
+  "vote": {
+   "objet": "texte",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-12-02",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Constance de Pélichy",
+   "feminin": true,
+   "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+   "depot": "2026-10-13"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Sabine Gervais": {
+    "groupe": "Les Démocrates",
+    "cote": "pour",
+    "date": "2026-12-02"
+   },
+   "Nicole Dubré-Chirat": {
+    "groupe": "Ensemble pour la République",
+    "cote": "pour",
+    "date": "2026-12-02"
+   },
+   "Patrick Hetzel": {
+    "groupe": "Droite Républicaine",
+    "cote": "contre",
+    "date": "2026-12-02"
+   },
+   "Christophe Bentz": {
+    "groupe": "Rassemblement National",
+    "cote": "contre",
+    "date": "2026-12-02"
+   }
+  }
+ },
+ "8611": {
+  "id": "T03",
+  "vote": {
+   "objet": "resolution",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-10-08",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Manon Bouquin",
+   "feminin": true,
+   "groupe": "Rassemblement National",
+   "depot": "2026-09-10"
+  },
+  "commission": null,
+  "orateurs": {
+   "Matthieu Bloch": {
+    "groupe": "Union des droites pour la République",
+    "cote": "pour",
+    "date": "2026-10-08"
+   },
+   "Sylvie Bonnet": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2026-10-08"
+   },
+   "Marietta Karamanli": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2026-10-08"
+   },
+   "Michel Castellani": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2026-10-08"
+   }
+  }
+ },
+ "6023": {
+  "id": "T04",
+  "vote": {
+   "objet": "texte",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-04-07",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "gouvernement",
+   "depot": "2025-10-14"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Nathalie Colin-Oesterlé": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "pour",
+    "date": "2026-04-07"
+   },
+   "Jocelyn Dessigny": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2026-04-07"
+   },
+   "Sophie Taillé-Polian": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2026-04-07"
+   },
+   "Emmanuel Maurel": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "contre",
+    "date": "2026-04-07"
+   }
+  }
+ },
+ "3274": {
+  "id": "T12",
+  "vote": {
+   "objet": "article",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2025-10-30",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Thierry Frappé",
+   "feminin": false,
+   "groupe": "Rassemblement National",
+   "depot": "2025-09-16"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Thierry Frappé": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2025-10-30"
+   },
+   "Olivier Fayssat": {
+    "groupe": "Union des droites pour la République",
+    "cote": "pour",
+    "date": "2025-10-30"
+   },
+   "Nicole Dubré-Chirat": {
+    "groupe": "Ensemble pour la République",
+    "cote": "contre",
+    "date": "2025-10-30"
+   },
+   "Constance de Pélichy": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2025-10-30"
+   }
+  }
+ },
+ "9794": {
+  "id": "T06",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-11-10",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "gouvernement",
+   "depot": "2026-10-03"
+  },
+  "commission": "commission spéciale chargée d'examiner le projet de loi relatif à la résilience des infrastructures critiques et au renforcement de la cybersécurité",
+  "orateurs": {
+   "Vincent Thiébaut": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "pour",
+    "date": "2026-11-10"
+   },
+   "Philippe Latombe": {
+    "groupe": "Les Démocrates",
+    "cote": "pour",
+    "date": "2026-11-10"
+   },
+   "René Pilato": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "contre",
+    "date": "2026-11-10"
+   },
+   "Catherine Hervieu": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2026-11-10"
+   }
+  }
+ },
+ "3261": {
+  "id": "T07",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "aucune",
+   "date": "2025-10-30",
+   "suite": "texte_retire",
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Paul Christophle",
+   "feminin": false,
+   "groupe": "Socialistes et apparentés",
+   "depot": "2025-10-22"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Elsa Faucillon": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2025-10-30"
+   },
+   "Richard Ramos": {
+    "groupe": "Les Démocrates",
+    "cote": "pour",
+    "date": "2025-10-30"
+   },
+   "Jean-Pierre Vigier": {
+    "groupe": "Droite Républicaine",
+    "cote": "contre",
+    "date": "2025-10-30"
+   },
+   "Marine Le Pen": {
+    "groupe": "Rassemblement National",
+    "cote": "contre",
+    "date": "2025-10-30"
+   }
+  }
+ },
+ "7438": {
+  "id": "T08",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-06-22",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Patrick Hetzel",
+   "feminin": false,
+   "groupe": "Droite Républicaine",
+   "depot": "2026-06-11"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Dominique Potier": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "pour",
+    "date": "2026-06-22"
+   },
+   "Lisette Pollet": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2026-06-22"
+   },
+   "Sandrine Rousseau": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2026-06-22"
+   },
+   "Mathilde Feld": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "contre",
+    "date": "2026-06-22"
+   }
+  }
+ },
+ "10102": {
+  "id": "T09",
+  "vote": {
+   "objet": "texte",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-11-24",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "gouvernement",
+   "depot": "2026-06-25"
+  },
+  "commission": "commission des affaires économiques",
+  "orateurs": {
+   "Marie Lebec": {
+    "groupe": "Ensemble pour la République",
+    "cote": "pour",
+    "date": "2026-11-24"
+   },
+   "Emeline Rey-Rinchet": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2026-11-24"
+   },
+   "Stéphane Peu": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "contre",
+    "date": "2026-11-24"
+   },
+   "Boris Tavernier": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2026-11-24"
+   }
+  }
+ },
+ "6201": {
+  "id": "T11",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-04-15",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Andy Kerbrat",
+   "feminin": false,
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-04-09"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Soumya Bourouaha": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2026-04-15"
+   },
+   "Élisa Martin": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2026-04-15"
+   },
+   "Michaël Taverne": {
+    "groupe": "Rassemblement National",
+    "cote": "contre",
+    "date": "2026-04-15"
+   },
+   "Charles Rodwell": {
+    "groupe": "Ensemble pour la République",
+    "cote": "contre",
+    "date": "2026-04-15"
+   }
+  }
+ },
+ "3685": {
+  "id": "T10",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2025-11-12",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Sandrine Runel",
+   "feminin": true,
+   "groupe": "Socialistes et apparentés",
+   "depot": "2025-10-30"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Boris Vallaud": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "pour",
+    "date": "2025-11-12"
+   },
+   "Justine Gruet": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2025-11-12"
+   },
+   "Guillaume Kasbarian": {
+    "groupe": "Ensemble pour la République",
+    "cote": "contre",
+    "date": "2025-11-12"
+   },
+   "Philippe Vigier": {
+    "groupe": "Les Démocrates",
+    "cote": "contre",
+    "date": "2025-11-12"
+   }
+  }
+ },
+ "4789": {
+  "id": "T14",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2025-12-16",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Marie-José Allemand",
+   "feminin": true,
+   "groupe": "Socialistes et apparentés",
+   "depot": "2025-12-11"
+  },
+  "commission": "commission des affaires culturelles et de l'éducation",
+  "orateurs": {
+   "Jean-Victor Castor": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2025-12-16"
+   },
+   "Gabrielle Cathala": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2025-12-16"
+   },
+   "Véronique Riotton": {
+    "groupe": "Ensemble pour la République",
+    "cote": "contre",
+    "date": "2025-12-16"
+   },
+   "Alexis Jolly": {
+    "groupe": "Rassemblement National",
+    "cote": "contre",
+    "date": "2025-12-16"
+   }
+  }
+ },
+ "10316": {
+  "id": "T13",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-12-03",
+   "suite": "texte_retire",
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Josiane Corneloup",
+   "feminin": true,
+   "groupe": "Droite Républicaine",
+   "depot": "2026-11-28"
+  },
+  "commission": "commission du développement durable et de l'aménagement du territoire",
+  "orateurs": {
+   "Olivier Fayssat": {
+    "groupe": "Union des droites pour la République",
+    "cote": "pour",
+    "date": "2026-12-03"
+   },
+   "Eric Liégeon": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2026-12-03"
+   },
+   "Chantal Jourdan": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2026-12-03"
+   },
+   "Sophie Panonacle": {
+    "groupe": "Ensemble pour la République",
+    "cote": "contre",
+    "date": "2026-12-03"
+   }
+  }
+ },
+ "5830": {
+  "id": "T16",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-03-26",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Erwan Balanant",
+   "feminin": false,
+   "groupe": "Les Démocrates",
+   "depot": "2025-03-03"
+  },
+  "commission": "commission des affaires culturelles et de l'éducation",
+  "orateurs": {
+   "Erwan Balanant": {
+    "groupe": "Les Démocrates",
+    "cote": "pour",
+    "date": "2026-03-26"
+   },
+   "Philippe Ballard": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2026-03-26"
+   },
+   "Anne Stambach-Terrenoir": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "contre",
+    "date": "2026-03-26"
+   },
+   "Sophie Taillé-Polian": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2026-03-26"
+   }
+  }
+ },
+ "8797": {
+  "id": "T17",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-10-15",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Éric Coquerel",
+   "feminin": false,
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-10-09"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Tristan Lahais": {
+    "groupe": "Écologiste et Social",
+    "cote": "pour",
+    "date": "2026-10-15"
+   },
+   "Shéhérazade Bentorki": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2026-10-15"
+   },
+   "Jean-René Cazeneuve": {
+    "groupe": "Ensemble pour la République",
+    "cote": "contre",
+    "date": "2026-10-15"
+   },
+   "Philippe Juvin": {
+    "groupe": "Droite Républicaine",
+    "cote": "contre",
+    "date": "2026-10-15"
+   }
+  }
+ },
+ "8610": {
+  "id": "T18",
+  "vote": {
+   "objet": "resolution",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-10-08",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Alexandre Loubet",
+   "feminin": false,
+   "groupe": "Rassemblement National",
+   "depot": "2026-09-07"
+  },
+  "commission": null,
+  "orateurs": {
+   "Éric Michoux": {
+    "groupe": "Union des droites pour la République",
+    "cote": "pour",
+    "date": "2026-10-08"
+   },
+   "Alexandre Loubet": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2026-10-08"
+   },
+   "Constance de Pélichy": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2026-10-08"
+   },
+   "Thomas Lam": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "contre",
+    "date": "2026-10-08"
+   }
+  }
+ },
+ "8517": {
+  "id": "T20",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-10-05",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Gabrielle Cathala",
+   "feminin": true,
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-09-28"
+  },
+  "commission": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
+  "orateurs": {
+   "Pouria Amirshahi": {
+    "groupe": "Écologiste et Social",
+    "cote": "pour",
+    "date": "2026-10-05"
+   },
+   "Elsa Faucillon": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2026-10-05"
+   },
+   "Colette Capdevielle": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2026-10-05"
+   },
+   "David Taupiac": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2026-10-05"
+   }
+  }
+ },
+ "8641": {
+  "id": "T26",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-10-09",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Thomas Ménagé",
+   "feminin": false,
+   "groupe": "Rassemblement National",
+   "depot": "2026-09-28"
+  },
+  "commission": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
+  "orateurs": {
+   "Sylvie Bonnet": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2026-10-09"
+   },
+   "Béatrice Piron": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "pour",
+    "date": "2026-10-09"
+   },
+   "Sarah Legrain": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "contre",
+    "date": "2026-10-09"
+   },
+   "Fatiha Keloua Hachi": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2026-10-09"
+   }
+  }
+ },
+ "8750": {
+  "id": "T05",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-10-15",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Gabriel Attal",
+   "feminin": false,
+   "groupe": "Ensemble pour la République",
+   "depot": "2026-10-10"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Olivia Grégoire": {
+    "groupe": "Ensemble pour la République",
+    "cote": "pour",
+    "date": "2026-10-15"
+   },
+   "Philippe Juvin": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2026-10-15"
+   },
+   "Mickaël Bouloux": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2026-10-15"
+   },
+   "Nicolas Bonnet": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2026-10-15"
+   }
+  }
+ },
+ "5384": {
+  "id": "T24",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-02-12",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Philippe Ballard",
+   "feminin": false,
+   "groupe": "Rassemblement National",
+   "depot": "2026-02-06"
+  },
+  "commission": "commission des affaires culturelles et de l'éducation",
+  "orateurs": {
+   "Maxime Michelet": {
+    "groupe": "Union des droites pour la République",
+    "cote": "pour",
+    "date": "2026-02-12"
+   },
+   "Nicolas Tryzna": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2026-02-12"
+   },
+   "Céline Hervieu": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2026-02-12"
+   },
+   "Nicole Sanquer": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2026-02-12"
+   }
+  }
+ },
+ "4746": {
+  "id": "T27",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2025-12-11",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Éric Pauget",
+   "feminin": false,
+   "groupe": "Droite Républicaine",
+   "depot": "2025-12-03"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Jonathan Gery": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2025-12-11"
+   },
+   "Hanane Mansouri": {
+    "groupe": "Union des droites pour la République",
+    "cote": "pour",
+    "date": "2025-12-11"
+   },
+   "Stéphane Lenormand": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2025-12-11"
+   },
+   "Colette Capdevielle": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2025-12-11"
+   }
+  }
+ },
+ "2257": {
+  "id": "T28",
+  "vote": {
+   "objet": "resolution",
+   "issue": "adopte",
+   "etape": "aucune",
+   "date": "2025-06-05",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Stéphane Peu",
+   "feminin": false,
+   "groupe": "Gauche Démocrate et Républicaine",
+   "depot": "2025-04-29"
+  },
+  "commission": null,
+  "orateurs": {
+   "Stéphane Peu": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2025-06-05"
+   },
+   "Mathilde Panot": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2025-06-05"
+   },
+   "Éric Michoux": {
+    "groupe": "Union des droites pour la République",
+    "cote": "contre",
+    "date": "2025-06-05"
+   },
+   "Marie-Agnès Poussier-Winsback": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "contre",
+    "date": "2025-06-05"
+   }
+  }
+ },
+ "7372": {
+  "id": "T29",
+  "vote": {
+   "objet": "article",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-06-11",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Aurélie Trouvé",
+   "feminin": true,
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2025-10-14"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Nicolas Sansu": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2026-06-11"
+   },
+   "Philippe Brun": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "pour",
+    "date": "2026-06-11"
+   },
+   "Emmanuel Mandon": {
+    "groupe": "Les Démocrates",
+    "cote": "contre",
+    "date": "2026-06-11"
+   },
+   "Matthieu Bloch": {
+    "groupe": "Union des droites pour la République",
+    "cote": "contre",
+    "date": "2026-06-11"
+   }
+  }
+ },
+ "6900": {
+  "id": "T25",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-05-26",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Karine Lebon",
+   "feminin": true,
+   "groupe": "Gauche Démocrate et Républicaine",
+   "depot": "2026-05-21"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Hadrien Clouet": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2026-05-26"
+   },
+   "Yannick Monnet": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2026-05-26"
+   },
+   "Nathalie Colin-Oesterlé": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "contre",
+    "date": "2026-05-26"
+   },
+   "Stéphane Viry": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2026-05-26"
+   }
+  }
+ },
+ "6615": {
+  "id": "T33",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-05-13",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Jean-François Coulomme",
+   "feminin": false,
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-05-07"
+  },
+  "commission": "commission du développement durable et de l'aménagement du territoire",
+  "orateurs": {
+   "Sylvie Ferrer": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2026-05-13"
+   },
+   "Marie Pochon": {
+    "groupe": "Écologiste et Social",
+    "cote": "pour",
+    "date": "2026-05-13"
+   },
+   "Alexis Jolly": {
+    "groupe": "Rassemblement National",
+    "cote": "contre",
+    "date": "2026-05-13"
+   },
+   "Jean-Pierre Vigier": {
+    "groupe": "Droite Républicaine",
+    "cote": "contre",
+    "date": "2026-05-13"
+   }
+  }
+ },
+ "8308": {
+  "id": "T30",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-07-16",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Arnaud Bonnet",
+   "feminin": false,
+   "groupe": "Écologiste et Social",
+   "depot": "2026-07-09"
+  },
+  "commission": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
+  "orateurs": {
+   "Arnaud Bonnet": {
+    "groupe": "Écologiste et Social",
+    "cote": "pour",
+    "date": "2026-07-16"
+   },
+   "Sabine Gervais": {
+    "groupe": "Les Démocrates",
+    "cote": "pour",
+    "date": "2026-07-16"
+   },
+   "Sophie Blanc": {
+    "groupe": "Rassemblement National",
+    "cote": "contre",
+    "date": "2026-07-16"
+   },
+   "Yannick Monnet": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "contre",
+    "date": "2026-07-16"
+   }
+  }
+ },
+ "10090": {
+  "id": "T34",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-11-20",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Boris Tavernier",
+   "feminin": false,
+   "groupe": "Écologiste et Social",
+   "depot": "2026-11-12"
+  },
+  "commission": "commission des affaires économiques",
+  "orateurs": {
+   "Iñaki Echaniz": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "pour",
+    "date": "2026-11-20"
+   },
+   "Shéhérazade Bentorki": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2026-11-20"
+   },
+   "Annaïg Le Meur": {
+    "groupe": "Ensemble pour la République",
+    "cote": "contre",
+    "date": "2026-11-20"
+   },
+   "Valérie Létard": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2026-11-20"
+   }
+  }
+ },
+ "6229": {
+  "id": "T35",
+  "vote": {
+   "objet": "article",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-04-15",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Charles Rodwell",
+   "feminin": false,
+   "groupe": "Ensemble pour la République",
+   "depot": "2025-12-02"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Charles Rodwell": {
+    "groupe": "Ensemble pour la République",
+    "cote": "pour",
+    "date": "2026-04-15"
+   },
+   "Michaël Taverne": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2026-04-15"
+   },
+   "Léa Balage El Mariky": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2026-04-15"
+   },
+   "Sacha Houlié": {
+    "groupe": "Socialistes et apparentés",
+    "cote": "contre",
+    "date": "2026-04-15"
+   }
+  }
+ },
+ "3264": {
+  "id": "T36",
+  "vote": {
+   "objet": "article",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2025-10-30",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Hélène Laporte",
+   "feminin": true,
+   "groupe": "Rassemblement National",
+   "depot": "2025-09-16"
+  },
+  "commission": "commission des affaires économiques",
+  "orateurs": {
+   "Hélène Laporte": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2025-10-30"
+   },
+   "Pierre-Henri Carbonnel": {
+    "groupe": "Union des droites pour la République",
+    "cote": "pour",
+    "date": "2025-10-30"
+   },
+   "Éric Martineau": {
+    "groupe": "Les Démocrates",
+    "cote": "contre",
+    "date": "2025-10-30"
+   },
+   "Constance de Pélichy": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2025-10-30"
+   }
+  }
+ }
+}

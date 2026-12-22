@@ -1,0 +1,290 @@
+{
+ "8856": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-10-16",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Marianne Maximi",
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-10-08"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Alexis Corbière": {
+    "vote": "pour",
+    "groupe": "Écologiste et Social"
+   },
+   "Aurélien Le Coq": {
+    "vote": "pour",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Daniel Labaronne": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   },
+   "Jean-Paul Mattei": {
+    "vote": "contre",
+    "groupe": "Les Démocrates"
+   }
+  }
+ },
+ "10285": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-12-02",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Constance de Pélichy",
+   "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+   "depot": "2026-10-13"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Christophe Bentz": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   },
+   "Nicole Dubré-Chirat": {
+    "vote": "pour",
+    "groupe": "Ensemble pour la République"
+   },
+   "Patrick Hetzel": {
+    "vote": "contre",
+    "groupe": "Droite Républicaine"
+   },
+   "Sabine Gervais": {
+    "vote": "pour",
+    "groupe": "Les Démocrates"
+   }
+  }
+ },
+ "8611": {
+  "objet": "resolution",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-10-08",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Manon Bouquin",
+   "groupe": "Rassemblement National",
+   "depot": "2026-09-10"
+  },
+  "commission": null,
+  "orateurs": {
+   "Marietta Karamanli": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Matthieu Bloch": {
+    "vote": "pour",
+    "groupe": "Union des droites pour la République"
+   },
+   "Michel Castellani": {
+    "vote": "contre",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   },
+   "Sylvie Bonnet": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   }
+  }
+ },
+ "6023": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-04-07",
+  "suite": null,
+  "auteur": {
+   "type": "gouvernement",
+   "nom": "Sébastien Lecornu",
+   "groupe": null,
+   "depot": "2025-10-14"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Emmanuel Maurel": {
+    "vote": "contre",
+    "groupe": "Gauche Démocrate et Républicaine"
+   },
+   "Jocelyn Dessigny": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   },
+   "Nathalie Colin-Oesterlé": {
+    "vote": "pour",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Sophie Taillé-Polian": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   }
+  }
+ },
+ "3274": {
+  "objet": "article",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2025-10-30",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Thierry Frappé",
+   "groupe": "Rassemblement National",
+   "depot": "2025-09-16"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Constance de Pélichy": {
+    "vote": "contre",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   },
+   "Nicole Dubré-Chirat": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   },
+   "Olivier Fayssat": {
+    "vote": "pour",
+    "groupe": "Union des droites pour la République"
+   },
+   "Thierry Frappé": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   }
+  }
+ },
+ "9794": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-11-10",
+  "suite": null,
+  "auteur": {
+   "type": "gouvernement",
+   "nom": "Gouvernement",
+   "groupe": null,
+   "depot": "2026-10-03"
+  },
+  "commission": "commission spéciale chargée d'examiner le projet de loi relatif à la résilience des infrastructures critiques et au renforcement de la cybersécurité",
+  "orateurs": {
+   "Catherine Hervieu": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   },
+   "Philippe Latombe": {
+    "vote": "pour",
+    "groupe": "Les Démocrates"
+   },
+   "René Pilato": {
+    "vote": "contre",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Vincent Thiébaut": {
+    "vote": "pour",
+    "groupe": "Horizons & Indépendants"
+   }
+  }
+ },
+ "3261": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "aucune",
+  "date": "2025-10-30",
+  "suite": "texte_retire",
+  "auteur": {
+   "type": "depute",
+   "nom": "Paul Christophle",
+   "groupe": "Socialistes et apparentés",
+   "depot": "2025-10-22"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Elsa Faucillon": {
+    "vote": "pour",
+    "groupe": "Gauche Démocrate et Républicaine"
+   },
+   "Jean-Pierre Vigier": {
+    "vote": "contre",
+    "groupe": "Droite Républicaine"
+   },
+   "Marine Le Pen": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   },
+   "Richard Ramos": {
+    "vote": "pour",
+    "groupe": "Les Démocrates"
+   }
+  }
+ },
+ "7438": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-06-22",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Patrick Hetzel",
+   "groupe": "Droite Républicaine",
+   "depot": "2026-06-11"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Dominique Potier": {
+    "vote": "pour",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Lisette Pollet": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   },
+   "Mathilde Feld": {
+    "vote": "contre",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Sandrine Rousseau": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   }
+  }
+ },
+ "10102": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-11-24",
+  "suite": null,
+  "auteur": {
+   "type": "gouvernement",
+   "nom": "Sébastien Lecornu",
+   "groupe": null,
+   "depot": "2026-06-25"
+  },
+  "commission": "commission des affaires économiques",
+  "orateurs": {
+   "Boris Tavernier": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   },
+   "Emeline Rey-Rinchet": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   },
+   "Marie Lebec": {
+    "vote": "pour",
+    "groupe": "Ensemble pour la République"
+   },
+   "Stéphane Peu": {
+    "vote": "contre",
+    "groupe": "Gauche Démocrate et Républicaine"
+   }
+  }
+ }
+}

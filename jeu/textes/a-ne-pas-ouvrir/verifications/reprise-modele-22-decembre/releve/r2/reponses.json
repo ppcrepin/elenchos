@@ -1,0 +1,322 @@
+{
+  "6201": {
+    "objet": "amendement",
+    "issue": "rejete",
+    "etape": "aucune",
+    "date": "2026-04-15",
+    "suite": null,
+    "auteur": {
+      "type": "depute",
+      "nom": "Andy Kerbrat",
+      "groupe": "La France insoumise - Nouveau Front Populaire",
+      "depot": "2026-04-09"
+    },
+    "commission": "commission des lois",
+    "orateurs": {
+      "Charles Rodwell": {
+        "vote": "contre",
+        "groupe": "Ensemble pour la République"
+      },
+      "Michaël Taverne": {
+        "vote": "contre",
+        "groupe": "Rassemblement National"
+      },
+      "Soumya Bourouaha": {
+        "vote": "pour",
+        "groupe": "Gauche Démocrate et Républicaine"
+      },
+      "Élisa Martin": {
+        "vote": "pour",
+        "groupe": "La France insoumise - Nouveau Front Populaire"
+      }
+    }
+  },
+  "3685": {
+    "objet": "amendement",
+    "issue": "adopte",
+    "etape": "navette",
+    "date": "2025-11-12",
+    "suite": null,
+    "auteur": {
+      "type": "depute",
+      "nom": "Sandrine Runel",
+      "groupe": "Socialistes et apparentés",
+      "depot": "2025-10-30"
+    },
+    "commission": "commission des affaires sociales",
+    "orateurs": {
+      "Boris Vallaud": {
+        "vote": "pour",
+        "groupe": "Socialistes et apparentés"
+      },
+      "Guillaume Kasbarian": {
+        "vote": "contre",
+        "groupe": "Ensemble pour la République"
+      },
+      "Justine Gruet": {
+        "vote": "pour",
+        "groupe": "Droite Républicaine"
+      },
+      "Philippe Vigier": {
+        "vote": "contre",
+        "groupe": "Les Démocrates"
+      }
+    }
+  },
+  "4789": {
+    "objet": "amendement",
+    "issue": "rejete",
+    "etape": "aucune",
+    "date": "2025-12-16",
+    "suite": null,
+    "auteur": {
+      "type": "depute",
+      "nom": "Marie-José Allemand",
+      "groupe": "Socialistes et apparentés",
+      "depot": "2025-12-11"
+    },
+    "commission": "commission des affaires culturelles et de l'éducation",
+    "orateurs": {
+      "Alexis Jolly": {
+        "vote": "contre",
+        "groupe": "Rassemblement National"
+      },
+      "Gabrielle Cathala": {
+        "vote": "pour",
+        "groupe": "La France insoumise - Nouveau Front Populaire"
+      },
+      "Jean-Victor Castor": {
+        "vote": "pour",
+        "groupe": "Gauche Démocrate et Républicaine"
+      },
+      "Véronique Riotton": {
+        "vote": "contre",
+        "groupe": "Ensemble pour la République"
+      }
+    }
+  },
+  "10316": {
+    "objet": "amendement",
+    "issue": "rejete",
+    "etape": "aucune",
+    "date": "2026-12-03",
+    "suite": "texte_retire",
+    "auteur": {
+      "type": "depute",
+      "nom": "Josiane Corneloup",
+      "groupe": "Droite Républicaine",
+      "depot": "2026-11-28"
+    },
+    "commission": "commission du développement durable et de l'aménagement du territoire",
+    "orateurs": {
+      "Chantal Jourdan": {
+        "vote": "contre",
+        "groupe": "Socialistes et apparentés"
+      },
+      "Eric Liégeon": {
+        "vote": "pour",
+        "groupe": "Droite Républicaine"
+      },
+      "Olivier Fayssat": {
+        "vote": "pour",
+        "groupe": "Union des droites pour la République"
+      },
+      "Sophie Panonacle": {
+        "vote": "contre",
+        "groupe": "Ensemble pour la République"
+      }
+    }
+  },
+  "5830": {
+    "objet": "amendement",
+    "issue": "adopte",
+    "etape": "navette",
+    "date": "2026-03-26",
+    "suite": null,
+    "auteur": {
+      "type": "depute",
+      "nom": "Erwan Balanant",
+      "groupe": "Les Démocrates",
+      "depot": "2025-03-03"
+    },
+    "commission": "commission des affaires culturelles et de l'éducation",
+    "orateurs": {
+      "Anne Stambach-Terrenoir": {
+        "vote": "contre",
+        "groupe": "La France insoumise - Nouveau Front Populaire"
+      },
+      "Erwan Balanant": {
+        "vote": "pour",
+        "groupe": "Les Démocrates"
+      },
+      "Philippe Ballard": {
+        "vote": "pour",
+        "groupe": "Rassemblement National"
+      },
+      "Sophie Taillé-Polian": {
+        "vote": "contre",
+        "groupe": "Écologiste et Social"
+      }
+    }
+  },
+  "8797": {
+    "objet": "amendement",
+    "issue": "rejete",
+    "etape": "aucune",
+    "date": "2026-10-15",
+    "suite": null,
+    "auteur": {
+      "type": "depute",
+      "nom": "Éric Coquerel",
+      "groupe": "La France insoumise - Nouveau Front Populaire",
+      "depot": "2026-10-09"
+    },
+    "commission": "commission des finances",
+    "orateurs": {
+      "Jean-René Cazeneuve": {
+        "vote": "contre",
+        "groupe": "Ensemble pour la République"
+      },
+      "Philippe Juvin": {
+        "vote": "contre",
+        "groupe": "Droite Républicaine"
+      },
+      "Shéhérazade Bentorki": {
+        "vote": "pour",
+        "groupe": "La France insoumise - Nouveau Front Populaire"
+      },
+      "Tristan Lahais": {
+        "vote": "pour",
+        "groupe": "Écologiste et Social"
+      }
+    }
+  },
+  "8610": {
+    "objet": "resolution",
+    "issue": "rejete",
+    "etape": "aucune",
+    "date": "2026-10-08",
+    "suite": null,
+    "auteur": {
+      "type": "depute",
+      "nom": "Alexandre Loubet",
+      "groupe": "Rassemblement National",
+      "depot": "2026-09-07"
+    },
+    "commission": null,
+    "orateurs": {
+      "Alexandre Loubet": {
+        "vote": "pour",
+        "groupe": "Rassemblement National"
+      },
+      "Constance de Pélichy": {
+        "vote": "contre",
+        "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+      },
+      "Thomas Lam": {
+        "vote": "contre",
+        "groupe": "Horizons & Indépendants"
+      },
+      "Éric Michoux": {
+        "vote": "pour",
+        "groupe": "Union des droites pour la République"
+      }
+    }
+  },
+  "8517": {
+    "objet": "amendement",
+    "issue": "rejete",
+    "etape": "aucune",
+    "date": "2026-10-05",
+    "suite": null,
+    "auteur": {
+      "type": "depute",
+      "nom": "Gabrielle Cathala",
+      "groupe": "La France insoumise - Nouveau Front Populaire",
+      "depot": "2026-09-28"
+    },
+    "commission": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
+    "orateurs": {
+      "Colette Capdevielle": {
+        "vote": "contre",
+        "groupe": "Socialistes et apparentés"
+      },
+      "David Taupiac": {
+        "vote": "contre",
+        "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+      },
+      "Elsa Faucillon": {
+        "vote": "pour",
+        "groupe": "Gauche Démocrate et Républicaine"
+      },
+      "Pouria Amirshahi": {
+        "vote": "pour",
+        "groupe": "Écologiste et Social"
+      }
+    }
+  },
+  "8641": {
+    "objet": "amendement",
+    "issue": "adopte",
+    "etape": "navette",
+    "date": "2026-10-09",
+    "suite": null,
+    "auteur": {
+      "type": "depute",
+      "nom": "Thomas Ménagé",
+      "groupe": "Rassemblement National",
+      "depot": "2026-09-28"
+    },
+    "commission": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
+    "orateurs": {
+      "Béatrice Piron": {
+        "vote": "pour",
+        "groupe": "Horizons & Indépendants"
+      },
+      "Fatiha Keloua Hachi": {
+        "vote": "contre",
+        "groupe": "Socialistes et apparentés"
+      },
+      "Sarah Legrain": {
+        "vote": "contre",
+        "groupe": "La France insoumise - Nouveau Front Populaire"
+      },
+      "Sylvie Bonnet": {
+        "vote": "pour",
+        "groupe": "Droite Républicaine"
+      }
+    }
+  },
+  "8750": {
+    "objet": "amendement",
+    "issue": "rejete",
+    "etape": "aucune",
+    "date": "2026-10-15",
+    "suite": null,
+    "auteur": {
+      "type": "depute",
+      "nom": "Gabriel Attal",
+      "groupe": "Ensemble pour la République",
+      "depot": "2026-10-10"
+    },
+    "commission": "commission des finances",
+    "orateurs": {
+      "Mickaël Bouloux": {
+        "vote": "contre",
+        "groupe": "Socialistes et apparentés"
+      },
+      "Nicolas Bonnet": {
+        "vote": "contre",
+        "groupe": "Écologiste et Social"
+      },
+      "Olivia Grégoire": {
+        "vote": "pour",
+        "groupe": "Ensemble pour la République"
+      },
+      "Philippe Juvin": {
+        "vote": "pour",
+        "groupe": "Droite Républicaine"
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+29 éléments comparés ; 2 écarts
+- scrutin 2257 : groupe de Éric Michoux UDR au lieu de Union des droites pour la République
+- scrutin 3264 (T36) : suite texte_tombe au lieu de None

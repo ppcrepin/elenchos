@@ -1,0 +1,322 @@
+{
+ "5384": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-02-12",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Philippe Ballard",
+   "groupe": "Rassemblement National",
+   "depot": "2026-02-06"
+  },
+  "commission": "commission des affaires culturelles et de l'éducation",
+  "orateurs": {
+   "Céline Hervieu": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Maxime Michelet": {
+    "vote": "pour",
+    "groupe": "Union des droites pour la République"
+   },
+   "Nicolas Tryzna": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   },
+   "Nicole Sanquer": {
+    "vote": "contre",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   }
+  }
+ },
+ "4746": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2025-12-11",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Éric Pauget",
+   "groupe": "Droite Républicaine",
+   "depot": "2025-12-03"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Colette Capdevielle": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Hanane Mansouri": {
+    "vote": "pour",
+    "groupe": "Union des droites pour la République"
+   },
+   "Jonathan Gery": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   },
+   "Stéphane Lenormand": {
+    "vote": "contre",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   }
+  }
+ },
+ "2257": {
+  "objet": "resolution",
+  "issue": "adopte",
+  "etape": "aucune",
+  "date": "2025-06-05",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Stéphane Peu",
+   "groupe": "Gauche Démocrate et Républicaine",
+   "depot": "2025-04-29"
+  },
+  "commission": null,
+  "orateurs": {
+   "Marie-Agnès Poussier-Winsback": {
+    "vote": "contre",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Mathilde Panot": {
+    "vote": "pour",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Stéphane Peu": {
+    "vote": "pour",
+    "groupe": "Gauche Démocrate et Républicaine"
+   },
+   "Éric Michoux": {
+    "vote": "contre",
+    "groupe": "UDR"
+   }
+  }
+ },
+ "7372": {
+  "objet": "article",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-06-11",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Aurélie Trouvé",
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2025-10-14"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Emmanuel Mandon": {
+    "vote": "contre",
+    "groupe": "Les Démocrates"
+   },
+   "Matthieu Bloch": {
+    "vote": "contre",
+    "groupe": "Union des droites pour la République"
+   },
+   "Nicolas Sansu": {
+    "vote": "pour",
+    "groupe": "Gauche Démocrate et Républicaine"
+   },
+   "Philippe Brun": {
+    "vote": "pour",
+    "groupe": "Socialistes et apparentés"
+   }
+  }
+ },
+ "6900": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-05-26",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Karine Lebon",
+   "groupe": "Gauche Démocrate et Républicaine",
+   "depot": "2026-05-21"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Hadrien Clouet": {
+    "vote": "pour",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Nathalie Colin-Oesterlé": {
+    "vote": "contre",
+    "groupe": "Horizons & Indépendants"
+   },
+   "Stéphane Viry": {
+    "vote": "contre",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   },
+   "Yannick Monnet": {
+    "vote": "pour",
+    "groupe": "Gauche Démocrate et Républicaine"
+   }
+  }
+ },
+ "6615": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-05-13",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Jean-François Coulomme",
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-05-07"
+  },
+  "commission": "commission du développement durable et de l'aménagement du territoire",
+  "orateurs": {
+   "Alexis Jolly": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   },
+   "Jean-Pierre Vigier": {
+    "vote": "contre",
+    "groupe": "Droite Républicaine"
+   },
+   "Marie Pochon": {
+    "vote": "pour",
+    "groupe": "Écologiste et Social"
+   },
+   "Sylvie Ferrer": {
+    "vote": "pour",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   }
+  }
+ },
+ "8308": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-07-16",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Arnaud Bonnet",
+   "groupe": "Écologiste et Social",
+   "depot": "2026-07-09"
+  },
+  "commission": "commission spéciale chargée d’examiner le projet de loi relatif à la protection des enfants",
+  "orateurs": {
+   "Arnaud Bonnet": {
+    "vote": "pour",
+    "groupe": "Écologiste et Social"
+   },
+   "Sabine Gervais": {
+    "vote": "pour",
+    "groupe": "Les Démocrates"
+   },
+   "Sophie Blanc": {
+    "vote": "contre",
+    "groupe": "Rassemblement National"
+   },
+   "Yannick Monnet": {
+    "vote": "contre",
+    "groupe": "Gauche Démocrate et Républicaine"
+   }
+  }
+ },
+ "10090": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-11-20",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Boris Tavernier",
+   "groupe": "Écologiste et Social",
+   "depot": "2026-11-12"
+  },
+  "commission": "commission des affaires économiques",
+  "orateurs": {
+   "Annaïg Le Meur": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   },
+   "Iñaki Echaniz": {
+    "vote": "pour",
+    "groupe": "Socialistes et apparentés"
+   },
+   "Shéhérazade Bentorki": {
+    "vote": "pour",
+    "groupe": "La France insoumise - Nouveau Front Populaire"
+   },
+   "Valérie Létard": {
+    "vote": "contre",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   }
+  }
+ },
+ "6229": {
+  "objet": "article",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-04-15",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Charles Rodwell",
+   "groupe": "Ensemble pour la République",
+   "depot": "2025-12-02"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Charles Rodwell": {
+    "vote": "pour",
+    "groupe": "Ensemble pour la République"
+   },
+   "Léa Balage El Mariky": {
+    "vote": "contre",
+    "groupe": "Écologiste et Social"
+   },
+   "Michaël Taverne": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   },
+   "Sacha Houlié": {
+    "vote": "contre",
+    "groupe": "Socialistes et apparentés"
+   }
+  }
+ },
+ "3264": {
+  "objet": "article",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2025-10-30",
+  "suite": "texte_tombe",
+  "auteur": {
+   "type": "depute",
+   "nom": "Hélène Laporte",
+   "groupe": "Rassemblement National",
+   "depot": "2025-09-16"
+  },
+  "commission": "commission des affaires économiques",
+  "orateurs": {
+   "Constance de Pélichy": {
+    "vote": "contre",
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+   },
+   "Hélène Laporte": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   },
+   "Pierre-Henri Carbonnel": {
+    "vote": "pour",
+    "groupe": "Union des droites pour la République"
+   },
+   "Éric Martineau": {
+    "vote": "contre",
+    "groupe": "Les Démocrates"
+   }
+  }
+ }
+}
