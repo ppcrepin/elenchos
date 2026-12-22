@@ -227,7 +227,7 @@ jobs:
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" -derivedDataPath "$RUNNER_TEMP/derive" \
             DEVELOPMENT_TEAM="$APPLE_ID_EQUIPE" CURRENT_PROJECT_VERSION="$NUMERO" ELENCHOS_SERVEUR="$adresse" ELENCHOS_HOTE="$hote" $signature \
             > "$RUNNER_TEMP/archive.log" 2>&1 || {
-              grep -E "error:|\*\* ARCHIVE FAILED" "$RUNNER_TEMP/archive.log" | head -60
+              grep -a -E "error:|\*\* ARCHIVE FAILED" "$RUNNER_TEMP/archive.log" | perl "$GITHUB_WORKSPACE/jeu/outils/fabrication/masquer.pl" | head -60 || true
               echo "échoué : archive (signature : $SIGNATURE)"
               exit 1
             }
@@ -304,7 +304,7 @@ jobs:
             -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/cles/cle-asc.p8" \
             -authenticationKeyID "$ASC_CLE_ID" -authenticationKeyIssuerID "$ASC_EMETTEUR_ID" \
             > "$RUNNER_TEMP/export.log" 2>&1 || {
-              grep -E "error:|\*\* EXPORT FAILED" "$RUNNER_TEMP/export.log" | head -60
+              grep -a -E "error:|\*\* EXPORT FAILED" "$RUNNER_TEMP/export.log" | perl "$GITHUB_WORKSPACE/jeu/outils/fabrication/masquer.pl" | head -60 || true
               echo "échoué : export"
               exit 1
             }
@@ -371,6 +371,15 @@ jobs:
             verifier "signature de $nom : équipe du compte" "$(codesign -dv "$f" 2>&1 | sed -n 's/^TeamIdentifier=//p')" "$APPLE_ID_EQUIPE"
             verifier "signature de $nom : pas un certificat de développement" "$(printf '%s\n' "$sorte" | grep -ci 'develop')" "0"
             verifier "signature de $nom : chaîne d'Apple" "$(codesign -dvv "$f" 2>&1 | grep -c '^Authority=Apple Root CA')" "1"
+            # En « à voir », sans arrêter : ce qui pourrait expliquer un refus d'Apple que les contrôles ci-dessus ne voient
+            # pas (relecture du Front-end, 22 décembre 2026). Drapeaux de la signature ; marques du certificat d'Apple
+            # (1.2.840.113635.100.6.1.2 développement, 6.1.4 distribution iPhone, 6.1.7 Apple Distribution) : oui ou non.
+            echo "à voir : signature de $nom : drapeaux « $(codesign -dv "$f" 2>&1 | sed -n 's/.*flags=\([^ ]*\).*/\1/p' | head -1 || true) » (attendu : 0x0(none))"
+            marques=""
+            for oid in 6.1.2 6.1.4 6.1.7; do
+              if codesign --verify -R="anchor apple generic and certificate leaf[field.1.2.840.113635.100.$oid] exists" "$f" > /dev/null 2>&1; then marques="$marques $oid oui"; else marques="$marques $oid non"; fi
+            done
+            echo "à voir : signature de $nom : marques du certificat :$marques"
             if codesign --verify -R="anchor apple generic and identifier \"$id\" and certificate leaf[subject.OU] = \"$APPLE_ID_EQUIPE\"" "$f" > /dev/null 2>&1; then
               echo "juste : signature de $nom : exigence d'Apple satisfaite"
             else
@@ -378,6 +387,18 @@ jobs:
             fi
           done
           if codesign --verify --deep "$app" > /dev/null 2>&1; then echo "juste : signatures intactes (codesign --verify)"; else echo "ÉCART : signatures intactes (codesign --verify)"; ecarts=$((ecarts + 1)); fi
+          # En « à voir », sans arrêter (même relecture) : le contrôle strict, les profils embarqués, et tout binaire de
+          # l'application qui ne serait pas signé par l'équipe (chemins internes à l'application seulement).
+          if codesign --verify --deep --strict "$app" > /dev/null 2>&1; then echo "à voir : contrôle strict (codesign --verify --deep --strict) : approuvé"; else echo "à voir : contrôle strict (codesign --verify --deep --strict) : pas approuvé"; fi
+          for p in "$app" "$ext"; do echo "à voir : profil embarqué de $(basename "$p") : $(present "$p/embedded.mobileprovision")"; done
+          binaires=0
+          while IFS= read -r b; do
+            if file -b "$b" 2>/dev/null | grep -q 'Mach-O'; then
+              binaires=$((binaires + 1))
+              if [ "$(codesign -dv "$b" 2>&1 | sed -n 's/^TeamIdentifier=//p' || true)" != "$APPLE_ID_EQUIPE" ]; then echo "à voir : binaire non signé par l'équipe : ${b#"$app"/}"; fi
+            fi
+          done < <(find "$app" -type f)
+          echo "à voir : binaires dans l'application : $binaires"
           verifier "adresse du serveur dans la règle de chargement" "$(grep -cF "connect-src $adresse;" "$app/public/index.html")" "1"
           verifier "adresse du serveur lue par l'interface" "$(grep -cF "content=\"$adresse\"" "$app/public/index.html")" "1"
           verifier "plus de marque d'adresse" "$(grep -cF "__ELENCHOS_SERVEUR__" "$app/public/index.html")" "0"
@@ -401,10 +422,9 @@ jobs:
           # Le refus d'Apple, lisible mais sans aucun nom (le dépôt est public, et le certificat porte le nom du titulaire).
           # Le nom et l'identifiant de l'équipe sont lus dans la signature de l'application vérifiée plus haut (la première
           # ligne « Authority= », quelle que soit la sorte du certificat), puis masqués par le runner (« add-mask ») et par
-          # le filtre : le nom tel quel, chacun de ses mots quelle que soit l'écriture des lettres accentuées, toute
-          # adresse, tout identifiant de dix signes ; les lignes qui nomment une personne ou une équipe, et celles qui
-          # recopient un certificat (longues suites base64 ou hexadécimales), sont retirées. Si le nom n'a pas pu être lu,
-          # seules les lignes d'erreur courtes d'avant sont affichées, filtrées elles aussi. Les variables ne vont qu'à perl.
+          # le filtre jeu/outils/fabrication/masquer.pl (ce qu'il fait est écrit en tête ; essai : essai-masquer.sh). Si le
+          # nom n'a pas pu être lu, seules les lignes d'erreur courtes d'avant sont affichées, filtrées elles aussi. Les
+          # variables ne vont qu'au filtre, pas à xcodebuild ni à altool.
           autorite=$(codesign -dvv "$RUNNER_TEMP/ipa/Payload/App.app" 2>&1 | sed -n 's/^Authority=[^:]*: //p' | head -1 || true)
           MASQUE_NOM="${autorite% (*}"
           MASQUE_EQUIPE=$(printf '%s' "$autorite" | sed -n 's/.*(\([A-Z0-9]*\))$/\1/p')
@@ -414,33 +434,12 @@ jobs:
             detail=non
             echo "à voir : le nom du certificat n'a pas pu être lu ; le détail du refus n'est pas affiché (journal public)."
           fi
-          masquer() {
-            MASQUE_NOM="$MASQUE_NOM" MASQUE_EQUIPE="$MASQUE_EQUIPE" perl -ne '
-              next if /common ?name|subject|team ?name|teamname|provider ?name|full ?name|user ?name|first ?name|last ?name|display ?name|given ?name|family ?name|\bCN=|\bOU=/i;
-              next if /[A-Za-z0-9+\/=]{100,}/;
-              s/[\w.%+-]+@[\w.-]+\.\w+/<adresse masquée>/g;
-              my $nom = $ENV{MASQUE_NOM} // ""; my $equipe = $ENV{MASQUE_EQUIPE} // "";
-              for my $m (grep { length > 2 } ($nom, $equipe)) { s/\Q$m\E/<masqué>/gi }
-              if (length $nom > 2) {
-                my $tout = join ".{0,12}?", map { quotemeta } grep { length } split /[^A-Za-z0-9]+/, $nom;
-                s/$tout/<masqué>/gi if length($tout) > 2;
-                for my $mot (split /[\s\-]+/, $nom) {
-                  my @bouts = grep { length } split /[^A-Za-z0-9]+/, $mot;
-                  my $lettres = join "", @bouts;
-                  next if length($lettres) < 4;
-                  my $r = join ".{0,12}?", map { quotemeta } @bouts;
-                  s/$r/<masqué>/gi;
-                }
-              }
-              s/((?:Apple|iPhone|Mac) (?:Distribution|Development|Developer)[^:\n]*): [^,)"\n]*/$1: <nom masqué>/g;
-              s/\b[A-Z0-9]{10}\b/<identifiant masqué>/g;
-              chomp; print substr($_, 0, 1200), "\n";'
-          }
+          masquer() { MASQUE_NOM="$MASQUE_NOM" MASQUE_EQUIPE="$MASQUE_EQUIPE" perl "$GITHUB_WORKSPACE/jeu/outils/fabrication/masquer.pl"; }
           refus() {
             if [ "$detail" = oui ]; then
-              grep -iE "error|invalid|signature|itms|fail|reason|description|suggestion" "$1" 2>/dev/null | masquer | tail -60 || true
+              grep -a -iE "error|invalid|signature|itms|fail|reason|description|suggestion" "$1" 2>/dev/null | masquer | tail -60 || true
             else
-              grep -E "error:|\*\* EXPORT FAILED" "$1" 2>/dev/null | masquer | tail -60 || true
+              grep -a -E "error:|\*\* EXPORT FAILED" "$1" 2>/dev/null | masquer | tail -60 || true
             fi
           }
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
@@ -449,11 +448,15 @@ jobs:
             -authenticationKeyID "$ASC_CLE_ID" -authenticationKeyIssuerID "$ASC_EMETTEUR_ID" \
             > "$RUNNER_TEMP/envoi.log" 2>&1 || {
               refus "$RUNNER_TEMP/envoi.log"
-              # Le détail du refus est souvent dans le journal de l'export, dont xcodebuild donne le chemin.
-              journaux=$(sed -n 's/.*Created bundle at path "\([^"]*\.xcdistributionlogs\)".*/\1/p' "$RUNNER_TEMP/envoi.log" | tail -1)
-              if [ -n "$journaux" ] && [ -f "$journaux/IDEDistribution.standard.log" ]; then
-                echo "à voir : le journal de l'export, lignes d'erreur :"; refus "$journaux/IDEDistribution.standard.log"
+              # Le détail du refus est souvent dans les journaux de l'export, dont xcodebuild donne le dossier (entre
+              # apostrophes ou guillemets selon les versions) ; à défaut, le plus récent du dossier temporaire.
+              journaux=$(sed -n 's#.*Created bundle at path [^/]*\(/.*\.xcdistributionlogs\).*#\1#p' "$RUNNER_TEMP/envoi.log" | tail -1 || true)
+              if [ -z "$journaux" ] || [ ! -d "$journaux" ]; then
+                journaux=$(ls -dt "$(getconf DARWIN_USER_TEMP_DIR 2>/dev/null || echo /tmp/)"*.xcdistributionlogs 2>/dev/null | head -1 || true)
               fi
+              for j in IDEDistribution.critical.log IDEDistribution.standard.log; do
+                if [ -n "$journaux" ] && [ -f "$journaux/$j" ]; then echo "à voir : $j, lignes d'erreur :"; refus "$journaux/$j"; fi
+              done
               if ! grep -q "Invalid Signature" "$RUNNER_TEMP/envoi.log"; then echo "échoué : envoi"; exit 1; fi
               # Second essai, sans certitude : Apple a refusé la signature du second export. On envoie le fichier vérifié
               # plus haut (contrôles locaux, pas ceux d'Apple), par altool, avec la même clé. Ce qui part est exactement ce

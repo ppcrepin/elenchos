@@ -1,4 +1,4 @@
-<!-- Rapport du Vérificateur (livraison de la version 3, seconde passe), recopié mot pour mot par l'orchestrateur (22 décembre 2026). -->
+<!-- Rapport du Vérificateur (livraison de la version 3, seconde passe). Une seule retouche, de l'orchestrateur : le nom inventé de l'exemple de la correction 2 est remplacé par un autre nom inventé, sans rapport avec le porteur., recopié mot pour mot par l'orchestrateur (22 décembre 2026). -->
 
 # Vidéo, version 3 : la livraison, seconde passe (Vérificateur)
 
@@ -47,7 +47,7 @@ fi
 
 **2. Un nom avec une lettre accentuée échappe aux deux masques.**
 - Les journaux d'Apple (descriptions d'erreurs et de dictionnaires) écrivent souvent « é » sous la forme `\U00e9`. Le masque littéral et `add-mask` ne reconnaissent pas cette forme.
-- Le masque générique s'arrête à la première barre oblique inverse (`[^,)"\\\n]*`) : « Apple Distribution: Jean Cr\U00e9pin » deviendrait « <nom masqué>\U00e9pin ». La fin du nom reste lisible.
+- Le masque générique s'arrête à la première barre oblique inverse (`[^,)"\\\n]*`) : « Apple Distribution: Hélène Dupr\U00e9 » deviendrait « <nom masqué>\U00e9 ». La fin du nom reste lisible.
 - Même défaut si le journal écrit le nom sans accent, ou en lettres décomposées.
 - Deux remplacements. Le masque générique, sans la barre oblique inverse dans la classe :
 ```
