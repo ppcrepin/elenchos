@@ -1,0 +1,114 @@
+{
+ "id": "T04",
+ "role": "jour",
+ "rang": 1,
+ "titre": "Lutter contre les fraudes sociales et fiscales",
+ "lignes": [
+  "Les sommes soustraites par la fraude seraient mieux récupérées.",
+  "Les sanctions contre les fraudeurs les plus organisés seraient renforcées.",
+  "Le texte porte sur les fraudes aux aides sociales, aux cotisations et à l'impôt."
+ ],
+ "tension": "SR",
+ "sens": 1,
+ "commission": "commission des affaires sociales",
+ "auteur": {
+  "type": "gouvernement",
+  "depot": "2025-10-14"
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-04-07",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 6023
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6023",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Qui triche, sur ses impôts ou sur ses arrêts de travail, doit en répondre.",
+   "depute": {
+    "nom": "Nathalie Colin-Oesterlé",
+    "feminin": true,
+    "groupe": "Horizons & Indépendants",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
+    "date": "2026-04-07",
+    "extrait": "Que vous fraudiez le fisc ou que vous organisiez un réseau de faux arrêts de travail, vous devez rendre des comptes !"
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "La fraude, c'est de l'argent volé à ceux qui se lèvent le matin et paient leurs impôts.",
+   "depute": {
+    "nom": "Jocelyn Dessigny",
+    "feminin": false,
+    "groupe": "Rassemblement National",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
+    "date": "2026-04-07",
+    "extrait": "Ce ne sont pas des chiffres abstraits mais de l'argent volé à ceux qui se lèvent le matin, payent leurs impôts, font confiance au système et qui, en retour, méritent que l'État les protège vraiment."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Ce texte montre du doigt les plus précaires.",
+   "depute": {
+    "nom": "Sophie Taillé-Polian",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
+    "date": "2026-04-07",
+    "extrait": "Ce texte s’inscrit donc dans une dynamique de stigmatisation des plus précaires."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Ce texte soupçonne ceux qui peuvent le moins frauder et s'intéresse trop peu à ceux qui le peuvent le plus.",
+   "depute": {
+    "nom": "Emmanuel Maurel",
+    "feminin": false,
+    "groupe": "Gauche Démocrate et Républicaine",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
+    "date": "2026-04-07",
+    "extrait": "Ce texte est déséquilibré car il porte toujours le soupçon sur ceux qui peuvent le moins frauder et ne s'intéresse pas assez à ceux qui peuvent le plus frauder."
+   }
+  }
+ ],
+ "erratum": null,
+ "_notes": {
+  "Sens": "Solidarité ou responsabilité : être favorable sert la responsabilité individuelle (sens 1).",
+  "r2": "Remplace Nicolas Turquois (inattendue croisée) : l'annotation à l'aveugle a lu r4 (Sandrine Runel) comme « solidarité » (attendue) ; le côté « contre » n'ayant plus d'inattendue, le côté « pour » n'en garde pas (A.7, point 6). Jocelyn Dessigny, explication de vote (paragraphe 4054655) ; attendue (responsabilité : l'argent de ceux qui respectent les règles).",
+  "r3": "Raison courte ; l'annotation dira si elle se lit bien du côté « contre ».",
+  "r4": "Remplace Sandrine Runel, dont la raison redisait le désaccord de la ligne 3 ; Emmanuel Maurel (paragraphe 4054439), attendue (solidarité). « ceux qui peuvent le plus frauder » : selon lui, la fraude des employeurs aux cotisations (paragraphe suivant, 4054446).",
+  "Ligne 3": "Réécrite (vérification de fidélité du 20 décembre 2026) : savoir si le texte vise vraiment la fraude fiscale est l'objet même du désaccord ; la ligne neutre dit seulement ce qu'il couvre.",
+  "Vote": "Première lecture à l'Assemblée après le Sénat, puis commission mixte paritaire : le 7 avril 2026, le Sénat devait encore voter. Suite (dossier DLR5L17N52985, rapport de fidélité n° 14 (verifications/reprise-modele-22-decembre/fidelite/rapport-14-2026-12-22.md), E3) : accord de la commission mixte paritaire le 28 avril 2026 (rapport n° 2701 ; l'open data date la décision du 29, rapport de fidélité n° 15 (verifications/reprise-modele-22-decembre/fidelite/rapport-15-2026-12-22.md), E4) ; adoption par l'Assemblée le 5 mai (T.A. n° 279) et par le Sénat le 11 mai ; décision du Conseil constitutionnel le 18 juin (n° 2026-904 DC, « Partiellement conforme », non lue : site refusé) ; loi n° 2026-534 promulguée le 25 juin 2026. Le champ `etape` (« navette ») reste juste pour le vote du 7 avril.",
+  "Ligne 1": "Réécrite deux fois le 22 décembre 2026 (dix-huitième agent Contenu). Ligne d'origine : « Les administrations pourraient croiser davantage leurs fichiers pour repérer les fraudes. » : lue « sécurité ou liberté » par les deux annotateurs de la reprise (verifications/reprise-modele-22-decembre/annotation/comparaison.txt), qui citent le croisement des fichiers ; raisons lues sans écart. Règle du cas T19 : clé gardée, ligne réécrite, nouvelle lecture à l'aveugle ; si elle ne lit pas « solidarité ou responsabilité », T04 sort. Première réécriture (« Un faux arrêt de travail ferait suspendre les indemnités journalières au moins six mois. », article 17 quater A du texte adopté n° 263) : lue « solidarité ou responsabilité » par les deux annotateurs qui n'ont lu que les textes (verifications/reprise-modele-22-decembre/annotation-2/), mais retirée : le rapport de fidélité n° 14 (verifications/reprise-modele-22-decembre/fidelite/rapport-14-2026-12-22.md), E1, montre que cet article, ajouté en séance par l'amendement d'un groupe qui vote pour, a été supprimé par la commission mixte paritaire (rapport n° 2701, proposition commune de rédaction n° 62 : « Cet article prévoit des sanctions inférieures à celles qui existent dans le droit en vigueur ») et n'est pas dans la loi n° 2026-534. La ligne proposée par le rapport (« Une allocation pourrait être suspendue jusqu'à trois mois sur indices sérieux de fraude. ») n'est pas prise : la décision n° 2026-904 DC (« Partiellement conforme ») n'a pas pu être lue (sites du Conseil constitutionnel, de Légifrance et de vie-publique refusés par le réseau), on ne peut donc pas dire que cet article est dans la loi ; et une suspension sur indices porte l'axe « sécurité ou liberté » que la réécriture devait ôter (le rapport le dit lui-même). Ligne retenue : le titre III, tel quel au texte voté le 7 avril (T.A. n° 263) et au texte de la commission mixte paritaire adopté par les deux assemblées (T.A. n° 279, 25 articles) : « Garantir un meilleur recouvrement des montants soustraits par fraude ». Elle ne dépend d'aucun article seul : une censure partielle ne la rend pas fausse. Le thème est cité des deux côtés le 7 avril (« mieux prévenir, mieux détecter, mieux sanctionner et mieux recouvrer », Annie Vidal, Ensemble pour la République, vote pour, paragraphe 4054667 ; « aller récupérer l'argent des Français dans les poches de ceux qui ont tout », Mathilde Feld, La France insoumise - Nouveau Front Populaire, vote contre, paragraphe 4054686). À vérifier : verifications/reprise-modele-22-decembre/fidelite/a-verifier-2.md ; lecture à l'aveugle du texte : verifications/reprise-modele-22-decembre/annotation-3/.",
+  "Tension (reprise)": "Reprise du 22 décembre 2026 : texte d'origine lu « sécurité ou liberté » par les deux annotateurs ; première réécriture lue « solidarité ou responsabilité » par les deux lecteurs du paquet A seul (verifications/reprise-modele-22-decembre/annotation-2/, a3 et a4 ; tous deux hésitent avec « sécurité » à cause de la ligne 2, et notent que la lutte contre la fraude peut aussi se lire comme une défense de la solidarité collective) ; ligne 1 réécrite une seconde fois pour la fidélité (note « Ligne 1 ») : nouvelle lecture du texte seul à faire (verifications/reprise-modele-22-decembre/annotation-3/). Si elle ne lit pas « solidarité ou responsabilité », sens 1, T04 sort.",
+  "r2 (reprise)": "Lue sans écart à la première reprise ; à la seconde (verifications/reprise-modele-22-decembre/annotation-2/), un annotateur la lit « solidarité » (valeur 0 : la caisse commune lésée), l'autre « responsabilité » (la clé), tous deux avec un doute. Deux lectures sur trois tiennent la clé (même règle que T13 : clé gardée, raison marquée fragile). Relue sous la nouvelle ligne 1 (verifications/reprise-modele-22-decembre/annotation-3/) ; si elle est encore lue 0, r2 est remplacée par une autre attendue « responsabilité » du côté « pour » (A.7, point 10).",
+  "Retrait (décidé)": "Retirée du lot le 22 décembre 2026 (dix-huitième agent Contenu, troisième tour), règle posée d'avance (cas T19) : six lectures à l'aveugle du texte sur le modèle de relecture, quatre « sécurité ou liberté » (deux sur la ligne d'origine, deux sur la ligne du recouvrement, verifications/reprise-modele-22-decembre/annotation-3/, a5 et a6, paquet A seul, toutes deux hésitant avec « solidarité ou responsabilité » dont elles disent le sens ambigu) ; les deux seules lectures « solidarité ou responsabilité » portaient sur la ligne du faux arrêt de travail, inexacte (rapport de fidélité n° 14). Pas de nouvelle clé « sécurité ou liberté » : ce ne serait pas sa tension honnête, mais celle d'un autre résumé. Les quatre raisons, lues sur l'axe de la clé par tous les lecteurs du paquet B, seraient toutes hors de l'axe « sécurité ou liberté » (C13 échouerait : aucune attendue d'un côté comme de l'autre) ; il faudrait une ligne 1 sur le titre Ier (la détection, le croisement des fichiers), le plus exposé à la censure partielle de la décision n° 2026-904 DC, qu'on ne peut pas lire, et au moins deux raisons nouvelles ; et « sécurité ou liberté » passerait à 6 pour 26 textes du jour, au-dessus de la borne haute de C24 (5). Retouche E1 du rapport de fidélité n° 15 (verifications/reprise-modele-22-decembre/fidelite/rapport-15-2026-12-22.md) non appliquée (sans objet). T04 r2 : trois lectures sur cinq tiennent la clé (sans objet). Jour 1 : T35, venue du jour 25 ; T36 passe du jour 26 au jour 25."
+ }
+}

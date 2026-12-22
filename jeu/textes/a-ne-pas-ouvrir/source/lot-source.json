@@ -470,119 +470,6 @@
    }
   },
   {
-   "id": "T04",
-   "role": "jour",
-   "rang": 1,
-   "titre": "Lutter contre les fraudes sociales et fiscales",
-   "lignes": [
-    "Les sommes soustraites par la fraude seraient mieux récupérées.",
-    "Les sanctions contre les fraudeurs les plus organisés seraient renforcées.",
-    "Le texte porte sur les fraudes aux aides sociales, aux cotisations et à l'impôt."
-   ],
-   "tension": "SR",
-   "sens": 1,
-   "commission": "commission des affaires sociales",
-   "auteur": {
-    "type": "gouvernement",
-    "depot": "2025-10-14"
-   },
-   "vote": {
-    "objet": "texte",
-    "issue": "adopte",
-    "etape": "navette",
-    "date": "2026-04-07",
-    "suite": null,
-    "rejetDeProcedure": false
-   },
-   "scrutin": {
-    "legislature": 17,
-    "numero": 6023
-   },
-   "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6023",
-   "raisons": [
-    {
-     "id": "r1",
-     "cote": "pour",
-     "pole": 1,
-     "texte": "Qui triche, sur ses impôts ou sur ses arrêts de travail, doit en répondre.",
-     "depute": {
-      "nom": "Nathalie Colin-Oesterlé",
-      "feminin": true,
-      "groupe": "Horizons & Indépendants",
-      "elision": "de"
-     },
-     "source": {
-      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
-      "date": "2026-04-07",
-      "extrait": "Que vous fraudiez le fisc ou que vous organisiez un réseau de faux arrêts de travail, vous devez rendre des comptes !"
-     }
-    },
-    {
-     "id": "r2",
-     "cote": "pour",
-     "pole": 1,
-     "texte": "La fraude, c'est de l'argent volé à ceux qui se lèvent le matin et paient leurs impôts.",
-     "depute": {
-      "nom": "Jocelyn Dessigny",
-      "feminin": false,
-      "groupe": "Rassemblement National",
-      "elision": "de"
-     },
-     "source": {
-      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
-      "date": "2026-04-07",
-      "extrait": "Ce ne sont pas des chiffres abstraits mais de l'argent volé à ceux qui se lèvent le matin, payent leurs impôts, font confiance au système et qui, en retour, méritent que l'État les protège vraiment."
-     }
-    },
-    {
-     "id": "r3",
-     "cote": "contre",
-     "pole": 0,
-     "texte": "Ce texte montre du doigt les plus précaires.",
-     "depute": {
-      "nom": "Sophie Taillé-Polian",
-      "feminin": true,
-      "groupe": "Écologiste et Social",
-      "elision": "de"
-     },
-     "source": {
-      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
-      "date": "2026-04-07",
-      "extrait": "Ce texte s’inscrit donc dans une dynamique de stigmatisation des plus précaires."
-     }
-    },
-    {
-     "id": "r4",
-     "cote": "contre",
-     "pole": 0,
-     "texte": "Ce texte soupçonne ceux qui peuvent le moins frauder et s'intéresse trop peu à ceux qui le peuvent le plus.",
-     "depute": {
-      "nom": "Emmanuel Maurel",
-      "feminin": false,
-      "groupe": "Gauche Démocrate et Républicaine",
-      "elision": "d'"
-     },
-     "source": {
-      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
-      "date": "2026-04-07",
-      "extrait": "Ce texte est déséquilibré car il porte toujours le soupçon sur ceux qui peuvent le moins frauder et ne s'intéresse pas assez à ceux qui peuvent le plus frauder."
-     }
-    }
-   ],
-   "erratum": null,
-   "_notes": {
-    "Sens": "Solidarité ou responsabilité : être favorable sert la responsabilité individuelle (sens 1).",
-    "r2": "Remplace Nicolas Turquois (inattendue croisée) : l'annotation à l'aveugle a lu r4 (Sandrine Runel) comme « solidarité » (attendue) ; le côté « contre » n'ayant plus d'inattendue, le côté « pour » n'en garde pas (A.7, point 6). Jocelyn Dessigny, explication de vote (paragraphe 4054655) ; attendue (responsabilité : l'argent de ceux qui respectent les règles).",
-    "r3": "Raison courte ; l'annotation dira si elle se lit bien du côté « contre ».",
-    "r4": "Remplace Sandrine Runel, dont la raison redisait le désaccord de la ligne 3 ; Emmanuel Maurel (paragraphe 4054439), attendue (solidarité). « ceux qui peuvent le plus frauder » : selon lui, la fraude des employeurs aux cotisations (paragraphe suivant, 4054446).",
-    "Ligne 3": "Réécrite (vérification de fidélité du 20 décembre 2026) : savoir si le texte vise vraiment la fraude fiscale est l'objet même du désaccord ; la ligne neutre dit seulement ce qu'il couvre.",
-    "Vote": "Première lecture à l'Assemblée après le Sénat, puis commission mixte paritaire : le 7 avril 2026, le Sénat devait encore voter. Suite (dossier DLR5L17N52985, rapport de fidélité n° 14 (verifications/reprise-modele-22-decembre/fidelite/rapport-14-2026-12-22.md), E3) : accord de la commission mixte paritaire le 29 avril 2026 ; adoption par l'Assemblée le 5 mai (T.A. n° 279) et par le Sénat le 11 mai ; décision du Conseil constitutionnel le 18 juin (n° 2026-904 DC, « Partiellement conforme », non lue : site refusé) ; loi n° 2026-534 promulguée le 25 juin 2026. Le champ `etape` (« navette ») reste juste pour le vote du 7 avril.",
-    "Ligne 1": "Réécrite deux fois le 22 décembre 2026 (dix-huitième agent Contenu). Ligne d'origine : « Les administrations pourraient croiser davantage leurs fichiers pour repérer les fraudes. » : lue « sécurité ou liberté » par les deux annotateurs de la reprise (verifications/reprise-modele-22-decembre/annotation/comparaison.txt), qui citent le croisement des fichiers ; raisons lues sans écart. Règle du cas T19 : clé gardée, ligne réécrite, nouvelle lecture à l'aveugle ; si elle ne lit pas « solidarité ou responsabilité », T04 sort. Première réécriture (« Un faux arrêt de travail ferait suspendre les indemnités journalières au moins six mois. », article 17 quater A du texte adopté n° 263) : lue « solidarité ou responsabilité » par les deux annotateurs qui n'ont lu que les textes (verifications/reprise-modele-22-decembre/annotation-2/), mais retirée : le rapport de fidélité n° 14 (verifications/reprise-modele-22-decembre/fidelite/rapport-14-2026-12-22.md), E1, montre que cet article, ajouté en séance par l'amendement d'un groupe qui vote pour, a été supprimé par la commission mixte paritaire (rapport n° 2701, proposition commune de rédaction n° 62 : « Cet article prévoit des sanctions inférieures à celles qui existent dans le droit en vigueur ») et n'est pas dans la loi n° 2026-534. La ligne proposée par le rapport (« Une allocation pourrait être suspendue jusqu'à trois mois sur indices sérieux de fraude. ») n'est pas prise : la décision n° 2026-904 DC (« Partiellement conforme ») n'a pas pu être lue (sites du Conseil constitutionnel, de Légifrance et de vie-publique refusés par le réseau), on ne peut donc pas dire que cet article est dans la loi ; et une suspension sur indices porte l'axe « sécurité ou liberté » que la réécriture devait ôter (le rapport le dit lui-même). Ligne retenue : le titre III, tel quel au texte voté le 7 avril (T.A. n° 263) et au texte de la commission mixte paritaire adopté par les deux assemblées (T.A. n° 279, 25 articles) : « Garantir un meilleur recouvrement des montants soustraits par fraude ». Elle ne dépend d'aucun article seul : une censure partielle ne la rend pas fausse. Le thème est cité des deux côtés le 7 avril (« mieux prévenir, mieux détecter, mieux sanctionner et mieux recouvrer », Annie Vidal, Ensemble pour la République, vote pour, paragraphe 4054667 ; « aller récupérer l'argent des Français dans les poches de ceux qui ont tout », Mathilde Feld, La France insoumise - Nouveau Front Populaire, vote contre, paragraphe 4054686). À vérifier : verifications/reprise-modele-22-decembre/fidelite/a-verifier-2.md ; lecture à l'aveugle du texte : verifications/reprise-modele-22-decembre/annotation-3/.",
-    "Tension (reprise)": "Reprise du 22 décembre 2026 : texte d'origine lu « sécurité ou liberté » par les deux annotateurs ; première réécriture lue « solidarité ou responsabilité » par les deux lecteurs du paquet A seul (verifications/reprise-modele-22-decembre/annotation-2/, a3 et a4 ; tous deux hésitent avec « sécurité » à cause de la ligne 2, et notent que la lutte contre la fraude peut aussi se lire comme une défense de la solidarité collective) ; ligne 1 réécrite une seconde fois pour la fidélité (note « Ligne 1 ») : nouvelle lecture du texte seul à faire (verifications/reprise-modele-22-decembre/annotation-3/). Si elle ne lit pas « solidarité ou responsabilité », sens 1, T04 sort.",
-    "r2 (reprise)": "Lue sans écart à la première reprise ; à la seconde (verifications/reprise-modele-22-decembre/annotation-2/), un annotateur la lit « solidarité » (valeur 0 : la caisse commune lésée), l'autre « responsabilité » (la clé), tous deux avec un doute. Deux lectures sur trois tiennent la clé (même règle que T13 : clé gardée, raison marquée fragile). Relue sous la nouvelle ligne 1 (verifications/reprise-modele-22-decembre/annotation-3/) ; si elle est encore lue 0, r2 est remplacée par une autre attendue « responsabilité » du côté « pour » (A.7, point 10)."
-   }
-  },
-  {
    "id": "T12",
    "role": "jour",
    "rang": 2,
@@ -2503,7 +2390,7 @@
     {
      "id": "r2",
      "cote": "pour",
-     "pole": 0,
+     "pole": "aucun",
      "texte": "Le problème est une administration trop lente : renoncer à vérifier, ce n'est pas la réparer.",
      "depute": {
       "nom": "Hanane Mansouri",
@@ -2537,8 +2424,8 @@
     {
      "id": "r4",
      "cote": "contre",
-     "pole": 1,
-     "texte": "Ce sont des personnes qui ont droit au séjour : travailleurs, étudiants, conjoints ou parents de Français.",
+     "pole": "aucun",
+     "texte": "Les tribunaux administratifs sont engorgés, les préfectures manquent d'agents, et cela coûte cher.",
      "depute": {
       "nom": "Colette Capdevielle",
       "feminin": true,
@@ -2548,7 +2435,7 @@
      "source": {
       "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
       "date": "2025-12-11",
-      "extrait": "Je rappelle par ailleurs que nous parlons de personnes qui ont droit au séjour : des travailleurs, des parents d'élève, des étudiants, des conjoints de Français ou des parents d'enfant français."
+      "extrait": "les tribunaux administratifs font face à une embolie. La situation devient insupportable – les fonctionnaires de préfecture sont en nombre insuffisant, il faut recruter des vacataires, les délais s'allongent – et le coût pour nos finances publiques est énorme."
      }
     }
    ],
@@ -2560,9 +2447,9 @@
     "Lignes": "Article 1er du texte de la commission (n° 2199, lu sur la page de l'Assemblée le 21 décembre 2026) : nouvel article L. 411-3-1 du code de l'entrée et du séjour des étrangers : « La carte de séjour pluriannuelle mentionnée au 4° de l'article L. 411-1 et les cartes de résident mentionnées aux 5° et 6° du même article L. 411-1 sont renouvelées automatiquement par l'autorité administrative. » Ligne 1 : le droit actuel, tel que Caroline Yadan le résume (le demandeur montre qu'il remplit toujours les conditions et prouve sa résidence, paragraphe 3970388). L'article 2 (nouveau), non visé par l'amendement, prévoit la consultation de la commission du titre de séjour quand la préfecture s'apprête à refuser le renouvellement : non dit.",
     "Titre": "Convention 13 : « Supprimer » + la mesure ; 60 caractères.",
     "r1": "Jonathan Gery présente l'amendement identique n° 4 : « l'aspiration des Français » rendue par « le pays ». Attendue « indépendance » (maîtrise de l'immigration).",
-    "r2": "Hanane Mansouri (UDR), discussion générale [3969974]. Pôle 0 (« indépendance ») depuis le 22 décembre 2026 : les deux annotateurs de la reprise du 22 décembre 2026 (verifications/reprise-modele-22-decembre/annotation/comparaison.txt) la lisent attendue (maintenir le contrôle ; l'un dit « aucun » possible). Lecture de l'annotateur retenue.",
+    "r2": "Hanane Mansouri (UDR), discussion générale [3969974]. Inattendue pratique (« aucun »), comme à l'origine. Lectures à l'aveugle sur le modèle de relecture : une seule à la reprise du 22 décembre 2026 (verifications/reprise-modele-22-decembre/annotation/, a1 : « indépendance », « aucun » possible), deux au troisième tour (verifications/reprise-modele-22-decembre/annotation-3/, b1 et b2 : « aucun », toutes deux hésitant avec « indépendance »). Deux lectures sur trois, et la clé d'origine : « aucun ». Correction : la note du premier tour disait « les deux annotateurs » ; un seul avait lu cette raison (les raisons étaient partagées entre a1 et a2).",
     "r3": "Stéphane Lenormand, discussion générale (l'article 1er est tout le dispositif du texte) : « criminaliser » rendu par « traiter en suspects ». Attendue « ouverture ». Retouchée le 21 décembre 2026 (septième agent Contenu), texte repris mot pour mot de la vérification de fidélité, cinquième passe : l'ancienne raison (« Ceux qui respectent les lois font tourner nos entreprises et nos hôpitaux ») affirmait ce que l'orateur suppose (« arrêtons de criminaliser ceux qui respectent les lois et font tourner… »). Même extrait.",
-    "r4": "Attendue « ouverture » (22 décembre 2026, dix-huitième agent Contenu) : r2 étant lue attendue, le côté « pour » n'a plus d'inattendue ; le côté « contre » non plus (A.7, point 6, précédent T08 et T20). Même oratrice et même paragraphe que l'ancienne r4 (Colette Capdevielle, rapporteure, paragraphe 3970712, vote « contre » la suppression vérifié par programme) : « Je rappelle par ailleurs que nous parlons de personnes qui ont droit au séjour : des travailleurs, des parents d'élève, des étudiants, des conjoints de Français ou des parents d'enfant français. » Groupes inchangés (C22). Nouvelle : fidélité et annotation à faire.",
+    "r4": "Rétablie le 22 décembre 2026 (troisième tour), telle quelle : la raison d'origine, déjà vérifiée (fidélité) et lue « aucun » à la reprise (annotation/, a1). r2 redevenant inattendue, le côté « contre » doit en porter une aussi (A.7, point 6 ; C13) ; règle du premier tour : la raison qui rétablit l'équilibre est la raison d'origine retirée. Colette Capdevielle, rapporteure, paragraphe 3970712. Relue à l'aveugle : verifications/reprise-modele-22-decembre/annotation-4/.",
     "Raisons": "Une inattendue de chaque côté (A.7, point 6) : r2 et r4, toutes deux pratiques. Écartés : Hanane Mansouri pour son paragraphe [3970696] (« subversion migratoire », mot chargé), Jordan Guitton (même raison que r1, même groupe), Nicolas Tryzna (Droite Républicaine, au-dessus de sa borne ; porte déjà T24 r2), Caroline Yadan (côté non retrouvé, vague 5), les échanges vifs de la fin du débat.",
     "Groupes": "RN, UDR, LIOT, SOC (21 décembre 2026, soir : UDR remplace Ensemble pour la République, au-dessus de sa borne).",
     "Vote": "Amendement rejeté, 30 pour, 102 contre : étape aucune (C9). La proposition de loi a été adoptée par l'Assemblée le 11 décembre 2025 (T.A. n° 197) avec son article 1er ; rien ne renverse le rejet de la suppression (D-073 point 7).",
@@ -2571,8 +2458,7 @@
     "Fidélité (rapport n° 5)": "Toute la fiche vérifiée le 21 décembre 2026 : à corriger, retouches légères de r2 et r3 (faites, textes du rapport) et de la note « Choix » (faite) ; le reste confirmé (titre, trois lignes, auteur et dépôt, vote, commission, sort au Sénat : rien depuis le 12 décembre 2025). Élision « d' » devant « Hanane » (C16) : non tranchée par le rapport, à confirmer par UX.",
     "Place": "Entrée au lot par allongement le 22 décembre 2026 (huitième agent Contenu), jour 18 : s'ouvre le 7 janvier à 18h avec P = 21, le 8 janvier avec P = 22. Avant : jour 18 du lot de lancement proposé, sorti le 21 décembre (vérifications en attente), puis en attente (source/en-attente/).",
     "Vérifications": "Toutes passées : fidélité (rapport n° 5 : retouches de r2 et r3 faites ; rapport n° 6 : OK, r2, r3, note « Choix », sort au Sénat relu le 22 décembre 2026, rien depuis le 12 décembre 2025), annotation à l'aveugle (vague 6, et reprise de la vague 7 sur r2 et r3 : sans écart), relevé indépendant (vagues 5 et 6 ; écart de convention tranché), recoupement avec les essais (libre). À relire avant l'ouverture : le sort au Sénat (note « Suite »).",
-    "Ancienne r4": "Colette Capdevielle, même paragraphe : « Les tribunaux administratifs sont engorgés, les préfectures manquent d'agents, et cela coûte cher. » Inattendue pratique, retirée le 22 décembre 2026 (A.7, point 6).",
-    "r4 (fidélité n° 14)": "Retouchée le 22 décembre 2026, mot pour mot du rapport de fidélité n° 14 (verifications/reprise-modele-22-decembre/fidelite/rapport-14-2026-12-22.md), T27, retouche facultative prise : « personnes », le mot de l'oratrice, au lieu de « Ces gens », qui pouvait sonner comme une mise à distance ; « conjoints ou parents de Français » rend « des conjoints de Français ou des parents d'enfant français ». Même extrait, même pôle. Relue à l'aveugle : verifications/reprise-modele-22-decembre/annotation-3/."
+    "Ancienne r4": "Retirée le 22 décembre 2026 (troisième tour) : « Ce sont des personnes qui ont droit au séjour : travailleurs, étudiants, conjoints ou parents de Français. » (même oratrice, même paragraphe ; attendue « ouverture », fidélité n° 14 et n° 15 OK, lue « ouverture » par les quatre lecteurs des tours 2 et 3). Elle n'avait remplacé la raison d'origine que pour l'équilibre de C13, quand r2 passait attendue."
    }
   },
   {
@@ -3335,7 +3221,7 @@
   {
    "id": "T35",
    "role": "jour",
-   "rang": 25,
+   "rang": 1,
    "titre": "Maintenir cinq jours une surveillance annulée par un juge",
    "lignes": [
     "Contre le terrorisme, le ministre peut obliger à pointer quelqu'un qu'il estime dangereux.",
@@ -3454,13 +3340,14 @@
     "Relevé (vague 11)": "verifications/vague-11/releve/comparaison.txt : deux écarts de forme, la chaîne « null » pour la valeur JSON null de « suite », et le libellé entier de la commission des lois (PO59051) pour son libellé court, celui du lot ; aucun écart de fait, aucun écart d'étape. Lecture normalisée : 0 écart.",
     "Recoupement": "Résultat n° 8 (verifications/recoupement/resultat-8-2026-12-22.md) : libre (scrutin, dossier, mesure).",
     "Place": "Entrée au lot par allongement le 22 décembre 2026 (treizième agent Contenu), jour 25 : s'ouvre le jeudi 14 janvier à 18h avec P = 21, le vendredi 15 janvier avec P = 22. Remplit la case « à déterminer (remplacement AA) » (sécurité, sens 0, adoption ; « 8308 écarté »), retirée de source/cases-prevues.json à l'entrée. Avant : écrite pour le jour 25 (onzième agent), en attente (source/en-attente/) jusqu'à son annotation de reprise.",
-    "Vérifications": "Toutes passées, relues dans les fichiers de vérification le 22 décembre 2026 : fidélité (rapport n° 10 : OK avec corrections, titre, lignes 1 à 3 et r2 retouchés ; rapport n° 11 : les cinq retouches appliquées mot pour mot, recomparées par programme, rien d'autre changé à l'écran), annotation à l'aveugle (vague 11 : 10 éléments, 0 écart ; reprise du texte entier et de r2, verifications/vague-11/annotation-reprise/ : 4 éléments avec T34, 0 écart), relevé indépendant (vague 11 : 3 écarts de forme avec T34, aucun de fait ; lecture normalisée : 0 écart), recoupement avec les essais (résultat n° 8 : libre). **Point 19 du rapport n° 10 laissé ouvert, sur décision de l'orchestrateur** (22 décembre 2026) : la décision n° 2026-906 DC n'est pas lue (site du Conseil constitutionnel refusé) ; T35 entre avec la ligne 2 datée (« En avril 2026, … »), vraie quelle que soit la décision, et le « non vérifié » de la note « Suite ». Si la décision est lue avant le jour 25 : chercher « L. 228-2 » ; une censure de la mesure ferait jouer D-073 point 7 (« Texte adopté. » tromperait) et T35 sortirait avant de s'ouvrir. Dans la même lecture, « 706-25-23 » pour T11. Aucune clé à confirmer."
+    "Vérifications": "Toutes passées, relues dans les fichiers de vérification le 22 décembre 2026 : fidélité (rapport n° 10 : OK avec corrections, titre, lignes 1 à 3 et r2 retouchés ; rapport n° 11 : les cinq retouches appliquées mot pour mot, recomparées par programme, rien d'autre changé à l'écran), annotation à l'aveugle (vague 11 : 10 éléments, 0 écart ; reprise du texte entier et de r2, verifications/vague-11/annotation-reprise/ : 4 éléments avec T34, 0 écart), relevé indépendant (vague 11 : 3 écarts de forme avec T34, aucun de fait ; lecture normalisée : 0 écart), recoupement avec les essais (résultat n° 8 : libre). **Point 19 du rapport n° 10 laissé ouvert, sur décision de l'orchestrateur** (22 décembre 2026) : la décision n° 2026-906 DC n'est pas lue (site du Conseil constitutionnel refusé) ; T35 entre avec la ligne 2 datée (« En avril 2026, … »), vraie quelle que soit la décision, et le « non vérifié » de la note « Suite ». Si la décision est lue avant le jour 25 : chercher « L. 228-2 » ; une censure de la mesure ferait jouer D-073 point 7 (« Texte adopté. » tromperait) et T35 sortirait avant de s'ouvrir. Dans la même lecture, « 706-25-23 » pour T11. Aucune clé à confirmer.",
+    "Place (jour 1)": "Passée du jour 25 au jour 1 le 22 décembre 2026 (dix-huitième agent Contenu), à la place de T04, sortie. Aucune vérification nouvelle : texte, lignes et raisons inchangés, relus sans écart à la reprise du 22 décembre 2026 sur le modèle de relecture. Choisie parce qu'elle ne demande aucune vérification nouvelle avant l'import et que ses voisins tiennent : aucun orateur commun avec T12 (jour 2, D-073 point 8) ; tension différente de T12 (C24). T36, plus simple à déplacer, ne pouvait pas : un de ses orateurs parle aussi au jour 2, et elle aurait suivi T03, de même tension. Les jours 2 à 24 ne bougent pas."
    }
   },
   {
    "id": "T36",
    "role": "jour",
-   "rang": 26,
+   "rang": 25,
    "titre": "Indiquer le pays d'origine de tous les aliments",
    "lignes": [
     "En 2025, seuls certains aliments, comme la viande ou le miel, doivent dire leur origine.",
@@ -3580,7 +3467,8 @@
     "Relevé (vague 12)": "verifications/vague-12/releve/comparaison.txt : 1 écart, « suite » : le releveur donne « texte_tombe », la fiche « null ». Tranché le 22 décembre 2026 par le treizième agent Contenu, après lecture des sources (note « Suite ») : **la fiche est juste**. Les deux s'accordent sur le fait (le texte entier rejeté le même jour par le scrutin 3273) ; le releveur l'a classé en « texte_tombe », « la seule valeur de la feuille qui corresponde à un texte entier disparu le jour même » (sources.md), parce que la feuille demande « texte_tombe si le texte entier est tombé le jour même » sans dire qu'il doit tomber par le vote relevé. En C9 et à l'écran (« Avec lui, l'Assemblée a rejeté le texte entier. »), « texte_tombe » veut dire que ce vote fait tomber le texte ; ici, le débat a continué. Écart de lecture de la feuille, pas de fait. Les autres cases (objet, issue, date, étape, auteur, dépôt, commission, orateurs, votes et groupes) sont identiques à la fiche.",
     "Recoupement": "Résultat n° 9 (verifications/recoupement/resultat-9-2026-12-22.md) : libre (scrutin, dossier, mesure ; scrutins voisins 3266, 3268, 3270, 3271 et 3273 compris).",
     "Place": "Entrée au lot par allongement le 22 décembre 2026 (treizième agent Contenu), jour 26 : s'ouvre le vendredi 15 janvier à 18h avec P = 21, le samedi 16 janvier avec P = 22. Prend la case prévue « indépendance ou ouverture », sens 0, rejet (« À remplacer (10108 écarté… », marquée « fiche écrite, en attente de la vague 12 »), retirée de source/cases-prevues.json à l'entrée. Avant : écrite pour le jour 26 (douzième agent), en attente (source/en-attente/) jusqu'au retour de la vague 12.",
-    "Vérifications": "Toutes passées, relues dans les fichiers de vérification le 22 décembre 2026 : fidélité (rapport n° 11 : OK, rien à l'écran ; notes corrigées, note « Fidélité (rapport n° 11) » ; retouche facultative de r1 non appliquée), annotation à l'aveugle (vague 12 : 5 éléments, 0 écart), relevé indépendant (vague 12 : 1 écart, « suite » ; tranché après lecture des sources, la fiche est juste : notes « Suite » et « Relevé (vague 12) »), recoupement avec les essais (résultat n° 9 : libre). Point 15 du rapport n° 11 (troisième texte du 30 octobre 2025, avec T07 et T12) : peut entrer ; les constats de lot sont notés dans ETAT.md (treizième agent) et aucun n'enfreint une règle écrite. Clé C16 (r1, « d'Hélène Laporte », h muet) dans confirmations.json. « européen » (ligne 2) relevé par construire.py (C18) : règle générale, aucune nationalité visée, confirmé ; le serveur n'en demande pas de clé."
+    "Vérifications": "Toutes passées, relues dans les fichiers de vérification le 22 décembre 2026 : fidélité (rapport n° 11 : OK, rien à l'écran ; notes corrigées, note « Fidélité (rapport n° 11) » ; retouche facultative de r1 non appliquée), annotation à l'aveugle (vague 12 : 5 éléments, 0 écart), relevé indépendant (vague 12 : 1 écart, « suite » ; tranché après lecture des sources, la fiche est juste : notes « Suite » et « Relevé (vague 12) »), recoupement avec les essais (résultat n° 9 : libre). Point 15 du rapport n° 11 (troisième texte du 30 octobre 2025, avec T07 et T12) : peut entrer ; les constats de lot sont notés dans ETAT.md (treizième agent) et aucun n'enfreint une règle écrite. Clé C16 (r1, « d'Hélène Laporte », h muet) dans confirmations.json. « européen » (ligne 2) relevé par construire.py (C18) : règle générale, aucune nationalité visée, confirmé ; le serveur n'en demande pas de clé.",
+    "Place (jour 25)": "Passée du jour 26 au jour 25 le 22 décembre 2026 (dix-huitième agent Contenu), pour combler la place de T35 (jour 1). Aucun orateur commun avec T34 (jour 24). Le jour 26 est à pourvoir (proposition : T15, après ses relectures sur le modèle de relecture)."
    }
   }
  ]

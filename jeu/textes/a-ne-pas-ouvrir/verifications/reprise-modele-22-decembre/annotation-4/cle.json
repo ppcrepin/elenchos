@@ -1,0 +1,64 @@
+{
+ "textes": {
+  "BEB955": {
+   "id": "T29",
+   "tension": "EP",
+   "sens": 0,
+   "compte": false
+  },
+  "45BDFD": {
+   "id": "T15",
+   "tension": "T",
+   "sens": 1,
+   "compte": true
+  },
+  "B6B945": {
+   "id": "T08",
+   "tension": "T",
+   "sens": 0,
+   "compte": false
+  }
+ },
+ "raisons": {
+  "73E606": {
+   "id": "T27",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "SO",
+   "sens": 0
+  },
+  "29209F": {
+   "id": "T15",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "tension": "T",
+   "sens": 1
+  },
+  "07C959": {
+   "id": "T15",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "T",
+   "sens": 1
+  },
+  "1754A9": {
+   "id": "T15",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "T",
+   "sens": 1
+  },
+  "4CC600": {
+   "id": "T15",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "tension": "T",
+   "sens": 1
+  }
+ }
+}

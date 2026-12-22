@@ -1127,3 +1127,71 @@ Les paquets sont dans deux dossiers séparés : la leçon de annotation-2 est qu
 Lot : jours 1 (T04), 4 (T07, note), 18 (T27), 23 (T30, sort ; reste non ouverte jusqu'au remplaçant). En attente : jour 27 (T39, note). Jour 23 à repourvoir avant le 12 janvier 2027 ; jour 1 à repourvoir avant l'import si la nouvelle lecture de T04 ne lit pas la clé.
 
 Outils de ce tour (scratchpad, `contenu-18-scripts/`) : `faire_corr2.py`, `paquet18b.py` (paquets A et B dans deux dossiers, témoins), `c27_diff.py`, `age.py` (aligné sur le serveur).
+
+## 22 décembre 2026 — dix-huitième agent Contenu, troisième tour : T04 sort, jour 1 repourvu, T27 rétablie
+
+Sources : `verifications/reprise-modele-22-decembre/annotation-3/` (LISEZ-MOI.md, comparaisons), `verifications/reprise-modele-22-decembre/fidelite/rapport-15-2026-12-22.md`. `verifications/a-traiter.md` n'est pas touché (un autre agent y écrit la section « Jour 23 ») : ce qui suit est à y reporter par l'orchestrateur. Lot de test contrôlé après chaque enregistrement (premiers jours 21 et 22, avec et sans `--organes`) : OK ; `npm run -s controle` : OK.
+
+### 1. T04 : sort ; pas de nouvelle clé « sécurité ou liberté »
+
+- **Lectures du texte sur le modèle de relecture : quatre « sécurité ou liberté » sur six.** Deux portaient sur la ligne d'origine (premier tour), deux sur la ligne du recouvrement (a5 et a6, paquet A seul). Les deux seules lectures « solidarité ou responsabilité » portaient sur la ligne du faux arrêt de travail, que le rapport n° 14 a jugée inexacte. La règle posée d'avance (cas T19) s'applique : T04 sort. Fiche dans `source/retirees/T04-6023.json`, note « Retrait (décidé) ».
+- **Pourquoi pas une nouvelle clé « sécurité ou liberté »** : ce serait la tension d'un autre résumé, pas celle de ce débat.
+  - Les quatre raisons, lues sur l'axe de la clé par tous les lecteurs du paquet B, sont hors de l'axe « sécurité ou liberté » : rendre des comptes, l'argent volé à ceux qui paient, les précaires montrés du doigt, la suspicion sur ceux qui fraudent le moins. Sous cette clé, aucune ne serait attendue, d'un côté comme de l'autre, et C13 échouerait.
+  - Il faudrait une ligne 1 sur le titre Ier (la détection, le croisement des fichiers). C'est la partie la plus exposée à la censure partielle de la décision n° 2026-904 DC, qu'on ne peut pas lire.
+  - Il faudrait au moins deux raisons nouvelles, puis tous les passages de vérification, pour le premier texte du jeu.
+  - « sécurité ou liberté » passerait à 6 textes pour 26 textes du jour, au-dessus de la borne haute de C24 (5).
+- **T04 r2** : trois lectures sur cinq tiennent la clé (premier tour, a1 : 1 ; second tour, a1 : 0, a2 : 1 ; troisième tour, b1 : 1, b2 : 0), et non « deux contre deux » : la lecture du premier tour compte. La question est sans objet, puisque T04 sort.
+- **Rapport n° 15** : E1 à E3 sont sans objet. E4, la date de l'accord de la commission mixte paritaire (28 avril 2026, non 29), est portée dans la note « Vote » de la fiche retirée, pour l'exactitude.
+
+### 2. Jour 1 : T35, par réordonnancement
+
+- **T35** (« sécurité ou liberté », article adopté, commission des lois) passe du jour 25 au jour 1. **T36** passe du jour 26 au jour 25. Les jours 2 à 24 ne bougent pas, jour 23 compris.
+- Pourquoi T35 : elle ne demande aucune vérification nouvelle avant l'import (texte, lignes et raisons inchangés, relus sans écart à la reprise sur le modèle de relecture). Ses voisins tiennent :
+  - aucun orateur commun avec T12, au jour 2 (D-073 point 8) ;
+  - pas la même tension que T12 (C24) ;
+  - à l'autre bout, T36 n'a aucun orateur commun avec T34, au jour 24.
+- **T36 ne pouvait pas aller au jour 1** : un de ses orateurs parle aussi au jour 2, et elle aurait suivi T03, de même tension. **Décaler tout le lot d'un rang** aurait changé le numéro du jour 23, sur lequel un autre agent travaille.
+- Effets mesurés, sur le serveur, pour les premiers jours 21 et 22 :
+  - 28 textes, dont 25 du jour : le jour 26 est vide ;
+  - C20, C21, C22, C24, C25 et C27 tiennent ;
+  - « solidarité ou responsabilité » n'a plus que 3 textes, tous de sens 0 : C23 tient, puisque le lot est plus court que la fenêtre, mais les cases « solidarité ou responsabilité » de sens 1 de la table deviennent plus pressantes.
+- Deux clés réindexées. Les empreintes ont changé, mais les constats et les noms sont les mêmes ; il y a toujours 16 clés :
+  - `C16:T36:204ee789:raisons[0].depute.elision` devient `C16:T36:b8a572eb:raisons[0].depute.elision` ;
+  - `C16:T27:84da77b4:raisons[1].depute.elision` devient `C16:T27:f06fff59:raisons[1].depute.elision`, qui est sa clé d'avant la reprise.
+
+### 3. Jour 26 : proposition, T15
+
+- Avec T04 sortie, T09 est le seul texte entier adopté de la fenêtre 1-28. **T15 peut donc venir au jour 26** (C21) au lieu d'attendre le jour 29. Essai sur copie : les contrôles du serveur et `construire.py` tiennent. Aucun orateur commun avec T36 (jour 25). C25 tient, alors que la commission des lois passe à un texte de plus.
+- **Effet sur C24 et sur le jour 23** : avec T15 au jour 26, « tradition ou changement » a 2 textes (T08, T15) sans compter le jour 23. Le remplaçant du jour 23 n'a donc plus besoin d'être de cette tension ; il reste exclu de prendre P (jour 22) ou L (jour 24). La clé de repli `C24:lot:-:tension:T:1` n'est plus nécessaire. **À dire à l'agent qui cherche le jour 23.**
+- **Avant que T15 entre** : ses vérifications datent d'avant la reprise sur le modèle de relecture (fidélité n° 3 et 4, annotation vague 4). Il faut, sur le bon modèle :
+  - la lecture à l'aveugle (paquets du quatrième tour, point 5) ;
+  - la fidélité entière (`fidelite/a-verifier-3.md`, point A) ;
+  - le relevé du scrutin 3061 et le recoupement avec les essais, à lancer par l'orchestrateur.
+  Elle reste dans `source/en-attente/` d'ici là. T39 et T38 gardent les jours 27 et 28.
+
+### 4. T27 r2 : « aucun » ; T27 revient à son état d'avant la reprise
+
+- Lectures sur le modèle de relecture : une seule au premier tour (a1 : « indépendance », avec « aucun » possible), deux au troisième (b1 et b2 : « aucun », toutes deux en hésitant avec « indépendance »). Deux lectures sur trois disent « aucun », comme la clé d'origine. La règle (lecture des annotateurs retenue, puis A.7 point 6) rend r2 à « aucun ».
+- **Correction** : la note du premier tour disait que « les deux annotateurs » lisaient r2 attendue. Un seul l'avait lue : les raisons étaient partagées entre a1 et a2.
+- **C13** : r2 redevient inattendue, donc le côté « contre » doit en porter une aussi. La raison qui rétablit l'équilibre est la raison d'origine retirée au premier tour : r4 (Colette Capdevielle, « Les tribunaux administratifs sont engorgés… », pôle « aucun », déjà vérifiée, lue « aucun » au premier tour). La r4 du second tour passe en note « Ancienne r4 ».
+- T27 est ainsi revenue à son état d'avant le 22 décembre : même empreinte (`f06fff59`), même clé de confirmation. Côté « pour » : r1 attendue, r2 « aucun ». Côté « contre » : r3 attendue, r4 « aucun ». C13 tient.
+
+### 5. Quatrième tour de lecture à l'aveugle
+
+Les paquets sont dans deux dossiers séparés :
+- Paquet A, textes seuls, à lire seul : `annotation-reprise-modele-4/paquet-A/paquet-textes.md` (scratchpad). Il contient T15, qui compte, et deux témoins (T08, T29), qui ne comptent pas. Aucune tension n'y est montrée.
+- Paquet B, raisons : `annotation-reprise-modele-4/paquet-B/paquet-raisons.md`. Il contient les quatre raisons de T15 et la r4 rétablie de T27. Il montre la tension de chaque fiche : d'autres lecteurs, ou après le paquet A.
+- Clé : `verifications/reprise-modele-22-decembre/annotation-4/cle.json`. Les codes sont neufs : 238 codes déjà pris évités.
+- Règle posée d'avance pour T15 : si le paquet A ne lit pas « tradition ou changement » pour les deux lecteurs, T15 n'entre pas au jour 26. Si un seul lecteur s'écarte, c'est le cas T13 (troisième lecture).
+
+### 6. Fidélité
+
+`verifications/reprise-modele-22-decembre/fidelite/a-verifier-3.md` :
+- T15, vérification entière, loi promulguée comprise ;
+- T27 r4 rétablie, contrôle court.
+
+### 7. Jours touchés
+
+Lot : jour 1 (T35, venue du jour 25), jour 18 (T27), jour 25 (T36, venue du jour 26). Jour 26 vide (proposition : T15). Jour 23 : inchangé (T30, sortie décidée, non ouverte, en cours de remplacement par un autre agent). Fiche retirée : T04.
+
+Outils de ce tour (scratchpad, `contenu-18-scripts/`) : `tour3.py` (sortie de T04, rangs de T35 et T36, état d'origine de T27), `paquet18b.py`. Essais sur copie : `contenu-18/essai-r3/B` (jour 1 repourvu) et `contenu-18/essai-r3/B15` (avec T15 au jour 26).

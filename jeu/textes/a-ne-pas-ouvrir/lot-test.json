@@ -433,109 +433,6 @@
       "empreinte": "76c59dc02d76b9425693eb6eb23f3e644186a3aed27b5e2213cb3add2219399f"
     },
     {
-      "id": "T04",
-      "role": "jour",
-      "rang": 1,
-      "titre": "Lutter contre les fraudes sociales et fiscales",
-      "lignes": [
-        "Les sommes soustraites par la fraude seraient mieux récupérées.",
-        "Les sanctions contre les fraudeurs les plus organisés seraient renforcées.",
-        "Le texte porte sur les fraudes aux aides sociales, aux cotisations et à l'impôt."
-      ],
-      "tension": "SR",
-      "sens": 1,
-      "commission": "commission des affaires sociales",
-      "auteur": {
-        "type": "gouvernement",
-        "depot": "2025-10-14"
-      },
-      "vote": {
-        "objet": "texte",
-        "issue": "adopte",
-        "etape": "navette",
-        "date": "2026-04-07",
-        "suite": null,
-        "rejetDeProcedure": false
-      },
-      "scrutin": {
-        "legislature": 17,
-        "numero": 6023
-      },
-      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6023",
-      "raisons": [
-        {
-          "id": "r1",
-          "cote": "pour",
-          "pole": 1,
-          "texte": "Qui triche, sur ses impôts ou sur ses arrêts de travail, doit en répondre.",
-          "depute": {
-            "nom": "Nathalie Colin-Oesterlé",
-            "feminin": true,
-            "groupe": "Horizons & Indépendants",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
-            "date": "2026-04-07",
-            "extrait": "Que vous fraudiez le fisc ou que vous organisiez un réseau de faux arrêts de travail, vous devez rendre des comptes !"
-          }
-        },
-        {
-          "id": "r2",
-          "cote": "pour",
-          "pole": 1,
-          "texte": "La fraude, c'est de l'argent volé à ceux qui se lèvent le matin et paient leurs impôts.",
-          "depute": {
-            "nom": "Jocelyn Dessigny",
-            "feminin": false,
-            "groupe": "Rassemblement National",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
-            "date": "2026-04-07",
-            "extrait": "Ce ne sont pas des chiffres abstraits mais de l'argent volé à ceux qui se lèvent le matin, payent leurs impôts, font confiance au système et qui, en retour, méritent que l'État les protège vraiment."
-          }
-        },
-        {
-          "id": "r3",
-          "cote": "contre",
-          "pole": 0,
-          "texte": "Ce texte montre du doigt les plus précaires.",
-          "depute": {
-            "nom": "Sophie Taillé-Polian",
-            "feminin": true,
-            "groupe": "Écologiste et Social",
-            "elision": "de"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
-            "date": "2026-04-07",
-            "extrait": "Ce texte s'inscrit donc dans une dynamique de stigmatisation des plus précaires."
-          }
-        },
-        {
-          "id": "r4",
-          "cote": "contre",
-          "pole": 0,
-          "texte": "Ce texte soupçonne ceux qui peuvent le moins frauder et s'intéresse trop peu à ceux qui le peuvent le plus.",
-          "depute": {
-            "nom": "Emmanuel Maurel",
-            "feminin": false,
-            "groupe": "Gauche Démocrate et Républicaine",
-            "elision": "d'"
-          },
-          "source": {
-            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
-            "date": "2026-04-07",
-            "extrait": "Ce texte est déséquilibré car il porte toujours le soupçon sur ceux qui peuvent le moins frauder et ne s'intéresse pas assez à ceux qui peuvent le plus frauder."
-          }
-        }
-      ],
-      "erratum": null,
-      "empreinte": "bc642eac371458fd01e0806cb88e36a812741b501becfd57da6f6cbb268a0881"
-    },
-    {
       "id": "T12",
       "role": "jour",
       "rang": 2,
@@ -2279,7 +2176,7 @@
         {
           "id": "r2",
           "cote": "pour",
-          "pole": 0,
+          "pole": "aucun",
           "texte": "Le problème est une administration trop lente : renoncer à vérifier, ce n'est pas la réparer.",
           "depute": {
             "nom": "Hanane Mansouri",
@@ -2313,8 +2210,8 @@
         {
           "id": "r4",
           "cote": "contre",
-          "pole": 1,
-          "texte": "Ce sont des personnes qui ont droit au séjour : travailleurs, étudiants, conjoints ou parents de Français.",
+          "pole": "aucun",
+          "texte": "Les tribunaux administratifs sont engorgés, les préfectures manquent d'agents, et cela coûte cher.",
           "depute": {
             "nom": "Colette Capdevielle",
             "feminin": true,
@@ -2324,12 +2221,12 @@
           "source": {
             "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N092",
             "date": "2025-12-11",
-            "extrait": "Je rappelle par ailleurs que nous parlons de personnes qui ont droit au séjour : des travailleurs, des parents d'élève, des étudiants, des conjoints de Français ou des parents d'enfant français."
+            "extrait": "les tribunaux administratifs font face à une embolie. La situation devient insupportable – les fonctionnaires de préfecture sont en nombre insuffisant, il faut recruter des vacataires, les délais s'allongent – et le coût pour nos finances publiques est énorme."
           }
         }
       ],
       "erratum": null,
-      "empreinte": "84da77b415c7550fb9b301659b599cd759bd414e5dd8b5a120389dd41f1b8bc7"
+      "empreinte": "f06fff59399eed80e6b54ce7890c86513c3e0a0e72fe846861c1525c1910a4e6"
     },
     {
       "id": "T28",
@@ -2970,7 +2867,7 @@
     {
       "id": "T35",
       "role": "jour",
-      "rang": 25,
+      "rang": 1,
       "titre": "Maintenir cinq jours une surveillance annulée par un juge",
       "lignes": [
         "Contre le terrorisme, le ministre peut obliger à pointer quelqu'un qu'il estime dangereux.",
@@ -3071,12 +2968,12 @@
         }
       ],
       "erratum": null,
-      "empreinte": "3231d661db5f499b9c6248f53ad59619b2f53eaeead11ae29d56a2be1657e75a"
+      "empreinte": "4bcc9f1551a10eb74701452ab8fb1699e656325365d09fb05825bdbe3e460e01"
     },
     {
       "id": "T36",
       "role": "jour",
-      "rang": 26,
+      "rang": 25,
       "titre": "Indiquer le pays d'origine de tous les aliments",
       "lignes": [
         "En 2025, seuls certains aliments, comme la viande ou le miel, doivent dire leur origine.",
@@ -3177,7 +3074,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "204ee78963415b9b11de9076b33a2e66248e23512f19f179a89a25af974a9a19"
+      "empreinte": "b8a572eb3a0e77a73ef82e8a2c6542a1cc3c384df1c845f8efe20d40b1b4c53e"
     }
   ]
 }
