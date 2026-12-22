@@ -1,0 +1,3 @@
+2 éléments comparés ; 2 écarts
+- scrutin 832 : auteur groupe Non inscrit au lieu de None
+- scrutin 832 : groupe de Daniel Grenon Non inscrit au lieu de None
