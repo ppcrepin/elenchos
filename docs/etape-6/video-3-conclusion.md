@@ -140,6 +140,8 @@ Chaque spécialiste propose deux autres fins. Aucune n'est commune aux trois.
 - fondu enchaîné de 0,8 s vers la fin du morceau à 50,0 s ; fondu final de 59,10 à 60,60 s ;
 - compression douce (seuil −26 dB, rapport 1,8) ; le rendu met la piste à −16 LUFS intégrés, crêtes sous −1,5 dB.
 
+**Mesures du fichier rendu** (`elenchos-decouverte-v3.mp4`, mesurées par l'orchestrateur avec ffprobe et ffmpeg) : 1080 × 1920, H.264 et AAC, 60,80 s ; −16,0 LUFS intégrés, crête −1,5 dB. Attaques fortes mesurées dans la piste montée : 46,44 s et 46,97 s (révélation) ; 51,69 s ; 53,07 s (logo) ; 54,96 s (sens).
+
 **Limites et doutes.**
 1. **Rien n'a été écouté.** Les coupes sont placées par la mesure du flux spectral, pas par l'oreille (même limite qu'en version 2). Le porteur juge en écoutant.
 2. **La part « soi » de la fin recommandée reste sous-entendue** (les trois rapports). Elle repose sur le plan 4b ; si la famille ne comprend pas les curseurs, la fin ne rattrape rien.
