@@ -1,0 +1,434 @@
+diff --git a/jeu/CONTRAT.md b/jeu/CONTRAT.md
+index f94b938..2f16424 100644
+--- a/jeu/CONTRAT.md
++++ b/jeu/CONTRAT.md
+@@ -594,7 +594,7 @@ Ce qu'on voit « avant 18h » ou « après 18h » n'est donc qu'une question de
+ - la feuille du système pour Google ;
+ - le message de 18h ;
+ - l'extension qui signale la réception ;
+-- la lecture du numéro de fabrication et du type d'appareil.
++- la lecture du numéro de fabrication et du type d'appareil, et de la provenance de l'application (TestFlight ou non), qui ne sert qu'à la ligne TestFlight de N6 et ne quitte pas le téléphone.
+ 
+ **L'identifiant de l'application** est `io.github.ppcrepin.elenchos` (l'extension : `io.github.ppcrepin.elenchos.reception`). C'est l'application visée par le jeton d'Apple et le sujet des messages (réglage `APPLE_ID_APPLICATION` du serveur). **Il ne pourra plus changer après le premier envoi à Apple** (`DECISIONS-TECHNIQUES.md`, 1.7).
+ 
+diff --git a/jeu/DECISIONS-TECHNIQUES.md b/jeu/DECISIONS-TECHNIQUES.md
+index 6ae4acd..389966c 100644
+--- a/jeu/DECISIONS-TECHNIQUES.md
++++ b/jeu/DECISIONS-TECHNIQUES.md
+@@ -80,7 +80,7 @@ Le principe de l'essai est gardé : à chaque changement, l'écran entier est re
+ - le vérificateur d'une connexion : 32 octets tirés au hasard par iOS, et leur défi (`CONTRAT.md`, 2.5) ;
+ - la feuille d'Apple : demander un jeton signé avec le nonce du serveur, passé tel quel, sans nom ni adresse (D-061) ; à « Tout effacer », demander un code d'autorisation (étape 2, place marquée) ;
+ - la feuille du système (ASWebAuthenticationSession) : ouvrir une adresse, rendre l'adresse de retour `elenchos://…` (étape 2, place marquée) ;
+-- l'appareil : iPhone, iPad ou Mac (lu aussi par le modèle de l'appareil : une application pour iPhone ouverte sur un iPad s'y croit sur un iPhone) ; le numéro de fabrication.
++- l'appareil : iPhone, iPad ou Mac (lu aussi par le modèle de l'appareil : une application pour iPhone ouverte sur un iPad s'y croit sur un iPhone) ; le numéro de fabrication ; la provenance TestFlight, lue au nom du reçu de l'App Store (`sandboxReceipt`), pour la seule ligne TestFlight de N6 (`AppTransaction`, de StoreKit 2, demanderait iOS 16).
+ 
+ Le message de 18h passe par le module officiel de Capacitor (accord d'iOS, jeton d'appareil, toucher sur un message). Les liens universels et le retour au premier plan passent par le module officiel du cycle de vie.
+ 
+diff --git a/jeu/ios/App/App/ElenchosNatif.swift b/jeu/ios/App/App/ElenchosNatif.swift
+index ec0521a..767a145 100644
+--- a/jeu/ios/App/App/ElenchosNatif.swift
++++ b/jeu/ios/App/App/ElenchosNatif.swift
+@@ -16,7 +16,8 @@
+ // - la feuille de partage de l'iPhone (UIActivityViewController), pour le message d'invitation (CONTRAT.md, 2.6) :
+ //   `navigator.share` demande à WebKit un toucher en cours, qui est perdu après l'échange `POST /api/inviter` ; la
+ //   feuille native n'en dépend pas, et ne donne à l'application aucun accès aux contacts ;
+-// - l'appareil (iPhone, iPad ou Mac) et le numéro de fabrication (en-tête `Elenchos-Fabrication`, CONTRAT.md 1.7).
++// - l'appareil (iPhone, iPad ou Mac) et le numéro de fabrication (en-tête `Elenchos-Fabrication`, CONTRAT.md 1.7) ;
++//   et si l'application vient de TestFlight, pour la seule ligne TestFlight de N6 (sortie/juridique.md, 2.1).
+ // Le lien universel (`https://…/invitation#lien=…`) ne passe pas ici : iOS le donne à SceneDelegate, qui le passe au
+ // module officiel du cycle de vie (@capacitor/app, événement `appUrlOpen`, gardé jusqu'à ce que la page l'écoute).
+ //
+@@ -59,12 +60,18 @@ public class ElenchosNatif: CAPPlugin, CAPBridgedPlugin {
+ 
+     // MARK: L'appareil et la fabrication
+ 
+-    /// `{ appareil: 'iphone' | 'ipad' | 'mac', fabrication: number }`. Le jeu est fait pour l'iPhone (D-054) : sur un
+-    /// Mac, l'interface montre N2 (CONTRAT.md, 2.1) ; sur un iPad, le jeu se joue en mode compatibilité, comme sur
+-    /// l'iPhone (décision de l'équipe du 21 décembre 2026, règle 2.4.1 d'Apple). Une application pour iPhone ouverte sur
+-    /// un iPad s'y croit sur un iPhone : on lit donc aussi le modèle de l'appareil.
++    /// `{ appareil: 'iphone' | 'ipad' | 'mac', fabrication: number, testflight: boolean }`. Le jeu est fait pour l'iPhone
++    /// (D-054) : sur un Mac, l'interface montre N2 (CONTRAT.md, 2.1) ; sur un iPad, le jeu se joue en mode compatibilité,
++    /// comme sur l'iPhone (décision de l'équipe du 21 décembre 2026, règle 2.4.1 d'Apple). Une application pour iPhone
++    /// ouverte sur un iPad s'y croit sur un iPhone : on lit donc aussi le modèle de l'appareil.
++    /// `testflight` : vrai quand le reçu de l'App Store porte le nom de celui du bac à sable (`sandboxReceipt`), comme
++    /// pour une application installée par TestFlight (ou lancée depuis Xcode) ; faux pour une application de l'App Store
++    /// (`receipt`), sans adresse de reçu, et toujours sur un Mac. Seul le nom compte : le fichier n'est ni lu ni demandé
++    /// à Apple. Il ne sert qu'à montrer la ligne TestFlight de N6 ; l'interface ne le garde qu'en mémoire.
++    /// `AppTransaction.environment` (StoreKit 2) demanderait iOS 16 ; l'application va jusqu'à iOS 15.
+     @objc func appareil(_ call: CAPPluginCall) {
+         let fabrication = Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0
++        let recuDuBacASable = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+         DispatchQueue.main.async {
+             let sorte: String
+             if ProcessInfo.processInfo.isiOSAppOnMac {
+@@ -74,7 +81,7 @@ public class ElenchosNatif: CAPPlugin, CAPBridgedPlugin {
+             } else {
+                 sorte = "iphone"
+             }
+-            call.resolve(["appareil": sorte, "fabrication": fabrication])
++            call.resolve(["appareil": sorte, "fabrication": fabrication, "testflight": recuDuBacASable && sorte != "mac"])
+         }
+     }
+ 
+diff --git a/jeu/public/ecrans/reglages.js b/jeu/public/ecrans/reglages.js
+index 44d282d..3e8230a 100644
+--- a/jeu/public/ecrans/reglages.js
++++ b/jeu/public/ecrans/reglages.js
+@@ -451,6 +451,16 @@ function dessinerPseudo(vue, g, r, onglets) {
+   });
+ }
+ 
++/** Les parties de N6 : `REGLAGES.n6.sections`, telles que `/confidentialite` les publie ; dans une application installée
++ *  par TestFlight, avec la ligne TestFlight (`REGLAGES.n6.testflight`) dans sa partie, avant la dernière ligne, comme
++ *  dans sortie/juridique.md, 2.1. @param {boolean} testflight */
++export function sectionsDeN6(testflight) {
++  const N = R.n6;
++  if (!testflight) return N.sections;
++  return N.sections.map((s) => (s.titre !== N.testflight.section ? s
++    : { titre: s.titre, lignes: [...s.lignes.slice(0, -1), N.testflight.ligne, ...s.lignes.slice(-1)] }));
++}
++
+ /** Le texte de N6, avec ses blancs : l'encadré « En bref », puis chaque partie. Le même dans les Réglages et dans la
+  *  feuille « Qui, durée, droits » de la carte de consentement (entree.js) ; dans la feuille, dont le titre est déjà un
+  *  h2, les parties sont des h3. @param {Droits} d @param {2 | 3} niveau */
+@@ -460,7 +470,7 @@ export function texteDeN6(d, niveau = 2) {
+   const partie = (/** @type {string} */ x) => (niveau === 2 ? titre(x, 2) : h('h3', { classe: 'ttl' }, t(x)));
+   return [
+     h('div', { classe: 'box' }, N.enBref.map((x) => p(remplir(x, blancs)))),
+-    ...N.sections.flatMap((s) => [partie(s.titre), ...s.lignes.map((x) => p(remplir(x, blancs)))]),
++    ...sectionsDeN6(natif.installeeParTestFlight()).flatMap((s) => [partie(s.titre), ...s.lignes.map((x) => p(remplir(x, blancs)))]),
+   ];
+ }
+ 
+diff --git a/jeu/public/natif.js b/jeu/public/natif.js
+index d6819fe..5ce477a 100644
+--- a/jeu/public/natif.js
++++ b/jeu/public/natif.js
+@@ -8,7 +8,8 @@
+ // lue telle quelle. Dans Chromium, pendant les tests, un faux pont de même forme est posé sur `globalThis.Capacitor`
+ // avant le chargement de la page (`tests/navigateur/faux-pont.js`) : aucun code de test ici.
+ //
+-// Rien de ce qui passe ici n'est gardé, sinon le jeton de session, dans le trousseau (P-11).
++// Rien de ce qui passe ici n'est gardé, sinon le jeton de session, dans le trousseau (P-11). Seule exception, en mémoire
++// le temps que l'application reste ouverte : si elle vient de TestFlight (`installeeParTestFlight`), pour N6.
+ // Étape 2, travail 2-11 : la feuille du système pour Google (`connexionGoogle`), la feuille d'Apple de « Tout effacer »
+ // (`autorisationApple`), la feuille de partage (`partager`) et le lien universel reçu (`surAdresseRecue`).
+ 
+@@ -54,14 +55,30 @@ function codeRefus(e) {
+ // ---------------------------------------------------------------------------------------------------------------
+ // L'appareil et la fabrication
+ 
++/** Ce qu'a dit iOS à la dernière lecture de l'appareil : l'application vient-elle de TestFlight ? Faux avant. */
++let parTestFlight = false;
++
+ /** @returns {Promise<{ appareil: Appareil, fabrication: number }>} */
+ export async function appareil() {
+   const r = await appeler(MODULE, 'appareil');
+   const sorte = r.appareil === 'ipad' || r.appareil === 'mac' ? r.appareil : 'iphone';
+   const fabrication = typeof r.fabrication === 'number' && Number.isInteger(r.fabrication) ? r.fabrication : 0;
++  // Seul un vrai `true` compte : un champ absent (une application fabriquée avant lui) ou d'une autre forme vaut l'App
++  // Store, comme le Mac.
++  parTestFlight = r.testflight === true && sorte !== 'mac';
+   return { appareil: sorte, fabrication };
+ }
+ 
++/**
++ * Vrai seulement si iOS a dit, au démarrage (`appareil`, que app.js attend avant tout écran), que l'application vient
++ * de TestFlight. Ne sert qu'à la ligne TestFlight de N6 (`sectionsDeN6`, ecrans/reglages.js). Faux partout ailleurs :
++ * dans l'application de l'App Store, sur un Mac, et hors de l'application (la page `/confidentialite` ne passe pas ici).
++ * @returns {boolean}
++ */
++export function installeeParTestFlight() {
++  return parTestFlight;
++}
++
+ // ---------------------------------------------------------------------------------------------------------------
+ // Le trousseau
+ 
+diff --git a/jeu/public/textes/reglages.js b/jeu/public/textes/reglages.js
+index 9bd533b..6e672bd 100644
+--- a/jeu/public/textes/reglages.js
++++ b/jeu/public/textes/reglages.js
+@@ -13,8 +13,9 @@
+ //   avec cinq retouches d'UX (liste : docs/etape-6/rapports/sortie-integration-application.md, partie 2). Trois sont de
+ //   clarté ou de genre et n'en changent pas le sens ; deux touchent un fait (« Pourquoi », 4e ligne ; « Qui voit quoi »,
+ //   6e ligne) : Juridique les a confirmées en les corrigeant, et 2.1 porte désormais les cinq retouches. Les lignes à
+-//   condition de Juridique : « Quitter un cercle » et TestFlight ne sont pas posées (sans objet dans la version 1.0 ;
+-//   celle de TestFlight est à poser avant d'inviter quiconque dans TestFlight) ; celle du Mac l'est (le jeu ne
++//   condition de Juridique : « Quitter un cercle » n'est pas posée (sans objet dans la version 1.0) ; celle de
++//   TestFlight est à part (`n6.testflight`), montrée seulement dans une application installée par TestFlight, jamais à
++//   `/confidentialite` (sortie/juridique.md, 2.4 : la règle 2.2 d'Apple) ; celle du Mac l'est (le jeu ne
+ //   s'ouvre pas sur Mac) ; « Signaler un problème » l'est (le lien est dans les Réglages) ; l'âge suit le réglage de
+ //   textes/age.js (15 ans, D-076, point 1). Le même texte est publié à `/confidentialite` (travail 2-10, qui
+ //   l'importe d'ici) ;
+@@ -281,6 +282,14 @@ export const REGLAGES = Object.freeze({
+         ]),
+       }),
+     ]),
++    /** La ligne à condition de TestFlight (sortie/juridique.md, 2.1, « Où, et chez qui », entre crochets), mot pour mot.
++     *  Elle n'est pas dans `sections` : l'application ne la montre que si elle vient de TestFlight (`sectionsDeN6`,
++     *  ecrans/reglages.js), dans la partie `section`, avant sa dernière ligne, comme dans 2.1 ; `/confidentialite`, qui
++     *  ne lit que `sections`, ne la montre jamais. */
++    testflight: Object.freeze({
++      section: 'Où, et chez qui',
++      ligne: 'Si {prenom} t’invite à essayer une version à venir avec TestFlight, l’outil de test d’Apple : Apple lui montre, pour chaque testeur, l’installation, les ouvertures et les plantages, jamais tes réponses. Ce que tu envoies avec le bouton de retour de TestFlight passe par Apple : n’y mets pas de capture qui montre des réponses.',
++    }),
+     /** Les blancs ne sont pas encore réglés chez l'hébergeur (`indisponible`) : le texte ne s'affiche pas à moitié
+      *  (proposé par Juridique, sortie/juridique.md, 2.1). */
+     indisponible: 'Cette page n’est pas encore prête. Réessaie dans un moment.',
+diff --git a/jeu/tests/interface/natif.test.ts b/jeu/tests/interface/natif.test.ts
+index 040a05e..ac9a661 100644
+--- a/jeu/tests/interface/natif.test.ts
++++ b/jeu/tests/interface/natif.test.ts
+@@ -1,7 +1,7 @@
+ // La porte vers iOS (public/natif.js ; étape 2, travail 2-11), sans navigateur : natif.js parle au faux pont de
+ // Capacitor (tests/navigateur/faux-pont.js), qui répond comme ElenchosNatif.swift. On vérifie ici ce que l'interface
+-// tire de chaque feuille (Google, Apple pour « Tout effacer », partage), le lien universel gardé jusqu'à son écoute, et
+-// que le module Swift, le faux pont, natif.js et le projet iOS disent la même chose (mêmes méthodes, même schéma de
++// tire de chaque feuille (Google, Apple pour « Tout effacer », partage), le lien universel gardé jusqu'à son écoute, la
++// provenance TestFlight (pour la seule ligne TestFlight de N6), et que le module Swift, le faux pont, natif.js et le projet iOS disent la même chose (mêmes méthodes, même schéma de
+ // retour, aucun schéma déclaré dans Info.plist, le droit des liens universels tiré de l'adresse du serveur).
+ // Sans Mac, le Swift lui-même ne se compile qu'au passage de « App - simulateur » sur GitHub.
+ 
+@@ -31,6 +31,8 @@ await import(pathToFileURL(join(RACINE, 'tests', 'navigateur', 'faux-pont.js')).
+ const pont = g.__fauxPont;
+ 
+ const natif = await interfaceJs<{
++  appareil(): Promise<{ appareil: string; fabrication: number }>;
++  installeeParTestFlight(): boolean;
+   connexionGoogle(adresse: string, o?: { privee?: boolean }): Promise<Issue<{ issue: 'code'; code: string }>>;
+   autorisationApple(): Promise<Issue<{ issue: 'code'; codeAutorisation: string }>>;
+   partager(texte: string): Promise<'partage' | 'annule' | 'echec'>;
+@@ -41,6 +43,25 @@ const PAGE_GOOGLE = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=x&re
+ const CODE = 'C'.repeat(43);
+ const appelsDe = (methode: string) => pont.appels.filter((a) => a === `ElenchosNatif.${methode}`).length;
+ 
++describe('l’appareil : l’application vient-elle de TestFlight ? (la seule ligne TestFlight de N6)', () => {
++  test('faux avant la lecture ; vrai seulement pour un vrai true, hors Mac ; tout le reste vaut l’App Store', async () => {
++    assert.equal(natif.installeeParTestFlight(), false, 'avant toute lecture de l’appareil');
++    const cas: [unknown, string, boolean][] = [
++      [true, 'iphone', true], [true, 'ipad', true], [false, 'iphone', false], [undefined, 'iphone', false],
++      ['true', 'iphone', false], [1, 'iphone', false], [null, 'iphone', false], [true, 'mac', false],
++    ];
++    for (const [testflight, appareil, attendu] of cas) {
++      pont.regler({ testflight, appareil });
++      const lu = await natif.appareil();
++      assert.equal(natif.installeeParTestFlight(), attendu, `${appareil}, testflight: ${String(testflight)}`);
++      assert.deepEqual(Object.keys(lu).sort(), ['appareil', 'fabrication'], 'la provenance ne sort pas de natif.js');
++    }
++    pont.regler({ testflight: false, appareil: 'iphone' });
++    await natif.appareil();
++    assert.equal(natif.installeeParTestFlight(), false, 'une nouvelle lecture remplace l’ancienne');
++  });
++});
++
+ describe('la connexion avec Google, par la feuille du système', () => {
+   test('le retour elenchos://connexion#code=… rend le code, et seulement lui', async () => {
+     pont.regler({ google: { issue: 'retour', adresseRetour: `elenchos://connexion#code=${CODE}` } });
+@@ -150,6 +171,17 @@ describe('le module Swift, le faux pont, natif.js et le projet iOS disent la mê
+     ]);
+   });
+ 
++  test('la provenance TestFlight : le seul nom du reçu de l’App Store, jamais sur un Mac, sans StoreKit (iOS 15 et plus)', () => {
++    assert.match(swift, /let recuDuBacASable = Bundle\.main\.appStoreReceiptURL\?\.lastPathComponent == "sandboxReceipt"/);
++    assert.match(swift, /"testflight": recuDuBacASable && sorte != "mac"/);
++    // Ni StoreKit (AppTransaction demanderait iOS 16), ni lecture du fichier du reçu, dans le code (hors commentaires).
++    const code = swift.replace(/\/\/.*$/gm, '');
++    assert.doesNotMatch(code, /import StoreKit|AppTransaction|contentsOf: .*appStoreReceiptURL|SKReceiptRefreshRequest/);
++    const projet = lire(join(IOS, 'App.xcodeproj', 'project.pbxproj'));
++    assert.deepEqual([...new Set([...projet.matchAll(/IPHONEOS_DEPLOYMENT_TARGET = ([0-9.]+);/g)].map((m) => m[1]))], ['15.0']);
++    assert.match(fauxPont, /'ElenchosNatif\.appareil': async \(\) => \(\{ appareil: r\.appareil, fabrication: r\.fabrication, testflight: r\.testflight \}\)/);
++  });
++
+   test('le retour de Google : le schéma elenchos, que l’application ne déclare pas (seule la feuille le reçoit)', () => {
+     assert.match(swift, /static let schemaRetour = "elenchos"/);
+     assert.match(lire(join(RACINE, 'src', 'contrat.ts')), /readonly schemaRetour: 'elenchos'/);
+diff --git a/jeu/tests/interface/textes.test.ts b/jeu/tests/interface/textes.test.ts
+index 61d8ce4..dcca966 100644
+--- a/jeu/tests/interface/textes.test.ts
++++ b/jeu/tests/interface/textes.test.ts
+@@ -8,7 +8,9 @@
+ // - les gabarits se remplissent sans retoucher un pseudo ; le compte à rebours ne lit jamais l'heure du téléphone ;
+ // - l'âge minimum ne se règle qu'à un endroit (textes/age.js) : le bouton de la carte et la ligne « Âge » de N6 le suivent ;
+ // - N6 après Juridique : 67 lignes, 6 contacts, le limiteur à sa place ; l'écran d'arrêt nomme le vrai chemin
+-//   d'« Emporter mes données ».
++//   d'« Emporter mes données » ;
++// - N6 est, mot pour mot, sortie/juridique.md 2.1 : sans la ligne TestFlight (l'App Store, `/confidentialite`), et avec
++//   elle, à sa place, dans une application installée par TestFlight.
+ 
+ import assert from 'node:assert/strict';
+ import { readdirSync, readFileSync, statSync } from 'node:fs';
+@@ -112,7 +114,8 @@ test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmatio
+   type N6 = { enBref: readonly string[]; sections: readonly { titre: string; lignes: readonly string[] }[] };
+   const R = TEXTES.reglages as { n6: N6; titre: string; emporter: { lien: string }; finDuTest: { texte: string }; duree: string };
+   const lignes = [...R.n6.enBref, ...R.n6.sections.flatMap((x) => x.lignes)];
+-  // Les 68 lignes de sortie/juridique.md, 2.1, plus celle du limiteur, moins les deux à condition (TestFlight, « Quitter »).
++  // Les 69 lignes de sortie/juridique.md, 2.1 (limiteur compris), moins les deux à condition qui ne sont pas dans
++  // `sections` : « Quitter », et TestFlight, montrée à part (test suivant).
+   assert.equal(lignes.length, 67);
+   // Le décompte que vérifie aussi `/confidentialite` (tests/socle/pages-sans-base.test.ts).
+   assert.equal(lignes.join('\n').split('{contact}').length - 1, 6);
+@@ -130,3 +133,57 @@ test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmatio
+   assert.ok(R.finDuTest.texte.endsWith(`Tu n’as rien à faire. Pour garder une copie de tes données, emporte-les avant : ${chemin}.`), R.finDuTest.texte);
+   assert.equal(R.duree, 'Elenchos s’arrête le {date}. Ensuite, tout est effacé.');
+ });
++
++test('N6 est, mot pour mot, sortie/juridique.md 2.1 : sans la ligne TestFlight (App Store, /confidentialite) ; avec elle, à sa place, dans une application installée par TestFlight', async () => {
++  type Partie = { readonly titre: string; readonly lignes: readonly string[] };
++  const { sectionsDeN6 } = await interfaceJs<{ sectionsDeN6(testflight: boolean): readonly Partie[] }>('ecrans/reglages.js');
++  const N = (TEXTES.reglages as { n6: { titre: string; enBref: readonly string[]; sections: readonly Partie[]; testflight: { section: string; ligne: string } } }).n6;
++
++  // 2.1, de « **Titre** » jusqu'aux deux lignes de la voie e-mail, qui ne sont pas dans la 1.0.
++  const doc = readFileSync(join(PUBLIC, '..', '..', 'docs', 'etape-6', 'sortie', 'juridique.md'), 'utf8');
++  const debut = doc.indexOf('**Titre** : ');
++  const fin = doc.indexOf('**Quand la connexion par e-mail s\'allume**');
++  assert.ok(debut > 0 && fin > debut, 'la partie 2.1 de sortie/juridique.md, et sa fin');
++  const brut = { titre: '', enBref: [] as string[], sections: [] as { titre: string; lignes: string[] }[] };
++  let dans: 'enBref' | { titre: string; lignes: string[] } | null = null;
++  for (const l of doc.slice(debut, fin).split('\n')) {
++    const titre = /^\*\*Titre\*\* : (.+)$/.exec(l);
++    const partie = /^\*\*(.+?)\*\*/.exec(l);
++    const numero = /^\d+\. (.+)$/.exec(l);
++    const puce = /^- (.+)$/.exec(l);
++    if (titre) brut.titre = titre[1]!;
++    else if (l === '**En bref**') dans = 'enBref';
++    else if (partie) { dans = { titre: partie[1]!, lignes: [] }; brut.sections.push(dans); }
++    else if (numero && dans === 'enBref') brut.enBref.push(numero[1]!);
++    else if (puce && dans !== null && dans !== 'enBref') dans.lignes.push(puce[1]!);
++  }
++
++  // Une ligne entre crochets ne se pose que si sa condition est remplie (2.1). Chaque condition est tranchée ici ; une
++  // condition nouvelle fait échouer le test, pour qu'on la tranche.
++  const posee = (condition: string, testflight: boolean): boolean => {
++    if (condition.includes('TestFlight')) return testflight;
++    if (condition.includes('Quitter un cercle')) return false;
++    if (condition.includes('Mac')) return true;
++    return assert.fail(`une ligne à condition de 2.1 sans décision : [${condition}]`);
++  };
++  const attendu = (testflight: boolean) => brut.sections.map((s) => ({
++    titre: s.titre,
++    lignes: s.lignes.flatMap((l) => {
++      const c = /^\[([^\]]+)\] (.+)$/.exec(l);
++      return c === null ? [l] : posee(c[1]!, testflight) ? [c[2]!] : [];
++    }),
++  }));
++  // Seules diffèrent les apostrophes : droites dans 2.1, typographiques dans l'application (2.1, en tête).
++  const droites = (s: string) => s.replace(/’/g, '\'');
++  const vu = (parties: readonly Partie[]) => parties.map((s) => ({ titre: droites(s.titre), lignes: s.lignes.map(droites) }));
++
++  assert.equal(droites(N.titre), brut.titre);
++  assert.deepEqual(N.enBref.map(droites), brut.enBref);
++  assert.deepEqual(vu(sectionsDeN6(false)), attendu(false), 'l’application de l’App Store, et /confidentialite');
++  assert.deepEqual(vu(sectionsDeN6(true)), attendu(true), 'l’application installée par TestFlight');
++  // Sans TestFlight, ce sont les parties mêmes que /confidentialite publie (src/serveur/pages.ts ne lit que `sections`).
++  assert.equal(sectionsDeN6(false), N.sections);
++  // La ligne TestFlight n'est nulle part ailleurs : aucun mot de test dans « En bref » ni dans `sections`.
++  assert.ok(![...N.enBref, ...N.sections.flatMap((s) => s.lignes)].some((l) => /\btest/i.test(l)));
++  assert.equal(sectionsDeN6(true).flatMap((s) => s.lignes).filter((l) => /\btest/i.test(l)).length, 1);
++});
+diff --git a/jeu/tests/navigateur/faux-pont.js b/jeu/tests/navigateur/faux-pont.js
+index a442c5c..9f39614 100644
+--- a/jeu/tests/navigateur/faux-pont.js
++++ b/jeu/tests/navigateur/faux-pont.js
+@@ -8,7 +8,9 @@
+ // Ses réglages viennent du harnais, dans `globalThis.__fauxPontReglages`, posé juste avant :
+ //   appareil            'iphone' | 'ipad' | 'mac'
+ //   fabrication         le numéro de fabrication
+-//   jeton               le jeton de session déjà dans le trousseau, ou null
++//   testflight          ce que rend `appareil` sous `testflight` : true pour une application installée par TestFlight ;
++//                       par défaut false, l'App Store (une autre valeur se règle aussi, pour vérifier qu'elle vaut faux)
++//   jeton             le jeton de session déjà dans le trousseau, ou null
+ //   accord              l'accord d'iOS pour les messages : 'granted' | 'denied' | 'prompt'
+ //   accordApresDemande  ce que rend la demande d'accord
+ //   connexion           la feuille d'Apple : { issue: 'jeton', jetonIdentite } | { issue: 'annule' } | { issue: 'echec' }
+@@ -30,11 +32,12 @@
+   /** @typedef {{ issue: 'jeton', jetonIdentite: string } | { issue: 'annule' } | { issue: 'echec' }} FeuilleApple */
+   /** @typedef {{ issue: 'code', codeAutorisation: string } | { issue: 'annule' } | { issue: 'echec' }} FeuilleAutorisation */
+   /** @typedef {{ issue: 'retour', adresseRetour: string } | { issue: 'annule' } | { issue: 'echec' }} FeuilleSysteme */
+-  /** @type {{ appareil: string, fabrication: number, jeton: string | null, accord: string, accordApresDemande: string,
+-   *   connexion: FeuilleApple, autorisation: FeuilleAutorisation, google: FeuilleSysteme, partage: string,
+-   *   adresseAuLancement: string | null }} */
++  /** @type {{ appareil: string, fabrication: number, testflight: unknown, jeton: string | null, accord: string,
++   *   accordApresDemande: string, connexion: FeuilleApple, autorisation: FeuilleAutorisation, google: FeuilleSysteme,
++   *   partage: string, adresseAuLancement: string | null }} */
+   const r = Object.assign({
+-    appareil: 'iphone', fabrication: 1, jeton: /** @type {string | null} */ (null), accord: 'prompt', accordApresDemande: 'granted',
++    appareil: 'iphone', fabrication: 1, testflight: /** @type {unknown} */ (false), jeton: /** @type {string | null} */ (null),
++    accord: 'prompt', accordApresDemande: 'granted',
+     connexion: /** @type {FeuilleApple} */ ({ issue: 'annule' }),
+     autorisation: /** @type {FeuilleAutorisation} */ ({ issue: 'annule' }),
+     google: /** @type {FeuilleSysteme} */ ({ issue: 'annule' }),
+@@ -78,7 +81,7 @@
+ 
+   /** @type {Record<string, (o: Record<string, unknown>) => Promise<unknown>>} */
+   const natif = {
+-    'ElenchosNatif.appareil': async () => ({ appareil: r.appareil, fabrication: r.fabrication }),
++    'ElenchosNatif.appareil': async () => ({ appareil: r.appareil, fabrication: r.fabrication, testflight: r.testflight }),
+     'ElenchosNatif.lireJeton': async () => (trousseau === null ? {} : { jeton: trousseau }),
+     'ElenchosNatif.ecrireJeton': async (o) => {
+       if (typeof o.jeton !== 'string' || !/^[A-Za-z0-9_-]{16,128}$/.test(o.jeton)) throw refus('trousseau');
+diff --git a/jeu/tests/navigateur/harnais.ts b/jeu/tests/navigateur/harnais.ts
+index 20f1c69..67d93c9 100644
+--- a/jeu/tests/navigateur/harnais.ts
++++ b/jeu/tests/navigateur/harnais.ts
+@@ -43,6 +43,8 @@ export type Theme = 'clair' | 'sombre' | 'soir';
+ export type ReglagesPont = {
+   appareil?: 'iphone' | 'ipad' | 'mac';
+   fabrication?: number;
++  /** Une application installée par TestFlight (faux-pont.js) ; par défaut, l'App Store. */
++  testflight?: boolean;
+   jeton?: string | null;
+   accord?: 'granted' | 'denied' | 'prompt';
+   accordApresDemande?: 'granted' | 'denied';
+diff --git a/jeu/tests/navigateur/reglages.test.ts b/jeu/tests/navigateur/reglages.test.ts
+index 60dce2a..fc31e80 100644
+--- a/jeu/tests/navigateur/reglages.test.ts
++++ b/jeu/tests/navigateur/reglages.test.ts
+@@ -206,7 +206,7 @@ describe('les gestes des Réglages', () => {
+         'Après un effacement, les copies de secours de l’hébergeur disparaissent en quatre semaines environ. Si l’une d’elles sert après une panne, ton effacement est refait. Pour se protéger de qui envoie trop de demandes à la fois, le jeu peut garder en mémoire une empreinte de ton adresse internet, sans jamais l’écrire, ni dans la base ni ailleurs. Il l’oublie au plus tard un quart d’heure après le dernier échange entre ton iPhone et le jeu. L’hébergeur garde aussi, de son côté,']);
+       assert.ok(!n6.includes('n’est jamais gardée'), 'le code par e-mail, absent de la 1.0, n’est pas au présent');
+       assert.ok(!n6.includes('{'), 'chaque blanc est rempli');
+-      // Les lignes de l'essai (TestFlight, « Quitter ») ne sont pas dans la version publique.
++      // Les lignes de l'essai (TestFlight, « Quitter ») ne sont pas dans l'application de l'App Store.
+       assert.ok(!/\btest\b|testflight|quitter/.test(n6), 'aucune ligne de l’essai dans N6');
+       assert.deepEqual(await verifierEcran(p.page), []);
+       await p.page.getByRole('button', { name: '← Retour' }).click();
+@@ -226,6 +226,25 @@ describe('les gestes des Réglages', () => {
+     }
+   });
+ 
++  test('N6 dans une application installée par TestFlight : la ligne TestFlight, à sa place, son blanc rempli, une seule fois', async () => {
++    const srv = serveur();
++    const p = await versLesReglages({ srv, pont: { testflight: true } });
++    try {
++      await p.page.getByRole('button', { name: /^Qui, durée, droits/ }).click();
++      await attendreEcran(p.page, 'droits');
++      await p.page.getByText('Camille Exemple', { exact: false }).first().waitFor();
++      const n6 = await texte(p.page);
++      // Dans « Où, et chez qui », entre la relecture d'Apple et la dernière ligne (sortie/juridique.md, 2.1).
++      contient(n6, ['elle ne voit jamais un vrai cercle. Si Camille t’invite à essayer une version à venir avec TestFlight, l’outil de test d’Apple : Apple lui montre, pour chaque testeur, l’installation, les ouvertures et les plantages, jamais tes réponses. Ce que tu envoies avec le bouton de retour de TestFlight passe par Apple : n’y mets pas de capture qui montre des réponses. Aucune de tes réponses, ni rien qui porte ton nom, ne va à une IA.']);
++      assert.equal(n6.split('testflight').length - 1, 2, 'la seule ligne TestFlight, qui nomme deux fois l’outil');
++      assert.ok(!n6.includes('{'), 'chaque blanc est rempli');
++      assert.ok(!/quitter/.test(n6), '« Quitter un cercle » reste sans objet');
++      assert.deepEqual(await verifierEcran(p.page), []);
++    } finally {
++      await p.fermer();
++    }
++  });
++
+   test('« Emporter mes données » par le partage de fichiers du web, quand il existe', async () => {
+     const srv = serveur();
+     const p = await versLesReglages({ srv });
+diff --git a/jeu/tests/socle/pages-sans-base.test.ts b/jeu/tests/socle/pages-sans-base.test.ts
+index ac51e49..6394436 100644
+--- a/jeu/tests/socle/pages-sans-base.test.ts
++++ b/jeu/tests/socle/pages-sans-base.test.ts
+@@ -186,6 +186,8 @@ test('« Qui, durée, droits » (N6) : le texte de l’application, en entier, s
+     assert.equal(r.split(DROITS.RESPONSABLE_CONTACT).length - 1, 6, 'le contact, partout où N6 le demande (En bref, Qui, Ce qui est gardé, Tes droits, Les textes, Mentions légales : juridique.md, 2.1)');
+     // Aucune note de travail, aucun crochet ni blanc restés dans le texte.
+     assert.ok(!/\[|\]|\{[a-zA-Z]+\}|UX|Juridique|à vérifier/.test(r.replace(/<[^>]+>/g, '')), 'notes de travail');
++    // Hors de l'application, jamais la ligne TestFlight (REGLAGES.n6.testflight) : le site ne sait pas d'où vient qui le lit.
++    assert.ok(!/testflight|\btest/i.test(r.replace(/<[^>]+>/g, '')), 'aucune ligne TestFlight sur le site');
+     // Les corrections d'UX pour la mise en forme (mots-etape2.md, partie 20) : sans marque de genre.
+     for (const bout of ['Tu seras prévenu', 'Si tu t’es connecté', 'celle qui t’a invité']) assert.ok(!r.includes(bout), bout);
+     assert.ok(r.includes(echapper(typographier('on te prévient dans le jeu au moins un mois avant.'))));
