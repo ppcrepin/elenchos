@@ -1,6 +1,6 @@
 # La fiche de l'App Store : les textes
 
-*21 décembre 2026. UX. Application de D-075 (publication sur l'App Store dans la semaine). Relu le 21 décembre 2026 par Cohérence (`docs/etape-6/rapports/sortie-coherence-finale.md`) et par le Vérificateur (`sortie-verification-finale.md`) ; corrections appliquées le même soir, sans seconde relecture.*
+*21 décembre 2026. UX. Application de D-075 (publication sur l'App Store dans la semaine). Relu le 21 décembre 2026 par Cohérence (`docs/etape-6/rapports/sortie-coherence-finale.md`) et par le Vérificateur (`sortie-verification-finale.md`) ; corrections appliquées le même soir, sans seconde relecture. La partie 2, et la ligne des captures de la fiche technique, ont été modifiées ensuite par Front-end (`docs/etape-6/rapports/captures-legendes.md`), puis relues le 22 décembre 2026 par Cohérence (`google-captures-coherence.md`, compatible avec réserves) et par le Vérificateur (`google-captures-verification.md` : captures 1 à 3 à reprendre ; capture 4, légendes et mise en page OK). Le pari de la capture 3 est corrigé ; les captures 1 à 3 restent à refaire avant l'envoi (partie 2).*
 
 **Ce qu'il y a ici** : chaque champ de la fiche, prêt à coller dans App Store Connect, avec sa longueur. Les longueurs sont comptées par un script, en caractères ; entre parenthèses, en octets, au cas où App Store Connect compterait ainsi les lettres accentuées.
 
@@ -114,6 +114,8 @@ Les quatre captures sont faites par `jeu/outils/captures-app-store.ts` (Front-en
 | `2-deviner` (Deviner) | Qui, dans ton cercle, a pensé ça ? | Le lendemain, tu devines. |
 | `3-revelation-18h` (la révélation) | À 18h, le cercle découvre qui avait dit quoi. | aucune, tant que l'écran ne montre ni le vote ni l'auteur |
 | `4-titres-du-dimanche` (le premier titre du dimanche : « Le Devin : Camille ») | Entre proches, de 3 à 10. | Le dimanche, les titres de la semaine. |
+
+**Ne pas envoyer à Apple en l'état : les captures 1 à 3 sont à refaire avant l'envoi.** Elles montrent encore des textes inventés sous « Un vrai texte de l'Assemblée nationale », et la légende 1 dit « Chaque jour, un vrai texte de l'Assemblée. ». Elles sont refaites avec les vrais textes des deux premiers jours du jeu, déjà joués, après la deuxième révélation : le texte du premier jour, avec ses vraies raisons, pour les captures 2 et 3 (« Hier : … ») ; celui du deuxième jour pour la capture 1. Contenu en donne les titres, les lignes et les raisons mot pour mot ; Contenu et Juridique vérifient qu'ils conviennent à la vitrine (aucun mot qui penche, `sortie/juridique.md`, partie 6). Si l'un ne convient pas, on prend un autre texte déjà révélé, jamais un texte du lot avant sa révélation (D-070, point 2 ; D-037). Front-end relance ensuite l'outil. Les légendes ne changent pas, et l'étiquette « Un vrai texte de l'Assemblée nationale » reste à l'écran. D'ici là, ces captures ne partent pas.
 
 Les trois premières captures sont celles qu'on voit dans les résultats de recherche : elles portent la promesse et le rendez-vous de 18h.
 

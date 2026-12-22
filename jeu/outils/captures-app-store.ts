@@ -102,11 +102,13 @@ const REPONDRE = aujourdhuiBase(
   { deviner: 'fait', repondre: 'en_cours', cercles: [] },
 );
 
-// 3. La révélation de 18h : une carte attribuée à Inès, et c'était bien elle, avec sa raison.
+// 3. La révélation de 18h : une carte attribuée à Inès, et c'était bien elle. Sa raison est visible dans Deviner
+// (capture 2) : on ne parie pas sur le « pourquoi » d'une telle carte (règle 9, D-038), d'où un pari sans pourquoi et le
+// verdict « juste » (relecture de Cohérence du 22 décembre 2026, B1).
 const ETAPES: EtapeRevelation[] = [
   {
     id: 'a-1', type: 'attribution', cercle: FAMILLE, rang: 1, total: 3, points: null,
-    carte: { position: 4, raison: RAISONS_HIER[0], pari: { visage: INES, pourquoi: RAISONS_HIER[0] }, auteur: INES, verdict: 'juste_et_raison', saRaison: null },
+    carte: { position: 4, raison: RAISONS_HIER[0], pari: { visage: INES, pourquoi: null }, auteur: INES, verdict: 'juste', saRaison: null },
   },
   {
     id: 'a-2', type: 'attribution', cercle: FAMILLE, rang: 2, total: 3, points: null,

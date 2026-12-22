@@ -12,10 +12,12 @@
 > **Ensuite, vous reprenez sur deux signaux, l'un après l'autre :**
 > - Apple a donné son accord (1.9), même si c'est avant 5.1 : vous faites 1.11 et la fin de la partie 2 (15 min), puis vous nous écrivez « Partie 2 faite. » L'équipe fabrique alors l'application, avec votre « allez-y » du jour. Sans accord d'Apple le mercredi 23 décembre au soir, écrivez-le-nous (partie 6).
 > - L'équipe vous écrit « Elenchos est dans TestFlight », avec la date à écrire dans `PREMIER_JOUR` : vous faites 5.2 et 5.3 d'affilée (35 min).
+>
+> **Puis, après 5.3 et avant l'envoi à Apple :** 5.5, la connexion avec Google (25 à 40 min).
 
-*UX, avec Back-end ; relu par Cohérence et le Vérificateur (OK avec corrections, appliquées), 21 décembre 2026 au soir. Écrans d'Apple et de GitHub d'après leurs pages d'aide (relevé de Front-end, 16 octobre 2026) ; écrans de Scalingo d'après sa documentation (relue le 16 octobre 2026, deux fois : la seconde pour le redémarrage, règle 3 ; copie du 21 décembre 2026 pour la répétition) et le pas-à-pas du test de 18h. Le côté serveur de 5.1 à 5.3 a été rejoué par Back-end au plus près de Scalingo le 21 décembre 2026, sans ses écrans ni un iPhone. Ce qui n'a pas pu être vérifié est marqué ▲. Ce qui a changé depuis la première version : tout à la fin.*
+*UX, avec Back-end ; relu par Cohérence et le Vérificateur (OK avec corrections, appliquées), 21 décembre 2026 au soir ; 5.5, ajoutée ensuite, relue à part le 22 décembre 2026 par Cohérence (compatible avec réserves) et par le Vérificateur (OK avec corrections), corrections appliquées (voir tout à la fin). Écrans d'Apple et de GitHub d'après leurs pages d'aide (relevé de Front-end, 16 octobre 2026) ; écrans de Scalingo d'après sa documentation (relue le 16 octobre 2026, deux fois : la seconde pour le redémarrage, règle 3 ; copie du 21 décembre 2026 pour la répétition) et le pas-à-pas du test de 18h. Le côté serveur de 5.1 à 5.3 a été rejoué par Back-end au plus près de Scalingo le 21 décembre 2026, sans ses écrans ni un iPhone. Ce qui n'a pas pu être vérifié est marqué ▲. Ce qui a changé depuis la première version : tout à la fin.*
 
-**En tout : environ 2 h 45 de gestes, en cinq fois, sur quelques jours** (le plan annonçait environ 2 heures ; le détail des gestes ajoute trois quarts d'heure), plus l'attente d'une réponse d'Apple (durée inconnue, 1.9). Il vous en reste environ 1 h 10 : 5.1 le mardi 22, puis 1.11 et la fin de la partie 2, puis 5.2 et 5.3. Ensuite, 2 minutes chaque soir jusqu'à l'envoi à Apple (5.4), et, quand vous voulez après 5.3, 25 minutes pour la connexion avec Google (5.5).
+**En tout : de 3 h 10 à 3 h 25 de gestes, en six fois, sur quelques jours** (le plan annonçait environ 2 heures ; le détail des gestes, Google compris, ajoute de 1 h 10 à 1 h 25), plus l'attente d'une réponse d'Apple (durée inconnue, 1.9). Il vous en reste de 1 h 35 à 1 h 50 : 5.1 le mardi 22, puis 1.11 et la fin de la partie 2, puis 5.2 et 5.3, puis 5.5, la connexion avec Google (25 à 40 min), avant l'envoi à Apple. En plus, 2 minutes chaque soir après 5.3, jusqu'à l'envoi à Apple (5.4).
 
 **Ce que ça coûte.** Rien pendant 30 jours. Ensuite, environ 26 € TTC par mois chez Scalingo, l'hébergeur, si vous continuez : la question vous sera posée une semaine avant (D-055, D-063). Une fois Elenchos sur l'App Store, arrêter coûte environ un mois de plus (≈ 26 €) : le jeu doit prévenir les joueurs 31 jours avant (D-077, point 7, à ratifier). Tout le reste de ces gestes est gratuit, à une exception déjà engagée : votre compte Apple, qui se renouvelle chaque année pour environ 99 € (1.7). Plus tard, le domaine elenchos.fr, environ 6 à 10 € par an, vous sera présenté avec son prix avant tout achat (D-075, D-063).
 
@@ -29,7 +31,7 @@
 | Dès qu'Apple a donné son accord (1.9), à tout moment | 1.11, puis 2. GitHub (les secrets qui manquent), puis « Partie 2 faite » (4). L'équipe fabrique ensuite l'application, avec votre « allez-y » du jour (4). | 15 min |
 | Quand l'équipe vous écrit « Elenchos est dans TestFlight » | Écrire dans `PREMIER_JOUR` la date que l'équipe vous donne (3.7), puis 5.2 et 5.3 d'affilée : les trois clés du serveur, la page publique, Elenchos sur votre iPhone | 35 min |
 | Les soirs suivants | 5.4 : le message de 18h est-il arrivé ? | 2 min par soir |
-| Quand vous voulez après 5.3, de préférence avant l'envoi à Apple | 5.5 : la connexion avec Google. Elle ne bloque ni TestFlight ni l'envoi à Apple. | 25 min |
+| Après 5.3, avant l'envoi à Apple | 5.5 : la connexion avec Google. Elle ne bloque pas TestFlight. Elle se fait avant l'envoi à Apple : la première version prévoit Google (D-075, point 1), et le relecteur d'Apple doit le voir. | 25 à 40 min |
 
 En cas de souci : partie 6.
 
@@ -242,7 +244,7 @@ APPLE_CLE_CONNEXION=…le contenu du fichier de 1.5, sur une seule ligne
 
 **Les trois clés du serveur** (`SECRET_SESSION`, `CLE_REPONSES`, `CLE_IDENTITES`) : ne les ajoutez pas maintenant. Elles viennent quand Elenchos est dans TestFlight (5.2) : tant qu'elles manquent toutes les trois, le serveur ne fait rien d'autre que servir une page qui les crée au hasard dans votre navigateur.
 
-**Google** (`GOOGLE_ID_CLIENT`, `GOOGLE_SECRET_CLIENT`) : pas maintenant. Ils viennent avec 5.5, quand vous voulez après 5.3 ; ses gestes sont écrits. Sans eux, Elenchos propose seulement la connexion avec Apple, et rien ne bloque.
+**Google** (`GOOGLE_ID_CLIENT`, `GOOGLE_SECRET_CLIENT`) : pas maintenant. Ils viennent avec 5.5, après 5.3 et avant l'envoi à Apple ; ses gestes sont écrits. Sans eux, Elenchos propose seulement la connexion avec Apple : TestFlight n'attend pas, mais l'envoi à Apple attend 5.5.
 
 N'ajoutez rien d'autre. Ne touchez pas à `SCALINGO_POSTGRESQL_URL`, posé par Scalingo avec la base, et ne la copiez nulle part. **Ni `FIN_DU_TEST`, ni `COMPTE_PORTEUR`.** `COMPTE_PORTEUR` ne sert plus (D-075 ; et « Créer mon cercle », D-077, point 1, à ratifier). `FIN_DU_TEST` ne se pose que pour annoncer un arrêt d'Elenchos, au moins 31 jours avant, quand l'équipe vous en donne la ligne (D-077, point 7, à ratifier). Si vous les aviez déjà ajoutés, supprimez-les avant 5.1. `LIEN_APP_STORE`, l'adresse d'Elenchos dans l'App Store, viendra le jour de la sortie : l'équipe vous écrira la ligne.
 
@@ -335,19 +337,21 @@ Chaque soir jusqu'à l'envoi à Apple, à partir du soir de 5.3 si vous l'avez f
 
 Si une Concentration (Ne pas déranger, Sommeil…) ou un Résumé programmé était actif vers 18h, ajoutez-le à la ligne : ils peuvent retenir l'affichage. Un soir où l'iPhone était éteint ne compte pas : on en ajoute un.
 
-La première révélation commune a lieu le lendemain de 5.2 à 18h (le mercredi 23, si vous commencez 5.2 le mardi 22 avant 16h30), ou le surlendemain si vous l'avez commencée après 16h30 ; la deuxième, le jour suivant. Après ces deux révélations, l'équipe vous propose l'envoi à Apple (D-075).
+La première révélation commune a lieu le lendemain de 5.2 à 18h (le mercredi 23, si vous commencez 5.2 le mardi 22 avant 16h30), ou le surlendemain si vous l'avez commencée après 16h30 ; la deuxième, le jour suivant. Après ces deux révélations, et 5.5 faite, l'équipe vous propose l'envoi à Apple (D-075).
 
-### 5.5 La connexion avec Google (quand vous voulez après 5.3, 25 min environ, 0 €)
-Elle ajoute **Continuer avec Google** sous **Continuer avec Apple**, pour vos proches qui préfèrent Google. Sans elle, Elenchos propose seulement Apple, et rien ne bloque : ni TestFlight, ni l'envoi à Apple. Une fois faite, le bouton apparaît de lui-même, sans nouvelle version de l'application : c'est le serveur qui dit à l'application quelles connexions proposer.
+### 5.5 La connexion avec Google (après 5.3, avant l'envoi à Apple, 25 à 40 min, 0 €)
+Elle ajoute **Continuer avec Google** sous **Continuer avec Apple**, pour vos proches qui préfèrent Google. Sans elle, Elenchos propose seulement Apple : TestFlight n'attend pas, mais l'envoi à Apple attend 5.5, puisque la première version prévoit Google (D-075, point 1) et que le relecteur d'Apple doit le voir. Une fois faite, le bouton apparaît de lui-même, sans nouvelle version de l'application : c'est le serveur qui dit à l'application quelles connexions proposer.
 
-**Quand.** À tout moment après 5.2 et 5.3 : il faut que le serveur ait ses trois clés, et vous votre compte, pour la vérification de la fin. Le mieux : avant l'envoi à Apple, puisque la première version prévoit Google (D-075). Trois réserves :
+**Quand.** À tout moment après 5.2 et 5.3 : il faut que le serveur ait ses trois clés, et vous votre compte, pour la vérification de la fin. À faire avant l'envoi à Apple (D-075, point 1). Trois réserves :
 - pas entre 17h30 et 18h30 : la vérification vous déconnecte quelques minutes, et le message du soir (5.4) doit trouver votre iPhone connecté ;
 - si Elenchos est déjà en relecture chez Apple, écrivez-nous avant : un bouton Google qui échouerait pendant la relecture pourrait valoir un refus ;
 - une fois Elenchos sur l'App Store, jamais de 15h à 19h ni le dimanche (règle 3).
 
-**Ce que ça coûte : 0 €.** Google ne demande aucune carte pour cela : ni le projet, ni l'écran d'accord, ni le client ne sont payants. **Si Google vous demande une carte, propose un « essai gratuit » ou parle de facturation : ne donnez rien, ne touchez pas ce bouton, et écrivez-nous** (D-063).
+**Ce que ça coûte : 0 €.** Google ne demande aucune carte pour cela : ni le projet, ni l'écran d'accord de Google, ni le client ne sont payants. **Si Google vous demande une carte, propose un « essai gratuit » ou parle de facturation : ne donnez rien, ne touchez pas ce bouton, et écrivez-nous** (D-063).
 
 **À avoir sous la main** : votre ordinateur ; votre compte Google personnel, celui de votre adresse Gmail, pas un compte de travail ou d'école ; vos accès à Scalingo ; votre gestionnaire de mots de passe ; votre iPhone, avec Elenchos.
+
+**Quel compte Google, avant le geste 1.** L'adresse d'assistance choisie au geste 3 peut se voir sur la page de Google que voient les joueurs ▲, et Google ne la propose que parmi les adresses du compte qui crée le projet ▲. Elle doit être celle de `RESPONSABLE_CONTACT` (3.7) : vous n'avez choisi de rendre publique qu'une seule adresse (D-076, point 4). Si c'est une adresse Gmail, connectez-vous à Google avec ce compte-là. Si ce n'est pas une adresse Gmail, arrêtez-vous et écrivez-nous avant de commencer : une seconde adresse à vous deviendrait publique.
 
 > **Écrans de Google : tous de mémoire.** Nous n'en avons vu aucun, et Google renomme souvent ses menus : chaque mot de Google porte donc un ▲. Si l'écran dit autre chose, suivez-le s'il est clair ; sinon, arrêtez-vous et écrivez-nous. Les mots d'Elenchos, eux, sont ceux de l'application.
 
@@ -355,18 +359,18 @@ Elle ajoute **Continuer avec Google** sous **Continuer avec Apple**, pour vos pr
 1. Sur votre ordinateur, tapez `https://console.cloud.google.com` et connectez-vous avec votre compte Google personnel. La première fois, Google demande votre pays et votre accord à ses conditions ▲ : acceptez. Si un bandeau propose un **essai gratuit** ▲ (des dollars offerts), ne le touchez pas : il demande une carte, et rien ici n'en a besoin.
 2. En haut de la page, le sélecteur de projet ▲, puis **Nouveau projet** ▲. Nom : `elenchos`. **Emplacement** ▲ : laissez **Aucune organisation** ▲. **Créer** ▲. Choisissez ensuite `elenchos` dans le même sélecteur : son nom s'affiche en haut. Si un projet `elenchos` existe déjà (préparé en octobre pour le test de 18h), choisissez-le au lieu d'en créer un autre.
 
-**L'écran d'accord, ouvert à tous (10 min)**
+**L'écran d'accord de Google, ouvert à tous (10 min)**
 C'est la page de Google que voit un joueur qui touche « Continuer avec Google ».
 
 3. Menu ☰, en haut à gauche, puis **Google Auth Platform** ▲ (parfois **API et services** › **Écran de consentement OAuth** ▲), puis **Commencer** ▲ (« Get started ») :
-   - **Informations sur l'application** ▲ : nom `Elenchos` ; **Adresse e-mail d'assistance utilisateur** ▲ : la vôtre, choisie dans la liste. **Suivant** ▲.
+   - **Informations sur l'application** ▲ : nom `Elenchos` ; **Adresse e-mail d'assistance utilisateur** ▲ : celle de `RESPONSABLE_CONTACT`, choisie dans la liste (voir sous ce geste). **Suivant** ▲.
    - **Audience** ▲ : **Externe** ▲ (« External »). **Interne** ▲ n'existe que pour les comptes d'entreprise. **Suivant** ▲.
    - **Coordonnées** ▲ : votre adresse e-mail. **Suivant** ▲.
    - Cochez votre accord au **Règlement sur les données utilisateur des services d'API Google** ▲. **Continuer** ▲, puis **Créer** ▲.
 
-   Si la page montre un écran d'accord déjà réglé (le projet d'octobre) au lieu de **Commencer** ▲ : menu **Marque** ▲ (« Branding »), nom `Elenchos`, enregistrez, puis passez au geste 4.
+   Si la page montre un écran d'accord de Google déjà réglé (le projet d'octobre) au lieu de **Commencer** ▲ : menu **Marque** ▲ (« Branding »), nom `Elenchos`, adresse d'assistance : celle de `RESPONSABLE_CONTACT` ▲, enregistrez, puis passez au geste 4.
 
-   L'adresse d'assistance peut se voir sur la page de Google, dans les informations sur l'application ▲. Si ce n'est pas celle de `RESPONSABLE_CONTACT` (3.7), elle devient publique elle aussi.
+   L'adresse d'assistance peut se voir sur la page de Google, dans les informations sur l'application ▲. Choisissez celle de `RESPONSABLE_CONTACT` (3.7). Si elle n'est pas dans la liste, arrêtez-vous et écrivez-nous : une seconde adresse publique irait au-delà de ce que vous avez choisi (D-076, point 4).
 4. Menu **Accès aux données** ▲ (« Data Access ») : **n'ajoutez rien**. Elenchos ne demande à Google que l'identifiant de votre compte, ni votre adresse ni votre nom (D-061), et cette demande-là n'a pas à être ajoutée ici. Menu **Marque** ▲ : **pas de logo** (Google examine un logo avant de le montrer ▲), et laissez vides les liens vers une page d'accueil, des règles de confidentialité ou des conditions d'utilisation ▲. Si Google demande un **domaine autorisé** ▲, écrivez `scalingo.io`.
 5. Menu **Audience** ▲ : l'**état de publication** ▲ dit **Test** ▲ (« Testing »). Touchez **Publier l'application** ▲ (« Publish app »), puis **Confirmer** ▲. L'état devient **En production** ▲.
    - **Pourquoi** : en mode Test, seuls les comptes inscrits à la main peuvent entrer. Le relecteur d'Apple et vos proches seraient refusés.
@@ -410,7 +414,7 @@ Elle passe par « J'ai déjà un compte ». Elenchos ne trouvera aucun compte li
 14. Sur le même écran, touchez **Se connecter avec Apple** et confirmez par Face ID ou par votre code. Vous retrouvez votre cercle et vos réponses. Dans **Moi** › **Réglages**, la ligne **Connexion** dit « Apple », et l'interrupteur **Recevoir le message de 18h** est allumé : l'application rend l'abonnement d'elle-même à la reconnexion ▲. S'il est éteint, touchez-le.
 
 Écrivez-nous :
-> 5.5 faite. En haut de sa page, Google montre : [l'adresse ou le nom affiché]. [La phrase sur ce que Google partage, s'il y en avait une.]
+> 5.5 faite. En haut de sa page, Google montre : [le nom ou l'adresse de site affiché à la place d'« Elenchos », pas votre adresse e-mail]. [La phrase sur ce que Google partage, s'il y en avait une.]
 
 Ni l'ID client, ni le code secret, ni votre mot de passe ou un code de Google, ni une capture de la fenêtre du geste 7 ou de l'onglet **Environment**.
 
@@ -436,13 +440,12 @@ Ni l'ID client, ni le code secret, ni votre mot de passe ou un code de Google, n
 | Google demande une carte, propose un « essai gratuit » ou parle de facturation (5.5) | Ne donnez rien et ne touchez pas ce bouton : rien de 5.5 n'est payant. Écrivez-nous les mots de l'écran (D-063). |
 | Google refuse l'adresse de retour ou le domaine `scalingo.io`, ou parle de vérification (5.5, gestes 5 et 6) | N'envoyez rien à Google et n'achetez aucun domaine. Écrivez-nous ses mots : la question du domaine vous sera reposée d'abord (D-054, point 2). |
 | **Continuer avec Google** n'apparaît pas (5.5, geste 11) | Onglet **Logs** ▲ : si une ligne « reglages incomplets » nomme encore `GOOGLE_ID_CLIENT` ou `GOOGLE_SECRET_CLIENT`, corrigez ce réglage (5.5, geste 8), enregistrez, redémarrez. Sinon, fermez tout à fait Elenchos et rouvrez-la. Si le bouton manque encore, écrivez-nous. |
-| La page de Google affiche « Accès bloqué » ou « access_denied » ▲ (5.5, geste 12) | L'écran d'accord est encore en mode Test : menu **Audience** ▲, **Publier l'application** ▲ (5.5, geste 5). Puis recommencez au geste 11. |
-| La page de Google affiche « redirect_uri_mismatch » ou « invalid_client » ▲ (5.5, geste 12) | Une valeur est mal copiée : pour la première, l'adresse de retour du client (5.5, geste 6) ; pour la seconde, `GOOGLE_ID_CLIENT` chez Scalingo (enregistrez, redémarrez). Fermez la page de Google (**Annuler** ▲, en haut), attendez un quart d'heure (Google peut mettre quelques minutes à prendre un client neuf ou un changement en compte ▲), puis recommencez au geste 11. Pour toute autre erreur de Google, écrivez-nous son code et ses mots. |
+| La page de Google affiche « Accès bloqué » ▲, ou une autre erreur (5.5, geste 12) | Lisez la ligne « Erreur … » sous le titre ▲. `403 : access_denied` : l'écran d'accord de Google est encore en mode Test (5.5, geste 5 : menu **Audience** ▲, **Publier l'application** ▲). `400 : redirect_uri_mismatch` : l'adresse de retour du client est mal copiée (5.5, geste 6). `401 : invalid_client` : `GOOGLE_ID_CLIENT` est mal copié chez Scalingo (corrigez, enregistrez, redémarrez). Fermez la page de Google (**Annuler** ▲, en haut), attendez un quart d'heure (Google peut mettre quelques minutes à prendre un client neuf ou un changement en compte ▲), puis recommencez au geste 11. Autre code : écrivez-nous son code et ses mots. |
 | Après la page de Google, Elenchos dit « La connexion à ton compte n'a pas abouti. Tu peux recommencer. » (5.5) | Le plus souvent, le code secret est mal copié : l'onglet **Logs** montre alors une ligne qui contient « jeton refuse ». Recopiez `GOOGLE_SECRET_CLIENT` depuis votre fiche « Elenchos Google », enregistrez, redémarrez, puis recommencez une fois au geste 11. Si ça revient, écrivez-nous « jeton refuse ». |
 | Elenchos dit « Ce compte Google est celui de ton travail ou de ton école », ou « La connexion avec Google n'a pas abouti » (5.5) | Le premier : recommencez avec votre compte Gmail personnel. Le second : vous avez refusé sur la page de Google, ou Google a refusé ; recommencez une fois, puis écrivez-nous ses mots. |
 | Le code secret de Google est perdu : la fenêtre du geste 7 s'est fermée trop tôt (5.5) | Pas grave. Console de Google, **Clients** ▲, `elenchos-serveur`, **Ajouter un code secret** ▲ ; mettez le nouveau dans `GOOGLE_SECRET_CLIENT`, enregistrez, redémarrez, puis supprimez l'ancien chez Google ▲. Si ce bouton n'existe pas, créez un autre client (geste 6) et remplacez les deux lignes. |
 | Après la vérification, **Se connecter avec Apple** ne vous rend pas votre compte (5.5, geste 14) | Ne touchez pas **Créer mon cercle**. Votre compte n'est pas effacé : la déconnexion n'efface rien. Écrivez-nous les mots de l'écran. |
-| Google ne marche toujours pas, et l'envoi à Apple approche | L'équipe peut vous demander de retirer les deux lignes `GOOGLE_…` chez Scalingo, puis de redémarrer : le bouton disparaît, et Elenchos propose Apple seul, comme avant 5.5. |
+| Google ne marche toujours pas, et l'envoi à Apple approche | L'équipe vous pose la question avant l'envoi, par un QCM : attendre Google, ou sortir avec Apple seul et ajouter Google ensuite. Envoyer la 1.0 sans Google modifierait D-075, point 1 : c'est vous qui tranchez. Si vous choisissez Apple seul, vous retirez les deux lignes `GOOGLE_…` chez Scalingo, puis vous redémarrez : le bouton disparaît, et Elenchos propose Apple seul, comme avant 5.5. |
 | Une clé ou un fichier .p8 est perdu | Pas grave : on révoque la clé (même page que sa création, **Revoke**), on en crée une autre, gratuitement, et vous la ressaisissez là où vivait l'ancienne (GitHub ou Scalingo). |
 | Une clé a été montrée (envoyée, capturée, collée au mauvais endroit) | Même chose, tout de suite. Écrivez-nous « une clé a été exposée », sans sa valeur. |
 | Un e-mail « Apple », « Google », « GitHub » ou « Scalingo » vous demande d'agir | Ne cliquez pas. Ouvrez le site à la main. |
@@ -479,4 +482,4 @@ Jusqu'à la sortie seulement, nous vous demandons parfois un extrait du journal 
 
 *Pour mémoire.* Première version du 16 octobre 2026, relue par le Vérificateur ; corrigée le 21 décembre 2026 au soir d'après les relectures finales et la répétition de l'installation. Nouvel ordre : le jour J (la mise en ligne, prévue le mardi 22 décembre), votre « allez-y », puis 5.1 seulement ; les trois clés du serveur (5.2) attendent qu'Elenchos soit dans TestFlight (D-077, point 4, à ratifier). Jusqu'à la sortie sur l'App Store, il n'y a plus d'heures interdites ni de feu vert la veille : votre « allez-y » écrit, le jour même, suffit. Pas de `FIN_DU_TEST` à l'installation (il ne sert qu'à annoncer un arrêt, D-077, point 7), et plus de `COMPTE_PORTEUR` : vous entrez dans le jeu par « Créer mon cercle » (D-077, point 1, à ratifier). `PREMIER_JOUR` : l'équipe vous en donne la date juste avant 5.2 (3.7), pour que vous répondiez au premier texte dès votre entrée.
 
-Ajouté tard le 21 décembre 2026 : 5.5, la connexion avec Google (Back-end, d'après le code du serveur et de l'application, et les gestes Google du test de 18h, mis à jour), à faire quand vous voulez après 5.3 ; 3.7 et la partie 6 y renvoient.
+Ajouté tard le 21 décembre 2026 : 5.5, la connexion avec Google (Back-end, d'après le code du serveur et de l'application, et les gestes Google du test de 18h, mis à jour), à faire après 5.3 et avant l'envoi à Apple ; 3.7 et la partie 6 y renvoient. Relue par Cohérence (compatible avec réserves) et par le Vérificateur (OK avec corrections) le 22 décembre 2026 ; corrections appliquées : 5.5 se fait avant l'envoi à Apple, et l'envoyer sans Google serait votre décision, par un QCM (D-075, point 1) ; l'adresse d'assistance de Google est celle de `RESPONSABLE_CONTACT` (D-076, point 4) ; les erreurs de Google se lisent sur une seule ligne de la partie 6 ; 25 à 40 min au lieu de 25.

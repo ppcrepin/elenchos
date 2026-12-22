@@ -1,6 +1,6 @@
 # La fiche App Store d'Elenchos : la part technique
 
-*21 décembre 2026. Front-end. Application de D-075 (l'App Store dans la semaine). Relu le 21 décembre 2026 par Cohérence (`docs/etape-6/rapports/sortie-coherence-finale.md`, compatible avec réserves) et par le Vérificateur (`sortie-verification-finale.md`, OK avec corrections) ; corrections appliquées le même soir, sans seconde relecture.*
+*21 décembre 2026. Front-end. Application de D-075 (l'App Store dans la semaine). Relu le 21 décembre 2026 par Cohérence (`docs/etape-6/rapports/sortie-coherence-finale.md`, compatible avec réserves) et par le Vérificateur (`sortie-verification-finale.md`, OK avec corrections) ; corrections appliquées le même soir, sans seconde relecture. La ligne des captures (partie 4), et la partie 2 de la fiche des textes, ont été modifiées ensuite par Front-end (`docs/etape-6/rapports/captures-legendes.md`), puis relues le 22 décembre 2026 par Cohérence (`google-captures-coherence.md`, compatible avec réserves) et par le Vérificateur (`google-captures-verification.md` : captures 1 à 3 à reprendre ; capture 4, légendes et mise en page OK). Le pari de la capture 3 est corrigé ; les captures 1 à 3 restent à refaire avant l'envoi (partie 4).*
 
 **Ce que c'est.** La liste de tous les champs que vous remplirez dans App Store Connect pour la première version, dans l'ordre des pages d'Apple. Pour chaque champ, une des trois réponses :
 - **une valeur**, quand elle est technique : à taper telle quelle ;
@@ -78,7 +78,7 @@ L'iPad, lui, reste coché d'office : une application pour iPhone s'installe auss
 
 | Champ | Réponse | Pourquoi, ou d'où |
 |---|---|---|
-| **Captures, iPhone 6,9 pouces** | les 4 fichiers de `docs/etape-6/sortie/captures/`, dans l'ordre de leur numéro (pas le sous-dossier `ecrans/` : les mêmes écrans, sans légende) | 1290 × 2796 pixels, PNG sans transparence, légende posée sur l'image (fiche des textes, partie 2). Ce format est accepté pour l'emplacement de 6,9 pouces (de mémoire). App Store Connect refuse sur-le-champ une taille qu'il n'accepte pas : vous le sauriez tout de suite. Les autres tailles d'iPhone sont tirées de celles-ci par Apple. |
+| **Captures, iPhone 6,9 pouces** | **Ne pas envoyer à Apple en l'état : à refaire avant l'envoi.** Les captures 1 à 3 montrent encore des textes inventés sous « Un vrai texte de l'Assemblée nationale ». Elles seront refaites avec les vrais textes des deux premiers jours du jeu, que vous aurez joués, après la deuxième révélation ; Contenu et Juridique vérifient d'abord qu'ils conviennent à la vitrine, et les légendes ne changent pas (fiche des textes, partie 2). Ensuite : les 4 fichiers de `docs/etape-6/sortie/captures/`, dans l'ordre de leur numéro (pas le sous-dossier `ecrans/` : les mêmes écrans, sans légende) | 1290 × 2796 pixels, PNG sans transparence, légende posée sur l'image (fiche des textes, partie 2). Ce format est accepté pour l'emplacement de 6,9 pouces (de mémoire). App Store Connect refuse sur-le-champ une taille qu'il n'accepte pas : vous le sauriez tout de suite. Les autres tailles d'iPhone sont tirées de celles-ci par Apple. |
 | **Captures d'iPad** | aucune | L'application est pour iPhone seulement (`TARGETED_DEVICE_FAMILY = 1`). |
 | **Aperçus vidéo** | aucun | — |
 | **Texte promotionnel** (170 signes) | UX | — |
