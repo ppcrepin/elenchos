@@ -1,0 +1,66 @@
+{
+  "4813": {
+    "objet": "article",
+    "issue": "adopte",
+    "etape": "navette",
+    "date": "2025-12-17",
+    "suite": null,
+    "auteur": {
+      "type": "gouvernement",
+      "nom": "François Bayrou",
+      "groupe": null,
+      "depot": "2025-05-15"
+    },
+    "commission": "commission des affaires culturelles et de l'éducation",
+    "orateurs": {
+      "Florent Boudié": {
+        "vote": "pour",
+        "groupe": "Ensemble pour la République"
+      },
+      "Marie-José Allemand": {
+        "vote": "contre",
+        "groupe": "Socialistes et apparentés"
+      },
+      "Yoann Gillet": {
+        "vote": "pour",
+        "groupe": "Rassemblement National"
+      },
+      "Élisa Martin": {
+        "vote": "contre",
+        "groupe": "La France insoumise - Nouveau Front Populaire"
+      }
+    }
+  },
+  "6525": {
+    "objet": "resolution",
+    "issue": "adopte",
+    "etape": "aucune",
+    "date": "2026-05-11",
+    "suite": null,
+    "auteur": {
+      "type": "depute",
+      "nom": "Constance Le Grip",
+      "groupe": "Ensemble pour la République",
+      "depot": "2025-09-24"
+    },
+    "commission": "commission des affaires étrangères",
+    "orateurs": {
+      "Carole Guillerm": {
+        "vote": "pour",
+        "groupe": "Les Démocrates"
+      },
+      "Charlotte Parmentier-Lecocq": {
+        "vote": "pour",
+        "groupe": "Horizons & Indépendants"
+      },
+      "Maxime Michelet": {
+        "vote": "contre",
+        "groupe": "Union des droites pour la République"
+      },
+      "Nadège Abomangoli": {
+        "vote": "contre",
+        "groupe": "La France insoumise - Nouveau Front Populaire"
+      }
+    }
+  }
+}
