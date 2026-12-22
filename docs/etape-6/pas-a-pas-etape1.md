@@ -111,7 +111,7 @@ App Store Connect › **Apps**, bouton **+**, **New App** :
 Dans TestFlight, vos testeurs verront votre nom comme éditeur : le compte est à votre nom (D-042).
 
 ### 1.9 Demander l'accès à la clé de fabrication (2 min puis attente, 0 €)
-App Store Connect › **Users and Access**, onglet **Integrations**, **App Store Connect API**, bouton **Request Access**. Cochez l'accord, **Submit**. Apple répond plus tard, par e-mail ou sur cette même page ▲. **Fait le lundi 21 décembre au soir.**
+App Store Connect › **Users and Access**, onglet **Integrations**, **App Store Connect API**, bouton **Request Access**. Cochez l'accord, **Submit**. Apple répond plus tard, par e-mail ou sur cette même page ▲. **Fait le mardi 22 décembre vers 13h** (le lundi soir, la demande n'était pas partie) ; Apple a ouvert l'accès aussitôt, et la page a montré la liste des clés.
 
 > **Le risque chez Apple.** Apple étudie chaque demande au cas par cas, sans délai connu. S'il refuse, ou s'il n'a pas répondu 48 heures après votre demande (le mercredi 23 décembre au soir), l'équipe passe à la « signature à la main » : 11 gestes de plus chez Apple et chez GitHub, environ 55 minutes, gratuits (dont un mot de passe pour app à ranger dans le coffre GitHub, pour l'envoi à Apple sans clé de fabrication). Ses gestes sont déjà écrits, dans `docs/etape-6/plan-b-signature.md` : vous ne les faites que quand l'équipe vous écrit « on passe au plan B ». En dernier recours, un Mac loué une journée, présenté d'abord avec son prix (D-063). Même avec l'accès, personne ne sait d'avance si la fabrication sans Mac passera du premier coup : c'est ce que l'étape 1 vérifie.
 
@@ -123,6 +123,7 @@ App Store Connect › **Apps** › Elenchos, onglet **TestFlight**, **Internal T
 Vous êtes ainsi testeur « interne » : Apple ne relit pas l'application avant de vous l'ouvrir. Ensuite, l'envoi à l'App Store, après deux vraies révélations (D-075).
 
 ### 1.11 La clé de fabrication, dès qu'Apple a donné son accord (5 min, 0 €)
+**Fait le mardi 22 décembre, avec la partie 2.**
 1. **Users and Access** › **Integrations** › **App Store Connect API**, onglet **Team Keys**, **Generate API Key** (ou **+**).
 2. **Name** : `GitHub fabrication`. **Access** : **Admin**. **Generate**.
 3. **Download API Key** (une seule fois) : un fichier `AuthKey_…p8`.
