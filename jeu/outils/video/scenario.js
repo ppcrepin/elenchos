@@ -3,8 +3,9 @@
 // jusqu'à 53,07 s ; la fin, d'après les trois rapports « une seule conclusion » (video-3-conclusion-*.md) ; le flou qui
 // se resserre de la Direction artistique (video-3-propositions-da.md, option A) ; avant cela, la version 2
 // (video-decoupage-2.md, video-musique-tensions-da.md, video-nom-grec-da.md, video-tensions-game-design.md,
-// video-charte-ajout.md, video-fabrication-2.md). Durée : 61,20 s avec la fin « le nom et son sens » (version grecque
-// comprise) ; 63,07 s, 59,50 s et 66,10 s avec les fins « toi », « nom » et « promesse ». Tous les mots viennent de la 1.0 ou des découpages,
+// video-charte-ajout.md, video-fabrication-2.md). Durée : 61,80 s avec la fin « le nom et son sens » (version grecque
+// comprise ; 61,20 s jusqu'au 22 décembre au soir) ; 63,07 s, 59,50 s et 66,10 s avec les fins « toi », « nom »
+// et « promesse ». Tous les mots viennent de la 1.0 ou des découpages,
 // typographiés comme la 1.0 (jeu/public/typo.js) : espace fine insécable avant ? et !, insécable avant : et dans « ».
 /* global window, document, location */
 (function () {
@@ -36,7 +37,7 @@
   // --- Le temps (secondes) ---------------------------------------------------------------------------------------
   // Version 3 : le découpage d'UX à 66 s (rapports/video-3-propositions-ux.md, 1.1 ; D-085, point 1). Le numéro
   // d'image fait foi : f(n) est le début de l'image n.
-  const DUREE = { sens: f(1836), toi: f(1892), nom: f(1785), promesse: f(1983) }[FIN];
+  const DUREE = { sens: f(1854), toi: f(1892), nom: f(1785), promesse: f(1983) }[FIN];
   const SOIR = { t0: f(1150), d: 1.0 }; // le soir tombe (plan 8)
   const kSoir = (t) => K.douce(avance(t, SOIR.t0, SOIR.d));
   const TEL_VISIBLE = [{ t0: f(165), t1: f(629) }, { t0: f(882), t1: f(1500) }];
@@ -126,13 +127,15 @@
   const LAMPE_TABLE_ETEINTE = f(1566), D_LAMPE_TABLE = 0.6;
   const NOTIFICATION = f(1198);
   // Les plans pleins. La promesse en grand ne reste que dans la fin « promesse » ; ailleurs, le nom arrive dès que la
-  // table du soir est sortie (53,07). Le logo tombe sur l'accord de 5:24,54 et le sens sur celui de 5:26,44, le plus
-  // fort de la fin (mesures : docs/etape-6/video-musique-mesures/) ; « Fait pour l'iPhone. » n'entre qu'une fois le
-  // sens lu : 15 signes par seconde plus 0,5 s, comptés depuis que le sens est lisible, 400 ms après son entrée (UX,
-  // une seule conclusion) ; la vidéo finit 2,6 s plus tard.
+  // table du soir est sortie (53,07). Le logo reste seul 1,50 s ; dans la fin « le nom et son sens », ἔλεγχος reste
+  // seul 1,00 s avant son sens (Game design, rapports/video-grecque-game-design.md ; appliqué après D-090, la vidéo
+  // passant de 61,20 à 61,80 s), 0,40 s dans la fin « toi ». La musique se cale sur ces temps (D-090 : Lumen,
+  // outils/video/monter-musique-lumen.py). « Fait pour l'iPhone. » n'entre qu'une fois le sens lu : 15 signes par
+  // seconde plus 0,5 s, comptés depuis que le sens est lisible, 400 ms après son entrée (UX, une seule conclusion) ;
+  // la vidéo finit 2,6 s plus tard.
   const PLEIN = FIN === 'promesse'
     ? { p1: f(1592), p2: f(1697), t1: f(1820), logo: f(1820), fin: f(1832) }
-    : { logo: f(1592), grec: f(1637), sens: f(1649), fin: { sens: f(1758), toi: f(1814), nom: f(1635) }[FIN] };
+    : { logo: f(1592), grec: f(1637), sens: FIN === 'sens' ? f(1667) : f(1649), fin: { sens: f(1776), toi: f(1814), nom: f(1635) }[FIN] };
 
   // --- La géométrie (ajout à la charte, partie 1) ------------------------------------------------------------------
   const G = {

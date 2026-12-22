@@ -825,6 +825,10 @@ Le porteur, après avoir vu les deux propositions de D-089 : « j'ai vu les deux
 4. **D-086 point 4** (la question d'une seconde version) : lecture de l'équipe, close par la demande des deux propositions et par ce choix ; le porteur peut la rouvrir.
 5. Restent dues : la question de la promesse dans la vidéo (D-086 point 2), posée maintenant ; et la demande de Game design (ἔλεγχος seul environ une seconde au lieu de 0,40 s, `video-grecque.md`, partie 6, note), à appliquer selon cette réponse et à dire au porteur.
 
+### D-091 — Vidéo : la promesse reste hors de la vidéo · Décidé (22 décembre 2026)
+
+Question « Promesse » (QCM, posée après D-090), réponse du porteur : « Non, la laisser dehors (Recommandé) ». **Confirme D-086 point 2** : la promesse (D-002, mot pour mot) reste sur l'écran d'accueil de l'application et sur sa fiche de l'App Store ; la vidéo garde un seul message à la fin, le nom et son sens (D-086 point 1). La fin « promesse » reste dans l'outil, derrière un paramètre, sans effet sur la vidéo.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
