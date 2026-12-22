@@ -87,7 +87,7 @@ Faites les gestes 9, 10, 12 et 13 d'affilée, quand les trois conditions du gest
 > Ce lien est pour toi seul : ne le fais pas suivre. Apple me montre si tu as installé et ouvert le jeu, et s'il a planté, jamais tes réponses.
 
 13. Juste après, dans la même conversation : dans Elenchos, **Le Cercle** › **+ Inviter** › **Envoyer une invitation**. Le message d'invitation du jeu part avec son lien. Chaque lien ne sert qu'une fois, pendant 7 jours : une invitation par proche.
-14. **À chaque « c'est fait » (1 min)** : groupe `Proches`, onglet **Testers** ▲, comptez les testeurs. Il doit y en avoir autant que de proches qui vous ont écrit « c'est fait ». S'il y en a un de plus, désactivez le lien tout de suite (geste 11). Puis retirez celui que vous ne reconnaissez pas à sa date d'installation ▲ ; si vous hésitez, ne retirez personne. Dans les deux cas, écrivez-nous « un testeur de trop », rien d'autre.
+14. **À chaque « c'est fait » (1 min)** : groupe `Proches`, onglet **Testers** ▲, comptez les testeurs. Il doit y en avoir autant que de proches qui vous ont écrit « c'est fait ». S'il y en a un de plus, désactivez le lien tout de suite (geste 11). Puis retirez celui que vous ne reconnaissez pas à sa date d'installation ▲. Si vous ne pouvez pas le reconnaître, ne retirez personne au hasard : le lien est déjà coupé, et l'équipe demande la suite à Juridique. Dans les deux cas, écrivez-nous « un testeur de trop », rien d'autre.
 
 **Ce que vos proches doivent avoir, et ce qu'ils voient (environ 10 min de leur côté)**
 - **Un iPhone en iOS 15 ou plus récent**, avec leur compte Apple personnel. Un compte géré par un employeur ou une école ne peut pas tester (aide d'Apple).
@@ -158,7 +158,6 @@ Quand Elenchos est visible sur l'App Store (pas-à-pas App Store, 6.1). Sans ce 
 - Retirer cette partie « Pour l'équipe ».
 
 *Hors de ce fichier, non touché ici*
-- `jeu/public/textes/reglages.js`, lignes 16 et 17 : un commentaire dit encore que la ligne TestFlight « est à poser avant d'inviter quiconque dans TestFlight ». Faux depuis l'option (c) ; rien ne change à l'écran. À corriger au prochain passage dans le code.
 - `pas-a-pas-app-store.md`, sommaire et partie 2 : si le lien est fait en 5.6 et vaut encore, le matin du jour J perd environ 15 minutes.
 
 *Corrections appliquées dans cette version*
