@@ -737,6 +737,31 @@ Présenté au porteur dans le point du 22 décembre (`docs/etape-6/sortie/point-
    - le message part seul ; le QCM suit quand le porteur a dit qu'il a lu.
    Les questions 2 à 5 du point du 22 décembre (dix choix et trois compléments, proches dans TestFlight, connexion par e-mail, la tension manquante) sont réécrites ainsi, relues, puis reposées. D-077, D-079, D-080 et D-081 restent à ratifier ; rien ne part chez Apple sans elles.
 
+### D-083 — Choix de la sortie ratifiés ; des proches dans TestFlight, sans la règle des heures ; l'e-mail par mise à jour · Décidé (22 décembre 2026)
+
+Message « Les questions du 22 décembre, en clair » (`docs/etape-6/sortie/questions-en-clair-22-decembre.md`), relu par Cohérence (compatible avec réserves) et par le Vérificateur (OK avec corrections), corrections faites. Le porteur l'a lu (« Tout me convient dans ce que je devais lire »), puis a répondu à un QCM de trois questions.
+
+1. **« Oui, tout valider »** : le porteur ratifie D-077 (points 1 à 10) et D-079 (points 1 à 3). Ces entrées valent désormais comme des décisions du porteur. Elles remplacent, chacune pour ce qu'elle dit, les entrées qu'elles citent :
+   - D-014 (maquette 1.7 : l'esquisse gardée, la phrase ajoutée) ;
+   - D-042 point 1 ;
+   - D-045 point 1 ;
+   - D-054 (l'iPad au format iPhone) ;
+   - la règle E1 ;
+   - D-075 point 2, que D-079 point 3 dépasse (la vérification de l'ancien essai de 18h, lancée à la main jusqu'à la sortie).
+   Elles tranchent à titre provisoire D-027 et D-052 points 2 et 3. Cette réponse vaut accord écrit (D-063) pour la dépense d'environ 26 €, due seulement en cas d'arrêt (D-077 point 7). Corriger une erreur en 24 heures reste une habitude, pas un engagement écrit.
+2. **« Oui, sans protéger 18h »** : 3 à 5 proches qui ont un iPhone joueront avec le porteur par TestFlight, avant l'App Store. **Modifie D-075 point 1** : le porteur n'est plus seul dans TestFlight. **Reprend en partie D-062 point 2**, sans les deux mois. **D-075 point 2 reste entier** : la règle des heures (D-043 point 2) reste suspendue jusqu'à la sortie, même après la première invitation, et l'« allez-y » écrit du jour suffit. Risque dit au porteur et accepté : une mise à jour vers 18h peut gâcher une révélation de ses proches. Conséquences :
+   - le geste 5.6 (inviter les proches) entre dans le premier pas-à-pas, sans sa partie sur les heures, après le circuit de relecture ;
+   - avant la première invitation, deux choses sont prêtes : la page « si les données fuient » (D-066 ; D-078, présenté avec son propre QCM), et l'information des testeurs dans TestFlight (`sortie/echeances.md`) ;
+   - la commande Scalingo prévue pour l'App Store est avancée, et son prix est présenté au porteur avant (D-063) ;
+   - Apple relit la version d'essai destinée aux testeurs externes, sans délai publié ; l'envoi à l'App Store ne l'attend pas ;
+   - le porteur a demandé si un proche sur Android peut tester. Réponse donnée : non. TestFlight ne marche que sur les appareils d'Apple, et la première version se joue sur iPhone seulement (D-054). Une version Android ou jouable dans un navigateur serait une décision pour plus tard, que l'équipe peut chiffrer après la sortie.
+3. **« Par mise à jour »** : la connexion par e-mail arrive par une mise à jour, dans les deux semaines après la sortie. **D-075 point 1 est inchangé** sur ce point. Le domaine et son prix sont présentés au porteur cette semaine (D-063).
+
+Restent à présenter :
+- D-081, la tension qui manque, dans un second message envoyé le même jour ;
+- D-078, avec la page « si les données fuient », avant la première invitation ;
+- D-073, D-074 point 5 et D-080, d'ici le 31 décembre.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
