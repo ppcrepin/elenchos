@@ -16,6 +16,7 @@
 - **Les trois réponses d'entrée de l'invité** : l'option B (un joueur provisoire en base) tient, avec un jeton au lieu d'un cookie (partie 3).
 - **Le cloisonnement des cercles reste tenu par la base elle-même**, avec des rôles séparés, et le même repli si l'hébergeur ne permet pas de créer des rôles (1.6).
 - **L'identifiant de l'application est `io.github.ppcrepin.elenchos`** : il ne pourra plus changer après le premier envoi à Apple (1.7).
+- **La porte web** (D-094, 22 décembre 2026 ; partie 6) : la même interface, servie par le serveur à `/jouer/`, pour un proche qui joue dans Chrome ; son message de 18h passe par le service de Chrome, chiffré pour son seul navigateur. Elle n'existe que si `VOIE_WEB=oui` : éteinte, rien ne change pour l'iPhone.
 
 ## 1. Les choix arrêtés
 
@@ -98,6 +99,8 @@ Le message de 18h passe par le module officiel de Capacitor (accord d'iOS, jeton
 
 **Les pages web, servies par le serveur** (`CONTRAT.md`, 2.14) : la page publique, la page de confidentialité, la page d'invitation, le fichier d'association avec l'application, le retour de Google. Ce sont des pages fixes, en HTML écrit à la main, avec un seul petit script pour la page d'invitation (reconnaître l'appareil, compter). Pas de cookie, rien chargé d'ailleurs.
 
+**La porte web** (D-094, 22 décembre 2026 ; partie 6 ; `CONTRAT.md`, partie 12), seulement si `VOIE_WEB=oui` : le serveur sert aussi l'interface de l'application, `jeu/public/`, à l'adresse `/jouer/`, pour un navigateur. La page est `index.html`, réécrite au démarrage (`src/serveur/porte-web.ts`) : une table d'import y remplace `natif.js` par `natif-web.js`, sans que `natif.js` change. Ce qui ne sert qu'au navigateur vit dans `jeu/web/` (Front-end : `natif-web.js`, `sw.js`, le manifeste, les icônes), que `cap sync` ne recopie pas dans l'application. Une exception à « l'interface est embarquée » : elle ne vaut que pour cette porte, et l'application de l'iPhone n'en dépend jamais.
+
 ### 1.4 Le serveur calcule, l'application montre
 
 C'est la règle 1.1 du contrat. Trois conséquences techniques :
@@ -172,6 +175,7 @@ Les migrations sont des fichiers SQL numérotés (`src/base/migrations/`), joué
 - **Une table plutôt qu'un jeton seulement scellé**, parce que P-41 demande que la session s'arrête à la déconnexion : sans table, un jeton copié resterait valable jusqu'à son terme.
 - **Chaque appareil a la sienne**, et l'abonnement au message est lié à elle. Une session de compte vaut 30 jours ; l'échéance est prolongée à chaque ouverture (`GET /api/etat`), au plus une fois par jour pour qu'une lecture rejouée ne change rien, **jamais au-delà de la fin du test**, minuit, heure de Paris, à la fin du jour `FIN_DU_TEST` (D-061, point 2) : en ligne, le serveur refuse de démarrer sans `FIN_DU_TEST`. « Tout effacer » les supprime toutes (P-38).
 - **Le joueur provisoire** a son propre jeton, rendu par l'accord, 7 jours au plus. À la connexion, le jeton du compte le remplace dans le trousseau.
+- **Sur la porte web** (partie 6), la session est le même jeton, dans le même en-tête : toujours pas de cookie. La page et le serveur ont la même adresse : pas de CORS, et une demande sans `Origin` mais avec `Sec-Fetch-Site: same-origin` vaut l'adresse publique (`CONTRAT.md`, partie 12, C4). Le navigateur garde le jeton (Front-end, `natif-web.js`) : il protège moins que le trousseau, et « Tout effacer » l'efface.
 - **CORS**, puisque la page et le serveur n'ont pas la même adresse. Le serveur répond aux demandes préalables du navigateur intégré pour la seule origine `capacitor://localhost`, les méthodes `GET` et `POST`, et les en-têtes `Authorization`, `Content-Type` et `Elenchos-Fabrication` (gardées 10 minutes par WebKit). Pas d'identifiants de navigateur : il n'y a pas de cookie. Une demande `/api/` sans origine n'est acceptée que sur `POST /api/recu` (`CONTRAT.md`, 1.7).
 
 ### 1.9 L'horloge, et le développement local
@@ -242,6 +246,7 @@ jeu/
 - **Le contenu** est `MessageApns` (`contrat.ts`) : un titre, un texte, `mutable-content` à 1 (sans lui, iOS ne lance pas l'extension, qui ne signale rien), et le numéro d'envoi tiré au hasard (un UUID ; l'extension accepte un texte base64url de 64 caractères au plus). **Apple peut le lire** : il ne contient rien de personnel, sauf le pseudo de l'annonce d'arrivée (P-05 ; `CONTRAT.md`, 2.13).
 - **Un abonnement refusé par Apple** (application désinstallée, jeton périmé : 410) est retiré. Un 400 « BadDeviceToken » ne retire rien : il viendrait aussi d'un service d'Apple mal réglé (production contre essai), et effacerait alors tous les abonnements.
 - **Couper le message** dans les Réglages (D-029) arrête l'envoi pour tous les appareils du joueur.
+- **Et par le navigateur** (la porte web, partie 6) : le même texte part aussi vers chaque navigateur abonné, par le service de Chrome seul (`fcm.googleapis.com`), chiffré pour ce navigateur (RFC 8291 ; P-06), dans une file à part qui ne retarde jamais celle d'Apple (`src/serveur/message-web.ts`, `planificateur.ts`). La requête d'Apple n'a pas changé.
 
 ### 1.14 La connexion
 
@@ -302,6 +307,7 @@ jeu/
 - **l'étape 1 seulement** : `COMPTE_PORTEUR` (D-068), retiré après la première connexion du porteur ;
 - **l'étape 2** : `APPLE_ID_CLE_CONNEXION`, `APPLE_CLE_CONNEXION` (une seconde clé, recommandée, 1.7) ; `GOOGLE_ID_CLIENT`, `GOOGLE_SECRET_CLIENT` ; les trois blancs de N6 (`GET /api/droits`), dont les noms se fixent avec leur route ; `LIEN_APP_STORE`, l'adresse de la fiche d'Elenchos dans l'App Store (« https://apps.apple.com/app/id<numéro> », connue dès que la fiche existe dans App Store Connect ; la page d'invitation, travail 2-10 : absent, pas de bouton, la phrase dit de chercher Elenchos ; il remplace `LIEN_TESTFLIGHT`, D-075) ;
 - **les textes** (`src/serveur/textes.ts`) : `PREMIER_JOUR` (« AAAA-MM-JJ »), le premier jour du test. Le texte du jour de rang 1 s'ouvre ce jour-là à 18h, heure de Paris ; celui de rang k, k − 1 jours plus tard (`jeu/textes/FORMAT.md`, partie 3). Il se saisit avant les premiers joueurs, quand le lot est `final` ; d'ici là, son absence est seulement signalée par son nom au démarrage, et le serveur importe sans calendrier (un lot `provisoire` est de toute façon refusé en ligne, C31). Tant qu'aucun texte du jour n'est ouvert, il peut changer ; ensuite, l'import refuse toute date qui déplacerait un texte ouvert, et refuse aussi un import sans `PREMIER_JOUR` dès que la base a un calendrier (C30). Le serveur en ligne lit toujours `textes/a-ne-pas-ouvrir/lot-test.json` (D-070) : le chemin n'est pas un réglage ;
+- **la porte web** (partie 6) : `VOIE_WEB` (`oui` l'allume ; toute autre valeur, ou rien, l'éteint, sans rien signaler) ; `VAPID_CLE_PUBLIQUE`, `VAPID_CLE_PRIVEE`, les deux clés de son message, lues seulement porte allumée (absentes : nommées au démarrage, et la porte marche sans message) ;
 - **seulement s'il le faut** : `MODE_ROLES=repli` (si les rôles sont impossibles, 1.6) ; `APPLE_SERVICE_MESSAGES` (jamais avec TestFlight, 1.13) ;
 - **jamais en ligne** (le serveur refuse alors de démarrer, `CONTRAT.md`, partie 5) : `IGNORER_HORAIRES`, `HORLOGE_VITESSE`, `HORLOGE_DEPART`, `CODES_ESSAI_LOCAUX`, et `FICHIER_TEXTES`, refusé aussi sur GitHub. En local, ce dernier nomme le lot à lire (chemin relatif à `jeu/` ou absolu) ; absent, le serveur local lit `textes/exemple.json`, jamais le vrai lot sans qu'on le demande.
 
@@ -419,3 +425,45 @@ La phase 0 a tranché pour **l'option B : un joueur provisoire en base dès l'ac
 - **Les premiers morceaux natifs du projet** : nos durées sont des estimations, sans mesure sur ce type de travail.
 - **Seuls des modèles relisent ce code**, qui gardera des opinions (D-043, point 2) ; aucun avocat (D-056).
 - **À observer avec de vraies personnes** : combien d'invités vont au bout des gestes de TestFlight ; si le message arrive sur des iPhone plus anciens que celui du porteur ; si la feuille de Google est comprise ; combien d'invités s'arrêtent entre le défi et le compte (ce que l'option B garde 7 jours).
+
+## 6. La porte web
+
+*Back-end, 22 décembre 2026. D-094 (« Navigateur, tout de suite ») ; le cahier de construction (`docs/etape-6/android-construction.md`) fait foi ; le contrat est dans `CONTRAT.md`, partie 12 (C1 à C11). Front-end écrit `jeu/web/` et la branche « porte web » de `jeu/public/`.*
+
+### 6.1 Le réglage, et la règle 0
+
+- **`VOIE_WEB=oui`**, et rien d'autre, allume la porte. Le serveur ne lit ni n'écrit alors rien de plus : les tables de la migration 0012 restent vides, les clés VAPID ne sont pas lues, aucune adresse nouvelle n'existe, le journal écrit « (autre) » pour elles.
+- **`main` reste bon à mettre en ligne pour l'iPhone** à chaque commit : la porte s'allume chez Scalingo, par le porteur, jamais par une mise en ligne. `natif.js` ne change pas.
+- **Les preuves** : `tests/socle/porte-web.test.ts` montre, réglage absent et réglage `non` avec les clés posées, que `/jouer/`, `/jouer/sw.js`, `/preparer-message`, `POST /api/abonnement/web`, `GET /api/etat`, le retour de Google, la réception et le planificateur répondent comme avant. Un test par point de C1 à C11, porte allumée.
+
+### 6.2 Ce qui est fait côté serveur
+
+- **`src/serveur/porte-web.ts`** (C1, C2) : la page et les fichiers, lus une fois au démarrage, servis de la mémoire. Une `index.html` qui n'a pas la forme attendue fait démarrer le jeu comme réglage éteint (« porte web impossible » au journal) : ni page, ni route, ni message, ni marque sur la page d'invitation ; jamais une page à moitié réécrite.
+- **`src/serveur/serveur.ts`** (C3, C4, C6) : l'en-tête `Elenchos-Porte`, l'origine sans `Origin`, la page de retour de Google.
+- **`src/serveur/connexion.ts`** (C5, C6) : jamais Apple sur la porte web ; la connexion Google écrite avec sa porte, et son état préfixé « web- ».
+- **`src/serveur/routes/message.ts`** (C7) : `POST /api/abonnement/web` ; `POST /api/recu` cherche aussi parmi les envois par le web.
+- **`src/serveur/message-web.ts`** (C7, C8, C9) : l'envoyeur de l'essai d'octobre (`test-18h/src/push/`), repris et resserré : un seul service permis, `https://fcm.googleapis.com` ; le chiffrement `aes128gcm` (RFC 8291), vérifié octet pour octet contre l'exemple de la RFC ; le jeton VAPID (RFC 8292, ES256, valable 12 heures, refait toutes les 6 heures) ; 15 secondes au plus ; aucune redirection suivie ; le corps de la réponse jamais lu ; 404 et 410 retirent l'abonnement.
+- **`src/serveur/planificateur.ts`** et **`routes/cercles.ts`** (C8) : une file web à part, et l'annonce d'arrivée par le web, en même temps que par Apple.
+- **`src/serveur/preparer-message.ts`** et **`outils/cles-message-web.ts`** (C9) : tirer la paire de clés sans réseau.
+- **`src/serveur/routes/entree.ts`** (C11) : pas de lien de créateur sur la porte web.
+- **`src/serveur/pages.ts`** (C10) : la marque `elenchos-porte-web` de la page d'invitation.
+- **La base** (migration 0012) : `connexion_en_cours.porte`, `abonnement_web`, `envoi_web`, sous les mêmes règles que leurs pendants d'Apple (le module du jeu pour l'abonnement de son joueur ; celui de l'envoi pour lire, retirer et noter les envois ; le ménage pour les effacer). La carte du code (`src/base/carte.ts`) les porte. « Emporter mes données » les montre ; « Tout effacer » et la déconnexion les effacent.
+
+### 6.3 Les choix de détail
+
+- **Le chemin seul** est gardé de l'adresse d'abonnement : l'hôte est toujours celui de Chrome. Un chemin a de 16 à 1 000 signes, sans « . » : c'est la forme connue des adresses de Chrome (`/fcm/send/…` ou `/wp/…`, un identifiant, « : », un jeton en base64url), écrite de mémoire. Une adresse d'une autre forme est refusée (`abonnement_invalide`), au lieu d'être gardée sans pouvoir servir.
+- **La clé publique du navigateur** doit être un point de la courbe P-256 : une clé fausse ferait échouer chaque envoi, soir après soir, sans bruit. Elle est refusée à l'abonnement, comme le faisait l'essai d'octobre.
+- **Un abonnement par session**, comme pour Apple : un nouveau remplace l'ancien sur la même ligne, ce qui garde le verrou du soir déjà pris (« jamais deux fois »).
+- **Deux comptes dans un même navigateur** : un seul message, comme pour deux comptes sur un même iPhone.
+- **La file web** n'est jamais attendue par celle d'Apple, ni par le planificateur : un service qui ne répond pas n'arrête qu'elle. Elle partage la petite réserve de connexions du module d'envoi (2), le temps de quelques écritures par envoi.
+- **« Message envoyé »** se compte sur un code 2xx (201 pour Chrome).
+- **Les fichiers de la porte** partent avec `Cache-Control: no-cache` et une empreinte, et non `no-store` comme les échanges : ce sont les mêmes pour tous, et le navigateur redemande à chaque ouverture s'ils ont changé.
+- **L'état « web- »** d'une connexion Google : il n'est lu que si la connexion est perdue ; sinon, c'est la colonne `porte` qui décide.
+- **Le `sub` du jeton VAPID** est l'adresse publique (une adresse `https://`), plutôt qu'une adresse e-mail : aucune adresse personnelle n'est ainsi donnée à Google.
+
+### 6.4 Limites et doutes
+
+- **Le service de Chrome** : la forme exacte de ses adresses d'abonnement (pas de « . », 1 000 signes au plus) est écrite de mémoire, sans relevé récent ; l'essai d'octobre ne bornait que la longueur (1 024). Si Chrome en change, les abonnements nouveaux seront refusés (`abonnement_invalide`, visible au journal), jamais acceptés à tort.
+- **Une paire de clés changée** : Chrome refuse alors les anciens abonnements par un 403, qui ne les retire pas. Les messages manqués se voient au journal (`creneau web`, statut 403) ; la page se réabonne avec la nouvelle `cleWeb` (Front-end). Ne changer la paire qu'avec une raison.
+- **La console de Scalingo**, dans le pas-à-pas des clés, n'a pas été vue d'ici : ses libellés sont décrits de mémoire.
+- **Rien n'a été vu dans un vrai Chrome**, ni livré par le vrai service : les tests du serveur parlent à un faux service. La première livraison réelle se prouve avec le père du porteur.

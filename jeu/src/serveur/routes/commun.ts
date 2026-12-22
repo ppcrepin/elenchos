@@ -9,6 +9,7 @@ import type { Config } from '../config.ts';
 import type { DependancesConnexion } from '../connexion.ts';
 import type { Horloge } from '../horloge.ts';
 import type { Journal } from '../journal.ts';
+import type { EnvoyeurWeb } from '../message-web.ts';
 import { PasEncoreConstruit } from '../routeur.ts';
 
 export type DependancesRoutes = DependancesConnexion & {
@@ -20,11 +21,14 @@ export type DependancesRoutes = DependancesConnexion & {
   // responsable, D-061 point 1). `revocation`, `prenom`, `contact` : ajoutés par 2-9 (la révocation chez Apple ; les
   // blancs de « Qui, durée, droits »).
   config: DependancesConnexion['config'] & Pick<Config, 'apns' | 'protege' | 'local' | 'cleReponses' | 'adressePublique' | 'responsable'
-    | 'revocation' | 'prenom' | 'contact'>;
+    | 'revocation' | 'prenom' | 'contact' | 'vapid'>;
   journal: Journal;
   /** L'envoyeur vers Apple, pour l'annonce d'arrivée (2-4, CONTRAT.md 2.7) ; null ou absent : aucun message ne part
    *  (pas de clé des messages, ou en local, comme pour le message de 18h : principal.ts). */
   envoyeur?: EnvoyeurApns | null;
+  /** L'envoyeur vers les navigateurs (la porte web, message-web.ts ; CONTRAT.md, partie 12, C8) ; null ou absent :
+   *  rien ne part par le web (réglage VOIE_WEB éteint, pas de clés VAPID, ou en local : principal.ts). */
+  envoyeurWeb?: EnvoyeurWeb | null;
   /** L'horloge du serveur quand on peut la régler (développement local, tests) : elle sert `POST /dev/horloge`. Absente,
    *  la route répond `introuvable`. Jamais en ligne : les routes `/dev/` n'y sont pas montées (dev.ts). */
   horlogeReglable?: Horloge & { regler(d: Date): void };
