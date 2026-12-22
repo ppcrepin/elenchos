@@ -174,6 +174,13 @@ def controles_texte(t, groupes_permis, commissions_permises, pb):
     return a_confirmer
 
 
+def empreinte_des_sept(ids):
+    """C25 : l'empreinte des sept textes d'une commission dans une fenêtre, qui entre dans la clé du septième texte,
+    comme le serveur (controles-textes.ts, empreinteDesSept) : les huit premiers caractères du SHA-256 de leurs
+    identifiants triés, joints par des virgules (« T04,T09,… »)."""
+    return hashlib.sha256(','.join(sorted(ids)).encode('utf-8')).hexdigest()[:8]
+
+
 def fenetres(seq, n):
     return [seq[k:k + n] for k in range(0, max(1, len(seq) - n + 1))] if len(seq) >= n else [seq]
 
@@ -238,7 +245,9 @@ def controles_lot(cases, pb, quoi):
     # une fenêtre, seulement si le plafond de six bloque une des quatre grandes tensions. Sept avec au moins un texte
     # d'une grande tension : à confirmer (Contenu désigne le septième dans confirmations.json, la clé est donnée par
     # controle-textes.ts) ; sept sans grande tension, ou huit et plus : bloquant ; aucune exception pour les
-    # résolutions sans commission (D-074 dit « par commission »).
+    # résolutions sans commission (lecture de Back-end, FORMAT.md partie 10, à confirmer par Contenu).
+    # La clé couvre les sept textes (empreinte_des_sept) : un groupe de sept par ligne, les fenêtres qui comptent les
+    # mêmes sept ensemble ; un autre groupe de sept, même avec le même texte désigné, redemande la désignation.
     septiemes = {}
     for k in range(0, max(1, n - 27)):
         f = jours[k:k + 28] + (entree if k == 0 else [])
@@ -251,18 +260,22 @@ def controles_lot(cases, pb, quoi):
                 continue
             possibles = [c for c in cs if c['tension'] in GRANDES_TENSIONS]
             if m == 7 and com is not None and possibles:
-                s = septiemes.setdefault(com, {'fenetres': [], 'possibles': {}})
+                noms = tuple(sorted(c.get('id') or f"{c['role']} {c['rang']}" for c in cs))
+                s = septiemes.setdefault((com, noms), {'fenetres': [], 'possibles': {}})
                 s['fenetres'].append(k + 1)
                 for c in possibles:
                     s['possibles'][c.get('id') or f"{c['role']} {c['rang']}"] = c['tension']
                 continue
             pb.append(f"C25 ({quoi}) : {com or '(résolution, sans commission)'} : {m} dans la fenêtre {k + 1}"
                       + (' (un huitième texte ne passe jamais, D-074 point 3)' if m >= 8 and com is not None else ''))
-    for com, s in septiemes.items():
-        a_confirmer.append(f"C25 ({quoi}) : {com} : 7 dans les fenêtres {', '.join(map(str, s['fenetres']))} ; septième texte "
-                           f"permis seulement sur une grande tension (D-074 point 3), à désigner dans confirmations.json "
-                           f"(clé donnée par controle-textes.ts), et seulement si le plafond bloque cette tension : textes possibles "
-                           + ', '.join(f'{i} ({t})' for i, t in s['possibles'].items()))
+    for (com, noms), s in septiemes.items():
+        sept = (f'empreinte des sept {empreinte_des_sept(noms)}' if all(re.fullmatch(r'T\d\d', x) for x in noms)
+                else 'des cases encore à écrire parmi les sept')
+        a_confirmer.append(f"C25 ({quoi}) : {com} : 7 dans les fenêtres {', '.join(map(str, s['fenetres']))} ({sept}) ; "
+                           f"septième texte permis seulement sur une grande tension (D-074 point 3), à désigner dans "
+                           f"confirmations.json (clé donnée par controle-textes.ts, valable pour ces sept textes seulement), "
+                           f"et seulement si la commission ne peut pas revenir à six dans cette fenêtre (FORMAT.md, C25) : "
+                           f"textes possibles " + ', '.join(f'{i} ({t})' for i, t in s['possibles'].items()))
     return a_confirmer
 
 

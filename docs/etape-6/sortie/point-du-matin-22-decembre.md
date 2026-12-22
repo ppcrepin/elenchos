@@ -1,6 +1,6 @@
 # Point du mardi 22 décembre au matin : message et QCM
 
-*Orchestrateur, 21 décembre 2026, dans la nuit. Deuxième version, d'après les relectures de Cohérence (`rapports/point-matin-coherence.md`, compatible avec réserves) et du Vérificateur (`rapports/point-matin-verification.md`, OK avec corrections) : toutes leurs corrections sont appliquées. Puis relecture courte du Vérificateur (`rapports/point-matin-verification-2.md`, OK avec corrections mineures, clarté 8/10) : ses corrections A à G sont appliquées. Le message part en texte. Les quatre questions partent ensuite ensemble, en un seul QCM (outil `AskUserQuestion`). Ce qui est entre crochets se met à jour le matin même.*
+*Orchestrateur, 21 décembre 2026, dans la nuit. Deuxième version, d'après les relectures de Cohérence (`rapports/point-matin-coherence.md`, compatible avec réserves) et du Vérificateur (`rapports/point-matin-verification.md`, OK avec corrections) : toutes leurs corrections sont appliquées. Puis relecture courte du Vérificateur (`rapports/point-matin-verification-2.md`, OK avec corrections mineures, clarté 8/10) : ses corrections A à G sont appliquées ; la réserve de A est levée depuis, l'ajout au contrôle des textes ayant été relu par Cohérence et le Vérificateur (`rapports/d074-point3-coherence.md`, `d074-point3-verification.md`), corrections appliquées, 868 tests. Le message part en texte. Les quatre questions partent ensuite ensemble, en un seul QCM (outil `AskUserQuestion`). Ce qui est entre crochets se met à jour le matin même.*
 
 Sources :
 - `docs/decisions.md` : D-014, D-035, D-045, D-054, D-057, D-062, D-063 et D-075 à D-077 ;
@@ -21,7 +21,7 @@ Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nu
 - **Ce matin** : environ 20 minutes de votre temps, 0 €. L'hébergement reste gratuit jusque vers le 20 janvier, puis coûte environ 26 € par mois : la question vous sera posée le 13 janvier (D-063).
 
 **Ce qui est prêt**
-- **Le code de la première version est relu deux fois**, par Cohérence et par le Vérificateur. Les corrections demandées sont faites, et les 864 tests passent. Un ajout de cette nuit, dans le contrôle des textes, est testé mais pas encore relu : il le sera avant l'envoi à Apple.
+- **Le code de la première version est relu deux fois**, par Cohérence et par le Vérificateur. Les corrections demandées sont faites, et les 868 tests passent. Cela vaut aussi pour l'ajout de cette nuit au contrôle des textes, relu par les deux après coup.
 - **La carte d'accord change d'un mot**, à la demande de Juridique : « dessineront » devient « dessinent » (« Elles dessinent aussi ton portrait, que ton cercle verra. »). Le futur laissait croire qu'aucun portrait n'était encore fait. Le corriger maintenant ne coûte rien, puisque personne n'a encore donné son accord.
 - **Le guide de ce matin est relu deux fois.** Il commence par un encadré « Mardi 22 décembre au matin ».
 - **Les textes** : 20 textes du jour sont vérifiés, plus les 3 d'entrée. Le jeu tient jusqu'au 9 ou 10 janvier, selon la date du premier jour. L'équipe s'est donné une marge, plus prudente que le choix 3 ci-dessous : 21 jours de textes d'avance le jour de l'envoi à Apple. Pour un envoi le 26 décembre, il faut tenir jusqu'au 16 janvier. Cette nuit, sur trois textes vérifiés, un est gardé avec des retouches et deux sont écartés (l'un recoupait vos essais, l'autre un texte d'entrée). Six autres sont en écriture.
@@ -57,7 +57,7 @@ Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nu
 
 **Question :** Ce matin, vous faites 5.1 du guide (environ 20 minutes, 0 €). Je mets le code relu à l'endroit d'où Scalingo l'installe. Vous lancez ensuite l'installation et faites deux vérifications d'une minute. Ce choix vaut votre « allez-y » écrit du jour (D-075 ; guide, partie 4) : pour cette mise en ligne, et pour la fabrication de l'application si Apple ouvre l'accès aujourd'hui. L'envoi à l'App Store en demandera un autre. On y va ?
 
-- **Allez-y (Recommandé)** : le code est relu et testé, sauf un ajout de cette nuit au contrôle des textes, testé seulement ; une installation ratée chez Scalingo n'abîme rien et se refait.
+- **Allez-y (Recommandé)** : le code est relu et testé ; une installation ratée chez Scalingo n'abîme rien et se refait.
 - **Pas ce matin** : rien ne bouge ; vous me dites quand.
 
 ### Question 2 · en-tête « Dix choix »
