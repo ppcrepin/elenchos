@@ -1,0 +1,8 @@
+- 8FAFFC : S (liberté face à la dérive autoritaire, médias indépendants) se défend aussi ; j'ai retenu SO parce que le cœur du texte est l'adhésion à l'Union.
+- EB5353 : P (précaution ou innovation : un logiciel à l'essai) est un second candidat ; S reste nettement principal.
+- 33FC6C : la raison parle de la force de l'Union plus que de l'indépendance au sens strict ; j'ai retenu l'indépendance (refus de l'élargissement), « aucun » reste possible.
+- 6B8F31 : le pluralisme face aux ingérences touche aussi à la liberté ; dans la tension proposée, c'est l'ouverture.
+- 1C0725 : raison favorable à l'adhésion, mais la valeur invoquée est le droit d'un peuple à choisir son avenir (autodétermination), d'où l'indépendance ; d'autres annotateurs mettront sans doute l'ouverture.
+- 5D9E2D : critique la France plus que le texte (hypocrisie, retard) ; le côté est incertain, ce peut être un favorable désabusé ; aucune valeur de la tension.
+- B79E6E : argument d'efficacité (fausses alertes), donc « aucun » ; la source citée (Cnil) pourrait faire lire une note de liberté.
+- AF2EDF : raison favorable mais procédurale (évaluer avant de prolonger), donc « aucun » ; une légère note de sécurité possible.
