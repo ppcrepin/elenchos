@@ -1,6 +1,6 @@
 # Un proche sur Android : la réponse au porteur
 
-*22 décembre 2026. Synthèse de l'orchestrateur à partir de quatre rapports gardés tels quels : `rapports/android-frontend.md`, `rapports/android-backend.md`, `rapports/android-juridique.md`, `rapports/android-ux.md`. Relu par Cohérence (`rapports/android-coherence.md` : compatible avec réserves ; écarts 1 à 13 traités) ; passe du Vérificateur : à venir.*
+*22 décembre 2026. Synthèse de l'orchestrateur à partir de quatre rapports gardés tels quels : `rapports/android-frontend.md`, `rapports/android-backend.md`, `rapports/android-juridique.md`, `rapports/android-ux.md`. Relu par Cohérence (`rapports/android-coherence.md` : compatible avec réserves ; écarts 1 à 13 traités) ; passe du Vérificateur (`rapports/android-verification.md`) : OK avec corrections mineures, faites.*
 
 **La question du porteur, mot pour mot :** « mon père qui est sous Android aimerait beaucoup tester l'application. Est-ce qu'il n'y a pas un moyen qu'on puisse tester entre Android et machin, même sous forme de web app ou j'en sais rien, mais bref, il y a un truc qui fonctionne pour lui parce que j'ai pas envie d'exclure. »
 
@@ -33,13 +33,13 @@ L'équipe la chiffre maintenant, sans rien construire. Le porteur tranche par la
 - La piste B est la plus lourde. Front-end recommande A. Back-end ne recommande pas de piste : il chiffre B plus cher (10 à 15 jours, environ 24 €) et dit comment bâtir A. UX et Juridique ne recommandent pas de piste ; Juridique décrit ce que B demande (le compte, ses 25 $, la déclaration « non-trader »).
 
 **Désaccords, attribués :**
-- **Le moment.** Front-end : « A, juste après la sortie, et C d'ici là », parce qu'avant la sortie le chantier toucherait le serveur et les fichiers communs pendant les allers-retours avec Apple. Back-end : tout derrière un réglage éteint par défaut, et « rien ne se met en ligne avant qu'Apple accepte la version ». Les deux positions se tiennent ensemble : aucune ne met la version navigateur en ligne avant la sortie. L'orchestrateur recommande celle de Front-end. L'option 2 de la question (« tout de suite ») va contre les deux rapports ; elle est offerte parce que le porteur peut vouloir aller plus vite. Raison : toute correction pour Apple passe par une nouvelle mise en ligne du serveur et, peut-être, une nouvelle fabrication de l'application ; elles emporteraient tout ce qui est déjà sur `main`.
+- **Le moment.** Front-end : « A, juste après la sortie, et C d'ici là », parce qu'avant la sortie le chantier toucherait le serveur et les fichiers communs pendant les allers-retours avec Apple. Back-end : tout derrière un réglage éteint par défaut, et « rien ne se met en ligne avant qu'Apple accepte la version ». Les deux positions se tiennent ensemble : aucune ne met la version navigateur en ligne avant la sortie. L'orchestrateur recommande celle de Front-end. Sa raison : toute correction pour Apple passe par une nouvelle mise en ligne du serveur et, peut-être, une nouvelle fabrication de l'application ; elles emporteraient tout ce qui est déjà sur `main`. L'option 2 de la question (« tout de suite ») va contre les deux rapports ; elle est offerte parce que le porteur peut vouloir aller plus vite.
 - **Le domaine.** UX : le domaine est un préalable avant d'inviter le père, parce que Chrome affiche l'adresse du site dans sa demande d'accord et que changer d'adresse fait perdre l'abonnement et l'icône. Back-end : « tout marche sur l'adresse de Scalingo » ; le mieux serait de bâtir sur le domaine, qui arrive avec l'e-mail, pour que le père n'installe qu'une fois. L'orchestrateur ne lie pas les deux : le domaine et son prix sont présentés au porteur à part (D-083 point 3). S'il est pris d'ici là, la version navigateur s'y installe directement. Sinon, le père refera trois gestes au changement d'adresse : se reconnecter avec Google, redonner son accord pour le message, remettre l'icône.
 - **Les jours.** Front-end compte 6 à 8 jours en tout, Back-end 6 à 9 avec le message. Le tableau garde l'écart. Pour B : Front-end compte 8 à 10 jours et 2 à 4 heures du porteur ; Back-end, 10 à 15 jours et 1 à 2 heures.
 
 ## 3. Ce que l'équipe tiendrait avec la piste A
 
-Conditions posées par les spécialistes, reprises sans QCM (arbitrages d'équipe, dits au porteur ici et renversables).
+Conditions posées par les spécialistes, reprises sans QCM (arbitrages d'équipe, renversables ; inscrits au journal comme « à ratifier » et dits au porteur dans le message qui ouvrira la construction).
 
 **Pour l'application iPhone, le chemin ne change pas** (Front-end, Back-end, Juridique). Quelques fichiers communs et quelques mots changent ; ils n'atteignent l'iPhone qu'à une fabrication faite après la sortie :
 - `natif.js` reste tel quel ; la page servie par le serveur choisit une autre porte, `natif-web.js` ;
@@ -70,19 +70,19 @@ Conditions posées par les spécialistes, reprises sans QCM (arbitrages d'équip
 >
 > Oui, c'est possible, et c'est gratuit. Cela change votre choix d'octobre, l'iPhone seulement, et le non que je vous ai donné aujourd'hui.
 >
-> La solution : une version du jeu qui s'ouvre dans le navigateur de son téléphone. Il ne télécharge rien. Il touche le lien que vous lui envoyez, comme vos proches sur iPhone.
+> La solution : une version du jeu qui s'ouvre dans Chrome, le navigateur de Google, sur son téléphone. Il ne télécharge rien. Il touche le lien que vous lui envoyez, comme vos proches sur iPhone.
 >
 > Il jouerait dans le même cercle que vous, avec les mêmes textes et la même révélation. Il recevrait aussi le message de 18h. Personne dans le cercle ne verrait qu'il joue sur Android.
 >
-> Il lui faudra un compte Google personnel, comme une adresse Gmail : c'est avec lui qu'il se connecte.
+> Il lui faudra deux choses. D'abord Chrome : avec un autre navigateur, comme celui de Samsung, le message de 18h n'est pas prévu. Ensuite un compte Google personnel, comme une adresse Gmail : c'est avec lui qu'il se connecte. Demandez-lui déjà la marque de son téléphone et le navigateur qu'il utilise.
 >
-> Il ne perd presque rien. Le message de 18h est un peu moins sûr que sur iPhone : certains téléphones Android l'endorment pour économiser la batterie. S'il n'arrive pas, votre père ouvre le jeu de lui-même. Il manque le rendez-vous de 18h, pas ses points.
+> Il ne perd presque rien. Le message de 18h est un peu moins sûr que sur iPhone : certains téléphones Android peuvent le retenir pour économiser la batterie. S'il n'arrive pas, votre père ouvre le jeu de lui-même. Il manque le rendez-vous de 18h, pas ses points.
 >
-> Nous ne l'avons jamais essayé sur un Android. Le premier essai se fera sur le téléphone de votre père.
+> Nous n'avons encore rien essayé sur un vrai téléphone Android. Le premier essai se fera sur le téléphone de votre père.
 >
-> Le travail : six à neuf jours pour l'équipe. De votre côté, une dizaine de minutes pour régler deux clés chez Scalingo ; je vous guiderai.
+> Le travail : six à neuf jours pour l'équipe. De votre côté, trois gestes. Une dizaine de minutes pour poser deux clés chez Scalingo ; je vous guiderai. Votre feu vert écrit avant la mise en ligne. Puis l'envoi du lien à votre père.
 >
-> Je conseille de commencer juste après la sortie sur l'App Store. Avant, ce travail toucherait le serveur que partage l'iPhone, pendant qu'on règle encore l'envoi à Apple. Votre père jouerait alors environ une semaine après la sortie. C'est une estimation, pas une date.
+> Je conseille de commencer juste après la sortie sur l'App Store. Avant, ce travail toucherait le serveur que partage l'iPhone, pendant qu'on règle encore l'envoi à Apple. Votre père jouerait alors environ une semaine après la sortie. C'est une estimation, pas une date. Ces jours sont aussi ceux des mises à jour prévues après la sortie, comme la connexion par e-mail. Si l'une doit attendre l'autre, je vous le dirai avant.
 >
 > Une vraie application Android, sur la boutique de Google, est aussi possible. Mais elle est plus longue, coûte environ 24 €, et Google vérifie d'abord votre identité. Je la déconseille pour l'instant.
 >
@@ -126,3 +126,5 @@ Header « Android » ; question « Pour que votre père joue sur Android, que fa
 8. **La qualification de Google en destinataire plutôt qu'en sous-traitant**, pour le message de Chrome, est une lecture de Juridique, à confirmer par un avocat avant une ouverture à tous.
 9. **Une exception d'UX non reprise** : l'icône proposée au compte à rebours si le père refuse le message. Elle toucherait D-005 condition 1 (l'icône après la première révélation, jamais avant) ; elle sera tranchée à la construction, en le disant.
 10. **« Ton iPhone » devient « Ton téléphone »** : ces mots viennent peut-être des maquettes validées (D-014) ; non vérifié.
+11. **Game design n'a pas contribué** : aucune mécanique ne change. Deux points le regarderont à la construction : un message manqué peut coûter Le Fidèle (UX), et l'exception d'UX sur l'icône (limite 9).
+12. **Le gain de l'option 2 n'est pas chiffré** : la date de sortie dépend d'Apple ; l'avance peut n'être que de quelques jours (Vérificateur).
