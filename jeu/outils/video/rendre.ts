@@ -12,7 +12,7 @@
 // (faststart), une piste audio muette (certains lecteurs des messageries gèrent mal une vidéo sans piste audio).
 
 import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -42,13 +42,20 @@ try {
   }
   const duree = await p.evaluate('window.DUREE') as number;
   const dessiner = (t: number) => p.evaluate(`window.dessiner(${t})`);
+  // La capture passe par le protocole de Chromium, avec la compression PNG rapide : les pixels sont les mêmes que ceux
+  // de page.screenshot, mais le grain du soir, incompressible, ne coûte plus deux secondes par image.
+  const cdp = await contexte.newCDPSession(p);
+  const capturer = async (): Promise<Buffer> => {
+    const r = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true }) as { data: string };
+    return Buffer.from(r.data, 'base64');
+  };
 
   const images = opt('images');
   if (images !== undefined) {
     mkdirSync(sortie, { recursive: true });
     for (const t of images.split(',').map(Number)) {
       await dessiner(t);
-      await p.screenshot({ path: join(sortie, `image-${t.toFixed(2).padStart(6, '0')}.png`), animations: 'disabled', caret: 'hide' });
+      writeFileSync(join(sortie, `image-${t.toFixed(2).padStart(6, '0')}.png`), await capturer());
     }
     process.stdout.write(`images écrites dans ${sortie}\n`);
   } else {
@@ -67,7 +74,7 @@ try {
     const debut = Date.now();
     for (let n = n0; n < n1; n++) {
       await dessiner(n / IMAGES_PAR_SECONDE);
-      const image = await p.screenshot({ type: 'png', animations: 'disabled', caret: 'hide' });
+      const image = await capturer();
       if (!ff.stdin.write(image)) await new Promise((r) => ff.stdin.once('drain', r));
       if (n % 150 === 0) process.stdout.write(`image ${n} sur ${n1} (${Math.round((Date.now() - debut) / 1000)} s)\n`);
     }

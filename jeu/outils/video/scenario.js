@@ -194,7 +194,8 @@
       }
     },
   });
-  const verrou = el(hotes, 'div', { classe: 'abs', style: { left: '0', top: px(-G.hote.y), width: px(G.ecran.l), height: px(G.ecran.h), background: P.soir } });
+  // L'écran verrouillé n'a pas de fond propre : c'est le fond de l'écran du téléphone, qui passe du lin au soir.
+  const verrou = el(hotes, 'div', { classe: 'abs', style: { left: '0', top: px(-G.hote.y), width: px(G.ecran.l), height: px(G.ecran.h) } });
   el(verrou, 'div', { classe: 'abs', style: { left: '0', right: '0', top: '120px', textAlign: 'center', font: '400 28px/40px "Alegreya Sans", sans-serif', color: P.etainSoir } }, 'jeudi');
   el(verrou, 'div', { classe: 'abs', style: { left: '0', right: '0', top: '172px', textAlign: 'center', font: '700 112px/1 "Alegreya Sans", sans-serif', fontVariantNumeric: 'tabular-nums', color: P.linSoir } }, '18:00');
   const notif = el(verrou, 'div', { classe: 'abs', style: { left: '28px', top: '362px', width: '730px', boxSizing: 'border-box', padding: '24px', borderRadius: '28px', background: P.noyer, boxShadow: 'inset 0 0 0 2px rgba(242, 236, 227, 0.18)' } });
@@ -405,16 +406,19 @@
     const z = (c) => (c === verrou ? 1 : G.hote.zoom);
     if (!cPrec) poser(cCour, 1);
     else if (courant.tr === 'ecran') {
-      // Passage d'écran (450 ms) : le contenu se fond en glissant de 48 px vers la gauche.
-      const e = K.etat(k);
-      poser(cPrec, 1 - e, (-48 * e) / z(cPrec), 0);
-      poser(cCour, e, (48 * (1 - e)) / z(cCour), 0);
+      // Passage d'écran (450 ms) : le contenu se fond en glissant de 48 px vers la gauche. L'ancien part d'abord, le
+      // nouveau arrive ensuite (ils ne se croisent que sur 90 ms, à faible opacité) : deux écrans superposés brouillent.
+      const d = DUREE_TR.ecran, kS = K.etat(avance(t, courant.t, d * 0.6)), kE = K.etat(avance(t, courant.t + d * 0.4, d * 0.6));
+      poser(cPrec, 1 - kS, (-48 * kS) / z(cPrec), 0);
+      poser(cCour, kE, (48 * (1 - kE)) / z(cCour), 0);
     } else if (courant.tr === 'etat') {
       // Changement d'état (200 ms) : le nouvel état se pose en fondu sur l'ancien.
       poser(cPrec, 1); poser(cCour, K.etat(k));
     } else {
-      // Le soir tombe (1 500 ms) : l'écran verrouillé se pose en fondu sur Deviner.
-      poser(cPrec, 1); poser(cCour, K.douce(k));
+      // Le soir tombe (1 500 ms) : Deviner s'efface dans le fond qui s'assombrit (800 ms), puis l'écran verrouillé
+      // apparaît (de 600 à 1 500 ms).
+      poser(cPrec, 1 - K.douce(avance(t, courant.t, 0.8)));
+      poser(cCour, K.douce(avance(t, courant.t + 0.6, 0.9)));
     }
     // Le verrou : la notification glisse (plan 8).
     { const kn = K.entree(avance(t, 40.5, 0.5)); poser(notif, kn, 0, (1 - kn) * 48); }
