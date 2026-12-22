@@ -973,7 +973,7 @@ Sur la porte web :
 - **L'annonce d'arrivée** part de même vers chaque navigateur de l'invitant, en même temps que vers Apple.
 - **Le contenu** est `MessageWeb`, le même texte que pour Apple (`MESSAGES_18H`, `MESSAGES_ARRIVEE`) :
   `{ "notification": { "title": "Elenchos", "body": "…", "lang": "fr", "navigate": "{adresse publique}/jouer/", "data": { "envoi": "{uuid}" } } }`.
-  Sans la clé `web_push`, le navigateur ne l'affiche pas de lui-même : il le donne au service worker (événement `push`), qui l'affiche (`title`, `body`, `lang`), prévient `POST /api/recu { envoi }`, et au toucher ramène l'onglet du jeu, ou ouvre `navigate`.
+  Sans la clé `web_push`, le navigateur ne l'affiche pas de lui-même : il le donne au service worker (`web/sw.js`, événement `push`), qui l'affiche (`title`, 80 signes au plus ; `body`, 300 au plus ; `lang`), prévient `POST /api/recu { envoi }` (un `envoi` qui n'est pas un UUID n'est pas signalé), et au toucher ramène l'onglet du jeu, ou ouvre `navigate`. `navigate` est une adresse entière : le service worker ne l'ouvre que si elle est de la même origine que lui et sous `/jouer/`, sinon il ouvre `/jouer/`. Un contenu illisible, ou trop long, affiche un message de repli, sans `envoi`.
 - **Il est chiffré pour ce seul navigateur** (RFC 8291, `aes128gcm` ; P-06 revient en vigueur pour le web) : Google l'achemine sans pouvoir le lire. Le serveur se présente au service par un jeton signé avec la clé privée VAPID (RFC 8292 ; `aud` `https://fcm.googleapis.com`, `sub` l'adresse publique, 12 heures). Durée de vie du message : 30 minutes ; urgence haute ; aucune redirection suivie.
 - **La réception** : `POST /api/recu { envoi }`, envoyé par le service worker (même adresse : son `Origin` est l'adresse publique), sans session, répond 204 comme pour l'extension d'Apple. Porte allumée, un numéro inconnu d'Apple est cherché parmi les envois par le web. « Message reçu » ne compte que le message de 18h, une fois.
 - **Gardé 7 jours**, comme les envois d'Apple, puis effacé par le ménage. « Emporter mes données » montre le navigateur abonné et ses envois, sans adresse ni clé.
@@ -988,7 +988,11 @@ Sur la porte web :
 
 ### C10. L'invitation
 
-Porte allumée, la page d'invitation porte `<meta name="elenchos-porte-web" content="/jouer/">` dans son en-tête, et rien d'autre ne change (même règle de chargement). Son script (`pages/invitation.js`, Front-end) la lit : sur Android, il mène à `/jouer/#lien=<jeton>`. Sans cette marque, il montre N2, comme aujourd'hui. Le jeton reste après « # » : il n'est jamais envoyé au serveur par la navigation, et la page le retire de l'adresse (`history.replaceState`).
+Porte allumée, et seulement alors (intégration, 22 décembre 2026) :
+- **le script de la porte** : la page d'invitation porte `<script src="/pages/porte-web.js"></script>` dans son en-tête, avant `invitation.js` et sans `defer`, et le serveur sert `/pages/porte-web.js` (Front-end), avec la même règle de chargement que les autres fichiers des pages. Sur Android, ce script cache la page avant qu'elle se dessine ; `invitation.js`, qui ne change pas, compte la visite (`android`) ; puis le script mène à `/jouer/#lien=<jeton>` (`location.replace`). Ailleurs, il ne fait rien. `invitation.js` ne lit toujours jamais l'adresse. Le jeton reste après « # » : il n'est jamais envoyé au serveur par la navigation, et la page du jeu le retire de l'adresse (`history.replaceState`) ;
+- **ses mots** (`WEB.pages`, `public/textes/web.js`, mots d'UX) : l'aperçu du lien (`og:description`, `description`) sans « sur iPhone », et N2 d'un ordinateur, « Elenchos se joue sur un téléphone. » puis « Ouvre ce lien sur le tien. », sans « tu ne peux pas jouer ». L'aperçu ne sait pas quel téléphone le lit : un iPhone voit aussi ces mots. Le reste de la page, et la page publique `/`, ne changent pas.
+
+Porte éteinte, la page est celle d'avant, octet pour octet, et `/pages/porte-web.js` répond 404. Une première version mettait une balise `<meta name="elenchos-porte-web">`, que `invitation.js` aurait lue : elle est retirée, `invitation.js` gardant le chemin de l'iPhone sans changement (D-094 ; cahier, règle 0).
 
 ### C11. L'accès
 
@@ -996,6 +1000,6 @@ Dans le navigateur, on n'entre que par un lien d'invitation ou une session déj�
 
 ### Ce qui n'est pas prouvé ici
 
-- La livraison réelle par le service de Chrome, et le vrai service worker : les tests du serveur parlent à un faux service, et vérifient le chiffrement contre l'exemple de la RFC 8291.
-- Le retour de Google dans un vrai navigateur, et la console de Scalingo du pas-à-pas des clés.
-- Ce que fait la page (C2 sur iPhone et ordinateur, C3, C6 côté navigateur, C10) : les tests de Front-end.
+- La livraison réelle par le service de Chrome : les tests du serveur parlent à un faux service, et vérifient le chiffrement contre l'exemple de la RFC 8291. Depuis l'intégration (22 décembre 2026), `tests/navigateur/porte-web-serveur.test.ts` fait tout le reste dans Chromium, contre le vrai serveur réglage allumé : le message fait par le planificateur, chiffré par le vrai envoyeur, déchiffré avec la clé du navigateur, livré au vrai service worker (`web/sw.js`), affiché, sa réception comptée ; la page d'invitation qui mène au jeu (C10) ; le retour de Google par le serveur jusqu'à la page (C6), Google lui-même étant joué ; les en-têtes de la porte (C3, C4). Restent joués : l'abonnement de Chrome, la page de Google, la fenêtre d'accord de Chrome.
+- Le vrai Chrome sur un vrai téléphone Android, et la console de Scalingo du pas-à-pas des clés.
+- La forme des adresses de Chrome (`/fcm/send/…`, `/wp/…`), écrite de mémoire (DECISIONS-TECHNIQUES, 6.3).

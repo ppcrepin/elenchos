@@ -57,7 +57,8 @@
 /** Le retour de chez Google, lu au démarrage : le code (null si Google a refusé ou si le joueur a annulé) et la garde
  *  (null si elle est perdue ou trop vieille). @typedef {{ code: string | null, garde: GardeGoogle | null }} RetourGoogle */
 
-/** L'abonnement de ce navigateur au service d'envoi (C7). @typedef {{ adresse: string, cles: { p256dh: string, auth: string } }} AbonnementWeb */
+/** L'abonnement de ce navigateur au service d'envoi (C7), tel que `POST /api/abonnement/web` le reçoit.
+ *  @typedef {import('../../src/contrat.ts').EnvoiAbonnementWeb} AbonnementWeb */
 
 /**
  * Les gestes que seul un navigateur sait faire.

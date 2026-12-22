@@ -21,10 +21,13 @@
 // publiée) ; sans lui, pas de bouton, et la phrase de repli `sansApplication.chercher` si les mots l'ont (sinon le geste
 // 1 tel quel). Avec lui, la balise `apple-itunes-app` (le bandeau de Safari) sur `/` et `/invitation`. Sur `/`, une ligne
 // de contact, `publique.contact` avec `{contact}` (RESPONSABLE_CONTACT), si les mots l'ont.
-// La porte web (D-094 ; CONTRAT.md, partie 12, C10), réglage VOIE_WEB allumé seulement : la page d'invitation porte la
-// marque `<meta name="elenchos-porte-web" content="/jouer/">`, par laquelle son script sait qu'un téléphone qui n'est
-// pas un iPhone peut jouer dans son navigateur, à cette adresse (`/jouer/#lien=<jeton>`). Réglage éteint, la page est
-// exactement celle d'avant, octet pour octet.
+// La porte web (D-094 ; CONTRAT.md, partie 12, C10), réglage VOIE_WEB allumé seulement, sur la page d'invitation :
+// - dans `<head>`, avant `invitation.js` et sans `defer`, le script `pages/porte-web.js` (Front-end), servi seulement
+//   alors : sur Android, il cache la page, laisse `invitation.js` compter la visite, puis mène à `/jouer/#lien=<jeton>`.
+//   `invitation.js` ne change pas, et ne lit toujours jamais l'adresse (P-29) ;
+// - les mots de la porte web (`WEB.pages`, public/textes/web.js, mots d'UX) : l'aperçu du lien sans « sur iPhone », et
+//   N2 d'un ordinateur, « Elenchos se joue sur un téléphone. » Le reste de la page ne change pas.
+// Réglage éteint, la page est exactement celle d'avant, octet pour octet, et `/pages/porte-web.js` n'existe pas.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,8 +46,9 @@ export const DOSSIER_PUBLIC = join(import.meta.dirname, '..', '..', 'public');
  *  navigation, pas un chargement : la règle de chargement de la page ne la concerne pas. */
 const FORME_LIEN_APP_STORE = /^https:\/\/apps\.apple\.com\/(?:[a-z]{2}\/)?app\/(?:[a-z0-9-]{1,60}\/)?id([0-9]{6,12})$/;
 
-/** La marque de la porte web sur la page d'invitation (C10), et l'adresse qu'elle donne. */
-export const MARQUE_PORTE_WEB = '<meta name="elenchos-porte-web" content="/jouer/">';
+/** La porte web sur la page d'invitation (C10) : le script qui mène Android au jeu, dans `<head>`, avant `invitation.js`,
+ *  sans `defer` (il cache la page avant qu'elle se dessine). C'est sa seule marque. */
+export const MARQUE_PORTE_WEB = '<script src="/pages/porte-web.js"></script>';
 
 /** Les règles de chargement : rien d'ailleurs. Le script et l'échange avec le serveur, pour la page d'invitation seule. */
 export const CSP_PAGE = [
@@ -94,6 +98,12 @@ export type MotsDesPages = {
     readonly titre: string; readonly enBref: readonly string[]; readonly sections: readonly Section[]; readonly miseEnFormeUX: string;
   };
 };
+/** Les mots des pages sur la porte web (`WEB.pages`, public/textes/web.js), réglage VOIE_WEB allumé seulement :
+ *  `description` remplace celle de l'aperçu de la page d'invitation, `ordinateur` remplace N2 sur un ordinateur. */
+export type MotsDuNavigateur = {
+  readonly description: string;
+  readonly ordinateur: { readonly titre: string; readonly ouvrir: string };
+};
 
 /** Les mots, lus des modules de l'interface tels qu'ils sont (le serveur n'a pas les types du navigateur : chargés,
  *  puis vérifiés champ par champ ; un mot qui manque arrête le démarrage, au lieu d'une page à trous). */
@@ -114,6 +124,18 @@ export async function lireLesMots(): Promise<MotsDesPages> {
     throw new Error('pages : les mots de public/textes/pages.js ou de REGLAGES.n6 sont incomplets');
   }
   return { ...p, confidentialite: n6 };
+}
+
+/** Les mots de la porte web pour les pages (`WEB.pages`), lus seulement réglage VOIE_WEB allumé, vérifiés comme les
+ *  autres : un mot qui manque arrête le démarrage. */
+export async function lireLesMotsDuNavigateur(): Promise<MotsDuNavigateur> {
+  const w = ((await import(pathToFileURL(join(DOSSIER_PUBLIC, 'textes', 'web.js')).href)) as { WEB?: { pages?: unknown } }).WEB?.pages;
+  const texte = (o: unknown, cle: string): boolean => typeof o === 'object' && o !== null && typeof (o as Record<string, unknown>)[cle] === 'string';
+  const o = w as { ordinateur?: unknown } | undefined;
+  if (!texte(w, 'description') || !texte(o?.ordinateur, 'titre') || !texte(o?.ordinateur, 'ouvrir')) {
+    throw new Error('pages : les mots de public/textes/web.js (WEB.pages) sont incomplets');
+  }
+  return w as MotsDuNavigateur;
 }
 
 // --- Le HTML ---------------------------------------------------------------------------------------------------------
@@ -141,8 +163,7 @@ function document(o: { titre: string; corps: string; script?: boolean; apercu?: 
   porteWeb?: boolean }): Buffer {
   const apercu = (o.apercu
     ? `\n<meta property="og:type" content="website">\n<meta property="og:title" content="${mot(o.apercu.titre)}">\n<meta property="og:description" content="${mot(o.apercu.description)}">\n<meta name="description" content="${mot(o.apercu.description)}">`
-    : '') + (o.appStore ? `\n<meta name="apple-itunes-app" content="app-id=${echapper(o.appStore.id)}">` : '')
-    + (o.porteWeb ? `\n${MARQUE_PORTE_WEB}` : '');
+    : '') + (o.appStore ? `\n<meta name="apple-itunes-app" content="app-id=${echapper(o.appStore.id)}">` : '');
   return Buffer.from(`<!doctype html>
 <html lang="fr">
 <head>
@@ -152,7 +173,7 @@ function document(o: { titre: string; corps: string; script?: boolean; apercu?: 
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
 <title>${mot(o.titre)}</title>${apercu}
-<link rel="stylesheet" href="/pages/pages.css">${o.script ? '\n<script src="/pages/invitation.js" defer></script>' : ''}
+<link rel="stylesheet" href="/pages/pages.css">${o.porteWeb ? `\n${MARQUE_PORTE_WEB}` : ''}${o.script ? '\n<script src="/pages/invitation.js" defer></script>' : ''}
 </head>
 <body>
 <main id="application" class="page">
@@ -195,16 +216,18 @@ ${sections}`,
 
 /** La page d'invitation, sans l'application : les trois gestes sur un iPhone (montrés d'abord), N2 ailleurs (le script
  *  choisit). Ses balises d'aperçu sont fixes. Le seul bouton, « Installer Elenchos », mène à l'App Store
- *  (LIEN_APP_STORE) ; sans ce réglage, pas de bouton (D-075 : plus de TestFlight). */
-export function pageInvitation(m: MotsDesPages, appStore: LienAppStore | null, porteWeb = false): Buffer {
+ *  (LIEN_APP_STORE) ; sans ce réglage, pas de bouton (D-075 : plus de TestFlight). `web` : les mots de la porte web,
+ *  réglage VOIE_WEB allumé seulement (C10, en tête) ; null, la page d'avant. */
+export function pageInvitation(m: MotsDesPages, appStore: LienAppStore | null, web: MotsDuNavigateur | null = null): Buffer {
   const s = m.sansApplication;
-  const n2 = m.horsIphone;
+  const n2 = web === null ? m.horsIphone : { ...web.ordinateur, sinon: null };
   const bouton = (adresse: string, nom: string) =>
     `<a class="btn1" href="${echapper(adresse)}" rel="noreferrer noopener">${mot(nom)}</a>`;
   const installer = appStore !== null ? `<li><p>${mot(s.testflight)}</p>\n${bouton(appStore.adresse, s.boutonTestflight)}</li>`
     : `<li><p>${mot(s.chercher ?? s.testflight)}</p></li>`;
   return document({
-    titre: m.apercu.titre, apercu: m.apercu, script: true, appStore, porteWeb,
+    titre: m.apercu.titre, apercu: web === null ? m.apercu : { ...m.apercu, description: web.description }, script: true, appStore,
+    porteWeb: web !== null,
     corps: `<section id="sur-iphone">
 <h1>${mot(s.titre)}</h1>
 <ol class="gestes">
@@ -215,8 +238,7 @@ ${installer}
 </section>
 <section id="ailleurs" hidden>
 <h1>${mot(n2.titre)}</h1>
-<p>${mot(n2.ouvrir)}</p>
-<p>${mot(n2.sinon)}</p>
+<p>${mot(n2.ouvrir)}</p>${n2.sinon === null ? '' : `\n<p>${mot(n2.sinon)}</p>`}
 </section>`,
   });
 }
@@ -255,12 +277,14 @@ export function blancsDeN6Manquants(c: Pick<Config, 'enLigne' | 'responsable' | 
 
 /** Les pages, faites une fois, au démarrage. `config` : en ligne, sans les trois blancs de N6, `/confidentialite`
  *  répond 503, comme `GET /api/droits` répond `indisponible` ; en local, des blancs visibles les remplacent.
- *  `porteWeb` : vrai seulement réglage VOIE_WEB allumé (la marque de C10 sur la page d'invitation). */
+ *  `porteWeb` : vrai seulement réglage VOIE_WEB allumé (C10 : la page d'invitation avec son script et ses mots, et
+ *  `/pages/porte-web.js`). */
 export async function creerPages(o: {
   readonly config: Pick<Config, 'enLigne' | 'responsable' | 'prenom' | 'contact'>; readonly lienAppStore: LienAppStore | null;
   readonly mots?: MotsDesPages; readonly porteWeb?: boolean;
 }): Promise<Pages> {
   const m = o.mots ?? (await lireLesMots());
+  const web = o.porteWeb === true ? await lireLesMotsDuNavigateur() : null;
   const c = o.config;
   const blancs = blancsDeN6Manquants(c).length > 0 ? null : {
     responsable: c.responsable ?? BLANCS_LOCAUX.responsable, prenom: c.prenom ?? BLANCS_LOCAUX.prenom, contact: c.contact ?? BLANCS_LOCAUX.contact,
@@ -271,11 +295,17 @@ export async function creerPages(o: {
     ['/confidentialite', blancs === null
       ? { route: 'GET /confidentialite', statut: 503, type: 'text/plain; charset=utf-8', csp: CSP_FICHIER, corps: Buffer.from(CORPS_INDISPONIBLE) }
       : { route: 'GET /confidentialite', statut: 200, type: html, csp: CSP_PAGE, corps: pageConfidentialite(m, blancs) }],
-    ['/invitation', { route: 'GET /invitation', statut: 200, type: html, csp: CSP_INVITATION, corps: pageInvitation(m, o.lienAppStore, o.porteWeb === true) }],
+    ['/invitation', { route: 'GET /invitation', statut: 200, type: html, csp: CSP_INVITATION, corps: pageInvitation(m, o.lienAppStore, web) }],
   ]);
   // Lus une fois : un fichier manquant arrête le démarrage, au lieu d'une page sans style.
   for (const [chemin, f] of Object.entries(FICHIERS)) {
     pages.set(chemin, { route: 'GET (fichier)', statut: 200, type: f.type, csp: CSP_FICHIER, corps: readFileSync(join(f.dossier, f.fichier)) });
+  }
+  // La porte web (C10) : son script, seulement réglage allumé ; éteint, cette adresse n'existe pas.
+  if (web !== null) {
+    pages.set('/pages/porte-web.js', {
+      route: 'GET (fichier)', statut: 200, type: 'text/javascript; charset=utf-8', csp: CSP_FICHIER, corps: readFileSync(join(DOSSIER_PAGES, 'porte-web.js')),
+    });
   }
   return {
     servir(methode, chemin) {

@@ -19,23 +19,27 @@
 // pas dans le dépôt : `PLAYWRIGHT_BROWSERS_PATH` dit où ils sont (/opt/pw-browsers sur la machine de l'équipe).
 //
 // La porte web (D-094 ; docs/etape-6/android-construction.md, partie 2), réglage `porte: 'web'` : un proche qui joue
-// dans Chrome, sans application. Pas de faux pont : la page est servie par un petit serveur du harnais, sur une vraie
-// adresse locale (`http://localhost:port`, une par page ouverte), comme le serveur du jeu la servira (C1, C2) — la page
-// réécrite avec sa table d'import, sa règle de chargement, son manifeste et sa marque de fabrication ; web/ puis
-// public/ sous /jouer/ ; sw.js avec sa règle à lui. Le service worker y tourne pour de vrai : il reçoit le message par
-// le protocole d'outils de Chromium (`livrerMessage`), l'affiche et prévient `POST /api/recu`. Ce qui n'existe pas ici
-// est joué : l'abonnement au service d'envoi de Chrome (`PushManager.subscribe`, qui joindrait Google), la page de Google
-// (`reglagesWeb.google` : elle renvoie à /jouer/connexion#code=…, comme le fera le serveur), la fenêtre d'accord de
-// Chrome (`reglagesWeb.notifications`), et la page d'invitation du serveur avec VOIE_WEB=oui (`pageInvitationWeb`).
-// Tout cela est à remplacer par le vrai serveur à l'intégration (compte rendu de Front-end). Deux tailles : le profil
-// « Pixel 7 » et un Android de 360 px.
+// dans Chrome, sans application. Pas de faux pont : la page est celle du serveur du jeu, sur une vraie adresse locale
+// (`http://localhost:port`), en deux modes :
+// - `api: { serveur }` : le vrai serveur du jeu, réglage VOIE_WEB allumé, à cette adresse, qui est aussi son adresse
+//   publique. Le navigateur lui parle directement : la page, ses fichiers, l'invitation, le retour de Google et l'API ;
+// - `api: répondeur` : un petit serveur du harnais, une adresse par page ouverte, qui sert la page, ses fichiers et la
+//   page d'invitation par les modules du vrai serveur (src/serveur/porte-web.ts et pages.ts, réglage allumé), avec ses
+//   en-têtes ; seule l'API va au répondeur du test.
+// Le service worker y tourne pour de vrai : il reçoit le message par le protocole d'outils de Chromium (`livrerMessage`),
+// l'affiche et prévient `POST /api/recu`. Trois choses seulement sont jouées, faute de Google et de Chrome pour Android
+// ici : l'abonnement au service d'envoi de Chrome (`PushManager.subscribe`, qui joindrait Google ; avec de vraies clés
+// P-256 si le test les donne, `reglagesWeb.abonnement`), la page de connexion de Google (`reglagesWeb.google` : elle
+// renvoie au jeu, par le formulaire de Google avec le vrai serveur), et la fenêtre d'accord de Chrome
+// (`reglagesWeb.notifications`). Deux tailles : le profil « Pixel 7 » et un Android de 360 px.
 
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, normalize, sep } from 'node:path';
 import { chromium, devices, webkit, type Browser, type BrowserContext, type Page, type Route } from 'playwright-core';
+import { creerPages } from '../../src/serveur/pages.ts';
+import { creerPorteWeb } from '../../src/serveur/porte-web.ts';
 
 export const RACINE_PAGE = join(import.meta.dirname, '..', '..', 'public');
 /** L'adresse de la page et de l'API dans le harnais : celle que le simulateur accepte aussi (`http://localhost:port`). */
@@ -90,7 +94,7 @@ export type OptionsPage = {
   pont?: ReglagesPont;
   /** Le répondeur du test, ou l'adresse d'un vrai serveur du jeu (`http://127.0.0.1:port`). */
   api: Repondeur | { serveur: string };
-  /** La porte web : la page de /jouer/, dans Chrome, sans application (voir en tête). Le répondeur seulement. */
+  /** La porte web : la page de /jouer/, dans Chrome, sans application (voir en tête), au vrai serveur ou au répondeur. */
   porte?: 'web';
   web?: ReglagesWeb;
 };
@@ -104,10 +108,19 @@ export type ReglagesWeb = {
   /** La fenêtre d'accord de Chrome : déjà accordé (`accordees`) ; à demander, puis accordé (`a_demander`, par défaut) ou
    *  refusé (`refusees`) ; ou jamais de réponse, la fenêtre réduite à une icône (`muettes`). */
   notifications?: 'accordees' | 'a_demander' | 'refusees' | 'muettes';
-  /** La page de Google : elle mène à /jouer/connexion#code={code}, ou à /jouer/connexion sans code (`code: null`). */
-  google?: { code: string | null };
+  /** La page de Google. Avec le répondeur : elle mène à /jouer/connexion#code={code}, ou à /jouer/connexion sans code
+   *  (`code: null`), comme le serveur. Avec le vrai serveur : elle lit l'adresse que le serveur a faite (`state`, `nonce`,
+   *  `redirect_uri`), demande au test le code à rendre (`preparer`, qui le donne au faux Google du serveur ; null : le
+   *  joueur a refusé ; `{ state, code }` : un autre état, celui d'une connexion perdue), et le poste au serveur, comme
+   *  Google (`response_mode=form_post`). */
+  google?: { code: string | null }
+    | { preparer: (q: { state: string; nonce: string }) => string | null | { state: string; code: string | null } };
   /** Une session déjà ouverte : le jeton, rangé d'avance dans le stockage de l'adresse du jeu. */
   jeton?: string;
+  /** L'abonnement que rend le faux `PushManager.subscribe` : de vraies clés P-256 (tests/socle/aides-porte-web.ts,
+   *  `fauxNavigateur`), pour que le vrai serveur les accepte et que le test déchiffre le message. Sans lui, des clés
+   *  inventées, que seul le répondeur accepte. */
+  abonnement?: { adresse: string; cles: { p256dh: string; auth: string } };
 };
 
 export type PageOuverte = {
@@ -123,6 +136,9 @@ export type PageOuverte = {
   adresse: string;
   /** La porte web : les pages de Google ouvertes (la navigation simulée), dans l'ordre. */
   google: string[];
+  /** La porte web : les en-têtes de chaque demande à l'API, dans l'ordre de `demandes` (le vrai serveur ; le répondeur
+   *  les reçoit dans `Demande.entetes`). */
+  entetes: Record<string, string>[];
   fermer(): Promise<void>;
 };
 
@@ -229,7 +245,7 @@ export async function ouvrirPage(o: OptionsPage): Promise<PageOuverte> {
   });
   await page.goto(`${ADRESSE}/index.html`, { waitUntil: 'load' });
   if (o.theme === 'soir') await page.evaluate("document.documentElement.dataset.palette = 'soir'");
-  return { page, contexte, demandes, refusees, erreurs, adresse: ADRESSE, google: [], fermer: () => contexte.close() };
+  return { page, contexte, demandes, refusees, erreurs, adresse: ADRESSE, google: [], entetes: [], fermer: () => contexte.close() };
 }
 
 /** Attend que l'écran nommé soit là (`data-ecran`, posé par composants.js). */
@@ -279,65 +295,6 @@ export function erreur(code: string, statut: number) {
 // ---------------------------------------------------------------------------------------------------------------
 // La porte web (réglage `porte: 'web'`)
 
-const RACINE_WEB = join(import.meta.dirname, '..', '..', 'web');
-const RACINE_PAGES = join(import.meta.dirname, '..', '..', 'pages');
-/** La table d'import de la page de /jouer/ (C1) : `natif.js` mène à `natif-web.js`. */
-const TABLE_IMPORT = JSON.stringify({ imports: { '/jouer/natif.js': '/jouer/natif-web.js' } });
-/** Les extensions servies sous /jouer/ (C2 : une liste fermée). */
-const EXTENSIONS_WEB = new Set(['.js', '.css', '.woff2', '.png', '.webmanifest']);
-/** La règle de chargement de sw.js (C2). */
-export const CSP_SW = "default-src 'none'; connect-src 'self'";
-
-/**
- * La page de /jouer/ telle que le serveur la servira (C1) : public/index.html, la marque de l'adresse remplie, la table
- * d'import avant le premier module et son empreinte dans `script-src`, le manifeste, la marque de fabrication, et
- * `manifest-src 'self'; worker-src 'self'`. JOUÉ PAR LE HARNAIS : à remplacer par la page du vrai serveur (Back-end).
- */
-export function pageDuJeuWeb(adresse: string, fabrication: number): string {
-  const empreinte = createHash('sha256').update(TABLE_IMPORT, 'utf8').digest('base64');
-  let html = readFileSync(join(RACINE_PAGE, 'index.html'), 'utf8').split('__ELENCHOS_SERVEUR__').join(adresse);
-  const remplacer = (avant: string, apres: string) => {
-    if (html.split(avant).length !== 2) throw new Error(`index.html : « ${avant} » doit y être une fois`);
-    html = html.replace(avant, apres);
-  };
-  remplacer("script-src 'self';", `script-src 'self' 'sha256-${empreinte}';`);
-  remplacer("object-src 'none'\">", "object-src 'none'; manifest-src 'self'; worker-src 'self'\">");
-  remplacer('<link rel="stylesheet" href="style.css">',
-    `<link rel="manifest" href="/jouer/manifest.webmanifest">\n<meta name="elenchos-fabrication-web" content="${fabrication}">\n<link rel="stylesheet" href="style.css">`);
-  remplacer('<script type="module" src="app.js"></script>', `<script type="importmap">${TABLE_IMPORT}</script>\n<script type="module" src="app.js"></script>`);
-  return html;
-}
-
-/**
- * La page d'invitation du serveur avec VOIE_WEB=oui (C10) : celle d'aujourd'hui (src/serveur/pages.ts, `pageInvitation`),
- * avec les mots de la porte web (`WEB.pages` : l'aperçu sans « sur iPhone », N2 de l'ordinateur) et pages/porte-web.js
- * dans <head>, avant invitation.js. JOUÉ PAR LE HARNAIS : à remplacer par la page du vrai serveur (Back-end).
- */
-export async function pageInvitationWeb(): Promise<string> {
-  const { lireLesMots, pageInvitation } = await import('../../src/serveur/pages.ts');
-  const { WEB } = (await import(new URL('../../public/textes/web.js', import.meta.url).href)) as {
-    WEB: { pages: { description: string; ordinateur: { titre: string; ouvrir: string } } };
-  };
-  const m = await lireLesMots();
-  const mots = { ...m, apercu: { ...m.apercu, description: WEB.pages.description },
-    horsIphone: { titre: WEB.pages.ordinateur.titre, ouvrir: WEB.pages.ordinateur.ouvrir, sinon: '' } };
-  const html = pageInvitation(mots, null).toString('utf8').replace('\n<p></p>\n', '\n');
-  const avant = '<script src="/pages/invitation.js" defer></script>';
-  if (html.split(avant).length !== 2) throw new Error('page d’invitation : le script attendu manque');
-  return html.replace(avant, `<script src="/pages/porte-web.js"></script>\n${avant}`);
-}
-
-/** Un fichier de /jouer/ (C2) : web/ d'abord, puis public/ ; une liste fermée d'extensions, rien hors des deux dossiers. */
-function fichierWeb(chemin: string): { corps: Buffer; type: string } | null {
-  const relatif = normalize(chemin).replace(/^[/\\]+/, '');
-  if (relatif === '' || relatif.startsWith('..') || relatif.includes(`${sep}..`) || !EXTENSIONS_WEB.has(extname(relatif))) return null;
-  for (const racine of [RACINE_WEB, RACINE_PAGE]) {
-    const f = join(racine, relatif);
-    if (existsSync(f) && statSync(f).isFile()) return { corps: readFileSync(f), type: TYPES[extname(relatif)] ?? 'application/octet-stream' };
-  }
-  return null;
-}
-
 /** Le corps d'une demande. */
 function lireCorps(req: IncomingMessage): Promise<string> {
   return new Promise((rendre, refuser) => {
@@ -349,9 +306,23 @@ function lireCorps(req: IncomingMessage): Promise<string> {
   });
 }
 
-/** Le petit serveur de la porte web : la page, ses fichiers, les pages du serveur, et l'API au répondeur. */
+/** Le petit serveur de la porte web, avec un répondeur : la page, ses fichiers et les pages du serveur par les modules du
+ *  vrai serveur (porte-web.ts, pages.ts, réglage VOIE_WEB allumé), écrits avec les en-têtes de serveur.ts ; l'API au
+ *  répondeur. */
 async function serveurWeb(o: { repondeur: Repondeur; fabrication: number; demandes: string[] }): Promise<{ serveur: Server; adresse: string }> {
   let adresse = '';
+  let porte: ReturnType<typeof creerPorteWeb> | null = null;
+  const pages = await creerPages({ config: { enLigne: false, responsable: null, prenom: null, contact: null }, lienAppStore: null, porteWeb: true });
+  /** Les en-têtes de serveur.ts (`entetesCommuns`), puis la règle de chargement de la réponse. */
+  const ecrire = (res: ServerResponse, methode: string, r: { statut: number; type: string | null; csp: string; corps: Buffer; entetes?: Record<string, string> }) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Content-Security-Policy', r.csp);
+    for (const [nom, valeur] of Object.entries(r.entetes ?? {})) res.setHeader(nom, valeur);
+    res.writeHead(r.statut, r.type === null ? {} : { 'Content-Type': r.type, 'Content-Length': String(r.corps.length) });
+    res.end(methode === 'HEAD' || r.corps.length === 0 ? undefined : r.corps);
+  };
   const servir = async (req: IncomingMessage, res: ServerResponse) => {
     const brut = req.url ?? '/';
     const methode = req.method ?? 'GET';
@@ -376,60 +347,40 @@ async function serveurWeb(o: { repondeur: Repondeur; fabrication: number; demand
       res.end(JSON.stringify(r.corps));
       return;
     }
-    if (methode !== 'GET') { res.writeHead(405); res.end(); return; }
-    if (chemin === '/jouer/' || chemin === '/jouer/connexion') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
-      res.end(pageDuJeuWeb(adresse, o.fabrication));
-      return;
-    }
-    if (chemin === '/invitation') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': CSP_INVITATION_WEB, 'cache-control': 'no-store' });
-      res.end(await pageInvitationWeb());
-      return;
-    }
-    if (chemin === '/pages/pages.css' || chemin === '/pages/invitation.js' || chemin === '/pages/porte-web.js') {
-      res.writeHead(200, { 'content-type': TYPES[extname(chemin)] ?? 'application/octet-stream' });
-      res.end(readFileSync(join(RACINE_PAGES, chemin.slice('/pages/'.length))));
-      return;
-    }
-    if (chemin.startsWith('/jouer/')) {
-      const f = fichierWeb(chemin.slice('/jouer/'.length));
-      if (f !== null) {
-        const entetes: Record<string, string> = { 'content-type': f.type, 'cache-control': 'no-cache' };
-        if (chemin === '/jouer/sw.js') entetes['content-security-policy'] = CSP_SW;
-        res.writeHead(200, entetes);
-        res.end(f.corps);
-        return;
-      }
-    }
-    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
-    res.end('');
+    const etiquette = req.headers['if-none-match'];
+    const web = porte?.servir(methode, chemin, false, typeof etiquette === 'string' ? etiquette : undefined) ?? null;
+    if (web !== null) { ecrire(res, methode, web); return; }
+    const page = pages.servir(methode, chemin);
+    if (page !== null) { ecrire(res, methode, page); return; }
+    res.writeHead(404);
+    res.end();
   };
   const serveur = createServer((req, res) => {
     servir(req, res).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); });
   });
   await new Promise<void>((r) => serveur.listen(0, '127.0.0.1', () => r()));
   adresse = `http://localhost:${(serveur.address() as AddressInfo).port}`;
+  // La page est réécrite pour cette adresse, qui est l'adresse publique du serveur joué (C1).
+  porte = creerPorteWeb({ config: { adressePublique: adresse, fabricationMinimale: o.fabrication, vapid: null } });
   return { serveur, adresse };
 }
 
-/** La règle de chargement de la page d'invitation (src/serveur/pages.ts), lue au premier usage. */
-let CSP_INVITATION_WEB = '';
-
 /** Les faux du navigateur, posés avant tout script de la page : l'abonnement au service d'envoi de Chrome (qui joindrait
- *  Google), et la fenêtre d'accord de Chrome. `globalThis.__porteWeb` les compte. */
-function fauxDuNavigateur(notifications: NonNullable<ReglagesWeb['notifications']>): string {
+ *  Google), et la fenêtre d'accord de Chrome. `globalThis.__porteWeb` les compte, et garde la clé d'envoi reçue (`cle`). */
+function fauxDuNavigateur(notifications: NonNullable<ReglagesWeb['notifications']>, abonnement: ReglagesWeb['abonnement'] | undefined): string {
   return `(() => {
-  const compte = globalThis.__porteWeb = { abonnements: 0, desabonnements: 0, demandes: 0, installations: 0 };
+  const compte = globalThis.__porteWeb = { abonnements: 0, desabonnements: 0, demandes: 0, installations: 0, cle: null };
+  const donne = ${JSON.stringify(abonnement ?? null)};
   let actuel = null;
   const b64 = (o) => btoa(String.fromCharCode(...o)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');
   if (typeof PushManager !== 'undefined') {
     PushManager.prototype.subscribe = async function (o) {
       const cle = new Uint8Array(o.applicationServerKey);
+      compte.cle = b64(cle);
       const fin = b64(crypto.getRandomValues(new Uint8Array(16)));
-      const p256dh = b64(new Uint8Array(65).fill(4));
-      const auth = b64(new Uint8Array(16).fill(7));
-      const endpoint = 'https://fcm.googleapis.com/fcm/send/' + fin;
+      const p256dh = donne ? donne.cles.p256dh : b64(new Uint8Array(65).fill(4));
+      const auth = donne ? donne.cles.auth : b64(new Uint8Array(16).fill(7));
+      const endpoint = donne ? donne.adresse : 'https://fcm.googleapis.com/fcm/send/' + fin;
       actuel = {
         endpoint, options: { applicationServerKey: cle.buffer, userVisibleOnly: true },
         toJSON: () => ({ endpoint, expirationTime: null, keys: { p256dh, auth } }),
@@ -454,16 +405,20 @@ function fauxDuNavigateur(notifications: NonNullable<ReglagesWeb['notifications'
 })();`;
 }
 
-/** Ouvre la page de la porte web (`porte: 'web'`). */
+/** Échappe un texte pour un attribut HTML. */
+const attribut = (x: string) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/** Ouvre la page de la porte web (`porte: 'web'`), au vrai serveur (`api: { serveur }`) ou au répondeur. */
 async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
-  if (typeof o.api !== 'function') throw new Error('la porte web se teste avec un répondeur');
-  if (CSP_INVITATION_WEB === '') CSP_INVITATION_WEB = (await import('../../src/serveur/pages.ts')).CSP_INVITATION;
   const w = o.web ?? {};
   const demandes: string[] = [];
+  const entetes: Record<string, string>[] = [];
   const refusees: string[] = [];
   const erreurs: string[] = [];
   const google: string[] = [];
-  const { serveur, adresse } = await serveurWeb({ repondeur: o.api, fabrication: w.fabrication ?? 0, demandes });
+  const reel = typeof o.api === 'function' ? null : o.api.serveur;
+  const joue = reel === null ? await serveurWeb({ repondeur: o.api as Repondeur, fabrication: w.fabrication ?? 0, demandes }) : null;
+  const adresse = reel ?? (joue as { adresse: string }).adresse;
   const appareil = { ...TAILLES[o.taille ?? 'pixel7'] } as Record<string, unknown>;
   delete appareil.defaultBrowserType;
   const contexte = await (await navigateur('chromium-web')).newContext({
@@ -471,12 +426,36 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
     reducedMotion: o.reduire ? 'reduce' : 'no-preference', serviceWorkers: 'allow', acceptDownloads: false,
   });
   await contexte.grantPermissions(['notifications'], { origin: adresse });
+  // Au vrai serveur, le relevé des demandes à l'API (celles du service worker comprises) est fait ici.
+  if (reel !== null) {
+    contexte.on('request', (req) => {
+      const u = new URL(req.url());
+      if (u.origin !== adresse || !(u.pathname.startsWith('/api/') || u.pathname.startsWith('/dev/'))) return;
+      demandes.push(`${req.method()} ${u.pathname}`);
+      const e: Record<string, string> = {};
+      entetes.push(e);
+      void req.allHeaders().then((h) => {
+        for (const n of ['elenchos-porte', 'elenchos-fabrication', 'origin', 'sec-fetch-site', 'authorization']) if (h[n] !== undefined) e[n] = h[n];
+      });
+    });
+  }
   // Rien ne part ailleurs que vers l'adresse du jeu ; la page de Google est jouée (elle renvoie au jeu, C6).
   await contexte.route((u) => u.origin !== adresse, async (route) => {
     const u = new URL(route.request().url());
     if (u.origin === 'https://accounts.google.com' && route.request().isNavigationRequest()) {
       google.push(u.href);
-      const code = w.google === undefined ? 'g'.repeat(43) : w.google.code;
+      const g = w.google;
+      if (g !== undefined && 'preparer' in g) {
+        // Le vrai serveur : le formulaire que Google poste à l'adresse de retour (`response_mode=form_post`).
+        const q = u.searchParams;
+        const rendu = g.preparer({ state: q.get('state') ?? '', nonce: q.get('nonce') ?? '' });
+        const { state, code } = rendu !== null && typeof rendu === 'object' ? rendu : { state: q.get('state') ?? '', code: rendu };
+        const champs = code === null ? { error: 'access_denied', state } : { code, state, scope: 'openid' };
+        const entrees = Object.entries(champs).map(([k, v]) => `<input type="hidden" name="${k}" value="${attribut(v)}">`).join('');
+        return route.fulfill({ status: 200, headers: { 'content-type': 'text/html; charset=utf-8' },
+          body: `<!doctype html><meta charset="utf-8"><title>Google</title><form method="post" action="${attribut(q.get('redirect_uri') ?? '')}">${entrees}</form><script>document.forms[0].submit()</script>` });
+      }
+      const code = g === undefined ? 'g'.repeat(43) : 'code' in g ? g.code : null;
       const retour = `${adresse}/jouer/connexion${code === null ? '' : `#code=${code}`}`;
       return route.fulfill({ status: 200, headers: { 'content-type': 'text/html; charset=utf-8' },
         body: `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${retour}"><title>Google</title>` });
@@ -484,26 +463,28 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
     refusees.push(`${route.request().method()} ${u.origin}`);
     return route.abort('blockedbyclient');
   });
-  await contexte.addInitScript({ content: fauxDuNavigateur(w.notifications ?? 'a_demander') });
+  await contexte.addInitScript({ content: fauxDuNavigateur(w.notifications ?? 'a_demander', w.abonnement) });
   const page = await contexte.newPage();
+  if (w.jeton !== undefined) {
+    // Le stockage de l'adresse du jeu, rempli depuis un fichier de la même adresse, avant la page. L'image, ouverte comme
+    // une page, reçoit la règle de chargement du serveur (rien n'y est permis) : Chromium écrit alors à la console qu'il
+    // n'a pas pu poser le style de sa visionneuse. Ce n'est pas la page du jeu : la console n'est écoutée qu'après.
+    await page.goto(`${adresse}/jouer/icones/icone-192.png`);
+    await page.evaluate(`localStorage.setItem('elenchos.jeton', ${JSON.stringify(w.jeton)})`);
+  }
   page.on('pageerror', (e) => erreurs.push(`erreur de la page : ${e.message}`));
   page.on('console', (m) => {
     if ((m.type() === 'error' || m.type() === 'warning') && !m.text().startsWith('Failed to load resource: the server responded with a status of')) {
       erreurs.push(`console (${m.type()}) : ${m.text()}`);
     }
   });
-  if (w.jeton !== undefined) {
-    // Le stockage de l'adresse du jeu, rempli depuis un fichier de la même adresse, avant la page.
-    await page.goto(`${adresse}/jouer/icones/icone-192.png`);
-    await page.evaluate(`localStorage.setItem('elenchos.jeton', ${JSON.stringify(w.jeton)})`);
-  }
   await page.goto(`${adresse}${w.ouvrir ?? '/jouer/'}`, { waitUntil: 'load' });
   if (o.theme === 'soir') await page.evaluate("document.documentElement.dataset.palette = 'soir'");
   return {
-    page, contexte, demandes, refusees, erreurs, adresse, google,
+    page, contexte, demandes, refusees, erreurs, adresse, google, entetes,
     fermer: async () => {
       await contexte.close();
-      await new Promise<void>((r) => serveur.close(() => r()));
+      if (joue !== null) await new Promise<void>((r) => joue.serveur.close(() => r()));
     },
   };
 }
@@ -513,6 +494,7 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
  * Chrome n'est pas joignable ici) ; attend qu'il soit inscrit.
  */
 export async function livrerMessage(o: PageOuverte, contenu: unknown): Promise<void> {
+  // Un texte (le message déchiffré tel que le serveur l'a écrit) part tel quel ; un objet, en JSON.
   const cdp = await o.contexte.newCDPSession(o.page);
   const portee = `${o.adresse}/jouer/`;
   let id: string | null = null;
@@ -525,7 +507,7 @@ export async function livrerMessage(o: PageOuverte, contenu: unknown): Promise<v
     if (Date.now() > fin) throw new Error('aucun service worker inscrit à /jouer/');
     await new Promise((r) => setTimeout(r, 50));
   }
-  await cdp.send('ServiceWorker.deliverPushMessage', { origin: o.adresse, registrationId: id, data: JSON.stringify(contenu) });
+  await cdp.send('ServiceWorker.deliverPushMessage', { origin: o.adresse, registrationId: id, data: typeof contenu === 'string' ? contenu : JSON.stringify(contenu) });
   await cdp.detach();
 }
 

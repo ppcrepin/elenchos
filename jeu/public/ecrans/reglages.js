@@ -459,15 +459,33 @@ function dessinerPseudo(vue, g, r, onglets) {
 
 /** Le texte de N6, avec ses blancs : l'encadré « En bref », puis chaque partie. Le même dans les Réglages et dans la
  *  feuille « Qui, durée, droits » de la carte de consentement (entree.js) ; dans la feuille, dont le titre est déjà un
- *  h2, les parties sont des h3. @param {Droits} d @param {2 | 3} niveau */
-export function texteDeN6(d, niveau = 2) {
+ *  h2, les parties sont des h3. `web` : la porte web (`g.web` présent), et elle seule, lit ses lignes de navigateur
+ *  (`partiesDeN6`). @param {Droits} d @param {2 | 3} niveau @param {boolean} [web] */
+export function texteDeN6(d, niveau = 2, web = false) {
   const N = R.n6;
   const blancs = { responsable: d.responsable, prenom: d.prenom, contact: d.contact };
   const partie = (/** @type {string} */ x) => (niveau === 2 ? titre(x, 2) : h('h3', { classe: 'ttl' }, t(x)));
   return [
     h('div', { classe: 'box' }, N.enBref.map((x) => p(remplir(x, blancs)))),
-    ...N.sections.flatMap((s) => [partie(s.titre), ...s.lignes.map((x) => p(remplir(x, blancs)))]),
+    ...partiesDeN6(web).flatMap((s) => [partie(s.titre), ...s.lignes.map((x) => p(remplir(x, blancs)))]),
   ];
+}
+
+/** Les parties de N6. Dans l'application : `REGLAGES.n6.sections`, telles quelles. Dans un navigateur (porte web) : les
+ *  mêmes, avec les changements de `WEB.n6` (textes/web.js) : « ton iPhone » remplacé, deux lignes ajoutées.
+ *  @param {boolean} web @returns {readonly { titre: string, lignes: readonly string[] }[]} */
+export function partiesDeN6(web) {
+  const N = R.n6;
+  if (!web) return N.sections;
+  const { remplacer, ajouts } = W.n6;
+  return N.sections.map((s) => ({
+    titre: s.titre,
+    lignes: s.lignes.flatMap((x) => {
+      const ligne = x.split(remplacer.de).join(remplacer.par);
+      const ajout = ajouts.find((a) => a.partie === s.titre && x.startsWith(a.apres));
+      return ajout ? [ligne, ajout.ligne] : [ligne];
+    }),
+  }));
 }
 
 /** N6 dans l'application, avec ses blancs (`GET /api/droits`). @param {Vue} _vue @param {Gestes} g @param {HTMLElement} onglets */
@@ -477,7 +495,7 @@ function dessinerDroits(_vue, g, onglets) {
   const haut = [retour(C.boutons.retour, () => { aller('reglages'); g.rendre(); }), titre(N.titre)];
   if (d === null) return ecran({ nom: 'droits', onglets, corps: [...haut, h('div', { 'aria-busy': memoire.avis === null ? 'true' : 'false' }), avis(memoire.avis)] });
   if (d === 'indisponible') return ecran({ nom: 'droits', onglets, corps: [...haut, p(t(N.indisponible))] });
-  return ecran({ nom: 'droits', onglets, corps: [...haut, ...texteDeN6(d)] });
+  return ecran({ nom: 'droits', onglets, corps: [...haut, ...texteDeN6(d, 2, g.web !== undefined)] });
 }
 
 /** La confirmation de « Me déconnecter ». @param {Vue} vue @param {Gestes} g */

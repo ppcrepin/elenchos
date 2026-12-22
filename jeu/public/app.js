@@ -36,7 +36,6 @@ import { TEXTES } from './textes.js';
 /** @typedef {import('../src/contrat.ts').CodeErreur} CodeErreur */
 /** @typedef {import('./ecran.js').Appareil} Appareil */
 /** @typedef {import('./ecrans/type.js').PorteWeb} PorteWeb */
-/** @typedef {import('./ecrans/type.js').AbonnementWeb} AbonnementWeb */
 
 const C = TEXTES.commun;
 const K = TEXTES.compte.connexion;
@@ -375,17 +374,10 @@ async function demarrer() {
 const RIEN_AFFICHE_MS = 5000;
 
 /** La clé publique d'envoi du serveur (C5 : `message.cleWeb`, posée quand les deux clés VAPID le sont), ou null.
- *  Le contrat ne l'a pas encore : elle est lue sans lui, à remplacer par `etat.message.cleWeb` à l'intégration.
- *  @param {import('../src/contrat.ts').Etat} etat @returns {string | null} */
+ *  `natif-web.js` vérifie ses 65 octets avant de la donner à Chrome. @param {import('../src/contrat.ts').Etat} etat */
 function cleWeb(etat) {
-  const c = /** @type {{ cleWeb?: unknown }} */ (etat.message).cleWeb;
-  return typeof c === 'string' && /^[A-Za-z0-9_-]{80,100}$/.test(c) ? c : null;
+  return etat.message.cleWeb ?? null;
 }
-
-/** `POST /api/abonnement/web` (C7), que le contrat n'a pas encore : le même `appeler`, typé pour cette route. À retirer à
- *  l'intégration, quand `Routes` l'aura. */
-const appelerAbonnementWeb = /** @type {(route: 'POST /api/abonnement/web', envoi: AbonnementWeb) =>
-  Promise<import('./client.js').Resultat<{ readonly abonne: true }>>} */ (/** @type {unknown} */ (client.appeler));
 
 /**
  * Le démarrage dans un navigateur. Un iPhone ou un iPad : la page d'invitation du serveur, qui mène à l'application
@@ -448,7 +440,7 @@ async function abonnerLeNavigateur(web, dire) {
   const cle = vue.etat !== null ? cleWeb(vue.etat) : null;
   try {
     if (cle === null) throw new Error('cle_web');
-    const r = await appelerAbonnementWeb('POST /api/abonnement/web', await web.abonnement(cle));
+    const r = await client.appeler('POST /api/abonnement/web', await web.abonnement(cle));
     if (!r.joint) {
       if (dire) vue.message.avis = C.reseau.injoignable;
     } else if (r.reponse.ok) {

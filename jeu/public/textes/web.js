@@ -57,16 +57,41 @@ export const WEB = Object.freeze({
     ajouter: 'Ajouter',
   }),
 
-  /** Les pages du serveur, si le réglage VOIE_WEB vaut « oui » (src/serveur/pages.ts, Back-end) ; sans lui, celles de
-   *  `PAGES`, inchangées. Mots d'UX.
-   *  - `description` remplace `PAGES.publique.texte` et `PAGES.apercu.description` (l'aperçu du lien) : sans « sur iPhone » ;
-   *  - `ordinateur` remplace `PAGES.horsIphone` sur un ordinateur (la page d'invitation ; sur Android, elle mène au jeu,
-   *    pages/porte-web.js). */
+  /** La page d'invitation du serveur, si le réglage VOIE_WEB vaut « oui » (src/serveur/pages.ts) ; sans lui, celle de
+   *  `PAGES`, inchangée. Mots d'UX.
+   *  - `description` remplace `PAGES.apercu.description`, l'aperçu du lien : sans « sur iPhone ». L'aperçu ne sait pas
+   *    sur quel téléphone il s'affiche : un iPhone le voit aussi. La page publique (`GET /`) garde ses mots : on n'entre
+   *    dans le navigateur que par une invitation (C11), et elle dit toujours d'installer Elenchos depuis l'App Store ;
+   *  - `ordinateur` remplace `PAGES.horsIphone` sur un ordinateur, sans sa dernière ligne (sur Android, la page mène au
+   *    jeu, pages/porte-web.js ; sur un iPhone ou un iPad, elle montre les gestes de l'App Store, comme avant). */
   pages: Object.freeze({
     description: 'Un jeu entre proches : chaque jour, un vrai texte de l’Assemblée. Tu donnes ton avis, puis tu devines celui de tes proches.',
     ordinateur: Object.freeze({
       titre: 'Elenchos se joue sur un téléphone.',
       ouvrir: 'Ouvre ce lien sur le tien.',
     }),
+  }),
+
+  /** « Qui, durée, droits » (N6) dans un navigateur : le texte de l'application (`REGLAGES.n6`), avec les changements que
+   *  Juridique demande avant l'essai d'un proche (docs/etape-6/rapports/android-juridique.md, « Ce qui bloque », point
+   *  1 ; ecrans/reglages.js, `texteDeN6`). Dans l'application iPhone, et à /confidentialite, le texte ne change pas.
+   *  - `remplacer` : « ton iPhone » devient « ton téléphone », dans les deux lignes qui le disent ;
+   *  - `ajouts` : deux lignes, chacune après la ligne de sa partie qui commence par `apres`. Celle du message reprend mot
+   *    pour mot la phrase de Juridique ; celle du jeton est écrite d'après son objet (« le jeton gardé dans le
+   *    navigateur »), à relire par Juridique. La carte d'accord ne change pas. */
+  n6: Object.freeze({
+    remplacer: Object.freeze({ de: 'ton iPhone', par: 'ton téléphone' }),
+    ajouts: Object.freeze([
+      Object.freeze({
+        partie: 'Ce qui est gardé',
+        apres: 'Si tu l’acceptes, l’adresse technique',
+        ligne: 'Un jeton de connexion est gardé dans le navigateur, pour que tu restes connecté. « Me déconnecter » et « Tout effacer » l’en retirent.',
+      }),
+      Object.freeze({
+        partie: 'Où, et chez qui',
+        apres: 'Le message de 18h passe par Apple',
+        ligne: 'Le message de 18h passe dans un navigateur, par le service de ce navigateur (Google pour Chrome), chiffré.',
+      }),
+    ]),
   }),
 });

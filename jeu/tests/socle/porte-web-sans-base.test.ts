@@ -12,11 +12,11 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createECDH, createHash, randomBytes } from 'node:crypto';
+import { createECDH, createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { MESSAGES_18H } from '../../src/contrat.ts';
+import { MESSAGES_18H, MESSAGES_ARRIVEE } from '../../src/contrat.ts';
 import { lireConfig } from '../../src/serveur/config.ts';
 import { b64url } from '../../src/serveur/crypto.ts';
 import { horlogeReglable } from '../../src/serveur/horloge.ts';
@@ -27,7 +27,7 @@ import {
 } from '../../src/serveur/message-web.ts';
 import { creerPages, DOSSIER_PUBLIC, MARQUE_PORTE_WEB } from '../../src/serveur/pages.ts';
 import {
-  creerPorteWeb, CSP_SERVICE_WORKER, MARQUE_ADRESSE, pageDeLaPorteWeb, PorteWebImpossible, TABLE_D_IMPORT,
+  creerPorteWeb, CSP_SERVICE_WORKER, DOSSIER_WEB, MARQUE_ADRESSE, pageDeLaPorteWeb, PorteWebImpossible, TABLE_D_IMPORT,
 } from '../../src/serveur/porte-web.ts';
 import { CSP_PREPARER_MESSAGE, FONCTION_TIRAGE, pagePreparerMessage, SCRIPT_PREPARER_MESSAGE } from '../../src/serveur/preparer-message.ts';
 import { dechiffrer, dossierWebDeTest, fauxNavigateur, fauxServiceWeb, lireJetonVapid } from './aides-porte-web.ts';
@@ -390,6 +390,50 @@ test('C2 : les fichiers, du navigateur d’abord, puis de l’application ; une 
   assert.equal(sansCles.servir('GET', '/preparer-message', true), null);
 });
 
+test('C8 : chaque message que le serveur peut envoyer tient dans ce que lit le service worker (web/sw.js) : aucun ne tombe sur le repli', () => {
+  const sw = readFileSync(join(DOSSIER_WEB, 'sw.js'), 'utf8');
+  // Les bornes du service worker, lues dans son code : si elles changent, ce test le dit.
+  assert.match(sw, /titre = texte\(n\.title, 80, TITRE\);/);
+  assert.match(sw, /corps = texte\(n\.body, 300, TEXTE\);/);
+  const pseudo = 'Hélène Dupré-Lœuvre-Abcd'; // 24 signes, le plus long pseudo permis
+  assert.equal(pseudo.length, 24);
+  const textes = [...MESSAGES_18H, ...MESSAGES_ARRIVEE.map((x) => x.replaceAll('{pseudo}', pseudo))];
+  for (const texte of textes) {
+    const m = messageWeb(texte, randomUUID(), ADRESSE_PUBLIQUE);
+    assert.ok(m.notification.title.length <= 80 && m.notification.title.trim() !== '');
+    assert.ok(m.notification.body.length <= 300, texte);
+    assert.match(m.notification.data.envoi, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    const ouvrir = new URL(m.notification.navigate);
+    assert.deepEqual([ouvrir.origin, ouvrir.pathname, ouvrir.search, ouvrir.hash], [ADRESSE_PUBLIQUE, '/jouer/', '', '']);
+  }
+});
+
+test('C2 : le vrai dossier du navigateur (jeu/web/) : chaque fichier servi, avec son type ; `sw.js` avec sa règle ; la page choisit `natif-web.js`', () => {
+  const config = lireConfig(envDeTest({ VOIE_WEB: 'oui' }));
+  const porte = creerPorteWeb({ config });
+  const attendus: [string, string][] = [
+    ['sw.js', 'text/javascript; charset=utf-8'], ['natif-web.js', 'text/javascript; charset=utf-8'],
+    ['manifest.webmanifest', 'application/manifest+json'],
+    ['icones/icone-192.png', 'image/png'], ['icones/icone-512.png', 'image/png'], ['icones/icone-masquable-512.png', 'image/png'],
+  ];
+  for (const [fichier, type] of attendus) {
+    const r = porte.servir('GET', `/jouer/${fichier}`, false);
+    assert.equal(r?.statut, 200, fichier);
+    assert.equal(r?.type, type, fichier);
+    assert.deepEqual(r?.corps, readFileSync(join(DOSSIER_WEB, fichier)), fichier);
+  }
+  assert.equal(porte.servir('GET', '/jouer/sw.js', false)?.csp, "default-src 'none'; connect-src 'self'");
+  assert.equal(CSP_SERVICE_WORKER, "default-src 'none'; connect-src 'self'");
+  // Les icônes que nomme le manifeste sont toutes servies.
+  const manifeste = JSON.parse(readFileSync(join(DOSSIER_WEB, 'manifest.webmanifest'), 'utf8')) as { icons: { src: string }[]; start_url: string; scope: string };
+  for (const i of manifeste.icons) assert.equal(porte.servir('GET', i.src, false)?.statut, 200, i.src);
+  assert.deepEqual([manifeste.start_url, manifeste.scope], ['/jouer/', '/jouer/']);
+  // La page : la table d'import mène `natif.js` à `natif-web.js`, servi depuis jeu/web/ ; `natif.js` reste celui de l'iPhone.
+  const page = porte.servir('GET', '/jouer/', false)?.corps.toString('utf8') ?? '';
+  assert.ok(page.includes(TABLE_D_IMPORT));
+  assert.deepEqual(porte.servir('GET', '/jouer/natif.js', false)?.corps, readFileSync(join(DOSSIER_PUBLIC, 'natif.js')));
+});
+
 test('C2 : sans dossier du navigateur, la porte sert la page et les fichiers de l’application ; rien de plus', () => {
   const config = lireConfig(envDeTest({ VOIE_WEB: 'oui' }));
   const porte = creerPorteWeb({ config, dossierWeb: join(JEU, 'tests', 'socle', 'dossier-qui-n-existe-pas') });
@@ -407,12 +451,31 @@ test('C10 : la marque de la porte web sur la page d’invitation, réglage allum
   const allumee = (await creerPages({ config, lienAppStore: null, porteWeb: true })).servir('GET', '/invitation');
   assert.ok(sans && eteinte && allumee);
   assert.deepEqual(eteinte.corps, sans.corps);
-  assert.ok(!sans.corps.toString('utf8').includes('elenchos-porte-web'));
+  assert.ok(!sans.corps.toString('utf8').includes('porte-web'));
   const texte = allumee.corps.toString('utf8');
   assert.equal(texte.split(MARQUE_PORTE_WEB).length, 2);
-  assert.ok(texte.indexOf(MARQUE_PORTE_WEB) < texte.indexOf('</head>'));
-  assert.equal(texte.replace(`\n${MARQUE_PORTE_WEB}`, ''), sans.corps.toString('utf8'));
+  // Dans l'en-tête, avant `invitation.js` (qui attend, `defer`) : sur Android, la page est cachée avant d'être dessinée.
+  assert.ok(texte.indexOf(MARQUE_PORTE_WEB) < texte.indexOf('<script src="/pages/invitation.js" defer></script>'));
+  assert.ok(texte.indexOf('<script src="/pages/invitation.js" defer></script>') < texte.indexOf('</head>'));
+  assert.ok(!/<script src="\/pages\/porte-web\.js"[^>]*(defer|async)/.test(texte));
+  // Ses mots (WEB.pages) : l'aperçu sans « sur iPhone », N2 d'un ordinateur sans sa dernière ligne. Le reste, comme avant.
+  for (const balise of ['og:description', 'description']) {
+    const apercu = new RegExp(`<meta (?:name|property)="${balise}" content="([^"]*)">`).exec(texte)?.[1] ?? '';
+    assert.ok(apercu.startsWith('Un jeu entre proches') && !apercu.includes('iPhone'), apercu);
+  }
+  assert.ok(sans.corps.toString('utf8').includes('sur iPhone'), 'éteint, l’aperçu d’avant');
+  const ailleurs = /<section id="ailleurs" hidden>([\s\S]*?)<\/section>/.exec(texte)?.[1] ?? '';
+  assert.equal(ailleurs.split('<p>').length - 1, 1, 'une ligne sous le titre');
+  assert.ok(ailleurs.includes('se joue sur un téléphone') && ailleurs.includes('Ouvre ce lien sur le tien'), ailleurs);
+  assert.ok(!texte.includes('tu ne peux pas jouer') && sans.corps.toString('utf8').includes('tu ne peux pas jouer'));
+  const sansMots = (x: string) => x.replace(/<meta (name|property)="[a-z:]*description" content="[^"]*">/g, '').replace(/<section id="ailleurs" hidden>[\s\S]*?<\/section>/, '');
+  assert.equal(sansMots(texte.replace(`\n${MARQUE_PORTE_WEB}`, '')), sansMots(sans.corps.toString('utf8')));
   assert.equal(allumee.csp, sans.csp, 'la règle de chargement ne change pas');
+  // Le script, servi seulement réglage allumé : c'est celui de pages/porte-web.js, octet pour octet.
+  const script = (await creerPages({ config, lienAppStore: null, porteWeb: true })).servir('GET', '/pages/porte-web.js');
+  assert.deepEqual(script?.corps, readFileSync(join(JEU, 'pages', 'porte-web.js')));
+  assert.equal(script?.type, 'text/javascript; charset=utf-8');
+  assert.equal((await creerPages({ config, lienAppStore: null })).servir('GET', '/pages/porte-web.js'), null);
   // Les autres pages ne changent pas.
   for (const chemin of ['/', '/confidentialite', '/pages/invitation.js']) {
     assert.deepEqual((await creerPages({ config, lienAppStore: null, porteWeb: true })).servir('GET', chemin)?.corps,

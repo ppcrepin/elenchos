@@ -264,6 +264,9 @@ describe('la porte web, côté serveur (D-094)', () => {
       const invitation = await s().demande('GET', '/invitation', { origine: null });
       assert.equal(invitation.statut, 200);
       assert.ok(!invitation.texte.includes('elenchos-porte-web'));
+      // La marque de la porte web (C10) est son script : ni sur la page, ni servi.
+      assert.ok(!invitation.texte.includes(MARQUE_PORTE_WEB) && !invitation.texte.includes('porte-web'));
+      assert.equal((await s().demande('GET', '/pages/porte-web.js', { origine: null })).statut, 404);
       const creer = await web(s(), 'POST', '/api/creer');
       assert.equal(creer.statut, 200, creer.texte);
       assert.ok(typeof creer.json.donnees.jeton === 'string');
@@ -695,6 +698,8 @@ describe('la porte web, côté serveur (D-094)', () => {
     const invitation = await w.demande('GET', '/invitation', { origine: null });
     assert.equal(invitation.statut, 200);
     assert.equal(invitation.texte.split(MARQUE_PORTE_WEB).length, 2);
+    const script = await w.demande('GET', '/pages/porte-web.js', { origine: null });
+    assert.deepEqual([script.statut, script.entetes['content-type']], [200, 'text/javascript; charset=utf-8']);
     const creer = await web(w, 'POST', '/api/creer');
     assert.deepEqual([creer.statut, creer.json.erreur], [409, 'etape_incorrecte']);
     const parApp = await app(w, 'POST', '/api/creer');

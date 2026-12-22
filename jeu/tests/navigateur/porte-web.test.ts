@@ -1,6 +1,8 @@
 // La porte web (D-094 ; docs/etape-6/android-construction.md, C1 à C11), dans Chromium, réglage `porte: 'web'` du
 // harnais : un proche qui joue dans Chrome, sans application, à l'adresse du jeu suivie de /jouer/. Avec un répondeur à
-// la place du serveur, la page servie comme le serveur la servira (harnais.ts, « La porte web »). Ce qui est prouvé ici :
+// la place de l'API ; la page, ses fichiers et la page d'invitation sont servis par les modules du vrai serveur
+// (harnais.ts, « La porte web »). Le même chemin contre le vrai serveur, API comprise : porte-web-serveur.test.ts. Ce
+// qui est prouvé ici, surtout pour les états que le vrai serveur ne donne pas sur commande :
 // - une partie complète, du lien à la révélation, aux deux tailles d'Android (Pixel 7, 360 px) : la page d'invitation
 //   qui mène au jeu (C10), le jeton retiré de l'adresse ; la carte, les trois textes, le bilan ; le compte par Google, la
 //   page entière partie chez Google et revenue (C6), le vérificateur gardé le temps du passage puis effacé ; le texte du
@@ -29,6 +31,7 @@ import {
   MESSAGES_18H, type Aujourdhui, type BilanEntree, type CarteAccord, type EcranCompte, type EtapeEnAttendant, type EtapeRepondre, type Etat,
   type LienOuvert, type Reglages, type Revelation, type RevelationEntree, type TexteARepondre, type Visage,
 } from '../../src/contrat.ts';
+import { messageWeb } from '../../src/serveur/message-web.ts';
 import {
   attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, livrerMessage, notificationsAffichees, ouvrirPage,
   proposerInstallation, toucherLaNotification, verifierEcran, type Demande, type ReglagesWeb, type Taille,
@@ -94,9 +97,9 @@ const REGLAGES: Reglages = {
 };
 
 /**
- * Le serveur joué par le test, porte web : un invité, du lien à la révélation. Il rend ce que C5 à C7 disent (`voies.apple`
- * faux, `message.cleWeb`, `POST /api/abonnement/web`) ; ce sont des simulations, à remplacer par le vrai serveur à
- * l'intégration. `depart` : sans session (le lien), ou un compte déjà connecté.
+ * L'API jouée par le test, porte web : un invité, du lien à la révélation. Elle rend ce que C5 à C7 disent (`voies.apple`
+ * faux, `message.cleWeb`, `POST /api/abonnement/web`), tels que le contrat les type. `depart` : sans session (le lien),
+ * ou un compte déjà connecté.
  */
 function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof enveloppe>; fabricationMinimale?: number; cleWeb?: string | null } = {}) {
   const recus: Demande[] = [];
@@ -108,7 +111,7 @@ function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof 
   const env = <T>(d: T) => enveloppe(d, { fabricationMinimale: o.fabricationMinimale ?? 0 });
   const etat = () => ({
     session, accordAJour: true, revelationAOuvrir, annonces: [], defi: null, voies: VOIES_WEB,
-    // C5 : la clé publique d'envoi, que le contrat n'a pas encore (simulée).
+    // C5 : la clé publique d'envoi.
     message: cleWeb === null ? { disponible: false } : { disponible: true, cleWeb },
     parcours: session === 'aucune' ? { etape: 'dehors' } : session === 'compte' ? { etape: 'jeu' }
       : faits < 3 ? { etape: 'entree', mode: 'invite', invitant: THOMAS, faits } : { etape: 'entree_finie', mode: 'invite' },
@@ -140,7 +143,7 @@ function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof 
       case 'GET /api/aujourdhui': return env(aujourdhui);
       case 'POST /api/repondre/ouvrir': case 'POST /api/duree-raison': case 'POST /api/geste': return env({ note: true });
       case 'POST /api/repondre': aujourdhui = enAttendant(); return env({ aujourdhui, enRetard: null });
-      // C7 : la route de l'abonnement du navigateur, que le contrat n'a pas encore (simulée).
+      // C7 : la route de l'abonnement du navigateur.
       case 'POST /api/abonnement/web': return env({ abonne: true });
       case 'POST /api/recu': return { statut: 204, corps: null };
       case 'GET /api/revelation': return env(REVELATION);
@@ -285,7 +288,8 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
         assert.deepEqual(srv.corpsDe('POST /api/abonnement'), [], 'jamais la route d’Apple');
 
         // C8 : à 18h, le message livré au service worker : affiché, et signalé au serveur.
-        await livrerMessage(o, { notification: { title: 'Elenchos', body: MESSAGES_18H[1], navigate: '/jouer/', lang: 'fr', data: { envoi: ENVOI } } });
+        // Le contenu tel que le serveur le fait (`messageWeb`, C8) : `navigate` est l'adresse entière.
+        await livrerMessage(o, messageWeb(MESSAGES_18H[1], ENVOI, o.adresse));
         await attendre(async () => srv.corpsDe('POST /api/recu').length === 1);
         assert.deepEqual(srv.corpsDe('POST /api/recu'), [{ envoi: ENVOI }]);
         const recu = srv.recus.find((x) => x.route === 'POST /api/recu');

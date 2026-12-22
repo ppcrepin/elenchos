@@ -429,7 +429,7 @@ function feuilleN6(g) {
   const d = memoire.n6;
   const fermer = () => { memoire.droits = false; memoire.avisN6 = null; g.rendre(); };
   const contenu = d === null ? [h('div', { 'aria-busy': memoire.avisN6 === null ? 'true' : 'false' }), avis(memoire.avisN6)]
-    : d === 'indisponible' ? [p(t(R.n6.indisponible))] : texteDeN6(d, 3);
+    : d === 'indisponible' ? [p(t(R.n6.indisponible))] : texteDeN6(d, 3, g.web !== undefined);
   return feuille([h('h2', { classe: 'ttl', tabindex: -1 }, t(E.carte.droits)), ...contenu, btn2(C.boutons.fermer, fermer)],
     { fermer, nomFermer: C.boutons.fermer, nom: E.carte.droits });
 }

@@ -447,7 +447,7 @@ La phase 0 a tranché pour **l'option B : un joueur provisoire en base dès l'ac
 - **`src/serveur/planificateur.ts`** et **`routes/cercles.ts`** (C8) : une file web à part, et l'annonce d'arrivée par le web, en même temps que par Apple.
 - **`src/serveur/preparer-message.ts`** et **`outils/cles-message-web.ts`** (C9) : tirer la paire de clés sans réseau.
 - **`src/serveur/routes/entree.ts`** (C11) : pas de lien de créateur sur la porte web.
-- **`src/serveur/pages.ts`** (C10) : la marque `elenchos-porte-web` de la page d'invitation.
+- **`src/serveur/pages.ts`** (C10) : sur la page d'invitation, le script `pages/porte-web.js` (Front-end), dans l'en-tête, avant `invitation.js`, servi seulement réglage allumé ; et les mots de la porte web (l'aperçu sans « sur iPhone », N2 d'un ordinateur). Intégration du 22 décembre 2026 : il remplace la balise `elenchos-porte-web` de la première version, que `invitation.js` aurait dû lire ; `invitation.js` ne change pas.
 - **La base** (migration 0012) : `connexion_en_cours.porte`, `abonnement_web`, `envoi_web`, sous les mêmes règles que leurs pendants d'Apple (le module du jeu pour l'abonnement de son joueur ; celui de l'envoi pour lire, retirer et noter les envois ; le ménage pour les effacer). La carte du code (`src/base/carte.ts`) les porte. « Emporter mes données » les montre ; « Tout effacer » et la déconnexion les effacent.
 
 ### 6.3 Les choix de détail

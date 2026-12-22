@@ -11,8 +11,12 @@
 // Il ne garde rien, ne met rien en cache, et n'intercepte aucune demande (pas d'écouteur `fetch`) : la page se charge
 // toujours du serveur, et une version nouvelle s'y lit au chargement suivant.
 //
-// Le contenu attendu (à tenir par l'envoyeur, src/ ; Back-end) :
-//   { "notification": { "title": "…", "body": "…", "navigate": "/jouer/", "lang": "fr", "data": { "envoi": "<uuid>" } } }
+// Le contenu reçu : `MessageWeb` (src/contrat.ts ; CONTRAT.md, partie 12, C8), fait par le serveur
+// (src/serveur/message-web.ts, `messageWeb`), déchiffré par Chrome avant d'arriver ici :
+//   { "notification": { "title": "Elenchos", "body": "…", "lang": "fr", "navigate": "<adresse publique>/jouer/",
+//     "data": { "envoi": "<uuid>" } } }
+// `navigate` est l'adresse entière ; seule son origine et son chemin sous /jouer/ comptent (`adresseAOuvrir`). Un
+// titre de plus de 80 signes, un texte de plus de 300, ou un contenu illisible : le message de repli s'affiche.
 // La forme déclarative de Safari (`web_push`, essai d'octobre) n'est pas lue par Chrome ; ce script lit la même clé
 // `notification`, que la forme la porte ou non.
 

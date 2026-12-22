@@ -4,7 +4,7 @@
 // Origine : test-18h/tests/aides/outils.ts (`fauxTelephone`, `dechiffrer`, `fauxService`), 12 octobre 2026, repris.
 // Les clés sont tirées pour l'occasion, à chaque test : aucune clé réelle (D-048).
 
-import { createDecipheriv, createECDH, createPublicKey, hkdfSync, randomBytes, randomUUID, verify } from 'node:crypto';
+import { createDecipheriv, createECDH, createPublicKey, generateKeyPairSync, hkdfSync, randomBytes, randomUUID, sign, verify } from 'node:crypto';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -91,4 +91,30 @@ export function dossierWebDeTest(): string {
   writeFileSync(join(d, '.cache.js'), '// caché');
   writeFileSync(join(d, 'donnees.json'), '{}');
   return d;
+}
+
+/** Un faux Google (le point d'échange des codes, `https://oauth2.googleapis.com/token`) : `preparer` lui donne un code et
+ *  ce que son jeton d'identité dira (`nonce`, `sub`). Ajouté à l'intégration pour les tests du navigateur contre le vrai
+ *  serveur (tests/navigateur/porte-web-serveur.test.ts) ; le même que celui de porte-web.test.ts. */
+export function fauxGoogle(horloge: () => Date, idClient: string) {
+  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const codes = new Map<string, Record<string, unknown>>();
+  const jeton = (rev: Record<string, unknown>) => {
+    const t = Math.floor(horloge().getTime() / 1000);
+    const contenu = { iss: 'https://accounts.google.com', aud: idClient, iat: t, exp: t + 600, ...rev };
+    const m = `${b64url(Buffer.from(JSON.stringify({ alg: 'RS256', kid: 'g1', typ: 'JWT' })))}.${b64url(Buffer.from(JSON.stringify(contenu)))}`;
+    return `${m}.${b64url(sign('sha256', Buffer.from(m), privateKey))}`;
+  };
+  const faux: typeof fetch = async (entree, init) => {
+    const url = entree instanceof Request ? entree.url : String(entree);
+    const corps = init?.body === undefined || init.body === null ? '' : String(init.body);
+    if (url === 'https://oauth2.googleapis.com/token') {
+      const rev = codes.get(new URLSearchParams(corps).get('code') ?? '');
+      if (!rev) return new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400, headers: { 'content-type': 'application/json' } });
+      return new Response(JSON.stringify({ access_token: 'a', token_type: 'Bearer', expires_in: 3600, id_token: jeton(rev) }),
+        { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    return new Response('', { status: 404 });
+  };
+  return { fetch: faux, preparer: (code: string, rev: Record<string, unknown>) => codes.set(code, rev) };
 }
