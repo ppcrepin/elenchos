@@ -13,7 +13,7 @@ Helene Dupre error ; Dupré seul ; DUPR\U00c9 ; Lœuvre ; Loeuvre
 teamName = "Hélène Dupré-Lœuvre";
 error: certificate MIIFjTCCBHWgAwIBAgIQQ0123456789abcdefABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz0123456789+/==
 <30820594 3082047c a0030201 02020843 0a1b2c3d 4e5f6a7b 8c9d0e1f 2a3b4c5d>
-ERROR ITMS-90035: "Invalid Signature. Code object is not signed at all. The binary at path [App.app/Frameworks/Capacitor.framework/Capacitor] contains an invalid signature." contact helene.dupre@exemple.fr
+ERROR ITMS-90035: "Invalid Signature. Code object is not signed at all. The binary at path [App.app/Frameworks/Capacitor.framework/Capacitor] contains an invalid signature." contact helene.dupre@exemple.invalid
 Created bundle at path '/var/folders/ab/cdefghijklmnop_qrstuvw/T/App_2026-12-22_18-01-02.123.xcdistributionlogs'.
 /Users/runner/work/elenchos/elenchos/jeu/ios/App/build/Release/iphoneos/App.app/Frameworks/Cordova.framework/Cordova
 L
@@ -22,7 +22,7 @@ sortie=$(printf '%s\n' "$entree" | MASQUE_NOM="Hélène Dupré-Lœuvre" MASQUE_E
 printf '%s\n' "$sortie"
 echo "---"
 echoue=0
-for interdit in "Hélène" "H\\U00e9l" "Helene" "HELENE" "Dupr" "DUPR" "uvre" "UVRE" "QX7TZ2LM9P" "exemple.fr" "MIIFjTCC" "3082047c"; do
+for interdit in "Hélène" "H\\U00e9l" "Helene" "HELENE" "Dupr" "DUPR" "uvre" "UVRE" "QX7TZ2LM9P" "exemple.invalid" "MIIFjTCC" "3082047c"; do
   if printf '%s\n' "$sortie" | grep -qiF "$interdit"; then echo "ÉCART : « $interdit » passe"; echoue=1; fi
 done
 for utile in "ITMS-90035" "App.app/Frameworks/Capacitor.framework/Capacitor" "xcdistributionlogs" "build/Release/iphoneos/App.app/Frameworks/Cordova.framework/Cordova" "<ligne retirée : nom possible>"; do
