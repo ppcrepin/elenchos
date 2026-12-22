@@ -10,9 +10,10 @@ du morceau), puis reste plein et presque constant (environ -10 dB) jusqu'à 2:52
 Un morceau plein et constant n'éclate nulle part : les creux sont fabriqués par le volume (Direction artistique,
 partie 4 ; UX, partie 3 ; Game design : l'épique ne monte qu'à partir du soir). Trois morceaux, sans changer la
 vitesse :
-- A, de 0 à la retenue : le corps du morceau depuis 0:39,20, en retrait sous tout ce qu'on lit (-11 à -12 dB) ; un peu
-  plus présent quand la table revient (-9 dB) ; puis la tension monte avec le soir (de -10,5 à -3 dB, sur le creux du
-  morceau, qui tombe là et que le volume compense) ; coupé net à la retenue ;
+- A, de 0 à la retenue : le corps du morceau depuis 0:39,20, en retrait sous tout ce qu'on lit (volume à -11 puis
+  -12 dB, le grand coup étant à 0), y compris quand la table revient et que les cartes se mélangent (Game design :
+  pas de tambours sous le mélange) ; puis la tension monte avec le soir (de -10,5 à -3 dB, sur le creux du morceau,
+  qui tombe là et que le volume compense) ; coupé net à la retenue ;
 - le silence pendant l'attente du « ? » et le retournement ;
 - B, le début du morceau : son souffle sur la fin du retournement, son grand coup juste après (sommet du montage) ;
   il redescend sous « Tes réponses restent entre vous. », puis s'efface pendant que la lampe s'éteint (la respiration) ;
@@ -74,7 +75,6 @@ def main() -> None:
     # A : de 0 à la retenue.
     poser(sortie, morceau, off_a, 0.0, r + 0.02, [
         (0.00, -50), (1.60, -11), (5.00, -11), (5.40, -12),          # l'entrée douce, puis en retrait
-        (24.00, -12), (24.60, -9), (29.20, -9), (29.80, -12),        # la table revient
         (33.50, -12), (36.00, -10.5), (38.33, -10.5),                # le creux du morceau (-2 dB) compensé
         (r - 0.22, -3), (r, -60),                                    # le soir : la tension monte ; coupé net
     ])

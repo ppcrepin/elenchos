@@ -3,8 +3,8 @@
 // jusqu'à 53,07 s ; la fin, d'après les trois rapports « une seule conclusion » (video-3-conclusion-*.md) ; le flou qui
 // se resserre de la Direction artistique (video-3-propositions-da.md, option A) ; avant cela, la version 2
 // (video-decoupage-2.md, video-musique-tensions-da.md, video-nom-grec-da.md, video-tensions-game-design.md,
-// video-charte-ajout.md, video-fabrication-2.md). Durée : 60,80 s avec la fin « le nom et son sens » ; 63,00 s, 59,50 s
-// et 66,10 s avec les fins « toi », « nom » et « promesse ». Tous les mots viennent de la 1.0 ou des découpages,
+// video-charte-ajout.md, video-fabrication-2.md). Durée : 61,20 s avec la fin « le nom et son sens » (version grecque
+// comprise) ; 63,07 s, 59,50 s et 66,10 s avec les fins « toi », « nom » et « promesse ». Tous les mots viennent de la 1.0 ou des découpages,
 // typographiés comme la 1.0 (jeu/public/typo.js) : espace fine insécable avant ? et !, insécable avant : et dans « ».
 /* global window, document, location */
 (function () {

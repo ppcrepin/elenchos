@@ -808,6 +808,14 @@ Le porteur avait demandé si l'essai de fabrication avait réussi. L'orchestrate
 
 Au titre de D-062 point 5 et de D-075. **Précise D-071 sans en changer l'esprit.** Les relectures appellent le modèle de relecture par son seul nom de famille ; l'outil le fait pointer vers sa version la plus récente, qui n'est plus, le 22 décembre, la version que nomme D-071. Lecture de l'équipe : D-071 (« les meilleurs modèles ») demande, pour toute relecture, le modèle le plus capable dont dispose la session, différent de celui des auteurs ; la version citée décrit ce choix au 20 décembre, elle n'en est pas une condition. Les deux conditions sont tenues pour les relectures de l'envoi à Apple du 22 décembre (Cohérence, Front-end, Vérificateur ; chacune l'écrit dans son rapport) : modèle de relecture le plus récent, distinct de celui de la session principale. Aucune passe n'est à refaire pour ce seul motif ; l'écart du matin (`docs/etape-6/rapports/ecart-modeles-22-decembre.md`) était d'une autre nature : des relectures tournées sur le modèle des auteurs. Si le porteur préfère une version figée, les passes concernées sont relancées sur celle qu'il nomme. Source : `docs/etape-6/rapports/envoi-apple-refus-verification.md`, correction 5.
 
+### D-089 — Vidéo : deux propositions de musique demandées · Demandé (22 décembre 2026)
+
+Après la version 3 (D-086), le porteur : « je ne suis finalement pas très fan de la musique ». Il propose lui-même deux morceaux de Pixabay et demande « deux propositions un peu différentes » :
+1. **« Echoes of Lumen » sur la vidéo actuelle.** Montée (`jeu/outils/video/monter-musique-lumen.py`) et envoyée sans relecture, comme il l'avait accepté pour les vidéos de musique. Sa réponse : « J'aime bien Lumen, j'attends la version grecque ».
+2. **Une version « un peu plus épique »**, avec « Epic » de Viacheslav Starostin (« mais là, peut-être, ça fait un peu Age of Empire »), et la vidéo « revue juste un tout petit peu » avec une touche grecque : « démocratie grecque… un forum, enfin le Colisée… ou un dieu grec… à quelques moments ». Faite : `docs/etape-6/video-grecque.md`.
+
+Rien n'est encore choisi. D-084 point 1 et D-085 point 5 (le nocturne, le montage M1) tiennent tant que le porteur n'a pas répondu à la question du choix de la version, inscrite alors. Aucune dépense (D-063).
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
