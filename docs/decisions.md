@@ -762,6 +762,16 @@ Restent à présenter :
 - D-078, avec la page « si les données fuient », avant la première invitation ;
 - D-073, D-074 point 5 et D-080, d'ici le 31 décembre.
 
+### D-084 — Vidéo : le nocturne n° 2 ; encore un peu plus vite ; des curseurs plus précis ; le message de fin à revoir · Décidé (22 décembre 2026)
+
+Après la version 2 de la vidéo, sans musique (`docs/etape-6/video-fabrication-2.md`, relue par Cohérence et par le Vérificateur, OK avec corrections, faites), et l'envoi de quatre enregistrements libres de nocturnes de Chopin. Le porteur : « Je veux bien le Chopin numéro 2 et la [vidéo] est super même si tu peux accélérer un tout petit peu encore je pense. Par ailleurs les tensions sont trop floues on ne comprend pas la grosse barre dorée au milieu, il faut être plus précis. Je me demande si le message est le bon à la fin. L'idée est aussi de découvrir son système de valeurs. Quels changements me proposes-tu ? »
+
+1. **La musique : le nocturne n° 2 de l'envoi**, le nocturne en si bémol mineur, op. 9 n° 1, joué par Olga Gurevich (Musopen, « The Complete Works of Frédéric Chopin », Internet Archive, licence CC0 ; fichier sans perte, empreinte MD5 d90397bc3c857e1ac7e50ab3e6231210). Aucune dépense (D-063). C'est un choix du porteur : il lève, pour cette vidéo, la règle de la Direction artistique qui écartait les airs connus (`rapports/video-musique-tensions-da.md`, 1.2). Le montage suit les autres règles de ce rapport (1.3 à 1.5).
+2. **Le rythme : encore un peu plus vite.** Le porteur trouve la version 2 « super ».
+3. **Les curseurs : trop flous.** « On ne comprend pas la grosse barre dorée au milieu, il faut être plus précis. »
+4. **Le message de fin : à reconsidérer.** « L'idée est aussi de découvrir son système de valeurs. » La promesse est une formule figée (D-002) : toute proposition qui la changerait le dira.
+5. Les points 2 à 4 sont des demandes, pas encore des choix : des propositions lui seront faites, relues, avec leurs options.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
