@@ -21,7 +21,7 @@ Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nu
 - **Ce matin** : environ 20 minutes de votre temps, 0 €.
 
 **Ce qui est prêt**
-- **Le code de la première version est relu deux fois**, par Cohérence et par le Vérificateur. Les corrections demandées sont faites, et les 856 tests passent.
+- **Le code de la première version est relu deux fois**, par Cohérence et par le Vérificateur. Les corrections demandées sont faites, et les 864 tests passent.
 - **La carte d'accord change d'un mot**, à la demande de Juridique : « dessineront » devient « dessinent » (« Elles dessinent aussi ton portrait, que ton cercle verra. »). Le futur laissait croire qu'aucun portrait n'était encore fait. Le corriger maintenant ne coûte rien, puisque personne n'a encore donné son accord.
 - **Le guide de ce matin est relu deux fois.** Il commence par un encadré « Mardi 22 décembre au matin ».
 - **Les captures de la fiche App Store portent leurs légendes.** Trois d'entre elles montrent encore des textes d'exemple sous « Un vrai texte de l'Assemblée nationale » : elles seront refaites avec les vrais textes des deux premiers jours du jeu, une fois que vous les aurez joués.
