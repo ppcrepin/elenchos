@@ -2,6 +2,8 @@
 
 *21 décembre 2026. Juridique, avec UX pour les mots à l'écran. Ce document applique D-075 : publication en votre nom propre, sans la mise à niveau prévue avant le public. Relu par Cohérence (« compatible avec réserves », 13 écarts) et par le Vérificateur (« OK avec corrections », 14 corrections). Corrections appliquées le même jour, avec les arbitrages de l'orchestrateur ; pas de seconde relecture. Aucun fichier du code n'est modifié ici. Mis à jour le soir même d'après les relectures finales (`docs/etape-6/rapports/sortie-coherence-finale.md`, `sortie-verification-finale.md`) : les quatre choix tranchés par D-076, l'iPad et la France (D-077, points 2 et 10), la vidéo du parcours du relecteur, l'étape 1 des notes à Apple. Mis à jour une seconde fois le soir même d'après `rapports/sortie-juridique-n6.md` : la carte (« dessinent ») et la partie 2.1, alignée mot pour mot sur l'application.*
 
+*Mis à jour le 22 décembre 2026 d'après l'avis de Juridique sur les proches dans TestFlight (`rapports/testflight-proches-juridique.md`, 1.1, option (c)) : la ligne TestFlight est retirée de 2.1 et n'est jamais posée dans l'application ; les testeurs sont informés par TestFlight lui-même (2.2, 2.4). Plus bas, dans « Décisions antérieures touchées », la mention de `testflight-juridique.md`, 1.6 (« une ligne conditionnelle ») se lit donc ainsi : aucun ajout sur TestFlight n'entre dans N6.*
+
 *Juridique n'est pas avocat. Ce document rend la publication aussi sûre et honnête que possible, sans frais. Il ne remplace pas la relecture d'avocat que D-044 prévoyait et que D-075 reporte.*
 
 ---
@@ -201,7 +203,6 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 - Pour te connecter, une fenêtre d'Apple ou de Google s'ouvre : c'est elle qui te demande ton mot de passe, jamais Elenchos. Elle ne nous donne qu'un identifiant, jamais ton adresse e-mail ni ton nom. Apple ou Google savent alors que tu as un compte Elenchos et quand tu t'y connectes, jamais ce que tu réponds.
 - Ces deux sociétés sont américaines. Ce passage hors d'Europe repose sur la décision de la Commission européenne du 10 juillet 2023, qui reconnaît le cadre de protection des données entre l'Union européenne et les États-Unis.
 - Quand Apple vérifie une version du jeu, la personne de chez Apple joue dans un cercle inventé, avec des membres et des réponses inventés : elle ne voit jamais un vrai cercle.
-- [Si d'autres personnes que le porteur testent des versions à venir par TestFlight] Si {prenom} t'invite à essayer une version à venir avec TestFlight, l'outil de test d'Apple : Apple lui montre, pour chaque testeur, l'installation, les ouvertures et les plantages, jamais tes réponses. Ce que tu envoies avec le bouton de retour de TestFlight passe par Apple : n'y mets pas de capture qui montre des réponses.
 - Aucune de tes réponses, ni rien qui porte ton nom, ne va à une IA. Ni vente, ni publicité.
 
 **Âge** (D-076, point 1 ; vrai en droit français, d'où la France seulement : D-077, point 10)
@@ -237,7 +238,7 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 | Totaux tirés des réponses | absents (non calculés pendant le test) | annoncés au futur, « pas encore calculés » ; peuvent être montrés aux assistants d'IA, en totaux | D-052 (points 2 et 3) : à dire dès le premier joueur pour qui ils seront calculés. D-075 les garde éteints tant que les joueurs sont peu nombreux. |
 | Portrait, tempéraments, Pas de Côté | au présent | l'esquisse d'entrée au présent ; le reste du portrait à l'écran, ce que le cercle en verra, les tempéraments et le Pas de Côté au futur | L'esquisse est dans la 1.0 (D-077, point 9) ; le reste arrive par mises à jour (D-075). Un joueur de la première semaine ne doit pas lire une promesse qu'il ne voit pas à l'écran. |
 | Profilage | absent | une ligne : aucune décision prise à partir du portrait | RGPD, art. 13 et 22 : le portrait est un profilage, sans effet juridique. Le dire coûte une ligne. |
-| TestFlight | canal unique, compteurs par testeur | l'App Store, chiffres d'ensemble ; TestFlight en ligne conditionnelle | D-075 : TestFlight n'est plus l'unique canal. |
+| TestFlight | canal unique, compteurs par testeur | l'App Store, chiffres d'ensemble ; TestFlight hors de l'application, par sa description de test | D-075 : TestFlight n'est plus l'unique canal. |
 | iPad | refusé | joue en mode iPhone ; seul le Mac est compté | Changement du code du 21 décembre (`jeu/public/ecran.js`, `app.js`). |
 | Prestataires | « chez un hébergeur français » | ajout : contrat de sous-traitance (art. 28) | Règle 5.1.1 (i) d'Apple (vérifié) : la politique doit confirmer que les tiers qui reçoivent des données les protègent autant qu'elle. |
 | Boîte de contact | — | un an au plus, hors de la base | RGPD, art. 5.1.e. Durée proposée par Juridique, sans décision antérieure. |
@@ -267,6 +268,8 @@ Rien de ceci n'est fait ici. C'est à confier à Back-end et Front-end, par ordr
 ### 2.4 Les autres mots qui disent encore « test »
 
 Les mots à l'écran qui parlent de test ou de TestFlight sont une cause de refus possible (règle 2.2 d'Apple, de mémoire).
+
+La ligne TestFlight n'est jamais posée dans l'application : le relecteur de l'App Store joue dans le même bac à sable que TestFlight (TN2413) et la verrait. Les testeurs reçoivent la même information par TestFlight : sa description de test et « What to Test » (avis de Juridique du 22 décembre 2026).
 - Le Vérificateur comptait 26 marques `A_ECRIRE` sur le dernier commit. Il n'en reste plus aucune dans `jeu/public/` : `n6.miseEnFormeUX` est levée (sortie-corrections-finales-code.md, tâche 8).
 - La fabrication pour Apple refuse de partir tant qu'il en reste une.
 

@@ -56,6 +56,8 @@ Pour la politique de confidentialité, je recommande de publier N6 à l'adresse 
 
 ### 1.5 Conclusion franche
 
+*22 décembre 2026 : avis révisé sur le lien public, pour 3 à 5 proches pendant quelques jours avant la sortie (acceptable, sous conditions) : `rapports/testflight-proches-juridique.md`, 1.2. Le texte ci-dessous est gardé pour mémoire.*
+
 **Oui, le porteur peut essayer en compte individuel, par la voie des testeurs externes invités par e-mail.** C'est la seule voie conforme au contrat pour 20 à 30 amis. Elle ne coûte rien.
 
 Je déconseille le lien public : il peut circuler hors du cercle d'amis.
@@ -83,6 +85,8 @@ Le transfert est simplifié par D-061 : tout est effacé à la fin du test, donc
 - **Créer une structure tout de suite.** Le risque de la règle 5.1.1 (ix) disparaît, mais il y a un coût et un délai, et cela modifie D-042, point 1.
 
 ### 1.6 Ce qui change dans les textes déjà relus
+
+*22 décembre 2026 : avis révisé, la ligne TestFlight sort de N6 ; les testeurs sont informés par TestFlight lui-même, par sa description de test et « What to Test » : `rapports/testflight-proches-juridique.md`, 1.1. Le texte ci-dessous est gardé pour mémoire.*
 
 **N5 (la carte) : rien.** « Version de test, tenue par [Prénom Nom] » concorde avec le nom de développeur qu'affiche TestFlight.
 

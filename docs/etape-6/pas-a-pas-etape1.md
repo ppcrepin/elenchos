@@ -36,8 +36,8 @@
 En cas de souci : partie 6.
 
 **Trois règles, pour tout ce qui suit.**
-1. **Vous ne nous envoyez jamais un secret** : ni clé, ni mot de passe, ni code de connexion, de vérification ou de secours, ni capture d'écran qui en montre un (D-048). Vous les tapez vous-même chez Apple, Google, GitHub et Scalingo, et vous les gardez dans votre gestionnaire de mots de passe (l'app Mots de passe de l'iPhone convient). Les codes d'erreur du journal, comme `42501` ou `C31`, ne sont pas des secrets : ceux-là, vous pouvez nous les écrire.
-2. **Ce que vous pouvez nous écrire** se limite à ce que ce guide vous demande : la partie 4, ce que demandent les parties 3 et 5 (des mots, des noms de réglages, des captures sans secret), les lignes du soir (5.4), et ce que la partie 6 et les encadrés ▲ vous demandent.
+1. **Vous ne nous envoyez jamais un secret** : ni clé, ni mot de passe, ni code de connexion, de vérification ou de secours, ni capture d'écran qui en montre un (D-048). Vous les tapez vous-même chez Apple, Google, GitHub et Scalingo, et vous les gardez dans votre gestionnaire de mots de passe (l'app Mots de passe de l'iPhone convient). Les codes d'erreur du journal, comme `42501` ou `C31`, ne sont pas des secrets : ceux-là, vous pouvez nous les écrire, recopiés seuls, jamais avec leur ligne.
+2. **Ce que vous pouvez nous écrire** se limite à ce que ce guide vous demande : la partie 4, ce que demandent les parties 3 et 5 (des mots, des noms de réglages, des captures sans secret, jamais de l'onglet **Logs**), les lignes du soir (5.4), et ce que la partie 6 et les encadrés ▲ vous demandent.
 3. **Rien ne se met en ligne, et rien ne part chez Apple (fabrication pour TestFlight, envoi à l'App Store), sans votre « allez-y » écrit, le jour même** (D-075). Jusqu'à la sortie sur l'App Store, c'est la seule règle : ni heures interdites, ni feu vert la veille (D-075 suspend D-043, point 2, et le feu vert de D-054 ; il n'y a pas encore de joueurs dont la révélation de 18h serait à protéger). Une fois le serveur en ligne, un réglage changé chez Scalingo ne compte qu'au démarrage suivant du serveur : après un changement, c'est vous qui redémarrez l'application (5.2). Dès la sortie, les règles d'avant reviennent : rien de 15h à 19h ni le dimanche, et votre feu vert écrit la veille.
 
 **Cinq mots, une fois pour toutes.**
@@ -305,7 +305,7 @@ Depuis 5.1, le serveur tourne sans ses trois clés : il ne fait rien d'autre que
      1. Onglet **Environment** : ajoutez la ligne `MODE_ROLES=repli` (ce n'est pas un secret). Enregistrez.
      2. Redémarrez (geste 5).
      3. Onglet **Logs** : une ligne « roles » dit « repli », puis vient « pret ». C'est normal.
-     4. Envoyez-nous une capture de ces seules lignes, celles qui commencent par `{"evenement"`, prise dans l'onglet **Logs** seulement, jamais dans l'onglet **Environment**, qui montre vos clés. Le serveur n'y écrit que des mots d'une liste fermée et des noms de réglages, jamais une valeur. Si l'écran montre d'autres lignes, écrites par Scalingo ▲, ne prenez que celles-ci, ou écrivez-nous simplement « 42501 ».
+     4. Écrivez-nous : « 42501 : repli, puis pret. » Aucune capture du journal.
 
      Pour tout autre code qui suit « erreur », écrivez-nous ce code.
    - Allez à la partie 6 si la ligne « demarrage » dit « reglages incomplets » ou « pas de base », si une ligne dit « cles changees » ou « textes refuses », ou si rien ne vient au bout de dix minutes ; et ne créez pas d'autres clés.
@@ -422,7 +422,7 @@ Ni l'ID client, ni le code secret, ni votre mot de passe ou un code de Google, n
 
 ## 6. En cas de souci
 
-**D'abord, rien d'urgent.** Arrêtez-vous là où vous êtes et écrivez-nous dans cette conversation, en une ligne : le numéro du geste (par exemple « 3.4 ») et les mots exacts de l'écran, sans secret. Une capture d'écran est bienvenue si elle ne montre aucun secret, ni aucune réponse dans Elenchos (voir plus bas).
+**D'abord, rien d'urgent.** Arrêtez-vous là où vous êtes et écrivez-nous dans cette conversation, en une ligne : le numéro du geste (par exemple « 3.4 ») et les mots exacts de l'écran, sans secret. Une capture d'écran est bienvenue si elle ne montre aucun secret, ni aucune réponse dans Elenchos, ni l'onglet **Logs** de Scalingo (voir plus bas).
 
 | Ce qui arrive | Ce que vous faites |
 |---|---|
@@ -450,7 +450,7 @@ Ni l'ID client, ni le code secret, ni votre mot de passe ou un code de Google, n
 | Une clé a été montrée (envoyée, capturée, collée au mauvais endroit) | Même chose, tout de suite. Écrivez-nous « une clé a été exposée », sans sa valeur. |
 | Un e-mail « Apple », « Google », « GitHub » ou « Scalingo » vous demande d'agir | Ne cliquez pas. Ouvrez le site à la main. |
 
-Jusqu'à la sortie seulement, nous vous demandons parfois un extrait du journal du serveur (onglet **Logs**) : il n'y a pas encore d'autres joueurs que vous et le relecteur d'Apple, et le journal ne contient que des mots d'une liste fermée. C'est une lecture de l'équipe : D-048 exclut les journaux qui contiennent des données de joueurs, et le nôtre n'en contient aucune, par construction. Avec de vrais joueurs, aucun extrait ne nous sera demandé (D-052, point 3).
+Jusqu'à la sortie, ou jusqu'à votre première invitation d'un proche (5.6) si elle vient avant, nous vous demandons parfois un mot du journal du serveur (onglet **Logs**) : il n'y a pas encore d'autres joueurs que vous et le relecteur d'Apple, et le journal ne contient que des mots d'une liste fermée. Ensuite, il y a de vrais joueurs. Vous lisez le journal vous-même, et vous ne nous écrivez que les mots que ce guide nomme : « pret », « mode preparation », « repli », un code comme `42501` ou `C31`, un nom de réglage en majuscules. Jamais une ligne entière, jamais une capture de l'onglet **Logs** (D-048 ; D-052, point 3).
 
 **Ce que vous ne faites jamais :**
 - nous envoyer une clé, un mot de passe, un code de connexion, de vérification ou de secours, le code secret du client Google, le contenu d'un fichier .p8, ni une capture de l'onglet **Environment** de Scalingo, des secrets de GitHub ou d'un fichier .p8 ouvert ;
@@ -483,3 +483,5 @@ Jusqu'à la sortie seulement, nous vous demandons parfois un extrait du journal 
 *Pour mémoire.* Première version du 16 octobre 2026, relue par le Vérificateur ; corrigée le 21 décembre 2026 au soir d'après les relectures finales et la répétition de l'installation. Nouvel ordre : le jour J (la mise en ligne, prévue le mardi 22 décembre), votre « allez-y », puis 5.1 seulement ; les trois clés du serveur (5.2) attendent qu'Elenchos soit dans TestFlight (D-077, point 4, à ratifier). Jusqu'à la sortie sur l'App Store, il n'y a plus d'heures interdites ni de feu vert la veille : votre « allez-y » écrit, le jour même, suffit. Pas de `FIN_DU_TEST` à l'installation (il ne sert qu'à annoncer un arrêt, D-077, point 7), et plus de `COMPTE_PORTEUR` : vous entrez dans le jeu par « Créer mon cercle » (D-077, point 1, à ratifier). `PREMIER_JOUR` : l'équipe vous en donne la date juste avant 5.2 (3.7), pour que vous répondiez au premier texte dès votre entrée.
 
 Ajouté tard le 21 décembre 2026 : 5.5, la connexion avec Google (Back-end, d'après le code du serveur et de l'application, et les gestes Google du test de 18h, mis à jour), à faire après 5.3 et avant l'envoi à Apple ; 3.7 et la partie 6 y renvoient. Relue par Cohérence (compatible avec réserves) et par le Vérificateur (OK avec corrections) le 22 décembre 2026 ; corrections appliquées : 5.5 se fait avant l'envoi à Apple, et l'envoyer sans Google serait votre décision, par un QCM (D-075, point 1) ; l'adresse d'assistance de Google est celle de `RESPONSABLE_CONTACT` (D-076, point 4) ; les erreurs de Google se lisent sur une seule ligne de la partie 6 ; 25 à 40 min au lieu de 25.
+
+Le 22 décembre 2026, d'après l'avis de Juridique sur vos proches dans TestFlight (`docs/etape-6/rapports/testflight-proches-juridique.md`, 1.4) : du journal du serveur, plus aucune capture ni ligne entière, seulement des mots recopiés (règles 1 et 2 ; 5.2, geste 6, cas `42501` ; partie 6, en tête et dernier paragraphe), et la limite passe de « jusqu'à la sortie » à « jusqu'à la sortie, ou jusqu'à votre première invitation d'un proche si elle vient avant ».

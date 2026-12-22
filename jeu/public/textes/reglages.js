@@ -13,8 +13,10 @@
 //   avec cinq retouches d'UX (liste : docs/etape-6/rapports/sortie-integration-application.md, partie 2). Trois sont de
 //   clarté ou de genre et n'en changent pas le sens ; deux touchent un fait (« Pourquoi », 4e ligne ; « Qui voit quoi »,
 //   6e ligne) : Juridique les a confirmées en les corrigeant, et 2.1 porte désormais les cinq retouches. Les lignes à
-//   condition de Juridique : « Quitter un cercle » et TestFlight ne sont pas posées (sans objet dans la version 1.0 ;
-//   celle de TestFlight est à poser avant d'inviter quiconque dans TestFlight) ; celle du Mac l'est (le jeu ne
+//   condition de Juridique : « Quitter un cercle » et TestFlight ne sont pas posées (la première est sans objet dans
+//   la version 1.0 ; la seconde n'est jamais posée dans l'application, car le relecteur de l'App Store la verrait :
+//   TestFlight informe lui-même ses testeurs, avis de Juridique du 22 décembre 2026,
+//   docs/etape-6/rapports/testflight-proches-juridique.md) ; celle du Mac l'est (le jeu ne
 //   s'ouvre pas sur Mac) ; « Signaler un problème » l'est (le lien est dans les Réglages) ; l'âge suit le réglage de
 //   textes/age.js (15 ans, D-076, point 1). Le même texte est publié à `/confidentialite` (travail 2-10, qui
 //   l'importe d'ici) ;

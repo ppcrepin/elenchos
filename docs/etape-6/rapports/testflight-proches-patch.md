@@ -1,5 +1,7 @@
 # La ligne TestFlight de N6 : le correctif prêt, non appliqué
 
+**Écarté le 22 décembre 2026 (avis de Juridique, 1.1) : non appliqué, gardé pour mémoire.**
+
 *Back-end avec Front-end, 22 décembre 2026. Pour l'orchestrateur, puis Juridique (partie 6). Sert si le porteur répond « Oui, quelques proches » à la question 3 du point du matin. Rien n'est appliqué sur la branche de travail, rien n'est commité. Le correctif : `testflight-proches-patch.diff`, dans ce dossier, fait sur `477141b`. Il n'a pas encore passé le circuit (Cohérence, puis le Vérificateur).*
 
 ## En bref

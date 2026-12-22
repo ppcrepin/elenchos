@@ -125,6 +125,8 @@ Si le lien se perd, refaites le geste 6 : un nouveau lien est créé. Scalingo g
 
 **Ce que ça coûte** : votre premier cercle, encore vide. Vous effacez votre compte au début (3.2), et vous le recréez à la fin (3.7).
 
+**Si vos proches jouent avant l'App Store** (premier pas-à-pas, 5.6) : tournez cette vidéo avant d'inviter le premier, ou avec un autre compte Apple ; sinon, « Tout effacer » vous sortirait de leur cercle, avec vos réponses.
+
 **Apple verra les réponses que vous donnez dans la vidéo.** Ce compte-là est effacé le soir même (3.5). Ni la vidéo ni une capture de ces écrans ne nous sont envoyées (règle 1).
 
 ### 3.1 Préparer l'iPhone (5 min, 0 €)
@@ -441,6 +443,7 @@ Une version corrigée repart chez Apple avec un nouvel « allez-y » de votre pa
 1. Attendez que l'équipe vous écrive « vous pouvez publier » : elle vérifie d'abord que le serveur répond. Jamais vers 18h (fiche technique).
 2. Page de la version : **« Publier cette version »** (Release This Version) ▲.
 3. Elenchos apparaît sur l'App Store dans les heures qui suivent, parfois jusqu'à 24 heures (de mémoire ▲). Écrivez-nous l'heure de votre geste.
+4. **Si des proches jouent déjà par TestFlight** (premier pas-à-pas, 5.6) : une fois Elenchos visible sur l'App Store, faites « Le passage à l'App Store », à la fin de 5.6. Vous vérifiez d'abord sur votre iPhone que le compte se garde, puis vos proches installent la version de l'App Store, et vous les retirez de TestFlight (environ 10 min).
 
 **Le lancement discret, jusqu'au second tour de la présidentielle (2 mai 2027)** (D-076, point 2) :
 - du bouche-à-oreille entre proches : vous envoyez Elenchos à ceux que vous voulez voir jouer ;
