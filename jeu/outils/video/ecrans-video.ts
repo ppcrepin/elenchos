@@ -10,9 +10,12 @@
 //
 // Usage, lancé dans jeu/ : node outils/video/ecrans-video.ts <dossier de sortie>
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Aujourdhui, CarteADeviner, EtapeRevelation, Etat, Revelation, Visage } from '../../src/contrat.ts';
+import { phraseDuJour } from '../../src/regles/phrases.ts';
+import type { TexteMoteur } from '../../src/regles/types.ts';
+import { typographier } from '../../src/serveur/phrases.ts';
 import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande } from '../../tests/navigateur/harnais.ts';
 
 const sortie = resolve(process.argv[2] ?? 'ecrans-video');
@@ -49,6 +52,20 @@ const T01 = {
 } as const;
 const R = T01.raisons;
 
+// La réponse de « Toi » (version 2, Game design, rapports/video-tensions-game-design.md, 1.2) : Favorable, pour la
+// première raison. Sa phrase du jour est celle que le serveur calculerait (règle 18), à partir de la tension et des
+// valeurs de T01 lues dans le lot d'exemple, jamais recopiée à la main.
+const EXEMPLE = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../textes/exemple.json'), 'utf-8')) as
+  { textes: { id: string; tension: TexteMoteur['tension']; sens: TexteMoteur['sens']; raisons: { cote: 'pour' | 'contre'; pole: 0 | 1 | 'aucun' }[] }[] };
+const T01_MOTEUR = ((t) => ({
+  id: t.id, tension: t.tension, sens: t.sens,
+  raisons: t.raisons.map((r, i) => ({ rang: (i + 1) as 1 | 2 | 3 | 4, cote: r.cote, pole: r.pole })),
+}) as unknown as TexteMoteur)(EXEMPLE.textes.find((t) => t.id === 'T01')!);
+const RAISON_DE_TOI = R[0];
+const PHRASE_DE_TOI = typographier(phraseDuJour(T01_MOTEUR, { niveau: 4, raison: RAISON_DE_TOI.rang }).phrase);
+// La raison d'Inès : la deuxième, pour que la carte à deviner ne porte jamais celle de « Toi ».
+const RAISON_D_INES = R[1];
+
 const base = (etape: Aujourdhui['etape'], repere: Aujourdhui['repere']): Aujourdhui => ({
   jour: 'jeudi', repere, bandeau: null, arrivee: null, revoirRevelation: null, etape,
 });
@@ -57,7 +74,7 @@ const REPONDRE = base({ type: 'repondre', rienADeviner: null, texte: T01 }, { de
 
 // Le lendemain : les trois réponses des proches, sans nom, dans un ordre tiré au sort (la sienne n'y est jamais).
 const cartes = (pose: string | null): CarteADeviner[] => [
-  { id: 'k1', position: 5, raison: R[0], pose, pourquoi: null, passee: false },
+  { id: 'k1', position: 5, raison: RAISON_D_INES, pose, pourquoi: null, passee: false },
   { id: 'k2', position: 2, raison: R[3], pose: null, pourquoi: null, passee: false },
   { id: 'k3', position: 4, raison: 'cachee', pose: null, pourquoi: null, passee: false },
 ];
@@ -70,7 +87,7 @@ const deviner = (pose: string | null) => base(
 const ETAPES = (avecAvis: boolean): EtapeRevelation[] => [
   {
     id: 'a-1', type: 'attribution', cercle: FAMILLE, rang: 1, total: 3, points: null,
-    carte: { position: 5, raison: R[0], pari: { visage: HUGO, pourquoi: null }, auteur: INES, verdict: 'faux', saRaison: null },
+    carte: { position: 5, raison: RAISON_D_INES, pari: { visage: HUGO, pourquoi: null }, auteur: INES, verdict: 'faux', saRaison: null },
   },
   {
     id: 'v', type: 'vote', vote: { titre: 'Texte rejeté.', ligne: 'Le 12 novembre 2025.' },
@@ -80,14 +97,14 @@ const ETAPES = (avecAvis: boolean): EtapeRevelation[] => [
 const revelation = (avecAvis: boolean): Revelation => ({ texte: { id: T01.id, titre: T01.titre }, etapes: ETAPES(avecAvis), reprise: null });
 const APRES = base({ type: 'en_attendant', phraseDuJour: null, compteARebours: 'revelation', dejaJoue: [] }, { deviner: 'fait', repondre: 'fait', cercles: [] });
 
-type Scene = { etat?: Etat; aujourdhui: Aujourdhui; revelation?: Revelation };
+type Scene = { etat?: Etat; aujourdhui: Aujourdhui; revelation?: Revelation; horloge?: string };
 
 function repondeur(s: Scene) {
   let etat = s.etat ?? ETAT;
   return (d: Demande) => {
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(etat);
-      case 'GET /api/aujourdhui': return enveloppe(s.aujourdhui);
+      case 'GET /api/aujourdhui': return enveloppe(s.aujourdhui, s.horloge ? { instant: s.horloge } : {});
       case 'GET /api/revelation': return s.revelation ? enveloppe(s.revelation) : erreur('rien_a_reveler', 409);
       case 'GET /api/cercles': return enveloppe({ cercles: [FAMILLE], peutCreer: true });
       case 'POST /api/deviner/ouvrir': return enveloppe(s.aujourdhui);
@@ -135,11 +152,21 @@ try {
     await page.getByRole('button', { name: 'Favorable', exact: true }).click();
     await garder(page, '2-repondre-favorable');
     await page.getByRole('button', { name: 'Suivant', exact: true }).click();
-    await page.getByRole('button', { name: R[1].texte }).waitFor();
+    await page.getByRole('button', { name: RAISON_DE_TOI.texte }).waitFor();
     await garder(page, '3-raison');
-    await page.getByRole('button', { name: R[1].texte }).click();
+    await page.getByRole('button', { name: RAISON_DE_TOI.texte }).click();
     await garder(page, '4-raison-choisie');
   });
+  // Juste après « Valider » : l'écran « En attendant 18h » et sa phrase du jour (2.5). L'horloge dit 8 h 10 à Paris,
+  // comme la barre d'état de la vidéo : la révélation est dans 9 h 50.
+  for (const [nom, deja] of [['4b-attente', []], ['4c-attente-deja-joue', [{ cercle: FAMILLE.nom, visages: [MARIE, HUGO] }]]] as const) {
+    const attente = base({ type: 'en_attendant', phraseDuJour: PHRASE_DE_TOI, compteARebours: 'revelation', dejaJoue: [...deja] }, { deviner: 'rien', repondre: 'fait', cercles: [] });
+    await scene({ aujourdhui: attente, horloge: '2026-12-16T07:09:40.000Z' }, 'clair', async (page) => {
+      await attendreEcran(page, 'en_attendant');
+      await garder(page, nom);
+    });
+  }
+  process.stdout.write(`phrase du jour de Toi : ${PHRASE_DE_TOI}\n`);
   await scene({ aujourdhui: deviner(null) }, 'clair', async (page) => {
     await attendreEcran(page, 'deviner');
     await page.waitForSelector('.guess');

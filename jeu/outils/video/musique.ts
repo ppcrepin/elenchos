@@ -76,7 +76,10 @@ function piano(p: Piste, e: Evenement, alea: () => number): void {
     const fn = n * f0 * Math.sqrt(1 + B * n * n);
     if (fn > 16000) break;
     // Brillance : un coup fort fait sonner les partiels aigus.
-    const an = (1 / n ** 1.15) * Math.exp(-(n - 1) * (0.42 - 0.25 * v)) * (n === 2 ? 0.8 : 1);
+    // Dans le grave, le fondamental d'un vrai piano est faible : ce sont les partiels qui portent la note (et un
+    // haut-parleur de téléphone ne rend rien sous 200 Hz).
+    const grave = n === 1 ? Math.min(1, (f0 / 180) ** 0.9) : n === 2 ? Math.min(1, (2 * f0 / 180) ** 0.5) : 1;
+    const an = (1 / n ** 1.15) * Math.exp(-(n - 1) * (0.42 - 0.25 * v)) * (n === 2 ? 0.8 : 1) * grave;
     const t2 = 5.5 * (196 / f0) ** 0.55 / n ** 0.55; // pente lente, en secondes
     const t1 = t2 / 7;
     for (const cents of [-0.9, 0.9]) {
@@ -202,7 +205,7 @@ function basse(p: Piste, e: Evenement): void {
     const t = i / FE;
     const env = t < attaque ? (t / attaque) ** 2 : t < duree ? 1 : Math.exp(-(t - duree) / (relache / 3));
     ph += 2 * Math.PI * f0 / FE;
-    p.ajouter(debut + i, 0.3 * v * env * queue(i, longueur) * (Math.sin(ph) + 0.25 * Math.sin(2 * ph)), 0);
+    p.ajouter(debut + i, 0.22 * v * env * queue(i, longueur) * (0.7 * Math.sin(ph) + 0.5 * Math.sin(2 * ph) + 0.18 * Math.sin(3 * ph)), 0);
   }
 }
 

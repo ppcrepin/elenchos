@@ -5,13 +5,14 @@
 // Usage, lancé dans jeu/ (machine de l'équipe : PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers) :
 //   node outils/video/rendre.ts <ecrans.json> <sortie.mp4> [--echelle 2] [--debut s] [--fin s]
 //   node outils/video/rendre.ts <ecrans.json> <dossier> --images 0.5,12,44.2     (images fixes en PNG)
+//   ajouter --musique musique.wav pour la piste son (sinon, muette) ;
 //   ajouter --controler pour écrire les mesures de mise en page (largeurs des lignes, débordements, cartes de Deviner)
 // <ecrans.json> : les écrans de la 1.0 tirés par outils/video/ecrans-video.ts.
 //
 // Encodage : H.264, 4:2:0 sur 8 bits, couleurs BT.709 marquées, 30 images par seconde constantes, lecture immédiate
 // (faststart), une piste audio muette (certains lecteurs des messageries gèrent mal une vidéo sans piste audio).
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -61,14 +62,28 @@ try {
   } else {
     const n0 = Math.round(Number(opt('debut') ?? '0') * IMAGES_PAR_SECONDE);
     const n1 = Math.round(Number(opt('fin') ?? String(duree)) * IMAGES_PAR_SECONDE);
+    // Le son : la musique de musique.ts, mise à -16 LUFS intégrés par un gain fixe (mesuré d'abord, pour garder ses
+    // nuances), crêtes tenues sous -1,5 dB ; sinon une piste muette.
+    const musique = opt('musique');
+    let son: string[] = ['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo'];
+    let filtreSon: string[] = [];
+    if (musique !== undefined) {
+      const mesure = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', resolve(musique), '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf-8' });
+      const lu = /I:\s+(-?[\d.]+) LUFS\s+Threshold/.exec(mesure.stderr.split('Summary:').pop() ?? '');
+      if (!lu) throw new Error('mesure du niveau de la musique impossible');
+      const gain = -16 - Number(lu[1]);
+      son = ['-ss', String(Number(opt('debut') ?? '0')), '-i', resolve(musique)];
+      filtreSon = ['-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.84:level=false:attack=2:release=60`];
+      process.stdout.write(`musique : ${Number(lu[1]).toFixed(1)} LUFS, gain ${gain.toFixed(1)} dB\n`);
+    }
     const ff = spawn('ffmpeg', [
       '-y', '-hide_banner', '-loglevel', 'error',
       '-f', 'image2pipe', '-framerate', String(IMAGES_PAR_SECONDE), '-c:v', 'png', '-i', '-',
-      '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo',
+      ...son,
       '-vf', 'scale=1080:1920:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p',
       '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-tune', 'animation', '-profile:v', 'high', '-r', String(IMAGES_PAR_SECONDE),
       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
-      '-c:a', 'aac', '-b:a', '64k', '-shortest', '-movflags', '+faststart', sortie,
+      ...filtreSon, '-c:a', 'aac', '-b:a', musique !== undefined ? '192k' : '64k', '-shortest', '-movflags', '+faststart', sortie,
     ], { stdio: ['pipe', 'inherit', 'inherit'] });
     const fini = new Promise<void>((ok, ko) => ff.on('close', (c) => (c === 0 ? ok() : ko(new Error(`ffmpeg : code ${c}`)))));
     const debut = Date.now();
