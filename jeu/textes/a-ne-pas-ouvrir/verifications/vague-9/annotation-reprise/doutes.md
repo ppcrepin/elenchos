@@ -1,0 +1,1 @@
+A6D250 : j'ai choisi T (on abandonne un principe ancien du droit, la prescription, que l'on réserve aux crimes contre l'humanité), mais S (sévérité et protection des enfants contre les garanties de la personne poursuivie) est aussi défendable.
