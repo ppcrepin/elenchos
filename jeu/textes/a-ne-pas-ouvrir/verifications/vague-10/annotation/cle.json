@@ -1,0 +1,43 @@
+{
+ "textes": {
+  "82DF72": {
+   "id": "T33",
+   "tension": "P",
+   "sens": 0
+  }
+ },
+ "raisons": {
+  "42C8EE": {
+   "id": "T33",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "P",
+   "sens": 0
+  },
+  "0315B5": {
+   "id": "T33",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "P",
+   "sens": 0
+  },
+  "6D414E": {
+   "id": "T33",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "tension": "P",
+   "sens": 0
+  },
+  "6AB0FE": {
+   "id": "T33",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "P",
+   "sens": 0
+  }
+ }
+}

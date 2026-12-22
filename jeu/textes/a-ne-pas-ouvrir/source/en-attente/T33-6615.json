@@ -1,0 +1,124 @@
+{
+ "id": "T33",
+ "role": "jour",
+ "rang": 22,
+ "titre": "Interdire les constructions nouvelles sur les glaciers",
+ "lignes": [
+  "Ce texte sur la montagne ne contenait aucune règle sur les glaciers.",
+  "Cet amendement y interdirait tous travaux, constructions et équipements nouveaux.",
+  "Des exceptions resteraient possibles, par exemple pour la sécurité ou la recherche."
+ ],
+ "tension": "P",
+ "sens": 0,
+ "commission": "commission du développement durable et de l'aménagement du territoire",
+ "auteur": {
+  "type": "depute",
+  "nom": "Jean-François Coulomme",
+  "feminin": false,
+  "groupe": "La France insoumise - Nouveau Front Populaire",
+  "depot": "2026-05-07"
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-05-13",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 6615
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6615",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Un glacier disparaît chaque année en France : il faut protéger en priorité ces réserves d'eau douce.",
+   "depute": {
+    "nom": "Sylvie Ferrer",
+    "feminin": true,
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+    "date": "2026-05-13",
+    "extrait": "Ils constituent des réserves d'eau douce qui alimentent les grands fleuves, les villes, les activités agricoles et certains systèmes énergétiques. Leur disparition modifiera profondément les ressources en eau disponibles, leur saisonnalité et leur coût d'accès. Ces environnements sont parmi les plus exposés aux conséquences du dérèglement climatique ; leur protection active et leur préservation doivent donc être des priorités absolues. Depuis 2020, il disparaît en France un glacier par an en moyenne."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Ni le code de l'environnement ni la loi montagne n'ont de règle propre aux glaciers : comblons ce vide.",
+   "depute": {
+    "nom": "Marie Pochon",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+    "date": "2026-05-13",
+    "extrait": "Le cadre juridique actuel demeure lacunaire sur la question des glaciers, qui ne font l'objet d'aucune protection spécifique, ni dans le code de l'environnement ni dans la loi « montagne ». Notre amendement vise donc à combler cette lacune"
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Les montagnards en ont assez qu'on traite le développement comme une faute et qu'on bloque leurs projets.",
+   "depute": {
+    "nom": "Alexis Jolly",
+    "feminin": false,
+    "groupe": "Rassemblement National",
+    "elision": "d'"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+    "date": "2026-05-13",
+    "extrait": "Les habitants de la montagne n'en peuvent plus des leçons de morale systématiquement données par les réseaux d'extrême gauche, qui considèrent l'activité humaine comme un problème et le développement comme une faute. Les travailleurs, les habitants et les investisseurs en ont plus qu'assez que ces assoces de gauche plombent systématiquement les projets et bloquent les dynamiques économiques et humaines en montagne."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Inutile d'interdire : le code de l'environnement peut déjà classer un glacier en espace remarquable.",
+   "depute": {
+    "nom": "Jean-Pierre Vigier",
+    "feminin": false,
+    "groupe": "Droite Républicaine",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+    "date": "2026-05-13",
+    "extrait": "Par ailleurs, le code de l'environnement offre déjà des outils de protection : la notion d'espace naturel remarquable, par exemple, peut s'appliquer aux glaciers."
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Écrite le 22 décembre 2026 (dixième agent Contenu) pour le jour 22 (d'abord voulue au jour 23), à la place de T32 (6586, retirée : recoupe un essai). Les jours 21 à 24 ne peuvent porter ni « sécurité ou liberté » ni « indépendance ou ouverture » (4 textes chacun, plafond de C24 jusqu'à 24 textes du jour), ni « État ou privé » (5, clé EP:5) ; « précaution ou innovation » doit avoir 2 textes au jour 24 (borne basse de C24). Après recherche large, ce texte est le seul « précaution » net hors affaires sociales et hors dossiers exclus. Même dossier que T32 (DLR5L17N54006), seul texte de ce dossier au lot depuis le retrait de T32 (D-073 point 6). Commission du développement durable : deuxième texte de la première fenêtre (T13), C25 tenu sans septième texte. Formes (C21) : objet « amendement », rejeté ; titre en « Interdire » ; ni « Supprimer » ni phrase fixe. Ordre retenu : T25 (jour 21), T33 (jour 22), T30 (jour 23). La fiche 5948 (fraudes sociales), d'abord voulue au jour 21, n'est pas écrite : du côté « pour », seuls le Rassemblement National et la Droite Républicaine parlent avant le vote, et l'oratrice de la Droite Républicaine ne fait que décrire l'amendement (C14 : quatre groupes).",
+  "Objet": "Amendement n° 83 de Jean-François Coulomme et des députés La France insoumise, portant article additionnel après l'article 6 de la proposition de loi pour une montagne vivante et souveraine (dossier DLR5L17N54006), première lecture ; déposé le 7 mai 2026, rejeté le 13 mai 2026, scrutin 6615, 22 pour, 36 contre, 1 abstention. Discussion commune avec l'amendement n° 131 de Marie Pochon (Écologiste et Social, même objet, scrutin 6616) ; Sylvie Ferrer présente le n° 83.",
+  "Dépôt": "Auteur : premier signataire de l'amendement n° 83, Jean-François Coulomme (PA795136, groupe PO845413, La France insoumise - Nouveau Front Populaire) ; dépôt le 7 mai 2026.",
+  "Titre": "Les mots du dispositif (« sont interdits […] les travaux, installations, constructions, aménagements ou équipements nouveaux ») ; « constructions » dit le cas le plus courant, la ligne 2 donne la liste.",
+  "Lignes": "Ligne 1 à l'imparfait : la loi est promulguée (18 août 2026, rapport de fidélité n° 8 sur T32). Ni le texte de la commission (n° 2755) ni celui de la commission mixte paritaire (n° 3068) ne citent les glaciers (relus le 22 décembre 2026) : le rejet tient (D-073 point 7). Ligne 2 : premier alinéa du dispositif ; « y » renvoie aux glaciers du titre ; le dispositif vise aussi les milieux périglaciaires et les écosystèmes post-glaciaires des communes de montagne, sans place pour le dire. Ligne 3 : deuxième alinéa (dérogations « justifiées par la sécurité des personnes, la prévention des risques naturels, la recherche scientifique, le suivi environnemental ou la restauration écologique »).",
+  "Suite": "Loi promulguée le 18 août 2026 sans règle sur les glaciers. Sort de l'amendement définitif : rejeté en première lecture, non repris.",
+  "Tension": "Précaution ou innovation : protéger des milieux qui disparaissent avant de les ouvrir à des projets (pôle 0) contre laisser la montagne se développer (pôle 1). Favorable à l'amendement : précaution, sens 0. Même lecture que T32 (même débat sur la montagne), que l'annotation de la vague 9 a lue en « précaution », favorable sert la précaution. Lecture « décision locale ou décision nationale » possible (r4 de l'orateur dit aussi qu'il faut agir « au niveau national ») : cette partie n'est pas reprise ; à trancher par l'annotation.",
+  "r1": "Attendue « précaution » : « Ils constituent des réserves d'eau douce […] leur protection active et leur préservation doivent donc être des priorités absolues. Depuis 2020, il disparaît en France un glacier par an en moyenne. » (Sylvie Ferrer, qui présente l'amendement). « En priorité » rend « des priorités absolues ».",
+  "r2": "Inattendue de droit (raison de droit, jamais attendue : D-073 point 4) : « Le cadre juridique actuel demeure lacunaire sur la question des glaciers, qui ne font l'objet d'aucune protection spécifique, ni dans le code de l'environnement ni dans la loi « montagne ». Notre amendement vise donc à combler cette lacune » (Marie Pochon, autrice de l'amendement n° 131, même mesure, en discussion commune ; vote « pour » au scrutin 6615 vérifié par programme). « Règle propre » rend « protection spécifique » : r4 dit que des outils généraux existent, et les deux raisons ne se contredisent pas sur les faits. « Comblons ce vide » dit le côté (leçon de la vague 9 : une raison pratique sans verbe d'action se lit d'un côté ou de l'autre).",
+  "r3": "Attendue « innovation » (le développement) : « Les habitants de la montagne n'en peuvent plus […] le développement comme une faute. Les travailleurs, les habitants et les investisseurs en ont plus qu'assez que ces assoces de gauche plombent systématiquement les projets » (Alexis Jolly). La raison garde le fond et laisse la charge contre l'association.",
+  "r4": "Inattendue de droit : « Par ailleurs, le code de l'environnement offre déjà des outils de protection : la notion d'espace naturel remarquable, par exemple, peut s'appliquer aux glaciers. » (Jean-Pierre Vigier, rapporteur, avis de la commission). « Inutile d'interdire » dit le côté (leçon de la vague 9, T32 r4 lue du mauvais côté) ; « espace remarquable » rend « espace naturel remarquable », faute de place. La phrase d'avant (« Les mesures doivent cependant être prises au niveau national ») n'est pas reprise.",
+  "Groupes": "La France insoumise, Écologiste et Social, Rassemblement National, Droite Républicaine : les seuls orateurs du débat (le gouvernement n'a pas de groupe). Les trois derniers sont au-dessus de la part égale (C22) : coût assumé, aucun autre orateur ; les jours 24 et suivants devront les éviter. Aucun orateur des jours 21 (T25) et 23 (T30). Alexis Jolly (T14) et Jean-Pierre Vigier (T07) passent à 2 raisons (D-073 point 8) ; Sylvie Ferrer et Marie Pochon n'ont pas d'autre raison au lot.",
+  "Âge": "Vote du 13 mai 2026, législature en cours : environ huit mois au jour 22. Hors relevé (moins de 18 mois) et sous la limite d'environ deux ans et demi de D-074 point 2 (contrôle fait à la main, 22 décembre 2026).",
+  "Campagne": "Servi en janvier, loin des deux week-ends de vote (garde-fou 3) ; garde-fou 2 sans objet en janvier.",
+  "Place": "Prend la case de T32 (précaution, sens 0, rejet ; ancienne case « remplacement H ») dans source/cases-prevues.json.",
+  "Attente": "En attente des vérifications de la vague 10 (verifications/vague-10/) : fidélité, annotation à l'aveugle, relevé indépendant du vote, recoupement avec les essais."
+ }
+}

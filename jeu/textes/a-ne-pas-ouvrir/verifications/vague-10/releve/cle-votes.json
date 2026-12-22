@@ -1,0 +1,43 @@
+{
+ "6615": {
+  "id": "T33",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-05-13",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Jean-François Coulomme",
+   "feminin": false,
+   "groupe": "La France insoumise - Nouveau Front Populaire",
+   "depot": "2026-05-07"
+  },
+  "commission": "commission du développement durable et de l'aménagement du territoire",
+  "orateurs": {
+   "Sylvie Ferrer": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "pour",
+    "date": "2026-05-13"
+   },
+   "Marie Pochon": {
+    "groupe": "Écologiste et Social",
+    "cote": "pour",
+    "date": "2026-05-13"
+   },
+   "Alexis Jolly": {
+    "groupe": "Rassemblement National",
+    "cote": "contre",
+    "date": "2026-05-13"
+   },
+   "Jean-Pierre Vigier": {
+    "groupe": "Droite Républicaine",
+    "cote": "contre",
+    "date": "2026-05-13"
+   }
+  }
+ }
+}

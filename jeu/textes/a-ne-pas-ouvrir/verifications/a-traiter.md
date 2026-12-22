@@ -1,27 +1,30 @@
 # À traiter (orchestrateur)
 
-*Mis à jour le 22 décembre 2026 par le neuvième agent Contenu : T28 (jour 19) et T29 (jour 20) sont entrées au lot ; T31, T30 et T32 (jours 21 à 23) sont écrites et attendent la vague 9 ; le jour 24 est bloqué. Détail dans `ETAT.md`, section « neuvième agent ». Reste ici ce qui attend quelqu'un d'autre que Contenu.*
+*Mis à jour le 22 décembre 2026 par le dixième agent Contenu : T31 et T32 retirées ; T30 retouchée (rapport n° 8) et r2 remplacée ; ordre voulu des jours 21 à 23 : T25, T33, T30 ; le jour 24 reste bloqué. Détail dans `ETAT.md`, section « dixième agent ». Reste ici ce qui attend quelqu'un d'autre que Contenu.*
 
 ## Pour allonger le lot (dernier texte du lot scellé, rang 20 : samedi 9 janvier à 18h avec P = 21, dimanche 10 janvier avec P = 22)
 
-- **Jours 21 à 23 : vague 9, quatre paquets prêts** dans `vague-9/`, pour trois fiches (`source/en-attente/T31-10277.json`, `T30-8308.json`, `T32-6586.json`) :
-  - `fidelite/a-verifier.md` (31 points) et `fidelite/fiches-en-attente.md` ;
+- **Jour 21 : T25 (`source/en-attente/T25-6900.json`), prête maintenant.** Toutes ses vérifications sont faites (la reprise du titre, vague 7, est revenue sans écart). À l'entrée, deux clés à ajouter à `confirmations.json` : `C16:T25:d3e99a75:raisons[0].depute.elision` et `C16:T25:d3e99a75:raisons[1].depute.elision` (empreinte à reprendre de l'outil si elle a changé).
+- **Jour 22 : T33 (`source/en-attente/T33-6615.json`), vague 10, quatre paquets prêts** dans `vague-10/` :
+  - `fidelite/a-verifier.md` (17 points, dont 4 pour T30) et `fidelite/fiches-en-attente.md` ;
   - `annotation/paquet-textes.md` et `annotation/paquet-raisons.md` ; la clé `annotation/cle.json` ne va jamais à l'annotateur ;
   - `releve/feuille-votes.md` ; la clé `releve/cle-votes.json` reste à part, pour la comparaison ;
-  - `recoupement/liste.md` : trois lignes neuves (en-tête de la vague 9).
-- **Ordre d'entrée** : T31 au jour 21, T30 au jour 22, T32 au jour 23 (deux « précaution ou innovation » ne se suivent pas). Si l'annotation lit T32 en « tradition ou changement » : T30 au jour 21, T31 au jour 22, T32 au jour 23.
-- **À l'entrée de T30** : une clé à ajouter à `confirmations.json`, `C16:T30:e5913fdb:raisons[3].depute.elision` (« de Yannick Monnet », nom en Y) ; l'empreinte est à reprendre de l'outil si la fidélité retouche la fiche.
-- **Deux points à trancher au retour de la fidélité** : le sort réduit de T30 (la loi finale garde l'imprescriptibilité pour les seuls viols sur mineurs, sans la partie civile : point 16) ; T31 vient du même débat que l'entrée 2 (point 11).
+  - `recoupement/liste.md` : une ligne neuve (6615) en tête.
+- **Jour 23 : T30 (`source/en-attente/T30-8308.json`)**, deux retours à attendre :
+  - l'annotation de reprise à l'aveugle, `vague-9/annotation-reprise/` (texte, r1, r2 ; clé `cle.json` à part) ;
+  - la fidélité de la nouvelle r2 (points 14 à 17 du paquet de la vague 10).
+  À l'entrée, une clé : `C16:T30:cd213e86:raisons[3].depute.elision`.
+- **Pourquoi T30 n'est plus au jour 22** : le même député porte une raison de T30 et une de T25 ; voisines, elles rompraient D-073 point 8.
 - Avec les trois, le lot irait au **jour 23 : mardi 12 janvier à 18h avec P = 21, mercredi 13 janvier avec P = 22**.
 
-## Jour 24 : bloqué, une décision de l'orchestrateur
+## Jour 24 : bloqué
 
-Après recherche large, aucun texte propre hors affaires sociales dans les quatre tensions permises ce jour-là. Deux voies, aucune prise par Contenu :
+Après une nouvelle recherche, aucun texte propre dans les tensions permises ce jour-là :
+- « solidarité ou responsabilité » est possible hors affaires sociales seulement, cette commission ayant six textes avec T25 ;
+- « égalité ou mérite », « décision locale ou décision nationale » et « précaution ou innovation » sont possibles ;
+- « tradition ou changement » est exclu, T30 étant au jour 23.
 
-1. **D-074 point 3 (septième texte d'une commission si le plafond bloque une grande tension)** pour **5948** (fraudes sociales, « solidarité ou responsabilité », sens 1) : la règle est décidée, mais `construire.py` et `controle-textes.ts` ne la connaissent pas. Il faudrait l'accord de l'orchestrateur que le cas s'applique, puis Back-end (l'exception dans les deux outils), puis la fiche. Coût : affaires sociales à 7 textes sur 31 dans la première fenêtre.
-2. **Une clé C24 `SO:5`** (comme EP:5), valable pour le seul jour 24 (la borne monte à 5 à 25 textes) : le jour 24 prendrait un texte « ouverture » (pistes 9939 et 2662, à écrire). Coût : un jour où une tension a un texte de plus que la borne.
-
-Les jours 25 et 26 ne peuvent venir qu'après le jour 24.
+La clé `SO:5` n'est pas posée : aucun texte « ouverture » propre n'existe. Aucun septième texte n'est posé (D-074 point 3 sans objet). Les jours 25 et suivants ne viennent qu'après le jour 24 ; une piste « sécurité, sens 0 » pour le jour 25 est notée dans `ETAT.md`.
 
 ## À ratifier ou à savoir
 
@@ -29,8 +32,10 @@ Les jours 25 et 26 ne peuvent venir qu'après le jour 24.
 - **T26 (jour 15)** : texte encore au Sénat ; sort à relire avant le 4 janvier (D-073 point 7).
 - **T27 (jour 18)** : texte encore au Sénat ; sort à relire avant le 7 janvier (note « Suite »).
 - **T29 (jour 20)** : troisième lecture à l'Assemblée (texte n° 3613, déposé le 10 décembre 2026) ; sort à relire avant le 9 janvier (note « Suite »).
-- **T02 (entrée 2) et T31 (jour 21)** : proposition de loi au Sénat depuis le 3 décembre 2026 ; sort à relire avant le 10 janvier.
+- **T02 (entrée 2)** : proposition de loi au Sénat depuis le 3 décembre 2026 ; sort à relire avant le 10 janvier.
+- **T30 (jour 23)** : loi adoptée par les deux assemblées ; promulgation, saisine du Conseil constitutionnel et sort de l'article 11 bis A à relire avant le 12 janvier.
+- **C23 à l'entrée de T25** : « solidarité ou responsabilité » passe à 3 sens 0 pour 1 sens 1 sur la première fenêtre. Le cas est déjà au lot pour deux autres tensions ; il ne bloque pas en mode lancement.
 
 ## Pour Back-end
 
-- Rien pour le lot tel qu'il est. Si l'orchestrateur retient la voie 1 du jour 24 : l'exception de D-074 point 3 (un septième texte par commission sur une fenêtre de 28 jours) dans C25, côté `construire.py` et côté `controle-textes.ts`.
+- Rien. Contenu confirme deux lectures : `GRANDES_TENSIONS` est bien la liste des quatre grandes tensions du plan du lot ; les résolutions sans commission n'ont pas l'exception du septième texte.
