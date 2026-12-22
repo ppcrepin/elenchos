@@ -48,6 +48,19 @@
 #   le résultat est bon avant tout envoi.
 # Si Apple refuse la signature du second export, le fichier déjà vérifié est envoyé par altool, avec la même clé
 # (second essai, sans certitude ; si Apple le refuse aussi, c'est le plan B, app-testflight-manuelle.yml).
+# - « signature pour l'App Store » (signature_export) : qui signe l'export.
+#     certificat-du-jour  par défaut depuis le troisième refus (22 décembre 2026 au soir : quatre binaires refusés,
+#                  « Invalid Signature », 90035, alors que toutes nos vérifications passaient). La clé d'API crée, pour
+#                  cette exécution, un certificat Apple Distribution (sa clé privée naît sur la machine et n'en sort
+#                  pas) et deux profils App Store ; l'export est signé avec eux, sur la machine, sans la signature dans le
+#                  nuage. Apple valide ensuite le fichier (altool --validate-app, rien n'est déposé). S'il refuse la
+#                  signature (90035), chaque binaire est signé de nouveau avec une exigence qui ne cite que l'identifiant
+#                  et l'équipe, jamais le nom du titulaire (cas publiés d'un nom accentué, écrit dans l'exigence sous une
+#                  autre forme Unicode que dans le certificat), et Apple valide de nouveau. L'envoi se fait par altool,
+#                  avec la clé, deux tentatives au plus. Si rien n'est déposé, le certificat est révoqué et les profils
+#                  retirés à la fin ; si une fabrication est partie, ils restent (l'aide d'Apple : une fabrication déposée
+#                  mais pas encore soumise à la relecture peut devenir invalide si son certificat est révoqué).
+#     nuage        l'ancien chemin : l'export signé par Apple, dans le nuage (refusé trois fois le 22 décembre 2026).
 #
 # Numéro de fabrication : celui de l'exécution de ce workflow (github.run_number), qui ne fait que monter ; Apple demande
 # un numéro plus grand à chaque envoi d'une même version (1.0). Un passage à blanc consomme un numéro sans rien envoyer :
@@ -77,6 +90,13 @@ on:
           - ponctuelle
           - automatique
         default: droits
+      signature_export:
+        description: "Signature pour l'App Store : certificat-du-jour (un certificat fait pour cette exécution par la clé d'API) ou nuage (signée par Apple) ; voir l'en-tête"
+        type: choice
+        options:
+          - certificat-du-jour
+          - nuage
+        default: certificat-du-jour
       machine:
         description: "Le Mac de GitHub : macos-26 (arm64, d'habitude) ; macos-26-intel si aucun arm64 n'est libre (même macOS, même Xcode 26.6)"
         type: choice
@@ -180,6 +200,7 @@ jobs:
       APPLICATION: io.github.ppcrepin.elenchos
       NUMERO: ${{ github.run_number }}
       SIGNATURE: ${{ inputs.signature_archive }}
+      SIGNATURE_EXPORT: ${{ inputs.signature_export }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -288,12 +309,170 @@ jobs:
             verifier "identifiant de la signature de $(basename "$f")" "$(signataire "$f")" "$(paquet "$f")"
           done
           if [ "$ecarts" -gt 0 ]; then echo "échoué : l'archive ne porte pas ses droits, ou une signature n'a pas l'identifiant de son paquet ; essayer une autre signature de l'archive"; exit 1; fi
-      - name: Export pour l'App Store, signé par Apple (pour vérifier)
+      - name: Certificat et profils du jour
+        if: ${{ inputs.signature_export == 'certificat-du-jour' }}
         env:
           ASC_CLE_ID: ${{ secrets.ASC_CLE_ID }}
           ASC_EMETTEUR_ID: ${{ secrets.ASC_EMETTEUR_ID }}
           APPLE_ID_EQUIPE: ${{ secrets.APPLE_ID_EQUIPE }}
         run: |
+          umask 077
+          d="$RUNNER_TEMP/cles/du-jour"
+          mkdir -p "$d"
+          masquer() { perl "$GITHUB_WORKSPACE/jeu/outils/fabrication/masquer.pl"; }
+          # La clé privée naît ici et ne quitte pas la machine : Apple ne reçoit que la demande, sa partie publique.
+          # L'openssl de macOS (LibreSSL), dont le .p12 s'importe dans le trousseau de macOS.
+          /usr/bin/openssl genrsa -out "$d/cle.pem" 2048 > /dev/null 2>&1 || { echo "échoué : clé du certificat du jour"; exit 1; }
+          /usr/bin/openssl req -new -key "$d/cle.pem" -subj "/CN=Elenchos/C=FR" -out "$d/demande.pem" > /dev/null 2>&1 || { echo "échoué : demande de certificat"; exit 1; }
+          # etat.json, écrit à chaque pièce créée, sert au retrait de la fin (étape « Effacer… »), même après un échec ici.
+          ASC_CLE_P8_CHEMIN="$RUNNER_TEMP/cles/cle-asc.p8" node outils/fabrication/certificat-du-jour.ts creer "$d/demande.pem" "$d" > "$d/api.log" 2>&1 || {
+            masquer < "$d/api.log" | tail -20 || true
+            echo "échoué : certificat du jour ; ce qui a déjà été créé est retiré à la fin"
+            exit 1
+          }
+          masquer < "$d/api.log"
+          /usr/bin/openssl x509 -inform DER -in "$d/certificat.cer" -out "$d/certificat.pem" > /dev/null 2>&1 || { echo "échoué : certificat du jour illisible"; exit 1; }
+          empreinte=$(/usr/bin/openssl x509 -in "$d/certificat.pem" -noout -fingerprint -sha1 | sed 's/^[^=]*=//; s/://g' | tr 'a-f' 'A-F')
+          [[ "$empreinte" =~ ^[0-9A-F]{40}$ ]] || { echo "échoué : empreinte du certificat du jour illisible"; exit 1; }
+          mdp_p12=$(/usr/bin/openssl rand -hex 24)
+          mdp_trousseau=$(/usr/bin/openssl rand -hex 24)
+          echo "::add-mask::$mdp_p12"
+          echo "::add-mask::$mdp_trousseau"
+          /usr/bin/openssl pkcs12 -export -inkey "$d/cle.pem" -in "$d/certificat.pem" -out "$d/identite.p12" -passout "pass:$mdp_p12" > /dev/null 2>&1 || { echo "échoué : fichier .p12 du jour"; exit 1; }
+          rm -f "$d/cle.pem"
+
+          # Un trousseau temporaire, comme au plan B (app-testflight-manuelle.yml), effacé à la fin.
+          trousseau="$d/signature.keychain-db"
+          security create-keychain -p "$mdp_trousseau" "$trousseau"
+          security set-keychain-settings -lut 21600 "$trousseau"
+          security unlock-keychain -p "$mdp_trousseau" "$trousseau"
+          security import "$d/identite.p12" -k "$trousseau" -f pkcs12 -P "$mdp_p12" -T /usr/bin/codesign -T /usr/bin/security > /dev/null 2>&1 || { echo "échoué : le certificat du jour n'entre pas dans le trousseau"; exit 1; }
+          rm -f "$d/identite.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$mdp_trousseau" "$trousseau" > /dev/null 2>&1 || { echo "échoué : réglage du trousseau temporaire"; exit 1; }
+          avant=()
+          while IFS= read -r ligne; do
+            ligne="${ligne#"${ligne%%[![:space:]]*}"}"; ligne="${ligne#\"}"; ligne="${ligne%\"}"
+            if [ -n "$ligne" ]; then avant+=("$ligne"); fi
+          done < <(security list-keychains -d user)
+          security list-keychains -d user -s "$trousseau" "${avant[@]}"
+
+          # L'identité (certificat et clé) doit être valable pour macOS ; sinon on pose le certificat intermédiaire
+          # d'Apple (WWDR G3), comme au plan B, puis on regarde de nouveau.
+          valable() { security find-identity -v -p codesigning "$trousseau" 2>/dev/null | grep -F "$empreinte" | head -1 || true; }
+          ligne=$(valable)
+          if [ -z "$ligne" ]; then
+            if curl -fsSL --max-time 60 -o "$d/wwdr-g3.cer" https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer; then
+              security import "$d/wwdr-g3.cer" -k "$trousseau" > /dev/null 2>&1 || true
+            fi
+            ligne=$(valable)
+          fi
+          [ -n "$ligne" ] || { echo "échoué : macOS ne tient pas le certificat du jour pour valable (chaîne d'Apple incomplète ?)"; exit 1; }
+          nom=$(sed -E 's/^[^"]*"([^"]*)".*$/\1/' <<<"$ligne")
+          personne="${nom#*: }"; personne="${personne% (*}"
+          echo "::add-mask::$nom"
+          if [ "${#personne}" -ge 4 ]; then echo "::add-mask::$personne"; fi
+          [ "${nom%%:*}" = "Apple Distribution" ] || { echo "échoué : le certificat du jour n'est pas un certificat « Apple Distribution »"; exit 1; }
+          echo "juste : certificat du jour et sa clé, valables (Apple Distribution)"
+
+          # Les deux profils : lisibles, App Store, de la bonne cible et de l'équipe, faits avec ce certificat, avec les
+          # droits de l'application (mêmes contrôles qu'au plan B).
+          cat > "$d/lire-profil.py" <<'PY'
+          import datetime, hashlib, plistlib, sys
+
+          chemin, role, identifiant, equipe, empreinte, sortie = sys.argv[1:7]
+          with open(chemin, "rb") as f:
+              profil = plistlib.load(f)
+          droits = profil.get("Entitlements", {})
+          ecarts = 0
+
+          def verdict(juste, texte):
+              global ecarts
+              print(("juste" if juste else "ÉCART") + f" : profil du jour ({role}), {texte}")
+              ecarts += 0 if juste else 1
+
+          verdict(droits.get("application-identifier") == f"{equipe}.{identifiant}", f"fait pour {identifiant} et l'équipe")
+          verdict("ProvisionedDevices" not in profil and not profil.get("ProvisionsAllDevices") and droits.get("get-task-allow") is False,
+                  "de type App Store")
+          fin = profil.get("ExpirationDate")
+          if fin is not None and fin.tzinfo is None:
+              fin = fin.replace(tzinfo=datetime.timezone.utc)
+          verdict(fin is not None and fin > datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=2), "pas expiré")
+          certificats = {hashlib.sha1(c).hexdigest().upper() for c in profil.get("DeveloperCertificates", [])}
+          verdict(empreinte.upper() in certificats, "fait avec le certificat du jour")
+          if role == "application":
+              verdict(droits.get("aps-environment") == "production", "messages (production)")
+              verdict("Default" in droits.get("com.apple.developer.applesignin", []), "connexion avec Apple")
+              verdict(bool(droits.get("com.apple.developer.associated-domains")), "liens universels")
+          with open(sortie, "w") as f:
+              f.write(str(profil.get("UUID", "")))
+          sys.exit(1 if ecarts else 0)
+          PY
+          ecarts=0
+          for role in application extension; do
+            if [ "$role" = "application" ]; then identifiant="$APPLICATION"; else identifiant="$APPLICATION.reception"; fi
+            if ! security cms -D -i "$d/profil-$role.mobileprovision" > "$d/profil-$role.plist" 2>/dev/null; then
+              echo "ÉCART : profil du jour ($role) illisible"; ecarts=$((ecarts + 1)); continue
+            fi
+            python3 -I "$d/lire-profil.py" "$d/profil-$role.plist" "$role" "$identifiant" "$APPLE_ID_EQUIPE" "$empreinte" "$d/uuid-$role.txt" || ecarts=$((ecarts + 1))
+          done
+          if [ "$ecarts" -gt 0 ]; then echo "échoué : les profils du jour ne vont pas avec le certificat ou les identifiants ; rien n'est fabriqué"; exit 1; fi
+          uuid_app=$(cat "$d/uuid-application.txt"); uuid_ext=$(cat "$d/uuid-extension.txt")
+          motif='^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$'
+          if ! [[ "$uuid_app" =~ $motif ]] || ! [[ "$uuid_ext" =~ $motif ]] || [ "$uuid_app" = "$uuid_ext" ]; then
+            echo "échoué : identifiants des profils du jour illisibles"; exit 1
+          fi
+          for dossier in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME/Library/MobileDevice/Provisioning Profiles"; do
+            mkdir -p "$dossier"
+            cp "$d/profil-application.mobileprovision" "$dossier/$uuid_app.mobileprovision"
+            cp "$d/profil-extension.mobileprovision" "$dossier/$uuid_ext.mobileprovision"
+            printf '%s\n' "$dossier/$uuid_app.mobileprovision" "$dossier/$uuid_ext.mobileprovision" >> "$d/profils-installes.txt"
+          done
+          {
+            echo "TROUSSEAU=$trousseau"
+            echo "IDENTITE_EMPREINTE=$empreinte"
+            echo "PROFIL_UUID_APP=$uuid_app"
+            echo "PROFIL_UUID_EXT=$uuid_ext"
+          } >> "$GITHUB_ENV"
+          echo "juste : deux profils App Store du jour installés, faits avec ce certificat"
+      - name: Export pour l'App Store (pour vérifier)
+        env:
+          ASC_CLE_ID: ${{ secrets.ASC_CLE_ID }}
+          ASC_EMETTEUR_ID: ${{ secrets.ASC_EMETTEUR_ID }}
+          APPLE_ID_EQUIPE: ${{ secrets.APPLE_ID_EQUIPE }}
+        run: |
+          if [ "$SIGNATURE_EXPORT" = "certificat-du-jour" ]; then
+            # Signé sur la machine, avec le certificat et les profils du jour : ni signature dans le nuage, ni clé d'API.
+            cat > "$RUNNER_TEMP/cles/export-verifier.plist" <<FIN
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>teamID</key><string>$APPLE_ID_EQUIPE</string>
+            <key>signingCertificate</key><string>$IDENTITE_EMPREINTE</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>$APPLICATION</key><string>$PROFIL_UUID_APP</string>
+              <key>$APPLICATION.reception</key><string>$PROFIL_UUID_EXT</string>
+            </dict>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          FIN
+            plutil -lint "$RUNNER_TEMP/cles/export-verifier.plist" > /dev/null || { echo "échoué : options d'export illisibles"; exit 1; }
+            xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+              -exportOptionsPlist "$RUNNER_TEMP/cles/export-verifier.plist" -exportPath "$RUNNER_TEMP/export" \
+              > "$RUNNER_TEMP/export.log" 2>&1 || {
+                grep -a -E "error:|\*\* EXPORT FAILED" "$RUNNER_TEMP/export.log" | perl "$GITHUB_WORKSPACE/jeu/outils/fabrication/masquer.pl" | head -60 || true
+                echo "échoué : export (certificat du jour)"
+                exit 1
+              }
+            echo "réussi : export, signé avec le certificat du jour"
+            exit 0
+          fi
           options() {
             cat <<FIN
           <?xml version="1.0" encoding="UTF-8"?>
@@ -418,8 +597,193 @@ jobs:
           verifier "aucun texte à écrire" "$(grep -rlE "['\"]A_ECRIRE['\"]" "$app/public" | wc -l | tr -d ' ')" "0"
           if [ "$ecarts" -gt 0 ]; then echo "échoué : $ecarts écart(s), rien n'est envoyé"; exit 1; fi
           echo "réussi : vérification"
+      - name: Validation par Apple, puis envoi (certificat du jour)
+        if: ${{ inputs.signature_export == 'certificat-du-jour' }}
+        env:
+          ASC_CLE_ID: ${{ secrets.ASC_CLE_ID }}
+          ASC_EMETTEUR_ID: ${{ secrets.ASC_EMETTEUR_ID }}
+          APPLE_ID_EQUIPE: ${{ secrets.APPLE_ID_EQUIPE }}
+          ENVOYER: ${{ inputs.envoyer }}
+        run: |
+          ipa1=$(find "$RUNNER_TEMP/export" -maxdepth 1 -name '*.ipa' | head -1)
+          [ -n "$ipa1" ] || { echo "échoué : aucun fichier .ipa exporté"; exit 1; }
+          app1="$RUNNER_TEMP/ipa/Payload/App.app"
+          # Le nom et l'équipe, lus dans la signature, sont masqués partout (comme à l'étape « Envoi à App Store Connect »).
+          autorite=$(codesign -dvv "$app1" 2>&1 | sed -n 's/^Authority=[^:]*: //p' | head -1 || true)
+          MASQUE_NOM="${autorite% (*}"
+          MASQUE_EQUIPE=$(printf '%s' "$autorite" | sed -n 's/.*(\([A-Z0-9]*\))$/\1/p')
+          for m in "$MASQUE_NOM" "$MASQUE_EQUIPE"; do if [ "${#m}" -gt 2 ]; then echo "::add-mask::$m"; fi; done
+          masquer() { MASQUE_NOM="$MASQUE_NOM" MASQUE_EQUIPE="$MASQUE_EQUIPE" perl "$GITHUB_WORKSPACE/jeu/outils/fabrication/masquer.pl"; }
+
+          # Indices, sans aucun nom : l'exigence de chaque signature cite-t-elle le nom du certificat ; ce nom a-t-il des
+          # lettres hors ASCII ; est-il écrit pareil, octet pour octet, dans l'exigence et dans le certificat (cas publiés :
+          # composé dans le certificat, décomposé dans l'exigence, refus 90035).
+          cat > "$RUNNER_TEMP/cles/exigence.py" <<'PY'
+          import re, sys, unicodedata
+
+          nom, chemin_exigence, chemin_certificat = sys.argv[1:4]
+          exigence = open(chemin_exigence, "rb").read()
+          try:
+              der = open(chemin_certificat, "rb").read()
+          except OSError:
+              der = b""
+          cn = None
+          i = der.rfind(b"\x06\x03\x55\x04\x03")  # le dernier nom commun du certificat : celui du sujet, après l'émetteur
+          if i >= 0 and len(der) > i + 7:
+              etiquette, longueur, debut = der[i + 5], der[i + 6], i + 7
+              if longueur & 0x80:
+                  n = longueur & 0x7F
+                  longueur, debut = int.from_bytes(der[debut:debut + n], "big"), debut + n
+              brut = der[debut:debut + longueur]
+              cn = brut.decode("utf-16-be" if etiquette == 0x1E else "utf-8", errors="replace").encode("utf-8")
+          m = re.search(rb'certificate leaf\[subject\.CN\] = "((?:[^"\\]|\\.)*)"', exigence)
+          oui = lambda v: "oui" if v else "non"
+          ecrite = re.search(rb"^designated =>", exigence, re.M) is not None
+          print(f"à voir : exigence de {nom} : écrite dans la signature : {oui(ecrite)} ; cite le nom du certificat : {oui(m)}")
+          if cn is not None:
+              hors_ascii = any(o > 0x7F for o in cn)
+              print(f"à voir : nom du certificat ({nom}) : lettres hors ASCII : {oui(hors_ascii)}")
+              if m:
+                  pareil = m.group(1) == cn
+                  ligne = f"à voir : {nom} : nom écrit pareil dans l'exigence et dans le certificat : {oui(pareil)}"
+                  if not pareil:
+                      a, b = cn.decode("utf-8", "replace"), m.group(1).decode("utf-8", "replace")
+                      if unicodedata.normalize("NFC", a) == unicodedata.normalize("NFC", b):
+                          forme = lambda s: "composée" if unicodedata.is_normalized("NFC", s) else "décomposée"
+                          ligne += f" (même texte ; forme {forme(a)} dans le certificat, {forme(b)} dans l'exigence)"
+                  print(ligne)
+          PY
+          for f in "$app1" "$app1/PlugIns/Reception.appex" "$app1"/Frameworks/*.framework; do
+            [ -e "$f" ] || continue
+            rm -f "$RUNNER_TEMP/cles/feuille-"*
+            codesign -d -r- "$f" > "$RUNNER_TEMP/cles/exigence.txt" 2>/dev/null || true
+            codesign -d --extract-certificates="$RUNNER_TEMP/cles/feuille-" "$f" > /dev/null 2>&1 || true
+            python3 -I "$RUNNER_TEMP/cles/exigence.py" "$(basename "$f")" "$RUNNER_TEMP/cles/exigence.txt" "$RUNNER_TEMP/cles/feuille-0" || echo "à voir : indices de l'exigence de $(basename "$f") illisibles"
+          done
+
+          mkdir -p "$RUNNER_TEMP/cles/private_keys"
+          cp "$RUNNER_TEMP/cles/cle-asc.p8" "$RUNNER_TEMP/cles/private_keys/AuthKey_$ASC_CLE_ID.p8"
+          altool_cle() { ( cd "$RUNNER_TEMP/cles" && API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/cles/private_keys" xcrun altool "$@" --apiKey "$ASC_CLE_ID" --apiIssuer "$ASC_EMETTEUR_ID" ); }
+          # Ce que dit altool (journal, code de sortie, mots de réussite) : reussi, signature (refus « Invalid
+          # Signature », 90035), muet (ni erreur ni réussite) ou echec. Le code de sortie seul ne suffit pas.
+          juger() {
+            local erreurs
+            erreurs=$(grep -E '\*\*\* Error|ERROR ITMS|ERROR:|Error Domain=|error:' "$1" | grep -viE 'no errors' || true)
+            if [ "$2" -ne 0 ] || [ -n "$erreurs" ]; then
+              if grep -qE '90035|Invalid Signature' "$1"; then echo signature; else echo echec; fi
+            elif grep -qiE "$3" "$1"; then echo reussi
+            else echo muet
+            fi
+          }
+          # Si cet altool ne sait plus valider (option inconnue ou retirée), la validation est « indisponible » : l'envoi jugera.
+          valider() {
+            local code v
+            set +e; altool_cle --validate-app -f "$1" -t ios > "$2" 2>&1; code=$?; set -e
+            v=$(juger "$2" "$code" 'No errors validating|VALIDATION SUCCEEDED')
+            if [ "$v" = "echec" ] && grep -qiE 'unrecognized option|unknown option|invalid option|no longer supported|is not supported' "$2"; then v=indisponible; fi
+            echo "$v"
+          }
+          deposer() { local code; set +e; altool_cle --upload-app -f "$1" -t ios > "$2" 2>&1; code=$?; set -e; juger "$2" "$code" 'No errors uploading|UPLOAD SUCCEEDED'; }
+          # La même application, chaque binaire signé de nouveau (du plus profond au plus haut) avec le même certificat,
+          # les mêmes droits et le même identifiant, mais une exigence qui ne cite que l'identifiant et l'équipe.
+          sans_nom="$RUNNER_TEMP/sans-nom.ipa"
+          resigner() {
+            local r="$RUNNER_TEMP/sans-nom" a f ecart=0
+            rm -rf "$r" "$sans_nom" && mkdir -p "$r" && unzip -q "$ipa1" -d "$r" || return 1
+            a="$r/Payload/App.app"
+            signer_sans_nom() {
+              local id droits
+              droits="$RUNNER_TEMP/cles/droits-$(basename "$1").plist"
+              id=$(codesign -dv "$1" 2>&1 | sed -n 's/^Identifier=//p')
+              [ -n "$id" ] || return 1
+              codesign -d --entitlements - --xml "$1" > "$droits" 2>/dev/null || true
+              if [ -s "$droits" ]; then
+                codesign --force --sign "$IDENTITE_EMPREINTE" --keychain "$TROUSSEAU" --identifier "$id" --entitlements "$droits" --generate-entitlement-der \
+                  -r="designated => anchor apple generic and identifier \"$id\" and certificate leaf[subject.OU] = \"$APPLE_ID_EQUIPE\"" "$1" > /dev/null 2>&1 || return 1
+              else
+                codesign --force --sign "$IDENTITE_EMPREINTE" --keychain "$TROUSSEAU" --identifier "$id" \
+                  -r="designated => anchor apple generic and identifier \"$id\" and certificate leaf[subject.OU] = \"$APPLE_ID_EQUIPE\"" "$1" > /dev/null 2>&1 || return 1
+              fi
+              # Contrôles : l'exigence ne cite que l'équipe ; les droits n'ont pas changé ; la signature tient.
+              codesign -d -r- "$1" 2>/dev/null | grep -q 'leaf\[subject\.OU\]' || return 1
+              if codesign -d -r- "$1" 2>/dev/null | grep -q 'subject\.CN'; then return 1; fi
+              if [ -s "$droits" ]; then
+                codesign -d --entitlements - --xml "$1" 2>/dev/null | python3 -I -c 'import plistlib, sys; sys.exit(0 if plistlib.load(open(sys.argv[1], "rb")) == plistlib.loads(sys.stdin.buffer.read()) else 1)' "$droits" || return 1
+              fi
+              codesign --verify --strict "$1" > /dev/null 2>&1 || return 1
+            }
+            for f in "$a"/PlugIns/*.appex/Frameworks/*.framework "$a"/Frameworks/*.framework "$a"/Frameworks/*.dylib "$a"/PlugIns/*.appex "$a"; do
+              [ -e "$f" ] || continue
+              signer_sans_nom "$f" || { echo "échoué : nouvelle signature de $(basename "$f")"; ecart=1; break; }
+            done
+            [ "$ecart" -eq 0 ] || return 1
+            codesign --verify --deep --strict "$a" > /dev/null 2>&1 || { echo "échoué : contrôle strict après la nouvelle signature"; return 1; }
+            ( cd "$r" && zip -qry "$sans_nom" . ) || return 1
+          }
+
+          verdict=$(valider "$ipa1" "$RUNNER_TEMP/validation-1.log")
+          candidat="$ipa1"
+          case "$verdict" in
+            reussi) echo "réussi : Apple valide l'application signée avec le certificat du jour (rien n'est déposé)" ;;
+            muet) echo "à voir : la validation n'a dit ni erreur ni réussite ; elle est tenue pour passée" ;;
+            indisponible) echo "à voir : cet altool ne sait pas valider ; l'envoi jugera (deux tentatives au plus)" ;;
+            signature)
+              echo "à voir : Apple refuse la signature à la validation ; ce qu'altool a écrit, masqué :"
+              masquer < "$RUNNER_TEMP/validation-1.log" | tail -40 || true
+              resigner || { echo "échoué : nouvelle signature, avec l'exigence sans le nom ; rien n'est déposé"; exit 1; }
+              echo "réussi : application signée de nouveau, avec une exigence qui ne cite que l'identifiant et l'équipe"
+              candidat="$sans_nom"
+              verdict=$(valider "$candidat" "$RUNNER_TEMP/validation-2.log")
+              case "$verdict" in
+                reussi|muet) echo "réussi : Apple valide l'application à l'exigence sans le nom (rien n'est déposé)" ;;
+                indisponible) echo "à voir : cet altool ne sait pas valider ; l'envoi jugera" ;;
+                *)
+                  echo "à voir : ce qu'altool a écrit, masqué :"; masquer < "$RUNNER_TEMP/validation-2.log" | tail -60 || true
+                  echo "échoué : Apple refuse aussi l'exigence sans le nom ; rien n'est déposé"
+                  exit 1 ;;
+              esac ;;
+            *)
+              echo "à voir : ce qu'altool a écrit, masqué :"; masquer < "$RUNNER_TEMP/validation-1.log" | tail -60 || true
+              echo "échoué : validation par Apple ; rien n'est déposé"
+              exit 1 ;;
+          esac
+          if [ "$ENVOYER" != "true" ]; then echo "réussi : validation par Apple ; rien n'est déposé (« envoyer » décoché)"; exit 0; fi
+          if [ "$REGLE_DES_HEURES" != "suspendue" ]; then
+            heure=$(TZ=Europe/Paris date +%H)
+            jour=$(TZ=Europe/Paris date +%u)
+            if [ "$jour" = "7" ] || [ "$((10#$heure))" -ge 15 ]; then
+              echo "refusé : il est 15h passées à Paris, ou dimanche ; rien n'est déposé (D-043). Lancer une nouvelle exécution demain matin."
+              exit 1
+            fi
+          fi
+          # Deux tentatives au plus. La seconde seulement si Apple refuse à l'envoi la signature qu'il venait de valider.
+          # Le certificat du jour est gardé dès que l'envoi commence (une exécution coupée pendant l'envoi ne le révoque
+          # pas) ; il n'est révoqué à la fin que si Apple a refusé l'envoi.
+          garder="$RUNNER_TEMP/garder-certificat"
+          touch "$garder"
+          journal="$RUNNER_TEMP/envoi.log"
+          verdict=$(deposer "$candidat" "$journal")
+          if [ "$verdict" = "signature" ] && [ "$candidat" = "$ipa1" ]; then
+            echo "à voir : Apple refuse la signature à l'envoi, après l'avoir validée ; ce qu'altool a écrit, masqué :"
+            masquer < "$journal" | tail -40 || true
+            resigner || { rm -f "$garder"; echo "échoué : nouvelle signature, avec l'exigence sans le nom ; rien n'est déposé"; exit 1; }
+            echo "à voir : second essai, avec l'exigence sans le nom"
+            candidat="$sans_nom"; journal="$RUNNER_TEMP/envoi-2.log"
+            verdict=$(deposer "$candidat" "$journal")
+          fi
+          case "$verdict" in
+            reussi)
+              echo "réussi : fabrication $NUMERO envoyée à App Store Connect ($([ "$candidat" = "$ipa1" ] && echo "signature de l'export" || echo "exigence sans le nom")) ; Apple la traite (souvent 10 à 30 minutes) avant de la proposer dans TestFlight." ;;
+            muet)
+              echo "à voir : altool n'a dit ni erreur ni réussite pour la fabrication $NUMERO ; regarder dans App Store Connect › TestFlight si elle arrive (30 minutes) avant toute nouvelle exécution." ;;
+            *)
+              rm -f "$garder"
+              echo "à voir : ce qu'altool a écrit, masqué :"; masquer < "$journal" | tail -80 || true
+              echo "échoué : envoi de la fabrication $NUMERO ; rien n'est déposé"
+              exit 1 ;;
+          esac
       - name: Envoi à App Store Connect
-        if: ${{ inputs.envoyer }}
+        if: ${{ inputs.envoyer && inputs.signature_export == 'nuage' }}
         env:
           ASC_CLE_ID: ${{ secrets.ASC_CLE_ID }}
           ASC_EMETTEUR_ID: ${{ secrets.ASC_EMETTEUR_ID }}
@@ -504,6 +868,23 @@ jobs:
           echo "réussi : fabrication $NUMERO envoyée à App Store Connect ; Apple la traite (souvent 10 à 30 minutes) avant de la proposer dans TestFlight."
       - name: Effacer la clé et les fichiers de signature
         if: ${{ always() }}
+        env:
+          ASC_CLE_ID: ${{ secrets.ASC_CLE_ID }}
+          ASC_EMETTEUR_ID: ${{ secrets.ASC_EMETTEUR_ID }}
         run: |
-          rm -rf "$RUNNER_TEMP/cles" "$RUNNER_TEMP/ipa" "$RUNNER_TEMP/export" "$RUNNER_TEMP/envoi" "$RUNNER_TEMP/droits-lus.plist" "$RUNNER_TEMP/envoi.log" "$RUNNER_TEMP/altool.log"
+          # Le certificat du jour : révoqué, et ses profils retirés, si rien n'est parti chez Apple avec eux ; gardés sinon.
+          d="$RUNNER_TEMP/cles/du-jour"
+          if [ -f "$d/etat.json" ]; then
+            if [ -f "$RUNNER_TEMP/garder-certificat" ]; then
+              echo "à voir : le certificat du jour et ses deux profils restent dans le compte, car l'envoi de la fabrication $NUMERO a commencé avec eux (l'aide d'Apple : les révoquer pourrait rendre la fabrication invalide)."
+            else
+              ASC_CLE_P8_CHEMIN="$RUNNER_TEMP/cles/cle-asc.p8" node outils/fabrication/certificat-du-jour.ts retirer "$d" 2>&1 | perl "$GITHUB_WORKSPACE/jeu/outils/fabrication/masquer.pl" || true
+            fi
+          fi
+          if [ -e "$d/signature.keychain-db" ]; then security delete-keychain "$d/signature.keychain-db" > /dev/null 2>&1 || true; fi
+          if [ -f "$d/profils-installes.txt" ]; then
+            while IFS= read -r f; do [ -n "$f" ] && rm -f "$f"; done < "$d/profils-installes.txt"
+          fi
+          rm -rf "$RUNNER_TEMP/cles" "$RUNNER_TEMP/ipa" "$RUNNER_TEMP/export" "$RUNNER_TEMP/envoi" "$RUNNER_TEMP/droits-lus.plist" "$RUNNER_TEMP/envoi.log" "$RUNNER_TEMP/altool.log" \
+            "$RUNNER_TEMP/sans-nom" "$RUNNER_TEMP/sans-nom.ipa" "$RUNNER_TEMP/validation-1.log" "$RUNNER_TEMP/validation-2.log" "$RUNNER_TEMP/envoi-2.log" "$RUNNER_TEMP/garder-certificat"
           echo "réussi : clé effacée de la machine"
