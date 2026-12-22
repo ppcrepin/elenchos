@@ -1,0 +1,117 @@
+{
+ "textes": {
+  "615D32": {
+   "tension": "T",
+   "favorable": 0
+  },
+  "8B56A9": {
+   "tension": "EP",
+   "favorable": 1
+  },
+  "0B54A4": {
+   "tension": "S",
+   "favorable": 1
+  },
+  "32E2EC": {
+   "tension": "P",
+   "favorable": 1
+  },
+  "964B16": {
+   "tension": "SO",
+   "favorable": 0
+  },
+  "99E918": {
+   "tension": "SO",
+   "favorable": 0
+  },
+  "73296F": {
+   "tension": "EM",
+   "favorable": 0
+  },
+  "1287CE": {
+   "tension": "SR",
+   "favorable": 0
+  },
+  "A40455": {
+   "tension": "SO",
+   "favorable": 0
+  },
+  "157998": {
+   "tension": "SO",
+   "favorable": 0
+  },
+  "0833DB": {
+   "tension": "EM",
+   "favorable": 1
+  },
+  "BD4CF4": {
+   "tension": "EP",
+   "favorable": 1
+  },
+  "AC25CC": {
+   "tension": "SR",
+   "favorable": 0
+  },
+  "4E5D50": {
+   "tension": "S",
+   "favorable": 1
+  },
+  "74C7EF": {
+   "tension": "S",
+   "favorable": 1
+  },
+  "62EAD7": {
+   "tension": "EP",
+   "favorable": 0
+  },
+  "82DF72": {
+   "tension": "P",
+   "favorable": 0
+  },
+  "66E630": {
+   "tension": "L",
+   "favorable": 1
+  },
+  "4A1FEC": {
+   "tension": "S",
+   "favorable": 0
+  },
+  "A6D250": {
+   "tension": "S",
+   "favorable": 0
+  },
+  "67E5D6": {
+   "tension": "EP",
+   "favorable": 1
+  },
+  "DA024D": {
+   "tension": "EP",
+   "favorable": 0
+  },
+  "6EAB7D": {
+   "tension": "P",
+   "favorable": 1
+  },
+  "8ACCC7": {
+   "tension": "EM",
+   "favorable": 0
+  },
+  "E6D33D": {
+   "tension": "S",
+   "favorable": 0
+  },
+  "671582": {
+   "tension": "SO",
+   "favorable": 0
+  },
+  "0D5452": {
+   "tension": "SR",
+   "favorable": 0
+  },
+  "13BC3A": {
+   "tension": "SO",
+   "favorable": 1
+  }
+ },
+ "raisons": {}
+}

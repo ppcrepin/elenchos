@@ -1,0 +1,3 @@
+140 éléments comparés ; 114 écarts
+- texte T08 : tension S au lieu de T
+- texte T30 : tension S au lieu de T
