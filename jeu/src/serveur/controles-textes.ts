@@ -39,6 +39,11 @@
 // contrôle C1). Au plafond par commission (C25), ces résolutions forment ensemble un groupe à part, sous le même
 // plafond de six.
 //
+// Décision du porteur (D-074, point 3, 21 décembre 2026), écrite dans FORMAT.md, partie 7 (C25) : un septième texte
+// par commission dans une fenêtre de 28 textes du jour, seulement si le plafond de six bloque une des quatre grandes
+// tensions (`GRANDES_TENSIONS`). Le septième texte porte une grande tension et Contenu le désigne par une
+// confirmation ; jamais de huitième ; pas d'exception pour les résolutions sans commission.
+//
 // Arbitrage de l'équipe (20 décembre 2026, relevé par Contenu), écrit dans FORMAT.md, partie 7 (C9) : un amendement
 // adopté qui fait tomber le texte entier le jour même (la suppression d'un article unique, par exemple) porte la suite
 // `texte_tombe`, comme un article rejeté ; la ligne du vote doit dire vrai. Avec `texte_tombe`, l'étape est `aucune`.
@@ -81,7 +86,7 @@ export const MOTIFS = [
   // C19 à C29
   'tensions d’entrée', 'aucun rejet à l’entrée', 'mélange du vote', 'forme qui annonce le vote', 'égalité des groupes',
   'équilibre des sens', 'répartition des tensions', 'même tension deux jours', 'plafond par commission',
-  'vote après le premier jour', 'vote trop ancien', 'réserve en défaut', 'entrée servie aussi le jour',
+  'septième texte de la commission', 'vote après le premier jour', 'vote trop ancien', 'réserve en défaut', 'entrée servie aussi le jour',
   // Notes
   'jours couverts', 'lot de lancement', 'échanges hors bornes', 'groupes pris dans le fichier', 'autre législature',
   'confirmation sans objet', 'confirmations illisibles', 'copie de l’open data illisible',
@@ -271,10 +276,18 @@ class Collecteur {
   constructor(confirmations: ReadonlySet<string>) {
     this.confirmations = confirmations;
   }
+  /** La clé de confirmation d'un constat « à confirmer » (FORMAT.md, partie 7). */
+  static cle(controle: Controle, texte: string | null, ou: string | null, empreinte8?: string): string {
+    return [controle, texte ?? 'lot', empreinte8 ?? '-', ou ?? '-'].join(':');
+  }
+  /** Vrai si Contenu a confirmé ce constat, sans l'ajouter (C25, le septième texte d'une commission). */
+  confirme(controle: Controle, texte: string | null, ou: string | null, empreinte8?: string): boolean {
+    return this.confirmations.has(Collecteur.cle(controle, texte, ou, empreinte8));
+  }
   ajouter(controle: Controle, sorte: Sorte, texte: string | null, ou: string | null, motif: Motif, empreinte8?: string): void {
     let cle: string | null = null;
     if (sorte === 'a_confirmer') {
-      cle = [controle, texte ?? 'lot', empreinte8 ?? '-', ou ?? '-'].join(':');
+      cle = Collecteur.cle(controle, texte, ou, empreinte8);
       this.cles.add(cle);
     }
     this.constats.push({ controle, sorte, texte, ou, motif, cle, confirme: cle !== null && this.confirmations.has(cle) });
@@ -285,6 +298,13 @@ class Collecteur {
 
 const ROLES = ['entree', 'jour', 'reserve'] as const;
 const CODES_TENSION = Object.keys(TENSIONS) as CodeTension[];
+
+/** Les quatre grandes tensions du lot (D-074, point 5, arbitrage de l'équipe à ratifier ; `couvrir-les-textes.md`,
+ *  partie 3, B1 : celles où le stock est le plus riche, sans valeur rare ; la cible de Game design,
+ *  outils/simuler-portrait.ts, lot « b1 »). Elles ne servent qu'à l'exception de C25 (D-074, point 3). La liste est
+ *  écrite ici et dans les outils de Contenu, pas dans FORMAT.md : le porteur joue (relecture du Vérificateur de
+ *  `couvrir-les-textes.md`, point 11). Le même ensemble est dans `construire.py` (`GRANDES_TENSIONS`). */
+export const GRANDES_TENSIONS: ReadonlySet<CodeTension> = new Set<CodeTension>(['S', 'SR', 'SO', 'EP']);
 
 /** C9 : les étapes permises pour chaque objet et chaque issue (docs/essai/simulation.md §7.9, simulation-2.md §7.10). */
 const ETAPES_PERMISES: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
@@ -825,16 +845,43 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
 
   // C25 : six textes au plus par commission sur 28 textes du jour glissants, les textes d'entrée comptés avec la première.
   // Les résolutions sans commission (`commission` à null) forment un groupe à part, sous le même plafond.
+  // D-074, point 3 (décision du porteur, 21 décembre 2026) : « un septième texte par commission sur une fenêtre de
+  // 28 jours, seulement si le plafond de six bloque une des quatre grandes tensions ». Une fenêtre à sept passe si l'un
+  // des sept textes de la commission porte une grande tension et que Contenu l'a désigné comme septième (une clé
+  // « septième texte de la commission ») : c'est lui que le plafond écartait, faute d'un autre texte pour sa case. Une
+  // fenêtre à huit ne passe jamais, ni une fenêtre à sept sans aucun texte d'une grande tension. Les résolutions sans
+  // commission n'ont pas d'exception : D-074 dit « par commission ».
+  const identDe = (com: string | null) => (com === null ? 'resolutions' : (lot.commissions.find((x) => x.libelle === com)?.identifiant ?? '?'));
+  const e8 = (t: TexteDuLot) => (empreintes.get(t.id) ?? '').slice(0, 8);
   const fautesCommission = new Set<string | null>();
+  const aSept = new Map<string, TexteDuLot[][]>(); // commission → les textes de chaque fenêtre où elle compte sept
   for (const [i, f] of fenetres(jour, REGLES.melangeFenetre).entries()) {
     const fenetre = i === 0 ? [...entree, ...f] : f;
-    const parCommission = new Map<string | null, number>();
-    for (const t of fenetre) parCommission.set(t.commission, (parCommission.get(t.commission) ?? 0) + 1);
-    for (const [com, k] of parCommission) {
-      if (k <= 6 || fautesCommission.has(com)) continue;
+    const parCommission = new Map<string | null, TexteDuLot[]>();
+    for (const t of fenetre) parCommission.set(t.commission, [...(parCommission.get(t.commission) ?? []), t]);
+    for (const [com, ts] of parCommission) {
+      if (ts.length <= 6) continue;
+      if (ts.length === 7 && com !== null && ts.some((t) => GRANDES_TENSIONS.has(t.tension))) {
+        aSept.set(com, [...(aSept.get(com) ?? []), ts]);
+        continue;
+      }
+      if (fautesCommission.has(com)) continue;
       fautesCommission.add(com);
-      const ident = com === null ? 'resolutions' : (lot.commissions.find((x) => x.libelle === com)?.identifiant ?? '?');
-      c.ajouter('C25', 'bloquant', null, `${ident}:fenetre:${i + 1}`, 'plafond par commission');
+      c.ajouter('C25', 'bloquant', null, `${identDe(com)}:fenetre:${i + 1}`, 'plafond par commission');
+    }
+  }
+  // Chaque fenêtre à sept demande un septième texte désigné, sur une grande tension. Sans désignation, chaque texte
+  // possible de la fenêtre est proposé, avec sa clé ; Contenu en confirme un seul, et les autres disparaissent.
+  for (const [com, fs] of aSept) {
+    const ou = `${identDe(com)}:septieme`;
+    const retenus = new Set<string>();
+    for (const ts of fs) {
+      const possibles = ts.filter((t) => GRANDES_TENSIONS.has(t.tension));
+      const designes = possibles.filter((t) => c.confirme('C25', t.id, ou, e8(t)));
+      for (const t of designes.length > 0 ? designes : possibles) retenus.add(t.id);
+    }
+    for (const t of [...entree, ...jour]) {
+      if (retenus.has(t.id)) c.ajouter('C25', 'a_confirmer', t.id, ou, 'septième texte de la commission', e8(t));
     }
   }
 

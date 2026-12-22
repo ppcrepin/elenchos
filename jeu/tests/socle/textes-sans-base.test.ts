@@ -377,7 +377,21 @@ describe('C. le lot (C19 à C29)', () => {
   });
 
   test('C25 : six textes au plus par commission sur 28 textes du jour, les textes d’entrée comptés avec la première fenêtre', () => {
-    refuse(muter(lot, (l) => { for (const r of [2, 3]) { jour(l, r).commission = l.commissions[0].libelle; if (jour(l, r).auteur.type === 'commission') jour(l, r).auteur.libelle = l.commissions[0].libelle; } }), 'C25');
+    // La commission numéro 1 compte cinq textes dans la première fenêtre (un d'entrée, quatre du jour).
+    const id1 = lot.commissions[0]!.identifiant;
+    const versUn = (rangs: readonly number[]) => muter(lot, (l) => {
+      for (const r of rangs) { jour(l, r).commission = l.commissions[0].libelle; if (jour(l, r).auteur.type === 'commission') jour(l, r).auteur.libelle = l.commissions[0].libelle; }
+    });
+    // Huit : bloquant, quoi que Contenu confirme (D-074, point 3 : jamais de huitième texte).
+    const huit = refuse(versUn([2, 3, 4]), 'C25');
+    assert.ok(huit.constats.some((x) => x.controle === 'C25' && x.sorte === 'bloquant' && x.ou === `${id1}:fenetre:1`));
+    // Sept, grâce au texte d'entrée (la deuxième fenêtre n'en compte que six) : le plafond joue, et seul un septième
+    // texte désigné, sur une grande tension, peut passer (le bloc « C25, le septième texte » plus bas).
+    const sept = controlerLot(versUn([2, 3]), { premierJour: P });
+    assert.equal(sept.ok, false);
+    const c25 = sept.constats.filter((x) => x.controle === 'C25');
+    assert.ok(c25.length > 0 && c25.every((x) => x.sorte === 'a_confirmer' && !x.confirme && x.ou === `${id1}:septieme`));
+    assert.ok(c25.some((x) => x.texte === 'T01'), 'le texte d’entrée compte avec la première fenêtre');
   });
 
   test('C25 : les résolutions sans commission forment un groupe à part, sous le même plafond de six', () => {
@@ -396,19 +410,105 @@ describe('C. le lot (C19 à C29)', () => {
     const six = controlerLot(muter(lot, (l) => sixResolutions(l, [3, 4, 5, 6, 7, 10])), { premierJour: P });
     assert.equal(six.ok, true, six.constats.map(ligneDuConstat).join(' / '));
     // Une septième résolution sans commission dans la même fenêtre : le groupe des résolutions dépasse le plafond,
-    // et lui seul.
+    // et lui seul. Bloquant, bien que plusieurs de ces résolutions portent une grande tension : le septième texte de
+    // D-074 (point 3) est « par commission », et ces résolutions n'en ont pas.
     const sept = refuse(muter(lot, (l) => sixResolutions(l, [3, 4, 5, 6, 7, 10, 11])), 'C25');
     assert.deepEqual(sept.constats.filter((x) => x.controle === 'C25').map((x) => x.ou), ['resolutions:fenetre:1']);
-    // Une résolution qui a sa commission compte avec elle : la commission numéro 1 passe à sept.
-    const avecCommission = refuse(muter(lot, (l) => {
+    // Une résolution qui a sa commission compte avec elle : la commission numéro 1 passe à sept (à confirmer, D-074).
+    const avecCommission = controlerLot(muter(lot, (l) => {
       jour(l, 2).commission = l.commissions[0].libelle;
       const t = jour(l, 3);
       t.vote.objet = 'resolution';
       t.vote.etape = 'aucune';
       t.commission = l.commissions[0].libelle;
       if (t.auteur.type === 'commission') t.auteur.libelle = l.commissions[0].libelle;
-    }), 'C25');
-    assert.deepEqual(avecCommission.constats.filter((x) => x.controle === 'C25').map((x) => x.ou), [`${lot.commissions[0]!.identifiant}:fenetre:1`]);
+    }), { premierJour: P });
+    assert.equal(avecCommission.ok, false);
+    const ous = new Set(avecCommission.constats.filter((x) => x.controle === 'C25').map((x) => x.ou));
+    assert.deepEqual([...ous], [`${lot.commissions[0]!.identifiant}:septieme`]);
+    assert.ok(avecCommission.constats.some((x) => x.controle === 'C25' && x.texte === jour(avecCommission.lot, 3).id));
+  });
+
+  describe('C25, le septième texte de D-074 (point 3) : seulement sur une grande tension, désigné par Contenu, jamais un huitième', () => {
+    // Une huitième commission, inventée, reçoit des textes du jour choisis par leur rang. Rangs et tensions du lot
+    // inventé : 2 EM, 3 SR, 4 P, 5 T, 6 SO, 8 L, 10 EM, 12 P, 13 T (petites tensions sauf 3 et 6). Les rangs 2 à 13
+    // tiennent dans les fenêtres 1 et 2 (rangs 1 à 28, puis 2 à 29) ; la troisième (rangs 3 à 30) perd le rang 2.
+    const HUIT = { libelle: 'commission inventée numéro 8', identifiant: 'PO000108' };
+    const OU = `${HUIT.identifiant}:septieme`;
+    const SIX_PETITS = [2, 4, 5, 8, 10, 12] as const;
+    const versHuit = (rangs: readonly number[]) => muter(lot, (l) => {
+      l.commissions.push({ ...HUIT });
+      for (const r of rangs) {
+        const t = jour(l, r);
+        t.commission = HUIT.libelle;
+        if (t.auteur.type === 'commission') t.auteur.libelle = HUIT.libelle;
+      }
+    });
+    const c25 = (v: Verdict) => v.constats.filter((x) => x.controle === 'C25');
+    const cleDe = (v: Verdict, id: string) => `C25:${id}:${(v.empreintes.get(id) ?? '').slice(0, 8)}:${OU}`;
+    const avec = (cles: readonly string[]): OptionsControle => ({ premierJour: P, confirmations: new Set(cles) });
+
+    test('fenêtre sous le plafond : rien ne change, et une clé du septième texte y est sans objet', () => {
+      const six = versHuit(SIX_PETITS);
+      const v = controlerLot(six, { premierJour: P });
+      assert.equal(v.ok, true, v.constats.map(ligneDuConstat).join(' / '));
+      assert.deepEqual(v.constats.map((x) => `${x.controle}:${x.sorte}`).sort(), ['C22:note', 'C4:note']);
+      // Six textes sur une grande tension passent aussi, sans clé.
+      assert.equal(controlerLot(versHuit([1, 3, 6, 7, 9, 11]), { premierJour: P }).ok, true);
+      // Une clé posée alors que le plafond ne bloque rien : relevée « sans objet », sans effet sur le verdict.
+      const inutile = controlerLot(six, avec([cleDe(v, jour(six, 12).id)]));
+      assert.equal(inutile.ok, true);
+      assert.ok(inutile.constats.some((x) => x.controle === 'C25' && x.sorte === 'note' && x.motif === 'confirmation sans objet'));
+    });
+
+    test('septième texte sur une grande tension : à confirmer, puis accepté avec la clé qui le désigne', () => {
+      const sept = versHuit([...SIX_PETITS, 3]);
+      const t3 = jour(sept, 3).id;
+      const v = controlerLot(sept, { premierJour: P });
+      assert.equal(v.ok, false, 'sans désignation, le plafond bloque');
+      assert.ok(!v.constats.some((x) => x.sorte === 'bloquant'), v.constats.map(ligneDuConstat).join(' / '));
+      // Un seul texte possible : le rang 3, seul de la fenêtre sur une grande tension.
+      assert.deepEqual(c25(v).map((x) => [x.texte, x.ou, x.sorte, x.motif, x.cle]), [[t3, OU, 'a_confirmer', 'septième texte de la commission', cleDe(v, t3)]]);
+      const accepte = controlerLot(sept, avec([cleDe(v, t3)]));
+      assert.equal(accepte.ok, true, accepte.constats.map(ligneDuConstat).join(' / '));
+      assert.ok(c25(accepte).every((x) => x.confirme && !estBloquant(x)));
+      // Un texte modifié perd sa désignation (son empreinte change).
+      const change = muter(sept, (l) => { jour(l, 3).lignes[1] = 'Elle ne décrit toujours aucun vrai texte.'; });
+      assert.equal(controlerLot(change, avec([cleDe(v, t3)])).ok, false);
+    });
+
+    test('septième texte sur une autre tension : refusé, qu’une grande tension soit dans la fenêtre ou non', () => {
+      // Les mêmes sept textes, mais Contenu désigne le rang 12 (une petite tension) : la clé est sans objet, et le
+      // texte du rang 3 reste à désigner.
+      const sept = versHuit([...SIX_PETITS, 3]);
+      const v0 = controlerLot(sept, { premierJour: P });
+      const v = controlerLot(sept, avec([cleDe(v0, jour(sept, 12).id)]));
+      assert.equal(v.ok, false);
+      assert.ok(v.constats.some((x) => x.controle === 'C25' && x.sorte === 'note' && x.motif === 'confirmation sans objet'));
+      assert.ok(c25(v).some((x) => x.texte === jour(sept, 3).id && x.sorte === 'a_confirmer' && !x.confirme));
+      // Sept textes, tous sur une petite tension (le rang 13 en septième) : bloquant, aucune clé n'est proposée.
+      const petits = refuse(versHuit([...SIX_PETITS, 13]), 'C25');
+      assert.deepEqual(c25(petits).map((x) => [x.ou, x.sorte, x.motif]), [[`${HUIT.identifiant}:fenetre:1`, 'bloquant', 'plafond par commission']]);
+    });
+
+    test('huitième texte : refusé, même avec tous les textes possibles désignés', () => {
+      const huit = versHuit([...SIX_PETITS, 3, 6]);
+      const v0 = controlerLot(huit, { premierJour: P });
+      const v = refuse(huit, 'C25', avec([cleDe(v0, jour(huit, 3).id), cleDe(v0, jour(huit, 6).id)]));
+      assert.ok(c25(v).some((x) => x.sorte === 'bloquant' && x.ou === `${HUIT.identifiant}:fenetre:1` && x.motif === 'plafond par commission'));
+    });
+
+    test('un septième texte par fenêtre : deux fenêtres à sept, éloignées, demandent chacune le leur', () => {
+      // Une seconde grappe aux rangs 36, 37, 40, 42, 44, 45 (petites tensions) et 43 (SR), dans les fenêtres 18 à 36.
+      const deux = versHuit([...SIX_PETITS, 3, 36, 37, 40, 42, 43, 44, 45]);
+      const [a, b] = [jour(deux, 3).id, jour(deux, 43).id];
+      const v0 = controlerLot(deux, { premierJour: P });
+      assert.deepEqual(c25(v0).map((x) => x.texte), [a, b]);
+      const unSeul = controlerLot(deux, avec([cleDe(v0, a)]));
+      assert.equal(unSeul.ok, false);
+      assert.deepEqual(c25(unSeul).filter((x) => !x.confirme).map((x) => x.texte), [b]);
+      assert.equal(controlerLot(deux, avec([cleDe(v0, a), cleDe(v0, b)])).ok, true);
+    });
   });
 
   test('C26 : chaque vote avant le premier jour ; sans premier jour, avant le jour de l’import ; C27 : plus de 18 mois, à confirmer', () => {

@@ -16,6 +16,9 @@ import unicodedata
 from collections import Counter
 
 TENSIONS = ['S', 'EM', 'SR', 'P', 'T', 'SO', 'EP', 'L']
+# Les quatre grandes tensions du lot (D-074 point 5 ; couvrir-les-textes.md, B1), comme le serveur
+# (controles-textes.ts, GRANDES_TENSIONS) : elles ne servent qu'au septième texte par commission de C25 (D-074 point 3).
+GRANDES_TENSIONS = {'S', 'SR', 'SO', 'EP'}
 MOTS_VALEURS = ['sécurité', 'liberté', 'égalité', 'mérite', 'solidarité', 'responsabilité', 'précaution', 'innovation',
                 'tradition', 'indépendance', 'souveraineté', 'ouverture', 'état', 'privé', 'marché', 'changement',
                 'local', 'national']
@@ -230,12 +233,36 @@ def controles_lot(cases, pb, quoi):
     for a, b in zip(jours, jours[1:]):
         if a['tension'] == b['tension']:
             pb.append(f"C24 ({quoi}) : même tension jours {a['rang']} et {b['rang']}")
-    # C25 : commission, six au plus par fenêtre de 28 textes du jour, entrée avec la première ; null à part
+    # C25 : commission, six au plus par fenêtre de 28 textes du jour, entrée avec la première ; null à part.
+    # D-074 point 3 (décision du porteur, 21 décembre 2026), comme le serveur : un septième texte par commission dans
+    # une fenêtre, seulement si le plafond de six bloque une des quatre grandes tensions. Sept avec au moins un texte
+    # d'une grande tension : à confirmer (Contenu désigne le septième dans confirmations.json, la clé est donnée par
+    # controle-textes.ts) ; sept sans grande tension, ou huit et plus : bloquant ; aucune exception pour les
+    # résolutions sans commission (D-074 dit « par commission »).
+    septiemes = {}
     for k in range(0, max(1, n - 27)):
         f = jours[k:k + 28] + (entree if k == 0 else [])
-        for com, m in Counter(c['commission'] or '(résolution, sans commission)' for c in f).items():
-            if m > 6:
-                pb.append(f'C25 ({quoi}) : {com} : {m} dans la fenêtre {k + 1}')
+        par = {}
+        for c in f:
+            par.setdefault(c['commission'], []).append(c)
+        for com, cs in par.items():
+            m = len(cs)
+            if m <= 6:
+                continue
+            possibles = [c for c in cs if c['tension'] in GRANDES_TENSIONS]
+            if m == 7 and com is not None and possibles:
+                s = septiemes.setdefault(com, {'fenetres': [], 'possibles': {}})
+                s['fenetres'].append(k + 1)
+                for c in possibles:
+                    s['possibles'][c.get('id') or f"{c['role']} {c['rang']}"] = c['tension']
+                continue
+            pb.append(f"C25 ({quoi}) : {com or '(résolution, sans commission)'} : {m} dans la fenêtre {k + 1}"
+                      + (' (un huitième texte ne passe jamais, D-074 point 3)' if m >= 8 and com is not None else ''))
+    for com, s in septiemes.items():
+        a_confirmer.append(f"C25 ({quoi}) : {com} : 7 dans les fenêtres {', '.join(map(str, s['fenetres']))} ; septième texte "
+                           f"permis seulement sur une grande tension (D-074 point 3), à désigner dans confirmations.json "
+                           f"(clé donnée par controle-textes.ts), et seulement si le plafond bloque cette tension : textes possibles "
+                           + ', '.join(f'{i} ({t})' for i, t in s['possibles'].items()))
     return a_confirmer
 
 
@@ -300,7 +327,7 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
             f.append('ligne fixe de suppression')
         return f
 
-    cases_ecrites = [{'role': t['role'], 'rang': t['rang'], 'tension': t['tension'], 'sens': t['sens'],
+    cases_ecrites = [{'id': t['id'], 'role': t['role'], 'rang': t['rang'], 'tension': t['tension'], 'sens': t['sens'],
                       'issue': t['vote']['issue'], 'procedure': t['vote']['rejetDeProcedure'],
                       'commission': t['commission'], 'formes': forme_de(t)} for t in textes]
     conf += controles_lot(cases_ecrites, pb, 'lot écrit')
