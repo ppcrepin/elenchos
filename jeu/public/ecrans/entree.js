@@ -780,9 +780,18 @@ export const finEntree = {
     return dessinerLeDefi(vue, g);
   },
   async charger(vue, g) {
-    if (memoire.bilan === null && !memoire.occupe) await chargerLeBilan(vue, g);
+    // « suite » sans bilan : la porte web, revenue de chez Google sur l'écran du compte (`reprendreALaSuite`). Dans
+    // l'application, « suite » vient toujours du bilan : il est déjà là.
+    if (memoire.bilan === null && !memoire.occupe && memoire.etape !== 'suite') await chargerLeBilan(vue, g);
   },
 };
+
+/** La porte web : la page revient de chez Google (ecrans/compte.js, `preparerLeRetourDeGoogle`) et a tout oublié ; le
+ *  défi fini reprend sur l'écran du compte, celui d'où la page est partie, sans repasser par le bilan. */
+export function reprendreALaSuite() {
+  oublierLeDefi();
+  memoire.etape = 'suite';
+}
 
 /** La ligne « Défi de {pseudo} à finir › » d'Aujourd'hui (2-3) : le défi d'un joueur inscrit reprend ici, au texte
  *  suivant ou à son bilan. L'écran qui l'appelle dessine ensuite `defiInscrit`. @param {Vue} vue @param {Gestes} g */

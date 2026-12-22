@@ -1,0 +1,555 @@
+// La porte web (D-094 ; docs/etape-6/android-construction.md, C1 à C11), dans Chromium, réglage `porte: 'web'` du
+// harnais : un proche qui joue dans Chrome, sans application, à l'adresse du jeu suivie de /jouer/. Avec un répondeur à
+// la place du serveur, la page servie comme le serveur la servira (harnais.ts, « La porte web »). Ce qui est prouvé ici :
+// - une partie complète, du lien à la révélation, aux deux tailles d'Android (Pixel 7, 360 px) : la page d'invitation
+//   qui mène au jeu (C10), le jeton retiré de l'adresse ; la carte, les trois textes, le bilan ; le compte par Google, la
+//   page entière partie chez Google et revenue (C6), le vérificateur gardé le temps du passage puis effacé ; le texte du
+//   jour ; l'accord de Chrome et l'abonnement (C7) ; le message livré au service worker, affiché, signalé à
+//   `POST /api/recu` (C8) ; le toucher qui ramène l'onglet et ouvre la révélation ; l'icône proposée à sa fin, une fois ;
+//   chaque échange avec `Elenchos-Porte: web` et `Elenchos-Fabrication` (C3) ; à la fin, seul le jeton (et la marque de
+//   l'icône) dans le stockage du navigateur ;
+// - un ordinateur : N2, « se joue sur un téléphone » ; un iPhone : la page qui mène à l'application (C2) ;
+// - « Créer mon cercle » n'est pas offert (C11), ni sur l'accueil, ni après un compte inconnu ; Apple non plus (C5) ;
+// - les retours de Google sans code, ou sans garde ; la mise à jour qui dit « recharge la page » (C3) ;
+// - la fenêtre d'accord de Chrome muette (« Rien ne s'est affiché ? »), refusée (le chemin de Chrome) ;
+// - la déconnexion : le jeton et l'abonnement du navigateur partent (C7) ;
+// - les mots de la porte web, et jamais ceux de l'iPhone (« iPhone », « App Store », « Apple ») sur ces écrans.
+// Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
+// bouton, aucun « % ») ; rien ne part ailleurs que vers l'adresse du jeu (la page de Google est jouée).
+// Le réglage éteint (VOIE_WEB absent : /invitation montre N2 sur Android) est prouvé par pages-web.test.ts, contre le
+// vrai serveur, inchangé ; et l'application iPhone par tous les autres tests, inchangés.
+// `ELENCHOS_CAPTURES=<dossier>` : les captures de la porte web, à 360 px, y sont écrites.
+
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+import { after, describe, test } from 'node:test';
+import type { Page } from 'playwright-core';
+import {
+  MESSAGES_18H, type Aujourdhui, type BilanEntree, type CarteAccord, type EcranCompte, type EtapeEnAttendant, type EtapeRepondre, type Etat,
+  type LienOuvert, type Reglages, type Revelation, type RevelationEntree, type TexteARepondre, type Visage,
+} from '../../src/contrat.ts';
+import {
+  attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, livrerMessage, notificationsAffichees, ouvrirPage,
+  proposerInstallation, toucherLaNotification, verifierEcran, type Demande, type ReglagesWeb, type Taille,
+} from './harnais.ts';
+
+after(fermerLesNavigateurs);
+
+const JETON = 'L'.repeat(43);
+const PROVISOIRE = 'P'.repeat(43);
+const COMPTE = 'C'.repeat(43);
+const CODE = 'g'.repeat(43);
+/** La clé publique d'envoi du serveur (C5) : 65 octets, en base64url (une clé inventée pour l'essai). */
+const CLE_WEB = Buffer.from(Uint8Array.from({ length: 65 }, (_x, i) => (i === 0 ? 4 : i))).toString('base64url');
+const ENVOI = '0f0e0d0c-0b0a-4908-8706-050403020100';
+const THOMAS: Visage = { id: 'm-thomas', pseudo: 'Thomas', rond: 'T' };
+const HUGO: Visage = { id: 'm-hugo', pseudo: 'Hugo', rond: 'H' };
+const FAMILLE = { id: 'c-famille', nom: 'Famille' };
+const VOIES_WEB = { apple: false, google: true, email: false };
+
+const texteDe = (n: number): TexteARepondre => ({
+  id: `T0${n}`, titre: `Bancs de l’essai numéro ${n}`,
+  lignes: ['Une mesure inventée pour l’essai.', 'Elle ne décrit aucun vrai texte.', 'Ses effets seraient évalués au bout de trois ans.'],
+  raisons: [1, 2, 3, 4].map((rang) => ({ rang: rang as 1, texte: `Argument numéro ${rang} du texte ${n}.` })),
+});
+const CARTE: CarteAccord = {
+  version: '1', empreinte: 'e'.repeat(64), titre: 'Avant ta première réponse',
+  paragraphes: ['Tes réponses révèlent tes opinions politiques.', 'Seul ton cercle les voit.', 'Elenchos est publié à titre personnel par Hélène Dupré-Lœuvre.'],
+};
+const OUVERT: LienOuvert = { etat: 'ouvert', mode: 'invite', invitant: THOMAS, dejaInscrit: false, premierTexte: texteDe(1), reprise: null };
+const revelationDe = (rang: 1 | 2 | 3): RevelationEntree => ({
+  rang, pari: { position: 2, verdict: rang === 2 ? 'faux' : 'juste' }, reponseInvitant: { position: 2, raison: { rang: 1, texte: `Argument numéro 1 du texte ${rang}.` } },
+  vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026. Le Sénat devait encore voter.' },
+  auteurTexte: 'Proposé par Alice Exemple, députée, Groupe inventé des Aulnes.',
+  taRaison: 'Ta raison, «\u00a0Argument numéro 2\u00a0», était l’argument de Bruno Fictif, député, Groupe inventé des Bouleaux.',
+});
+const CURSEURS = (['S', 'EM', 'SR'] as const).map((tension) => ({ tension, net: false, centre: 500, largeur: 900 }));
+const BILAN: BilanEntree = { mode: 'invite', curseurs: CURSEURS, barre: { crans: 3, total: 60 }, autre: THOMAS, forme: 'score', trouves: 2, surprises: 1 };
+const TEXTE_DU_JOUR: EtapeRepondre['texte'] = {
+  id: 'T05', titre: 'Caméras intelligentes dans les gares',
+  lignes: ['Les caméras des gares pourraient repérer seules un bagage abandonné.', 'Un agent vérifierait chaque alerte.', 'L’essai durerait deux ans.'],
+  raisons: [1, 2, 3, 4].map((rang) => ({ rang: rang as 1, texte: `La raison numéro ${rang} du jour.` })),
+};
+const aRepondre = (): Aujourdhui => ({
+  jour: 'jeudi', repere: { deviner: 'fait', repondre: 'en_cours', cercles: [] }, bandeau: null, arrivee: null, revoirRevelation: null,
+  etape: { type: 'repondre', rienADeviner: null, texte: TEXTE_DU_JOUR },
+});
+const enAttendant = (o: Partial<EtapeEnAttendant> = {}): Aujourdhui => ({
+  jour: 'jeudi', repere: { deviner: 'fait', repondre: 'fait', cercles: [] }, bandeau: null, arrivee: null, revoirRevelation: null,
+  etape: { type: 'en_attendant', phraseDuJour: 'Aujourd’hui, tu as fait passer la sécurité avant la liberté.', compteARebours: 'revelation', dejaJoue: [], ...o },
+});
+const REVELATION: Revelation = {
+  texte: { id: 'T04', titre: 'Cantine gratuite en primaire' },
+  etapes: [
+    { id: 'a-1', type: 'attribution', cercle: FAMILLE, rang: 1, total: 1, points: { aujourdhui: 1, semaine: 1 },
+      carte: { position: 4, raison: { rang: 1, texte: 'Aucun enfant ne devrait sauter le déjeuner.' }, pari: { visage: HUGO, pourquoi: null }, auteur: HUGO, verdict: 'juste', saRaison: null } },
+    { id: 'vote', type: 'vote', vote: { titre: 'Texte rejeté.', ligne: 'Le 9\u00a0octobre 2024. Le Sénat devait encore voter.' },
+      avis: [{ cercle: FAMILLE, avis: { ligne: 'Ton cercle, lui, l’aurait adopté.', comptes: [0, 1, 0, 3, 1], milieu: [4] } }] },
+  ],
+  reprise: null,
+};
+const REGLAGES: Reglages = {
+  pseudo: 'Hélène', voie: 'google', cercles: [FAMILLE], message: { actif: true }, mesures: { compter: true }, finDuTest: null,
+};
+
+/**
+ * Le serveur joué par le test, porte web : un invité, du lien à la révélation. Il rend ce que C5 à C7 disent (`voies.apple`
+ * faux, `message.cleWeb`, `POST /api/abonnement/web`) ; ce sont des simulations, à remplacer par le vrai serveur à
+ * l'intégration. `depart` : sans session (le lien), ou un compte déjà connecté.
+ */
+function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof enveloppe>; fabricationMinimale?: number; cleWeb?: string | null } = {}) {
+  const recus: Demande[] = [];
+  let session: Etat['session'] = o.depart === 'compte' ? 'compte' : 'aucune';
+  let faits = 0;
+  let aujourdhui = o.depart === 'compte' ? enAttendant() : aRepondre();
+  let revelationAOuvrir = false;
+  const cleWeb = o.cleWeb === undefined ? CLE_WEB : o.cleWeb;
+  const env = <T>(d: T) => enveloppe(d, { fabricationMinimale: o.fabricationMinimale ?? 0 });
+  const etat = () => ({
+    session, accordAJour: true, revelationAOuvrir, annonces: [], defi: null, voies: VOIES_WEB,
+    // C5 : la clé publique d'envoi, que le contrat n'a pas encore (simulée).
+    message: cleWeb === null ? { disponible: false } : { disponible: true, cleWeb },
+    parcours: session === 'aucune' ? { etape: 'dehors' } : session === 'compte' ? { etape: 'jeu' }
+      : faits < 3 ? { etape: 'entree', mode: 'invite', invitant: THOMAS, faits } : { etape: 'entree_finie', mode: 'invite' },
+  });
+  const compte = (): EcranCompte => (session === 'aucune'
+    ? { but: 'connexion', pour: null, invitant: null, pseudo: null, voies: VOIES_WEB, cercleComplet: false }
+    : { but: 'creation', pour: 'invite', invitant: THOMAS, pseudo: 'Hélène', voies: VOIES_WEB, cercleComplet: false });
+  const repondre = (d: Demande) => {
+    recus.push(d);
+    switch (d.route) {
+      case 'GET /api/etat': return env(etat());
+      case 'POST /api/compteur': return env({ note: true });
+      case 'POST /api/lien': return env(OUVERT);
+      case 'GET /api/accord': return env(CARTE);
+      case 'POST /api/accord': session = 'provisoire'; return env({ jeton: PROVISOIRE });
+      case 'GET /api/entree': return env(faits < 3 ? { etat: 'texte', mode: 'invite', invitant: THOMAS, rang: faits + 1, texte: texteDe(faits + 1), reprise: null } : { etat: 'finie' });
+      case 'POST /api/entree/repondre': faits += 1; return env(revelationDe(faits as 1));
+      case 'GET /api/entree/bilan': return env(BILAN);
+      case 'GET /api/compte': return env(compte());
+      case 'POST /api/compte/pseudo': return env({ accepte: true });
+      case 'POST /api/connexion/debut':
+        return env({ voie: 'google', adresse: 'https://accounts.google.com/o/oauth2/v2/auth?client_id=x&scope=openid', schemaRetour: 'elenchos' });
+      case 'POST /api/connexion/echanger': {
+        const r = o.fin ? o.fin() : env({ etat: 'connecte', jeton: COMPTE });
+        if ((r.corps as { donnees: { etat: string } }).donnees.etat === 'connecte') session = 'compte';
+        return r;
+      }
+      case 'GET /api/rejoindre': return erreur('etape_incorrecte', 409);
+      case 'GET /api/aujourdhui': return env(aujourdhui);
+      case 'POST /api/repondre/ouvrir': case 'POST /api/duree-raison': case 'POST /api/geste': return env({ note: true });
+      case 'POST /api/repondre': aujourdhui = enAttendant(); return env({ aujourdhui, enRetard: null });
+      // C7 : la route de l'abonnement du navigateur, que le contrat n'a pas encore (simulée).
+      case 'POST /api/abonnement/web': return env({ abonne: true });
+      case 'POST /api/recu': return { statut: 204, corps: null };
+      case 'GET /api/revelation': return env(REVELATION);
+      case 'POST /api/vu': revelationAOuvrir = false; return env({ note: true });
+      case 'POST /api/revelation/etape': return env({ note: true });
+      case 'GET /api/reglages': return env(REGLAGES);
+      case 'POST /api/deconnexion': session = 'aucune'; return env({ deconnecte: true });
+      default: return erreur('introuvable', 404);
+    }
+  };
+  return {
+    repondre, recus,
+    corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps),
+    ouvrirLaRevelation: () => { revelationAOuvrir = true; },
+  };
+}
+
+const m = (s: string) => s.toLowerCase().replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ');
+const texte = async (page: Page) => m(await page.locator('#application').innerText());
+const contient = (tout: string, mots: string[]) => { for (const x of mots) assert.ok(tout.includes(m(x)), `« ${x} » dans « ${tout} »`); };
+/** Aucun mot de l'application iPhone sur un écran de la porte web. */
+const sansMotsDeLIphone = (tout: string, ecran: string) => {
+  for (const x of ['iphone', 'ipad', 'app store', 'apple', 'android']) assert.ok(!tout.includes(x), `« ${x} » sur ${ecran} : « ${tout} »`);
+};
+
+async function verifie(page: Page, ecran: string): Promise<void> {
+  await attendreEcranCharge(page, ecran);
+  assert.deepEqual(await verifierEcran(page), [], ecran);
+  sansMotsDeLIphone(await texte(page), ecran);
+}
+
+async function attendre(condition: () => Promise<boolean> | boolean, delaiMs = 8000): Promise<void> {
+  const fin = Date.now() + delaiMs;
+  while (!(await condition())) {
+    if (Date.now() > fin) throw new Error('condition jamais remplie');
+    await new Promise((r) => setTimeout(r, 50));
+  }
+}
+
+/** Le stockage du navigateur pour l'adresse du jeu. */
+const stockage = (page: Page) => page.evaluate(`({ local: Object.keys(localStorage).sort(), jeton: localStorage.getItem('elenchos.jeton'),
+  session: Object.keys(sessionStorage) })`) as Promise<{ local: string[]; jeton: string | null; session: string[] }>;
+
+/** Une capture, si `ELENCHOS_CAPTURES` le demande. */
+async function capture(page: Page, taille: Taille, nom: string): Promise<void> {
+  const dossier = process.env.ELENCHOS_CAPTURES;
+  if (dossier && taille === 'android360') await page.screenshot({ path: join(dossier, `porte-web-360-${nom}.png`) });
+}
+
+/** Chaque échange avec l'API porte la porte web et la fabrication de la page, depuis la même adresse (C3, C4). */
+function verifierLesEntetes(recus: Demande[], fabrication = '0'): void {
+  for (const d of recus) {
+    if (d.route === 'POST /api/compteur' || d.route === 'POST /api/recu') continue; // la page d'invitation, le service worker
+    assert.equal(d.entetes?.['elenchos-porte'], 'web', d.route);
+    assert.equal(d.entetes?.['elenchos-fabrication'], fabrication, d.route);
+    assert.equal(d.entetes?.['sec-fetch-site'], 'same-origin', d.route);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+
+describe('une partie complète dans Chrome, du lien à la révélation', () => {
+  for (const taille of ['pixel7', 'android360'] as Taille[]) {
+    test(`${taille} : le lien, le défi, le compte par Google, le texte du jour, le message de 18h, la révélation, l’icône`, async () => {
+      const srv = serveur();
+      const o = await ouvrirPage({ porte: 'web', taille, api: srv.repondre, web: { ouvrir: `/invitation#lien=${JETON}` } });
+      try {
+        const page = o.page;
+        // C10 : la page d'invitation mène au jeu, le jeton après « # », puis retiré de l'adresse ; la visite comptée.
+        await verifie(page, 'entree_texte');
+        assert.equal(page.url(), `${o.adresse}/jouer/`);
+        assert.deepEqual(srv.corpsDe('POST /api/compteur'), [{ sorte: 'android' }]);
+        assert.deepEqual(srv.corpsDe('POST /api/lien'), [{ jeton: JETON }]);
+        assert.ok(o.demandes.every((x) => !x.includes(JETON)), 'le jeton n’est jamais dans une adresse');
+        contient(await texte(page), ['Défi de Thomas · Texte 1 sur 3', 'Bancs de l’essai numéro 1', 'Ton avis ?']);
+        await capture(page, taille, '1-texte');
+
+        // La carte, puis les trois textes et le bilan.
+        await page.getByRole('button', { name: 'Favorable', exact: true }).click();
+        await verifie(page, 'entree_carte');
+        await page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+        for (let n = 1; n <= 3; n++) {
+          await verifie(page, 'entree_texte');
+          if (n > 1) await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+          await page.getByRole('button', { name: 'Suivant' }).click();
+          await verifie(page, 'entree_raison');
+          await page.getByRole('button', { name: `« Argument numéro 2 du texte ${n}. »` }).click();
+          await page.getByRole('button', { name: 'Valider' }).click();
+          await verifie(page, 'entree_pari');
+          await page.getByRole('button', { name: 'Défavorable', exact: true }).click();
+          await page.getByRole('button', { name: 'Voir sa réponse' }).click();
+          await verifie(page, 'entree_revele');
+          await page.getByRole('button', { name: n < 3 ? 'Texte suivant' : 'Continuer' }).click();
+        }
+        await verifie(page, 'entree_bilan');
+        assert.equal((await stockage(page)).jeton, PROVISOIRE, 'la session provisoire, dans le stockage de l’adresse du jeu');
+        await page.getByRole('button', { name: 'Créer mon compte' }).click();
+
+        // 1.8 sur la porte web : Google seul, en bouton principal ; pas d'Apple (C5).
+        await verifie(page, 'compte');
+        let tout = await texte(page);
+        contient(tout, ['Pour que Thomas sache que c’était toi', 'Ton pseudo', 'Continuer avec Google']);
+        assert.equal(await page.locator('.btn1', { hasText: 'Continuer avec Google' }).count(), 1, 'Google, bouton principal');
+        await capture(page, taille, '2-compte');
+        await page.getByLabel('Ton pseudo').fill('Hélène');
+        await page.getByRole('button', { name: 'Continuer avec Google' }).click();
+
+        // C6 : la page part chez Google (jouée), revient à /jouer/connexion#code=…, redémarre, échange le code.
+        await attendreEcran(page, 'repondre');
+        assert.equal(o.google.length, 1);
+        assert.ok(o.google[0]?.startsWith('https://accounts.google.com/o/oauth2/v2/auth?'), o.google[0]);
+        assert.equal(page.url(), `${o.adresse}/jouer/`, 'le code est retiré de l’adresse');
+        const debut = srv.corpsDe('POST /api/connexion/debut')[0] as { voie: string; but: string; defi: string };
+        assert.deepEqual([debut.voie, debut.but], ['google', 'creation']);
+        const echange = srv.corpsDe('POST /api/connexion/echanger') as { code: string; verificateur: string }[];
+        assert.equal(echange.length, 1);
+        assert.equal(echange[0]?.code, CODE);
+        // Le vérificateur gardé le temps du passage est bien celui du défi envoyé (S256).
+        assert.equal(createHash('sha256').update(echange[0]?.verificateur ?? '').digest('base64url'), debut.defi);
+        let s = await stockage(page);
+        assert.deepEqual([s.local, s.jeton, s.session], [['elenchos.jeton'], COMPTE, []], 'seul le jeton du compte reste ; la garde de Google est effacée');
+
+        // Le texte du jour, puis l'attente de 18h et le bloc du message, avec les mots de la porte web.
+        await verifie(page, 'repondre');
+        await page.getByRole('button', { name: 'Favorable', exact: true }).click();
+        await page.getByRole('button', { name: 'Suivant' }).click();
+        await attendreEcran(page, 'raison');
+        await page.getByRole('button', { name: '« La raison numéro 2 du jour. »' }).click();
+        await page.getByRole('button', { name: 'Valider' }).click();
+        await verifie(page, 'en_attendant');
+        tout = await texte(page);
+        contient(tout, ['Le message de 18h', 'Ton téléphone va te demander ton accord.', 'Recevoir le message de 18h']);
+        await capture(page, taille, '3-message');
+        await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
+        await attendre(async () => (await texte(page)).includes(m('C’est fait. À 18h.')));
+        // C7 : l'abonnement de Chrome, avec la clé du serveur, envoyé à `POST /api/abonnement/web`.
+        const ab = srv.corpsDe('POST /api/abonnement/web') as { adresse: string; cles: { p256dh: string; auth: string } }[];
+        assert.equal(ab.length, 1);
+        assert.match(ab[0]?.adresse ?? '', /^https:\/\/fcm\.googleapis\.com\/fcm\/send\/[A-Za-z0-9_-]+$/);
+        assert.deepEqual(Object.keys(ab[0]?.cles ?? {}).sort(), ['auth', 'p256dh']);
+        assert.deepEqual(Object.keys(ab[0] ?? {}).sort(), ['adresse', 'cles']);
+        assert.deepEqual(srv.corpsDe('POST /api/abonnement'), [], 'jamais la route d’Apple');
+
+        // C8 : à 18h, le message livré au service worker : affiché, et signalé au serveur.
+        await livrerMessage(o, { notification: { title: 'Elenchos', body: MESSAGES_18H[1], navigate: '/jouer/', lang: 'fr', data: { envoi: ENVOI } } });
+        await attendre(async () => srv.corpsDe('POST /api/recu').length === 1);
+        assert.deepEqual(srv.corpsDe('POST /api/recu'), [{ envoi: ENVOI }]);
+        const recu = srv.recus.find((x) => x.route === 'POST /api/recu');
+        assert.equal(recu?.entetes?.['sec-fetch-site'], 'same-origin');
+        assert.equal(recu?.jeton, null, 'sans session');
+        assert.deepEqual(await notificationsAffichees(o), [{ titre: 'Elenchos', texte: MESSAGES_18H[1], donnees: { ouvrir: '/jouer/' } }]);
+
+        // Le toucher : l'onglet est prévenu, relit l'état, et la révélation s'ouvre.
+        srv.ouvrirLaRevelation();
+        await toucherLaNotification(o);
+        await attendreEcran(page, 'revelation_attribution');
+        // Chrome a gardé sa proposition d'installer l'icône (le jeu la retient).
+        await proposerInstallation(page);
+        await page.locator('.rond-recto').click();
+        await attendre(async () => (await page.locator('.rond.retourne').count()) === 1);
+        assert.deepEqual(await verifierEcran(page), []);
+        await page.getByRole('button', { name: 'Suivant' }).click();
+        await attendreEcran(page, 'revelation_vote');
+        await page.getByRole('button', { name: 'Suivant' }).click();
+
+        // La fin : l'icône proposée, une fois ; « Jouer » reste le geste principal.
+        await verifie(page, 'revelation_fin');
+        tout = await texte(page);
+        contient(tout, ['Et maintenant, la question d’aujourd’hui.', 'Pour revenir demain en un toucher, ajoute Elenchos à ton écran d’accueil.', 'Ajouter', 'Jouer']);
+        assert.equal(await page.locator('[data-geste-principal]').innerText(), 'Jouer');
+        await capture(page, taille, '4-icone');
+        await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+        await attendre(async () => (await page.evaluate('globalThis.__porteWeb.installations')) === 1);
+        assert.ok(!(await texte(page)).includes(m('ajoute Elenchos')), 'la proposition s’efface');
+        await page.getByRole('button', { name: 'Jouer' }).click();
+        await attendreEcran(page, 'en_attendant');
+
+        // À la fin : le jeton du compte et la marque de l'icône ; rien dans la session du navigateur.
+        s = await stockage(page);
+        assert.deepEqual([s.local, s.session], [['elenchos.icone', 'elenchos.jeton'], []]);
+        verifierLesEntetes(srv.recus);
+        assert.deepEqual(o.refusees, []);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+
+  test('l’icône n’est proposée qu’une fois : la révélation suivante ne la montre plus', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees' } });
+    try {
+      const page = o.page;
+      await attendreEcran(page, 'en_attendant');
+      await page.evaluate("localStorage.setItem('elenchos.icone', 'proposee')");
+      await proposerInstallation(page);
+      srv.ouvrirLaRevelation();
+      await page.evaluate("document.dispatchEvent(new Event('visibilitychange'))");
+      await attendreEcran(page, 'revelation_attribution');
+      await page.getByRole('button', { name: 'Suivant' }).click();
+      await page.getByRole('button', { name: 'Suivant' }).click();
+      await attendreEcran(page, 'revelation_vote');
+      await page.getByRole('button', { name: 'Suivant' }).click();
+      await verifie(page, 'revelation_fin');
+      assert.ok(!(await texte(page)).includes(m('ajoute Elenchos')));
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('les autres appareils dans un navigateur (C2)', () => {
+  test('un ordinateur : N2, « se joue sur un téléphone », sans aucun échange', async () => {
+    const srv = serveur();
+    const o = await ouvrirPage({ porte: 'web', taille: 'ordinateur', api: srv.repondre, web: { ouvrir: `/jouer/#lien=${JETON}` } });
+    try {
+      await verifie(o.page, 'appareil');
+      const tout = await texte(o.page);
+      contient(tout, ['Elenchos se joue sur un téléphone', 'Ouvre ce lien sur le tien.']);
+      assert.deepEqual(srv.recus, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('un ordinateur, à la page d’invitation : N2 de l’ordinateur, rien ne mène au jeu', async () => {
+    const srv = serveur();
+    const o = await ouvrirPage({ porte: 'web', taille: 'ordinateur', api: srv.repondre, web: { ouvrir: `/invitation#lien=${JETON}` } });
+    try {
+      await o.page.locator('#ailleurs').waitFor();
+      assert.equal(new URL(o.page.url()).pathname, '/invitation');
+      const tout = m(await o.page.locator('body').innerText());
+      contient(tout, ['Elenchos se joue sur un téléphone.', 'Ouvre ce lien sur le tien.']);
+      await attendre(() => srv.corpsDe('POST /api/compteur').length === 1);
+      assert.deepEqual(srv.corpsDe('POST /api/compteur'), [{ sorte: 'ordinateur' }]);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('un iPhone qui ouvre /jouer/ : la page d’invitation, qui mène à l’application, le lien gardé après « # »', async () => {
+    const srv = serveur();
+    const o = await ouvrirPage({ porte: 'web', taille: 'iphone15', api: srv.repondre, web: { ouvrir: `/jouer/#lien=${JETON}` } });
+    try {
+      await o.page.waitForURL(`${o.adresse}/invitation#lien=${JETON}`);
+      await o.page.locator('#sur-iphone').waitFor();
+      assert.ok(srv.recus.every((x) => x.route === 'POST /api/compteur'), 'aucun échange du jeu');
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('Android, un lien illisible : la page d’invitation mène à /jouer/, sans rien ; l’accueil sans « Créer mon cercle »', async () => {
+    const srv = serveur();
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { ouvrir: '/invitation#lien=court' } });
+    try {
+      await verifie(o.page, 'accueil');
+      assert.equal(o.page.url(), `${o.adresse}/jouer/`);
+      assert.deepEqual(srv.corpsDe('POST /api/lien'), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('l’accès et la connexion (C5, C6, C11)', () => {
+  test('l’accueil sans session : pas de « Créer mon cercle » ; « J’ai déjà un compte », Google seul ; aucun compte lié : l’avis sans « Créer mon cercle »', async () => {
+    const srv = serveur({ fin: () => enveloppe({ etat: 'compte_inconnu' }) });
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre });
+    try {
+      const page = o.page;
+      await verifie(page, 'accueil');
+      let tout = await texte(page);
+      contient(tout, ['Tu as reçu une invitation ? Touche son lien dans ton message.', 'J’ai déjà un compte']);
+      assert.ok(!tout.includes(m('Créer mon cercle')) && !tout.includes(m('Tu réponds d’abord à 3 textes')));
+      await capture(page, 'android360', '5-accueil');
+      await page.getByRole('button', { name: 'J’ai déjà un compte' }).click();
+      await verifie(page, 'connexion');
+      assert.equal(await page.locator('.btn1', { hasText: 'Continuer avec Google' }).count(), 1);
+      await page.getByRole('button', { name: 'Continuer avec Google' }).click();
+      // Revenue de chez Google, la page rouvre « Retrouver ton compte », et dit qu'aucun compte n'est lié.
+      await attendre(async () => (await texte(page)).includes(m('Aucun compte Elenchos n’est lié à ce compte Google.')));
+      await verifie(page, 'connexion');
+      tout = await texte(page);
+      contient(tout, ['Retrouver ton compte', 'Sinon, pour commencer, touche le lien d’invitation qu’un proche t’a envoyé.']);
+      assert.ok(!tout.includes(m('Créer mon cercle')), tout);
+      assert.equal(await page.getByRole('button', { name: 'Créer mon cercle' }).count(), 0);
+      const debut = srv.corpsDe('POST /api/connexion/debut')[0] as { but: string };
+      assert.equal(debut.but, 'connexion');
+      assert.deepEqual(srv.corpsDe('POST /api/creer'), []);
+      assert.deepEqual((await stockage(page)).session, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('Google ne rend pas de code : l’avis neutre ; un code sans garde (plus de 10 minutes) : « a pris trop de temps » ; rien n’est échangé', async () => {
+    const srv = serveur();
+    const sans = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { google: { code: null } } });
+    try {
+      await sans.page.getByRole('button', { name: 'J’ai déjà un compte' }).click();
+      await sans.page.getByRole('button', { name: 'Continuer avec Google' }).click();
+      await attendre(async () => (await texte(sans.page)).includes(m('Ça n’a pas marché')));
+      await verifie(sans.page, 'connexion');
+      assert.equal(sans.page.url(), `${sans.adresse}/jouer/`);
+    } finally {
+      await sans.fermer();
+    }
+    const perdue = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { ouvrir: `/jouer/connexion#code=${CODE}` } });
+    try {
+      await attendre(async () => (await texte(perdue.page)).includes(m('La connexion à ton compte a pris trop de temps. Il suffit de recommencer.')));
+      await verifie(perdue.page, 'connexion');
+      assert.equal(perdue.page.url(), `${perdue.adresse}/jouer/`);
+    } finally {
+      await perdue.fermer();
+    }
+    assert.deepEqual(srv.corpsDe('POST /api/connexion/echanger'), []);
+  });
+
+  test('une nouvelle version (C3) : « recharge la page », et le bouton la recharge', async () => {
+    const srv = serveur({ depart: 'compte', fabricationMinimale: 3 });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE, fabrication: 2 } });
+    try {
+      await verifie(o.page, 'mise_a_jour');
+      const tout = await texte(o.page);
+      contient(tout, ['Une nouvelle version t’attend', 'Pour continuer, recharge la page. Tu ne perds rien de ce que tu as joué.']);
+      const avant = srv.recus.filter((x) => x.route === 'GET /api/etat').length;
+      await o.page.getByRole('button', { name: 'Recharger la page' }).click();
+      await attendre(() => srv.recus.filter((x) => x.route === 'GET /api/etat').length > avant);
+      verifierLesEntetes(srv.recus, '2');
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('le message de 18h dans Chrome (C7)', () => {
+  const versLeBloc = async (notifications: ReglagesWeb['notifications']) => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications } });
+    await verifie(o.page, 'en_attendant');
+    await o.page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
+    return { srv, o };
+  };
+
+  test('la fenêtre de Chrome refusée : le chemin pour changer d’avis, dans Chrome ; rien n’est abonné', async () => {
+    const { srv, o } = await versLeBloc('refusees');
+    try {
+      await attendre(async () => (await texte(o.page)).includes(m('Pas de message, c’est noté.')));
+      contient(await texte(o.page), ['Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.']);
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.deepEqual(srv.corpsDe('POST /api/abonnement/web'), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('la fenêtre de Chrome réduite à une icône : au bout de 5 secondes, « Rien ne s’est affiché ? » ; l’écran ne se fige pas', async () => {
+    const { o } = await versLeBloc('muettes');
+    try {
+      await attendre(async () => (await texte(o.page)).includes(m('Rien ne s’est affiché ? Touche l’icône à gauche de l’adresse, puis Notifications.')), 9000);
+      assert.deepEqual(await verifierEcran(o.page), []);
+      // L'écran ne se fige pas : les onglets répondent.
+      await o.page.getByRole('button', { name: 'Moi' }).click();
+      await attendreEcran(o.page, 'moi');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('sans clé d’envoi chez le serveur (C5) : le jeu marche, sans bloc du message', async () => {
+    const srv = serveur({ depart: 'compte', cleWeb: null });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE } });
+    try {
+      await verifie(o.page, 'en_attendant');
+      assert.ok(!(await texte(o.page)).includes(m('Le message de 18h')));
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('déjà accordé : l’abonnement renvoyé à l’ouverture ; « Me déconnecter » : les mots du téléphone, puis le jeton et l’abonnement partent', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees' } });
+    try {
+      const page = o.page;
+      await attendreEcran(page, 'en_attendant');
+      await attendre(() => srv.corpsDe('POST /api/abonnement/web').length === 1);
+      await page.getByRole('button', { name: 'Moi' }).click();
+      await attendreEcran(page, 'moi');
+      await page.getByRole('button', { name: /^Réglages/ }).click();
+      await verifie(page, 'reglages');
+      contient(await texte(page), ['Connexion', 'Google', 'Recevoir le message de 18h']);
+      await page.getByRole('button', { name: 'Me déconnecter' }).click();
+      await verifie(page, 'reglages_deconnexion');
+      contient(await texte(page), ['Sur ce téléphone, le jeu et le message de 18h s’arrêtent jusqu’à ta prochaine connexion. Rien n’est effacé.']);
+      await page.getByRole('button', { name: 'Me déconnecter' }).click();
+      await attendreEcran(page, 'accueil');
+      const s = await stockage(page);
+      assert.deepEqual([s.local, s.session], [[], []]);
+      assert.equal(await page.evaluate('globalThis.__porteWeb.desabonnements'), 1);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});

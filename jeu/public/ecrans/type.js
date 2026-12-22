@@ -39,7 +39,44 @@
  *   rangerJeton: (jeton: string) => Promise<void>,
  *   oublierJeton: () => Promise<void>,
  *   creerMonCercle: () => void,
+ *   web?: PorteWeb,
  * }} Gestes
+ */
+
+// ---------------------------------------------------------------------------------------------------------------
+// La porte web (D-094 ; docs/etape-6/android-construction.md). `g.web` n'existe que dans la page servie à /jouer/ :
+// dans l'application, il est absent, et chaque écran garde son chemin d'aujourd'hui. Un écran qui le lit ajoute une
+// branche (`if (g.web)`), sans toucher à celle de l'iPhone. Ses gestes : web/natif-web.js.
+
+/**
+ * Ce que la page garde le temps d'aller chez Google et d'en revenir (C6) : le vérificateur, le but de la connexion, et
+ * si « Retrouver ton compte » était ouvert.
+ * @typedef {{ verificateur: string, but: 'creation' | 'connexion', ouverte: boolean }} GardeGoogle
+ */
+
+/** Le retour de chez Google, lu au démarrage : le code (null si Google a refusé ou si le joueur a annulé) et la garde
+ *  (null si elle est perdue ou trop vieille). @typedef {{ code: string | null, garde: GardeGoogle | null }} RetourGoogle */
+
+/** L'abonnement de ce navigateur au service d'envoi (C7). @typedef {{ adresse: string, cles: { p256dh: string, auth: string } }} AbonnementWeb */
+
+/**
+ * Les gestes que seul un navigateur sait faire.
+ * @typedef {{
+ *   messagesPossibles: () => boolean,
+ *   abonnement: (cle: string) => Promise<AbonnementWeb>,
+ *   desabonner: () => Promise<void>,
+ *   garderPourGoogle: (garde: GardeGoogle) => void,
+ *   retourDeGoogle: () => RetourGoogle | null,
+ *   versLApplication: () => void,
+ *   recharger: () => void,
+ *   telecharger: (nom: string, contenu: string) => boolean,
+ *   icone: {
+ *     proposable: () => boolean,
+ *     noterProposee: () => void,
+ *     installee: () => boolean,
+ *     proposer: () => Promise<'acceptee' | 'refusee' | 'indisponible'>,
+ *   },
+ * }} PorteWeb
  */
 
 /**
