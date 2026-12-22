@@ -1,0 +1,27 @@
+{
+ "textes": {
+  "A6D250": {
+   "id": "T30",
+   "tension": "T",
+   "sens": 1
+  }
+ },
+ "raisons": {
+  "826CC2": {
+   "id": "T30",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "T",
+   "sens": 1
+  },
+  "9F7624": {
+   "id": "T30",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "tension": "T",
+   "sens": 1
+  }
+ }
+}

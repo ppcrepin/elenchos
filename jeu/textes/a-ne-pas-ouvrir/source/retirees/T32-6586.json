@@ -119,6 +119,7 @@
   "Âge": "Vote du 13 mai 2026 : environ huit mois au jour 23.",
   "Campagne": "Servi en janvier, loin des deux week-ends de vote (garde-fou 3) ; garde-fou 2 sans objet en janvier.",
   "Place": "Remplace la case « à déterminer (remplacement H) » (précaution, sens 0, rejet), retirée de source/cases-prevues.json.",
-  "Attente": "En attente des vérifications de la vague 9 (verifications/vague-9/) : fidélité, annotation à l'aveugle, relevé indépendant du vote, recoupement avec les essais."
+  "Attente": "En attente des vérifications de la vague 9 (verifications/vague-9/) : fidélité, annotation à l'aveugle, relevé indépendant du vote, recoupement avec les essais.",
+  "Retrait": "Retirée le 22 décembre 2026 : la mesure recoupe un essai (« déjà vu », recoupement n° 6 ; décision de l'orchestrateur)."
  }
 }

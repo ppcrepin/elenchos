@@ -412,17 +412,16 @@
    "confiance": "basse"
   },
   {
-   "scrutin": 10277,
+   "scrutin": null,
    "tension": "P",
    "sens": 0,
    "issue": "rejete",
-   "commission": "commission des affaires sociales",
-   "objet": "amendement",
+   "commission": "à déterminer (remplacement E)",
+   "sujet": "À remplacer (T31, 10277, retirée le 22 décembre 2026 : même question que l'entrée 2, vote devinable)",
    "supprimer": false,
-   "jour_min": 21,
-   "etat": "fiche écrite, en attente (vague 9 ; jour 21 voulu)",
-   "confiance": "fiche écrite",
-   "sujet": "Retirer le critère d'âge pour examiner les embryons (T31, en attente : source/en-attente/)"
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement"
   },
   {
    "scrutin": 8308,
@@ -433,22 +432,22 @@
    "objet": "amendement",
    "supprimer": false,
    "jour_min": 21,
-   "etat": "fiche écrite, en attente (vague 9 ; jour 22 voulu)",
+   "etat": "fiche écrite, en attente (vague 9 retouchée ; annotation de reprise et fidélité de r2, vague 10 ; jour 22 voulu)",
    "confiance": "fiche écrite",
    "sujet": "Rendre imprescriptibles les crimes commis sur des mineurs (T30, en attente : source/en-attente/)"
   },
   {
-   "scrutin": 6586,
+   "scrutin": 6615,
    "tension": "P",
    "sens": 0,
    "issue": "rejete",
    "commission": "commission du développement durable et de l'aménagement du territoire",
    "objet": "amendement",
-   "supprimer": true,
+   "supprimer": false,
    "jour_min": 21,
-   "etat": "fiche écrite, en attente (vague 9 ; jour 23 voulu)",
+   "etat": "fiche écrite, en attente (vague 10 ; jour 23 voulu)",
    "confiance": "fiche écrite",
-   "sujet": "Supprimer l'encouragement à stocker l'eau en montagne (T32, en attente : source/en-attente/)"
+   "sujet": "Interdire les constructions nouvelles sur les glaciers (T33, en attente : source/en-attente/ ; remplace T32, 6586, retirée : recoupe un essai)"
   }
  ],
  "reserve": [
