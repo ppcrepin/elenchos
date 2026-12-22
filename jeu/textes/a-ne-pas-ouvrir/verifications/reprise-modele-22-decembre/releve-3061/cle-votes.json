@@ -1,0 +1,43 @@
+{
+ "3061": {
+  "id": "T15",
+  "vote": {
+   "objet": "texte",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2025-10-23",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Marie-Charlotte Garin",
+   "feminin": true,
+   "groupe": "Écologiste et Social",
+   "depot": "2025-01-21"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Lise Magnier": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "pour",
+    "date": "2025-10-23"
+   },
+   "Émilie Bonnivard": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2025-10-23"
+   },
+   "Sophie Blanc": {
+    "groupe": "Rassemblement National",
+    "cote": "contre",
+    "date": "2025-10-23"
+   },
+   "Sophie Ricourt Vaginay": {
+    "groupe": "Union des droites pour la République",
+    "cote": "contre",
+    "date": "2025-10-23"
+   }
+  }
+ }
+}

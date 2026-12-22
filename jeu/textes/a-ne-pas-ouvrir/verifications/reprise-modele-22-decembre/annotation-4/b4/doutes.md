@@ -1,0 +1,3 @@
+73E606 : côté retenu « contre » (la raison défend l'automaticité, qui soulage les services, donc s'oppose à la suppression), mais le titre en « Supprimer » oblige à une double lecture ; valeur : raison pratique, aucune des deux.
+07C959 : la raison est un constat chiffré sans conclusion explicite ; lue comme favorable (l'état actuel ne marche pas), mais on pourrait la lire à l'envers (le texte ne règle pas le problème de preuve). Valeur : aucune des deux, avec une hésitation vers la seconde.
+1754A9 : côté net (contre) ; valeur hésitante entre la première (défense d'un principe établi) et aucune des deux (argument de droit). Retenu : aucune.

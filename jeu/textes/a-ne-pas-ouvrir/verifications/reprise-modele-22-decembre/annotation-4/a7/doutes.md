@@ -1,0 +1,2 @@
+45BDFD : hésitation avec T (être favorable servirait alors le changement) ; la tension S convient mal, car le texte protège à la fois la sécurité des personnes et leur liberté de disposer d'elles-mêmes. Retenu S, côté sécurité (protection).
+B6B945 : hésitation avec T (être favorable à la suppression servirait la tradition) et, plus loin, avec P (la précaution). Retenu S, côté sécurité (protéger les plus fragiles), contre la liberté de choisir sa fin de vie.

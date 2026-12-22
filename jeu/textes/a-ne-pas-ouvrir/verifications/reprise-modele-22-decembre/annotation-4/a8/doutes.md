@@ -1,0 +1,2 @@
+45BDFD : hésitation avec T (tradition ou changement), où être favorable servirait le changement ; retenu S, côté sécurité (protection des personnes), mais la tension est peu marquée dans le texte.
+B6B945 : hésitation avec T (favorable servirait la tradition) et, plus faiblement, avec P (favorable servirait la précaution) ; retenu S, côté sécurité (protection des malades contre liberté de choisir sa fin de vie).
