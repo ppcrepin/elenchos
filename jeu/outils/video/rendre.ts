@@ -1,0 +1,81 @@
+// Rend la vidéo de découverte image par image, puis l'encode en MP4 (22 décembre 2026).
+// La page (outils/video/video.html) ne lit aucune horloge : elle dessine l'image du temps t qu'on lui donne, par
+// window.dessiner(t). Chaque image est donc la même d'un rendu à l'autre, sans saccade.
+//
+// Usage, lancé dans jeu/ (machine de l'équipe : PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers) :
+//   node outils/video/rendre.ts <ecrans.json> <sortie.mp4> [--echelle 2] [--debut s] [--fin s]
+//   node outils/video/rendre.ts <ecrans.json> <dossier> --images 0.5,12,44.2     (images fixes en PNG)
+//   ajouter --controler pour écrire les mesures de mise en page (largeurs des lignes, débordements, cartes de Deviner)
+// <ecrans.json> : les écrans de la 1.0 tirés par outils/video/ecrans-video.ts.
+//
+// Encodage : H.264, 4:2:0 sur 8 bits, couleurs BT.709 marquées, 30 images par seconde constantes, lecture immédiate
+// (faststart), une piste audio muette (certains lecteurs des messageries gèrent mal une vidéo sans piste audio).
+
+import { spawn } from 'node:child_process';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const args = process.argv.slice(2);
+const opt = (n: string): string | undefined => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
+const ecrans = JSON.parse(readFileSync(resolve(args[0] ?? ''), 'utf-8')) as unknown;
+const sortie = resolve(args[1] ?? 'video.mp4');
+const echelle = Number(opt('echelle') ?? '1');
+const IMAGES_PAR_SECONDE = 30;
+const page = join(dirname(fileURLToPath(import.meta.url)), 'video.html');
+
+const navigateur = await chromium.launch({ args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--hide-scrollbars', '--disable-lcd-text'] });
+try {
+  const contexte = await navigateur.newContext({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: echelle, colorScheme: 'light', reducedMotion: 'no-preference' });
+  const p = await contexte.newPage();
+  const erreurs: string[] = [];
+  p.on('pageerror', (e) => erreurs.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') erreurs.push(m.text()); else process.stdout.write(`[page] ${m.text()}\n`); });
+  await p.addInitScript(`window.ECRANS = ${JSON.stringify(ecrans)};`);
+  await p.goto(`file://${page}`);
+  await p.evaluate('window.prete');
+  if (erreurs.length > 0) throw new Error(erreurs.join(' ; '));
+  if (args.includes('--controler')) {
+    const lignes = await p.evaluate('window.controler()') as string[];
+    process.stdout.write(`${lignes.join('\n')}\n`);
+  }
+  const duree = await p.evaluate('window.DUREE') as number;
+  const dessiner = (t: number) => p.evaluate(`window.dessiner(${t})`);
+
+  const images = opt('images');
+  if (images !== undefined) {
+    mkdirSync(sortie, { recursive: true });
+    for (const t of images.split(',').map(Number)) {
+      await dessiner(t);
+      await p.screenshot({ path: join(sortie, `image-${t.toFixed(2).padStart(6, '0')}.png`), animations: 'disabled', caret: 'hide' });
+    }
+    process.stdout.write(`images écrites dans ${sortie}\n`);
+  } else {
+    const n0 = Math.round(Number(opt('debut') ?? '0') * IMAGES_PAR_SECONDE);
+    const n1 = Math.round(Number(opt('fin') ?? String(duree)) * IMAGES_PAR_SECONDE);
+    const ff = spawn('ffmpeg', [
+      '-y', '-hide_banner', '-loglevel', 'error',
+      '-f', 'image2pipe', '-framerate', String(IMAGES_PAR_SECONDE), '-c:v', 'png', '-i', '-',
+      '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo',
+      '-vf', 'scale=1080:1920:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p',
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-tune', 'animation', '-profile:v', 'high', '-r', String(IMAGES_PAR_SECONDE),
+      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+      '-c:a', 'aac', '-b:a', '64k', '-shortest', '-movflags', '+faststart', sortie,
+    ], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const fini = new Promise<void>((ok, ko) => ff.on('close', (c) => (c === 0 ? ok() : ko(new Error(`ffmpeg : code ${c}`)))));
+    const debut = Date.now();
+    for (let n = n0; n < n1; n++) {
+      await dessiner(n / IMAGES_PAR_SECONDE);
+      const image = await p.screenshot({ type: 'png', animations: 'disabled', caret: 'hide' });
+      if (!ff.stdin.write(image)) await new Promise((r) => ff.stdin.once('drain', r));
+      if (n % 150 === 0) process.stdout.write(`image ${n} sur ${n1} (${Math.round((Date.now() - debut) / 1000)} s)\n`);
+    }
+    ff.stdin.end();
+    await fini;
+    process.stdout.write(`vidéo écrite : ${sortie} (${Math.round((Date.now() - debut) / 1000)} s)\n`);
+  }
+  if (erreurs.length > 0) throw new Error(erreurs.join(' ; '));
+} finally {
+  await navigateur.close();
+}

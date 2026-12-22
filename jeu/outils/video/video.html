@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Elenchos, la vidéo de découverte</title>
+<!--
+  La vidéo de découverte d'Elenchos (22 décembre 2026). Scénario : UX ; charte : Direction artistique ; relectures :
+  Cohérence et Vérificateur (docs/etape-6/rapports/video-*.md). Rendue image par image par outils/video/rendre.ts.
+  Les écrans du téléphone sont ceux de la 1.0, construits par l'application (outils/video/ecrans-video.ts), posés ici
+  tels quels avec la feuille de style du jeu, et agrandis par `zoom` (le texte reste net, aucune transformation).
+  Aucune horloge : window.dessiner(t) dessine l'image du temps t, en secondes.
+-->
+<link rel="stylesheet" href="../../public/style.css">
+<style>
+  :root { color-scheme: light; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #F2EEE8; }
+  body { font-family: "Alegreya Sans", sans-serif; }
+  #cadre { position: absolute; inset: 0; overflow: hidden; background: #F2EEE8; }
+  .abs { position: absolute; }
+  /* Les légendes : Alegreya 700, 64/74, centrées. */
+  .legende { position: absolute; left: 64px; right: 64px; text-align: center; font: 700 64px/74px "Alegreya", serif; color: #2A211C;
+    font-synthesis: none; text-wrap: balance; }
+  .legende .ligne { display: block; white-space: nowrap; }
+  /* Le téléphone dessiné */
+  #tel { position: absolute; border-radius: 104px; background: #2A211C; }
+  #ecran { position: absolute; overflow: hidden; background: #F2EEE8; }
+  .hote { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .hote #application { height: 100%; }
+  .hote .hd, .hote .steps, .hote .tabbar { display: none !important; }
+  .hote .corps { background: none !important; overflow: hidden !important; }
+  .hote .rond-interieur { transition: none !important; }
+  .hote :focus-visible { outline: none !important; }
+  #barre { position: absolute; left: 0; right: 0; top: 0; font: 700 26px/1 "Alegreya Sans", sans-serif; color: #2A211C; }
+  #heure { position: absolute; }
+  #pastille { position: absolute; background: #2A211C; border-radius: 28px; }
+  #accueil { position: absolute; height: 8px; border-radius: 4px; background: rgba(42, 33, 28, 0.3); }
+  #lampe { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 42%, rgba(233, 180, 90, 0.38), transparent 60%); }
+  #anneau { position: absolute; border-radius: 50%; border: 3px solid rgba(42, 33, 28, 0.55); opacity: 0; pointer-events: none; }
+  #etiquette { position: absolute; font: 700 40px/1 "Alegreya Sans", sans-serif; white-space: nowrap; }
+  #grain { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="cadre"></div>
+<!-- Des scripts classiques : une page ouverte en file:// ne charge pas de modules. -->
+<script src="moteur.js"></script>
+<script src="scenario.js"></script>
+</body>
+</html>
