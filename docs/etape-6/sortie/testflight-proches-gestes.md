@@ -19,11 +19,11 @@ Trois à cinq proches jouent avec vous avant l'App Store. Pour toute personne ex
 
 **Les heures** : selon votre réponse du 22 décembre.
 
-**Ce que ça coûte : 0 €, sauf la commande du lien chez Scalingo, dont le coût vous est dit avant (D-063).** Cette commande lance une copie du serveur pendant environ une minute. Son prix n'est pas vérifié ▲, et rien n'est lancé sans votre accord. Si le lien du relecteur existe déjà (geste 3), il n'y a pas de commande. TestFlight est compris dans votre compte Apple (1.7), et il est gratuit pour vos proches.
+**Ce que ça coûte : 0 €, sauf la commande du lien chez Scalingo, dont le coût vous est dit avant (D-063).** Cette commande lance une copie du serveur pendant environ une minute. Son prix n'est pas vérifié ▲, et rien n'est lancé sans votre accord. Si le lien du relecteur existe déjà (geste 3), il n'y a pas de commande. Ce n'est pas une dépense de plus : cette commande est celle prévue pour l'App Store, faite plus tôt. TestFlight est compris dans votre compte Apple (1.7), et il est gratuit pour vos proches.
 
 **Combien de temps : de 50 minutes à 1 heure de gestes en tout**, en quatre fois, plus l'attente d'Apple, qui n'annonce aucun délai :
 - environ 30 minutes pour demander la relecture (gestes 1 à 8), dont 15 pour le lien du relecteur s'il n'existe pas encore ;
-- 3 minutes une fois la version acceptée (gestes 9 à 11) ;
+- 3 minutes une fois la version acceptée (gestes 9 et 10), et une minute pour couper le lien (geste 11) ;
 - 5 minutes, puis 2 par proche (gestes 12 à 14) ;
 - environ 10 minutes le jour de la sortie (« Le passage à l'App Store », plus bas).
 
@@ -57,13 +57,13 @@ Un quart d'heure de moins si le lien du relecteur existe déjà. Chaque proche y
 7. Dans la fenêtre **What to Test** ▲, collez :
    `Joue comme tu joueras sur l'App Store. Un souci ? Dis-le-moi avec des mots, par e-mail ou par message : jamais de capture qui montre une réponse, la tienne ou celle d'un proche.`
    Cochez **Automatically notify testers** ▲.
-8. **Submit Review** ▲. La version part chez Apple. La première version passe une relecture complète ; les suivantes peuvent s'en passer. **Apple n'annonce aucun délai** ▲. Si Apple accepte, il vous prévient par e-mail ; s'il refuse, la version affiche « Rejected » ▲ (voir « En cas de souci », plus bas).
+8. **Submit Review** ▲. La version part chez Apple. La première version passe une relecture complète ; les suivantes peuvent s'en passer. **Apple n'annonce aucun délai** ▲. Si Apple accepte, il vous prévient par e-mail ▲ ; s'il refuse, la version affiche « Rejected » ▲ (voir « En cas de souci », plus bas).
 
 Écrivez-nous : « 5.6 : version de test envoyée. » Puis, à la réponse d'Apple : « 5.6 : version de test acceptée. », ou les mots du refus.
 
 **Le lien, une fois la version acceptée, juste avant vos invitations (3 min)**
 
-Faites les gestes 9 à 13 d'affilée, quand les trois conditions du geste 12 sont réunies : le lien ne vit que 7 jours (geste 11).
+Faites les gestes 9, 10, 12 et 13 d'affilée, quand les trois conditions du geste 12 sont réunies. Le geste 11 vient à la fin : vous coupez le lien quand tous sont entrés, au plus tard 7 jours après.
 
 9. Groupe `Proches`, onglet **Testers**, **Create Public Link** ▲. Choisissez **Open to Anyone** ▲.
 10. Sous **Tester Limit**, **Set Limit** ▲ : le nombre exact de proches que vous invitez, cinq au plus. **Confirm** ▲. Copiez le lien. Il commence sans doute par `https://testflight.apple.com/join/` ▲.
@@ -71,7 +71,7 @@ Faites les gestes 9 à 13 d'affilée, quand les trois conditions du geste 12 son
 
 > **Le lien public plutôt que l'e-mail (Recommandé).** Un seul lien, qui s'ouvre sur l'iPhone, et vous ne donnez à Apple l'adresse e-mail d'aucun proche ; Apple, de son côté, ne vous montre ni leur nom ni leur adresse. Avec l'e-mail, il faut d'abord l'accord de chacun, puisque vous répondez des adresses données à Apple (contrat d'Apple, article 7.4). Le proche doit ensuite retrouver l'e-mail d'Apple sur son iPhone.
 >
-> **Cette recommandation revient sur un avis de Juridique**, du 15 octobre (`testflight-juridique.md`, 1.5 : « Je déconseille le lien public »). L'avis visait 20 à 30 amis pendant deux mois, et un lien qui peut circuler. Ici, le lien a autant de places que de proches invités, cinq au plus, et s'éteint dès qu'ils sont entrés, au plus tard après 7 jours. Un inconnu qui entrerait quand même n'aurait que le jeu, bientôt public. Il n'aurait jamais votre cercle : y entrer demande une invitation personnelle. Juridique l'a confirmé le 22 décembre 2026, aux conditions des gestes 10 et 11.
+> Juridique l'accepte aux conditions des gestes 10 et 11.
 >
 > **Si vous préférez l'e-mail**, demandez d'abord à chaque proche : « Je peux donner ton adresse e-mail à Apple pour t'inviter à essayer Elenchos ? Apple ne s'en sert que pour l'invitation. » Puis, dans le groupe `Proches` : **+** à côté de **Testers**, **Email**, **Next** ▲. Dans le message du geste 12, le point 2 devient alors : « Ouvre sur ton iPhone l'e-mail d'Apple, et suis-le. Écris-moi « c'est fait ». »
 
@@ -165,4 +165,6 @@ Quand Elenchos est visible sur l'App Store (pas-à-pas App Store, 6.1). Sans ce 
 - **Juridique** : 1.1 (deuxième condition de départ, geste 5 bis, description de test) ; 1.2 (gestes 10 et 11, encadré) ; 1.3 (What to Test, les deux corrections du message du geste 12) ; 1.4 (« Ce qui change dès votre première invitation ») ; 1.5 (trois conditions avant le geste 12 ; rien sur un proche ne va à l'équipe).
 - **Cohérence** : B1 (geste 8, chapeau) ; B2 (titre ; le cercle exigé seulement avant le geste 12) ; B3 (le lien fabriqué par le porteur, jamais envoyé ; le coût ; 15 minutes de plus) ; B4 (la vidéo avant le geste 12) ; B5 (par Juridique 1.4, dans le guide) ; B6 (Deviner) ; B7 (répondre, puis deviner) ; « trois membres » ; le statut de « Créer mon cercle » ; ▲ sur le « + ».
 - **Le message du geste 12** réunit les deux corrections : « tu devines qui, dans le cercle, a répondu quoi » (Juridique, Cohérence) et « le lendemain » (Cohérence), exact puisque Deviner porte sur le texte de la veille (`produit.md` §5).
-- **Ajouts de cette version, à relire** : « Écris-moi « c'est fait » » dans le message (sans lui, la condition 4 de Juridique, compter les testeurs, ne peut pas se tenir) ; le geste 14 (ce compte) ; les gestes 9 à 13 faits d'affilée, pour que les 7 jours du lien ne courent pas pendant l'attente de la vidéo ; la ligne « Un proche n'est pas entré dans les 7 jours » (repli par e-mail, déjà admis par Juridique) ; la partie « Le passage à l'App Store » (Cohérence, « Ce qui manque »), dont le geste 15 ; le lien du relecteur repris s'il vaut encore (pas-à-pas App Store, partie 2 : « Il vaut 30 jours et sert à plusieurs relectures »).
+- **Ajouts de cette version, à relire** : « Écris-moi « c'est fait » » dans le message (sans lui, la condition 4 de Juridique, compter les testeurs, ne peut pas se tenir) ; le geste 14 (ce compte) ; les gestes 9, 10, 12 et 13 faits d'affilée, pour que les 7 jours du lien ne courent pas pendant l'attente de la vidéo ; la ligne « Un proche n'est pas entré dans les 7 jours » (repli par e-mail, déjà admis par Juridique) ; la partie « Le passage à l'App Store » (Cohérence, « Ce qui manque »), dont le geste 15 ; le lien du relecteur repris s'il vaut encore (pas-à-pas App Store, partie 2 : « Il vaut 30 jours et sert à plusieurs relectures »).
+
+*Pour mémoire, l'encadré du lien public.* Cette recommandation revient sur un avis de Juridique du 15 octobre (`testflight-juridique.md`, 1.5 : « Je déconseille le lien public »). L'avis visait 20 à 30 amis pendant deux mois, et un lien qui peut circuler. Ici, le lien a autant de places que de proches invités, cinq au plus, et vous le coupez dès qu'ils sont entrés, au plus tard après 7 jours. Un inconnu qui entrerait quand même n'aurait que le jeu, bientôt public. Il n'aurait jamais votre cercle : y entrer demande une invitation personnelle. Juridique l'a confirmé le 22 décembre 2026 (`rapports/testflight-proches-juridique.md`, 1.2). Corrections B1, B2, B4, B5 et B6 du Vérificateur (`rapports/testflight-proches-verification.md`) appliquées le 22 décembre ; B3 (la ligne « Les heures ») suit la réponse du porteur.

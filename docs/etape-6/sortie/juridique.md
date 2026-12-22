@@ -268,10 +268,10 @@ Rien de ceci n'est fait ici. C'est à confier à Back-end et Front-end, par ordr
 ### 2.4 Les autres mots qui disent encore « test »
 
 Les mots à l'écran qui parlent de test ou de TestFlight sont une cause de refus possible (règle 2.2 d'Apple, de mémoire).
-
-La ligne TestFlight n'est jamais posée dans l'application : le relecteur de l'App Store joue dans le même bac à sable que TestFlight (TN2413) et la verrait. Les testeurs reçoivent la même information par TestFlight : sa description de test et « What to Test » (avis de Juridique du 22 décembre 2026).
 - Le Vérificateur comptait 26 marques `A_ECRIRE` sur le dernier commit. Il n'en reste plus aucune dans `jeu/public/` : `n6.miseEnFormeUX` est levée (sortie-corrections-finales-code.md, tâche 8).
 - La fabrication pour Apple refuse de partir tant qu'il en reste une.
+
+La ligne TestFlight n'est jamais posée dans l'application : le relecteur de l'App Store joue dans le même bac à sable que TestFlight (TN2413) et la verrait. Les testeurs reçoivent la même information par TestFlight : sa description de test et « What to Test » (avis de Juridique du 22 décembre 2026).
 
 **Déjà repris par UX dans le travail en cours**, à vérifier au commit :
 - `commun.js`, `miseAJour` : « …mets à jour Elenchos depuis l'App Store… » ;

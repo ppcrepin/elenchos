@@ -125,7 +125,7 @@ Si le lien se perd, refaites le geste 6 : un nouveau lien est créé. Scalingo g
 
 **Ce que ça coûte** : votre premier cercle, encore vide. Vous effacez votre compte au début (3.2), et vous le recréez à la fin (3.7).
 
-**Si vos proches jouent avant l'App Store** (premier pas-à-pas, 5.6) : tournez cette vidéo avant d'inviter le premier, ou avec un autre compte Apple ; sinon, « Tout effacer » vous sortirait de leur cercle, avec vos réponses.
+**Si vos proches jouent avant l'App Store** (premier pas-à-pas, 5.6) : tournez cette vidéo avant d'inviter le premier ; sinon, « Tout effacer » vous sortirait de leur cercle, avec vos réponses.
 
 **Apple verra les réponses que vous donnez dans la vidéo.** Ce compte-là est effacé le soir même (3.5). Ni la vidéo ni une capture de ces écrans ne nous sont envoyées (règle 1).
 

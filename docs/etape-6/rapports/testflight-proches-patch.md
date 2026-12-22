@@ -1,4 +1,4 @@
-# La ligne TestFlight de N6 : le correctif prêt, non appliqué
+# La ligne TestFlight de N6 : le correctif écarté
 
 **Écarté le 22 décembre 2026 (avis de Juridique, 1.1) : non appliqué, gardé pour mémoire.**
 
