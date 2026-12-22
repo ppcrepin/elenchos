@@ -1,6 +1,6 @@
 # Game design : un lot de lancement sans « la tradition ou le changement » (22 décembre 2026)
 
-*Rapport de l'agent Game design, enregistré tel quel par l'orchestrateur. Agent de lecture seule ; il n'a pas ouvert le lot.*
+*Rapport de l'agent Game design, enregistré tel quel par l'orchestrateur. **Porteur : ne lisez pas ce rapport ; il dit quelles tensions iront à quels jours, que la règle 16 vous cache avant de répondre.** Agent de lecture seule ; il n'a pas ouvert le lot.*
 
 **(1) Réponse au brief, par Game design**
 

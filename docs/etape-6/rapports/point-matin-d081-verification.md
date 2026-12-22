@@ -1,6 +1,6 @@
 # Vérificateur : point du 22 décembre mis à jour et D-081 (22 décembre 2026)
 
-*Rapport du Vérificateur, sur le modèle de relecture fixé par D-071, enregistré tel quel par l'orchestrateur. Agent de lecture seule.*
+*Rapport du Vérificateur, sur le modèle de relecture fixé par D-071, enregistré tel quel par l'orchestrateur. **Porteur : ne lisez pas ce rapport ; il dit quelles tensions iront à quels jours, que la règle 16 vous cache avant de répondre.** Agent de lecture seule.*
 
 **VERDICT : OK avec corrections.** Rien de faux sur le fond, mais six corrections sont à faire avant l'envoi : une fuite vers le porteur-joueur (1), un fait à vérifier (2), une recommandation plus affirmative que sa source (3), un coût non dit de l'option 3 (4), une précision manquante en question 1 (5) et un titre devenu faux (6).
 
