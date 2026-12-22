@@ -1,0 +1,2 @@
+- 8688D4 : côté clair (contre la suppression), mais la valeur hésite entre « aucun » (argument pragmatique : ce n'est qu'un essai) et décision locale (l'essai maintenu confie la charge aux villes).
+- 82E04E : côté lu comme favorable à la suppression (l'essai serait inutile : déjà possible, presque personne ne l'utilise), mais on peut aussi y lire une défense de l'article comme inoffensif.

@@ -1,0 +1,4 @@
+- 671582 : tension SO retenue (« sans feu vert européen », origine nationale), mais le texte touche aussi l'information du consommateur et une obligation imposée aux producteurs (EP possible).
+- A0FDDC : « contraire au droit européen » pourrait se lire comme ouverture (respect du cadre européen) ; retenu « aucun » car l'argument est juridique et d'efficacité.
+- 57EEED : retenu ouverture (préférer l'échelon européen à une loi française seule), mais « pas judicieux » peut aussi se lire comme un argument d'efficacité pratique.
+- 36DB76 : la raison défend le libre choix éclairé du consommateur, valeur hors de la tension indépendance/ouverture ; retenu « aucun », indépendance défendable si on lit « chaque Français » comme un appel national.
