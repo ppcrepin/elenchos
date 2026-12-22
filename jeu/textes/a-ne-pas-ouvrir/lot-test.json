@@ -750,7 +750,7 @@
     {
       "id": "T08",
       "role": "jour",
-      "rang": 5,
+      "rang": 21,
       "titre": "Supprimer la création d'un droit à l'aide à mourir",
       "lignes": [
         "La loi créerait un droit à l'aide à mourir pour certains malades incurables.",
@@ -851,7 +851,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "9049a0841b07099596fb139846febadeeb6d407f558a906e255dd24b921fa451"
+      "empreinte": "43c8b93250b0e1afdba0c968b4f404cacf0f71216b8efa17ea4099708af1ea07"
     },
     {
       "id": "T09",
@@ -2443,7 +2443,7 @@
     {
       "id": "T25",
       "role": "jour",
-      "rang": 21,
+      "rang": 5,
       "titre": "Supprimer la baisse des droits après rupture conventionnelle",
       "lignes": [
         "Une rupture conventionnelle ouvrait les mêmes droits au chômage qu'un licenciement.",
@@ -2544,7 +2544,7 @@
         }
       ],
       "erratum": null,
-      "empreinte": "d3e99a756154647049ee4277d855ace1a53319a811ff809233ba6bec861a4fa6"
+      "empreinte": "83acef61cba82df5a39e3153c4cec408f4512b2670260a85ee7799b9597174ce"
     },
     {
       "id": "T33",

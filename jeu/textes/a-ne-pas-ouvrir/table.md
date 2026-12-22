@@ -11,7 +11,7 @@
 | jour 2 | EP | 0 | rejete | commission des affaires sociales | 3274 | Parkings gratuits dans les hôpitaux publics | rédigé (fiche) | fiche écrite |
 | jour 3 | S | 0 | adopte | commission spéciale chargée d'examiner le projet de loi relatif à la résilience des infrastructures critiques et au renforcement de la cybersécurité | 9794 | Supprimer l'interdiction d'affaiblir le chiffrement | rédigé (fiche) | fiche écrite |
 | jour 4 | SO | 1 | adopte | commission des lois | 3261 | Supprimer le retour du délit de séjour irrégulier | rédigé (fiche) | fiche écrite |
-| jour 5 | T | 0 | rejete | commission des affaires sociales | 7438 | Supprimer la création d'un droit à l'aide à mourir | rédigé (fiche) | fiche écrite |
+| jour 5 | SR | 0 | rejete | commission des affaires sociales | 6900 | Supprimer la baisse des droits après rupture conventionnelle | rédigé (fiche) | fiche écrite |
 | jour 6 | EP | 1 | adopte | commission des affaires économiques | 10102 | Relancer la construction et la location de logements | rédigé (fiche) | fiche écrite |
 | jour 7 | S | 1 | rejete | commission des lois | 6201 | Supprimer la rétention des terroristes après leur peine | rédigé (fiche) | fiche écrite |
 | jour 8 | SR | 0 | adopte | commission des affaires sociales | 3685 | Supprimer le gel des retraites et des aides en 2026 | rédigé (fiche) | fiche écrite |
@@ -27,7 +27,7 @@
 | jour 18 | SO | 0 | rejete | commission des lois | 4746 | Supprimer le renouvellement automatique des titres de séjour | rédigé (fiche) | fiche écrite |
 | jour 19 | SR | 0 | adopte | (résolution) | 2257 | Demander l'abrogation de la retraite à 64 ans | rédigé (fiche) | fiche écrite |
 | jour 20 | EP | 0 | adopte | commission des finances | 7372 | Nationaliser ArcelorMittal France | rédigé (fiche) | fiche écrite |
-| jour 21 | SR | 0 | rejete | commission des affaires sociales | 6900 | Supprimer la baisse des droits après rupture conventionnelle | rédigé (fiche) | fiche écrite |
+| jour 21 | T | 0 | rejete | commission des affaires sociales | 7438 | Supprimer la création d'un droit à l'aide à mourir | rédigé (fiche) | fiche écrite |
 | jour 22 | P | 0 | rejete | commission du développement durable et de l'aménagement du territoire | 6615 | Interdire les constructions nouvelles sur les glaciers | rédigé (fiche) | fiche écrite |
 | jour 23 | T | 1 | adopte | commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants | 8308 | Rendre imprescriptibles les crimes commis sur des mineurs | rédigé (fiche) | fiche écrite |
 | jour 24 | L | 1 | rejete | commission des affaires économiques | 10090 | Supprimer l'essai qui confie le droit au logement aux villes | rédigé (fiche) | fiche écrite |

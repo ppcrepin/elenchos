@@ -4,7 +4,7 @@
  "rang": 1,
  "titre": "Inscrire le consentement dans la définition du viol",
  "lignes": [
-  "Le viol était défini par la violence, la contrainte, la menace ou la surprise.",
+  "Le viol n'était défini que par la violence, la contrainte, la menace ou la surprise.",
   "Tout acte sexuel sans consentement deviendrait une agression sexuelle ou un viol.",
   "Le consentement devrait être libre et éclairé ; le silence seul ne vaudrait pas accord."
  ],
@@ -53,7 +53,7 @@
    "id": "r2",
    "cote": "pour",
    "pole": "aucun",
-   "texte": "Aujourd'hui, 73 % des plaintes pour viol sont classées sans suite, faute de preuves matérielles.",
+   "texte": "Aujourd'hui, 73 % des plaintes pour viol sont classées sans suite, faute de preuves ou d'éléments matériels.",
    "depute": {
     "nom": "Émilie Bonnivard",
     "feminin": true,
@@ -105,7 +105,7 @@
  "empreinte": "",
  "_notes": {
   "Choix": "Remplace l'ancien T15 (superdividendes, scrutin 9341) : amendement adopté en première lecture dans la première partie du projet de loi de finances pour 2027, que l'Assemblée a rejetée le 4 novembre 2026 (scrutin 9759) ; l'amendement est tombé avec elle (arbitrage de l'équipe, point a ; D-073 point 5). Le budget a ensuite été adopté en lecture définitive le 18 décembre 2026 (texte adopté n° 413, article 49, alinéa 3, de la Constitution) : le remplacement tient, car le vote servi aurait été celui d'une mesure tombée en première lecture, et la mesure n'est pas dans le texte n° 413 (aucune « contribution additionnelle sur les revenus distribués », le dispositif de l'amendement n° I-3944 ; recherche dans le texte faite le 21 décembre 2026). Pour tout futur candidat de ce budget, lire le texte n° 413, pas seulement le rejet de novembre. Le budget 2027 garde deux fiches au plus (D-073 point 6 : T01 et T17, dont les mesures ne sont pas non plus dans le texte n° 413, vérification de fidélité, quatrième passe). Le scrutin 3061 était dans la table (tradition ou changement, sens 1, adopté) ; la case du jour 12 a changé de tension (égalité ou mérite devenue tradition ou changement).",
-  "Objet": "Ensemble de la proposition de loi modifiant la définition pénale du viol et des agressions sexuelles (dossier DLR5L17N51349), texte de la commission mixte paritaire, adopté le 23 octobre 2025 (155 pour, 31 contre) ; le Sénat l'a voté le 29 octobre 2025 : à la date du vote, le Sénat devait encore voter (navette). Loi promulguée le 6 novembre 2025.",
+  "Objet": "Ensemble de la proposition de loi modifiant la définition pénale du viol et des agressions sexuelles (dossier DLR5L17N51349), texte de la commission mixte paritaire, adopté le 23 octobre 2025 (155 pour, 31 contre) ; le Sénat l'a voté le 29 octobre 2025 : à la date du vote, le Sénat devait encore voter (navette). Loi n° 2025-1057, promulguée le 6 novembre 2025 (aucune saisine du Conseil constitutionnel au dossier, rapport de fidélité n° 16 (verifications/reprise-modele-22-decembre/fidelite/rapport-16-2026-12-22.md)).",
   "Auteur": "Marie-Charlotte Garin, première signataire, avec Véronique Riotton ; déposée le 21 janvier 2025 ; groupe au dépôt : Écologiste et Social (organe PO845439).",
   "Lignes": "Débat : critères matériels (violence, contrainte, menace ou surprise : Lise Magnier, Émilie Bonnivard), gardés par le texte, qui ajoute l'absence de consentement à la définition ; consentement « libre et éclairé, spécifique, préalable et révocable », qui « ne peut être déduit du seul silence ou de la seule absence de réaction de la victime » (texte n° 1982, article premier ; Sophie Ricourt Vaginay, paragraphe 3854061). « spécifique, préalable et révocable » non dits, faute de place. Ligne 1 à l'imparfait : la loi est promulguée depuis le 6 novembre 2025 (vérification de fidélité, troisième passe) ; ligne 3 : « seul » ajouté (même vérification).",
   "Tension": "Lue « tradition ou changement » : une définition ancienne, bâtie par des siècles de droit et de jurisprudence, contre une définition nouvelle. Autre lecture possible à l'annotation : Sécurité/Liberté (protéger les victimes contre les droits de la défense).",
@@ -113,6 +113,9 @@
   "Groupes": "Horizons & Indépendants (r1), sous sa borne (D-044). L'Union des droites pour la République a son nom en toutes lettres depuis le 5 septembre 2025 : la séance est du 23 octobre 2025.",
   "r1": "Retouchée (vérification de fidélité, troisième passe) : l'oratrice parle d'admettre le principe du consentement, pas de l'inscrire dans le droit pénal [3854136].",
   "Place": "Texte entier adopté : au plus deux textes entiers adoptés par fenêtre de 28 jours (C21, l'objet du vote compte comme une forme, arbitrage de l'équipe, D-073 point 9). Les jours 1 à 28 ont déjà T04 et T09 : la fiche passe en réserve (rang 1) le 20 décembre 2026, à promouvoir au jour 29 ou après (table).",
-  "Attente": "Sortie du lot de lancement le 21 décembre 2026 (rôle d'avant : reserve 1). Toutes ses vérifications sont passées (fidélité n° 3 et n° 4, annotation vague 4 sans écart, relevé, recoupement libre). Texte entier adopté : jour 29 ou après (C21, deux textes entiers adoptés au plus par fenêtre de 28 jours ; T04 et T09 tiennent la première). Sortie de la réserve pour que le lot scellé ne porte que des textes à servir ; revient par allongement."
+  "Attente": "Sortie du lot de lancement le 21 décembre 2026 (rôle d'avant : reserve 1). Toutes ses vérifications sont passées (fidélité n° 3 et n° 4, annotation vague 4 sans écart, relevé, recoupement libre). Texte entier adopté : jour 29 ou après (C21, deux textes entiers adoptés au plus par fenêtre de 28 jours ; T04 et T09 tiennent la première). Sortie de la réserve pour que le lot scellé ne porte que des textes à servir ; revient par allongement.",
+  "Lecture (quatrième tour)": "Première lecture propre sur le modèle de relecture, 22 décembre 2026 (verifications/reprise-modele-22-decembre/annotation-4/) : a7 et a8, paquet A seul, lisent « sécurité ou liberté » (protection des personnes ; tous deux hésitent avec « tradition ou changement ») ; les quatre raisons sont lues sans écart (b3, b4). Règle posée d'avance (cas T19) : les lecteurs citent le fond (la protection des personnes contre leur liberté de disposer d'elles-mêmes), non une ligne ; T15 n'entre pas sous « tradition ou changement ». Pas de clé « sécurité ou liberté » tant que S est à sa borne haute (C24). Reste en attente ; le jour 26 reste à pourvoir.",
+  "Ligne 1 (fidélité n° 16)": "Retouchée le 22 décembre 2026, mot pour mot du rapport de fidélité n° 16 (verifications/reprise-modele-22-decembre/fidelite/rapport-16-2026-12-22.md), E1 : « n'était défini que par » au lieu de « était défini par ». Le texte voté garde les quatre critères (article 222-22) et ne touche pas l'article 222-23 sur ce point ; l'imparfait seul laissait croire qu'ils sortaient de la définition, ce que dit le camp « contre ». Ancienne ligne : « Le viol était défini par la violence, la contrainte, la menace ou la surprise. ». La ligne ayant changé, toute entrée demande une nouvelle lecture du texte seul (paquet A).",
+  "r2 (fidélité n° 16)": "Retouchée le 22 décembre 2026, mot pour mot du rapport de fidélité n° 16 (verifications/reprise-modele-22-decembre/fidelite/rapport-16-2026-12-22.md), E2 : les mots de l'oratrice (« faute de preuves ou d'éléments matériels ») au lieu de « faute de preuves matérielles ». Même extrait [3854106], même pôle (« aucun »)."
  }
 }

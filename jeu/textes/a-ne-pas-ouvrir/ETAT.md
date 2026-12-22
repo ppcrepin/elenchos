@@ -1195,3 +1195,87 @@ Les paquets sont dans deux dossiers séparés :
 Lot : jour 1 (T35, venue du jour 25), jour 18 (T27), jour 25 (T36, venue du jour 26). Jour 26 vide (proposition : T15). Jour 23 : inchangé (T30, sortie décidée, non ouverte, en cours de remplacement par un autre agent). Fiche retirée : T04.
 
 Outils de ce tour (scratchpad, `contenu-18-scripts/`) : `tour3.py` (sortie de T04, rangs de T35 et T36, état d'origine de T27), `paquet18b.py`. Essais sur copie : `contenu-18/essai-r3/B` (jour 1 repourvu) et `contenu-18/essai-r3/B15` (avec T15 au jour 26).
+
+## 22 décembre 2026 — dix-huitième agent Contenu, quatrième tour : « tradition ou changement » ne tient sur aucun texte du lot
+
+Sources :
+- `verifications/reprise-modele-22-decembre/annotation-4/` (LISEZ-MOI.md, comparaisons, doutes de a7 et a8) ;
+- `verifications/reprise-modele-22-decembre/lot-propre/` (LISEZ-MOI.md, comparaisons, doutes de t1 et t2) ;
+- `verifications/reprise-modele-22-decembre/fidelite/rapport-16-2026-12-22.md`.
+
+`verifications/a-traiter.md` n'est pas touché : ce qui suit est à y reporter par l'orchestrateur. Lot de test contrôlé après chaque enregistrement (premiers jours 21 et 22, avec et sans `--organes`) : OK ; `npm run -s controle` : OK ; 16 clés.
+
+### 1. Correction des décomptes
+
+La lecture des tensions du matin (`annotation/`, a1 et a2) est nulle : les lecteurs avaient vu le paquet B. Les décomptes des tours précédents qui la comptaient sont corrigés, et aucune décision ne change :
+- **T30** : quatre lectures propres « sécurité ou liberté » (a3 et a4 ; t1 et t2) ;
+- **T04** : deux « sécurité ou liberté » sur la ligne en place (a5, a6) et deux « solidarité ou responsabilité » sur la ligne inexacte (a3, a4). La sortie tient (cas T19 : la nouvelle lecture n'a pas lu la clé) ;
+- **T07** : quatre lectures propres sur quatre tiennent la clé ; la marque « fragile » est levée.
+Les notes des fiches sont corrigées.
+
+### 2. T08 : sort de « tradition ou changement »
+
+- Lectures propres : t1 lit « sécurité ou liberté », t2 « tradition ou changement ». Un seul lecteur s'écarte : c'est le cas T13, qui demande une troisième lecture. a7 et a8, où T08 servait de témoin, lisent tous deux « sécurité ou liberté ». Une lecture sur quatre tient la clé.
+- **Pas de réécriture.** Les lecteurs citent le fond du débat (« protéger les plus fragiles » contre « la liberté de choisir sa fin de vie »), et non un mot des lignes. Une ligne qui ferait lire la tradition ajouterait un indice que le vote ne porte pas.
+- **Pas de clé « sécurité ou liberté ».** S est à 5 pour 25 textes du jour, la borne haute de C24 ; un sixième la dépasserait.
+- **Échangée avec T25** :
+  - T08 passe du jour 5 au jour 21 : le jour à repourvoir s'ouvre le 10 janvier 2027 à 18h (P = 21) ou le 11 (P = 22), au lieu du 25 ou du 26 décembre ;
+  - T25 (« solidarité ou responsabilité », relue sans écart) passe du jour 21 au jour 5 ;
+  - aucun orateur commun avec les nouveaux voisins, et pas de tension voisine identique.
+  T08 reste au lot, non ouverte, jusqu'à son remplacement : sans elle, C3 ou C24 échoue. L'échange se défait en un geste.
+- **La réserve 1** (7894, même dossier, même débat) tombe avec T08.
+- Clés réindexées : les deux clés C16 de T25 (`d3e99a75` devient `83acef61`, même constat, mêmes noms).
+
+### 3. T15 : n'entre pas ; fiche retouchée pour l'avenir (fidélité n° 16)
+
+- **Lecture** : première lecture propre (a7, a8), « sécurité ou liberté » pour les deux lecteurs. Ils hésitent avec « tradition ou changement » et parlent de la protection des personnes contre leur liberté de disposer d'elles-mêmes. Les raisons sont lues sans écart (b3, b4), mais c'est le paquet B qui leur donne la tension. Le cas T19 suppose une ligne qui porte la lecture divergente ; ici, c'est le fond. T15 n'entre pas sous « tradition ou changement ». Il n'y a pas non plus de clé « sécurité ou liberté » tant que S est à sa borne.
+- **Fidélité n° 16** :
+  - confirmés : le vote, l'auteure, les quatre orateurs, leurs groupes et leurs votes, la loi n° 2025-1057 (aucune saisine du Conseil constitutionnel au dossier) ;
+  - E1 et E2 appliquées mot pour mot dans `source/en-attente/T15-3061.json`, pour toute entrée future. Ligne 1 : « Le viol n'était défini que par la violence, la contrainte, la menace ou la surprise. » (84 signes ; le texte garde les quatre critères). r2 : « … faute de preuves ou d'éléments matériels. » (108 signes, les mots de l'oratrice) ;
+  - note « Objet » complétée du numéro de la loi.
+  La ligne 1 ayant changé, toute entrée demande une nouvelle lecture du texte seul (paquet A). La fiche retouchée passe les contrôles du serveur au jour 26, sur copie.
+- **T27** : r4 identique, caractère pour caractère, à son état d'avant la reprise (rapport n° 16).
+- Le relevé de 3061 n'est plus utile tant que T15 n'entre pas.
+
+### 4. C24 et les jours à repourvoir (premiers jours 21 et 22 : même verdict, C24 ne dépend pas du premier jour)
+
+- **Aujourd'hui** : T08 (jour 21) et T30 (jour 23) tiennent la borne basse de « tradition ou changement » (2 pour 25 textes du jour), mais ni l'une ni l'autre ne doit s'ouvrir.
+- **Essai sur copie** : avec deux textes d'une autre tension aux jours 21 et 23, le seul constat nouveau est `C24:lot:-:tension:T:0`, à confirmer (borne basse 2). En les retirant sans remplaçant, S, EP et SO passent au-dessus de la borne haute (4 pour 23 textes) et tous les rangs bougent : il faut des remplaçants.
+- **Jours à repourvoir**, et tensions permises :
+  - **jour 21** : s'ouvre le 10 ou le 11 janvier ; voisins EP et P ; SR, EM ou L ;
+  - **jour 23** : s'ouvre le 12 ou le 13 janvier ; voisins P et L ; SR ou EM ;
+  - **jour 26** : vide ; voisins SO (jour 25) et EP (T39, jour 27, si elle entre) ; SR, P, EM ou L.
+  Dans les trois cas, « tradition ou changement » seulement avec un vrai texte de cette tension. S, EP et SO sont à 5, la borne. De préférence : L (1 texte, sous la borne basse : clé `C24:lot:-:tension:L:1`) et SR de sens 1 (les 3 SR sont de sens 0, C23).
+- **Les cases T de la table** (jours 28, 41, 48, 55 et réserve 1) sont toutes exposées au même constat.
+
+### 5. Les textes ou l'axe ?
+
+- **Ce que montrent les lectures propres** : 26 et 27 tensions sur 28 conformes, et les seuls écarts portent sur les textes T. Chaque texte T lu jusqu'ici l'est en « sécurité ou liberté » : T30 4 sur 4, T15 2 sur 2, T08 3 sur 4.
+- **Ce que disent les doutes** :
+  - les lecteurs voient la tradition, mais en second : « hésitation avec T » pour T08, T15 et T30 ;
+  - la même hésitation revient sur des textes d'autres tensions : « changement des pratiques autour de la procréation », « retour à l'état antérieur », « préserver », « rupture avec un principe ancien du droit ».
+- **Lecture** :
+  - « la tradition ou le changement » est un cadre de temps, présent dans toute réforme (l'ancien contre le nouveau) ; il perd contre tout axe de fond ;
+  - nos textes T ont été choisis sur ce critère de temps (un principe ancien du droit contre une réforme), dans des domaines où le fond est la protection des personnes contre leur liberté, c'est-à-dire S.
+- **Réponse franche** : avec le seul libellé « la tradition ou le changement », qui est aussi celui que voient les joueurs (`produit.md`, règle 16), le paquet ne peut pas porter honnêtement ces trois textes. Leur tension honnête est S.
+  - Un texte tient en T si son fond est une tradition elle-même : un usage, un patrimoine, un mode de vie, un symbole, une langue. De tels textes sont rares dans les votes récents (`docs/etape-6/couvrir-les-textes.md` ; D-064), et la laïcité est écartée (`projet.md` §5).
+  - Les sept autres axes tiennent.
+  - Le problème tient donc à l'axe tel qu'il est nommé, croisé avec notre façon de choisir les textes, plus qu'à un texte en particulier.
+
+### 6. Options, par ordre
+
+1. **Pour le lot de lancement : aucun texte T, et les jours 21, 23 et 26 pourvus dans d'autres tensions** (point 4), avec la clé `C24:lot:-:tension:T:0`.
+   - C'est la seule option tenable avant le 10 janvier.
+   - Arbitrage de l'équipe (D-062 point 5), à dire au porteur et à ratifier, comme D-064 et D-080. Elle touche la règle 16 de `produit.md` (huit tensions en circulation ; D-064 suppose des textes « tradition ») et la règle 17 (le curseur de cette tension reste flou pendant tout le lot de lancement) ; C24 est « à confirmer » par Contenu.
+2. **Chercher de vrais textes T** : le fond doit être une tradition, pas « l'ancien contre le nouveau ».
+   - Chaque candidat passe d'abord un paquet A propre de trois lignes, à deux lecteurs, avant qu'on écrive la fiche.
+   - Cela reste dans les règles en place : fenêtre de 24 mois pour T (D-073 point 3), 3 pour 1 (D-064). Pas d'arbitrage nouveau.
+   - Chances faibles : les recherches des agents précédents et la mienne n'ont rien trouvé de propre. C'est à viser pour l'allongement (jours 28 et suivants), pas pour le lancement.
+3. **Poser l'axe au porteur**, en question de fond regroupée (D-009), si l'option 2 ne donne rien. Trois voies :
+   - garder T, en sachant qu'il sera rare ;
+   - changer le libellé vu par les joueurs, après une nouvelle lecture propre de tout le lot ;
+   - passer à sept tensions.
+   Toutes touchent des décisions validées par le porteur : `produit.md` règles 16 et 17, E2 (D-030), D-053 point 3 (libellés), `projet.md` §5, et C24 (⌊n/8⌋, calé sur huit tensions). Si S retrouve de la place, T15 retouchée pourrait entrer en S, après une nouvelle lecture du texte seul.
+   **Changer le seul libellé du paquet, sans changer celui des joueurs, serait truquer la mesure** : je l'écarte.
+
+Outils de ce tour (scratchpad, `contenu-18-scripts/`) : `tour4.py`. Essais sur copie : `contenu-18/essai-r4/` (`sim2`, `sim3`, `swap`) et `contenu-18/travail-r4/` (T15 retouchée au jour 26).

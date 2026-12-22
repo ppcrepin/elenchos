@@ -144,8 +144,8 @@
   {
    "role": "jour",
    "rang": 5,
-   "id": "T08",
-   "tension": "T",
+   "id": "T25",
+   "tension": "SR",
    "sens": 0,
    "issue": "rejete",
    "procedure": false,
@@ -156,9 +156,9 @@
     "objet:amendement",
     "ligne fixe de suppression"
    ],
-   "scrutin": 7438,
+   "scrutin": 6900,
    "etat": "rédigé (fiche)",
-   "sujet": "Supprimer la création d'un droit à l'aide à mourir"
+   "sujet": "Supprimer la baisse des droits après rupture conventionnelle"
   },
   {
    "role": "jour",
@@ -441,8 +441,8 @@
   {
    "role": "jour",
    "rang": 21,
-   "id": "T25",
-   "tension": "SR",
+   "id": "T08",
+   "tension": "T",
    "sens": 0,
    "issue": "rejete",
    "procedure": false,
@@ -453,9 +453,9 @@
     "objet:amendement",
     "ligne fixe de suppression"
    ],
-   "scrutin": 6900,
+   "scrutin": 7438,
    "etat": "rédigé (fiche)",
-   "sujet": "Supprimer la baisse des droits après rupture conventionnelle"
+   "sujet": "Supprimer la création d'un droit à l'aide à mourir"
   },
   {
    "role": "jour",
