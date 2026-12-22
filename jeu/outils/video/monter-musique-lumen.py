@@ -1,6 +1,6 @@
-"""Le montage de la musique de la proposition 1 : « Emotional Cinematic Orchestra Piano », d'Echoes of Lumen (Pixabay,
-licence de Pixabay : usage gratuit, sans obligation de citer l'auteur ; D-063), proposée par le porteur le 22 décembre
-2026 pour la vidéo actuelle.
+"""Le montage de la musique de la vidéo (D-090 ; d'abord « proposition 1 », D-089) : « Emotional Cinematic Orchestra
+Piano », d'Echoes of Lumen (Pixabay, licence de Pixabay : usage gratuit, sans obligation de citer l'auteur ; D-063),
+proposée par le porteur le 22 décembre 2026. Lancé avec --retournement 46.433 --logo 53.067 --fin 61.8 (D-093).
 
 Le morceau dure 2:24 : une introduction douce (0:03), une première montée (sommet vers 0:16), une longue partie pleine,
 une respiration de 1:30 à 1:42 qui finit sur un presque-silence (1:41,5 à 1:42,2), une reprise forte à 1:42,56, puis la

@@ -836,6 +836,10 @@ Après le message sur le second refus d'Apple (`docs/etape-6/envoi-apple-refus.m
 2. **Un envoi** : une exécution de `app-testflight.yml` avec `envoyer` et la signature `droits`, deux tentatives au plus (l'export, puis altool). Une exécution arrêtée avant l'étape d'envoi, sans que rien soit parti chez Apple, peut être relancée sur la même version ; toute correction demande une nouvelle mise en ligne, donc un nouvel « allez-y » ; un envoi refusé aussi.
 3. Si Apple accepte, la fabrication arrive dans TestFlight. Sinon, on lit le refus masqué, puis le plan B s'il le faut, avec ses propres « allez-y ».
 
+### D-093 — Vidéo Lumen : ἔλεγχος seul une seconde ; 61,80 s · Arbitré par l'équipe (22 décembre 2026), à ratifier par le porteur, renversable
+
+Au titre de D-090 point 5 et de la note relue de `docs/etape-6/video-grecque.md` (partie 6). Dans la fin « le nom et son sens », ἔλεγχος reste seul 1,00 s avant son sens, au lieu de 0,40 s (demande de Game design, « environ une seconde » ; la valeur exacte est de l'orchestrateur, UX n'ayant pas été consulté). **Modifie D-086 point 3 pour la durée** : 61,80 s au lieu de 61,20 s. D-086 point 1 tient. D-086 point 5 tient pour le logo seul 1,50 s, « Fait pour l'iPhone. » une fois le sens lu et le sens en 48/60 px ; son calage sur les accords du nocturne est sans objet depuis D-090 (le logo se cale sur l'accord de Lumen, à 53,40 s). Les 0,40 s n'étaient dans aucune décision. Le porteur le lit dans le message de livraison, qui lui offre de revenir à l'ancien temps. Sources : `docs/etape-6/video-lumen.md` ; `docs/etape-6/rapports/video-lumen-coherence.md`.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
