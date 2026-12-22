@@ -71,6 +71,57 @@
 - **Outils alignés sur C27 (D-073 point 9)** : `outils/construire.py --premier-jour AAAA-MM-JJ` (répétable) porte C26 et C27 comme le serveur, avec la même base (P + rang), les mêmes motifs et les mêmes clés. Un essai différentiel donne les mêmes constats sur quatre premiers jours, cas limites compris. `planifier.py` ne compte pas l'âge, puisque les cases prévues n'ont pas de date.
 - Contrôles P = 21 et P = 22 (`--lancement --comptes`, et avec `--organes`), `npm run -s controle`, `construire.py` : **OK**, 0 bloquant ; **16 clés** (deux reprises : empreinte changée, constat inchangé).
 
+## Jour 23 : candidats, dix-neuvième agent
+
+*Dix-neuvième agent Contenu, 22 décembre 2026. Liste courte seulement : aucune fiche écrite, aucun fichier du lot touché, rien de commité. Le brief visait le jour 23 ; les mises à jour du coordinateur l'étendent aux trois jours à repourvoir (21, 23, 26), dans l'ordre de D-081, point 3 : d'abord « la solidarité collective ou la responsabilité individuelle » en sens 1 (ses trois textes sont de sens 0), puis « la décision locale ou la décision nationale », puis seulement EM et P. Les lots cachés des essais n'ont pas été ouverts : le recoupement reste à faire par l'agent qui y a droit.*
+
+- **Cadre retenu.** T08 (jour 21) et T30 (jour 23) sortent de la copie ; le jour 26 est vide. Tensions permises sans deux jours de suite : jour 21 SR, EM ou L (voisins EP et P) ; jour 23 SR ou EM (voisins P et L) ; jour 26 SR, P, EM ou L (voisins SO et EP). S, EP et SO sont pleines ; aucune T (D-081, point 1). Le sens est celui du pôle du côté « pour » (T34, L1 : la suppression qu'on vote défend la décision nationale).
+- **Formes (C21, fenêtre des jours 1 à 28, `contenu-16-scripts/fenetres.py`)** : aux trois jours, toutes les formes d'objet sont permises ; un seul texte entier adopté de plus au maximum (il y en a un). Les trois candidats retenus sont des amendements adoptés : la forme passe de 6 adoptés pour 11 rejetés à 9 pour 11 ; 14 rejets sur 28 (C20 tient).
+- **Commissions (C25)** : affaires sociales 4 → 6 avec les deux textes SR (plafond atteint : plus aucun texte de cette commission aux jours 1 à 28) ; affaires économiques 3 → 4.
+
+**Jour 21** (service le 10 janvier 2027 avec P = 21, le 11 avec P = 22)
+
+1. **9900, SR sens 1** : amendement n° 1 (rect.) de Sylvie Bonnet rétablissant l'article premier de la proposition de loi sur l'épargne salariale (déblocage exceptionnel jusqu'à 5 000 euros, net de prélèvements sociaux) ; adopté 66 contre 23 le 16 novembre 2026 (environ 2 mois au service). Pourquoi SR : le « pour » défend qu'on dispose de son épargne (Alexandre Dufosset, RN) ; le « contre » oppose les cotisations et la solidarité (Yannick Monnet : « vous nuisez à la solidarité » ; Gabrielle Cathala, Louise Morel, Eva Sas, Romain Eskenazi). Le débat est celui des sous-amendements (scrutin 9897, mêmes paragraphes), riche et à quatre groupes au moins. Meilleur placé au jour 26 (voir la combinaison).
+2. **9904, SR sens 1** : s'il ne va pas au jour 23 (même dossier).
+3. **1695, L sens 0** : amendement n° 19 de François Jolivet (simplification du droit de l'urbanisme et du logement, après l'article 2), adopté 65 contre 44 le 15 mai 2025 ; **plus de 18 mois au service (19,9 mois) : clé C27**, plafond 5, trois utilisées avec lui. Pourquoi L : laisser le maire déroger, pour un projet, à des règles d'urbanisme générales (Mickaël Cosson, Dem : « ce que vit un maire face à un projet ») ; « contre » : Pierre Pribetich (SOC), Harold Huwart (LIOT). Quatre groupes (HOR, Dem, SOC, LIOT). **À lire avant la fiche** : que les deux « contre » portent bien la décision nationale (règle commune) et pas seulement la méthode (« urbanisme de projets »).
+4. 6075, L (rapport demandé sur la carte scolaire, regroupements pédagogiques intercommunaux, 9 avril 2026) : objet faible (une demande de rapport), débat qui glisse vers public et privé ; en dernier recours.
+- EM ou P au jour 21 : aucun candidat propre.
+
+**Jour 23** (service le 12 janvier 2027, ou le 13)
+
+1. **9904, SR sens 1** : amendement n° 3 de Sylvie Bonnet rétablissant l'article 2 bis du même texte (déblocage anticipé dès le premier enfant, au lieu de la règle actuelle), adopté 60 contre 38 le 16 novembre 2026 (environ 2 mois). « Pour » : Sylvie Bonnet (DR), Gérault Verny (UDR) ; « contre » : Yannick Monnet (GDR, les cotisations qui manquent à la sécurité sociale), Hadrien Clouet (LFI). Débat mince (Verny et Clouet parlent surtout du SMIC) : la raison inattendue de chaque côté sera à chercher de près. Clés C16 attendues : « Yannick » et « Hadrien » (prénoms en Y et en H).
+2. **9900, SR sens 1** : possible ici aussi (aucun orateur commun avec T33 ni T34 parmi ceux retenus ; Valérie Létard, oratrice de T34, ne doit pas en être une raison).
+- EM au jour 23 : aucun candidat propre (9202 se lirait EP ; 1544, EP ou SR).
+
+**Jour 26** (service le 15 janvier 2027, ou le 16)
+
+1. **9900, SR sens 1** (ci-dessus).
+2. **9904, SR sens 1** (s'il ne va pas au jour 23).
+3. **1695, L sens 0** (ci-dessus ; 20 mois au service, clé C27).
+4. **6574, L sens 0** : amendement n° 47 de Julien Brugerolles à l'article premier de la proposition de loi pour une montagne vivante et souveraine (informer aussi les communes des prévisions d'effectifs scolaires), adopté 45 contre 10 le 13 mai 2026 (8 mois). Même dossier que T33 (jour 22) : deux textes, le plafond. **Risque** : le « contre » (Benoît Blanchard, HOR ; Danièle Carteron, EPR ; le ministre) parle de rédaction (« collectivité territoriale est plus juste »), pas de décision nationale ; même défaut que celui qui a fait écarter 8421.
+- P au jour 26 : aucun candidat propre trouvé.
+
+**Combinaison recommandée (B) : jour 21 = 1695 (L0), jour 23 = 9904 (SR1), jour 26 = 9900 (SR1).** Deux SR de sens 1 d'abord, une L ensuite, comme le veut D-081 : SR passe à 5 textes (borne haute de C24 atteinte), 3 de sens 0 pour 2 de sens 1 ; L passe à 2 (la clé `C24:lot:-:tension:L:1` devient sans objet). Elle espace mieux que la variante C (jour 21 = 9900, jour 26 = 1695) : SR aux jours 19, 23 et 26 au lieu de 19, 21 et 23 ; le dossier de l'épargne salariale à trois jours d'écart au lieu de deux ; pas trois textes des affaires économiques de suite (24, 25, 26). Aucun député en raison deux jours de suite ; Sylvie Bonnet atteint 3 raisons (plafond) avec 9904.
+
+**Essais sur copie** (`contenu-19-scripts/essai3.py` : retire T08 et T30, pose des fiches-ébauches aux attributs réels, raisons factices aux vrais orateurs ; planificateur, `construire.py --premier-jour 2026-12-21 --premier-jour 2026-12-22`, serveur `--lancement`, P = 21 et P = 22, avec et sans `--organes`) :
+
+- **B, les trois jours seuls** (`contenu-19/essai/B-seuls`) : ordre trouvé à l'essai 1 ; 29 textes, 0 bloquant ; serveur **OK** aux quatre passes. **B avec T39 au jour 27 et T38 au jour 28** (`contenu-19/essai/B-avec`) : ordre trouvé à l'essai 1 ; 31 textes, 0 bloquant ; **OK** aux quatre passes. Une case prévue retirée de la copie : « À remplacer (case ajoutée : 3061 … » (L0, amendement adopté), que 1695 remplit ; sans ce retrait, C23 bloque sur la table entière (L, 5 sens 0 pour 3 sens 1).
+- **C** (`contenu-19/essai/C-seuls`, `C-avec`) : ordre trouvé ; 0 bloquant au constructeur ; au serveur, deux constats à confirmer seulement (C16 « Harold », C27 de 1695, empreinte nouvelle parce que le rang change).
+- **Repli L + SR + L** (1695, 9904, 6574 ; `contenu-19/essai/final-seuls`, `avec-c`) : OK aux quatre passes, à condition de retirer les deux cases L0 « case ajoutée : 3061 » et « 8421 ».
+- Clés ajoutées à la copie de `confirmations.json` (jamais à l'original) : les C16 et C27 ci-dessus ; `C24:lot:-:tension:T:0` (D-081) ; pour T39 et T38 seulement, `C18` (titres et ligne 1), `C27:T39`, `C24` EP:6 et SO:6. Ces dernières ne viennent pas des candidats.
+
+**À vérifier par l'auteur des fiches**
+
+- **Sort final (D-073, point 7)** : le texte a été adopté en CMP le 15 décembre 2026 (10429) ; vérifier dans le texte adopté que l'article premier (5 000 euros) et l'article 2 bis (premier enfant) y sont restés.
+- **Même loi que T19 (10429, retirée)** : T19 n'est plus au lot (dossier à 0 texte) et les lecteurs l'ont lue SR, la tension voulue ici. 9905 (vote de l'ensemble en première lecture) est écarté : même mesure que T19.
+- Les quatre raisons de chaque fiche sont à prendre dans le compte rendu (les ébauches n'ont servi qu'aux comptes : groupes, élisions, plafonds).
+
+**Écartés** : 7260 (même mesure que T25, au jour 5 : jamais les deux) ; 9897 (sous-amendement qui enrichit seulement le rapport d'évaluation : l'objet ne porte pas la tension) ; 929 (C14 : un seul groupe « contre ») ; 1700 (carrières : se lirait P) ; 6071 et 6072 (un seul groupe « contre ») ; communes nouvelles 10364 à 10381 (aucun débat au relevé) ; budgets 2027 (D-073, point 5, et sort final) ; 6283 (sort renversé) ; 5941, 5958 et 5741 (lecture S).
+
+**Pistes T pour le jour 28 et après** (hors priorité, faibles) : 1351 (CESER maintenus, simplification de la vie économique, avril 2025 : clé C27, lecture L possible) ; 6133 (motion de procédure sur le 1er mai : débat confus). Aucune ne pose une tradition comme sujet net.
+
+*Sommes de contrôle : six fichiers du lot diffèrent de l'état où j'ai commencé (`lot-test.json`, `table.json`, `table.md`, `confirmations.json`, `source/lot-source.json`, `source/en-attente/T15-3061.json`) ; tous viennent des commits du dix-huitième agent et de l'orchestrateur (5ae10f2, e7a8dcb, 3696b4e) ; `git diff HEAD -- jeu/` est vide avant cette section.*
+
 ## À ratifier ou à savoir
 
 - **Deux questions du rapport de fidélité n° 9** : (1) T33 r3 et T30 r4 sont deux raisons « contre » dont l'orateur donne une autre raison à son vote (l'origine de l'amendement, la méthode) ; rien de faux ; faut-il une règle qui le borne ? (2) Pour T33, l'argument le plus solide du « contre » n'est dit que par le ministre, sans groupe : même question que pour les rapporteurs (rapport n° 7), à poser une fois.
