@@ -99,7 +99,7 @@ Apple et Google restent les connexions de la première version.
   - l'entrée du journal note « allez-y écrit du 22 décembre, donné par QCM ».
 - **Sur l'une des deux réponses « Oui »** :
   - rien ne change dans l'application : les textes de TestFlight (description et « What to Test ») informent les proches, et le retour par capture est coupé (avis de Juridique du 22 décembre, `rapports/testflight-proches-juridique.md`) ;
-  - les gestes de 5.6 (`sortie/testflight-proches-gestes.md`), déjà relus par Juridique et Cohérence, passent par le Vérificateur, puis s'ajoutent au guide ; la ligne « Les heures » de 5.6 suit la réponse ;
+  - les gestes de 5.6 (`sortie/testflight-proches-gestes.md`), relus par Juridique, Cohérence (deux fois) et le Vérificateur, corrections appliquées, s'ajoutent au guide ; la ligne « Les heures » de 5.6 suit la réponse (textes prêts : `rapports/testflight-proches-verification.md`, B3) ;
   - avant la première invitation : la vidéo du relecteur d'Apple est tournée (elle fait « Tout effacer »), 5.2 et 5.3 sont finis (votre cercle existe : il dépend du choix 1 de la question 2, D-077, point 1), et la page « si les données fuient » vous est remise (D-066) ;
   - le prix de la commande Scalingo du lien de relecture vous est dit avant le geste 3 de 5.6 (D-063) ;
   - dès la première invitation, l'équipe ne voit plus rien du journal du serveur que les mots nommés par le guide (partie 6), ni aucun total des mesures.
