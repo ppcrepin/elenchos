@@ -1,6 +1,6 @@
 # Point du mardi 22 décembre au matin : message et QCM
 
-*Orchestrateur, 21 décembre 2026, dans la nuit. Deuxième version, d'après les relectures de Cohérence (`rapports/point-matin-coherence.md`, compatible avec réserves) et du Vérificateur (`rapports/point-matin-verification.md`, OK avec corrections) : toutes leurs corrections sont appliquées. Puis relecture courte du Vérificateur (`rapports/point-matin-verification-2.md`, OK avec corrections mineures, clarté 8/10) : ses corrections A à G sont appliquées ; la réserve de A est levée depuis, l'ajout au contrôle des textes ayant été relu par Cohérence et le Vérificateur (`rapports/d074-point3-coherence.md`, `d074-point3-verification.md`), corrections appliquées, 868 tests. Le message part en texte. Les quatre questions partent ensuite ensemble, en un seul QCM (outil `AskUserQuestion`). Ce qui est entre crochets se met à jour le matin même.*
+*Orchestrateur, 21 décembre 2026, dans la nuit. Deuxième version, d'après les relectures de Cohérence (`rapports/point-matin-coherence.md`, compatible avec réserves) et du Vérificateur (`rapports/point-matin-verification.md`, OK avec corrections) : toutes leurs corrections sont appliquées. Puis relecture courte du Vérificateur (`rapports/point-matin-verification-2.md`, OK avec corrections mineures, clarté 8/10) : ses corrections A à G sont appliquées ; la réserve de A est levée depuis, l'ajout au contrôle des textes ayant été relu par Cohérence et le Vérificateur (`rapports/d074-point3-coherence.md`, `d074-point3-verification.md`), corrections appliquées, 868 tests. Le 22 décembre vers 5h, la question 3 et sa suite sont refaites d'après l'avis de Juridique (`rapports/testflight-proches-juridique.md` : rien dans l'application) et la relecture de Cohérence (`rapports/testflight-proches-coherence.md` : D-075, point 2, touché, d'où le choix sur les heures) ; à relire par le Vérificateur. Le message part en texte. Les quatre questions partent ensuite ensemble, en un seul QCM (outil `AskUserQuestion`). Ce qui est entre crochets se met à jour le matin même.*
 
 Sources :
 - `docs/decisions.md` : D-014, D-035, D-045, D-054, D-057, D-062, D-063 et D-075 à D-077 ;
@@ -70,9 +70,10 @@ Bonjour. Voici d'abord où en est la date, puis ce que l'équipe a fait cette nu
 
 ### Question 3 · en-tête « Proches »
 
-**Question :** Avant l'App Store, voulez-vous faire jouer 3 à 5 proches avec TestFlight ? Seul, vous ne pouvez pas essayer de deviner vos proches. Ils installent l'app TestFlight d'Apple, puis ouvrent un lien que vous leur envoyez. Apple relit d'abord cette version de test, sans délai publié. L'équipe la demande dès que le jeu est dans TestFlight. L'envoi à l'App Store n'attend ni cette relecture ni vos proches.
+**Question :** Avant l'App Store, voulez-vous faire jouer 3 à 5 proches avec TestFlight ? Seul, vous ne pouvez pas essayer de deviner vos proches. Ils installent l'app TestFlight d'Apple, puis ouvrent un lien que vous leur envoyez. Apple relit d'abord cette version de test, sans délai publié : c'est vous qui la demandez, quand l'équipe vous le dit. L'envoi à l'App Store n'attend ni cette relecture ni vos proches. Dès le premier invité, vos proches sont de vrais joueurs, avec une révélation de 18h à protéger.
 
-- **Oui, quelques proches (Recommandé)** : c'est le seul moyen d'essayer le cœur du jeu avant le public. Il faut d'abord ajouter à « Qui, durée, droits » (la page du jeu sur les données) la ligne prévue pour TestFlight : retard possible, non chiffré. Si Apple tarde, ils jouent moins de soirs, ou pas du tout, et la sortie ne bouge pas. Vous aurez quelques gestes de plus, ajoutés au guide. Modifie D-075, point 1 (vous seul dans TestFlight), et reprend en partie D-062, point 2 (vos amis dans TestFlight), sans les deux mois.
+- **Oui, et les heures reviennent (Recommandé)** : c'est le seul moyen d'essayer le cœur du jeu avant le public. Rien ne change dans l'application : TestFlight informe lui-même vos proches (avis de Juridique). Dès le premier invité, rien ne se met en ligne de 15h à 19h ni le dimanche, pour protéger leur 18h (D-043) ; votre « allez-y » du jour suffit toujours. Si Apple tarde, ils jouent moins de soirs, ou pas du tout, et la sortie ne bouge pas. Vous aurez quelques gestes de plus, ajoutés au guide (5.6). Modifie D-075, points 1 (vous seul dans TestFlight) et 2 (les heures suspendues jusqu'à la sortie), et reprend en partie D-062, point 2 (vos amis dans TestFlight), sans les deux mois.
+- **Oui, sans les heures** : pareil, mais une mise en ligne reste possible à toute heure jusqu'à la sortie. Une mise en ligne vers 18h peut gâcher la révélation de vos proches. Modifie D-075, point 1, et reprend en partie D-062, point 2.
 - **Non, seul jusqu'au store** : vos proches arrivent avec l'App Store, comme prévu par D-075.
 
 ### Question 4 · en-tête « E-mail »
@@ -96,7 +97,10 @@ Apple et Google restent les connexions de la première version.
   - avance rapide de `main` vers `mise-en-ligne` ;
   - puis le message exact « Le code est sur mise-en-ligne » ;
   - l'entrée du journal note « allez-y écrit du 22 décembre, donné par QCM ».
-- **Sur « Oui, quelques proches »** :
-  - la ligne TestFlight de « Qui, durée, droits » est posée et relue avant la fabrication ;
-  - les gestes de TestFlight pour les testeurs externes (informations de test, groupe, lien public) s'ajoutent au guide et passent par le circuit avant d'aller au porteur.
+- **Sur l'une des deux réponses « Oui »** :
+  - rien ne change dans l'application : les textes de TestFlight (description et « What to Test ») informent les proches, et le retour par capture est coupé (avis de Juridique du 22 décembre, `rapports/testflight-proches-juridique.md`) ;
+  - les gestes de 5.6 (`sortie/testflight-proches-gestes.md`), déjà relus par Juridique et Cohérence, passent par le Vérificateur, puis s'ajoutent au guide ; la ligne « Les heures » de 5.6 suit la réponse ;
+  - avant la première invitation : la vidéo du relecteur d'Apple est tournée (elle fait « Tout effacer »), 5.2 est fini, et la demi-page « si les données fuient » vous est remise (D-066) ;
+  - dès la première invitation, l'équipe ne voit plus rien du journal du serveur que les mots nommés par le guide (partie 6), ni aucun total des mesures.
+- **Sur « Oui, et les heures reviennent »** : `CLAUDE.md` et la règle 3 du guide le disent, dès la première invitation.
 - **Les achats** (domaine, Scaleway) ne se font qu'après un accord à part, avec le prix exact (D-063).
