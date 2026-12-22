@@ -1,4 +1,4 @@
-// Les écrans de la vidéo de découverte (22 décembre 2026 ; scénario d'UX, docs/etape-6/rapports/video-scenario.md).
+// Les écrans de la vidéo de découverte (22 décembre 2026 ; découpage d'UX, docs/etape-6/rapports/video-decoupage-2.md).
 // Ils sont pris dans Chromium, sur la page embarquée de l'application, avec le harnais des tests et un répondeur à la
 // place du serveur, comme les captures de l'App Store (outils/captures-app-store.ts) : aucune base, aucun vrai texte.
 // Le texte montré est T01 du lot d'exemple, entièrement inventé (textes/exemple.json) ; les proches sont inventés

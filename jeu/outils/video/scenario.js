@@ -2,7 +2,7 @@
 // Sources : le découpage d'UX, version 2 (docs/etape-6/rapports/video-decoupage-2.md), qui fixe les temps ; le passage
 // des tensions et les gestes plus courts de la Direction artistique (video-musique-tensions-da.md), le mot grec de la fin
 // en version B (video-nom-grec-da.md) ; les faits de Game design (video-tensions-game-design.md) ; l'ajout à la charte
-// (video-charte-ajout.md) ; les arbitrages de l'orchestrateur (video-fabrication.md). Les temps sont ceux d'UX ; les
+// (video-charte-ajout.md) ; les arbitrages de l'orchestrateur (video-fabrication-2.md). Les temps sont ceux d'UX ; les
 // gestes, ceux de la Direction artistique, plus courts, glissés dans ces temps (un geste plus court laisse le texte plus
 // longtemps lisible). Durée : 70,50 s ; 73,70 s en version B. Tous les mots viennent de la 1.0 ou des découpages,
 // typographiés comme la 1.0 (jeu/public/typo.js) : espace fine insécable avant ? et !, insécable avant : et dans « ».
@@ -488,6 +488,7 @@
     if (cCour !== verrou) C.remplir(cCour, courant.nom);
     if (cPrec && cPrec !== verrou) C.remplir(cPrec, ECRANS[i - 1].nom);
     for (const c of [C.a, C.b, verrou]) { c.style.zIndex = '1'; if (c !== cCour && c !== cPrec) poser(c, 0); }
+    let fondTransparent = null;
     cCour.style.zIndex = '2';
     // Dans un calque agrandi par zoom, un décalage compte double : on le divise.
     const z = (c) => (c === verrou ? 1 : G.hote.zoom);
@@ -503,10 +504,14 @@
       poser(cPrec, 1); poser(cCour, K.etat(k));
     } else {
       // Le soir tombe (1 000 ms) : Deviner s'efface dans le fond qui s'assombrit (550 ms), puis l'écran verrouillé
-      // apparaît (de 400 à 1 000 ms).
+      // apparaît (de 400 à 1 000 ms). Le fond lin de la page s'efface d'un coup : seuls ses contenus se fondent, sur le
+      // fond de l'écran qui fonce (sans cela, un rectangle plus clair que la barre d'état traverse l'écran ; Vérificateur,
+      // version 2, correction 1).
+      fondTransparent = cPrec;
       poser(cPrec, 1 - K.douce(avance(t, courant.t, 0.55)));
       poser(cCour, K.douce(avance(t, courant.t + 0.4, 0.6)));
     }
+    for (const c of [C.a, C.b]) { const page = c.querySelector('.ecran'); if (page) page.style.background = c === fondTransparent ? 'transparent' : ''; }
     // Le verrou : la notification glisse (plan 8).
     { const kn = K.entree(avance(t, 44.8, 0.5)); poser(notif, kn, 0, (1 - kn) * 48); }
 

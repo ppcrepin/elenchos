@@ -65,7 +65,7 @@ try {
   } else {
     const n0 = Math.round(Number(opt('debut') ?? '0') * IMAGES_PAR_SECONDE);
     const n1 = Math.round(Number(opt('fin') ?? String(duree)) * IMAGES_PAR_SECONDE);
-    // Le son : la musique de musique.ts, mise à -16 LUFS intégrés par un gain fixe (mesuré d'abord, pour garder ses
+    // Le son : la piste donnée par --musique (un enregistrement libre ; l'esquisse de musique.ts est abandonnée), mise à -16 LUFS intégrés par un gain fixe (mesuré d'abord, pour garder ses
     // nuances), crêtes tenues sous -1,5 dB ; sinon une piste muette.
     const musique = opt('musique');
     let son: string[] = ['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo'];
