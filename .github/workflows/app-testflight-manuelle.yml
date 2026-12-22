@@ -29,7 +29,8 @@
 #   ENVOI_COMPTE_APPLE          l'adresse e-mail du compte développeur Apple (titulaire du compte)
 #   ENVOI_MOT_DE_PASSE          un mot de passe pour app de ce compte (account.apple.com), jamais le mot de passe du compte
 # Le journal ne dit que « juste », « ÉCART », « permis », « refusé », « réussi », « échoué » ou « à voir », et les lignes
-# d'erreur de xcodebuild ou d'altool en cas d'échec.
+# d'erreur de xcodebuild ou d'altool en cas d'échec ; ce qu'altool a écrit est alors affiché en entier (fin du journal),
+# nom, équipe et adresses masqués (jeu/outils/fabrication/masquer.pl).
 #
 # Trois choix au lancement :
 # - « envoyer » : décoché (par défaut), tout est fabriqué, vérifié, puis validé par Apple (altool --validate-app, qui
@@ -415,7 +416,7 @@ jobs:
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" -derivedDataPath "$RUNNER_TEMP/derive" "${signature[@]}" \
             DEVELOPMENT_TEAM="$APPLE_ID_EQUIPE" CURRENT_PROJECT_VERSION="$NUMERO" ELENCHOS_SERVEUR="$adresse" ELENCHOS_HOTE="$hote" \
             > "$RUNNER_TEMP/archive.log" 2>&1 || {
-              grep -E "error:|\*\* ARCHIVE FAILED" "$RUNNER_TEMP/archive.log" | head -60 || true
+              grep -a -E "error:|\*\* ARCHIVE FAILED" "$RUNNER_TEMP/archive.log" | perl "$GITHUB_WORKSPACE/jeu/outils/fabrication/masquer.pl" | head -60 || true
               echo "échoué : archive (signature : $SIGNATURE ; l'autre choix de « signature de l'archive » est à essayer)"
               exit 1
             }
@@ -489,7 +490,7 @@ jobs:
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/cles/export.plist" -exportPath "$RUNNER_TEMP/export" \
             > "$RUNNER_TEMP/export.log" 2>&1 || {
-              grep -E "error:|\*\* EXPORT FAILED" "$RUNNER_TEMP/export.log" | head -60 || true
+              grep -a -E "error:|\*\* EXPORT FAILED" "$RUNNER_TEMP/export.log" | perl "$GITHUB_WORKSPACE/jeu/outils/fabrication/masquer.pl" | head -60 || true
               echo "échoué : export (signature de l'archive : $SIGNATURE)"
               exit 1
             }
@@ -572,6 +573,12 @@ jobs:
           ENVOI_MOT_DE_PASSE: ${{ secrets.ENVOI_MOT_DE_PASSE }}
           NUMERO_APP: ${{ inputs.numero_app }}
         run: |
+          # Le filtre des journaux (jeu/outils/fabrication/masquer.pl, comme dans app-testflight.yml) : le nom et l'équipe
+          # sont lus dans la signature de l'application vérifiée ; le runner les masque déjà (étape du trousseau).
+          autorite=$(codesign -dvv "$RUNNER_TEMP/ipa/Payload/App.app" 2>&1 | sed -n 's/^Authority=[^:]*: //p' | head -1 || true)
+          MASQUE_NOM="${autorite% (*}"
+          MASQUE_EQUIPE=$(printf '%s' "$autorite" | sed -n 's/.*(\([A-Z0-9]*\))$/\1/p')
+          masquer() { MASQUE_NOM="$MASQUE_NOM" MASQUE_EQUIPE="$MASQUE_EQUIPE" perl "$GITHUB_WORKSPACE/jeu/outils/fabrication/masquer.pl"; }
           # altool lit le mot de passe dans l'environnement (@env:), jamais sur la ligne de commande. On ne se fie pas à
           # son seul code de sortie : on lit aussi ce qu'il écrit.
           set +e
@@ -580,7 +587,7 @@ jobs:
           set -e
           erreurs=$(grep -E '\*\*\* Error|ERROR ITMS|ERROR:|Error Domain=|error:' "$RUNNER_TEMP/validation.log" | grep -viE 'no errors' || true)
           if [ "$code" -ne 0 ] || [ -n "$erreurs" ]; then
-            printf '%s\n' "$erreurs" | head -40 || true
+            echo "à voir : ce qu'altool a écrit, masqué (fin du journal) :"; masquer < "$RUNNER_TEMP/validation.log" | tail -80 || true
             if grep -qiE 'determine the appleID|appleID from bundleID' "$RUNNER_TEMP/validation.log"; then
               if [ -n "$NUMERO_APP" ]; then
                 echo "à voir : altool ne trouve pas l'application d'après son identifiant pour la valider ; numero_app est donné, l'envoi s'en sert et Apple jugera à l'envoi."
@@ -618,6 +625,12 @@ jobs:
               exit 1
             fi
           fi
+          # Le filtre des journaux (jeu/outils/fabrication/masquer.pl, comme dans app-testflight.yml) : le nom et l'équipe
+          # sont lus dans la signature de l'application vérifiée ; le runner les masque déjà (étape du trousseau).
+          autorite=$(codesign -dvv "$RUNNER_TEMP/ipa/Payload/App.app" 2>&1 | sed -n 's/^Authority=[^:]*: //p' | head -1 || true)
+          MASQUE_NOM="${autorite% (*}"
+          MASQUE_EQUIPE=$(printf '%s' "$autorite" | sed -n 's/.*(\([A-Z0-9]*\))$/\1/p')
+          masquer() { MASQUE_NOM="$MASQUE_NOM" MASQUE_EQUIPE="$MASQUE_EQUIPE" perl "$GITHUB_WORKSPACE/jeu/outils/fabrication/masquer.pl"; }
           if [ -n "$NUMERO_APP" ]; then
             commande=(--upload-package "$IPA" -t ios --apple-id "$NUMERO_APP" --bundle-id "$APPLICATION" --bundle-version "$NUMERO" --bundle-short-version-string 1.0)
           else
@@ -629,7 +642,7 @@ jobs:
           set -e
           erreurs=$(grep -E '\*\*\* Error|ERROR ITMS|ERROR:|Error Domain=|error:' "$RUNNER_TEMP/envoi.log" | grep -viE 'no errors' || true)
           if [ "$code" -ne 0 ] || [ -n "$erreurs" ]; then
-            printf '%s\n' "$erreurs" | head -40 || true
+            echo "à voir : ce qu'altool a écrit, masqué (fin du journal) :"; masquer < "$RUNNER_TEMP/envoi.log" | tail -80 || true
             if grep -qiE 'determine the appleID|appleID from bundleID' "$RUNNER_TEMP/envoi.log"; then
               echo "à voir : altool ne trouve pas l'application d'après son identifiant ; lancer une nouvelle exécution avec numero_app."
             fi

@@ -79,9 +79,7 @@ Chaque spécialiste propose deux autres fins. Aucune n'est commune aux trois.
 
 ## Partie 2. Le message au porteur
 
-> **La vidéo, version 3, et l'envoi à Apple**
->
-> **La vidéo**
+> **La vidéo, version 3**
 >
 > Voici la vidéo, avec la fin que vous avez choisie : le nom, le mot grec, puis « Mettre à l'épreuve ce qu'on croit savoir. ».
 >
@@ -98,42 +96,28 @@ Chaque spécialiste propose deux autres fins. Aucune n'est commune aux trois.
 >
 > Pour la musique, je n'ai rien pu écouter : j'ai placé les coupes en mesurant l'enregistrement. Le passage fort tombe sur la révélation, « C'était Inès. ». À la fin, un accord tombe avec le nom, et un autre, le plus fort de la fin, avec son sens. C'est vous qui jugerez en écoutant.
 >
-> **L'envoi à Apple**
+> Dites-moi quand vous avez regardé : je vous poserai deux questions, sur la promesse et sur une éventuelle seconde version de la vidéo.
 >
-> Les machines d'Apple ont refusé l'envoi une deuxième fois, pour la même raison : la signature de l'application. La signature est le sceau numérique qui prouve que l'application vient bien de vous. Personne chez Apple n'a encore regardé l'application.
->
-> Nos propres vérifications trouvent la signature correcte. Mais l'outil qui fabrique l'application n'affiche pas le message complet d'Apple. On ne sait donc pas exactement ce qui cloche.
->
-> Je propose de lire d'abord ce message. J'ai changé l'outil pour qu'il l'affiche. Son journal est public : votre nom y est masqué, par deux moyens. Je ne les ai essayés que sur des lignes inventées, pas sur une vraie machine. Pour relancer l'envoi avec ce changement, il me faut votre « allez-y » écrit. Rien ne change dans le jeu ni sur le serveur. Le résultat devrait arriver en une demi-heure environ, si une machine est libre chez GitHub. Tout à l'heure, il a fallu s'y reprendre à deux fois.
->
-> Selon ce message, il faudra peut-être passer au plan B : vous fabriquez vous-même le certificat de signature, sur votre PC. Cela prend environ 45 minutes, sans rien payer. Le guide est écrit, mais personne ne l'a encore essayé.
->
-> Dites-moi quand vous avez lu et regardé : je vous poserai trois questions, sur la promesse, sur une éventuelle seconde version de la vidéo, et sur l'envoi à Apple.
->
-> *Renvois : D-002, D-049, D-054, D-063, D-075, D-082, D-084, D-085, D-086, D-087 ; `docs/etape-6/video-3-conclusion.md`, `docs/etape-6/plan-b-signature.md` et les rapports qu'ils citent.*
+> *Renvois : D-002, D-049, D-082, D-084, D-085, D-086 ; `docs/etape-6/video-3-conclusion.md`.*
 
-**Envoi en deux temps.** Le porteur a demandé où en était la vidéo pendant la relecture de la partie Apple. La partie « La vidéo », relue jusqu'au bout, est partie seule avec la vidéo, le 22 décembre, avec cette dernière phrase : « Dites-moi quand vous avez regardé : je vous poserai deux questions, sur la promesse et sur une éventuelle seconde version de la vidéo. » La partie « L'envoi à Apple » et la question 3 partiront après les relectures de Cohérence et du Front-end.
+**Envoi en deux temps.** Le porteur a demandé où en était la vidéo pendant la relecture de la partie Apple. La partie « La vidéo », relue jusqu'au bout, est partie seule avec la vidéo, le 22 décembre, telle qu'écrite ci-dessus. La partie sur l'envoi à Apple et sa question sont devenues un message à part : `envoi-apple-refus.md`.
 
 **Pièce jointe :** la vidéo de la version 3 (`elenchos-decouverte-v3.mp4`, 61,20 s). La planche des quatre fins (`planche-quatre-fins.png`) n'est pas envoyée : le porteur a choisi.
 
-## Partie 3. Le QCM, posé quand le porteur a dit qu'il a lu et regardé
+## Partie 3. Le QCM, posé quand le porteur a dit qu'il a regardé
 
 *Les deux relecteurs demandent de rendre au porteur un moyen de garder la promesse (D-086, point 2). Cohérence propose une question à part ; le Vérificateur, une quatrième option à la question sur la seconde version. L'orchestrateur suit Cohérence : la question porte sur la vidéo elle-même, et non sur une seconde version.*
 
 **Question 1** — en-tête « Promesse » — « La promesse n'est plus dans la vidéo. Cela vous va ? »
 1. **Oui, hors de la vidéo (Recommandé)** : un seul message, celui que vous avez choisi ; la promesse reste dans l'application.
-2. **La remettre** : la promesse en grand, puis le nom seul ; le sens du mot sort alors, la vidéo repasse à 66 secondes et la musique est à recaler.
+2. **La remettre** : la promesse en grand, puis le nom seul ; le sens du mot sort alors, la vidéo passe à 66 secondes et la musique est à recaler.
 
 **Question 2** — en-tête « 2e version » — « Faut-il une seconde version de la vidéo, avec une autre fin, pour comparer devant votre famille ? »
 1. **Une seule vidéo (Recommandé)** : un seul message, et toute la famille voit la même chose.
 2. **Oui, avec « toi compris »** : « Mettre à l'épreuve ce que tu crois savoir de ton cercle, toi compris. » La découverte de soi est dite en clair, mais ce sont des mots nouveaux, et c'est la plus proche de deux messages (proposé par le spécialiste de l'expérience de l'utilisateur).
 3. **Oui, avec le nom tout court** : le logo seul, sans phrase, pour voir si le nom suffit (proposé par la direction artistique).
 
-**Question 3** — en-tête « Apple » — « Pour l'envoi à Apple, que fait-on ? »
-1. **Allez-y : lire le refus (Recommandé)** : mettre en ligne la version du jour (documents, outils de la vidéo et ce changement ; le jeu est le même) et relancer l'envoi ; rien à faire de votre côté, et l'on saura ce qui cloche.
-2. **Passer au plan B tout de suite** : vous fabriquez le certificat sur votre PC, en 45 minutes environ ; mais si la cause est ailleurs que dans la signature automatique, il ne suffira pas.
-
-*La réponse 1 de la question 3 vaut « allez-y » écrit du jour où elle est donnée, pour une seule mise en ligne et un seul envoi, faits ce jour-là : `mise-en-ligne` avance en avance rapide de c594911 à la version de `main` relue, puis un envoi est lancé. Une exécution annulée avant de fabriquer peut être relancée ; un envoi refusé demande un nouvel « allez-y » (D-075 ; précédent d'un « allez-y » par QCM : D-082 point 1 ; l'« Allez y » précédent : D-087). Un seul essai de lecture du refus, puis le plan B s'il le faut (Vérificateur, seconde passe).*
+*La question sur l'envoi à Apple est passée dans `envoi-apple-refus.md`.*
 
 ## Partie 4. Ce qui se décide dans l'équipe, sans question
 
@@ -189,15 +173,16 @@ Chaque spécialiste propose deux autres fins. Aucune n'est commune aux trois.
 
 **Pourquoi l'orchestrateur propose d'abord de lire le refus, avant le plan B.**
 - Le plan B (`plan-b-signature.md`) change qui signe : un certificat au nom du porteur, au lieu de la signature gérée par Apple. Il répare le refus si la cause est cette signature gérée.
-- Si la cause est ailleurs (un fichier du paquet qu'Apple juge mal signé, quelle que soit la signature), le plan B échoue de la même façon, après 45 à 55 minutes de gestes du porteur.
+- Si la cause est ailleurs (un fichier du paquet qu'Apple juge mal signé, quelle que soit la signature), le plan B échoue de la même façon, après environ 45 minutes de gestes du porteur (puis 5 plus tard ; le coffre existe déjà).
 - Le message complet d'Apple dit en général lequel des deux. Le lire coûte au porteur un « allez-y » et une demi-heure d'attente ; il ne touche ni au jeu ni au serveur.
 
 **Le changement de la fabrication** (`.github/workflows/app-testflight.yml`, étape « Envoi à App Store Connect ») :
 - quand l'export échoue, la fabrication affiche les lignes du journal de l'export et du journal détaillé d'Apple (`IDEDistribution.standard.log`) qui parlent d'erreur, de signature ou de refus, au plus 60 de chacun ;
 - quand altool échoue, elle affiche tout ce qu'il a écrit, au plus 80 lignes ;
-- **rien n'y est écrit du nom du titulaire** (le dépôt est public) : le nom et l'identifiant de l'équipe sont lus dans la signature de l'application vérifiée, puis masqués deux fois, par le runner de GitHub (`add-mask`) et par un filtre, qui masque aussi toute adresse et tout identifiant de dix signes, et retire les lignes qui nomment une personne ou une équipe ;
+- **le filtre est fait pour que rien n'y soit écrit du nom du titulaire** (le dépôt est public) : le nom et l'identifiant de l'équipe sont lus dans la signature de l'application vérifiée, puis masqués deux fois, par le runner de GitHub (`add-mask`) et par un filtre, qui masque aussi toute adresse et tout identifiant de dix signes, et retire les lignes qui nomment une personne ou une équipe ;
 - le reste ne change pas : la décision d'échouer, le second essai par altool, l'effacement de la clé à la fin.
 - Après la seconde passe du Vérificateur : le nom est lu quelle que soit la sorte du certificat ; s'il ne peut pas l'être, seules les lignes d'erreur courtes d'avant sont affichées ; le nom est aussi masqué mot par mot, quelle que soit l'écriture des accents (« é », `\U00e9`, sans accent, capitales) ; les lignes qui recopient un certificat (base64, hexadécimal) sont retirées ; les adresses sont masquées avant le nom ; on garde la fin des journaux (60 et 80 lignes), là où est le refus ; les lignes sont coupées à 1 200 signes ; le nom ne va qu'au filtre, pas à xcodebuild ni à altool.
-- Essai du filtre par l'orchestrateur, sous bash et perl, sur des lignes inventées : un nom accentué écrit de quatre façons, l'identifiant d'équipe et une adresse sont masqués ; une ligne de certificat en base64 est retirée ; la ligne d'erreur d'Apple reste lisible ; le script tient sous `bash -e`. Pas d'essai sur une vraie machine Apple avant la relance.
+- Après la relecture du Front-end (`rapports/envoi-apple-refus-frontend.md`) : le filtre devient un fichier, `jeu/outils/fabrication/masquer.pl`, le même pour les deux workflows et pour l'essai ; une ligne retirée laisse une marque (« <ligne retirée : nom possible> ») ; une longue suite base64 (60 signes et plus, sauf les chemins de fichiers) ou hexadécimale est remplacée par « <suite retirée> » ; coupe à 4 000 signes ; le dossier des journaux de l'export est trouvé quels que soient les guillemets, avec un repli, et ses journaux « critical » et « standard » sont lus ; les erreurs de l'archive et de l'export pour vérifier passent aussi par le filtre ; `grep -a` partout. La vérification de ce qui a été fabriqué affiche en plus, en « à voir » sans rien bloquer : les drapeaux de chaque signature, les marques du certificat (développement, distribution iPhone, Apple Distribution), le contrôle strict de codesign, la présence des profils embarqués, et tout binaire de l'application qui ne serait pas signé par l'équipe. Le plan B (`app-testflight-manuelle.yml`) affiche désormais lui aussi ce qu'altool a écrit, filtré de la même façon.
+- Essai du filtre par l'orchestrateur (`jeu/outils/fabrication/essai-masquer.sh`, nom et identifiant inventés) : un nom accentué écrit de plusieurs façons (« é », `\U00e9`, sans accent, capitales), l'identifiant d'équipe, une adresse, un certificat en base64 et en hexadécimal sont masqués ; la ligne d'erreur d'Apple, le chemin du fichier en cause et le dossier des journaux restent lisibles. Syntaxe des deux workflows vérifiée (`bash -n`). Pas d'essai sur une vraie machine Apple avant la relance.
 
-**Ce que cette mise en ligne change ailleurs.** Depuis c594911, seuls des documents, les outils de la vidéo (`jeu/outils/video/`) et ce workflow ont changé : rien dans le jeu, l'application ou le serveur. L'hébergeur réinstallera le même serveur.
+**Ce que cette mise en ligne change ailleurs.** Depuis c594911, seuls des documents, les outils de la vidéo et de la fabrication (`jeu/outils/video/`, `jeu/outils/fabrication/`), les deux workflows de fabrication et `jeu/DECISIONS-TECHNIQUES.md` ont changé : rien dans le jeu, l'application ou le serveur. L'hébergeur réinstallera le même serveur, à l'identique.

@@ -792,6 +792,8 @@ Trois rapports « une seule conclusion » (UX, Direction artistique, Game design
 4. **La variante (D-085, point 4)** devient la vidéo : il n'y a plus deux fins à comparer. La question d'une seconde version lui sera reposée en QCM, après la livraison.
 5. **Décisions d'équipe, non arbitrées par le porteur** (`video-3-conclusion.md`, partie 4) : le logo reste seul 1,50 s, calé sur les accords mesurés de 5:24,54 (logo) et 5:26,44 (sens) ; « Fait pour l'iPhone. » n'entre qu'une fois le sens lu (UX) ; le sens en 48/60 px (Direction artistique).
 
+*Points 1, 2, 3 et 5 reformulés le 22 décembre 2026, avant l'envoi du message (`rapports/video-3-livraison-coherence.md`, écarts 1 et 9) : le choix du porteur ne change pas ; la durée passe de 60,80 à 61,20 s.*
+
 ### D-087 — « Allez y » : mise en ligne de c594911 et envoi à Apple · Décidé (22 décembre 2026, inscrit après coup)
 
 Par sa date, cette entrée se place entre D-084 et D-085. Oubliée au journal, inscrite le même jour après la relecture du Vérificateur (`docs/etape-6/rapports/video-3-livraison-verification-2.md`, correction 7), corrigée après celle de Cohérence (`rapports/video-3-livraison-apple-coherence.md`, écart 1).
