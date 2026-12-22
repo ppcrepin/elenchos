@@ -1,0 +1,19 @@
+{
+  "name": "Elenchos",
+  "short_name": "Elenchos",
+  "description": "Un jeu entre proches : chaque jour, un vrai texte de l’Assemblée. Tu donnes ton avis, puis tu devines celui de tes proches.",
+  "lang": "fr",
+  "dir": "ltr",
+  "id": "/jouer/",
+  "start_url": "/jouer/",
+  "scope": "/jouer/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2EEE8",
+  "theme_color": "#F2EEE8",
+  "icons": [
+    { "src": "/jouer/icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/jouer/icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/jouer/icones/icone-masquable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

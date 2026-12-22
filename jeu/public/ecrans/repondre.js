@@ -34,7 +34,7 @@ import { bandeauArrivee, bandeauIncomplet, ouvrirInviter } from './cercles.js';
 /** @typedef {import('../../src/contrat.ts').Position} Position */
 /** @typedef {import('../../src/contrat.ts').ChoixRaison} ChoixRaison */
 
-const { commun: C, repondre: R, deviner: DV } = TEXTES;
+const { commun: C, repondre: R, deviner: DV, web: W } = TEXTES;
 
 /** Le plafond de la durée de la raison (contrat.ts, `EnvoiDureeRaison`). */
 const DUREE_MAX = 600;
@@ -308,14 +308,17 @@ function dessinerIssue(vue, g, onglets, issue) {
 function blocMessage(vue, g) {
   const m = vue.message;
   if (!m.disponible) return null;
+  // La porte web : « ton téléphone », et le chemin de Chrome après un refus (textes/web.js).
+  const explication = g.web ? W.message.explication : R.message.explication;
+  const refuse = g.web ? W.message.refuse : R.message.refuse;
   if (memoire.messageTouche) {
-    const dit = m.abonne ? R.message.abonne : m.accord === 'refuse' ? R.message.refuse : R.message.explication;
+    const dit = m.abonne ? R.message.abonne : m.accord === 'refuse' ? refuse : explication;
     return boite([label(t(R.message.titre)), p(t(dit)), avis(m.avis)]);
   }
   if (m.accord !== 'a_demander' || m.abonne) return null;
   return boite([
     label(t(R.message.titre)),
-    p(t(R.message.explication)),
+    p(t(explication)),
     btn2(R.message.bouton, () => { memoire.messageTouche = true; g.recevoirMessage(); }, { inactif: vue.occupe }),
     avis(m.avis),
   ]);

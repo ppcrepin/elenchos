@@ -45,7 +45,7 @@ import { remplir } from '../typo.js';
  *  @typedef {{ ouvert: boolean, fichier: FichierDonnees | null, avis: string | null }} Emporter */
 /** La feuille « Signaler un problème » : ouverte ou non, un avis (l'adresse copiée). @typedef {{ ouvert: boolean, avis: string | null }} Signaler */
 
-const { commun: C, reglages: R, repondre: REP, compte: K } = TEXTES;
+const { commun: C, reglages: R, repondre: REP, compte: K, web: W } = TEXTES;
 
 const memoire = {
   /** @type {Vue2} */
@@ -259,6 +259,12 @@ function partagerLeFichier(g) {
   if (f === null) return;
   memoire.emporter.avis = null;
   const fermer = () => { memoire.emporter = { ouvert: false, fichier: null, avis: null }; g.rendre(); };
+  // La porte web : Chrome ne partage pas un fichier JSON ; le fichier s'enregistre dans le téléphone.
+  if (g.web) {
+    if (g.web.telecharger(f.nom, f.contenu)) fermer();
+    else { memoire.emporter.avis = C.erreurs.neutre; g.rendre(); }
+    return;
+  }
   const repli = () => {
     void natif.partager(f.contenu).then((issue) => {
       if (issue === 'partage') fermer();
@@ -345,7 +351,7 @@ function dessinerReglages(vue, g, r, onglets) {
   const m = vue.message;
   const blocMessage = !m.disponible ? null : [
     label(t(R.messageDe18h)),
-    m.accord === 'refuse' && !m.abonne ? p(t(REP.message.refuse))
+    m.accord === 'refuse' && !m.abonne ? p(t(g.web ? W.message.refuse : REP.message.refuse))
       : interrupteur(R.recevoirMessage, messageAllume(vue, r), () => basculerMessage(vue, g), inactif),
     m.avis !== null ? avis(m.avis) : null,
   ];
@@ -479,7 +485,7 @@ function dessinerDeconnexion(vue, g) {
   const inactif = vue.occupe || memoire.occupe;
   return ecran({
     nom: 'reglages_deconnexion', seul: true,
-    corps: [titre(R.deconnexion.titre), p(t(R.deconnexion.texte)), avis(memoire.avis)],
+    corps: [titre(R.deconnexion.titre), p(t(g.web ? W.deconnexion : R.deconnexion.texte)), avis(memoire.avis)],
     bas: [
       btn1(R.deconnexion.confirmer, () => seDeconnecter(g), { inactif }),
       btn2(R.deconnexion.annuler, () => { aller('reglages'); g.rendre(); }, { inactif }),
@@ -517,7 +523,8 @@ function dessinerEfface(vue, g) {
       titre(E.fait),
       voie === 'apple' ? p(t(f?.revoque ? E.appleRevoque : E.appleNonRevoque)) : null,
       voie === 'google' ? p(t(E.google)) : null,
-      p(t(E.enDernier)),
+      // La porte web : la ligne de l'icône, et seulement si elle est sur l'écran d'accueil.
+      g.web ? (g.web.icone.installee() ? p(t(W.retirerIcone)) : null) : p(t(E.enDernier)),
     ],
     bas: btn1(E.fermer, fermer, { inactif: vue.occupe }),
   });

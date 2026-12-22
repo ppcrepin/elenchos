@@ -43,8 +43,9 @@ test('chaque mot est un texte ; un mot qui manque vaut exactement la marque ; au
   }
   const manquants = TOUS.filter(([, v]) => v === 'A_ECRIRE').map(([c]) => c);
   t.diagnostic(`${manquants.length} mots encore à écrire par UX : ${manquants.join(', ')}`);
-  // Chaque famille a son gardien (textes.js) ; les familles attendues sont là.
-  assert.deepEqual(Object.keys(TEXTES).sort(), ['accueil', 'cercles', 'commun', 'compte', 'deviner', 'entree', 'pages', 'reglages', 'repondre', 'revelation']);
+  // Chaque famille a son gardien (textes.js) ; les familles attendues sont là. `web` : les mots de la porte web (D-094 ;
+  // docs/etape-6/android-construction.md, partie 2 : « une famille ou des clés à part »), ajoutée par Front-end.
+  assert.deepEqual(Object.keys(TEXTES).sort(), ['accueil', 'cercles', 'commun', 'compte', 'deviner', 'entree', 'pages', 'reglages', 'repondre', 'revelation', 'web']);
 });
 
 test('la marque n’est écrite, entre guillemets, que dans les familles de mots', () => {
