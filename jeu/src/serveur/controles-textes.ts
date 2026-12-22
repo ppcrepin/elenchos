@@ -928,7 +928,7 @@ function sommeMap(m: ReadonlyMap<string, number>): number {
  *  définition de cette date dans le code ; à revoir si l'Assemblée est dissoute. */
 export const DEBUT_DE_L_ASSEMBLEE_ACTUELLE = '2024-07-18';
 /** C27, D-074, point 2 : un vote de plus de 18 mois avant son service est relevé, et le lot en compte au plus un
- *  cinquième ; un vote de plus de 30 mois (« environ deux ans et demi ») est refusé. */
+ *  cinquième ; un vote de plus de 30 mois (« environ deux ans et demi ») est relevé à part, à confirmer. */
 const MOIS_DU_RELEVE = 18;
 const MOIS_AU_PLUS = 30;
 
@@ -948,13 +948,17 @@ export function jourDuService(t: Pick<TexteDuLot, 'role' | 'rang'>, premierJour:
  *  - C26 : chaque vote antérieur au premier jour (au jour de l'import, sans premier jour).
  *  - C27, D-074, point 2 (décision du porteur, 21 décembre 2026 ; modifie D-064) : « des textes de l'Assemblée actuelle
  *    jusqu'à environ deux ans et demi avant leur service, avec au plus un cinquième du lot voté il y a plus de 18 mois ».
- *    Trois bornes, toutes bloquantes :
- *    1. un vote antérieur à la première séance de l'Assemblée actuelle (`DEBUT_DE_L_ASSEMBLEE_ACTUELLE`) ; date fixe,
- *       contrôlée même sans premier jour ;
- *    2. un vote de plus de 30 mois avant le jour où le texte est servi ;
- *    3. plus d'un cinquième du lot (⌊n/5⌋ textes au plus, n comptant tous les textes, entrée et réserve comprises) voté
- *       plus de 18 mois avant son service. Chacun de ces textes reste aussi relevé seul, à confirmer par Contenu, comme
- *       avant D-074.
+ *    Trois bornes :
+ *    1. bloquant : un vote antérieur à la première séance de l'Assemblée actuelle (`DEBUT_DE_L_ASSEMBLEE_ACTUELLE`) ;
+ *       date fixe, contrôlée même sans premier jour ;
+ *    2. à confirmer : un vote de plus de 30 mois avant le jour où le texte est servi. Arbitrage de l'équipe du
+ *       22 décembre 2026 : D-074 dit « environ », et la recommandation qu'il suit (docs/etape-6/couvrir-les-textes.md,
+ *       C2) dit « parfois un peu plus ». Sa clé a son propre endroit (`vote.date:30-mois`) : la confirmation d'un vote de
+ *       plus de 18 mois ne la couvre pas, et un texte qui passe les 30 mois est redemandé ;
+ *    3. bloquant : plus d'un cinquième du lot (⌊n/5⌋ textes au plus, n comptant tous les textes, entrée et réserve
+ *       comprises) voté plus de 18 mois avant son service, les textes de plus de 30 mois compris. Chacun de ces textes
+ *       reste aussi relevé seul, à confirmer par Contenu, comme avant D-074 (une seule fois : au-delà de 30 mois, le
+ *       relevé de 30 mois remplace celui de 18).
  *    La base est le jour du service (`jourDuService`), comme le dit D-074, et non le premier jour : le texte du 40e jour
  *    a 40 jours de plus qu'au premier jour. Elle ne dépend que du premier jour et du rang, jamais du jour de l'import :
  *    un même lot, avec le même premier jour, reçoit le même verdict quel que soit le jour où on l'importe. */
@@ -975,8 +979,9 @@ function controlerLesDatesDImport(lot: FichierTextes, empreintes: ReadonlyMap<st
     const service = jourDuService(t, premierJour);
     const ancien = t.vote.date < moisAvant(service, MOIS_DU_RELEVE);
     if (ancien) anciens += 1;
-    if (t.vote.date < moisAvant(service, MOIS_AU_PLUS)) c.ajouter('C27', 'bloquant', t.id, 'vote.date', 'vote de plus de 30 mois');
-    else if (ancien) c.ajouter('C27', 'a_confirmer', t.id, 'vote.date', 'vote de plus de 18 mois', (empreintes.get(t.id) ?? '').slice(0, 8));
+    const e8 = (empreintes.get(t.id) ?? '').slice(0, 8);
+    if (t.vote.date < moisAvant(service, MOIS_AU_PLUS)) c.ajouter('C27', 'a_confirmer', t.id, 'vote.date:30-mois', 'vote de plus de 30 mois', e8);
+    else if (ancien) c.ajouter('C27', 'a_confirmer', t.id, 'vote.date', 'vote de plus de 18 mois', e8);
   }
   const plafond = Math.floor(lot.textes.length / 5);
   if (premierJour !== null && anciens > plafond) {

@@ -653,14 +653,20 @@ describe('C. le lot (C19 à C29)', () => {
       aConfirmer(muter(lot, (l) => voteLe(texte(l, 'T01'), '2025-08-14')), 'C27');
     });
 
-    test('plus de 30 mois avant le service : refusé, aucune confirmation n’y fait rien ; à 30 mois pile, il passe (à confirmer)', () => {
+    test('plus de 30 mois avant le service : relevé à part, à confirmer, avec sa propre clé ; à 30 mois pile, le relevé de 18 mois seul', () => {
+      // Arbitrage de l'équipe du 22 décembre 2026 : D-074 dit « environ » ; au-delà de 30 mois, Contenu confirme.
       const pile = muter(lot, (l) => voteLe(jour(l, 10), '2024-08-25'));
       assert.deepEqual(sortes(aConfirmer(pile, 'C27')), [[R10, 'a_confirmer', 'vote de plus de 18 mois']]);
       assert.equal(toutConfirme(pile).ok, true);
       // Le 20 août 2024 : moins de 30 mois avant le premier jour, plus de 30 mois avant le jour du service.
       const trop = muter(lot, (l) => voteLe(jour(l, 10), '2024-08-20'));
-      assert.deepEqual(sortes(refuse(trop, 'C27')), [[R10, 'bloquant', 'vote de plus de 30 mois']]);
-      assert.equal(toutConfirme(trop).ok, false);
+      const v = aConfirmer(trop, 'C27');
+      assert.deepEqual(c27(v).map((x) => [x.texte, x.sorte, x.ou, x.motif]), [[R10, 'a_confirmer', 'vote.date:30-mois', 'vote de plus de 30 mois']]);
+      const e8 = (v.empreintes.get(R10) ?? '').slice(0, 8);
+      assert.deepEqual(c27(v).map((x) => x.cle), [`C27:${R10}:${e8}:vote.date:30-mois`]);
+      assert.equal(controlerLot(trop, { premierJour: P, confirmations: new Set([`C27:${R10}:${e8}:vote.date:30-mois`]) }).ok, true);
+      // La clé d'un vote de plus de 18 mois, sur le même texte, ne couvre pas le relevé de 30 mois.
+      assert.equal(controlerLot(trop, { premierJour: P, confirmations: new Set([`C27:${R10}:${e8}:vote.date`]) }).ok, false);
     });
 
     test('un vote d’avant l’Assemblée actuelle (première séance le 18 juillet 2024) : refusé, même sans premier jour ; le 18 juillet passe', () => {
