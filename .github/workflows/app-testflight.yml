@@ -396,12 +396,35 @@ jobs:
               exit 1
             fi
           fi
+          # Le refus d'Apple, lisible mais sans aucun nom (le dépôt est public, et le certificat porte le nom du titulaire).
+          # Le nom et l'identifiant de l'équipe sont lus dans la signature de l'application vérifiée plus haut, puis masqués
+          # par le runner (« add-mask ») et par le filtre ; le filtre masque aussi toute adresse et tout identifiant de dix
+          # signes, et retire les lignes qui nomment une personne ou une équipe.
+          autorite=$(codesign -dvv "$RUNNER_TEMP/ipa/Payload/App.app" 2>&1 | sed -n 's/^Authority=Apple Distribution: //p' | head -1 || true)
+          MASQUE_NOM="${autorite% (*}"
+          MASQUE_EQUIPE=$(printf '%s' "$autorite" | sed -n 's/.*(\([A-Z0-9]*\))$/\1/p')
+          export MASQUE_NOM MASQUE_EQUIPE
+          for m in "$MASQUE_NOM" "$MASQUE_EQUIPE"; do if [ "${#m}" -gt 2 ]; then echo "::add-mask::$m"; fi; done
+          masquer() {
+            perl -ne 'next if /common ?name|subject|team ?name|teamname|provider ?name|full ?name|user ?name|first ?name|last ?name|\bCN=|\bOU=/i;
+              for my $m (grep { length > 2 } ($ENV{MASQUE_NOM} // "", $ENV{MASQUE_EQUIPE} // "")) { s/\Q$m\E/<masqué>/gi }
+              s/((?:Apple|iPhone|Mac) (?:Distribution|Development|Developer)[^:\n]*): [^,)"\\\n]*/$1: <nom masqué>/g;
+              s/[\w.%+-]+@[\w.-]+\.\w+/<adresse masquée>/g;
+              s/\b[A-Z0-9]{10}\b/<identifiant masqué>/g;
+              chomp; print substr($_, 0, 400), "\n";'
+          }
+          refus() { grep -iE "error|invalid|signature|itms|fail|reason|description|suggestion" "$1" 2>/dev/null | masquer | head -60 || true; }
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/cles/export-envoyer.plist" -exportPath "$RUNNER_TEMP/envoi" \
             -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/cles/cle-asc.p8" \
             -authenticationKeyID "$ASC_CLE_ID" -authenticationKeyIssuerID "$ASC_EMETTEUR_ID" \
             > "$RUNNER_TEMP/envoi.log" 2>&1 || {
-              grep -E "error:|\*\* EXPORT FAILED" "$RUNNER_TEMP/envoi.log" | head -60
+              refus "$RUNNER_TEMP/envoi.log"
+              # Le détail du refus est souvent dans le journal de l'export, dont xcodebuild donne le chemin.
+              journaux=$(sed -n 's/.*Created bundle at path "\([^"]*\.xcdistributionlogs\)".*/\1/p' "$RUNNER_TEMP/envoi.log" | tail -1)
+              if [ -n "$journaux" ] && [ -f "$journaux/IDEDistribution.standard.log" ]; then
+                echo "à voir : le journal de l'export, lignes d'erreur :"; refus "$journaux/IDEDistribution.standard.log"
+              fi
               if ! grep -q "Invalid Signature" "$RUNNER_TEMP/envoi.log"; then echo "échoué : envoi"; exit 1; fi
               # Second essai, sans certitude : Apple a refusé la signature du second export. On envoie le fichier vérifié
               # plus haut (contrôles locaux, pas ceux d'Apple), par altool, avec la même clé. Ce qui part est exactement ce
@@ -420,7 +443,7 @@ jobs:
               set -e
               erreurs=$(grep -E '\*\*\* Error|ERROR ITMS|ERROR:|Error Domain=|error:' "$RUNNER_TEMP/altool.log" | grep -viE 'no errors' || true)
               if [ "$code" -ne 0 ] || [ -n "$erreurs" ]; then
-                printf '%s\n' "$erreurs" | head -40 || true
+                echo "à voir : ce qu'altool a écrit, masqué :"; masquer < "$RUNNER_TEMP/altool.log" | head -80 || true
                 echo "échoué : envoi, par l'export puis par altool (code $code)"
                 exit 1
               fi

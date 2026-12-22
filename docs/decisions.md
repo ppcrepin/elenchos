@@ -786,11 +786,11 @@ Message « Mes propositions pour la version 3 de la vidéo » (`docs/etape-6/vid
 
 Trois rapports « une seule conclusion » (UX, Direction artistique, Game design : `docs/etape-6/rapports/video-3-conclusion-*.md`), recopiés mot pour mot et poussés sur `main`, recommandaient chacun en premier la même fin. Avant l'envoi du message de synthèse (`docs/etape-6/video-3-conclusion.md`), le porteur a écrit, mot pour mot : « J'aime la première fin. Élenkos avec le mot en grec, puis mettre à l'épreuve ce qu'on croit savoir. » (« Élenkos » : dictée d'« Elenchos ».)
 
-1. **La fin de la vidéo** : le logo complet du soir, puis ἔλεγχος, puis « Mettre à l'épreuve / ce qu'on croit savoir. » (fragment mot pour mot du texte de D-049), puis « Fait pour l'iPhone. ». Un seul message, qui répond à la question d'ouverture. Elle remplace la fin de D-085 point 3.
-2. **La promesse sort de la vidéo.** D-002 ne change pas : la formule reste mot pour mot sur l'écran d'accueil de la 1.0 et dans le texte de la fiche de l'App Store. Le porteur a choisi avant de lire le message qui le dit : le message de livraison le lui dira en clair, et s'il veut la garder dans la vidéo, la question lui sera reposée.
-3. **La durée** passe à 60,80 s : le plan de la promesse disparaît ; le rythme de D-085 point 1 ne change pas jusqu'à 53,07 s.
+1. **La fin de la vidéo** : le logo complet du soir, puis ἔλεγχος, puis « Mettre à l'épreuve / ce qu'on croit savoir. » (fragment mot pour mot du texte de D-049), puis « Fait pour l'iPhone. ». Un seul message ; pour l'équipe, il répond aussi à la question d'ouverture (« Tu crois connaître tes proches ? »). Elle répond à la demande de D-085 point 3.
+2. **La promesse sort de la vidéo.** D-002 ne change pas : la formule reste mot pour mot sur l'écran d'accueil de la 1.0 et dans le texte de la fiche de l'App Store. Le porteur a choisi avant de lire le message qui le dit : le message de livraison le lui dira en clair, et une question du QCM qui suit la livraison lui demande s'il veut la garder dans la vidéo.
+3. **La durée** passe à 61,20 s, ce qui **modifie D-085 point 1 (« 66 secondes ») pour la durée** : le plan de la promesse disparaît ; le rythme de D-085 point 1 ne change pas jusqu'à 53,07 s.
 4. **La variante (D-085, point 4)** devient la vidéo : il n'y a plus deux fins à comparer. La question d'une seconde version lui sera reposée en QCM, après la livraison.
-5. **Décisions d'équipe** (`video-3-conclusion.md`, partie 4) : le logo reste seul 1,50 s, calé sur les accords mesurés de 5:24,54 (logo) et 5:26,44 (sens) ; « Fait pour l'iPhone. » n'entre qu'une fois le sens lu (UX) ; le sens en 48/60 px (Direction artistique).
+5. **Décisions d'équipe, non arbitrées par le porteur** (`video-3-conclusion.md`, partie 4) : le logo reste seul 1,50 s, calé sur les accords mesurés de 5:24,54 (logo) et 5:26,44 (sens) ; « Fait pour l'iPhone. » n'entre qu'une fois le sens lu (UX) ; le sens en 48/60 px (Direction artistique).
 
 ### Points ouverts du §11 — toujours ouverts
 

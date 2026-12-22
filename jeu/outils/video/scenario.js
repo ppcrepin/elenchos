@@ -32,7 +32,7 @@
   // --- Le temps (secondes) ---------------------------------------------------------------------------------------
   // Version 3 : le découpage d'UX à 66 s (rapports/video-3-propositions-ux.md, 1.1 ; D-085, point 1). Le numéro
   // d'image fait foi : f(n) est le début de l'image n.
-  const DUREE = { sens: f(1824), toi: f(1890), nom: f(1785), promesse: f(1983) }[FIN];
+  const DUREE = { sens: f(1836), toi: f(1892), nom: f(1785), promesse: f(1983) }[FIN];
   const SOIR = { t0: f(1150), d: 1.0 }; // le soir tombe (plan 8)
   const kSoir = (t) => K.douce(avance(t, SOIR.t0, SOIR.d));
   const TEL_VISIBLE = [{ t0: f(165), t1: f(629) }, { t0: f(882), t1: f(1500) }];
@@ -101,8 +101,10 @@
   ];
 
   // Le portrait (plan 4b, temps 2) : le flou qui se resserre (D-085, point 2). Les trois curseurs paraissent ensemble
-  // (300 ms), puis onze pas, un seul curseur par pas (Direction artistique, version 3, option A) ; les trois premiers
-  // plus lents (200 ms), pour qu'on lise « une réponse, un pas » ; puis 5 images par pas. Tout sort à 24,08 (UX).
+  // (300 ms), puis onze pas, un seul curseur par pas : l'option A de la Direction artistique (version 3), adaptée par
+  // l'orchestrateur. Elle commençait par S et donnait 300 ms aux trois premiers pas, 160 ms aux suivants ; ici P vient
+  // d'abord, parce que la phrase du jour vient de parler d'innovation, et les pas durent 200 ms puis 5 images, pour tenir
+  // dans le temps d'UX (20,97 à 24,33 s). Tout s'efface en 250 ms, jusqu'à 24,33 s.
   const PORTRAIT = { t0: f(629), d: 0.3, pas0: f(638), lents: 3, dLent: 0.2, dVif: 5 / 30, geste: 0.12, t1: f(730) };
   // La révélation (plan 9) : le retournement dure 19 images, un nombre impair (Direction artistique, correction 6).
   const REV = { lampe: f(1316), dLampe: 0.9, retourne: f(1374), images: 19, etait: f(1400), alors: f(1412) };
@@ -122,10 +124,11 @@
   // Les plans pleins. La promesse en grand ne reste que dans la fin « promesse » ; ailleurs, le nom arrive dès que la
   // table du soir est sortie (53,07). Le logo tombe sur l'accord de 5:24,54 et le sens sur celui de 5:26,44, le plus
   // fort de la fin (mesures : docs/etape-6/video-musique-mesures/) ; « Fait pour l'iPhone. » n'entre qu'une fois le
-  // sens lu, à 15 signes par seconde plus 0,5 s (UX, une seule conclusion), et reste lisible 2 s.
+  // sens lu : 15 signes par seconde plus 0,5 s, comptés depuis que le sens est lisible, 400 ms après son entrée (UX,
+  // une seule conclusion) ; la vidéo finit 2,6 s plus tard.
   const PLEIN = FIN === 'promesse'
     ? { p1: f(1592), p2: f(1697), t1: f(1820), logo: f(1820), fin: f(1832) }
-    : { logo: f(1592), grec: f(1637), sens: f(1649), fin: { sens: f(1746), toi: f(1812), nom: f(1635) }[FIN] };
+    : { logo: f(1592), grec: f(1637), sens: f(1649), fin: { sens: f(1758), toi: f(1814), nom: f(1635) }[FIN] };
 
   // --- La géométrie (ajout à la charte, partie 1) ------------------------------------------------------------------
   const G = {
@@ -140,9 +143,9 @@
   // Les curseurs du portrait (Direction artistique, 2.4) : la piste de x 160 à 920. La zone a la largeur et la place
   // que donne le calcul de la 1.0 (règle 17 : c = (2 + Σwπ) / (4 + W) ; ℓ = max(19/20 − 7/80 × W ; 1/4)), rognée au
   // bord, pour des réponses pleines (w = 1). « Toi » part de sa réponse à T01 (P : W = 1, vers Innovation) ; S et L de
-  // rien. Les pas (Direction artistique, version 3, option A) : P sept fois, dont une vers la précaution, jusqu'au
-  // plancher d'un quart (W = 8) ; S quatre fois, deux de chaque côté, sans pencher (UX : aucun autre curseur ne penche du
-  // même côté que le premier) ; L jamais. Un seul curseur bouge à chaque pas.
+  // rien. Les pas (d'après la Direction artistique, version 3, option A) : P sept fois (le quatrième vers la
+  // précaution), jusqu'au plancher d'un quart (W = 8) ; S quatre fois, deux de chaque côté, sans pencher (UX : aucun
+  // autre curseur ne penche du même côté que le premier) ; L jamais. Un seul curseur bouge à chaque pas.
   const CURSEURS = [
     { mots: ['Précaution', 'Innovation'], yMots: 660, cle: 'p', W: 1, S: 1 },
     { mots: ['Sécurité', 'Liberté'], yMots: 820, cle: 's', W: 0, S: 0 },

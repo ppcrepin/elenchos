@@ -22,7 +22,7 @@ ARRIVEE = 52.40        # l'attaque forte du début de la phrase 4, sur la fin du
 ACCORD = 324.54        # l'accord de 5:24,54, avec le logo (celui de 5:26,44 tombe 1,90 s plus tard, avec le sens)
 FONDU2 = 0.8
 TENUE = 3.97           # après le retournement, la phrase 4 continue 4 s : le fondu enchaîné commence à 50,0 s
-RETENUE = -9.0         # dB : la musique se retient pendant le silence d'avant le « ? »
+RETENUE = -9.0         # dB : la musique se retient pendant l'attente d'avant le retournement de la carte
 
 
 def arg(nom: str) -> float:
@@ -45,7 +45,7 @@ def main() -> None:
     # Entre l'attaque de 5:19,78 et celle de 5:23,16 : le morceau y respire (−24 à −27 dB).
     if not 320.0 <= t <= 322.9:
         raise SystemExit(f'la fin commencerait à {t:.2f} s du morceau, hors de la respiration de 5:20 à 5:22,9')
-    # La retenue : de la lampe pleine (s − 1,66) jusqu'au « ? » (s − 0,76), en temps de la vidéo.
+    # La retenue : de la lampe pleine (s − 1,66) jusqu'au début du retournement (s − 0,63), en temps de la vidéo.
     r0, r1 = s - 1.66, s - 0.63
     graphe = (
         f"[0:a]atrim={DEPART}:{COUPE1_SORTIE + FONDU1 / 2},asetpts=PTS-STARTPTS[a1];"
