@@ -1,0 +1,4 @@
+2 éléments comparés ; 3 écarts
+- scrutin 10090 (T34) : suite null au lieu de None
+- scrutin 6229 (T35) : suite null au lieu de None
+- scrutin 6229 : commission Commission des lois constitutionnelles, de la législation et de l'administration générale de la République au lieu de commission des lois

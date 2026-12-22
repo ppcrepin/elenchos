@@ -1,0 +1,66 @@
+{
+  "10090": {
+    "objet": "amendement",
+    "issue": "rejete",
+    "etape": "aucune",
+    "date": "2026-11-20",
+    "suite": "null",
+    "auteur": {
+      "type": "depute",
+      "nom": "Boris Tavernier",
+      "groupe": "Écologiste et Social",
+      "depot": "2026-11-12"
+    },
+    "commission": "Commission des affaires économiques",
+    "orateurs": {
+      "Annaïg Le Meur": {
+        "vote": "contre",
+        "groupe": "Ensemble pour la République"
+      },
+      "Iñaki Echaniz": {
+        "vote": "pour",
+        "groupe": "Socialistes et apparentés"
+      },
+      "Shéhérazade Bentorki": {
+        "vote": "pour",
+        "groupe": "La France insoumise - Nouveau Front Populaire"
+      },
+      "Valérie Létard": {
+        "vote": "contre",
+        "groupe": "Libertés, Indépendants, Outre-mer et Territoires"
+      }
+    }
+  },
+  "6229": {
+    "objet": "article",
+    "issue": "adopte",
+    "etape": "navette",
+    "date": "2026-04-15",
+    "suite": "null",
+    "auteur": {
+      "type": "depute",
+      "nom": "Charles Rodwell",
+      "groupe": "Ensemble pour la République",
+      "depot": "2025-12-02"
+    },
+    "commission": "Commission des lois constitutionnelles, de la législation et de l'administration générale de la République",
+    "orateurs": {
+      "Charles Rodwell": {
+        "vote": "pour",
+        "groupe": "Ensemble pour la République"
+      },
+      "Léa Balage El Mariky": {
+        "vote": "contre",
+        "groupe": "Écologiste et Social"
+      },
+      "Michaël Taverne": {
+        "vote": "pour",
+        "groupe": "Rassemblement National"
+      },
+      "Sacha Houlié": {
+        "vote": "contre",
+        "groupe": "Socialistes et apparentés"
+      }
+    }
+  }
+}
