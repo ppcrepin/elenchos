@@ -2,3 +2,5 @@
 - scrutin 10090 (T34) : suite null au lieu de None
 - scrutin 6229 (T35) : suite null au lieu de None
 - scrutin 6229 : commission Commission des lois constitutionnelles, de la législation et de l'administration générale de la République au lieu de commission des lois
+
+Tranché par Contenu (douzième agent, 22 décembre 2026) : 3 écarts, aucun de fait, et plus aucun écart d'étape (la feuille réécrite pour la vague 11 a tenu). La fiche et la clé sont justes. Deux écarts de « suite » : le releveur a écrit la chaîne « null » là où la clé porte la valeur JSON null ; c'est la feuille qui demandait « null » entre guillemets. Un écart de commission : le releveur a donné le libellé entier de l'organe (PO59051), le lot porte son libellé court, le libellé d'édition sans « de la » ; même organe. La feuille est corrigée pour les paquets à venir (outils/paquets.py : « suite » en valeur JSON null, sans guillemets ; commission sous son libellé d'édition). Lecture normalisée des mêmes réponses (contenu-12-scripts/normaliser_releve_v11.py : la chaîne « null » lue comme null, le libellé entier ramené au libellé du lot quand l'organe est le même) : 0 écart.

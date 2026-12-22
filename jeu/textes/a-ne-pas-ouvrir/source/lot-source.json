@@ -1271,7 +1271,8 @@
     "r4": "Pôle 0, lu ainsi par l'annotation (attendue). Charles Rodwell parle comme rapporteur (paragraphe 4064919) ; il est l'auteur de la proposition de loi, pas de l'amendement servi.",
     "r2": "Remplace Léa Balage El Mariky (inattendue pratique) : l'annotation à l'aveugle a lu r4 comme « sécurité » (attendue), le côté « contre » n'a donc plus d'inattendue (A.7, point 6) ; il n'a que deux groupes. Élisa Martin, paragraphe 4064901 ; attendue (liberté).",
     "r2 extrait": "Allongé (Vérification de fidélité, seconde passe (verifications/fidelite/rapport-2.md)) : « après quinze ans de prison » est dans l'extrait.",
-    "Place": "Passe du jour 8 au jour 7 le 21 décembre 2026, par échange avec T10 : la première semaine compte trois rejets sur sept au lieu de deux (D-028 se compte sur 28 jours ; c'est la première impression du lancement). Table recalculée : elle tient."
+    "Place": "Passe du jour 8 au jour 7 le 21 décembre 2026, par échange avec T10 : la première semaine compte trois rejets sur sept au lieu de deux (D-028 se compte sur 28 jours ; c'est la première impression du lancement). Table recalculée : elle tient.",
+    "Suite": "Amendement n° 44 d'Andy Kerbrat et amendements identiques de suppression de l'article 2 rejetés le 15 avril 2026 (scrutin 6201, 48 pour, 67 contre), en première lecture ; article 2 adopté ; proposition de loi adoptée le 5 mai 2026 (scrutin 6318 ; T.A. n° 278) ; Sénat le 20 mai 2026 (T.A. n° 116) ; accord en commission mixte paritaire, texte n° 2877 du 4 juin 2026, dont l'article 2 garde la rétention de sûreté terroriste (nouvel article 706-25-23 du code de procédure pénale) ; Sénat le 15 juin (T.A. n° 136) ; Assemblée le 16 juin (T.A. n° 315, texte définitif, scrutin 7405 : 345 pour, 177 contre) ; deux saisines du Conseil constitutionnel le 23 juin 2026 ; décision n° 2026-906 DC du 23 juillet 2026, portée « Conforme avec réserve » par l'Assemblée ; loi n° 2026-667 du 27 juillet 2026, Journal officiel du 28 juillet. Dans le texte définitif n° 315 (relu le 22 décembre 2026 sur sa page open data, comparé par programme au texte n° 2877), les articles sont renumérotés : la mesure est à l'article 3, dans les termes de la commission mixte paritaire à la ponctuation près et à un membre de phrase déplacé (les « six semaines » d'observation) ; la peine « égale ou supérieure à quinze ans », le trouble grave de la personnalité et l'adhésion persistante à une idéologie de la ligne 2 y sont. Le rejet de la suppression tient : l'article est devenu loi (D-073 point 7 : rien à renverser). Non vérifié (site du Conseil constitutionnel refusé par le réseau de cette session et de la vérification de fidélité) : le texte de la décision. La seule réserve que les pages de l'Assemblée situent vise l'article 1er de la loi (l'examen par un psychiatre), pas l'article 3 ; le libellé « Conforme avec réserve » exclut une censure si l'Assemblée a suivi son usage (rapport de fidélité n° 10, point 19) ; une réserve sur l'article 3 ne renverserait pas le vote, une censure le renverserait (à relire avant le jour 7 : chercher « 706-25-23 » dans la décision, en même temps que « L. 228-2 » pour T35). Les trois lignes sont au conditionnel (« pourrait », « faudrait », « supprimerait ») : elles décrivent ce qui était voté, aucune ne dit au présent l'état du droit (leçon du rapport n° 10, relue pour le jour 7). Étape « aucune », suite « null » (C9). Note ajoutée le 22 décembre 2026 par le douzième agent Contenu (constat du rapport n° 10, point 20 : T11 n'avait pas de note « Suite » alors que sa loi est promulguée)."
    }
   },
   {
@@ -2931,6 +2932,262 @@
     "Fidélité (rapport n° 5)": "r3 et r4 fidèles ; titre à corriger (fait, forme du rapport). Si l'annotation ne retrouve toujours pas le côté de r3, variante du rapport, mêmes mots de l'oratrice : « Une rupture choisie librement ne peut être traitée comme un licenciement subi : gardons cette règle. »",
     "Annotation (vague 6)": "r3 et r4 lues du bon côté (« contre » ; r3 attendue « responsabilité individuelle », r4 pratique) ; texte lu SR, favorable sert la solidarité : sans écart.",
     "Vérifications": "Toutes passées, relues dans les fichiers de vérification le 22 décembre 2026 : fidélité (rapport n° 4 : fiche entière, retouches faites ; rapport n° 5 : r3 et r4 fidèles, titre à reprendre, fait mot pour mot ; rapport n° 6 : titre OK, sort inchangé, loi n° 2026-470 du 11 juin 2026), annotation à l'aveugle (vague 4 : r4 lue pratique, appliqué ; vague 5 : r3 réécrite, r4 remplacée ; vague 6 : texte, r3 et r4 sans écart ; reprise de la vague 7 sur le titre : sans écart), relevé indépendant (vague 4 : majuscule de la commission, alignée ; vague 6 : étape, écart de convention tranché), recoupement avec les essais (libre, vague 4). Reste hors des vérifications : le titre, à juger par UX (demande des rapports n° 4 et 5) ; s'il change avant l'ouverture, le texte repasse l'annotation à l'aveugle. Clés C16 (r1 « d'Hadrien », h muet ; r2 « de Yannick », y consonne) dans confirmations.json. Ne jamais servir avec la fiche 7260 (même mesure)."
+   }
+  },
+  {
+   "id": "T33",
+   "role": "jour",
+   "rang": 22,
+   "titre": "Interdire les constructions nouvelles sur les glaciers",
+   "lignes": [
+    "Cet amendement vise les glaciers, leurs abords et les terrains libérés par leur recul.",
+    "Il y interdirait tous travaux, constructions et équipements nouveaux.",
+    "Seules exceptions : sécurité, risques naturels, recherche, suivi ou remise en état."
+   ],
+   "tension": "P",
+   "sens": 0,
+   "commission": "commission du développement durable et de l'aménagement du territoire",
+   "auteur": {
+    "type": "depute",
+    "nom": "Jean-François Coulomme",
+    "feminin": false,
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "depot": "2026-05-07"
+   },
+   "vote": {
+    "objet": "amendement",
+    "issue": "rejete",
+    "etape": "aucune",
+    "date": "2026-05-13",
+    "suite": null,
+    "rejetDeProcedure": false
+   },
+   "scrutin": {
+    "legislature": 17,
+    "numero": 6615
+   },
+   "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6615",
+   "raisons": [
+    {
+     "id": "r1",
+     "cote": "pour",
+     "pole": 0,
+     "texte": "La France perd en moyenne un glacier par an : il faut protéger en priorité ces réserves d'eau douce.",
+     "depute": {
+      "nom": "Sylvie Ferrer",
+      "feminin": true,
+      "groupe": "La France insoumise - Nouveau Front Populaire",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+      "date": "2026-05-13",
+      "extrait": "Ils constituent des réserves d'eau douce qui alimentent les grands fleuves, les villes, les activités agricoles et certains systèmes énergétiques. Leur disparition modifiera profondément les ressources en eau disponibles, leur saisonnalité et leur coût d'accès. Ces environnements sont parmi les plus exposés aux conséquences du dérèglement climatique ; leur protection active et leur préservation doivent donc être des priorités absolues. Depuis 2020, il disparaît en France un glacier par an en moyenne."
+     }
+    },
+    {
+     "id": "r2",
+     "cote": "pour",
+     "pole": "aucun",
+     "texte": "Ni le code de l'environnement ni la loi montagne n'ont de règle propre aux glaciers : comblons ce vide.",
+     "depute": {
+      "nom": "Marie Pochon",
+      "feminin": true,
+      "groupe": "Écologiste et Social",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+      "date": "2026-05-13",
+      "extrait": "Le cadre juridique actuel demeure lacunaire sur la question des glaciers, qui ne font l'objet d'aucune protection spécifique, ni dans le code de l'environnement ni dans la loi « montagne ». Notre amendement vise donc à combler cette lacune"
+     }
+    },
+    {
+     "id": "r3",
+     "cote": "contre",
+     "pole": 1,
+     "texte": "Les montagnards en ont assez qu'on traite le développement comme une faute et qu'on bloque les projets.",
+     "depute": {
+      "nom": "Alexis Jolly",
+      "feminin": false,
+      "groupe": "Rassemblement National",
+      "elision": "d'"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+      "date": "2026-05-13",
+      "extrait": "Les habitants de la montagne n'en peuvent plus des leçons de morale systématiquement données par les réseaux d'extrême gauche, qui considèrent l'activité humaine comme un problème et le développement comme une faute. Les travailleurs, les habitants et les investisseurs en ont plus qu'assez que ces assoces de gauche plombent systématiquement les projets et bloquent les dynamiques économiques et humaines en montagne."
+     }
+    },
+    {
+     "id": "r4",
+     "cote": "contre",
+     "pole": "aucun",
+     "texte": "Ce texte n'est pas le lieu : le code de l'environnement a déjà des outils pour protéger les glaciers.",
+     "depute": {
+      "nom": "Jean-Pierre Vigier",
+      "feminin": false,
+      "groupe": "Droite Républicaine",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+      "date": "2026-05-13",
+      "extrait": "Ce texte n'est pas le lieu pour de tels amendements. Par ailleurs, le code de l'environnement offre déjà des outils de protection : la notion d'espace naturel remarquable, par exemple, peut s'appliquer aux glaciers."
+     }
+    }
+   ],
+   "erratum": null,
+   "empreinte": "",
+   "_notes": {
+    "Choix": "Écrite le 22 décembre 2026 (dixième agent Contenu) pour le jour 22 (d'abord voulue au jour 23), à la place de T32 (6586, retirée : recoupe un essai). Les jours 21 à 24 ne peuvent porter ni « sécurité ou liberté » ni « indépendance ou ouverture » (4 textes chacun, plafond de C24 jusqu'à 24 textes du jour), ni « État ou privé » (5, clé EP:5) ; « précaution ou innovation » doit avoir 2 textes au jour 24 (borne basse de C24). Après recherche large, ce texte est le seul « précaution » net hors affaires sociales et hors dossiers exclus. Même dossier que T32 (DLR5L17N54006), seul texte de ce dossier au lot depuis le retrait de T32 (D-073 point 6). Commission du développement durable : deuxième texte de la première fenêtre (T13), C25 tenu sans septième texte. Formes (C21) : objet « amendement », rejeté ; titre en « Interdire » ; ni « Supprimer » ni phrase fixe. Ordre retenu : T25 (jour 21), T33 (jour 22), T30 (jour 23). La fiche 5948 (fraudes sociales), d'abord voulue au jour 21, n'est pas écrite : du côté « pour », seuls le Rassemblement National et la Droite Républicaine parlent avant le vote, et l'oratrice de la Droite Républicaine ne fait que décrire l'amendement (C14 : quatre groupes).",
+    "Objet": "Amendement n° 83 de Jean-François Coulomme et des députés La France insoumise, portant article additionnel après l'article 6 de la proposition de loi pour une montagne vivante et souveraine (dossier DLR5L17N54006), première lecture ; déposé le 7 mai 2026, rejeté le 13 mai 2026, scrutin 6615, 22 pour, 36 contre, 1 abstention. Discussion commune avec l'amendement n° 131 de Marie Pochon (Écologiste et Social, même objet, scrutin 6616) ; Sylvie Ferrer présente le n° 83.",
+    "Dépôt": "Auteur : premier signataire de l'amendement n° 83, Jean-François Coulomme (PA795136, groupe PO845413, La France insoumise - Nouveau Front Populaire) ; dépôt le 7 mai 2026.",
+    "Titre": "Les mots du dispositif (« sont interdits […] les travaux, installations, constructions, aménagements ou équipements nouveaux ») ; « constructions » dit le cas le plus courant, la ligne 2 donne la liste.",
+    "Lignes": "Lignes 1 à 3 reprises mot pour mot de la vérification de fidélité, neuvième passe (rapport n° 9, 22 décembre 2026 ; onzième agent Contenu). Ligne 1 (86 signes) : le dispositif protège « les glaciers, les milieux périglaciaires et les écosystèmes post-glaciaires » ; « leurs abords » rend « milieux périglaciaires » (approximation dite par le rapport ; c'est le mot de l'auteur, « aux abords des glaciers » [4087791]) ; « les terrains libérés par leur recul » rend « écosystèmes post-glaciaires » (exposé de l'amendement n° 131 : ils « apparaissent à mesure que les glaciers se retirent »). La forme d'avant ouvrait sur la prémisse du « pour » (un vide à combler, que r2 dit déjà) et ne disait pas le périmètre. Ligne 2 (69 signes) : premier alinéa du dispositif (« Sont interdits, dans ces espaces, les travaux, installations, constructions, aménagements ou équipements nouveaux ») ; « y » renvoie aux trois sortes d'espaces de la ligne 1. Ligne 3 (83 signes) : deuxième alinéa, liste fermée de cinq motifs, sans « notamment » (dérogations « strictement limitées », par décret en Conseil d'État, « justifiées par la sécurité des personnes, la prévention des risques naturels, la recherche scientifique, le suivi environnemental ou la restauration écologique », et sans autre solution) ; « Seules » dit que la liste est fermée ; « remise en état » rend « restauration écologique ». Le mot « sécurité » de la ligne 3 est un des cinq motifs (C17 ne vise que les raisons) : à surveiller à l'annotation de reprise. Formes d'avant : « Ce texte sur la montagne ne contenait aucune règle sur les glaciers. » ; « Cet amendement y interdirait tous travaux, constructions et équipements nouveaux. » ; « Des exceptions resteraient possibles, par exemple pour la sécurité ou la recherche. »",
+    "Suite": "Amendement rejeté le 13 mai 2026 (scrutin 6615), non repris : ni le texte de la commission (n° 2755) ni le texte de la commission mixte paritaire (n° 3068) ne citent les glaciers (relus le 22 décembre 2026 ; rapport de fidélité n° 9 : aucune occurrence, cherché par programme). Chemin, relu sur la page du dossier (rapport n° 9) : texte de la commission mixte paritaire n° 3068, adopté par l'Assemblée le 20 juillet 2026 (T.A. n° 336) et par le Sénat le 21 juillet (T.A. n° 165), sans être rouvert ; décision n° 2026-912 DC du 14 août 2026 ; loi n° 2026-797 du 18 août 2026, Journal officiel du 19 août. Sort de l'amendement définitif : rien à renverser (D-073 point 7). Étape « aucune », suite « null » (C9).",
+    "Tension": "Précaution ou innovation : protéger des milieux qui disparaissent avant de les ouvrir à des projets (pôle 0) contre laisser la montagne se développer (pôle 1). Favorable à l'amendement : précaution, sens 0. Même lecture que T32 (même débat sur la montagne), que l'annotation de la vague 9 a lue en « précaution », favorable sert la précaution. Lecture « décision locale ou décision nationale » possible (r4 de l'orateur dit aussi qu'il faut agir « au niveau national ») : cette partie n'est pas reprise ; à trancher par l'annotation.",
+    "r1": "Attendue « précaution » : « Ils constituent des réserves d'eau douce […] leur protection active et leur préservation doivent donc être des priorités absolues. Depuis 2020, il disparaît en France un glacier par an en moyenne. » (Sylvie Ferrer, qui présente l'amendement, dont elle est cosignataire). Retouchée mot pour mot le 22 décembre 2026 (rapport de fidélité n° 9, écart 4) : « en moyenne », comme l'oratrice ; « chaque année » affirmait une régularité qu'elle ne donne pas. « En priorité » rend « des priorités absolues ». Le chiffre est celui de l'oratrice, non vérifié ; personne ne le conteste en séance. Forme d'avant : « Un glacier disparaît chaque année en France : il faut protéger en priorité ces réserves d'eau douce. »",
+    "r2": "Inattendue de droit (raison de droit, jamais attendue : D-073 point 4) : « Le cadre juridique actuel demeure lacunaire sur la question des glaciers, qui ne font l'objet d'aucune protection spécifique, ni dans le code de l'environnement ni dans la loi « montagne ». Notre amendement vise donc à combler cette lacune » (Marie Pochon, autrice de l'amendement n° 131, même mesure, en discussion commune ; vote « pour » au scrutin 6615 vérifié par programme). « Règle propre » rend « protection spécifique » : r4 dit que des outils généraux existent, et les deux raisons ne se contredisent pas sur les faits. « Comblons ce vide » dit le côté (leçon de la vague 9 : une raison pratique sans verbe d'action se lit d'un côté ou de l'autre).",
+    "r3": "Attendue « innovation » (le développement) : « Les habitants de la montagne n'en peuvent plus […] le développement comme une faute. Les travailleurs, les habitants et les investisseurs en ont plus qu'assez que ces assoces de gauche plombent systématiquement les projets » (Alexis Jolly). La raison garde le fond et laisse la charge contre l'association. Retouchée mot pour mot le 22 décembre 2026 (rapport de fidélité n° 9, écart 5) : « les projets », comme l'orateur ; « leurs projets » donnait ces projets aux montagnards, ce que le débat dispute (l'auteur répond que la demande vient « des élus des stations » [4087791]). Dit franchement (rapport n° 9, point 8) : la raison que l'orateur donne à son vote est l'origine de l'amendement, pas son contenu (« C'est pourquoi nous voterons systématiquement contre de tels amendements » [4087784]) ; il a dit la phrase et voté contre : ce n'est pas faux, c'est court. Raison la plus fragile de la fiche, même cas que T30 r4 (question posée à l'orchestrateur : une règle doit-elle le borner ?). Aucun autre orateur de ce groupe dans le débat. Forme d'avant : « … et qu'on bloque leurs projets. »",
+    "r4": "Inattendue de droit (pratique, ni précaution ni innovation) : « Il faut évidemment protéger les glaciers avec une attention toute particulière. Les mesures doivent cependant être prises au niveau national, avec un plan du gouvernement accompagné de financements importants. Ce texte n'est pas le lieu pour de tels amendements. Par ailleurs, le code de l'environnement offre déjà des outils de protection […] » (Jean-Pierre Vigier, rapporteur, avis de la commission ; il vote contre). Retouchée mot pour mot le 22 décembre 2026 (rapport de fidélité n° 9, écart 3) : « Inutile d'interdire » prêtait à l'orateur ce qu'il ne dit pas, et « classer » un mot qu'il n'emploie pas ; les deux moitiés de la raison sont ses phrases, et la première dit le côté sans rien lui prêter (leçon de la vague 9). Extrait repris le même jour dans le paragraphe [4087764], de « Ce texte n'est pas le lieu » à « aux glaciers », pour porter les deux moitiés (recopié et vérifié par outils/corriger.py) ; les deux phrases d'avant, citées ici, ne sont pas dans l'extrait, qu'une exclamation d'une autre oratrice de la fiche coupe. L'exemple de l'« espace naturel remarquable » n'est plus repris (rapport n° 9 : la notion pourrait relever d'un autre code). « Au niveau national, avec un plan » reste hors de la raison. Forme d'avant : « Inutile d'interdire : le code de l'environnement peut déjà classer un glacier en espace remarquable. »",
+    "Groupes": "La France insoumise, Écologiste et Social, Rassemblement National, Droite Républicaine : les seuls orateurs de groupe du débat (rapport de fidélité n° 9, point 13 : six prises de parole de fond, dont le ministre, sans groupe). Les trois derniers sont au-dessus de la part égale (C22) : coût assumé, aucun autre orateur ; les jours 24 et suivants devront les éviter. L'argument le plus solide du « contre », « pas de règle générale, un travail site par site », n'est dit que par le ministre [4087769] : le format ne permet pas de le porter (rapport n° 9, point 10 ; même question que pour les rapporteurs, rapport n° 7). Aucun orateur des jours 21 (T25) et 23 (T30). Alexis Jolly (T14) et Jean-Pierre Vigier (T07) passent à 2 raisons (D-073 point 8) ; Sylvie Ferrer et Marie Pochon n'ont pas d'autre raison au lot.",
+    "Âge": "Vote du 13 mai 2026, législature en cours : environ huit mois au jour 22. Hors relevé (moins de 18 mois) et sous la limite d'environ deux ans et demi de D-074 point 2 (contrôle fait à la main, 22 décembre 2026).",
+    "Campagne": "Servi en janvier, loin des deux week-ends de vote (garde-fou 3) ; garde-fou 2 sans objet en janvier.",
+    "Place": "Entrée au lot par allongement le 22 décembre 2026 (douzième agent Contenu), jour 22 : s'ouvre le lundi 11 janvier à 18h avec P = 21, le mardi 12 janvier avec P = 22. Prend la case de T32 (précaution, sens 0, rejet ; ancienne case « remplacement H »), retirée de source/cases-prevues.json à l'entrée. Avant : écrite pour le jour 22 (dixième agent), en attente (source/en-attente/) jusqu'à son annotation de reprise.",
+    "Fidélité (rapport n° 9)": "Toute la fiche vérifiée le 22 décembre 2026 : retouches des lignes 1, 2 et 3, de r1, r3 et r4, faites mot pour mot le même jour (onzième agent Contenu), avec les notes « Lignes », « Suite », « r3 » (et « r1 », « r4 », « Groupes », devenues fausses ou incomplètes). Confirmés : titre, r2, auteur et dépôt, vote, étape, suite, commission, les quatre extraits, orateurs, votes personnels et groupes. Variante de secours de la ligne 1 (si la forme retenue ne passait pas l'annotation) : rapport n° 9, écart 1, dernier tiret.",
+    "Annotation (vague 10)": "Texte et quatre raisons lus sans écart (verifications/vague-10/annotation/comparaison.txt : 5 éléments, 0 écart), avant les retouches du rapport n° 9. Doutes de l'annotateur : r2 (droit) jugée défendable en « précaution » ; r3 touche aussi la décision locale. Le texte entier et r1, r3, r4 repassent à l'aveugle sur les mots retouchés (verifications/vague-10/annotation-reprise/) ; r2 ne change pas.",
+    "Relevé (vague 10)": "10 écarts, aucun de fait (verifications/vague-10/releve/comparaison.txt, verdict de Contenu en bas) : forme de la réponse (accents, sigles, détails), et l'étape « navette » du texte là où le format écrit « aucune » pour un amendement rejeté (C9). Fiche et clé justes ; rien à retoucher.",
+    "Recoupement": "Libre (verifications/recoupement/resultat-7-2026-12-22.md : scrutin, dossier, mesure).",
+    "Vérifications": "Toutes passées, relues dans les fichiers de vérification le 22 décembre 2026 : fidélité (rapport n° 9 : six retouches, appliquées mot pour mot ; recomparées par programme à l'entrée, signe pour signe : lignes 1, 2 et 3, r1, r3, r4, identiques octet pour octet), annotation à l'aveugle (vague 10 : 5 éléments, 0 écart ; reprise sur les mots retouchés, verifications/vague-10/annotation-reprise/ : 4 éléments, 0 écart), relevé indépendant (vague 10 : 10 écarts, aucun de fait ; lecture normalisée : 0 écart), recoupement avec les essais (résultat n° 7 : libre). Aucune clé à confirmer."
+   }
+  },
+  {
+   "id": "T30",
+   "role": "jour",
+   "rang": 23,
+   "titre": "Rendre imprescriptibles les crimes commis sur des mineurs",
+   "lignes": [
+    "En 2026, un viol sur mineur ne peut plus être poursuivi après les 48 ans de la victime.",
+    "Cette limite disparaîtrait pour ce crime et d'autres crimes graves commis sur des enfants.",
+    "La justice pourrait alors poursuivre l'auteur à tout moment, tant qu'il est en vie."
+   ],
+   "tension": "T",
+   "sens": 1,
+   "commission": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
+   "auteur": {
+    "type": "depute",
+    "nom": "Arnaud Bonnet",
+    "feminin": false,
+    "groupe": "Écologiste et Social",
+    "depot": "2026-07-09"
+   },
+   "vote": {
+    "objet": "amendement",
+    "issue": "adopte",
+    "etape": "navette",
+    "date": "2026-07-16",
+    "suite": null,
+    "rejetDeProcedure": false
+   },
+   "scrutin": {
+    "legislature": 17,
+    "numero": 8308
+   },
+   "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/8308",
+   "raisons": [
+    {
+     "id": "r1",
+     "cote": "pour",
+     "pole": 1,
+     "texte": "Le droit européen et international évolue, mais notre société reste archaïque dans ses principes.",
+     "depute": {
+      "nom": "Arnaud Bonnet",
+      "feminin": false,
+      "groupe": "Écologiste et Social",
+      "elision": "d'"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
+      "date": "2026-07-16",
+      "extrait": "Non seulement notre société ne considère pas la parole des enfants, mais elle va plus loin : elle ne considère pas la parole des adultes, des associations et des collectifs qui s'occupent d'eux. Cela ne date pas d'aujourd'hui, pas plus que le débat sur l'imprescriptibilité. Depuis plus de trente ans, voire quarante ou cinquante ans, des associations en parlent, expliquent, essayent de le faire comprendre à tout le monde. Le droit européen, les législations des pays de l'Union et le droit international évoluent, alors que notre société reste archaïque dans ses principes."
+     }
+    },
+    {
+     "id": "r2",
+     "cote": "pour",
+     "pole": "aucun",
+     "texte": "Il est faux de dire que les preuves seront trop anciennes : chaque dossier doit être examiné.",
+     "depute": {
+      "nom": "Sabine Gervais",
+      "feminin": true,
+      "groupe": "Les Démocrates",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
+      "date": "2026-07-16",
+      "extrait": "Il est par ailleurs faux d'affirmer que les preuves seront trop anciennes. Nous devons aux victimes la garantie que chaque dossier sera examiné."
+     }
+    },
+    {
+     "id": "r3",
+     "cote": "contre",
+     "pole": 0,
+     "texte": "En France, seuls les crimes contre l'humanité sont imprescriptibles : l'étendre modifierait cet équilibre.",
+     "depute": {
+      "nom": "Sophie Blanc",
+      "feminin": true,
+      "groupe": "Rassemblement National",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
+      "date": "2026-07-16",
+      "extrait": "En revanche, nous ne pensons pas que l'imprescriptibilité constitue la bonne réponse puisque, en droit français, elle demeure une exception réservée aux crimes contre l'humanité, précisément en raison de leur gravité exceptionnelle : je pense notamment aux génocides, aux faits de torture et à la déportation. Le droit international reconnaît du reste la spécificité du crime contre l'humanité. Étendre l'imprescriptibilité à d'autres infractions, aussi graves soient-elles, modifierait profondément cet équilibre."
+     }
+    },
+    {
+     "id": "r4",
+     "cote": "contre",
+     "pole": "aucun",
+     "texte": "Des avocats le disent : plus le temps passe, plus on risque de ne pas avoir de procès équitable.",
+     "depute": {
+      "nom": "Yannick Monnet",
+      "feminin": false,
+      "groupe": "Gauche Démocrate et Républicaine",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
+      "date": "2026-07-16",
+      "extrait": "Je n'ai quant à moi pas de certitude. Des avocats expliquent que l'imprescriptibilité est une promesse d'illusions et que plus le temps passe, plus on risque de ne pas avoir de procès équitable."
+     }
+    }
+   ],
+   "erratum": null,
+   "empreinte": "",
+   "_notes": {
+    "Choix": "Écrite le 22 décembre 2026 (neuvième agent Contenu) pour le jour 22 (d'abord prévue au jour 21 ; T31 passe devant pour que T32, « précaution », ne suive pas T31 de même tension). Les jours 21 à 24 ne peuvent porter ni « sécurité ou liberté », ni « indépendance ou ouverture » : 4 textes chacun, au plafond de C24 jusqu'à 24 textes du jour (borne ⌈n/8⌉ + 1). « Tradition ou changement » n'a qu'un texte (T08) : il en faut deux quand le lot atteint 24 textes du jour (borne basse ⌊n/8⌋ − 1). Sens 1 : la tension T garde au moins un quart de sens 0 (D-064 ; 1 sur 2). Hors commission des affaires sociales, au plafond de C25 sur la première fenêtre (cinq textes, entrée comprise). Amendement adopté : l'objet « amendement » passe à 6 adoptés pour 9 rejetés. Premier mot « Rendre » : nouveau au lot (C21).",
+    "Objet": "Amendement n° 362 d'Arnaud Bonnet et des députés Écologiste et Social, portant article additionnel après l'article 11 (examen prioritaire) du projet de loi relatif à la protection des enfants (dossier DLR5L17N54372, commission spéciale), première lecture ; adopté le 16 juillet 2026, scrutin 8308, 93 pour, 51 contre, 8 abstentions. Discussion commune de douze amendements (n° 362, 8, 11, 940, 239, 240, 6, 97, 39, 7, 5 et 906), tous sur l'imprescriptibilité [4161377] ; corrigée le 22 décembre 2026 (vérification de fidélité, rapport n° 8, écart 7 : « puis peines planchers » ne décrivait aucun d'eux).",
+    "Dépôt": "Amendement n° 362 (texte de la commission n° 3018) déposé le 9 juillet 2026 par Arnaud Bonnet, Écologiste et Social, et vingt cosignataires du même groupe.",
+    "Titre": "« Rendre imprescriptibles les crimes commis sur des mineurs » (57 signes) : les mots de l'exposé de l'amendement (« Le présent amendement rend imprescriptibles les crimes commis sur les mineurs »).",
+    "Lignes": "Ligne 1 reprise mot pour mot du rapport de fidélité n° 8 (écart 1, 22 décembre 2026) : article 7 du code de procédure pénale avant la loi, cité par Nathalie Colin-Oesterlé (paragraphe 4161387) : trente années révolues à compter de la majorité, « soit un dépôt de plainte possible jusqu'aux 48 ans de la victime ». « En 2026 » date la règle, que la loi adoptée le 17 décembre changera à sa promulgation ; « en principe » est retiré faute de place (il couvrait la prescription glissante de 2021, qui ne joue qu'en cas de nouveau crime sur un autre mineur). Ligne 2 : partie II du dispositif (action publique imprescriptible pour les crimes de l'article 706-47 et une liste d'autres crimes commis sur un mineur), gardée : elle dit ce que les députés ont voté. Ligne 3 reprise mot pour mot du même rapport (écart 2) : l'action publique s'éteint au décès de l'auteur (exposé de l'amendement) ; vraie du vote et du texte final pour le viol. L'ancienne ligne 3 (partie I, action civile imprescriptible) décrivait une mesure supprimée par le Sénat et la commission mixte paritaire.",
+    "Suite": "Sort relu le 22 décembre 2026 (textes de l'Assemblée n° 3018 et 3558 ; rapport de fidélité n° 8, point 16 ; rapport n° 9, point 17 : page du dossier identique octet pour octet). Le Sénat réécrit l'article le 3 novembre 2026 (devenu 11 bis A) ; la commission mixte paritaire l'adopte le 3 décembre dans la rédaction du Sénat : l'imprescriptibilité ne vaut plus que pour les viols sur mineurs (articles 222-23 à 222-26 du code pénal) ; la partie civile est supprimée ; les autres crimes gardent trente ans après la majorité, sans la prescription glissante. Texte adopté par l'Assemblée le 9 décembre 2026 (T.A. n° 394 ; scrutin 10382, 321 pour, 5 contre, 138 abstentions) et par le Sénat le 17 décembre 2026 (T.A. n° 53). Ni promulgation ni saisine du Conseil constitutionnel sur la page du dossier au 22 décembre. Vote réduit, pas renversé (D-073 point 7, lecture du rapport n° 8). **À relire avant le jour 23** (12 ou 13 janvier 2027) : promulgation, saisine, censure de l'article 11 bis A (si l'article tombait, le vote serait renversé et la fiche ne servirait plus). **Si la loi est promulguée avant le 1er janvier 2027**, la ligne 1 devient, mot pour mot, le remplacement tenu prêt par le rapport n° 9 (écart 3, 87 signes) : « Mi-2026, un viol sur mineur ne peut plus être poursuivi après les 48 ans de la victime. » ; sinon, la ligne 1 reste telle quelle (juste au 22 décembre 2026).",
+    "Tension": "Tradition ou changement : changer un principe ancien du droit pénal, comme l'ont fait d'autres pays (pôle 1), contre la règle française qui réserve l'imprescriptibilité aux crimes contre l'humanité (pôle 0). Favorable à l'amendement : changement, sens 1. Lecture « sécurité ou liberté » possible (réprimer sans limite de temps contre les droits de la défense) : les deux raisons attendues ont été choisies sur le changement et la tradition ; l'annotation à l'aveugle tranchera. Le même scrutin avait été écarté en « sécurité ou liberté » par un agent précédent (case « remplacement AA » : aucune attendue « liberté » côté contre) ; ici il est lu en « tradition ou changement », où la raison contre attendue (Sophie Blanc) défend une règle de droit ancienne.",
+    "r1": "Attendue « changement » : le droit européen et international évolue, la règle française reste archaïque (Arnaud Bonnet, auteur de l'amendement, extrait [4162073]). Retouchée le 22 décembre 2026, mot pour mot du rapport de fidélité n° 8 (écart 3) : « dans le monde » faisait entendre que les pays du monde changent leurs lois ; l'orateur dit « le droit européen, les législations des pays de l'Union et le droit international évoluent ».",
+    "r2": "Inattendue pratique (la preuve, ni tradition ni changement) : « Il est par ailleurs faux d'affirmer que les preuves seront trop anciennes. Nous devons aux victimes la garantie que chaque dossier sera examiné. » (Sabine Gervais, Les Démocrates, vote « pour » vérifié par programme ; elle porte aussi la raison de l'entrée 2, et n'est pas aux jours 22 et 24). « Il est faux de dire » rend « il est par ailleurs faux d'affirmer » ; « doit être examiné » rend « la garantie que chaque dossier sera examiné ». La raison répond à l'objection de r4 (le procès équitable). Remplace le 22 décembre 2026 (dixième agent Contenu) l'ancienne r2 : voir la note « Écart (vague 9) ».",
+    "r3": "Attendue « tradition » : « en droit français, elle demeure une exception réservée aux crimes contre l'humanité » ; « Étendre l'imprescriptibilité à d'autres infractions, aussi graves soient-elles, modifierait profondément cet équilibre. »",
+    "r4": "Inattendue pratique (le procès équitable, ni tradition ni changement) : « Des avocats expliquent que l'imprescriptibilité est une promesse d'illusions et que plus le temps passe, plus on risque de ne pas avoir de procès équitable. » La raison garde « Des avocats le disent » : Yannick Monnet rapporte cet avis et se dit sans certitude. Complément du rapport de fidélité n° 8 (point 20) : l'orateur se dit « plutôt favorable intuitivement » [4161913], le paragraphe de l'extrait (numéro corrigé d'après le rapport de fidélité n° 9, écart 1 ; le [4161910] porte le reproche de méthode) ; son vote contre tient d'abord à la méthode (« Je voterai contre ces amendements et je partage en tous points ce qu'a dit la rapporteure »). Raison la plus fragile de la vague 9, gardée : pas de meilleur candidat de fond hors du groupe de r3 ; l'annotation de la vague 9 l'a lue du bon côté et sans valeur. Même cas que T33 r3 (l'orateur donne une autre raison à son vote) : question posée à l'orchestrateur.",
+    "Groupes": "Écologiste et Social (r1), Les Démocrates (r2, depuis le 22 décembre 2026), Rassemblement National (r3), Gauche Démocrate et Républicaine (r4). Les Démocrates est sous sa borne (C22) ; Horizons & Indépendants, qu'elle remplace, l'était aussi. Aucun orateur des jours 22 (T33) et 24 (non pourvu). Yannick Monnet (r4) porte aussi r2 de T25, prévue au jour 21 : un jour d'écart (D-073 point 8 tenu).",
+    "Âge": "Vote du 16 juillet 2026 : environ six mois au jour 23 (12 janvier 2027 avec P = 21, 13 janvier avec P = 22).",
+    "Campagne": "Servi en janvier, loin des deux week-ends de vote (garde-fou 3) ; le garde-fou 2 est sans objet en janvier. Aucun candidat déclaré parmi les orateurs à ce jour.",
+    "Place": "Entrée au lot par allongement le 22 décembre 2026 (douzième agent Contenu), jour 23 : s'ouvre le mardi 12 janvier à 18h avec P = 21, le mercredi 13 janvier avec P = 22. Remplit la case « à déterminer (remplacement AC) » (changement, sens 1, adoption), dont la ligne (scrutin 8308) est retirée de source/cases-prevues.json à l'entrée. Au jour 23 et non au jour 22 : voisine de T25, elle ferait parler Yannick Monnet (r4 ici, r2 de T25) deux jours de suite (D-073 point 8).",
+    "Ancienne r2": "Nathalie Colin-Oesterlé (Horizons & Indépendants), extrait [4161387] : « L'amnésie traumatique retarde souvent la parole des victimes, parfois bien au-delà de 48 ans. » Inattendue pratique, lue « pour » et « changement » (valeur 1) par l'annotation à l'aveugle de la vague 9 : la raison se lisait comme un argument pour changer la règle, non comme un fait neutre (A.7 point 6). Note du rapport de fidélité n° 8 (écart 5), qui la concernait : l'oratrice ne défend pas l'amendement n° 362 ; elle soutient, comme rapporteure, l'amendement n° 11, identique aux n° 8 et 940, dans la même discussion commune ; la phrase citée rapporte ce sur quoi « se sont appuyés » les auteurs d'un rapport d'information, et elle la reprend à son compte ; elle vote pour le n° 362, son amendement tombe. Précédent du remplacement : vague 5, T25 r4.",
+    "Écart (vague 9)": "Annotation à l'aveugle de la vague 9 : texte lu sans écart (tradition ou changement, favorable sert le changement) ; r1, r3 et r4 sans écart ; r2 lue « pour » mais valeur 1 (changement) au lieu de « aucune des deux ». Analyse (dixième agent Contenu, 22 décembre 2026) : la clé était juste (A.7 point 6 : une inattendue par côté, r4 l'est du côté « contre ») ; c'est la fiche qui avait tort : une raison sur ce que vivent les victimes, du côté de la réforme, se lit comme un argument pour changer. La nouvelle r2 porte sur la preuve, comme r4, et se lit sans valeur. Le relevé de la vague 9 est sans écart pour 8308 (les écarts d'étape ne visaient que 10277 et 6586) ; le recoupement n° 6 le dit libre.",
+    "Fidélité (rapport n° 8)": "Retouches appliquées mot pour mot le 22 décembre 2026 : lignes 1 et 3 (écarts 1 et 2), r1 (écart 3), notes « Suite », « r2 » (reportée sous « Ancienne r2 »), « r4 » et « Objet » (écarts 4 à 7). Point 16 : servir, avec les lignes 1 et 3 retouchées (vote réduit, pas renversé). La nouvelle r2 n'a pas encore été vérifiée : fidélité et annotation à l'aveugle de la vague 10.",
+    "Fidélité (rapport n° 9)": "Nouvelle r2 et retouches du rapport n° 8 vérifiées le 22 décembre 2026 : OK, aucune retouche à l'écran ; notes « r4 », « Suite », « Âge » mises à jour le même jour (onzième agent Contenu). Remplacement de la ligne 1 tenu prêt, à n'appliquer que si la loi est promulguée avant le 1er janvier 2027 (note « Suite »).",
+    "Vérifications": "Toutes passées, relues dans les fichiers de vérification le 22 décembre 2026 : fidélité (rapport n° 8 : retouches ; rapport n° 9 : OK, nouvelle r2 fidèle, retouches mot pour mot), annotation à l'aveugle (vague 9 : un écart, r2 remplacée ; reprise, verifications/vague-9/annotation-reprise/ : 3 éléments, 0 écart), relevé indépendant (vague 9 : sans écart pour 8308), recoupement avec les essais (vague 9 : libre). Dossier relu à l'entrée (page du dossier, 22 décembre 2026) : dernière étape, le Sénat le 17 décembre 2026 (T.A. n° 53) ; ni promulgation ni décision du Conseil constitutionnel ; ligne 1 inchangée. Clé C16 (r4, « de Yannick Monnet », y consonne) dans confirmations.json. Reste : relire le dossier avant le jour 23 (note « Suite »)."
    }
   }
  ]

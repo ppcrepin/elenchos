@@ -1,0 +1,43 @@
+{
+ "3264": {
+  "id": "T36",
+  "vote": {
+   "objet": "article",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2025-10-30",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Hélène Laporte",
+   "feminin": true,
+   "groupe": "Rassemblement National",
+   "depot": "2025-09-16"
+  },
+  "commission": "commission des affaires économiques",
+  "orateurs": {
+   "Hélène Laporte": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2025-10-30"
+   },
+   "Pierre-Henri Carbonnel": {
+    "groupe": "Union des droites pour la République",
+    "cote": "pour",
+    "date": "2025-10-30"
+   },
+   "Éric Martineau": {
+    "groupe": "Les Démocrates",
+    "cote": "contre",
+    "date": "2025-10-30"
+   },
+   "Constance de Pélichy": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "contre",
+    "date": "2025-10-30"
+   }
+  }
+ }
+}

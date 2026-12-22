@@ -1,0 +1,43 @@
+{
+ "textes": {
+  "671582": {
+   "id": "T36",
+   "tension": "SO",
+   "sens": 0
+  }
+ },
+ "raisons": {
+  "A0FDDC": {
+   "id": "T36",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "SO",
+   "sens": 0
+  },
+  "75F5D5": {
+   "id": "T36",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "SO",
+   "sens": 0
+  },
+  "57EEED": {
+   "id": "T36",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "tension": "SO",
+   "sens": 0
+  },
+  "36DB76": {
+   "id": "T36",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "SO",
+   "sens": 0
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "textes": {
+  "4A1FEC": {
+   "id": "T35",
+   "tension": "S",
+   "sens": 0
+  }
+ },
+ "raisons": {
+  "8688D4": {
+   "id": "T34",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "L",
+   "sens": 1
+  },
+  "82E04E": {
+   "id": "T34",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "L",
+   "sens": 1
+  },
+  "BC70DB": {
+   "id": "T35",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "S",
+   "sens": 0
+  }
+ }
+}

@@ -107,6 +107,10 @@
     {
       "libelle": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
       "identifiant": "PO884839"
+    },
+    {
+      "libelle": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
+      "identifiant": "PO883517"
     }
   ],
   "textes": [
@@ -2644,6 +2648,218 @@
       ],
       "erratum": null,
       "empreinte": "d3e99a756154647049ee4277d855ace1a53319a811ff809233ba6bec861a4fa6"
+    },
+    {
+      "id": "T33",
+      "role": "jour",
+      "rang": 22,
+      "titre": "Interdire les constructions nouvelles sur les glaciers",
+      "lignes": [
+        "Cet amendement vise les glaciers, leurs abords et les terrains libérés par leur recul.",
+        "Il y interdirait tous travaux, constructions et équipements nouveaux.",
+        "Seules exceptions : sécurité, risques naturels, recherche, suivi ou remise en état."
+      ],
+      "tension": "P",
+      "sens": 0,
+      "commission": "commission du développement durable et de l'aménagement du territoire",
+      "auteur": {
+        "type": "depute",
+        "nom": "Jean-François Coulomme",
+        "feminin": false,
+        "groupe": "La France insoumise - Nouveau Front Populaire",
+        "depot": "2026-05-07"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-05-13",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 6615
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6615",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "La France perd en moyenne un glacier par an : il faut protéger en priorité ces réserves d'eau douce.",
+          "depute": {
+            "nom": "Sylvie Ferrer",
+            "feminin": true,
+            "groupe": "La France insoumise - Nouveau Front Populaire",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+            "date": "2026-05-13",
+            "extrait": "Ils constituent des réserves d'eau douce qui alimentent les grands fleuves, les villes, les activités agricoles et certains systèmes énergétiques. Leur disparition modifiera profondément les ressources en eau disponibles, leur saisonnalité et leur coût d'accès. Ces environnements sont parmi les plus exposés aux conséquences du dérèglement climatique ; leur protection active et leur préservation doivent donc être des priorités absolues. Depuis 2020, il disparaît en France un glacier par an en moyenne."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Ni le code de l'environnement ni la loi montagne n'ont de règle propre aux glaciers : comblons ce vide.",
+          "depute": {
+            "nom": "Marie Pochon",
+            "feminin": true,
+            "groupe": "Écologiste et Social",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+            "date": "2026-05-13",
+            "extrait": "Le cadre juridique actuel demeure lacunaire sur la question des glaciers, qui ne font l'objet d'aucune protection spécifique, ni dans le code de l'environnement ni dans la loi « montagne ». Notre amendement vise donc à combler cette lacune"
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Les montagnards en ont assez qu'on traite le développement comme une faute et qu'on bloque les projets.",
+          "depute": {
+            "nom": "Alexis Jolly",
+            "feminin": false,
+            "groupe": "Rassemblement National",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+            "date": "2026-05-13",
+            "extrait": "Les habitants de la montagne n'en peuvent plus des leçons de morale systématiquement données par les réseaux d'extrême gauche, qui considèrent l'activité humaine comme un problème et le développement comme une faute. Les travailleurs, les habitants et les investisseurs en ont plus qu'assez que ces assoces de gauche plombent systématiquement les projets et bloquent les dynamiques économiques et humaines en montagne."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Ce texte n'est pas le lieu : le code de l'environnement a déjà des outils pour protéger les glaciers.",
+          "depute": {
+            "nom": "Jean-Pierre Vigier",
+            "feminin": false,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+            "date": "2026-05-13",
+            "extrait": "Ce texte n'est pas le lieu pour de tels amendements. Par ailleurs, le code de l'environnement offre déjà des outils de protection : la notion d'espace naturel remarquable, par exemple, peut s'appliquer aux glaciers."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "799d43481e9825139dc5678d98d40afe4fb9b34faac371f776870105a3a7f29c"
+    },
+    {
+      "id": "T30",
+      "role": "jour",
+      "rang": 23,
+      "titre": "Rendre imprescriptibles les crimes commis sur des mineurs",
+      "lignes": [
+        "En 2026, un viol sur mineur ne peut plus être poursuivi après les 48 ans de la victime.",
+        "Cette limite disparaîtrait pour ce crime et d'autres crimes graves commis sur des enfants.",
+        "La justice pourrait alors poursuivre l'auteur à tout moment, tant qu'il est en vie."
+      ],
+      "tension": "T",
+      "sens": 1,
+      "commission": "commission spéciale chargée d'examiner le projet de loi relatif à la protection des enfants",
+      "auteur": {
+        "type": "depute",
+        "nom": "Arnaud Bonnet",
+        "feminin": false,
+        "groupe": "Écologiste et Social",
+        "depot": "2026-07-09"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "adopte",
+        "etape": "navette",
+        "date": "2026-07-16",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 8308
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/8308",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Le droit européen et international évolue, mais notre société reste archaïque dans ses principes.",
+          "depute": {
+            "nom": "Arnaud Bonnet",
+            "feminin": false,
+            "groupe": "Écologiste et Social",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
+            "date": "2026-07-16",
+            "extrait": "Non seulement notre société ne considère pas la parole des enfants, mais elle va plus loin : elle ne considère pas la parole des adultes, des associations et des collectifs qui s'occupent d'eux. Cela ne date pas d'aujourd'hui, pas plus que le débat sur l'imprescriptibilité. Depuis plus de trente ans, voire quarante ou cinquante ans, des associations en parlent, expliquent, essayent de le faire comprendre à tout le monde. Le droit européen, les législations des pays de l'Union et le droit international évoluent, alors que notre société reste archaïque dans ses principes."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Il est faux de dire que les preuves seront trop anciennes : chaque dossier doit être examiné.",
+          "depute": {
+            "nom": "Sabine Gervais",
+            "feminin": true,
+            "groupe": "Les Démocrates",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
+            "date": "2026-07-16",
+            "extrait": "Il est par ailleurs faux d'affirmer que les preuves seront trop anciennes. Nous devons aux victimes la garantie que chaque dossier sera examiné."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "En France, seuls les crimes contre l'humanité sont imprescriptibles : l'étendre modifierait cet équilibre.",
+          "depute": {
+            "nom": "Sophie Blanc",
+            "feminin": true,
+            "groupe": "Rassemblement National",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
+            "date": "2026-07-16",
+            "extrait": "En revanche, nous ne pensons pas que l'imprescriptibilité constitue la bonne réponse puisque, en droit français, elle demeure une exception réservée aux crimes contre l'humanité, précisément en raison de leur gravité exceptionnelle : je pense notamment aux génocides, aux faits de torture et à la déportation. Le droit international reconnaît du reste la spécificité du crime contre l'humanité. Étendre l'imprescriptibilité à d'autres infractions, aussi graves soient-elles, modifierait profondément cet équilibre."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Des avocats le disent : plus le temps passe, plus on risque de ne pas avoir de procès équitable.",
+          "depute": {
+            "nom": "Yannick Monnet",
+            "feminin": false,
+            "groupe": "Gauche Démocrate et Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N016",
+            "date": "2026-07-16",
+            "extrait": "Je n'ai quant à moi pas de certitude. Des avocats expliquent que l'imprescriptibilité est une promesse d'illusions et que plus le temps passe, plus on risque de ne pas avoir de procès équitable."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "cd213e86d253b28887fb6b66d5dcb3a364c5a96066ab62e930c25c646736f8ac"
     }
   ]
 }
