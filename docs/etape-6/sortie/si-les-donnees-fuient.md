@@ -1,6 +1,6 @@
 # Si les données fuient
 
-*Pour vous seul. Juridique, avec Back-end, 22 décembre 2026 (promis par D-066). À lire une fois au calme avant la première invitation d'un proche. Juridique n'est pas avocat. ▲ : non vérifié (écran ou page non vus). À relire par Cohérence et le Vérificateur.*
+*Pour vous seul. Juridique, avec Back-end, 22 décembre 2026 (promis par D-066). À lire une fois au calme avant votre première invitation d'un proche (5.6), et en tout cas avant l'envoi à l'App Store. D-066 promettait une demi-page : la partie 2 est la page d'urgence, le reste sert de référence. Juridique n'est pas avocat. ▲ : non vérifié (écran ou page non vus). Relu par Cohérence et le Vérificateur ; leurs corrections sont appliquées.*
 
 **En bref** : notez l'heure, coupez le jeu, reprenez vos comptes, changez ce qui a fui, notifiez la CNIL sous 72 heures, prévenez les joueurs. Ne nous envoyez jamais ni clé, ni capture, ni ligne de journal.
 
@@ -8,40 +8,41 @@
 
 ## 1. Comment vous l'apprenez
 
-- **Un e-mail de Scalingo, GitHub ou Apple** : une connexion inconnue, une clé ou un utilisateur créé sans vous, un secret repéré dans le dépôt ▲, un incident chez Scalingo (il doit vous prévenir : RGPD, art. 33.2). Ne cliquez pas : tapez l'adresse du site. Un tel e-mail peut être lui-même un piège.
-- **Un joueur** : il voit les réponses d'un autre cercle, ou reçoit un message bizarre d'Elenchos. Un bug qui montre des réponses hors de leur cercle est une fuite.
-- **La presse**, ou quelqu'un qui dit avoir les données, avec ou sans demande d'argent.
-- **Un signe chez Scalingo** : une installation sans votre « allez-y » (**Deploy**), un collaborateur inconnu, une sauvegarde manuelle, un réglage changé (**Environment**), « reglages refuses » ou « cles changees » dans **Logs**, une facture qui grimpe.
-- **Vous-même** : une clé montrée par erreur (guide `pas-a-pas-etape1.md`, partie 6).
+- **Un e-mail de Scalingo, GitHub ou Apple** : connexion inconnue, clé créée sans vous, secret repéré dans le dépôt ▲, incident chez Scalingo (il doit vous prévenir, art. 33.2). L'e-mail peut être un piège : ne cliquez pas.
+- **Un joueur** voit les réponses d'un autre cercle, même par un bug, ou reçoit un message bizarre d'Elenchos.
+- **La presse**, ou quelqu'un qui dit avoir les données.
+- **Un signe chez Scalingo** : installation sans votre « allez-y » (**Deploy**), collaborateur inconnu, sauvegarde manuelle, réglage changé (**Environment**), « reglages refuses » ou « cles changees » dans **Logs**, facture qui grimpe.
+- **Vous-même** : une clé montrée par erreur.
 
 **Notez l'heure** : les 72 heures partent du moment où vous l'apprenez (art. 33.1).
 
 ## 2. La première heure, dans l'ordre
 
-Une fuite passe avant la règle des heures : ces gestes se font aussi de 15h à 19h et le dimanche.
+**Proposé par l'équipe, à ratifier par vous** : une fuite passe avant la règle des heures (rien de 15h à 19h ni le dimanche ; elle revient à la sortie, ou dès votre première invitation d'un proche si vous avez répondu « Oui, et les heures reviennent »). Ces gestes se font à toute heure, malgré les listes « jamais » du guide (partie 6) et du pas-à-pas App Store. Même pendant une relecture d'Apple : couper ou changer un réglage peut alors faire refuser Elenchos (D-075), mais les joueurs passent d'abord.
 
 1. **Ouvrez une note datée, chez vous** : ni dans le dépôt, qui est public, ni chez nous. L'heure, ce que vous avez vu, puis chaque geste et son heure. C'est le registre (partie 3). Dites-nous les faits sans nom ni pseudo : l'équipe vous aide à écrire.
 2. **Vérifiez sans cliquer** : `dashboard.scalingo.com`, `github.com`, `developer.apple.com`, tapés à la main. Si c'est confirmé, ou si le doute reste : continuez.
-3. **Coupez le jeu** : Scalingo › `elenchos` › **Resources** › **Containers** ▲ : `web` à **0** ▲.
-   - Les joueurs lisent « Elenchos ne répond pas pour l'instant. » Ni message de 18h, ni ménage, ni « Tout effacer ». Rien n'est effacé, rien ne se paie en plus.
+3. **Coupez le jeu** (exception proposée au guide, 3.6, qui dit de ne pas toucher aux conteneurs) : Scalingo › `elenchos` › **Resources** › **Containers** ▲ : `web` à **0** ▲.
+   - Couper arrête le jeu, pas la base. Si l'adresse de la base ou votre compte Scalingo ont pu fuir, faites d'abord le geste 5 pour Scalingo, puis la première ligne du tableau.
+   - Les joueurs lisent « Elenchos ne répond pas pour l'instant. Réessaie dans quelques minutes. » Ni message de 18h, ni ménage, ni « Tout effacer ». Rien n'est effacé, rien ne se paie en plus.
    - On rouvre à 1 conteneur, même taille, avec l'équipe, une fois le trou fermé.
    - **Il n'existe aucun mode maintenance.** `MODE_ROLES` ne sert qu'à la base. Le mode préparation n'est pas une coupure : il faut retirer les trois clés du serveur, au risque de les perdre.
 4. **Coupez l'installation automatique** si GitHub est en doute, ou si l'origine est inconnue : **Deploy** › **Configuration** › **Automatic deployments** désactivé ▲. Sinon, un code poussé par un intrus sur `mise-en-ligne` s'installerait. Rien ne casse pour les joueurs.
-5. **Reprenez vos comptes** : mot de passe neuf, double vérification, puis retirez tout ce que vous ne connaissez pas. Rien ne casse pour les joueurs.
+5. **Reprenez vos comptes** : mot de passe neuf, double vérification, puis, pour chaque chose inconnue, notez d'abord son nom et sa date dans votre note (une capture gardée chez vous, jamais envoyée), ensuite retirez-la. Rien ne casse pour les joueurs.
    - Scalingo : jetons d'API, collaborateurs de l'application ▲.
    - GitHub : sessions, jetons personnels, clés SSH, applications, collaborateurs du dépôt ▲. L'équipe passe par une application GitHub ▲ : la retirer l'empêche de pousser.
-   - Apple : `account.apple.com`, appareils et numéros de confiance ▲ ; App Store Connect › **Users and Access**. Le nouveau mot de passe arrête `ENVOI_MOT_DE_PASSE` (plan B seulement).
+   - Apple : `account.apple.com`, appareils et numéros de confiance ▲ ; App Store Connect › **Users and Access**. Le nouveau mot de passe arrête `ENVOI_MOT_DE_PASSE` (plan B seulement) ▲.
 6. **Changez ce qui a pu fuir**, selon le tableau. Chez Scalingo, un changement compte au redémarrage (**Restart** ▲), ou à la réouverture si le jeu est coupé.
 
 | Ce qui a pu fuir | Comment | Ce qui casse |
 |---|---|---|
-| Le mot de passe de la base (dans `SCALINGO_POSTGRESQL_URL`) | Par le support de Scalingo : l'utilisateur créé avec la base ne se change pas au tableau de bord ▲. Si la base est ouverte à Internet (**Settings** › **Internet Access** ▲), fermez cet accès. | Un redémarrage. Si le journal dit « pas de base », écrivez-nous ces mots. |
-| `APPLE_CLE_MESSAGES`, `APPLE_ID_CLE_MESSAGES` | `developer.apple.com` › **Keys** › **Revoke**, puis une clé neuve (guide 1.4) | Pas de message de 18h avant la clé neuve. |
+| Le mot de passe de la base (dans `SCALINGO_POSTGRESQL_URL`) | Par le support de Scalingo : l'utilisateur créé avec la base ne se change pas au tableau de bord ▲. Si la base est ouverte à Internet (**Settings** › **Internet Access** ▲), fermez cet accès. | Un redémarrage. Si le journal dit « pas de base », ou « erreur » suivi d'un code, écrivez-nous ces mots ou ce code. |
+| `APPLE_CLE_MESSAGES`, `APPLE_ID_CLE_MESSAGES` | `developer.apple.com/account` › **Certificates, Identifiers & Profiles** › **Keys** › **Revoke**, puis une clé neuve (guide 1.4) | Pas de message de 18h avant la clé neuve. |
 | `APPLE_CLE_CONNEXION`, `APPLE_ID_CLE_CONNEXION` | Même chemin (guide 1.5) | « Tout effacer » ne retire plus Elenchos du compte Apple. La connexion avec Apple marche. |
-| `ASC_CLE_P8`, `ASC_CLE_ID` (chez GitHub) | App Store Connect › **Integrations** › **App Store Connect API** › **Revoke** ▲, une clé neuve (guide 1.11), puis **Update** | Plus de fabrication avant le remplacement. |
+| `ASC_CLE_P8`, `ASC_CLE_ID` (chez GitHub) | App Store Connect › **Users and Access** › **Integrations** › **App Store Connect API**, onglet **Team Keys** › **Revoke** ▲, une clé neuve (guide 1.11), puis **Update** | Plus de fabrication avant le remplacement. |
 | Plan B : `SIGNATURE_P12`, `SIGNATURE_P12_MOT_DE_PASSE`, `ENVOI_MOT_DE_PASSE` | Le mot de passe pour app : révoqué sur `account.apple.com`. Le certificat : avec l'équipe, jamais seul | Plus de fabrication. L'application installée continue ▲. |
 | `GOOGLE_SECRET_CLIENT` | Console de Google : un secret neuf, puis l'ancien supprimé (guide, partie 6) | « Continuer avec Google » échoue avant le neuf. |
-| `SECRET_SESSION` | La seule clé du serveur qui se change. Écrivez-nous « changer SECRET_SESSION » : l'équipe vous donne une ligne qui la tire sur votre PC, sans nous la montrer (`/preparer` n'en tire pas une seule). Jeu coupé, rien ne presse. | Tout le monde se reconnecte avec Apple ou Google, sans rien perdre. Les liens d'invitation et le lien du relecteur d'Apple sont à refaire. Le message de 18h continue. Évitez le dimanche de 18h à 18h10 : un titre tiré au sort pourrait changer. |
+| `SECRET_SESSION` | La seule clé du serveur qui se change. Écrivez-nous « changer SECRET_SESSION » : l'équipe vous donne une ligne qui la tire sur votre PC, sans nous la montrer (`/preparer` n'en tire pas une seule). Jeu coupé, rien ne presse. | Tout le monde est déconnecté et se reconnecte avec Apple ou Google ; réponses, scores, paris et titres restent. Un invité qui n'a pas encore son compte perd son défi : envoyez-lui un nouveau lien. Les liens déjà envoyés ne s'ouvrent plus (invitations, créateur, relecteur d'Apple) : à refaire ; celui du relecteur passe par une commande chez Scalingo, coût dit avant (D-063) ▲. Le message de 18h continue. L'équipe choisit l'heure avec vous : rouvrez ou redémarrez de préférence un soir de semaine entre 19h et 20h, jamais de 17h30 à 18h30. Ne la changez pas du dimanche 18h au lundi 4h, ni pendant une coupure commencée dans ce créneau : un titre départagé au sort pourrait changer. Le reste de la journée, chez un joueur de plusieurs cercles, un proche commun peut être proposé dans un autre cercle ; aucun pari ne change. |
 | `CLE_REPONSES`, `CLE_IDENTITES` | **Jamais changées** : le serveur refuserait de démarrer, sinon les réponses seraient illisibles et les comptes introuvables. Sans la base, elles n'ouvrent rien. | Si la base est partie avec `CLE_REPONSES`, les réponses sont lisibles : dites-le à la CNIL et aux joueurs. |
 
 À laisser tels quels, ce ne sont pas des secrets : `RESPONSABLE`, `RESPONSABLE_PRENOM`, `RESPONSABLE_CONTACT`, `ADRESSE_PUBLIQUE`, `PREMIER_JOUR`, `APPLE_ID_EQUIPE`, `APPLE_ID_APPLICATION`. N'ajoutez jamais `FIN_DU_TEST` : il annoncerait un arrêt du jeu.
@@ -51,16 +52,16 @@ Une fuite passe avant la règle des heures : ces gestes se font aussi de 15h à 
 - **C'est vous qui notifiez**, comme responsable, par le seul service en ligne de la CNIL, gratuit. On y entre par la page « Notifier une violation de données personnelles » de `cnil.fr` ▲ : vue dans une recherche, site bloqué ici. Le formulaire est, de mémoire, sur `notifications.cnil.fr` ▲.
 - **Quand** : dès qu'une donnée de joueur a pu être vue, copiée, changée ou perdue sans droit, bug compris. Dans le doute, notifiez. Le registre seul suffit pour une clé montrée, révoquée dans l'heure, sans aucun signe d'usage.
 - **Le contenu** (art. 33.3) :
-  1. ce qui s'est passé, et depuis quand ; combien de joueurs, à peu près (testeurs, ou téléchargements d'App Store Connect) ; quelles données. Ce sont les réponses chiffrées (dites si `CLE_REPONSES` est partie aussi), les pseudos, les cercles et leurs membres, les devinettes, les titres, les tempéraments, les Pas de Côté, les empreintes d'identifiants, les adresses du message de 18h. Peut-être des 15 à 17 ans (D-076). Ni nom, ni e-mail, ni téléphone (P-01, P-03) ;
+  1. ce qui s'est passé, et depuis quand ; combien de joueurs, à peu près (testeurs, ou téléchargements d'App Store Connect), et combien de lignes de la base, à peu près ; quelles données. Ce sont les réponses chiffrées (dites si `CLE_REPONSES` est partie aussi), les pseudos, les cercles et leurs membres, les devinettes, les titres, les tempéraments, les Pas de Côté, les empreintes d'identifiants, les identifiants d'iPhone qui servent au message de 18h. Peut-être des 15 à 17 ans (D-076). Ni nom, ni e-mail, ni téléphone (P-01, P-03) ;
   2. un contact : vous, à l'adresse de `RESPONSABLE_CONTACT` ;
   3. les conséquences probables : des opinions politiques, sous des pseudos, connues hors du cercle, en pleine campagne ;
-  4. vos mesures : celles de votre note.
+  4. vos mesures, prises ou prévues : celles de votre note.
 - **En plusieurs fois** (art. 33.4) : d'abord ce que vous savez, ensuite le reste. Après 72 heures, la notification dit pourquoi (art. 33.1).
 - **Le registre** (art. 33.5) : votre note, avec chaque violation, ses effets, les mesures. J'y mets aussi un doute écarté, avec sa raison. La lettre de l'article ne l'exige pas, mais cela montre que rien n'a été tu.
 
 ## 4. Dans les meilleurs délais : les joueurs (art. 34)
 
-**On prévient toujours.** Ce sont des opinions politiques : on suppose le risque élevé (art. 34.1). Le chiffrement dispenserait de prévenir si seule une base chiffrée était partie, sans sa clé (art. 34.3.a). Mais les pseudos, les cercles, les verdicts, les tempéraments et les Pas de Côté y sont en clair.
+**Dès que vous notifiez la CNIL, vous prévenez aussi les joueurs**, sans attendre sa réponse. Ce sont des opinions politiques : par prudence, on suppose le risque élevé (art. 34.1 ; les lignes directrices européennes vont dans ce sens). Le chiffrement dispenserait de prévenir si seule une base chiffrée était partie, sans sa clé (art. 34.3.a). Mais les pseudos, les cercles, les verdicts, les tempéraments et les Pas de Côté y sont en clair.
 
 **Le message**, à adapter (art. 34.2), sans jamais écrire « tes données sont en sécurité » :
 
@@ -74,14 +75,14 @@ Une fuite passe avant la règle des heures : ces gestes se font aussi de 15h à 
 
 **Par où.** Le jeu ne garde aucune adresse (D-075 ; D-077, point 7), et l'application n'affiche aucun avis venu du serveur. Dans l'ordre :
 1. ceux que vous connaissez : un message privé, comme pour le lien de TestFlight ;
-2. tous, à la réouverture : l'équipe ajoute au serveur une page sur le site du jeu, et un message de 18h exceptionnel qui y renvoie. Pas de nouvelle version de l'application : votre « allez-y » suffit. Ce message n'atteint que ceux qui ont accepté le message de 18h ;
-3. les autres : une communication publique (art. 34.3.c), par cette page et par le texte promotionnel de la fiche App Store, qui se change sans nouvelle version ▲.
+2. tous, à la réouverture (exception proposée, pas encore construite, à ratifier par vous) : l'équipe ajouterait une page sur le site du jeu et, un soir, à la place du message de 18h du jour, un message exceptionnel qui en donne l'adresse ▲. Pas de nouvelle version de l'application, mais du code neuf sur le serveur : il faut l'écrire, le tester, puis le mettre en ligne. Cette mise en ligne suit les règles du moment : votre « allez-y » écrit ; une fois la règle des heures revenue (partie 2), jamais de 15h à 19h ni le dimanche, l'outil le refuse ; après la sortie, ce feu vert se donne la veille (D-054). Ce message n'atteint que ceux qui ont accepté le message de 18h ;
+3. les autres : une communication publique (art. 34.3.c), par la page du point 2 et par le texte promotionnel de la fiche App Store, qui se change sans nouvelle version ▲.
 
 ## 5. Qui d'autre
 
 | Qui | Pourquoi | Coût |
 |---|---|---|
-| Scalingo, par le support du tableau de bord ▲ | Ce qu'il voit ; garder ses journaux d'un an (D-055) ; changer le mot de passe de la base | Gratuit ▲ |
+| Scalingo, par le support du tableau de bord ▲ | Ce qu'il voit ; garder ses journaux (durée à lui demander) ; changer le mot de passe de la base | Gratuit ▲ |
 | Apple, `developer.apple.com/contact` ▲ | Votre compte ou une clé .p8 touchés. Ce que son contrat exige n'a pas pu être vérifié ▲. Apple peut fermer un compte dont un intrus se sert : qu'il l'apprenne par vous. | Gratuit |
 | GitHub, par son support ▲ | Votre compte touché | Gratuit |
 | Police ou gendarmerie | Une plainte, si quelqu'un est entré ou vous fait chanter | Gratuit |
@@ -93,35 +94,12 @@ Une fuite passe avant la règle des heures : ces gestes se font aussi de 15h à 
 - **Payer une rançon**, ni répondre au maître chanteur : gardez son message pour la plainte.
 - **Parler en public avant d'avoir notifié la CNIL** : ni publication, ni déclaration. À la presse : « je vous répondrai dès que possible ».
 - **Rassurer à tort** : jamais « tes données sont en sécurité », jamais « rien de grave » avant de savoir.
-- **Nous envoyer** une clé, une capture de **Logs** ou d'**Environment**, une ligne de journal entière. Seulement les mots que le guide nomme : « pret », un code comme `42501`, un nom de réglage (D-048 ; D-052, point 3).
+- **Nous envoyer** une clé, une capture de **Logs** ou d'**Environment**, une ligne de journal entière. Seulement les mots que le guide nomme, par exemple « pret », « pas de base », « erreur » suivi d'un code comme `42501`, un nom de réglage (D-048 ; D-052, point 3).
 - **Créer des clés** sur `/preparer`, ou changer `CLE_REPONSES` ou `CLE_IDENTITES`.
 - **Accepter une offre d'aide** arrivée d'elle-même après la fuite.
 
 ---
 
-## Pour l'équipe
+**Décisions antérieures touchées** (propositions de l'équipe, à ratifier par vous) : une fuite se traite à toute heure, même pendant une relecture d'Apple (exception à D-043, point 2, appliqué aux réglages et aux redémarrages par le guide, partie 6, et par le pas-à-pas App Store, 5.3 et liste « jamais » ; de retour à la sortie, ou dès votre première invitation si vous avez répondu « Oui, et les heures reviennent ») ; un message de 18h exceptionnel, un soir, à la place de celui du jour, pour tenir l'art. 34 (exception à D-014, E1, D-077 point 3 et P-05 ; sa mise en ligne suit D-043 point 2 et D-054 tels qu'ils valent ce jour-là) ; 0 conteneur pour couper (exception au guide, 3.6) ; changer `SECRET_SESSION` en journée peut enfreindre R8 (D-065, point 1) ce jour-là ; l'avis aux joueurs que l'équipe propose de construire toucherait D-075, point 1, et D-014 s'il entrait dans la 1.0.
 
-**Ce qui manque.** Juridique recommande le premier point avant l'envoi à Apple, sans en faire un blocage.
-- **Un avis aux joueurs**, réglable chez Scalingo (par exemple `AVIS_AUX_JOUEURS`), affiché à l'ouverture et porté par le message de 18h, sans nouvelle version. Aujourd'hui, ce message est une liste fermée de six textes (P-05), et les écrans sont dans l'application.
-- **Un mode maintenance** (par exemple `MODE_MAINTENANCE`) : « fermé pour un incident », sans toucher la base, avec l'avis. La seule coupure actuelle, 0 conteneur, ne dit rien aux joueurs.
-- **Une seule clé neuve** : un moyen, pour le porteur seul, de tirer `SECRET_SESSION`. `/preparer` tire les trois clés ensemble, et seulement quand toutes manquent.
-- **Un outil de rechiffrement**, pour pouvoir changer un jour `CLE_REPONSES` et `CLE_IDENTITES`.
-
-**Décisions antérieures touchées** (propositions, à ratifier) :
-- pour une fuite seulement, couper et changer les clés à toute heure : exception à D-043, point 2 (de retour à la sortie, D-075, point 2) et à la liste « jamais » du guide, partie 6 ;
-- un message de 18h exceptionnel : exception au message unique (§2 ; texte fixé par D-014 ; liste fermée P-05), imposée par l'art. 34 ;
-- 0 conteneur pour couper : exception au guide, 3.6.
-
-Appliquées sans changement : D-048 et D-052, point 3 ; D-063 ; D-076, points 2 et 4 (le contact n'est écrit nulle part) ; D-077, point 7. D-056 et D-075 tiennent (pas de frais d'avocat) : la question revient en cas de vraie fuite.
-
-**Limites.**
-- Confiance élevée sur les articles 33 et 34 : cités de mémoire, textes stables depuis 2018.
-- Non vérifié ▲ :
-  - l'adresse du service de la CNIL (`cnil.fr` bloqué ici) ;
-  - les écrans de Scalingo, et l'utilisateur protégé de la base (résumé d'une recherche, page non ouverte) ;
-  - ce qu'exige le contrat d'Apple ;
-  - l'effet d'un certificat révoqué ;
-  - le texte promotionnel de l'App Store ;
-  - l'application GitHub de l'équipe.
-- Jamais essayé : couper à 0 conteneur, puis rouvrir.
-- À tester avec de vraies personnes : le message aux joueurs est-il compris, sans affoler ni rassurer à tort ?
+**Limites** : articles 33 et 34 cités de mémoire (textes stables depuis 2018) ; non vérifiés ▲ : le service de la CNIL, les écrans de Scalingo, d'Apple et de GitHub, le contrat d'Apple, l'effet d'un certificat révoqué, le texte promotionnel ; jamais essayés : la coupure à 0 conteneur et la réouverture, le changement de `SECRET_SESSION` (lu dans le code par Back-end) ; à tester avec de vraies personnes : le message aux joueurs est-il compris, sans affoler ni rassurer à tort ?
