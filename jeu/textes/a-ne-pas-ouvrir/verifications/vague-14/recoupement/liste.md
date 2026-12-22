@@ -12,3 +12,5 @@ Huit scrutins, rangés par ordre de préférence. Pour chacun : le comparer aux 
 | 6 | 532 | DLR5L17N51222 | 527 à 531 ; 533 à 580 ; 790 | … |
 | 7 | 998 | DLR5L16N49852 | 999 à 1013 | … |
 | 8 | 581 | DLR5L17N50915 | 582 à 589 | … |
+
+Complément du 22 décembre 2026 (dix-septième agent Contenu, après le résultat n° 11) : fiches écrites pour 2745 (T39) et 832 (T40). Elles ne nomment aucun autre scrutin de leur texte : les amendements identiques sont votés au même scrutin, et le vote à main levée qui précède le scrutin 832 n'est pas un scrutin. Rien à ajouter au tableau.

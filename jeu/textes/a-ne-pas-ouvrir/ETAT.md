@@ -929,3 +929,59 @@ Liste : `verifications/vague-14/recoupement/liste.md` (huit scrutins, numéros s
 ### 5. Prochaine passe
 
 Après la vague 14 (recoupement de la liste) : écrire la fiche du jour 27 (2745 en tête), puis celles des jours 30 et 31 (1719 en tête, pour la raison HOR et la tension « décision locale ») ; faire passer la reprise d'annotation de T38 ; entrer ensuite les jours 27 et 28 ensemble, puis T15 (jour 29) avec le jour 30.
+
+## 22 décembre 2026 — dix-septième agent Contenu : jours 27 et 30 écrits (T39, T40), jour 31 non pourvu, en attente de la vague 14
+
+Rien n'est entré dans `lot-test.json` ; `confirmations.json`, `lot-source.json`, `cases-prevues.json`, la table, `FORMAT.md`, `controles-textes.ts` et `construire.py` sont inchangés (sommes de contrôle relues en fin de passe). Rien n'est commité.
+
+### 1. Le résultat n° 11 du recoupement
+
+Seules les lignes de verdict ont servi : 2745, 1719, 832, 5476, 532, 998 et 581 « libre » ; 8365 « recoupe » (lot du jeu), écarté. Une recherche dans le fichier a aussi affiché quelques lignes de preuve (sur 581, et une remarque sur 2745 et 532, tous deux sur Mayotte) ; elles n'ont rien décidé : 532 était déjà écarté pour le même territoire que T39.
+
+### 2. Deux fiches écrites, en attente (`source/en-attente/`)
+
+- **T39 (`T39-2745.json`), jour 27** : « Supprimer l'expropriation d'urgence à Mayotte » ; amendement de suppression adopté (article 19, refondation de Mayotte) ; « État ou privé », sens 1 ; commission des lois ; raisons GDR, LIOT (pour), Écologiste et Social, Les Démocrates (contre) ; aucune raison RN ; prend la case « remplacement M » (« À remplacer (9359 retiré… »).
+- **T40 (`T40-832.json`), jour 30** : « Supprimer la fin des voitures thermiques neuves en 2035 » ; amendement de suppression adopté (article 35, loi d'adaptation au droit de l'Union de 2025) ; « précaution ou innovation », sens 0 ; commission du développement durable ; raisons DR, non-inscrit (pour), EPR, Écologiste et Social (contre) ; aucune raison RN ; prend la case « À pourvoir : précaution, stock de 18 mois ».
+- Sorts finaux lus (D-073 point 7) : article 19 « (Supprimé) » aux T.A. n° 154 et n° 164 ; article 35 « (Supprimé) » au T.A. n° 53, absent du texte de la commission mixte paritaire (n° 1198) et du T.A. n° 87.
+- Extraits résolus par `outils/ajouter.py` sur une copie de la source. Deux remarques pour qui s'en sert : le brouillon doit porter `numero` (le numéro du scrutin), sinon l'outil s'arrête (KeyError) ; un non-inscrit s'écrit « Non inscrit » pour l'outil, puis `null` dans la fiche.
+- **Points délicats, posés à la fidélité** (`verifications/vague-14/fidelite/a-verifier.md`) : T39 r2 (l'extrait dit le foncier « traité », puis « pas réglé » : deux choses différentes, selon la lecture de Contenu) ; T39 r3 (le principe dit « être soigné » et « l'eau », l'article ne vise que ports et aéroports) ; T39 r4 et T40 r4, deux inattendues croisées (replis notés) ; **la tension de T40** (si l'annotation lit « tradition ou changement » ou « indépendance ou ouverture », T40 sort : aucune des deux n'est servable au jour 30).
+
+### 3. Écartés, et le jour 31
+
+- **1719** (candidat du jour 31, qui portait la raison HOR) : le débat oppose la proximité des maternités à la sécurité des naissances, aucune des huit tensions ; la lecture « décision locale ou décision nationale » s'inverse (le moratoire est une décision nationale demandée au nom des territoires ; le « contre » défend aussi une évaluation « dans un territoire donné ») : pas de raison « contre » attendue honnête, C13 ne tient pas. Une oratrice de T15 a voté au « contre ».
+- **5476** : fort (« État ou privé », sens 0, une raison HOR au « contre »), mais la loi n° 2026-404 a été promulguée après une deuxième lecture du Sénat « modifiée », et l'article final n'a pas pu être lu (sites du Sénat et de Légifrance refusés) : D-073 point 7 non vérifiable. De plus, un second « État ou privé » des jours 27 à 31. À reprendre plus loin si quelqu'un lit l'article.
+- **532** (même territoire que T39, et un contenu migratoire qui frôle D-053 point 2), **998** (un second « État ou privé » ; le « contre » plaide le droit de l'Union), **581** (tension floue) : faibles.
+- **Le jour 31 reste sans fiche.** Ce que devra tenir son texte : une raison Horizons & Indépendants (C22 : le groupe a 8 raisons, borne basse 7,9 à 131 raisons, 8,2 à 135) ; pas la commission des lois (6 textes dans les jours 4 à 30, la borne de C25) ; pas « précaution ou innovation » (jour 30), ni « État ou privé » ni « indépendance ou ouverture » (6 chacune) ; de préférence « décision locale ou décision nationale » (1 texte) ou « égalité ou mérite » (2) ; aucun orateur de T40 (D-073 point 8) ; une forme permise par C21 (à calculer avec `fenetres.py`).
+
+### 4. Essai sur copie (scratchpad de la session : `contenu-17/essai/J27-30-final/`)
+
+- Copie de la source et des cases prévues, par `contenu-16-scripts/copie.py` : T39 au jour 27, T38 au 28, T15 au 29, T40 au 30 ; quatre cases retirées de la copie (M ; « case ajoutée : 10429 pris pour le jour 16 » ; « Inscrire le consentement… » ; « précaution, stock de 18 mois ») ; commission des affaires étrangères (`PO59047`) ajoutée.
+- **`planifier.py` : aucun ordre** avec les cases telles qu'elles sont (6 000 puis 40 000 essais). Diagnostic : C21, la phrase fixe de suppression ferait 4 adoptées sur 5 (ou 3 sur 4) dans une fenêtre vers les jours 49 à 56, parce que les cases « remplacement Q » et « remplacement L » demandent encore chacune une suppression adoptée, en plus de T39 et T40. Ces deux cases étaient là pour rattraper D-041 (« un amendement de suppression adopté (C21) ») : T39 et T40 le font. **Sur la copie, la case Q sans « supprimer » : ordre trouvé** (61 cases ; la case L seule, ou les deux, donnent aussi un ordre). À l'entrée, la case Q perd « supprimer » dans `cases-prevues.json`.
+- `construire.py` : 33 textes, **0 bloquant**, 30 à confirmer. C22 : 131 raisons comptées (le non-inscrit à part), bornes 7,9 à 15,9, tous les groupes dedans (RN 15, HOR 8). C24 : « indépendance ou ouverture » 6, « État ou privé » 6, « décision locale » 1. C25 : commission des lois 5 dans la fenêtre 1-28, 6 dans les fenêtres 2-29 et 3-30 (la borne) ; affaires sociales 6 dans la fenêtre 1-28. C20 : 15, 15 et 14 rejets. C21 : « Supprimer » 6 adoptés pour 9 rejetés (fenêtres 1-28 et 2-29), 7 pour 9 (3-30) ; phrase fixe 5 pour 8, puis 6 pour 8.
+- **Serveur** (dans `jeu/`, `node outils/controle-textes.ts <copie>/lot-test.json --premier-jour P --lancement --comptes`, P = 2026-12-21 et 2026-12-22, avec et sans `--organes textes/a-ne-pas-ouvrir/organes.json`) : avec les 16 clés actuelles, **ÉCHEC, 6 bloquants à confirmer** dans les quatre cas ; avec les six clés ci-dessous en plus (22 clés, fichier d'essai seulement), **OK** dans les quatre cas.
+- **Les six clés, et ce qu'elles valent** :
+  - `C18:T39:27b5b214:titre` : « Mayotte », un département ; aucune nationalité visée (D-053 point 2). Légitime.
+  - `C18:T38:a3a84997:titre` et `C18:T38:a3a84997:lignes[0]` : la Géorgie, prévues depuis le quinzième agent. Légitimes. **L'empreinte dépend du rang** : au jour 28, `a3a84997` ; `213fb7a1`, noté par le seizième agent, était celle de T38 au jour 27.
+  - `C24:lot:-:tension:SO:6` et `C24:lot:-:tension:EP:6` : sixièmes textes de deux grandes tensions avant n = 41 (b1, D-074 point 5, **à ratifier**). Légitimes tant que b1 tient ; si le porteur renverse b1, elles cacheraient un excès, et T39 (ou un autre « État ou privé ») sortirait.
+  - `C27:T40:578d52b6:vote.date` : vote de 22 mois, sous les deux ans et demi de D-074 point 2 ; 3 textes du jour sur 30 votés plus de 18 mois avant leur service (T28, T39, T40). Légitime.
+  - Aucune clé qui cacherait un vrai problème n'est demandée : pas de clé de suite C24 (jours 26 à 30 : SO, EP, SO, T, P), pas de C3, ni C13, C14 ou C22. Les empreintes sont à reprendre de l'outil à l'entrée réelle.
+- Seule cette configuration à quatre textes a été essayée.
+
+### 5. Vague 14, paquets prêts (fiches T39 et T40 seulement)
+
+- Annotation : `verifications/vague-14/annotation/` (`cle.json`, codes tirés au hasard, aucun déjà employé dans le dépôt, par `contenu-16-scripts/reprise_paquet.py` ; `paquet-textes.md`, `paquet-raisons.md`) ; copies sans clé dans le scratchpad : `annotation-v14/`.
+- Relevé : `verifications/vague-14/releve/` (`feuille-votes.md`, et `cle-votes.json` à part, par `outils/paquets.py` sur le sous-lot de `outils/sous_lot.py`) ; copie sans clé : `releve-v14/`.
+- Fidélité : `verifications/vague-14/fidelite/a-verifier.md` (14 points pour T39, 13 pour T40, ce qui est vérifié par programme, le jour 31) et `fiches-en-attente.md` (forme lisible, tirée de `construire.py`).
+- Recoupement : complément au bas de `verifications/vague-14/recoupement/liste.md` : les fiches ne nomment aucun autre scrutin de leur texte.
+
+### 6. Corrections aux notes du seizième agent
+
+- « La commission des lois une fois au plus des jours 27 à 31 (T15 en est) » était plus strict que C25 : avec T39 et T15, la borne de 6 est atteinte, pas franchie (contrôle OK) ; mais plus aucun texte des lois au jour 31.
+- « À 32 textes, sous la borne basse de C24 : “précaution ou innovation” (2) » : T40 la porte à 3.
+- Clés de T38 : voir l'empreinte au point 4.
+
+### 7. Ordre d'entrée et prochaine passe
+
+- **Entrée ensemble** : T39 (jour 27), T38 (jour 28), T15 (jour 29), T40 (jour 30), après le retour de la vague 14 (annotation, relevé, fidélité) et de la reprise d'annotation de T38 (`verifications/vague-13/annotation-reprise/`). À l'entrée : retirer les quatre cases, la case Q perd « supprimer », ajouter `PO59047`, poser les six clés reprises de l'outil.
+- Si T40 sort (tension), le jour 30 redevient à pourvoir (pas « tradition ou changement ») ; T15 attend alors avec lui. Si T39 sort, T38 attend aussi (C24, C3).
+- Prochaine passe : le jour 31 (bornes au point 3), en cherchant d'abord la raison Horizons & Indépendants ; relire 5476 si l'article final de la loi n° 2026-404 devient lisible.

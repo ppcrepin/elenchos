@@ -1,0 +1,124 @@
+{
+ "id": "T40",
+ "role": "jour",
+ "rang": 30,
+ "titre": "Supprimer la fin des voitures thermiques neuves en 2035",
+ "lignes": [
+  "La loi vise la fin des ventes de voitures neuves à énergie fossile d'ici 2040.",
+  "Cet article avancerait la date à 2035, celle que fixe déjà une règle européenne.",
+  "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+ ],
+ "tension": "P",
+ "sens": 0,
+ "commission": "commission du développement durable et de l'aménagement du territoire",
+ "auteur": {
+  "type": "depute",
+  "nom": "Daniel Grenon",
+  "feminin": false,
+  "groupe": null,
+  "depot": "2024-12-03"
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-02-17",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 832
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/832",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Une voiture électrique demande beaucoup de métaux, qui nous manquent, et sa fabrication pollue aussi.",
+   "depute": {
+    "nom": "Christelle Petex",
+    "feminin": true,
+    "groupe": "Droite Républicaine",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N103",
+    "date": "2025-02-17",
+    "extrait": "En effet, on vante la dimension écologique des véhicules électriques mais il faut prendre en considération l'empreinte écologique globale de leur fabrication, tout comme la quantité de métaux qu'elle demande et dont nous manquons. Je ne vois pas comment nous pourrons faire face à la demande si la date de transition est avancée comme le propose cet article. C'est pourquoi nous demandons sa suppression."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Les voitures électriques coûtent plus cher, alors que le pouvoir d'achat ne cesse de baisser.",
+   "depute": {
+    "nom": "Daniel Grenon",
+    "feminin": false,
+    "groupe": null,
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N103",
+    "date": "2025-02-17",
+    "extrait": "Nos concitoyens seront également pénalisés par ce changement puisque, dix ans avant la fin potentielle de cette commercialisation et alors que le pouvoir d'achat des Français ne cesse de baisser, les modèles électriques restent plus coûteux que les modèles thermiques. L'industrie automobile française ne saurait ainsi être sacrifiée sur l'autel du tout-électrique, à partir d'un échéancier européen déconnecté des réalités qui sont celles de nos concitoyens et des constructeurs de notre pays. C'est pourquoi cet amendement vise à supprimer l'article 35."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Renoncer à 2035 laisserait nos constructeurs à la traîne : il faut accélérer et investir dans l'électrique.",
+   "depute": {
+    "nom": "Pierre Cazeneuve",
+    "feminin": false,
+    "groupe": "Ensemble pour la République",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N103",
+    "date": "2025-02-17",
+    "extrait": "Revenir sur l'interdiction de la vente des véhicules thermiques neufs en 2035, c'est un peu plus condamner nos constructeurs automobiles à être à la ramasse dans cette compétition mondiale. Au contraire, il faut accélérer et investir massivement dans le déploiement de véhicules électriques, parce que grâce à des effets d'échelle, les prix élevés, principal problème, baisseront."
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Le transport routier fait un sixième de l'empreinte carbone européenne : il y a urgence climatique.",
+   "depute": {
+    "nom": "Julie Ozenne",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": "de"
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N103",
+    "date": "2025-02-17",
+    "extrait": "Nous ne soutenons pas ces amendements, car ils vont à l'encontre d'un objectif essentiel pour la transition énergétique et climatique. L'article 35, en avançant à 2035 l'interdiction de la vente de véhicules thermiques neufs, tend à aligner la France sur le règlement européen adopté en 2023. Ce texte est une réponse à l'urgence climatique, le transport routier représentant un sixième de l'empreinte carbone européenne."
+   }
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": {
+  "Choix": "Jour 30 (dix-septième agent Contenu, 22 décembre 2026). Candidat n° 3 de la vague 14 (recoupement n° 11 : « libre »). « Précaution ou innovation », sens 0 : prend la case prévue « À pourvoir : précaution, stock de 18 mois » (précaution, sens 0, adoption), retirée à l'essai. La tension est l'une des trois sous la borne basse de C24 à 32 textes du jour (2 textes) ; elle passe à 3 textes du jour (4 avec l'entrée : 2 de sens 0, 2 de sens 1, C23). Tension permise au jour 30 : jour 29 T15, « tradition ou changement » ; jour 31 non pourvu. Forme (C21, fenetres.py) : amendement adopté, permis ; titre « Supprimer » adopté (7 adoptés pour 9 rejetés dans la fenêtre 3-30, la seule qui compte T39 et T40) ; phrase fixe adoptée (6 pour 8, même fenêtre). Placement (planifier.py, copie) : avec ces deux suppressions adoptées de plus, aucun ordre n'est trouvé tant que les cases « remplacement Q » et « remplacement L » demandent encore chacune une suppression adoptée (la phrase fixe ferait 4 adoptées sur 5 vers le jour 49) ; T39 et T40 font le travail de l'une d'elles : à l'entrée, la case Q perd « supprimer » (ordre trouvé). Commission du développement durable : jours 10, 22 et 30, 3 au plus par fenêtre (C25). Aucun orateur de T15 (jour 29) parmi les raisons (D-073 point 8). Aucune raison du Rassemblement National (C22).",
+  "Objet": "Amendements identiques de suppression de l'article 35 (examen prioritaire) du projet de loi portant diverses dispositions d'adaptation au droit de l'Union européenne en matière économique, financière, environnementale, énergétique, de transport, de santé et de circulation des personnes (texte de la commission du développement durable n° 631), première lecture : n° 12 (Daniel Grenon, non-inscrit, déposé le 3 décembre 2024), n° 41 (Matthias Renault, RN), n° 53 (Timothée Houssin, RN), n° 121 (Vincent Descoeur, DR, défendu par Christelle Petex) et n° 154 (Danielle Brulebois, EPR, rapporteure, à titre personnel). Adoptés le 17 février 2025 (scrutin 832 : 65 votants, 34 pour, 30 contre, 1 abstention), après un vote à main levée non concluant (paragraphe 3635228). Compte rendu CRSANR5L17S2025O1N103. Texte transmis au Sénat : navette.",
+  "Lignes": "Texte n° 631, article 35 : « À la fin du 2° du II de l'article 73 de la loi n° 2019-1428 du 24 décembre 2019 d'orientation des mobilités, les mots : « utilisant des énergies fossiles, d'ici à 2040 » sont remplacés par les mots : « émettant du dioxyde de carbone à l'échappement, à compter du 1er janvier 2035, comme prévu au paragraphe 5 bis de l'article 1er du règlement (UE) 2019/631 […] ». » Rapport n° 631 (commentaire de l'article 35) : la LOM « prévoit […] la fin de la vente des voitures particulières et des véhicules utilitaires légers neufs utilisant des énergies fossiles d'ici 2040 » ; l'Union « interdit la vente de voitures particulières et de véhicules utilitaires légers neufs émettant du dioxyde de carbone à l'échappement à compter du 1er janvier 2035 en application du règlement (UE) 2023/851 » ; « les règlements européens sont directement applicables » ; l'article avance la date et élargit le champ à tous les véhicules légers neufs qui émettent du CO2 à l'échappement. Ligne 1 : « la loi vise » rend un objectif de la LOM ; « voitures » rend « voitures particulières et véhicules utilitaires légers » (simplifié). Ligne 2 : « celle que fixe déjà une règle européenne » : le règlement s'applique de toute façon (Danielle Brulebois : « Les règlements européens s'appliqueront de toute façon aux entreprises », paragraphe 3635072) ; l'élargissement du champ (carburants de synthèse et biocarburants) n'est pas dit, faute de place. Ligne 3 : phrase fixe des suppressions d'article.",
+  "Titre": "« Supprimer » (C21). « Voitures thermiques » : le mot du débat et du rapport (« véhicules légers neufs thermiques »). 55 signes. Aucun pays ni nationalité au titre ni aux lignes (« européenne » n'est pas dans la liste de C18).",
+  "Tension": "Précaution ou innovation. Favorable à la suppression : ne pas presser une technologie dont l'industrie, les réseaux, les prix et le bilan ne sont pas prêts (la précaution, pôle 0), sens 0 ; défavorable : accélérer le passage à l'électrique (l'innovation, pôle 1). Le débat le dit : pour, « disproportionné et précipité » (Timothée Houssin, paragraphe 3635061), « nous ne serons pas prêts ; les constructeurs ne seront pas prêts, les réseaux ne seront pas prêts et les consommateurs ne seront pas prêts » (Danielle Brulebois, paragraphe 3635072), « l'empreinte écologique globale de leur fabrication » (Christelle Petex) ; contre, « il faut accélérer et investir massivement dans le déploiement de véhicules électriques » (Pierre Cazeneuve) ; le Gouvernement aussi : « l'horizon de 2035 a encouragé toute la filière » (Marc Ferracci, ministre, paragraphe 3635188). Autres lectures possibles, à trancher par l'annotation : « tradition ou changement » (« un nouveau changement dans la date de fin de commercialisation des voitures thermiques n'est pas souhaitable », Daniel Grenon) ; « indépendance ou ouverture » (aligner la loi sur l'Union : Matthias Renault, Danielle Brulebois, Julie Ozenne ; « souveraineté » au « contre », Pierre Cazeneuve). Ni l'une ni l'autre ne serait servable ici : « tradition ou changement » suivrait T15 (jour 29), « indépendance ou ouverture » serait la septième. Si l'annotation lit l'une d'elles, T40 sort et le jour 30 reste à pourvoir.",
+  "Suite": "Sort final relu le 22 décembre 2026 (D-073 point 7) : article 35 « (Supprimé) » dans le texte adopté par l'Assemblée le 17 février 2025 (T.A. n° 53) ; absent du texte de la commission mixte paritaire (n° 1198, 1er avril 2025) comme du texte adopté sur ses conclusions par l'Assemblée (T.A. n° 87, 2 avril 2025) : l'article 34 y est, puis une ligne de points, puis l'article 36 ; les articles adoptés dans les mêmes termes par les deux chambres, suppressions comprises, n'y figurent pas ; décision du Conseil constitutionnel le 29 avril 2025 ; loi promulguée le 30 avril 2025. Le sort tient : « Texte adopté. » et « navette » ne trompent pas.",
+  "Auteur": "Daniel Grenon, premier signataire de l'amendement n° 12, déposé le 3 décembre 2024 (archive des amendements : groupe au dépôt PO840056, non-inscrit) : `groupe` à `null` (« sans groupe »). Le titre du scrutin le nomme.",
+  "Dossier": "Dossier DLR5L17N50796, premier texte au lot (D-073 point 6). Aucun autre texte sur les voitures ou les transports au lot ; aucune autre date du 17 février 2025.",
+  "Groupes": "Droite Républicaine, non-inscrit (un seul, C14), Ensemble pour la République, Écologiste et Social. Au scrutin 832 : pour, orateurs de fond Daniel Grenon (non-inscrit), Matthias Renault et Timothée Houssin (RN), Christelle Petex (DR), Danielle Brulebois (EPR) ; contre, Julie Ozenne (Écologiste et Social), Sylvie Ferrer (LFI-NFP), Pierre Cazeneuve et Sandrine Le Feur (EPR). Écartés : le Rassemblement National (C22) ; Danielle Brulebois (EPR, comme r3) ; Sylvie Ferrer (LFI-NFP, au-dessus de la part égale ; une raison au jour 22) ; Sandrine Le Feur (EPR, comme r3). La raison du non-inscrit est hors du compte de C22.",
+  "r1": "Christelle Petex (DR), paragraphe 3635066, qui défend l'amendement n° 121. Attendue « précaution » : le bilan d'une technologie poussée trop tôt (métaux, empreinte de fabrication). Règle proposée : question 1, passe ; question 2, passe (« C'est pourquoi nous demandons sa suppression », dans l'extrait). « Pollue aussi » rend « l'empreinte écologique globale de leur fabrication ».",
+  "r2": "Daniel Grenon (non-inscrit), paragraphe 3635050, auteur de l'amendement n° 12. Pôle « aucun » : le prix, ni précaution ni innovation. Règle proposée : question 1, passe ; question 2, passe (« C'est pourquoi cet amendement vise à supprimer l'article 35 », dans l'extrait). Il lit son exposé, qui suit l'appel du président (paragraphe 3635049). « Ne cesse de baisser » : « le pouvoir d'achat des Français ne cesse de baisser » ; « coûtent plus cher » : « les modèles électriques restent plus coûteux que les modèles thermiques ». Pour `ajouter.py`, le groupe est écrit « Non inscrit » (le libellé du scrutin), puis mis à `null` dans la fiche en attente, comme le veut FORMAT.md (partie 4).",
+  "r3": "Pierre Cazeneuve (EPR), paragraphe 3635213. Attendue « innovation » : accélérer et investir dans la technologie nouvelle. Règle proposée : question 1, passe ; question 2, passe (« Revenir sur l'interdiction de la vente des véhicules thermiques neufs en 2035, c'est un peu plus condamner nos constructeurs », dans l'extrait). « À la traîne » rend « à la ramasse dans cette compétition mondiale ». « Souveraineté », son mot, n'est pas repris (C17).",
+  "r4": "Julie Ozenne (Écologiste et Social), paragraphe 3635198. **Inattendue croisée** : une raison « contre » qui sert la précaution (pôle 0), face au risque climatique. Règle proposée : question 1, passe ; question 2, passe (« Nous ne soutenons pas ces amendements, car ils vont à l'encontre d'un objectif essentiel pour la transition énergétique et climatique », dans l'extrait). Doute pour l'annotation : un annotateur peut lire « aucune des deux » (C13 tient encore) ; s'il la lit « innovation », la raison devient attendue et C13 échoue (deux attendues « contre ») : repli, Sylvie Ferrer (LFI-NFP, pôle « aucun », paragraphe 3635207 : accompagner de petites voitures électriques et d'aides aux ménages précaires), qui n'a qu'une raison au lot.",
+  "Âge": "Vote du 17 février 2025 : 22 mois avant P = 21 décembre 2026 : C27 relève la date (clé à confirmer). Environ 23 mois au jour 30 (19 janvier 2027 avec P = 21) : sous la limite d'environ deux ans et demi de D-074 point 2, et compte parmi les textes votés il y a plus de 18 mois (avec T28 et T39 : 3 sur 30 textes du jour, sous le cinquième).",
+  "Place": "Écrite pour le jour 30 (dix-septième agent Contenu, 22 décembre 2026), en attente (source/en-attente/) de la vague 14.",
+  "Attente": "Vague 14 : annotation à l'aveugle (la tension surtout), relevé des votes, fidélité ; recoupement n° 11 : « libre ». Entre au jour 30 avec T15 (jour 29), après T39 et T38. Clé à l'entrée : `C27:T40:<empreinte>:vote.date` (D-074 point 2)."
+ }
+}

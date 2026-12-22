@@ -1,0 +1,84 @@
+{
+ "2745": {
+  "id": "T39",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2025-06-27",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Anchya Bamana",
+   "feminin": true,
+   "groupe": "Rassemblement National",
+   "depot": "2025-06-16"
+  },
+  "commission": "commission des lois",
+  "orateurs": {
+   "Davy Rimane": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2025-06-27"
+   },
+   "Estelle Youssouffa": {
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "cote": "pour",
+    "date": "2025-06-27"
+   },
+   "Dominique Voynet": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2025-06-27"
+   },
+   "Maud Petit": {
+    "groupe": "Les Démocrates",
+    "cote": "contre",
+    "date": "2025-06-27"
+   }
+  }
+ },
+ "832": {
+  "id": "T40",
+  "vote": {
+   "objet": "amendement",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2025-02-17",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Daniel Grenon",
+   "feminin": false,
+   "groupe": null,
+   "depot": "2024-12-03"
+  },
+  "commission": "commission du développement durable et de l'aménagement du territoire",
+  "orateurs": {
+   "Christelle Petex": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2025-02-17"
+   },
+   "Daniel Grenon": {
+    "groupe": null,
+    "cote": "pour",
+    "date": "2025-02-17"
+   },
+   "Pierre Cazeneuve": {
+    "groupe": "Ensemble pour la République",
+    "cote": "contre",
+    "date": "2025-02-17"
+   },
+   "Julie Ozenne": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2025-02-17"
+   }
+  }
+ }
+}
