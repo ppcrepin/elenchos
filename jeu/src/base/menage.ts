@@ -28,7 +28,8 @@
 //   lire (étape 2, travail 2-2).
 //
 // Ce qu'il ne fait pas : l'effacement après 12 mois d'inactivité (D-045, point 1 ; P-30) et la rotation du journal des
-// effacements (P-32), sans objet pendant le test, où tout est effacé à la fin (D-061, point 2).
+// effacements (P-32) : à construire avant la première échéance, douze mois après le premier compte (D-077, point 7, à
+// ratifier ; D-075), dates dans docs/etape-6/sortie/echeances.md.
 
 import type pg from 'pg';
 import { partiesParis } from '../serveur/horloge.ts';
