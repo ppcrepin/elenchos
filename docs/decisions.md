@@ -792,6 +792,14 @@ Trois rapports « une seule conclusion » (UX, Direction artistique, Game design
 4. **La variante (D-085, point 4)** devient la vidéo : il n'y a plus deux fins à comparer. La question d'une seconde version lui sera reposée en QCM, après la livraison.
 5. **Décisions d'équipe, non arbitrées par le porteur** (`video-3-conclusion.md`, partie 4) : le logo reste seul 1,50 s, calé sur les accords mesurés de 5:24,54 (logo) et 5:26,44 (sens) ; « Fait pour l'iPhone. » n'entre qu'une fois le sens lu (UX) ; le sens en 48/60 px (Direction artistique).
 
+### D-087 — « Allez y » : mise en ligne de c594911 et envoi à Apple · Décidé (22 décembre 2026, inscrit après coup)
+
+Donné le 22 décembre, vers 16h45 à Paris, avant le QCM de D-085 ; oublié au journal, inscrit le même jour après la relecture du Vérificateur (`docs/etape-6/rapports/video-3-livraison-verification-2.md`, correction 7). Le porteur, après le compte rendu de l'essai à blanc (60 contrôles « juste », aucun écart), mot pour mot : « Allez y ».
+
+1. **Ce qu'il couvrait** : `mise-en-ligne` avancée en avance rapide de d3215ef à c594911 (version déjà sur `main` ; seuls le workflow de fabrication et un lot de textes d'essai changeaient pour le serveur), puis l'envoi de la fabrication à App Store Connect, le jour même (D-075 : l'« allez-y » écrit du jour suffit).
+2. **Ce qui s'est passé** (`docs/etape-6/video-3-conclusion.md`, partie 6) : un premier envoi annulé faute de machine macOS chez GitHub, avant toute fabrication ; un second, relancé sur la même version, refusé par Apple pour la signature (« Invalid Signature »), par l'export puis par altool.
+3. **Ce qu'il ne couvre pas** : toute nouvelle version de `mise-en-ligne` et tout nouvel envoi après ce refus. Ils demandent un nouvel « allez-y » écrit.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.

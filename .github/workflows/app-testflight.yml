@@ -29,6 +29,8 @@
 #   APPLE_ID_EQUIPE   identifiant d'équipe (Team ID) du compte développeur
 # Le journal ne dit que « juste », « ÉCART », « permis », « refusé », « réussi », « échoué » ou « à voir », et les lignes
 # d'erreur de xcodebuild ou d'altool en cas d'échec ; les sorties complètes de xcodebuild restent sur la machine, effacée à la fin.
+# Si l'envoi échoue, le refus d'Apple est affiché plus en détail, nom du titulaire, équipe et adresses masqués (étape
+# « Envoi à App Store Connect »).
 #
 # Deux choix au lancement :
 # - « envoyer » : décoché (par défaut), tout est fait et vérifié, mais rien ne part chez Apple ;
@@ -397,23 +399,50 @@ jobs:
             fi
           fi
           # Le refus d'Apple, lisible mais sans aucun nom (le dépôt est public, et le certificat porte le nom du titulaire).
-          # Le nom et l'identifiant de l'équipe sont lus dans la signature de l'application vérifiée plus haut, puis masqués
-          # par le runner (« add-mask ») et par le filtre ; le filtre masque aussi toute adresse et tout identifiant de dix
-          # signes, et retire les lignes qui nomment une personne ou une équipe.
-          autorite=$(codesign -dvv "$RUNNER_TEMP/ipa/Payload/App.app" 2>&1 | sed -n 's/^Authority=Apple Distribution: //p' | head -1 || true)
+          # Le nom et l'identifiant de l'équipe sont lus dans la signature de l'application vérifiée plus haut (la première
+          # ligne « Authority= », quelle que soit la sorte du certificat), puis masqués par le runner (« add-mask ») et par
+          # le filtre : le nom tel quel, chacun de ses mots quelle que soit l'écriture des lettres accentuées, toute
+          # adresse, tout identifiant de dix signes ; les lignes qui nomment une personne ou une équipe, et celles qui
+          # recopient un certificat (longues suites base64 ou hexadécimales), sont retirées. Si le nom n'a pas pu être lu,
+          # seules les lignes d'erreur courtes d'avant sont affichées, filtrées elles aussi. Les variables ne vont qu'à perl.
+          autorite=$(codesign -dvv "$RUNNER_TEMP/ipa/Payload/App.app" 2>&1 | sed -n 's/^Authority=[^:]*: //p' | head -1 || true)
           MASQUE_NOM="${autorite% (*}"
           MASQUE_EQUIPE=$(printf '%s' "$autorite" | sed -n 's/.*(\([A-Z0-9]*\))$/\1/p')
-          export MASQUE_NOM MASQUE_EQUIPE
           for m in "$MASQUE_NOM" "$MASQUE_EQUIPE"; do if [ "${#m}" -gt 2 ]; then echo "::add-mask::$m"; fi; done
+          detail=oui
+          if [ "${#MASQUE_NOM}" -le 2 ]; then
+            detail=non
+            echo "à voir : le nom du certificat n'a pas pu être lu ; le détail du refus n'est pas affiché (journal public)."
+          fi
           masquer() {
-            perl -ne 'next if /common ?name|subject|team ?name|teamname|provider ?name|full ?name|user ?name|first ?name|last ?name|\bCN=|\bOU=/i;
-              for my $m (grep { length > 2 } ($ENV{MASQUE_NOM} // "", $ENV{MASQUE_EQUIPE} // "")) { s/\Q$m\E/<masqué>/gi }
-              s/((?:Apple|iPhone|Mac) (?:Distribution|Development|Developer)[^:\n]*): [^,)"\\\n]*/$1: <nom masqué>/g;
+            MASQUE_NOM="$MASQUE_NOM" MASQUE_EQUIPE="$MASQUE_EQUIPE" perl -ne '
+              next if /common ?name|subject|team ?name|teamname|provider ?name|full ?name|user ?name|first ?name|last ?name|display ?name|given ?name|family ?name|\bCN=|\bOU=/i;
+              next if /[A-Za-z0-9+\/=]{100,}/;
               s/[\w.%+-]+@[\w.-]+\.\w+/<adresse masquée>/g;
+              my $nom = $ENV{MASQUE_NOM} // ""; my $equipe = $ENV{MASQUE_EQUIPE} // "";
+              for my $m (grep { length > 2 } ($nom, $equipe)) { s/\Q$m\E/<masqué>/gi }
+              if (length $nom > 2) {
+                my $tout = join ".{0,12}?", map { quotemeta } grep { length } split /[^A-Za-z0-9]+/, $nom;
+                s/$tout/<masqué>/gi if length($tout) > 2;
+                for my $mot (split /[\s\-]+/, $nom) {
+                  my @bouts = grep { length } split /[^A-Za-z0-9]+/, $mot;
+                  my $lettres = join "", @bouts;
+                  next if length($lettres) < 4;
+                  my $r = join ".{0,12}?", map { quotemeta } @bouts;
+                  s/$r/<masqué>/gi;
+                }
+              }
+              s/((?:Apple|iPhone|Mac) (?:Distribution|Development|Developer)[^:\n]*): [^,)"\n]*/$1: <nom masqué>/g;
               s/\b[A-Z0-9]{10}\b/<identifiant masqué>/g;
-              chomp; print substr($_, 0, 400), "\n";'
+              chomp; print substr($_, 0, 1200), "\n";'
           }
-          refus() { grep -iE "error|invalid|signature|itms|fail|reason|description|suggestion" "$1" 2>/dev/null | masquer | head -60 || true; }
+          refus() {
+            if [ "$detail" = oui ]; then
+              grep -iE "error|invalid|signature|itms|fail|reason|description|suggestion" "$1" 2>/dev/null | masquer | tail -60 || true
+            else
+              grep -E "error:|\*\* EXPORT FAILED" "$1" 2>/dev/null | masquer | tail -60 || true
+            fi
+          }
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/cles/export-envoyer.plist" -exportPath "$RUNNER_TEMP/envoi" \
             -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/cles/cle-asc.p8" \
@@ -443,7 +472,11 @@ jobs:
               set -e
               erreurs=$(grep -E '\*\*\* Error|ERROR ITMS|ERROR:|Error Domain=|error:' "$RUNNER_TEMP/altool.log" | grep -viE 'no errors' || true)
               if [ "$code" -ne 0 ] || [ -n "$erreurs" ]; then
-                echo "à voir : ce qu'altool a écrit, masqué :"; masquer < "$RUNNER_TEMP/altool.log" | head -80 || true
+                if [ "$detail" = oui ]; then
+                  echo "à voir : ce qu'altool a écrit, masqué :"; masquer < "$RUNNER_TEMP/altool.log" | tail -80 || true
+                else
+                  printf '%s\n' "$erreurs" | masquer | head -40 || true
+                fi
                 echo "échoué : envoi, par l'export puis par altool (code $code)"
                 exit 1
               fi

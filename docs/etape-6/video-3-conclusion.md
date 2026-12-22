@@ -11,7 +11,7 @@
 
 *Le livrable a trois parties : ce document (le message, le QCM) ; la vidéo de la version 3, qui applique les réponses du porteur sur le rythme et les curseurs (D-085, points 1 et 2), la musique (D-084, D-085 point 5) et la fin (D-086) ; le point sur l'envoi à Apple, refusé une deuxième fois le 22 décembre, avec le changement de la fabrication qui affichera le refus en entier (partie 6).*
 
-*Relu en parallèle par Cohérence (« compatible avec réserves », `rapports/video-3-livraison-coherence.md`) et par le Vérificateur (« OK avec corrections », `rapports/video-3-livraison-verification.md`). Leurs corrections sont faites ; le choix entre leurs deux façons de rendre la promesse au porteur est dit en partie 3. Le message corrigé, la partie 6 et le changement de la fabrication repassent devant le Vérificateur.*
+*Relu en parallèle par Cohérence (« compatible avec réserves », `rapports/video-3-livraison-coherence.md`) et par le Vérificateur (« OK avec corrections », `rapports/video-3-livraison-verification.md`). Leurs corrections sont faites ; le choix entre leurs deux façons de rendre la promesse au porteur est dit en partie 3. Seconde passe du Vérificateur, sur le message corrigé, la partie 6 et le changement de la fabrication : « OK avec corrections » (`rapports/video-3-livraison-verification-2.md`), corrections faites. La partie Apple et le changement de la fabrication passent ensuite devant Cohérence et le Front-end.*
 
 ## Partie 1. Ce que disent les trois spécialistes, et où ils divergent
 
@@ -100,17 +100,17 @@ Chaque spécialiste propose deux autres fins. Aucune n'est commune aux trois.
 >
 > **L'envoi à Apple**
 >
-> Apple a refusé l'application une deuxième fois, pour la même raison : sa signature. La signature est le sceau numérique qui prouve que l'application vient bien de vous.
+> Les machines d'Apple ont refusé l'envoi une deuxième fois, pour la même raison : la signature de l'application. La signature est le sceau numérique qui prouve que l'application vient bien de vous. Personne chez Apple n'a encore regardé l'application.
 >
-> Nos propres vérifications trouvent la signature correcte. Mais la fabrication n'affiche pas le message complet d'Apple. On ne sait donc pas exactement ce qui cloche.
+> Nos propres vérifications trouvent la signature correcte. Mais l'outil qui fabrique l'application n'affiche pas le message complet d'Apple. On ne sait donc pas exactement ce qui cloche.
 >
-> Je propose de lire d'abord ce message. J'ai changé la fabrication pour qu'elle l'affiche, en cachant votre nom. Pour relancer l'envoi avec ce changement, il me faut votre « allez-y » écrit. Rien ne change dans le jeu ni sur le serveur. Le résultat arrive en une demi-heure environ, si Apple a un ordinateur libre.
+> Je propose de lire d'abord ce message. J'ai changé l'outil pour qu'il l'affiche. Son journal est public : votre nom y est masqué, par deux moyens. Je ne les ai essayés que sur des lignes inventées, pas sur une vraie machine. Pour relancer l'envoi avec ce changement, il me faut votre « allez-y » écrit. Rien ne change dans le jeu ni sur le serveur. Le résultat devrait arriver en une demi-heure environ, si une machine est libre chez GitHub. Tout à l'heure, il a fallu s'y reprendre à deux fois.
 >
-> Selon ce message, il faudra peut-être passer au plan B : vous fabriquez vous-même le certificat de signature, sur votre PC. Cela prend 45 à 55 minutes, sans rien payer, et le guide est prêt.
+> Selon ce message, il faudra peut-être passer au plan B : vous fabriquez vous-même le certificat de signature, sur votre PC. Cela prend environ 45 minutes, sans rien payer. Le guide est écrit, mais personne ne l'a encore essayé.
 >
 > Dites-moi quand vous avez lu et regardé : je vous poserai trois questions, sur la promesse, sur une éventuelle seconde version de la vidéo, et sur l'envoi à Apple.
 >
-> *Renvois : D-002, D-049, D-063, D-075, D-082, D-084, D-085, D-086 ; `docs/etape-6/video-3-conclusion.md`, `docs/etape-6/plan-b-signature.md` et les rapports qu'ils citent.*
+> *Renvois : D-002, D-049, D-054, D-063, D-075, D-082, D-084, D-085, D-086, D-087 ; `docs/etape-6/video-3-conclusion.md`, `docs/etape-6/plan-b-signature.md` et les rapports qu'ils citent.*
 
 **Pièce jointe :** la vidéo de la version 3 (`elenchos-decouverte-v3.mp4`, 61,20 s). La planche des quatre fins (`planche-quatre-fins.png`) n'est pas envoyée : le porteur a choisi.
 
@@ -120,7 +120,7 @@ Chaque spécialiste propose deux autres fins. Aucune n'est commune aux trois.
 
 **Question 1** — en-tête « Promesse » — « La promesse n'est plus dans la vidéo. Cela vous va ? »
 1. **Oui, hors de la vidéo (Recommandé)** : un seul message, celui que vous avez choisi ; la promesse reste dans l'application.
-2. **La remettre** : la promesse en grand, puis le nom seul ; le sens du mot sort alors, sinon il y aurait deux messages.
+2. **La remettre** : la promesse en grand, puis le nom seul ; le sens du mot sort alors, la vidéo repasse à 66 secondes et la musique est à recaler.
 
 **Question 2** — en-tête « 2e version » — « Faut-il une seconde version de la vidéo, avec une autre fin, pour comparer devant votre famille ? »
 1. **Une seule vidéo (Recommandé)** : un seul message, et toute la famille voit la même chose.
@@ -128,10 +128,10 @@ Chaque spécialiste propose deux autres fins. Aucune n'est commune aux trois.
 3. **Oui, avec le nom tout court** : le logo seul, sans phrase, pour voir si le nom suffit (proposé par la direction artistique).
 
 **Question 3** — en-tête « Apple » — « Pour l'envoi à Apple, que fait-on ? »
-1. **Allez-y : lire le refus (Recommandé)** : mettre en ligne la fabrication changée et relancer l'envoi ; rien à faire de votre côté, et l'on saura ce qui cloche.
-2. **Passer au plan B tout de suite** : vous fabriquez le certificat sur votre PC, en 45 à 55 minutes ; mais si la cause est ailleurs que dans la signature automatique, il ne suffira pas.
+1. **Allez-y : lire le refus (Recommandé)** : mettre en ligne la version du jour (documents, outils de la vidéo et ce changement ; le jeu est le même) et relancer l'envoi ; rien à faire de votre côté, et l'on saura ce qui cloche.
+2. **Passer au plan B tout de suite** : vous fabriquez le certificat sur votre PC, en 45 minutes environ ; mais si la cause est ailleurs que dans la signature automatique, il ne suffira pas.
 
-*La réponse 1 de la question 3 vaut « allez-y » écrit du jour pour une seule mise en ligne : `mise-en-ligne` avance de c594911 à la version de `main` qui porte ce changement, puis un envoi est relancé (D-075, comme le 22 décembre au matin, D-083 point 1).*
+*La réponse 1 de la question 3 vaut « allez-y » écrit du jour où elle est donnée, pour une seule mise en ligne et un seul envoi, faits ce jour-là : `mise-en-ligne` avance en avance rapide de c594911 à la version de `main` relue, puis un envoi est lancé. Une exécution annulée avant de fabriquer peut être relancée ; un envoi refusé demande un nouvel « allez-y » (D-075 ; précédent d'un « allez-y » par QCM : D-082 point 1 ; l'« Allez y » précédent : D-087). Un seul essai de lecture du refus, puis le plan B s'il le faut (Vérificateur, seconde passe).*
 
 ## Partie 4. Ce qui se décide dans l'équipe, sans question
 
@@ -195,6 +195,7 @@ Chaque spécialiste propose deux autres fins. Aucune n'est commune aux trois.
 - quand altool échoue, elle affiche tout ce qu'il a écrit, au plus 80 lignes ;
 - **rien n'y est écrit du nom du titulaire** (le dépôt est public) : le nom et l'identifiant de l'équipe sont lus dans la signature de l'application vérifiée, puis masqués deux fois, par le runner de GitHub (`add-mask`) et par un filtre, qui masque aussi toute adresse et tout identifiant de dix signes, et retire les lignes qui nomment une personne ou une équipe ;
 - le reste ne change pas : la décision d'échouer, le second essai par altool, l'effacement de la clé à la fin.
-- Essai du filtre par l'orchestrateur, sur des lignes inventées : le nom, l'identifiant d'équipe et une adresse sont masqués, les lignes d'erreur restent lisibles, et la boucle tient sous `bash -e`. Pas d'essai sur une vraie machine Apple avant la relance.
+- Après la seconde passe du Vérificateur : le nom est lu quelle que soit la sorte du certificat ; s'il ne peut pas l'être, seules les lignes d'erreur courtes d'avant sont affichées ; le nom est aussi masqué mot par mot, quelle que soit l'écriture des accents (« é », `\U00e9`, sans accent, capitales) ; les lignes qui recopient un certificat (base64, hexadécimal) sont retirées ; les adresses sont masquées avant le nom ; on garde la fin des journaux (60 et 80 lignes), là où est le refus ; les lignes sont coupées à 1 200 signes ; le nom ne va qu'au filtre, pas à xcodebuild ni à altool.
+- Essai du filtre par l'orchestrateur, sous bash et perl, sur des lignes inventées : un nom accentué écrit de quatre façons, l'identifiant d'équipe et une adresse sont masqués ; une ligne de certificat en base64 est retirée ; la ligne d'erreur d'Apple reste lisible ; le script tient sous `bash -e`. Pas d'essai sur une vraie machine Apple avant la relance.
 
 **Ce que cette mise en ligne change ailleurs.** Depuis c594911, seuls des documents, les outils de la vidéo (`jeu/outils/video/`) et ce workflow ont changé : rien dans le jeu, l'application ou le serveur. L'hébergeur réinstallera le même serveur.
