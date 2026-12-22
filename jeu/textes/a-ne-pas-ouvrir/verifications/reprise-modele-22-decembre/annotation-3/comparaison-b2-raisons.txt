@@ -1,0 +1,3 @@
+11 éléments comparés ; 5 écarts
+- T27 r2 : valeur aucun au lieu de 0
+- T04 r2 : valeur 0 au lieu de 1

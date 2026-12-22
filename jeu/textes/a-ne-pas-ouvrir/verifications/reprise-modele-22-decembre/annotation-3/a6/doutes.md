@@ -1,0 +1,3 @@
+- 071E36 : SR retenue sans grande hésitation ; EP envisagée de loin (dépense publique contre économies), écartée.
+- 68314D : EP retenue (garantie fixée par la loi contre accord dans l'entreprise) ; L envisagée (règle nationale contre décision au plus près), ainsi que EM (plancher égal pour tous contre part négociée).
+- 382E2C : S retenue (contrôle et sanctions renforcés) ; SR sérieusement envisagée, mais le sens du « favorable » y est ambigu : protéger le pot commun (solidarité) ou sanctionner le fraudeur (responsabilité individuelle).

@@ -1,0 +1,3 @@
+071E36 : SR retenue (favorable = solidarité collective). Envisagé EP, parce que l'enjeu est aussi une économie budgétaire de l'État ; écarté, le privé n'apparaît pas.
+68314D : EP retenue (favorable = le privé, la part se négocie dans l'entreprise au lieu d'être garantie par la loi). Envisagé L (règle nationale contre accord entreprise par entreprise, favorable = décision locale) et S (garantie contre liberté contractuelle) ; hésitation réelle entre EP et L.
+382E2C : S retenue (favorable = sécurité, contrôle et sanctions renforcés). Envisagé SR, mais le sens y est ambigu : protéger le pot commun (solidarité) ou faire répondre chacun de ses actes (responsabilité). Hésitation forte.
