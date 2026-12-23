@@ -914,6 +914,13 @@ Message du porteur, après le résumé qui annonçait « Jeudi, dans la journée
 2. **Hors de cette portée** : l'allumage de la version pour Chrome (questions de D-094 point 3, D-099 et du moment d'allumer, puis son propre « allez-y ») ; l'essai de coupure (D-078 point 3, son propre « allez-y ») ; tout ce qui coûte (D-063). Le code de la version pour Chrome peut partir dans la même mise à jour, éteint (règle 0 : sans `VOIE_WEB`, rien ne change), s'il a passé sa revue.
 3. **Jamais entre 17h30 et 18h30**, ni pendant la relecture d'Apple (D-078 point 1 sauf fuite).
 
+### D-101 — Fuite : les trois exceptions ratifiées ; pas d'essai à la main, une coupure automatique · Décidé (23 décembre 2026, vers 17h)
+
+Message « Si les données fuient : ce que je recommande » (résumé de `docs/etape-6/sortie/si-les-donnees-fuient.md`, page relue, envoyée en entier), puis QCM après « J'ai lu ».
+
+1. **« Oui, les trois (Recommandé) »** : D-078 est ratifié en entier (agir à toute heure pour une fuite, même pendant la relecture d'Apple ; un message exceptionnel de 18h et une page d'incident ; couper en ramenant les conteneurs à 0).
+2. **Essai de coupure, réponse en texte libre** : « je ne veux pas faire d'essai ... je veux quelque chose d'automatique ! merci ». **Modifie D-078 point 3 et D-098 point 1** pour la partie « essai de la coupure » : le porteur ne fait pas l'essai à la main. L'équipe étudie une coupure automatique, déclenchée en un geste, et la façon de la vérifier sans essai du porteur (Back-end, Juridique) ; la proposition lui revient en QCM, avec son coût (D-063). En attendant, la condition « essai de la coupure » avant l'envoi à Apple et avant la première invitation du père est **suspendue**, pas levée : elle est remplacée par ce que le porteur choisira. La coupure à la main (conteneurs à 0) reste le geste de la page en cas de fuite réelle.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
