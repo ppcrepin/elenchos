@@ -68,6 +68,23 @@ test('les droits réels de chaque rôle sont exactement ceux de la liste DROITS'
   assert.ok(colonnes.length > 0);
 });
 
+test('la coupure (migration 0013) : seul le module des comptes y a des droits, lire la ligne et en changer l’instant', async () => {
+  const surLaCoupure = MODULES.flatMap((m) => (DROITS[m].tables.coupure ?? []).map((d) => `${m} ${d}`));
+  assert.deepEqual(surLaCoupure, ['comptes SELECT', 'comptes UPDATE(coupe_depuis)']);
+  const r = await base.admin.query<{ role: string; droit: string; colonne: string | null }>(
+    `SELECT g.rolname AS role, a.privilege_type AS droit, NULL AS colonne
+       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace, aclexplode(c.relacl) a JOIN pg_roles g ON g.oid = a.grantee
+      WHERE n.nspname = $1 AND c.relname = 'coupure' AND g.rolname = ANY ($2)
+     UNION ALL
+     SELECT g.rolname, a.privilege_type, at.attname
+       FROM pg_attribute at JOIN pg_class c ON c.oid = at.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace,
+            aclexplode(at.attacl) a JOIN pg_roles g ON g.oid = a.grantee
+      WHERE n.nspname = $1 AND c.relname = 'coupure' AND g.rolname = ANY ($2) ORDER BY 1, 2, 3`, [base.schema, ROLES]);
+  assert.deepEqual(r.rows.map((l) => `${l.role} ${l.droit}${l.colonne ? ` ${l.colonne}` : ''}`), [
+    'elenchos_comptes SELECT', 'elenchos_comptes UPDATE coupe_depuis',
+  ]);
+});
+
 test('les abonnements au message : le jeu ne peut pas en effacer un, le sien compris ; l’envoi et le ménage seuls le peuvent ; la session les emporte sans ce droit (revue de code de l’intégration du 24 décembre 2026, constat 2)', async () => {
   // Les droits réels, table par table : DELETE au seul envoi (404, 410 ; un jeton refusé par Apple) et au ménage.
   for (const table of ['abonnement', 'abonnement_web']) {

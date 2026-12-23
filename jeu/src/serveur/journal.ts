@@ -15,6 +15,8 @@ import type { Routes } from '../contrat.ts';
 const EVENEMENTS = [
   'demarrage', 'arret', 'migration', 'roles', 'reglages', 'requete', 'planificateur', 'envoi', 'connexion',
   'effacement', 'menage', 'erreur',
+  // La coupure en un geste (coupure.ts ; CONTRAT.md, partie 13).
+  'coupure',
 ] as const;
 export type Evenement = (typeof EVENEMENTS)[number];
 
@@ -47,13 +49,15 @@ export const ROUTES_ALIGNEES: Egales<(typeof ROUTES_DU_CONTRAT)[number], keyof R
  *  `Routes`), les navigations web (CONTRAT.md, 2.14) et les fichiers de ces pages. Toute autre adresse s'écrit
  *  « (autre) ». La porte web (CONTRAT.md, partie 12) ajoute ses deux pages, la page qui tire les clés de son message,
  *  et ses fichiers (« GET (fichier) ») : réglage VOIE_WEB éteint, elles s'écrivent « (autre) », comme toute adresse
- *  inconnue (serveur.ts). */
+ *  inconnue (serveur.ts). La coupure en un geste (CONTRAT.md, partie 13) ajoute sa page et son échange ; un serveur
+ *  monté sans elle (des tests) les écrit « (autre) ». */
 export const ROUTES = [
   ...ROUTES_DU_CONTRAT,
   'POST /api/recu',
   'GET /', 'GET /confidentialite', 'GET /invitation', 'GET /.well-known/apple-app-site-association',
   'POST /connexion/google/retour', 'GET (fichier)',
   'GET /jouer/', 'GET /jouer/connexion', 'GET /preparer-message',
+  'GET /coupure', 'POST /coupure',
   '(autre)',
 ] as const;
 export type Route = (typeof ROUTES)[number];
@@ -85,6 +89,9 @@ const DETAILS = [
   // lues, 0 sinon), ou impossible (la page de l'application n'a pas la forme attendue) ; un message parti par le web, le
   // soir ou à une arrivée ; un abonnement retiré parce que le service a répondu 404 ou 410 ; la fin des envois du soir.
   'porte web', 'porte web impossible', 'creneau web', 'arrivee web', 'abonnement web retire', 'soir web fini',
+  // La coupure en un geste (D-102 ; coupure.ts) : un changement d'état vu par ce serveur ; un lien faux, retiré ou mal
+  // formé, sur la ligne de sa demande. Jamais le jeton, ni son empreinte.
+  'jeu coupe', 'jeu rouvert', 'lien de coupure refuse',
 ] as const;
 export type Detail = (typeof DETAILS)[number];
 

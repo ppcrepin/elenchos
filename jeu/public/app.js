@@ -344,23 +344,28 @@ async function rangerJeton(jeton) {
 }
 
 /** Oublier la session (après « Tout effacer » ou la déconnexion, travail 2-9) : le jeton part de la mémoire et du
- *  trousseau, et l'abonnement de cet appareil sera renvoyé à la prochaine connexion. */
-async function oublierJeton() {
+ *  trousseau, et l'abonnement de cet appareil sera renvoyé à la prochaine connexion. `toutLeNavigateur` : « Me
+ *  déconnecter », touché et confirmé (D-109 ; C6). Dans l'application, il ne change rien (règle 0).
+ *  @param {{ toutLeNavigateur?: boolean }} [o] */
+async function oublierJeton(o = {}) {
   const ici = client.jetonActuel();
+  const toutLeNavigateur = o.toutLeNavigateur === true;
   oublierLaSession();
   memoire.sessionVue = 'aucune';
   memoire.jetons += 1;
-  await client.oublierJeton();
+  await client.oublierJeton({ toutLeNavigateur });
   memoire.jetons += 1;
   oublierLaSession();
   memoire.abonnementEnvoye = false;
   vue.message.abonne = false;
-  // La porte web : l'abonnement de ce navigateur part aussi (le serveur a retiré le sien, C7). Pas si le stockage range
-  // le jeton d'une autre session, comme dans `retirerApresDisparition` : après un `non_connecte`, `client.oublierJeton`
+  // La porte web : l'abonnement de ce navigateur part aussi (le serveur a retiré le sien, C7), et la marque du garde-fou
+  // avec lui (`desabonner`). « Me déconnecter » le retire toujours : le geste vaut pour tout le navigateur, et
+  // `client.oublierJeton` vient d'effacer le jeton rangé, quel qu'il soit. Sans ce geste, pas si le stockage range le
+  // jeton d'une autre session, comme dans `retirerApresDisparition` : après un `non_connecte`, `client.oublierJeton`
   // laisse celui d'un autre onglet ou de l'icône installée, et l'abonnement est le sien. Dans l'application, `web`
   // n'existe pas : rien n'est lu.
   if (gestes.web) {
-    const range = await natif.lireJeton().catch(() => null);
+    const range = toutLeNavigateur ? null : await natif.lireJeton().catch(() => null);
     if (range === null || range === ici) await gestes.web.desabonner().catch(() => undefined);
   }
 }
@@ -494,7 +499,7 @@ async function demarrerDansLeNavigateur(infos, web) {
   const google = web.retourDeGoogle();
   if (google !== null) preparerLeRetourDeGoogle(google);
   client.configurer({ serveur, fabrication: memoire.fabrication, jeton: await natif.lireJeton(), porte: 'web' });
-  natif.surRetourPremierPlan(() => void actualiser());
+  natif.surRetourPremierPlan(() => void auPremierPlan(web));
   natif.surToucherMessage(() => void actualiser());
   natif.surAdresseRecue(adresseRecue);
   window.addEventListener('online', () => void actualiser());
@@ -546,6 +551,36 @@ function retirerApresDisparition(web, jetons) {
   }).catch(() => undefined);
   memoire.retrait = retrait;
   void retrait.then(() => { if (memoire.retrait === retrait) memoire.retrait = null; });
+}
+
+/** Le retour au premier plan, dans un navigateur (C6 ; D-109, point 3). Un « Me déconnecter » dans une autre page (un
+ *  onglet, la fenêtre de l'icône) a pu vider le stockage : si cette page tient encore une session et que le stockage se
+ *  lit sans ranger aucun jeton, elle la quitte aussi (`suivreLaDeconnexion`). Sinon, l'état relu, comme dans
+ *  l'application. Une erreur de lecture du stockage ne déconnecte jamais (`navigateurDeconnecte`). @param {PorteWeb} web */
+async function auPremierPlan(web) {
+  if (client.jetonActuel() !== null && web.navigateurDeconnecte()) await suivreLaDeconnexion();
+  else await actualiser();
+}
+
+/**
+ * Le navigateur est déconnecté, et cette page tient encore une session : elle fait ce que ferait sa prochaine ouverture
+ * à froid, qui ne trouverait aucun jeton. L'écran du jeu part tout de suite (l'état oublié : l'écran d'attente, puis
+ * l'accueil ; sans réseau, l'écran du réseau, jamais le jeu) ; la session est fermée au serveur si possible, sans faire
+ * attendre l'écran, avec le jeton que la page vient d'oublier. Rien n'est touché dans le stockage, ni l'abonnement du
+ * navigateur, ni la marque du garde-fou : la page qui a vidé le stockage s'en est chargée, et une autre a pu y ranger
+ * depuis une nouvelle session.
+ */
+async function suivreLaDeconnexion() {
+  oublierLaSession({ parcours: true });
+  memoire.sessionVue = 'aucune';
+  memoire.jetons += 1;
+  const jeton = client.lacherJeton();
+  memoire.etat = null;
+  memoire.abonnementEnvoye = false;
+  vue.message.abonne = false;
+  rendre();
+  if (jeton !== null) void client.appeler('POST /api/deconnexion', null, { jeton });
+  await actualiser();
 }
 
 /** L'abonnement de ce navigateur, envoyé au serveur (C7) ; renvoyé à chaque ouverture, comme le jeton d'iOS. Le
