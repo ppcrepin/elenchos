@@ -4,7 +4,7 @@
 
 ## Message A : vos remarques sur la première partie (information, sans question)
 
-Changements de l'orchestrateur par rapport à la version d'UX : la question des curseurs devient une décision par délégation (D-102 point 1), la position d'UX est retenue, le désaccord est nommé et attribué ; la fin « je vous poserai cette seule question » devient « Vous n'avez rien à faire ».
+Changements de l'orchestrateur par rapport à la version d'UX : la question des curseurs devient une décision par délégation (D-102 point 1), la position d'UX est retenue, le désaccord est nommé et attribué ; corrections 5 et 6 de Cohérence (`rapports/messages-23-soir-coherence.md`) appliquées. **Condition d'envoi (correction 3)** : le commit qui passe `VARIANTE_DE_MOI` à `'touches'` est relu avant l'envoi, et son numéro inscrit dans D-103.
 
 **Vos remarques sur votre première partie : ce qui change jeudi**
 
@@ -34,10 +34,10 @@ Après votre première partie, vous avez relevé plusieurs gênes. Voici ce qui 
 - En haut, la barre « Ton portrait se dessine » avance d'un cran à chaque réponse.
 - Elle n'a aucun chiffre. Vous êtes le seul à la voir.
 - Dessous viennent vos curseurs (voir plus bas).
-- Pour l'instant, ils gardent le dessin de la fin de l'entrée. Leur dessin vous sera proposé à part, plus tard.
+- Pour l'instant, ils gardent le dessin de la fin de l'entrée. Leur dessin devait vous être proposé avec cet écran. Il le sera juste après, à part.
 - Les réglages passent en haut à droite, avec le mot « Réglages » écrit en clair.
 - Après votre réponse du jour, « Voir mon portrait › » mène à Moi.
-- À la fin de l'entrée, « Tu verras ton portrait en entier avec une mise à jour » devient « Tu les retrouves dans Moi. »
+- À la fin de l'entrée, « Tu verras ton portrait en entier avec une mise à jour. » devient « Tu les retrouves dans Moi. »
 
 **« Après les trois questions, on ne sait pas trop quoi faire »**
 - Rien ne disait que l'entrée était finie, ni ce qui venait ensuite.
@@ -55,78 +55,65 @@ Après votre première partie, vous avez relevé plusieurs gênes. Voici ce qui 
 
 **Les curseurs de Moi : choisi selon votre accord**
 - Moi montre seulement les curseurs de vos réponses : les trois de votre entrée, puis un de plus chaque fois qu'un texte touche une nouvelle tension.
+- Sous la liste, une ligne dit : « Les prochains textes en ajouteront d'autres. »
 - L'autre version montrait les huit dès le premier jour, presque tous pareils.
-- L'équipe était partagée. Les spécialistes des règles du jeu et du visuel préféraient les huit, l'écran que vous aviez validé. Le spécialiste des écrans préférait les vôtres seulement. J'ai suivi ce dernier : c'est ce que vous cherchiez en ouvrant Moi.
-- Vous pouvez revenir aux huit : il suffit de me le dire.
+- L'équipe était partagée. Les spécialistes des règles du jeu et du visuel préféraient les huit, l'écran que vous aviez validé. Le spécialiste des écrans préférait les vôtres seulement. J'ai suivi ce dernier. Il juge ce choix plus proche de ce que vous cherchiez en ouvrant Moi. Ce choix s'écarte de l'écran que vous aviez validé.
+- Vous pouvez revenir aux huit : il suffit de me le dire. Il faudra alors une nouvelle version sur votre iPhone.
 
-Vous n'avez rien à faire. Les captures sont faites sur ordinateur, avec des noms et des textes inventés.
+Vous n'avez rien à décider pour cette mise à jour. Les captures sont faites sur ordinateur, avec des noms et des textes inventés.
 
-*Renvois : chemin du jour, D-038 (remplacé), D-014 (écrans 1.12, 1.13, 2.1, 2.3, 2.4, 2.5, 5.8, 5.12) et D-022 ; point sur l'onglet, D-010 point 3 et D-029 (respectés) ; barre, D-026 ; phrase de fin d'entrée, D-077 point 9 ; dessin des curseurs, D-085 point 2 ; retour vers le texte du jour, `docs/onboarding.md`, étape 6 ; page d'invitation, D-098 ; mise à jour de jeudi, D-100 ; défaut corrigé, `docs/etape-6/rapports/premier-jour-revue-fusion.md`, constat 1.* ; D-102 point 1 ; D-103 (proposée ci-dessous).
+*Renvois : chemin du jour, D-038 (remplacé), D-014 (écrans 1.7, 1.12, 1.13, 2.1, 2.3, 2.4, 2.5, 5.8, 5.12) et D-022 ; point sur l'onglet, D-010 point 3 et D-029 (respectés) ; barre, D-026 ; phrase de fin d'entrée, D-077 point 9 ; dessin des curseurs, D-085 point 2 ; retour vers le texte du jour, `docs/onboarding.md`, étape 6 ; page d'invitation, D-098 ; mise à jour de jeudi, D-100 ; défaut corrigé, `docs/etape-6/rapports/premier-jour-revue-fusion.md`, constat 1 ; accord par défaut, D-102 point 1 ; curseurs de Moi, D-103.*
 
 Captures à joindre (worktree `agent-adefecc82404ae7d7`, `docs/etape-6/captures/premier-jour/`) : `repondre-rien-a-deviner-avant.png`, `repondre-rien-a-deviner-apres.png`, `cercle-point-onglet-apres.png`, `moi-avant.png`, `moi-touches.png`, `creation-plus-tard-apres.png`, `attente-cercle-incomplet-apres.png`, `invitation-apres.png`.
 
 ## Message B : votre père dans Chrome (une question après « j'ai lu »)
 
-Version d'UX après D-102, sans retouche de l'orchestrateur.
+Version d'UX après D-102 (`rapports/porte-web-message-allumage-ux-2.md`), retouchée par l'orchestrateur : corrections 1, 2 et 7 de Cohérence ; le moment d'allumer sort de la liste « décidé » et devient la question (D-102 point 3) ; la date au plus tôt du père vient de `rapports/pere-plus-tot-video-sans-effacer.md` (gestes en relecture).
 
-> **Votre père dans Chrome : avant d'allumer**
+> **Votre père dans Chrome : ce qui est décidé, et votre geste**
 >
-> La version du jeu pour Chrome est construite. Il reste à l'allumer, avec un guide. Avant, j'ai besoin de votre accord sur ce qui suit.
+> Vous m'avez donné votre accord par défaut. J'ai donc tranché ce qui suit, comme je le recommandais. Vous pouvez revenir sur chaque point : il suffit de me le dire.
 >
-> **Ce qui est prévu pour lui**
-> - La première fois, il entre par une invitation. Dans Chrome, le jeu ne propose pas de créer un cercle.
-> - Sur son téléphone, le message de 18h n'arrive que dans Chrome. Si le lien s'ouvre ailleurs, le jeu lui dit comment passer dans Chrome.
+> **Ce qui est décidé**
+> - Dans Chrome, on entre par une invitation. Le jeu n'y propose pas de créer un cercle.
+> - Sur son téléphone, le message de 18h n'arrive que dans Chrome. Si le lien s'ouvre ailleurs, le jeu lui dit comment y passer.
 > - Si le message ne peut pas lui arriver, le jeu le lui dit et le laisse jouer.
 > - Dans le cercle, rien ne montre qu'il joue dans Chrome.
-> - Sa page « Qui, durée, droits » a deux lignes de plus, propres à Chrome.
-> - Le jour où le jeu aura sa propre adresse internet, il refera trois gestes : se reconnecter, redire oui au message, remettre l'icône sur son écran.
+> - Quand le jeu aura sa propre adresse internet, il refera trois gestes : se reconnecter, redire oui au message, remettre l'icône.
+> - Le petit texte sous le lien d'invitation perd « sur iPhone », pour tout le monde. Sinon, votre père le lirait avant même d'ouvrir le lien.
+> - Sur un ordinateur, la page de l'invitation dit maintenant « Elenchos se joue sur un téléphone. »
+> - Rien d'autre ne change pour vos proches sur iPhone : ni l'application, ni la page d'accueil du site, ni la page sur la vie privée. Votre père, lui, lit deux lignes de plus sur ses données, propres à Chrome.
 >
-> **Ce qui change pour vos proches sur iPhone**
+> **Ce que je fais.** Jeudi, je mets en ligne la version pour Chrome, encore éteinte, avec la mise à jour du jour. Rien ne change tant qu'elle n'est pas allumée.
 >
-> Une seule chose : le petit texte qui s'affiche sous le lien d'invitation, dans la conversation. « Un jeu entre proches, sur iPhone : chaque jour… » devient « Un jeu entre proches : chaque jour… ». Sans ce changement, votre père lirait « sur iPhone » avant même d'ouvrir le lien. L'application, la page d'accueil du site et la page sur la vie privée ne changent pas.
+> **Ce qui reste à vous : allumer.** C'est votre geste, chez Scalingo, avec vos clés. Comptez environ 30 minutes sur votre PC, guidé, jamais entre 17h30 et 18h30. C'est plus que la dizaine de minutes annoncée : une copie de secours et des vérifications s'y ajoutent.
 >
-> **Quand allumer**
+> **Quand.** Je recommande d'allumer avant l'envoi à Apple : jeudi soir après 18h30, ou vendredi. Votre père n'attend donc pas la réponse d'Apple. Ce moment a un risque : si quelque chose cloche pour lui pendant la relecture d'Apple, on ne pourra le réparer qu'après. L'application que relit Apple, elle, ne change pas. Si ce n'est pas fait vendredi soir, on attend la réponse d'Apple.
 >
-> Je conseille jeudi soir ou vendredi, avant l'envoi à Apple. Votre père pourra alors entrer sans attendre la réponse d'Apple. L'application que relit Apple ne change pas. Mais si quelque chose cloche pour votre père pendant la relecture, on ne pourra le réparer qu'après la réponse d'Apple. Si ce n'est pas fait vendredi soir, on attendra cette réponse.
+> **Votre père** pourra entrer au plus tôt jeudi soir, vers 19h30, une fois la version allumée. Je vous écrirai alors « Vous pouvez inviter votre père ».
 >
-> L'autre choix : allumer après la réponse d'Apple. Rien ne bouge pendant la relecture. Votre père attend plus longtemps.
+> Quand vous l'aurez lu, je vous poserai une seule question : quand allumer. Votre « allez-y » sera dans la réponse.
 >
-> De votre côté : environ 30 minutes sur votre PC, guidé, jamais entre 17h30 et 18h30. C'est plus que la dizaine de minutes annoncée : une copie de secours et des vérifications s'y ajoutent.
->
-> Allumer ne suffit pas : votre père entrera dès que tout est prêt. Je vous écrirai alors « Vous pouvez inviter votre père ».
->
-> Quand vous l'aurez lu, je vous poserai deux questions. Votre « allez-y » sera dans la seconde.
->
-> *Renvois : D-094 (points 2 et 3), D-099, D-100 (point 2) ; le guide `docs/etape-6/sortie/porte-web-allumer.md` ; `docs/etape-6/rapports/porte-web-integration.md`, « À trancher par vous ».*
+> *Renvois : accord par défaut, D-102 (points 1 et 3) ; D-104 ; D-094 (points 2 et 3), D-099 ; le guide `docs/etape-6/sortie/porte-web-allumer.md` ; `docs/etape-6/rapports/porte-web-integration.md` ; `docs/etape-6/rapports/pere-plus-tot-video-sans-effacer.md`.*
 
-### 1.2 Le QCM, après « j'ai lu » (un QCM, deux questions)
+### La question, après « j'ai lu »
 
-**Question 1**
-- En-tête : `À valider` (9 caractères)
-- Question : « Validez-vous les règles prévues pour votre père dans Chrome, et l'aperçu du lien d'invitation sans « sur iPhone » ? »
-- Un seul choix possible.
+- En-tête : `Allumer`
+- Question : « Allumez-vous la version Chrome de votre père avec le guide, jeudi soir ou vendredi ? Répondre « Allez-y » vaut accord écrit. »
 - Options :
-  1. **« Oui, tout valider (Recommandé) »** : « Rien ne retarde l'entrée de votre père, et chaque point pourra changer plus tard. »
-  2. **« Garder l'aperçu actuel »** : « Il dirait toujours « sur iPhone », y compris chez votre père ; une retouche, qui peut retarder son entrée. »
-  3. **« Ouvrir aux autres navigateurs »** : « Samsung Internet ou Firefox laisseraient jouer, sans message de 18h ; une retouche, qui peut retarder l'entrée de votre père. »
+  1. **Allez-y (Recommandé)** : « Je vous envoie le guide dès que la version est en ligne ; votre père pourra entrer sans attendre Apple. »
+  2. **Après la réponse d'Apple** : « Rien ne bouge pendant la relecture ; votre père attend plus longtemps, et je vous redemande à ce moment-là. »
 
-**Question 2**
-- En-tête : `Allumage` (8 caractères)
-- Question : « Quand allume-t-on la version Chrome de votre père ? La première réponse vaut votre « allez-y ». »
-- Un seul choix possible.
-- Options :
-  1. **« Allez-y, avant l'envoi (Recommandé) »** : « Je la mets en ligne, puis vous l'allumez avec le guide, jeudi soir ou vendredi ; votre père pourra entrer sans attendre Apple. »
-  2. **« Après la réponse d'Apple »** : « Rien ne bouge pendant la relecture ; votre père attend plus longtemps, et je vous redemande votre accord à ce moment-là. »
+## Entrée proposée D-103 — Écrans de la mise à jour du 24 : quatre choix par délégation · Décidé par délégation (D-102), 23 décembre 2026, renversable
 
-## Entrée proposée D-103 — Écrans de la mise à jour du 24 : trois choix par délégation · Décidé par délégation (D-102), 23 décembre 2026, renversable
+1. **Moi montre le portrait dès cette version** (la barre, puis les curseurs ; les Réglages en haut à droite). **Modifie D-075 point 1** (le portrait devait venir par une mise à jour après la sortie) et **D-077 point 9** : la phrase « Tu verras ton portrait en entier avec une mise à jour. » part, remplacée par « Tu les retrouves dans Moi. » ; la phrase de « Qui, durée, droits » suit (texte de Juridique). D-014 : maquettes 1.7 et 2.5 (« Voir mon portrait › » revient). `docs/onboarding.md`, étape 6, appliquée : « Plus tard » et « Retour » mènent au texte du jour.
+2. **Le chemin du jour en trois ronds (Deviner, Répondre, 18h) remplace les deux lignes de D-038**, à la demande du porteur (« plus visuelle », « ça fait du texte »). Modifie D-038 et élargit l'exception de D-022 ; écrans de D-014 touchés : 1.12, 1.13, 2.1, 2.3, 2.4, 2.5, 5.8, 5.12. Désaccords nommés : Game design préférait cacher le repère quand il n'y a rien à deviner ; UX et la Direction artistique, les trois ronds ; l'orchestrateur suit ces deux derniers. Chiffres dans les ronds : la Direction artistique pour, UX contre ; gardés.
+3. **Un point sans chiffre sur l'onglet Aujourd'hui** quand une étape attend ; rien sur l'icône. D-010 point 3 et D-029 respectés. Proposé par UX et la Direction artistique ; Game design ne se prononce pas sur le point et écarte toute pastille sur l'icône.
+4. **Moi montre seulement les curseurs touchés** (variante `touches`, commit [à inscrire après sa relecture]) : les trois de l'entrée, puis un de plus à chaque nouvelle tension. Désaccord nommé : Game design et la Direction artistique préféraient les huit (l'écran validé) ; UX, les seuls touchés ; l'orchestrateur suit UX, qui juge ce choix plus proche de ce que le porteur cherchait en ouvrant Moi. **Modifie D-014 (5.11), `docs/produit.md` §5 (« huit curseurs larges et flous » pour le portrait pas encore formé) et le contrat 2.11.** Le portrait reste fait de huit tensions (`projet.md` §5, règle 16) ; seul l'affichage dans Moi change, tant qu'une tension n'a reçu aucune réponse. Touche aussi `projet.md` §5 et la règle 17 (« un curseur par tension »), et la règle 18 (« Moi montre alors les curseurs tels qu'ils sont »). Une ligne neuve s'ajoute sous la liste, hors maquette : « Les prochains textes en ajouteront d'autres. » (mot d'UX). La règle 19 tient : rien ne change pour ce que voit le cercle. **Modifie D-085 point 2 pour le moment** : la question du dessin des curseurs vient après cette mise à jour, et non avec elle. **D-081 point 5 et D-097 point 5** étaient dus « avant la mise à jour qui apporte le portrait » : la question des sept ou huit tensions reste au porteur (elle touche `projet.md` §5, D-102 point 3) et n'est pas tranchée ici ; d'après UX, la tension sans texte n'apparaît pas dans Moi avec cette variante. La resimulation du portrait (D-097 point 5) reste due ; Contenu la fait avant la fabrication du 24.
 
-1. **Le chemin du jour en trois ronds (Deviner, Répondre, 18h) remplace les deux lignes de D-038**, à la demande du porteur (« plus visuelle », « ça fait du texte »). Modifie D-038 et élargit l'exception de D-022 ; écrans de D-014 touchés : 1.12, 1.13, 2.1, 2.3, 2.4, 2.5, 5.8, 5.12.
-2. **Un point sans chiffre sur l'onglet Aujourd'hui** quand une étape attend ; rien sur l'icône. D-010 point 3 et D-029 respectés.
-3. **Moi montre seulement les curseurs touchés** (variante `touches`) : les trois de l'entrée, puis un de plus à chaque nouvelle tension. Désaccord nommé : Game design et la Direction artistique préféraient les huit (l'écran validé) ; UX, les seuls touchés ; l'orchestrateur suit UX, parce que c'est ce que le porteur cherchait en ouvrant Moi. **Modifie D-014 (5.11), `docs/produit.md` §5 (« huit curseurs larges et flous » pour le portrait pas encore formé) et le contrat 2.11.** Le portrait reste fait de huit tensions ; seul l'affichage des premières semaines change. D-085 point 2 (le dessin des curseurs, question à part) devient dû.
-
-## Entrée proposée D-104 — Version Chrome : arbitrages ratifiés par délégation · Décidé par délégation (D-102), 23 décembre 2026, renversable
+## Entrée proposée D-104 — Version Chrome : arbitrages ratifiés par délégation ; le moment d'allumer reste posé au porteur · Décidé par délégation (D-102), 23 décembre 2026, renversable
 
 1. **D-094 point 3 et D-099 (point 2 modifié compris) ratifiés.**
-2. **L'aperçu du lien d'invitation perd « sur iPhone », pour tous** (« Un jeu entre proches : chaque jour… »). **Modifie D-094 point 2** (« les mots de l'iPhone ne changent pas ») pour ce seul texte.
-3. **Les deux lignes de confidentialité propres à Chrome restent dans la version navigateur seule** ; la page publique garde « sur iPhone ». Sous réserve de l'avis de Juridique sur `/confidentialite`.
-4. **Allumer avant l'envoi à Apple**, jeudi 24 après 18h30 ou vendredi 25 ; au-delà de vendredi soir, on attend la réponse d'Apple. L'allumage lui-même (geste du porteur chez Scalingo) attend son « allez-y » (D-102 point 3).
+2. **L'aperçu du lien d'invitation perd « sur iPhone », pour tous** (« Un jeu entre proches : chaque jour… »). **Modifie D-094 point 2** (« les mots de l'iPhone ne changent pas ») pour ce texte et pour la page d'invitation ouverte sur un ordinateur (« Elenchos se joue sur un téléphone. » ; touche `produit.md` §5 et D-054).
+3. **Les deux lignes de confidentialité propres à Chrome restent dans la version navigateur seule** ; la page publique garde « sur iPhone ». Juridique (`rapports/porte-web-juridique-pere.md`) : non bloquant pour le père, à corriger hors de la relecture d'Apple, avant un deuxième proche dans le navigateur.
+4. **Le moment d'allumer reste au porteur** (D-102 point 3 : geste sur son compte Scalingo ; D-100 point 2). L'équipe recommande avant l'envoi à Apple, jeudi 24 après 18h30 ou vendredi 25 ; au-delà de vendredi soir, on attend la réponse d'Apple. La réponse au QCM vaut « allez-y » ou report. La mise en ligne du code, éteint, est couverte par D-102 point 2.
