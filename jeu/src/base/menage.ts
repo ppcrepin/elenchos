@@ -29,7 +29,10 @@
 //   lire (étape 2, travail 2-2) ;
 // - le journal des départs (« Quitter », lot 7), 35 jours après le départ : la plus longue rotation des sauvegardes
 //   écrite dans P-32 (30 jours, la copie chez Scaleway ; environ quatre semaines chez Scalingo), plus 5 jours. Si une
-//   rotation s'allonge, ce nombre la suit.
+//   rotation s'allonge, ce nombre la suit ;
+// - en dernier, un cercle resté sans aucun membre, avec son histoire (CONTRAT.md, 2.6 ; règle proposée, D-102,
+//   point 3), sous le verrou du cercle : il rattrape le second temps de « Quitter » ou de « Tout effacer », s'il a
+//   échoué ou si le serveur s'est arrêté entre les deux (src/base/effacement.ts, `effacerLesCerclesVides`).
 //
 // Ce qu'il ne fait pas : l'effacement après 12 mois d'inactivité (D-045, point 1 ; P-30) et la rotation du journal des
 // effacements (P-32) : à construire avant la première échéance, douze mois après le premier compte (D-077, point 7, à
@@ -38,19 +41,19 @@
 import type pg from 'pg';
 import { partiesParis } from '../serveur/horloge.ts';
 import type { Journal } from '../serveur/journal.ts';
-import { effacerJoueurs } from './effacement.ts';
+import { effacerJoueurs, effacerLesCerclesVides } from './effacement.ts';
 
 export type BilanMenage = {
   provisoires: number; liens: number; scores: number; connexions: number; codesRetour: number; codesEmail: number;
   sessions: number; revelationsVues: number; reprises: number; repondreOuvert: number; comptesSemaine: number;
-  comptesTexte: number; envois: number; verrous: number; defis: number; departs: number;
+  comptesTexte: number; envois: number; verrous: number; defis: number; departs: number; cerclesVides: number;
 };
 
 /** Le dimanche qui clôt la semaine d'un jour de jeu, en SQL (règle 12 : « semaine » = le dimanche qui la clôt). */
 const DIMANCHE = (d: string) => `(${d} + ((7 - extract(isodow FROM ${d})::int) % 7))`;
 
 /** Les effacements d'échéance, chacun une requête sans valeur venue de l'extérieur : l'heure est celle déclarée. */
-const ECHEANCES: [Exclude<keyof BilanMenage, 'provisoires'>, string][] = [
+const ECHEANCES: [Exclude<keyof BilanMenage, 'provisoires' | 'cerclesVides'>, string][] = [
   ['liens', `DELETE FROM invitation WHERE expire_le <= instant_du_jeu() AND (lie_le IS NULL OR sorte = 'createur')`],
   ['scores', `UPDATE invitation SET score_entree = NULL
                WHERE score_entree IS NOT NULL AND lie_le <= instant_du_jeu() - interval '7 days'`],
@@ -89,6 +92,8 @@ async function passe(client: pg.ClientBase, instant: Date): Promise<BilanMenage>
   const { effaces } = await effacerJoueurs(client, echus.rows.map((l) => l.id), partiesParis(instant).dateISO);
   const bilan = { provisoires: effaces.length } as BilanMenage;
   for (const [cle, sql] of ECHEANCES) bilan[cle] = (await client.query(sql)).rowCount ?? 0;
+  // En dernier : les verrous des cercles ne sont tenus que jusqu'à la fin de la passe, qui suit aussitôt.
+  bilan.cerclesVides = await effacerLesCerclesVides(client);
   return bilan;
 }
 
@@ -96,7 +101,7 @@ function journaliser(bilan: BilanMenage, journal?: Journal): void {
   journal?.ecrire({ evenement: 'menage', detail: 'provisoire efface', nombre: bilan.provisoires });
   journal?.ecrire({
     evenement: 'menage', detail: 'echeances effacees',
-    nombre: ECHEANCES.reduce((n, [cle]) => n + bilan[cle], 0),
+    nombre: ECHEANCES.reduce((n, [cle]) => n + bilan[cle], bilan.cerclesVides),
   });
 }
 

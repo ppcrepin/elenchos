@@ -1,8 +1,9 @@
 // P-31 : le ménage quotidien tient chaque durée de la carte des données (src/base/menage.ts ; Juridique, relecture du
 // schéma, correction 1, bloquante avant la première vraie invitation). Une passe le jeudi 22 octobre 2026 à midi :
 // pour chaque sorte d'échéance, une ligne échue part et une ligne voisine, pas encore échue, reste. Le joueur
-// provisoire de plus de 7 jours est effacé comme par « Tout effacer », avec sa ligne au journal des effacements.
-// Une seconde passe n'efface rien de plus. Rien d'autre ne bouge. Joué dans les deux modes.
+// provisoire de plus de 7 jours est effacé comme par « Tout effacer », avec sa ligne au journal des effacements ; un
+// cercle resté sans membre part avec son histoire (lot 7). Une seconde passe n'efface rien de plus. Rien d'autre ne
+// bouge. Joué dans les deux modes.
 
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -31,6 +32,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     let invGardee: Invitation;
     const ids = {
       createurServi: randomUUID(), createurValable: randomUUID(), connexionValable: randomUUID(), codeValable: randomUUID(),
+      cercleVide: randomUUID(),
     };
     let comptes: Record<string, number>;
     const compter = async () => {
@@ -128,6 +130,11 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Les verrous des joueurs distincts : la semaine du 18 octobre est close (dimanche 18h passé) ; celle du 25, non.
       await a.query("INSERT INTO apport_mesure (joueur_id, periode, sorte) VALUES ($1, '2026-10-18', 'justesse_cartes')", [m.paul.id]);
 
+      // Un cercle resté sans membre (le second temps de « Quitter » n'a pas abouti, lot 7) : il part avec son histoire ;
+      // tous les autres ont au moins un membre, et restent.
+      await a.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, 'Vide-M7Q2', 'T01', 'T02', 'T03')",
+        [ids.cercleVide]);
+
       // Le journal des départs (lot 7) : un départ du 17 septembre (35 jours le 22 octobre : il part), un du 18 (il reste).
       await a.query("INSERT INTO depart (joueur_id, cercle_id, parti_le) VALUES ($1, $2, '2026-09-17'), ($1, $2, '2026-09-18')",
         [m.paul.id, randomUUID()]);
@@ -142,16 +149,20 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const attendu: BilanMenage = {
         provisoires: 1, liens: 2, scores: 1, connexions: 1, codesRetour: 1, codesEmail: 1, sessions: 1, revelationsVues: 1,
         reprises: 1, repondreOuvert: 1, comptesSemaine: 1, comptesTexte: 2, envois: 1, verrous: 1, defis: 0, departs: 1,
+        cerclesVides: 1,
       };
       assert.deepEqual(bilan, attendu);
       assert.deepEqual(lignes, [
         { evenement: 'menage', detail: 'provisoire efface', nombre: 1 },
-        { evenement: 'menage', detail: 'echeances effacees', nombre: 16 },
+        { evenement: 'menage', detail: 'echeances effacees', nombre: 17 },
       ]);
-      // Zoé seule est partie, avec sa réponse et son accord : rien d'autre n'a bougé.
+      // Zoé seule est partie, avec sa réponse et son accord, et le cercle resté vide : rien d'autre n'a bougé.
       const apres = await compter();
       const moins = (t: string) => (comptes[t] ?? 0) - 1;
-      assert.deepEqual(apres, { ...comptes, joueur: moins('joueur'), reponse: moins('reponse'), consentement: moins('consentement') });
+      assert.deepEqual(apres, {
+        ...comptes, joueur: moins('joueur'), reponse: moins('reponse'), consentement: moins('consentement'), cercle: moins('cercle'),
+      });
+      assert.equal((await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [ids.cercleVide])).rowCount, 0);
     });
 
     test('le joueur provisoire de plus de 7 jours est effacé comme par « Tout effacer », avec sa ligne au journal ; celui de 6 jours reste', async () => {

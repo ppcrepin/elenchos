@@ -78,6 +78,18 @@ async function effacerCerclesVides(client: pg.ClientBase, cercles: readonly stri
   return n;
 }
 
+/** Le ménage de chaque jour (menage.ts) : tous les cercles restés sans aucun membre, effacés avec leur histoire, chacun
+ *  sous son verrou (`effacerCerclesVides`). Il rattrape un cercle que le second temps de « Quitter » ou de « Tout
+ *  effacer » n'a pas effacé (le ménage en panne, ou le serveur arrêté entre les deux temps : revue de code du lot 7,
+ *  constat 2 ; Juridique, docs/etape-6/rapports/qui-duree-droits-forme-juridique.md, partie 1.2). Un cercle naît avec
+ *  son créateur, dans la même transaction (routes/cercles.ts) : aucun cercle vivant n'est jamais vide. Dans une
+ *  transaction déjà ouverte, sous le module du ménage. Rend leur nombre. */
+export async function effacerLesCerclesVides(client: pg.ClientBase): Promise<number> {
+  const vides = await client.query<{ id: string }>(
+    'SELECT c.id FROM cercle c WHERE NOT EXISTS (SELECT 1 FROM membre m WHERE m.cercle_id = c.id) ORDER BY c.id');
+  return effacerCerclesVides(client, vides.rows.map((l) => l.id));
+}
+
 /** `pool` : le module du ménage. `instant` : l'heure de l'horloge du serveur (horloge.ts) ; elle dit à la base si les
  *  manches du jour sont encore ouvertes (avant 18h), et donne la date du journal des effacements. `cerclesQuittes` :
  *  voir `effacerJoueurs`. */

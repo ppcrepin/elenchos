@@ -21,7 +21,8 @@
 //   refait les départs, après celui des effacements ; « Tout effacer » emporte ses lignes ; sa migration, sur une base
 //   amenée juste avant elle ;
 // - le dernier membre parti, par « Quitter » ou par « Tout effacer », pendant qu'un invité entre : le ménage attend
-//   l'entrée, et l'invité reste dans son cercle (revue de code du lot 7, constat 1) ;
+//   l'entrée, et l'invité reste dans son cercle (revue de code du lot 7, constat 1) ; de même pour le ménage de chaque
+//   jour, qui efface un cercle resté sans membre ;
 // - la migration de « Quitter » sur une base amenée juste avant elle, avec des joueurs inventés
 //   (outils/joueurs-inventes.ts) ; un ancien serveur qui redémarre ensuite ne casse rien. Son numéro n'est écrit ici
 //   nulle part : le test la trouve par son nom.
@@ -40,6 +41,7 @@ import { CARTE } from '../../src/base/carte.ts';
 import { creerPool, creerPoolModule, enTransaction, type ModuleOuProprietaire } from '../../src/base/connexion.ts';
 import { installerBase } from '../../src/base/installation.ts';
 import { effacerCercleQuitte, restesDuJoueur, toutEffacer } from '../../src/base/effacement.ts';
+import { passerLeMenage } from '../../src/base/menage.ts';
 import { jouerMigrations, lireMigrations } from '../../src/base/migrations.ts';
 import { appliquerDroits, creerRoles, DROITS } from '../../src/base/roles.ts';
 import type { Aujourdhui, CarteADeviner, EtapeDeviner } from '../../src/contrat.ts';
@@ -537,8 +539,9 @@ async function baseAmeneeA(mode: ModeRoles, jusqua: number): Promise<BaseDeTest>
  *  (roles.ts). */
 /** Les tables du schéma courant. */
 async function tablesDe(c: pg.Pool | pg.ClientBase): Promise<string[]> {
-  return (await c.query<{ t: string }>(
-    "SELECT table_name AS t FROM information_schema.tables WHERE table_schema = current_schema() AND table_type = 'BASE TABLE' ORDER BY 1"))
+  // pg_tables, et non information_schema : ses droits, jugés table par table, buteraient sur une table d'un autre schéma
+  // qu'une autre suite efface au même moment.
+  return (await c.query<{ t: string }>('SELECT tablename AS t FROM pg_tables WHERE schemaname = current_schema() ORDER BY 1'))
     .rows.map((l) => l.t);
 }
 
@@ -696,6 +699,21 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.ok(await existe(cercle.id));
       assert.deepEqual(await places(cercle.id), [ugo.id]);
       assert.deepEqual(await restesDuJoueur(base.module('menage'), zoe.id), []);
+    });
+
+    test('le ménage de chaque jour : Yves, seul membre, est parti sans que son cercle soit effacé, et Ève y entre pendant le ménage ; Ève reste', async () => {
+      const yves = await nouveauJoueur(base, 'Yves-L7V1', 'Y');
+      const eve = await nouveauJoueur(base, 'Eve-L7V1', 'E');
+      const cercle = await creerCercle(base, yves, 'Vide-L7V3');
+      await commeJoueur(base, yves.id, (c) => c.query('DELETE FROM membre WHERE joueur_id = $1', [yves.id]));
+      const entree = await entreeTenue(eve, cercle.id);
+      const menage = suivre(passerLeMenage(base.module('menage'), new Date()));
+      await new Promise((r) => setTimeout(r, 400));
+      assert.equal(menage.etat.fini, false, 'le ménage attend l’entrée');
+      await entree.valider();
+      assert.equal((await menage.promesse).cerclesVides, 0);
+      assert.ok(await existe(cercle.id));
+      assert.deepEqual(await places(cercle.id), [eve.id]);
     });
   });
 }
