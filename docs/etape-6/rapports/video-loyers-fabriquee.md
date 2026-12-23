@@ -1,0 +1,15 @@
+# Vidéo des loyers : fiche arrêtée et vidéo fabriquée
+
+*23 décembre 2026. Rapport de l'auteur (Contenu et Front-end), recopié et résumé par l'orchestrateur. Commit `8478895` : `docs/etape-6/video-loyers-fiche.md`, `jeu/outils/video/ecrans-video.ts`, `jeu/outils/video/scenario.js`. La vidéo (8,75 Mo) n'est pas dans le dépôt.*
+
+**Titre** : « Prolonger de deux ans l'encadrement des loyers ».
+**Lignes** : 1. « À Paris, Lyon ou Lille, le loyer d'un nouveau bail resterait plafonné jusqu'en 2028. » 2. « Les villes concernées resteraient les mêmes ; chacune pourrait demander à en sortir. » 3. « Partout en France, les loyers seraient à déclarer aux impôts dès 2027, au lieu de 2029. »
+**Tension** : l'État ou le privé ; « Favorable » sert l'État.
+**Raisons** : 1. « Tant que les loyers restent élevés, la loi doit les contrôler. » (Létard, § 4234259) ; 2. « Mieux vaut deux ans de plus qu'un arrêt sec, sans transition. » (Maussion, § 4232547) ; 3. « Le propriétaire est un épargnant, et sans rendement il vend. » (Falcon, § 4233610) ; 4. « Il manque des logements : il faut en construire, pas plafonner les loyers. » (Rey-Rinchet, § 4234231 et § 4232116). Aucun nom de député à l'écran.
+**Cercle inventé** : Toi Favorable (raison 1) ; Inès Très favorable (raison 2) ; carte 2 Défavorable (raison 3) ; carte 3 Très défavorable, raison cachée. Écart à la fiche de Contenu : raisons 3 et 4 échangées entre la carte 2 et la carte cachée, pour la mise en page ; l'avis du cercle ne change pas.
+**Lignes calculées** : « Aujourd'hui, tu as fait passer l'État avant le privé. » ; « Ton cercle, lui, était partagé. » ; vote n° 10062 du 19 novembre 2026, 148 pour, 95 contre, 4 abstentions.
+**Mentions** : « Scrutin n° 10062 du 19 novembre 2026 · Source : Assemblée nationale » sur les plans du texte ; « Proches et réponses inventés. » sur les plans du cercle.
+**Vidéo** : 61,80 s, 1080 × 1920, 30 images/s, -16,0 LUFS ; musique Lumen identique à l'octet à celle entendue par le porteur ; fin inchangée (ἔλεγχος, « Mettre à l'épreuve / ce qu'on croit savoir. », « Fait pour l'iPhone. ») ; le premier curseur du portrait devient État · Privé.
+**Tests** : `tsc` (deux configurations) et `controle` code 0 ; 12 écrans vérifiés ; mise en page contrôlée (`rendre.ts --controler`).
+
+**Limites de l'auteur** : 1. non relue (Cohérence, Vérificateur), rien écouté ; 2. le vote n'est pas à l'écran (pas de plan du vote depuis la version 2), alors qu'un message au porteur promettait « le vrai vote avec sa date » ; 3. le curseur « Précaution · Innovation » arrêté par le porteur devient « État · Privé » : à lui signaler ; 4. lignes 2 et 3, raison 1 et raison 4 pas relues à l'aveugle ; une exception à la ligne 3 (parc social, outre-mer) n'est pas exclue ; 5. placements de la mention et de l'étiquette à valider (Direction artistique, UX) ; 6. pas pour le public avant le 2 mai (Juridique) ; 7. c'est le texte inventé des robots de livraison qui est remplacé ; 8. une commande a affiché brièvement une dizaine de lignes d'un fichier du lot caché, arrêt aussitôt, rien d'autre ouvert.
