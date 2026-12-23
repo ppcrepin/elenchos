@@ -280,10 +280,27 @@ describe('Moi en entier : Mes titres (5.2)', () => {
         m('Le Pont (Famille, Amis) : souvent neutre quand le cercle se partage.'), m('Le Mesuré : souvent neutre.'),
       ]);
       assert.equal(m(await tete.locator('b').innerText()), m('Tempéraments :'));
-      const d = await hauteurs(p.page);
-      assert.ok(d.contenu <= d.visible + 1, `${d.contenu} px pour ${d.visible}`);
     } finally {
       await p.fermer();
+    }
+    // Le cas le plus long, les quatre tempéraments, deux d'entre eux dans deux cercles : chaque page tient, sur chaque
+    // écran, de 375 × 667 au plus grand (D-112), et toutes les semaines se lisent, page après page.
+    const quatre: MesTitres = { ...TITRES_DE_MARIE, temperaments: [
+      { temperament: 'original', cercle: 'Amis' }, { temperament: 'original', cercle: 'Famille' }, { temperament: 'pont', cercle: 'Famille' },
+      { temperament: 'pont', cercle: 'Amis' }, { temperament: 'mesure', cercle: null }, { temperament: 'tranche', cercle: null },
+    ] };
+    for (const e of ECRANS) {
+      const q = await versMoi(serveur({ titres: () => quatre }), e);
+      try {
+        await sousOnglet(q.page, 'Titres');
+        const { lignes, pages, defauts } = await toutesLesPages(q.page);
+        assert.deepEqual(defauts, [], e.taille);
+        assert.equal(lignes.length, TITRES_DE_MARIE.semaines.length, e.taille);
+        // Mesuré le 23 décembre 2026 : deux pages à 375 × 667 et sur l'Android de 360 × 780, une sur l'iPhone 15.
+        assert.ok(pages >= 1 && pages <= 2, `${e.taille} : ${pages} pages`);
+      } finally {
+        await q.fermer();
+      }
     }
   });
 
