@@ -636,7 +636,10 @@ function dessinerBilan(vue, g, b) {
     nom: 'entree_bilan',
     corps: [
       ...tete,
-      ...(inscrit ? [] : [rule(), label(t(B.portraitCommence)), ...b.curseurs.map((c) => curseur(c)), small(t(B.chaqueReponse))]),
+      // Les curseurs, un par ligne, à 12 px l'un de l'autre, comme dans Moi (`.curseurs` ; Direction artistique,
+      // curseurs-dessin-direction-artistique.md, 1.1 : la même mise en page au bilan et dans Moi).
+      ...(inscrit ? [] : [rule(), label(t(B.portraitCommence)), h('div', { classe: 'curseurs' }, b.curseurs.map((c) => curseur(c))),
+        small(t(B.chaqueReponse))]),
     ],
     bas: [
       btn1(inscrit ? C.boutons.continuer : B.creerCompte, () => { aller('suite'); g.rendre(); }, { inactif: vue.occupe || memoire.occupe }),

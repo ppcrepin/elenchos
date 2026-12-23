@@ -26,6 +26,7 @@ export const MOI = Object.freeze({
     barrePleine: 'Ta barre est pleine. Ton portrait, lui, continue.',
     sePrecisent: 'Tes curseurs se précisent à chaque réponse, chacun à son rythme.',
   }),
-  /** Sous les curseurs, dans la variante « touchés », tant qu'une tension n'a reçu aucune réponse. */
+  /** Sous les curseurs, dans la variante « touchés », tant que Moi ne montre que les curseurs de l'entrée (Game design,
+   *  curseurs-dessin-game-design.md, partie 3 ; la règle est dans ecrans/moi.js). */
   dAutres: 'Les prochains textes en ajouteront d’autres.',
 });

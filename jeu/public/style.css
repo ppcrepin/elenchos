@@ -194,17 +194,68 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 .steps .en_cours { color: var(--ink); font-weight: 700; }
 .steps .rien { font-style: italic; }
 
-/* Le curseur flou, le curseur net (maquettes 1.7, 4.1, 4.3, 5.11) */
+/* Les deux mots et la piste d'une barre (Le Cercle, 4.2) et d'un curseur (ci-dessous) */
 .slider { display: grid; gap: 4px; }
 .poles { display: flex; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--muted); }
+/* Le Cercle (4.2) : ses barres « Où chacun se place » gardent leur trait et leurs initiales, hors de ce dessin */
 .track { position: relative; height: 18px; }
 .track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid var(--ink); }
-.haze { position: absolute; top: 4px; height: 10px; border-radius: 6px; background: linear-gradient(90deg, transparent, var(--honey) 22%, var(--caramel) 50%, var(--honey) 78%, transparent); }
-.haze.rev { height: 8px; top: 5px; background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 4px);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
-.pt { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); transform: translate(-50%, -50%); }
-.pt.hollow { width: 15px; height: 15px; background: var(--fill); border: 4px double var(--ink); }
 .track.barre-cercle { height: 28px; }
+
+/* Le curseur du portrait (règle 17 ; écrans 1.7, 4.1, 5.11, 3.3e) : « La lampe qu'on baisse », la bande de la vidéo,
+   adaptée. Option A de la Direction artistique (docs/etape-6/rapports/curseurs-dessin-direction-artistique.md, 1.1 A et
+   1.4), recommandée aussi par Game design (curseurs-dessin-game-design.md), prise par délégation du porteur (D-102),
+   24 décembre 2026. Elle remplace le halo à centre foncé et la perle du curseur net. Le bloc est `curseur`, dans
+   composants.js.
+   - les deux mots : Alegreya Sans 400, 0,78 rem, en étain, calés sur les bornes, pareils des deux côtés et dans tous les
+     états ;
+   - la piste : 18 px de haut, toute la largeur ; le trait (1,5 px) et les deux bornes (1,5 × 10 px, angles droits, rien
+     au milieu) passent par-dessus la bande : `::after` vient après elle. En encre pour un curseur touché ; en étain,
+     le trait en pointillé (points de 2 px au pas de 4 px, ceux de la frise et de la barre), pour un curseur vide ;
+   - la bande : caramel (le miel en sombre), 8 px de haut, centrée sur le trait. Sa densité ne dépend que de sa largeur,
+     jamais de son côté : opacité = départ + (1 − départ) × `--densite`, que composants.js tire de la largeur (0 pour la
+     plus large, 1 pour la plus étroite). Départ : 0,75 en clair, 0,55 en sombre, 0,85 dans la palette du soir (3.3e,
+     sur la lueur de la révélation : la proposition « hors brief » de la Direction artistique), 1 avec « Augmenter le
+     contraste » ;
+   - les bords : un fondu fixe de 6 px de chaque côté, coins droits, tant qu'elle est floue ; un arrêt franc contre une
+     borne quand elle y est rognée ; nette, des bords francs, au rayon de 2 px, sauf contre une borne ;
+   - « Augmenter le contraste » (prefers-contrast: more, DA 1.4) : la bande opaque dès le départ, un fondu de 2 px, le
+     pointillé en encre ;
+   - rien n'est animé : « Réduire les animations » n'a rien à retirer. */
+.curseur { --depart: 0.75; --fondu: 6px; }
+@media (prefers-color-scheme: dark) { .curseur { --depart: 0.55; } }
+:root[data-palette="soir"] .curseur { --depart: 0.85; }
+.curseur .poles { font-size: 0.78rem; }
+.piste { position: relative; height: 18px; }
+/* Les bornes et le trait : trois fonds, pas des bordures, pour garder leur 1,5 px partout (un moteur arrondit une
+   bordure au pixel de l'écran ; Chromium la ramène à 1 px). Le pointillé du curseur vide : les points de la frise. */
+.piste::after { --bornes: var(--ink); --points: var(--muted); content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 10px;
+  background: linear-gradient(var(--bornes), var(--bornes)) 0 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--bornes), var(--bornes)) 100% 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 1.5px no-repeat; }
+.piste.vide::after { --bornes: var(--muted);
+  background: linear-gradient(var(--bornes), var(--bornes)) 0 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--bornes), var(--bornes)) 100% 0 / 1.5px 100% no-repeat,
+    radial-gradient(circle closest-side, var(--points) 95%, transparent) 0 50% / 4px 2px repeat-x; }
+.bande { --fondu-g: var(--fondu); --fondu-d: var(--fondu); position: absolute; top: 5px; height: 8px; background: var(--caramel);
+  opacity: calc(var(--depart) + (1 - var(--depart)) * var(--densite, 0));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fondu-g), #000 calc(100% - var(--fondu-d)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fondu-g), #000 calc(100% - var(--fondu-d)), transparent); }
+.bande.rogne-g { --fondu-g: 0px; }
+.bande.rogne-d { --fondu-d: 0px; }
+.bande.net { -webkit-mask-image: none; mask-image: none; border-radius: 2px; }
+.bande.net.rogne-g { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.bande.net.rogne-d { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+@media (prefers-contrast: more) {
+  .curseur, :root[data-palette="soir"] .curseur { --depart: 1; --fondu: 2px; }
+  .piste.vide::after { --points: var(--ink); }
+}
+/* La marque d'un proche, sur l'écran d'un proche (4.3) : une zone hachurée tant qu'il est flou, un point creux quand il
+   est net. La marque est gardée, sa piste est la nouvelle (`.piste`, dont le trait passe par-dessus) : à régler avec
+   l'écran d'un proche (DA, partie 2). Aucun écran ne la montre encore. */
+.haze.rev { position: absolute; top: 5px; height: 8px; border-radius: 6px; background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 4px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
+.pt.hollow { position: absolute; top: 50%; width: 15px; height: 15px; border-radius: 50%; background: var(--fill); border: 4px double var(--ink); transform: translate(-50%, -50%); }
 .ini { position: absolute; top: 50%; min-width: 24px; height: 24px; padding: 0 3px; border-radius: 12px; background: var(--fill); border: 3px double var(--ink);
   transform: translate(-50%, -50%); font: italic 700 0.65rem/1 var(--ft); display: grid; place-items: center; white-space: nowrap; }
 
