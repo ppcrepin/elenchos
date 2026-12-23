@@ -34,6 +34,7 @@ import {
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { elideDevant, remplir } from '../typo.js';
+import { dessinerReglagesHorsOnglets, ligneReglages, reglagesHorsOnglets } from './reglages.js';
 import { ouvrirFiche } from './revelation.js';
 import { provisoire } from './socle.js';
 
@@ -186,6 +187,9 @@ function dessinerNommer(vue, g, o) {
       h('label', { classe: 'field' }, t(N.champ), champ),
       small(t(N.aide)),
       avis(memoire.nommer.avis),
+      // Sur 5.1 du parcours seulement, sans onglets : les Réglages entiers, pour que les droits restent à portée d'un
+      // joueur sans cercle (droits-sans-cercle-ux.md, 1.1). En bas du corps, au-dessus du bouton.
+      o.retour ? null : ligneReglages(g, 'nommer'),
     ],
     bas: bouton,
   });
@@ -222,6 +226,8 @@ async function creerCercle(g, versAujourdhui) {
 /** 5.1, quand le joueur n'a aucun cercle (`nommer_cercle`). @type {Ecran} */
 export const nommerCercle = {
   dessiner(vue, g) {
+    // « Réglages › » touché : les Réglages, à la place de 5.1, jusqu'à leur « ← Retour ».
+    if (reglagesHorsOnglets() === 'nommer') return dessinerReglagesHorsOnglets(vue, g);
     const c = vue.affichage.choix;
     return dessinerNommer(vue, g, { premierCercle: c.ecran === 'nommer_cercle' ? c.premierCercle : true, retour: false });
   },

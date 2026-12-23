@@ -396,3 +396,6 @@ button.listrow { cursor: pointer; min-height: 44px; }
 [data-ecran="entree_carte"] .feuille-n6 > .pages-n6 { margin-top: auto; padding-top: 10px; }
 [data-ecran="entree_carte"] .hd-n6 { display: flex; justify-content: space-between; align-items: center; }
 [data-ecran="entree_carte"] .hd-n6 .fermer-n6 { margin-left: auto; font-size: 0.9rem; min-height: 44px; min-width: 44px; text-align: right; }
+
+/* Les droits sans cercle (droits-sans-cercle-ux.md) : « Réglages › » en bas du corps de 5.1, au-dessus du bouton. */
+[data-ecran="nommer_cercle"] .vers-reglages { margin-top: auto; }

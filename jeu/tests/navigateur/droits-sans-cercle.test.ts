@@ -1,0 +1,353 @@
+// Les droits d'un compte sans cercle (droits-sans-cercle-ux.md ; droits-sans-cercle-juridique.md ;
+// public/ecrans/reglages.js, `ligneReglages`),
+// dans Chromium, avec un répondeur qui suit le contrat du serveur du lot 7 (`POST /api/cercle/quitter` ; plus aucun
+// cercle : `nommer_cercle`, `premierCercle` faux ; `GET /api/reglages` rend une liste de cercles vide ; le fichier de
+// « Emporter » porte la marque `cercle_quitte`) :
+// - après « Quitter » le dernier cercle, 5.1 porte « Réglages › » en bas du corps, visible dès l'arrivée ; de là, les
+//   Réglages entiers, titrés « Réglages », sans onglets, « ← Retour » vers 5.1 (le nom tapé reste), sans la rubrique
+//   Cercles ; « Tout effacer » (la voie Apple, sa variante sans cercle ; « Annuler » ramène aux Réglages), « Emporter mes
+//   données », « Me déconnecter », « Qui, durée, droits », « Signaler un problème » marchent ;
+// - les trois cas (après « Quitter » ; un créateur arrêté avant de nommer son cercle ; un compte sans cercle retrouvé)
+//   mènent au même écran ; le 5.1 ouvert par « Créer » n'a pas la ligne ;
+// - le vérificateur d'écran et la marge du garde-fou de D-112 : 5.1 au repos et avec le refus du nom, les Réglages sans
+//   cercle, à 375 × 667 (barre d'état de 20 px) et 360 × 780, clair et sombre ; le clavier, simulé par une fenêtre
+//   moins haute : le champ et le bouton restent visibles.
+
+import assert from 'node:assert/strict';
+import { after, describe, test } from 'node:test';
+import type { Cercle, CercleCourt, Etat, Reglages } from '../../src/contrat.ts';
+import {
+  attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte,
+  type ReglagesPont, type Theme,
+} from './harnais.ts';
+
+after(fermerLesNavigateurs);
+
+const COMPTE = 'C'.repeat(43);
+const FAMILLE: CercleCourt = { id: 'c-famille', nom: 'Famille' };
+const AMIS: CercleCourt = { id: 'c-amis', nom: 'Amis' };
+const SANS_CERCLE = 'Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite.';
+const AVEC_CERCLE = 'Ton visage disparaît de tes cercles, sans message.';
+const APRES_QUITTER = 'Tu n’es plus dans aucun cercle. Crée-en un pour rejouer, puis invite tes proches.';
+const CODE = 'code.apple.k4';
+
+/** Un cercle de trois, vu par Marie (`POST /api/cercle/voir`), sans tempérament. */
+function cercleVu(id: string, nom: string): Cercle {
+  return {
+    cercle: { id, nom }, surpriseSemaine: null, barres: [], lance: true, complet: true, bandeau: null, titresPasses: false,
+    membres: [
+      { visage: { id: `${id}-marie`, pseudo: 'Marie', rond: 'M' }, moi: true, distinctions: [] },
+      { visage: { id: `${id}-hugo`, pseudo: 'Hugo', rond: 'H' }, moi: false, distinctions: [] },
+      { visage: { id: `${id}-paul`, pseudo: 'Paul', rond: 'P' }, moi: false, distinctions: [] },
+    ],
+  };
+}
+
+type Options = { cercles?: CercleCourt[]; premierCercle?: boolean; accordAJour?: boolean; nomRefuse?: boolean };
+
+function serveur(o: Options = {}) {
+  const recus: { route: string; corps: unknown; jeton: string | null }[] = [];
+  let cercles = o.cercles ?? [FAMILLE];
+  let session: Etat['session'] = 'compte';
+  let accordAJour = o.accordAJour ?? true;
+  /** La marque du départ (`cercle_quitte`) : posée au départ du dernier cercle. */
+  let quitte = o.premierCercle === false && cercles.length === 0;
+  const etat = (): Etat => ({
+    session, accordAJour, revelationAOuvrir: false, annonces: [], defi: null, voies: { apple: true, google: true, email: false },
+    message: { disponible: true }, finDuTest: null,
+    parcours: session === 'aucune' ? { etape: 'dehors' } : cercles.length === 0 ? { etape: 'nommer_cercle', premierCercle: !quitte && o.premierCercle !== false } : { etape: 'jeu' },
+  });
+  const reglages = (): Reglages => ({ pseudo: 'Marie', voie: 'apple', cercles, message: { actif: true }, mesures: { compter: true }, finDuTest: null });
+  const repondre = (d: Demande) => {
+    recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
+    if (d.route !== 'GET /api/etat' && d.route !== 'GET /api/droits' && session === 'aucune') return erreur('non_connecte', 401);
+    switch (d.route) {
+      case 'GET /api/etat': return enveloppe(etat());
+      case 'GET /api/reglages': return enveloppe(reglages());
+      case 'GET /api/cercles': return enveloppe({ cercles, peutCreer: cercles.length < 3 });
+      case 'POST /api/cercle/voir': {
+        const c = cercles.find((x) => x.id === (d.corps as { cercle: string }).cercle);
+        return c === undefined ? erreur('introuvable', 404) : enveloppe(cercleVu(c.id, c.nom));
+      }
+      case 'POST /api/cercle/quitter': {
+        const corps = d.corps as { cercle: string; confirmation: string };
+        if (corps.confirmation !== 'quitter') return erreur('requete_invalide', 400);
+        if (!cercles.some((x) => x.id === corps.cercle)) return erreur('introuvable', 404);
+        cercles = cercles.filter((x) => x.id !== corps.cercle);
+        if (cercles.length === 0) quitte = true;
+        return enveloppe({ quitte: true });
+      }
+      case 'POST /api/cercle': return o.nomRefuse ? erreur('nom_invalide', 400) : erreur('introuvable', 404);
+      case 'GET /api/droits': return enveloppe({ responsable: 'Camille Exemple', prenom: 'Camille', contact: 'contact-k4@exemple.invalid' });
+      case 'GET /api/reglages/donnees': return enveloppe({ nom: 'elenchos-mes-donnees-2026-12-24.json',
+        contenu: JSON.stringify({ format: 'elenchos-mes-donnees/1', ...(quitte ? { cercle_quitte: 'tu as quitté au moins un cercle (le jeu ne garde ni lequel ni quand)' } : {}) }, null, 2) });
+      case 'GET /api/accord': return enveloppe({ version: '2', empreinte: 'f'.repeat(64), titre: 'Avant ta première réponse', paragraphes: ['Tes réponses révèlent tes opinions politiques.'] });
+      case 'POST /api/accord': accordAJour = true; return enveloppe({ jeton: null });
+      case 'POST /api/tout-effacer': session = 'aucune'; return enveloppe({ efface: true, voie: 'apple', revoque: (d.corps as { apple: unknown }).apple !== null });
+      case 'POST /api/deconnexion': session = 'aucune'; return enveloppe({ deconnecte: true });
+      default: return erreur('introuvable', 404);
+    }
+  };
+  return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps), routes: () => recus.map((x) => x.route) };
+}
+
+const m = (s: string) => s.toLowerCase().replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ');
+const texte = async (p: PageOuverte) => m(await p.page.locator('#application').innerText());
+const contient = (tout: string, mots: string[]) => { for (const x of mots) assert.ok(tout.includes(m(x)), `« ${x} » dans « ${tout} »`); };
+
+type Fenetre = { largeur: 375 | 360; hauteur: 667 | 780; zoneHaut: number };
+const SE: Fenetre = { largeur: 375, hauteur: 667, zoneHaut: 20 };
+const ANDROID: Fenetre = { largeur: 360, hauteur: 780, zoneHaut: 0 };
+
+async function ouvrir(srv: ReturnType<typeof serveur>, o: { fenetre?: Fenetre; theme?: Theme; pont?: ReglagesPont } = {}) {
+  const f = o.fenetre ?? SE;
+  const p = await ouvrirPage({
+    taille: f.largeur === 375 ? 'iphoneSE' : 'iphone15', ecran: { width: f.largeur, height: f.hauteur }, theme: o.theme, api: srv.repondre,
+    pont: { jeton: COMPTE, accord: 'granted', autorisation: { issue: 'code', codeAutorisation: CODE }, partage: 'partage', ...o.pont },
+  });
+  if (f.zoneHaut > 0) {
+    const cdp = await p.contexte.newCDPSession(p.page);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: f.zoneHaut, bottom: 0 } } as never);
+  }
+  return p;
+}
+
+/** Le vérificateur d'écran, et la règle du garde-fou de D-112 : le corps tient avec 24 px de marge. */
+async function verifie(p: PageOuverte, ecran: string) {
+  await attendreEcranCharge(p.page, ecran);
+  assert.deepEqual(await verifierEcran(p.page), [], ecran);
+  const { contenu, visible } = await p.page.evaluate(`document.fonts.ready.then(() => {
+    const c = document.querySelector('section.ecran > .corps');
+    const visible = c.clientHeight;
+    c.style.flex = 'none';
+    const contenu = c.getBoundingClientRect().height;
+    c.style.flex = '';
+    return { contenu, visible };
+  })`) as { contenu: number; visible: number };
+  assert.ok(contenu <= visible - 24 + 1, `${ecran} : ${Math.round(contenu)} px de contenu pour ${visible} px visibles`);
+}
+
+/** La ligne « Réglages › » : sur l'écran, visible dès l'arrivée (dans la fenêtre, sans défiler), trouvée par son nom. */
+async function ligneVisible(p: PageOuverte) {
+  const l = p.page.getByRole('button', { name: /^Réglages\s*›$/ });
+  assert.equal(await l.count(), 1, '« Réglages › »');
+  const r = await l.boundingBox();
+  const h = p.page.viewportSize()?.height ?? 0;
+  assert.ok(r !== null && r.height >= 44 && r.y >= 0 && r.y + r.height <= h, `dans la fenêtre : ${JSON.stringify(r)}`);
+  return l;
+}
+
+/** Ce que portent les Réglages : leurs gestes, dans l'ordre, et les intitulés. */
+async function lesReglages(p: PageOuverte) {
+  return p.page.evaluate(`(() => ({
+    titre: document.querySelector('section.ecran h1')?.textContent,
+    onglets: document.querySelectorAll('.tabbar').length,
+    gestes: [...document.querySelectorAll('section.ecran .corps button')].map((b) => (b.getAttribute('aria-label') ?? b.innerText).replace(/\\s+/g, ' ').trim()),
+    intitules: [...document.querySelectorAll('section.ecran .corps .label')].map((e) => e.textContent),
+    lu: [...document.querySelectorAll('section.ecran .lu-seul')].map((e) => e.textContent),
+  }))()`) as Promise<{ titre: string; onglets: number; gestes: string[]; intitules: string[]; lu: string[] }>;
+}
+
+/** Depuis Moi : Réglages, puis « Quitter » le seul cercle, jusqu'à 5.1. */
+async function quitterLeDernier(p: PageOuverte) {
+  await attendreEcran(p.page, 'aujourdhui');
+  await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+  await attendreEcran(p.page, 'moi');
+  await p.page.getByRole('button', { name: /^Réglages/ }).click();
+  await attendreEcranCharge(p.page, 'reglages');
+  await p.page.getByRole('button', { name: 'Quitter un cercle' }).click();
+  await attendreEcranCharge(p.page, 'quitter');
+  await p.page.locator('section.ecran .bas button:not([aria-disabled="true"])', { hasText: 'Quitter' }).waitFor();
+  await p.page.locator('section.ecran .bas').getByRole('button', { name: 'Quitter', exact: true }).click();
+  await attendreEcranCharge(p.page, 'nommer_cercle');
+}
+
+const SANS_CERCLE_GESTES = ['← Retour', 'Pseudo Marie ›', 'Me déconnecter', 'Recevoir le message de 18h', 'Tes données ›', 'Signaler un problème ›', 'Tout effacer'];
+
+describe('un compte sans cercle : « Réglages › » sur 5.1', () => {
+  test('après « Quitter » le dernier cercle : les Réglages entiers depuis 5.1, et chaque droit y marche', async () => {
+    const srv = serveur();
+    const p = await ouvrir(srv);
+    try {
+      await quitterLeDernier(p);
+      contient(await texte(p), ['Nomme ton cercle', APRES_QUITTER]);
+      const l = await ligneVisible(p);
+      // La dernière ligne du corps, au-dessus du bouton ; pas d'onglets.
+      assert.equal(await p.page.locator('section.ecran .corps > :last-child.vers-reglages').count(), 1);
+      assert.equal(await p.page.locator('.tabbar').count(), 0);
+      await verifie(p, 'nommer_cercle');
+      await p.page.getByRole('textbox', { name: 'Nom du cercle' }).fill('Les cousins');
+      await l.click();
+      await verifie(p, 'reglages');
+      const r = await lesReglages(p);
+      assert.deepEqual([r.titre, r.onglets], ['Réglages', 0]);
+      assert.deepEqual(r.gestes, SANS_CERCLE_GESTES, 'les lignes dans leur ordre, sans la rubrique Cercles');
+      assert.deepEqual(r.intitules.map(m), ['compte'], 'pas d’intitulé Cercles');
+      contient(await texte(p), ['Connexion', 'Apple']);
+
+      // « Emporter mes données » : le fichier porte la marque du départ.
+      await p.page.getByRole('button', { name: /^Tes données/ }).click();
+      await verifie(p, 'tes_donnees');
+      await p.page.getByRole('button', { name: /^Emporter mes données/ }).click();
+      await p.page.waitForSelector('.feuille [aria-busy="false"]');
+      await p.page.getByRole('button', { name: 'Préparer le fichier' }).click();
+      await p.page.waitForSelector('.feuille', { state: 'detached' });
+      const partages = await p.page.evaluate('globalThis.__fauxPont.partages()') as string[];
+      assert.equal(partages.length, 1);
+      assert.match(partages[0] ?? '', /"cercle_quitte": "tu as quitté au moins un cercle/);
+      // « Qui, durée, droits ».
+      await p.page.getByRole('button', { name: /^Qui, durée, droits/ }).click();
+      await attendreEcran(p.page, 'droits');
+      await p.page.getByText('Camille Exemple', { exact: false }).first().waitFor();
+      contient(await texte(p), ['Tes réponses révèlent tes opinions politiques.', 'Tes droits']);
+      assert.equal(await p.page.locator('.tabbar').count(), 0);
+      await p.page.getByRole('button', { name: '← Retour' }).click();
+      await attendreEcran(p.page, 'tes_donnees');
+      await p.page.getByRole('button', { name: '← Réglages' }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      // « Signaler un problème ».
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      await p.page.getByRole('dialog', { name: 'Signaler un problème' }).waitFor();
+      await p.page.getByText('contact-k4@exemple.invalid').first().waitFor();
+      assert.equal(await p.page.getByRole('link', { name: 'Écrire un e-mail' }).count(), 1);
+      await p.page.locator('.voile').click({ position: { x: 20, y: 20 } });
+      await p.page.waitForSelector('.feuille', { state: 'detached' });
+      // « Tout effacer ? », sans cercle : la variante ; « Annuler » ramène aux Réglages, « ← Retour » à 5.1, le nom gardé.
+      await p.page.getByRole('button', { name: 'Tout effacer' }).click();
+      await verifie(p, 'effacer');
+      const n14 = await texte(p);
+      contient(n14, ['Tout effacer ?', SANS_CERCLE, 'quatre semaines environ', 'Apple va te demander de confirmer']);
+      assert.ok(!n14.includes(m(AVEC_CERCLE)) && !n14.includes(m('un ancien membre')) && !n14.includes(m('Pas de Côté')), n14);
+      await p.page.getByRole('button', { name: 'Annuler' }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      await p.page.getByRole('button', { name: '← Retour' }).click();
+      await attendreEcranCharge(p.page, 'nommer_cercle');
+      assert.equal(await p.page.getByRole('textbox', { name: 'Nom du cercle' }).inputValue(), 'Les cousins');
+      // « Tout effacer », la voie Apple : la feuille d'Apple, son code, « C'est effacé », puis l'accueil.
+      await (await ligneVisible(p)).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      await p.page.getByRole('button', { name: 'Tout effacer' }).click();
+      await attendreEcranCharge(p.page, 'effacer');
+      await p.page.locator('section.ecran .bas').getByRole('button', { name: 'Tout effacer' }).click();
+      await verifie(p, 'efface');
+      contient(await texte(p), ['C’est effacé.', 'Elenchos est aussi retiré de ton compte Apple.']);
+      assert.deepEqual(srv.corpsDe('POST /api/tout-effacer'), [{ confirmation: 'tout-effacer', apple: { codeAutorisation: CODE } }]);
+      assert.ok((await p.page.evaluate('globalThis.__fauxPont.appels') as string[]).includes('ElenchosNatif.autorisationApple'));
+      assert.equal(await p.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+      await p.page.getByRole('button', { name: 'Fermer' }).click();
+      await attendreEcran(p.page, 'accueil');
+      assert.deepEqual(p.erreurs, []);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('« Me déconnecter » depuis les Réglages de 5.1 : l’accueil, le jeton parti', async () => {
+    const srv = serveur({ cercles: [], premierCercle: false });
+    const p = await ouvrir(srv);
+    try {
+      await attendreEcranCharge(p.page, 'nommer_cercle');
+      await (await ligneVisible(p)).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      await p.page.getByRole('button', { name: 'Me déconnecter' }).click();
+      await attendreEcranCharge(p.page, 'reglages_deconnexion');
+      await p.page.locator('section.ecran .bas').getByRole('button', { name: 'Me déconnecter' }).click();
+      await attendreEcran(p.page, 'accueil');
+      assert.equal(srv.corpsDe('POST /api/deconnexion').length, 1);
+      assert.equal(await p.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('les trois cas mènent au même écran ; le 5.1 ouvert par « Créer » n’a pas la ligne', async () => {
+    /** Ce que montrent 5.1 et les Réglages qu'il ouvre. */
+    const vu = async (p: PageOuverte) => {
+      await attendreEcranCharge(p.page, 'nommer_cercle');
+      await (await ligneVisible(p)).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      return lesReglages(p);
+    };
+    const vus = [];
+    // 1. Après « Quitter ».
+    let p = await ouvrir(serveur());
+    try { await quitterLeDernier(p); await (await ligneVisible(p)).click(); await attendreEcranCharge(p.page, 'reglages'); vus.push(await lesReglages(p)); } finally { await p.fermer(); }
+    // 2. Un créateur arrêté avant de nommer son cercle (`premierCercle` vrai).
+    p = await ouvrir(serveur({ cercles: [], premierCercle: true }));
+    try {
+      await attendreEcranCharge(p.page, 'nommer_cercle');
+      assert.ok(!(await texte(p)).includes(m(APRES_QUITTER)));
+      vus.push(await vu(p));
+    } finally { await p.fermer(); }
+    // 3. Un compte sans cercle, retrouvé.
+    p = await ouvrir(serveur({ cercles: [], premierCercle: false }));
+    try { vus.push(await vu(p)); } finally { await p.fermer(); }
+    assert.equal(vus.length, 3);
+    for (const v of vus) assert.deepEqual(v, vus[0]);
+    assert.deepEqual(vus[0]?.gestes, SANS_CERCLE_GESTES);
+
+    // Contre-épreuve : un joueur dans un cercle ouvre 5.1 par « Créer » des Réglages ; ses onglets, pas de ligne.
+    p = await ouvrir(serveur({ cercles: [FAMILLE] }));
+    try {
+      await attendreEcran(p.page, 'aujourdhui');
+      await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+      await p.page.getByRole('button', { name: /^Réglages/ }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      await p.page.getByRole('button', { name: 'Créer un cercle' }).click();
+      await attendreEcranCharge(p.page, 'nommer_cercle');
+      assert.equal(await p.page.locator('.vers-reglages').count(), 0);
+      assert.equal(await p.page.getByRole('button', { name: /^Réglages\s*›$/ }).count(), 0);
+      assert.equal(await p.page.getByRole('button', { name: '← Réglages' }).count(), 1);
+    } finally { await p.fermer(); }
+  });
+
+  for (const fenetre of [SE, ANDROID]) {
+    for (const theme of ['clair', 'sombre'] as Theme[]) {
+      test(`le vérificateur d’écran : 5.1 au repos, avec le refus du nom, les Réglages sans cercle, ${fenetre.largeur} × ${fenetre.hauteur}, ${theme}`, async () => {
+        const srv = serveur({ cercles: [], premierCercle: false, nomRefuse: true });
+        const p = await ouvrir(srv, { fenetre, theme });
+        try {
+          await attendreEcranCharge(p.page, 'nommer_cercle');
+          await ligneVisible(p);
+          await verifie(p, 'nommer_cercle');
+          await p.page.getByRole('textbox', { name: 'Nom du cercle' }).fill('MWMWMWMWMWMWMWMWMWMWMWMWMWMWMWMWMWMWMWMWMWMW');
+          await p.page.getByRole('button', { name: 'Créer le cercle' }).click();
+          await p.page.locator('section.ecran .avis-ligne', { hasText: 'Ce nom ne convient pas' }).waitFor();
+          await ligneVisible(p);
+          await verifie(p, 'nommer_cercle');
+          await p.page.getByRole('button', { name: /^Réglages\s*›$/ }).click();
+          await verifie(p, 'reglages');
+          await p.page.getByRole('button', { name: 'Tout effacer' }).click();
+          await verifie(p, 'effacer');
+        } finally {
+          await p.fermer();
+        }
+      });
+    }
+  }
+
+  test('le clavier, simulé par une fenêtre moins haute : le champ et le bouton restent visibles ; la ligne revient après', async () => {
+    const srv = serveur({ cercles: [], premierCercle: false });
+    const p = await ouvrir(srv);
+    try {
+      await attendreEcranCharge(p.page, 'nommer_cercle');
+      await ligneVisible(p);
+      const champ = p.page.getByRole('textbox', { name: 'Nom du cercle' });
+      await champ.focus();
+      // Le clavier de l'iPhone SE, barre de suggestions comprise : environ 260 points (droits-sans-cercle-ux.md, 1.4).
+      await p.page.setViewportSize({ width: 375, height: 667 - 260 });
+      await champ.scrollIntoViewIfNeeded();
+      const haut = 667 - 260;
+      for (const [nom, e] of [['le champ', champ], ['le bouton', p.page.getByRole('button', { name: 'Créer le cercle' })]] as const) {
+        const r = await e.boundingBox();
+        assert.ok(r !== null && r.y >= 0 && r.y + r.height <= haut, `${nom} : ${JSON.stringify(r)}`);
+      }
+      await p.page.setViewportSize({ width: 375, height: 667 });
+      await champ.blur();
+      await p.page.locator('section.ecran .corps').evaluate('(c) => { c.scrollTop = 0; }');
+      await ligneVisible(p);
+    } finally {
+      await p.fermer();
+    }
+  });
+});

@@ -22,6 +22,10 @@
 //   ligne des invitations. `POST /api/cercle/quitter` ; s'il reste un cercle, les Réglages avec « Tu as quitté le
 //   cercle. » ; sinon, l'état relu mène à 5.1 (`nommer_cercle`, `premierCercle` faux). Les lignes des points A et C de
 //   D-115 attendent le porteur : `QUITTER_POINT_A`, `QUITTER_POINT_C` ;
+// - les Réglages hors de l'onglet Moi, sans onglets (droits-sans-cercle-ux.md ; droits-sans-cercle-juridique.md) : la
+//   ligne « Réglages › » (`ligneReglages`) sur 5.1 du parcours (un compte sans cercle n'a pas d'onglet Moi) ; l'écran
+//   d'où l'on vient les dessine à sa place (`reglagesHorsOnglets`) ; « ← Retour » y ramène. Sans cercle, pas de
+//   rubrique Cercles ;
 // - N14 : la confirmation, la feuille d'Apple pour un compte Apple (natif.autorisationApple, travail 2-11), puis ce qui
 //   suit selon la voie et la révocation ; le jeton part du trousseau et de la mémoire (`oublierJeton`) ;
 // - l'écran d'arrêt, « Elenchos s'arrête le … » (`fin_du_test`, un `Choix` de ecran.js) : plein écran, une fois, après la
@@ -106,6 +110,11 @@ const memoire = {
   efface: null,
   /** « Quitter un cercle ». @type {Quitter} */
   quitter: { choisir: false, cercle: null, miennes: null },
+  /** Les Réglages ouverts hors de l'onglet Moi, sans onglets (droits-sans-cercle-ux.md ; cinq-ecarts-construits-ux.md,
+   *  point 4) : depuis 5.1 du parcours (`nommer`), ou depuis le refus d'une nouvelle carte (`refus`) ; `finir` : ce que
+   *  l'écran d'où l'on vient oublie quand la session part d'ici (la déconnexion, l'effacement). null : dans Moi.
+   *  @type {{ depuis: 'nommer' | 'refus', finir: () => void } | null} */
+  horsOnglets: null,
 };
 
 /** @param {Vue2} ou */
@@ -163,6 +172,9 @@ function oublier() {
   memoire.signaler = { ouvert: false, avis: null };
   memoire.avis = null;
   memoire.efface = null;
+  const h0 = memoire.horsOnglets;
+  memoire.horsOnglets = null;
+  if (h0 !== null) h0.finir();
 }
 
 /** Un geste : occupé le temps de l'échange, un message neutre si rien ne revient. @param {Gestes} g @param {() => Promise<void>} f */
@@ -211,8 +223,49 @@ export function sousEcranDeMoi() {
 
 /** « ⚙ Réglages », en haut de Moi (ecrans/moi.js) : les Réglages (5.7), tels qu'ils étaient. @param {Gestes} g */
 export function ouvrirReglages(g) {
+  memoire.horsOnglets = null;
   aller('reglages');
   g.rendre();
+}
+
+/**
+ * La ligne « Réglages › », hors de l'onglet Moi : la même que celle de Moi (`REGLAGES.titre`, 44 points), sur 5.1 du
+ * parcours et sur le refus d'une nouvelle carte (droits-sans-cercle-ux.md, 1.1 ; droits-sans-cercle-juridique.md,
+ * questions 1 et 4). Elle ouvre les Réglages entiers, sans onglets ; « ← Retour » ramène à l'écran d'où l'on vient, tel
+ * qu'on l'a laissé (le nom tapé sur 5.1 reste). Les Réglages sont relus : sans cercle, la rubrique Cercles n'y est pas,
+ * et « Tout effacer ? » prend sa variante, d'après ce que rend le serveur.
+ * @param {Gestes} g @param {'nommer' | 'refus'} depuis @param {() => void} [finir]
+ */
+export function ligneReglages(g, depuis, finir = () => {}) {
+  const e = ligne(R.titre, '', () => {
+    memoire.horsOnglets = { depuis, finir };
+    memoire.reglages = null;
+    memoire.etatReglages = 'a_charger';
+    memoire.peutCreer = null;
+    memoire.depuis = 'reglages';
+    aller('reglages');
+    g.rendre();
+  });
+  e.classList.add('vers-reglages');
+  return e;
+}
+
+/** D'où sont ouverts les Réglages hors de l'onglet Moi, s'ils le sont : l'écran d'où l'on vient (cercles.js, entree.js)
+ *  les dessine à sa place (`dessinerReglagesHorsOnglets`). @returns {'nommer' | 'refus' | null} */
+export function reglagesHorsOnglets() {
+  return memoire.horsOnglets !== null && memoire.ou !== 'moi' ? memoire.horsOnglets.depuis : null;
+}
+
+/** Les Réglages hors de l'onglet Moi, et ce qui en part, sans onglets. @param {Vue} vue @param {Gestes} g */
+export function dessinerReglagesHorsOnglets(vue, g) {
+  return ongletMoiEtape2(vue, g, null);
+}
+
+/** Le retour en haut des Réglages : « ← Moi » dans l'onglet ; hors de lui, « ← Retour », vers l'écran d'où l'on vient
+ *  (droits-sans-cercle-ux.md, 1.2). @param {Gestes} g */
+function retourDesReglages(g) {
+  if (memoire.horsOnglets === null) return retour(R.retourMoi, () => { aller('moi'); g.rendre(); });
+  return retour(C.boutons.retour, () => { memoire.horsOnglets = null; aller('moi'); g.rendre(); });
 }
 
 /** Ce que l'onglet Moi va chercher quand il s'ouvre, puis à chaque nouvel état. @param {Vue} _vue @param {Gestes} g */
@@ -497,7 +550,7 @@ function champ(valeur, suivre, attributs) {
 // ---------------------------------------------------------------------------------------------------------------
 // Les écrans
 
-/** L'onglet Moi de l'étape 2 : le pseudo, et l'entrée des Réglages. @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets */
+/** L'onglet Moi de l'étape 2 : le pseudo, et l'entrée des Réglages. @param {Vue} vue @param {Gestes} g @param {HTMLElement | null} onglets */
 export function ongletMoiEtape2(vue, g, onglets) {
   if (memoire.ou === 'effacer') return dessinerEffacer(vue, g);
   if (memoire.ou === 'efface') return dessinerEfface(vue, g);
@@ -505,6 +558,10 @@ export function ongletMoiEtape2(vue, g, onglets) {
   if (memoire.ou === 'quitter' && r !== null) return dessinerQuitter(vue, g, r);
   if (r === null) {
     if (memoire.etatReglages === 'a_charger' && memoire.avis === null) void chargerReglages(g).then(() => g.rendre());
+    // Hors de l'onglet Moi : le titre des Réglages et leur retour, le temps de la lecture ou de son échec.
+    if (memoire.horsOnglets !== null) {
+      return ecran({ nom: 'reglages', corps: [retourDesReglages(g), titre(R.titre), memoire.avis !== null ? avis(memoire.avis) : h('div', { 'aria-busy': 'true' })] });
+    }
     return memoire.avis !== null ? ecran({ nom: 'moi', onglets, corps: [titre(C.onglets.moi), avis(memoire.avis)] }) : attente('moi', onglets);
   }
   if (memoire.ou === 'reglages') return dessinerReglages(vue, g, r, onglets);
@@ -514,7 +571,7 @@ export function ongletMoiEtape2(vue, g, onglets) {
   if (memoire.ou === 'deconnexion') return dessinerDeconnexion(vue, g);
   return ecran({
     nom: 'moi', onglets,
-    corps: [titre(C.onglets.moi), p(r.pseudo), ligne(R.titre, '', () => { aller('reglages'); g.rendre(); }), avis(memoire.avis)],
+    corps: [titre(C.onglets.moi), p(r.pseudo), ligne(R.titre, '', () => { memoire.horsOnglets = null; aller('reglages'); g.rendre(); }), avis(memoire.avis)],
   });
 }
 
@@ -541,7 +598,7 @@ function rangeeDesCercles(g, r) {
 }
 
 /** 5.7, la page principale (D-115, point 3) : « Tout effacer », « Pseudo » et « Signaler un problème » y restent
- *  toujours (Juridique). @param {Vue} vue @param {Gestes} g @param {Reglages} r @param {HTMLElement} onglets */
+ *  toujours (Juridique). @param {Vue} vue @param {Gestes} g @param {Reglages} r @param {HTMLElement | null} onglets */
 function dessinerReglages(vue, g, r, onglets) {
   const inactif = vue.occupe || memoire.occupe;
   const m = vue.message;
@@ -556,7 +613,7 @@ function dessinerReglages(vue, g, r, onglets) {
   return ecran({
     nom: 'reglages', onglets,
     corps: [
-      retour(R.retourMoi, () => { aller('moi'); g.rendre(); }),
+      retourDesReglages(g),
       titre(R.titre),
       // La date d'arrêt, s'il y en a une, en haut : elle annonce que tout sera effacé (Juridique, partie 6.1).
       r.finDuTest !== null ? small(remplir(R.duree, { date: r.finDuTest })) : null,
@@ -646,7 +703,7 @@ function dessinerQuitter(vue, g, r) {
 
 /** 5.7, la sous-page « Tes données » (D-115, point 3), retour « Réglages » : la bascule des gestes garde sa ligne juste
  *  dessous, sur le même écran ; l'éteindre est un seul toucher, sans confirmation (Juridique, partie 6.1).
- *  @param {Vue} vue @param {Gestes} g @param {Reglages} r @param {HTMLElement} onglets */
+ *  @param {Vue} vue @param {Gestes} g @param {Reglages} r @param {HTMLElement | null} onglets */
 function dessinerTesDonnees(vue, g, r, onglets) {
   const inactif = vue.occupe || memoire.occupe;
   return ecran({
@@ -723,7 +780,7 @@ function dessinerSignaler(g) {
   return feuille([titre(S.titre, 2), p(t(S.texte)), ...contenu], { fermer, nomFermer: C.boutons.retour, nom: S.titre });
 }
 
-/** « Changer de pseudo ». @param {Vue} vue @param {Gestes} g @param {Reglages} r @param {HTMLElement} onglets */
+/** « Changer de pseudo ». @param {Vue} vue @param {Gestes} g @param {Reglages} r @param {HTMLElement | null} onglets */
 function dessinerPseudo(vue, g, r, onglets) {
   const saisie = champ(memoire.nouveauPseudo, (v) => { memoire.nouveauPseudo = v; },
     { maxlength: 24, autocomplete: 'nickname', autocapitalize: 'words', spellcheck: 'false', placeholder: r.pseudo });
@@ -773,7 +830,7 @@ export function partiesDeN6(web) {
 
 /** N6 dans l'application, avec ses blancs (`GET /api/droits`). En pages (`QDD_EN_PAGES`, D-115 point 2) : l'ouverture,
  *  « ← Tes données », puis les parties, « ← Qui, durée, droits » ; sinon d'un seul tenant, « ← Retour ».
- *  @param {Vue} _vue @param {Gestes} g @param {HTMLElement} onglets */
+ *  @param {Vue} _vue @param {Gestes} g @param {HTMLElement | null} onglets */
 function dessinerDroits(_vue, g, onglets) {
   const d = memoire.droits;
   const N = R.n6;
@@ -785,7 +842,7 @@ function dessinerDroits(_vue, g, onglets) {
 }
 
 /** « Qui, durée, droits » en pages (ecrans/droits-pages.js) : l'ouverture (`droits`) ou une partie (`droits_partie`).
- *  @param {Gestes} g @param {HTMLElement} onglets */
+ *  @param {Gestes} g @param {HTMLElement | null} onglets */
 function dessinerDroitsEnPages(g, onglets) {
   const d = memoire.droits;
   const N = R.n6;
@@ -834,7 +891,9 @@ function dessinerEffacer(vue, g) {
   const annuler = () => { aller(memoire.depuis === 'reglages' ? 'reglages' : 'moi'); memoire.depuis = 'reglages'; g.rendre(); };
   return ecran({
     nom: 'effacer', seul: true,
-    corps: [titre(E.titre), p(t(E.texte)), p(t(E.copies)), r.voie === 'apple' ? p(t(E.apple)) : null, avis(memoire.avis)],
+    // Sans cercle, d'après ce que rend le serveur et non l'écran d'où l'on vient : la phrase sans le visage ni les titres
+    // « dans tes cercles » (droits-sans-cercle-ux.md, 1.2 ; Juridique, question 3).
+    corps: [titre(E.titre), p(t(r.cercles.length === 0 ? E.texteSansCercle : E.texte)), p(t(E.copies)), r.voie === 'apple' ? p(t(E.apple)) : null, avis(memoire.avis)],
     bas: [btn1(E.confirmer, () => toutEffacer(g), { inactif }), btn2(E.annuler, annuler, { inactif })],
   });
 }

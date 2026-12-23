@@ -148,6 +148,9 @@ export const REGLAGES = Object.freeze({
   effacer: Object.freeze({
     titre: 'Tout effacer ?',
     texte: 'Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite. Ton visage disparaît de tes cercles, sans message. Tes titres du dimanche y restent, sous « un ancien membre ».',
+    // Sans cercle (la liste que rend `GET /api/reglages` est vide) : la première phrase de `texte`, mot pour mot ; ni le
+    // visage ni les titres « dans tes cercles », ni `pasDeCote` (droits-sans-cercle-ux.md, 1.2 ; Juridique, question 3).
+    texteSansCercle: 'Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite.',
     // À partir de l'étape 3, quand le badge existe : à placer après `texte`.
     pasDeCote: 'Si tu as un Pas de Côté, il est effacé.',
     copies: 'Les copies de secours de l’hébergeur s’effacent d’elles-mêmes en quatre semaines environ. Elles ne servent qu’en cas de panne.',
