@@ -212,12 +212,12 @@ export function pageDeCoupure(): Buffer {
 <p class="chapeau" id="mot-attente">${m(MOTS_COUPURE.attente)}</p>
 </div>
 <div id="ouvert" hidden>
-<p class="chapeau">${m(MOTS_COUPURE.ouvert)}</p>
+<p class="chapeau" id="phrase-ouvert" tabindex="-1">${m(MOTS_COUPURE.ouvert)}</p>
 <button type="button" class="btn1" id="couper">${m(MOTS_COUPURE.couper)}</button>
 <p>${m(MOTS_COUPURE.ouvertSuite)}</p>
 </div>
 <div id="coupe" hidden>
-<p class="chapeau" id="depuis"></p>
+<p class="chapeau" id="depuis" tabindex="-1"></p>
 <p>${m(MOTS_COUPURE.coupeSuite)}</p>
 <button type="button" class="lien" id="rouvrir">${m(MOTS_COUPURE.rouvrir)}</button>
 <div id="confirmation" hidden>
@@ -227,7 +227,7 @@ export function pageDeCoupure(): Buffer {
 </div>
 </div>
 <div id="refuse" hidden>
-<p class="chapeau">${m(MOTS_COUPURE.refuse)}</p>
+<p class="chapeau" id="phrase-refuse" tabindex="-1">${m(MOTS_COUPURE.refuse)}</p>
 <p>${m(MOTS_COUPURE.refuseReessayer)}</p>
 <p>${m(MOTS_COUPURE.refuseSecours)}</p>
 </div>

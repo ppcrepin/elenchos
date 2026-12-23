@@ -28,7 +28,9 @@
 //    l'afficher. Le temps d'une demande, tous les boutons sont éteints, et le bouton touché dit « Un instant… » à la
 //    place de son texte ;
 // 4. il annonce les changements d'état à VoiceOver : les blocs sont dans une zone `aria-live` ; quand le lien
-//    « Rouvrir le jeu » disparaît, la question prend le focus, et « Non » le rend au lien.
+//    « Rouvrir le jeu » disparaît, la question prend le focus, et « Non » le rend au lien. Après un geste (« Couper »,
+//    « Oui »), le bouton touché disparaît avec son bloc : la phrase du nouvel état prend le focus (cinquième revue de
+//    code de la coupure, constat 4 : sans cela, VoiceOver repartait du haut de la page).
 // Tous les mots sont dans la page, écrite par le serveur ; ce script n'en écrit aucun : il montre ou cache des blocs,
 // et recopie « Un instant… », pris dans la page, dans le bouton touché. Toute réponse qui n'est pas un état (lien faux
 // ou retiré, réseau absent, serveur ou base qui ne répond pas) montre « Ce lien n'a pas marché. », puis quoi faire :
@@ -79,6 +81,8 @@
   const bouton = (id) => /** @type {HTMLButtonElement} */ (document.getElementById(id));
   const blocs = { attente: bloc('attente'), ouvert: bloc('ouvert'), coupe: bloc('coupe'), refuse: bloc('refuse') };
   const depuis = bloc('depuis');
+  /** La phrase de chaque état, qui prend le focus après un geste. */
+  const phrases = { ouvert: bloc('phrase-ouvert'), coupe: depuis, refuse: bloc('phrase-refuse') };
   const confirmation = bloc('confirmation');
   const question = bloc('question');
   const couper = bouton('couper');
@@ -130,13 +134,20 @@
       // Le serveur refuse ce lien (faux, retiré) : il n'est plus gardé pour l'onglet.
       if (r.status === 403) oublier();
       const etat = c && typeof c === 'object' ? /** @type {{ etat?: unknown, phrase?: unknown }} */ (c) : {};
-      if (etat.etat === 'ouvert') montrer('ouvert');
+      /** @type {'ouvert' | 'coupe' | 'refuse'} */
+      let vu = 'refuse';
+      if (etat.etat === 'ouvert') vu = 'ouvert';
       else if (etat.etat === 'coupe' && typeof etat.phrase === 'string') {
         depuis.textContent = etat.phrase;
-        montrer('coupe');
-      } else montrer('refuse');
+        vu = 'coupe';
+      }
+      montrer(vu);
+      if (touche) phrases[vu].focus();
     } catch {
-      if (aJour()) montrer('refuse');
+      if (aJour()) {
+        montrer('refuse');
+        if (touche) phrases.refuse.focus();
+      }
     } finally {
       clearTimeout(minuterie);
       // La dernière demande partie rend les boutons quand elle finit.

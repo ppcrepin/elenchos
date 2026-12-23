@@ -1038,7 +1038,7 @@ Un lien que le porteur garde dans sa messagerie : `https://<adresse publique>/co
 - **« Couper le jeu maintenant »** demande « couper » tout de suite, sans confirmation.
 - **« Rouvrir le jeu »** ne demande rien au serveur : seul « Oui, rouvrir le jeu » demande « rouvrir ». « Non, le laisser coupé » revient à l'état coupé sans rien demander. La question prend la place du lien et couvre au moins sa hauteur, et « Oui » commence 24 px sous elle : un second toucher au même endroit tombe sur la question. De plus, « Oui » ne répond pas pendant une demi-seconde après l'apparition de la question : un double toucher ne l'atteint pas, même si le navigateur ajuste le toucher vers le bouton le plus proche. La confirmation est dans la page, jamais dans une fenêtre du système (`confirm`).
 - **Le temps d'une demande**, tous les boutons sont éteints, et le bouton touché dit « Un instant… » à la place de son texte.
-- **Pour VoiceOver**, les états sont dans une zone `aria-live="polite"`. Quand le lien « Rouvrir le jeu » laisse la place à la question, la question prend le focus ; « Non, le laisser coupé » le rend au lien.
+- **Pour VoiceOver**, les états sont dans une zone `aria-live="polite"`. Quand le lien « Rouvrir le jeu » laisse la place à la question, la question prend le focus ; « Non, le laisser coupé » le rend au lien. Après un geste (« Couper le jeu maintenant », « Oui, rouvrir le jeu »), la phrase du nouvel état prend le focus : « Le jeu est ouvert. », « Le jeu est coupé depuis… », ou « Ce lien n'a pas marché. ».
 
 `{heure}` : « 21 h 04 » le jour même (heure de Paris) ; « le 23 décembre à 21 h 04 » un autre jour (l'année en plus si elle diffère).
 

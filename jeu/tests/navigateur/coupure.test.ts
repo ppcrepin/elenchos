@@ -457,11 +457,23 @@ describe('la page /coupure, dans le navigateur', () => {
       await o.page.locator('#ouvert').waitFor();
       assert.equal(m.coupure.estCoupe(), false);
       assert.deepEqual(o.actions, ['lire', 'rouvrir']);
+      // Le bouton touché a disparu avec son bloc : la phrase du nouvel état prend le focus (cinquième revue, constat 4).
+      assert.equal(await focus(o.page), 'phrase-ouvert');
       // Coupé de nouveau : l'état coupé revient avec le lien, sans la question.
       await o.page.getByRole('button', { name: mot(MOTS_COUPURE.couper) }).click();
       await o.page.locator('#coupe').waitFor();
+      assert.equal(await focus(o.page), 'depuis');
       assert.equal(await visible(o.page, 'rouvrir'), true);
       assert.equal(await visible(o.page, 'confirmation'), false);
+      // Un geste qui échoue : l'erreur prend le focus.
+      await o.page.getByRole('button', { name: mot(MOTS_COUPURE.rouvrir) }).click();
+      const echec = await retenir(o.page, 'rouvrir');
+      await new Promise((r) => setTimeout(r, 600));
+      await o.page.getByRole('button', { name: mot(MOTS_COUPURE.rouvrirOui) }).click();
+      await echec.arrivee();
+      await echec.echouer();
+      await o.page.locator('#refuse').waitFor();
+      assert.equal(await focus(o.page), 'phrase-refuse');
       assert.deepEqual(o.fenetres, [], 'aucune fenêtre du système');
       assert.deepEqual(o.erreurs, []);
     } finally {
