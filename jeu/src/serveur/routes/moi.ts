@@ -46,13 +46,13 @@
 // textes du jour par leur jour de jeu, du plus récent au plus ancien ; puis les trois textes d'entrée, à leur place (les
 // plus anciens : on y répond avant tout texte du jour), du troisième au premier, sous « Pour commencer · {date} », le jour
 // de son premier accord, comme la fiche (routes/revelation.ts). Pour chacune :
-// - sa position, et pour un texte du jour sa phrase du jour, recalculée comme au soir de la réponse (`phraseDe`,
-//   routes/repondre.ts) ; un texte d'entrée n'en a pas (règle 15) ;
+// - sa position ; jamais sa phrase du jour, que l'écran 5.3 ne montre pas (mots-jeu-entier.md, partie 4) : le serveur
+//   ne rend pas une donnée tirée d'un avis que personne ne lit (intégration 2) ;
 // - « révélé vendredi à 18h » une fois le texte révélé (le lendemain de son jour de jeu, à 18h) ; rien avant, ni pour un
 //   texte d'entrée, révélé aussitôt la réponse ;
 // - `corrige` si le texte est sorti des portraits (règle 20 : un erratum `repondu` sur un texte déjà ouvert, daté par
 //   `retire_des_portraits_le`). Limite, dite : la base ne garde que la version corrigée (`horsErratum`, textes.ts) ; le
-//   titre et la phrase du jour sont donc ceux du texte corrigé, et non « ce que le joueur a lu » (règle 20). La réponse
+//   titre est donc celui du texte corrigé, et non « ce que le joueur a lu » (règle 20). La réponse
 //   n'a pas d'heure en base : une réponse donnée après le retrait, sur le texte déjà corrigé, porte la même mention.
 // Une réponse dont le texte n'a pas de jour au calendrier (un texte de réserve ; cela n'arrive pas en jeu) ne se date
 // pas : elle n'est pas dans l'historique. Une réponse illisible fait échouer la lecture, comme Moi.
@@ -73,7 +73,6 @@ import { avecSession, commeLeJoueur } from '../transaction.ts';
 import type { DependancesRoutes } from './commun.ts';
 import { curseurAffiche } from './entree.ts';
 import type { TableDuModule } from './index.ts';
-import { phraseDe } from './repondre.ts';
 import type { GestesVu } from './vu.ts';
 
 /** L'ordre des distinctions dans une semaine de Mes titres : les titres de la semaine (règle 12), puis les badges
@@ -133,17 +132,13 @@ async function sonHistorique(c: pg.ClientBase, cle: Buffer, joueur: string, main
     const commun = { texte: t.id, titre: typographier(t.titre), position: rc.position, corrige: t.retireDesPortraitsLe !== null };
     if (t.role === 'entree') {
       // Les textes d'entrée après tous les textes du jour, le troisième d'abord.
-      lignes.push({ ligne: { ...commun, quand: pourCommencerLe, phraseDuJour: null, revelation: null }, cleDeTri: -10 + t.rang });
+      lignes.push({ ligne: { ...commun, quand: pourCommencerLe, revelation: null }, cleDeTri: -10 + t.rang });
       continue;
     }
     if (r.jour === null) continue;
     const revele = maintenant.getTime() >= revelationDuTexte(r.jour).getTime();
     lignes.push({
-      ligne: {
-        ...commun, quand: quandDuTexte(r.jour),
-        phraseDuJour: phraseDe(t, { position: rc.position, raison: rc.raison === 0 ? 'aucune' : rc.raison }),
-        revelation: revele ? reveleA18h(r.jour) : null,
-      },
+      ligne: { ...commun, quand: quandDuTexte(r.jour), revelation: revele ? reveleA18h(r.jour) : null },
       cleDeTri: jourDeDateISO(r.jour),
     });
   }

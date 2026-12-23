@@ -326,6 +326,7 @@ describe('Moi en entier : l’historique (5.3) et la fiche (5.4)', () => {
       const ligne = (id: string) => p.page.locator(`[data-texte="${id}"]`);
       assert.equal(m(await ligne('T40').innerText()), m('Vendredi 4 avril · Permis de conduire dès 17 ans Défavorable'), 'pas encore révélé : la position seule');
       assert.equal(m(await ligne('T39').innerText()), m('Jeudi 3 avril · Caméras intelligentes dans les gares Favorable · révélé vendredi à 18h'));
+      // Le serveur ne la rend plus (intégration 2) ; l'écran ne doit pas en inventer une.
       assert.ok(!(await texte(p.page)).includes(m('Aujourd’hui, tu')), 'la phrase du jour n’est pas dans la liste (mots, partie 4)');
       // Deux colonnes : la réponse à droite.
       const place = await ligne('T39').evaluate((e) => {

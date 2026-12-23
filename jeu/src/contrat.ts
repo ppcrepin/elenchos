@@ -916,8 +916,8 @@ export type LigneHistorique = {
   readonly quand: string;
   readonly titre: string;
   readonly position: Position;
-  /** null pour un texte d'entrée (pas de phrase du jour, règle 15). */
-  readonly phraseDuJour: string | null;
+  // Pas de phrase du jour : l'écran 5.3 ne la montre pas (mots-jeu-entier.md, partie 4), et la fiche non plus. Elle se
+  // lit le jour même, sur En attendant (intégration 2 ; CONTRAT.md, 2.11).
   /** « révélé vendredi à 18h », ou null si pas encore révélé. */
   readonly revelation: string | null;
   /** « Texte corrigé après ta réponse. » (mots d'UX) : vrai si le texte est sorti des portraits, erratum de sorte

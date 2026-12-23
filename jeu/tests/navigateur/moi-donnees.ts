@@ -168,26 +168,27 @@ export const TITRES_DE_MARIE: MesTitres = {
   ],
 };
 
-const duJour = (texte: string, quand: string, titre: string, position: LigneHistorique['position'], phraseDuJour: string,
-  revelation: string | null, corrige = false): LigneHistorique => ({ texte, quand, titre, position, phraseDuJour, revelation, corrige });
+// Pas de phrase du jour : l'historique ne la porte plus (intégration 2 ; CONTRAT.md, 2.11).
+const duJour = (texte: string, quand: string, titre: string, position: LigneHistorique['position'],
+  revelation: string | null, corrige = false): LigneHistorique => ({ texte, quand, titre, position, revelation, corrige });
 const dEntree = (texte: string, titre: string, position: LigneHistorique['position']): LigneHistorique =>
-  ({ texte, quand: 'Pour commencer · 4 mars', titre, position, phraseDuJour: null, revelation: null, corrige: false });
+  ({ texte, quand: 'Pour commencer · 4 mars', titre, position, revelation: null, corrige: false });
 
 /** 5.3 : ses réponses, la plus récente d'abord. Celle du vendredi pas encore révélée ; celle du mardi, d'un texte sorti
  *  des portraits (règle 20) ; ses trois textes d'entrée au bout (E6). Les trois du jeudi au mardi sont ceux de la
  *  maquette. */
 export const HISTORIQUE_DE_MARIE: Historique = {
   lignes: [
-    duJour('T40', 'Vendredi 4 avril', 'Permis de conduire dès 17 ans', 2, 'Aujourd’hui, tu as fait passer la précaution avant l’innovation.', null),
-    duJour('T39', 'Jeudi 3 avril', 'Caméras intelligentes dans les gares', 4, 'Aujourd’hui, tu as fait passer la sécurité avant la liberté.', 'révélé vendredi à 18h'),
-    duJour('T38', 'Mercredi 2 avril', 'Cantine gratuite en primaire', 4, 'Aujourd’hui, tu as fait passer l’égalité avant le mérite.', 'révélé jeudi à 18h'),
-    duJour('T37', 'Mardi 1er avril', 'Éoliennes en mer près des côtes', 3, 'Aujourd’hui, tu n’as penché ni vers la tradition ni vers le changement.', 'révélé mercredi à 18h', true),
-    duJour('T36', 'Lundi 31 mars', 'Commerces ouverts le dimanche', 1, 'Aujourd’hui, tu as fait passer la tradition avant le changement.', 'révélé mardi à 18h'),
-    duJour('T35', 'Dimanche 30 mars', 'Service civique pour tous les jeunes', 5, 'Aujourd’hui, tu as fait passer la solidarité collective avant la responsabilité individuelle.', 'révélé lundi à 18h'),
-    duJour('T34', 'Samedi 29 mars', 'Taxe sur les billets d’avion', 4, 'Aujourd’hui, tu as fait passer l’État avant le privé.', 'révélé dimanche à 18h'),
-    duJour('T33', 'Vendredi 28 mars', 'Vote dès 16 ans aux élections municipales', 2, 'Aujourd’hui, tu as fait passer la décision nationale avant la décision locale.', 'révélé samedi à 18h'),
-    duJour('T32', 'Jeudi 27 mars', 'Un repas végétarien par semaine à la cantine', 3, 'Aujourd’hui, tu as penché vers la sécurité.', 'révélé vendredi à 18h'),
-    duJour('T31', 'Mercredi 26 mars', 'Péage à l’entrée des grandes villes', 1, 'Aujourd’hui, tu as fait passer l’ouverture avant l’indépendance.', 'révélé jeudi à 18h'),
+    duJour('T40', 'Vendredi 4 avril', 'Permis de conduire dès 17 ans', 2, null),
+    duJour('T39', 'Jeudi 3 avril', 'Caméras intelligentes dans les gares', 4, 'révélé vendredi à 18h'),
+    duJour('T38', 'Mercredi 2 avril', 'Cantine gratuite en primaire', 4, 'révélé jeudi à 18h'),
+    duJour('T37', 'Mardi 1er avril', 'Éoliennes en mer près des côtes', 3, 'révélé mercredi à 18h', true),
+    duJour('T36', 'Lundi 31 mars', 'Commerces ouverts le dimanche', 1, 'révélé mardi à 18h'),
+    duJour('T35', 'Dimanche 30 mars', 'Service civique pour tous les jeunes', 5, 'révélé lundi à 18h'),
+    duJour('T34', 'Samedi 29 mars', 'Taxe sur les billets d’avion', 4, 'révélé dimanche à 18h'),
+    duJour('T33', 'Vendredi 28 mars', 'Vote dès 16 ans aux élections municipales', 2, 'révélé samedi à 18h'),
+    duJour('T32', 'Jeudi 27 mars', 'Un repas végétarien par semaine à la cantine', 3, 'révélé vendredi à 18h'),
+    duJour('T31', 'Mercredi 26 mars', 'Péage à l’entrée des grandes villes', 1, 'révélé jeudi à 18h'),
     dEntree('T03', 'Caméras dans les transports en commun', 4),
     dEntree('T02', 'Bourses au mérite pour les lycéens', 2),
     dEntree('T01', 'Nouveaux réacteurs nucléaires', 3),

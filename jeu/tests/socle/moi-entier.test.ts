@@ -9,8 +9,8 @@
 //   18h, la borne du Cercle (jamais un titre écrit d'avance) ; après un départ, plus rien de ce cercle (règle 4 : ses
 //   titres restent au cercle, sous « un ancien membre » ; Le Pas de Côté est effacé, D-066) ;
 // - l'historique : liste fermée ; ses réponses, les textes du jour du plus récent au plus ancien, puis les trois textes
-//   d'entrée, du troisième au premier, sous « Pour commencer · 1er octobre » (E6) ; la phrase du jour d'un texte du
-//   jour, aucune pour un texte d'entrée ; « révélé mardi à 18h » seulement une fois révélé ; `corrige` pour un texte
+//   d'entrée, du troisième au premier, sous « Pour commencer · 1er octobre » (E6) ; jamais de phrase du jour, que
+//   l'écran ne montre pas (intégration 2) ; « révélé mardi à 18h » seulement une fois révélé ; `corrige` pour un texte
 //   sorti des portraits (règle 20) ; une réponse à un texte sans jour (réserve) n'y est pas ;
 // - les refus : sans session, en session provisoire ; un compte sans réponse ni titre ; une réponse illisible ;
 // - les lectures ne changent rien ; le journal ne dit ni pseudo, ni identifiant, ni nom de cercle, ni titre de texte.
@@ -24,19 +24,17 @@ import type { Historique, LigneHistorique, MesTitres } from '../../src/contrat.t
 import type { ModeRoles } from '../../src/serveur/config.ts';
 import { b64url } from '../../src/serveur/crypto.ts';
 import { jourDuTexte as quandDuTexte, pourCommencer, reveleA18h, typographier } from '../../src/serveur/phrases.ts';
-import { phraseDe } from '../../src/serveur/routes/repondre.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
-import { lireTexte } from '../../src/serveur/textes.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import {
   baseDeTest, CLE_REPONSES_TEST, commeJoueur, creerCercle, empreinteDe, JOURS, MARDI_MIDI, nouveauJoueur, peupler, repondre,
-  type BaseDeTest, type Joueur, type Monde,
+  type BaseDeTest, type Monde,
 } from './aides.ts';
 import { lecturesSansEffet } from './aides-lectures.ts';
 import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 const CLES_TITRES = ['semaines', 'temperaments'];
-const CLES_LIGNE = ['corrige', 'phraseDuJour', 'position', 'quand', 'revelation', 'texte', 'titre'];
+const CLES_LIGNE = ['corrige', 'position', 'quand', 'revelation', 'texte', 'titre'];
 /** Le jeudi 22 octobre 2026 à 19h, heure de Paris : T04 (lundi) et T05 (mardi) sont révélés. */
 const JEUDI_19H = new Date('2026-10-22T17:00:00Z');
 /** Le dimanche 25 octobre 2026 à 19h, heure de Paris (l'heure d'hiver, depuis la nuit) : les titres de la semaine sont
@@ -70,13 +68,6 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(Object.keys(x), ['lignes'], 'liste fermée');
       for (const l of x.lignes) assert.deepEqual(Object.keys(l).sort(), CLES_LIGNE, 'liste fermée');
       return [...x.lignes];
-    };
-    /** La phrase du jour que Répondre lui a montrée, recalculée sur le texte tel que la base le garde. */
-    const phraseAttendue = async (j: Joueur, texte: string): Promise<string> => {
-      const t = await commeJoueur(base, j.id, (c) => lireTexte(c, texte));
-      const r = m.positions[`${j.pseudo}:${texte}`];
-      assert.ok(t && r);
-      return phraseDe(t, { position: r.position, raison: r.raison === 0 ? 'aucune' : r.raison });
     };
 
     before(async () => {
@@ -193,7 +184,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(lignes[0]?.quand, quandDuTexte(JOURS.mardi));
     });
 
-    test('l’historique de Hugo, le jeudi soir : révélés, avec leur phrase du jour ; les textes d’entrée sans phrase', async () => {
+    test('l’historique de Hugo, le jeudi soir : révélés, sans phrase du jour ; les textes d’entrée au bout', async () => {
       s.horloge.regler(JEUDI_19H);
       try {
         const lignes = await historiqueDe(await sessionDe(m.hugo.id));
@@ -201,17 +192,16 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         const r5 = m.positions[`${m.hugo.pseudo}:T05`];
         assert.deepEqual(lignes, [
           { texte: 'T05', quand: quandDuTexte(JOURS.mardi), titre: typographier('Texte T05'), position: r5?.position,
-            phraseDuJour: await phraseAttendue(m.hugo, 'T05'), revelation: reveleA18h(JOURS.mardi), corrige: false },
+            revelation: reveleA18h(JOURS.mardi), corrige: false },
           { texte: 'T04', quand: quandDuTexte(JOURS.lundi), titre: typographier('Texte T04'), position: r4?.position,
-            phraseDuJour: await phraseAttendue(m.hugo, 'T04'), revelation: reveleA18h(JOURS.lundi), corrige: false },
+            revelation: reveleA18h(JOURS.lundi), corrige: false },
           ...(['T03', 'T02', 'T01'] as const).map((texte) => ({
-            texte, quand: pourCommencer('2026-10-01'), titre: typographier(`Texte ${texte}`), position: 3, phraseDuJour: null, revelation: null,
+            texte, quand: pourCommencer('2026-10-01'), titre: typographier(`Texte ${texte}`), position: 3, revelation: null,
             corrige: false,
           })),
         ]);
         // Le texte du lundi se révèle le mardi à 18h, celui du mardi le mercredi (CONTRAT.md, partie 3 ; maquette 5.3).
         assert.deepEqual(lignes.slice(0, 2).map((l) => lu(l.revelation)), ['révélé mercredi à 18h', 'révélé mardi à 18h']);
-        assert.ok(lignes.slice(0, 2).every((l) => (l.phraseDuJour ?? '').length > 0), 'une phrase du jour');
       } finally {
         s.horloge.regler(new Date(MARDI_MIDI));
       }
@@ -236,7 +226,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       try {
         const lignes = await historiqueDe(jeton);
         assert.deepEqual(lignes.map((l) => [l.texte, l.corrige]), [['T05', false], ['T04', true], ['T03', false], ['T02', false], ['T01', false]]);
-        assert.ok((lignes[1]?.phraseDuJour ?? '').length > 0, 'la phrase du jour reste');
+        assert.equal(lignes[1]?.position, m.positions[`${m.paul.pseudo}:T04`]?.position, 'sa réponse reste');
       } finally {
         await base.module('proprietaire').query("UPDATE texte SET retire_des_portraits_le = NULL WHERE id = 'T04'");
       }
