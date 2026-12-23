@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import type { EtapeRevelation } from '../../src/contrat.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
-import { dernierDimanche, jourRevele, ligneErratum, repriseDans, titresFigeables } from '../../src/serveur/routes/revelation.ts';
+import { dernierDimanche, jourRevele, ligneErratum, remplaceLaMarque, repriseDans, titresFigeables } from '../../src/serveur/routes/revelation.ts';
 
 const A = (jour: string, h: number, m = 0, s = 0) => new Date(instantParis(jour, h, m).getTime() + s * 1000);
 
@@ -20,13 +20,14 @@ test('le jour qui se révèle : celui qui a fini au dernier 18h (17:59:59 contre
   assert.equal(jourRevele(new Date('2026-10-25T17:00:00Z')), '2026-10-25');
 });
 
-test('les titres d’un dimanche se figent à 18h10 (la fin du retard permis) ; le planificateur prend le dernier dimanche', () => {
-  assert.equal(titresFigeables('2026-10-25', A('2026-10-25', 18, 9, 59)), false);
-  assert.equal(titresFigeables('2026-10-25', A('2026-10-25', 18, 10)), true);
+test('les titres d’un dimanche se figent à 18h11 (la fin du retard permis, et une minute) ; le planificateur prend le dernier dimanche', () => {
+  assert.equal(titresFigeables('2026-10-25', A('2026-10-25', 18, 10, 59)), false);
+  assert.equal(titresFigeables('2026-10-25', A('2026-10-25', 18, 11)), true);
   assert.equal(dernierDimanche(A('2026-10-26', 4, 5)), '2026-10-25');
   assert.equal(dernierDimanche(A('2026-10-31', 17)), '2026-10-25');
   assert.equal(dernierDimanche(A('2026-11-01', 18, 5)), '2026-10-25');
-  assert.equal(dernierDimanche(A('2026-11-01', 18, 10)), '2026-11-01');
+  assert.equal(dernierDimanche(A('2026-11-01', 18, 10)), '2026-10-25');
+  assert.equal(dernierDimanche(A('2026-11-01', 18, 11)), '2026-11-01');
 });
 
 test('la reprise : l’étape vue ; disparue, la suivante ; à la fin ou sans étape vue, depuis le début', () => {
@@ -56,4 +57,19 @@ test('la ligne d’erratum : « Corrigé le … : … » ; rien pour une erreur 
   assert.equal(ligneErratum({ date: '2026-11-01', sorte: 'repondu', texte: 'la mesure touchait les collèges.' }),
     typographier('Corrigé le 1er novembre : la mesure touchait les collèges.'));
   assert.equal(ligneErratum({ date: '2026-11-12', sorte: 'etiquette', texte: 'un pôle' }), null);
+});
+
+test('la marque de la révélation ne recule pas ; « fin » reste ; une étape d’un cercle quitté se place avant les cercles de sa sorte', () => {
+  const A = '00000000-0000-4000-8000-00000000000a';
+  const B = '00000000-0000-4000-8000-00000000000b';
+  const Q = '00000000-0000-4000-8000-00000000000c'; // quitté
+  const miens = [A, B];
+  assert.equal(remplaceLaMarque('vote', `t-${A}-devin`, miens), false, '« Revoir » repart du début');
+  assert.equal(remplaceLaMarque(`b-${B}-pas_de_cote`, `b-${A}-sans_faute`, miens), true);
+  assert.equal(remplaceLaMarque(`t-${A}-fidele`, `t-${B}-devin`, miens), false, 'un cercle d’avant');
+  assert.equal(remplaceLaMarque(`t-${A}-devin`, `t-${A}-devin`, miens), true);
+  assert.equal(remplaceLaMarque('fin', 'phrase', miens), true);
+  assert.equal(remplaceLaMarque('phrase', 'fin', miens), false);
+  assert.equal(remplaceLaMarque(`t-${A}-devin`, `t-${Q}-fidele`, miens), true, 'quitté : avant les titres de tous les cercles');
+  assert.equal(remplaceLaMarque(`b-${B}-sans_faute`, `t-${Q}-fidele`, miens), false, 'mais après les badges');
 });

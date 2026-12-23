@@ -816,8 +816,9 @@ export type EtapeRevelation =
       readonly type: 'phrase_semaine';
       /** Faite par le serveur (règle 18, R2, R12) ; l'étape n'existe pas les dimanches sans phrase. */
       readonly phrase: string;
-      /** Ton curseur sur la tension de la phrase, ton portrait entier (3.3e). */
-      readonly curseur: CurseurAffiche;
+      /** Ton curseur sur la tension de la phrase, ton portrait entier (3.3e). null quand la phrase ne parle d'aucune
+       *  tension : « Cette semaine, ton portrait est encore flou. Chaque réponse le précise. » (règle 18, forme 3). */
+      readonly curseur: CurseurAffiche | null;
     };
 
 /** 2.7a à 2.7f, 3.2, 3.3a à 3.3e : une seule révélation pour tous tes cercles (règle 3), valable du 18h au 18h suivant. */

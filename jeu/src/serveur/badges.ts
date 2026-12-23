@@ -1,0 +1,221 @@
+// Le Pas de Côté et la phrase de la semaine, branchés sur la base (règles 14 et 18 ; CONTRAT.md, 2.9, étapes 4 et 6 ;
+// R2, R11, R12 ; D-052 ; D-066, point 1). Lot 3 du jeu entier (docs/etape-6/plan-jeu-entier-avant-sortie.md, partie A).
+// Le moteur des règles fait les calculs (`pasDeCote`, `phraseDimanche`, `portrait`, src/regles/portrait.ts et
+// phrases.ts) ; ce module lit ce qu'il leur faut, dans la transaction que la route a ouverte au nom du joueur, et écrit
+// ce qui se fige. Le Sans-Faute, lui, se calcule et se fige avec les titres du dimanche (routes/revelation.ts).
+//
+// Lectures tranchées ici (proposées par le constructeur, à faire relire par Game design) :
+// - LE MOMENT D'UNE RÉPONSE. La base ne garde aucune heure de réponse (rien qui forme un journal des habitudes,
+//   D-066 point 4 et migration 0001). Une réponse se date donc par le jour de son texte (`calendrier.jour`). L'entrée
+//   vient avant tout : on y répond avant d'entrer dans un cercle, donc avant tout texte du jour. « Juste avant » une
+//   réponse (Le Pas de Côté, règle 14), c'est l'entrée et les textes des jours d'avant. Un seul écart possible : une
+//   réponse en retard au texte de la veille (de 18h à 18h10, règle 6), donnée après une réponse au texte du jour
+//   ouvert à 18h. Elle compte ici avant lui. Le cas tient en dix minutes, et ne peut que retirer un Pas de Côté.
+// - « TEL QU'IL ÉTAIT ». Un calcul daté d'un jour J ne voit un texte sorti des portraits (règle 20) que si la
+//   correction date de J ou d'avant (`texte.retire_des_portraits_le` ; elle se fait à 10h, jamais de 15h à 19h). Un
+//   calcul refait plus tard rend donc le même résultat : le Pas de Côté d'un soir, la phrase d'un dimanche, les
+//   tensions nettes du dimanche d'avant. C'est la lecture de J10 (regles.md) : « Les points de la manche sur N, l'avis
+//   du cercle sur N et Le Fidèle de la semaine 13 ne changent pas. » La révélation, relue jusqu'au 18h suivant, ne
+//   bouge donc pas non plus.
+// - LE PAS DE CÔTÉ D'UN CERCLE, à la révélation du texte X (le texte du jour d − 1, révélé à la fin du jour d). Il se
+//   calcule pour les membres actuels du cercle qui l'étaient déjà à la fermeture de X et y ont répondu : « un texte se
+//   répond, se devine et se révèle entre les mêmes personnes » (CONTRAT.md, partie 3), comme l'avis du cercle. Il
+//   s'annonce dans chacun des cercles du titulaire (règle 14, « dans chacun de ses cercles »), endormis compris : la
+//   règle ne fait pas d'exception, et la révélation du texte a lieu même dans un cercle endormi. Il s'écrit dans
+//   `titre` (sorte `pas_de_cote`, jour d, le texte X) à la première lecture qui fige, puis se relit tel quel. Rien ne
+//   s'écrit quand personne ne le décroche : le calcul, refait, rend le même vide (« tel qu'il était »).
+// - LA PHRASE DU DIMANCHE D (règle 18). Le portrait « à cet instant (réponse du dimanche comprise) », c'est l'entrée et
+//   les textes des jours jusqu'à D, à 18h10 au plus tard : une réponse au texte du lundi, ouvert à 18h, n'y entre pas,
+//   pour que la révélation reste la même jusqu'au lundi 18h. La semaine : les textes des jours D − 6 à D, ceux du
+//   Fidèle (regles.md, « La semaine »). La lecture du dimanche précédent : la ligne de `portrait_dimanche` si elle
+//   porte le dimanche D − 7 ; sinon le même calcul, refait au dimanche D − 7 (au premier dimanche : l'entrée seule,
+//   « depuis l'arrivée »). À la lecture qui fige, à partir de 18h11, la ligne devient celle du dimanche D (« une seule
+//   lecture, remplacée chaque dimanche », docs/etape-6/donnees.md). Relue le même soir, la phrase se refait avec le
+//   calcul de D − 7, qui rend la même chose.
+// - LE CURSEUR DE LA PHRASE : celui du portrait du dimanche, sur la tension de la phrase. Le portrait encore flou
+//   (règle 18, forme 3) ne parle d'aucune tension : pas de curseur (`curseur: null`, changement du contrat proposé).
+
+import type pg from 'pg';
+import type { CurseurAffiche } from '../contrat.ts';
+import {
+  ORDRE_TENSIONS, classer, pasDeCote, phraseDimanche, portrait, type CodeTension, type Niveau, type Portrait, type RangRaison,
+  type ReponseDatee, type ReponseMoteur, type TexteMoteur,
+} from '../regles/index.ts';
+import { dechiffrerReponse } from './crypto.ts';
+import { ajouterJours, fermetureDuJour, jourDeDateISO } from './horloge.ts';
+import { curseurAffiche } from './routes/entree.ts';
+import { lireTextes, texteMoteur, type TexteGarde } from './textes.ts';
+
+// --- Les réponses datées -------------------------------------------------------------------------------------------
+
+/** Une réponse lue : son texte, son jour (null pour l'entrée), la réponse déchiffrée. */
+type ReponseLue = {
+  readonly joueur: string;
+  readonly texte: TexteGarde;
+  /** Le jour du texte (« AAAA-MM-JJ ») ; null pour un texte d'entrée. */
+  readonly jour: string | null;
+  readonly reponse: ReponseMoteur;
+};
+
+const reponseMoteur = (r: { position: number; raison: number }): ReponseMoteur => ({
+  niveau: r.position as Niveau, raison: r.raison === 0 ? 'aucune' : (r.raison as RangRaison),
+});
+
+/** Les réponses des joueurs donnés, l'entrée et les textes des jours jusqu'à `jusquAu` compris ; seulement sur une
+ *  tension si elle est dite. La base ne rend celles d'un proche qu'une fois leur texte fermé (P-26, migration 0002). */
+async function lireReponsesDatees(c: pg.ClientBase, cle: Buffer, joueurs: readonly string[],
+  o: { readonly jusquAu: string; readonly tension?: CodeTension }): Promise<ReponseLue[]> {
+  if (joueurs.length === 0) return [];
+  const lignes = (await c.query<{ joueur: string; texte: string; chiffre: Buffer; jour: string | null }>(
+    `SELECT r.joueur_id AS joueur, r.texte_id AS texte, r.chiffre, CASE WHEN r.moment = 'jour' THEN k.jour::text END AS jour
+       FROM reponse r JOIN texte t ON t.id = r.texte_id LEFT JOIN calendrier k ON k.texte_id = r.texte_id
+      WHERE r.joueur_id = ANY ($1::uuid[]) AND (r.moment = 'entree' OR k.jour <= $2::date)
+        AND ($3::text IS NULL OR t.tension = $3::text)`,
+    [joueurs, o.jusquAu, o.tension ?? null])).rows;
+  const textes = await lireTextes(c, [...new Set(lignes.map((l) => l.texte))]);
+  return lignes.map((l) => {
+    const t = textes.get(l.texte);
+    const x = dechiffrerReponse(cle, l.joueur, l.texte, l.chiffre);
+    if (t === undefined || x === null) throw new Error('badges : une réponse ne s’ouvre pas');
+    return { joueur: l.joueur, texte: t, jour: l.jour, reponse: reponseMoteur(x) };
+  });
+}
+
+/** Le texte pour le moteur, tel qu'il était au soir du jour `au` : sorti des portraits seulement si sa correction date
+ *  de ce jour ou d'avant (en tête : « tel qu'il était »). */
+function texteAu(t: TexteGarde, au: string): TexteMoteur {
+  const { retireDesPortraits: _r, ...texte } = texteMoteur(t);
+  return t.retireDesPortraitsLe !== null && t.retireDesPortraitsLe <= au ? { ...texte, retireDesPortraits: true } : texte;
+}
+
+/** La réponse pour le moteur, telle qu'elle était au soir du jour `au`. Son instant : 0 pour l'entrée, le jour de son
+ *  texte sinon (en tête : « le moment d'une réponse »). */
+function dateeAu(r: ReponseLue, au: string): ReponseDatee {
+  const jour = r.jour === null ? 0 : jourDeDateISO(r.jour);
+  return { texte: texteAu(r.texte, au), reponse: r.reponse, entree: r.jour === null, jour, instant: jour };
+}
+
+/** Le portrait au soir du jour `au` : l'entrée et les textes des jours jusqu'à `au`, tels qu'ils étaient ce soir-là. */
+const portraitAu = (reponses: readonly ReponseLue[], au: string): Portrait =>
+  portrait(reponses.filter((r) => r.jour === null || r.jour <= au).map((r) => dateeAu(r, au)));
+
+/** Les tensions nettes d'un portrait, en huit bits, dans l'ordre des tensions (`portrait_dimanche.nettes` ; la même
+ *  lecture que « Emporter mes données », emporter.ts). */
+const enBits = (nettes: readonly CodeTension[]): number => nettes.reduce((b, t) => b | (1 << ORDRE_TENSIONS.indexOf(t)), 0);
+const depuisBits = (b: number): CodeTension[] => ORDRE_TENSIONS.filter((_t, i) => ((b >> i) & 1) === 1);
+const nettesDe = (p: Portrait): CodeTension[] => ORDRE_TENSIONS.filter((t) => p[t].net);
+
+// --- Le Pas de Côté ------------------------------------------------------------------------------------------------
+
+/** Le verrou du cercle (`pg_advisory_xact_lock`, sa clé exacte : celle du déclencheur d'entrée, de « Quitter » et du
+ *  figeage des tempéraments, temperaments.ts, garantie 5). Pris avant toute ligne qui désigne un membre du cercle : un
+ *  départ qui le tient attend la fin de l'écriture, ou l'écriture attend le départ, puis relit. Il se reprend sans
+ *  attendre dans la même transaction. */
+export async function verrouillerLeCercle(c: pg.ClientBase, cercle: string): Promise<void> {
+  await c.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [cercle]);
+}
+
+/** Un membre, tel que la révélation le lit. */
+export type MembreDuBadge = { readonly membre: string; readonly joueur: string; readonly arrive: Date };
+
+/**
+ * Les Pas de Côté d'un cercle à la révélation du texte X (règle 14 ; en tête) : les membres qui le décrochent, dans
+ * l'ordre des membres donnés. Figés : ceux déjà écrits pour ce texte ; sinon calculés, et écrits si `figer`. Deux
+ * lectures en même temps n'écrivent qu'une fois : la seconde attend la première (le verrou du cercle, `verrouillerLeCercle`,
+ * le même que celui d'une entrée, d'un départ et du figeage des tempéraments), puis relit ce qu'elle a écrit. Un membre
+ * parti pendant l'attente n'est pas écrit. Sans `figer`, `besoin` est appelé quand il y aurait à écrire : la révélation
+ * prend alors ses verrous dans l'ordre, puis refait le calcul (routes/revelation.ts, « L'ordre des verrous »).
+ *
+ * `reponsesAuTexte` : les réponses à X, par joueur, déjà lues par la révélation (celles des membres absents manquent).
+ */
+export async function pasDeCoteDuCercle(c: pg.ClientBase, cle: Buffer, o: {
+  readonly cercle: string;
+  readonly membres: readonly MembreDuBadge[];
+  readonly texte: TexteGarde;
+  /** Le jour de X (« AAAA-MM-JJ »). */
+  readonly jourTexte: string;
+  /** Le jour de la révélation : X se révèle à sa fin (18h). */
+  readonly jourRevele: string;
+  readonly reponsesAuTexte: ReadonlyMap<string, ReponseMoteur>;
+  readonly figer: boolean;
+  readonly besoin?: () => void;
+}): Promise<string[]> {
+  const lireFiges = async (): Promise<Set<string>> => new Set((await c.query<{ membre: string }>(
+    `SELECT membre_id AS membre FROM titre
+      WHERE cercle_id = $1 AND sorte = 'pas_de_cote' AND jour = $2 AND texte_id = $3 AND membre_id IS NOT NULL`,
+    [o.cercle, o.jourRevele, o.texte.id])).rows.map((l) => l.membre));
+  const dansLOrdre = (s: ReadonlySet<string>): string[] => o.membres.filter((m) => s.has(m.membre)).map((m) => m.membre);
+  const figes = await lireFiges();
+  if (figes.size > 0) return dansLOrdre(figes);
+
+  const calcules = await calculerLesPasDeCote(c, cle, o);
+  if (calcules.length === 0) return calcules;
+  if (!o.figer) {
+    o.besoin?.();
+    return calcules;
+  }
+  await verrouillerLeCercle(c, o.cercle);
+  const relus = await lireFiges();
+  if (relus.size > 0) return dansLOrdre(relus);
+  const restes = new Set((await c.query<{ id: string }>('SELECT id FROM membre WHERE id = ANY ($1::uuid[])', [calcules])).rows.map((l) => l.id));
+  for (const membre of calcules.filter((m) => restes.has(m))) {
+    await c.query(
+      `INSERT INTO titre (id, cercle_id, sorte, jour, membre_id, texte_id) VALUES (gen_random_uuid(), $1, 'pas_de_cote', $2, $3, $4)`,
+      [o.cercle, o.jourRevele, membre, o.texte.id]);
+  }
+  return calcules.filter((m) => restes.has(m));
+}
+
+async function calculerLesPasDeCote(c: pg.ClientBase, cle: Buffer, o: Parameters<typeof pasDeCoteDuCercle>[2]): Promise<string[]> {
+  const fermeture = fermetureDuJour(o.jourTexte).getTime();
+  const X = texteAu(o.texte, o.jourRevele);
+  if (X.retireDesPortraits === true) return [];
+  // Seule une réponse qui fait nettement passer une valeur avant l'autre peut en être un (w = 1) : les autres membres ne
+  // sont pas lus plus loin.
+  const candidats = o.membres.filter((m) => {
+    const r = o.reponsesAuTexte.get(m.joueur);
+    return m.arrive.getTime() < fermeture && r !== undefined && classer(X, r).classe === 'arbitrage';
+  });
+  if (candidats.length === 0) return [];
+  const reponses = await lireReponsesDatees(c, cle, candidats.map((m) => m.joueur), { jusquAu: o.jourTexte, tension: o.texte.tension });
+  return candidats.filter((m) => {
+    const siennes = reponses.filter((r) => r.joueur === m.joueur).map((r) => dateeAu(r, o.jourRevele));
+    const surX = siennes.find((r) => r.texte.id === o.texte.id && !r.entree);
+    return surX !== undefined && pasDeCote(siennes, surX);
+  }).map((m) => m.membre);
+}
+
+// --- La phrase de la semaine ------------------------------------------------------------------------------------
+
+export type PhraseDuDimanche = {
+  /** null : pas de phrase ce dimanche (règle 18, forme 4) ; l'étape n'existe pas. */
+  readonly phrase: string | null;
+  /** Le curseur du portrait du dimanche sur la tension de la phrase ; null si elle n'en a pas (portrait encore flou). */
+  readonly curseur: CurseurAffiche | null;
+};
+
+/**
+ * La phrase du dimanche `dimanche` pour ce joueur (règle 18 ; en tête), et, si `figer`, sa lecture gardée : la ligne de
+ * `portrait_dimanche` passe à ce dimanche, une fois (relue, elle ne change plus).
+ */
+export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: string, dimanche: string, figer: boolean): Promise<PhraseDuDimanche> {
+  const reponses = await lireReponsesDatees(c, cle, [joueur], { jusquAu: dimanche });
+  const p = portraitAu(reponses, dimanche);
+  const precedent = ajouterJours(dimanche, -7);
+  const ligne = (await c.query<{ jour: string; nettes: number }>(
+    'SELECT jour::text AS jour, nettes FROM portrait_dimanche WHERE joueur_id = $1', [joueur])).rows[0];
+  const nettesAuparavant = ligne?.jour === precedent ? depuisBits(ligne.nettes) : nettesDe(portraitAu(reponses, precedent));
+  const debut = ajouterJours(dimanche, -6);
+  const r = phraseDimanche({
+    portrait: p,
+    nettesAuparavant,
+    reponsesSemaine: reponses.filter((x) => x.jour !== null && x.jour >= debut && x.jour <= dimanche).map((x) => dateeAu(x, dimanche)),
+  });
+  if (figer) {
+    await c.query(
+      `INSERT INTO portrait_dimanche (joueur_id, jour, nettes) VALUES ($1, $2, $3)
+       ON CONFLICT (joueur_id) DO UPDATE SET jour = EXCLUDED.jour, nettes = EXCLUDED.nettes WHERE portrait_dimanche.jour < EXCLUDED.jour`,
+      [joueur, dimanche, enBits(r.nettes)]);
+  }
+  return { phrase: r.phrase, curseur: r.tension === null ? null : curseurAffiche(r.tension, p[r.tension]) };
+}

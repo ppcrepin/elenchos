@@ -201,9 +201,10 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   const envoyeurWeb = config.voieWeb && config.vapid && config.enLigne
     ? creerEnvoyeurWeb({ vapid: config.vapid, adressePublique: config.adressePublique, horloge })
     : null;
-  // Les titres du dimanche figés avant le lundi 18h, même si personne n'ouvre le jeu (travail 2-7).
+  // Les titres du dimanche figés avant le lundi 18h, même si personne n'ouvre le jeu (travail 2-7), avec la clé des
+  // réponses (les tempéraments, lot 1) ; et Le Pas de Côté de la veille (lot 3).
   const titresEnAttente = (maintenant: Date) => figerLesTitresEnAttente({
-    pools: { jeu: pools.jeu, menage: pools.menage }, hasard: tirageDuServeur(config.secretSession), journal, maintenant,
+    pools: { jeu: pools.jeu, menage: pools.menage }, hasard: tirageDuServeur(config.secretSession), journal, maintenant, cle: cleReponses,
   });
   // Ce qui attend chaque joueur à 18h, lu dans ce que les gestes ont noté (travail 2-8 ; attente.ts).
   let tirage: ReturnType<typeof tirageDuServeur> | null = null;
