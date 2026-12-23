@@ -1,0 +1,108 @@
+# Elenchos : la passe WebKit de l'application (jeu/tests/navigateur/passe-webkit.ts), sur un Mac de GitHub. WebKit est
+# le moteur du navigateur de l'iPhone ; Playwright ne le fait tourner que sur macOS, et personne dans l'équipe n'a de Mac
+# (DECISIONS-TECHNIQUES.md 1.11).
+#
+# Ce qu'elle rejoue dans WebKit : les mêmes tests que dans Chromium, sans les changer.
+# - pages.test.ts : les deux tailles d'iPhone, les trois palettes, les écrans du socle et le cadre du jeu, avec un
+#   répondeur à la place du serveur.
+# - coupure.test.ts (sauf son test de la porte web, qui reste dans Chromium) : le vrai serveur du jeu, sans base (la
+#   ligne de la coupure est une fausse base en mémoire).
+#   - L'application face à un jeu coupé : ouverte jeu coupé, l'écran entier « Elenchos ne répond pas pour l'instant »,
+#     puis le jeu rouvert, « Réessayer » mène à l'accueil ; coupé pendant la partie, le bandeau.
+#   - La page /coupure : le jeton quitte l'adresse et reste pour l'onglet ; couper, recharger ; un lien refusé efface le
+#     jeton ; un lien touché de nouveau pendant une demande ; un serveur muet donne « Ce lien ne marche pas » au bout de
+#     15 secondes.
+# Le nombre de tests attendu de chaque fichier est dans la liste `FICHIERS`, en tête de la passe, à tenir à jour : un
+# autre nombre est un échec, comme un compte rendu de l'outil de test coupé avant la fin.
+# Aucune base PostgreSQL, aucune donnée de joueur, aucun secret.
+#
+# Ce qu'elle prouve : les vérifications faites dans Chromium passent aussi dans le WebKit de Playwright 1.63.0, construit
+# pour macOS 26. Pour les écrans de l'application : ce qu'ils montrent, rien qui déborde, le geste principal visible
+# sans défiler, des zones de toucher de 44 px. Pour la page /coupure : son script, geste par geste.
+# Ce qu'elle ne prouve pas :
+# - un vrai iPhone. WebKit sur macOS n'est pas Safari sur iOS, ni le navigateur intégré de l'application : autre
+#   système, autres polices, ni vrai toucher, ni clavier d'iOS, ni onglet mis en veille par iOS. Le natif de Capacitor
+#   y est joué par un faux pont ;
+# - la page /coupure à la taille d'un iPhone : ses tests l'ouvrent dans une fenêtre d'ordinateur (1280 × 720) ;
+# - la porte web (Chrome, sans application) : sa partie de coupure.test.ts ne tourne que dans Chromium ;
+# - le vrai serveur chez Scalingo et la vraie base.
+#
+# Règles de la maison, comme les autres workflows : lancement manuel seulement ; droits en lecture seule ; aucun secret ;
+# rien de téléversé. Les lignes écrites par la passe ne disent que « juste », « réussi », « échoué », et, pour chaque test
+# en échec, son nom, le fichier et la ligne où il a échoué, et le type d'échec (assertion, délai…), jamais le message
+# d'une erreur ; les sorties de l'installation et des tests sont tues. GitHub montre en plus, de lui-même, chaque script
+# et ses variables (dont le chemin du dossier temporaire), et les actions leurs propres lignes.
+# Délais : 5 minutes par fichier de tests, 25 pour l'étape de la passe, 30 en tout.
+# Machine : macos-26 (arm64). Option « machine » : macos-26-intel (x64, même macOS 26), pour le soir où GitHub ne trouve
+# aucun Mac arm64 (voir app-testflight.yml) ; machines standard, gratuites pour un dépôt public. Playwright 1.63.0 donne un
+# WebKit pour chacune (webkit-mac-26-arm64, webkit-mac-26) : la passe vérifie qu'il prend celui de la machine, avant de le
+# télécharger (leçon de l'essai : Playwright 1.56.1 posait sur macOS 26 le WebKit de macOS 15, hors de sa cible). Aucun
+# des deux n'a encore été téléchargé par l'équipe : le premier passage sur chaque machine le dira.
+# Actions figées par leur empreinte de commit, comme test-18h.yml : actions/checkout v7.0.1, actions/setup-node v7.0.0.
+name: App - passe WebKit
+on:
+  workflow_dispatch:
+    inputs:
+      machine:
+        description: "Le Mac de GitHub : macos-26 (arm64, d'habitude) ; macos-26-intel si aucun arm64 n'est libre (même macOS 26)"
+        type: choice
+        options:
+          - macos-26
+          - macos-26-intel
+        default: macos-26
+permissions:
+  contents: read
+concurrency:
+  group: app-passe-webkit
+  cancel-in-progress: false
+jobs:
+  webkit:
+    runs-on: ${{ inputs.machine }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: jeu
+    env:
+      MACHINE: ${{ inputs.machine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.24.0
+          package-manager-cache: false
+      - name: Machine
+        run: |
+          version=$(sw_vers -productVersion)
+          architecture=$(uname -m)
+          if [ "$MACHINE" = macos-26-intel ]; then attendue=x86_64; else attendue=arm64; fi
+          if [ "${version%%.*}" = 26 ] && [ "$architecture" = "$attendue" ]; then
+            echo "juste : macOS $version, $architecture, image ${ImageVersion:-inconnue} ($MACHINE)"
+          else
+            echo "échoué : macOS $version, $architecture, pour $MACHINE"
+            exit 1
+          fi
+      - name: Bibliothèques
+        run: |
+          npm ci --no-audit --no-fund > /dev/null 2>&1 || { echo "échoué : npm ci"; exit 1; }
+      - name: WebKit de Playwright
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/navigateurs
+        run: |
+          if [ "$MACHINE" = macos-26-intel ]; then attendu=webkit-mac-26; else attendu=webkit-mac-26-arm64; fi
+          construit=$(node node_modules/playwright-core/cli.js install --dry-run webkit 2> /dev/null \
+            | sed -n 's|^ *Download url: *.*/\(webkit-[a-z0-9.-]*\)\.zip$|\1|p' | head -n 1)
+          if [ "$construit" = "$attendu" ]; then
+            echo "juste : le WebKit de Playwright est construit pour cette machine ($construit)"
+          else
+            echo "échoué : le WebKit de Playwright est ${construit:-inconnu}, et non $attendu"
+            exit 1
+          fi
+          node node_modules/playwright-core/cli.js install webkit > /dev/null 2>&1 || { echo "échoué : installation de WebKit"; exit 1; }
+      - name: Passe WebKit
+        timeout-minutes: 25
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/navigateurs
+        run: |
+          node tests/navigateur/passe-webkit.ts 2> /dev/null

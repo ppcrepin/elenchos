@@ -53,7 +53,9 @@ const VERIFIER_ECRAN = readFileSync(join(import.meta.dirname, 'verifier-ecran.js
 export const TAILLES = {
   /** iPhone 15 : 393 × 852 points, écran 3×. */
   iphone15: devices['iPhone 15'],
-  /** iPhone SE (2e et 3e générations) : 375 × 667 points, écran 2×. Le plus petit iPhone qu'iOS 15 fait tourner. */
+  /** iPhone SE de première génération, celui du profil « iPhone SE » de Playwright : 320 × 568 points, écran 2×. Le
+   *  plus petit iPhone qu'iOS 15, la version minimale de l'application, fait tourner (l'iPhone SE de 2e et 3e
+   *  générations fait 375 × 667 : profil « iPhone SE (3rd gen) »). */
   iphoneSE: devices['iPhone SE'],
   /** La porte web : Pixel 7, 412 × 915, Chrome pour Android. */
   pixel7: devices['Pixel 7'],

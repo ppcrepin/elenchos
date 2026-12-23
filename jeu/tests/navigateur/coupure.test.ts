@@ -16,6 +16,7 @@
 //   sans dépasser un geste plus récent, et la relecture donne le focus à la phrase de l'état ; rendue par le cache du
 //   navigateur, la page relit l'état (Chromium seulement).
 // Rejoué dans WebKit, sur macOS, par passe-webkit.ts (les tests de l'application et ceux de la page /coupure).
+// Un test ajouté ou retiré : mettre à jour `FICHIERS` dans `passe-webkit.ts`.
 
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
