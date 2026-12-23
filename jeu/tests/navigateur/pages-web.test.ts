@@ -128,7 +128,9 @@ describe('les pages web dans Chromium (2-10)', () => {
     const o = await ouvrir(`/invitation#lien=${JETON}`, appareil, false, points);
     try {
       assert.deepEqual(await verifierEcran(o.page), []);
-      await o.page.waitForFunction('document.readyState === "complete"');
+      // `readyState` à « complete » : l'événement `load` est passé. Pas `waitForFunction` sur une chaîne : la page interdit
+      // `eval` (`script-src 'self'`), que Playwright demande à chaque essai d'une chaîne (intégration 1).
+      await o.page.waitForLoadState('load');
       for (let i = 0; i < 50 && o.compteurs.length === 0; i++) await o.page.waitForTimeout(20);
       assert.equal(await o.page.locator('#sur-iphone').isVisible(), true);
       assert.equal(await o.page.locator('#ailleurs').isVisible(), false);

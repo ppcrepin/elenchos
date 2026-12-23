@@ -164,6 +164,9 @@ if (NAVIGATEUR_PAR_DEFAUT === 'chromium') {
 
 // --- La page /coupure dans un navigateur (revue de code de la coupure, constats 4 et 6) -------------------------------
 // Rejouée dans WebKit par passe-webkit.ts, comme le reste de ce fichier : c'est Safari que le porteur ouvrira.
+// Jamais de `waitForFunction` sur une chaîne : Playwright la relit par `eval` à chaque essai, et la page l'interdit
+// (`script-src 'self'`) ; le test échouait dès que la condition n'était pas vraie au premier essai (intégration 1). Un
+// sélecteur (`locator(…).waitFor()`) n'en a pas besoin ; une fonction n'est relue qu'au premier essai, qui passe.
 
 describe('la page /coupure, dans le navigateur', () => {
   let navigateur: Browser | null = null;
@@ -273,7 +276,7 @@ describe('la page /coupure, dans le navigateur', () => {
         return route.continue();
       });
       await o.page.goto(`${m.adresse}/coupure#${faux}`);
-      await o.page.waitForFunction("document.getElementById('couper').disabled");
+      await o.page.locator('#couper[disabled]').waitFor({ state: 'attached' });
       assert.equal(await range(o.page), faux);
       // Le bon lien, touché pendant ce temps : l'état revient.
       await toucherDeNouveau(o.page, m.jeton);
@@ -336,7 +339,7 @@ describe('la page /coupure, dans le navigateur', () => {
         const attendu = suite === 'aboutit' ? 'coupe' : 'ouvert';
         const limite = Date.now() + 5_000;
         while (o.actions.length < 4 && Date.now() < limite) await new Promise((r) => setTimeout(r, 20));
-        await o.page.waitForFunction("!document.getElementById('couper').disabled && !document.getElementById('rouvrir').disabled");
+        await o.page.locator('body:has(#couper:not([disabled])):has(#rouvrir:not([disabled]))').waitFor({ state: 'attached' });
         assert.equal(await visible(o.page, attendu), true, suite);
         // La relecture, à la place du geste : la phrase de l'état prend le focus (sixième revue, constat 3).
         assert.equal(await focus(o.page), suite === 'aboutit' ? 'depuis' : 'phrase-ouvert', suite);
@@ -381,7 +384,7 @@ describe('la page /coupure, dans le navigateur', () => {
       await toucherDeNouveau(o.page, m.jeton);
       await attendre(2);
       await demandes[1]!.continue();
-      await o.page.waitForFunction("!document.getElementById('couper').disabled");
+      await o.page.locator('#couper:not([disabled])').waitFor({ state: 'attached' });
       // 3. « Couper », une seconde fois.
       await o.page.getByRole('button', { name: mot(MOTS_COUPURE.couper) }).click();
       await attendre(3);
@@ -397,7 +400,7 @@ describe('la page /coupure, dans le navigateur', () => {
       await attendre(4);
       // 6. Cette relecture échoue : l'écran garde la réponse du serveur, et rend les boutons.
       await demandes[3]!.abort('failed');
-      await o.page.waitForFunction("!document.getElementById('rouvrir').disabled");
+      await o.page.locator('#rouvrir:not([disabled])').waitFor({ state: 'attached' });
       await new Promise((r) => setTimeout(r, 200));
       assert.equal(await visible(o.page, 'coupe'), true, 'le jeu est coupé, et la page le dit');
       const vus = await o.page.evaluate('window.vus') as string[];
@@ -426,14 +429,14 @@ describe('la page /coupure, dans le navigateur', () => {
       await geste.arrivee();
       await toucherDeNouveau(o.page, m.jeton);
       await o.page.locator('#coupe').waitFor();
-      await o.page.waitForFunction("!document.getElementById('rouvrir').disabled");
+      await o.page.locator('#rouvrir:not([disabled])').waitFor({ state: 'attached' });
       // La question, rouverte : elle a le focus.
       await o.page.getByRole('button', { name: mot(MOTS_COUPURE.rouvrir) }).click();
       assert.equal(await focus(o.page), 'question');
       // « Oui » aboutit : sa réponse ne compte pas ; la relecture montre le jeu ouvert, et sa phrase prend le focus.
       await geste.lacher();
       await o.page.locator('#ouvert').waitFor();
-      await o.page.waitForFunction("!document.getElementById('couper').disabled");
+      await o.page.locator('#couper:not([disabled])').waitFor({ state: 'attached' });
       assert.equal(m.coupure.estCoupe(), false);
       assert.equal(await focus(o.page), 'phrase-ouvert', 'le focus ne se perd pas avec la question');
       assert.deepEqual(o.actions, ['lire', 'rouvrir', 'lire', 'lire']);
@@ -476,7 +479,7 @@ describe('la page /coupure, dans le navigateur', () => {
         await page.goto('data:text/html,<p>ailleurs</p>');
         // Une page rendue par le cache ne refait pas « load » : on attend seulement le retour.
         await page.goBack({ waitUntil: 'commit' });
-        await page.waitForFunction('window.retours !== undefined', undefined, { timeout: 5_000 }).catch(() => undefined);
+        await page.waitForFunction(() => (globalThis as { retours?: unknown }).retours !== undefined, undefined, { timeout: 5_000 }).catch(() => undefined);
         assert.equal(await page.evaluate('window.marque'), 'gardée', 'la page a été rendue par le cache, pas rechargée');
         assert.deepEqual(await page.evaluate('window.retours'), [true]);
         await page.locator('#ouvert').waitFor({ timeout: 5_000 });
@@ -499,7 +502,7 @@ describe('la page /coupure, dans le navigateur', () => {
       // L'échange de la coupure ne répond jamais.
       await o.page.route('**/coupure', (route) => (route.request().method() === 'POST' ? undefined : route.continue()));
       await o.page.goto(`${m.adresse}/coupure#${m.jeton}`);
-      await o.page.waitForFunction("document.getElementById('couper').disabled");
+      await o.page.locator('#couper[disabled]').waitFor({ state: 'attached' });
       await o.page.clock.runFor(14_000);
       for (const id of ['ouvert', 'coupe', 'refuse']) assert.equal(await visible(o.page, id), false, id);
       assert.equal(await texte(o.page, 'attente'), mot(MOTS_COUPURE.attente));
