@@ -1,6 +1,7 @@
 // @ts-check
-// Les écrans des cercles, de l'invitation, de l'annonce et du miroir : 5.1, 5.6, 4.2 (version de l'étape 2), 1.14,
-// 1.15, 5.13, 1.10, 1.11 (CONTRAT.md, 2.6 et 2.7). Travail 2-4 : seul auteur de ce fichier pendant l'étape 2.
+// Les écrans des cercles, de l'invitation, de l'annonce et du miroir : 5.1, 5.6, 4.2, 1.14, 1.15, 5.13, 1.10, 1.11
+// (CONTRAT.md, 2.6 et 2.7) ; l'écran d'un proche (4.3) et les titres passés (5.5). Travail 2-4 : seul auteur de ce
+// fichier pendant l'étape 2 ; puis le lot 5 du jeu entier (23 décembre 2026).
 // Les mots : textes/cercles.js ; ceux de la révélation et du bilan du miroir sont ceux du défi (textes/entree.js,
 // « 1.5 à 1.7 en miroir » : une seule source pour la même phrase).
 //
@@ -15,15 +16,25 @@
 //   dit aussi, une fois, « Ton cercle {nom} est créé. » au créateur que « Plus tard » ou « Retour » ramène d'Inviter
 //   (23 décembre 2026 ; onboarding.md, étape 6 ; docs/etape-6/rapports/premier-jour-ux.md, partie 2). Sur 1.13, En
 //   attendant pose la même phrase que le second, suivie de la raison d'inviter (ecrans/repondre.js, même jour).
-// Ce qui attend l'étape 3 : l'écran d'un proche (toucher un autre visage), les titres passés (5.5), les barres « Où
-// chacun se place » (dessinées si le serveur en envoie), et la fiche d'un texte depuis la surprise de la semaine (2-7).
+// Le cercle vu (lot 5 du jeu entier, D-110 ; CONTRAT.md, 2.6 et 2.10), par-dessus l'onglet, comme Inviter
+// (`memoire.sous`), sans rien changer à app.js :
+// - toucher le visage d'un proche ouvre son écran (4.3, `POST /api/proche`) ; toucher le sien ouvre Moi (E3) ;
+// - « Titres des semaines passées › » (5.5, `POST /api/cercle/titres`), si le serveur dit qu'il y en a ;
+// - « Où chacun se place › » : les huit barres de 4.2 (`Cercle.barres`), sur leur page.
+// Aucune page ne défile (D-112) : une liste qui ne tient pas se montre par pages qu'on tourne (`tenirDansLEcran`, `tourner`
+// ; mots-jeu-entier.md, 9.1), et l'écran d'un proche est fait de deux pages, le portrait puis ses surprises. Le Cercle ne
+// montre plus de barres sur son écran principal (tranché par délégation à la revue du lot 5 : mots-jeu-entier.md 15.3,
+// qui l'emporte sur 9.3). Les quelques styles qui manquent sont posés ici, au plus petit, en attendant l'audit du
+// défilement (composants.js et style.css n'y sont pas touchés). Ce qui reste hors de ce lot : la fiche d'un texte depuis
+// la surprise de la semaine (4.2 ne la dessine pas comme un lien).
 
 import {
-  avis, band, banner, boite, btn1, ecran, feuille, h, label, lien, nomPosition, p, positions, raisonCitee, retour, small, t,
-  titre, visage, visages,
+  avis, band, banner, boite, btn1, curseur, ecran, feuille, h, lien, nomPosition, p, positions, raisonCitee, retour,
+  small, t, titre, visage, visages,
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
+import { ouvrirFiche } from './revelation.js';
 import { provisoire } from './socle.js';
 
 /** @typedef {import('./type.js').Ecran} Ecran */
@@ -41,11 +52,24 @@ import { provisoire } from './socle.js';
 /** @typedef {import('../../src/contrat.ts').MiroirRevele} MiroirRevele */
 /** @typedef {import('../../src/contrat.ts').Position} Position */
 /** @typedef {import('../../src/contrat.ts').Visage} Visage */
+/** @typedef {import('../../src/contrat.ts').Proche} Proche */
+/** @typedef {import('../../src/contrat.ts').TitresPasses} TitresPasses */
+/** @typedef {import('../../src/contrat.ts').CurseurAffiche} CurseurAffiche */
+/** @typedef {import('../../src/contrat.ts').SurpriseProche} SurpriseProche */
 
 const { commun: C, cercles: M, entree: E } = TEXTES;
 
 /** Un cercle « Inviter » ouvert, et d'où il a été ouvert (on y revient). */
 /** @typedef {{ cercle: string | null, depuis: Onglet, ecran: EcranInviter | null, lien: string | null, envoye: boolean, avis: string | null }} SousInviter */
+/** Une page d'une liste : la première ligne montrée, et celle d'après la dernière. @typedef {{ debut: number, fin: number }} Tranche */
+/** Une liste par pages (D-112) : `debut`, le rang de la première ligne montrée ; `parPage`, combien en tiennent, appris
+ *  à l'écran (`tenirDansLEcran`) ; `avant`, la tranche entière de chaque page déjà passée, pour y revenir exactement.
+ *  @typedef {{ debut: number, parPage: number, avant: Tranche[] }} Pages */
+/** L'écran d'un proche (4.3) : son visage et ses distinctions, pris dans Le Cercle pour s'afficher tout de suite, puis
+ *  `POST /api/proche`. `page` : le portrait, ou ses surprises. @typedef {{ sorte: 'proche', cercle: string, visage: Visage,
+ *  distinctions: readonly Distinction[], page: 'portrait' | 'surprises', donnees: Proche | null, avis: string | null } & Pages} SousProche */
+/** Les titres passés (5.5). @typedef {{ sorte: 'titres', cercle: string, donnees: TitresPasses | null, avis: string | null } & Pages} SousTitres */
+/** Les huit barres « Où chacun se place » (4.2), lues dans `memoire.cercle`. @typedef {{ sorte: 'barres' } & Pages} SousBarres */
 
 const memoire = {
   /** Le cercle que montre l'onglet Le Cercle (son numéro), choisi dans « Tes cercles » ; le premier sinon. @type {string | null} */
@@ -58,9 +82,14 @@ const memoire = {
   pasEncoreServi: false,
   /** La feuille « Tes cercles » (5.6) est ouverte. */
   feuille: false,
-  /** Un écran ouvert par-dessus l'onglet : Inviter (1.14), ou Nommer un nouveau cercle depuis 5.6 (5.1).
-   *  @type {null | ({ sorte: 'inviter' } & SousInviter) | { sorte: 'nommer' }} */
+  /** Un écran ouvert par-dessus l'onglet : Inviter (1.14), Nommer un nouveau cercle depuis 5.6 (5.1), l'écran d'un
+   *  proche (4.3), les titres passés (5.5), les barres (4.2).
+   *  @type {null | ({ sorte: 'inviter' } & SousInviter) | { sorte: 'nommer' } | SousProche | SousTitres | SousBarres} */
   sous: null,
+  /** Où va la main de VoiceOver au prochain dessin : le titre de l'écran (un écran du cercle vu ouvert ou quitté), ou la
+   *  première ligne de la page (une page tournée). app.js ne le fait pas ici, l'onglet restant le même.
+   *  @type {null | 'titre' | 'ligne'} */
+  focus: null,
   /** 5.1 : le nom en train d'être tapé, et l'avis sous le champ. */
   nommer: { nom: '', avis: /** @type {string | null} */ (null) },
   /** 1.11 : où en est le miroir. `etat` : « a_charger » avant la première lecture, « rien » s'il n'y a rien à deviner. */
@@ -334,6 +363,9 @@ export async function chargerCercle(_vue, g) {
   const s = memoire.sous;
   if (s?.sorte === 'inviter') { await chargerInviter(g, s); return; }
   if (s?.sorte === 'nommer') return;
+  if (s?.sorte === 'proche') { await chargerProche(g, s); return; }
+  if (s?.sorte === 'titres') { await chargerTitres(g, s); return; }
+  // Les barres se lisent dans Le Cercle : il se relit comme l'onglet.
   const pour = generation;
   const l = await g.appeler('GET /api/cercles', null);
   if (!l.joint || pour !== generation) return;
@@ -402,22 +434,549 @@ function placeLibre() {
   return h('div', { classe: 'face', 'aria-hidden': 'true' }, rond);
 }
 
-/** Une barre « Où chacun se place » (4.2), si le serveur en donne (étape 3). @param {Cercle} c @param {Cercle['barres'][number]} b */
+/** L'écart le plus petit entre deux initiales sur une même ligne d'une barre, en millièmes de la piste la plus étroite
+ *  (288 px : l'iPhone SE de première génération, moins les gouttières) : la largeur d'une initiale (24 px, 28 avec deux
+ *  lettres ; style.css, `.ini`), plus 2 px d'air. Sur une piste plus large, l'air grandit un peu.
+ *  @param {string} a @param {string} b */
+function ecartMin(a, b) {
+  /** @param {string} r */
+  const large = (r) => (Array.from(r).length > 1 ? 28 : 24);
+  return (((large(a) + large(b)) / 2 + 2) / 288) * 1000;
+}
+/** La hauteur d'une ligne d'initiales, en pixels : une initiale (24 px) et 2 px d'air. */
+const PAS_DE_LIGNE = 26;
+
+/** L'ordre de la barre : du plus petit centre au plus grand, puis l'ordre du serveur. Les rangs, dans `nets`.
+ *  @param {readonly { centre: number }[]} nets */
+function ordreDeLaBarre(nets) {
+  return nets.map((_, i) => i).sort((i, j) => (nets[i]?.centre ?? 0) - (nets[j]?.centre ?? 0) || i - j);
+}
+
+/**
+ * Les lignes des initiales d'une barre : des curseurs nets proches se recouvriraient, illisibles (un curseur net penche
+ * franchement, règle 14 : ils se serrent près des bouts). Chacun garde sa place exacte sur l'axe (CONTRAT.md 1.1 : la
+ * place se lit dans les millièmes) ; celui qui en recouvrirait un autre monte d'une ligne, puis descend, en alternant
+ * (ligne 0 sur le trait, 1 au-dessus, 2 au-dessous…). Chacun prend la première ligne libre, dans l'ordre de la barre.
+ * Arithmétique d'affichage, à faire relire par la Direction artistique.
+ * @param {readonly { centre: number, rond: string }[]} nets @returns {number[]} la ligne de chacun, dans l'ordre reçu
+ */
+function lignesDesInitiales(nets) {
+  /** Le dernier posé de chaque ligne. @type {number[]} */
+  const dernier = [];
+  const ligne = nets.map(() => 0);
+  for (const i of ordreDeLaBarre(nets)) {
+    const n = /** @type {{ centre: number, rond: string }} */ (nets[i]);
+    let k = 0;
+    for (; k < dernier.length; k += 1) {
+      const autre = /** @type {{ centre: number, rond: string }} */ (nets[/** @type {number} */ (dernier[k])]);
+      if (n.centre - autre.centre >= ecartMin(n.rond, autre.rond)) break;
+    }
+    dernier[k] = i;
+    ligne[i] = k;
+  }
+  return ligne;
+}
+
+/** Le décalage d'une ligne d'initiales par rapport au trait, en pixels : 0, puis −26 (au-dessus), +26, −52… @param {number} k */
+const decalage = (k) => (k === 0 ? 0 : (k % 2 === 1 ? -1 : 1) * Math.ceil(k / 2) * PAS_DE_LIGNE);
+
+/** « Hugo », « Paul et Hugo », « Inès, Paul et Hugo » : le « et » de la lecture de l'avis du cercle
+ *  (`revelation.avis.lu.et`), comme `enUneListe` d'ecrans/revelation.js. Les pseudos ne sont jamais retouchés.
+ *  @param {readonly string[]} noms */
+function enUneListe(noms) {
+  if (noms.length <= 1) return noms[0] ?? '';
+  return remplir(TEXTES.revelation.avis.lu.et, { premieres: noms.slice(0, -1).join(', '), derniere: noms[noms.length - 1] ?? '' });
+}
+
+/**
+ * Ce que VoiceOver lit d'une barre (`cercle.netsLus` ; mots-jeu-entier.md, 15.2, point 1) : les nets dans l'ordre de la
+ * barre, en trois groupes au plus, vers le premier pôle, entre les deux (le milieu exact, comme `etatLu`), vers le
+ * second ; un côté sans personne n'est pas lu ; les groupes séparés par « ; », avec l'espace fine de la typographie.
+ * @param {readonly { centre: number, pseudo: string }[]} nets @param {string} pole0 @param {string} pole1
+ */
+function barreLue(nets, pole0, pole1) {
+  const K = M.cercle;
+  const ranges = ordreDeLaBarre(nets).map((i) => /** @type {{ centre: number, pseudo: string }} */ (nets[i]));
+  /** Les pseudos d'un côté, dans l'ordre de la barre. @param {(centre: number) => boolean} ici */
+  const noms = (ici) => ranges.filter((n) => ici(n.centre)).map((n) => n.pseudo);
+  const vers0 = noms((x) => x < 500);
+  const entre = noms((x) => x === 500);
+  const vers1 = noms((x) => x > 500);
+  const groupes = [
+    vers0.length > 0 ? remplir(K.netsVers, { noms: enUneListe(vers0), pole: pole0 }) : null,
+    entre.length > 0 ? remplir(K.netsEntre, { noms: enUneListe(entre) }) : null,
+    vers1.length > 0 ? remplir(K.netsVers, { noms: enUneListe(vers1), pole: pole1 }) : null,
+  ].filter((x) => x !== null);
+  return remplir(K.netsLus, { pole0, pole1, groupes: groupes.join('\u202f; ') });
+}
+
+/** Une barre « Où chacun se place » (4.2) : les initiales des curseurs nets à leur centre, puis « Encore flou : … »
+ *  (règle 19). @param {Cercle} c @param {Cercle['barres'][number]} b */
 function barre(c, b) {
   /** @param {string} id */
-  const rond = (id) => c.membres.find((m) => m.visage.id === id)?.visage;
-  const piste = h('div', { classe: 'track barre-cercle' }, b.nets.map((n) => {
-    const v = rond(n.membre);
-    const e = h('span', { classe: 'ini', 'aria-hidden': 'true' }, v?.rond ?? '');
-    e.style.left = `${Math.max(0, Math.min(1000, n.centre)) / 10}%`;
+  const membre = (id) => c.membres.find((m) => m.visage.id === id)?.visage;
+  const nets = b.nets.map((n) => {
+    const v = membre(n.membre);
+    return { centre: Math.max(0, Math.min(1000, n.centre)), rond: v?.rond ?? '', pseudo: v?.pseudo ?? '' };
+  });
+  const lignes = lignesDesInitiales(nets);
+  const plusHaute = Math.max(0, ...lignes.map((k) => Math.ceil(k / 2)));
+  const [pole0, pole1] = C.tensions[b.tension];
+  // La piste est une image pour VoiceOver, qui lit qui est où ; sans curseur net, il n'y a rien à lire.
+  const piste = h('div', { classe: 'track barre-cercle', role: nets.length > 0 ? 'img' : null,
+    'aria-label': nets.length > 0 ? barreLue(nets, t(pole0), t(pole1)) : null, 'aria-hidden': nets.length > 0 ? null : 'true' },
+  nets.map((n, i) => {
+    const e = h('span', { classe: 'ini', 'aria-hidden': 'true' }, n.rond);
+    e.style.left = `${n.centre / 10}%`;
+    const d = decalage(lignes[i] ?? 0);
+    if (d !== 0) e.style.top = `calc(50% + ${d}px)`;
     return e;
   }));
-  const [pole0, pole1] = C.tensions[b.tension];
-  const flous = b.flous.map((id) => rond(id)?.pseudo ?? '').filter((x) => x !== '');
+  // La piste s'agrandit d'autant de lignes en haut qu'en bas, pour que le trait reste au milieu (style.css, `.track::before`).
+  if (plusHaute > 0) piste.style.height = `${28 + 2 * plusHaute * PAS_DE_LIGNE}px`;
+  const flous = b.flous.map((id) => membre(id)?.pseudo ?? '').filter((x) => x !== '');
   return h('div', { classe: 'slider' },
     h('div', { classe: 'poles' }, h('span', null, t(pole0)), h('span', null, t(pole1))),
     piste,
     flous.length > 0 ? small(remplir(M.cercle.encoreFlou, { noms: flous.join(', ') })) : null);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les pages qu'on tourne (D-112, point 2 ; mots-jeu-entier.md, 9.1)
+
+/** Combien de lignes une page essaie d'abord : `tenirDansLEcran` en retire tant qu'elle déborde. */
+const PAR_PAGE = 12;
+
+/** Les écrans faits de pages, que la hauteur de la fenêtre fait remesurer (`data-ecran`). */
+const ECRANS_PAR_PAGES = ['proche', 'proche_surprises', 'titres_passes', 'cercle_barres'];
+
+/** La tranche montrée d'une liste par pages. @param {Pages} s @param {number} total @returns {Tranche} */
+function tranche(s, total) {
+  const debut = Math.max(0, Math.min(s.debut, total - 1));
+  return { debut, fin: Math.min(total, debut + Math.max(1, s.parPage)) };
+}
+
+/** La première ligne de la page prend la main de VoiceOver quand on tourne la page (mots-jeu-entier.md, 9.1). Une
+ *  ligne qu'on ne touche pas la reçoit quand même (`tabindex` −1). @param {HTMLElement | undefined} e */
+function premiereLigne(e) {
+  if (e === undefined) return;
+  e.setAttribute('data-premiere-ligne', '');
+  if (e.tagName !== 'BUTTON') e.setAttribute('tabindex', '-1');
+}
+
+/**
+ * Les gestes de page, en bas : sur la première page, la suite seule ; sur la dernière, « ← Retour » seul ; entre les
+ * deux, les deux, « ← Retour » à gauche ; sur une seule page, rien. Jamais un geste grisé : un geste qui ne sert pas
+ * n'est pas montré (mots-jeu-entier.md, 9.1). `suite` : « Plus anciennes › » pour une liste rangée dans le temps,
+ * « Suivant › » pour les autres (commun.pages). Chaque page passée garde sa tranche entière (`avant`) : « ← Retour » la
+ * remontre exactement. La page suivante, elle, se mesure de nouveau à partir de `PAR_PAGE`.
+ * @param {Gestes} g @param {Pages} s @param {number} total @param {Tranche} x @param {string} suite
+ */
+function tourner(g, s, total, x, suite) {
+  const premiere = x.debut === 0;
+  const derniere = x.fin >= total;
+  if (premiere && derniere) return null;
+  const arriere = premiere ? null : lien(C.pages.retour, () => {
+    const avant = s.avant.pop();
+    s.debut = avant?.debut ?? 0;
+    s.parPage = avant ? avant.fin - avant.debut : PAR_PAGE;
+    memoire.focus = 'ligne';
+    g.rendre();
+  });
+  const avance = derniere ? null : lien(suite, () => {
+    s.avant.push({ debut: x.debut, fin: x.fin });
+    s.debut = x.fin;
+    s.parPage = PAR_PAGE;
+    memoire.focus = 'ligne';
+    g.rendre();
+  });
+  // Deux liens sur une rangée, la suite toujours à droite ; style au plus petit, en attendant le bloc commun de l'audit
+  // du défilement (style.css n'est pas touché ici).
+  if (avance !== null) Object.assign(avance.style, { gridColumn: '2', justifySelf: 'end' });
+  const e = h('div', { classe: 'pages' }, arriere, avance);
+  Object.assign(e.style, { display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'center', columnGap: '8px' });
+  return e;
+}
+
+/**
+ * Aucune page ne défile (D-112) : juste après le dessin (app.js pose l'écran dans la page aussitôt), si le corps déborde,
+ * la page montre une ligne de moins, et l'écran se redessine, avant que rien ne s'affiche. Ce qu'une page peut tenir
+ * s'apprend ainsi sur chaque téléphone, avec ses polices. Une ligne seule qui ne tient pas reste : l'écran défile alors,
+ * en secours (le texte agrandi par le joueur, D-112 point 3). Mesuré encore une fois les polices prêtes, et de nouveau
+ * quand la fenêtre change de hauteur (`suivreLaFenetre`).
+ * @param {Gestes} g @param {HTMLElement} e @param {Pages} s @param {number} montres
+ */
+function tenirDansLEcran(g, e, s, montres) {
+  suivreLaFenetre(g);
+  const mesurer = () => {
+    if (!e.isConnected || montres <= 1 || s.parPage < montres) return;
+    const corps = e.querySelector(':scope > .corps');
+    if (corps instanceof HTMLElement && corps.scrollHeight > corps.clientHeight + 1) {
+      s.parPage = montres - 1;
+      // La main de VoiceOver, si elle était dans l'écran, se repose au même endroit dans l'écran redessiné.
+      const actif = document.activeElement;
+      if (actif instanceof HTMLElement && e.contains(actif)) memoire.focus = actif.hasAttribute('data-premiere-ligne') ? 'ligne' : 'titre';
+      g.rendre();
+    }
+  };
+  queueMicrotask(mesurer);
+  void document.fonts?.ready.then(mesurer);
+}
+
+/** Les gestes de l'écran par pages dessiné en dernier, pour le remesurer quand la fenêtre change de hauteur.
+ *  @type {Gestes | null} */
+let gestesDesPages = null;
+let fenetreSuivie = false;
+
+/** Quand la fenêtre change de hauteur (l'iPad tourné ou partagé, Chrome sur Android), une page faite pour l'ancienne
+ *  hauteur déborderait, ou laisserait du vide : elle se remesure à partir de `PAR_PAGE`, si l'écran affiché est encore
+ *  un écran par pages. Une seule écoute, posée au premier dessin d'un tel écran. @param {Gestes} g */
+function suivreLaFenetre(g) {
+  gestesDesPages = g;
+  if (fenetreSuivie) return;
+  fenetreSuivie = true;
+  let prevu = false;
+  window.addEventListener('resize', () => {
+    if (prevu) return;
+    prevu = true;
+    requestAnimationFrame(() => {
+      prevu = false;
+      const s = memoire.sous;
+      const affiche = document.querySelector('#application section.ecran')?.getAttribute('data-ecran') ?? '';
+      if (gestesDesPages === null || s === null || !('parPage' in s) || !ECRANS_PAR_PAGES.includes(affiche)) return;
+      s.parPage = PAR_PAGE;
+      gestesDesPages.rendre();
+    });
+  });
+}
+
+/** La main de VoiceOver, une fois l'écran dans la page : sur son titre (un écran ouvert ou quitté), ou sur la première
+ *  ligne de la page (une page tournée ; à défaut, le titre). */
+function poserLeFocus() {
+  const quoi = memoire.focus;
+  if (quoi === null) return;
+  memoire.focus = null;
+  queueMicrotask(() => {
+    const affiche = document.querySelector('#application section.ecran');
+    const cible = (quoi === 'ligne' ? affiche?.querySelector('[data-premiere-ligne]') : null) ?? affiche?.querySelector('h1');
+    if (cible instanceof HTMLElement) cible.focus();
+  });
+}
+
+/** « ← Le Cercle » : retour à l'onglet. @param {Gestes} g */
+function fermerCercleVu(g) {
+  memoire.sous = null;
+  memoire.focus = 'titre';
+  g.rendre();
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 4.3 : l'écran d'un proche
+
+/** Ouvre l'écran d'un proche, avec ce que Le Cercle sait déjà de lui ; puis `POST /api/proche`.
+ *  @param {Gestes} g @param {Cercle} c @param {Cercle['membres'][number]} m */
+function ouvrirProche(g, c, m) {
+  memoire.feuille = false;
+  /** @type {SousProche} */
+  const s = { sorte: 'proche', cercle: c.cercle.id, visage: m.visage, distinctions: m.distinctions, page: 'portrait', donnees: null, avis: null,
+    debut: 0, parPage: PAR_PAGE, avant: [] };
+  memoire.sous = s;
+  memoire.focus = 'titre';
+  g.rendre();
+  void chargerProche(g, s).then(() => g.rendre());
+}
+
+/** `POST /api/proche`. Un proche qui n'est plus du cercle (un départ, un effacement), ou un serveur qui ne sert pas encore
+ *  cet écran, répond `introuvable` : retour à Le Cercle, relu. Une réponse arrivée après qu'on a quitté cet écran (ou
+ *  ouvert celui d'un autre proche) est écartée. @param {Gestes} g @param {SousProche} s */
+async function chargerProche(g, s) {
+  const pour = generation;
+  const r = await g.appeler('POST /api/proche', { cercle: s.cercle, membre: s.visage.id });
+  if (pour !== generation || memoire.sous !== s) return;
+  if (!r.joint) { s.avis = C.reseau.injoignable; return; }
+  if (!r.reponse.ok) {
+    const code = r.reponse.erreur;
+    if (code === 'introuvable') { memoire.sous = null; await chargerCercle(null, g); return; }
+    // Un chargement ne relit l'état que sur une session refusée (sinon il se relancerait, en boucle).
+    if (code === 'non_connecte') { await g.actualiser(); return; }
+    s.avis = g.messageErreur(code);
+    return;
+  }
+  const d = r.reponse.donnees;
+  s.donnees = d;
+  s.avis = null;
+  s.parPage = PAR_PAGE;
+  // Relu sans plus aucune surprise (un texte retiré après coup) : retour au portrait, depuis le début. Une liste devenue
+  // plus courte que la page montrée reprend aussi au début : jamais une page tronquée.
+  if (s.page === 'surprises' && d.surprises.length === 0) Object.assign(s, { page: 'portrait', debut: 0, avant: [] });
+  if (s.debut >= (s.page === 'surprises' ? d.surprises.length : d.curseurs.length)) Object.assign(s, { debut: 0, avant: [] });
+}
+
+/** Une distinction sous le pseudo d'un proche : un titre de la semaine porte « cette semaine », comme la maquette 4.3 le
+ *  dessine ; un badge ou un tempérament s'écrit seul. @param {Distinction} d */
+function distinctionDuProche(d) {
+  if (d === 'devin' || d === 'mystere' || d === 'fidele') return remplir(M.proche.titreDeLaSemaine, { titre: t(C.titres[d]) });
+  return t(nomDistinction(d));
+}
+
+/** L'état d'un curseur dans la lecture de VoiceOver, avec les mots de commun.js (la règle de composants.js, `curseur`).
+ *  @param {CurseurAffiche} c @param {string} pole0 @param {string} pole1 */
+function etatLu(c, pole0, pole1) {
+  const L = C.curseurEtats;
+  if (c.centre === 500) return t(c.net ? L.netEntre : L.flouEntre);
+  return remplir(c.net ? L.netVers : L.flouVers, { pole: c.centre > 500 ? pole1 : pole0 });
+}
+
+/** Une paire de curseurs (4.3) : le tien, la bande de D-106 ; le sien, sa marque gardée (hachures, ou le point creux
+ *  quand il est net). Le trait de la piste passe par-dessus les marques (style.css, `.piste::after`) : il barrerait le
+ *  point creux, qui repasse donc devant lui. @param {Proche['curseurs'][number]} x @param {string} pseudo */
+function paire(x, pseudo) {
+  const e = curseur(x.toi, { autre: x.lui });
+  const point = e.querySelector('.pt.hollow');
+  if (point instanceof HTMLElement) point.style.zIndex = '1';
+  const [pole0, pole1] = C.tensions[x.toi.tension];
+  e.setAttribute('aria-label', remplir(M.proche.paireLue, {
+    nom: remplir(C.curseurLu, { pole0: t(pole0), pole1: t(pole1) }), toi: etatLu(x.toi, t(pole0), t(pole1)), pseudo, lui: etatLu(x.lui, t(pole0), t(pole1)),
+  }));
+  return e;
+}
+
+/** « ▬ Toi  ◎ Hugo » : un bout de chaque marque, puis son nom (maquette 4.3, « ● Toi ◎ Hugo »). Le point plein de la
+ *  maquette était ta marque d'avant ; c'est maintenant la bande (D-106). Le point creux est celui du proche quand il est
+ *  net ; flou, ses hachures se lisent par différence. Pour l'œil seulement : VoiceOver lit chaque paire.
+ *  @param {string} pseudo */
+function legende(pseudo) {
+  // Les marques sont posées sur une piste (`position: absolute`, centrées) : ici, dans la ligne, au plus petit.
+  const bande = h('span', { classe: 'bande net' });
+  Object.assign(bande.style, { position: 'relative', display: 'inline-block', top: '0', width: '18px', height: '8px', marginRight: '6px' });
+  const point = h('span', { classe: 'pt hollow' });
+  Object.assign(point.style, { position: 'relative', display: 'inline-block', top: '0', transform: 'none', verticalAlign: '-3px', margin: '0 6px 0 16px' });
+  return h('div', { classe: 'small', 'aria-hidden': 'true' }, bande, t(M.proche.toi), point, pseudo);
+}
+
+/** Des morceaux séparés par « · » (maquettes 4.2 et 5.5). Chacun tient en un bloc, qui ne se coupe qu'au besoin : la
+ *  ligne passe à la suite entre deux morceaux, jamais au milieu de « Le Fidèle cette semaine » ni entre « Mystère : »
+ *  et son nom. Le « · » prend l'espace insécable de la typographie (typo.js) : il ne commence jamais une ligne.
+ *  @param {readonly string[]} morceaux */
+function enBlocs(morceaux) {
+  return morceaux.map((x, i) => {
+    const e = h('span', null, i < morceaux.length - 1 ? `${x}\u00a0·` : x);
+    e.style.display = 'inline-block';
+    return i < morceaux.length - 1 ? [e, ' '] : e;
+  });
+}
+
+/**
+ * Le haut de l'écran d'un proche. En haut, « ← Le Cercle », et « Ses surprises › » à droite s'il en a. Dessous, son
+ * grand rond (maquette 4.3), et à côté son pseudo (le titre de l'écran), ses distinctions sur une ligne, jointes par
+ * « · » comme sous les visages de 4.2 (« Le Fidèle · Le Pont »), puis la légende. Serré ainsi, le haut laisse les huit
+ * paires tenir ensemble sur l'iPhone SE, barre d'état comprise (375 × 647) ; avec plus de distinctions, elles peuvent
+ * passer sur deux pages (D-112, point 2). VoiceOver lit dans l'ordre : « ← Le Cercle », le pseudo, ses distinctions,
+ * puis « Ses surprises › », placé après eux dans la page et dessiné en haut à droite par la grille.
+ * @param {Gestes} g @param {Visage} v @param {readonly Distinction[]} distinctions @param {boolean} avecLegende
+ * @param {(() => void) | null} versSurprises
+ */
+function teteDuProche(g, v, distinctions, avecLegende, versSurprises) {
+  const haut = retour(C.onglets.cercle, () => fermerCercleVu(g));
+  Object.assign(haut.style, { gridRow: '1', gridColumn: '1' });
+  const tete = h('div', { classe: 'faceline' },
+    visage(v, { taille: 'L', sansNom: true }),
+    h('div', null,
+      h('h1', { classe: 'hd-titre', tabindex: -1 }, v.pseudo),
+      distinctions.length > 0 ? h('div', { classe: 'small' }, enBlocs(distinctions.map(distinctionDuProche))) : null,
+      avecLegende ? legende(v.pseudo) : null));
+  Object.assign(tete.style, { gridRow: '2', gridColumn: '1 / -1' });
+  const lienSurprises = versSurprises === null ? null
+    : touchable(h('button', { type: 'button', classe: 'link droite', geste: versSurprises }, t(M.proche.versSurprises)));
+  if (lienSurprises !== null) Object.assign(lienSurprises.style, { gridRow: '1', gridColumn: '2', justifySelf: 'end', fontSize: '0.9rem' });
+  const e = h('div', null, haut, tete, lienSurprises);
+  Object.assign(e.style, { display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center', columnGap: '8px', rowGap: '10px' });
+  return e;
+}
+
+/** Change de page dans l'écran d'un proche : chaque page reprend sa liste au début. @param {Gestes} g @param {SousProche} s
+ *  @param {SousProche['page']} page */
+function allerA(g, s, page) {
+  Object.assign(s, { page, debut: 0, parPage: PAR_PAGE, avant: [] });
+  memoire.focus = 'titre';
+  g.rendre();
+}
+
+/** 4.3, la page du portrait : vos deux portraits superposés, dans l'ordre du serveur (nets tous les deux d'abord). Les
+ *  huit paires tiennent ensemble dès 375 × 647 avec un titre et un tempérament ; sinon, ou avec un texte agrandi, elles
+ *  se montrent par pages, avec « Suivant › » (D-112). @param {Gestes} g @param {HTMLElement} onglets
+ *  @param {SousProche} s */
+function dessinerProche(g, onglets, s) {
+  const d = s.donnees;
+  if (d !== null && s.page === 'surprises' && d.surprises.length > 0) return dessinerSurprises(g, onglets, s, d);
+  const x = tranche(s, d?.curseurs.length ?? 0);
+  const paires = (d?.curseurs ?? []).slice(x.debut, x.fin).map((c) => paire(c, d?.visage.pseudo ?? ''));
+  premiereLigne(paires[0]);
+  const e = ecran({
+    nom: 'proche',
+    onglets,
+    corps: [
+      teteDuProche(g, d?.visage ?? s.visage, d?.distinctions ?? s.distinctions, d !== null,
+        d !== null && d.surprises.length > 0 ? () => allerA(g, s, 'surprises') : null),
+      d === null ? (s.avis === null ? h('div', { 'aria-busy': 'true' }) : null) : h('div', { classe: 'curseurs' }, paires),
+      s.avis !== null ? avis(s.avis) : null,
+    ],
+    bas: d === null ? null : tourner(g, s, d.curseurs.length, x, C.pages.suivant),
+  });
+  tenirDansLEcran(g, e, s, paires.length);
+  return e;
+}
+
+/** Une surprise : le texte, sa réponse avec sa raison, et à qui tu l'avais attribuée ; touchée, la fiche du texte (5.4).
+ *  Si la personne désignée a quitté le cercle (`tuPensais: null`), le pari n'est plus montré, comme à la révélation :
+ *  aucune ligne à sa place, la surprise reste (D-067, précisé par délégation le 23 décembre).
+ *  @param {Gestes} g @param {SurpriseProche} u */
+function ligneSurprise(g, u) {
+  const P = M.proche;
+  const raison = u.reponse.raison === 'aucune' ? t(C.aucuneDansUneLigne) : raisonCitee(u.reponse.raison.texte);
+  const surprise = h('span', null, remplir(P.surprise, { titre: u.texte.titre, position: t(nomPosition(u.reponse.position)), raison }));
+  // Seule dans sa ligne, elle serait aussi la dernière, que style.css (`.listrow > span:last-child`) range à droite, en
+  // gris : elle garde l'allure des autres surprises.
+  if (u.tuPensais === null) Object.assign(surprise.style, { color: 'inherit', textAlign: 'inherit' });
+  return h('button', { type: 'button', classe: 'listrow', geste: () => ouvrirFiche(g, u.texte.id) },
+    surprise,
+    u.tuPensais === null ? null : h('span', null, remplir(P.tuPensais, { pseudo: u.tuPensais.pseudo })));
+}
+
+/** 4.3, la page de ses surprises, de la plus récente à la plus ancienne, par pages, avec « Plus anciennes › » ;
+ *  « ← {pseudo} » ramène au portrait.
+ *  @param {Gestes} g @param {HTMLElement} onglets @param {SousProche} s @param {Proche} d */
+function dessinerSurprises(g, onglets, s, d) {
+  const x = tranche(s, d.surprises.length);
+  const lignes = d.surprises.slice(x.debut, x.fin).map((u) => ligneSurprise(g, u));
+  premiereLigne(lignes[0]);
+  // « ← Hugo » : le pseudo tel quel, jamais retouché par la typographie (typo.js, `remplir`).
+  const haut = h('button', { type: 'button', classe: 'plain back', geste: () => allerA(g, s, 'portrait') }, '←\u00a0', d.visage.pseudo);
+  const e = ecran({
+    nom: 'proche_surprises',
+    onglets,
+    corps: [haut, titre(M.proche.sesSurprises), lignes, s.avis !== null ? avis(s.avis) : null],
+    bas: tourner(g, s, d.surprises.length, x, C.pages.plusAnciennes),
+  });
+  tenirDansLEcran(g, e, s, lignes.length);
+  return e;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 5.5 : les titres des semaines passées
+
+/** @param {Gestes} g @param {Cercle} c */
+function ouvrirTitres(g, c) {
+  memoire.feuille = false;
+  /** @type {SousTitres} */
+  const s = { sorte: 'titres', cercle: c.cercle.id, donnees: null, avis: null, debut: 0, parPage: PAR_PAGE, avant: [] };
+  memoire.sous = s;
+  memoire.focus = 'titre';
+  g.rendre();
+  void chargerTitres(g, s).then(() => g.rendre());
+}
+
+/** `POST /api/cercle/titres`. @param {Gestes} g @param {SousTitres} s */
+async function chargerTitres(g, s) {
+  const pour = generation;
+  const r = await g.appeler('POST /api/cercle/titres', { cercle: s.cercle });
+  if (pour !== generation || memoire.sous !== s) return;
+  if (!r.joint) { s.avis = C.reseau.injoignable; return; }
+  if (!r.reponse.ok) {
+    const code = r.reponse.erreur;
+    if (code === 'introuvable') { memoire.sous = null; await chargerCercle(null, g); return; }
+    if (code === 'non_connecte') { await g.actualiser(); return; }
+    s.avis = g.messageErreur(code);
+    return;
+  }
+  s.donnees = r.reponse.donnees;
+  s.avis = null;
+  s.parPage = PAR_PAGE;
+  if (s.debut >= s.donnees.semaines.length) Object.assign(s, { debut: 0, avant: [] });
+}
+
+/** « Devin : Hugo », « Fidèle : Marie, un ancien membre », « Mystère : plusieurs anciens membres » ; null si personne.
+ *  Le serveur ne dit jamais combien d'anciens membres : « aucun », « un » ou « plusieurs » (`AnciensMembres` ; règle 4,
+ *  R7). Le Pas de Côté n'est jamais sous « un ancien membre » : il est effacé au départ de son titulaire (D-066, point
+ *  1) ; l'écran n'en écrit donc aucun pour lui, quoi que le serveur envoie (la garde est au serveur).
+ *  @param {TitresPasses['semaines'][number]['lignes'][number]} l */
+function ligneDeTitre(l) {
+  const T = M.titresPasses;
+  const noms = l.titulaires.map((v) => v.pseudo);
+  const anciens = l.distinction === 'pas_de_cote' ? 'aucun' : l.anciensMembres;
+  if (anciens === 'un') noms.push(t(C.ancienMembre));
+  else if (anciens === 'plusieurs') noms.push(t(T.anciens));
+  if (noms.length === 0) return null;
+  return remplir(T.ligne, { titre: t(T.courts[l.distinction]), noms: noms.join(', ') });
+}
+
+/** Les titres d'une semaine, séparés par « · » (maquette 5.5) : la ligne passe à la suite entre deux titres, jamais
+ *  entre « Mystère : » et son nom (`enBlocs`). @param {TitresPasses['semaines'][number]} w */
+function titresDeLaSemaine(w) {
+  return h('span', null, enBlocs(w.lignes.map(ligneDeTitre).filter((x) => x !== null)));
+}
+
+/** 5.5 : une semaine par ligne, de la plus récente à la plus ancienne, par pages, avec « Plus anciennes › » ; sans
+ *  total (R7). @param {Gestes} g @param {HTMLElement} onglets @param {SousTitres} s */
+function dessinerTitres(g, onglets, s) {
+  const semaines = s.donnees?.semaines ?? [];
+  const x = tranche(s, semaines.length);
+  const lignes = semaines.slice(x.debut, x.fin).map((w) => h('div', { classe: 'listrow' }, h('span', null, w.semaine), titresDeLaSemaine(w)));
+  premiereLigne(lignes[0]);
+  const e = ecran({
+    nom: 'titres_passes',
+    onglets,
+    corps: [
+      retour(C.onglets.cercle, () => fermerCercleVu(g)),
+      titre(M.titresPasses.titre),
+      s.donnees === null && s.avis === null ? h('div', { 'aria-busy': 'true' }) : lignes,
+      s.avis !== null ? avis(s.avis) : null,
+    ],
+    bas: tourner(g, s, semaines.length, x, C.pages.plusAnciennes),
+  });
+  tenirDansLEcran(g, e, s, lignes.length);
+  return e;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 4.2 : « Où chacun se place », les huit barres, sur leur page
+
+/** @param {Gestes} g */
+function ouvrirBarres(g) {
+  memoire.feuille = false;
+  memoire.sous = { sorte: 'barres', debut: 0, parPage: PAR_PAGE, avant: [] };
+  memoire.focus = 'titre';
+  g.rendre();
+}
+
+/** Les barres, toujours dans l'ordre des tensions (règle 16), par pages, avec « Suivant › ». @param {Gestes} g
+ *  @param {HTMLElement} onglets @param {Cercle} c @param {SousBarres} s */
+function dessinerBarres(g, onglets, c, s) {
+  const x = tranche(s, c.barres.length);
+  const montrees = c.barres.slice(x.debut, x.fin).map((b) => barre(c, b));
+  premiereLigne(montrees[0]);
+  const e = ecran({
+    nom: 'cercle_barres',
+    onglets,
+    corps: [retour(C.onglets.cercle, () => fermerCercleVu(g)), titre(M.cercle.ouChacun), montrees],
+    bas: tourner(g, s, c.barres.length, x, C.pages.suivant),
+  });
+  tenirDansLEcran(g, e, s, montrees.length);
+  return e;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 4.2 : Le Cercle
+
+/** Un visage de Le Cercle, qu'on touche : le sien ouvre Moi (E3), celui d'un proche son écran (4.3). VoiceOver lit ce qui
+ *  est écrit, le pseudo puis ses distinctions : composants.js ne donnerait à lire que le pseudo d'un visage qu'on touche,
+ *  et le dirait « choisi » ou non (`aria-pressed`, fait pour Deviner) ; ni l'un ni l'autre ne vaut ici.
+ *  @param {Gestes} g @param {Cercle} c @param {Cercle['membres'][number]} m */
+function visageDuCercle(g, c, m) {
+  const e = visage(m.visage, { legendes: m.distinctions.map(nomDistinction), geste: m.moi ? () => g.choisirOnglet('moi') : () => ouvrirProche(g, c, m) });
+  e.removeAttribute('aria-label');
+  e.removeAttribute('aria-pressed');
+  return e;
 }
 
 /** @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets @param {Cercle} c */
@@ -437,16 +996,11 @@ function dessinerLeCercle(vue, g, onglets, c) {
         c.complet ? null : touchable(h('button', { type: 'button', classe: 'link droite', geste: inviter }, t(K.inviter)))),
       c.bandeau === 'cercle_lance' ? band(t(K.lance)) : null,
       c.bandeau === 'cercle_incomplet' ? banner(t(K.incomplet)) : null,
-      visages([
-        ...c.membres.map((m) => visage(m.visage, {
-          legendes: m.distinctions.map(nomDistinction),
-          // Son propre visage ouvre Moi (E3 ; plan-etape2.md, partie 1) ; celui d'un proche, son écran à l'étape 3.
-          ...(m.moi ? { geste: () => g.choisirOnglet('moi') } : {}),
-        })),
-        ...(n < 3 ? [placeLibre()] : []),
-      ]),
+      visages([...c.membres.map((m) => visageDuCercle(g, c, m)), ...(n < 3 ? [placeLibre()] : [])]),
       c.surpriseSemaine !== null ? boite(p([h('b', null, t(K.surprise)), ' ', t(c.surpriseSemaine.titre)])) : null,
-      ...(c.barres.length > 0 ? [label(t(K.ouChacun)), ...c.barres.map((b) => barre(c, b))] : []),
+      // Les huit barres ne tiennent pas avec les visages (D-112) : elles ont leur page (mots-jeu-entier.md 15.3, par délégation).
+      c.barres.length > 0 ? lien(K.versOuChacun, () => ouvrirBarres(g)) : null,
+      c.titresPasses ? lien(K.titresPasses, () => ouvrirTitres(g, c)) : null,
     ],
     // Sous cinq membres, « Inviter » reste le geste principal (maquette 1.15) ; à dix, il n'y en a plus (règle 1).
     bas: !c.complet && n < 5 ? btn1(K.boutonInviter, inviter, { inactif: vue.occupe }) : null,
@@ -458,8 +1012,23 @@ export function ongletCercle(vue, g, onglets) {
   const s = memoire.sous;
   if (s?.sorte === 'inviter') return dessinerInviter(vue, g, s);
   if (s?.sorte === 'nommer') return dessinerNommer(vue, g, { premierCercle: true, retour: true });
+  if (s?.sorte === 'proche' || s?.sorte === 'titres' || (s?.sorte === 'barres' && memoire.cercle !== null)) {
+    // Toucher « Le Cercle » dans la barre ramène en haut de l'onglet (onglets.js), donc à Le Cercle : la marque part
+    // avant que l'onglet ne se redessine (phase de capture).
+    onglets.addEventListener('click', (ev) => {
+      if (memoire.sous === s && ev.target instanceof Element && ev.target.closest('[data-onglet="cercle"]')) {
+        memoire.sous = null;
+        memoire.focus = 'titre';
+      }
+    }, true);
+    poserLeFocus();
+    if (s.sorte === 'proche') return dessinerProche(g, onglets, s);
+    if (s.sorte === 'titres') return dessinerTitres(g, onglets, s);
+    return dessinerBarres(g, onglets, /** @type {Cercle} */ (memoire.cercle), s);
+  }
   if (memoire.pasEncoreServi) return provisoire(vue, g, { nom: 'cercle', onglets });
   if (memoire.cercle === null) return ecran({ nom: 'cercle', onglets, corps: h('div', { 'aria-busy': 'true' }) });
+  poserLeFocus();
   return dessinerLeCercle(vue, g, onglets, memoire.cercle);
 }
 
@@ -511,6 +1080,7 @@ export function oublierLeCercle() {
   memoire.pasEncoreServi = false;
   memoire.feuille = false;
   memoire.sous = null;
+  memoire.focus = null;
   memoire.nommer = { nom: '', avis: null };
   memoire.miroir = { etat: 'a_charger', donnees: null, revele: null, pari: null, avis: null };
   memoire.vus = new Set();
