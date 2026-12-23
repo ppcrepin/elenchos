@@ -1,5 +1,7 @@
 <!-- Rapport de Game design (le jour 26 : quelle tension), recopié mot pour mot par l'orchestrateur (23 décembre 2026). -->
 
+**Porteur : ne lisez pas ce rapport ; il dit quelles tensions iront à quels jours, que la règle 16 vous cache avant de répondre.**
+
 # Le jour 26 : quelle tension (Game design)
 
 ## 1. Réponse au brief
