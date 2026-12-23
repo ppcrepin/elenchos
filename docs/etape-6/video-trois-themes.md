@@ -1,5 +1,7 @@
 # Trois thèmes pour la vidéo, à valider avant de la refaire
 
+*Correction du 23 décembre, après l'envoi : le texte des loyers est en fait définitif (adopté sans modification le 19 novembre 2026, loi du 21 novembre 2026). Voir D-098 point 3.*
+
 *23 décembre 2026. Demande du porteur : « je t'ai demandé de me proposer 3 thèmes et que je te fasse valider avant que tu ne créés la vidéo ». Il a écarté les médecins, le RSA, l'uniforme, puis le sucre. Ce document remplace la proposition de `video-exemple-clivant.md`, qui reste comme trace.*
 
 *Sources :*
