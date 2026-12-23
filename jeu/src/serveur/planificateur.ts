@@ -158,6 +158,8 @@ export type Planificateur = {
   arreter(): void;
   /** La file web en cours, s'il y en a une (pour les tests : elle n'est jamais attendue par `tic`). */
   attendreLeWeb(): Promise<void>;
+  /** Le nombre d'envois retenus par la coupure, encore en mémoire (pour les tests). */
+  retenusEnMemoire(): number;
 };
 
 type LigneAbonnement = { id: string; jeton: string; joueur_id: string };
@@ -189,9 +191,37 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   // Les envois retenus par la coupure : leur verrou est pris (la ligne « envoi » existe, sans réponse), mais la coupure
   // est tombée avant le départ. Ce serveur seul les tient, en mémoire ; rouvert le même soir, il les envoie d'abord, sous
   // le même verrou : aucun autre serveur ne les enverra (la ligne existe), et lui une seule fois. Un redémarrage les
-  // perd, comme un arrêt entre le verrou et l'envoi (en tête) : jamais deux fois passe avant tout.
+  // perd, comme un arrêt entre le verrou et l'envoi (en tête) : jamais deux fois passe avant tout. Seconde revue de code
+  // de la coupure : la génération est revue juste après le verrou (constat A : coupé pendant le verrou, plus aucune
+  // lecture de ce qui attend le joueur) ; à la reprise, une requête confirme que l'abonnement existe encore et que le
+  // joueur n'a pas coupé le message, et relit son jeton (constat B) ; `demarrer` jette ceux qui ne sont pas du soir en
+  // cours (constat B : rien ne reste en mémoire des jours durant).
   let retenus: { ab: LigneAbonnement; id: string; jour: string }[] = [];
   let retenusWeb: { ab: LigneAbonnementWeb; id: string; jour: string }[] = [];
+
+  /** Les envois retenus de `jour`, confirmés en base : l'abonnement existe encore, le joueur n'a pas coupé le message ;
+   *  avec le jeton d'appareil relu. Les autres sont laissés (leur verrou reste sans réponse : rien ne part). */
+  async function retenusConfirmes(jour: string): Promise<{ ab: LigneAbonnement; verrou: string }[]> {
+    const candidats = retenus.filter((x) => x.jour === jour);
+    if (candidats.length === 0) return [];
+    const r = await d.pools.envoi.query<LigneAbonnement>(
+      `SELECT a.id, a.jeton, a.joueur_id FROM abonnement a
+        WHERE a.id = ANY($1) AND NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)`,
+      [candidats.map((x) => x.ab.id)]);
+    const verrous = new Map(candidats.map((x) => [x.ab.id, x.id]));
+    return r.rows.flatMap((ab) => { const v = verrous.get(ab.id); return v === undefined ? [] : [{ ab, verrou: v }]; });
+  }
+
+  async function retenusWebConfirmes(jour: string): Promise<{ ab: LigneAbonnementWeb; verrou: string }[]> {
+    const candidats = retenusWeb.filter((x) => x.jour === jour);
+    if (candidats.length === 0) return [];
+    const r = await d.pools.envoi.query<LigneAbonnementWeb>(
+      `SELECT a.id, a.jeton_web, a.cle_publique AS p256dh, a.cle_auth AS auth, a.joueur_id FROM abonnement_web a
+        WHERE a.id = ANY($1) AND NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)`,
+      [candidats.map((x) => x.ab.id)]);
+    const verrous = new Map(candidats.map((x) => [x.ab.id, x.id]));
+    return r.rows.flatMap((ab) => { const v = verrous.get(ab.id); return v === undefined ? [] : [{ ab, verrou: v }]; });
+  }
 
   async function abonnementsSansEnvoi(jour: string): Promise<LigneAbonnement[]> {
     const r = await d.pools.envoi.query<LigneAbonnement>(
@@ -213,6 +243,11 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
          ON CONFLICT (abonnement_id, jour) WHERE sorte = 'soir' DO NOTHING RETURNING id`,
         [id, ab.id, jour, d.horloge.maintenant()]);
       if (pris.rowCount !== 1) return false; // déjà envoyé, par ce serveur ou par un autre
+    }
+    // Coupé pendant le verrou : l'envoi est retenu tout de suite, sans lire ce qui attend le joueur.
+    if (g !== generation) {
+      retenus.push({ ab, id, jour });
+      return false;
     }
     let attente: Attente;
     try {
@@ -264,6 +299,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
         [id, ab.id, jour, d.horloge.maintenant()]);
       if (pris.rowCount !== 1) return false;
     }
+    if (g !== generation) {
+      retenusWeb.push({ ab, id, jour });
+      return false;
+    }
     let attente: Attente;
     try {
       attente = await ceQuiAttend(ab.joueur_id, jour);
@@ -292,10 +331,11 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
 
   async function envoyerLeSoirParLeWeb(web: { envoyeur: EnvoyeurWeb; adressePublique: string }, jour: string, g: number): Promise<void> {
     const nouveaux = await abonnementsWebSansEnvoi(jour);
-    // Les envois retenus par une coupure de ce soir passent d'abord, sous leur verrou ; ceux d'un autre soir sont perdus.
-    const repris = retenusWeb.filter((x) => x.jour === jour);
+    // Les envois retenus par une coupure de ce soir passent d'abord, sous leur verrou, une fois confirmés ; ceux d'un
+    // autre soir sont perdus. Une lecture qui échoue les garde pour le tour suivant.
+    const repris = await retenusWebConfirmes(jour);
     retenusWeb = [];
-    const file: { ab: LigneAbonnementWeb; verrou?: string }[] = [...repris.map((x) => ({ ab: x.ab, verrou: x.id })), ...nouveaux.map((ab) => ({ ab }))];
+    const file: { ab: LigneAbonnementWeb; verrou?: string }[] = [...repris, ...nouveaux.map((ab) => ({ ab }))];
     if (file.length === 0) return;
     let envoyes = 0;
     const ouvriers = Array.from({ length: Math.min(ENVOIS_WEB_EN_PARALLELE, file.length) }, async () => {
@@ -331,9 +371,9 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
 
   async function envoyerLeSoir(envoyeur: EnvoyeurApns, jour: string, g: number): Promise<void> {
     const nouveaux = await abonnementsSansEnvoi(jour);
-    const repris = retenus.filter((x) => x.jour === jour);
+    const repris = await retenusConfirmes(jour);
     retenus = [];
-    const file: { ab: LigneAbonnement; verrou?: string }[] = [...repris.map((x) => ({ ab: x.ab, verrou: x.id })), ...nouveaux.map((ab) => ({ ab }))];
+    const file: { ab: LigneAbonnement; verrou?: string }[] = [...repris, ...nouveaux.map((ab) => ({ ab }))];
     if (file.length === 0) return;
     let envoyes = 0;
     const ouvriers = Array.from({ length: Math.min(ENVOIS_EN_PARALLELE, file.length) }, async () => {
@@ -469,6 +509,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
       arrete = false;
       generation += 1;
       const g = generation;
+      // Les envois retenus d'un autre soir que celui en cours ne partiront jamais : ils quittent la mémoire.
+      const soir = creneauDuSoir(d.horloge.maintenant());
+      retenus = retenus.filter((x) => x.jour === soir);
+      retenusWeb = retenusWeb.filter((x) => x.jour === soir);
       // `nombre` : 1 si le message de 18h part, 0 s'il est coupé (pas de clé, ou en local) ; le ménage tourne toujours.
       d.journal.ecrire({ evenement: 'planificateur', detail: 'horloge en marche', nombre: d.envoyeur ? 1 : 0 });
       void tic().finally(() => boucle(g));
@@ -483,5 +527,6 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     async attendreLeWeb() {
       await envoiWeb;
     },
+    retenusEnMemoire: () => retenus.length + retenusWeb.length,
   };
 }

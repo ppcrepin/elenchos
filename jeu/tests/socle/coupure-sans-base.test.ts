@@ -629,33 +629,47 @@ function fausseBaseDuSoir(n: number) {
   const joueur = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
   const verrous = { apple: new Map<string, string>(), web: new Map<string, string>() };
   const insertions = { apple: 0, web: 0 };
+  /** Ce qui change pendant une coupure : un abonnement retiré, un joueur qui coupe le message, un jeton remplacé. */
+  const retires = new Set<string>();
+  const coupes = new Set<string>();
+  const jetons = new Map<string, string>();
+  /** Des verrous qui tardent : chaque `INSERT` attend `retenue`, s'il y en a une ; `enCours` les compte. */
+  const lent = { retenue: null as Promise<void> | null, enCours: 0 };
   const rendre = (rows: unknown[]) => ({ rows, rowCount: rows.length }) as unknown as pg.QueryResult;
   const client = { query: async () => rendre([]), release() {} };
+  const visible = (a: { id: string; joueur_id: string }) => !retires.has(a.id) && !coupes.has(a.joueur_id);
+  const apple = () => Array.from({ length: n }, (_, i) => ({ id: `a${i}`, jeton: jetons.get(`a${i}`) ?? `j${i}`, joueur_id: joueur(i) })).filter(visible);
+  const web = () => Array.from({ length: n }, (_, i) => ({ id: `w${i}`, jeton_web: `https://push.exemple.invalid/${i}`, p256dh: 'p', auth: 'a', joueur_id: joueur(i) })).filter(visible);
   const pool = {
     query: async (texte: string, v: unknown[] = []) => {
-      if (texte.includes('FROM abonnement a')) {
-        return rendre(Array.from({ length: n }, (_, i) => ({ id: `a${i}`, jeton: `j${i}`, joueur_id: joueur(i) })).filter((a) => !verrous.apple.has(a.id)));
+      // La reprise des envois retenus : les abonnements demandés, s'ils existent encore et que le message n'est pas coupé.
+      if (texte.includes('a.id = ANY($1)')) {
+        const ids = new Set(v[0] as string[]);
+        return rendre((texte.includes('FROM abonnement_web a') ? web() : apple()).filter((a) => ids.has(a.id)));
       }
-      if (texte.includes('FROM abonnement_web a')) {
-        return rendre(Array.from({ length: n }, (_, i) => ({ id: `w${i}`, jeton_web: `https://push.exemple.invalid/${i}`, p256dh: 'p', auth: 'a', joueur_id: joueur(i) }))
-          .filter((a) => !verrous.web.has(a.id)));
-      }
+      if (texte.includes('FROM abonnement a')) return rendre(apple().filter((a) => !verrous.apple.has(a.id)));
+      if (texte.includes('FROM abonnement_web a')) return rendre(web().filter((a) => !verrous.web.has(a.id)));
       const sorte = texte.startsWith('INSERT INTO envoi_web ') ? 'web' : texte.startsWith('INSERT INTO envoi ') ? 'apple' : null;
       if (sorte === null) throw new Error(`requête inattendue : ${texte.slice(0, 40)}`);
       insertions[sorte] += 1;
+      if (lent.retenue) {
+        lent.enCours += 1;
+        await lent.retenue;
+      }
       if (verrous[sorte].has(v[1] as string)) return rendre([]);
       verrous[sorte].set(v[1] as string, v[0] as string);
       return rendre([{ id: v[0] }]);
     },
     connect: async () => client,
   } as unknown as pg.Pool;
-  return { pool, verrous, insertions };
+  return { pool, verrous, insertions, retires, coupes, jetons, lent, joueur };
 }
 
 /** Le planificateur au soir du 23 décembre, 18h00, avec la fausse base et deux faux envoyeurs (Apple et le web), qui
  *  notent chaque message parti : l'appareil, et le numéro d'envoi qu'il porte. */
 function soirDuPlanificateur(o: { texteCeSoir?: (jour: string) => Promise<boolean>; ceQuiAttend?: () => Promise<{ avaitDesCartes: boolean; avaitReponduAuTexteRevele: boolean; titresCeSoir: boolean }> }) {
   const base = fausseBaseDuSoir(20);
+  const horloge = horlogeReglable(instantParis('2026-12-23', 18, 0));
   const lignes: string[] = [];
   const partis = { apple: [] as { appareil: string; envoi: string }[], web: [] as { appareil: string; envoi: string }[] };
   const pause = () => new Promise((r) => setTimeout(r, 1));
@@ -668,7 +682,7 @@ function soirDuPlanificateur(o: { texteCeSoir?: (jour: string) => Promise<boolea
   };
   const p = creerPlanificateur({
     pools: { envoi: base.pool, menage: base.pool }, envoyeur: apple, web: { envoyeur: web, adressePublique: ADRESSE },
-    horloge: horlogeReglable(instantParis('2026-12-23', 18, 0)), journal: creerJournal((t) => lignes.push(t)), minuteur: minuteurAMain(),
+    horloge, journal: creerJournal((t) => lignes.push(t)), minuteur: minuteurAMain(),
     ...(o.texteCeSoir ? { texteCeSoir: o.texteCeSoir } : {}), ...(o.ceQuiAttend ? { ceQuiAttend: o.ceQuiAttend } : {}),
   });
   const fins = (detail: string) => lignes.filter((l) => JSON.parse(l).detail === detail).length;
@@ -677,7 +691,7 @@ function soirDuPlanificateur(o: { texteCeSoir?: (jour: string) => Promise<boolea
     while (!vrai() && Date.now() - debut < 5_000) await new Promise((r) => setTimeout(r, 5));
     assert.ok(vrai(), `${quoi} : ${lignes.join('')}`);
   };
-  return { p, base, partis, fins, attendre };
+  return { p, base, partis, fins, attendre, horloge };
 }
 
 test('18h : coupé pendant la lecture du texte du soir, rien ne part, ni vers Apple ni par le web, et rien ne s’écrit ; rouvert, le message part, une fois par appareil', async () => {
@@ -780,4 +794,76 @@ test('le limiteur : un jeton juste n’est jamais refusé, même après une aval
   } finally {
     await m.fin();
   }
+});
+
+test('18h : coupé pendant un verrou, l’envoi est retenu tout de suite, sans lire ce qui attend le joueur (seconde revue, constat A)', async () => {
+  let lectures = 0;
+  const rien = { avaitDesCartes: false, avaitReponduAuTexteRevele: false, titresCeSoir: false };
+  const s = soirDuPlanificateur({ ceQuiAttend: async () => { lectures += 1; return rien; } });
+  let lacher = () => {};
+  s.base.lent.retenue = new Promise<void>((r) => { lacher = r; });
+  s.p.demarrer();
+  await s.attendre(() => s.base.lent.enCours === 16, 'seize verrous en cours');
+  s.p.arreter(); // le porteur coupe pendant que la base prend les verrous
+  s.base.lent.retenue = null;
+  lacher();
+  await s.attendre(() => s.fins('soir fini') === 1 && s.fins('soir web fini') === 1, 'les deux files s’arrêtent');
+  assert.equal(lectures, 0, 'aucune lecture de ce qui attend après la coupure');
+  assert.deepEqual([s.partis.apple.length, s.partis.web.length], [0, 0]);
+  assert.equal(s.p.retenusEnMemoire(), 16);
+  s.p.demarrer();
+  await s.attendre(() => s.fins('soir fini') === 2 && s.fins('soir web fini') === 2, 'le message part');
+  assert.deepEqual([s.partis.apple.length, s.partis.web.length], [20, 20]);
+  assert.equal(lectures, 40);
+  assert.equal(s.p.retenusEnMemoire(), 0);
+  s.p.arreter();
+});
+
+test('18h : à la reprise, un envoi retenu ne part que si l’abonnement existe encore et que le message n’est pas coupé, au jeton relu ; un autre soir, les retenus quittent la mémoire (seconde revue, constat B)', async () => {
+  let attentes = 0;
+  let lacher = () => {};
+  const retenue = new Promise<void>((r) => { lacher = r; });
+  const rien = { avaitDesCartes: false, avaitReponduAuTexteRevele: false, titresCeSoir: false };
+  const s = soirDuPlanificateur({ ceQuiAttend: async () => { attentes += 1; await retenue; return rien; } });
+  s.p.demarrer();
+  await s.attendre(() => attentes === 16, 'seize envois entre leur verrou et leur départ');
+  s.p.arreter();
+  lacher();
+  await s.attendre(() => s.fins('soir fini') === 1 && s.fins('soir web fini') === 1, 'les deux files s’arrêtent');
+  assert.equal(s.p.retenusEnMemoire(), 16);
+  const retenusApple = [...s.base.verrous.apple.keys()];
+  const retenusWeb = [...s.base.verrous.web.keys()];
+  assert.deepEqual(retenusApple, ['a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7']);
+  // Pendant la coupure (un second conteneur, dans ses 10 secondes) : un iPhone retire son abonnement, un joueur coupe le
+  // message, un navigateur retire le sien, un iPhone change de jeton.
+  s.base.retires.add('a0');
+  s.base.coupes.add(s.base.joueur(1));
+  s.base.retires.add('w2');
+  s.base.jetons.set('a3', 'j3-nouveau');
+  s.p.demarrer();
+  await s.attendre(() => s.fins('soir fini') === 2 && s.fins('soir web fini') === 2, 'le message part');
+  const appareils = (sorte: 'apple' | 'web') => new Set(s.partis[sorte].map((x) => x.appareil));
+  assert.ok(!appareils('apple').has('j0') && !appareils('apple').has('j1'), 'ni l’abonnement retiré, ni le message coupé');
+  assert.ok(!appareils('web').has('https://push.exemple.invalid/1') && !appareils('web').has('https://push.exemple.invalid/2'));
+  assert.ok(appareils('apple').has('j3-nouveau') && !appareils('apple').has('j3'), 'le jeton relu');
+  assert.deepEqual([s.partis.apple.length, s.partis.web.length], [18, 18]);
+  assert.equal(new Set(s.partis.apple.map((x) => x.envoi)).size, 18, 'une fois chacun');
+  assert.ok(retenusWeb.length === 8);
+  s.p.arreter();
+
+  // Un autre soir : retenus pendant une coupure, puis rouverts le lendemain à midi ; ils quittent la mémoire.
+  let lacher2 = () => {};
+  const retenue2 = new Promise<void>((r) => { lacher2 = r; });
+  let attentes2 = 0;
+  const t = soirDuPlanificateur({ ceQuiAttend: async () => { attentes2 += 1; await retenue2; return rien; } });
+  t.p.demarrer();
+  await t.attendre(() => attentes2 === 16, 'seize envois retenus');
+  t.p.arreter();
+  lacher2();
+  await t.attendre(() => t.fins('soir fini') === 1 && t.fins('soir web fini') === 1, 'les deux files s’arrêtent');
+  assert.equal(t.p.retenusEnMemoire(), 16);
+  t.horloge.regler(instantParis('2026-12-24', 12, 0));
+  t.p.demarrer();
+  assert.equal(t.p.retenusEnMemoire(), 0, 'rouvert un autre jour : plus rien en mémoire');
+  t.p.arreter();
 });
