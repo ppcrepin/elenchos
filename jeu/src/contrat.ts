@@ -594,7 +594,8 @@ export type Cercle = {
 export type SurpriseProche = {
   readonly texte: TexteNomme;
   readonly reponse: ReponseAffichee;
-  /** « Tu pensais à Paul. » ; null : la personne désignée a quitté le cercle (« un ancien membre », mots d'UX). */
+  /** « Tu pensais à Paul. » ; null : la personne désignée a quitté le cercle, et l'écran n'écrit aucune ligne à la place
+   *  (D-067, précisé par délégation le 23 décembre). */
   readonly tuPensais: Visage | null;
 };
 
@@ -606,16 +607,19 @@ export type Proche = {
   /** Les huit tensions : d'abord celles où vous êtes nets tous les deux, puis les autres, dans l'ordre fixe (4.3). Ton
    *  curseur est ton portrait entier ; le sien, d'après ses réponses révélées (règle 19). */
   readonly curseurs: readonly { readonly toi: CurseurAffiche; readonly lui: CurseurAffiche }[];
-  /** De la plus récente à la plus ancienne. L'écran en montre deux, puis « Voir tout ». */
+  /** De la plus récente à la plus ancienne. L'écran d'un proche a deux pages, le portrait puis ses surprises, une liste
+   *  par pages (D-112). */
   readonly surprises: readonly SurpriseProche[];
 };
 
-/** Une ligne des titres passés : un titre ou un badge, ses titulaires présents, et combien d'anciens membres l'avaient
+/** Jamais leur nombre : un nombre aide à deviner qui (règle 4, R7). */
+export type AnciensMembres = 'aucun' | 'un' | 'plusieurs';
+/** Une ligne des titres passés : un titre ou un badge, ses titulaires présents, et s'il y avait des anciens membres
  *  (D-045 point 2 ; deux anciens membres ne se distinguent pas, règle 4). */
 export type LigneTitrePasse = {
   readonly distinction: Titre | Badge;
   readonly titulaires: readonly Visage[];
-  readonly anciensMembres: number;
+  readonly anciensMembres: AnciensMembres;
 };
 
 /** 5.5 : titres des semaines passées, de la plus récente à la plus ancienne, sans total (R7). */

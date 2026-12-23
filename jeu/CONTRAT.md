@@ -389,9 +389,9 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
 - `POST /api/proche { cercle, membre }` → `Proche` (4.3) :
   - le visage et ses distinctions ;
   - les huit paires de curseurs, toi et lui superposés : d'abord les tensions où vous êtes nets tous les deux, puis les autres, dans l'ordre fixe. Ton curseur est ton portrait entier ; le sien, d'après ses réponses révélées (règle 19) ;
-  - ses surprises, de la plus récente à la plus ancienne, avec « Tu pensais à {pseudo} », ou « un ancien membre » si la personne désignée a quitté le cercle (mots d'UX). L'écran en montre deux, puis « Voir tout ».
+  - ses surprises, de la plus récente à la plus ancienne, avec « Tu pensais à {pseudo} », sans aucune ligne à sa place si la personne désignée a quitté le cercle (D-067, précisé par délégation le 23 décembre). L'écran d'un proche a deux pages, le portrait puis ses surprises, une liste par pages (D-112).
 
-  Jamais un chiffre d'accord, un tri par écart, un nombre de surprises (D-010, question 2 ; maquette 4.3). **Erreurs** : `introuvable`, `non_connecte`.
+  Jamais un chiffre d'accord, un tri par écart, un nombre de surprises (D-010, question 2 ; maquette 4.3). Rien ne signale que son portrait a bougé : ni animation, ni marque « nouveau », ni historique, ni avant et après ; l'écran ne garde pas l'état d'un soir précédent (Juridique, `curseur-proche-juridique.md` 1.2, condition 1 ; testé). **Erreurs** : `introuvable`, `non_connecte`.
 - **Toucher son propre visage** ouvre son portrait, dans Moi (E3).
 - **« Famille ▾ »** ouvre 5.6 (`GET /api/cercles`).
 
@@ -755,7 +755,7 @@ Le corps d'une erreur ne contient que son code : jamais de message, de valeur re
 | Quitter un cercle | **nouveau** (mots de 5.7 à reprendre) ; 5.1 quand il ne reste aucun cercle | `POST /api/cercle/quitter` | — |
 | Réponse en retard acceptée | **nouveau** (`A_ECRIRE`) : la phrase du jour, puis « Continuer » vers la révélation | `ReponseFaite.enRetard` | `ReponseFaite` |
 | « Rien à deviner dans {nom} aujourd'hui » | **nouveau** (mots de la maquette 5.8) | `Repere.cercles` (`rien`) | `Aujourdhui` |
-| Un ancien membre, sur l'écran d'un proche | **nouveau** (`A_ECRIRE`) : « Tu pensais à un ancien membre » | `SurpriseProche.tuPensais` null | `Proche` |
+| Un ancien membre, sur l'écran d'un proche | **retiré** : aucune ligne à la place de « Tu pensais à … » (D-067, précisé par délégation le 23 décembre) | `SurpriseProche.tuPensais` null | `Proche` |
 | Connexion expirée | **nouveau** (mots d'UX, dans `public/textes.js`) | `connexion_expiree` | — |
 
 ## 8. Ce que ce contrat touche
@@ -835,7 +835,7 @@ Et deux précisions de Juridique, sans décision touchée : le lien d'invitation
    - le défi d'un joueur inscrit, l'écran Rejoindre et la ligne « Défi … à finir » ;
    - quitter un cercle (5.7, avec « un ancien membre »), et 5.1 sans cercle ;
    - la réponse en retard acceptée ;
-   - « un ancien membre » sur l'écran d'un proche et dans les titres passés ;
+   - « un ancien membre » dans les titres passés (sur l'écran d'un proche, aucune ligne : D-067, précisé le 23 décembre) ;
    - ~~« Connecté avec Apple » dans les Réglages~~ : « Connexion : Apple » (UX, `mots-etape2.md`, partie 17 ; travail 2-9) ;
    - N13 sans invitant ; « Effacer mes réponses » et sa confirmation ;
    - l'écran Inviter dans un cercle de démonstration, où aucune invitation ne part (2.16) : `cercles.inviter.demonstration`, branché (travail 2-10) ;

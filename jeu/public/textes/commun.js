@@ -116,4 +116,11 @@ export const COMMUN = Object.freeze({
     titre: 'Elenchos se joue sur iPhone',
     texte: 'Le jeu est fait pour un téléphone : il ne s’ouvre pas sur Mac. Ouvre Elenchos sur ton iPhone.',
   }),
+  /** Les gestes de page des listes qui ne tiennent pas dans l'écran (D-112 point 2 ; mots-jeu-entier.md, 9.1, 15 et
+   *  16). « Plus anciennes › » pour une liste rangée dans le temps, « Suivant › » pour les autres (tensions, curseurs). */
+  pages: Object.freeze({
+    retour: '← Retour',
+    plusAnciennes: 'Plus anciennes ›',
+    suivant: 'Suivant ›',
+  }),
 });
