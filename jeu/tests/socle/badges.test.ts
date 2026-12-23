@@ -19,7 +19,10 @@
 // - les lectures ne changent rien, une fois le dimanche figé ;
 // - vu annoncé (`aVuLAnnonce`, Game design, 23 décembre, partie 4) : ce que la révélation annonce l'est pour un joueur
 //   quand sa marque atteint la dernière étape qui l'annonce ; la marque ne recule pas (« Revoir ») ; rien avant le 18h
-//   du jour, tout au 18h suivant ; vrai quand rien n'est à annoncer ;
+//   du jour, tout au 18h suivant ; ce que sa révélation n'annonce pas, seulement au 18h suivant ;
+// - la lecture gardée de la phrase ne recule pas : un dimanche plus ancien, relu, ne remplace pas celle d'un plus
+//   récent ; un titulaire parti pendant que le planificateur attend le verrou du cercle n'a pas de Pas de Côté, et le
+//   planificateur n'a pas d'erreur ;
 // - Le Fidèle (règle 12) : tous les textes que la semaine a eus ; six, après un jour sans texte ; aucun Fidèle dans une
 //   semaine sans texte (Game design, 23 décembre, partie 3).
 // Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
@@ -623,6 +626,8 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       assert.equal((await base.admin.query('SELECT titres_calcules FROM journee_cercle WHERE cercle_id = $1 AND jour = $2', [AUTRE.id, DIMANCHE_1])).rows[0]?.titres_calcules, true);
       assert.equal(echecsDesTemperaments(), avant, 'les tempéraments du 25 octobre ne sont pas refigés après ceux du 1er novembre');
       await base.admin.query('DELETE FROM reponse WHERE joueur_id = $1 AND texte_id = $2', [n('Yann').id, T(5)]);
+      // La prise du 25 octobre écrit aussi la lecture de la phrase de Zoé : elle ne remplace pas celle du 1er novembre.
+      assert.deepEqual(await lectureGardee('Zoe'), [{ jour: DIMANCHE_2, nettes: 1 }]);
     });
   });
 
@@ -665,5 +670,33 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         [AUTRE.id, DIMANCHE_4])).rows, [{ eveille: true, titres_calcules: true }]);
       assert.deepEqual(await fideles(DIMANCHE_4), []);
     });
+  });
+
+  // En dernier : Paul quitte « Amis ».
+  test('un titulaire part pendant que le planificateur attend le verrou du cercle : son Pas de Côté ne s’écrit pas, sans erreur', async () => {
+    // Le Pas de Côté de jeudi dans « Amis » (Léa et Paul), retiré pour que le planificateur le refige. Un départ tient le
+    // verrou du cercle ; le planificateur a lu les membres, calculé Léa et Paul, et attend. Paul part. Le planificateur
+    // relit les membres restés : il écrit Léa seule, sans erreur de clé étrangère.
+    await base.admin.query("DELETE FROM titre WHERE cercle_id = $1 AND jour = $2 AND sorte = 'pas_de_cote'", [AMIS.id, JEUDI]);
+    const lignes: string[] = [];
+    const depart = await base.admin.connect();
+    try {
+      await depart.query('BEGIN');
+      await depart.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [AMIS.id]);
+      const planificateur = figerLesPasDeCoteEnAttente({ pools: { jeu: base.module('jeu'), menage: base.module('menage') }, cle: CLE_REPONSES_TEST,
+        journal: creerJournal((x) => lignes.push(x)), maintenant: A_PARIS(VENDREDI, 17) });
+      const fin = Date.now() + 10_000;
+      while (((await base.admin.query("SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND NOT granted AND objsubid = 1")).rowCount ?? 0) < 1) {
+        if (Date.now() > fin) throw new Error('le planificateur n’attend pas le verrou du cercle');
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      await depart.query('DELETE FROM membre WHERE id = $1', [membre(AMIS.id, 'Paul')]);
+      await depart.query('COMMIT');
+      await planificateur;
+    } finally {
+      depart.release();
+    }
+    assert.deepEqual(lignes.filter((l) => l.includes('"evenement":"erreur"')), []);
+    assert.deepEqual(await titresEnBase(AMIS.id, JEUDI), pasDeCoteEnBase(AMIS.id, ['Lea'], T(11)));
   });
 });
