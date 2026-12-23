@@ -29,7 +29,7 @@ import { creerCoupure, DELAI_ECRITURE_COUPURE_MS, DELAI_REQUETE_COUPURE_MS, empr
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { creerPlanificateur, type Minuteur } from '../../src/serveur/planificateur.ts';
-import { ECHEC_LIEN, fabriquerLienDeCoupure, LienNonVerifie, retirerLeLienDeCoupure } from '../../outils/lien-coupure.ts';
+import { ECHEC_LIEN, fabriquerLienDeCoupure, LienNonVerifie, phraseDEchec, RetraitNonVerifie, retirerLeLienDeCoupure } from '../../outils/lien-coupure.ts';
 import { baseDeTest, JOURS, nouveauJoueur, peupler, PROPRIETAIRE_DE_TEST, urlDeTest, type BaseDeTest } from './aides.ts';
 
 const JEU = join(import.meta.dirname, '..', '..');
@@ -106,6 +106,23 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal((await lire(coupure, quatrieme)).statut, 403, 'plus aucun lien que le porteur tient ne vaut');
       assert.equal(ECHEC_LIEN.plusAucunLien, 'L’outil n’a pas pu faire ce geste. Plus aucun lien ne vaut : refaites la ligne.');
       assert.equal(ECHEC_LIEN.rienNAChange, 'L’outil n’a pas pu faire ce geste. Rien n’a changé.');
+      assert.equal(phraseDEchec(new LienNonVerifie('lecture')), ECHEC_LIEN.rienNAChange);
+      assert.equal(phraseDEchec(new LienNonVerifie('echec', false)), ECHEC_LIEN.plusAucunLien);
+
+      // « --retirer » qui échoue en chemin : il ne sait pas si le lien est retiré, et le dit (seconde revue, constat F).
+      // La vérification échoue après le retrait : le lien est bien retiré.
+      const cinquieme = jetonDuLien((await fabriquerLienDeCoupure(proprietaire, comptes, adresse)).lien);
+      await assert.rejects(retirerLeLienDeCoupure(proprietaire, base.module('jeu')), (e) => e instanceof RetraitNonVerifie);
+      assert.equal((await lire(coupure, cinquieme)).statut, 403, 'retiré quand même');
+      // Le retrait lui-même échoue : le lien vaut encore.
+      const sixieme = jetonDuLien((await fabriquerLienDeCoupure(proprietaire, comptes, adresse)).lien);
+      const muette = { query: () => Promise.reject(new Error('base muette')) } as unknown as pg.Pool;
+      await assert.rejects(retirerLeLienDeCoupure(muette, comptes), (e) => e instanceof RetraitNonVerifie && e.cause instanceof Error);
+      assert.equal((await lire(coupure, sixieme)).statut, 200, 'pas retiré');
+      // Dans les deux cas, la même phrase : « peut-être ».
+      assert.equal(phraseDEchec(new RetraitNonVerifie('retrait')), ECHEC_LIEN.retraitIncertain);
+      assert.equal(ECHEC_LIEN.retraitIncertain, 'L’outil n’a pas pu faire ce geste. Le lien est peut-être déjà retiré : vérifiez avec l’équipe.');
+      assert.equal(phraseDEchec(new Error('autre')), 'L’outil n’a pas pu faire ce geste.');
     });
   });
 }

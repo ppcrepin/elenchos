@@ -8,7 +8,9 @@
 //    après le remplacement (la vérification, par exemple), il remet l'ancienne empreinte, et dit « Rien n'a changé. » ;
 //    s'il ne peut pas la remettre, il dit « Plus aucun lien ne vaut : refaites la ligne. » (revue de code de la
 //    coupure, constat 3 : avant, l'ancien lien mourait sans que le porteur le sache).
-// 2. `node outils/lien-coupure.ts --retirer` : plus aucun lien ne vaut (« Ce lien ne marche pas »).
+// 2. `node outils/lien-coupure.ts --retirer` : plus aucun lien ne vaut (« Ce lien ne marche pas »). S'il échoue, il ne
+//    sait pas si le retrait est fait, et le dit : « Le lien est peut-être déjà retiré : vérifiez avec l'équipe. »
+//    (seconde revue de code de la coupure, constat F : avant, « Rien n'a changé. », qui pouvait être faux).
 //
 // Il ne coupe ni ne rouvre jamais le jeu, et n'a pas besoin des clés du serveur : la base ne garde que l'empreinte
 // SHA-256 du jeton, sans clé. Il range cette empreinte au nom du propriétaire de la base, seul à pouvoir la changer
@@ -35,10 +37,20 @@ export class LienNonVerifie extends Error {
   }
 }
 
-/** Les deux phrases d'un échec de la fabrication, selon que l'ancien lien vaut encore ou non. */
+/** Le retrait a échoué en chemin : la base garde peut-être encore l'empreinte, peut-être plus. `cause` : l'erreur
+ *  d'origine. */
+export class RetraitNonVerifie extends Error {
+  override name = 'RetraitNonVerifie';
+  constructor(raison: string, cause?: unknown) {
+    super(raison, cause === undefined ? undefined : { cause });
+  }
+}
+
+/** Les phrases d'un échec : deux pour la fabrication, selon que l'ancien lien vaut encore ou non ; une pour le retrait. */
 export const ECHEC_LIEN = {
   rienNAChange: 'L’outil n’a pas pu faire ce geste. Rien n’a changé.',
   plusAucunLien: 'L’outil n’a pas pu faire ce geste. Plus aucun lien ne vaut : refaites la ligne.',
+  retraitIncertain: 'L’outil n’a pas pu faire ce geste. Le lien est peut-être déjà retiré : vérifiez avec l’équipe.',
 } as const;
 
 const silencieux = { ecrire() { /* l'outil n'écrit pas au journal du serveur */ } };
@@ -93,12 +105,24 @@ async function coupeDepuis(comptes: pg.Pool): Promise<Date> {
   return d;
 }
 
-/** Retire le lien : plus aucun ne vaut. Vérifie, sous le module des comptes, que la base n'en garde plus. */
+/** Retire le lien : plus aucun ne vaut. Vérifie, sous le module des comptes, que la base n'en garde plus. Lève
+ *  `RetraitNonVerifie` si un pas échoue, quel qu'il soit. */
 export async function retirerLeLienDeCoupure(proprietaire: pg.Pool, comptes: pg.Pool): Promise<void> {
-  const r = await proprietaire.query('UPDATE coupure SET empreinte_lien = NULL');
-  if (r.rowCount !== 1) throw new LienNonVerifie('ligne absente');
-  const v = await comptes.query<{ empreinte_lien: string | null }>('SELECT empreinte_lien FROM coupure');
-  if (v.rows.length !== 1 || v.rows[0]?.empreinte_lien !== null) throw new LienNonVerifie('retrait');
+  try {
+    const r = await proprietaire.query('UPDATE coupure SET empreinte_lien = NULL');
+    if (r.rowCount !== 1) throw new RetraitNonVerifie('ligne absente');
+    const v = await comptes.query<{ empreinte_lien: string | null }>('SELECT empreinte_lien FROM coupure');
+    if (v.rows.length !== 1 || v.rows[0]?.empreinte_lien !== null) throw new RetraitNonVerifie('retrait');
+  } catch (e) {
+    throw e instanceof RetraitNonVerifie ? e : new RetraitNonVerifie('retrait', e);
+  }
+}
+
+/** La phrase d'un échec de l'outil, sur sa sortie d'erreur. */
+export function phraseDEchec(e: unknown): string {
+  if (e instanceof RetraitNonVerifie) return ECHEC_LIEN.retraitIncertain;
+  if (e instanceof LienNonVerifie) return e.ancienRemis ? ECHEC_LIEN.rienNAChange : ECHEC_LIEN.plusAucunLien;
+  return 'L’outil n’a pas pu faire ce geste.';
 }
 
 async function principal(): Promise<void> {
@@ -130,8 +154,7 @@ async function principal(): Promise<void> {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   principal().catch((e: unknown) => {
-    const phrase = e instanceof LienNonVerifie ? (e.ancienRemis ? ECHEC_LIEN.rienNAChange : ECHEC_LIEN.plusAucunLien) : 'L’outil n’a pas pu faire ce geste.';
-    process.stderr.write(`${phrase}\n`);
+    process.stderr.write(`${phraseDEchec(e)}\n`);
     process.exit(1);
   });
 }
