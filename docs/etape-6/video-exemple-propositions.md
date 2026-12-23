@@ -6,9 +6,11 @@
 - *Game design (`rapports/video-exemple-game-design.md`) : l'école en forêt, les piscines, les chiens ;*
 - *Contenu (`rapports/video-exemple-contenu.md`) : les piscines, les maisons flottantes, le dirigeable.*
 
-*L'orchestrateur a retenu les chiens (Game design), les maisons flottantes (Contenu) et les piscines, proposées par les deux, dans la version de Game design. Il a écarté :*
+*Retenus par l'orchestrateur : les maisons flottantes et le dirigeable, de Contenu ; les piscines, proposées par les deux, dans la version de Game design. Écartés :*
 - *l'école en forêt, parce qu'un vrai texte sur la classe dehors existe (proposition n° 1631, d'après Contenu) ;*
-- *le dirigeable, que Contenu juge le moins neutre, et qui est trop proche des machines volantes.*
+- *les chiens, de Game design, que la première version de ce document recommandait. L'orchestrateur ne garde pour la vidéo que des sujets que les recoupements ont passés sans réserve (`rapports/video-exemple-recoupement.md`, `rapports/video-exemple-chiens-second-avis.md`).*
+
+*Relectures de la première version : Cohérence (`rapports/video-exemple-coherence.md`, compatible avec réserves, 9 écarts) et Vérificateur (`rapports/video-exemple-verification.md`, OK avec corrections, clarté 8/10). Leurs corrections sont appliquées ici ; celles qui portaient sur les chiens sont sans objet. Le dirigeable est recoupé à part (`rapports/video-exemple-dirigeable.md`).*
 
 ## Ce qui ne change pas
 
@@ -23,29 +25,21 @@ Longueurs comptées par l'orchestrateur, en signes, apostrophes courbes, compar�
 
 | | Titre | Lignes | Raisons r1 à r4 |
 |---|---|---|---|
-| Chiens | 36 | 78, 36, 48 | 40, 56, 66, 55 |
 | Maisons flottantes | 35 | 82, 38, 47 | 42, 54, 66, 56 |
 | Piscines | 37 | 81, 35, 47 | 42, 57, 65, 56 |
+| Dirigeable | 36 | 81, 39, 47 | 44, 57, 63, 58 |
+
+Deux lignes dépassent l'actuel : la ligne 2 des maisons, d'un signe, et la ligne 2 du dirigeable, de deux signes.
 
 ## Le message au porteur
 
 > **Trois exemples pour la vidéo**
 >
-> Comme aujourd'hui, ce sont des textes inventés, et la vidéo l'écrit à l'écran. Un vrai texte pourrait dévoiler un jour du jeu à vos proches. Il mettrait aussi de vrais élus dans une publicité, à quelques mois de la présidentielle.
+> Comme aujourd'hui, ce sont des textes inventés, et la vidéo l'écrit à l'écran. Un vrai texte pourrait dévoiler à vos proches un jour du jeu. Il mettrait aussi un vrai vote de l'Assemblée dans une vidéo de présentation, à quelques mois de la présidentielle.
 >
-> Rien d'autre ne change : même musique, même rythme, même fin. Chaque texte a la longueur de l'actuel. Comme lui, il oppose la prudence et l'envie d'essayer.
+> Rien d'autre ne change : même musique, même rythme, même fin. Chaque texte a la longueur de l'actuel, à deux signes près. Comme lui, il oppose la prudence et l'envie d'essayer.
 >
-> **1. Des chiens pour flairer les maladies** (mon choix)
-> - Des chiens dressés pourraient aider les hôpitaux à repérer certaines maladies.
-> - Le patient soufflerait sur un tissu.
-> - Un médecin vérifierait toujours par une analyse.
->
-> Pour : « La médecine n'avance que si l'on essaie. » et « Un chien, c'est un examen sans aiguille et sans attente. »
-> Contre : « Un examen doit faire ses preuves avant d'être proposé aux malades. » et « Former un seul chien prend des mois et coûte très cher. »
->
-> Un chien à l'hôpital fait sourire, et le sujet étonne. C'est aussi le texte où la phrase de la vidéo, « tu as fait passer l'innovation avant la précaution », se comprend le mieux.
->
-> **2. Des maisons flottantes sur les lacs**
+> **1. Des maisons flottantes sur les lacs** (mon choix)
 > - Dans les communes volontaires, on pourrait habiter à l'année une maison flottante.
 > - Trente maisons au plus sur chaque lac.
 > - Elles devraient résister aux plus fortes crues.
@@ -53,9 +47,9 @@ Longueurs comptées par l'orchestrateur, en signes, apostrophes courbes, compar�
 > Pour : « Vivre sur un lac, c'est une idée d'avenir. » et « On loge des familles sans prendre un mètre de terrain. »
 > Contre : « Personne ne sait comment ces maisons tiendraient dans une tempête. » et « Amener l'eau et l'électricité sur un lac coûterait cher. »
 >
-> C'est le plus rêveur des trois. Il est un peu plus loin du quotidien d'une famille.
+> D'après le spécialiste des textes, c'est le plus rêveur. Une maison sur l'eau, chacun s'y voit ou non : une famille s'y partage sans se fâcher.
 >
-> **3. Des piscines filtrées par des plantes**
+> **2. Des piscines filtrées par des plantes**
 > - Des piscines publiques pourraient remplacer le chlore par des plantes aquatiques.
 > - L'eau serait contrôlée chaque jour.
 > - L'essai durerait trois ans, puis serait évalué.
@@ -63,32 +57,56 @@ Longueurs comptées par l'orchestrateur, en signes, apostrophes courbes, compar�
 > Pour : « Pour faire mieux, il faut d'abord essayer. » et « Se baigner sans avoir les yeux qui piquent, quel bonheur. »
 > Contre : « Sans chlore, personne ne peut garantir une eau saine aux enfants. » et « Les plantes prennent une place que les villes n'ont pas. »
 >
-> C'est l'image la plus estivale. Mais certains verront « sans chlore » comme le choix prudent. La phrase de la vidéo leur semblerait alors à l'envers.
+> C'est l'image la plus estivale. Mais beaucoup verront « sans chlore » comme le choix prudent. La phrase de la vidéo, « tu as fait passer l'innovation avant la précaution », leur semblerait alors à l'envers.
 >
-> Les deux spécialistes ne classent pas pareil. Celui des règles du jeu préfère les chiens. Celui des textes, qui n'avait pas proposé les chiens, préfère les piscines.
+> **3. Survoler les montagnes en dirigeable**
+> - Des dirigeables électriques pourraient survoler les parcs nationaux à 300 mètres.
+> - Aujourd'hui, le minimum est de 1 000 m.
+> - Il y aurait dix vols par jour, l'été seulement.
+>
+> Pour : « Voler sans bruit, voilà le voyage de demain. » et « Les villages de montagne gagneraient des visiteurs l'été. »
+> Contre : « On ignore comment aigles et marmottes réagiraient à ces engins. » et « Le vent clouerait ces dirigeables au sol un jour sur deux. »
+>
+> C'est le plus spectaculaire. Mais il peut rappeler un débat plus vif, le tourisme contre la nature. Et c'est encore une machine.
+>
+> Les deux spécialistes n'ont pas jugé les mêmes textes. Celui des textes préfère les piscines, dans une version un peu différente, puis les maisons. Celui des règles du jeu, qui n'a vu ni les maisons ni le dirigeable, classait les piscines en dernier, à cause de la phrase.
 >
 > Une fois votre choix fait, je refais la vidéo, je la fais relire, puis je vous l'envoie.
 >
-> *Renvois : `docs/etape-6/video-exemple-propositions.md` ; D-090, D-093.*
+> *Renvois : `docs/etape-6/video-exemple-propositions.md` ; D-076, D-090, D-093.*
 
 ## La question (après « j'ai lu »)
 
 - En-tête : `Exemple`
 - Question : « Quel texte inventé montre-t-on dans la vidéo ? »
-- Option 1 : **Les chiens (Recommandé)** : le sujet étonne et fait sourire, et la phrase de la vidéo s'y lit le mieux.
-- Option 2 : **Les maisons flottantes** : le plus rêveur, un peu loin du quotidien.
-- Option 3 : **Les piscines** : l'image la plus estivale, mais la phrase de la vidéo peut sembler à l'envers.
+- Option 1 : **Les maisons flottantes (Recommandé)** : le plus rêveur, et il partage une famille sans la fâcher.
+- Option 2 : **Les piscines** : l'image la plus estivale, mais la phrase de la vidéo peut sembler à l'envers.
+- Option 3 : **Le dirigeable** : le plus spectaculaire, mais il rappelle un débat plus vif.
 
 ## Après le choix
 
-1. **Dans le code**, remplacer T01 dans `jeu/outils/video/ecrans-video.ts`, lignes 39 à 52, ainsi que le commentaire de `scenario.js`, ligne 296. Le moteur calcule la phrase du jour à partir de la tension et des pôles : il faut les tirer du nouveau texte, pas du lot d'exemple. `jeu/textes/exemple.json` ne change pas : il sert aux tests et au lot local.
+0. **Avant de toucher au code**, faire relire le texte choisi, avec le modèle de relecture (D-071) : une annotation à l'aveugle (la tension et les pôles se lisent-ils seuls ?), puis une passe de l'adversaire. Ce sont les demandes de Contenu, dans sa limite 4.
+1. **Dans le code**, dans `jeu/outils/video/ecrans-video.ts` :
+   - remplacer le texte des lignes 39 à 52 ;
+   - y déclarer la tension, le sens, et le côté et le pôle de chaque raison ;
+   - faire calculer la phrase du jour à partir de ce texte, et non plus à partir de T01 lu dans le lot d'exemple (lignes 58 à 63) ;
+   - corriger les commentaires des lignes 4, 38 et 55 à 57 ;
+   - corriger aussi le commentaire de `scenario.js`, ligne 296.
+
+   `jeu/textes/exemple.json` ne change pas : il sert aux tests et au lot local. C'est un choix de l'orchestrateur, alors que Game design et Contenu prévoyaient de le remplacer. Le texte de la vidéo ne passe donc plus par le contrôle des textes : E2 et E8 sont relues à la main.
 2. **Refaire les captures, puis comparer les mises en page** avec `--controler` : coupures des lignes, hauteur des raisons, place de « Favorable » et de r1. Les touchers dessinés, comme celui de 15,33 s sur r1, doivent tomber au même endroit.
 3. **Rendre la vidéo avec la musique Lumen**, puis la faire relire par Cohérence et par le Vérificateur.
+4. **Ajouter le sujet choisi à la liste des recoupements** des prochaines vagues de textes : aucun texte futur du jeu ne doit s'en approcher tant que la vidéo circule (recoupement, limite 2).
 
 ## Limites et doutes
 
 1. **Les coupures de lignes.** Le même nombre de signes ne garantit pas les mêmes coupures : il faut les mesurer sur les captures. Si une coupure change, on retouche un mot, sans changer le sens.
-2. **La lecture de la tension n'a été testée sur personne.** Pour les maisons, « idée d'avenir » peut aussi se lire « la tradition ou le changement ». Pour les piscines, « sans chlore » peut se lire comme de la précaution. Pour la vidéo, le texte est inventé et ne compte pour aucun portrait réel : le risque se limite à une phrase qui semblerait étrange.
-3. **La ressemblance avec le lot du jeu et avec de vrais textes.** Elle est vérifiée à part, par un agent qui a accès au lot et qui ne répond que par oui ou non. Contenu n'a trouvé aucune proposition de loi sur les piscines ni sur les maisons flottantes, seulement des questions d'élus. Pour les chiens, la recherche est en cours.
-4. **Les chiffres dans les raisons** sont des affirmations d'orateur, inventées, admissibles parce que le texte est présenté comme inventé.
-5. **Le rêve est une affaire de goût** (Game design). Les chiens étonnent et attendrissent plus qu'ils ne font rêver.
+2. **La lecture de la tension n'a été testée sur personne.** Pour les maisons, « idée d'avenir » est le lien le plus faible avec l'innovation, et peut se lire « la tradition ou le changement ». Pour les piscines, « sans chlore » peut se lire comme de la précaution. Le texte est inventé et ne compte dans aucun portrait réel : le risque se limite à une phrase qui semblerait étrange. Les deux rapports proposent un essai avec trois à cinq personnes hors de l'équipe.
+3. **Les ressemblances.**
+   - Avec le lot du jeu : un agent qui a accès au lot a répondu « conflit : non » pour les maisons et pour les piscines, sans rien citer. Pour le dirigeable, voir son recoupement.
+   - Avec de vrais textes : Contenu n'a trouvé aucune proposition de loi sur ces sujets, seulement des questions d'élus. Il a cherché sur le web, pas dans la base de l'Assemblée. « Aucun trouvé » ne veut donc pas dire « aucun n'existe ».
+4. **Les affirmations de fait dans les raisons** (« coûterait cher », « un jour sur deux ») sont des paroles d'orateur, inventées. Elles sont admissibles parce que le texte est présenté comme inventé.
+5. **Le rêve est une affaire de goût.** Aucun des trois textes n'a été montré à une vraie personne.
+6. **Une nuance sur les maisons** (Vérificateur) : « sans prendre un mètre de terrain » peut évoquer le débat sur les sols construits. C'est une interprétation, non retenue comme défaut.
+7. **Le dirigeable** est le moins neutre des trois, d'après Contenu, qui l'a proposé. C'est aussi le plus proche des machines volantes, écartées avec les drones.
+8. **D-093 (61,80 s)** reste à ratifier par le porteur : la durée n'est citée ici que pour dire qu'elle ne change pas.
