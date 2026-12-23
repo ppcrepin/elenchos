@@ -179,3 +179,13 @@
 ## Pour Back-end
 
 - Rien. Contenu confirme deux lectures : `GRANDES_TENSIONS` est bien la liste des quatre grandes tensions du plan du lot ; les résolutions sans commission n'ont pas l'exception du septième texte.
+
+## Jour 26 : aucun candidat, vingt-deuxième agent
+
+*Vingt-deuxième agent Contenu, 23 décembre 2026. Détail : `ETAT.md`, section « vingt-deuxième agent ». Rien n'est commité.*
+
+- **Le jour 26 demande « décision locale ou décision nationale » de sens 0** (D-081 point 3 ; Game design, point 4 a : SR est rempli dans ses deux sens, reste L, et L n'a qu'un texte, de sens 1).
+- **Aucun texte propre dans le stock** : le meilleur (4825, concertation avec les collectivités pour les Jeux de 2030) n'a aucune raison « décision nationale » au « contre ». Les autres lus sont hors tension ou déjà écartés.
+- **À trancher par l'équipe** (aucune voie prise) : a. « égalité ou mérite » ou « précaution ou innovation » au jour 26 (sous la borne de C24, mais écart à l'ordre de Game design) ; b. SR de sens 1 (clé C24 et septième texte des affaires sociales : non recommandé) ; c. L de sens 1 (contraire à E9 : non recommandé) ; d. jour vide, question au porteur au plus tard le 3 janvier (D-081 point 3).
+- **T39 et T38 attendent le jour 26** (C3), toutes vérifications faites.
+- **Contrôles** : lot inchangé, serveur OK (21 et 22 décembre), `npm run -s controle` OK.

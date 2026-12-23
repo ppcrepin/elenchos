@@ -1,4 +1,4 @@
-<!-- Rapport de Juridique (vidéo : deux précisions sur les conditions), recopié mot pour mot par l'orchestrateur (22 décembre 2026). -->
+<!-- Rapport de Juridique (vidéo : deux précisions sur les conditions), recopié mot pour mot par l'orchestrateur (23 décembre 2026). -->
 
 # Vidéo : deux précisions sur les conditions (Juridique)
 

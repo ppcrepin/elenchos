@@ -1,4 +1,4 @@
-<!-- Rapport de l'auteur (étape 3 : la relecture d'Apple pour les proches), recopié mot pour mot par l'orchestrateur (22 décembre 2026). -->
+<!-- Rapport de l'auteur (étape 3 : la relecture d'Apple pour les proches), recopié mot pour mot par l'orchestrateur (23 décembre 2026). -->
 
 # Étape 3 : la relecture d'Apple pour les proches (UX et Juridique)
 

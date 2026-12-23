@@ -1334,3 +1334,54 @@ Une ligne par clé, avec le contrôle qui la demande et la vérification qui la 
 - **Jour 26 : vide.** D-081, point 3 : la question au porteur se pose au plus tard le 3 janvier.
 - **Mise en service** : ce lot part dans une version suivante, avec un nouvel « allez-y » du porteur (D-082, point 1). La branche d'installation n'est pas touchée.
 - **Le sort de T41 et de T42 est à relire avant le jour 21** (le 10 ou le 11 janvier) : promulgation, saisine du Conseil constitutionnel. Au 22 décembre, la page du dossier ne montre ni l'une ni l'autre. Aucun gardien n'est nommé : à confier.
+
+## 23 décembre 2026 — vingt-deuxième agent Contenu : jour 26, aucun texte « décision locale » de sens 0 dans le stock
+
+*Même méthode, mêmes outils. Données du 20 décembre (votes jusqu'au 18 décembre), dans le scratchpad (`contenu-dl-*`, `contenu-travail/`). Scripts neufs à part, dans `contenu-22-scripts/` : `resume.py` (résumé d'un lot), `candidats.py` (votes du stock hors lot, hors attente, hors retraits, hors dossiers des essais et dossiers exclus, hors dossiers pleins ; « VU » si le numéro est déjà cité ici ou dans `verifications/a-traiter.md`), `carte.py` (stock par dossier), `expo.py` (exposé et dispositif des amendements, lien partiel), `motscles.py` (mots d'un thème dans le passage du débat), `locnat.py`, `pinno.py` et `emer.py` (marques d'argument de chaque pôle, côté « pour » et côté « contre », pour « décision locale ou nationale », « précaution ou innovation », « égalité ou mérite »). Sorties dans `contenu-22/`. Tâche donnée par l'orchestrateur : faire avancer T38 et T39, puis écrire les textes du 16 janvier (jour 26) et des jours suivants. `FORMAT.md`, les outils du dépôt et le lot ne sont pas touchés. Aucun commit par Contenu.*
+
+### 1. Ce que le jour 26 demande
+
+- **Tension** : D-081 point 3 et le rapport de Game design (point 4 a) : « Remplir d'abord l'autre sens de « solidarité ou responsabilité », puis L. » L'autre sens est rempli par T41 et T42 (3 sens 0 pour 2 sens 1). Reste L, et dans le sens qui manque : L n'a qu'un texte, T34, de sens 1. **Il faut donc un texte « décision locale ou décision nationale » de sens 0** : voter pour sert la décision locale.
+- **Forme** : toutes les formes passent C21 au jour 26 (fenêtre 1-28 avec T39 et T38 : amendements 8 adoptés pour 11 rejetés, titres en « Supprimer » 6 pour 8, articles 2 pour 2, texte entier 1 pour 0), sauf une résolution adoptée (2 pour 1 : une troisième ferait 3 sur 4). Rejets de la fenêtre : 14 (C20 : 10 à 18).
+- **Commission** (C25, fenêtre 1-28) : affaires sociales à 6, donc fermée (le septième texte de D-074 point 3 ne vaut que si le plafond bloque une grande tension, et L n'en est pas une) ; lois à 5 avec T39 ; finances 4 ; affaires économiques 3 ; les autres moins.
+- **Orateurs** (D-073 point 8) : aucun de T36 (jour 25) ni de T39 (jour 27) ; ni Yannick Monnet, ni Sylvie Bonnet, ni Constance de Pélichy (3 raisons chacun).
+- **Groupes** (C22) : après T39 et T38, Horizons & Indépendants a 6 raisons sur 120, les autres de 10 à 13 (La France insoumise 13). Une raison Horizons est la plus utile ; le serveur ne bloque pas (lot de lancement jugé sur ce qui reste possible).
+
+### 2. Ce qui a été lu, et pourquoi rien ne passe
+
+Le stock compte 583 votes hors lot (`contenu-22/cand-tout.txt`), dont 484 jamais cités ici (`contenu-22/nonvu-dossiers.txt`) : surtout les deux budgets de la sécurité sociale, le budget 2025, la fin de vie, les fraudes sociales et Mayotte, qui ne donnent pas de texte local. Crible du thème dans les débats (`motscles.py`), puis des marques d'argument par côté (`locnat.py`, `contenu-22/locnat.txt` : 30 votes, presque tous déjà cités ici). Lus en entier dans cette passe :
+
+- **4825** (Jeux de 2030, amendement n° 212 de Denis Fégné après l'article 12, rejeté 31 contre 69 le 17 décembre 2025 ; concertation régulière obligatoire entre le comité d'organisation, l'État et les collectivités sur les sites, les ouvrages et les contributions). Le meilleur candidat de sens 0 : le « pour » parle bien de décision locale (Denis Fégné : éviter « toute marginalisation des collectivités territoriales dans la conduite de projets qui les concernent » ; Benjamin Lucas-Lundy : « mieux associer les habitants et les collectivités aux décisions »). **Écarté** : personne au « contre » ne défend la décision nationale (C13 : une attendue par côté). Olga Givernet dit que la concertation existe déjà, Sandrine Le Feur parle de l'empreinte carbone, Géraldine Bannier de la conduite du débat. Même défaut que 8421 et 6574.
+- **926** (débits de boissons en zone rurale, amendement n° 14 de Gérard Leseul, mars 2025) : transfert d'une licence hors de la commune ; débat technique, tension illisible.
+- **4700** (statut de la Polynésie française, article 43, amendement n° 1, décembre 2025) : les deux côtés invoquent une décision locale (les communes, ou le Pays) ; le « pour » parle aussi d'indépendance. Écarté.
+- **4955** (logement des agents publics, suppression de l'article 4, janvier 2026 : déroger au plan local d'urbanisme) : la dérogation est donnée aux maires ; le « pour » parle d'environnement, le « contre » de souplesse locale. Pas L.
+- **10364 et 10366** (communes nouvelles, articles 1er et 3, adoptés le 7 décembre 2026) : hors du stock (orateurs rangés sous d'autres scrutins) ; lus quand même : décision locale contre décision locale (communes, intercommunalités, départements), pas L.
+- **6579 et 6610** (montagne, après l'article 1er et article 6) : trop peu d'orateurs pour quatre groupes ; le dossier n'a plus qu'une place.
+- **8313 à 8403** (protection des enfants, juillet 2026) : peines et procédure, « sécurité ou liberté ».
+- **3036** (statut de l'élu local, article 24) : déclaration des cadeaux, transparence, pas L. **2959 à 3017**, même texte : indemnités et garanties des élus.
+- **5227** (patrimoine immobilier de l'État) : organisation interne de l'État, pas L.
+- **6529** (propulsion vélique, suppression de l'article 2) : exonération de cotisations, pas L ni P.
+- **10022, 10043, 10062** (rapports locatifs, deuxième lecture) : encadrement des loyers, « État ou privé », comme 10055 et 10027 déjà écartés.
+- Déjà réglés ailleurs et non relus : 10401, 8609, 6574, 1695, 8421, 6075, 5428, 4724, 4948 ; la Corse autonome (dossier d'un essai) ; Paris, Lyon et Marseille et le mode de scrutin municipal (essais) ; 2669 (Mayotte : D-053 point 2).
+
+**Constat** : avec les règles actuelles, le stock du 18 décembre ne contient aucun texte propre « décision locale » de sens 0. Le défaut est toujours le même : quand un vote donne du pouvoir aux élus locaux, le camp d'en face répond sur la méthode ou le coût, presque jamais au nom de la décision nationale. Les votes nouveaux n'arrivent pas avant le 5 janvier (l'Assemblée ne siège pas).
+
+### 3. Les voies possibles (aucune n'est prise)
+
+Elles relèvent de l'équipe (Game design, Cohérence) ou du porteur, pas de Contenu seul :
+- **a. « égalité ou mérite » ou « précaution ou innovation » au jour 26.** Chacune a deux textes du jour, un par sens : une troisième reste sous la borne haute de C24, sans clé. Mais Game design (point 4 a) écrit que les jours 21, 23 et 26 vont à « ces deux tensions » (solidarité ou responsabilité, puis L) : c'est un écart à son ordre, que D-081 point 3 reprend. Pistes non lues : un amendement rejeté du budget 2027 en « égalité ou mérite » (ce serait le quatrième texte de cette loi, permis par l'arbitrage à ratifier de D-074 point 5 ; amendements rejetés seulement, D-073 points 5 et 7) ; en « précaution ou innovation », aucun candidat propre (déjà relevé par le dix-neuvième agent).
+- **b. « solidarité ou responsabilité » de sens 1 au jour 26.** Elle porterait SR à 6 (clé C24) et il faudrait le septième texte des affaires sociales. Son critère (« le plafond de six bloque une grande tension ») ne tient pas bien : l'ordre de Game design ne demande plus SR au jour 26. Non recommandé.
+- **c. L de sens 1.** L aurait deux textes, tous deux de sens 1 : c'est ce qu'E9 veut éviter et ce que D-081 point 3 place en premier. Non recommandé.
+- **d. Laisser le jour 26 vide.** D-081 point 3 : si aucun remplaçant n'est prêt le 3 janvier, la question va au porteur. La question en cours (`docs/etape-6/sortie/textes-apres-jour-26.md`) n'est pas tranchée ; rien ici ne suppose sa réponse.
+- Tant que le jour 26 est vide, **T39 et T38 ne peuvent pas entrer** (C3 : les rangs se suivent). Elles sont prêtes, toutes vérifications faites (fidélité n° 14 ; lectures à l'aveugle des textes et des raisons ; relevé ; recoupement libre).
+
+### 4. T38 et T39 : rien à faire de plus avant l'entrée
+
+- Inchangées. À l'entrée (T39 au jour 27, T38 au jour 28, le jour 26 posé) : la commission des affaires étrangères (`PO59047`) à ajouter à la table des commissions de la source ; les clés que l'outil donnera alors (empreintes à prendre à l'entrée, elles dépendent du rang) : C18 sur le titre de T39 ; C18 sur le titre et la ligne 0 de T38 ; `C24:lot:-:tension:SO:6` ; `C24:lot:-:tension:EP:6` ; C27 pour T39 (vote du 27 juin 2025 : un peu plus de 18 mois et demi au 17 janvier ; deux votes de plus de 18 mois au lot, sous le cinquième).
+- Essai d'entrée déjà fait par le dix-neuvième agent avec des fiches-ébauches (`contenu-19/essai/B-avec`) : OK. À refaire avec la vraie fiche du jour 26, quand elle existera.
+
+### 5. Contrôles
+
+- Lot inchangé. `node outils/controle-textes.ts textes/a-ne-pas-ouvrir/lot-test.json --premier-jour 2026-12-21` (puis `2026-12-22`) `--lancement --comptes --confirmations … --organes …` : **OK** (`contenu-22/base-2026-12-21.txt`, `base-2026-12-22.txt`).
+- `npm run -s controle` dans `jeu/` : **OK**, code de sortie 0, avant et après l'écriture de ce journal, lu dans `contenu-22/npm-controle.txt` et `contenu-22/npm-controle-apres.txt`.
+- Aucun fichier du dépôt changé, sauf ce journal et `verifications/a-traiter.md`. Aucun dossier de vérification neuf : aucun texte n'a été écrit.
