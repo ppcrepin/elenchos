@@ -14,4 +14,4 @@
 
 **Décisions touchées** : la condition 2 précise D-097 point 3 sur le moment où la question est posée. Aucune décision du porteur n'est touchée.
 
-**Limite** : je n'ai pas vu le lot. Si E9 se compte sur une fenêtre de 56 jours qui glisse jour après jour, un décalage d'un jour peut faire entrer ou sortir un texte au bord d'une fenêtre. Contenu doit vérifier avec l'outil que l'écart ne grandit sur aucune fenêtre. Rien n'a été ouvert sous `jeu/textes/a-ne-pas-ouvrir/`, aucun fichier modifié.
+**Limite** (remplacée le même jour : la condition se lit désormais sur le plus grand écart de chaque tension, voir la fin de D-097 point 3) : je n'ai pas vu le lot. Si E9 se compte sur une fenêtre de 56 jours qui glisse jour après jour, un décalage d'un jour peut faire entrer ou sortir un texte au bord d'une fenêtre. Contenu doit vérifier avec l'outil que l'écart ne grandit sur aucune fenêtre. Rien n'a été ouvert sous `jeu/textes/a-ne-pas-ouvrir/`, aucun fichier modifié.
