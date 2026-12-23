@@ -5,11 +5,15 @@
 // - L'onglet Moi de l'étape 2, réduit au pseudo et à l'entrée des Réglages (plan-etape2.md, partie 1). Depuis « Moi,
 //   réduit » (23 décembre 2026), ecrans/moi.js dessine le portrait et n'appelle plus cet écran que si le serveur ne sert
 //   pas encore `GET /api/moi` (`introuvable`) ; il prend ici `sousEcranDeMoi`, `ouvrirReglages` et `oublierAussi` ;
-// - 5.7, les Réglages : le pseudo et « Changer de pseudo » ; la voie (« Connexion : Apple ») ; « Me déconnecter » ; les
-//   cercles ; le message de 18h, coupé ou rallumé pour tous ses appareils (D-029) ; « Qui, durée, droits » (N6) ;
-//   « Emporter mes données » (P-36) ; « Compter mes gestes dans les totaux » (D-066, point 3) ; la date de l'arrêt du
-//   jeu, s'il y en a une ; « Signaler un problème » (sortie/juridique.md, 2.3, point 5) ; « Tout effacer » (N14), et sous
-//   lui la durée de 12 mois sans ouverture (D-045) ;
+// - 5.7, les Réglages, en deux écrans (D-112 ; D-115, point 3 ; mots-jeu-entier.md, partie 6.1) :
+//   - « Réglages » : la date de l'arrêt du jeu, s'il y en a une, en haut ; le pseudo et « Changer de pseudo » ; la voie
+//     (« Connexion : Apple ») ; « Me déconnecter » ; les cercles, avec « Changer · Créer · Quitter » ; le message de 18h,
+//     coupé ou rallumé pour tous ses appareils (D-029) ; « Tes données › » ; « Signaler un problème »
+//     (sortie/juridique.md, 2.3, point 5) ; « Tout effacer » (N14) ;
+//   - « Tes données » : « Qui, durée, droits » (N6) ; « Emporter mes données » (P-36) ; « Compter mes gestes dans les
+//     totaux » (D-066, point 3), avec sa ligne ; la durée de 12 mois sans ouverture (D-045) ;
+//   « Changer » ouvre la feuille « Tes cercles » (5.6) et « Créer » mène à 5.1, sur l'onglet Le Cercle
+//   (ecrans/cercles.js) ; à trois cercles, « Créer » est grisé (`GET /api/cercles`, `peutCreer`) ;
 // - N14 : la confirmation, la feuille d'Apple pour un compte Apple (natif.autorisationApple, travail 2-11), puis ce qui
 //   suit selon la voie et la révocation ; le jeton part du trousseau et de la mémoire (`oublierJeton`) ;
 // - l'écran d'arrêt, « Elenchos s'arrête le … » (`fin_du_test`, un `Choix` de ecran.js) : plein écran, une fois, après la
@@ -31,6 +35,7 @@
 
 import { avis, btn1, btn2, ecran, feuille, h, label, lien, p, retour, small, t, titre } from '../composants.js';
 import * as natif from '../natif.js';
+import { ouvrirCreerUnCercle, ouvrirTesCercles } from './cercles.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
 
@@ -41,12 +46,12 @@ import { remplir } from '../typo.js';
 /** @typedef {import('../../src/contrat.ts').Droits} Droits */
 /** @typedef {import('../../src/contrat.ts').ToutEfface} ToutEfface */
 /** @typedef {import('../../src/contrat.ts').FichierDonnees} FichierDonnees */
-/** @typedef {'moi' | 'reglages' | 'pseudo' | 'droits' | 'deconnexion' | 'effacer' | 'efface'} Vue2 */
+/** @typedef {'moi' | 'reglages' | 'tes_donnees' | 'pseudo' | 'droits' | 'deconnexion' | 'effacer' | 'efface'} Vue2 */
 /** La feuille « Emporter mes données » : ouverte ou non, le fichier quand il est prêt, un avis.
  *  @typedef {{ ouvert: boolean, fichier: FichierDonnees | null, avis: string | null }} Emporter */
 /** La feuille « Signaler un problème » : ouverte ou non, un avis (l'adresse copiée). @typedef {{ ouvert: boolean, avis: string | null }} Signaler */
 
-const { commun: C, reglages: R, repondre: REP, compte: K, web: W } = TEXTES;
+const { commun: C, reglages: R, repondre: REP, compte: K, web: W, cercles: CE } = TEXTES;
 
 const memoire = {
   /** @type {Vue2} */
@@ -58,6 +63,10 @@ const memoire = {
   reglages: null,
   /** @type {'a_charger' | 'en_cours' | 'charge'} */
   etatReglages: 'a_charger',
+  /** `GET /api/cercles`, lu avec les Réglages : peut-il créer un cercle (faux à trois cercles) ? null tant que le serveur
+   *  ne l'a pas dit : « Créer » reste alors touchable, et 5.1 dit « Trois cercles au plus. » si le serveur refuse.
+   *  @type {boolean | null} */
+  peutCreer: null,
   /** `GET /api/droits` : les blancs de N6, ou `indisponible`. @type {Droits | 'indisponible' | null} */
   droits: null,
   /** « Emporter mes données ». @type {Emporter} */
@@ -106,6 +115,7 @@ export function oublierLeCompte() {
   if (memoire.ou !== 'efface') memoire.ou = 'moi';
   memoire.reglages = null;
   memoire.etatReglages = 'a_charger';
+  memoire.peutCreer = null;
   memoire.emporter = { ouvert: false, fichier: null, avis: null };
   memoire.nouveauPseudo = '';
   memoire.avisChamp = null;
@@ -147,12 +157,14 @@ async function geste(g, f) {
 // ---------------------------------------------------------------------------------------------------------------
 // Les échanges
 
-/** `GET /api/reglages`. @param {Gestes} g */
+/** `GET /api/reglages`, et `GET /api/cercles` pour « Créer » (5.6 : grisé à trois cercles). @param {Gestes} g */
 async function chargerReglages(g) {
   const pour = generation;
   memoire.etatReglages = 'en_cours';
-  const r = await g.appeler('GET /api/reglages', null);
+  const [r, l] = await Promise.all([g.appeler('GET /api/reglages', null), g.appeler('GET /api/cercles', null)]);
   if (pour !== generation) return;
+  // Sans réponse de `GET /api/cercles`, ce qu'on savait reste ; rien n'est relu en boucle.
+  if (l.joint && l.reponse.ok) memoire.peutCreer = l.reponse.donnees.peutCreer;
   memoire.etatReglages = 'charge';
   if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatReglages = 'a_charger'; return; }
   if (!r.reponse.ok) {
@@ -395,6 +407,7 @@ export function ongletMoiEtape2(vue, g, onglets) {
     return memoire.avis !== null ? ecran({ nom: 'moi', onglets, corps: [titre(C.onglets.moi), avis(memoire.avis)] }) : attente('moi', onglets);
   }
   if (memoire.ou === 'reglages') return dessinerReglages(vue, g, r, onglets);
+  if (memoire.ou === 'tes_donnees') return dessinerTesDonnees(vue, g, r, onglets);
   if (memoire.ou === 'pseudo') return dessinerPseudo(vue, g, r, onglets);
   if (memoire.ou === 'droits') return dessinerDroits(vue, g, onglets);
   if (memoire.ou === 'deconnexion') return dessinerDeconnexion(vue, g);
@@ -404,13 +417,42 @@ export function ongletMoiEtape2(vue, g, onglets) {
   });
 }
 
-/** 5.7. @param {Vue} vue @param {Gestes} g @param {Reglages} r @param {HTMLElement} onglets */
+/** La rangée des cercles (mots-jeu-entier.md, partie 6.1) : leurs noms, séparés par « · », et « Changer · Créer ·
+ *  Quitter ». VoiceOver lit « Changer de cercle », « Créer un cercle », « Quitter un cercle » ; les « · » ne sont pas
+ *  lus. À trois cercles, « Créer » est grisé, sans ligne en dessous, et VoiceOver lit « Créer un cercle. Trois cercles au
+ *  plus. » (`lu.creer`, puis `CERCLES.mesCercles.troisAuPlus` : aucun mot neuf). @param {Gestes} g @param {Reglages} r */
+function rangeeDesCercles(g, r) {
+  const L = R.cerclesLiens;
+  const point = () => h('span', { 'aria-hidden': 'true' }, ' · ');
+  const creer = memoire.peutCreer !== false;
+  return h('div', { classe: 'listrow rangee-cercles' },
+    h('span', { classe: 'noms-cercles' }, r.cercles.map((c) => c.nom).join(' · ')),
+    h('span', { classe: 'liens-cercles' },
+      h('button', { type: 'button', classe: 'link', 'aria-label': t(L.lu.changer), geste: () => ouvrirTesCercles(g) }, t(L.changer)),
+      point(),
+      h('button', {
+        type: 'button', classe: 'link etroit', 'aria-disabled': creer ? null : 'true',
+        'aria-label': creer ? t(L.lu.creer) : `${t(L.lu.creer)}. ${t(CE.mesCercles.troisAuPlus)}`,
+        geste: creer ? () => ouvrirCreerUnCercle(g) : undefined,
+      }, t(L.creer)),
+      point(),
+      h('button', { type: 'button', classe: 'link', 'aria-label': t(L.lu.quitter), geste: () => ouvrirQuitter(g, r) }, t(L.quitter))));
+}
+
+/** « Quitter » : la confirmation vient avec son écran (6.2). @param {Gestes} g @param {Reglages} r */
+function ouvrirQuitter(g, r) {
+  void g;
+  void r;
+}
+
+/** 5.7, la page principale (D-115, point 3) : « Tout effacer », « Pseudo » et « Signaler un problème » y restent
+ *  toujours (Juridique). @param {Vue} vue @param {Gestes} g @param {Reglages} r @param {HTMLElement} onglets */
 function dessinerReglages(vue, g, r, onglets) {
   const inactif = vue.occupe || memoire.occupe;
   const m = vue.message;
   // La porte web : le garde-fou de natif-web.js ; la phrase à la place de l'interrupteur (UX, porte-web-garde-fou-ux.md).
+  // Sans l'intitulé « Message de 18h » (D-115, point 3).
   const blocMessage = !m.disponible ? null : [
-    label(t(R.messageDe18h)),
     g.web && g.web.messageImpossible() ? p(t(W.message.impossible))
       : m.accord === 'refuse' && !m.abonne ? p(t(g.web ? W.message.refuse : REP.message.refuse))
         : interrupteur(R.recevoirMessage, messageAllume(vue, r), () => basculerMessage(vue, g), inactif),
@@ -421,23 +463,15 @@ function dessinerReglages(vue, g, r, onglets) {
     corps: [
       retour(R.retourMoi, () => { aller('moi'); g.rendre(); }),
       titre(R.titre),
+      // La date d'arrêt, s'il y en a une, en haut : elle annonce que tout sera effacé (Juridique, partie 6.1).
+      r.finDuTest !== null ? small(remplir(R.duree, { date: r.finDuTest })) : null,
       label(t(R.compte)),
       ligne(R.pseudo, r.pseudo, () => { memoire.nouveauPseudo = ''; aller('pseudo'); g.rendre(); }),
       ligne(R.connexion, t(R.voies[r.voie]), null),
       lien(R.deconnexion.lien, () => { aller('deconnexion'); g.rendre(); }),
-      r.cercles.length > 0 ? [label(t(R.cercles)), h('div', { classe: 'listrow' }, h('span', null, r.cercles.map((c) => c.nom).join(' · ')))] : null,
+      r.cercles.length > 0 ? [label(t(R.cercles)), rangeeDesCercles(g, r)] : null,
       blocMessage,
-      label(t(R.tesDonnees)),
-      ligne(R.droits, '', () => { memoire.droits = null; aller('droits'); g.rendre(); void chargerDroits(g).then(() => g.rendre()); }),
-      ligne(R.emporter.lien, '', () => {
-        memoire.emporter = { ouvert: true, fichier: null, avis: null };
-        g.rendre();
-        void chargerLeFichier(g).then(() => g.rendre());
-      }),
-      interrupteur(R.mesures.interrupteur, r.mesures.compter, () => basculerMesures(g), inactif),
-      small(t(r.mesures.compter ? R.mesures.allume : R.mesures.eteint)),
-      r.finDuTest !== null ? small(remplir(R.duree, { date: r.finDuTest })) : null,
-      label(t(R.signaler.rubrique)),
+      ligne(R.tesDonnees, '', () => { aller('tes_donnees'); g.rendre(); }),
       ligne(R.signaler.lien, '', () => {
         memoire.signaler = { ouvert: true, avis: null };
         g.rendre();
@@ -446,10 +480,34 @@ function dessinerReglages(vue, g, r, onglets) {
       // Le filet de la ligne « Signaler un problème » sépare déjà « Tout effacer » du reste, comme celui de « Connexion »
       // sépare « Me déconnecter » : pas de second filet.
       lien(R.toutEffacer, () => { memoire.depuis = 'reglages'; aller('effacer'); g.rendre(); }),
+      avis(memoire.avis),
+    ],
+    feuille: memoire.signaler.ouvert ? dessinerSignaler(g) : null,
+  });
+}
+
+/** 5.7, la sous-page « Tes données » (D-115, point 3), retour « Réglages » : la bascule des gestes garde sa ligne juste
+ *  dessous, sur le même écran ; l'éteindre est un seul toucher, sans confirmation (Juridique, partie 6.1).
+ *  @param {Vue} vue @param {Gestes} g @param {Reglages} r @param {HTMLElement} onglets */
+function dessinerTesDonnees(vue, g, r, onglets) {
+  const inactif = vue.occupe || memoire.occupe;
+  return ecran({
+    nom: 'tes_donnees', onglets,
+    corps: [
+      retour(R.titre, () => { aller('reglages'); g.rendre(); }),
+      titre(R.tesDonnees),
+      ligne(R.droits, '', () => { memoire.droits = null; aller('droits'); g.rendre(); void chargerDroits(g).then(() => g.rendre()); }),
+      ligne(R.emporter.lien, '', () => {
+        memoire.emporter = { ouvert: true, fichier: null, avis: null };
+        g.rendre();
+        void chargerLeFichier(g).then(() => g.rendre());
+      }),
+      interrupteur(R.mesures.interrupteur, r.mesures.compter, () => basculerMesures(g), inactif),
+      small(t(r.mesures.compter ? R.mesures.allume : R.mesures.eteint)),
       small(t(R.dureeInactivite)),
       avis(memoire.avis),
     ],
-    feuille: memoire.emporter.ouvert ? dessinerEmporter(vue, g) : memoire.signaler.ouvert ? dessinerSignaler(g) : null,
+    feuille: memoire.emporter.ouvert ? dessinerEmporter(vue, g) : null,
   });
 }
 
@@ -553,7 +611,7 @@ export function partiesDeN6(web) {
 function dessinerDroits(_vue, g, onglets) {
   const d = memoire.droits;
   const N = R.n6;
-  const haut = [retour(C.boutons.retour, () => { aller('reglages'); g.rendre(); }), titre(N.titre)];
+  const haut = [retour(C.boutons.retour, () => { aller('tes_donnees'); g.rendre(); }), titre(N.titre)];
   if (d === null) return ecran({ nom: 'droits', onglets, corps: [...haut, h('div', { 'aria-busy': memoire.avis === null ? 'true' : 'false' }), avis(memoire.avis)] });
   if (d === 'indisponible') return ecran({ nom: 'droits', onglets, corps: [...haut, p(t(N.indisponible))] });
   return ecran({ nom: 'droits', onglets, corps: [...haut, ...texteDeN6(d, 2, g.web !== undefined)] });

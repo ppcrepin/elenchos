@@ -1,8 +1,12 @@
 // Les écrans des Réglages (travail 2-9 ; public/ecrans/reglages.js), dans Chromium, avec un répondeur à la place du
 // serveur :
-// - l'onglet Moi de l'étape 2, puis 5.7, aux deux tailles et dans les trois palettes : le pseudo, « Connexion : Apple »,
-//   les cercles, le message de 18h, « Qui, durée, droits », « Emporter mes données », « Compter mes gestes dans les
-//   totaux », la date d'arrêt, « Signaler un problème », « Tout effacer » et la durée sans ouverture ;
+// - l'onglet Moi de l'étape 2, puis 5.7, aux deux tailles et dans les trois palettes, en deux écrans (D-115, point 3) :
+//   « Réglages » (la date d'arrêt en haut, le pseudo, « Connexion : Apple », « Me déconnecter », les cercles avec
+//   « Changer · Créer · Quitter », le message de 18h, « Tes données › », « Signaler un problème », « Tout effacer »), puis
+//   « Tes données » (« Qui, durée, droits », « Emporter mes données », « Compter mes gestes dans les totaux » et sa ligne,
+//   la durée sans ouverture) ;
+// - la rangée des cercles : ce qu'en lit VoiceOver ; « Créer » grisé à trois cercles ; « Changer » ouvre « Tes cercles »
+//   (5.6) sur l'onglet Le Cercle ; « Créer » mène à 5.1, dont « ← Réglages » y ramène ;
 // - le message de 18h : allumé seulement s'il part vraiment ; coupé, puis rallumé ; jamais demandé à iOS sans toucher ;
 // - « Changer de pseudo » et ses refus ; le refus des mesures ; N6 avec ses blancs ; « Emporter mes données » par la
 //   feuille de partage ; « Signaler un problème » (un e-mail au contact de N6, l'objet seul rempli) ; « Me déconnecter » ;
@@ -13,7 +17,7 @@
 
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
-import type { Etat, Reglages, ToutEfface } from '../../src/contrat.ts';
+import type { Cercle, Distinction, Etat, Reglages, ToutEfface } from '../../src/contrat.ts';
 import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type ReglagesPont, type Taille, type Theme } from './harnais.ts';
 
 after(fermerLesNavigateurs);
@@ -25,6 +29,18 @@ const REGLAGES: Reglages = {
 };
 
 type Options = { reglages?: Partial<Reglages>; finDuTest?: string | null; efface?: Partial<ToutEfface>; pseudo?: (p: string) => ReturnType<typeof enveloppe> | ReturnType<typeof erreur> };
+
+/** Un cercle de trois, vu par Marie (`POST /api/cercle/voir`) ; `siennes` : ses distinctions dans ce cercle. */
+export function cercleVu(id: string, nom: string, siennes: Distinction[] = []): Cercle {
+  return {
+    cercle: { id, nom }, surpriseSemaine: null, barres: [], lance: true, complet: true, bandeau: null, titresPasses: false,
+    membres: [
+      { visage: { id: `${id}-marie`, pseudo: 'Marie', rond: 'M' }, moi: true, distinctions: siennes },
+      { visage: { id: `${id}-hugo`, pseudo: 'Hugo', rond: 'H' }, moi: false, distinctions: [] },
+      { visage: { id: `${id}-paul`, pseudo: 'Paul', rond: 'P' }, moi: false, distinctions: [] },
+    ],
+  };
+}
 
 function serveur(o: Options = {}) {
   const recus: { route: string; corps: unknown; jeton: string | null }[] = [];
@@ -41,6 +57,11 @@ function serveur(o: Options = {}) {
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(etat());
       case 'GET /api/reglages': return enveloppe(reglages);
+      case 'GET /api/cercles': return enveloppe({ cercles: reglages.cercles, peutCreer: reglages.cercles.length < 3 });
+      case 'POST /api/cercle/voir': {
+        const c = reglages.cercles.find((x) => x.id === (d.corps as { cercle: string }).cercle);
+        return c === undefined ? erreur('introuvable', 404) : enveloppe(cercleVu(c.id, c.nom));
+      }
       case 'POST /api/message': reglages = { ...reglages, message: { actif: (d.corps as { actif: boolean }).actif } }; return enveloppe(reglages.message);
       case 'POST /api/reglages/mesures': reglages = { ...reglages, mesures: { compter: (d.corps as { compter: boolean }).compter } }; return enveloppe(reglages.mesures);
       case 'POST /api/reglages/pseudo': {
@@ -84,6 +105,14 @@ async function versLesReglages(o: { taille?: Taille; theme?: Theme; pont?: Regla
   return p;
 }
 
+/** Des Réglages, la sous-page « Tes données ». */
+async function versTesDonnees(o: Parameters<typeof versLesReglages>[0]) {
+  const p = await versLesReglages(o);
+  await p.page.getByRole('button', { name: /^Tes données/ }).click();
+  await attendreEcran(p.page, 'tes_donnees');
+  return p;
+}
+
 describe('l’onglet Moi de l’étape 2, puis les Réglages (5.7)', () => {
   for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
     for (const theme of ['clair', 'sombre', 'soir'] as Theme[]) {
@@ -98,15 +127,32 @@ describe('l’onglet Moi de l’étape 2, puis les Réglages (5.7)', () => {
           await p.page.getByRole('button', { name: /^Réglages/ }).click();
           await verifie(p.page, 'reglages');
           const tout = await texte(p.page);
-          contient(tout, ['← Moi', 'Réglages', 'Compte', 'Pseudo', 'Marie ›', 'Connexion', 'Apple', 'Me déconnecter', 'Cercles', 'Famille · Amis',
-            'Message de 18h', 'Recevoir le message de 18h', 'Tes données', 'Qui, durée, droits', 'Emporter mes données',
-            'Compter mes gestes dans les totaux', 'jamais sur ce qu’ils répondent', 'Elenchos s’arrête le 31 mars 2027. Ensuite, tout est effacé.',
-            'Aide', 'Signaler un problème', 'Tout effacer', 'Si tu n’ouvres pas le jeu pendant 12 mois, ton compte est effacé.']);
+          contient(tout, ['← Moi', 'Réglages', 'Elenchos s’arrête le 31 mars 2027. Ensuite, tout est effacé.', 'Compte', 'Pseudo', 'Marie ›',
+            'Connexion', 'Apple', 'Me déconnecter', 'Cercles', 'Famille · Amis', 'Changer · Créer · Quitter', 'Recevoir le message de 18h',
+            'Tes données ›', 'Signaler un problème', 'Tout effacer']);
+          // La date d'arrêt en haut, sous le titre (Juridique) ; « Tout effacer » en dernier.
+          assert.ok(tout.indexOf(m('Elenchos s’arrête')) < tout.indexOf(m('Compte')), 'la date d’arrêt en haut de la page');
+          // Les intitulés « Message de 18h » et « Aide » sont partis ; ceux qui restent, dans l'ordre.
+          assert.deepEqual(await p.page.locator('section.ecran .label').allInnerTexts(), ['Compte', 'Cercles'].map((x) => x.toUpperCase()));
+          assert.ok(!tout.includes(m('Aide')), 'sans l’intitulé « Aide »');
+          for (const x of ['Qui, durée, droits', 'Emporter mes données', 'Compter mes gestes', 'pendant 12 mois']) assert.ok(!tout.includes(m(x)), `${x} : sur « Tes données »`);
           // Aucun mot de l'essai n'atteint un joueur de la version publique.
           assert.ok(!/\btest\b|testflight/.test(tout), `ni « test » ni « TestFlight » dans « ${tout} »`);
           // L'interrupteur du message : allumé, puisque iOS a donné son accord et que rien n'est coupé.
           assert.equal(await p.page.getByRole('switch', { name: 'Recevoir le message de 18h' }).getAttribute('aria-checked'), 'true');
+          // La rangée des cercles : ce que lit VoiceOver ; les « · » ne sont pas lus.
+          for (const nom of ['Changer de cercle', 'Créer un cercle', 'Quitter un cercle']) await p.page.getByRole('button', { name: nom, exact: true }).waitFor();
+          assert.equal(await p.page.locator('.liens-cercles [aria-hidden="true"]').count(), 2);
+          // « Tes données » : sa sous-page, retour « Réglages ».
+          await p.page.getByRole('button', { name: /^Tes données/ }).click();
+          await verifie(p.page, 'tes_donnees');
+          const donnees = await texte(p.page);
+          contient(donnees, ['← Réglages', 'Tes données', 'Qui, durée, droits ›', 'Emporter mes données ›', 'Compter mes gestes dans les totaux',
+            'jamais sur ce qu’ils répondent', 'Si tu n’ouvres pas le jeu pendant 12 mois, ton compte est effacé.']);
+          assert.equal(await p.page.locator('section.ecran h1').innerText(), 'Tes données');
           assert.equal(await p.page.getByRole('switch', { name: 'Compter mes gestes dans les totaux' }).getAttribute('aria-checked'), 'true');
+          await p.page.getByRole('button', { name: '← Réglages' }).click();
+          await attendreEcran(p.page, 'reglages');
           assert.deepEqual(p.refusees, []);
           assert.deepEqual(p.erreurs, []);
         } finally {
@@ -115,6 +161,64 @@ describe('l’onglet Moi de l’étape 2, puis les Réglages (5.7)', () => {
       });
     }
   }
+});
+
+describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
+  const TROIS = [{ id: 'c-famille', nom: 'Famille' }, { id: 'c-amis', nom: 'Amis' }, { id: 'c-club', nom: 'Club de lecture' }];
+
+  test('à trois cercles, « Créer » est grisé, sans ligne ajoutée ; VoiceOver lit « Créer un cercle. Trois cercles au plus. »', async () => {
+    const srv = serveur({ reglages: { cercles: TROIS } });
+    const p = await versLesReglages({ srv });
+    try {
+      await p.page.waitForSelector('.liens-cercles [aria-disabled="true"]');
+      const creer = p.page.getByRole('button', { name: 'Créer un cercle. Trois cercles au plus.', exact: true });
+      assert.equal(await creer.getAttribute('aria-disabled'), 'true');
+      assert.equal(await creer.innerText(), 'Créer');
+      const tout = await texte(p.page);
+      contient(tout, ['Famille · Amis · Club de lecture', 'Changer · Créer · Quitter']);
+      assert.ok(!tout.includes(m('Trois cercles au plus')), 'aucune ligne visible sous la rangée');
+      await creer.click({ force: true });
+      await attendreEcran(p.page, 'reglages');
+      assert.deepEqual(await verifierEcran(p.page), []);
+      // Les deux autres liens restent touchables.
+      assert.equal(await p.page.getByRole('button', { name: 'Quitter un cercle', exact: true }).getAttribute('aria-disabled'), null);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('« Changer » ouvre « Tes cercles » (5.6) sur l’onglet Le Cercle ; le cercle choisi s’y montre', async () => {
+    const srv = serveur();
+    const p = await versLesReglages({ srv });
+    try {
+      await p.page.getByRole('button', { name: 'Changer de cercle', exact: true }).click();
+      const feuille = p.page.getByRole('dialog', { name: 'Tes cercles' });
+      await feuille.waitFor();
+      await feuille.getByRole('button', { name: 'Amis' }).click();
+      await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await attendreEcranCharge(p.page, 'cercle');
+      assert.deepEqual(srv.corpsDe('POST /api/cercle/voir').at(-1), { cercle: 'c-amis' });
+      // L'onglet Moi ramène aux Réglages, là où il était.
+      await p.page.getByRole('button', { name: 'Moi' }).click();
+      await attendreEcran(p.page, 'reglages');
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('« Créer » mène à 5.1 ; « ← Réglages » y ramène', async () => {
+    const srv = serveur();
+    const p = await versLesReglages({ srv });
+    try {
+      await p.page.getByRole('button', { name: 'Créer un cercle', exact: true }).click();
+      await verifie(p.page, 'nommer_cercle');
+      await p.page.getByRole('button', { name: '← Réglages' }).click();
+      await attendreEcran(p.page, 'reglages');
+      assert.deepEqual(srv.corpsDe('POST /api/cercle'), []);
+    } finally {
+      await p.fermer();
+    }
+  });
 });
 
 describe('les gestes des Réglages', () => {
@@ -176,6 +280,8 @@ describe('les gestes des Réglages', () => {
       await attendreEcran(p.page, 'reglages');
       contient(await texte(p.page), ['Zoé ›']);
       assert.deepEqual(srv.corpsDe('POST /api/reglages/pseudo'), [{ pseudo: 'Paul' }, { pseudo: 'a@b' }, { pseudo: 'Zoé' }]);
+      await p.page.getByRole('button', { name: /^Tes données/ }).click();
+      await attendreEcran(p.page, 'tes_donnees');
       await p.page.getByRole('switch', { name: 'Compter mes gestes dans les totaux' }).click();
       await p.page.getByText('Tes gestes n’entrent plus dans aucun total.').waitFor();
       assert.deepEqual(srv.corpsDe('POST /api/reglages/mesures'), [{ compter: false }]);
@@ -187,7 +293,7 @@ describe('les gestes des Réglages', () => {
 
   test('N6 « Qui, durée, droits » avec ses blancs ; « Emporter mes données » par la feuille de partage', async () => {
     const srv = serveur();
-    const p = await versLesReglages({ srv, pont: { partage: 'partage' } });
+    const p = await versTesDonnees({ srv, pont: { partage: 'partage' } });
     try {
       await p.page.getByRole('button', { name: /^Qui, durée, droits/ }).click();
       await attendreEcran(p.page, 'droits');
@@ -210,7 +316,7 @@ describe('les gestes des Réglages', () => {
       assert.ok(!/\btest\b|testflight|quitter/.test(n6), 'aucune ligne de l’essai dans N6');
       assert.deepEqual(await verifierEcran(p.page), []);
       await p.page.getByRole('button', { name: '← Retour' }).click();
-      await attendreEcran(p.page, 'reglages');
+      await attendreEcran(p.page, 'tes_donnees');
       // « Emporter mes données » : le fichier est demandé à l'ouverture de la feuille ; le toucher ouvre la feuille de
       // partage. Sans le partage de fichiers du web (Chromium), la feuille native prend le texte.
       await p.page.getByRole('button', { name: /^Emporter mes données/ }).click();
@@ -228,7 +334,7 @@ describe('les gestes des Réglages', () => {
 
   test('« Emporter mes données » par le partage de fichiers du web, quand il existe', async () => {
     const srv = serveur();
-    const p = await versLesReglages({ srv });
+    const p = await versTesDonnees({ srv });
     try {
       // Le partage de fichiers du web, posé dans la page (Chromium sans tête ne l'a pas).
       await p.page.evaluate(`
@@ -376,7 +482,7 @@ describe('l’écran d’arrêt « Elenchos s’arrête le … »', () => {
       try {
         await verifie(p.page, 'fin_du_test');
         contient(await texte(p.page), ['Elenchos s’arrête le mercredi 31 mars', 'Tu peux jouer jusqu’à la fin de ce jour-là.',
-          'Ensuite, tout est effacé : ton compte, tes réponses, tes cercles. Tu n’as rien à faire. Pour garder une copie de tes données, emporte-les avant : Moi › Réglages › Emporter mes données.',
+          'Ensuite, tout est effacé : ton compte, tes réponses, tes cercles. Tu n’as rien à faire. Pour garder une copie de tes données, emporte-les avant : Moi › Réglages › Tes données › Emporter mes données.',
           'Tout effacer dès maintenant', 'Compris']);
         await p.page.getByRole('button', { name: 'Compris' }).click();
         await attendreEcran(p.page, 'aujourdhui');

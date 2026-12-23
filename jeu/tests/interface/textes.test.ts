@@ -147,7 +147,7 @@ test('l’âge minimum, réglé dans textes/age.js seul : le bouton de la carte 
 
 test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmations.md) : 68 lignes, 6 contacts, le limiteur et le « déjà vu » à leur place, un chemin qui suit les noms de l’application', () => {
   type N6 = { enBref: readonly string[]; sections: readonly { titre: string; lignes: readonly string[] }[] };
-  const R = TEXTES.reglages as { n6: N6; titre: string; emporter: { lien: string }; finDuTest: { texte: string }; duree: string };
+  const R = TEXTES.reglages as { n6: N6; titre: string; tesDonnees: string; emporter: { lien: string }; finDuTest: { texte: string }; duree: string };
   const lignes = [...R.n6.enBref, ...R.n6.sections.flatMap((x) => x.lignes)];
   // Les 69 lignes de sortie/juridique.md, 2.1, plus celle du limiteur, moins les deux à condition (TestFlight, « Quitter »).
   assert.equal(lignes.length, 68);
@@ -167,9 +167,10 @@ test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmatio
   assert.equal(garde[j + 1], 'Ce que tu as déjà vu, par exemple une révélation ou une annonce, pour ne pas te le montrer deux fois.');
   // Le code par e-mail n'est pas dans la 1.0 : rien n'en parle au présent.
   assert.ok(!lignes.some((l) => l.includes('si tu choisis le code par e-mail') || l.includes('n’est jamais gardée')));
-  // L'écran d'arrêt : le chemin d'« Emporter mes données » est fait des vrais noms de l'onglet, de la ligne et du réglage.
+  // L'écran d'arrêt : le chemin d'« Emporter mes données » est fait des vrais noms de l'onglet, de la ligne, de la
+  // sous-page et du réglage (D-115, point 3).
   const C = TEXTES.commun as { onglets: { moi: string } };
-  const chemin = `${C.onglets.moi} › ${R.titre} › ${R.emporter.lien}`;
+  const chemin = `${C.onglets.moi} › ${R.titre} › ${R.tesDonnees} › ${R.emporter.lien}`;
   assert.ok(R.finDuTest.texte.endsWith(`Tu n’as rien à faire. Pour garder une copie de tes données, emporte-les avant : ${chemin}.`), R.finDuTest.texte);
   assert.equal(R.duree, 'Elenchos s’arrête le {date}. Ensuite, tout est effacé.');
 });

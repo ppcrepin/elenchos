@@ -636,7 +636,8 @@ describe('le message de 18h dans Chrome (C7)', () => {
   /** Les Réglages, la phrase à la place de l'interrupteur. */
   const reglagesSansMessage = async (page: Page) => {
     await versLesReglages(page);
-    contient(await texte(page), ['Message de 18h', IMPOSSIBLE]);
+    // Sans l'intitulé « Message de 18h » (D-115, point 3) : la phrase seule.
+    contient(await texte(page), [IMPOSSIBLE]);
     assert.equal(await interrupteurDuMessage(page).count(), 0, 'pas d’interrupteur');
   };
 

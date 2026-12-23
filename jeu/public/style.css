@@ -364,3 +364,16 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .barre-portrait .perle { position: absolute; top: 8px; left: calc(6px + (100% - 12px) * var(--part)); width: 12px; height: 12px; border-radius: 50%;
   transform: translate(-50%, -50%); background: var(--caramel); box-shadow: 0 0 0 2px var(--screen), 0 0 10px 2px var(--honey); }
 .curseurs { display: grid; gap: 12px; margin-top: 4px; }
+
+/* Les Réglages en deux écrans (D-115, point 3 ; mots-jeu-entier.md, partie 6.1 ; lot 7) : la rangée des cercles, leurs
+   noms à gauche, « Changer · Créer · Quitter » à droite, à la couleur du texte. Chaque lien fait 44 × 44 au moins : la
+   rangée n'a pas de marge en hauteur, ses liens la lui donnent (44 px, comme une ligne qu'on touche) ; en largeur, 4 px
+   de chaque côté, les mêmes pour les trois, pour que les « · » restent au milieu. « Créer », plus étroit que 44 px
+   (37), a une zone élargie à 44 px sans changer l'écart qu'on voit. À trois cercles, « Créer » est grisé, comme un
+   bouton inactif. */
+[data-ecran="reglages"] .rangee-cercles { align-items: center; padding-block: 0; }
+[data-ecran="reglages"] .rangee-cercles > .noms-cercles { padding-block: 7px; }
+[data-ecran="reglages"] .rangee-cercles > .liens-cercles { color: var(--ink); white-space: nowrap; margin-inline-end: -4px; }
+[data-ecran="reglages"] .liens-cercles .link { padding-inline: 4px; }
+[data-ecran="reglages"] .liens-cercles .link.etroit { min-width: 44px; margin-inline: -3.5px; text-align: center; }
+[data-ecran="reglages"] .liens-cercles .link[aria-disabled="true"] { opacity: 0.4; cursor: default; }

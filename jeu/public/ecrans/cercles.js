@@ -57,7 +57,7 @@ import { provisoire } from './socle.js';
 /** @typedef {import('../../src/contrat.ts').CurseurAffiche} CurseurAffiche */
 /** @typedef {import('../../src/contrat.ts').SurpriseProche} SurpriseProche */
 
-const { commun: C, cercles: M, entree: E } = TEXTES;
+const { commun: C, cercles: M, entree: E, reglages: RG } = TEXTES;
 
 /** Un cercle « Inviter » ouvert, et d'où il a été ouvert (on y revient). */
 /** @typedef {{ cercle: string | null, depuis: Onglet, ecran: EcranInviter | null, lien: string | null, envoye: boolean, avis: string | null }} SousInviter */
@@ -84,7 +84,8 @@ const memoire = {
   feuille: false,
   /** Un écran ouvert par-dessus l'onglet : Inviter (1.14), Nommer un nouveau cercle depuis 5.6 (5.1), l'écran d'un
    *  proche (4.3), les titres passés (5.5), les barres (4.2).
-   *  @type {null | ({ sorte: 'inviter' } & SousInviter) | { sorte: 'nommer' } | SousProche | SousTitres | SousBarres} */
+   *  `nommer` ouvert depuis « Créer » des Réglages (`depuis: 'moi'`) : son retour y ramène.
+   *  @type {null | ({ sorte: 'inviter' } & SousInviter) | { sorte: 'nommer', depuis?: 'moi' } | SousProche | SousTitres | SousBarres} */
   sous: null,
   /** Où va la main de VoiceOver au prochain dessin : le titre de l'écran (un écran du cercle vu ouvert ou quitté), ou la
    *  première ligne de la page (une page tournée). app.js ne le fait pas ici, l'onglet restant le même.
@@ -152,8 +153,9 @@ function touchable(e) {
 // ---------------------------------------------------------------------------------------------------------------
 // 5.1 : nommer le cercle
 
-/** Le champ et son bouton, communs à 5.1 (`nommer_cercle`) et à « + Créer un cercle » de 5.6.
- *  @param {Vue} vue @param {Gestes} g @param {{ premierCercle: boolean, retour: boolean }} o */
+/** Le champ et son bouton, communs à 5.1 (`nommer_cercle`) et à « + Créer un cercle » de 5.6. `versMoi` : ouvert depuis
+ *  « Créer » des Réglages ; « ← Réglages » y ramène (mots-jeu-entier.md, partie 9.1 : en haut, le nom de l'écran où l'on
+ *  revient). @param {Vue} vue @param {Gestes} g @param {{ premierCercle: boolean, retour: boolean, versMoi?: boolean }} o */
 function dessinerNommer(vue, g, o) {
   const N = M.nommer;
   // Le bouton attend un nom : son état suit la frappe, sans redessiner l'écran (le champ garderait mal sa saisie).
@@ -173,7 +175,12 @@ function dessinerNommer(vue, g, o) {
   return ecran({
     nom: 'nommer_cercle',
     corps: [
-      o.retour ? retour(C.boutons.retour, () => { memoire.sous = null; memoire.nommer = { nom: '', avis: null }; g.rendre(); }) : null,
+      o.retour ? retour(o.versMoi ? RG.titre : C.boutons.retour, () => {
+        memoire.sous = null;
+        memoire.nommer = { nom: '', avis: null };
+        if (o.versMoi) g.choisirOnglet('moi');
+        else g.rendre();
+      }) : null,
       titre(N.titre),
       o.premierCercle ? null : p(t(N.apresQuitter)),
       h('label', { classe: 'field' }, t(N.champ), champ),
@@ -424,6 +431,23 @@ function feuilleCercles(g) {
     }, t(T.creer)),
     small(t(T.troisAuPlus)),
   ], { fermer, nomFermer: C.boutons.fermer, nom: T.titre });
+}
+
+/** « Changer » des Réglages (mots-jeu-entier.md, partie 6.1) : la feuille « Tes cercles » (5.6), sur l'onglet Le Cercle,
+ *  où le cercle choisi se montre. @param {Gestes} g */
+export function ouvrirTesCercles(g) {
+  memoire.sous = null;
+  memoire.feuille = true;
+  g.choisirOnglet('cercle');
+}
+
+/** « Créer » des Réglages (mots-jeu-entier.md, partie 6.1) : 5.1, sur l'onglet Le Cercle ; « ← Réglages » y ramène.
+ *  @param {Gestes} g */
+export function ouvrirCreerUnCercle(g) {
+  memoire.feuille = false;
+  memoire.nommer = { nom: '', avis: null };
+  memoire.sous = { sorte: 'nommer', depuis: 'moi' };
+  g.choisirOnglet('cercle');
 }
 
 /** Un rond vide, quand le cercle n'a pas encore trois membres (5.13) : une place à prendre, sans nom ni geste. */
@@ -1014,7 +1038,7 @@ function dessinerLeCercle(vue, g, onglets, c) {
 export function ongletCercle(vue, g, onglets) {
   const s = memoire.sous;
   if (s?.sorte === 'inviter') return dessinerInviter(vue, g, s);
-  if (s?.sorte === 'nommer') return dessinerNommer(vue, g, { premierCercle: true, retour: true });
+  if (s?.sorte === 'nommer') return dessinerNommer(vue, g, { premierCercle: true, retour: true, versMoi: s.depuis === 'moi' });
   if (s?.sorte === 'proche' || s?.sorte === 'titres' || (s?.sorte === 'barres' && memoire.cercle !== null)) {
     // Toucher « Le Cercle » dans la barre ramène en haut de l'onglet (onglets.js), donc à Le Cercle : la marque part
     // avant que l'onglet ne se redessine (phase de capture).
