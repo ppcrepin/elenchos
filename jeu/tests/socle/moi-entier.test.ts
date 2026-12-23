@@ -5,8 +5,9 @@
 //   semaine par semaine, de la plus récente à la plus ancienne, nommées par leur lundi ; dans une semaine, les cercles
 //   dans l'ordre d'arrivée, puis Le Devin, Le Mystère, Le Fidèle, Le Sans-Faute, Le Pas de Côté ; Le Pas de Côté d'un
 //   jour de semaine dans sa semaine ; deux fois le même badge la même semaine, écrit une fois ; jamais un total (R7),
-//   jamais la surprise de la semaine, jamais le titre d'un autre ; après un départ, plus rien de ce cercle (règle 4 :
-//   ses titres restent au cercle, sous « un ancien membre » ; Le Pas de Côté est effacé, D-066) ;
+//   jamais la surprise de la semaine, jamais le titre d'un autre ; un titre seulement une fois son jour de jeu fini, à
+//   18h, la borne du Cercle (jamais un titre écrit d'avance) ; après un départ, plus rien de ce cercle (règle 4 : ses
+//   titres restent au cercle, sous « un ancien membre » ; Le Pas de Côté est effacé, D-066) ;
 // - l'historique : liste fermée ; ses réponses, les textes du jour du plus récent au plus ancien, puis les trois textes
 //   d'entrée, du troisième au premier, sous « Pour commencer · 1er octobre » (E6) ; la phrase du jour d'un texte du
 //   jour, aucune pour un texte d'entrée ; « révélé mardi à 18h » seulement une fois révélé ; `corrige` pour un texte
@@ -38,6 +39,9 @@ const CLES_TITRES = ['semaines', 'temperaments'];
 const CLES_LIGNE = ['corrige', 'phraseDuJour', 'position', 'quand', 'revelation', 'texte', 'titre'];
 /** Le jeudi 22 octobre 2026 à 19h, heure de Paris : T04 (lundi) et T05 (mardi) sont révélés. */
 const JEUDI_19H = new Date('2026-10-22T17:00:00Z');
+/** Le dimanche 25 octobre 2026 à 19h, heure de Paris (l'heure d'hiver, depuis la nuit) : les titres de la semaine sont
+ *  tombés à 18h. */
+const DIMANCHE_19H = new Date('2026-10-25T18:00:00Z');
 /** Les espaces de la typographie (fines, insécables) ramenées à de simples espaces, pour lire les attentes. */
 const lu = (s: string | null): string | null => (s === null ? null : s.replace(/[\u00a0\u202f]/g, ' '));
 
@@ -102,6 +106,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     });
 
     test('Mes titres de Hugo : ses tempéraments en tête, puis deux semaines, la plus récente d’abord, sans total', async () => {
+      s.horloge.regler(DIMANCHE_19H);
       const x = await titresDe(await sessionDe(m.hugo.id));
       assert.deepEqual(x.temperaments, [{ temperament: 'original', cercle: m.b.intitule }, { temperament: 'mesure', cercle: null }]);
       assert.deepEqual(x.semaines.map((w) => ({ semaine: lu(w.semaine), titres: w.titres })), [
@@ -121,6 +126,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     });
 
     test('Mes titres : ceux de chacun seulement ; Léa, Le Pont de son cercle et aucun titre ; Inès, son Fidèle', async () => {
+      s.horloge.regler(DIMANCHE_19H);
       const lea = await titresDe(await sessionDe(m.lea.id));
       assert.deepEqual(lea, { temperaments: [{ temperament: 'pont', cercle: m.b.intitule }], semaines: [] });
       const ines = await titresDe(await sessionDe(m.ines.id));
@@ -131,6 +137,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     });
 
     test('après un départ (règle 4) : plus rien de ce cercle dans Mes titres ; Le Devin reste au cercle, Le Pas de Côté part', async () => {
+      s.horloge.regler(DIMANCHE_19H);
       const remi = await nouveauJoueur(base, `Remi-E6Q2-${mode}`, 'R');
       const club = await creerCercle(base, remi, `Club-E6Q2-${mode}`);
       await commeJoueur(base, remi.id, (c) => c.query(
@@ -145,6 +152,33 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const restent = await base.admin.query<{ sorte: string; membre: string | null }>(
         `SELECT sorte, membre_id AS membre FROM ${base.schema}.titre WHERE cercle_id = $1`, [club.id]);
       assert.deepEqual(restent.rows, [{ sorte: 'devin', membre: null }], 'Le Devin reste, sous « un ancien membre »');
+    });
+
+    test('Mes titres, avant l’heure : un titre ne se montre qu’une fois son jour de jeu fini, à 18h ; jamais un titre daté de demain', async () => {
+      // Écrit d'avance (par erreur, ou par un travail en avance) : Le Devin de Hugo dans A, daté du dimanche 1er novembre.
+      await commeJoueur(base, m.marie.id, (c) => c.query(
+        `INSERT INTO titre (id, cercle_id, sorte, jour, membre_id, texte_id) VALUES ($1, $2, 'devin', '2026-11-01', $3, NULL)`,
+        [randomUUID(), m.a.id, m.a.membres.get(m.hugo.id)]));
+      const jeton = await sessionDe(m.hugo.id);
+      const semaines = async () => (await titresDe(jeton)).semaines.map((w) => lu(w.semaine));
+      try {
+        // Le mardi à midi : la semaine close le dimanche 18 seulement ; celle du 25 n'est pas tombée.
+        s.horloge.regler(new Date(MARDI_MIDI));
+        assert.deepEqual(await semaines(), ['Semaine du 12 octobre']);
+        // Le dimanche 25, une seconde avant 18h (heure d'hiver : 17h UTC), puis à 18h pile.
+        s.horloge.regler(new Date('2026-10-25T16:59:59Z'));
+        assert.deepEqual(await semaines(), ['Semaine du 12 octobre']);
+        s.horloge.regler(new Date('2026-10-25T17:00:00Z'));
+        assert.deepEqual(await semaines(), ['Semaine du 19 octobre', 'Semaine du 12 octobre']);
+        // Le titre du 1er novembre ne se montre pas avant ce dimanche-là, à 18h.
+        s.horloge.regler(new Date('2026-11-01T16:59:59Z'));
+        assert.deepEqual(await semaines(), ['Semaine du 19 octobre', 'Semaine du 12 octobre']);
+        s.horloge.regler(new Date('2026-11-01T17:00:00Z'));
+        assert.deepEqual(await semaines(), ['Semaine du 26 octobre', 'Semaine du 19 octobre', 'Semaine du 12 octobre']);
+      } finally {
+        await base.admin.query(`DELETE FROM ${base.schema}.titre WHERE jour = '2026-11-01'`);
+        s.horloge.regler(new Date(MARDI_MIDI));
+      }
     });
 
     test('l’historique de Hugo, le mardi à midi : ses deux textes du jour, puis ses trois textes d’entrée ; rien de révélé', async () => {

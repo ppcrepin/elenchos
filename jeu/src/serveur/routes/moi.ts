@@ -36,8 +36,9 @@
 // - dans une semaine : les cercles dans l'ordre d'arrivée, et dans chaque cercle Le Devin, Le Mystère, Le Fidèle, Le
 //   Sans-Faute, Le Pas de Côté. Deux fois la même distinction dans le même cercle la même semaine (deux Pas de Côté) ne
 //   s'écrit qu'une fois : sinon la liste compterait, et R7 interdit tout total ;
-// - seuls les titres déjà écrits : ils ne le sont qu'une fois tombés (à 18h10 le dimanche, ou à la révélation pour Le Pas
-//   de Côté ; routes/revelation.ts).
+// - seuls les titres dont le jour de jeu est fini, à 18h (`fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`, la borne
+//   du Cercle, routes/cercles.ts) : un titre écrit d'avance ne se montre pas avant son heure, quel que soit le travail
+//   qui l'écrit (le calcul du dimanche, à 18h10 ; Le Pas de Côté à la révélation, routes/revelation.ts).
 //
 // `GET /api/moi/historique` (5.3 ; E6, règle 20) : chacune de ses réponses, de la plus récente à la plus ancienne. Les
 // textes du jour par leur jour de jeu, du plus récent au plus ancien ; puis les trois textes d'entrée, à leur place (les
@@ -100,7 +101,7 @@ async function sesSemaines(c: pg.ClientBase, joueur: string): Promise<MesTitres[
        FROM titre t
        JOIN membre m ON m.id = t.membre_id
        JOIN cercle k ON k.id = t.cercle_id
-      WHERE m.joueur_id = $1 AND t.sorte <> 'surprise'`,
+      WHERE m.joueur_id = $1 AND t.sorte <> 'surprise' AND fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`,
     [joueur])).rows;
   const ouIlEst = new Set((await c.query<{ id: string }>('SELECT cercle_id AS id FROM membre WHERE joueur_id = $1', [joueur])).rows.map((r) => r.id));
   // LE FILTRE « CERCLES OÙ IL EST ENCORE », en une ligne (CONTRAT.md 2.11 et partie 9, point 14 : la règle est encore
