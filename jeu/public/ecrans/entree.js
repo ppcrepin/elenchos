@@ -4,11 +4,16 @@
 // pendant l'étape 2. Les mots : textes/entree.js. Les blocs : composants.js.
 //
 // Le parcours d'un invité, d'un écran à l'autre (maquettes 1.2 à 1.7, D-014) :
-//   lien (`POST /api/lien`) → 1.2, le premier texte → au premier toucher sur une position, la carte (1.3, N5) →
-//   « J'accepte » (`POST /api/accord`) : la session provisoire rangée dans le trousseau, le lien rendu à l'application,
-//   puis retour au texte, la position déjà choisie → 1.4, la raison → 1.5, « Et Thomas ? » → `POST /api/entree/repondre`
+//   lien (`POST /api/lien`) → 1.2, le premier texte, seul → « Donner mon avis » → « Ton avis ? » et les cinq positions →
+//   au premier toucher sur une position, la carte (1.3, N5) → « J'accepte » (`POST /api/accord`) : la session provisoire
+//   rangée dans le trousseau, le lien rendu à l'application, puis retour à « Ton avis ? », la position déjà choisie →
+//   1.4, la raison → 1.5, « Et Thomas ? » → `POST /api/entree/repondre`
 //   (la réponse et le pari ensemble) → 1.6, la révélation immédiate → « Texte suivant » (`GET /api/entree`) … → après le
 //   troisième, le bilan (1.7 ; N16 pour le créateur, sans pari), puis le compte (1.8, travail 2-3).
+// Le texte, puis l'avis, en deux écrans sur tous les téléphones, comme Répondre (D-114, points 1 et 6 ;
+// docs/etape-6/rapports/defi-carte-accord-ux.md, point 0) : « le même écran que pour répondre chaque jour » devient le
+// même chemin (produit.md §5), avec les classes et la structure des écrans de Répondre (`texte-du-jour`, `titre-rappel`,
+// `h2.q`), pour qu'une retouche de l'un vaille pour l'autre.
 // Un joueur déjà inscrit (règle 15) : ni carte ni compte ; sa réponse reprise a son écran (mots-etape2.md, 4 b), puis
 // « Et Thomas ? » ; le jeton du lien part avec sa première réponse (`EnvoiReponseEntree.jeton`) ; son bilan mène à
 // Rejoindre (2-3).
@@ -27,7 +32,7 @@
 // N14 des Réglages ; provisoire, par « Effacer mes réponses », ici.
 
 import {
-  avis, band, banner, btn1, btn2, curseur, ecran, feuille, h, label, lien, lignes, nomPosition, p, positions, q, raisonCitee, raisons,
+  avis, band, banner, btn1, btn2, curseur, ecran, feuille, h, label, lien, lignes, nomPosition, p, positions, raisonCitee, raisons,
   retour, rule, small, t, visage, visages,
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
@@ -51,7 +56,7 @@ import { dessinerToutEffacer, lireDroits, ouvrirToutEffacerDepuisLaCarte, texteD
 /** @typedef {import('../../src/contrat.ts').TexteARepondre} TexteARepondre */
 /** @typedef {import('../../src/contrat.ts').Visage} Visage */
 
-const { commun: C, entree: E, reglages: R, compte: K } = TEXTES;
+const { commun: C, entree: E, reglages: R, compte: K, repondre: RP } = TEXTES;
 
 /**
  * Le texte du défi à l'écran.
@@ -68,7 +73,13 @@ const { commun: C, entree: E, reglages: R, compte: K } = TEXTES;
 /** Un envoi du défi qui n'est pas parti est renvoyé une fois, au retour du réseau, ou au bout de ce délai (N18), comme
  *  sur Répondre et Deviner (lecture de Game design, etape2-lectures-gd.md, 2-2 lecture 15). */
 const RENVOI_MS = 15_000;
-/** @typedef {'texte' | 'carte' | 'refus' | 'effacer' | 'efface' | 'raison' | 'pari' | 'revele' | 'bilan' | 'suite'} Etape */
+/** @typedef {'texte' | 'avis' | 'carte' | 'refus' | 'effacer' | 'efface' | 'raison' | 'pari' | 'revele' | 'bilan' | 'suite'} Etape */
+/** La carte ne prend aucun toucher commencé avant elle : pendant ce temps après son ouverture, ses boutons et ses liens
+ *  ne répondent pas à un toucher, par exemple le second de deux touchers rapides sur la dernière position (condition 6 de
+ *  defi-carte-accord-ux.md, point 1). Le clavier attend aussi ; son focus va au titre de la carte, pas à un bouton. */
+const GARDE_CARTE_MS = 600;
+/** Le redessin de la carte à la fin de sa garde. */
+let minuterieGarde = 0;
 
 const memoire = {
   /** Le jeton du lien que ce module a ouvert. @type {string | null} */
@@ -91,6 +102,8 @@ const memoire = {
   avisN6: null,
   /** La carte vient d'être acceptée sur cet appareil. */
   accordFait: false,
+  /** `performance.now()` à l'ouverture de la carte depuis le défi (`GARDE_CARTE_MS`). */
+  carteOuverteA: 0,
   /** @type {Position | null} */
   position: null,
   /** @type {ChoixRaison | null} */
@@ -122,7 +135,7 @@ export function oublierLaFinDEffacement() {
 export function oublierLeDefi() {
   Object.assign(memoire, {
     jeton: null, etatLien: 'a_charger', issue: null, texte: null, etape: 'texte', carte: null, droits: false, n6: null, avisN6: null, accordFait: false,
-    position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null,
+    carteOuverteA: 0, position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null,
   });
 }
 
@@ -258,8 +271,9 @@ async function accepter(vue, g) {
     if (r.reponse.donnees.jeton !== null) await g.rangerJeton(r.reponse.donnees.jeton);
     memoire.accordFait = true;
     memoire.droits = false;
-    // Retour au texte, la position déjà choisie (maquette 1.3).
-    aller('texte');
+    // Retour à « Ton avis ? », la position déjà choisie, visible et modifiable, jamais un saut à la raison (maquette
+    // 1.3 ; condition 2 de defi-carte-accord-ux.md, point 1). La réponse reprise revient à son écran.
+    aller(x !== null && x.reprise !== null ? 'texte' : 'avis');
     if (premier) {
       if (x !== null) x.depuisLien = false;
       g.oublierLien();
@@ -368,9 +382,19 @@ function bandeauUnDefi() {
 }
 
 /** Le texte : l'étiquette, le titre, les trois lignes, la mention IA juste dessous, jamais repliée (N4 ; mots-etape2.md,
- *  partie 9). @param {TexteARepondre} texte */
+ *  partie 9) ; dans le bloc de Répondre (`texte-du-jour`). @param {TexteARepondre} texte */
 function blocDuTexte(texte) {
-  return [label(t(C.etiquetteTexte)), h('h1', { classe: 'ttl', tabindex: -1 }, texte.titre), lignes(texte.lignes), small(t(C.mentionIA))];
+  return h('div', { classe: 'texte-du-jour' },
+    label(t(C.etiquetteTexte)), h('h1', { classe: 'ttl', tabindex: -1 }, texte.titre), lignes(texte.lignes), small(t(C.mentionIA)));
+}
+
+/** La carte, ouverte depuis le défi : rien n'est enregistré avant elle, la position n'est que dans la mémoire du script
+ *  (P-11 ; condition 4). @param {Gestes} g */
+function ouvrirLaCarte(g) {
+  aller('carte');
+  memoire.carteOuverteA = performance.now();
+  g.rendre();
+  void geste(g, () => chargerLaCarte(g));
 }
 
 /** Une réponse sur une ligne : « Favorable · « … » », ou « Défavorable · aucune des quatre raisons » (E10).
@@ -381,16 +405,19 @@ function ligneDeReponse(r) {
   });
 }
 
-/** 1.2 (N16), ou la réponse reprise (mots-etape2.md, 4 b). @param {Vue} vue @param {Gestes} g @param {TexteDuDefi} x */
+/** 1.2 (N16), le premier écran : le bandeau, la consigne, le texte seul, puis « Donner mon avis » ; ou la réponse reprise
+ *  (mots-etape2.md, 4 b ; règle 15), sur un écran : le texte, « Ta réponse, déjà donnée », sa ligne, « Elle vaut aussi
+ *  pour ce défi. », puis « Suivant », jamais « Donner mon avis » : il n'y a pas d'avis à donner (defi-carte-accord-ux.md,
+ *  point 2). @param {Vue} vue @param {Gestes} g @param {TexteDuDefi} x */
 function dessinerTexte(vue, g, x) {
   const occupe = vue.occupe || memoire.occupe;
   if (x.reprise !== null) {
     return ecran({
       nom: 'entree_reprise',
-      corps: [bandeauUnDefi(), ...enteteDuDefi(x), ...blocDuTexte(x.texte), label(t(E.reprise.etiquette)), p(ligneDeReponse(x.reprise)),
+      corps: [bandeauUnDefi(), ...enteteDuDefi(x), blocDuTexte(x.texte), label(t(E.reprise.etiquette)), p(ligneDeReponse(x.reprise)),
         small(t(E.reprise.vautAussi)), avis(memoire.avis)],
       bas: btn1(C.boutons.suivant, () => {
-        if (carteAMontrer(vue)) { aller('carte'); g.rendre(); void geste(g, () => chargerLaCarte(g)); return; }
+        if (carteAMontrer(vue)) { ouvrirLaCarte(g); return; }
         aller('pari');
         g.rendre();
       }, { inactif: occupe }),
@@ -398,20 +425,37 @@ function dessinerTexte(vue, g, x) {
   }
   return ecran({
     nom: 'entree_texte',
+    corps: [bandeauUnDefi(), ...enteteDuDefi(x), blocDuTexte(x.texte), avis(memoire.avis)],
+    // Rien ne part : ni brouillon, ni « écran ouvert » (condition 4).
+    bas: btn1(RP.donnerAvis, () => { aller('avis'); g.rendre(); }, { inactif: occupe }),
+  });
+}
+
+/** Le deuxième écran, celui de Répondre (2.3) : « ← Relire le texte », le bandeau seul (comme 1.4 et 1.5), le titre en
+ *  rappel, « Ton avis ? », les cinq positions, puis « Suivant », grisé sans position. Au premier toucher d'une position,
+ *  la carte s'ouvre, avant tout enregistrement (maquette 1.2 ; onboarding.md, étape 3 ; condition 1 : « Suivant » l'ouvre
+ *  aussi, si un choix fait autrement, au clavier, l'a manquée). La position reste à « ← Relire le texte » (condition 5).
+ *  @param {Vue} vue @param {Gestes} g @param {TexteDuDefi} x */
+function dessinerAvis(vue, g, x) {
+  const occupe = vue.occupe || memoire.occupe;
+  return ecran({
+    nom: 'entree_avis',
     corps: [
-      bandeauUnDefi(), ...enteteDuDefi(x), ...blocDuTexte(x.texte), q(t(E.tonAvis)),
+      retour(RP.relireTexte, () => { aller('texte'); g.rendre(); }),
+      ...enteteDuDefi(x).slice(0, 1),
+      h('p', { classe: 'small titre-rappel' }, x.texte.titre),
+      h('h2', { classe: 'q', tabindex: -1 }, t(E.tonAvis)),
       positions(memoire.position, (pos) => {
         memoire.position = pos;
         memoire.unDefi = false;
-        // Au premier toucher sur une position, la carte s'ouvre, avant tout enregistrement (maquette 1.2).
-        if (carteAMontrer(vue)) { aller('carte'); g.rendre(); void geste(g, () => chargerLaCarte(g)); return; }
+        if (carteAMontrer(vue)) { ouvrirLaCarte(g); return; }
         g.rendre();
       }),
       avis(memoire.avis),
     ],
     bas: btn1(C.boutons.suivant, () => {
       if (memoire.position === null) return;
-      if (carteAMontrer(vue)) { aller('carte'); g.rendre(); void geste(g, () => chargerLaCarte(g)); return; }
+      if (carteAMontrer(vue)) { ouvrirLaCarte(g); return; }
       aller('raison');
       g.rendre();
     }, { inactif: memoire.position === null || occupe }),
@@ -444,6 +488,11 @@ function feuilleN6(g) {
 function dessinerCarte(vue, g, retourAuTexte) {
   const c = memoire.carte;
   const occupe = vue.occupe || memoire.occupe;
+  // Les `GARDE_CARTE_MS` qui suivent l'ouverture depuis le défi : boutons et liens grisés, comme pendant le chargement de
+  // la carte, puis l'écran se redessine (condition 6).
+  const reste = memoire.carteOuverteA + GARDE_CARTE_MS - performance.now();
+  const garde = reste > 0;
+  if (garde && minuterieGarde === 0) minuterieGarde = setTimeout(() => { minuterieGarde = 0; g.rendre(); }, Math.ceil(reste) + 10);
   const ouvrirDroits = () => {
     memoire.droits = true;
     g.rendre();
@@ -451,7 +500,7 @@ function dessinerCarte(vue, g, retourAuTexte) {
     // un moment » marche (Vérificateur, delta, correction 1).
     if (memoire.n6 === null || memoire.n6 === 'indisponible') void chargerN6(g).then(() => g.rendre());
   };
-  return ecran({
+  const e = ecran({
     nom: 'entree_carte',
     corps: [
       retourAuTexte ? retour(E.carte.retourAuTexte, () => { memoire.position = null; aller('texte'); g.rendre(); }) : null,
@@ -460,11 +509,20 @@ function dessinerCarte(vue, g, retourAuTexte) {
       avis(memoire.avis),
     ],
     bas: [
-      btn1(E.carte.accepter, () => void accepter(vue, g), { inactif: c === null || occupe }),
-      btn2(E.carte.refuser, () => { aller('refus'); g.rendre(); }, { inactif: occupe }),
+      btn1(E.carte.accepter, () => void accepter(vue, g), { inactif: c === null || occupe || garde }),
+      btn2(E.carte.refuser, () => { aller('refus'); g.rendre(); }, { inactif: occupe || garde }),
     ],
     feuille: memoire.droits ? feuilleN6(g) : null,
   });
+  if (garde) {
+    // Les liens (« Retour au texte », « Qui, durée, droits ») n'ont pas d'état inactif : grisés ici, et leur toucher
+    // arrêté avant eux.
+    for (const b of e.querySelectorAll('.corps button')) b.setAttribute('aria-disabled', 'true');
+    e.addEventListener('click', (ev) => {
+      if (performance.now() < memoire.carteOuverteA + GARDE_CARTE_MS) { ev.stopPropagation(); ev.preventDefault(); }
+    }, true);
+  }
+  return e;
 }
 
 /** Après « Non merci » : rien n'a été gardé (N5). Un créateur peut toujours repartir de l'accueil (« Créer mon cercle »,
@@ -544,7 +602,7 @@ function dessinerRaison(vue, g, x) {
   return ecran({
     nom: 'entree_raison',
     corps: [
-      fige ? null : retour(E.changerPosition, () => { memoire.raison = null; aller('texte'); g.rendre(); }),
+      fige ? null : retour(E.changerPosition, () => { memoire.raison = null; aller('avis'); g.rendre(); }),
       ...enteteDuDefi(x).slice(0, 1),
       small(remplir(E.rappelAvis, { titre: x.texte.titre, position: t(position === null ? '' : nomPosition(position)) })),
       h('h2', { classe: 'q', tabindex: -1 }, t(E.quaPese)),
@@ -661,7 +719,8 @@ function dessinerLeDefi(vue, g) {
     case 'carte': return dessinerCarte(vue, g, x.depuisLien || x.reprise === null);
     case 'refus': return dessinerRefus(vue, g);
     case 'effacer': case 'efface': return dessinerEffacerMesReponses(vue, g);
-    case 'raison': return memoire.position === null ? dessinerTexte(vue, g, x) : dessinerRaison(vue, g, x);
+    case 'avis': return x.reprise !== null ? dessinerTexte(vue, g, x) : dessinerAvis(vue, g, x);
+    case 'raison': return memoire.position === null ? dessinerAvis(vue, g, x) : dessinerRaison(vue, g, x);
     case 'pari': return dessinerPari(vue, g, x);
     case 'revele': return memoire.revele === null ? dessinerTexte(vue, g, x) : dessinerRevele(vue, g, x, memoire.revele);
     default: return dessinerTexte(vue, g, x);

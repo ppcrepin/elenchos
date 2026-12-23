@@ -186,10 +186,12 @@ async function unDefiJusquAuCompte(page: Page, srv: ReturnType<typeof serveurDef
   await attendreEcran(page, 'accueil');
   await page.getByRole('button', { name: 'Créer mon cercle' }).click();
   await attendreEcran(page, 'entree_texte');
+  await page.getByRole('button', { name: 'Donner mon avis' }).click();
+  await attendreEcran(page, 'entree_avis');
   await page.getByRole('button', { name: 'Favorable', exact: true }).click();
   await attendreEcranCharge(page, 'entree_carte');
   await page.locator('section.ecran .btn1').click();
-  await attendreEcran(page, 'entree_texte');
+  await attendreEcran(page, 'entree_avis');
   srv.finir();
   await relire(page);
   await attendreEcranCharge(page, 'entree_bilan');
@@ -366,6 +368,8 @@ describe('le même lien touché de nouveau, sans session (constat 3)', () => {
     const o = await ouvrirPage({ pont: { adresseAuLancement: `${ADRESSE}/invitation#lien=${JETON_LIEN}` }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'entree_avis');
       await o.page.getByRole('button', { name: 'Très défavorable' }).click();
       await attendreEcranCharge(o.page, 'entree_carte');
       // L'iPhone change de main : le même lien, touché de nouveau.
@@ -375,6 +379,8 @@ describe('le même lien touché de nouveau, sans session (constat 3)', () => {
       await attendreEcranCharge(o.page, 'entree_texte');
       await pause(200);
       assert.equal(await ecranNom(o.page), 'entree_texte');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'entree_avis');
       assert.equal(await o.page.locator('[aria-pressed="true"]').count(), 0, 'rien de choisi');
       assert.deepEqual(o.erreurs, []);
     } finally {

@@ -183,15 +183,22 @@ describe('la porte web contre le vrai serveur (VOIE_WEB=oui)', () => {
         assert.equal(page.url(), `${adresse}/jouer/`);
         await attendre(async () => (await compteur('android')) === androidAvant + 1);
         assert.ok(o.demandes.includes('POST /api/lien'));
-        contient(await texte(page), ['Défi de Thomas-W8 · Texte 1 sur 3', 'Ton avis ?']);
+        contient(await texte(page), ['Défi de Thomas-W8 · Texte 1 sur 3', 'Donner mon avis']);
 
-        // La carte, puis les trois textes et le bilan, avec les vrais textes du lot.
+        // L'avis (D-114, points 1 et 6), la carte, puis les trois textes et le bilan, avec les vrais textes du lot.
+        await page.getByRole('button', { name: 'Donner mon avis' }).click();
+        await verifie(page, 'entree_avis');
+        contient(await texte(page), ['Ton avis ?']);
         await page.getByRole('button', { name: 'Favorable', exact: true }).click();
         await verifie(page, 'entree_carte');
         await page.getByRole('button', { name: /ans ou plus, j’accepte$/ }).click();
         for (let t = 1; t <= 3; t++) {
-          await verifie(page, 'entree_texte');
-          if (t > 1) await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+          if (t > 1) {
+            await verifie(page, 'entree_texte');
+            await page.getByRole('button', { name: 'Donner mon avis' }).click();
+            await verifie(page, 'entree_avis');
+            await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+          } else await verifie(page, 'entree_avis');
           await page.getByRole('button', { name: 'Suivant' }).click();
           await verifie(page, 'entree_raison');
           await page.getByRole('button', { name: /^« / }).first().click();

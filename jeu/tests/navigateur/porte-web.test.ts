@@ -256,16 +256,23 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
         assert.deepEqual(srv.corpsDe('POST /api/compteur'), [{ sorte: 'android' }]);
         assert.deepEqual(srv.corpsDe('POST /api/lien'), [{ jeton: JETON }]);
         assert.ok(o.demandes.every((x) => !x.includes(JETON)), 'le jeton n’est jamais dans une adresse');
-        contient(await texte(page), ['Défi de Thomas · Texte 1 sur 3', 'Bancs de l’essai numéro 1', 'Ton avis ?']);
+        contient(await texte(page), ['Défi de Thomas · Texte 1 sur 3', 'Bancs de l’essai numéro 1', 'Donner mon avis']);
         await capture(page, taille, '1-texte');
 
-        // La carte, puis les trois textes et le bilan.
+        // L'avis (le texte, puis les positions : D-114, points 1 et 6), la carte, puis les trois textes et le bilan.
+        await page.getByRole('button', { name: 'Donner mon avis' }).click();
+        await verifie(page, 'entree_avis');
+        contient(await texte(page), ['Ton avis ?']);
         await page.getByRole('button', { name: 'Favorable', exact: true }).click();
         await verifie(page, 'entree_carte');
         await page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
         for (let n = 1; n <= 3; n++) {
-          await verifie(page, 'entree_texte');
-          if (n > 1) await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+          if (n > 1) {
+            await verifie(page, 'entree_texte');
+            await page.getByRole('button', { name: 'Donner mon avis' }).click();
+            await verifie(page, 'entree_avis');
+            await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+          } else await verifie(page, 'entree_avis');
           await page.getByRole('button', { name: 'Suivant' }).click();
           await verifie(page, 'entree_raison');
           await page.getByRole('button', { name: `« Argument numéro 2 du texte ${n}. »` }).click();

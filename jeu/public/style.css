@@ -460,14 +460,16 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .why-ligne .why { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .why-ligne > .link { flex: none; }
 .regle-deviner { margin: 0; text-wrap: pretty; }
-/* la question de l'écran, sans les marges d'un titre : elle tient sa rangée, comme sur la maquette (`.tete-carte .q`) */
-:is([data-ecran="deviner"], [data-ecran="avis"], [data-ecran="raison"]) h2.q { margin: 0; }
+/* la question de l'écran, sans les marges d'un titre : elle tient sa rangée, comme sur la maquette (`.tete-carte .q`) ;
+   l'avis du défi d'entrée est celui de Répondre (D-114, point 6) */
+:is([data-ecran="deviner"], [data-ecran="avis"], [data-ecran="raison"], [data-ecran="entree_avis"]) h2.q { margin: 0; }
 /* Aujourd'hui sur l'iPhone SE (667 px de haut) : 1.13 avec « Revoir la révélation » et le défi d'un autre cercle
    dépassait de 8 px, Deviner avec neuf visages et des raisons de 110 signes davantage ; les écarts des écrans
-   d'Aujourd'hui prennent les valeurs des très petites hauteurs (lot A). En fin de fichier : ces règles l'emportent sur
-   celles des écrans, plus haut. */
+   d'Aujourd'hui prennent les valeurs des très petites hauteurs (lot A), et le défi d'entrée, qui suit le chemin de
+   Répondre, les mêmes. En fin de fichier : ces règles l'emportent sur celles des écrans, plus haut. */
 @media (max-height: 700px) {
-  :is([data-ecran="en_attendant"], [data-ecran="deviner"], [data-ecran="repondre"], [data-ecran="avis"], [data-ecran="raison"]) .corps { gap: 6px; }
+  :is([data-ecran="en_attendant"], [data-ecran="deviner"], [data-ecran="repondre"], [data-ecran="avis"], [data-ecran="raison"],
+    [data-ecran="entree_texte"], [data-ecran="entree_avis"], [data-ecran="entree_reprise"]) .corps { gap: 6px; }
   .texte-du-jour { gap: 6px; }
   [data-ecran="raison"] .opts { gap: 4px; }
   [data-ecran="en_attendant"] .soiree { padding-top: 12px; padding-bottom: 10px; }

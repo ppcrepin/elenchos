@@ -1,8 +1,12 @@
 // Les écrans du lien, de la carte et du défi (travail 2-2 ; public/ecrans/entree.js), dans Chromium, avec un répondeur à
 // la place du serveur, le lien arrivé comme iOS le donne (le faux pont : `adresseAuLancement`) :
-// - l'invité, aux deux tailles et dans les trois palettes : 1.2, la carte au premier toucher (1.3), retour au texte la
-//   position gardée, 1.4, 1.5, 1.6, les deux textes suivants, le bilan (1.7), « Créer mon compte » ; la session
-//   provisoire rangée dans le trousseau ; la réponse et le pari envoyés ensemble ;
+// - l'invité, aux deux tailles et dans les trois palettes : 1.2, le texte seul, puis « Ton avis ? » et les positions
+//   (D-114, points 1 et 6), la carte au premier toucher (1.3), retour à l'avis la position gardée, 1.4, 1.5, 1.6, les
+//   deux textes suivants, le bilan (1.7), « Créer mon compte » ; la session provisoire rangée dans le trousseau ; la
+//   réponse et le pari envoyés ensemble ;
+// - les six conditions de la carte sur le défi en deux écrans (docs/etape-6/rapports/defi-carte-accord-ux.md, point 1 ;
+//   qui-duree-droits-forme-juridique.md, 1.4, point 5), une par test, et aucune réponse enregistrée avant l'accord ; la
+//   réponse reprise d'un joueur inscrit, sur un écran, mesurée en 375 × 667 ;
 // - « Non merci » n'envoie rien ; le créateur (N16), sans pari ; le joueur inscrit, réponses reprises, le jeton à sa
 //   seule première réponse, son bilan sans le portrait ;
 // - « Qui, durée, droits » ouvre N6 entier, avec ses blancs (`GET /api/droits`), avant toute session (l'invité, le
@@ -112,6 +116,11 @@ function serveur(o: {
 }
 
 const m = (s: string) => s.toLowerCase();
+/** Du texte à l'avis (D-114, point 1) : « Donner mon avis », puis l'écran « Ton avis ? ». */
+async function versLAvis(page: import('playwright-core').Page): Promise<void> {
+  await page.getByRole('button', { name: 'Donner mon avis' }).click();
+  await verifie(page, 'entree_avis');
+}
 /** Le texte de l'écran, en minuscules (les étiquettes s'affichent en capitales) : les tests le comparent à des mots en
  *  minuscules aussi (`m`). */
 const texte = async (page: import('playwright-core').Page) => (await page.locator('#application').innerText()).replace(/\s+/g, ' ').toLowerCase();
@@ -164,8 +173,19 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
           await verifie(page, 'entree_texte');
           let tout = await texte(page);
           for (const mot of ['Défi de Thomas · Texte 1 sur 3', 'Réponds, puis devine ce qu’a dit Thomas.', 'Un vrai texte de l’Assemblée nationale',
-            'Bancs de l’essai numéro 1', 'Résumé et raisons rédigés avec une IA', 'Ton avis ?']) assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
+            'Bancs de l’essai numéro 1', 'Résumé et raisons rédigés avec une IA', 'Donner mon avis']) assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
+          // Le texte seul : la question et les positions sont sur l'écran suivant (D-114, points 1 et 6).
+          assert.ok(!tout.includes(m('Ton avis ?')), tout);
+          assert.equal(await page.locator('section.ecran .opt').count(), 0);
           assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => x.corps), [{ jeton: JETON }]);
+          await versLAvis(page);
+          // L'avis : « ← Relire le texte », le bandeau seul, le titre en rappel, « Ton avis ? », « Suivant » grisé.
+          tout = await texte(page);
+          for (const mot of ['← Relire le texte', 'Défi de Thomas · Texte 1 sur 3', 'Bancs de l’essai numéro 1', 'Ton avis ?', 'Très défavorable', 'Très favorable']) {
+            assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
+          }
+          assert.ok(!tout.includes(m('Réponds, puis devine')) && !tout.includes(m('Résumé et raisons')), tout);
+          assert.equal(await page.getByRole('button', { name: 'Suivant' }).getAttribute('aria-disabled'), 'true');
           // Au premier toucher sur une position, la carte, avant tout enregistrement.
           await page.getByRole('button', { name: 'Favorable', exact: true }).click();
           await verifie(page, 'entree_carte');
@@ -174,8 +194,8 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
             'Qui, durée, droits']) assert.ok(tout.includes(m(mot)), mot);
           assert.equal(srv.corpsDe('POST /api/accord').length, 0);
           await page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
-          // Retour au texte, la position gardée ; la session provisoire est dans le trousseau, et seulement elle.
-          await verifie(page, 'entree_texte');
+          // Retour à l'avis, la position gardée ; la session provisoire est dans le trousseau, et seulement elle.
+          await verifie(page, 'entree_avis');
           assert.equal(await page.locator('.opt[aria-pressed="true"]').innerText(), 'Favorable');
           assert.deepEqual(srv.corpsDe('POST /api/accord').map((x) => x.corps), [{ version: '1', empreinte: 'e'.repeat(64), quinzeAnsEtPlus: true, jeton: JETON }]);
           assert.equal(await page.evaluate('globalThis.__fauxPont.trousseau()'), PROVISOIRE);
@@ -183,6 +203,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
             if (n > 1) {
               await verifie(page, 'entree_texte');
               assert.ok((await texte(page)).includes(m(`Défi de Thomas · Texte ${n} sur 3`)));
+              await versLAvis(page);
               await page.getByRole('button', { name: 'Neutre', exact: true }).click();
             }
             await page.getByRole('button', { name: 'Suivant' }).click();
@@ -233,6 +254,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
     const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: srv.repondre });
     try {
       await attendreEcran(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Très défavorable' }).click();
       await attendreEcran(o.page, 'entree_carte');
       // N6 entier, avant toute session : `GET /api/droits` part sans jeton ; rouverte, la feuille ne le redemande pas.
@@ -246,6 +268,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       assert.ok((await texte(o.page)).includes(m('D’accord, rien n’a été gardé. Tu peux revenir par ce lien pendant 7 jours.')));
       await o.page.getByRole('button', { name: 'Retour au texte' }).click();
       await attendreEcranCharge(o.page, 'entree_texte');
+      await versLAvis(o.page);
       assert.equal(await o.page.locator('.opt[aria-pressed="true"]').count(), 0);
       assert.equal(srv.corpsDe('POST /api/accord').length, 0, 'rien n’est enregistré');
       assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
@@ -266,6 +289,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
     } });
     try {
       await attendreEcran(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
@@ -306,6 +330,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
     } });
     try {
       await attendreEcran(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
@@ -342,9 +367,10 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
     const o = await ouvrirPage({ pont: lienRecu(), api: srv.repondre });
     try {
       await attendreEcran(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
-      await attendreEcran(o.page, 'entree_texte');
+      await attendreEcran(o.page, 'entree_avis');
       await o.page.getByRole('button', { name: 'Suivant' }).click();
       await o.page.getByRole('button', { name: '« Argument numéro 1 du texte 1. »' }).click();
       await o.page.getByRole('button', { name: 'Valider' }).click();
@@ -377,11 +403,17 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       await verifie(o.page, 'entree_texte');
       assert.ok((await texte(o.page)).includes(m('Pour commencer · Texte 1 sur 3')));
       assert.ok((await texte(o.page)).includes(m('Réponds à 3 textes. Tes proches devineront ensuite ce que tu as dit.')));
+      await versLAvis(o.page);
+      // N16 se coupe comme 1.2 : le bandeau seul sur l'avis (defi-carte-accord-ux.md, point 2).
+      assert.ok((await texte(o.page)).includes(m('Pour commencer · Texte 1 sur 3')) && !(await texte(o.page)).includes(m('Réponds à 3 textes')));
       await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
       for (let n = 1; n <= 3; n++) {
-        await attendreEcran(o.page, 'entree_texte');
-        if (n > 1) await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+        if (n > 1) {
+          await attendreEcran(o.page, 'entree_texte');
+          await versLAvis(o.page);
+          await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+        } else await attendreEcran(o.page, 'entree_avis');
         await o.page.getByRole('button', { name: 'Suivant' }).click();
         await o.page.getByRole('button', { name: 'Aucune de ces raisons' }).click();
         await o.page.getByRole('button', { name: 'Valider' }).click();
@@ -411,6 +443,7 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       assert.ok((await texte(o.page)).includes(m('Pour commencer · Texte 1 sur 3')));
       assert.deepEqual(srv.corpsDe('POST /api/creer').map((x) => x.jeton), [null], 'une seule demande, sans session');
       assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => x.corps), [{ jeton: JETON }], 'le lien neuf, ouvert aussitôt');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       // N6 entier, sans session ni lien reçu : le lien tiré par le serveur n'y change rien.
@@ -422,10 +455,11 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       assert.ok((await texte(o.page)).includes(m('D’accord, rien n’a été gardé. Tu peux revenir quand tu veux.')));
       await o.page.getByRole('button', { name: 'Retour au texte' }).click();
       await attendreEcranCharge(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
-      await verifie(o.page, 'entree_texte');
+      await verifie(o.page, 'entree_avis');
       assert.deepEqual(srv.corpsDe('POST /api/accord').map((x) => (x.corps as { jeton: string }).jeton), [JETON]);
       assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), PROVISOIRE, 'seule la session provisoire est gardée');
       assert.deepEqual(o.erreurs, []);
@@ -471,6 +505,260 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       await o.fermer();
     }
   });
+});
+
+describe('la carte sur le défi en deux écrans : les six conditions (defi-carte-accord-ux.md, point 1 ; D-114, point 6)', () => {
+  /** Les routes reçues, sans `GET /api/etat`. */
+  const routes = (srv: ReturnType<typeof serveur>) => srv.recus.map((x) => x.route).filter((r) => r !== 'GET /api/etat');
+  /** La carte ouverte, chargée, puis la fin de sa garde (« J'accepte » se touche). */
+  const carteOuverte = async (page: import('playwright-core').Page) => {
+    await verifie(page, 'entree_carte');
+    await page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).and(page.locator(':not([aria-disabled="true"])')).waitFor();
+  };
+
+  test('1. au clavier, la position choisie ouvre la carte ; « Suivant » ne mène jamais à la raison sans elle', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { ouvrir: `/jouer/#lien=${JETON}` } });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      // Sans position, « Suivant » est grisé et ne fait rien, même touché.
+      await o.page.getByRole('button', { name: 'Suivant' }).click({ force: true });
+      await o.page.waitForTimeout(200);
+      assert.equal(await o.page.locator('section.ecran').getAttribute('data-ecran'), 'entree_avis');
+      // Le choix au clavier, dans Chrome : la carte s'ouvre comme au toucher.
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).focus();
+      await o.page.keyboard.press('Space');
+      await verifie(o.page, 'entree_carte');
+      assert.ok(!routes(srv).includes('POST /api/accord') && !routes(srv).includes('POST /api/entree/repondre'));
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('2. après « J’accepte » : l’avis, la position visible et modifiable, jamais la raison', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: srv.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      await o.page.getByRole('button', { name: 'Défavorable', exact: true }).click();
+      await carteOuverte(o.page);
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await verifie(o.page, 'entree_avis');
+      assert.equal(await o.page.locator('.opt[aria-pressed="true"]').innerText(), 'Défavorable');
+      assert.ok((await texte(o.page)).includes(m('Ton avis ?')));
+      await o.page.getByRole('button', { name: 'Très favorable' }).click();
+      assert.equal(await o.page.locator('.opt[aria-pressed="true"]').innerText(), 'Très favorable');
+      assert.equal(await o.page.locator('section.ecran').getAttribute('data-ecran'), 'entree_avis');
+      assert.equal(srv.corpsDe('GET /api/accord').length, 1, 'la carte ne revient pas');
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await verifie(o.page, 'entree_raison');
+      assert.ok((await texte(o.page)).includes(m('Ton avis : Très favorable')));
+      // « Changer ma position » (1.4) mène à l'avis, la position gardée.
+      await o.page.getByRole('button', { name: '← Changer ma position' }).click();
+      await verifie(o.page, 'entree_avis');
+      assert.equal(await o.page.locator('.opt[aria-pressed="true"]').innerText(), 'Très favorable');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('3. « Retour au texte » efface la position et mène au texte, depuis la carte comme depuis le refus', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: srv.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await carteOuverte(o.page);
+      await o.page.getByRole('button', { name: '← Retour au texte' }).click();
+      await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      assert.equal(await o.page.locator('.opt[aria-pressed="true"]').count(), 0, 'depuis la carte');
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      await carteOuverte(o.page);
+      await o.page.getByRole('button', { name: 'Non merci' }).click();
+      await verifie(o.page, 'entree_refus');
+      await o.page.getByRole('button', { name: 'Retour au texte' }).click();
+      await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      assert.equal(await o.page.locator('.opt[aria-pressed="true"]').count(), 0, 'depuis le refus');
+      assert.ok(!routes(srv).includes('POST /api/accord'));
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('4. rien ne part avant l’accord : ni brouillon, ni « écran ouvert », rien dans le stockage ; la position n’est qu’en mémoire', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { ouvrir: `/jouer/#lien=${JETON}` } });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      await o.page.getByRole('button', { name: '← Relire le texte' }).click();
+      await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      await o.page.getByRole('button', { name: 'Très favorable' }).click();
+      await carteOuverte(o.page);
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await o.page.locator('.feuille h3').first().waitFor();
+      await o.page.getByRole('button', { name: 'Fermer' }).last().click();
+      await o.page.getByRole('button', { name: 'Non merci' }).click();
+      await verifie(o.page, 'entree_refus');
+      assert.deepEqual([...new Set(routes(srv))].sort(), ['GET /api/accord', 'GET /api/droits', 'POST /api/lien']);
+      assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => x.corps), [{ jeton: JETON }]);
+      assert.deepEqual(await o.page.evaluate('[localStorage.length, sessionStorage.length]'), [0, 0], 'rien dans le stockage de la page');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('aucune réponse enregistrée avant l’accord ; l’accord ne porte aucune position', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: srv.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      for (const nom of ['Défavorable', 'Favorable']) {
+        await o.page.getByRole('button', { name: nom, exact: true }).click();
+        await carteOuverte(o.page);
+        if (nom === 'Défavorable') { await o.page.getByRole('button', { name: '← Retour au texte' }).click(); await verifie(o.page, 'entree_texte'); await versLAvis(o.page); }
+      }
+      assert.equal(srv.corpsDe('POST /api/entree/repondre').length, 0);
+      assert.equal(srv.corpsDe('POST /api/accord').length, 0);
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await verifie(o.page, 'entree_avis');
+      assert.deepEqual(srv.corpsDe('POST /api/accord').map((x) => Object.keys(x.corps as object).sort()), [['empreinte', 'jeton', 'quinzeAnsEtPlus', 'version']]);
+      assert.equal(srv.corpsDe('POST /api/entree/repondre').length, 0, 'la réponse ne part qu’avec le pari');
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('5. après l’accord, « ← Relire le texte » puis « Donner mon avis » rendent la position, et la carte ne revient pas', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: srv.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await carteOuverte(o.page);
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await verifie(o.page, 'entree_avis');
+      await o.page.getByRole('button', { name: '← Relire le texte' }).click();
+      await verifie(o.page, 'entree_texte');
+      // VoiceOver : sur le texte, son titre a la main ; sur l'avis, la question.
+      const focus = "document.activeElement?.textContent?.replace(/\\s+/g, ' ') ?? null";
+      await o.page.waitForTimeout(100);
+      assert.equal(await o.page.evaluate(focus), 'Bancs de l’essai numéro 1');
+      await versLAvis(o.page);
+      await o.page.waitForTimeout(100);
+      assert.equal(await o.page.evaluate(focus), 'Ton avis ?');
+      assert.equal(await o.page.locator('.opt[aria-pressed="true"]').innerText(), 'Favorable');
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      await o.page.waitForTimeout(200);
+      assert.equal(await o.page.locator('section.ecran').getAttribute('data-ecran'), 'entree_avis');
+      assert.equal(await o.page.locator('.opt[aria-pressed="true"]').innerText(), 'Neutre');
+      assert.equal(srv.corpsDe('GET /api/accord').length, 1, 'la carte ne revient pas');
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('6. la carte ne prend aucun toucher commencé avant elle : deux touchers rapides sur la dernière position, puis sur « J’accepte »', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: srv.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      const b = await o.page.getByRole('button', { name: 'Très favorable' }).boundingBox();
+      assert.ok(b);
+      // Deux touchers rapides au même endroit : le second tombe sur la carte.
+      await o.page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { clickCount: 2 });
+      await o.page.locator('section.ecran[data-ecran="entree_carte"] h1').waitFor();
+      // Aussitôt, un toucher sur « J'accepte », puis sur « Non merci » et « Retour au texte » : rien.
+      for (const nom of ['J’ai 15 ans ou plus, j’accepte', 'Non merci', '← Retour au texte']) {
+        const c = await o.page.getByRole('button', { name: nom }).boundingBox();
+        assert.ok(c);
+        await o.page.mouse.click(c.x + c.width / 2, c.y + c.height / 2);
+      }
+      assert.equal(await o.page.locator('section.ecran').getAttribute('data-ecran'), 'entree_carte');
+      assert.equal(srv.corpsDe('POST /api/accord').length, 0);
+      // La garde passée, la carte se touche.
+      await carteOuverte(o.page);
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await verifie(o.page, 'entree_avis');
+      assert.equal(srv.corpsDe('POST /api/accord').length, 1);
+      assert.equal(await o.page.locator('.opt[aria-pressed="true"]').innerText(), 'Très favorable');
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur un écran (D-112 ; defi-carte-accord-ux.md, point 2)', () => {
+  const R110 = (n: number) => `Raison numéro ${n} : une phrase longue qui remplit tout le format permis, cent dix signes au plus, pas un de plus.`.slice(0, 110);
+  const L90 = (n: number) => `Ligne ${n} du résumé, aussi longue que le format le permet : quatre-vingt-dix signes au plus.`.slice(0, 90);
+  const LONG: TexteARepondre = { id: 'T01', titre: 'Un titre aussi long que le format le permet, soixante signes', lignes: [L90(1), L90(2), L90(3)],
+    raisons: [1, 2, 3, 4].map((r) => ({ rang: r as 1, texte: R110(r) })) };
+  const JB: Visage = { id: 'm-jb', pseudo: 'Jean-Baptiste', rond: 'JB' };
+  const pli = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const c = document.querySelector('section.ecran > .corps');
+    const fin = Math.min(window.innerHeight, c.getBoundingClientRect().top + c.clientHeight);
+    const caches = [...document.querySelectorAll('section.ecran button')].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return r.height > 0 && r.bottom > fin + 0.5 && c.contains(b);
+    }).map((b) => (b.getAttribute('aria-label') || b.innerText).trim());
+    return { deborde: c.scrollHeight - c.clientHeight, caches };
+  })()`) as Promise<{ deborde: number; caches: string[] }>;
+  const ouvrirSE = async (srv: ReturnType<typeof serveur>, pont: Parameters<typeof ouvrirPage>[0]['pont'], theme: Theme) => {
+    const o = await ouvrirPage({ taille: 'iphoneSE', theme, ecran: { width: 375, height: 667 }, pont, api: srv.repondre });
+    const cdp = await o.contexte.newCDPSession(o.page);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: 20, bottom: 0 } } as never);
+    return o;
+  };
+  for (const theme of ['clair', 'sombre'] as Theme[]) {
+    test(`${theme} : le texte le plus long, l’invité et le créateur ; le texte, l’avis, la carte, rien sous le pli`, async () => {
+      for (const lien of [{ ...OUVERT, invitant: JB, premierTexte: LONG }, { ...OUVERT, mode: 'createur' as const, invitant: null, premierTexte: LONG }]) {
+        const srv = serveur({ lien, mode: lien.mode });
+        const o = await ouvrirSE(srv, lienRecu(), theme);
+        try {
+          await verifie(o.page, 'entree_texte');
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${lien.mode}, texte`);
+          await versLAvis(o.page);
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${lien.mode}, avis`);
+          await o.page.getByRole('button', { name: 'Très favorable' }).click();
+          await verifie(o.page, 'entree_carte');
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${lien.mode}, carte`);
+        } finally {
+          await o.fermer();
+        }
+      }
+    });
+
+    test(`${theme} : la réponse reprise, avec le texte et la raison les plus longs, tient sur un écran, sans « Donner mon avis »`, async () => {
+      const reprise: ReponseAffichee = { position: 1, raison: { rang: 3, texte: R110(3) } };
+      const srv = serveur({ lien: { ...OUVERT, invitant: JB, premierTexte: LONG, dejaInscrit: true, reprise }, inscrit: true });
+      const o = await ouvrirSE(srv, { ...lienRecu(), jeton: 'C'.repeat(43) }, theme);
+      try {
+        await verifie(o.page, 'entree_reprise');
+        assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] });
+        const tout = await texte(o.page);
+        for (const mot of [LONG.titre, 'Ta réponse, déjà donnée', 'Elle vaut aussi pour ce défi.', `Très défavorable · « ${R110(3)} »`]) {
+          assert.ok(tout.includes(m(mot).replace(/\s+/g, ' ')), `${mot} dans « ${tout} »`);
+        }
+        assert.equal(await o.page.getByRole('button', { name: 'Donner mon avis' }).count(), 0);
+        assert.equal(await o.page.getByRole('button', { name: 'Suivant' }).count(), 1);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
 });
 
 describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () => {
@@ -529,8 +817,9 @@ describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () =
       await verifie(o.page, 'entree_texte');
       const tout = await texte(o.page);
       assert.ok(tout.includes(m('Un défi à la fois : tu reprends celui qui est en cours.')) && tout.includes(m('Texte 2 sur 3')), tout);
-      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      await versLAvis(o.page);
       assert.ok(!(await texte(o.page)).includes(m('Un défi à la fois')), 'une fois');
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
       assert.equal(await o.page.locator('.opt[aria-pressed="true"]').innerText(), 'Neutre', 'pas de carte : l’accord est déjà donné');
     } finally {
       await o.fermer();
