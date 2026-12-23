@@ -57,11 +57,14 @@ const REJOINDRE: EcranRejoindre = { invitant: THOMAS, pseudo: REGLAGES.pseudo, p
 
 /** Un serveur joué par le test : le défi d'un invité, d'un créateur ou d'un joueur inscrit, et ce qu'il a reçu. `session`
  *  et `accordAJour` : un joueur qui a déjà une session, devant une nouvelle carte ; `faits` : les textes auxquels il a
- *  déjà répondu. Rejoindre (`GET` et `POST /api/rejoindre`) répond comme le vrai serveur : à un compte qui a fini le défi,
- *  une fois ; ensuite, `etape_incorrecte`, et le lien du défi est celui d'un cercle où il est déjà. */
+ *  déjà répondu. Le défi d'un compte suit le vrai serveur (`defiDuCompte`, src/serveur/routes/entree.ts) : en cours de sa
+ *  première réponse jusqu'à Rejoindre, il est dans l'état (`defi`), et un lien rouvert pendant ce temps répond
+ *  `entree_en_cours`. Rejoindre (`GET` et `POST /api/rejoindre`) répond comme le vrai serveur : à un compte qui a fini le
+ *  défi, une fois ; ensuite, `etape_incorrecte`, et le lien du défi est celui d'un cercle où il est déjà. `obstacle` : ce
+ *  qui l'empêche d'entrer ; trois cercles ou cercle complet, le défi reste en cours. */
 function serveur(o: {
   lien: LienOuvert; mode?: ModeEntree; inscrit?: boolean; reprises?: (ReponseAffichee | null)[]; coupe?: boolean;
-  session?: Etat['session']; accordAJour?: boolean; faits?: 0 | 1 | 2;
+  session?: Etat['session']; accordAJour?: boolean; faits?: 0 | 1 | 2; obstacle?: EcranRejoindre['obstacle'];
 }) {
   const mode = o.mode ?? 'invite';
   const recus: { route: string; corps: unknown; jeton: string | null }[] = [];
@@ -70,8 +73,12 @@ function serveur(o: {
   let faits: number = o.faits ?? 0;
   let coupe = o.coupe === true;
   let rejoint = false;
+  /** Le défi d'un compte, en cours de sa première réponse jusqu'à Rejoindre. */
+  const defiDuCompte = () => session === 'compte' && faits > 0 && !rejoint;
+  const obstacle = o.obstacle ?? null;
   const etat = (): Etat => ({
-    session, accordAJour, revelationAOuvrir: false, annonces: [], defi: null,
+    session, accordAJour, revelationAOuvrir: false, annonces: [],
+    defi: defiDuCompte() ? { invitant: THOMAS, faits: Math.min(3, faits) as 3 } : null,
     voies: { apple: true, google: false, email: false }, message: { disponible: true },
     parcours: session === 'aucune' ? { etape: 'dehors' } : session === 'compte' ? { etape: 'jeu' }
       : faits < 3 ? { etape: 'entree', mode, invitant: mode === 'invite' ? THOMAS : null, faits: faits as 0 } : { etape: 'entree_finie', mode },
@@ -82,8 +89,10 @@ function serveur(o: {
     recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(etat());
-      // Une fois le cercle rejoint, le lien rouvert dit « déjà membre », comme le vrai serveur (`cloison_etat_lien`).
-      case 'POST /api/lien': return enveloppe(rejoint ? { etat: 'deja_membre', cercle: REGLAGES.cercles[0] } : o.lien);
+      // Le défi en cours : un défi à la fois. Une fois le cercle rejoint, le lien rouvert dit « déjà membre », comme le vrai
+      // serveur (`cloison_etat_lien`).
+      case 'POST /api/lien':
+        return enveloppe(defiDuCompte() ? { etat: 'entree_en_cours' } : rejoint ? { etat: 'deja_membre', cercle: REGLAGES.cercles[0] } : o.lien);
       case 'POST /api/creer': return enveloppe({ jeton: JETON });
       case 'GET /api/accord': return enveloppe(CARTE);
       case 'POST /api/accord': {
@@ -110,9 +119,11 @@ function serveur(o: {
         return enveloppe(revelationDe(faits as 1, c.pari));
       }
       case 'GET /api/entree/bilan': return enveloppe(bilan());
-      case 'GET /api/rejoindre': return session === 'compte' && faits === 3 && !rejoint ? enveloppe(REJOINDRE) : erreur('etape_incorrecte', 409);
+      case 'GET /api/rejoindre':
+        return session === 'compte' && faits === 3 && !rejoint ? enveloppe({ ...REJOINDRE, obstacle }) : erreur('etape_incorrecte', 409);
       case 'POST /api/rejoindre': {
         if (session !== 'compte' || faits < 3 || rejoint) return erreur('etape_incorrecte', 409);
+        if (obstacle === 'trois_cercles' || obstacle === 'cercle_complet') return erreur(obstacle, 409);
         rejoint = true;
         return enveloppe({ cercle: REGLAGES.cercles[0] });
       }
@@ -380,6 +391,40 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
   });
 });
 
+/** Le joueur inscrit (règle 15), devant le défi de Thomas : il avait déjà répondu aux trois textes ; `obstacle` : ce que
+ *  Rejoindre lui dira au bout. */
+const serveurInscrit = (obstacle: EcranRejoindre['obstacle'] = null) => {
+  const reprise: ReponseAffichee = { position: 4, raison: { rang: 3, texte: 'Argument numéro 3 du texte 1.' } };
+  return serveur({
+    lien: { ...OUVERT, dejaInscrit: true, reprise }, inscrit: true, obstacle,
+    reprises: [reprise, { position: 1, raison: 'aucune' }, { position: 3, raison: { rang: 1, texte: 'Argument numéro 1 du texte 3.' } }],
+  });
+};
+
+/** Ses trois textes, du premier à son bilan : sa réponse reprise, puis « Et Thomas ? » (mots-etape2.md, 4 b). */
+async function defiInscrit(page: import('playwright-core').Page): Promise<void> {
+  for (let n = 1; n <= 3; n++) {
+    await verifie(page, 'entree_reprise');
+    const tout = await texte(page);
+    for (const mot of [`Défi de Thomas · Texte ${n} sur 3`, 'Tu as déjà répondu à ce texte : devine ce qu’a dit Thomas.', 'Ta réponse, déjà donnée',
+      'Elle vaut aussi pour ce défi.', 'Résumé et raisons rédigés avec une IA']) assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
+    if (n === 1) assert.ok(tout.includes(m('Favorable · « Argument numéro 3 du texte 1. »')), tout);
+    if (n === 2) assert.ok(tout.includes(m('Très défavorable · aucune des quatre raisons')), tout);
+    await page.getByRole('button', { name: 'Suivant' }).click();
+    await verifie(page, 'entree_pari');
+    await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+    await page.getByRole('button', { name: 'Voir sa réponse' }).click();
+    await attendreEcran(page, 'entree_revele');
+    await page.getByRole('button', { name: n < 3 ? 'Texte suivant' : 'Continuer' }).click();
+  }
+}
+
+/** « Continuer », au bilan d'un joueur inscrit ou sur un obstacle de Rejoindre. Le bouton attend la fin d'un échange
+ *  (`aria-disabled`) : on le touche une fois actif (revue de code de « Moi, réduit », constat 10 : un toucher pendant
+ *  l'attente était perdu, une fois sur sept environ). */
+const toucherContinuer = (page: import('playwright-core').Page) =>
+  page.getByRole('button', { name: 'Continuer' }).and(page.locator(':not([aria-disabled="true"])')).click();
+
 describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
   test('le créateur : « Pour commencer », sans pari ; son bilan, puis « Créer mon compte »', async () => {
     const srv = serveur({ lien: { ...OUVERT, mode: 'createur', invitant: null }, mode: 'createur' });
@@ -446,27 +491,10 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
   });
 
   test('le joueur inscrit : ni carte, sa réponse reprise, le jeton à sa seule première réponse, le bilan sans portrait', async () => {
-    const reprise: ReponseAffichee = { position: 4, raison: { rang: 3, texte: 'Argument numéro 3 du texte 1.' } };
-    const srv = serveur({
-      lien: { ...OUVERT, dejaInscrit: true, reprise }, inscrit: true,
-      reprises: [reprise, { position: 1, raison: 'aucune' }, { position: 3, raison: { rang: 1, texte: 'Argument numéro 1 du texte 3.' } }],
-    });
-    const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: 'C'.repeat(43) }, api: srv.repondre });
+    const srv = serveurInscrit();
+    const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: COMPTE }, api: srv.repondre });
     try {
-      for (let n = 1; n <= 3; n++) {
-        await verifie(o.page, 'entree_reprise');
-        const tout = await texte(o.page);
-        for (const mot of [`Défi de Thomas · Texte ${n} sur 3`, 'Tu as déjà répondu à ce texte : devine ce qu’a dit Thomas.', 'Ta réponse, déjà donnée',
-          'Elle vaut aussi pour ce défi.', 'Résumé et raisons rédigés avec une IA']) assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
-        if (n === 1) assert.ok(tout.includes(m('Favorable · « Argument numéro 3 du texte 1. »')), tout);
-        if (n === 2) assert.ok(tout.includes(m('Très défavorable · aucune des quatre raisons')), tout);
-        await o.page.getByRole('button', { name: 'Suivant' }).click();
-        await verifie(o.page, 'entree_pari');
-        await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
-        await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
-        await attendreEcran(o.page, 'entree_revele');
-        await o.page.getByRole('button', { name: n < 3 ? 'Texte suivant' : 'Continuer' }).click();
-      }
+      await defiInscrit(o.page);
       assert.equal(srv.corpsDe('GET /api/accord').length, 0, 'pas de carte');
       assert.deepEqual(srv.corpsDe('POST /api/entree/repondre').map((x) => x.corps), [
         { texte: 'T01', reponse: null, pari: 3, jeton: JETON }, { texte: 'T02', reponse: null, pari: 3, jeton: null },
@@ -474,9 +502,7 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       await verifie(o.page, 'entree_bilan');
       const tout = await texte(o.page);
       assert.ok(tout.includes(m('2 sur 3')) && !tout.includes(m('Ton portrait commence')) && !tout.includes(m('Créer mon compte')), tout);
-      // Le bouton attend la fin d'un échange (`aria-disabled`) : on le touche une fois actif (revue de code de « Moi,
-      // réduit », constat 10 : un toucher pendant l'attente était perdu, une fois sur sept environ).
-      await o.page.getByRole('button', { name: 'Continuer' }).and(o.page.locator(':not([aria-disabled="true"])')).click();
+      await toucherContinuer(o.page);
       // Rejoindre chargé, pas son attente, qui porte le même nom : sans `GET /api/rejoindre`, l'attente ne durait que le
       // temps du refus du serveur, et le test ne la voyait qu'au hasard.
       await verifie(o.page, 'rejoindre');
@@ -487,6 +513,33 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       await o.page.getByRole('button', { name: 'Rejoindre' }).click();
       await attendreEcran(o.page, 'aujourdhui');
       assert.deepEqual(srv.corpsDe('POST /api/rejoindre').map((x) => x.corps), [{ pseudo: null }]);
+      assert.equal(srv.corpsDe('POST /api/lien').length, 1, 'le lien n’est ouvert qu’une fois');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le joueur inscrit, trois cercles au bout du défi : « Continuer » mène à Aujourd’hui, le défi y reste à finir, le lien n’est pas rouvert', async () => {
+    const srv = serveurInscrit('trois_cercles');
+    const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: COMPTE }, api: srv.repondre });
+    try {
+      await defiInscrit(o.page);
+      await verifie(o.page, 'entree_bilan');
+      await toucherContinuer(o.page);
+      await verifie(o.page, 'rejoindre_trois_cercles');
+      const tout = await texte(o.page);
+      for (const mot of ['Tu as déjà trois cercles', 'C’est le maximum : tu ne peux pas entrer dans le cercle de Thomas. Tu peux le lui dire.']) {
+        assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
+      }
+      await toucherContinuer(o.page);
+      await attendreEcran(o.page, 'aujourdhui');
+      // Le défi reste en cours chez le serveur : sa ligne, à Aujourd'hui (mots d'UX, textes/compte.js).
+      const ligne = o.page.getByRole('button', { name: 'Finir le défi de Thomas' });
+      await ligne.waitFor();
+      assert.equal(m(await ligne.innerText()), m('Défi de Thomas à finir ›'));
+      assert.equal(srv.corpsDe('POST /api/rejoindre').length, 0, 'l’obstacle ne tente pas d’entrer');
       assert.equal(srv.corpsDe('POST /api/lien').length, 1, 'le lien n’est ouvert qu’une fois');
       assert.deepEqual(o.refusees, []);
       assert.deepEqual(o.erreurs, []);
