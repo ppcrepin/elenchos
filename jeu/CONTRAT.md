@@ -285,28 +285,44 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
 
 ### 2.6 Les cercles : créer, voir, changer, quitter, inviter
 
+*Le jeu entier avant la sortie (D-110 ; `docs/etape-6/plan-jeu-entier-avant-sortie.md`, partie A ; lot 0, 23 décembre 2026). Servies depuis l'étape 2 (travail 2-4, `src/serveur/routes/cercles.ts`) : `GET /api/cercles`, `POST /api/cercle`, `POST /api/cercle/voir`, `POST /api/inviter/voir`, `POST /api/inviter`. Restent à servir :*
+- *dans `Cercle`, les huit barres (`barres`, vide jusque-là), les tempéraments sous les visages et `titresPasses` (faux jusque-là) : lot 4, même module ;*
+- *« actif », qui vaut encore « membre » (bandeau `cercle_incomplet`) : lot 2 ;*
+- *`POST /api/cercle/titres` : lot 4, module `cercles` ;*
+- *`POST /api/cercle/quitter` : lot 7, module `quitter` (`src/serveur/routes/quitter.ts`), qui donne aussi `premierCercle` à `GET /api/etat`.*
+
+*Jusque-là, ces deux routes répondent `introuvable` (partie 6). La liste des routes pas encore servies est tenue en un seul endroit : `tests/socle/serveur-http.test.ts`.*
+
 - **Écrans** : 5.1, 5.6, 4.2 (avec 1.15, 5.9, 5.13), 5.5, 5.7 (Quitter), 1.14.
 - `GET /api/cercles` → `MesCercles` : tes cercles dans l'ordre d'entrée, et `peutCreer` (faux à trois cercles : « + Créer un cercle » est grisé, 5.6).
 - `POST /api/cercle { nom }` → `{ cercle }`. Il crée le premier cercle à la fin de l'entrée du créateur (`nommer_cercle`), ou un autre cercle depuis 5.6. **Erreurs** : `nom_invalide`, `trois_cercles`, `etape_incorrecte`, `non_connecte`.
   - Les trois textes d'entrée du nouveau cercle sont ceux de l'entrée de son créateur (lecture confirmée par Game design) : ses trois réponses existent déjà, et ce sont elles que ses invités devineront (D-006). Pendant le test, un seul trio d'entrée sert à tous les cercles (D-065, point 2 ; `FORMAT.md`, partie 3) : c'est le même pour tous.
 - `POST /api/cercle/voir { cercle }` → `Cercle` (4.2) :
   - les membres par ordre d'arrivée ;
-  - sous chaque visage, ses distinctions dans l'ordre que donne le serveur : titres de la semaine, badges jusqu'aux titres suivants, puis tempéraments (R9, règle 13) ;
+  - sous chaque visage, ses distinctions (`Distinction`), une ligne chacune, dans l'ordre que donne le serveur : titres de la semaine (Le Devin, Le Mystère, Le Fidèle), badges jusqu'aux titres suivants (Le Sans-Faute, Le Pas de Côté ; règle 14), puis tempéraments : L'Original et Le Pont de ce cercle, Le Mesuré et Le Tranché de la personne, qui s'écrivent donc sous son visage dans chacun de ses cercles (R9, règle 13). Jamais la pause (P-27) ;
   - la surprise de la semaine ;
-  - les huit barres « Où chacun se place », avec les initiales des curseurs nets et « Encore flou : … » ;
-  - `lance`, `complet`, le bandeau, et `titresPasses`.
+  - les huit barres « Où chacun se place » (`BarreTension`), dans l'ordre fixe des tensions (règle 16). Sur chacune : les membres dont le curseur est net, à leur centre (`nets` ; l'application y pose l'initiale du rond de leur visage), puis « Encore flou : … » pour les autres (`flous`, dans l'ordre d'arrivée). Le curseur de chaque membre, le tien compris, est celui que voit le cercle : son entrée et ses réponses déjà révélées (règle 19, lecture A ; moteur : `vueDuCercle` sur `portraitVu`). Une réponse pas encore révélée ne déplace rien, ni une barre, ni une initiale ;
+  - `lance`, `complet`, le bandeau, et `titresPasses` (vrai s'il y a des titres passés à montrer : « Titres des semaines passées → », 5.5).
 
-  « Vous êtes trois : le cercle est lancé. » ne revient pas après `POST /api/vu { objet: 'cercle_lance', cercle }`. Le bandeau `cercle_incomplet` dit les mêmes mots au départ (5.13) et en sommeil (5.9) : on ne dit jamais qui a arrêté. **Erreurs** : `introuvable` (un cercle qui n'est pas le sien répond comme un cercle qui n'existe pas), `non_connecte`.
-- `POST /api/cercle/titres { cercle }` → `TitresPasses` (5.5) : semaine par semaine, chaque titre et badge avec ses titulaires présents et le nombre d'anciens membres qui l'avaient (« un ancien membre », D-045 point 2 ; deux anciens membres ne se distinguent pas, règle 4). Sans total (R7).
+  « Vous êtes trois : le cercle est lancé. » ne revient pas après `POST /api/vu { objet: 'cercle_lance', cercle }`. Le bandeau `cercle_incomplet` vient sous trois membres actifs, c'est-à-dire hors pause (règle 5). Il dit les mêmes mots au départ (5.13) et en sommeil (5.9) : on ne dit jamais qui a arrêté. **Erreurs** : `introuvable` (un cercle qui n'est pas le sien répond comme un cercle qui n'existe pas), `non_connecte`.
+- `POST /api/cercle/titres { cercle }` → `TitresPasses` (5.5), une lecture (1.5) :
+  - semaine par semaine, de la plus récente à la plus ancienne (« Semaine du 26 mai », fait par le serveur) ;
+  - chaque titre et badge (`LigneTitrePasse`), avec ses titulaires présents et le nombre d'anciens membres qui l'avaient (« un ancien membre », D-045 point 2 ; deux anciens membres ne se distinguent pas, règle 4). Qui revient dans le cercle y est un nouveau membre : ses anciens titres restent sous « un ancien membre » ;
+  - Le Pas de Côté d'un membre parti n'y est plus : il est effacé à son départ (D-066, point 1) ;
+  - sans total (R7).
+
+  **Erreurs** : `introuvable`, `non_connecte`.
 - `POST /api/cercle/quitter { cercle, confirmation: 'quitter' }` → `{ quitte: true }`. C'est un départ (règle 4), distinct de « Tout effacer » :
   - ses réponses quittent ce cercle seulement (P-37) : sa carte pas encore révélée disparaît de la manche ; une carte où son visage était posé redevient vide, marquée « vidée par un départ » si la manche n'est pas encore révélée ; l'avis du cercle, calculé à chaque lecture, ne compte plus ses réponses (3) ;
   - son visage disparaît, sans message au cercle ;
   - ses titres passés restent sous « un ancien membre », sauf Le Pas de Côté, effacé (D-066, point 1) ; un titre de la semaine qu'il détenait n'est pas redonné ;
   - le lien qui l'avait fait entrer reste servi, mais ne le désigne plus et perd son score : il ne lit plus rien de ce cercle par lui (Juridique, P-25). Ce qu'il y avait « déjà vu » s'efface ;
-  - il garde son compte, son portrait et ses autres cercles. S'il n'en a plus, son parcours passe à `nommer_cercle` avec `premierCercle: false` ;
-  - un cercle dont le dernier membre part est effacé avec son histoire (carte des données, proposé).
+  - il garde son compte, son portrait et ses autres cercles. S'il n'en a plus, son parcours passe à `nommer_cercle` avec `premierCercle: false` (2.1, 5.1 sans cercle). Le serveur le sait par une marque sans cercle dans la table `vu`, gardée tant que le compte existe (migration 0014, réservée au lot 7 : `DECISIONS-TECHNIQUES.md`, en tête). L'application ne l'envoie jamais : elle n'est pas un `ObjetVu` (proposé par le lot 0) ;
+  - un cercle dont le dernier membre part est effacé avec son histoire (carte des données, proposé), par le rôle du ménage, comme « Tout effacer » (2.12 ; `src/base/effacement.ts`). Un cercle de démonstration part avec sa dernière vraie personne, quel que soit son départ (2.16) : Quitter compris.
 
-  Confirmation : les mots de la maquette 5.7, « Tes réponses quittent ce cercle. Tes titres passés y restent. », sont à reprendre par UX pour dire « sous « un ancien membre » » (`produit.md`, annexe, D-045).
+  Dans l'ordre, comme « Tout effacer » (2.12) : sous le module du jeu, au nom du joueur, en une transaction, l'accroche des départs de Deviner pour ce seul cercle (`avantDepart`, que `routes.ts` passe au module `quitter`), puis le départ de sa place dans ce cercle ; ensuite seulement, s'il était le dernier, l'effacement du cercle par le ménage. **Erreurs** : `introuvable` (un cercle qui n'est pas le sien, ou qu'il a déjà quitté), `non_connecte` ; une autre `confirmation` est une `requete_invalide` (1.7).
+
+  Confirmation : les mots de la maquette 5.7, « Tes réponses quittent ce cercle. Tes titres passés y restent. », sont à reprendre par UX pour dire « sous « un ancien membre » » (`produit.md`, annexe, D-045). C'est le lot M du plan (UX et Juridique) ; d'ici là, l'application porte `A_ECRIRE`, qui bloque la fabrication (partie 9, point 3).
 - `POST /api/inviter/voir { cercle }` → `EcranInviter` : le cercle, la phrase de l'invitant avec sa version (P-35), le nombre de liens envoyés, `lance`, `complet`, et `demonstration` (vrai pour un cercle de démonstration, 2.16 : l'écran dit qu'aucune invitation n'en part, au lieu d'« Envoyer une invitation » ; ajouté à l'étape 2, travail 2-10).
 - `POST /api/inviter { cercle, accordVersion }` → `{ lien }`, l'adresse complète de la page d'invitation, avec le jeton après « # ». Aucun lien sans la ligne d'accord de l'invitant (P-35). **Erreurs** : `accord_perime`, `cercle_complet`, `introuvable`, `non_connecte`.
 - Le message d'invitation (« Tu crois me connaître ? … ») est un mot fixe. L'application ouvre la feuille de partage de l'iPhone avec le message et le lien ; jamais d'accès aux contacts.
@@ -360,15 +376,25 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
 
 ### 2.9 La révélation de 18h : `GET /api/revelation`, `POST /api/revelation/etape`, `POST /api/vu`, `POST /api/fiche`
 
+*Le jeu entier avant la sortie (D-110 ; plan, partie A ; lot 0, 23 décembre 2026). Les quatre routes sont servies depuis l'étape 2 (travail 2-7, `src/serveur/routes/revelation.ts`), avec les étapes `attribution`, `vote`, `auteurs`, `titre` et `surprise_semaine`. Restent à servir, par le lot 3, seul auteur de `revelation.ts` :*
+- *les étapes `badge` (Le Pas de Côté, Le Sans-Faute) et `phrase_semaine` ;*
+- *Le Sans-Faute figé avec les titres du dimanche, et la lecture du dimanche gardée pour la phrase du dimanche suivant (table `portrait_dimanche` : les tensions nettes ce dimanche-là, règle 18) ;*
+- *au même moment, les tempéraments du dimanche (lot 1, `src/serveur/temperaments.ts`) et l'éveil des cercles (lot 2, `src/serveur/eveil.ts`), que `revelation.ts` appelle.*
+
+*Le contrat ne change pas pour autant : les deux étapes sont déjà dans `EtapeRevelation`, et l'application les aiguille vers leurs écrans (3.2, 3.3e) depuis le 20 décembre 2026 (`public/ecrans/revelation.js`).*
+
 - **Écrans** : 2.7a à 2.7f, 3.2, 3.3a à 3.3e, 5.4.
 - `GET /api/revelation` → `Revelation`, valable du 18h au 18h suivant : le texte révélé, les étapes dans l'ordre, et `reprise`. **Erreurs** : `rien_a_reveler`, `non_connecte`.
 - **Les étapes, dans l'ordre de D-011 et de la règle 10**, calculé par le serveur :
   1. **les attributions, cercle par cercle**, dans l'ordre d'entrée (2.7a à 2.7c). La dernière carte d'un cercle porte tes points du jour et de la semaine dans ce cercle (« 1 point aujourd'hui · 4 cette semaine », 2.7c ; tes points seulement). Une manche jamais ouverte n'a pas d'étape : la révélation commence au vote (R10, E1) ;
   2. **le vote**, et l'avis de chaque cercle qui a au moins trois réponses, un graphique par cercle, jamais additionnés (2.7d ; D-025, règle 10) ;
   3. **les auteurs** (2.7e) ;
-  4. **les badges rares**, cercle par cercle (3.2) : Le Pas de Côté à la révélation du texte (règle 14) ; Le Sans-Faute le dimanche, avant les titres ;
+  4. **les badges rares**, cercle par cercle (3.2), une étape `badge` par badge et par cercle, avec tous ses titulaires du soir (plusieurs sont possibles, règle 14) :
+     - Le Pas de Côté, à la révélation du texte, dans chacun des cercles de son titulaire ; jamais sur un texte d'entrée (règle 14) ;
+     - Le Sans-Faute, le dimanche, avant les titres : sur la semaine, des cartes révélées au moins 5 jours, aucune erreur, aucune carte passée (règle 14). Une carte vidée par un départ ne compte jamais contre lui (règle 4) ;
+     - ensuite, chacun vit comme un titre : sous le visage jusqu'aux titres suivants (2.6), dans Mes titres (2.11), dans les titres passés (2.6), sans total. Le Pas de Côté est effacé au départ de son titulaire (règle 4, D-066 point 1) ;
   5. **le dimanche, pour chaque cercle éveillé** : Le Devin, Le Mystère, Le Fidèle (3.3a à 3.3c ; un titre sans titulaire n'a pas d'étape, R6), puis la surprise de la semaine (3.3d) ;
-  6. **le dimanche, ta phrase de la semaine**, avec ton curseur sur sa tension (3.3e ; pas d'étape les dimanches sans phrase, règle 18) ;
+  6. **le dimanche, ta phrase de la semaine** (`phrase_semaine`), faite par le serveur sur ton portrait entier à cet instant, avec ton curseur sur sa tension (3.3e ; pas d'étape les dimanches sans phrase, règle 18). Elle est pour toi seul ;
   7. la fin (2.7f), qui est un écran de l'application : « Jouer » et « Le texte et ses sources ».
 - **La carte s'ouvre fermée et se retourne d'un toucher** (E10, maquettes) : c'est l'application qui l'anime, sur des données déjà complètes. Le temps de la révélation, la palette du soir.
 - **Reprendre là où on l'avait laissée (E3).**
@@ -385,32 +411,40 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
 
 ### 2.10 Le Cercle, l'écran d'un proche, les titres passés
 
-- **Écrans** : 4.2, 4.3, 5.5, 1.15, 5.9, 5.13 (pour 4.2 et 5.5, voir 2.6).
-- `POST /api/proche { cercle, membre }` → `Proche` (4.3) :
-  - le visage et ses distinctions ;
-  - les huit paires de curseurs, toi et lui superposés : d'abord les tensions où vous êtes nets tous les deux, puis les autres, dans l'ordre fixe. Ton curseur est ton portrait entier ; le sien, d'après ses réponses révélées (règle 19) ;
-  - ses surprises, de la plus récente à la plus ancienne, avec « Tu pensais à {pseudo} », ou « un ancien membre » si la personne désignée a quitté le cercle (mots d'UX). L'écran en montre deux, puis « Voir tout ».
+*Le jeu entier avant la sortie (D-110 ; plan, partie A ; lot 0, 23 décembre 2026). `POST /api/proche` est servie par le lot 4, dans son propre module (`src/serveur/routes/proche.ts`) ; elle répond `introuvable` jusque-là (partie 6). L'écran 4.3 est fait par le lot 5 (`public/ecrans/cercles.js`), en sous-écran du Cercle. Le Cercle et les titres passés : 2.6.*
 
-  Jamais un chiffre d'accord, un tri par écart, un nombre de surprises (D-010, question 2 ; maquette 4.3). **Erreurs** : `introuvable`, `non_connecte`.
+- **Écrans** : 4.2, 4.3, 5.5, 1.15, 5.9, 5.13 (pour 4.2 et 5.5, voir 2.6).
+- `POST /api/proche { cercle, membre }` → `Proche` (4.3), une lecture (1.5) :
+  - le cercle, le visage et ses distinctions, dans le même ordre que sous son visage dans le Cercle (2.6) ;
+  - les huit paires de curseurs (`curseurs`, `{ toi, lui }`), toi et lui superposés : d'abord les tensions où vous êtes nets tous les deux, puis les autres, dans l'ordre fixe (règle 16). Ton curseur est ton portrait entier, celui de Moi ; le sien, celui que voit le cercle : son entrée et ses réponses déjà révélées (règle 19, lecture A ; moteur : `portraitVu`). Une réponse pas encore révélée ne déplace donc pas son curseur ;
+  - ses surprises (`SurpriseProche`), de la plus récente à la plus ancienne : ses réponses révélées que tu avais attribuées à un membre dont la réponse différait ; ni passes, ni textes d'entrée, ni jumeau désigné (règle 19, D-024, R12 ; moteur : `sesSurprises`). Chacune avec sa réponse, sa raison toujours écrite (E10), et « Tu pensais à {pseudo} » (`tuPensais`), ou « un ancien membre » si la personne désignée a quitté le cercle (`tuPensais` null ; mots d'UX). L'écran en montre deux, puis « Voir tout ». Toucher une surprise ouvre la fiche du texte (`POST /api/fiche`, 2.9).
+
+  Jamais un chiffre d'accord, un tri par écart, un nombre de surprises (D-010, question 2 ; maquette 4.3). **Erreurs** : `introuvable` (un cercle qui n'est pas le sien, un membre qui n'est pas de ce cercle ou qui l'a quitté, et son propre `membre`, proposé par le lot 0 : l'application ouvre alors Moi), `non_connecte`.
 - **Toucher son propre visage** ouvre son portrait, dans Moi (E3).
 - **« Famille ▾ »** ouvre 5.6 (`GET /api/cercles`).
 
 ### 2.11 Moi : le portrait, les titres, l'historique
 
-*`GET /api/moi` et l'objet vu `barre_pleine` construits le 23 décembre 2026, « Moi, réduit » (`src/serveur/routes/moi.ts`, `src/serveur/portrait-du-joueur.ts` ; `public/ecrans/moi.js`). `GET /api/moi/titres` et `GET /api/moi/historique` viennent à l'étape 3.*
+*`GET /api/moi` et l'objet vu `barre_pleine` construits le 23 décembre 2026, « Moi, réduit » (`src/serveur/routes/moi.ts`, `src/serveur/portrait-du-joueur.ts` ; `public/ecrans/moi.js`). Le jeu entier avant la sortie (D-110 ; plan, partie A ; lot 0, 23 décembre 2026) : `GET /api/moi/titres` et `GET /api/moi/historique` sont servies par le lot 6, dans le module `moi`, avec les écrans 4.1 (tempéraments compris), 5.2 et 5.3 ; elles répondent `introuvable` jusque-là (partie 6). Les tempéraments sont écrits le dimanche par le lot 1 (`src/serveur/temperaments.ts`), appelé par le lot 3. Moi garde la variante qui ne montre que les curseurs touchés (D-104 point 4, D-106 point 2).*
 
 - **Écrans** : 4.1, 5.11, 5.2, 5.3.
 - `GET /api/moi` → `Moi` (4.1, 5.11) ; un compte seulement (un joueur provisoire reçoit `etape_incorrecte`) :
   - ton pseudo ;
   - tes huit curseurs dans l'ordre de la règle 19 (nets d'abord, puis flous), chacun en `CurseurDeMoi` : le `CurseurAffiche`, plus `touche`, vrai si tu as répondu à au moins un texte de sa tension, entrée comprise. Sans lui, l'application ne distingue pas un curseur touché seulement par des Neutre, aussi large qu'au premier jour, d'un curseur jamais touché. Un texte sorti des portraits (règle 20) laisse sa tension touchée. *Ajouté le 23 décembre 2026 (« Moi, réduit » ; `docs/etape-6/rapports/premier-jour-ux.md`, partie 3) ; les autres routes gardent `CurseurAffiche`* ;
-  - tous tes tempéraments, avec le nom du cercle pour L'Original et Le Pont (R9), lus dans la table où les écrit le calcul du dimanche (règle 13). Aucun travail ne l'écrit encore, et aucun ne peut exister avant 56 jours de jeu et 20 réponses : la liste est vide pour tous aujourd'hui ;
+  - tous tes tempéraments (`TemperamentAffiche`), dans l'ordre L'Original, Le Pont, Le Mesuré, Le Tranché, avec le nom du cercle pour L'Original et Le Pont (R9), lus dans la table où les écrit le calcul du dimanche (règle 13 ; lot 1). Un tempérament obtenu se garde tant que sa part reste aux 4/5 du seuil et que les conditions d'âge et de nombre de réponses restent remplies (règle 13) : il ne se recalcule donc pas à la lecture. Aucun ne peut exister avant 56 jours de jeu et 20 réponses : la liste reste vide pour tous jusque vers le 21 février 2027 (plan, partie F) ;
   - la barre (60 crans, visible de toi seul, D-026) ;
   - la ligne qui convient : celle de 5.11 tant que la barre n'est pas pleine et qu'aucun curseur n'est net ; « Ta barre est pleine. Ton portrait, lui, continue. » une fois, puis `POST /api/vu { objet: 'barre_pleine' }` ; « Tes curseurs se précisent à chaque réponse, chacun à son rythme. » ensuite, tant qu'aucun curseur n'est net (règle 18).
-- `GET /api/moi/titres` → `MesTitres` (5.2) : tes tempéraments en tête, puis tes titres et badges, semaine par semaine, avec leur cercle. Sans total (R7).
-- `GET /api/moi/historique` → `Historique` (5.3) :
-  - tes réponses avec leur phrase du jour ;
-  - les textes d'entrée sous « Pour commencer · {date} » (E6) ;
-  - « Texte corrigé après ta réponse. » sous une réponse dont le texte est sorti des portraits (`corrige`, règle 20).
+- `GET /api/moi/titres` → `MesTitres` (5.2) ; un compte seulement (un joueur provisoire reçoit `etape_incorrecte`) :
+  - tes tempéraments en tête, comme dans Moi ;
+  - puis tes titres et badges (Le Devin, Le Mystère, Le Fidèle, Le Sans-Faute, Le Pas de Côté), semaine par semaine, de la plus récente à la plus ancienne (« Semaine du 26 mai »), chacun avec le nom de son cercle. Les titres d'un cercle quitté ne sont plus ici : ils restent dans ce cercle, sous « un ancien membre », que rien ne relie plus à toi (règle 4, D-045 point 2). Les règles ne le disent pas : c'est la lecture la plus prudente, posée par le lot 0, à confirmer par Game design et Juridique (partie 9, point 14) ;
+  - sans total (R7).
+- `GET /api/moi/historique` → `Historique` (5.3) ; un compte seulement (un joueur provisoire reçoit `etape_incorrecte`). Tes réponses, de la plus récente à la plus ancienne, textes d'entrée compris (E6), une `LigneHistorique` chacune :
+  - le jour du texte (`quand`) : « Jeudi 3 avril », le jour de jeu du texte (partie 3, partie 9 point 9), ou « Pour commencer · {date} » pour un texte d'entrée (E6) ;
+  - le titre du texte, ta position, et ta phrase du jour (null pour un texte d'entrée : pas de phrase du jour, règle 15) ;
+  - « révélé vendredi à 18h », ou null si le texte n'est pas encore révélé ;
+  - « Texte corrigé après ta réponse. » sous une réponse dont le texte est sorti des portraits (`corrige`, erratum de sorte `repondu`, règle 20).
+
+  Toucher une ligne ouvre la fiche du texte (`POST /api/fiche`, 2.9) : avant la révélation, le texte et ta réponse seulement. Le retour de la fiche ramène vers Moi : c'est le lot 3 qui l'écrit dans `public/ecrans/revelation.js`, à la demande du lot 6 (plan, partie A).
 
 ### 2.12 Réglages, droits, effacement : `GET /api/reglages`, `POST /api/message`, `GET /api/droits`, `POST /api/tout-effacer`, `POST /api/deconnexion`, `POST /api/reglages/pseudo`, `POST /api/reglages/mesures`, `GET /api/reglages/donnees`
 
@@ -833,9 +867,9 @@ Et deux précisions de Juridique, sans décision touchée : le lien d'invitation
    - la page d'invitation sans l'application ;
    - N12 ; N14 avec la feuille d'Apple ; N17 ;
    - le défi d'un joueur inscrit, l'écran Rejoindre et la ligne « Défi … à finir » ;
-   - quitter un cercle (5.7, avec « un ancien membre »), et 5.1 sans cercle ;
+   - quitter un cercle (5.7, avec « un ancien membre »), et 5.1 sans cercle : lot M du plan du jeu entier (point 14) ;
    - la réponse en retard acceptée ;
-   - « un ancien membre » sur l'écran d'un proche et dans les titres passés ;
+   - « un ancien membre » sur l'écran d'un proche et dans les titres passés : lot M (point 14) ;
    - ~~« Connecté avec Apple » dans les Réglages~~ : « Connexion : Apple » (UX, `mots-etape2.md`, partie 17 ; travail 2-9) ;
    - N13 sans invitant ; « Effacer mes réponses » et sa confirmation ;
    - l'écran Inviter dans un cercle de démonstration, où aucune invitation ne part (2.16) : `cercles.inviter.demonstration`, branché (travail 2-10) ;
@@ -854,14 +888,36 @@ Et deux précisions de Juridique, sans décision touchée : le lien d'invitation
    - **l'état « pari d'un membre parti »** de la révélation : `CarteRevelee.pari` vaut `'parti'` (ajouté à `contrat.ts` à l'étape 1), distinct de null (carte passée ou vide) ; la révélation n'y montre que le verdict et « C'était {auteur}. » (D-067, partie 3) ;
    - ~~**le compte d'un invité** (entrée dans le cercle, rond, cercle complet, pseudo pris, annonce d'arrivée en message et dans `Etat.annonces`) et **la fusion** d'un joueur provisoire dans un compte retrouvé (2.5)~~ : travail 2-3 (`src/serveur/connexion.ts`, `routes/compte.ts`) ; la fusion passe le lien par une fonction de la base (`cloison_reprendre_le_lien`, migration 0008), et les réponses sont rouvertes puis rechiffrées par le serveur pour le compte ; le cercle complet et le pseudo pris avant d'entrer, par `cloison_entree_du_lien` (même migration) ;
    - ~~**où garder le lien entre l'accord et la première réponse** d'un joueur provisoire (il ne se lie qu'à sa première réponse, P-29) : `Etat` en a besoin pour dire `mode` et `invitant`~~ : le défi en cours (migration 0007 ; 2.3), travail 2-2 ;
-   - **`premierCercle` faux** après « Quitter » tous ses cercles : aucune date de départ n'est gardée ; une marque est à décider avec « Quitter » ;
+   - **`premierCercle` faux** après « Quitter » tous ses cercles : décidé par le plan du jeu entier (partie C) : une marque sans cercle dans la table `vu`, gardée tant que le compte existe, migration 0014, lot 7 (2.6). D'ici là, `premierCercle` reste vrai, et son fournisseur est déjà le module `quitter` (`routes.ts`, lot 0) ;
    - ~~**la voie Google** (feuille du système, retour par formulaire, code de retour), reprise de `test-18h/src/connexion.ts`~~ : travail 2-3 (`src/serveur/google.ts`) ;
    - ~~**la révocation chez Apple** à « Tout effacer » (2.12)~~ : travail 2-9 (`src/serveur/revocation.ts`), testée contre un faux Apple ; à prouver sur l'iPhone ;
-   - **ce qui attend chaque joueur à 18h** (cartes, vote, titres du dimanche), branché à la place de `rienNAttendEncore` (`src/serveur/planificateur.ts`) : noté au moment des gestes de la journée, seulement lu à 18h (2.13 ; D-043) ;
-   - **les titres du dimanche calculés avant le lundi 18h**, même si personne n'ouvre le jeu : les comptes d'attributions par texte partent alors (point 6) ;
-   - **un refus après 18h compté une fois par joueur et par texte**, pour que le seuil des compteurs tienne (2.15) ;
+   - ~~**ce qui attend chaque joueur à 18h** (cartes, vote, titres du dimanche), branché à la place de `rienNAttendEncore` (`src/serveur/planificateur.ts`)~~ : travail 2-8 (`src/serveur/attente.ts`, branché par `principal.ts`) ;
+   - ~~**les titres du dimanche calculés avant le lundi 18h**, même si personne n'ouvre le jeu~~ : travail 2-7 (`figerLesTitresEnAttente`, `routes/revelation.ts`, appelé par le planificateur). Le Sans-Faute s'y ajoute avec le lot 3, et les tempéraments avec les lots 1 et 3 (2.9) ;
+   - ~~**un refus après 18h compté une fois par joueur et par texte**~~ : travail 2-6 (`routes/repondre.ts`, la marque `repondre_ouvert` consommée) ;
 12. **À vérifier à l'ouverture de l'hébergeur** (en plus de `src/base/LISEZMOI.md`) : le serveur ouvre au plus 9 connexions à la base (jeu 4, comptes 2, envoi 2, ménage 1), plus une au démarrage ; la plus petite base de l'hébergeur doit les accepter. Ce qui reste à prouver chez l'hébergeur, sur GitHub et sur l'iPhone, en entier : `DECISIONS-TECHNIQUES.md`, partie 5.
 13. **Le compte du porteur de l'étape 1** (2.5, D-068, ratifié par D-069 ; ne sert plus pour la version publique : pas-à-pas 3.7) : `COMPTE_PORTEUR` est retiré chez l'hébergeur après sa première connexion ; le compte vit ensuite comme un autre (`nommer_cercle`, la carte avant sa première réponse). Le garder comme compte de joueur du porteur, ou l'effacer avant les amis, est un choix de l'équipe à l'étape 4, dit au porteur (D-068).
+14. **Le jeu entier avant la sortie** (D-110 ; `docs/etape-6/plan-jeu-entier-avant-sortie.md`, parties A à C ; lot 0, 23 décembre 2026).
+   - **Le contrat ne fait que grandir.** Tous les types du jeu entier sont déjà dans `contrat.ts` : `Proche`, `TitresPasses`, `MesTitres`, `Historique`, les étapes `badge` et `phrase_semaine`, `premierCercle`, `POST /api/cercle/quitter`. Les lots les servent sans en changer la forme : les fabrications déjà installées continuent de marcher, et `FABRICATION_MINIMALE` ne bouge pas (plan, partie C). Un lot qui aurait besoin d'un changement de type le propose dans son rapport ; il ne l'écrit pas.
+   - **Les routes pas encore servies**, et le lot qui les sert :
+
+     | Route | Lot | Module |
+     |---|---|---|
+     | `POST /api/proche` | 4 | `proche` |
+     | `POST /api/cercle/titres` | 4 | `cercles` |
+     | `GET /api/moi/titres`, `GET /api/moi/historique` | 6 | `moi` |
+     | `POST /api/cercle/quitter` | 7 | `quitter` |
+
+     La seule liste qui fait foi est dans `tests/socle/serveur-http.test.ts` (`PAS_ENCORE_SERVIES`), une route par ligne : un test vérifie que le serveur sert toutes les autres routes `/api/` du contrat, et aucune de celles-ci. Le lot qui sert une route retire sa ligne.
+   - **Ce qui reste à servir dans des routes déjà servies** : les barres, les tempéraments sous les visages et `titresPasses` dans `Cercle` (lot 4, 2.6) ; « actif » au sens de la pause (lot 2, 2.6 et 2.8) ; les étapes `badge` et `phrase_semaine` (lot 3, 2.9) ; les tempéraments écrits le dimanche (lot 1, lus par `GET /api/moi`, 2.11) ; `premierCercle` faux (lot 7, 2.6).
+   - **Qui écrit quoi.** Seuls le lot 0 et l'intégration écrivent ce contrat, `src/serveur/routes.ts` et `src/serveur/routes/index.ts` (le registre) ; les lots leur envoient leurs changements. Les modules `proche` et `quitter` ont été ouverts par le lot 0 sous leur forme minimale, décrite en tête de chaque fichier : les lots 4 et 7 les remplacent.
+   - **Les migrations** : 0013 à 0018 sont réservées, une par chantier (`DECISIONS-TECHNIQUES.md`, en tête). 0013 est celle de la coupure ; parmi celles des lots, seule 0014 (Quitter) est sûre.
+   - **Les mots** : le lot M du plan (UX et Juridique) recopie les maquettes validées (4.1, 4.3, 5.2, 5.3, 5.5, 5.7, 5.9, 5.10), refait la confirmation de Quitter et réécrit « Qui, durée, droits ». D'ici là, les lots posent `A_ECRIRE`, qui bloque la fabrication : rien ne part incomplet (point 3).
+   - **Lectures posées par le lot 0, à confirmer** (les règles ne disent rien, la plus prudente est prise) :
+     - les barres du Cercle placent ton propre curseur comme le voit le cercle, et non ton portrait entier (2.6 ; moteur : `vueDuCercle`) ; à confirmer par Game design (règle 19) ;
+     - `POST /api/proche` sur son propre `membre` répond `introuvable` (2.10) ;
+     - la marque de `premierCercle` n'est pas un `ObjetVu` : l'application ne peut pas l'envoyer (2.6) ; à trancher par le lot 7 avec sa migration ;
+     - Mes titres ne montre plus les titres d'un cercle quitté (2.11) ; à confirmer par Game design et Juridique.
+   - **Reste au porteur, et touche ce contrat** : garder huit tensions ou passer à sept (D-081 point 5). Le contrat dit « huit » pour les barres (2.6), les paires de curseurs d'un proche (2.10) et les curseurs de Moi (2.11). Sept tensions changeraient ces trois listes et la liste des tensions elle-même (`TENSIONS`, dont vient `CodeTension`).
 
 ## 10. Limites et doutes
 
