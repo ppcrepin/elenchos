@@ -377,3 +377,22 @@ button.listrow { cursor: pointer; min-height: 44px; }
 [data-ecran="reglages"] .liens-cercles .link { padding-inline: 4px; }
 [data-ecran="reglages"] .liens-cercles .link.etroit { min-width: 44px; margin-inline: -3.5px; text-align: center; }
 [data-ecran="reglages"] .liens-cercles .link[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+
+/* « Qui, durée, droits » en pages (ecrans/droits-pages.js ; D-115, point 2), dans les Réglages et dans la feuille de la
+   carte d'accord. Le sommaire : les onze titres à la suite, soulignés (`.link`), sur des rangées de 44 px, séparés par
+   « · ». « Qui » et « Âge » (`.etroit`) ont une zone de toucher élargie à 44 px, sans changer l'écart qu'on voit. Les
+   titres pas encore construits ont le même dessin, sans geste. Les gestes de page : « ← Retour » à gauche, « Suivant › »
+   à droite, même seul. Dans la feuille, « Fermer » en haut à droite, la feuille de la même hauteur sur chaque écran, les
+   gestes de page en bas. */
+:is([data-ecran="droits"], [data-ecran="entree_carte"]) .sommaire-n6 { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; }
+:is([data-ecran="droits"], [data-ecran="entree_carte"]) .sommaire-n6 > li { display: flex; align-items: center; }
+:is([data-ecran="droits"], [data-ecran="entree_carte"]) .sommaire-n6 .link { display: flex; align-items: center; }
+:is([data-ecran="droits"], [data-ecran="entree_carte"]) .sommaire-n6 .link.etroit { padding-inline: 11px; margin-inline: -11px; }
+:is([data-ecran="droits"], [data-ecran="entree_carte"]) .sommaire-n6 .a-construire { display: flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+:is([data-ecran="droits"], [data-ecran="entree_carte"]) .sommaire-n6 .point { padding-inline: 0.45em; color: var(--muted); }
+:is([data-ecran="droits_partie"], [data-ecran="entree_carte"]) .pages-n6 { display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: 8px; }
+:is([data-ecran="droits_partie"], [data-ecran="entree_carte"]) .pages-n6 .suite { grid-column: 2; justify-self: end; }
+[data-ecran="entree_carte"] .feuille.feuille-n6 { height: 85%; }
+[data-ecran="entree_carte"] .feuille-n6 > .pages-n6 { margin-top: auto; padding-top: 10px; }
+[data-ecran="entree_carte"] .hd-n6 { display: flex; justify-content: space-between; align-items: center; }
+[data-ecran="entree_carte"] .hd-n6 .fermer-n6 { margin-left: auto; font-size: 0.9rem; min-height: 44px; min-width: 44px; text-align: right; }

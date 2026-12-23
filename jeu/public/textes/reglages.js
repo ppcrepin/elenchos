@@ -183,6 +183,14 @@ export const REGLAGES = Object.freeze({
    * Les deux phrases de la voie e-mail (Scaleway, la demande de code gardée 24 heures) ne sont pas ici : rien ne passe
    * par Scaleway tant que la voie est éteinte. Elles s'ajoutent quand elle s'allume.
    */
+  /** « Qui, durée, droits » en pages (D-115, point 2 ; mots-jeu-entier.md, partie 10.5) : `sommaire`, le nom que VoiceOver
+   *  lit de la rangée des onze titres (il ne s'affiche pas) ; `page`, « 1 sur 2 » sous le titre d'une partie qui prend
+   *  plusieurs écrans. */
+  droitsPages: Object.freeze({
+    sommaire: 'Sommaire',
+    page: '{n} sur {total}',
+  }),
+
   n6: Object.freeze({
     titre: 'Qui, durée, droits',
     enBref: Object.freeze([

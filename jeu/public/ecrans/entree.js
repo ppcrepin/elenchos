@@ -34,6 +34,7 @@ import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
 import { ecranCompte, ecranRejoindre, meConnecter } from './compte.js';
 import { dessinerDefiArrete } from './defi-arrete.js';
+import { QDD_EN_PAGES, apresLeDessin, feuilleEnPages, nouvelleLecture, ouverture, partie } from './droits-pages.js';
 import { dessinerToutEffacer, lireDroits, ouvrirToutEffacerDepuisLaCarte, texteDeN6, toutEffacerDepuisLaCarte } from './reglages.js';
 
 /** @typedef {import('./type.js').Ecran} Ecran */
@@ -433,12 +434,46 @@ async function chargerN6(g) {
  *  du haut : même mot que le nom qu'en lit VoiceOver (Vérificateur, delta, correction 2 ; UX, sortie-ux-mots-delta.md,
  *  point 3). @param {Gestes} g */
 function feuilleN6(g) {
+  if (QDD_EN_PAGES) return feuilleN6EnPages(g);
   const d = memoire.n6;
   const fermer = () => { memoire.droits = false; memoire.avisN6 = null; g.rendre(); };
   const contenu = d === null ? [h('div', { 'aria-busy': memoire.avisN6 === null ? 'true' : 'false' }), avis(memoire.avisN6)]
     : d === 'indisponible' ? [p(t(R.n6.indisponible))] : texteDeN6(d, 3, g.web !== undefined);
   return feuille([h('h2', { classe: 'ttl', tabindex: -1 }, t(E.carte.droits)), ...contenu, btn2(C.boutons.fermer, fermer)],
     { fermer, nomFermer: C.boutons.fermer, nom: E.carte.droits });
+}
+
+/** Où en est la lecture de « Qui, durée, droits » dans la feuille (ecrans/droits-pages.js) : repartie de l'ouverture à
+ *  chaque ouverture de la feuille. */
+let lectureN6 = nouvelleLecture();
+
+/** La feuille « Qui, durée, droits » en pages (D-115, point 2 ; mots-jeu-entier.md, 10.5, points 1 et 4 ;
+ *  `QDD_EN_PAGES`) : les écrans des Réglages, sans retour sur l'ouverture et sans les onglets ; « Fermer » sur chaque
+ *  écran, en haut à droite, qui ramène toujours à la carte et à ses deux boutons ; sur l'ouverture, la rangée ne porte
+ *  que lui, et, sur une partie, « ← Qui, durée, droits » à gauche. La feuille garde la même hauteur d'un écran à l'autre,
+ *  les gestes de page en bas (`feuilleEnPages`).
+ *  @param {Gestes} g */
+function feuilleN6EnPages(g) {
+  const d = memoire.n6;
+  const l = lectureN6;
+  const rendre = () => g.rendre();
+  const fermer = () => { memoire.droits = false; memoire.avisN6 = null; lectureN6 = nouvelleLecture(); g.rendre(); };
+  const boutonFermer = h('button', { type: 'button', classe: 'plain fermer-n6', geste: fermer }, t(C.boutons.fermer));
+  const o = { fermer, nomFermer: C.boutons.fermer, nom: E.carte.droits };
+  const titreFeuille = h('h2', { classe: 'ttl', tabindex: -1 }, t(E.carte.droits));
+  if (d === null || d === 'indisponible' || l.partie === null) {
+    const contenu = d === null ? [h('div', { 'aria-busy': memoire.avisN6 === null ? 'true' : 'false' }), avis(memoire.avisN6)]
+      : d === 'indisponible' ? [p(t(R.n6.indisponible))] : ouverture(l, d, g.web !== undefined, rendre);
+    if (d !== null && d !== 'indisponible') apresLeDessin(l, rendre, '.feuille-defile');
+    return feuilleEnPages([h('div', { classe: 'hd-n6' }, boutonFermer), titreFeuille, ...contenu], null, o);
+  }
+  // Une partie : son titre, sans celui de la feuille au-dessus (le retour le porte déjà).
+  const x = partie(l, d, g.web !== undefined, 2, rendre);
+  apresLeDessin(l, rendre, '.feuille-defile');
+  return feuilleEnPages([
+    h('div', { classe: 'hd-n6' }, retour(R.n6.titre, () => { l.partie = null; l.ecran = 0; l.main = 'titre'; g.rendre(); }), boutonFermer),
+    ...x.haut,
+  ], x.gestes, o);
 }
 
 /** 1.3 (N5) : la carte servie par le serveur, avec ses boutons. @param {Vue} vue @param {Gestes} g @param {boolean} retourAuTexte */

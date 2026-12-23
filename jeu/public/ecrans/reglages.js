@@ -12,6 +12,8 @@
 //     (sortie/juridique.md, 2.3, point 5) ; « Tout effacer » (N14) ;
 //   - « Tes données » : « Qui, durée, droits » (N6) ; « Emporter mes données » (P-36) ; « Compter mes gestes dans les
 //     totaux » (D-066, point 3), avec sa ligne ; la durée de 12 mois sans ouverture (D-045) ;
+//   - N6 d'un seul tenant, ou, le réglage `QDD_EN_PAGES` allumé (ecrans/droits-pages.js ; D-115, point 2), en pages :
+//     l'ouverture (`droits`) et les parties (`droits_partie`) ;
 //   « Changer » ouvre la feuille « Tes cercles » (5.6) et « Créer » mène à 5.1, sur l'onglet Le Cercle
 //   (ecrans/cercles.js) ; à trois cercles, « Créer » est grisé (`GET /api/cercles`, `peutCreer`) ;
 // - « Quitter un cercle » (mots-jeu-entier.md, partie 6.2 ; D-115, point 16) : avec plusieurs cercles, la feuille « Quel
@@ -42,6 +44,7 @@
 import { avis, btn1, btn2, ecran, feuille, h, label, lien, p, retour, small, t, titre } from '../composants.js';
 import * as natif from '../natif.js';
 import { ouvrirCreerUnCercle, ouvrirTesCercles } from './cercles.js';
+import { QDD_EN_PAGES, apresLeDessin, nouvelleLecture, ouverture, partie } from './droits-pages.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
 
@@ -87,6 +90,8 @@ const memoire = {
   peutCreer: null,
   /** `GET /api/droits` : les blancs de N6, ou `indisponible`. @type {Droits | 'indisponible' | null} */
   droits: null,
+  /** « Qui, durée, droits » en pages : où en est la lecture (ecrans/droits-pages.js). */
+  lecture: nouvelleLecture(),
   /** « Emporter mes données ». @type {Emporter} */
   emporter: { ouvert: false, fichier: null, avis: null },
   /** « Signaler un problème ». @type {Signaler} */
@@ -154,6 +159,7 @@ function oublier() {
   memoire.ou = 'moi';
   memoire.depuis = 'reglages';
   memoire.droits = null;
+  memoire.lecture = nouvelleLecture();
   memoire.signaler = { ouvert: false, avis: null };
   memoire.avis = null;
   memoire.efface = null;
@@ -648,7 +654,13 @@ function dessinerTesDonnees(vue, g, r, onglets) {
     corps: [
       retour(R.titre, () => { aller('reglages'); g.rendre(); }),
       titre(R.tesDonnees),
-      ligne(R.droits, '', () => { memoire.droits = null; aller('droits'); g.rendre(); void chargerDroits(g).then(() => g.rendre()); }),
+      ligne(R.droits, '', () => {
+        memoire.droits = null;
+        memoire.lecture = nouvelleLecture();
+        aller('droits');
+        g.rendre();
+        void chargerDroits(g).then(() => g.rendre());
+      }),
       ligne(R.emporter.lien, '', () => {
         memoire.emporter = { ouvert: true, fichier: null, avis: null };
         g.rendre();
@@ -759,14 +771,41 @@ export function partiesDeN6(web) {
   }));
 }
 
-/** N6 dans l'application, avec ses blancs (`GET /api/droits`). @param {Vue} _vue @param {Gestes} g @param {HTMLElement} onglets */
+/** N6 dans l'application, avec ses blancs (`GET /api/droits`). En pages (`QDD_EN_PAGES`, D-115 point 2) : l'ouverture,
+ *  « ← Tes données », puis les parties, « ← Qui, durée, droits » ; sinon d'un seul tenant, « ← Retour ».
+ *  @param {Vue} _vue @param {Gestes} g @param {HTMLElement} onglets */
 function dessinerDroits(_vue, g, onglets) {
   const d = memoire.droits;
   const N = R.n6;
+  if (QDD_EN_PAGES) return dessinerDroitsEnPages(g, onglets);
   const haut = [retour(C.boutons.retour, () => { aller('tes_donnees'); g.rendre(); }), titre(N.titre)];
   if (d === null) return ecran({ nom: 'droits', onglets, corps: [...haut, h('div', { 'aria-busy': memoire.avis === null ? 'true' : 'false' }), avis(memoire.avis)] });
   if (d === 'indisponible') return ecran({ nom: 'droits', onglets, corps: [...haut, p(t(N.indisponible))] });
   return ecran({ nom: 'droits', onglets, corps: [...haut, ...texteDeN6(d, 2, g.web !== undefined)] });
+}
+
+/** « Qui, durée, droits » en pages (ecrans/droits-pages.js) : l'ouverture (`droits`) ou une partie (`droits_partie`).
+ *  @param {Gestes} g @param {HTMLElement} onglets */
+function dessinerDroitsEnPages(g, onglets) {
+  const d = memoire.droits;
+  const N = R.n6;
+  const l = memoire.lecture;
+  const rendre = () => g.rendre();
+  const versTesDonnees = retour(R.tesDonnees, () => { aller('tes_donnees'); g.rendre(); });
+  if (d === null) return ecran({ nom: 'droits', onglets, corps: [versTesDonnees, titre(N.titre), h('div', { 'aria-busy': memoire.avis === null ? 'true' : 'false' }), avis(memoire.avis)] });
+  if (d === 'indisponible') return ecran({ nom: 'droits', onglets, corps: [versTesDonnees, titre(N.titre), p(t(N.indisponible))] });
+  const web = g.web !== undefined;
+  if (l.partie === null) {
+    apresLeDessin(l, rendre, 'section.ecran[data-ecran="droits"] > .corps');
+    return ecran({ nom: 'droits', onglets, corps: [versTesDonnees, titre(N.titre), ...ouverture(l, d, web, rendre)] });
+  }
+  const x = partie(l, d, web, 1, rendre);
+  apresLeDessin(l, rendre, 'section.ecran[data-ecran="droits_partie"] > .corps');
+  return ecran({
+    nom: 'droits_partie', onglets,
+    corps: [retour(N.titre, () => { l.partie = null; l.ecran = 0; l.main = 'titre'; g.rendre(); }), ...x.haut],
+    bas: x.gestes,
+  });
 }
 
 /** La confirmation de « Me déconnecter ». @param {Vue} vue @param {Gestes} g */
