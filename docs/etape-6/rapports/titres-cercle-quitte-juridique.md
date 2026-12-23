@@ -21,7 +21,7 @@
 - **Durée : rien ne change.** Les titres restent dans le cercle tant qu'il existe.
 - **« Emporter mes données » : rien à changer.** Le fichier ne cherche déjà les titres que dans les cercles où le joueur est encore (`emporter.ts`, lignes 197 à 199). Après le départ, ils n'y sont plus. C'est juste : la base ne les relie plus à lui. Le RGPD n'oblige pas à garder de quoi le retrouver pour répondre à ses droits (art. 11).
 - **Carte des données : pas de ligne nouvelle.** La ligne « Titres passés » gagne une précision : « ne sont plus rattachés à qui part, ni dans Mes titres, ni dans son fichier ».
-- **Opinion, retrouver l'ancien membre :** aucune opinion, comme vu plus haut. Dans la base, il ne reste plus aucun lien après le départ. Seules exceptions, les copies de secours, qui disparaissent en quatre semaines environ.
+- **Opinion, retrouver l'ancien membre :** aucune opinion, comme vu plus haut. Dans la base, il ne reste plus aucun lien après le départ. *(Corrigé par Juridique le 23 décembre, `quitter-lien-cascades-juridique.md` : « après le départ, plus rien ne relie directement le compte au cercle ; un rapprochement par les dates reste possible pour qui lit la base ».)* Seules exceptions, les copies de secours, qui disparaissent en quatre semaines environ.
 - **Deux phrases à poser avant la sortie**, pour que le joueur soit prévenu (loyauté, art. 5.1.a) :
   - sur la confirmation de Quitter, par exemple « Ils quittent aussi Mes titres. » (mots d'UX ; la revue l'a déjà relevé) ;
   - dans la ligne de N6 sur Quitter : « Tes titres du dimanche y restent, sous « un ancien membre », et quittent Mes titres. » (mots d'UX à valider).
