@@ -80,7 +80,8 @@ h1:focus, h2:focus { outline: none; }
 .croix { position: absolute; top: calc(env(safe-area-inset-top) + 4px); right: max(4px, env(safe-area-inset-right)); width: 44px; height: 44px;
   display: grid; place-items: center; font: 400 1.4rem/1 var(--fb); background: none; border: 0; cursor: pointer; z-index: 2; }
 
-/* Les onglets (§6) : Aujourd'hui, Le Cercle, Moi */
+/* Les onglets (§6) : Aujourd'hui, Le Cercle, Moi. Même hauteur partout : au-dessus de la barre d'accueil, 8 px au moins,
+   qu'il y ait un bouton au-dessus ou non (rapport docs/etape-6/rapports/barre-onglets-frontend.md). */
 .tabbar { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); padding: 8px 0 max(8px, env(safe-area-inset-bottom)); background: var(--screen); }
 .tab { font: inherit; background: none; border: 0; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.78rem;
   color: var(--muted) !important; min-height: 44px; }
