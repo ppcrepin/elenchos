@@ -971,6 +971,15 @@ Sources : Direction artistique (`docs/etape-6/rapports/curseurs-dessin-direction
 
 Numérotation : proposée sous D-107, l'entrée est inscrite sous D-106 ; la coupure en deux touches, proposée sous D-106 (`docs/etape-6/message-coupure.md`), prendra D-107.
 
+### D-108 — Version Chrome : le porteur donne son « allez-y » pour l'allumer avant l'envoi à Apple · Décidé (23 décembre 2026, 18h52)
+
+Réponse écrite du porteur, avant même la question prévue (D-105 point 4, message B de `docs/etape-6/messages-23-decembre-soir.md`) : « tu peux allumer la version Chrome, hein, si ça fonctionne. » Elle vaut « allez-y » écrit pour l'allumage, au sens de D-105 point 4 ; l'option recommandée, « Avant Apple : allez-y », est donc retenue.
+1. **L'allumage reste un geste du porteur**, sur son compte Scalingo : l'équipe n'y a pas accès (D-048, D-102 point 3). Guide : `docs/etape-6/sortie/porte-web-allumer.md`, message 1.
+2. **« Si ça fonctionne »** : les corrections que les revues demandaient avant d'allumer (`rapports/integration-24-decembre-revue.md`, constat 3 ; `rapports/constats-24-revue.md`, constat A) sont fusionnées le 23 au soir (fusion `12276fd`), après deux revues de code (`rapports/constats-24-revue-2.md` : rien de bloquant pour le père seul). Elles sont mises en ligne le 23 au soir, annoncées avant, sous l'accord par défaut (D-102 point 2). Le guide part une fois cette version en ligne.
+3. **Le moment** : le porteur allume quand il veut, jamais de 17h30 à 18h30, ni pendant la relecture d'Apple (D-100, D-102 point 2).
+4. **L'invitation du père** suit le message « Vous pouvez inviter votre père » (guide, étape 7) ; elle reste un geste du porteur (D-102 point 3).
+5. **Reste ouvert, avant d'ouvrir la version Chrome à plus d'un joueur** : le comportement de « Me déconnecter » quand deux onglets ont chacun leur session (`rapports/constats-24-revue-2.md`, constats 1 et 5 ; avis d'UX à venir).
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
