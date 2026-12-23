@@ -1,0 +1,9 @@
+# Porte web : le guide corrigé après Cohérence (Front-end)
+
+*23 décembre 2026. Recopié par l'orchestrateur depuis le rapport rendu. Commit `dcf31d7` sur `6ae0bc4`, branche `worktree-agent-af0b18a1040e285f5`, deux lignes de fin, rien de poussé. Seul `docs/etape-6/sortie/porte-web-allumer.md` change. `tsc` (deux configurations) et `controle` : code 0.*
+
+**Le fait exact de la correction 16** (vérifié dans `jeu/src/base/effacement.ts`, la migration 0001 et `CONTRAT.md`, « Tout effacer ») : quand le porteur efface son compte, la base efface son joueur et tout ce qui porte son identifiant (réponses, place dans le cercle, sessions, abonnements). Un cercle n'est effacé que s'il ne lui reste aucun membre : avec le père dedans, le cercle reste, le père y est seul, et le jeu le montre comme un cercle incomplet. Les cartes où le père avait posé le visage du porteur redeviennent vides ; les titres passés du porteur restent sous « un ancien membre ». Personne n'est prévenu. Le cercle recréé à la fin de la vidéo est un nouveau cercle, sans le père. Phrase du guide : « Si votre père était déjà entré, il resterait seul dans votre ancien cercle, et vos réponses y seraient effacées. Le cercle que vous recréez à la fin serait un nouveau cercle, sans lui : il faudrait l'inviter de nouveau. »
+
+**Corrections 1 à 20** de `porte-web-guide-coherence.md` appliquées (la 4 en sous-liste, mots de Cohérence) ; la 19 donne l'état des trois conditions bloquantes de Juridique : les deux lignes de « Qui, durée, droits » sont présentes (`textes-web.js`, `n6`), celle du jeton reste à relire par Juridique ; Google au registre est encore « à faire » ; rien de Google n'est chargé avant un toucher. La 20 cite D-099 (limite 3 et « Décisions touchées »).
+
+Le chapeau dit que Cohérence a rendu « compatible avec réserves », corrections appliquées, et que le Vérificateur passe avant l'envoi. Le guide ne pose aucune question au porteur ; il annonce celles qui viendront à part.
