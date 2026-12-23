@@ -163,6 +163,18 @@ async function actualiser() {
       oublierLaSession({ parcours: true });
       memoire.abonnementEnvoye = false;
       vue.message.abonne = false;
+      // La porte web : l'abonnement de ce navigateur part aussi, 5 secondes au plus, comme dans `oublierJeton` ; le
+      // serveur a retiré le sien avec la session (C7). Le jeton a pu changer pendant ce retrait : comme en tête, rien
+      // de cet état n'est alors gardé (revue de code de l'intégration du 24 décembre 2026, constat 3). Dans
+      // l'application, `web` n'existe pas : rien de ce bloc ne s'exécute.
+      if (gestes.web) {
+        await gestes.web.desabonner().catch(() => undefined);
+        if (jetons !== memoire.jetons) {
+          vue.occupe = false;
+          rendre();
+          return;
+        }
+      }
     } else if (session !== 'compte') oublierLaSession();
     memoire.etat = r.reponse;
     memoire.horloge = { horloge: r.reponse.horloge, recuA: performance.now() };

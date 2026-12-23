@@ -18,7 +18,9 @@
 //   phrase dans le bloc, tout de suite, sans bouton, et dans les Réglages ; l'abonnement retiré, rien d'envoyé ; une
 //   marque refusée par le stockage ; aucun abonnement aux ouvertures suivantes ; un essai à la version suivante ; le jeu
 //   entier (Deviner, Répondre, la révélation, les Réglages, « Me déconnecter », qui retire la marque) ;
-// - la déconnexion : le jeton et l'abonnement du navigateur partent (C7) ;
+// - la déconnexion : le jeton et l'abonnement du navigateur partent (C7) ; une session disparue sans geste emporte
+//   aussi l'abonnement du navigateur, et le même chemin ne fait rien de natif dans l'application iPhone (revue de code
+//   de l'intégration du 24 décembre 2026, constat 3) ;
 // - les mots de la porte web, et jamais ceux de l'iPhone (« iPhone », « App Store », « Apple ») sur ces écrans.
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
 // bouton, aucun « % ») ; rien ne part ailleurs que vers l'adresse du jeu (la page de Google est jouée).
@@ -54,6 +56,7 @@ const THOMAS: Visage = { id: 'm-thomas', pseudo: 'Thomas', rond: 'T' };
 const HUGO: Visage = { id: 'm-hugo', pseudo: 'Hugo', rond: 'H' };
 const FAMILLE = { id: 'c-famille', nom: 'Famille' };
 const VOIES_WEB = { apple: false, google: true, email: false };
+const VOIES_IPHONE = { apple: true, google: true, email: false };
 
 const texteDe = (n: number): TexteARepondre => ({
   id: `T0${n}`, titre: `Bancs de l’essai numéro ${n}`,
@@ -113,9 +116,10 @@ const REGLAGES: Reglages = {
 /**
  * L'API jouée par le test, porte web : un invité, du lien à la révélation. Elle rend ce que C5 à C7 disent (`voies.apple`
  * faux, `message.cleWeb`, `POST /api/abonnement/web`), tels que le contrat les type. `depart` : sans session (le lien),
- * ou un compte déjà connecté.
+ * ou un compte déjà connecté. `iphone` : ce que reçoit l'application à la place (Apple, le message sans `cleWeb`,
+ * `POST /api/abonnement`), pour un test qui joue le même chemin sur la porte web, puis sur l'iPhone.
  */
-function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof enveloppe>; fabricationMinimale?: number; cleWeb?: string | null } = {}) {
+function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof enveloppe>; fabricationMinimale?: number; cleWeb?: string | null; iphone?: boolean } = {}) {
   const recus: Demande[] = [];
   let session: Etat['session'] = o.depart === 'compte' ? 'compte' : 'aucune';
   let faits = 0;
@@ -124,9 +128,9 @@ function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof 
   const cleWeb = o.cleWeb === undefined ? CLE_WEB : o.cleWeb;
   const env = <T>(d: T) => enveloppe(d, { fabricationMinimale: o.fabricationMinimale ?? 0 });
   const etat = () => ({
-    session, accordAJour: true, revelationAOuvrir, annonces: [], defi: null, voies: VOIES_WEB,
-    // C5 : la clé publique d'envoi.
-    message: cleWeb === null ? { disponible: false } : { disponible: true, cleWeb },
+    session, accordAJour: true, revelationAOuvrir, annonces: [], defi: null, voies: o.iphone ? VOIES_IPHONE : VOIES_WEB,
+    // C5 : la clé publique d'envoi ; jamais dans l'application.
+    message: o.iphone ? { disponible: true } : cleWeb === null ? { disponible: false } : { disponible: true, cleWeb },
     parcours: session === 'aucune' ? { etape: 'dehors' } : session === 'compte' ? { etape: 'jeu' }
       : faits < 3 ? { etape: 'entree', mode: 'invite', invitant: THOMAS, faits } : { etape: 'entree_finie', mode: 'invite' },
   });
@@ -164,8 +168,8 @@ function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof 
         return env(aujourdhui);
       }
       case 'POST /api/deviner/valider': aujourdhui = aRepondre(); return env(aujourdhui);
-      // C7 : la route de l'abonnement du navigateur.
-      case 'POST /api/abonnement/web': return env({ abonne: true });
+      // C7 : la route de l'abonnement du navigateur ; celle de l'application (2.13).
+      case 'POST /api/abonnement/web': case 'POST /api/abonnement': return env({ abonne: true });
       case 'POST /api/recu': return { statut: 204, corps: null };
       case 'GET /api/revelation': return env(REVELATION);
       case 'POST /api/vu': revelationAOuvrir = false; return env({ note: true });
@@ -182,6 +186,8 @@ function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof 
     ouvrirLaRevelation: () => { revelationAOuvrir = true; },
     /** Le jour suivant : Deviner, puis Répondre. */
     lendemain: () => { aujourdhui = MANCHE; },
+    /** La session disparaît sans geste de la page : échue, ou effacée depuis un autre appareil. */
+    expirer: () => { session = 'aucune'; },
   };
 }
 
@@ -877,6 +883,56 @@ describe('le message de 18h dans Chrome (C7)', () => {
       const s = await stockage(page);
       assert.deepEqual([s.local, s.session], [[], []]);
       assert.equal(await page.evaluate('globalThis.__porteWeb.desabonnements'), 1);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('une session disparue sans geste (revue de code de l’intégration du 24 décembre 2026, constat 3)', () => {
+  // La session échue, ou effacée depuis un autre appareil : le serveur a retiré l'abonnement avec elle (C7). La page
+  // retire alors le sien, comme à « Me déconnecter » (`oublierJeton`), avant de garder le nouvel état. Le même chemin,
+  // dans l'application iPhone, ne fait rien de plus qu'avant (règle 0).
+  /** L'état relu sans geste : le retour du réseau, que app.js écoute sur les deux portes. */
+  const relire = (page: Page) => page.evaluate("window.dispatchEvent(new Event('online'))");
+
+  test('porte web : l’abonnement de ce navigateur part avant l’accueil ; rien n’est renvoyé au serveur', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees' } });
+    try {
+      const page = o.page;
+      await attendreEcran(page, 'en_attendant');
+      await attendre(() => srv.corpsDe('POST /api/abonnement/web').length === 1);
+      assert.deepEqual(await page.evaluate('[globalThis.__porteWeb.abonnements, globalThis.__porteWeb.desabonnements]'), [1, 0]);
+      srv.expirer();
+      await relire(page);
+      await attendreEcran(page, 'accueil');
+      assert.equal(await page.evaluate('globalThis.__porteWeb.desabonnements'), 1, 'l’abonnement du navigateur est retiré');
+      assert.equal(await page.evaluate("navigator.serviceWorker.getRegistration('/jouer/').then((r) => r.pushManager.getSubscription())"), null);
+      assert.equal(srv.corpsDe('POST /api/abonnement/web').length, 1, 'rien n’est renvoyé au serveur');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('iPhone : le même chemin n’appelle rien de natif, et rien ne part (règle 0)', async () => {
+    const srv = serveur({ depart: 'compte', iphone: true });
+    const o = await ouvrirPage({ pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
+    try {
+      const page = o.page;
+      await attendreEcran(page, 'en_attendant');
+      await attendre(() => srv.corpsDe('POST /api/abonnement').length === 1);
+      const avant = await page.evaluate('globalThis.__fauxPont.appels.length') as number;
+      srv.expirer();
+      await relire(page);
+      await attendreEcran(page, 'accueil');
+      await page.waitForTimeout(300);
+      assert.deepEqual(await page.evaluate(`globalThis.__fauxPont.appels.slice(${avant})`), [], 'aucun appel au pont');
+      assert.equal(srv.corpsDe('POST /api/abonnement').length, 1, 'rien ne part');
+      assert.equal(srv.recus.filter((d) => d.route === 'POST /api/abonnement/web').length, 0);
+      assert.equal(await page.evaluate('typeof globalThis.__porteWeb'), 'undefined', 'aucun faux du navigateur');
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
