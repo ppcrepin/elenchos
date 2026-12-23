@@ -969,7 +969,7 @@ Sur la porte web :
 - **Les erreurs** : `non_connecte` (401) sans session ; `indisponible` (503) hors de la porte web, ou sans les deux clés VAPID ; `abonnement_invalide` (422) pour une adresse ou des clés qui ne passent pas ; `requete_invalide` (400) pour un champ manquant, en trop ou d'un autre type.
 - **Il est retiré** à la déconnexion (il part avec la session), par « Tout effacer » (il part avec le joueur), et quand le service répond 404 ou 410. Ses envois partent avec lui.
 - **Celui du navigateur, la page le retire elle-même** (`desabonner`, 5 secondes au plus ; Front-end) : à « Me déconnecter » et à « Tout effacer » ; et quand l'état relu ne connaît plus la session sans geste d'ici, échue ou effacée depuis un autre appareil (revue de code de l'intégration du 24 décembre 2026, constat 3). Après un 404 ou un 410, non : la page ne le sait pas. Dans l'application, rien de cela n'existe.
-  - **Après une session disparue**, la page range d'abord le nouvel état et dessine l'écran ; le retrait suit, sans le faire attendre, et un abonnement demandé entre-temps attend sa fin. Il ne se fait pas si le jeton a changé dans la page depuis la lecture de l'état (revue de ses corrections, constat B).
+  - **Après une session disparue**, la page range d'abord le nouvel état et dessine l'écran ; le retrait suit, sans le faire attendre, et un abonnement demandé entre-temps attend sa fin. Il ne se fait pas si le jeton a changé dans la page depuis la lecture de l'état, ni si le stockage du navigateur range le jeton d'une autre session : un autre onglet, ou l'icône installée, y a ouvert la sienne, et ils partagent le même abonnement (revue de ses corrections, constats A et B).
 - La route d'Apple (`POST /api/abonnement`) ne change pas.
 
 ### C8. L'envoi

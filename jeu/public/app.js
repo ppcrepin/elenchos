@@ -522,14 +522,19 @@ async function recevoirDansLeNavigateur(web) {
  * Une session disparue sans geste d'ici (échue, effacée depuis un autre appareil) : le serveur a retiré son abonnement
  * avec elle (C7), et celui du navigateur part aussi, comme à « Me déconnecter » (revue de code de l'intégration du 24
  * décembre 2026, constat 3). L'état est déjà rangé et l'écran dessiné : le retrait, 5 secondes au plus, ne les fait pas
- * attendre ; un abonnement demandé entre-temps attend sa fin (`memoire.retrait`). Rien ne part si le jeton a changé ici
- * depuis la lecture de l'état : la nouvelle session mène sa suite, son abonnement compris (revue des corrections,
- * constat B).
+ * attendre ; un abonnement demandé entre-temps attend sa fin (`memoire.retrait`). Rien ne part (revue des corrections,
+ * constats A et B) :
+ * - si le jeton a changé ici depuis la lecture de l'état : la nouvelle session mène sa suite, son abonnement compris ;
+ * - si le stockage du navigateur range un autre jeton que celui de cette page : un autre onglet, ou l'icône installée,
+ *   y a ouvert une session. Ils partagent le stockage, le service worker et donc l'abonnement, qui est le sien.
  * @param {PorteWeb} web @param {number} jetons le compte des jetons à la lecture de l'état
  */
 function retirerApresDisparition(web, jetons) {
+  const ici = client.jetonActuel();
   const retrait = (memoire.retrait ?? Promise.resolve()).then(async () => {
+    const range = await natif.lireJeton().catch(() => null);
     if (jetons !== memoire.jetons) return;
+    if (range !== null && range !== ici) return;
     await web.desabonner();
   }).catch(() => undefined);
   memoire.retrait = retrait;

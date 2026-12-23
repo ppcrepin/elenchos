@@ -62,6 +62,12 @@ export async function oublierJeton() {
   await natif.effacerJeton().catch(() => {});
 }
 
+/** Le jeton de session que cette page envoie, ou null. La porte web le compare à celui que range le stockage du
+ *  navigateur, qu'un autre onglet a pu changer (app.js, `retirerApresDisparition`). */
+export function jetonActuel() {
+  return etat.jeton;
+}
+
 /** La plus récente `fabricationMinimale` reçue, ou null avant le premier échange. */
 export function fabricationMinimale() {
   return etat.fabricationMinimale;
