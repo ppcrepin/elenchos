@@ -918,13 +918,16 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
    * fenêtre de l'icône installée et un onglet de Chrome. L'onglet s'ouvre sur la session d'avant, et s'abonne ; `avant`
    * y agit tant qu'elle vit. Puis elle disparaît : Léa se connecte dans « l'icône » par Google, et s'y abonne. Le faux
    * abonnement du harnais est propre à chaque page (le vrai est celui du navigateur) : on compte donc les retraits
-   * demandés par l'onglet. Sans session, toute route du compte répond `non_connecte` (401) ; `refus` les nomme.
+   * demandés par l'onglet. Sans session, toute route du compte répond `non_connecte` (401) ; `refus` les nomme. Comme le
+   * vrai serveur, `POST /api/deconnexion` répond `ok` sans session (routes/reglages.ts ; serveur-http.test.ts) :
+   * seconde revue des constats du 24, constat 1.
    */
   const deuxPages = async (avant?: (onglet: Page) => Promise<void>) => {
     const valables = new Set<string>([ANCIEN]);
     const recus: Demande[] = [];
     const refus: string[] = [];
-    const LIBRES = ['GET /api/etat', 'GET /api/compte', 'POST /api/connexion/debut', 'POST /api/connexion/echanger', 'POST /api/compteur'];
+    const LIBRES = ['GET /api/etat', 'GET /api/compte', 'POST /api/connexion/debut', 'POST /api/connexion/echanger', 'POST /api/compteur',
+      'POST /api/deconnexion'];
     const repondre = (d: Demande) => {
       recus.push(d);
       const session = d.jeton !== null && valables.has(d.jeton) ? 'compte' : 'aucune';
@@ -944,6 +947,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         case 'POST /api/connexion/echanger': valables.add(NOUVEAU); return enveloppe({ etat: 'connecte', jeton: NOUVEAU });
         case 'POST /api/abonnement/web': return enveloppe({ abonne: true });
         case 'POST /api/compteur': return enveloppe({ note: true });
+        case 'POST /api/deconnexion': return enveloppe({ deconnecte: true });
         default: return erreur('introuvable', 404);
       }
     };
@@ -966,7 +970,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
       assert.deepEqual(abonnes(), [ANCIEN, NOUVEAU]);
       assert.equal(await range(icone), NOUVEAU);
       assert.equal(await retraits(onglet.page), 0, 'aucun retrait avant que l’onglet agisse');
-      return { onglet, icone, erreursIcone, abonnes, refus };
+      return { onglet, icone, erreursIcone, abonnes, refus, recus };
     } catch (e) {
       await onglet.fermer();
       throw e;
@@ -1073,6 +1077,35 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
       await d.onglet.page.waitForTimeout(500);
       assert.equal(await retraits(d.onglet.page), 0, 'l’onglet ne retire pas l’abonnement de l’icône');
       assert.equal(await range(d.onglet.page), NOUVEAU);
+      assert.deepEqual(d.abonnes(), [ANCIEN, NOUVEAU], 'rien d’autre n’est envoyé');
+      assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
+    } finally {
+      await d.onglet.fermer();
+    }
+  });
+
+  test('« Me déconnecter » confirmé dans l’onglet resté sur l’ancienne session : tout le navigateur est déconnecté, le jeton de l’icône et son abonnement compris (le comportement d’aujourd’hui, choix laissé à UX ; seconde revue des constats du 24, constat 1)', async () => {
+    // Le serveur répond `ok` à la déconnexion sans session : aucun 401 ne vient, et la règle du jeton rangé ne joue pas.
+    // C'est la lecture la plus proche des mots validés (« Sur ce téléphone, le jeu et le message de 18h s'arrêtent
+    // jusqu'à ta prochaine connexion. ») ; ce test la décrit, il ne la tranche pas.
+    const d = await deuxPages(async (page) => {
+      await page.getByRole('button', { name: 'Moi' }).click();
+      await attendreEcran(page, 'moi');
+      await page.getByRole('button', { name: /^Réglages/ }).click();
+      await attendreEcran(page, 'reglages');
+      await page.getByRole('button', { name: 'Me déconnecter' }).click();
+      await attendreEcran(page, 'reglages_deconnexion');
+    });
+    try {
+      const page = d.onglet.page;
+      await page.getByRole('button', { name: 'Me déconnecter' }).click();
+      await attendreEcran(page, 'accueil');
+      await attendre(async () => (await retraits(page)) === 1);
+      assert.equal(await range(page), null, 'le jeton de l’icône est effacé');
+      assert.equal(await retraits(page), 1, 'l’abonnement du navigateur est retiré');
+      const deconnexions = d.recus.filter((x) => x.route === 'POST /api/deconnexion');
+      assert.deepEqual(deconnexions.map((x) => x.jeton), [ANCIEN], 'une demande, avec le jeton de l’onglet');
+      assert.ok(!d.refus.includes('POST /api/deconnexion'), 'le serveur répond ok, sans 401');
       assert.deepEqual(d.abonnes(), [ANCIEN, NOUVEAU], 'rien d’autre n’est envoyé');
       assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
     } finally {
