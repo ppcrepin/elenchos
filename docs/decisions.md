@@ -860,6 +860,19 @@ Après le message relu `docs/etape-6/mac-secours.md` (GitHub sans Mac arm64 libr
 2. **Ce qui s'est passé à la réponse** (21h09 à Paris) : la sixième exécution de D-092 (51156236588, sur 620c2cf, Mac habituel) venait d'obtenir une machine. Conformément au point 2 du périmètre, elle finit seule et rien d'autre n'est lancé. `mise-en-ligne` n'est pas poussée ce soir : le Mac de secours n'est pas nécessaire tant que cette exécution tourne. L'accord reste valable, dans les bornes du point 1, si elle s'arrête faute de machine. Une fabrication future pour l'iPhone portera l'option avec sa propre mise en ligne.
 3. Aucune décision antérieure n'est modifiée. D-054, D-075, D-092 et D-094 point 2 s'appliquent.
 
+### D-096 — « Accord écrit » pour le certificat du jour : mise en ligne de f383ba0 et nouvel envoi à Apple · Décidé (23 décembre 2026)
+
+Le 23 décembre vers 11h40 (heure de Paris), l'orchestrateur a renvoyé au porteur la demande relue `docs/etape-6/certificat-du-jour.md`, après un récapitulatif. Le porteur l'avait demandé : « je n'ai rien lu ». La demande portait sur le troisième refus d'Apple, la signature. Il répond : « j'ai lu et tu as mon accord écrit ». Le message disait : « Pour essayer, je dois mettre l'outil corrigé en ligne, et cela demande votre accord écrit. » C'est l'« allez-y » écrit du jour (D-075). Le QCM prévu n'est pas posé, puisque l'accord est déjà écrit.
+1. **Ce que couvre l'accord** : la partie « Ce que couvrirait l'allez-y » de la demande, et rien de plus.
+   - `mise-en-ligne` avance en avance rapide de 620c2cf à f383ba05384ca6a35a182d8c9d5651a03f02c777. Vérifié avant la poussée : la version est sur `main`. Hors documents, elle ne change que les deux workflows de fabrication, `jeu/outils/fabrication/certificat-du-jour.ts`, `jeu/DECISIONS-TECHNIQUES.md` et un commentaire de `jeu/outils/video/monter-musique-lumen.py`.
+   - Il y a une exécution d'`app-testflight.yml` (`envoyer`, archive `droits`, export `certificat-du-jour`), sur le Mac habituel ou sur le Mac de secours.
+   - Les relances sont permises le 23 décembre seulement, jusque vers 23h, si l'exécution s'est arrêtée avant l'étape de validation et d'envoi sans rien déposer.
+   - Il y a deux validations au plus et un seul envoi, en deux tentatives au plus.
+   - Le certificat du jour est créé dans le compte Apple du porteur. Il est retiré si rien n'est parti ou si Apple a écrit son refus ; il est gardé sinon.
+   - Un refus, quel que soit son motif, ou une correction du code, demande un nouvel accord.
+   - La mise en ligne de df2edd3 (D-095), jamais faite, est remplacée.
+2. **Ce qui touche des décisions antérieures** : D-092 point 2 est précisé. Les deux tentatives d'envoi passent toutes deux par altool, et la seconde peut porter un fichier signé de nouveau, sans le nom ; la grande vérification ne repasse pas sur ce fichier. Le plan B passe au rang suivant (`jeu/DECISIONS-TECHNIQUES.md` 1.15). Aucune autre décision n'est modifiée.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
