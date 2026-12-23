@@ -6,7 +6,7 @@
 //   ou au pluriel) ; la ligne des invitations, toujours ; `garde` ou `gardeSeul` ; les lignes des points A et C de
 //   D-115, cachées tant que leurs réglages sont éteints, et ce qu'elles disent une fois allumées ;
 // - « Quitter » n'est pas touchable avant que l'écran dise tout, ni si la lecture du cercle échoue ;
-// - après le départ : les Réglages avec « Tu as quitté {nom}. », ou 5.1 avec la phrase d'après Quitter ; un refus
+// - après le départ : les Réglages avec « Tu as quitté le cercle. », ou 5.1 avec la phrase d'après Quitter ; un refus
 //   ramène aux Réglages, avec le message, et l'état relu ;
 // - le pire cas tel qu'il part (nom de 42 signes larges, dernier cercle, points A et C éteints) tient sur l'iPhone SE,
 //   barre d'état comprise, avec la marge du garde-fou de D-112 ; les autres mesures sont dans le rapport du lot.
@@ -221,7 +221,7 @@ describe('« Quitter un cercle » : la confirmation', () => {
 });
 
 describe('« Quitter un cercle » : après le geste', () => {
-  test('il reste un cercle : les Réglages, « Tu as quitté Famille. », la liste relue', async () => {
+  test('il reste un cercle : les Réglages, « Tu as quitté le cercle. », la liste relue', async () => {
     const srv = serveur({ siennes: { 'c-famille': ['pont'] } });
     const p = await versLesReglages(srv);
     try {
@@ -229,7 +229,7 @@ describe('« Quitter un cercle » : après le geste', () => {
       await p.page.getByRole('button', { name: 'Quitter', exact: true }).click();
       await attendreEcranCharge(p.page, 'reglages');
       assert.deepEqual(srv.corpsDe('POST /api/cercle/quitter'), [{ cercle: 'c-famille', confirmation: 'quitter' }]);
-      await p.page.locator('section.ecran .avis-ligne', { hasText: 'Tu as quitté Famille.' }).waitFor();
+      await p.page.locator('section.ecran .avis-ligne', { hasText: 'Tu as quitté le cercle.' }).waitFor();
       const tout = await texte(p.page);
       assert.ok(!tout.includes(m('Famille ·')) && !tout.includes(m('· Famille')), `Famille n'est plus dans la rangée : « ${tout} »`);
       contient(tout, ['Amis']);

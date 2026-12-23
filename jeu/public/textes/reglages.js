@@ -85,7 +85,9 @@ export const REGLAGES = Object.freeze({
     gardeSeul: 'Ton compte et ton portrait restent. Pour revenir, il faudra une nouvelle invitation.',
     confirmer: 'Quitter',
     annuler: 'Annuler',
-    fait: 'Tu as quitté {nom}.',
+    // Sans le nom du cercle (UX, reglages-repli-defi-expire-ux.md, « Avant tout repli », 1) : une ligne, quel que soit
+    // le nom ; le nom était sur l'écran d'avant.
+    fait: 'Tu as quitté le cercle.',
   }),
 
   // Le message de 18h, de notre côté (D-029) : l'interrupteur coupe ou rallume le message pour tous ses appareils.

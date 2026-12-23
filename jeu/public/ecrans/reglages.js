@@ -19,9 +19,9 @@
 // - « Quitter un cercle » (mots-jeu-entier.md, partie 6.2 ; D-115, point 16) : avec plusieurs cercles, la feuille « Quel
 //   cercle quitter ? » ; puis la confirmation, sur un écran seul, qui dit ce qui part : les tempéraments de ce cercle,
 //   lus par `POST /api/cercle/voir` avant que « Quitter » soit touchable (l'écran ne cache pas une perte), et toujours la
-//   ligne des invitations. `POST /api/cercle/quitter` ; s'il reste un cercle, les Réglages avec « Tu as quitté … » ;
-//   sinon, l'état relu mène à 5.1 (`nommer_cercle`, `premierCercle` faux). Les lignes des points A et C de D-115
-//   attendent le porteur : `QUITTER_POINT_A`, `QUITTER_POINT_C` ;
+//   ligne des invitations. `POST /api/cercle/quitter` ; s'il reste un cercle, les Réglages avec « Tu as quitté le
+//   cercle. » ; sinon, l'état relu mène à 5.1 (`nommer_cercle`, `premierCercle` faux). Les lignes des points A et C de
+//   D-115 attendent le porteur : `QUITTER_POINT_A`, `QUITTER_POINT_C` ;
 // - N14 : la confirmation, la feuille d'Apple pour un compte Apple (natif.autorisationApple, travail 2-11), puis ce qui
 //   suit selon la voie et la révocation ; le jeton part du trousseau et de la mémoire (`oublierJeton`) ;
 // - l'écran d'arrêt, « Elenchos s'arrête le … » (`fin_du_test`, un `Choix` de ecran.js) : plein écran, une fois, après la
@@ -406,7 +406,7 @@ function quitter(g, r) {
     memoire.reglages = { ...r, cercles: reste };
     memoire.peutCreer = null;
     aller('reglages');
-    memoire.avis = remplir(R.quitter.fait, { nom: cercle.nom });
+    memoire.avis = t(R.quitter.fait);
     await g.actualiser();
   });
 }
