@@ -1020,6 +1020,28 @@ Le porteur, mot pour mot : « en terme d'UX, je veux qu'il n'ait pas à défiler
 4. **Touche** : D-014 (les maquettes), D-104 (les écrans de la mise à jour du 24) et le plan du jeu entier (`docs/etape-6/plan-jeu-entier-avant-sortie.md`, lots 5 et 6 : « l'historique peut défiler » ne tient plus). S'applique à la construction de D-110.
 5. **Numérotation** : la précision de D-109 point 1 prend le numéro libre suivant (D-113 au moins).
 
+### D-113 — Version navigateur : un jeton mort effacé sans geste fait aussi quitter le jeu aux autres pages · Décidé par délégation (D-102 point 1), 23 décembre 2026, renversable
+
+Source : la deuxième revue de code de D-109 (`docs/etape-6/rapports/deconnexion-web-revue-code-2.md`, OK avec corrections), après la première (`rapports/deconnexion-web-revue-code.md`, constats 1 et 2). À dire au porteur après coup.
+
+1. **Précise D-109 point 1.** La phrase « un événement sans geste […] ne touche jamais à la session vivante d'une autre page » ne vaut que pour le jeton rangé par le navigateur : sans geste, une page n'efface jamais le jeton d'une autre session, et ne retire alors ni l'abonnement ni la marque. C'est aussi le sens de « garde » au point 2.
+2. **Ce qui arrive quand une session meurt.** Une page dont la session est morte (un refus `non_connecte`, ou une session que l'état relu ne connaît plus) efface son propre jeton s'il est encore celui que range le navigateur, puis retire l'abonnement et la marque. Toute autre page du jeu quitte alors sa session, même vivante, à son retour au premier plan ou dès qu'elle entend le changement ; elle la ferme au serveur et montre l'accueil.
+3. **Pourquoi c'est le moindre mal.** Le navigateur n'a qu'un abonnement, qui part avec le jeton mort. Restée dans le jeu, l'autre page jouerait sans message de 18h sans que rien le dise. Une connexion par Google rend le jeu et le message, et rien n'est effacé.
+4. **Rareté.** Le cas demande deux connexions séparées dans le même navigateur, dont la plus récente meurt seule. Très rare pour un joueur seul (raisonnement, pas mesure), il rejoint la question ouverte de deux joueurs sur un même téléphone (D-109 point 5), qui ira au porteur si elle se présente.
+5. **Règle écrite** dans `jeu/CONTRAT.md`, C6, qui renvoie à cette entrée. Ne change pas : l'iPhone, D-108, D-109 points 3 à 5.
+
+### D-114 — Deviner et Répondre : le même chemin chaque jour, et Deviner montre d'avance toutes les réponses · Décidé par délégation (D-102 point 1), 23 décembre 2026, renversable
+
+Source : Game design, `docs/etape-6/rapports/deviner-repondre-sans-defilement-game-design.md`, qui arbitre entre deux propositions faites pour tenir D-112 : l'audit du défilement (`rapports/ecrans-qui-defilent-audit.md`, 3.4 : ne couper que si l'écran est trop petit) et la maquette d'Aujourd'hui (`rapports/aujourdhui-revu-ux-da-2.md`, 1.5 : une réponse par écran, toujours). Game design retient une forme mixte. À dire au porteur après coup.
+
+1. **Répondre se fait toujours en trois écrans** : le texte, puis l'avis, puis la raison, sur tous les téléphones et tous les jours. **Le défi d'entrée suit le même chemin** (le texte, puis l'avis) : l'entrée apprend le geste de tous les jours.
+2. **Deviner montre une réponse par écran, toujours.** Une rangée, en tête, montre **sur chaque écran la position de chaque réponse**, puis l'initiale du proche posé (« – » si la réponse est passée), et mène d'une réponse à l'autre. Si les deux ne tiennent pas, la position des réponses pas encore posées passe en premier : c'est elle qui fait décider.
+3. **Raison.** Deviner se joue par déduction sur la forme de la manche (la position de chaque réponse, les visages déjà pris), plus que par la lecture de toutes les raisons d'un coup. La rangée la montre dès le premier écran. Le chemin ne change ni selon le téléphone, ni selon la longueur du texte du jour.
+4. **Désaccord nommé.** L'audit gardait les cartes ensemble quand elles tiennent ; Game design l'écarte, parce que son chemin change selon la longueur des raisons, et que sa première page, sur iPhone SE, cache déjà la carte suivante. La maquette d'Aujourd'hui retirait la vue sur les réponses à venir ; les positions dans la rangée la rendent.
+5. **Coût** : environ trois touchers de plus par jour (deux sur Deviner avec trois réponses, un sur Répondre), et un par texte du défi.
+6. **Touche, et le dit** : D-112 point 2, qui fait de la répartition sur plusieurs écrans le dernier recours : ici, elle vaut aussi sur les grands écrans, où resserrer suffirait souvent ; c'est un choix de jeu, pas une nécessité d'écran. D-014 (écrans 2.1, 2.3, 1.2 et N16). D-024 : la règle reste dite, sous la première réponse seulement. `docs/onboarding.md` (« à quatre, la dernière se déduit ») : préservé par les positions. **Ne change pas** : D-025, D-038 (la carte « qui et pourquoi » reste en dernier), D-052 (« Valider » fige la manche), les règles 7 à 9.
+7. **À tester** avec des joueurs neufs : regardent-ils la rangée avant de poser le premier visage ? la dernière carte est-elle posée par déduction ?
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
