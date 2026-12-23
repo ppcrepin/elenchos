@@ -612,8 +612,7 @@ export type Proche = {
   readonly surprises: readonly SurpriseProche[];
 };
 
-/** Les anciens membres qui avaient un titre ou un badge passé : jamais leur nombre, un nombre aide à deviner qui
- *  (règle 4, R7). */
+/** Jamais leur nombre : un nombre aide à deviner qui (règle 4, R7). */
 export type AnciensMembres = 'aucun' | 'un' | 'plusieurs';
 
 /** Une ligne des titres passés : un titre ou un badge, ses titulaires présents, et s'il revenait aussi à un ou plusieurs

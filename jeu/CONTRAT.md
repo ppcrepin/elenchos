@@ -813,7 +813,7 @@ Le corps d'une erreur ne contient que son code : jamais de message, de valeur re
   - l'écran d'un proche (D-010, question 2) ;
   - le texte corrigé (règle 20).
 
-  L'allègement d'E3 signalé avec D-060 tombe : la révélation reprend là où on l'avait laissée. « Un ancien membre » (D-045, point 2) revient : dans les titres passés, sur l'écran d'un proche, et dans les mots de N14 et de « Quitter ».
+  L'allègement d'E3 signalé avec D-060 tombe : la révélation reprend là où on l'avait laissée. « Un ancien membre » (D-045, point 2) revient : dans les titres passés, et dans les mots de N14 et de « Quitter ». Sur l'écran d'un proche, aucune ligne ne le remplace (D-067, précisé par délégation le 23 décembre ; 2.10).
 - **D-062, point 2, et le plan de D-064** : l'application et TestFlight remplacent le lien et l'icône (D-057 point 1, D-005). Disparaissent donc la partie 4 de la version de test (code de passage), N3, N8, N9, N11, le geste et le compteur de l'icône, et la mesure du geste d'ajout (`produit.md` §8). Le critère de D-005 tombe avec l'icône (plan). La mesure « message reçu » est gardée.
 - **D-061 et D-063 restent, sauf ce que D-075 réécrit** : la carte (N5) a désormais le texte public (D-075, 2.3) ; « tout effacé à la fin du test » ne vaut que si `FIN_DU_TEST` est posé, et la version publique le laisse vide ; pas de mention d'avocat ; aucune route ni aucun réglage de ce contrat n'engage de dépense.
 
