@@ -1413,6 +1413,45 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
       }
     });
 
+    test('l’icône et un second onglet sur le même jeton, qui entendent tous les deux : la session meurt, l’icône relit l’état ; le second onglet suit tout de suite, l’onglet d’une autre session aussi (D-113), et rien ne boucle (seconde revue de code de D-109, constat D)', async () => {
+      const d = await deuxPages(undefined, { ancienneVivante: true, visibles: true });
+      try {
+        // Le second onglet s'ouvre sur le jeton rangé, celui de l'icône.
+        const second = await d.onglet.contexte.newPage();
+        const erreursSecond: string[] = [];
+        second.on('pageerror', (e) => erreursSecond.push(e.message));
+        await second.goto(`${d.onglet.adresse}/jouer/`, { waitUntil: 'load' });
+        await attendreEcran(second, 'en_attendant');
+        const pages = [d.onglet.page, d.icone, second];
+        d.valables.delete(NOUVEAU);
+        await relire(d.icone);
+        for (const p of pages) await attendreEcran(p, 'accueil');
+        await attendre(() => deconnexions(d.recus).length === 2);
+        assert.deepEqual([...deconnexions(d.recus)].sort(), [ANCIEN, NOUVEAU].sort(), 'le second onglet ferme la session morte, l’onglet la sienne');
+        assert.equal(d.valables.size, 0);
+        await attendre(async () => (await retraits(d.icone)) === 1);
+        assert.deepEqual([await retraits(d.onglet.page), await retraits(second)], [0, 0], 'seule l’icône retire l’abonnement');
+        assert.equal(await range(second), null);
+        // Chaque page revient au premier plan : elle reste à l'accueil, puis plus rien ne part.
+        const n0 = d.recus.length;
+        for (const p of pages) await auPremierPlan(p);
+        // Le calme : une seconde et demie sans demande nouvelle, en dix secondes au plus (une boucle n'y arrive jamais).
+        let calme = false;
+        for (let i = 0, n = -1; i < 10 && !calme; i++) {
+          calme = n === d.recus.length;
+          n = d.recus.length;
+          if (!calme) await d.icone.waitForTimeout(1500);
+        }
+        const apres = d.recus.slice(n0).map((x) => `${x.route} ${x.jeton?.[0] ?? '-'}`);
+        assert.ok(calme, `rien ne boucle : ${apres.join(', ')}`);
+        for (const p of pages) assert.equal(await p.locator('section.ecran').getAttribute('data-ecran'), 'accueil');
+        assert.equal(apres.filter((x) => x.startsWith('GET /api/etat')).length, 3, `une lecture de l’état par retour : ${apres.join(', ')}`);
+        assert.deepEqual([d.onglet.erreurs, d.erreursIcone, erreursSecond], [[], [], []]);
+      } finally {
+        await d.onglet.fermer();
+      }
+    });
+
     test('deux pages visibles ensemble : une page sans session ne bouge pas quand l’autre se déconnecte (elle est au milieu de « J’ai déjà un compte »), ni quand l’autre range un nouveau jeton', async () => {
       const d = await deuxPages(undefined, { ancienneVivante: true, visibles: true });
       try {
