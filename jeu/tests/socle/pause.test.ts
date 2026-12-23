@@ -56,7 +56,10 @@ describe('le jugement sur les sept derniers textes (eveil.ts, `jugerSurLesTextes
   });
 
   test('un soir sans texte ne compte pas comme un texte manqué ; une arrivée récente ne met personne en pause', () => {
-    // Sept textes sur huit jours (pas de texte le jour 4) : sept textes manqués.
+    // Sept textes sur huit jours (pas de texte le jour 4) : ce sont les sept derniers textes. Sa réponse au texte du jour 1
+    // compte encore (sur les sept derniers jours, elle ne compterait plus) ; sans elle, il est en pause.
+    assert.deepEqual(jugerSurLesTextes({ textes: jours(1, 2, 3, 5, 6, 7, 8), membres: trois(), aRepondu: (m, i) => m !== 'c' || i === 0 }),
+      { eveille: true, enPause: [] });
     assert.deepEqual(jugerSurLesTextes({ textes: jours(1, 2, 3, 5, 6, 7, 8), membres: trois(), aRepondu: repondent(['a', 'b']) }),
       { eveille: false, enPause: ['c'] });
     // Arrivé le jour 3 : il ne pouvait recevoir que les textes des jours 3 à 7 (règle 8) ; cinq textes, pas de pause.
