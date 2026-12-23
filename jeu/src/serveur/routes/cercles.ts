@@ -42,7 +42,9 @@
 // - les titres passés (5.5) : ceux des semaines closes, c'est-à-dire jusqu'au dernier dimanche dont le 18h est passé,
 //   semaine par semaine, chaque titre et badge avec ses titulaires présents et le nombre d'anciens membres (le moteur,
 //   `titresPasses` ; D-045 point 2, règle 4), sans total (R7). Le Pas de Côté d'un partant est déjà effacé (D-066).
-// La pause et le sommeil (2-13, étape 3) : « actif » vaut ici « membre ».
+// La pause et le sommeil (règle 5 ; lot 2, `membresActifs`, eveil.ts) : le bandeau « Il faut trois joueurs pour
+// deviner. », dans Le Cercle comme dans Aujourd'hui, compte les membres hors pause ; tout le reste compte les membres.
+// Un membre en pause garde sa place sur les barres et sous son visage, sans marque : rien n'est annoncé au cercle.
 //
 // Le numéro d'un cercle (`IdCercle`) est l'identifiant tiré au hasard à sa création (`cercle.id`), comme celui d'un
 // membre (`membre.id`, migration 0001). `contrat.ts` dit « jamais l'identifiant du cercle en base » : la base n'a pas
