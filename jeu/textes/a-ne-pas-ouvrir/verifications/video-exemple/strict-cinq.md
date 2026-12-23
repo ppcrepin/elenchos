@@ -77,7 +77,7 @@ Aucune. Le dossier caché a été lu sans que rien n'en soit cité, et aucun fic
 5. **La partie B repose sur le web, pas sur la base de l'Assemblée.** « Aucun trouvé » ne veut pas dire « aucun n'existe ». Je n'ai ouvert aucun des textes voisins : leurs objets viennent des résumés de la recherche. Une recherche par script dans l'archive des dossiers fermerait la question. Mots à chercher : photoluminescent, comestible, toiture et sport, grotte ornée, dirigeable, aérostat.
 6. **Jugement d'un seul lecteur**, du même métier que l'auteur de l'exemple du dirigeable. Le déjà-vu est une affaire de perception. Seul un essai avec trois à cinq personnes hors de l'équipe le mesurerait : la vidéo, puis un texte du lot quelques jours plus tard.
 7. **La partie C est une lecture rapide**, sans annotation à l'aveugle ni passe de l'adversaire. À faire sur le seul texte retenu.
-8. **Modèle** : cet agent tourne sur Claude Fable 5.2. D-071 nomme Claude Fable 5.1 pour les relectures. À l'orchestrateur de dire si l'écart compte.
+8. **Modèle** : l'agent dit tourner sur une version voisine du modèle de relecture de D-071, et laisse à l'orchestrateur le soin de dire si l'écart compte.
 9. **Lectures préalables** : j'ai lu mon fichier d'agent et D-070 (avec D-071), pas `docs/projet.md` ni le journal des décisions en entier, la mission étant fermée et le temps compté.
 
 Fichiers consultés (aucun modifié) :

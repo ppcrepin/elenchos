@@ -63,7 +63,7 @@ h1:focus, h2:focus { outline: none; }
 :root[data-palette="soir"] .corps { background: radial-gradient(circle at 50% 42%, rgba(233, 180, 90, 0.38), transparent 60%); }
 /* Le geste principal, en bas, toujours visible sans défiler ; au-dessus de la barre d'accueil s'il n'y a pas d'onglets. */
 .bas { flex: none; display: grid; gap: 8px; padding: 8px var(--gouttiere) max(8px, env(safe-area-inset-bottom)); }
-.bas + .tabbar, .ecran.avec-onglets .bas { padding-bottom: 8px; }
+.ecran.avec-onglets .bas { padding-bottom: 8px; }
 /* Un écran seul (accueil, réseau, mise à jour, appareil, secours) : le texte au premier tiers. */
 .corps.seul { justify-content: flex-start; padding-top: 12vh; }
 
@@ -81,7 +81,7 @@ h1:focus, h2:focus { outline: none; }
   display: grid; place-items: center; font: 400 1.4rem/1 var(--fb); background: none; border: 0; cursor: pointer; z-index: 2; }
 
 /* Les onglets (§6) : Aujourd'hui, Le Cercle, Moi */
-.tabbar { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); padding: 8px 0 env(safe-area-inset-bottom); background: var(--screen); }
+.tabbar { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); padding: 8px 0 max(8px, env(safe-area-inset-bottom)); background: var(--screen); }
 .tab { font: inherit; background: none; border: 0; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.78rem;
   color: var(--muted) !important; min-height: 44px; }
 .tab::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 3px double currentColor; }
