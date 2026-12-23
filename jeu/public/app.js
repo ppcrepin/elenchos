@@ -506,8 +506,9 @@ async function demarrerDansLeNavigateur(infos, web) {
   if (google !== null) preparerLeRetourDeGoogle(google);
   client.configurer({ serveur, fabrication: memoire.fabrication, jeton: await natif.lireJeton(), porte: 'web' });
   natif.surRetourPremierPlan(() => void auPremierPlan(web));
-  // Deux pages visibles ensemble : celle-ci suit tout de suite le stockage vidé par l'autre, si elle tient encore un jeton
-  // (C6 ; revue de code de D-109, constat 5). Une page sans jeton (l'accueil, une connexion en cours) ne bouge pas.
+  // Une page qui entend le stockage se vider (deux pages visibles ensemble, par exemple) suit tout de suite, si elle tient
+  // encore un jeton (C6 ; revue de code de D-109, constat 5). Une page sans jeton (l'accueil, une connexion en cours) ne
+  // bouge pas.
   web.surJetonRetire(() => { if (client.jetonActuel() !== null) void suivreLaDeconnexion(); });
   natif.surToucherMessage(() => void actualiser());
   natif.surAdresseRecue(adresseRecue);
