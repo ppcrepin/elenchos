@@ -1,0 +1,22 @@
+diff --git a/jeu/tests/navigateur/harnais.ts b/jeu/tests/navigateur/harnais.ts
+index b990bbe..b0441b7 100644
+--- a/jeu/tests/navigateur/harnais.ts
++++ b/jeu/tests/navigateur/harnais.ts
+@@ -222,7 +222,7 @@ async function versLeServeur(serveur: string, route: Route): Promise<void> {
+ }
+ 
+ /** Les options de la seule page embarquée : la porte web ne les lit pas. */
+-const HORS_PORTE_WEB = ['remplacer', 'ecran', 'echelle'] as const;
++const HORS_PORTE_WEB = ['remplacer'] as const; // copie de travail ux-defilement : ecran et echelle permis sur la porte web
+ 
+ /** Ouvre la page embarquée, comme l'application iPhone l'ouvrirait ; ou, avec `porte: 'web'`, la page de /jouer/. Une
+  *  option de la seule page embarquée avec `porte: 'web'` est refusée avant d'ouvrir quoi que ce soit : ignorée, elle
+@@ -479,6 +479,8 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
+   const appareil = { ...TAILLES[o.taille ?? 'pixel7'] } as Record<string, unknown>;
+   delete appareil.defaultBrowserType;
+   if (w.agent !== undefined) appareil.userAgent = w.agent;
++  if (o.ecran) { appareil.viewport = o.ecran; appareil.screen = o.ecran; }
++  if (o.echelle !== undefined) appareil.deviceScaleFactor = o.echelle;
+   const contexte = await (await navigateur('chromium-web')).newContext({
+     ...appareil, locale: 'fr-FR', timezoneId: 'Europe/Paris', colorScheme: o.theme === 'sombre' ? 'dark' : 'light',
+     reducedMotion: o.reduire ? 'reduce' : 'no-preference', serviceWorkers: 'allow', acceptDownloads: false,

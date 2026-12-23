@@ -990,6 +990,36 @@ Sources : avis d'UX (`docs/etape-6/rapports/porte-web-deconnexion-ux.md`) ; revu
 4. **Dit au porteur après coup** : « J'ai fait un choix pour le jeu de votre père, dans Chrome. S'il touche « Me déconnecter », le jeu s'arrête sur tout son téléphone. Cela vaut même s'il l'a ouvert deux fois sur ce téléphone, par l'icône et dans Chrome. Pour reprendre, il se reconnecte avec Google. Rien n'est effacé. » La ligne est vraie aujourd'hui dans le parcours normal ; dans le cas de deux connexions séparées, elle ne le sera qu'après la construction du point 3. Le point 2 ne change rien à l'écran : il n'est pas dit à part. C'est une lecture de l'équipe de D-102 point 1.
 5. **Ne touche pas** D-102 point 3 (rien n'est effacé pour de bon ; ni la promesse ni la vision ne bougent). Ne touche pas l'application iPhone (D-094 point 2, D-099 point 3), dont la phrase « Sur cet iPhone… » vise déjà tout l'appareil. Ne touche pas D-094 point 3 : après « Me déconnecter », le joueur rentre par « Retrouver ton compte », sans « Créer mon cercle ». Reste ouvert, non tranché ici : deux joueurs sur un même téléphone Android (avis d'UX, limite 5). S'il se présente, la question va au porteur.
 
+### D-110 — Changement de plan : le jeu entier avant la sortie sur l'App Store, et le plus vite possible · Décidé (23 décembre 2026, vers 21h)
+
+Le porteur, mot pour mot : « je veux que tout soit déjà là avant la sortie sur l'appstore, changement de plan, mais je veux quelque chose de complet aussitôt. » Message venu après sa première partie dans Chrome sur Android, et après ses remarques sur les écrans du même soir (défilement, écran d'attente, « 18h », raison écrite sous « Autre », badges).
+
+1. **La version qui sort sur l'App Store est le jeu entier.** **Remplace D-075 point 1** pour ce qui suivait « par mises à jour, dans les deux premières semaines » : l'écran d'un proche, la pause d'un cercle, le portrait (déjà avancé par D-104 point 1), les tempéraments, les badges rares, les titres passés et la connexion par e-mail arrivent avant la sortie, et non après. « Quitter un cercle », qui attendait la même étape, aussi. Le reste de D-075 point 1 tient : la publication se fait en son nom, et on va le plus vite possible.
+2. **« Le plus vite possible » reste le cap** (D-075). L'estimation de D-075 (« sur l'App Store vers le 26 à 30 décembre ») ne tient plus. L'équipe refait le plan, avec une date estimée, et le dit franchement si un point demande plus de temps.
+3. **Reviennent au porteur** (D-102 point 3) : le moment de l'envoi à Apple, et la question de garder ou non un premier passage de la relecture d'Apple avant la version complète ; l'achat du domaine pour la connexion par e-mail, prix d'abord (D-063, D-075 point 1 : environ 6 à 10 € par an) ; ce qui toucherait une règle du jeu ou la promesse (la raison écrite sous « Autre » est à l'étude).
+4. **Ne change pas** : les proches sur iPhone attendent la sortie (D-098) ; les proches sur Android jouent dans Chrome (D-094, D-108) ; les protections sans coût de D-056 ; D-101 (la coupure) ; D-109.
+5. **Numérotation** : la précision de D-109 point 1 annoncée par la revue de code prendra le numéro libre suivant (D-112 au moins, D-111 ayant été pris).
+
+### D-111 — Le compte de test du porteur reste dans son cercle · Décidé (23 décembre 2026, vers 22h)
+
+Source : `docs/etape-6/message-compte-test.md` (rapport de Game design `rapports/compte-test-cercle-game-design.md` ; relu par Cohérence, `rapports/compte-test-coherence.md`, compatible avec réserves, et par le Vérificateur, `rapports/compte-test-verificateur.md`, OK avec corrections ; corrections appliquées). QCM « Compte test » : le porteur choisit **« Le garder »**, contre la recommandation (« L'effacer ce soir »).
+
+1. **Le compte de test que le porteur a fait entrer dans son cercle, dans Chrome sur Android, y reste** quand son père entre. Le cercle compte trois membres : le porteur, ce compte, le père. Le père devine dès le lendemain ; il devine aussi les trois premières réponses du porteur ; le porteur ne devine pas celles du père (le tour du créateur n'existe qu'à deux, D-011).
+2. **Condition posée par le message, à remplir par l'équipe avant l'invitation** : vérifier que deux comptes dans Chrome sont acceptables avec la version en ligne (D-108 point 5, D-109 point 3, D-105 point 3).
+3. **Ce qui est conseillé au porteur** (Game design, option 3, forme la moins mauvaise) : ne jamais inviter depuis ce compte ; ne pas répondre ni deviner avec lui ; l'effacer le soir où un troisième vrai proche entre, après la révélation de 18h. Dit franchement : le père devinera d'abord les réponses d'un joueur qui n'existe pas ; si ce compte ne répond pas, la pause (règle 5) le retirera du compte des membres actifs après sept textes, et le cercle s'endormira sous trois membres actifs.
+4. **Ne change pas** : D-102 point 3 (l'invitation et l'effacement restent au porteur) ; D-109 ; D-110.
+5. **Numérotation** : la précision de D-109 point 1 annoncée par la revue de code prend le numéro libre suivant.
+
+### D-112 — Aucune page ne défile : chaque écran tient d'un bloc · Décidé (23 décembre 2026, vers 22h15)
+
+Le porteur, mot pour mot : « en terme d'UX, je veux qu'il n'ait pas à défiler vers le haut ou le bas les différentes pages. Tout doit apparaître d'un bloc visible. » Il l'avait déjà dit le même soir (« il faut parfois monter et descendre l'écran alors que j'aimerais que tout tienne dans l'écran »).
+
+1. **Chaque écran du jeu tient dans la hauteur visible, sans défiler**, sur l'iPhone comme dans Chrome sur Android, de la taille de l'iPhone SE (375 × 667) aux grands écrans, avec la taille de texte par défaut. Le bouton principal est toujours visible.
+2. **Pour y arriver**, dans cet ordre : resserrer la mise en page ; couper des mots (UX) ; répartir un contenu long sur plusieurs écrans qu'on tourne, plutôt que sur une page qui défile. Une liste longue (l'historique, les titres passés) se montre par pages.
+3. **Exceptions à nommer par l'équipe et à présenter au porteur**, une par une, avec la raison : par exemple les pages de droits (« Qui, durée, droits »), dont le texte est imposé, et le texte agrandi par le joueur dans les réglages de son téléphone (accessibilité). Dans ce dernier cas, le défilement reste possible en secours, pour que rien ne devienne inaccessible.
+4. **Touche** : D-014 (les maquettes), D-104 (les écrans de la mise à jour du 24) et le plan du jeu entier (`docs/etape-6/plan-jeu-entier-avant-sortie.md`, lots 5 et 6 : « l'historique peut défiler » ne tient plus). S'applique à la construction de D-110.
+5. **Numérotation** : la précision de D-109 point 1 prend le numéro libre suivant (D-113 au moins).
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.

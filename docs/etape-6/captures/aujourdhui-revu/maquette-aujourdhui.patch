@@ -1,0 +1,343 @@
+diff --git a/jeu/public/composants.js b/jeu/public/composants.js
+index b10b2e6..782baca 100644
+--- a/jeu/public/composants.js
++++ b/jeu/public/composants.js
+@@ -344,9 +344,9 @@ export const FRISE_LIGNE_OBJET = false;
+ /**
+  * Les mots de la frise (textes/deviner.js, `DEVINER.repere`), avec l'objet de Deviner sans rien à deviner et celui de
+  * 18h déjà choisis par l'écran (`objetRien`, `objetSoir`).
+- * @typedef {{ deviner: string, repondre: string, soir: string,
++ * @typedef {{ deviner: string, repondre: string, soir: string, heure: string,
+  *   objet: { deviner: string, repondre: string, fait: string },
+- *   lu: { debut: string, etape: string, rien: string, fait: string, enCours: string, aVenir: string } }} MotsFrise
++ *   lu: { debut: string, etape: string, soir: string, rien: string, fait: string, enCours: string, aVenir: string } }} MotsFrise
+  */
+ 
+ /**
+@@ -371,7 +371,8 @@ export function repere(r, mots, objets) {
+     t(mots.lu.debut),
+     r.deviner === 'rien' ? t(mots.lu.rien) : phrase(mots.deviner, etatLu(r.deviner)),
+     phrase(mots.repondre, etatLu(r.repondre)),
+-    phrase(mots.soir, mots.lu.aVenir),
++    // MAQUETTE : « Révélation à 18h. » (ou « Nouveau texte à 18h. ») ; le mot de la station est choisi par l'écran.
++    remplir(mots.lu.soir, { quoi: objets.objetSoir, heure: mots.heure }),
+   ].join(' ');
+   // Fait : le rond reste vide, la coche est dessinée par le style (style.css, `.station.fait .rond-etape::before`).
+   /** @param {string} etat @param {string} chiffre */
+@@ -388,7 +389,8 @@ export function repere(r, mots, objets) {
+     h('div', { classe: 'frise-dessin', role: 'img', 'aria-label': lu }, h('ol', { classe: 'frise-etapes', 'aria-hidden': 'true' },
+       station(r.deviner, rond(r.deviner, '1'), mots.deviner, objet(r.deviner, mots.objet.deviner)),
+       station(r.repondre, rond(r.repondre, '2'), mots.repondre, objet(r.repondre, mots.objet.repondre)),
+-      station(soirAllume ? 'soir prochaine' : 'soir', null, mots.soir, objets.objetSoir))),
++      // MAQUETTE : la troisième station porte l'heure dans son rond et ce qui arrive sous le rond (« Révélation »).
++      station(soirAllume ? 'soir prochaine' : 'soir', t(mots.heure), objets.objetSoir, objets.objetSoir))),
+     r.cercles.length > 0 ? h('div', { classe: 'steps' }, r.cercles.map((c, i) => h('span', { classe: c.etat },
+       t(`${i > 0 ? '· ' : ''}${c.nom}${c.etat === 'fait' ? ' ✓' : ''}`)))) : null);
+ }
+diff --git a/jeu/public/ecrans/aujourdhui.js b/jeu/public/ecrans/aujourdhui.js
+index 5c0feaf..5eb8cf3 100644
+--- a/jeu/public/ecrans/aujourdhui.js
++++ b/jeu/public/ecrans/aujourdhui.js
+@@ -121,10 +121,11 @@ export function friseDuJour(a) {
+   const rien = e.type === 'repondre'
+     ? (e.rienADeviner === 'aujourd_hui' ? O.rien.aujourd_hui : O.rien.pour_l_instant)
+     : (a.bandeau === 'cercle_incomplet' ? O.rien.pour_l_instant : O.rien.aujourd_hui);
+-  const soir = e.type === 'en_attendant'
+-    ? (e.compteARebours === 'revelation' ? O.revelation : O.nouveauTexte)
+-    : (e.type === 'deviner' || e.rienADeviner === null ? O.revelation : O.nouveauTexte);
+-  return repere(a.repere, D.repere, { objetRien: rien, objetSoir: soir });
++  // MAQUETTE UX/DA (23 décembre 2026, soir) : le mot de la troisième station, « Révélation » ou « Nouveau texte », suit
++  // la même règle que le compte à rebours. Sur Répondre sans Deviner, l'écran ne sait pas si le vote d'hier tombe ce
++  // soir : à régler par un champ du serveur (`Aujourdhui.ceSoir`, proposé), d'ici là « Révélation » seulement si sûr.
++  const revele = e.type === 'en_attendant' ? e.compteARebours === 'revelation' : (e.type === 'deviner' || e.rienADeviner === null);
++  return repere(a.repere, D.repere, { objetRien: rien, objetSoir: revele ? D.repere.soir : D.repere.soirSansRevelation });
+ }
+ 
+ // ---------------------------------------------------------------------------------------------------------------
+@@ -170,7 +171,11 @@ export function ongletAujourdhui(vue, g, onglets) {
+   // un refus après 18h, la réponse en retard).
+   const ligne = r.aujourdhui.revoirRevelation;
+   if (ligne !== null && ['deviner', 'repondre', 'en_attendant'].includes(e.dataset.ecran ?? '')) {
+-    e.querySelector('.corps')?.prepend(ligneRevelation(ligne, g));
++    // MAQUETTE UX/DA (23 décembre 2026, soir) : la ligne passe à droite de l'en-tête, sur la même rangée (une rangée de
++    // 44 px de moins sur chaque étape, de 18h au 18h suivant) ; à défaut d'en-tête, en haut comme avant.
++    const hd = e.querySelector('.corps > .hd');
++    const l = ligneRevelation(ligne, g);
++    if (hd !== null) hd.append(l); else e.querySelector('.corps')?.prepend(l);
+   }
+   return avecLaLigneDuDefi(vue, g, e);
+ }
+diff --git a/jeu/public/ecrans/repondre.js b/jeu/public/ecrans/repondre.js
+index 57f3cb7..88f68e3 100644
+--- a/jeu/public/ecrans/repondre.js
++++ b/jeu/public/ecrans/repondre.js
+@@ -23,8 +23,8 @@
+ // raison d'inviter sous « Il faut trois joueurs pour deviner. ».
+ 
+ import {
+-  avis, banner, boite, btn1, btn2, compteARebours, ecran, h, label, lien, lignes, nomPosition, p, positions, q, raisons,
+-  retour, small, t, visage, visages,
++  avis, boite, btn1, btn2, compteARebours, ecran, h, label, lien, lignes, nomPosition, p, positions, q, raisons,
++  retour, small, t,
+ } from '../composants.js';
+ import { TEXTES } from '../textes.js';
+ import { remplir } from '../typo.js';
+@@ -171,7 +171,8 @@ function dessinerPosition(vue, g, a, etape, onglets) {
+   const x = etape.texte;
+   // La bannière de 1.12 et celle de 5.12 (« Rien à deviner aujourd'hui. », revenue le 23 décembre 2026 : la frise n'a
+   // plus de mots pour le dire ; premier-jour-ux.md, partie 2).
+-  const bandeau = etape.rienADeviner !== null ? banner(t(R.rien[etape.rienADeviner])) : null;
++  // MAQUETTE UX/DA : la même phrase, sans la boîte à double filet : la frise dit déjà « rien » (rond en tirets).
++  const bandeau = etape.rienADeviner !== null ? h('p', { classe: 'small rien-a-deviner' }, t(R.rien[etape.rienADeviner])) : null;
+   return ecran({
+     nom: 'repondre',
+     onglets,
+@@ -336,17 +337,17 @@ function blocMessage(vue, g) {
+   const explication = g.web ? W.message.explication : R.message.explication;
+   const refuse = g.web ? W.message.refuse : R.message.refuse;
+   const impossible = g.web ? g.web.messageImpossible() : false;
++  // MAQUETTE UX/DA : le bloc entre dans la carte du soir (le rendez-vous et le moyen de ne pas le manquer, ensemble) ;
++  // sans boîte ni titre : le bouton dit « message de 18h », la ligne dessous dit « un seul ».
+   if (memoire.messageTouche) {
+     const dit = impossible ? W.message.impossible : m.abonne ? R.message.abonne : m.accord === 'refuse' ? refuse : explication;
+-    return boite([label(t(R.message.titre)), p(t(dit)), avis(m.avis)]);
++    return h('div', { classe: 'soiree-message' }, p(t(dit)), avis(m.avis));
+   }
+   if (impossible || m.accord !== 'a_demander' || m.abonne) return null;
+-  return boite([
+-    label(t(R.message.titre)),
+-    p(t(explication)),
++  return h('div', { classe: 'soiree-message' },
+     btn2(R.message.bouton, () => { memoire.messageTouche = true; g.recevoirMessage(); }, { inactif: vue.occupe }),
+-    avis(m.avis),
+-  ]);
++    small(t(explication)),
++    avis(m.avis));
+ }
+ 
+ /** « Déjà joué aujourd'hui : » et les visages ; avec plusieurs cercles, un groupe par cercle, sous son nom. Rien si
+@@ -354,19 +355,28 @@ function blocMessage(vue, g) {
+ function dejaJoue(a, etape) {
+   if (etape.dejaJoue.length === 0) return null;
+   const plusieurs = a.repere.cercles.length > 0;
+-  return [
+-    small(t(R.attente.dejaJoue)),
+-    ...etape.dejaJoue.map((groupe) => h('div', { role: 'group', 'aria-label': plusieurs ? groupe.cercle : null },
+-      plusieurs ? label(groupe.cercle) : null,
+-      visages(groupe.visages.map((v) => visage(v, { taille: 'S' }))))),
+-  ];
++  // MAQUETTE UX/DA : les ronds, petits, sur une rangée (cinq au plus) ; les noms passent dans une phrase (« Hugo et Inès
++  // ont déjà joué. » ; au-delà de quatre : « Hugo, Inès, Paul et 3 autres ont déjà joué. »). Avec plusieurs cercles, le
++  // nom du cercle en tête de la phrase. L'ordre reste celui du serveur (E10) ; jamais qui n'a pas joué.
++  /** @param {readonly string[]} n */
++  const liste = (n) => (n.length === 1 ? n.join('')
++    : n.length > 4 ? remplir(R.attente.etAutres, { premiers: n.slice(0, 3).join(', '), n: String(n.length - 3) })
++      : remplir(R.attente.et, { premiers: n.slice(0, -1).join(', '), dernier: n.slice(-1).join('') }));
++  return etape.dejaJoue.map((groupe) => {
++    const noms = groupe.visages.map((v) => v.pseudo);
++    const phrase = remplir(noms.length === 1 ? R.attente.dejaJoueUn : R.attente.dejaJouePlusieurs, { noms: liste(noms) });
++    return h('div', { classe: 'deja' },
++      h('span', { classe: 'pile', 'aria-hidden': 'true' }, groupe.visages.slice(0, 5).map((v) => h('span', { classe: 'dot' }, v.rond))),
++      h('p', { classe: 'p' }, plusieurs ? `${groupe.cercle} · ${phrase}` : phrase));
++  });
+ }
+ 
+ /** @param {Vue} vue @param {Gestes} g @param {Aujourdhui} a @param {EtapeEnAttendant} etape @param {HTMLElement} onglets */
+ export function dessinerEnAttendant(vue, g, a, etape, onglets) {
+   const recu = derniereReponse() ?? vue.horloge;
+   const incomplet = a.bandeau === 'cercle_incomplet';
+-  const gabarit = etape.compteARebours === 'revelation' ? R.attente.revelationDans : R.attente.nouveauTexteDans;
++  const revele = etape.compteARebours === 'revelation';
++  const gabarit = revele ? R.attente.revelationA : R.attente.nouveauTexteA;
+   const aZero = () => {
+     // Une fois par bascule : une horloge déjà passée (une réponse ancienne, le serveur muet) ne relit pas en boucle.
+     const bascule = recu?.horloge.bascule ?? null;
+@@ -374,28 +384,38 @@ export function dessinerEnAttendant(vue, g, a, etape, onglets) {
+     memoire.zeroPour = bascule;
+     void g.actualiser();
+   };
++  // MAQUETTE UX/DA (23 décembre 2026, soir) : quatre blocs au lieu de sept.
++  // 1. la frise, qui dit « fait, fait » et allume le rond de 18h ;
++  // 2. la carte du soir (palette du soir, halo de miel) : le compte à rebours, ce que 18h apporte, le message de 18h ;
++  // 3. la phrase du jour, sans boîte ni étiquette, et « Voir mon portrait › » ;
++  // 4. qui a déjà joué, en une phrase.
++  // Partent : « C'est fait pour aujourd'hui. » (la frise le dit), « Ta phrase du jour », « Déjà joué aujourd'hui : »,
++  // le titre « Le message de 18h » et sa boîte, la boîte « Il faut trois joueurs… » (sa phrase passe au-dessus du bouton).
++  const accroche = !revele || etape.phraseDuJour === null ? null
++    : a.repere.deviner === 'fait' ? R.attente.accroche.cartes : R.attente.accroche.vote;
+   return ecran({
+     nom: 'en_attendant',
+     onglets,
+     corps: [
+       entete(a),
+-      // Sans texte ce jour-là (avant le premier jour du calendrier), ni frise, ni titre, ni phrase : rien n'est « fait ».
++      // Sans texte ce jour-là (avant le premier jour du calendrier), ni frise, ni phrase : rien n'est « fait ».
+       etape.phraseDuJour !== null ? friseDuJour(a) : null,
+       bandeauArrivee(a, g),
+-      etape.phraseDuJour !== null ? h('h2', { classe: 'ttl' }, t(R.attente.cestFait)) : null,
++      h('section', { classe: `soiree${accroche === null ? ' sans-accroche' : ''}` },
++        accroche !== null ? h('h2', { classe: 'accroche' }, t(accroche)) : null,
++        recu !== null ? compteARebours(gabarit, recu.horloge, recu.recuA, aZero) : null,
++        blocMessage(vue, g)),
+       // « Voir mon portrait › » mène à Moi, où le portrait se montre (premier-jour-ux.md, partie 2).
+       etape.phraseDuJour !== null
+-        ? boite([label(t(R.attente.phraseDuJour)), p(etape.phraseDuJour), lien(R.attente.voirPortrait, () => g.choisirOnglet('moi'))])
++        ? h('div', { classe: 'phrase-du-jour' }, h('p', { classe: 'p' }, etape.phraseDuJour), lien(R.attente.voirPortrait, () => g.choisirOnglet('moi')))
+         : null,
+-      recu !== null ? compteARebours(gabarit, recu.horloge, recu.recuA, aZero) : null,
+-      // 1.13 : la seule action possible, avec ce qu'elle apporte tout de suite, sous le compte à rebours (l'ordre de
+-      // premier-jour-ux.md, partie 2 : sur un iPhone SE, elle se lit sans défiler). La raison est vraie : tout invité
+-      // devine d'abord les trois réponses d'entrée de qui l'invite (règle 15 ; routes/entree.ts, le défi).
+-      incomplet ? banner([p(t(M.cercle.incomplet)), p(t(R.attente.inviterRaison))]) : null,
+       dejaJoue(a, etape),
+-      blocMessage(vue, g),
+     ],
+-    // 1.13 : tant qu'aucun cercle n'a trois membres, « Inviter un proche » ; 2.5 n'a pas de bouton principal.
+-    bas: incomplet ? btn1(R.attente.inviter, () => ouvrirInviter(g, null, 'aujourdhui'), { inactif: vue.occupe }) : null,
++    // 1.13 : tant qu'aucun cercle n'a trois membres, « Inviter un proche », avec sa raison juste au-dessus (plus de boîte) ;
++    // 2.5 n'a pas de bouton principal.
++    bas: incomplet ? [
++      h('p', { classe: 'small raison-inviter' }, `${t(M.cercle.incomplet)} ${t(R.attente.inviterRaison)}`),
++      btn1(R.attente.inviter, () => ouvrirInviter(g, null, 'aujourdhui'), { inactif: vue.occupe }),
++    ] : null,
+   });
+ }
+diff --git a/jeu/public/style.css b/jeu/public/style.css
+index e155516..cdcd291 100644
+--- a/jeu/public/style.css
++++ b/jeu/public/style.css
+@@ -154,8 +154,10 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
+    à poser. Les états se lisent à la forme, au trait, à la graisse, jamais à la seule couleur. Ses variables
+    (--frise-…, --soir-…) sont dans le bloc « Ta journée », en fin de fichier. */
+ .frise { display: grid; gap: 6px; padding: 2px 0; }
++/* MAQUETTE UX/DA (23 décembre 2026, soir) : trois colonnes égales ; les ronds tombent à 1/6, 1/2 et 5/6 de la largeur,
++   à égale distance (avant : 137 px puis 103 px sur un iPhone SE). */
+ .frise-etapes { list-style: none; margin: 0; padding: 0; display: grid; align-items: start;
+-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(68px, auto); }
++  grid-template-columns: repeat(3, minmax(0, 1fr)); }
+ .station { position: relative; display: grid; justify-items: center; row-gap: 1px; min-width: 0; padding: 0 2px; text-align: center; }
+ .station .rond-etape { position: relative; z-index: 1; box-sizing: border-box; width: 32px; height: 32px; margin-bottom: 4px;
+   border-radius: 50%; display: grid; place-items: center; border: 4px double var(--muted); background: var(--screen);
+@@ -183,11 +185,14 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
+ .station.rien .rond-etape { border: 2px dashed var(--muted); font: 400 1rem/1 var(--fb); }
+ .station.rien .verbe { color: var(--muted); }
+ .station.rien .objet { font-style: italic; }
+-/* 18h : un rond du soir et sa perle de miel ; « 18h » en Alegreya, la police des titres : c'est le rendez-vous */
+-.station.soir .rond-etape { background: var(--soir-fond); border-color: var(--soir-trait); }
+-.station.soir .rond-etape::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--soir-trait); }
+-.station.soir .verbe { font: 700 1rem/1.15 var(--ft); }
+-.station.soir.prochaine .rond-etape { box-shadow: 0 0 0 3px var(--honey), 0 0 14px 3px var(--honey); }
++/* MAQUETTE UX/DA : la troisième station. « 18h » dans le rond, en Alegreya droite (l'heure du rendez-vous à la place
++   d'un numéro d'étape) ; « Révélation » dessous, dans la police des deux verbes. Le rond reste creux, comme une étape
++   à venir, tant que Deviner ou Répondre attend : un seul rond allumé à la fois, celui de maintenant. Il s'allume en
++   rond du soir (fond de brou, trait et chiffres de miel, halo) quand la révélation est la prochaine chose du jour. */
++.station.soir .rond-etape { font: normal 700 0.74rem/1 var(--ft); letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
++.station.soir.prochaine .rond-etape { background: var(--soir-fond); border-color: var(--soir-trait); color: var(--soir-trait);
++  box-shadow: 0 0 0 3px var(--honey), 0 0 14px 3px var(--honey); }
++.station.soir.prochaine .verbe { font-weight: 700; }
+ .station.soir.prochaine .objet { color: var(--ink); }
+ /* avec plusieurs cercles, la ligne « Famille ✓ · Amis », sous la frise (classe d'avant, gardée) */
+ .steps { display: flex; gap: 14px; font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
+@@ -364,3 +369,38 @@ button.listrow { cursor: pointer; min-height: 44px; }
+ .barre-portrait .perle { position: absolute; top: 8px; left: calc(6px + (100% - 12px) * var(--part)); width: 12px; height: 12px; border-radius: 50%;
+   transform: translate(-50%, -50%); background: var(--caramel); box-shadow: 0 0 0 2px var(--screen), 0 0 10px 2px var(--honey); }
+ .curseurs { display: grid; gap: 12px; margin-top: 4px; }
++
++/* MAQUETTE UX/DA (23 décembre 2026, soir) : l'écran d'attente (2.5, 1.13) en quatre blocs. */
++/* « Revoir la révélation › » à droite de l'en-tête, sur sa rangée */
++.hd > .rouvrir { width: auto; flex: none; border: 0; font-size: 0.85rem; color: var(--ink); text-decoration: underline;
++  text-underline-offset: 3px; white-space: nowrap; }
++/* la carte du soir : une fenêtre ouverte sur 18h, dans la palette de la révélation (brou, encre claire, miel) et sa
++   lueur de lampe ; centrée, comme les écrans du soir. Ses couleurs sont celles de :root[data-palette="soir"]. */
++.soiree { --ink: #F2ECE3; --muted: #B8ACA2; --line: rgba(242, 236, 227, 0.18); --fill: #29211B; --caramel: #E9B45A;
++  --btn-bg: #E9B45A; --btn-fg: #1C1612; --soir: #1C1612;
++  color: var(--ink); border-radius: 16px; padding: 16px 16px 14px; display: grid; gap: 6px; justify-items: center; text-align: center;
++  background: radial-gradient(ellipse 80% 90% at 50% 0%, rgba(233, 180, 90, 0.30), transparent 70%), var(--soir);
++  box-shadow: 0 1px 2px var(--shadow), 0 8px 20px var(--shadow); }
++@media (prefers-color-scheme: dark) { .soiree { --soir: #29211B; outline: 1px solid rgba(233, 180, 90, 0.35); outline-offset: -1px; } }
++.soiree .accroche { font: 700 1.6rem/1.15 var(--ft); margin: 0; text-wrap: balance; }
++.soiree .rebours { font: 400 1rem/1.3 var(--fb); color: #E9B45A; font-variant-numeric: tabular-nums; }
++.soiree.sans-accroche .rebours { font: 700 1.45rem/1.2 var(--ft); color: var(--ink); text-wrap: balance; }
++.soiree .soiree-message { width: 100%; display: grid; gap: 4px; margin-top: 6px; }
++.soiree .soiree-message .btn2 { border-color: #E9B45A; color: #F2ECE3; }
++.soiree .soiree-message .small, .soiree .soiree-message .p { color: var(--muted); font-size: 0.85rem; margin: 0; }
++/* la ligne d'avis reste dans la page (VoiceOver la lit quand elle change), sans hauteur tant qu'elle est vide */
++.soiree .avis-ligne:empty { min-height: 0; }
++/* la phrase du jour, sans cadre ni étiquette : elle commence par « Aujourd'hui, tu as… » */
++.phrase-du-jour { display: grid; gap: 0; }
++.phrase-du-jour > .p { font: italic 500 1.05rem/1.4 var(--ft); margin: 0; text-wrap: pretty; }
++.phrase-du-jour > .link { margin-top: -4px; font-size: 0.9rem; }
++/* qui a déjà joué : les ronds se chevauchent, la phrase dit les noms */
++.deja { display: flex; align-items: center; gap: 10px; }
++.deja .pile { display: flex; flex: none; }
++.deja .pile { gap: 4px; }
++.deja .pile .dot { width: 28px; height: 28px; font-size: 0.8rem; border-width: 3px; }
++.deja > .p { margin: 0; font-size: 0.9rem; color: var(--muted); }
++/* 1.13 : la raison d'inviter, au-dessus du bouton, sans cadre */
++.bas .raison-inviter { margin: 0; text-wrap: pretty; }
++/* 1.12, 5.12 : « Rien à deviner… » sur une ligne, sans cadre : la frise le dit aussi (rond en tirets) */
++.rien-a-deviner { margin: 0; text-wrap: pretty; }
+diff --git a/jeu/public/textes/deviner.js b/jeu/public/textes/deviner.js
+index 86e0c5c..3e649f3 100644
+--- a/jeu/public/textes/deviner.js
++++ b/jeu/public/textes/deviner.js
+@@ -17,7 +17,11 @@ export const DEVINER = Object.freeze({
+   repere: Object.freeze({
+     deviner: 'Deviner',
+     repondre: 'Répondre',
+-    soir: '18h',
++    /** MAQUETTE UX/DA (23 décembre 2026, soir) : la troisième station dit ce qui arrive, l'heure est dans le rond.
++     *  « Nouveau texte » les soirs où rien ne se révèle (la même règle que le compte à rebours, E1). */
++    soir: 'Révélation',
++    soirSansRevelation: 'Nouveau texte',
++    heure: '18h',
+     /** La ligne d'objet sous chaque verbe : la variante, montrée seulement si `FRISE_LIGNE_OBJET` vaut `true`
+      *  (composants.js). Les mots de l'option A pour les deux étapes ; pour 18h, ceux de la Direction artistique, qui
+      *  suivent le compte à rebours (« Révélation dans… », « Nouveau texte dans… »). */
+@@ -35,6 +39,8 @@ export const DEVINER = Object.freeze({
+     lu: Object.freeze({
+       debut: 'Ta journée.',
+       etape: '{verbe} : {etat}.',
++      /** MAQUETTE : « Révélation à 18h. » ou « Nouveau texte à 18h. » (la troisième station, toujours à venir). */
++      soir: '{quoi} à {heure}.',
+       rien: 'Rien à deviner.',
+       fait: 'fait',
+       enCours: 'en cours',
+diff --git a/jeu/public/textes/repondre.js b/jeu/public/textes/repondre.js
+index 51e43d6..a6affd2 100644
+--- a/jeu/public/textes/repondre.js
++++ b/jeu/public/textes/repondre.js
+@@ -36,6 +36,22 @@ export const REPONDRE = Object.freeze({
+     /** 1.13, sous « Il faut trois joueurs pour deviner. » : ce qu'apporte l'invitation tout de suite. Vrai par la règle
+      *  15 : tout invité devine d'abord les trois réponses d'entrée de qui l'invite (premier-jour-ux.md, partie 2). */
+     inviterRaison: 'Invite un proche : il essaiera de deviner tes 3 premières réponses.',
++    /** MAQUETTE UX/DA (23 décembre 2026, soir) : la question en tête de la carte du soir, ce que 18h apporte, sans
++     *  rien dévoiler. Les mots du message de 18h (`MESSAGES_18H`, formes 1 et 2) et de la révélation (« Et l'Assemblée ? »).
++     *  `cartes` si Deviner est fait ; `vote` si rien n'était à deviner. Rien les soirs « Nouveau texte ». À remplacer par
++     *  la forme exacte que le serveur connaît déjà (attente.ts : cartes, vote, titres). */
++    accroche: Object.freeze({
++      cartes: 'Qui avait dit quoi ?',
++      vote: 'Qu’a voté l’Assemblée ?',
++    }),
++    /** MAQUETTE : le compte à rebours dit l'heure du rendez-vous et ce qu'il reste. */
++    revelationA: 'Révélation à 18h, dans {h} h {mm}',
++    nouveauTexteA: 'Nouveau texte à 18h, dans {h} h {mm}',
++    /** MAQUETTE : « Déjà joué aujourd'hui : » et les noms sous les ronds deviennent une phrase, à côté des ronds. */
++    dejaJoueUn: '{noms} a déjà joué.',
++    dejaJouePlusieurs: '{noms} ont déjà joué.',
++    et: '{premiers} et {dernier}',
++    etAutres: '{premiers} et {n} autres',
+   }),
+ 
+   /** Le refus après 18h10 (ou dès 18h si Répondre ne s'était pas affiché ; CONTRAT.md, partie 11). */
+@@ -50,7 +66,9 @@ export const REPONDRE = Object.freeze({
+   /** N10, le bloc du message de 18h : au compte à rebours, après la révélation du défi (D-005, condition 1). */
+   message: Object.freeze({
+     titre: 'Le message de 18h',
+-    explication: 'Chaque soir à 18h, un message : la révélation t’attend. Pas de relance. Ton iPhone va te demander ton accord.',
++    // MAQUETTE : de 19 mots à 7, sous le bouton, qui dit déjà « message de 18h » ; la fenêtre d'iOS suit le toucher.
++    // (« Un seul message par jour » serait faux : l'annonce d'arrivée d'un invité est aussi un message.)
++    explication: 'Un message chaque soir. Pas de relance.',
+     // La formule de l'étape 1 (l'exception de D-068, sur l'écran provisoire) est retirée avec cette exception (2-9).
+     bouton: 'Recevoir le message de 18h',
+     abonne: 'C’est fait. À 18h.',
