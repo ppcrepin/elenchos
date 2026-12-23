@@ -34,6 +34,14 @@
 //      la personne, sortent identiques du calcul de chacun de ses cercles : il ne lit, pour eux, que des réponses que
 //      chacun de ces cercles voit de la même façon (lecture E). Le premier cercle figé les écrit, les suivants les
 //      retrouvent tels quels.
+//   5. Avant toute lecture, elle prend le verrou du cercle, le même que celui d'une entrée (déclencheur
+//      `membre_avant_entree`) et de « Quitter » : `pg_advisory_xact_lock(hashtextextended('cercle:' || id, 0))`, l'id
+//      sous sa forme canonique. Un départ ou une entrée dans ce cercle attend la fin du figeage, ou le figeage attend la
+//      leur, puis relit les membres. Un départ en même temps ne fait donc ni échouer le figeage, ni rester une ligne du
+//      partant. Elle ne prend aucun verrou de joueur : l'ordre « le cercle, puis le joueur » tient pour qui en prend un
+//      après elle. Un appelant qui, dans la même transaction, écrit avant elle une ligne qui pointe vers un membre de ce
+//      cercle (un titre) doit prendre ce verrou avant cette écriture : sinon un départ, qui tient le verrou et attend
+//      cette ligne, et ce figeage, qui attend le verrou, s'interbloquent.
 //
 //   temperamentsDuCercle(c: pg.ClientBase, cercle: string): Promise<ReadonlyMap<string, readonly Temperament[]>>
 //
@@ -111,6 +119,9 @@ export async function figerLesTemperaments(c: pg.ClientBase, cercle: string, dim
   const fenetre = fenetreTemperaments(D);
   const premier = dateDeJour(fenetre.premier);
   const dernier = dateDeJour(fenetre.dernier);
+
+  // Garantie 5 : le verrou du cercle, avant toute lecture.
+  await c.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [cercle]);
 
   // Garantie 1 : l'heure, puis le joueur déclaré.
   const moment = (await c.query<{ revele: boolean; depasse: boolean }>(
