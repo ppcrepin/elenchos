@@ -10,7 +10,9 @@
 //   quand la personne désignée est partie ; ni une manche pas encore révélée, ni celle d'un autre devineur ; son propre
 //   visage répond `introuvable` (il ouvre Moi, E3) ;
 // - la ligne rouge (CONTRAT.md, 1.2 et 1.4) : les réponses inversées (ce que les proches reçoivent avant 18h ne bouge pas
-//   d'un octet, quels que soient les avis de Marie aux textes pas encore révélés), puis 18h, où tout bouge ; le traceur
+//   d'un octet, quels que soient les avis de Marie aux textes pas encore révélés), puis 18h, où tout bouge ; de même
+//   après 18h et le lendemain, un dimanche, et quand celui qui regarde a, ce jour, une manche avec la carte de Marie
+//   (les cas A, B et C de la revue du lot 4, repris ici) ; le traceur
 //   (rien d'un autre cercle, aucun identifiant de joueur) ; les refus ; un invité lié, pas encore entré, ne reçoit rien du
 //   cercle vu, alors que la base lui laisse lire la place de celle qui l'invite (revue du lot 1, constat 5) ; les
 //   lectures ne changent rien ; listes fermées.
@@ -19,9 +21,10 @@
 // Le décor, jour de jeu du jeudi 19 novembre 2026 :
 // - « Famille » : Marie, Paul, Hugo, Inès ; Yann et Xavier y étaient, et sont partis après 18h. « Amis » : Léa, Hugo, Zoé
 //   (le traceur : Marie n'y est pas). Nina a ouvert hier le lien d'invitation de Marie, sans être encore entrée ;
-// - vingt textes de la tension L, T07 à T26, un par jour du 31 octobre au 19 novembre ; toutes leurs raisons sont hors
-//   tension, pour que chaque réponse non neutre pèse 1/2 (règle 17). Pendant le jour du 19, le cercle voit les textes
-//   jusqu'au 17 (T24) ; T25 (le 18) est fermé, deviné ce jour, révélé à 18h ; T26 (le 19) est ouvert ;
+// - vingt-trois textes de la tension L, T07 à T29, un par jour du 31 octobre au dimanche 22 novembre ; toutes leurs
+//   raisons sont hors tension, pour que chaque réponse non neutre pèse 1/2 (règle 17). Pendant le jour du 19, le cercle
+//   voit les textes jusqu'au 17 (T24) ; T25 (le 18) est fermé, deviné ce jour, révélé à 18h ; T26 (le 19) est ouvert.
+//   T27 à T29 (du 20 au dimanche 22) ne servent qu'aux cas A et B ;
 // - Paul : « Tout à fait d'accord » de T07 à T25 (sens 0 : vers le pôle 0) ; Inès : « Pas du tout d'accord » de T07 à
 //   T24 (vers le pôle 1) ; Marie : comme Paul de T07 à T21, puis T25 et T26 ; Hugo : T22 comme Paul, T23 « Plutôt pas ».
 
@@ -52,14 +55,15 @@ const CLES_CURSEUR = ['centre', 'largeur', 'net', 'tension'];
 const CLES_SURPRISE = ['reponse', 'texte', 'tuPensais'];
 const CLES_LIGNE = ['anciensMembres', 'distinction', 'titulaires'];
 
-/** T07 à T26 : un texte de la tension L par jour, du samedi 31 octobre au jeudi 19 novembre. */
+/** T07 à T29 : un texte de la tension L par jour, du samedi 31 octobre au dimanche 22 novembre. */
 const T = (n: number) => `T${String(n).padStart(2, '0')}`;
-const SERIE = Array.from({ length: 20 }, (_, k) => ({ id: T(k + 7), jour: ajouterJours('2026-10-31', k) }));
+const SERIE = Array.from({ length: 23 }, (_, k) => ({ id: T(k + 7), jour: ajouterJours('2026-10-31', k) }));
 
 type Nom = 'Marie' | 'Paul' | 'Hugo' | 'Ines' | 'Yann' | 'Xavier' | 'Lea' | 'Zoe' | 'Nina';
 type R = { position: 1 | 2 | 3 | 4 | 5; raison: 0 | 1 | 2 | 3 | 4 };
 const TF: R = { position: 5, raison: 0 };
 const TD: R = { position: 1, raison: 0 };
+const NEUTRE: R = { position: 3, raison: 0 };
 
 for (const mode of ['roles', 'repli'] as ModeRoles[]) {
   describe(`le cercle vu (lot 4), mode « ${mode} »`, () => {
@@ -155,7 +159,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     before(async () => {
       base = await baseDeTest(mode);
       await contenuPublic(base);
-      const lot = lotInvente({ jours: 23, reserves: 0 });
+      const lot = lotInvente({ jours: 26, reserves: 0 });
       for (const { id, jour } of SERIE) {
         const t = lot.textes.find((x) => x.id === id);
         if (!t) throw new Error(`lot inventé : ${id} manque`);
@@ -276,38 +280,42 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(p.membres.map((m: { moi: boolean }) => m.moi), [false, true, false, false]);
     });
 
-    test('rien avant 18h : les avis de Marie aux textes pas encore révélés ne changent pas d’un octet ce que ses proches reçoivent ; à 18h, si', async () => {
-      const lectures = async () => {
-        const sortie: string[] = [];
-        for (const nom of ['Paul', 'Hugo', 'Ines'] as const) {
-          for (const [chemin, corps] of [['/api/cercle/voir', { cercle: FAMILLE }], ['/api/cercle/titres', { cercle: FAMILLE }],
-            ['/api/proche', { cercle: FAMILLE, membre: F.Marie }]] as const) {
-            const r = await demande(nom, chemin, corps);
-            assert.equal(r.statut, 200, `${nom} ${chemin}`);
-            sortie.push(`${nom} ${chemin} ${r.texte}`);
-          }
+    /** Tout ce que reçoivent de « Famille » ceux qui regardent Marie : Le Cercle, les titres passés, l'écran de Marie. */
+    const lectures = async (noms: readonly Nom[] = ['Paul', 'Hugo', 'Ines']) => {
+      const sortie: string[] = [];
+      for (const nom of noms) {
+        for (const [chemin, corps] of [['/api/cercle/voir', { cercle: FAMILLE }], ['/api/cercle/titres', { cercle: FAMILLE }],
+          ['/api/proche', { cercle: FAMILLE, membre: F.Marie }]] as const) {
+          const r = await demande(nom, chemin, corps);
+          assert.equal(r.statut, 200, `${nom} ${chemin} ${r.texte}`);
+          sortie.push(`${nom} ${chemin} ${r.texte}`);
         }
-        return sortie;
-      };
+      }
+      return sortie;
+    };
+    /** Chaque variante des avis de Marie posée, ce que reçoivent ses proches à cet instant : tout identique. */
+    const rienNeBouge = async (quand: Date, variantes: readonly (readonly [string, R | null][])[], noms?: readonly Nom[]) => a(quand, async () => {
+      const vues: string[][] = [];
+      for (const variante of variantes) {
+        for (const [texte, r] of variante) await changer('Marie', texte, r);
+        vues.push(await lectures(noms));
+      }
+      for (const v of vues.slice(1)) assert.deepEqual(v, vues[0], quand.toISOString());
+    });
+    const barreL = (quand: Date) => a(quand, async () => (await cercleDe('Paul')).barres.find((b: { tension: string }) => b.tension === 'L'));
+
+    test('rien avant 18h : les avis de Marie aux textes pas encore révélés ne changent pas d’un octet ce que ses proches reçoivent ; à 18h, si', async () => {
       // T25 (fermé, deviné aujourd'hui) et T26 (ouvert) : ses avis, inversés, neutres, ou aucun.
-      const variantes: [R | null, R | null][] = [[TF, TF], [TD, TD], [{ position: 3, raison: 0 }, { position: 3, raison: 4 }], [null, null], [TD, null]];
+      const variantes: [R | null, R | null][] = [[TF, TF], [TD, TD], [NEUTRE, { position: 3, raison: 4 }], [null, null], [TD, null]];
       try {
         for (const quand of [JEUDI_10H, A_PARIS('2026-11-19', 17, 59, 59)]) {
-          await a(quand, async () => {
-            const vues: string[][] = [];
-            for (const [x, y] of variantes) {
-              await changer('Marie', T(25), x);
-              await changer('Marie', T(26), y);
-              vues.push(await lectures());
-            }
-            for (const v of vues.slice(1)) assert.deepEqual(v, vues[0], quand.toISOString());
-          });
+          await rienNeBouge(quand, variantes.map(([x, y]) => [[T(25), x], [T(26), y]]));
         }
         // À 18h, T25 se révèle : le curseur de Marie bouge pour le cercle, ce que ces lectures montreraient. Avec son
         // « Tout à fait d'accord », W = 8, centre 2/12 ; avec « Pas du tout d'accord », W = 8, centre (2 + 1/2)/12.
         const apres = async (r: R) => {
           await changer('Marie', T(25), r);
-          return a(A_PARIS('2026-11-19', 18), async () => (await cercleDe('Paul')).barres.find((b: { tension: string }) => b.tension === 'L'));
+          return barreL(A_PARIS('2026-11-19', 18));
         };
         assert.deepEqual(await apres(TF), {
           tension: 'L', nets: [{ membre: F.Marie, centre: 167 }, { membre: F.Paul, centre: 148 }, { membre: F.Ines, centre: 846 }], flous: [F.Hugo],
@@ -316,6 +324,82 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       } finally {
         await changer('Marie', T(25), TF);
         await changer('Marie', T(26), TF);
+      }
+    });
+
+    test('après 18h et le lendemain (cas A de la revue) : le texte tout juste fermé, réponse en retard comprise, ne bouge rien avant le 18h suivant', async () => {
+      // T26 (le 19) ferme à 18h le 19 : une réponse posée à 18:04 est en retard sur lui, révélée le 20 à 18h. T27 (le 20)
+      // s'ouvre à 18h le 19.
+      const variantes: [R | null, R | null][] = [[TF, TF], [TD, TD], [NEUTRE, { position: 3, raison: 4 }], [null, null], [TD, null], [null, TD]];
+      try {
+        for (const quand of [A_PARIS('2026-11-19', 18), A_PARIS('2026-11-19', 18, 4), A_PARIS('2026-11-19', 18, 10, 1),
+          A_PARIS('2026-11-20', 10), A_PARIS('2026-11-20', 17, 59, 59)]) {
+          await rienNeBouge(quand, variantes.map(([x, y]) => [[T(26), x], [T(27), y]]));
+        }
+        await changer('Marie', T(26), TF);
+        const tf = await barreL(A_PARIS('2026-11-20', 18));
+        await changer('Marie', T(26), TD);
+        assert.notDeepEqual(tf, await barreL(A_PARIS('2026-11-20', 18)), 'à 18h le 20, T26 se révèle');
+      } finally {
+        await changer('Marie', T(26), TF);
+        await changer('Marie', T(27), null);
+      }
+    });
+
+    test('un dimanche (cas B de la revue) : le texte du samedi attend le dimanche 18h ; celui du dimanche, le lundi', async () => {
+      // T28 (le samedi 21) ferme le samedi à 18h et se révèle le dimanche à 18h, quand tombent aussi les titres et les
+      // tempéraments ; T29 (le dimanche 22) ferme alors, et ne se révèle que le lundi à 18h.
+      const variantes: [R | null, R | null][] = [[TF, TF], [TD, TD], [NEUTRE, NEUTRE], [null, null], [TD, null], [null, TF]];
+      try {
+        await changer('Marie', T(27), TF);
+        for (const quand of [A_PARIS('2026-11-21', 18), A_PARIS('2026-11-22', 10), A_PARIS('2026-11-22', 17, 59, 59)]) {
+          await rienNeBouge(quand, variantes.map(([x, y]) => [[T(28), x], [T(29), y]]));
+        }
+        await changer('Marie', T(28), TF);
+        for (const quand of [A_PARIS('2026-11-22', 18), A_PARIS('2026-11-22', 18, 9), A_PARIS('2026-11-23', 17, 59, 59)]) {
+          await rienNeBouge(quand, [TF, TD, NEUTRE, null].map((y) => [[T(29), y]]));
+        }
+        const tf = await barreL(A_PARIS('2026-11-22', 18));
+        await changer('Marie', T(28), TD);
+        assert.notDeepEqual(tf, await barreL(A_PARIS('2026-11-22', 18)), 'le dimanche à 18h, T28 se révèle');
+      } finally {
+        for (const n of [27, 28, 29]) await changer('Marie', T(n), null);
+      }
+    });
+
+    test('la manche du jour de celui qui regarde (cas C de la revue) : la carte de Marie ne dit rien avant 18h, ni verdict, ni surprise', async () => {
+      // Aujourd'hui, Paul devine T25, avec la carte de Marie. Sa réponse, le visage posé et le verdict écrit au geste
+      // varient ensemble : ce que Paul reçoit ne bouge pas avant 18h. À 18h, la surprise entre, et seulement si c'est faux.
+      const id = randomUUID();
+      const carte = randomUUID();
+      await base.admin.query('INSERT INTO manche (id, cercle_id, devineur_membre_id, jour, texte_id, validee) VALUES ($1, $2, $3, $4, $5, true)',
+        [id, FAMILLE, F.Paul, '2026-11-19', T(25)]);
+      await base.admin.query(`INSERT INTO carte (id, manche_id, cercle_id, ordre, auteur_membre_id, qui_et_pourquoi, visage_membre_id, verdict)
+        VALUES ($1, $2, $3, 1, $4, false, $5, 'faux')`, [carte, id, FAMILLE, F.Marie, F.Hugo]);
+      const etats: [R, string | null, string][] = [[TF, F.Hugo, 'faux'], [TD, F.Hugo, 'faux'], [TD, F.Marie, 'juste'], [NEUTRE, F.Ines, 'jumeau'], [TF, null, 'passe']];
+      const poserEtat = async ([r, v, verdict]: [R, string | null, string]) => {
+        await changer('Marie', T(25), r);
+        await base.admin.query('UPDATE carte SET visage_membre_id = $2, verdict = $3 WHERE id = $1', [carte, v, verdict]);
+      };
+      try {
+        for (const quand of [JEUDI_10H, A_PARIS('2026-11-19', 17, 59, 59)]) {
+          await a(quand, async () => {
+            const vues: string[][] = [];
+            for (const e of etats) {
+              await poserEtat(e);
+              vues.push(await lectures(['Paul']));
+            }
+            for (const v of vues.slice(1)) assert.deepEqual(v, vues[0], quand.toISOString());
+          });
+        }
+        await poserEtat([TF, F.Hugo, 'faux']);
+        const apres = await a(A_PARIS('2026-11-19', 18), () => procheDe('Paul', F.Marie));
+        assert.deepEqual(apres.surprises.map((x: { texte: { id: string } }) => x.texte.id), [T(25)], 'à 18h, la surprise entre');
+        await poserEtat([TF, F.Marie, 'juste']);
+        assert.deepEqual((await a(A_PARIS('2026-11-19', 18), () => procheDe('Paul', F.Marie))).surprises, []);
+      } finally {
+        await base.admin.query('DELETE FROM manche WHERE id = $1', [id]);
+        await changer('Marie', T(25), TF);
       }
     });
 
