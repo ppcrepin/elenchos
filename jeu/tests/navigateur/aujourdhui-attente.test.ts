@@ -402,3 +402,42 @@ describe('l’attente se voit d’un bloc, sans défiler (D-112)', () => {
     }
   }
 });
+
+describe('l’attente d’un cercle qui dort et d’un cercle de moins de trois membres (5.10, 1.13 ; D-115 point 9)', () => {
+  // Le serveur distingue les deux cas comme pour Répondre (`moinsDeTrois`) ; sans le champ, la raison reste (les tests
+  // de 1.13 plus haut, et repondre.test.ts). cinq-ecarts-construits-ux.md, point 5.
+  const RAISON = 'Invite un proche : il essaiera de deviner tes 3 premières réponses.';
+  const leBas = (page: Page) => page.locator('section.ecran > .bas > *').evaluateAll((l) => l.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()));
+  for (const f of [SE, A360]) {
+    for (const theme of ['clair', 'sombre'] as Theme[]) {
+      test(`${f.nom}, ${theme} : un cercle qui dort dit « Il faut trois joueurs pour deviner. » et « Inviter un proche », sans la raison d’inviter`, async () => {
+        const o = await ouvrir(incomplet({ moinsDeTrois: false, dejaJoue: [] }), { format: f, theme });
+        try {
+          await attendreEcran(o.page, 'en_attendant');
+          await posee(o.page);
+          assert.deepEqual(await leBas(o.page), ['Il faut trois joueurs pour deviner.', 'Inviter un proche']);
+          assert.ok(!un(await o.page.locator('section.ecran').innerText()).includes(RAISON), 'pas de raison d’inviter');
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] });
+          assert.deepEqual(await verifierEcran(o.page), []);
+          assert.deepEqual(o.erreurs, []);
+        } finally {
+          await o.fermer();
+        }
+      });
+
+      test(`${f.nom}, ${theme} : un cercle de moins de trois membres garde la raison d’inviter sous « Il faut trois joueurs pour deviner. »`, async () => {
+        const o = await ouvrir(incomplet({ moinsDeTrois: true }), { format: f, theme });
+        try {
+          await attendreEcran(o.page, 'en_attendant');
+          await posee(o.page);
+          assert.deepEqual(await leBas(o.page), [`Il faut trois joueurs pour deviner. ${RAISON}`, 'Inviter un proche']);
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] });
+          assert.deepEqual(await verifierEcran(o.page), []);
+          assert.deepEqual(o.erreurs, []);
+        } finally {
+          await o.fermer();
+        }
+      });
+    }
+  }
+});

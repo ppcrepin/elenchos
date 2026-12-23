@@ -462,9 +462,11 @@ export function dessinerEnAttendant(vue, g, a, etape, onglets) {
     ],
     // 1.13 : tant qu'aucun cercle n'a trois membres, « Inviter un proche », avec sa raison juste au-dessus, sans boîte.
     // Elle est vraie : tout invité devine d'abord les trois réponses d'entrée de qui l'invite (règle 15 ; routes/entree.ts,
-    // le défi). 2.5 n'a pas de bouton principal.
+    // le défi). Dans un cercle qui dort (5.10), « Il faut trois joueurs pour deviner. » seule : la raison parle à qui
+    // n'a jamais invité (cinq-ecarts-construits-ux.md, point 5). Le serveur distingue les deux cas comme pour Répondre
+    // (`moinsDeTrois` ; D-115 point 9) ; sans le champ, la raison reste. 2.5 n'a pas de bouton principal.
     bas: incomplet ? [
-      h('p', { classe: 'small raison-inviter' }, `${t(M.cercle.incomplet)} ${t(R.attente.inviterRaison)}`),
+      h('p', { classe: 'small raison-inviter' }, etape.moinsDeTrois === false ? t(M.cercle.incomplet) : `${t(M.cercle.incomplet)} ${t(R.attente.inviterRaison)}`),
       btn1(R.attente.inviter, () => ouvrirInviter(g, null, 'aujourdhui'), { inactif: vue.occupe }),
     ] : null,
   });
