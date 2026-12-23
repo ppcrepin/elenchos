@@ -10,7 +10,8 @@ import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Aujourdhui, CarteADeviner, EtapeDeviner, Etat, Visage } from '../../src/contrat.ts';
 import {
-  attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme,
+  attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Taille,
+  type Theme,
 } from './harnais.ts';
 
 after(fermerLesNavigateurs);
@@ -98,11 +99,28 @@ async function attendre(condition: () => Promise<boolean>, delaiMs = 5000): Prom
   }
 }
 const carteNo = (page: import('playwright-core').Page, id: string) => page.locator(`.guess[data-carte="${id}"]`);
+const un = (x: string) => x.replace(/\s+/g, ' ').trim();
+/** La rangée des réponses (D-114, point 2) : pour chaque réponse, ce qui est dessiné (la position, puis le rond), ce
+ *  que VoiceOver lit, et laquelle est montrée. */
+async function lireRangee(page: import('playwright-core').Page) {
+  const pages = page.locator('nav.rangee > button.page');
+  return {
+    positions: (await pages.locator('.pos-page').allInnerTexts()).map(un),
+    ronds: (await pages.locator('.rond-page').allInnerTexts()).map(un),
+    lu: (await pages.evaluateAll((l) => l.map((e) => e.getAttribute('aria-label') ?? ''))).map(un),
+    courante: await pages.evaluateAll((l) => l.findIndex((e) => e.getAttribute('aria-current') === 'step')),
+  };
+}
+/** Aller à une réponse par la rangée. */
+const allerA = async (page: import('playwright-core').Page, n: number) => {
+  await page.locator('nav.rangee > button.page').nth(n - 1).click();
+  await attendre(async () => (await lireRangee(page)).courante === n - 1);
+};
 
 describe('Deviner (2.1, 2.2, 5.8)', () => {
   for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
     for (const theme of ['clair', 'sombre', 'soir'] as Theme[]) {
-      test(`2.1, ${taille}, ${theme} : la manche s’ouvre en s’affichant ; les cartes, les visages, la règle, Valider`, async () => {
+      test(`2.1, ${taille}, ${theme} : la manche s’ouvre en s’affichant ; une réponse par écran, la rangée, la règle, Valider sur la dernière`, async () => {
         const srv = serveur({ avant: aujourdhui({ type: 'deviner', ouverte: false, cercle: FAMILLE, rang: 1, total: 1 }) });
         const o = await ouvrirPage({ taille, theme, pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
         try {
@@ -111,13 +129,41 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
           assert.deepEqual(srv.corpsDe('POST /api/deviner/ouvrir'), [{ cercle: FAMILLE.id }], 'une ouverture, une seule');
           assert.deepEqual(await verifierEcran(o.page), []);
           const tout = await texte(o.page);
-          assert.equal(await o.page.locator('section.ecran .corps .label').textContent(), 'Famille');
-          for (const mot of ['Aujourd’hui · jeudi', 'Hier : Cantine gratuite en primaire', 'Relire', 'À qui sont ces réponses ?',
+          // Le cercle et le texte d'hier sur une ligne (seconde maquette, partie 1.5).
+          assert.equal(un(await o.page.locator('section.ecran .corps > .hier > span').first().innerText()), 'Famille · Hier : Cantine gratuite en primaire');
+          // La première réponse seule : sa position en tête, « Passer » à droite, la raison dessous, les visages ; la règle
+          // dessous ; « Réponse suivante » en bas, pas encore « Valider ».
+          for (const mot of ['Aujourd’hui · jeudi', 'Relire', 'À qui est cette réponse ?',
             'Un proche par réponse, chacun une fois. Si deux ont donné la même, l’un ou l’autre est juste.',
-            'Défavorable · « Ça coûte trop cher. »', 'Neutre · aucune des quatre raisons', 'Très favorable · raison cachée',
-            'Thomas', 'Hugo', 'Inès', 'Paul', 'Passer', 'Valider', 'Une fois validé, tu ne peux plus changer.']) {
+            '« Ça coûte trop cher. »', 'Thomas', 'Hugo', 'Inès', 'Paul', 'Passer', 'Réponse suivante']) {
             assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
           }
+          for (const mot of ['aucune des quatre raisons', 'raison cachée', 'Valider', 'Une fois validé']) assert.ok(!tout.includes(mot), `${mot} pas sur la première`);
+          assert.equal(await o.page.locator('.guess').count(), 1, 'une réponse par écran');
+          assert.deepEqual((await o.page.locator('.guess .tete-reponse > *').allInnerTexts()).map(un), ['Défavorable', 'Passer']);
+          // VoiceOver lit la ligne entière sur la rangée des visages.
+          assert.equal(un(await o.page.locator('.guess .faces').getAttribute('aria-label') ?? ''), 'Défavorable · « Ça coûte trop cher. »');
+          // La rangée : la position de chaque réponse, dès la première (D-114, point 2), puis son numéro tant que rien
+          // n'est posé ; la première est montrée.
+          assert.deepEqual(await lireRangee(o.page), {
+            positions: ['Défavorable', 'Neutre', 'Très favorable'], ronds: ['1', '2', '3'],
+            lu: ['Réponse 1 sur 3 : Défavorable, personne encore', 'Réponse 2 sur 3 : Neutre, personne encore', 'Réponse 3 sur 3 : Très favorable, personne encore'],
+            courante: 0,
+          });
+          // La deuxième : « Neutre », sans citation ; la règle ne se répète pas.
+          await o.page.getByRole('button', { name: 'Réponse suivante' }).click();
+          await attendre(async () => (await lireRangee(o.page)).courante === 1);
+          assert.deepEqual(await verifierEcran(o.page), []);
+          const t2 = await texte(o.page);
+          assert.ok(t2.includes('aucune des quatre raisons') && !t2.includes('Un proche par réponse'), t2);
+          assert.equal(un(await o.page.locator('.guess .faces').getAttribute('aria-label') ?? ''), 'Neutre · aucune des quatre raisons');
+          // La dernière : « qui et pourquoi », puis « Valider » et sa ligne.
+          await o.page.getByRole('button', { name: 'Réponse suivante' }).click();
+          await attendre(async () => (await lireRangee(o.page)).courante === 2);
+          assert.deepEqual(await verifierEcran(o.page), []);
+          const t3 = await texte(o.page);
+          for (const mot of ['Très favorable', 'raison cachée', 'Valider', 'Une fois validé, tu ne peux plus changer.']) assert.ok(t3.includes(mot), `${mot} dans « ${t3} »`);
+          assert.equal(await o.page.getByRole('button', { name: 'Réponse suivante' }).count(), 0);
           // Ni verdict, ni auteur, ni pause, ni réponse « inattendue » (maquette 2.1) : tout tombe à 18h.
           for (const mot of ['Tu connais ton monde', 'Ça alors', 'C’était', 'pause', 'inattendu']) assert.ok(!tout.includes(mot), mot);
           // La frise du jour (23 décembre 2026) : Deviner allumé, le verbe seul sous chaque rond, lue par VoiceOver en une
@@ -140,7 +186,7 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
     }
   }
 
-  test('poser, retirer ; un visage posé se grise ailleurs ; la carte « qui et pourquoi » et sa feuille ; passer ; Valider', async () => {
+  test('poser, retirer ; un visage posé se grise ailleurs ; la rangée le dit ; la carte « qui et pourquoi » et sa feuille ; passer ; Valider', async () => {
     const srv = serveur({ avant: aujourdhui(manche()) });
     const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
@@ -148,12 +194,22 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       await carteNo(o.page, 'k1').getByRole('button', { name: 'Hugo' }).click();
       await attendre(async () => (await carteNo(o.page, 'k1').getByRole('button', { name: 'Hugo' }).getAttribute('aria-pressed')) === 'true');
       assert.deepEqual(srv.corpsDe('POST /api/deviner/poser'), [{ carte: 'k1', visage: HUGO.id }]);
+      // La rangée : la position, puis l'initiale du proche posé ; VoiceOver lit « Réponse 1 sur 3 : Défavorable, Hugo ».
+      const r1 = await lireRangee(o.page);
+      assert.deepEqual([r1.positions, r1.ronds, r1.lu[0]], [['Défavorable', 'Neutre', 'Très favorable'], ['H', '2', '3'], 'Réponse 1 sur 3 : Défavorable, Hugo']);
+      // Poser ne change pas de réponse : « Réponse suivante » y mène.
+      assert.equal(r1.courante, 0);
+      await o.page.getByRole('button', { name: 'Réponse suivante' }).click();
+      await attendre(async () => (await lireRangee(o.page)).courante === 1);
       assert.equal(await carteNo(o.page, 'k2').getByRole('button', { name: 'Hugo' }).getAttribute('aria-disabled'), 'true', 'une personne par réponse');
-      // Le retoucher le retire.
+      // Le retoucher le retire : la rangée ramène à la première.
+      await allerA(o.page, 1);
       await carteNo(o.page, 'k1').getByRole('button', { name: 'Hugo' }).click();
       await attendre(async () => (await carteNo(o.page, 'k1').getByRole('button', { name: 'Hugo' }).getAttribute('aria-pressed')) === 'false');
       assert.deepEqual(srv.corpsDe('POST /api/deviner/poser').at(-1), { carte: 'k1', visage: null });
+      assert.deepEqual((await lireRangee(o.page)).ronds, ['1', '2', '3']);
       // La carte cachée : un visage, puis « Devine aussi pourquoi » et la feuille 2.2.
+      await allerA(o.page, 3);
       await carteNo(o.page, 'k3').getByRole('button', { name: 'Paul' }).click();
       await o.page.getByRole('button', { name: 'Devine aussi pourquoi' }).click();
       await o.page.waitForSelector('.feuille');
@@ -166,12 +222,26 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
       assert.deepEqual(srv.corpsDe('POST /api/deviner/pourquoi'), [{ carte: 'k3', raison: 1 }]);
       await attendre(async () => (await texte(o.page)).includes('Ta devinette : « Aucun enfant ne devrait sauter le déjeuner. »'));
-      // Passer la deuxième carte.
+      // La devinette sur une ligne, et « Changer », qui rouvre la feuille avec la raison choisie.
+      assert.deepEqual((await o.page.locator('.guess .why-ligne > *').allInnerTexts()).map(un), ['Ta devinette : « Aucun enfant ne devrait sauter le déjeuner. »', 'Changer']);
+      assert.equal(await o.page.getByRole('button', { name: 'Devine aussi pourquoi' }).count(), 0);
+      await o.page.locator('.guess .why-ligne > .link').click();
+      await o.page.waitForSelector('.feuille');
+      assert.equal(await o.page.locator('.feuille .opt').nth(0).getAttribute('aria-pressed'), 'true');
+      await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
+      await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
+      // Passer la deuxième carte : on va à la suivante, et la rangée dit « – ».
+      await allerA(o.page, 2);
       await carteNo(o.page, 'k2').getByRole('button', { name: 'Passer' }).click();
-      await attendre(async () => (await carteNo(o.page, 'k2').getAttribute('class'))?.includes('passee') === true);
+      await attendre(async () => (await lireRangee(o.page)).courante === 2);
+      await attendre(async () => (await lireRangee(o.page)).ronds[1] === '–');
+      assert.deepEqual((await lireRangee(o.page)).lu, ['Réponse 1 sur 3 : Défavorable, personne encore', 'Réponse 2 sur 3 : Neutre, passée', 'Réponse 3 sur 3 : Très favorable, Paul']);
+      await allerA(o.page, 2);
+      assert.ok((await carteNo(o.page, 'k2').getAttribute('class'))?.includes('passee'));
       assert.ok((await carteNo(o.page, 'k2').innerText()).includes('Passée'));
       assert.deepEqual(await verifierEcran(o.page), []);
-      // Valider : l'étape suivante (ici, En attendant), l'état relu.
+      // Valider, sur la dernière : l'étape suivante (ici, En attendant), l'état relu.
+      await allerA(o.page, 3);
       await o.page.getByRole('button', { name: 'Valider' }).click();
       await attendre(async () => (await o.page.locator('section.ecran[data-ecran="deviner"]').count()) === 0);
       assert.deepEqual(srv.corpsDe('POST /api/deviner/valider'), [{ cercle: FAMILLE.id }]);
@@ -209,12 +279,16 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
     try {
       await attendreEcran(o.page, 'deviner');
       const tout = await texte(o.page);
-      assert.equal((await o.page.locator('section.ecran .corps .label').textContent())?.replace(/\s+/g, ' '), 'Amis · 2 sur 2');
-      for (const mot of ['Famille ✓', 'Rien à deviner dans Club aujourd’hui.', 'Léa', 'Sam']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
-      // La ligne des cercles reste sous la frise, hors de son image : VoiceOver la lit comme du texte (revue de code du
-      // 23 décembre 2026, constat 7).
+      assert.equal(un(await o.page.locator('section.ecran .corps > .hier > span').first().innerText()), 'Amis · 2 sur 2 · Hier : Cantine gratuite en primaire');
+      for (const mot of ['Rien à deviner dans Club aujourd’hui.', 'Léa', 'Sam']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
+      // La ligne des cercles reste sous la frise, hors de son image (revue de code du 23 décembre 2026, constat 7) ; sur
+      // Deviner, elle ne se montre plus depuis le 24 décembre : « Amis · 2 sur 2 » le dit (seconde maquette, 1.5).
       assert.equal(await o.page.locator('.frise > .steps').count(), 1);
       assert.equal(await o.page.locator('.frise [role="img"] .steps').count(), 0);
+      assert.equal(await o.page.evaluate("getComputedStyle(document.querySelector('.frise > .steps')).display"), 'none');
+      assert.ok(!tout.includes('Famille ✓'), tout);
+      // Deux réponses dans cette manche : la rangée en a deux.
+      assert.deepEqual((await lireRangee(o.page)).positions, ['Neutre', 'Très favorable']);
       assert.deepEqual(await verifierEcran(o.page), []);
     } finally {
       await o.fermer();
@@ -249,6 +323,138 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       await attendre(async () => (await carteNo(o.page, 'k1').getByRole('button', { name: 'Inès' }).getAttribute('aria-pressed')) === 'true');
       assert.deepEqual(srv.corpsDe('POST /api/deviner/poser'), [{ carte: 'k1', visage: INES.id }, { carte: 'k1', visage: INES.id }]);
       assert.ok(!(await texte(o.page)).includes('Pas encore envoyé'));
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ; D-114, point 2)', () => {
+  // Les tailles de D-112, posées explicitement (le `iphoneSE` du harnais mesure 320 × 568).
+  type Format = { nom: string; porte: 'app' | 'web'; ecran: { width: number; height: number }; zones: { top: number; bottom: number } | null };
+  const SE: Format = { nom: 'iPhone SE 375 × 667', porte: 'app', ecran: { width: 375, height: 667 }, zones: { top: 20, bottom: 0 } };
+  const I15: Format = { nom: 'iPhone 15 393 × 852', porte: 'app', ecran: { width: 393, height: 852 }, zones: { top: 59, bottom: 34 } };
+  const A360: Format = { nom: 'Android 360 × 780', porte: 'web', ecran: { width: 360, height: 780 }, zones: null };
+  const ouvrirAu = async (f: Format, theme: Theme, api: (d: Demande) => unknown): Promise<PageOuverte> => {
+    const repondre = api as Parameters<typeof ouvrirPage>[0]['api'];
+    const o = f.porte === 'web'
+      ? await ouvrirPage({ porte: 'web', taille: 'android360', theme, api: repondre, web: { jeton: 'C'.repeat(43), notifications: 'accordees' } })
+      : await ouvrirPage({ taille: f === SE ? 'iphoneSE' : 'iphone15', theme, ecran: f.ecran, pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api: repondre });
+    if (f.porte === 'web') await o.page.setViewportSize(f.ecran);
+    if (f.zones) {
+      const cdp = await o.contexte.newCDPSession(o.page);
+      await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: f.zones } as never);
+    }
+    return o;
+  };
+  const pli = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const c = document.querySelector('section.ecran > .corps');
+    const fin = Math.min(window.innerHeight, c.getBoundingClientRect().top + c.clientHeight);
+    const caches = [...document.querySelectorAll('section.ecran button')].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return r.height > 0 && c.contains(b) && r.bottom > fin + 0.5;
+    }).map((b) => (b.getAttribute('aria-label') || b.innerText).trim());
+    return { deborde: c.scrollHeight - c.clientHeight, caches };
+  })()`) as Promise<{ deborde: number; caches: string[] }>;
+  /** Dans chaque colonne de la rangée : la position entière (jamais coupée), et le rond entier, dans la colonne. */
+  const rangeeEntiere = async (page: import('playwright-core').Page) => page.evaluate(`[...document.querySelectorAll('nav.rangee > .page')].map((b) => {
+    const p = b.querySelector('.pos-page'); const r = b.querySelector('.rond-page');
+    const cb = b.getBoundingClientRect(); const rr = r.getBoundingClientRect();
+    return p.scrollWidth <= p.clientWidth + 0.5 && p.scrollHeight <= p.clientHeight + 0.5 && rr.left >= cb.left - 0.5 && rr.right <= cb.right + 0.5 && rr.width > 0;
+  })`) as Promise<boolean[]>;
+
+  // Le pire cas de l'arbitrage : neuf visages, des raisons de 110 signes, deux cercles, un titre d'hier de 60 signes ;
+  // et trois positions longues dans la rangée.
+  const R110 = (n: number) => `Raison numéro ${n} : une phrase longue qui remplit tout le format permis, cent dix signes au plus, pas un de plus.`.slice(0, 110);
+  const NEUF = [THOMAS, HUGO, INES, PAUL, v('m-lea', 'Léa', 'L'), v('m-marc', 'Marc', 'M'), v('m-zoe', 'Zoé', 'Z'), v('m-jb', 'Jean-Baptiste', 'JB'), v('m-as', 'Anne-Sophie', 'AS')];
+  const PIRE = aujourdhui(manche({
+    rang: 1, total: 2, texteHier: { ...HIER, titre: 'Un titre aussi long que le format le permet, soixante signes' },
+    cartes: [
+      { id: 'k1', position: 1, raison: { rang: 1, texte: R110(1) }, pose: null, pourquoi: null, passee: false },
+      { id: 'k2', position: 5, raison: { rang: 2, texte: R110(2) }, pose: null, pourquoi: null, passee: false },
+      { id: 'k3', position: 1, raison: 'cachee', pose: null, pourquoi: null, passee: false },
+    ],
+    proposes: NEUF, raisonsHier: [1, 2, 3, 4].map((r) => ({ rang: r as 1 | 2 | 3 | 4, texte: R110(r) })),
+  }), { repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [{ nom: 'Famille', etat: 'en_cours' }, { nom: 'Amis', etat: 'a_venir' }] } });
+  for (const f of [SE, I15, A360]) {
+    for (const theme of ['clair', 'sombre'] as Theme[]) {
+      test(`${f.nom}, ${theme} : le pire cas tient sans défiler sur chaque réponse, la rangée entière ; la dernière avec « Devine aussi pourquoi »`, async () => {
+        const srv = serveur({ avant: PIRE });
+        const o = await ouvrirAu(f, theme, srv.repondre);
+        try {
+          await attendreEcran(o.page, 'deviner');
+          await o.page.waitForSelector('nav.rangee');
+          await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+          for (let n = 1; n <= 3; n++) {
+            if (n > 1) await allerA(o.page, n);
+            if (n === 3) {
+              // Le visage posé fait paraître « Devine aussi pourquoi » : la dernière réponse à son plus haut.
+              await carteNo(o.page, 'k3').getByRole('button', { name: 'Hugo' }).click();
+              await o.page.getByRole('button', { name: 'Devine aussi pourquoi' }).waitFor();
+            }
+            await o.page.waitForTimeout(100);
+            assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `réponse ${n}`);
+            assert.deepEqual(await rangeeEntiere(o.page), [true, true, true], `réponse ${n}`);
+            assert.deepEqual((await lireRangee(o.page)).positions, ['Très défavorable', 'Très favorable', 'Très défavorable']);
+            assert.deepEqual(await verifierEcran(o.page), [], `réponse ${n}`);
+          }
+          assert.deepEqual(o.erreurs, []);
+        } finally {
+          await o.fermer();
+        }
+      });
+    }
+  }
+
+  test('« Réponse suivante » et la rangée donnent la main à la question ; « Passer » sur la dernière y reste', async () => {
+    const srv = serveur({ avant: aujourdhui(manche()) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await o.page.getByRole('button', { name: 'Réponse suivante' }).click();
+      await attendre(async () => un(await o.page.evaluate('document.activeElement?.textContent ?? ""') as string) === 'À qui est cette réponse ?');
+      await allerA(o.page, 3);
+      await attendre(async () => un(await o.page.evaluate('document.activeElement?.textContent ?? ""') as string) === 'À qui est cette réponse ?');
+      await carteNo(o.page, 'k3').getByRole('button', { name: 'Passer' }).click();
+      await attendre(async () => (await lireRangee(o.page)).ronds[2] === '–');
+      assert.equal((await lireRangee(o.page)).courante, 2, 'la dernière, toujours');
+      assert.equal(await o.page.getByRole('button', { name: 'Valider' }).count(), 1);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('une seule réponse : ni rangée ni « Réponse suivante », « Valider » tout de suite', async () => {
+    const srv = serveur({ avant: aujourdhui(manche({ cartes: cartes().slice(0, 1) })) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await o.page.waitForSelector('.guess');
+      assert.equal(await o.page.locator('nav.rangee').count(), 0);
+      assert.equal(await o.page.getByRole('button', { name: 'Réponse suivante' }).count(), 0);
+      assert.equal(await o.page.getByRole('button', { name: 'Valider' }).count(), 1);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('la réponse montrée ne passe pas d’une session à la suivante : Léa commence à la première', async () => {
+    let etat: Etat = ETAT;
+    const srv = serveur({ avant: aujourdhui(manche()) });
+    const api = (d: Demande) => (d.route === 'GET /api/etat' ? enveloppe(etat) : srv.repondre(d));
+    const o = await ouvrirPage({ pont: { jeton: 'A'.repeat(43) }, api });
+    const relire = () => o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await allerA(o.page, 3);
+      etat = { ...ETAT, session: 'aucune', parcours: { etape: 'dehors' } };
+      await relire();
+      await attendreEcran(o.page, 'accueil');
+      etat = ETAT;
+      await relire();
+      await attendreEcran(o.page, 'deviner');
+      await o.page.waitForSelector('nav.rangee');
+      assert.equal((await lireRangee(o.page)).courante, 0);
     } finally {
       await o.fermer();
     }

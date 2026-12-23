@@ -409,20 +409,15 @@ button.listrow { cursor: pointer; min-height: 44px; }
    partie 1.5, « le resserrement général », mêmes valeurs que l'audit du défilement, partie 3.1). Les marges et écarts
    de .corps, de la frise et de ses ronds sont resserrés à leur place, plus haut ; ici, ce qui ne vaut que pour
    certains écrans. */
-/* la rangée « Famille ✓ · Amis » sous la frise ne se répète pas sur l'attente : tout y est fait */
-[data-ecran="en_attendant"] .steps { display: none; }
+/* la rangée « Famille ✓ · Amis » sous la frise ne se répète ni sur Deviner (la ligne « Famille · 1 sur 2 » le dit) ni
+   sur l'attente (tout y est fait) */
+[data-ecran="deviner"] .steps, [data-ecran="en_attendant"] .steps { display: none; }
 /* les très petites hauteurs (un Android de 360 × 640 dans Chrome) : on resserre encore, sans rien retirer */
 @media (max-height: 660px) {
   .corps { gap: 6px; }
   .hd-titre { font-size: 1.15rem; }
   .station .verbe { font-size: 0.85rem; }
   .soiree { padding-top: 12px; padding-bottom: 10px; }
-}
-/* l'attente sur l'iPhone SE (667 px de haut) : 1.13 avec « Revoir la révélation » et le défi d'un autre cercle
-   dépassait de 8 px ; les écarts de l'attente seule prennent les valeurs des très petites hauteurs (lot A) */
-@media (max-height: 700px) {
-  [data-ecran="en_attendant"] .corps { gap: 6px; }
-  [data-ecran="en_attendant"] .soiree { padding-top: 12px; padding-bottom: 10px; }
 }
 /* Répondre en trois écrans (D-114, point 1 ; aujourdhui-revu-ux-da-2.md, partie 1.5) : le texte seul, d'un bloc ; sur
    l'avis, le titre en rappel sur une ligne ; sur la raison, l'avis en rappel et « Changer » sur une rangée, les raisons
@@ -434,3 +429,46 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .rappel > .link { flex: none; }
 [data-ecran="raison"] .opt { font-size: 0.9375rem; line-height: 1.3; padding: 7px 10px; }
 [data-ecran="raison"] .opts { gap: 5px; }
+/* Deviner, une réponse par écran (D-112 ; D-114, point 2 ; aujourdhui-revu-ux-da-2.md, parties 1.5 et 1.6) */
+/* le cercle et le texte d'hier sur une ligne, le titre coupé s'il le faut, « Relire » toujours entier */
+.hier { flex-wrap: nowrap; }
+.hier > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hier > .link { margin-block: -12px; flex: none; }
+/* la rangée des réponses : une colonne par réponse, égales ; la position, puis le rond de serviette (double filet) qui
+   porte l'initiale du proche posé, « – » si elle est passée, son numéro sinon ; la réponse montrée a le halo de miel,
+   comme le rond allumé de la frise. La position n'est jamais coupée : au besoin, sur deux lignes. */
+.rangee { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: -4px; }
+.rangee .page { min-height: 44px; padding: 1px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  display: grid; justify-items: center; align-content: start; gap: 2px; }
+.pos-page { font-size: 0.8rem; line-height: 1.2; color: var(--muted); text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.page.courante .pos-page { color: var(--ink); font-weight: 700; }
+.rond-page { box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  border: 3px double var(--muted); background: var(--screen); color: var(--muted); font: italic 500 0.85rem/1 var(--ft); }
+.page.posee .rond-page { border-color: var(--ink); color: var(--ink); background: var(--fill); }
+.page.courante .rond-page { border-color: var(--ink); color: var(--ink); box-shadow: 0 0 0 3px var(--honey); }
+/* la réponse : la position et « Passer » sur une rangée, la raison dessous, puis les visages */
+.guess { grid-template-columns: minmax(0, 1fr); padding: 8px 10px; gap: 6px; }
+.tete-reponse { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-block: -10px -6px; }
+.tete-reponse .pos { font-weight: 700; font-size: 1rem; }
+.tete-reponse > .link { min-height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: flex-end; }
+.guess .ans { font-size: 1rem; line-height: 1.35; font-weight: 400; text-wrap: pretty; }
+.guess .ans.sans-citation { font-style: italic; color: var(--muted); }
+.guess .faces { min-width: 0; gap: 4px 10px; }
+.guess .face { line-height: 1.2; }
+/* la carte « qui et pourquoi » : la devinette sur une ligne, et « Changer » */
+.why-ligne { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-block: -6px; }
+.why-ligne .why { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.why-ligne > .link { flex: none; }
+.regle-deviner { margin: 0; text-wrap: pretty; }
+/* la question de l'écran, sans les marges d'un titre : elle tient sa rangée, comme sur la maquette (`.tete-carte .q`) */
+:is([data-ecran="deviner"], [data-ecran="avis"], [data-ecran="raison"]) h2.q { margin: 0; }
+/* Aujourd'hui sur l'iPhone SE (667 px de haut) : 1.13 avec « Revoir la révélation » et le défi d'un autre cercle
+   dépassait de 8 px, Deviner avec neuf visages et des raisons de 110 signes davantage ; les écarts des écrans
+   d'Aujourd'hui prennent les valeurs des très petites hauteurs (lot A). En fin de fichier : ces règles l'emportent sur
+   celles des écrans, plus haut. */
+@media (max-height: 700px) {
+  :is([data-ecran="en_attendant"], [data-ecran="deviner"], [data-ecran="repondre"], [data-ecran="avis"], [data-ecran="raison"]) .corps { gap: 6px; }
+  .texte-du-jour { gap: 6px; }
+  [data-ecran="raison"] .opts { gap: 4px; }
+  [data-ecran="en_attendant"] .soiree { padding-top: 12px; padding-bottom: 10px; }
+}

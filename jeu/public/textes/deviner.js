@@ -54,6 +54,18 @@ export const DEVINER = Object.freeze({
   hier: 'Hier : {titre}',
   relire: 'Relire',
   question: 'À qui sont ces réponses ?',
+  /** Une réponse par écran (D-112, D-114, point 2 ; les mots de la seconde maquette, aujourdhui-revu-ux-da-2.md, partie
+   *  1.5) : la question de l'écran, le bouton vers la réponse suivante, « Changer » la devinette du pourquoi, et ce que
+   *  VoiceOver lit sur chaque réponse de la rangée, sa position comprise (D-114, point 2 : « Réponse 1 sur 3 : Favorable,
+   *  Hugo »). `question` reste le nom de la rangée pour VoiceOver. */
+  questionUne: 'À qui est cette réponse ?',
+  suivante: 'Réponse suivante',
+  changerPourquoi: 'Changer',
+  page: Object.freeze({
+    lu: 'Réponse {n} sur {total} : {position}, {etat}',
+    aPoser: 'personne encore',
+    passee: 'passée',
+  }),
   /** La ligne de la règle (D-024, mots d'UX). */
   regle: 'Un proche par réponse, chacun une fois. Si deux ont donné la même, l’un ou l’autre est juste.',
   devineAussi: 'Devine aussi pourquoi',

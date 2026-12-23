@@ -17,9 +17,15 @@
 // - 18h ferme la manche telle qu'elle est : un geste refusé (`manche_fermee`) montre le refus, puis « Continuer » relit
 //   l'état (la révélation).
 // - Rien à l'écran ne dit qui a répondu, ni laquelle était inattendue, ni si un choix est juste (maquette 2.1).
+// - Depuis le 24 décembre 2026 (D-112, D-114, point 2 ; aujourdhui-revu-ux-da-2.md, partie 1.5), une réponse par
+//   écran, chaque jour et sur tous les téléphones : « Réponse suivante », puis « Valider » sur la dernière. La rangée
+//   des réponses, sous la question, montre sur chaque écran la position de chaque réponse, puis l'initiale du proche
+//   posé (« – » si elle est passée) : la forme de la manche, qui fait déduire la dernière (onboarding.md). Un toucher
+//   sur une réponse de la rangée y mène.
 //
 // Ce que ce module garde, dans la mémoire du script seulement (P-11) : le dernier Aujourd'hui rendu par un geste, la
-// feuille ouverte et la raison choisie dans la feuille, un geste parti sans réponse (N18), le refus après 18h.
+// feuille ouverte et la raison choisie dans la feuille, un geste parti sans réponse (N18), le refus après 18h, et la
+// réponse montrée dans chaque manche.
 
 import {
   avis, btn1, btn2, ecran, feuille, h, label, lien, lignes, nomPosition, q, raisonCitee, small, t, titre, visage,
@@ -62,6 +68,8 @@ const memoire = {
   enAttente: null,
   /** L'avis sous le bouton. @type {string | null} */
   avis: null,
+  /** La réponse montrée, par manche (« jour:cercle »), à partir de 0. @type {Map<string, number>} */
+  pages: new Map(),
 };
 
 /** Le nombre d'oublis de la session : un geste parti pour l'ancienne ne range rien, et ne repart jamais, sous le jeton
@@ -79,6 +87,7 @@ export function oublierDeviner() {
   memoire.occupe = false;
   memoire.enAttente = null;
   memoire.avis = null;
+  memoire.pages = new Map();
 }
 
 /** Le plus récent des deux : l'Aujourd'hui que l'onglet a chargé, ou celui qu'un geste vient de rendre.
@@ -170,6 +179,15 @@ function focaliserTitre() {
   });
 }
 
+/** D'une réponse à l'autre, le focus sur la question (« À qui est cette réponse ? ») : VoiceOver la lit, puis la
+ *  rangée, puis la réponse. */
+function focaliserQuestion() {
+  requestAnimationFrame(() => {
+    const e = document.querySelector('section.ecran h2.q');
+    if (e instanceof HTMLElement) e.focus();
+  });
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Les morceaux de l'écran
 
@@ -198,28 +216,60 @@ function ligneDeLaCarte(k) {
 }
 
 /**
- * Une carte (2.1) : sa réponse, les visages proposés, et ses gestes.
+ * Une carte (2.1), seule sur son écran (D-114, point 2 ; aujourdhui-revu-ux-da-2.md, partie 1.5) : la position en
+ * tête, « Passer » à droite sur la même rangée ; la raison dessous ; sur la carte « qui et pourquoi », « Devine aussi
+ * pourquoi », puis la devinette sur une ligne et « Changer » ; les visages, plus petits au-delà de cinq. VoiceOver lit
+ * toujours la ligne entière (« Défavorable · « … » ») sur la rangée des visages.
  * @param {Gestes} g @param {MancheOuverte} m @param {CarteADeviner} k @param {boolean} inactif
+ * @param {() => void} apresPasser
  */
-function carte(g, m, k, inactif) {
+function carte(g, m, k, inactif, apresPasser) {
   const ailleurs = new Set(m.cartes.filter((x) => x.id !== k.id && x.pose !== null).map((x) => x.pose));
   const ligne = ligneDeLaCarte(k);
   const choisie = k.raison === 'cachee' && k.pourquoi !== null ? (m.raisonsHier ?? []).find((r) => r.rang === k.pourquoi) ?? null : null;
   const faces = m.proposes.map((v) => visage(v, {
-    taille: 'S',
+    taille: m.proposes.length > 5 ? 'S' : null,
     pose: k.pose === v.id,
     grise: ailleurs.has(v.id),
     geste: () => { if (!inactif) void envoyer(g, 'POST /api/deviner/poser', { carte: k.id, visage: k.pose === v.id ? null : v.id }); },
   }));
+  const ouvrirPourquoi = () => { memoire.feuille = { sorte: 'pourquoi', carte: k.id, choisie: k.pourquoi }; g.rendre(); };
+  const raisonSeule = k.raison === 'cachee' ? t(C.raisonCachee) : k.raison === 'aucune' ? t(C.aucuneDansUneLigne) : raisonCitee(k.raison.texte);
   return h('div', { classe: `guess${k.passee ? ' passee' : ''}`, 'data-carte': k.id },
-    h('div', { classe: 'ans' }, ligne),
-    choisie !== null ? h('div', { classe: 'why' }, remplir(D.taDevinette, { raison: raisonCitee(choisie.texte) })) : null,
-    k.raison === 'cachee' && k.pose !== null
-      ? btn2(D.devineAussi, () => { memoire.feuille = { sorte: 'pourquoi', carte: k.id, choisie: k.pourquoi }; g.rendre(); }, { inactif })
-      : null,
-    h('div', { classe: 'row' },
-      h('div', { classe: 'faces', role: 'group', 'aria-label': ligne }, faces),
-      k.passee ? small(t(D.passee)) : lien(D.passer, () => { if (!inactif) void envoyer(g, 'POST /api/deviner/passer', { carte: k.id }); })));
+    h('div', { classe: 'tete-reponse' },
+      h('span', { classe: 'pos' }, t(nomPosition(k.position))),
+      k.passee ? small(t(D.passee)) : lien(D.passer, () => { if (!inactif) { apresPasser(); void envoyer(g, 'POST /api/deviner/passer', { carte: k.id }); } })),
+    h('div', { classe: `ans${typeof k.raison === 'string' ? ' sans-citation' : ''}` }, raisonSeule),
+    choisie !== null
+      ? h('div', { classe: 'why-ligne' }, h('span', { classe: 'why' }, remplir(D.taDevinette, { raison: raisonCitee(choisie.texte) })),
+        lien(D.changerPourquoi, () => { if (!inactif) ouvrirPourquoi(); }))
+      : k.raison === 'cachee' && k.pose !== null ? btn2(D.devineAussi, ouvrirPourquoi, { inactif }) : null,
+    h('div', { classe: 'faces', role: 'group', 'aria-label': ligne }, faces));
+}
+
+/**
+ * La rangée des réponses de la manche (D-114, point 2), sous la question, sur chaque écran : pour chaque réponse, sa
+ * position, puis l'initiale du proche posé dans le rond de serviette, « – » si la réponse est passée, son numéro tant
+ * que rien n'est posé. La réponse montrée est allumée ; un toucher mène à une autre. Une colonne par réponse, égales :
+ * la position n'est jamais coupée, au besoin elle passe sur deux lignes, et l'initiale reste dans son rond (si les deux
+ * ne tenaient pas, la position des réponses pas encore posées passerait avant tout). VoiceOver lit « Réponse 1 sur 3 :
+ * Favorable, Hugo ».
+ * @param {MancheOuverte} m @param {number} courante @param {(i: number) => void} aller
+ */
+function rangee(m, courante, aller) {
+  return h('nav', { classe: 'rangee', 'aria-label': t(D.question) }, m.cartes.map((k, i) => {
+    const v = k.pose === null ? null : m.proposes.find((x) => x.id === k.pose) ?? null;
+    const position = t(nomPosition(k.position));
+    const etat = v !== null ? v.pseudo : k.passee ? t(D.page.passee) : t(D.page.aPoser);
+    return h('button', {
+      type: 'button', classe: `page${i === courante ? ' courante' : ''}${v !== null ? ' posee' : ''}${k.passee ? ' passee' : ''}`,
+      'aria-current': i === courante ? 'step' : null,
+      'aria-label': remplir(D.page.lu, { n: i + 1, total: m.cartes.length, position, etat }),
+      geste: () => aller(i),
+    },
+    h('span', { classe: 'pos-page', 'aria-hidden': 'true' }, position),
+    h('span', { classe: 'rond-page', 'aria-hidden': 'true' }, v !== null ? v.rond : k.passee ? '–' : String(i + 1)));
+  }));
 }
 
 /** La feuille 2.2 : « Pourquoi, d'après toi ? », les quatre raisons d'hier, « Choisir ».
@@ -276,6 +326,14 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
     });
   }
   const inactif = vue.occupe || memoire.occupe || memoire.enAttente !== null;
+  // Une réponse par écran (D-114, point 2) : la réponse montrée est gardée par manche ; « Réponse suivante » et la
+  // rangée y mènent ; « Passer » mène à la suivante, sauf sur la dernière.
+  const cle = `${a.jour}:${e.cercle.id}`;
+  const total = e.cartes.length;
+  const n = Math.min(memoire.pages.get(cle) ?? 0, Math.max(0, total - 1));
+  const aller = (/** @type {number} */ i) => { memoire.pages.set(cle, i); g.rendre(); focaliserQuestion(); };
+  const derniere = n >= total - 1;
+  const k = e.cartes[n];
   const f = memoire.feuille;
   const feuilleOuverte = f === null ? null
     : f.sorte === 'relire' ? feuilleRelire(g, e)
@@ -288,19 +346,22 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
       repereEtVides(a),
       bandeauArrivee(a, g),
       bandeauIncomplet(a),
-      // Le cercle, le texte d'hier, la question et sa règle forment un seul bloc, serré, comme sur la maquette 2.1 : les
-      // cartes montent d'autant, et la première se voit sans défiler sur un iPhone SE.
-      h('div', null,
-        label(nomDeLaManche(e)),
-        h('div', { classe: 'small hier' }, h('span', null, remplir(D.hier, { titre: e.texteHier.titre })), h('span', { 'aria-hidden': 'true' }, '·'),
-          lien(D.relire, () => { memoire.feuille = { sorte: 'relire' }; g.rendre(); })),
-        h('h2', { classe: 'q', tabindex: -1 }, t(D.question)),
-        h('div', { classe: 'small' }, t(D.regle))),
-      h('div', { classe: 'cartes' }, e.cartes.map((k) => carte(g, e, k, inactif))),
+      // Le cercle et le texte d'hier sur une ligne ; la question, la rangée des réponses, puis la réponse, seule.
+      h('div', { classe: 'small hier' },
+        h('span', null, `${nomDeLaManche(e)} · ${remplir(D.hier, { titre: e.texteHier.titre })}`), h('span', { 'aria-hidden': 'true' }, '·'),
+        lien(D.relire, () => { memoire.feuille = { sorte: 'relire' }; g.rendre(); })),
+      h('h2', { classe: 'q', tabindex: -1 }, t(D.questionUne)),
+      total > 1 ? rangee(e, n, aller) : null,
+      k !== undefined ? carte(g, e, k, inactif, () => { if (!derniere) aller(n + 1); }) : null,
+      // La règle (D-024) sous la première réponse ; elle reste vraie pour les suivantes, qui ne la répètent pas.
+      n === 0 ? h('div', { classe: 'small regle-deviner' }, t(D.regle)) : null,
     ],
-    bas: [
+    bas: derniere ? [
       btn1(C.boutons.valider, () => void envoyer(g, 'POST /api/deviner/valider', { cercle: e.cercle.id }), { inactif }),
       small(t(D.apresValider)),
+      avis(memoire.avis),
+    ] : [
+      btn1(D.suivante, () => aller(n + 1), { inactif: vue.occupe }),
       avis(memoire.avis),
     ],
     feuille: feuilleOuverte,

@@ -14,7 +14,8 @@ import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Aujourdhui, EtapeEnAttendant, EtapeRepondre, Etat, ReponseFaite } from '../../src/contrat.ts';
 import {
-  attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme,
+  attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Taille,
+  type Theme,
 } from './harnais.ts';
 
 after(fermerLesNavigateurs);
@@ -535,5 +536,82 @@ describe('N10, le bloc du message de 18h, au compte à rebours (D-005, condition
         await o.fermer();
       }
     });
+  }
+});
+
+describe('Répondre se voit d’un bloc, sur chacun de ses trois écrans (D-112 ; D-114, point 1)', () => {
+  // Les tailles de D-112, posées explicitement (le `iphoneSE` du harnais mesure 320 × 568).
+  type Format = { nom: string; porte: 'app' | 'web'; ecran: { width: number; height: number }; zones: { top: number; bottom: number } | null };
+  const SE: Format = { nom: 'iPhone SE 375 × 667', porte: 'app', ecran: { width: 375, height: 667 }, zones: { top: 20, bottom: 0 } };
+  const I15: Format = { nom: 'iPhone 15 393 × 852', porte: 'app', ecran: { width: 393, height: 852 }, zones: { top: 59, bottom: 34 } };
+  const A360: Format = { nom: 'Android 360 × 780', porte: 'web', ecran: { width: 360, height: 780 }, zones: null };
+  const ouvrirAu = async (f: Format, theme: Theme, a: Aujourdhui, defi: boolean): Promise<PageOuverte> => {
+    const srv = serveur({ avant: a });
+    const etat: Etat = { ...ETAT, defi: defi ? { invitant: v('m-thomas', 'Thomas', 'T'), faits: 3 } : null,
+      ...(f.porte === 'web' ? { voies: { apple: false, google: true, email: false }, message: { disponible: false } } : {}) };
+    const api = (d: Demande) => (d.route === 'GET /api/etat' ? enveloppe(etat) : srv.repondre(d));
+    const o = f.porte === 'web'
+      ? await ouvrirPage({ porte: 'web', taille: 'android360', theme, api, web: { jeton: 'C'.repeat(43), notifications: 'accordees' } })
+      : await ouvrirPage({ taille: f === SE ? 'iphoneSE' : 'iphone15', theme, ecran: f.ecran, pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api });
+    if (f.porte === 'web') await o.page.setViewportSize(f.ecran);
+    if (f.zones) {
+      const cdp = await o.contexte.newCDPSession(o.page);
+      await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: f.zones } as never);
+    }
+    return o;
+  };
+  const pli = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const c = document.querySelector('section.ecran > .corps');
+    const fin = Math.min(window.innerHeight, c.getBoundingClientRect().top + c.clientHeight);
+    const caches = [...document.querySelectorAll('section.ecran button')].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return r.height > 0 && c.contains(b) && r.bottom > fin + 0.5;
+    }).map((b) => (b.getAttribute('aria-label') || b.innerText).trim());
+    return { deborde: c.scrollHeight - c.clientHeight, caches };
+  })()`) as Promise<{ deborde: number; caches: string[] }>;
+  // Le texte le plus long que le format permet : un titre de 60 signes, trois lignes de 90, quatre raisons de 110.
+  const R110 = (n: number) => `Raison numéro ${n} : une phrase longue qui remplit tout le format permis, cent dix signes au plus, pas un de plus.`.slice(0, 110);
+  const L90 = (n: number) => `Ligne ${n} du résumé, aussi longue que le format le permet : quatre-vingt-dix signes au plus.`.slice(0, 90);
+  const LONG: EtapeRepondre['texte'] = {
+    id: 'T06', titre: 'Un titre aussi long que le format le permet, soixante signes', lignes: [L90(1), L90(2), L90(3)],
+    raisons: [1, 2, 3, 4].map((r) => ({ rang: r as 1 | 2 | 3 | 4, texte: R110(r) })),
+  };
+  const rien = { deviner: 'rien' as const, repondre: 'en_cours' as const, cercles: [] };
+  const ETATS: { cas: string; a: Aujourdhui; defi?: boolean }[] = [
+    { cas: 'un texte ordinaire', a: aRepondre() },
+    { cas: 'le texte le plus long', a: aRepondre({ texte: LONG }) },
+    { cas: 'le texte le plus long, 1.12 et « Tu as rejoint Famille. »',
+      a: aRepondre({ rienADeviner: 'pour_l_instant_moins_de_trois', texte: LONG }, { repere: rien, bandeau: 'cercle_incomplet', arrivee: { cercle: FAMILLE } }) },
+    { cas: 'le texte le plus long, « Revoir la révélation » et un défi à finir', a: aRepondre({ texte: LONG }, { revoirRevelation: 'revoir' }), defi: true },
+    { cas: 'le texte le plus long, 5.12, « Revoir » et un défi', a: aRepondre({ rienADeviner: 'aujourd_hui', texte: LONG }, { repere: rien, revoirRevelation: 'revoir' }), defi: true },
+    // Hors de la liste, nommé dans le rapport du lot A : le texte le plus long avec 1.12, « Tu as rejoint Famille. » ET
+    // un défi à finir dépasse de 8 px sur le texte, sur l'iPhone SE.
+  ];
+  for (const f of [SE, I15, A360]) {
+    for (const theme of ['clair', 'sombre'] as Theme[]) {
+      test(`${f.nom}, ${theme} : ${ETATS.length} états, le texte, l’avis, la raison, rien sous le pli`, async () => {
+        for (const x of ETATS) {
+          const o = await ouvrirAu(f, theme, x.a, x.defi ?? false);
+          try {
+            await attendreEcran(o.page, 'repondre');
+            for (const [nom, geste] of [
+              ['repondre', null],
+              ['avis', async () => { await o.page.getByRole('button', { name: 'Donner mon avis' }).click(); }],
+              ['raison', async () => { await o.page.getByRole('button', { name: 'Favorable', exact: true }).click(); await o.page.getByRole('button', { name: 'Suivant' }).click(); }],
+            ] as const) {
+              if (geste) await geste();
+              await attendreEcran(o.page, nom);
+              await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+              await o.page.waitForTimeout(100);
+              assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${x.cas}, ${nom}`);
+              assert.deepEqual(await verifierEcran(o.page), [], `${x.cas}, ${nom}`);
+            }
+            assert.deepEqual(o.erreurs, [], x.cas);
+          } finally {
+            await o.fermer();
+          }
+        }
+      });
+    }
   }
 });
