@@ -20,7 +20,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type {
-  BilanEntree, CarteAccord, Droits, Etat, LienOuvert, ModeEntree, Reglages, ReponseAffichee, RevelationEntree, TexteARepondre, Visage,
+  BilanEntree, CarteAccord, Droits, EcranRejoindre, Etat, LienOuvert, ModeEntree, Reglages, ReponseAffichee, RevelationEntree, TexteARepondre, Visage,
 } from '../../src/contrat.ts';
 import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
 
@@ -52,10 +52,13 @@ const COMPTE = 'C'.repeat(43);
 const REGLAGES: Reglages = {
   pseudo: 'Marie', voie: 'apple', cercles: [{ id: 'c-famille', nom: 'Famille' }], message: { actif: true }, mesures: { compter: true }, finDuTest: null,
 };
+/** L'écran Rejoindre d'un joueur inscrit au bout du défi de Thomas (CONTRAT.md, 2.5 ; ecrans/compte.js). */
+const REJOINDRE: EcranRejoindre = { invitant: THOMAS, pseudo: REGLAGES.pseudo, pseudoPris: false, obstacle: null };
 
 /** Un serveur joué par le test : le défi d'un invité, d'un créateur ou d'un joueur inscrit, et ce qu'il a reçu. `session`
  *  et `accordAJour` : un joueur qui a déjà une session, devant une nouvelle carte ; `faits` : les textes auxquels il a
- *  déjà répondu. */
+ *  déjà répondu. Rejoindre (`GET` et `POST /api/rejoindre`) répond comme le vrai serveur : à un compte qui a fini le défi,
+ *  une fois ; ensuite, `etape_incorrecte`. */
 function serveur(o: {
   lien: LienOuvert; mode?: ModeEntree; inscrit?: boolean; reprises?: (ReponseAffichee | null)[]; coupe?: boolean;
   session?: Etat['session']; accordAJour?: boolean; faits?: 0 | 1 | 2;
@@ -66,6 +69,7 @@ function serveur(o: {
   let accordAJour = o.accordAJour ?? true;
   let faits: number = o.faits ?? 0;
   let coupe = o.coupe === true;
+  let rejoint = false;
   const etat = (): Etat => ({
     session, accordAJour, revelationAOuvrir: false, annonces: [], defi: null,
     voies: { apple: true, google: false, email: false }, message: { disponible: true },
@@ -105,6 +109,12 @@ function serveur(o: {
         return enveloppe(revelationDe(faits as 1, c.pari));
       }
       case 'GET /api/entree/bilan': return enveloppe(bilan());
+      case 'GET /api/rejoindre': return session === 'compte' && faits === 3 && !rejoint ? enveloppe(REJOINDRE) : erreur('etape_incorrecte', 409);
+      case 'POST /api/rejoindre': {
+        if (session !== 'compte' || faits < 3 || rejoint) return erreur('etape_incorrecte', 409);
+        rejoint = true;
+        return enveloppe({ cercle: REGLAGES.cercles[0] });
+      }
       default: return erreur('introuvable', 404);
     }
   };
@@ -466,7 +476,12 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       // Le bouton attend la fin d'un échange (`aria-disabled`) : on le touche une fois actif (revue de code de « Moi,
       // réduit », constat 10 : un toucher pendant l'attente était perdu, une fois sur sept environ).
       await o.page.getByRole('button', { name: 'Continuer' }).and(o.page.locator(':not([aria-disabled="true"])')).click();
-      await attendreEcran(o.page, 'rejoindre');
+      // Rejoindre chargé, pas son attente, qui porte le même nom : sans `GET /api/rejoindre`, l'attente ne durait que le
+      // temps du refus du serveur, et le test ne la voyait qu'au hasard.
+      await verifie(o.page, 'rejoindre');
+      const rejoindre = await texte(o.page);
+      for (const mot of ['Le cercle de Thomas', 'Tu y joueras sous ton pseudo, Marie.']) assert.ok(rejoindre.includes(m(mot)), `${mot} dans « ${rejoindre} »`);
+      assert.equal(srv.corpsDe('GET /api/rejoindre').length, 1);
     } finally {
       await o.fermer();
     }
