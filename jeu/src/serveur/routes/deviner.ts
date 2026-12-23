@@ -48,11 +48,12 @@
 // à 2-6.
 //
 // Lectures tranchées ici (proposées, à relire par Game design) :
-// - « éveillé » à l'étape 2 : sans la pause (2-13, étape 3), un cercle est éveillé pendant le jour d s'il comptait au
-//   moins trois membres à 18h la veille, c'est-à-dire trois membres arrivés avant la fermeture du texte d − 1 (règle 5,
-//   et le décor des journées de regles.md : « Amis », créé le mercredi, n'a sa première manche que le jeudi). Une ligne
-//   de `journee_cercle` pour ce jour, quand 2-13 l'écrira, l'emporte. Une manche déjà ouverte reste jouable même si un
-//   départ fait passer le cercle sous trois membres dans la journée ;
+// - « éveillé » (règle 5, la pause et le sommeil) : le jugement de 18h la veille, que tient ../eveil.ts (lot 2 du jeu
+//   entier) : au moins trois membres hors pause parmi ceux arrivés avant la fermeture du texte d − 1 (le décor des
+//   journées de regles.md : « Amis », créé le mercredi, n'a sa première manche que le jeudi). Il se fige dans la ligne
+//   de `journee_cercle` à la première lecture d'Aujourd'hui à partir de 18h10, à l'ouverture d'une manche, et juste
+//   avant un départ (`avantDepart`). Une manche déjà ouverte reste jouable même si un départ fait passer le cercle sous
+//   trois membres dans la journée ;
 // - une manche ouverte dont un départ a retiré toutes les cartes n'a plus rien à jouer : elle est sautée (« rien »), ou
 //   « fait » si elle était validée ;
 // - si les cercles du joueur changent dans la journée (il rejoint un cercle, un proche en quitte un), le plan peut
@@ -71,7 +72,6 @@ import {
   type Visage,
 } from '../../contrat.ts';
 import { ajouterCompteur } from '../../base/totaux.ts';
-import { REGLES } from '../../regles/constantes.ts';
 import {
   appliquerDepart, appliquerGeste, creerTirage, jourDeJeu as jourDuMoteur, portraitVu, redistribuer, revelerManche,
   servirLaJournee, type CarteEnJeu, type CarteServie, type CercleDuJour, type Curseur, type EtatManche, type Geste,
@@ -79,6 +79,7 @@ import {
   type ReponseMoteur, type TexteMoteur, type Verdict,
 } from '../../regles/index.ts';
 import { chiffrerPourquoi, dechiffrerPourquoi, dechiffrerReponse, deriverCle } from '../crypto.ts';
+import { eveilsDuJour, figerAvantDepart, figerLesEveils } from '../eveil.ts';
 import { ajouterJours, dimancheDeLaSemaine, jourDeDateISO, jourDeJeu } from '../horloge.ts';
 import { champsExacts, PasEncoreConstruit, type Contexte } from '../routeur.ts';
 import { lireTextes, raisonsAffichees, texteCourt, texteDuJour, texteMoteur, type TexteGarde } from '../textes.ts';
@@ -151,15 +152,13 @@ async function lireJournee(c: pg.ClientBase, cle: Buffer, joueur: string, mainte
     `SELECT m.id AS membre, m.cercle_id AS cercle, m.joueur_id AS joueur, j.pseudo, m.rond, m.arrive_le AS arrive
        FROM membre m JOIN joueur j ON j.id = m.joueur_id WHERE m.cercle_id = ANY ($1::uuid[]) ORDER BY m.arrive_le, m.id`,
     [ids])).rows;
-  const eveils = new Map((await c.query<{ cercle: string; eveille: boolean }>(
-    'SELECT cercle_id AS cercle, eveille FROM journee_cercle WHERE cercle_id = ANY ($1::uuid[]) AND jour = $2', [ids, jour])).rows
-    .map((l) => [l.cercle, l.eveille]));
+  // L'éveil du jour (règle 5) : la ligne figée, sinon le jugement calculé ici, sans rien écrire (../eveil.ts).
+  const eveils = await eveilsDuJour(c, ids, jour, maintenant, false);
   const cercles: CercleLu[] = places.map((p) => {
     const ms = membres.filter((m) => m.cercle === p.cercle).map((m): MembreLu => ({
       membre: m.membre, joueur: m.joueur, pseudo: m.pseudo ?? '', rond: m.rond, jourArrivee: jourMoteurDe(m.arrive),
     }));
-    const presents = ms.filter((m) => m.jourArrivee <= D - 1).length;
-    return { id: p.cercle, nom: p.nom ?? '', moi: p.membre, membres: ms, eveille: eveils.get(p.cercle) ?? presents >= REGLES.membresEveilles };
+    return { id: p.cercle, nom: p.nom ?? '', moi: p.membre, membres: ms, eveille: eveils.get(p.cercle) ?? false };
   });
 
   const texte = await texteDuJour(c, hier);
@@ -750,6 +749,8 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
         if (avecSession(ctx) && ctx.session.etat !== 'compte') return { erreur: 'etape_incorrecte' };
         return geste(ctx, ['introuvable', 'etape_incorrecte'], async (c, x) => {
           if (!UUID.test(e.cercle)) throw new Refus('introuvable');
+          // La manche s'ouvre sur l'éveil du jour : à partir de 18h10, il se fige ici s'il ne l'est pas déjà (../eveil.ts).
+          await figerLesEveils(c, x.session.joueur, x.maintenant);
           const j = await lireJournee(c, cle(), x.session.joueur, x.maintenant);
           if (!j.cercles.some((k) => k.id === e.cercle)) throw new Refus('introuvable');
           // Deux appareils qui ouvrent ensemble : la base n'écrit la manche qu'une fois (ON CONFLICT), et le second relit.
@@ -834,6 +835,8 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
     const places = (await c.query<{ membre: string; cercle: string }>(
       'SELECT id AS membre, cercle_id AS cercle FROM membre WHERE joueur_id = $1', [joueur])).rows
       .filter((p) => cercles === undefined || cercles.includes(p.cercle));
+    // L'éveil du jour (et, le lundi, celui du dimanche) se fige avant que le départ ne change les membres (../eveil.ts).
+    await figerAvantDepart(c, places.map((p) => p.cercle), maintenant);
     for (const p of places) {
       const manches = (await c.query<{ id: string; devineur: string; texte: string }>(
         `SELECT DISTINCT m.id, m.devineur_membre_id AS devineur, m.texte_id AS texte FROM manche m LEFT JOIN carte k ON k.manche_id = m.id
