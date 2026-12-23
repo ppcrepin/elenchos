@@ -148,8 +148,15 @@ async function lancer(urlBase: string, cles: Record<string, string>) {
       if (corps !== undefined) req.write(corps);
       req.end();
     });
+  /** Attend qu'une ligne du journal arrive : le journal d'un serveur arrive par morceaux, et une ligne écrite juste
+   *  après « pret » peut venir dans le morceau suivant (revue de code de la coupure, constat 5). */
+  const attendre = async (vrai: (l: Lu[]) => boolean, quoi: string): Promise<void> => {
+    const t0 = Date.now();
+    while (!vrai(lignes()) && Date.now() - t0 < 10_000) await new Promise((r) => setTimeout(r, 20));
+    assert.ok(vrai(lignes()), `${quoi} : ${sortie}`);
+  };
   return {
-    lignes, adresse,
+    lignes, adresse, attendre,
     etat: () => demande('GET', '/api/etat', { origin: APP }),
     coupure: (jeton: string, action: string) =>
       demande('POST', '/coupure', { origin: adresse, 'content-type': 'application/json' }, JSON.stringify({ jeton, action })),
@@ -193,7 +200,7 @@ describe('le vrai démarrage (principal.ts) : la coupure survit à un redémarra
   test('coupé par le lien : le jeu reste coupé après un redémarrage, sans planificateur ; deux serveurs se coupent puis se rouvrent ensemble en moins de 10 secondes', async () => {
     const a = await lancer(urlBase, cles);
     serveurs.push(a);
-    assert.ok(a.lignes().some((l) => l.detail === 'horloge en marche'), 'jeu ouvert : le planificateur démarre');
+    await a.attendre((l) => l.some((x) => x.detail === 'horloge en marche'), 'jeu ouvert : le planificateur démarre');
     assert.ok(!a.lignes().some((l) => l.evenement === 'coupure'), 'jeu ouvert : rien de la coupure au journal');
     const b = await lancer(urlBase, cles);
     serveurs.push(b);
@@ -232,11 +239,14 @@ describe('le vrai démarrage (principal.ts) : la coupure survit à un redémarra
     await a.arreter();
     const a2 = await lancer(urlBase, cles);
     serveurs.push(a2);
+    // Le planificateur démarrerait juste après « pret », avant toute demande servie : une fois la ligne d'une demande
+    // arrivée au journal, celle du planificateur serait arrivée avant elle.
+    assert.equal((await a2.etat()).statut, 503);
+    await a2.attendre((l) => l.some((x) => x.route === 'GET /api/etat' && x.statut === 503), 'la demande servie est au journal');
     const demarrage = a2.lignes();
     assert.ok(demarrage.some((l) => l.evenement === 'coupure' && l.detail === 'jeu coupe'), JSON.stringify(demarrage));
     assert.ok(!demarrage.some((l) => l.detail === 'horloge en marche'), 'coupé : pas de planificateur');
     assert.ok(demarrage.findIndex((l) => l.detail === 'jeu coupe') < demarrage.findIndex((l) => l.detail === 'pret'), 'l’état est lu avant d’écouter');
-    assert.equal((await a2.etat()).statut, 503);
     // Les pages fixes, et la page de la coupure, restent servies.
     const page = await new Promise<number>((r) => http.get(`http://127.0.0.1:${new URL(a2.adresse).port}/coupure`, (res) => { res.resume(); r(res.statusCode ?? 0); }));
     assert.equal(page, 200);
@@ -249,8 +259,8 @@ describe('le vrai démarrage (principal.ts) : la coupure survit à un redémarra
     while ((await b.etat()).statut !== 200 && Date.now() - t1 < 12_000) await new Promise((r) => setTimeout(r, 200));
     assert.equal((await b.etat()).statut, 200);
     assert.ok(Date.now() - t1 <= 10_500);
-    await new Promise((r) => setTimeout(r, 200));
     for (const s of [a2, b]) {
+      await s.attendre((l) => l.findLastIndex((x) => x.detail === 'horloge en marche') > l.findLastIndex((x) => x.detail === 'jeu rouvert'), 'le planificateur repart');
       const l = s.lignes();
       assert.deepEqual(l.filter((x) => x.evenement === 'coupure').map((x) => x.detail).slice(-1), ['jeu rouvert']);
       assert.ok(l.findLastIndex((x) => x.detail === 'horloge en marche') > l.findLastIndex((x) => x.detail === 'jeu rouvert'), 'le planificateur repart');
