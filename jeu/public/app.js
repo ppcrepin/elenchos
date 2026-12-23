@@ -50,6 +50,10 @@ const memoire = {
   onglet: 'aujourdhui',
   /** Le jeton d'appareil a été envoyé depuis l'ouverture de l'application. */
   abonnementEnvoye: false,
+  /** La session que disait le dernier état relu, sous le jeton actuel ; null juste après un jeton rangé (inconnue). Si
+   *  l'état suivant en dit une autre sans geste d'ici, la session a disparu (échue, effacée ailleurs).
+   *  @type {'aucune' | 'provisoire' | 'compte' | null} */
+  sessionVue: null,
 };
 
 /** @type {Omit<Vue, 'affichage'>} */
@@ -88,9 +92,13 @@ function rendre() {
   const racine = document.getElementById('application');
   if (!racine) return;
   const v = vueEntiere();
+  // Le titre de l'écran avait la main (VoiceOver le lisait) : le nouveau dessin la lui rend, sinon elle partirait avec
+  // l'écran remplacé (revue de code du 23 décembre 2026, constat 2 ; tous les écrans).
+  const titreAvant = racine.querySelector('h1, h2');
+  const titreActif = titreAvant !== null && document.activeElement === titreAvant;
   racine.replaceChildren(dessiner(v, gestes));
   const nom = v.affichage.choix.ecran + (v.affichage.choix.ecran === 'jeu' ? `:${v.affichage.choix.onglet}` : '');
-  if (nom !== ecranAffiche) {
+  if (nom !== ecranAffiche || titreActif) {
     ecranAffiche = nom;
     const titre = racine.querySelector('h1, h2');
     if (titre instanceof HTMLElement) titre.focus();
@@ -110,7 +118,16 @@ async function actualiser() {
   const r = await client.appeler('GET /api/etat', null);
   if (r.joint && r.reponse.ok) {
     // Une session échue, effacée ailleurs ou refusée : rien de l'ancien compte ne reste à l'écran du suivant (P-11).
-    if (r.reponse.donnees.session !== 'compte') oublierLaSession();
+    // Disparue sans geste d'ici, elle emporte aussi le parcours en cours, et l'abonnement de l'appareil sera renvoyé à
+    // la prochaine connexion (comme `oublierJeton`).
+    const session = r.reponse.donnees.session;
+    const avant = memoire.sessionVue;
+    memoire.sessionVue = session;
+    if (avant !== null && avant !== 'aucune' && session !== avant) {
+      oublierLaSession({ parcours: true });
+      memoire.abonnementEnvoye = false;
+      vue.message.abonne = false;
+    } else if (session !== 'compte') oublierLaSession();
     memoire.etat = r.reponse;
     memoire.horloge = { horloge: r.reponse.horloge, recuA: performance.now() };
     memoire.reseau = 'ok';
@@ -250,19 +267,32 @@ function oublierLien() {
   memoire.lien = null;
 }
 
-/** Ranger le jeton d'une session neuve (la session provisoire du défi, travail 2-2 ; ou un compte) dans le trousseau. Ce
- *  que les écrans gardaient de l'ancienne session s'efface (`oublierLaSession`, ecrans.js). @param {string} jeton */
+/** Ranger le jeton d'un compte retrouvé par l'accueil (la connexion d'ici, `connecter`) : ce que les écrans gardaient de
+ *  l'ancienne session s'efface, parcours compris (`oublierLaSession`, ecrans.js), avant le jeton rangé, et encore après :
+ *  rien de lu pendant l'écriture du trousseau ne reste (revue de code du 23 décembre 2026, constat 4). @param {string} jeton */
 async function changerJeton(jeton) {
-  oublierLaSession();
+  oublierLaSession({ parcours: true });
+  memoire.sessionVue = null;
   await client.changerJeton(jeton);
+  oublierLaSession({ parcours: true });
 }
-const rangerJeton = changerJeton;
+
+/** Ranger le jeton d'une session neuve pour le parcours qui la demande (la session provisoire du défi, travail 2-2 ; le
+ *  compte créé ou retrouvé, 2-3) : la même chose, sauf le parcours lui-même, qui continue. @param {string} jeton */
+async function rangerJeton(jeton) {
+  oublierLaSession();
+  memoire.sessionVue = null;
+  await client.changerJeton(jeton);
+  oublierLaSession();
+}
 
 /** Oublier la session (après « Tout effacer » ou la déconnexion, travail 2-9) : le jeton part de la mémoire et du
  *  trousseau, et l'abonnement de cet appareil sera renvoyé à la prochaine connexion. */
 async function oublierJeton() {
   oublierLaSession();
+  memoire.sessionVue = 'aucune';
   await client.oublierJeton();
+  oublierLaSession();
   memoire.abonnementEnvoye = false;
   vue.message.abonne = false;
 }

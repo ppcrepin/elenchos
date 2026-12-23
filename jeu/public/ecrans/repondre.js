@@ -75,6 +75,23 @@ const memoire = {
   zeroPour: /** @type {string | null} */ (null),
 };
 
+/** Le nombre d'oublis de la session : une réponse partie pour l'ancienne ne range rien, et ne repart jamais, sous le
+ *  jeton de la suivante. */
+let generation = 0;
+
+/** La session change, ou n'est plus un compte (ecrans.js, `oublierLaSession` ; revue de code du 23 décembre 2026,
+ *  constat 1) : rien du choix, des signalements ni de la réponse en route de l'ancienne ne reste. */
+export function oublierRepondre() {
+  generation += 1;
+  memoire.texte = null;
+  oublierLeChoix();
+  memoire.debutRaison = 0;
+  memoire.signales = new Set();
+  memoire.occupe = false;
+  memoire.messageTouche = false;
+  memoire.zeroPour = null;
+}
+
 function oublierLeChoix() {
   memoire.ecran = 'position';
   memoire.position = null;
@@ -88,11 +105,12 @@ function oublierLeChoix() {
 async function geste(g, f) {
   if (memoire.occupe) return;
   memoire.occupe = true;
+  const pour = generation;
   g.rendre();
   try {
     await f();
   } finally {
-    memoire.occupe = false;
+    if (pour === generation) memoire.occupe = false;
     g.rendre();
   }
 }
@@ -120,7 +138,9 @@ function entete(a) {
 /** Signale au serveur que l'écran Répondre de ce texte s'affiche (règle 6), une fois. Un texte déjà fermé : l'état est
  *  relu (la révélation, ou le texte suivant). @param {Gestes} g @param {string} texte */
 async function signaler(g, texte) {
+  const pour = generation;
   const r = await g.appeler('POST /api/repondre/ouvrir', { texte });
+  if (pour !== generation) return;
   if (!r.joint) { memoire.signales.delete(texte); return; }
   if (!r.reponse.ok && ['texte_ferme', 'etape_incorrecte', 'non_connecte', 'mise_a_jour_requise'].includes(r.reponse.erreur)) {
     oublierLeChoix();
@@ -219,7 +239,10 @@ async function valider(g, texte) {
 async function envoyer(g, envoi, secondes, renvoi) {
   await geste(g, async () => {
     memoire.avis = null;
+    const pour = generation;
     const r = await g.appeler('POST /api/repondre', envoi);
+    // La session a changé pendant l'envoi : rien n'est rangé, rien ne repart (ni la durée, ni un renvoi).
+    if (pour !== generation) return;
     if (!r.joint) {
       memoire.enAttente = { envoi, secondes, renvoyee: renvoi };
       memoire.avis = C.reseau.pasEnvoye;
@@ -260,6 +283,7 @@ async function envoyer(g, envoi, secondes, renvoi) {
 /** Le renvoi, une fois : au retour du réseau, ou au bout de `RENVOI_MS` si le téléphone croit en avoir (le serveur ne
  *  répondait pas). Après un second échec, « Valider » se touche de nouveau. @param {Gestes} g */
 function attendreLeReseau(g) {
+  const pour = generation;
   let fait = false;
   const relancer = () => {
     if (fait) return;
@@ -267,7 +291,7 @@ function attendreLeReseau(g) {
     window.removeEventListener('online', relancer);
     clearTimeout(minuterie);
     const x = memoire.enAttente;
-    if (x !== null && memoire.texte === x.envoi.texte) void envoyer(g, x.envoi, x.secondes, true);
+    if (x !== null && pour === generation && memoire.texte === x.envoi.texte) void envoyer(g, x.envoi, x.secondes, true);
   };
   window.addEventListener('online', relancer);
   const minuterie = setTimeout(relancer, RENVOI_MS);

@@ -77,6 +77,13 @@ const memoire = {
   occupe: false,
 };
 
+/** Une connexion faite par l'accueil, ou une session disparue sans geste d'ici (ecrans.js, `oublierLaSession`, avec le
+ *  parcours) : rien de la connexion ou de la création en cours de l'ancienne personne ne reste (revue de code du
+ *  23 décembre 2026, constat 1). */
+export function oublierLaConnexion() {
+  oublier();
+}
+
 /** Tout oublier : le compte est créé, le cercle rejoint, ou la connexion fermée. */
 function oublier() {
   Object.assign(memoire, {

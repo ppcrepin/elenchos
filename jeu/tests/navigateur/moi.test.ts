@@ -40,6 +40,8 @@ type ReponseMoi = Moi | 'introuvable' | 'erreur' | null;
 type Options = {
   moi?: () => ReponseMoi | Promise<ReponseMoi>; reglages?: Partial<Reglages>;
   vu?: () => { statut: number; corps: unknown }; etat?: () => Etat;
+  /** `GET /api/reglages` répond après ce délai (ms) : un dessin de plus, après Moi arrivé. */
+  delaiReglages?: number;
 };
 
 function serveur(o: Options = {}) {
@@ -56,7 +58,10 @@ function serveur(o: Options = {}) {
         if (m === null) return null;
         return m === 'introuvable' ? erreur('introuvable', 404) : m === 'erreur' ? erreur('erreur_serveur', 500) : enveloppe({ ...m, pseudo });
       }
-      case 'GET /api/reglages': return enveloppe(reglages);
+      case 'GET /api/reglages': {
+        if (o.delaiReglages) await new Promise((r) => setTimeout(r, o.delaiReglages));
+        return enveloppe(reglages);
+      }
       case 'POST /api/reglages/pseudo': {
         reglages = { ...reglages, pseudo: (d.corps as { pseudo: string }).pseudo };
         return enveloppe({ pseudo: reglages.pseudo });
@@ -362,9 +367,13 @@ describe('Moi, réduit : ce que dit la revue de code (23 décembre 2026)', () =>
       await p.page.evaluate(`window.dispatchEvent(new Event('online'))`);
       await attendre(() => srv.combien('GET /api/moi') >= 2, 'une relecture');
       await p.page.locator('section[data-ecran="moi"] .avis-ligne', { hasText: /\S/ }).first().waitFor();
-      const avis = await p.page.locator('section[data-ecran="moi"] .avis-ligne', { hasText: /\S/ }).first().boundingBox();
-      const portrait = await p.page.locator('.portrait').boundingBox();
-      assert.ok(avis && portrait && avis.y < portrait.y, 'l’avis au-dessus du portrait');
+      // Les deux mesurés d'un coup, dans la page : un dessin de plus (les Réglages lus d'avance) remplace l'écran.
+      const auDessus = await p.page.evaluate(`(() => {
+        const avis = [...document.querySelectorAll('section[data-ecran="moi"] .avis-ligne')].find((e) => e.textContent.trim() !== '');
+        const portrait = document.querySelector('section[data-ecran="moi"] .portrait');
+        return avis !== undefined && portrait !== null && avis.getBoundingClientRect().top < portrait.getBoundingClientRect().top;
+      })()`);
+      assert.equal(auDessus, true, 'l’avis au-dessus du portrait');
       assert.equal(await p.page.locator('.portrait .slider').count(), 8);
     } finally {
       await p.fermer();
@@ -538,9 +547,11 @@ describe('Moi, réduit : ce que dit la revue de code (23 décembre 2026)', () =>
     }
   });
 
-  test('à la première ouverture, la lecture de VoiceOver reprend sur le titre « Moi » une fois Moi arrivé', async () => {
+  test('à la première ouverture, la lecture de VoiceOver reprend sur le titre « Moi » une fois Moi arrivé, et le garde', async () => {
     const tard = retenue();
-    const srv = serveur({ moi: async () => { await tard.attendre(); return MOI_DE_THOMAS; } });
+    // Les Réglages, lus d'avance après Moi, arrivent plus tard : un dessin de plus, qui ne doit pas ôter la main au titre
+    // (revue de code du 23 décembre 2026, constat 2).
+    const srv = serveur({ moi: async () => { await tard.attendre(); return MOI_DE_THOMAS; }, delaiReglages: 200 });
     const p = await ouvrirPage({ pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
     try {
       await attendreEcran(p.page, 'aujourdhui');
@@ -559,6 +570,10 @@ describe('Moi, réduit : ce que dit la revue de code (23 décembre 2026)', () =>
         if (Date.now() > fin) assert.fail('le titre n’a pas la main');
         await new Promise((r) => setTimeout(r, 20));
       }
+      // Les Réglages arrivés, l'écran redessiné : le titre l'a toujours.
+      await attendre(() => srv.combien('GET /api/reglages') >= 1, 'les Réglages lus d’avance');
+      await new Promise((r) => setTimeout(r, 400));
+      assert.ok(await surLeTitre(), 'le titre garde la main après le dessin suivant');
     } finally {
       tard.lacher();
       await p.fermer();

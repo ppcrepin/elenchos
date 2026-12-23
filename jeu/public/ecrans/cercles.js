@@ -302,13 +302,15 @@ async function envoyerInvitation(g) {
 
 /** @param {Gestes} g @param {{ sorte: 'inviter' } & SousInviter} s */
 async function chargerInviter(g, s) {
+  const pour = generation;
   if (s.cercle === null) {
     const l = await g.appeler('GET /api/cercles', null);
+    if (pour !== generation) return;
     if (l.joint && l.reponse.ok) s.cercle = l.reponse.donnees.cercles[0]?.id ?? null;
     if (s.cercle === null) { memoire.sous = null; return; }
   }
   const r = await g.appeler('POST /api/inviter/voir', { cercle: s.cercle });
-  if (!r.joint) return;
+  if (!r.joint || pour !== generation) return;
   if (r.reponse.ok) s.ecran = r.reponse.donnees;
   else if (r.reponse.erreur === 'introuvable') memoire.sous = null;
   // Un chargement ne relit jamais l'état lui-même (sauf session refusée) : relire l'état le relancerait, en boucle.
@@ -554,7 +556,10 @@ async function parier(g) {
   if (m === null || m.etat !== 'texte' || pari === null) return;
   await geste(g, async () => {
     memoire.miroir.avis = null;
+    const pour = generation;
     const r = await g.appeler('POST /api/miroir/parier', { cercle: m.cercle.id, texte: m.texte.id, pari });
+    // La session a changé pendant le pari : sa réponse ne se range pas pour la suivante.
+    if (pour !== generation) return;
     if (!r.joint) { memoire.miroir.avis = C.reseau.injoignable; return; }
     if (r.reponse.ok) {
       memoire.miroir.revele = r.reponse.donnees;

@@ -64,6 +64,23 @@ const memoire = {
   avis: null,
 };
 
+/** Le nombre d'oublis de la session : un geste parti pour l'ancienne ne range rien, et ne repart jamais, sous le jeton
+ *  de la suivante. */
+let generation = 0;
+
+/** La session change, ou n'est plus un compte (ecrans.js, `oublierLaSession` ; revue de code du 23 décembre 2026,
+ *  constat 1) : ni l'Aujourd'hui rendu par un geste (les cartes des proches), ni la feuille, ni le geste en route. */
+export function oublierDeviner() {
+  generation += 1;
+  memoire.rendu = null;
+  memoire.feuille = null;
+  memoire.ouvertures = new Set();
+  memoire.ferme = false;
+  memoire.occupe = false;
+  memoire.enAttente = null;
+  memoire.avis = null;
+}
+
 /** Le plus récent des deux : l'Aujourd'hui que l'onglet a chargé, ou celui qu'un geste vient de rendre.
  *  @param {Aujourdhui} a */
 function aJour(a) {
@@ -85,9 +102,12 @@ async function envoyer(g, route, envoi, renvoi = false) {
   if (memoire.occupe && !renvoi) return;
   memoire.occupe = true;
   memoire.avis = null;
+  const pour = generation;
   g.rendre();
   try {
     const r = await g.appeler(route, envoi);
+    // La session a changé pendant le geste : rien n'est rangé, rien ne repart.
+    if (pour !== generation) return;
     if (!r.joint) {
       memoire.enAttente = { route, envoi, renvoye: renvoi };
       memoire.avis = C.reseau.pasEnvoye;
@@ -122,20 +142,21 @@ async function envoyer(g, route, envoi, renvoi = false) {
     }
     memoire.avis = g.messageErreur(code);
   } finally {
-    memoire.occupe = false;
+    if (pour === generation) memoire.occupe = false;
     g.rendre();
   }
 }
 
 /** Le renvoi automatique d'un geste parti sans réponse : au retour du réseau, ou au bout de 15 secondes. @param {Gestes} g */
 function attendreLeReseau(g) {
+  const pour = generation;
   let fait = false;
   const renvoyer = () => {
     if (fait) return;
     fait = true;
     window.removeEventListener('online', renvoyer);
     const x = memoire.enAttente;
-    if (x !== null && !x.renvoye) void envoyer(g, x.route, x.envoi, true);
+    if (x !== null && !x.renvoye && pour === generation) void envoyer(g, x.route, x.envoi, true);
   };
   window.addEventListener('online', renvoyer);
   setTimeout(renvoyer, RENVOI_MS);

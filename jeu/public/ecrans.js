@@ -20,10 +20,13 @@
 import { bandeauReseau } from './composants.js';
 import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui, oublierAujourdhui } from './ecrans/aujourdhui.js';
 import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierLeCercle } from './ecrans/cercles.js';
-import { carte, entree, finEntree, lien } from './ecrans/entree.js';
+import { oublierLaConnexion } from './ecrans/compte.js';
+import { oublierDeviner } from './ecrans/deviner.js';
+import { carte, entree, finEntree, lien, oublierLeDefi } from './ecrans/entree.js';
 import { chargerMoi, ongletMoi, quitterMoi } from './ecrans/moi.js';
 import { finDuTest, oublierLeCompte } from './ecrans/reglages.js';
-import { revelation, revelationPrendLaMain } from './ecrans/revelation.js';
+import { oublierRepondre } from './ecrans/repondre.js';
+import { oublierLaRevelation, revelation, revelationPrendLaMain } from './ecrans/revelation.js';
 import { accueil, appareil, chargement, horsLigne, injoignable, miseAJour } from './ecrans/socle.js';
 import { barreOnglets } from './onglets.js';
 
@@ -66,13 +69,30 @@ function point(vue, g) {
   void chargerPourLePoint(vue, g).then(() => { if (journeeAFaire() !== avant) g.rendre(); });
 }
 
-/** La session change (un jeton rangé, ou oublié), ou l'état relu n'est plus celui d'un compte (app.js) : ce que les
- *  écrans gardent de l'ancienne s'efface, Aujourd'hui, Le Cercle, Moi et les Réglages (P-11 ; revues de code du
- *  23 décembre 2026 : ta journée, constat 5 ; « Moi, réduit », constats 1 et 8). L'écran ouvert, lui, ne change pas. */
-export function oublierLaSession() {
+/**
+ * La session change (un jeton rangé, ou oublié), ou l'état relu n'est plus celui d'un compte (app.js) : ce que les
+ * écrans gardent de l'ancienne s'efface, Aujourd'hui (Répondre, Deviner, la révélation et la fiche compris), Le Cercle,
+ * Moi et les Réglages (P-11 ; revues de code du 23 décembre 2026 : ta journée, constat 5 ; « Moi, réduit », constats 1
+ * et 8 ; ta journée et Moi, constat 1). Chacun de ces modules compte ses oublis : une lecture ou un geste partis pour
+ * l'ancienne session n'y rangent rien, et rien ne repart sous le jeton de la suivante. L'écran ouvert, lui, ne change
+ * pas.
+ * `parcours` : aussi le défi (entree.js) et la connexion ou la création de compte (compte.js). Ces deux-là portent le
+ * parcours de la personne qui tient l'iPhone à travers ses propres changements de jeton (la session provisoire de la
+ * carte, le compte créé ou retrouvé), et s'oublient à leur fin ; ils ne s'oublient ici que pour une connexion faite par
+ * l'accueil, ou une session disparue sans geste d'ici (échue, effacée d'un autre appareil).
+ * @param {{ parcours?: boolean }} [o]
+ */
+export function oublierLaSession(o = {}) {
   oublierAujourdhui();
+  oublierRepondre();
+  oublierDeviner();
+  oublierLaRevelation();
   oublierLeCercle();
   oublierLeCompte();
+  if (o.parcours) {
+    oublierLeDefi();
+    oublierLaConnexion();
+  }
 }
 
 /** Chaque écran du choix (ecran.js). Le type exige un écran pour chaque `Choix`. @type {Readonly<Record<NomEcran, Ecran>>} */

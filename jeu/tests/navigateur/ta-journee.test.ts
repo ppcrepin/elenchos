@@ -382,3 +382,165 @@ describe('le créateur, après Inviter (onboarding.md, étape 6)', () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// La session change : rien de l'ancienne (revue de code de « Ta journée et Moi », 23 décembre 2026, constat 1, la ligne
+// rouge). Thomas joue sur l'iPhone ; sa session tombe (échue, effacée d'un autre appareil) ; Léa se connecte le même jour
+// sur le même iPhone. Rien de ce que Thomas avait choisi, lu ou envoyé ne se montre, et rien ne repart sous la session
+// de Léa. Les deux premiers tests sont les sondes du relecteur, telles quelles dans leur déroulé.
+
+describe('la session change : rien de l’ancienne ne reste', () => {
+  const FAMILLE = { id: 'c-famille', nom: 'Famille' };
+  const HUGO = v('m-hugo', 'Hugo', 'H');
+  const REVELATION = {
+    texte: { id: 'T04', titre: 'Cantine gratuite en primaire' }, reprise: null,
+    etapes: [
+      { id: 'a-1', type: 'attribution', cercle: FAMILLE, rang: 1, total: 2,
+        carte: { position: 2, raison: { rang: 2, texte: 'Ça coûte trop cher.' }, pari: null, auteur: HUGO, verdict: 'passe', saRaison: null }, points: null },
+      { id: 'a-2', type: 'attribution', cercle: FAMILLE, rang: 2, total: 2,
+        carte: { position: 4, raison: { rang: 1, texte: 'Aucun enfant.' }, pari: null, auteur: HUGO, verdict: 'passe', saRaison: null }, points: null },
+    ],
+  };
+  const enAttendant = (revoir: 'revoir' | null): Aujourdhui => ({ ...ATTENTE, revoirRevelation: revoir });
+  const DEHORS: Etat = { ...ETAT, session: 'aucune', parcours: { etape: 'dehors' } };
+  /** L'état relu, par le retour au premier plan (le réseau, lui, ne bouge pas). */
+  const relire = (page: import('playwright-core').Page) => page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+  const tout = async (page: import('playwright-core').Page) => (await page.locator('#application').innerText()).replace(/\s+/g, ' ');
+
+  test('sonde 1 : la révélation ouverte de Thomas ne s’affiche pas à Léa', async () => {
+    let etat: Etat = ETAT;
+    let qui: 'thomas' | 'lea' = 'thomas';
+    const api = (d: Demande) => {
+      switch (d.route) {
+        case 'GET /api/etat': return enveloppe(etat);
+        case 'GET /api/aujourdhui': return enveloppe(enAttendant(qui === 'thomas' ? 'revoir' : null));
+        case 'GET /api/revelation': return qui === 'thomas' ? enveloppe(REVELATION) : erreur('rien_a_reveler', 409);
+        case 'POST /api/vu': case 'POST /api/revelation/etape': return enveloppe({ note: true });
+        default: return erreur('introuvable', 404);
+      }
+    };
+    const o = await ouvrirPage({ pont: { jeton: 'A'.repeat(43) }, api });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      await o.page.getByRole('button', { name: /Revoir la révélation/ }).click();
+      await attendreEcran(o.page, 'revelation_attribution');
+      assert.ok((await tout(o.page)).includes('Cantine'), 'Thomas voit sa révélation');
+      etat = DEHORS;
+      await relire(o.page);
+      await attendreEcran(o.page, 'accueil');
+      qui = 'lea';
+      etat = ETAT;
+      await relire(o.page);
+      await o.page.waitForSelector('section.ecran:not([data-ecran="accueil"])');
+      await new Promise((r) => setTimeout(r, 500));
+      const vu = await tout(o.page);
+      assert.ok(!vu.includes('Cantine') && !vu.includes('Hugo') && !vu.includes('coûte'), `rien de Thomas : « ${vu} »`);
+      assert.equal(await o.page.locator('[data-revelation]').count(), 0, 'la révélation est fermée');
+      assert.equal(await o.page.evaluate('document.documentElement.dataset.palette ?? null'), null, 'la palette du soir est partie');
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('sonde 2 : la position choisie par Thomas, pas envoyée, n’est pas choisie pour Léa', async () => {
+    let etat: Etat = ETAT;
+    const api = (d: Demande) => {
+      switch (d.route) {
+        case 'GET /api/etat': return enveloppe(etat);
+        case 'GET /api/aujourdhui': return enveloppe(REPONDRE);
+        case 'POST /api/repondre/ouvrir': case 'POST /api/vu': return enveloppe({ note: true });
+        default: return erreur('introuvable', 404);
+      }
+    };
+    const o = await ouvrirPage({ pont: { jeton: 'A'.repeat(43) }, api });
+    try {
+      await attendreEcran(o.page, 'repondre');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      assert.equal(await o.page.locator('[aria-pressed="true"]').count(), 1);
+      etat = DEHORS;
+      await relire(o.page);
+      await attendreEcran(o.page, 'accueil');
+      etat = ETAT;
+      await relire(o.page);
+      await attendreEcran(o.page, 'repondre');
+      await new Promise((r) => setTimeout(r, 300));
+      assert.deepEqual(await o.page.locator('[aria-pressed="true"]').allInnerTexts(), [], 'rien de choisi');
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('la réponse de Thomas partie sans retour ne repart jamais sous la session de Léa (Répondre)', async () => {
+    let etat: Etat = ETAT;
+    const envois: unknown[] = [];
+    const api = (d: Demande) => {
+      switch (d.route) {
+        case 'GET /api/etat': return enveloppe(etat);
+        case 'GET /api/aujourdhui': return enveloppe(REPONDRE);
+        case 'POST /api/repondre/ouvrir': case 'POST /api/vu': return enveloppe({ note: true });
+        // Le réseau tombe pendant l'envoi de Thomas ; ensuite, tout envoi arriverait.
+        case 'POST /api/repondre': envois.push(d.corps); return envois.length === 1 ? null : erreur('deja_repondu', 409);
+        default: return erreur('introuvable', 404);
+      }
+    };
+    const o = await ouvrirPage({ pont: { jeton: 'A'.repeat(43) }, api });
+    try {
+      await attendreEcran(o.page, 'repondre');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await attendreEcran(o.page, 'raison');
+      await o.page.locator('section.ecran .opt').first().click();
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      const fin = Date.now() + 3000;
+      while (envois.length === 0 && Date.now() < fin) await new Promise((r) => setTimeout(r, 20));
+      assert.equal(envois.length, 1, 'l’envoi de Thomas, sans retour');
+      etat = DEHORS;
+      await relire(o.page);
+      await attendreEcran(o.page, 'accueil');
+      etat = ETAT;
+      await relire(o.page);
+      await attendreEcran(o.page, 'repondre');
+      // Le réseau revient : le renvoi de Thomas ne part pas.
+      await o.page.evaluate(`window.dispatchEvent(new Event('online'))`);
+      await new Promise((r) => setTimeout(r, 500));
+      assert.equal(envois.length, 1, 'rien n’est reparti');
+      assert.deepEqual(await o.page.locator('[aria-pressed="true"]').allInnerTexts(), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le geste de Thomas parti sans retour ne repart jamais sous la session de Léa (Deviner)', async () => {
+    let etat: Etat = ETAT;
+    let poses = 0;
+    const api = (d: Demande) => {
+      switch (d.route) {
+        case 'GET /api/etat': return enveloppe(etat);
+        case 'GET /api/aujourdhui': return enveloppe(DEVINER);
+        case 'POST /api/deviner/ouvrir': case 'POST /api/vu': return enveloppe(DEVINER);
+        case 'POST /api/deviner/poser': poses += 1; return poses === 1 ? null : enveloppe(DEVINER);
+        default: return erreur('introuvable', 404);
+      }
+    };
+    const o = await ouvrirPage({ pont: { jeton: 'A'.repeat(43) }, api });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await o.page.getByRole('button', { name: 'Hugo' }).first().click();
+      const fin = Date.now() + 3000;
+      while (poses === 0 && Date.now() < fin) await new Promise((r) => setTimeout(r, 20));
+      assert.equal(poses, 1, 'le geste de Thomas, sans retour');
+      etat = DEHORS;
+      await relire(o.page);
+      await attendreEcran(o.page, 'accueil');
+      etat = ETAT;
+      await relire(o.page);
+      await attendreEcran(o.page, 'deviner');
+      await o.page.evaluate(`window.dispatchEvent(new Event('online'))`);
+      await new Promise((r) => setTimeout(r, 500));
+      assert.equal(poses, 1, 'rien n’est reparti');
+      assert.equal(await o.page.locator('[aria-pressed="true"]').count(), 0, 'rien de posé');
+    } finally {
+      await o.fermer();
+    }
+  });
+});

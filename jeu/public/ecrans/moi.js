@@ -71,8 +71,6 @@ const memoire = {
   /** La barre pleine que l'écran a dessinée : une relecture ne la remplace pas tant que l'onglet reste ouvert (la
    *  réponse suivante, une fois la barre notée vue, ne la porte plus). @type {Moi['barre']} */
   pleineDessinee: null,
-  /** L'écran d'attente s'est montré : la lecture de VoiceOver reprendra sur le titre quand Moi arrivera. */
-  attendu: false,
   /** @type {string | null} */
   avis: null,
 };
@@ -187,17 +185,6 @@ function enTete(vue, g) {
     h('span', { classe: 'texte-systeme roue', 'aria-hidden': 'true' }, '⚙'), h('span', null, t(R.titre))));
 }
 
-/** Après l'attente, la lecture de VoiceOver reprend sur le titre : l'écran entier vient d'être remplacé, et avec lui ce
- *  que VoiceOver lisait (constat 7). @param {HTMLElement} e */
-function reprendreSurLeTitre(e) {
-  if (!memoire.attendu) return e;
-  memoire.attendu = false;
-  requestAnimationFrame(() => {
-    const titre = document.querySelector('section.ecran[data-ecran="moi"] h1');
-    if (titre instanceof HTMLElement && document.activeElement !== titre) titre.focus();
-  });
-  return e;
-}
 
 /** 5.11, réduit. @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets @param {Moi} moi */
 function dessinerMoi(vue, g, onglets, moi) {
@@ -208,7 +195,7 @@ function dessinerMoi(vue, g, onglets, moi) {
   const reste = montres.length < moi.curseurs.length;
   const ligne = motsDeLaLigne(moi.ligne);
   noterLaBarrePleine(g, moi);
-  return reprendreSurLeTitre(ecran({
+  return ecran({
     nom: 'moi', onglets,
     corps: [
       enTete(vue, g),
@@ -224,7 +211,7 @@ function dessinerMoi(vue, g, onglets, moi) {
         reste ? small(t(M.dAutres)) : null),
       memoire.avis === null ? avis(null) : null,
     ],
-  }));
+  });
 }
 
 /** L'onglet Moi. Reçoit la barre des onglets à poser en bas. @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets */
@@ -242,8 +229,8 @@ export function ongletMoi(vue, g, onglets) {
   if (memoire.repli) return ongletMoiEtape2(vue, g, onglets);
   const moi = memoire.moi;
   if (moi !== null) return dessinerMoi(vue, g, onglets, moi);
-  if (memoire.avis !== null) return reprendreSurLeTitre(ecran({ nom: 'moi', onglets, corps: [enTete(vue, g), avis(memoire.avis)] }));
+  if (memoire.avis !== null) return ecran({ nom: 'moi', onglets, corps: [enTete(vue, g), avis(memoire.avis)] });
   if (memoire.enCours === null) void relire(g).then(() => g.rendre());
-  memoire.attendu = true;
+  // L'attente porte déjà le titre : quand Moi arrive, app.js (`rendre`) lui rend la main s'il l'avait (constat 7).
   return ecran({ nom: 'moi', onglets, corps: [enTete(vue, g), h('div', { 'aria-busy': 'true' })] });
 }

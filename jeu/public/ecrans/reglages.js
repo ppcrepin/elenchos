@@ -101,6 +101,9 @@ let generation = 0;
 export function oublierLeCompte() {
   generation += 1;
   for (const f of aOublierAussi) f();
+  // Un sous-écran des Réglages (le pseudo, « Tout effacer ? »…) ne reste pas ouvert pour la session suivante ; l'écran de
+  // fin d'un effacement, si (revue de code du 23 décembre 2026, constat 3).
+  if (memoire.ou !== 'efface') memoire.ou = 'moi';
   memoire.reglages = null;
   memoire.etatReglages = 'a_charger';
   memoire.emporter = { ouvert: false, fichier: null, avis: null };
@@ -184,7 +187,9 @@ export async function lireDroits(g) {
 
 /** `GET /api/droits`, pour N6 et « Signaler un problème ». @param {Gestes} g */
 async function chargerDroits(g) {
+  const pour = generation;
   const d = await lireDroits(g);
+  if (pour !== generation) return;
   if (d === null) { memoire.avis = C.reseau.injoignable; return; }
   memoire.droits = d;
 }
@@ -196,7 +201,10 @@ function basculerMessage(vue, g) {
   const allume = messageAllume(vue, r);
   void geste(g, async () => {
     if (allume || !r.message.actif) {
+      const pour = generation;
       const x = await g.appeler('POST /api/message', { actif: !allume });
+      // La session a changé pendant l'échange : les Réglages d'avant ne reviennent pas dans la mémoire.
+      if (pour !== generation) return;
       if (!x.joint) { memoire.avis = C.reseau.injoignable; return; }
       if (!x.reponse.ok) { memoire.avis = g.messageErreur(x.reponse.erreur); return; }
       memoire.reglages = { ...r, message: { actif: x.reponse.donnees.actif } };
@@ -216,7 +224,9 @@ function basculerMesures(g) {
   const r = memoire.reglages;
   if (r === null) return;
   void geste(g, async () => {
+    const pour = generation;
     const x = await g.appeler('POST /api/reglages/mesures', { compter: !r.mesures.compter });
+    if (pour !== generation) return;
     if (!x.joint) { memoire.avis = C.reseau.injoignable; return; }
     if (!x.reponse.ok) { memoire.avis = g.messageErreur(x.reponse.erreur); return; }
     memoire.reglages = { ...r, mesures: { compter: x.reponse.donnees.compter } };
@@ -229,7 +239,9 @@ function changerPseudo(g) {
   if (nouveau === '') return;
   void geste(g, async () => {
     memoire.avisChamp = null;
+    const pour = generation;
     const x = await g.appeler('POST /api/reglages/pseudo', { pseudo: nouveau });
+    if (pour !== generation) return;
     if (!x.joint) { memoire.avis = C.reseau.injoignable; return; }
     if (x.reponse.ok) {
       const r = memoire.reglages;
@@ -283,8 +295,10 @@ function toutEffacer(g) {
 
 /** Le fichier de « Emporter mes données », demandé à l'ouverture de la feuille. @param {Gestes} g */
 async function chargerLeFichier(g) {
+  const pour = generation;
   const x = await g.appeler('GET /api/reglages/donnees', null);
-  if (!memoire.emporter.ouvert) return;
+  // Le fichier de l'ancien compte ne se range jamais pour le suivant.
+  if (pour !== generation || !memoire.emporter.ouvert) return;
   if (!x.joint) { memoire.emporter.avis = C.reseau.injoignable; return; }
   if (!x.reponse.ok) { memoire.emporter.avis = g.messageErreur(x.reponse.erreur); return; }
   memoire.emporter.fichier = x.reponse.donnees;
