@@ -1,12 +1,12 @@
 # Envoyer Elenchos à Apple pour l'App Store : votre pas-à-pas
 
-*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées ; corrections relues le même jour par Cohérence et par le Vérificateur (`rapports/app-store-delta-coherence-d071.md`, `rapports/app-store-delta-verification-d071.md`), retouches appliquées. Restent à régler par l'équipe avant le jour de l'envoi : `rapports/pas-a-pas-app-store-points-a-confirmer.md`, points 1, 2 et 5. Réaligné le 23 décembre 2026 sur D-098 (vos proches sur iPhone à la sortie, sans TestFlight) : l'encadré de la partie 3, 6.1 geste 4, 6.2 en tête et geste 4 ; les renvois au brouillon 5.6 sont retirés ; le prix des commandes Scalingo, accepté (« Ce que ça coûte », 1.8, titres de 2, 2.3 et 6.3, 2.3 geste 6, 6.3 geste 2). Ce réalignement n'est pas encore relu. 6.2 décrit la page d'invitation telle qu'elle sera après la mise en ligne du 24 ; le 23 décembre, `main` dit encore « Cherche « Elenchos » dans l'App Store… ». À revérifier avant le 26.*
+*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées ; corrections relues le même jour par Cohérence et par le Vérificateur (`rapports/app-store-delta-coherence-d071.md`, `rapports/app-store-delta-verification-d071.md`), retouches appliquées. Restent à régler par l'équipe avant le jour de l'envoi : `rapports/pas-a-pas-app-store-points-a-confirmer.md`, points 1, 2 et 5. Réaligné le 23 décembre 2026 sur D-098 (vos proches sur iPhone à la sortie, sans TestFlight) : l'encadré de la partie 3, 6.1 geste 4, 6.2 en tête et geste 4 ; les renvois au brouillon 5.6 sont retirés ; le prix des commandes Scalingo, accepté (« Ce que ça coûte », 1.8, titres de 2, 2.3 et 6.3, 2.3 geste 6, 6.3 geste 2). Réalignement relu par Cohérence et par le Vérificateur le 23 décembre. 6.2 décrit la page d'invitation telle qu'elle sera après la mise en ligne du 24 ; le 23 décembre, `main` dit encore « Cherche « Elenchos » dans l'App Store… ». À revérifier avant le 26.*
 
 **En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
 
 **Ce que ça coûte.** Rien chez Apple : votre compte développeur est déjà payé, et l'envoi est gratuit. Chez Scalingo, les commandes des parties 2 et 6 lancent une copie du serveur pendant environ une minute : 0 € pendant l'essai gratuit, moins d'un centime après (environ 0,0004 € la minute, d'après la page des tarifs de Scalingo lue le 23 décembre). Vous les avez acceptées le 23 décembre (1.8). L'hébergement, lui, reste gratuit jusque vers le 20 janvier, puis coûte environ 26 € par mois : la question vous sera posée le 13 janvier. La vidéo de la partie 3 vous coûte votre premier cercle, encore vide : vous le recréez à la fin.
 
-**Deux choix de l'équipe** : la catégorie (4.1) et le pays (4.3). Vous les validez par la question « Dix choix » (D-077, D-079), pas en les tapant. Sans votre réponse, ne remplissez pas ces deux champs.
+**Deux choix de l'équipe** : la catégorie (4.1) et le pays (4.3). Vous les avez validés le 22 décembre : remplissez ces deux champs comme écrit.
 
 **Sommaire et déroulé**
 
@@ -19,7 +19,7 @@
 | Le jour de l'envoi, le soir | 4.5 et 4.6 : la page de la version ; puis 5. L'envoi | 35 min |
 | Quand Apple a dit oui, un matin de semaine | 6. La sortie, puis deux gestes de rangement | 20 min |
 
-**Le jour de l'envoi** est un jour qui suit la deuxième révélation : la révélation que vous filmez (3.4) a lieu à 18h le jour même. Si vous faites 5.2 le mardi 22 avant 16h30 (D-077, point 4, à ratifier), c'est au plus tôt le vendredi 25. Le vendredi 25 est le jour de Noël : vous choisissez le jour, l'équipe vous dit jusqu'à quand les textes d'avance tiennent (1.9).
+**Le jour de l'envoi** est un jour qui suit la deuxième révélation : la révélation que vous filmez (3.4) a lieu à 18h le jour même. Le premier jour du jeu est le 22 décembre : les deux révélations tombent le jeudi 24 et le vendredi 25 à 18h, et le jour de l'envoi est au plus tôt le samedi 26. Vous choisissez le jour, l'équipe vous dit jusqu'à quand les textes d'avance tiennent (1.9).
 
 **Quatre règles, pour tout ce qui suit.**
 1. **Une capture à l'équipe à la fin de chaque page d'App Store Connect**, comme d'habitude. Jamais une capture qui montre une clé, un mot de passe, un code, un QR code, l'onglet **Environment** de Scalingo ou le lien du relecteur (partie 2). **Jamais une capture d'Elenchos qui montre une réponse**, la vôtre ou celle d'un proche : cette conversation est tenue par une IA, et le jeu promet qu'aucune réponse ne va à une IA.
@@ -43,7 +43,7 @@
 Neuf conditions. S'il manque une des huit premières, on ne commence pas (pour 1.6 : sauf si vous avez choisi, par QCM, de sortir avec Apple seul). La neuvième, votre « allez-y », peut venir plus tard dans la journée : sans elle, seul l'envoi (5.1) attend.
 
 ### 1.1 Deux révélations faites (rien à faire)
-Les deux premières révélations de 18h ont eu lieu, et vous avez envoyé vos lignes du soir (premier pas-à-pas, `docs/etape-6/pas-a-pas-etape1.md`, 5.4). Si vous faites 5.2 le mardi 22 avant 16h30, ce sont le mercredi 23 et le jeudi 24 à 18h. Un soir où l'iPhone était éteint ne compte pas : on en ajoute un.
+Les deux premières révélations de 18h ont eu lieu, et vous avez envoyé vos lignes du soir (premier pas-à-pas, `docs/etape-6/pas-a-pas-etape1.md`, 5.4). Ce sont celles du jeudi 24 et du vendredi 25 à 18h : répondez au texte du jour avant 18h ces deux jours-là. Un soir où l'iPhone était éteint ne compte pas : on en ajoute un.
 
 ### 1.2 Les nouvelles captures (5 min, 0 €)
 L'équipe refait les images 1 à 3 de la fiche sur un vrai texte du jour, déjà révélé, sans nom de député ni de parti. L'image 4, les titres du dimanche, ne montre aucun texte. Les proches et leurs réponses, sur les images, restent inventés.
@@ -63,7 +63,7 @@ Sur votre PC, ouvrez `https://elenchos.osc-fr1.scalingo.io/confidentialite` (ave
 - Si elle dit « Service indisponible », un des trois réglages `RESPONSABLE`, `RESPONSABLE_PRENOM` ou `RESPONSABLE_CONTACT` manque chez Scalingo (fiche technique, partie 3) : écrivez-le-nous.
 
 ### 1.5 Vos réponses aux « Dix choix » (rien à faire)
-Vous avez répondu à la question « Dix choix » (D-077, D-079). Sinon, l'envoi attend.
+Vous avez répondu « Oui, tout valider » le 22 décembre. Rien à faire.
 
 ### 1.6 Google est réglé (rien à faire)
 5.5 du premier pas-à-pas est faite. Sinon, l'envoi attend. Envoyer la 1.0 sans Google modifierait D-075, point 1 : c'est vous qui tranchez, par un QCM.
@@ -90,7 +90,7 @@ Sans cet « allez-y », vous pouvez faire les parties 2 à 4, mais pas toucher l
 
 ## 2. Le lien du relecteur d'Apple (15 minutes la première fois, puis 3 minutes ; 0 € pendant l'essai gratuit, moins d'un centime après)
 
-Si vous avez déjà fabriqué le lien avec le guide court, passez à la partie 3 : le même lien sert. N'en fabriquez pas un second.
+Si vous avez déjà fabriqué le lien avec le guide court, passez à la partie 3 : le même lien sert. N'en fabriquez pas un second. Là où ce guide dit « l'e-mail de 2.3 » ou « le lien de 2.3 », c'est votre e-mail « Elenchos : lien du relecteur ».
 
 Le relecteur d'Apple doit pouvoir jouer sans jamais entrer dans un vrai cercle. Ce lien lui ouvre un cercle de démonstration, aux membres et aux réponses inventés. Il se fabrique par une commande sur le serveur. Le tableau de bord de Scalingo n'a pas de bouton pour cela : il faut l'outil de Scalingo, dans PowerShell, la fenêtre de commandes déjà présente sur votre PC (rapport du serveur, partie 4).
 
@@ -126,7 +126,7 @@ Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3)
 **Ne touchez pas ce lien sur votre iPhone avant 3.3.** Votre compte y est encore ouvert, et le serveur n'ouvre ce lien qu'à quelqu'un qui n'a pas de compte : l'écran vous dirait que le lien ne marche pas.
 
 ### 2.4 Si ça bloque
-- **Le geste 6 reste figé ou finit par « timeout ».** Votre réseau bloque une porte dont la commande a besoin (le port 5000, d'après la documentation de Scalingo). Essayez depuis un autre réseau, par exemple le partage de connexion de votre iPhone.
+- **Le geste 6 reste figé ou finit par « timeout ».** Votre réseau bloque une porte dont la commande a besoin (le port 5000, d'après la documentation de Scalingo). Essayez depuis un autre réseau, par exemple le partage de connexion de votre iPhone. Si cela bloque encore, écrivez-nous avant un troisième essai.
 - **Mot de passe ou code refusé** : refaites le geste 5.
 - **Autre chose** : une capture de la fenêtre, sans mot de passe, ni code, ni le lien, et on regarde ensemble.
 
@@ -138,7 +138,7 @@ Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3)
 
 **Ce que ça coûte** : votre premier cercle, encore vide. Vous effacez votre compte au début (3.2), et vous le recréez à la fin (3.7).
 
-**Votre père dans Chrome** : tournez cette vidéo avant de l'inviter ; sinon, « Tout effacer » vous sortirait de son cercle, avec vos réponses. Vos proches sur iPhone, eux, entrent à la sortie, par l'App Store.
+**Votre père dans Chrome** : tournez cette vidéo avant de l'inviter ; sinon, « Tout effacer » vous sortirait du cercle que vous partagez, avec vos réponses. Vos proches sur iPhone, eux, entrent à la sortie, par l'App Store.
 
 **Apple verra les réponses que vous donnez dans la vidéo.** Ce compte-là est effacé le soir même (3.5). Ni la vidéo ni une capture de ces écrans ne nous sont envoyées (règle 1).
 
@@ -176,7 +176,7 @@ Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3)
 Elenchos › **Moi** › **Réglages** › **Tout effacer**, puis confirmez. Le compte de la vidéo et son cercle de démonstration partent avec lui.
 
 ### 3.6 Sur un iPad, si vous en avez un sous la main (20 min, 0 €)
-Le même parcours, une fois, sans le filmer : Apple relit souvent sur iPad, et le jeu n'y a jamais tourné (D-077, point 2, à ratifier). Faites-le **avant de refaire votre cercle (3.7)** : un compte Elenchos déjà ouvert n'entre pas dans un cercle de démonstration.
+Le même parcours, une fois, sans le filmer : Apple relit souvent sur iPad, et le jeu n'y a jamais tourné (D-077, point 2). Faites-le **avant de refaire votre cercle (3.7)** : un compte Elenchos déjà ouvert n'entre pas dans un cercle de démonstration.
 1. Sur l'iPad, installez **TestFlight** depuis l'App Store. Il doit être ouvert avec le compte Apple qui a reçu l'invitation TestFlight ▲ (même geste qu'en 5.3, geste 2, du premier pas-à-pas). Installez Elenchos depuis TestFlight ▲.
 2. Mettez le lien dans Notes, comme en 3.1 (geste 3), puis ouvrez-le comme en 3.3 (geste 2).
 3. Jouez le parcours de 3.3, du début jusqu'à Répondre. Regardez : la fenêtre de connexion d'Apple s'ouvre et se referme bien ; rien n'est coupé à l'écran ; le clavier ne cache pas la case du pseudo.
@@ -215,7 +215,7 @@ Les pages 4.1 à 4.4 ne dépendent ni des captures, ni du lien, ni des vidéos :
 | **« Nom »** (Name) | Déjà `Elenchos`. N'y touchez pas. S'il dit autre chose, gardez-le et dites-le-nous. |
 | **« Sous-titre »** (Subtitle) ▲ | `Devine l’avis de tes proches` (28 signes, apostrophe comprise) |
 | **« Langue principale »** (Primary Language) ▲ | Déjà Français (France). N'y touchez pas. |
-| **« Catégorie »** (Category) ▲ | Principale : **« Jeux »** (Games). Sous-catégories : **« Questions-réponses »** (Trivia) ▲ et **« Jeux de société »** (Board) ▲. Rien d'autre. *Arbitrage de l'équipe, à ratifier (D-079, point 1) : voir « Dix choix ».* |
+| **« Catégorie »** (Category) ▲ | Principale : **« Jeux »** (Games). Sous-catégories : **« Questions-réponses »** (Trivia) ▲ et **« Jeux de société »** (Board) ▲. Rien d'autre. *Arbitrage de l'équipe (D-079, point 1).* |
 | **« Droits relatifs au contenu »** (Content Rights) ▲ | À « Votre app contient-elle, affiche-t-elle ou donne-t-elle accès à du contenu tiers ? » (Does your app contain, show, or access third-party content?) ▲ : **« Oui »** (Yes), puis **« J'ai les droits nécessaires »** (I have the necessary rights) ▲. Les textes et les votes sont des données publiques de l'Assemblée (`juridique.md`, 4.5). |
 | **« Contrat de licence »** (License Agreement) ▲ | Laissez le contrat standard d'Apple. |
 | **« Identifiant Apple »** (Apple ID) ▲ | Une suite de chiffres, **à lire, pas à taper**. Ce n'est pas votre identifiant de connexion. **Envoyez-le-nous** : ce n'est pas un secret. Il donne l'adresse d'Elenchos sur l'App Store, qui servira en 6.2. |
@@ -262,12 +262,12 @@ Apple demande à chaque développeur s'il est « commerçant » au sens de la lo
 | Champ | Ce que vous mettez |
 |---|---|
 | **« Prix »** (Price) ▲ | **0,00 €, « Gratuit »** (Free) ▲. Aucun achat, aucune publicité (D-042). |
-| **« Disponibilité de l'app »** (App Availability) ▲, les pays | **La France seulement**, pour la 1.0. « Qui, durée, droits » dit : « Dès 15 ans, tu peux donner ton accord sans tes parents », ce qui n'est vrai qu'en droit français. *Arbitrage de l'équipe, à ratifier (D-077, point 10) : voir « Dix choix ».* |
+| **« Disponibilité de l'app »** (App Availability) ▲, les pays | **La France seulement**, pour la 1.0. « Qui, durée, droits » dit : « Dès 15 ans, tu peux donner ton accord sans tes parents », ce qui n'est vrai qu'en droit français. *Arbitrage de l'équipe (D-077, point 10).* |
 | **« Précommande »** (Pre-Order) ▲ | Non. |
-| **« Apps pour iPhone et iPad sur les Mac avec puce Apple »** (iPhone and iPad Apps on Apple Silicon Macs) ▲ | **Décochez.** Sur un Mac, Elenchos ne montre que l'écran « Elenchos se joue sur iPhone » (D-077, point 2, à ratifier). |
+| **« Apps pour iPhone et iPad sur les Mac avec puce Apple »** (iPhone and iPad Apps on Apple Silicon Macs) ▲ | **Décochez.** Sur un Mac, Elenchos ne montre que l'écran « Elenchos se joue sur iPhone » (D-077, point 2). |
 | **« Apple Vision Pro »** (Apple Vision Pro Availability) ▲ | **Décochez.** Rien n'y a jamais été essayé. |
 
-L'iPad, lui, reste coché d'office : le jeu s'y joue comme sur l'iPhone (D-077, point 2, à ratifier). Il n'y a rien à faire pour lui.
+L'iPad, lui, reste coché d'office : le jeu s'y joue comme sur l'iPhone (D-077, point 2). Il n'y a rien à faire pour lui.
 
 ### 4.4 « Confidentialité de l'app » (App Privacy) (15 min, 0 €)
 Cette page dit aux joueurs ce que le jeu garde. Les réponses sont celles de `juridique.md`, 4.1, la référence.
@@ -459,7 +459,7 @@ Une version corrigée repart chez Apple avec un nouvel « allez-y » de votre pa
 1. Attendez que l'équipe vous écrive « vous pouvez publier » : elle vérifie d'abord que le serveur répond. Jamais vers 18h (fiche technique).
 2. Page de la version : **« Publier cette version »** (Release This Version) ▲.
 3. Elenchos apparaît sur l'App Store dans les heures qui suivent, parfois jusqu'à 24 heures (de mémoire ▲). Écrivez-nous l'heure de votre geste.
-4. **Vos proches sur iPhone** : une fois 6.2 faite (le bouton de la page en dépend), envoyez à chacun son invitation. Il installe Elenchos depuis l'App Store par le bouton de la page, puis touche de nouveau son invitation. Votre proche déjà invité en reçoit une nouvelle s'il le faut : nous vous le dirons.
+4. **Vos proches sur iPhone** : leur invitation part après 6.2 (voir la fin de 6.2).
 
 **Le lancement discret, jusqu'au second tour de la présidentielle (2 mai 2027)** (D-076, point 2) :
 - du bouche-à-oreille entre proches : vous envoyez Elenchos à ceux que vous voulez voir jouer ;
@@ -483,6 +483,8 @@ Avec elle, la page d'invitation montre un bouton « Installer Elenchos » qui m�
    > LIEN_APP_STORE posé, « pret » dans les Logs.
 
 Si `LIEN_APP_STORE` est encore nommé, ou si le serveur ne démarre pas : copiez-nous seulement les noms en majuscules de la ligne, et suivez la partie 6 du premier pas-à-pas.
+
+6. **Vos proches sur iPhone** : une fois 6.2 faite (le bouton de la page en dépend), envoyez à chacun son invitation. Il installe Elenchos depuis l'App Store par le bouton de la page, puis touche de nouveau son invitation. Votre proche déjà invité en reçoit une nouvelle s'il le faut : nous vous le dirons.
 
 ### 6.3 Effacer les comptes des relecteurs (5 min ; 0 € pendant l'essai gratuit, moins d'un centime après)
 Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.

@@ -1,6 +1,6 @@
 # Le chemin vers l'App Store, puis vers Chrome et les proches
 
-*23 décembre 2026, début d'après-midi (heure de Paris). Front-end et UX. État des lieux demandé par l'orchestrateur. Non relu : Cohérence et Vérificateur à faire avant tout envoi au porteur.*
+*23 décembre 2026, début d'après-midi (heure de Paris). Front-end et UX. État des lieux demandé par l'orchestrateur. Le réalignement sur D-098 est relu par Cohérence et par le Vérificateur (`rapports/realignement-d098-coherence.md`, `rapports/realignement-d098-verificateur.md`). Le reste, état de 13h30, ne l'est pas.*
 
 *Lu pour ce document : D-054, D-063, D-066, D-075 à D-096 ; `pas-a-pas-app-store.md` (parties 1 à 6) ; `prochaines-etapes-famille.md` ; `sortie/echeances.md` ; `sortie/fiche-app-store-textes.md` ; `sortie/fiche-app-store-technique.md` ; `premier-jour-propositions.md` ; `jeu/outils/captures-app-store.ts` ; `jeu/outils/fabrication/certificat-du-jour.ts`. Lu en plus, pour vérifier l'état réel : `sortie/allumer-le-serveur-23-decembre.md` (le premier jour), `certificat-du-jour.md` (résultat de 11h57), `sortie/testflight-proches-gestes.md` (5.6, brouillon), `rapports/premier-jour-ux.md`, `rapports/premier-jour-juridique.md`, `rapports/porte-web-integration.md`, `rapports/pas-a-pas-app-store-points-a-confirmer.md`, `sortie/textes-apres-jour-26.md`, `jeu/DECISIONS-TECHNIQUES.md` (1.15 à 1.17), `jeu/src/serveur/routes/entree.ts` (lien de relecture), l'état des branches.*
 
@@ -99,7 +99,7 @@ Au plus tôt le lundi 28. L'estimation va du 28 au 31 décembre, ou au début de
 | Date | Quoi | Pourquoi |
 |---|---|---|
 | **samedi 2 janvier, avant 15h** | Le lot allongé d'au moins un texte, en ligne, avec le feu vert écrit du porteur la veille | La règle des 14 jours ne tient que jusqu'au 2 janvier (`echeances.md`), et le 3 janvier est un dimanche |
-| 3 janvier | Si un remplaçant des jours 21 ou 23, ou le texte de la case libre (au jour 28 si l'avance de D-097 est appliquée ; sinon au jour 26) n'est pas prêt, la question va au porteur | D-081, point 3 ; D-097, points 2 et 3 |
+| 3 janvier | Si un remplaçant des jours 21 ou 23, ou le texte de la case libre, au jour 28 (D-097 appliqué), n'est pas prêt, la question va au porteur | D-081, point 3 ; D-097, points 2 et 3 |
 | avant le 10 janvier | Les textes des jours 21 et 23 (11 et 13 janvier) en ligne | D-081, point 3 ; `echeances.md` |
 | 13 janvier | La question de l'hébergement (environ 26 € par mois à partir du 20 janvier environ) | D-055, D-063 |
 | deux semaines après la sortie | Les mises à jour promises, chacune relue par Apple ; la connexion par e-mail et le domaine. Le père refait alors trois gestes (D-094, point 3) | D-075 point 1, D-083 point 3, D-094 point 4 |
@@ -159,15 +159,15 @@ Au plus tôt le lundi 28. L'estimation va du 28 au 31 décembre, ou au début de
 
 ### 3.4 Les notes pour Apple
 
-Le texte de `juridique.md`, partie 5, repris en 4.5 i du guide. Il n'y a plus de relecture des testeurs : la colonne du milieu ne sert plus, et seule compte celle de l'App Store. Le texte préparé pour cette relecture (texte C du guide de l'étape 3) reste une base pour les notes de l'App Store (D-098).
+Le texte de `juridique.md`, partie 5, repris en 4.5 i du guide. Il n'y a plus de relecture des testeurs : sa colonne est retirée, et seule compte celle de l'App Store. Le texte préparé pour cette relecture (texte C du guide de l'étape 3) reste une base pour les notes de l'App Store (D-098).
 
-| Passage | Avec la version 18 (relecture des testeurs : sans objet, D-098) | Avec la nouvelle version (App Store, le 26) |
-|---|---|---|
-| « Moi › Réglages › Tout effacer » (point 5) et « Moi › Réglages › Signaler un problème » | inchangé | inchangé **si le mot « Réglages » est visible** à côté de la roue ; sinon : « Moi › gear icon (Réglages), top right › … » |
-| « (Google is also offered) » (point 3) | gardé si 5.5 est faite avant l'envoi de la demande | gardé |
-| « If the link opens Safari instead of the app, touch and hold the link and choose "Open in Elenchos" » | **retiré** : personne ne l'a essayé | selon le geste qui a marché en 3.3 |
-| « On iPad it runs in iPhone compatibility mode » | retiré, sauf essai sur un vrai iPad | gardé seulement après 3.6 |
-| Le reste (le jeu, le cercle de démonstration, la confidentialité, le contenu écrit par les joueurs) | inchangé | inchangé. Moi montre au joueur son propre portrait, que personne d'autre ne voit : « They are visible only inside the player's own circles » reste vrai. Ne rien ajouter |
+| Passage | Avec la nouvelle version (App Store, le 26) |
+|---|---|
+| « Moi › Réglages › Tout effacer » (point 5) et « Moi › Réglages › Signaler un problème » | inchangé **si le mot « Réglages » est visible** à côté de la roue ; sinon : « Moi › gear icon (Réglages), top right › … » |
+| « (Google is also offered) » (point 3) | gardé |
+| « If the link opens Safari instead of the app, touch and hold the link and choose "Open in Elenchos" » | selon le geste qui a marché en 3.3 |
+| « On iPad it runs in iPhone compatibility mode » | gardé seulement après 3.6 |
+| Le reste (le jeu, le cercle de démonstration, la confidentialité, le contenu écrit par les joueurs) | inchangé. Moi montre au joueur son propre portrait, que personne d'autre ne voit : « They are visible only inside the player's own circles » reste vrai. Ne rien ajouter |
 
 Seules les notes de l'App Store sont à préparer, puis à faire relire, avant l'envoi du 26. Si la version 18 part en repli (3.1), la ligne de Moi garde son chemin actuel (D-098).
 
@@ -259,6 +259,7 @@ Ce document recommandait de demander aujourd'hui à Apple la relecture de la ver
 | 15 | Le recomptage des textes devant le jeu pour le 26, et un texte prêt par jour de retard possible ; le premier allongement du lot en ligne le 2 janvier au plus tard | Contenu | le 26, puis le 2 janvier |
 | 16 | La version 1.0.1 prête à fabriquer (`MARKETING_VERSION`, contrôle de la fabrication) ; un geste écrit d'avance pour retirer un ancien certificat (partie 7) | Front-end | avant l'accord d'Apple |
 | 17 | Le message « Les prochaines étapes avant que la famille joue » mis à jour avec ce calendrier, en français courant (D-082) | Orchestrateur, UX | après les relectures de ce document |
+| 18 | Le guide du test seul dans le cercle de démonstration, promis au porteur : à écrire | Back-end et UX | après le lien |
 
 ---
 
@@ -280,17 +281,17 @@ Ce document recommandait de demander aujourd'hui à Apple la relecture de la ver
 | 10 | Demain, dès mon message | Installer la nouvelle version depuis TestFlight, et regarder la page « Qui, durée, droits » | 5 min |
 | 11 | Demain avant 18h | Répondre au texte du jour. **Sans cela, l'envoi à Apple recule d'un jour.** À 18h05, vos lignes du soir | 5 min |
 | 12 | Vendredi 25, avant 18h | Même chose | 5 min |
-| 13 | Le 24 ou le 25, si la version pour Chrome est prête | Répondre à ses questions, poser ses réglages chez Scalingo (guidé), m'écrire « allez-y » | 25 min |
+| 13 | Le 24 ou le 25, si la version pour Chrome est prête ; sinon, après la réponse d'Apple | Répondre à ses questions, poser ses réglages chez Scalingo (guidé), m'écrire « allez-y » | 25 min |
 | 14 | Samedi 26, le matin | Trois vérifications, puis récupérer les quatre images de la fiche | 10 min |
 | 15 | Samedi 26, avant 17h | Filmer le parcours pour le relecteur | 30 min |
 | 16 | Samedi 26, après 18h | Filmer la révélation, refaire votre cercle, mettre les vidéos sur votre PC | 45 min |
 | 17 | Samedi 26, le soir | Remplir la page de la version, m'écrire « allez-y », puis envoyer à Apple | 40 min |
 | 18 | Après le geste 16, si la version pour Chrome est allumée | Envoyer son invitation à votre père | 2 min |
-| 19 | Le jour où Apple dit oui, un matin de semaine | Publier, poser l'adresse de l'App Store chez Scalingo, effacer les comptes des relecteurs, puis envoyer son invitation à chaque proche sur iPhone : il installe Elenchos depuis l'App Store. Votre proche déjà invité en reçoit une nouvelle s'il le faut | 20 min, puis 2 min par proche |
+| 19 | Le jour où Apple dit oui, un matin de semaine | Publier, poser l'adresse de l'App Store chez Scalingo, effacer les comptes des relecteurs, puis envoyer son invitation à chaque proche sur iPhone : il installe Elenchos depuis l'App Store. Votre proche déjà invité en reçoit une nouvelle s'il le faut. Si Elenchos n'est visible sur l'App Store qu'après 15h, l'adresse et les invitations attendent le matin de semaine suivant | 20 min, puis 2 min par proche |
 
-En tout, environ 5 heures, réparties sur cinq jours. Avec la variante de la vidéo (partie 4.2), le geste 18 peut venir avant le 26.
+En tout, environ 5 heures, réparties sur cinq jours.
 
-*Renvois pour l'équipe : 1 = premier pas-à-pas 5.5 ; 2 = pas-à-pas App Store 4.1 à 4.4 ; 3 = 1.8, D-098 point 2 ; 4 = partie 2, `sortie/lien-relecteur-seul.md` ; 5 = D-098 point 1 ; 6 = D-078 ; 7 = `premier-jour-propositions.md` ; 9 = D-078 point 3 ; 11 et 12 = 1.1 et premier pas-à-pas 5.4 ; 13 = D-094 points 3 et 5 ; 14 = 1.2 à 1.4 ; 15 et 16 = 3.1 à 3.8 ; 17 = 4.5, 4.6, 1.9, 5.1 ; 18 = D-094 point 5, D-098 point 1 ; 19 = partie 6, D-098 point 1. Gestes 3, 4, 5, 10, 18 et 19 réalignés le 23 décembre (D-098).*
+*Renvois pour l'équipe : 1 = premier pas-à-pas 5.5 ; 2 = pas-à-pas App Store 4.1 à 4.4 ; 3 = 1.8, D-098 point 2 ; 4 = partie 2, `sortie/lien-relecteur-seul.md` ; 5 = D-098 point 1 ; 6 = D-078 ; 7 = `premier-jour-propositions.md` ; 9 = D-078 point 3 ; 11 et 12 = 1.1 et premier pas-à-pas 5.4 ; 13 = D-094 points 3 et 5 ; 14 = 1.2 à 1.4 ; 15 et 16 = 3.1 à 3.8 ; 17 = 4.5, 4.6, 1.9, 5.1 ; 18 = D-094 point 5, D-098 point 1 ; 19 = partie 6, D-098 point 1. Gestes 3, 4, 5, 10, 18 et 19 réalignés le 23 décembre (D-098). Si le porteur choisit la variante (4.2), le geste 18 peut venir avant le 26.*
 
 ---
 
@@ -298,7 +299,7 @@ En tout, environ 5 heures, réparties sur cinq jours. Avec la variante de la vid
 
 1. **L'App Store avant le lundi 28 décembre : non.** Il faut deux révélations (le 25 au plus tôt), puis au moins un jour de relecture chez Apple, puis une publication un matin de semaine. Il est plus probable entre le 29 et le 31, et en janvier si Apple demande une correction.
 2. **Les proches sur iPhone avant la sortie : non.** Ils installent Elenchos depuis l'App Store, à la sortie : au plus tôt le 28, plus probablement du 29 au 31. Les faire passer par le navigateur avant coûterait 4 à 5 jours de travail pour 0 à 2 jours gagnés (`rapports/proches-iphone-navigateur.md`) (recommandation de l'équipe, pas encore un choix du porteur).
-3. **Le père dans Chrome à Noël : possible, mais serré.** Il faut la version navigateur finie et relue, les réponses et les réglages du porteur, et les trois préalables de la première invitation. Elle n'a jamais tourné sur un vrai téléphone Android : une correction après son premier soir est probable. Après la sortie, une correction demande le feu vert la veille, jamais de 15h à 19h ni le dimanche.
+3. **Le père dans Chrome à Noël : seulement avec la variante de la vidéo (4.2), qui revient sur ce qui a été noté le 23 décembre (D-098 point 1). Sinon, le 26 au soir au plus tôt.** Il faut aussi la version navigateur finie et relue, les réponses et les réglages du porteur, la page « Si les données fuient » lue et la coupure essayée. Elle n'a jamais tourné sur un vrai téléphone Android : une correction après son premier soir est probable. Après la sortie, une correction demande le feu vert la veille, jamais de 15h à 19h ni le dimanche.
 4. **Les nouveaux écrans dans la 1.0 : seulement si tout passe du premier coup le 24.** Il y a eu trois refus de signature avant le succès d'aujourd'hui, et le certificat du jour n'a tourné qu'une fois.
 5. **Le nombre de certificats est limité.** Chaque fabrication envoyée garde le sien : la 18, celle du 24, puis chaque correction et chaque mise à jour. Apple limite le nombre de certificats de distribution par équipe, et l'équipe n'en connaît pas le chiffre (diagnostic du troisième refus). La limite peut être atteinte dans les premiers jours. Il faudra alors que le porteur en retire un ancien, par un geste séparé, et l'équipe doit d'abord savoir lequel peut partir sans dommage.
 6. **Après l'accord d'Apple, une nouvelle fabrication doit porter 1.0.1** (de mémoire : Apple refuse une version déjà acceptée). C'est un changement du projet Xcode, donc une mise en ligne et un « allez-y » de plus.
@@ -319,7 +320,7 @@ En tout, environ 5 heures, réparties sur cinq jours. Avec la variante de la vid
 8. **Que le serveur redémarre sans coupure chez Scalingo** n'est pas vérifié. La prudence de 17h30 à 18h30 et le « rien pendant la relecture » viennent de là.
 9. **L'accès réseau de cette session** : levé le 23 décembre, la documentation et la page des tarifs de Scalingo ont été lues à la source (`sortie/etape3-relecture-apple.md`, partie 4).
 10. **À vérifier avec de vraies personnes**, d'après UX : la page d'invitation d'avant la sortie (« Elenchos arrive bientôt sur l'App Store ») dit-elle à un proche quoi faire maintenant, et le jour de la sortie (D-098) ? Comprennent-ils la frise ? Que font-ils après « C'est fait pour aujourd'hui » ? Trouvent-ils « Tout effacer » par la roue ? Croient-ils que leur famille voit leur portrait ?
-11. **Ce document n'est passé ni par Cohérence ni par le Vérificateur.**
+11. **Le réalignement sur D-098 est relu par Cohérence et par le Vérificateur** (`rapports/realignement-d098-coherence.md`, `rapports/realignement-d098-verificateur.md`). Le reste, état de 13h30, ne l'est pas.
 
 ## Décisions touchées
 

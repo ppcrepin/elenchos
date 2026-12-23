@@ -69,7 +69,7 @@ Pour coller une ligne de ce guide dans PowerShell : copiez-la ici, puis faites u
 **Ne touchez pas ce lien sur votre iPhone.** Votre compte y est ouvert. Or le lien ne s'ouvre qu'à quelqu'un qui n'a pas de compte : l'écran vous dirait qu'il ne marche pas. Je vous dirai quand vous en servir.
 
 *Si ça bloque*
-- **Le geste 7 reste figé plus de trois minutes, ou finit par « timeout » ▲.** Votre réseau bloque peut-être la connexion. Fermez PowerShell, passez sur le partage de connexion de votre iPhone, puis refaites les gestes 4 à 10.
+- **Le geste 7 reste figé plus de trois minutes, ou finit par « timeout » ▲.** Votre réseau bloque peut-être la connexion. Fermez PowerShell, passez sur le partage de connexion de votre iPhone, puis refaites les gestes 4 à 10. Si cela bloque encore, écrivez-moi avant un troisième essai.
 - **La commande se termine sans rien afficher, ou le lien ne commence pas par `https://elenchos.osc-fr1.scalingo.io/`.** Ne vous en servez pas, et écrivez-le-moi.
 - **Mot de passe ou code refusé.** Refaites le geste 6.
 - **Le geste 7 dit que l'application est introuvable ▲.** Vérifiez son nom sur le tableau de bord de Scalingo, et mettez-le à la place de `elenchos` dans la ligne du geste 7.

@@ -897,6 +897,15 @@ Messages « Vos proches : il y a plus simple » (`docs/etape-6/proches-avant-ou-
 
 Question posée juste après, hors QCM : « Avant que ça ne sorte AppStore et androïde mes proches pourraient tester sur chrome ? » La version navigateur est construite pour Android (D-094) ; l'ouvrir aux proches sur iPhone, dans le navigateur, est à chiffrer par l'équipe avant toute proposition.
 
+### D-099 — Version pour Chrome : les autres navigateurs d'Android sont arrêtés · Arbitré par l'équipe (23 décembre 2026), à ratifier par le porteur, renversable
+
+Avis d'UX (`rapports/porte-web-hors-chrome-ux.md`), code de Front-end (`rapports/porte-web-hors-chrome-frontend.md`), relevé par Cohérence comme arbitrage absent du journal (`rapports/porte-web-guide-coherence.md`, correction 20).
+
+1. **Sur Android, la version navigateur ne s'ouvre que dans Chrome.** Les navigateurs qui se nomment sans ambiguïté et ne sont pas Chrome (Firefox, Samsung Internet, Edge, Opera, et une dizaine d'autres) voient l'écran « Ouvre cette page dans Chrome », avec les gestes pour y aller ; la fenêtre intégrée d'une messagerie voit la même chose, avec le geste du menu ⋮. Raison : le message de 18h ne passe que par le service de Google, le seul que le serveur accepte et que Juridique a admis ; ailleurs, le joueur dirait oui au message et ne recevrait rien, sans le savoir. Applique D-094 point 1 (« joue dans Chrome »).
+2. **Garde-fou** : si un navigateur qui se dit Chrome s'abonne ailleurs que chez Google, rien n'est envoyé au serveur et le joueur voit l'écran « Ouvre cette page dans Chrome ».
+3. **Ce qui ne change pas** : l'iPhone (règle 0, D-094 point 2) ; l'écran ne s'affiche que porte allumée.
+4. **Renversable** : ajouter le service d'envoi de Mozilla, ou d'un autre navigateur, demande l'avis de Juridique, une inscription au registre et un changement du serveur.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
