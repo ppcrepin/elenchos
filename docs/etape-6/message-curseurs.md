@@ -1,6 +1,6 @@
 # Message au porteur : le nouveau dessin des curseurs, et son entrée au journal
 
-*23 décembre 2026 au soir. Message d'UX (`rapports/curseurs-message-ux.md`), entrée proposée par l'orchestrateur. À relire par Cohérence puis par le Vérificateur avant l'envoi. Le message part après la mise à jour de ce soir, avec six captures (avant, après).*
+*23 décembre 2026 au soir. Message d'UX (`rapports/curseurs-message-ux.md`), entrée proposée par l'orchestrateur. À relire par Cohérence puis par le Vérificateur avant l'envoi. Le message part après la mise à jour de ce soir (mercredi 23, après 18h30), avec six captures (avant, après), renommées sans « huit-semaines ». Corrections de Cohérence (`rapports/curseurs-message-coherence.md`) appliquées.*
 
 ## Le message
 
@@ -19,27 +19,27 @@ Je vous avais promis une question à part sur le dessin des curseurs. Avec votre
 
 **Pourquoi**
 - L'ancien dessin faisait croire « tu es au milieu ».
-- Vous l'aviez relevé dans la vidéo : « on ne comprend pas la grosse barre dorée au milieu ».
+- C'est lui que vous n'aviez pas compris dans la vidéo : « on ne comprend pas la grosse barre dorée au milieu ».
 - Après une réponse neutre, la tache tombait pile au centre du trait. Or « le centre », c'est aussi un camp politique.
 - Le point, lui, annonçait une place exacte, que le jeu ne connaît pas.
 - Votre famille verra la vidéo, puis ouvrira le jeu. Elle y retrouvera le même dessin.
 
 **Une ligne qui part plus tôt**
 - Sous les curseurs, « Les prochains textes en ajouteront d'autres. » ne reste plus que les premiers jours.
-- Elle part dès qu'un texte du jour ajoute un quatrième curseur. Pour qui joue chaque jour, c'est dans la première semaine.
-- Avant, elle restait au moins un mois, pour tout le monde.
+- Elle part dès qu'un texte du jour ajoute un quatrième curseur. Dans nos simulations, pour qui joue chaque jour, c'est dans la première semaine.
+- Dans la version de ce soir, elle reste au moins un mois, pour tout le monde.
 
-**Un désaccord dans l'équipe**
-- Le spécialiste des règles du jeu proposait en plus une « trace ».
+**Une proposition laissée de côté**
+- Le spécialiste des règles du jeu recommandait aussi une « trace ».
 - Après chaque réponse, en ouvrant Moi, le curseur touché s'allumerait un instant et prendrait sa nouvelle place sous vos yeux.
 - Une perle resterait à côté, jusqu'à la réponse suivante.
 - Pour lui, sans ce mouvement, une bande large qui ne bouge pas reste une « barre dorée ».
-- Le spécialiste du visuel ne veut ni mouvement ni perle sur un curseur. Pour lui, l'écran montre l'état du jour, rien de plus.
+- Le spécialiste du visuel n'a pas lu cette proposition. Mais il a posé une règle qui l'écarte : ni mouvement ni perle sur un curseur. Pour lui, l'écran montre l'état du jour, rien de plus.
 - J'ai laissé la trace de côté pour l'instant. Elle demanderait aussi un changement du serveur.
 
 **Quand vous le verrez**
-- Sur votre iPhone, avec la version qui suit celle de jeudi, avant l'envoi à Apple.
-- Jeudi, Moi garde encore l'ancien dessin.
+- Sur votre iPhone, avec la version qui suit celle de ce soir, avant l'envoi à Apple.
+- Dans la version de ce soir, Moi garde encore l'ancien dessin.
 
 **Si vous voulez revenir en arrière**
 - Deux autres dessins restent possibles : l'ancien, ou la nouvelle bande qui devient un point quand le curseur est net.
@@ -54,7 +54,7 @@ Je vous avais promis une question à part sur le dessin des curseurs. Avec votre
 5. Moi, des semaines plus tard, avant. Le premier curseur est devenu net : c'est le point noir.
 6. Le même, après. Ce curseur a maintenant des bords francs, et la ligne du bas est partie.
 
-*Renvois : le halo de lampe et l'univers, D-012 ; les écrans validés, D-014 (1.7, 4.1, 5.11) ; « la grosse barre dorée », D-084 point 3 ; la question promise et l'option du point, D-085 point 2 ; l'accord par défaut, D-102 point 1 ; les curseurs et la ligne de Moi, D-104 point 4 ; les avis et la construction : `docs/etape-6/rapports/curseurs-dessin-direction-artistique.md`, `docs/etape-6/rapports/curseurs-dessin-game-design.md`, `docs/etape-6/rapports/curseurs-dessin-construit.md` ; l'entrée du journal qui inscrira ce choix (numéro à donner par l'orchestrateur).*
+*Renvois : le halo de lampe et l'univers, D-012 ; les écrans validés, D-014 (1.7, 3.3e, 4.1, 5.11) ; « la grosse barre dorée », D-084 point 3 ; la question promise et l'option du point, D-085 point 2 ; l'accord par défaut, D-102 point 1 ; les curseurs et la ligne de Moi, D-104 point 4 ; les avis et la construction : `docs/etape-6/rapports/curseurs-dessin-direction-artistique.md`, `docs/etape-6/rapports/curseurs-dessin-game-design.md`, `docs/etape-6/rapports/curseurs-dessin-construit.md` ; D-107.*
 
 ## Le QCM, seulement si le porteur demande à revenir en arrière
 
@@ -63,7 +63,7 @@ Je vous avais promis une question à part sur le dessin des curseurs. Avec votre
 - **Options** :
   1. **La bande de la vidéo (Recommandé)** : « Le dessin retenu : rien ne vous place au milieu, et un curseur net prend des bords francs. »
   2. **La bande, puis un point** : « Pareil tant que c'est flou ; un curseur net devient un point, comme sur les écrans d'octobre, mais ce point annonce une place plus exacte que ce que le jeu sait. »
-  3. **L'ancien dessin** : « Le halo foncé au centre, puis un point ; il fait croire qu'on est au milieu, ce que vous aviez relevé dans la vidéo. »
+  3. **L'ancien dessin** : « Le halo foncé au centre, puis un point ; c'est la « grosse barre dorée » que vous n'aviez pas comprise dans la vidéo. »
 
 ## L'entrée proposée au journal
 
@@ -71,8 +71,9 @@ Je vous avais promis une question à part sur le dessin des curseurs. Avec votre
 
 Sources : Direction artistique (`docs/etape-6/rapports/curseurs-dessin-direction-artistique.md`, option A, tableau 1.1), Game design (`rapports/curseurs-dessin-game-design.md`), construction (`rapports/curseurs-dessin-construit.md`), revue de code (`rapports/curseurs-revue-code.md`, OK avec corrections). Dit au porteur par le message de `docs/etape-6/message-curseurs.md`, captures à l'appui ; la question promise par D-085 point 2 n'est pas posée, le porteur peut demander le retour en arrière.
 
-1. **Les curseurs du portrait** (fin de l'entrée, Moi, phrase de la semaine à la révélation) **sont une bande unie** : large et pâle tant que rien n'est tranché, elle se resserre et fonce à chaque réponse qui penche ; un curseur net a des bords francs ; plus de perle ; rien d'animé. Son opacité ne dépend que de sa largeur. Le calcul (règle 17) et l'ordre (règle 19) ne changent pas ; le curseur du Cercle et la marque d'un proche non plus. **Modifie D-012** pour le dessin des curseurs du portrait (« curseurs en halo de lampe », la perle du curseur net) ; les trois règles communes tiennent. **Modifie D-014** pour les écrans 1.7, 4.1 et 5.11 ; 3.3e et 4.3 suivront. **Lève la réserve de D-085 point 2** (« ce dessin ne vaut que pour la vidéo ») et tranche par délégation la question à part qu'il promettait.
-2. **La ligne « Les prochains textes en ajouteront d'autres. » ne s'affiche que tant que Moi ne montre que les curseurs de l'entrée** (de un à trois curseurs touchés). Règle de Game design. **Modifie D-104 point 4**, où la ligne restait jusqu'au jour 30.
-3. **Désaccord nommé.** Game design proposait en plus une « trace » : le curseur de la dernière réponse s'allume un instant à l'ouverture de Moi, et une perle reste à côté jusqu'à la réponse suivante. La Direction artistique écarte toute animation et toute perle sur un curseur. L'orchestrateur laisse la trace de côté pour l'instant ; elle demanderait aussi un changement du serveur.
+1. **Les curseurs du portrait** (fin de l'entrée, Moi, phrase de la semaine à la révélation) **sont une bande unie** : large et pâle tant que rien n'est tranché, elle se resserre et fonce à chaque réponse qui penche ; un curseur net a des bords francs ; plus de perle sur un curseur (elle reste dans la barre) ; rien d'animé. Son opacité ne dépend que de sa largeur. Le calcul (règle 17) et l'ordre (règle 19) ne changent pas ; le curseur du Cercle et la marque d'un proche non plus. **Modifie D-012** pour le dessin des curseurs du portrait (« curseurs en halo de lampe », la perle du curseur net) ; les trois règles communes tiennent. **Modifie D-014** pour le dessin des curseurs des écrans 1.7, 4.1, 5.11 et 3.3e (les deux mots passent de 0,72 à 0,78 rem ; palette du soir : opacité de départ à 0,85) ; 4.3 suivra. **Élargit l'exception à D-022** pour le seul dessin des curseurs de 1.7, écran de l'entrée. **D-011** (le porteur choisit le design) : tenu par les captures avant et après et par le retour offert. Ne touche ni la promesse ni la vision (D-102 point 3) : `docs/vision.md` ne décrit pas ce dessin, et `projet.md` §5 (« une zone floue large [qui] se resserre ») est respecté. La délégation tient à trois conditions : la Direction artistique et Game design recommandent tous deux ce dessin ; le porteur le voit en captures avant l'envoi à Apple, qui reste à lui ; le retour en arrière est offert. **Lève la réserve de D-085 point 2** (« ce dessin ne vaut que pour la vidéo ») et tranche par délégation la question à part qu'il promettait.
+2. **La ligne « Les prochains textes en ajouteront d'autres. » ne s'affiche que tant que Moi ne montre que les curseurs de l'entrée** (de un à trois curseurs touchés). Règle de Game design. **Modifie D-104 point 4** deux fois : la ligne restait tant qu'une tension n'avait reçu aucune réponse (pour tous, au moins jusqu'au jour 30 du lot) ; et la question du dessin, annoncée « après cette mise à jour » et redite au porteur dans le message A (« ce sera juste après, à part »), n'est pas posée.
+3. **Proposition laissée de côté, positions nommées.** Game design recommandait aussi une « trace » (« La trace fait partie de la recommandation ») : le curseur de la dernière réponse s'allume un instant à l'ouverture de Moi, et une perle reste à côté jusqu'à la réponse suivante. La Direction artistique, qui écrivait en parallèle et n'a pas lu cette proposition, pose une règle générale qui l'écarte : aucune animation, « la perle quitte les curseurs ». Elle n'a pas été consultée sur la trace. L'orchestrateur la laisse de côté pour l'instant ; elle demanderait aussi un changement du serveur. Autre écart : Game design demandait que VoiceOver ne dise plus « entre les deux » à la largeur de départ ; la Direction artistique ne change pas les mots ; rien n'est changé.
 4. **Deux retours restent au porteur, sur sa demande** : l'ancien dessin, ou la bande qui devient un point quand le curseur est net (variante de D-085 point 2).
-5. **Arrive avec la version pour l'iPhone qui suit celle de jeudi, avant l'envoi à Apple**, une fois les corrections de la revue faites et relues.
+5. **Arrive avec la version pour l'iPhone qui suit celle de jeudi, avant l'envoi à Apple**, une fois les corrections de la revue faites et relues. Dans Chrome, le dessin change dès la mise en ligne du serveur.
+6. **Écart à suivre** : l'écran dit « environ trois mois pour les premiers curseurs nets » (5.11, règle 18) ; Game design voit le premier curseur net « vers la septième semaine » chez des joueurs simulés qui jouent chaque jour. Non vérifié sur le vrai lot. À régler au recalage de mi-bêta (D-052).
