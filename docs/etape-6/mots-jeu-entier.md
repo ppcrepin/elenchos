@@ -70,12 +70,12 @@ Front-end mesure sur le simulateur de l'iPhone SE avant chaque fusion, avec le g
 | Mot | Clé proposée | Statut |
 |---|---|---|
 | `Le Cercle` (retour) | `COMMUN.onglets.cercle` | déjà là |
-| `{distinction} cette semaine`, sous le visage, pour un titre ou un badge | `CERCLES.proche.cetteSemaine` | validé pour les titres (« Le Devin cette semaine ») ; nouveau, à relire, pour Le Sans-Faute et Le Pas de Côté |
+| `{titre} cette semaine`, sous le visage, pour un titre de la semaine seulement ; un badge s'écrit seul (« Le Sans-Faute », « Le Pas de Côté ») | `CERCLES.proche.cetteSemaine` (le lot 5 : `titreDeLaSemaine`) | validé (« Le Devin cette semaine », maquette 4.3) ; tranché par délégation le 23 décembre : la maquette telle qu'elle est dessinée (partie 17.10) |
 | un tempérament sous le visage : son nom seul, sans le cercle (on y est déjà) | `COMMUN.temperaments.*` | déjà là |
 | `Toi` et `{pseudo}`, la légende, chacun à côté d'un échantillon de son dessin | `CERCLES.proche.legendeToi`, `CERCLES.proche.legendeLui` | validé (« ● Toi   ◎ Hugo ») ; les signes ● et ◎ sont un dessin, que la Direction artistique accorde à la bande unie (D-106) |
 | `{nom} : toi, {toi} ; {pseudo}, {lui}.` : ce que VoiceOver lit d'une paire de curseurs ; la légende n'est pas lue | `CERCLES.proche.paireLue` | nouveau, à relire. Exemple : « Sécurité ou Liberté : toi, net, vers Liberté ; Hugo, encore flou, entre les deux. » `{toi}` et `{lui}` prennent les états de `COMMUN.curseurEtats`, sauf « pas encore de réponse », réservé à Moi. |
 | `Ses surprises` (étiquette) | `CERCLES.proche.surprises` | validé |
-| `{titre} : {reponse}` (une surprise, première ligne) | `CERCLES.proche.ligne` | validé, modifié : `{reponse}` suit `COMMUN.ligneReponse` (« Défavorable · « Ça coûte trop cher. » »), et non la virgule de la maquette, pour qu'une réponse se lise partout pareil. Sans raison : « Défavorable · aucune des quatre raisons » (E10). |
+| `{titre} : {position}, {raison}` (une surprise, première ligne) | `CERCLES.proche.ligne` (le lot 5 : `surprise`) | validé : la virgule de la maquette 4.3 (« Cantine gratuite en primaire : Défavorable, « Ça coûte trop cher. » »), tranché par délégation le 23 décembre (partie 17.10). Sans raison : « Défavorable, aucune des quatre raisons » (`COMMUN.aucuneDansUneLigne` ; E10). |
 | `Tu pensais à {pseudo}` (seconde ligne) | `CERCLES.proche.tuPensais` | validé |
 | `Tu pensais à un ancien membre` | `CERCLES.proche.tuPensaisAncien` | nouveau, à relire (CONTRAT.md, 2.10 et partie 9, point 3) |
 | `Voir tout` | `CERCLES.proche.voirTout` | validé |
@@ -89,6 +89,8 @@ Front-end mesure sur le simulateur de l'iPhone SE avant chaque fusion, avec le g
   - toucher une ligne ouvre la fiche (5.4).
 - **Si 4.3 ne tient pas d'un bloc**, l'écran garde le visage, la légende et les huit paires. L'étiquette, les deux lignes et « Voir tout » sont remplacés par la seule ligne « Ses surprises › ». C'est un écart à la maquette 4.3 (D-014) et à D-010, question 2 (« les deux portraits superposés et ses surprises »), dû à D-112 (partie 13).
 - Jamais un taux d'accord, un tri par écart, un nombre de surprises, ni ta réponse à côté de la sienne (maquette).
+- **Rien ne rend facile la comparaison d'un soir à l'autre** (Juridique, `rapports/curseur-proche-juridique.md`, 1.2, condition 1) : sur cet écran, ni animation des curseurs, ni marque « nouveau », ni historique, ni affichage d'avant et d'après. La trace proposée pour Moi (D-106, point 3) ne s'y étend jamais. Aucun mot ; une règle à écrire dans la règle 19 ou le contrat, et un test (partie 17.8).
+- **Si les huit paires ne tiennent pas** (sur l'iPhone SE, d'après la revue du lot 5, constat 1, elles passent sur deux pages), elles se tournent avec « Suivant › » et « ← Retour » (`COMMUN.pages`, partie 9.1), dans l'ordre des tensions.
 
 ## 3. 5.2 « Moi : mes titres » (lot 6, `textes/moi.js`)
 
@@ -227,7 +229,7 @@ Ils sont vrais dès aujourd'hui, car « Tes données » est déjà l'intitulé d
 >
 > [ Quitter ]   [ Annuler ]
 
-   La ligne « Le Pont part avec ce cercle. » ne s'affiche que si le joueur tient L'Original ou Le Pont de ce cercle. Au départ de son dernier cercle (la dernière ligne est alors `gardeSeul`), s'il tient Le Mesuré ou Le Tranché, une ligne de plus suit celle-ci : « Le Mesuré et Le Tranché partent aussi : tu n’as plus d’autre cercle. » La ligne des invitations vient ensuite (ajoutée le 23 décembre, partie 17.1). **Mesuré**, dans le pire cas (nom de cercle de 42 signes, dernier cercle, les deux lignes des tempéraments, la ligne des invitations, variante A comme B) : 495 points sur 531 au-dessus des deux boutons, barre d'état comprise, soit 36 points de marge. Sans la ligne des invitations : 441.
+   La ligne « Le Pont part avec ce cercle. » ne s'affiche que si le joueur tient L'Original ou Le Pont de ce cercle. Au départ de son dernier cercle (la dernière ligne est alors `gardeSeul`), s'il tient Le Mesuré ou Le Tranché, une ligne de plus suit celle-ci : « Le Mesuré et Le Tranché partent aussi : tu n’as plus d’autre cercle. » La ligne des invitations vient ensuite, toujours affichée (ajoutée le 23 décembre, parties 17.1 et 17.9). **Mesuré**, dans le pire cas (nom de cercle de 42 signes, dernier cercle, les deux lignes des tempéraments, la ligne des invitations, variante A comme B) : 495 points sur 531 au-dessus des deux boutons, barre d'état comprise, soit 36 points de marge. Sans la ligne des invitations : 441.
 3. S'il reste un cercle, retour aux Réglages, avec l'avis « Tu as quitté Famille. » (un des quatre états à mesurer, partie 6.1). S'il n'en reste aucun, l'écran 5.1, avec la ligne déjà écrite (`premierCercle: false`).
 
 | Mot | Clé proposée | Statut |
@@ -240,7 +242,7 @@ Ils sont vrais dès aujourd'hui, car « Tes données » est déjà l'intitulé d
 | `{temperaments} partent avec ce cercle.`, s'il tient les deux | `REGLAGES.quitter.temperaments` | nouveau, à relire ; par délégation. Exemple : « L’Original et Le Pont partent avec ce cercle. » |
 | `{temperament} part aussi : tu n’as plus d’autre cercle.`, seulement au départ du dernier cercle, s'il tient Le Mesuré ou Le Tranché | `REGLAGES.quitter.dernierTemperament` | nouveau, à relire ; par délégation. Exemple : « Le Mesuré part aussi : tu n’as plus d’autre cercle. » |
 | `{temperaments} partent aussi : tu n’as plus d’autre cercle.`, s'il tient les deux | `REGLAGES.quitter.dernierTemperaments` | nouveau, à relire ; par délégation. Exemple : « Le Mesuré et Le Tranché partent aussi : tu n’as plus d’autre cercle. » |
-| `Les invitations que tu as envoyées pour ce cercle ne marchent plus.`, de préférence seulement s'il a envoyé pour ce cercle une invitation qui peut encore servir (partie 17.1) | `REGLAGES.quitter.invitations` | Juridique, mot pour mot (`rapports/quitter-lien-cascades-juridique.md`, constat 7) ; recommandée par Juridique, non obligatoire, retenue par l'orchestrateur |
+| `Les invitations que tu as envoyées pour ce cercle ne marchent plus.`, toujours affichée (partie 17.9) | `REGLAGES.quitter.invitations` | Juridique, mot pour mot (`rapports/quitter-lien-cascades-juridique.md`, constat 7) ; recommandée par Juridique, non obligatoire, retenue par l'orchestrateur |
 | `Si personne d’autre n’est dans ce cercle, il est effacé, avec ses titres.` | `REGLAGES.quitter.dernier` | nouveau, à relire ; la règle qu'il dit est **proposée**, pas validée (`jeu/CONTRAT.md`, 2.6) |
 | `Ton compte, ton portrait et tes autres cercles restent. Pour revenir, il faudra une nouvelle invitation.` | `REGLAGES.quitter.garde` | nouveau, à relire |
 | `Ton compte et ton portrait restent. Pour revenir, il faudra une nouvelle invitation.` (quand c'est son seul cercle) | `REGLAGES.quitter.gardeSeul` | nouveau, à relire |
@@ -330,7 +332,7 @@ Ils sont vrais dès aujourd'hui, car « Tes données » est déjà l'intitulé d
 
 ### 9.1 Les pages (D-112), et un seul signe pour revenir
 
-**Les gestes de page, communs à tout le jeu (décidé par délégation, partie 17.4).** La page d'avant : « ← Retour », partout. Dans les quatre listes ci-dessous, titres passés compris, dans les barres, dans les curseurs du portrait, et dans « Qui, durée, droits » (partie 10.5). Deviner n'en a pas besoin : une réponse par écran, chaque jour (chemin fixe, D-114), et la rangée des réponses mène de l'une à l'autre.
+**Les gestes de page, communs à tout le jeu (décidé par délégation, partie 17.4).** La page d'avant : « ← Retour », partout. Dans les quatre listes ci-dessous, titres passés compris, dans les barres, dans les curseurs du portrait, dans les paires de l'écran d'un proche, et dans « Qui, durée, droits » (partie 10.5). Deviner n'en a pas besoin : une réponse par écran, chaque jour (chemin fixe, D-114), et la rangée des réponses mène de l'une à l'autre.
 - **Pourquoi, en une ligne** : « Retour » est déjà le mot validé du jeu (maquettes 1.14 et 5.4 ; `COMMUN.boutons.retour`, déjà employé neuf fois dans `ecrans/`) et « ← » le signe de tous ses retours (« ← Moi », « ← Relire le texte ») ; « ‹ Précédent » ou « ‹ Plus récentes » ajouteraient un deuxième mot et un deuxième signe pour le même geste, et « Précédent » se lirait « plus ancien » dans une liste datée.
 - **Les signes, du coup** : « ← » pour revenir, « › » pour aller plus loin. « ‹ » n'est plus employé. « → », qu'emploient `CERCLES.cercle.titresPasses`, `cercle.versOuChacun` et `proche.versSurprises`, devient « › » (parties 5, 9.3 et 15.3).
 - **Où** : en bas de la liste, à gauche ; la page suivante à droite, sur la même rangée. En haut reste le retour habituel de l'écran (« ← Le Cercle », « ← {pseudo} »). Les deux disent un lieu différent, et le mot le dit : un nom d'écran en haut, « Retour » en bas. Deviner : une réponse par écran, tous les jours, sur tous les téléphones (D-114). On revient à une réponse par la rangée, en tête, qui y mène d'un toucher ; il n'y a pas de « ← Retour ». Le bas porte « Réponse suivante », puis « Valider » et sa ligne sur la dernière réponse (D-052 ; seconde maquette d'Aujourd'hui, 1.5).
@@ -339,7 +341,7 @@ Ils sont vrais dès aujourd'hui, car « Tes données » est déjà l'intitulé d
 |---|---|---|
 | `← Retour` (la page d'avant) | `COMMUN.pages.retour` ; la valeur porte la flèche | validé : « Retour » des maquettes 1.14 et 5.4, avec « ← » |
 | `Plus anciennes ›` (la page suivante d'une liste rangée dans le temps) | `COMMUN.pages.plusAnciennes` | nouveau, à relire |
-| `Suivant ›` (la page suivante d'une liste qui n'est pas rangée dans le temps : les tensions, les curseurs, les écrans d'une partie de « Qui, durée, droits ») | `COMMUN.pages.suivant` | validé, modifié : « Suivant » des maquettes 1.2, 2.3 et 2.7a, avec « › » |
+| `Suivant ›` (la page suivante d'une liste qui n'est pas rangée dans le temps : les tensions, les curseurs, les paires d'un proche, les écrans d'une partie de « Qui, durée, droits ») | `COMMUN.pages.suivant` | validé, modifié : « Suivant » des maquettes 1.2, 2.3 et 2.7a, avec « › » |
 
 - **Pour quatre listes**, toutes de la plus récente à la plus ancienne : l'historique (des réponses), Mes titres et les titres passés (des semaines), la liste des surprises. Le féminin pluriel vaut pour les quatre.
 - **Sur la première page**, la suite seule ; sur la dernière, « ← Retour » seul ; sur une seule page, aucun des deux. **Jamais de bouton grisé** : un geste qui ne sert pas n'est pas dessiné.
@@ -400,11 +402,12 @@ Le texte est celui de `textes/reglages.js` (`REGLAGES.n6`), reporté de `sortie/
 - Après : « Ton portrait est calculé par le jeu à partir de tes réponses : dès ton entrée, puis à chaque nouvelle réponse. Tes tempéraments et ton Pas de Côté, s’il y en a un, sont tirés eux aussi de tes réponses. Ton cercle voit ton portrait, tes tempéraments et ton Pas de Côté (voir « Qui voit quoi »). Ils ne servent qu’au jeu : aucune décision n’est prise à ton sujet à partir d’eux. »
 - Les tempéraments viennent des réponses, pas du portrait (règle 13) ; et la phrase dit encore que le cercle voit le portrait, ce que disait la phrase retirée (Cohérence).
 
-**Ce qui est gardé, ligne ajoutée après « Ce que tu as déjà vu… »** (Juridique, mot pour mot ; `rapports/quitter-lien-cascades-juridique.md`, constat 4, point 1, qui remplace la ligne de `rapports/qui-duree-droits-forme-juridique.md`, 1.3, point 3)
-- « Si tu as quitté un cercle : une marque qui le dit, sans dire lequel ni quand. Elle sert à te montrer les bons mots si tu n’es plus dans aucun cercle. »
+**Ce qui est gardé, ligne ajoutée après « Ce que tu as déjà vu… »** (Juridique, mot pour mot, pour les deux premières phrases ; `rapports/quitter-lien-cascades-juridique.md`, constat 4, point 1, qui remplace la ligne de `rapports/qui-duree-droits-forme-juridique.md`, 1.3, point 3)
+- « Si tu as quitté un cercle : une marque qui le dit, sans dire lequel ni quand. Elle sert à te montrer les bons mots si tu n’es plus dans aucun cercle. Elle part dès que tu es de nouveau dans un cercle. »
 - C'est la marque `cercle_quitte` que pose le lot 7.
-- Avant : « … ce seul fait, sans garder lequel ni quand. Il sert à […]. Il part dès que tu es de nouveau dans un cercle. » « Sans garder » disait trop : la marque ne dit ni lequel ni quand, mais la base garde des dates qui permettent un rapprochement, pour qui la lit (Juridique, constat 4).
-- **La troisième phrase tombe.** La ligne ne dit plus quand la marque part. Elle reste vraie que le retrait à l'entrée dans un cercle soit construit ou non. S'il l'est, elle en dit un peu plus que ce qui est gardé : l'écart va vers plus de choses dites. Si l'orchestrateur garde ce retrait, il reste à construire (partie 10.6).
+- Avant : « … ce seul fait, sans garder lequel ni quand. Il sert à […]. Il part dès que tu es de nouveau dans un cercle. » « Sans garder » disait trop : la marque ne dit ni lequel ni quand, mais la base garde des dates qui permettent un rapprochement, pour qui la lit (Juridique, constat 4). Le journal des départs, lui, garde le cercle et la date pendant environ quatre semaines (d'après l'orchestrateur).
+- **La troisième phrase revient** (décision de l'orchestrateur, 23 décembre) : le retrait de la marque à l'entrée dans un cercle est en construction au lot 7. Elle dit « Elle part » et non « Il part », l'ancienne forme : le sujet est maintenant « une marque ». Elle n'est vraie que si le lot 7 construit ce retrait (partie 10.6).
+- **Ce que la ligne promet, vérifié** : elle décrit la marque seule, « une marque qui le dit, sans dire lequel ni quand », puis son usage et sa fin. Elle ne dit pas que rien d'autre ne garde lequel ni quand. Le journal des départs n'est pas dit en propre dans la page ; la ligne des copies de secours en suppose l'existence (« quatre semaines environ », « ton départ est refait »). Est-ce assez dit ? C'est à juger par Juridique.
 
 **Ce qui est gardé, la ligne du joueur sans compte** (Juridique, mot pour mot ; `rapports/quitter-lien-cascades-juridique.md`, constat 7, point 3)
 - Avant : « Si tu t’arrêtes avant de créer ton compte, tes réponses sont effacées au bout de 7 jours, et tu peux les effacer toi-même avant. »
@@ -425,7 +428,14 @@ Le texte est celui de `textes/reglages.js` (`REGLAGES.n6`), reporté de `sortie/
 - Après : « Ton cercle voit aussi ton portrait : où tu te situes sur huit grandes tensions, par exemple entre sécurité et liberté, d’après les réponses de ton entrée et celles déjà révélées. Il voit aussi tes tempéraments, par exemple « souvent neutre » ou « souvent à contre-courant du cercle ». Et si une de tes réponses va nettement contre ton penchant habituel, il voit l’annonce d’un « Pas de Côté » sur ce texte. »
 - « d’après les réponses de ton entrée et celles déjà révélées » : correction de Juridique, à faire avant la sortie. Le cercle voit aussi le portrait tiré de l'entrée (règle 19 ; contrat ; `portraitVu`, `jeu/src/regles/portrait.ts`), alors que les réponses d'entrée de la plupart des invités ne sont montrées à personne. « D'après tes réponses déjà révélées » minimisait donc ce que le cercle apprend (`rapports/qui-duree-droits-forme-juridique.md`, 1.2).
 
-**Qui voit quoi, ligne ajoutée après la 5e** (Juridique, mot pour mot ; `rapports/qui-duree-droits-forme-juridique.md`, 1.4, point 1)
+**Qui voit quoi, ligne ajoutée juste après la 5e : le curseur d'un proche** (Juridique, mot pour mot ; `rapports/curseur-proche-juridique.md`, 1.1)
+- « Ton portrait, tel que ton cercle le voit, bouge un peu après chaque révélation de 18h. En le comparant d’un soir à l’autre, un proche attentif peut deviner de quel côté penchait une de tes réponses, et si ta raison allait dans le même sens, même si cette réponse ne lui a jamais été montrée. »
+- Pourquoi : un proche peut lire, d'un soir à l'autre, le côté d'une réponse qu'il n'a jamais vue (revue du lot 4, constat 3 ; Game design). Juridique juge que le dire suffit, à deux conditions : rien ne rend la comparaison facile sur l'écran d'un proche (partie 2), et rien ne bouge avant 18h (déjà construit, test à garder).
+- « Tel que ton cercle le voit » : dans Moi, le portrait bouge à chaque réponse, pas à chaque révélation (Juridique).
+- Elle vaut aussi pour `/confidentialite` et la version Chrome, qui reprennent le même texte.
+- **Mesuré** avec cette ligne : la partie « Qui voit quoi » prend 5 écrans dans les Réglages, comme sans elle, et 6 dans la feuille de la carte, contre 5 sans elle (partie 10.5).
+
+**Qui voit quoi, ligne ajoutée après celle du curseur : « Ses surprises »** (Juridique, mot pour mot ; `rapports/qui-duree-droits-forme-juridique.md`, 1.4, point 1). Juridique la plaçait juste après la 5e ; la ligne du curseur, qui parle du même portrait, passe devant. Les deux restent avant « Tes trois premières réponses ».
 - « Dans Le Cercle, en touchant ton visage, un proche retrouve à tout moment celles de tes réponses déjà révélées qu’il avait attribuées à quelqu’un d’autre. »
 - C'est « Ses surprises » (partie 2) : la position et la raison, longtemps après 18h. La ligne proposée par le Vérificateur est remplacée par celle-ci, qui ajoute « à tout moment ». Elle en dit un peu plus que la règle 19, qui exclut les textes d'entrée et le jumeau ; l'écart va vers plus de choses dites, sans risque (Juridique).
 
@@ -456,9 +466,9 @@ Le texte est celui de `textes/reglages.js` (`REGLAGES.n6`), reporté de `sortie/
 - Après un départ, les copies gardent le lien entre les titres et le compte, mais aussi la place du joueur, son Pas de Côté et ses tempéraments de ce cercle. Le journal des effacements ne garde que les comptes effacés en entier : après une restauration, qui est parti reviendrait dans le cercle (Juridique). La ligne n'est vraie qu'avec un journal des départs, que l'orchestrateur fait construire au lot 7 (partie 10.6).
 
 **Le fichier d'« Emporter mes données » : la marque d'un cercle quitté** (Juridique, mot pour mot, 1.3, point 2)
-- `VUS.cercle_quitte`, dans `jeu/src/serveur/emporter.ts`, à la place de son `A_ECRIRE` : `tu as quitté au moins un cercle (le jeu ne garde ni lequel ni quand)`.
+- `VUS.cercle_quitte`, dans `jeu/src/serveur/emporter.ts`, à la place de son `A_ECRIRE` : `tu as quitté au moins un cercle (cette marque ne dit ni lequel ni quand)`. Avant : `… (le jeu ne garde ni lequel ni quand)`, la phrase de Juridique (1.3, point 2).
 - La phrase se lit seule, rangée sous `deja_vu` sans en être un ; la parenthèse explique les champs `jour` et `cercle` vides. Elle reste vraie avec le retrait de la marque à l'entrée dans un cercle.
-- **À confirmer par Juridique (proposition d'UX, 23 décembre).** La parenthèse dit « le jeu ne garde ni lequel ni quand ». C'est le « sans garder » que Juridique vient de corriger dans la page : la base garde des dates qui permettent un rapprochement. Proposition, alignée sur la nouvelle ligne : `tu as quitté au moins un cercle (cette marque ne dit ni lequel ni quand)`. Même longueur ; elle explique toujours les champs vides.
+- **Remplacée par délégation le 23 décembre** (proposition d'UX, retenue par l'orchestrateur) : `tu as quitté au moins un cercle (cette marque ne dit ni lequel ni quand)`. La raison : le journal des départs garde le cercle et la date pendant environ quatre semaines, et « le jeu ne garde ni lequel ni quand » serait donc faux. Même longueur ; elle explique toujours les champs `jour` et `cercle` vides.
 
 **À retirer du commentaire d'en-tête de `REGLAGES.n6`** : « Ce qui n'est pas encore dans la 1.0 […] est au futur ». Restent au futur, et c'est juste : les totaux tirés des réponses (« Pourquoi », 4e ligne ; « Ce qu'on compte », 4e ligne), que le jeu entier ne calcule pas encore.
 
@@ -559,7 +569,7 @@ Elles ne valent que si le porteur achète le domaine (D-110, point 3) et si la v
 | Qui | 1 |
 | Pourquoi | 3 |
 | Ce qui est gardé | 4 (5 dans Chrome), avec la ligne d'un cercle quitté |
-| Qui voit quoi | 6, avec « Ses surprises » et la ligne des plusieurs cercles allongée |
+| Qui voit quoi | **mesuré** : 5 dans les Réglages, 6 dans la feuille de la carte, avec « Ses surprises », la ligne du curseur d'un proche, la ligne des plusieurs cercles allongée et celle de « Quitter » (variante B, la plus longue) |
 | Ce qu'on compte | 2 |
 | Combien de temps | 4, avec la ligne des tempéraments |
 | Tes droits | 4 (la ligne d'Apple et de Google, environ 590 signes, scindée en deux) |
@@ -568,7 +578,7 @@ Elles ne valent que si le porteur achète le domaine (D-110, point 3) et si la v
 | Les textes | 1 |
 | Mentions légales | 1 |
 
-Cela fait environ 31 écrans de détail, 32 avec l'ouverture (28 et 29 avant les lignes neuves de Juridique). Personne ne les lira d'affilée. La vraie porte d'entrée est l'ouverture : chaque partie y est à un toucher.
+Cela fait environ 31 écrans de détail, 32 avec l'ouverture (28 et 29 avant les lignes neuves de Juridique). « Qui voit quoi » est la seule partie mesurée : 5 écrans dans les Réglages, quand j'en estimais 6. L'estimation des autres est donc peut-être un peu haute ; le lot 7 compte les vrais écrans sur le simulateur. Personne ne les lira d'affilée. La vraie porte d'entrée est l'ouverture : chaque partie y est à un toucher.
 
 **L'autre voie, écartée** : un écran par partie, qui défile quand la partie est plus longue que l'écran. Moins de touchers, mais il faudrait une exception (D-112, point 3), que rien n'oblige à demander : Juridique dit qu'aucune raison juridique n'impose le défilement, et l'audit du défilement (3.7) proposait de le garder avant que Juridique ait répondu. Elle ne monterait au porteur que si l'équipe la préférait, ou si une partie ne pouvait pas se tourner en pages. Ce n'est pas le cas.
 
@@ -594,9 +604,10 @@ Une ligne n'est vraie que si le lot qui la rend vraie part dans la version envoy
 |---|---|
 | En bref, 1re ligne ; Pourquoi, 5e ligne ; Qui voit quoi, 5e ligne | lot 4 (le cercle voit le portrait, y compris celui de l'entrée), lot 1 (tempéraments), lot 3 (Pas de Côté). « Huit grandes tensions » devient « sept » si D-081 (point 5) le décide. |
 | Ce qui est gardé, 6e ligne | lots 1 et 3 (dont l'écriture de `portrait_dimanche`) |
-| Ce qui est gardé, la ligne d'un cercle quitté | lot 7 (la marque `cercle_quitte`, construite). Plus de 3e phrase : la ligne est vraie avec ou sans le retrait de la marque à l'entrée dans un cercle. |
+| Ce qui est gardé, la ligne d'un cercle quitté | lot 7 (la marque `cercle_quitte`, construite). Sa 3e phrase, « Elle part dès que tu es de nouveau dans un cercle. », seulement si le lot 7 construit le retrait de la marque à l'entrée dans un cercle (en construction). Sinon, cette phrase est retirée. |
 | Ce qui est gardé et Combien de temps, les deux lignes du joueur sans compte | l'écran du lien mort offre « Effacer mes réponses » à l'invité dont le défi s'arrête (partie 17.2), vérifié par un test de Front-end et de Back-end : un invité au milieu de son défi, son invitant qui quitte, puis l'écran qu'il voit (Juridique, constat 7). Sans lui, « tu peux les effacer toi-même avant » est faux pour cet invité. |
 | Qui voit quoi, 4e ligne | lot 3 |
+| Qui voit quoi, la ligne du curseur d'un proche | la page passe au présent pour le portrait vu par le cercle (la 5e ligne, lot 4). Juridique y met deux conditions, à tenir avant la sortie : rien ne rend la comparaison facile sur l'écran d'un proche, règle écrite et testée ; rien ne bouge avant 18h, test gardé. |
 | Qui voit quoi, la ligne de « Ses surprises » | lot 5 (l'écran d'un proche) |
 | Qui voit quoi, la ligne des plusieurs cercles | lot 4 (le portrait vu par le cercle) ; sans lui, sa 2e phrase est retirée |
 | La ligne de « Quitter » | lot 7 ; sa variante, A ou B, suit la réponse du porteur au point ouvert de la partie 6.2. **Pour A, vérifié dans le code du lot 7** : Quitter supprime la ligne du membre (`DELETE FROM membre`), et la base vide alors `titre.membre_id` (`ON DELETE SET NULL`, `0001-tables.sql`, l. 331) (`rapports/lot7-quitter-serveur-construit.md` ; Juridique, `rapports/qui-duree-droits-forme-juridique.md`, 1.2). « Mais ne sont plus rattachés à ton compte » tient. Si le code changeait, la phrase deviendrait « … y restent, sous « un ancien membre » : tu ne les vois plus dans Moi. » Deux conditions de Juridique : le ménage de chaque jour rattrape aussi un cercle resté vide (sinon « le cercle est effacé » peut être faux, limite du lot 7 ; `menage.ts`, Back-end) ; et la règle du cercle vide, encore proposée, est retenue (sinon sa dernière phrase tombe). |
@@ -686,25 +697,25 @@ Contact: {contact}
 Seules les clés nouvelles sont listées ; « déjà là » n'a rien à écrire.
 
 - **`textes/moi.js`** (lot 6) : `onglets.portrait`, `.titres`, `.historique` ; `portrait.encoreFlous` ; `temperament.un`, `.plusieurs`, `.lignes.original`, `.pont`, `.mesure`, `.tranche` ; `titres.temperament`, `.temperaments`, `.temperamentEtLigne`, `.ligne`, `.aucun` (« Les titres sont annoncés… », corrigé) ; `titres.cercleQuitte`, seulement si le porteur répond B (partie 6.2) ; `historique.ligne`, `.reponse`, `.reponseRevelee`, `.corrige` ; `historique.aucune`, seulement si le compte ouvert sans défi existe encore (partie 4).
-- **`textes/cercles.js`** (lot 5) : `proche.cetteSemaine`, `.legendeToi`, `.legendeLui`, `.paireLue`, `.surprises`, `.ligne`, `.tuPensais`, `.tuPensaisAncien`, `.voirTout`, `.voirSurprises` ; `titresPasses.titre`, `.noms.*` (cinq), `.ligne`, `.anciens` (« plusieurs anciens membres », partie 17.3) ; `cercle.titresPasses` et `cercle.versOuChacun`, dont « → » devient « › » (parties 5 et 9.3). `cercle.autresTensions` tombe (partie 9.3).
-- **`textes/reglages.js`** (lot 7) : `cerclesLiens.changer`, `.creer`, `.quitter`, `.lu.*` ; `quitter.choisir`, `.titre`, `.texte` (variante A ou B, selon le porteur, en phrases courtes), `.temperament`, `.temperaments`, `.dernierTemperament`, `.dernierTemperaments`, `.invitations`, `.dernier`, `.garde`, `.gardeSeul`, `.confirmer`, `.annuler`, `.fait` ; `droitsPages.sommaire`, `.page` ; les lignes de `n6` de la partie 10.1 (la ligne de « Quitter » dans la variante du porteur ; « Ses surprises », la ligne d'un cercle quitté, les deux lignes du joueur sans compte, celle des tempéraments, les lignes des plusieurs cercles et des copies de secours, chacune à sa condition, partie 10.6) ; la 2e ligne de « Tes droits », scindée en deux avant « Tu peux l’en retirer toi-même », sans changer un mot (partie 10.5) ; le bloc `n6Email` de la partie 10.2 ; la variante de `effacer.texte` (partie 6.3), retenue, en phrases courtes ; les deux chemins de la partie 6.1, dans quatre phrases (avec leur copie dans `sortie/juridique.md`, 2.1, et le test `tests/navigateur/reglages.test.ts`) ; le commentaire de `dureeInactivite` (l. 75), qui la dit encore « sous « Tout effacer » ». **Écrans** (lot 7) : les quatre états des Réglages, mesurés sur le simulateur avant la fusion ; l'ouverture de « Qui, durée, droits » avec « ← Tes données » et ses titres soulignés ; « Fermer » en haut à droite sur chaque écran de la feuille (`ecrans/entree.js`, l. 439).
+- **`textes/cercles.js`** (lot 5) : la surprise garde la virgule de la maquette et « cette semaine » ne suit qu'un titre, comme le lot les a écrits (partie 17.10) ; `proche.cetteSemaine`, `.legendeToi`, `.legendeLui`, `.paireLue`, `.surprises`, `.ligne`, `.tuPensais`, `.tuPensaisAncien`, `.voirTout`, `.voirSurprises` ; `titresPasses.titre`, `.noms.*` (cinq), `.ligne`, `.anciens` (« plusieurs anciens membres », partie 17.3) ; `cercle.titresPasses` et `cercle.versOuChacun`, dont « → » devient « › » (parties 5 et 9.3). `cercle.autresTensions` tombe (partie 9.3).
+- **`textes/reglages.js`** (lot 7) : dans « Qui voit quoi », la ligne du curseur d'un proche, après la 5e (partie 10.1) ; `cerclesLiens.changer`, `.creer`, `.quitter`, `.lu.*` ; `quitter.choisir`, `.titre`, `.texte` (variante A ou B, selon le porteur, en phrases courtes), `.temperament`, `.temperaments`, `.dernierTemperament`, `.dernierTemperaments`, `.invitations`, `.dernier`, `.garde`, `.gardeSeul`, `.confirmer`, `.annuler`, `.fait` ; `droitsPages.sommaire`, `.page` ; les lignes de `n6` de la partie 10.1 (la ligne de « Quitter » dans la variante du porteur ; « Ses surprises », la ligne d'un cercle quitté, les deux lignes du joueur sans compte, celle des tempéraments, les lignes des plusieurs cercles et des copies de secours, chacune à sa condition, partie 10.6) ; la 2e ligne de « Tes droits », scindée en deux avant « Tu peux l’en retirer toi-même », sans changer un mot (partie 10.5) ; le bloc `n6Email` de la partie 10.2 ; la variante de `effacer.texte` (partie 6.3), retenue, en phrases courtes ; les deux chemins de la partie 6.1, dans quatre phrases (avec leur copie dans `sortie/juridique.md`, 2.1, et le test `tests/navigateur/reglages.test.ts`) ; le commentaire de `dureeInactivite` (l. 75), qui la dit encore « sous « Tout effacer » ». **Écrans** (lot 7) : les quatre états des Réglages, mesurés sur le simulateur avant la fusion ; l'ouverture de « Qui, durée, droits » avec « ← Tes données » et ses titres soulignés ; « Fermer » en haut à droite sur chaque écran de la feuille (`ecrans/entree.js`, l. 439).
 - **`textes/entree.js`** (lot 7) : `troisCercles.quitterDAbord`, avec « › Quitter ». **L'écran du défi arrêté** (partie 17.2) : `defiArrete.texte` et `defiArrete.reprise`. **Écrans et serveur** (Front-end et Back-end) : un joueur provisoire dont le défi n'existe plus arrive sur cet écran, et non sur l'accueil ; le test que demande Juridique (partie 17.2).
 - **`textes/revelation.js`** (lot 3) : `badge.decrochentPlusieurs`, `badge.pasDeCotePlusieurs`.
 - **`textes/commun.js`** (gardien 2-0, à prévenir) : le bloc `pages`, avec `retour` (« ← Retour »), `plusAnciennes` (« Plus anciennes › ») et `suivant` (« Suivant › ») (partie 17.4). Les copies `pages.precedente` et `pages.suivante` de `textes/cercles.js` et `textes/moi.js` tombent.
 - **`textes/repondre.js`** (lot 2) : rien de neuf pour 5.10. **Écrans** (lot A, prévenu) : sur Répondre, « Rien à deviner aujourd’hui. » quand le cercle dort, « Il faut trois joueurs pour deviner. » quand il a moins de trois membres (partie 7).
 - **`textes/deviner.js` et `textes/repondre.js`** (lot A) : les mots du chemin fixe sont ceux de la seconde maquette d'Aujourd'hui ; ce fichier n'ajoute que la lecture d'un rond de la rangée avec sa position, `page.lu` (partie 9.4).
-- **Hors des fichiers de mots** : `docs/etape-6/pas-a-pas-etape1.md`, l. 330 (l'intitulé « Aide » part, partie 6.1) ; avec A, la précision de la carte des données sur les titres passés (partie 6.2) ; avec B, les cinq conditions de Juridique ; dans `jeu/src/serveur/emporter.ts` (lot 7), `VUS.cercle_quitte` reçoit les mots de Juridique, `tu as quitté au moins un cercle (le jeu ne garde ni lequel ni quand)` (à la place de son `A_ECRIRE`), ou la parenthèse proposée en partie 10.1 si Juridique l'accepte ; le retrait de la marque `cercle_quitte` à l'entrée dans un cercle, si l'orchestrateur le garde ; le journal des départs et le cercle vide rattrapé par le ménage de chaque jour (Back-end, lot 7 ; partie 10.6) ; `anciensMembres` en `'aucun' | 'un' | 'plusieurs'` (Back-end, lot 4 ; partie 17.3) ; dans les notes au relecteur (partie 11.2), « computed from their entry answers and from answers already revealed ».
+- **Hors des fichiers de mots** : `docs/etape-6/pas-a-pas-etape1.md`, l. 330 (l'intitulé « Aide » part, partie 6.1) ; avec A, la précision de la carte des données sur les titres passés (partie 6.2) ; avec B, les cinq conditions de Juridique ; dans `jeu/src/serveur/emporter.ts` (lot 7), `VUS.cercle_quitte` reçoit `tu as quitté au moins un cercle (cette marque ne dit ni lequel ni quand)` (à la place de son `A_ECRIRE` ; partie 10.1) ; le retrait de la marque `cercle_quitte` à l'entrée dans un cercle, en construction ; le journal des départs et le cercle vide rattrapé par le ménage de chaque jour (Back-end, lot 7 ; partie 10.6) ; `anciensMembres` en `'aucun' | 'un' | 'plusieurs'` (Back-end, lot 4 ; partie 17.3) ; dans les notes au relecteur (partie 11.2), « computed from their entry answers and from answers already revealed ».
 
 ## 13. Décisions antérieures touchées
 
 - **D-014 (les maquettes)**, par des écarts que je signale un par un, tous décidés par délégation (D-102, point 1) et dits au porteur après coup :
   - 4.1 : la note « il faut faire défiler pour voir les flous » ne tient plus (D-112) ; à plusieurs tempéraments, Portrait ne donne que les noms ; **la ligne du Pont** devient « Souvent neutre quand le cercle se partage. » au lieu de « Souvent au centre quand le cercle est divisé. » (partie 1) ;
-  - 4.3 : la virgule devient « · » ; les surprises passent sur leur propre écran si l'écran ne tient pas ;
+  - 4.3 : les surprises passent sur leur propre écran si l'écran ne tient pas ; les paires se tournent en pages si elles ne tiennent pas (la virgule et « cette semaine » suivent désormais la maquette, partie 17.10) ;
   - 5.5 et l'écran du cercle : « Titres des semaines passées → » devient « … › » (partie 5) ;
   - 5.7 : les Réglages en deux écrans, sans les intitulés « Message de 18h » et « Aide » ; « Quitter Famille » prend un point d'interrogation ; sa phrase est complétée, comme l'annexe de `produit.md` le demandait ; deux lignes s'y ajoutent, à condition, pour les tempéraments qui partent (partie 6.2) ;
   - 5.10 : « Inviter un proche » au lieu de « Inviter » ;
   - 4.2 : les trois barres quittent l'écran du cercle ; « Où chacun se place › » ouvre les huit, sur leur page (partie 9.3, par délégation, comme le lot 5) ;
-  - 1.12 : sur Répondre, dans un cercle de moins de trois membres, « Il faut trois joueurs pour deviner. » remplace « Rien à deviner pour l’instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner. » (partie 7, décision de l'orchestrateur du 23 décembre) ;
+  - 1.12 : sur Répondre, dans un cercle de moins de trois membres, « Il faut trois joueurs pour deviner. » remplace « Rien à deviner pour l’instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner. » (partie 7, décision de l'orchestrateur du 23 décembre ; dit au porteur avec les captures de la seconde maquette d'Aujourd'hui, partie 17.6) ;
   - 5.4 : si la fiche ne tient pas, elle se répartit sur deux écrans, le second ouvert par « Les quatre raisons › » (partie 0).
 - **`produit.md`, §5, « Mon portrait »** (« … tous tes tempéraments ») **et son annexe 4.1** : si Portrait ne tient pas, le cadre des tempéraments passe dans Titres (parties 0, 1 et 3). Écart dû à D-112, par délégation.
 - **D-010, question 2** (« l'écran d'un proche montre les deux portraits superposés et ses surprises ») : si 4.3 ne tient pas, les surprises passent derrière la ligne « Ses surprises › » (partie 2). Écart dû à D-112, par délégation.
@@ -721,7 +732,8 @@ Seules les clés nouvelles sont listées ; « déjà là » n'a rien à écrire.
 - **D-110** : les mots passent au présent pour tout ce qui arrive avant la sortie. Ce qui touche l'e-mail reste sous réserve du choix du porteur (point 3). **D-083, point 3** (« l'e-mail par mise à jour ») est dépassé par D-110 ; ces mots en tiennent compte.
 - **D-102 (point 3) et D-063** : Scaleway est un choix de l'équipe ; ouvrir son compte et accepter son contrat restent des gestes du porteur, prix dit d'abord (partie 10.2).
 - **D-110, point 1, et l'allumage de l'e-mail** : **bloqué** tant que la durée de la trace d'envoi n'est pas lue à la source et réglée (partie 10.4 ; Juridique, bloquant pour allumer la voie, pas pour une version sans elle). Si Scaleway ne peut pas garder moins longtemps, le choix d'un autre service, avec son prix, ou d'une sortie sans l'e-mail revient au porteur (Juridique, 2).
-- **Règle 19 et contrat, 2.11** : la ligne du portrait vu du cercle s'aligne sur elles (« les réponses de ton entrée et celles déjà révélées ») ; rien n'y change.
+- **Règle 19 et contrat, 2.11** : la ligne du portrait vu du cercle s'aligne sur elles (« les réponses de ton entrée et celles déjà révélées ») ; rien n'y change. La règle 19 gagne une ligne, d'après Juridique : rien ne signale le mouvement du portrait d'un proche (partie 2 ; partie 17.8). Ce n'est pas un changement de la règle : elle décrit ce qui est déjà vrai.
+- **La règle d'affichage du dimanche** (décidée par délégation, sur l'avis de Game design) ne change aucun mot de ce fichier (partie 17.11).
 - **D-104 (point 4) et D-106** : la variante `touches` et la bande unie sont gardées. La légende de 4.3 est à accorder à la bande.
 - **D-011** : aucun mot neuf ne marque le genre. « Si tu en es le dernier membre » a été écarté pour cette raison, au profit de « Si personne d'autre n'est dans ce cercle ».
 - **D-079 (point 2)** : pas de nouvel accord à demander, d'après la lecture de Juridique de la carte (partie 10.3) ; Juridique le redit pour les Réglages en deux écrans.
@@ -820,9 +832,10 @@ Seules les clés nouvelles sont listées ; « déjà là » n'a rien à écrire.
 
 **Les signes.** Le lot écrit « → » dans `cercle.versOuChacun` (« Où chacun se place → »), `proche.versSurprises` (« Ses surprises → ») et `cercle.titresPasses` (« Titres des semaines passées → »). La partie 9.1 fait de « › » le seul signe du jeu pour une ligne qui mène plus loin : « Où chacun se place › », « Ses surprises › », « Titres des semaines passées › ».
 
-**Les autres écarts, pour mémoire.** Ce ne sont pas des `A_ECRIRE` et ils ne bloquent rien. Ils sont à trancher avec la relecture des parties 2 et 5.
-- **La surprise** : le lot garde la virgule de la maquette, « {titre} : {position}, {raison} ». La partie 2 met « · » (`COMMUN.ligneReponse`), pour qu'une réponse se lise partout de la même façon.
-- **« cette semaine »** : le lot ne l'écrit qu'après un titre et laisse les badges seuls. La partie 2 propose « Le Sans-Faute cette semaine » et « Le Pas de Côté cette semaine » (nouveau, à relire).
+**Les autres écarts, pour mémoire.** Ce ne sont pas des `A_ECRIRE` et ils ne bloquent rien. Les deux premiers et les pages des paires sont tranchés par délégation le 23 décembre, comme le fait le lot (partie 17.10).
+- **La surprise** : le lot garde la virgule de la maquette, « {titre} : {position}, {raison} ». La partie 2 la garde aussi désormais.
+- **« cette semaine »** : le lot ne l'écrit qu'après un titre et laisse les badges seuls, comme la maquette 4.3. La partie 2 fait de même désormais.
+- **Les pages des paires**, sur petit écran : « Suivant › » et « ← Retour » (`COMMUN.pages`).
 - **« Voir tout »** : le lot l'a retiré, et les surprises ont toujours leur page. La partie 2 ne fait ce choix que si l'écran ne tient pas. Le lot mesure que les huit paires tiennent seules en 375 × 667, et j'estimais 820 points avec deux surprises (partie 0) : le résultat est le même. La proposition du lot pour `jeu/CONTRAT.md` 2.10 va dans ce sens.
 - **Les noms de clés** diffèrent (`courts` pour `noms`, `toi` pour `legendeToi`, `versSurprises` pour `voirSurprises`, `surprise` pour `ligne`, `titreDeLaSemaine` pour `cetteSemaine`). « Comment lire » le permet : le constructeur range les clés comme il veut, sans changer les mots.
 
@@ -884,24 +897,24 @@ Ce ne sont pas des `A_ECRIRE`, et ils ne bloquent pas la fabrication. Ils sont �
 
 ## 17. Après les revues du 23 décembre
 
-*Ajouté le 23 décembre 2026. Sources : l'avis de Juridique sur Quitter, le lien restant et les cascades (`rapports/quitter-lien-cascades-juridique.md`) ; les revues de code des lots 4, 5 et 7 (`rapports/lot4-revue-code.md`, constat 1 ; `rapports/lot5-revue-code.md`, partie 3 ; `rapports/lot7-revue-code.md`, constat 7) ; quatre choix de l'orchestrateur, dont deux dits « par délégation » (D-102, point 1) : les gestes de page et Le Cercle sans barres. Cette partie résume ce qui change et renvoie aux parties modifiées. Rien ici n'est relu par Cohérence ni par le Vérificateur.*
+*Ajouté le 23 décembre 2026. Sources : l'avis de Juridique sur Quitter, le lien restant et les cascades (`rapports/quitter-lien-cascades-juridique.md`) ; les revues de code des lots 4, 5 et 7 (`rapports/lot4-revue-code.md`, constat 1 ; `rapports/lot5-revue-code.md`, partie 3 ; `rapports/lot7-revue-code.md`, constat 7) ; quatre choix de l'orchestrateur, dont deux dits « par délégation » (D-102, point 1) : les gestes de page et Le Cercle sans barres. Complétée le même jour (17.7 à 17.11), d'après l'avis de Juridique sur le curseur d'un proche (`rapports/curseur-proche-juridique.md`), celui de Game design sur le dimanche (`rapports/game-design-questions-revues-23-decembre.md`, partie 4) et sept choix de l'orchestrateur. Cette partie résume ce qui change et renvoie aux parties modifiées. Rien ici n'est relu par Cohérence ni par le Vérificateur.*
 
 ### 17.1 Les lignes de Juridique, mot pour mot
 
 | Ligne | Où | Avant | Après |
 |---|---|---|---|
-| La marque d'un cercle quitté, dans « Ce qui est gardé » | partie 10.1 | « Si tu as quitté un cercle : ce seul fait, sans garder lequel ni quand. Il sert à te montrer les bons mots si tu n’es plus dans aucun cercle. Il part dès que tu es de nouveau dans un cercle. » | « Si tu as quitté un cercle : une marque qui le dit, sans dire lequel ni quand. Elle sert à te montrer les bons mots si tu n’es plus dans aucun cercle. » |
+| La marque d'un cercle quitté, dans « Ce qui est gardé » | partie 10.1 | « Si tu as quitté un cercle : ce seul fait, sans garder lequel ni quand. Il sert à te montrer les bons mots si tu n’es plus dans aucun cercle. Il part dès que tu es de nouveau dans un cercle. » | « Si tu as quitté un cercle : une marque qui le dit, sans dire lequel ni quand. Elle sert à te montrer les bons mots si tu n’es plus dans aucun cercle. Elle part dès que tu es de nouveau dans un cercle. » (la troisième phrase : 17.7) |
 | Le joueur sans compte, dans « Ce qui est gardé » | partie 10.1 | « Si tu t’arrêtes avant de créer ton compte, tes réponses sont effacées au bout de 7 jours, et tu peux les effacer toi-même avant. » | « Si ton entrée s’arrête avant que ton compte soit créé, tes réponses sont effacées au bout de 7 jours, et tu peux les effacer toi-même avant. » |
 | Le joueur sans compte, dans « Combien de temps » | partie 10.1 | « Si tu t’arrêtes avant de créer ton compte : 7 jours. Une invitation vaut 7 jours. » | « Si ton entrée s’arrête avant que ton compte soit créé : 7 jours. Une invitation vaut 7 jours. » |
 | La confirmation de Quitter, ligne neuve (`REGLAGES.quitter.invitations`) | partie 6.2 | — | « Les invitations que tu as envoyées pour ce cercle ne marchent plus. » |
 
-- **La marque.** « Sans garder » disait trop : la base garde des dates qui permettent un rapprochement, pour qui la lit. La troisième phrase tombe : la ligne reste vraie avec ou sans le retrait de la marque à l'entrée dans un cercle (partie 10.6).
-- **Une phrase voisine dit la même chose de trop** : la parenthèse de `VUS.cercle_quitte`, « le jeu ne garde ni lequel ni quand ». Je propose « cette marque ne dit ni lequel ni quand » (partie 10.1). À confirmer par Juridique.
+- **La marque.** « Sans garder » disait trop : la base garde des dates qui permettent un rapprochement, pour qui la lit. La troisième phrase revient, accordée au nouveau sujet (17.7).
+- **Une phrase voisine disait la même chose de trop** : la parenthèse de `VUS.cercle_quitte`. Elle est remplacée (17.7).
 - **Les deux lignes du joueur sans compte** ne sont vraies que si l'invité dont le défi s'arrête peut encore effacer ses réponses : c'est l'écran de 17.2.
 - **La ligne des invitations.**
   - **Place** : après les lignes des tempéraments, avant `dernier`.
   - **Mesure** : 495 points sur 531 dans le pire cas, barre d'état comprise, soit 36 points de marge (partie 6.2). Le pire cas : nom de cercle de 42 signes, dernier cercle, les deux lignes des tempéraments, variante A comme B. Sans cette ligne : 441.
-  - **Quand l'afficher** : je recommande de ne l'afficher que si le joueur a envoyé pour ce cercle une invitation qui peut encore servir, c'est-à-dire pas encore servie et pas échue, ou liée à un défi en cours. Pour tous les autres, ce serait deux lignes de plus pour rien. Il faut pour cela que le serveur le dise (Back-end, lot 7). Sans ce champ, la ligne s'affiche toujours : elle reste vraie, et l'écran tient.
+  - **Quand l'afficher** : toujours (décision de l'orchestrateur, 17.9).
 - **Mes mesures et la barre d'état.** La revue du lot 5 (constat 1) note que la mesure du lot en 375 × 667 oubliait la barre d'état. Les miennes la comptent : le banc de mesure ajoute ses 20 points en haut de chaque écran. Les chiffres des parties 0, 6.2 et 10.5 ne changent donc pas.
 
 ### 17.2 L'écran du défi arrêté, pour l'invité (nouveau)
@@ -985,7 +998,7 @@ Un seul bloc, `COMMUN.pages`, lu par Moi, Le Cercle et les Réglages :
 |---|---|---|
 | `retour` | `← Retour` | la page d'avant, partout |
 | `plusAnciennes` | `Plus anciennes ›` | la page suivante d'une liste rangée dans le temps : l'historique, Mes titres, les titres passés, les surprises d'un proche |
-| `suivant` | `Suivant ›` | la page suivante de ce qui n'est pas rangé dans le temps : les barres « Où chacun se place », les curseurs du portrait, les écrans d'une partie de « Qui, durée, droits » |
+| `suivant` | `Suivant ›` | la page suivante de ce qui n'est pas rangé dans le temps : les barres « Où chacun se place », les curseurs du portrait, les paires de l'écran d'un proche (partie 17.10), les écrans d'une partie de « Qui, durée, droits » |
 
 - Sur la première page, la suite seule. Sur la dernière, « ← Retour » seul. Sur une seule page, aucun geste. Jamais de bouton grisé.
 - Après une page tournée, VoiceOver se pose sur la première ligne de la nouvelle page.
@@ -1011,13 +1024,66 @@ La règle, dans la partie 7 ; le lot A est prévenu :
 | Le cercle a moins de trois membres | `rienADeviner: 'pour_l_instant_moins_de_trois'` | « Il faut trois joueurs pour deviner. » (`CERCLES.cercle.incomplet`, déjà là) |
 
 - **Ce qui change dans le code du lot A** (commit `d9ff4c3`) : les deux cas. Le lot A montrait « Il faut trois joueurs pour deviner. » dans le cercle qui dort. Il gardait la phrase de 1.12 pour le cercle de moins de trois membres.
-- **Lue à la lettre**, la décision remplace sur Répondre la phrase de la maquette 1.12 : « Rien à deviner pour l’instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner. ». C'est un écart à D-014, que j'ai ajouté à la partie 13. Si l'orchestrateur voulait garder 1.12 pour ce cas, une seule ligne de la partie 7 change.
+- **Confirmé par l'orchestrateur** : on garde « Il faut trois joueurs pour deviner. » pour le cercle de moins de trois membres. Elle remplace sur Répondre la phrase de la maquette 1.12 : « Rien à deviner pour l’instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner. ». C'est un écart à D-014, dit dans la partie 13. L'orchestrateur le dit au porteur dans le message qui accompagne les captures de la seconde maquette d'Aujourd'hui.
+- **Franchement, sur la source.** La seconde maquette d'Aujourd'hui montre cette phrase sur l'attente d'un cercle incomplet (1.13 ; capture `docs/etape-6/captures/aujourdhui-revu-2/07-attente-incomplet-se.png`). Sur Répondre, son code garde la phrase de 1.12 (`maquette-aujourdhui.patch`, l. 246), et aucune capture ne montre Répondre dans un cercle de moins de trois membres. Le message au porteur ne peut donc pas montrer cet écran par ces captures : il faut le dire en mots, ou ajouter une capture.
 - **Ce qu'on gagne et ce qu'on perd** :
   - « Il faut trois joueurs pour deviner. » est plus court, et c'est la phrase de 5.10 et de 5.13 : la même situation dit les mêmes mots partout ;
   - la phrase de 1.12 disait en plus que répondre servira dès qu'on sera trois.
 
-### 17.7 Limites
+### 17.7 La marque et `VUS.cercle_quitte`
 
-- Rien de cette partie n'est relu par Cohérence ni par le Vérificateur, et Juridique n'a pas vu l'écran de 17.2.
+- **La troisième phrase de la marque revient** (décision de l'orchestrateur) : le retrait de la marque à l'entrée dans un cercle est en construction au lot 7. La ligne devient « Si tu as quitté un cercle : une marque qui le dit, sans dire lequel ni quand. Elle sert à te montrer les bons mots si tu n’es plus dans aucun cercle. Elle part dès que tu es de nouveau dans un cercle. » (partie 10.1).
+  - « Elle part », et non « Il part » : l'ancienne phrase reprenait « ce seul fait » ; le sujet est maintenant « une marque ». C'est le seul mot changé.
+  - Elle est vraie si le lot 7 construit le retrait ; sinon, elle tombe (partie 10.6).
+- **Vérifié : la ligne ne promet rien de plus.** Elle dit ce que dit la marque, pas ce que garde la base. Une limite, pour Juridique : le journal des départs (le cercle et la date, environ quatre semaines) n'est pas dit en propre dans la page. La ligne des copies de secours en suppose l'existence.
+- **`VUS.cercle_quitte`**, retenue par délégation : `tu as quitté au moins un cercle (cette marque ne dit ni lequel ni quand)`. « Le jeu ne garde ni lequel ni quand » serait faux, puisque le journal des départs les garde environ quatre semaines (parties 10.1 et 12).
+
+### 17.8 Le curseur d'un proche
+
+- **La phrase de Juridique, mot pour mot**, dans « Qui voit quoi », juste après la ligne du portrait (partie 10.1) : « Ton portrait, tel que ton cercle le voit, bouge un peu après chaque révélation de 18h. En le comparant d’un soir à l’autre, un proche attentif peut deviner de quel côté penchait une de tes réponses, et si ta raison allait dans le même sens, même si cette réponse ne lui a jamais été montrée. »
+- **L'ordre** : la ligne du portrait, celle du curseur, « Ses surprises », puis « Tes trois premières réponses ». « Ses surprises », que Juridique plaçait juste après la ligne du portrait, descend d'un rang.
+- **Quand elle est vraie** : si la page passe au présent pour le portrait vu par le cercle (partie 10.6).
+- **Mesuré** (Chrome, 375 × 667, barre d'état comprise ; les treize lignes de « Qui voit quoi », Quitter en variante B, la plus longue ; chaque écran rempli jusqu'à ce que la ligne suivante n'y tienne plus) :
+
+| Où | Sans la ligne du curseur | Avec elle | L'écran le plus plein |
+|---|---|---|---|
+| Les Réglages (avec les onglets, 583 points) | 5 écrans | 5 écrans | 560 sur 583 (le 1er) ; celui qui porte la ligne : 544, avec celle du portrait |
+| La feuille de la carte d'accord (« Fermer » en haut) | 5 écrans | 6 écrans | la feuille prend la hauteur de ses lignes ; la ligne suivante la ferait passer au-delà de sa hauteur maximale, 567 points |
+
+  - Aucune ligne n'est coupée, et chacune tient seule sur un écran. Dans la feuille, la ligne du curseur partage son écran avec « Ses surprises ».
+  - Le compte de la partie 10.5 est corrigé pour cette partie. Capture de l'écran qui porte la ligne : `/tmp/claude-0/-home-user-elenchos/aab25699-b440-58aa-ae88-65e053f9256b/scratchpad/ux-mesure/qvq-page2.png` (fichier de travail, non versé).
+- **Ce que la ligne demande à l'écran d'un proche** (Juridique, condition 1) : ni animation des curseurs, ni marque « nouveau », ni historique, ni affichage d'avant et d'après. Aucun mot ; la règle est dans la partie 2. Juridique veut qu'elle soit écrite dans la règle 19 ou le contrat, et testée.
+
+### 17.9 La ligne des invitations, sur Quitter : toujours affichée
+
+Décision de l'orchestrateur : elle s'affiche toujours. Pour qui n'a rien envoyé, elle ne dit rien de faux, et l'écran tient dans le pire cas, avec elle (495 points sur 531). Aucun champ nouveau au serveur. Parties 6.2 et 12 alignées.
+
+### 17.10 Les trois points que la revue du lot 5 laissait à UX (décidés par délégation)
+
+| Point | Décision | Ce que dit la maquette |
+|---|---|---|
+| La ligne d'une surprise | la virgule de la maquette : « {titre} : {position}, {raison} » ; sans raison, « …, aucune des quatre raisons » | 4.3 : « Cantine gratuite en primaire : Défavorable, « Ça coûte trop cher. » ». La seconde ligne, « Éoliennes en mer près des côtes : Très favorable », n'a pas de raison dessinée ; l'annexe de `produit.md` lui en donne une, d'après le commentaire du lot 5. |
+| « cette semaine » | après un titre de la semaine seulement ; un badge et un tempérament s'écrivent seuls | 4.3 : sous le visage de Hugo, « Le Devin cette semaine », et rien d'autre. Ni 4.2 ni 4.3 ne dessinent un badge sous un visage. 4.2, Le Cercle : les titres sous les visages sans « cette semaine » (« Le Devin », « Le Fidèle · Le Pont »). |
+| Les pages des paires, sur petit écran | « Suivant › » et « ← Retour » (`COMMUN.pages`), dans l'ordre des tensions | aucune : la maquette montre cinq paires, sans pages. |
+
+- C'est ce que le lot 5 a construit pour les deux premiers ; ce fichier s'y aligne (parties 2 et 15.3). La partie 13 ne compte plus la virgule parmi les écarts à 4.3.
+- **Ce que l'on perd avec la virgule** : une réponse ne s'écrit pas partout de la même façon. Ailleurs, `COMMUN.ligneReponse` met « · » (« Défavorable · « … » »). L'écart reste dans l'écran d'un proche, où la maquette l'a dessiné.
+
+### 17.11 Le dimanche : ce que la révélation annonce (décidé par délégation, sur l'avis de Game design)
+
+La règle : ce que la révélation annonce ne se montre ailleurs qu'une fois vu annoncé par ce joueur, ou au plus tard au 18h suivant. Ce sont les titres de la semaine, la surprise de la semaine, Le Sans-Faute et Le Pas de Côté. « Ailleurs », ce sont cinq endroits : les visages du Cercle, la surprise de la semaine, l'écran d'un proche, Mes titres et les titres passés.
+
+**Aucun mot.** Endroit par endroit :
+- **Sous les visages** : pas de titre de la semaine tant que le joueur ne l'a pas vu annoncé. Le visage garde son tempérament s'il en a un, ou rien, comme Thomas dans la maquette 4.2. VoiceOver lit ce qui est écrit : « Hugo », ou « Hugo L’Original ».
+- **« Surprise de la semaine : … »**, dans Le Cercle : la ligne n'apparaît pas. Elle n'a pas d'état vide, et n'en prend pas.
+- **L'écran d'un proche** : « Le Devin cette semaine » n'apparaît pas encore, sans rien à la place.
+- **Mes titres** : la semaine n'y entre pas encore. Si le joueur n'a encore aucun titre, `MOI.titres.aucun` reste vrai : « Pas encore de titre. Les titres sont annoncés le dimanche à 18h. » Il dit la règle ; il ne dit pas que la semaine ne lui en a donné aucun.
+- **Les titres passés** : la semaine tout juste close n'y entre pas encore. Le lien n'apparaît que s'il y a des semaines à montrer, comme aujourd'hui.
+- **Pourquoi aucun mot ne s'ajoute.** Une phrase comme « Les titres arrivent quand tu as fini la révélation » ne servirait qu'au joueur qui a refermé la révélation avant les titres. Ce joueur a déjà « Finir la révélation › » sur Aujourd'hui (E3). Elle ajouterait aussi une ligne à des écrans tenus au point près (D-112).
+
+### 17.12 Limites
+
+- Rien de cette partie n'est relu par Cohérence ni par le Vérificateur. Juridique n'a pas vu l'écran de 17.2.
 - Le chemin de l'invité (17.2) est lu dans le code de cette branche, pas essayé. Je ne l'ai pas relu sur la branche du lot 7.
-- Les autres points que la revue du lot 5 laisse à UX ne sont pas traités ici, faute d'être dans la demande. Ce sont la virgule de `proche.surprise`, « cette semaine » après un badge, et les pages des paires sur petit écran. Ils restent ouverts, comme le dit la partie 15.3.
+- La mesure de « Qui voit quoi » (17.8) est faite dans Chrome, en 375 × 667, barre d'état comprise, avec le texte sans les espaces insécables que pose `typo.js`. Je n'ai mesuré ni le texte agrandi, ni la version Chrome sur un petit Android.
+- La règle du dimanche (17.11) touche des écrans que je n'ai pas vus construits : je l'ai lue contre les mots, pas contre le code.
