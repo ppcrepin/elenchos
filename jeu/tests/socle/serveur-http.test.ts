@@ -33,6 +33,10 @@ const JETON_APPAREIL = 'f'.repeat(63) + 'a';
  * ligne retirée. Le lot qui sert une route ajoute donc un test socle qui en obtient une vraie réponse : un statut 200,
  * avec des données. Un test générique ne le peut pas : sans session, la route répond `non_connecte` avant son
  * traitement.
+ *
+ * État après l'intégration des lots 0 à 6 (23 décembre 2026) : les lots 4 et 6 ont retiré leurs lignes ; leurs routes
+ * ont chacune un tel test (`POST /api/proche`, `POST /api/cercle/titres` : cercle-vu.test.ts ; `GET /api/moi/titres`,
+ * `GET /api/moi/historique` : moi-entier.test.ts). Reste celle du lot 7 (CONTRAT.md, partie 9, point 14).
  */
 const PAS_ENCORE_SERVIES: readonly NomRoute[] = [
   'POST /api/cercle/quitter', // lot 7, quitter un cercle (5.7)

@@ -285,13 +285,12 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
 
 ### 2.6 Les cercles : créer, voir, changer, quitter, inviter
 
-*Le jeu entier avant la sortie (D-110 ; `docs/etape-6/plan-jeu-entier-avant-sortie.md`, partie A ; lot 0, 23 décembre 2026). Servies depuis l'étape 2 (travail 2-4, `src/serveur/routes/cercles.ts`) : `GET /api/cercles`, `POST /api/cercle`, `POST /api/cercle/voir`, `POST /api/inviter/voir`, `POST /api/inviter`. Restent à servir :*
-- *dans `Cercle`, les huit barres (`barres`, vide jusque-là), les tempéraments sous les visages et `titresPasses` (faux jusque-là) : lot 4, même module ;*
-- *« actif », qui vaut encore « membre » (bandeau `cercle_incomplet`) : lot 2 ;*
-- *`POST /api/cercle/titres` : lot 4, module `cercles` ;*
-- *`POST /api/cercle/quitter` : lot 7, module `quitter` (`src/serveur/routes/quitter.ts`), qui donne aussi `premierCercle` à `GET /api/etat`.*
+*Le jeu entier avant la sortie (D-110 ; `docs/etape-6/plan-jeu-entier-avant-sortie.md`, partie A ; lot 0, 23 décembre 2026). Servies depuis l'étape 2 (travail 2-4, `src/serveur/routes/cercles.ts`) : `GET /api/cercles`, `POST /api/cercle`, `POST /api/cercle/voir`, `POST /api/inviter/voir`, `POST /api/inviter`. Servis depuis l'intégration des lots 0 à 6 (23 décembre 2026) :*
+- *dans `Cercle`, les huit barres, les tempéraments sous les visages et `titresPasses` : lot 4, même module ;*
+- *« actif » au sens de la pause, pour le bandeau `cercle_incomplet` : lot 2 (`membresActifs`, `src/serveur/eveil.ts`) ;*
+- *`POST /api/cercle/titres` : lot 4, module `cercles`.*
 
-*Jusque-là, ces deux routes répondent `introuvable` (partie 6). La liste des routes pas encore servies est tenue en un seul endroit : `tests/socle/serveur-http.test.ts`.*
+*Reste à servir `POST /api/cercle/quitter` : lot 7, module `quitter` (`src/serveur/routes/quitter.ts`), qui donne aussi `premierCercle` à `GET /api/etat`. Jusque-là, elle répond `introuvable` (partie 6). La liste des routes pas encore servies est tenue en un seul endroit : `tests/socle/serveur-http.test.ts`.*
 
 - **Écrans** : 5.1, 5.6, 4.2 (avec 1.15, 5.9, 5.13), 5.5, 5.7 (Quitter), 1.14.
 - `GET /api/cercles` → `MesCercles` : tes cercles dans l'ordre d'entrée, et `peutCreer` (faux à trois cercles : « + Créer un cercle » est grisé, 5.6).
@@ -412,7 +411,7 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
 
 ### 2.10 Le Cercle, l'écran d'un proche, les titres passés
 
-*Le jeu entier avant la sortie (D-110 ; plan, partie A ; lot 0, 23 décembre 2026). `POST /api/proche` est servie par le lot 4, dans son propre module (`src/serveur/routes/proche.ts`) ; elle répond `introuvable` jusque-là (partie 6). L'écran 4.3 est fait par le lot 5 (`public/ecrans/cercles.js`), en sous-écran du Cercle. Le Cercle et les titres passés : 2.6.*
+*Le jeu entier avant la sortie (D-110 ; plan, partie A ; lot 0, 23 décembre 2026). `POST /api/proche` est servie par le lot 4, dans son propre module (`src/serveur/routes/proche.ts`), depuis l'intégration des lots 0 à 6. L'écran 4.3 est fait par le lot 5 (`public/ecrans/cercles.js`), en sous-écran du Cercle. Le Cercle et les titres passés : 2.6.*
 
 - **Écrans** : 4.2, 4.3, 5.5, 1.15, 5.9, 5.13 (pour 4.2 et 5.5, voir 2.6).
 - `POST /api/proche { cercle, membre }` → `Proche` (4.3), une lecture (1.5) :
@@ -426,7 +425,7 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
 
 ### 2.11 Moi : le portrait, les titres, l'historique
 
-*`GET /api/moi` et l'objet vu `barre_pleine` construits le 23 décembre 2026, « Moi, réduit » (`src/serveur/routes/moi.ts`, `src/serveur/portrait-du-joueur.ts` ; `public/ecrans/moi.js`). Le jeu entier avant la sortie (D-110 ; plan, partie A ; lot 0, 23 décembre 2026) : `GET /api/moi/titres` et `GET /api/moi/historique` sont servies par le lot 6, dans le module `moi`, avec les écrans 4.1 (tempéraments compris), 5.2 et 5.3 ; elles répondent `introuvable` jusque-là (partie 6). Les tempéraments sont écrits le dimanche par le lot 1 (`src/serveur/temperaments.ts`), appelé par le lot 3. Moi garde la variante qui ne montre que les curseurs touchés (D-104 point 4, D-106 point 2).*
+*`GET /api/moi` et l'objet vu `barre_pleine` construits le 23 décembre 2026, « Moi, réduit » (`src/serveur/routes/moi.ts`, `src/serveur/portrait-du-joueur.ts` ; `public/ecrans/moi.js`). Le jeu entier avant la sortie (D-110 ; plan, partie A ; lot 0, 23 décembre 2026) : `GET /api/moi/titres` et `GET /api/moi/historique` sont servies par le lot 6, dans le module `moi`, avec les écrans 4.1 (tempéraments compris), 5.2 et 5.3, depuis l'intégration des lots 0 à 6. Les tempéraments se lisent par `temperamentsDeLaPersonne` (`src/serveur/temperaments.ts`), avec la même garde sur leur date que sous les visages du Cercle (2.6) ; ils sont écrits le dimanche par le calcul du lot 1 (`figerLesTemperaments`, même fichier), que le lot 3 appellera : d'ici là, rien ne les écrit. Moi garde la variante qui ne montre que les curseurs touchés (D-104 point 4, D-106 point 2).*
 
 - **Écrans** : 4.1, 5.11, 5.2, 5.3.
 - `GET /api/moi` → `Moi` (4.1, 5.11) ; un compte seulement (un joueur provisoire reçoit `etape_incorrecte`) :
@@ -907,18 +906,15 @@ Et deux précisions de Juridique, sans décision touchée : le lien d'invitation
 14. **Le jeu entier avant la sortie** (D-110 ; `docs/etape-6/plan-jeu-entier-avant-sortie.md`, parties A à C ; lot 0, 23 décembre 2026).
    - **Le plan cité n'est relu ni par Cohérence ni par le Vérificateur** : ce qu'il fixe (lots, partie C, date de la partie F) vaut proposition.
    - **Le contrat ne fait que grandir.** Tous les types du jeu entier sont déjà dans `contrat.ts` : `Proche`, `TitresPasses`, `MesTitres`, `Historique`, les étapes `badge` et `phrase_semaine`, `premierCercle`, `POST /api/cercle/quitter`. Les lots les servent sans en changer la forme : les fabrications déjà installées continuent de marcher, et `FABRICATION_MINIMALE` ne bouge pas (plan, partie C). Un lot qui aurait besoin d'un changement de type le propose dans son rapport ; il ne l'écrit pas.
-   - **Les routes pas encore servies**, et le lot qui les sert :
+   - **Les routes pas encore servies**, et le lot qui les sert (état après l'intégration des lots 0 à 6, 23 décembre 2026 ; `POST /api/proche` et `POST /api/cercle/titres`, lot 4, et `GET /api/moi/titres` et `GET /api/moi/historique`, lot 6, sont servies, chacune avec un test socle qui en obtient un statut 200 et des données : `tests/socle/cercle-vu.test.ts`, `tests/socle/moi-entier.test.ts`) :
 
      | Route | Lot | Module |
      |---|---|---|
-     | `POST /api/proche` | 4 | `proche` |
-     | `POST /api/cercle/titres` | 4 | `cercles` |
-     | `GET /api/moi/titres`, `GET /api/moi/historique` | 6 | `moi` |
      | `POST /api/cercle/quitter` | 7 | `quitter` |
 
      La seule liste qui fait foi est dans `tests/socle/serveur-http.test.ts` (`PAS_ENCORE_SERVIES`), une route par ligne : un test vérifie que le serveur sert toutes les autres routes `/api/` du contrat, et aucune de celles-ci. Le lot qui sert une route retire sa ligne. **Limite** : « servie » veut dire « présente dans la table ». Une coquille qui lève `PasEncoreConstruit` répond toujours `introuvable`, et passe pourtant ces tests. Le lot qui sert une route ajoute donc un test socle qui en obtient une vraie réponse : un statut 200, avec des données (revue de code du lot 0, constat 1).
-   - **Ce qui reste à servir dans des routes déjà servies** : les barres, les tempéraments sous les visages et `titresPasses` dans `Cercle` (lot 4, 2.6) ; « actif » au sens de la pause (lot 2, 2.6 et 2.8) ; les étapes `badge` et `phrase_semaine` (lot 3, 2.9) ; les tempéraments écrits le dimanche (lot 1, lus par `GET /api/moi`, 2.11) ; `premierCercle` faux (lot 7, 2.6).
-   - **Qui écrit quoi.** Seuls le lot 0 et l'intégration écrivent ce contrat, `src/serveur/routes.ts` et `src/serveur/routes/index.ts` (le registre) ; les lots leur envoient leurs changements. Les modules `proche` et `quitter` ont été ouverts par le lot 0 sous leur forme minimale, décrite en tête de chaque fichier : les lots 4 et 7 les remplacent.
+   - **Ce qui reste à servir dans des routes déjà servies** (même état) : les étapes `badge` et `phrase_semaine` (lot 3, 2.9) ; l'appel du calcul des tempéraments du dimanche (`figerLesTemperaments`, lot 1, appelé par le lot 3 : d'ici là, rien n'écrit la table, et Moi comme Le Cercle n'en montrent aucun ; 2.9 et 2.11) ; `premierCercle` faux (lot 7, 2.6). Les barres, les tempéraments sous les visages et `titresPasses` dans `Cercle` (lot 4, 2.6), et « actif » au sens de la pause (lot 2, 2.6 et 2.8), sont servis.
+   - **Qui écrit quoi.** Seuls le lot 0 et l'intégration écrivent ce contrat, `src/serveur/routes.ts` et `src/serveur/routes/index.ts` (le registre) ; les lots leur envoient leurs changements. Les modules `proche` et `quitter` ont été ouverts par le lot 0 sous leur forme minimale, décrite en tête de chaque fichier : le lot 4 a remplacé `proche` ; le lot 7 remplacera `quitter`.
    - **Les migrations** : un numéro est réservé à chaque chantier, avec les règles pour s'en servir (`DECISIONS-TECHNIQUES.md`, en tête). Ce contrat n'écrit aucun numéro. Parmi les migrations des lots, seule celle de Quitter est sûre.
    - **Les mots** : le lot M du plan (UX et Juridique) recopie les maquettes validées (4.1, 4.3, 5.2, 5.3, 5.5, 5.7, 5.9, 5.10), telles que les amendent l'annexe de `produit.md` (D-030, D-052), D-104 point 4, D-106 et D-112 ; refait la confirmation de Quitter ; et réécrit les passages de « Qui, durée, droits » qui annoncent une mise à jour (portrait vu du cercle, tempéraments, Le Pas de Côté, Le Sans-Faute), sans toucher aux engagements ratifiés (D-077 point 7, D-079 point 2). Juridique dit si la carte d'accord change : une carte nouvelle redemande l'accord de chaque joueur (2.3). D'ici là, les lots posent `A_ECRIRE`, qui bloque la fabrication : rien ne part incomplet (point 3).
    - **Lectures posées par le lot 0, à confirmer** (les règles ne disent rien, la plus prudente est prise) :
