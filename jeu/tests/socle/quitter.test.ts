@@ -292,7 +292,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(fichier.titres, []);
       assert.equal(fichier.deja_vu.length, 1);
       assert.deepEqual([fichier.deja_vu[0].quoi, fichier.deja_vu[0].jour, fichier.deja_vu[0].cercle],
-        ['tu as quitté au moins un cercle (le jeu ne garde ni lequel ni quand)', null, null]);
+        ['tu as quitté au moins un cercle (cette marque ne dit ni lequel ni quand)', null, null]);
       assert.equal(fichier.reponses.length, reponses);
       assert.deepEqual(fichier.temperaments, [], 'plus de tempérament dans son fichier');
     });

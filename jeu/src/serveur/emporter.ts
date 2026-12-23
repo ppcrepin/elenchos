@@ -50,8 +50,11 @@ const VERDICTS: Record<string, string> = {
 const VUS: Record<string, string> = {
   revelation: 'la révélation de ce jour', arrivee: 'l’annonce d’une arrivée', cercle_lance: '« le cercle est lancé »',
   annonces: 'les annonces d’arrivée', barre_pleine: 'la barre du portrait pleine', fin_du_test: '« Elenchos s’arrête »',
-  // Les mots donnés par le coordinateur pour le lot 7 (revue de code du lot 7, constat 3).
-  cercle_quitte: 'tu as quitté au moins un cercle (le jeu ne garde ni lequel ni quand)',
+  // Les mots du lot 7 (revue de code du lot 7, constat 3), corrigés par Juridique : « le jeu ne garde ni lequel ni quand »
+  // était faux dès que le journal des départs existe, qui garde lequel et quand pendant 35 jours ; la marque, elle, ne
+  // dit ni l'un ni l'autre (docs/etape-6/rapports/message-18h-refus-carte-juridique.md, partie séparée, point 3 ;
+  // D-115, point 13).
+  cercle_quitte: 'tu as quitté au moins un cercle (cette marque ne dit ni lequel ni quand)',
 };
 const ENTETE = [
   'Ce fichier contient ce qu’Elenchos garde de toi, préparé à ta demande.',
