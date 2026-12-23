@@ -26,8 +26,11 @@
 # - le vrai serveur chez Scalingo et la vraie base.
 #
 # Règles de la maison, comme les autres workflows : lancement manuel seulement ; droits en lecture seule ; aucun secret ;
-# rien de téléversé. Le journal ne dit que « juste », « réussi », « échoué », et le nom des tests en échec ; les sorties
-# de l'installation et des tests sont tues.
+# rien de téléversé. Les lignes écrites par la passe ne disent que « juste », « réussi », « échoué », et, pour chaque test
+# en échec, son nom, le fichier et la ligne où il a échoué, et le type d'échec (assertion, délai…), jamais le message
+# d'une erreur ; les sorties de l'installation et des tests sont tues. GitHub montre en plus, de lui-même, chaque script
+# et ses variables (dont le chemin du dossier temporaire), et les actions leurs propres lignes.
+# Délais : 5 minutes par fichier de tests, 25 pour l'étape de la passe, 30 en tout.
 # Machine : macos-26 (arm64). Option « machine » : macos-26-intel (x64, même macOS 26), pour le soir où GitHub ne trouve
 # aucun Mac arm64 (voir app-testflight.yml) ; machines standard, gratuites pour un dépôt public. Playwright 1.63.0 donne un
 # WebKit pour chacune (webkit-mac-26-arm64, webkit-mac-26) : la passe vérifie qu'il prend celui de la machine, avant de le
