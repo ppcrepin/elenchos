@@ -35,7 +35,7 @@ Il faut l'outil de Scalingo, déjà installé pour le lien de la personne d'Appl
 N'ouvrez pas le lien pour voir : la ligne l'a déjà vérifié.
 
 *Si ça bloque*
-- **Une phrase qui commence par « L’outil n’a pas pu faire ce geste. »**, ou par « Il manque la base ». Arrêtez-vous, et recopiez-moi ces mots. Si elle finit par « Rien n’a changé. », votre lien d'avant, s'il y en a un, marche encore. Si elle finit par « Plus aucun lien ne vaut : refaites la ligne. », votre lien d'avant ne marche plus : je vous dirai quand refaire le geste 3.
+- **Une phrase qui commence par « L’outil n’a pas pu faire ce geste. »**, ou par « Il manque la base ». Arrêtez-vous, et recopiez-moi ces mots. Si elle finit par « Rien n’a changé. », votre lien d'avant, s'il y en a un, marche encore. Si elle finit par « Plus aucun lien ne vaut : refaites la ligne. », votre lien d'avant ne marche plus : je vous dirai quand refaire les gestes 1 à 6.
 - **Le lien a pu partir ailleurs**, ou vous l'avez perdu. Refaites les gestes 1 à 6 : un nouveau lien est fabriqué, et l'ancien ne marche plus. Pendant une fuite, à toute heure. C'est une commande de plus, au même prix. Votre accord couvre une reprise ; au-delà, écrivez-moi d'abord.
 
 ---
