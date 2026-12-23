@@ -264,6 +264,8 @@ Ce document recommandait de demander aujourd'hui à Apple la relecture de la ver
 | 17 | Le message « Les prochaines étapes avant que la famille joue » mis à jour avec ce calendrier, en français courant (D-082) | Orchestrateur, UX | après les relectures de ce document |
 | 18 | Le guide du test seul dans le cercle de démonstration, promis au porteur : à écrire | Back-end et UX | après le lien |
 
+*Ajout du 23 décembre, en fin d'après-midi (Juridique) : Google est au registre, pour la ligne 14 et pour l'étape C du mercredi 23. Entrées R-G1 (le message de 18h dans Chrome, acheminé par Google) et R-G2 (la connexion avec Google) de `sortie/registre.md`.*
+
 ---
 
 ## 6. Vos gestes, dans l'ordre (à remettre au porteur après relecture)
