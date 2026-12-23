@@ -14,10 +14,12 @@
 // serveur.
 // Version publique (D-075 ; UX, 21 décembre 2026 ; rapport docs/etape-6/rapports/sortie-mots.md) : plus de test. Les
 // noms des clés de `sansApplication` (`testflight`, `boutonTestflight`…) restent ceux que lit le serveur ; leurs mots
-// disent l'App Store. Tant que l'application n'y est pas (réglage LIEN_APP_STORE absent), le geste 1 dit TestFlight
-// (`chercher`, 23 décembre 2026) : des proches y jouent avant l'App Store (D-083, point 2), et un invité qui cherchait
-// Elenchos dans l'App Store ne l'y trouvait pas (docs/etape-6/rapports/premier-jour-ux.md, partie 1). La page publique
-// fait de même (`publique.invitationTestflight`).
+// disent l'App Store, et aucun mot affiché ne nomme TestFlight (D-075 ; D-098 : les proches sur iPhone attendent
+// l'App Store). Tant que l'application n'y est pas (réglage LIEN_APP_STORE absent), le geste 1 dit qu'elle arrive
+// bientôt (`chercher`) : un invité qui cherchait Elenchos dans l'App Store ne l'y trouvait pas
+// (docs/etape-6/rapports/premier-jour-ux.md, partie 1). La page publique fait de même (`publique.invitationTestflight`).
+// Mots d'UX du 23 décembre 2026 (docs/etape-6/rapports/invitation-avant-sortie-ux.md). À retirer à la première mise à
+// jour du serveur après la sortie : le serveur retombe alors sur `testflight` et `invitation` (même rapport).
 
 export const PAGES = Object.freeze({
   /** N1, page publique (annexe, N1 ; CONTRAT.md, 2.14). Le bouton « J'ai déjà un compte » de N1 n'a pas de sens sur le
@@ -26,10 +28,10 @@ export const PAGES = Object.freeze({
     titre: 'Elenchos',
     texte: 'Un jeu entre proches, sur iPhone : chaque jour, un vrai texte de l’Assemblée. Tu donnes ton avis, puis tu devines celui de tes proches.',
     invitation: 'Elenchos s’installe depuis l’App Store. Dans l’application, crée ton cercle, ou touche le lien d’invitation qu’un proche t’a envoyé.',
-    // Sans LIEN_APP_STORE (facultative pour le serveur), à la place d'`invitation` : la phrase TestFlight de la page
-    // d'invitation (`sansApplication.chercher`), mot pour mot, puis ce qu'on fait dans l'application (revue de code du
-    // 23 décembre 2026, constat 9a ; D-083, point 2).
-    invitationTestflight: 'Elenchos n’est pas encore sur l’App Store. Pour l’instant, on l’installe avec TestFlight, l’appli d’essai d’Apple : ouvre le lien TestFlight que tu as reçu, puis installe Elenchos. Pas de lien TestFlight ? Demande à qui t’a envoyé cette invitation comment l’avoir. Dans l’application, crée ton cercle, ou touche le lien d’invitation qu’un proche t’a envoyé.',
+    // Sans LIEN_APP_STORE (facultative pour le serveur), à la place d'`invitation` : les deux premières phrases de
+    // `sansApplication.chercher`, puis, mot pour mot, la seconde d'`invitation` ; rien sur les 7 jours, ce visiteur n'a
+    // pas de lien (D-098 ; invitation-avant-sortie-ux.md). Le nom de la clé reste celui que lit le serveur.
+    invitationTestflight: 'Elenchos arrive bientôt sur l’App Store. Dès qu’il y est, cherche « Elenchos » et installe-le. Dans l’application, crée ton cercle, ou touche le lien d’invitation qu’un proche t’a envoyé.',
     droits: 'Qui, durée, droits',
     /** La ligne de contact, sous le lien (facultative pour le serveur) ; {contact} : RESPONSABLE_CONTACT. */
     contact: 'Une question : {contact}.',
@@ -59,11 +61,11 @@ export const PAGES = Object.freeze({
     //    (réglage LIEN_APP_STORE, posé par le serveur). Sans ce réglage, pas de bouton : `chercher` remplace la phrase.
     testflight: 'Installe Elenchos depuis l’App Store. C’est gratuit.',
     boutonTestflight: 'Installer Elenchos',
-    // Sans LIEN_APP_STORE, l'application n'est pas encore sur l'App Store : on l'installe avec TestFlight (D-083,
-    // point 2). Mots d'UX du 23 décembre 2026 (premier-jour-ux.md, partie 1). Le nom de la clé reste celui que lit le
-    // serveur. À la sortie, LIEN_APP_STORE posé, cette phrase ne s'affiche plus. Sa dernière phrase : mots d'UX du
-    // 23 décembre 2026 (premier-jour-ux-deux-mots.md) ; un proche qui invite n'a pas toujours de lien TestFlight à donner.
-    chercher: 'Elenchos n’est pas encore sur l’App Store. Pour l’instant, on l’installe avec TestFlight, l’appli d’essai d’Apple : ouvre le lien TestFlight que tu as reçu, puis installe Elenchos. Pas de lien TestFlight ? Demande à qui t’a envoyé cette invitation comment l’avoir.',
+    // Sans LIEN_APP_STORE, l'application n'est pas encore sur l'App Store : elle y arrive bientôt, et l'invité attend la
+    // sortie (D-098). Un lien d'invitation vaut 7 jours (règle 2) : la page ne lit pas le jeton, et ne peut pas dire s'il
+    // marche encore. Mots d'UX du 23 décembre 2026 (invitation-avant-sortie-ux.md). Le nom de la clé reste celui que lit
+    // le serveur. À la sortie, LIEN_APP_STORE posé, cette phrase ne s'affiche plus.
+    chercher: 'Elenchos arrive bientôt sur l’App Store. Dès qu’il y est, cherche « Elenchos » et installe-le. Ce lien vaut 7 jours : s’il ne marche plus une fois Elenchos installé, demandes-en un nouveau à qui te l’a envoyé.',
     // 2. Revenir dans la conversation où le lien est arrivé. `boutonElenchos` n'est plus affiché (plus de TestFlight,
     //    D-075) ; le serveur exige encore la clé.
     elenchos: 'Reviens ensuite dans la conversation où tu as reçu ce lien.',

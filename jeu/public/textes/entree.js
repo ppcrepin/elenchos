@@ -114,7 +114,9 @@ export const ENTREE = Object.freeze({
   /** N13, un lien illisible (`inconnu`) : mots-etape2.md, 3 b. */
   lienIllisible: Object.freeze({
     titre: 'Ce lien ne marche pas',
-    texte: 'Il est peut-être incomplet. Touche-le de nouveau dans le message reçu. Sinon, demandes-en un nouveau à la personne qui te l’a envoyé.',
+    // « ou trop ancien » : un lien échu, effacé par le ménage de la nuit, arrive ici (mot d'UX du 23 décembre 2026,
+    // docs/etape-6/rapports/invitation-avant-sortie-ux.md).
+    texte: 'Il est peut-être incomplet, ou trop ancien. Touche-le de nouveau dans le message reçu. Sinon, demandes-en un nouveau à la personne qui te l’a envoyé.',
   }),
 
   /** N15, premier moment : le lien s'ouvre sur un cercle déjà à dix (CONTRAT.md, partie 11). */

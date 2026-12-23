@@ -18,13 +18,13 @@
 // la page d'invitation seulement) ; `X-Robots-Tag: noindex` ; rien ne se lit après « ? » (P-08).
 // Sortie sur l'App Store (D-075, 21 décembre 2026). Le bouton « Installer Elenchos » mène à la page d'Elenchos dans
 // l'App Store, réglage LIEN_APP_STORE (facultatif : il n'existe qu'une fois l'application publiée) ; sans lui, pas de
-// bouton, et la phrase de repli `sansApplication.chercher` si les mots l'ont (sinon le geste 1 tel quel). Depuis le
-// 23 décembre 2026, cette phrase parle de TestFlight : tant que l'application n'est pas sur l'App Store, des proches
-// l'installent avec TestFlight (D-083, point 2), et un invité qui la cherchait dans l'App Store ne la trouvait pas
-// (docs/etape-6/rapports/premier-jour-ux.md, partie 1). Le choix du 21 décembre de n'y nommer jamais TestFlight (au
-// titre de D-075) est donc défait tant que LIEN_APP_STORE manque ; avec lui, la page ne dit toujours que l'App Store.
-// Seuls les mots changent (public/textes/pages.js) : rien ici ne dépend de ce qu'ils disent. La page publique suit la même
-// règle : sans LIEN_APP_STORE, `publique.invitationTestflight` si les mots l'ont, à la place de `publique.invitation`. Avec lui, la balise `apple-itunes-app` (le bandeau de Safari) sur `/` et `/invitation`. Sur `/`, une ligne
+// bouton, et la phrase de repli `sansApplication.chercher` si les mots l'ont (sinon le geste 1 tel quel). Cette phrase
+// dit qu'Elenchos arrive bientôt sur l'App Store : un invité qui l'y cherchait ne le trouvait pas
+// (docs/etape-6/rapports/premier-jour-ux.md, partie 1), et les proches sur iPhone attendent la sortie (D-098). Les pages
+// ne nomment jamais TestFlight (D-075, le choix du 21 décembre, revenu avec D-098). Seuls les mots changent
+// (public/textes/pages.js) : rien ici ne dépend de ce qu'ils disent. La page publique suit la même règle : sans
+// LIEN_APP_STORE, `publique.invitationTestflight` si les mots l'ont, à la place de `publique.invitation` (le nom de la
+// clé est resté). Avec lui, la balise `apple-itunes-app` (le bandeau de Safari) sur `/` et `/invitation`. Sur `/`, une ligne
 // de contact, `publique.contact` avec `{contact}` (RESPONSABLE_CONTACT), si les mots l'ont.
 
 import { readFileSync } from 'node:fs';
@@ -80,14 +80,14 @@ export type MotsDesPages = {
   /** `contact` : facultatif, avec `{contact}` (RESPONSABLE_CONTACT). */
   readonly publique: {
     readonly titre: string; readonly texte: string; readonly invitation: string; readonly droits: string; readonly contact?: string;
-    /** Facultatif : `invitation` sans LIEN_APP_STORE (TestFlight, comme le geste 1 de la page d'invitation). */
+    /** Facultatif : `invitation` sans LIEN_APP_STORE (« arrive bientôt », comme le geste 1 de la page d'invitation). */
     readonly invitationTestflight?: string;
   };
   readonly horsIphone: { readonly titre: string; readonly ouvrir: string; readonly sinon: string };
   readonly sansApplication: {
     readonly titre: string; readonly testflight: string; readonly boutonTestflight: string; readonly elenchos: string;
     readonly boutonElenchos: string; readonly revenir: string;
-    /** Facultatif : le geste 1 sans LIEN_APP_STORE (« cherche Elenchos dans l'App Store »), sans bouton. */
+    /** Facultatif : le geste 1 sans LIEN_APP_STORE (« Elenchos arrive bientôt sur l'App Store »), sans bouton. */
     readonly chercher?: string;
   };
   readonly apercu: { readonly titre: string; readonly description: string };
@@ -164,8 +164,8 @@ ${o.corps}
 }
 
 /** La page publique (N1). `contact` : RESPONSABLE_CONTACT, pour la ligne `publique.contact` si les mots l'ont. Sans
- *  LIEN_APP_STORE, la ligne d'installation dit TestFlight (`invitationTestflight`, si les mots l'ont), comme la page
- *  d'invitation (revue de code du 23 décembre 2026, constat 9a). */
+ *  LIEN_APP_STORE, la ligne d'installation dit qu'Elenchos arrive bientôt (`invitationTestflight`, si les mots l'ont),
+ *  comme la page d'invitation (revue de code du 23 décembre 2026, constat 9a ; D-098). */
 export function pagePublique(m: MotsDesPages, o: { contact?: string | null; appStore?: LienAppStore | null } = {}): Buffer {
   const n1 = m.publique;
   const invitation = o.appStore ? n1.invitation : n1.invitationTestflight ?? n1.invitation;
@@ -198,7 +198,7 @@ ${sections}`,
 
 /** La page d'invitation, sans l'application : les trois gestes sur un iPhone (montrés d'abord), N2 ailleurs (le script
  *  choisit). Ses balises d'aperçu sont fixes. Le seul bouton, « Installer Elenchos », mène à l'App Store
- *  (LIEN_APP_STORE) ; sans ce réglage, pas de bouton, et le geste 1 dit TestFlight (`chercher` ; D-083, point 2). */
+ *  (LIEN_APP_STORE) ; sans ce réglage, pas de bouton, et le geste 1 dit qu'Elenchos arrive bientôt (`chercher` ; D-098). */
 export function pageInvitation(m: MotsDesPages, appStore: LienAppStore | null): Buffer {
   const s = m.sansApplication;
   const n2 = m.horsIphone;

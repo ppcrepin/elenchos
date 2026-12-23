@@ -246,16 +246,17 @@ test('la page d’invitation : les trois gestes et N2, ses balises d’aperçu f
   assert.deepEqual(adresses(sansTexte).mene, []);
   assert.ok(!sansTexte.includes('apple-itunes-app') && !sansTexte.includes('class="btn1"'));
   assert.ok(sansTexte.includes(echapper(typographier(m.sansApplication.chercher ?? m.sansApplication.testflight))));
-  // Tant que l'application n'est pas sur l'App Store, le geste 1 dit TestFlight (D-083, point 2 ; 23 décembre 2026,
-  // premier-jour-ux.md, partie 1), sans lien vers lui : le lien TestFlight vient de qui invite.
-  assert.ok(sansTexte.includes('TestFlight') && !sansTexte.toLowerCase().includes('testflight.apple.com'));
-  // La page publique aussi (revue de code du 23 décembre 2026, constat 9a) : la phrase TestFlight, plus « s'installe
-  // depuis l'App Store », qui serait faux.
+  // Tant que l'application n'est pas sur l'App Store, le geste 1 dit qu'elle y arrive bientôt, et ne nomme jamais
+  // TestFlight : les proches sur iPhone attendent la sortie (D-098 ; invitation-avant-sortie-ux.md).
+  assert.ok(sansTexte.includes(echapper(typographier('Elenchos arrive bientôt sur l’App Store.'))));
+  assert.ok(!sansTexte.toLowerCase().includes('testflight'));
+  // La page publique aussi (revue de code du 23 décembre 2026, constat 9a) : « arrive bientôt », plus « s'installe
+  // depuis l'App Store », qui serait faux, ni TestFlight.
   const sansPublique = sans.servir('GET', '/')?.corps.toString('utf8') ?? '';
   assert.ok(m.publique.invitationTestflight !== undefined);
   assert.ok(sansPublique.includes(echapper(typographier(m.publique.invitationTestflight))));
   assert.ok(!sansPublique.includes(echapper(typographier(m.publique.invitation))));
-  assert.ok(!sansPublique.includes('apple-itunes-app') && !sansPublique.toLowerCase().includes('testflight.apple.com'));
+  assert.ok(!sansPublique.includes('apple-itunes-app') && !sansPublique.toLowerCase().includes('testflight'));
   const avecRepli: MotsDesPages = { ...m, sansApplication: { ...m.sansApplication, chercher: 'Cherche Elenchos dans l’App Store.' } };
   const repli = (await creerPages({ config: lireConfig(env()), lienAppStore: null, mots: avecRepli })).servir('GET', '/invitation')?.corps.toString('utf8') ?? '';
   assert.ok(repli.includes(echapper(typographier('Cherche Elenchos dans l’App Store.'))));

@@ -482,7 +482,7 @@ describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () =
         'Tu as déjà un compte ? Connecte-toi pour retrouver ton cercle.'], true],
     ['déjà servi, un lien de créateur', { etat: 'deja_servi', invitant: null }, 'lien_mort',
       ['Ce lien ne sert qu’une fois, pendant 7 jours. Demandes-en un nouveau à la personne qui te l’a envoyé.'], true],
-    ['illisible', { etat: 'inconnu' }, 'lien_illisible', ['Ce lien ne marche pas', 'Il est peut-être incomplet.'], true],
+    ['illisible', { etat: 'inconnu' }, 'lien_illisible', ['Ce lien ne marche pas', 'Il est peut-être incomplet, ou trop ancien.'], true],
     ['complet', { etat: 'complet', invitant: 'Thomas' }, 'lien_complet',
       ['Ce cercle est complet', 'Un cercle compte dix membres au plus : tu ne peux pas y entrer.', 'Tu peux le dire à Thomas.'], false],
     ['déjà membre', { etat: 'deja_membre', cercle: { id: 'c-famille', nom: 'Famille' } }, 'lien_deja_membre',
