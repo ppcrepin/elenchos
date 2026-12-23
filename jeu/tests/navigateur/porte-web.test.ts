@@ -1004,6 +1004,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
       await attendreEcran(page, 'accueil');
       await attendre(async () => (await retraits(page)) === 1);
       assert.equal(await page.evaluate("navigator.serviceWorker.getRegistration('/jouer/').then((r) => r.pushManager.getSubscription())"), null);
+      assert.equal(await range(page), null, 'le jeton rangé, le sien, part aussi (la règle du 401 ; revue de code de D-109, constat 1)');
       assert.equal(srv.corpsDe('POST /api/abonnement/web').length, 1, 'rien n’est renvoyé au serveur');
       assert.deepEqual(o.erreurs, []);
     } finally {
@@ -1246,6 +1247,26 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         await attendreEcran(page, 'accueil');
         await attendre(async () => (await retraits(page)) === 1);
         assert.equal(await range(page), NOUVEAU, 'le stockage n’a rien effacé');
+        assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
+      } finally {
+        await d.onglet.fermer();
+      }
+    });
+
+    test('deux sessions vivantes, celle de l’icône disparaît sans geste et l’icône relit l’état : son jeton rangé part ; l’onglet suit à son retour, au lieu de jouer sans message (revue de code de D-109, constat 1 et essai P3)', async () => {
+      const d = await deuxPages(undefined, { ancienneVivante: true });
+      try {
+        d.valables.delete(NOUVEAU);
+        await relire(d.icone);
+        await attendreEcran(d.icone, 'accueil');
+        await attendre(async () => (await retraits(d.icone)) === 1);
+        assert.equal(await range(d.icone), null, 'le jeton mort de l’icône part, comme après un 401');
+        assert.ok(d.valables.has(ANCIEN));
+        await auPremierPlan(d.onglet.page);
+        await attendreEcran(d.onglet.page, 'accueil');
+        await attendre(() => deconnexions(d.recus).length === 1);
+        assert.deepEqual(deconnexions(d.recus), [ANCIEN], 'l’onglet ferme sa session');
+        assert.equal(await retraits(d.onglet.page), 0, 'l’onglet ne retire rien : l’icône l’a fait');
         assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
       } finally {
         await d.onglet.fermer();
