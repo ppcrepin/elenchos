@@ -96,3 +96,22 @@ BEGIN
   PERFORM set_config('elenchos.module', coalesce(ancien, ''), true);
   RETURN OLD;
 END $$;
+
+-- 4. LE MESSAGE DU SOIR NE PART QU'À UN JOUEUR QUI A AU MOINS UN CERCLE (demande du coordinateur, lot 7). Après avoir
+-- quitté son dernier cercle, un joueur recevait chaque soir l'annonce d'une révélation qu'il ne peut pas voir : une
+-- relance (D-010, point 3 : « aucune relance »). Le planificateur (src/serveur/planificateur.ts) ne garde donc que les
+-- abonnements de joueurs qui ont une place, pour Apple et pour le web. Son module (envoi) ne lit rien des cercles : cette
+-- fonction lui dit seulement oui ou non, pour un joueur, sous le module interne « cloison » (comme les fonctions de la
+-- migration de cloisonnement), sans rien rendre d'autre. L'abonnement reste : rentré dans un cercle, le joueur retrouve
+-- le message sans redonner son accord. Le jeu ne la voit pas : elle n'est donnée qu'au module de l'envoi (roles.ts).
+CREATE FUNCTION cloison_a_un_cercle(p_joueur uuid) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path FROM CURRENT AS $$
+DECLARE
+  ancien text := current_setting('elenchos.module', true);
+  oui boolean;
+BEGIN
+  PERFORM set_config('elenchos.module', 'cloison', true);
+  oui := EXISTS (SELECT 1 FROM membre m WHERE m.joueur_id = p_joueur);
+  PERFORM set_config('elenchos.module', coalesce(ancien, ''), true);
+  RETURN oui;
+END $$;
+REVOKE ALL ON FUNCTION cloison_a_un_cercle(uuid) FROM PUBLIC;

@@ -35,6 +35,8 @@
 //   les titres : ni erreur, ni interblocage, Le Fidèle des restants figé ;
 // - le lien qui avait fait entrer le partant perd son heure (Juridique, constat 4) : servi, sans heure ni jour, pour
 //   lui, pour un autre et sans session ; la liaison du défi ne le prend pas ; le ménage le garde ;
+// - le message du soir ne part qu'à qui a un cercle (D-010, point 3) : sans cercle, ni par Apple ni par le web, ses
+//   abonnements gardés ; rentré dans un cercle, le message revient ; qui garde un cercle le reçoit toujours ;
 // - la migration de « Quitter » sur une base amenée juste avant elle, avec des joueurs inventés
 //   (outils/joueurs-inventes.ts) ; un ancien serveur qui redémarre ensuite ne casse rien. Son numéro n'est écrit ici
 //   nulle part : le test la trouve par son nom.
@@ -59,8 +61,11 @@ import { appliquerDroits, creerRoles, DROITS } from '../../src/base/roles.ts';
 import type { Aujourdhui, CarteADeviner, EtapeDeviner } from '../../src/contrat.ts';
 import type { ModeRoles } from '../../src/serveur/config.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
-import { instantParis } from '../../src/serveur/horloge.ts';
+import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
+import type { EnvoyeurApns } from '../../src/serveur/apns.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
+import type { EnvoyeurWeb } from '../../src/serveur/message-web.ts';
+import { creerPlanificateur } from '../../src/serveur/planificateur.ts';
 import { creerDeviner } from '../../src/serveur/routes/deviner.ts';
 import { empreinteDuLien } from '../../src/serveur/routes/entree.ts';
 import type { Depart } from '../../src/serveur/routes/quitter.ts';
@@ -70,6 +75,7 @@ import {
   baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, entrer, inviter, JOURS, MARDI_MIDI, nouveauJoueur,
   peupler, PROPRIETAIRE_DE_TEST, toutLeContenu, urlDeTest, type BaseDeTest, type Invitation, type Joueur, type Monde,
 } from './aides.ts';
+import { fauxNavigateur } from './aides-porte-web.ts';
 import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 const TABLES = Object.keys(CARTE);
@@ -612,12 +618,18 @@ async function tablesDe(c: pg.Pool | pg.ClientBase): Promise<string[]> {
     .rows.map((l) => l.t);
 }
 
-/** Les droits d'aujourd'hui, sans les tables créées par les migrations qu'un serveur plus ancien ne connaît pas (celles
- *  à partir de la place `jusqua`, ici le journal des départs) : ceux que ce serveur donnait. */
+/** Les droits d'aujourd'hui, sans les tables ni les fonctions créées par les migrations qu'un serveur plus ancien ne
+ *  connaît pas (celles à partir de la place `jusqua`, ici le journal des départs et `cloison_a_un_cercle`) : ceux que
+ *  ce serveur donnait. */
 function droitsDUnServeurQuiConnait(jusqua: number): typeof DROITS {
-  const inconnues = new Set(lireMigrations().slice(jusqua).flatMap((x) => [...x.sql.matchAll(/^CREATE TABLE (\w+)/gm)].map((t) => t[1])));
-  return Object.fromEntries(Object.entries(DROITS).map(([module, d]) =>
-    [module, { ...d, tables: Object.fromEntries(Object.entries(d.tables).filter(([t]) => !inconnues.has(t))) }])) as typeof DROITS;
+  const apres = lireMigrations().slice(jusqua);
+  const inconnues = new Set(apres.flatMap((x) => [...x.sql.matchAll(/^CREATE TABLE (\w+)/gm)].map((t) => t[1])));
+  const fonctions = new Set(apres.flatMap((x) => [...x.sql.matchAll(/^CREATE FUNCTION (\w+)\(/gm)].map((t) => t[1])));
+  return Object.fromEntries(Object.entries(DROITS).map(([module, d]) => [module, {
+    ...d,
+    tables: Object.fromEntries(Object.entries(d.tables).filter(([t]) => !inconnues.has(t))),
+    fonctions: d.fonctions.filter((f) => !fonctions.has(f.slice(0, f.indexOf('(')))),
+  }])) as typeof DROITS;
 }
 
 async function demarrerUnServeurQuiConnait(urlProprietaire: string, mode: ModeRoles, schema: string, jusqua: number): Promise<number> {
@@ -1287,6 +1299,81 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual((await base.admin.query("SELECT lie_le = timestamptz 'epoch' AS sans_heure FROM invitation WHERE id = $1", [lien.id])).rows,
         [{ sans_heure: true }]);
       assert.deepEqual(await ouvrir(paul), servi, 'après le ménage');
+    });
+  });
+}
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`Le message du soir, seulement à qui a un cercle (lot 7 ; D-010, point 3), mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    const J: Record<'Olga' | 'Bruno' | 'Carl', Joueur> = {} as Record<'Olga' | 'Bruno' | 'Carl', Joueur>;
+    const chemins = new Map<string, string>(); // joueur → chemin de son navigateur abonné
+    let famille: string;
+    const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date('2027-03-01T00:00:00Z')));
+    /** Le planificateur à 18h ce jour-là, avec deux faux envoyeurs (Apple, les navigateurs) : à qui le message est parti. */
+    const soir = async (jour: string) => {
+      const apple: string[] = [];
+      const web: string[] = [];
+      const envoyeur: EnvoyeurApns = {
+        async envoyer(j) { apple.push(j); return { statut: 200, raison: null, retirer: false }; },
+        fermer() {},
+      };
+      const navigateurs: EnvoyeurWeb = { async envoyer(ab) { web.push(ab.jetonWeb); return { statut: 201, raison: null, retirer: false }; } };
+      const p = creerPlanificateur({
+        pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur, web: { envoyeur: navigateurs, adressePublique: s.config.adressePublique },
+        horloge: horlogeReglable(instantParis(jour, 18, 0)), journal: creerJournal(() => {}),
+      });
+      await p.tic();
+      await p.attendreLeWeb();
+      const qui = (jetons: string[], de: (j: Joueur) => string) =>
+        (Object.keys(J) as (keyof typeof J)[]).filter((n) => jetons.includes(de(J[n]))).sort();
+      return { apple: qui(apple, (j) => j.jeton), web: qui(web, (j) => chemins.get(j.id) as string) };
+    };
+    const abonnements = async (j: Joueur) => [
+      (await base.admin.query('SELECT 1 FROM abonnement WHERE joueur_id = $1', [j.id])).rowCount,
+      (await base.admin.query('SELECT 1 FROM abonnement_web WHERE joueur_id = $1', [j.id])).rowCount,
+    ];
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      s = await serveurDeTest(base, A_PARIS(JOURS.mardi, 10), CLES);
+      for (const nom of ['Olga', 'Bruno', 'Carl'] as const) J[nom] = await nouveauJoueur(base, `${nom}-L7V5`, nom[0] as string);
+      const f = await creerCercle(base, J.Carl, 'Famille-L7V5');
+      famille = f.id;
+      for (const nom of ['Olga', 'Bruno'] as const) {
+        await base.admin.query(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, false, now())`,
+          [famille, J[nom].id, J[nom].rond]);
+      }
+      await creerCercle(base, J.Bruno, 'Amis-L7V5');
+      // Chacun a aussi un navigateur abonné (la porte web, migration de la porte web), sur sa session.
+      for (const nom of ['Olga', 'Bruno', 'Carl'] as const) {
+        const nav = fauxNavigateur(`L7V5${nom}`);
+        chemins.set(J[nom].id, nav.chemin);
+        await commeJoueur(base, J[nom].id, (c) => c.query(
+          'INSERT INTO abonnement_web (id, joueur_id, session_id, jeton_web, cle_publique, cle_auth) VALUES ($1, $2, $3, $4, $5, $6)',
+          [randomUUID(), J[nom].id, J[nom].sessionId, nav.chemin, nav.cles.p256dh, nav.cles.auth]));
+      }
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+    });
+
+    test('Olga quitte son dernier cercle : plus de message à 18h, abonnements gardés ; elle crée un cercle : le message revient. Bruno, qui garde « Amis », le reçoit toujours', async () => {
+      const tous = { apple: ['Bruno', 'Carl', 'Olga'], web: ['Bruno', 'Carl', 'Olga'] };
+      assert.deepEqual(await soir(JOURS.lundi), tous, 'avant les départs, à tous');
+      for (const nom of ['Olga', 'Bruno'] as const) {
+        const r = await s.demande('POST', '/api/cercle/quitter', { jeton: await jeton(J[nom]), corps: { cercle: famille, confirmation: 'quitter' } });
+        assert.deepEqual(r.json.donnees, { quitte: true }, r.texte);
+      }
+      assert.deepEqual(await soir(JOURS.mardi), { apple: ['Bruno', 'Carl'], web: ['Bruno', 'Carl'] }, 'Olga, sans cercle, ne reçoit rien');
+      assert.deepEqual(await abonnements(J.Olga), [1, 1], 'ses abonnements restent');
+      const r = await s.demande('POST', '/api/cercle', { jeton: await jeton(J.Olga), corps: { nom: 'Retour-L7V5' } });
+      assert.equal(r.statut, 200, r.texte);
+      assert.deepEqual(await soir(JOURS.mercredi), tous, 'rentrée dans un cercle, le message revient, sans redemander l’accord');
     });
   });
 }

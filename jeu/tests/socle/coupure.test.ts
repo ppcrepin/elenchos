@@ -15,7 +15,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
@@ -316,7 +316,16 @@ describe('18h et la coupure : rien ne part tant que le jeu est coupé ; rouvert 
     base = await baseDeTest('roles');
     await peupler(base);
     // Plus d'appareils que d'envois en parallèle (8) : la file a une suite à ne pas envoyer pendant la coupure.
-    for (let i = 0; i < 20; i += 1) await nouveauJoueur(base, `Proche${i}`, `P${i}`);
+    // Chacun a une place, dans l'un de deux cercles de dix : le message du soir ne part qu'à qui a un cercle (lot 7).
+    const proches = [randomUUID(), randomUUID()];
+    for (const [k, id] of proches.entries()) {
+      await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [id, `Proches-${k}`]);
+    }
+    for (let i = 0; i < 20; i += 1) {
+      const p = await nouveauJoueur(base, `Proche${i}`, `P${i}`);
+      await base.admin.query('INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES ($1, $2, $3, $4, $5, now())',
+        [randomUUID(), proches[Math.floor(i / 10)], p.id, 'ABCDEFGHJK'[i % 10], i % 10 === 0]);
+    }
     // Les appareils qui reçoivent le message : un par jeton, sans ceux des joueurs qui l'ont coupé (Inès, dans le monde
     // inventé).
     abonnements = Number((await base.admin.query<{ n: string }>(`SELECT count(DISTINCT a.jeton)::text AS n FROM abonnement a

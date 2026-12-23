@@ -185,6 +185,13 @@ describe('la porte web, côté serveur (D-094)', () => {
       ['ines', 'Ines-W7Q2', 'I'], ['zoe', 'Zoe-W7Q2', 'Z'], ['hugo', 'Hugo-W7Q2', 'U']] as const) {
       J[nom] = await nouveauJoueur(base, pseudo, rond);
     }
+    // Tous dans un même cercle : le message du soir ne part qu'à qui a un cercle (lot 7 ; D-010, point 3).
+    const veille = randomUUID();
+    await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, 'Veille-W7Q2', 'T01', 'T02', 'T03')", [veille]);
+    for (const [i, j] of Object.values(J).entries()) {
+      await base.admin.query('INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES ($1, $2, $3, $4, $5, now())',
+        [randomUUID(), veille, j.id, j.rond, i === 0]);
+    }
   });
   after(async () => {
     for (const s of [w, absent, non, sansCles]) await s?.fin();
