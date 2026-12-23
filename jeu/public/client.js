@@ -7,7 +7,9 @@
 // - Trois en-têtes : `Authorization: Bearer {jeton}` s'il y a une session, `Elenchos-Fabrication`, `Content-Type` sur
 //   un POST. Jamais de cookie, jamais rien dans l'adresse (P-08).
 // - Toute réponse est une enveloppe `Reponse<T>` ; le client retient la plus récente `fabricationMinimale`.
-// - Un jeton refusé (`non_connecte`) est effacé du trousseau (CONTRAT.md, partie 6).
+// - Un jeton refusé (`non_connecte`) est effacé du trousseau (CONTRAT.md, partie 6). Sur la porte web, le stockage est
+//   commun aux onglets et à l'icône installée : le jeton rangé n'est effacé que s'il est encore celui que la demande a
+//   envoyé (C7).
 // - La porte web (D-094 ; docs/etape-6/android-construction.md, C3) : dans la page servie à /jouer/, un quatrième
 //   en-tête, `Elenchos-Porte: web`, et `Elenchos-Fabrication` porte le numéro écrit par le serveur dans la page. Dans
 //   l'application, `porte` n'est pas donné : rien ne change.
@@ -56,9 +58,13 @@ export async function changerJeton(jeton) {
 }
 
 /** Oublie le jeton de session, dans la mémoire du script et dans le trousseau (après « Tout effacer » ou la
- *  déconnexion, travail 2-9) : les échanges suivants partent sans session. */
+ *  déconnexion, travail 2-9) : les échanges suivants partent sans session. Sur la porte web, une page qui n'a plus de
+ *  jeton (un `non_connecte` l'a déjà oublié, voir `appeler`) n'efface rien : le jeton rangé, s'il y en a un, est celui
+ *  d'un autre onglet ou de l'icône installée. Dans l'application, rien ne change (règle 0). */
 export async function oublierJeton() {
+  const avant = etat.jeton;
   etat.jeton = null;
+  if (etat.porte === 'web' && avant === null) return;
   await natif.effacerJeton().catch(() => {});
 }
 
@@ -125,7 +131,10 @@ export async function appeler(route, envoi) {
   etat.fabricationMinimale = corps.fabricationMinimale;
   if (!corps.ok && corps.erreur === 'non_connecte' && jetonEnvoye !== null && etat.jeton === jetonEnvoye) {
     etat.jeton = null;
-    await natif.effacerJeton().catch(() => {});
+    // Sur la porte web, un autre onglet, ou l'icône installée, a pu ranger le jeton d'une nouvelle session pendant que
+    // cette page gardait l'ancien : il reste. Dans l'application, le trousseau n'est qu'à elle : il part, comme avant
+    // (règle 0 ; corrections de la revue des constats du 24, le jeton rangé).
+    if (etat.porte !== 'web' || (await natif.lireJeton().catch(() => null)) === jetonEnvoye) await natif.effacerJeton().catch(() => {});
   }
   return { joint: true, reponse: /** @type {Reponse<Routes[R]['recu']>} */ (corps) };
 }

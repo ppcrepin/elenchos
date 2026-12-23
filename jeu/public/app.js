@@ -346,6 +346,7 @@ async function rangerJeton(jeton) {
 /** Oublier la session (après « Tout effacer » ou la déconnexion, travail 2-9) : le jeton part de la mémoire et du
  *  trousseau, et l'abonnement de cet appareil sera renvoyé à la prochaine connexion. */
 async function oublierJeton() {
+  const ici = client.jetonActuel();
   oublierLaSession();
   memoire.sessionVue = 'aucune';
   memoire.jetons += 1;
@@ -354,8 +355,14 @@ async function oublierJeton() {
   oublierLaSession();
   memoire.abonnementEnvoye = false;
   vue.message.abonne = false;
-  // La porte web : l'abonnement de ce navigateur part aussi (le serveur a retiré le sien, C7).
-  if (gestes.web) await gestes.web.desabonner().catch(() => undefined);
+  // La porte web : l'abonnement de ce navigateur part aussi (le serveur a retiré le sien, C7). Pas si le stockage range
+  // le jeton d'une autre session, comme dans `retirerApresDisparition` : après un `non_connecte`, `client.oublierJeton`
+  // laisse celui d'un autre onglet ou de l'icône installée, et l'abonnement est le sien. Dans l'application, `web`
+  // n'existe pas : rien n'est lu.
+  if (gestes.web) {
+    const range = await natif.lireJeton().catch(() => null);
+    if (range === null || range === ici) await gestes.web.desabonner().catch(() => undefined);
+  }
 }
 
 /** « Créer mon cercle », à l'accueil (revue de code du 21 décembre 2026, A1 ; D-075) : le serveur tire un lien de

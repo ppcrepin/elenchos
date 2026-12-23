@@ -642,7 +642,7 @@ Toute autre adresse est ignorée. L'application ne garde ni l'une ni l'autre.
 | Code | Statut | Quand | Ce que fait l'application |
 |---|---|---|---|
 | `requete_invalide` | 400 | corps illisible, champ en trop, valeur hors liste | message neutre « Ça n'a pas marché » ; c'est un défaut du code |
-| `non_connecte` | 401 | route qui demande une session ; jeton absent, inconnu ou échu | efface le jeton du trousseau s'il est refusé, puis `GET /api/etat` et l'écran qui convient |
+| `non_connecte` | 401 | route qui demande une session ; jeton absent, inconnu ou échu | efface le jeton du trousseau s'il est refusé (sur la porte web, seulement s'il est encore rangé : C6), puis `GET /api/etat` et l'écran qui convient |
 | `origine_refusee` | 403 | demande d'un navigateur venue d'ailleurs | message neutre |
 | `introuvable` | 404 | route inconnue ; route `/dev/` en ligne ; route du contrat pas encore construite (et branche d'une route qui attend l'étape suivante) ; cercle, membre ou texte que le joueur ne connaît pas | message neutre |
 | `mise_a_jour_requise` | 426 | fabrication sous `fabricationMinimale` | l'écran de mise à jour |
@@ -957,6 +957,7 @@ Sur la porte web :
 - **`POST /api/connexion/debut`** venu de la porte web inscrit `porte = 'web'` dans `connexion_en_cours`, et son état commence par `web-`. La réponse a la même forme ; `schemaRetour` y vaut toujours `elenchos`, et la page l'ignore.
 - **Au retour de Google**, le serveur mène à `{adresse publique}/jouer/connexion#code={code}` (le code d'une minute, après « # », jamais envoyé au serveur par la navigation), là où l'application reçoit `elenchos://connexion#code=…`. Sans code (connexion perdue ou échue, état inconnu), il mène à `/jouer/connexion`. Un état `web-` suffit pour ne jamais mener un navigateur à `elenchos://`, même si la connexion n'est plus en base.
 - **La suite ne change pas** : la page envoie `POST /api/connexion/echanger { code, verificateur }`.
+- **Le jeton rangé est commun** aux onglets du navigateur et à la fenêtre de l'icône installée : une page restée sur une session perdue ne doit pas effacer celui qu'une autre y a rangé depuis (Front-end ; corrections de la revue des constats du 24). Un `non_connecte` ne l'efface que s'il est encore celui que la demande a envoyé. Une page qui n'a plus de jeton n'en efface aucun. Elle ne retire pas non plus l'abonnement du navigateur, qui est alors celui de l'autre page (C7). Dans l'application, le trousseau n'est qu'à elle : rien ne change.
 - **Écart à 1.7, écrit ici** : sur la porte web, le vérificateur et le but survivent à la navigation vers Google dans `sessionStorage`, 10 minutes au plus, effacés à la lecture (Front-end). C'est la seule chose gardée par le navigateur en plus du jeton de session.
 - La page ne charge rien de Google : la connexion est une navigation, faite après un toucher (P-10).
 
