@@ -100,9 +100,9 @@ const empreinteCsp = (texte: string): string => `'sha256-${createHash('sha256').
 const etiquette = (corps: Buffer): string => `"${createHash('sha256').update(corps).digest('base64url').slice(0, 27)}"`;
 
 /** La version de la porte (C1) : l'empreinte de la page de l'application et de chaque fichier servi, avec son chemin,
- *  en 27 signes base64url. Elle change dès qu'un fichier change (une mise en ligne qui change le jeu), et seulement
- *  alors. La page la lit dans la marque `elenchos-version-web` : le garde-fou du message de 18h (web/natif-web.js) ne
- *  réessaie qu'une fois par version (UX, porte-web-garde-fou-ux.md, partie 1). */
+ *  en 27 signes base64url. Elle change dès qu'un fichier servi change, est ajouté ou retiré (une mise en ligne qui
+ *  change le jeu). La page la lit dans la marque `elenchos-version-web` : le garde-fou du message de 18h
+ *  (web/natif-web.js) ne réessaie qu'une fois par version (UX, porte-web-garde-fou-ux.md, partie 1). */
 export function versionDeLaPorte(html: string, fichiers: ReadonlyMap<string, Buffer>): string {
   const h = createHash('sha256').update('index.html\0').update(html, 'utf8');
   for (const relatif of [...fichiers.keys()].sort()) {

@@ -178,7 +178,7 @@ test('N6 dans un navigateur (porte web ; android-juridique.md, « Ce qui bloque 
     assert.equal(avant.filter((l) => l.startsWith(a.apres)).length, 1, `une seule ligne commence par « ${a.apres} »`);
   }
   // La phrase de Juridique, mot pour mot ; les boutons nommés sont ceux de l'application.
-  assert.ok(apres.some((l) => l.includes('dans un navigateur, par le service de ce navigateur (Google pour Chrome), chiffré')));
+  assert.ok(apres.some((l) => l.includes('le message de 18h passe par Google, qui achemine les messages de Chrome. Ce qui t’arrive ainsi est chiffré : Google ne peut pas le lire.')));
   const jeton = W.n6.ajouts.find((a) => a.partie === 'Ce qui est gardé')?.ligne ?? '';
   assert.ok(jeton.includes(`« ${R.deconnexion.lien} »`) && jeton.includes(`« ${R.toutEffacer} »`), jeton);
 });

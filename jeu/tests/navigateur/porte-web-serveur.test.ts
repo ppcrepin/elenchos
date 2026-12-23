@@ -281,8 +281,8 @@ describe('la porte web contre le vrai serveur (VOIE_WEB=oui)', () => {
         await attendreEcranCharge(page, 'droits');
         const droits = await texte(page);
         contient(droits, [
-          'Le message de 18h passe dans un navigateur, par le service de ce navigateur (Google pour Chrome), chiffré.',
-          'Un jeton de connexion est gardé dans le navigateur, pour que tu restes connecté.',
+          'Dans un navigateur, le message de 18h passe par Google, qui achemine les messages de Chrome.',
+          'Ton navigateur garde un jeton de connexion : un code qui te reconnaît, pour que tu n’aies pas à te reconnecter.',
           'l’adresse technique où ton téléphone reçoit le message de 18h.',
           'le dernier échange entre ton téléphone et le jeu.',
           RESPONSABLE,
