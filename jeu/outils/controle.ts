@@ -9,6 +9,7 @@
 //    aucune adresse en dur (les licences des polices à part) ; jeu/ios/adresse-serveur.txt est vide ou porte une seule
 //    adresse « https://hôte » ;
 // 5. l'aide unique des transactions (étape 2, 2-0) : aucun module de src/serveur/routes/ ne parle à la base sans elle ;
+//    aucun « A_ECRIRE » dans src/ (revue de code du lot 7, constat 3) ;
 // 6. les fichiers de textes (étape 2, 2-1 ; jeu/textes/FORMAT.md, partie 7) : outils/controle-textes.ts, en comptes
 //    seulement (aucun identifiant de texte dans ce journal-ci).
 // Ce que « cap sync ios » fabrique et que git ignore (copie de l'interface, configuration, modules Cordova) n'est pas lu.
@@ -81,6 +82,12 @@ for (const f of textes) {
   if (DOSSIERS_JOURNAL.some((d) => nom.startsWith(d)) && !nom.endsWith('serveur/journal.ts')
     && /console\.|process\.(stdout|stderr)\.write/.test(contenu)) {
     problemes.push(`${nom} : écrit hors du journal (P-07)`);
+  }
+  // Aucun mot à écrire dans le code du serveur, de la base et des règles (revue de code du lot 7, constat 3) : la marque
+  // « A_ECRIRE » n'a sa place que dans les textes de l'interface (public/textes/, tests/interface/textes.test.ts), que
+  // la fabrication pour TestFlight refuse déjà. Seule exception : le contrôle des fichiers de textes, qui la cherche.
+  if (nom.startsWith('jeu/src/') && nom !== 'jeu/src/serveur/controles-textes.ts' && contenu.includes('A_ECRIRE')) {
+    problemes.push(`${nom} : un mot à écrire (A_ECRIRE) dans le code du jeu`);
   }
   // L'aide unique des transactions (étape 2, 2-0) : une route ne parle à la base que par src/serveur/transaction.ts,
   // qui déclare le joueur et l'heure, et ouvre les lectures en lecture seule.
