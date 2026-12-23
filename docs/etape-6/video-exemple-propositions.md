@@ -3,14 +3,17 @@
 *23 décembre 2026. Demande du porteur : « J'aimerais juste que tu changes d'exemple […] ces robots camionnettes là, je trouve que ça fait pas forcément rêver. Est-ce que tu peux me faire là 3 propositions de loi à l'assemblée qui pourraient être plus sympas de montrer dans une vidéo, promotionnelle ? Et une fois que j'aurai choisi, tu referas la vidéo. »*
 
 *Sources :*
-- *Game design (`rapports/video-exemple-game-design.md`) : l'école en forêt, les piscines, les chiens ;*
-- *Contenu (`rapports/video-exemple-contenu.md`) : les piscines, les maisons flottantes, le dirigeable.*
+- *Game design, premier tour (`rapports/video-exemple-game-design.md`) et second tour (`rapports/video-exemple-game-design-2.md`) ;*
+- *Contenu (`rapports/video-exemple-contenu.md`).*
 
-*Retenus par l'orchestrateur : les maisons flottantes et le dirigeable, de Contenu ; les piscines, proposées par les deux, dans la version de Game design. Écartés :*
-- *l'école en forêt, parce qu'un vrai texte sur la classe dehors existe (proposition n° 1631, d'après Contenu) ;*
-- *d'autres sujets, retirés par l'orchestrateur par prudence ; le motif n'est pas détaillé ici.*
+*Retenus par l'orchestrateur, à la troisième version de ce document :*
+- *les chemins qui brillent (Game design, second tour) ;*
+- *les piscines, proposées par Contenu et par Game design, dans la version de Game design ;*
+- *les grottes préhistoriques (Game design, second tour).*
 
-*Les relectures et les recoupements avec le lot du jeu sont rangés avec les vérifications du lot, hors de ce dossier, parce qu'ils en parlent (D-070). Ce document est en cours de reprise : la liste des trois exemples n'est pas arrêtée.*
+*Les autres sujets ont été écartés : l'école en forêt, parce qu'un vrai texte sur la classe dehors existe (proposition n° 1631, d'après Contenu) ; les autres, par prudence, sans que le motif soit détaillé ici.*
+
+*Les relectures de la première version (Cohérence, Vérificateur) ont porté sur le message et la méthode ; leurs corrections sont reprises ici. Celles de la seconde version et les recoupements avec le lot du jeu sont rangés avec les vérifications du lot, hors de ce dossier, parce qu'ils en parlent (D-070).*
 
 ## Ce qui ne change pas
 
@@ -25,11 +28,11 @@ Longueurs comptées par l'orchestrateur, en signes, apostrophes courbes, compar�
 
 | | Titre | Lignes | Raisons r1 à r4 |
 |---|---|---|---|
-| Maisons flottantes | 35 | 82, 38, 47 | 42, 54, 66, 56 |
+| Chemins | 37 | 82, 31, 47 | 39, 57, 66, 56 |
 | Piscines | 37 | 81, 35, 47 | 42, 57, 65, 56 |
-| Dirigeable | 36 | 81, 39, 47 | 44, 57, 63, 58 |
+| Grottes | 36 | 77, 37, 46 | 42, 57, 64, 48 |
 
-Deux lignes dépassent l'actuel : la ligne 2 des maisons, d'un signe, et la ligne 2 du dirigeable, de deux signes.
+Aucun élément ne dépasse l'actuel.
 
 ## Le message au porteur
 
@@ -37,17 +40,17 @@ Deux lignes dépassent l'actuel : la ligne 2 des maisons, d'un signe, et la lign
 >
 > Comme aujourd'hui, ce sont des textes inventés, et la vidéo l'écrit à l'écran. Un vrai texte pourrait dévoiler à vos proches un jour du jeu. Il mettrait aussi un vrai vote de l'Assemblée dans une vidéo de présentation, à quelques mois de la présidentielle.
 >
-> Rien d'autre ne change : même musique, même rythme, même fin. Chaque texte a la longueur de l'actuel, à deux signes près. Comme lui, il oppose la prudence et l'envie d'essayer.
+> Rien d'autre ne change : même musique, même rythme, même fin. Chaque texte tient dans la place de l'actuel. Comme lui, il oppose la prudence et l'envie d'essayer.
 >
-> **1. Des maisons flottantes sur les lacs** (mon choix)
-> - Dans les communes volontaires, on pourrait habiter à l'année une maison flottante.
-> - Trente maisons au plus sur chaque lac.
-> - Elles devraient résister aux plus fortes crues.
+> **1. Des chemins qui brillent dans la nuit** (mon choix)
+> - Des communes pourraient recouvrir leurs chemins d'une peinture qui brille la nuit.
+> - Elle se rechargerait au soleil.
+> - L'essai durerait trois ans, puis serait évalué.
 >
-> Pour : « Vivre sur un lac, c'est une idée d'avenir. » et « On loge des familles sans prendre un mètre de terrain. »
-> Contre : « Personne ne sait comment ces maisons tiendraient dans une tempête. » et « Amener l'eau et l'électricité sur un lac coûterait cher. »
+> Pour : « Quelqu'un doit bien essayer le premier. » et « Un chemin qui brille, c'est un conte de fées devenu vrai. »
+> Contre : « Avant de peindre, il faudrait savoir si cela glisse sous la pluie. » et « La lueur ne dure que quelques heures, pas toute la nuit. »
 >
-> D'après le spécialiste des textes, c'est le plus rêveur. Une maison sur l'eau, chacun s'y voit ou non : une famille s'y partage sans se fâcher.
+> Un sentier qui s'allume sous les pas, on le comprend en une seconde, et ça fait rêver. La phrase de la vidéo, « tu as fait passer l'innovation avant la précaution », s'y lit tout naturellement. Sa réserve : presque tout le monde dira oui, et la loi qu'il faudrait n'est pas évidente.
 >
 > **2. Des piscines filtrées par des plantes**
 > - Des piscines publiques pourraient remplacer le chlore par des plantes aquatiques.
@@ -57,19 +60,19 @@ Deux lignes dépassent l'actuel : la ligne 2 des maisons, d'un signe, et la lign
 > Pour : « Pour faire mieux, il faut d'abord essayer. » et « Se baigner sans avoir les yeux qui piquent, quel bonheur. »
 > Contre : « Sans chlore, personne ne peut garantir une eau saine aux enfants. » et « Les plantes prennent une place que les villes n'ont pas. »
 >
-> C'est l'image la plus estivale. Mais beaucoup verront « sans chlore » comme le choix prudent. La phrase de la vidéo, « tu as fait passer l'innovation avant la précaution », leur semblerait alors à l'envers.
+> C'est l'image la plus estivale. Mais beaucoup verront « sans chlore » comme le choix prudent : la phrase de la vidéo leur semblerait alors à l'envers.
 >
-> **3. Survoler les montagnes en dirigeable**
-> - Des dirigeables électriques pourraient survoler les parcs nationaux à 300 mètres.
-> - Aujourd'hui, le minimum est de 1 000 m.
-> - Il y aurait dix vols par jour, l'été seulement.
+> **3. Des grottes préhistoriques rouvertes**
+> - Des grottes peintes, fermées pour les protéger, pourraient rouvrir au public.
+> - On y entrerait à six, en combinaison.
+> - L'essai durerait deux ans, puis serait évalué.
 >
-> Pour : « Voler sans bruit, voilà le voyage de demain. » et « Les villages de montagne gagneraient des visiteurs l'été. »
-> Contre : « On ignore comment aigles et marmottes réagiraient à ces engins. » et « Le vent clouerait ces dirigeables au sol un jour sur deux. »
+> Pour : « Laissons sa chance à une méthode nouvelle. » et « Voir les vrais dessins, pas une copie, ça vaut le voyage. »
+> Contre : « Des dessins de vingt mille ans ne se refont pas si l'essai rate. » et « À six par visite, l'attente durerait des années. »
 >
-> C'est le plus spectaculaire. Mais il peut rappeler un débat plus vif, le tourisme contre la nature. Et c'est encore une machine.
+> C'est le sujet qui émerveille le plus, et le plus crédible des trois. Mais celui qui choisit « pour » veut surtout voir les peintures : le mot « innovation » de la phrase peut lui sembler un peu loin.
 >
-> Les deux spécialistes n'ont pas jugé les mêmes textes. Celui des textes préfère les piscines, dans une version un peu différente, puis les maisons. Celui des règles du jeu, qui n'a vu ni les maisons ni le dirigeable, classait les piscines en dernier, à cause de la phrase.
+> Les deux spécialistes n'ont pas jugé les mêmes textes. Celui des règles du jeu, qui a écrit les trois, classe les chemins devant les grottes, et les piscines en dernier, à cause de la phrase. Celui des textes préfère les piscines, dans une version un peu différente. Parmi les nouveaux sujets, il juge les grottes les plus crédibles.
 >
 > Une fois votre choix fait, je refais la vidéo, je la fais relire, puis je vous l'envoie.
 >
@@ -79,9 +82,9 @@ Deux lignes dépassent l'actuel : la ligne 2 des maisons, d'un signe, et la lign
 
 - En-tête : `Exemple`
 - Question : « Quel texte inventé montre-t-on dans la vidéo ? »
-- Option 1 : **Les maisons flottantes (Recommandé)** : le plus rêveur, et il partage une famille sans la fâcher.
-- Option 2 : **Les piscines** : l'image la plus estivale, mais la phrase de la vidéo peut sembler à l'envers.
-- Option 3 : **Le dirigeable** : le plus spectaculaire, mais il rappelle un débat plus vif.
+- Option 1 : **Les chemins qui brillent (Recommandé)** : le plus rêveur, et la phrase de la vidéo s'y lit le mieux.
+- Option 2 : **Les piscines** : l'image la plus estivale, mais la phrase peut sembler à l'envers.
+- Option 3 : **Les grottes** : le plus émerveillant et le plus crédible, mais la phrase colle moins.
 
 ## Après le choix
 
@@ -100,13 +103,13 @@ Deux lignes dépassent l'actuel : la ligne 2 des maisons, d'un signe, et la lign
 
 ## Limites et doutes
 
-1. **Les coupures de lignes.** Le même nombre de signes ne garantit pas les mêmes coupures : il faut les mesurer sur les captures. Si une coupure change, on retouche un mot, sans changer le sens.
-2. **La lecture de la tension n'a été testée sur personne.** Pour les maisons, « idée d'avenir » est le lien le plus faible avec l'innovation, et peut se lire « la tradition ou le changement ». Pour les piscines, « sans chlore » peut se lire comme de la précaution. Le texte est inventé et ne compte dans aucun portrait réel : le risque se limite à une phrase qui semblerait étrange. Les deux rapports proposent un essai avec trois à cinq personnes hors de l'équipe.
+1. **Les coupures de lignes.** Le même nombre de signes ne garantit pas les mêmes coupures : il faut les mesurer sur les captures, surtout pour « préhistoriques » dans le titre des grottes. Si une coupure change, on retouche un mot, sans changer le sens.
+2. **La lecture de la tension n'a été testée sur personne.** Pour les piscines, « sans chlore » peut se lire comme de la précaution. Pour les grottes, « l'innovation » peut sembler loin à qui voulait voir les peintures. Le texte est inventé et ne compte dans aucun portrait réel : le risque se limite à une phrase qui semblerait étrange. Les rapports proposent un essai avec trois à cinq personnes hors de l'équipe.
 3. **Les ressemblances.**
-   - Avec le lot du jeu : chaque exemple est recoupé par un agent qui a accès au lot et qui ne cite rien. Les réponses ne sont pas détaillées ici, pour ne rien laisser deviner du lot (D-070). Ces avis sont des lectures, pas des mesures. Le lot n'est pas fini : le contrôle est à refaire à chaque allongement.
-   - Avec de vrais textes : Contenu n'a trouvé aucune proposition de loi des 16e et 17e législatures sur ces sujets. Il a cherché sur le web, pas dans la base de l'Assemblée. « Aucun trouvé » ne veut donc pas dire « aucun n'existe ».
-4. **Les affirmations de fait dans les raisons** (« coûterait cher », « un jour sur deux ») sont des paroles d'orateur, inventées. Elles sont admissibles parce que le texte est présenté comme inventé.
-5. **Le rêve est une affaire de goût.** Aucun des trois textes n'a été montré à une vraie personne.
-6. **Une nuance sur les maisons** (Vérificateur) : « sans prendre un mètre de terrain » peut évoquer le débat sur les sols construits. C'est une interprétation, non retenue comme défaut.
-7. **Le dirigeable** est le moins neutre des trois, d'après Contenu, qui l'a proposé. Au recoupement, il le juge « neutre à moitié » : le « contre » oppose deux objections concrètes à une formule et à un gain, si bien que le texte penche vers le rejet. C'est aussi le plus proche des machines volantes, écartées avec les drones. Les vrais textes voisins (14e législature, et le bruit des avions en 17e) vont tous dans le sens de restreindre le survol.
+   - Avec le lot du jeu : chaque exemple a été recoupé par un agent qui a accès au lot et qui ne cite rien. Les réponses ne sont pas détaillées ici, pour ne rien laisser deviner du lot (D-070). Ces avis sont des lectures, pas des mesures. Le lot n'est pas fini : le contrôle est à refaire à chaque allongement.
+   - Avec de vrais textes : Contenu n'a trouvé aucune proposition de loi des 16e et 17e législatures sur ces trois sujets, seulement des questions d'élus (piscines, peinture qui brille) et des pages du ministère de la Culture (grottes). Il a cherché sur le web, pas dans la base de l'Assemblée : « aucun trouvé » ne veut donc pas dire « aucun n'existe ».
+4. **La plausibilité** (Contenu) : les chemins le sont à moitié, car le produit existe déjà et on voit mal ce qu'une loi débloquerait. Les grottes sont le sujet le plus crédible, même si la fermeture d'une grotte relève de l'État plutôt que de la loi. Leur troisième raison, la plus forte, pousse au rejet.
+5. **Les chemins et les sujets qui fâchent** (Game design) : un chemin la nuit peut faire penser aux lampadaires éteints pour économiser l'électricité, ou à la peur de rentrer seul. Le texte n'en dit rien.
+6. **Les affirmations de fait dans les raisons** (« quelques heures », « des années ») sont des paroles d'orateur, inventées. Elles sont admissibles parce que le texte est présenté comme inventé.
+7. **Le rêve est une affaire de goût.** Aucun des trois textes n'a été montré à une vraie personne.
 8. **D-093 (61,80 s)** reste à ratifier par le porteur : la durée n'est citée ici que pour dire qu'elle ne change pas.
