@@ -62,15 +62,16 @@ async function monter(o: { coupe: boolean; etat: Etat; porteWeb?: boolean }): Pr
   const jeton = jetonAuHasard();
   const ligne = { coupe_depuis: o.coupe ? new Date(MIDI.getTime() - 60_000) : null, empreinte_lien: empreinteDuLienDeCoupure(jeton) };
   const rendre = (rows: unknown[]) => ({ rows, rowCount: rows.length });
-  const pool = {
-    query: async ({ text: texte, values: v = [] }: { text: string; values?: unknown[] }) => {
-      if (texte.startsWith('SELECT')) return rendre([{ ...ligne }]);
-      const vise = texte.includes('$2') ? v[1] : v[0];
-      if (vise !== ligne.empreinte_lien) return rendre([]);
-      ligne.coupe_depuis = texte.includes('coalesce') ? (ligne.coupe_depuis ?? (v[0] as Date)) : null;
-      return rendre([{ ...ligne }]);
-    },
-  } as unknown as Pick<pg.Pool, 'query'>;
+  // Les deux gestes passent par une transaction (coupure.ts) ; ici, chaque écriture s'applique aussitôt.
+  const requete = async ({ text: texte, values: v = [] }: { text: string; values?: unknown[] }) => {
+    if (texte.startsWith('SELECT')) return rendre([{ ...ligne }]);
+    if (!texte.startsWith('UPDATE')) return rendre([]);
+    const vise = texte.includes('$2') ? v[1] : v[0];
+    if (vise !== ligne.empreinte_lien) return rendre([]);
+    ligne.coupe_depuis = texte.includes('coalesce') ? (ligne.coupe_depuis ?? (v[0] as Date)) : null;
+    return rendre([{ ...ligne }]);
+  };
+  const pool = { query: requete, connect: async () => ({ query: requete, release() {} }) } as unknown as Pick<pg.Pool, 'query' | 'connect'>;
   const journal = creerJournal(() => {});
   const horloge = horlogeReglable(MIDI);
   const coupure = creerCoupure({ pool, journal, horloge });

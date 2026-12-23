@@ -51,6 +51,11 @@ export const PERIODE_RELECTURE_MS = 10_000;
  *  requête échoue, sa connexion est fermée, et la file passe à la suite : une base qui pend ne bloque ni les gestes ni
  *  les relectures. La page, elle, attend 15 secondes en tout avant de dire « Ce lien ne marche pas » (pages/coupure.js). */
 export const DELAI_REQUETE_COUPURE_MS = 5_000;
+/** Le temps que la base elle-même accorde à chacune des deux écritures, « couper » et « rouvrir » (`statement_timeout`,
+ *  attente d'un verrou comprise ; seconde revue de code de la coupure, constat C). Il est plus court que celui du client :
+ *  une écriture que la base n'a pas faite à temps, elle l'annule elle-même, et elle ne s'applique jamais après l'échec
+ *  affiché. Reste un cas : la base valide, puis sa réponse se perd. Une relecture part alors aussitôt après l'échec. */
+export const DELAI_ECRITURE_COUPURE_MS = 3_000;
 /** L'adresse de la page et de son échange. */
 export const CHEMIN_COUPURE = '/coupure';
 /** La forme d'un jeton : 32 octets en base64url (`jetonAuHasard`, crypto.ts). */
@@ -124,8 +129,9 @@ export type Coupure = {
 };
 
 export type DependancesCoupure = {
-  /** Le module des comptes (migration 0013 : il lit la ligne et n'en change que l'instant). */
-  pool: Pick<pg.Pool, 'query'>;
+  /** Le module des comptes (migration 0013 : il lit la ligne et n'en change que l'instant). `connect` : les deux
+   *  écritures passent dans une transaction courte, pour porter leur délai côté base. */
+  pool: Pick<pg.Pool, 'query' | 'connect'>;
   journal: Journal;
   horloge: Horloge;
   /** Arrêté à la coupure, relancé à la réouverture. Absent : rien. */
@@ -229,6 +235,25 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
     return suite;
   }
 
+  /** Une écriture, dans sa transaction, sous le délai de la base. Après une erreur, la connexion est fermée et non rendue
+   *  au pool : la base annule tout ce qui n'est pas validé. */
+  async function ecrire(text: string, values: unknown[]): Promise<Ligne[]> {
+    const client = await d.pool.connect();
+    let casse: Error | undefined;
+    try {
+      await client.query(requete('BEGIN'));
+      await client.query(requete(`SET LOCAL statement_timeout = ${DELAI_ECRITURE_COUPURE_MS}`));
+      const r = await client.query<Ligne>(requete(text, values));
+      await client.query(requete('COMMIT'));
+      return r.rows;
+    } catch (e) {
+      casse = e instanceof Error ? e : new Error('coupure: écriture interrompue');
+      throw e;
+    } finally {
+      client.release(casse);
+    }
+  }
+
   async function lireLaLigne(): Promise<Ligne> {
     const r = await d.pool.query<Ligne>(requete(LIRE));
     const l = r.rows[0];
@@ -300,21 +325,25 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
     traiter(corps) {
       const demande = lireDemande(corps);
       if (demande === null) return Promise.resolve(refus);
-      return enFile(async () => {
+      const geste = enFile(async () => {
         const l = await lireLaLigne();
         appliquer(l.coupe_depuis, l.empreinte_lien);
         if (!lienDeCoupureValable(demande.jeton, l.empreinte_lien)) return refus;
         if (demande.action === 'lire') return reponse(l.coupe_depuis);
         // L'empreinte est redite dans le changement : un lien retiré entre-temps ne change rien.
         const empreinte = l.empreinte_lien as string;
-        const r = demande.action === 'couper'
-          ? await d.pool.query<Ligne>(requete(COUPER, [d.horloge.maintenant(), empreinte]))
-          : await d.pool.query<Ligne>(requete(ROUVRIR, [empreinte]));
-        const ecrite = r.rows[0];
-        if (r.rows.length !== 1 || ecrite === undefined) return refus;
+        const lignes = demande.action === 'couper'
+          ? await ecrire(COUPER, [d.horloge.maintenant(), empreinte])
+          : await ecrire(ROUVRIR, [empreinte]);
+        const ecrite = lignes[0];
+        if (lignes.length !== 1 || ecrite === undefined) return refus;
         appliquer(ecrite.coupe_depuis);
         return reponse(ecrite.coupe_depuis);
       });
+      // Un geste qui échoue : une relecture part aussitôt, en file derrière lui. Si la base a validé et que sa réponse
+      // s'est perdue, ce serveur le voit tout de suite, sans attendre la relecture des 10 secondes.
+      if (demande.action !== 'lire') geste.catch(() => { void relire(); });
+      return geste;
     },
     servir(methode, chemin) {
       if (methode !== 'GET' && methode !== 'HEAD') return null;

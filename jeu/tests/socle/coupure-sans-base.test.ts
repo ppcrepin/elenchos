@@ -31,7 +31,7 @@ import type pg from 'pg';
 import type { EnvoyeurApns } from '../../src/serveur/apns.ts';
 import { lireConfig } from '../../src/serveur/config.ts';
 import {
-  CHEMIN_COUPURE, creerCoupure, DELAI_REQUETE_COUPURE_MS, empreinteDuLienDeCoupure, heureDeLaCoupure, lienDeCoupureValable, MOTS_COUPURE,
+  CHEMIN_COUPURE, creerCoupure, DELAI_ECRITURE_COUPURE_MS, DELAI_REQUETE_COUPURE_MS, empreinteDuLienDeCoupure, heureDeLaCoupure, lienDeCoupureValable, MOTS_COUPURE,
   PERIODE_RELECTURE_MS, phraseDeLaCoupure, type Coupure,
 } from '../../src/serveur/coupure.ts';
 import { b64url, jetonAuHasard } from '../../src/serveur/crypto.ts';
@@ -70,39 +70,72 @@ function env(complements: Record<string, string | undefined> = {}): NodeJS.Proce
 // --- La fausse base : la seule ligne de la table `coupure` (migration 0013) ------------------------------------------
 
 type Ligne = { coupe_depuis: Date | null; empreinte_lien: string | null };
+type Requete = { text: string; values?: unknown[]; query_timeout?: number };
 function fausseBase(ligne: Ligne) {
   const b = {
     ligne, panne: false, requetes: 0,
     /** Une lecture retenue : elle prend l'état au moment où elle part, et ne rend qu'à `lacher()`. */
     retenue: null as null | { lacher(): void },
-    pool: null as unknown as Pick<pg.Pool, 'query'>,
+    /** La base valide l'écriture, puis sa réponse se perd (seconde revue, constat C). */
+    validationPerdue: false,
+    /** Les écritures : chacune dans sa transaction, sous le délai de la base ; une connexion cassée n'est jamais reprise. */
+    transactions: [] as { requetes: string[]; fin: 'validee' | 'cassee' | 'rendue' | null }[],
+    pool: null as unknown as Pick<pg.Pool, 'query' | 'connect'>,
   };
   const rendre = (rows: Ligne[]) => ({ rows, rowCount: rows.length }) as unknown as pg.QueryResult;
+  /** Chaque requête de la coupure porte son délai (constat 4 de la revue). */
+  const verifier = (q: Requete) => {
+    if (q.query_timeout !== DELAI_REQUETE_COUPURE_MS) throw new Error('requête sans délai');
+    b.requetes += 1;
+    if (b.panne) throw Object.assign(new Error('base muette'), { code: '57P01' });
+  };
+  /** Les deux écritures, sur une copie de la ligne : rien ne change avant la validation. */
+  const changer = (texte: string, valeurs: unknown[], copie: Ligne): Ligne[] => {
+    if (texte.startsWith('UPDATE coupure SET coupe_depuis = coalesce(coupe_depuis, $1) WHERE empreinte_lien = $2')) {
+      if (valeurs[1] !== copie.empreinte_lien) return [];
+      copie.coupe_depuis ??= valeurs[0] as Date;
+      return [{ ...copie }];
+    }
+    if (texte.startsWith('UPDATE coupure SET coupe_depuis = NULL WHERE empreinte_lien = $1')) {
+      if (valeurs[0] !== copie.empreinte_lien) return [];
+      copie.coupe_depuis = null;
+      return [{ ...copie }];
+    }
+    throw new Error('requête inattendue');
+  };
   b.pool = {
-    query: (async (q: { text: string; values?: unknown[]; query_timeout?: number }) => {
-      // Chaque requête de la coupure porte son délai (constat 4 de la revue).
-      if (q.query_timeout !== DELAI_REQUETE_COUPURE_MS) throw new Error('requête sans délai');
-      const texte = q.text;
-      const valeurs = q.values ?? [];
-      b.requetes += 1;
-      if (b.panne) throw Object.assign(new Error('base muette'), { code: '57P01' });
-      if (texte.startsWith('SELECT coupe_depuis, empreinte_lien FROM coupure')) {
+    query: (async (q: Requete) => {
+      verifier(q);
+      if (q.text.startsWith('SELECT coupe_depuis, empreinte_lien FROM coupure')) {
         const vue = { ...b.ligne };
         if (b.retenue === null) return rendre([vue]);
         return new Promise((r) => { b.retenue = { lacher: () => r(rendre([vue])) }; });
       }
-      if (texte.startsWith('UPDATE coupure SET coupe_depuis = coalesce(coupe_depuis, $1) WHERE empreinte_lien = $2')) {
-        if (valeurs[1] !== b.ligne.empreinte_lien) return rendre([]);
-        b.ligne.coupe_depuis ??= valeurs[0] as Date;
-        return rendre([{ ...b.ligne }]);
-      }
-      if (texte.startsWith('UPDATE coupure SET coupe_depuis = NULL WHERE empreinte_lien = $1')) {
-        if (valeurs[0] !== b.ligne.empreinte_lien) return rendre([]);
-        b.ligne.coupe_depuis = null;
-        return rendre([{ ...b.ligne }]);
-      }
-      throw new Error('requête inattendue');
+      throw new Error(q.text.startsWith('UPDATE') ? 'écriture hors transaction' : 'requête inattendue');
     }) as unknown as Pick<pg.Pool, 'query'>['query'],
+    connect: (async () => {
+      const t = { requetes: [] as string[], fin: null as 'validee' | 'cassee' | 'rendue' | null };
+      b.transactions.push(t);
+      let copie: Ligne | null = null;
+      return {
+        query: async (q: Requete) => {
+          if (t.fin !== null) throw new Error('connexion rendue');
+          verifier(q);
+          t.requetes.push(q.text);
+          if (q.text === 'BEGIN') { copie = { ...b.ligne }; return rendre([]); }
+          if (copie === null) throw new Error('hors transaction');
+          if (q.text === `SET LOCAL statement_timeout = ${DELAI_ECRITURE_COUPURE_MS}`) return rendre([]);
+          if (q.text === 'COMMIT') {
+            Object.assign(b.ligne, copie);
+            if (b.validationPerdue) throw Object.assign(new Error('Query read timeout'), {});
+            return rendre([]);
+          }
+          if (t.requetes[1] !== `SET LOCAL statement_timeout = ${DELAI_ECRITURE_COUPURE_MS}`) throw new Error('écriture sans délai côté base');
+          return rendre(changer(q.text, q.values ?? [], copie));
+        },
+        release: (casse?: Error | boolean) => { t.fin = casse ? 'cassee' : t.requetes.at(-1) === 'COMMIT' ? 'validee' : 'rendue'; },
+      };
+    }) as unknown as Pick<pg.Pool, 'connect'>['connect'],
   };
   return b;
 }
@@ -570,10 +603,45 @@ test('avant la première lecture, le jeu compte pour coupé ; une première lect
   await c.lire();
   assert.equal(c.estCoupe(), false);
   // Une table vide (la ligne effacée à la main) : une erreur, jamais « ouvert ».
-  const vide = creerCoupure({ pool: { query: (async () => ({ rows: [], rowCount: 0 })) as unknown as Pick<pg.Pool, 'query'>['query'] },
+  const vide = creerCoupure({ pool: { query: (async () => ({ rows: [], rowCount: 0 })) as unknown as Pick<pg.Pool, 'query'>['query'], connect: base.pool.connect },
     journal: creerJournal(() => {}), horloge: horlogeReglable(MIDI) });
   await assert.rejects(vide.lire());
   assert.equal(vide.estCoupe(), true);
+});
+
+test('les deux gestes passent chacun dans une transaction, sous le délai de la base ; un geste dont la réponse se perd après la validation : une relecture part aussitôt (seconde revue, constat C)', async () => {
+  assert.ok(DELAI_ECRITURE_COUPURE_MS < DELAI_REQUETE_COUPURE_MS, 'la base abandonne avant le client');
+  const { jeton, base } = lienEtBase(null);
+  const p = fauxPlanificateur();
+  const minuteur = minuteurAMain();
+  const c = creerCoupure({ pool: base.pool, journal: creerJournal(() => {}), horloge: horlogeReglable(MIDI), planificateur: p, minuteur });
+  await c.lire();
+  c.demarrer();
+  assert.equal((await c.traiter({ jeton, action: 'couper' })).statut, 200);
+  assert.equal((await c.traiter({ jeton, action: 'rouvrir' })).statut, 200);
+  const SET = `SET LOCAL statement_timeout = ${DELAI_ECRITURE_COUPURE_MS}`;
+  assert.deepEqual(base.transactions.map((t) => [t.requetes.length, t.requetes[0], t.requetes[1], t.requetes[3], t.fin]),
+    [[4, 'BEGIN', SET, 'COMMIT', 'validee'], [4, 'BEGIN', SET, 'COMMIT', 'validee']]);
+  // La base valide « couper », puis sa réponse se perd : la page dira « Ce lien ne marche pas ».
+  base.validationPerdue = true;
+  const lectures = base.requetes;
+  await assert.rejects(c.traiter({ jeton, action: 'couper' }), /Query read timeout/);
+  base.validationPerdue = false;
+  assert.equal(base.transactions.at(-1)?.fin, 'cassee', 'la connexion est fermée, jamais rendue au pool');
+  assert.notEqual(base.ligne.coupe_depuis, null, 'la base a coupé');
+  // La relecture part aussitôt, sans que le minuteur des 10 secondes n'avance.
+  for (let i = 0; i < 20 && !c.estCoupe(); i += 1) await new Promise((r) => setImmediate(r));
+  assert.equal(c.estCoupe(), true, 'ce serveur le voit tout de suite');
+  assert.equal(p.arrets, 2);
+  assert.equal(base.requetes - lectures, 1 + 4 + 1, 'la lecture du geste, sa transaction, puis la relecture');
+  // Un geste refusé ne relance pas de relecture ; une lecture qui échoue non plus.
+  base.panne = true;
+  await assert.rejects(c.traiter({ jeton, action: 'lire' }));
+  base.panne = false;
+  const avant = base.requetes;
+  for (let i = 0; i < 5; i += 1) await new Promise((r) => setImmediate(r));
+  assert.equal(base.requetes, avant);
+  c.arreter();
 });
 
 test('une relecture partie avant une coupure ne la défait pas : lectures et changements passent l’un après l’autre', async () => {

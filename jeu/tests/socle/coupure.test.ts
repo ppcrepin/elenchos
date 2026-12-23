@@ -25,7 +25,7 @@ import type { MessageApns } from '../../src/contrat.ts';
 import { creerPool, creerPoolModule } from '../../src/base/connexion.ts';
 import type { ModeRoles } from '../../src/serveur/config.ts';
 import type { EnvoyeurApns, ResultatApns } from '../../src/serveur/apns.ts';
-import { creerCoupure, DELAI_REQUETE_COUPURE_MS, empreinteDuLienDeCoupure, type Coupure } from '../../src/serveur/coupure.ts';
+import { creerCoupure, DELAI_ECRITURE_COUPURE_MS, DELAI_REQUETE_COUPURE_MS, empreinteDuLienDeCoupure, type Coupure } from '../../src/serveur/coupure.ts';
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { creerPlanificateur, type Minuteur } from '../../src/serveur/planificateur.ts';
@@ -469,5 +469,34 @@ describe('une base qui ne répond plus : chaque requête de la coupure abandonne
       verrou.release();
     }
     assert.deepEqual((await c.traiter({ jeton, action: 'lire' })).corps, { etat: 'ouvert' });
+  });
+
+  test('la ligne tenue par une autre transaction : « couper » puis « rouvrir » échouent, la base les annule elle-même, et rien ne s’applique une fois la ligne libérée (seconde revue, constat C)', async () => {
+    assert.equal(DELAI_ECRITURE_COUPURE_MS, 3_000);
+    const jeton = jetonDuLien((await fabriquerLienDeCoupure(base.module('proprietaire'), base.module('comptes'), { adressePublique: 'https://elenchos.exemple.invalid' })).lien);
+    const c = creerCoupure({ pool: base.module('comptes'), journal: creerJournal(() => {}), horloge: horlogeReglable(new Date()), minuteur: minuteurEndormi() });
+    await c.lire();
+    const coupeEnBase = async () => (await base.admin.query<{ coupe: boolean }>('SELECT coupe_depuis IS NOT NULL AS coupe FROM coupure')).rows[0]?.coupe;
+    for (const [action, avant] of [['couper', false], ['rouvrir', true]] as const) {
+      if (avant) assert.equal((await c.traiter({ jeton, action: 'couper' })).statut, 200);
+      const verrou = await base.admin.connect();
+      await verrou.query('BEGIN');
+      await verrou.query('SELECT 1 FROM coupure FOR UPDATE'); // la ligne tenue : la lecture passe, l'écriture attend
+      try {
+        const t0 = Date.now();
+        await assert.rejects(c.traiter({ jeton, action }), (e: unknown) => (e as { code?: string }).code === '57014');
+        const duree = Date.now() - t0;
+        assert.ok(duree >= 2_500 && duree < 4_500, `${action} : ${duree} ms, avant le délai du client`);
+        assert.equal(await coupeEnBase(), avant);
+      } finally {
+        await verrou.query('ROLLBACK');
+        verrou.release();
+      }
+      await new Promise((r) => setTimeout(r, 500));
+      assert.equal(await coupeEnBase(), avant, `${action} : rien ne s’applique après l’échec`);
+      await c.relire();
+      assert.equal(c.estCoupe(), avant);
+    }
+    assert.equal((await c.traiter({ jeton, action: 'rouvrir' })).statut, 200);
   });
 });
