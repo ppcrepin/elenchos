@@ -1,7 +1,9 @@
 // Les données inventées de « Moi, réduit » (23 décembre 2026), partagées par le test de l'onglet Moi (moi.test.ts) et
 // les captures montrées au porteur (outils/captures-moi.ts) : le même Thomas des deux côtés. Joueur et réponses inventés.
+// « Moi en entier » (lot 6) y ajoute Marie, trois mois plus tard (maquettes 4.1, 5.2, 5.3) : son portrait, ses titres,
+// son historique (moi-entier.test.ts). Textes et phrases inventés, sur le modèle des maquettes.
 
-import type { BilanEntree, CodeTension, CurseurDeMoi, Moi } from '../../src/contrat.ts';
+import type { BilanEntree, CodeTension, CurseurDeMoi, Historique, LigneHistorique, MesTitres, Moi } from '../../src/contrat.ts';
 import { F, type FractionLike } from '../../src/regles/fraction.ts';
 import { curseurDepuis, ordreMoi } from '../../src/regles/portrait.ts';
 import type { Curseur } from '../../src/regles/types.ts';
@@ -116,4 +118,73 @@ export const MOI_NETS_ROGNES: Moi = {
   temperaments: [],
   barre: { crans: 57, total: 60 },
   ligne: null,
+};
+
+// --- « Moi en entier » (lot 6) : Marie, début juin ------------------------------------------------------------------
+
+/** 4.1 : Marie, trois mois après son entrée. Le Pont de Famille ; quatre curseurs nets, puis quatre flous, dans l'ordre
+ *  de la maquette (règle 19) ; la barre partie, aucune ligne. */
+export const MOI_DE_MARIE: Moi = {
+  pseudo: 'Marie',
+  curseurs: [
+    { tension: 'SR', net: true, centre: 200, largeur: 250, touche: true },
+    { tension: 'S', net: true, centre: 780, largeur: 250, touche: true },
+    { tension: 'T', net: true, centre: 750, largeur: 250, touche: true },
+    { tension: 'L', net: true, centre: 500, largeur: 250, touche: true },
+    { tension: 'P', net: false, centre: 450, largeur: 800, touche: true },
+    { tension: 'EM', net: false, centre: 500, largeur: 850, touche: true },
+    { tension: 'SO', net: false, centre: 500, largeur: 900, touche: true },
+    { tension: 'EP', net: false, centre: 550, largeur: 900, touche: true },
+  ],
+  temperaments: [{ temperament: 'pont', cercle: 'Famille' }],
+  barre: null,
+  ligne: null,
+};
+
+/** Plusieurs tempéraments (R9) : L'Original d'Amis, Le Pont de Famille, Le Mesuré. */
+export const TEMPERAMENTS_PLUSIEURS: Moi['temperaments'] = [
+  { temperament: 'original', cercle: 'Amis' }, { temperament: 'pont', cercle: 'Famille' }, { temperament: 'mesure', cercle: null },
+];
+
+/** 5.2 : neuf semaines de titres, la plus récente d'abord, dans deux cercles ; jamais de total. Les trois premières et
+ *  la dernière sont celles de la maquette. */
+export const TITRES_DE_MARIE: MesTitres = {
+  temperaments: [{ temperament: 'pont', cercle: 'Famille' }],
+  semaines: [
+    { semaine: 'Semaine du 26 mai', titres: [{ distinction: 'fidele', cercle: 'Famille' }] },
+    { semaine: 'Semaine du 19 mai', titres: [{ distinction: 'devin', cercle: 'Famille' }, { distinction: 'pas_de_cote', cercle: 'Amis' }] },
+    { semaine: 'Semaine du 12 mai', titres: [{ distinction: 'devin', cercle: 'Famille' }, { distinction: 'fidele', cercle: 'Famille' }] },
+    { semaine: 'Semaine du 5 mai', titres: [{ distinction: 'sans_faute', cercle: 'Amis' }] },
+    { semaine: 'Semaine du 28 avril', titres: [{ distinction: 'mystere', cercle: 'Famille' }] },
+    { semaine: 'Semaine du 21 avril', titres: [{ distinction: 'fidele', cercle: 'Famille' }, { distinction: 'fidele', cercle: 'Amis' }] },
+    { semaine: 'Semaine du 14 avril', titres: [{ distinction: 'devin', cercle: 'Amis' }] },
+    { semaine: 'Semaine du 7 avril', titres: [{ distinction: 'fidele', cercle: 'Famille' }] },
+    { semaine: 'Semaine du 31 mars', titres: [{ distinction: 'fidele', cercle: 'Famille' }] },
+  ],
+};
+
+const duJour = (texte: string, quand: string, titre: string, position: LigneHistorique['position'], phraseDuJour: string,
+  revelation: string | null, corrige = false): LigneHistorique => ({ texte, quand, titre, position, phraseDuJour, revelation, corrige });
+const dEntree = (texte: string, titre: string, position: LigneHistorique['position']): LigneHistorique =>
+  ({ texte, quand: 'Pour commencer · 4 mars', titre, position, phraseDuJour: null, revelation: null, corrige: false });
+
+/** 5.3 : ses réponses, la plus récente d'abord. Celle du vendredi pas encore révélée ; celle du mardi, d'un texte sorti
+ *  des portraits (règle 20) ; ses trois textes d'entrée au bout (E6). Les trois du jeudi au mardi sont ceux de la
+ *  maquette. */
+export const HISTORIQUE_DE_MARIE: Historique = {
+  lignes: [
+    duJour('T40', 'Vendredi 4 avril', 'Permis de conduire dès 17 ans', 2, 'Aujourd’hui, tu as fait passer la précaution avant l’innovation.', null),
+    duJour('T39', 'Jeudi 3 avril', 'Caméras intelligentes dans les gares', 4, 'Aujourd’hui, tu as fait passer la sécurité avant la liberté.', 'révélé vendredi à 18h'),
+    duJour('T38', 'Mercredi 2 avril', 'Cantine gratuite en primaire', 4, 'Aujourd’hui, tu as fait passer l’égalité avant le mérite.', 'révélé jeudi à 18h'),
+    duJour('T37', 'Mardi 1er avril', 'Éoliennes en mer près des côtes', 3, 'Aujourd’hui, tu n’as penché ni vers la tradition ni vers le changement.', 'révélé mercredi à 18h', true),
+    duJour('T36', 'Lundi 31 mars', 'Commerces ouverts le dimanche', 1, 'Aujourd’hui, tu as fait passer la tradition avant le changement.', 'révélé mardi à 18h'),
+    duJour('T35', 'Dimanche 30 mars', 'Service civique pour tous les jeunes', 5, 'Aujourd’hui, tu as fait passer la solidarité collective avant la responsabilité individuelle.', 'révélé lundi à 18h'),
+    duJour('T34', 'Samedi 29 mars', 'Taxe sur les billets d’avion', 4, 'Aujourd’hui, tu as fait passer l’État avant le privé.', 'révélé dimanche à 18h'),
+    duJour('T33', 'Vendredi 28 mars', 'Vote dès 16 ans aux élections municipales', 2, 'Aujourd’hui, tu as fait passer la décision nationale avant la décision locale.', 'révélé samedi à 18h'),
+    duJour('T32', 'Jeudi 27 mars', 'Un repas végétarien par semaine à la cantine', 3, 'Aujourd’hui, tu as penché vers la sécurité.', 'révélé vendredi à 18h'),
+    duJour('T31', 'Mercredi 26 mars', 'Péage à l’entrée des grandes villes', 1, 'Aujourd’hui, tu as fait passer l’ouverture avant l’indépendance.', 'révélé jeudi à 18h'),
+    dEntree('T03', 'Caméras dans les transports en commun', 4),
+    dEntree('T02', 'Bourses au mérite pour les lycéens', 2),
+    dEntree('T01', 'Nouveaux réacteurs nucléaires', 3),
+  ],
 };

@@ -1,7 +1,7 @@
 // @ts-check
-// L'onglet Moi : le portrait, les titres, l'historique (4.1, 5.11, 5.2, 5.3), et l'entrée des Réglages (5.7). Étape 3
-// (ou 2-17, si la voie rapide est retenue) : seul auteur, le travail qui le construit. Les Réglages, N6 et N14 restent
-// aux écrans du travail 2-9 (ecrans/reglages.js).
+// L'onglet Moi : le portrait, les titres, l'historique (4.1, 5.11, 5.2, 5.3), et l'entrée des Réglages (5.7). Seul
+// auteur : le lot 6 du jeu entier, après « Moi, réduit ». Les Réglages, N6 et N14 restent aux écrans du travail 2-9
+// (ecrans/reglages.js).
 //
 // « Moi, réduit » (23 décembre 2026 ; rapports docs/etape-6/rapports/premier-jour-ux.md, partie 3,
 // premier-jour-direction-artistique.md, partie 2, et premier-jour-game-design.md, partie 2) : une maquette qui marche,
@@ -15,9 +15,31 @@
 //   18 que le serveur choisit (`Moi.ligne`) ;
 // - les curseurs, dessinés comme au bilan d'entrée (`curseur`, composants.js : la bande de la vidéo, option A de la
 //   Direction artistique, 24 décembre 2026), dans l'ordre que le serveur donne (règle 19).
-// Ce que l'onglet ne montre pas encore : les tempéraments (aucun ne peut exister avant huit semaines de jeu, règle 13 :
-// le serveur rend une liste vide ; leur dessin vient avec l'écran complet du portrait), les titres et l'historique
-// (5.2, 5.3), le lien vers Aujourd'hui que propose UX (hors de cette maquette).
+// Ce que l'onglet ne montre pas : le lien vers Aujourd'hui que propose UX (hors de la maquette).
+//
+// « Moi en entier » (lot 6 du jeu entier, docs/etape-6/plan-jeu-entier-avant-sortie.md) ajoute :
+// - sous l'en-tête, les trois sous-onglets des maquettes, « Portrait », « Titres », « Historique » (4.1, 5.2, 5.3,
+//   5.11). Moi s'ouvre sur le portrait ; un sous-onglet se garde le temps de l'onglet, fiche d'un texte comprise, et Moi
+//   revient au portrait quand on quitte l'onglet ;
+// - en tête du portrait, tes tempéraments dans une boîte (4.1 ; R9) : un seul, avec sa ligne ; plusieurs, leur liste,
+//   L'Original et Le Pont suivis du nom de leur cercle ; aucun (le cas de tous, les huit premières semaines), pas de
+//   boîte. Puis « Encore flous » avant le premier curseur flou, quand il y en a de nets au-dessus (4.1) ;
+// - Mes titres (5.2, `GET /api/moi/titres`) : tes tempéraments, puis une ligne par semaine, la plus récente d'abord,
+//   « Le Devin, Le Fidèle · Famille », une ligne par cercle ; jamais de total (R7) ;
+// - l'historique (5.3, `GET /api/moi/historique`) : une ligne par réponse, la plus récente d'abord, « Jeudi 3 avril ·
+//   {titre} », « Favorable · révélé vendredi à 18h », puis la phrase du jour, et sous elle la mention d'un texte sorti
+//   des portraits (règle 20). Toucher une ligne ouvre la fiche du texte (5.4, `ouvrirFiche`, ecrans/revelation.js) ; sa
+//   « Retour » ramène ici, sur la même page, la main sur la ligne touchée.
+//
+// AUCUNE PAGE NE DÉFILE (D-112) : l'en-tête, les sous-onglets et ce qu'ils montrent tiennent dans la hauteur visible,
+// de 375 × 667 aux grands écrans, avec la taille de texte par défaut. Une liste qui ne tient pas se montre par pages
+// (D-112, point 2) : l'historique, Mes titres, et les curseurs du portrait sur un petit écran. Chaque page prend autant
+// de lignes que l'écran en tient : à son ouverture, elle se dessine avec plus de lignes qu'il n'en faut (et ses gestes
+// de page, si la liste ne tient pas en une), se mesure (`apresLeDessin`), puis se redessine avec les seules lignes qui
+// tiennent, avant que l'écran ne s'affiche (des microtâches) ; elle se remesure quand sa liste est relue. Les gestes qui tournent la page sont en bas,
+// au-dessus des onglets, toujours visibles. Le texte agrandi par le joueur (accessibilité) peut ne pas tenir même avec
+// une ligne par page : le corps défile alors, en secours (D-112, point 3). Limite : un écran qui change de taille sans
+// que Moi se redessine (l'iPhone tourné) garde ses pages jusqu'au prochain dessin.
 //
 // DEUX VARIANTES, derrière la seule constante `VARIANTE_DE_MOI` :
 // - 'tous' : les huit curseurs que le serveur sert, et la phrase validée de 5.11 (« Chaque réponse le précise. Il faut
@@ -34,8 +56,8 @@
 // Le repli : un serveur plus ancien que l'application ne sert pas `GET /api/moi` (`introuvable`). L'onglet montre alors
 // l'écran de l'étape 2 (le pseudo et « Réglages »), sans message d'erreur, et redemande à chaque ouverture.
 //
-// Ce que ce module garde, dans la mémoire du script seulement (P-11) : la dernière réponse de `GET /api/moi`, oubliée
-// avec le reste du compte (`oublierAussi`, ecrans/reglages.js) dès que la session change ou n'est plus un compte, et
+// Ce que ce module garde, dans la mémoire du script seulement (P-11) : la dernière réponse de `GET /api/moi`, de
+// `GET /api/moi/titres` et de `GET /api/moi/historique`, le sous-onglet et sa page, oubliés avec le reste du compte (`oublierAussi`, ecrans/reglages.js) dès que la session change ou n'est plus un compte, et
 // dès qu'un effacement a réussi (ecrans.js, `oublierLaSession` ; revue de code de « Moi, réduit », constats 1 et 8).
 //
 // Corrections de la revue de code du 23 décembre 2026 (docs/etape-6/rapports/premier-jour-revue-moi.md) : l'en-tête et
@@ -44,13 +66,26 @@
 // « Moi » dans l'attente, et la lecture reprise sur lui (constat 7) ; le pseudo relu au retour des Réglages même si une
 // lecture était en route, l'avis sous l'en-tête (constat 9).
 
-import { avis, curseur, ecran, h, p, small, t } from '../composants.js';
+import { avis, boite, curseur, ecran, h, label, lien, nomPosition, p, small, t } from '../composants.js';
 import { TEXTES } from '../textes.js';
+import { remplir } from '../typo.js';
 import { chargerMoi as chargerMoiEtape2, ongletMoiEtape2, oublierAussi, ouvrirReglages, sousEcranDeMoi } from './reglages.js';
+import { ouvrirFiche } from './revelation.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
 /** @typedef {import('./type.js').Gestes} Gestes */
 /** @typedef {import('../../src/contrat.ts').Moi} Moi */
+/** @typedef {import('../../src/contrat.ts').MesTitres} MesTitres */
+/** @typedef {import('../../src/contrat.ts').Historique} Historique */
+/** @typedef {import('../../src/contrat.ts').LigneHistorique} LigneHistorique */
+/** @typedef {import('../../src/contrat.ts').TemperamentAffiche} TemperamentAffiche */
+/** @typedef {import('../../src/contrat.ts').IdTexte} IdTexte */
+/** @typedef {import('../composants.js').EnfantSimple} EnfantSimple */
+/** Le sous-onglet de Moi. @typedef {'portrait' | 'titres' | 'historique'} SousOnglet */
+/** Les pages d'une liste : le premier rang de chaque page ouverte (la dernière est celle qu'on voit) ; le rang qui
+ *  suit la dernière ligne de la page vue, une fois mesurée sur l'écran (null tant qu'elle ne l'est pas) ; et si la
+ *  liste a besoin de gestes de page (vrai dès qu'elle ne tient pas en une page).
+ *  @typedef {{ debuts: number[], fin: number | null, gestes: boolean }} Pages */
 
 /** La variante de la maquette (voir plus haut) : 'touches', par délégation du porteur (D-102). Tant que le choix peut
  *  être renversé, 'tous' reste dans le code ; une fois le choix tenu, elle partira avec ses mots.
@@ -68,7 +103,13 @@ const VARIANTE_DE_MOI = 'touches';
  *  une marque du serveur. */
 const TENSIONS_DE_L_ENTREE = 3;
 
+/** Le plus de lignes qu'une page dessine pour se mesurer : plus que n'en tient un grand téléphone. */
+const LIGNES_AU_PLUS = 12;
+
 const { commun: C, moi: M, reglages: R } = TEXTES;
+
+/** @returns {Pages} */
+const nouvellesPages = () => ({ debuts: [0], fin: null, gestes: false });
 
 const memoire = {
   /** `GET /api/moi`, la dernière réponse. @type {Moi | null} */
@@ -88,6 +129,21 @@ const memoire = {
   pleineDessinee: null,
   /** @type {string | null} */
   avis: null,
+  /** Le sous-onglet ouvert. @type {SousOnglet} */
+  sousOnglet: /** @type {SousOnglet} */ ('portrait'),
+  /** `GET /api/moi/titres`, la dernière réponse. @type {MesTitres | null} */
+  titres: null,
+  /** `GET /api/moi/historique`, la dernière réponse. @type {Historique | null} */
+  historique: null,
+  /** La lecture en cours de chaque liste. @type {{ titres: Promise<void> | null, historique: Promise<void> | null }} */
+  listeEnCours: { titres: null, historique: null },
+  /** L'avis d'une liste (hors ligne, une erreur), sous les sous-onglets. @type {string | null} */
+  avisListe: null,
+  /** Les pages de chaque sous-onglet. @type {Record<SousOnglet, Pages>} */
+  pages: { portrait: nouvellesPages(), titres: nouvellesPages(), historique: nouvellesPages() },
+  /** La main à poser, une fois l'écran mesuré : sur le sous-onglet choisi, sur la ligne de l'historique dont on a ouvert
+   *  la fiche (au retour), ou sur le geste de page touché. @type {{ sorte: 'sous_onglet' } | { sorte: 'ligne', texte: IdTexte } | { sorte: 'page', sens: 'precedente' | 'suivante' } | null} */
+  main: null,
 };
 
 /** Le nombre d'oublis : une lecture partie avant une déconnexion ne range rien dans la mémoire du compte suivant. */
@@ -102,6 +158,13 @@ oublierAussi(() => {
   memoire.barreEnvoyee = false;
   memoire.pleineDessinee = null;
   memoire.avis = null;
+  memoire.sousOnglet = 'portrait';
+  memoire.titres = null;
+  memoire.historique = null;
+  memoire.listeEnCours = { titres: null, historique: null };
+  memoire.avisListe = null;
+  memoire.pages = { portrait: nouvellesPages(), titres: nouvellesPages(), historique: nouvellesPages() };
+  memoire.main = null;
 });
 
 /** On quitte l'onglet Moi (ecrans.js, au chargement d'un autre onglet) : la barre pleine dessinée peut partir. Notée
@@ -109,6 +172,11 @@ oublierAussi(() => {
 export function quitterMoi() {
   memoire.pleineDessinee = null;
   if (memoire.barreNotee && memoire.moi?.ligne === 'barre_pleine') memoire.moi = null;
+  // Moi se rouvre sur le portrait, à sa première page ; les listes se relisent à leur prochaine ouverture.
+  memoire.sousOnglet = 'portrait';
+  memoire.pages = { portrait: nouvellesPages(), titres: nouvellesPages(), historique: nouvellesPages() };
+  memoire.avisListe = null;
+  memoire.main = null;
 }
 
 /** `GET /api/moi`. Rend vrai si l'état est à relire (session partie). @param {Gestes} g @returns {Promise<boolean>} */
@@ -130,6 +198,7 @@ async function lire(g) {
   // La barre pleine se montre une fois (règle 18) ; l'écran ouvert la garde, même relu après qu'elle a été notée vue.
   const pleine = memoire.pleineDessinee;
   memoire.moi = pleine !== null && moi.ligne !== 'barre_pleine' ? { ...moi, barre: pleine, ligne: 'barre_pleine' } : moi;
+  memoire.pages.portrait = { ...memoire.pages.portrait, fin: null, gestes: false };
   return false;
 }
 
@@ -159,11 +228,67 @@ function relire(g) {
   return memoire.enCours;
 }
 
+/** `GET /api/moi/titres` ou `GET /api/moi/historique`. Rend vrai si l'état est à relire (session partie).
+ *  @param {Gestes} g @param {'titres' | 'historique'} quoi @returns {Promise<boolean>} */
+async function lireListe(g, quoi) {
+  const pour = generation;
+  const r = quoi === 'titres' ? await g.appeler('GET /api/moi/titres', null) : await g.appeler('GET /api/moi/historique', null);
+  if (pour !== generation) return false;
+  if (!r.joint) { memoire.avisListe = C.reseau.injoignable; return false; }
+  if (!r.reponse.ok) {
+    const code = r.reponse.erreur;
+    if (code === 'non_connecte' || code === 'etape_incorrecte') { memoire[quoi] = null; return true; }
+    // Un serveur plus ancien que l'application (`introuvable`) ou une erreur : l'avis neutre, la liste d'avant gardée.
+    memoire.avisListe = g.messageErreur(code);
+    return false;
+  }
+  memoire.avisListe = null;
+  if ('semaines' in r.reponse.donnees) memoire.titres = r.reponse.donnees;
+  else memoire.historique = r.reponse.donnees;
+  // La liste relue peut avoir changé (une révélation de plus) : sa page se remesure au prochain dessin.
+  memoire.pages[quoi] = { ...memoire.pages[quoi], fin: null, gestes: false };
+  return false;
+}
+
+/** Une seule lecture de chaque liste à la fois ; l'état se relit si la session est partie. @param {Gestes} g
+ *  @param {'titres' | 'historique'} quoi */
+function relireListe(g, quoi) {
+  const enCours = memoire.listeEnCours[quoi];
+  if (enCours !== null) return enCours;
+  const lecture = lireListe(g, quoi).then(async (aRelire) => {
+    memoire.listeEnCours[quoi] = null;
+    if (aRelire) await g.actualiser();
+  }, () => { memoire.listeEnCours[quoi] = null; memoire.avisListe = C.erreurs.neutre; });
+  memoire.listeEnCours[quoi] = lecture;
+  return lecture;
+}
+
+/** Redessine Moi sans perdre la main : si elle était sur le sous-onglet ouvert, elle y revient. @param {Gestes} g */
+function redessiner(g) {
+  const ici = document.activeElement;
+  if (ici instanceof HTMLElement && ici.matches('section[data-ecran="moi"] .subtabs [aria-current="page"]')) memoire.main = { sorte: 'sous_onglet' };
+  g.rendre();
+}
+
+/** Ouvre un sous-onglet, à sa première page ; une liste se relit à chaque ouverture (la précédente reste montrée
+ *  pendant la lecture). @param {Gestes} g @param {SousOnglet} quoi */
+function ouvrirSousOnglet(g, quoi) {
+  if (memoire.sousOnglet === quoi) return;
+  memoire.sousOnglet = quoi;
+  memoire.pages[quoi] = nouvellesPages();
+  memoire.avisListe = null;
+  memoire.main = { sorte: 'sous_onglet' };
+  g.rendre();
+  if (quoi !== 'portrait') void relireListe(g, quoi).then(() => { if (memoire.sousOnglet === quoi) redessiner(g); });
+}
+
 /** Ce que l'onglet va chercher quand il s'ouvre, puis à chaque nouvel état. @param {Vue} vue @param {Gestes} g */
 export async function chargerMoi(vue, g) {
   // Après « Tout effacer », l'écran de fin reste jusqu'à « Fermer » : rien n'est relu (comme ecrans/reglages.js).
   if (sousEcranDeMoi() === 'efface') return;
-  await relire(g);
+  // La liste ouverte se relit avec l'état (après 18h, une révélation de plus) ; l'application redessine ensuite.
+  const quoi = memoire.sousOnglet;
+  await Promise.all([quoi === 'portrait' ? null : relireListe(g, quoi), relire(g)]);
   // Les Réglages, lus d'avance comme avant, pour qu'ils s'ouvrent sans attendre ; dans le repli, ils font l'écran.
   if (memoire.moi !== null || memoire.repli) await chargerMoiEtape2(vue, g);
 }
@@ -200,8 +325,138 @@ function enTete(vue, g) {
     h('span', { classe: 'texte-systeme roue', 'aria-hidden': 'true' }, '⚙'), h('span', null, t(R.titre))));
 }
 
+/** Les trois sous-onglets (4.1, 5.2, 5.3) : celui qu'on voit est écrit en gras, sans geste ; les deux autres se
+ *  touchent. @param {Gestes} g */
+function sousOnglets(g) {
+  /** @type {SousOnglet[]} */
+  const tous = ['portrait', 'titres', 'historique'];
+  return h('div', { classe: 'subtabs' }, tous.map((quoi) => (quoi === memoire.sousOnglet
+    ? h('span', { 'aria-current': 'page', tabindex: -1 }, t(M.sousOnglets[quoi]))
+    : zoneDeToucher(h('button', { type: 'button', classe: 'plain', geste: () => ouvrirSousOnglet(g, quoi) }, t(M.sousOnglets[quoi]))))));
+}
 
-/** 5.11, réduit. @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets @param {Moi} moi */
+/** 44 points de large au moins, comme de haut (`.subtabs .plain`, style.css) : « Titres » n'en fait que 30. Posé ici,
+ *  dans le style de l'élément, comme ecrans/cercles.js, tant que style.css est à l'audit du défilement (D-112) : la règle
+ *  y ira ensuite. @param {HTMLElement} e */
+function zoneDeToucher(e) {
+  e.style.minWidth = '44px';
+  e.style.textAlign = 'center';
+  return e;
+}
+
+/** « Le Pont (Famille) », « Le Mesuré » (R9). @param {TemperamentAffiche} x */
+function nomDuTemperament(x) {
+  const nom = C.temperaments[x.temperament];
+  return x.cercle === null ? t(nom) : remplir(C.temperamentDuCercle, { temperament: t(nom), cercle: x.cercle });
+}
+
+/** Tes tempéraments, en tête du portrait (4.1) : un seul, avec sa ligne ; plusieurs, leur liste. Aucun : rien.
+ *  @param {readonly TemperamentAffiche[]} liste */
+function boiteDesTemperaments(liste) {
+  const [seul] = liste;
+  if (seul === undefined) return null;
+  if (liste.length === 1) {
+    return boite(p([h('b', null, remplir(M.temperaments.un, { temperament: nomDuTemperament(seul) })), ' ',
+      t(M.temperaments.descriptions[seul.temperament])]));
+  }
+  return boite(p(h('b', null, remplir(M.temperaments.plusieurs, { temperaments: liste.map(nomDuTemperament).join(' · ') }))));
+}
+
+/** La page ouverte d'une liste : ses lignes, et les gestes qui la tournent (en bas, au-dessus des onglets ; aucun si
+ *  la liste tient en une page). @template T @param {SousOnglet} quoi @param {readonly T[]} tout @param {Gestes} g
+ *  @returns {{ lignes: T[], debut: number, gestes: HTMLElement | null }} */
+function pageOuverte(quoi, tout, g) {
+  // Une liste relue plus courte (un départ, un effacement ailleurs) : on repart de la première page.
+  const avantLecture = memoire.pages[quoi];
+  if ((avantLecture.debuts[avantLecture.debuts.length - 1] ?? 0) >= tout.length && avantLecture.debuts.length > 1) memoire.pages[quoi] = nouvellesPages();
+  const pages = memoire.pages[quoi];
+  if (pages.fin !== null && pages.fin > tout.length) pages.fin = null;
+  const { debuts, fin } = pages;
+  const debut = debuts[debuts.length - 1] ?? 0;
+  // Pas encore mesurée : autant de lignes que l'écran pourrait en tenir ; et les gestes de page à leur place si la
+  // liste en a besoin, pour que la mesure compte leur hauteur.
+  if (fin === null && tout.length - debut > LIGNES_AU_PLUS) pages.gestes = true;
+  const lignes = tout.slice(debut, fin ?? debut + LIGNES_AU_PLUS);
+  const avant = debuts.length > 1;
+  const apres = fin === null ? pages.gestes : fin < tout.length;
+  if (!avant && !apres) return { lignes, debut, gestes: null };
+  const tourner = (/** @type {'precedente' | 'suivante'} */ sens) => {
+    if (sens === 'suivante') memoire.pages[quoi].debuts.push(debut + lignes.length);
+    else memoire.pages[quoi].debuts.pop();
+    memoire.pages[quoi].fin = null;
+    memoire.main = { sorte: 'page', sens };
+    g.rendre();
+  };
+  const geste = (/** @type {'precedente' | 'suivante'} */ sens, /** @type {boolean} */ actif) => {
+    const e = h('button', {
+      type: 'button', classe: sens === 'suivante' ? 'link droite' : 'link', 'data-page': sens, 'aria-disabled': actif ? null : 'true',
+      geste: actif ? () => tourner(sens) : undefined,
+    }, t(M.pages[sens]));
+    // Éteint comme `.btn1[aria-disabled]` (style.css), qui n'a pas encore son pendant pour `.link` : posé ici tant que
+    // style.css est à l'audit du défilement (D-112).
+    if (!actif) { e.style.opacity = '0.4'; e.style.cursor = 'default'; }
+    return e;
+  };
+  return { lignes, debut, gestes: h('div', { classe: 'hd' }, geste('precedente', avant), geste('suivante', apres)) };
+}
+
+/** Une fois l'écran dans la page (après `replaceChildren`, app.js, dans la même tâche : rien ne s'affiche entre les
+ *  deux), la page ouverte se mesure : elle garde les lignes qui tiennent, et l'écran se redessine avec elles et les
+ *  gestes de page qui servent ; une page déjà mesurée qui déborde encore (une liste relue) perd ses dernières lignes.
+ *  Sinon, la main se pose où elle doit aller. @param {Gestes} g @param {SousOnglet} quoi */
+function apresLeDessin(g, quoi) {
+  const mesurer = () => {
+    const corps = document.querySelector('section.ecran[data-ecran="moi"] .corps');
+    if (!(corps instanceof HTMLElement) || memoire.sousOnglet !== quoi || sousEcranDeMoi() !== 'moi') return;
+    const pages = memoire.pages[quoi];
+    const lignes = [...corps.querySelectorAll('[data-ligne-de-page]')];
+    const deborde = corps.scrollHeight - corps.clientHeight;
+    if (lignes.length > 0 && (pages.fin === null || (deborde > 1 && lignes.length > 1))) {
+      // La liste ne tient pas en une page, mesurée sans les gestes de page : on la remesure avec eux, à leur place.
+      if (pages.fin === null && deborde > 1 && lignes.length > 1 && !pages.gestes && pages.debuts.length === 1) pages.gestes = true;
+      else pages.fin = (pages.debuts[pages.debuts.length - 1] ?? 0) + (deborde > 1 ? lignesQuiTiennent(lignes, deborde) : lignes.length);
+      g.rendre();
+      return;
+    }
+    poserLaMain(corps.closest('section.ecran'));
+  };
+  queueMicrotask(mesurer);
+}
+
+/** Combien des premières lignes garder pour rendre la hauteur qui dépasse : retirer les lignes à partir de la k-ième
+ *  rend tout ce qui va du bas de la ligne d'avant au bas de la dernière (les écarts, et « Encore flous » s'il s'y
+ *  trouve). Une au moins : un texte agrandi qui ne tient pas même ainsi laisse le corps défiler, en secours (D-112,
+ *  point 3). @param {Element[]} lignes @param {number} deborde */
+function lignesQuiTiennent(lignes, deborde) {
+  const bas = (/** @type {number} */ i) => /** @type {Element} */ (lignes[i]).getBoundingClientRect().bottom;
+  const dernier = bas(lignes.length - 1);
+  let garder = lignes.length - 1;
+  while (garder > 1 && dernier - bas(garder - 1) < deborde) garder -= 1;
+  return garder;
+}
+
+/** La main, là où le geste l'attend (VoiceOver lit ce qui la reçoit). @param {Element | null} ecranMoi */
+function poserLaMain(ecranMoi) {
+  const main = memoire.main;
+  memoire.main = null;
+  if (main === null || ecranMoi === null) return;
+  /** @type {Element | null} */
+  let cible = null;
+  if (main.sorte === 'sous_onglet') cible = ecranMoi.querySelector('.subtabs [aria-current="page"]');
+  else if (main.sorte === 'ligne') cible = ecranMoi.querySelector(`[data-texte="${main.texte}"]`);
+  else cible = ecranMoi.querySelector(`[data-page="${main.sens}"]:not([aria-disabled])`) ?? ecranMoi.querySelector('.subtabs [aria-current="page"]');
+  if (cible instanceof HTMLElement) cible.focus();
+}
+
+/** Un écran de Moi : l'en-tête, les sous-onglets, puis le corps du sous-onglet ; en bas, les gestes de page.
+ *  @param {Gestes} g @param {HTMLElement} onglets @param {Vue} vue @param {EnfantSimple[]} corps @param {HTMLElement | null} bas
+ *  @param {SousOnglet} quoi */
+function ecranDeMoi(vue, g, onglets, corps, bas, quoi) {
+  apresLeDessin(g, quoi);
+  return ecran({ nom: 'moi', onglets, corps: [enTete(vue, g), sousOnglets(g), ...corps], bas });
+}
+
+/** Le portrait (4.1, 5.11). @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets @param {Moi} moi */
 function dessinerMoi(vue, g, onglets, moi) {
   const touches = moi.curseurs.filter((c) => c.touche);
   // Sans aucune tension touchée (un cas qui n'arrive pas : l'entrée en touche trois), la variante « touches » montre
@@ -214,23 +469,116 @@ function dessinerMoi(vue, g, onglets, moi) {
   const dAutres = VARIANTE_DE_MOI === 'touches' && touches.length > 0 && touches.length <= TENSIONS_DE_L_ENTREE;
   const ligne = motsDeLaLigne(moi.ligne);
   noterLaBarrePleine(g, moi);
-  return ecran({
-    nom: 'moi', onglets,
-    corps: [
-      enTete(vue, g),
-      p(moi.pseudo),
-      // Un avis (hors ligne, une erreur) se lit sous le pseudo, avant les curseurs, qui finissent sous le bas de l'écran
-      // sur iPhone SE (revue de code, constat 9) ; sans avis, sa ligne réservée reste en bas, et l'écran ne bouge pas.
-      memoire.avis !== null ? avis(memoire.avis) : null,
-      h('section', { classe: 'portrait', 'aria-labelledby': moi.barre !== null ? 'titre-portrait' : null },
-        moi.barre !== null ? h('h2', { classe: 'portrait-titre', id: 'titre-portrait' }, t(M.portrait.titre)) : null,
-        moi.barre !== null ? barre(moi.barre) : null,
-        ligne !== null ? small(t(ligne)) : null,
-        h('div', { classe: 'curseurs' }, montres.map((c) => curseur(c))),
-        dAutres ? small(t(M.dAutres)) : null),
-      memoire.avis === null ? avis(null) : null,
-    ],
+  // Les curseurs, par pages sur un petit écran (D-112) : la première porte tout le haut du portrait, les suivantes la
+  // suite des curseurs seulement.
+  const page = pageOuverte('portrait', montres, g);
+  const premiere = page.debut === 0;
+  const fin = page.debut + page.lignes.length >= montres.length;
+  /** @type {EnfantSimple[]} */
+  const curseurs = [];
+  page.lignes.forEach((c, i) => {
+    // « Encore flous » avant le premier flou, quand un curseur net le précède (4.1) : les nets viennent d'abord (règle 19).
+    const avant = page.debut + i > 0 ? montres[page.debut + i - 1] : undefined;
+    if (!c.net && avant !== undefined && avant.net) curseurs.push(label(t(M.encoreFlous)));
+    const e = curseur(c);
+    e.setAttribute('data-ligne-de-page', '');
+    curseurs.push(e);
   });
+  return ecranDeMoi(vue, g, onglets, [
+    premiere ? p(moi.pseudo) : null,
+    // Un avis (hors ligne, une erreur) se lit sous le pseudo, avant les curseurs, qui finissent sous le bas de l'écran
+    // sur iPhone SE (revue de code, constat 9) ; sans avis, sa ligne réservée reste en bas, et l'écran ne bouge pas.
+    memoire.avis !== null ? avis(memoire.avis) : null,
+    h('section', { classe: 'portrait', 'aria-labelledby': premiere && moi.barre !== null ? 'titre-portrait' : null },
+      premiere ? boiteDesTemperaments(moi.temperaments) : null,
+      premiere && moi.barre !== null ? h('h2', { classe: 'portrait-titre', id: 'titre-portrait' }, t(M.portrait.titre)) : null,
+      premiere && moi.barre !== null ? barre(moi.barre) : null,
+      premiere && ligne !== null ? small(t(ligne)) : null,
+      h('div', { classe: 'curseurs' }, curseurs),
+      fin && dAutres ? small(t(M.dAutres)) : null),
+    memoire.avis === null ? avis(null) : null,
+  ], page.gestes, 'portrait');
+}
+
+/** L'avis d'une liste, sous les sous-onglets, ou sa ligne réservée. */
+const avisDeLaListe = () => avis(memoire.avisListe);
+
+/** 5.2, Mes titres. @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets */
+function dessinerTitres(vue, g, onglets) {
+  const x = memoire.titres;
+  if (x === null) {
+    if (memoire.listeEnCours.titres === null && memoire.avisListe === null) void relireListe(g, 'titres').then(() => redessiner(g));
+    return ecranDeMoi(vue, g, onglets, [avisDeLaListe(), memoire.avisListe === null ? h('div', { 'aria-busy': 'true' }) : null], null, 'titres');
+  }
+  const page = pageOuverte('titres', x.semaines, g);
+  const [seul] = x.temperaments;
+  const temperaments = seul === undefined ? null
+    : p([h('b', null, t(x.temperaments.length === 1 ? M.titres.temperament : M.titres.temperaments)), ' ',
+      x.temperaments.map(nomDuTemperament).join(' · ')]);
+  const semaines = page.lignes.map((w) => {
+    // Une ligne par cercle, dans l'ordre du serveur (les cercles dans l'ordre d'arrivée, puis les distinctions).
+    /** @type {{ cercle: string, noms: string[] }[]} */
+    const parCercle = [];
+    for (const d of w.titres) {
+      const nom = d.distinction === 'sans_faute' || d.distinction === 'pas_de_cote' ? C.badges[d.distinction] : C.titres[d.distinction];
+      const dernier = parCercle[parCercle.length - 1];
+      if (dernier !== undefined && dernier.cercle === d.cercle) dernier.noms.push(t(nom));
+      else parCercle.push({ cercle: d.cercle, noms: [t(nom)] });
+    }
+    /** @type {EnfantSimple[]} */
+    const droite = [];
+    parCercle.forEach((c, i) => {
+      if (i > 0) droite.push(h('br'));
+      droite.push(remplir(M.titres.dansLeCercle, { titres: c.noms.join(', '), cercle: c.cercle }));
+    });
+    return h('div', { classe: 'listrow', 'data-ligne-de-page': '' }, h('span', null, w.semaine), h('span', null, droite));
+  });
+  return ecranDeMoi(vue, g, onglets, [
+    memoire.avisListe !== null ? avisDeLaListe() : null,
+    page.debut === 0 ? temperaments : null,
+    x.semaines.length === 0 ? small(t(M.titres.aucun)) : h('div', null, semaines),
+    memoire.avisListe === null ? avisDeLaListe() : null,
+  ], page.gestes, 'titres');
+}
+
+/** Une ligne de l'historique (5.3) : elle ouvre la fiche du texte (5.4). @param {Gestes} g @param {LigneHistorique} l */
+function ligneDHistorique(g, l) {
+  const reponse = l.revelation === null ? t(nomPosition(l.position))
+    : remplir(M.historique.reponse, { position: t(nomPosition(l.position)), revelation: l.revelation });
+  // La phrase du jour, puis la mention d'un texte corrigé, chacune sur toute la largeur, sous les deux colonnes de la
+  // maquette ; posées avant la colonne de droite dans la page, et montrées après (`order`), pour que celle-ci reste la
+  // dernière de la ligne (la couleur et l'alignement de `.listrow > span:last-child`, style.css).
+  /** @param {string} texte @param {number} rang */
+  const dessous = (texte, rang) => {
+    const e = h('div', { classe: 'small' }, texte);
+    e.style.flexBasis = '100%';
+    e.style.maxWidth = 'none';
+    e.style.order = String(rang);
+    return e;
+  };
+  return h('button', {
+    type: 'button', classe: 'listrow', 'data-ligne-de-page': '', 'data-texte': l.texte,
+    geste: () => { memoire.main = { sorte: 'ligne', texte: l.texte }; ouvrirFiche(g, l.texte); },
+  },
+  h('span', null, remplir(M.historique.texte, { quand: l.quand, titre: l.titre })),
+  l.phraseDuJour === null ? null : dessous(l.phraseDuJour, 1),
+  l.corrige ? dessous(t(M.historique.corrige), 2) : null,
+  h('span', null, reponse));
+}
+
+/** 5.3, l'historique. @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets */
+function dessinerHistorique(vue, g, onglets) {
+  const x = memoire.historique;
+  if (x === null) {
+    if (memoire.listeEnCours.historique === null && memoire.avisListe === null) void relireListe(g, 'historique').then(() => redessiner(g));
+    return ecranDeMoi(vue, g, onglets, [avisDeLaListe(), memoire.avisListe === null ? h('div', { 'aria-busy': 'true' }) : null], null, 'historique');
+  }
+  const page = pageOuverte('historique', x.lignes, g);
+  return ecranDeMoi(vue, g, onglets, [
+    memoire.avisListe !== null ? avisDeLaListe() : null,
+    x.lignes.length === 0 ? small(t(M.historique.aucune)) : h('div', null, page.lignes.map((l) => ligneDHistorique(g, l))),
+    memoire.avisListe === null ? avisDeLaListe() : null,
+  ], page.gestes, 'historique');
 }
 
 /** L'onglet Moi. Reçoit la barre des onglets à poser en bas. @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets */
@@ -246,10 +594,13 @@ export function ongletMoi(vue, g, onglets) {
     if (!memoire.repli) void (memoire.enCours ?? Promise.resolve()).then(() => relire(g)).then(() => g.rendre());
   }
   if (memoire.repli) return ongletMoiEtape2(vue, g, onglets);
+  // Mes titres et l'historique ne dépendent pas de `GET /api/moi` : ils se montrent même si sa lecture a échoué.
+  if (memoire.sousOnglet === 'titres') return dessinerTitres(vue, g, onglets);
+  if (memoire.sousOnglet === 'historique') return dessinerHistorique(vue, g, onglets);
   const moi = memoire.moi;
   if (moi !== null) return dessinerMoi(vue, g, onglets, moi);
-  if (memoire.avis !== null) return ecran({ nom: 'moi', onglets, corps: [enTete(vue, g), avis(memoire.avis)] });
+  if (memoire.avis !== null) return ecranDeMoi(vue, g, onglets, [avis(memoire.avis)], null, 'portrait');
   if (memoire.enCours === null) void relire(g).then(() => g.rendre());
   // L'attente porte déjà le titre : quand Moi arrive, app.js (`rendre`) lui rend la main s'il l'avait (constat 7).
-  return ecran({ nom: 'moi', onglets, corps: [enTete(vue, g), h('div', { 'aria-busy': 'true' })] });
+  return ecranDeMoi(vue, g, onglets, [h('div', { 'aria-busy': 'true' })], null, 'portrait');
 }
