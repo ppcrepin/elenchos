@@ -504,8 +504,8 @@ function ecranAttribution(g, e) {
 }
 
 /** 2.7d : le vote, et l'avis de chaque cercle (un graphique par cercle, jamais additionnés : D-025). Avec plusieurs
- *  cercles, un écran par cercle, le vote en tête de chacun, et le repère « Famille · 1 sur 2 » (maquette UX/DA,
- *  aujourdhui-revu-ux-da-2.md, 1.5 ; D-112). « Suivant » montre l'avis du cercle suivant, puis passe aux auteurs.
+ *  cercles, un écran par cercle, le vote en tête de chacun, et le repère « Famille · cercle 1 sur 2 » (maquette UX/DA,
+ *  aujourdhui-revu-ux-da-2.md, 1.5 ; D-112 ; ses mots : mots-dimanche-soir-ux.md, point 4). « Suivant » montre l'avis du cercle suivant, puis passe aux auteurs.
  *  @param {Gestes} g @param {Extract<EtapeRevelation, { type: 'vote' }>} e @param {number} rang l'avis montré */
 function ecranVote(g, e, rang) {
   const rev = /** @type {Revelation} */ (memoire.revelation);

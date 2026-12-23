@@ -5,7 +5,7 @@
 // - l'écran de la phrase, avec son curseur, et sans curseur quand le portrait est encore flou (règle 18) ;
 // - chaque étape signalée, dans l'ordre que donne le serveur (CONTRAT.md, 2.9) ; aux deux tailles, dans les trois
 //   palettes, chaque écran passe les vérifications communes ;
-// - le vote à deux cercles : un écran par cercle, le vote en tête de chacun, « Famille · 1 sur 2 » (maquette UX/DA,
+// - le vote à deux cercles : un écran par cercle, le vote en tête de chacun, « Famille · cercle 1 sur 2 » (maquette UX/DA,
 //   aujourdhui-revu-ux-da-2.md, 1.5) ;
 // - aucune page ne défile (D-112) : chacun de ces écrans, avec ses textes aux longueurs maximales du format (pseudo de
 //   24 signes, nom de cercle de 40, la plus longue phrase de la semaine, de un à dix titulaires, dont Le Fidèle à dix),
@@ -125,9 +125,9 @@ describe('le dimanche soir : les badges rares et la phrase de la semaine (3.2, 3
     try {
       const attendus: [string, string, string, string[]][] = [
         ['Badge rare · Famille', 'Paul décroche Le Pas de Côté.', 'Une réponse nettement contre son penchant habituel.', []],
-        ['Badge rare · Famille', 'Thomas, Inès et Paul décrochent Le Sans-Faute.', 'Sept jours sans erreur, sans rien passer.', ['Thomas', 'Inès', 'Paul']],
-        ['Badge rare · Amis', 'Hugo et Paul décrochent Le Pas de Côté.', 'Des réponses nettement contre leur penchant habituel.', ['Hugo', 'Paul']],
-        ['Badge rare · Amis', 'Inès décroche Le Sans-Faute.', 'Sept jours sans erreur, sans rien passer.', []],
+        ['Badge rare · Famille', 'Thomas, Inès et Paul décrochent Le Sans-Faute.', 'Une semaine sans erreur, sans rien passer.', ['Thomas', 'Inès', 'Paul']],
+        ['Badge rare · Amis', 'Hugo et Paul décrochent Le Pas de Côté.', 'Des réponses nettement contre leurs penchants habituels.', ['Hugo', 'Paul']],
+        ['Badge rare · Amis', 'Inès décroche Le Sans-Faute.', 'Une semaine sans erreur, sans rien passer.', []],
       ];
       for (const [i, [etiquette, phrase, ligne, nommes]] of attendus.entries()) {
         await attendreEcran(o.page, 'revelation_badge');
@@ -168,17 +168,20 @@ describe('le dimanche soir : les badges rares et la phrase de la semaine (3.2, 3
     }
   });
 
-  test('le vote à deux cercles : un écran par cercle, le vote en tête de chacun, « Famille · 1 sur 2 », un graphique chacun', async () => {
+  test('le vote à deux cercles : un écran par cercle, le vote en tête de chacun, « Famille · cercle 1 sur 2 », insécable, un graphique chacun', async () => {
     const srv = serveur({ texte: TEXTE, etapes: [VOTE, AUTEURS], reprise: null, jour: JOUR });
     const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
-      const ecrans: [string, string][] = [['Famille · 1 sur 2', 'Ton cercle, lui, l’aurait adopté.'], ['Amis · 2 sur 2', 'Ton cercle, lui, était partagé.']];
+      const ecrans: [string, string][] = [['Famille · cercle 1 sur 2', 'Ton cercle, lui, l’aurait adopté.'], ['Amis · cercle 2 sur 2', 'Ton cercle, lui, était partagé.']];
       for (const [i, [etiquette, ligne]] of ecrans.entries()) {
         await attendreEcran(o.page, 'revelation_vote');
         await attendre(async () => (await contenu(o.page)).includes(etiquette));
         const t = await texte(o.page);
         for (const mot of ['Et l’Assemblée ?', 'Texte rejeté.', ligne]) assert.ok(t.includes(mot), `${i} : ${mot} dans « ${t} »`);
         assert.deepEqual(await etiquettes(o.page), [etiquette]);
+        // « cercle 1 sur 2 » ne se coupe jamais : trois espaces insécables (mots-dimanche-soir-ux.md, point 4).
+        const brut = await o.page.locator('.corps > .label').textContent();
+        assert.match(brut ?? '', new RegExp(`· cercle\u00a0${i + 1}\u00a0sur\u00a02$`), JSON.stringify(brut));
         assert.equal(await o.page.locator('.avis').count(), 1);
         assert.deepEqual(await verifierEcran(o.page), []);
         await suivant(o.page);
@@ -226,7 +229,7 @@ const VOTE_LONG: EtapeRevelation = {
 const TEXTE_LONG = { id: 'T31', titre: 'Une consigne obligatoire sur les bouteilles en verre' };
 
 /** Les écrans à mesurer : l'étape, et l'écran attendu. */
-const A_MESURER: { nom: string; ecran: string; etapes: EtapeRevelation[]; avance?: number }[] = [
+const A_MESURER: { nom: string; ecran: string; etapes: EtapeRevelation[]; avance?: number; texte?: { id: string; titre: string } }[] = [
   { nom: 'pas-de-cote-un', ecran: 'revelation_badge', etapes: [badge(CERCLE_LONG, 'pas_de_cote', LONGS.slice(0, 1))] },
   { nom: 'pas-de-cote-deux', ecran: 'revelation_badge', etapes: [badge(CERCLE_LONG, 'pas_de_cote', LONGS.slice(0, 2))] },
   { nom: 'pas-de-cote-trois', ecran: 'revelation_badge', etapes: [badge(CERCLE_LONG, 'pas_de_cote', LONGS.slice(0, 3))] },
@@ -251,7 +254,7 @@ const TAILLES_D112 = [
 
 /** Ouvre l'écran, zones sûres comprises, et rend ce qui passerait sous le pli (en px) et si le geste principal se voit. */
 async function ouvrirEtMesurer(m: (typeof A_MESURER)[number], t: (typeof TAILLES_D112)[number], theme: Theme = 'soir') {
-  const srv = serveur({ texte: TEXTE_LONG, etapes: m.etapes, reprise: null, jour: JOUR });
+  const srv = serveur({ texte: m.texte ?? TEXTE_LONG, etapes: m.etapes, reprise: null, jour: JOUR });
   const options: OptionsPage = { taille: t.taille, theme, ecran: t.ecran, echelle: 1, pont: { jeton: 'j'.repeat(43) }, api: srv.repondre };
   const o = await ouvrirPage(options);
   const cdp = await o.contexte.newCDPSession(o.page);
@@ -270,11 +273,22 @@ async function ouvrirEtMesurer(m: (typeof A_MESURER)[number], t: (typeof TAILLES
     const vh = window.innerHeight;
     const principal = [...document.querySelectorAll('[data-geste-principal]')].map((e) => { const q = e.getBoundingClientRect(); return q.top >= 0 && q.bottom <= vh + 0.5; });
     const titre = document.querySelector('section.ecran h1');
+    const bande = document.querySelector('section.ecran .corps > .band');
+    const repere = document.querySelector('section.ecran .corps > .label');
+    const lignes = (e) => {
+      if (!e) return null;
+      const c = getComputedStyle(e);
+      const bords = ['borderTopWidth', 'paddingTop', 'paddingBottom', 'borderBottomWidth'].reduce((x, k) => x + parseFloat(c[k]), 0);
+      return Math.round((e.getBoundingClientRect().height - bords) / parseFloat(c.lineHeight));
+    };
     const forme = { grands: document.querySelectorAll('.faces .face.L').length, petits: document.querySelectorAll('.faces .face.S').length,
       nommes: [...document.querySelectorAll('.faces .nom')].filter((x) => !x.hidden).length, titre: titre ? titre.className : null };
-    return { deborde: corps.scrollHeight - corps.clientHeight, visible: corps.clientHeight, contenu: corps.scrollHeight, principal, forme };
+    return { deborde: corps.scrollHeight - corps.clientHeight, visible: corps.clientHeight, contenu: corps.scrollHeight, principal, forme,
+      lignes: { bande: lignes(bande), repere: lignes(repere) },
+      marge: Math.round(corps.getBoundingClientRect().bottom - parseFloat(getComputedStyle(corps).paddingBottom)
+        - Math.max(...[...corps.children].map((x) => x.getBoundingClientRect().bottom))) };
   })()`) as { deborde: number; visible: number; contenu: number; principal: boolean[];
-    forme: { grands: number; petits: number; nommes: number; titre: string | null } };
+    forme: { grands: number; petits: number; nommes: number; titre: string | null }; lignes: { bande: number | null; repere: number | null }; marge: number };
   return { o, mesure };
 }
 
@@ -327,6 +341,33 @@ describe('aucune page ne défile (D-112) : les écrans du dimanche aux longueurs
       await o.fermer();
     }
   });
+
+  // Les mots du dimanche relus par UX (mots-dimanche-soir-ux.md, points 3 et 4), en 375 × 667, clair et sombre : Le Pas
+  // de Côté à dix titulaires et sa nouvelle ligne ; le vote, un cercle de 40 signes, « cercle 1 sur 2 », le titre du
+  // texte sur deux lignes.
+  const TITRE_SUR_DEUX_LIGNES = { id: 'T32', titre: 'Une consigne obligatoire sur les bouteilles en verre et les emballages' };
+  const MOTS_UX: (typeof A_MESURER)[number][] = [
+    A_MESURER.find((x) => x.nom === 'pas-de-cote-dix') as (typeof A_MESURER)[number],
+    { nom: 'vote-1-sur-2-titre-long', ecran: 'revelation_vote', etapes: [VOTE_LONG], texte: TITRE_SUR_DEUX_LIGNES },
+  ];
+  for (const theme of ['clair', 'sombre'] as Theme[]) {
+    for (const m of MOTS_UX) {
+      test(`se 375 × 667, ${theme} : ${m.nom}, avec les mots relus par UX`, async () => {
+        const t = TAILLES_D112.find((x) => x.cle === 'se') as (typeof TAILLES_D112)[number];
+        const { o, mesure } = await ouvrirEtMesurer(m, t, theme);
+        try {
+          const ligne = m.ecran === 'revelation_badge' ? 'Des réponses nettement contre leurs penchants habituels.' : 'cercle 1 sur 2';
+          assert.ok((await contenu(o.page)).includes(ligne), ligne);
+          if (m.ecran === 'revelation_vote') assert.equal(mesure.lignes.bande, 2, 'le titre du texte sur deux lignes');
+          assert.ok(mesure.deborde <= 0, `déborde de ${mesure.deborde} px (${mesure.contenu} pour ${mesure.visible})`);
+          assert.deepEqual(mesure.principal, [true], 'le geste principal se voit');
+          assert.deepEqual(o.erreurs, []);
+        } finally {
+          await o.fermer();
+        }
+      });
+    }
+  }
 
   for (const t of TAILLES_D112) {
     for (const m of A_MESURER) {

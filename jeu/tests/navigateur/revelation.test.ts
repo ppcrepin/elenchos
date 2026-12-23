@@ -210,7 +210,7 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
         'le milieu']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
       // Un graphique par cercle, nommé, dans l'ordre d'entrée, un écran chacun, le vote en tête de chacun (D-112 ;
       // l'étiquette s'écrit en capitales par le style).
-      assert.deepEqual(await etiquettes(o.page), ['Famille · 1 sur 2']);
+      assert.deepEqual(await etiquettes(o.page), ['Famille · cercle 1 sur 2']);
       const graphe = o.page.locator('.avis');
       assert.equal(await graphe.count(), 1);
       const lu = async () => (await graphe.getAttribute('aria-label'))?.replace(/\s+/g, ' ');
@@ -222,7 +222,7 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
       assert.deepEqual(await graphe.locator('.avis-rang.milieu .avis-nom').allInnerTexts(), ['Favorable']);
       assert.deepEqual(await verifierEcran(o.page), []);
       await suivant(o.page);
-      await attendre(async () => ((await etiquettes(o.page)).join('')) === 'Amis · 2 sur 2');
+      await attendre(async () => ((await etiquettes(o.page)).join('')) === 'Amis · cercle 2 sur 2');
       tout = await texte(o.page);
       for (const mot of ['Et l’Assemblée ?', 'Texte rejeté.', 'Ton cercle, lui, était partagé.']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
       assert.ok(!tout.includes('l’aurait adopté'), tout);
@@ -238,7 +238,7 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
       assert.ok(t.includes('Les titres de la semaine · Famille') && t.includes('Le Devin : Inès') && t.includes('a le mieux deviné les autres cette semaine'), t);
       await suivant(o.page);
       await attendre(async () => (await texte(o.page)).includes('Le Fidèle : Thomas et Inès'));
-      assert.ok((await texte(o.page)).includes('ont répondu les sept jours'));
+      assert.ok((await texte(o.page)).includes('ont répondu à chaque texte cette semaine'));
       await suivant(o.page);
       await attendreEcran(o.page, 'revelation_surprise');
       t = await contenu(o.page);
