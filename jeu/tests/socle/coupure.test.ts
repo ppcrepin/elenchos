@@ -7,7 +7,8 @@
 //   démarre pas) ; deux serveurs qui tournent ensemble sur la même base se coupent tous les deux en moins de
 //   10 secondes, puis se rouvrent ;
 // - 18h : coupé, aucun message ne part ; rouvert avant 18h30, le message est rattrapé, une fois par appareil ; coupé
-//   pendant l'envoi, la file s'arrête, et la réouverture envoie le reste ; rouvert après 18h30, rien ne part.
+//   pendant la lecture du texte du soir, rien ne part ; coupé pendant l'envoi, la file s'arrête, et la réouverture
+//   envoie le reste ; rouvert après 18h30, rien ne part.
 // Les droits de la base sur la ligne d'état : cloisonnement.test.ts et droits.test.ts.
 
 import assert from 'node:assert/strict';
@@ -35,6 +36,7 @@ const jetonDuLien = (lien: string): string => lien.slice(lien.indexOf('#') + 1);
 /** Deux soirs sans envoi dans le monde inventé (il en a un, le mardi). */
 const JEUDI = '2026-10-22';
 const VENDREDI = '2026-10-23';
+const SAMEDI = '2026-10-24';
 
 // --- L'outil du lien -------------------------------------------------------------------------------------------------
 
@@ -280,7 +282,7 @@ describe('18h et la coupure : rien ne part tant que le jeu est coupé ; rouvert 
   after(async () => { await base?.fin(); });
 
   /** Le planificateur et la coupure, reliés comme dans principal.ts, avec un faux envoyeur vers Apple. */
-  function monter(depart: Date, pendantLEnvoi?: () => Promise<void>) {
+  function monter(depart: Date, pendantLEnvoi?: () => Promise<void>, texteCeSoir?: (jour: string) => Promise<boolean>) {
     const lignes: string[] = [];
     const journal = creerJournal((t) => lignes.push(t));
     const horloge = horlogeReglable(depart);
@@ -301,7 +303,8 @@ describe('18h et la coupure : rien ne part tant que le jeu est coupé ; rouvert 
       fermer() {},
     };
     const minuteur = minuteurEndormi();
-    const planificateur = creerPlanificateur({ pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur, horloge, journal, minuteur });
+    const planificateur = creerPlanificateur({ pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur, horloge, journal, minuteur,
+      ...(texteCeSoir ? { texteCeSoir } : {}) });
     const coupure = creerCoupure({ pool: base.module('comptes'), journal, horloge, planificateur, minuteur: minuteurEndormi() });
     const lu = () => lignes.map((l) => JSON.parse(l) as { evenement?: string; detail?: string; nombre?: number });
     const attendre = async (vrai: () => boolean, quoi: string) => {
@@ -350,7 +353,10 @@ describe('18h et la coupure : rien ne part tant que le jeu est coupé ; rouvert 
     const pendant = m.envoyes.length;
     assert.ok(pendant >= 1 && pendant <= 8, `${pendant} envois pendant la coupure : seulement ceux déjà partis`);
     assert.equal(m.coupure.estCoupe(), true);
-    assert.equal(await envoisDuSoir(JEUDI), pendant);
+    // Les verrous : ceux des envois partis, et ceux d'envois retenus (pris, mais coupés avant le départ) ; huit au plus,
+    // un par ouvrier.
+    const verrous = await envoisDuSoir(JEUDI);
+    assert.ok(verrous >= pendant && verrous <= 8, `${verrous} verrous pour ${pendant} envois`);
     // Rouvert à 18h20 : le reste part, sans renvoyer aux premiers.
     m.horloge.regler(instantParis(JEUDI, 18, 20));
     assert.equal((await m.coupure.traiter({ jeton, action: 'rouvrir' })).statut, 200);
@@ -358,6 +364,33 @@ describe('18h et la coupure : rien ne part tant que le jeu est coupé ; rouvert 
     assert.equal(m.envoyes.length, abonnements);
     assert.equal(new Set(m.envoyes).size, abonnements, 'une fois par appareil');
     assert.equal(await envoisDuSoir(JEUDI), abonnements);
+    m.coupure.arreter();
+    m.planificateur.arreter();
+  });
+
+  test('coupé pendant la lecture du texte du soir : rien ne part, aucun verrou n’est pris ; rouvert à 18h05, le message part, une fois par appareil', async () => {
+    let premiere = true;
+    let m: ReturnType<typeof monter> | null = null;
+    m = monter(instantParis(SAMEDI, 18, 0), undefined, async () => {
+      // Le porteur coupe pendant que le tour de 18h00 lit « un texte s'ouvre-t-il ce soir ? ».
+      if (premiere) {
+        premiere = false;
+        assert.equal((await m?.coupure.traiter({ jeton, action: 'couper' }))?.statut, 200);
+      }
+      return true;
+    });
+    await m.coupure.lire();
+    m.coupure.demarrer();
+    await m.attendre(() => m?.coupure.estCoupe() === true, 'le jeu est coupé');
+    await new Promise((r) => setTimeout(r, 300));
+    assert.equal(m.envoyes.length, 0);
+    assert.equal(await envoisDuSoir(SAMEDI), 0);
+    m.horloge.regler(instantParis(SAMEDI, 18, 5));
+    assert.equal((await m.coupure.traiter({ jeton, action: 'rouvrir' })).statut, 200);
+    await m.attendre(() => (m?.lu() ?? []).some((l) => l.detail === 'soir fini'), 'le message part');
+    assert.equal(m.envoyes.length, abonnements);
+    assert.equal(new Set(m.envoyes).size, abonnements, 'une fois par appareil');
+    assert.equal(await envoisDuSoir(SAMEDI), abonnements);
     m.coupure.arreter();
     m.planificateur.arreter();
   });

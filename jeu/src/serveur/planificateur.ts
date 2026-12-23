@@ -182,8 +182,16 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   let arrete = true;
   // Chaque `demarrer` et chaque `arreter` ouvrent une nouvelle génération (la coupure, coupure.ts, arrête et relance le
   // planificateur sans redémarrer le serveur). Une boucle d'une génération passée s'éteint d'elle-même au lieu de se
-  // relancer à côté de la nouvelle ; une file d'envois partie avant un `arreter` n'envoie plus le message suivant.
+  // relancer à côté de la nouvelle. Chaque tour prend la génération en tête, avant toute lecture (revue de code de la
+  // coupure, constat 1) : un `arreter` qui tombe pendant une lecture du tour (« un texte s'ouvre-t-il ce soir ? », la
+  // liste des abonnements) arrête aussi ce qui suit. Elle est revue avant chaque verrou et juste avant chaque envoi.
   let generation = 0;
+  // Les envois retenus par la coupure : leur verrou est pris (la ligne « envoi » existe, sans réponse), mais la coupure
+  // est tombée avant le départ. Ce serveur seul les tient, en mémoire ; rouvert le même soir, il les envoie d'abord, sous
+  // le même verrou : aucun autre serveur ne les enverra (la ligne existe), et lui une seule fois. Un redémarrage les
+  // perd, comme un arrêt entre le verrou et l'envoi (en tête) : jamais deux fois passe avant tout.
+  let retenus: { ab: LigneAbonnement; id: string; jour: string }[] = [];
+  let retenusWeb: { ab: LigneAbonnementWeb; id: string; jour: string }[] = [];
 
   async function abonnementsSansEnvoi(jour: string): Promise<LigneAbonnement[]> {
     const r = await d.pools.envoi.query<LigneAbonnement>(
@@ -195,14 +203,17 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     return r.rows;
   }
 
-  /** Un envoi : le verrou d'abord ; sans lui, rien. Rend vrai si ce serveur a envoyé. */
-  async function envoyerA(envoyeur: EnvoyeurApns, ab: LigneAbonnement, jour: string): Promise<boolean> {
-    const id = randomUUID();
-    const pris = await d.pools.envoi.query(
-      `INSERT INTO envoi (id, abonnement_id, sorte, jour, envoye_a) VALUES ($1, $2, 'soir', $3, $4)
-       ON CONFLICT (abonnement_id, jour) WHERE sorte = 'soir' DO NOTHING RETURNING id`,
-      [id, ab.id, jour, d.horloge.maintenant()]);
-    if (pris.rowCount !== 1) return false; // déjà envoyé, par ce serveur ou par un autre
+  /** Un envoi : le verrou d'abord ; sans lui, rien. `verrou` : celui d'un envoi retenu par la coupure, déjà pris. Rend
+   *  vrai si ce serveur a envoyé. */
+  async function envoyerA(envoyeur: EnvoyeurApns, ab: LigneAbonnement, jour: string, g: number, verrou?: string): Promise<boolean> {
+    const id = verrou ?? randomUUID();
+    if (verrou === undefined) {
+      const pris = await d.pools.envoi.query(
+        `INSERT INTO envoi (id, abonnement_id, sorte, jour, envoye_a) VALUES ($1, $2, 'soir', $3, $4)
+         ON CONFLICT (abonnement_id, jour) WHERE sorte = 'soir' DO NOTHING RETURNING id`,
+        [id, ab.id, jour, d.horloge.maintenant()]);
+      if (pris.rowCount !== 1) return false; // déjà envoyé, par ce serveur ou par un autre
+    }
     let attente: Attente;
     try {
       attente = await ceQuiAttend(ab.joueur_id, jour);
@@ -210,6 +221,11 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
       // Mieux vaut la forme la plus neutre que pas de message : le verrou est pris, il n'y aura pas d'autre essai.
       d.journal.ecrire({ evenement: 'erreur', detail: 'creneau', erreur: typeErreur(e) });
       attente = await rienNAttendEncore(ab.joueur_id, jour);
+    }
+    // Coupé depuis le verrou : rien ne part ; l'envoi est gardé pour la réouverture, avec son verrou.
+    if (g !== generation) {
+      retenus.push({ ab, id, jour });
+      return false;
     }
     const r = await envoyeur.envoyer(ab.jeton, messageDu18h(texteDuMessage18h(attente), id));
     await enTransaction(d.pools.envoi, { joueur: ab.joueur_id, instant: d.horloge.maintenant() }, async (c) => {
@@ -238,19 +254,26 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
 
   /** Un envoi par le web, comme `envoyerA` : le verrou d'abord. « Message envoyé » se compte quand le service accepte
    *  (201 pour celui de Chrome : tout code 2xx). */
-  async function envoyerAWeb(web: { envoyeur: EnvoyeurWeb; adressePublique: string }, ab: LigneAbonnementWeb, jour: string): Promise<boolean> {
-    const id = randomUUID();
-    const pris = await d.pools.envoi.query(
-      `INSERT INTO envoi_web (id, abonnement_web_id, sorte, jour, envoye_a) VALUES ($1, $2, 'soir', $3, $4)
-       ON CONFLICT (abonnement_web_id, jour) WHERE sorte = 'soir' DO NOTHING RETURNING id`,
-      [id, ab.id, jour, d.horloge.maintenant()]);
-    if (pris.rowCount !== 1) return false;
+  async function envoyerAWeb(web: { envoyeur: EnvoyeurWeb; adressePublique: string }, ab: LigneAbonnementWeb, jour: string,
+    g: number, verrou?: string): Promise<boolean> {
+    const id = verrou ?? randomUUID();
+    if (verrou === undefined) {
+      const pris = await d.pools.envoi.query(
+        `INSERT INTO envoi_web (id, abonnement_web_id, sorte, jour, envoye_a) VALUES ($1, $2, 'soir', $3, $4)
+         ON CONFLICT (abonnement_web_id, jour) WHERE sorte = 'soir' DO NOTHING RETURNING id`,
+        [id, ab.id, jour, d.horloge.maintenant()]);
+      if (pris.rowCount !== 1) return false;
+    }
     let attente: Attente;
     try {
       attente = await ceQuiAttend(ab.joueur_id, jour);
     } catch (e) {
       d.journal.ecrire({ evenement: 'erreur', detail: 'creneau web', erreur: typeErreur(e) });
       attente = await rienNAttendEncore(ab.joueur_id, jour);
+    }
+    if (g !== generation) {
+      retenusWeb.push({ ab, id, jour });
+      return false;
     }
     const r = await web.envoyeur.envoyer({ jetonWeb: ab.jeton_web, p256dh: ab.p256dh, auth: ab.auth },
       messageWeb(texteDuMessage18h(attente), id, web.adressePublique));
@@ -267,15 +290,22 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     return true;
   }
 
-  async function envoyerLeSoirParLeWeb(web: { envoyeur: EnvoyeurWeb; adressePublique: string }, jour: string): Promise<void> {
-    const g = generation;
-    const file = await abonnementsWebSansEnvoi(jour);
+  async function envoyerLeSoirParLeWeb(web: { envoyeur: EnvoyeurWeb; adressePublique: string }, jour: string, g: number): Promise<void> {
+    const nouveaux = await abonnementsWebSansEnvoi(jour);
+    // Les envois retenus par une coupure de ce soir passent d'abord, sous leur verrou ; ceux d'un autre soir sont perdus.
+    const repris = retenusWeb.filter((x) => x.jour === jour);
+    retenusWeb = [];
+    const file: { ab: LigneAbonnementWeb; verrou?: string }[] = [...repris.map((x) => ({ ab: x.ab, verrou: x.id })), ...nouveaux.map((ab) => ({ ab }))];
     if (file.length === 0) return;
     let envoyes = 0;
     const ouvriers = Array.from({ length: Math.min(ENVOIS_WEB_EN_PARALLELE, file.length) }, async () => {
-      for (let ab = file.shift(); ab !== undefined && g === generation; ab = file.shift()) {
+      for (let x = file.shift(); x !== undefined; x = file.shift()) {
+        if (g !== generation) {
+          if (x.verrou !== undefined) retenusWeb.push({ ab: x.ab, id: x.verrou, jour });
+          continue;
+        }
         try {
-          if (await envoyerAWeb(web, ab, jour)) envoyes += 1;
+          if (await envoyerAWeb(web, x.ab, jour, g, x.verrou)) envoyes += 1;
         } catch (e) {
           d.journal.ecrire({ evenement: 'erreur', detail: 'envoi interrompu', erreur: typeErreur(e) });
         }
@@ -285,28 +315,35 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     d.journal.ecrire({ evenement: 'planificateur', detail: 'soir web fini', nombre: envoyes });
   }
 
-  /** Lance la file web du soir si elle ne tourne pas déjà, sans l'attendre. Ne lève jamais. */
-  function lancerLeWeb(soir: string): void {
+  /** Lance la file web du soir si elle ne tourne pas déjà, sans l'attendre. Ne lève jamais. `g` : la génération du
+   *  tour qui la lance. */
+  function lancerLeWeb(soir: string, g: number): void {
     const web = d.web;
     if (!web || envoiWeb !== null) return;
     envoiWeb = (async () => {
       try {
-        if (!(await aucunTexteCeSoir(soir))) await envoyerLeSoirParLeWeb(web, soir);
+        if (!(await aucunTexteCeSoir(soir)) && g === generation) await envoyerLeSoirParLeWeb(web, soir, g);
       } catch (e) {
         d.journal.ecrire({ evenement: 'erreur', detail: 'envoi interrompu', erreur: typeErreur(e) });
       }
     })().finally(() => { envoiWeb = null; });
   }
 
-  async function envoyerLeSoir(envoyeur: EnvoyeurApns, jour: string): Promise<void> {
-    const g = generation;
-    const file = await abonnementsSansEnvoi(jour);
+  async function envoyerLeSoir(envoyeur: EnvoyeurApns, jour: string, g: number): Promise<void> {
+    const nouveaux = await abonnementsSansEnvoi(jour);
+    const repris = retenus.filter((x) => x.jour === jour);
+    retenus = [];
+    const file: { ab: LigneAbonnement; verrou?: string }[] = [...repris.map((x) => ({ ab: x.ab, verrou: x.id })), ...nouveaux.map((ab) => ({ ab }))];
     if (file.length === 0) return;
     let envoyes = 0;
     const ouvriers = Array.from({ length: Math.min(ENVOIS_EN_PARALLELE, file.length) }, async () => {
-      for (let ab = file.shift(); ab !== undefined && g === generation; ab = file.shift()) {
+      for (let x = file.shift(); x !== undefined; x = file.shift()) {
+        if (g !== generation) {
+          if (x.verrou !== undefined) retenus.push({ ab: x.ab, id: x.verrou, jour });
+          continue;
+        }
         try {
-          if (await envoyerA(envoyeur, ab, jour)) envoyes += 1;
+          if (await envoyerA(envoyeur, x.ab, jour, g, x.verrou)) envoyes += 1;
         } catch (e) {
           d.journal.ecrire({ evenement: 'erreur', detail: 'envoi interrompu', erreur: typeErreur(e) });
         }
@@ -336,20 +373,25 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   }
 
   async function tic(): Promise<void> {
+    // La génération de ce tour, avant tout `await` : coupé pendant une de ses lectures, le tour ne fait plus rien de neuf.
+    const g = generation;
     const maintenant = d.horloge.maintenant();
     const soir = creneauDuSoir(maintenant);
     // La file web d'abord, sans l'attendre : elle ne retarde jamais celle d'Apple (en tête).
-    if (soir !== null) lancerLeWeb(soir);
+    if (soir !== null) lancerLeWeb(soir, g);
     if (soir !== null && d.envoyeur && !envoiEnCours) {
       envoiEnCours = true;
       try {
-        if (!(await aucunTexteCeSoir(soir))) await envoyerLeSoir(d.envoyeur, soir);
+        if (!(await aucunTexteCeSoir(soir)) && g === generation) await envoyerLeSoir(d.envoyeur, soir, g);
       } catch (e) {
         d.journal.ecrire({ evenement: 'erreur', detail: 'envoi interrompu', erreur: typeErreur(e) });
       } finally {
         envoiEnCours = false;
       }
     }
+    // Coupé pendant le message du soir : ni ménage, ni compte des jours, ni démonstration ne commencent. Ce qui a déjà
+    // commencé va au bout (CONTRAT.md, partie 13).
+    if (g !== generation) return;
     const jourMenage = creneauDuMenage(maintenant);
     if (jourMenage !== null && menageFait !== jourMenage && !menageEnCours
       && maintenant.getTime() - menageEchoueLe >= MENAGE_REESSAI_MS) {
@@ -362,8 +404,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
             d.journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
           }
         }
-        await menageDuJour(d.pools.menage, maintenant, jourMenage, d.journal);
-        menageFait = jourMenage;
+        if (g === generation) {
+          await menageDuJour(d.pools.menage, maintenant, jourMenage, d.journal);
+          menageFait = jourMenage;
+        }
       } catch (e) {
         menageEchoueLe = maintenant.getTime();
         d.journal.ecrire({ evenement: 'menage', erreur: typeErreur(e) });
@@ -371,6 +415,7 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
         menageEnCours = false;
       }
     }
+    if (g !== generation) return;
     if (d.joursAServir && jourMenage !== null && joursLus !== jourMenage && maintenant.getTime() - joursEchouesLe >= MENAGE_REESSAI_MS) {
       joursLus = jourMenage;
       try {
@@ -382,6 +427,7 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
         d.journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
       }
     }
+    if (g !== generation) return;
     if (d.demonstration && jourMenage !== null && demonstrationFaite !== jourMenage && !demonstrationEnCours
       && maintenant.getTime() - demonstrationEchoueeLe >= MENAGE_REESSAI_MS) {
       demonstrationEnCours = true;

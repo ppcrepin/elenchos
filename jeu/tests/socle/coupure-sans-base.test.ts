@@ -14,7 +14,9 @@
 // - règle 0 : jeu ouvert, le serveur répond octet pour octet comme le serveur sans coupure ;
 // - la relecture : toutes les 10 secondes ; la base en panne, le dernier état tient ; avant la première lecture, coupé ;
 //   une relecture partie avant un changement ne le défait pas ;
-// - le planificateur arrêté puis relancé pendant un tour ne fait jamais deux boucles.
+// - le planificateur arrêté puis relancé pendant un tour ne fait jamais deux boucles ;
+// - 18h : coupé pendant la lecture du texte du soir, rien ne part ; coupé entre un verrou et son envoi, rien ne part, et
+//   l'envoi retenu part à la réouverture, sous son verrou, une fois (revue de code de la coupure, constat 1).
 
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
@@ -24,6 +26,7 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type pg from 'pg';
+import type { EnvoyeurApns } from '../../src/serveur/apns.ts';
 import { lireConfig } from '../../src/serveur/config.ts';
 import {
   CHEMIN_COUPURE, creerCoupure, empreinteDuLienDeCoupure, heureDeLaCoupure, lienDeCoupureValable, MOTS_COUPURE,
@@ -32,6 +35,7 @@ import {
 import { b64url, jetonAuHasard } from '../../src/serveur/crypto.ts';
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal, ROUTES } from '../../src/serveur/journal.ts';
+import type { EnvoyeurWeb } from '../../src/serveur/message-web.ts';
 import { creerPages, CSP_INVITATION } from '../../src/serveur/pages.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
 import { creerPlanificateur, type Minuteur } from '../../src/serveur/planificateur.ts';
@@ -609,4 +613,116 @@ test('le planificateur arrêté puis relancé pendant un tour (la coupure, puis 
   assert.equal(minuteur.attentes.size, 0);
   await attendre();
   assert.equal(minuteur.attentes.size, 0, 'arrêté : plus rien');
+});
+
+// --- 18h : la coupure qui tombe pendant le tour (revue de code de la coupure, constat 1) ------------------------------
+
+/** Une fausse base pour le planificateur : `n` appareils et `n` navigateurs abonnés, et les verrous du soir (la ligne
+ *  « envoi » ou « envoi_web » de chacun : son numéro d'envoi). */
+function fausseBaseDuSoir(n: number) {
+  const joueur = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+  const verrous = { apple: new Map<string, string>(), web: new Map<string, string>() };
+  const insertions = { apple: 0, web: 0 };
+  const rendre = (rows: unknown[]) => ({ rows, rowCount: rows.length }) as unknown as pg.QueryResult;
+  const client = { query: async () => rendre([]), release() {} };
+  const pool = {
+    query: async (texte: string, v: unknown[] = []) => {
+      if (texte.includes('FROM abonnement a')) {
+        return rendre(Array.from({ length: n }, (_, i) => ({ id: `a${i}`, jeton: `j${i}`, joueur_id: joueur(i) })).filter((a) => !verrous.apple.has(a.id)));
+      }
+      if (texte.includes('FROM abonnement_web a')) {
+        return rendre(Array.from({ length: n }, (_, i) => ({ id: `w${i}`, jeton_web: `https://push.exemple.invalid/${i}`, p256dh: 'p', auth: 'a', joueur_id: joueur(i) }))
+          .filter((a) => !verrous.web.has(a.id)));
+      }
+      const sorte = texte.startsWith('INSERT INTO envoi_web ') ? 'web' : texte.startsWith('INSERT INTO envoi ') ? 'apple' : null;
+      if (sorte === null) throw new Error(`requête inattendue : ${texte.slice(0, 40)}`);
+      insertions[sorte] += 1;
+      if (verrous[sorte].has(v[1] as string)) return rendre([]);
+      verrous[sorte].set(v[1] as string, v[0] as string);
+      return rendre([{ id: v[0] }]);
+    },
+    connect: async () => client,
+  } as unknown as pg.Pool;
+  return { pool, verrous, insertions };
+}
+
+/** Le planificateur au soir du 23 décembre, 18h00, avec la fausse base et deux faux envoyeurs (Apple et le web), qui
+ *  notent chaque message parti : l'appareil, et le numéro d'envoi qu'il porte. */
+function soirDuPlanificateur(o: { texteCeSoir?: (jour: string) => Promise<boolean>; ceQuiAttend?: () => Promise<{ avaitDesCartes: boolean; avaitReponduAuTexteRevele: boolean; titresCeSoir: boolean }> }) {
+  const base = fausseBaseDuSoir(20);
+  const lignes: string[] = [];
+  const partis = { apple: [] as { appareil: string; envoi: string }[], web: [] as { appareil: string; envoi: string }[] };
+  const pause = () => new Promise((r) => setTimeout(r, 1));
+  const apple: EnvoyeurApns = {
+    async envoyer(appareil, m) { partis.apple.push({ appareil, envoi: m.envoi }); await pause(); return { statut: 200, raison: null, retirer: false }; },
+    fermer() {},
+  };
+  const web: EnvoyeurWeb = {
+    async envoyer(a, m) { partis.web.push({ appareil: a.jetonWeb, envoi: m.notification.data.envoi }); await pause(); return { statut: 201, raison: null, retirer: false }; },
+  };
+  const p = creerPlanificateur({
+    pools: { envoi: base.pool, menage: base.pool }, envoyeur: apple, web: { envoyeur: web, adressePublique: ADRESSE },
+    horloge: horlogeReglable(instantParis('2026-12-23', 18, 0)), journal: creerJournal((t) => lignes.push(t)), minuteur: minuteurAMain(),
+    ...(o.texteCeSoir ? { texteCeSoir: o.texteCeSoir } : {}), ...(o.ceQuiAttend ? { ceQuiAttend: o.ceQuiAttend } : {}),
+  });
+  const fins = (detail: string) => lignes.filter((l) => JSON.parse(l).detail === detail).length;
+  const attendre = async (vrai: () => boolean, quoi: string) => {
+    const debut = Date.now();
+    while (!vrai() && Date.now() - debut < 5_000) await new Promise((r) => setTimeout(r, 5));
+    assert.ok(vrai(), `${quoi} : ${lignes.join('')}`);
+  };
+  return { p, base, partis, fins, attendre };
+}
+
+test('18h : coupé pendant la lecture du texte du soir, rien ne part, ni vers Apple ni par le web, et rien ne s’écrit ; rouvert, le message part, une fois par appareil', async () => {
+  let lectures = 0;
+  let lacher = () => {};
+  const retenue = new Promise<void>((r) => { lacher = r; });
+  const s = soirDuPlanificateur({ texteCeSoir: async () => { lectures += 1; await retenue; return true; } });
+  s.p.demarrer(); // jeu ouvert : le tour de 18h00 part, et lit « un texte s'ouvre-t-il ce soir ? » (Apple et le web)
+  await s.attendre(() => lectures === 2, 'les deux lectures sont en cours');
+  s.p.arreter(); // le porteur coupe pendant ces lectures
+  lacher();
+  await new Promise((r) => setTimeout(r, 100));
+  await s.p.attendreLeWeb();
+  assert.equal(s.partis.apple.length, 0, 'aucun message vers Apple après la coupure');
+  assert.equal(s.partis.web.length, 0, 'aucun message par le web après la coupure');
+  assert.deepEqual([s.base.insertions.apple, s.base.insertions.web], [0, 0], 'aucun verrou pris pendant la coupure');
+  // Rouvert à 18h00 : le message part, une fois par appareil.
+  s.p.demarrer();
+  await s.attendre(() => s.fins('soir fini') === 1 && s.fins('soir web fini') === 1, 'le message part');
+  for (const sorte of ['apple', 'web'] as const) {
+    assert.equal(s.partis[sorte].length, 20, sorte);
+    assert.equal(new Set(s.partis[sorte].map((x) => x.appareil)).size, 20, `${sorte} : une fois par appareil`);
+  }
+  s.p.arreter();
+});
+
+test('18h : coupé entre le verrou et l’envoi, rien ne part ; rouvert le même soir, les envois retenus partent d’abord, sous leur verrou, une fois', async () => {
+  let attentes = 0;
+  let lacher = () => {};
+  const retenue = new Promise<void>((r) => { lacher = r; });
+  const rien = { avaitDesCartes: false, avaitReponduAuTexteRevele: false, titresCeSoir: false };
+  const s = soirDuPlanificateur({ ceQuiAttend: async () => { attentes += 1; await retenue; return rien; } });
+  s.p.demarrer();
+  // Huit ouvriers par file : huit verrous pris de chaque côté, chacun en train de lire ce qui attend son joueur.
+  await s.attendre(() => attentes === 16, 'seize envois entre leur verrou et leur départ');
+  s.p.arreter();
+  lacher();
+  await s.attendre(() => s.fins('soir fini') === 1 && s.fins('soir web fini') === 1, 'les deux files s’arrêtent');
+  assert.deepEqual([s.partis.apple.length, s.partis.web.length], [0, 0], 'aucun message après la coupure');
+  assert.deepEqual([s.base.verrous.apple.size, s.base.verrous.web.size], [8, 8], 'huit verrous de chaque côté, sans réponse');
+  const pris = { apple: new Map(s.base.verrous.apple), web: new Map(s.base.verrous.web) };
+  // Rouvert : chaque appareil reçoit le message une fois ; les huit retenus partent sous le numéro de leur verrou.
+  s.p.demarrer();
+  await s.attendre(() => s.fins('soir fini') === 2 && s.fins('soir web fini') === 2, 'le message part');
+  for (const sorte of ['apple', 'web'] as const) {
+    assert.equal(s.partis[sorte].length, 20, sorte);
+    assert.equal(new Set(s.partis[sorte].map((x) => x.appareil)).size, 20, `${sorte} : une fois par appareil`);
+    assert.equal(s.base.insertions[sorte], 20, `${sorte} : un seul verrou par appareil, jamais repris`);
+    const envoiDe = new Map(s.partis[sorte].map((x) => [x.envoi, true]));
+    for (const id of pris[sorte].values()) assert.ok(envoiDe.has(id), `${sorte} : l’envoi retenu part sous son verrou`);
+    assert.deepEqual(s.partis[sorte].slice(0, 8).map((x) => x.envoi).sort(), [...pris[sorte].values()].sort(), `${sorte} : les retenus d’abord`);
+  }
+  s.p.arreter();
 });
