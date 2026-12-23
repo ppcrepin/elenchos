@@ -21,10 +21,11 @@ export const REPONDRE = Object.freeze({
   /** La phrase au-dessus du texte (1.12, 5.12 ; `EtapeRepondre.rienADeviner` ; produit.md §5). Sur 5.12
    *  (`aujourd_hui`), elle revient le 23 décembre 2026 : la frise du jour n'a plus de mots pour dire « rien
    *  aujourd'hui » (docs/etape-6/rapports/premier-jour-ux.md, partie 2 ; la proposition de mots-etape2.md, partie 14,
-   *  est défaite). Sans cadre depuis le 24 décembre (aujourdhui-revu-ux-da.md, partie 1.1). */
+   *  est défaite). Sans cadre depuis le 24 décembre (aujourdhui-revu-ux-da.md, partie 1.1). Un cercle de moins de trois
+   *  membres (`pour_l_instant_moins_de_trois`) dit « Il faut trois joueurs pour deviner. » (`CERCLES.cercle.incomplet`)
+   *  depuis le 24 décembre : la phrase « … dès que vous serez trois… » est partie (mots-jeu-entier.md, partie 7). */
   rien: Object.freeze({
     pour_l_instant: 'Rien à deviner pour l’instant. Réponds : à 18h, ton cercle pourra te deviner.',
-    pour_l_instant_moins_de_trois: 'Rien à deviner pour l’instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner.',
     aujourd_hui: 'Rien à deviner aujourd’hui.',
   }),
 

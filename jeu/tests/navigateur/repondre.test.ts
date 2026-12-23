@@ -247,7 +247,7 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
 });
 
 describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans texte', () => {
-  test('1.12 : « Tu as rejoint Famille. », noté vu ; « dès que vous serez trois » ; le repère dit « rien pour l’instant »', async () => {
+  test('1.12 : « Tu as rejoint Famille. », noté vu ; « Il faut trois joueurs pour deviner. » ; le repère dit « rien pour l’instant »', async () => {
     const a = aRepondre({ rienADeviner: 'pour_l_instant_moins_de_trois' }, {
       jour: 'mardi', repere: { deviner: 'rien', repondre: 'en_cours', cercles: [] }, bandeau: 'cercle_incomplet', arrivee: { cercle: FAMILLE },
     });
@@ -257,7 +257,7 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
       await attendreEcran(o.page, 'repondre');
       assert.deepEqual(await verifierEcran(o.page), []);
       const tout = await texte(o.page);
-      for (const mot of ['Aujourd’hui · mardi', 'Tu as rejoint Famille.', 'Rien à deviner pour l’instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner.']) {
+      for (const mot of ['Aujourd’hui · mardi', 'Tu as rejoint Famille.', 'Il faut trois joueurs pour deviner.']) {
         assert.ok(dedans(tout, mot), `${mot} dans « ${tout} »`);
       }
       // La frise : rien à deviner (rond en tirets, jamais barré), Répondre en cours ; rien à deviner : ce soir, l'écran
@@ -266,8 +266,10 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
         stations: ['station rien', 'station en_cours', 'station soir'], ronds: ['–', '2', '18h'],
         lu: 'Ta journée. Rien à deviner. Répondre : en cours. Nouveau texte à 18h.',
       });
-      // La bannière du cercle incomplet n'est pas répétée sur Répondre : celle de 1.12 la dit déjà.
-      assert.ok(!tout.includes('Il faut trois joueurs pour deviner.'));
+      // La phrase de la maquette 1.12 est partie le 24 décembre 2026 (mots-jeu-entier.md, partie 7) : « Il faut trois
+      // joueurs pour deviner. » la remplace, une fois.
+      assert.ok(!dedans(tout, 'dès que vous serez trois'), tout);
+      assert.equal(tout.split('Il faut trois joueurs').length - 1, 1, tout);
       await attendre(async () => srv.corpsDe('POST /api/vu').length === 1);
       assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'arrivee', cercle: FAMILLE.id }]);
     } finally {
@@ -322,13 +324,14 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
     });
   }
 
-  test('1.12, seul dans son cercle (moins de trois) : un seul bandeau, la phrase de 1.12, qui dit déjà « dès que vous serez trois »', async () => {
+  test('1.12, un cercle de moins de trois membres : un seul bandeau, « Il faut trois joueurs pour deviner. », à la place de la phrase de 1.12', async () => {
     const srv = serveur({ avant: aRepondre({ rienADeviner: 'pour_l_instant_moins_de_trois' },
       { repere: { deviner: 'rien', repondre: 'en_cours', cercles: [] }, bandeau: 'cercle_incomplet' }) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'repondre');
-      assert.deepEqual(await lesBandeaux(o.page), ['Rien à deviner pour l’instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner.']);
+      assert.deepEqual(await lesBandeaux(o.page), ['Il faut trois joueurs pour deviner.']);
+      assert.ok(!dedans(await texte(o.page), 'Rien à deviner'), 'pas la phrase de 1.12');
     } finally {
       await o.fermer();
     }

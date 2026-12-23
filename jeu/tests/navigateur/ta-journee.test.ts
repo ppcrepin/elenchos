@@ -333,8 +333,8 @@ describe('le créateur, après Inviter (onboarding.md, étape 6)', () => {
         assert.equal(await o.page.locator('.band', { hasText: 'Ton cercle Les Martin est créé.' }).count(), 1);
         assert.deepEqual(await verifierEcran(o.page), []);
         const tout = await texte(o.page);
-        // En haut, sous la frise, puis la bannière de 1.12 et le texte du jour.
-        assert.ok(tout.indexOf('Ton cercle Les Martin est créé.') < tout.indexOf('Rien à deviner pour l’instant'), tout);
+        // En haut, sous la frise, puis le bandeau du cercle de moins de trois membres (1.12) et le texte du jour.
+        assert.ok(tout.indexOf('Ton cercle Les Martin est créé.') < tout.indexOf('Il faut trois joueurs pour deviner.'), tout);
         // L'avis, puis le retour au texte, redessinent l'écran (trois écrans depuis le 24 décembre 2026, D-114) : le
         // bandeau reste.
         await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
