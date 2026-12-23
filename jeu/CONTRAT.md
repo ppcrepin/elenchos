@@ -968,7 +968,7 @@ Sur la porte web :
 - **Un abonnement par session**, donc par appareil connecté. Renvoyé à chaque ouverture, il ne change rien ; un nouveau remplace l'ancien sur la même ligne.
 - **Les erreurs** : `non_connecte` (401) sans session ; `indisponible` (503) hors de la porte web, ou sans les deux clés VAPID ; `abonnement_invalide` (422) pour une adresse ou des clés qui ne passent pas ; `requete_invalide` (400) pour un champ manquant, en trop ou d'un autre type.
 - **Il est retiré** à la déconnexion (il part avec la session), par « Tout effacer » (il part avec le joueur), et quand le service répond 404 ou 410. Ses envois partent avec lui.
-- **La page retire alors celui du navigateur** (`desabonner`, 5 secondes au plus ; Front-end) : au geste, « Me déconnecter » ou « Tout effacer » ; et quand l'état relu ne connaît plus la session sans geste d'ici (échue, effacée depuis un autre appareil), avant de garder cet état (revue de code de l'intégration du 24 décembre 2026, constat 3). Dans l'application, rien de cela n'existe.
+- **Celui du navigateur, la page le retire elle-même** (`desabonner`, 5 secondes au plus ; Front-end) : à « Me déconnecter » et à « Tout effacer » ; et quand l'état relu ne connaît plus la session, sans geste d'ici (échue, effacée depuis un autre appareil), avant de garder cet état (revue de code de l'intégration du 24 décembre 2026, constat 3). Après un 404 ou un 410, non : la page ne le sait pas. Dans l'application, rien de cela n'existe.
 - La route d'Apple (`POST /api/abonnement`) ne change pas.
 
 ### C8. L'envoi
