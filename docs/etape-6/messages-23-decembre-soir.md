@@ -4,6 +4,8 @@
 
 ## Message A : vos remarques sur la première partie (information, sans question)
 
+*Envoyé le 23 décembre vers 17h30, dans une version resserrée par l'orchestrateur, avec huit captures, juste après l'annonce de la mise en ligne « ce soir après 18h30 » au lieu de « jeudi ». Phrase des curseurs telle qu'elle est partie : « Dessous, vos curseurs. Leur nouveau dessin viendra avec la version suivante. » Le texte ci-dessous est la version relue.*
+
 Changements de l'orchestrateur par rapport à la version d'UX : la question des curseurs devient une décision par délégation (D-102 point 1), la position d'UX est retenue, le désaccord est nommé et attribué ; corrections 5 et 6 de Cohérence (`rapports/messages-23-soir-coherence.md`) appliquées. **Condition d'envoi (correction 3)** : le commit qui passe `VARIANTE_DE_MOI` à `'touches'` est relu avant l'envoi, et son numéro inscrit dans D-104.
 
 **Vos remarques sur votre première partie : ce qui change avec la mise à jour prévue jeudi**

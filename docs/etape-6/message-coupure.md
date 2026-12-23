@@ -1,6 +1,6 @@
 # Message au porteur : la coupure en deux touches, sa question, et son entrée au journal
 
-*23 décembre 2026 au soir. Proposé par l'orchestrateur, d'après la conception (`rapports/coupure-en-un-geste.md`), la construction (`rapports/coupure-construite.md`), la revue de code (`rapports/coupure-revue-code.md`) et Cohérence sur les documents (`rapports/coupure-documents-coherence.md`). Travaux en cours, non relus : à relire par Cohérence puis par le Vérificateur avec les documents corrigés (`sortie/si-les-donnees-fuient.md`, `sortie/lien-coupure.md`). Le message part seul ; la question suit quand le porteur a dit qu'il a lu.*
+*23 décembre 2026 au soir. Proposé par l'orchestrateur, d'après la conception (`rapports/coupure-en-un-geste.md`), la construction (`rapports/coupure-construite.md`), la revue de code (`rapports/coupure-revue-code.md`) et Cohérence sur les documents (`rapports/coupure-documents-coherence.md`). Travaux en cours, non relus : à relire par Cohérence puis par le Vérificateur. Numérotation : proposée sous D-106, l'entrée prend D-107 (D-106 est le dessin des curseurs) avec les documents corrigés (`sortie/si-les-donnees-fuient.md`, `sortie/lien-coupure.md`). Le message part seul ; la question suit quand le porteur a dit qu'il a lu.*
 
 ## Le message
 
@@ -29,7 +29,7 @@ Vous ne vouliez pas d'essai à la main, mais quelque chose d'automatique. C'est 
 - L'invitation de votre père ne l'attend pas.
 - Si vous ne voulez pas de lien, rien ne change. En cas de fuite, on met le jeu à l'arrêt chez Scalingo, ensemble, au téléphone.
 
-*Renvois : D-063, D-078, D-098, D-101, D-102, D-106 ; `docs/etape-6/sortie/si-les-donnees-fuient.md`, `docs/etape-6/sortie/lien-coupure.md`.*
+*Renvois : D-063, D-078, D-098, D-101, D-102, D-107 ; `docs/etape-6/sortie/si-les-donnees-fuient.md`, `docs/etape-6/sortie/lien-coupure.md`.*
 
 ## La question, quand le porteur a dit qu'il a lu
 
@@ -41,7 +41,7 @@ Vous ne vouliez pas d'essai à la main, mais quelque chose d'automatique. C'est 
 
 ## L'entrée proposée au journal
 
-### D-106 — La coupure en deux touches : construite, premier geste en cas de fuite ; son coût reste posé au porteur · Décidé par délégation (D-102), 23 décembre 2026, renversable
+### D-107 — La coupure en deux touches : construite, premier geste en cas de fuite ; son coût reste posé au porteur · Décidé par délégation (D-102), 23 décembre 2026, renversable
 
 Sources : conception (`docs/etape-6/rapports/coupure-en-un-geste.md`, piste (a)), construction (`rapports/coupure-construite.md`), revue de code (`rapports/coupure-revue-code.md`, OK avec corrections), corrections (`rapports/coupure-corrections.md`), Cohérence (`rapports/coupure-documents-coherence.md`). Dit au porteur par le message de `docs/etape-6/message-coupure.md`, suivi de sa question.
 
