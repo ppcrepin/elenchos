@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Page } from 'playwright-core';
 import type { Aujourdhui, BilanEntree, CarteAccord, EcranCompte, Etat, Reglages, Visage } from '../../src/contrat.ts';
-import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte } from './harnais.ts';
+import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte } from './harnais.ts';
 
 after(fermerLesNavigateurs);
 
@@ -68,10 +68,12 @@ type Entree = 'reglages' | 'carte' | 'fin_du_test' | 'provisoire_carte' | 'provi
  * Comme le vrai (routes/reglages.ts), `POST /api/tout-effacer` sans session valable répond `non_connecte` (401) avant
  * tout effacement ; toute route qui demande une session aussi. `panne` : le témoin d'un autre refus, sur
  * `POST /api/tout-effacer` seulement. `perdre` : le premier effacement accepté se fait, mais sa réponse se perd (une
- * réponse illisible, que client.js traite comme rien de revenu : la sonde S1 de la revue). La connexion (Apple sur
- * l'iPhone, Google dans Chrome) ouvre une nouvelle session.
+ * réponse illisible, que client.js traite comme rien de revenu : la sonde S1 de la revue). `tenir` : la réponse de
+ * `POST /api/tout-effacer` attend que la promesse se tienne (la sonde S2) ; avec `apres`, l'effacement est fait avant,
+ * et seule la réponse attend. La connexion (Apple sur l'iPhone, Google dans
+ * Chrome) ouvre une nouvelle session ; un lien d'invitation est mort (`expire`).
  */
-function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_serveur'; perdre?: boolean } = {}) {
+function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_serveur'; perdre?: boolean; tenir?: { promesse: Promise<void>; apres?: boolean } } = {}) {
   const provisoire = entree.startsWith('provisoire');
   const web = porte === 'web';
   const valables = new Map<string, 'compte' | 'provisoire'>([[provisoire ? PROVISOIRE : COMPTE, provisoire ? 'provisoire' : 'compte']]);
@@ -95,9 +97,10 @@ function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_s
     ? { but: 'creation', pour: 'invite', invitant: THOMAS, pseudo: null, voies, cercleComplet: entree === 'provisoire_complet' }
     : { but: 'connexion', pour: null, invitant: null, pseudo: null, voies, cercleComplet: false });
   const LIBRES = new Set(['GET /api/etat', 'GET /api/droits', 'GET /api/compte', 'POST /api/connexion/debut', 'POST /api/connexion/apple',
-    'POST /api/connexion/echanger', 'POST /api/compteur', 'POST /api/deconnexion']);
-  const repondre = (d: Demande) => {
+    'POST /api/connexion/echanger', 'POST /api/compteur', 'POST /api/deconnexion', 'POST /api/lien']);
+  const repondre = async (d: Demande) => {
     recus.push(d);
+    if (d.route === 'POST /api/tout-effacer' && o.tenir && !o.tenir.apres) await o.tenir.promesse;
     const session = d.jeton === null ? 'aucune' : valables.get(d.jeton) ?? 'aucune';
     if (d.route === 'POST /api/tout-effacer' && session !== 'aucune' && o.panne) return o.panne === 'reseau' ? null : erreur('erreur_serveur', 500);
     if (session === 'aucune' && !LIBRES.has(d.route)) return erreur('non_connecte', 401);
@@ -120,10 +123,12 @@ function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_s
       case 'POST /api/abonnement': case 'POST /api/abonnement/web': return enveloppe({ abonne: true });
       case 'POST /api/compteur': case 'POST /api/vu': return enveloppe({ note: true });
       case 'POST /api/deconnexion': if (d.jeton !== null) valables.delete(d.jeton); return enveloppe({ deconnecte: true });
+      case 'POST /api/lien': return enveloppe({ etat: 'expire', invitant: 'Thomas' });
       case 'POST /api/tout-effacer':
         if (d.jeton !== null) valables.delete(d.jeton);
         effaces += 1;
         if (o.perdre && effaces === 1) return { statut: 502, corps: 'réponse perdue' };
+        if (o.tenir?.apres) await o.tenir.promesse;
         return enveloppe({ efface: true, voie: session === 'compte' ? reglages.voie : null, revoque: false });
       default: return erreur('introuvable', 404);
     }
@@ -498,4 +503,106 @@ describe('un refus reste jusqu’à « Fermer », même au retour au premier pla
       }
     });
   }
+});
+
+describe('une nouvelle session rangée emporte l’écran de fin : il ne se montre jamais à un joueur reconnecté (revue de code, constat 3)', () => {
+  /** La feuille d'Apple, depuis l'accueil : « J'ai déjà un compte », puis Apple ; la nouvelle session est rangée. */
+  const seReconnecter = async (o: PageOuverte) => {
+    await o.page.getByRole('button', { name: 'J’ai déjà un compte' }).click();
+    await o.page.getByRole('button', { name: 'Se connecter avec Apple' }).click();
+    await attendre(async () => (await jetonRange(o, 'iphone')) === NOUVEAU);
+  };
+  /** Moi s'ouvre sur Moi, et les Réglages sur les Réglages : aucun écran de fin d'un effacement. */
+  const moiEstMoi = async (page: Page) => {
+    await page.getByRole('button', { name: 'Moi' }).click();
+    await verifie(page, 'iphone', 'moi');
+    assert.ok(!(await texte(page)).includes('effacé'), await texte(page));
+    await page.getByRole('button', { name: /^Réglages/ }).click();
+    await verifie(page, 'iphone', 'reglages');
+  };
+
+  test('iPhone : « Rien n’a été effacé. », gardé sur l’accueil ; un lien mort arrive, « Me connecter » ; Moi s’ouvre sur Moi', async () => {
+    const srv = serveur('iphone', 'reglages');
+    const o = await ouvrir('iphone', srv, false);
+    try {
+      const page = o.page;
+      await versLaConfirmation(page, 'iphone', 'reglages');
+      await attendreEcranCharge(page, 'effacer');
+      srv.tuer();
+      await page.getByRole('button', { name: 'Tout effacer', exact: true }).click();
+      await attendreEcranCharge(page, 'rien_efface');
+      await auPremierPlan(page, 'iphone', srv);
+      assert.equal(await ecranNom(page), 'rien_efface', 'gardé jusqu’à « Fermer » (constat 2)');
+      // Sans « Fermer » : un lien d'invitation arrive, mort ; « Me connecter », puis la feuille d'Apple, et une nouvelle
+      // session est rangée (app.js, `changerJeton`).
+      await page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${'M'.repeat(43)}' })`);
+      await attendreEcranCharge(page, 'lien_mort');
+      await page.getByRole('button', { name: 'Me connecter' }).click();
+      // Deux voies : « Retrouver ton compte », puis Apple.
+      await page.getByRole('button', { name: 'Se connecter avec Apple' }).click();
+      await attendre(async () => (await jetonRange(o, 'iphone')) === NOUVEAU);
+      await moiEstMoi(page);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('iPhone : « C’est effacé. » revenu sur l’accueil après un retour au premier plan ; la reconnexion ; Moi s’ouvre sur Moi', async () => {
+    let lacher = () => {};
+    const promesse = new Promise<void>((r) => { lacher = r; });
+    const srv = serveur('iphone', 'reglages', { tenir: { promesse, apres: true } });
+    const o = await ouvrir('iphone', srv, false);
+    try {
+      const page = o.page;
+      await versLaConfirmation(page, 'iphone', 'reglages');
+      await attendreEcranCharge(page, 'effacer');
+      await page.getByRole('button', { name: 'Tout effacer', exact: true }).click();
+      await attendre(() => srv.effaces() === 1);
+      // L'effacement est fait, sa réponse en route ; le joueur quitte l'application, revient : c'est l'accueil. La
+      // réponse arrive alors : « C'est effacé. » ne se montre pas sur l'accueil, qui dit vrai (constat 2).
+      await auPremierPlan(page, 'iphone', srv);
+      await attendreEcranCharge(page, 'accueil');
+      lacher();
+      await page.waitForTimeout(600);
+      assert.equal(await ecranNom(page), 'accueil');
+      await seReconnecter(o);
+      await moiEstMoi(page);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      lacher();
+      await o.fermer();
+    }
+  });
+
+  test('iPhone : un refus revenu après la reconnexion ne montre rien, et le jeton de la nouvelle session reste', async () => {
+    let lacher = () => {};
+    const promesse = new Promise<void>((r) => { lacher = r; });
+    const srv = serveur('iphone', 'reglages', { tenir: { promesse } });
+    const o = await ouvrir('iphone', srv, false);
+    try {
+      const page = o.page;
+      await versLaConfirmation(page, 'iphone', 'reglages');
+      await attendreEcranCharge(page, 'effacer');
+      srv.tuer();
+      await page.getByRole('button', { name: 'Tout effacer', exact: true }).click();
+      await attendre(() => srv.jetons('POST /api/tout-effacer').length === 1);
+      // L'envoi en route, le joueur quitte l'application, revient : l'état relu ne connaît plus de session, c'est
+      // l'accueil. Il se reconnecte.
+      await auPremierPlan(page, 'iphone', srv);
+      await attendreEcranCharge(page, 'accueil');
+      await seReconnecter(o);
+      await attendre(() => srv.jetons('GET /api/etat').includes(NOUVEAU));
+      // La réponse de l'ancien envoi arrive enfin : le refus faute de session de l'ancien jeton.
+      lacher();
+      await page.waitForTimeout(800);
+      assert.equal(await jetonRange(o, 'iphone'), NOUVEAU, 'le jeton de la nouvelle session reste');
+      await moiEstMoi(page);
+      assert.equal(srv.effaces(), 0);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      lacher();
+      await o.fermer();
+    }
+  });
 });

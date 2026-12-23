@@ -121,15 +121,26 @@ const memoire = {
   incertain: false,
 };
 
+/** Le nombre de sessions rangées : un effacement revenu après une nouvelle session ne montre rien (constat 3). */
+let nouvellesSessions = 0;
+
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du défi, laissé sans « Fermer »,
  *  ne revient pas (seconde revue de code du 23 décembre 2026, constat 1). Un refus reste jusqu'à « Fermer » (revue de
- *  code de « Rien n'a été effacé », constat 2 ; reglages.js, `oublierLaFinDEffacement`). */
-export function oublierLaFinDEffacement() {
-  if (memoire.etape === 'efface' && !memoire.rienEfface) oublierLeDefi();
+ *  code de « Rien n'a été effacé », constat 2 ; reglages.js, `oublierLaFinDEffacement`).
+ *  Une nouvelle session rangée (`nouvelleSession`, app.js, `changerJeton` et `rangerJeton`) emporte l'écran de fin, quel
+ *  qu'il soit : il ne se montre jamais à un joueur reconnecté ; et un effacement encore en route pour l'ancienne session
+ *  n'y montrera rien (revue de code de « Rien n'a été effacé », constat 3). @param {{ nouvelleSession?: boolean }} [o] */
+export function oublierLaFinDEffacement(o = {}) {
+  if (o.nouvelleSession) {
+    nouvellesSessions += 1;
+    memoire.sansReponse = false;
+  }
+  if (memoire.etape === 'efface' && (o.nouvelleSession || !memoire.rienEfface)) oublierLeDefi();
 }
 
-/** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `dessiner`) : son écran,
- *  ou null. @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
+
+/** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `accueilOuRefus`) :
+ *  son écran, ou null. @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
 export function refusGarde(vue, g) {
   return memoire.etape === 'efface' && memoire.rienEfface ? dessinerEffacerMesReponses(vue, g) : null;
 }
@@ -510,7 +521,10 @@ function dessinerRefus(vue, g) {
  *  accepté en session provisoire (CONTRAT.md, 2.12), puis le jeton part du trousseau et de la mémoire. @param {Gestes} g */
 function effacerMesReponses(g) {
   void geste(g, async () => {
+    const pour = nouvellesSessions;
     const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
+    // Revenu après une nouvelle session : la réponse est celle de l'ancienne, rien n'en est montré (constat 3).
+    if (pour !== nouvellesSessions) return;
     if (!r.joint) { memoire.sansReponse = true; memoire.avis = C.reseau.injoignable; return; }
     if (!r.reponse.ok) {
       if (r.reponse.erreur === 'non_connecte') {

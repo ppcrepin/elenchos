@@ -319,6 +319,9 @@ function oublierLien() {
  *  l'ancienne session s'efface, parcours compris (`oublierLaSession`, ecrans.js), avant le jeton rangé, et encore après :
  *  rien de lu pendant l'écriture du trousseau ne reste (revue de code du 23 décembre 2026, constat 4). @param {string} jeton */
 async function changerJeton(jeton) {
+  // L'écran de fin d'un effacement, même un refus gardé jusqu'à « Fermer », n'est pas celui de la nouvelle session
+  // (revue de code de « Rien n'a été effacé », constat 3).
+  oublierLesFinsDEffacement({ nouvelleSession: true });
   oublierLaSession({ parcours: true });
   memoire.sessionVue = null;
   memoire.jetons += 1;
@@ -333,6 +336,7 @@ async function changerJeton(jeton) {
 /** Ranger le jeton d'une session neuve pour le parcours qui la demande (la session provisoire du défi, travail 2-2 ; le
  *  compte créé ou retrouvé, 2-3) : la même chose, sauf le parcours lui-même, qui continue. @param {string} jeton */
 async function rangerJeton(jeton) {
+  oublierLesFinsDEffacement({ nouvelleSession: true });
   oublierLaSession();
   memoire.sessionVue = null;
   memoire.jetons += 1;

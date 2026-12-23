@@ -104,6 +104,10 @@ export function oublierAussi(f) {
 /** Le nombre d'oublis : une lecture partie pour l'ancien compte ne range rien pour le suivant. */
 let generation = 0;
 
+/** Le nombre de sessions rangées (`oublierLaFinDEffacement`, `nouvelleSession`) : un effacement parti pour l'ancienne
+ *  session, et revenu après la nouvelle, ne montre rien, et n'oublie pas le jeton de la nouvelle (constat 3). */
+let nouvellesSessions = 0;
+
 /** La session change, ou n'est plus un compte, ou l'effacement vient de réussir (ecrans.js, `oublierLaSession` ; revue
  *  de code de « Moi, réduit », constats 1 et 8) : ce qui vient du compte s'oublie, ici et dans les écrans inscrits par
  *  `oublierAussi` (le portrait de Moi). L'écran où l'on est ne change pas : l'écran de fin d'un effacement reste
@@ -125,13 +129,20 @@ export function oublierLeCompte() {
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. », laissé sans « Fermer », ne
  *  revient pas pour la personne suivante (seconde revue de code du 23 décembre 2026, constat 1). Un refus, « Rien n'a été
  *  effacé. » ou le cas incertain, reste jusqu'à « Fermer » : l'accueil sans un mot ressemblerait à « c'est fait »
- *  (revue de code de « Rien n'a été effacé », constat 2 ; avis d'UX, tout-effacer-cas-incertain.md, partie 2). */
-export function oublierLaFinDEffacement() {
-  if (memoire.ou === 'efface' && !memoire.rienEfface) oublier();
+ *  (revue de code de « Rien n'a été effacé », constat 2 ; avis d'UX, tout-effacer-cas-incertain.md, partie 2).
+ *  Une nouvelle session rangée (`nouvelleSession`, app.js, `changerJeton` et `rangerJeton`) emporte l'écran de fin, quel
+ *  qu'il soit : il ne se montre jamais à un joueur reconnecté ; et un effacement encore en route pour l'ancienne session
+ *  n'y montrera rien (revue de code de « Rien n'a été effacé », constat 3). @param {{ nouvelleSession?: boolean }} [o] */
+export function oublierLaFinDEffacement(o = {}) {
+  if (o.nouvelleSession) {
+    nouvellesSessions += 1;
+    memoire.sansReponse = false;
+  }
+  if (memoire.ou === 'efface' && (o.nouvelleSession || !memoire.rienEfface)) oublier();
 }
 
-/** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `dessiner`) : son écran,
- *  ou null. @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
+/** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `accueilOuRefus`) :
+ *  son écran, ou null. @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
 export function refusGarde(vue, g) {
   return memoire.ou === 'efface' && memoire.rienEfface ? dessinerEfface(vue, g) : null;
 }
@@ -315,12 +326,16 @@ function toutEffacer(g) {
   const r = memoire.reglages;
   if (r === null) return;
   void geste(g, async () => {
+    const pour = nouvellesSessions;
     let apple = null;
     if (r.voie === 'apple') {
       const f = await natif.autorisationApple();
       if (f.issue === 'code') apple = { codeAutorisation: f.codeAutorisation };
     }
     const x = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple });
+    // Une nouvelle session est rangée pendant l'envoi (le joueur s'est reconnecté) : la réponse est celle de l'ancienne,
+    // et rien n'en est montré ; `oublierJeton` emporterait le jeton de la nouvelle (constat 3).
+    if (pour !== nouvellesSessions) return;
     if (!x.joint) { memoire.sansReponse = true; memoire.avis = C.reseau.injoignable; return; }
     if (!x.reponse.ok) {
       if (x.reponse.erreur === 'non_connecte') {

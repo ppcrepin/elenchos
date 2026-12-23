@@ -104,15 +104,26 @@ export function oublierLaConnexion() {
   oublier();
 }
 
+/** Le nombre de sessions rangées : un effacement revenu après une nouvelle session ne montre rien (constat 3). */
+let nouvellesSessions = 0;
+
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du parcours de compte, laissé sans
  *  « Fermer », ne revient pas au défi suivant (seconde revue de code du 23 décembre 2026, constat 1). Un refus reste
- *  jusqu'à « Fermer » (revue de code de « Rien n'a été effacé », constat 2 ; reglages.js, `oublierLaFinDEffacement`). */
-export function oublierLaFinDEffacement() {
-  if (memoire.etape === 'efface' && !memoire.rienEfface) oublier();
+ *  jusqu'à « Fermer » (revue de code de « Rien n'a été effacé », constat 2 ; reglages.js, `oublierLaFinDEffacement`).
+ *  Une nouvelle session rangée (`nouvelleSession`, app.js, `changerJeton` et `rangerJeton`) emporte l'écran de fin, quel
+ *  qu'il soit : il ne se montre jamais à un joueur reconnecté ; et un effacement encore en route pour l'ancienne session
+ *  n'y montrera rien (revue de code de « Rien n'a été effacé », constat 3). @param {{ nouvelleSession?: boolean }} [o] */
+export function oublierLaFinDEffacement(o = {}) {
+  if (o.nouvelleSession) {
+    nouvellesSessions += 1;
+    memoire.sansReponse = false;
+  }
+  if (memoire.etape === 'efface' && (o.nouvelleSession || !memoire.rienEfface)) oublier();
 }
 
-/** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `dessiner`) : son écran,
- *  ou null. @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
+
+/** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `accueilOuRefus`) :
+ *  son écran, ou null. @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
 export function refusGarde(vue, g) {
   return memoire.etape === 'efface' && memoire.rienEfface ? dessinerEfface(vue, g) : null;
 }
@@ -405,7 +416,10 @@ async function validerLeCode(vue, g) {
  *  compte (1.8) et à « Ce cercle est complet » (N15). @param {Gestes} g */
 async function effacerMesReponses(g) {
   await geste(g, async () => {
+    const pour = nouvellesSessions;
     const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
+    // Revenu après une nouvelle session : la réponse est celle de l'ancienne, rien n'en est montré (constat 3).
+    if (pour !== nouvellesSessions) return;
     if (!r.joint) { memoire.sansReponse = true; memoire.avis = C.reseau.injoignable; return; }
     if (!r.reponse.ok) {
       if (r.reponse.erreur === 'non_connecte') {
