@@ -53,6 +53,7 @@ import type { Niveau } from '../../regles/types.ts';
 import type { EnvoyeurApns } from '../apns.ts';
 import { dechiffrerReponse, empreinte, jetonAuHasard } from '../crypto.ts';
 import { estUnCercleDeDemonstration } from '../demonstration.ts';
+import { membresActifs } from '../eveil.ts';
 import { ajouterJours, dimancheDeLaSemaine, jourDeJeu, partiesParis } from '../horloge.ts';
 import { typeErreur } from '../journal.ts';
 import { messageWeb } from '../message-web.ts';
@@ -275,7 +276,7 @@ export function creerCercles(d: DependancesRoutes): {
       complet: n >= REGLES.membresMax,
       // « Vous êtes trois : le cercle est lancé. » se dit une fois, et seulement quand c'est vrai mot pour mot : trois
       // membres. Arrivé à quatre avant de l'avoir lu, on ne le lit pas.
-      bandeau: n < REGLES.membresEveilles ? 'cercle_incomplet' : n === REGLES.membresMin && !vuLance ? 'cercle_lance' : null,
+      bandeau: ((await membresActifs(c, [place.cercle.id], ctx.maintenant)).get(place.cercle.id) ?? 0) < REGLES.membresEveilles ? 'cercle_incomplet' : n === REGLES.membresMin && !vuLance ? 'cercle_lance' : null,
       titresPasses: false,
     };
   }
@@ -530,7 +531,7 @@ export function creerCercles(d: DependancesRoutes): {
     // « Tu as rejoint {nom}. », une fois (1.12) : le dernier cercle où il est entré par une invitation.
     const rejoint = [...places].reverse().find((p) => !p.createur && !vus.has(p.cercle.id));
     return {
-      bandeau: places.some((p) => p.membres >= REGLES.membresEveilles) ? null : 'cercle_incomplet',
+      bandeau: [...(await membresActifs(c, places.map((p) => p.cercle.id), ctx.maintenant)).values()].some((n) => n >= REGLES.membresEveilles) ? null : 'cercle_incomplet',
       arrivee: rejoint ? { cercle: rejoint.cercle } : null,
     };
   };

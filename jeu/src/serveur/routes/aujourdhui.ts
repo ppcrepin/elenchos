@@ -16,11 +16,14 @@
 //   UX tranche le jour écrit entre 18h et minuit (CONTRAT.md, partie 9, point 9), et seul `jourAffiche` changera.
 // Tant qu'une partie n'est pas construite (`partieAConstruire`, commun.ts), la route n'est pas montée et répond
 // `introuvable`, avec ou sans session : jamais un écran à moitié faux. Une lecture : la transaction est en lecture
-// seule (transaction.ts).
+// seule (transaction.ts). Une seule écriture la précède, dans une courte transaction à part qui le dit
+// (`figerUnCalcul`) : à partir de 18h10, l'éveil du jour de chacun de ses cercles, s'il n'est pas encore figé (règle 5 ;
+// ../eveil.ts, lot 2 du jeu entier). Rejouée, la lecture ne change rien.
 
 import type pg from 'pg';
 import type { Aujourdhui, EtapeDeviner, EtapeEnAttendant, EtapeRepondre, Repere } from '../../contrat.ts';
-import { partiesParis } from '../horloge.ts';
+import { eveilFigeable, figerLesEveils } from '../eveil.ts';
+import { jourDeJeu, partiesParis } from '../horloge.ts';
 import { jourEnMots } from '../phrases.ts';
 import { PasEncoreConstruit, rien } from '../routeur.ts';
 import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
@@ -104,6 +107,11 @@ export function creerAujourdhui(d: DependancesRoutes, parties: PartiesAujourdhui
       async traiter(ctx) {
         if (!avecSession(ctx)) return { erreur: 'non_connecte' };
         if (ctx.session.etat !== 'compte') return { erreur: 'etape_incorrecte' };
+        // L'éveil du jour (règle 5) se fige à la première lecture à partir de 18h10, dans une courte transaction à part
+        // qui le dit (`figerUnCalcul`) : la lecture elle-même reste en lecture seule (../eveil.ts ; CONTRAT.md, partie 3).
+        if (eveilFigeable(jourDeJeu(ctx.maintenant), ctx.maintenant)) {
+          await commeLeJoueur(d.pools.jeu, ctx, (c) => figerLesEveils(c, ctx.session.joueur, ctx.maintenant), { figerUnCalcul: true });
+        }
         const r = await commeLeJoueur(d.pools.jeu, ctx, (c) => lireAujourdhui(c, ctx));
         return r === null ? { erreur: 'etape_incorrecte' } : { donnees: r };
       },
