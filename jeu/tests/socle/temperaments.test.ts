@@ -18,6 +18,8 @@
 //   pile n'y étant pas ; un membre arrivé au dimanche 18h00 pile n'entre pas dans la taille (lecture B) ;
 // - deux cercles qui partagent un joueur écrivent le même Mesuré ou Tranché, sans rien effacer l'un de l'autre ; rejoué,
 //   le calcul ne change plus rien ; un membre ne lit rien des tempéraments d'un cercle qui n'est pas le sien ;
+// - un départ en même temps qu'un figeage, dans les deux ordres : le figeage n'échoue pas, et aucune ligne du partant ne
+//   reste (le verrou du cercle) ;
 // - les refus : un joueur qui n'est pas membre, avant le dimanche 18h, au dimanche suivant 18h ou après, un jour qui
 //   n'est pas un dimanche, une réponse qui ne s'ouvre pas ;
 // - les deux lectures : par cercle (l'ordre sous un visage) et par personne (l'ordre de Moi, les noms des cercles), et
@@ -134,6 +136,13 @@ const PLANS: Record<string, Plan> = {
   X2: p([56, 56, 1], [1, 10, 1], [11, 20, 2]),
   Y1: p([56, 56, 5], [1, 10, 5], [11, 20, 2]),
   Y2: p([56, 56, 5], [1, 10, 5], [11, 20, 2]),
+  // --- Un départ en même temps qu'un figeage : Pd1 et Pd2 quittent leur seul cercle -----------------------------------
+  Pd1: p([56, 56, 5], [1, 19, 5]), // Le Tranché à obtenir ; tenait Le Mesuré, à perdre
+  Ud1: p([1, 20, 4]),
+  Vd1: p([1, 20, 4]),
+  Pd2: p([56, 56, 5], [1, 19, 5]), // Le Tranché à obtenir
+  Ud2: p([1, 20, 4]),
+  Vd2: p([1, 20, 4]),
   // --- Une réponse qui ne s'ouvre pas (chiffrée avec une autre clé), au texte du jour − 5 ---------------------------------
   I1: { morceaux: [[1, 21, 1]], illisible: [5] }, // seul de son côté sur ses 20 autres textes : L'Original, s'il était figé
   I2: p([1, 21, 5]),
@@ -156,6 +165,8 @@ const CERCLES: Record<string, { readonly intitule: string | null; readonly place
   nouveau: { intitule: 'Nouveau-T13', places: ['An', 'Bn', 'Cn', ['N1', A_PARIS(jour(56), 18, 30)], ['N2', A_PARIS(jour(56), 17, 59)]] },
   dimanche: { intitule: 'Dimanche-T13', places: ['Ad', 'Bd', 'Cd', ['Zd', A_PARIS(D, 18)]] },
   illisible: { intitule: 'Illisible-T13', places: ['I1', 'I2', 'I3'] },
+  depart1: { intitule: 'Depart-Un-T13', places: ['Pd1', 'Ud1', 'Vd1'] },
+  depart2: { intitule: 'Depart-Deux-T13', places: ['Pd2', 'Ud2', 'Vd2'] },
   doubleA: { intitule: 'Double-A-T13', places: ['P', 'X1', 'X2'] },
   doubleB: { intitule: 'Double-B-T13', places: ['P', 'Y1', 'Y2'] },
   lecture1: { intitule: 'Lecture-Un-T13', places: ['L1', 'L2', 'L3'] },
@@ -165,9 +176,21 @@ const CERCLES: Record<string, { readonly intitule: string | null; readonly place
 /** Les tempéraments déjà tenus avant le dimanche (la marge des 4/5), écrits le dimanche d'avant. */
 const TENUS: readonly (readonly [string, 'original' | 'pont' | 'mesure' | 'tranche', string | null])[] = [
   ['garde', 'tranche', null], ['perd', 'tranche', null], ['perdQui', 'mesure', null],
-  ['deux', 'mesure', null], ['deux', 'tranche', null],
+  ['deux', 'mesure', null], ['deux', 'tranche', null], ['Pd1', 'mesure', null],
   ['C5', 'original', 'cinq'], ['C5', 'pont', 'cinq'], ['D5', 'original', 'cinq'],
 ];
+
+/** Un départ, comme le fait « Quitter » (lot 7, routes/quitter.ts), dont la route n'est pas dans cette copie : le verrou
+ *  du cercle, puis celui du joueur ; s'il quitte son dernier cercle, ses tempéraments de la personne ; puis sa place. */
+async function partir(c: pg.ClientBase, joueur: string, cercle: string): Promise<void> {
+  await c.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::text, 0))", [cercle]);
+  await c.query("SELECT pg_advisory_xact_lock(hashtextextended('joueur:' || $1::text, 0))", [joueur]);
+  const places = await c.query('SELECT 1 FROM membre WHERE joueur_id = $1', [joueur]);
+  if (places.rowCount === 1) await c.query('DELETE FROM temperament WHERE joueur_id = $1', [joueur]);
+  await c.query('DELETE FROM membre WHERE cercle_id = $1 AND joueur_id = $2', [cercle, joueur]);
+}
+
+const attendre = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 type Monde = {
   readonly joueurs: Map<string, Joueur>;
@@ -388,6 +411,61 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
           'SELECT count(*)::int AS n FROM temperament WHERE cercle_id = $1', [k('doubleA')])).rows[0]?.n);
         assert.equal(autreCercle, 0, 'la base ne rend rien de Double-A à un membre de Double-B');
         assert.equal((await commeJoueur('Y1', (c) => temperamentsDuCercle(c, k('doubleA')))).size, 0);
+      });
+    });
+
+    describe('Un départ en même temps qu’un figeage (le verrou du cercle)', () => {
+      /** Une transaction ouverte à la main, tenue jusqu'à `fin`, pour placer l'autre au milieu. */
+      const ouvrir = async (nom: string): Promise<{ c: pg.PoolClient; fin: (ok: boolean) => Promise<void> }> => {
+        const c = await base.module('jeu').connect();
+        await c.query('BEGIN');
+        await c.query("SELECT set_config('elenchos.joueur', $1, true), set_config('elenchos.instant', $2, true)",
+          [j(nom).id, FIGEAGE.toISOString()]);
+        return { c, fin: async (ok) => { try { await c.query(ok ? 'COMMIT' : 'ROLLBACK'); } finally { c.release(); } } };
+      };
+      const lignesDe = async (nom: string, cle: string): Promise<number> => (await base.admin.query<{ n: number }>(
+        'SELECT count(*)::int AS n FROM temperament WHERE joueur_id = $1 OR membre_id = $2',
+        [j(nom).id, m.membres.get(`${cle}:${nom}`)])).rows[0]?.n ?? -1;
+
+      test('le départ d’abord, en vol : le figeage l’attend, puis réussit sans rien écrire du partant', async () => {
+        assert.equal(await lignesDe('Pd1', 'depart1'), 1, 'son Mesuré, avant');
+        const depart = await ouvrir('Pd1');
+        let figeage: Promise<void> | null = null;
+        let ok = false;
+        try {
+          await partir(depart.c, j('Pd1').id, k('depart1'));
+          let fini = false;
+          figeage = figer('Ud1', 'depart1').then(() => { fini = true; });
+          await attendre(400);
+          assert.equal(fini, false, 'le figeage attend la fin du départ');
+          ok = true;
+        } finally {
+          await depart.fin(ok);
+          if (!ok) await figeage?.catch(() => undefined);
+        }
+        await figeage; // ne lève pas
+        assert.equal(await lignesDe('Pd1', 'depart1'), 0);
+      });
+      test('le figeage d’abord, en vol : le départ l’attend, puis efface ce qu’il a écrit', async () => {
+        const figeage = await ouvrir('Ud2');
+        let depart: Promise<void> | null = null;
+        let ok = false;
+        try {
+          await figerLesTemperaments(figeage.c, k('depart2'), D, CLE_REPONSES_TEST);
+          assert.deepEqual((await figeage.c.query<{ sorte: string }>('SELECT sorte FROM temperament WHERE joueur_id = $1',
+            [j('Pd2').id])).rows.map((x) => x.sorte), ['tranche'], 'écrit par le figeage, pas encore validé');
+          let fini = false;
+          depart = enTransaction(base.module('jeu'), { joueur: j('Pd2').id, instant: FIGEAGE },
+            (c) => partir(c, j('Pd2').id, k('depart2'))).then(() => { fini = true; });
+          await attendre(400);
+          assert.equal(fini, false, 'le départ attend la fin du figeage');
+          ok = true;
+        } finally {
+          await figeage.fin(ok);
+          if (!ok) await depart?.catch(() => undefined);
+        }
+        await depart;
+        assert.equal(await lignesDe('Pd2', 'depart2'), 0);
       });
     });
 
