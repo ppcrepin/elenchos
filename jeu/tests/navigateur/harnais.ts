@@ -69,10 +69,16 @@ export type OptionsPage = {
   /** Le répondeur du test, ou l'adresse d'un vrai serveur du jeu (`http://127.0.0.1:port`). */
   api: Repondeur | { serveur: string };
   /** Facultatif, pour les captures (outils/captures-premier-jour.ts, 23 décembre 2026) : l'écran entier de l'iPhone
-   *  (393 × 852 pour l'iPhone 15, 375 × 667 pour l'iPhone SE), à la place de la fenêtre de Safari de `taille`, et
-   *  l'échelle des pixels. Les tests ne s'en servent pas. */
+   *  (393 × 852 pour l'iPhone 15, 375 × 667 pour l'iPhone SE), à la place de la fenêtre de Safari de `taille`. Les
+   *  tests ne s'en servent pas. */
   ecran?: { width: number; height: number };
+  /** La densité de l'écran, à la place de celle de l'appareil (« Moi, réduit » et « Ta journée », 23 décembre 2026 :
+   *  les captures pour le porteur, en 2×). */
   echelle?: number;
+  /** Des remplacements dans un fichier de la page, pour essayer une variante d'une constante du code sans la changer
+   *  (« Moi, réduit », 23 décembre 2026 : `VARIANTE_DE_MOI`, ecrans/moi.js). Chaque texte remplacé doit y être une
+   *  fois exactement : sinon le fichier ne se sert pas, et le test échoue au lieu d'essayer autre chose. */
+  remplacer?: readonly { readonly fichier: string; readonly de: string; readonly par: string }[];
 };
 
 export type PageOuverte = {
@@ -113,13 +119,19 @@ export async function fermerLesNavigateurs(): Promise<void> {
   navigateurs.clear();
 }
 
-/** Les octets d'un fichier de la page ; la page elle-même avec l'adresse du serveur à la place de sa marque. */
-function fichierDeLaPage(chemin: string): { corps: Buffer; type: string } | null {
+/** Les octets d'un fichier de la page ; la page elle-même avec l'adresse du serveur à la place de sa marque ; un fichier
+ *  avec les remplacements du test (`OptionsPage.remplacer`). */
+function fichierDeLaPage(chemin: string, remplacer: OptionsPage['remplacer'] = []): { corps: Buffer; type: string } | null {
   const relatif = normalize(decodeURIComponent(chemin === '/' ? '/index.html' : chemin)).replace(/^[/\\]+/, '');
   if (relatif.startsWith('..') || relatif.includes(`${sep}..`)) return null;
   try {
     let corps = readFileSync(join(RACINE_PAGE, relatif));
     if (relatif === 'index.html') corps = Buffer.from(corps.toString('utf8').split('__ELENCHOS_SERVEUR__').join(ADRESSE));
+    for (const r of remplacer.filter((x) => normalize(x.fichier) === relatif)) {
+      const texte = corps.toString('utf8');
+      if (texte.split(r.de).length !== 2) return null;
+      corps = Buffer.from(texte.replace(r.de, r.par));
+    }
     return { corps, type: TYPES[extname(relatif)] ?? 'application/octet-stream' };
   } catch {
     return null;
@@ -144,9 +156,9 @@ export async function ouvrirPage(o: OptionsPage): Promise<PageOuverte> {
   const appareil = { ...TAILLES[o.taille ?? 'iphone15'] } as Record<string, unknown>;
   delete appareil.defaultBrowserType;
   if (o.ecran) { appareil.viewport = o.ecran; appareil.screen = o.ecran; }
-  if (o.echelle) appareil.deviceScaleFactor = o.echelle;
   const contexte = await (await navigateur(o.navigateur ?? NAVIGATEUR_PAR_DEFAUT)).newContext({
-    ...appareil, locale: 'fr-FR', timezoneId: 'Europe/Paris', colorScheme: o.theme === 'sombre' ? 'dark' : 'light',
+    ...appareil, ...(o.echelle === undefined ? {} : { deviceScaleFactor: o.echelle }),
+    locale: 'fr-FR', timezoneId: 'Europe/Paris', colorScheme: o.theme === 'sombre' ? 'dark' : 'light',
     reducedMotion: o.reduire ? 'reduce' : 'no-preference', serviceWorkers: 'block', acceptDownloads: false,
   });
   const demandes: string[] = [];
@@ -171,7 +183,7 @@ export async function ouvrirPage(o: OptionsPage): Promise<PageOuverte> {
       return route.fulfill({ status: r.statut, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, body: JSON.stringify(r.corps) });
     }
     if (req.method() !== 'GET') return route.abort('blockedbyclient');
-    const f = fichierDeLaPage(u.pathname);
+    const f = fichierDeLaPage(u.pathname, o.remplacer);
     if (f === null) return route.fulfill({ status: 404, body: '' });
     return route.fulfill({ status: 200, headers: { 'content-type': f.type }, body: f.corps });
   });

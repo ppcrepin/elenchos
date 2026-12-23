@@ -208,12 +208,6 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 .ini { position: absolute; top: 50%; min-width: 24px; height: 24px; padding: 0 3px; border-radius: 12px; background: var(--fill); border: 3px double var(--ink);
   transform: translate(-50%, -50%); font: italic 700 0.65rem/1 var(--ft); display: grid; place-items: center; white-space: nowrap; }
 
-/* La barre du portrait (D-026) */
-.barre-zone { position: relative; height: 16px; }
-.barre-zone .chemin { position: absolute; left: 0; right: 0; top: 4px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
-.barre-zone .fait { display: block; height: 100%; background: var(--caramel); border-radius: 4px; }
-.barre-zone .borne { position: absolute; right: 0; top: 0; width: 2px; height: 16px; border-radius: 1px; background: var(--ink); }
-
 /* Le compte à rebours (2.5, 1.13) */
 .rebours { font-family: var(--ft); font-weight: 700; font-size: 1.8rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
 
@@ -297,3 +291,25 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .tab { position: relative; }
 .tab.a-faire::after { content: ""; position: absolute; top: 2px; left: calc(50% + 6px); width: 8px; height: 8px; border-radius: 50%;
   background: var(--caramel); box-shadow: 0 0 0 2px var(--screen); }
+
+/* Moi, réduit (23 décembre 2026) : l'en-tête et le portrait de Moi (ecrans/moi.js), d'après la Direction artistique
+   (docs/etape-6/rapports/premier-jour-direction-artistique.md, partie 2). Remplace l'ancienne forme de la barre
+   (`.barre-zone`), qu'aucun écran ne dessinait.
+   - « ⚙ Réglages » : la roue et le mot en clair (demande de Juridique, 23 décembre 2026), le mot souligné comme les
+     autres liens d'en-tête (« Inviter », Le Cercle), la roue non ; une zone de 44 × 44 au moins, centrée sur la ligne
+     du titre (26 px de haut) : une marge de −9 px en haut et en bas, pour que la zone ne pousse pas le titre ;
+   - la barre : `--part`, la part posée de 0 à 1, posée par l'écran ; la perle se centre au bout de la part posée, à
+     6 px des bords au plus ; le pointillé ne court que sur ce qui reste à poser, pour ne pas se voir entre les deux
+     filets du double trait (écart à la proposition de la DA, où il courait sous toute la barre). */
+.hd .reglages { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; flex: none; white-space: nowrap; text-decoration: none;
+  align-self: center; margin-block: -9px; }
+.hd .reglages .roue { font-size: 1.15rem; line-height: 1; }
+.hd .reglages .roue + span { text-decoration: underline; text-underline-offset: 3px; }
+.portrait { display: grid; gap: 8px; }
+.portrait-titre { font: 700 1.1rem/1.25 var(--ft); margin: 0; }
+.barre-portrait { --part: 0; position: relative; height: 16px; }
+.barre-portrait .a-poser { position: absolute; left: calc(6px + (100% - 12px) * var(--part)); right: 0; top: 7px; border-top: 2px dotted var(--muted); }
+.barre-portrait .pose { position: absolute; left: 0; top: 5px; width: calc(6px + (100% - 12px) * var(--part)); border-top: 6px double var(--caramel); }
+.barre-portrait .perle { position: absolute; top: 8px; left: calc(6px + (100% - 12px) * var(--part)); width: 12px; height: 12px; border-radius: 50%;
+  transform: translate(-50%, -50%); background: var(--caramel); box-shadow: 0 0 0 2px var(--screen), 0 0 10px 2px var(--honey); }
+.curseurs { display: grid; gap: 12px; margin-top: 4px; }

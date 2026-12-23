@@ -396,11 +396,13 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
 
 ### 2.11 Moi : le portrait, les titres, l'historique
 
+*`GET /api/moi` et l'objet vu `barre_pleine` construits le 23 décembre 2026, « Moi, réduit » (`src/serveur/routes/moi.ts`, `src/serveur/portrait-du-joueur.ts` ; `public/ecrans/moi.js`). `GET /api/moi/titres` et `GET /api/moi/historique` viennent à l'étape 3.*
+
 - **Écrans** : 4.1, 5.11, 5.2, 5.3.
-- `GET /api/moi` → `Moi` (4.1, 5.11) :
+- `GET /api/moi` → `Moi` (4.1, 5.11) ; un compte seulement (un joueur provisoire reçoit `etape_incorrecte`) :
   - ton pseudo ;
-  - tes huit curseurs dans l'ordre de la règle 19 (nets d'abord, puis flous) ;
-  - tous tes tempéraments, avec le nom du cercle pour L'Original et Le Pont (R9) ;
+  - tes huit curseurs dans l'ordre de la règle 19 (nets d'abord, puis flous), chacun en `CurseurDeMoi` : le `CurseurAffiche`, plus `touche`, vrai si tu as répondu à au moins un texte de sa tension, entrée comprise. Sans lui, l'application ne distingue pas un curseur touché seulement par des Neutre, aussi large qu'au premier jour, d'un curseur jamais touché. Un texte sorti des portraits (règle 20) laisse sa tension touchée. *Ajouté le 23 décembre 2026 (« Moi, réduit » ; `docs/etape-6/rapports/premier-jour-ux.md`, partie 3) ; les autres routes gardent `CurseurAffiche`* ;
+  - tous tes tempéraments, avec le nom du cercle pour L'Original et Le Pont (R9), lus dans la table où les écrit le calcul du dimanche (règle 13). Aucun travail ne l'écrit encore, et aucun ne peut exister avant 56 jours de jeu et 20 réponses : la liste est vide pour tous aujourd'hui ;
   - la barre (60 crans, visible de toi seul, D-026) ;
   - la ligne qui convient : celle de 5.11 tant que la barre n'est pas pleine et qu'aucun curseur n'est net ; « Ta barre est pleine. Ton portrait, lui, continue. » une fois, puis `POST /api/vu { objet: 'barre_pleine' }` ; « Tes curseurs se précisent à chaque réponse, chacun à son rythme. » ensuite, tant qu'aucun curseur n'est net (règle 18).
 - `GET /api/moi/titres` → `MesTitres` (5.2) : tes tempéraments en tête, puis tes titres et badges, semaine par semaine, avec leur cercle. Sans total (R7).
@@ -413,7 +415,7 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
 
 *Construit au travail 2-9 (`src/serveur/routes/reglages.ts`, `src/serveur/revocation.ts`, `src/serveur/emporter.ts` ; `public/ecrans/reglages.js` ; migration 0010).*
 
-- **Écrans** : l'onglet Moi de l'étape 2 (le pseudo, et l'entrée des Réglages ; le portrait vient à l'étape 3), 5.7, N6, N14, N15, « Changer de pseudo », « Emporter mes données », « Me déconnecter », l'écran d'arrêt « Elenchos s'arrête le … ».
+- **Écrans** : l'onglet Moi de l'étape 2 (le pseudo, et l'entrée des Réglages ; depuis « Moi, réduit », le 23 décembre 2026, il ne se montre plus que si le serveur ne sert pas `GET /api/moi`, 2.11), 5.7, N6, N14, N15, « Changer de pseudo », « Emporter mes données », « Me déconnecter », l'écran d'arrêt « Elenchos s'arrête le … ».
 - `GET /api/reglages` → `Reglages` (un compte ; un joueur provisoire reçoit `etape_incorrecte`) :
   - ton pseudo et ta voie (« Connexion : Apple », mots d'UX, sans marque de genre : D-011). Jamais l'adresse e-mail : elle n'est pas gardée ;
   - tes cercles, dans l'ordre d'entrée. « Quitter » (2.6) vient avec l'étape 3 ;
