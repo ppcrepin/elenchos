@@ -1322,6 +1322,9 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
       const d = await deuxPages(undefined, { ancienneVivante: true });
       try {
         await d.icone.evaluate("localStorage.removeItem('elenchos.jeton')");
+        // Chromium rend le stockage vidé à l'autre page un court instant plus tard (seconde revue de code de D-109,
+        // constat A) : sans cette attente, l'onglet peut encore lire l'ancien jeton à son retour.
+        await attendre(async () => (await range(d.onglet.page)) === null);
         await Promise.all([auPremierPlan(d.onglet.page), auPremierPlan(d.icone)]);
         await attendreEcran(d.onglet.page, 'accueil');
         await attendreEcran(d.icone, 'accueil');
