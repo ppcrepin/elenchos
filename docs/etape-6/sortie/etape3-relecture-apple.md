@@ -92,6 +92,7 @@
 >
 > *Si ça bloque*
 > - **Le geste 7 reste figé plus de trois minutes, ou finit par « timeout » ▲.** Votre réseau bloque peut-être la connexion. Fermez PowerShell, passez sur le partage de connexion de votre iPhone, puis refaites les gestes 4 à 10.
+> - **La commande se termine sans rien afficher, ou le lien ne commence pas par `https://elenchos.osc-fr1.scalingo.io/`.** Ne vous en servez pas, et écrivez-le-moi.
 > - **Mot de passe ou code refusé.** Refaites le geste 6.
 > - **Le geste 7 dit que l'application est introuvable ▲.** Vérifiez son nom sur le tableau de bord de Scalingo, et mettez-le à la place de `elenchos` dans la ligne du geste 7.
 > - **« L’outil n’a pas pu faire ce geste. »**, ou une phrase qui commence par « Il manque la base ». Arrêtez-vous, et recopiez-moi ces mots.
@@ -290,7 +291,7 @@ La réponse 1 vaut accord écrit au sens de D-063 pour la commande du lien, ses 
 3. **Les textes** : assez de jours devant le jeu pour toute la relecture, sans délai publié. Le pas-à-pas App Store, 1.9, demande 21 jours avant l'envoi à l'App Store ; viser la même marge ici, avec les contrôles C26 et C27. Un jour sans texte est sauté (D-077 point 3) : le relecteur pourrait tomber dessus.
 4. **La version dans TestFlight** : si elle ne vient pas de f383ba0, refaire les contrôles de la partie 2 (tableau) sur sa version.
 5. **Le calendrier de l'équipe pendant la relecture** : la mise en ligne du 24 décembre (nouveaux écrans) reste possible, sur « allez-y », et redémarre le serveur quelques secondes. L'essai de la coupure (`web` à 0) ne se fait pas pendant la relecture d'essai, mais après (choix de l'orchestrateur). Si la relecture d'essai dure encore le jour de l'envoi à l'App Store, l'orchestrateur tranche : la coupure pendant cette relecture, ou l'envoi retardé, dit au porteur. Avant la mise en ligne du 24, l'équipe vérifie que la version en relecture (f383ba0) joue encore le parcours du relecteur sur le nouveau serveur.
-6. **Back-end** confirme la ligne du geste 7 (dossier de départ, rôle de base, réglages présents dans le conteneur ponctuel) avant l'envoi du message. Elle n'a jamais tourné chez Scalingo.
+6. **Back-end a confirmé la ligne du geste 7** le 23 décembre, par lecture du code (`rapports/etape3-commande-lien-backend.md`) : dossier de départ `jeu/`, Node 22.24.0, réglages lus comme le serveur, droits en base suffisants en mode repli, rien d'affiché que le lien ou des nombres. L'outil et ce qu'il importe sont identiques entre la version en ligne (f383ba0) et le dépôt. Elle n'a jamais tourné chez Scalingo : d'où la ligne « se termine sans rien afficher » de « Si ça bloque ».
 7. **Le circuit** : Cohérence, puis le Vérificateur, sur le modèle de relecture (D-071, D-088), sont passés ; leurs corrections sont appliquées.
 
 ---
