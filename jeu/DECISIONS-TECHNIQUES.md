@@ -2,6 +2,26 @@
 
 *Étape 1, travail A (D-064). Back-end et Front-end, ensemble, 16 octobre 2026. Ce document arrête les choix techniques que D-048 et D-062 (point 5) laissent à l'équipe, pour le jeu entier dans une application iPhone testée par TestFlight. Il remplace la version de la phase 0 (D-060, 15 octobre 2026). Il garde ce qui tient, et dit ce qui change, à partir du plan de D-064 (`docs/etape-6/plan-jeu-entier.md`, et le détail de `plan-jeu-entier-equipe.md`, partie 2). Il ne décide rien de ce qui revient au porteur, et n'engage aucune dépense (D-063). Le contrat est dans `jeu/CONTRAT.md`, ses types dans `jeu/src/contrat.ts`, le format des textes dans `jeu/textes/FORMAT.md`. Mis à jour le même jour avec le serveur (travail D) et la coquille iOS (travail E) : ce qui est fait, ce qui est vérifié et ce qui reste à prouver (partie 5), la liste des réglages (1.17). À relire par Cohérence puis par le Vérificateur.*
 
+## Les numéros de migration réservés (le jeu entier avant la sortie)
+
+*Lot 0, le socle, 23 décembre 2026 (`docs/etape-6/plan-jeu-entier-avant-sortie.md`, partie C). Le lot 0, puis l'intégration, sont les gardiens de ces numéros.*
+
+| Numéro | Pour | Certitude |
+|---|---|---|
+| 0013 | la coupure (son chantier, hors des lots) | réservée à ce chantier, pas encore sur `main` |
+| 0014 | Quitter un cercle (lot 7) : la marque de `premierCercle` dans `vu` | sûre |
+| 0015 | la pause et le sommeil (lot 2) | seulement si le lot en a besoin |
+| 0016 | les tempéraments (lot 1) | seulement si le lot en a besoin |
+| 0017 | le dimanche soir (lot 3) | seulement si le lot en a besoin |
+| 0018 | le cercle vu (lot 4) | seulement si le lot en a besoin |
+
+- Un lot ne prend que son numéro, et aucun autre. Les lots 0, 5 et 6 n'ont pas de migration.
+- Le chargeur refuse les trous (`lireMigrations`, `src/base/migrations.ts`). Une migration ne fusionne donc qu'une fois toutes les plus basses sur `main`.
+- Si un numéro reste inutilisé, le gardien le libère et renumérote les suivants avant leur fusion. C'est permis tant qu'aucune de ces migrations n'a été jouée en ligne. Une migration jouée ne change plus.
+- **Dans sa copie, un lot écrit sa migration sous le premier numéro libre de cette copie**, et non sous son numéro réservé : sans cela, le chargeur refuse le trou, et aucun test avec base ne tourne. Le gardien la renumérote à la fusion.
+- **Le numéro ne s'écrit nulle part ailleurs** : ni dans le code, ni dans les tests, ni dans les commentaires. On écrit « la migration de Quitter », et l'on renvoie à cette section pour le numéro.
+- **Chaque lot dit « migration : oui ou non » dans son rapport, dès qu'il le sait.** Un numéro « seulement si besoin » bloque les suivants tant qu'on ne sait pas s'il sert.
+
 ## En bref
 
 - **La pile du serveur ne change pas** : Node 22, TypeScript lu tel quel, PostgreSQL, deux bibliothèques (`pg`, `oauth4webapi`). Le message de 18h part vers Apple avec les seuls modules de Node.
