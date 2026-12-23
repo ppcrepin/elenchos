@@ -40,7 +40,7 @@ const REGLAGES: Reglages = {
 };
 /** 3.3e : un dimanche où seule la phrase de la semaine tombe, le curseur le plus large (des Neutre seulement). */
 const PHRASE: Revelation = {
-  texte: null, reprise: null,
+  texte: null, reprise: null, jour: '2026-12-15',
   etapes: [{ id: 'phrase', type: 'phrase_semaine', phrase: 'Entre précaution et innovation, tu ne tranches pas.', curseur: { tension: 'P', net: false, centre: 500, largeur: 950 } }],
 };
 

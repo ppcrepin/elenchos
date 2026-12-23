@@ -112,7 +112,7 @@ const REVELATION: Revelation = {
     { id: 'vote', type: 'vote', vote: { titre: 'Texte rejeté.', ligne: 'Le 9\u00a0octobre 2024. Le Sénat devait encore voter.' },
       avis: [{ cercle: FAMILLE, avis: { ligne: 'Ton cercle, lui, l’aurait adopté.', comptes: [0, 1, 0, 3, 1], milieu: [4] } }] },
   ],
-  reprise: null,
+  reprise: null, jour: '2026-12-15',
 };
 const REGLAGES: Reglages = {
   pseudo: 'Hélène', voie: 'google', cercles: [FAMILLE], message: { actif: true }, mesures: { compter: true }, finDuTest: null,

@@ -305,7 +305,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
         assert.deepEqual(Object.keys(e).sort(), cles);
         if (e.type === 'attribution') assert.deepEqual(Object.keys(e.carte).sort(), ['auteur', 'pari', 'position', 'raison', 'saRaison', 'verdict']);
       }
-      assert.deepEqual(Object.keys(r).sort(), ['etapes', 'reprise', 'texte']);
+      assert.deepEqual(Object.keys(r).sort(), ['etapes', 'jour', 'reprise', 'texte']);
       // La fiche de A, après : le vote, l'auteur, les quatre raisons et leurs députés, le lien.
       const apres = await appel('Marie', 'POST', '/api/fiche', { texte: id('A') });
       const A = textes.get('A') as TexteGarde;
@@ -391,6 +391,36 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       }
     });
 
+    test('J1 · rouverte à 17h58, « Suivant » à 18h00:30 : le signal de la révélation d’hier ne déplace pas la reprise de celle du jour', async () => {
+      // Revue du lot 3, constat 2. Marie rouvre la révélation de lundi mardi à 17h58, puis touche « Suivant » à 18h00:30,
+      // et va jusqu'à la fin : la révélation de mardi, tombée à 18h, garde sa reprise au début.
+      const marque = async (jour: string) => (await base.admin.query<{ etape: string }>(
+        'SELECT etape FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Marie').id, jour])).rows[0]?.etape ?? null;
+      const signal = async (corps: Record<string, unknown>) => (await appel('Marie', 'POST', '/api/revelation/etape', corps)).json;
+      const lundi = await marque(JOUR(0));
+      assert.equal(await marque(JOUR(1)), null);
+      try {
+        s.horloge.regler(A_PARIS(JOUR(1), 17, 58));
+        const hier = await revelation('Marie');
+        assert.equal(hier.jour, JOUR(0));
+        s.horloge.regler(A_PARIS(JOUR(1), 18, 0, 30));
+        for (const etape of ['vote', 'fin']) assert.deepEqual((await signal({ etape, jour: hier.jour })).donnees, { note: true });
+        assert.equal(await marque(JOUR(1)), null, 'la reprise de mardi ne bouge pas');
+        assert.equal(await marque(JOUR(0)), lundi, 'celle de lundi non plus : son 18h est passé');
+        // Le jour du moment, le signal se garde ; sans jour (une application d'avant la revue), aussi, comme avant.
+        await signal({ etape: 'vote', jour: JOUR(1) });
+        assert.equal(await marque(JOUR(1)), 'vote');
+        await base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Marie').id, JOUR(1)]);
+        await signal({ etape: 'vote' });
+        assert.equal(await marque(JOUR(1)), 'vote');
+        for (const corps of [{ etape: 'vote', jour: 'mardi' }, { etape: 'vote', jour: 3 }, { jour: JOUR(1) }, { etape: 'vote', jour: JOUR(1), autre: 1 }]) {
+          assert.equal((await signal(corps)).erreur, 'requete_invalide', JSON.stringify(corps));
+        }
+      } finally {
+        await base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Marie').id, JOUR(1)]);
+      }
+    });
+
     test('J2 · mardi : le jumeau compte juste et se dit (D-024) ; « Sa raison » sous une raison cachée manquée (R5)', async () => {
       await pointsDeMarie(FAMILLE.id, 5, JOUR(1));
       s.horloge.regler(A_PARIS(JOUR(1), 18, 5));
@@ -469,7 +499,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
         ...voteEtAuteurs('F', 'Marie', avisF),
       ]);
       const h = await revelation('Hugo');
-      assert.deepEqual(h, { texte: { id: id('F'), titre: 'Texte F' }, etapes: voteEtAuteurs('F', 'Hugo', avisF), reprise: null });
+      assert.deepEqual(h, { texte: { id: id('F'), titre: 'Texte F' }, etapes: voteEtAuteurs('F', 'Hugo', avisF), reprise: null, jour: JOUR(5) });
     });
 
     test('J7 · dimanche : entre 18h et 18h11, les titres se calculent sans s’écrire ; à 18h11, ils se figent, une fois', async () => {

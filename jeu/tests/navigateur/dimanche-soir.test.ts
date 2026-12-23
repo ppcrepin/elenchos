@@ -38,6 +38,8 @@ const HUGO = v('m-hugo', 'Hugo', 'H');
 const PAUL = v('m-paul', 'Paul', 'P');
 const INES = v('m-ines', 'Inès', 'I');
 const TEXTE = { id: 'T17', titre: 'Cantine gratuite en primaire' };
+/** Le jour révélé (`Revelation.jour`), que l'application renvoie avec chaque étape vue. */
+const JOUR = '2026-12-15';
 const S: CurseurAffiche = { tension: 'S', net: true, centre: 167, largeur: 250 };
 
 const VOTE: EtapeRevelation = {
@@ -94,7 +96,7 @@ describe('le dimanche soir : les badges rares et la phrase de la semaine (3.2, 3
   for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
     for (const theme of ['clair', 'sombre', 'soir'] as Theme[]) {
       test(`${taille}, ${theme} : chaque écran du dimanche passe les vérifications communes, et chaque étape est signalée`, async () => {
-        const srv = serveur({ texte: TEXTE, etapes: ETAPES, reprise: null });
+        const srv = serveur({ texte: TEXTE, etapes: ETAPES, reprise: null, jour: JOUR });
         const o = await ouvrirPage({ taille, theme, pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
         try {
           await attendreEcran(o.page, 'revelation_vote');
@@ -118,7 +120,7 @@ describe('le dimanche soir : les badges rares et la phrase de la semaine (3.2, 3
   }
 
   test('les badges : un titulaire, deux, trois ; « Badge rare · {cercle} » ; le singulier et le pluriel', async () => {
-    const srv = serveur({ texte: TEXTE, etapes: ETAPES.slice(2), reprise: null });
+    const srv = serveur({ texte: TEXTE, etapes: ETAPES.slice(2), reprise: null, jour: JOUR });
     const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       const attendus: [string, string, string, string[]][] = [
@@ -151,7 +153,7 @@ describe('le dimanche soir : les badges rares et la phrase de la semaine (3.2, 3
 
   test('la phrase de la semaine : son curseur ; encore flou : sans curseur', async () => {
     for (const [etape, avecCurseur] of [[PHRASE, true], [{ ...PHRASE, phrase: 'Cette semaine, ton portrait est encore flou. Chaque réponse le précise.', curseur: null }, false]] as const) {
-      const srv = serveur({ texte: TEXTE, etapes: [etape as EtapeRevelation], reprise: null });
+      const srv = serveur({ texte: TEXTE, etapes: [etape as EtapeRevelation], reprise: null, jour: JOUR });
       const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
       try {
         await attendreEcran(o.page, 'revelation_phrase');
@@ -167,7 +169,7 @@ describe('le dimanche soir : les badges rares et la phrase de la semaine (3.2, 3
   });
 
   test('le vote à deux cercles : un écran par cercle, le vote en tête de chacun, « Famille · 1 sur 2 », un graphique chacun', async () => {
-    const srv = serveur({ texte: TEXTE, etapes: [VOTE, AUTEURS], reprise: null });
+    const srv = serveur({ texte: TEXTE, etapes: [VOTE, AUTEURS], reprise: null, jour: JOUR });
     const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       const ecrans: [string, string][] = [['Famille · 1 sur 2', 'Ton cercle, lui, l’aurait adopté.'], ['Amis · 2 sur 2', 'Ton cercle, lui, était partagé.']];
@@ -184,7 +186,7 @@ describe('le dimanche soir : les badges rares et la phrase de la semaine (3.2, 3
       await attendreEcran(o.page, 'revelation_auteurs');
       assert.deepEqual(srv.signales, ['vote', 'auteurs']);
       // Un seul cercle : son nom seul, sans repère.
-      const seul = serveur({ texte: TEXTE, etapes: [{ ...VOTE, avis: VOTE.type === 'vote' ? VOTE.avis.slice(0, 1) : [] } as EtapeRevelation], reprise: null });
+      const seul = serveur({ texte: TEXTE, etapes: [{ ...VOTE, avis: VOTE.type === 'vote' ? VOTE.avis.slice(0, 1) : [] } as EtapeRevelation], reprise: null, jour: JOUR });
       const p = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: seul.repondre });
       try {
         await attendreEcran(p.page, 'revelation_vote');
@@ -249,7 +251,7 @@ const TAILLES_D112 = [
 
 /** Ouvre l'écran, zones sûres comprises, et rend ce qui passerait sous le pli (en px) et si le geste principal se voit. */
 async function ouvrirEtMesurer(m: (typeof A_MESURER)[number], t: (typeof TAILLES_D112)[number], theme: Theme = 'soir') {
-  const srv = serveur({ texte: TEXTE_LONG, etapes: m.etapes, reprise: null });
+  const srv = serveur({ texte: TEXTE_LONG, etapes: m.etapes, reprise: null, jour: JOUR });
   const options: OptionsPage = { taille: t.taille, theme, ecran: t.ecran, echelle: 1, pont: { jeton: 'j'.repeat(43) }, api: srv.repondre };
   const o = await ouvrirPage(options);
   const cdp = await o.contexte.newCDPSession(o.page);

@@ -831,6 +831,10 @@ export type Revelation = {
   /** L'étape où reprendre (E3), la dernière vue ; null : depuis le début. Si cette étape a disparu (un départ, règle 4),
    *  le serveur donne la suivante. */
   readonly reprise: string | null;
+  /** Le jour de jeu révélé (« AAAA-MM-JJ »), celui que garde la reprise. L'application le renvoie avec chaque étape vue
+   *  (`POST /api/revelation/etape`) : une révélation restée ouverte à travers 18h ne déplace pas la reprise de la
+   *  suivante (revue du lot 3, constat 2 ; changement du contrat proposé, CONTRAT.md 2.9). */
+  readonly jour: string;
 };
 
 /** 5.4. Avant la révélation : le texte et ta réponse seulement, sans lien officiel. */
@@ -1193,7 +1197,9 @@ export type Routes = {
   'POST /api/repondre': Route<EnvoiReponseDuJour, ReponseFaite, AvecSession | 'accord_requis' | 'texte_ferme' | 'deja_repondu' | 'etape_incorrecte'>;
   // La révélation, la fiche
   'GET /api/revelation': Route<null, Revelation, AvecSession | 'rien_a_reveler'>;
-  'POST /api/revelation/etape': Route<{ readonly etape: string | 'fin' }, { readonly note: true }, AvecSession | 'rien_a_reveler'>;
+  // `jour` : celui de la révélation montrée (`Revelation.jour`) ; un signal d'un autre jour ne se garde pas. Sans lui (une
+  // application d'avant la revue du lot 3), le signal vaut pour la révélation du moment, comme avant.
+  'POST /api/revelation/etape': Route<{ readonly etape: string | 'fin'; readonly jour?: string }, { readonly note: true }, AvecSession | 'rien_a_reveler'>;
   'POST /api/fiche': Route<{ readonly texte: IdTexte }, Fiche, AvecSession | 'pas_encore_revele' | 'introuvable'>;
   'POST /api/vu': Route<{ readonly objet: ObjetVu; readonly cercle: IdCercle | null }, { readonly note: true }, AvecSession | 'introuvable'>;
   // Moi, Réglages, droits

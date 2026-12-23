@@ -34,6 +34,8 @@ const PAUL = v('m-paul', 'Paul', 'P');
 const INES = v('m-ines', 'Inès', 'I');
 const R = (rang: 1 | 2 | 3 | 4) => ({ rang, texte: ['Aucun enfant ne devrait sauter le déjeuner.', 'Ça coûte trop cher.', 'Les familles aisées n’en ont pas besoin.', 'C’est aux communes de décider.'][rang - 1] as string });
 const TEXTE = { id: 'T04', titre: 'Cantine gratuite en primaire' };
+/** Le jour révélé (`Revelation.jour`), que l'application renvoie avec chaque étape vue. */
+const JOUR = '2026-12-15';
 
 const carte = (o: Partial<CarteRevelee>): CarteRevelee => ({ position: 2, raison: R(2), pari: null, auteur: HUGO, verdict: 'faux', saRaison: null, ...o });
 const attribution = (id: string, cercle: typeof FAMILLE, rang: number, total: number, c: CarteRevelee, points: [number, number] | null = null): EtapeRevelation =>
@@ -57,7 +59,7 @@ const ETAPES: EtapeRevelation[] = [
   { id: 't-fidele', type: 'titre', cercle: FAMILLE, titre: 'fidele', titulaires: [THOMAS, INES] },
   { id: 's-famille', type: 'surprise_semaine', cercle: FAMILLE, texte: { id: 'T02', titre: 'Éoliennes en mer près des côtes' } },
 ];
-const REVELATION: Revelation = { texte: TEXTE, etapes: ETAPES, reprise: null };
+const REVELATION: Revelation = { texte: TEXTE, etapes: ETAPES, reprise: null, jour: JOUR };
 /** Les écrans : le vote à deux cercles en prend deux (D-112). */
 const ECRANS: EtapeRevelation[] = ETAPES.flatMap((e): EtapeRevelation[] => (e.type === 'vote' ? e.avis.map(() => e) : [e]));
 const LIGNES = ['Le repas de midi serait gratuit dans toutes les écoles primaires.', 'L’État rembourserait les communes.', 'Objectif : qu’aucun enfant ne saute le déjeuner.'] as const;
@@ -189,7 +191,7 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
       tout = await texte(o.page);
       for (const mot of ['Amis · Cantine gratuite en primaire', 'Tu connais ton monde.', 'C’était Hugo.', 'Sa raison : « Aucun enfant ne devrait sauter le déjeuner. »',
         '1 point aujourd’hui · 1 cette semaine']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
-      assert.deepEqual(srv.corpsDe('POST /api/revelation/etape'), ['a-1', 'a-2', 'a-3', 'a-4'].map((etape) => ({ etape })));
+      assert.deepEqual(srv.corpsDe('POST /api/revelation/etape'), ['a-1', 'a-2', 'a-3', 'a-4'].map((etape) => ({ etape, jour: JOUR })));
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
@@ -308,7 +310,7 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
   });
 
   test('un membre parti après 18h (D-067) : ni pari, ni jumeau, le verdict et « C’était … » ; rien à révéler : la fin, puis Aujourd’hui', async () => {
-    const parti: Revelation = { texte: TEXTE, reprise: null, etapes: [
+    const parti: Revelation = { texte: TEXTE, reprise: null, jour: JOUR, etapes: [
       attribution('a-1', FAMILLE, 1, 1, carte({ pari: 'parti', auteur: HUGO, verdict: 'juste' }), [1, 2]),
     ] };
     let srv = serveur({ revelation: parti });
@@ -331,6 +333,61 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
       assert.deepEqual(srv.corpsDe('POST /api/vu'), []);
       await o.page.getByRole('button', { name: 'Jouer' }).click();
       await attendre(async () => srv.routes().filter((r) => r === 'GET /api/etat').length >= 2);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('rouverte à 17h58, au premier plan après 18h : celle d’hier se ferme, celle du jour s’ouvre ; chaque étape part avec son jour', async () => {
+    // Revue du lot 3, constat 2. Les heures sont celles du serveur (`horloge`), jamais celles du téléphone.
+    const MARDI: Revelation = { ...REVELATION, texte: { id: 'T05', titre: 'Le texte de mardi' }, jour: '2026-12-16' };
+    const avant = { instant: '2026-12-16T16:58:00.000Z', bascule: '2026-12-16T17:00:00.000Z' };
+    const apres = { instant: '2026-12-16T17:00:30.000Z', bascule: '2026-12-17T17:00:00.000Z' };
+    let heure = avant;
+    let aOuvrir = true;
+    const recus: { route: string; corps: unknown }[] = [];
+    const corpsDe = (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps);
+    const repondre = (d: Demande) => {
+      recus.push({ route: d.route, corps: d.corps });
+      switch (d.route) {
+        case 'GET /api/etat': return enveloppe(etat(aOuvrir), heure);
+        case 'GET /api/aujourdhui': return enveloppe(aujourdhui('finir'), heure);
+        case 'GET /api/revelation': return enveloppe(heure === avant ? REVELATION : MARDI, heure);
+        case 'POST /api/vu': aOuvrir = false; return enveloppe({ note: true }, heure);
+        case 'POST /api/revelation/etape': return enveloppe({ note: true }, heure);
+        default: return erreur('introuvable', 404);
+      }
+    };
+    const premierPlan = (page: Page) => page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+    const o = await ouvrirPage({ taille: 'iphone15', pont: { jeton: 'j'.repeat(43) }, api: repondre });
+    try {
+      await attendreEcran(o.page, 'revelation_attribution');
+      await attendre(async () => corpsDe('POST /api/revelation/etape').length === 1);
+      // Au premier plan avant 18h : elle reste où elle était.
+      const etats = corpsDe('GET /api/etat').length;
+      await premierPlan(o.page);
+      await attendre(async () => corpsDe('GET /api/etat').length === etats + 1);
+      await suivant(o.page);
+      await suivant(o.page);
+      await attendre(async () => corpsDe('POST /api/revelation/etape').length === 2);
+      assert.equal(corpsDe('GET /api/revelation').length, 1);
+      // 18h passe : « Suivant » signale encore l'étape de la révélation d'hier, avec son jour.
+      heure = apres;
+      aOuvrir = true;
+      await suivant(o.page);
+      await suivant(o.page);
+      await attendre(async () => corpsDe('POST /api/revelation/etape').length === 3);
+      // Au premier plan, l'état relu dit 18h00:30 : celle d'hier se ferme, celle de mardi s'ouvre, au début.
+      await premierPlan(o.page);
+      await attendre(async () => (await texte(o.page)).includes('Le texte de mardi'));
+      await attendreEcran(o.page, 'revelation_attribution');
+      await attendre(async () => corpsDe('POST /api/revelation/etape').length === 4);
+      assert.deepEqual(corpsDe('POST /api/revelation/etape'),
+        [['a-1', JOUR], ['a-2', JOUR], ['a-3', JOUR], ['a-1', '2026-12-16']].map(([etape, jour]) => ({ etape, jour })));
+      assert.equal(corpsDe('GET /api/revelation').length, 2);
+      assert.equal(await palette(o.page), 'soir');
+      assert.deepEqual(o.refusees, []);
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();

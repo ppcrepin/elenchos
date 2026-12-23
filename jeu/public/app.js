@@ -25,6 +25,7 @@ import * as client from './client.js';
 import { butConnexion, choisirEcran, jetonDuLien } from './ecran.js';
 import { charger, dessiner, oublierLaSession, oublierLeParcours, oublierLesFinsDEffacement } from './ecrans.js';
 import { finirLeRetourDeGoogle, preparerLeRetourDeGoogle } from './ecrans/compte.js';
+import { oublierUneRevelationPassee } from './ecrans/revelation.js';
 import * as natif from './natif.js';
 import { TEXTES } from './textes.js';
 
@@ -173,6 +174,8 @@ async function actualiser() {
     } else if (session !== 'compte') oublierLaSession();
     memoire.etat = r.reponse;
     memoire.horloge = { horloge: r.reponse.horloge, recuA: performance.now() };
+    // Une révélation chargée avant le dernier 18h se ferme ; l'état dit s'il en ouvre une autre (ecrans/revelation.js).
+    oublierUneRevelationPassee(r.reponse.horloge);
     memoire.reseau = 'ok';
   } else {
     memoire.reseau = navigator.onLine ? 'injoignable' : 'hors_ligne';

@@ -64,6 +64,9 @@ const memoire = {
   etat: /** @type {'a_charger' | 'en_cours' | 'chargee' | 'injoignable' | 'rien'} */ ('a_charger'),
   /** @type {Revelation | null} */
   revelation: null,
+  /** Le 18h qui suivait son chargement (`horloge.bascule` de la réponse, l'heure du serveur, jamais celle du téléphone) :
+   *  un état relu après lui dit qu'elle est d'hier (`oublierUneRevelationPassee`). @type {string | null} */
+  jusquA: /** @type {string | null} */ (null),
   /** Les écrans de la révélation reçue (`ecransDe`) : une étape, un écran, sauf le vote à plusieurs avis.
    *  @type {readonly EcranDeRevelation[]} */
   ecrans: /** @type {readonly EcranDeRevelation[]} */ ([]),
@@ -94,6 +97,22 @@ let generation = 0;
  *  constat 1) : la révélation et la fiche de l'ancienne se ferment, sans rien garder, et la palette du soir part. */
 export function oublierLaRevelation() {
   generation += 1;
+  fermer();
+  memoire.mode = 'auto';
+  memoire.index = 0;
+  memoire.retournee = false;
+  memoire.focus = null;
+  memoire.refermee = false;
+  paletteDuSoir(false);
+}
+
+/** L'état relu (au retour au premier plan, au toucher d'un message, au retour du réseau : app.js, `actualiser`) donne
+ *  l'heure du serveur. Si elle a passé le 18h qui suivait le chargement de la révélation, celle-ci est d'hier : elle se
+ *  ferme, avec la fiche ouverte par-dessus, sans rien garder, et l'état décide s'il en ouvre une autre (E3). Marie
+ *  l'avait rouverte à 17h58 : de retour à 18h05, elle voit celle du jour, pas la fin de celle d'hier (revue du lot 3,
+ *  constat 2). @param {import('../../src/contrat.ts').Horloge} horloge */
+export function oublierUneRevelationPassee(horloge) {
+  if (memoire.jusquA === null || Date.parse(horloge.instant) < Date.parse(memoire.jusquA)) return;
   fermer();
   memoire.mode = 'auto';
   memoire.index = 0;
@@ -204,6 +223,7 @@ async function chargerRevelation(g) {
   }
   const rev = r.reponse.donnees;
   memoire.revelation = rev;
+  memoire.jusquA = r.reponse.horloge.bascule;
   memoire.ecrans = ecransDe(rev);
   memoire.etat = 'chargee';
   const reprise = memoire.mode === 'revoir' || rev.reprise === null ? -1 : memoire.ecrans.findIndex((x) => x.etape.id === rev.reprise);
@@ -235,7 +255,8 @@ function ecransDe(rev) {
     : [{ etape, avis: 0 }]));
 }
 
-/** Montre l'écran `i` (ou la fin), carte fermée, et signale son étape au serveur (E3). @param {number} i
+/** Montre l'écran `i` (ou la fin), carte fermée, et signale son étape au serveur (E3), avec le jour de la révélation :
+ *  le serveur ne garde pas le signal d'une révélation d'hier (revue du lot 3, constat 2). @param {number} i
  *  @param {Gestes} g @param {boolean} [rendre] */
 function aller(i, g, rendre = true) {
   const rev = memoire.revelation;
@@ -247,7 +268,7 @@ function aller(i, g, rendre = true) {
   const id = memoire.index < n ? (memoire.ecrans[memoire.index]?.etape.id ?? null) : 'fin';
   if (id !== null && id !== memoire.signalee) {
     memoire.signalee = id;
-    void g.appeler('POST /api/revelation/etape', { etape: id });
+    void g.appeler('POST /api/revelation/etape', { etape: id, jour: rev.jour });
   }
   if (rendre) g.rendre();
 }
@@ -255,6 +276,7 @@ function aller(i, g, rendre = true) {
 function fermer() {
   memoire.ouverte = false;
   memoire.revelation = null;
+  memoire.jusquA = null;
   memoire.ecrans = [];
   memoire.etat = 'a_charger';
   memoire.fiche = null;

@@ -110,6 +110,8 @@ const ID_TEXTE = /^T[0-9]{2,4}$/;
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 /** Une étape telle que l'application la renvoie (la forme de `reprise_revelation.etape`, migration 0001). */
 const ETAPE = /^[A-Za-z0-9_-]{1,64}$/;
+/** Un jour de jeu, tel que `Revelation.jour` le donne. */
+const JOUR_ISO = /^\d{4}-\d{2}-\d{2}$/;
 const TITRES: readonly Titre[] = ['devin', 'mystere', 'fidele'];
 /** Les badges rares d'un cercle, dans l'ordre de la révélation (CONTRAT.md, 2.9, étape 4). */
 const BADGES: readonly Badge[] = ['pas_de_cote', 'sans_faute'];
@@ -695,6 +697,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
         texte: texte !== null && voteEtAuteurs ? texteNomme(texte) : null,
         etapes,
         reprise: repriseDans(reprise, etapes, ids),
+        jour,
       },
       fin: reprise === 'fin',
       vue: reprise,
@@ -841,14 +844,22 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     },
     'POST /api/revelation/etape': {
       lire(corps) {
-        if (!champsExacts(corps, ['etape']) || typeof corps.etape !== 'string') return undefined;
-        return corps.etape === 'fin' || ETAPE.test(corps.etape) ? { etape: corps.etape } : undefined;
+        // `{ etape }` (une application d'avant la revue du lot 3) ou `{ etape, jour }` ; rien d'autre.
+        const cles = corps === null ? '' : Object.keys(corps).sort().join(',');
+        const etape = corps?.etape;
+        if ((cles !== 'etape' && cles !== 'etape,jour') || typeof etape !== 'string' || !(etape === 'fin' || ETAPE.test(etape))) return undefined;
+        if (cles === 'etape') return { etape };
+        const jour = corps?.jour;
+        return typeof jour === 'string' && JOUR_ISO.test(jour) ? { etape, jour } : undefined;
       },
       async traiter(ctx, e) {
         if (!avecSession(ctx)) return { erreur: 'non_connecte' };
         const issue = await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
           const r = await calculer(c, ctx.session.joueur, ctx.maintenant, SANS_ECRIRE);
           if (r.revelation === null) return 'rien' as const;
+          // Le signal d'une révélation d'un autre jour (restée ouverte à travers 18h : Marie touche « Suivant » à 18h00:30
+          // sur celle d'hier) ne déplace pas la reprise de celle du jour (revue du lot 3, constat 2).
+          if (e.jour !== undefined && e.jour !== r.jour) return 'note' as const;
           // Une étape qui vient de disparaître (un départ) se garde quand même, si elle est de ses cercles : la reprise
           // donnera la suivante. Une autre forme n'est pas gardée.
           const connue = e.etape === 'fin' || r.revelation.etapes.some((x) => x.id === e.etape) || desMiens(e.etape, r.cercles);
