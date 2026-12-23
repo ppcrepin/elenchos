@@ -208,6 +208,10 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(json.appareils.length >= 1, true);
       assert.equal(json.defi_en_cours.textes_devines, 0);
       assert.equal(json.portrait.curseurs.length, 8);
+      // Une lecture gardée sans celle d'avant (écrite avant la migration 0013) : `tensions_comparees` vaut null.
+      const deMarie = (await fichierDe(await sessionDe(m.marie.id))).json.tensions_nettes_au_dernier_dimanche;
+      assert.deepEqual(Object.keys(deMarie), ['dimanche', 'tensions', 'tensions_comparees']);
+      assert.equal(deMarie.tensions_comparees, null);
       // Rien de Marie, ni d'un autre : ni pseudo, ni identifiant, ni empreinte, ni jeton.
       for (const autre of [m.marie, m.paul, m.lea, m.ines]) {
         assert.ok(!f.contenu.includes(autre.pseudo), autre.pseudo);

@@ -34,6 +34,7 @@ import { randomBytes } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
 import { enTransaction } from '../../src/base/connexion.ts';
 import type { EtapeRevelation, FichierTextes, Revelation, Visage } from '../../src/contrat.ts';
+import { F } from '../../src/regles/fraction.ts';
 import { curseurDepuis } from '../../src/regles/portrait.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { ajouterJours, instantParis } from '../../src/serveur/horloge.ts';
@@ -470,9 +471,12 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       const x = await revelation('Xavier');
       assert.deepEqual(phrase(x), { id: 'phrase', type: 'phrase_semaine', phrase: typographier('Cette semaine, ton portrait est encore flou. Chaque réponse le précise.'), curseur: null });
       assert.deepEqual(await lectureGardee('Xavier'), [{ jour: DIMANCHE_2, nettes: 0 }]);
-      // Zoé : net depuis le 25 octobre (sans lecture gardée ce soir-là : elle se refait), une seule réponse cette semaine.
+      // Zoé : nette depuis le 25 octobre, une seule réponse cette semaine. Elle n'avait pas ouvert sa révélation ce soir-là :
+      // rien ne s'est gardé, la phrase qu'elle n'a pas reçue ne lui fait rien perdre (Game design, 23 décembre, partie C) :
+      // ce dimanche, sa phrase le lui dit, comparée à son arrivée.
       const z = await revelation('Zoe');
-      assert.deepEqual(z.etapes.map((e) => e.type), ['vote', 'auteurs', 'titre'], 'le vote, les auteurs, Le Fidèle de Yann ; pas de phrase');
+      assert.deepEqual(z.etapes.map((e) => e.type), ['vote', 'auteurs', 'titre', 'phrase_semaine'], 'le vote, les auteurs, Le Fidèle de Yann, la phrase');
+      assert.equal(phrase(z)?.phrase, typographier('Entre sécurité et liberté, tu choisis le plus souvent la sécurité.'));
       assert.deepEqual(await lectureGardee('Zoe'), [{ jour: DIMANCHE_2, nettes: 1 }]);
       // « Nouveau » dort ce dimanche : Vic et Wanda n'ont répondu à aucun des sept derniers textes, il ne reste qu'Uma et
       // Paul hors pause (règle 5 ; lot 2, eveil.ts). Ni titre ni Sans-Faute : Uma, sans réponse à T17, n'a rien à révéler.
@@ -484,6 +488,64 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       const w = await appel('Wanda', 'GET', '/api/revelation');
       assert.equal(w.json.erreur, 'rien_a_reveler');
       assert.deepEqual(await lectureGardee('Wanda'), []);
+    });
+
+    test('une phrase pas reçue ne fait rien perdre : Lou, sans révélation le 1er novembre, apprend le 8 sa tension devenue nette ; la même jusqu’au lundi 18h', async () => {
+      // Game design, 23 décembre, partie C (l'exemple de Léa). Lou est dans « Dort » avec deux membres qui ne répondent
+      // jamais : le cercle dort. Elle répond à l'entrée et aux textes des jours, jamais à celui du samedi : pas de
+      // révélation le 25 octobre (cinq sécurités et l'entrée, pas encore nette), ni le 1er novembre (dix, nette : elle l'est
+      // devenue cette semaine-là), donc pas de phrase. La semaine d'après, elle ne répond qu'au texte du samedi, sur une
+      // autre tension : le 8 novembre, sa phrase lui dit sa tension, comparée à son arrivée. À la lettre d'avant (le
+      // dimanche d'avant recalculé, où elle était déjà nette), elle n'aurait jamais été dite.
+      const DORT = { id: '00000000-0000-4000-8000-0000000d3a05', nom: 'Dort-Q8' };
+      const DIMANCHE_3 = JOUR(22);
+      for (const [nom, rond] of [['Lou', 'O'], ['Rose', 'R'], ['Sam', 'S']] as const) J[nom] = await nouveauJoueur(base, `${nom}-Q8`, rond);
+      await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [DORT.id, DORT.nom]);
+      for (const [i, nom] of ['Lou', 'Rose', 'Sam'].entries()) {
+        await base.admin.query('INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, $4, $5)',
+          [DORT.id, n(nom).id, n(nom).rond, i === 0, new Date(Date.UTC(2026, 9, 5, 12, 0, i))]);
+      }
+      for (const texte of ['T01', ...[2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 21].map(T)]) {
+        await base.admin.query('INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, $2, $3, $4, $5)',
+          [n('Lou').id, texte, texte === 'T01' ? 'entree' : 'jour', chiffrerReponse(CLE_REPONSES_TEST, n('Lou').id, texte, SECURITE as never), n('Lou').consentement]);
+      }
+      const gardee = async () => (await base.admin.query<{ jour: string; nettes: number; avant: number | null }>(
+        'SELECT jour::text AS jour, nettes, nettes_avant AS avant FROM portrait_dimanche WHERE joueur_id = $1', [n('Lou').id])).rows;
+      // Dix arbitrages nets vers la sécurité, et l'entrée, qui y penche (w = 1/2) : W = 21/2.
+      const attendue = { id: 'phrase', type: 'phrase_semaine', phrase: typographier('Entre sécurité et liberté, tu choisis le plus souvent la sécurité.'),
+        curseur: curseurAffiche('S', curseurDepuis(F(21, 2), 0)) };
+      for (const dimanche of [DIMANCHE_1, DIMANCHE_2]) {
+        s.horloge.regler(A_PARIS(dimanche, 18, 20));
+        assert.equal((await appel('Lou', 'GET', '/api/revelation')).json.erreur, 'rien_a_reveler', dimanche);
+      }
+      assert.deepEqual(await gardee(), []);
+      s.horloge.regler(A_PARIS(DIMANCHE_3, 18, 5));
+      const avant = await revelation('Lou');
+      assert.deepEqual(avant.etapes.map((e) => e.type), ['vote', 'auteurs', 'phrase_semaine']);
+      assert.deepEqual(phrase(avant), attendue);
+      assert.deepEqual(await gardee(), [], 'avant 18h11, rien ne se garde');
+      // À 18h11, la lecture se garde, avec celle à laquelle la phrase s'est comparée (l'arrivée : rien de net).
+      s.horloge.regler(A_PARIS(DIMANCHE_3, 18, 11));
+      assert.deepEqual(phrase(await revelation('Lou')), attendue);
+      assert.deepEqual(await gardee(), [{ jour: DIMANCHE_3, nettes: 1, avant: 0 }]);
+      // Relue ensuite, jusqu'au lundi 18h : la même phrase, comparée à la même lecture.
+      for (const [jour, h, m] of [[DIMANCHE_3, 22, 0], [JOUR(23), 17, 59]] as const) {
+        s.horloge.regler(A_PARIS(jour, h, m));
+        assert.deepEqual(phrase(await revelation('Lou')), attendue, `${jour} ${h}h${m}`);
+      }
+      assert.deepEqual(await gardee(), [{ jour: DIMANCHE_3, nettes: 1, avant: 0 }]);
+      // « Emporter mes données » : la lecture du dimanche, et celle à laquelle sa phrase s'est comparée, de même forme.
+      const fichier = async (nom: string) => {
+        const r = await appel(nom, 'GET', '/api/reglages/donnees');
+        assert.equal(r.statut, 200, r.texte);
+        return JSON.parse((r.json.donnees as { contenu: string }).contenu).tensions_nettes_au_dernier_dimanche;
+      };
+      const securite = typographier('entre la sécurité et la liberté');
+      assert.deepEqual(await fichier('Lou'), { dimanche: DIMANCHE_3, tensions: [securite], tensions_comparees: [] });
+      // Marie : sa phrase du 1er novembre s'est comparée à sa lecture du 25 octobre.
+      assert.deepEqual(await fichier('Marie'), { dimanche: DIMANCHE_2, tensions: [securite], tensions_comparees: [securite] });
+      // Wanda n'a jamais eu de phrase : rien n'est gardé.
+      assert.equal(await fichier('Wanda'), null);
     });
 
     test('vu annoncé : la marque la plus avancée, qui ne recule pas ; rien avant 18h ; au 18h suivant, même ce que sa révélation n’annonçait pas', async () => {

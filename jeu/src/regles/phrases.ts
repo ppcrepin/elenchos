@@ -67,7 +67,8 @@ export type PhraseDimanche = {
 export function phraseDimanche(entree: {
   /** Le portrait complet du joueur à cet instant (Moi). */
   readonly portrait: Portrait;
-  /** Les tensions nettes à la lecture du dimanche précédent (premier dimanche : après l'entrée). */
+  /** Les tensions nettes à la dernière lecture gardée, sinon à l'arrivée (après l'entrée) : jamais au dimanche d'avant
+   *  recalculé (Game design, 23 décembre, lot3-questions-game-design.md, partie C ; serveur/badges.ts). */
   readonly nettesAuparavant: readonly CodeTension[];
   /** Ses réponses aux 7 textes de la semaine (jamais l'entrée). Un texte sorti des portraits n'y compte pas. */
   readonly reponsesSemaine: readonly ReponseDatee[];

@@ -27,7 +27,8 @@
 // - temperament : une part des réponses d'un joueur sur deux mois (règle 13 : L'Original, souvent seul de son côté ;
 //   Le Pont, souvent neutre sur les textes qui divisent ; Le Mesuré, souvent neutre ; Le Tranché, souvent « Très … ») ;
 // - portrait_dimanche.nettes : quelles tensions étaient nettes au dernier dimanche, sans leur sens (une ligne par
-//   joueur) ;
+//   joueur) ; portrait_dimanche.nettes_avant (migration 0013) : de même, à la lecture à laquelle la phrase de ce
+//   dimanche s'est comparée (la lecture gardée d'avant, ou l'arrivée), même durée que la ligne ;
 // - compte_semaine, compte_texte_cercle : des comptes de cartes justes, fausses ou passées, sans aucune position.
 // - miroir.trouves (migration 0006) : combien des trois réponses d'entrée de l'invité le créateur a trouvées, par leur
 //   côté, comme le score du défi ; il part avec ce score (déclencheur miroir_apres_score).
@@ -184,8 +185,8 @@ export const CARTE: Record<string, Table> = {
       membre_id: 'reference', depuis: 'date' },
   },
   portrait_dimanche: {
-    usage: 1, duree: 'Une seule lecture par joueur, remplacée chaque dimanche',
-    colonnes: { joueur_id: 'reference', jour: 'date', nettes: 'entier' },
+    usage: 1, duree: 'Une seule ligne par joueur, remplacée chaque dimanche : la lecture du dimanche, et celle à laquelle sa phrase s’est comparée (nettes_avant, migration 0013), qui part avec elle. Effacée avec le joueur',
+    colonnes: { joueur_id: 'reference', jour: 'date', nettes: 'entier', nettes_avant: 'entier' },
   },
   vu: {
     usage: 1, duree: 'Sans heure. Révélation : jusqu’au 18h suivant (ménage). Objets d’un cercle : jusqu’au départ de ce cercle. Barre pleine, et l’écran d’arrêt « Elenchos s’arrête le … » (objet fin_du_test, migration 0010) : tant que le compte existe',

@@ -27,11 +27,14 @@
 // - LA PHRASE DU DIMANCHE D (règle 18). Le portrait « à cet instant (réponse du dimanche comprise) », c'est l'entrée et
 //   les textes des jours jusqu'à D, à 18h10 au plus tard : une réponse au texte du lundi, ouvert à 18h, n'y entre pas,
 //   pour que la révélation reste la même jusqu'au lundi 18h. La semaine : les textes des jours D − 6 à D, ceux du
-//   Fidèle (regles.md, « La semaine »). La lecture du dimanche précédent : la ligne de `portrait_dimanche` si elle
-//   porte le dimanche D − 7 ; sinon le même calcul, refait au dimanche D − 7 (au premier dimanche : l'entrée seule,
-//   « depuis l'arrivée »). À la lecture qui fige, à partir de 18h11, la ligne devient celle du dimanche D (« une seule
-//   lecture, remplacée chaque dimanche », docs/etape-6/donnees.md). Relue le même soir, la phrase se refait avec le
-//   calcul de D − 7, qui rend la même chose.
+//   Fidèle (regles.md, « La semaine »). « Depuis la lecture du dimanche précédent » se lit « depuis la dernière lecture
+//   gardée, sinon depuis l'arrivée » (Game design, 23 décembre, lot3-questions-game-design.md, partie C) : une phrase
+//   que le joueur n'a pas reçue (pas de révélation ce dimanche-là) ne lui fait rien perdre, et une tension devenue
+//   nette cette semaine-là lui est dite le dimanche suivant. La lecture gardée : la ligne de `portrait_dimanche`, si
+//   elle porte un dimanche d'avant D ; sinon l'entrée seule (« depuis l'arrivée »). Jamais le dimanche D − 7 recalculé.
+//   À la lecture qui fige, à partir de 18h11, la ligne devient celle du dimanche D (« une seule lecture, remplacée
+//   chaque dimanche », docs/etape-6/donnees.md), et garde la lecture à laquelle la phrase s'est comparée
+//   (`nettes_avant`, migration 0013) : relue jusqu'au lundi 18h, la phrase se refait avec elle, et reste la même.
 // - LE CURSEUR DE LA PHRASE : celui du portrait du dimanche, sur la tension de la phrase. Le portrait encore flou
 //   (règle 18, forme 3) ne parle d'aucune tension : pas de curseur (`curseur: null`, changement du contrat proposé).
 
@@ -201,10 +204,16 @@ export type PhraseDuDimanche = {
 export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: string, dimanche: string, figer: boolean): Promise<PhraseDuDimanche> {
   const reponses = await lireReponsesDatees(c, cle, [joueur], { jusquAu: dimanche });
   const p = portraitAu(reponses, dimanche);
-  const precedent = ajouterJours(dimanche, -7);
-  const ligne = (await c.query<{ jour: string; nettes: number }>(
-    'SELECT jour::text AS jour, nettes FROM portrait_dimanche WHERE joueur_id = $1', [joueur])).rows[0];
-  const nettesAuparavant = ligne?.jour === precedent ? depuisBits(ligne.nettes) : nettesDe(portraitAu(reponses, precedent));
+  const ligne = (await c.query<{ jour: string; nettes: number; avant: number | null }>(
+    'SELECT jour::text AS jour, nettes, nettes_avant AS avant FROM portrait_dimanche WHERE joueur_id = $1', [joueur])).rows[0];
+  // L'arrivée : l'entrée seule, telle qu'elle est lue ce dimanche (en tête).
+  const aLArrivee = (): CodeTension[] => nettesDe(portrait(reponses.filter((r) => r.jour === null).map((r) => dateeAu(r, dimanche))));
+  // La lecture à laquelle cette phrase se compare (en tête) : la dernière gardée avant ce dimanche ; ce dimanche déjà
+  // gardé (relu jusqu'au lundi 18h), celle à laquelle elle s'est comparée ; sinon l'arrivée. Une ligne d'un dimanche plus
+  // récent (l'horloge ne recule pas en ligne) ne dit rien de ce qui précédait celui-ci : l'arrivée.
+  const nettesAuparavant = ligne === undefined || ligne.jour > dimanche ? aLArrivee()
+    : ligne.jour < dimanche ? depuisBits(ligne.nettes)
+    : ligne.avant === null ? aLArrivee() : depuisBits(ligne.avant);
   const debut = ajouterJours(dimanche, -6);
   const r = phraseDimanche({
     portrait: p,
@@ -213,9 +222,10 @@ export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: st
   });
   if (figer) {
     await c.query(
-      `INSERT INTO portrait_dimanche (joueur_id, jour, nettes) VALUES ($1, $2, $3)
-       ON CONFLICT (joueur_id) DO UPDATE SET jour = EXCLUDED.jour, nettes = EXCLUDED.nettes WHERE portrait_dimanche.jour < EXCLUDED.jour`,
-      [joueur, dimanche, enBits(r.nettes)]);
+      `INSERT INTO portrait_dimanche (joueur_id, jour, nettes, nettes_avant) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (joueur_id) DO UPDATE SET jour = EXCLUDED.jour, nettes = EXCLUDED.nettes, nettes_avant = EXCLUDED.nettes_avant
+       WHERE portrait_dimanche.jour < EXCLUDED.jour`,
+      [joueur, dimanche, enBits(r.nettes), enBits(nettesAuparavant)]);
   }
   return { phrase: r.phrase, curseur: r.tension === null ? null : curseurAffiche(r.tension, p[r.tension]) };
 }

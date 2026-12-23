@@ -56,7 +56,7 @@ export const DROITS: Record<Module, DroitsModule> = {
       compte_texte_cercle: ['SELECT', 'INSERT', 'UPDATE(attributions, fausses)'],
       titre: ['SELECT', 'INSERT'],
       temperament: ['SELECT', 'INSERT', 'UPDATE(depuis)', 'DELETE'],
-      portrait_dimanche: ['SELECT', 'INSERT', 'UPDATE(jour, nettes)'], // une ligne, remplacée chaque dimanche
+      portrait_dimanche: ['SELECT', 'INSERT', 'UPDATE(jour, nettes, nettes_avant)'], // une ligne, remplacée chaque dimanche (nettes_avant : migration 0013)
       vu: ['SELECT', 'INSERT'],
       // La marque de l'écran Répondre ; « consommée » une fois (sa date devient celle de la fermeture du texte) par la
       // durée de la raison ou par un refus après 18h, pour les compter une fois par joueur et par texte (2-6).

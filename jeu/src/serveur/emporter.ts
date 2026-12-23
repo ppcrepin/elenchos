@@ -200,7 +200,8 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
     const temperaments = await q<{ sorte: string; cercle: string | null; depuis: string }>(
       `SELECT sorte, cercle_id AS cercle, depuis::text AS depuis FROM temperament
         WHERE joueur_id = $1 OR membre_id = ANY ($2::uuid[]) ORDER BY depuis, sorte`, [joueur, membres]);
-    const nettes = (await q<{ jour: string; nettes: number }>('SELECT jour::text AS jour, nettes FROM portrait_dimanche WHERE joueur_id = $1'))[0] ?? null;
+    const nettes = (await q<{ jour: string; nettes: number; avant: number | null }>(
+      'SELECT jour::text AS jour, nettes, nettes_avant AS avant FROM portrait_dimanche WHERE joueur_id = $1'))[0] ?? null;
     const semaines = await comptesReveles(c, cle, joueur, membres, places.map((p) => p.cercle), jourDeJeu(maintenant));
     const liens = await q<{ cercle: string; version: number; le: Date; echeance: Date; servi: boolean }>(
       `SELECT cercle_id AS cercle, accord_invitant_version AS version, accord_invitant_le AS le, expire_le AS echeance,
@@ -285,9 +286,13 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
     };
   });
 
+  const tensionsDes = (bits: number): string[] => (Object.keys(TENSIONS) as CodeTension[]).filter((_x, i) => (bits >> i) & 1).map(tension);
+  // `tensions_comparees` : la lecture à laquelle la phrase de la semaine de ce dimanche s'est comparée (migration 0013),
+  // de même forme ; null pour une ligne écrite sans elle.
   const nettesDuDimanche = jeu.nettes === null ? null : {
     dimanche: jeu.nettes.jour,
-    tensions: (Object.keys(TENSIONS) as CodeTension[]).filter((_x, i) => ((jeu.nettes?.nettes ?? 0) >> i) & 1).map(tension),
+    tensions: tensionsDes(jeu.nettes.nettes),
+    tensions_comparees: jeu.nettes.avant === null ? null : tensionsDes(jeu.nettes.avant),
   };
   const abonnees = new Set(jeu.abonnements.map((a) => a.session));
   const dateDuFichier = partiesParis(maintenant).dateISO;
