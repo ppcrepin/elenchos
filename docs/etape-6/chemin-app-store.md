@@ -1,5 +1,7 @@
 # Le chemin vers l'App Store, puis vers Chrome et les proches
 
+*Corrigé le 23 décembre vers 16h : la révélation d'un jour porte sur le texte de la veille (`jeu/CONTRAT.md`, partie 3).*
+
 *23 décembre 2026, début d'après-midi (heure de Paris). Front-end et UX. État des lieux demandé par l'orchestrateur. Le réalignement sur D-098 est relu par Cohérence et par le Vérificateur (`rapports/realignement-d098-coherence.md`, `rapports/realignement-d098-verificateur.md`). Le reste, état de 13h30, ne l'est pas.*
 
 *Lu pour ce document : D-054, D-063, D-066, D-075 à D-096 ; `pas-a-pas-app-store.md` (parties 1 à 6) ; `prochaines-etapes-famille.md` ; `sortie/echeances.md` ; `sortie/fiche-app-store-textes.md` ; `sortie/fiche-app-store-technique.md` ; `premier-jour-propositions.md` ; `jeu/outils/captures-app-store.ts` ; `jeu/outils/fabrication/certificat-du-jour.ts`. Lu en plus, pour vérifier l'état réel : `sortie/allumer-le-serveur-23-decembre.md` (le premier jour), `certificat-du-jour.md` (résultat de 11h57), `sortie/testflight-proches-gestes.md` (5.6, brouillon), `rapports/premier-jour-ux.md`, `rapports/premier-jour-juridique.md`, `rapports/porte-web-integration.md`, `rapports/pas-a-pas-app-store-points-a-confirmer.md`, `sortie/textes-apres-jour-26.md`, `jeu/DECISIONS-TECHNIQUES.md` (1.15 à 1.17), `jeu/src/serveur/routes/entree.ts` (lien de relecture), l'état des branches.*
@@ -10,7 +12,7 @@
 
 ## 0. En bref
 
-1. **Le plancher de l'envoi à Apple est le samedi 26 décembre.** Le premier jour du jeu est le 22 décembre. Les deux révélations qui doivent précéder l'envoi tombent donc le jeudi 24 et le vendredi 25 à 18h. Elles ne tiennent que si le porteur répond au texte du jour le 24 avant 18h, puis le 25 avant 18h.
+1. **Le plancher de l'envoi à Apple est le samedi 26 décembre.** Le premier jour du jeu est le 22 décembre. Les deux révélations qui doivent précéder l'envoi tombent donc le jeudi 24 et le vendredi 25 à 18h. Chaque révélation porte sur le texte de la veille. Celle du jeudi 24 demande une réponse le mercredi 23 avant 18h. Celle du vendredi 25 demande une réponse le jeudi 24 avant 18h. Le porteur répond donc au texte du jour chaque jour avant 18h, du mercredi 23 au samedi 26 compris. La révélation filmée le samedi 26 au soir porte sur le texte du vendredi 25.
 2. **La sortie sur l'App Store tombe au plus tôt le lundi 28, plus probablement entre le 29 et le 31 décembre, et début janvier si Apple demande une correction.** Apple n'annonce aucun délai, et c'est la période des fêtes. Ce n'est pas un engagement.
 3. **Le premier blocage d'aujourd'hui était le prix de la commande ponctuelle chez Scalingo.** Sans ce prix et le « oui » du porteur, pas de lien du relecteur. Et sans ce lien, ni vidéo, ni envoi. Ce prix est vérifié à la source depuis le 23 décembre : 0 € pendant l'essai gratuit, environ 0,0004 € TTC la minute après (`sortie/etape3-relecture-apple.md`, partie 4). Le porteur a donné son accord écrit le 23 décembre. Reste à fabriquer le lien (`sortie/lien-relecteur-seul.md`) (D-098).
 4. **Les proches sur iPhone attendent la sortie sur l'App Store, sans TestFlight.** Ce document recommandait l'inverse le même jour : demander aujourd'hui la relecture d'Apple pour les testeurs, avec la version 18. Le porteur a choisi « à la sortie » : personne d'autre que lui n'utilise TestFlight. Le proche déjà invité attend la sortie ; une nouvelle invitation lui sera envoyée s'il le faut (D-098).
@@ -29,6 +31,7 @@ Deux voies avancent ensemble : **A** l'App Store, **C** le père dans Chrome. Le
 
 | Voie | Étape | Qui | Ce qu'elle attend | Durée | En parallèle de | Bloque aujourd'hui |
 |---|---|---|---|---|---|---|
+| A | Répondre au texte du jour avant 18h, si ce n'est pas déjà fait. La révélation du jeudi 24 porte sur ce texte | Porteur | rien | 3 min | tout | **s'il ne répond pas avant 18h, l'envoi recule d'un jour** |
 | A C | La connexion avec Google (premier pas-à-pas, 5.5) | Porteur | rien ; pas entre 17h30 et 18h30 | 25 à 40 min | tout le travail de l'équipe | rien : prévue aujourd'hui |
 | A | Le prix de la commande ponctuelle chez Scalingo, écrit au porteur, puis son « oui » | Équipe, puis porteur | la grille de prix de Scalingo | 15 min pour l'équipe, 1 min pour le porteur | tout | rien : prix vérifié le 23 décembre (`sortie/etape3-relecture-apple.md`, partie 4) ; « oui » écrit le même jour (D-098) |
 | A | Le lien du relecteur (guide, partie 2 ; pour le porteur, `sortie/lien-relecteur-seul.md`) | Porteur | le « oui » sur le prix | 15 min la première fois | Google, la fiche | rien : le « oui » est donné (D-098) |
@@ -110,7 +113,7 @@ Au plus tôt le lundi 28. L'estimation va du 28 au 31 décembre, ou au début de
 
 | Condition | État réel au 23 décembre, 13h30 | Ce qui manque | Qui, quand |
 |---|---|---|---|
-| **1.1** Deux révélations faites | Aucune encore. Avec `PREMIER_JOUR=2026-12-22` (posé aujourd'hui), elles tombent le 24 et le 25 à 18h. Le guide dit encore « le mercredi 23 et le jeudi 24 » : il date d'avant la pose des clés | Le porteur répond le 24 et le 25 avant 18h, puis envoie ses lignes du soir. Dates du guide à corriger | Porteur, le 24 et le 25 ; équipe, le guide |
+| **1.1** Deux révélations faites | Aucune encore. Avec `PREMIER_JOUR=2026-12-22` (posé aujourd'hui), elles tombent le 24 et le 25 à 18h. Chaque révélation porte sur le texte de la veille : celle du 24 sur le texte du 23, celle du 25 sur le texte du 24 | Le porteur répond au texte du jour chaque jour avant 18h, du 23 au 26 compris. Il envoie ses lignes du soir le 24 et le 25. Dates du guide corrigées le 23 décembre | Porteur, du 23 au 26 ; équipe, le guide (fait) |
 | **1.2** Les nouvelles captures | Les quatre fichiers de `sortie/captures/` montrent encore des textes inventés (captures 1 à 3), et l'ancien repère (« (1) Deviner… »). Le chemin des images jusqu'au PC n'est écrit nulle part (points à confirmer, point 1) | Tout refaire après le 25 à 18h (partie 3.2) ; écrire le geste de récupération | Équipe (Front-end, Contenu, Juridique, Direction artistique), le 25 au soir |
 | **1.3** Le numéro de la version jouée | La version 18 est dans TestFlight et installée. La version visée pour l'App Store est la suivante, avec les nouveaux écrans | Le numéro de la nouvelle version, ou 18 en repli (partie 3.1) | Porteur, le 26 au matin |
 | **1.4** La page de confidentialité | La page doit s'afficher depuis la pose des clés d'aujourd'hui (démarche « Allumer le serveur », étape 7 ; le porteur a ensuite créé son cercle). Elle va changer : la phrase « Pourquoi » de « Qui, durée, droits » est à réécrire (partie 3.5) | Revoir la page après la mise en ligne du 24 | Porteur, le 24 (2 min) ; de nouveau le 26 |
@@ -193,7 +196,7 @@ Seules les notes de l'App Store sont à préparer, puis à faire relire, avant l
 
 ### 3.7 Le guide lui-même : ce qui est à rafraîchir avant le 26
 
-1. Les dates : premier jour le 22, révélations les 24 et 25, envoi au plus tôt le 26 (en-tête et 1.1).
+1. Les dates : premier jour le 22, révélations les 24 et 25, envoi au plus tôt le 26 (en-tête et 1.1). Les jours des réponses, corrigés le 23 décembre vers 16h : chaque jour avant 18h, du 23 au 26 compris, car chaque révélation porte sur le texte de la veille.
 2. Les « à ratifier » de D-077 et D-079, ratifiés par D-083 (« Deux choix de l'équipe », « Le jour de l'envoi », 1.5, 3.6, 4.1, 4.3). Ceux de D-078 restent.
 3. La partie 2 : si le lien est fait le 23 ou le 24 (`sortie/lien-relecteur-seul.md`), il sert encore le 26 (valable 30 jours). Le matin de l'envoi a alors 15 minutes de moins à faire (D-098).
 4. La partie 3 : la roue dentée ; la variante, si elle est choisie. L'encadré qui renvoyait à 5.6 parle désormais du père dans Chrome : fait le 23 décembre (D-098).
@@ -267,6 +270,8 @@ Ce document recommandait de demander aujourd'hui à Apple la relecture de la ver
 
 *Écrit pour être repris presque tel quel. Les durées sont les vôtres, sans l'attente d'Apple.*
 
+**Le geste 11 commence aujourd'hui, avant 18h.**
+
 | # | Quand | Ce que vous faites | Durée |
 |---|---|---|---|
 | 1 | Aujourd'hui, pas entre 17h30 et 18h30 | Brancher la connexion avec Google | 25 à 40 min |
@@ -279,8 +284,8 @@ Ce document recommandait de demander aujourd'hui à Apple la relecture de la ver
 | 8 | Demain matin | M'écrire « allez-y » pour la mise en ligne et la nouvelle version | 1 min |
 | 9 | Demain, pas entre 17h30 et 18h30 | Essayer une fois d'arrêter puis de rallumer le jeu, guidé | 5 min |
 | 10 | Demain, dès mon message | Installer la nouvelle version depuis TestFlight, et regarder la page « Qui, durée, droits » | 5 min |
-| 11 | Demain avant 18h | Répondre au texte du jour. **Sans cela, l'envoi à Apple recule d'un jour.** À 18h05, vos lignes du soir | 5 min |
-| 12 | Vendredi 25, avant 18h | Même chose | 5 min |
+| 11 | Chaque jour avant 18h, d'aujourd'hui mercredi 23 au samedi 26 compris | Répondre au texte du jour. **Une réponse manquée aujourd'hui ou demain recule l'envoi à Apple d'un jour.** Chaque révélation porte sur le texte de la veille | 3 min par jour |
+| 12 | Demain jeudi 24 et vendredi 25, à 18h05 | Vos lignes du soir, après la révélation | 2 min par soir |
 | 13 | Le 24 ou le 25, si la version pour Chrome est prête ; sinon, après la réponse d'Apple | Répondre à ses questions, poser ses réglages chez Scalingo (guidé), m'écrire « allez-y » | 25 min |
 | 14 | Samedi 26, le matin | Trois vérifications, puis récupérer les quatre images de la fiche | 10 min |
 | 15 | Samedi 26, avant 17h | Filmer le parcours pour le relecteur | 30 min |
@@ -291,7 +296,7 @@ Ce document recommandait de demander aujourd'hui à Apple la relecture de la ver
 
 En tout, environ 5 heures, réparties sur cinq jours.
 
-*Renvois pour l'équipe : 1 = premier pas-à-pas 5.5 ; 2 = pas-à-pas App Store 4.1 à 4.4 ; 3 = 1.8, D-098 point 2 ; 4 = partie 2, `sortie/lien-relecteur-seul.md` ; 5 = D-098 point 1 ; 6 = D-078 ; 7 = `premier-jour-propositions.md` ; 9 = D-078 point 3 ; 11 et 12 = 1.1 et premier pas-à-pas 5.4 ; 13 = D-094 points 3 et 5 ; 14 = 1.2 à 1.4 ; 15 et 16 = 3.1 à 3.8 ; 17 = 4.5, 4.6, 1.9, 5.1 ; 18 = D-094 point 5, D-098 point 1 ; 19 = partie 6, D-098 point 1. Gestes 3, 4, 5, 10, 18 et 19 réalignés le 23 décembre (D-098). Si le porteur choisit la variante (4.2), le geste 18 peut venir avant le 26.*
+*Renvois pour l'équipe : 1 = premier pas-à-pas 5.5 ; 2 = pas-à-pas App Store 4.1 à 4.4 ; 3 = 1.8, D-098 point 2 ; 4 = partie 2, `sortie/lien-relecteur-seul.md` ; 5 = D-098 point 1 ; 6 = D-078 ; 7 = `premier-jour-propositions.md` ; 9 = D-078 point 3 ; 11 et 12 = 1.1 et premier pas-à-pas 5.4 ; 13 = D-094 points 3 et 5 ; 14 = 1.2 à 1.4 ; 15 et 16 = 3.1 à 3.8 ; 17 = 4.5, 4.6, 1.9, 5.1 ; 18 = D-094 point 5, D-098 point 1 ; 19 = partie 6, D-098 point 1. Gestes 3, 4, 5, 10, 18 et 19 réalignés le 23 décembre (D-098). Gestes 11 et 12 corrigés le 23 décembre vers 16h : chaque révélation porte sur le texte de la veille. Si le porteur choisit la variante (4.2), le geste 18 peut venir avant le 26.*
 
 ---
 

@@ -1,5 +1,7 @@
 # Les prochaines étapes avant que la famille joue (refait le 23 décembre)
 
+*Corrigé le 23 décembre vers 16h : la révélation d'un jour porte sur le texte de la veille (`jeu/CONTRAT.md`, partie 3).*
+
 *23 décembre 2026. Remplace le message de `prochaines-etapes-famille.md`, devenu faux après D-098. Rédigé par UX (`rapports/prochaines-etapes-refaites-ux.md`) à partir de la partie 6 de `chemin-app-store.md`. Relu par Cohérence (compatible avec réserves, `rapports/prochaines-etapes-refaites-coherence.md`, corrections 1 à 16 et 18 appliquées ; la 17 est sans objet, le guide court est parti le 23) ; relu par le Vérificateur (OK avec corrections mineures, `rapports/prochaines-etapes-refaites-verificateur.md`, corrections 1 à 9 appliquées). Non envoyé.*
 
 ## Le message au porteur
@@ -8,12 +10,17 @@
 
 Déjà fait : la version d'essai est sur votre iPhone, le serveur est en ligne, la connexion avec Google est vérifiée, et vous avez accepté le prix du lien pour Apple.
 
+Aujourd'hui mercredi, avant 18h : répondre au texte du jour, si ce n'est pas déjà fait (5 min).
+
 Demain jeudi, pour vous, environ 50 minutes en tout : deux réponses le matin, le lien pour Apple, la nouvelle version et l'essai d'arrêt quand je vous écris, le texte du jour avant 18h.
 
-**Le plus important : jeudi 24 et vendredi 25, avant 18h**
-- Vous : répondre au texte du jour avant 18h, ces deux jours-là (5 min).
-- Un soir manqué recule d'un jour l'envoi à Apple, et sans doute la sortie. Cela ne se rattrape pas.
-- Vous, vers 18h05 : m'écrire une ligne pour dire si le message de 18h est arrivé.
+**Le plus important : répondre chaque jour avant 18h, de mercredi 23 à samedi 26**
+- Vous : répondre au texte du jour avant 18h, chaque jour, de mercredi 23 à samedi 26 compris (5 min par jour).
+- Chaque révélation de 18h porte sur le texte de la veille.
+- Les deux révélations qu'il faut avant l'envoi à Apple ont lieu jeudi 24 et vendredi 25. Elles portent sur vos réponses de mercredi 23 et de jeudi 24.
+- Une réponse manquée mercredi ou jeudi recule d'un jour l'envoi à Apple, et sans doute la sortie. Cela ne se rattrape pas.
+- La révélation que vous filmerez samedi 26 au soir porte sur le texte de vendredi 25.
+- Vous, jeudi 24 et vendredi 25 vers 18h05 : m'écrire une ligne pour dire si le message de 18h est arrivé.
 - Gardez votre iPhone allumé vers 18h : un soir où il est éteint ne compte pas.
 
 **Le lien pour la personne d'Apple, d'ici jeudi 24**
