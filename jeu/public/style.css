@@ -424,6 +424,13 @@ button.listrow { cursor: pointer; min-height: 44px; }
    un peu plus petites */
 .texte-du-jour { display: grid; gap: 8px; }
 .texte-du-jour .ttl { margin: 0; }
+/* le texte du jour, sur Répondre et sur le premier écran du défi : une carte, le dessin de celles de Deviner (fond,
+   double filet caramel, coins de 14 px, ombre légère), au milieu de la place libre entre la frise (ou l'en-tête du
+   défi) et le bouton. Les marges automatiques ne prennent que la place libre : avec le texte le plus long, elles
+   valent 0 (repondre-deviner-construits-ux-da.md, point 3). Pas sur la réponse reprise : son bloc n'y est pas seul. */
+:is([data-ecran="repondre"], [data-ecran="entree_texte"]) .texte-du-jour { margin-block: auto; padding: 10px;
+  background: var(--fill); border-top: 6px double var(--caramel); border-radius: 14px;
+  box-shadow: 0 1px 2px var(--shadow), 0 6px 16px var(--shadow); }
 .titre-rappel { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rappel { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; font-size: 0.9rem; color: var(--muted); }
 .rappel > .link { flex: none; }
@@ -484,6 +491,11 @@ button.listrow { cursor: pointer; min-height: 44px; }
   :is([data-ecran="en_attendant"], [data-ecran="deviner"], [data-ecran="repondre"], [data-ecran="avis"], [data-ecran="raison"],
     [data-ecran="entree_texte"], [data-ecran="entree_avis"], [data-ecran="entree_reprise"], [data-ecran="entree_raison"]) .corps { gap: 6px; }
   .texte-du-jour { gap: 6px; }
+  /* le repli du point 3 (repondre-deviner-construits-ux-da.md) : sous 700 px de haut, le texte du jour perd son cadre.
+     En 375 × 667, le cadre coûtait 43 px (le filet, la marge intérieure, et l'étiquette sur deux lignes dans 323 px de
+     large) et le pire cas de Répondre dépassait de 31 px. Le centrage reste. */
+  :is([data-ecran="repondre"], [data-ecran="entree_texte"]) .texte-du-jour {
+    padding: 0; background: none; border-top: 0; border-radius: 0; box-shadow: none; }
   /* les deux écrans de la raison (2.4, 1.4) : des raisons de 110 signes tiennent sur trois lignes ; chacune garde ses
      44 px de cible (`.opt`), et « Aucune de ces raisons » son écart */
   :is([data-ecran="raison"], [data-ecran="entree_raison"]) .opts { gap: 3px; }

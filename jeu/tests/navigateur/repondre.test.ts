@@ -595,9 +595,26 @@ describe('Répondre se voit d’un bloc, sur chacun de ses trois écrans (D-112 
       a: aRepondre({ rienADeviner: 'pour_l_instant_moins_de_trois', texte: LONG }, { repere: rien, bandeau: 'cercle_incomplet', arrivee: { cercle: FAMILLE } }) },
     { cas: 'le texte le plus long, « Revoir la révélation » et un défi à finir', a: aRepondre({ texte: LONG }, { revoirRevelation: 'revoir' }), defi: true },
     { cas: 'le texte le plus long, 5.12, « Revoir » et un défi', a: aRepondre({ rienADeviner: 'aujourd_hui', texte: LONG }, { repere: rien, revoirRevelation: 'revoir' }), defi: true },
-    // Hors de la liste, nommé dans le rapport du lot A : le texte le plus long avec 1.12, « Tu as rejoint Famille. » ET
-    // un défi à finir dépasse de 8 px sur le texte, sur l'iPhone SE.
+    // Le pire : tout à la fois. Il tient depuis que le bandeau de 1.13 dit « Il faut trois joueurs pour deviner. » ; c'est
+    // lui qui retire le cadre du texte sous 700 px de haut (repondre-deviner-construits-ux-da.md, point 3, le repli).
+    { cas: 'le texte le plus long, 1.12, « Tu as rejoint Famille. », « Revoir » et un défi',
+      a: aRepondre({ rienADeviner: 'pour_l_instant_moins_de_trois', texte: LONG }, { repere: rien, bandeau: 'cercle_incomplet', arrivee: { cercle: FAMILLE }, revoirRevelation: 'revoir' }), defi: true },
   ];
+  /** Le texte du jour en carte (repondre-deviner-construits-ux-da.md, point 3) : son cadre ; ses marges, égales (au milieu
+   *  de la place libre) ; et les lignes que ses 20 px de marge intérieure ajoutent, enfant par enfant (sans elle, le
+   *  même bloc, à la même place). */
+  const carteDuTexte = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const b = document.querySelector('section.ecran .texte-du-jour'); const cs = getComputedStyle(b);
+    const cadre = cs.borderTopStyle === 'double' && cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
+    // Au milieu : deux marges égales qui prennent toute la place libre (mesurée sans elles).
+    const c = b.closest('.corps'); const fin = () => c.getBoundingClientRect().top + c.clientHeight - parseFloat(getComputedStyle(c).paddingBottom);
+    const mt = parseFloat(cs.marginTop); const mb = parseFloat(cs.marginBottom);
+    b.style.marginBlock = '0px'; const libre = Math.max(0, fin() - Math.max(...[...c.children].map((e) => e.getBoundingClientRect().bottom))); b.style.marginBlock = '';
+    const centre = Math.abs(mt - mb) <= 1 && Math.abs(mt + mb - libre) <= 2;
+    const hauteurs = () => [...b.children].map((e) => Math.round(e.getBoundingClientRect().height));
+    const avec = hauteurs(); b.style.paddingInline = '0px'; const sans = hauteurs(); b.style.paddingInline = '';
+    return { cadre, centre, lignesAjoutees: avec.flatMap((h, i) => (h > sans[i] + 1 ? [b.children[i].className || b.children[i].tagName] : [])) };
+  })()`) as Promise<{ cadre: boolean; centre: boolean; lignesAjoutees: string[] }>;
   for (const f of [SE, I15, A360]) {
     for (const theme of ['clair', 'sombre'] as Theme[]) {
       test(`${f.nom}, ${theme} : ${ETATS.length} états, le texte, l’avis, la raison, rien sous le pli`, async () => {
@@ -616,6 +633,16 @@ describe('Répondre se voit d’un bloc, sur chacun de ses trois écrans (D-112 
               await o.page.waitForTimeout(100);
               assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${x.cas}, ${nom}`);
               assert.deepEqual(await boutonEnBas(o.page), { dernier: true, ecart: 8 }, `${x.cas}, ${nom}`);
+              if (nom === 'repondre') {
+                // Une carte, sauf sous 700 px de haut (le repli) ; au milieu de la place libre. Le texte le plus long n'y
+                // prend pas une ligne de plus en 360 × 780 (la vérification demandée). Ailleurs, la carte en ajoute une, et
+                // l'écran tient quand même (plus de 90 px de reste) : en 360 × 780, le titre ordinaire de 36 signes ; en
+                // 393 × 852, la mention de l'IA (rapport du lot A).
+                const c = await carteDuTexte(o.page);
+                assert.equal(c.cadre, f.ecran.height > 700, `${x.cas} : le cadre`);
+                assert.ok(c.centre, `${x.cas} : au milieu`);
+                if (f !== I15 && x.cas.startsWith('le texte le plus long')) assert.deepEqual(c.lignesAjoutees, [], `${x.cas} : aucune ligne ajoutée`);
+              }
               assert.deepEqual(await verifierEcran(o.page), [], `${x.cas}, ${nom}`);
             }
             assert.deepEqual(o.erreurs, [], x.cas);

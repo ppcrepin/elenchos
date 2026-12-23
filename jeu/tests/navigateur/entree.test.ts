@@ -723,6 +723,20 @@ describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur u
     const fin = t ? t.getBoundingClientRect().top : innerHeight - parseFloat(getComputedStyle(bas).paddingBottom) + 8;
     return { dernier: b.matches('.btn1[data-geste-principal]'), ecart: Math.round(fin - b.getBoundingClientRect().bottom) };
   })()`) as Promise<{ dernier: boolean; ecart: number }>;
+  /** Le texte du jour en carte (repondre-deviner-construits-ux-da.md, point 3) : son cadre ; ses marges, égales ; les
+   *  lignes que ses 20 px de marge intérieure ajoutent, enfant par enfant. */
+  const carteDuTexte = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const b = document.querySelector('section.ecran .texte-du-jour'); const cs = getComputedStyle(b);
+    const cadre = cs.borderTopStyle === 'double' && cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
+    // Au milieu : deux marges égales qui prennent toute la place libre (mesurée sans elles).
+    const c = b.closest('.corps'); const fin = () => c.getBoundingClientRect().top + c.clientHeight - parseFloat(getComputedStyle(c).paddingBottom);
+    const mt = parseFloat(cs.marginTop); const mb = parseFloat(cs.marginBottom);
+    b.style.marginBlock = '0px'; const libre = Math.max(0, fin() - Math.max(...[...c.children].map((e) => e.getBoundingClientRect().bottom))); b.style.marginBlock = '';
+    const centre = Math.abs(mt - mb) <= 1 && Math.abs(mt + mb - libre) <= 2;
+    const hauteurs = () => [...b.children].map((e) => Math.round(e.getBoundingClientRect().height));
+    const avec = hauteurs(); b.style.paddingInline = '0px'; const sans = hauteurs(); b.style.paddingInline = '';
+    return { cadre, centre, lignesAjoutees: avec.flatMap((h, i) => (h > sans[i] + 1 ? [b.children[i].className || b.children[i].tagName] : [])) };
+  })()`) as Promise<{ cadre: boolean; centre: boolean; lignesAjoutees: string[] }>;
   const ouvrirSE = async (srv: ReturnType<typeof serveur>, pont: Parameters<typeof ouvrirPage>[0]['pont'], theme: Theme) => {
     const o = await ouvrirPage({ taille: 'iphoneSE', theme, ecran: { width: 375, height: 667 }, pont, api: srv.repondre });
     const cdp = await o.contexte.newCDPSession(o.page);
@@ -738,6 +752,8 @@ describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur u
           await verifie(o.page, 'entree_texte');
           assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${lien.mode}, texte`);
           assert.deepEqual(await boutonEnBas(o.page), { dernier: true, ecart: 8 }, `${lien.mode}, texte`);
+          // Sous 700 px de haut, le texte n'a pas de cadre (le repli du point 3) ; il reste au milieu de la place libre.
+          assert.deepEqual(await carteDuTexte(o.page), { cadre: false, centre: true, lignesAjoutees: [] }, `${lien.mode}, texte`);
           await versLAvis(o.page);
           assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${lien.mode}, avis`);
           assert.deepEqual(await boutonEnBas(o.page), { dernier: true, ecart: 8 }, `${lien.mode}, avis`);
@@ -761,6 +777,20 @@ describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur u
         } finally {
           await o.fermer();
         }
+      }
+    });
+
+    test(`${theme} : en 360 × 780, le texte le plus long en carte, au milieu de la place libre, sans une ligne de plus`, async () => {
+      const lien = { ...OUVERT, invitant: JB, premierTexte: LONG };
+      const srv = serveur({ lien, mode: lien.mode });
+      const o = await ouvrirPage({ taille: 'iphoneSE', theme, ecran: { width: 360, height: 780 }, pont: lienRecu(), api: srv.repondre });
+      try {
+        await verifie(o.page, 'entree_texte');
+        assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] });
+        assert.deepEqual(await carteDuTexte(o.page), { cadre: true, centre: true, lignesAjoutees: [] });
+        assert.deepEqual(await verifierEcran(o.page), []);
+      } finally {
+        await o.fermer();
       }
     });
 
