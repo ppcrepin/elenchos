@@ -1268,6 +1268,12 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         await attendre(() => deconnexions(d.recus).length === 2);
         assert.deepEqual(deconnexions(d.recus), [ANCIEN, NOUVEAU], 'la session du jeton resté rangé est fermée au serveur');
         assert.equal(d.valables.size, 0);
+        // L'icône, qui tient ce jeton, ne trouve pas le stockage vide et ne suit pas à son retour : elle relit l'état, y
+        // trouve sa session disparue, et montre l'accueil (C6, limites).
+        await auPremierPlan(d.icone);
+        await attendreEcran(d.icone, 'accueil');
+        assert.equal(deconnexions(d.recus).length, 2, 'elle n’a pas suivi : aucune fermeture de plus');
+        await attendre(async () => (await range(d.icone)) === null);
         assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
       } finally {
         await d.onglet.fermer();
@@ -1345,6 +1351,12 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         await attendre(() => d.abonnes().length === 3);
         assert.deepEqual(d.abonnes(), [ANCIEN, NOUVEAU, NOUVEAU], 'le dernier part avec la nouvelle session, depuis l’onglet');
         assert.equal(await page.evaluate('globalThis.__porteWeb.demandes'), 0, 'rien n’est demandé au joueur');
+        // L'icône, sans jeton, revient : elle ne reprend pas le jeton que l'onglet vient de ranger (C6, limites).
+        await auPremierPlan(d.icone);
+        await d.icone.waitForTimeout(600);
+        assert.equal(await d.icone.locator('section.ecran').getAttribute('data-ecran'), 'accueil');
+        assert.equal(await range(d.icone), NOUVEAU);
+        assert.equal(await retraits(d.icone), 1, 'rien de plus n’est retiré');
         assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
       } finally {
         await d.onglet.fermer();
