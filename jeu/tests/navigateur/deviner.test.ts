@@ -9,7 +9,9 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Aujourdhui, CarteADeviner, EtapeDeviner, Etat, Visage } from '../../src/contrat.ts';
-import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
+import {
+  attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme,
+} from './harnais.ts';
 
 after(fermerLesNavigateurs);
 
@@ -118,10 +120,15 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
           }
           // Ni verdict, ni auteur, ni pause, ni réponse « inattendue » (maquette 2.1) : tout tombe à 18h.
           for (const mot of ['Tu connais ton monde', 'Ça alors', 'C’était', 'pause', 'inattendu']) assert.ok(!tout.includes(mot), mot);
-          // Le repère : lu par VoiceOver en une phrase par étape ; jamais touchable.
-          const lu = (await o.page.locator('[role="group"][aria-label^="Étape"]').getAttribute('aria-label'))?.replace(/\s+/g, ' ');
-          assert.equal(lu, 'Étape 1 sur 2, deviner les réponses d’hier : en cours. Étape 2 sur 2, répondre au texte du jour : à venir.');
-          assert.equal(await o.page.locator('.steps button').count(), 0);
+          // La frise du jour (23 décembre 2026) : Deviner allumé, le verbe seul sous chaque rond, lue par VoiceOver en une
+          // phrase ; jamais touchable.
+          assert.deepEqual(await lireFrise(o.page), {
+            stations: ['station en_cours', 'station a_venir', 'station soir'], ronds: ['1', '2', ''],
+            lu: 'Ta journée. Deviner : en cours. Répondre : à venir. 18h : à venir.',
+          });
+          assert.deepEqual(await o.page.locator('.frise .verbe').allInnerTexts(), ['Deviner', 'Répondre', '18h']);
+          assert.equal(await o.page.locator('.frise .objet').count(), 0);
+          assert.equal(await o.page.locator('.frise :is(button, a, [tabindex])').count(), 0);
           // « Devine aussi pourquoi » attend un visage (D-038).
           assert.equal(await o.page.getByRole('button', { name: 'Devine aussi pourquoi' }).count(), 0);
           assert.deepEqual(o.refusees, []);
@@ -204,6 +211,10 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       const tout = await texte(o.page);
       assert.equal((await o.page.locator('section.ecran .corps .label').textContent())?.replace(/\s+/g, ' '), 'Amis · 2 sur 2');
       for (const mot of ['Famille ✓', 'Rien à deviner dans Club aujourd’hui.', 'Léa', 'Sam']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
+      // La ligne des cercles reste sous la frise, hors de son image : VoiceOver la lit comme du texte (revue de code du
+      // 23 décembre 2026, constat 7).
+      assert.equal(await o.page.locator('.frise > .steps').count(), 1);
+      assert.equal(await o.page.locator('.frise [role="img"] .steps').count(), 0);
       assert.deepEqual(await verifierEcran(o.page), []);
     } finally {
       await o.fermer();

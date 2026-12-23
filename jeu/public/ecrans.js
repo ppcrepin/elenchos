@@ -18,12 +18,15 @@
 // créer par 2-3.
 
 import { bandeauReseau } from './composants.js';
-import { chargerAujourdhui, ongletAujourdhui } from './ecrans/aujourdhui.js';
-import { annonce, chargerCercle, nommerCercle, ongletCercle } from './ecrans/cercles.js';
-import { carte, entree, finEntree, lien } from './ecrans/entree.js';
-import { chargerMoi, ongletMoi } from './ecrans/moi.js';
-import { finDuTest } from './ecrans/reglages.js';
-import { revelation, revelationPrendLaMain } from './ecrans/revelation.js';
+import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui, oublierAujourdhui } from './ecrans/aujourdhui.js';
+import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierLeCercle } from './ecrans/cercles.js';
+import { oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte } from './ecrans/compte.js';
+import { oublierDeviner } from './ecrans/deviner.js';
+import { carte, entree, finEntree, lien, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefi, oublierLeDefi } from './ecrans/entree.js';
+import { chargerMoi, ongletMoi, quitterMoi } from './ecrans/moi.js';
+import { finDuTest, oublierLaFinDEffacement as oublierLaFinDEffacementDesReglages, oublierLeCompte } from './ecrans/reglages.js';
+import { oublierRepondre } from './ecrans/repondre.js';
+import { oublierLaRevelation, revelation, revelationPrendLaMain } from './ecrans/revelation.js';
 import { accueil, appareil, chargement, horsLigne, injoignable, miseAJour } from './ecrans/socle.js';
 import { barreOnglets } from './onglets.js';
 
@@ -39,7 +42,8 @@ const jeu = {
     if (revelationPrendLaMain()) return revelation.dessiner(vue, g);
     const c = vue.affichage.choix;
     const onglet = c.ecran === 'jeu' ? c.onglet : 'aujourdhui';
-    const onglets = barreOnglets(onglet, g.choisirOnglet);
+    // Le point de l'onglet Aujourd'hui, tant que Deviner ou Répondre attend (23 décembre 2026 ; onglets.js).
+    const onglets = barreOnglets(onglet, g.choisirOnglet, { aFaire: journeeAFaire() });
     if (onglet === 'cercle') return ongletCercle(vue, g, onglets);
     if (onglet === 'moi') return ongletMoi(vue, g, onglets);
     return ongletAujourdhui(vue, g, onglets);
@@ -47,11 +51,65 @@ const jeu = {
   async charger(vue, g) {
     if (revelationPrendLaMain()) { await revelation.charger?.(vue, g); return; }
     const c = vue.affichage.choix;
+    // Hors de Moi, la barre pleine qu'il a dessinée peut partir (ecrans/moi.js, `quitterMoi`).
+    if (c.ecran === 'jeu' && c.onglet !== 'moi') quitterMoi();
     if (c.ecran === 'jeu' && c.onglet === 'aujourdhui') await chargerAujourdhui(vue, g);
-    if (c.ecran === 'jeu' && c.onglet === 'cercle') await chargerCercle(vue, g);
-    if (c.ecran === 'jeu' && c.onglet === 'moi') await chargerMoi(vue, g);
+    // Depuis Le Cercle et Moi, Aujourd'hui aussi, pour le point de l'onglet, une fois par état relu
+    // (ecrans/aujourdhui.js, `chargerPourLePoint`). L'onglet ouvert ne l'attend pas : Aujourd'hui est la route la plus
+    // lourde (revue de code du 23 décembre 2026, constat 1).
+    if (c.ecran === 'jeu' && c.onglet === 'cercle') { point(vue, g); await chargerCercle(vue, g); }
+    if (c.ecran === 'jeu' && c.onglet === 'moi') { point(vue, g); await chargerMoi(vue, g); }
   },
 };
+
+/** Le point de l'onglet Aujourd'hui, chargé à part : l'écran se redessine à son retour seulement si le point change (un
+ *  dessin de plus ferait perdre sa place à un champ en cours de frappe). @param {Vue} vue @param {Gestes} g */
+function point(vue, g) {
+  const avant = journeeAFaire();
+  void chargerPourLePoint(vue, g).then(() => { if (journeeAFaire() !== avant) g.rendre(); });
+}
+
+/** L'état relu ne connaît plus de session (app.js) : aucun « C'est effacé. » laissé sans « Fermer » ne reste, celui des
+ *  Réglages, du parcours de compte ou du défi (seconde revue de code du 23 décembre 2026, constat 1). L'écran de fin
+ *  reste tant que l'état n'est pas relu ; relu (le retour au premier plan, le réseau revenu), c'est l'accueil. */
+export function oublierLesFinsDEffacement() {
+  oublierLaFinDEffacementDesReglages();
+  oublierLaFinDEffacementDuCompte();
+  oublierLaFinDEffacementDuDefi();
+}
+
+/** Un lien d'invitation arrive sans session (app.js, `adresseRecue`) : le défi et la connexion laissés par quelqu'un
+ *  d'autre ne reprennent pas ; le parcours repart du texte, rien de choisi (seconde revue de code, constat 3). */
+export function oublierLeParcours() {
+  oublierLeDefi();
+  oublierLaConnexion();
+}
+
+/**
+ * La session change (un jeton rangé, ou oublié), ou l'état relu n'est plus celui d'un compte (app.js) : ce que les
+ * écrans gardent de l'ancienne s'efface, Aujourd'hui (Répondre, Deviner, la révélation et la fiche compris), Le Cercle,
+ * Moi et les Réglages (P-11 ; revues de code du 23 décembre 2026 : ta journée, constat 5 ; « Moi, réduit », constats 1
+ * et 8 ; ta journée et Moi, constat 1). Chacun de ces modules compte ses oublis : une lecture ou un geste partis pour
+ * l'ancienne session n'y rangent rien, et rien ne repart sous le jeton de la suivante. L'écran ouvert, lui, ne change
+ * pas.
+ * `parcours` : aussi le défi (entree.js) et la connexion ou la création de compte (compte.js). Ces deux-là portent le
+ * parcours de la personne qui tient l'iPhone à travers ses propres changements de jeton (la session provisoire de la
+ * carte, le compte créé ou retrouvé), et s'oublient à leur fin ; ils ne s'oublient ici que pour une connexion faite par
+ * l'accueil, ou une session disparue sans geste d'ici (échue, effacée d'un autre appareil).
+ * @param {{ parcours?: boolean }} [o]
+ */
+export function oublierLaSession(o = {}) {
+  oublierAujourdhui();
+  oublierRepondre();
+  oublierDeviner();
+  oublierLaRevelation();
+  oublierLeCercle();
+  oublierLeCompte();
+  if (o.parcours) {
+    oublierLeDefi();
+    oublierLaConnexion();
+  }
+}
 
 /** Chaque écran du choix (ecran.js). Le type exige un écran pour chaque `Choix`. @type {Readonly<Record<NomEcran, Ecran>>} */
 export const ECRANS = Object.freeze({

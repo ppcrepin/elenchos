@@ -14,13 +14,33 @@ import { basDeLAccueil, ecranDeConnexion } from './compte.js';
 /** @typedef {import('./type.js').Vue} Vue */
 /** @typedef {import('./type.js').Gestes} Gestes */
 
-const { commun: C, accueil: A } = TEXTES;
+const { commun: C, accueil: A, web: W } = TEXTES;
 
-/** @type {Ecran} */
-export const appareil = { dessiner: () => ecran({ nom: 'appareil', seul: true, corps: [titre(C.appareil.titre), p(t(C.appareil.texte))] }) };
+/** N2 : le Mac dans l'application ; sur la porte web (ses mots, textes/web.js), un ordinateur, ou Android hors de
+ *  Chrome (`horsDeChrome`) : la fenêtre d'une messagerie (deux paragraphes, le menu puis le secours), un autre
+ *  navigateur, ou un navigateur sans le service d'envoi de Google. @type {Ecran} */
+export const appareil = {
+  dessiner: (_vue, g) => {
+    const hors = g.web ? g.web.horsDeChrome() : null;
+    if (hors === null) {
+      const m = g.web ? W.appareil : C.appareil;
+      return ecran({ nom: 'appareil', seul: true, corps: [titre(m.titre), p(t(m.texte))] });
+    }
+    const H = W.horsDeChrome;
+    const dit = hors === 'messagerie' ? [H.messagerie, H.secours] : [H.navigateur];
+    return ecran({ nom: 'appareil', seul: true, corps: [titre(H.titre), ...dit.map((x) => p(t(x)))] });
+  },
+};
 
-/** @type {Ecran} */
-export const miseAJour = { dessiner: () => ecran({ nom: 'mise_a_jour', seul: true, corps: [titre(C.miseAJour.titre), p(t(C.miseAJour.texte))] }) };
+/** Une nouvelle version : l'App Store dans l'application ; sur la porte web, recharger la page (C3). @type {Ecran} */
+export const miseAJour = {
+  dessiner: (_vue, g) => {
+    const web = g.web;
+    return web
+      ? ecran({ nom: 'mise_a_jour', seul: true, corps: [titre(C.miseAJour.titre), p(t(W.miseAJour.texte))], bas: btn1(W.miseAJour.recharger, () => web.recharger()) })
+      : ecran({ nom: 'mise_a_jour', seul: true, corps: [titre(C.miseAJour.titre), p(t(C.miseAJour.texte))] });
+  },
+};
 
 /** @type {Ecran} */
 export const horsLigne = {

@@ -104,8 +104,9 @@ describe('le serveur HTTP de l’étape 1', () => {
     // montées en local seulement depuis l'étape 2 (2-0), ont leur test : dev.test.ts.
     // (`POST /api/vu` est montée depuis que 2-4 y note ses objets : remplacée ici par `POST /api/fiche`, à 2-7 ;
     // `POST /api/repondre`, montée par 2-6, par `POST /api/proche`, à l'étape 3 ; `GET /api/aujourdhui` et
-    // `POST /api/fiche`, montées par 2-7, par `GET /api/moi` et `POST /api/cercle/titres`, à l'étape 3.)
-    for (const [methode, chemin] of [['GET', '/api/moi'], ['POST', '/api/proche'], ['POST', '/api/cercle/titres'],
+    // `POST /api/fiche`, montées par 2-7, par `GET /api/moi` et `POST /api/cercle/titres`, à l'étape 3 ; `GET /api/moi`,
+    // montée par « Moi, réduit » le 23 décembre 2026, par `GET /api/moi/titres`.)
+    for (const [methode, chemin] of [['GET', '/api/moi/titres'], ['POST', '/api/proche'], ['POST', '/api/cercle/titres'],
       ['GET', '/api/inconnue'], ['GET', '/'], ['GET', '/preparer'], ['GET', '/preparer.js']] as const) {
       const r = await s.demande(methode, chemin, methode === 'POST' ? { corps: {} } : {});
       assert.equal(r.statut, 404, `${methode} ${chemin}`);
@@ -253,6 +254,6 @@ describe('le serveur HTTP de l’étape 1', () => {
       const o = JSON.parse(l) as Record<string, unknown>;
       assert.ok(Object.keys(o).every((k) => ['evenement', 'route', 'statut', 'duree_ms', 'requete', 'erreur', 'detail', 'nombre', 'manquants'].includes(k)));
     }
-    assert.ok(s.journal.some((l) => l.includes('"route":"GET /api/moi"') && l.includes('pas encore construit')));
+    assert.ok(s.journal.some((l) => l.includes('"route":"GET /api/moi/titres"') && l.includes('pas encore construit')));
   });
 });

@@ -7,18 +7,30 @@
 // - la typographie de l'interface rend exactement celle du serveur (src/serveur/phrases.ts) ;
 // - les gabarits se remplissent sans retoucher un pseudo ; le compte à rebours ne lit jamais l'heure du téléphone ;
 // - l'âge minimum ne se règle qu'à un endroit (textes/age.js) : le bouton de la carte et la ligne « Âge » de N6 le suivent ;
-// - N6 après Juridique : 67 lignes, 6 contacts, le limiteur à sa place ; l'écran d'arrêt nomme le vrai chemin
-//   d'« Emporter mes données ».
+// - N6 après Juridique : 68 lignes, 6 contacts, le limiteur et le « déjà vu » (23 décembre 2026) à leur place ; l'écran
+//   d'arrêt nomme le vrai chemin d'« Emporter mes données ».
 
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { register } from 'node:module';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { TENSIONS, type Horloge } from '../../src/contrat.ts';
 import { de as deServeur, typographier as typoServeur } from '../../src/serveur/phrases.ts';
 import { interfaceJs, PUBLIC } from './aides.ts';
 
 type Mots = Record<string, unknown>;
+// Les mots du navigateur vivent dans jeu/web/textes-web.js ; dans l'application, public/textes/web.js est un module
+// vide (D-094, point 2 ; revue de la fusion, constat 6). Ici, comme la table d'import de la page de /jouer/
+// (src/serveur/porte-web.ts, C1), le module vide est remplacé par les vrais mots, avant tout import de l'interface :
+// chaque mot du navigateur passe les mêmes vérifications que ceux de l'application, et les écrans les lisent.
+const MODULE_VIDE = pathToFileURL(join(PUBLIC, 'textes', 'web.js')).href;
+const MOTS_DU_NAVIGATEUR = pathToFileURL(join(PUBLIC, '..', 'web', 'textes-web.js')).href;
+register(`data:text/javascript,${encodeURIComponent(`export async function resolve(specifier, context, next) {
+  const r = await next(specifier, context);
+  return r.url === ${JSON.stringify(MODULE_VIDE)} ? { ...r, url: ${JSON.stringify(MOTS_DU_NAVIGATEUR)} } : r;
+}`)}`);
 const { TEXTES } = await interfaceJs<{ TEXTES: Record<string, Mots> }>('textes.js');
 const typo = await interfaceJs<{ typographier(s: string): string; de(n: string): string; remplir(g: string, v?: Record<string, string | number>): string }>('typo.js');
 const composants = await interfaceJs<{ tempsRestantMs(h: Horloge, ecoule: number): number; heuresMinutes(ms: number): { h: number; mm: string } }>('composants.js');
@@ -43,8 +55,10 @@ test('chaque mot est un texte ; un mot qui manque vaut exactement la marque ; au
   }
   const manquants = TOUS.filter(([, v]) => v === 'A_ECRIRE').map(([c]) => c);
   t.diagnostic(`${manquants.length} mots encore à écrire par UX : ${manquants.join(', ')}`);
-  // Chaque famille a son gardien (textes.js) ; les familles attendues sont là.
-  assert.deepEqual(Object.keys(TEXTES).sort(), ['accueil', 'cercles', 'commun', 'compte', 'deviner', 'entree', 'pages', 'reglages', 'repondre', 'revelation']);
+  // Chaque famille a son gardien (textes.js) ; les familles attendues sont là. `moi` : le portrait (« Moi, réduit »,
+  // 23 décembre 2026). `web` : les mots de la porte web (D-094 ; docs/etape-6/android-construction.md, partie 2 : « une
+  // famille ou des clés à part »), ajoutée par Front-end.
+  assert.deepEqual(Object.keys(TEXTES).sort(), ['accueil', 'cercles', 'commun', 'compte', 'deviner', 'entree', 'moi', 'pages', 'reglages', 'repondre', 'revelation', 'web']);
 });
 
 test('la marque n’est écrite, entre guillemets, que dans les familles de mots', () => {
@@ -108,12 +122,12 @@ test('l’âge minimum, réglé dans textes/age.js seul : le bouton de la carte 
   assert.equal(ligne.includes('sans tes parents'), AGE_MINIMUM === 15);
 });
 
-test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmations.md) : 67 lignes, 6 contacts, le limiteur à sa place, un chemin qui suit les noms de l’application', () => {
+test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmations.md) : 68 lignes, 6 contacts, le limiteur et le « déjà vu » à leur place, un chemin qui suit les noms de l’application', () => {
   type N6 = { enBref: readonly string[]; sections: readonly { titre: string; lignes: readonly string[] }[] };
   const R = TEXTES.reglages as { n6: N6; titre: string; emporter: { lien: string }; finDuTest: { texte: string }; duree: string };
   const lignes = [...R.n6.enBref, ...R.n6.sections.flatMap((x) => x.lignes)];
-  // Les 68 lignes de sortie/juridique.md, 2.1, plus celle du limiteur, moins les deux à condition (TestFlight, « Quitter »).
-  assert.equal(lignes.length, 67);
+  // Les 69 lignes de sortie/juridique.md, 2.1, plus celle du limiteur, moins les deux à condition (TestFlight, « Quitter »).
+  assert.equal(lignes.length, 68);
   // Le décompte que vérifie aussi `/confidentialite` (tests/socle/pages-sans-base.test.ts).
   assert.equal(lignes.join('\n').split('{contact}').length - 1, 6);
   // Le limiteur (D-077, point 8), entre les copies de secours et la trace de l'hébergeur.
@@ -122,6 +136,12 @@ test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmatio
   assert.ok(i > 0, 'la ligne du limiteur est dans « Combien de temps »');
   assert.ok(duree[i - 1]?.startsWith('Après un effacement, les copies de secours'), duree[i - 1]);
   assert.ok(duree[i + 1]?.startsWith('L’hébergeur garde aussi, de son côté'), duree[i + 1]);
+  // Le « déjà vu » (Juridique, 23 décembre 2026 : rapports/juridique-apres-d098.md, point 2), juste après les réponses,
+  // mot pour mot comme dans sortie/juridique.md, 2.1.
+  const garde = R.n6.sections.find((x) => x.titre === 'Ce qui est gardé')?.lignes ?? [];
+  const j = garde.indexOf('Tes réponses (chiffrées), tes devinettes, tes points et tes titres du dimanche.');
+  assert.ok(j >= 0, 'la ligne des réponses est dans « Ce qui est gardé »');
+  assert.equal(garde[j + 1], 'Ce que tu as déjà vu, par exemple une révélation ou une annonce, pour ne pas te le montrer deux fois.');
   // Le code par e-mail n'est pas dans la 1.0 : rien n'en parle au présent.
   assert.ok(!lignes.some((l) => l.includes('si tu choisis le code par e-mail') || l.includes('n’est jamais gardée')));
   // L'écran d'arrêt : le chemin d'« Emporter mes données » est fait des vrais noms de l'onglet, de la ligne et du réglage.
@@ -129,4 +149,40 @@ test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmatio
   const chemin = `${C.onglets.moi} › ${R.titre} › ${R.emporter.lien}`;
   assert.ok(R.finDuTest.texte.endsWith(`Tu n’as rien à faire. Pour garder une copie de tes données, emporte-les avant : ${chemin}.`), R.finDuTest.texte);
   assert.equal(R.duree, 'Elenchos s’arrête le {date}. Ensuite, tout est effacé.');
+});
+
+test('N6 dans un navigateur (porte web ; android-juridique.md, « Ce qui bloque », point 1) : « ton iPhone » devient « ton téléphone » à deux endroits, deux lignes s’ajoutent, l’application garde son texte', async () => {
+  type Partie = { titre: string; lignes: readonly string[] };
+  const { partiesDeN6 } = await interfaceJs<{ partiesDeN6(web: boolean): readonly Partie[] }>('ecrans/reglages.js');
+  const R = TEXTES.reglages as { n6: { sections: readonly Partie[] }; deconnexion: { lien: string }; toutEffacer: string };
+  const W = TEXTES.web as { n6: { ajouts: readonly { partie: string; apres: string; ligne: string }[] } };
+  // Dans l'application : le texte de REGLAGES.n6, le même objet (rien n'est recopié).
+  assert.equal(partiesDeN6(false), R.n6.sections);
+  const web = partiesDeN6(true);
+  assert.deepEqual(web.map((x) => x.titre), R.n6.sections.map((x) => x.titre));
+  const avant = R.n6.sections.flatMap((x) => x.lignes);
+  const apres = web.flatMap((x) => x.lignes);
+  assert.equal(apres.length, avant.length + 2);
+  // Deux lignes changent, et seulement « ton iPhone ».
+  const changees = avant.filter((l) => !apres.includes(l));
+  assert.equal(changees.length, 2, changees.join('\n'));
+  for (const l of changees) assert.ok(apres.includes(l.replace('ton iPhone', 'ton téléphone')), l);
+  assert.ok(!apres.some((l) => l.includes('ton iPhone')));
+  // Les deux ajouts, chacun une fois, juste après sa ligne, dans sa partie.
+  for (const a of W.n6.ajouts) {
+    const partie = web.find((x) => x.titre === a.partie)?.lignes ?? [];
+    const i = partie.indexOf(a.ligne);
+    assert.ok(i > 0, a.ligne);
+    assert.ok(partie[i - 1]?.startsWith(a.apres), partie[i - 1]);
+    assert.equal(apres.filter((l) => l === a.ligne).length, 1);
+    assert.equal(avant.filter((l) => l.startsWith(a.apres)).length, 1, `une seule ligne commence par « ${a.apres} »`);
+  }
+  // La phrase de Juridique, mot pour mot ; les boutons nommés sont ceux de l'application.
+  assert.ok(apres.some((l) => l.includes('le message de 18h passe par Google, qui achemine les messages de Chrome. Ce qui t’arrive ainsi est chiffré : Google ne peut pas le lire.')));
+  const jeton = W.n6.ajouts.find((a) => a.partie === 'Ce qui est gardé')?.ligne ?? '';
+  assert.ok(jeton.includes(`« ${R.deconnexion.lien} »`) && jeton.includes(`« ${R.toutEffacer} »`), jeton);
+});
+
+test('la porte web : aucun mot affiché ne nomme Android', () => {
+  for (const [chemin, v] of feuilles(TEXTES, 'TEXTES')) assert.ok(typeof v !== 'string' || !/android/i.test(v), chemin);
 });

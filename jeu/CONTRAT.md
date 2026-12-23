@@ -16,6 +16,7 @@
   - une page web d'invitation, sur le domaine, ouvre l'application si elle est installée, et dit sinon comment installer Elenchos depuis l'App Store (D-075).
 - **« Tout effacer » révoque aussi la connexion chez Apple** (arbitrage de l'équipe, `docs/etape-6/plan-jeu-entier.md`, « Ce que l'équipe a tranché seule ») : une feuille d'Apple se montre à la confirmation ; l'effacement se fait même si elle est fermée. Pour Google, l'allègement de D-061 reste.
 - **Le relecteur d'Apple entre dans un cercle inventé**, par un lien de relecture, jamais dans un vrai cercle (2.16).
+- **La porte web** (D-094, partie 12) : un proche sans iPhone joue dans Chrome, à l'adresse `/jouer/`, avec la même interface, sur la même base et dans les mêmes cercles. Elle n'existe que si le réglage `VOIE_WEB` vaut `oui`. Elle ajoute une route, `POST /api/abonnement/web`, deux pages et leurs fichiers, et une page pour tirer les clés de son message. Réglage éteint, le serveur répond octet pour octet comme avant, et des tests le prouvent.
 - **Décisions touchées** (partie 8) : il applique D-062, le plan sur lequel D-064 lance l'étape 1 (`docs/etape-6/plan-jeu-entier.md`) et les arbitrages de l'équipe de D-065 : un proche partagé sans réponse proposé dans une seule manche (troisième exception à D-011), un seul trio d'entrée pendant le test (suspension de `onboarding.md` et de la règle 15), un lien de relecture réutilisable pour Apple (exception à D-006 et à P-29), l'avis du cercle compté sur les membres présents à la fermeture du texte (règle 10 précisée). Sept lectures, tranchées par Game design ou par l'équipe. Et les quatre arbitrages de D-066 sur les données du test : Le Pas de Côté effacé au départ, la part de « aucune » et les trois comptes de mi-bêta non calculés, le refus des mesures, des mesures comptées au geste sur des joueurs distincts. Et D-067 : au départ d'un proche après 18h, le point reste, un « jumeau » devient « juste » et la révélation ne nomme plus le partant (partie 8). Et D-068 : à l'étape 1, le compte du porteur s'ouvre sans défi, pour qu'il vérifie le message de 18h (2.5), et l'accord pour ce message lui est proposé dès sa connexion (2.17). Les arbitrages de D-065 à D-068 sont ratifiés par D-069 ; `COMPTE_PORTEUR` ne sert plus pour la version publique (pas-à-pas 3.7).
 
 ## 1. Les règles du contrat
@@ -396,11 +397,13 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
 
 ### 2.11 Moi : le portrait, les titres, l'historique
 
+*`GET /api/moi` et l'objet vu `barre_pleine` construits le 23 décembre 2026, « Moi, réduit » (`src/serveur/routes/moi.ts`, `src/serveur/portrait-du-joueur.ts` ; `public/ecrans/moi.js`). `GET /api/moi/titres` et `GET /api/moi/historique` viennent à l'étape 3.*
+
 - **Écrans** : 4.1, 5.11, 5.2, 5.3.
-- `GET /api/moi` → `Moi` (4.1, 5.11) :
+- `GET /api/moi` → `Moi` (4.1, 5.11) ; un compte seulement (un joueur provisoire reçoit `etape_incorrecte`) :
   - ton pseudo ;
-  - tes huit curseurs dans l'ordre de la règle 19 (nets d'abord, puis flous) ;
-  - tous tes tempéraments, avec le nom du cercle pour L'Original et Le Pont (R9) ;
+  - tes huit curseurs dans l'ordre de la règle 19 (nets d'abord, puis flous), chacun en `CurseurDeMoi` : le `CurseurAffiche`, plus `touche`, vrai si tu as répondu à au moins un texte de sa tension, entrée comprise. Sans lui, l'application ne distingue pas un curseur touché seulement par des Neutre, aussi large qu'au premier jour, d'un curseur jamais touché. Un texte sorti des portraits (règle 20) laisse sa tension touchée. *Ajouté le 23 décembre 2026 (« Moi, réduit » ; `docs/etape-6/rapports/premier-jour-ux.md`, partie 3) ; les autres routes gardent `CurseurAffiche`* ;
+  - tous tes tempéraments, avec le nom du cercle pour L'Original et Le Pont (R9), lus dans la table où les écrit le calcul du dimanche (règle 13). Aucun travail ne l'écrit encore, et aucun ne peut exister avant 56 jours de jeu et 20 réponses : la liste est vide pour tous aujourd'hui ;
   - la barre (60 crans, visible de toi seul, D-026) ;
   - la ligne qui convient : celle de 5.11 tant que la barre n'est pas pleine et qu'aucun curseur n'est net ; « Ta barre est pleine. Ton portrait, lui, continue. » une fois, puis `POST /api/vu { objet: 'barre_pleine' }` ; « Tes curseurs se précisent à chaque réponse, chacun à son rythme. » ensuite, tant qu'aucun curseur n'est net (règle 18).
 - `GET /api/moi/titres` → `MesTitres` (5.2) : tes tempéraments en tête, puis tes titres et badges, semaine par semaine, avec leur cercle. Sans total (R7).
@@ -413,7 +416,7 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
 
 *Construit au travail 2-9 (`src/serveur/routes/reglages.ts`, `src/serveur/revocation.ts`, `src/serveur/emporter.ts` ; `public/ecrans/reglages.js` ; migration 0010).*
 
-- **Écrans** : l'onglet Moi de l'étape 2 (le pseudo, et l'entrée des Réglages ; le portrait vient à l'étape 3), 5.7, N6, N14, N15, « Changer de pseudo », « Emporter mes données », « Me déconnecter », l'écran d'arrêt « Elenchos s'arrête le … ».
+- **Écrans** : l'onglet Moi de l'étape 2 (le pseudo, et l'entrée des Réglages ; depuis « Moi, réduit », le 23 décembre 2026, il ne se montre plus que si le serveur ne sert pas `GET /api/moi`, 2.11), 5.7, N6, N14, N15, « Changer de pseudo », « Emporter mes données », « Me déconnecter », l'écran d'arrêt « Elenchos s'arrête le … ».
 - `GET /api/reglages` → `Reglages` (un compte ; un joueur provisoire reçoit `etape_incorrecte`) :
   - ton pseudo et ta voie (« Connexion : Apple », mots d'UX, sans marque de genre : D-011). Jamais l'adresse e-mail : elle n'est pas gardée ;
   - tes cercles, dans l'ordre d'entrée. « Quitter » (2.6) vient avec l'étape 3 ;
@@ -898,3 +901,110 @@ Et deux précisions de Juridique, sans décision touchée : le lien d'invitation
 - **Écran du code (1.9)** : e-mail, objet « Ton code Elenchos : 482913 », corps « Ton code : 482913. Il est valable 15 minutes, une seule fois. Tu n'as rien demandé ? Ignore ce message. » ; à l'écran, « Code envoyé à {adresse} » (ou « Code envoyé » si l'application a été fermée entre-temps), les messages d'erreur de la partie 6, « Nouveau code envoyé. » après « Renvoyer le code », et « Rien reçu ? Regarde dans les indésirables. » sous ce bouton.
 - **N13** : {prénom} devient {pseudo} ; le jeu ne connaît que le pseudo.
 - **Retiré** : « La mise à jour forcée : aucun texte » (phase 0). Elle devient l'écran « Mise à jour requise », qui a des mots (partie 9).
+
+## 12. La porte web
+
+*Back-end, 22 décembre 2026, d'après le cahier de construction (`docs/etape-6/android-construction.md`, qui fait foi) et D-094 (« Navigateur, tout de suite »). Les points C1 à C11 sont ceux du cahier, tels que le serveur les tient. Front-end s'y tient pour `jeu/web/` et la branche « porte web » de `jeu/public/`. Les types sont dans `jeu/src/contrat.ts` (`EnvoiAbonnementWeb`, `MessageWeb`, `Etat.message.cleWeb`) ; les choix techniques, dans `DECISIONS-TECHNIQUES.md`, partie 6. Les preuves : `tests/socle/porte-web.test.ts` (avec base) et `tests/socle/porte-web-sans-base.test.ts`.*
+
+### Le réglage, et la règle 0
+
+- **`VOIE_WEB=oui` allume la porte.** Toute autre valeur, ou aucune, l'éteint, sans rien signaler.
+- **Éteinte, rien ne change** (règle 0 du cahier). `/jouer/…` et `/preparer-message` répondent comme une adresse inconnue : 404, sans corps, « (autre) » au journal. `POST /api/abonnement/web` répond comme une route inconnue (`introuvable`). L'en-tête `Elenchos-Porte` est ignoré. `GET /api/etat` est le même, sans `cleWeb`. Google revient toujours à `elenchos://connexion`. Les clés VAPID ne sont ni lues ni signalées. La page d'invitation est la même, octet pour octet. Aucun message ne part vers un navigateur, et la file d'Apple est celle d'avant.
+- **Allumée sans les deux clés VAPID**, la porte marche, sans message de 18h : `message.disponible` est faux, et le démarrage nomme les deux réglages (C9).
+
+### C1. La page
+
+`GET /jouer/` et `GET /jouer/connexion` servent la même page : `jeu/public/index.html`, réécrite une fois, au démarrage, sans toucher au fichier.
+- La marque de l'adresse (`__ELENCHOS_SERVEUR__`, deux fois) est remplacée par l'adresse publique.
+- Juste avant le premier `<script`, dans cet ordre :
+  - `<link rel="manifest" href="/jouer/manifest.webmanifest">` ;
+  - `<meta name="elenchos-fabrication-web" content="N">`, où N est le numéro de fabrication minimal en vigueur (`FABRICATION_MINIMALE`) ;
+  - `<meta name="elenchos-version-web" content="V">`, où V est la version de la porte : l'empreinte de `index.html` et de chaque fichier servi (C2), avec son chemin, en 27 signes base64url. Elle change dès qu'un fichier servi change, est ajouté ou retiré. Le garde-fou du message de 18h y lit « la version suivante » (C2) ;
+  - `<script type="importmap">{"imports":{"/jouer/natif.js":"/jouer/natif-web.js","/jouer/textes/web.js":"/jouer/textes-web.js"}}</script>`. L'interface importe `./natif.js` ; dans le navigateur, c'est `natif-web.js` qui répond. De même pour les mots du navigateur : dans l'application, `textes/web.js` est un module vide ; dans le navigateur, c'est `jeu/web/textes-web.js` qui répond (D-094, point 2 : ces mots vivent hors de ce que l'application embarque).
+- **La règle de chargement** est celle de `index.html`, plus l'empreinte de la table d'import dans `script-src`, plus `manifest-src 'self'` et `worker-src 'self'`. Elle est écrite dans la page, et répétée en en-tête avec `frame-ancestors 'none'` en plus (une règle écrite dans la page ne peut pas le porter). Les deux s'appliquent ensemble.
+- `Cache-Control: no-cache` et une empreinte (`ETag`) : le navigateur garde la page, mais redemande à chaque ouverture si elle a changé (304 sinon).
+- Une `index.html` qui n'a pas la forme attendue (pas exactement deux marques, pas exactement une règle de chargement, pas de `script-src`) n'est pas réécrite à moitié : le journal dit « porte web impossible », et le jeu démarre comme réglage éteint (ni page, ni route, ni message, ni marque sur la page d'invitation). De même si l'un des quatre fichiers indispensables manque dans `jeu/web/` (`natif-web.js`, `textes-web.js`, `sw.js`, le manifeste), ou si la page d'invitation de la porte ne peut pas se faire (un mot de `WEB.pages` qui manque, `pages/porte-web.js` illisible) : l'application de l'iPhone n'en dépend jamais.
+
+### C2. Les fichiers
+
+- `GET /jouer/<chemin>` sert `jeu/web/<chemin>` s'il existe, sinon `jeu/public/<chemin>`. Ils sont lus une fois, au démarrage : un fichier ajouté ensuite n'existe qu'après un redémarrage (une mise en ligne en fait un).
+- **Ce qui passe** : les extensions `.js`, `.css`, `.woff2`, `.webmanifest`, `.png`, `.svg` et `.txt` ; des noms faits de lettres, de chiffres et de « - », « _ », « . », sans « . » au début (ni `..`, ni fichier caché). Jamais une liste de dossier, jamais une page HTML autre que celles de C1, rien après « ? » (P-08).
+- `GET` et `HEAD`, `Cache-Control: no-cache` et une empreinte, comme la page. `/jouer` mène à `/jouer/` (308).
+- `/jouer/sw.js`, le service worker, est servi avec la règle `default-src 'none'; connect-src 'self'`. Le serveur n'envoie pas `Service-Worker-Allowed` : sa portée est `/jouer/` au plus.
+- Le serveur ne lit jamais l'agent du navigateur. Sur un iPhone, un iPad ou un ordinateur, c'est le script de la page qui choisit ce qu'il montre (Front-end). Sur Android, hors de Chrome, la page montre N2 avec « Ouvre cette page dans Chrome » (`WEB.horsDeChrome`, mots d'UX), sans aucun échange, et garde le lien dans son adresse (revue de la fusion, constat 7) : la fenêtre intégrée d'une messagerie (« ; wv) » dans l'agent), avec le menu puis le secours ; un autre navigateur qui se nomme dans son agent (Firefox, Samsung Internet, Edge, Opera et les autres de `AUTRES_NAVIGATEURS`, `web/natif-web.js`). L'onglet de Chrome qu'ouvre une messagerie (« Custom Tabs ») est Chrome, et passe. Garde-fou (UX, `porte-web-garde-fou-ux.md`, partie 1 ; D-099, point 2, modifié) : un abonnement dont l'adresse n'est pas sur `fcm.googleapis.com` (C7) n'est pas envoyé. La page garde d'abord une marque sans donnée (`elenchos.message-impossible`, qui ne porte que la version de C1), retire l'abonnement sans l'attendre (5 secondes au plus), et le dit dans le bloc du message et dans les Réglages, à la place de l'interrupteur (`WEB.message.impossible`) ; le jeu reste jouable. Dans la même version, plus aucun abonnement n'est demandé ; à la version suivante, la page réessaie une fois, seule, et un abonnement chez Google part au serveur. « Me déconnecter » et « Tout effacer » retirent la marque.
+
+### C3. La porte
+
+- **À chaque échange, la page envoie** `Elenchos-Porte: web`, `Elenchos-Fabrication` (la valeur de la marque `elenchos-fabrication-web`) et, s'il y a une session, `Authorization: Bearer {jeton}`.
+- Une demande qui porte `Elenchos-Porte: web`, venue de l'adresse publique, est de la porte web. Toute autre valeur de cet en-tête est refusée (`requete_invalide`), comme cet en-tête venu de l'application. L'application ne peut pas l'envoyer : il n'est pas dans les en-têtes permis de sa demande préalable (1.7).
+- Sans cet en-tête, une demande de l'adresse publique n'est pas de la porte web.
+- `mise_a_jour_requise` (426) est le même ; sur la porte web, la page dit de la recharger (mots d'UX).
+
+### C4. L'origine
+
+Porte allumée, une demande sans `Origin`, mais avec `Sec-Fetch-Site: same-origin`, vaut l'adresse publique. Chrome n'écrit pas `Origin` sur un `GET` vers sa propre adresse ; `Sec-Fetch-Site` est posé par le navigateur, et aucune page ne peut le changer. Toute autre valeur, ou aucune, reste refusée (`origine_refusee`). Rien ne change pour l'application.
+
+### C5. L'état
+
+Sur la porte web :
+- `voies.apple` est faux, dans `GET /api/etat` comme dans `GET /api/compte`. `POST /api/connexion/debut { voie: 'apple' }` répond `indisponible`.
+- Google et l'e-mail suivent les réglages, comme aujourd'hui.
+- `message` vaut `{ disponible: true, cleWeb }` quand les deux clés VAPID sont posées : `cleWeb` est la clé publique d'envoi (65 octets en base64url), que la page donne au navigateur (`applicationServerKey`). Sans elles, `{ disponible: false }`.
+- L'application reçoit exactement ce qu'elle recevait : jamais de `cleWeb`.
+
+### C6. La connexion avec Google
+
+- **`POST /api/connexion/debut`** venu de la porte web inscrit `porte = 'web'` dans `connexion_en_cours`, et son état commence par `web-`. La réponse a la même forme ; `schemaRetour` y vaut toujours `elenchos`, et la page l'ignore.
+- **Au retour de Google**, le serveur mène à `{adresse publique}/jouer/connexion#code={code}` (le code d'une minute, après « # », jamais envoyé au serveur par la navigation), là où l'application reçoit `elenchos://connexion#code=…`. Sans code (connexion perdue ou échue, état inconnu), il mène à `/jouer/connexion`. Un état `web-` suffit pour ne jamais mener un navigateur à `elenchos://`, même si la connexion n'est plus en base.
+- **La suite ne change pas** : la page envoie `POST /api/connexion/echanger { code, verificateur }`.
+- **Écart à 1.7, écrit ici** : sur la porte web, le vérificateur et le but survivent à la navigation vers Google dans `sessionStorage`, 10 minutes au plus, effacés à la lecture (Front-end). C'est la seule chose gardée par le navigateur en plus du jeton de session.
+- La page ne charge rien de Google : la connexion est une navigation, faite après un toucher (P-10).
+
+### C7. L'abonnement au message
+
+`POST /api/abonnement/web { adresse, cles: { p256dh, auth } }`, avec une session, sur la porte web seulement. Réponse : `{ abonne: true }`.
+- **`adresse`** est l'`endpoint` de l'abonnement que donne le navigateur. Elle doit être en `https://`, sur la seule `fcm.googleapis.com` (Chrome), sans identifiant, sans port autre que 443, sans « ? » ni « # », telle quelle (une adresse que la lecture changerait est refusée), et son chemin a de 16 à 1 000 signes parmi les lettres, les chiffres et `_ : / -`. Les services des autres navigateurs (Firefox, Edge, Safari) sont refusés (Juridique). Le serveur n'en garde que le chemin.
+- **`cles`** sont les deux clés de chiffrement du navigateur, en base64url, avec ou sans « = » : `p256dh`, 65 octets (une clé publique P-256 non compressée, qui doit être un point de la courbe) ; `auth`, 16 octets.
+- **Un abonnement par session**, donc par appareil connecté. Renvoyé à chaque ouverture, il ne change rien ; un nouveau remplace l'ancien sur la même ligne.
+- **Les erreurs** : `non_connecte` (401) sans session ; `indisponible` (503) hors de la porte web, ou sans les deux clés VAPID ; `abonnement_invalide` (422) pour une adresse ou des clés qui ne passent pas ; `requete_invalide` (400) pour un champ manquant, en trop ou d'un autre type.
+- **Il est retiré** à la déconnexion (il part avec la session), par « Tout effacer » (il part avec le joueur), et quand le service répond 404 ou 410. Ses envois partent avec lui.
+- La route d'Apple (`POST /api/abonnement`) ne change pas.
+
+### C8. L'envoi
+
+- **Le message de 18h** part aussi vers chaque navigateur abonné, dans une file à part. Elle est lancée à chaque réveil du créneau sans être attendue, avec ses propres ouvriers (8), et 15 secondes au plus par envoi : elle ne retarde jamais celle d'Apple. Un verrou par soir et par abonnement (« jamais deux fois »). Deux abonnements au même chemin (deux comptes dans un même navigateur) ne font partir qu'un message. Le message coupé dans les Réglages l'arrête aussi. « Message envoyé » se compte quand le service accepte (201). La requête d'Apple reste telle quelle.
+- **L'annonce d'arrivée** part de même vers chaque navigateur de l'invitant, en même temps que vers Apple.
+- **Le contenu** est `MessageWeb`, le même texte que pour Apple (`MESSAGES_18H`, `MESSAGES_ARRIVEE`) :
+  `{ "notification": { "title": "Elenchos", "body": "…", "lang": "fr", "navigate": "{adresse publique}/jouer/", "data": { "envoi": "{uuid}" } } }`.
+  Sans la clé `web_push`, le navigateur ne l'affiche pas de lui-même : il le donne au service worker (`web/sw.js`, événement `push`), qui l'affiche (`title`, 80 signes au plus ; `body`, 300 au plus ; `lang`), prévient `POST /api/recu { envoi }` (un `envoi` qui n'est pas un UUID n'est pas signalé), et au toucher ramène l'onglet du jeu, ou ouvre `navigate`. `navigate` est une adresse entière : le service worker ne l'ouvre que si elle est de la même origine que lui et sous `/jouer/`, sinon il ouvre `/jouer/`. Un contenu illisible, ou trop long, affiche un message de repli, sans `envoi`.
+- **Il est chiffré pour ce seul navigateur** (RFC 8291, `aes128gcm` ; P-06 revient en vigueur pour le web) : Google l'achemine sans pouvoir le lire. Le serveur se présente au service par un jeton signé avec la clé privée VAPID (RFC 8292 ; `aud` `https://fcm.googleapis.com`, `sub` l'adresse publique, 12 heures). Durée de vie du message : 30 minutes ; urgence haute ; aucune redirection suivie.
+- **La réception** : `POST /api/recu { envoi }`, envoyé par le service worker (même adresse : son `Origin` est l'adresse publique), sans session, répond 204 comme pour l'extension d'Apple. Porte allumée, un numéro inconnu d'Apple est cherché parmi les envois par le web. « Message reçu » ne compte que le message de 18h, une fois.
+- **Gardé 7 jours**, comme les envois d'Apple, puis effacé par le ménage. « Emporter mes données » montre le navigateur abonné et ses envois, sans adresse ni clé.
+
+### C9. Les clés
+
+- **`VAPID_CLE_PUBLIQUE`** (65 octets en base64url, 87 signes, qui commencent par « B ») et **`VAPID_CLE_PRIVEE`** (32 octets, 43 signes) se posent chez Scalingo, par le porteur. Les agents ne voient jamais la clé privée (D-048).
+- Lues seulement si `VOIE_WEB=oui`. Elles doivent aller ensemble : le serveur recalcule la clé publique à partir de la privée. Absentes, illisibles ou dépareillées, elles sont nommées au démarrage, et la porte marche sans message.
+- Le journal du démarrage dit `{"evenement":"demarrage","detail":"porte web","nombre":1}` (1 : avec message ; 0 : sans), jamais une valeur.
+- **Les tirer** : la page `GET /preparer-message`, servie seulement porte allumée et clés absentes, tire la paire dans le navigateur du porteur et n'envoie rien (aucun échange permis par sa règle de chargement). Ou, avec Node, `node outils/cles-message-web.ts`, sans réseau. Le guide du porteur : `docs/etape-6/sortie/porte-web-allumer.md` (il remplace `docs/etape-6/porte-web-cles-pas-a-pas.md`).
+- **Changer la paire** rend caducs tous les abonnements des navigateurs : la page doit se réabonner quand `cleWeb` n'est plus celle de son abonnement (Front-end).
+
+### C10. L'invitation
+
+Porte allumée, et seulement alors (intégration, 22 décembre 2026) :
+- **le script de la porte** : la page d'invitation porte `<script src="/pages/porte-web.js"></script>` dans son en-tête, avant `invitation.js` et sans `defer`, et le serveur sert `/pages/porte-web.js` (Front-end), avec la même règle de chargement que les autres fichiers des pages. Sur Android, ce script cache la page avant qu'elle se dessine ; `invitation.js`, qui ne change pas, compte la visite (`android`) ; puis le script mène à `/jouer/#lien=<jeton>` (`location.replace`). Ailleurs, il ne fait rien. `invitation.js` ne lit toujours jamais l'adresse. Le jeton reste après « # » : il n'est jamais envoyé au serveur par la navigation, et la page du jeu le retire de l'adresse (`history.replaceState`) ;
+- **ses mots** (`WEB.pages`, `web/textes-web.js`, mots d’UX) : l'aperçu du lien (`og:description`, `description`) sans « sur iPhone », et N2 d'un ordinateur, « Elenchos se joue sur un téléphone. » puis « Ouvre ce lien sur le tien. », sans « tu ne peux pas jouer ». L'aperçu ne sait pas quel téléphone le lit : un iPhone voit aussi ces mots. Le reste de la page, et la page publique `/`, ne changent pas.
+
+Porte éteinte, la page est celle d'avant, octet pour octet, et `/pages/porte-web.js` répond 404. Une première version mettait une balise `<meta name="elenchos-porte-web">`, que `invitation.js` aurait lue : elle est retirée, `invitation.js` gardant le chemin de l'iPhone sans changement (D-094 ; cahier, règle 0).
+
+### C11. L'accès
+
+Dans le navigateur, on n'entre que par un lien d'invitation ou une session déjà ouverte (D-094, point 3). Sur la porte web, `POST /api/creer` répond `etape_incorrecte` (409), avec ou sans session ; la page n'offre pas « Créer mon cercle ».
+
+Limite, dite : le serveur reconnaît la porte web à l'en-tête `Elenchos-Porte`, que la page écrit elle-même (C3). Ce refus tient donc la page du jeu, pas une personne qui écrit ses propres demandes : sans l'en-tête, depuis l'adresse publique, `POST /api/creer` répond comme à l'application. Aucun serveur ne peut l'empêcher, puisqu'une demande faite hors d'un navigateur écrit l'origine qu'elle veut. La règle protège le parcours, elle n'est pas une clôture.
+
+### Ce qui n'est pas prouvé ici
+
+- La livraison réelle par le service de Chrome : les tests du serveur parlent à un faux service, et vérifient le chiffrement contre l'exemple de la RFC 8291. Depuis l'intégration (22 décembre 2026), `tests/navigateur/porte-web-serveur.test.ts` fait tout le reste dans Chromium, contre le vrai serveur réglage allumé : le message fait par le planificateur, chiffré par le vrai envoyeur, déchiffré avec la clé du navigateur, livré au vrai service worker (`web/sw.js`), affiché, sa réception comptée ; la page d'invitation qui mène au jeu (C10) ; le retour de Google par le serveur jusqu'à la page (C6), Google lui-même étant joué ; les en-têtes de la porte (C3, C4). Restent joués : l'abonnement de Chrome, la page de Google, la fenêtre d'accord de Chrome.
+- Le vrai Chrome sur un vrai téléphone Android, et la console de Scalingo du pas-à-pas des clés.
+- La forme des adresses de Chrome (`/fcm/send/…`, `/wp/…`), écrite de mémoire (DECISIONS-TECHNIQUES, 6.3).

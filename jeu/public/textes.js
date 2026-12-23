@@ -13,7 +13,10 @@
 //   reglages.js    2-9   Réglages, N6, N14, les réglages nouveaux
 //   pages.js       2-10  les pages web du serveur (N1 et N2 en page web, l'invitation sans l'application), et le
 //                        texte de N6, le même dans l'application et à /confidentialite (CONTRAT.md, 1.6)
-// (Moi, le portrait, l'écran d'un proche, les titres passés : étape 3, une famille `moi.js` à créer alors.)
+//   moi.js         Moi   le portrait (4.1, 5.11) : créée le 23 décembre 2026 avec « Moi, réduit » ; l'écran d'un
+//                        proche et les titres passés la rejoindront à l'étape 3
+//   web.js         porte web  les mots de la porte web (D-094), et d'elle seule : chacun remplace un mot d'une autre
+//                        famille dans un navigateur ; ceux de l'application iPhone ne changent pas
 //
 // Un mot qui manque vaut exactement « A_ECRIRE » : la fabrication pour TestFlight refuse de partir tant qu'il en
 // reste ; celle du simulateur l'accepte, pour qu'on voie les écrans avant les mots. Une exception, par nécessité : les
@@ -25,10 +28,12 @@ import { COMMUN } from './textes/commun.js';
 import { COMPTE } from './textes/compte.js';
 import { DEVINER } from './textes/deviner.js';
 import { ENTREE } from './textes/entree.js';
+import { MOI } from './textes/moi.js';
 import { PAGES } from './textes/pages.js';
 import { REGLAGES } from './textes/reglages.js';
 import { REPONDRE } from './textes/repondre.js';
 import { REVELATION } from './textes/revelation.js';
+import { WEB } from './textes/web.js';
 
 export const TEXTES = Object.freeze({
   commun: COMMUN,
@@ -40,5 +45,7 @@ export const TEXTES = Object.freeze({
   repondre: REPONDRE,
   revelation: REVELATION,
   reglages: REGLAGES,
+  moi: MOI,
   pages: PAGES,
+  web: WEB,
 });

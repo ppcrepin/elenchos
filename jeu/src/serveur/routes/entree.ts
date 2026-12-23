@@ -39,17 +39,18 @@ import type {
   BilanEntree, CodeTension, CurseurAffiche, Entree, IdTexte, LienOuvert, Parcours, Position, ReponseAffichee,
   RevelationEntree, Visage, DefiEnCours, ChoixRaison,
 } from '../../contrat.ts';
-import { ordreMoi, portrait, barre as barreDuPortrait } from '../../regles/portrait.ts';
+import { ordreMoi, barre as barreDuPortrait } from '../../regles/portrait.ts';
 import { bilanDefi, devinetteEntreeJuste } from '../../regles/entree.ts';
 import type { Fraction } from '../../regles/fraction.ts';
-import type { Curseur, Niveau, ReponseDatee } from '../../regles/types.ts';
+import type { Curseur, Niveau } from '../../regles/types.ts';
 import { compterReponse } from '../../base/totaux.ts';
 import { carteDuJour, responsableDeLaCarte } from '../accord.ts';
 import { chiffrerReponse, dechiffrerReponse, empreinte, jetonAuHasard, type ReponseClaire } from '../crypto.ts';
 import { proposePar, taRaison, voteAffiche } from '../phrases.ts';
 import { champsExacts, rien } from '../routeur.ts';
 import { finDuTest, ouvrirSession } from '../sessions.ts';
-import { lireTexte, lireTextes, raisonDeRang, raisonsAffichees, texteARepondre, texteMoteur, type TexteGarde } from '../textes.ts';
+import { lireTexte, lireTextes, raisonDeRang, raisonsAffichees, texteARepondre, type TexteGarde } from '../textes.ts';
+import { portraitDuJoueur } from '../portrait-du-joueur.ts';
 import { aLHeure, avecSession, commeJoueurDesigne, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import { DEMONSTRATION_POUR_UN_COMPTE, INVITANT_AVANT_LA_NAISSANCE, naitreCercleDeDemonstration } from '../demonstration.ts';
 import { ACCORD_INVITANT, trioDEntree } from './cercles.ts';
@@ -415,6 +416,9 @@ export function creerEntree(d: DependancesRoutes): {
     'POST /api/creer': {
       lire: rien,
       async traiter(ctx) {
+        // Dans le navigateur, on n'entre que par un lien d'invitation ou une session déjà ouverte (D-094, point 3 ;
+        // CONTRAT.md, partie 12, C11) : jamais de lien de créateur sur la porte web.
+        if (ctx.porte === 'web') return { erreur: 'etape_incorrecte' };
         if (ctx.session?.etat === 'compte') return { erreur: 'etape_incorrecte' };
         if (avecSession(ctx)) {
           const enCours = await commeLeJoueur(d.pools.jeu, ctx, async (c) => (await defiProvisoire(c, ctx.session.joueur)) !== null);
@@ -678,26 +682,14 @@ export function creerEntree(d: DependancesRoutes): {
           if (defi === null || faits < 3) return null;
 
           // Le portrait du joueur, toutes ses réponses (un joueur provisoire n'a que ses trois réponses d'entrée) : les
-          // curseurs des tensions que le défi a touchées, dans l'ordre de Moi (règle 19), et la barre (règle 18).
-          const lignes = (await c.query<{ texte: string; moment: 'entree' | 'jour'; chiffre: Buffer }>(
-            'SELECT texte_id AS texte, moment, chiffre FROM reponse WHERE joueur_id = $1', [joueur])).rows;
-          const textes = await lireTextes(c, lignes.map((l) => l.texte));
-          const reponses: ReponseDatee[] = [];
-          for (const l of lignes) {
-            const t = textes.get(l.texte);
-            const rc = dechiffrerReponse(cleReponses(), joueur, l.texte, l.chiffre);
-            if (!t || rc === null) throw new Error('réponse illisible');
-            reponses.push({
-              texte: texteMoteur(t), reponse: { niveau: rc.position, raison: rc.raison === 0 ? 'aucune' : rc.raison },
-              entree: l.moment === 'entree', jour: 0, instant: 0,
-            });
-          }
-          const p = portrait(reponses);
+          // curseurs des tensions que le défi a touchées, dans l'ordre de Moi (règle 19), et la barre (règle 18). Le
+          // calcul est celui de Moi (../portrait-du-joueur.ts, « Moi, réduit », 23 décembre 2026).
+          const { portrait: p, reponses } = await portraitDuJoueur(c, cleReponses(), joueur);
           const touchees = new Set([...(await lireTextes(c, defi.textes)).values()].map((t) => t.tension));
           const sous: Partial<Record<CodeTension, Curseur>> = {};
           for (const x of touchees) sous[x] = p[x];
           const curseurs = ordreMoi(sous).map((x) => curseurAffiche(x, p[x]));
-          const b = barreDuPortrait(lignes.length);
+          const b = barreDuPortrait(reponses);
           const barre = b.pleine ? null : { crans: b.crans, total: b.sur };
           if (defi.sorte === 'createur') return { mode: 'createur', curseurs, barre };
           if (defi.invitant === null || defi.score === null) return null;

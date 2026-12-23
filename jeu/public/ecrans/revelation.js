@@ -29,8 +29,8 @@
 // pari. L'avis du cercle suit mots-etape2.md, partie 15 : cinq rangées d'une seule teinte, sans chiffre, le milieu écrit.
 
 import {
-  band, big, btn1, curseur, ecran, h, label, lien, lignes, nomPosition, p, q, raisonCitee, retour, rouvrir, rule, small, t,
-  visage, visages,
+  band, big, boite, btn1, btn2, curseur, ecran, h, label, lien, lignes, nomPosition, p, q, raisonCitee, retour, rouvrir, rule,
+  small, t, visage, visages,
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
@@ -48,7 +48,7 @@ import { remplir } from '../typo.js';
 /** @typedef {import('../../src/contrat.ts').Visage} Visage */
 /** @typedef {import('../../src/contrat.ts').Position} Position */
 
-const { commun: C, revelation: R } = TEXTES;
+const { commun: C, revelation: R, web: W } = TEXTES;
 
 const memoire = {
   /** La révélation tient l'écran du jeu (ouverte par l'état, ou par la ligne d'Aujourd'hui). */
@@ -73,7 +73,26 @@ const memoire = {
   /** La fiche ouverte (5.4). « ← Retour » ramène à ce qui était dessous : la révélation, ou l'onglet.
    *  @type {{ texte: IdTexte, etat: 'a_charger' | 'en_cours' | 'chargee' | 'injoignable' | 'refus', fiche: Fiche | null } | null} */
   fiche: null,
+  /** La porte web : la proposition de l'icône, à la fin de cette révélation (`montree`), puis après le toucher sur
+   *  « Ajouter » (`touchee`) ; `non` sinon. Elle ne se fait qu'une fois par téléphone (`g.web.icone`). */
+  icone: /** @type {'non' | 'montree' | 'touchee'} */ ('non'),
 };
+
+/** Le nombre d'oublis de la session : une révélation ou une fiche lue pour l'ancienne ne se range pas pour la suivante. */
+let generation = 0;
+
+/** La session change, ou n'est plus un compte (ecrans.js, `oublierLaSession` ; revue de code du 23 décembre 2026,
+ *  constat 1) : la révélation et la fiche de l'ancienne se ferment, sans rien garder, et la palette du soir part. */
+export function oublierLaRevelation() {
+  generation += 1;
+  fermer();
+  memoire.mode = 'auto';
+  memoire.index = 0;
+  memoire.retournee = false;
+  memoire.focus = null;
+  memoire.refermee = false;
+  paletteDuSoir(false);
+}
 
 /** Vrai si ce module tient l'écran du jeu : la révélation ouverte, ou une fiche (ecrans.js le demande avant l'onglet). */
 export function revelationPrendLaMain() {
@@ -147,7 +166,9 @@ export function ouvrirFiche(g, texte) {
 async function chargerRevelation(g) {
   if (memoire.etat !== 'a_charger') return;
   memoire.etat = 'en_cours';
+  const pour = generation;
   const r = await g.appeler('GET /api/revelation', null);
+  if (pour !== generation) return;
   if (!r.joint) {
     memoire.etat = 'injoignable';
     return;
@@ -184,8 +205,9 @@ async function chargerFiche(g) {
   const f = memoire.fiche;
   if (f === null || f.etat !== 'a_charger') return;
   f.etat = 'en_cours';
+  const pour = generation;
   const r = await g.appeler('POST /api/fiche', { texte: f.texte });
-  if (memoire.fiche !== f) return;
+  if (pour !== generation || memoire.fiche !== f) return;
   if (!r.joint) f.etat = 'injoignable';
   else if (r.reponse.ok) { f.fiche = r.reponse.donnees; f.etat = 'chargee'; } else f.etat = 'refus';
 }
@@ -212,6 +234,7 @@ function fermer() {
   memoire.etat = 'a_charger';
   memoire.fiche = null;
   memoire.signalee = null;
+  memoire.icone = 'non';
 }
 
 /** La croix, « Jouer » : retour à Aujourd'hui, l'état relu (la révélation vue ne s'ouvre plus d'elle-même). @param {Gestes} g */
@@ -537,9 +560,35 @@ function ecranFin(g) {
     corps: [
       titreDEtape('big', t(R.fin.texte)),
       texte === null ? null : lien(R.fin.sources, () => ouvrirFiche(g, texte.id)),
+      propositionDeLIcone(g),
     ],
     bas: btn1(R.fin.jouer, () => quitter(g)),
   });
+}
+
+/**
+ * La porte web : l'icône sur l'écran d'accueil, proposée une fois, à la fin de la première révélation (UX : il vient de
+ * voir ce que vaut le rendez-vous, et l'icône lui sert dès le lendemain ; l'accord du message est venu avant). Seulement
+ * si Chrome sait la poser ; la proposition est notée dès qu'elle se montre : elle ne revient pas, même sans toucher.
+ * « Jouer » reste le geste principal. « Ajouter » ouvre la fenêtre de Chrome ; la proposition s'efface ensuite.
+ * @param {Gestes} g @returns {HTMLElement | null}
+ */
+function propositionDeLIcone(g) {
+  const web = g.web;
+  if (!web || memoire.revelation === null || memoire.icone === 'touchee') return null;
+  if (memoire.icone === 'non') {
+    if (!web.icone.proposable()) return null;
+    web.icone.noterProposee();
+    memoire.icone = 'montree';
+  }
+  return boite([
+    p(t(W.icone.texte)),
+    btn2(W.icone.ajouter, () => {
+      memoire.icone = 'touchee';
+      g.rendre();
+      void web.icone.proposer();
+    }),
+  ]);
 }
 
 /** Le temps du chargement, ou sans réseau. @param {Gestes} g */

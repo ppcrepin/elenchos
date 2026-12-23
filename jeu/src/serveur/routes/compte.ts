@@ -250,7 +250,7 @@ export function creerCompte(d: DependancesRoutes, parties: { arrivee: Arrivee })
     'GET /api/compte': {
       lire: rien,
       async traiter(ctx) {
-        const voies = connexion.voies();
+        const voies = connexion.voies(ctx.porte); // jamais Apple sur la porte web (CONTRAT.md, partie 12, C5)
         const enConnexion: EcranCompte = { but: 'connexion', pour: null, invitant: null, pseudo: null, voies, cercleComplet: false };
         if (!avecSession(ctx) || ctx.session.etat === 'compte') return { donnees: enConnexion };
         const joueur = ctx.session.joueur;

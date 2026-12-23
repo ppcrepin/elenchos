@@ -147,7 +147,49 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 .hier { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.3em; }
 .guess.passee .ans, .guess.passee .faces { opacity: 0.6; }
 
-/* Le repère de la journée (D-038) */
+/* Le repère de la journée : la frise du jour (D-038 redessiné, 23 décembre 2026 ; dessin de la Direction artistique,
+   docs/etape-6/rapports/premier-jour-direction-artistique.md, partie 1 ; mots d'UX, premier-jour-ux.md, partie 2).
+   Trois stations, Deviner, Répondre, 18h ; elle ne se touche jamais. Rond plein et coche = fait ; rond allumé (halo) =
+   maintenant ; rond creux = à venir ; rond en tirets = rien à deviner. Filet : double trait caramel = posé ; pointillé =
+   à poser. Les états se lisent à la forme, au trait, à la graisse, jamais à la seule couleur. Ses variables
+   (--frise-…, --soir-…) sont dans le bloc « Ta journée », en fin de fichier. */
+.frise { display: grid; gap: 6px; padding: 2px 0; }
+.frise-etapes { list-style: none; margin: 0; padding: 0; display: grid; align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(68px, auto); }
+.station { position: relative; display: grid; justify-items: center; row-gap: 1px; min-width: 0; padding: 0 2px; text-align: center; }
+.station .rond-etape { position: relative; z-index: 1; box-sizing: border-box; width: 32px; height: 32px; margin-bottom: 4px;
+  border-radius: 50%; display: grid; place-items: center; border: 4px double var(--muted); background: var(--screen);
+  color: var(--muted); font: italic 500 0.95rem/1 var(--ft); }
+.station .verbe { font: 400 0.9375rem/1.2 var(--fb); color: var(--ink); }
+.station .objet { font: 400 0.78rem/1.25 var(--fb); color: var(--muted); text-wrap: balance; }
+/* le filet, d'un rond à l'autre, centré sur les ronds. Le pointillé (points de 2 px, au pas de 4 px) est dessiné en fond
+   et non en bordure : ses deux moitiés partent de la limite des colonnes, où elles se rejoignent sans tiret ni trou. */
+.station::before, .station::after { content: ""; position: absolute; top: 15px; height: 2px;
+  background: radial-gradient(circle closest-side, var(--muted) 95%, transparent) 0 50% / 4px 2px repeat-x; }
+.station::before { left: 0; right: calc(50% + 20px); background-position: left center; }
+.station::after { left: calc(50% + 20px); right: 0; background-position: right center; }
+.station:first-child::before, .station:last-child::after { content: none; }
+.station:is(.fait, .rien)::after, .station:is(.fait, .rien) + .station::before { top: 14px; height: 0; background: none;
+  border-top: 4px double var(--caramel); }
+/* les états */
+.station.en_cours .rond-etape { background: var(--fill); color: var(--ink); border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--honey), 0 0 14px 3px var(--honey); }
+.station.en_cours .verbe { font-weight: 700; }
+.station.en_cours .objet { color: var(--ink); }
+.station.fait .rond-etape { background: var(--frise-plein); color: var(--frise-sur-plein); border-color: var(--frise-bord); }
+/* la coche : le dessin de la Direction artistique (un trait court, un trait long), tracé en bordures et non en SVG */
+.station.fait .rond-etape::before { content: ""; box-sizing: border-box; width: 10px; height: 5.5px; border: solid currentColor;
+  border-width: 0 0 2.4px 2.4px; border-radius: 0 0 0 1px; transform: translate(0.5px, -1px) rotate(-47deg); }
+.station.rien .rond-etape { border: 2px dashed var(--muted); font: 400 1rem/1 var(--fb); }
+.station.rien .verbe { color: var(--muted); }
+.station.rien .objet { font-style: italic; }
+/* 18h : un rond du soir et sa perle de miel ; « 18h » en Alegreya, la police des titres : c'est le rendez-vous */
+.station.soir .rond-etape { background: var(--soir-fond); border-color: var(--soir-trait); }
+.station.soir .rond-etape::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--soir-trait); }
+.station.soir .verbe { font: 700 1rem/1.15 var(--ft); }
+.station.soir.prochaine .rond-etape { box-shadow: 0 0 0 3px var(--honey), 0 0 14px 3px var(--honey); }
+.station.soir.prochaine .objet { color: var(--ink); }
+/* avec plusieurs cercles, la ligne « Famille ✓ · Amis », sous la frise (classe d'avant, gardée) */
 .steps { display: flex; gap: 14px; font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
 .steps .en_cours { color: var(--ink); font-weight: 700; }
 .steps .rien { font-style: italic; }
@@ -165,12 +207,6 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 .track.barre-cercle { height: 28px; }
 .ini { position: absolute; top: 50%; min-width: 24px; height: 24px; padding: 0 3px; border-radius: 12px; background: var(--fill); border: 3px double var(--ink);
   transform: translate(-50%, -50%); font: italic 700 0.65rem/1 var(--ft); display: grid; place-items: center; white-space: nowrap; }
-
-/* La barre du portrait (D-026) */
-.barre-zone { position: relative; height: 16px; }
-.barre-zone .chemin { position: absolute; left: 0; right: 0; top: 4px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
-.barre-zone .fait { display: block; height: 100%; background: var(--caramel); border-radius: 4px; }
-.barre-zone .borne { position: absolute; right: 0; top: 0; width: 2px; height: 16px; border-radius: 1px; background: var(--ink); }
 
 /* Le compte à rebours (2.5, 1.13) */
 .rebours { font-family: var(--ft); font-weight: 700; font-size: 1.8rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
@@ -238,3 +274,42 @@ button.listrow { cursor: pointer; min-height: 44px; }
 /* La vue de secours (index.html) */
 #secours { padding: max(12vh, env(safe-area-inset-top)) var(--gouttiere) 0; }
 #secours h1 { font-family: var(--ft); font-weight: 700; font-size: 1.75rem; line-height: 1.2; margin: 0 0 1rem; }
+
+/* Ta journée (23 décembre 2026). Rapports : docs/etape-6/rapports/premier-jour-direction-artistique.md (partie 1, la
+   frise et le point de l'onglet) et premier-jour-ux.md (parties 2 et 4). */
+/* les teintes de la frise : les mêmes que celles des maquettes (miel, brou, noyer), nommées pour la frise */
+:root { --frise-plein: #E9B45A; --frise-sur-plein: #2A211C; --frise-bord: #2A211C; --soir-fond: #1C1612; --soir-trait: #E9B45A; }
+@media (prefers-color-scheme: dark) { :root { --frise-sur-plein: #1C1612; --frise-bord: #E9B45A; --soir-fond: #29211B; } }
+:root[data-palette="soir"] { --frise-sur-plein: #1C1612; --frise-bord: #E9B45A; --soir-fond: #29211B; }
+/* En attendant 18h (2.5, 1.13) : « C'est fait pour aujourd'hui. », puis « Voir mon portrait › » dans le cadre de la
+   phrase ; sur 1.13, la raison d'inviter, sous « Il faut trois joueurs pour deviner. » */
+.box > .link { justify-self: start; margin-top: -6px; }
+.banner > .p { font-size: inherit; text-wrap: pretty; }
+.banner > .p + .p { margin-top: 4px; }
+/* Le point de l'onglet Aujourd'hui, tant que Deviner ou Répondre attend : caramel, 8 px, sans chiffre ; jamais sur
+   l'icône de l'iPhone. */
+.tab { position: relative; }
+.tab.a-faire::after { content: ""; position: absolute; top: 2px; left: calc(50% + 6px); width: 8px; height: 8px; border-radius: 50%;
+  background: var(--caramel); box-shadow: 0 0 0 2px var(--screen); }
+
+/* Moi, réduit (23 décembre 2026) : l'en-tête et le portrait de Moi (ecrans/moi.js), d'après la Direction artistique
+   (docs/etape-6/rapports/premier-jour-direction-artistique.md, partie 2). Remplace l'ancienne forme de la barre
+   (`.barre-zone`), qu'aucun écran ne dessinait.
+   - « ⚙ Réglages » : la roue et le mot en clair (demande de Juridique, 23 décembre 2026), le mot souligné comme les
+     autres liens d'en-tête (« Inviter », Le Cercle), la roue non ; une zone de 44 × 44 au moins, centrée sur la ligne
+     du titre (26 px de haut) : une marge de −9 px en haut et en bas, pour que la zone ne pousse pas le titre ;
+   - la barre : `--part`, la part posée de 0 à 1, posée par l'écran ; la perle se centre au bout de la part posée, à
+     6 px des bords au plus ; le pointillé ne court que sur ce qui reste à poser, pour ne pas se voir entre les deux
+     filets du double trait (écart à la proposition de la DA, où il courait sous toute la barre). */
+.hd .reglages { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; flex: none; white-space: nowrap; text-decoration: none;
+  align-self: center; margin-block: -9px; }
+.hd .reglages .roue { font-size: 1.15rem; line-height: 1; }
+.hd .reglages .roue + span { text-decoration: underline; text-underline-offset: 3px; }
+.portrait { display: grid; gap: 8px; }
+.portrait-titre { font: 700 1.1rem/1.25 var(--ft); margin: 0; }
+.barre-portrait { --part: 0; position: relative; height: 16px; }
+.barre-portrait .a-poser { position: absolute; left: calc(6px + (100% - 12px) * var(--part)); right: 0; top: 7px; border-top: 2px dotted var(--muted); }
+.barre-portrait .pose { position: absolute; left: 0; top: 5px; width: calc(6px + (100% - 12px) * var(--part)); border-top: 6px double var(--caramel); }
+.barre-portrait .perle { position: absolute; top: 8px; left: calc(6px + (100% - 12px) * var(--part)); width: 12px; height: 12px; border-radius: 50%;
+  transform: translate(-50%, -50%); background: var(--caramel); box-shadow: 0 0 0 2px var(--screen), 0 0 10px 2px var(--honey); }
+.curseurs { display: grid; gap: 12px; margin-top: 4px; }

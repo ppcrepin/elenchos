@@ -217,7 +217,9 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
     const reprises = await q<{ jour: string }>('SELECT jour::text AS jour FROM reprise_revelation WHERE joueur_id = $1');
     const coupe = (await q('SELECT 1 FROM message_coupe WHERE joueur_id = $1')).length > 0;
     const refus = (await q('SELECT 1 FROM mesures_refusees WHERE joueur_id = $1')).length > 0;
-    const abonnements = await q<{ session: string }>('SELECT session_id AS session FROM abonnement WHERE joueur_id = $1');
+    // Les appareils abonnés : par Apple, et par un navigateur (la porte web, migration 0012).
+    const abonnements = await q<{ session: string }>(
+      'SELECT session_id AS session FROM abonnement WHERE joueur_id = $1 UNION ALL SELECT session_id FROM abonnement_web WHERE joueur_id = $1');
     const verrous = await q<{ periode: string; sorte: string }>('SELECT periode::text AS periode, sorte FROM cloison_mes_verrous()', []);
     const ids = [...new Set([...reponses.map((r) => r.texte), ...manches.map((m) => m.texte), ...titres.flatMap((t) => (t.texte ? [t.texte] : [])),
       ...ouverts.map((o) => o.texte)])];
@@ -233,8 +235,13 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
     sessions: (await c.query<{ id: string; expire: Date }>('SELECT id, expire_le AS expire FROM session WHERE joueur_id = $1 ORDER BY expire_le', [joueur])).rows,
   }));
   const envois = await s.lire(s.pools.envoi, async (c) => (await c.query<{ jour: string; sorte: string; envoye: Date; recu: Date | null }>(
-    `SELECT e.jour::text AS jour, e.sorte, e.envoye_a AS envoye, e.recu_a AS recu FROM envoi e JOIN abonnement a ON a.id = e.abonnement_id
-      WHERE a.joueur_id = $1 ORDER BY e.envoye_a`, [joueur])).rows);
+    `SELECT jour, sorte, envoye, recu FROM (
+       SELECT e.jour::text AS jour, e.sorte, e.envoye_a AS envoye, e.recu_a AS recu FROM envoi e JOIN abonnement a ON a.id = e.abonnement_id
+        WHERE a.joueur_id = $1
+       UNION ALL
+       SELECT e.jour::text, e.sorte, e.envoye_a, e.recu_a FROM envoi_web e JOIN abonnement_web a ON a.id = e.abonnement_web_id
+        WHERE a.joueur_id = $1) t
+      ORDER BY envoye`, [joueur])).rows);
 
   const nomDuCercle = new Map(jeu.places.map((p) => [p.cercle, typographier(p.nom ?? '')]));
   const cercle = (id: string | null) => (id === null ? null : nomDuCercle.get(id) ?? null);
