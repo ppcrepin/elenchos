@@ -434,17 +434,37 @@ export function remplaceLaMarque(nouvelle: string, gardee: string, cercles: read
 }
 
 /** Ce que la révélation annonce, et qui ne se montre ailleurs qu'une fois vu annoncé (`aVuLAnnonce`). */
-export type Annonce = 'titres' | 'surprise' | 'sans_faute' | 'pas_de_cote';
+export type Annonce = 'devin' | 'mystere' | 'fidele' | 'titres' | 'surprise' | 'sans_faute' | 'pas_de_cote';
 
-/** Les étapes qui annoncent `quoi` dans ce cercle. */
+/** Les étapes qui annoncent `quoi` dans ce cercle. `titres` : les trois titres de la semaine ensemble (vus à la dernière
+ *  de leurs étapes). */
 function annonce(id: string, cercle: string, quoi: Annonce): boolean {
   switch (quoi) {
+    case 'devin': case 'mystere': case 'fidele': return id === `t-${cercle}-${quoi}`;
     case 'titres': return TITRES.some((t) => id === `t-${cercle}-${t}`);
     case 'surprise': return id === `s-${cercle}`;
     case 'sans_faute': return id === `b-${cercle}-sans_faute`;
     case 'pas_de_cote': return id === `b-${cercle}-pas_de_cote`;
   }
 }
+
+/** Ce que la semaine close d'un dimanche annonce dans un cercle, pour les titres passés : ses titres, sa surprise, Le
+ *  Sans-Faute, ceux qu'elle a (une semaine peut n'avoir qu'une surprise, ou qu'un Sans-Faute). Le Pas de Côté est d'un
+ *  texte, pas de la semaine : il se demande pour son jour (`pas_de_cote`). */
+const SEMAINE: readonly Annonce[] = ['titres', 'surprise', 'sans_faute'];
+
+/** Ce que le joueur a vu de ce que la révélation annonce (`ceQueLeJoueurAVu`), interrogé sans rien relire. */
+export type CeQueLeJoueurAVu = {
+  /** Le jour révélé à cet instant. */
+  readonly jour: string;
+  /** Ce que `quoi` nomme dans ce cercle, annoncé par la révélation de `jour`, vu. */
+  annonce(cercle: string, jour: string, quoi: Annonce): boolean;
+  /** La semaine close le dimanche `jour` dans ce cercle, vue : tout ce qu'elle annonce (`SEMAINE`), pour les titres passés,
+   *  au même moment que sous les visages. */
+  semaine(cercle: string, jour: string): boolean;
+  /** Le verdict de sa carte `ordre` (1 à 3) de sa manche de `jour` dans ce cercle, vu. */
+  verdict(cercle: string, jour: string, ordre: number): boolean;
+};
 
 /** Où reprendre (E3) : la dernière étape vue ; si elle a disparu, la suivante (ou la dernière) ; null au début, et après
  *  la fin (« Revoir » reprend au début). */
@@ -507,6 +527,8 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
   aOuvrir(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<boolean>;
   revoir: PartieRevoir;
   vu: GestesVu<'revelation'>;
+  /** Ce que le joueur a vu de ce que la révélation annonce, en une lecture (D-115 point 22 ; à brancher à l'intégration). */
+  ceQueLeJoueurAVu(c: pg.ClientBase, joueur: string, maintenant: Date): Promise<CeQueLeJoueurAVu>;
   aVuLAnnonce(c: pg.ClientBase, joueur: string, cercle: string, jour: string, quoi: Annonce, maintenant: Date): Promise<boolean>;
   aVuLeVerdict(c: pg.ClientBase, joueur: string, cercle: string, jour: string, ordre: number, maintenant: Date): Promise<boolean>;
 } {
@@ -716,49 +738,50 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
   }
 
   /**
-   * Ce que la révélation annonce ne se montre ailleurs, pour un joueur, qu'une fois qu'il l'a vu, ou au plus tard au
-   * 18h suivant (Game design, 23 décembre, partie 4 ; lot 4, lectures 3 et 4). Vrai dès le 18h suivant ; faux avant le
-   * 18h du jour. Entre les deux, selon sa marque (l'étape vue la plus avancée, ou « fin »), par rapport à la dernière
-   * étape qui le montre dans sa révélation (`estLEtape`) : l'atteindre suffit (`passee` faux), ou il faut l'avoir passée
-   * (`passee` vrai). Si sa révélation ne le montre pas, faux jusqu'au 18h suivant, à la lettre de la règle. Une lecture :
-   * elle recalcule sa révélation sans rien écrire ; `badges` pour Le Pas de Côté seulement (il lit toutes les réponses).
+   * Ce que le joueur a vu de ce que la révélation annonce (D-115 point 22 ; Game design, 23 décembre, partie 4 ; lot 4,
+   * lectures 3 et 4), pour chaque cercle et chaque jour, en une seule lecture : sa révélation du moment, recalculée sans
+   * rien écrire, une fois. Les cinq endroits de la règle (sous les visages, la surprise dans Le Cercle, l'écran d'un
+   * proche, Mes titres, les titres passés) la demandent une fois par demande, puis l'interrogent autant qu'il faut.
+   *
+   * Un jour d'avant le jour révélé : tout est vu (le 18h suivant est passé). Un jour d'après : rien. Le jour révélé,
+   * selon sa marque (l'étape vue la plus avancée, ou « fin ») par rapport à la dernière étape qui le montre dans sa
+   * révélation : l'atteindre suffit pour une annonce (l'application signale une étape quand elle l'affiche, et les
+   * écrans des titres et des badges n'ont rien à retourner) ; pour un verdict, il faut l'avoir passée (l'étape d'une
+   * carte se signale carte fermée, et « Suivant » la retourne avant d'aller plus loin). Ce que sa révélation ne montre
+   * pas : faux jusqu'au 18h suivant, à la lettre de la règle (Le Pas de Côté d'un proche, pour qui n'a pas répondu au
+   * texte ; tout, pour qui est arrivé dans le cercle après le 18h du jour ; ce qui n'existe pas, sans effet).
    */
-  async function aVuLEtape(c: pg.ClientBase, joueur: string, jour: string, maintenant: Date, o: {
-    readonly badges: boolean; readonly passee: boolean; readonly estLEtape: (id: string) => boolean;
-  }): Promise<boolean> {
+  async function ceQueLeJoueurAVu(c: pg.ClientBase, joueur: string, maintenant: Date): Promise<CeQueLeJoueurAVu> {
     const revele = jourRevele(maintenant);
-    if (jour < revele) return true;
-    if (jour > revele) return false;
-    const r = await calculer(c, joueur, maintenant, { figer: false, badges: o.badges });
-    const derniere = r.revelation?.etapes.filter((e) => o.estLEtape(e.id)).at(-1);
-    if (derniere === undefined) return false;
-    if (r.fin) return true;
+    const r = await calculer(c, joueur, maintenant, { figer: false, badges: true });
+    const etapes = r.revelation?.etapes ?? [];
     const vue = r.vue === null ? null : placeDeLaMarque(r.vue, r.cercles);
-    const cible = placeDe(derniere.id, r.cercles);
-    if (vue === null || cible === null) return false;
-    return o.passee ? avant(cible, vue) : !avant(vue, cible);
+    const atteinte = (estLEtape: (id: string) => boolean, passee: boolean): boolean => {
+      const derniere = etapes.filter((e) => estLEtape(e.id)).at(-1);
+      if (derniere === undefined) return false;
+      if (r.fin) return true;
+      const cible = placeDe(derniere.id, r.cercles);
+      if (vue === null || cible === null) return false;
+      return passee ? avant(cible, vue) : !avant(vue, cible);
+    };
+    const auJour = (jour: string, leJourRevele: () => boolean): boolean => (jour < revele ? true : jour > revele ? false : leJourRevele());
+    return {
+      jour: revele,
+      annonce: (cercle, jour, quoi) => auJour(jour, () => atteinte((id) => annonce(id, cercle, quoi), false)),
+      semaine: (cercle, jour) => auJour(jour, () => atteinte((id) => SEMAINE.some((q) => annonce(id, cercle, q)), false)),
+      verdict: (cercle, jour, ordre) => auJour(jour, () => atteinte((id) => id === `a-${cercle}-${ordre}`, true)),
+    };
   }
 
-  /**
-   * Le joueur a-t-il vu annoncé, dans la révélation de `jour`, ce que `quoi` nomme pour ce cercle ? Les titres de la
-   * semaine valent pour Le Cercle comme pour les titres passés (lot 4, lecture 3). Atteindre la dernière étape qui
-   * l'annonce suffit : l'application signale une étape quand elle l'affiche, et les écrans des titres et des badges
-   * n'ont rien à retourner. Sa révélation ne l'annonce pas (faux jusqu'au 18h suivant) : Le Pas de Côté d'un proche, pour
-   * qui n'a pas répondu au texte (pas d'auteurs, donc pas de badge du texte) ; tout, pour qui est arrivé dans le cercle
-   * après le 18h du jour ; et ce qui n'existe pas (pas de titulaire, un cercle qui dormait), sans effet.
-   */
-  function aVuLAnnonce(c: pg.ClientBase, joueur: string, cercle: string, jour: string, quoi: Annonce, maintenant: Date): Promise<boolean> {
-    return aVuLEtape(c, joueur, jour, maintenant, { badges: quoi === 'pas_de_cote', passee: false, estLEtape: (id) => annonce(id, cercle, quoi) });
+  /** Une seule question à `ceQueLeJoueurAVu` : ce que `quoi` nomme pour ce cercle, dans la révélation de `jour`. */
+  async function aVuLAnnonce(c: pg.ClientBase, joueur: string, cercle: string, jour: string, quoi: Annonce, maintenant: Date): Promise<boolean> {
+    return (await ceQueLeJoueurAVu(c, joueur, maintenant)).annonce(cercle, jour, quoi);
   }
 
-  /**
-   * Le joueur a-t-il vu le verdict de sa carte `ordre` (`carte.ordre`, de 1 à 3) dans sa manche de `jour` dans ce cercle
-   * (une surprise du soir sur l'écran d'un proche, lot 4, lecture 4) ? L'étape de la carte se signale carte fermée, et
-   * « Suivant » la retourne avant d'aller plus loin : le verdict est vu quand la marque a passé l'étape de la carte. Une
-   * carte retournée puis la révélation refermée sur elle : pas encore vu, jusqu'à l'étape suivante ou au 18h suivant.
-   */
-  function aVuLeVerdict(c: pg.ClientBase, joueur: string, cercle: string, jour: string, ordre: number, maintenant: Date): Promise<boolean> {
-    return aVuLEtape(c, joueur, jour, maintenant, { badges: false, passee: true, estLEtape: (id) => id === `a-${cercle}-${ordre}` });
+  /** Une seule question à `ceQueLeJoueurAVu` : le verdict de sa carte `ordre` (`carte.ordre`, de 1 à 3) dans sa manche de
+   *  `jour` dans ce cercle (une surprise du soir sur l'écran d'un proche, lot 4, lecture 4). */
+  async function aVuLeVerdict(c: pg.ClientBase, joueur: string, cercle: string, jour: string, ordre: number, maintenant: Date): Promise<boolean> {
+    return (await ceQueLeJoueurAVu(c, joueur, maintenant)).verdict(cercle, jour, ordre);
   }
 
   const revoir: PartieRevoir = async (c, ctx) => {
@@ -894,7 +917,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     },
   };
 
-  return { table, aOuvrir, revoir, vu, aVuLAnnonce, aVuLeVerdict };
+  return { table, aOuvrir, revoir, vu, ceQueLeJoueurAVu, aVuLAnnonce, aVuLeVerdict };
 }
 
 // --- Le dimanche, avant 18h : des titres ce soir ? -----------------------------------------------------------------

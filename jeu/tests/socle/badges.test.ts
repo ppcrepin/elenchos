@@ -17,8 +17,9 @@
 //   rapport à la lecture du dimanche d'avant ; le portrait encore flou, sans curseur ; pas de phrase quand rien ne
 //   s'applique ; jamais une révélation pour la phrase seule ; la lecture gardée (`portrait_dimanche`) à 18h11, une fois ;
 // - les lectures ne changent rien, une fois le dimanche figé ;
-// - vu annoncé (`aVuLAnnonce`, Game design, 23 décembre, partie 4) : ce que la révélation annonce l'est pour un joueur
-//   quand sa marque atteint la dernière étape qui l'annonce ; la marque ne recule pas (« Revoir ») ; rien avant le 18h
+// - vu annoncé (`ceQueLeJoueurAVu`, en une lecture ; `aVuLAnnonce` ; Game design, 23 décembre, partie 4 ; D-115 point
+//   22) : chaque titre, et la semaine des titres passés, même avec seulement une surprise ou un Sans-Faute ; ce que la
+//   révélation annonce l'est pour un joueur quand sa marque atteint la dernière étape qui l'annonce ; la marque ne recule pas (« Revoir ») ; rien avant le 18h
 //   du jour, tout au 18h suivant ; ce que sa révélation n'annonce pas, seulement au 18h suivant ;
 // - la lecture gardée de la phrase ne recule pas : un dimanche plus ancien, relu, ne remplace pas celle d'un plus
 //   récent ; un titulaire parti pendant que le planificateur attend le verrou du cercle n'a pas de Pas de Côté, et le
@@ -553,6 +554,86 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       } finally {
         await oublierLesMarques();
         await base.admin.query('DELETE FROM titre WHERE id = $1', [fideleFamille]);
+      }
+    });
+
+    test('vu annoncé, en une lecture (`ceQueLeJoueurAVu`) : chaque titre ; la semaine des titres passés, même avec seulement une surprise ou un Sans-Faute', async () => {
+      // Revue du lot 3, constat 1. Une seule lecture de sa révélation répond à tout ; elle ne bouge plus ensuite.
+      const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
+        config: s.config, verificateur: null, journal: creerJournal(() => {}) });
+      const ici = A_PARIS(DIMANCHE_2, 18, 25);
+      s.horloge.regler(ici);
+      const vuDe = (nom: string) => commeJoueur(base, n(nom).id, (c) => rev.ceQueLeJoueurAVu(c, n(nom).id, ici), undefined, ici);
+      const etape = async (id: string) => assert.deepEqual((await appel('Marie', 'POST', '/api/revelation/etape', { etape: id })).json.donnees, { note: true });
+      const oublierLaMarque = () => base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Marie').id, DIMANCHE_2]);
+      const TOUS: readonly Annonce[] = ['devin', 'mystere', 'fidele', 'titres', 'surprise', 'sans_faute', 'pas_de_cote'];
+      const annonces = (v: Awaited<ReturnType<typeof vuDe>>, k: { id: string }) => TOUS.filter((q) => v.annonce(k.id, DIMANCHE_2, q));
+      const SEMAINE = "('devin', 'mystere', 'fidele', 'surprise', 'sans_faute')";
+      const gardes = (await base.admin.query<{ id: string; cercle_id: string; sorte: string; membre_id: string | null; texte_id: string | null }>(
+        `SELECT id, cercle_id, sorte, membre_id, texte_id FROM titre WHERE jour = $1 AND cercle_id = ANY ($2::uuid[]) AND sorte IN ${SEMAINE}`,
+        [DIMANCHE_2, [FAMILLE.id, AMIS.id]])).rows;
+      const ajoutes: string[] = [];
+      const ajouter = async (cercle: string, sorte: string, membre: string | null, texte: string | null) => {
+        ajoutes.push((await base.admin.query<{ id: string }>(
+          'INSERT INTO titre (id, cercle_id, sorte, jour, membre_id, texte_id) VALUES (gen_random_uuid(), $1, $2, $3, $4, $5) RETURNING id',
+          [cercle, sorte, DIMANCHE_2, membre, texte])).rows[0]!.id);
+      };
+      await oublierLaMarque();
+      try {
+        // 1. Chaque titre : Le Devin de « Famille » est vu avant Le Fidèle de Thomas, qui le suit.
+        await ajouter(FAMILLE.id, 'fidele', membre(FAMILLE.id, 'Thomas'), null);
+        await etape(`t-${FAMILLE.id}-devin`);
+        const v = await vuDe('Marie');
+        assert.equal(v.jour, DIMANCHE_2);
+        assert.deepEqual(annonces(v, FAMILLE), ['devin', 'sans_faute', 'pas_de_cote']);
+        assert.equal(v.semaine(FAMILLE.id, DIMANCHE_2), false);
+        await etape(`t-${FAMILLE.id}-fidele`);
+        assert.deepEqual(annonces(v, FAMILLE), ['devin', 'sans_faute', 'pas_de_cote'], 'lue une fois, elle ne bouge plus');
+        const w = await vuDe('Marie');
+        assert.deepEqual(annonces(w, FAMILLE), ['devin', 'fidele', 'titres', 'sans_faute', 'pas_de_cote']);
+        assert.equal(w.semaine(FAMILLE.id, DIMANCHE_2), true);
+        assert.equal(w.semaine(AMIS.id, DIMANCHE_2), false);
+        // Les mêmes réponses qu'une question à la fois.
+        for (const k of [FAMILLE, AMIS]) for (const q of TOUS) {
+          assert.equal(await commeJoueur(base, n('Marie').id, (c) => rev.aVuLAnnonce(c, n('Marie').id, k.id, DIMANCHE_2, q, ici), undefined, ici),
+            w.annonce(k.id, DIMANCHE_2, q), `${k.nom} ${q}`);
+        }
+        // Un jour d'avant : tout ; un jour d'après : rien ; pas de carte ce dimanche : son verdict, au 18h suivant.
+        assert.equal(w.annonce(AMIS.id, ajouterJours(DIMANCHE_2, -7), 'surprise'), true);
+        assert.equal(w.semaine(AMIS.id, ajouterJours(DIMANCHE_2, -7)), true);
+        assert.equal(w.verdict(FAMILLE.id, ajouterJours(DIMANCHE_2, -1), 2), true);
+        assert.equal(w.annonce(FAMILLE.id, ajouterJours(DIMANCHE_2, 1), 'pas_de_cote'), false);
+        assert.equal(w.verdict(FAMILLE.id, DIMANCHE_2, 1), false);
+
+        // 2. Une semaine sans titre : « Famille » n'a qu'un Sans-Faute ; « Amis », qu'une surprise.
+        await base.admin.query(`DELETE FROM titre WHERE jour = $1 AND cercle_id = ANY ($2::uuid[]) AND sorte IN ${SEMAINE}`,
+          [DIMANCHE_2, [FAMILLE.id, AMIS.id]]);
+        for (const g of gardes) if (g.cercle_id === FAMILLE.id && g.sorte === 'sans_faute') await ajouter(FAMILLE.id, 'sans_faute', g.membre_id, null);
+        await ajouter(AMIS.id, 'surprise', null, T(17));
+        await oublierLaMarque();
+        const etapes = (await revelation('Marie')).etapes.map((e) => e.id);
+        assert.deepEqual(etapes.filter((id) => /^[bts]-/.test(id)),
+          [`b-${FAMILLE.id}-pas_de_cote`, `b-${FAMILLE.id}-sans_faute`, `b-${AMIS.id}-pas_de_cote`, `s-${AMIS.id}`]);
+        await etape(`b-${FAMILLE.id}-pas_de_cote`);
+        let x = await vuDe('Marie');
+        assert.deepEqual([x.semaine(FAMILLE.id, DIMANCHE_2), x.semaine(AMIS.id, DIMANCHE_2)], [false, false]);
+        await etape(`b-${FAMILLE.id}-sans_faute`);
+        x = await vuDe('Marie');
+        assert.deepEqual([x.semaine(FAMILLE.id, DIMANCHE_2), x.semaine(AMIS.id, DIMANCHE_2)], [true, false], 'la semaine de « Famille » : son Sans-Faute');
+        assert.equal(x.annonce(FAMILLE.id, DIMANCHE_2, 'titres'), false, 'aucun titre à annoncer : au 18h suivant');
+        await etape(`b-${AMIS.id}-pas_de_cote`);
+        assert.equal((await vuDe('Marie')).semaine(AMIS.id, DIMANCHE_2), false);
+        await etape(`s-${AMIS.id}`);
+        x = await vuDe('Marie');
+        assert.deepEqual([x.semaine(AMIS.id, DIMANCHE_2), x.annonce(AMIS.id, DIMANCHE_2, 'surprise')], [true, true], 'la semaine d’« Amis » : sa surprise');
+      } finally {
+        await oublierLaMarque();
+        await base.admin.query('DELETE FROM titre WHERE id = ANY ($1::uuid[])', [ajoutes]);
+        await base.admin.query(`DELETE FROM titre WHERE jour = $1 AND cercle_id = ANY ($2::uuid[]) AND sorte IN ${SEMAINE}`, [DIMANCHE_2, [FAMILLE.id, AMIS.id]]);
+        for (const g of gardes) {
+          await base.admin.query('INSERT INTO titre (id, cercle_id, sorte, jour, membre_id, texte_id) VALUES ($1, $2, $3, $4, $5, $6)',
+            [g.id, g.cercle_id, g.sorte, DIMANCHE_2, g.membre_id, g.texte_id]);
+        }
       }
     });
 
