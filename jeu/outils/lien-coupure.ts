@@ -4,7 +4,10 @@
 // 1. `node outils/lien-coupure.ts` : fabrique le lien qui coupe le jeu et remplace l'ancien (un seul lien vaut à la
 //    fois). Avant de l'afficher, une seule fois, il le vérifie sous le rôle du serveur, par le même code que
 //    `POST /coupure` : le lien serait accepté, et l'état se lit. Il affiche alors le lien, puis « Lien prêt. Le jeu est
-//    ouvert. » (ou l'heure de la coupure, si le jeu est coupé). Le porteur s'envoie le lien par e-mail.
+//    ouvert. » (ou l'heure de la coupure, si le jeu est coupé). Le porteur s'envoie le lien par e-mail. Si un pas échoue
+//    après le remplacement (la vérification, par exemple), il remet l'ancienne empreinte, et dit « Rien n'a changé. » ;
+//    s'il ne peut pas la remettre, il dit « Plus aucun lien ne vaut : refaites la ligne. » (revue de code de la
+//    coupure, constat 3 : avant, l'ancien lien mourait sans que le porteur le sache).
 // 2. `node outils/lien-coupure.ts --retirer` : plus aucun lien ne vaut (« Ce lien ne marche pas »).
 //
 // Il ne coupe ni ne rouvre jamais le jeu, et n'a pas besoin des clés du serveur : la base ne garde que l'empreinte
@@ -20,10 +23,23 @@ import { creerCoupure, empreinteDuLienDeCoupure, heureDeLaCoupure, MOTS_COUPURE 
 import { jetonAuHasard } from '../src/serveur/crypto.ts';
 import { horlogeSysteme, type Horloge } from '../src/serveur/horloge.ts';
 
-/** Le lien n'a pas passé sa vérification : il ne doit pas servir. */
+/** Le lien n'a pas été fait, ou n'a pas passé sa vérification : il ne doit pas servir. `ancienRemis` : vrai si la base
+ *  garde l'empreinte d'avant (l'ancien lien vaut comme avant, ou aucun s'il n'y en avait pas) ; faux si l'outil n'a pas
+ *  pu la remettre : le lien que le porteur garde ne vaut plus. `cause` : l'erreur d'origine. */
 export class LienNonVerifie extends Error {
   override name = 'LienNonVerifie';
+  readonly ancienRemis: boolean;
+  constructor(raison: string, ancienRemis = true, cause?: unknown) {
+    super(raison, cause === undefined ? undefined : { cause });
+    this.ancienRemis = ancienRemis;
+  }
 }
+
+/** Les deux phrases d'un échec de la fabrication, selon que l'ancien lien vaut encore ou non. */
+export const ECHEC_LIEN = {
+  rienNAChange: 'L’outil n’a pas pu faire ce geste. Rien n’a changé.',
+  plusAucunLien: 'L’outil n’a pas pu faire ce geste. Plus aucun lien ne vaut : refaites la ligne.',
+} as const;
 
 const silencieux = { ecrire() { /* l'outil n'écrit pas au journal du serveur */ } };
 
@@ -33,19 +49,41 @@ async function verifier(comptes: pg.Pool, jeton: string, horloge: Horloge) {
 }
 
 /** Fabrique le lien et remplace l'ancien, puis le vérifie sous le module des comptes. `proprietaire` et `comptes` : les
- *  deux modules. Rend le lien et la phrase d'état ; lève `LienNonVerifie` s'il ne serait pas accepté. */
+ *  deux modules. Rend le lien et la phrase d'état. Lève `LienNonVerifie` si un pas échoue ; après le remplacement,
+ *  l'ancienne empreinte est d'abord remise, si la base le permet (`ancienRemis`). */
 export async function fabriquerLienDeCoupure(proprietaire: pg.Pool, comptes: pg.Pool, o: { adressePublique: string; horloge?: Horloge }):
   Promise<{ lien: string; etat: string }> {
   const horloge = o.horloge ?? horlogeSysteme;
   const jeton = jetonAuHasard();
-  const r = await proprietaire.query('UPDATE coupure SET empreinte_lien = $1', [empreinteDuLienDeCoupure(jeton)]);
-  if (r.rowCount !== 1) throw new LienNonVerifie('ligne absente');
-  const v = await verifier(comptes, jeton, horloge);
-  if (v.statut !== 200) throw new LienNonVerifie('refuse');
-  const etat = v.corps.etat === 'ouvert'
-    ? `Lien prêt. ${MOTS_COUPURE.ouvert}`
-    : `Lien prêt. ${MOTS_COUPURE.coupe.replace('{heure}', heureDeLaCoupure(await coupeDepuis(comptes), horloge.maintenant()))}`;
-  return { lien: `${o.adressePublique}/coupure#${jeton}`, etat };
+  const nouvelle = empreinteDuLienDeCoupure(jeton);
+  let ancienne: string | null;
+  try {
+    const avant = await proprietaire.query<{ empreinte_lien: string | null }>('SELECT empreinte_lien FROM coupure');
+    const l = avant.rows[0];
+    if (avant.rows.length !== 1 || l === undefined) throw new LienNonVerifie('ligne absente');
+    ancienne = l.empreinte_lien;
+  } catch (e) {
+    throw e instanceof LienNonVerifie ? e : new LienNonVerifie('lecture', true, e);
+  }
+  try {
+    const r = await proprietaire.query('UPDATE coupure SET empreinte_lien = $1', [nouvelle]);
+    if (r.rowCount !== 1) throw new LienNonVerifie('ligne absente');
+    const v = await verifier(comptes, jeton, horloge);
+    if (v.statut !== 200) throw new LienNonVerifie('refuse');
+    const etat = v.corps.etat === 'ouvert'
+      ? `Lien prêt. ${MOTS_COUPURE.ouvert}`
+      : `Lien prêt. ${MOTS_COUPURE.coupe.replace('{heure}', heureDeLaCoupure(await coupeDepuis(comptes), horloge.maintenant()))}`;
+    return { lien: `${o.adressePublique}/coupure#${jeton}`, etat };
+  } catch (e) {
+    // L'ancienne empreinte, remise seulement si la base garde encore la nouvelle (ou ne l'a jamais prise).
+    let remis = false;
+    try {
+      await proprietaire.query('UPDATE coupure SET empreinte_lien = $1 WHERE empreinte_lien IS NOT DISTINCT FROM $2', [ancienne, nouvelle]);
+      const apres = await proprietaire.query<{ empreinte_lien: string | null }>('SELECT empreinte_lien FROM coupure');
+      remis = apres.rows.length === 1 && apres.rows[0]?.empreinte_lien === ancienne;
+    } catch { /* la base ne répond plus : l'ancien lien ne vaut peut-être plus */ }
+    throw new LienNonVerifie(e instanceof LienNonVerifie ? e.message : 'echec', remis, e instanceof LienNonVerifie ? undefined : e);
+  }
 }
 
 async function coupeDepuis(comptes: pg.Pool): Promise<Date> {
@@ -91,8 +129,9 @@ async function principal(): Promise<void> {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  principal().catch(() => {
-    process.stderr.write('L’outil n’a pas pu faire ce geste.\n');
+  principal().catch((e: unknown) => {
+    const phrase = e instanceof LienNonVerifie ? (e.ancienRemis ? ECHEC_LIEN.rienNAChange : ECHEC_LIEN.plusAucunLien) : 'L’outil n’a pas pu faire ce geste.';
+    process.stderr.write(`${phrase}\n`);
     process.exit(1);
   });
 }

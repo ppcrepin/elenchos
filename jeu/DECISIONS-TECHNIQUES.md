@@ -482,7 +482,7 @@ La phase 0 a tranché pour **l'option B : un joueur provisoire en base dès l'ac
 - **`src/serveur/serveur.ts`** : jeu coupé, la porte de `/api/` et de `/dev/` répond 503 en texte nu, avant tout le reste (demande préalable comprise) ; le retour de Google ne lit pas la base.
 - **`src/serveur/planificateur.ts`** : `arreter()` fait aussi s'arrêter le tour en cours. Chaque tour prend un numéro de génération en tête, avant toute lecture, et le relit avant chaque verrou et juste avant chaque envoi (revue de code de la coupure, constat 1 : pris plus tard, après la lecture « un texte s'ouvre-t-il ce soir ? », il laissait partir toute la file d'un jeu coupé). Un envoi dont le verrou est pris quand la coupure tombe est retenu en mémoire ; rouvert le même soir, il part d'abord, sous ce verrou, une fois. `demarrer()` repart comme après un redémarrage.
 - **`src/serveur/principal.ts`** : l'état est lu avant d'écouter ; un échec arrête le démarrage. Le planificateur ne démarre que jeu ouvert.
-- **`outils/lien-coupure.ts`** : fabrique le lien (et retire l'ancien), le vérifie sous le module des comptes, comme le serveur le lira ; `--retirer` n'en laisse aucun.
+- **`outils/lien-coupure.ts`** : fabrique le lien (et retire l'ancien), le vérifie sous le module des comptes, comme le serveur le lira ; `--retirer` n'en laisse aucun. Si un pas échoue après le remplacement, il remet l'ancienne empreinte et écrit « Rien n'a changé. » ; s'il ne peut pas la remettre, « Plus aucun lien ne vaut : refaites la ligne. » (revue de code de la coupure, constat 3).
 
 ### 7.2 Les choix de détail
 

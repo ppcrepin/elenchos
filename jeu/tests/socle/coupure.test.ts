@@ -2,7 +2,8 @@
 // rapport docs/etape-6/rapports/coupure-en-un-geste.md, « La vérification », point 2). Sur un PostgreSQL jetable
 // (BASE_DE_TEST_URL), jamais une base réelle (D-048). Ce que ne couvre pas coupure-sans-base.test.ts :
 // - l'outil du lien (`outils/lien-coupure.ts`) : il range l'empreinte, remplace l'ancien lien, se vérifie sous le
-//   module des comptes, et `--retirer` ne laisse plus aucun lien valoir, dans les deux modes ;
+//   module des comptes, et `--retirer` ne laisse plus aucun lien valoir, dans les deux modes ; un pas qui échoue après
+//   le remplacement remet l'ancien lien, et l'outil dit quand il n'a pas pu ;
 // - le vrai démarrage (`node src/serveur/principal.ts`) : l'état coupé survit à un redémarrage (le planificateur ne
 //   démarre pas) ; deux serveurs qui tournent ensemble sur la même base se coupent tous les deux en moins de
 //   10 secondes, puis se rouvrent ;
@@ -27,7 +28,7 @@ import { creerCoupure, empreinteDuLienDeCoupure, type Coupure } from '../../src/
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { creerPlanificateur, type Minuteur } from '../../src/serveur/planificateur.ts';
-import { fabriquerLienDeCoupure, LienNonVerifie, retirerLeLienDeCoupure } from '../../outils/lien-coupure.ts';
+import { ECHEC_LIEN, fabriquerLienDeCoupure, LienNonVerifie, retirerLeLienDeCoupure } from '../../outils/lien-coupure.ts';
 import { baseDeTest, JOURS, nouveauJoueur, peupler, PROPRIETAIRE_DE_TEST, urlDeTest, type BaseDeTest } from './aides.ts';
 
 const JEU = join(import.meta.dirname, '..', '..');
@@ -82,12 +83,28 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal((await base.admin.query('SELECT empreinte_lien FROM coupure')).rows[0]?.empreinte_lien, null);
 
       // La vérification sous le rôle du serveur : un module qui ne lit pas la ligne (refusé en mode « roles », aucune
-      // ligne en « repli ») fait échouer l'outil, qui ne rend alors aucun lien.
-      await assert.rejects(fabriquerLienDeCoupure(proprietaire, base.module('jeu'), { adressePublique: 'https://elenchos.exemple.invalid' }),
-        (e) => (mode === 'roles' ? (e as { code?: string }).code === '42501' : e instanceof Error));
-      // Et un lien qui ne passe pas sa vérification (ici, retiré entre l'écriture et la vérification) : LienNonVerifie.
-      const pasLeBon = { query: async (texte: string) => (texte.startsWith('SELECT') ? { rows: [{ coupe_depuis: null, empreinte_lien: null }], rowCount: 1 } : { rows: [], rowCount: 1 }) } as unknown as pg.Pool;
-      await assert.rejects(fabriquerLienDeCoupure(proprietaire, pasLeBon, { adressePublique: 'https://elenchos.exemple.invalid' }), LienNonVerifie);
+      // ligne en « repli ») fait échouer l'outil, qui ne rend alors aucun lien, et remet l'ancien (constat 3 de la revue).
+      const adresse = { adressePublique: 'https://elenchos.exemple.invalid' };
+      const quatrieme = jetonDuLien((await fabriquerLienDeCoupure(proprietaire, comptes, adresse)).lien);
+      await assert.rejects(fabriquerLienDeCoupure(proprietaire, base.module('jeu'), adresse),
+        (e) => e instanceof LienNonVerifie && e.ancienRemis
+          && (mode === 'roles' ? (e.cause as { code?: string } | undefined)?.code === '42501' : e.cause instanceof Error));
+      assert.equal((await lire(coupure, quatrieme)).statut, 200, 'l’ancien lien vaut encore');
+      // Et un lien qui ne passe pas sa vérification (ici, retiré entre l'écriture et la vérification) : LienNonVerifie,
+      // l'ancien remis.
+      const pasLeBon = { query: async (q: string | { text: string }) => ((typeof q === 'string' ? q : q.text).startsWith('SELECT') ? { rows: [{ coupe_depuis: null, empreinte_lien: null }], rowCount: 1 } : { rows: [], rowCount: 1 }) } as unknown as pg.Pool;
+      await assert.rejects(fabriquerLienDeCoupure(proprietaire, pasLeBon, adresse), (e) => e instanceof LienNonVerifie && e.ancienRemis);
+      assert.equal((await lire(coupure, quatrieme)).statut, 200, 'l’ancien lien vaut encore');
+      // La base lâche juste après le remplacement : l'outil ne peut pas remettre l'ancien, et le dit.
+      let demandes = 0;
+      const quiLache = { query: (...a: Parameters<pg.Pool['query']>) => {
+        demandes += 1;
+        return demandes <= 2 ? (proprietaire.query as (...x: unknown[]) => unknown)(...a) : Promise.reject(new Error('base muette'));
+      } } as unknown as pg.Pool;
+      await assert.rejects(fabriquerLienDeCoupure(quiLache, pasLeBon, adresse), (e) => e instanceof LienNonVerifie && !e.ancienRemis);
+      assert.equal((await lire(coupure, quatrieme)).statut, 403, 'plus aucun lien que le porteur tient ne vaut');
+      assert.equal(ECHEC_LIEN.plusAucunLien, 'L’outil n’a pas pu faire ce geste. Plus aucun lien ne vaut : refaites la ligne.');
+      assert.equal(ECHEC_LIEN.rienNAChange, 'L’outil n’a pas pu faire ce geste. Rien n’a changé.');
     });
   });
 }
