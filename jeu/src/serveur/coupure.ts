@@ -297,7 +297,9 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
    *  connexion est fermée et non rendue au pool : la base annule tout ce qui n'est pas validé. Une fois `BEGIN` parti,
    *  un échec demande une relecture : la base a pu valider. La connexion est prise hors du `try` : une échéance passée
    *  avant, ou une connexion qui ne vient pas, n'en demande pas, puisque rien n'a pu être validé (quatrième revue,
-   *  constat 2). */
+   *  constat 2). Une échéance passée juste avant `COMMIT` lève dans le `try`, et demande donc une relecture alors que
+   *  rien n'a pu être validé : une lecture de trop, sur une base déjà lente, sans effet sur l'état ; laissée telle
+   *  quelle, pour garder un seul chemin d'échec après `BEGIN` (cinquième revue, constat 5). */
   async function ecrire(text: string, values: unknown[], echeance: number): Promise<Ligne[]> {
     const client = await connexionAvant(echeance);
     let casse: Error | undefined;
