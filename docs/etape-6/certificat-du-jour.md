@@ -102,3 +102,12 @@
 7. **L'envoi au sort incertain.** C'est l'orchestrateur qui regarde d'abord, par ce que GitHub et le journal montrent. S'il faut ouvrir App Store Connect, il le demande au porteur, par un message à part.
 8. **L'heure.** Le porteur n'a pas lu la demande le 22 au soir. Elle lui est renvoyée le 23 décembre vers 11h40 : « ce soir » devient « hier soir », et les relances sont bornées au jour de l'accord, jusque vers 23h, sans reprise le lendemain (D-075 : l'accord du jour même). Rien d'autre ne change.
 9. **La branche locale de la version navigateur** n'est pas poussée, pour que `main` reste sans elle tant que l'envoi à Apple n'est pas réglé. C'est un écart à la règle « pousser après chaque commit » de `CLAUDE.md`. Il sera dit au porteur avec la version navigateur.
+
+## Le résultat (23 décembre, 11h57 à Paris)
+
+- L'exécution 51312187752 a tourné sur f383ba0, sur le Mac habituel, avec l'archive `droits` et l'export `certificat-du-jour`. Elle a commencé vers 11h43 et s'est terminée à 11h56, heure de Paris : elle a duré 14 minutes et réussi.
+- Toutes les étapes ont réussi : l'archive, le certificat et les profils du jour, l'export, la vérification et la validation. La vérification montre les quatre binaires signés avec le certificat du jour, et ce certificat figure dans le profil embarqué de chacun.
+- La validation d'Apple a écrit « VERIFY SUCCEEDED with no errors, 1 warning » : c'est l'avertissement sur le SDK iOS 26.5, déjà connu. L'outil ne reconnaît pas encore cette formule : il a écrit « ni erreur ni réussite ; tenue pour passée ». Ce n'est pas grave, mais il faudra le corriger à la prochaine modification de l'outil.
+- L'envoi a réussi : « fabrication 18 envoyée à App Store Connect (signature de l'export) ». Le fichier envoyé est donc le premier, déjà vérifié. Il n'a pas fallu le signer de nouveau.
+- Le certificat du jour et ses deux profils restent dans le compte Apple du porteur, comme prévu.
+- Il reste une étape côté Apple : traiter la fabrication, ce qui prend souvent 10 à 30 minutes, avant de la proposer dans TestFlight. Un refus reste possible à ce stade. L'équipe ne peut pas regarder App Store Connect elle-même.
