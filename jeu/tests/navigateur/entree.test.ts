@@ -208,11 +208,15 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
           assert.ok(envois.every((x) => x.jeton === PROVISOIRE));
           await verifie(page, 'entree_bilan');
           tout = await texte(page);
-          for (const mot of ['2 sur 3', 'Tu as trouvé 2 réponses de Thomas sur 3.', 'Ton portrait commence', 'Chaque réponse les précise. Tu verras ton portrait en entier avec une mise à jour.',
+          for (const mot of ['2 sur 3', 'Tu as trouvé 2 réponses de Thomas sur 3.', 'Ton portrait commence', 'Chaque réponse les précise. Tu les retrouves dans Moi.',
             'Créer mon compte']) {
             assert.ok(tout.includes(m(mot)), mot);
           }
           assert.equal(await page.locator('.slider').count(), 3);
+          // VoiceOver lit chaque curseur avec son état (mots d'UX, premier-jour-ux-voiceover-curseurs.md).
+          const lu = (x: string) => x.replace(/[\u00a0\u202f]/g, ' ');
+          assert.deepEqual((await page.locator('.slider').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label') ?? ''))).map(lu),
+            ['Sécurité ou Liberté', 'Égalité ou Mérite', 'Solidarité collective ou Responsabilité individuelle'].map((x) => `${x} : encore flou, entre les deux`));
           await page.getByRole('button', { name: 'Créer mon compte' }).click();
           await attendreEcran(page, 'compte');
           assert.deepEqual(o.refusees, []);
@@ -459,7 +463,9 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       await verifie(o.page, 'entree_bilan');
       const tout = await texte(o.page);
       assert.ok(tout.includes(m('2 sur 3')) && !tout.includes(m('Ton portrait commence')) && !tout.includes(m('Créer mon compte')), tout);
-      await o.page.getByRole('button', { name: 'Continuer' }).click();
+      // Le bouton attend la fin d'un échange (`aria-disabled`) : on le touche une fois actif (revue de code de « Moi,
+      // réduit », constat 10 : un toucher pendant l'attente était perdu, une fois sur sept environ).
+      await o.page.getByRole('button', { name: 'Continuer' }).and(o.page.locator(':not([aria-disabled="true"])')).click();
       await attendreEcran(o.page, 'rejoindre');
     } finally {
       await o.fermer();
@@ -476,7 +482,7 @@ describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () =
         'Tu as déjà un compte ? Connecte-toi pour retrouver ton cercle.'], true],
     ['déjà servi, un lien de créateur', { etat: 'deja_servi', invitant: null }, 'lien_mort',
       ['Ce lien ne sert qu’une fois, pendant 7 jours. Demandes-en un nouveau à la personne qui te l’a envoyé.'], true],
-    ['illisible', { etat: 'inconnu' }, 'lien_illisible', ['Ce lien ne marche pas', 'Il est peut-être incomplet.'], true],
+    ['illisible', { etat: 'inconnu' }, 'lien_illisible', ['Ce lien ne marche pas', 'Il est peut-être incomplet, ou trop ancien.'], true],
     ['complet', { etat: 'complet', invitant: 'Thomas' }, 'lien_complet',
       ['Ce cercle est complet', 'Un cercle compte dix membres au plus : tu ne peux pas y entrer.', 'Tu peux le dire à Thomas.'], false],
     ['déjà membre', { etat: 'deja_membre', cercle: { id: 'c-famille', nom: 'Famille' } }, 'lien_deja_membre',

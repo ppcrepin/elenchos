@@ -1,7 +1,7 @@
 // @ts-check
 // L'étape Deviner d'Aujourd'hui : 2.1, 2.2, 5.8, et le refus `manche_fermee` (CONTRAT.md, 2.8). Travail 2-5 : seul
 // auteur de ce fichier pendant l'étape 2. Les mots : textes/deviner.js et textes/commun.js ; le repère de la journée :
-// `repere` (composants.js). ecrans/aujourdhui.js appelle `dessinerDeviner` quand `Aujourdhui.etape.type` vaut
+// `repere` (composants.js), la frise du jour depuis le 23 décembre 2026, posée par `friseDuJour` (ecrans/aujourdhui.js). ecrans/aujourdhui.js appelle `dessinerDeviner` quand `Aujourdhui.etape.type` vaut
 // « deviner ».
 //
 // Le serveur calcule tout (CONTRAT.md, 1.1) : la manche, l'ordre des cartes, la carte « qui et pourquoi » en dernier,
@@ -22,12 +22,11 @@
 // feuille ouverte et la raison choisie dans la feuille, un geste parti sans réponse (N18), le refus après 18h.
 
 import {
-  avis, btn1, btn2, ecran, feuille, h, label, lien, lignes, nomPosition, q, raisonCitee, repere, small, t, titre,
-  visage,
+  avis, btn1, btn2, ecran, feuille, h, label, lien, lignes, nomPosition, q, raisonCitee, small, t, titre, visage,
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
-import { derniereReponse } from './aujourdhui.js';
+import { derniereReponse, friseDuJour } from './aujourdhui.js';
 import { bandeauArrivee, bandeauIncomplet } from './cercles.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
@@ -65,6 +64,23 @@ const memoire = {
   avis: null,
 };
 
+/** Le nombre d'oublis de la session : un geste parti pour l'ancienne ne range rien, et ne repart jamais, sous le jeton
+ *  de la suivante. */
+let generation = 0;
+
+/** La session change, ou n'est plus un compte (ecrans.js, `oublierLaSession` ; revue de code du 23 décembre 2026,
+ *  constat 1) : ni l'Aujourd'hui rendu par un geste (les cartes des proches), ni la feuille, ni le geste en route. */
+export function oublierDeviner() {
+  generation += 1;
+  memoire.rendu = null;
+  memoire.feuille = null;
+  memoire.ouvertures = new Set();
+  memoire.ferme = false;
+  memoire.occupe = false;
+  memoire.enAttente = null;
+  memoire.avis = null;
+}
+
 /** Le plus récent des deux : l'Aujourd'hui que l'onglet a chargé, ou celui qu'un geste vient de rendre.
  *  @param {Aujourdhui} a */
 function aJour(a) {
@@ -86,9 +102,12 @@ async function envoyer(g, route, envoi, renvoi = false) {
   if (memoire.occupe && !renvoi) return;
   memoire.occupe = true;
   memoire.avis = null;
+  const pour = generation;
   g.rendre();
   try {
     const r = await g.appeler(route, envoi);
+    // La session a changé pendant le geste : rien n'est rangé, rien ne repart.
+    if (pour !== generation) return;
     if (!r.joint) {
       memoire.enAttente = { route, envoi, renvoye: renvoi };
       memoire.avis = C.reseau.pasEnvoye;
@@ -123,20 +142,21 @@ async function envoyer(g, route, envoi, renvoi = false) {
     }
     memoire.avis = g.messageErreur(code);
   } finally {
-    memoire.occupe = false;
+    if (pour === generation) memoire.occupe = false;
     g.rendre();
   }
 }
 
 /** Le renvoi automatique d'un geste parti sans réponse : au retour du réseau, ou au bout de 15 secondes. @param {Gestes} g */
 function attendreLeReseau(g) {
+  const pour = generation;
   let fait = false;
   const renvoyer = () => {
     if (fait) return;
     fait = true;
     window.removeEventListener('online', renvoyer);
     const x = memoire.enAttente;
-    if (x !== null && !x.renvoye) void envoyer(g, x.route, x.envoi, true);
+    if (x !== null && !x.renvoye && pour === generation) void envoyer(g, x.route, x.envoi, true);
   };
   window.addEventListener('online', renvoyer);
   setTimeout(renvoyer, RENVOI_MS);
@@ -158,11 +178,11 @@ function entete(a) {
   return h('div', { classe: 'hd' }, h('h1', { classe: 'hd-titre', tabindex: -1 }, remplir(D.entete, { jour: a.jour })));
 }
 
-/** Le repère de la journée (D-038), et « Rien à deviner dans {nom} aujourd'hui. » pour une manche vidée (règle 3).
- *  @param {Aujourdhui} a */
+/** Le repère de la journée (D-038 ; la frise du 23 décembre 2026, ecrans/aujourdhui.js), et « Rien à deviner dans
+ *  {nom} aujourd'hui. » pour une manche vidée (règle 3). @param {Aujourdhui} a */
 function repereEtVides(a) {
   const vides = a.repere.cercles.filter((c) => c.etat === 'rien');
-  return [repere(a.repere, D.repere), ...vides.map((c) => small(remplir(D.rienDans, { nom: c.nom })))];
+  return [friseDuJour(a), ...vides.map((c) => small(remplir(D.rienDans, { nom: c.nom })))];
 }
 
 /** « Famille », ou « Amis · 2 sur 2 » quand il y a plusieurs manches (5.8). @param {EtapeDeviner} e */

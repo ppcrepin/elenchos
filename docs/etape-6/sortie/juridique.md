@@ -6,6 +6,8 @@
 
 *Cohérence : les passes du 21 décembre après-midi au 22 décembre au matin sont nulles (D-071, `rapports/ecart-modeles-22-decembre.md`) ; relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), compatible avec réserves, corrections appliquées.*
 
+*Mis à jour le 23 décembre 2026 d'après la note de Front-end (revue de code de « Ta journée et Moi », constat 5) et l'avis de Juridique. Le portrait du joueur, montré dans Moi depuis « Moi, réduit », passe au présent : « En bref, pour l'équipe » ; 1.1, « Pourquoi ces changements » ; 2.2 ; « À tester avec de vraies personnes ». Ce que le cercle en verra reste au futur. « Ce qui est gardé » (2.1, et `REGLAGES.n6` mot pour mot) gagne une ligne sur ce que le joueur a déjà vu. Elle couvre la marque de la barre pleine (table `vu`, objet `barre_pleine`, sans date ni heure) et les cinq autres objets « déjà vu », qui n'y étaient pas nommés. La carte ne change pas : aucun accord à redonner.*
+
 *Juridique n'est pas avocat. Ce document rend la publication aussi sûre et honnête que possible, sans frais. Il ne remplace pas la relecture d'avocat que D-044 prévoyait et que D-075 reporte.*
 
 ---
@@ -59,7 +61,7 @@ Le détail est dans la partie 4. Les noms des menus sont donnés de mémoire et 
 Légifrance, la CNIL et les sites d'avocats sont hors du réseau de cette session : aucun texte de loi n'a pu être lu à la source.
 
 **En bref, pour l'équipe.**
-- La carte et « Qui, durée, droits » sont écrites pour le jeu entier, mises à jour des deux premières semaines comprises. Ce qui n'est pas encore dans la première version y est au futur : l'écran du portrait et ce que le cercle en verra, les tempéraments, le Pas de Côté et les totaux tirés des réponses. L'esquisse du portrait à l'entrée est dans la 1.0 : elle est au présent (D-077, point 9). La carte n'aura donc pas à changer une seconde fois, ce qui ferait redonner leur accord à tous les joueurs.
+- La carte et « Qui, durée, droits » sont écrites pour le jeu entier, mises à jour des deux premières semaines comprises. Ce qui n'est pas encore dans la première version y est au futur : ce que le cercle verra du portrait, les tempéraments, le Pas de Côté et les totaux tirés des réponses. Le portrait du joueur est au présent : il est calculé dès l'entrée, et seul le joueur le voit, dans Moi (D-077, point 9 ; « Moi, réduit », 23 décembre 2026). La carte n'aura donc pas à changer une seconde fois, ce qui ferait redonner leur accord à tous les joueurs.
 - Trois promesses demandent du code pour rester vraies (partie 2.3) : l'effacement après 12 mois sans ouverture, le ménage du journal des effacements, et l'écran qui annonce un arrêt un mois avant. Il faut aussi un petit lien « Signaler un problème ».
 - Côté Apple, la règle 5.1.1 (ix) reste le premier risque de refus, mais ce n'est pas le seul : le classement est dans « Limites ». La règle d'âge d'Apple conduit, par prudence, à afficher 16+, puisque le jeu garde « 15 ans et plus » (D-076, point 1). Sur l'iPad, le jeu s'ouvre maintenant en mode iPhone (D-077, point 2, à ratifier). Il reste à l'essayer sur un vrai iPad avant l'envoi.
 
@@ -92,7 +94,7 @@ Elle remplace la carte de test de D-061, comme D-075 le prévoit.
 4. Ajout : « ni confiées à une IA ».
 
 **Pourquoi ces changements.**
-- **Le portrait** : un accord explicite (RGPD, art. 9.2.a) n'est éclairé que si l'on sait qui verra les données. Or le portrait est un profil politique montré à des proches, et « Ton portrait se dessine » ne le disait pas. « Dessinent » est au présent : dès l'entrée, les réponses esquissent trois curseurs, et le portrait entier est déjà calculé (D-077, point 9). « Verra » est au futur : dans la 1.0, le cercle ne voit aucun portrait, l'écran arrive avec une mise à jour (D-075). Le futur reste juste ensuite, puisqu'une réponse n'est vue par le cercle qu'après sa révélation. La carte n'aura pas à changer.
+- **Le portrait** : un accord explicite (RGPD, art. 9.2.a) n'est éclairé que si l'on sait qui verra les données. Or le portrait est un profil politique montré à des proches, et « Ton portrait se dessine » ne le disait pas. « Dessinent » est au présent : dès l'entrée, le portrait entier est calculé, et le joueur le voit dans Moi (D-077, point 9 ; « Moi, réduit », 23 décembre 2026). « Verra » est au futur : le cercle ne voit encore aucun portrait, et cet écran arrive avec une mise à jour (D-075). Le futur reste juste ensuite, puisqu'une réponse n'est vue par le cercle qu'après sa révélation. La carte n'aura pas à changer.
 - **Les totaux sans nom** : la part de « aucune » (D-027) et les trois comptes de mi-bêta (D-052, point 2) seront tirés des réponses. Ils ne sont pas encore calculés (D-066, point 2 ; D-075). L'accord doit pourtant les couvrir dès maintenant. Sinon, le jour où on les allume, il faudrait une nouvelle carte, et l'accord de tous à redonner. Le futur dit qu'ils n'existent pas encore.
 - **« ni confiées à une IA »** : c'est la garantie de D-043 (point 3) et de D-057 (point 5). Elle rassure là où l'inquiétude naît, puisque le jeu dit plus loin que ses textes sont rédigés avec une IA.
 
@@ -143,7 +145,7 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 - Faire tourner le jeu. Pour tes réponses, c'est avec ton accord, donné sur la carte avant ta première réponse : sans cet accord, tu ne peux pas jouer. Ton compte, lui, est nécessaire pour te fournir le jeu.
 - Protéger le jeu, et compter des gestes pour savoir s'il marche. Ces deux usages reposent sur notre intérêt légitime, c'est-à-dire un besoin raisonnable du jeu qui ne passe pas avant tes droits. Tu peux refuser qu'on compte tes gestes : Moi › Réglages › Compter mes gestes dans les totaux.
 - Plus tard, quand les joueurs seront assez nombreux, deux sortes de totaux sans nom seront tirées des réponses, couvertes par ton accord. D'abord la part de « aucune de ces raisons » sur chaque texte, pour repérer un texte mal écrit. Ensuite, sur tous les joueurs à la fois, combien ont une position nette sur au moins une des huit tensions du portrait, un tempérament ou un Pas de Côté, pour régler les seuils du jeu. Ces totaux ne sont pas encore calculés.
-- Dès ton entrée, le jeu esquisse trois curseurs de ton portrait ; le reste arrive à l'écran avec une mise à jour. Ton portrait est calculé par le jeu à partir de tes réponses. Il ne sert qu'au jeu : aucune décision n'est prise à ton sujet à partir de lui.
+- Ton portrait est calculé par le jeu à partir de tes réponses : dès ton entrée, puis à chaque nouvelle réponse. Pour l'instant, personne d'autre que toi ne le voit. Il ne sert qu'au jeu : aucune décision n'est prise à ton sujet à partir de lui. *(Texte A de Juridique, 23 décembre 2026 : le portrait est maintenant montré dans Moi ; il remplace « Dès ton entrée, le jeu esquisse trois curseurs… ».)*
 - Rien d'autre : tes données ne sont ni vendues, ni louées, ni utilisées pour de la publicité ou pour une autre activité. Elenchos n'a pas de publicité.
 
 **Ce qui est gardé**
@@ -151,6 +153,7 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 - Une empreinte de l'identifiant que donne Apple ou Google, ou, quand le code par e-mail arrivera, de ton adresse e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître, mais on ne peut pas en retrouver l'identifiant. L'adresse e-mail elle-même ne sera jamais gardée.
 - Ton accord : sa date et la version de la carte.
 - Tes réponses (chiffrées), tes devinettes, tes points et tes titres du dimanche.
+- Ce que tu as déjà vu, par exemple une révélation ou une annonce, pour ne pas te le montrer deux fois.
 - Avec les mises à jour qui les apportent : Le Sans-Faute si tu l'obtiens, tes tempéraments, ton Pas de Côté s'il y en a un, et les tensions sur lesquelles tes réponses sont nettes (sans leur sens).
 - Si tu l'acceptes, l'adresse technique où ton iPhone reçoit le message de 18h.
 - Ce que tu fais dans le jeu (quand tu joues, si le message est arrivé) sert aussi à des totaux, jamais ce que tu réponds.
@@ -238,7 +241,7 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 | Changement du texte | — | accord redemandé si l'usage des réponses change | Tenu par le code : une nouvelle carte crée une nouvelle version et redemande l'accord (P-34). Aucun mécanisme n'annonce dans le jeu les autres changements : on ne le promet donc pas. |
 | Engagement « ni vente, ni exploitation, ni publicité » | « Ni vente, ni publicité. » | liste fermée des usages, et « rien d'autre » | D-042, point 2 : liste fermée dans la politique de confidentialité. C'est ce qui rend l'engagement opposable. |
 | Totaux tirés des réponses | absents (non calculés pendant le test) | annoncés au futur, « pas encore calculés » ; peuvent être montrés aux assistants d'IA, en totaux | D-052 (points 2 et 3) : à dire dès le premier joueur pour qui ils seront calculés. D-075 les garde éteints tant que les joueurs sont peu nombreux. |
-| Portrait, tempéraments, Pas de Côté | au présent | l'esquisse d'entrée au présent ; le reste du portrait à l'écran, ce que le cercle en verra, les tempéraments et le Pas de Côté au futur | L'esquisse est dans la 1.0 (D-077, point 9) ; le reste arrive par mises à jour (D-075). Un joueur de la première semaine ne doit pas lire une promesse qu'il ne voit pas à l'écran. |
+| Portrait, tempéraments, Pas de Côté | au présent | le portrait du joueur au présent (calculé dès l'entrée, vu par lui seul, dans Moi) ; ce que le cercle en verra, les tempéraments et le Pas de Côté au futur | Le portrait est dans Moi depuis « Moi, réduit » (23 décembre 2026 ; D-077, point 9) ; le reste arrive par mises à jour (D-075). Un joueur de la première semaine ne doit pas lire une promesse qu'il ne voit pas à l'écran. |
 | Profilage | absent | une ligne : aucune décision prise à partir du portrait | RGPD, art. 13 et 22 : le portrait est un profilage, sans effet juridique. Le dire coûte une ligne. |
 | TestFlight | canal unique, compteurs par testeur | l'App Store, chiffres d'ensemble ; TestFlight hors de l'application, par sa description de test | D-075 : TestFlight n'est plus l'unique canal. |
 | iPad | refusé | joue en mode iPhone ; seul le Mac est compté | Changement du code du 21 décembre (`jeu/public/ecran.js`, `app.js`). |
@@ -580,7 +583,7 @@ Hors classement, parce qu'ils ne sont pas juridiques au sens strict :
 
 **À tester avec de vraies personnes**
 - La nouvelle carte : la lisent-ils ? Comprennent-ils que le cercle verra leur portrait ?
-- L'esquisse : un joueur qui voit trois curseurs dès son entrée comprend-il que son cercle ne les voit pas encore, et que le reste viendra plus tard ?
+- Le portrait dans Moi : un joueur qui voit son portrait comprend-il que son cercle ne le voit pas encore ? « Pour l'instant » l'inquiète-t-il ?
 - « Qui, durée, droits » : est-elle ouverte ? Rassure-t-elle ou inquiète-t-elle ?
 - Avec 15 ans : les adolescents dans un cercle familial.
 - Les captures de la révélation qui sortent d'un cercle, malgré la ligne qui demande de les garder.

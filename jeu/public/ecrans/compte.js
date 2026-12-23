@@ -77,6 +77,19 @@ const memoire = {
   occupe: false,
 };
 
+/** Une connexion faite par l'accueil, ou une session disparue sans geste d'ici (ecrans.js, `oublierLaSession`, avec le
+ *  parcours) : rien de la connexion ou de la création en cours de l'ancienne personne ne reste (revue de code du
+ *  23 décembre 2026, constat 1). */
+export function oublierLaConnexion() {
+  oublier();
+}
+
+/** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du parcours de compte, laissé sans
+ *  « Fermer », ne revient pas au défi suivant (seconde revue de code du 23 décembre 2026, constat 1). */
+export function oublierLaFinDEffacement() {
+  if (memoire.etape === 'efface') oublier();
+}
+
 /** Tout oublier : le compte est créé, le cercle rejoint, ou la connexion fermée. */
 function oublier() {
   Object.assign(memoire, {
