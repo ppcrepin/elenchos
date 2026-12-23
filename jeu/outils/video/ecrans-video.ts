@@ -1,21 +1,28 @@
 // Les écrans de la vidéo de découverte (22 décembre 2026 ; découpage d'UX, docs/etape-6/rapports/video-decoupage-2.md).
 // Ils sont pris dans Chromium, sur la page embarquée de l'application, avec le harnais des tests et un répondeur à la
-// place du serveur, comme les captures de l'App Store (outils/captures-app-store.ts) : aucune base, aucun vrai texte.
-// Le texte montré est T01 du lot d'exemple, entièrement inventé (textes/exemple.json) ; les proches sont inventés
-// (Marie, Hugo, Inès). Rien ne vient du lot du jeu (textes/a-ne-pas-ouvrir/, jamais lu ici).
+// place du serveur, comme les captures de l'App Store (outils/captures-app-store.ts) : aucune base.
+// Depuis le 23 décembre 2026 (D-098 point 3), le texte montré est un vrai texte : l'encadrement des loyers, d'après la
+// fiche arrêtée par Contenu (docs/etape-6/video-loyers-fiche.md), recopiée ici mot pour mot. Ce texte est exclu du lot
+// du jeu tant que la vidéo circule ; rien ne vient du lot (textes/a-ne-pas-ouvrir/, jamais lu ici). Les proches et leurs
+// réponses sont inventés (Marie, Hugo, Inès). Aucun député n'est nommé : ni la fiche ici, ni aucun écran gardé.
 //
 // Pour chaque moment du scénario, l'outil garde le HTML de l'écran (#application), tel que l'application l'a construit,
 // et une image de contrôle : la vidéo pose ce HTML dans son téléphone dessiné, avec la feuille de style du jeu, et le
-// Vérificateur compare les deux.
+// Vérificateur compare les deux. La phrase du jour, la ligne du vote et la ligne de l'avis du cercle sont calculées par
+// les règles du jeu (phraseDuJour, voteAffiche, avisDuCercle), jamais recopiées à la main. L'outil écrit aussi, sous la
+// clé « video » d'ecrans.json, ce que la vidéo dessine hors du téléphone à partir du texte : les deux mentions de
+// Juridique (rapports/video-clivant-juridique.md, partie 4) et la tension du premier curseur du portrait.
 //
 // Usage, lancé dans jeu/ : node outils/video/ecrans-video.ts <dossier de sortie>
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { Aujourdhui, CarteADeviner, EtapeRevelation, Etat, Revelation, Visage } from '../../src/contrat.ts';
+import type { Aujourdhui, CarteADeviner, EtapeRevelation, Etat, Revelation, VoteDuTexte, Visage } from '../../src/contrat.ts';
 import { phraseDuJour } from '../../src/regles/phrases.ts';
-import type { TexteMoteur } from '../../src/regles/types.ts';
-import { typographier } from '../../src/serveur/phrases.ts';
+import { avisDuCercle } from '../../src/regles/revelation.ts';
+import { MOTS_TENSIONS, sansArticle } from '../../src/regles/tensions.ts';
+import type { CodeTension, Niveau, Pole, PoleRaison, TexteMoteur } from '../../src/regles/types.ts';
+import { dateLongue, typographier, voteAffiche } from '../../src/serveur/phrases.ts';
 import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande } from '../../tests/navigateur/harnais.ts';
 
 const sortie = resolve(process.argv[2] ?? 'ecrans-video');
@@ -35,51 +42,97 @@ const MARIE = v('m-marie', 'Marie', 'M');
 const HUGO = v('m-hugo', 'Hugo', 'H');
 const INES = v('m-ines', 'Inès', 'I');
 
-// T01 du lot d'exemple, inventé, typographié comme le serveur le sert (apostrophes courbes).
-const T01 = {
-  id: 'T01', titre: 'Robots de livraison sur les trottoirs',
+// La fiche arrêtée des loyers (docs/etape-6/video-loyers-fiche.md), en typographie simple : `typographier` donne les
+// apostrophes courbes et les espaces insécables, comme le serveur. Les raisons sont dans l'ordre d'affichage ; la
+// première est celle de « Toi », la deuxième celle d'Inès, la troisième celle de la carte 2 ; celle de la carte 3 reste
+// cachée (ce serait la quatrième : sur la carte 2, elle prend trois lignes et la carte 3 passe sous « Valider »).
+const FICHE: {
+  readonly titre: string;
+  readonly lignes: readonly [string, string, string];
+  readonly tension: CodeTension;
+  readonly sens: Pole;
+  readonly raisons: readonly { readonly texte: string; readonly cote: 'pour' | 'contre'; readonly pole: PoleRaison }[];
+  readonly vote: VoteDuTexte;
+  readonly scrutin: number;
+  readonly cercle: { readonly toi: Niveau; readonly ines: Niveau; readonly carte2: Niveau; readonly carte3: Niveau };
+} = {
+  titre: "Prolonger de deux ans l'encadrement des loyers",
   lignes: [
-    'Des robots de livraison pourraient rouler sur les trottoirs des villes volontaires.',
-    'Leur vitesse serait limitée à 6\u202Fkm/h.',
-    'L’essai durerait trois ans, puis serait évalué.',
+    "À Paris, Lyon ou Lille, le loyer d'un nouveau bail resterait plafonné jusqu'en 2028.",
+    'Les villes concernées resteraient les mêmes ; chacune pourrait demander à en sortir.',
+    'Partout en France, les loyers seraient à déclarer aux impôts dès 2027, au lieu de 2029.',
   ],
+  // L'État ou le privé ; « favorable » sert l'État.
+  tension: 'EP', sens: 0,
   raisons: [
-    { rang: 1, texte: 'Une ville qui n’essaie rien prend du retard.' },
-    { rang: 2, texte: 'Moins de camionnettes, ce sont des rues moins encombrées.' },
-    { rang: 3, texte: 'Un trottoir doit rester sûr pour les enfants et les personnes âgées.' },
-    { rang: 4, texte: 'Les communes n’ont pas les moyens de contrôler ces engins.' },
+    { texte: 'Tant que les loyers restent élevés, la loi doit les contrôler.', cote: 'pour', pole: 0 },
+    { texte: "Mieux vaut deux ans de plus qu'un arrêt sec, sans transition.", cote: 'pour', pole: 'aucun' },
+    { texte: 'Le propriétaire est un épargnant, et sans rendement il vend.', cote: 'contre', pole: 1 },
+    { texte: 'Il manque des logements : il faut en construire, pas plafonner les loyers.', cote: 'contre', pole: 'aucun' },
   ],
-} as const;
-const R = T01.raisons;
+  // Le vote sur l'ensemble, en deuxième lecture, adopté sans modification : le vote définitif du Parlement.
+  vote: { objet: 'texte', issue: 'adopte', etape: 'definitif', date: '2026-11-19', suite: null, rejetDeProcedure: false },
+  scrutin: 10062,
+  // Les réponses inventées du cercle (Toi, Inès, puis les deux autres cartes de Deviner). La carte 3 est « Très
+  // défavorable » : le cercle est partagé, et au moins un proche a l'autre avis (Juridique, condition 5).
+  cercle: { toi: 4, ines: 5, carte2: 2, carte3: 1 },
+};
 
-// La réponse de « Toi » (version 2, Game design, rapports/video-tensions-game-design.md, 1.2) : Favorable, pour la
-// première raison. Sa phrase du jour est celle que le serveur calculerait (règle 18), à partir de la tension et des
-// valeurs de T01 lues dans le lot d'exemple, jamais recopiée à la main.
-const EXEMPLE = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../textes/exemple.json'), 'utf-8')) as
-  { textes: { id: string; tension: TexteMoteur['tension']; sens: TexteMoteur['sens']; raisons: { cote: 'pour' | 'contre'; pole: 0 | 1 | 'aucun' }[] }[] };
-const T01_MOTEUR = ((t) => ({
-  id: t.id, tension: t.tension, sens: t.sens,
-  raisons: t.raisons.map((r, i) => ({ rang: (i + 1) as 1 | 2 | 3 | 4, cote: r.cote, pole: r.pole })),
-}) as unknown as TexteMoteur)(EXEMPLE.textes.find((t) => t.id === 'T01')!);
-const RAISON_DE_TOI = R[0];
-const PHRASE_DE_TOI = typographier(phraseDuJour(T01_MOTEUR, { niveau: 4, raison: RAISON_DE_TOI.rang }).phrase);
+const TEXTE = {
+  id: 'video-loyers', titre: typographier(FICHE.titre),
+  lignes: FICHE.lignes.map((l) => typographier(l)) as unknown as readonly [string, string, string],
+  raisons: FICHE.raisons.map((r, i) => ({ rang: (i + 1) as 1 | 2 | 3 | 4, texte: typographier(r.texte) })),
+};
+const R = TEXTE.raisons;
+const MOTEUR: TexteMoteur = {
+  id: TEXTE.id, tension: FICHE.tension, sens: FICHE.sens,
+  raisons: FICHE.raisons.map((r, i) => ({ rang: (i + 1) as 1 | 2 | 3 | 4, cote: r.cote, pole: r.pole })),
+};
+
+// La réponse de « Toi » : Favorable, pour la première raison. Sa phrase du jour est celle que le serveur calculerait
+// (règle 18), à partir de la tension, du sens et des pôles de la fiche, jamais recopiée à la main.
+const RAISON_DE_TOI = R[0]!;
+const DU_JOUR = phraseDuJour(MOTEUR, { niveau: FICHE.cercle.toi, raison: RAISON_DE_TOI.rang });
+const PHRASE_DE_TOI = typographier(DU_JOUR.phrase);
 // La raison d'Inès : la deuxième, pour que la carte à deviner ne porte jamais celle de « Toi ».
-const RAISON_D_INES = R[1];
+const RAISON_D_INES = R[1]!;
+// La ligne du vote (E4) et l'avis du cercle (règle 10), calculés par les règles du jeu sur les quatre réponses.
+const VOTE = voteAffiche(FICHE.vote);
+const AVIS = avisDuCercle([FICHE.cercle.toi, FICHE.cercle.ines, FICHE.cercle.carte2, FICHE.cercle.carte3]);
+if (AVIS === null) throw new Error('avis du cercle absent : moins de trois réponses');
+
+// Ce que la vidéo dessine hors du téléphone, à partir du texte (clé « video » d'ecrans.json).
+// - Les mentions de Juridique (rapports/video-clivant-juridique.md, partie 4 ; rapports/video-loyers-juridique.md,
+//   point 5) : la source du vote, sur les plans du texte ; « Proches et réponses inventés. », sur les plans du cercle.
+// - Le premier curseur du portrait : la tension du texte, dans l'ordre de ses deux valeurs (E2), et le pôle vers lequel
+//   la réponse de « Toi » le fait pencher.
+const majuscule = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+const VIDEO = {
+  mentions: {
+    scrutin: typographier(`Scrutin n°\u00A0${FICHE.scrutin} du ${dateLongue(FICHE.vote.date)} · Source : Assemblée nationale`),
+    proches: typographier('Proches et réponses inventés.'),
+  },
+  portrait: {
+    mots: [majuscule(sansArticle(MOTS_TENSIONS[FICHE.tension].pole0)), majuscule(sansArticle(MOTS_TENSIONS[FICHE.tension].pole1))],
+    pole: DU_JOUR.classement.pole,
+  },
+};
+if (VIDEO.portrait.pole === null) throw new Error('la réponse de « Toi » ne penche pas : le portrait de la vidéo suppose un pôle');
 
 const base = (etape: Aujourdhui['etape'], repere: Aujourdhui['repere']): Aujourdhui => ({
   jour: 'jeudi', repere, bandeau: null, arrivee: null, revoirRevelation: null, etape,
 });
 
-const REPONDRE = base({ type: 'repondre', rienADeviner: null, texte: T01 }, { deviner: 'rien', repondre: 'en_cours', cercles: [] });
+const REPONDRE = base({ type: 'repondre', rienADeviner: null, texte: TEXTE }, { deviner: 'rien', repondre: 'en_cours', cercles: [] });
 
 // Le lendemain : les trois réponses des proches, sans nom, dans un ordre tiré au sort (la sienne n'y est jamais).
 const cartes = (pose: string | null): CarteADeviner[] => [
-  { id: 'k1', position: 5, raison: RAISON_D_INES, pose, pourquoi: null, passee: false },
-  { id: 'k2', position: 2, raison: R[3], pose: null, pourquoi: null, passee: false },
-  { id: 'k3', position: 4, raison: 'cachee', pose: null, pourquoi: null, passee: false },
+  { id: 'k1', position: FICHE.cercle.ines, raison: RAISON_D_INES, pose, pourquoi: null, passee: false },
+  { id: 'k2', position: FICHE.cercle.carte2, raison: R[2]!, pose: null, pourquoi: null, passee: false },
+  { id: 'k3', position: FICHE.cercle.carte3, raison: 'cachee', pose: null, pourquoi: null, passee: false },
 ];
 const deviner = (pose: string | null) => base(
-  { type: 'deviner', ouverte: true, cercle: FAMILLE, rang: 1, total: 1, texteHier: { id: T01.id, titre: T01.titre, lignes: T01.lignes }, cartes: cartes(pose), proposes: [MARIE, HUGO, INES], raisonsHier: [...R] },
+  { type: 'deviner', ouverte: true, cercle: FAMILLE, rang: 1, total: 1, texteHier: { id: TEXTE.id, titre: TEXTE.titre, lignes: TEXTE.lignes }, cartes: cartes(pose), proposes: [MARIE, HUGO, INES], raisonsHier: [...R] },
   { deviner: 'en_cours', repondre: 'a_venir', cercles: [] },
 );
 
@@ -87,14 +140,14 @@ const deviner = (pose: string | null) => base(
 const ETAPES = (avecAvis: boolean): EtapeRevelation[] => [
   {
     id: 'a-1', type: 'attribution', cercle: FAMILLE, rang: 1, total: 3, points: null,
-    carte: { position: 5, raison: RAISON_D_INES, pari: { visage: HUGO, pourquoi: null }, auteur: INES, verdict: 'faux', saRaison: null },
+    carte: { position: FICHE.cercle.ines, raison: RAISON_D_INES, pari: { visage: HUGO, pourquoi: null }, auteur: INES, verdict: 'faux', saRaison: null },
   },
   {
-    id: 'v', type: 'vote', vote: { titre: 'Texte rejeté.', ligne: 'Le 12 novembre 2025.' },
-    avis: avecAvis ? [{ cercle: FAMILLE, avis: { ligne: 'Ton cercle, lui, l’aurait adopté.', comptes: [0, 1, 0, 2, 1], milieu: [4] } }] : [],
+    id: 'v', type: 'vote', vote: VOTE,
+    avis: avecAvis ? [{ cercle: FAMILLE, avis: { ligne: typographier(AVIS.phrase), comptes: AVIS.comptes, milieu: AVIS.milieu } }] : [],
   },
 ];
-const revelation = (avecAvis: boolean): Revelation => ({ texte: { id: T01.id, titre: T01.titre }, etapes: ETAPES(avecAvis), reprise: null });
+const revelation = (avecAvis: boolean): Revelation => ({ texte: { id: TEXTE.id, titre: TEXTE.titre }, etapes: ETAPES(avecAvis), reprise: null });
 const APRES = base({ type: 'en_attendant', phraseDuJour: null, compteARebours: 'revelation', dejaJoue: [] }, { deviner: 'fait', repondre: 'fait', cercles: [] });
 
 type Scene = { etat?: Etat; aujourdhui: Aujourdhui; revelation?: Revelation; horloge?: string };
@@ -166,7 +219,7 @@ try {
       await garder(page, nom);
     });
   }
-  process.stdout.write(`phrase du jour de Toi : ${PHRASE_DE_TOI}\n`);
+  process.stdout.write(`phrase du jour de Toi : ${PHRASE_DE_TOI}\nvote : ${VOTE.titre} ${VOTE.ligne}\navis du cercle : ${AVIS.phrase} (comptes ${JSON.stringify(AVIS.comptes)}, milieu ${JSON.stringify(AVIS.milieu)})\nmentions : ${VIDEO.mentions.scrutin} | ${VIDEO.mentions.proches}\nportrait : ${VIDEO.portrait.mots.join(' · ')}, vers le pôle ${VIDEO.portrait.pole}\n`);
   await scene({ aujourdhui: deviner(null) }, 'clair', async (page) => {
     await attendreEcran(page, 'deviner');
     await page.waitForSelector('.guess');
@@ -190,7 +243,7 @@ try {
       await garder(page, avecAvis ? '9-vote-avec-avis' : '9-vote');
     });
   }
-  writeFileSync(join(sortie, 'ecrans.json'), JSON.stringify(gardes, null, 1));
+  writeFileSync(join(sortie, 'ecrans.json'), JSON.stringify({ ...gardes, video: VIDEO }, null, 1));
 } finally {
   await fermerLesNavigateurs();
 }

@@ -7,6 +7,10 @@
 // comprise ; 61,20 s jusqu'au 22 décembre au soir) ; 63,07 s, 59,50 s et 66,10 s avec les fins « toi », « nom »
 // et « promesse ». Tous les mots viennent de la 1.0 ou des découpages,
 // typographiés comme la 1.0 (jeu/public/typo.js) : espace fine insécable avant ? et !, insécable avant : et dans « ».
+// Depuis le 23 décembre 2026 (D-098 point 3), le téléphone montre un vrai texte, l'encadrement des loyers
+// (docs/etape-6/video-loyers-fiche.md). Ce qui en découle hors du téléphone vient d'outils/video/ecrans-video.ts, clé
+// « video » d'ecrans.json : les mentions de Juridique (rapports/video-clivant-juridique.md, partie 4) et la tension du
+// premier curseur du portrait. Les temps, la musique et la fin ne changent pas (D-090, D-091, D-093).
 /* global window, document, location */
 (function () {
   'use strict';
@@ -42,6 +46,10 @@
   const kSoir = (t) => K.douce(avance(t, SOIR.t0, SOIR.d));
   const TEL_VISIBLE = [{ t0: f(165), t1: f(629) }, { t0: f(882), t1: f(1500) }];
 
+  // Le texte du téléphone et ce qui en découle hors de lui (outils/video/ecrans-video.ts, clé « video »).
+  const VIDEO = window.ECRANS?.video;
+  if (!VIDEO) throw new Error('ecrans.json sans la clé « video » : refaire les écrans avec outils/video/ecrans-video.ts');
+
   // Les mots (typographiés comme la 1.0).
   const M = {
     accroche: 'Tu crois connaître tes proches\u202F?',
@@ -57,7 +65,13 @@
     p1: 'Le jeu ne demande pas / ce que tu penses.',
     p2: 'Il demande qui, / dans ton cercle, / a pensé ça.',
     fin: 'Fait pour l\u2019iPhone.',
-    etiquette: 'Texte inventé / pour l\u2019exemple',
+    // Les mentions de Juridique (rapports/video-clivant-juridique.md, partie 4), mot pour mot. La source du vote, sur les
+    // plans du texte : en deux lignes, la coupe tenant lieu du point médian qui sépare ses deux parties ; elle ne tient
+    // pas dans l'étiquette. « Proches et réponses inventés. », sur les plans du cercle : dans l'étiquette, à la place de
+    // « Texte inventé pour l'exemple », qui ne vaut plus pour un vrai texte. Le plan du vote, où Juridique plaçait la
+    // source, n'est plus dans la vidéo depuis la version 2.
+    scrutin: VIDEO.mentions.scrutin.split(/[\u00A0 ]·\s/).join(' / '),
+    etiquette: VIDEO.mentions.proches.replace(/ (\S+)$/, ' / $1'),
     notif: '18h. Qui avait dit quoi\u202F? La révélation d\u2019hier t\u2019attend, et la question d\u2019aujourd\u2019hui.',
     // Le mot de l'écran du compte (jeu/public/textes/compte.js, ligne 35) et un fragment, mot pour mot, du texte validé
     // (D-049) : « … questionner pour mettre à l'épreuve ce qu'on croit savoir. » La fin « toi compris » (UX, version 3,
@@ -107,8 +121,9 @@
 
   // Le portrait (plan 4b, temps 2) : le flou qui se resserre (D-085, point 2). Les trois curseurs paraissent ensemble
   // (300 ms), puis onze pas, un seul curseur par pas : l'option A de la Direction artistique (version 3), adaptée par
-  // l'orchestrateur. Elle commençait par S et donnait 300 ms aux trois premiers pas, 160 ms aux suivants ; ici P vient
-  // d'abord, parce que la phrase du jour vient de parler d'innovation, et les pas durent 200 ms puis 5 images, pour tenir
+  // l'orchestrateur. Elle commençait par S et donnait 300 ms aux trois premiers pas, 160 ms aux suivants ; ici le curseur
+  // de la tension du texte (t) vient d'abord, parce que la phrase du jour vient d'en parler (d'innovation avec l'ancien
+  // texte, de l'État avec les loyers), et les pas durent 200 ms puis 5 images, pour tenir
   // dans le temps d'UX (20,97 à 24,33 s). Tout s'efface en 250 ms, jusqu'à 24,33 s.
   const PORTRAIT = { t0: f(629), d: 0.3, pas0: f(638), lents: 3, dLent: 0.2, dVif: 5 / 30, geste: 0.12, t1: f(730) };
   // La révélation (plan 9) : le retournement dure 19 images, un nombre impair (Direction artistique, correction 6).
@@ -145,20 +160,29 @@
     pastille: { x: 303, y: 14, l: 180, h: 52 },
     heure: { cx: 150, cy: 40 },
     accueil: { x: 273, y: 1444, l: 240, h: 10 },
-    etiquette: { x: 744, y: 380, l: 296, h: 104 },
+    // L'étiquette : calée sur le bord droit d'origine (x 1 040), sa largeur suit ses mots (296 px pour « Texte inventé pour
+    // l'exemple ») ; --controler mesure son écart à la pastille. La mention de la source, au-dessus des légendes.
+    etiquette: { droite: 1040, y: 380, h: 104 },
+    mention: { y: 84 },
   };
   // Les curseurs du portrait (Direction artistique, 2.4) : la piste de x 160 à 920. La zone a la largeur et la place
   // que donne le calcul de la 1.0 (règle 17 : c = (2 + Σwπ) / (4 + W) ; ℓ = max(19/20 − 7/80 × W ; 1/4)), rognée au
-  // bord, pour des réponses pleines (w = 1). « Toi » part de sa réponse à T01 (P : W = 1, vers Innovation) ; S et L de
-  // rien. Les pas (d'après la Direction artistique, version 3, option A) : P sept fois (le quatrième vers la
-  // précaution), jusqu'au plancher d'un quart (W = 8) ; S quatre fois, deux de chaque côté, sans pencher (UX : aucun
-  // autre curseur ne penche du même côté que le premier) ; L jamais. Un seul curseur bouge à chaque pas.
+  // bord, pour des réponses pleines (w = 1). Le premier curseur est la tension du texte montré (« t » ; Précaution ·
+  // Innovation avec l'ancien texte inventé, État · Privé avec les loyers) : « Toi » en part avec sa réponse (W = 1, vers
+  // le pôle que nomme sa phrase du jour) ; S et L de rien. Les pas (d'après la Direction artistique, version 3, option
+  // A) : t sept fois, tous vers le pôle de « Toi » sauf le quatrième, jusqu'au plancher d'un quart (W = 8) ; S quatre
+  // fois, deux de chaque côté, sans pencher (UX : aucun autre curseur ne penche du même côté que le premier) ; L jamais.
+  // Un seul curseur bouge à chaque pas. Avec un pôle 0 (l'État), le premier curseur est le miroir exact de celui de
+  // l'ancien texte (pôle 1, l'innovation) : mêmes largeurs, mêmes temps.
+  const POLE_TOI = VIDEO.portrait.pole;
   const CURSEURS = [
-    { mots: ['Précaution', 'Innovation'], yMots: 660, cle: 'p', W: 1, S: 1 },
+    { mots: VIDEO.portrait.mots, yMots: 660, cle: 't', W: 1, S: POLE_TOI === 1 ? 1 : 0 },
     { mots: ['Sécurité', 'Liberté'], yMots: 820, cle: 's', W: 0, S: 0 },
     { mots: ['Décision locale', 'Décision nationale'], yMots: 980, cle: 'l', W: 0, S: 0 },
   ];
-  const PAS = [['p', 1], ['s', 0], ['p', 1], ['p', 1], ['s', 1], ['p', 0], ['s', 0], ['p', 1], ['p', 1], ['s', 1], ['p', 1]];
+  // Pour t, 1 veut dire « vers le pôle de Toi » ; pour s, 1 veut dire « vers Liberté ».
+  const PAS = [['t', 1], ['s', 0], ['t', 1], ['t', 1], ['s', 1], ['t', 0], ['s', 0], ['t', 1], ['t', 1], ['s', 1], ['t', 1]]
+    .map(([cle, vers]) => [cle, cle === 't' && POLE_TOI === 0 ? 1 - vers : vers]);
   const PISTE = { x0: 160, x1: 920 };
   /** La zone [gauche, droite] en part de la piste, et sa largeur avant rognage. */
   const zone = (W, S) => { const c = (2 + S) / (4 + W), l = Math.max(0.95 - 0.0875 * W, 0.25); return [Math.max(0, c - l / 2), Math.min(1, c + l / 2), l]; };
@@ -199,6 +223,7 @@
     .plein { position: absolute; left: 64px; right: 64px; text-align: center; font: 700 72px/84px "Alegreya", serif; color: ${P.linSoir}; font-synthesis: none; }
     .petit { position: absolute; left: 64px; right: 64px; text-align: center; font: 400 40px/52px "Alegreya Sans", sans-serif; }
     .sens { position: absolute; left: 64px; right: 64px; text-align: center; font: 400 48px/60px "Alegreya Sans", sans-serif; }
+    .mention { position: absolute; left: 64px; right: 64px; text-align: center; font: 400 36px/44px "Alegreya Sans", sans-serif; color: ${P.etain}; }
     .curseur-mots { position: absolute; left: ${PISTE.x0}px; width: ${PISTE.x1 - PISTE.x0}px; height: 56px; display: flex; justify-content: space-between;
       font: 400 48px/56px "Alegreya Sans", sans-serif; color: ${P.brou}; white-space: nowrap; }
     .curseur-trait { position: absolute; left: ${PISTE.x0}px; width: ${PISTE.x1 - PISTE.x0}px; height: 4px; background: ${P.brou}; z-index: 2; }
@@ -293,7 +318,7 @@
     apresRemplir: (calque, nom) => {
       const corpsApp = calque.querySelector('.corps');
       if (nom.includes('raison')) {
-        // Les raisons, montrées déjà défilées : le haut de la zone 8 pt au-dessus du rappel « Robots de livraison… ». Sans
+        // Les raisons, montrées déjà défilées : le haut de la zone 8 pt au-dessus du rappel du titre du texte. Sans
         // cela, « Ta réponse sera définitive. » passe à moitié sous « Valider ».
         corpsApp.scrollTop = 0;
         const rappel = calque.querySelector('.small');
@@ -326,8 +351,12 @@
   const pastille = el(ecran, 'div', { id: 'pastille', style: { left: px(G.pastille.x), top: px(G.pastille.y), width: px(G.pastille.l), height: px(G.pastille.h), borderRadius: '26px' } });
   const heure = el(ecran, 'div', { classe: 'abs', style: { left: px(G.heure.cx - 100), width: '200px', top: px(G.heure.cy - 20), height: '40px', lineHeight: '40px', textAlign: 'center', font: '700 34px/40px "Alegreya Sans", sans-serif' } });
   const accueil = el(ecran, 'div', { classe: 'abs', style: { left: px(G.accueil.x), top: px(G.accueil.y), width: px(G.accueil.l), height: px(G.accueil.h), borderRadius: '5px' } });
-  const etiquette = el(telGroupe, 'div', { id: 'etiquette', style: { left: px(G.etiquette.x), top: px(G.etiquette.y), width: px(G.etiquette.l), height: px(G.etiquette.h), boxSizing: 'border-box', padding: '10px 22px', borderRadius: '10px', font: '700 40px/42px "Alegreya Sans", sans-serif' } });
+  const etiquette = el(telGroupe, 'div', { id: 'etiquette', style: { right: px(1080 - G.etiquette.droite), top: px(G.etiquette.y), height: px(G.etiquette.h), boxSizing: 'border-box', padding: '10px 22px', borderRadius: '10px', font: '700 40px/42px "Alegreya Sans", sans-serif' } });
   for (const l of M.etiquette.split(' / ')) el(etiquette, 'span', { classe: 'ligne' }, l);
+  // La source du vote, sur les plans du texte : hors du téléphone, au-dessus des légendes, centrée, en étain sur le lin
+  // (environ 5,7:1) ; elle entre et sort en fondu avec le téléphone, sans le suivre dans sa montée.
+  const mention = el(cadre, 'div', { classe: 'mention', style: { top: px(G.mention.y) } });
+  for (const l of M.scrutin.split(' / ')) el(mention, 'span', { classe: 'ligne' }, l);
 
   // Les légendes, l'accroche, les plans pleins.
   const legendeEls = LEGENDES.map((l) => {
@@ -457,6 +486,11 @@
     poser(telGroupe, tel.o, 0, tel.y);
     if (tel.o > 0) dessinerTelephone(t, ks);
     else poser(anneau, 0);
+    // Les plans du texte (le téléphone, la première fois) portent la source du vote ; les plans du cercle (la seconde
+    // fois), l'étiquette « Proches et réponses inventés. ».
+    const plansDuTexte = t < TEL_VISIBLE[0].t1;
+    poser(mention, plansDuTexte ? tel.o : 0);
+    etiquette.style.visibility = plansDuTexte ? 'hidden' : '';
 
     // Les plans pleins.
     if (FIN === 'promesse') {
@@ -650,6 +684,17 @@
     LEGENDES.forEach((l, i) => { const w = largeur(legendeEls[i]); if (w > 880) out.push(`légende ${l.cle} : ${Math.round(w)} px > 880`); else out.push(`légende ${l.cle} : ${Math.round(w)} px`); });
     { const w = largeur(accroche); out.push(`accroche : ${Math.round(w)} px${w > 952 ? ' > 952' : ' (une ligne)'}`); }
     for (const [n, e] of [['phrase 1', plein1], ['phrase 2', plein2], ['sens du mot', sens]]) { const w = largeur(e); out.push(`${n} : ${Math.round(w)} px${w > 952 ? ' > 952' : ''}`); }
+    {
+      // La source du vote : sa largeur, et son écart au haut d'une légende de deux lignes (y 204).
+      const w = largeur(mention), r = mention.getBoundingClientRect();
+      out.push(`source du vote : ${Math.round(w)} px${w > 952 ? ' > 952' : ''}, y ${Math.round(r.top)}–${Math.round(r.bottom)}, ${Math.round(204 - r.bottom)} px au-dessus d'une légende de deux lignes${r.bottom > 204 - 16 ? ' : TROP PRÈS' : ''}`);
+    }
+    {
+      // L'étiquette : sa boîte, et ses écarts à la pastille et au haut du contenu de la 1.0 (le téléphone posé).
+      const r = etiquette.getBoundingClientRect(), dy = parseFloat(telGroupe.style.transform.replace(/^translate\([^,]+,\s*/, '')) || 0;
+      const droitePastille = G.ecran.x + G.pastille.x + G.pastille.l, hautContenu = G.ecran.y + G.hote.y;
+      out.push(`étiquette : x ${Math.round(r.left)}–${Math.round(r.right)}, y ${Math.round(r.top - dy)}–${Math.round(r.bottom - dy)} ; ${Math.round(r.left - droitePastille)} px à droite de la pastille${r.left - droitePastille < 16 ? ' : TROP PRÈS' : ''} ; bas ${Math.round(r.bottom - dy - hautContenu)} px sous le haut du contenu`);
+    }
     { const r = document.createRange(); r.selectNodeContents(grec); const b = r.getBoundingClientRect(); out.push(`mot grec : ${Math.round(b.width)} × ${Math.round(b.height)} px ; police : ${document.fonts.check('700 64px "Alegreya Grec"', M.grec) ? 'Alegreya Grec chargée' : 'ABSENTE'}`); }
     for (const ce of curseurEls) {
       const [g, d] = [...ce.mots.children].map((x) => x.getBoundingClientRect());
