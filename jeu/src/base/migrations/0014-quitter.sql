@@ -16,11 +16,13 @@
 -- 2. SES TEMPÉRAMENTS DE LA PERSONNE, SANS CERCLE, EN LECTURE SEULEMENT. Le Mesuré et Le Tranché valent pour toute la
 --    personne, et Moi les montre tous (règle 13, R9). La règle `temperament_jeu` (migration de cloisonnement) ne les
 --    rend qu'à ses proches, dont il n'est lui-même qu'à travers un cercle : sans cercle, la base les lui cachait, à Moi
---    comme à « Emporter mes données ». Avant « Quitter », un compte qui en porte un ne restait jamais sans cercle ;
---    désormais il le peut, et il garde son portrait (P-37). Une règle de plus, en lecture seulement, pour ses propres
---    lignes : `temperament_jeu` ne change pas, et l'écriture reste celle d'avant (moindre droit : le calcul du dimanche
---    ne se fait que pour les membres d'un cercle ; aucun chemin du module « jeu » n'écrit le tempérament d'un compte
---    sans cercle). Rien de plus pour personne d'autre.
+--    comme à « Emporter mes données ». « Quitter » efface ses tempéraments de la personne quand il quitte son dernier
+--    cercle (src/serveur/routes/quitter.ts) : cette règle n'a donc à servir que si une telle ligne existe encore pour
+--    un compte sans cercle (écrite par un autre chemin que « Quitter », ou restée d'avant) ; elle est gardée pour ce
+--    cas, à la demande de l'orchestrateur. Une règle de plus, en lecture seulement, pour ses propres lignes :
+--    `temperament_jeu` ne change pas, et l'écriture reste celle d'avant (moindre droit : le calcul du dimanche ne se
+--    fait que pour les membres d'un cercle ; aucun chemin du module « jeu » n'écrit le tempérament d'un compte sans
+--    cercle). Rien de plus pour personne d'autre.
 --
 -- Pas de table, pas de fonction, aucun droit nouveau (roles.ts ne change pas) : une contrainte élargie, une autre qui
 -- tient la marque sans jour ni cercle, une règle de lecture ajoutée. Un ancien serveur qui redémarre après celle-ci joue

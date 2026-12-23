@@ -14,7 +14,8 @@
 //   « Quitter » envoyés ensemble ne retirent la carte qu'une fois ;
 // - ses titres d'un cercle quitté (option A de Game design, lecture à trancher par le porteur : un seul test, isolé) ;
 //   L'Original et Le Pont de ce cercle quittent Moi dès le départ ; Le Mesuré reste ;
-// - sans cercle, ses tempéraments de la personne : lui seul les voit, et il ne peut pas les écrire ;
+// - au départ de son dernier cercle, ses tempéraments de la personne partent (constat 3 de la revue du lot 1) ; s'il
+//   en restait un sans cercle, lui seul le verrait, et il ne pourrait pas l'écrire ;
 // - la migration de « Quitter » sur une base amenée juste avant elle, avec des joueurs inventés
 //   (outils/joueurs-inventes.ts) ; un ancien serveur qui redémarre ensuite ne casse rien. Son numéro n'est écrit ici
 //   nulle part : le test la trouve par son nom.
@@ -219,16 +220,26 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual((await lire(m.paul.id, '/api/etat')).json.donnees.parcours, { etape: 'nommer_cercle', premierCercle: false });
     });
 
-    test('Hugo quitte « Famille », son dernier cercle : 5.1 sans « premier cercle » ; son compte, ses réponses, son portrait et la marque restent', async () => {
+    test('Hugo quitte « Famille », son dernier cercle : 5.1 sans « premier cercle » ; son compte, ses réponses, son portrait et la marque restent ; ses tempéraments de la personne partent', async () => {
       const reponses = await compter('SELECT 1 FROM reponse WHERE joueur_id = $1', [m.hugo.id]);
+      // Un Tranché aussi, pour les deux tempéraments de la personne ; tant qu'il garde un cercle, Moi les montre.
+      await commeJoueur(base, m.hugo.id, (c) => c.query("INSERT INTO temperament (id, sorte, joueur_id, depuis) VALUES ($1, 'tranche', $2, $3)",
+        [randomUUID(), m.hugo.id, JOURS.dimanche]));
+      assert.deepEqual((await lire(m.hugo.id, '/api/moi')).json.donnees.temperaments,
+        [{ temperament: 'mesure', cercle: null }, { temperament: 'tranche', cercle: null }], 'avant le départ du dernier cercle');
+      const marie = await compter('SELECT 1 FROM temperament WHERE joueur_id = $1 OR membre_id = ANY ($2::uuid[])', [m.marie.id, [...m.a.membres.values()]]);
       assert.deepEqual((await quitter(m.hugo.id, m.a.id)).json.donnees, { quitte: true });
+      // Ses tempéraments de la personne partent avec son dernier cercle : plus aucun dimanche ne les rejugerait ; ceux
+      // des autres ne bougent pas.
+      assert.equal(await compter('SELECT 1 FROM temperament WHERE joueur_id = $1', [m.hugo.id]), 0, 'aucune ligne de tempérament de la personne');
+      assert.equal(await compter('SELECT 1 FROM temperament WHERE joueur_id = $1 OR membre_id = ANY ($2::uuid[])', [m.marie.id, [...m.a.membres.values()]]), marie);
       assert.deepEqual((await lire(m.hugo.id, '/api/etat')).json.donnees.parcours, { etape: 'nommer_cercle', premierCercle: false });
       assert.deepEqual((await lire(m.hugo.id, '/api/reglages')).json.donnees.cercles, []);
       assert.equal(await compter('SELECT 1 FROM reponse WHERE joueur_id = $1', [m.hugo.id]), reponses);
       const moi = await lire(m.hugo.id, '/api/moi');
       assert.equal(moi.statut, 200, moi.texte);
       assert.equal(moi.json.donnees.curseurs.length, 8);
-      assert.deepEqual(moi.json.donnees.temperaments, [{ temperament: 'mesure', cercle: null }], 'Le Mesuré, de la personne, reste à son portrait');
+      assert.deepEqual(moi.json.donnees.temperaments, [], 'plus de tempérament dans Moi');
       // « Famille » reste, avec Marie seule ; le titre de Hugo y reste sous « un ancien membre ».
       assert.deepEqual((await base.admin.query('SELECT joueur_id FROM membre WHERE cercle_id = $1', [m.a.id])).rows, [{ joueur_id: m.marie.id }]);
       assert.deepEqual(await ligne('SELECT membre_id FROM titre WHERE id = $1', [m.titres.devinA]), { membre_id: null });
@@ -241,13 +252,18 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(fichier.deja_vu.length, 1);
       assert.deepEqual([typeof fichier.deja_vu[0].quoi, fichier.deja_vu[0].jour, fichier.deja_vu[0].cercle], ['string', null, null]);
       assert.equal(fichier.reponses.length, reponses);
-      assert.deepEqual(fichier.temperaments.map((t: { cercle: string | null }) => t.cercle), [null], 'Le Mesuré seul');
+      assert.deepEqual(fichier.temperaments, [], 'plus de tempérament dans son fichier');
     });
 
-    test('sans cercle, ses tempéraments de la personne : lui seul les voit, ni un ancien membre de ses cercles ni un inconnu ; il ne peut pas les écrire', async () => {
+    test('sans cercle, un tempérament de la personne qui resterait : lui seul le voit, ni un ancien membre de ses cercles ni un inconnu ; il ne peut pas l’écrire', async () => {
+      // « Quitter » n'en laisse aucun ; une ligne écrite par un autre chemin (ou restée d'avant) : la règle de lecture
+      // seule de la migration de « Quitter » la lui montre, à lui seul.
+      await base.admin.query("INSERT INTO temperament (id, sorte, joueur_id, depuis) VALUES ($1, 'mesure', $2, $3)",
+        [m.temperaments.mesureHugo, m.hugo.id, JOURS.dimanche]);
       const ids = async (joueur: string) => (await commeJoueur(base, joueur, (c) => c.query<{ id: string }>(
         'SELECT id FROM temperament WHERE joueur_id = $1', [m.hugo.id]))).rows.map((l) => l.id);
       assert.deepEqual(await ids(m.hugo.id), [m.temperaments.mesureHugo], 'lui');
+      assert.deepEqual((await lire(m.hugo.id, '/api/moi')).json.donnees.temperaments, [{ temperament: 'mesure', cercle: null }], 'dans Moi');
       // D'anciens membres de ses cercles : Marie (encore dans « Famille »), Léa et Inès (« Amis »), Paul (parti aussi,
       // sans cercle lui non plus) ; et un compte qui n'a jamais partagé de cercle avec lui.
       const inconnu = await nouveauJoueur(base, 'Inconnu-L7Q2', 'I');

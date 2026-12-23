@@ -14,6 +14,10 @@
 //    - le cercle doit être le sien : sinon `introuvable`, comme un cercle qui n'existe pas (CONTRAT.md, partie 6) ;
 //    - l'accroche des départs de Deviner, pour ce seul cercle (`deviner.avantDepart`) : elle retire des comptes de la
 //      semaine ses cartes du jour pas encore révélées, avant que la base ne les emporte ;
+//    - si c'est son dernier cercle, ses tempéraments de la personne (Le Mesuré, Le Tranché) : plus aucun calcul du
+//      dimanche ne les rejugerait, et s'il revenait des mois plus tard, l'ancien s'afficherait sous son visage dès son
+//      arrivée (constat 3 de la revue du lot 1, docs/etape-6/rapports/lot1-revue-code.md). Le dimanche qui suit son
+//      retour les recalcule (règle 13). C'est aussi ce qui garde le moins de données ;
 //    - le départ de sa seule place dans ce cercle (`DELETE FROM membre`, que la base permet au joueur pour les siennes).
 //      Le déclencheur membre_avant_depart fait le reste de la règle 4 : une carte où son visage était posé redevient
 //      vide (avant 18h, « vidée par un départ ») ; son Pas de Côté de ce cercle s'efface (D-066, point 1) ; ses autres
@@ -33,7 +37,7 @@
 // « un ancien membre », et ne sont plus à lui : ni dans Mes titres, ni dans « Emporter mes données ». Ce fichier n'en
 // fait rien lui-même : la base coupe le lien au départ (`titre.membre_id`, ON DELETE SET NULL, migration des tables),
 // et toute lecture de ses titres passe par ses places. L'Original et Le Pont de ce cercle quittent Moi dès le départ
-// (clé étrangère) ; Le Mesuré et Le Tranché, de la personne, restent. Un seul test tient cette lecture
+// (clé étrangère) ; Le Mesuré et Le Tranché, de la personne, restent tant qu'il garde un cercle. Un seul test tient cette lecture
 // (tests/socle/quitter.test.ts, « option A, à trancher »). L'option B (une trace chez lui, sans le nom du cercle)
 // ne tiendrait pas en une ligne : elle demande de garder un lien que la base coupe aujourd'hui, donc une migration, et
 // l'avis de Juridique sur cette donnée nouvelle.
@@ -88,6 +92,11 @@ export function creerQuitter(d: DependancesRoutes, parties: { avantDepart: Avant
           await c.query('SELECT id FROM manche WHERE cercle_id = $1 AND jour = $2 ORDER BY id FOR UPDATE',
             [place.cercle.id, jourDeJeu(ctx.maintenant)]);
           await parties.avantDepart(c, joueur, ctx.maintenant, [place.cercle.id]);
+          // Son dernier cercle : ses tempéraments de la personne partent aussi, avant sa place (la base ne les montre
+          // en écriture qu'à ses proches, dont il n'est plus sans cercle). Sous le verrou du joueur, une entrée
+          // ailleurs ne peut pas se glisser entre ce compte et le départ.
+          const places = await c.query('SELECT 1 FROM membre WHERE joueur_id = $1', [joueur]);
+          if (places.rowCount === 1) await c.query('DELETE FROM temperament WHERE joueur_id = $1', [joueur]);
           await c.query('DELETE FROM membre WHERE id = $1 AND joueur_id = $2', [place.membre, joueur]);
           await c.query('INSERT INTO vu (joueur_id, objet) VALUES ($1, $2) ON CONFLICT DO NOTHING', [joueur, MARQUE_QUITTE]);
           return true;

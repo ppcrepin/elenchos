@@ -179,7 +179,7 @@ export const CARTE: Record<string, Table> = {
       texte_id: 'texte_id' },
   },
   temperament: {
-    usage: 1, duree: 'Tant qu’il est tenu',
+    usage: 1, duree: 'Tant qu’il est tenu ; Le Mesuré et Le Tranché, tant que la personne a au moins un cercle (« Quitter » les efface au départ du dernier)',
     colonnes: { id: 'identifiant', sorte: 'liste', joueur_id: 'reference', cercle_id: 'reference',
       membre_id: 'reference', depuis: 'date' },
   },
