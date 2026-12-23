@@ -5,7 +5,7 @@
 // Les clés sont tirées pour l'occasion, à chaque test : aucune clé réelle (D-048).
 
 import { createDecipheriv, createECDH, createPublicKey, generateKeyPairSync, hkdfSync, randomBytes, randomUUID, sign, verify } from 'node:crypto';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { b64url } from '../../src/serveur/crypto.ts';
@@ -92,6 +92,17 @@ export function dossierWebDeTest(): string {
   writeFileSync(join(d, '.cache.js'), '// caché');
   writeFileSync(join(d, 'donnees.json'), '{}');
   return d;
+}
+
+/** La porte (ou toute autre chose) faite sur un dossier de `dossierWebDeTest`, puis le dossier effacé : la porte lit ses
+ *  fichiers une fois, à sa création, et les sert de la mémoire (porte-web.ts, C2). */
+export function avecDossierWebDeTest<T>(faire: (dossier: string) => T): T {
+  const d = dossierWebDeTest();
+  try {
+    return faire(d);
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
 }
 
 /** Un faux Google (le point d'échange des codes, `https://oauth2.googleapis.com/token`) : `preparer` lui donne un code et

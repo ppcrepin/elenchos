@@ -214,13 +214,13 @@ Si le message n'arrive pas, il ouvre le jeu de lui-même après 18h : la révél
 10. **La notification s'affiche sans l'icône du jeu** : la règle de chargement du service worker interdit toute image. Choix à confirmer avec UX.
 11. **Le message proposé au père** est écrit par Front-end, pas par UX. À relire par UX.
 12. **La porte web tient à l'écran, pas au serveur.** Une demande faite à la main depuis un navigateur, sans l'en-tête que la page envoie, est servie comme l'application : quelqu'un d'habile pourrait y créer un cercle sans invitation. Aucune parade simple n'existe, l'origine se falsifiant aussi ; les limites de débit de la création bornent l'abus. À dire tel quel à Juridique (revue de la fusion, constat 5).
-13. **Les envois par Chrome partagent les connexions à la base des envois d'Apple** (5 connexions, pour 16 envois en parallèle). Sans effet pour un seul joueur dans Chrome ; à revoir si la version navigateur grandit (revue de la fusion, constat 11).
+13. **Les envois par Chrome partagent les connexions à la base des envois d'Apple** (2 connexions, pour 16 envois en parallèle). Sans effet pour un seul joueur dans Chrome ; à revoir si la version navigateur grandit (revue de la fusion, constat 11).
 
 ## Décisions touchées
 
 - **Aucune n'est modifiée.**
 - **D-094**, point 5 : ce guide décrit les gestes promis (deux clés posées chez Scalingo, guidé ; la connexion avec Google vérifiée ; l'« allez-y » ; le lien envoyé au père). Point 2 : l'« allez-y » de la mise en ligne couvre aussi l'allumage du réglage, qui ouvre la version navigateur (relecture du code, limites). Point 3 : les trois choix d'équipe sont à ratifier avant la mise en ligne.
-- **D-094**, point 2, à la lettre : les mots du navigateur vivent désormais dans `jeu/web/`, hors de ce que l'application embarque (revue de la fusion, constat 6). Dans l'application, il ne reste que le nom de code `'android'` (`public/ecran.js`), jamais affiché, et deux lignes de type.
+- **D-094**, point 2, à la lettre : les mots du navigateur vivent désormais dans `jeu/web/`, hors de ce que l'application embarque (revue de la fusion, constat 6). Aucun mot affiché ne reste dans l'application. Il y reste des commentaires et des noms de code qui nomment Chrome ou Android, jamais montrés.
 - **D-048** : aucun agent ne voit la clé privée ; elle est tirée dans le navigateur du porteur.
 - **D-075**, point 2, et **D-043**, point 2 : la règle des heures, suspendue jusqu'à la sortie, revient ensuite pour les redémarrages. La plage 17h30 à 18h30 est une prudence, comme dans la connexion avec Google.
 - **D-083**, point 2 : les conditions d'avant la première invitation valent pour le père.

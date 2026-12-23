@@ -15,6 +15,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { generateKeyPairSync, randomBytes, randomUUID, sign } from 'node:crypto';
+import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { lotInvente } from '../../outils/lot-invente.ts';
@@ -188,6 +189,7 @@ describe('la porte web, côté serveur (D-094)', () => {
   after(async () => {
     for (const s of [w, absent, non, sansCles]) await s?.fin();
     await base?.fin();
+    rmSync(dossierWeb, { recursive: true, force: true });
   });
 
   // --- Règle 0 : réglage éteint, rien ne change ------------------------------------------------------------------------

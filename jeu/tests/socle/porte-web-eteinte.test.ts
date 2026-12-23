@@ -216,8 +216,9 @@ async function demarrer(reglages: Record<string, string>, avantLeServeur: readon
   const debut = Date.now();
   while (!sortie.includes('"detail":"pret"') && enfant.exitCode === null && Date.now() - debut < 60_000) await new Promise((r) => setTimeout(r, 100));
   const lignes = () => sortie.split('\n').filter((l) => l.trim() !== '').map((l) => JSON.parse(l) as { evenement?: string; detail?: string; nombre?: number; manquants?: string[]; route?: string });
-  const demande = (chemin: string) => new Promise<{ statut: number; texte: string }>((resoudre, rejeter) => {
-    const req = http.request({ host: '127.0.0.1', port, method: 'GET', path: chemin, headers: { 'sec-fetch-site': 'same-origin' } }, (res) => {
+  /** Par défaut un GET de page, comme le navigateur l'envoie ; sinon la méthode et les en-têtes donnés, seuls. */
+  const demande = (chemin: string, o: { methode?: string; entetes?: Record<string, string> } = {}) => new Promise<{ statut: number; texte: string }>((resoudre, rejeter) => {
+    const req = http.request({ host: '127.0.0.1', port, method: o.methode ?? 'GET', path: chemin, headers: o.entetes ?? { 'sec-fetch-site': 'same-origin' } }, (res) => {
       const morceaux: Buffer[] = [];
       res.on('data', (m: Buffer) => morceaux.push(m));
       res.on('end', () => resoudre({ statut: res.statusCode ?? 0, texte: Buffer.concat(morceaux).toString('utf8') }));
@@ -295,6 +296,17 @@ test('le vrai démarrage, réglage allumé, les mots du navigateur illisibles : 
     const duWeb = lignes.filter((l) => l.detail !== undefined && DETAILS_DU_WEB.includes(l.detail)).map((l) => l.detail);
     assert.deepEqual(duWeb, ['porte web impossible']);
     for (const chemin of ADRESSES_DE_LA_PORTE) assert.equal((await p.demande(chemin)).statut, 404, chemin);
+    // Ce qui ne tient qu'au réglage (`config.voieWeb`), et pas aux pages de la porte : si le repli ne remettait pas le
+    // réglage à faux, une demande sans `Origin` venue de la page serait acceptée, l'en-tête de la porte serait lu (et
+    // refusé depuis l'application), et la route de l'abonnement par Chrome existerait. Réglage éteint, les trois répondent
+    // comme avant : ce sont des cas de la règle 0, plus haut. (La demande préalable qui annonce `Elenchos-Porte` répond
+    // 403 réglage allumé comme éteint : la page de la porte, sur la même adresse, n'en fait jamais ; elle ne départage rien.)
+    const statuts = [
+      (await p.demande('/api/etat', { entetes: { 'sec-fetch-site': 'same-origin' } })).statut,
+      (await p.demande('/api/etat', { entetes: { origin: APP, 'elenchos-porte': 'web' } })).statut,
+      (await p.demande('/api/abonnement/web', { methode: 'POST', entetes: { origin: APP, 'content-type': 'application/json' } })).statut,
+    ];
+    assert.deepEqual(statuts, [403, 200, 404], 'GET /api/etat sans Origin ; GET /api/etat, Elenchos-Porte, depuis l’application ; POST /api/abonnement/web');
     const invitation = await p.demande('/invitation');
     assert.equal(invitation.statut, 200);
     assert.ok(!invitation.texte.includes('/pages/porte-web.js'));

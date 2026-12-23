@@ -31,7 +31,7 @@ import {
   creerPorteWeb, CSP_SERVICE_WORKER, DOSSIER_WEB, FICHIERS_INDISPENSABLES, MARQUE_ADRESSE, pageDeLaPorteWeb, PorteWebImpossible, TABLE_D_IMPORT,
 } from '../../src/serveur/porte-web.ts';
 import { CSP_PREPARER_MESSAGE, FONCTION_TIRAGE, pagePreparerMessage, SCRIPT_PREPARER_MESSAGE } from '../../src/serveur/preparer-message.ts';
-import { dechiffrer, dossierWebDeTest, fauxNavigateur, fauxServiceWeb, lireJetonVapid } from './aides-porte-web.ts';
+import { avecDossierWebDeTest, dechiffrer, fauxNavigateur, fauxServiceWeb, lireJetonVapid } from './aides-porte-web.ts';
 import { ADRESSE_PUBLIQUE, envDeTest } from './aides-serveur.ts';
 
 const JEU = join(import.meta.dirname, '..', '..');
@@ -369,7 +369,7 @@ test('C1 : une page qui n’a pas la forme attendue fait refuser la porte web, j
 test('C2 : les fichiers, du navigateur d’abord, puis de l’application ; une liste fermée ; rien après « ? » ; la règle du service worker', () => {
   const p = tirerClesVapid();
   const config = lireConfig(envDeTest({ VOIE_WEB: 'oui', VAPID_CLE_PUBLIQUE: p.publique, VAPID_CLE_PRIVEE: p.privee, FABRICATION_MINIMALE: '3' }));
-  const porte = creerPorteWeb({ config, dossierWeb: dossierWebDeTest() });
+  const porte = avecDossierWebDeTest((d) => creerPorteWeb({ config, dossierWeb: d }));
   const page = porte.servir('GET', '/jouer/', false);
   assert.equal(page?.statut, 200);
   assert.equal(page?.route, 'GET /jouer/');
@@ -411,7 +411,7 @@ test('C2 : les fichiers, du navigateur d’abord, puis de l’application ; une 
   assert.equal(porte.servir('GET', '/jouer/sw.js', false, '"autre"')?.statut, 200);
   // Les clés sont posées : la page qui les tire n'existe plus (C9).
   assert.equal(porte.servir('GET', '/preparer-message', false), null);
-  const sansCles = creerPorteWeb({ config: { ...config, vapid: null }, dossierWeb: dossierWebDeTest() });
+  const sansCles = avecDossierWebDeTest((d) => creerPorteWeb({ config: { ...config, vapid: null }, dossierWeb: d }));
   assert.equal(sansCles.servir('GET', '/preparer-message', false)?.csp, CSP_PREPARER_MESSAGE);
   assert.equal(sansCles.servir('GET', '/preparer-message', true), null);
 });
@@ -467,13 +467,13 @@ test('C2 : sans dossier du navigateur, ou sans l’un de ses fichiers indispensa
   assert.throws(() => creerPorteWeb({ config, dossierWeb: join(JEU, 'tests', 'socle', 'dossier-qui-n-existe-pas') }), PorteWebImpossible);
   assert.deepEqual([...FICHIERS_INDISPENSABLES], ['natif-web.js', 'textes-web.js', 'sw.js', 'manifest.webmanifest']);
   for (const manquant of FICHIERS_INDISPENSABLES) {
-    const d = dossierWebDeTest();
-    rmSync(join(d, manquant));
-    assert.throws(() => creerPorteWeb({ config, dossierWeb: d }), PorteWebImpossible, manquant);
-    rmSync(d, { recursive: true, force: true });
+    avecDossierWebDeTest((d) => {
+      rmSync(join(d, manquant));
+      assert.throws(() => creerPorteWeb({ config, dossierWeb: d }), PorteWebImpossible, manquant);
+    });
   }
-  // Avec les quatre, la porte se monte.
-  assert.equal(creerPorteWeb({ config, dossierWeb: dossierWebDeTest() }).servir('GET', '/jouer/', false)?.statut, 200);
+  // Avec les quatre, la porte se monte. Aucun dossier de test ne reste.
+  assert.equal(avecDossierWebDeTest((d) => creerPorteWeb({ config, dossierWeb: d })).servir('GET', '/jouer/', false)?.statut, 200);
 });
 
 test('D-094, point 2 : l’application n’embarque aucun mot du navigateur ; `textes/web.js` y est un module vide', async () => {
