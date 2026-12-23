@@ -72,7 +72,8 @@ export const DEVINER = Object.freeze({
   taDevinette: 'Ta devinette : {raison}',
   passer: 'Passer',
   passee: 'Passée',
-  /** Sous « Valider » (règle 9 ; D-052). */
+  /** Juste au-dessus de « Valider », lue avant le geste (règle 9 ; D-052 ; repondre-deviner-construits-ux-da.md,
+   *  point 2). */
   apresValider: 'Une fois validé, tu ne peux plus changer.',
   /** 2.2 : la feuille « Devine aussi pourquoi ». */
   feuillePourquoi: 'Pourquoi, d’après toi ?',

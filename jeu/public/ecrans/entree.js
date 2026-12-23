@@ -592,7 +592,8 @@ function dessinerEffacerMesReponses(vue, g) {
   });
 }
 
-/** 1.4 : la raison. @param {Vue} vue @param {Gestes} g @param {TexteDuDefi} x */
+/** 1.4 : la raison. Comme sur chaque écran du défi, le bouton principal est le dernier du bas, la ligne d'avis au-dessus
+ *  de lui (repondre-deviner-construits-ux-da.md, point 2). @param {Vue} vue @param {Gestes} g @param {TexteDuDefi} x */
 function dessinerRaison(vue, g, x) {
   const position = memoire.position;
   const occupe = vue.occupe || memoire.occupe;
@@ -610,13 +611,13 @@ function dessinerRaison(vue, g, x) {
       small(t(E.definitive)),
     ],
     bas: [
+      avis(memoire.avis),
       btn1(C.boutons.valider, () => {
         if (memoire.raison === null) return;
         if (x.mode === 'createur') { void envoyer(vue, g); return; }
         aller('pari');
         g.rendre();
       }, { inactif: memoire.raison === null || occupe || attend }),
-      avis(memoire.avis),
     ],
   });
 }
@@ -639,8 +640,8 @@ function dessinerPari(vue, g, x) {
       positions(memoire.pari, (pos) => { if (!occupe && !fige) { memoire.pari = pos; g.rendre(); } }),
     ],
     bas: [
-      btn1(E.voirSaReponse, () => void envoyer(vue, g), { inactif: memoire.pari === null || occupe || attend }),
       avis(memoire.avis),
+      btn1(E.voirSaReponse, () => void envoyer(vue, g), { inactif: memoire.pari === null || occupe || attend }),
     ],
   });
 }
@@ -670,8 +671,8 @@ function dessinerRevele(vue, g, x, r) {
       r.taRaison === null ? null : p(r.taRaison),
     ],
     bas: [
-      btn1(r.rang < 3 ? R.texteSuivant : C.boutons.continuer, () => void apresRevele(vue, g), { inactif: vue.occupe || memoire.occupe }),
       avis(memoire.avis),
+      btn1(r.rang < 3 ? R.texteSuivant : C.boutons.continuer, () => void apresRevele(vue, g), { inactif: vue.occupe || memoire.occupe }),
     ],
   });
 }
@@ -700,8 +701,8 @@ function dessinerBilan(vue, g, b) {
         small(t(B.chaqueReponse))]),
     ],
     bas: [
-      btn1(inscrit ? C.boutons.continuer : B.creerCompte, () => { aller('suite'); g.rendre(); }, { inactif: vue.occupe || memoire.occupe }),
       avis(memoire.avis),
+      btn1(inscrit ? C.boutons.continuer : B.creerCompte, () => { aller('suite'); g.rendre(); }, { inactif: vue.occupe || memoire.occupe }),
     ],
   });
 }

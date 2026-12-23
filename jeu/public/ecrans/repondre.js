@@ -71,7 +71,7 @@ const memoire = {
   /** Une réponse partie sans réponse du serveur (N18) : le choix reste, et il est renvoyé une fois.
    *  @type {null | { envoi: EnvoiReponseDuJour, secondes: number, renvoyee: boolean }} */
   enAttente: null,
-  /** L'avis sous le bouton. @type {string | null} */
+  /** L'avis, au-dessus du bouton. @type {string | null} */
   avis: null,
   /** Un geste de ce module est en cours : ses boutons attendent. */
   occupe: false,
@@ -239,8 +239,10 @@ function dessinerPosition(vue, g, a, etape, onglets) {
 }
 
 /** 2.4, le troisième écran : la raison, puis « Valider ». Un écran de passage, sans la frise (D-104, point 2, modifié par
- *  D-114) : l'avis en rappel et « Changer » sur une rangée ; « Ta réponse sera définitive. » sous « Valider », comme la
- *  ligne de Deviner (aujourdhui-revu-ux-da-2.md, partie 1.5). @param {Vue} vue @param {Gestes} g @param {Aujourdhui} a
+ *  D-114) : l'avis en rappel et « Changer » sur une rangée ; « Ta réponse sera définitive. » juste au-dessus de
+ *  « Valider », comme la ligne de Deviner, puis la ligne d'avis : le bouton est le dernier du bas, au même endroit sur
+ *  chaque écran du chemin (règle 9 ; repondre-deviner-construits-ux-da.md, point 2 ; maquettes 2.4 et 1.4).
+ *  @param {Vue} vue @param {Gestes} g @param {Aujourdhui} a
  *  @param {EtapeRepondre} etape @param {HTMLElement} onglets @param {Position} position */
 function dessinerRaison(vue, g, a, etape, onglets, position) {
   const x = etape.texte;
@@ -260,9 +262,9 @@ function dessinerRaison(vue, g, a, etape, onglets, position) {
       raisons(x.raisons, memoire.raison, (r) => { if (!fige && !occupe) { memoire.raison = r; g.rendre(); } }),
     ],
     bas: [
-      btn1(C.boutons.valider, () => void valider(g, x.id), { inactif: memoire.raison === null || occupe || attend }),
       small(t(R.definitive)),
       avis(memoire.avis),
+      btn1(C.boutons.valider, () => void valider(g, x.id), { inactif: memoire.raison === null || occupe || attend }),
     ],
   });
 }

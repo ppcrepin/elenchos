@@ -66,7 +66,7 @@ const memoire = {
   occupe: false,
   /** Un geste parti sans réponse (N18), renvoyé une fois. @type {null | { route: RouteDeviner, envoi: any, renvoye: boolean }} */
   enAttente: null,
-  /** L'avis sous le bouton. @type {string | null} */
+  /** L'avis, au-dessus du bouton. @type {string | null} */
   avis: null,
   /** La réponse montrée, par manche (« jour:cercle »), à partir de 0. @type {Map<string, number>} */
   pages: new Map(),
@@ -364,13 +364,16 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
       // La règle (D-024) sous la première réponse ; elle reste vraie pour les suivantes, qui ne la répètent pas.
       n === 0 ? h('div', { classe: 'small regle-deviner' }, t(D.regle)) : null,
     ],
+    // Le bouton principal au même endroit sur chaque écran du chemin : le dernier du bas, à 8 px des onglets ; la ligne
+    // de « Valider », puis la ligne d'avis (vide, elle garde sa place), au-dessus de lui, lues avant le geste
+    // (règle 9 ; repondre-deviner-construits-ux-da.md, point 2).
     bas: derniere ? [
-      btn1(C.boutons.valider, () => void envoyer(g, 'POST /api/deviner/valider', { cercle: e.cercle.id }), { inactif }),
       small(t(D.apresValider)),
       avis(memoire.avis),
+      btn1(C.boutons.valider, () => void envoyer(g, 'POST /api/deviner/valider', { cercle: e.cercle.id }), { inactif }),
     ] : [
-      btn1(D.suivante, () => aller(n + 1), { inactif: vue.occupe }),
       avis(memoire.avis),
+      btn1(D.suivante, () => aller(n + 1), { inactif: vue.occupe }),
     ],
     feuille: feuilleOuverte,
   });

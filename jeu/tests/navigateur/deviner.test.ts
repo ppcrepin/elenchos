@@ -362,6 +362,13 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     const cb = b.getBoundingClientRect(); const rr = r.getBoundingClientRect();
     return p.scrollWidth <= p.clientWidth + 0.5 && p.scrollHeight <= p.clientHeight + 0.5 && rr.left >= cb.left - 0.5 && rr.right <= cb.right + 0.5 && rr.width > 0;
   })`) as Promise<boolean[]>;
+  /** Le bouton principal au même endroit (repondre-deviner-construits-ux-da.md, point 2) : le dernier du bas, à 8 px
+   *  des onglets, ou, sans onglets, de la zone sûre du bas. */
+  const boutonEnBas = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const bas = document.querySelector('section.ecran > .bas'); const b = bas.lastElementChild; const t = document.querySelector('.tabbar');
+    const fin = t ? t.getBoundingClientRect().top : innerHeight - parseFloat(getComputedStyle(bas).paddingBottom) + 8;
+    return { dernier: b.matches('.btn1[data-geste-principal]'), ecart: Math.round(fin - b.getBoundingClientRect().bottom) };
+  })()`) as Promise<{ dernier: boolean; ecart: number }>;
   /** La languette de la carte (repondre-deviner-construits-ux-da.md, point 1) : son milieu sous le milieu du rond de la
    *  réponse montrée, à 1,5 px près ; sa pointe sous le rond, sa base sur le filet de la carte ; aucun halo sur le rond. */
   const languette = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
@@ -410,6 +417,7 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
             assert.deepEqual((await lireRangee(o.page)).positions, ['Très défavorable', 'Très favorable', 'Très défavorable']);
             const l = await languette(o.page);
             assert.ok(l.languette && (l.ecart ?? 9) <= 1.5 && l.sousLeRond && l.surLeFilet && l.halo === 'none', `réponse ${n} : ${JSON.stringify(l)}`);
+            assert.deepEqual(await boutonEnBas(o.page), { dernier: true, ecart: 8 }, `réponse ${n}`);
             assert.deepEqual(await verifierEcran(o.page), [], `réponse ${n}`);
           }
           assert.deepEqual(o.erreurs, []);

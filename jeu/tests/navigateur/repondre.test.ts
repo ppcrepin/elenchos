@@ -164,13 +164,14 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
             assert.ok(dedans(t24, mot), `${mot} dans « ${t24} »`);
           }
           assert.ok(!t24.includes('Résumé et raisons'), 'pas de mention IA sur l’écran de la raison');
-          // Un écran de passage (D-114, point 1) : ni frise ni titre ; l'avis et « Changer » sur une rangée ; « Ta réponse
-          // sera définitive. » sous « Valider », en bas.
+          // Un écran de passage (D-114, point 1) : ni frise ni titre ; l'avis et « Changer » sur une rangée ; en bas, « Ta
+          // réponse sera définitive. », la ligne d'avis (vide, à sa place), puis « Valider », le dernier
+          // (repondre-deviner-construits-ux-da.md, point 2).
           assert.equal(await o.page.locator('section.ecran .frise').count(), 0, 'pas de frise sur la raison');
           assert.ok(!dedans(t24, TEXTE.titre), 'pas de titre sur la raison');
           assert.deepEqual((await o.page.locator('.corps > .rappel > *').allInnerTexts()).map(un), ['Ton avis : Favorable', 'Changer']);
-          assert.deepEqual(await o.page.locator('section.ecran .bas > *').evaluateAll((l) => l.map((e) => e.textContent)).then((x) => x.slice(0, 2)),
-            ['Valider', 'Ta réponse sera définitive.']);
+          assert.deepEqual(await o.page.locator('section.ecran .bas > *').evaluateAll((l) => l.map((e) => e.textContent)),
+            ['Ta réponse sera définitive.', '', 'Valider']);
           assert.equal(await o.page.getByRole('button', { name: 'Valider' }).getAttribute('aria-disabled'), 'true');
           await o.page.getByRole('button', { name: '« Les agents ne peuvent pas tout voir. »' }).click();
           await o.page.getByRole('button', { name: 'Valider' }).click();
@@ -572,6 +573,13 @@ describe('Répondre se voit d’un bloc, sur chacun de ses trois écrans (D-112 
     }).map((b) => (b.getAttribute('aria-label') || b.innerText).trim());
     return { deborde: c.scrollHeight - c.clientHeight, caches };
   })()`) as Promise<{ deborde: number; caches: string[] }>;
+  /** Le bouton principal au même endroit (repondre-deviner-construits-ux-da.md, point 2) : le dernier du bas, à 8 px
+   *  des onglets, ou, sans onglets, de la zone sûre du bas. */
+  const boutonEnBas = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const bas = document.querySelector('section.ecran > .bas'); const b = bas.lastElementChild; const t = document.querySelector('.tabbar');
+    const fin = t ? t.getBoundingClientRect().top : innerHeight - parseFloat(getComputedStyle(bas).paddingBottom) + 8;
+    return { dernier: b.matches('.btn1[data-geste-principal]'), ecart: Math.round(fin - b.getBoundingClientRect().bottom) };
+  })()`) as Promise<{ dernier: boolean; ecart: number }>;
   // Le texte le plus long que le format permet : un titre de 60 signes, trois lignes de 90, quatre raisons de 110.
   const R110 = (n: number) => `Raison numéro ${n} : une phrase longue qui remplit tout le format permis, cent dix signes au plus, pas un de plus.`.slice(0, 110);
   const L90 = (n: number) => `Ligne ${n} du résumé, aussi longue que le format le permet : quatre-vingt-dix signes au plus.`.slice(0, 90);
@@ -607,6 +615,7 @@ describe('Répondre se voit d’un bloc, sur chacun de ses trois écrans (D-112 
               await o.page.evaluate('document.fonts.ready.then(() => undefined)');
               await o.page.waitForTimeout(100);
               assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${x.cas}, ${nom}`);
+              assert.deepEqual(await boutonEnBas(o.page), { dernier: true, ecart: 8 }, `${x.cas}, ${nom}`);
               assert.deepEqual(await verifierEcran(o.page), [], `${x.cas}, ${nom}`);
             }
             assert.deepEqual(o.erreurs, [], x.cas);

@@ -716,6 +716,13 @@ describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur u
     }).map((b) => (b.getAttribute('aria-label') || b.innerText).trim());
     return { deborde: c.scrollHeight - c.clientHeight, caches };
   })()`) as Promise<{ deborde: number; caches: string[] }>;
+  /** Le bouton principal au même endroit (repondre-deviner-construits-ux-da.md, point 2) : le dernier du bas, à 8 px
+   *  des onglets, ou, sans onglets, de la zone sûre du bas. */
+  const boutonEnBas = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const bas = document.querySelector('section.ecran > .bas'); const b = bas.lastElementChild; const t = document.querySelector('.tabbar');
+    const fin = t ? t.getBoundingClientRect().top : innerHeight - parseFloat(getComputedStyle(bas).paddingBottom) + 8;
+    return { dernier: b.matches('.btn1[data-geste-principal]'), ecart: Math.round(fin - b.getBoundingClientRect().bottom) };
+  })()`) as Promise<{ dernier: boolean; ecart: number }>;
   const ouvrirSE = async (srv: ReturnType<typeof serveur>, pont: Parameters<typeof ouvrirPage>[0]['pont'], theme: Theme) => {
     const o = await ouvrirPage({ taille: 'iphoneSE', theme, ecran: { width: 375, height: 667 }, pont, api: srv.repondre });
     const cdp = await o.contexte.newCDPSession(o.page);
@@ -730,8 +737,10 @@ describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur u
         try {
           await verifie(o.page, 'entree_texte');
           assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${lien.mode}, texte`);
+          assert.deepEqual(await boutonEnBas(o.page), { dernier: true, ecart: 8 }, `${lien.mode}, texte`);
           await versLAvis(o.page);
           assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${lien.mode}, avis`);
+          assert.deepEqual(await boutonEnBas(o.page), { dernier: true, ecart: 8 }, `${lien.mode}, avis`);
           await o.page.getByRole('button', { name: 'Très favorable' }).click();
           await verifie(o.page, 'entree_carte');
           assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${lien.mode}, carte`);
@@ -741,6 +750,14 @@ describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur u
           await o.page.getByRole('button', { name: 'Suivant' }).click();
           await verifie(o.page, 'entree_raison');
           assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${lien.mode}, raison`);
+          assert.deepEqual(await boutonEnBas(o.page), { dernier: true, ecart: 8 }, `${lien.mode}, raison`);
+          if (lien.mode === 'invite') {
+            await o.page.locator('section.ecran .opt').nth(1).click();
+            await o.page.getByRole('button', { name: 'Valider' }).click();
+            await verifie(o.page, 'entree_pari');
+            assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, 'pari');
+            assert.deepEqual(await boutonEnBas(o.page), { dernier: true, ecart: 8 }, 'pari');
+          }
         } finally {
           await o.fermer();
         }
@@ -754,6 +771,7 @@ describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur u
       try {
         await verifie(o.page, 'entree_reprise');
         assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] });
+        assert.deepEqual(await boutonEnBas(o.page), { dernier: true, ecart: 8 });
         const tout = await texte(o.page);
         for (const mot of [LONG.titre, 'Ta réponse, déjà donnée', 'Elle vaut aussi pour ce défi.', `Très défavorable · « ${R110(3)} »`]) {
           assert.ok(tout.includes(m(mot).replace(/\s+/g, ' ')), `${mot} dans « ${tout} »`);
