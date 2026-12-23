@@ -17,7 +17,7 @@
 
 import * as client from './client.js';
 import { butConnexion, choisirEcran, jetonDuLien } from './ecran.js';
-import { charger, dessiner } from './ecrans.js';
+import { charger, dessiner, oublierLaSession } from './ecrans.js';
 import * as natif from './natif.js';
 import { TEXTES } from './textes.js';
 
@@ -168,7 +168,7 @@ async function connecter() {
   const resultat = fin.reponse.donnees;
   switch (resultat.etat) {
     case 'connecte':
-      await client.changerJeton(resultat.jeton);
+      await changerJeton(resultat.jeton);
       await actualiser();
       return null;
     case 'compte_inconnu':
@@ -248,12 +248,18 @@ function oublierLien() {
   memoire.lien = null;
 }
 
-/** Ranger le jeton d'une session neuve (la session provisoire du défi, travail 2-2 ; ou un compte) dans le trousseau. */
-const rangerJeton = (/** @type {string} */ jeton) => client.changerJeton(jeton);
+/** Ranger le jeton d'une session neuve (la session provisoire du défi, travail 2-2 ; ou un compte) dans le trousseau. Ce
+ *  que les écrans gardaient de l'ancienne session s'efface (`oublierLaSession`, ecrans.js). @param {string} jeton */
+async function changerJeton(jeton) {
+  oublierLaSession();
+  await client.changerJeton(jeton);
+}
+const rangerJeton = changerJeton;
 
 /** Oublier la session (après « Tout effacer » ou la déconnexion, travail 2-9) : le jeton part de la mémoire et du
  *  trousseau, et l'abonnement de cet appareil sera renvoyé à la prochaine connexion. */
 async function oublierJeton() {
+  oublierLaSession();
   await client.oublierJeton();
   memoire.abonnementEnvoye = false;
   vue.message.abonne = false;

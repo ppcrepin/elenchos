@@ -18,8 +18,8 @@
 // créer par 2-3.
 
 import { bandeauReseau } from './composants.js';
-import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui } from './ecrans/aujourdhui.js';
-import { annonce, chargerCercle, nommerCercle, ongletCercle } from './ecrans/cercles.js';
+import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui, oublierAujourdhui } from './ecrans/aujourdhui.js';
+import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierBandeauCree } from './ecrans/cercles.js';
 import { carte, entree, finEntree, lien } from './ecrans/entree.js';
 import { chargerMoi, ongletMoi } from './ecrans/moi.js';
 import { finDuTest } from './ecrans/reglages.js';
@@ -49,12 +49,27 @@ const jeu = {
     if (revelationPrendLaMain()) { await revelation.charger?.(vue, g); return; }
     const c = vue.affichage.choix;
     if (c.ecran === 'jeu' && c.onglet === 'aujourdhui') await chargerAujourdhui(vue, g);
-    // Depuis Le Cercle et Moi, Aujourd'hui aussi, en même temps, pour le point de l'onglet : une demande légère, une fois
-    // par état relu (ecrans/aujourdhui.js, `chargerPourLePoint`).
-    if (c.ecran === 'jeu' && c.onglet === 'cercle') await Promise.all([chargerCercle(vue, g), chargerPourLePoint(vue, g)]);
-    if (c.ecran === 'jeu' && c.onglet === 'moi') await Promise.all([chargerMoi(vue, g), chargerPourLePoint(vue, g)]);
+    // Depuis Le Cercle et Moi, Aujourd'hui aussi, pour le point de l'onglet, une fois par état relu
+    // (ecrans/aujourdhui.js, `chargerPourLePoint`). L'onglet ouvert ne l'attend pas : Aujourd'hui est la route la plus
+    // lourde (revue de code du 23 décembre 2026, constat 1).
+    if (c.ecran === 'jeu' && c.onglet === 'cercle') { point(vue, g); await chargerCercle(vue, g); }
+    if (c.ecran === 'jeu' && c.onglet === 'moi') { point(vue, g); await chargerMoi(vue, g); }
   },
 };
+
+/** Le point de l'onglet Aujourd'hui, chargé à part : l'écran se redessine à son retour seulement si le point change (un
+ *  dessin de plus ferait perdre sa place à un champ en cours de frappe). @param {Vue} vue @param {Gestes} g */
+function point(vue, g) {
+  const avant = journeeAFaire();
+  void chargerPourLePoint(vue, g).then(() => { if (journeeAFaire() !== avant) g.rendre(); });
+}
+
+/** La session change (un jeton rangé, ou oublié : app.js) : ce que les écrans gardent d'Aujourd'hui pour l'ancienne
+ *  s'efface (P-11 ; revue de code du 23 décembre 2026, constat 5). */
+export function oublierLaSession() {
+  oublierAujourdhui();
+  oublierBandeauCree();
+}
 
 /** Chaque écran du choix (ecran.js). Le type exige un écran pour chaque `Choix`. @type {Readonly<Record<NomEcran, Ecran>>} */
 export const ECRANS = Object.freeze({

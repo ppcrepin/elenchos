@@ -294,9 +294,12 @@ export const FRISE_LIGNE_OBJET = false;
 /**
  * La frise du jour, puis, avec plusieurs cercles, la ligne « Famille ✓ · Amis » (classe `.steps`, d'avant). Chaque
  * station porte l'état du contrat (`Repere.deviner`, `Repere.repondre`) ; la troisième, `soir`, plus `prochaine` une fois
- * Répondre fait : c'est 18h qui s'allume. Dans le rond : « 1 », « 2 », la coche une fois fait (dessinée par le style),
- * « – » sans rien à deviner (jamais barré). VoiceOver lit une phrase à la place des stations : « Ta journée. Deviner : fait. Répondre :
- * en cours. 18h : à venir. »
+ * Répondre fait et Deviner hors cours : c'est 18h qui s'allume, jamais en même temps que Deviner (le lendemain du dernier
+ * jour, sans texte, Répondre vaut « fait » quand il reste à deviner : revue de code du 23 décembre 2026, constat 4).
+ * Dans le rond : « 1 », « 2 », la coche une fois fait (dessinée par le style), « – » sans rien à deviner (jamais barré).
+ * VoiceOver lit une phrase à la place des stations, comme une image (`role="img"`, que VoiceOver ne saute pas, à la
+ * différence d'un groupe sans rien de lisible dedans : constat 7) : « Ta journée. Deviner : fait. Répondre : en cours.
+ * 18h : à venir. » La ligne des cercles reste hors de l'image, lue comme du texte.
  * @param {Repere} r
  * @param {MotsFrise} mots
  * @param {{ objetRien: string, objetSoir: string }} objets
@@ -322,11 +325,12 @@ export function repere(r, mots, objets) {
     h('span', { classe: 'rond-etape' }, dans),
     h('span', { classe: 'verbe' }, t(verbe)),
     FRISE_LIGNE_OBJET ? h('span', { classe: 'objet' }, t(ligne)) : null);
-  return h('div', { classe: 'frise', role: 'group', 'aria-label': lu },
-    h('ol', { classe: 'frise-etapes', 'aria-hidden': 'true' },
+  const soirAllume = r.repondre === 'fait' && r.deviner !== 'en_cours';
+  return h('div', { classe: 'frise' },
+    h('div', { classe: 'frise-dessin', role: 'img', 'aria-label': lu }, h('ol', { classe: 'frise-etapes', 'aria-hidden': 'true' },
       station(r.deviner, rond(r.deviner, '1'), mots.deviner, objet(r.deviner, mots.objet.deviner)),
       station(r.repondre, rond(r.repondre, '2'), mots.repondre, objet(r.repondre, mots.objet.repondre)),
-      station(r.repondre === 'fait' ? 'soir prochaine' : 'soir', null, mots.soir, objets.objetSoir)),
+      station(soirAllume ? 'soir prochaine' : 'soir', null, mots.soir, objets.objetSoir))),
     r.cercles.length > 0 ? h('div', { classe: 'steps' }, r.cercles.map((c, i) => h('span', { classe: c.etat },
       t(`${i > 0 ? '· ' : ''}${c.nom}${c.etat === 'fait' ? ' ✓' : ''}`)))) : null);
 }

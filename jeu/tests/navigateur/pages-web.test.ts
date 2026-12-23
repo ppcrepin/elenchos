@@ -7,7 +7,8 @@
 //   « Macintosh », les trois gestes ; sur un Android ou un ordinateur, Mac compris, N2 ; et la seule demande qu'elle fait,
 //   `POST /api/compteur { sorte }`, sans le jeton du lien, qui n'est envoyé nulle part ;
 // - sans le réglage LIEN_APP_STORE (avant la sortie sur l'App Store), le geste 1 dit TestFlight, sans bouton (D-083,
-//   point 2 ; 23 décembre 2026, docs/etape-6/rapports/premier-jour-ux.md, partie 1).
+//   point 2 ; 23 décembre 2026, docs/etape-6/rapports/premier-jour-ux.md, partie 1), et la page publique aussi (revue
+//   de code du 23 décembre 2026, constat 9a).
 // Exige Chromium (PLAYWRIGHT_BROWSERS_PATH) ; ces tests ne sont jamais sautés.
 
 import assert from 'node:assert/strict';
@@ -174,7 +175,7 @@ describe('les pages web dans Chromium (2-10)', () => {
           const gestes = (await o.page.locator('#sur-iphone ol > li').allInnerTexts()).map((x) => x.replace(/\s+/g, ' '));
           assert.equal(gestes.length, 3);
           assert.ok(gestes[0]?.startsWith('Elenchos n’est pas encore sur l’App Store.') && gestes[0].includes('TestFlight'), gestes[0]);
-          assert.ok(gestes[0]?.includes('Demande-le à qui t’a envoyé cette invitation.'), gestes[0]);
+          assert.ok(gestes[0]?.endsWith('Pas de lien TestFlight ? Demande à qui t’a envoyé cette invitation comment l’avoir.'), gestes[0]);
           assert.equal(await o.page.locator('#sur-iphone a').count(), 0, 'aucun lien : celui de TestFlight vient de qui invite');
           assert.equal(await o.page.locator('meta[name="apple-itunes-app"]').count(), 0);
           assert.deepEqual(o.refusees, []);
@@ -185,6 +186,20 @@ describe('les pages web dans Chromium (2-10)', () => {
       });
     }
   }
+
+  test('sans LIEN_APP_STORE, la page publique dit TestFlight, comme la page d’invitation ; rien ne déborde sur iPhone SE', async () => {
+    const o = await ouvrir('/', 'iPhone SE', false, undefined, adresseSansLien);
+    try {
+      assert.deepEqual(await verifierEcran(o.page), []);
+      const tout = (await o.page.locator('body').innerText()).replace(/\s+/g, ' ');
+      assert.ok(tout.includes('Elenchos n’est pas encore sur l’App Store.') && tout.includes('Demande à qui t’a envoyé cette invitation comment l’avoir.'), tout);
+      assert.ok(!tout.includes('s’installe depuis l’App Store'), tout);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fin();
+    }
+  });
 
   test('les pages sans script ne demandent rien au serveur que leurs fichiers', async () => {
     for (const chemin of ['/', '/confidentialite']) {

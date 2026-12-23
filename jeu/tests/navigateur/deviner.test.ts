@@ -211,8 +211,10 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       const tout = await texte(o.page);
       assert.equal((await o.page.locator('section.ecran .corps .label').textContent())?.replace(/\s+/g, ' '), 'Amis · 2 sur 2');
       for (const mot of ['Famille ✓', 'Rien à deviner dans Club aujourd’hui.', 'Léa', 'Sam']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
-      // La ligne des cercles reste sous la frise, dans son groupe (23 décembre 2026).
+      // La ligne des cercles reste sous la frise, hors de son image : VoiceOver la lit comme du texte (revue de code du
+      // 23 décembre 2026, constat 7).
       assert.equal(await o.page.locator('.frise > .steps').count(), 1);
+      assert.equal(await o.page.locator('.frise [role="img"] .steps').count(), 0);
       assert.deepEqual(await verifierEcran(o.page), []);
     } finally {
       await o.fermer();

@@ -24,7 +24,6 @@ import {
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
-import { derniereReponse } from './aujourdhui.js';
 import { provisoire } from './socle.js';
 
 /** @typedef {import('./type.js').Ecran} Ecran */
@@ -75,11 +74,10 @@ const memoire = {
   /** Les bandeaux déjà notés comme vus pendant cette ouverture de l'application (un seul envoi chacun). */
   vus: new Set(/** @type {string[]} */ ([])),
   /** Le cercle que le joueur vient de créer depuis 5.1 (`nommer_cercle`), pour « Ton cercle {nom} est créé. » en haut
-   *  d'Aujourd'hui, une fois (23 décembre 2026). `apres` : l'heure (monotone) de la création ; `montre` : la réception
-   *  de l'Aujourd'hui (demandé par l'onglet lui-même) avec lequel le bandeau s'est montré la première fois. Un
-   *  Aujourd'hui relu plus tard l'efface, comme le serveur efface « Tu as rejoint {nom}. » une fois vu. Gardé dans la
+   *  d'Aujourd'hui, une fois (23 décembre 2026). `charge` : Aujourd'hui a déjà été chargé avec lui ; le chargement
+   *  suivant l'efface (`avancerBandeauCree`), comme le serveur efface « Tu as rejoint {nom}. » une fois vu. Gardé dans la
    *  mémoire du script seulement (P-11).
-   *  @type {null | { nom: string, apres: number, montre: number | null }} */
+   *  @type {null | { nom: string, charge: boolean }} */
   cree: null,
   /** Un geste de ce module est en cours : ses boutons attendent. */
   occupe: false,
@@ -176,7 +174,7 @@ async function creerCercle(g, versAujourdhui) {
     memoire.choisi = cercle.id;
     memoire.feuille = false;
     memoire.sous = { sorte: 'inviter', cercle: cercle.id, depuis: versAujourdhui ? 'aujourdhui' : 'cercle', ecran: null, lien: null, envoye: false, avis: null };
-    memoire.cree = versAujourdhui ? { nom: cercle.nom, apres: performance.now(), montre: null } : null;
+    memoire.cree = versAujourdhui ? { nom: cercle.nom, charge: false } : null;
     g.choisirOnglet('cercle');
     await g.actualiser();
   });
@@ -471,18 +469,27 @@ export function bandeauArrivee(a, g) {
   return band(remplir(M.cercle.arrivee, { nom: a.arrivee.cercle.nom }));
 }
 
-/** « Ton cercle {nom} est créé. », une fois : avec le premier Aujourd'hui que l'onglet demande après la création, tant
- *  que l'écran le redessine (un choix de position, la raison puis « Changer ma position ») ; un Aujourd'hui relu ensuite
- *  (« Valider », un autre onglet puis le retour) l'efface. Celui qu'a demandé le point de l'onglet, depuis Inviter, ne
- *  compte pas : l'onglet le redemande aussitôt. Rien n'est envoyé au serveur. @returns {HTMLElement | null} */
+/** « Ton cercle {nom} est créé. », une fois : sur Aujourd'hui, dès son premier dessin après la création, et tant que
+ *  l'écran se redessine sans recharger (un choix de position, la raison puis « Changer ma position »). Le dessin ne
+ *  change rien : c'est le chargement qui l'efface (`avancerBandeauCree`). Rien n'est envoyé au serveur.
+ *  @returns {HTMLElement | null} */
 function bandeauCree() {
+  return memoire.cree === null ? null : band(remplir(M.cercle.cree, { nom: memoire.cree.nom }));
+}
+
+/** À chaque chargement d'un onglet du jeu (ecrans/aujourdhui.js) : le bandeau « créé » vit le temps d'un Aujourd'hui.
+ *  Le premier chargement d'Aujourd'hui le garde ; le suivant (« Valider », le retour au premier plan), ou celui d'un
+ *  autre onglet après lui, l'efface. Avant Aujourd'hui (Inviter, sur Le Cercle), il attend. @param {boolean} surAujourdhui */
+export function avancerBandeauCree(surAujourdhui) {
   const c = memoire.cree;
-  const r = derniereReponse();
-  if (c === null || r === null || !r.parLOnglet || r.recuA < c.apres) return null;
-  const recu = r.recuA;
-  if (c.montre === null) c.montre = recu;
-  if (recu > c.montre) { memoire.cree = null; return null; }
-  return band(remplir(M.cercle.cree, { nom: c.nom }));
+  if (c === null) return;
+  if (c.charge) memoire.cree = null;
+  else if (surAujourdhui) c.charge = true;
+}
+
+/** La session change (ecrans.js, `oublierLaSession`) : le bandeau d'un cercle créé par l'ancienne ne se montre pas (P-11). */
+export function oublierBandeauCree() {
+  memoire.cree = null;
 }
 
 /** « Il faut trois joueurs pour deviner. » (Deviner, 5.10), quand aucun de ses cercles n'a trois membres actifs. Sur

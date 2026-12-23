@@ -176,7 +176,7 @@
   const css = el(document.head, 'style');
   css.textContent = `
     @font-face { font-family: "Alegreya Grec"; src: url("polices/alegreya-700-grec.ttf"); font-weight: 700; font-style: normal; }
-    .hote .hd, .hote div[role="group"]:has(.steps), .hote .tabbar { display: none !important; }
+    .hote .hd, .hote .frise, .hote .tabbar { display: none !important; } /* .frise : le repère du jour, devenu frise le 23 décembre 2026 */
     .hote [data-ecran="repondre"] .ttl { font-size: 22px; }
     .hote [data-ecran="raison"] .opts .opt { font-size: 21px; } /* les raisons à 42 px : le repli d'UX (version 2, partie 4), 44 px faisant passer la dernière sous la barre du bas */
     .hote [data-ecran="en_attendant"] .box .p { font-size: 26px; text-wrap: balance; } /* 52 px (découpage d'UX, partie 4) */

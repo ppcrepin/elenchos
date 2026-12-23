@@ -220,14 +220,16 @@ export async function verifierEcran(page: Page): Promise<string[]> {
 
 /** La frise du jour d'Aujourd'hui (23 décembre 2026 ; public/composants.js, `repere`) : la classe de chaque station, ce
  *  qui est écrit dans chaque rond (« 1 », « 2 », « – », vide pour la coche et pour 18h), et la phrase que lit
- *  VoiceOver, ses espaces ramenées à de simples espaces. null s'il n'y a pas de frise à l'écran. */
+ *  VoiceOver, ses espaces ramenées à de simples espaces : celle de l'image (`role="img"`), qui ne contient que les
+ *  stations. null s'il n'y a pas de frise à l'écran. */
 export async function lireFrise(page: Page): Promise<{ stations: string[]; ronds: string[]; lu: string } | null> {
   const frise = page.locator('section.ecran .frise');
   if ((await frise.count()) === 0) return null;
+  const image = frise.locator(':scope > [role="img"]');
   return {
-    stations: await frise.locator('.station').evaluateAll((l) => l.map((e) => e.className)),
-    ronds: await frise.locator('.rond-etape').evaluateAll((l) => l.map((e) => e.textContent ?? '')),
-    lu: ((await frise.getAttribute('aria-label')) ?? '').replace(/\s+/g, ' '),
+    stations: await image.locator('.station').evaluateAll((l) => l.map((e) => e.className)),
+    ronds: await image.locator('.rond-etape').evaluateAll((l) => l.map((e) => e.textContent ?? '')),
+    lu: ((await image.getAttribute('aria-label')) ?? '').replace(/\s+/g, ' '),
   };
 }
 

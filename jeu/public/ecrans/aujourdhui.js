@@ -16,6 +16,7 @@
 import { repere } from '../composants.js';
 import { POINT_ONGLET } from '../onglets.js';
 import { TEXTES } from '../textes.js';
+import { avancerBandeauCree } from './cercles.js';
 import { avecLaLigneDuDefi, ecranDuDefiOuvert } from './compte.js';
 import { dessinerDeviner } from './deviner.js';
 import { dessinerEnAttendant, dessinerRepondre } from './repondre.js';
@@ -29,32 +30,71 @@ import { provisoire } from './socle.js';
 
 const { deviner: D } = TEXTES;
 
-/** La dernière réponse d'Aujourd'hui, et le moment de sa réception (pour le compte à rebours, CONTRAT.md, partie 3).
- *  `parLOnglet` : demandée par l'onglet Aujourd'hui lui-même (`chargerAujourdhui`), et non pour le point de l'onglet
- *  depuis Le Cercle ou Moi (`chargerPourLePoint`). */
+/** La dernière réponse d'Aujourd'hui, et le moment de sa réception (pour le compte à rebours, CONTRAT.md, partie 3). */
 const memoire = {
-  /** @type {{ aujourdhui: Aujourdhui, horloge: Horloge, recuA: number, parLOnglet: boolean } | null} */
+  /** @type {{ aujourdhui: Aujourdhui, horloge: Horloge, recuA: number } | null} */
   reponse: null,
   pasEncoreServi: false,
+  /** Le serveur a refusé Aujourd'hui (`etape_incorrecte`, `non_connecte`) : la réponse gardée n'est plus sûre, le point
+   *  de l'onglet s'éteint jusqu'à la prochaine réponse. Sans réseau, rien ne change : le dernier état connu reste. */
+  refuse: false,
   /** Le moment (horloge monotone) de la dernière demande d'Aujourd'hui revenue, quelle qu'en soit l'issue : le point de
    *  l'onglet ne redemande rien tant que l'état n'a pas été relu depuis. @type {number | null} */
   demandeA: null,
+  /** Le numéro de la dernière demande partie : une réponse arrivée après une demande plus récente est ignorée (les
+   *  réponses se rangent dans l'ordre des demandes, pas dans celui de leur arrivée). */
+  numero: 0,
+  /** Les demandes encore en route. */
+  enRoute: 0,
 };
 
-/** Va chercher Aujourd'hui, à chaque nouvel état. @param {Vue} _vue @param {Gestes} g */
-export async function chargerAujourdhui(_vue, g) {
-  const r = await g.appeler('GET /api/aujourdhui', null);
-  memoire.demandeA = performance.now();
-  if (!r.joint) return;
+/** Une demande d'Aujourd'hui, numérotée. `derniere` : aucune autre n'est partie depuis (la seule à ranger).
+ *  @param {Gestes} g */
+async function demander(g) {
+  const n = ++memoire.numero;
+  memoire.enRoute++;
+  try {
+    const r = await g.appeler('GET /api/aujourdhui', null);
+    memoire.demandeA = performance.now();
+    return { r, derniere: n === memoire.numero };
+  } finally {
+    memoire.enRoute--;
+  }
+}
+
+/** Range une réponse d'Aujourd'hui, qu'elle vienne de l'onglet ou du point. Rend vrai si l'état est à relire (un refus).
+ *  @param {Awaited<ReturnType<typeof demander>>['r']} r */
+function ranger(r) {
+  if (!r.joint) return false;
   if (r.reponse.ok) {
-    memoire.reponse = { aujourdhui: r.reponse.donnees, horloge: r.reponse.horloge, recuA: performance.now(), parLOnglet: true };
+    memoire.reponse = { aujourdhui: r.reponse.donnees, horloge: r.reponse.horloge, recuA: performance.now() };
     memoire.pasEncoreServi = false;
+    memoire.refuse = false;
   } else if (r.reponse.erreur === 'introuvable') {
     memoire.reponse = null;
     memoire.pasEncoreServi = true;
   } else if (r.reponse.erreur === 'etape_incorrecte' || r.reponse.erreur === 'non_connecte') {
-    await g.actualiser();
+    memoire.refuse = true;
+    return true;
   }
+  return false;
+}
+
+/** Va chercher Aujourd'hui, à chaque nouvel état. @param {Vue} _vue @param {Gestes} g */
+export async function chargerAujourdhui(_vue, g) {
+  avancerBandeauCree(true);
+  const { r, derniere } = await demander(g);
+  if (derniere && ranger(r)) await g.actualiser();
+}
+
+/** La session change (un jeton rangé, ou oublié) : rien de l'ancienne ne reste, et une réponse encore en route pour
+ *  elle sera ignorée (P-11). */
+export function oublierAujourdhui() {
+  memoire.reponse = null;
+  memoire.pasEncoreServi = false;
+  memoire.refuse = false;
+  memoire.demandeA = null;
+  memoire.numero++;
 }
 
 /** La dernière réponse reçue (pour les modules des étapes : le compte à rebours, la ligne de la révélation). */
@@ -93,25 +133,25 @@ export function friseDuJour(a) {
 /** Deviner ou Répondre attend : le point de l'onglet s'allume. Rien de su, rien d'allumé ; une fois Répondre fait
  *  (En attendant), il s'éteint. Il ne dit jamais rien d'un jour passé sans jouer (D-010 point 3, D-029). */
 export function journeeAFaire() {
+  if (memoire.refuse) return false;
   const type = memoire.reponse?.aujourdhui.etape.type;
   return type === 'deviner' || type === 'repondre';
 }
 
 /**
  * Depuis Le Cercle et Moi : Aujourd'hui, pour le point de l'onglet, une fois par état relu (à l'ouverture, au retour au
- * premier plan, après un geste), jamais à chaque dessin ; si une demande est revenue depuis le dernier état, rien.
- * Une demande de lecture seule (`GET /api/aujourdhui` ne marque rien comme vu). Un refus ou un silence ne relit pas
- * l'état : ce n'est pas l'onglet ouvert (relire l'état depuis ici relancerait la demande, en boucle).
+ * premier plan, après un geste), jamais à chaque dessin ; si une demande est revenue depuis le dernier état, ou si une
+ * autre est encore en route, rien. Une demande de lecture seule (`GET /api/aujourdhui` ne marque rien comme vu). Le
+ * dessin de l'onglet ouvert ne l'attend pas (ecrans.js). Un refus éteint le point, sans relire l'état : ce n'est pas
+ * l'onglet ouvert (relire l'état depuis ici relancerait la demande, en boucle) ; un silence laisse le dernier état connu.
  * @param {Vue} vue @param {Gestes} g
  */
 export async function chargerPourLePoint(vue, g) {
-  if (!POINT_ONGLET) return;
+  avancerBandeauCree(false);
+  if (!POINT_ONGLET || memoire.enRoute > 0) return;
   if (memoire.demandeA !== null && vue.horloge !== null && memoire.demandeA >= vue.horloge.recuA) return;
-  const r = await g.appeler('GET /api/aujourdhui', null);
-  memoire.demandeA = performance.now();
-  if (!r.joint || !r.reponse.ok) return;
-  memoire.reponse = { aujourdhui: r.reponse.donnees, horloge: r.reponse.horloge, recuA: performance.now(), parLOnglet: false };
-  memoire.pasEncoreServi = false;
+  const { r, derniere } = await demander(g);
+  if (derniere) ranger(r);
 }
 
 /** @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets */

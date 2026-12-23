@@ -23,7 +23,8 @@
 // l'installent avec TestFlight (D-083, point 2), et un invité qui la cherchait dans l'App Store ne la trouvait pas
 // (docs/etape-6/rapports/premier-jour-ux.md, partie 1). Le choix du 21 décembre de n'y nommer jamais TestFlight (au
 // titre de D-075) est donc défait tant que LIEN_APP_STORE manque ; avec lui, la page ne dit toujours que l'App Store.
-// Seuls les mots changent (public/textes/pages.js) : rien ici ne dépend de ce qu'ils disent. Avec lui, la balise `apple-itunes-app` (le bandeau de Safari) sur `/` et `/invitation`. Sur `/`, une ligne
+// Seuls les mots changent (public/textes/pages.js) : rien ici ne dépend de ce qu'ils disent. La page publique suit la même
+// règle : sans LIEN_APP_STORE, `publique.invitationTestflight` si les mots l'ont, à la place de `publique.invitation`. Avec lui, la balise `apple-itunes-app` (le bandeau de Safari) sur `/` et `/invitation`. Sur `/`, une ligne
 // de contact, `publique.contact` avec `{contact}` (RESPONSABLE_CONTACT), si les mots l'ont.
 
 import { readFileSync } from 'node:fs';
@@ -77,7 +78,11 @@ export function lireReglagesPages(env: NodeJS.ProcessEnv): ReglagesPages {
 type Section = { readonly titre: string; readonly lignes: readonly string[] };
 export type MotsDesPages = {
   /** `contact` : facultatif, avec `{contact}` (RESPONSABLE_CONTACT). */
-  readonly publique: { readonly titre: string; readonly texte: string; readonly invitation: string; readonly droits: string; readonly contact?: string };
+  readonly publique: {
+    readonly titre: string; readonly texte: string; readonly invitation: string; readonly droits: string; readonly contact?: string;
+    /** Facultatif : `invitation` sans LIEN_APP_STORE (TestFlight, comme le geste 1 de la page d'invitation). */
+    readonly invitationTestflight?: string;
+  };
   readonly horsIphone: { readonly titre: string; readonly ouvrir: string; readonly sinon: string };
   readonly sansApplication: {
     readonly titre: string; readonly testflight: string; readonly boutonTestflight: string; readonly elenchos: string;
@@ -103,7 +108,7 @@ export async function lireLesMots(): Promise<MotsDesPages> {
   const liste = (l: unknown): boolean => Array.isArray(l) && l.length > 0 && l.every((x) => typeof x === 'string');
   const facultatifs = (o: unknown, cles: readonly string[]): boolean =>
     typeof o === 'object' && o !== null && cles.every((k) => (o as Record<string, unknown>)[k] === undefined || typeof (o as Record<string, unknown>)[k] === 'string');
-  if (!p || !textes(p.publique, ['titre', 'texte', 'invitation', 'droits']) || !facultatifs(p.publique, ['contact'])
+  if (!p || !textes(p.publique, ['titre', 'texte', 'invitation', 'droits']) || !facultatifs(p.publique, ['contact', 'invitationTestflight'])
     || !facultatifs(p.sansApplication, ['chercher']) || !textes(p.horsIphone, ['titre', 'ouvrir', 'sinon'])
     || !textes(p.sansApplication, ['titre', 'testflight', 'boutonTestflight', 'elenchos', 'boutonElenchos', 'revenir'])
     || !textes(p.apercu, ['titre', 'description']) || !n6 || !textes(n6, ['titre', 'miseEnFormeUX']) || !liste(n6.enBref)
@@ -158,15 +163,18 @@ ${o.corps}
 `, 'utf8');
 }
 
-/** La page publique (N1). `contact` : RESPONSABLE_CONTACT, pour la ligne `publique.contact` si les mots l'ont. */
+/** La page publique (N1). `contact` : RESPONSABLE_CONTACT, pour la ligne `publique.contact` si les mots l'ont. Sans
+ *  LIEN_APP_STORE, la ligne d'installation dit TestFlight (`invitationTestflight`, si les mots l'ont), comme la page
+ *  d'invitation (revue de code du 23 décembre 2026, constat 9a). */
 export function pagePublique(m: MotsDesPages, o: { contact?: string | null; appStore?: LienAppStore | null } = {}): Buffer {
   const n1 = m.publique;
+  const invitation = o.appStore ? n1.invitation : n1.invitationTestflight ?? n1.invitation;
   const contact = n1.contact !== undefined && o.contact ? `\n<p>${remplir(n1.contact, { contact: o.contact })}</p>` : '';
   return document({
     titre: n1.titre, apercu: m.apercu, appStore: o.appStore ?? null,
     corps: `<h1>${mot(n1.titre)}</h1>
 <p class="chapeau">${mot(n1.texte)}</p>
-<p>${mot(n1.invitation)}</p>
+<p>${mot(invitation)}</p>
 <p><a class="lien" href="/confidentialite">${mot(n1.droits)}</a></p>${contact}`,
   });
 }
