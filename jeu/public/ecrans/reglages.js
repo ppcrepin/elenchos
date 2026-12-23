@@ -349,10 +349,12 @@ export function ongletMoiEtape2(vue, g, onglets) {
 function dessinerReglages(vue, g, r, onglets) {
   const inactif = vue.occupe || memoire.occupe;
   const m = vue.message;
+  // La porte web : le garde-fou de natif-web.js ; la phrase à la place de l'interrupteur (UX, porte-web-garde-fou-ux.md).
   const blocMessage = !m.disponible ? null : [
     label(t(R.messageDe18h)),
-    m.accord === 'refuse' && !m.abonne ? p(t(g.web ? W.message.refuse : REP.message.refuse))
-      : interrupteur(R.recevoirMessage, messageAllume(vue, r), () => basculerMessage(vue, g), inactif),
+    g.web && g.web.messageImpossible() ? p(t(W.message.impossible))
+      : m.accord === 'refuse' && !m.abonne ? p(t(g.web ? W.message.refuse : REP.message.refuse))
+        : interrupteur(R.recevoirMessage, messageAllume(vue, r), () => basculerMessage(vue, g), inactif),
     m.avis !== null ? avis(m.avis) : null,
   ];
   return ecran({

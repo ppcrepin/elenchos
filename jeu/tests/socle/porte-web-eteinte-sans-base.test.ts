@@ -172,7 +172,7 @@ test('règle 0, sans base : réglage éteint (absent, « non », vide, « OUI »
           assert.match(inv, /<meta property="og:description" content="Un jeu entre proches, sur iPhone/, ici);
           assert.ok(inv.includes('Sinon, tu ne peux pas jouer.'), ici);
           assert.deepEqual([...inv.matchAll(/<script\b[^>]*>/g)].map((m) => m[0]), ['<script src="/pages/invitation.js" defer>'], ici);
-          for (const marque of ['porte-web', 'manifest', 'importmap', 'elenchos-fabrication-web', '/jouer']) assert.ok(!inv.includes(marque), `${ici} : ${marque}`);
+          for (const marque of ['porte-web', 'manifest', 'importmap', 'elenchos-fabrication-web', 'elenchos-version-web', '/jouer']) assert.ok(!inv.includes(marque), `${ici} : ${marque}`);
         } finally {
           await s.fin();
         }

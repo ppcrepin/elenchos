@@ -14,6 +14,10 @@
 // - « Créer mon cercle » n'est pas offert (C11), ni sur l'accueil, ni après un compte inconnu ; Apple non plus (C5) ;
 // - les retours de Google sans code, ou sans garde ; la mise à jour qui dit « recharge la page » (C3) ;
 // - la fenêtre d'accord de Chrome muette (« Rien ne s'est affiché ? »), refusée (le chemin de Chrome) ;
+// - le garde-fou du message de 18h (un abonnement hors de chez Google ; UX, porte-web-garde-fou-ux.md, partie 1) : la
+//   phrase dans le bloc, tout de suite, sans bouton, et dans les Réglages ; l'abonnement retiré, rien d'envoyé ; une
+//   marque refusée par le stockage ; aucun abonnement aux ouvertures suivantes ; un essai à la version suivante ; le jeu
+//   entier (Deviner, Répondre, la révélation, les Réglages, « Me déconnecter », qui retire la marque) ;
 // - la déconnexion : le jeton et l'abonnement du navigateur partent (C7) ;
 // - les mots de la porte web, et jamais ceux de l'iPhone (« iPhone », « App Store », « Apple ») sur ces écrans.
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
@@ -73,6 +77,16 @@ const TEXTE_DU_JOUR: EtapeRepondre['texte'] = {
   id: 'T05', titre: 'Caméras intelligentes dans les gares',
   lignes: ['Les caméras des gares pourraient repérer seules un bagage abandonné.', 'Un agent vérifierait chaque alerte.', 'L’essai durerait deux ans.'],
   raisons: [1, 2, 3, 4].map((rang) => ({ rang: rang as 1, texte: `La raison numéro ${rang} du jour.` })),
+};
+/** Le lendemain : une manche de Deviner, sur le texte de la veille (une carte), avant le texte du jour. */
+const MANCHE: Aujourdhui = {
+  jour: 'vendredi', repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [] }, bandeau: null, arrivee: null, revoirRevelation: null,
+  etape: {
+    type: 'deviner', ouverte: true, cercle: FAMILLE, rang: 1, total: 1,
+    texteHier: { id: 'T05', titre: 'Caméras intelligentes dans les gares', lignes: ['Les caméras des gares pourraient repérer seules un bagage abandonné.', 'Un agent vérifierait chaque alerte.', 'L’essai durerait deux ans.'] },
+    cartes: [{ id: 'k1', position: 4, raison: { rang: 2, texte: 'La raison numéro 2 du jour.' }, pose: null, pourquoi: null, passee: false }],
+    proposes: [THOMAS, HUGO], raisonsHier: null,
+  },
 };
 const aRepondre = (): Aujourdhui => ({
   jour: 'jeudi', repere: { deviner: 'fait', repondre: 'en_cours', cercles: [] }, bandeau: null, arrivee: null, revoirRevelation: null,
@@ -143,6 +157,13 @@ function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof 
       case 'GET /api/aujourdhui': return env(aujourdhui);
       case 'POST /api/repondre/ouvrir': case 'POST /api/duree-raison': case 'POST /api/geste': return env({ note: true });
       case 'POST /api/repondre': aujourdhui = enAttendant(); return env({ aujourdhui, enRetard: null });
+      case 'POST /api/deviner/poser': {
+        const c = d.corps as { carte: string; visage: string | null };
+        const e = aujourdhui.etape as Extract<Aujourdhui['etape'], { type: 'deviner'; ouverte: true }>;
+        aujourdhui = { ...aujourdhui, etape: { ...e, cartes: e.cartes.map((k) => (k.id === c.carte ? { ...k, pose: c.visage } : k)) } };
+        return env(aujourdhui);
+      }
+      case 'POST /api/deviner/valider': aujourdhui = aRepondre(); return env(aujourdhui);
       // C7 : la route de l'abonnement du navigateur.
       case 'POST /api/abonnement/web': return env({ abonne: true });
       case 'POST /api/recu': return { statut: 204, corps: null };
@@ -151,6 +172,7 @@ function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof 
       case 'POST /api/revelation/etape': return env({ note: true });
       case 'GET /api/reglages': return env(REGLAGES);
       case 'POST /api/deconnexion': session = 'aucune'; return env({ deconnecte: true });
+      case 'POST /api/tout-effacer': session = 'aucune'; return env({ efface: true, voie: 'google', revoque: false });
       default: return erreur('introuvable', 404);
     }
   };
@@ -158,6 +180,8 @@ function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof 
     repondre, recus,
     corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps),
     ouvrirLaRevelation: () => { revelationAOuvrir = true; },
+    /** Le jour suivant : Deviner, puis Répondre. */
+    lendemain: () => { aujourdhui = MANCHE; },
   };
 }
 
@@ -576,31 +600,220 @@ describe('le message de 18h dans Chrome (C7)', () => {
     return { srv, o };
   };
 
-  // UX (porte-web-hors-chrome-ux.md, partie 2) : un navigateur qui se dit Chrome mais dont l'abonnement n'est pas chez
-  // Google (ici, l'adresse que donnerait le service de Mozilla) ne laisse pas le joueur sur un « oui » muet.
-  test('le garde-fou : un abonnement hors de chez Google ; rien n’est envoyé, la page repart sur N2, et y reste', async () => {
+  // Le garde-fou (UX, porte-web-garde-fou-ux.md, partie 1 ; D-099, point 2, modifié) : un navigateur qui se dit Chrome
+  // mais dont l'abonnement n'est pas chez Google (ici, l'adresse que donnerait le service de Mozilla).
+  const HORS_DE_GOOGLE = {
+    adresse: 'https://updates.push.services.mozilla.com/wpush/v2/gAAAAABnAbCdEfGhIjKlMnOpQrStUvWxYz',
+    cles: { p256dh: Buffer.alloc(65, 4).toString('base64url'), auth: Buffer.alloc(16, 7).toString('base64url') },
+  };
+  /** La phrase d'UX, mot pour mot (`WEB.message.impossible`). */
+  const IMPOSSIBLE = 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome. Tu peux jouer quand même : ouvre Elenchos après 18h pour la révélation.';
+  const versionDe = (page: Page) => page.evaluate(`document.querySelector('meta[name="elenchos-version-web"]').content`) as Promise<string>;
+  const marque = (page: Page) => page.evaluate("localStorage.getItem('elenchos.message-impossible')") as Promise<string | null>;
+  const compte = (page: Page, quoi: 'abonnements' | 'desabonnements') => page.evaluate(`globalThis.__porteWeb.${quoi}`) as Promise<number>;
+  const leBloc = (page: Page) => page.locator('.box', { hasText: 'Le message de 18h' });
+  const interrupteurDuMessage = (page: Page) => page.getByRole('switch', { name: 'Recevoir le message de 18h' });
+  const versLesReglages = async (page: Page) => {
+    await page.getByRole('button', { name: 'Moi' }).click();
+    await attendreEcran(page, 'moi');
+    await page.getByRole('button', { name: /^Réglages/ }).click();
+    await verifie(page, 'reglages');
+  };
+  /** Les Réglages, la phrase à la place de l'interrupteur. */
+  const reglagesSansMessage = async (page: Page) => {
+    await versLesReglages(page);
+    contient(await texte(page), ['Message de 18h', IMPOSSIBLE]);
+    assert.equal(await interrupteurDuMessage(page).count(), 0, 'pas d’interrupteur');
+  };
+
+  test('le garde-fou, au toucher : la phrase dans le bloc, tout de suite, sans bouton ; l’abonnement retiré, rien d’envoyé ; aux ouvertures suivantes, plus de bloc', async () => {
     const srv = serveur({ depart: 'compte' });
-    const abonnement = {
-      adresse: 'https://updates.push.services.mozilla.com/wpush/v2/gAAAAABnAbCdEfGhIjKlMnOpQrStUvWxYz',
-      cles: { p256dh: Buffer.alloc(65, 4).toString('base64url'), auth: Buffer.alloc(16, 7).toString('base64url') },
-    };
-    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, abonnement } });
+    // Le retrait de l'abonnement ne répond jamais : la phrase ne l'attend pas.
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, abonnement: HORS_DE_GOOGLE, desabonnementMuet: true } });
     try {
-      await verifie(o.page, 'en_attendant');
-      await o.page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
-      await attendreEcran(o.page, 'appareil');
-      for (let fois = 0; fois < 2; fois++) {
-        if (fois === 1) {
-          await o.page.reload();
-          await attendreEcran(o.page, 'appareil');
-        }
-        const tout = await texte(o.page);
-        contient(tout, ['Ouvre cette page dans Chrome', 'Ici, le message de 18h ne peut pas arriver. Copie l’adresse de cette page, puis colle-la dans la barre de recherche de Chrome.']);
-        assert.ok(!tout.includes(m('Ton invitation n’est pas perdue')), tout);
-      }
+      const page = o.page;
+      await verifie(page, 'en_attendant');
+      await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
+      await attendre(async () => (await texte(page)).includes(m(IMPOSSIBLE)), 3000);
+      // Le titre de toujours, la phrase à la place de l'explication, sans bouton ni avis.
+      assert.equal(m(await leBloc(page).innerText()).trim(), m(`Le message de 18h ${IMPOSSIBLE}`));
+      assert.equal(await leBloc(page).getByRole('button').count(), 0, 'sans bouton');
+      assert.ok(!(await texte(page)).includes(m('Ça n’a pas marché')));
+      assert.deepEqual(await verifierEcran(page), []);
+      assert.equal(await compte(page, 'abonnements'), 1);
+      assert.equal(await compte(page, 'desabonnements'), 1, 'l’abonnement est retiré');
       assert.deepEqual(srv.corpsDe('POST /api/abonnement/web'), [], 'rien n’est envoyé au serveur');
-      assert.equal(await o.page.evaluate("localStorage.getItem('elenchos.sans-message')"), 'oui');
-      assert.equal((await stockage(o.page)).jeton, COMPTE, 'la session reste');
+      assert.equal(await marque(page), await versionDe(page), 'la marque : la version de la page, et rien d’autre');
+      assert.equal((await stockage(page)).jeton, COMPTE, 'la session reste');
+      await reglagesSansMessage(page);
+
+      // L'ouverture suivante : Chrome redemanderait l'accord, mais le bloc ne revient pas ; rien n'est demandé ni envoyé.
+      const avant = srv.recus.length;
+      await page.reload();
+      await verifie(page, 'en_attendant');
+      assert.ok(!(await texte(page)).includes(m('Le message de 18h')), 'pas de bloc au compte à rebours');
+      await reglagesSansMessage(page);
+      const apres = srv.recus.slice(avant).map((x) => x.route);
+      assert.ok(apres.includes('GET /api/etat') && apres.includes('GET /api/reglages'), apres.join(', '));
+      assert.ok(!apres.some((r) => r.includes('abonnement')), apres.join(', '));
+      assert.equal(await compte(page, 'abonnements'), 0);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le garde-fou, quand le stockage refuse la marque : la même phrase, pas « Ça n’a pas marché » ; rien d’envoyé', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, abonnement: HORS_DE_GOOGLE } });
+    try {
+      const page = o.page;
+      await verifie(page, 'en_attendant');
+      // Le stockage refuse la marque (plein, ou un réglage du navigateur).
+      await page.evaluate(`(() => {
+        const ecrire = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (cle, valeur) {
+          if (cle === 'elenchos.message-impossible') throw new DOMException('plein', 'QuotaExceededError');
+          return ecrire.call(this, cle, valeur);
+        };
+      })()`);
+      await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
+      await attendre(async () => (await texte(page)).includes(m(IMPOSSIBLE)));
+      assert.equal(m(await leBloc(page).innerText()).trim(), m(`Le message de 18h ${IMPOSSIBLE}`));
+      assert.ok(!(await texte(page)).includes(m('Ça n’a pas marché')));
+      assert.equal(await marque(page), null, 'aucune marque');
+      assert.equal(await compte(page, 'desabonnements'), 1);
+      assert.deepEqual(srv.corpsDe('POST /api/abonnement/web'), []);
+      // Le temps de la page, les Réglages le disent aussi.
+      await reglagesSansMessage(page);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le garde-fou à l’ouverture, l’accord déjà donné : pas de bloc, la phrase dans les Réglages ; ensuite, aucun abonnement dans cette version ; à la version suivante, un essai, un seul ; « Tout effacer » retire la marque', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees', abonnement: HORS_DE_GOOGLE } });
+    try {
+      const page = o.page;
+      await verifie(page, 'en_attendant');
+      await attendre(async () => (await compte(page, 'desabonnements')) === 1);
+      assert.equal(await compte(page, 'abonnements'), 1);
+      assert.equal(await marque(page), await versionDe(page));
+      assert.ok(!(await texte(page)).includes(m('Le message de 18h')), 'pas de bloc au compte à rebours');
+      await reglagesSansMessage(page);
+
+      /** Une ouverture de plus, dans la même version : rien n'est demandé au service d'envoi, rien n'est envoyé. */
+      const rouvrirSansRien = async () => {
+        const avant = srv.recus.length;
+        await page.reload();
+        await verifie(page, 'en_attendant');
+        await reglagesSansMessage(page);
+        await page.waitForTimeout(500);
+        assert.deepEqual([await compte(page, 'abonnements'), await compte(page, 'desabonnements')], [0, 0]);
+        const apres = srv.recus.slice(avant).map((x) => x.route);
+        assert.ok(apres.includes('GET /api/etat'), apres.join(', '));
+        assert.ok(!apres.some((r) => r.includes('abonnement')), apres.join(', '));
+      };
+      await rouvrirSansRien();
+      await rouvrirSansRien();
+
+      // La version suivante (une mise en ligne qui change un fichier) : la marque porte une autre version. Le jeu
+      // réessaie une fois, seul, à l'ouverture ; toujours hors de chez Google, la marque prend la nouvelle version.
+      await page.evaluate("localStorage.setItem('elenchos.message-impossible', 'une-version-passee')");
+      await page.reload();
+      await verifie(page, 'en_attendant');
+      await attendre(async () => (await compte(page, 'desabonnements')) === 1);
+      assert.equal(await compte(page, 'abonnements'), 1);
+      assert.equal(await marque(page), await versionDe(page));
+      await rouvrirSansRien();
+      assert.deepEqual(srv.corpsDe('POST /api/abonnement/web'), []);
+
+      // « Tout effacer » : le jeton et la marque partent.
+      await page.getByRole('button', { name: 'Tout effacer' }).click();
+      await verifie(page, 'effacer');
+      await page.getByRole('button', { name: 'Tout effacer' }).click();
+      await verifie(page, 'efface');
+      assert.deepEqual(srv.corpsDe('POST /api/tout-effacer'), [{ confirmation: 'tout-effacer', apple: null }]);
+      const s = await stockage(page);
+      assert.deepEqual([s.local, s.session], [[], []], 'ni jeton, ni marque');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('à la version suivante, l’abonnement chez Google : il part au serveur, l’interrupteur revient, la marque s’en va', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({
+      porte: 'web', taille: 'android360', api: srv.repondre,
+      web: { jeton: COMPTE, notifications: 'accordees', stockage: { 'elenchos.message-impossible': 'une-version-passee' } },
+    });
+    try {
+      const page = o.page;
+      await verifie(page, 'en_attendant');
+      await attendre(() => srv.corpsDe('POST /api/abonnement/web').length === 1);
+      const ab = srv.corpsDe('POST /api/abonnement/web') as { adresse: string }[];
+      assert.match(ab[0]?.adresse ?? '', /^https:\/\/fcm\.googleapis\.com\/fcm\/send\/[A-Za-z0-9_-]+$/);
+      assert.equal(await marque(page), null, 'la marque s’en va');
+      await versLesReglages(page);
+      assert.equal(await interrupteurDuMessage(page).getAttribute('aria-checked'), 'true');
+      assert.ok(!(await texte(page)).includes(m(IMPOSSIBLE)));
+      assert.deepEqual((await stockage(page)).local, ['elenchos.jeton']);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('après le garde-fou, le jeu reste entier : la révélation, Deviner, Répondre, les Réglages ; « Me déconnecter » retire la marque', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees', abonnement: HORS_DE_GOOGLE } });
+    try {
+      const page = o.page;
+      await verifie(page, 'en_attendant');
+      await attendre(async () => (await marque(page)) !== null);
+      // 18h : la révélation s'ouvre au retour dans l'onglet.
+      srv.ouvrirLaRevelation();
+      await page.evaluate("document.dispatchEvent(new Event('visibilitychange'))");
+      await verifie(page, 'revelation_attribution');
+      await page.getByRole('button', { name: 'Suivant' }).click();
+      await page.getByRole('button', { name: 'Suivant' }).click();
+      await verifie(page, 'revelation_vote');
+      await page.getByRole('button', { name: 'Suivant' }).click();
+      await verifie(page, 'revelation_fin');
+      await page.getByRole('button', { name: 'Jouer' }).click();
+      await attendreEcran(page, 'en_attendant');
+
+      // Le lendemain : Deviner, puis Répondre ; le compte à rebours, sans bloc du message (pas de relance).
+      srv.lendemain();
+      await page.evaluate("document.dispatchEvent(new Event('visibilitychange'))");
+      await verifie(page, 'deviner');
+      await page.locator('.guess[data-carte="k1"]').getByRole('button', { name: 'Hugo' }).click();
+      await attendre(() => srv.corpsDe('POST /api/deviner/poser').length === 1);
+      await page.getByRole('button', { name: 'Valider' }).click();
+      await verifie(page, 'repondre');
+      await page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await page.getByRole('button', { name: 'Suivant' }).click();
+      await attendreEcran(page, 'raison');
+      await page.getByRole('button', { name: '« La raison numéro 2 du jour. »' }).click();
+      await page.getByRole('button', { name: 'Valider' }).click();
+      await verifie(page, 'en_attendant');
+      assert.ok(!(await texte(page)).includes(m('Le message de 18h')), 'pas de bloc au compte à rebours');
+      assert.deepEqual(srv.corpsDe('POST /api/deviner/valider').length, 1);
+      assert.deepEqual(srv.corpsDe('POST /api/repondre').length, 1);
+
+      // Les Réglages, puis « Me déconnecter » : le jeton et la marque partent.
+      await reglagesSansMessage(page);
+      await page.getByRole('button', { name: 'Me déconnecter' }).click();
+      await verifie(page, 'reglages_deconnexion');
+      await page.getByRole('button', { name: 'Me déconnecter' }).click();
+      await attendreEcran(page, 'accueil');
+      const s = await stockage(page);
+      assert.deepEqual([s.local, s.session], [[], []], 'ni jeton, ni marque');
+      assert.deepEqual(srv.corpsDe('POST /api/abonnement/web'), []);
+      assert.deepEqual(o.refusees, []);
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();

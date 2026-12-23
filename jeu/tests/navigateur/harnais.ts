@@ -117,12 +117,16 @@ export type ReglagesWeb = {
     | { preparer: (q: { state: string; nonce: string }) => string | null | { state: string; code: string | null } };
   /** Une session déjà ouverte : le jeton, rangé d'avance dans le stockage de l'adresse du jeu. */
   jeton?: string;
+  /** D'autres clés rangées d'avance dans ce stockage (la marque du garde-fou d'une version passée, par exemple). */
+  stockage?: Record<string, string>;
   /** L'agent du navigateur, à la place de celui de l'appareil : la fenêtre intégrée d'une messagerie, Firefox. */
   agent?: string;
   /** L'abonnement que rend le faux `PushManager.subscribe` : de vraies clés P-256 (tests/socle/aides-porte-web.ts,
    *  `fauxNavigateur`), pour que le vrai serveur les accepte et que le test déchiffre le message. Sans lui, des clés
    *  inventées, que seul le répondeur accepte. */
   abonnement?: { adresse: string; cles: { p256dh: string; auth: string } };
+  /** Le retrait de l'abonnement (`unsubscribe`) ne répond jamais : un réseau qui hésite. Il est compté quand même. */
+  desabonnementMuet?: boolean;
 };
 
 export type PageOuverte = {
@@ -369,10 +373,11 @@ async function serveurWeb(o: { repondeur: Repondeur; fabrication: number; demand
 
 /** Les faux du navigateur, posés avant tout script de la page : l'abonnement au service d'envoi de Chrome (qui joindrait
  *  Google), et la fenêtre d'accord de Chrome. `globalThis.__porteWeb` les compte, et garde la clé d'envoi reçue (`cle`). */
-function fauxDuNavigateur(notifications: NonNullable<ReglagesWeb['notifications']>, abonnement: ReglagesWeb['abonnement'] | undefined): string {
+function fauxDuNavigateur(notifications: NonNullable<ReglagesWeb['notifications']>, abonnement: ReglagesWeb['abonnement'] | undefined, muet: boolean): string {
   return `(() => {
   const compte = globalThis.__porteWeb = { abonnements: 0, desabonnements: 0, demandes: 0, installations: 0, cle: null };
   const donne = ${JSON.stringify(abonnement ?? null)};
+  const muet = ${JSON.stringify(muet)};
   let actuel = null;
   const b64 = (o) => btoa(String.fromCharCode(...o)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');
   if (typeof PushManager !== 'undefined') {
@@ -386,7 +391,12 @@ function fauxDuNavigateur(notifications: NonNullable<ReglagesWeb['notifications'
       actuel = {
         endpoint, options: { applicationServerKey: cle.buffer, userVisibleOnly: true },
         toJSON: () => ({ endpoint, expirationTime: null, keys: { p256dh, auth } }),
-        unsubscribe: async () => { actuel = null; compte.desabonnements += 1; return true; },
+        unsubscribe: async () => {
+          compte.desabonnements += 1;
+          if (muet) return new Promise(() => {});
+          actuel = null;
+          return true;
+        },
       };
       compte.abonnements += 1;
       return actuel;
@@ -466,14 +476,15 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
     refusees.push(`${route.request().method()} ${u.origin}`);
     return route.abort('blockedbyclient');
   });
-  await contexte.addInitScript({ content: fauxDuNavigateur(w.notifications ?? 'a_demander', w.abonnement) });
+  await contexte.addInitScript({ content: fauxDuNavigateur(w.notifications ?? 'a_demander', w.abonnement, w.desabonnementMuet === true) });
   const page = await contexte.newPage();
-  if (w.jeton !== undefined) {
+  const rangees = { ...(w.jeton === undefined ? {} : { 'elenchos.jeton': w.jeton }), ...w.stockage };
+  if (Object.keys(rangees).length > 0) {
     // Le stockage de l'adresse du jeu, rempli depuis un fichier de la même adresse, avant la page. L'image, ouverte comme
     // une page, reçoit la règle de chargement du serveur (rien n'y est permis) : Chromium écrit alors à la console qu'il
     // n'a pas pu poser le style de sa visionneuse. Ce n'est pas la page du jeu : la console n'est écoutée qu'après.
     await page.goto(`${adresse}/jouer/icones/icone-192.png`);
-    await page.evaluate(`localStorage.setItem('elenchos.jeton', ${JSON.stringify(w.jeton)})`);
+    for (const [cle, valeur] of Object.entries(rangees)) await page.evaluate(`localStorage.setItem(${JSON.stringify(cle)}, ${JSON.stringify(valeur)})`);
   }
   page.on('pageerror', (e) => erreurs.push(`erreur de la page : ${e.message}`));
   page.on('console', (m) => {

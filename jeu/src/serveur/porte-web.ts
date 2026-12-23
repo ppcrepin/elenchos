@@ -11,8 +11,10 @@
 // - la marque de l'adresse (`__ELENCHOS_SERVEUR__`, deux fois : la règle de chargement et `elenchos-serveur`) remplie
 //   avec l'adresse publique, comme le fait le harnais des tests du navigateur ;
 // - juste avant le premier script, le manifeste (`/jouer/manifest.webmanifest`), la marque `elenchos-fabrication-web`
-//   (le numéro de fabrication minimal en vigueur : la page l'envoie dans `Elenchos-Fabrication`, C3), et une table
-//   d'import qui mène `/jouer/natif.js` à `/jouer/natif-web.js` : l'interface importe `./natif.js` ; dans le
+//   (le numéro de fabrication minimal en vigueur : la page l'envoie dans `Elenchos-Fabrication`, C3), la marque
+//   `elenchos-version-web` (la version de la porte, `versionDeLaPorte` : l'empreinte de tout ce qu'elle sert, qui
+//   change dès qu'un fichier change ; le garde-fou du message de 18h y lit « la version suivante », web/natif-web.js),
+//   et une table d'import qui mène `/jouer/natif.js` à `/jouer/natif-web.js` : l'interface importe `./natif.js` ; dans le
 //   navigateur, c'est la version web qui répond, sans que `natif.js` change. Elle mène de même `/jouer/textes/web.js`
 //   (dans l'application, un module vide) à `/jouer/textes-web.js`, les mots du navigateur : ils vivent dans `jeu/web/`,
 //   hors de ce que l'application embarque (D-094, point 2 ; revue de la fusion, constat 6) ;
@@ -97,11 +99,24 @@ export type PorteWeb = {
 const empreinteCsp = (texte: string): string => `'sha256-${createHash('sha256').update(texte, 'utf8').digest('base64')}'`;
 const etiquette = (corps: Buffer): string => `"${createHash('sha256').update(corps).digest('base64url').slice(0, 27)}"`;
 
+/** La version de la porte (C1) : l'empreinte de la page de l'application et de chaque fichier servi, avec son chemin,
+ *  en 27 signes base64url. Elle change dès qu'un fichier change (une mise en ligne qui change le jeu), et seulement
+ *  alors. La page la lit dans la marque `elenchos-version-web` : le garde-fou du message de 18h (web/natif-web.js) ne
+ *  réessaie qu'une fois par version (UX, porte-web-garde-fou-ux.md, partie 1). */
+export function versionDeLaPorte(html: string, fichiers: ReadonlyMap<string, Buffer>): string {
+  const h = createHash('sha256').update('index.html\0').update(html, 'utf8');
+  for (const relatif of [...fichiers.keys()].sort()) {
+    h.update(`\0${relatif}\0`).update(createHash('sha256').update(fichiers.get(relatif) ?? Buffer.alloc(0)).digest());
+  }
+  return h.digest('base64url').slice(0, 27);
+}
+
 /** La page de C1 et sa règle de chargement, à partir du texte de `index.html`. Lève `PorteWebImpossible` si la page
  *  n'a pas la forme attendue. */
-export function pageDeLaPorteWeb(html: string, o: { adressePublique: string; fabricationMinimale: number }): { corps: Buffer; csp: string } {
+export function pageDeLaPorteWeb(html: string, o: { adressePublique: string; fabricationMinimale: number; version: string }): { corps: Buffer; csp: string } {
   if (!/^https?:\/\/[A-Za-z0-9.-]+(:[0-9]{1,5})?$/.test(o.adressePublique)) throw new PorteWebImpossible('adresse publique');
   if (!Number.isInteger(o.fabricationMinimale) || o.fabricationMinimale < 0) throw new PorteWebImpossible('fabrication');
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(o.version)) throw new PorteWebImpossible('version');
   if (html.split(MARQUE_ADRESSE).length !== 3) throw new PorteWebImpossible('marque de l’adresse');
   const regles = [...html.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g)];
   const regle = regles[0];
@@ -118,6 +133,7 @@ export function pageDeLaPorteWeb(html: string, o: { adressePublique: string; fab
   if (premierScript < 0 || premierScript < regle.index) throw new PorteWebImpossible('script');
   const ajout = `<link rel="manifest" href="${RACINE_WEB}manifest.webmanifest">
 <meta name="elenchos-fabrication-web" content="${o.fabricationMinimale}">
+<meta name="elenchos-version-web" content="${o.version}">
 <script type="importmap">${TABLE_D_IMPORT}</script>
 `;
   const page = html.slice(0, premierScript).replace(regle[0], `<meta http-equiv="Content-Security-Policy" content="${csp}">`)
@@ -155,7 +171,19 @@ export function creerPorteWeb(o: {
   readonly dossierPublic?: string;
 }): PorteWeb {
   const dossierPublic = o.dossierPublic ?? DOSSIER_PUBLIC;
-  const page = pageDeLaPorteWeb(readFileSync(join(dossierPublic, 'index.html'), 'utf8'), o.config);
+  // Les fichiers sans lesquels la page ne peut pas jouer : absents (un dossier `web/` qui manque à une livraison), la
+  // porte n'est pas montée, et principal.ts démarre le jeu comme réglage éteint (revue de la fusion, constat 4).
+  const duNavigateur = fichiersDe(o.dossierWeb ?? DOSSIER_WEB);
+  const manquant = FICHIERS_INDISPENSABLES.find((f) => !duNavigateur.has(f));
+  if (manquant !== undefined) throw new PorteWebImpossible(`fichier du navigateur : ${manquant}`);
+  // Ceux du navigateur d'abord : ils l'emportent sur ceux de l'interface du même nom. Tous lus avant la page, qui porte
+  // leur version.
+  const fichiers = new Map([...fichiersDe(dossierPublic), ...duNavigateur]);
+  const corpsDes = new Map([...fichiers].map(([relatif, complet]) => [relatif, readFileSync(complet)] as const));
+  const html = readFileSync(join(dossierPublic, 'index.html'), 'utf8');
+  const page = pageDeLaPorteWeb(html, {
+    adressePublique: o.config.adressePublique, fabricationMinimale: o.config.fabricationMinimale, version: versionDeLaPorte(html, corpsDes),
+  });
   const reponsePage = (route: Route): ReponseWeb => ({
     route, statut: 200, type: 'text/html; charset=utf-8', csp: `${page.csp}; frame-ancestors 'none'`,
     entetes: { 'Cache-Control': 'no-cache', ETag: etiquette(page.corps) }, corps: page.corps,
@@ -164,15 +192,7 @@ export function creerPorteWeb(o: {
     [RACINE_WEB, reponsePage('GET /jouer/')],
     [`${RACINE_WEB}connexion`, reponsePage('GET /jouer/connexion')],
   ]);
-  // Les fichiers sans lesquels la page ne peut pas jouer : absents (un dossier `web/` qui manque à une livraison), la
-  // porte n'est pas montée, et principal.ts démarre le jeu comme réglage éteint (revue de la fusion, constat 4).
-  const duNavigateur = fichiersDe(o.dossierWeb ?? DOSSIER_WEB);
-  const manquant = FICHIERS_INDISPENSABLES.find((f) => !duNavigateur.has(f));
-  if (manquant !== undefined) throw new PorteWebImpossible(`fichier du navigateur : ${manquant}`);
-  // Ceux du navigateur d'abord : ils l'emportent sur ceux de l'interface du même nom.
-  const fichiers = new Map([...fichiersDe(dossierPublic), ...duNavigateur]);
-  for (const [relatif, complet] of fichiers) {
-    const corps = readFileSync(complet);
+  for (const [relatif, corps] of corpsDes) {
     reponses.set(`${RACINE_WEB}${relatif}`, {
       route: 'GET (fichier)', statut: 200, type: TYPES[extname(relatif)] ?? null,
       csp: relatif === 'sw.js' ? CSP_SERVICE_WORKER : CSP_FICHIER,

@@ -308,14 +308,17 @@ function dessinerIssue(vue, g, onglets, issue) {
 function blocMessage(vue, g) {
   const m = vue.message;
   if (!m.disponible) return null;
-  // La porte web : « ton téléphone », et le chemin de Chrome après un refus (textes/web.js).
+  // La porte web : « ton téléphone », et le chemin de Chrome après un refus (textes/web.js). Le garde-fou de
+  // natif-web.js : le message ne peut pas arriver dans ce navigateur ; la phrase après le toucher, puis plus de bloc,
+  // comme après un refus (UX, porte-web-garde-fou-ux.md).
   const explication = g.web ? W.message.explication : R.message.explication;
   const refuse = g.web ? W.message.refuse : R.message.refuse;
+  const impossible = g.web ? g.web.messageImpossible() : false;
   if (memoire.messageTouche) {
-    const dit = m.abonne ? R.message.abonne : m.accord === 'refuse' ? refuse : explication;
+    const dit = impossible ? W.message.impossible : m.abonne ? R.message.abonne : m.accord === 'refuse' ? refuse : explication;
     return boite([label(t(R.message.titre)), p(t(dit)), avis(m.avis)]);
   }
-  if (m.accord !== 'a_demander' || m.abonne) return null;
+  if (impossible || m.accord !== 'a_demander' || m.abonne) return null;
   return boite([
     label(t(R.message.titre)),
     p(t(explication)),

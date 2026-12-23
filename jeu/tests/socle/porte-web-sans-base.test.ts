@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createECDH, createHash, randomBytes, randomUUID } from 'node:crypto';
-import { readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
@@ -29,6 +29,7 @@ import {
 import { creerPages, DOSSIER_PUBLIC, MARQUE_PORTE_WEB } from '../../src/serveur/pages.ts';
 import {
   creerPorteWeb, CSP_SERVICE_WORKER, DOSSIER_WEB, FICHIERS_INDISPENSABLES, MARQUE_ADRESSE, pageDeLaPorteWeb, PorteWebImpossible, TABLE_D_IMPORT,
+  versionDeLaPorte,
 } from '../../src/serveur/porte-web.ts';
 import { CSP_PREPARER_MESSAGE, FONCTION_TIRAGE, pagePreparerMessage, SCRIPT_PREPARER_MESSAGE } from '../../src/serveur/preparer-message.ts';
 import { avecDossierWebDeTest, dechiffrer, fauxNavigateur, fauxServiceWeb, lireJetonVapid } from './aides-porte-web.ts';
@@ -322,11 +323,12 @@ test('le journal : les routes et les détails de la porte web sont dans ses list
 
 test('C1 : la page de l’application, réécrite pour le navigateur ; le reste, octet pour octet', () => {
   const source = readFileSync(join(DOSSIER_PUBLIC, 'index.html'), 'utf8');
-  const { corps, csp } = pageDeLaPorteWeb(source, { adressePublique: ADRESSE_PUBLIQUE, fabricationMinimale: 7 });
+  const { corps, csp } = pageDeLaPorteWeb(source, { adressePublique: ADRESSE_PUBLIQUE, fabricationMinimale: 7, version: 'v-Essai_7' });
   const page = corps.toString('utf8');
   assert.ok(!page.includes(MARQUE_ADRESSE), 'la marque est remplie');
   assert.ok(page.includes(`<meta name="elenchos-serveur" content="${ADRESSE_PUBLIQUE}">`));
   assert.ok(page.includes('<meta name="elenchos-fabrication-web" content="7">'));
+  assert.ok(page.includes('<meta name="elenchos-version-web" content="v-Essai_7">'));
   assert.ok(page.includes('<link rel="manifest" href="/jouer/manifest.webmanifest">'));
   // La table d'import avant tout script, et son empreinte dans la règle de chargement.
   const tables = [...page.matchAll(/<script type="importmap">([^<]*)<\/script>/g)];
@@ -345,14 +347,14 @@ test('C1 : la page de l’application, réécrite pour le navigateur ; le reste,
   // Le reste de la page est celui de l'application, l'adresse remplie.
   const rendue = page
     .replace(`<meta http-equiv="Content-Security-Policy" content="${csp}">`, 'CSP')
-    .replace(`<link rel="manifest" href="/jouer/manifest.webmanifest">\n<meta name="elenchos-fabrication-web" content="7">\n<script type="importmap">${TABLE_D_IMPORT}</script>\n`, '');
+    .replace(`<link rel="manifest" href="/jouer/manifest.webmanifest">\n<meta name="elenchos-fabrication-web" content="7">\n<meta name="elenchos-version-web" content="v-Essai_7">\n<script type="importmap">${TABLE_D_IMPORT}</script>\n`, '');
   const attendue = source.replace(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/, 'CSP').replaceAll(MARQUE_ADRESSE, ADRESSE_PUBLIQUE);
   assert.equal(rendue, attendue);
 });
 
 test('C1 : une page qui n’a pas la forme attendue fait refuser la porte web, jamais une page à moitié réécrite', () => {
   const source = readFileSync(join(DOSSIER_PUBLIC, 'index.html'), 'utf8');
-  const o = { adressePublique: ADRESSE_PUBLIQUE, fabricationMinimale: 0 };
+  const o = { adressePublique: ADRESSE_PUBLIQUE, fabricationMinimale: 0, version: 'v1' };
   for (const fausse of [
     source.replace(MARQUE_ADRESSE, 'x'), // une marque
     source.replace('</head>', `<meta name="x" content="${MARQUE_ADRESSE}"></head>`), // trois
@@ -364,6 +366,40 @@ test('C1 : une page qui n’a pas la forme attendue fait refuser la porte web, j
     assert.throws(() => pageDeLaPorteWeb(fausse, o), PorteWebImpossible);
   }
   assert.throws(() => pageDeLaPorteWeb(source, { ...o, adressePublique: 'https://x.invalid/"><script>' }), PorteWebImpossible);
+  for (const version of ['', 'v"><script>', 'v 1', 'v'.repeat(65)]) {
+    assert.throws(() => pageDeLaPorteWeb(source, { ...o, version }), PorteWebImpossible, version);
+  }
+});
+
+test('C1 : la version de la porte (`elenchos-version-web`) suit ce qu’elle sert : la même pour les mêmes fichiers, une autre dès qu’un fichier change', () => {
+  const config = lireConfig(envDeTest({ VOIE_WEB: 'oui' }));
+  const version = (p: ReturnType<typeof creerPorteWeb>) =>
+    /<meta name="elenchos-version-web" content="([A-Za-z0-9_-]{27})">/.exec(p.servir('GET', '/jouer/', false)?.corps.toString('utf8') ?? '')?.[1];
+  const vraie = version(creerPorteWeb({ config }));
+  assert.ok(vraie !== undefined);
+  // Le garde-fou de natif-web.js la lit sous ce nom, avec la même forme.
+  const natif = readFileSync(join(DOSSIER_WEB, 'natif-web.js'), 'utf8');
+  assert.ok(natif.includes(`document.querySelector('meta[name="elenchos-version-web"]')`));
+  assert.ok(natif.includes('return /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : \'\';'));
+  // Deux démarrages sur les mêmes fichiers : la même version (aucune heure, aucun hasard), ni la fabrication minimale.
+  assert.equal(version(creerPorteWeb({ config: { ...config, fabricationMinimale: config.fabricationMinimale + 5 } })), vraie);
+  avecDossierWebDeTest((d) => {
+    const avant = version(creerPorteWeb({ config, dossierWeb: d }));
+    assert.equal(version(creerPorteWeb({ config, dossierWeb: d })), avant);
+    assert.notEqual(avant, vraie, 'un autre dossier du navigateur, une autre version');
+    // Un fichier du navigateur change (une mise en ligne qui corrige le garde-fou) : une autre version.
+    appendFileSync(join(d, 'natif-web.js'), '\n// corrigé\n');
+    assert.notEqual(version(creerPorteWeb({ config, dossierWeb: d })), avant);
+  });
+  // Un fichier de l'interface, de même : l'empreinte couvre tout ce que la porte sert, la page comprise.
+  const html = readFileSync(join(DOSSIER_PUBLIC, 'index.html'), 'utf8');
+  const fichiers = new Map([['app.js', Buffer.from('a')], ['natif-web.js', Buffer.from('b')]]);
+  const base = versionDeLaPorte(html, fichiers);
+  assert.match(base, /^[A-Za-z0-9_-]{27}$/);
+  assert.equal(versionDeLaPorte(html, new Map([...fichiers].reverse())), base, 'l’ordre de lecture ne compte pas');
+  assert.notEqual(versionDeLaPorte(html, new Map([...fichiers, ['app.js', Buffer.from('a2')]])), base);
+  assert.notEqual(versionDeLaPorte(`${html} `, fichiers), base);
+  assert.notEqual(versionDeLaPorte(html, new Map([['app.js', Buffer.from('a')], ['natif-web2.js', Buffer.from('b')]])), base, 'le chemin compte');
 });
 
 test('C2 : les fichiers, du navigateur d’abord, puis de l’application ; une liste fermée ; rien après « ? » ; la règle du service worker', () => {

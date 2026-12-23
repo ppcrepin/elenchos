@@ -27,7 +27,7 @@ export const appareil = {
       return ecran({ nom: 'appareil', seul: true, corps: [titre(m.titre), p(t(m.texte))] });
     }
     const H = W.horsDeChrome;
-    const dit = hors === 'messagerie' ? [H.messagerie, H.secours] : [hors === 'navigateur' ? H.navigateur : H.sansMessage];
+    const dit = hors === 'messagerie' ? [H.messagerie, H.secours] : [H.navigateur];
     return ecran({ nom: 'appareil', seul: true, corps: [titre(H.titre), ...dit.map((x) => p(t(x)))] });
   },
 };

@@ -26,20 +26,18 @@ export const WEB = Object.freeze({
   }),
 
   /** N2 sur Android, hors de Chrome (revue de la fusion, constat 7) : remplace `appareil`. Mots d'UX
-   *  (docs/etape-6/rapports/porte-web-hors-chrome-ux.md), sauf `sansMessage`.
+   *  (docs/etape-6/rapports/porte-web-hors-chrome-ux.md ; porte-web-garde-fou-ux.md, partie 3). Deux formes, jugées à
+   *  l'agent du navigateur, avant que le lien serve :
    *  - `messagerie`, puis `secours` (deux paragraphes) : la fenêtre intégrée d'une messagerie (« ; wv) » dans l'agent),
    *    où Google refuse la connexion et où le message de 18h n'existe pas ;
-   *  - `navigateur` : un autre navigateur d'Android que Chrome, reconnu à son agent (natif-web.js, `AUTRES_NAVIGATEURS`),
-   *    où le message de 18h ne passerait pas par le service de Google, le seul que le serveur accepte ;
-   *  - `sansMessage` : un navigateur qui se dit Chrome, mais dont l'abonnement n'est pas chez Google (le garde-fou de
-   *    natif-web.js). Front-end, à relire par UX : la phrase de `navigateur`, sans « Ton invitation n'est pas perdue »,
-   *    qui n'est plus sûre à ce moment-là (le lien a servi). */
+   *  - `navigateur` (un paragraphe) : un autre navigateur d'Android que Chrome, reconnu à son agent (natif-web.js,
+   *    `AUTRES_NAVIGATEURS`), où le message de 18h ne passerait pas par le service de Google, le seul que le serveur
+   *    accepte. */
   horsDeChrome: Object.freeze({
     titre: 'Ouvre cette page dans Chrome',
     messagerie: 'Ici, le jeu ne marche pas en entier. Touche les trois points ⋮ en haut à droite, puis « Ouvrir dans Chrome ». Ton invitation n’est pas perdue.',
     secours: 'Pas ce choix ? Dans le même menu, touche « Copier le lien », puis colle-le dans la barre de recherche de Chrome.',
     navigateur: 'Ici, le jeu ne marche pas en entier. Copie l’adresse de cette page, puis colle-la dans la barre de recherche de Chrome. Ton invitation n’est pas perdue.',
-    sansMessage: 'Ici, le message de 18h ne peut pas arriver. Copie l’adresse de cette page, puis colle-la dans la barre de recherche de Chrome.',
   }),
 
   /** Un écart de version (C3) : remplace `COMMUN.miseAJour.texte` ; le titre reste le même. Front-end : UX a dit
@@ -51,11 +49,14 @@ export const WEB = Object.freeze({
 
   /** N10, le bloc du message de 18h, et sa ligne des Réglages : remplacent `REPONDRE.message.explication` et `refuse`.
    *  Mots d'UX ; `rienAffiche` : la ligne qui vient si Chrome n'a rien montré au bout de quelques secondes (UX, parcours,
-   *  « Quand demander l'accord »). */
+   *  « Quand demander l'accord ») ; `impossible` : le garde-fou de natif-web.js, un navigateur qui se dit Chrome mais
+   *  dont l'abonnement n'est pas chez Google (UX, porte-web-garde-fou-ux.md, partie 1). Elle vient dans le bloc, à la
+   *  place de l'explication, sans bouton, sous le titre de toujours ; et dans les Réglages, à la place de l'interrupteur. */
   message: Object.freeze({
     explication: 'Chaque soir à 18h, un message : la révélation t’attend. Pas de relance. Ton téléphone va te demander ton accord.',
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
     rienAffiche: 'Rien ne s’est affiché ? Touche l’icône à gauche de l’adresse, puis Notifications.',
+    impossible: 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome. Tu peux jouer quand même : ouvre Elenchos après 18h pour la révélation.',
   }),
 
   /** Réglages, « Te déconnecter ? » : remplace `REGLAGES.deconnexion.texte`. Mots d'UX. */

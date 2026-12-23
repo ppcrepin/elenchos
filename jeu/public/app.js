@@ -434,8 +434,9 @@ async function recevoirDansLeNavigateur(web) {
   }
 }
 
-/** L'abonnement de ce navigateur, envoyé au serveur (C7) ; renvoyé à chaque ouverture, comme le jeton d'iOS.
- *  @param {PorteWeb} web @param {boolean} dire montrer un avis en cas d'échec */
+/** L'abonnement de ce navigateur, envoyé au serveur (C7) ; renvoyé à chaque ouverture, comme le jeton d'iOS. Le
+ *  garde-fou de natif-web.js (un abonnement hors de chez Google) n'est pas un échec : le bloc du message le dit, sans
+ *  avis (`messageImpossible`). @param {PorteWeb} web @param {boolean} dire montrer un avis en cas d'échec */
 async function abonnerLeNavigateur(web, dire) {
   const cle = vue.etat !== null ? cleWeb(vue.etat) : null;
   try {
@@ -450,7 +451,7 @@ async function abonnerLeNavigateur(web, dire) {
       vue.message.avis = messageErreur(r.reponse.erreur);
     }
   } catch {
-    if (dire) vue.message.avis = C.erreurs.neutre;
+    if (dire && !web.messageImpossible()) vue.message.avis = C.erreurs.neutre;
   }
   rendre();
 }

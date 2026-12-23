@@ -60,14 +60,15 @@
 /** L'abonnement de ce navigateur au service d'envoi (C7), tel que `POST /api/abonnement/web` le reçoit.
  *  @typedef {import('../../src/contrat.ts').EnvoiAbonnementWeb} AbonnementWeb */
 
-/** Sur Android, hors de Chrome, la variante de N2 (web/natif-web.js) : la fenêtre d'une messagerie, un autre navigateur,
- *  un navigateur sans le service d'envoi de Google ; null : Chrome, ou pas Android.
- *  @typedef {'messagerie' | 'navigateur' | 'sansMessage' | null} HorsDeChrome */
+/** Sur Android, hors de Chrome, la variante de N2 (web/natif-web.js) : la fenêtre d'une messagerie, un autre
+ *  navigateur ; null : Chrome, ou pas Android.
+ *  @typedef {'messagerie' | 'navigateur' | null} HorsDeChrome */
 
 /**
  * Les gestes que seul un navigateur sait faire.
  * @typedef {{
  *   messagesPossibles: () => boolean,
+ *   messageImpossible: () => boolean,
  *   abonnement: (cle: string) => Promise<AbonnementWeb>,
  *   desabonner: () => Promise<void>,
  *   garderPourGoogle: (garde: GardeGoogle) => void,
