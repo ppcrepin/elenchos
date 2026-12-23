@@ -3,15 +3,17 @@
 # (DECISIONS-TECHNIQUES.md 1.11).
 #
 # Ce qu'elle rejoue dans WebKit : les mêmes tests que dans Chromium, sans les changer.
-# - pages.test.ts (13 tests) : les deux tailles d'iPhone, les trois palettes, les écrans du socle et le cadre du jeu,
-#   avec un répondeur à la place du serveur.
-# - coupure.test.ts (5 tests ; le sixième, la porte web, reste dans Chromium) : le vrai serveur du jeu, sans base (la
+# - pages.test.ts : les deux tailles d'iPhone, les trois palettes, les écrans du socle et le cadre du jeu, avec un
+#   répondeur à la place du serveur.
+# - coupure.test.ts (sauf son test de la porte web, qui reste dans Chromium) : le vrai serveur du jeu, sans base (la
 #   ligne de la coupure est une fausse base en mémoire).
 #   - L'application face à un jeu coupé : ouverte jeu coupé, l'écran entier « Elenchos ne répond pas pour l'instant »,
 #     puis le jeu rouvert, « Réessayer » mène à l'accueil ; coupé pendant la partie, le bandeau.
 #   - La page /coupure : le jeton quitte l'adresse et reste pour l'onglet ; couper, recharger ; un lien refusé efface le
 #     jeton ; un lien touché de nouveau pendant une demande ; un serveur muet donne « Ce lien ne marche pas » au bout de
 #     15 secondes.
+# Le nombre de tests attendu de chaque fichier est dans la liste `FICHIERS`, en tête de la passe, à tenir à jour : un
+# autre nombre est un échec, comme un compte rendu de l'outil de test coupé avant la fin.
 # Aucune base PostgreSQL, aucune donnée de joueur, aucun secret.
 #
 # Ce qu'elle prouve : les vérifications faites dans Chromium passent aussi dans le WebKit de Playwright 1.63.0, construit

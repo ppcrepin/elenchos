@@ -11,10 +11,20 @@
 // d'une erreur que le numéro de ligne.
 // - « juste » : le navigateur s'ouvre, avant tout test (sinon, aucun test n'est lancé) ;
 // - un « réussi » ou un « échoué » par fichier : chacun tourne seul, dans son processus, l'un après l'autre, pour qu'un
-//   écran du socle en échec dans WebKit ne cache pas le résultat de la coupure. Un fichier sans aucun test, un test
-//   sauté ou « à faire », un fichier arrêté au bout de son délai comptent comme un échec : la passe dit ce qu'elle a
-//   rejoué, pas moins ;
+//   écran du socle en échec dans WebKit ne cache pas le résultat de la coupure. La passe dit ce qu'elle a rejoué, pas
+//   moins : comptent comme un échec un fichier sans aucun test, un test ou un groupe sauté ou « à faire », un fichier
+//   arrêté au bout de son délai, un autre nombre de tests que celui de la liste `FICHIERS` ci-dessous, et un compte
+//   rendu de l'outil de test qui n'arrive pas jusqu'au bout ;
 // - puis la passe entière ; si la passe elle-même casse, « échoué : la passe s'est arrêtée en erreur ».
+// Le bout du compte rendu (seconde revue de code de la passe, constat 1) : avec `forceExit`, le processus d'un fichier
+// s'arrête dès ses tests finis, et la fin de ses événements peut se perdre en route (vu sur de gros faux fichiers, de
+// 3000 tests). Un « réussi » exige donc le résumé propre au fichier (`test:summary` dont `file` est son chemin), le
+// dernier événement qui vient du processus du fichier (sur tous les faux fichiers de la revue, seuls ceux de l'outil de
+// test lui-même le suivent), et le nombre de tests attendu. Un flux coupé donne « échoué », jamais « réussi ». Après
+// chaque fichier, la passe arrête tout processus qu'il a laissé en vie (`arreterLesRestes`).
+// Ce que la passe ne voit pas (constat 5) : une erreur lancée après la fin du dernier test d'un fichier, par une
+// minuterie par exemple. `forceExit` arrête le processus avant qu'elle n'arrive ; la même erreur pendant un test est
+// bien vue.
 // Les types d'échec : « assertion » (une vérification du test), « délai d'attente » (le navigateur n'a pas montré à
 // temps ce que le test attendait), « délai » (le test ou le fichier a dépassé son temps), « erreur » (toute autre
 // erreur, dont un fichier qui ne se charge pas), « annulé » (arrêté avec son fichier), « abandonné » (par le filet de la
@@ -26,6 +36,7 @@
 // Playwright : la même version que les tests dans Chromium (`playwright-core` 1.63.0, package.json), qui porte un
 // WebKit construit pour macOS 14, 15 et 26.
 
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { run } from 'node:test';
@@ -33,11 +44,18 @@ import type { TestEvent } from 'node:test/reporters';
 import type { Browser } from 'playwright-core';
 
 const DOSSIER = import.meta.dirname;
-/** Les fichiers rejoués, dans cet ordre. */
-const FICHIERS = ['pages.test.ts', 'coupure.test.ts'] as const;
+/** Les fichiers rejoués, dans cet ordre, et le nombre de tests que chacun fait tourner dans WebKit et dans Chromium
+ *  (l'essai à blanc ; le test de la porte web de coupure.test.ts ne tourne que dans Chromium). À mettre à jour à chaque
+ *  test ajouté ou retiré : un autre nombre est un échec (« 7 tests au lieu de 5 »), pour qu'aucun test ne se perde sans
+ *  le dire. */
+const FICHIERS: readonly { fichier: string; attendus: { webkit: number; chromium: number } }[] = [
+  { fichier: 'pages.test.ts', attendus: { webkit: 13, chromium: 13 } },
+  { fichier: 'coupure.test.ts', attendus: { webkit: 5, chromium: 6 } },
+];
 /** Le temps laissé à chaque fichier ; les deux en prennent quelques secondes dans Chromium. Au bout de ce temps, l'outil
- *  de test met le fichier en échec, et arrête son processus : `forceExit` (`--test-force-exit`), sans quoi un
- *  navigateur resté ouvert le garderait en vie (revue de code de la passe, constat 1). */
+ *  de test met le fichier en échec et envoie à son processus le signal d'arrêt ; s'il survit, la passe l'arrête
+ *  (`arreterLesRestes`). `forceExit` (`--test-force-exit`), lui, arrête le processus d'un fichier dès ses tests finis,
+ *  sans quoi un navigateur resté ouvert le garderait en vie (revue de code de la passe, constat 1). */
 const DELAI_PAR_FICHIER_MS = 5 * 60_000;
 /** Le filet : une minute de plus, et la passe abandonne le fichier elle-même. */
 const FILET_MS = 60_000;
@@ -61,7 +79,7 @@ function typeDEchec(erreur: unknown): string {
     case 'testTimeoutFailure': return 'délai';
     case 'testAborted': return 'abandonné';
     case 'cancelledByParent': return 'annulé';
-    case 'hookFailure': return 'avant ou après les tests';
+    case 'hookFailed': return 'avant ou après les tests';
     case 'testCodeFailure':
       if (e.cause?.code === 'ERR_ASSERTION') return 'assertion';
       if (e.cause?.name === 'TimeoutError') return 'délai d’attente';
@@ -88,8 +106,30 @@ function lieu(fichier: string, erreur: unknown, ligneDuTest: number | undefined)
 
 type Resultat = { reussi: boolean; nombre: number; ligne: string; echecs: string[] };
 
+/** Arrête ce qu'un fichier a laissé derrière lui : un processus de la passe encore en vie quand le compte rendu du
+ *  fichier est fini. C'est le cas d'un test qui ne rend jamais la main : au bout du délai, l'outil de test envoie le
+ *  signal d'arrêt et passe à la suite, mais Playwright prend ce signal pour fermer ses navigateurs, et le processus du
+ *  fichier survit si une minuterie ou un serveur le garde en vie (vu sur un faux fichier, avec `forceExit` comme
+ *  sans). La passe, elle, ne pourrait plus se terminer, et le workflow s'arrêterait sur son délai, sans code de
+ *  sortie. */
+function arreterLesRestes(): void {
+  // `ps` donne la même chose sur macOS et sur Linux : « pid ppid », une ligne par processus ; `ps` lui-même, enfant de
+  // la passe le temps de répondre, est mis à part.
+  const r = spawnSync('ps', ['-A', '-o', 'pid=', '-o', 'ppid='], { encoding: 'utf8' });
+  const enfants = `${r.stdout ?? ''}`.split('\n').map((l) => l.trim().split(/\s+/).map(Number))
+    .filter(([pid, parent]) => parent === process.pid && pid !== r.pid && Number.isInteger(pid) && pid! > 0)
+    .map(([pid]) => pid!);
+  for (const pid of enfants) {
+    try {
+      process.kill(pid, 'SIGKILL');
+    } catch {
+      // déjà fini
+    }
+  }
+}
+
 /** Un fichier de tests, seul, dans le navigateur de la passe : réussi ou non, le nombre de tests, et ceux en échec. */
-async function rejouer(fichier: string): Promise<Resultat> {
+async function rejouer(fichier: string, attendu: number): Promise<Resultat> {
   const chemin = join(DOSSIER, fichier);
   const echecs: string[] = [];
   let nombre = 0;
@@ -98,55 +138,69 @@ async function rejouer(fichier: string): Promise<Resultat> {
   let arret: string | null = null;
   let fichierEnErreur = false;
   let succes = false;
+  /** Le résumé propre au fichier est arrivé : le compte rendu est allé jusqu'au bout. */
+  let complet = false;
   const flux = run({
     files: [chemin], isolation: 'process', timeout: DELAI_PAR_FICHIER_MS, forceExit: true,
     signal: AbortSignal.timeout(DELAI_PAR_FICHIER_MS + FILET_MS),
   });
-  for await (const ev of flux as AsyncIterable<TestEvent>) {
-    if (ev.type === 'test:summary') {
-      if (ev.data.file === undefined) succes = ev.data.success;
-      continue;
-    }
-    if (ev.type !== 'test:pass' && ev.type !== 'test:fail') continue;
-    const d = ev.data;
-    const groupe = (d.details as { type?: unknown }).type === 'suite';
-    // L'outil de test parle du fichier lui-même, sous son chemin : il n'avait aucun test, ne s'est pas chargé, ou a été
-    // arrêté.
-    const leFichier = d.name === chemin;
-    if (ev.type === 'test:pass') {
-      if (groupe) continue;
+  try {
+    for await (const ev of flux as AsyncIterable<TestEvent>) {
+      if (ev.type === 'test:summary') {
+        if (ev.data.file === undefined) succes = ev.data.success;
+        else if (ev.data.file === chemin) complet = true;
+        continue;
+      }
+      if (ev.type !== 'test:pass' && ev.type !== 'test:fail') continue;
+      const d = ev.data;
+      const groupe = (d.details as { type?: unknown }).type === 'suite';
+      // L'outil de test parle du fichier lui-même, sous son chemin : il n'avait aucun test, ne s'est pas chargé, ou a
+      // été arrêté.
+      const leFichier = d.name === chemin;
+      if (ev.type === 'test:pass') {
+        const saute = d.skip !== undefined || d.todo !== undefined;
+        // Un groupe (`describe`) ne compte que s'il est sauté ou « à faire », ou en échec plus bas : ses tests, eux, ne
+        // sont alors pas tous annoncés. Il compte alors pour un, dans le nombre de tests comme dans ceux en échec.
+        if (groupe && !saute) continue;
+        if (leFichier) {
+          vide = true;
+          continue;
+        }
+        nombre += 1;
+        if (saute) {
+          enEchec += 1;
+          echecs.push(`${d.name} (${fichier}:${d.line ?? '?'}, ${d.skip !== undefined ? 'sauté' : 'à faire'})`);
+        }
+        continue;
+      }
+      const erreur = ev.data.details.error as unknown;
+      const type = d.todo !== undefined ? 'à faire' : typeDEchec(erreur);
+      if (groupe && (erreur as { failureType?: unknown } | null)?.failureType === 'subtestsFailed') continue;
       if (leFichier) {
-        vide = true;
+        if (type === 'délai') arret = `arrêté au bout de ${duree(DELAI_PAR_FICHIER_MS)}`;
+        else if (type === 'abandonné') arret = `abandonné par la passe au bout de ${duree(DELAI_PAR_FICHIER_MS + FILET_MS)}`;
+        else fichierEnErreur = true;
+        echecs.push(`${fichier} (le fichier entier, ${type})`);
         continue;
       }
       nombre += 1;
-      if (d.skip !== undefined || d.todo !== undefined) {
-        enEchec += 1;
-        echecs.push(`${d.name} (${fichier}:${d.line ?? '?'}, ${d.skip !== undefined ? 'sauté' : 'à faire'})`);
-      }
-      continue;
+      enEchec += 1;
+      echecs.push(`${d.name} (${lieu(fichier, erreur, d.line)}, ${type})`);
     }
-    const erreur = ev.data.details.error as unknown;
-    const type = d.todo !== undefined ? 'à faire' : typeDEchec(erreur);
-    if (groupe && (erreur as { failureType?: unknown } | null)?.failureType === 'subtestsFailed') continue;
-    if (leFichier) {
-      if (type === 'délai') arret = `arrêté au bout de ${duree(DELAI_PAR_FICHIER_MS)}`;
-      else if (type === 'abandonné') arret = `abandonné par la passe au bout de ${duree(DELAI_PAR_FICHIER_MS + FILET_MS)}`;
-      else fichierEnErreur = true;
-      echecs.push(`${fichier} (le fichier entier, ${type})`);
-      continue;
-    }
-    if (!groupe) nombre += 1;
-    enEchec += 1;
-    echecs.push(`${d.name} (${lieu(fichier, erreur, d.line)}, ${type})`);
+  } finally {
+    arreterLesRestes();
   }
-  if (arret === null && !vide && !fichierEnErreur && succes && nombre > 0 && enEchec === 0) {
+  const reussi = complet && succes && arret === null && !vide && !fichierEnErreur && enEchec === 0 && nombre > 0
+    && nombre === attendu;
+  if (reussi) {
     return { reussi: true, nombre, ligne: `réussi : ${fichier}, ${tests(nombre)} dans ${moteur}`, echecs: [] };
   }
   const detail = arret ?? (vide ? 'aucun test n’a tourné'
     : fichierEnErreur ? 'le fichier s’est arrêté en erreur'
       : enEchec > 0 ? `${enEchec} en échec sur ${tests(nombre)}`
-        : nombre === 0 ? 'aucun test n’a tourné' : `${tests(nombre)}, mais l’outil de test s’est arrêté en erreur`);
+        : !complet ? `${tests(nombre)}, mais le compte rendu de l’outil de test s’est arrêté avant la fin`
+          : !succes ? `${tests(nombre)}, mais l’outil de test s’est arrêté en erreur`
+            : nombre === 0 ? 'aucun test n’a tourné' : `${tests(nombre)} au lieu de ${attendu}`);
   return { reussi: false, nombre, ligne: `échoué : ${fichier}, ${detail} dans ${moteur}`, echecs };
 }
 
@@ -174,8 +228,8 @@ async function passe(): Promise<boolean> {
   ecrire(`juste : ${moteur} ${versionDuMoteur} s’ouvre (Playwright ${version})`);
   let total = 0;
   let toutReussi = true;
-  for (const fichier of FICHIERS) {
-    const r = await rejouer(fichier);
+  for (const { fichier, attendus } of FICHIERS) {
+    const r = await rejouer(fichier, attendus[navigateur]);
     ecrire(r.ligne);
     for (const e of r.echecs) ecrire(`- en échec : ${e}`);
     toutReussi &&= r.reussi;
