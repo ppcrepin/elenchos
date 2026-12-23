@@ -51,7 +51,7 @@
 // - « éveillé » (règle 5, la pause et le sommeil) : le jugement de 18h la veille, que tient ../eveil.ts (lot 2 du jeu
 //   entier) : au moins trois membres hors pause parmi ceux arrivés avant la fermeture du texte d − 1 (le décor des
 //   journées de regles.md : « Amis », créé le mercredi, n'a sa première manche que le jeudi). Il se fige dans la ligne
-//   de `journee_cercle` à la première lecture d'Aujourd'hui à partir de 18h10, à l'ouverture d'une manche, et juste
+//   de `journee_cercle` à la première lecture d'Aujourd'hui à partir de 18h11, à l'ouverture d'une manche, et juste
 //   avant un départ (`avantDepart`). Une manche déjà ouverte reste jouable même si un départ fait passer le cercle sous
 //   trois membres dans la journée ;
 // - une manche ouverte dont un départ a retiré toutes les cartes n'a plus rien à jouer : elle est sautée (« rien »), ou
@@ -749,7 +749,7 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
         if (avecSession(ctx) && ctx.session.etat !== 'compte') return { erreur: 'etape_incorrecte' };
         return geste(ctx, ['introuvable', 'etape_incorrecte'], async (c, x) => {
           if (!UUID.test(e.cercle)) throw new Refus('introuvable');
-          // La manche s'ouvre sur l'éveil du jour : à partir de 18h10, il se fige ici s'il ne l'est pas déjà (../eveil.ts).
+          // La manche s'ouvre sur l'éveil du jour : à partir de 18h11, il se fige ici s'il ne l'est pas déjà (../eveil.ts).
           await figerLesEveils(c, x.session.joueur, x.maintenant);
           const j = await lireJournee(c, cle(), x.session.joueur, x.maintenant);
           if (!j.cercles.some((k) => k.id === e.cercle)) throw new Refus('introuvable');
@@ -835,7 +835,7 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
     const places = (await c.query<{ membre: string; cercle: string }>(
       'SELECT id AS membre, cercle_id AS cercle FROM membre WHERE joueur_id = $1', [joueur])).rows
       .filter((p) => cercles === undefined || cercles.includes(p.cercle));
-    // L'éveil du jour (et, le lundi, celui du dimanche) se fige avant que le départ ne change les membres (../eveil.ts).
+    // L'éveil du jour et celui du dernier dimanche se figent avant que le départ ne change les membres (../eveil.ts).
     await figerAvantDepart(c, places.map((p) => p.cercle), maintenant);
     for (const p of places) {
       const manches = (await c.query<{ id: string; devineur: string; texte: string }>(
