@@ -55,7 +55,7 @@ Quand le serveur refuse avec `non_connecte`, l'écran de fin de l'effacement dit
 | R4 | plus d'`oublierJeton` dans `reglages.js` | les 3 tests de compte dans Chrome et la reconnexion dans Chrome ; l'iPhone passe, ce qui est attendu : `client.js` efface déjà le trousseau |
 | R5 | plus d'`oublierJeton` dans `entree.js` | le refus de la carte dans Chrome (la marque reste) |
 | R6 | plus d'`oublierJeton` dans `compte.js` | les deux chemins de `compte.js` dans Chrome |
-| R7 | plus de `focaliserTitre()` | les 3 tests de compte sur l'iPhone ; Chrome passe |
+| R7 | plus de `focaliserTitre()` | les 6 tests de compte, sur l'iPhone et dans Chrome (corrigé d'après la revue de code, constat 6 : la première version disait « Chrome passe », à tort) |
 | R9 | la phrase du joueur provisoire change d'un signe | « Les mots » et les 6 tests des chemins provisoires |
 | R10 | l'apostrophe droite remplace la typographique | « Les mots » |
 
