@@ -225,6 +225,8 @@ describe('la porte web contre le vrai serveur (VOIE_WEB=oui)', () => {
 
         // Le texte du jour, puis l'accord de Chrome et l'abonnement (C5, C7).
         await verifie(page, 'repondre');
+        await page.getByRole('button', { name: 'Donner mon avis' }).click();
+        await attendreEcran(page, 'avis');
         await page.getByRole('button', { name: 'Favorable', exact: true }).click();
         await page.getByRole('button', { name: 'Suivant' }).click();
         await attendreEcran(page, 'raison');

@@ -8,10 +8,15 @@
 
 export const REPONDRE = Object.freeze({
   tonAvis: 'Ton avis ?',
+  /** Répondre en trois écrans, le texte, l'avis, la raison (D-114, point 1 ; les mots de la seconde maquette,
+   *  aujourdhui-revu-ux-da-2.md, partie 1.5) : sous le texte, le bouton ; sur l'avis, le retour au texte ; sur la
+   *  raison, l'avis en rappel et « Changer » (avant : « ← Changer ma position » et « {titre} · Ton avis : {position} »). */
+  donnerAvis: 'Donner mon avis',
+  relireTexte: 'Relire le texte',
+  rappelAvisCourt: 'Ton avis : {position}',
+  changer: 'Changer',
   quaPese: 'Qu’est-ce qui a le plus pesé ?',
   definitive: 'Ta réponse sera définitive.',
-  changerPosition: 'Changer ma position',
-  rappelAvis: '{titre} · Ton avis : {position}',
 
   /** La phrase au-dessus du texte (1.12, 5.12 ; `EtapeRepondre.rienADeviner` ; produit.md §5). Sur 5.12
    *  (`aujourd_hui`), elle revient le 23 décembre 2026 : la frise du jour n'a plus de mots pour dire « rien

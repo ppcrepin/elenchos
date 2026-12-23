@@ -90,6 +90,8 @@ function serveur(o: {
 
 const texte = async (page: import('playwright-core').Page) => (await page.locator('#application').innerText()).replace(/\s+/g, ' ');
 /** Un mot dans le texte de l'écran : les étiquettes sont en capitales par le style (`text-transform`), d'où la casse ignorée. */
+/** Les espaces insécables de la typographie (composants.js, `typographier`) lus comme des espaces ordinaires. */
+const un = (x: string) => x.replace(/\s+/g, ' ').trim();
 const dedans = (tout: string, mot: string) => tout.toLocaleLowerCase('fr').includes(mot.replace(/\s+/g, ' ').toLocaleLowerCase('fr'));
 
 /** Attend qu'une condition lue dans la page devienne vraie (on lit, on attend, on relit). */
@@ -101,8 +103,13 @@ async function attendre(condition: () => Promise<boolean>, delaiMs = 5000): Prom
   }
 }
 
-/** Choisir une position, puis « Suivant », puis une raison. */
+/** Depuis le texte (trois écrans depuis le 24 décembre 2026, D-114, point 1) : « Donner mon avis », une position,
+ *  « Suivant », puis une raison. Depuis l'écran de l'avis, les mêmes gestes sans le premier. */
 async function choisir(page: import('playwright-core').Page, position: string, raison: string) {
+  if (await page.locator('section.ecran[data-ecran="repondre"]').count() > 0) {
+    await page.getByRole('button', { name: 'Donner mon avis' }).click();
+    await attendreEcran(page, 'avis');
+  }
   await page.getByRole('button', { name: position, exact: true }).click();
   await page.getByRole('button', { name: 'Suivant' }).click();
   await attendreEcran(page, 'raison');
@@ -112,24 +119,38 @@ async function choisir(page: import('playwright-core').Page, position: string, r
 describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
   for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
     for (const theme of ['clair', 'sombre', 'soir'] as Theme[]) {
-      test(`${taille}, ${theme} : le texte, la position, la raison, « Valider », puis l’attente de 18h`, async () => {
+      test(`${taille}, ${theme} : le texte, puis l’avis, puis la raison, « Valider », puis l’attente de 18h`, async () => {
         const srv = serveur({ avant: aRepondre(), apres: enAttendant() });
         const o = await ouvrirPage({ taille, theme, pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
         try {
           await attendreEcran(o.page, 'repondre');
           assert.deepEqual(await verifierEcran(o.page), []);
           const t23 = await texte(o.page);
+          // Le premier écran : le texte seul, d'un bloc, puis « Donner mon avis » (D-114, point 1).
           for (const mot of ['Aujourd’hui · jeudi', 'Un vrai texte de l’Assemblée nationale · auteur masqué', TEXTE.titre, ...TEXTE.lignes,
-            'Résumé et raisons rédigés avec une IA, d’après le texte et les débats.', 'Ton avis ?', 'Très défavorable', 'Très favorable']) {
+            'Résumé et raisons rédigés avec une IA, d’après le texte et les débats.', 'Donner mon avis']) {
             assert.ok(dedans(t23, mot), `${mot} dans « ${t23} »`);
           }
-          // La mention IA est sous les trois lignes, avant « Ton avis ? » (mots-etape2.md, partie 9).
-          assert.ok(t23.indexOf('L’essai durerait deux ans.') < t23.indexOf('Résumé et raisons') && t23.indexOf('Résumé et raisons') < t23.indexOf('Ton avis ?'));
-          // « Suivant » attend une position.
-          assert.equal(await o.page.getByRole('button', { name: 'Suivant' }).getAttribute('aria-disabled'), 'true');
+          // La mention IA est sous les trois lignes (mots-etape2.md, partie 9) ; « Ton avis ? » est l'écran suivant.
+          assert.ok(t23.indexOf('L’essai durerait deux ans.') < t23.indexOf('Résumé et raisons'));
+          for (const mot of ['Ton avis ?', 'Très défavorable', 'Suivant']) assert.ok(!dedans(t23, mot), `${mot} pas sur l’écran du texte`);
           // L'écran Répondre est signalé une fois au serveur (règle 6).
           await attendre(async () => srv.corpsDe('POST /api/repondre/ouvrir').length === 1);
           assert.deepEqual(srv.corpsDe('POST /api/repondre/ouvrir'), [{ texte: 'T05' }]);
+
+          // Le deuxième : « ← Relire le texte », la frise, le titre en rappel, « Ton avis ? », les cinq positions.
+          await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+          await attendreEcran(o.page, 'avis');
+          assert.deepEqual(await verifierEcran(o.page), []);
+          const tAvis = await texte(o.page);
+          for (const mot of ['← Relire le texte', TEXTE.titre, 'Ton avis ?', 'Très défavorable', 'Défavorable', 'Neutre', 'Favorable', 'Très favorable']) {
+            assert.ok(dedans(tAvis, mot), `${mot} dans « ${tAvis} »`);
+          }
+          for (const mot of [...TEXTE.lignes, 'Résumé et raisons']) assert.ok(!dedans(tAvis, mot), `${mot} pas sur l’écran de l’avis`);
+          assert.equal(await o.page.locator('section.ecran .corps > .frise').count(), 1, 'la frise sur l’avis');
+          assert.equal(await o.page.locator('section.ecran .corps > .titre-rappel').innerText(), TEXTE.titre);
+          // « Suivant » attend une position.
+          assert.equal(await o.page.getByRole('button', { name: 'Suivant' }).getAttribute('aria-disabled'), 'true');
 
           await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
           assert.equal(await o.page.getByRole('button', { name: 'Favorable', exact: true }).getAttribute('aria-pressed'), 'true');
@@ -137,11 +158,18 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
           await attendreEcran(o.page, 'raison');
           assert.deepEqual(await verifierEcran(o.page), []);
           const t24 = await texte(o.page);
-          for (const mot of ['← Changer ma position', 'Caméras intelligentes dans les gares · Ton avis : Favorable', 'Qu’est-ce qui a le plus pesé ?',
+          for (const mot of ['Ton avis : Favorable', 'Changer', 'Qu’est-ce qui a le plus pesé ?',
             '« Une alerte plus rapide peut éviter un drame. »', 'Aucune de ces raisons', 'Ta réponse sera définitive.']) {
             assert.ok(dedans(t24, mot), `${mot} dans « ${t24} »`);
           }
           assert.ok(!t24.includes('Résumé et raisons'), 'pas de mention IA sur l’écran de la raison');
+          // Un écran de passage (D-114, point 1) : ni frise ni titre ; l'avis et « Changer » sur une rangée ; « Ta réponse
+          // sera définitive. » sous « Valider », en bas.
+          assert.equal(await o.page.locator('section.ecran .frise').count(), 0, 'pas de frise sur la raison');
+          assert.ok(!dedans(t24, TEXTE.titre), 'pas de titre sur la raison');
+          assert.deepEqual((await o.page.locator('.corps > .rappel > *').allInnerTexts()).map(un), ['Ton avis : Favorable', 'Changer']);
+          assert.deepEqual(await o.page.locator('section.ecran .bas > *').evaluateAll((l) => l.map((e) => e.textContent)).then((x) => x.slice(0, 2)),
+            ['Valider', 'Ta réponse sera définitive.']);
           assert.equal(await o.page.getByRole('button', { name: 'Valider' }).getAttribute('aria-disabled'), 'true');
           await o.page.getByRole('button', { name: '« Les agents ne peuvent pas tout voir. »' }).click();
           await o.page.getByRole('button', { name: 'Valider' }).click();
@@ -190,14 +218,20 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
     }
   }
 
-  test('« Changer ma position » ramène au texte, le choix gardé ; « Aucune de ces raisons » part comme « aucune »', async () => {
+  test('« Changer » ramène à l’avis, le choix gardé ; « Relire le texte » aussi ; « Aucune de ces raisons » part comme « aucune »', async () => {
     const srv = serveur({ avant: aRepondre(), apres: enAttendant() });
     const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'repondre');
       await choisir(o.page, 'Neutre', 'Aucune de ces raisons');
-      await o.page.getByRole('button', { name: '← Changer ma position' }).click();
+      await o.page.getByRole('button', { name: 'Changer', exact: true }).click();
+      await attendreEcran(o.page, 'avis');
+      assert.equal(await o.page.getByRole('button', { name: 'Neutre', exact: true }).getAttribute('aria-pressed'), 'true');
+      // « ← Relire le texte » mène au texte, et « Donner mon avis » rend la position choisie.
+      await o.page.getByRole('button', { name: '← Relire le texte' }).click();
       await attendreEcran(o.page, 'repondre');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
       assert.equal(await o.page.getByRole('button', { name: 'Neutre', exact: true }).getAttribute('aria-pressed'), 'true');
       await choisir(o.page, 'Très défavorable', 'Aucune de ces raisons');
       await o.page.getByRole('button', { name: 'Valider' }).click();
@@ -451,7 +485,8 @@ describe('Après 18h : le refus, la réponse en retard ; sans réseau (N18)', ()
       await attendre(async () => (await texte(o.page)).includes('Pas encore envoyé : pas de connexion. Garde Elenchos ouvert, ça partira dès que le réseau revient.'));
       assert.deepEqual(await verifierEcran(o.page), []);
       // Le choix reste et ne peut plus changer ; « Valider » attend le renvoi.
-      assert.equal(await o.page.getByRole('button', { name: '← Changer ma position' }).count(), 0);
+      assert.equal(await o.page.getByRole('button', { name: 'Changer', exact: true }).count(), 0);
+      assert.deepEqual((await o.page.locator('.corps > .rappel > *').allInnerTexts()).map(un), ['Ton avis : Favorable']);
       assert.equal(await o.page.getByRole('button', { name: 'Valider' }).getAttribute('aria-disabled'), 'true');
       await o.page.evaluate("window.dispatchEvent(new Event('online'))");
       await attendreEcran(o.page, 'en_attendant');

@@ -481,7 +481,7 @@ export function bandeauArrivee(a, g) {
 }
 
 /** « Ton cercle {nom} est créé. », une fois : sur Aujourd'hui, dès son premier dessin après la création, et tant que
- *  l'écran se redessine sans recharger (un choix de position, la raison puis « Changer ma position »). Le dessin ne
+ *  l'écran se redessine sans recharger (l'avis puis « ← Relire le texte », la raison puis « Changer »). Le dessin ne
  *  change rien : c'est le chargement qui l'efface (`avancerBandeauCree`). Rien n'est envoyé au serveur.
  *  @returns {HTMLElement | null} */
 function bandeauCree() {

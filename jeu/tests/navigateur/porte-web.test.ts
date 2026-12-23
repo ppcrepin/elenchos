@@ -306,6 +306,8 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
 
         // Le texte du jour, puis l'attente de 18h et le bloc du message, avec les mots de la porte web.
         await verifie(page, 'repondre');
+        await page.getByRole('button', { name: 'Donner mon avis' }).click();
+        await attendreEcran(page, 'avis');
         await page.getByRole('button', { name: 'Favorable', exact: true }).click();
         await page.getByRole('button', { name: 'Suivant' }).click();
         await attendreEcran(page, 'raison');
@@ -810,6 +812,8 @@ describe('le message de 18h dans Chrome (C7)', () => {
       await attendre(() => srv.corpsDe('POST /api/deviner/poser').length === 1);
       await page.getByRole('button', { name: 'Valider' }).click();
       await verifie(page, 'repondre');
+      await page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(page, 'avis');
       await page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await page.getByRole('button', { name: 'Suivant' }).click();
       await attendreEcran(page, 'raison');

@@ -335,8 +335,13 @@ describe('le créateur, après Inviter (onboarding.md, étape 6)', () => {
         const tout = await texte(o.page);
         // En haut, sous la frise, puis la bannière de 1.12 et le texte du jour.
         assert.ok(tout.indexOf('Ton cercle Les Martin est créé.') < tout.indexOf('Rien à deviner pour l’instant'), tout);
-        // Un choix de position redessine l'écran : le bandeau reste.
+        // L'avis, puis le retour au texte, redessinent l'écran (trois écrans depuis le 24 décembre 2026, D-114) : le
+        // bandeau reste.
+        await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+        await attendreEcran(o.page, 'avis');
         await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+        await o.page.getByRole('button', { name: '← Relire le texte' }).click();
+        await attendreEcran(o.page, 'repondre');
         assert.equal(await o.page.locator('.band', { hasText: 'Ton cercle Les Martin est créé.' }).count(), 1);
         if (ensuite === 'un autre onglet') {
           // Un autre onglet, puis le retour : Aujourd'hui est relu, le bandeau ne revient pas.
@@ -457,6 +462,8 @@ describe('la session change : rien de l’ancienne ne reste', () => {
     const o = await ouvrirPage({ pont: { jeton: 'A'.repeat(43) }, api });
     try {
       await attendreEcran(o.page, 'repondre');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       assert.equal(await o.page.locator('[aria-pressed="true"]').count(), 1);
       etat = DEHORS;
@@ -464,7 +471,10 @@ describe('la session change : rien de l’ancienne ne reste', () => {
       await attendreEcran(o.page, 'accueil');
       etat = ETAT;
       await relire(o.page);
+      // La session suivante repart du texte, et son avis n'a rien de choisi.
       await attendreEcran(o.page, 'repondre');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
       await new Promise((r) => setTimeout(r, 300));
       assert.deepEqual(await o.page.locator('[aria-pressed="true"]').allInnerTexts(), [], 'rien de choisi');
     } finally {
@@ -488,6 +498,8 @@ describe('la session change : rien de l’ancienne ne reste', () => {
     const o = await ouvrirPage({ pont: { jeton: 'A'.repeat(43) }, api });
     try {
       await attendreEcran(o.page, 'repondre');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await o.page.getByRole('button', { name: 'Suivant' }).click();
       await attendreEcran(o.page, 'raison');
@@ -506,6 +518,8 @@ describe('la session change : rien de l’ancienne ne reste', () => {
       await o.page.evaluate(`window.dispatchEvent(new Event('online'))`);
       await new Promise((r) => setTimeout(r, 500));
       assert.equal(envois.length, 1, 'rien n’est reparti');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
       assert.deepEqual(await o.page.locator('[aria-pressed="true"]').allInnerTexts(), []);
     } finally {
       await o.fermer();

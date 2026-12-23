@@ -341,6 +341,11 @@ describe('VoiceOver (constat 2)', () => {
       await attendreEcran(o.page, 'repondre');
       await pause(300);
       assert.equal(await o.page.evaluate('document.activeElement?.tagName ?? null'), 'H1', 'à l’arrivée, le titre a la main');
+      // Les positions sont sur le deuxième écran (D-114, point 1) : « Donner mon avis » donne la main à « Ton avis ? ».
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
+      await pause(300);
+      assert.equal(await o.page.evaluate("document.activeElement?.textContent?.replace(/\\s+/g, ' ') ?? null"), 'Ton avis ?', 'sur l’avis, la question a la main');
       await o.page.evaluate(`(() => { globalThis.__titre = 0; document.addEventListener('focusin', (e) => { if (e.target.matches('h1, h2')) globalThis.__titre += 1; }); })()`);
       for (const nom of ['Favorable', 'Neutre', 'Défavorable']) {
         await o.page.evaluate(`[...document.querySelectorAll('section.ecran button')].find((b) => b.textContent.trim() === '${nom}').click()`);
@@ -567,6 +572,8 @@ describe('ce qui revient après le changement de session ne range rien (constat 
     const o = await ouvrirPage({ pont: { jeton: JETON_A }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'repondre');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await o.page.getByRole('button', { name: 'Suivant' }).click();
       await attendreEcran(o.page, 'raison');

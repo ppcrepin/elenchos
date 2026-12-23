@@ -424,3 +424,13 @@ button.listrow { cursor: pointer; min-height: 44px; }
   [data-ecran="en_attendant"] .corps { gap: 6px; }
   [data-ecran="en_attendant"] .soiree { padding-top: 12px; padding-bottom: 10px; }
 }
+/* Répondre en trois écrans (D-114, point 1 ; aujourdhui-revu-ux-da-2.md, partie 1.5) : le texte seul, d'un bloc ; sur
+   l'avis, le titre en rappel sur une ligne ; sur la raison, l'avis en rappel et « Changer » sur une rangée, les raisons
+   un peu plus petites */
+.texte-du-jour { display: grid; gap: 8px; }
+.texte-du-jour .ttl { margin: 0; }
+.titre-rappel { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rappel { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; font-size: 0.9rem; color: var(--muted); }
+.rappel > .link { flex: none; }
+[data-ecran="raison"] .opt { font-size: 0.9375rem; line-height: 1.3; padding: 7px 10px; }
+[data-ecran="raison"] .opts { gap: 5px; }

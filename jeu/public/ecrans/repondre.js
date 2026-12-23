@@ -20,13 +20,15 @@
 // partie 1) : la frise du jour à la place du repère en mots (ecrans/aujourdhui.js, `friseDuJour`) ; sur 5.12, la
 // phrase « Rien à deviner aujourd'hui. » revient (la frise n'a plus de mots pour le dire) ; « Voir mon portrait › »
 // sous la phrase du jour (il ouvre Moi) ; sur 1.13, la raison d'inviter sous « Il faut trois joueurs pour deviner. ».
-// Le 24 décembre (lot A ; docs/etape-6/rapports/aujourdhui-revu-ux-da.md, parties 1.4 à 1.6), l'attente de 18h passe
+// Le 24 décembre (lot A ; D-114, point 1), Répondre passe en trois écrans, chaque jour et sur tous les téléphones : le
+// texte (`repondre`), l'avis (`avis`), la raison (`raison`, sans la frise).
+// Le 24 décembre aussi (docs/etape-6/rapports/aujourdhui-revu-ux-da.md, parties 1.4 à 1.6), l'attente de 18h passe
 // de sept blocs à quatre : la frise ; la carte du soir (la question de ce qui se révèle, `EtapeEnAttendant.ceSoir`, le
 // compte à rebours, le message de 18h) ; la phrase du jour ; qui a déjà joué, en une phrase. La bannière de 1.12 et
 // 5.12 devient une ligne simple.
 
 import {
-  avis, boite, btn1, btn2, compteARebours, ecran, h, label, lien, lignes, nomPosition, p, positions, q, raisons,
+  avis, boite, btn1, btn2, compteARebours, ecran, h, label, lien, lignes, nomPosition, p, positions, raisons,
   retour, small, t,
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
@@ -53,8 +55,9 @@ const RENVOI_MS = 15_000;
 const memoire = {
   /** Le texte dont on garde le choix ; un autre texte remet tout à zéro. @type {string | null} */
   texte: null,
-  /** @type {'position' | 'raison'} */
-  ecran: 'position',
+  /** L'écran du jour : le texte, puis l'avis, puis la raison, chacun le sien (D-112 ; D-114, point 1).
+   *  @type {'texte' | 'position' | 'raison'} */
+  ecran: 'texte',
   /** @type {Position | null} */
   position: null,
   /** @type {ChoixRaison | null} */
@@ -96,7 +99,7 @@ export function oublierRepondre() {
 }
 
 function oublierLeChoix() {
-  memoire.ecran = 'position';
+  memoire.ecran = 'texte';
   memoire.position = null;
   memoire.raison = null;
   memoire.issue = null;
@@ -163,14 +166,15 @@ export function dessinerRepondre(vue, g, a, etape, onglets) {
     memoire.signales.add(texte.id);
     void signaler(g, texte.id);
   }
-  return memoire.ecran === 'raison' && memoire.position !== null
-    ? dessinerRaison(vue, g, a, etape, onglets, memoire.position)
-    : dessinerPosition(vue, g, a, etape, onglets);
+  if (memoire.ecran === 'raison' && memoire.position !== null) return dessinerRaison(vue, g, a, etape, onglets, memoire.position);
+  return memoire.ecran === 'position' ? dessinerPosition(vue, g, a, etape, onglets) : dessinerTexte(vue, g, a, etape, onglets);
 }
 
-/** 2.3 (1.12, 5.12) : le texte, puis « Ton avis ? ». @param {Vue} vue @param {Gestes} g @param {Aujourdhui} a
- *  @param {EtapeRepondre} etape @param {HTMLElement} onglets */
-function dessinerPosition(vue, g, a, etape, onglets) {
+/** 2.3 (1.12, 5.12), le premier des trois écrans : le texte seul, puis « Donner mon avis ». Le chemin est le même tous
+ *  les jours, sur tous les téléphones (D-114, point 1 ; aujourdhui-revu-ux-da-2.md, partie 1.5) : le texte a son temps,
+ *  lu avant d'être jugé. @param {Vue} vue @param {Gestes} g @param {Aujourdhui} a @param {EtapeRepondre} etape
+ *  @param {HTMLElement} onglets */
+function dessinerTexte(vue, g, a, etape, onglets) {
   const x = etape.texte;
   // La phrase de 1.12 et celle de 5.12 (« Rien à deviner aujourd'hui. », revenue le 23 décembre 2026 : la frise n'a
   // plus de mots pour le dire ; premier-jour-ux.md, partie 2). Sans boîte depuis le 24 décembre : la frise dit déjà
@@ -192,12 +196,32 @@ function dessinerPosition(vue, g, a, etape, onglets) {
       friseDuJour(a),
       bandeauArrivee(a, g),
       bandeau,
-      label(t(C.etiquetteTexte)),
-      h('h2', { classe: 'ttl' }, x.titre),
-      lignes(x.lignes),
-      // N4, la mention IA : sous les trois lignes, avant « Ton avis ? », jamais repliée (mots-etape2.md, partie 9).
-      small(t(C.mentionIA)),
-      q(t(R.tonAvis)),
+      h('div', { classe: 'texte-du-jour' },
+        label(t(C.etiquetteTexte)),
+        h('h2', { classe: 'ttl', tabindex: -1 }, x.titre),
+        lignes(x.lignes),
+        // N4, la mention IA : sous les trois lignes, avant « Ton avis ? » (l'écran suivant), jamais repliée
+        // (mots-etape2.md, partie 9).
+        small(t(C.mentionIA))),
+    ],
+    bas: btn1(R.donnerAvis, () => { memoire.ecran = 'position'; g.rendre(); focaliserTitre(); }, { inactif: vue.occupe }),
+  });
+}
+
+/** 2.3, le deuxième écran : « Ton avis ? » et les cinq positions, sous le titre en rappel. Un écran de passage, comme la
+ *  raison : ni la ligne de la révélation, ni celle du défi (E3 ; ecrans/aujourdhui.js, compte.js : elles ne vont que sur
+ *  `repondre`). @param {Vue} vue @param {Gestes} g @param {Aujourdhui} a @param {EtapeRepondre} etape
+ *  @param {HTMLElement} onglets */
+function dessinerPosition(vue, g, a, etape, onglets) {
+  const x = etape.texte;
+  return ecran({
+    nom: 'avis',
+    onglets,
+    corps: [
+      retour(R.relireTexte, () => { memoire.ecran = 'texte'; g.rendre(); focaliserTitre(); }),
+      friseDuJour(a),
+      h('p', { classe: 'small titre-rappel' }, x.titre),
+      h('h2', { classe: 'q', tabindex: -1 }, t(R.tonAvis)),
       positions(memoire.position, (pos) => { memoire.position = pos; g.rendre(); }),
     ],
     bas: btn1(C.boutons.suivant, () => {
@@ -210,7 +234,9 @@ function dessinerPosition(vue, g, a, etape, onglets) {
   });
 }
 
-/** 2.4 : la raison, puis « Valider ». @param {Vue} vue @param {Gestes} g @param {Aujourdhui} a
+/** 2.4, le troisième écran : la raison, puis « Valider ». Un écran de passage, sans la frise (D-104, point 2, modifié par
+ *  D-114) : l'avis en rappel et « Changer » sur une rangée ; « Ta réponse sera définitive. » sous « Valider », comme la
+ *  ligne de Deviner (aujourdhui-revu-ux-da-2.md, partie 1.5). @param {Vue} vue @param {Gestes} g @param {Aujourdhui} a
  *  @param {EtapeRepondre} etape @param {HTMLElement} onglets @param {Position} position */
 function dessinerRaison(vue, g, a, etape, onglets, position) {
   const x = etape.texte;
@@ -223,16 +249,15 @@ function dessinerRaison(vue, g, a, etape, onglets, position) {
     nom: 'raison',
     onglets,
     corps: [
-      fige ? null : retour(R.changerPosition, () => { memoire.ecran = 'position'; memoire.raison = null; memoire.avis = null; g.rendre(); }),
-      // La frise, Répondre en cours (mots-etape2.md, partie 14 ; la frise du 23 décembre 2026).
-      friseDuJour(a),
-      small(remplir(R.rappelAvis, { titre: x.titre, position: t(nomPosition(position)) })),
+      h('div', { classe: 'rappel' },
+        h('span', null, remplir(R.rappelAvisCourt, { position: t(nomPosition(position)) })),
+        fige ? null : lien(R.changer, () => { memoire.ecran = 'position'; memoire.raison = null; memoire.avis = null; g.rendre(); focaliserTitre(); })),
       h('h2', { classe: 'q', tabindex: -1 }, t(R.quaPese)),
       raisons(x.raisons, memoire.raison, (r) => { if (!fige && !occupe) { memoire.raison = r; g.rendre(); } }),
-      small(t(R.definitive)),
     ],
     bas: [
       btn1(C.boutons.valider, () => void valider(g, x.id), { inactif: memoire.raison === null || occupe || attend }),
+      small(t(R.definitive)),
       avis(memoire.avis),
     ],
   });
