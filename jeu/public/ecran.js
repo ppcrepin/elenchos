@@ -29,6 +29,10 @@
 // le Mac est refusé. Le
 // serveur ne lit pas l'appareil (P-07). Les deux adresses que l'application reçoit d'iOS se lisent ici aussi
 // (`jetonDuLien`, `codeDuRetourGoogle` ; CONTRAT.md, partie 4) : toute autre adresse est ignorée.
+// La porte web (D-094 ; docs/etape-6/android-construction.md, C2) ajoute deux appareils, lus dans le navigateur
+// (web/natif-web.js) : `android`, qui joue, et `ordinateur`, refusé comme le Mac (ligne 1, avec les mots de la porte
+// web). Un iPhone ou un iPad qui ouvre /jouer/ n'arrive pas ici : la page mène à l'application (app.js). Ces deux
+// valeurs n'existent jamais dans l'application.
 
 /** @typedef {import('../src/contrat.ts').Etat} Etat */
 /** @typedef {import('../src/contrat.ts').Reponse<Etat>} ReponseEtat */
@@ -37,7 +41,7 @@
 /** @typedef {import('../src/contrat.ts').AnnonceArrivee} AnnonceArrivee */
 /** @typedef {import('../src/contrat.ts').DefiEnCours} DefiEnCours */
 /** @typedef {import('./onglets.js').Onglet} Onglet */
-/** @typedef {'iphone' | 'ipad' | 'mac'} Appareil */
+/** @typedef {'iphone' | 'ipad' | 'mac' | 'android' | 'ordinateur'} Appareil */
 /** @typedef {'ok' | 'hors_ligne' | 'injoignable'} Reseau */
 /**
  * L'écran à montrer, avec ce qu'il lui faut de l'état.
@@ -87,6 +91,8 @@ export function choisirEcran(entree) {
   // 1. L'appareil, avant tout appel : le Mac seulement. L'iPad joue, en mode compatibilité iPhone (D-054 : pas de
   // version iPad dédiée ; une application iPhone doit marcher sur iPad, règle 2.4.1 d'Apple).
   if (entree.appareil === 'mac') return seul({ ecran: 'appareil' });
+  // La porte web : un ordinateur, comme le Mac (C2).
+  if (entree.appareil === 'ordinateur') return seul({ ecran: 'appareil' });
   // 2. La version minimale.
   if (entree.fabricationMinimale !== null && entree.fabrication < entree.fabricationMinimale) return seul({ ecran: 'mise_a_jour' });
   // 3. Le réseau : rien de chargé, l'écran entier ; sinon le dernier état, sous le bandeau.

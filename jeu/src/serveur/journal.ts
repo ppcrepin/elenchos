@@ -34,7 +34,7 @@ const ROUTES_DU_CONTRAT = [
   'GET /api/moi', 'GET /api/moi/titres', 'GET /api/moi/historique', 'GET /api/reglages', 'POST /api/message',
   'GET /api/droits', 'POST /api/tout-effacer', 'POST /api/deconnexion',
   'POST /api/reglages/pseudo', 'POST /api/reglages/mesures', 'GET /api/reglages/donnees',
-  'POST /api/abonnement', 'POST /api/geste', 'POST /api/duree-raison', 'POST /api/compteur',
+  'POST /api/abonnement', 'POST /api/abonnement/web', 'POST /api/geste', 'POST /api/duree-raison', 'POST /api/compteur',
   'POST /dev/connexion', 'POST /dev/horloge',
 ] as const;
 
@@ -45,12 +45,15 @@ export const ROUTES_ALIGNEES: Egales<(typeof ROUTES_DU_CONTRAT)[number], keyof R
 
 /** Les routes, sous forme de modèle : celles du contrat, `POST /api/recu` (l'extension de réception, hors de
  *  `Routes`), les navigations web (CONTRAT.md, 2.14) et les fichiers de ces pages. Toute autre adresse s'écrit
- *  « (autre) ». */
+ *  « (autre) ». La porte web (CONTRAT.md, partie 12) ajoute ses deux pages, la page qui tire les clés de son message,
+ *  et ses fichiers (« GET (fichier) ») : réglage VOIE_WEB éteint, elles s'écrivent « (autre) », comme toute adresse
+ *  inconnue (serveur.ts). */
 export const ROUTES = [
   ...ROUTES_DU_CONTRAT,
   'POST /api/recu',
   'GET /', 'GET /confidentialite', 'GET /invitation', 'GET /.well-known/apple-app-site-association',
   'POST /connexion/google/retour', 'GET (fichier)',
+  'GET /jouer/', 'GET /jouer/connexion', 'GET /preparer-message',
   '(autre)',
 ] as const;
 export type Route = (typeof ROUTES)[number];
@@ -78,6 +81,10 @@ const DETAILS = [
   // « Tout effacer » (étape 2, travail 2-9 ; revocation.ts) : la révocation chez Apple, faite ou non ; la raison d'un
   // échec va dans `erreur`, tirée d'une liste fermée (`RAISONS_REVOCATION`), jamais une réponse d'Apple.
   'revocation faite', 'revocation echouee',
+  // La porte web (D-094 ; CONTRAT.md, partie 12) : allumée au démarrage (`nombre` : 1 si les clés de son message sont
+  // lues, 0 sinon), ou impossible (la page de l'application n'a pas la forme attendue) ; un message parti par le web, le
+  // soir ou à une arrivée ; un abonnement retiré parce que le service a répondu 404 ou 410 ; la fin des envois du soir.
+  'porte web', 'porte web impossible', 'creneau web', 'arrivee web', 'abonnement web retire', 'soir web fini',
 ] as const;
 export type Detail = (typeof DETAILS)[number];
 

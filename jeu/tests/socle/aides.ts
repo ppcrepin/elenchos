@@ -10,7 +10,7 @@
 // Le traceur (docs/etape-6/donnees.md, partie 2) : chaque valeur saisie porte une marque reconnaissable.
 // Les adresses e-mail sont au domaine réservé exemple.invalid (P-17).
 
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createECDH, createHash, randomBytes, randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { creerPool, creerPoolModule, enTransaction, type ModuleOuProprietaire } from '../../src/base/connexion.ts';
 import { installerBase } from '../../src/base/installation.ts';
@@ -328,6 +328,20 @@ export async function peupler(base: BaseDeTest) {
       [connexion.codeRetour, connexion.defi, hugo.id]);
   });
   await commeJoueur(base, ines.id, (cl) => cl.query('INSERT INTO message_coupe (joueur_id) VALUES ($1) ON CONFLICT DO NOTHING', [ines.id]));
+  // La porte web (migration 0012) : Léa a aussi un abonnement d'un navigateur, sur la même session, et un envoi par le
+  // web, le mardi. Le chemin porte un traceur ; les clés sont tirées pour l'occasion.
+  const cleNavigateur = createECDH('prime256v1');
+  cleNavigateur.generateKeys();
+  const web = {
+    abonnement: randomUUID(), jetonWeb: '/fcm/send/leaWebTrace7Q2:' + 'w'.repeat(40), p256dh: cleNavigateur.getPublicKey().toString('base64url'),
+    auth: randomBytes(16).toString('base64url'), envoi: randomUUID(),
+  };
+  await commeJoueur(base, lea.id, (cl) => cl.query(
+    'INSERT INTO abonnement_web (id, joueur_id, session_id, jeton_web, cle_publique, cle_auth) VALUES ($1, $2, $3, $4, $5, $6)',
+    [web.abonnement, lea.id, lea.sessionId, web.jetonWeb, web.p256dh, web.auth]));
+  await enTransaction(base.module('envoi'), {}, (cl) => cl.query(
+    `INSERT INTO envoi_web (id, abonnement_web_id, sorte, jour, envoye_a, reponse_code) VALUES ($1, $2, 'soir', $3, now(), 201)`,
+    [web.envoi, web.abonnement, JOURS.mardi]));
   // Le ménage du lundi est passé (migration 0004).
   await base.module('menage').query("INSERT INTO tache_du_jour (tache, jour) VALUES ('menage', $1) ON CONFLICT DO NOTHING", [JOURS.lundi]);
   // Le témoin des clés, rangé comme au premier démarrage normal (migration 0005).
@@ -342,7 +356,7 @@ export async function peupler(base: BaseDeTest) {
 
   return {
     marie, paul, hugo, lea, ines, a, b, c, positions, mancheA, mancheB, cartesA, cartesB, titres, temperaments, envois, connexion,
-    invitations: { invPaul, invHugoA, invHugoB, invInes, invEnAttenteB },
+    invitations: { invPaul, invHugoA, invHugoB, invInes, invEnAttenteB }, web,
   };
 }
 

@@ -43,8 +43,9 @@ test('chaque mot est un texte ; un mot qui manque vaut exactement la marque ; au
   }
   const manquants = TOUS.filter(([, v]) => v === 'A_ECRIRE').map(([c]) => c);
   t.diagnostic(`${manquants.length} mots encore à écrire par UX : ${manquants.join(', ')}`);
-  // Chaque famille a son gardien (textes.js) ; les familles attendues sont là.
-  assert.deepEqual(Object.keys(TEXTES).sort(), ['accueil', 'cercles', 'commun', 'compte', 'deviner', 'entree', 'pages', 'reglages', 'repondre', 'revelation']);
+  // Chaque famille a son gardien (textes.js) ; les familles attendues sont là. `web` : les mots de la porte web (D-094 ;
+  // docs/etape-6/android-construction.md, partie 2 : « une famille ou des clés à part »), ajoutée par Front-end.
+  assert.deepEqual(Object.keys(TEXTES).sort(), ['accueil', 'cercles', 'commun', 'compte', 'deviner', 'entree', 'pages', 'reglages', 'repondre', 'revelation', 'web']);
 });
 
 test('la marque n’est écrite, entre guillemets, que dans les familles de mots', () => {
@@ -129,4 +130,40 @@ test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmatio
   const chemin = `${C.onglets.moi} › ${R.titre} › ${R.emporter.lien}`;
   assert.ok(R.finDuTest.texte.endsWith(`Tu n’as rien à faire. Pour garder une copie de tes données, emporte-les avant : ${chemin}.`), R.finDuTest.texte);
   assert.equal(R.duree, 'Elenchos s’arrête le {date}. Ensuite, tout est effacé.');
+});
+
+test('N6 dans un navigateur (porte web ; android-juridique.md, « Ce qui bloque », point 1) : « ton iPhone » devient « ton téléphone » à deux endroits, deux lignes s’ajoutent, l’application garde son texte', async () => {
+  type Partie = { titre: string; lignes: readonly string[] };
+  const { partiesDeN6 } = await interfaceJs<{ partiesDeN6(web: boolean): readonly Partie[] }>('ecrans/reglages.js');
+  const R = TEXTES.reglages as { n6: { sections: readonly Partie[] }; deconnexion: { lien: string }; toutEffacer: string };
+  const W = TEXTES.web as { n6: { ajouts: readonly { partie: string; apres: string; ligne: string }[] } };
+  // Dans l'application : le texte de REGLAGES.n6, le même objet (rien n'est recopié).
+  assert.equal(partiesDeN6(false), R.n6.sections);
+  const web = partiesDeN6(true);
+  assert.deepEqual(web.map((x) => x.titre), R.n6.sections.map((x) => x.titre));
+  const avant = R.n6.sections.flatMap((x) => x.lignes);
+  const apres = web.flatMap((x) => x.lignes);
+  assert.equal(apres.length, avant.length + 2);
+  // Deux lignes changent, et seulement « ton iPhone ».
+  const changees = avant.filter((l) => !apres.includes(l));
+  assert.equal(changees.length, 2, changees.join('\n'));
+  for (const l of changees) assert.ok(apres.includes(l.replace('ton iPhone', 'ton téléphone')), l);
+  assert.ok(!apres.some((l) => l.includes('ton iPhone')));
+  // Les deux ajouts, chacun une fois, juste après sa ligne, dans sa partie.
+  for (const a of W.n6.ajouts) {
+    const partie = web.find((x) => x.titre === a.partie)?.lignes ?? [];
+    const i = partie.indexOf(a.ligne);
+    assert.ok(i > 0, a.ligne);
+    assert.ok(partie[i - 1]?.startsWith(a.apres), partie[i - 1]);
+    assert.equal(apres.filter((l) => l === a.ligne).length, 1);
+    assert.equal(avant.filter((l) => l.startsWith(a.apres)).length, 1, `une seule ligne commence par « ${a.apres} »`);
+  }
+  // La phrase de Juridique, mot pour mot ; les boutons nommés sont ceux de l'application.
+  assert.ok(apres.some((l) => l.includes('dans un navigateur, par le service de ce navigateur (Google pour Chrome), chiffré')));
+  const jeton = W.n6.ajouts.find((a) => a.partie === 'Ce qui est gardé')?.ligne ?? '';
+  assert.ok(jeton.includes(`« ${R.deconnexion.lien} »`) && jeton.includes(`« ${R.toutEffacer} »`), jeton);
+});
+
+test('la porte web : aucun mot affiché ne nomme Android', () => {
+  for (const [chemin, v] of feuilles(TEXTES, 'TEXTES')) assert.ok(typeof v !== 'string' || !/android/i.test(v), chemin);
 });
