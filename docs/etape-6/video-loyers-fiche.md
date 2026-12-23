@@ -42,7 +42,7 @@
 - « Adopté définitivement le 19 novembre 2026 · Scrutin n° 10062 », puis « Source : Assemblée nationale », en deux lignes, sur les plans du texte. Elle dit l'issue du vote, faute de plan du vote ;
 - « Proches et réponses inventés. », dans l'étiquette, depuis la première réponse de « Toi » (son toucher sur « Favorable », 9,67 s) jusqu'à la fin des plans du cercle (50,0 s), portrait et table du lendemain compris. Sur le premier plan du texte, avant cette réponse, elle reste cachée.
 
-La mention 1 de Juridique n'est pas reprise mot pour mot : les deux lignes de l'application en tiennent lieu. La mention 2 passe du plan du vote aux plans du texte. Lectures de l'équipe, à confirmer par Juridique.
+La mention 1 de Juridique n'est pas reprise mot pour mot : les deux lignes de l'application en tiennent lieu. La mention 2 passe du plan du vote aux plans du texte. Lectures de l'équipe, confirmées par Juridique le 23 décembre (`rapports/video-loyers-juridique-mentions.md`) : la mention du haut ne doit jamais disparaître des plans du texte.
 
 **Mentions de l'application, visibles sur l'écran du texte** : « Un vrai texte de l'Assemblée nationale · auteur masqué » et « Résumé et raisons rédigés avec une IA, d'après le texte et les débats. ».
 
@@ -164,7 +164,7 @@ D'après le texte adopté n° 368, « adopté sans modification, en deuxième le
 ## 8. Décisions antérieures touchées
 
 - **D-098 point 3** est appliqué pour le thème et pour le texte définitif. Écart : la ligne du vote (« Texte adopté. » puis « Le 19 novembre 2026. C'était le vote définitif du Parlement. ») n'est pas dans la vidéo, qui n'a plus de plan du vote depuis sa version 2. L'issue est dite dans la mention du scrutin : « Adopté définitivement le 19 novembre 2026 ».
-- **D-076 point 2** est appliqué : vidéo pour la famille ; pas de version publique des loyers avant le 2 mai 2027 (Juridique, condition 8 non remplie).
+- **D-076 point 2** est appliqué (Juridique, condition 8 non remplie), dans les mots de Juridique : « Vidéo réservée à la famille : envoi direct à des proches, sans publication sur un réseau social, une page publique ni la fiche de l'App Store. Pas de version publique des loyers jusqu'au second tour de la présidentielle inclus (2 mai 2027, date à confirmer par le décret de convocation). » Pour une future version publique seulement, correction facultative : « Proches inventés, avis inventés. »
 - **D-085 point 2**, écart à sa lettre : il nomme le curseur « Précaution · Innovation » pour le flou qui se resserre. Avec ce texte, le premier curseur devient « État · Privé », la tension du texte montré, resserré vers l'État comme la réponse de « Toi ». Le dessin, les temps et les largeurs ne changent pas : c'est le miroir exact de l'ancien. Décidé par délégation (D-102), inscrit au journal (D-103 point 1) ; dit au porteur dans le message de livraison ; renversable.
 - **D-090, D-091 et D-093** ne changent pas : Lumen, la promesse hors de la vidéo, ἔλεγχος seul une seconde, 61,80 s.
 - **D-070, D-071 et D-080** sont respectés. Relectures de D-071 sur la version finale, faites le 23 décembre :
