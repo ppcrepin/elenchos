@@ -1,5 +1,6 @@
 // « Tout effacer » (P-33, P-38) : un effacement immédiat, en une transaction, sous le rôle du ménage. Le ménage
-// quotidien efface de la même façon les joueurs provisoires à 7 jours (menage.ts).
+// quotidien efface de la même façon les joueurs provisoires à 7 jours (menage.ts). « Quitter un cercle » (règle 4 ;
+// lot 7, src/serveur/routes/quitter.ts) y efface le cercle resté sans membre (`effacerCercleQuitte`, en fin de fichier).
 // Le principe vient de test-18h/outils/effacer.ts : effacer, puis vérifier qu'il ne reste rien.
 //
 // Effacer la ligne du joueur suffit, ou presque : les clés étrangères emportent tout ce qui porte son identifiant
@@ -46,15 +47,24 @@ export async function effacerJoueurs(client: pg.ClientBase, joueurs: string[], j
     [joueurs]);
   const effaces = (await client.query<{ id: string }>('DELETE FROM joueur WHERE id = ANY ($1::uuid[]) RETURNING id', [joueurs]))
     .rows.map((l) => l.id);
-  const vides = await client.query(
-    `DELETE FROM cercle c WHERE c.id = ANY ($1::uuid[]) AND NOT EXISTS (SELECT 1 FROM membre m WHERE m.cercle_id = c.id)`,
-    [cercles.rows.map((l) => l.cercle_id)]);
+  const cerclesEffaces = await effacerCerclesVides(client, cercles.rows.map((l) => l.cercle_id));
   if (effaces.length > 0) {
     await client.query(
       'INSERT INTO effacement (joueur_id, efface_le) SELECT j, $2 FROM unnest($1::uuid[]) AS j ON CONFLICT (joueur_id) DO NOTHING',
       [effaces, jour]);
   }
-  return { effaces, cerclesEffaces: vides.rowCount ?? 0 };
+  return { effaces, cerclesEffaces };
+}
+
+/** Parmi ces cercles, efface ceux qui n'ont plus aucun membre, avec leur histoire (clés étrangères : titres, manches,
+ *  cartes, liens, journées, comptes de la semaine et du texte, « déjà vu » de ce cercle). Rend leur nombre. Sous le
+ *  module du ménage, seul à pouvoir effacer un cercle (roles.ts). Un cercle qui a encore un membre ne bouge pas. */
+async function effacerCerclesVides(client: pg.ClientBase, cercles: readonly string[]): Promise<number> {
+  if (cercles.length === 0) return 0;
+  const vides = await client.query(
+    `DELETE FROM cercle c WHERE c.id = ANY ($1::uuid[]) AND NOT EXISTS (SELECT 1 FROM membre m WHERE m.cercle_id = c.id)`,
+    [cercles]);
+  return vides.rowCount ?? 0;
 }
 
 /** `pool` : le module du ménage. `instant` : l'heure de l'horloge du serveur (horloge.ts) ; elle dit à la base si les
@@ -68,6 +78,29 @@ export async function toutEffacer(pool: pg.Pool, joueur: string, instant: Date, 
     const r = await effacerJoueurs(client, [joueur], partiesParis(instant).dateISO, cerclesQuittes);
     await client.query('COMMIT');
     return { joueurEfface: r.effaces.length === 1, cerclesEffaces: r.cerclesEffaces };
+  } catch (e) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw e;
+  } finally {
+    client.release();
+  }
+}
+
+/** « Quitter un cercle » (règle 4 ; CONTRAT.md, 2.6 : « un cercle dont le dernier membre part est effacé avec son
+ *  histoire ») : le second temps, sur le modèle de « Tout effacer ». Le premier, sous le module du jeu, au nom du partant,
+ *  a fait l'accroche des départs de Deviner puis effacé sa place (src/serveur/routes/quitter.ts) ; le joueur, lui, reste.
+ *  Ici, sous le module du ménage, en une transaction, l'instant déclaré comme pour un effacement : le cercle part s'il
+ *  n'a plus aucun membre. Sans effet si quelqu'un y est encore, ou s'il est déjà parti (un cercle de démonstration est
+ *  rangé par la base dès le départ de sa dernière vraie personne, migration 0009) : rejouée, elle ne change rien.
+ *  Rend vrai si le cercle vient d'être effacé. `pool` : le module du ménage. */
+export async function effacerCercleQuitte(pool: pg.Pool, cercle: string, instant: Date): Promise<boolean> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query("SELECT set_config('elenchos.instant', $1, true)", [instant.toISOString()]);
+    const n = await effacerCerclesVides(client, [cercle]);
+    await client.query('COMMIT');
+    return n === 1;
   } catch (e) {
     await client.query('ROLLBACK').catch(() => undefined);
     throw e;

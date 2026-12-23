@@ -140,7 +140,7 @@ async function serveurDeviner(base: BaseDeTest, depart: Date, hasard: Hasard) {
   lire = aujourdhui.lireAujourdhui;
   const table = assembler({
     etat: {}, entree: {}, compte: {}, cercles: {}, aujourdhui: aujourdhui.table, deviner: deviner.table, repondre: {}, revelation: {},
-    vu: {}, reglages: {}, message: {}, web: {}, moi: {}, dev: {},
+    vu: {}, reglages: {}, message: {}, web: {}, moi: {}, quitter: {}, dev: {},
   });
   const serveur = creerServeur({ config, pools, horloge, vitesse: 1, journal, table, recu: async () => {} });
   await new Promise<void>((r) => serveur.listen(0, '127.0.0.1', r));

@@ -43,9 +43,15 @@ const VERDICTS: Record<string, string> = {
   juste: 'juste', jumeau: 'juste', juste_et_raison: 'juste, et la raison trouvée', jumeau_et_raison: 'juste, et la raison trouvée',
   faux: 'faux', passe: 'passée',
 };
+// Un objet que cette version ne connaît pas s'écrit tel quel (`VUS[v.objet] ?? v.objet`) : le fichier d'un serveur plus
+// ancien que la base ne bute jamais sur un objet ajouté depuis (ainsi `cercle_quitte`, ajouté par la migration de « Quitter »).
+// `cercle_quitte` (lot 7, « Quitter un cercle ») : la marque qu'il a quitté au moins un cercle, sans dire lequel ni quand.
 const VUS: Record<string, string> = {
   revelation: 'la révélation de ce jour', arrivee: 'l’annonce d’une arrivée', cercle_lance: '« le cercle est lancé »',
   annonces: 'les annonces d’arrivée', barre_pleine: 'la barre du portrait pleine', fin_du_test: '« Elenchos s’arrête »',
+  // Mots à écrire par Juridique (les mots du fichier « Emporter mes données », P-36), avec ceux de « Qui, durée,
+  // droits » (lot M) : ils doivent dire « tu as quitté au moins un cercle », sans nommer lequel ni dire quand.
+  cercle_quitte: 'A_ECRIRE',
 };
 const ENTETE = [
   'Ce fichier contient ce qu’Elenchos garde de toi, préparé à ta demande.',

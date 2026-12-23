@@ -1,0 +1,109 @@
+// Quitter un cercle (règle 4 ; CONTRAT.md, 2.6 ; maquette 5.7, puis 5.1 sans cercle). Lot 7 du jeu entier
+// (docs/etape-6/plan-jeu-entier-avant-sortie.md, partie A) : seul auteur de ce fichier.
+//
+// Route servie : `POST /api/cercle/quitter { cercle, confirmation: 'quitter' }` → `{ quitte: true }`.
+// Partie fournie à `GET /api/etat` (etat.ts) : `premierCercle`, qui vient d'ici et non plus de moi.ts.
+//
+// C'est un départ (règle 4), dans ce cercle seulement (P-37), distinct de « Tout effacer » : le joueur garde son compte,
+// ses réponses, son portrait et ses autres cercles. L'ordre suit celui de « Tout effacer » (routes/reglages.ts) :
+// 1. sous le module du jeu, au nom du joueur, en UNE transaction :
+//    - les verrous : celui de ce cercle et celui du joueur, les mêmes et dans le même ordre que pour une entrée
+//      (membre_avant_entree, migration de cloisonnement), puis les manches du jour de ce cercle, comme les prend un geste de Deviner
+//      (routes/deviner.ts) : un geste sur la carte du partant attend la fin du départ, et deux « Quitter » envoyés
+//      ensemble ne retirent pas deux fois la même carte des comptes ;
+//    - le cercle doit être le sien : sinon `introuvable`, comme un cercle qui n'existe pas (CONTRAT.md, partie 6) ;
+//    - l'accroche des départs de Deviner, pour ce seul cercle (`deviner.avantDepart`) : elle retire des comptes de la
+//      semaine ses cartes du jour pas encore révélées, avant que la base ne les emporte ;
+//    - le départ de sa seule place dans ce cercle (`DELETE FROM membre`, que la base permet au joueur pour les siennes).
+//      Le déclencheur membre_avant_depart fait le reste de la règle 4 : une carte où son visage était posé redevient
+//      vide (avant 18h, « vidée par un départ ») ; son Pas de Côté de ce cercle s'efface (D-066, point 1) ; ses autres
+//      titres restent, sous « un ancien membre » (D-045, point 2) ; ce qu'il avait « déjà vu » dans ce cercle s'efface ;
+//      le lien qui l'y avait fait entrer ne le désigne plus et perd son score (P-25). Les clés étrangères emportent sa
+//      carte, ses manches, ses comptes de la semaine, ses tempéraments de ce cercle (L'Original, Le Pont) et les liens
+//      qu'il y avait envoyés ;
+//    - la marque `cercle_quitte` (la migration de « Quitter », `…-quitter.sql`), sans jour ni cercle : elle seule dira,
+//      s'il n'a plus de cercle, que 5.1 n'est pas son premier cercle ;
+// 2. sous le module du ménage : le cercle, s'il est resté sans membre, part avec son histoire (src/base/effacement.ts,
+//    `effacerCercleQuitte` ; CONTRAT.md, 2.6). Le jeu n'a pas le droit d'effacer un cercle (roles.ts). Rejoué une fois
+//    s'il échoue : il est sans effet la seconde fois.
+// Aucun message au cercle (D-045) ; rien au journal que la ligne de la requête, et le type d'une erreur du ménage.
+//
+// LECTURE À TRANCHER : SES TITRES D'UN CERCLE QUITTÉ (règle 14 ; option A de Game design,
+// docs/etape-6/rapports/titres-cercle-quitte-game-design.md ; Juridique, puis le porteur). Ils restent au cercle, sous
+// « un ancien membre », et ne sont plus à lui : ni dans Mes titres, ni dans « Emporter mes données ». Ce fichier n'en
+// fait rien lui-même : la base coupe le lien au départ (`titre.membre_id`, ON DELETE SET NULL, migration des tables),
+// et toute lecture de ses titres passe par ses places. L'Original et Le Pont de ce cercle quittent Moi dès le départ
+// (clé étrangère) ; Le Mesuré et Le Tranché, de la personne, restent. Un seul test tient cette lecture
+// (tests/socle/quitter.test.ts, « option A, à trancher »). L'option B (une trace chez lui, sans le nom du cercle)
+// ne tiendrait pas en une ligne : elle demande de garder un lien que la base coupe aujourd'hui, donc une migration, et
+// l'avis de Juridique sur cette donnée nouvelle.
+
+import type pg from 'pg';
+import { effacerCercleQuitte } from '../../base/effacement.ts';
+import { jourDeJeu } from '../horloge.ts';
+import { typeErreur } from '../journal.ts';
+import { champsExacts } from '../routeur.ts';
+import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
+import { maPlace } from './cercles.ts';
+import type { DependancesRoutes } from './commun.ts';
+import type { TableDuModule } from './index.ts';
+import type { AvantDepart } from './reglages.ts';
+
+/** L'objet « déjà vu » qui marque un départ (la migration de « Quitter », `…-quitter.sql`). Pas un `ObjetVu` : le
+ *  téléphone ne peut pas l'écrire par `POST /api/vu` ; seul ce départ le pose. */
+export const MARQUE_QUITTE = 'cercle_quitte';
+
+/** Un numéro de cercle tel que l'application le renvoie (cercles.ts et vu.ts : la même forme). */
+const NUMERO = /^[A-Za-z0-9_-]{1,64}$/;
+
+export function creerQuitter(d: DependancesRoutes, parties: { avantDepart: AvantDepart }): {
+  table: TableDuModule<'quitter'>;
+  premierCercle(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<boolean>;
+} {
+  /** `Parcours.premierCercle` (5.1) : faux dès que le joueur a quitté un cercle. Lu seulement pour un compte sans cercle
+   *  (etat.ts) : il n'a pu y revenir qu'en quittant le dernier. */
+  async function premierCercle(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<boolean> {
+    const r = await c.query('SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = $2', [ctx.session.joueur, MARQUE_QUITTE]);
+    return (r.rowCount ?? 0) === 0;
+  }
+
+  const table: TableDuModule<'quitter'> = {
+    'POST /api/cercle/quitter': {
+      lire(corps) {
+        if (!champsExacts(corps, ['cercle', 'confirmation']) || corps.confirmation !== 'quitter') return undefined;
+        if (typeof corps.cercle !== 'string' || !NUMERO.test(corps.cercle)) return undefined;
+        return { cercle: corps.cercle, confirmation: 'quitter' };
+      },
+      async traiter(ctx, e) {
+        if (!avecSession(ctx)) return { erreur: 'non_connecte' };
+        const menage = d.pools.menage;
+        if (menage === undefined) throw new Error('quitter : module du ménage absent');
+        const joueur = ctx.session.joueur;
+        // 1. Le départ, au nom du joueur.
+        const parti = await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
+          await c.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::text, 0))", [e.cercle]);
+          await c.query("SELECT pg_advisory_xact_lock(hashtextextended('joueur:' || $1::text, 0))", [joueur]);
+          const place = await maPlace(c, joueur, e.cercle);
+          if (place === null) return false;
+          await c.query('SELECT id FROM manche WHERE cercle_id = $1 AND jour = $2 ORDER BY id FOR UPDATE',
+            [place.cercle.id, jourDeJeu(ctx.maintenant)]);
+          await parties.avantDepart(c, joueur, ctx.maintenant, [place.cercle.id]);
+          await c.query('DELETE FROM membre WHERE id = $1 AND joueur_id = $2', [place.membre, joueur]);
+          await c.query('INSERT INTO vu (joueur_id, objet) VALUES ($1, $2) ON CONFLICT DO NOTHING', [joueur, MARQUE_QUITTE]);
+          return true;
+        });
+        if (!parti) return { erreur: 'introuvable' };
+        // 2. Le cercle resté vide, par le ménage.
+        try {
+          await effacerCercleQuitte(menage, e.cercle, ctx.maintenant);
+        } catch (err) {
+          d.journal.ecrire({ evenement: 'effacement', erreur: typeErreur(err) });
+          await effacerCercleQuitte(menage, e.cercle, ctx.maintenant);
+        }
+        return { donnees: { quitte: true } };
+      },
+    },
+  };
+
+  return { table, premierCercle };
+}
