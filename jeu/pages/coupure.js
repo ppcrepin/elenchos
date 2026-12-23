@@ -8,7 +8,9 @@
 //    redemande pas le lien (Safari recharge un onglet laissé de côté). Il n'y range qu'un jeton bien formé, et l'efface
 //    dès que le serveur refuse le lien (revue de code de la coupure, constat 6). Une page de la même adresse ouverte
 //    ensuite dans ce même onglet pourrait le lire : il n'y en a pas d'autre que les nôtres, et aucune ne le lit. Toucher
-//    de nouveau le lien dans le même onglet relit l'état avec ce lien (`hashchange`). Seule la dernière demande partie
+//    de nouveau le lien dans le même onglet relit l'état avec ce lien (`hashchange`). Une page rendue par le cache du
+//    navigateur (le bouton retour, dans Safari) relit l'état comme à l'ouverture, avec le jeton en mémoire (`pageshow`,
+//    sixième revue de code de la coupure, constat 4). Seule la dernière demande partie
 //    change l'écran et rend les boutons (seconde revue de code de la coupure, constat G ; cinquième, constat 3 : un
 //    numéro de demande, pas le jeton, qui ne changeait pas quand le même lien était touché de nouveau) : la réponse
 //    d'une demande plus ancienne n'efface pas le jeton et ne change pas l'écran. Si c'était un geste, il a pu
@@ -222,6 +224,12 @@
     jeton = nouveau;
     ranger(jeton);
     commencer();
+  });
+  // Rendue par le cache du navigateur, la page est telle qu'on l'a quittée : un état peut-être ancien, la question
+  // peut-être ouverte. L'état est relu comme à l'ouverture (sixième revue, constat 4). Le jeton en mémoire est celui de
+  // l'onglet : le même que dans `sessionStorage`, ou un lien refusé, que le serveur refuse de nouveau.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) commencer();
   });
   commencer();
 })();

@@ -11,7 +11,10 @@
 //   l'ouverture et dans le bouton touché ; un serveur muet donne « Ce lien n'a pas marché. » et quoi faire au bout de
 //   15 secondes ; « Rouvrir le jeu » demande une confirmation, dans la page, et « Non » ne demande rien au serveur ; à
 //   la taille d'un iPhone (375 × 667, 320 × 568), rien ne déborde, les boutons font 44 px au moins, et après « Couper »,
-//   un second toucher à l'endroit du bouton ne rouvre jamais le jeu.
+//   un second toucher à l'endroit du bouton ne rouvre jamais le jeu ; deux touchers sur le lien « Rouvrir le jeu », ou
+//   deux touchers larges juste sous lui (Chromium seulement), n'atteignent jamais « Oui » ; un geste dépassé est relu
+//   sans dépasser un geste plus récent, et la relecture donne le focus à la phrase de l'état ; rendue par le cache du
+//   navigateur, la page relit l'état (Chromium seulement).
 // Rejoué dans WebKit, sur macOS, par passe-webkit.ts (les tests de l'application et ceux de la page /coupure).
 
 import assert from 'node:assert/strict';
@@ -439,6 +442,53 @@ describe('la page /coupure, dans le navigateur', () => {
       await m.fin();
     }
   });
+
+  // Le retour par le cache du navigateur (sixième revue, constat 4). Playwright l'éteint (`--disable-back-forward-cache`),
+  // et la coquille sans tête de Chromium aussi : ce test prend le Chromium entier, sans ce réglage. Les réponses du
+  // serveur disent `no-store`, et Chromium ne garde pas une telle page : le test retire l'en-tête, pour faire comme
+  // Safari, qui garderait la page (non vérifié). Chromium seulement : jamais dans la passe WebKit.
+  if (NAVIGATEUR_PAR_DEFAUT === 'chromium') {
+    test('rendue par le cache du navigateur (le bouton retour), la page relit l’état, comme à l’ouverture : plus de question ouverte, ni d’état ancien (sixième revue, constat 4 ; Chromium)', async () => {
+      const m = await monter({ coupe: true, etat: etat({}) });
+      const nav = await chromium.launch({ channel: 'chromium', ignoreDefaultArgs: ['--disable-back-forward-cache'] });
+      try {
+        const page = await (await nav.newContext({ locale: 'fr-FR', timezoneId: 'Europe/Paris' })).newPage();
+        const erreurs: string[] = [];
+        const actions: string[] = [];
+        page.on('pageerror', (e) => erreurs.push(String(e)));
+        page.on('request', (r) => {
+          if (r.method() === 'POST' && new URL(r.url()).pathname === '/coupure') actions.push(String((JSON.parse(r.postData() ?? '{}') as { action?: unknown }).action));
+        });
+        await page.route('**/coupure', async (route) => {
+          const r = await route.fetch();
+          const entetes = { ...r.headers() };
+          delete entetes['cache-control'];
+          await route.fulfill({ response: r, headers: entetes });
+        });
+        await page.goto(`${m.adresse}/coupure#${m.jeton}`);
+        await page.locator('#coupe').waitFor();
+        // La question ouverte, puis le jeu rouvert ailleurs ; une marque, que seule la page gardée par le cache aura.
+        await page.getByRole('button', { name: mot(MOTS_COUPURE.rouvrir) }).click();
+        await page.evaluate("window.marque = 'gardée'; window.retours = []; addEventListener('pageshow', (e) => window.retours.push(e.persisted))");
+        await m.coupure.traiter({ jeton: m.jeton, action: 'rouvrir' });
+        assert.equal(m.coupure.estCoupe(), false);
+        await page.goto('data:text/html,<p>ailleurs</p>');
+        // Une page rendue par le cache ne refait pas « load » : on attend seulement le retour.
+        await page.goBack({ waitUntil: 'commit' });
+        await page.waitForFunction('window.retours !== undefined', undefined, { timeout: 5_000 }).catch(() => undefined);
+        assert.equal(await page.evaluate('window.marque'), 'gardée', 'la page a été rendue par le cache, pas rechargée');
+        assert.deepEqual(await page.evaluate('window.retours'), [true]);
+        await page.locator('#ouvert').waitFor({ timeout: 5_000 });
+        assert.equal(await page.locator('#confirmation').isVisible(), false, 'plus de question ouverte');
+        assert.deepEqual(actions, ['lire', 'lire'], 'l’état est relu une fois, au retour');
+        assert.equal(m.coupure.estCoupe(), false);
+        assert.deepEqual(erreurs, []);
+      } finally {
+        await nav.close();
+        await m.fin();
+      }
+    });
+  }
 
   test('un serveur qui ne répond pas : « Un instant… » pendant 15 secondes, puis « Ce lien n’a pas marché. » et quoi faire', async () => {
     const m = await monter({ coupe: false, etat: etat({}) });
