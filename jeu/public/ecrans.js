@@ -20,11 +20,11 @@
 import { bandeauReseau } from './composants.js';
 import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui, oublierAujourdhui } from './ecrans/aujourdhui.js';
 import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierLeCercle } from './ecrans/cercles.js';
-import { oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte } from './ecrans/compte.js';
+import { ecranDeConnexion, oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte, refusGarde as refusGardeDuCompte } from './ecrans/compte.js';
 import { oublierDeviner } from './ecrans/deviner.js';
-import { carte, entree, finEntree, lien, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefi, oublierLeDefi } from './ecrans/entree.js';
+import { carte, entree, finEntree, lien, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefi, oublierLeDefi, refusGarde as refusGardeDuDefi } from './ecrans/entree.js';
 import { chargerMoi, ongletMoi, quitterMoi } from './ecrans/moi.js';
-import { finDuTest, oublierLaFinDEffacement as oublierLaFinDEffacementDesReglages, oublierLeCompte } from './ecrans/reglages.js';
+import { finDuTest, oublierLaFinDEffacement as oublierLaFinDEffacementDesReglages, oublierLeCompte, refusGarde as refusGardeDesReglages } from './ecrans/reglages.js';
 import { oublierRepondre } from './ecrans/repondre.js';
 import { oublierLaRevelation, revelation, revelationPrendLaMain } from './ecrans/revelation.js';
 import { accueil, appareil, chargement, horsLigne, injoignable, miseAJour } from './ecrans/socle.js';
@@ -71,11 +71,15 @@ function point(vue, g) {
 
 /** L'état relu ne connaît plus de session (app.js) : aucun « C'est effacé. » laissé sans « Fermer » ne reste, celui des
  *  Réglages, du parcours de compte ou du défi (seconde revue de code du 23 décembre 2026, constat 1). L'écran de fin
- *  reste tant que l'état n'est pas relu ; relu (le retour au premier plan, le réseau revenu), c'est l'accueil. */
-export function oublierLesFinsDEffacement() {
-  oublierLaFinDEffacementDesReglages();
-  oublierLaFinDEffacementDuCompte();
-  oublierLaFinDEffacementDuDefi();
+ *  reste tant que l'état n'est pas relu ; relu (le retour au premier plan, le réseau revenu), c'est l'accueil. Un refus
+ *  d'effacer (« Rien n'a été effacé. », ou le cas incertain), lui, reste jusqu'à « Fermer », à la place de l'accueil
+ *  (`accueilOuRefus` ; revue de code de « Rien n'a été effacé », constat 2). Une nouvelle session rangée (`nouvelleSession`,
+ *  app.js) les emporte tous, refus compris : aucun ne se montre à un joueur reconnecté (constat 3).
+ *  @param {{ nouvelleSession?: boolean }} [o] */
+export function oublierLesFinsDEffacement(o = {}) {
+  oublierLaFinDEffacementDesReglages(o);
+  oublierLaFinDEffacementDuCompte(o);
+  oublierLaFinDEffacementDuDefi(o);
 }
 
 /** Un lien d'invitation arrive sans session (app.js, `adresseRecue`) : le défi et la connexion laissés par quelqu'un
@@ -111,9 +115,18 @@ export function oublierLaSession(o = {}) {
   }
 }
 
+/** L'accueil, ou à sa place un refus d'effacer gardé jusqu'à « Fermer » (revue de code de « Rien n'a été effacé »,
+ *  constat 2) : l'état relu sans session mène ici, et le refus se montre tant que « Fermer » n'est pas touché ; « Fermer »
+ *  l'oublie, puis relit l'état. « Retrouver ton compte », ouvert par « Me connecter » d'un lien, passe devant : le joueur
+ *  vient de le toucher. @type {Ecran} */
+const accueilOuRefus = {
+  dessiner: (vue, g) => ecranDeConnexion(vue, g) ?? refusGardeDesReglages(vue, g) ?? refusGardeDuCompte(vue, g) ?? refusGardeDuDefi(vue, g)
+    ?? accueil.dessiner(vue, g),
+};
+
 /** Chaque écran du choix (ecran.js). Le type exige un écran pour chaque `Choix`. @type {Readonly<Record<NomEcran, Ecran>>} */
 export const ECRANS = Object.freeze({
-  appareil, mise_a_jour: miseAJour, hors_ligne: horsLigne, injoignable, chargement, accueil,
+  appareil, mise_a_jour: miseAJour, hors_ligne: horsLigne, injoignable, chargement, accueil: accueilOuRefus,
   lien, carte, entree, fin_entree: finEntree,
   nommer_cercle: nommerCercle, annonce,
   revelation,

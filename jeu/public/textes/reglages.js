@@ -121,6 +121,18 @@ export const REGLAGES = Object.freeze({
     google: 'Elenchos reste dans les connexions de ton compte Google, sans aucune donnée du jeu. Pour l’en retirer : myaccount.google.com, rubrique « Sécurité », puis les connexions aux applications tierces.',
     enDernier: 'Tu peux aussi supprimer l’application de ton iPhone.',
     fermer: 'Fermer',
+    // Le refus faute de session (`non_connecte` : la connexion avait pris fin avant le toucher) : rien n'est effacé, et
+    // l'écran de fin le dit, à la place de `fait`, avec le même « Fermer ». Mots d'UX, mot pour mot, les mêmes sur l'iPhone
+    // et dans le navigateur (docs/etape-6/rapports/tout-effacer-session-morte.md, partie 2).
+    rienEfface: 'Rien n’a été effacé.',
+    sessionFinie: 'La connexion à ton compte avait pris fin : touche « J’ai déjà un compte » pour te reconnecter, puis de nouveau « Tout effacer ».',
+    // Le même refus, après un envoi resté sans réponse (le réseau, ou une réponse perdue) : l'effacement a pu se faire, et
+    // le refus ne prouve plus rien. L'écran a le titre, la phrase et « Fermer », rien d'autre : ni la révocation chez
+    // Apple, ni les copies, ni « supprimer l'application » (revue de code de « Rien n'a été effacé », constat 1). Mots
+    // d'UX, mot pour mot, pour Apple et Google, les mêmes sur l'iPhone et dans le navigateur
+    // (docs/etape-6/rapports/tout-effacer-cas-incertain.md, partie 1).
+    incertainTitre: 'On ne sait pas si c’est effacé.',
+    incertainPhrase: 'Pour le savoir, touche « J’ai déjà un compte » : si le jeu ne trouve aucun compte, tout est effacé ; sinon, touche de nouveau « Tout effacer ».',
   }),
 
   /** L'écran d'arrêt (mots-etape2.md, partie 19, sans le test) : plein écran, une fois. C'est lui qui tient la promesse
