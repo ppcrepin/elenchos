@@ -1,26 +1,33 @@
 # Allumer la version navigateur : le guide du porteur
 
-*23 décembre 2026. Front-end et Back-end, à la demande de l'orchestrateur, après la fusion de la version navigateur dans la branche de travail. Ce guide remplace le premier pas-à-pas des clés (`docs/etape-6/porte-web-cles-pas-a-pas.md`), écrit pour un gestionnaire de mots de passe que le porteur n'a pas. Il en garde les gestes et y ajoute : ce qui doit être fait avant ; la copie de secours dans un fichier texte, puis sur une clé USB, comme pour les clés du serveur ; le presse-papiers de Windows ; les vérifications sur le PC, l'iPhone et un téléphone Android ; l'invitation du père et son moment. Les mots d'Elenchos sont ceux du code de l'application, vus dans les tests du navigateur, jamais sur un vrai téléphone Android. Les mots de Scalingo, de Windows et de Chrome sont marqués ▲ : l'équipe ne les a pas vus. Revue de code de la fusion : OK avec corrections, faites le 23 décembre (`docs/etape-6/rapports/porte-web-revue-fusion.md`). Cohérence et le Vérificateur passent avant l'envoi.*
+*23 décembre 2026. Front-end et Back-end, à la demande de l'orchestrateur, après la fusion de la version navigateur dans la branche de travail. Ce guide remplace le premier pas-à-pas des clés (`docs/etape-6/porte-web-cles-pas-a-pas.md`), écrit pour un gestionnaire de mots de passe que le porteur n'a pas. Il en garde les gestes et y ajoute : ce qui doit être fait avant ; la copie de secours dans un fichier texte, puis sur une clé USB, comme pour les clés du serveur ; le presse-papiers de Windows ; les vérifications sur le PC, l'iPhone et un téléphone Android ; l'invitation du père et son moment. Les mots d'Elenchos sont ceux du code de l'application, vus dans les tests du navigateur, jamais sur un vrai téléphone Android. Les mots de Scalingo, de Windows et de Chrome sont marqués ▲ : l'équipe ne les a pas vus. Revue de code de la fusion : OK avec corrections, faites le 23 décembre (`docs/etape-6/rapports/porte-web-revue-fusion.md`). Cohérence : compatible avec réserves, ses vingt corrections appliquées le 23 décembre (`docs/etape-6/rapports/porte-web-guide-coherence.md`). Le Vérificateur passe avant l'envoi.*
 
 ## Le guide
 
 ### Ce que vous allez faire
 
+Le signe ▲ marque un mot que je n'ai pas vu sur votre écran : il peut différer un peu.
+
 Votre père jouera dans Chrome, sur son téléphone Android, dans votre cercle. Il ne télécharge rien : il touche le lien d'invitation que vous lui envoyez.
 
 La version pour Chrome est déjà dans le serveur, mais éteinte. Pour l'allumer, vous posez un réglage chez Scalingo. Pour que le message de 18h lui arrive, vous créez ensuite deux clés et vous les donnez au serveur.
 
-La deuxième clé est un secret. Vous la créez vous-même, dans votre navigateur. Personne d'autre ne la voit, pas même l'équipe.
+La deuxième clé est un secret. Vous la créez vous-même, dans votre navigateur. L'équipe ne la voit jamais. Elle n'existe que chez vous et chez Scalingo.
 
-**Durée.** Environ 30 minutes sur votre PC, en une fois. Plus tard, 5 minutes pour inviter votre père, puis 2 minutes les trois premiers soirs. **Coût : 0 €.**
+**Durée.** Environ 30 minutes sur votre PC, en une fois. C'est plus long que la dizaine de minutes annoncée : la copie de secours et les vérifications s'y ajoutent. Plus tard, 5 minutes pour inviter votre père, puis 2 minutes les trois premiers soirs. **Coût : 0 €.**
 
 ### Avant de commencer (5 minutes)
 
 Quatre choses doivent être vraies.
 
-1. **La connexion avec Google est faite.** C'est l'étape 5.5 du premier pas-à-pas, celle que vous faites aujourd'hui (25 à 40 minutes). Dans Chrome, votre père ne pourra entrer qu'avec Google : sans elle, il ne pourrait pas jouer.
-2. **Je vous ai écrit : « La version navigateur est en ligne, encore éteinte. »** Avant ce message, il reste trois choses : la relecture de ce guide par l'équipe, votre réponse à une question sur trois choix faits pour cette version, et votre « allez-y » écrit. Cet « allez-y » couvre deux choses : la mise en ligne par l'équipe, puis vos gestes de ce guide. Allumer le réglage, c'est ouvrir la version navigateur.
-3. **L'heure.** Pas entre 17h30 et 18h30 : chaque redémarrage coupe le jeu une minute ou deux, et le message de 18h de vos proches serait retardé. Une fois Elenchos sur l'App Store : jamais de 15h à 19h, ni le dimanche.
+1. **La connexion avec Google est faite.** C'est l'étape 5.5 du premier pas-à-pas, prévue aujourd'hui (25 à 40 minutes). Dans Chrome, votre père ne pourra entrer qu'avec Google : sans elle, il ne pourrait pas jouer.
+2. **Je vous ai écrit : « La version navigateur est en ligne, encore éteinte. »** Avant ce message, il reste trois choses :
+   - la relecture de ce guide par l'équipe ;
+   - vos réponses à deux séries de questions : les trois choix faits pour cette version, et trois points sur les mots, dont le moment d'allumer ;
+   - votre « allez-y » écrit. Cet « allez-y » couvre deux choses : la mise en ligne par l'équipe, puis vos gestes de ce guide. Une fois Elenchos sur l'App Store, cet accord se donne la veille.
+
+   Allumer le réglage, c'est ouvrir la version navigateur.
+3. **L'heure.** Pas entre 17h30 et 18h30 : chaque redémarrage coupe le jeu une minute ou deux, et le message de 18h de vos proches serait retardé. Une fois Elenchos sur l'App Store : jamais de 15h à 19h, ni le dimanche. Pas non plus pendant la relecture d'Apple : entre l'envoi à Apple et sa réponse, on ne change aucun réglage et on ne redémarre pas.
 4. **Le presse-papiers de Windows.** La clé secrète va passer par un copier-coller. Windows peut garder une liste de vos copies, et même l'envoyer à votre compte Microsoft. Vérifiez d'abord :
    1. Menu **Démarrer**, tapez « Presse-papiers », puis ouvrez **Paramètres du Presse-papiers** ▲.
    2. Regardez deux interrupteurs : **Historique du Presse-papiers** ▲ et **Partager sur tous les appareils** ▲ (parfois « Synchroniser entre les appareils » ▲).
@@ -96,13 +103,13 @@ Fermez ensuite le Bloc-notes. S'il vous demande d'enregistrer, choisissez **Ne p
 4. La dernière ligne « demarrage » contient « pret ».
 5. Revenez à l'onglet de l'étape 2, et rechargez-le. La page des clés ne doit plus s'afficher : Chrome montre une page d'erreur ▲. C'est le signe attendu.
 
-Les journaux ne montrent jamais la valeur d'une clé. Si vous m'écrivez une ligne, recopiez seulement ses mots, sans date ni numéro.
+Les journaux ne montrent jamais la valeur d'une clé. Si vous m'écrivez une ligne, recopiez seulement ses mots, sans la date ni ce qui la suit en début de ligne.
 
 ### Étape 5. Vérifier (5 minutes)
 
 **Sur votre PC (1 minute).** Ouvrez `https://elenchos.osc-fr1.scalingo.io/jouer/`. La page doit dire « Elenchos se joue sur un téléphone » et « Ouvre ce lien sur le tien. ». C'est normal : sur un ordinateur, on ne joue pas. Avant l'étape 1, cette adresse donnait une page d'erreur.
 
-**Sur votre iPhone (1 minute).** Ouvrez Elenchos. Rien n'a changé : vous retrouvez votre cercle.
+**Sur votre iPhone (1 minute).** Ouvrez Elenchos. Rien n'a changé : vous retrouvez votre cercle. Une seule chose change pour tous : l'aperçu du lien d'invitation, dans un message, ne dit plus « sur iPhone ».
 
 **Sur un téléphone Android, si vous en avez un sous la main (2 minutes).** Celui de votre père, ou d'un proche qui vous le prête. Ce geste ne crée rien.
 1. Ouvrez **Chrome**, pas un autre navigateur.
@@ -124,11 +131,11 @@ Si vous n'avez aucun téléphone Android sous la main, passez : le premier soir 
 ### Étape 7. L'invitation de votre père (5 minutes, plus tard)
 
 **Quand.** Après trois choses, déjà prévues avant votre première invitation :
-- **la vidéo pour le relecteur d'Apple**. Elle efface deux fois votre compte, et vous recréez votre cercle à la fin. Si votre père était déjà entré, vous sortiriez de son cercle, avec vos réponses ;
+- **la vidéo pour le relecteur d'Apple**. Elle efface deux fois votre compte, et vous recréez votre cercle à la fin. Si votre père était déjà entré, il resterait seul dans votre ancien cercle, et vos réponses y seraient effacées. Le cercle que vous recréez à la fin serait un nouveau cercle, sans lui : il faudrait l'inviter de nouveau ;
 - la lecture de la page « Si les données fuient », et votre réponse à sa question ;
 - l'essai, guidé, d'arrêter puis de rallumer le jeu.
 
-Votre père n'a pas besoin d'attendre la relecture d'Apple. Choisissez un moment où vous pouvez l'aider au téléphone : c'est le premier essai sur Android.
+Si la version navigateur a été allumée avant l'envoi à Apple, votre père peut jouer sans attendre sa réponse. Sinon, on allume après. Choisissez un moment où vous pouvez l'aider au téléphone : c'est le premier essai sur Android. Aidez-le pour les gestes, pas pour ses réponses : il devine les vôtres.
 
 **Ce qu'il lui faut.**
 - Un téléphone Android, avec **Chrome**. S'il a un Samsung, son navigateur habituel est peut-être « Samsung Internet » : il doit ouvrir le lien dans Chrome.
@@ -163,9 +170,9 @@ Personne n'a encore essayé cette version sur un vrai téléphone Android : celu
 2. Le message est-il arrivé vers 18h ?
 3. Le lendemain, a-t-il retrouvé le jeu sans aide ?
 4. Les textes sont-ils lisibles, même avec de grands caractères sur son téléphone ?
-5. Le jeu t'a-t-il demandé d'ouvrir Chrome ? Y es-tu arrivé seul ?
+5. Le jeu lui a-t-il demandé d'ouvrir Chrome ? Y est-il arrivé seul ?
 
-Écrivez-moi ses réponses, sans son pseudo.
+Écrivez-moi ce qu'il vous a dit sur ces cinq points, sans son pseudo. Rien de ce qu'il a répondu dans le jeu.
 
 Si le message n'arrive pas, il ouvre le jeu de lui-même après 18h : la révélation l'attend. Écrivez-le-moi.
 
@@ -183,7 +190,7 @@ Si le message n'arrive pas, il ouvre le jeu de lui-même après 18h : la révél
 | Un soir, la ligne « creneau web » montre un autre nombre que 201 après « statut » | Écrivez-moi ce nombre, rien d'autre. |
 | Un soir, une ligne dit « abonnement web retire » | Chrome a oublié son accord. Qu'il rouvre le jeu et touche de nouveau **Recevoir le message de 18h**. |
 
-**Pour tout éteindre**, à tout moment : chez Scalingo, onglet **Environment** ▲, supprimez `VOIE_WEB` ou mettez-le à `non`, puis redémarrez. Pour vos proches sur iPhone, le serveur refait exactement ce qu'il faisait avant. Votre père ne peut plus jouer, mais son compte et ses réponses restent : si vous rallumez, il les retrouve. Les deux clés peuvent rester : éteint, le serveur ne les lit pas.
+**Pour tout éteindre**, aux mêmes heures que pour allumer. Seule exception : une fuite de données, qui se traite à toute heure (page « Si les données fuient »). Chez Scalingo, onglet **Environment** ▲, supprimez `VOIE_WEB` ou mettez-le à `non`, puis redémarrez. Pour vos proches sur iPhone, le serveur refait exactement ce qu'il faisait avant. Votre père ne peut plus jouer, mais son compte et ses réponses restent : si vous rallumez, il les retrouve. Les deux clés peuvent rester : éteint, le serveur ne les lit pas.
 
 ### Ce que vous ne faites jamais
 
@@ -198,6 +205,7 @@ Si le message n'arrive pas, il ouvre le jeu de lui-même après 18h : la révél
 - **Les clés, sans que l'équipe les voie.** La page `/preparer-message` est servie par le serveur du jeu, seulement réglage allumé et tant que les deux clés ne sont pas lues (`src/serveur/porte-web.ts`). Elle tire la paire dans le navigateur du porteur, par WebCrypto (`src/serveur/preparer-message.ts`). Sa règle de chargement interdit tout échange (`connect-src 'none'`, `form-action 'none'`) : rien ne part, ni au serveur ni à l'équipe. C'est le même chemin que la page `/preparer` des trois clés du serveur, que le porteur connaît. Écartés : `scalingo run` (il faut installer l'outil de Scalingo sous Windows, et la clé privée s'afficherait dans PowerShell, après être passée par une machine de Scalingo) ; `node outils/cles-message-web.ts` (il faut Node sur le PC).
 - **Les lignes du journal**, vérifiées dans le code : `{"evenement":"demarrage","detail":"porte web","nombre":0|1}` (`principal.ts`) ; `reglages incomplets` avec `VAPID_CLE_PUBLIQUE`, `VAPID_CLE_PRIVEE` (`config.ts`) ; `porte web impossible` avec `erreur` ; le soir, `creneau web` avec `statut`, `abonnement web retire`, `soir web fini` avec `nombre` (`planificateur.ts`). Aucune valeur de clé n'est écrite (test « C9, règle 0 » de `tests/socle/porte-web.test.ts`).
 - **Les mots d'Elenchos** viennent de `web/textes-web.js` (les mots du navigateur, hors de ce que l'application embarque), de `public/textes/accueil.js`, `compte.js`, `repondre.js`, `cercles.js`, `entree.js`, et de la page des clés (`src/serveur/preparer-message.ts`, alignée sur ce guide). `/jouer/` sur un ordinateur : `WEB.appareil` ; sur Android hors de Chrome : `WEB.horsDeChrome`, mots d'UX (`docs/etape-6/rapports/porte-web-hors-chrome-ux.md`), en trois variantes : `messagerie` puis `secours`, `navigateur`, et `sansMessage` (Front-end, à relire par UX). Les navigateurs reconnus : `web/natif-web.js`, `AUTRES_NAVIGATEURS`. L'accueil dans Chrome, sans « Créer mon cercle » : `ecrans/compte.js`, `basDeLAccueil`.
+- **Les trois conditions bloquantes de Juridique avant l'accord du père** (`docs/etape-6/rapports/android-juridique.md`, « Ce qui bloque » ; D-094 point 3) : les deux lignes dans « Qui, durée, droits » sont présentes (`web/textes-web.js`, `n6` ; celle du jeton, à relire par Juridique) ; Google au registre des prestataires est encore « à faire » (`docs/etape-6/chemin-app-store.md`, ligne 39) ; rien de Google n'est chargé avant un toucher (`web/natif-web.js` : la connexion est une navigation, après un toucher ; règle de chargement de la page, C1).
 - **Des clés perdues ou changées** : la page se réabonne d'elle-même avec la nouvelle clé publique à la première ouverture (`web/natif-web.js`, `abonnement`), sans nouvel accord de Chrome.
 - **Éteindre** : `VOIE_WEB` absent ou autre que `oui`, le serveur répond comme avant la porte web : mêmes routes, mêmes pages octet pour octet, mêmes en-têtes de sécurité, et un vrai démarrage qui ne dit rien du web (`tests/socle/porte-web-eteinte-sans-base.test.ts`, qui tourne aussi chez Scalingo avant chaque installation, et `tests/socle/porte-web-eteinte.test.ts`). Allumé, si une page ou un fichier de la porte ne peut pas se faire, le jeu démarre comme réglage éteint, avec « porte web impossible » au journal. Seule trace possible, une fois le père entré : son « Emporter mes données » liste aussi ses envois par Chrome.
 
@@ -210,10 +218,12 @@ Si le message n'arrive pas, il ouvre le jeu de lui-même après 18h : la révél
    - **un autre navigateur d'Android qui se nomme** : Firefox, Samsung Internet, Edge, Opera, Yandex, ceux de Xiaomi, de Huawei, d'Oppo et de Vivo, UC Browser, DuckDuckGo, Silk, QQ Browser. Firefox envoie ses messages par Mozilla, que le serveur refuse ; pour les autres, leur service d'envoi n'est pas vérifié, et leurs menus ne sont pas ceux que décrivent les mots du jeu ;
    - **un navigateur qui se dit Chrome** (Brave, Vivaldi…) **mais dont l'abonnement n'est pas chez Google** : le jeu s'en aperçoit quand le joueur accepte le message de 18h, n'envoie rien au serveur, et repart sur cet écran. Le joueur ne reste donc jamais sur un « oui » muet. Dans ce cas, le lien a déjà servi : la phrase ne dit pas « Ton invitation n'est pas perdue ». Un joueur sans compte Google n'y retrouverait pas ses réponses dans Chrome. Cas rare, à revoir avec UX.
 
+   Arrêter les autres navigateurs d'Android est un arbitrage d'équipe, inscrit au journal (D-099), à ratifier par le porteur, renversable ; à lui dire.
+
    L'onglet de Chrome qu'ouvre Google Messages par-dessus la conversation est Chrome lui-même : il passe. Les noms des menus (« Ouvrir dans Chrome », « Copier le lien ») dépendent de la messagerie du père ; ils ne sont pas vérifiés. Une messagerie ou un navigateur qui cacherait son nom ne serait pas reconnu : le père verrait alors le refus de Google à la connexion.
 4. **Le presse-papiers** : si la synchronisation de Windows était allumée pendant le copier-coller, la clé privée est déjà partie vers le compte Microsoft du porteur. Le guide fait vérifier avant. Avec cette clé seule, on ne peut rien envoyer : il faut aussi les adresses d'abonnement des navigateurs, qui sont dans la base.
 5. **Le fichier texte non chiffré, avec une copie sur une clé USB**, reprend la consigne donnée pour les clés Apple et celles du serveur. Ce n'est pas le niveau d'un gestionnaire de mots de passe. Pour ces deux clés-ci, la perte est sans gravité (point 4 de « Pour l'équipe »).
-6. **Allumer le réglage change aussi l'aperçu du lien pour les iPhone** : il perd « sur iPhone ». Sur un ordinateur, la page d'invitation dit alors « Elenchos se joue sur un téléphone. », sans « tu ne peux pas jouer ». Si un relecteur d'Apple ouvre un lien d'invitation sur un Mac pendant sa relecture, il lira ces mots, qui ne nomment pas Android. À trancher avant l'« allez-y » : allumer avant ou après la fin de la relecture d'Apple.
+6. **Allumer le réglage change aussi l'aperçu du lien pour les iPhone** : il perd « sur iPhone ». Sur un ordinateur, la page d'invitation dit alors « Elenchos se joue sur un téléphone. », sans « tu ne peux pas jouer ». Si un relecteur d'Apple ouvre un lien d'invitation sur un Mac pendant sa relecture, il lira ces mots, qui ne nomment pas Android. À trancher avant l'« allez-y » : allumer avant l'envoi à Apple, ou après sa réponse ; jamais entre les deux.
 7. **Deux redémarrages** sont nécessaires : la page des clés n'existe que réglage allumé. Entre les deux, quelques minutes, la version navigateur est ouverte sans message.
 8. **Maj+Fin et le retour à la ligne** : la ligne de la clé publique fait 106 signes. Si le Bloc-notes la coupe à l'écran, Maj+Fin s'arrête à la coupure. Le guide le fait vérifier, puis comparer les quatre derniers signes ; une clé tronquée est refusée au démarrage (« "nombre":0 »), sans autre dégât.
 9. **Le domaine** : si le jeu passe un jour à elenchos.fr, le père refait trois gestes : se reconnecter avec Google, redonner l'accord pour le message, remettre l'icône.
@@ -226,12 +236,13 @@ Si le message n'arrive pas, il ouvre le jeu de lui-même après 18h : la révél
 
 ## Décisions touchées
 
-- **Aucune n'est modifiée.**
+- **Une est touchée** : D-094 point 2 (« les mots de l'iPhone ne changent pas »). Allumé, l'aperçu du lien d'invitation perd « sur iPhone » pour tous, iPhone compris. Prévu dans `android-pere.md`, partie 3, mais à faire trancher par le porteur.
 - **D-094**, point 5 : ce guide décrit les gestes promis (deux clés posées chez Scalingo, guidé ; la connexion avec Google vérifiée ; l'« allez-y » ; le lien envoyé au père). Point 2 : l'« allez-y » de la mise en ligne couvre aussi l'allumage du réglage, qui ouvre la version navigateur (relecture du code, limites). Point 3 : les trois choix d'équipe sont à ratifier avant la mise en ligne.
+- **D-099** : les autres navigateurs d'Android sont arrêtés (écran « Ouvre cette page dans Chrome », garde-fou du message de 18h) ; arbitrage d'équipe, à ratifier par le porteur, renversable.
 - **D-094**, point 2, à la lettre : les mots du navigateur vivent désormais dans `jeu/web/`, hors de ce que l'application embarque (revue de la fusion, constat 6). Aucun mot affiché ne reste dans l'application. Il y reste des commentaires et des noms de code qui nomment Chrome ou Android, jamais montrés.
 - **D-048** : aucun agent ne voit la clé privée ; elle est tirée dans le navigateur du porteur.
 - **D-075**, point 2, et **D-043**, point 2 : la règle des heures, suspendue jusqu'à la sortie, revient ensuite pour les redémarrages. La plage 17h30 à 18h30 est une prudence, comme dans la connexion avec Google.
-- **D-083**, point 2 : les conditions d'avant la première invitation valent pour le père.
+- **D-098**, point 1 (qui modifie D-083 point 2) : la page « Si les données fuient », l'essai de la coupure et la vidéo restent dus avant la première invitation du père ; D-078, encore à ratifier.
 - **D-057**, point 2 : sur l'adresse de Scalingo, le père refera trois gestes à l'arrivée du domaine (D-094, point 3).
 - **D-082** : la forme du guide.
 - **Hors journal** : `docs/etape-6/porte-web-cles-pas-a-pas.md` est remplacé par ce guide ; `jeu/CONTRAT.md`, C9, renvoie désormais ici.
