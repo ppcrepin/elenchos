@@ -20,15 +20,24 @@
 // s'arrête dès ses tests finis, et la fin de ses événements peut se perdre en route (vu sur de gros faux fichiers, de
 // 3000 tests). Un « réussi » exige donc le résumé propre au fichier (`test:summary` dont `file` est son chemin), le
 // dernier événement qui vient du processus du fichier (sur tous les faux fichiers de la revue, seuls ceux de l'outil de
-// test lui-même le suivent), et le nombre de tests attendu. Un flux coupé donne « échoué », jamais « réussi ». Après
-// chaque fichier, la passe arrête tout processus qu'il a laissé en vie (`arreterLesRestes`).
-// Ce que la passe ne voit pas (constat 5) : une erreur lancée après la fin du dernier test d'un fichier, par une
-// minuterie par exemple. `forceExit` arrête le processus avant qu'elle n'arrive ; la même erreur pendant un test est
-// bien vue.
+// test lui-même le suivent), et le nombre de tests attendu. Un flux coupé donne « échoué », jamais « réussi ».
+// Seul le témoin de fin attrape aussi un rangement de groupe en échec (un `after` dans un `describe`, troisième revue,
+// constat 6) dont l'événement se serait perdu : les deux résumés disent « succès », et sans cet événement le nombre de
+// tests tombe juste. Ne pas retirer le témoin en croyant le nombre attendu suffisant.
+// Après chaque fichier, la passe arrête le processus du fichier, s'il vit encore ; pas ce qu'il a lancé lui-même
+// (`arreterLesRestes`). Au bout du délai et du filet, sa propre minuterie abandonne le fichier, même si son compte
+// rendu ne finit pas (un petit-enfant qui garde la sortie du fichier, troisième revue, constat 4) ; elle continue avec
+// le fichier suivant, puis sort par `process.exit`, qu'un tuyau resté ouvert ne retient pas. Arrêtée par SIGINT ou
+// SIGTERM, elle arrête le processus du fichier en cours, écrit « échoué : la passe a été arrêtée » et sort avec le
+// code 1 (constat 3).
+// Ce que la passe ne voit pas (seconde revue, constat 5) : une erreur lancée après la fin du dernier test d'un fichier,
+// par une minuterie par exemple. `forceExit` arrête le processus avant qu'elle n'arrive ; la même erreur pendant un
+// test est bien vue.
 // Les types d'échec : « assertion » (une vérification du test), « délai d'attente » (le navigateur n'a pas montré à
 // temps ce que le test attendait), « délai » (le test ou le fichier a dépassé son temps), « erreur » (toute autre
-// erreur, dont un fichier qui ne se charge pas), « annulé » (arrêté avec son fichier), « abandonné » (par le filet de la
-// passe), « avant ou après les tests » (une préparation ou un rangement), « sauté », « à faire ».
+// erreur, dont un fichier qui ne se charge pas), « annulé » (arrêté avec son fichier), « abandonné » (par la minuterie
+// de la passe, au bout du délai et du filet), « avant ou après les tests » (une préparation ou un rangement), « sauté »,
+// « à faire ».
 //
 //   PLAYWRIGHT_BROWSERS_PATH=… node tests/navigateur/passe-webkit.ts            WebKit (sur macOS)
 //   PLAYWRIGHT_BROWSERS_PATH=… node tests/navigateur/passe-webkit.ts --chromium essai à blanc, dans Chromium
@@ -45,9 +54,10 @@ import type { Browser } from 'playwright-core';
 
 const DOSSIER = import.meta.dirname;
 /** Les fichiers rejoués, dans cet ordre, et le nombre de tests que chacun fait tourner dans WebKit et dans Chromium
- *  (l'essai à blanc ; le test de la porte web de coupure.test.ts ne tourne que dans Chromium). À mettre à jour à chaque
- *  test ajouté ou retiré : un autre nombre est un échec (« 7 tests au lieu de 5 »), pour qu'aucun test ne se perde sans
- *  le dire. */
+ *  (l'essai à blanc). Le nombre de WebKit est celui de Chromium moins les tests réservés à Chromium (pour
+ *  coupure.test.ts, celui de la porte web) ; l'essai à blanc ne vérifie que celui de Chromium, le Mac celui de WebKit.
+ *  À mettre à jour à chaque test ajouté ou retiré : un autre nombre est un échec (« 7 tests au lieu de 5 dans WebKit :
+ *  si c’est voulu, mettre à jour FICHIERS dans passe-webkit.ts »), pour qu'aucun test ne se perde sans le dire. */
 const FICHIERS: readonly { fichier: string; attendus: { webkit: number; chromium: number } }[] = [
   { fichier: 'pages.test.ts', attendus: { webkit: 13, chromium: 13 } },
   { fichier: 'coupure.test.ts', attendus: { webkit: 5, chromium: 6 } },
@@ -57,7 +67,8 @@ const FICHIERS: readonly { fichier: string; attendus: { webkit: number; chromium
  *  (`arreterLesRestes`). `forceExit` (`--test-force-exit`), lui, arrête le processus d'un fichier dès ses tests finis,
  *  sans quoi un navigateur resté ouvert le garderait en vie (revue de code de la passe, constat 1). */
 const DELAI_PAR_FICHIER_MS = 5 * 60_000;
-/** Le filet : une minute de plus, et la passe abandonne le fichier elle-même. */
+/** Le filet : une minute de plus, et la passe abandonne le fichier elle-même, par sa propre minuterie, que le compte
+ *  rendu du fichier finisse ou non. */
 const FILET_MS = 60_000;
 
 const navigateur = process.argv.includes('--chromium') ? 'chromium' : 'webkit';
@@ -106,12 +117,12 @@ function lieu(fichier: string, erreur: unknown, ligneDuTest: number | undefined)
 
 type Resultat = { reussi: boolean; nombre: number; ligne: string; echecs: string[] };
 
-/** Arrête ce qu'un fichier a laissé derrière lui : un processus de la passe encore en vie quand le compte rendu du
- *  fichier est fini. C'est le cas d'un test qui ne rend jamais la main : au bout du délai, l'outil de test envoie le
- *  signal d'arrêt et passe à la suite, mais Playwright prend ce signal pour fermer ses navigateurs, et le processus du
- *  fichier survit si une minuterie ou un serveur le garde en vie (vu sur un faux fichier, avec `forceExit` comme
- *  sans). La passe, elle, ne pourrait plus se terminer, et le workflow s'arrêterait sur son délai, sans code de
- *  sortie. */
+/** Arrête le processus du fichier, s'il vit encore ; pas ce qu'il a lancé lui-même : seuls les enfants directs de la
+ *  passe sont visés, pour ne toucher à rien d'autre sur la machine. Le processus du fichier survit à son compte rendu
+ *  quand un test ne rend jamais la main : au bout du délai, l'outil de test lui envoie le signal d'arrêt et passe à la
+ *  suite, mais Playwright prend ce signal pour fermer ses navigateurs, et le processus survit si une minuterie ou un
+ *  serveur le garde en vie (vu sur un faux fichier, avec `forceExit` comme sans). Sans cela, il continuerait après la
+ *  passe, sans plus personne pour compter son délai. */
 function arreterLesRestes(): void {
   // `ps` donne la même chose sur macOS et sur Linux : « pid ppid », une ligne par processus ; `ps` lui-même, enfant de
   // la passe le temps de répondre, est mis à part.
@@ -140,12 +151,31 @@ async function rejouer(fichier: string, attendu: number): Promise<Resultat> {
   let succes = false;
   /** Le résumé propre au fichier est arrivé : le compte rendu est allé jusqu'au bout. */
   let complet = false;
-  const flux = run({
-    files: [chemin], isolation: 'process', timeout: DELAI_PAR_FICHIER_MS, forceExit: true,
-    signal: AbortSignal.timeout(DELAI_PAR_FICHIER_MS + FILET_MS),
+  // La minuterie de la passe : au bout du délai et du filet, elle arrête l'outil de test et cesse d'attendre son compte
+  // rendu, qui peut ne jamais finir si un processus lancé par le fichier garde sa sortie ouverte.
+  const abandon = new AbortController();
+  let minuterie: NodeJS.Timeout | undefined;
+  const auBout = new Promise<'abandon'>((fin) => {
+    minuterie = setTimeout(() => {
+      abandon.abort();
+      fin('abandon');
+    }, DELAI_PAR_FICHIER_MS + FILET_MS);
   });
+  const flux = run({
+    files: [chemin], isolation: 'process', timeout: DELAI_PAR_FICHIER_MS, forceExit: true, signal: abandon.signal,
+  });
+  const lecteur = (flux as AsyncIterable<TestEvent>)[Symbol.asyncIterator]();
   try {
-    for await (const ev of flux as AsyncIterable<TestEvent>) {
+    for (;;) {
+      const suivant = await Promise.race([lecteur.next(), auBout]);
+      if (suivant === 'abandon') {
+        arret = `abandonné par la passe au bout de ${duree(DELAI_PAR_FICHIER_MS + FILET_MS)}`;
+        echecs.push(`${fichier} (le fichier entier, abandonné)`);
+        lecteur.return?.().catch(() => undefined);
+        break;
+      }
+      if (suivant.done === true) break;
+      const ev = suivant.value;
       if (ev.type === 'test:summary') {
         if (ev.data.file === undefined) succes = ev.data.success;
         else if (ev.data.file === chemin) complet = true;
@@ -188,6 +218,7 @@ async function rejouer(fichier: string, attendu: number): Promise<Resultat> {
       echecs.push(`${d.name} (${lieu(fichier, erreur, d.line)}, ${type})`);
     }
   } finally {
+    clearTimeout(minuterie);
     arreterLesRestes();
   }
   const reussi = complet && succes && arret === null && !vide && !fichierEnErreur && enEchec === 0 && nombre > 0
@@ -195,13 +226,16 @@ async function rejouer(fichier: string, attendu: number): Promise<Resultat> {
   if (reussi) {
     return { reussi: true, nombre, ligne: `réussi : ${fichier}, ${tests(nombre)} dans ${moteur}`, echecs: [] };
   }
+  // Le seul écart restant est le nombre de tests : un test ajouté ou retiré sans mettre à jour la liste `FICHIERS`.
+  const autreNombre = arret === null && !vide && !fichierEnErreur && enEchec === 0 && complet && succes && nombre > 0;
   const detail = arret ?? (vide ? 'aucun test n’a tourné'
     : fichierEnErreur ? 'le fichier s’est arrêté en erreur'
       : enEchec > 0 ? `${enEchec} en échec sur ${tests(nombre)}`
         : !complet ? `${tests(nombre)}, mais le compte rendu de l’outil de test s’est arrêté avant la fin`
           : !succes ? `${tests(nombre)}, mais l’outil de test s’est arrêté en erreur`
             : nombre === 0 ? 'aucun test n’a tourné' : `${tests(nombre)} au lieu de ${attendu}`);
-  return { reussi: false, nombre, ligne: `échoué : ${fichier}, ${detail} dans ${moteur}`, echecs };
+  const conseil = autreNombre ? ' : si c’est voulu, mettre à jour FICHIERS dans passe-webkit.ts' : '';
+  return { reussi: false, nombre, ligne: `échoué : ${fichier}, ${detail} dans ${moteur}${conseil}`, echecs };
 }
 
 /** Le navigateur s'ouvre, puis chaque fichier ; vrai si tout a réussi. */
@@ -239,9 +273,25 @@ async function passe(): Promise<boolean> {
   return toutReussi;
 }
 
+/** Sort une fois les lignes écrites (sur macOS, l'écriture vers un tuyau n'est pas immédiate), par `process.exit` : un
+ *  fichier abandonné peut laisser un tuyau ouvert, qui garderait la passe en vie. */
+function sortir(code: number): void {
+  process.stdout.write('', () => process.exit(code));
+}
+
+// Arrêtée par un signal (Ctrl-C, ou GitHub qui annule), la passe arrête d'abord le processus du fichier en cours, qui
+// sinon continuerait sans plus personne pour compter son délai (troisième revue, constat 3).
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    arreterLesRestes();
+    ecrire(`échoué : la passe a été arrêtée (${signal})`);
+    sortir(1);
+  });
+}
+
 try {
-  process.exitCode = (await passe()) ? 0 : 1;
+  sortir((await passe()) ? 0 : 1);
 } catch {
   ecrire('échoué : la passe s’est arrêtée en erreur');
-  process.exitCode = 1;
+  sortir(1);
 }

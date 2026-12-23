@@ -3,6 +3,7 @@
 // (l'accueil, le Mac et l'iPad, la mise à jour, sans réponse) et le cadre du jeu (les trois onglets), avec les vérifications
 // communes de chaque écran (verifierEcran), le relevé du réseau (rien ne part ailleurs) et les polices embarquées.
 // Exige Chromium (PLAYWRIGHT_BROWSERS_PATH) ; ces tests ne sont jamais sautés.
+// Un test ajouté ou retiré : mettre à jour `FICHIERS` dans `passe-webkit.ts`.
 
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
