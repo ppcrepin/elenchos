@@ -183,12 +183,14 @@ function verifierTrait(m: Mesure, theme: Theme, trait: 'plein' | 'pointille', pl
  *  bande unie, sans centre foncé (l'ancien halo passait du miel au caramel, des dizaines d'écart). Le soir, la lueur
  *  sous la bande la teinte un peu : un écart de 12 y est permis, et le contraste change d'un point à l'autre. */
 /** Moi se montre par pages quand ses curseurs ne tiennent pas dans la hauteur visible (D-112 ; « Moi en entier »,
- *  lot 6 du jeu entier) : chaque curseur mesuré sur sa page, dans l'ordre servi. On finit sur la dernière page. */
+ *  lot 6 du jeu entier) : chaque curseur mesuré sur sa page, dans l'ordre servi, et chaque page passe les vérifications
+ *  communes. On finit sur la dernière page. */
 async function mesurerMoi(p: PageOuverte): Promise<Mesure[]> {
   const tous: Mesure[] = [];
   for (let i = 0; i < 8; i += 1) {
+    assert.deepEqual(await verifierEcran(p.page), [], `page ${i + 1}`);
     tous.push(...await mesurer(p));
-    const suivante = p.page.locator('section[data-ecran="moi"] [data-page="suivante"]:not([aria-disabled])');
+    const suivante = p.page.locator('section[data-ecran="moi"] [data-page="suivante"]');
     if (await suivante.count() === 0) break;
     await suivante.click();
   }
@@ -197,12 +199,12 @@ async function mesurerMoi(p: PageOuverte): Promise<Mesure[]> {
 
 /** Le contraste rendu d'un curseur de Moi, nommé par ce que VoiceOver en lit, sur la page où il se trouve. */
 async function contrasteSurMoi(p: PageOuverte, lu: string): Promise<{ bande: Couleur; fond: Couleur; ratio: number }> {
-  const precedente = p.page.locator('section[data-ecran="moi"] [data-page="precedente"]:not([aria-disabled])');
+  const precedente = p.page.locator('section[data-ecran="moi"] [data-page="precedente"]');
   while (await precedente.count() > 0) await precedente.click();
   for (let i = 0; i < 8; i += 1) {
     const index = (await mesurer(p)).findIndex((x) => x.lu.replace(/\u00a0/g, ' ') === lu);
     if (index >= 0) return contrasteRendu(p, index);
-    await p.page.locator('section[data-ecran="moi"] [data-page="suivante"]:not([aria-disabled])').click();
+    await p.page.locator('section[data-ecran="moi"] [data-page="suivante"]').click();
   }
   return assert.fail(`${lu} : sur aucune page`);
 }

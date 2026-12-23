@@ -73,7 +73,7 @@ async function prendre(page: import('playwright-core').Page, nom: string): Promi
 async function chaquePage(page: import('playwright-core').Page, nom: string): Promise<void> {
   for (let n = 1; n <= 20; n += 1) {
     await prendre(page, `${nom}-p${n}`);
-    const suivante = page.locator('section[data-ecran="moi"] [data-page="suivante"]:not([aria-disabled])');
+    const suivante = page.locator('section[data-ecran="moi"] [data-page="suivante"]');
     if (await suivante.count() === 0) return;
     await suivante.click();
   }

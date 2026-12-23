@@ -121,7 +121,7 @@ async function toutesLesPages(page: Page): Promise<{ lignes: string[]; pages: nu
     if (d.contenu > d.visible + 1) defauts.push(`page ${pages} : ${d.contenu} px pour ${d.visible}`);
     defauts.push(...(await verifierEcran(page)).map((x) => `page ${pages} : ${x}`));
     lignes.push(...(await page.locator('section[data-ecran="moi"] [data-ligne-de-page]').allInnerTexts()).map(m));
-    const suivante = page.locator('section[data-ecran="moi"] [data-page="suivante"]:not([aria-disabled])');
+    const suivante = page.locator('section[data-ecran="moi"] [data-page="suivante"]');
     if (await suivante.count() === 0) break;
     const vue = await page.evaluate(`(() => { const b = document.querySelector('[data-page="suivante"]').getBoundingClientRect();
       return b.top >= 0 && b.bottom <= window.innerHeight; })()`);

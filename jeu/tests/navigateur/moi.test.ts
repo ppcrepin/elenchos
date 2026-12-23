@@ -98,16 +98,23 @@ const contient = (tout: string, mots: string[]) => { for (const x of mots) asser
 const noms = async (page: import('playwright-core').Page) =>
   (await page.locator('.portrait .slider').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label') ?? ''))).map(m);
 /** Ce que VoiceOver lit de chaque curseur du portrait, page après page : sur un écran trop petit pour les huit, ils se
- *  répartissent sur plusieurs pages (D-112, point 2 ; « Moi en entier »). On finit sur la dernière page. */
-async function nomsDeToutesLesPages(page: import('playwright-core').Page): Promise<string[]> {
+ *  répartissent sur plusieurs pages (D-112, point 2 ; « Moi en entier »). Chaque page passe les vérifications communes ;
+ *  `images` dit les curseurs que l'arbre d'accessibilité expose comme une image nommée par leur libellé entier. On finit
+ *  sur la dernière page. */
+async function nomsDeToutesLesPages(page: import('playwright-core').Page): Promise<{ noms: string[]; images: string[] }> {
   const tous: string[] = [];
+  const images: string[] = [];
   for (let i = 0; i < 8; i += 1) {
+    assert.deepEqual(await verifierEcran(page), [], `page ${i + 1}`);
     tous.push(...await noms(page));
-    const suivante = page.locator('section[data-ecran="moi"] [data-page="suivante"]:not([aria-disabled])');
+    for (const lu of await page.locator('.portrait .slider').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label') ?? ''))) {
+      if (await page.getByRole('img', { name: lu, exact: true }).count() === 1) images.push(m(lu));
+    }
+    const suivante = page.locator('section[data-ecran="moi"] [data-page="suivante"]');
     if (await suivante.count() === 0) break;
     await suivante.click();
   }
-  return tous;
+  return { noms: tous, images };
 }
 /** Une réponse retenue par le test. */
 function retenue() {
@@ -180,7 +187,7 @@ describe('Moi, réduit : la variante « touches » (la valeur du code)', () => {
     const aucun = { ...MOI_DE_THOMAS, curseurs: MOI_DE_THOMAS.curseurs.map((c) => ({ ...c, touche: false })) };
     const p = await versMoi({ srv: serveur({ moi: () => aucun }) });
     try {
-      assert.equal((await nomsDeToutesLesPages(p.page)).length, 8);
+      assert.equal((await nomsDeToutesLesPages(p.page)).noms.length, 8);
       assert.equal(await p.page.getByText(D_AUTRES).count(), 0);
     } finally {
       await p.fermer();
@@ -216,7 +223,7 @@ describe('Moi, réduit : la variante « touches » (la valeur du code)', () => {
     const tous = { ...MOI_DE_THOMAS, curseurs: MOI_DE_THOMAS.curseurs.map((c) => ({ ...c, touche: true })) };
     const p = await versMoi({ srv: serveur({ moi: () => tous }) });
     try {
-      assert.equal((await nomsDeToutesLesPages(p.page)).length, 8);
+      assert.equal((await nomsDeToutesLesPages(p.page)).noms.length, 8);
       assert.equal(await p.page.getByText(D_AUTRES).count(), 0);
     } finally {
       await p.fermer();
@@ -252,7 +259,7 @@ describe('Moi, réduit : la variante « tous » (la constante remplacée)', () =
         assert.equal(m((await p.page.locator('.portrait .slider').first().getAttribute('aria-label')) ?? ''),
           m('Sécurité ou Liberté : encore flou, plutôt vers Liberté'));
         contient(await texte(p.page), ['Ton portrait se dessine', 'Chaque réponse le précise. Il faut environ trois mois pour les premiers curseurs nets.']);
-        assert.equal((await nomsDeToutesLesPages(p.page)).length, 8, 'les huit curseurs servis, sur une page ou plus');
+        assert.equal((await nomsDeToutesLesPages(p.page)).noms.length, 8, 'les huit curseurs servis, sur une page ou plus');
         assert.equal(await p.page.getByText(D_AUTRES).count(), 0);
         assert.deepEqual(p.erreurs, []);
       } finally {
@@ -372,12 +379,11 @@ describe('Moi, réduit : ce que dit la revue de code (23 décembre 2026)', () =>
       try {
         // La barre lue sans chiffre quand elle est là (sur la première page).
         if (moi.barre !== null) assert.equal(await p.page.getByRole('img', { name: 'Ta barre se remplit avec tes réponses.' }).count(), 1);
-        const lus = await nomsDeToutesLesPages(p.page);
+        const { noms: lus, images } = await nomsDeToutesLesPages(p.page);
         assert.deepEqual(lus, attendus.map(m));
         assert.ok(!/\d/.test(lus.join(' ')), 'aucun chiffre');
-        // Les mêmes noms, pour VoiceOver : des images nommées.
-        assert.equal(await p.page.getByRole('img', { name: /^(Sécurité|Égalité|Solidarité|Précaution|Tradition|Indépendance|État|Décision)/ }).count(),
-          await p.page.locator('.portrait .slider').count());
+        // Les mêmes noms, pour VoiceOver : chaque curseur, sur sa page, une image nommée par son libellé entier.
+        assert.deepEqual(images, attendus.map(m));
       } finally {
         await p.fermer();
       }
