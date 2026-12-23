@@ -68,6 +68,11 @@ export type OptionsPage = {
   pont?: ReglagesPont;
   /** Le répondeur du test, ou l'adresse d'un vrai serveur du jeu (`http://127.0.0.1:port`). */
   api: Repondeur | { serveur: string };
+  /** Facultatif, pour les captures (outils/captures-premier-jour.ts, 23 décembre 2026) : l'écran entier de l'iPhone
+   *  (393 × 852 pour l'iPhone 15, 375 × 667 pour l'iPhone SE), à la place de la fenêtre de Safari de `taille`, et
+   *  l'échelle des pixels. Les tests ne s'en servent pas. */
+  ecran?: { width: number; height: number };
+  echelle?: number;
 };
 
 export type PageOuverte = {
@@ -138,6 +143,8 @@ async function versLeServeur(serveur: string, route: Route): Promise<void> {
 export async function ouvrirPage(o: OptionsPage): Promise<PageOuverte> {
   const appareil = { ...TAILLES[o.taille ?? 'iphone15'] } as Record<string, unknown>;
   delete appareil.defaultBrowserType;
+  if (o.ecran) { appareil.viewport = o.ecran; appareil.screen = o.ecran; }
+  if (o.echelle) appareil.deviceScaleFactor = o.echelle;
   const contexte = await (await navigateur(o.navigateur ?? NAVIGATEUR_PAR_DEFAUT)).newContext({
     ...appareil, locale: 'fr-FR', timezoneId: 'Europe/Paris', colorScheme: o.theme === 'sombre' ? 'dark' : 'light',
     reducedMotion: o.reduire ? 'reduce' : 'no-preference', serviceWorkers: 'block', acceptDownloads: false,
@@ -209,6 +216,19 @@ export async function attendreEcranCharge(page: Page, nom: string): Promise<void
  */
 export async function verifierEcran(page: Page): Promise<string[]> {
   return page.evaluate(`(${VERIFIER_ECRAN})()`) as Promise<string[]>;
+}
+
+/** La frise du jour d'Aujourd'hui (23 décembre 2026 ; public/composants.js, `repere`) : la classe de chaque station, ce
+ *  qui est écrit dans chaque rond (« 1 », « 2 », « – », vide pour la coche et pour 18h), et la phrase que lit
+ *  VoiceOver, ses espaces ramenées à de simples espaces. null s'il n'y a pas de frise à l'écran. */
+export async function lireFrise(page: Page): Promise<{ stations: string[]; ronds: string[]; lu: string } | null> {
+  const frise = page.locator('section.ecran .frise');
+  if ((await frise.count()) === 0) return null;
+  return {
+    stations: await frise.locator('.station').evaluateAll((l) => l.map((e) => e.className)),
+    ronds: await frise.locator('.rond-etape').evaluateAll((l) => l.map((e) => e.textContent ?? '')),
+    lu: ((await frise.getAttribute('aria-label')) ?? '').replace(/\s+/g, ' '),
+  };
 }
 
 /** Une réponse du contrat, pour les répondeurs des tests : l'enveloppe `Reponse<T>`. */

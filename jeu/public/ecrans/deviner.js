@@ -1,7 +1,7 @@
 // @ts-check
 // L'étape Deviner d'Aujourd'hui : 2.1, 2.2, 5.8, et le refus `manche_fermee` (CONTRAT.md, 2.8). Travail 2-5 : seul
 // auteur de ce fichier pendant l'étape 2. Les mots : textes/deviner.js et textes/commun.js ; le repère de la journée :
-// `repere` (composants.js). ecrans/aujourdhui.js appelle `dessinerDeviner` quand `Aujourdhui.etape.type` vaut
+// `repere` (composants.js), la frise du jour depuis le 23 décembre 2026, posée par `friseDuJour` (ecrans/aujourdhui.js). ecrans/aujourdhui.js appelle `dessinerDeviner` quand `Aujourdhui.etape.type` vaut
 // « deviner ».
 //
 // Le serveur calcule tout (CONTRAT.md, 1.1) : la manche, l'ordre des cartes, la carte « qui et pourquoi » en dernier,
@@ -22,12 +22,11 @@
 // feuille ouverte et la raison choisie dans la feuille, un geste parti sans réponse (N18), le refus après 18h.
 
 import {
-  avis, btn1, btn2, ecran, feuille, h, label, lien, lignes, nomPosition, q, raisonCitee, repere, small, t, titre,
-  visage,
+  avis, btn1, btn2, ecran, feuille, h, label, lien, lignes, nomPosition, q, raisonCitee, small, t, titre, visage,
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
-import { derniereReponse } from './aujourdhui.js';
+import { derniereReponse, friseDuJour } from './aujourdhui.js';
 import { bandeauArrivee, bandeauIncomplet } from './cercles.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
@@ -158,11 +157,11 @@ function entete(a) {
   return h('div', { classe: 'hd' }, h('h1', { classe: 'hd-titre', tabindex: -1 }, remplir(D.entete, { jour: a.jour })));
 }
 
-/** Le repère de la journée (D-038), et « Rien à deviner dans {nom} aujourd'hui. » pour une manche vidée (règle 3).
- *  @param {Aujourdhui} a */
+/** Le repère de la journée (D-038 ; la frise du 23 décembre 2026, ecrans/aujourdhui.js), et « Rien à deviner dans
+ *  {nom} aujourd'hui. » pour une manche vidée (règle 3). @param {Aujourdhui} a */
 function repereEtVides(a) {
   const vides = a.repere.cercles.filter((c) => c.etat === 'rien');
-  return [repere(a.repere, D.repere), ...vides.map((c) => small(remplir(D.rienDans, { nom: c.nom })))];
+  return [friseDuJour(a), ...vides.map((c) => small(remplir(D.rienDans, { nom: c.nom })))];
 }
 
 /** « Famille », ou « Amis · 2 sur 2 » quand il y a plusieurs manches (5.8). @param {EtapeDeviner} e */

@@ -18,7 +18,7 @@
 // créer par 2-3.
 
 import { bandeauReseau } from './composants.js';
-import { chargerAujourdhui, ongletAujourdhui } from './ecrans/aujourdhui.js';
+import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui } from './ecrans/aujourdhui.js';
 import { annonce, chargerCercle, nommerCercle, ongletCercle } from './ecrans/cercles.js';
 import { carte, entree, finEntree, lien } from './ecrans/entree.js';
 import { chargerMoi, ongletMoi } from './ecrans/moi.js';
@@ -39,7 +39,8 @@ const jeu = {
     if (revelationPrendLaMain()) return revelation.dessiner(vue, g);
     const c = vue.affichage.choix;
     const onglet = c.ecran === 'jeu' ? c.onglet : 'aujourdhui';
-    const onglets = barreOnglets(onglet, g.choisirOnglet);
+    // Le point de l'onglet Aujourd'hui, tant que Deviner ou Répondre attend (23 décembre 2026 ; onglets.js).
+    const onglets = barreOnglets(onglet, g.choisirOnglet, { aFaire: journeeAFaire() });
     if (onglet === 'cercle') return ongletCercle(vue, g, onglets);
     if (onglet === 'moi') return ongletMoi(vue, g, onglets);
     return ongletAujourdhui(vue, g, onglets);
@@ -48,8 +49,10 @@ const jeu = {
     if (revelationPrendLaMain()) { await revelation.charger?.(vue, g); return; }
     const c = vue.affichage.choix;
     if (c.ecran === 'jeu' && c.onglet === 'aujourdhui') await chargerAujourdhui(vue, g);
-    if (c.ecran === 'jeu' && c.onglet === 'cercle') await chargerCercle(vue, g);
-    if (c.ecran === 'jeu' && c.onglet === 'moi') await chargerMoi(vue, g);
+    // Depuis Le Cercle et Moi, Aujourd'hui aussi, en même temps, pour le point de l'onglet : une demande légère, une fois
+    // par état relu (ecrans/aujourdhui.js, `chargerPourLePoint`).
+    if (c.ecran === 'jeu' && c.onglet === 'cercle') await Promise.all([chargerCercle(vue, g), chargerPourLePoint(vue, g)]);
+    if (c.ecran === 'jeu' && c.onglet === 'moi') await Promise.all([chargerMoi(vue, g), chargerPourLePoint(vue, g)]);
   },
 };
 

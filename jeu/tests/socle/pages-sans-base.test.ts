@@ -244,6 +244,9 @@ test('la page d’invitation : les trois gestes et N2, ses balises d’aperçu f
   assert.deepEqual(adresses(sansTexte).mene, []);
   assert.ok(!sansTexte.includes('apple-itunes-app') && !sansTexte.includes('class="btn1"'));
   assert.ok(sansTexte.includes(echapper(typographier(m.sansApplication.chercher ?? m.sansApplication.testflight))));
+  // Tant que l'application n'est pas sur l'App Store, le geste 1 dit TestFlight (D-083, point 2 ; 23 décembre 2026,
+  // premier-jour-ux.md, partie 1), sans lien vers lui : le lien TestFlight vient de qui invite.
+  assert.ok(sansTexte.includes('TestFlight') && !sansTexte.toLowerCase().includes('testflight.apple.com'));
   const avecRepli: MotsDesPages = { ...m, sansApplication: { ...m.sansApplication, chercher: 'Cherche Elenchos dans l’App Store.' } };
   const repli = (await creerPages({ config: lireConfig(env()), lienAppStore: null, mots: avecRepli })).servir('GET', '/invitation')?.corps.toString('utf8') ?? '';
   assert.ok(repli.includes(echapper(typographier('Cherche Elenchos dans l’App Store.'))));

@@ -1,6 +1,6 @@
 // @ts-check
-// Deviner : écrans 2.1, 2.2, 5.8, 5.12 ; le repère de la journée (D-038) ; le refus `manche_fermee` (CONTRAT.md, 2.8).
-// Gardien : travail 2-5. L'en-tête et le repère servent aussi aux écrans de Répondre (2-6). Les mots d'une carte
+// Deviner : écrans 2.1, 2.2, 5.8, 5.12 ; le repère de la journée (D-038 ; la frise du 23 décembre 2026) ; le refus
+// `manche_fermee` (CONTRAT.md, 2.8). Gardien : travail 2-5. L'en-tête et le repère servent aussi aux écrans de Répondre (2-6). Les mots d'une carte
 // (« Très favorable · raison cachée », « aucune des quatre raisons ») sont communs (textes/commun.js).
 // Sources : maquettes finales (D-014) ; produit.md (D-024, D-038, D-052) ; docs/essai/simulation.md (gestes de 2.1) ;
 // CONTRAT.md, partie 11. Avant le dessin du repère, UX tranche les réserves de la Direction artistique (ronds
@@ -10,22 +10,33 @@ export const DEVINER = Object.freeze({
   /** L'en-tête : « Aujourd'hui · jeudi » (le jour est donné par le serveur). */
   entete: 'Aujourd’hui · {jour}',
 
-  /** Le repère de la journée (D-038, option A) : deux étapes nommées. */
+  /** Le repère de la journée, redessiné en frise (23 décembre 2026 ; D-038, option A, puis la frise de la Direction
+   *  artistique : docs/etape-6/rapports/premier-jour-direction-artistique.md, partie 1 ; mots d'UX :
+   *  premier-jour-ux.md, partie 2). Trois stations ; sous chaque rond, le verbe seul (arbitrage du 23 décembre 2026) :
+   *  « (1) », « (2) » et le tiret de l'option A deviennent graphiques. */
   repere: Object.freeze({
-    deviner: '(1) Deviner — les réponses d’hier',
-    repondre: '(2) Répondre — le texte du jour',
-    fait: 'fait',
-    // Sur Deviner, une manche vidée se dit dans la ligne des cercles ; « rien aujourd'hui » remplace « rien hier »
-    // (mots-etape2.md, partie 14 ; Répondre passe le sien, « rien pour l'instant » sur 1.12).
-    rienHier: 'rien aujourd’hui',
-    /** Ce que VoiceOver lit du repère, à la place des deux étapes dessinées (les états passent par la forme et la
-     *  graisse, jamais par la seule couleur, D-038). La forme longue en cours et à venir, la courte une fois fait ou
-     *  sans rien à deviner. Mots d'UX : bilan-2.md, partie 1.2 (option A) ; mots-etape2.md, partie 14. */
+    deviner: 'Deviner',
+    repondre: 'Répondre',
+    soir: '18h',
+    /** La ligne d'objet sous chaque verbe : la variante, montrée seulement si `FRISE_LIGNE_OBJET` vaut `true`
+     *  (composants.js). Les mots de l'option A pour les deux étapes ; pour 18h, ceux de la Direction artistique, qui
+     *  suivent le compte à rebours (« Révélation dans… », « Nouveau texte dans… »). */
+    objet: Object.freeze({
+      deviner: 'les réponses d’hier',
+      repondre: 'le texte du jour',
+      fait: 'fait',
+      // Sans rien à deviner : « rien pour l'instant » sur 1.12, « rien aujourd'hui » sur 5.12 (mots-etape2.md, partie 14).
+      rien: Object.freeze({ pour_l_instant: 'rien pour l’instant', aujourd_hui: 'rien aujourd’hui' }),
+      revelation: 'la révélation',
+      nouveauTexte: 'un nouveau texte',
+    }),
+    /** Ce que VoiceOver lit, à la place des trois stations dessinées : « Ta journée. Deviner : fait. Répondre : en
+     *  cours. 18h : à venir. » ; le rond en pointillé se lit « Rien à deviner. » (premier-jour-ux.md, partie 2). */
     lu: Object.freeze({
-      deviner: 'Étape 1 sur 2, deviner les réponses d’hier : {etat}.',
-      devinerCourt: 'Étape 1 sur 2, deviner : {etat}.',
-      repondre: 'Étape 2 sur 2, répondre au texte du jour : {etat}.',
-      repondreCourt: 'Étape 2 sur 2, répondre : {etat}.',
+      debut: 'Ta journée.',
+      etape: '{verbe} : {etat}.',
+      rien: 'Rien à deviner.',
+      fait: 'fait',
       enCours: 'en cours',
       aVenir: 'à venir',
     }),

@@ -47,6 +47,9 @@ export const COMMUN = Object.freeze({
     moi: 'Moi',
     // Le nom de la barre des onglets, lu par VoiceOver (UX, 21 décembre 2026).
     barre: 'Onglets',
+    // Le nom lu de l'onglet Aujourd'hui quand son point est posé (Deviner ou Répondre attend) : il commence par le mot
+    // affiché (UX, 23 décembre 2026 : docs/etape-6/rapports/premier-jour-ux.md, partie 4).
+    aFaire: 'Aujourd’hui, à faire',
   }),
 
   /** Les huit tensions sur un curseur (règle 16 ; mots de D-053 et E2, sans article, avec la majuscule) : pôle 0,

@@ -11,7 +11,10 @@
 // Ce que d'autres écrans prennent ici :
 // - `ouvrirInviter(g, cercle, depuis)` : le bouton « Inviter un proche » de 1.13 et « Inviter » de 5.10, 5.13 (2-6) ;
 // - `bandeauArrivee(a, g)` et `bandeauIncomplet(a)` : « Tu as rejoint {nom}. » (1.12) et « Il faut trois joueurs pour
-//   deviner. » (1.13, 5.10), que les étapes d'Aujourd'hui placent où les maquettes les mettent (2-5, 2-6).
+//   deviner. » (1.13, 5.10), que les étapes d'Aujourd'hui placent où les maquettes les mettent (2-5, 2-6). Le premier
+//   dit aussi, une fois, « Ton cercle {nom} est créé. » au créateur que « Plus tard » ou « Retour » ramène d'Inviter
+//   (23 décembre 2026 ; onboarding.md, étape 6 ; docs/etape-6/rapports/premier-jour-ux.md, partie 2). Sur 1.13, En
+//   attendant pose la même phrase que le second, suivie de la raison d'inviter (ecrans/repondre.js, même jour).
 // Ce qui attend l'étape 3 : l'écran d'un proche (toucher un autre visage), les titres passés (5.5), les barres « Où
 // chacun se place » (dessinées si le serveur en envoie), et la fiche d'un texte depuis la surprise de la semaine (2-7).
 
@@ -21,6 +24,7 @@ import {
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
+import { derniereReponse } from './aujourdhui.js';
 import { provisoire } from './socle.js';
 
 /** @typedef {import('./type.js').Ecran} Ecran */
@@ -70,6 +74,13 @@ const memoire = {
   },
   /** Les bandeaux déjà notés comme vus pendant cette ouverture de l'application (un seul envoi chacun). */
   vus: new Set(/** @type {string[]} */ ([])),
+  /** Le cercle que le joueur vient de créer depuis 5.1 (`nommer_cercle`), pour « Ton cercle {nom} est créé. » en haut
+   *  d'Aujourd'hui, une fois (23 décembre 2026). `apres` : l'heure (monotone) de la création ; `montre` : la réception
+   *  de l'Aujourd'hui (demandé par l'onglet lui-même) avec lequel le bandeau s'est montré la première fois. Un
+   *  Aujourd'hui relu plus tard l'efface, comme le serveur efface « Tu as rejoint {nom}. » une fois vu. Gardé dans la
+   *  mémoire du script seulement (P-11).
+   *  @type {null | { nom: string, apres: number, montre: number | null }} */
+  cree: null,
   /** Un geste de ce module est en cours : ses boutons attendent. */
   occupe: false,
 };
@@ -119,7 +130,10 @@ function touchable(e) {
 function dessinerNommer(vue, g, o) {
   const N = M.nommer;
   // Le bouton attend un nom : son état suit la frappe, sans redessiner l'écran (le champ garderait mal sa saisie).
-  const bouton = btn1(N.creer, () => { if (bouton.getAttribute('aria-disabled') !== 'true') void creerCercle(g); });
+  // Depuis 5.1 (`nommer_cercle`, le parcours), « Plus tard » et « Retour » d'Inviter mènent à Aujourd'hui ; depuis
+  // « + Créer un cercle » de 5.6 (`retour`), à Le Cercle, d'où le joueur est parti.
+  const versAujourdhui = !o.retour;
+  const bouton = btn1(N.creer, () => { if (bouton.getAttribute('aria-disabled') !== 'true') void creerCercle(g, versAujourdhui); });
   const vide = () => memoire.nommer.nom.trim() === '';
   const marquer = () => bouton.setAttribute('aria-disabled', vide() || vue.occupe || memoire.occupe ? 'true' : 'false');
   marquer();
@@ -127,7 +141,7 @@ function dessinerNommer(vue, g, o) {
   if (champ instanceof HTMLInputElement) {
     champ.value = memoire.nommer.nom;
     champ.addEventListener('input', () => { memoire.nommer.nom = champ.value; marquer(); });
-    champ.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') void creerCercle(g); });
+    champ.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') void creerCercle(g, versAujourdhui); });
   }
   return ecran({
     nom: 'nommer_cercle',
@@ -143,8 +157,10 @@ function dessinerNommer(vue, g, o) {
   });
 }
 
-/** « Créer le cercle » : `POST /api/cercle`, puis Inviter (1.14) dans ce cercle. @param {Gestes} g */
-async function creerCercle(g) {
+/** « Créer le cercle » : `POST /api/cercle`, puis Inviter (1.14) dans ce cercle. Après Inviter, le créateur du parcours
+ *  arrive sur Aujourd'hui (onboarding.md, étape 6 : la question du jour), avec, une fois, « Ton cercle {nom} est créé. »
+ *  (23 décembre 2026 ; premier-jour-ux.md, partie 2). @param {Gestes} g @param {boolean} versAujourdhui */
+async function creerCercle(g, versAujourdhui) {
   if (memoire.nommer.nom.trim() === '') return;
   await geste(g, async () => {
     memoire.nommer.avis = null;
@@ -159,7 +175,8 @@ async function creerCercle(g) {
     memoire.nommer = { nom: '', avis: null };
     memoire.choisi = cercle.id;
     memoire.feuille = false;
-    memoire.sous = { sorte: 'inviter', cercle: cercle.id, depuis: 'cercle', ecran: null, lien: null, envoye: false, avis: null };
+    memoire.sous = { sorte: 'inviter', cercle: cercle.id, depuis: versAujourdhui ? 'aujourdhui' : 'cercle', ecran: null, lien: null, envoye: false, avis: null };
+    memoire.cree = versAujourdhui ? { nom: cercle.nom, apres: performance.now(), montre: null } : null;
     g.choisirOnglet('cercle');
     await g.actualiser();
   });
@@ -440,10 +457,11 @@ export function ongletCercle(vue, g, onglets) {
 // ---------------------------------------------------------------------------------------------------------------
 // Aujourd'hui : les deux bandeaux que donne la journée (1.12, 1.13, 5.10), pour les écrans des étapes (2-5, 2-6)
 
-/** « Tu as rejoint {nom}. », une seule fois (1.12) : noté vu dès qu'il s'affiche. null s'il n'y a rien à dire.
+/** « Tu as rejoint {nom}. », une seule fois (1.12) : noté vu dès qu'il s'affiche. null s'il n'y a rien à dire. Pour qui
+ *  vient de créer son cercle depuis 5.1, à la même place : « Ton cercle {nom} est créé. » (23 décembre 2026).
  *  @param {Aujourdhui} a @param {Gestes} g @returns {HTMLElement | null} */
 export function bandeauArrivee(a, g) {
-  if (a.arrivee === null) return null;
+  if (a.arrivee === null) return bandeauCree();
   const cercle = a.arrivee.cercle.id;
   const cle = `arrivee:${cercle}`;
   if (!memoire.vus.has(cle)) {
@@ -453,7 +471,22 @@ export function bandeauArrivee(a, g) {
   return band(remplir(M.cercle.arrivee, { nom: a.arrivee.cercle.nom }));
 }
 
-/** « Il faut trois joueurs pour deviner. » (1.13, 5.10), quand aucun de ses cercles n'a trois membres actifs.
+/** « Ton cercle {nom} est créé. », une fois : avec le premier Aujourd'hui que l'onglet demande après la création, tant
+ *  que l'écran le redessine (un choix de position, la raison puis « Changer ma position ») ; un Aujourd'hui relu ensuite
+ *  (« Valider », un autre onglet puis le retour) l'efface. Celui qu'a demandé le point de l'onglet, depuis Inviter, ne
+ *  compte pas : l'onglet le redemande aussitôt. Rien n'est envoyé au serveur. @returns {HTMLElement | null} */
+function bandeauCree() {
+  const c = memoire.cree;
+  const r = derniereReponse();
+  if (c === null || r === null || !r.parLOnglet || r.recuA < c.apres) return null;
+  const recu = r.recuA;
+  if (c.montre === null) c.montre = recu;
+  if (recu > c.montre) { memoire.cree = null; return null; }
+  return band(remplir(M.cercle.cree, { nom: c.nom }));
+}
+
+/** « Il faut trois joueurs pour deviner. » (Deviner, 5.10), quand aucun de ses cercles n'a trois membres actifs. Sur
+ *  1.13, ecrans/repondre.js pose la même phrase avec sa raison d'inviter (23 décembre 2026).
  *  @param {Aujourdhui} a @returns {HTMLElement | null} */
 export function bandeauIncomplet(a) {
   return a.bandeau === 'cercle_incomplet' ? banner(t(M.cercle.incomplet)) : null;

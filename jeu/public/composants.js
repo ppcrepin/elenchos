@@ -132,7 +132,7 @@ export function retour(texte, geste) {
 const bloc = (classe, contenu) => h('div', { classe }, contenu);
 /** Le bandeau à double filet caramel (« Défi de Thomas · Texte 1 sur 3 »). @param {string} s */
 export const band = (s) => bloc('band', s);
-/** La bannière (« Il faut trois joueurs pour deviner. »). @param {string} s */
+/** La bannière (« Il faut trois joueurs pour deviner. »), une phrase ou des paragraphes. @param {Enfant} s */
 export const banner = (s) => h('div', { classe: 'banner', role: 'status' }, s);
 /** @param {string} s */ export const label = (s) => bloc('label', s);
 /** @param {string} s */ export const q = (s) => bloc('q', s);
@@ -273,25 +273,60 @@ export function curseur(c, o = {}) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Le repère de la journée (D-038)
+// Le repère de la journée : la frise du jour (D-038 redessiné, 23 décembre 2026)
+// Dessin : docs/etape-6/rapports/premier-jour-direction-artistique.md, partie 1 ; mots et lecture de VoiceOver :
+// premier-jour-ux.md, partie 2. Trois stations, Deviner, Répondre, 18h. Elle ne se touche jamais : l'étape suivante ne
+// s'ouvre qu'après « Valider » (produit.md, le repère). Sa hauteur est la même sur tous les écrans d'Aujourd'hui.
+
+/** La ligne d'objet sous chaque verbe (« les réponses d'hier », « le texte du jour », « la révélation »). Arbitrage du
+ *  23 décembre 2026 : le verbe seul, `false`. La variante reste dans le code pour être montrée : `true` la pose
+ *  (capture docs/etape-6/captures/premier-jour/repondre-variante-objets.png). */
+export const FRISE_LIGNE_OBJET = false;
 
 /**
- * Les deux étapes, puis la ligne des cercles. Les états passent par la forme et la graisse, jamais par la seule
- * couleur ; le repère ne se touche jamais. VoiceOver lit une phrase par étape (« Étape 1 sur 2, deviner les réponses
- * d'hier : en cours. ») à la place des deux étapes dessinées (ajout de 2-5, mots d'UX : textes/deviner.js).
- * @param {Repere} r
- * @param {{ deviner: string, repondre: string, fait: string, rienHier: string,
- *   lu: { deviner: string, devinerCourt: string, repondre: string, repondreCourt: string, enCours: string, aVenir: string } }} mots
+ * Les mots de la frise (textes/deviner.js, `DEVINER.repere`), avec l'objet de Deviner sans rien à deviner et celui de
+ * 18h déjà choisis par l'écran (`objetRien`, `objetSoir`).
+ * @typedef {{ deviner: string, repondre: string, soir: string,
+ *   objet: { deviner: string, repondre: string, fait: string },
+ *   lu: { debut: string, etape: string, rien: string, fait: string, enCours: string, aVenir: string } }} MotsFrise
  */
-export function repere(r, mots) {
-  /** @param {string} nom @param {string} etat */
-  const etape = (nom, etat) => h('span', { classe: etat }, t(etat === 'fait' ? `${nom} · ${mots.fait}` : etat === 'rien' ? `${nom} · ${mots.rienHier}` : nom));
-  /** @param {string} long @param {string} court @param {string} etat */
-  const lu = (long, court, etat) => remplir(etat === 'en_cours' || etat === 'a_venir' ? long : court, {
-    etat: etat === 'en_cours' ? mots.lu.enCours : etat === 'a_venir' ? mots.lu.aVenir : etat === 'fait' ? mots.fait : mots.rienHier,
-  });
-  return h('div', { role: 'group', 'aria-label': `${lu(mots.lu.deviner, mots.lu.devinerCourt, r.deviner)} ${lu(mots.lu.repondre, mots.lu.repondreCourt, r.repondre)}` },
-    h('div', { classe: 'steps', 'aria-hidden': 'true' }, etape(mots.deviner, r.deviner), etape(mots.repondre, r.repondre)),
+
+/**
+ * La frise du jour, puis, avec plusieurs cercles, la ligne « Famille ✓ · Amis » (classe `.steps`, d'avant). Chaque
+ * station porte l'état du contrat (`Repere.deviner`, `Repere.repondre`) ; la troisième, `soir`, plus `prochaine` une fois
+ * Répondre fait : c'est 18h qui s'allume. Dans le rond : « 1 », « 2 », la coche une fois fait (dessinée par le style),
+ * « – » sans rien à deviner (jamais barré). VoiceOver lit une phrase à la place des stations : « Ta journée. Deviner : fait. Répondre :
+ * en cours. 18h : à venir. »
+ * @param {Repere} r
+ * @param {MotsFrise} mots
+ * @param {{ objetRien: string, objetSoir: string }} objets
+ */
+export function repere(r, mots, objets) {
+  /** @param {string} etat */
+  const etatLu = (etat) => (etat === 'en_cours' ? mots.lu.enCours : etat === 'fait' ? mots.lu.fait : mots.lu.aVenir);
+  /** @param {string} verbe @param {string} etat */
+  const phrase = (verbe, etat) => remplir(mots.lu.etape, { verbe, etat });
+  const lu = [
+    t(mots.lu.debut),
+    r.deviner === 'rien' ? t(mots.lu.rien) : phrase(mots.deviner, etatLu(r.deviner)),
+    phrase(mots.repondre, etatLu(r.repondre)),
+    phrase(mots.soir, mots.lu.aVenir),
+  ].join(' ');
+  // Fait : le rond reste vide, la coche est dessinée par le style (style.css, `.station.fait .rond-etape::before`).
+  /** @param {string} etat @param {string} chiffre */
+  const rond = (etat, chiffre) => (etat === 'fait' ? null : etat === 'rien' ? '–' : chiffre);
+  /** @param {string} etat @param {string} mot */
+  const objet = (etat, mot) => (etat === 'fait' ? mots.objet.fait : etat === 'rien' ? objets.objetRien : mot);
+  /** @param {string} classe @param {Enfant} dans @param {string} verbe @param {string} ligne */
+  const station = (classe, dans, verbe, ligne) => h('li', { classe: `station ${classe}` },
+    h('span', { classe: 'rond-etape' }, dans),
+    h('span', { classe: 'verbe' }, t(verbe)),
+    FRISE_LIGNE_OBJET ? h('span', { classe: 'objet' }, t(ligne)) : null);
+  return h('div', { classe: 'frise', role: 'group', 'aria-label': lu },
+    h('ol', { classe: 'frise-etapes', 'aria-hidden': 'true' },
+      station(r.deviner, rond(r.deviner, '1'), mots.deviner, objet(r.deviner, mots.objet.deviner)),
+      station(r.repondre, rond(r.repondre, '2'), mots.repondre, objet(r.repondre, mots.objet.repondre)),
+      station(r.repondre === 'fait' ? 'soir prochaine' : 'soir', null, mots.soir, objets.objetSoir)),
     r.cercles.length > 0 ? h('div', { classe: 'steps' }, r.cercles.map((c, i) => h('span', { classe: c.etat },
       t(`${i > 0 ? '· ' : ''}${c.nom}${c.etat === 'fait' ? ' ✓' : ''}`)))) : null);
 }

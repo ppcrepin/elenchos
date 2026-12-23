@@ -14,16 +14,22 @@
 // (le serveur ne compte que la durée d'une réponse donnée, une fois), puis l'état relu (`GET /api/etat`, puis
 // `GET /api/aujourdhui`).
 // Ce qui attend d'autres travaux : la ligne « Finir / Revoir la révélation › » (`revoirRevelation`), qui demande un
-// geste d'ouverture de la révélation (2-7) ; « Voir mon portrait », caché jusqu'à Moi (étape 3).
+// geste d'ouverture de la révélation (2-7).
+//
+// Ajouts du 23 décembre 2026 (docs/etape-6/rapports/premier-jour-ux.md, partie 2 ; premier-jour-direction-artistique.md,
+// partie 1) : la frise du jour à la place du repère en mots (ecrans/aujourdhui.js, `friseDuJour`) ; sur 5.12, la
+// bannière « Rien à deviner aujourd'hui. » revient (la frise n'a plus de mots pour le dire) ; sur En attendant,
+// « C'est fait pour aujourd'hui. », puis « Voir mon portrait › » sous la phrase du jour (il ouvre Moi) ; sur 1.13, la
+// raison d'inviter sous « Il faut trois joueurs pour deviner. ».
 
 import {
-  avis, banner, boite, btn1, btn2, compteARebours, ecran, h, label, lignes, nomPosition, p, positions, q, raisons, repere,
+  avis, banner, boite, btn1, btn2, compteARebours, ecran, h, label, lien, lignes, nomPosition, p, positions, q, raisons,
   retour, small, t, visage, visages,
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
-import { derniereReponse } from './aujourdhui.js';
-import { bandeauArrivee, bandeauIncomplet, ouvrirInviter } from './cercles.js';
+import { derniereReponse, friseDuJour } from './aujourdhui.js';
+import { bandeauArrivee, ouvrirInviter } from './cercles.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
 /** @typedef {import('./type.js').Gestes} Gestes */
@@ -34,7 +40,7 @@ import { bandeauArrivee, bandeauIncomplet, ouvrirInviter } from './cercles.js';
 /** @typedef {import('../../src/contrat.ts').Position} Position */
 /** @typedef {import('../../src/contrat.ts').ChoixRaison} ChoixRaison */
 
-const { commun: C, repondre: R, deviner: DV } = TEXTES;
+const { commun: C, repondre: R, deviner: DV, cercles: M } = TEXTES;
 
 /** Le plafond de la durée de la raison (contrat.ts, `EnvoiDureeRaison`). */
 const DUREE_MAX = 600;
@@ -108,12 +114,6 @@ function entete(a) {
   return h('div', { classe: 'hd' }, h('h1', { classe: 'hd-titre', tabindex: -1 }, remplir(DV.entete, { jour: a.jour })));
 }
 
-/** Le repère de la journée (D-038), avec le mot de Deviner quand il n'y a rien à deviner (mots-etape2.md, partie 14).
- *  @param {Aujourdhui} a @param {'pour_l_instant' | 'aujourd_hui'} rien */
-function repereDuJour(a, rien) {
-  return repere(a.repere, { deviner: DV.repere.deviner, repondre: DV.repere.repondre, fait: DV.repere.fait, rienHier: R.repereRien[rien], lu: DV.repere.lu });
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // 2.3, 1.12, 5.12 : le texte du jour et la position ; 2.4 : la raison
 
@@ -145,23 +145,19 @@ export function dessinerRepondre(vue, g, a, etape, onglets) {
     : dessinerPosition(vue, g, a, etape, onglets);
 }
 
-/** Le mot du repère quand il n'y a rien à deviner : « rien aujourd'hui » sur 5.12, « rien pour l'instant » sur 1.12
- *  (mots-etape2.md, partie 14). @param {EtapeRepondre} etape @returns {'pour_l_instant' | 'aujourd_hui'} */
-const rienDe = (etape) => (etape.rienADeviner === 'aujourd_hui' ? 'aujourd_hui' : 'pour_l_instant');
-
 /** 2.3 (1.12, 5.12) : le texte, puis « Ton avis ? ». @param {Vue} vue @param {Gestes} g @param {Aujourdhui} a
  *  @param {EtapeRepondre} etape @param {HTMLElement} onglets */
 function dessinerPosition(vue, g, a, etape, onglets) {
   const x = etape.texte;
-  // Sur 5.12, le repère dit « rien aujourd'hui » et la bannière part ; sur 1.12, elle reste (mots-etape2.md, partie 14).
-  const bandeau = etape.rienADeviner === 'pour_l_instant' || etape.rienADeviner === 'pour_l_instant_moins_de_trois'
-    ? banner(t(R.rien[etape.rienADeviner])) : null;
+  // La bannière de 1.12 et celle de 5.12 (« Rien à deviner aujourd'hui. », revenue le 23 décembre 2026 : la frise n'a
+  // plus de mots pour le dire ; premier-jour-ux.md, partie 2).
+  const bandeau = etape.rienADeviner !== null ? banner(t(R.rien[etape.rienADeviner])) : null;
   return ecran({
     nom: 'repondre',
     onglets,
     corps: [
       entete(a),
-      repereDuJour(a, rienDe(etape)),
+      friseDuJour(a),
       bandeauArrivee(a, g),
       bandeau,
       label(t(C.etiquetteTexte)),
@@ -196,8 +192,8 @@ function dessinerRaison(vue, g, a, etape, onglets, position) {
     onglets,
     corps: [
       fige ? null : retour(R.changerPosition, () => { memoire.ecran = 'position'; memoire.raison = null; memoire.avis = null; g.rendre(); }),
-      // Le repère, Répondre en cours (mots-etape2.md, partie 14).
-      repereDuJour(a, rienDe(etape)),
+      // La frise, Répondre en cours (mots-etape2.md, partie 14 ; la frise du 23 décembre 2026).
+      friseDuJour(a),
       small(remplir(R.rappelAvis, { titre: x.titre, position: t(nomPosition(position)) })),
       h('h2', { classe: 'q', tabindex: -1 }, t(R.quaPese)),
       raisons(x.raisons, memoire.raison, (r) => { if (!fige && !occupe) { memoire.raison = r; g.rendre(); } }),
@@ -351,13 +347,20 @@ export function dessinerEnAttendant(vue, g, a, etape, onglets) {
     onglets,
     corps: [
       entete(a),
-      // Sans texte ce jour-là (avant le premier jour du calendrier), ni repère ni phrase : rien n'est « fait ».
-      etape.phraseDuJour !== null ? repereDuJour(a, incomplet ? 'pour_l_instant' : 'aujourd_hui') : null,
+      // Sans texte ce jour-là (avant le premier jour du calendrier), ni frise, ni titre, ni phrase : rien n'est « fait ».
+      etape.phraseDuJour !== null ? friseDuJour(a) : null,
       bandeauArrivee(a, g),
-      etape.phraseDuJour !== null ? boite([label(t(R.attente.phraseDuJour)), p(etape.phraseDuJour)]) : null,
+      etape.phraseDuJour !== null ? h('h2', { classe: 'ttl' }, t(R.attente.cestFait)) : null,
+      // « Voir mon portrait › » mène à Moi, où le portrait se montre (premier-jour-ux.md, partie 2).
+      etape.phraseDuJour !== null
+        ? boite([label(t(R.attente.phraseDuJour)), p(etape.phraseDuJour), lien(R.attente.voirPortrait, () => g.choisirOnglet('moi'))])
+        : null,
       recu !== null ? compteARebours(gabarit, recu.horloge, recu.recuA, aZero) : null,
+      // 1.13 : la seule action possible, avec ce qu'elle apporte tout de suite, sous le compte à rebours (l'ordre de
+      // premier-jour-ux.md, partie 2 : sur un iPhone SE, elle se lit sans défiler). La raison est vraie : tout invité
+      // devine d'abord les trois réponses d'entrée de qui l'invite (règle 15 ; routes/entree.ts, le défi).
+      incomplet ? banner([p(t(M.cercle.incomplet)), p(t(R.attente.inviterRaison))]) : null,
       dejaJoue(a, etape),
-      bandeauIncomplet(a),
       blocMessage(vue, g),
     ],
     // 1.13 : tant qu'aucun cercle n'a trois membres, « Inviter un proche » ; 2.5 n'a pas de bouton principal.

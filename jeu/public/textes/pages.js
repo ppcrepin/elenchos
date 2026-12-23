@@ -12,9 +12,11 @@
 // « A_ECRIRE ». L'envoi à Apple, qui lira ces pages, attend donc qu'elles soient finies.
 // Aucune adresse internet ici (le contrôle du code les refuse dans public/) : le lien vers l'App Store est posé par le
 // serveur.
-// Version publique (D-075 ; UX, 21 décembre 2026 ; rapport docs/etape-6/rapports/sortie-mots.md) : plus de test, plus
-// de TestFlight pour les joueurs. Les noms des clés de `sansApplication` (`testflight`, `boutonTestflight`…) restent
-// ceux que lit le serveur ; leurs mots disent l'App Store.
+// Version publique (D-075 ; UX, 21 décembre 2026 ; rapport docs/etape-6/rapports/sortie-mots.md) : plus de test. Les
+// noms des clés de `sansApplication` (`testflight`, `boutonTestflight`…) restent ceux que lit le serveur ; leurs mots
+// disent l'App Store. Tant que l'application n'y est pas (réglage LIEN_APP_STORE absent), le geste 1 dit TestFlight
+// (`chercher`, 23 décembre 2026) : des proches y jouent avant l'App Store (D-083, point 2), et un invité qui cherchait
+// Elenchos dans l'App Store ne l'y trouvait pas (docs/etape-6/rapports/premier-jour-ux.md, partie 1).
 
 export const PAGES = Object.freeze({
   /** N1, page publique (annexe, N1 ; CONTRAT.md, 2.14). Le bouton « J'ai déjà un compte » de N1 n'a pas de sens sur le
@@ -52,7 +54,10 @@ export const PAGES = Object.freeze({
     //    (réglage LIEN_APP_STORE, posé par le serveur). Sans ce réglage, pas de bouton : `chercher` remplace la phrase.
     testflight: 'Installe Elenchos depuis l’App Store. C’est gratuit.',
     boutonTestflight: 'Installer Elenchos',
-    chercher: 'Cherche « Elenchos » dans l’App Store, et installe-le. C’est gratuit.',
+    // Sans LIEN_APP_STORE, l'application n'est pas encore sur l'App Store : on l'installe avec TestFlight (D-083,
+    // point 2). Mots d'UX du 23 décembre 2026 (premier-jour-ux.md, partie 1). Le nom de la clé reste celui que lit le
+    // serveur. À la sortie, LIEN_APP_STORE posé, cette phrase ne s'affiche plus.
+    chercher: 'Elenchos n’est pas encore sur l’App Store. Pour l’instant, on l’installe avec TestFlight, l’appli d’essai d’Apple : ouvre le lien TestFlight que tu as reçu, puis installe Elenchos. Pas de lien TestFlight ? Demande-le à qui t’a envoyé cette invitation.',
     // 2. Revenir dans la conversation où le lien est arrivé. `boutonElenchos` n'est plus affiché (plus de TestFlight,
     //    D-075) ; le serveur exige encore la clé.
     elenchos: 'Reviens ensuite dans la conversation où tu as reçu ce lien.',

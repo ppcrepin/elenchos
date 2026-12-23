@@ -59,6 +59,9 @@ export const CERCLES = Object.freeze({
     boutonInviter: 'Inviter',
     /** 1.12, sur Aujourd'hui, une seule fois (`Aujourdhui.arrivee`). */
     arrivee: 'Tu as rejoint {nom}.',
+    /** Le pendant pour le créateur, à la même place, une seule fois : après Inviter, il arrive sur Aujourd'hui
+     *  (23 décembre 2026 ; onboarding.md, étape 6 ; mots d'UX : docs/etape-6/rapports/premier-jour-ux.md, partie 2). */
+    cree: 'Ton cercle {nom} est créé.',
   }),
 
   /** 1.11 : le créateur devine son premier invité ; son bilan, « Retour au cercle ». */
