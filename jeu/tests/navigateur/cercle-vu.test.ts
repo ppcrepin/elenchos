@@ -584,7 +584,8 @@ describe('Les titres passés (5.5) et les barres (4.2)', () => {
       // Ce que VoiceOver lit des barres de la première page (mots-jeu-entier.md, 15.2, point 1).
       const lues = await page.locator('.corps .barre-cercle').evaluateAll((l) => l.map((e) => [e.getAttribute('role'), e.getAttribute('aria-label'), e.getAttribute('aria-hidden')]));
       assert.deepEqual(lues[0], ['img', `De Sécurité à Liberté${NBSP}: Inès, vers Sécurité${FINE}; Hugo et Marie, vers Liberté.`, null]);
-      assert.deepEqual(lues[1], ['img', `De Égalité à Mérite${NBSP}: Marie, Hugo et Thomas, vers Égalité${FINE}; Inès, vers Mérite.`, null]);
+      // « De » s'élide devant une voyelle (intégration 2) : « D’Égalité », jamais « De Égalité ».
+      assert.deepEqual(lues[1], ['img', `D’Égalité à Mérite${NBSP}: Marie, Hugo et Thomas, vers Égalité${FINE}; Inès, vers Mérite.`, null]);
       assert.deepEqual(lues[2], ['img', `De Solidarité collective à Responsabilité individuelle${NBSP}: Hugo, vers Solidarité collective${FINE}; Thomas, entre les deux.`, null]);
       // Sans curseur net, rien n'est lu.
       assert.deepEqual(lues[3], [null, null, 'true']);

@@ -72,7 +72,9 @@ export const CERCLES = Object.freeze({
     /** Ce que VoiceOver lit d'une barre : les curseurs nets, dans l'ordre de la barre, en trois groupes au plus (vers le
      *  premier pôle, entre les deux, vers le second), séparés par « ; ». « Encore flou : … », lu juste après, ne se répète
      *  pas. Exemple : « De Sécurité à Liberté : Inès, vers Sécurité ; Marie, entre les deux ; Paul et Hugo, vers
-     *  Liberté. » (mots-jeu-entier.md, 15.1 et 15.2, point 1 ; nouveau, à relire). */
+     *  Liberté. » (mots-jeu-entier.md, 15.1 et 15.2, point 1 ; nouveau, à relire). « De » s'élide devant un premier
+     *  pôle qui commence par une voyelle : « D’Égalité à Mérite », « D’Indépendance à Ouverture », « D’État à Privé »
+     *  (ecrans/cercles.js, `barreLue` ; typo.js, `elideDevant`). */
     netsLus: 'De {pole0} à {pole1} : {groupes}.',
     netsVers: '{noms}, vers {pole}',
     netsEntre: '{noms}, entre les deux',

@@ -32,7 +32,9 @@ register(`data:text/javascript,${encodeURIComponent(`export async function resol
   return r.url === ${JSON.stringify(MODULE_VIDE)} ? { ...r, url: ${JSON.stringify(MOTS_DU_NAVIGATEUR)} } : r;
 }`)}`);
 const { TEXTES } = await interfaceJs<{ TEXTES: Record<string, Mots> }>('textes.js');
-const typo = await interfaceJs<{ typographier(s: string): string; de(n: string): string; remplir(g: string, v?: Record<string, string | number>): string }>('typo.js');
+const typo = await interfaceJs<{
+  typographier(s: string): string; de(n: string): string; elideDevant(mot: string): boolean; remplir(g: string, v?: Record<string, string | number>): string;
+}>('typo.js');
 const composants = await interfaceJs<{ tempsRestantMs(h: Horloge, ecoule: number): number; heuresMinutes(ms: number): { h: number; mm: string } }>('composants.js');
 
 /** Toutes les feuilles des mots, avec leur chemin. */
@@ -95,6 +97,20 @@ test('les gabarits : les nombres prennent la typographie, un pseudo n’est jama
   // Un pseudo avec une apostrophe droite et des espaces reste tel quel.
   assert.equal(typo.remplir('Et {pseudo} ? Sa réponse ?', { pseudo: "J'ai 2 chats" }), "Et J'ai 2 chats\u202f? Sa réponse\u202f?");
   assert.equal(typo.remplir('Et {pseudo} ?'), 'Et {pseudo}\u202f?');
+});
+
+test('« De » s’élide devant les pôles qui commencent par une voyelle, accentuée ou non, ou un h muet (lecture d’une barre ; intégration 2)', () => {
+  const tensions = TEXTES.commun?.tensions as Record<string, [string, string]>;
+  const lu = (pole: string) => `${typo.elideDevant(pole) ? 'D’' : 'De '}${pole}`;
+  // Les seize vrais pôles, dans l'ordre des tensions : pôle 0, pôle 1.
+  assert.deepEqual(Object.values(tensions).flat().map(lu), [
+    'De Sécurité', 'De Liberté', 'D’Égalité', 'De Mérite', 'De Solidarité collective', 'De Responsabilité individuelle',
+    'De Précaution', 'D’Innovation', 'De Tradition', 'De Changement', 'D’Indépendance', 'D’Ouverture', 'D’État', 'De Privé',
+    'De Décision locale', 'De Décision nationale',
+  ]);
+  // Ce qu'aucun pôle n'a encore : une voyelle sans accent en capitale, un h muet, un h aspiré.
+  assert.deepEqual(['Ordre', 'Humanité', 'Hasard', 'Hiérarchie', 'Unité'].map(lu),
+    ['D’Ordre', 'D’Humanité', 'De Hasard', 'De Hiérarchie', 'D’Unité']);
 });
 
 test('le compte à rebours : l’heure du serveur et le temps écoulé, jamais l’heure du téléphone ; arrondi au-dessus', () => {

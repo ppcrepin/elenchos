@@ -33,7 +33,7 @@ import {
   small, t, titre, visage, visages,
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
-import { remplir } from '../typo.js';
+import { elideDevant, remplir } from '../typo.js';
 import { ouvrirFiche } from './revelation.js';
 import { provisoire } from './socle.js';
 
@@ -491,7 +491,8 @@ function enUneListe(noms) {
 /**
  * Ce que VoiceOver lit d'une barre (`cercle.netsLus` ; mots-jeu-entier.md, 15.2, point 1) : les nets dans l'ordre de la
  * barre, en trois groupes au plus, vers le premier pôle, entre les deux (le milieu exact, comme `etatLu`), vers le
- * second ; un côté sans personne n'est pas lu ; les groupes séparés par « ; », avec l'espace fine de la typographie.
+ * second ; un côté sans personne n'est pas lu ; les groupes séparés par « ; », avec l'espace fine de la typographie ;
+ * « De » s'élide devant un premier pôle qui commence par une voyelle (« D’Égalité à Mérite »).
  * @param {readonly { centre: number, pseudo: string }[]} nets @param {string} pole0 @param {string} pole1
  */
 function barreLue(nets, pole0, pole1) {
@@ -507,7 +508,9 @@ function barreLue(nets, pole0, pole1) {
     entre.length > 0 ? remplir(K.netsEntre, { noms: enUneListe(entre) }) : null,
     vers1.length > 0 ? remplir(K.netsVers, { noms: enUneListe(vers1), pole: pole1 }) : null,
   ].filter((x) => x !== null);
-  return remplir(K.netsLus, { pole0, pole1, groupes: groupes.join('\u202f; ') });
+  // « De » s'élide devant le premier pôle : « D’Égalité à Mérite », « D’État à Privé » (typo.js, `elideDevant`).
+  const gabarit = elideDevant(pole0) ? K.netsLus.replace(/^De /, 'D’') : K.netsLus;
+  return remplir(gabarit, { pole0, pole1, groupes: groupes.join('\u202f; ') });
 }
 
 /** Une barre « Où chacun se place » (4.2) : les initiales des curseurs nets à leur centre, puis « Encore flou : … »
