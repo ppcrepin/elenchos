@@ -180,12 +180,13 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
           assert.deepEqual(await verifierEcran(o.page), []);
           const t25 = await texte(o.page);
           for (const mot of ['Aujourd’hui · jeudi', 'Qui avait dit quoi ?', 'Révélation à 18h, dans 8 h 00', 'Recevoir le message de 18h',
-            'Un message chaque soir. Pas de relance.', PHRASE, 'Voir mon portrait ›', 'Hugo et Inès ont déjà joué.']) {
+            'Pas de relance. Ton iPhone va te demander ton accord.', PHRASE, 'Voir mon portrait ›', 'Hugo et Inès ont déjà joué.']) {
             assert.ok(dedans(t25, mot), `${mot} dans « ${t25} »`);
           }
           // Partis le 24 décembre 2026 (aujourdhui-revu-ux-da.md, partie 1.4) : le titre, l'étiquette de la phrase, celle
-          // de « Déjà joué », le titre du bloc du message et sa longue phrase.
-          for (const mot of ['C’est fait pour aujourd’hui.', 'Ta phrase du jour', 'Déjà joué aujourd’hui', 'Ton iPhone va te demander ton accord.']) {
+          // de « Déjà joué », le titre du bloc du message ; puis « Un message chaque soir. », quand la phrase qui prévient
+          // de la fenêtre est revenue (accord-message-prevenir-ux.md).
+          for (const mot of ['C’est fait pour aujourd’hui.', 'Ta phrase du jour', 'Déjà joué aujourd’hui', 'Un message chaque soir.']) {
             assert.ok(!dedans(t25, mot), `${mot} parti de « ${t25} »`);
           }
           assert.equal(await o.page.locator('section.ecran .corps :is(.label, .box, .banner)').count(), 0, 'ni étiquette ni cadre');
@@ -195,7 +196,7 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
             stations: ['station fait', 'station fait', 'station soir prochaine'], ronds: ['', '', '18h'],
             lu: 'Ta journée. Deviner : fait. Répondre : fait. Révélation à 18h.',
           });
-          const ordre = ['Qui avait dit quoi', 'Révélation à 18h', 'Recevoir le message', 'Un message chaque soir', 'Aujourd’hui, tu as',
+          const ordre = ['Qui avait dit quoi', 'Révélation à 18h', 'Recevoir le message', 'Pas de relance. Ton iPhone', 'Aujourd’hui, tu as',
             'Voir mon portrait', 'ont déjà joué'].map((x) => t25.indexOf(x));
           assert.deepEqual([...ordre].sort((x, y) => x - y), ordre, `${ordre.join(', ')} dans « ${t25} »`);
           assert.ok(ordre.every((i) => i >= 0), t25);

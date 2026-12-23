@@ -323,7 +323,7 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
         await verifie(page, 'en_attendant');
         tout = await texte(page);
         // Le bloc, dans la carte du soir depuis le 24 décembre 2026 (lot A) : le bouton, puis la phrase courte.
-        contient(tout, ['Recevoir le message de 18h', 'Un message chaque soir. Pas de relance.']);
+        contient(tout, ['Recevoir le message de 18h', 'Pas de relance. Chrome va te demander ton accord.']);
         await capture(page, taille, '3-message');
         await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
         await attendre(async () => (await texte(page)).includes(m('C’est fait. À 18h.')));

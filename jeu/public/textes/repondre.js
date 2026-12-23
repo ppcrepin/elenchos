@@ -72,9 +72,12 @@ export const REPONDRE = Object.freeze({
    *  24 décembre 2026, dans la carte du soir, sans titre ni cadre : le bouton dit déjà « message de 18h »
    *  (aujourdhui-revu-ux-da.md, partie 1.4). */
   message: Object.freeze({
-    // De 19 mots à 7, sous le bouton ; la fenêtre d'iOS suit le toucher. (« Un seul message par jour » serait faux :
-    // l'annonce de l'arrivée d'un invité est aussi un message.) La même phrase dans le navigateur (web/textes-web.js).
-    explication: 'Un message chaque soir. Pas de relance.',
+    // Sous le bouton, et lue avec lui par VoiceOver (sa description) : elle prévient de la fenêtre d'iOS, qui suit le
+    // toucher, car un refus ne se redemande pas. « Pas de relance. » d'abord : après, il se lirait « l'iPhone ne
+    // redemandera pas » ; « Un message chaque soir. » est parti, le bouton et la carte disent déjà 18h. Mots d'UX
+    // (docs/etape-6/rapports/accord-message-prevenir-ux.md, partie 1.2). Dans le navigateur, celle de Chrome
+    // (web/textes-web.js). Elle ne nomme ni Chrome ni Android (D-094, point 2).
+    explication: 'Pas de relance. Ton iPhone va te demander ton accord.',
     // La formule de l'étape 1 (l'exception de D-068, sur l'écran provisoire) est retirée avec cette exception (2-9).
     bouton: 'Recevoir le message de 18h',
     abonne: 'C’est fait. À 18h.',

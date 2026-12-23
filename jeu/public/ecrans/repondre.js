@@ -368,7 +368,8 @@ function dessinerIssue(vue, g, onglets, issue) {
 // 2.5, 1.13 : en attendant 18h
 
 /** N10, le bloc du message de 18h, au compte à rebours (D-005, condition 1 ; CONTRAT.md, 2.13) : le bouton tant que
- *  l'accord d'iOS n'est pas demandé, puis sa phrase (« Un message chaque soir. Pas de relance. ») ; après un toucher,
+ *  l'accord d'iOS n'est pas demandé, puis sa phrase, qui prévient de la fenêtre (« Pas de relance. Ton iPhone va te
+ *  demander ton accord. ») et que VoiceOver lit avec le bouton, comme sa description ; après un toucher,
  *  ce qui s'est passé. Rien sinon : pas de relance. Dans la carte du soir, sans titre ni cadre : le rendez-vous et le
  *  moyen de ne pas le manquer, ensemble (aujourdhui-revu-ux-da.md, partie 1.4).
  *  @param {Vue} vue @param {Gestes} g */
@@ -386,10 +387,13 @@ function blocMessage(vue, g) {
     return h('div', { classe: 'soiree-message' }, p(t(dit)), avis(m.avis));
   }
   if (impossible || m.accord !== 'a_demander' || m.abonne) return null;
-  return h('div', { classe: 'soiree-message' },
-    btn2(R.message.bouton, () => { memoire.messageTouche = true; g.recevoirMessage(); }, { inactif: vue.occupe }),
-    small(t(explication)),
-    avis(m.avis));
+  // La phrase est la description du bouton (aria-describedby) : VoiceOver la lit avant le toucher, pas après
+  // (accord-message-prevenir-ux.md, partie 1.2).
+  const ligne = small(t(explication));
+  ligne.setAttribute('id', 'message-explication');
+  const bouton = btn2(R.message.bouton, () => { memoire.messageTouche = true; g.recevoirMessage(); }, { inactif: vue.occupe });
+  bouton.setAttribute('aria-describedby', 'message-explication');
+  return h('div', { classe: 'soiree-message' }, bouton, ligne, avis(m.avis));
 }
 
 /** Les noms de qui a déjà joué, dans l'ordre du serveur : « Hugo », « Hugo et Inès », « Hugo, Inès et Paul » ; plus

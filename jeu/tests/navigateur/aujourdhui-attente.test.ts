@@ -170,8 +170,14 @@ describe('l’attente de 18h, revue (partie 1.4)', () => {
     let o = await ouvrir(attente(), { apresDemande: 'accepte' });
     try {
       await attendreEcran(o.page, 'en_attendant');
-      assert.equal(await dans(o), 'Qui avait dit quoi ? Révélation à 18h, dans 8 h 00 Recevoir le message de 18h Un message chaque soir. Pas de relance.');
+      assert.equal(await dans(o), 'Qui avait dit quoi ? Révélation à 18h, dans 8 h 00 Recevoir le message de 18h Pas de relance. Ton iPhone va te demander ton accord.');
       assert.equal(await o.page.locator('.soiree .soiree-message :is(h2, h3, .label, .box)').count(), 0);
+      // VoiceOver lit la phrase avec le bouton, comme sa description : avant le toucher, pas après
+      // (accord-message-prevenir-ux.md, partie 1.2). L'arbre d'accessibilité de Chromium, tel que le lit un lecteur d'écran.
+      const cdp = await o.contexte.newCDPSession(o.page);
+      const { nodes } = await cdp.send('Accessibility.getFullAXTree') as { nodes: { role?: { value?: string }; name?: { value?: string }; description?: { value?: string } }[] };
+      const bouton = nodes.find((x) => x.role?.value === 'button' && x.name?.value === 'Recevoir le message de 18h');
+      assert.equal(bouton?.description?.value, 'Pas de relance. Ton iPhone va te demander ton accord.');
       await o.page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
       await o.page.locator('.soiree-message', { hasText: 'C’est fait. À 18h.' }).waitFor();
       assert.equal(await o.page.locator('.soiree-message button').count(), 0);
@@ -247,7 +253,7 @@ describe('l’attente de 18h, revue (partie 1.4)', () => {
         '- heading "Qui avait dit quoi ?" [level=2]',
         '- timer: Révélation à 18h, dans 8 h 00',
         '- button "Recevoir le message de 18h"',
-        '- text: Un message chaque soir. Pas de relance.',
+        '- text: Pas de relance. Ton iPhone va te demander ton accord.',
         '- status',
         `- paragraph: ${PHRASE}`,
         '- button "Voir mon portrait ›"',
