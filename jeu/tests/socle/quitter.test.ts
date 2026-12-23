@@ -14,7 +14,8 @@
 //   est de nouveau dans un cercle, qu'il le crée ou y entre (une entrée refusée ne l'efface pas), reposée au départ
 //   suivant qui le laisse sans cercle (relecture de D-115, correction 1) ;
 // - l'accroche des départs de Deviner, pour le seul cercle quitté ; un geste en cours fait attendre le départ ; deux
-//   « Quitter » envoyés ensemble ne retirent la carte qu'une fois ;
+//   « Quitter » envoyés ensemble ne retirent la carte qu'une fois ; une manche qui s'ouvre pendant un départ l'attend,
+//   et se tire sans le partant (revue de code du lot 7, constat 5) ;
 // - ses titres d'un cercle quitté (option A de Game design, lecture à trancher par le porteur : un seul test, isolé) ;
 //   L'Original et Le Pont de ce cercle quittent Moi dès le départ ; Le Mesuré reste ;
 // - au départ de son dernier cercle, ses tempéraments de la personne partent (constat 3 de la revue du lot 1) ; s'il
@@ -391,6 +392,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     let s: ServeurDeTest;
     const FAMILLE = randomUUID();
     const AMIS = randomUUID();
+    const VOISINS = randomUUID();
     const J: Record<string, Joueur> = {};
     const membres = new Map<string, string>(); // « cercle:nom » → membre
     const nomDe = new Map<string, string>(); // membre → nom
@@ -431,10 +433,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     before(async () => {
       base = await baseDeTest(mode);
       await contenuPublic(base);
-      for (const [nom, rond] of [['Marie', 'M'], ['Paul', 'P'], ['Hugo', 'H'], ['Lea', 'L'], ['Zoe', 'Z']] as const) {
+      for (const [nom, rond] of [['Marie', 'M'], ['Paul', 'P'], ['Hugo', 'H'], ['Lea', 'L'], ['Zoe', 'Z'], ['Noa', 'N'], ['Ivo', 'I'],
+        ['Eli', 'E'], ['Ada', 'A']] as const) {
         J[nom] = await nouveauJoueur(base, `${nom}-L7Q2`, rond);
       }
-      for (const [cercle, intitule, noms] of [[FAMILLE, 'Famille-L7Q2', ['Marie', 'Paul', 'Hugo']], [AMIS, 'Amis-L7Q2', ['Lea', 'Hugo', 'Zoe']]] as const) {
+      for (const [cercle, intitule, noms] of [[FAMILLE, 'Famille-L7Q2', ['Marie', 'Paul', 'Hugo']], [AMIS, 'Amis-L7Q2', ['Lea', 'Hugo', 'Zoe']],
+        [VOISINS, 'Voisins-L7Q2', ['Noa', 'Ivo', 'Eli', 'Ada']]] as const) {
         await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [cercle, intitule]);
         for (const [i, nom] of noms.entries()) {
           const r = await base.admin.query<{ id: string }>(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le)
@@ -446,7 +450,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       }
       // Les réponses au texte du mardi (T05), que Marie et Léa devinent le mercredi ; celle de Hugo vaut pour ses deux cercles.
       for (const [nom, r] of [['Marie', { position: 3, raison: 2 }], ['Paul', { position: 4, raison: 1 }], ['Hugo', { position: 2, raison: 3 }],
-        ['Lea', { position: 5, raison: 1 }], ['Zoe', { position: 1, raison: 4 }]] as const) {
+        ['Lea', { position: 5, raison: 1 }], ['Zoe', { position: 1, raison: 4 }], ['Noa', { position: 2, raison: 1 }],
+        ['Ivo', { position: 4, raison: 2 }], ['Eli', { position: 5, raison: 3 }], ['Ada', { position: 1, raison: 2 }]] as const) {
         const j = J[nom] as Joueur;
         await base.admin.query("INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, 'T05', 'jour', $2, $3)",
           [j.id, chiffrerReponse(CLE_REPONSES_TEST, j.id, 'T05', r), j.consentement]);
@@ -515,6 +520,32 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await ligneDe(base, 'SELECT visage_membre_id, videe_par_depart FROM carte WHERE id = $1', [(cartesLea.get('Zoe') as CarteADeviner).id]),
         { visage_membre_id: null, videe_par_depart: true });
       assert.deepEqual((await s.demande('GET', '/api/etat', { jeton: await jeton('Hugo') })).json.donnees.parcours, { etape: 'nommer_cercle', premierCercle: false });
+    });
+
+    test('Noa ouvre sa manche pendant que Ivo quitte « Voisins » (quatre membres) : l’ouverture attend le départ, et la manche se tire sans lui', async () => {
+      // Le départ de Ivo, tenu ouvert après ses premiers gestes, comme les fait « Quitter » : le verrou du cercle, sa place.
+      const depart = await base.module('jeu').connect();
+      try {
+        await depart.query('BEGIN');
+        await depart.query("SELECT set_config('elenchos.joueur', $1, true)", [(J.Ivo as Joueur).id]);
+        await depart.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [VOISINS]);
+        await depart.query('DELETE FROM membre WHERE joueur_id = $1 AND cercle_id = $2', [(J.Ivo as Joueur).id, VOISINS]);
+        let fini = false;
+        const ouverture = s.demande('POST', '/api/deviner/ouvrir', { jeton: await jeton('Noa'), corps: { cercle: VOISINS } })
+          .finally(() => { fini = true; });
+        await new Promise((r) => setTimeout(r, 400));
+        assert.equal(fini, false, 'l’ouverture attend le départ');
+        await depart.query('COMMIT');
+        const r = await ouverture;
+        assert.equal(r.statut, 200, r.texte);
+        const auteurs = (await base.admin.query<{ auteur: string }>(
+          'SELECT k.auteur_membre_id AS auteur FROM carte k JOIN manche m ON m.id = k.manche_id WHERE m.cercle_id = $1', [VOISINS])).rows.map((l) => l.auteur);
+        assert.ok(auteurs.length > 0, 'la manche a des cartes');
+        assert.ok(!auteurs.includes(membres.get(`${VOISINS}:Ivo`) as string), 'aucune carte de Ivo');
+      } finally {
+        await depart.query('ROLLBACK').catch(() => undefined);
+        depart.release();
+      }
     });
   });
 }
