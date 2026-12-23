@@ -69,6 +69,10 @@ const memoire = {
   jetons: 0,
   /** La porte web : la demande d'accord à Chrome attend sa réponse. */
   accordEnCours: false,
+  /** La porte web : le retrait de l'abonnement du navigateur, après une session disparue (`retirerApresDisparition`),
+   *  tant qu'il n'est pas fini ; un abonnement demandé entre-temps l'attend (`abonnerLeNavigateur`).
+   *  @type {Promise<void> | null} */
+  retrait: null,
 };
 
 /** @type {Omit<Vue, 'affichage'>} */
@@ -151,6 +155,8 @@ async function actualiser() {
     rendre();
     return;
   }
+  /** La session a disparu sans geste d'ici : sur la porte web, l'abonnement du navigateur part, l'écran dessiné. */
+  let disparue = false;
   if (r.joint && r.reponse.ok) {
     // Une session échue, effacée ailleurs ou refusée : rien de l'ancien compte ne reste à l'écran du suivant (P-11).
     // Disparue sans geste d'ici, elle emporte aussi le parcours en cours, et l'abonnement de l'appareil sera renvoyé à
@@ -163,18 +169,7 @@ async function actualiser() {
       oublierLaSession({ parcours: true });
       memoire.abonnementEnvoye = false;
       vue.message.abonne = false;
-      // La porte web : l'abonnement de ce navigateur part aussi, 5 secondes au plus, comme dans `oublierJeton` ; le
-      // serveur a retiré le sien avec la session (C7). Le jeton a pu changer pendant ce retrait : comme en tête, rien
-      // de cet état n'est alors gardé (revue de code de l'intégration du 24 décembre 2026, constat 3). Dans
-      // l'application, `web` n'existe pas : rien de ce bloc ne s'exécute.
-      if (gestes.web) {
-        await gestes.web.desabonner().catch(() => undefined);
-        if (jetons !== memoire.jetons) {
-          vue.occupe = false;
-          rendre();
-          return;
-        }
-      }
+      disparue = true;
     } else if (session !== 'compte') oublierLaSession();
     memoire.etat = r.reponse;
     memoire.horloge = { horloge: r.reponse.horloge, recuA: performance.now() };
@@ -184,6 +179,9 @@ async function actualiser() {
   }
   vue.occupe = false;
   rendre();
+  // La porte web : l'état rangé et l'écran dessiné, l'abonnement du navigateur part, sans faire attendre l'écran. Dans
+  // l'application, `web` n'existe pas : rien ne part.
+  if (disparue && gestes.web) retirerApresDisparition(gestes.web, jetons);
   await charger(vueEntiere(), gestes);
   rendre();
   if (vue.etat !== null && vue.etat.session === 'compte') await preparerMessage();
@@ -520,13 +518,33 @@ async function recevoirDansLeNavigateur(web) {
   }
 }
 
+/**
+ * Une session disparue sans geste d'ici (échue, effacée depuis un autre appareil) : le serveur a retiré son abonnement
+ * avec elle (C7), et celui du navigateur part aussi, comme à « Me déconnecter » (revue de code de l'intégration du 24
+ * décembre 2026, constat 3). L'état est déjà rangé et l'écran dessiné : le retrait, 5 secondes au plus, ne les fait pas
+ * attendre ; un abonnement demandé entre-temps attend sa fin (`memoire.retrait`). Rien ne part si le jeton a changé ici
+ * depuis la lecture de l'état : la nouvelle session mène sa suite, son abonnement compris (revue des corrections,
+ * constat B).
+ * @param {PorteWeb} web @param {number} jetons le compte des jetons à la lecture de l'état
+ */
+function retirerApresDisparition(web, jetons) {
+  const retrait = (memoire.retrait ?? Promise.resolve()).then(async () => {
+    if (jetons !== memoire.jetons) return;
+    await web.desabonner();
+  }).catch(() => undefined);
+  memoire.retrait = retrait;
+  void retrait.then(() => { if (memoire.retrait === retrait) memoire.retrait = null; });
+}
+
 /** L'abonnement de ce navigateur, envoyé au serveur (C7) ; renvoyé à chaque ouverture, comme le jeton d'iOS. Le
  *  garde-fou de natif-web.js (un abonnement hors de chez Google) n'est pas un échec : le bloc du message le dit, sans
- *  avis (`messageImpossible`). @param {PorteWeb} web @param {boolean} dire montrer un avis en cas d'échec */
+ *  avis (`messageImpossible`). Un retrait en cours (`retirerApresDisparition`) se finit d'abord : sinon il emporterait
+ *  l'abonnement envoyé. @param {PorteWeb} web @param {boolean} dire montrer un avis en cas d'échec */
 async function abonnerLeNavigateur(web, dire) {
   const cle = vue.etat !== null ? cleWeb(vue.etat) : null;
   try {
     if (cle === null) throw new Error('cle_web');
+    if (memoire.retrait !== null) await memoire.retrait;
     const r = await client.appeler('POST /api/abonnement/web', await web.abonnement(cle));
     if (!r.joint) {
       if (dire) vue.message.avis = C.reseau.injoignable;

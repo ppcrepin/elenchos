@@ -190,6 +190,9 @@ function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof 
     lendemain: () => { aujourdhui = MANCHE; },
     /** La session disparaît sans geste de la page : échue, ou effacée depuis un autre appareil. */
     expirer: () => { session = 'aucune'; },
+    /** La session revient, sous le même jeton (un essai seulement : le plus court chemin vers un abonnement demandé
+     *  pendant un retrait). */
+    retablir: () => { session = 'compte'; },
   };
 }
 
@@ -894,12 +897,14 @@ describe('le message de 18h dans Chrome (C7)', () => {
 
 describe('une session disparue sans geste (revue de code de l’intégration du 24 décembre 2026, constat 3)', () => {
   // La session échue, ou effacée depuis un autre appareil : le serveur a retiré l'abonnement avec elle (C7). La page
-  // retire alors le sien, comme à « Me déconnecter » (`oublierJeton`), avant de garder le nouvel état. Le même chemin,
-  // dans l'application iPhone, ne fait rien de plus qu'avant (règle 0).
+  // retire alors le sien, comme à « Me déconnecter » (`oublierJeton`), après avoir rangé le nouvel état et dessiné
+  // l'écran, sans le faire attendre ; un abonnement demandé entre-temps attend la fin du retrait (revue des corrections,
+  // constat B). Le même chemin, dans l'application iPhone, ne fait rien de plus qu'avant (règle 0).
   /** L'état relu sans geste : le retour du réseau, que app.js écoute sur les deux portes. */
   const relire = (page: Page) => page.evaluate("window.dispatchEvent(new Event('online'))");
+  const retraits = (page: Page) => page.evaluate('globalThis.__porteWeb.desabonnements') as Promise<number>;
 
-  test('porte web : l’abonnement de ce navigateur part avant l’accueil ; rien n’est renvoyé au serveur', async () => {
+  test('porte web : l’abonnement de ce navigateur part ; rien n’est renvoyé au serveur', async () => {
     const srv = serveur({ depart: 'compte' });
     const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees' } });
     try {
@@ -910,9 +915,54 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
       srv.expirer();
       await relire(page);
       await attendreEcran(page, 'accueil');
-      assert.equal(await page.evaluate('globalThis.__porteWeb.desabonnements'), 1, 'l’abonnement du navigateur est retiré');
+      await attendre(async () => (await retraits(page)) === 1);
       assert.equal(await page.evaluate("navigator.serviceWorker.getRegistration('/jouer/').then((r) => r.pushManager.getSubscription())"), null);
       assert.equal(srv.corpsDe('POST /api/abonnement/web').length, 1, 'rien n’est renvoyé au serveur');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le retrait ne fait pas attendre l’écran : un service qui ne répond pas, l’accueil vient tout de suite (B)', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees', desabonnementMuet: true } });
+    try {
+      const page = o.page;
+      await attendreEcran(page, 'en_attendant');
+      await attendre(() => srv.corpsDe('POST /api/abonnement/web').length === 1);
+      srv.expirer();
+      const t0 = Date.now();
+      await relire(page);
+      await attendreEcran(page, 'accueil');
+      const duree = Date.now() - t0;
+      assert.ok(duree < 2500, `l’accueil au bout de ${duree} ms`);
+      await attendre(async () => (await retraits(page)) === 1);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('un abonnement demandé pendant le retrait attend sa fin (B)', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees', desabonnementMuet: true } });
+    try {
+      const page = o.page;
+      await attendreEcran(page, 'en_attendant');
+      await attendre(() => srv.corpsDe('POST /api/abonnement/web').length === 1);
+      srv.expirer();
+      const t0 = Date.now();
+      await relire(page);
+      await attendreEcran(page, 'accueil');
+      await attendre(async () => (await retraits(page)) === 1);
+      // Le retrait attend un service muet (5 secondes au plus). La session revient : son abonnement part après lui.
+      srv.retablir();
+      await relire(page);
+      await attendreEcran(page, 'en_attendant');
+      await attendre(() => srv.corpsDe('POST /api/abonnement/web').length === 2, 10_000);
+      const duree = Date.now() - t0;
+      assert.ok(duree >= 4500, `l’abonnement est parti au bout de ${duree} ms, avant la fin du retrait`);
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
