@@ -8,9 +8,11 @@
 //    redemande pas le lien (Safari recharge un onglet laissé de côté). Il n'y range qu'un jeton bien formé, et l'efface
 //    dès que le serveur refuse le lien (revue de code de la coupure, constat 6). Une page de la même adresse ouverte
 //    ensuite dans ce même onglet pourrait le lire : il n'y en a pas d'autre que les nôtres, et aucune ne le lit. Toucher
-//    de nouveau le lien dans le même onglet relit l'état avec ce lien (`hashchange`). Une réponse ne compte que si le
-//    jeton n'a pas changé depuis son envoi (seconde revue de code de la coupure, constat G) : celle d'une demande partie
-//    avec l'ancien lien n'efface pas le nouveau et ne change pas l'écran ;
+//    de nouveau le lien dans le même onglet relit l'état avec ce lien (`hashchange`). Seule la dernière demande partie
+//    change l'écran et rend les boutons (seconde revue de code de la coupure, constat G ; cinquième, constat 3 : un
+//    numéro de demande, pas le jeton, qui ne changeait pas quand le même lien était touché de nouveau) : la réponse
+//    d'une demande plus ancienne n'efface pas le jeton et ne change pas l'écran. Si c'était un geste, il a pu
+//    s'appliquer après la demande qui l'a dépassé : la page relit alors l'état, une fois ;
 // 2. il demande l'état au serveur (`POST /coupure`, action « lire »), le jeton dans le corps seulement, et montre le bon
 //    bloc : ouvert, coupé (avec l'heure, déjà écrite par le serveur), ou « Ce lien n'a pas marché. ». Jusque-là, la page
 //    dit « Un instant… », à l'ouverture comme quand le lien est touché de nouveau. Chaque demande attend 15 secondes au
@@ -103,12 +105,16 @@
     }
   }
 
+  /** Le numéro de la dernière demande partie (ou de la dernière page d'erreur montrée sans demande). */
+  let derniere = 0;
+
   /** @param {'lire' | 'couper' | 'rouvrir'} action
    *  @param {HTMLButtonElement} [touche] le bouton touché, qui dit « Un instant… » le temps de la réponse */
   async function demander(action, touche) {
+    const numero = ++derniere;
     const envoye = jeton;
-    /** Vrai tant que le lien n'a pas changé depuis l'envoi. */
-    const aJour = () => jeton === envoye;
+    /** Vrai tant qu'aucune demande n'est partie après celle-ci. */
+    const aJour = () => numero === derniere;
     for (const b of boutons) b.disabled = true;
     if (touche) touche.textContent = UN_INSTANT;
     const arret = new AbortController();
@@ -133,8 +139,11 @@
       if (aJour()) montrer('refuse');
     } finally {
       clearTimeout(minuterie);
-      // La demande partie avec le nouveau lien rend les boutons quand elle finit.
+      // La dernière demande partie rend les boutons quand elle finit.
       if (aJour()) rendreLesBoutons();
+      // Un geste dépassé a pu s'appliquer après la demande qui l'a dépassé : l'écran serait en retard. Une relecture,
+      // avec le même lien, devient la dernière demande.
+      else if (action !== 'lire' && jeton === envoye) void demander('lire');
     }
   }
 
@@ -144,7 +153,12 @@
     if (FORME.test(jeton)) {
       montrer('attente');
       void demander('lire');
-    } else montrer('refuse');
+    } else {
+      // Aucune demande d'avant ne change plus l'écran.
+      derniere += 1;
+      rendreLesBoutons();
+      montrer('refuse');
+    }
   }
 
   // Couper : tout de suite, sans confirmation (une erreur coûte peu, et se répare en deux touches).

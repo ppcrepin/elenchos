@@ -207,6 +207,8 @@ describe('la page /coupure, dans le navigateur', () => {
         }
       },
       lacher: async () => { for (const r of retenues.splice(0)) await r.continue(); await page.unroute('**/coupure'); },
+      /** Les demandes retenues échouent (réseau coupé). */
+      echouer: async () => { for (const r of retenues.splice(0)) await r.abort('failed'); await page.unroute('**/coupure'); },
       nombre: () => retenues.length,
     };
   };
@@ -291,6 +293,58 @@ describe('la page /coupure, dans le navigateur', () => {
     } finally {
       await o.fermer();
       await m.fin();
+    }
+  });
+
+  test('le même lien touché de nouveau pendant « couper » : seule la dernière demande change l’écran ; le geste dépassé, qu’il aboutisse ou échoue, fait relire l’état ; un lien mal formé touché entre-temps garde l’erreur (cinquième revue, constat 3)', async () => {
+    for (const suite of ['aboutit', 'echoue', 'malForme'] as const) {
+      const m = await monter({ coupe: false, etat: etat({}) });
+      const o = await ouvrir();
+      try {
+        await o.page.goto(`${m.adresse}/coupure#${m.jeton}`);
+        await o.page.locator('#ouvert').waitFor();
+        // Ce que l'écran montre, pris à chaque changement : une erreur, même un instant, se verrait.
+        await o.page.evaluate(`window.vus = []; new MutationObserver(() => {
+          for (const id of ['attente', 'ouvert', 'coupe', 'refuse']) if (!document.getElementById(id).hidden && window.vus.at(-1) !== id) window.vus.push(id);
+        }).observe(document.getElementById('etats'), { attributes: true, subtree: true, attributeFilter: ['hidden'] })`);
+        // « Couper », retenu en chemin, puis le même lien touché de nouveau : la relecture passe devant.
+        const geste = await retenir(o.page, 'couper');
+        await o.page.getByRole('button', { name: mot(MOTS_COUPURE.couper) }).click();
+        await geste.arrivee();
+        if (suite === 'malForme') {
+          // Un lien abîmé, touché pendant « couper » : l'erreur, sans demande ; la réponse de « couper » ne la change pas.
+          await toucherDeNouveau(o.page, 'pas-un-jeton');
+          await o.page.locator('#refuse').waitFor();
+          await geste.lacher();
+          await new Promise((r) => setTimeout(r, 400));
+          assert.equal(await visible(o.page, 'refuse'), true, 'l’erreur reste');
+          assert.deepEqual(o.actions, ['lire', 'couper'], 'aucune relecture avec un autre lien');
+          assert.equal(await texte(o.page, 'couper'), mot(MOTS_COUPURE.couper), 'les boutons sont rendus');
+          assert.deepEqual(await o.page.evaluate('window.vus') as string[], ['refuse']);
+          continue;
+        }
+        await toucherDeNouveau(o.page, m.jeton);
+        await o.page.locator('#ouvert').waitFor();
+        assert.equal(m.coupure.estCoupe(), false, suite);
+        // Le geste dépassé finit : sa réponse ne change rien, puis une relecture montre le vrai état.
+        if (suite === 'aboutit') await geste.lacher();
+        else await geste.echouer();
+        const attendu = suite === 'aboutit' ? 'coupe' : 'ouvert';
+        const limite = Date.now() + 5_000;
+        while (o.actions.length < 4 && Date.now() < limite) await new Promise((r) => setTimeout(r, 20));
+        await o.page.waitForFunction("!document.getElementById('couper').disabled && !document.getElementById('rouvrir').disabled");
+        assert.equal(await visible(o.page, attendu), true, suite);
+        assert.equal(m.coupure.estCoupe(), suite === 'aboutit', suite);
+        assert.deepEqual(o.actions, ['lire', 'couper', 'lire', 'lire'], `${suite} : une relecture, une fois`);
+        const vus = await o.page.evaluate('window.vus') as string[];
+        assert.ok(!vus.includes('refuse'), `${suite} : jamais « Ce lien n’a pas marché. » : ${vus.join(', ')}`);
+        assert.deepEqual(vus, suite === 'aboutit' ? ['attente', 'ouvert', 'coupe'] : ['attente', 'ouvert'], suite);
+        assert.equal(await range(o.page), m.jeton, suite);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+        await m.fin();
+      }
     }
   });
 
