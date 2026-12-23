@@ -251,12 +251,17 @@ export type MembreLu = {
   readonly arrive: Date;
 };
 
-/** Les membres actuels d'un cercle, par ordre d'arrivée (E10). */
+/** Les membres actuels d'un cercle, par ordre d'arrivée (E10) ; aucun si le joueur déclaré n'en est pas membre. La base
+ *  laisse un invité lié, pas encore entré, lire la place de celui qui l'invite : sans cette garde, il recevrait une
+ *  entrée pour lui (revue du lot 1, constat 5). Tout le cercle vu part de cette liste : les barres, ce qui s'écrit sous
+ *  les visages, les titres passés, l'écran d'un proche. Les routes vérifient déjà la place (`maPlace`) : c'est une
+ *  seconde garde. */
 export async function membresDuCercle(c: pg.ClientBase, cercle: string, joueur: string): Promise<MembreLu[]> {
-  return (await c.query<MembreLu>(
+  const membres = (await c.query<MembreLu>(
     `SELECT m.id AS membre, m.joueur_id AS joueur, j.pseudo, m.rond, (m.joueur_id = $2) AS moi, m.arrive_le AS arrive
        FROM membre m JOIN joueur j ON j.id = m.joueur_id WHERE m.cercle_id = $1 ORDER BY m.arrive_le, m.id`,
     [cercle, joueur])).rows;
+  return membres.some((m) => m.moi) ? membres : [];
 }
 
 /** Les portraits que voit le cercle pendant le jour de jeu en cours, un par joueur donné (règle 19, lecture A ; P-27 a) :
@@ -318,6 +323,8 @@ const codeDuTemperament = (nom: string): Temperament => {
  *    si le 18h du jour dont il date (`depuis`, son dimanche) est passé : rien d'annoncé plus tard (P-26). */
 export async function sousLesVisages(c: pg.ClientBase, cercle: string, membres: readonly MembreLu[], maintenant: Date):
   Promise<{ readonly distinctions: ReadonlyMap<string, readonly Distinction[]>; readonly surprise: string | null }> {
+  // Aucun membre (le joueur déclaré n'en est pas, `membresDuCercle`) : rien du cercle.
+  if (membres.length === 0) return { distinctions: new Map(), surprise: null };
   const f = fenetreDesTitres(maintenant);
   const titres = (await c.query<{ sorte: string; membre: string | null; texte: string | null }>(
     `SELECT t.sorte, t.membre_id AS membre, t.texte_id AS texte FROM titre t
@@ -351,6 +358,7 @@ export async function sousLesVisages(c: pg.ClientBase, cercle: string, membres: 
  *  - la surprise de la semaine n'est pas un titre : elle n'y est pas. Aucun total (R7). */
 export async function titresPassesDuCercle(c: pg.ClientBase, cercle: string, membres: readonly MembreLu[], maintenant: Date):
   Promise<TitresPasses['semaines']> {
+  if (membres.length === 0) return [];
   const lignes = (await c.query<{ sorte: TitrePasse['titre']; jour: string; membre: string | null }>(
     `SELECT t.sorte, t.jour::text AS jour, t.membre_id AS membre FROM titre t
       WHERE t.cercle_id = $1 AND t.sorte = ANY ($2::text[]) AND t.jour <= $3::date AND fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`,

@@ -11,12 +11,14 @@
 //   visage répond `introuvable` (il ouvre Moi, E3) ;
 // - la ligne rouge (CONTRAT.md, 1.2 et 1.4) : les réponses inversées (ce que les proches reçoivent avant 18h ne bouge pas
 //   d'un octet, quels que soient les avis de Marie aux textes pas encore révélés), puis 18h, où tout bouge ; le traceur
-//   (rien d'un autre cercle, aucun identifiant de joueur) ; les refus ; les lectures ne changent rien ; listes fermées.
+//   (rien d'un autre cercle, aucun identifiant de joueur) ; les refus ; un invité lié, pas encore entré, ne reçoit rien du
+//   cercle vu, alors que la base lui laisse lire la place de celle qui l'invite (revue du lot 1, constat 5) ; les
+//   lectures ne changent rien ; listes fermées.
 // Textes, joueurs et réponses inventés (lot inventé, jamais le vrai lot).
 //
 // Le décor, jour de jeu du jeudi 19 novembre 2026 :
 // - « Famille » : Marie, Paul, Hugo, Inès ; Yann et Xavier y étaient, et sont partis après 18h. « Amis » : Léa, Hugo, Zoé
-//   (le traceur : Marie n'y est pas) ;
+//   (le traceur : Marie n'y est pas). Nina a ouvert hier le lien d'invitation de Marie, sans être encore entrée ;
 // - vingt textes de la tension L, T07 à T26, un par jour du 31 octobre au 19 novembre ; toutes leurs raisons sont hors
 //   tension, pour que chaque réponse non neutre pèse 1/2 (règle 17). Pendant le jour du 19, le cercle voit les textes
 //   jusqu'au 17 (T24) ; T25 (le 18) est fermé, deviné ce jour, révélé à 18h ; T26 (le 19) est ouvert ;
@@ -32,6 +34,7 @@ import type { ModeRoles } from '../../src/serveur/config.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { ajouterJours, instantParis } from '../../src/serveur/horloge.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
+import { membresDuCercle, sousLesVisages, titresPassesDuCercle } from '../../src/serveur/routes/cercles.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import { baseDeTest, CLE_REPONSES_TEST, contenuPublic, empreinteDe, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
@@ -52,7 +55,7 @@ const CLES_LIGNE = ['anciensMembres', 'distinction', 'titulaires'];
 const T = (n: number) => `T${String(n).padStart(2, '0')}`;
 const SERIE = Array.from({ length: 20 }, (_, k) => ({ id: T(k + 7), jour: ajouterJours('2026-10-31', k) }));
 
-type Nom = 'Marie' | 'Paul' | 'Hugo' | 'Ines' | 'Yann' | 'Xavier' | 'Lea' | 'Zoe';
+type Nom = 'Marie' | 'Paul' | 'Hugo' | 'Ines' | 'Yann' | 'Xavier' | 'Lea' | 'Zoe' | 'Nina';
 type R = { position: 1 | 2 | 3 | 4 | 5; raison: 0 | 1 | 2 | 3 | 4 };
 const TF: R = { position: 5, raison: 0 };
 const TD: R = { position: 1, raison: 0 };
@@ -164,7 +167,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       }
       for (const [nom, pseudo, rond] of [['Marie', 'Marie-FAM4', 'M'], ['Paul', 'Paul-FAM4', 'P'], ['Hugo', 'Hugo-DEUX4', 'H'],
         ['Ines', 'Ines-FAM4', 'I'], ['Yann', 'Yann-FAM4', 'Y'], ['Xavier', 'Xavier-FAM4', 'X'], ['Lea', 'Lea-TRACE4', 'L'],
-        ['Zoe', 'Zoe-TRACE4', 'Z']] as const) {
+        ['Zoe', 'Zoe-TRACE4', 'Z'], ['Nina', 'Nina-INV4', 'N']] as const) {
         J[nom] = await nouveauJoueur(base, pseudo, rond);
       }
       await base.admin.query(`INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES
@@ -227,6 +230,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         (gen_random_uuid(), 'original', NULL, $1, $2, '2026-11-15'), (gen_random_uuid(), 'pont', NULL, $1, $3, '2026-11-15'),
         (gen_random_uuid(), 'original', NULL, $4, $5, '2026-11-15'), (gen_random_uuid(), 'mesure', $6, NULL, NULL, '2026-11-15'),
         (gen_random_uuid(), 'tranche', $7, NULL, NULL, '2026-11-22')`, [FAMILLE, F.Paul, F.Hugo, AMIS, A.Hugo, J.Hugo.id, J.Ines.id]);
+
+      // Nina a ouvert le lien d'invitation de Marie le mercredi 18 à midi : il est lié à son compte, elle n'est pas entrée.
+      await base.admin.query(`INSERT INTO invitation (id, sorte, empreinte_jeton, cercle_id, invitant_membre_id, accord_invitant_version,
+          accord_invitant_le, expire_le, lie_le, invite_joueur_id) VALUES ($1, 'invite', $2, $3, $4, 1, $5, $6, $5, $7)`,
+      [randomUUID(), randomUUID().replace(/-/g, '').padEnd(64, '0'), FAMILLE, F.Marie, A_PARIS('2026-11-18', 12),
+        A_PARIS('2026-11-25', 12), J.Nina.id]);
 
       // Yann et Xavier quittent « Famille », bien après les manches (la base date le départ de l'heure réelle) : elle vide
       // leur place dans les titres et le visage posé sur la carte de Paul (le verdict reste), et efface le Pas de Côté
@@ -440,6 +449,23 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const t = await demande('Marie', '/api/cercle/titres', { cercle: AMIS });
       assert.deepEqual([t.statut, t.json.erreur], [404, 'introuvable']);
       assert.equal((await demande('Marie', '/api/cercle/titres', { cercle: FAMILLE, membre: F.Paul })).statut, 400);
+    });
+
+    test('un invité lié, pas encore entré : rien du cercle vu, alors que la base lui laisse lire la place de celle qui l’invite', async () => {
+      const resultat = await enTransaction(base.module('jeu'), { joueur: J.Nina.id, instant: JEUDI_10H }, async (c) => {
+        const lisible = (await c.query<{ id: string }>('SELECT id FROM membre WHERE cercle_id = $1', [FAMILLE])).rows.map((l) => l.id);
+        const membres = await membresDuCercle(c, FAMILLE, J.Nina.id);
+        const sous = await sousLesVisages(c, FAMILLE, membres, JEUDI_10H);
+        return { lisible, membres, distinctions: [...sous.distinctions], surprise: sous.surprise,
+          titres: await titresPassesDuCercle(c, FAMILLE, membres, JEUDI_10H) };
+      });
+      assert.deepEqual(resultat.lisible, [F.Marie], 'la base lui laisse lire la place de Marie : la garde sert');
+      assert.deepEqual([resultat.membres, resultat.distinctions, resultat.surprise, resultat.titres], [[], [], null, []]);
+      for (const [chemin, corps] of [['/api/cercle/voir', { cercle: FAMILLE }], ['/api/cercle/titres', { cercle: FAMILLE }],
+        ['/api/proche', { cercle: FAMILLE, membre: F.Marie }]] as const) {
+        const r = await demande('Nina', chemin, corps);
+        assert.deepEqual([r.statut, r.json.erreur], [404, 'introuvable'], chemin);
+      }
     });
 
     test('le traceur : rien d’un autre cercle, aucun identifiant de joueur, dans tout ce que lisent Marie et Hugo', async () => {
