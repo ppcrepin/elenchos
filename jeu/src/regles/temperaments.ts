@@ -121,10 +121,11 @@ const NOMS: Readonly<Record<Temperament, string>> = { original: "L'Original", po
 const ORDRE: readonly Temperament[] = ['original', 'pont', 'mesure', 'tranche'];
 
 /** Règle 13, sous un visage : un par ligne, L'Original, Le Pont, Le Mesuré, Le Tranché ; L'Original et Le Pont de ce
- *  cercle, Le Mesuré et Le Tranché de la personne (affichés dans chacun de ses cercles, lecture de R9). */
-export function sousLeVisage(duCercle: readonly Temperament[], dePersonne: readonly Temperament[]): string[] {
+ *  cercle, Le Mesuré et Le Tranché de la personne (affichés dans chacun de ses cercles, lecture de R9). Des codes : le
+ *  téléphone y met les mots de ses textes (revue du lot 4, constat 8). */
+export function sousLeVisage(duCercle: readonly Temperament[], dePersonne: readonly Temperament[]): Temperament[] {
   const tous = new Set<Temperament>([...duCercle.filter((t) => t === 'original' || t === 'pont'), ...dePersonne.filter((t) => t === 'mesure' || t === 'tranche')]);
-  return ORDRE.filter((t) => tous.has(t)).map((t) => NOMS[t]);
+  return ORDRE.filter((t) => tous.has(t));
 }
 
 /** Règle 13, dans Moi : tous, avec le nom du cercle pour L'Original et Le Pont (« Le Pont (Famille) »), dans l'ordre

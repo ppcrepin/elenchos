@@ -107,7 +107,7 @@
 import type pg from 'pg';
 import type { Temperament, TemperamentAffiche } from '../contrat.ts';
 import { jourDeJeu as jourDuMoteur, jourSemaine } from '../regles/heure.ts';
-import { comptesTemperament, fenetreTemperaments, temperaments } from '../regles/temperaments.ts';
+import { comptesTemperament, fenetreTemperaments, sousLeVisage, temperaments } from '../regles/temperaments.ts';
 import { ORDRE_TEMPERAMENTS, type IdMembre, type Jour, type Niveau } from '../regles/types.ts';
 import { dechiffrerReponse } from './crypto.ts';
 import { dateDeJour, fermetureDuJour, jourDeDateISO } from './horloge.ts';
@@ -221,7 +221,6 @@ export async function figerLesTemperaments(c: pg.ClientBase, cercle: string, dim
   }
 }
 
-const dansLOrdre = (s: ReadonlySet<Temperament>): Temperament[] => ORDRE_TEMPERAMENTS.filter((t) => s.has(t));
 
 /** Règle 13, sous un visage : les tempéraments de chaque membre donné, d'après `membresDuCercle` (voir l'en-tête). */
 export async function temperamentsDuCercle(c: pg.ClientBase, cercle: string, membres: readonly { readonly membre: string; readonly joueur: string }[]):
@@ -232,10 +231,11 @@ export async function temperamentsDuCercle(c: pg.ClientBase, cercle: string, mem
     `SELECT t.sorte, t.membre_id::text AS membre, t.joueur_id::text AS joueur FROM temperament t
       WHERE (t.cercle_id = $1 OR t.joueur_id = ANY ($2::uuid[])) AND fin_du_jour_de_jeu(t.depuis) <= instant_du_jeu()`,
     [cercle, membres.map((m) => m.joueur)])).rows;
-  return new Map(membres.map((m) => [m.membre, dansLOrdre(new Set([
-    ...lignes.filter((l) => l.membre === m.membre && PAR_CERCLE.includes(l.sorte)).map((l) => l.sorte),
-    ...lignes.filter((l) => l.joueur === m.joueur && PAR_PERSONNE.includes(l.sorte)).map((l) => l.sorte),
-  ]))]));
+  // Le partage et l'ordre sont ceux du moteur (`sousLeVisage`) : L'Original et Le Pont de ce membre, dans ce cercle ;
+  // Le Mesuré et Le Tranché de la personne.
+  return new Map(membres.map((m) => [m.membre, sousLeVisage(
+    lignes.filter((l) => l.membre === m.membre).map((l) => l.sorte),
+    lignes.filter((l) => l.joueur === m.joueur).map((l) => l.sorte))]));
 }
 
 /** Règle 13, dans Moi : tous les tempéraments du joueur déclaré, avec le nom du cercle (voir l'en-tête). */

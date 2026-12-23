@@ -30,13 +30,13 @@ import { redistribuer } from '../../regles/revelation.ts';
 import { ORDRE_TENSIONS } from '../../regles/tensions.ts';
 import type { ReponseMoteur } from '../../regles/types.ts';
 import { dechiffrerReponse, type ReponseClaire } from '../crypto.ts';
+import { curseurAffiche } from '../curseurs.ts';
 import { portraitDuJoueur } from '../portrait-du-joueur.ts';
 import { champsExacts } from '../routeur.ts';
 import { lireTextes, raisonsAffichees, texteNomme, type TexteGarde } from '../textes.ts';
 import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import { maPlace, membresDuCercle, portraitsVus, sousLesVisages, visageDe, type MembreLu, type Place } from './cercles.ts';
 import type { DependancesRoutes } from './commun.ts';
-import { curseurAffiche } from './entree.ts';
 import type { TableDuModule } from './index.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

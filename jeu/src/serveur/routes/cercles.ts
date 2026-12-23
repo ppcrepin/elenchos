@@ -69,6 +69,7 @@ import { titresPasses, type TitrePasse } from '../../regles/titres.ts';
 import type { Niveau, Portrait, ReponseDatee } from '../../regles/types.ts';
 import type { EnvoyeurApns } from '../apns.ts';
 import { dechiffrerReponse, empreinte, jetonAuHasard } from '../crypto.ts';
+import { milliemes } from '../curseurs.ts';
 import { estUnCercleDeDemonstration } from '../demonstration.ts';
 import { membresActifs } from '../eveil.ts';
 import { ajouterJours, dateDeJour, dimancheDeLaSemaine, jourDeDateISO, jourDeJeu, partiesParis } from '../horloge.ts';
@@ -80,8 +81,6 @@ import { temperamentsDuCercle } from '../temperaments.ts';
 import { lireTexte, lireTextes, raisonsAffichees, textesDEntree, texteMoteur, texteNomme } from '../textes.ts';
 import { aLHeure, avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import type { DependancesRoutes } from './commun.ts';
-// entree.ts importe aussi ce fichier : un cycle sans danger, ni l'un ni l'autre ne lisant l'autre au chargement.
-import { milliemes } from './entree.ts';
 import { compterLaReponseDejaDonnee } from './repondre.ts';
 import type { TableDuModule } from './index.ts';
 import type { GestesVu } from './vu.ts';
