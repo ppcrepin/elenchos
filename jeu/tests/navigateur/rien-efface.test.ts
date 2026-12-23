@@ -70,10 +70,12 @@ type Entree = 'reglages' | 'carte' | 'fin_du_test' | 'provisoire_carte' | 'provi
  * `POST /api/tout-effacer` seulement. `perdre` : le premier effacement accepté se fait, mais sa réponse se perd (une
  * réponse illisible, que client.js traite comme rien de revenu : la sonde S1 de la revue). `tenir` : la réponse de
  * `POST /api/tout-effacer` attend que la promesse se tienne (la sonde S2) ; avec `apres`, l'effacement est fait avant,
- * et seule la réponse attend. La connexion (Apple sur l'iPhone, Google dans
+ * et seule la réponse attend. `appleSeule` : sur l'iPhone, Apple est la seule voie (« Me connecter » ouvre alors
+ * la feuille d'Apple tout de suite, app.js, `connexionApple`, qui range la session par `changerJeton` ; sinon
+ * « Retrouver ton compte », compte.js, par `rangerJeton`). La connexion (Apple sur l'iPhone, Google dans
  * Chrome) ouvre une nouvelle session ; un lien d'invitation est mort (`expire`).
  */
-function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_serveur'; perdre?: boolean; tenir?: { promesse: Promise<void>; apres?: boolean } } = {}) {
+function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_serveur'; perdre?: boolean; tenir?: { promesse: Promise<void>; apres?: boolean }; appleSeule?: boolean } = {}) {
   const provisoire = entree.startsWith('provisoire');
   const web = porte === 'web';
   const valables = new Map<string, 'compte' | 'provisoire'>([[provisoire ? PROVISOIRE : COMPTE, provisoire ? 'provisoire' : 'compte']]);
@@ -81,7 +83,7 @@ function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_s
   let effaces = 0;
   /** La carte attend l'accord (une nouvelle version) : seulement pour la session de départ. */
   const carte = entree === 'carte' || entree === 'provisoire_carte';
-  const voies = web ? { apple: false, google: true, email: false } : { apple: true, google: true, email: false };
+  const voies = web ? { apple: false, google: true, email: false } : { apple: true, google: !o.appleSeule, email: false };
   const reglages: Reglages = {
     pseudo: 'Hélène', voie: web ? 'google' : 'apple', cercles: [{ id: 'c-famille', nom: 'Famille' }], message: { actif: true }, mesures: { compter: true },
     finDuTest: null,
@@ -521,8 +523,9 @@ describe('une nouvelle session rangée emporte l’écran de fin : il ne se mont
     await verifie(page, 'iphone', 'reglages');
   };
 
-  test('iPhone : « Rien n’a été effacé. », gardé sur l’accueil ; un lien mort arrive, « Me connecter » ; Moi s’ouvre sur Moi', async () => {
-    const srv = serveur('iphone', 'reglages');
+  for (const appleSeule of [false, true]) {
+  test(`iPhone : « Rien n’a été effacé. », gardé sur l’accueil ; un lien mort arrive, « Me connecter »${appleSeule ? ', la feuille d’Apple tout de suite (`changerJeton`)' : ', « Retrouver ton compte » (`rangerJeton`)'} ; Moi s’ouvre sur Moi`, async () => {
+    const srv = serveur('iphone', 'reglages', { appleSeule });
     const o = await ouvrir('iphone', srv, false);
     try {
       const page = o.page;
@@ -539,7 +542,7 @@ describe('une nouvelle session rangée emporte l’écran de fin : il ne se mont
       await attendreEcranCharge(page, 'lien_mort');
       await page.getByRole('button', { name: 'Me connecter' }).click();
       // Deux voies : « Retrouver ton compte », puis Apple.
-      await page.getByRole('button', { name: 'Se connecter avec Apple' }).click();
+      if (!appleSeule) await page.getByRole('button', { name: 'Se connecter avec Apple' }).click();
       await attendre(async () => (await jetonRange(o, 'iphone')) === NOUVEAU);
       await moiEstMoi(page);
       assert.deepEqual(o.erreurs, []);
@@ -547,6 +550,7 @@ describe('une nouvelle session rangée emporte l’écran de fin : il ne se mont
       await o.fermer();
     }
   });
+  }
 
   test('iPhone : « C’est effacé. » revenu sur l’accueil après un retour au premier plan ; la reconnexion ; Moi s’ouvre sur Moi', async () => {
     let lacher = () => {};
