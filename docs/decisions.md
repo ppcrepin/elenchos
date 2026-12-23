@@ -1292,41 +1292,44 @@ Ces trois points sont construits, mais rien n'en est mis en ligne avant sa répo
 - `jeu/public/textes/reglages.js` (« Qui voit quoi », « Ce qui est gardé », « Combien de temps ») ; `jeu/tests/navigateur/reglages.test.ts`, l. 379.
 - `docs/etape-6/mots-jeu-entier.md` : retirer « Tu pensais à un ancien membre » (l. 80, 783 et 809, d'après UX) ; la ligne du curseur (l. 432), avec la demi-phrase du point 24.
 
-**À dire au porteur après coup** (mots à relire par UX) :
+**À dire au porteur après coup** (version envoyée le 23 décembre, mots relus par UX puis par le Vérificateur, `rapports/message-d115-ux.md`, `rapports/message-d115-verificateur.md`) :
 
-Voici ce que l'équipe a choisi ces deux jours, comme vous l'avez demandé. Tout peut être défait : il suffit de le dire. Rien de tout cela n'est encore sur votre téléphone : tout arrive avec le jeu entier.
+Vous nous avez dit d'avancer sans vous attendre. Voici ce que l'équipe a choisi pour vous ces deux jours. Tout peut être défait : il suffit de le dire. Rien de tout cela n'est encore sur votre téléphone : tout arrive avec le jeu entier.
 
 *À lire en premier*
-- Le portrait d'un proche bouge un peu après chaque révélation de 18h. En le comparant d'un soir à l'autre, un proche très attentif peut deviner de quel côté a penché une réponse qu'il n'avait pas à deviner, et si la raison allait dans le même sens. Dans un cercle de six ou plus, il le sait avec le nom. On ne peut pas l'empêcher sans vider le portrait des proches pendant deux mois environ. On le dira aux joueurs dans le texte des droits. Vous pouvez demander qu'on revienne dessus.
-- Quand un cercle a moins de trois joueurs, l'écran où l'on répond change de phrase. Il disait : « Rien à deviner pour l'instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner. » Il dit : « Il faut trois joueurs pour deviner. » C'est plus court, et c'est déjà la phrase de l'onglet Le Cercle. Ce qu'on perd : l'ancienne phrase disait que répondre servira dès que vous serez trois. Vous aviez validé l'ancienne : vous pouvez la reprendre.
+- Le portrait qu'un cercle voit d'un joueur bouge un peu après chaque révélation de 18h. Un proche attentif peut le comparer d'un soir à l'autre. Il peut alors deviner de quel côté a penché une réponse que le jeu ne lui a jamais montrée, et si la raison allait dans le même sens. Cela compte surtout dans un cercle de six ou plus : dans un plus petit cercle, chacun voit déjà presque toutes les réponses à la révélation. Le seul remède sérieux serait de vider le portrait des proches pendant deux mois environ, et il ne l'empêcherait pas tout à fait. On le dira donc aux joueurs dans le texte des droits (« Qui, durée, droits »).
+- Dans un cercle de moins de trois joueurs, l'écran où l'on répond change de phrase. Avant : « Rien à deviner pour l'instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner. » Maintenant : « Il faut trois joueurs pour deviner. » C'est plus court, et l'onglet Le Cercle le dit déjà ainsi. Ce qu'on perd : l'ancienne phrase disait que répondre servira dès que le cercle sera à trois. Vous l'aviez validée : vous pouvez la reprendre.
 
 *Aujourd'hui*
-- Pour répondre, le bouton dit « Donner mon avis ». On revient au texte par « Relire le texte ».
-- Le compte à rebours dit maintenant l'heure. Il disait « Révélation dans 2 h 15 ». Il dit « Révélation à 18h, dans 2 h 15 ». Les soirs sans révélation : « Nouveau texte à 18h, dans 2 h 15 ».
-- Quand un cercle a trois joueurs ou plus, mais que moins de trois jouent encore, ce même écran dit « Rien à deviner aujourd'hui. ».
+- Sous le texte du jour, le bouton dit « Donner mon avis ». On revient au texte par « Relire le texte ». Pour changer de position, le bouton dit « Changer », à la place de « Changer ma position ».
+- Dans un cercle de trois joueurs ou plus, quand moins de trois jouent encore, l'écran où l'on répond dit « Rien à deviner aujourd'hui. »
+- Le compte à rebours dit maintenant l'heure. « Révélation dans 2 h 15 » devient « Révélation à 18h, dans 2 h 15 ». Même ajout les soirs sans révélation : « Nouveau texte à 18h, dans 2 h 15 ».
 
-*Plus rien ne défile*
+*Des pages qu'on tourne*
 - Une liste longue se tourne par pages, avec « Plus anciennes › » ou « Suivant › », et « ← Retour ». Sur un petit téléphone, les curseurs d'un proche aussi.
 - Dans Le Cercle, les barres « Où chacun se place » ont leur propre écran.
-- Les Réglages tiennent sur deux écrans. Le second, « Tes données », regroupe ce qui touche aux données.
+- Les Réglages tiennent sur deux écrans. Le second s'appelle « Tes données ».
 - Le texte des droits s'ouvre sur un sommaire, puis se lit en écrans courts : une trentaine en tout. Si vous préférez que chaque partie défile, pour ce seul texte, dites-le.
 
 *Les titres et le portrait*
-- Ce que la révélation annonce (les titres du dimanche, la surprise de la semaine, Le Sans-Faute, Le Pas de Côté) ne se montre ailleurs dans le jeu qu'une fois que vous l'avez vu annoncé. Si vous n'ouvrez pas la révélation, tout apparaît le lendemain à 18h. D'ici là, vous ne voyez aucun titre de la semaine sous les visages, et deux joueurs peuvent ne pas voir la même chose.
-- La semaine qui vient de finir entre dans les titres passés au même moment que sous les visages.
+- Ce que la révélation annonce ne se montre ailleurs dans le jeu qu'une fois que le joueur l'a vu annoncé : les titres de la semaine, la surprise de la semaine, Le Sans-Faute, Le Pas de Côté. S'il n'ouvre pas la révélation, tout apparaît le lendemain à 18h. D'ici là, il ne voit aucun titre de la semaine sous les visages, et deux joueurs peuvent ne pas voir la même chose. Les titres passés suivent la même règle pour la semaine qui vient de finir.
+- Cela ne change ni qui reçoit un titre, ni ce qui est révélé. L'équipe n'y a donc pas vu une règle du jeu à vous soumettre. Dites-le si vous lisez autrement.
 - Une semaine où un jour n'a pas de texte, Le Fidèle va à qui a répondu à tous les textes de la semaine.
-- Le Pont se décrit maintenant « Souvent neutre quand le cercle se partage. ». « Au centre » aurait pu se lire « centriste ».
-- Sur les barres du cercle, votre curseur est celui que voit le cercle. Il peut y rester flou un jour ou deux de plus que dans votre portrait.
+- Le Pont se décrit maintenant « Souvent neutre quand le cercle se partage. » « Au centre » aurait pu se lire « centriste ».
+- Sur les barres du cercle, le curseur d'un joueur est celui que voit son cercle. Il peut y rester flou un jour ou deux de plus que dans Moi.
 
 *Quand quelqu'un quitte un cercle*
-- Avant de partir, on lit aussi ce qui part : les tempéraments de ce cercle, et les invitations envoyées pour lui.
-- Si celui qui a invité part pendant le défi de son invité, l'invité voit « Ce lien ne marche plus », avec de quoi effacer ses réponses. L'écran ne dit pas pourquoi.
+- Avant de quitter un cercle, le joueur lit aussi ce qui part avec lui : ses tempéraments de ce cercle, et les invitations qu'il a envoyées pour ce cercle.
+- Si celui qui a invité part pendant le défi de son invité, l'invité voit « Ce lien ne marche plus », avec le bouton « Effacer mes réponses ». L'écran ne dit pas pourquoi.
 - Dans les titres passés, plusieurs départs s'écrivent « plusieurs anciens membres », jamais un nombre.
-- Le texte des droits gagne quelques lignes sur ce qui se passe quand on quitte un cercle. Pendant quatre semaines environ, le jeu garde la trace du départ, pour pouvoir le refaire si une copie de secours sert après une panne.
+- Le jeu garde la trace d'un départ pendant quatre semaines environ. Elle sert à refaire ce départ si une panne oblige à repartir d'une copie de secours. Le texte des droits gagne quelques lignes là-dessus.
 
 *Ce qui ne se voit pas*
-- Trois choix ne se voient pas à l'écran. Le calcul des tempéraments ne compte, sur un texte, que les joueurs déjà dans le cercle ce jour-là. Quand un joueur rejoint un cercle, le jeu oublie qu'il en avait quitté un. Quand il en quitte un, le jeu oublie l'heure à laquelle il y était entré. Les deux derniers effacent une trace technique. L'équipe a jugé qu'ils ne font pas partie des effacements que vous vous êtes réservés. Dites-le si vous lisez autrement.
-- Le reste ne se voit pas non plus : des précisions de règles, et des protections de données. Trois questions sur « Quitter un cercle » vous arrivent à part.
+- Le calcul des tempéraments ne compte, sur un texte, que les joueurs qui étaient dans le cercle à 18h ce jour-là.
+- Quand un joueur rejoint un cercle, le jeu oublie qu'il en avait quitté un. Quand il en quitte un, le jeu oublie l'heure où avait servi l'invitation qui l'y avait fait entrer. Ces deux choix effacent une trace technique. L'équipe a jugé qu'ils ne font pas partie des effacements que vous vous êtes réservés. Dites-le si vous lisez autrement.
+- Le reste est plus petit : quelques mots d'écran, des précisions de règles, des protections de données.
+
+Trois questions sur « Quitter un cercle » vous arrivent à part.
 
 ### Points ouverts du §11 — toujours ouverts
 
