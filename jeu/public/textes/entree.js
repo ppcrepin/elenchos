@@ -81,10 +81,11 @@ export const ENTREE = Object.freeze({
     surprises: '{pseudo} a réussi à te surprendre {fois}.',
     fois: Object.freeze({ 2: 'deux fois', 3: 'trois fois' }),
     portraitCommence: 'Ton portrait commence',
-    // Dans la 1.0, ces trois curseurs ne se revoient pas : l'écran du portrait arrive avec une mise à jour (D-077,
-    // point 9, à ratifier ; N6, « Pourquoi »). « Chaque réponse les précise. » est la phrase de la maquette 1.7 (D-014) ;
-    // la seconde phrase s'y ajoute jusqu'à cette mise à jour, puis part (avis d'UX, sortie-ux-mots-delta.md, point 2).
-    chaqueReponse: 'Chaque réponse les précise. Tu verras ton portrait en entier avec une mise à jour.',
+    // « Chaque réponse les précise. » est la phrase de la maquette 1.7 (D-014). La seconde dit où les retrouver : depuis
+    // « Moi, réduit » (23 décembre 2026), l'onglet Moi montre le portrait. Elle remplace « Tu verras ton portrait en
+    // entier avec une mise à jour. », ajoutée par D-077, point 9, jusqu'à l'écran du portrait (mots d'UX :
+    // docs/etape-6/rapports/premier-jour-ux.md, partie 3, « Ailleurs »).
+    chaqueReponse: 'Chaque réponse les précise. Tu les retrouves dans Moi.',
     createur: 'Tes 3 réponses sont prêtes. Tes proches vont essayer de les deviner.',
     creerCompte: 'Créer mon compte',
   }),

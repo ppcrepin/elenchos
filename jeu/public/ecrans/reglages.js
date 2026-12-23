@@ -2,8 +2,9 @@
 // Les écrans des Réglages (CONTRAT.md, 2.12 ; partie 9, point 11). Travail 2-9 : seul auteur de ce fichier pendant
 // l'étape 2. Les mots : textes/reglages.js. Les blocs : composants.js.
 //
-// - L'onglet Moi de l'étape 2, réduit au pseudo et à l'entrée des Réglages (plan-etape2.md, partie 1) : le portrait
-//   vient à l'étape 3 (ecrans/moi.js le reprendra) ;
+// - L'onglet Moi de l'étape 2, réduit au pseudo et à l'entrée des Réglages (plan-etape2.md, partie 1). Depuis « Moi,
+//   réduit » (23 décembre 2026), ecrans/moi.js dessine le portrait et n'appelle plus cet écran que si le serveur ne sert
+//   pas encore `GET /api/moi` (`introuvable`) ; il prend ici `sousEcranDeMoi`, `ouvrirReglages` et `oublierAussi` ;
 // - 5.7, les Réglages : le pseudo et « Changer de pseudo » ; la voie (« Connexion : Apple ») ; « Me déconnecter » ; les
 //   cercles ; le message de 18h, coupé ou rallumé pour tous ses appareils (D-029) ; « Qui, durée, droits » (N6) ;
 //   « Emporter mes données » (P-36) ; « Compter mes gestes dans les totaux » (D-066, point 3) ; la date de l'arrêt du
@@ -80,8 +81,19 @@ function aller(ou) {
   memoire.avisChamp = null;
 }
 
+/** Ce que d'autres écrans gardent de ce compte, à oublier avec le reste (le portrait de Moi, ecrans/moi.js).
+ *  @type {(() => void)[]} */
+const aOublierAussi = [];
+
+/** Fait oublier aussi, après l'effacement ou la déconnexion, ce qu'un autre écran garde du compte (P-11).
+ *  @param {() => void} f */
+export function oublierAussi(f) {
+  aOublierAussi.push(f);
+}
+
 /** Tout oublier : après l'effacement ou la déconnexion, rien de l'ancien compte ne reste dans la mémoire (P-11). */
 function oublier() {
+  for (const f of aOublierAussi) f();
   memoire.ou = 'moi';
   memoire.depuis = 'reglages';
   memoire.reglages = null;
@@ -127,6 +139,18 @@ async function chargerReglages(g) {
     return;
   }
   memoire.reglages = r.reponse.donnees;
+}
+
+/** L'écran de l'onglet Moi où l'on est : 'moi' sur l'onglet lui-même, sinon les Réglages et ce qui en part. Lu par
+ *  ecrans/moi.js, qui ne dessine le portrait que sur 'moi'. @returns {Vue2} */
+export function sousEcranDeMoi() {
+  return memoire.ou;
+}
+
+/** « ⚙ Réglages », en haut de Moi (ecrans/moi.js) : les Réglages (5.7), tels qu'ils étaient. @param {Gestes} g */
+export function ouvrirReglages(g) {
+  aller('reglages');
+  g.rendre();
 }
 
 /** Ce que l'onglet Moi va chercher quand il s'ouvre, puis à chaque nouvel état. @param {Vue} _vue @param {Gestes} g */
@@ -300,9 +324,10 @@ function interrupteur(nom, allume, geste, inactif) {
   }, h('span', null, t(nom)), h('i', { 'aria-hidden': 'true' }));
 }
 
-/** @param {string} nom */
-function attente(nom) {
-  return ecran({ nom, corps: h('div', { 'aria-busy': 'true' }) });
+/** Un écran qui attend sa réponse. Avec la barre des onglets pour l'onglet Moi lui-même (« Moi, réduit », 23 décembre
+ *  2026) : elle ne disparaît pas le temps d'une lecture. @param {string} nom @param {HTMLElement | null} [onglets] */
+function attente(nom, onglets = null) {
+  return ecran({ nom, onglets, corps: h('div', { 'aria-busy': 'true' }) });
 }
 
 /** Un champ de texte : son contenu vit dans la mémoire de l'écran, jamais dans le téléphone (P-11).
@@ -327,7 +352,7 @@ export function ongletMoiEtape2(vue, g, onglets) {
   const r = memoire.reglages;
   if (r === null) {
     if (memoire.etatReglages === 'a_charger' && memoire.avis === null) void chargerReglages(g).then(() => g.rendre());
-    return memoire.avis !== null ? ecran({ nom: 'moi', onglets, corps: [titre(C.onglets.moi), avis(memoire.avis)] }) : attente('moi');
+    return memoire.avis !== null ? ecran({ nom: 'moi', onglets, corps: [titre(C.onglets.moi), avis(memoire.avis)] }) : attente('moi', onglets);
   }
   if (memoire.ou === 'reglages') return dessinerReglages(vue, g, r, onglets);
   if (memoire.ou === 'pseudo') return dessinerPseudo(vue, g, r, onglets);

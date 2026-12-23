@@ -208,7 +208,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
           assert.ok(envois.every((x) => x.jeton === PROVISOIRE));
           await verifie(page, 'entree_bilan');
           tout = await texte(page);
-          for (const mot of ['2 sur 3', 'Tu as trouvé 2 réponses de Thomas sur 3.', 'Ton portrait commence', 'Chaque réponse les précise. Tu verras ton portrait en entier avec une mise à jour.',
+          for (const mot of ['2 sur 3', 'Tu as trouvé 2 réponses de Thomas sur 3.', 'Ton portrait commence', 'Chaque réponse les précise. Tu les retrouves dans Moi.',
             'Créer mon compte']) {
             assert.ok(tout.includes(m(mot)), mot);
           }
