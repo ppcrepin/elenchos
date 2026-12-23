@@ -4,7 +4,7 @@
 
 ## Message A : vos remarques sur la première partie (information, sans question)
 
-Changements de l'orchestrateur par rapport à la version d'UX : la question des curseurs devient une décision par délégation (D-102 point 1), la position d'UX est retenue, le désaccord est nommé et attribué ; corrections 5 et 6 de Cohérence (`rapports/messages-23-soir-coherence.md`) appliquées. **Condition d'envoi (correction 3)** : le commit qui passe `VARIANTE_DE_MOI` à `'touches'` est relu avant l'envoi, et son numéro inscrit dans D-103.
+Changements de l'orchestrateur par rapport à la version d'UX : la question des curseurs devient une décision par délégation (D-102 point 1), la position d'UX est retenue, le désaccord est nommé et attribué ; corrections 5 et 6 de Cohérence (`rapports/messages-23-soir-coherence.md`) appliquées. **Condition d'envoi (correction 3)** : le commit qui passe `VARIANTE_DE_MOI` à `'touches'` est relu avant l'envoi, et son numéro inscrit dans D-104.
 
 **Vos remarques sur votre première partie : ce qui change avec la mise à jour prévue jeudi**
 
@@ -55,7 +55,7 @@ Après votre première partie, vous avez relevé plusieurs gênes. Voici ce qui 
 
 Vous n'avez rien à décider pour cette mise à jour. Les captures sont faites sur ordinateur, avec des noms et des textes inventés.
 
-*Renvois : chemin du jour, D-038 (remplacé), D-014 (écrans 1.7, 1.12, 1.13, 2.1, 2.3, 2.4, 2.5, 5.8, 5.12) et D-022 ; point sur l'onglet, D-010 point 3 et D-029 (respectés) ; barre, D-026 ; phrase de fin d'entrée, D-077 point 9 ; dessin des curseurs, D-085 point 2 ; retour vers le texte du jour, `docs/onboarding.md`, étape 6 ; page d'invitation, D-098 ; mise à jour de jeudi, D-100 ; défaut corrigé, `docs/etape-6/rapports/premier-jour-revue-fusion.md`, constat 1 ; accord par défaut, D-102 point 1 ; curseurs de Moi, D-103.*
+*Renvois : chemin du jour, D-038 (remplacé), D-014 (écrans 1.7, 1.12, 1.13, 2.1, 2.3, 2.4, 2.5, 5.8, 5.12) et D-022 ; point sur l'onglet, D-010 point 3 et D-029 (respectés) ; barre, D-026 ; phrase de fin d'entrée, D-077 point 9 ; dessin des curseurs, D-085 point 2 ; retour vers le texte du jour, `docs/onboarding.md`, étape 6 ; page d'invitation, D-098 ; mise à jour de jeudi, D-100 ; défaut corrigé, `docs/etape-6/rapports/premier-jour-revue-fusion.md`, constat 1 ; accord par défaut, D-102 point 1 ; curseurs de Moi, D-104.*
 
 Captures à joindre (worktree `agent-adefecc82404ae7d7`, `docs/etape-6/captures/premier-jour/`) : `repondre-rien-a-deviner-avant.png`, `repondre-rien-a-deviner-apres.png`, `cercle-point-onglet-apres.png`, `moi-avant.png`, `moi-touches.png`, `creation-plus-tard-apres.png`, `attente-cercle-incomplet-apres.png`, `invitation-apres.png`.
 
@@ -89,7 +89,7 @@ Version d'UX après D-102 (`rapports/porte-web-message-allumage-ux-2.md`), retou
 >
 > Quand vous l'aurez lu, je vous poserai une seule question : quand allumer. Votre « allez-y » sera dans la réponse.
 >
-> *Renvois : accord par défaut, D-102 (points 1 et 3) ; D-104 ; D-094 (points 2 et 3), D-099 ; le guide `docs/etape-6/sortie/porte-web-allumer.md` ; `docs/etape-6/rapports/porte-web-integration.md` ; `docs/etape-6/rapports/pere-plus-tot-video-sans-effacer.md`.*
+> *Renvois : accord par défaut, D-102 (points 1 et 3) ; D-105 ; D-094 (points 2 et 3), D-099 ; le guide `docs/etape-6/sortie/porte-web-allumer.md` ; `docs/etape-6/rapports/porte-web-integration.md` ; `docs/etape-6/rapports/pere-plus-tot-video-sans-effacer.md`.*
 
 ### La question, après « j'ai lu »
 
@@ -99,14 +99,14 @@ Version d'UX après D-102 (`rapports/porte-web-message-allumage-ux-2.md`), retou
   1. **Avant Apple : allez-y (Recommandé)** : « Jeudi après 18h30, ou vendredi. Je vous envoie le guide dès que la version est en ligne ; votre père n'attend pas Apple. »
   2. **Après la réponse d'Apple** : « Rien ne bouge pendant la relecture ; votre père attend plus longtemps, et je vous redemande à ce moment-là. »
 
-## Entrée proposée D-103 — Écrans de la mise à jour du 24 : quatre choix par délégation · Décidé par délégation (D-102), 23 décembre 2026, renversable
+## Entrée proposée D-104 — Écrans de la mise à jour du 24 : quatre choix par délégation · Décidé par délégation (D-102), 23 décembre 2026, renversable
 
 1. **Moi montre le portrait dès cette version** (la barre, puis les curseurs ; les Réglages en haut à droite). **Modifie D-075 point 1** (le portrait devait venir par une mise à jour après la sortie) et **D-077 point 9** : la phrase « Tu verras ton portrait en entier avec une mise à jour. » part, remplacée par « Tu les retrouves dans Moi. » ; la phrase de « Qui, durée, droits » suit (texte de Juridique). D-014 : maquettes 1.7 et 2.5 (« Voir mon portrait › » revient). `docs/onboarding.md`, étape 6, appliquée : « Plus tard » et « Retour » mènent au texte du jour.
 2. **Le chemin du jour en trois ronds (Deviner, Répondre, 18h) remplace les deux lignes de D-038**, à la demande du porteur (« plus visuelle », « ça fait du texte »). Modifie D-038 et élargit l'exception de D-022 ; écrans de D-014 touchés : 1.12, 1.13, 2.1, 2.3, 2.4, 2.5, 5.8, 5.12. Désaccords nommés : Game design préférait cacher le repère quand il n'y a rien à deviner ; UX et la Direction artistique, les trois ronds ; l'orchestrateur suit ces deux derniers. Chiffres dans les ronds : la Direction artistique pour, UX contre ; gardés.
 3. **Un point sans chiffre sur l'onglet Aujourd'hui** quand une étape attend ; rien sur l'icône. D-010 point 3 et D-029 respectés. Proposé par UX et la Direction artistique ; Game design ne se prononce pas sur le point et écarte toute pastille sur l'icône.
 4. **Moi montre seulement les curseurs touchés** (variante `touches`, commit [à inscrire après sa relecture]) : les trois de l'entrée, puis un de plus à chaque nouvelle tension. Désaccord nommé : Game design et la Direction artistique préféraient les huit (l'écran validé) ; UX, les seuls touchés ; l'orchestrateur suit UX, qui juge ce choix plus proche de ce que le porteur cherchait en ouvrant Moi. **Modifie D-014 (5.11), `docs/produit.md` §5 (« huit curseurs larges et flous » pour le portrait pas encore formé) et le contrat 2.11.** Le portrait reste fait de huit tensions (`projet.md` §5, règle 16) ; seul l'affichage dans Moi change, tant qu'une tension n'a reçu aucune réponse. Touche aussi `projet.md` §5 et la règle 17 (« un curseur par tension »), et la règle 18 (« Moi montre alors les curseurs tels qu'ils sont »). Une ligne neuve s'ajoute sous la liste, hors maquette : « Les prochains textes en ajouteront d'autres. » (mot d'UX). La règle 19 tient : rien ne change pour ce que voit le cercle. **Modifie D-085 point 2 pour le moment** : la question du dessin des curseurs vient après cette mise à jour, et non avec elle. **D-081 point 5 et D-097 point 5** étaient dus « avant la mise à jour qui apporte le portrait » : la question des sept ou huit tensions reste au porteur (elle touche `projet.md` §5, D-102 point 3) et n'est pas tranchée ici ; d'après UX, la tension sans texte n'apparaît pas dans Moi avec cette variante. La resimulation du portrait (D-097 point 5) reste due ; Contenu la fait avant la fabrication du 24.
 
-## Entrée proposée D-104 — Version Chrome : arbitrages ratifiés par délégation ; le moment d'allumer reste posé au porteur · Décidé par délégation (D-102), 23 décembre 2026, renversable
+## Entrée proposée D-105 — Version Chrome : arbitrages ratifiés par délégation ; le moment d'allumer reste posé au porteur · Décidé par délégation (D-102), 23 décembre 2026, renversable
 
 1. **D-094 point 3 et D-099 (point 2 modifié compris) ratifiés.**
 2. **L'aperçu du lien d'invitation perd « sur iPhone », pour tous** (« Un jeu entre proches : chaque jour… »). **Modifie D-094 point 2** (« les mots de l'iPhone ne changent pas ») pour ce texte et pour la page d'invitation ouverte sur un ordinateur (« Elenchos se joue sur un téléphone. » ; touche `produit.md` §5 et D-054).

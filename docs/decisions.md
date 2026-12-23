@@ -929,6 +929,15 @@ Message du porteur : « Avance au maximum en parallèle sur tous les sujets, uti
 2. **Les mises en ligne et les fabrications** jusqu'à la sortie : cet accord vaut « allez-y » écrit (D-075 point 2) pour toute version déjà sur `main` qui a passé ses relectures. Chacune est annoncée au porteur avant, avec ce qu'elle contient. Jamais entre 17h30 et 18h30, jamais pendant la relecture d'Apple (D-078 point 1 sauf fuite), et toujours en avance rapide (règles de `CLAUDE.md`).
 3. **Restent posés au porteur, sans exception** : toute dépense, prix dit d'abord (D-063) ; tout geste sur ses comptes et ses secrets, que l'équipe ne voit jamais (D-048) ; l'envoi à Apple et la publication ; les invitations de ses proches ; ce qui touche la promesse ou la vision (D-002) ; ce qui efface pour de bon des données de joueurs.
 
+### D-103 — La vidéo des loyers : trois écarts aux choix antérieurs · Décidé par délégation (D-102), 23 décembre 2026, renversable
+
+Correction 6 de Cohérence (`docs/etape-6/rapports/video-loyers-coherence.md`). Fiche : `docs/etape-6/video-loyers-fiche.md` ; corrections : `rapports/video-loyers-corrections.md` ; fidélité : `rapports/video-loyers-fidelite-3.md` ; lecture à l'aveugle : `rapports/video-loyers-aveugle-3.md`.
+1. **Le premier curseur du portrait de la vidéo est « État · Privé »**, la valeur du texte des loyers. **Modifie D-085 point 2** pour le nom du curseur seulement ; le dessin, les pas et les largeurs tiennent.
+2. **Pas de plan du vote** (la vidéo n'en a plus depuis sa version 2). **L'issue est dite dans la mention des plans du texte** : « Adopté définitivement le 19 novembre 2026 · Scrutin n° 10062 », puis « Source : Assemblée nationale ». Écart à l'annonce « le vrai vote avec sa date » faite au porteur et à « ligne du vote datée » de D-098 point 3 : dit au porteur à la livraison.
+3. **« Proches et réponses inventés. » couvre aussi les plans de « Toi »**, dès son choix (9,67 s), pour que la famille n'attribue pas cet avis au porteur (risque nommé par Juridique). Les mentions de Juridique sont adaptées (mention 1 remplacée par les lignes de l'application ; mention 2 sur les plans du texte) : lecture de l'équipe, à confirmer par Juridique.
+
+Numérotation : les entrées proposées le même soir sous les numéros D-103 et D-104 (`docs/etape-6/messages-23-decembre-soir.md`) prendront les numéros D-104 et D-105 à leur inscription.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
