@@ -1,12 +1,14 @@
 # Les prochaines étapes avant que la famille joue (refait le 23 décembre)
 
-*23 décembre 2026. Remplace le message de `prochaines-etapes-famille.md`, devenu faux après D-098. Rédigé par UX (`rapports/prochaines-etapes-refaites-ux.md`) à partir de la partie 6 de `chemin-app-store.md`. Relu par Cohérence (compatible avec réserves, `rapports/prochaines-etapes-refaites-coherence.md`, corrections 1 à 16 et 18 appliquées ; la 17 est sans objet, le guide court est parti le 23) ; reste le Vérificateur. Non envoyé.*
+*23 décembre 2026. Remplace le message de `prochaines-etapes-famille.md`, devenu faux après D-098. Rédigé par UX (`rapports/prochaines-etapes-refaites-ux.md`) à partir de la partie 6 de `chemin-app-store.md`. Relu par Cohérence (compatible avec réserves, `rapports/prochaines-etapes-refaites-coherence.md`, corrections 1 à 16 et 18 appliquées ; la 17 est sans objet, le guide court est parti le 23) ; relu par le Vérificateur (OK avec corrections mineures, `rapports/prochaines-etapes-refaites-verificateur.md`, corrections 1 à 9 appliquées). Non envoyé.*
 
 ## Le message au porteur
 
 **Les prochaines étapes avant que votre famille joue**
 
 Déjà fait : la version d'essai est sur votre iPhone, le serveur est en ligne, la connexion avec Google est vérifiée, et vous avez accepté le prix du lien pour Apple.
+
+Demain jeudi, pour vous, environ 50 minutes en tout : deux réponses le matin, le lien pour Apple, la nouvelle version et l'essai d'arrêt quand je vous écris, le texte du jour avant 18h.
 
 **Le plus important : jeudi 24 et vendredi 25, avant 18h**
 - Vous : répondre au texte du jour avant 18h, ces deux jours-là (5 min).
@@ -25,9 +27,8 @@ Déjà fait : la version d'essai est sur votre iPhone, le serveur est en ligne, 
 - Sans réponse sur vos remarques jeudi matin, les changements arriveront après la sortie. Avec une réponse, ils entrent dans la première version si tout passe du premier coup.
 - Vous, quand je vous le demande, dans la journée : m'écrire « allez-y » pour la mise à jour du serveur et la nouvelle version d'essai (1 min).
 - Moi : mettre le serveur à jour, puis fabriquer une nouvelle version d'essai.
-- La page d'invitation dira alors qu'Elenchos arrive bientôt sur l'App Store.
 - Vous, dès mon message : installer cette version depuis TestFlight, puis regarder la page « Qui, durée, droits » (5 min).
-- Vous, guidé par moi : essayer une fois d'arrêter puis de rallumer le jeu, sur votre « allez-y » (5 min, pas entre 17h30 et 18h30). C'est le geste d'urgence en cas de fuite.
+- Vous, guidé par moi, après votre « allez-y » : essayer une fois d'arrêter puis de rallumer le jeu (5 min, pas entre 17h30 et 18h30). C'est le geste d'urgence en cas de fuite.
 
 **Avant samedi 26, quand vous voulez**
 - Vous : remplir les quatre premières pages de la fiche App Store, dont votre statut « pas commerçant » (40 min, guidé).
@@ -44,14 +45,12 @@ Déjà fait : la version d'essai est sur votre iPhone, le serveur est en ligne, 
 - Il entre au plus tôt samedi 26 au soir.
 - La raison : la vidéo pour Apple efface votre compte, et votre cercle n'est refait que samedi soir.
 - Moi : finir la version pour Chrome, puis la faire relire.
-- Vous : répondre à ses questions, puis m'écrire « allez-y ».
-- Quand je vous écris qu'elle est en ligne : poser ses réglages chez Scalingo (40 min en tout, guidé, pas entre 17h30 et 18h30).
-- Elle peut s'allumer jeudi 24 après 18h30 ou vendredi 25, si elle est prête. Sinon, après la réponse d'Apple.
-- Jamais pendant qu'Apple relit, sauf pour arrêter le jeu en cas de fuite.
-- Après la sortie, votre « allez-y » se donne la veille, et rien ne se fait de 15h à 19h ni le dimanche.
-- Je vous poserai une question à ce sujet.
-- Vous : lui envoyer son invitation (5 min), puis regarder avec lui ses trois premiers soirs (2 min par soir). Il lui faut un compte Google personnel.
-- Elle n'a encore tourné sur aucun vrai téléphone Android. Le sien sera le premier.
+- Vous : répondre à mes questions sur cette version (10 min), puis m'écrire « allez-y ».
+- Quand je vous écris qu'elle est en ligne : poser ses réglages chez Scalingo, guidé (30 min d'une traite ; commencer avant 16h45 ou après 18h30).
+- Elle peut s'allumer jeudi 24 après 18h30 ou vendredi 25, si elle est prête. Sinon, après la réponse d'Apple : rien ne s'allume pendant qu'il relit.
+- Je vous poserai une question sur ce moment.
+- Vous, quand je vous écris « Vous pouvez inviter votre père » : lui envoyer son invitation (5 min), puis suivre ses trois premiers soirs (2 min par soir). Il lui faut un compte Google personnel.
+- La version pour Chrome n'a encore tourné sur aucun vrai téléphone Android. Le sien sera le premier.
 
 **Vos proches sur iPhone, à la sortie**
 - Vous, si ce n'est pas déjà fait : dire à votre proche déjà invité d'attendre la sortie (1 min). Je vous dirai s'il faut lui renvoyer une invitation.
@@ -60,7 +59,7 @@ Déjà fait : la version d'essai est sur votre iPhone, le serveur est en ligne, 
 - Vous, un matin de semaine, quand je vous l'écris : publier Elenchos, poser son adresse chez Scalingo, puis effacer les comptes créés pour la personne d'Apple (20 min, guidé).
 - Vous, ensuite : une invitation par proche, car chacune ne sert qu'une fois, pendant 7 jours (2 min par proche).
 - Chaque proche : installer Elenchos depuis l'App Store, puis toucher son invitation. Il lui faut 15 ans ou plus.
-- Les invitations peuvent partir un matin plus tard. Si Elenchos n'apparaît sur l'App Store qu'après 15h, l'adresse et les invitations attendent le matin de semaine suivant. Exemple : Elenchos visible mardi à 16h, invitations mercredi matin.
+- Si Elenchos n'apparaît sur l'App Store qu'après 15h, l'adresse et les invitations attendent le matin de semaine suivant. Exemple : Elenchos visible mardi à 16h, invitations mercredi matin.
 
 En tout, environ 5 heures de votre temps, d'ici la sortie.
 
