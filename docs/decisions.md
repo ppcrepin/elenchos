@@ -998,7 +998,17 @@ Le porteur, mot pour mot : « je veux que tout soit déjà là avant la sortie s
 2. **« Le plus vite possible » reste le cap** (D-075). L'estimation de D-075 (« sur l'App Store vers le 26 à 30 décembre ») ne tient plus. L'équipe refait le plan, avec une date estimée, et le dit franchement si un point demande plus de temps.
 3. **Reviennent au porteur** (D-102 point 3) : le moment de l'envoi à Apple, et la question de garder ou non un premier passage de la relecture d'Apple avant la version complète ; l'achat du domaine pour la connexion par e-mail, prix d'abord (D-063, D-075 point 1 : environ 6 à 10 € par an) ; ce qui toucherait une règle du jeu ou la promesse (la raison écrite sous « Autre » est à l'étude).
 4. **Ne change pas** : les proches sur iPhone attendent la sortie (D-098) ; les proches sur Android jouent dans Chrome (D-094, D-108) ; les protections sans coût de D-056 ; D-101 (la coupure) ; D-109.
-5. **Numérotation** : la précision de D-109 point 1 annoncée par la revue de code prendra le numéro libre suivant.
+5. **Numérotation** : la précision de D-109 point 1 annoncée par la revue de code prendra le numéro libre suivant (D-112 au moins, D-111 ayant été pris).
+
+### D-111 — Le compte de test du porteur reste dans son cercle · Décidé (23 décembre 2026, vers 22h)
+
+Source : `docs/etape-6/message-compte-test.md` (rapport de Game design `rapports/compte-test-cercle-game-design.md` ; relu par Cohérence, `rapports/compte-test-coherence.md`, compatible avec réserves, et par le Vérificateur, `rapports/compte-test-verificateur.md`, OK avec corrections ; corrections appliquées). QCM « Compte test » : le porteur choisit **« Le garder »**, contre la recommandation (« L'effacer ce soir »).
+
+1. **Le compte de test que le porteur a fait entrer dans son cercle, dans Chrome sur Android, y reste** quand son père entre. Le cercle compte trois membres : le porteur, ce compte, le père. Le père devine dès le lendemain ; il devine aussi les trois premières réponses du porteur ; le porteur ne devine pas celles du père (le tour du créateur n'existe qu'à deux, D-011).
+2. **Condition posée par le message, à remplir par l'équipe avant l'invitation** : vérifier que deux comptes dans Chrome sont acceptables avec la version en ligne (D-108 point 5, D-109 point 3, D-105 point 3).
+3. **Ce qui est conseillé au porteur** (Game design, option 3, forme la moins mauvaise) : ne jamais inviter depuis ce compte ; ne pas répondre ni deviner avec lui ; l'effacer le soir où un troisième vrai proche entre, après la révélation de 18h. Dit franchement : le père devinera d'abord les réponses d'un joueur qui n'existe pas ; si ce compte ne répond pas, la pause (règle 5) le retirera du compte des membres actifs après sept textes, et le cercle s'endormira sous trois membres actifs.
+4. **Ne change pas** : D-102 point 3 (l'invitation et l'effacement restent au porteur) ; D-109 ; D-110.
+5. **Numérotation** : la précision de D-109 point 1 annoncée par la revue de code prend le numéro libre suivant.
 
 ### Points ouverts du §11 — toujours ouverts
 
