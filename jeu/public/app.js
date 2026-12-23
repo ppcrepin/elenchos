@@ -506,6 +506,9 @@ async function demarrerDansLeNavigateur(infos, web) {
   if (google !== null) preparerLeRetourDeGoogle(google);
   client.configurer({ serveur, fabrication: memoire.fabrication, jeton: await natif.lireJeton(), porte: 'web' });
   natif.surRetourPremierPlan(() => void auPremierPlan(web));
+  // Deux pages visibles ensemble : celle-ci suit tout de suite le stockage vidé par l'autre, si elle tient encore un jeton
+  // (C6 ; revue de code de D-109, constat 5). Une page sans jeton (l'accueil, une connexion en cours) ne bouge pas.
+  web.surJetonRetire(() => { if (client.jetonActuel() !== null) void suivreLaDeconnexion(); });
   natif.surToucherMessage(() => void actualiser());
   natif.surAdresseRecue(adresseRecue);
   window.addEventListener('online', () => void actualiser());
@@ -572,8 +575,9 @@ async function auPremierPlan(web) {
 }
 
 /**
- * Le navigateur est déconnecté, et cette page tient encore une session : elle fait ce que ferait sa prochaine ouverture
- * à froid, qui ne trouverait aucun jeton. L'écran du jeu part tout de suite (l'état oublié : l'écran d'attente, puis
+ * Le navigateur est déconnecté, et cette page tient encore une session (à son retour au premier plan, ou tout de suite si
+ * elle entend le stockage se vider, `surJetonRetire`) : elle fait ce que ferait sa prochaine ouverture à froid, qui ne
+ * trouverait aucun jeton. L'écran du jeu part tout de suite (l'état oublié : l'écran d'attente, puis
  * l'accueil ; sans réseau, l'écran du réseau, jamais le jeu) ; la session est fermée au serveur si possible, sans faire
  * attendre l'écran, avec le jeton que la page vient d'oublier. Rien n'est touché dans le stockage, ni l'abonnement du
  * navigateur, ni la marque du garde-fou : la page qui a vidé le stockage s'en est chargée, et une autre a pu y ranger

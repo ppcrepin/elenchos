@@ -190,6 +190,19 @@ function navigateurDeconnecte() {
   }
 }
 
+/** Le jeton rangé retiré par une autre page, quand cette page peut encore l'entendre (C6 ; revue de code de D-109,
+ *  constat 5) : l'événement `storage`, que le navigateur donne aux autres pages de la même adresse, pas à celle qui a
+ *  changé le stockage. Deux pages visibles ensemble se suivent ainsi sans attendre un retour au premier plan, qui ne
+ *  viendrait pas. Le rappel ne part que pour la clé du jeton (ou le stockage vidé d'un coup, `key` nul), et seulement si
+ *  le navigateur se lit alors sans jeton (`navigateurDeconnecte`) : un jeton rangé à sa place ne fait rien suivre.
+ *  @param {() => void} rappel */
+function surJetonRetire(rappel) {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== null && e.key !== CLE_JETON) return;
+    if (navigateurDeconnecte()) rappel();
+  });
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // La connexion (CONTRAT.md 2.5 ; C6)
 
@@ -604,6 +617,6 @@ const ICONE = Object.freeze({
 
 /** Les gestes que seul le navigateur sait faire (type `PorteWeb`, public/ecrans/type.js). @type {PorteWeb} */
 const PORTE_WEB = Object.freeze({
-  messagesPossibles, messageImpossible, abonnement, desabonner, navigateurDeconnecte, garderPourGoogle, retourDeGoogle, versLApplication,
+  messagesPossibles, messageImpossible, abonnement, desabonner, navigateurDeconnecte, surJetonRetire, garderPourGoogle, retourDeGoogle, versLApplication,
   recharger, telecharger, horsDeChrome, icone: ICONE,
 });

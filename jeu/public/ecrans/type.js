@@ -72,6 +72,7 @@
  *   abonnement: (cle: string) => Promise<AbonnementWeb>,
  *   desabonner: () => Promise<void>,
  *   navigateurDeconnecte: () => boolean,
+ *   surJetonRetire: (rappel: () => void) => void,
  *   garderPourGoogle: (garde: GardeGoogle) => void,
  *   retourDeGoogle: () => RetourGoogle | null,
  *   versLApplication: () => void,

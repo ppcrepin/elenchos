@@ -929,9 +929,12 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
    * session du jeton envoyé, s'il y en a une, et répond `ok` même sans session : seconde revue des constats du 24,
    * constat 1 ; D-109. `ancienneVivante` : la session de l'onglet ne disparaît pas. L'icône s'ouvre alors à l'accueil,
    * comme si elle avait été ouverte avant que l'onglet se connecte (le stockage vidé le temps de l'ouvrir) : deux
-   * connexions séparées, deux sessions vivantes, le jeton de l'icône rangé.
+   * connexions séparées, deux sessions vivantes, le jeton de l'icône rangé. Par défaut, ni l'une ni l'autre n'entend
+   * l'événement `storage` : ces tests prouvent le retour au premier plan, le seul chemin d'une page qui ne l'a pas
+   * entendu (une page rendue par « précédent », par exemple, gardée sans script par le cache de Chrome). `visibles` :
+   * les deux pages, visibles ensemble, l'entendent (revue de code de D-109, constat 5).
    */
-  const deuxPages = async (avant?: (onglet: Page) => Promise<void>, o: { ancienneVivante?: boolean } = {}) => {
+  const deuxPages = async (avant?: (onglet: Page) => Promise<void>, o: { ancienneVivante?: boolean; visibles?: boolean } = {}) => {
     const valables = new Set<string>([ANCIEN]);
     const recus: Demande[] = [];
     const refus: string[] = [];
@@ -971,7 +974,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
       }
     };
     const abonnes = () => recus.filter((d) => d.route === 'POST /api/abonnement/web').map((d) => d.jeton);
-    const onglet = await ouvrirPage({ porte: 'web', api: repondre, web: { jeton: ANCIEN, notifications: 'accordees' } });
+    const onglet = await ouvrirPage({ porte: 'web', api: repondre, web: { jeton: ANCIEN, notifications: 'accordees', sourdeAuStockage: !o.visibles } });
     const erreursIcone: string[] = [];
     try {
       await attendreEcran(onglet.page, 'en_attendant');
@@ -1110,7 +1113,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
     }
   });
 
-  describe('« Me déconnecter » vaut pour tout le navigateur ; les autres pages suivent à leur retour (D-109)', () => {
+  describe('« Me déconnecter » vaut pour tout le navigateur ; les autres pages suivent à leur retour, ou tout de suite si elles sont visibles (D-109)', () => {
     // Le geste du joueur, touché et confirmé, déconnecte tout le navigateur, depuis n'importe quelle page : le jeton
     // rangé part, quel qu'il soit, puis l'abonnement du navigateur et la marque du garde-fou. Il ne passe plus par les
     // gardes des onglets, qui ne valent que sans geste (le refus `non_connecte`, la session disparue : plus haut, et plus
@@ -1372,6 +1375,72 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         assert.ok(vus.length > 0 && vus.every((e) => e === 'chargement' || e === 'accueil'), `les écrans montrés : ${vus.join(', ')}`);
         assert.deepEqual(d.refus.slice(refusAvant), [], 'aucune route du jeu demandée sans jeton');
         assert.deepEqual(deconnexions(d.recus), [NOUVEAU, ANCIEN]);
+        assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
+      } finally {
+        await d.onglet.fermer();
+      }
+    });
+
+    test('deux pages visibles ensemble : « Me déconnecter » dans l’icône ; l’onglet suit tout de suite, sans retour au premier plan (revue de code de D-109, constat 5)', async () => {
+      const d = await deuxPages(undefined, { ancienneVivante: true, visibles: true });
+      try {
+        await versLesReglages(d.icone);
+        await meDeconnecter(d.icone);
+        await attendreEcran(d.onglet.page, 'accueil');
+        await attendre(() => deconnexions(d.recus).length === 2);
+        assert.deepEqual([...deconnexions(d.recus)].sort(), [ANCIEN, NOUVEAU].sort(), 'chaque page ferme sa session');
+        assert.equal(d.valables.size, 0);
+        await attendre(async () => (await retraits(d.icone)) === 1);
+        assert.equal(await retraits(d.onglet.page), 0, 'l’onglet ne retire rien : l’icône l’a fait');
+        assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
+      } finally {
+        await d.onglet.fermer();
+      }
+    });
+
+    test('deux pages visibles ensemble : une page sans session ne bouge pas quand l’autre se déconnecte (elle est au milieu de « J’ai déjà un compte »), ni quand l’autre range un nouveau jeton', async () => {
+      const d = await deuxPages(undefined, { ancienneVivante: true, visibles: true });
+      try {
+        const page = d.onglet.page;
+        await versLesReglages(d.icone);
+        await meDeconnecter(d.icone);
+        await attendreEcran(page, 'accueil');
+        // L'onglet se reconnecte : son jeton rangé ne fait rien bouger dans l'icône, restée à l'accueil (C6, limites).
+        await page.getByRole('button', { name: 'J’ai déjà un compte' }).click();
+        await page.getByRole('button', { name: 'Continuer avec Google' }).click();
+        await attendreEcran(page, 'en_attendant');
+        await attendre(() => d.abonnes().length === 3);
+        await d.icone.waitForTimeout(400);
+        assert.equal(await d.icone.locator('section.ecran').getAttribute('data-ecran'), 'accueil');
+        // L'icône ouvre la connexion, sans jeton ; l'onglet se déconnecte : l'icône y reste.
+        await d.icone.getByRole('button', { name: 'J’ai déjà un compte' }).click();
+        await d.icone.getByRole('button', { name: 'Continuer avec Google' }).waitFor();
+        const avant = deconnexions(d.recus).length;
+        await versLesReglages(page);
+        await meDeconnecter(page);
+        await attendre(() => deconnexions(d.recus).length === avant + 1);
+        await d.icone.waitForTimeout(600);
+        assert.ok(await d.icone.getByRole('button', { name: 'Continuer avec Google' }).isVisible(), 'la connexion en cours reste à l’écran');
+        assert.equal(deconnexions(d.recus).length, avant + 1, 'l’icône ne ferme rien : elle n’a pas de jeton');
+        assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
+      } finally {
+        await d.onglet.fermer();
+      }
+    });
+
+    test('deux pages visibles ensemble : seule la clé du jeton compte ; une autre clé changée dans le stockage ne fait rien suivre', async () => {
+      const d = await deuxPages(undefined, { ancienneVivante: true, visibles: true });
+      try {
+        const page = d.onglet.page;
+        // L'onglet retire lui-même le jeton rangé, celui de l'icône : l'icône suit, l'onglet garde sa session.
+        await page.evaluate("localStorage.removeItem('elenchos.jeton')");
+        await attendreEcran(d.icone, 'accueil');
+        await attendre(() => deconnexions(d.recus).length === 1);
+        // L'icône range une autre clé (la marque du garde-fou) : l'onglet, qui tient encore sa session, ne bouge pas.
+        await d.icone.evaluate(`localStorage.setItem(${JSON.stringify(MARQUE)}, 'une autre version')`);
+        await page.waitForTimeout(600);
+        assert.equal(await page.locator('section.ecran').getAttribute('data-ecran'), 'en_attendant');
+        assert.deepEqual(deconnexions(d.recus), [NOUVEAU]);
         assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
       } finally {
         await d.onglet.fermer();
