@@ -1499,3 +1499,12 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
 - **À chaque case pourvue** : refaire ce calcul par script (`fenetres.py`, à adapter aux textes qui bougent).
 - **Mise en service** : dans une version suivante, avec un nouvel « allez-y » écrit du porteur (D-097 point 3 ; D-082 point 1). La branche d'installation n'est pas touchée.
 - **Dépassés, non touchés** : dans `verifications/a-traiter.md`, « T39 et T38 attendent le jour 26 » et « À arbitrer par l'équipe, tout de suite : avancer T39… » ; dans les fiches, les notes « Choix » et « Âge » (et « Tension (seconde lecture) » pour T39), écrites avant l'avance, que la note « Place » signale.
+
+## 23 décembre 2026 — Contenu (fiche des loyers pour la vidéo) : dossier `DLR5L17N53069` exclu du jeu
+
+*Brief de l'orchestrateur : inscrire le dossier sur la liste des textes exclus du jeu tant que la vidéo circule (condition 6 de `docs/etape-6/rapports/video-clivant-juridique.md`), à l'endroit prévu par la chaîne.*
+
+- **Inscrit** dans `outils/stock.py`, liste `EXCLUS_DOSSIERS` (« dossiers écartés par la règle de l'équipe ») : c'est la seule liste d'exclusions du dépôt. Tout stock refait avec cet outil l'écarte.
+- **Ce que l'inscription ne couvre pas** : les listes de travail hors du dépôt (`contenu-9/derive/exclus.txt`, `contenu-12/exclus.txt`, `dos_exclus` de `contenu-22-scripts/candidats.py`) ne sont pas touchées. Qui reprend ces scripts ajoute le dossier à la main.
+- **Le dossier** : encadrement des loyers (proposition de loi n° 2039), 40 scrutins dans les données du 20 décembre (10022 à 10062, deuxième lecture). Ceux qu'on a lus étaient déjà écartés pour d'autres raisons (lignes « 10055 » et « 10022, 10043, 10062 » plus haut). Il est « État ou privé », sens 0 : c'est le sens prioritaire de la case du jour 28 (D-097 point 1), et il reste exclu pour cette case tant que la vidéo circule.
+- **Levée** : seulement sur décision écrite de l'orchestrateur, quand la vidéo ne circule plus ; retirer alors la ligne de `EXCLUS_DOSSIERS` et le noter ici.
