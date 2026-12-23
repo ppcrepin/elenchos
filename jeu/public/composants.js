@@ -262,33 +262,69 @@ function curseurLu(c, pole0, pole1) {
   return remplir(COMMUN.curseurLuEtat, { nom: remplir(COMMUN.curseurLu, { pole0, pole1 }), etat });
 }
 
+/** Les deux bornes de la largeur d'un curseur, en millièmes (règle 17 : `largeurPlafond` 19/20 et `largeurPlancher`
+ *  1/4, src/regles/constantes.ts) : la largeur d'un curseur sans réponse pondérée, et celle d'un curseur net. Si le
+ *  recalage de mi-bêta les change, ces deux nombres suivent : tests/interface/curseur.test.ts les compare au moteur. */
+export const LARGEUR_DE_DEPART = 950;
+export const LARGEUR_NETTE = 250;
+
 /**
- * Un curseur : ses deux pôles, et sa marque. Flou : une zone de sa largeur, centrée, rognée au bord, jamais décalée.
- * Net : un point (creux pour un proche, 4.3). Le serveur donne centre et largeur en millièmes (`CurseurAffiche`).
- * VoiceOver lit son nom et son état (`curseurLu`). Avec deux marques (4.3, toi et un proche), le nom seul : leur
- * lecture reste à écrire.
+ * La densité de la bande, de 0 (la plus large, 950) à 1 (la plus étroite, 250), tirée de la largeur seule, jamais du
+ * côté : sinon un pôle aurait une teinte plus forte que l'autre (Direction artistique, 1.1 A). La feuille de style en
+ * fait l'opacité, avec le départ de la palette (style.css, `.bande`). Arithmétique d'affichage (CONTRAT.md 1.1).
+ * @param {number} largeur en millièmes
+ */
+export function densite(largeur) {
+  return Math.max(0, Math.min(1, (LARGEUR_DE_DEPART - largeur) / (LARGEUR_DE_DEPART - LARGEUR_NETTE)));
+}
+
+/**
+ * Un curseur : ses deux mots, sa piste et sa bande, « la lampe qu'on baisse » (option A de la Direction artistique,
+ * docs/etape-6/rapports/curseurs-dessin-direction-artistique.md, 1.1 A ; D-102, 24 décembre 2026 ; style.css,
+ * `.curseur`). Le dessin ne lit que ce que le serveur envoie (`CurseurAffiche`, en millièmes, et `touche` dans Moi) :
+ * - sans réponse (`touche` faux, dans Moi seulement) : le trait en pointillé, sans bande ;
+ * - touché, quelle que soit la réponse, Neutre comprise (au bilan et en 3.3e, `touche` n'existe pas : touché) : le trait
+ *   plein, et une bande de sa largeur, centrée, rognée contre la borne, jamais décalée ; d'autant plus dense qu'elle est
+ *   étroite (`densite`) ; aux bords adoucis tant qu'elle est floue, francs quand elle est nette. Jamais un point : la
+ *   perle a quitté les curseurs (elle reste sur la barre et sur le rond de 18h).
+ * VoiceOver lit son nom et son état (`curseurLu`), sans aucun mot changé par ce dessin. Avec deux marques (4.3, toi et
+ * un proche), le nom seul : leur lecture reste à écrire ; la marque du proche garde ses hachures et son point creux
+ * jusqu'au dessin de cet écran (`creux`).
  * @param {CurseurAffiche & { touche?: boolean }} c @param {{ creux?: boolean, autre?: CurseurAffiche | null }} [o]
  */
 export function curseur(c, o = {}) {
   const [pole0, pole1] = COMMUN.tensions[c.tension];
-  /** @param {CurseurAffiche} x @param {boolean} creux */
-  const marque = (x, creux) => {
+  const vide = c.touche === false;
+  /** @param {CurseurAffiche} x */
+  const bande = (x) => {
+    const g = x.centre - x.largeur / 2;
+    const d = x.centre + x.largeur / 2;
+    const classes = ['bande', x.net ? 'net' : null, g <= 0 ? 'rogne-g' : null, d >= 1000 ? 'rogne-d' : null];
+    const e = h('span', { classe: classes.filter((k) => k !== null).join(' ') });
+    e.style.left = part(g);
+    e.style.width = part(Math.min(1000, d) - Math.max(0, g));
+    e.style.setProperty('--densite', String(x.net ? 1 : densite(x.largeur)));
+    return e;
+  };
+  /** La marque d'un proche (4.3), telle qu'elle était. @param {CurseurAffiche} x */
+  const marqueDuProche = (x) => {
     if (x.net) {
-      const e = h('span', { classe: `pt${creux ? ' hollow' : ''}` });
+      const e = h('span', { classe: 'pt hollow' });
       e.style.left = part(x.centre);
       return e;
     }
     const g = Math.max(0, x.centre - x.largeur / 2);
     const d = Math.min(1000, x.centre + x.largeur / 2);
-    const e = h('span', { classe: `haze${creux ? ' rev' : ''}` });
+    const e = h('span', { classe: 'haze rev' });
     e.style.left = part(g);
     e.style.width = part(d - g);
     return e;
   };
+  const marque = vide ? null : o.creux === true ? marqueDuProche(c) : bande(c);
   const lu = o.autre ? t(COMMUN.curseurLu.replace('{pole0}', pole0).replace('{pole1}', pole1)) : curseurLu(c, pole0, pole1);
-  return h('div', { classe: 'slider', role: 'img', 'aria-label': lu },
+  return h('div', { classe: 'slider curseur', role: 'img', 'aria-label': lu },
     h('div', { classe: 'poles', 'aria-hidden': 'true' }, h('span', null, t(pole0)), h('span', null, t(pole1))),
-    h('div', { classe: 'track' }, marque(c, o.creux === true), o.autre ? marque(o.autre, true) : null));
+    h('div', { classe: vide ? 'piste vide' : 'piste' }, marque, o.autre ? marqueDuProche(o.autre) : null));
 }
 
 // ---------------------------------------------------------------------------------------------------------------

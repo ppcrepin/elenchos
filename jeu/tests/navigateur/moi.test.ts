@@ -2,7 +2,8 @@
 // partie 3, et premier-jour-direction-artistique.md, partie 2), dans Chromium, avec un répondeur à la place du serveur :
 // - les deux variantes de la maquette, derrière la seule constante `VARIANTE_DE_MOI` : 'touches' (la valeur du code
 //   depuis le 24 décembre 2026, par délégation du porteur, D-102 : les seuls curseurs touchés, la phrase validée de
-//   5.11, « Les prochains textes en ajouteront d'autres. ») et 'tous' (essayée en remplaçant la constante dans le
+//   5.11, « Les prochains textes en ajouteront d'autres. » tant que Moi ne montre que les trois curseurs de l'entrée,
+//   la règle de Game design du même jour) et 'tous' (essayée en remplaçant la constante dans le
 //   fichier servi : les huit curseurs servis, la même phrase) ;
 // - l'en-tête : « Moi », et « ⚙ Réglages » en clair à côté de la roue, sur la même ligne, aux deux tailles (demande de
 //   Juridique) ; il mène aux Réglages, inchangés, et au retour Moi se relit ;
@@ -23,7 +24,7 @@ import {
   attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran,
   type Demande, type ReglagesPont, type Taille, type Theme,
 } from './harnais.ts';
-import { MOI_DE_THOMAS, TOUS } from './moi-donnees.ts';
+import { MOI_DE_THOMAS, MOI_QUATRE_TOUCHES, TOUS } from './moi-donnees.ts';
 
 after(fermerLesNavigateurs);
 
@@ -86,6 +87,10 @@ async function attendre(condition: () => boolean, quoi: string): Promise<void> {
   }
 }
 
+/** La ligne de 5.11, telle qu'elle s'écrit (l'apostrophe typographique) : `getByText` ne ramène pas l'apostrophe droite
+ *  à celle-ci, et une recherche avec l'apostrophe droite ne trouverait jamais rien (corrigé le 24 décembre 2026 : les
+ *  vérifications « la ligne n'y est pas » passaient sans rien vérifier). */
+const D_AUTRES = 'Les prochains textes en ajouteront d’autres.';
 const m = (s: string) => s.toLowerCase().replace(/[\u00a0\u202f]/g, ' ').replace(/’/g, "'");
 const texte = async (page: import('playwright-core').Page, ou = '#application') => m((await page.locator(ou).innerText()).replace(/\s+/g, ' '));
 const contient = (tout: string, mots: string[]) => { for (const x of mots) assert.ok(tout.includes(m(x)), `« ${x} » dans « ${tout} »`); };
@@ -164,7 +169,32 @@ describe('Moi, réduit : la variante « touches » (la valeur du code)', () => {
     const p = await versMoi({ srv: serveur({ moi: () => aucun }) });
     try {
       assert.equal(await p.page.locator('.portrait .slider').count(), 8);
-      assert.equal(await p.page.getByText("Les prochains textes en ajouteront d'autres.").count(), 0);
+      assert.equal(await p.page.getByText(D_AUTRES).count(), 0);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // La règle de Game design (curseurs-dessin-game-design.md, partie 3, 24 décembre 2026) : la ligne ne reste que tant
+  // que Moi ne montre que les curseurs de l'entrée, ses trois tensions. Le premier texte du jour qui ouvre une
+  // quatrième tension l'emporte, même s'il en reste quatre sans réponse.
+  test('quatre tensions touchées (un texte du jour en a ouvert une) : la ligne est partie', async () => {
+    const p = await versMoi({ srv: serveur({ moi: () => MOI_QUATRE_TOUCHES }) });
+    try {
+      assert.equal(await p.page.locator('.portrait .slider').count(), 4);
+      assert.equal(await p.page.getByText(D_AUTRES).count(), 0);
+      assert.deepEqual(await verifierEcran(p.page), []);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('une seule tension touchée (un cas qui n’arrive pas : l’entrée en touche trois) : la ligne reste', async () => {
+    const une = { ...MOI_DE_THOMAS, curseurs: MOI_DE_THOMAS.curseurs.map((c) => ({ ...c, touche: c.tension === 'S' })) };
+    const p = await versMoi({ srv: serveur({ moi: () => une }) });
+    try {
+      assert.equal(await p.page.locator('.portrait .slider').count(), 1);
+      assert.equal(await p.page.getByText(D_AUTRES).count(), 1);
     } finally {
       await p.fermer();
     }
@@ -175,7 +205,7 @@ describe('Moi, réduit : la variante « touches » (la valeur du code)', () => {
     const p = await versMoi({ srv: serveur({ moi: () => tous }) });
     try {
       assert.equal(await p.page.locator('.portrait .slider').count(), 8);
-      assert.equal(await p.page.getByText("Les prochains textes en ajouteront d'autres.").count(), 0);
+      assert.equal(await p.page.getByText(D_AUTRES).count(), 0);
     } finally {
       await p.fermer();
     }
@@ -211,7 +241,7 @@ describe('Moi, réduit : la variante « tous » (la constante remplacée)', () =
         assert.equal(m((await p.page.locator('.portrait .slider').first().getAttribute('aria-label')) ?? ''),
           m('Sécurité ou Liberté : encore flou, plutôt vers Liberté'));
         contient(await texte(p.page), ['Ton portrait se dessine', 'Chaque réponse le précise. Il faut environ trois mois pour les premiers curseurs nets.']);
-        assert.equal(await p.page.getByText("Les prochains textes en ajouteront d'autres.").count(), 0);
+        assert.equal(await p.page.getByText(D_AUTRES).count(), 0);
         assert.deepEqual(p.erreurs, []);
       } finally {
         await p.fermer();

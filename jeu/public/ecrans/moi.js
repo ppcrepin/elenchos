@@ -13,8 +13,8 @@
 // - « Ton portrait se dessine », la barre (règle 18) : un double filet caramel pour ce qui est posé, un pointillé pour
 //   ce qui reste, une perle au bout ; aucun chiffre, ni à l'écran ni pour VoiceOver (D-026) ; puis la ligne de la règle
 //   18 que le serveur choisit (`Moi.ligne`) ;
-// - les curseurs, dessinés comme au bilan d'entrée (`curseur`, composants.js), dans l'ordre que le serveur donne
-//   (règle 19).
+// - les curseurs, dessinés comme au bilan d'entrée (`curseur`, composants.js : la bande de la vidéo, option A de la
+//   Direction artistique, 24 décembre 2026), dans l'ordre que le serveur donne (règle 19).
 // Ce que l'onglet ne montre pas encore : les tempéraments (aucun ne peut exister avant huit semaines de jeu, règle 13 :
 // le serveur rend une liste vide ; leur dessin vient avec l'écran complet du portrait), les titres et l'historique
 // (5.2, 5.3), le lien vers Aujourd'hui que propose UX (hors de cette maquette).
@@ -24,8 +24,9 @@
 //   environ trois mois pour les premiers curseurs nets. ») : l'état « portrait pas encore formé » de la maquette 5.11
 //   (D-014). C'était la valeur jusqu'au 24 décembre 2026 ;
 // - 'touches' : les seuls curseurs dont la tension a reçu au moins une réponse (`CurseurDeMoi.touche`) et, sous la
-//   liste, « Les prochains textes en ajouteront d'autres. » tant qu'il reste une tension sans réponse : la proposition
-//   d'UX. C'est la valeur depuis le 24 décembre 2026 : le choix de l'orchestrateur, par délégation du porteur (D-102),
+//   liste, « Les prochains textes en ajouteront d'autres. » tant que Moi ne montre que les curseurs de l'entrée (la
+//   règle de Game design, curseurs-dessin-game-design.md, partie 3, 24 décembre 2026 ; jusque-là : tant qu'il restait
+//   une tension sans réponse) : la proposition d'UX. C'est la valeur depuis le 24 décembre 2026 : le choix de l'orchestrateur, par délégation du porteur (D-102),
 //   encore relu par Cohérence ; il tient dans cette seule constante, et dans un commit à part, pour pouvoir être retiré
 //   seul. La phrase sous la barre est la même dans les deux variantes, la phrase validée de 5.11 (synthèse du premier
 //   jour, docs/etape-6/premier-jour-propositions.md, désaccord 5 : on la garde, faute d'essai).
@@ -55,6 +56,17 @@ import { chargerMoi as chargerMoiEtape2, ongletMoiEtape2, oublierAussi, ouvrirRe
  *  être renversé, 'tous' reste dans le code ; une fois le choix tenu, elle partira avec ses mots.
  *  @type {'tous' | 'touches'} */
 const VARIANTE_DE_MOI = 'touches';
+
+/** Le nombre de tensions que l'entrée touche : trois, toujours, pour tout compte. Le lot a exactement trois textes
+ *  d'entrée (contrôle C4) et leurs trois tensions sont différentes (C19) : deux contrôles bloquants, qui font refuser le
+ *  lot à l'import (src/serveur/controles-textes.ts, textes.ts), y compris quand un erratum change une étiquette ; un
+ *  texte d'entrée, une fois en base, ne quitte ni son rôle ni son rang (C30) ; et un compte ne se crée qu'au bout des
+ *  trois réponses du défi (CONTRAT.md 2.5 ; le bilan d'entrée montre ces trois tensions, routes/entree.ts). Tant que Moi
+ *  montre au plus trois curseurs touchés, ce sont donc ceux de l'entrée. Deux limites, dites : le compte du porteur de
+ *  l'étape 1 (`COMPTE_PORTEUR`, D-068), ouvert sans défi, sorti du parcours de la version publique ; et les trios en
+ *  rotation que `FORMAT.md` (partie 3) prévoit de rétablir : C4 changera alors, et ce seuil ne suffira plus. Il faudra
+ *  une marque du serveur. */
+const TENSIONS_DE_L_ENTREE = 3;
 
 const { commun: C, moi: M, reglages: R } = TEXTES;
 
@@ -195,7 +207,11 @@ function dessinerMoi(vue, g, onglets, moi) {
   // Sans aucune tension touchée (un cas qui n'arrive pas : l'entrée en touche trois), la variante « touches » montre
   // tout, plutôt qu'un portrait vide.
   const montres = VARIANTE_DE_MOI === 'touches' && touches.length > 0 ? touches : moi.curseurs;
-  const reste = montres.length < moi.curseurs.length;
+  // « Les prochains textes en ajouteront d'autres. » : seulement tant que Moi ne montre que les curseurs de l'entrée
+  // (Game design, curseurs-dessin-game-design.md, partie 3). Elle part pour de bon le jour où un texte du jour ouvre un
+  // nouveau curseur : `touche` ne revient jamais à faux. Jamais avec la variante « tous », ni dans le repli qui montre
+  // les huit curseurs faute d'aucun touché.
+  const dAutres = VARIANTE_DE_MOI === 'touches' && touches.length > 0 && touches.length <= TENSIONS_DE_L_ENTREE;
   const ligne = motsDeLaLigne(moi.ligne);
   noterLaBarrePleine(g, moi);
   return ecran({
@@ -211,7 +227,7 @@ function dessinerMoi(vue, g, onglets, moi) {
         moi.barre !== null ? barre(moi.barre) : null,
         ligne !== null ? small(t(ligne)) : null,
         h('div', { classe: 'curseurs' }, montres.map((c) => curseur(c))),
-        reste ? small(t(M.dAutres)) : null),
+        dAutres ? small(t(M.dAutres)) : null),
       memoire.avis === null ? avis(null) : null,
     ],
   });
