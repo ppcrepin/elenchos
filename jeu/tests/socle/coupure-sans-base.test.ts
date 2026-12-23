@@ -662,7 +662,7 @@ function ralentie(base: ReturnType<typeof fausseBase>, ms: number) {
   };
 }
 
-test('un geste a une échéance d’ensemble, prise à son arrivée : passée avant la validation, il est annulé et lève ; l’attente dans la file et celle d’une connexion comptent (troisième revue, constat 1)', { timeout: 20_000 }, async () => {
+test('un geste a une échéance d’ensemble, prise à son arrivée : passée avant la validation, il est annulé et lève ; l’attente dans la file et celle d’une connexion comptent ; hors délai à son tour, il ne lit rien, et seul un échec après `BEGIN` demande une relecture (troisième revue, constat 1 ; quatrième, constat 2)', { timeout: 20_000 }, async () => {
   assert.equal(DELAI_GESTE_COUPURE_MS, 8_000);
   assert.ok(DELAI_GESTE_COUPURE_MS + DELAI_REQUETE_COUPURE_MS < 15_000, 'validé avant l’échéance, le geste répond avant que la page abandonne');
   // Une base lente sans être muette : 100 ms par aller-retour, cinq allers-retours pour un geste.
@@ -692,10 +692,14 @@ test('un geste a une échéance d’ensemble, prise à son arrivée : passée av
   base.retenue = null;
   const geste = c.traiter({ jeton, action: 'couper' });
   await new Promise((r) => setTimeout(r, 400));
+  const lecturesAvant = base.lectures;
   retenue.lacher();
   await lecture;
   await assert.rejects(geste, /hors délai/);
   assert.equal(base.ligne.coupe_depuis, null);
+  // Hors délai à son tour : il ne lit même pas la ligne, et rien ne demande de relecture (quatrième revue, constat 2).
+  await c.relire();
+  assert.equal(base.lectures - lecturesAvant, 1, 'seule la relecture de l’essai lit la ligne');
 
   // L'attente d'une connexion compte : le pool ne rend la sienne qu'après l'échéance, et elle lui revient aussitôt.
   let donner: (client: unknown) => void = () => {};
@@ -707,9 +711,13 @@ test('un geste a une échéance d’ensemble, prise à son arrivée : passée av
   const sansConnexion = creerCoupure({ pool, journal: creerJournal(() => {}), horloge: horlogeReglable(MIDI), delaiGesteMs: 200 });
   await sansConnexion.lire();
   const t1 = performance.now();
+  const lecturesSansConnexion = base.lectures;
   await assert.rejects(sansConnexion.traiter({ jeton, action: 'couper' }), /hors délai/);
   const duree = performance.now() - t1;
   assert.ok(duree >= 150 && duree < 1_000, `${duree} ms`);
+  // `BEGIN` n'est jamais parti : rien n'a pu être validé, aucune relecture n'est demandée (quatrième revue, constat 2).
+  await sansConnexion.relire();
+  assert.equal(base.lectures - lecturesSansConnexion, 1 + 1, 'la lecture du geste, puis la relecture de l’essai');
   donner({ query: async () => { throw new Error('jamais'); }, release: (e?: unknown) => { rendues.push(e ?? 'rendue'); } });
   await new Promise((r) => setImmediate(r));
   assert.deepEqual(rendues, ['rendue'], 'la connexion venue trop tard est rendue au pool, intacte');

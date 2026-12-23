@@ -267,7 +267,10 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
   }
 
   /** Une écriture, dans sa transaction, sous le délai de la base et avant l'échéance du geste. Après une erreur, la
-   *  connexion est fermée et non rendue au pool : la base annule tout ce qui n'est pas validé. */
+   *  connexion est fermée et non rendue au pool : la base annule tout ce qui n'est pas validé. Une fois `BEGIN` parti,
+   *  un échec demande une relecture : la base a pu valider. La connexion est prise hors du `try` : une échéance passée
+   *  avant, ou une connexion qui ne vient pas, n'en demande pas, puisque rien n'a pu être validé (quatrième revue,
+   *  constat 2). */
   async function ecrire(text: string, values: unknown[], echeance: number): Promise<Ligne[]> {
     const client = await connexionAvant(echeance);
     let casse: Error | undefined;
@@ -281,6 +284,9 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
       return r.rows;
     } catch (e) {
       casse = e instanceof Error ? e : new Error('coupure: écriture interrompue');
+      // Si la base a validé et que sa réponse s'est perdue, ce serveur le voit tout de suite, sans attendre la relecture
+      // des 10 secondes (troisième revue, constat 2 : une seule attend à la fois).
+      relireApresEchec();
       throw e;
     } finally {
       client.release(casse);
@@ -373,24 +379,19 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
       // L'échéance est prise à l'arrivée : l'attente dans la file compte.
       const echeance = performance.now() + delaiGeste;
       return enFile(async () => {
+        // Un geste déjà hors délai à son tour ne lit même pas la ligne (quatrième revue, constat 2).
+        if (demande.action !== 'lire' && performance.now() > echeance) throw new Error('coupure: geste hors délai');
         const l = await lireLaLigne();
         appliquer(l.coupe_depuis, l.empreinte_lien);
         if (!lienDeCoupureValable(demande.jeton, l.empreinte_lien)) return refus;
         if (demande.action === 'lire') return reponse(l.coupe_depuis);
         // L'empreinte est redite dans le changement : un lien retiré entre-temps ne change rien.
         const empreinte = l.empreinte_lien as string;
-        let lignes: Ligne[];
-        try {
-          lignes = demande.action === 'couper'
-            ? await ecrire(COUPER, [d.horloge.maintenant(), empreinte], echeance)
-            : await ecrire(ROUVRIR, [empreinte], echeance);
-        } catch (e) {
-          // Une écriture qui échoue : une relecture part aussitôt, en file. Si la base a validé et que sa réponse s'est
-          // perdue, ce serveur le voit tout de suite, sans attendre la relecture des 10 secondes. Un échec avant
-          // l'écriture (la lecture, un lien faux) n'en demande pas (troisième revue, constat 2).
-          relireApresEchec();
-          throw e;
-        }
+        // Un échec avant l'écriture (la lecture, un lien faux, la connexion) ne demande pas de relecture (troisième revue,
+        // constat 2) ; après `BEGIN`, `ecrire` la demande.
+        const lignes = demande.action === 'couper'
+          ? await ecrire(COUPER, [d.horloge.maintenant(), empreinte], echeance)
+          : await ecrire(ROUVRIR, [empreinte], echeance);
         const ecrite = lignes[0];
         if (lignes.length !== 1 || ecrite === undefined) return refus;
         appliquer(ecrite.coupe_depuis);
