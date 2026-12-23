@@ -136,17 +136,25 @@ export function titresFigeables(dimanche: string, maintenant: Date): boolean {
 }
 
 /**
- * L'ORDRE DES VERROUS. Toute transaction qui écrit ce qui se fige ici prend, dans cet ordre, et chaque sorte en ordre
- * croissant : les verrous des joueurs dont les tempéraments peuvent s'écrire (`verrouillerLesTemperaments`), puis ceux
- * des cercles où elle écrit (`verrouillerLeCercle`, la clé du lot 1 et des départs), puis les lignes : de
- * `journee_cercle` (le jour, puis le cercle, comme eveil.ts, revue du lot 2), des titres, des tempéraments, de
- * `portrait_dimanche`. Aucun verrou ne se prend après une ligne, sauf à se reprendre (sans attendre). Ainsi deux
- * lectures, le planificateur et un départ ne peuvent s'attendre en cycle. D'où les deux temps de `GET /api/revelation` :
- * un calcul sans rien écrire qui relève ce qu'il y aurait à écrire, puis, s'il y en a, les verrous dans l'ordre et le
- * même calcul, qui écrit. Les autres demandes ne prennent ces verrous qu'une à la fois : le planificateur, un cercle par
- * transaction (les joueurs, puis le cercle) ; un départ, le verrou de ses cercles (en ordre croissant, s'il en quitte
- * plusieurs), avant toute écriture, `avantDepart` compris.
- * Les cercles s'ordonnent par identifiant, en texte : c'est l'ordre de la base (uuid) et celui d'eveil.ts.
+ * L'ORDRE DES VERROUS, l'ordre complet du serveur (précisé par le lot 7 serveur, accepté par délégation) :
+ *   1. joueurs, classe 1811 ;
+ *   2. cercles, en ordre croissant, sur la clé canonique `hashtextextended('cercle:' || $1::uuid::text, 0)` ;
+ *   3. la clé `'joueur:'` du déclencheur d'entrée ;
+ *   4. les lignes.
+ * Ce qui se fige ici les prend ainsi. 1 : les joueurs dont les tempéraments peuvent s'écrire
+ * (`verrouillerLesTemperaments`, en ordre croissant). 2 : les cercles où la transaction écrit (`verrouillerLeCercle`,
+ * la clé du déclencheur d'entrée, de « Quitter » et de « Tout effacer »). 3 : jamais, car rien ici n'écrit un membre ;
+ * c'est la seconde clé du déclencheur `membre_avant_entree` (migration 0002), que « Quitter » et « Tout effacer »
+ * prennent aussi, après le cercle ; la prendre avant créerait un cycle. 4 : les lignes de `journee_cercle` (le jour,
+ * puis le cercle, comme eveil.ts, revue du lot 2), des titres, des tempéraments, de `portrait_dimanche`.
+ * Aucun verrou ne se prend après une ligne, sauf à se reprendre (sans attendre). Ainsi deux lectures, le planificateur
+ * et un départ ne peuvent s'attendre en cycle. D'où les deux temps de `GET /api/revelation` : un calcul sans rien
+ * écrire qui relève ce qu'il y aurait à écrire, puis, s'il y en a, les verrous dans l'ordre et le même calcul, qui
+ * écrit. Les autres demandes ne prennent ces verrous qu'une à la fois : le planificateur, un cercle par transaction
+ * (les joueurs, puis le cercle) ; un départ, ses cercles (en ordre croissant, s'il en quitte plusieurs), puis sa clé
+ * `'joueur:'`, avant toute écriture, `avantDepart` compris.
+ * Les cercles s'ordonnent par identifiant, en texte (la forme canonique, en minuscules) : c'est l'ordre de la base
+ * (uuid), celui d'eveil.ts et celui des départs.
  */
 const parCercle = <T extends { readonly id: string }>(l: readonly T[]): T[] => [...l].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
@@ -169,8 +177,8 @@ const presentsAuDimanche = (membres: readonly MembreLu[], dimanche: string): str
   membres.filter((m) => m.arrive.getTime() < fermetureDuJour(dimanche).getTime()).map((m) => m.joueur);
 
 /**
- * Verrouille chacun des joueurs dont les tempéraments peuvent s'écrire, avant le verrou du cercle et toute ligne
- * (« L'ORDRE DES VERROUS »). Le Mesuré et Le Tranché sont des lignes par personne, que la prise de chacun de ses
+ * Verrouille chacun des joueurs dont les tempéraments peuvent s'écrire (classe 1811, le premier de « L'ORDRE DES
+ * VERROUS ») : avant les cercles, la clé `'joueur:'` du déclencheur d'entrée et toute ligne. Le Mesuré et Le Tranché sont des lignes par personne, que la prise de chacun de ses
  * cercles écrit (temperaments.ts) : sans ce verrou, une lecture qui fige deux cercles tiendrait les lignes de Marie
  * après le premier et attendrait le second, qu'une autre lecture tiendrait en attendant les lignes de Marie. Les clés
  * se prennent en ordre croissant. Deux joueurs qui partagent une clé (32 bits de leur identifiant) partagent un verrou :

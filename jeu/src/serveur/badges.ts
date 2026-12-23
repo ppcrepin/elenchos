@@ -113,7 +113,9 @@ const nettesDe = (p: Portrait): CodeTension[] => ORDRE_TENSIONS.filter((t) => p[
 /** Le verrou du cercle (`pg_advisory_xact_lock`, sa clé exacte : celle du déclencheur d'entrée, de « Quitter » et du
  *  figeage des tempéraments, temperaments.ts, garantie 5). Pris avant toute ligne qui désigne un membre du cercle : un
  *  départ qui le tient attend la fin de l'écriture, ou l'écriture attend le départ, puis relit. Il se reprend sans
- *  attendre dans la même transaction. */
+ *  attendre dans la même transaction. Sa place dans l'ordre complet (routes/revelation.ts, « L'ORDRE DES VERROUS ») :
+ *  1. joueurs, classe 1811 ; 2. cercles, en ordre croissant, sur la clé canonique
+ *  `hashtextextended('cercle:' || $1::uuid::text, 0)` ; 3. la clé `'joueur:'` du déclencheur d'entrée ; 4. les lignes. */
 export async function verrouillerLeCercle(c: pg.ClientBase, cercle: string): Promise<void> {
   await c.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [cercle]);
 }
