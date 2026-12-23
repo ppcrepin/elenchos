@@ -637,3 +637,68 @@ Seules les clés nouvelles sont listées ; « déjà là » n'a rien à écrire.
   - « Plus anciennes › » et « ← Retour », sans numéro de page.
 - **La maquette T8** dit encore « Souveraineté » et « Marché ». D-053 les a remplacés ; aucun de mes mots ne les reprend.
 - **Ce que je n'ai pas fait** : je n'ai touché ni `jeu/public/textes/`, ni les manifestes, ni les documents de `sortie/`. Les mesures ont été faites avec des fichiers de travail hors du dépôt, qui chargent les vrais modules et la vraie feuille de style sans les modifier. Je n'ai ouvert ni `jeu/textes/a-ne-pas-ouvrir/` ni `docs/essai/a-ne-pas-ouvrir*/`. Je n'ai rien poussé.
+
+## 15. Les mots qui manquaient au lot 5
+
+*Ajouté le 23 décembre 2026, après la relecture de Cohérence. Le lot 5 (le cercle vu, commit `3e8ff9a`) a posé sept `A_ECRIRE` dans `jeu/public/textes/cercles.js` ; ils bloquent la fabrication pour TestFlight. Voici les sept mots, lus contre le code du lot (`ecrans/cercles.js` au même commit). Cette partie ne touche à aucune autre : là où elle s'écarte d'une partie déjà relue, elle le dit, et l'alignement se fait après la relecture du Vérificateur.*
+
+### 15.1 Les sept mots
+
+| Clé du lot 5 | Mot | Statut | Décisions touchées |
+|---|---|---|---|
+| `cercle.netsLus` | `De {pole0} à {pole1} : {groupes}.` ; chaque groupe : `{noms}, vers {pole}` ou `{noms}, entre les deux` | nouveau, à relire | règle 19 et maquette 4.2 (D-014) : VoiceOver lit ce que l'œil voit, sans nombre (R7) |
+| `proche.paireLue` | `{nom} : toi, {toi} ; {pseudo}, {lui}.` | nouveau, à relire ; c'est le mot de la partie 2, inchangé | D-106 et D-104 (point 4) : la légende n'est pas lue, chaque paire l'est ; mots d'état de `COMMUN.curseurEtats` |
+| `proche.tuPensaisAncien` | `Tu pensais à un ancien membre` | nouveau, à relire ; fait de deux mots déjà là, `proche.tuPensais` (validé, maquette 4.3) et `COMMUN.ancienMembre` (D-045) | D-045 (point 2) ; `jeu/CONTRAT.md`, 2.10 |
+| `titresPasses.courts.sans_faute` | `Sans-Faute` | nouveau, à relire ; c'est le mot de la partie 5 | maquette 5.5 (D-014) et l'annexe de `produit.md` (« une ligne pour Le Sans-Faute ») ; règle 14 |
+| `titresPasses.courts.pas_de_cote` | `Pas de Côté` | nouveau, à relire ; c'est le mot de la partie 5 | idem ; D-066 (point 1) : jamais sous « un ancien membre » |
+| `titresPasses.anciens` | `plusieurs anciens membres` | nouveau, à relire ; **remplace** « {n} anciens membres » de la partie 5 | D-045 (point 2), règle 4 (« deux anciens membres ne se distinguent pas »), R7 |
+| `pages.precedente` | `← Retour` | validé : « Retour » des maquettes 1.14 et 5.4, dessiné avec « ← » comme tous les retours du jeu. Son emploi pour la page d'avant est la correction 12 (partie 9.1), décidée par délégation et en cours de relecture | D-112 (point 2) ; D-014 |
+
+### 15.2 Ce que chaque mot demande
+
+**1. `cercle.netsLus`, la lecture d'une barre « Où chacun se place ».**
+- VoiceOver lit déjà les deux pôles, juste avant la barre, puis « Encore flou : … » juste après. La lecture de la barre ne les répète donc pas : elle dit qui est où, dans l'ordre de la barre.
+- Exemple, pour Sécurité ou Liberté : « De Sécurité à Liberté : Inès, vers Sécurité ; Marie, entre les deux ; Paul et Hugo, vers Liberté. »
+- **La règle** :
+  - les curseurs nets, dans l'ordre de leur centre, du premier pôle au second ;
+  - un groupe par côté, trois au plus : vers le premier pôle, entre les deux, vers le second ; un côté sans personne n'est pas lu ;
+  - dans un groupe, les noms dans l'ordre de la barre, joints comme le fait déjà `enUneListe` (`ecrans/revelation.js`) : « , » puis « et » avant le dernier (`REVELATION.avis.lu.et`) ;
+  - les groupes séparés par « ; » ;
+  - « entre les deux » quand le centre est au milieu exact, comme `etatLu` le fait déjà pour une paire.
+- **Pourquoi pas « net, vers … »**, le mot de `COMMUN.curseurEtats` : sur une barre, seuls les nets ont une place ; le « net » se répéterait à chaque nom sans rien dire.
+- **Les clés** : `cercle.netsLus` (`De {pole0} à {pole1} : {groupes}.`), `cercle.netsVers` (`{noms}, vers {pole}`) et `cercle.netsEntre` (`{noms}, entre les deux`). Deux clés de plus que le lot n'en avait prévu.
+- **Le code change** : aujourd'hui, `barre()` lit `t(M.cercle.netsLus)` sans rien remplir. Le constructeur remplit le gabarit avec les pseudos des membres (`c.membres`) et les pôles de `COMMUN.tensions`. Sans curseur net, rien n'est lu, comme aujourd'hui.
+
+**2. `proche.paireLue`, la lecture d'une paire de curseurs.**
+- Exemple : « Sécurité ou Liberté : toi, net, vers Liberté ; Hugo, encore flou, entre les deux. »
+- Le code du lot remplit déjà `{nom}` avec `COMMUN.curseurLu` et `{toi}`, `{lui}` avec `COMMUN.curseurEtats`, par `etatLu`. Rien à changer.
+- « pas encore de réponse » reste réservé à Moi : `etatLu` ne s'en sert pas, et c'est juste.
+
+**3. `proche.tuPensaisAncien`.** Les mots tiennent. Le lot mesure chaque page de surprises à l'écran (`tenirDansLEcran`) : si la ligne passe sur deux lignes, la page montre une surprise de moins, jamais une page qui défile. Pas de point final, comme « Tu pensais à {pseudo} ». Il ne dit pas qui : « un ancien membre », le mot de D-045.
+
+**4 et 5. `Sans-Faute` et `Pas de Côté`.** Les noms courts de 5.5 perdent l'article, comme « Devin », « Mystère » et « Fidèle » de la maquette. Exemple : « Devin : Hugo · Sans-Faute : Inès ». Le Pas de Côté ne s'écrit jamais « Pas de Côté : un ancien membre » : il est effacé au départ de son titulaire (règle 4 ; D-066, point 1).
+
+**6. `titresPasses.anciens` : « plusieurs anciens membres », sans nombre.**
+- Exemple : « Fidèle : Marie, plusieurs anciens membres ».
+- **Pourquoi pas « 2 anciens membres »**, ma proposition de la partie 5 : le nombre aide à deviner qui. Dans un cercle où trois personnes sont parties, « 2 anciens membres » dit que deux des trois l'avaient ; « plusieurs » le dit moins. Et un nombre sur l'écran des titres ressemble au total que la maquette 5.5 interdit (R7).
+- **Ce qui reste deviné, franchement** : « un ancien membre » et « plusieurs » distinguent encore un départ de plusieurs. Et si une seule personne est partie, ses proches savent qui est « un ancien membre ». C'est la limite acceptée par D-045 (point 2) : on protège l'écran, pas la mémoire.
+- **Le code** passe `{n}` ; le mot n'en a pas, et `remplir` laisse alors la valeur de côté. Si un test exige `{n}` dans ce mot, il change avec lui.
+- Le serveur pourrait n'envoyer que « un » ou « plusieurs » au lieu du nombre (`anciensMembres`). Non bloquant, à voir par Back-end.
+- **À reporter dans la partie 5** après la relecture : la ligne `{n} anciens membres` et l'exemple « 2 anciens membres ».
+
+**7. `pages.precedente` : « ← Retour ».** C'est la correction 12 (partie 9.1) : un seul mot et un seul signe pour la page d'avant, dans tout le jeu. La valeur porte la flèche, car le lot dessine ce bouton avec `btn2`, qui n'en ajoute pas. Mieux : que le lot prenne `COMMUN.boutons.retour` et y ajoute « ← » au dessin, pour ne pas écrire le mot deux fois.
+
+### 15.3 Où le lot 5 emploie d'autres mots que ce fichier
+
+**Les pages (partie 9.1).**
+- **La page suivante.** Le lot met « Suivant » (`COMMUN.boutons.suivant`) sous les trois listes. La partie 9.1 met « Plus anciennes › » pour les listes datées, de la plus récente à la plus ancienne : ici, les surprises et les titres passés. « Suivant » se lirait « plus récent » dans une liste datée. Pour les barres, qui suivent l'ordre des tensions et non le temps, « Suivant › » convient, comme dans « Qui, durée, droits ».
+- **Montrer ou griser.** Le lot montre toujours les deux boutons, grisés quand ils ne servent pas. La partie 9.1 n'en montre aucun sur une seule page, seulement la page suivante sur la première, seulement « ← Retour » sur la dernière. Sur la première page, un « ← Retour » grisé ferait deux flèches de retour sur l'écran, sous « ← Le Cercle », dont une morte. Je recommande la partie 9.1.
+- **La forme.** Le lot dessine deux boutons secondaires côte à côte. La partie 9.1 prévoit deux liens sur une rangée, « ← Retour » à gauche et la page suivante à droite. C'est à accorder avec le bloc commun que prévoit l'audit du défilement (son rapport le dit aussi).
+
+**Les signes.** Le lot écrit « → » dans `cercle.versOuChacun` (« Où chacun se place → »), `proche.versSurprises` (« Ses surprises → ») et `cercle.titresPasses` (« Titres des semaines passées → »). La partie 9.1 fait de « › » le seul signe du jeu pour une ligne qui mène plus loin : « Où chacun se place › », « Ses surprises › », « Titres des semaines passées › ».
+
+**Les autres écarts, pour mémoire.** Ce ne sont pas des `A_ECRIRE` et ils ne bloquent rien. Ils sont à trancher avec la relecture des parties 2 et 5.
+- **La surprise** : le lot garde la virgule de la maquette, « {titre} : {position}, {raison} ». La partie 2 met « · » (`COMMUN.ligneReponse`), pour qu'une réponse se lise partout de la même façon.
+- **« cette semaine »** : le lot ne l'écrit qu'après un titre et laisse les badges seuls. La partie 2 propose « Le Sans-Faute cette semaine » et « Le Pas de Côté cette semaine » (nouveau, à relire).
+- **« Voir tout »** : le lot l'a retiré, et les surprises ont toujours leur page. La partie 2 ne fait ce choix que si l'écran ne tient pas. Le lot mesure que les huit paires tiennent seules en 375 × 667, et j'estimais 820 points avec deux surprises (partie 0) : le résultat est le même. La proposition du lot pour `jeu/CONTRAT.md` 2.10 va dans ce sens.
+- **Les noms de clés** diffèrent (`courts` pour `noms`, `toi` pour `legendeToi`, `versSurprises` pour `voirSurprises`, `surprise` pour `ligne`, `titreDeLaSemaine` pour `cetteSemaine`). « Comment lire » le permet : le constructeur range les clés comme il veut, sans changer les mots.
