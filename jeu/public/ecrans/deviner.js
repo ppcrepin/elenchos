@@ -219,11 +219,13 @@ function ligneDeLaCarte(k) {
  * Une carte (2.1), seule sur son écran (D-114, point 2 ; aujourdhui-revu-ux-da-2.md, partie 1.5) : la position en
  * tête, « Passer » à droite sur la même rangée ; la raison dessous ; sur la carte « qui et pourquoi », « Devine aussi
  * pourquoi », puis la devinette sur une ligne et « Changer » ; les visages, plus petits au-delà de cinq. VoiceOver lit
- * toujours la ligne entière (« Défavorable · « … » ») sur la rangée des visages.
+ * toujours la ligne entière (« Défavorable · « … » ») sur la rangée des visages. Quand la rangée existe, la carte pointe
+ * vers son rond : une languette caramel sur son double filet (`pointe`, sa place dans `data-i` et `data-n`, lues par
+ * style.css : la politique de sécurité refuse les styles écrits dans la page).
  * @param {Gestes} g @param {MancheOuverte} m @param {CarteADeviner} k @param {boolean} inactif
- * @param {() => void} apresPasser
+ * @param {() => void} apresPasser @param {number} n la place de la réponse dans la manche, à partir de 0
  */
-function carte(g, m, k, inactif, apresPasser) {
+function carte(g, m, k, inactif, apresPasser, n) {
   const ailleurs = new Set(m.cartes.filter((x) => x.id !== k.id && x.pose !== null).map((x) => x.pose));
   const ligne = ligneDeLaCarte(k);
   const choisie = k.raison === 'cachee' && k.pourquoi !== null ? (m.raisonsHier ?? []).find((r) => r.rang === k.pourquoi) ?? null : null;
@@ -235,7 +237,11 @@ function carte(g, m, k, inactif, apresPasser) {
   }));
   const ouvrirPourquoi = () => { memoire.feuille = { sorte: 'pourquoi', carte: k.id, choisie: k.pourquoi }; g.rendre(); };
   const raisonSeule = k.raison === 'cachee' ? t(C.raisonCachee) : k.raison === 'aucune' ? t(C.aucuneDansUneLigne) : raisonCitee(k.raison.texte);
-  return h('div', { classe: `guess${k.passee ? ' passee' : ''}`, 'data-carte': k.id },
+  const pointe = m.cartes.length > 1;
+  return h('div', {
+    classe: `guess${k.passee ? ' passee' : ''}${pointe ? ' pointe' : ''}`, 'data-carte': k.id,
+    'data-i': pointe ? String(n) : null, 'data-n': pointe ? String(m.cartes.length) : null,
+  },
     h('div', { classe: 'tete-reponse' },
       h('span', { classe: 'pos' }, t(nomPosition(k.position))),
       k.passee ? small(t(D.passee)) : lien(D.passer, () => { if (!inactif) { apresPasser(); void envoyer(g, 'POST /api/deviner/passer', { carte: k.id }); } })),
@@ -249,8 +255,10 @@ function carte(g, m, k, inactif, apresPasser) {
 
 /**
  * La rangée des réponses de la manche (D-114, point 2), sous la question, sur chaque écran : pour chaque réponse, sa
- * position, puis l'initiale du proche posé dans le rond de serviette, « – » si la réponse est passée, son numéro tant
- * que rien n'est posé. La réponse montrée est allumée ; un toucher mène à une autre. Une colonne par réponse, égales :
+ * position, puis l'initiale du proche posé dans le rond de serviette, « – » si la réponse est passée, un rond vide tant
+ * que rien n'est posé : une place encore libre à table. Ni chiffre ni halo, pour ne pas imiter la frise du jour
+ * (docs/etape-6/rapports/repondre-deviner-construits-ux-da.md, point 1) : la réponse montrée a son nom en gras, son rond
+ * à l'encre, et la carte pointe vers elle (`carte`, la languette). Un toucher mène à une autre réponse. Une colonne par réponse, égales :
  * la position n'est jamais coupée, au besoin elle passe sur deux lignes, et l'initiale reste dans son rond (si les deux
  * ne tenaient pas, la position des réponses pas encore posées passerait avant tout). VoiceOver lit « Réponse 1 sur 3 :
  * Favorable, Hugo ».
@@ -268,7 +276,7 @@ function rangee(m, courante, aller) {
       geste: () => aller(i),
     },
     h('span', { classe: 'pos-page', 'aria-hidden': 'true' }, position),
-    h('span', { classe: 'rond-page', 'aria-hidden': 'true' }, v !== null ? v.rond : k.passee ? '–' : String(i + 1)));
+    h('span', { classe: 'rond-page', 'aria-hidden': 'true' }, v !== null ? v.rond : k.passee ? '–' : ''));
   }));
 }
 
@@ -352,7 +360,7 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
         lien(D.relire, () => { memoire.feuille = { sorte: 'relire' }; g.rendre(); })),
       h('h2', { classe: 'q', tabindex: -1 }, t(D.questionUne)),
       total > 1 ? rangee(e, n, aller) : null,
-      k !== undefined ? carte(g, e, k, inactif, () => { if (!derniere) aller(n + 1); }) : null,
+      k !== undefined ? carte(g, e, k, inactif, () => { if (!derniere) aller(n + 1); }, n) : null,
       // La règle (D-024) sous la première réponse ; elle reste vraie pour les suivantes, qui ne la répètent pas.
       n === 0 ? h('div', { classe: 'small regle-deviner' }, t(D.regle)) : null,
     ],

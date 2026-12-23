@@ -146,7 +146,7 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
           // La rangée : la position de chaque réponse, dès la première (D-114, point 2), puis son numéro tant que rien
           // n'est posé ; la première est montrée.
           assert.deepEqual(await lireRangee(o.page), {
-            positions: ['Défavorable', 'Neutre', 'Très favorable'], ronds: ['1', '2', '3'],
+            positions: ['Défavorable', 'Neutre', 'Très favorable'], ronds: ['', '', ''],
             lu: ['Réponse 1 sur 3 : Défavorable, personne encore', 'Réponse 2 sur 3 : Neutre, personne encore', 'Réponse 3 sur 3 : Très favorable, personne encore'],
             courante: 0,
           });
@@ -196,7 +196,7 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       assert.deepEqual(srv.corpsDe('POST /api/deviner/poser'), [{ carte: 'k1', visage: HUGO.id }]);
       // La rangée : la position, puis l'initiale du proche posé ; VoiceOver lit « Réponse 1 sur 3 : Défavorable, Hugo ».
       const r1 = await lireRangee(o.page);
-      assert.deepEqual([r1.positions, r1.ronds, r1.lu[0]], [['Défavorable', 'Neutre', 'Très favorable'], ['H', '2', '3'], 'Réponse 1 sur 3 : Défavorable, Hugo']);
+      assert.deepEqual([r1.positions, r1.ronds, r1.lu[0]], [['Défavorable', 'Neutre', 'Très favorable'], ['H', '', ''], 'Réponse 1 sur 3 : Défavorable, Hugo']);
       // Poser ne change pas de réponse : « Réponse suivante » y mène.
       assert.equal(r1.courante, 0);
       await o.page.getByRole('button', { name: 'Réponse suivante' }).click();
@@ -207,7 +207,7 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       await carteNo(o.page, 'k1').getByRole('button', { name: 'Hugo' }).click();
       await attendre(async () => (await carteNo(o.page, 'k1').getByRole('button', { name: 'Hugo' }).getAttribute('aria-pressed')) === 'false');
       assert.deepEqual(srv.corpsDe('POST /api/deviner/poser').at(-1), { carte: 'k1', visage: null });
-      assert.deepEqual((await lireRangee(o.page)).ronds, ['1', '2', '3']);
+      assert.deepEqual((await lireRangee(o.page)).ronds, ['', '', '']);
       // La carte cachée : un visage, puis « Devine aussi pourquoi » et la feuille 2.2.
       await allerA(o.page, 3);
       await carteNo(o.page, 'k3').getByRole('button', { name: 'Paul' }).click();
@@ -362,6 +362,18 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     const cb = b.getBoundingClientRect(); const rr = r.getBoundingClientRect();
     return p.scrollWidth <= p.clientWidth + 0.5 && p.scrollHeight <= p.clientHeight + 0.5 && rr.left >= cb.left - 0.5 && rr.right <= cb.right + 0.5 && rr.width > 0;
   })`) as Promise<boolean[]>;
+  /** La languette de la carte (repondre-deviner-construits-ux-da.md, point 1) : son milieu sous le milieu du rond de la
+   *  réponse montrée, à 1,5 px près ; sa pointe sous le rond, sa base sur le filet de la carte ; aucun halo sur le rond. */
+  const languette = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const carte = document.querySelector('section.ecran .guess');
+    const s = getComputedStyle(carte, '::before');
+    const rond = document.querySelector('nav.rangee > .page.courante .rond-page');
+    if (s.content === 'none' || s.content === 'normal') return { languette: false, halo: rond ? getComputedStyle(rond).boxShadow : null };
+    const c = carte.getBoundingClientRect(); const r = rond.getBoundingClientRect();
+    const milieu = c.left + parseFloat(s.left) + 6; const pointe = c.top + 6 + parseFloat(s.top) + 6; const base = pointe + 6;
+    return { languette: true, ecart: Math.round(Math.abs(milieu - (r.left + r.width / 2)) * 10) / 10, sousLeRond: pointe >= r.bottom - 0.5,
+      surLeFilet: Math.abs(base - c.top) < 0.5, couleur: s.borderBottomColor, halo: getComputedStyle(rond).boxShadow };
+  })()`) as Promise<{ languette: boolean; ecart?: number; sousLeRond?: boolean; surLeFilet?: boolean; couleur?: string; halo: string | null }>;
 
   // Le pire cas de l'arbitrage : neuf visages, des raisons de 110 signes, deux cercles, un titre d'hier de 60 signes ;
   // et trois positions longues dans la rangée.
@@ -396,6 +408,8 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
             assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `réponse ${n}`);
             assert.deepEqual(await rangeeEntiere(o.page), [true, true, true], `réponse ${n}`);
             assert.deepEqual((await lireRangee(o.page)).positions, ['Très défavorable', 'Très favorable', 'Très défavorable']);
+            const l = await languette(o.page);
+            assert.ok(l.languette && (l.ecart ?? 9) <= 1.5 && l.sousLeRond && l.surLeFilet && l.halo === 'none', `réponse ${n} : ${JSON.stringify(l)}`);
             assert.deepEqual(await verifierEcran(o.page), [], `réponse ${n}`);
           }
           assert.deepEqual(o.erreurs, []);
@@ -433,6 +447,7 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
       assert.equal(await o.page.locator('nav.rangee').count(), 0);
       assert.equal(await o.page.getByRole('button', { name: 'Réponse suivante' }).count(), 0);
       assert.equal(await o.page.getByRole('button', { name: 'Valider' }).count(), 1);
+      assert.equal((await languette(o.page)).languette, false, 'sans rangée, pas de languette');
     } finally {
       await o.fermer();
     }

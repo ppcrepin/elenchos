@@ -435,8 +435,9 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .hier > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hier > .link { margin-block: -12px; flex: none; }
 /* la rangée des réponses : une colonne par réponse, égales ; la position, puis le rond de serviette (double filet) qui
-   porte l'initiale du proche posé, « – » si elle est passée, son numéro sinon ; la réponse montrée a le halo de miel,
-   comme le rond allumé de la frise. La position n'est jamais coupée : au besoin, sur deux lignes. */
+   porte l'initiale du proche posé, « – » si elle est passée, vide sinon. Ni chiffre ni halo : elle n'imite plus la
+   frise (D-114, point 2 ; repondre-deviner-construits-ux-da.md, point 1) ; la réponse montrée a son nom en gras et son
+   rond à l'encre. La position n'est jamais coupée : au besoin, sur deux lignes. */
 .rangee { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: -4px; }
 .rangee .page { min-height: 44px; padding: 1px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
   display: grid; justify-items: center; align-content: start; gap: 2px; }
@@ -445,7 +446,19 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .rond-page { box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
   border: 3px double var(--muted); background: var(--screen); color: var(--muted); font: italic 500 0.85rem/1 var(--ft); }
 .page.posee .rond-page { border-color: var(--ink); color: var(--ink); background: var(--fill); }
-.page.courante .rond-page { border-color: var(--ink); color: var(--ink); box-shadow: 0 0 0 3px var(--honey); }
+.page.courante .rond-page { border-color: var(--ink); color: var(--ink); }
+/* la carte pointe vers son rond : une languette caramel de 12 × 6 px posée sur son double filet, dans l'écart entre la
+   rangée et la carte. La même pour toutes les positions (D-012). Sa colonne vient de `data-i` et `data-n` (au plus
+   trois cartes, REGLES.cartesMax) ; l'écart des colonnes est celui de la rangée, 4 px. */
+[data-ecran="deviner"] .guess.pointe { position: relative; --i: 0; --n: 1; }
+[data-ecran="deviner"] .guess.pointe[data-n="2"] { --n: 2; }
+[data-ecran="deviner"] .guess.pointe[data-n="3"] { --n: 3; }
+[data-ecran="deviner"] .guess.pointe[data-i="1"] { --i: 1; }
+[data-ecran="deviner"] .guess.pointe[data-i="2"] { --i: 2; }
+[data-ecran="deviner"] .guess.pointe::before {
+  --col: calc((100% - (var(--n) - 1) * 4px) / var(--n));
+  content: ""; position: absolute; top: -18px; left: calc(var(--i) * (var(--col) + 4px) + var(--col) / 2 - 6px);
+  border: 6px solid transparent; border-bottom-color: var(--caramel); pointer-events: none; }
 /* la réponse : la position et « Passer » sur une rangée, la raison dessous, puis les visages */
 .guess { grid-template-columns: minmax(0, 1fr); padding: 8px 10px; gap: 6px; }
 .tete-reponse { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-block: -10px -6px; }
