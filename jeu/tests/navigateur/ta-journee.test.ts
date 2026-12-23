@@ -1,7 +1,7 @@
 // Ta journée, plus visuelle (Front-end, 23 décembre 2026 ; rapports docs/etape-6/rapports/premier-jour-ux.md, parties 2
 // et 4, et premier-jour-direction-artistique.md, partie 1), dans Chromium, avec un répondeur à la place du serveur :
 // - la frise du jour garde la même hauteur de Deviner à Répondre puis à En attendant, et ne se touche jamais ;
-// - « Voir mon portrait › », sous la phrase du jour, ouvre Moi ;
+// - « Voir mon portrait › », sous la phrase du jour, ouvre Moi, avec le portrait (« Moi, réduit ») ;
 // - le point de l'onglet Aujourd'hui : posé depuis Le Cercle et Moi tant que Répondre attend, lu « Aujourd'hui, à
 //   faire », absent sur Aujourd'hui même et une fois Répondre fait ; une demande d'Aujourd'hui par état relu, jamais à
 //   chaque dessin ; Le Cercle ne l'attend pas pour se dessiner ; un refus du serveur éteint le point sans relire
@@ -19,6 +19,7 @@ import type { Aujourdhui, Cercle, EcranInviter, Etat, EtapeRepondre, Reglages } 
 import {
   attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type Repondeur,
 } from './harnais.ts';
+import { MOI_DE_THOMAS } from './moi-donnees.ts';
 
 after(fermerLesNavigateurs);
 
@@ -75,6 +76,7 @@ function serveur(o: { etat?: Etat; apresCreation?: Etat; aujourdhui: () => Retur
       case 'GET /api/cercles': return enveloppe({ cercles: [MARTIN], peutCreer: true });
       case 'POST /api/cercle/voir': return enveloppe(o.cercle?.() ?? SEUL);
       case 'GET /api/reglages': return enveloppe(REGLAGES);
+      case 'GET /api/moi': return enveloppe(MOI_DE_THOMAS);
       case 'POST /api/inviter/voir': return enveloppe(INVITER);
       case 'POST /api/cercle': if (o.apresCreation) etat = o.apresCreation; return enveloppe({ cercle: { id: MARTIN.id, nom: 'Les Martin' } });
       case 'POST /api/repondre/ouvrir': case 'POST /api/vu': case 'POST /api/geste': case 'POST /api/deviner/ouvrir': return enveloppe({ note: true });
@@ -156,7 +158,7 @@ describe('la frise du jour', () => {
 });
 
 describe('En attendant 18h (2.5)', () => {
-  test('« Voir mon portrait › », sous la phrase du jour, ouvre Moi', async () => {
+  test('« Voir mon portrait › », sous la phrase du jour, ouvre Moi, avec le portrait', async () => {
     const srv = serveur({ aujourdhui: () => enveloppe(ATTENTE) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api: srv.repondre });
     try {
@@ -166,6 +168,12 @@ describe('En attendant 18h (2.5)', () => {
       await lien.click();
       await attendreEcran(o.page, 'moi');
       assert.equal(await o.page.locator('.tabbar [data-onglet="moi"]').getAttribute('aria-current'), 'page');
+      // Le portrait de Moi (« Moi, réduit », fusionné le 23 décembre 2026), pas le seul pseudo des Réglages.
+      await o.page.locator('section[data-ecran="moi"] .portrait').waitFor();
+      assert.ok((await texte(o.page)).includes('Ton portrait se dessine'));
+      assert.equal(await o.page.locator('.portrait .slider').count(), 8);
+      assert.equal(srv.compte('GET /api/moi'), 1);
+      assert.deepEqual(await verifierEcran(o.page), []);
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();

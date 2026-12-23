@@ -9,13 +9,16 @@
 //   variante qui ne montre que les curseurs touchés (premier-jour-ux.md, partie 3), proposés, pas encore validés ;
 // - le mot de l'en-tête qui mène aux Réglages est celui du titre des Réglages (`reglages.titre`), pour que le chemin
 //   écrit dans « Qui, durée, droits » (« Moi › Réglages › … ») se lise mot pour mot à l'écran.
-// Un mot manque (`A_ECRIRE`, CONTRAT.md 1.6) : ce que VoiceOver lit de la barre, sans chiffre (D-026 ; mots d'UX).
+// - ce que VoiceOver lit de la barre, sans chiffre (D-026), selon qu'elle est pleine ou non : les mots d'UX du
+//   23 décembre 2026 (docs/etape-6/rapports/premier-jour-ux-deux-mots.md, partie 1).
 
 export const MOI = Object.freeze({
   portrait: Object.freeze({
     titre: 'Ton portrait se dessine',
-    /** VoiceOver, sur la barre : elle ne porte aucun chiffre à l'écran, sa lecture non plus. */
-    barreLue: 'A_ECRIRE',
+    /** VoiceOver, sur la barre : elle ne porte aucun chiffre à l'écran, sa lecture non plus. Pas encore pleine : */
+    barreLue: 'Ta barre se remplit avec tes réponses.',
+    /** … et pleine (elle n'est montrée pleine qu'une fois). */
+    barreLuePleine: 'Ta barre, remplie d’un bout à l’autre.',
   }),
   /** La ligne sous la barre, ou au-dessus des curseurs quand la barre est partie (règle 18 ; `Moi.ligne`). */
   lignes: Object.freeze({

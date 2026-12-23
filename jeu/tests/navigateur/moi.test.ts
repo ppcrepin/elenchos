@@ -110,6 +110,8 @@ describe('Moi, réduit : la variante « tous » (la valeur du code)', () => {
           assert.equal(await p.page.locator('.portrait .slider').first().getAttribute('aria-label'), 'Sécurité ou Liberté');
           assert.ok(!/\d/.test(await texte(p.page, '.portrait')), 'aucun chiffre dans le portrait');
           assert.equal(await p.page.locator('.barre-portrait[role="img"]').count(), 1);
+          // Ce que VoiceOver lit de la barre, pas encore pleine (premier-jour-ux-deux-mots.md, partie 1).
+          assert.equal(await p.page.getByRole('img', { name: 'Ta barre se remplit avec tes réponses.' }).count(), 1);
           assert.equal(await p.page.getByText("Les prochains textes en ajouteront d'autres.").count(), 0);
           // La barre des onglets, sans bouton en bas.
           assert.equal(await p.page.locator('section[data-ecran="moi"] .tabbar').count(), 1);
@@ -246,6 +248,9 @@ describe('Moi, réduit : les gestes et les états', () => {
     const p = await versMoi({ srv });
     try {
       contient(await texte(p.page), ['Ta barre est pleine. Ton portrait, lui, continue.']);
+      // Pleine, VoiceOver lit l'autre phrase, sans chiffre (premier-jour-ux-deux-mots.md, partie 1).
+      assert.equal(await p.page.getByRole('img', { name: 'Ta barre, remplie d’un bout à l’autre.' }).count(), 1);
+      assert.equal(await p.page.getByRole('img', { name: 'Ta barre se remplit avec tes réponses.' }).count(), 0);
       await p.page.getByRole('button', { name: 'Le Cercle', exact: true }).click();
       await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
       await attendre(() => srv.combien('GET /api/moi') >= 2, 'une seconde lecture de Moi');

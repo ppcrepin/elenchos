@@ -138,9 +138,10 @@ export const REGLAGES = Object.freeze({
 
   /**
    * N6, « Qui, durée, droits », version publique (sortie/juridique.md, 2.1, corrigée après relecture) : {responsable},
-   * {prenom} et {contact} sont les blancs de `GET /api/droits`. Ce qui n'est pas encore dans la 1.0 (l'écran du
-   * portrait, les tempéraments, le Pas de Côté, Le Sans-Faute, les totaux tirés des réponses, le code par e-mail) est au
-   * futur, comme Juridique l'a écrit. L'esquisse d'entrée, dans la 1.0, est au présent (D-077, point 9).
+   * {prenom} et {contact} sont les blancs de `GET /api/droits`. Ce qui n'est pas encore dans la 1.0 (le portrait vu par
+   * le cercle, les tempéraments, le Pas de Côté, Le Sans-Faute, les totaux tirés des réponses, le code par e-mail) est au
+   * futur, comme Juridique l'a écrit. Le portrait du joueur, dans Moi depuis « Moi, réduit » (23 décembre 2026), est au
+   * présent (D-077, point 9 ; premier-jour-juridique.md).
    * Les deux phrases de la voie e-mail (Scaleway, la demande de code gardée 24 heures) ne sont pas ici : rien ne passe
    * par Scaleway tant que la voie est éteinte. Elles s'ajoutent quand elle s'allume.
    */
@@ -172,7 +173,9 @@ export const REGLAGES = Object.freeze({
           // compte de D-052, point 2, porte sur « au moins un curseur net », pas sur un portrait entier ; « au moins
           // une », pour qu'on ne lise pas « sur une seule »).
           'Plus tard, quand les joueurs seront assez nombreux, deux sortes de totaux sans nom seront tirées des réponses, couvertes par ton accord. D’abord la part de « aucune de ces raisons » sur chaque texte, pour repérer un texte mal écrit. Ensuite, sur tous les joueurs à la fois, combien ont une position nette sur au moins une des huit tensions du portrait, un tempérament ou un Pas de Côté, pour régler les seuils du jeu. Ces totaux ne sont pas encore calculés.',
-          'Dès ton entrée, le jeu esquisse trois curseurs de ton portrait ; le reste arrive à l’écran avec une mise à jour. Ton portrait est calculé par le jeu à partir de tes réponses. Il ne sert qu’au jeu : aucune décision n’est prise à ton sujet à partir de lui.',
+          // Depuis que Moi montre le portrait (« Moi, réduit », 23 décembre 2026) : la phrase de Juridique, mot pour mot
+          // (docs/etape-6/rapports/premier-jour-juridique.md) ; elle dit qui le voit, et qu'il est calculé.
+          'Ton portrait est calculé par le jeu à partir de tes réponses : dès ton entrée, puis à chaque nouvelle réponse. Pour l’instant, personne d’autre que toi ne le voit. Il ne sert qu’au jeu : aucune décision n’est prise à ton sujet à partir de lui.',
           'Rien d’autre : tes données ne sont ni vendues, ni louées, ni utilisées pour de la publicité ou pour une autre activité. Elenchos n’a pas de publicité.',
         ]),
       }),

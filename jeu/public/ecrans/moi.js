@@ -119,9 +119,11 @@ export async function chargerMoi(vue, g) {
 }
 
 /** La barre « Ton portrait se dessine » (règle 18 ; DA, premier-jour-direction-artistique.md, partie 2) : la part posée
- *  se calcule ici, à partir des crans (CONTRAT.md 1.1, « le cran de la barre »). @param {{ crans: number, total: number }} b */
+ *  se calcule ici, à partir des crans (CONTRAT.md 1.1, « le cran de la barre »). VoiceOver lit une phrase sans chiffre,
+ *  une pour la barre pleine, une sinon (premier-jour-ux-deux-mots.md, partie 1). @param {{ crans: number, total: number }} b */
 function barre(b) {
-  const e = h('div', { classe: 'barre-portrait', role: 'img', 'aria-label': t(M.portrait.barreLue) },
+  const lue = b.crans >= b.total ? M.portrait.barreLuePleine : M.portrait.barreLue;
+  const e = h('div', { classe: 'barre-portrait', role: 'img', 'aria-label': t(lue) },
     h('span', { classe: 'a-poser' }), h('span', { classe: 'pose' }), h('span', { classe: 'perle' }));
   e.style.setProperty('--part', String(b.total > 0 ? Math.min(1, Math.max(0, b.crans / b.total)) : 0));
   return e;
