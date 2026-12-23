@@ -105,8 +105,9 @@ describe('le serveur HTTP de l’étape 1', () => {
     // (`POST /api/vu` est montée depuis que 2-4 y note ses objets : remplacée ici par `POST /api/fiche`, à 2-7 ;
     // `POST /api/repondre`, montée par 2-6, par `POST /api/proche`, à l'étape 3 ; `GET /api/aujourdhui` et
     // `POST /api/fiche`, montées par 2-7, par `GET /api/moi` et `POST /api/cercle/titres`, à l'étape 3 ; `GET /api/moi`,
-    // montée par « Moi, réduit » le 23 décembre 2026, par `GET /api/moi/titres`.)
-    for (const [methode, chemin] of [['GET', '/api/moi/titres'], ['POST', '/api/proche'], ['POST', '/api/cercle/titres'],
+    // montée par « Moi, réduit » le 23 décembre 2026, par `GET /api/moi/titres` ; `POST /api/proche` et
+    // `POST /api/cercle/titres`, montées par le lot 4, par `POST /api/cercle/quitter`.)
+    for (const [methode, chemin] of [['GET', '/api/moi/titres'], ['POST', '/api/cercle/quitter'],
       ['GET', '/api/inconnue'], ['GET', '/'], ['GET', '/preparer'], ['GET', '/preparer.js']] as const) {
       const r = await s.demande(methode, chemin, methode === 'POST' ? { corps: {} } : {});
       assert.equal(r.statut, 404, `${methode} ${chemin}`);

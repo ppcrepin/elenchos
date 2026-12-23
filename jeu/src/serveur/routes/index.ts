@@ -29,14 +29,14 @@ import type { NomRoute, RouteServie } from '../routeur.ts';
 
 export const MODULES_DE_ROUTES = [
   'etat', 'entree', 'compte', 'cercles', 'aujourdhui', 'deviner', 'repondre', 'revelation', 'vu', 'reglages', 'message', 'web',
-  'moi', 'dev',
+  'moi', 'proche', 'dev',
 ] as const;
 export type NomModule = (typeof MODULES_DE_ROUTES)[number];
 
 /** Le travail de l'étape 2 (ou l'étape 3) qui écrit chaque module (plan-etape2.md, partie 4). */
 export const TRAVAIL_DU_MODULE: Readonly<Record<NomModule, string>> = {
   etat: '2-0', entree: '2-2', compte: '2-3', cercles: '2-4', aujourdhui: '2-0', deviner: '2-5', repondre: '2-6',
-  revelation: '2-7', vu: '2-0', reglages: '2-9', message: '2-8', web: '2-10', moi: 'étape 3', dev: '2-0',
+  revelation: '2-7', vu: '2-0', reglages: '2-9', message: '2-8', web: '2-10', moi: 'étape 3', proche: 'lot 4', dev: '2-0',
 };
 
 /** Le module de chaque route du contrat. Le type exige toutes les routes de `Routes`, et rien d'autre. */
@@ -49,8 +49,9 @@ export const ROUTES_PAR_MODULE = {
   'POST /api/compte/code': 'compte', 'GET /api/rejoindre': 'compte', 'POST /api/rejoindre': 'compte',
   'GET /api/cercles': 'cercles', 'POST /api/cercle': 'cercles', 'POST /api/cercle/voir': 'cercles',
   'POST /api/inviter/voir': 'cercles', 'POST /api/inviter': 'cercles', 'GET /api/miroir': 'cercles',
-  'POST /api/miroir/parier': 'cercles',
-  'POST /api/cercle/titres': 'moi', 'POST /api/cercle/quitter': 'moi', 'POST /api/proche': 'moi',
+  'POST /api/miroir/parier': 'cercles', 'POST /api/cercle/titres': 'cercles',
+  'POST /api/proche': 'proche',
+  'POST /api/cercle/quitter': 'moi',
   'GET /api/aujourdhui': 'aujourdhui',
   'POST /api/deviner/ouvrir': 'deviner', 'POST /api/deviner/poser': 'deviner', 'POST /api/deviner/pourquoi': 'deviner',
   'POST /api/deviner/passer': 'deviner', 'POST /api/deviner/valider': 'deviner', 'POST /api/geste': 'deviner',

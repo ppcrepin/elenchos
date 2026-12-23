@@ -18,6 +18,7 @@ import { creerEtat } from './routes/etat.ts';
 import { MODULES_DE_ROUTES, ROUTES_PAR_MODULE, type NomModule } from './routes/index.ts';
 import { creerMessage } from './routes/message.ts';
 import { creerMoi } from './routes/moi.ts';
+import { creerProche } from './routes/proche.ts';
 import { creerReglages } from './routes/reglages.ts';
 import { creerRepondre } from './routes/repondre.ts';
 import { creerRevelation } from './routes/revelation.ts';
@@ -63,6 +64,7 @@ export function creerRoutes(d: DependancesRoutes): {
   const repondre = creerRepondre(d, { aujourdhui: (c, ctx) => lireAujourdhui(c, ctx) });
   const revelation = creerRevelation(d);
   const moi = creerMoi(d);
+  const proche = creerProche(d);
   // « Tout effacer » appelle l'accroche des départs de Deviner avant d'effacer les places (2-9, avec 2-5).
   const reglages = creerReglages(d, { avantDepart: deviner.avantDepart });
   const message = creerMessage(d);
@@ -89,7 +91,7 @@ export function creerRoutes(d: DependancesRoutes): {
   const table = assembler({
     etat: etat.table, entree: entree.table, compte: compte.table, cercles: cercles.table, aujourdhui: aujourdhui.table,
     deviner: deviner.table, repondre: repondre.table, revelation: revelation.table, vu: vu.table, reglages: reglages.table,
-    message: message.table, web: web.table, moi: moi.table,
+    message: message.table, web: web.table, moi: moi.table, proche: proche.table,
     // Local seulement : dans un environnement protégé, dev.ts ne rend rien (CONTRAT.md, partie 5).
     dev: creerRoutesDev(d).table,
   });
