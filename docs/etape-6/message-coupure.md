@@ -20,35 +20,36 @@ Vous ne vouliez pas d'essai à la main, mais quelque chose d'automatique. C'est 
 **Ce qu'il faut savoir**
 - Quelqu'un qui trouverait ce lien pourrait couper et rouvrir le jeu. Il ne lirait aucune donnée.
 - Pour fabriquer le lien, vous tapez une ligne chez Scalingo, comme pour le lien de la personne d'Apple. Comptez 3 minutes.
-- Cette commande coûte 0 € pendant l'essai gratuit de Scalingo, et moins d'un centime ensuite.
+- Cette commande coûte 0 € pendant l'essai gratuit de Scalingo, et moins d'un centime ensuite. Même prix pour la refaire si le lien se perd, et pour le retirer.
 - Une limite, franchement : le vrai jeu n'aura jamais été coupé avant une vraie fuite. À chaque mise à jour, des tests coupent et rouvrent une copie du jeu, avec le même code.
+- Une autre : la page de coupure n'a pas encore été essayée dans le navigateur de l'iPhone.
 
 **Quand**
-- La coupure part avec la prochaine mise à jour, jeudi. Je vous envoie le guide ensuite.
+- La coupure part avec la prochaine mise à jour : jeudi, si ses dernières relectures sont finies. Le guide du lien vient ensuite, si vous le voulez.
 - Le lien est à faire avant l'envoi à Apple.
 - L'invitation de votre père ne l'attend pas.
-- Si vous ne voulez pas de lien, rien ne change. En cas de fuite, on met le jeu à l'arrêt chez Scalingo, ensemble, au téléphone.
+- Si vous ne voulez pas de lien, rien ne change. En cas de fuite, on met le jeu à l'arrêt chez Scalingo, ensemble, en direct.
 
-*Renvois : D-063, D-078, D-098, D-101, D-102, D-107 ; `docs/etape-6/sortie/si-les-donnees-fuient.md`, `docs/etape-6/sortie/lien-coupure.md`.*
+*Renvois : D-048, D-063, D-075, D-078, D-098, D-101, D-102, D-105, D-107 ; `docs/etape-6/sortie/si-les-donnees-fuient.md`, `docs/etape-6/sortie/lien-coupure.md`.*
 
 ## La question, quand le porteur a dit qu'il a lu
 
 - **En-tête** : `Coupure`
-- **Question** : « Je vous envoie le guide du lien de coupure ? Répondre oui vaut accord écrit pour sa commande (0 € pendant l'essai gratuit, moins d'un centime après), pour une reprise et pour le retrait du lien. »
+- **Question** : « Je vous envoie le guide du lien de coupure ? Répondre oui vaut accord écrit pour trois commandes chez Scalingo : celle du lien, une reprise si le lien se perd, et son retrait. Chacune : 0 € pendant l'essai gratuit, moins d'un centime après. »
 - **Options** :
-  1. **Oui, allez-y (Recommandé)** : « Trois minutes chez Scalingo, avant l'envoi à Apple ; en cas de fuite, deux touches coupent le jeu pour tous. »
-  2. **Non, pas de lien** : « En cas de fuite, le seul geste reste l'arrêt chez Scalingo, avec moi au téléphone. »
+  1. **Oui, envoyez le guide (Recommandé)** : « Trois minutes chez Scalingo, avant l'envoi à Apple ; en cas de fuite, deux touches coupent le jeu pour tous. »
+  2. **Non, pas de lien** : « En cas de fuite, le seul geste reste l'arrêt chez Scalingo, avec moi, en direct. »
 
 ## L'entrée proposée au journal
 
-### D-107 — La coupure en deux touches : construite, premier geste en cas de fuite ; son coût reste posé au porteur · Décidé par délégation (D-102), 23 décembre 2026, renversable
+### D-107 — La coupure en deux touches : construite, premier geste en cas de fuite ; son lien et son coût restent posés au porteur · Décidé par délégation (D-102), 23 décembre 2026, renversable
 
-Sources : conception (`docs/etape-6/rapports/coupure-en-un-geste.md`, piste (a)), construction (`rapports/coupure-construite.md`), revue de code (`rapports/coupure-revue-code.md`, OK avec corrections), corrections (`rapports/coupure-corrections.md`), Cohérence (`rapports/coupure-documents-coherence.md`). Dit au porteur par le message de `docs/etape-6/message-coupure.md`, suivi de sa question.
+Sources : conception (`docs/etape-6/rapports/coupure-en-un-geste.md`, piste (a)), construction (`rapports/coupure-construite.md`), revue de code (`rapports/coupure-revue-code.md`, OK avec corrections), corrections (`rapports/coupure-corrections.md`), Cohérence (`rapports/coupure-documents-coherence.md`, puis `rapports/coupure-coherence-2.md`) ; Vérificateur (à venir). Dit au porteur par le message de `docs/etape-6/message-coupure.md`, suivi de sa question.
 
-1. **La coupure est construite** (D-101 point 2 : « quelque chose d'automatique »). Un lien `/coupure#…`, que le porteur s'envoie par e-mail, ouvre une page à deux touches. Jeu coupé : toutes les demandes du jeu répondent « ne répond pas » sans lire la base, le planificateur s'arrête (ni message de 18h, ni ménage), « Tout effacer » ne passe plus ; rien n'est effacé ; l'état survit au redémarrage et vaut pour tous les conteneurs en dix secondes. Celui qui a le lien ne peut que couper et rouvrir. Contrat, partie 13 ; `jeu/DECISIONS-TECHNIQUES.md`, section 7 ; migration 0013.
-2. **Le lien devient le premier geste de la page « Si les données fuient »** ; l'arrêt des conteneurs (`web` à 0) reste le second. **Modifie D-078 point 3** (« seule coupure possible aujourd'hui ») et **la dernière phrase de D-101 point 2** (« La coupure à la main (conteneurs à 0) reste le geste de la page »).
+1. **La coupure est construite** (D-101 point 2 : « quelque chose d'automatique »). Un lien `/coupure#…`, que le porteur s'envoie par e-mail, ouvre une page. Deux touches coupent le jeu : le lien, puis le bouton « Couper le jeu maintenant ». Jeu coupé : toutes les demandes du jeu répondent « ne répond pas » sans lire la base, le planificateur s'arrête (ni message de 18h, ni ménage), « Tout effacer » ne passe plus ; ce qui a déjà commencé à l'instant du geste va au bout (huit envois au plus de chaque côté, par serveur ; une demande déjà aiguillée ; un ménage déjà lancé), et rien de neuf ne commence ; rien n'est effacé ; l'état survit au redémarrage et vaut pour tous les conteneurs en dix secondes. Celui qui a le lien ne peut que couper et rouvrir. Contrat, partie 13 ; `jeu/DECISIONS-TECHNIQUES.md`, section 7 ; migration 0013.
+2. **Dès que le porteur a son lien, il est le premier geste de la page « Si les données fuient »** ; l'arrêt des conteneurs (`web` à 0) devient le second. Sans lien, il reste le seul. **Modifie D-078 point 3** (« seule coupure possible aujourd'hui ») et **la dernière phrase de D-101 point 2** (« La coupure à la main (conteneurs à 0) reste le geste de la page »).
 3. **Le « mode maintenance » que D-078 laissait non construit l'est, côté serveur**, sans écran de joueur nouveau : l'écran et le bandeau reprennent la phrase « Elenchos ne répond pas pour l'instant », déjà validée. **Touche D-075 point 1** (une fonction de plus dans la première version, que les joueurs ne voient pas) ; **D-014 n'est pas touché**. L'accord du porteur que D-078 demandait pour un tel mode est tenu pour donné par D-102 point 1 : lecture de l'équipe.
-4. **D-101 point 2 prévoyait de proposer la coupure au porteur en QCM, avec son coût.** La construction et la place dans la page sont décidées par délégation (D-102 point 1). **Le coût reste au porteur** (D-063, D-102 point 3) : la commande qui fabrique le lien, une reprise et le retrait, 0 € pendant l'essai gratuit de Scalingo, moins d'un centime après. L'accord de D-098 point 2 ne vaut que pour le lien du relecteur.
-5. **La condition.** L'essai de la coupure à la main reste suspendu, pas levé (D-101 point 2). **Le lien fabriqué ne retient pas l'invitation du père. Il est demandé au porteur avant l'envoi à Apple, s'il donne son accord sur le coût ; sinon, l'arrêt des conteneurs reste le seul geste, comme avant.** Précise D-105 point 6 et D-098 point 1, dès que la coupure est proposée au porteur.
-6. **Une limite, dite au porteur** : le vrai jeu n'aura jamais été coupé avant une vraie fuite. Les tests coupent et rouvrent une copie du jeu à chaque mise à jour, par le même code. La page de coupure n'a tourné que dans Chromium ; sa passe dans le navigateur de l'iPhone se fait sur macOS.
-7. **Mise en ligne** : avec la prochaine mise à jour, annoncée avant (D-102 point 2), jamais de 17h30 à 18h30 ni pendant la relecture d'Apple.
+4. **Modifie D-101 point 2 une seconde fois** (« la proposition lui revient en QCM, avec son coût ») : la construction et la place dans la page ne lui reviennent pas en QCM, elles sont décidées par délégation (D-102 point 1). **Le coût et le lien restent au porteur** (D-063 ; D-102 point 3 ; D-048) : il tape lui-même, sur son compte Scalingo, la commande qui fabrique le lien ; son accord écrit couvre cette commande, une reprise et le retrait ; chacune coûte 0 € pendant l'essai gratuit de Scalingo, moins d'un centime après. L'accord de D-098 point 2 ne vaut que pour le lien du relecteur.
+5. **La condition.** L'essai de la coupure à la main ne se fera pas ; sa condition reste suspendue, pas levée (D-101 point 2). **Le lien ne retient pas l'invitation du père. Si le porteur accepte le coût, le lien fabriqué remplace l'essai (D-101 point 2 : « remplacée par ce que le porteur choisira ») et il est à faire avant l'envoi à Apple. S'il refuse, la condition reste suspendue et ne retient rien ; l'arrêt des conteneurs reste le seul geste, comme avant.** Prend la suite de D-105 point 6, qui ne valait que « tant que la coupure en un geste n'est pas proposée au porteur ». **Modifie D-098 point 1** pour l'essai de la coupure : plus rien n'est dû à ce titre avant l'invitation du père.
+6. **Deux limites, dites au porteur.** Le vrai jeu n'aura jamais été coupé avant une vraie fuite : les tests coupent et rouvrent une copie du jeu à chaque mise à jour, par le même code. La page de coupure et l'écran des joueurs face au jeu coupé n'ont tourné que dans Chromium : leur passe dans le navigateur de l'iPhone reste à faire, sur macOS.
+7. **Mise en ligne** : avec la prochaine mise à jour, celle du jeudi 24 si les corrections de la revue sont relues d'ici là, sinon la suivante. Hors de la portée de D-100 point 1 ; couverte par D-102 point 2 : version sur `main`, relectures passées, annoncée avant, ce que fait le message. Jamais de 17h30 à 18h30 ni pendant la relecture d'Apple.
