@@ -1,4 +1,4 @@
-# Deux messages au porteur, soir du 23 décembre (version D-102), et deux entrées proposées
+# Deux messages au porteur, soir du 23 décembre (version D-102), et deux entrées (inscrites)
 
 *Brouillon de l'orchestrateur, à relire par Cohérence puis par le Vérificateur. Sources : `rapports/premier-jour-message-ux-2.md` (UX), `rapports/porte-web-message-allumage-ux-2.md` (UX, après D-102), `rapports/premier-jour-revue-3.md` (revue de code : OK).*
 
@@ -61,7 +61,7 @@ Captures à joindre (worktree `agent-adefecc82404ae7d7`, `docs/etape-6/captures/
 
 ## Message B : votre père dans Chrome (une question après « j'ai lu »)
 
-Version d'UX après D-102 (`rapports/porte-web-message-allumage-ux-2.md`), retouchée par l'orchestrateur : corrections 1, 2 et 7 de Cohérence, puis 1 à 4 du Vérificateur (`rapports/messages-23-soir-verificateur.md`) ; le moment d'allumer sort de la liste « décidé » et devient la question (D-102 point 3) ; la date au plus tôt du père vient de `rapports/pere-plus-tot-video-sans-effacer.md` (gestes en relecture).
+Version d'UX après D-102 (`rapports/porte-web-message-allumage-ux-2.md`), retouchée par l'orchestrateur : corrections 1, 2 et 7 de Cohérence, puis 1 à 4 du Vérificateur (`rapports/messages-23-soir-verificateur.md`) ; le moment d'allumer sort de la liste « décidé » et devient la question (D-102 point 3) ; la date au plus tôt du père vient de `rapports/pere-plus-tot-video-sans-effacer.md` (gestes relus par Cohérence puis par le Vérificateur, corrections appliquées : `rapports/guides-sans-effacer-verificateur.md`).
 
 > **Votre père dans Chrome : ce qui est décidé, et votre geste**
 >
@@ -77,7 +77,7 @@ Version d'UX après D-102 (`rapports/porte-web-message-allumage-ux-2.md`), retou
 > - Une fois allumée aussi, la page de l'invitation ouverte sur un ordinateur dit « Elenchos se joue sur un téléphone. »
 > - Rien d'autre ne change pour vos proches sur iPhone : ni l'application, ni la page d'accueil du site, ni la page sur la vie privée. Votre père, lui, lit deux lignes de plus sur ses données, propres à Chrome.
 >
-> **Ce que je fais.** Jeudi, je mets en ligne la version pour Chrome, encore éteinte, avec la mise à jour du jour. Rien ne change tant qu'elle n'est pas allumée.
+> **Ce que je fais.** Je mets en ligne la version pour Chrome, encore éteinte, avec la prochaine mise à jour, ce soir ou jeudi. Rien ne change tant qu'elle n'est pas allumée.
 >
 > **Ce qui reste à vous : allumer.** C'est votre geste, chez Scalingo, avec vos clés. Comptez environ 30 minutes sur votre PC, guidé, jamais entre 17h30 et 18h30. C'est plus que la dizaine de minutes annoncée : une copie de secours et des vérifications s'y ajoutent.
 >
@@ -99,17 +99,6 @@ Version d'UX après D-102 (`rapports/porte-web-message-allumage-ux-2.md`), retou
   1. **Avant Apple : allez-y (Recommandé)** : « Jeudi après 18h30, ou vendredi. Je vous envoie le guide dès que la version est en ligne ; votre père n'attend pas Apple. »
   2. **Après la réponse d'Apple** : « Rien ne bouge pendant la relecture ; votre père attend plus longtemps, et je vous redemande à ce moment-là. »
 
-## Entrée proposée D-104 — Écrans de la mise à jour du 24 : quatre choix par délégation · Décidé par délégation (D-102), 23 décembre 2026, renversable
+## Entrées D-104 et D-105
 
-1. **Moi montre le portrait dès cette version** (la barre, puis les curseurs ; les Réglages en haut à droite). **Modifie D-075 point 1** (le portrait devait venir par une mise à jour après la sortie) et **D-077 point 9** : la phrase « Tu verras ton portrait en entier avec une mise à jour. » part, remplacée par « Tu les retrouves dans Moi. » ; la phrase de « Qui, durée, droits » suit (texte de Juridique). D-014 : maquettes 1.7 et 2.5 (« Voir mon portrait › » revient). `docs/onboarding.md`, étape 6, appliquée : « Plus tard » et « Retour » mènent au texte du jour.
-2. **Le chemin du jour en trois ronds (Deviner, Répondre, 18h) remplace les deux lignes de D-038**, à la demande du porteur (« plus visuelle », « ça fait du texte »). Modifie D-038 et élargit l'exception de D-022 ; écrans de D-014 touchés : 1.12, 1.13, 2.1, 2.3, 2.4, 2.5, 5.8, 5.12. Désaccords nommés : Game design préférait cacher le repère quand il n'y a rien à deviner ; UX et la Direction artistique, les trois ronds ; l'orchestrateur suit ces deux derniers. Chiffres dans les ronds : la Direction artistique pour, UX contre ; gardés.
-3. **Un point sans chiffre sur l'onglet Aujourd'hui** quand une étape attend ; rien sur l'icône. D-010 point 3 et D-029 respectés. Proposé par UX et la Direction artistique ; Game design ne se prononce pas sur le point et écarte toute pastille sur l'icône.
-4. **Moi montre seulement les curseurs touchés** (variante `touches`, commit [à inscrire après sa relecture]) : les trois de l'entrée, puis un de plus à chaque nouvelle tension. Désaccord nommé : Game design et la Direction artistique préféraient les huit (l'écran validé) ; UX, les seuls touchés ; l'orchestrateur suit UX, qui juge ce choix plus proche de ce que le porteur cherchait en ouvrant Moi. **Modifie D-014 (5.11), `docs/produit.md` §5 (« huit curseurs larges et flous » pour le portrait pas encore formé) et le contrat 2.11.** Le portrait reste fait de huit tensions (`projet.md` §5, règle 16) ; seul l'affichage dans Moi change, tant qu'une tension n'a reçu aucune réponse. Touche aussi `projet.md` §5 et la règle 17 (« un curseur par tension »), et la règle 18 (« Moi montre alors les curseurs tels qu'ils sont »). Une ligne neuve s'ajoute sous la liste, hors maquette : « Les prochains textes en ajouteront d'autres. » (mot d'UX). La règle 19 tient : rien ne change pour ce que voit le cercle. **Modifie D-085 point 2 pour le moment** : la question du dessin des curseurs vient après cette mise à jour, et non avec elle. **D-081 point 5 et D-097 point 5** étaient dus « avant la mise à jour qui apporte le portrait » : la question des sept ou huit tensions reste au porteur (elle touche `projet.md` §5, D-102 point 3) et n'est pas tranchée ici ; d'après UX, la tension sans texte n'apparaît pas dans Moi avec cette variante. La resimulation du portrait (D-097 point 5) reste due ; Contenu la fait avant la fabrication du 24.
-
-## Entrée proposée D-105 — Version Chrome : arbitrages ratifiés par délégation ; le moment d'allumer reste posé au porteur · Décidé par délégation (D-102), 23 décembre 2026, renversable
-
-1. **D-094 point 3 et D-099 (point 2 modifié compris) ratifiés.**
-2. **L'aperçu du lien d'invitation perd « sur iPhone », pour tous** (« Un jeu entre proches : chaque jour… »). **Modifie D-094 point 2** (« les mots de l'iPhone ne changent pas ») pour ce texte et pour la page d'invitation ouverte sur un ordinateur (« Elenchos se joue sur un téléphone. » ; touche `produit.md` §5 et D-054).
-3. **Les deux lignes de confidentialité propres à Chrome restent dans la version navigateur seule** ; la page publique garde « sur iPhone ». Juridique (`rapports/porte-web-juridique-pere.md`) : non bloquant pour le père, à corriger hors de la relecture d'Apple, avant un deuxième proche dans le navigateur.
-4. **Le moment d'allumer reste au porteur** (D-102 point 3 : geste sur son compte Scalingo ; D-100 point 2). L'équipe recommande avant l'envoi à Apple, jeudi 24 après 18h30 ou vendredi 25 ; au-delà de vendredi soir, on attend la réponse d'Apple. La réponse au QCM vaut « allez-y » ou report. La mise en ligne du code, éteint, est couverte par D-102 point 2.
-5. **La vidéo pour le relecteur n'est plus due avant la première invitation du père** ; elle reste due avant l'envoi à Apple. Le porteur se déconnecte et filme avec un compte de passage, sans effacer son compte (`rapports/pere-plus-tot-video-sans-effacer.md`). **Modifie D-098 point 1** pour la vidéo. Tombe aussi une précaution de l'équipe : l'essai de « Tout effacer » face au vrai service d'Apple avant l'envoi. Condition : les gestes réécrits de la partie 3 du pas-à-pas App Store passent Cohérence et le Vérificateur avant l'envoi du message B.
+Inscrites dans `docs/decisions.md` le 23 décembre au soir.
