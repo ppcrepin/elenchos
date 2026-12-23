@@ -43,19 +43,26 @@
 //      cercle (un titre) doit prendre ce verrou avant cette écriture : sinon un départ, qui tient le verrou et attend
 //      cette ligne, et ce figeage, qui attend le verrou, s'interbloquent.
 //
-//   temperamentsDuCercle(c: pg.ClientBase, cercle: string): Promise<ReadonlyMap<string, readonly Temperament[]>>
+//   temperamentsDuCercle(c: pg.ClientBase, cercle: string, membres: readonly { membre: string; joueur: string }[]):
+//     Promise<ReadonlyMap<string, readonly Temperament[]>>
 //
-//   Sous un visage (règle 13, « Affichage » ; R9 ; 4.2 et 4.3) : pour chaque membre actuel du cercle (la clé est son
-//   identifiant de membre, dans l'ordre d'arrivée), ses tempéraments dans l'ordre L'Original, Le Pont, Le
-//   Mesuré, Le Tranché. L'Original et Le Pont de ce cercle seulement ; Le Mesuré et Le Tranché de la personne. Une liste
-//   vide s'il n'en a pas. Elle ne fait que lire. La base ne lui rend rien d'un cercle qui n'est pas celui du joueur
-//   déclaré (la règle `temperament_jeu` du cloisonnement).
+//   Sous un visage (règle 13, « Affichage » ; R9 ; 4.2 et 4.3) : le seul lecteur de la table pour un cercle (revue du
+//   lot 4, constat 2), appelé par Le Cercle et l'écran d'un proche (routes/cercles.ts, `sousLesVisages`). `membres` est
+//   la liste que rend `membresDuCercle` (routes/cercles.ts) : vide si le joueur déclaré n'est pas membre du cercle, et
+//   alors rien n'est lu. Pour chaque membre donné (la clé est son identifiant de membre, dans l'ordre de la liste), ses
+//   tempéraments, en codes, dans l'ordre L'Original, Le Pont, Le Mesuré, Le Tranché. L'Original et Le Pont de ce cercle
+//   seulement ; Le Mesuré et Le Tranché de la personne. Une liste vide s'il n'en a pas. Un tempérament n'est lu qu'une
+//   fois passé le 18h du dimanche dont il date (`depuis`) : rien d'annoncé plus tard (P-26). Le figeage n'écrit pas
+//   avant ce 18h ; c'est une seconde garde, si l'horloge reculait ou si un calcul était un jour préparé d'avance. Elle ne
+//   fait que lire. La base ne lui rend rien d'un cercle qui n'est pas celui du joueur déclaré (la règle
+//   `temperament_jeu` du cloisonnement).
 //
 //   temperamentsDeLaPersonne(c: pg.ClientBase, joueur: string): Promise<readonly TemperamentAffiche[]>
 //
 //   Dans Moi et Mes titres (R9 ; 4.1, 5.2) : tous les tempéraments du joueur déclaré, dans l'ordre L'Original, Le Pont,
 //   Le Mesuré, Le Tranché, et L'Original et Le Pont dans l'ordre d'entrée dans ses cercles, avec le nom du cercle (vide
-//   si le cercle n'a pas de nom, comme routes/moi.ts) ; `cercle: null` pour Le Mesuré et Le Tranché. C'est la requête de
+//   si le cercle n'a pas de nom, comme routes/moi.ts) ; `cercle: null` pour Le Mesuré et Le Tranché. La même garde sur
+//   `depuis` que sous un visage : Moi et Le Cercle disent la même chose au même instant. C'est la requête de
 //   `sesTemperaments` (routes/moi.ts), que le lot 6 peut remplacer par celle-ci. Elle lève une erreur si `joueur` n'est
 //   pas le joueur déclaré : jamais les tempéraments d'un proche, que la base laisse pourtant lire en partie. Elle ne
 //   passe pas par ses cercles : un compte sans cercle lit son Mesuré et son Tranché, gardés tels quels (aucun figeage ne
@@ -100,7 +107,7 @@
 import type pg from 'pg';
 import type { Temperament, TemperamentAffiche } from '../contrat.ts';
 import { jourDeJeu as jourDuMoteur, jourSemaine } from '../regles/heure.ts';
-import { comptesTemperament, fenetreTemperaments, temperaments } from '../regles/temperaments.ts';
+import { comptesTemperament, fenetreTemperaments, sousLeVisage, temperaments } from '../regles/temperaments.ts';
 import { ORDRE_TEMPERAMENTS, type IdMembre, type Jour, type Niveau } from '../regles/types.ts';
 import { dechiffrerReponse } from './crypto.ts';
 import { dateDeJour, fermetureDuJour, jourDeDateISO } from './horloge.ts';
@@ -214,22 +221,21 @@ export async function figerLesTemperaments(c: pg.ClientBase, cercle: string, dim
   }
 }
 
-const dansLOrdre = (s: ReadonlySet<Temperament>): Temperament[] => ORDRE_TEMPERAMENTS.filter((t) => s.has(t));
 
-/** Règle 13, sous un visage : les tempéraments de chaque membre actuel du cercle (voir l'en-tête). */
-export async function temperamentsDuCercle(c: pg.ClientBase, cercle: string): Promise<ReadonlyMap<string, readonly Temperament[]>> {
+/** Règle 13, sous un visage : les tempéraments de chaque membre donné, d'après `membresDuCercle` (voir l'en-tête). */
+export async function temperamentsDuCercle(c: pg.ClientBase, cercle: string, membres: readonly { readonly membre: string; readonly joueur: string }[]):
+  Promise<ReadonlyMap<string, readonly Temperament[]>> {
   if (!UUID.test(cercle)) throw new Error('tempéraments : cercle illisible');
-  const lignes = (await c.query<{ membre: string; sorte: Temperament | null }>(
-    `SELECT m.id::text AS membre, t.sorte FROM membre m
-       LEFT JOIN temperament t ON t.membre_id = m.id OR t.joueur_id = m.joueur_id
-      WHERE m.cercle_id = $1 ORDER BY m.arrive_le, m.id`, [cercle])).rows;
-  const parMembre = new Map<string, Set<Temperament>>();
-  for (const l of lignes) {
-    let s = parMembre.get(l.membre);
-    if (!s) { s = new Set(); parMembre.set(l.membre, s); }
-    if (l.sorte !== null) s.add(l.sorte);
-  }
-  return new Map([...parMembre].map(([membre, s]) => [membre, dansLOrdre(s)]));
+  if (membres.length === 0) return new Map();
+  const lignes = (await c.query<{ sorte: Temperament; membre: string | null; joueur: string | null }>(
+    `SELECT t.sorte, t.membre_id::text AS membre, t.joueur_id::text AS joueur FROM temperament t
+      WHERE (t.cercle_id = $1 OR t.joueur_id = ANY ($2::uuid[])) AND fin_du_jour_de_jeu(t.depuis) <= instant_du_jeu()`,
+    [cercle, membres.map((m) => m.joueur)])).rows;
+  // Le partage et l'ordre sont ceux du moteur (`sousLeVisage`) : L'Original et Le Pont de ce membre, dans ce cercle ;
+  // Le Mesuré et Le Tranché de la personne.
+  return new Map(membres.map((m) => [m.membre, sousLeVisage(
+    lignes.filter((l) => l.membre === m.membre).map((l) => l.sorte),
+    lignes.filter((l) => l.joueur === m.joueur).map((l) => l.sorte))]));
 }
 
 /** Règle 13, dans Moi : tous les tempéraments du joueur déclaré, avec le nom du cercle (voir l'en-tête). */
@@ -241,7 +247,7 @@ export async function temperamentsDeLaPersonne(c: pg.ClientBase, joueur: string)
        FROM temperament t
        LEFT JOIN membre m ON m.id = t.membre_id
        LEFT JOIN cercle k ON k.id = t.cercle_id
-      WHERE t.joueur_id = $1 OR m.joueur_id = $1
+      WHERE (t.joueur_id = $1 OR m.joueur_id = $1) AND fin_du_jour_de_jeu(t.depuis) <= instant_du_jeu()
       ORDER BY array_position($2::text[], t.sorte), m.arrive_le NULLS FIRST, t.id`,
     [joueur, ORDRE_TEMPERAMENTS])).rows;
   return lignes.map((l) => ({ temperament: l.sorte, cercle: l.par_cercle ? l.nom ?? '' : null }));

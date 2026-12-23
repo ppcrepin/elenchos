@@ -36,12 +36,11 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import type {
-  BilanEntree, CodeTension, CurseurAffiche, Entree, IdTexte, LienOuvert, Parcours, Position, ReponseAffichee,
+  BilanEntree, CodeTension, Entree, IdTexte, LienOuvert, Parcours, Position, ReponseAffichee,
   RevelationEntree, Visage, DefiEnCours, ChoixRaison,
 } from '../../contrat.ts';
 import { ordreMoi, barre as barreDuPortrait } from '../../regles/portrait.ts';
 import { bilanDefi, devinetteEntreeJuste } from '../../regles/entree.ts';
-import type { Fraction } from '../../regles/fraction.ts';
 import type { Curseur, Niveau } from '../../regles/types.ts';
 import { compterReponse } from '../../base/totaux.ts';
 import { carteDuJour, responsableDeLaCarte } from '../accord.ts';
@@ -50,6 +49,7 @@ import { proposePar, taRaison, voteAffiche } from '../phrases.ts';
 import { champsExacts, rien } from '../routeur.ts';
 import { finDuTest, ouvrirSession } from '../sessions.ts';
 import { lireTexte, lireTextes, raisonDeRang, raisonsAffichees, texteARepondre, type TexteGarde } from '../textes.ts';
+import { curseurAffiche } from '../curseurs.ts';
 import { portraitDuJoueur } from '../portrait-du-joueur.ts';
 import { aLHeure, avecSession, commeJoueurDesigne, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import { DEMONSTRATION_POUR_UN_COMPTE, INVITANT_AVANT_LA_NAISSANCE, naitreCercleDeDemonstration } from '../demonstration.ts';
@@ -95,19 +95,9 @@ function lireRaison(v: unknown): ChoixRaison | undefined {
 
 // --- Les règles, sans base ---------------------------------------------------------------------------------------------
 
-/** Une valeur de 0 à 1 en millièmes entiers (`Millieme`), arrondie au plus proche, la moitié vers le haut : deux
- *  curseurs égaux sont égaux octet pour octet (P-27 a). */
-export function milliemes(f: Fraction): number {
-  if (f.d <= 0n) throw new RangeError('fraction');
-  const q = (f.n * 2000n + f.d) / (2n * f.d);
-  const n = Number(q);
-  return Math.max(0, Math.min(1000, n));
-}
-
-/** Un curseur du moteur tel qu'il se dessine (`CurseurAffiche`). */
-export function curseurAffiche(tension: CodeTension, c: Curseur): CurseurAffiche {
-  return { tension, net: c.net, centre: milliemes(c.c), largeur: milliemes(c.l) };
-}
+// `milliemes` et `curseurAffiche` vivent dans ../curseurs.ts (revue du lot 4, constat 8) ; réexportés ici pour leurs
+// lecteurs d'avant (moi.ts, emporter.ts, des tests).
+export { curseurAffiche, milliemes } from '../curseurs.ts';
 
 /** Le bilan d'un défi (E10) : « 2 sur 3 » à 2 ou 3 trouvées, les surprises à 0 ou 1 (D-006), d'après le moteur. */
 export function formeDuBilan(trouves: number): { forme: 'score' | 'surprises'; trouves: 0 | 1 | 2 | 3; surprises: 0 | 1 | 2 | 3 } {

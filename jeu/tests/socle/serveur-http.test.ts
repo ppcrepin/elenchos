@@ -35,8 +35,6 @@ const JETON_APPAREIL = 'f'.repeat(63) + 'a';
  * traitement.
  */
 const PAS_ENCORE_SERVIES: readonly NomRoute[] = [
-  'POST /api/proche', // lot 4, l'écran d'un proche (4.3)
-  'POST /api/cercle/titres', // lot 4, les titres passés (5.5)
   'GET /api/moi/titres', // lot 6, Mes titres (5.2)
   'GET /api/moi/historique', // lot 6, l'historique (5.3)
   'POST /api/cercle/quitter', // lot 7, quitter un cercle (5.7)

@@ -34,6 +34,7 @@ import { enTransaction } from '../../src/base/connexion.ts';
 import type { ModeRoles } from '../../src/serveur/config.ts';
 import { chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { ajouterJours, instantParis } from '../../src/serveur/horloge.ts';
+import { membresDuCercle } from '../../src/serveur/routes/cercles.ts';
 import { figerLesTemperaments, temperamentsDeLaPersonne, temperamentsDuCercle } from '../../src/serveur/temperaments.ts';
 import { baseDeTest, CLE_REPONSES_TEST, empreinteDe, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
 
@@ -275,6 +276,10 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       enTransaction(base.module('jeu'), { joueur: j(nom).id, instant }, travail);
     const figer = (nom: string, cle: string, instant = FIGEAGE, dimanche = D): Promise<void> =>
       commeJoueur(nom, (c) => figerLesTemperaments(c, k(cle), dimanche, CLE_REPONSES_TEST), instant);
+    /** Sous un visage, comme Le Cercle les lit : les membres que rend `membresDuCercle` au joueur déclaré, puis leur
+     *  seul lecteur (revue du lot 4, constat 2). */
+    const sousUnVisage = async (c: pg.PoolClient, nom: string, cle: string) =>
+      temperamentsDuCercle(c, k(cle), await membresDuCercle(c, k(cle), j(nom).id));
     /** Ce que la table garde, lu par l'administrateur. */
     const tableEntiere = async (): Promise<string[]> => (await base.admin.query<{ l: string }>(
       `SELECT concat_ws('|', id, sorte, joueur_id, cercle_id, membre_id, depuis) AS l FROM temperament ORDER BY id`)).rows.map((r) => r.l);
@@ -403,14 +408,14 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         assert.deepEqual(await tableEntiere(), avant);
       });
       test('sous un visage : ce cercle, et la personne ; rien de l’autre cercle', async () => {
-        const vuParY1 = await commeJoueur('Y1', (c) => temperamentsDuCercle(c, k('doubleB')));
+        const vuParY1 = await commeJoueur('Y1', (c) => sousUnVisage(c, 'Y1', 'doubleB'));
         assert.deepEqual(vuParY1.get(m.membres.get('doubleB:P') as string), ['tranche']);
-        const vuParX1 = await commeJoueur('X1', (c) => temperamentsDuCercle(c, k('doubleA')));
+        const vuParX1 = await commeJoueur('X1', (c) => sousUnVisage(c, 'X1', 'doubleA'));
         assert.deepEqual(vuParX1.get(m.membres.get('doubleA:P') as string), ['original', 'tranche']);
         const autreCercle = await commeJoueur('Y1', async (c) => (await c.query<{ n: number }>(
           'SELECT count(*)::int AS n FROM temperament WHERE cercle_id = $1', [k('doubleA')])).rows[0]?.n);
         assert.equal(autreCercle, 0, 'la base ne rend rien de Double-A à un membre de Double-B');
-        assert.equal((await commeJoueur('Y1', (c) => temperamentsDuCercle(c, k('doubleA')))).size, 0);
+        assert.equal((await commeJoueur('Y1', (c) => sousUnVisage(c, 'Y1', 'doubleA'))).size, 0);
       });
     });
 
@@ -519,17 +524,17 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         await ecrire('pont', 'L2', 'lecture1');
       });
       test('par cercle : chaque membre, dans l’ordre d’arrivée ; L’Original, Le Pont, Le Mesuré, Le Tranché', async () => {
-        const vu = await commeJoueur('L3', (c) => temperamentsDuCercle(c, k('lecture1')));
+        const vu = await commeJoueur('L3', (c) => sousUnVisage(c, 'L3', 'lecture1'));
         assert.deepEqual([...vu], [
           [m.membres.get('lecture1:L1'), ['original', 'pont', 'mesure', 'tranche']],
           [m.membres.get('lecture1:L2'), ['pont', 'tranche']],
           [m.membres.get('lecture1:L3'), []],
         ]);
         // L3 ne lit rien de l'autre cercle.
-        assert.equal((await commeJoueur('L3', (c) => temperamentsDuCercle(c, k('lecture2')))).size, 0);
+        assert.equal((await commeJoueur('L3', (c) => sousUnVisage(c, 'L3', 'lecture2'))).size, 0);
       });
       test('par cercle, lu par un membre des deux cercles : Le Pont de l’un ne passe pas sous le visage de l’autre', async () => {
-        const vu = await commeJoueur('L1', (c) => temperamentsDuCercle(c, k('lecture2')));
+        const vu = await commeJoueur('L1', (c) => sousUnVisage(c, 'L1', 'lecture2'));
         assert.deepEqual([...vu], [
           [m.membres.get('lecture2:L4'), []],
           [m.membres.get('lecture2:L5'), []],

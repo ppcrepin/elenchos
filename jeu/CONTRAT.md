@@ -307,7 +307,7 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
   « Vous êtes trois : le cercle est lancé. » ne revient pas après `POST /api/vu { objet: 'cercle_lance', cercle }`. Le bandeau `cercle_incomplet` vient sous trois membres actifs, c'est-à-dire hors pause (règle 5). Il dit les mêmes mots au départ (5.13) et en sommeil (5.9) : on ne dit jamais qui a arrêté. **Erreurs** : `introuvable` (un cercle qui n'est pas le sien répond comme un cercle qui n'existe pas), `non_connecte`.
 - `POST /api/cercle/titres { cercle }` → `TitresPasses` (5.5), une lecture (1.5) :
   - semaine par semaine, de la plus récente à la plus ancienne (« Semaine du 26 mai », fait par le serveur) ;
-  - chaque titre et badge (`LigneTitrePasse`), avec ses titulaires présents et le nombre d'anciens membres qui l'avaient (« un ancien membre », D-045 point 2 ; deux anciens membres ne se distinguent pas, règle 4). Qui revient dans le cercle y est un nouveau membre : ses anciens titres restent sous « un ancien membre » ;
+  - chaque titre et badge (`LigneTitrePasse`), avec ses titulaires présents et, pour les anciens membres qui l'avaient, `anciensMembres` : `'aucun'`, `'un'` ou `'plusieurs'`, jamais leur nombre, qui aiderait à deviner qui (« un ancien membre », D-045 point 2 ; deux anciens membres ne se distinguent pas, règle 4). Qui revient dans le cercle y est un nouveau membre : ses anciens titres restent sous « un ancien membre » ;
   - Le Pas de Côté d'un membre parti n'y est plus : il est effacé à son départ (D-066, point 1) ;
   - sans total (R7) ;
   - par pages, dans l'application (D-112) ; le serveur rend toute la liste.

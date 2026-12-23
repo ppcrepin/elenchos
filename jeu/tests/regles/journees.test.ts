@@ -855,8 +855,8 @@ describe('J9 · Semaine 13, dimanche : une tension devenue nette, les tempérame
       ),
       ["L'Original (Amis)", 'Le Pont (Famille)'],
     );
-    assert.deepEqual(sousLeVisage(['pont'], []), ['Le Pont']);
-    assert.deepEqual(sousLeVisage(['original'], []), ["L'Original"]);
+    assert.deepEqual(sousLeVisage(['pont'], []), ['pont']);
+    assert.deepEqual(sousLeVisage(['original'], []), ['original']);
   });
 });
 
