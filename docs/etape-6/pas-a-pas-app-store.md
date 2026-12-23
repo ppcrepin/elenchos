@@ -1,10 +1,10 @@
 # Envoyer Elenchos à Apple pour l'App Store : votre pas-à-pas
 
-*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées ; corrections relues le même jour par Cohérence et par le Vérificateur (`rapports/app-store-delta-coherence-d071.md`, `rapports/app-store-delta-verification-d071.md`), retouches appliquées. Restent à régler par l'équipe avant le jour de l'envoi : `rapports/pas-a-pas-app-store-points-a-confirmer.md`, points 1, 2 et 5. Réaligné le 23 décembre 2026 sur D-098 (vos proches sur iPhone à la sortie, sans TestFlight) : l'encadré de la partie 3, 6.1 geste 4, 6.2 en tête et geste 4 ; les renvois au brouillon 5.6 sont retirés. Ce réalignement n'est pas encore relu.*
+*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées ; corrections relues le même jour par Cohérence et par le Vérificateur (`rapports/app-store-delta-coherence-d071.md`, `rapports/app-store-delta-verification-d071.md`), retouches appliquées. Restent à régler par l'équipe avant le jour de l'envoi : `rapports/pas-a-pas-app-store-points-a-confirmer.md`, points 1, 2 et 5. Réaligné le 23 décembre 2026 sur D-098 (vos proches sur iPhone à la sortie, sans TestFlight) : l'encadré de la partie 3, 6.1 geste 4, 6.2 en tête et geste 4 ; les renvois au brouillon 5.6 sont retirés ; le prix des commandes Scalingo, accepté (« Ce que ça coûte », 1.8, titres de 2, 2.3 et 6.3, 2.3 geste 6, 6.3 geste 2). Ce réalignement n'est pas encore relu.*
 
 **En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
 
-**Ce que ça coûte.** Rien chez Apple : votre compte développeur est déjà payé, et l'envoi est gratuit. Chez Scalingo, les commandes des parties 2 et 6 lancent une copie du serveur pendant environ une minute : leur coût n'est pas vérifié ▲. L'équipe vous écrit ce prix avant ; tant que vous n'avez pas répondu oui, vous ne tapez pas ces commandes (1.8, D-063). L'hébergement, lui, reste gratuit jusque vers le 20 janvier, puis coûte environ 26 € par mois : la question vous sera posée le 13 janvier. La vidéo de la partie 3 vous coûte votre premier cercle, encore vide : vous le recréez à la fin.
+**Ce que ça coûte.** Rien chez Apple : votre compte développeur est déjà payé, et l'envoi est gratuit. Chez Scalingo, les commandes des parties 2 et 6 lancent une copie du serveur pendant environ une minute : 0 € pendant l'essai gratuit, moins d'un centime après (environ 0,0004 € la minute, d'après la page des tarifs de Scalingo lue le 23 décembre). Vous les avez acceptées le 23 décembre (1.8, D-063, D-098). L'hébergement, lui, reste gratuit jusque vers le 20 janvier, puis coûte environ 26 € par mois : la question vous sera posée le 13 janvier. La vidéo de la partie 3 vous coûte votre premier cercle, encore vide : vous le recréez à la fin.
 
 **Deux choix de l'équipe** : la catégorie (4.1) et le pays (4.3). Vous les validez par la question « Dix choix » (D-077, D-079), pas en les tapant. Sans votre réponse, ne remplissez pas ces deux champs.
 
@@ -72,7 +72,7 @@ Vous avez répondu à la question « Dix choix » (D-077, D-079). Sinon, l'envoi
 L'équipe vous l'a remise, et la coupure du jeu a été essayée une fois, sur votre « allez-y » (D-078, point 3, à ratifier). Vous avez aussi répondu à la question qui l'accompagne. Sinon, l'envoi attend.
 
 ### 1.8 Le prix des commandes Scalingo (rien à faire)
-L'équipe vous a écrit le prix des commandes des parties 2 et 6, et vous avez répondu oui (D-063). Sans cela, ne faites pas 2.3.
+Vous avez accepté, le 23 décembre, les commandes des parties 2 et 6 : le lien (2.3), une reprise s'il se perd, puis l'effacement des comptes des relecteurs et le retrait du lien (6.3). Chacune : 0 € pendant l'essai gratuit, moins d'un centime après. Cet accord ne vaut pour aucune autre dépense (D-063, D-098).
 
 ### 1.9 La vérification de l'équipe, puis votre « allez-y » (1 min)
 Le jour de l'envoi, l'équipe vérifie ce qu'Apple va regarder (fiche technique, partie 5), notamment :
@@ -88,7 +88,7 @@ Sans cet « allez-y », vous pouvez faire les parties 2 à 4, mais pas toucher l
 
 ---
 
-## 2. Le lien du relecteur d'Apple (15 minutes la première fois, puis 3 minutes ; coût non vérifié ▲)
+## 2. Le lien du relecteur d'Apple (15 minutes la première fois, puis 3 minutes ; 0 € pendant l'essai gratuit, moins d'un centime après, D-098)
 
 Le relecteur d'Apple doit pouvoir jouer sans jamais entrer dans un vrai cercle. Ce lien lui ouvre un cercle de démonstration, aux membres et aux réponses inventés. Il se fabrique par une commande sur le serveur. Le tableau de bord de Scalingo n'a pas de bouton pour cela : il faut l'outil de Scalingo, dans PowerShell, la fenêtre de commandes déjà présente sur votre PC (rapport du serveur, partie 4).
 
@@ -111,8 +111,8 @@ Pour coller une ligne de ce guide dans PowerShell : copiez-la ici, puis faites u
    - À « OTP: », tapez le code à six chiffres de votre application de codes (premier pas-à-pas, 3.2), puis Entrée.
    - « Hello …, nice to see you! » : vous êtes connecté.
 
-### 2.3 Fabriquer le lien (1 min ; coût non vérifié ▲)
-6. Seulement si vous avez accepté le prix (1.8). Tapez la ligne suivante, guillemets compris, puis Entrée. Si votre application Scalingo ne s'appelle pas `elenchos` (premier pas-à-pas, 3.4), remplacez ce mot.
+### 2.3 Fabriquer le lien (1 min ; 0 € pendant l'essai gratuit, moins d'un centime après, D-098)
+6. Vous avez accepté ce prix (1.8). Tapez la ligne suivante, guillemets compris, puis Entrée. Si votre application Scalingo ne s'appelle pas `elenchos` (premier pas-à-pas, 3.4), remplacez ce mot.
    ```
    .\scalingo.exe --region osc-fr1 --app elenchos run "node outils/lien-relecture.ts"
    ```
@@ -482,10 +482,10 @@ Avec elle, la page d'invitation montre un bouton « Installer Elenchos » qui m�
 
 Si `LIEN_APP_STORE` est encore nommé, ou si le serveur ne démarre pas : copiez-nous seulement les noms en majuscules de la ligne, et suivez la partie 6 du premier pas-à-pas.
 
-### 6.3 Effacer les comptes des relecteurs (5 min ; coût non vérifié ▲)
+### 6.3 Effacer les comptes des relecteurs (5 min ; 0 € pendant l'essai gratuit, moins d'un centime après, D-098)
 Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 1. Rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3), et connectez-vous (2.2).
-2. Seulement si vous avez accepté le prix (1.8). Tapez la ligne suivante, guillemets compris, puis Entrée (même remarque qu'en 2.3 si votre application ne s'appelle pas `elenchos`) :
+2. Vous avez accepté ce prix (1.8). Tapez la ligne suivante, guillemets compris, puis Entrée (même remarque qu'en 2.3 si votre application ne s'appelle pas `elenchos`) :
    ```
    .\scalingo.exe --region osc-fr1 --app elenchos run "node outils/lien-relecture.ts --effacer"
    ```
