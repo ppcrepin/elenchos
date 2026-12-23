@@ -73,16 +73,17 @@ import {
 } from '../../contrat.ts';
 import { ajouterCompteur } from '../../base/totaux.ts';
 import {
-  appliquerDepart, appliquerGeste, creerTirage, jourDeJeu as jourDuMoteur, portraitVu, redistribuer, revelerManche,
+  appliquerDepart, appliquerGeste, creerTirage, jourDeJeu as jourDuMoteur, redistribuer, revelerManche,
   servirLaJournee, type CarteEnJeu, type CarteServie, type CercleDuJour, type Curseur, type EtatManche, type Geste,
-  type Hasard, type Jour, type MancheServie, type RangRaison, type RefusGeste, type ReponseDatee, type ReponseDuJour,
+  type Hasard, type Jour, type MancheServie, type RangRaison, type RefusGeste, type ReponseDuJour,
   type ReponseMoteur, type TexteMoteur, type Verdict,
 } from '../../regles/index.ts';
 import { chiffrerPourquoi, dechiffrerPourquoi, dechiffrerReponse, deriverCle } from '../crypto.ts';
 import { eveilsDuJour, figerAvantDepart, figerLesEveils } from '../eveil.ts';
 import { ajouterJours, dimancheDeLaSemaine, jourDeDateISO, jourDeJeu } from '../horloge.ts';
+import { portraitsVus } from '../portrait-du-joueur.ts';
 import { champsExacts, PasEncoreConstruit, type Contexte } from '../routeur.ts';
-import { lireTextes, raisonsAffichees, texteCourt, texteDuJour, texteMoteur, type TexteGarde } from '../textes.ts';
+import { raisonsAffichees, texteCourt, texteDuJour, texteMoteur, type TexteGarde } from '../textes.ts';
 import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import type { LireAujourdhui, PartieDeviner, ResultatDeviner } from './aujourdhui.ts';
 import type { DependancesRoutes } from './commun.ts';
@@ -123,6 +124,7 @@ type MancheLue = { readonly id: string; readonly cercle: string; readonly valide
 
 /** Tout ce qu'il faut pour la journée d'un joueur qui devine, lu dans sa transaction. */
 type Journee = {
+  readonly maintenant: Date; // l'heure déclarée de la demande, d'où viennent `jour` et `D`
   readonly jour: string; // jour de jeu en cours (DateCivile)
   readonly D: Jour;
   readonly moi: string; // joueur
@@ -197,34 +199,24 @@ async function lireJournee(c: pg.ClientBase, cle: Buffer, joueur: string, mainte
       });
     }
   }
-  return { jour, D, moi: joueur, texte, moteur: texte === null ? null : texteMoteur(texte), cercles, reponses, manches };
+  return { maintenant, jour, D, moi: joueur, texte, moteur: texte === null ? null : texteMoteur(texte), cercles, reponses, manches };
 }
 
 /** Les curseurs des auteurs possibles sur la tension du texte, tels que le joueur qui devine les voit pendant le jour D
- *  (règle 19, lecture A : l'entrée et les réponses déjà révélées, jusqu'au texte du jour D − 2). La base ne rend même pas
- *  le texte de la veille : la requête ne le demande pas. */
+ *  (règle 19, lecture A : l'entrée et les réponses déjà révélées, jusqu'au texte du jour D − 2). C'est la lecture du
+ *  Cercle et de l'écran d'un proche (`portraitsVus`, ../portrait-du-joueur.ts), pour que R3 compte avec le même curseur
+ *  que celui qu'on voit sous la barre (règle 8 ; revue du lot 4, constat 5 ; intégration 2). Une réponse ne touche que
+ *  la tension de son texte (règle 17) : prendre celle du texte d'hier dans le portrait entier, c'est le curseur que
+ *  lisait l'ancienne requête, bornée à cette tension. */
 async function lireCurseursVus(c: pg.ClientBase, cle: Buffer, j: Journee, personnes: readonly string[]): Promise<Map<string, Curseur>> {
   const vus = new Map<string, Curseur>();
   if (j.moteur === null || personnes.length === 0) return vus;
-  const lignes = (await c.query<{ joueur: string; texte: string; moment: 'entree' | 'jour'; chiffre: Buffer; jour: string | null }>(
-    `SELECT r.joueur_id AS joueur, r.texte_id AS texte, r.moment, r.chiffre, k.jour::text AS jour
-       FROM reponse r JOIN texte t ON t.id = r.texte_id LEFT JOIN calendrier k ON k.texte_id = r.texte_id
-      WHERE r.joueur_id = ANY ($1::uuid[]) AND t.tension = $2 AND (r.moment = 'entree' OR k.jour <= $3::date)`,
-    [personnes, j.moteur.tension, ajouterJours(j.jour, -2)])).rows;
-  const textes = await lireTextes(c, [...new Set(lignes.map((l) => l.texte))]);
-  const parPersonne = new Map<string, ReponseDatee[]>();
-  for (const l of lignes) {
-    const t = textes.get(l.texte);
-    const r = dechiffrerReponse(cle, l.joueur, l.texte, l.chiffre);
-    if (t === undefined || r === null) throw new Error('deviner : une réponse passée ne s’ouvre pas');
-    const liste = parPersonne.get(l.joueur) ?? [];
-    liste.push({
-      texte: texteMoteur(t), reponse: reponseMoteur(r.position, r.raison), entree: l.moment === 'entree',
-      jour: l.jour === null ? 0 : jourDeDateISO(l.jour), instant: 0,
-    });
-    parPersonne.set(l.joueur, liste);
+  const portraits = await portraitsVus(c, cle, personnes, j.maintenant);
+  for (const p of personnes) {
+    const portrait = portraits.get(p);
+    if (portrait === undefined) throw new Error('deviner : un auteur possible sans portrait vu');
+    vus.set(p, portrait[j.moteur.tension]);
   }
-  for (const p of personnes) vus.set(p, portraitVu(parPersonne.get(p) ?? [], j.D)[j.moteur.tension]);
   return vus;
 }
 

@@ -35,7 +35,8 @@
 // Le cercle vu (lot 4), et ses sources :
 // - les huit barres « Où chacun se place » (4.2) : le moteur (`vueDuCercle`) sur le portrait que voit le cercle, celui de
 //   chaque membre, le joueur compris, d'après son entrée et ses seules réponses déjà révélées (règle 19, lecture A ;
-//   P-27 a). Dans Moi et sur l'écran d'un proche, on voit son propre portrait entier ; ici, ce que voit le cercle ;
+//   P-27 a ; `portraitsVus`, ../portrait-du-joueur.ts, la même lecture que l'écran d'un proche et que R3 dans Deviner).
+//   Dans Moi et sur l'écran d'un proche, on voit son propre portrait entier ; ici, ce que voit le cercle ;
 // - sous chaque visage, après les titres et les badges, les tempéraments de la table (règle 13 ; leur seul lecteur,
 //   `temperamentsDuCercle`, src/serveur/temperaments.ts) : L'Original et Le Pont de ce cercle, Le Mesuré et Le Tranché
 //   de la personne, jamais un tempérament d'un autre cercle, ni un tempérament daté d'un dimanche dont le 18h n'est pas
@@ -63,10 +64,10 @@ import { REGLES } from '../../regles/constantes.ts';
 import { pseudoComparaison, squelette } from '../../regles/cercle.ts';
 import { bilanDefi, devinetteEntreeJuste } from '../../regles/entree.ts';
 import { jourDeJeu as jourDuMoteur } from '../../regles/heure.ts';
-import { portraitVu, vueDuCercle } from '../../regles/portrait.ts';
+import { vueDuCercle } from '../../regles/portrait.ts';
 import { ORDRE_TENSIONS } from '../../regles/tensions.ts';
 import { titresPasses, type TitrePasse } from '../../regles/titres.ts';
-import type { Niveau, Portrait, ReponseDatee } from '../../regles/types.ts';
+import type { Niveau, Portrait } from '../../regles/types.ts';
 import type { EnvoyeurApns } from '../apns.ts';
 import { dechiffrerReponse, empreinte, jetonAuHasard } from '../crypto.ts';
 import { milliemes } from '../curseurs.ts';
@@ -75,10 +76,11 @@ import { membresActifs } from '../eveil.ts';
 import { ajouterJours, dateDeJour, dimancheDeLaSemaine, jourDeDateISO, jourDeJeu, partiesParis } from '../horloge.ts';
 import { typeErreur } from '../journal.ts';
 import { messageWeb } from '../message-web.ts';
+import { portraitsVus } from '../portrait-du-joueur.ts';
 import { semaineDu, typographier } from '../phrases.ts';
 import { champsExacts, rien } from '../routeur.ts';
 import { temperamentsDuCercle } from '../temperaments.ts';
-import { lireTexte, lireTextes, raisonsAffichees, textesDEntree, texteMoteur, texteNomme } from '../textes.ts';
+import { lireTexte, raisonsAffichees, textesDEntree, texteNomme } from '../textes.ts';
 import { aLHeure, avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import type { DependancesRoutes } from './commun.ts';
 import { compterLaReponseDejaDonnee } from './repondre.ts';
@@ -259,33 +261,6 @@ export async function membresDuCercle(c: pg.ClientBase, cercle: string, joueur: 
        FROM membre m JOIN joueur j ON j.id = m.joueur_id WHERE m.cercle_id = $1 ORDER BY m.arrive_le, m.id`,
     [cercle, joueur])).rows;
   return membres.some((m) => m.moi) ? membres : [];
-}
-
-/** Les portraits que voit le cercle pendant le jour de jeu en cours, un par joueur donné (règle 19, lecture A ; P-27 a) :
- *  d'après son entrée et ses seules réponses déjà révélées. Pendant le jour de jeu D, ce sont les textes du jour
- *  jusqu'au jour D − 2 : le texte de la veille, fermé à 18h, ne se révèle qu'à la fin du jour D, et la base rendrait
- *  déjà la réponse d'un proche. La requête ne le demande donc pas, et le moteur (`portraitVu`) l'écarte encore. Un texte
- *  sorti des portraits (règle 20) n'y compte pas (le moteur). */
-export async function portraitsVus(c: pg.ClientBase, cle: Buffer, joueurs: readonly string[], maintenant: Date): Promise<Map<string, Portrait>> {
-  const jour = jourDeJeu(maintenant);
-  const lignes = joueurs.length === 0 ? [] : (await c.query<{ joueur: string; texte: string; moment: 'entree' | 'jour'; chiffre: Buffer; jour: string | null }>(
-    `SELECT r.joueur_id AS joueur, r.texte_id AS texte, r.moment, r.chiffre, k.jour::text AS jour
-       FROM reponse r LEFT JOIN calendrier k ON k.texte_id = r.texte_id
-      WHERE r.joueur_id = ANY ($1::uuid[]) AND (r.moment = 'entree' OR k.jour <= $2::date)`,
-    [joueurs, ajouterJours(jour, -2)])).rows;
-  const textes = await lireTextes(c, [...new Set(lignes.map((l) => l.texte))]);
-  const parJoueur = new Map<string, ReponseDatee[]>(joueurs.map((j) => [j, []]));
-  for (const l of lignes) {
-    const t = textes.get(l.texte);
-    const r = dechiffrerReponse(cle, l.joueur, l.texte, l.chiffre);
-    if (t === undefined || r === null) throw new Error('cercle vu : une réponse ne s’ouvre pas');
-    parJoueur.get(l.joueur)?.push({
-      texte: texteMoteur(t), reponse: { niveau: r.position, raison: r.raison === 0 ? 'aucune' : r.raison },
-      entree: l.moment === 'entree', jour: l.jour === null ? 0 : jourDeDateISO(l.jour), instant: 0,
-    });
-  }
-  const D = jourDeDateISO(jour);
-  return new Map(joueurs.map((j) => [j, portraitVu(parJoueur.get(j) ?? [], D)]));
 }
 
 /** Les huit barres « Où chacun se place » (4.2 ; règle 19), dans l'ordre des tensions (règle 16) : sur chacune, les

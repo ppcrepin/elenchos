@@ -31,11 +31,11 @@ import { ORDRE_TENSIONS } from '../../regles/tensions.ts';
 import type { ReponseMoteur } from '../../regles/types.ts';
 import { dechiffrerReponse, type ReponseClaire } from '../crypto.ts';
 import { curseurAffiche } from '../curseurs.ts';
-import { portraitDuJoueur } from '../portrait-du-joueur.ts';
+import { portraitDuJoueur, portraitsVus } from '../portrait-du-joueur.ts';
 import { champsExacts } from '../routeur.ts';
 import { lireTextes, raisonsAffichees, texteNomme, type TexteGarde } from '../textes.ts';
 import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
-import { maPlace, membresDuCercle, portraitsVus, sousLesVisages, visageDe, type MembreLu, type Place } from './cercles.ts';
+import { maPlace, membresDuCercle, sousLesVisages, visageDe, type MembreLu, type Place } from './cercles.ts';
 import type { DependancesRoutes } from './commun.ts';
 import type { TableDuModule } from './index.ts';
 

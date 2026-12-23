@@ -10,7 +10,9 @@
 //   cartes tirés pour chaque joueur, cercle et jour ;
 // - un membre longtemps absent et un membre absent la veille donnent la même chose aux autres (P-27) ;
 // - la ligne rouge du cloisonnement : un membre d'un autre cercle ne reçoit rien, un autre devineur du même cercle non plus ;
-// - `POST /api/geste` compté une fois par manche ; les lectures ne changent rien ; l'accroche des départs (règle 4).
+// - `POST /api/geste` compté une fois par manche ; les lectures ne changent rien ; l'accroche des départs (règle 4) ;
+// - R3 compte avec le curseur que voit le cercle, celui des barres du Cercle (règle 8, règle 19 lecture A ; revue du
+//   lot 4, constat 5 : une seule lecture, `portraitsVus` ; intégration 2), dans les deux modes de la base.
 // Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
 
 import assert from 'node:assert/strict';
@@ -35,7 +37,8 @@ import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot } from '../../src/serveur/textes.ts';
 import { commeLeJoueur } from '../../src/serveur/transaction.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
-import { baseDeTest, CLE_REPONSES_TEST, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
+import type { ModeRoles } from '../../src/serveur/config.ts';
+import { baseDeTest, CLE_REPONSES_TEST, contenuPublic, empreinteDe, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
 import { lecturesSansEffet } from './aides-lectures.ts';
 import { envDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
@@ -119,8 +122,9 @@ function tirageDesJournees(script: Readonly<Record<string, readonly string[]>>) 
 // ------------------------------------------------------------------------------------------------------------------
 // Un serveur du jeu avec Deviner, sans attendre Répondre (2-6) ni la révélation (2-7) : leurs parties sont remplacées
 // ici par des parties d'essai, qui ne servent qu'à fermer l'assemblage d'Aujourd'hui.
+// `avecLeCercle` : Le Cercle est servi aussi (`POST /api/cercle/voir`), pour lire les barres au même instant.
 
-async function serveurDeviner(base: BaseDeTest, depart: Date, hasard: Hasard) {
+async function serveurDeviner(base: BaseDeTest, depart: Date, hasard: Hasard, o: { avecLeCercle?: boolean } = {}) {
   const lignes: string[] = [];
   const journal = creerJournal((t) => lignes.push(t));
   const config = lireConfig(envDeTest({ CLE_REPONSES: b64url(CLE_REPONSES_TEST) }));
@@ -139,7 +143,8 @@ async function serveurDeviner(base: BaseDeTest, depart: Date, hasard: Hasard) {
   });
   lire = aujourdhui.lireAujourdhui;
   const table = assembler({
-    etat: {}, entree: {}, compte: {}, cercles: {}, aujourdhui: aujourdhui.table, deviner: deviner.table, repondre: {}, revelation: {},
+    etat: {}, entree: {}, compte: {}, cercles: o.avecLeCercle ? cercles.table : {}, aujourdhui: aujourdhui.table, deviner: deviner.table,
+    repondre: {}, revelation: {},
     vu: {}, reglages: {}, message: {}, web: {}, moi: {}, proche: {}, quitter: {}, dev: {},
   });
   const serveur = creerServeur({ config, pools, horloge, vitesse: 1, journal, table, recu: async () => {} });
@@ -765,3 +770,96 @@ describe('Deviner, servi par le serveur (2-5)', () => {
     });
   });
 });
+
+// ------------------------------------------------------------------------------------------------------------------
+// R3 et le curseur que voit le cercle (intégration 2 ; revue du lot 4, constat 5)
+//
+// Le décor, jour de jeu du mardi 17 novembre 2026, 10h : « Voisins » (Marie, Paul, Hugo, Inès, Léa) ; dix-huit textes
+// de la tension L, sens 0, T07 à T24, un par jour du 31 octobre au 17 novembre, toutes raisons hors tension (chaque
+// réponse non neutre pèse 1/2, règle 17). Paul a répondu « Tout à fait d'accord » de T07 (31 octobre) à T22 (15 novembre,
+// le jour D − 2) : seize penchants vers le pôle 0, W = 8, son curseur est net, au centre 2/12 = 1/6. Les autres n'ont
+// que l'entrée, Neutre. Marie devine T23 (le 16) : Hugo « Tout à fait d'accord » (x = 0), Paul « Plutôt pas d'accord »
+// (x = 3/4), Inès « Pas du tout d'accord » (x = 1), Léa Neutre (x = 1/2) ; médiane 5/8.
+// - Curseur de Paul net (le bon) : surprises Hugo 5/8, Paul |3/4 − 1/6| = 7/12, Inès 3/8, Léa 1/8. Les deux plus
+//   surprenants, Hugo et Paul ; le troisième, tiré parmi Inès et Léa.
+// - Curseur de Paul ignoré (médiane pour tous) : Hugo 5/8, Inès 3/8, Paul 1/8, Léa 1/8. Hugo et Inès ; le troisième,
+//   tiré parmi Paul et Léa.
+// Le tirage du troisième est écrit : Léa d'abord. La carte de Paul n'est donc servie que si R3 compte avec son curseur
+// net, et celle d'Inès, que s'il ne le fait pas. Le seizième penchant de Paul est au jour D − 2 : une lecture qui
+// s'arrêterait avant le laisserait flou (W = 15/2).
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`Deviner, R3 et le curseur que voit le cercle (intégration 2), mode « ${mode} »`, () => {
+    type Nom = 'Marie' | 'Paul' | 'Hugo' | 'Ines' | 'Lea';
+    type R = { position: 1 | 2 | 3 | 4 | 5; raison: 0 | 1 | 2 | 3 | 4 };
+    let base: BaseDeTest;
+    let s: Awaited<ReturnType<typeof serveurDeviner>>;
+    const J = {} as Record<Nom, Joueur>;
+    const M = {} as Record<Nom, string>; // le membre de chacun dans « Voisins »
+    const VOISINS = '00000000-0000-4000-8000-0000000b0151';
+    const MARDI_10H = A_PARIS('2026-11-17', 10);
+    const T = (n: number) => `T${String(n).padStart(2, '0')}`;
+    const poser = (nom: Nom, texte: string, r: R, moment: 'entree' | 'jour' = 'jour') => base.admin.query(
+      'INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, $2, $3, $4, $5)',
+      [J[nom].id, texte, moment, chiffrerReponse(CLE_REPONSES_TEST, J[nom].id, texte, r), J[nom].consentement]);
+    const jeton = (nom: Nom) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, J[nom].id, new Date('2027-03-01T00:00:00Z')));
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      const lot = lotInvente({ jours: 21, reserves: 0 });
+      for (let n = 7; n <= 24; n++) {
+        const t = lot.textes.find((x) => x.id === T(n));
+        if (!t) throw new Error(`lot inventé : ${T(n)} manque`);
+        const { id: _i, role: _r, tension: _t, sens: _s, empreinte: _e, erratum: _er, ...contenu } = t;
+        const raisons = contenu.raisons.map((r) => ({ ...r, pole: 'aucun' }));
+        await base.module('proprietaire').query(
+          "INSERT INTO texte (id, role, tension, sens, contenu, empreinte) VALUES ($1, 'jour', 'L', 0, $2, $3)",
+          [T(n), JSON.stringify({ ...contenu, raisons, titre: `Texte ${T(n)}`, ordreRaisons: ['r1', 'r2', 'r3', 'r4'] }), empreinteDe(T(n))]);
+        const jour = new Date(Date.UTC(2026, 9, 31 + n - 7)).toISOString().slice(0, 10);
+        await base.module('proprietaire').query('INSERT INTO calendrier (jour, texte_id) VALUES ($1, $2)', [jour, T(n)]);
+      }
+      const noms: readonly Nom[] = ['Marie', 'Paul', 'Hugo', 'Ines', 'Lea'];
+      for (const nom of noms) J[nom] = await nouveauJoueur(base, `${nom}-R3V`, nom[0] as string);
+      await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, 'Voisins-R3V', 'T01', 'T02', 'T03')", [VOISINS]);
+      for (const [i, nom] of noms.entries()) {
+        M[nom] = ((await base.admin.query<{ id: string }>(
+          `INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, $4, $5) RETURNING id`,
+          [VOISINS, J[nom].id, J[nom].rond, i === 0, new Date(Date.UTC(2026, 9, 5, 8, 0, i))])).rows[0] as { id: string }).id;
+        for (const t of ['T01', 'T02', 'T03']) await poser(nom, t, { position: 3, raison: 1 }, 'entree');
+      }
+      for (let n = 7; n <= 22; n++) await poser('Paul', T(n), { position: 5, raison: 0 });
+      await poser('Marie', T(23), { position: 4, raison: 0 });
+      await poser('Hugo', T(23), { position: 5, raison: 0 });
+      await poser('Paul', T(23), { position: 2, raison: 0 });
+      await poser('Ines', T(23), { position: 1, raison: 0 });
+      await poser('Lea', T(23), { position: 3, raison: 0 });
+      // Le troisième tirage de R3 (« hasard ») : Léa d'abord ; les autres tirages passent au repli.
+      const tirage = tirageDesJournees({ [`hasard|${VOISINS}|${J.Marie.id}|${jourDeDate('2026-11-17')}|`]: [J.Lea.id] });
+      s = await serveurDeviner(base, MARDI_10H, tirage.hasard, { avecLeCercle: true });
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+    });
+
+    test('Le Cercle montre le curseur net de Paul ; Deviner sert sa carte, parce que R3 compte avec ce même curseur', async () => {
+      const marie = await jeton('Marie');
+      // Le Cercle, ce mardi à 10h : sur L, seul Paul est net, au centre 1/6.
+      const vu = await s.demande('POST', '/api/cercle/voir', { jeton: marie, corps: { cercle: VOISINS } });
+      assert.equal(vu.statut, 200, vu.texte);
+      const barreL = vu.json.donnees.barres.find((b: { tension: string }) => b.tension === 'L');
+      assert.deepEqual(barreL, { tension: 'L', nets: [{ membre: M.Paul, centre: 167 }], flous: [M.Marie, M.Hugo, M.Ines, M.Lea] });
+      // Deviner, au même instant : la manche de Marie sur T23.
+      const r = await s.demande('POST', '/api/deviner/ouvrir', { jeton: marie, corps: { cercle: VOISINS } });
+      assert.equal(r.statut, 200, r.texte);
+      const auteurs = (await base.admin.query<{ auteur: string }>(
+        `SELECT k.auteur_membre_id AS auteur FROM carte k JOIN manche m ON m.id = k.manche_id
+          WHERE m.devineur_membre_id = $1 AND m.jour = '2026-11-17' AND m.texte_id = 'T23'`, [M.Marie])).rows.map((l) => l.auteur);
+      const nomDe = new Map(Object.entries(M).map(([nom, membre]) => [membre, nom]));
+      assert.deepEqual(auteurs.map((a) => nomDe.get(a)).sort(), ['Hugo', 'Lea', 'Paul'],
+        'Hugo et Paul, les plus surprenants avec le curseur net de Paul ; Léa, tirée ; Inès ne l’est que si ce curseur est ignoré');
+    });
+  });
+}
