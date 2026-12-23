@@ -145,6 +145,11 @@ export const MOI_DE_MARIE: Moi = {
 export const TEMPERAMENTS_PLUSIEURS: Moi['temperaments'] = [
   { temperament: 'original', cercle: 'Amis' }, { temperament: 'pont', cercle: 'Famille' }, { temperament: 'mesure', cercle: null },
 ];
+/** Le même tempérament dans deux cercles (R9), puis Le Mesuré : « Le Pont (Famille, Amis) · Le Mesuré »
+ *  (mots-jeu-entier.md, partie 1). */
+export const TEMPERAMENTS_DEUX_CERCLES: Moi['temperaments'] = [
+  { temperament: 'pont', cercle: 'Famille' }, { temperament: 'pont', cercle: 'Amis' }, { temperament: 'mesure', cercle: null },
+];
 
 /** 5.2 : neuf semaines de titres, la plus récente d'abord, dans deux cercles ; jamais de total. Les trois premières et
  *  la dernière sont celles de la maquette. */

@@ -14,9 +14,10 @@
 //   (docs/etape-6/rapports/premier-jour-ux-deux-mots.md, partie 1). Pleine, la barre n'est pas lue : la ligne qui suit
 //   le dit (premier-jour-ux-voiceover-curseurs.md, partie 1).
 // - « Moi en entier » (lot 6 du jeu entier, docs/etape-6/plan-jeu-entier-avant-sortie.md) : les mots des maquettes 4.1,
-//   5.2 et 5.3 (D-014), et rien d'autre. Ce qu'elles ne disent pas vaut « A_ECRIRE », avec en commentaire ce qu'il doit
-//   dire et d'où il doit venir : UX, par le lot des mots (lot M). Les noms des titres, des badges et des tempéraments, et
-//   « Le Pont (Famille) », sont ceux de commun.js.
+//   5.2 et 5.3 (D-014), puis ceux d'UX (lot M), docs/etape-6/mots-jeu-entier.md, parties 1, 3, 4 et 16, qui
+//   remplacent les mots que le lot laissait à écrire. Chaque clé dit en commentaire son nom dans ce fichier des mots,
+//   quand il diffère (« Comment lire » permet de ranger autrement ; les mots ne changent pas). Les noms des titres, des
+//   badges et des tempéraments, et « Le Pont (Famille) », sont ceux de commun.js.
 
 export const MOI = Object.freeze({
   portrait: Object.freeze({
@@ -34,56 +35,64 @@ export const MOI = Object.freeze({
    *  curseurs-dessin-game-design.md, partie 3 ; la règle est dans ecrans/moi.js). */
   dAutres: 'Les prochains textes en ajouteront d’autres.',
 
-  /** Les trois sous-onglets sous l'en-tête (maquettes 4.1, 5.2, 5.3, 5.11). */
+  /** Les trois sous-onglets sous l'en-tête (maquettes 4.1, 5.2, 5.3, 5.11). Mots : `MOI.onglets`. */
   sousOnglets: Object.freeze({ portrait: 'Portrait', titres: 'Titres', historique: 'Historique' }),
 
-  /** Tes tempéraments, en tête du portrait (4.1 ; R9, règle 13), dans une boîte. */
+  /** Tes tempéraments, en tête du portrait (4.1 ; R9, règle 13), dans une boîte. Mots : `MOI.temperament`. Le même
+   *  tempérament dans deux cercles s'écrit une fois : « Le Pont (Famille, Amis) » (mots-jeu-entier.md, partie 1). */
   temperaments: Object.freeze({
-    /** Un seul : « Ton tempérament : Le Pont (Famille). » (maquette 4.1, avec le nom du cercle de R9), puis sa ligne. */
+    /** Un seul, en gras : « Ton tempérament : Le Pont (Famille). » (maquette 4.1, avec le nom du cercle de R9), puis
+     *  sa ligne. Mots : `MOI.temperament.un`. */
     un: 'Ton tempérament : {temperament}.',
-    // Plusieurs : la maquette 4.1 n'en montre qu'un. À écrire par UX (lot M) : le pluriel de la ligne de 4.1, suivi de
-    // la liste, « L’Original (Amis) · Le Mesuré » ; par exemple « Tes tempéraments : {temperaments}. ».
-    plusieurs: 'A_ECRIRE',
-    /** La ligne qui dit ce qu'il veut dire, après le nom, quand il n'y en a qu'un (maquette 4.1). */
+    /** Plusieurs, en gras jusqu'aux deux-points : « Tes tempéraments : Le Pont (Famille) · Le Mesuré. », sans leurs
+     *  lignes, que Titres donne (mots-jeu-entier.md, parties 1 et 16). Mots : `MOI.temperament.plusieurs`, écrit avec
+     *  `{liste}` ; la variable prend ici le nom que le code remplit. */
+    plusieurs: 'Tes tempéraments : {temperaments}.',
+    /** La ligne qui dit ce qu'il veut dire : après le nom dans Portrait quand il n'y en a qu'un (maquette 4.1), et
+     *  dans Titres quand il y en a plusieurs. Mots : `MOI.temperament.lignes`. */
     descriptions: Object.freeze({
-      pont: 'Souvent au centre quand le cercle est divisé.',
-      // À écrire par UX (lot M), sur le modèle de la ligne du Pont de 4.1 : L'Original (règle 13 : souvent du côté
-      // d'au plus un tiers du cercle), Le Mesuré (Neutre sur au moins un tiers de ses réponses), Le Tranché (« Très … »
-      // sur au moins la moitié).
-      original: 'A_ECRIRE',
-      mesure: 'A_ECRIRE',
-      tranche: 'A_ECRIRE',
+      /** La maquette 4.1 disait « Souvent au centre quand le cercle est divisé. » ; les mots de la règle 13 de
+       *  produit.md la remplacent (mots-jeu-entier.md, partie 1 : « validé, modifié », par délégation). */
+      pont: 'Souvent neutre quand le cercle se partage.',
+      original: 'Souvent à contre-courant du cercle.',
+      mesure: 'Souvent neutre.',
+      tranche: 'Souvent très favorable ou très défavorable.',
     }),
   }),
-  /** Avant les curseurs encore flous, quand il y en a de nets au-dessus (maquette 4.1). */
+  /** Avant les curseurs encore flous, quand il y en a de nets au-dessus (maquette 4.1). Mots : `MOI.portrait.encoreFlous`. */
   encoreFlous: 'Encore flous',
 
   /** 5.2, Mes titres. */
   titres: Object.freeze({
-    /** « Tempérament : Le Pont (Famille) » (maquette 5.2). */
+    /** « Tempérament : Le Pont (Famille) » (maquette 5.2), en gras jusqu'aux deux-points, sans sa ligne. */
     temperament: 'Tempérament :',
-    // Plusieurs tempéraments : la maquette 5.2 n'en montre qu'un. À écrire par UX (lot M) : le pluriel de « Tempérament : ».
-    temperaments: 'A_ECRIRE',
-    /** Une semaine, dans un cercle : « Le Devin, Le Fidèle · Famille » (maquette 5.2). */
+    /** Plusieurs tempéraments : le mot en gras, puis chacun sur sa ligne avec sa ligne de sens (mots-jeu-entier.md,
+     *  partie 3). */
+    temperaments: 'Tempéraments :',
+    /** Un tempérament et sa ligne, quand il y en a plusieurs : « Le Mesuré : souvent neutre. » ; la ligne est celle de
+     *  `temperaments.descriptions`, avec une minuscule (mots-jeu-entier.md, partie 3). */
+    temperamentEtLigne: '{temperament} : {ligne}',
+    /** Une semaine, dans un cercle : « Le Devin, Le Fidèle · Famille » (maquette 5.2). Mots : `MOI.titres.ligne`. */
     dansLeCercle: '{titres} · {cercle}',
-    // Aucun titre encore (le cas de tous, les premières semaines) : la maquette 5.2 n'a pas cet état. À écrire par UX
-    // (lot M) : une ligne qui dit que les titres de la semaine se montreront ici, sans total ni comparaison (R7).
-    aucun: 'A_ECRIRE',
+    /** Aucun titre encore (le cas de tous, les premières semaines), sans total ni comparaison (R7) : mots-jeu-entier.md,
+     *  parties 3 et 16 (la partie 16 l'emporte sur la variante « Ils sont annoncés… »). */
+    aucun: 'Pas encore de titre. Les titres sont annoncés le dimanche à 18h.',
   }),
 
   /** 5.3, l'historique. */
   historique: Object.freeze({
-    /** « Jeudi 3 avril · Caméras intelligentes dans les gares » (maquette 5.3). */
+    /** « Jeudi 3 avril · Caméras intelligentes dans les gares » (maquette 5.3). Mots : `MOI.historique.ligne`. */
     texte: '{quand} · {titre}',
-    /** « Favorable · révélé vendredi à 18h » (maquette 5.3) ; « Favorable » seul avant la révélation. */
+    /** « Favorable · révélé vendredi à 18h » (maquette 5.3) ; « Favorable » seul avant la révélation. Mots :
+     *  `MOI.historique.reponseRevelee` ; la réponse seule (`MOI.historique.reponse`) n'a pas besoin de gabarit. */
     reponse: '{position} · {revelation}',
-    // Sous la phrase du jour d'un texte sorti des portraits (règle 20 ; `LigneHistorique.corrige`). Le mot d'UX de la
-    // phase 0 existe : « Texte corrigé après ta réponse. » (CONTRAT.md, partie 11, « Texte corrigé » ; annexe d'UX de
-    // docs/etape-6/contenu-test.md, e) ; il n'est ni dans les maquettes ni encore dans textes/ : à poser par le lot M.
-    corrige: 'A_ECRIRE',
-    // Aucune réponse (un compte sans défi d'entrée, comme celui du porteur à l'étape 1, D-068) : la maquette 5.3 n'a
-    // pas cet état. À écrire par UX (lot M).
-    aucune: 'A_ECRIRE',
+    /** En petit, sous la réponse d'un texte sorti des portraits (règle 20 ; `LigneHistorique.corrige`) : le mot d'UX de
+     *  la phase 0 (CONTRAT.md, partie 11), repris par mots-jeu-entier.md, partie 4. La phrase du jour n'est pas dans la
+     *  liste (même partie). */
+    corrige: 'Texte corrigé après ta réponse.',
+    /** Aucune réponse : seulement un compte ouvert sans défi d'entrée (D-068 ; règle 15) ; il ne se voit que si la
+     *  liste est vide (mots-jeu-entier.md, parties 4 et 16). */
+    aucune: 'Pas encore de réponse.',
   }),
 
   // Tourner la page d'une liste qui ne tient pas dans l'écran (D-112, point 2 : « Une liste longue (l'historique, les

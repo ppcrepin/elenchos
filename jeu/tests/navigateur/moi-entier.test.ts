@@ -3,13 +3,15 @@
 // - aucune page ne défile (D-112) : Moi, Mes titres et l'historique tiennent dans la hauteur visible aux trois tailles
 //   de l'écran entier (375 × 667, 393 × 852, 360 × 780), avec la taille de texte par défaut ; une liste qui ne tient
 //   pas se montre par pages, chaque ligne une fois, dans l'ordre servi, et les gestes de page se voient ;
-// - les tempéraments en tête du portrait (4.1 ; R9) : un seul avec sa ligne, plusieurs en liste, aucun sans boîte ;
-//   « Encore flous » avant le premier flou quand des nets le précèdent ;
-// - Mes titres (5.2) : « Tempérament : Le Pont (Famille) », une ligne par semaine, une par cercle dans la semaine, sans
-//   total (R7) ;
-// - l'historique (5.3) : « Jeudi 3 avril · {titre} », « Favorable · révélé vendredi à 18h », la phrase du jour, la
-//   mention d'un texte corrigé (règle 20) sous elle ; une ligne ouvre la fiche (5.4), dont « Retour » ramène à la même
-//   page, la main sur la ligne touchée ;
+// - les tempéraments en tête du portrait (4.1 ; R9) : un seul avec sa ligne, plusieurs en liste (en gras jusqu'aux
+//   deux-points, le même dans deux cercles écrit une fois), aucun sans boîte ; « Encore flous » avant le premier flou
+//   quand des nets le précèdent ;
+// - Mes titres (5.2) : « Tempérament : Le Pont (Famille) », ou plusieurs, chacun avec sa ligne de sens ; une ligne par
+//   semaine, une par cercle dans la semaine, sans total (R7) ;
+// - l'historique (5.3) : « Jeudi 3 avril · {titre} », « Favorable · révélé vendredi à 18h », sans la phrase du jour, la
+//   mention d'un texte corrigé (règle 20) sous la réponse ; une ligne ouvre la fiche (5.4), dont « Retour » ramène à la
+//   même page, la main sur la ligne touchée ;
+// - les mots d'UX (docs/etape-6/mots-jeu-entier.md, parties 1, 3, 4, 9.1 et 16) ;
 // - les sous-onglets : le courant marqué, la main posée sur lui ; Moi revient au portrait quand on quitte l'onglet ;
 // - les échecs : le réseau coupé, un serveur qui ne sert pas encore ces routes ; rien de l'ancien compte au suivant.
 // Données inventées (moi-donnees.ts).
@@ -21,7 +23,7 @@ import {
   attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande,
   type PageOuverte, type Taille,
 } from './harnais.ts';
-import { HISTORIQUE_DE_MARIE, MOI_DE_MARIE, MOI_DE_THOMAS, TEMPERAMENTS_PLUSIEURS, TITRES_DE_MARIE } from './moi-donnees.ts';
+import { HISTORIQUE_DE_MARIE, MOI_DE_MARIE, MOI_DE_THOMAS, TEMPERAMENTS_DEUX_CERCLES, TEMPERAMENTS_PLUSIEURS, TITRES_DE_MARIE } from './moi-donnees.ts';
 
 after(fermerLesNavigateurs);
 
@@ -188,7 +190,7 @@ describe('Moi en entier : le portrait (4.1)', () => {
     try {
       const boite = p.page.locator('section[data-ecran="moi"] .box');
       assert.equal(await boite.count(), 1);
-      assert.equal(m(await boite.innerText()), m('Ton tempérament : Le Pont (Famille). Souvent au centre quand le cercle est divisé.'));
+      assert.equal(m(await boite.innerText()), m('Ton tempérament : Le Pont (Famille). Souvent neutre quand le cercle se partage.'));
       assert.equal(m(await boite.locator('b').innerText()), m('Ton tempérament : Le Pont (Famille).'));
       // Les sous-onglets, sous l'en-tête : Portrait marqué, les deux autres à toucher.
       assert.deepEqual((await p.page.locator('.subtabs > *').allInnerTexts()).map(m), ['portrait', 'titres', 'historique']);
@@ -208,26 +210,28 @@ describe('Moi en entier : le portrait (4.1)', () => {
     }
   });
 
-  test('plusieurs tempéraments : leur liste, L’Original et Le Pont avec leur cercle ; aucun : pas de boîte, pas d’« Encore flous »', async () => {
-    const plusieurs = serveur({ moi: () => ({ ...MOI_DE_MARIE, temperaments: TEMPERAMENTS_PLUSIEURS }) });
-    const p = await versMoi(plusieurs, QUINZE);
+  test('plusieurs tempéraments : leur liste seule, en gras jusqu’aux deux-points, le même dans deux cercles écrit une fois ; aucun : pas de boîte, pas d’« Encore flous »', async () => {
+    const p = await versMoi(serveur({ moi: () => ({ ...MOI_DE_MARIE, temperaments: TEMPERAMENTS_PLUSIEURS }) }), QUINZE);
     try {
-      // La phrase au pluriel est à écrire par UX : d'ici là, la boîte le dit, sans ligne de description.
-      assert.equal(m(await p.page.locator('section[data-ecran="moi"] .box').innerText()), 'a_ecrire');
+      const boite = p.page.locator('section[data-ecran="moi"] .box');
+      assert.equal(m(await boite.innerText()), m("Tes tempéraments : L'Original (Amis) · Le Pont (Famille) · Le Mesuré."));
+      assert.equal(m(await boite.locator('b').innerText()), m('Tes tempéraments :'));
     } finally {
       await p.fermer();
     }
-    // Avec une phrase essayée à sa place (remplacée dans le fichier servi), la liste se lit, dans l'ordre servi.
-    const essai = await ouvrirPage({ taille: QUINZE.taille, ecran: QUINZE.ecran, pont: { jeton: COMPTE, accord: 'granted' }, api: plusieurs.repondre,
-      remplacer: [{ fichier: 'textes/moi.js', de: "plusieurs: 'A_ECRIRE',", par: "plusieurs: 'Tes tempéraments : {temperaments}.'," }] });
+    const deux = await versMoi(serveur({ moi: () => ({ ...MOI_DE_MARIE, temperaments: TEMPERAMENTS_DEUX_CERCLES }) }), QUINZE);
     try {
-      await attendreEcran(essai.page, 'aujourdhui');
-      await essai.page.getByRole('button', { name: 'Moi', exact: true }).click();
-      await attendreEcranCharge(essai.page, 'moi');
-      assert.equal(m(await essai.page.locator('section[data-ecran="moi"] .box').innerText()),
-        m("Tes tempéraments : L'Original (Amis) · Le Pont (Famille) · Le Mesuré."));
+      assert.equal(m(await deux.page.locator('section[data-ecran="moi"] .box').innerText()), m('Tes tempéraments : Le Pont (Famille, Amis) · Le Mesuré.'));
     } finally {
-      await essai.fermer();
+      await deux.fermer();
+    }
+    // Un seul tempérament, dans deux cercles : la forme d'un seul, avec sa ligne.
+    const un = await versMoi(serveur({ moi: () => ({ ...MOI_DE_MARIE, temperaments: TEMPERAMENTS_DEUX_CERCLES.slice(0, 2) }) }), QUINZE);
+    try {
+      assert.equal(m(await un.page.locator('section[data-ecran="moi"] .box').innerText()),
+        m('Ton tempérament : Le Pont (Famille, Amis). Souvent neutre quand le cercle se partage.'));
+    } finally {
+      await un.fermer();
     }
     const q = await versMoi(serveur({ moi: () => MOI_DE_THOMAS }));
     try {
@@ -265,12 +269,31 @@ describe('Moi en entier : Mes titres (5.2)', () => {
     }
   });
 
-  test('aucun titre : la ligne d’attente (à écrire par UX), sans liste ni geste de page', async () => {
+  test('plusieurs tempéraments : « Tempéraments : », puis chacun sur sa ligne avec sa ligne de sens ; le même dans deux cercles écrit une fois', async () => {
+    const titres: MesTitres = { ...TITRES_DE_MARIE, temperaments: [...TEMPERAMENTS_PLUSIEURS, { temperament: 'pont', cercle: 'Amis' }] };
+    const p = await versMoi(serveur({ titres: () => titres }), QUINZE);
+    try {
+      await sousOnglet(p.page, 'Titres');
+      const tete = p.page.locator('section[data-ecran="moi"] .corps > p').filter({ hasText: 'Tempéraments' });
+      assert.deepEqual((await tete.innerText()).split('\n').map(m), [
+        m('Tempéraments :'), m("L'Original (Amis) : souvent à contre-courant du cercle."),
+        m('Le Pont (Famille, Amis) : souvent neutre quand le cercle se partage.'), m('Le Mesuré : souvent neutre.'),
+      ]);
+      assert.equal(m(await tete.locator('b').innerText()), m('Tempéraments :'));
+      const d = await hauteurs(p.page);
+      assert.ok(d.contenu <= d.visible + 1, `${d.contenu} px pour ${d.visible}`);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('aucun titre : « Pas encore de titre. Les titres sont annoncés le dimanche à 18h. », sans liste ni geste de page', async () => {
     const p = await versMoi(serveur({ titres: () => ({ temperaments: [], semaines: [] }) }));
     try {
       await sousOnglet(p.page, 'Titres');
       assert.equal(await p.page.locator('[data-ligne-de-page]').count(), 0);
       assert.equal(await p.page.locator('[data-page]').count(), 0);
+      contient(await texte(p.page), ['Pas encore de titre. Les titres sont annoncés le dimanche à 18h.']);
       assert.ok(!(await texte(p.page)).includes('tempérament'));
     } finally {
       await p.fermer();
@@ -279,27 +302,30 @@ describe('Moi en entier : Mes titres (5.2)', () => {
 });
 
 describe('Moi en entier : l’historique (5.3) et la fiche (5.4)', () => {
-  test('une ligne par réponse : le jour et le titre, la position et la révélation, la phrase du jour ; la mention sous le texte corrigé seul', async () => {
+  test('une ligne par réponse : le jour et le titre, la position et la révélation, sans la phrase du jour ; la mention sous la réponse du texte corrigé seul', async () => {
     const p = await versMoi(serveur(), QUINZE);
     try {
       await sousOnglet(p.page, 'Historique');
       const ligne = (id: string) => p.page.locator(`[data-texte="${id}"]`);
-      assert.equal(m(await ligne('T40').innerText()), m('Vendredi 4 avril · Permis de conduire dès 17 ans Aujourd’hui, tu as fait passer la précaution avant l’innovation. Défavorable'),
-        'pas encore révélé : la position seule');
-      assert.equal(m(await ligne('T39').innerText()), m('Jeudi 3 avril · Caméras intelligentes dans les gares Aujourd’hui, tu as fait passer la sécurité avant la liberté. Favorable · révélé vendredi à 18h'));
-      // La phrase du jour sous les deux colonnes ; la colonne de la réponse reste à droite.
+      assert.equal(m(await ligne('T40').innerText()), m('Vendredi 4 avril · Permis de conduire dès 17 ans Défavorable'), 'pas encore révélé : la position seule');
+      assert.equal(m(await ligne('T39').innerText()), m('Jeudi 3 avril · Caméras intelligentes dans les gares Favorable · révélé vendredi à 18h'));
+      assert.ok(!(await texte(p.page)).includes(m('Aujourd’hui, tu')), 'la phrase du jour n’est pas dans la liste (mots, partie 4)');
+      // Deux colonnes : la réponse à droite.
       const place = await ligne('T39').evaluate((e) => {
-        const [gauche, phrase, droite] = [...e.children].map((x) => x.getBoundingClientRect());
-        return {
-          phraseSous: (phrase?.top ?? 0) >= Math.max(gauche?.bottom ?? 0, droite?.bottom ?? 0) - 1,
-          reponseADroite: (droite?.left ?? 0) > (gauche?.right ?? 0),
-        };
+        const [gauche, droite] = [...e.children].map((x) => x.getBoundingClientRect());
+        return { colonnes: e.children.length, reponseADroite: (droite?.left ?? 0) > (gauche?.right ?? 0) };
       });
-      assert.deepEqual(place, { phraseSous: true, reponseADroite: true });
-      // La mention sous la phrase du texte sorti des portraits, et sous lui seul (les mots sont à écrire par UX).
-      const corrige = await ligne('T37').locator('div.small').allInnerTexts();
-      assert.deepEqual(corrige.map(m).slice(1), ['a_ecrire']);
-      for (const id of ['T40', 'T39', 'T38', 'T36']) assert.equal(await ligne(id).locator('div.small').count(), 1, id);
+      assert.deepEqual(place, { colonnes: 2, reponseADroite: true });
+      // La mention, en petit, sous la réponse du texte sorti des portraits, dans sa colonne ; sous lui seul.
+      assert.equal(m(await ligne('T37').innerText()), m('Mardi 1er avril · Éoliennes en mer près des côtes Neutre · révélé mercredi à 18h Texte corrigé après ta réponse.'));
+      const sous = await ligne('T37').evaluate((e) => {
+        const droite = e.children[1];
+        const mention = droite?.querySelector('.small')?.getBoundingClientRect();
+        const reponse = droite?.firstChild ? (() => { const r = e.ownerDocument.createRange(); r.selectNodeContents(droite.firstChild); return r.getBoundingClientRect(); })() : null;
+        return mention !== undefined && reponse !== null && mention.top >= reponse.bottom - 1 && mention.right <= (droite?.getBoundingClientRect().right ?? 0) + 0.5;
+      });
+      assert.equal(sous, true, 'sous la réponse, dans sa colonne');
+      assert.equal(await p.page.locator('[data-texte] .small').count(), 1, 'la mention sous le seul texte corrigé');
       assert.deepEqual(await verifierEcran(p.page), []);
     } finally {
       await p.fermer();

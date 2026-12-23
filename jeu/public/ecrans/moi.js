@@ -21,15 +21,18 @@
 // - sous l'en-tête, les trois sous-onglets des maquettes, « Portrait », « Titres », « Historique » (4.1, 5.2, 5.3,
 //   5.11). Moi s'ouvre sur le portrait ; un sous-onglet se garde le temps de l'onglet, fiche d'un texte comprise, et Moi
 //   revient au portrait quand on quitte l'onglet ;
-// - en tête du portrait, tes tempéraments dans une boîte (4.1 ; R9) : un seul, avec sa ligne ; plusieurs, leur liste,
-//   L'Original et Le Pont suivis du nom de leur cercle ; aucun (le cas de tous, les huit premières semaines), pas de
-//   boîte. Puis « Encore flous » avant le premier curseur flou, quand il y en a de nets au-dessus (4.1) ;
-// - Mes titres (5.2, `GET /api/moi/titres`) : tes tempéraments, puis une ligne par semaine, la plus récente d'abord,
-//   « Le Devin, Le Fidèle · Famille », une ligne par cercle ; jamais de total (R7) ;
+// - en tête du portrait, tes tempéraments dans une boîte (4.1 ; R9) : un seul, en gras, avec sa ligne ; plusieurs, leur
+//   liste seule, en gras jusqu'aux deux-points ; L'Original et Le Pont suivis du nom de leur cercle, le même tempérament
+//   dans deux cercles écrit une fois, « Le Pont (Famille, Amis) » ; aucun (le cas de tous, les huit premières
+//   semaines), pas de boîte. Puis « Encore flous » avant le premier curseur flou, quand il y en a de nets au-dessus ;
+// - Mes titres (5.2, `GET /api/moi/titres`) : tes tempéraments (plusieurs : chacun sur sa ligne, avec sa ligne de
+//   sens), puis une ligne par semaine, la plus récente d'abord, « Le Devin, Le Fidèle · Famille », une ligne par
+//   cercle ; jamais de total (R7) ;
 // - l'historique (5.3, `GET /api/moi/historique`) : une ligne par réponse, la plus récente d'abord, « Jeudi 3 avril ·
-//   {titre} », « Favorable · révélé vendredi à 18h », puis la phrase du jour, et sous elle la mention d'un texte sorti
-//   des portraits (règle 20). Toucher une ligne ouvre la fiche du texte (5.4, `ouvrirFiche`, ecrans/revelation.js) ; sa
-//   « Retour » ramène ici, sur la même page, la main sur la ligne touchée.
+//   {titre} », « Favorable · révélé vendredi à 18h », et sous la réponse la mention d'un texte sorti des portraits
+//   (règle 20) ; la phrase du jour n'y est pas. Toucher une ligne ouvre la fiche du texte (5.4, `ouvrirFiche`,
+//   ecrans/revelation.js) ; sa « Retour » ramène ici, sur la même page, la main sur la ligne touchée.
+// Les mots sont ceux des maquettes, puis ceux d'UX (docs/etape-6/mots-jeu-entier.md, parties 1, 3, 4, 9.1 et 16).
 //
 // AUCUNE PAGE NE DÉFILE (D-112) : l'en-tête, les sous-onglets et ce qu'ils montrent tiennent dans la hauteur visible,
 // de 375 × 667 aux grands écrans, avec la taille de texte par défaut. Une liste qui ne tient pas se montre par pages
@@ -79,6 +82,7 @@ import { ouvrirFiche } from './revelation.js';
 /** @typedef {import('../../src/contrat.ts').Historique} Historique */
 /** @typedef {import('../../src/contrat.ts').LigneHistorique} LigneHistorique */
 /** @typedef {import('../../src/contrat.ts').TemperamentAffiche} TemperamentAffiche */
+/** @typedef {import('../../src/contrat.ts').Temperament} Temperament */
 /** @typedef {import('../../src/contrat.ts').IdTexte} IdTexte */
 /** @typedef {import('../composants.js').EnfantSimple} EnfantSimple */
 /** Le sous-onglet de Moi. @typedef {'portrait' | 'titres' | 'historique'} SousOnglet */
@@ -350,16 +354,57 @@ function nomDuTemperament(x) {
   return x.cercle === null ? t(nom) : remplir(C.temperamentDuCercle, { temperament: t(nom), cercle: x.cercle });
 }
 
-/** Tes tempéraments, en tête du portrait (4.1) : un seul, avec sa ligne ; plusieurs, leur liste. Aucun : rien.
- *  @param {readonly TemperamentAffiche[]} liste */
+/** Tes tempéraments, un nom par tempérament, dans l'ordre servi : le même dans deux cercles s'écrit une fois, « Le Pont
+ *  (Famille, Amis) », pour que la liste ait quatre noms au plus (mots-jeu-entier.md, partie 1).
+ *  @param {readonly TemperamentAffiche[]} liste @returns {{ temperament: Temperament, nom: string }[]} */
+function temperamentsRegroupes(liste) {
+  /** @type {Map<Temperament, string[]>} */
+  const cercles = new Map();
+  for (const x of liste) {
+    const deja = cercles.get(x.temperament) ?? [];
+    if (x.cercle !== null) deja.push(x.cercle);
+    cercles.set(x.temperament, deja);
+  }
+  return [...cercles.entries()].map(([temperament, ou]) => ({
+    temperament, nom: nomDuTemperament({ temperament, cercle: ou.length === 0 ? null : ou.join(', ') }),
+  }));
+}
+
+/** Une phrase en gras jusqu'à ses deux-points, le reste en clair : « **Tes tempéraments :** Le Pont (Famille) · Le
+ *  Mesuré. » (mots-jeu-entier.md, partie 1). @param {string} phrase @returns {EnfantSimple[]} */
+function grasJusquAuxDeuxPoints(phrase) {
+  const i = phrase.indexOf(':');
+  return i < 0 ? [h('b', null, phrase)] : [h('b', null, phrase.slice(0, i + 1)), phrase.slice(i + 1)];
+}
+
+/** Tes tempéraments, en tête du portrait (4.1) : un seul, en gras, avec sa ligne ; plusieurs, leur liste seule (leurs
+ *  lignes sont dans Titres). Aucun : rien. @param {readonly TemperamentAffiche[]} liste */
 function boiteDesTemperaments(liste) {
-  const [seul] = liste;
+  const regroupes = temperamentsRegroupes(liste);
+  const [seul] = regroupes;
   if (seul === undefined) return null;
-  if (liste.length === 1) {
-    return boite(p([h('b', null, remplir(M.temperaments.un, { temperament: nomDuTemperament(seul) })), ' ',
+  if (regroupes.length === 1) {
+    return boite(p([h('b', null, remplir(M.temperaments.un, { temperament: seul.nom })), ' ',
       t(M.temperaments.descriptions[seul.temperament])]));
   }
-  return boite(p(h('b', null, remplir(M.temperaments.plusieurs, { temperaments: liste.map(nomDuTemperament).join(' · ') }))));
+  return boite(p(grasJusquAuxDeuxPoints(remplir(M.temperaments.plusieurs, { temperaments: regroupes.map((x) => x.nom).join(' · ') }))));
+}
+
+/** Les tempéraments en tête de Mes titres (5.2) : un seul, « **Tempérament :** Le Pont (Famille) », sans sa ligne,
+ *  comme la maquette ; plusieurs, « **Tempéraments :** », puis chacun sur sa ligne avec sa ligne de sens, « Le
+ *  Mesuré : souvent neutre. » (mots-jeu-entier.md, partie 3). @param {readonly TemperamentAffiche[]} liste */
+function temperamentsDesTitres(liste) {
+  const regroupes = temperamentsRegroupes(liste);
+  const [seul] = regroupes;
+  if (seul === undefined) return null;
+  if (regroupes.length === 1) return p([h('b', null, t(M.titres.temperament)), ' ', seul.nom]);
+  /** @type {EnfantSimple[]} */
+  const lignes = [h('b', null, t(M.titres.temperaments))];
+  for (const x of regroupes) {
+    const sens = t(M.temperaments.descriptions[x.temperament]);
+    lignes.push(h('br'), remplir(M.titres.temperamentEtLigne, { temperament: x.nom, ligne: sens.charAt(0).toLowerCase() + sens.slice(1) }));
+  }
+  return p(lignes);
 }
 
 /** La page ouverte d'une liste : ses lignes, et les gestes qui la tournent (en bas, au-dessus des onglets ; aucun si
@@ -511,10 +556,7 @@ function dessinerTitres(vue, g, onglets) {
     return ecranDeMoi(vue, g, onglets, [avisDeLaListe(), memoire.avisListe === null ? h('div', { 'aria-busy': 'true' }) : null], null, 'titres');
   }
   const page = pageOuverte('titres', x.semaines, g);
-  const [seul] = x.temperaments;
-  const temperaments = seul === undefined ? null
-    : p([h('b', null, t(x.temperaments.length === 1 ? M.titres.temperament : M.titres.temperaments)), ' ',
-      x.temperaments.map(nomDuTemperament).join(' · ')]);
+  const temperaments = temperamentsDesTitres(x.temperaments);
   const semaines = page.lignes.map((w) => {
     // Une ligne par cercle, dans l'ordre du serveur (les cercles dans l'ordre d'arrivée, puis les distinctions).
     /** @type {{ cercle: string, noms: string[] }[]} */
@@ -545,25 +587,15 @@ function dessinerTitres(vue, g, onglets) {
 function ligneDHistorique(g, l) {
   const reponse = l.revelation === null ? t(nomPosition(l.position))
     : remplir(M.historique.reponse, { position: t(nomPosition(l.position)), revelation: l.revelation });
-  // La phrase du jour, puis la mention d'un texte corrigé, chacune sur toute la largeur, sous les deux colonnes de la
-  // maquette ; posées avant la colonne de droite dans la page, et montrées après (`order`), pour que celle-ci reste la
-  // dernière de la ligne (la couleur et l'alignement de `.listrow > span:last-child`, style.css).
-  /** @param {string} texte @param {number} rang */
-  const dessous = (texte, rang) => {
-    const e = h('div', { classe: 'small' }, texte);
-    e.style.flexBasis = '100%';
-    e.style.maxWidth = 'none';
-    e.style.order = String(rang);
-    return e;
-  };
+  // Les deux colonnes de la maquette ; la mention d'un texte corrigé, en petit, sous la réponse, dans sa colonne (la
+  // couleur et l'alignement de `.listrow > span:last-child`, style.css). La phrase du jour n'est pas dans la liste
+  // (mots-jeu-entier.md, partie 4 : trois lignes par texte donneraient des pages de quatre textes au lieu de six).
   return h('button', {
     type: 'button', classe: 'listrow', 'data-ligne-de-page': '', 'data-texte': l.texte,
     geste: () => { memoire.main = { sorte: 'ligne', texte: l.texte }; ouvrirFiche(g, l.texte); },
   },
   h('span', null, remplir(M.historique.texte, { quand: l.quand, titre: l.titre })),
-  l.phraseDuJour === null ? null : dessous(l.phraseDuJour, 1),
-  l.corrige ? dessous(t(M.historique.corrige), 2) : null,
-  h('span', null, reponse));
+  h('span', null, l.corrige ? [reponse, h('br'), h('span', { classe: 'small' }, t(M.historique.corrige))] : reponse));
 }
 
 /** 5.3, l'historique. @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets */
