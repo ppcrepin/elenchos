@@ -99,6 +99,13 @@ test('les gabarits : les nombres prennent la typographie, un pseudo n’est jama
   assert.equal(typo.remplir('Et {pseudo} ?'), 'Et {pseudo}\u202f?');
 });
 
+test('`COMMUN.pages` : une seule copie, la dernière clé, après `appareil` (les lots 5 et 6 l’avaient écrite chacun ; intégration 2)', () => {
+  // Deux copies d'une clé dans un même objet ne se voient pas à l'exécution (la seconde l'emporte) : le source le dit.
+  const source = readFileSync(join(PUBLIC, 'textes', 'commun.js'), 'utf8');
+  assert.equal(source.match(/^  pages: /gm)?.length, 1, 'une seule copie');
+  assert.deepEqual(Object.keys(TEXTES.commun ?? {}).slice(-2), ['appareil', 'pages']);
+});
+
 test('« De » s’élide devant les pôles qui commencent par une voyelle, accentuée ou non, ou un h muet (lecture d’une barre ; intégration 2)', () => {
   const tensions = TEXTES.commun?.tensions as Record<string, [string, string]>;
   const lu = (pole: string) => `${typo.elideDevant(pole) ? 'D’' : 'De '}${pole}`;
