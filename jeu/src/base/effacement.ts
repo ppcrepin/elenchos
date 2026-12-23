@@ -33,6 +33,31 @@ import { CARTE, TABLES_SANS_JOUEUR } from './carte.ts';
 
 export type BilanEffacement = { joueurEfface: boolean; cerclesEffaces: number };
 
+/**
+ * L'ORDRE DES VERROUS, un seul pour tout le jeu (lot 3, docs/etape-6/rapports/lot3-construit.md, « Ce que le lot 7 doit
+ * respecter ») : d'abord les joueurs (les verrous des tempéraments, que seul le figeage du dimanche prend), puis les
+ * cercles, puis les lignes. Un départ (« Quitter », « Tout effacer », le ménage d'un cercle resté vide) prend donc
+ * d'abord le verrou de chacun de ses cercles, en ordre croissant, avant toute écriture, l'accroche des départs de Deviner
+ * comprise. La clé est celle du lot 1, sur la forme que la base écrit (`::uuid::text`, en minuscules) : celle de l'entrée
+ * (membre_avant_entree, migration de cloisonnement), du figeage et de « Quitter ». Les cercles s'ordonnent par
+ * identifiant, en texte, comme au figeage. Rend la liste prise, dans cet ordre. Reprendre un verrou déjà tenu ne
+ * l'attend pas.
+ */
+export async function verrouillerLesCercles(client: pg.ClientBase, cercles: Iterable<string>): Promise<string[]> {
+  const liste = [...new Set([...cercles].map((k) => k.toLowerCase()))].sort();
+  for (const cercle of liste) {
+    await client.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [cercle]);
+  }
+  return liste;
+}
+
+/** Les cercles où ces joueurs ont une place, lus dans la transaction (sous le module du jeu, le joueur lit les siennes). */
+export async function cerclesDe(client: pg.ClientBase, joueurs: readonly string[]): Promise<string[]> {
+  if (joueurs.length === 0) return [];
+  return (await client.query<{ cercle: string }>('SELECT DISTINCT cercle_id AS cercle FROM membre WHERE joueur_id = ANY ($1::uuid[])', [joueurs]))
+    .rows.map((l) => l.cercle);
+}
+
 /** Efface des joueurs dans une transaction déjà ouverte, sous le module du ménage, l'instant déjà déclaré
  *  (`elenchos.instant`). `jour` : la date du journal des effacements. `cerclesQuittes` : les cercles dont ces joueurs
  *  viennent de partir, dans une transaction précédente (« Tout effacer », travail 2-9, efface d'abord les places sous le
@@ -41,14 +66,13 @@ export type BilanEffacement = { joueurEfface: boolean; cerclesEffaces: number };
 export async function effacerJoueurs(client: pg.ClientBase, joueurs: string[], jour: string, cerclesQuittes: readonly string[] = []):
   Promise<{ effaces: string[]; cerclesEffaces: number }> {
   if (joueurs.length === 0) return { effaces: [], cerclesEffaces: 0 };
-  const places = await client.query<{ cercle_id: string }>(
-    'SELECT DISTINCT cercle_id FROM membre WHERE joueur_id = ANY ($1::uuid[])', [joueurs]);
-  const cercles = { rows: [...new Set([...places.rows.map((l) => l.cercle_id), ...cerclesQuittes])].map((cercle_id) => ({ cercle_id })) };
+  // Les verrous de ses cercles, avant toute écriture (« L'ORDRE DES VERROUS », plus haut).
+  const cercles = await verrouillerLesCercles(client, [...(await cerclesDe(client, joueurs)), ...cerclesQuittes]);
   await client.query('UPDATE invitation SET score_entree = NULL WHERE invite_joueur_id = ANY ($1::uuid[]) AND score_entree IS NOT NULL',
     [joueurs]);
   const effaces = (await client.query<{ id: string }>('DELETE FROM joueur WHERE id = ANY ($1::uuid[]) RETURNING id', [joueurs]))
     .rows.map((l) => l.id);
-  const cerclesEffaces = await effacerCerclesVides(client, cercles.rows.map((l) => l.cercle_id));
+  const cerclesEffaces = await effacerCerclesVides(client, cercles);
   await client.query('DELETE FROM depart WHERE joueur_id = ANY ($1::uuid[])', [joueurs]);
   if (effaces.length > 0) {
     await client.query(
@@ -62,15 +86,14 @@ export async function effacerJoueurs(client: pg.ClientBase, joueurs: string[], j
  *  cartes, liens, journées, comptes de la semaine et du texte, « déjà vu » de ce cercle). Rend leur nombre. Sous le
  *  module du ménage, seul à pouvoir effacer un cercle (roles.ts), dans une transaction déjà ouverte, à l'isolement par
  *  défaut (chaque requête voit ce qui est validé à son début). Un cercle qui a encore un membre ne bouge pas.
- *  Chaque cercle, l'un après l'autre dans l'ordre de leurs numéros, est d'abord verrouillé par le verrou de l'entrée
- *  (membre_avant_entree, migration de cloisonnement) et de « Quitter » : une entrée en cours finit avant que le cercle
- *  ne soit jugé vide, et la requête qui suit le verrou la voit. Sans lui, la requête jugeait le cercle vide, attendait la
- *  fin de l'entrée, puis l'effaçait quand même, avec la place du nouveau venu (revue de code du lot 7, constat 1,
+ *  Tous ces cercles sont d'abord verrouillés, en ordre croissant, avant le premier effacement (« L'ORDRE DES VERROUS »,
+ *  plus haut ; sans attente pour ceux que l'appelant tient déjà) : une entrée en cours finit avant que le cercle ne soit
+ *  jugé vide, et la requête qui suit le verrou la voit. Sans lui, la requête jugeait le cercle vide, attendait la fin de
+ *  l'entrée, puis l'effaçait quand même, avec la place du nouveau venu (revue de code du lot 7, constat 1,
  *  docs/etape-6/rapports/lot7-revue-code.md). */
 async function effacerCerclesVides(client: pg.ClientBase, cercles: readonly string[]): Promise<number> {
   let n = 0;
-  for (const cercle of [...new Set(cercles)].sort()) {
-    await client.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [cercle]);
+  for (const cercle of await verrouillerLesCercles(client, cercles)) {
     const vide = await client.query(
       'DELETE FROM cercle c WHERE c.id = $1 AND NOT EXISTS (SELECT 1 FROM membre m WHERE m.cercle_id = c.id)', [cercle]);
     n += vide.rowCount ?? 0;
@@ -78,16 +101,21 @@ async function effacerCerclesVides(client: pg.ClientBase, cercles: readonly stri
   return n;
 }
 
-/** Le ménage de chaque jour (menage.ts) : tous les cercles restés sans aucun membre, effacés avec leur histoire, chacun
- *  sous son verrou (`effacerCerclesVides`). Il rattrape un cercle que le second temps de « Quitter » ou de « Tout
+/** Les cercles restés sans aucun membre, dans l'ordre de leurs numéros. Un cercle naît avec son créateur, dans la même
+ *  transaction (routes/cercles.ts) : aucun cercle vivant n'est jamais vide. */
+export async function cerclesSansMembre(client: pg.ClientBase): Promise<string[]> {
+  return (await client.query<{ id: string }>(
+    'SELECT c.id FROM cercle c WHERE NOT EXISTS (SELECT 1 FROM membre m WHERE m.cercle_id = c.id) ORDER BY c.id')).rows.map((l) => l.id);
+}
+
+/** Le ménage de chaque jour (menage.ts) : les cercles restés sans aucun membre (`vides`, déjà lus et verrouillés par la
+ *  passe ; sinon, lus ici), effacés avec leur histoire, tous verrouillés avant le premier effacement
+ *  (`effacerCerclesVides`). Il rattrape un cercle que le second temps de « Quitter » ou de « Tout
  *  effacer » n'a pas effacé (le ménage en panne, ou le serveur arrêté entre les deux temps : revue de code du lot 7,
- *  constat 2 ; Juridique, docs/etape-6/rapports/qui-duree-droits-forme-juridique.md, partie 1.2). Un cercle naît avec
- *  son créateur, dans la même transaction (routes/cercles.ts) : aucun cercle vivant n'est jamais vide. Dans une
- *  transaction déjà ouverte, sous le module du ménage. Rend leur nombre. */
-export async function effacerLesCerclesVides(client: pg.ClientBase): Promise<number> {
-  const vides = await client.query<{ id: string }>(
-    'SELECT c.id FROM cercle c WHERE NOT EXISTS (SELECT 1 FROM membre m WHERE m.cercle_id = c.id) ORDER BY c.id');
-  return effacerCerclesVides(client, vides.rows.map((l) => l.id));
+ *  constat 2 ; Juridique, docs/etape-6/rapports/qui-duree-droits-forme-juridique.md, partie 1.2). Dans une transaction
+ *  déjà ouverte, sous le module du ménage. Rend leur nombre. */
+export async function effacerLesCerclesVides(client: pg.ClientBase, vides?: readonly string[]): Promise<number> {
+  return effacerCerclesVides(client, vides ?? await cerclesSansMembre(client));
 }
 
 /** `pool` : le module du ménage. `instant` : l'heure de l'horloge du serveur (horloge.ts) ; elle dit à la base si les

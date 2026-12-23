@@ -17,20 +17,22 @@
 // « TOUT EFFACER », dans cet ordre (P-33, P-38 ; règle 4 ; CONTRAT.md, 2.12) :
 // 1. lire, sous le module des comptes, la voie du compte et ses empreintes Apple : elles partent avec lui, et la
 //    révocation (point 4) en a besoin pour ne jamais révoquer le lien d'un autre compte Apple ;
-// 2. sous le module du jeu, au nom du joueur, en UNE transaction : l'accroche des départs de Deviner
+// 2. sous le module du jeu, au nom du joueur, en UNE transaction : d'abord le verrou de chacun de ses cercles, en
+//    ordre croissant, puis le sien (l'ordre des verrous du lot 3, ajout du lot 7 ; src/base/effacement.ts) ; puis
+//    l'accroche des départs de Deviner
 //    (`deviner.avantDepart`, travail 2-5 : elle retire des comptes de la semaine les cartes du jour où il était auteur ou
 //    posé, avant que la base ne les vide), puis le départ de toutes ses places (`DELETE FROM membre`, que la base
 //    permet au joueur pour les siennes ; le déclencheur membre_avant_depart fait le reste de la règle 4). Le ménage n'a
 //    pas le droit d'écrire les comptes de la semaine (roles.ts) : d'où ce premier temps ;
-// 3. sous le module du ménage, en une transaction : le joueur lui-même, et tout ce qui porte son identifiant
-//    (src/base/effacement.ts). Rejouée une fois si elle échoue : les deux temps sont sans effet la seconde fois ;
+// 3. sous le module du ménage, en une transaction : les verrous des cercles qu'il vient de quitter, puis le joueur
+//    lui-même, et tout ce qui porte son identifiant (src/base/effacement.ts). Rejouée une fois si elle échoue : les deux temps sont sans effet la seconde fois ;
 // 4. seulement ensuite, la révocation chez Apple (../revocation.ts), qui ne bloque jamais l'effacement.
 // Aucun message au cercle (D-045). L'application efface ensuite le jeton du trousseau.
 
 import type pg from 'pg';
 import type { CercleCourt, Droits, Reglages, ToutEfface, Voie } from '../../contrat.ts';
 import { pseudoComparaison } from '../../regles/cercle.ts';
-import { toutEffacer } from '../../base/effacement.ts';
+import { cerclesDe, toutEffacer, verrouillerLesCercles } from '../../base/effacement.ts';
 import { fichierDuJoueur } from '../emporter.ts';
 import { ajouterJours, partiesParis } from '../horloge.ts';
 import { typeErreur } from '../journal.ts';
@@ -174,6 +176,13 @@ export function creerReglages(d: DependancesRoutes, parties: { avantDepart: Avan
         const quittes = new Set<string>();
         const effacer = async () => {
           await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
+            // L'ordre des verrous (lot 3 ; src/base/effacement.ts) : chacun de ses cercles, en ordre croissant, puis le
+            // joueur (la seconde clé de l'entrée, membre_avant_entree, prise après celle du cercle), avant toute écriture,
+            // l'accroche des départs de Deviner comprise. Sous le verrou du joueur, aucune entrée ne se glisse plus ; une
+            // entrée finie entre la lecture et ce verrou, dans un cercle pas encore pris, fait recommencer l'effacement.
+            const cercles = await verrouillerLesCercles(c, await cerclesDe(c, [joueur]));
+            await c.query("SELECT pg_advisory_xact_lock(hashtextextended('joueur:' || $1::uuid::text, 0))", [joueur]);
+            if ((await cerclesDe(c, [joueur])).some((k) => !cercles.includes(k))) throw new Error('tout effacer : une entrée pendant le départ');
             await parties.avantDepart(c, joueur, ctx.maintenant);
             const partis = await c.query<{ cercle: string }>('DELETE FROM membre WHERE joueur_id = $1 RETURNING cercle_id AS cercle', [joueur]);
             for (const l of partis.rows) quittes.add(l.cercle);

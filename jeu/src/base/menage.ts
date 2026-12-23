@@ -31,7 +31,8 @@
 //   écrite dans P-32 (30 jours, la copie chez Scaleway ; environ quatre semaines chez Scalingo), plus 5 jours. Si une
 //   rotation s'allonge, ce nombre la suit ;
 // - en dernier, un cercle resté sans aucun membre, avec son histoire (CONTRAT.md, 2.6 ; règle proposée, D-102,
-//   point 3), sous le verrou du cercle : il rattrape le second temps de « Quitter » ou de « Tout effacer », s'il a
+//   point 3), sous le verrou du cercle, pris au début de la passe avec ceux des joueurs échus, avant toute écriture de
+//   la passe (l'ordre des verrous du lot 3, src/base/effacement.ts) : il rattrape le second temps de « Quitter » ou de « Tout effacer », s'il a
 //   échoué ou si le serveur s'est arrêté entre les deux (src/base/effacement.ts, `effacerLesCerclesVides`).
 //
 // Ce qu'il ne fait pas : l'effacement après 12 mois d'inactivité (D-045, point 1 ; P-30) et la rotation du journal des
@@ -41,7 +42,7 @@
 import type pg from 'pg';
 import { partiesParis } from '../serveur/horloge.ts';
 import type { Journal } from '../serveur/journal.ts';
-import { effacerJoueurs, effacerLesCerclesVides } from './effacement.ts';
+import { cerclesDe, cerclesSansMembre, effacerJoueurs, effacerLesCerclesVides, verrouillerLesCercles } from './effacement.ts';
 
 export type BilanMenage = {
   provisoires: number; liens: number; scores: number; connexions: number; codesRetour: number; codesEmail: number;
@@ -87,13 +88,19 @@ const ECHEANCES: [Exclude<keyof BilanMenage, 'provisoires' | 'cerclesVides'>, st
 
 /** Le travail d'une passe, dans une transaction déjà ouverte, l'instant déjà déclaré. */
 async function passe(client: pg.ClientBase, instant: Date): Promise<BilanMenage> {
-  const echus = await client.query<{ id: string }>(
-    `SELECT id FROM joueur WHERE etat = 'provisoire' AND cree_le <= instant_du_jeu() - interval '7 days'`);
-  const { effaces } = await effacerJoueurs(client, echus.rows.map((l) => l.id), partiesParis(instant).dateISO);
+  const echus = (await client.query<{ id: string }>(
+    `SELECT id FROM joueur WHERE etat = 'provisoire' AND cree_le <= instant_du_jeu() - interval '7 days'`)).rows.map((l) => l.id);
+  // L'ordre des verrous (lot 3 ; « L'ORDRE DES VERROUS », effacement.ts) : les cercles que la passe peut faire partir,
+  // ceux des joueurs échus et ceux restés sans membre, tous en ordre croissant, avant sa première écriture. Tenus
+  // jusqu'à la fin de la passe ; un cercle resté vide n'a personne qui l'attende.
+  const vides = await cerclesSansMembre(client);
+  await verrouillerLesCercles(client, [...(await cerclesDe(client, echus)), ...vides]);
+  const { effaces } = await effacerJoueurs(client, echus, partiesParis(instant).dateISO);
   const bilan = { provisoires: effaces.length } as BilanMenage;
   for (const [cle, sql] of ECHEANCES) bilan[cle] = (await client.query(sql)).rowCount ?? 0;
-  // En dernier : les verrous des cercles ne sont tenus que jusqu'à la fin de la passe, qui suit aussitôt.
-  bilan.cerclesVides = await effacerLesCerclesVides(client);
+  // En dernier, ceux qui étaient vides au début de la passe : un cercle vidé depuis, son verrou pas encore pris, attend
+  // le ménage suivant (ou le second temps de « Quitter », qui le prend lui-même).
+  bilan.cerclesVides = await effacerLesCerclesVides(client, vides);
   return bilan;
 }
 

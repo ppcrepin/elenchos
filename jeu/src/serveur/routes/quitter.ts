@@ -84,7 +84,10 @@ export async function partir(c: pg.ClientBase, p: { joueur: string; cercle: stri
   if (!UUID_TOUTE_CASSE.test(p.cercle)) return null;
   // La clé sur la forme que la base écrit (`::uuid::text`, en minuscules) : la même que celle de l'entrée
   // (`membre_avant_entree`), du figeage et du ménage, quelle que soit la casse reçue (lot 1, rapport du verrou,
-  // « Pour le lot 7 »).
+  // « Pour le lot 7 »). L'ordre des verrous (lot 3 ; src/base/effacement.ts) : le cercle d'abord, avant toute
+  // écriture, l'accroche des départs de Deviner comprise. Puis le joueur : la seconde clé de l'entrée, qu'elle prend
+  // après celle du cercle ; ce n'est pas le verrou des joueurs du figeage (ses tempéraments, une autre classe de clés),
+  // qu'aucun départ ne prend.
   await c.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [p.cercle]);
   await c.query("SELECT pg_advisory_xact_lock(hashtextextended('joueur:' || $1::uuid::text, 0))", [p.joueur]);
   const place = await maPlace(c, p.joueur, p.cercle.toLowerCase());

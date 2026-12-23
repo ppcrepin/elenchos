@@ -29,6 +29,10 @@
 //   jour, qui efface un cercle resté sans membre, et rattrape le second temps de « Quitter » quand le ménage était en
 //   panne (constat 2 : le départ est fait, la réponse le dit) ; un départ envoyé avec le numéro du cercle en majuscules prend le même
 //   verrou que l'entrée (lot 1, rapport du verrou) ;
+// - l'ordre des verrous (lot 3) : « Quitter », les deux temps de « Tout effacer » et le ménage de chaque jour prennent le
+//   verrou de chacun de leurs cercles, en ordre croissant, avant toute écriture (vu dans pg_locks : ni ligne prise, ni
+//   table écrite pendant l'attente) ; par la vraie route, un départ en vol pendant que la révélation du dimanche fige
+//   les titres : ni erreur, ni interblocage, Le Fidèle des restants figé ;
 // - la migration de « Quitter » sur une base amenée juste avant elle, avec des joueurs inventés
 //   (outils/joueurs-inventes.ts) ; un ancien serveur qui redémarre ensuite ne casse rien. Son numéro n'est écrit ici
 //   nulle part : le test la trouve par son nom.
@@ -1029,5 +1033,197 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual((await quitter(autre as { id: string })).json.donnees, { quitte: true });
       assert.equal((await base.admin.query('SELECT 1 FROM depart WHERE joueur_id = $1', [autre?.id])).rowCount, 1);
     });
+  });
+}
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`L’ordre des verrous d’un départ (lot 3 : les cercles, en ordre croissant, avant toute écriture), mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    const DIMANCHE = '2026-10-25';
+    const J: Record<string, Joueur> = {};
+    const membres = new Map<string, string>(); // « cercle:nom » → membre
+    const jetons = new Map<string, string>();
+    const C: Record<'d1' | 'd2' | 'x1' | 'x2' | 'q' | 'v1' | 'v2', string> = {
+      d1: randomUUID(), d2: randomUUID(), x1: randomUUID(), x2: randomUUID(), q: randomUUID(), v1: randomUUID(), v2: randomUUID(),
+    };
+    /** Les transactions tenues par le test : une assertion qui échoue avant de les relâcher les laisse ouvertes. */
+    const tenues = new Set<pg.PoolClient>();
+    const jeton = async (nom: string) => {
+      const deja = jetons.get(nom);
+      if (deja) return deja;
+      const j = await enTransaction(base.module('comptes'), {}, (c) =>
+        ouvrirSession(c, s.config.secretSession as Buffer, (J[nom] as Joueur).id, new Date('2027-03-01T00:00:00Z')));
+      jetons.set(nom, j);
+      return j;
+    };
+    const membre = (cercle: string, nom: string) => membres.get(`${cercle}:${nom}`) as string;
+    /** Une transaction de l'administrateur qui tient ces verrous (« cercle: » ou « joueur: », la clé du lot 1). */
+    const tenir = async (cles: string[]) => {
+      const c = await base.admin.connect();
+      tenues.add(c);
+      await c.query('BEGIN');
+      for (const k of cles) await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [k]);
+      // Relâcher deux fois ne fait rien : le test relâche à son heure, et toujours à la fin (une assertion qui échoue
+      // ne laisse rien tenu aux tests suivants).
+      return async () => {
+        if (!tenues.delete(c)) return;
+        await c.query('ROLLBACK');
+        c.release();
+      };
+    };
+    /** `corps` avec ces verrous tenus, relâchés au plus tard à la fin. */
+    const enTenant = async (cles: string[], corps: (relacher: () => Promise<void>) => Promise<void>) => {
+      const relacher = await tenir(cles);
+      try {
+        await corps(relacher);
+      } finally {
+        await relacher();
+      }
+    };
+    /** Les demandes de cette base qui attendent un verrou consultatif, avec le numéro de leur connexion. */
+    const enAttente = async () => (await base.admin.query<{ pid: number }>(
+      `SELECT pid FROM pg_locks WHERE locktype = 'advisory' AND NOT granted AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`,
+    )).rows.map((l) => l.pid);
+    const attendreQue = async (condition: () => Promise<boolean>, quoi: string) => {
+      const fin = Date.now() + 10_000;
+      while (!(await condition())) {
+        if (Date.now() > fin) throw new Error(`rien après 10 s : ${quoi}`);
+        await new Promise((r) => setTimeout(r, 25));
+      }
+    };
+    /** Ce que tient la connexion `pid` : ses verrous de cercle (accordés ou attendus), et si elle a déjà écrit ou pris une
+     *  ligne (un verrou de table RowExclusiveLock, que prend toute écriture, ou RowShareLock, que prend un FOR UPDATE). */
+    const tenuPar = async (pid: number) => {
+      const cercles = (await base.admin.query<{ cercle: string; granted: boolean }>(
+        `SELECT c.id::text AS cercle, l.granted FROM pg_locks l
+           JOIN unnest($2::uuid[]) AS c(id)
+             ON l.classid = ((hashtextextended('cercle:' || c.id::text, 0) >> 32) & 4294967295)::oid
+            AND l.objid = (hashtextextended('cercle:' || c.id::text, 0) & 4294967295)::oid
+          WHERE l.locktype = 'advisory' AND l.objsubid = 1 AND l.pid = $1 ORDER BY c.id`, [pid, Object.values(C)])).rows;
+      const ecrit = (await base.admin.query(
+        "SELECT 1 FROM pg_locks WHERE pid = $1 AND locktype = 'relation' AND mode IN ('RowExclusiveLock', 'RowShareLock')", [pid])).rowCount !== 0;
+      return { cercles, ecrit };
+    };
+    const erreursDepuis = (avant: number) => s.journal.slice(avant).filter((l) => l.includes('"evenement":"erreur"') || l.includes('"erreur":'));
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      const noms = ['Ana', 'Bob', 'Cid', 'Dan', 'Eve', 'Fil', 'Gus', 'Hal', 'Pia', 'Kim', 'Lou', 'Rex', 'Sam'];
+      for (const nom of noms) J[nom] = await nouveauJoueur(base, `${nom}-L7V3`, nom[0] as string);
+      for (const [cercle, noms] of [[C.d1, ['Ana', 'Bob', 'Cid', 'Dan']], [C.d2, ['Eve', 'Fil', 'Gus', 'Hal']], [C.x1, ['Kim', 'Pia']],
+        [C.x2, ['Lou', 'Pia']], [C.q, ['Sam', 'Rex']], [C.v1, []], [C.v2, []]] as const) {
+        await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')",
+          [cercle, `Ordre-${cercle.slice(0, 4)}`]);
+        for (const [i, nom] of noms.entries()) {
+          const r = await base.admin.query<{ id: string }>(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le)
+            VALUES (gen_random_uuid(), $1, $2, $3, $4, $5) RETURNING id`, [cercle, (J[nom] as Joueur).id, (J[nom] as Joueur).rond, i === 0,
+            new Date(Date.UTC(2026, 9, 5, 8, 0, i))]);
+          membres.set(`${cercle}:${nom}`, (r.rows[0] as { id: string }).id);
+          // Les sept textes de la semaine, répondus : chacun serait Le Fidèle de son cercle ce dimanche (règle 12).
+          await base.admin.query(
+            `INSERT INTO compte_semaine (cercle_id, membre_id, semaine, points, raisons_trouvees, tentatives_subies, erreurs_subies,
+               jours_avec_cartes, erreurs_faites, passes_faites, textes_repondus) VALUES ($1, $2, $3, 0, 0, 0, 0, 0, 0, 0, 7)`,
+            [cercle, membre(cercle, nom), DIMANCHE]);
+        }
+      }
+      // Le dimanche à 18h11 : la première lecture de la révélation fige les titres de la semaine (18h, plus le retard).
+      s = await serveurDeTest(base, A_PARIS(DIMANCHE, 18, 11), CLES);
+    });
+    after(async () => {
+      for (const c of tenues) {
+        await c.query('ROLLBACK').catch(() => undefined);
+        c.release();
+      }
+      await s?.fin();
+      await base?.fin();
+    });
+
+    test('« Quitter » : Rex attend le verrou de son cercle sans avoir rien écrit ni pris aucune ligne', async () => {
+      await enTenant([`cercle:${C.q}`], async (relacher) => {
+        const r = s.demande('POST', '/api/cercle/quitter', { jeton: await jeton('Rex'), corps: { cercle: C.q, confirmation: 'quitter' } });
+        await attendreQue(async () => (await enAttente()).length === 1, 'le départ de Rex attend le verrou de son cercle');
+        const tenu = await tenuPar((await enAttente())[0] as number);
+        assert.deepEqual(tenu, { cercles: [{ cercle: C.q, granted: false }], ecrit: false });
+        await relacher();
+        const fin = await r;
+        assert.equal(fin.statut, 200, fin.texte);
+        assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE id = $1', [membre(C.q, 'Rex')])).rowCount, 0);
+      });
+    });
+
+    test('« Tout effacer » : Pia, dans deux cercles, prend le premier verrou, attend le second, sans avoir rien écrit ; puis tout part', async () => {
+      const [premier, second] = [C.x1, C.x2].sort() as [string, string];
+      await enTenant([`cercle:${second}`], async (relacher) => {
+        const r = s.demande('POST', '/api/tout-effacer', { jeton: await jeton('Pia'), corps: { confirmation: 'tout-effacer', apple: null } });
+        await attendreQue(async () => (await enAttente()).length === 1, 'l’effacement de Pia attend le verrou de son second cercle');
+        const tenu = await tenuPar((await enAttente())[0] as number);
+        assert.deepEqual(tenu, { cercles: [{ cercle: premier, granted: true }, { cercle: second, granted: false }], ecrit: false });
+        assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE joueur_id = $1', [(J.Pia as Joueur).id])).rowCount, 2,
+          'c’est le premier temps qui attend : ses deux places sont encore là');
+        await relacher();
+        const fin = await r;
+        assert.equal(fin.statut, 200, fin.texte);
+        assert.deepEqual(await restesDuJoueur(base.module('menage'), (J.Pia as Joueur).id), []);
+        assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE cercle_id = ANY ($1::uuid[])', [[C.x1, C.x2]])).rowCount, 2, 'Kim et Lou restent');
+      });
+    });
+
+    test('le second temps de « Tout effacer », sous le ménage : le verrou des cercles quittés, avant d’effacer le joueur', async () => {
+      const tia = await nouveauJoueur(base, 'Tia-L7V3', 'T');
+      await enTenant([`cercle:${C.x1}`], async (relacher) => {
+        const efface = toutEffacer(base.module('menage'), tia.id, A_PARIS(DIMANCHE, 18, 11), [C.x1]);
+        await attendreQue(async () => (await enAttente()).length === 1, 'le second temps attend le verrou du cercle quitté');
+        assert.deepEqual(await tenuPar((await enAttente())[0] as number), { cercles: [{ cercle: C.x1, granted: false }], ecrit: false });
+        await relacher();
+        assert.deepEqual(await efface, { joueurEfface: true, cerclesEffaces: 0 });
+      });
+    });
+
+    test('le ménage de chaque jour : les deux cercles restés vides, verrouillés dans l’ordre avant la première écriture de la passe', async () => {
+      const [premier, second] = [C.v1, C.v2].sort() as [string, string];
+      await enTenant([`cercle:${second}`], async (relacher) => {
+        const menage = passerLeMenage(base.module('menage'), A_PARIS(DIMANCHE, 18, 11));
+        await attendreQue(async () => (await enAttente()).length === 1, 'le ménage attend le verrou du second cercle vide');
+        const tenu = await tenuPar((await enAttente())[0] as number);
+        assert.deepEqual(tenu, { cercles: [{ cercle: premier, granted: true }, { cercle: second, granted: false }], ecrit: false });
+        await relacher();
+        assert.equal((await menage).cerclesVides, 2);
+        assert.equal((await base.admin.query('SELECT 1 FROM cercle WHERE id = ANY ($1::uuid[])', [[C.v1, C.v2]])).rowCount, 0);
+      });
+    });
+
+    for (const [geste, cercle, partant, lecteur] of [['Quitter', 'd1', 'Bob', 'Ana'], ['Tout effacer', 'd2', 'Gus', 'Eve']] as const) {
+      test(`« ${geste} » pendant que la révélation de ${lecteur}, le dimanche à 18h11, fige les titres : ni erreur, ni interblocage`, async () => {
+        // Le départ est en vol : il tient le verrou de son cercle (sa première prise) et attend celui du joueur, que le
+        // test tient. La révélation part alors. Sans verrou au figeage (cette copie, avant le lot 3), elle fige tout de
+        // suite ; avec celui du lot 3, elle attend le cercle. Le test relâche quand elle a fini, ou quand elle attend.
+        const k = C[cercle];
+        const avant = s.journal.length;
+        await enTenant([`joueur:${(J[partant] as Joueur).id}`], async (relacher) => {
+          const depart = geste === 'Quitter'
+            ? s.demande('POST', '/api/cercle/quitter', { jeton: await jeton(partant), corps: { cercle: k, confirmation: 'quitter' } })
+            : s.demande('POST', '/api/tout-effacer', { jeton: await jeton(partant), corps: { confirmation: 'tout-effacer', apple: null } });
+          await attendreQue(async () => (await enAttente()).length === 1, `le départ de ${partant} tient son cercle et attend`);
+          let finie = false;
+          const lecture = s.demande('GET', '/api/revelation', { jeton: await jeton(lecteur) }).finally(() => { finie = true; });
+          await attendreQue(async () => finie || (await enAttente()).length === 2, `la révélation de ${lecteur} finit, ou attend`);
+          await relacher();
+          const [d, r] = await Promise.all([depart, lecture]);
+          assert.equal(d.statut, 200, d.texte);
+          assert.equal(r.statut, 200, r.texte);
+          assert.deepEqual(erreursDepuis(avant), []);
+          // Les titres sont figés une fois ; les restants y sont, Le Fidèle chacun ; le partant n'y est plus désigné.
+          assert.deepEqual((await base.admin.query('SELECT titres_calcules FROM journee_cercle WHERE cercle_id = $1 AND jour = $2', [k, DIMANCHE])).rows,
+            [{ titres_calcules: true }]);
+          const fideles = (await base.admin.query<{ membre: string | null }>(
+            "SELECT membre_id AS membre FROM titre WHERE cercle_id = $1 AND jour = $2 AND sorte = 'fidele'", [k, DIMANCHE])).rows.map((l) => l.membre);
+          const restants = (cercle === 'd1' ? ['Ana', 'Cid', 'Dan'] : ['Eve', 'Fil', 'Hal']).map((n) => membre(k, n)).sort();
+          assert.deepEqual(fideles.filter((m) => m !== null).sort(), restants);
+          assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE id = $1', [membre(k, partant)])).rowCount, 0);
+        });
+      });
+    }
   });
 }

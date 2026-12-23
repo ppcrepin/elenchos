@@ -26,7 +26,7 @@
 | `roles.ts` | les cinq rôles et la liste exacte de leurs droits (`DROITS`) |
 | `migrations.ts`, `installation.ts` | jouer les migrations, puis préparer les rôles |
 | `temoin.ts` | le témoin des clés : le ranger la première fois, puis le comparer à chaque démarrage ; une clé changée fait refuser le démarrage (`principal.ts`) |
-| `effacement.ts` | « Tout effacer », puis vérifier qu'il ne reste rien (ses lignes au journal des départs comprises) ; le cercle resté sans membre après « Quitter », sous le verrou du cercle |
+| `effacement.ts` | « Tout effacer », puis vérifier qu'il ne reste rien (ses lignes au journal des départs comprises) ; le cercle resté sans membre après « Quitter », sous le verrou du cercle ; l'ordre des verrous d'un départ (lot 3 : chacun de ses cercles, en ordre croissant, avant toute écriture), suivi aussi par « Quitter », « Tout effacer » et le ménage |
 | `menage.ts` | le ménage quotidien : chaque durée de la carte tenue (P-31) ; `menageDuJour`, appelé chaque jour à 4h par le planificateur (`src/serveur/planificateur.ts`) |
 | `totaux.ts` | le seul chemin du serveur vers les totaux, avec le réglage du test (D-066, point 2) |
 
