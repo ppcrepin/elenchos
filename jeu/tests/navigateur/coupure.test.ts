@@ -663,18 +663,68 @@ describe('la page /coupure, dans le navigateur', () => {
           }
         }
         assert.equal(m.coupure.estCoupe(), true, 'le jeu reste coupé');
-        // Pourquoi : la question couvre la place du lien, et « Oui » commence 24 px plus bas.
+        // Pourquoi : la question couvre la place du lien, et « Oui » commence 40 px plus bas.
         await o.page.locator('#rouvrir').tap();
         const q = await o.page.locator('#question').boundingBox();
         const b = await o.page.locator('#oui').boundingBox();
         assert.ok(q !== null && b !== null);
         assert.ok(q.y <= lien.y + 0.5 && q.y + q.height >= lien.y + lien.height - 0.5, `la question couvre le lien : ${JSON.stringify({ lien, q })}`);
-        assert.ok(b.y - (lien.y + lien.height) >= 20, `« Oui » à ${b.y - (lien.y + lien.height)} px sous le lien`);
+        assert.ok(b.y - (lien.y + lien.height) >= 39.5, `« Oui » à ${b.y - (lien.y + lien.height)} px sous le lien`);
         assert.deepEqual(o.erreurs, []);
       } finally {
         await o.fermer();
         await m.fin();
       }
     });
+
+    // Un toucher large (un doigt, pas une pointe) : le navigateur l'ajuste vers le bouton le plus proche. Le rayon du
+    // toucher passe par le protocole de Chromium : ce test n'a pas sa place dans la passe WebKit.
+    if (NAVIGATEUR_PAR_DEFAUT === 'chromium') {
+      test(`à la taille d’un iPhone, ${ecran.width} × ${ecran.height} : deux touchers larges (rayon de 20 px), à 600 ms d’écart, dans la bande sous le lien « Rouvrir le jeu », n’atteignent jamais « Oui » (sixième revue, constat 1 ; Chromium)`, async () => {
+        const m = await monter({ coupe: true, etat: etat({}) });
+        const o = await ouvrir(ecran);
+        try {
+          await o.page.clock.install();
+          await o.page.goto(`${m.adresse}/coupure#${m.jeton}`);
+          await o.page.locator('#coupe').waitFor();
+          await o.page.evaluate('document.fonts.ready.then(() => true)');
+          const lien = await o.page.locator('#rouvrir').boundingBox();
+          assert.ok(lien !== null);
+          await o.page.evaluate("document.getElementById('rouvrir').click()");
+          const oui = await o.page.locator('#oui').boundingBox();
+          assert.ok(oui !== null);
+          await o.page.evaluate("document.getElementById('non').click()");
+          const cdp = await o.page.context().newCDPSession(o.page);
+          const toucher = async (x: number, y: number) => {
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, radiusX: 20, radiusY: 20 }] });
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+          };
+          // La bande : du bas du lien jusqu'au haut de « Oui », un peu au-delà de chaque côté ; à gauche du lien, en
+          // son milieu, et à sa droite.
+          const bas = lien.y + lien.height;
+          let points = 0;
+          let questions = 0;
+          const colonnes: number[] = [8, lien.x + lien.width / 2, lien.x + lien.width + 8, lien.x + lien.width + 23];
+          for (let y = Math.floor(bas - 10); y <= Math.ceil(oui.y + 8); y += 1) {
+            for (const x of colonnes) {
+              points += 1;
+              await toucher(x, y);
+              await o.page.clock.runFor(600);
+              await toucher(x, y);
+              await new Promise((r) => setTimeout(r, 20));
+              assert.deepEqual(o.actions, ['lire'], `en (${Math.round(x)}, ${y}) : aucun « rouvrir »`);
+              if (await o.page.evaluate("!document.getElementById('confirmation').hidden && (document.getElementById('non').click(), true)")) questions += 1;
+            }
+          }
+          // Le toucher large ouvre bien la question depuis le dessous du lien : la bande est la bonne.
+          assert.ok(questions > 0 && points > 150, `${questions} questions ouvertes sur ${points} points`);
+          assert.equal(m.coupure.estCoupe(), true);
+          assert.deepEqual(o.erreurs, []);
+        } finally {
+          await o.fermer();
+          await m.fin();
+        }
+      });
+    }
   }
 });

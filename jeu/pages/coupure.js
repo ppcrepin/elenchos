@@ -20,10 +20,11 @@
 //    geste ;
 // 3. à « Couper le jeu maintenant », il demande « couper », sans confirmation ; « Rouvrir le jeu » ne demande rien : la
 //    question « Rouvrir le jeu pour tous les joueurs ? » prend sa place, et seul « Oui, rouvrir le jeu » demande
-//    « rouvrir ». La question couvre la place du lien et « Oui » est 24 px plus bas (coupure.css) ; de plus, « Oui » ne
-//    répond pas pendant une demi-seconde après l'apparition de la question : un double toucher sur le lien ne rouvre
-//    pas le jeu, même si le navigateur ajuste le toucher vers le bouton le plus proche (cinquième revue de code de la
-//    coupure, constat 1). « Non, le laisser coupé » revient à l'état coupé sans rien demander au serveur. La
+//    « rouvrir ». La question couvre la place du lien et « Oui » est 40 px plus bas (coupure.css) : deux touchers au
+//    même endroit, même larges et lents, ne l'atteignent pas dans Chromium (cinquième revue de code de la coupure,
+//    constat 1 ; sixième, constat 1). De plus, « Oui » ne répond pas pendant une demi-seconde après l'apparition de la
+//    question : deux touchers à moins d'une demi-seconde d'écart ne rouvrent pas le jeu, quel que soit l'ajustement du
+//    toucher par le navigateur. « Non, le laisser coupé » revient à l'état coupé sans rien demander au serveur. La
 //    confirmation est dans la page, jamais par `confirm` : un navigateur intégré à une messagerie pourrait ne pas
 //    l'afficher. Le temps d'une demande, tous les boutons sont éteints, et le bouton touché dit « Un instant… » à la
 //    place de son texte ;
