@@ -11,7 +11,11 @@
 // - D-109 tient : dans Chrome, l'abonnement du navigateur et la marque du garde-fou partent sur ce chemin, puis
 //   l'abonnement revient à la reconnexion, sans geste du joueur. Le jeton rangé d'une autre session, lui, reste
 //   (porte-web.test.ts, « un 401 sur un geste de l'ancienne page ») ;
-// - témoins : les autres refus (le réseau, une erreur du serveur) gardent leur écran, la confirmation et son avis.
+// - témoins : les autres refus (le réseau, une erreur du serveur) gardent leur écran, la confirmation et son avis ;
+// - le cas incertain (revue de code de « Rien n'a été effacé », constat 1 ; docs/etape-6/rapports/
+//   tout-effacer-cas-incertain.md) : le premier envoi efface tout, mais sa réponse se perd ; le joueur réessaie, et le
+//   refus qui suit ne prouve plus rien. L'écran ne dit pas « Rien n'a été effacé. », mais qu'on ne sait pas.
+// Chaque écran de fin d'un refus tient d'un bloc en 375 × 667, sans défiler (D-112).
 // Les mots eux-mêmes, mot pour mot ceux d'UX : tests/interface/textes.test.ts. Chaque écran passe les vérifications
 // communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque bouton, aucun « % ») ; sur la porte
 // web, aucun mot de l'iPhone.
@@ -49,6 +53,11 @@ const MARQUE = 'elenchos.message-impossible';
 const TITRE = 'Rien n’a été effacé.';
 const PHRASE_COMPTE = 'La connexion à ton compte avait pris fin : touche « J’ai déjà un compte » pour te reconnecter, puis de nouveau « Tout effacer ».';
 const PHRASE_PROVISOIRE = 'Tes réponses s’effacent quand même d’elles-mêmes au bout de 7 jours : tu n’as rien à faire.';
+/** Le cas incertain (tout-effacer-cas-incertain.md, partie 1) : un compte, puis un joueur provisoire. */
+const INCERTAIN_COMPTE = ['On ne sait pas si c’est effacé.',
+  'Pour le savoir, touche « J’ai déjà un compte » : si le jeu ne trouve aucun compte, tout est effacé ; sinon, touche de nouveau « Tout effacer ».'];
+const INCERTAIN_PROVISOIRE = ['C’est effacé, ou ça le sera.',
+  'Si ce n’est pas déjà fait, tes réponses s’effacent d’elles-mêmes au bout de 7 jours : tu n’as rien à faire.'];
 
 /** D'où part l'effacement. Un compte : les Réglages, le refus d'une nouvelle carte, l'écran d'arrêt. Un joueur
  *  provisoire : le refus d'une nouvelle carte (entree.js), l'écran du compte, « Ce cercle est complet » (compte.js). */
@@ -58,9 +67,11 @@ type Entree = 'reglages' | 'carte' | 'fin_du_test' | 'provisoire_carte' | 'provi
  * Le serveur joué : une session vivante, que `tuer` fait disparaître (échue entre la confirmation ouverte et le toucher).
  * Comme le vrai (routes/reglages.ts), `POST /api/tout-effacer` sans session valable répond `non_connecte` (401) avant
  * tout effacement ; toute route qui demande une session aussi. `panne` : le témoin d'un autre refus, sur
- * `POST /api/tout-effacer` seulement. La connexion (Apple sur l'iPhone, Google dans Chrome) ouvre une nouvelle session.
+ * `POST /api/tout-effacer` seulement. `perdre` : le premier effacement accepté se fait, mais sa réponse se perd (une
+ * réponse illisible, que client.js traite comme rien de revenu : la sonde S1 de la revue). La connexion (Apple sur
+ * l'iPhone, Google dans Chrome) ouvre une nouvelle session.
  */
-function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_serveur' } = {}) {
+function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_serveur'; perdre?: boolean } = {}) {
   const provisoire = entree.startsWith('provisoire');
   const web = porte === 'web';
   const valables = new Map<string, 'compte' | 'provisoire'>([[provisoire ? PROVISOIRE : COMPTE, provisoire ? 'provisoire' : 'compte']]);
@@ -112,6 +123,7 @@ function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_s
       case 'POST /api/tout-effacer':
         if (d.jeton !== null) valables.delete(d.jeton);
         effaces += 1;
+        if (o.perdre && effaces === 1) return { statut: 502, corps: 'réponse perdue' };
         return enveloppe({ efface: true, voie: session === 'compte' ? reglages.voie : null, revoque: false });
       default: return erreur('introuvable', 404);
     }
@@ -142,6 +154,30 @@ async function verifie(page: Page, porte: Porte, ecran: string): Promise<void> {
   if (porte === 'web') {
     const tout = await texte(page);
     for (const x of ['iphone', 'ipad', 'app store', 'apple', 'android']) assert.ok(!tout.includes(x), `« ${x} » sur ${ecran} : « ${tout} »`);
+  }
+}
+
+/** D-112 : l'écran tient d'un bloc en 375 × 667 (l'iPhone SE), sans défiler, ni la page, ni une zone de l'écran. Rend
+ *  les défauts ; la taille de la fenêtre est remise ensuite. */
+async function tientDUnBloc(page: Page): Promise<string[]> {
+  const avant = page.viewportSize();
+  await page.setViewportSize({ width: 375, height: 667 });
+  try {
+    await page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(undefined))))');
+    return await page.evaluate(`(() => {
+      const d = [];
+      const s = document.scrollingElement;
+      if (s && s.scrollHeight > s.clientHeight + 1) d.push('la page défile : ' + s.scrollHeight + ' / ' + s.clientHeight);
+      for (const e of document.querySelectorAll('section.ecran, section.ecran *')) {
+        const y = getComputedStyle(e).overflowY;
+        if ((y === 'auto' || y === 'scroll') && e.scrollHeight > e.clientHeight + 1) d.push(e.className + ' défile : ' + e.scrollHeight + ' / ' + e.clientHeight);
+      }
+      const b = document.querySelector('section.ecran')?.getBoundingClientRect();
+      if (b && (b.bottom > innerHeight + 1 || b.top < -1)) d.push('l’écran sort de la fenêtre');
+      return d;
+    })()`) as string[];
+  } finally {
+    if (avant !== null) await page.setViewportSize(avant);
   }
 }
 
@@ -252,6 +288,7 @@ describe('un effacement refusé faute de session : l’écran de fin dit « Rien
           const fin = await lireEcranDeFin(page);
           assert.deepEqual([fin.titre, fin.phrases, fin.boutons], [TITRE, [phrase], ['Fermer']], 'le titre, la phrase, « Fermer », rien d’autre');
           await attendre(async () => (await lireEcranDeFin(page)).titreALaMain);
+          assert.deepEqual(await tientDUnBloc(page), [], 'D-112, 375 × 667');
           // Le refus du serveur, avant tout effacement ; un seul envoi.
           assert.deepEqual(srv.jetons('POST /api/tout-effacer'), [provisoire ? PROVISOIRE : COMPTE]);
           assert.equal(srv.effaces(), 0, 'rien n’est effacé');
@@ -340,6 +377,50 @@ describe('témoins : les autres refus gardent leur écran, la confirmation et so
           await verifie(page, 'iphone', confirmation);
           assert.ok(!(await texte(page)).includes('rien n’a été effacé'));
           assert.equal(await jetonRange(o, 'iphone'), entree === 'reglages' ? COMPTE : PROVISOIRE, 'la session reste');
+        } finally {
+          await o.fermer();
+        }
+      });
+    }
+  }
+});
+
+describe('un envoi resté sans réponse, puis un refus faute de session : l’écran dit qu’on ne sait pas (revue de code, constat 1)', () => {
+  for (const porte of PORTES) {
+    for (const { entree, nom } of ENTREES) {
+      test(`${porte === 'web' ? 'Chrome' : 'iPhone'} : ${nom}`, async () => {
+        const provisoire = entree.startsWith('provisoire');
+        const srv = serveur(porte, entree, { perdre: true });
+        const o = await ouvrir(porte, srv, provisoire);
+        try {
+          const page = o.page;
+          const { confirmation, bouton } = await versLaConfirmation(page, porte, entree);
+          await attendreEcranCharge(page, confirmation);
+          if (porte === 'web') await poserLaMarque(page);
+          // Le premier envoi efface tout ; sa réponse se perd : la confirmation reste, avec l'avis du réseau.
+          await page.getByRole('button', { name: bouton, exact: true }).click();
+          await attendre(async () => (await texte(page)).includes('elenchos ne répond pas pour l’instant.'));
+          await verifie(page, porte, confirmation);
+          assert.equal(srv.effaces(), 1, 'tout est effacé');
+          // Le joueur réessaie : la session n'existe plus, le serveur refuse.
+          await page.getByRole('button', { name: bouton, exact: true }).click();
+          const ecranAttendu = entree === 'provisoire_carte' ? 'entree_efface_incertain' : provisoire ? 'compte_efface_incertain' : 'efface_incertain';
+          await verifie(page, porte, ecranAttendu);
+          const fin = await lireEcranDeFin(page);
+          const [titreAttendu, phraseAttendue] = provisoire ? INCERTAIN_PROVISOIRE : INCERTAIN_COMPTE;
+          assert.deepEqual([fin.titre, fin.phrases, fin.boutons], [titreAttendu, [phraseAttendue], ['Fermer']], 'le titre, la phrase, « Fermer », rien d’autre');
+          assert.ok(!(await texte(page)).includes('rien n’a été effacé'));
+          await attendre(async () => (await lireEcranDeFin(page)).titreALaMain);
+          assert.deepEqual(await tientDUnBloc(page), [], 'D-112, 375 × 667');
+          assert.deepEqual(srv.jetons('POST /api/tout-effacer'), provisoire ? [PROVISOIRE, PROVISOIRE] : [COMPTE, COMPTE]);
+          assert.equal(await jetonRange(o, porte), null, 'le jeton part');
+          if (porte === 'web') {
+            await attendre(async () => (await marque(page)) === null);
+            if (!provisoire) await attendre(async () => (await retraits(page)) === 1);
+          }
+          await page.getByRole('button', { name: 'Fermer' }).click();
+          await verifie(page, porte, 'accueil');
+          assert.deepEqual(o.erreurs, []);
         } finally {
           await o.fermer();
         }

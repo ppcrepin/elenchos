@@ -187,9 +187,9 @@ test('la porte web : aucun mot affiché ne nomme Android', () => {
   for (const [chemin, v] of feuilles(TEXTES, 'TEXTES')) assert.ok(typeof v !== 'string' || !/android/i.test(v), chemin);
 });
 
-test('Les mots : « Rien n’a été effacé. » et ses deux phrases sont exactement celles d’UX (tout-effacer-session-morte.md, partie 2), les mêmes sur l’iPhone et dans le navigateur', () => {
-  const R = TEXTES.reglages as { effacer: { fait: string; rienEfface: string; sessionFinie: string; fermer: string } };
-  const C = TEXTES.compte as { effacer: { fait: string; rienEfface: string; effaceesQuandMeme: string; fermer: string } };
+test('Les mots : « Rien n’a été effacé. », le cas incertain et leurs phrases sont exactement ceux d’UX (tout-effacer-session-morte.md, partie 2 ; tout-effacer-cas-incertain.md, partie 1), les mêmes sur l’iPhone et dans le navigateur', () => {
+  const R = TEXTES.reglages as { effacer: { fait: string; rienEfface: string; sessionFinie: string; incertainTitre: string; incertainPhrase: string; fermer: string } };
+  const C = TEXTES.compte as { effacer: { fait: string; rienEfface: string; effaceesQuandMeme: string; incertainTitre: string; incertainPhrase: string; fermer: string } };
   // Mot pour mot, apostrophes typographiques comprises (les espaces fines viennent de la typographie, à l'affichage).
   assert.equal(R.effacer.rienEfface, 'Rien n’a été effacé.');
   assert.equal(R.effacer.sessionFinie, 'La connexion à ton compte avait pris fin : touche « J’ai déjà un compte » pour te reconnecter, puis de nouveau « Tout effacer ».');
@@ -203,10 +203,26 @@ test('Les mots : « Rien n’a été effacé. » et ses deux phrases sont exacte
     return x ? [x[2]?.replace(/'/g, '’')] : [];
   });
   assert.deepEqual(ux, [R.effacer.rienEfface, R.effacer.sessionFinie, C.effacer.rienEfface, C.effacer.effaceesQuandMeme]);
+  // Le cas incertain (revue de code, constat 1) : mot pour mot ceux du second rapport d'UX, un compte puis un joueur
+  // provisoire. Ni l'un ni l'autre ne dit « Rien n'a été effacé. ».
+  const RI = R.effacer;
+  const CI = C.effacer;
+  assert.equal(RI.incertainTitre, 'On ne sait pas si c’est effacé.');
+  assert.equal(RI.incertainPhrase, 'Pour le savoir, touche « J’ai déjà un compte » : si le jeu ne trouve aucun compte, tout est effacé ; sinon, touche de nouveau « Tout effacer ».');
+  assert.equal(CI.incertainTitre, 'C’est effacé, ou ça le sera.');
+  assert.equal(CI.incertainPhrase, 'Si ce n’est pas déjà fait, tes réponses s’effacent d’elles-mêmes au bout de 7 jours : tu n’as rien à faire.');
+  const incertain = readFileSync(join(PUBLIC, '..', '..', 'docs', 'etape-6', 'rapports', 'tout-effacer-cas-incertain.md'), 'utf8');
+  const uxIncertain = incertain.split('\n').flatMap((l) => {
+    const x = /^- \*\*(Titre|Phrase) :\*\* « (.*) »$/.exec(l);
+    return x ? [x[2]?.replace(/'/g, '’')] : [];
+  });
+  assert.deepEqual(uxIncertain, [RI.incertainTitre, RI.incertainPhrase, CI.incertainTitre, CI.incertainPhrase]);
+  assert.ok(RI.incertainPhrase.includes(`« ${(TEXTES.accueil as { dejaUnCompte: string }).dejaUnCompte} »`));
+  assert.ok(RI.incertainPhrase.endsWith(`« ${(TEXTES.reglages as { toutEffacer: string }).toutEffacer} ».`));
   // Les boutons d'UX nommés par la phrase sont ceux de l'application ; « Fermer » est celui de « C’est effacé. ».
   assert.ok(R.effacer.sessionFinie.includes(`« ${(TEXTES.accueil as { dejaUnCompte: string }).dejaUnCompte} »`));
   assert.ok(R.effacer.sessionFinie.endsWith(`« ${(TEXTES.reglages as { toutEffacer: string }).toutEffacer} ».`));
   assert.deepEqual([R.effacer.fermer, C.effacer.fermer], ['Fermer', 'Fermer']);
   // Le navigateur ne les récrit pas : aucun mot de la porte web ne remplace ces clés.
-  for (const [chemin] of feuilles(TEXTES.web, 'TEXTES.web')) assert.ok(!/rienEfface|sessionFinie|effaceesQuandMeme/.test(chemin), chemin);
+  for (const [chemin] of feuilles(TEXTES.web, 'TEXTES.web')) assert.ok(!/rienEfface|sessionFinie|effaceesQuandMeme|incertain/.test(chemin), chemin);
 });

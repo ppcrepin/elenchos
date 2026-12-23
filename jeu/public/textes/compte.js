@@ -112,6 +112,12 @@ export const COMPTE = Object.freeze({
     // le navigateur (docs/etape-6/rapports/tout-effacer-session-morte.md, partie 2).
     rienEfface: 'Rien n’a été effacé.',
     effaceesQuandMeme: 'Tes réponses s’effacent quand même d’elles-mêmes au bout de 7 jours : tu n’as rien à faire.',
+    // Le même refus, après un envoi resté sans réponse : l'effacement a pu se faire. Le joueur provisoire ne peut pas le
+    // vérifier, et n'en a pas besoin : les deux cas finissent par un effacement (revue de code de « Rien n'a été
+    // effacé », constat 1). Mots d'UX, mot pour mot, sur ses trois entrées
+    // (docs/etape-6/rapports/tout-effacer-cas-incertain.md, partie 1).
+    incertainTitre: 'C’est effacé, ou ça le sera.',
+    incertainPhrase: 'Si ce n’est pas déjà fait, tes réponses s’effacent d’elles-mêmes au bout de 7 jours : tu n’as rien à faire.',
   }),
 
   /** Rejoindre (règle 15 ; mots-etape2.md, partie 6 ; les obstacles : 1 b et 2 b). */

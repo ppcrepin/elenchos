@@ -73,9 +73,15 @@ const memoire = {
   occupe: false,
   /** Ce que `POST /api/tout-effacer` a rendu. @type {ToutEfface | null} */
   efface: null,
-  /** `POST /api/tout-effacer` refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. ». Il
-   *  vit et s'oublie avec cet écran (`oublier`). */
+  /** `POST /api/tout-effacer` refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. », ou
+   *  qu'on ne sait pas (`incertain`). Il vit et s'oublie avec cet écran (`oublier`). */
   rienEfface: false,
+  /** Un envoi de `POST /api/tout-effacer` est resté sans réponse (le réseau, ou une réponse perdue) : l'effacement a pu se
+   *  faire, et un refus faute de session qui suit ne prouve plus que rien n'est effacé (revue de code de « Rien n'a été
+   *  effacé », constat 1). Il vaut pour la session qui a envoyé, et s'oublie avec elle (`oublierLeCompte`). */
+  sansReponse: false,
+  /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit qu'on ne sait pas. */
+  incertain: false,
 };
 
 /** @param {Vue2} ou */
@@ -113,6 +119,7 @@ export function oublierLeCompte() {
   memoire.emporter = { ouvert: false, fichier: null, avis: null };
   memoire.nouveauPseudo = '';
   memoire.avisChamp = null;
+  memoire.sansReponse = false;
 }
 
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. », laissé sans « Fermer », ne
@@ -131,6 +138,7 @@ function oublier() {
   memoire.avis = null;
   memoire.efface = null;
   memoire.rienEfface = false;
+  memoire.incertain = false;
 }
 
 /** Le titre du nouvel écran reçoit le focus, et VoiceOver le lit en premier (app.js ne le fait qu'au changement de
@@ -305,7 +313,7 @@ function toutEffacer(g) {
       if (f.issue === 'code') apple = { codeAutorisation: f.codeAutorisation };
     }
     const x = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple });
-    if (!x.joint) { memoire.avis = C.reseau.injoignable; return; }
+    if (!x.joint) { memoire.sansReponse = true; memoire.avis = C.reseau.injoignable; return; }
     if (!x.reponse.ok) {
       if (x.reponse.erreur === 'non_connecte') {
         // La session avait pris fin avant le toucher : le serveur a refusé avant tout effacement, et c'est juste. Le jeton
@@ -313,8 +321,12 @@ function toutEffacer(g) {
         // garde-fou, sauf si le stockage range le jeton d'une autre session : C6, C7 ; D-109). Puis l'écran de fin le dit,
         // dans la même forme que « C'est effacé. », avec le même « Fermer » : le joueur venait de lire que tout serait
         // effacé (avis de Juridique et d'UX, docs/etape-6/rapports/tout-effacer-session-morte.md ; CONTRAT.md, 2.12).
+        // Après un envoi resté sans réponse, l'effacement a pu se faire, et fermer lui-même la session : l'écran dit qu'on
+        // ne sait pas (revue de code, constat 1). Lu avant `oublierJeton`, qui oublie la session et ce qu'elle a envoyé.
+        const incertain = memoire.sansReponse;
         await g.oublierJeton();
         memoire.rienEfface = true;
+        memoire.incertain = incertain;
         aller('efface');
         focaliserTitre();
         return;
@@ -621,16 +633,18 @@ function dessinerEffacer(vue, g) {
 }
 
 /** N14, après l'effacement : selon la voie et la révocation chez Apple. « Fermer » mène à N1. Refusé faute de session,
- *  le même écran dit « Rien n'a été effacé. » et comment faire (`rienEfface`). @param {Vue} vue @param {Gestes} g */
+ *  le même écran dit « Rien n'a été effacé. » et comment faire (`rienEfface`) ; ou, après un envoi resté sans réponse,
+ *  qu'on ne sait pas, et comment le savoir (`incertain`). @param {Vue} vue @param {Gestes} g */
 function dessinerEfface(vue, g) {
   const E = R.effacer;
   const f = memoire.efface;
   const voie = f?.voie ?? null;
   const fermer = () => { oublier(); void g.actualiser(); };
   if (memoire.rienEfface) {
+    const incertain = memoire.incertain;
     return ecran({
-      nom: 'rien_efface', seul: true,
-      corps: [titre(E.rienEfface), p(t(E.sessionFinie))],
+      nom: incertain ? 'efface_incertain' : 'rien_efface', seul: true,
+      corps: incertain ? [titre(E.incertainTitre), p(t(E.incertainPhrase))] : [titre(E.rienEfface), p(t(E.sessionFinie))],
       bas: btn1(E.fermer, fermer, { inactif: vue.occupe }),
     });
   }

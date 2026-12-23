@@ -110,9 +110,15 @@ const memoire = {
   /** Un envoi parti sans réponse (N18) : le choix est figé, et il est renvoyé une fois, tel quel ; le serveur ne compte
    *  jamais deux fois. @type {null | { envoi: EnvoiDuDefi, renvoye: boolean }} */
   enAttente: null,
-  /** « Effacer mes réponses » refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. ». Il
-   *  vit et s'oublie avec cet écran (`oublierLeDefi`). */
+  /** « Effacer mes réponses » refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. », ou
+   *  qu'on ne sait pas (`incertain`). Il vit et s'oublie avec cet écran (`oublierLeDefi`). */
   rienEfface: false,
+  /** Un envoi de « Effacer mes réponses » est resté sans réponse : l'effacement a pu se faire, et un refus faute de
+   *  session qui suit ne prouve plus rien (revue de code de « Rien n'a été effacé », constat 1). Il s'oublie avec le
+   *  défi (`oublierLeDefi`). */
+  sansReponse: false,
+  /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit qu'on ne sait pas. */
+  incertain: false,
 };
 
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du défi, laissé sans « Fermer »,
@@ -126,6 +132,7 @@ export function oublierLeDefi() {
   Object.assign(memoire, {
     jeton: null, etatLien: 'a_charger', issue: null, texte: null, etape: 'texte', carte: null, droits: false, n6: null, avisN6: null, accordFait: false,
     position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null, rienEfface: false,
+    sansReponse: false, incertain: false,
   });
 }
 
@@ -497,14 +504,17 @@ function dessinerRefus(vue, g) {
 function effacerMesReponses(g) {
   void geste(g, async () => {
     const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
-    if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
+    if (!r.joint) { memoire.sansReponse = true; memoire.avis = C.reseau.injoignable; return; }
     if (!r.reponse.ok) {
       if (r.reponse.erreur === 'non_connecte') {
         // La session provisoire avait pris fin avant le toucher : le serveur a refusé avant tout effacement. Le jeton part,
         // comme avant ; puis l'écran de fin le dit, dans la même forme que « C'est effacé. » (avis de Juridique et d'UX,
-        // docs/etape-6/rapports/tout-effacer-session-morte.md ; CONTRAT.md, 2.12).
+        // docs/etape-6/rapports/tout-effacer-session-morte.md ; CONTRAT.md, 2.12). Après un envoi resté sans réponse,
+        // l'effacement a pu se faire : l'écran le dit (revue de code, constat 1).
+        const incertain = memoire.sansReponse;
         await g.oublierJeton();
         memoire.rienEfface = true;
+        memoire.incertain = incertain;
         aller('efface');
         return;
       }
@@ -518,14 +528,18 @@ function effacerMesReponses(g) {
 
 /** Sa confirmation : le titre et les boutons de compte.js (mots-etape2.md, partie 18), et une phrase vraie à tout moment
  *  du défi (celle du créateur pour un invité qui n'a pas encore répondu) ; puis « C'est effacé. », ou, refusé faute de
- *  session, « Rien n'a été effacé. » ; et « Fermer » mène à N1. @param {Vue} vue @param {Gestes} g */
+ *  session, « Rien n'a été effacé. » (ou, après un envoi resté sans réponse, « C'est effacé, ou ça le sera. ») ; et
+ *  « Fermer » mène à N1. @param {Vue} vue @param {Gestes} g */
 function dessinerEffacerMesReponses(vue, g) {
   const occupe = vue.occupe || memoire.occupe;
   if (memoire.etape === 'efface') {
-    const rien = memoire.rienEfface;
+    // Refusé faute de session : « Rien n'a été effacé. », ou, après un envoi resté sans réponse, qu'on ne sait pas.
+    const [nom, titreFin, phrase] = !memoire.rienEfface ? ['entree_efface', K.effacer.fait, K.effacer.apres]
+      : memoire.incertain ? ['entree_efface_incertain', K.effacer.incertainTitre, K.effacer.incertainPhrase]
+        : ['entree_rien_efface', K.effacer.rienEfface, K.effacer.effaceesQuandMeme];
     return ecran({
-      nom: rien ? 'entree_rien_efface' : 'entree_efface', seul: true,
-      corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(rien ? K.effacer.rienEfface : K.effacer.fait)), p(t(rien ? K.effacer.effaceesQuandMeme : K.effacer.apres))],
+      nom, seul: true,
+      corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(titreFin)), p(t(phrase))],
       bas: btn1(K.effacer.fermer, () => { oublierLeDefi(); void g.actualiser(); }, { inactif: vue.occupe }),
     });
   }

@@ -86,9 +86,15 @@ const memoire = {
   /** @type {string | null} */
   avisChamp: null,
   occupe: false,
-  /** « Effacer mes réponses » refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. ». Il
-   *  vit et s'oublie avec cet écran (`oublier`). */
+  /** « Effacer mes réponses » refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. », ou
+   *  qu'on ne sait pas (`incertain`). Il vit et s'oublie avec cet écran (`oublier`). */
   rienEfface: false,
+  /** Un envoi de « Effacer mes réponses » est resté sans réponse : l'effacement a pu se faire, et un refus faute de
+   *  session qui suit ne prouve plus rien (revue de code de « Rien n'a été effacé », constat 1). Il s'oublie avec le
+   *  parcours (`oublier`). */
+  sansReponse: false,
+  /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit qu'on ne sait pas. */
+  incertain: false,
 };
 
 /** Une connexion faite par l'accueil, ou une session disparue sans geste d'ici (ecrans.js, `oublierLaSession`, avec le
@@ -109,7 +115,7 @@ function oublier() {
   Object.assign(memoire, {
     compte: null, etatCompte: 'a_charger', etape: 'voies', connexionOuverte: false, pseudo: '', pseudoAccepte: null, adresse: '',
     adresseEnvoyee: null, code: '', rejoindre: null, etatRejoindre: 'a_charger', nouveauPseudo: '', refusRejoindre: null, defiOuvert: false,
-    avis: null, compteInconnu: false, avisChamp: null, occupe: false, rienEfface: false,
+    avis: null, compteInconnu: false, avisChamp: null, occupe: false, rienEfface: false, sansReponse: false, incertain: false,
   });
 }
 
@@ -393,15 +399,18 @@ async function validerLeCode(vue, g) {
 async function effacerMesReponses(g) {
   await geste(g, async () => {
     const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
-    if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
+    if (!r.joint) { memoire.sansReponse = true; memoire.avis = C.reseau.injoignable; return; }
     if (!r.reponse.ok) {
       if (r.reponse.erreur === 'non_connecte') {
         // La session provisoire avait pris fin avant le toucher : le serveur a refusé avant tout effacement, et le jeton
         // est déjà oublié (client.js), si bien que « Ça n'a pas marché » reviendrait à chaque essai. Le jeton part comme
         // dans entree.js, puis l'écran de fin le dit, dans la même forme que « C'est effacé. » (avis de Juridique et d'UX,
-        // docs/etape-6/rapports/tout-effacer-session-morte.md ; CONTRAT.md, 2.12).
+        // docs/etape-6/rapports/tout-effacer-session-morte.md ; CONTRAT.md, 2.12). Après un envoi resté sans réponse,
+        // l'effacement a pu se faire : l'écran le dit (revue de code, constat 1).
+        const incertain = memoire.sansReponse;
         await g.oublierJeton();
         memoire.rienEfface = true;
+        memoire.incertain = incertain;
         aller('efface');
         return;
       }
@@ -579,12 +588,14 @@ function dessinerEffacer(vue, g, c) {
 }
 
 /** Après l'effacement : « Fermer » mène à N1. Refusé faute de session, le même écran dit « Rien n'a été effacé. »
- *  (`rienEfface`). @param {Vue} vue @param {Gestes} g */
+ *  (`rienEfface`) ; ou, après un envoi resté sans réponse, « C'est effacé, ou ça le sera. » (`incertain`).
+ *  @param {Vue} vue @param {Gestes} g */
 function dessinerEfface(vue, g) {
   if (memoire.rienEfface) {
+    const incertain = memoire.incertain;
     return ecran({
-      nom: 'compte_rien_efface', seul: true,
-      corps: [titre(K.effacer.rienEfface), p(t(K.effacer.effaceesQuandMeme))],
+      nom: incertain ? 'compte_efface_incertain' : 'compte_rien_efface', seul: true,
+      corps: incertain ? [titre(K.effacer.incertainTitre), p(t(K.effacer.incertainPhrase))] : [titre(K.effacer.rienEfface), p(t(K.effacer.effaceesQuandMeme))],
       bas: btn1(K.effacer.fermer, () => { void finirRejoindre(g); }, { inactif: vue.occupe }),
     });
   }
