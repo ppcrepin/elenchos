@@ -110,6 +110,9 @@ const memoire = {
   /** Un envoi parti sans réponse (N18) : le choix est figé, et il est renvoyé une fois, tel quel ; le serveur ne compte
    *  jamais deux fois. @type {null | { envoi: EnvoiDuDefi, renvoye: boolean }} */
   enAttente: null,
+  /** « Effacer mes réponses » refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. ». Il
+   *  vit et s'oublie avec cet écran (`oublierLeDefi`). */
+  rienEfface: false,
 };
 
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du défi, laissé sans « Fermer »,
@@ -122,7 +125,7 @@ export function oublierLaFinDEffacement() {
 export function oublierLeDefi() {
   Object.assign(memoire, {
     jeton: null, etatLien: 'a_charger', issue: null, texte: null, etape: 'texte', carte: null, droits: false, n6: null, avisN6: null, accordFait: false,
-    position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null,
+    position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null, rienEfface: false,
   });
 }
 
@@ -496,7 +499,15 @@ function effacerMesReponses(g) {
     const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
     if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
     if (!r.reponse.ok) {
-      if (r.reponse.erreur === 'non_connecte') { await g.oublierJeton(); oublierLeDefi(); await g.actualiser(); return; }
+      if (r.reponse.erreur === 'non_connecte') {
+        // La session provisoire avait pris fin avant le toucher : le serveur a refusé avant tout effacement. Le jeton part,
+        // comme avant ; puis l'écran de fin le dit, dans la même forme que « C'est effacé. » (avis de Juridique et d'UX,
+        // docs/etape-6/rapports/tout-effacer-session-morte.md ; CONTRAT.md, 2.12).
+        await g.oublierJeton();
+        memoire.rienEfface = true;
+        aller('efface');
+        return;
+      }
       memoire.avis = g.messageErreur(r.reponse.erreur);
       return;
     }
@@ -506,14 +517,15 @@ function effacerMesReponses(g) {
 }
 
 /** Sa confirmation : le titre et les boutons de compte.js (mots-etape2.md, partie 18), et une phrase vraie à tout moment
- *  du défi (celle du créateur pour un invité qui n'a pas encore répondu) ; puis « C'est effacé. », et « Fermer » mène à
- *  N1. @param {Vue} vue @param {Gestes} g */
+ *  du défi (celle du créateur pour un invité qui n'a pas encore répondu) ; puis « C'est effacé. », ou, refusé faute de
+ *  session, « Rien n'a été effacé. » ; et « Fermer » mène à N1. @param {Vue} vue @param {Gestes} g */
 function dessinerEffacerMesReponses(vue, g) {
   const occupe = vue.occupe || memoire.occupe;
   if (memoire.etape === 'efface') {
+    const rien = memoire.rienEfface;
     return ecran({
-      nom: 'entree_efface', seul: true,
-      corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(K.effacer.fait)), p(t(K.effacer.apres))],
+      nom: rien ? 'entree_rien_efface' : 'entree_efface', seul: true,
+      corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(rien ? K.effacer.rienEfface : K.effacer.fait)), p(t(rien ? K.effacer.effaceesQuandMeme : K.effacer.apres))],
       bas: btn1(K.effacer.fermer, () => { oublierLeDefi(); void g.actualiser(); }, { inactif: vue.occupe }),
     });
   }
@@ -752,7 +764,8 @@ export { lienRecu as lien };
  *  sans lien ; acceptée, l'état est relu. @type {Ecran} */
 export const carte = {
   dessiner(vue, g) {
-    // N14, ouvert depuis le refus par un joueur inscrit : une fois l'effacement fait, rien du défi ne reste en mémoire.
+    // N14, ouvert depuis le refus par un joueur inscrit : une fois l'effacement fait, ou refusé faute de session (sur le
+    // même écran de fin), rien du défi ne reste en mémoire.
     const n14 = toutEffacerDepuisLaCarte();
     if (n14 === 'efface' && memoire.etape !== 'texte') oublierLeDefi();
     if (n14 !== null) return dessinerToutEffacer(vue, g);

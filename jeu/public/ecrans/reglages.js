@@ -11,7 +11,8 @@
 //   jeu, s'il y en a une ; « Signaler un problème » (sortie/juridique.md, 2.3, point 5) ; « Tout effacer » (N14), et sous
 //   lui la durée de 12 mois sans ouverture (D-045) ;
 // - N14 : la confirmation, la feuille d'Apple pour un compte Apple (natif.autorisationApple, travail 2-11), puis ce qui
-//   suit selon la voie et la révocation ; le jeton part du trousseau et de la mémoire (`oublierJeton`) ;
+//   suit selon la voie et la révocation ; le jeton part du trousseau et de la mémoire (`oublierJeton`). Refusé faute de
+//   session (`non_connecte`), le même écran de fin dit « Rien n'a été effacé. » et comment faire ;
 // - l'écran d'arrêt, « Elenchos s'arrête le … » (`fin_du_test`, un `Choix` de ecran.js) : plein écran, une fois, après la
 //   révélation, quand le serveur l'annonce (`Etat.finDuTest`) ;
 // - « Signaler un problème » : une feuille avec l'adresse de contact de N6 (`GET /api/droits`), à copier, et un bouton
@@ -72,6 +73,9 @@ const memoire = {
   occupe: false,
   /** Ce que `POST /api/tout-effacer` a rendu. @type {ToutEfface | null} */
   efface: null,
+  /** `POST /api/tout-effacer` refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. ». Il
+   *  vit et s'oublie avec cet écran (`oublier`). */
+  rienEfface: false,
 };
 
 /** @param {Vue2} ou */
@@ -126,6 +130,16 @@ function oublier() {
   memoire.signaler = { ouvert: false, avis: null };
   memoire.avis = null;
   memoire.efface = null;
+  memoire.rienEfface = false;
+}
+
+/** Le titre du nouvel écran reçoit le focus, et VoiceOver le lit en premier (app.js ne le fait qu'au changement de
+ *  choix ; comme ecrans/entree.js et compte.js). */
+function focaliserTitre() {
+  requestAnimationFrame(() => {
+    const e = document.querySelector('section.ecran h1, section.ecran h2');
+    if (e instanceof HTMLElement) e.focus();
+  });
 }
 
 /** Un geste : occupé le temps de l'échange, un message neutre si rien ne revient. @param {Gestes} g @param {() => Promise<void>} f */
@@ -279,7 +293,8 @@ function seDeconnecter(g) {
 }
 
 /** « Tout effacer » (N14) : la feuille d'Apple pour un compte Apple, puis `POST /api/tout-effacer`. Fermer la feuille
- *  n'arrête rien : l'effacement se fait, sans révocation (CONTRAT.md, 2.12). @param {Gestes} g */
+ *  n'arrête rien : l'effacement se fait, sans révocation (CONTRAT.md, 2.12). Ses trois entrées (les Réglages, le refus
+ *  d'une nouvelle carte, l'écran d'arrêt) passent toutes ici. @param {Gestes} g */
 function toutEffacer(g) {
   const r = memoire.reglages;
   if (r === null) return;
@@ -292,11 +307,23 @@ function toutEffacer(g) {
     const x = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple });
     if (!x.joint) { memoire.avis = C.reseau.injoignable; return; }
     if (!x.reponse.ok) {
-      if (x.reponse.erreur === 'non_connecte') { await g.oublierJeton(); oublier(); await g.actualiser(); return; }
+      if (x.reponse.erreur === 'non_connecte') {
+        // La session avait pris fin avant le toucher : le serveur a refusé avant tout effacement, et c'est juste. Le jeton
+        // part, comme après tout refus de ce genre (sur la porte web, avec l'abonnement du navigateur et la marque du
+        // garde-fou, sauf si le stockage range le jeton d'une autre session : C6, C7 ; D-109). Puis l'écran de fin le dit,
+        // dans la même forme que « C'est effacé. », avec le même « Fermer » : le joueur venait de lire que tout serait
+        // effacé (avis de Juridique et d'UX, docs/etape-6/rapports/tout-effacer-session-morte.md ; CONTRAT.md, 2.12).
+        await g.oublierJeton();
+        memoire.rienEfface = true;
+        aller('efface');
+        focaliserTitre();
+        return;
+      }
       memoire.avis = g.messageErreur(x.reponse.erreur);
       return;
     }
     memoire.efface = x.reponse.donnees;
+    memoire.rienEfface = false;
     await g.oublierJeton();
     aller('efface');
   });
@@ -593,12 +620,20 @@ function dessinerEffacer(vue, g) {
   });
 }
 
-/** N14, après l'effacement : selon la voie et la révocation chez Apple. « Fermer » mène à N1. @param {Vue} vue @param {Gestes} g */
+/** N14, après l'effacement : selon la voie et la révocation chez Apple. « Fermer » mène à N1. Refusé faute de session,
+ *  le même écran dit « Rien n'a été effacé. » et comment faire (`rienEfface`). @param {Vue} vue @param {Gestes} g */
 function dessinerEfface(vue, g) {
   const E = R.effacer;
   const f = memoire.efface;
   const voie = f?.voie ?? null;
   const fermer = () => { oublier(); void g.actualiser(); };
+  if (memoire.rienEfface) {
+    return ecran({
+      nom: 'rien_efface', seul: true,
+      corps: [titre(E.rienEfface), p(t(E.sessionFinie))],
+      bas: btn1(E.fermer, fermer, { inactif: vue.occupe }),
+    });
+  }
   return ecran({
     nom: 'efface', seul: true,
     corps: [

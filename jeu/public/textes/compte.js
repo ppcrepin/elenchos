@@ -106,6 +106,12 @@ export const COMPTE = Object.freeze({
     fait: 'C’est effacé.',
     apres: 'Tu peux aussi supprimer l’application de ton iPhone.',
     fermer: 'Fermer',
+    // Le refus faute de session (`non_connecte` : la session provisoire avait pris fin avant le toucher) : rien n'est
+    // effacé, et l'écran de fin le dit, à la place de `fait`, avec le même « Fermer ». Le joueur provisoire n'a pas de
+    // compte où se reconnecter : la phrase ne le lui demande pas. Mots d'UX, mot pour mot, les mêmes sur l'iPhone et dans
+    // le navigateur (docs/etape-6/rapports/tout-effacer-session-morte.md, partie 2).
+    rienEfface: 'Rien n’a été effacé.',
+    effaceesQuandMeme: 'Tes réponses s’effacent quand même d’elles-mêmes au bout de 7 jours : tu n’as rien à faire.',
   }),
 
   /** Rejoindre (règle 15 ; mots-etape2.md, partie 6 ; les obstacles : 1 b et 2 b). */

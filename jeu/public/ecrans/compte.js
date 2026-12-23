@@ -86,6 +86,9 @@ const memoire = {
   /** @type {string | null} */
   avisChamp: null,
   occupe: false,
+  /** « Effacer mes réponses » refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. ». Il
+   *  vit et s'oublie avec cet écran (`oublier`). */
+  rienEfface: false,
 };
 
 /** Une connexion faite par l'accueil, ou une session disparue sans geste d'ici (ecrans.js, `oublierLaSession`, avec le
@@ -106,7 +109,7 @@ function oublier() {
   Object.assign(memoire, {
     compte: null, etatCompte: 'a_charger', etape: 'voies', connexionOuverte: false, pseudo: '', pseudoAccepte: null, adresse: '',
     adresseEnvoyee: null, code: '', rejoindre: null, etatRejoindre: 'a_charger', nouveauPseudo: '', refusRejoindre: null, defiOuvert: false,
-    avis: null, compteInconnu: false, avisChamp: null, occupe: false,
+    avis: null, compteInconnu: false, avisChamp: null, occupe: false, rienEfface: false,
   });
 }
 
@@ -385,12 +388,26 @@ async function validerLeCode(vue, g) {
 }
 
 /** « Effacer » (mots-etape2.md, partie 18) : `POST /api/tout-effacer`, accepté en session provisoire (CONTRAT.md, 2.12 ;
- *  route du travail 2-9). Le jeton part ensuite, du trousseau et de la mémoire (`oublierJeton`, 2-9). @param {Gestes} g */
+ *  route du travail 2-9). Le jeton part ensuite, du trousseau et de la mémoire (`oublierJeton`, 2-9). Sert à l'écran du
+ *  compte (1.8) et à « Ce cercle est complet » (N15). @param {Gestes} g */
 async function effacerMesReponses(g) {
   await geste(g, async () => {
     const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
     if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
-    if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); return; }
+    if (!r.reponse.ok) {
+      if (r.reponse.erreur === 'non_connecte') {
+        // La session provisoire avait pris fin avant le toucher : le serveur a refusé avant tout effacement, et le jeton
+        // est déjà oublié (client.js), si bien que « Ça n'a pas marché » reviendrait à chaque essai. Le jeton part comme
+        // dans entree.js, puis l'écran de fin le dit, dans la même forme que « C'est effacé. » (avis de Juridique et d'UX,
+        // docs/etape-6/rapports/tout-effacer-session-morte.md ; CONTRAT.md, 2.12).
+        await g.oublierJeton();
+        memoire.rienEfface = true;
+        aller('efface');
+        return;
+      }
+      memoire.avis = g.messageErreur(r.reponse.erreur);
+      return;
+    }
     await g.oublierJeton();
     aller('efface');
   });
@@ -561,8 +578,16 @@ function dessinerEffacer(vue, g, c) {
   });
 }
 
-/** Après l'effacement : « Fermer » mène à N1. @param {Vue} vue @param {Gestes} g */
+/** Après l'effacement : « Fermer » mène à N1. Refusé faute de session, le même écran dit « Rien n'a été effacé. »
+ *  (`rienEfface`). @param {Vue} vue @param {Gestes} g */
 function dessinerEfface(vue, g) {
+  if (memoire.rienEfface) {
+    return ecran({
+      nom: 'compte_rien_efface', seul: true,
+      corps: [titre(K.effacer.rienEfface), p(t(K.effacer.effaceesQuandMeme))],
+      bas: btn1(K.effacer.fermer, () => { void finirRejoindre(g); }, { inactif: vue.occupe }),
+    });
+  }
   return ecran({
     nom: 'compte_efface', seul: true,
     // La porte web : la ligne de l'icône, et seulement si elle est sur l'écran d'accueil.
