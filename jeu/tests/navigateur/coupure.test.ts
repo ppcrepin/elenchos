@@ -166,7 +166,7 @@ if (NAVIGATEUR_PAR_DEFAUT === 'chromium') {
 // Rejouée dans WebKit par passe-webkit.ts, comme le reste de ce fichier : c'est Safari que le porteur ouvrira.
 // Jamais de `waitForFunction` sur une chaîne : Playwright la relit par `eval` à chaque essai, et la page l'interdit
 // (`script-src 'self'`) ; le test échouait dès que la condition n'était pas vraie au premier essai (intégration 1). Un
-// sélecteur (`locator(…).waitFor()`) n'en a pas besoin ; une fonction n'est relue qu'au premier essai, qui passe.
+// sélecteur (`locator(…).waitFor()`) n'en a pas besoin ; une fonction n'est lue qu'une fois, au premier essai, que la page laisse passer.
 
 describe('la page /coupure, dans le navigateur', () => {
   let navigateur: Browser | null = null;
