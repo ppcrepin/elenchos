@@ -427,8 +427,8 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .titre-rappel { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rappel { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; font-size: 0.9rem; color: var(--muted); }
 .rappel > .link { flex: none; }
-[data-ecran="raison"] .opt { font-size: 0.9375rem; line-height: 1.3; padding: 7px 10px; }
-[data-ecran="raison"] .opts { gap: 5px; }
+[data-ecran="raison"] .opt, [data-ecran="entree_raison"] .opt { font-size: 0.9375rem; line-height: 1.3; padding: 7px 10px; }
+[data-ecran="raison"] .opts, [data-ecran="entree_raison"] .opts { gap: 5px; }
 /* Deviner, une réponse par écran (D-112 ; D-114, point 2 ; aujourdhui-revu-ux-da-2.md, parties 1.5 et 1.6) */
 /* le cercle et le texte d'hier sur une ligne, le titre coupé s'il le faut, « Relire » toujours entier */
 .hier { flex-wrap: nowrap; }
@@ -462,15 +462,18 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .regle-deviner { margin: 0; text-wrap: pretty; }
 /* la question de l'écran, sans les marges d'un titre : elle tient sa rangée, comme sur la maquette (`.tete-carte .q`) ;
    l'avis du défi d'entrée est celui de Répondre (D-114, point 6) */
-:is([data-ecran="deviner"], [data-ecran="avis"], [data-ecran="raison"], [data-ecran="entree_avis"]) h2.q { margin: 0; }
+:is([data-ecran="deviner"], [data-ecran="avis"], [data-ecran="raison"], [data-ecran="entree_avis"], [data-ecran="entree_raison"]) h2.q { margin: 0; }
 /* Aujourd'hui sur l'iPhone SE (667 px de haut) : 1.13 avec « Revoir la révélation » et le défi d'un autre cercle
    dépassait de 8 px, Deviner avec neuf visages et des raisons de 110 signes davantage ; les écarts des écrans
    d'Aujourd'hui prennent les valeurs des très petites hauteurs (lot A), et le défi d'entrée, qui suit le chemin de
    Répondre, les mêmes. En fin de fichier : ces règles l'emportent sur celles des écrans, plus haut. */
 @media (max-height: 700px) {
   :is([data-ecran="en_attendant"], [data-ecran="deviner"], [data-ecran="repondre"], [data-ecran="avis"], [data-ecran="raison"],
-    [data-ecran="entree_texte"], [data-ecran="entree_avis"], [data-ecran="entree_reprise"]) .corps { gap: 6px; }
+    [data-ecran="entree_texte"], [data-ecran="entree_avis"], [data-ecran="entree_reprise"], [data-ecran="entree_raison"]) .corps { gap: 6px; }
   .texte-du-jour { gap: 6px; }
-  [data-ecran="raison"] .opts { gap: 4px; }
+  /* les deux écrans de la raison (2.4, 1.4) : des raisons de 110 signes tiennent sur trois lignes ; chacune garde ses
+     44 px de cible (`.opt`), et « Aucune de ces raisons » son écart */
+  :is([data-ecran="raison"], [data-ecran="entree_raison"]) .opts { gap: 3px; }
+  :is([data-ecran="raison"], [data-ecran="entree_raison"]) .opt { padding-block: 5px; }
   [data-ecran="en_attendant"] .soiree { padding-top: 12px; padding-bottom: 10px; }
 }

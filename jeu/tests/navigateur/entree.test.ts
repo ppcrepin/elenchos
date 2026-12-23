@@ -723,7 +723,7 @@ describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur u
     return o;
   };
   for (const theme of ['clair', 'sombre'] as Theme[]) {
-    test(`${theme} : le texte le plus long, l’invité et le créateur ; le texte, l’avis, la carte, rien sous le pli`, async () => {
+    test(`${theme} : le texte le plus long, l’invité et le créateur ; le texte, l’avis, la carte, la raison (1.4), rien sous le pli`, async () => {
       for (const lien of [{ ...OUVERT, invitant: JB, premierTexte: LONG }, { ...OUVERT, mode: 'createur' as const, invitant: null, premierTexte: LONG }]) {
         const srv = serveur({ lien, mode: lien.mode });
         const o = await ouvrirSE(srv, lienRecu(), theme);
@@ -735,6 +735,12 @@ describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur u
           await o.page.getByRole('button', { name: 'Très favorable' }).click();
           await verifie(o.page, 'entree_carte');
           assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${lien.mode}, carte`);
+          // 1.4, avec quatre raisons de 110 signes : les règles de la raison de Répondre (lot A, « 1.4 : oui »).
+          await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+          await verifie(o.page, 'entree_avis');
+          await o.page.getByRole('button', { name: 'Suivant' }).click();
+          await verifie(o.page, 'entree_raison');
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${lien.mode}, raison`);
         } finally {
           await o.fermer();
         }
