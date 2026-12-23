@@ -470,3 +470,32 @@ La phase 0 a tranché pour **l'option B : un joueur provisoire en base dès l'ac
 - **Une paire de clés changée** : Chrome refuse alors les anciens abonnements par un 403, qui ne les retire pas. Les messages manqués se voient au journal (`creneau web`, statut 403) ; la page se réabonne avec la nouvelle `cleWeb` (Front-end). Ne changer la paire qu'avec une raison.
 - **La console de Scalingo**, dans le pas-à-pas des clés, n'a pas été vue d'ici : ses libellés sont décrits de mémoire.
 - **Rien n'a été vu dans un vrai Chrome**, ni livré par le vrai service : les tests du serveur parlent à un faux service. La première livraison réelle se prouve avec le père du porteur.
+
+## 7. La coupure en un geste
+
+*Back-end, 23 décembre 2026. D-102 ; le rapport `docs/etape-6/rapports/coupure-en-un-geste.md` (piste a) fait foi pour le pourquoi ; le contrat est dans `CONTRAT.md`, partie 13.*
+
+### 7.1 Ce qui est fait
+
+- **La base** (migration 0013) : une table d'une seule ligne, `coupure` (`coupe_depuis`, `empreinte_lien`). Le module des comptes la lit et n'en change que `coupe_depuis` (droit de colonne en mode « roles » ; en mode « repli », un déclencheur, `EL013`, refuse tout changement de l'empreinte hors du propriétaire). Aucun autre module n'y voit rien. Pas de connexion nouvelle : la réserve des comptes sert.
+- **`src/serveur/coupure.ts`** : l'état, relu toutes les 10 secondes et à chaque geste ; l'échange `POST /coupure` ; la page fixe et ses deux fichiers (`pages/coupure.js`, `pages/coupure.css`).
+- **`src/serveur/serveur.ts`** : jeu coupé, la porte de `/api/` et de `/dev/` répond 503 en texte nu, avant tout le reste (demande préalable comprise) ; le retour de Google ne lit pas la base.
+- **`src/serveur/planificateur.ts`** : `arreter()` fait aussi s'arrêter la file en cours (un numéro de génération, relu avant chaque envoi) ; `demarrer()` repart comme après un redémarrage.
+- **`src/serveur/principal.ts`** : l'état est lu avant d'écouter ; un échec arrête le démarrage. Le planificateur ne démarre que jeu ouvert.
+- **`outils/lien-coupure.ts`** : fabrique le lien (et retire l'ancien), le vérifie sous le module des comptes, comme le serveur le lira ; `--retirer` n'en laisse aucun.
+
+### 7.2 Les choix de détail
+
+- **L'empreinte sans `SECRET_SESSION`** (SHA-256 seul) : le lien doit marcher même si ce secret change, ce qui est l'un des gestes d'une fuite. 256 bits au hasard n'ont pas besoin de sel.
+- **Tout geste d'un même serveur passe en file** (lecture, coupure, réouverture) : une relecture partie avant une coupure ne peut pas la défaire en rendant l'ancien état.
+- **Le doute coupe** : avant la première lecture, le jeu compte comme coupé ; une relecture qui échoue garde le dernier état connu, sans rouvrir.
+- **Le 503 sans `Access-Control-Allow-Origin`** : l'application voit sa demande préalable échouer et montre l'écran qui existe déjà. Rien n'a changé dans `jeu/public/`.
+- **La page garde le jeton le temps de l'onglet** (`sessionStorage`), pour qu'un rechargement marche, après l'avoir retiré de la barre d'adresse.
+- **L'heure de la coupure** porte la date si ce n'est pas le jour même (« le 23 décembre à 21 h 04 ») : « depuis 21 h 04 » serait faux le lendemain.
+
+### 7.3 Limites et doutes
+
+- **Jusqu'à 10 secondes** entre le geste et la coupure d'un second conteneur.
+- **Le lien est la clé** : qui l'a peut couper et rouvrir le jeu. Il ne donne rien d'autre (aucune donnée, aucun réglage). Le refaire retire l'ancien.
+- **« Rouvrir le jeu »** n'a pas de confirmation : les mots ne la prévoyaient pas. Un toucher par erreur rouvre ; un second geste recoupe. À revoir par UX si besoin.
+- **Rien n'a été vu chez Scalingo** : la ligne à taper et deux vrais conteneurs ensemble sont prouvés sur la machine de l'équipe, pas chez l'hébergeur.

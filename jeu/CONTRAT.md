@@ -17,6 +17,7 @@
 - **« Tout effacer » révoque aussi la connexion chez Apple** (arbitrage de l'équipe, `docs/etape-6/plan-jeu-entier.md`, « Ce que l'équipe a tranché seule ») : une feuille d'Apple se montre à la confirmation ; l'effacement se fait même si elle est fermée. Pour Google, l'allègement de D-061 reste.
 - **Le relecteur d'Apple entre dans un cercle inventé**, par un lien de relecture, jamais dans un vrai cercle (2.16).
 - **La porte web** (D-094, partie 12) : un proche sans iPhone joue dans Chrome, à l'adresse `/jouer/`, avec la même interface, sur la même base et dans les mêmes cercles. Elle n'existe que si le réglage `VOIE_WEB` vaut `oui`. Elle ajoute une route, `POST /api/abonnement/web`, deux pages et leurs fichiers, et une page pour tirer les clés de son message. Réglage éteint, le serveur répond octet pour octet comme avant, et des tests le prouvent.
+- **La coupure en un geste** (D-101, D-102, partie 13) : un lien que le porteur garde dans sa messagerie coupe le jeu en une touche, et le rouvre. Jeu coupé, chaque échange répond 503 en texte nu, et l'application montre l'écran qui existe déjà, « Elenchos ne répond pas pour l'instant » ; les pages fixes restent servies, rien n'est effacé. Jeu ouvert, rien ne change.
 - **Décisions touchées** (partie 8) : il applique D-062, le plan sur lequel D-064 lance l'étape 1 (`docs/etape-6/plan-jeu-entier.md`) et les arbitrages de l'équipe de D-065 : un proche partagé sans réponse proposé dans une seule manche (troisième exception à D-011), un seul trio d'entrée pendant le test (suspension de `onboarding.md` et de la règle 15), un lien de relecture réutilisable pour Apple (exception à D-006 et à P-29), l'avis du cercle compté sur les membres présents à la fermeture du texte (règle 10 précisée). Sept lectures, tranchées par Game design ou par l'équipe. Et les quatre arbitrages de D-066 sur les données du test : Le Pas de Côté effacé au départ, la part de « aucune » et les trois comptes de mi-bêta non calculés, le refus des mesures, des mesures comptées au geste sur des joueurs distincts. Et D-067 : au départ d'un proche après 18h, le point reste, un « jumeau » devient « juste » et la révélation ne nomme plus le partant (partie 8). Et D-068 : à l'étape 1, le compte du porteur s'ouvre sans défi, pour qu'il vérifie le message de 18h (2.5), et l'accord pour ce message lui est proposé dès sa connexion (2.17). Les arbitrages de D-065 à D-068 sont ratifiés par D-069 ; `COMPTE_PORTEUR` ne sert plus pour la version publique (pas-à-pas 3.7).
 
 ## 1. Les règles du contrat
@@ -471,6 +472,7 @@ Toutes sur le domaine, ou sur l'adresse gratuite de l'hébergeur avant lui. Tout
 | `GET /.well-known/apple-app-site-association` | Le fichier d'association : il dit à iOS que `/invitation` s'ouvre dans l'application Elenchos |
 | `POST /connexion/google/retour` | Le retour de Google, dans la feuille du système (2.5) ; répond par une redirection vers `elenchos://connexion#code=…` |
 | `GET /preparer` | En mode préparation seulement (2.17) : la page où le porteur tire les trois clés du serveur. Hors de ce mode, introuvable |
+| `GET /coupure`, `POST /coupure` | La coupure en un geste (partie 13) : la page du porteur, ouverte par le lien `/coupure#<jeton>`, et son seul échange. Jamais lue par l'application ni par la porte web |
 
 **Construit à l'étape 2, travail 2-10** (`src/serveur/pages.ts`, les mots dans `public/textes/pages.js`, `pages/pages.css` et `pages/invitation.js`) :
 - les pages sont faites une fois, au démarrage, avec les mots de l'application, typographiés de même : `public/textes/pages.js` pour N1, N2 et l'invitation ; `REGLAGES.n6` (`public/textes/reglages.js`, travail 2-9) pour N6, la seule version de ce texte ; leurs fichiers : `/pages/pages.css`, `/pages/invitation.js`, trois polices de l'application et leurs licences (`/polices/…`). `GET` et `HEAD` ; toute autre méthode ou adresse : 404 sans corps ;
@@ -1006,3 +1008,51 @@ Limite, dite : le serveur reconnaît la porte web à l'en-tête `Elenchos-Porte`
 - La livraison réelle par le service de Chrome : les tests du serveur parlent à un faux service, et vérifient le chiffrement contre l'exemple de la RFC 8291. Depuis l'intégration (22 décembre 2026), `tests/navigateur/porte-web-serveur.test.ts` fait tout le reste dans Chromium, contre le vrai serveur réglage allumé : le message fait par le planificateur, chiffré par le vrai envoyeur, déchiffré avec la clé du navigateur, livré au vrai service worker (`web/sw.js`), affiché, sa réception comptée ; la page d'invitation qui mène au jeu (C10) ; le retour de Google par le serveur jusqu'à la page (C6), Google lui-même étant joué ; les en-têtes de la porte (C3, C4). Restent joués : l'abonnement de Chrome, la page de Google, la fenêtre d'accord de Chrome.
 - Le vrai Chrome sur un vrai téléphone Android, et la console de Scalingo du pas-à-pas des clés.
 - La forme des adresses de Chrome (`/fcm/send/…`, `/wp/…`), écrite de mémoire (DECISIONS-TECHNIQUES, 6.3).
+
+## 13. La coupure en un geste
+
+*Back-end, 23 décembre 2026, d'après D-102 et le rapport `docs/etape-6/rapports/coupure-en-un-geste.md` (piste a), qui fait foi pour le pourquoi. Le geste du porteur : `docs/etape-6/sortie/lien-coupure.md` ; quand s'en servir : `docs/etape-6/sortie/si-les-donnees-fuient.md`, partie 2.*
+
+### Ce que c'est
+
+Un lien que le porteur garde dans sa messagerie : `https://<adresse publique>/coupure#<jeton>`. Le jeton (43 signes base64url, 256 bits) est après « # » : un navigateur ne l'envoie jamais au serveur en ouvrant la page, et aucun journal ne le voit passer. La page lit le jeton, le retire aussitôt de la barre d'adresse (`history.replaceState`), le garde le temps de l'onglet (`sessionStorage`), et demande l'état.
+
+### La page
+
+`GET /coupure` (et `HEAD`) : une page fixe, la même pour tous, sans rien dedans qui dépende de la base. Mêmes règles que la page d'invitation (2.14) : rien d'ailleurs, sans cookie, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex`. Son script et sa feuille de style : `/pages/coupure.js`, `/pages/coupure.css`. Les mots :
+
+| État | Ce que la page montre |
+|---|---|
+| Titre | « Couper Elenchos » |
+| Jeu ouvert | « Le jeu est ouvert. », le bouton « Couper le jeu maintenant », puis « Les joueurs liront « Elenchos ne répond pas pour l'instant ». Rien n'est effacé. » |
+| Jeu coupé | « Le jeu est coupé depuis {heure}. », le lien « Rouvrir le jeu », puis « Seulement avec l'équipe, une fois le trou fermé. » |
+| Lien faux, retiré, ou page ouverte sans lien | « Ce lien ne marche pas. » |
+
+`{heure}` : « 21 h 04 » le jour même (heure de Paris) ; « le 23 décembre à 21 h 04 » un autre jour (l'année en plus si elle diffère).
+
+### L'échange
+
+`POST /coupure`, corps JSON `{ "jeton": "…", "action": "lire" | "couper" | "rouvrir" }`. Hors de `/api/` : ni l'application ni la porte web ne l'appellent, et ses réponses n'ont pas l'enveloppe du contrat (1.7), sauf ses refus de forme (400, 403 d'origine, 429), qui ont l'enveloppe d'erreur.
+- **Réponses** : 200 `{ "etat": "ouvert" }` ou 200 `{ "etat": "coupe", "phrase": "Le jeu est coupé depuis 21 h 04." }` ; 403 `{ "etat": "refuse" }` pour un jeton faux, un lien retiré, une action inconnue ou un corps vide. Un corps illisible (pas du JSON, pas un objet, pas `application/json`, plus de 16 Kio) : 400 (`requete_invalide`), comme pour `/api/` (1.7). Rien après « ? » : 400 (1.3). D'une autre origine que l'adresse publique : 403 (`origine_refusee`). Le limiteur des demandes sans session s'applique.
+- **Le jeton** n'est gardé nulle part : la base garde son empreinte SHA-256 (sans `SECRET_SESSION`, pour que le lien vaille même si ce secret change), comparée à temps constant. Un seul lien vaut à la fois : en fabriquer un retire l'ancien.
+- **Couper** deux fois garde l'heure de la première fois. **Rouvrir** un jeu ouvert ne fait rien.
+- **Au journal** : la route (`POST /coupure`), le statut, et l'un des détails fermés `jeu coupe`, `jeu rouvert`, `lien de coupure refuse`. Jamais le jeton, ni son empreinte, ni le corps.
+
+### L'état, et ce qu'il change
+
+- **Une ligne dans la base** (migration 0013, table `coupure`) : `coupe_depuis` (vide : jeu ouvert) et `empreinte_lien`. Le module des comptes la lit et n'en change que `coupe_depuis` ; seul le propriétaire (l'outil `outils/lien-coupure.ts`, lancé par le porteur chez Scalingo) range ou retire l'empreinte. Aucun autre module n'y a accès.
+- **Chaque serveur la relit toutes les 10 secondes**, et dès qu'il reçoit un geste. Un serveur coupé le reste après un redémarrage : il lit l'état avant d'écouter, et ne démarre pas sans l'avoir lu. Une relecture qui échoue garde le dernier état connu ; avant la première lecture, le jeu compte comme coupé.
+- **Jeu coupé, chaque échange de `/api/` et de `/dev/`** (la demande préalable comprise, `POST /api/recu` comprise, porte web comprise) répond **503, en texte nu** (`Service indisponible.`), `Retry-After: 300`, sans `Access-Control-Allow-Origin`, sans rien demander à la base. Dans l'application, la demande préalable échoue et la page ne lit rien : c'est l'écran « Elenchos ne répond pas pour l'instant » (N18), au démarrage, ou le bandeau pendant la partie. Rien n'a changé dans l'application pour cela.
+- **Le retour de Google** (`POST /connexion/google/retour`) renvoie à l'application, ou à la page de la porte web, sans code et sans lire la base.
+- **Les pages fixes restent servies** : `/`, `/confidentialite`, `/invitation`, le fichier d'association, la page de la coupure, et celles de la porte web (`/jouer/…`, `/preparer-message`). Elles ne lisent rien de la base.
+- **Le message de 18h** : le planificateur s'arrête à la coupure (la file en cours s'arrête après les envois déjà partis) et repart à la réouverture, comme après un redémarrage : avant 18h30, le message est rattrapé, une fois par appareil ; après, rien ne part.
+- **Rien n'est effacé.** La coupure n'écrit rien d'autre que sa ligne.
+
+### Ce qui ne change pas tant que le jeu n'est pas coupé (règle 0)
+
+Jeu ouvert, chaque réponse est celle d'avant, octet pour octet, en-têtes compris ; seules s'ajoutent `GET /coupure`, `POST /coupure` et leurs deux fichiers. Aucun fichier de `jeu/public/` n'a changé.
+
+### Ce qui n'est pas prouvé ici
+
+- Le vrai Scalingo : la ligne à taper dans le terminal du porteur, et deux conteneurs qui tournent à la fois (testé avec deux serveurs sur la même base, sur la machine de l'équipe).
+- WebKit : le test de l'application face à un jeu coupé (`tests/navigateur/coupure.test.ts`) tourne dans Chromium ici ; la passe WebKit (`passe-webkit.ts`, sur macOS) le rejoue.

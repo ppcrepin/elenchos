@@ -1,0 +1,379 @@
+// La coupure en un geste, avec une base (D-102 ; CONTRAT.md, partie 13 ; src/serveur/coupure.ts ; migration 0013 ;
+// rapport docs/etape-6/rapports/coupure-en-un-geste.md, « La vérification », point 2). Sur un PostgreSQL jetable
+// (BASE_DE_TEST_URL), jamais une base réelle (D-048). Ce que ne couvre pas coupure-sans-base.test.ts :
+// - l'outil du lien (`outils/lien-coupure.ts`) : il range l'empreinte, remplace l'ancien lien, se vérifie sous le
+//   module des comptes, et `--retirer` ne laisse plus aucun lien valoir, dans les deux modes ;
+// - le vrai démarrage (`node src/serveur/principal.ts`) : l'état coupé survit à un redémarrage (le planificateur ne
+//   démarre pas) ; deux serveurs qui tournent ensemble sur la même base se coupent tous les deux en moins de
+//   10 secondes, puis se rouvrent ;
+// - 18h : coupé, aucun message ne part ; rouvert avant 18h30, le message est rattrapé, une fois par appareil ; coupé
+//   pendant l'envoi, la file s'arrête, et la réouverture envoie le reste ; rouvert après 18h30, rien ne part.
+// Les droits de la base sur la ligne d'état : cloisonnement.test.ts et droits.test.ts.
+
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { join } from 'node:path';
+import { after, before, describe, test } from 'node:test';
+import type pg from 'pg';
+import type { MessageApns } from '../../src/contrat.ts';
+import { creerPool, creerPoolModule } from '../../src/base/connexion.ts';
+import type { ModeRoles } from '../../src/serveur/config.ts';
+import type { EnvoyeurApns, ResultatApns } from '../../src/serveur/apns.ts';
+import { creerCoupure, empreinteDuLienDeCoupure, type Coupure } from '../../src/serveur/coupure.ts';
+import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
+import { creerJournal } from '../../src/serveur/journal.ts';
+import { creerPlanificateur, type Minuteur } from '../../src/serveur/planificateur.ts';
+import { fabriquerLienDeCoupure, LienNonVerifie, retirerLeLienDeCoupure } from '../../outils/lien-coupure.ts';
+import { baseDeTest, JOURS, nouveauJoueur, peupler, PROPRIETAIRE_DE_TEST, urlDeTest, type BaseDeTest } from './aides.ts';
+
+const JEU = join(import.meta.dirname, '..', '..');
+const APP = 'capacitor://localhost';
+const jetonDuLien = (lien: string): string => lien.slice(lien.indexOf('#') + 1);
+/** Deux soirs sans envoi dans le monde inventé (il en a un, le mardi). */
+const JEUDI = '2026-10-22';
+const VENDREDI = '2026-10-23';
+
+// --- L'outil du lien -------------------------------------------------------------------------------------------------
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`l’outil du lien de coupure, mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    before(async () => { base = await baseDeTest(mode); });
+    after(async () => { await base?.fin(); });
+
+    test('il range la seule empreinte, remplace l’ancien lien, se vérifie sous le module des comptes ; « --retirer » n’en laisse aucun', async () => {
+      const proprietaire = base.module('proprietaire');
+      const comptes = base.module('comptes');
+      const lire = (c: Coupure, jeton: string) => c.traiter({ jeton, action: 'lire' });
+      const coupure = creerCoupure({ pool: comptes, journal: creerJournal(() => {}), horloge: horlogeReglable(new Date()) });
+
+      const premier = await fabriquerLienDeCoupure(proprietaire, comptes, { adressePublique: 'https://elenchos.exemple.invalid' });
+      assert.match(premier.lien, /^https:\/\/elenchos\.exemple\.invalid\/coupure#[A-Za-z0-9_-]{43}$/);
+      assert.equal(premier.etat, 'Lien prêt. Le jeu est ouvert.');
+      const j1 = jetonDuLien(premier.lien);
+      // La base ne garde que l'empreinte, jamais le jeton.
+      const ligne = (await base.admin.query<{ empreinte_lien: string }>('SELECT empreinte_lien FROM coupure')).rows[0];
+      assert.equal(ligne?.empreinte_lien, empreinteDuLienDeCoupure(j1));
+      assert.ok(!JSON.stringify((await base.admin.query('SELECT * FROM coupure')).rows).includes(j1));
+      assert.equal((await lire(coupure, j1)).statut, 200);
+
+      // Un second lien remplace le premier : un seul vaut à la fois.
+      const second = await fabriquerLienDeCoupure(proprietaire, comptes, { adressePublique: 'https://elenchos.exemple.invalid' });
+      const j2 = jetonDuLien(second.lien);
+      assert.notEqual(j2, j1);
+      assert.equal((await lire(coupure, j1)).statut, 403);
+      assert.equal((await lire(coupure, j2)).statut, 200);
+
+      // Jeu coupé : l'outil le dit, avec l'heure.
+      const midi = instantParis('2026-12-23', 12, 0);
+      await comptes.query('UPDATE coupure SET coupe_depuis = $1', [midi]);
+      const troisieme = await fabriquerLienDeCoupure(proprietaire, comptes, { adressePublique: 'https://elenchos.exemple.invalid', horloge: horlogeReglable(midi) });
+      assert.equal(troisieme.etat, 'Lien prêt. Le jeu est coupé depuis 12 h 00.');
+      await comptes.query('UPDATE coupure SET coupe_depuis = NULL');
+
+      // « --retirer » : plus aucun lien ne vaut.
+      await retirerLeLienDeCoupure(proprietaire, comptes);
+      assert.equal((await lire(coupure, jetonDuLien(troisieme.lien))).statut, 403);
+      assert.equal((await base.admin.query('SELECT empreinte_lien FROM coupure')).rows[0]?.empreinte_lien, null);
+
+      // La vérification sous le rôle du serveur : un module qui ne lit pas la ligne (refusé en mode « roles », aucune
+      // ligne en « repli ») fait échouer l'outil, qui ne rend alors aucun lien.
+      await assert.rejects(fabriquerLienDeCoupure(proprietaire, base.module('jeu'), { adressePublique: 'https://elenchos.exemple.invalid' }),
+        (e) => (mode === 'roles' ? (e as { code?: string }).code === '42501' : e instanceof Error));
+      // Et un lien qui ne passe pas sa vérification (ici, retiré entre l'écriture et la vérification) : LienNonVerifie.
+      const pasLeBon = { query: async (texte: string) => (texte.startsWith('SELECT') ? { rows: [{ coupe_depuis: null, empreinte_lien: null }], rowCount: 1 } : { rows: [], rowCount: 1 }) } as unknown as pg.Pool;
+      await assert.rejects(fabriquerLienDeCoupure(proprietaire, pasLeBon, { adressePublique: 'https://elenchos.exemple.invalid' }), LienNonVerifie);
+    });
+  });
+}
+
+// --- Le vrai démarrage -----------------------------------------------------------------------------------------------
+
+async function portLibre(): Promise<number> {
+  const s = http.createServer();
+  await new Promise<void>((r) => s.listen(0, '127.0.0.1', r));
+  const port = (s.address() as AddressInfo).port;
+  await new Promise<void>((r) => s.close(() => r()));
+  return port;
+}
+
+type Lu = { evenement?: string; detail?: string; route?: string; statut?: number };
+
+/** `node src/serveur/principal.ts`, en local, sur cette base, avec ces clés. Rendu quand il dit « pret ». */
+async function lancer(urlBase: string, cles: Record<string, string>) {
+  const port = await portLibre();
+  const enfant = spawn(process.execPath, [join(JEU, 'src', 'serveur', 'principal.ts')], {
+    cwd: JEU, stdio: ['ignore', 'pipe', 'pipe'],
+    env: { PATH: process.env.PATH ?? '', DATABASE_URL: urlBase, PORT: String(port), ...cles },
+  });
+  let sortie = '';
+  enfant.stdout.on('data', (m: Buffer) => { sortie += m.toString('utf8'); });
+  enfant.stderr.on('data', (m: Buffer) => { sortie += m.toString('utf8'); });
+  const debut = Date.now();
+  while (!sortie.includes('"detail":"pret"') && enfant.exitCode === null && Date.now() - debut < 60_000) await new Promise((r) => setTimeout(r, 50));
+  assert.ok(sortie.includes('"detail":"pret"'), sortie);
+  const lignes = (): Lu[] => sortie.split('\n').filter((l) => l.trim() !== '').map((l) => JSON.parse(l) as Lu);
+  const adresse = `http://localhost:${port}`;
+  const demande = (methode: string, chemin: string, entetes: Record<string, string>, corps?: string) =>
+    new Promise<{ statut: number; texte: string; entetes: http.IncomingHttpHeaders }>((resoudre, rejeter) => {
+      const req = http.request({ host: '127.0.0.1', port, method: methode, path: chemin, headers: entetes }, (res) => {
+        const morceaux: Buffer[] = [];
+        res.on('data', (m: Buffer) => morceaux.push(m));
+        res.on('end', () => resoudre({ statut: res.statusCode ?? 0, texte: Buffer.concat(morceaux).toString('utf8'), entetes: res.headers }));
+      });
+      req.on('error', rejeter);
+      if (corps !== undefined) req.write(corps);
+      req.end();
+    });
+  return {
+    lignes, adresse,
+    etat: () => demande('GET', '/api/etat', { origin: APP }),
+    coupure: (jeton: string, action: string) =>
+      demande('POST', '/coupure', { origin: adresse, 'content-type': 'application/json' }, JSON.stringify({ jeton, action })),
+    async arreter() {
+      if (enfant.exitCode !== null) return;
+      const fini = new Promise((r) => enfant.once('exit', r));
+      enfant.kill('SIGTERM');
+      await fini;
+    },
+  };
+}
+
+describe('le vrai démarrage (principal.ts) : la coupure survit à un redémarrage ; deux serveurs ensemble se coupent tous les deux', () => {
+  let racine: pg.Pool;
+  let nom: string;
+  let urlBase: string;
+  const cle = () => randomBytes(32).toString('base64url');
+  const cles = { SECRET_SESSION: cle(), CLE_REPONSES: cle(), CLE_IDENTITES: cle() };
+  const serveurs: Awaited<ReturnType<typeof lancer>>[] = [];
+
+  before(async () => {
+    racine = creerPool(urlDeTest(), {}, { max: 1 });
+    await racine.query(`DO $$ BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${PROPRIETAIRE_DE_TEST}') THEN
+        CREATE ROLE ${PROPRIETAIRE_DE_TEST} LOGIN CREATEROLE NOSUPERUSER NOBYPASSRLS;
+      END IF; END $$`);
+    nom = `coupure_${randomBytes(5).toString('hex')}`;
+    await racine.query(`CREATE DATABASE ${nom} OWNER ${PROPRIETAIRE_DE_TEST}`);
+    const u = new URL(urlDeTest());
+    u.pathname = `/${nom}`;
+    u.username = PROPRIETAIRE_DE_TEST;
+    u.password = '';
+    urlBase = u.toString();
+  });
+  after(async () => {
+    for (const s of serveurs) await s.arreter();
+    if (nom) await racine.query(`DROP DATABASE IF EXISTS ${nom} WITH (FORCE)`);
+    await racine?.end();
+  });
+
+  test('coupé par le lien : le jeu reste coupé après un redémarrage, sans planificateur ; deux serveurs se coupent puis se rouvrent ensemble en moins de 10 secondes', async () => {
+    const a = await lancer(urlBase, cles);
+    serveurs.push(a);
+    assert.ok(a.lignes().some((l) => l.detail === 'horloge en marche'), 'jeu ouvert : le planificateur démarre');
+    assert.ok(!a.lignes().some((l) => l.evenement === 'coupure'), 'jeu ouvert : rien de la coupure au journal');
+    const b = await lancer(urlBase, cles);
+    serveurs.push(b);
+
+    // Le lien, fabriqué par l'outil sur cette base (comme chez Scalingo).
+    const proprietaire = creerPoolModule(urlBase, 'proprietaire', 'roles', { max: 1 });
+    const comptes = creerPoolModule(urlBase, 'comptes', 'roles', { max: 1 });
+    let jeton: string;
+    try {
+      jeton = jetonDuLien((await fabriquerLienDeCoupure(proprietaire, comptes, { adressePublique: a.adresse })).lien);
+    } finally {
+      await proprietaire.end();
+      await comptes.end();
+    }
+    assert.equal((await a.etat()).statut, 200);
+    assert.equal((await b.etat()).statut, 200);
+
+    // Couper par A : A est coupé tout de suite ; B le voit à sa relecture, en moins de 10 secondes.
+    const coupe = await a.coupure(jeton, 'couper');
+    assert.equal(coupe.statut, 200, coupe.texte);
+    assert.equal(JSON.parse(coupe.texte).etat, 'coupe');
+    const t0 = Date.now();
+    assert.equal((await a.etat()).statut, 503);
+    while ((await b.etat()).statut !== 503 && Date.now() - t0 < 12_000) await new Promise((r) => setTimeout(r, 200));
+    const delai = Date.now() - t0;
+    assert.equal((await b.etat()).statut, 503, 'B est coupé');
+    assert.ok(delai <= 10_500, `B coupé au bout de ${delai} ms`);
+    for (const s of [a, b]) {
+      assert.deepEqual(s.lignes().filter((l) => l.evenement === 'coupure').map((l) => l.detail), ['jeu coupe']);
+      const r = await s.etat();
+      assert.equal(r.entetes['access-control-allow-origin'], undefined);
+      assert.equal(r.texte, 'Service indisponible.\n');
+    }
+
+    // Redémarrer A (une installation, un plantage) : il reste coupé, et son planificateur ne démarre pas.
+    await a.arreter();
+    const a2 = await lancer(urlBase, cles);
+    serveurs.push(a2);
+    const demarrage = a2.lignes();
+    assert.ok(demarrage.some((l) => l.evenement === 'coupure' && l.detail === 'jeu coupe'), JSON.stringify(demarrage));
+    assert.ok(!demarrage.some((l) => l.detail === 'horloge en marche'), 'coupé : pas de planificateur');
+    assert.ok(demarrage.findIndex((l) => l.detail === 'jeu coupe') < demarrage.findIndex((l) => l.detail === 'pret'), 'l’état est lu avant d’écouter');
+    assert.equal((await a2.etat()).statut, 503);
+    // Les pages fixes, et la page de la coupure, restent servies.
+    const page = await new Promise<number>((r) => http.get(`http://127.0.0.1:${new URL(a2.adresse).port}/coupure`, (res) => { res.resume(); r(res.statusCode ?? 0); }));
+    assert.equal(page, 200);
+
+    // Rouvrir par le nouveau A : B le voit en moins de 10 secondes ; les deux planificateurs repartent.
+    const rouvert = await a2.coupure(jeton, 'rouvrir');
+    assert.deepEqual([rouvert.statut, JSON.parse(rouvert.texte)], [200, { etat: 'ouvert' }]);
+    assert.equal((await a2.etat()).statut, 200);
+    const t1 = Date.now();
+    while ((await b.etat()).statut !== 200 && Date.now() - t1 < 12_000) await new Promise((r) => setTimeout(r, 200));
+    assert.equal((await b.etat()).statut, 200);
+    assert.ok(Date.now() - t1 <= 10_500);
+    await new Promise((r) => setTimeout(r, 200));
+    for (const s of [a2, b]) {
+      const l = s.lignes();
+      assert.deepEqual(l.filter((x) => x.evenement === 'coupure').map((x) => x.detail).slice(-1), ['jeu rouvert']);
+      assert.ok(l.findLastIndex((x) => x.detail === 'horloge en marche') > l.findLastIndex((x) => x.detail === 'jeu rouvert'), 'le planificateur repart');
+    }
+    // Le journal ne porte jamais le jeton.
+    for (const s of [a2, b]) assert.ok(!JSON.stringify(s.lignes()).includes(jeton));
+  });
+});
+
+// --- 18h -------------------------------------------------------------------------------------------------------------
+
+/** Un minuteur qui ne réveille jamais seul : seuls les tours lancés par `demarrer`, et ceux qu'on réveille à la main
+ *  (`toutReveiller`), tournent. */
+function minuteurEndormi(): Minuteur & { enCours(): number; toutReveiller(): void } {
+  const attentes = new Set<{ suite: () => void }>();
+  return {
+    attendre(_ms, suite) {
+      const a = { suite };
+      attentes.add(a);
+      return { annuler: () => { attentes.delete(a); } };
+    },
+    enCours: () => attentes.size,
+    toutReveiller() {
+      const maintenant = [...attentes];
+      attentes.clear();
+      for (const a of maintenant) a.suite();
+    },
+  };
+}
+
+describe('18h et la coupure : rien ne part tant que le jeu est coupé ; rouvert avant 18h30, le message est rattrapé', () => {
+  let base: BaseDeTest;
+  let jeton: string;
+  let abonnements: number;
+  before(async () => {
+    base = await baseDeTest('roles');
+    await peupler(base);
+    // Plus d'appareils que d'envois en parallèle (8) : la file a une suite à ne pas envoyer pendant la coupure.
+    for (let i = 0; i < 20; i += 1) await nouveauJoueur(base, `Proche${i}`, `P${i}`);
+    // Les appareils qui reçoivent le message : un par jeton, sans ceux des joueurs qui l'ont coupé (Inès, dans le monde
+    // inventé).
+    abonnements = Number((await base.admin.query<{ n: string }>(`SELECT count(DISTINCT a.jeton)::text AS n FROM abonnement a
+      WHERE NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)`)).rows[0]?.n);
+    assert.ok(abonnements > 16, String(abonnements));
+    jeton = jetonDuLien((await fabriquerLienDeCoupure(base.module('proprietaire'), base.module('comptes'), { adressePublique: 'https://elenchos.exemple.invalid' })).lien);
+  });
+  after(async () => { await base?.fin(); });
+
+  /** Le planificateur et la coupure, reliés comme dans principal.ts, avec un faux envoyeur vers Apple. */
+  function monter(depart: Date, pendantLEnvoi?: () => Promise<void>) {
+    const lignes: string[] = [];
+    const journal = creerJournal((t) => lignes.push(t));
+    const horloge = horlogeReglable(depart);
+    const envoyes: string[] = [];
+    let premier = true;
+    let porte: Promise<void> = Promise.resolve();
+    const envoyeur: EnvoyeurApns = {
+      async envoyer(appareil: string, _m: MessageApns): Promise<ResultatApns> {
+        envoyes.push(appareil);
+        // Le premier envoi coupe le jeu ; les autres envois déjà partis attendent que la coupure soit prise.
+        if (premier && pendantLEnvoi) {
+          premier = false;
+          porte = pendantLEnvoi();
+        }
+        await porte;
+        return { statut: 200, raison: null, retirer: false };
+      },
+      fermer() {},
+    };
+    const minuteur = minuteurEndormi();
+    const planificateur = creerPlanificateur({ pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur, horloge, journal, minuteur });
+    const coupure = creerCoupure({ pool: base.module('comptes'), journal, horloge, planificateur, minuteur: minuteurEndormi() });
+    const lu = () => lignes.map((l) => JSON.parse(l) as { evenement?: string; detail?: string; nombre?: number });
+    const attendre = async (vrai: () => boolean, quoi: string) => {
+      const debut = Date.now();
+      while (!vrai() && Date.now() - debut < 20_000) await new Promise((r) => setTimeout(r, 20));
+      assert.ok(vrai(), `${quoi} : ${lignes.join('')}`);
+    };
+    return { horloge, envoyes, coupure, planificateur, minuteur, lu, attendre };
+  }
+  const envoisDuSoir = async (jour: string) => Number((await base.admin.query<{ n: string }>(
+    "SELECT count(*)::text AS n FROM envoi WHERE jour = $1 AND sorte = 'soir'", [jour])).rows[0]?.n);
+
+  test('coupé avant 18h : rien ne part à 18h ; rouvert à 18h10, le message part, une fois par appareil', async () => {
+    const m = monter(instantParis(JOURS.lundi, 17, 59));
+    await m.coupure.lire();
+    m.coupure.demarrer();
+    assert.equal(m.minuteur.enCours() <= 1, true);
+    // Le porteur coupe à 17h59.
+    assert.equal((await m.coupure.traiter({ jeton, action: 'couper' })).statut, 200);
+    assert.equal(m.minuteur.enCours(), 0, 'coupé : plus aucun tour du planificateur n’attend');
+    // 18h passe : chaque tour qui attendrait encore est réveillé (il n'y en a aucun).
+    m.horloge.regler(new Date(instantParis(JOURS.lundi, 18, 0).getTime() + 5_000));
+    m.minuteur.toutReveiller();
+    await new Promise((r) => setTimeout(r, 300));
+    assert.equal(m.envoyes.length, 0);
+    assert.equal(await envoisDuSoir(JOURS.lundi), 0);
+    // Rouvert à 18h10 : le planificateur repart, comme après un redémarrage, et rattrape le message.
+    m.horloge.regler(instantParis(JOURS.lundi, 18, 10));
+    assert.equal((await m.coupure.traiter({ jeton, action: 'rouvrir' })).statut, 200);
+    await m.attendre(() => m.lu().some((l) => l.detail === 'soir fini'), 'le message part');
+    assert.equal(m.envoyes.length, abonnements);
+    assert.equal(new Set(m.envoyes).size, abonnements, 'une fois par appareil');
+    assert.equal(await envoisDuSoir(JOURS.lundi), abonnements);
+    assert.deepEqual(m.lu().filter((l) => l.evenement === 'coupure' || l.detail === 'horloge en marche').map((l) => l.detail),
+      ['horloge en marche', 'jeu coupe', 'jeu rouvert', 'horloge en marche']);
+    m.coupure.arreter();
+    m.planificateur.arreter();
+  });
+
+  test('coupé pendant l’envoi de 18h : la file s’arrête après les envois déjà partis ; rouvert à 18h20, le reste part, une fois par appareil', async () => {
+    let m: ReturnType<typeof monter> | null = null;
+    m = monter(instantParis(JEUDI, 18, 0), async () => { assert.equal((await m?.coupure.traiter({ jeton, action: 'couper' }))?.statut, 200); });
+    await m.coupure.lire();
+    m.coupure.demarrer(); // jeu ouvert : le planificateur démarre, et son premier tour envoie
+    await m.attendre(() => (m?.lu() ?? []).some((l) => l.detail === 'soir fini'), 'la file s’arrête');
+    const pendant = m.envoyes.length;
+    assert.ok(pendant >= 1 && pendant <= 8, `${pendant} envois pendant la coupure : seulement ceux déjà partis`);
+    assert.equal(m.coupure.estCoupe(), true);
+    assert.equal(await envoisDuSoir(JEUDI), pendant);
+    // Rouvert à 18h20 : le reste part, sans renvoyer aux premiers.
+    m.horloge.regler(instantParis(JEUDI, 18, 20));
+    assert.equal((await m.coupure.traiter({ jeton, action: 'rouvrir' })).statut, 200);
+    await m.attendre(() => (m?.lu() ?? []).filter((l) => l.detail === 'soir fini').length === 2, 'le reste part');
+    assert.equal(m.envoyes.length, abonnements);
+    assert.equal(new Set(m.envoyes).size, abonnements, 'une fois par appareil');
+    assert.equal(await envoisDuSoir(JEUDI), abonnements);
+    m.coupure.arreter();
+    m.planificateur.arreter();
+  });
+
+  test('coupé avant 18h et rouvert à 18h31 : le créneau est passé, rien ne part', async () => {
+    const m = monter(instantParis(VENDREDI, 17, 59));
+    await m.coupure.lire();
+    m.coupure.demarrer();
+    assert.equal((await m.coupure.traiter({ jeton, action: 'couper' })).statut, 200);
+    m.horloge.regler(instantParis(VENDREDI, 18, 31));
+    assert.equal((await m.coupure.traiter({ jeton, action: 'rouvrir' })).statut, 200);
+    await m.attendre(() => m.lu().filter((l) => l.detail === 'horloge en marche').length === 2, 'le planificateur repart');
+    await new Promise((r) => setTimeout(r, 300));
+    assert.equal(m.envoyes.length, 0);
+    assert.equal(await envoisDuSoir(VENDREDI), 0);
+    m.coupure.arreter();
+    m.planificateur.arreter();
+  });
+});

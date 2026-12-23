@@ -1,0 +1,5 @@
+/* La page de coupure (src/serveur/coupure.ts) : ses deux boutons, sur la feuille des pages (pages.css), inchangée.
+   « .btn1 » et « .lien » y sont faits pour des liens ; ici ce sont des boutons. */
+button.btn1, button.lien { border: 0; cursor: pointer; }
+button.lien { padding: 0; background: none; font: inherit; }
+button:disabled { opacity: 0.6; cursor: default; }

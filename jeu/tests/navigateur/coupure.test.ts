@@ -1,0 +1,150 @@
+// L'interface face à un jeu coupé (D-102 ; CONTRAT.md, partie 13 ; src/serveur/coupure.ts). Le vrai serveur du jeu
+// (creerServeur), sans base : la ligne de la coupure est une fausse base en mémoire, les routes de l'API une petite
+// table qui sert l'état. Rien de la page n'a changé pour la coupure (règle 0) : ces tests vérifient que l'écran déjà là
+// (« Elenchos ne répond pas pour l'instant », N18) est celui que voit un joueur quand le serveur répond 503 en texte nu.
+// - l'application (la page embarquée, comme dans l'iPhone) : ouverte jeu coupé, l'écran entier « injoignable »,
+//   puis le jeu rouvert, « Réessayer » mène à l'accueil ; coupé pendant la partie, le bandeau ;
+// - la porte web (Chrome, sans application ; Chromium seulement, jamais dans la passe WebKit) : la page de /jouer/
+//   reste servie, et elle montre le même écran.
+// Rejoué dans WebKit, sur macOS, par passe-webkit.ts (les deux tests de l'application).
+
+import assert from 'node:assert/strict';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { after, describe, test } from 'node:test';
+import type pg from 'pg';
+import type { Etat } from '../../src/contrat.ts';
+import { lireConfig } from '../../src/serveur/config.ts';
+import { creerCoupure, empreinteDuLienDeCoupure, type Coupure } from '../../src/serveur/coupure.ts';
+import { b64url, jetonAuHasard } from '../../src/serveur/crypto.ts';
+import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
+import { creerJournal } from '../../src/serveur/journal.ts';
+import { tirerClesVapid } from '../../src/serveur/message-web.ts';
+import { creerPages } from '../../src/serveur/pages.ts';
+import { creerPorteWeb } from '../../src/serveur/porte-web.ts';
+import type { TableDesRoutes } from '../../src/serveur/routeur.ts';
+import { creerServeur } from '../../src/serveur/serveur.ts';
+import { attendreEcran, fermerLesNavigateurs, NAVIGATEUR_PAR_DEFAUT, ouvrirPage, verifierEcran } from './harnais.ts';
+
+after(fermerLesNavigateurs);
+
+const MIDI = instantParis('2026-12-23', 12, 0);
+const etat = (e: Partial<Etat>): Etat => ({
+  session: 'aucune', parcours: { etape: 'dehors' }, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
+  voies: { apple: true, google: false, email: false }, message: { disponible: true }, ...e,
+});
+
+type Monte = { adresse: string; coupure: Coupure; jeton: string; fin(): Promise<void> };
+
+/** Le vrai serveur, sans base, jeu coupé ou ouvert au départ ; `porteWeb` : réglage VOIE_WEB=oui, à son adresse locale. */
+async function monter(o: { coupe: boolean; etat: Etat; porteWeb?: boolean }): Promise<Monte> {
+  // L'adresse d'abord : la porte web l'écrit dans ses pages, et n'accepte que les demandes de cette origine.
+  const reserve = http.createServer();
+  await new Promise<void>((r) => reserve.listen(0, '127.0.0.1', r));
+  const port = (reserve.address() as AddressInfo).port;
+  await new Promise<void>((r) => reserve.close(() => r()));
+  const adresse = `http://localhost:${port}`;
+  const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  const vapid = tirerClesVapid();
+  const config = lireConfig({
+    ADRESSE_PUBLIQUE: adresse, DATABASE_URL: 'postgresql://inutile@127.0.0.1:1/inutile', PORT: String(port),
+    SECRET_SESSION: b64url(randomBytes(32)), CLE_REPONSES: b64url(randomBytes(32)), CLE_IDENTITES: b64url(randomBytes(32)),
+    APPLE_ID_EQUIPE: 'ABCDE12345', APPLE_ID_APPLICATION: 'io.github.ppcrepin.elenchos', APPLE_ID_CLE_MESSAGES: 'KEY1234567',
+    APPLE_CLE_MESSAGES: Buffer.from(privateKey.export({ type: 'pkcs8', format: 'pem' }).toString()).toString('base64'),
+    FABRICATION_MINIMALE: '0', FIN_DU_TEST: '2027-03-31',
+    RESPONSABLE: 'Prénom Nom-K1', RESPONSABLE_PRENOM: 'Prénom-K1', RESPONSABLE_CONTACT: 'contact-k1@exemple.invalid',
+    ...(o.porteWeb ? { VOIE_WEB: 'oui', VAPID_CLE_PUBLIQUE: vapid.publique, VAPID_CLE_PRIVEE: vapid.privee } : {}),
+  });
+  const jeton = jetonAuHasard();
+  const ligne = { coupe_depuis: o.coupe ? new Date(MIDI.getTime() - 60_000) : null, empreinte_lien: empreinteDuLienDeCoupure(jeton) };
+  const rendre = (rows: unknown[]) => ({ rows, rowCount: rows.length });
+  const pool = {
+    query: async (texte: string, v: unknown[] = []) => {
+      if (texte.startsWith('SELECT')) return rendre([{ ...ligne }]);
+      const vise = texte.includes('$2') ? v[1] : v[0];
+      if (vise !== ligne.empreinte_lien) return rendre([]);
+      ligne.coupe_depuis = texte.includes('coalesce') ? (ligne.coupe_depuis ?? (v[0] as Date)) : null;
+      return rendre([{ ...ligne }]);
+    },
+  } as unknown as Pick<pg.Pool, 'query'>;
+  const journal = creerJournal(() => {});
+  const horloge = horlogeReglable(MIDI);
+  const coupure = creerCoupure({ pool, journal, horloge });
+  await coupure.lire();
+  // L'état seulement ; toute autre route : `introuvable`, comme une route pas encore construite (pages.test.ts).
+  const table = { 'GET /api/etat': { lire: () => ({}), traiter: async () => ({ donnees: o.etat }) } } as unknown as TableDesRoutes;
+  const pages = await creerPages({ config, lienAppStore: null, ...(o.porteWeb ? { porteWeb: true } : {}) });
+  const s = creerServeur({
+    // Une session lue : aucune (la fausse table de l'état ne la regarde pas).
+    config, pools: { comptes: { query: async () => rendre([]) } as unknown as pg.Pool }, horloge, vitesse: 1, journal, table, pages, coupure,
+    recu: async () => {}, retourGoogle: async () => 'elenchos://connexion',
+    ...(o.porteWeb ? { porteWeb: creerPorteWeb({ config }) } : {}),
+  });
+  await new Promise<void>((r) => s.listen(port, '127.0.0.1', r));
+  return { adresse, coupure, jeton, fin: () => new Promise<void>((r) => { coupure.arreter(); s.close(() => r()); s.closeAllConnections(); }) };
+}
+
+const BANDEAU = 'Elenchos ne répond pas pour l’instant. Réessaie dans quelques minutes.';
+
+describe('l’application face à un jeu coupé : l’écran « Elenchos ne répond pas pour l’instant », rien de plus', () => {
+  test('ouverte jeu coupé : l’écran entier ; le jeu rouvert, « Réessayer » mène à l’accueil', async () => {
+    const m = await monter({ coupe: true, etat: etat({}) });
+    const o = await ouvrirPage({ taille: 'iphoneSE', api: { serveur: m.adresse } });
+    try {
+      await attendreEcran(o.page, 'injoignable');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.ok((await o.page.locator('section.ecran').innerText()).includes('Elenchos ne répond pas pour l’instant'));
+      assert.deepEqual(o.demandes, ['GET /api/etat']);
+      assert.equal((await m.coupure.traiter({ jeton: m.jeton, action: 'rouvrir' })).statut, 200);
+      await o.page.getByRole('button', { name: 'Réessayer' }).click();
+      await attendreEcran(o.page, 'accueil');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+      await m.fin();
+    }
+  });
+
+  test('coupé pendant la partie : le bandeau, au-dessus, sans cacher le geste principal', async () => {
+    const m = await monter({ coupe: false, etat: etat({ session: 'compte', parcours: { etape: 'jeu' } }) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: { serveur: m.adresse } });
+    try {
+      await attendreEcran(o.page, 'aujourdhui');
+      assert.equal((await m.coupure.traiter({ jeton: m.jeton, action: 'couper' })).statut, 200);
+      // Le retour du réseau fait relire l'état (N18) : le serveur coupé répond 503.
+      await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+      await o.page.waitForSelector('.bandeau-reseau');
+      assert.equal(await o.page.locator('.bandeau-reseau').innerText(), BANDEAU);
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+      await m.fin();
+    }
+  });
+});
+
+// La porte web tourne dans Chromium (Chrome pour Android) : elle n'a pas sa place dans la passe WebKit.
+if (NAVIGATEUR_PAR_DEFAUT === 'chromium') {
+  describe('la porte web face à un jeu coupé (Chromium)', () => {
+    test('la page de /jouer/ reste servie, et montre le même écran ; le jeu rouvert, « Réessayer » mène à l’accueil', async () => {
+      const m = await monter({ coupe: true, etat: etat({ voies: { apple: false, google: true, email: false } }), porteWeb: true });
+      const o = await ouvrirPage({ porte: 'web', taille: 'pixel7', api: { serveur: m.adresse } });
+      try {
+        await attendreEcran(o.page, 'injoignable');
+        assert.deepEqual(await verifierEcran(o.page), []);
+        assert.ok((await o.page.locator('section.ecran').innerText()).includes('Elenchos ne répond pas pour l’instant'));
+        assert.equal((await m.coupure.traiter({ jeton: m.jeton, action: 'rouvrir' })).statut, 200);
+        await o.page.getByRole('button', { name: 'Réessayer' }).click();
+        await attendreEcran(o.page, 'accueil');
+        assert.deepEqual(o.refusees, []);
+      } finally {
+        await o.fermer();
+        await m.fin();
+      }
+    });
+  });
+}

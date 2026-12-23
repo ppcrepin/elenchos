@@ -180,6 +180,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   let joursEchouesLe = -Infinity;
   let attente: { annuler(): void } | null = null;
   let arrete = true;
+  // Chaque `demarrer` et chaque `arreter` ouvrent une nouvelle génération (la coupure, coupure.ts, arrête et relance le
+  // planificateur sans redémarrer le serveur). Une boucle d'une génération passée s'éteint d'elle-même au lieu de se
+  // relancer à côté de la nouvelle ; une file d'envois partie avant un `arreter` n'envoie plus le message suivant.
+  let generation = 0;
 
   async function abonnementsSansEnvoi(jour: string): Promise<LigneAbonnement[]> {
     const r = await d.pools.envoi.query<LigneAbonnement>(
@@ -264,11 +268,12 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   }
 
   async function envoyerLeSoirParLeWeb(web: { envoyeur: EnvoyeurWeb; adressePublique: string }, jour: string): Promise<void> {
+    const g = generation;
     const file = await abonnementsWebSansEnvoi(jour);
     if (file.length === 0) return;
     let envoyes = 0;
     const ouvriers = Array.from({ length: Math.min(ENVOIS_WEB_EN_PARALLELE, file.length) }, async () => {
-      for (let ab = file.shift(); ab !== undefined; ab = file.shift()) {
+      for (let ab = file.shift(); ab !== undefined && g === generation; ab = file.shift()) {
         try {
           if (await envoyerAWeb(web, ab, jour)) envoyes += 1;
         } catch (e) {
@@ -294,11 +299,12 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   }
 
   async function envoyerLeSoir(envoyeur: EnvoyeurApns, jour: string): Promise<void> {
+    const g = generation;
     const file = await abonnementsSansEnvoi(jour);
     if (file.length === 0) return;
     let envoyes = 0;
     const ouvriers = Array.from({ length: Math.min(ENVOIS_EN_PARALLELE, file.length) }, async () => {
-      for (let ab = file.shift(); ab !== undefined; ab = file.shift()) {
+      for (let ab = file.shift(); ab !== undefined && g === generation; ab = file.shift()) {
         try {
           if (await envoyerA(envoyeur, ab, jour)) envoyes += 1;
         } catch (e) {
@@ -403,10 +409,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     return Math.max(0, Math.min(prochain - t, PAS_HORS_CRENEAU_MS)) / vitesse;
   }
 
-  function boucle(): void {
-    if (arrete) return;
+  function boucle(g: number): void {
+    if (arrete || g !== generation) return;
     attente = minuteur.attendre(delaiSuivant(d.horloge.maintenant()), () => {
-      void tic().finally(boucle);
+      void tic().finally(() => boucle(g));
     });
   }
 
@@ -415,13 +421,17 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     demarrer() {
       if (!arrete) return;
       arrete = false;
+      generation += 1;
+      const g = generation;
       // `nombre` : 1 si le message de 18h part, 0 s'il est coupé (pas de clé, ou en local) ; le ménage tourne toujours.
       d.journal.ecrire({ evenement: 'planificateur', detail: 'horloge en marche', nombre: d.envoyeur ? 1 : 0 });
-      void tic().finally(boucle);
+      void tic().finally(() => boucle(g));
     },
     arreter() {
       arrete = true;
+      generation += 1;
       attente?.annuler();
+      attente = null;
       d.envoyeur?.fermer();
     },
     async attendreLeWeb() {

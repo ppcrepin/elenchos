@@ -92,6 +92,9 @@ export const DROITS: Record<Module, DroitsModule> = {
       connexion_en_cours: ['SELECT', 'INSERT', 'DELETE'],
       code_retour: ['SELECT', 'INSERT', 'DELETE'],
       code_email: ['SELECT', 'INSERT', 'UPDATE(essais)', 'DELETE'],
+      // La coupure en un geste (migration 0013 ; coupure.ts) : le serveur lit la seule ligne de l'état, et n'en change
+      // que l'instant de la coupure. L'empreinte du lien ne se change que par le propriétaire (outils/lien-coupure.ts).
+      coupure: ['SELECT', 'UPDATE(coupe_depuis)'],
     },
     fonctions: [...FONCTIONS_DES_REGLES],
   },

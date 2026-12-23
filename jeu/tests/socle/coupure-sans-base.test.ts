@@ -1,0 +1,612 @@
+// La coupure en un geste, sans base (D-102 ; CONTRAT.md, partie 13 ; src/serveur/coupure.ts ; rapport
+// docs/etape-6/rapports/coupure-en-un-geste.md, « La vérification », point 1). Sans base : ce fichier tourne aussi dans
+// `npm run build`, chez Scalingo, avant chaque installation ; s'il échoue, l'installation échoue et l'ancienne version
+// continue. La ligne d'état est tenue par une fausse base en mémoire, qui répond aux trois requêtes de coupure.ts.
+//
+// Ce qui est vérifié :
+// - jeu coupé, chaque route `/api/…` et `/dev/…` du journal (la demande préalable et `POST /api/recu` compris) répond
+//   503, en texte nu, avec `Retry-After`, sans `Access-Control-Allow-Origin`, sans qu'aucune route soit appelée ;
+// - jeu coupé, les pages fixes, le fichier d'association et les fichiers de la porte web restent servis, octet pour
+//   octet comme jeu ouvert ; le retour de Google mène à l'application (ou à la page de la porte) sans appeler la base ;
+// - un faux jeton, un corps mal formé, une autre origine sont refusés ; aucun jeton ni empreinte n'entre au journal ;
+// - couper puis rouvrir par le lien : l'état, l'heure, le journal, le planificateur ; une fois rouvert, tout redevient
+//   normal ;
+// - règle 0 : jeu ouvert, le serveur répond octet pour octet comme le serveur sans coupure ;
+// - la relecture : toutes les 10 secondes ; la base en panne, le dernier état tient ; avant la première lecture, coupé ;
+//   une relecture partie avant un changement ne le défait pas ;
+// - le planificateur arrêté puis relancé pendant un tour ne fait jamais deux boucles.
+
+import assert from 'node:assert/strict';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import type pg from 'pg';
+import { lireConfig } from '../../src/serveur/config.ts';
+import {
+  CHEMIN_COUPURE, creerCoupure, empreinteDuLienDeCoupure, heureDeLaCoupure, lienDeCoupureValable, MOTS_COUPURE,
+  PERIODE_RELECTURE_MS, phraseDeLaCoupure, type Coupure,
+} from '../../src/serveur/coupure.ts';
+import { b64url, jetonAuHasard } from '../../src/serveur/crypto.ts';
+import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
+import { creerJournal, ROUTES } from '../../src/serveur/journal.ts';
+import { creerPages, CSP_INVITATION } from '../../src/serveur/pages.ts';
+import { typographier } from '../../src/serveur/phrases.ts';
+import { creerPlanificateur, type Minuteur } from '../../src/serveur/planificateur.ts';
+import { creerPorteWeb } from '../../src/serveur/porte-web.ts';
+import { DOSSIER_PAGES } from '../../src/serveur/preparation.ts';
+import type { TableDesRoutes } from '../../src/serveur/routeur.ts';
+import { ATTENTE_COUPURE_S, creerServeur, ORIGINE_APPLICATION } from '../../src/serveur/serveur.ts';
+
+const ADRESSE = 'https://elenchos.exemple.invalid';
+const MIDI = instantParis('2026-12-23', 12, 0);
+const TRANSPORT = new Set(['date', 'content-length', 'connection', 'keep-alive', 'transfer-encoding']);
+
+function env(complements: Record<string, string | undefined> = {}): NodeJS.ProcessEnv {
+  const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  const e: NodeJS.ProcessEnv = {
+    ADRESSE_PUBLIQUE: ADRESSE, DATABASE_URL: 'postgresql://inutile@127.0.0.1:1/inutile',
+    SECRET_SESSION: b64url(randomBytes(32)), CLE_REPONSES: b64url(randomBytes(32)), CLE_IDENTITES: b64url(randomBytes(32)),
+    APPLE_ID_EQUIPE: 'ABCDE12345', APPLE_ID_APPLICATION: 'io.github.ppcrepin.elenchos', APPLE_ID_CLE_MESSAGES: 'KEY1234567',
+    APPLE_CLE_MESSAGES: Buffer.from(privateKey.export({ type: 'pkcs8', format: 'pem' }).toString()).toString('base64'),
+    FABRICATION_MINIMALE: '0', FIN_DU_TEST: '2027-03-31',
+    RESPONSABLE: 'Prénom Nom-K1', RESPONSABLE_PRENOM: 'Prénom-K1', RESPONSABLE_CONTACT: 'contact-k1@exemple.invalid',
+  };
+  for (const [k, v] of Object.entries(complements)) {
+    if (v === undefined) delete e[k];
+    else e[k] = v;
+  }
+  return e;
+}
+
+// --- La fausse base : la seule ligne de la table `coupure` (migration 0013) ------------------------------------------
+
+type Ligne = { coupe_depuis: Date | null; empreinte_lien: string | null };
+function fausseBase(ligne: Ligne) {
+  const b = {
+    ligne, panne: false, requetes: 0,
+    /** Une lecture retenue : elle prend l'état au moment où elle part, et ne rend qu'à `lacher()`. */
+    retenue: null as null | { lacher(): void },
+    pool: null as unknown as Pick<pg.Pool, 'query'>,
+  };
+  const rendre = (rows: Ligne[]) => ({ rows, rowCount: rows.length }) as unknown as pg.QueryResult;
+  b.pool = {
+    query: (async (texte: string, valeurs: unknown[] = []) => {
+      b.requetes += 1;
+      if (b.panne) throw Object.assign(new Error('base muette'), { code: '57P01' });
+      if (texte.startsWith('SELECT coupe_depuis, empreinte_lien FROM coupure')) {
+        const vue = { ...b.ligne };
+        if (b.retenue === null) return rendre([vue]);
+        return new Promise((r) => { b.retenue = { lacher: () => r(rendre([vue])) }; });
+      }
+      if (texte.startsWith('UPDATE coupure SET coupe_depuis = coalesce(coupe_depuis, $1) WHERE empreinte_lien = $2')) {
+        if (valeurs[1] !== b.ligne.empreinte_lien) return rendre([]);
+        b.ligne.coupe_depuis ??= valeurs[0] as Date;
+        return rendre([{ ...b.ligne }]);
+      }
+      if (texte.startsWith('UPDATE coupure SET coupe_depuis = NULL WHERE empreinte_lien = $1')) {
+        if (valeurs[0] !== b.ligne.empreinte_lien) return rendre([]);
+        b.ligne.coupe_depuis = null;
+        return rendre([{ ...b.ligne }]);
+      }
+      throw new Error('requête inattendue');
+    }) as unknown as Pick<pg.Pool, 'query'>['query'],
+  };
+  return b;
+}
+
+/** Un minuteur qu'on fait avancer à la main : il garde les attentes en cours. */
+function minuteurAMain() {
+  const attentes = new Set<{ ms: number; suite: () => void }>();
+  const m: Minuteur & { attentes: typeof attentes; toutLacher(): void } = {
+    attentes,
+    attendre(ms, suite) {
+      const a = { ms, suite };
+      attentes.add(a);
+      return { annuler: () => { attentes.delete(a); } };
+    },
+    toutLacher() {
+      const maintenant = [...attentes];
+      attentes.clear();
+      for (const a of maintenant) a.suite();
+    },
+  };
+  return m;
+}
+
+const fauxPlanificateur = () => {
+  const p = { demarrages: 0, arrets: 0, demarrer() { p.demarrages += 1; }, arreter() { p.arrets += 1; } };
+  return p;
+};
+
+// --- Le serveur, sans base ------------------------------------------------------------------------------------------
+
+const ROUTES_D_ECHANGE = ROUTES.filter((r) => r.includes(' /api/') || r.includes(' /dev/'));
+
+/** Une table où chaque route du contrat répond, sans base, et compte ses appels. */
+function tableQuiCompte() {
+  const appels: string[] = [];
+  const table = Object.fromEntries(ROUTES_D_ECHANGE.filter((r) => r !== 'POST /api/recu').map((r) => [r, {
+    lire: () => ({}),
+    traiter: async () => { appels.push(r); return { donnees: { route: r } }; },
+  }])) as unknown as TableDesRoutes;
+  return { table, appels };
+}
+
+type Rep = { statut: number; entetes: Record<string, string>; corps: Buffer };
+type Monte = {
+  demande(methode: string, chemin: string, o?: { entetes?: Record<string, string>; corps?: string }): Promise<Rep>;
+  journal: string[]; appels: string[]; recus: number; google: number; coupure: Coupure | null; fin(): Promise<void>;
+};
+
+async function monter(o: { base?: ReturnType<typeof fausseBase> | null; complements?: Record<string, string | undefined>; porteWeb?: boolean;
+  planificateur?: ReturnType<typeof fauxPlanificateur> } = {}): Promise<Monte> {
+  const e = env(o.complements);
+  const config = lireConfig(e);
+  const lignes: string[] = [];
+  const journal = creerJournal((t) => lignes.push(t));
+  const horloge = horlogeReglable(MIDI);
+  const { table, appels } = tableQuiCompte();
+  const etat = { recus: 0, google: 0 };
+  const coupure = o.base ? creerCoupure({ pool: o.base.pool, journal, horloge, ...(o.planificateur ? { planificateur: o.planificateur } : {}) }) : null;
+  if (coupure) await coupure.lire();
+  const pages = await creerPages({ config, lienAppStore: null, ...(o.porteWeb ? { porteWeb: true } : {}) });
+  const porteWeb = o.porteWeb ? creerPorteWeb({ config }) : undefined;
+  const s = creerServeur({
+    config, pools: { comptes: null as unknown as pg.Pool }, horloge, vitesse: 1, journal, table, pages,
+    recu: async () => { etat.recus += 1; },
+    retourGoogle: async () => { etat.google += 1; return 'elenchos://connexion#code=depuis-la-base'; },
+    ...(porteWeb ? { porteWeb } : {}), ...(coupure ? { coupure } : {}),
+  });
+  await new Promise<void>((r) => s.listen(0, '127.0.0.1', r));
+  const port = (s.address() as AddressInfo).port;
+  const enLigne = e.CONTAINER !== undefined;
+  const demande = (methode: string, chemin: string, x: { entetes?: Record<string, string>; corps?: string } = {}): Promise<Rep> =>
+    new Promise((resoudre, rejeter) => {
+      const h = { ...(enLigne ? { 'x-forwarded-proto': 'https', 'x-forwarded-for': '203.0.113.7' } : {}), ...x.entetes };
+      const req = http.request({ host: '127.0.0.1', port, method: methode, path: chemin, headers: h }, (res) => {
+        const morceaux: Buffer[] = [];
+        res.on('data', (m: Buffer) => morceaux.push(m));
+        res.on('end', () => resoudre({
+          statut: res.statusCode ?? 0,
+          entetes: Object.fromEntries(Object.entries(res.headers).filter(([k]) => !TRANSPORT.has(k)).map(([k, v]) => [k, String(v)])),
+          corps: Buffer.concat(morceaux),
+        }));
+      });
+      req.on('error', rejeter);
+      if (x.corps !== undefined) req.write(x.corps);
+      req.end();
+    });
+  return {
+    demande, journal: lignes, appels, coupure,
+    get recus() { return etat.recus; }, get google() { return etat.google; },
+    fin: () => new Promise<void>((r) => { coupure?.arreter(); s.close(() => r()); s.closeAllConnections(); }),
+  };
+}
+
+const lignesDe = (m: Monte) => m.journal.map((l) => JSON.parse(l) as Record<string, unknown>);
+const derniere = (m: Monte) => lignesDe(m).at(-1) as Record<string, unknown>;
+const app = { origin: ORIGINE_APPLICATION };
+const json = { 'content-type': 'application/json' };
+/** Un lien neuf : son jeton, et la fausse base qui en garde l'empreinte, jeu ouvert ou coupé. */
+function lienEtBase(coupeDepuis: Date | null = null) {
+  const jeton = jetonAuHasard();
+  return { jeton, base: fausseBase({ coupe_depuis: coupeDepuis, empreinte_lien: empreinteDuLienDeCoupure(jeton) }) };
+}
+const poster = (m: Monte, corps: unknown, entetes: Record<string, string> = { origin: ADRESSE }) =>
+  m.demande('POST', CHEMIN_COUPURE, { entetes: { ...json, ...entetes }, corps: typeof corps === 'string' ? corps : JSON.stringify(corps) });
+
+/** Chaque demande d'échange qu'on essaie : chaque route du journal, et quelques cas de bord. */
+function echanges(): [string, string, { entetes?: Record<string, string>; corps?: string }][] {
+  const cas: [string, string, { entetes?: Record<string, string>; corps?: string }][] = ROUTES_D_ECHANGE.map((r) => {
+    const [methode, chemin] = r.split(' ') as [string, string];
+    return [methode, chemin, { entetes: { ...app, ...(methode === 'POST' ? json : {}) }, ...(methode === 'POST' ? { corps: '{}' } : {}) }];
+  });
+  cas.push(
+    ['OPTIONS', '/api/etat', { entetes: { ...app, 'access-control-request-method': 'GET', 'access-control-request-headers': 'authorization, content-type, elenchos-fabrication' } }],
+    ['POST', '/api/recu', { entetes: json, corps: '{"envoi":"00000000-0000-4000-8000-000000000000"}' }], // l'extension, sans origine
+    ['GET', '/api/etat', { entetes: { origin: ADRESSE } }],
+    ['GET', '/api/etat?x=1', { entetes: app }],
+    ['GET', '/api/adresse-inconnue', { entetes: app }],
+    ['GET', '/api/compte', { entetes: { ...app, authorization: `Bearer ${jetonAuHasard()}` } }],
+    ['HEAD', '/api/etat', { entetes: app }],
+    ['GET', '/api/etat', { entetes: { 'sec-fetch-site': 'same-origin', 'elenchos-porte': 'web' } }],
+  );
+  return cas;
+}
+
+/** Les adresses fixes, servies coupé comme ouvert. */
+const FIXES = ['/', '/confidentialite', '/invitation', '/pages/pages.css', '/pages/invitation.js', '/polices/alegreya-700.woff2',
+  '/polices/OFL-alegreya.txt', '/.well-known/apple-app-site-association', '/adresse-inconnue'];
+const FIXES_DE_LA_PORTE = ['/jouer/', '/jouer/connexion', '/jouer/natif-web.js', '/jouer/sw.js', '/preparer-message', '/pages/porte-web.js'];
+
+// --- Jeu coupé -------------------------------------------------------------------------------------------------------
+
+test('jeu coupé : chaque échange (/api/, /dev/, demande préalable, réception) répond 503 en texte nu, avec Retry-After, sans Access-Control-Allow-Origin, sans appeler aucune route', async () => {
+  for (const [mode, complements] of [['local', {}], ['en ligne', { CONTAINER: '1' }]] as const) {
+    const { base } = lienEtBase(new Date(MIDI.getTime() - 3_600_000));
+    // La porte web allumée : ses routes aussi (`POST /api/abonnement/web`, les demandes qui portent `Elenchos-Porte`).
+    const m = await monter({ base, complements: { ...complements, VOIE_WEB: 'oui' }, porteWeb: true });
+    try {
+      const avant = base.requetes;
+      for (const [methode, chemin, o] of echanges()) {
+        const r = await m.demande(methode, chemin, o);
+        const quoi = `${mode} : ${methode} ${chemin}`;
+        assert.equal(r.statut, 503, quoi);
+        assert.equal(r.entetes['content-type'], 'text/plain; charset=utf-8', quoi);
+        assert.equal(r.entetes['retry-after'], String(ATTENTE_COUPURE_S), quoi);
+        assert.equal(r.entetes['access-control-allow-origin'], undefined, quoi);
+        assert.equal(r.entetes['cache-control'], 'no-store', quoi);
+        assert.equal(r.corps.toString('utf8'), methode === 'HEAD' ? '' : 'Service indisponible.\n', quoi);
+        assert.ok(!r.corps.toString('utf8').includes('{'), `${quoi} : sans la forme du contrat`);
+        const l = derniere(m);
+        assert.equal(l.detail, 'jeu coupe', quoi);
+        assert.equal(l.statut, 503, quoi);
+        const cle = `${methode} ${chemin.split('?')[0] as string}`;
+        assert.equal(l.route, (ROUTES as readonly string[]).includes(cle) ? cle : '(autre)', quoi);
+      }
+      assert.deepEqual(m.appels, [], `${mode} : aucune route appelée`);
+      assert.equal(m.recus, 0, `${mode} : aucune réception comptée`);
+      assert.equal(base.requetes, avant, `${mode} : pas une requête de plus à la base`);
+      assert.equal(ATTENTE_COUPURE_S, 300);
+    } finally {
+      await m.fin();
+    }
+  }
+});
+
+test('jeu coupé : les pages fixes, leurs fichiers, le fichier d’association et ceux de la porte web restent servis, octet pour octet comme jeu ouvert', async () => {
+  for (const [mode, complements] of [['local', {}], ['en ligne', { CONTAINER: '1' }]] as const) {
+    for (const porteWeb of [false, true]) {
+      const reglages = { ...complements, ...(porteWeb ? { VOIE_WEB: 'oui' } : {}) };
+      const coupe = await monter({ base: lienEtBase(MIDI).base, complements: reglages, porteWeb });
+      const sans = await monter({ base: null, complements: reglages, porteWeb });
+      try {
+        for (const chemin of [...FIXES, ...(porteWeb ? FIXES_DE_LA_PORTE : [])]) {
+          for (const methode of ['GET', 'HEAD']) {
+            const [a, b] = [await coupe.demande(methode, chemin, { entetes: { 'sec-fetch-site': 'same-origin' } }), await sans.demande(methode, chemin, { entetes: { 'sec-fetch-site': 'same-origin' } })];
+            const quoi = `${mode}, porte ${porteWeb ? 'allumée' : 'éteinte'} : ${methode} ${chemin}`;
+            assert.deepEqual([a.statut, a.entetes, a.corps.toString('base64')], [b.statut, b.entetes, b.corps.toString('base64')], quoi);
+            if (chemin !== '/adresse-inconnue' && methode === 'GET') assert.equal(a.statut, 200, quoi);
+          }
+        }
+      } finally {
+        await coupe.fin();
+        await sans.fin();
+      }
+    }
+  }
+});
+
+test('jeu coupé : le retour de Google mène à l’application, ou à la page de la porte web pour un état « web- », sans appeler la base', async () => {
+  const m = await monter({ base: lienEtBase(MIDI).base, complements: { VOIE_WEB: 'oui' }, porteWeb: true });
+  try {
+    const formulaire = { origin: 'https://accounts.google.com', 'content-type': 'application/x-www-form-urlencoded' };
+    const app_ = await m.demande('POST', '/connexion/google/retour', { entetes: formulaire, corps: 'code=x&state=abc' });
+    assert.equal(app_.statut, 303);
+    assert.equal(app_.entetes.location, 'elenchos://connexion');
+    const web = await m.demande('POST', '/connexion/google/retour', { entetes: formulaire, corps: 'code=x&state=web-abc' });
+    assert.equal(web.statut, 303);
+    assert.equal(web.entetes.location, `${ADRESSE}/jouer/connexion`);
+    assert.equal(m.google, 0, 'la connexion n’est jamais lue ni écrite');
+    assert.equal(derniere(m).detail, 'jeu coupe');
+    assert.equal(derniere(m).route, 'POST /connexion/google/retour');
+  } finally {
+    await m.fin();
+  }
+  // Témoin : jeu ouvert, le même formulaire va jusqu'à la base.
+  const ouvert = await monter({ base: lienEtBase(null).base });
+  try {
+    const r = await ouvert.demande('POST', '/connexion/google/retour', {
+      entetes: { origin: 'https://accounts.google.com', 'content-type': 'application/x-www-form-urlencoded' }, corps: 'code=x&state=abc' });
+    assert.equal(r.entetes.location, 'elenchos://connexion#code=depuis-la-base');
+    assert.equal(ouvert.google, 1);
+  } finally {
+    await ouvert.fin();
+  }
+});
+
+// --- Le lien ---------------------------------------------------------------------------------------------------------
+
+test('un faux jeton, un lien retiré, un corps mal formé ou une autre origine sont refusés ; ni le jeton ni son empreinte n’entrent jamais au journal', async () => {
+  const { jeton, base } = lienEtBase(null);
+  const p = fauxPlanificateur();
+  const m = await monter({ base, planificateur: p });
+  try {
+    const faux = jetonAuHasard();
+    for (const corps of [{ jeton: faux, action: 'couper' }, { jeton: faux, action: 'lire' }, { jeton: jeton.slice(1) + 'A', action: 'couper' },
+      { jeton, action: 'effacer' }, { jeton: 42, action: 'couper' }, { action: 'couper' }, { jeton: `${jeton}=`, action: 'couper' },
+      { jeton: null, action: 'couper' }, {}]) {
+      const r = await poster(m, corps);
+      assert.equal(r.statut, 403, JSON.stringify(corps));
+      assert.deepEqual(JSON.parse(r.corps.toString('utf8')), { etat: 'refuse' });
+      assert.deepEqual(derniere(m), { evenement: 'requete', route: 'POST /coupure', statut: 403, duree_ms: derniere(m).duree_ms, requete: derniere(m).requete, detail: 'lien de coupure refuse' });
+    }
+    // Une autre origine, sans origine, l'application, ou « ? » : refusés avant même de lire le lien.
+    for (const [entetes, statut] of [[{ origin: 'https://ailleurs.invalid' }, 403], [{}, 403], [app, 403]] as const) {
+      const r = await poster(m, { jeton, action: 'couper' }, entetes);
+      assert.equal(r.statut, statut, JSON.stringify(entetes));
+      assert.equal(JSON.parse(r.corps.toString('utf8')).erreur, 'origine_refusee');
+    }
+    assert.equal((await m.demande('POST', `${CHEMIN_COUPURE}?x=1`, { entetes: { ...json, origin: ADRESSE }, corps: JSON.stringify({ jeton, action: 'couper' }) })).statut, 400);
+    assert.equal((await poster(m, 'pas du json')).statut, 400);
+    assert.equal((await poster(m, [jeton, 'couper'])).statut, 400);
+    assert.equal((await poster(m, '')).statut, 403, 'un corps vide : aucun lien');
+    assert.equal((await m.demande('POST', CHEMIN_COUPURE, { entetes: { origin: ADRESSE, 'content-type': 'text/plain' }, corps: JSON.stringify({ jeton, action: 'couper' }) })).statut, 400);
+    assert.equal(m.coupure?.estCoupe(), false, 'rien de tout cela ne coupe');
+    assert.equal(p.arrets, 0);
+    // Le lien retiré (`--retirer`) : le bon jeton ne vaut plus.
+    base.ligne.empreinte_lien = null;
+    assert.equal((await poster(m, { jeton, action: 'couper' })).statut, 403);
+    assert.equal(m.coupure?.estCoupe(), false);
+    // Puis un nouveau lien : l'ancien ne vaut pas, le nouveau oui.
+    const nouveau = jetonAuHasard();
+    base.ligne.empreinte_lien = empreinteDuLienDeCoupure(nouveau);
+    assert.equal((await poster(m, { jeton, action: 'lire' })).statut, 403);
+    assert.equal((await poster(m, { jeton: nouveau, action: 'lire' })).statut, 200);
+    const tout = m.journal.join('');
+    for (const secret of [jeton, faux, nouveau, empreinteDuLienDeCoupure(jeton), empreinteDuLienDeCoupure(nouveau)]) {
+      assert.ok(!tout.includes(secret) && !tout.includes(secret.slice(0, 12)), 'un jeton ou une empreinte au journal');
+    }
+  } finally {
+    await m.fin();
+  }
+  // La comparaison elle-même.
+  const j = jetonAuHasard();
+  assert.equal(lienDeCoupureValable(j, empreinteDuLienDeCoupure(j)), true);
+  assert.equal(lienDeCoupureValable(j, null), false);
+  assert.equal(lienDeCoupureValable(j, empreinteDuLienDeCoupure(jetonAuHasard())), false);
+  assert.equal(lienDeCoupureValable('court', empreinteDuLienDeCoupure('court')), false);
+  assert.equal(lienDeCoupureValable(j, 'pas-une-empreinte'), false);
+});
+
+test('couper puis rouvrir par le lien : l’état et son heure, le journal, le planificateur ; une fois rouvert, tout redevient normal', async () => {
+  const { jeton, base } = lienEtBase(null);
+  const p = fauxPlanificateur();
+  const m = await monter({ base, planificateur: p });
+  try {
+    m.coupure?.demarrer();
+    assert.equal(p.demarrages, 1, 'jeu ouvert : le planificateur démarre');
+    assert.deepEqual(JSON.parse((await poster(m, { jeton, action: 'lire' })).corps.toString('utf8')), { etat: 'ouvert' });
+    assert.equal((await m.demande('GET', '/api/etat', { entetes: app })).statut, 200);
+
+    const coupe = await poster(m, { jeton, action: 'couper' });
+    assert.equal(coupe.statut, 200);
+    const phrase = typographier('Le jeu est coupé depuis 12 h 00.');
+    assert.deepEqual(JSON.parse(coupe.corps.toString('utf8')), { etat: 'coupe', phrase });
+    assert.ok(phrase.includes('12\u00a0h\u00a000'));
+    assert.equal(m.coupure?.estCoupe(), true);
+    assert.equal(p.arrets, 1, 'coupé : le planificateur s’arrête');
+    assert.deepEqual(base.ligne.coupe_depuis, MIDI);
+    assert.equal((await m.demande('GET', '/api/etat', { entetes: app })).statut, 503);
+    // Couper deux fois ne change pas l'heure de la coupure.
+    assert.deepEqual(JSON.parse((await poster(m, { jeton, action: 'couper' })).corps.toString('utf8')), { etat: 'coupe', phrase });
+    assert.equal(p.arrets, 1);
+
+    const rouvert = await poster(m, { jeton, action: 'rouvrir' });
+    assert.deepEqual([rouvert.statut, JSON.parse(rouvert.corps.toString('utf8'))], [200, { etat: 'ouvert' }]);
+    assert.equal(m.coupure?.estCoupe(), false);
+    assert.equal(p.demarrages, 2, 'rouvert : le planificateur repart');
+    const etat = await m.demande('GET', '/api/etat', { entetes: app });
+    assert.equal(etat.statut, 200);
+    assert.equal(etat.entetes['access-control-allow-origin'], ORIGINE_APPLICATION);
+    assert.deepEqual(JSON.parse(etat.corps.toString('utf8')).donnees, { route: 'GET /api/etat' });
+    assert.deepEqual(m.appels, ['GET /api/etat', 'GET /api/etat']);
+    assert.deepEqual(lignesDe(m).filter((l) => l.evenement === 'coupure'), [
+      { evenement: 'coupure', detail: 'jeu coupe' }, { evenement: 'coupure', detail: 'jeu rouvert' },
+    ]);
+  } finally {
+    await m.fin();
+  }
+});
+
+test('l’heure de la coupure : « 21 h 04 » le jour même, la date un autre jour, l’année une autre année (heure de Paris)', () => {
+  const coupe = instantParis('2026-12-23', 21, 4);
+  assert.equal(heureDeLaCoupure(coupe, instantParis('2026-12-23', 23, 59)), '21 h 04');
+  assert.equal(heureDeLaCoupure(coupe, instantParis('2026-12-24', 0, 1)), 'le 23 décembre à 21 h 04');
+  assert.equal(heureDeLaCoupure(instantParis('2027-01-01', 9, 30), instantParis('2027-01-02', 9, 0)), 'le 1er janvier à 9 h 30');
+  assert.equal(heureDeLaCoupure(coupe, instantParis('2027-01-02', 9, 0)), 'le 23 décembre 2026 à 21 h 04');
+  // L'été : Paris à UTC+2.
+  assert.equal(heureDeLaCoupure(new Date('2027-07-14T06:05:00Z'), new Date('2027-07-14T10:00:00Z')), '8 h 05');
+  assert.equal(phraseDeLaCoupure(coupe, coupe), 'Le jeu est coupé depuis 21\u00a0h\u00a004.');
+});
+
+test('la page /coupure : fixe, ses mots, sa règle de chargement ; son script et sa feuille ; rien d’elle sans la coupure', async () => {
+  const { base } = lienEtBase(null);
+  for (const coupee of [false, true]) {
+    if (coupee) base.ligne.coupe_depuis = MIDI;
+    const m = await monter({ base });
+    try {
+      const page = await m.demande('GET', CHEMIN_COUPURE);
+      assert.equal(page.statut, 200);
+      assert.equal(page.entetes['content-security-policy'], CSP_INVITATION);
+      assert.equal(page.entetes['content-type'], 'text/html; charset=utf-8');
+      assert.equal(page.entetes['cache-control'], 'no-store');
+      assert.equal(page.entetes['referrer-policy'], 'no-referrer');
+      const html = page.corps.toString('utf8');
+      for (const mot of Object.values(MOTS_COUPURE)) {
+        if (mot.includes('{')) continue; // l'heure arrive par l'échange
+        assert.ok(html.includes(typographier(mot).replace(/'/g, '&#39;')), mot);
+      }
+      assert.ok(html.includes('<script src="/pages/coupure.js" defer></script>'));
+      assert.equal(derniere(m).route, 'GET /coupure');
+      // Même page, jeu coupé ou non : elle ne dit rien d'elle-même ; l'état arrive par l'échange.
+      assert.equal((await m.demande('GET', `${CHEMIN_COUPURE}?apercu=1`)).corps.toString('base64'), page.corps.toString('base64'));
+      const tete = await m.demande('HEAD', CHEMIN_COUPURE);
+      assert.deepEqual([tete.statut, tete.corps.length], [200, 0]);
+      for (const f of ['coupure.js', 'coupure.css']) {
+        const r = await m.demande('GET', `/pages/${f}`);
+        assert.equal(r.statut, 200, f);
+        assert.deepEqual(r.corps, readFileSync(join(DOSSIER_PAGES, f)), f);
+        assert.equal(derniere(m).route, 'GET (fichier)');
+      }
+    } finally {
+      await m.fin();
+    }
+  }
+  // Sans coupure montée : des adresses inconnues, comme avant.
+  const sans = await monter({ base: null });
+  try {
+    for (const [methode, chemin] of [['GET', CHEMIN_COUPURE], ['POST', CHEMIN_COUPURE], ['GET', '/pages/coupure.js'], ['GET', '/pages/coupure.css']]) {
+      const r = await sans.demande(methode as string, chemin as string, { entetes: { origin: ADRESSE } });
+      assert.equal(r.statut, 404, `${methode} ${chemin}`);
+      assert.equal(derniere(sans).route, '(autre)', `${methode} ${chemin}`);
+    }
+  } finally {
+    await sans.fin();
+  }
+});
+
+// --- Règle 0 ---------------------------------------------------------------------------------------------------------
+
+test('règle 0 : jeu ouvert, chaque réponse est celle du serveur sans coupure, octet pour octet, et le journal dit la même chose', async () => {
+  for (const [mode, complements] of [['local', {}], ['en ligne', { CONTAINER: '1' }]] as const) {
+    for (const porteWeb of [false, true]) {
+      const reglages = { ...complements, ...(porteWeb ? { VOIE_WEB: 'oui' } : {}) };
+      const ouvert = await monter({ base: lienEtBase(null).base, complements: reglages, porteWeb });
+      const sans = await monter({ base: null, complements: reglages, porteWeb });
+      try {
+        const cas: [string, string, { entetes?: Record<string, string>; corps?: string }][] = [
+          ...echanges(),
+          ...[...FIXES, ...FIXES_DE_LA_PORTE].map((c): [string, string, object] => ['GET', c, { entetes: { 'sec-fetch-site': 'same-origin' } }]),
+          ['POST', '/connexion/google/retour', { entetes: { origin: 'https://accounts.google.com', 'content-type': 'application/x-www-form-urlencoded' }, corps: 'code=x&state=web-abc' }],
+          ['GET', '/jouer/connexion?x=1', {}],
+        ];
+        for (const [methode, chemin, o] of cas) {
+          const a = await ouvert.demande(methode, chemin, o);
+          const b = await sans.demande(methode, chemin, o);
+          const quoi = `${mode}, porte ${porteWeb ? 'allumée' : 'éteinte'} : ${methode} ${chemin}`;
+          assert.deepEqual([a.statut, a.entetes, a.corps.toString('base64')], [b.statut, b.entetes, b.corps.toString('base64')], quoi);
+          const sansBruit = (l: Record<string, unknown>) => ({ ...l, duree_ms: 0, requete: '' });
+          assert.deepEqual(sansBruit(derniere(ouvert)), sansBruit(derniere(sans)), quoi);
+        }
+        assert.deepEqual(ouvert.appels, sans.appels);
+        assert.equal(ouvert.recus, sans.recus);
+        assert.equal(ouvert.google, sans.google);
+        assert.ok(!ouvert.journal.some((l) => l.includes('"coupure"')), 'jeu ouvert : rien de la coupure au journal');
+      } finally {
+        await ouvert.fin();
+        await sans.fin();
+      }
+    }
+  }
+});
+
+// --- La relecture ----------------------------------------------------------------------------------------------------
+
+test('la relecture : toutes les 10 secondes ; un changement fait par un autre serveur coupe et arrête le planificateur ; la base en panne, le dernier état tient', async () => {
+  assert.equal(PERIODE_RELECTURE_MS, 10_000);
+  const { base } = lienEtBase(null);
+  const minuteur = minuteurAMain();
+  const lignes: string[] = [];
+  const p = fauxPlanificateur();
+  const c = creerCoupure({ pool: base.pool, journal: creerJournal((t) => lignes.push(t)), horloge: horlogeReglable(MIDI), planificateur: p, minuteur });
+  await c.lire();
+  c.demarrer();
+  assert.deepEqual([...minuteur.attentes].map((a) => a.ms), [10_000], 'par défaut, 10 secondes');
+  assert.equal(p.demarrages, 1);
+  const tour = async () => { minuteur.toutLacher(); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r)); };
+  // Un autre serveur coupe : celui-ci le voit au tour suivant.
+  base.ligne.coupe_depuis = MIDI;
+  await tour();
+  assert.equal(c.estCoupe(), true);
+  assert.equal(p.arrets, 1);
+  assert.equal(minuteur.attentes.size, 1, 'la relecture continue, une seule à la fois');
+  // La base ne répond plus : le jeu reste coupé, une seule ligne au journal pour toute la panne.
+  base.panne = true;
+  await tour();
+  await tour();
+  await tour();
+  assert.equal(c.estCoupe(), true);
+  assert.equal(p.demarrages, 1);
+  assert.equal(lignes.filter((l) => l.includes('"erreur"')).length, 1, lignes.join(''));
+  // Rouverte par un autre serveur pendant la panne : vu au retour de la base, et le planificateur repart.
+  base.ligne.coupe_depuis = null;
+  base.panne = false;
+  await tour();
+  assert.equal(c.estCoupe(), false);
+  assert.equal(p.demarrages, 2);
+  // Jeu ouvert et base en panne : le jeu reste ouvert (le dernier état connu tient, dans les deux sens).
+  base.panne = true;
+  await tour();
+  assert.equal(c.estCoupe(), false);
+  assert.deepEqual(lignes.map((l) => JSON.parse(l)).filter((l) => l.detail !== undefined), [
+    { evenement: 'coupure', detail: 'jeu coupe' }, { evenement: 'coupure', detail: 'jeu rouvert' },
+  ]);
+  // Arrêtée, plus de relecture.
+  c.arreter();
+  assert.equal(minuteur.attentes.size, 0);
+  // Arrêtée puis relancée pendant une relecture : une seule boucle.
+  base.panne = false;
+  c.demarrer();
+  minuteur.toutLacher(); // une relecture part
+  c.arreter();
+  c.demarrer();
+  await tour();
+  assert.equal(minuteur.attentes.size, 1, 'une seule boucle');
+  c.arreter();
+});
+
+test('avant la première lecture, le jeu compte pour coupé ; une première lecture qui échoue lève (le serveur ne démarre pas)', async () => {
+  const { base } = lienEtBase(null);
+  const c = creerCoupure({ pool: base.pool, journal: creerJournal(() => {}), horloge: horlogeReglable(MIDI) });
+  assert.equal(c.estCoupe(), true);
+  base.panne = true;
+  await assert.rejects(c.lire());
+  assert.equal(c.estCoupe(), true);
+  base.panne = false;
+  await c.lire();
+  assert.equal(c.estCoupe(), false);
+  // Une table vide (la ligne effacée à la main) : une erreur, jamais « ouvert ».
+  const vide = creerCoupure({ pool: { query: (async () => ({ rows: [], rowCount: 0 })) as unknown as Pick<pg.Pool, 'query'>['query'] },
+    journal: creerJournal(() => {}), horloge: horlogeReglable(MIDI) });
+  await assert.rejects(vide.lire());
+  assert.equal(vide.estCoupe(), true);
+});
+
+test('une relecture partie avant une coupure ne la défait pas : lectures et changements passent l’un après l’autre', async () => {
+  const { jeton, base } = lienEtBase(null);
+  const lignes: string[] = [];
+  const p = fauxPlanificateur();
+  const c = creerCoupure({ pool: base.pool, journal: creerJournal((t) => lignes.push(t)), horloge: horlogeReglable(MIDI), planificateur: p, minuteur: minuteurAMain() });
+  await c.lire();
+  c.demarrer();
+  // Une relecture part : elle voit le jeu ouvert, et sa réponse tarde.
+  base.retenue = { lacher() {} };
+  const relecture = c.relire();
+  await new Promise((r) => setImmediate(r));
+  const retenue = base.retenue;
+  base.retenue = null;
+  // Le porteur coupe pendant ce temps.
+  const coupure = c.traiter({ jeton, action: 'couper' });
+  retenue.lacher();
+  await relecture;
+  const r = await coupure;
+  assert.equal(r.statut, 200);
+  assert.equal(c.estCoupe(), true);
+  assert.equal(p.demarrages, 1, 'jamais relancé par la vieille lecture');
+  assert.deepEqual(lignes.map((l) => JSON.parse(l)), [{ evenement: 'coupure', detail: 'jeu coupe' }]);
+  c.arreter();
+});
+
+test('le planificateur arrêté puis relancé pendant un tour (la coupure, puis la réouverture) ne fait jamais deux boucles', async () => {
+  const minuteur = minuteurAMain();
+  // 2 h du matin à Paris : ni message ni ménage, le tour ne touche pas la base.
+  const nuit = horlogeReglable(instantParis('2026-12-23', 2, 0));
+  const p = creerPlanificateur({ pools: { envoi: null as unknown as pg.Pool, menage: null as unknown as pg.Pool }, envoyeur: null, horloge: nuit, journal: creerJournal(() => {}), minuteur });
+  const attendre = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r)); };
+  p.demarrer();
+  p.arreter();
+  p.demarrer();
+  await attendre();
+  assert.equal(minuteur.attentes.size, 1, 'une seule boucle');
+  minuteur.toutLacher();
+  await attendre();
+  assert.equal(minuteur.attentes.size, 1, 'toujours une seule boucle au tour suivant');
+  p.arreter();
+  assert.equal(minuteur.attentes.size, 0);
+  await attendre();
+  assert.equal(minuteur.attentes.size, 0, 'arrêté : plus rien');
+});

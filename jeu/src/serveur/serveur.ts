@@ -34,6 +34,13 @@
 //   changer, et une demande hors navigateur peut de toute façon écrire l'en-tête `Origin` qu'elle veut ;
 // - C6 : le retour de Google d'une connexion de la porte web mène à sa page (connexion.ts) ; avant même de lire la
 //   connexion, son état (« web- ») suffit pour ne jamais mener un navigateur à `elenchos://`.
+// La coupure en un geste (D-102, 23 décembre 2026 ; CONTRAT.md, partie 13 ; coupure.ts), si elle est montée
+// (principal.ts la monte toujours) : sa page `/coupure`, ses deux fichiers et `POST /coupure` sont toujours servis. Jeu
+// coupé, avant tout aiguillage : `/api/…` et `/dev/…` répondent 503 en texte nu, avec `Retry-After`, sans
+// `Access-Control-Allow-Origin` (la demande préalable de l'application comprise) et sans rien lire de la demande ; le
+// retour de Google mène à l'application (ou à la page de la porte web) sans appeler la base. Le reste est servi comme
+// d'habitude : les pages fixes, le fichier d'association, les fichiers de la porte web. Jeu ouvert, rien ne change
+// (règle 0) : le contrôle ne lit qu'un état en mémoire.
 
 import { randomBytes } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
@@ -43,8 +50,9 @@ import { CHEMIN_ASSOCIATION, fichierAssociation } from './association.ts';
 import type { Config } from './config.ts';
 import { fermetureDuJour, jourDeJeu, type Horloge } from './horloge.ts';
 import { ROUTES, typeErreur, type Detail, type Journal, type Route } from './journal.ts';
-import type { Pages } from './pages.ts';
+import { CORPS_INDISPONIBLE, type Pages } from './pages.ts';
 import { estUnEtatWeb, retourWebSansCode } from './connexion.ts';
+import { CHEMIN_COUPURE, type Coupure } from './coupure.ts';
 import type { PorteWeb } from './porte-web.ts';
 import { PasEncoreConstruit, STATUTS, type Contexte, type NomRoute, type RouteServie, type TableDesRoutes } from './routeur.ts';
 import { estUneLecture } from './routes/index.ts';
@@ -55,6 +63,9 @@ import { jetonDeLEntete, lireSession, type SessionLue } from './sessions.ts';
 export const ORIGINE_APPLICATION = 'capacitor://localhost';
 const ENTETES_PERMIS = ['authorization', 'content-type', 'elenchos-fabrication'];
 const TAILLE_MAX_CORPS = 16_384;
+/** Jeu coupé : dans combien de secondes réessayer (`Retry-After`), comme le dit l'application (« Réessaie dans quelques
+ *  minutes »). */
+export const ATTENTE_COUPURE_S = 300;
 
 /** Le limiteur (CONTRAT.md, 1.7 ; limiteur.ts) : combien de demandes par quart d'heure. */
 export const LIMITES = {
@@ -93,6 +104,8 @@ export type DependancesServeur = {
   pages?: Pages;
   /** La porte web (porte-web.ts) : servie seulement si `config.voieWeb`. Absente : 404. */
   porteWeb?: PorteWeb | null;
+  /** La coupure en un geste (coupure.ts). Absente : jamais coupé, et `/coupure` est une adresse inconnue. */
+  coupure?: Coupure | null;
   /** Vrai derrière le routeur de Scalingo : l'adresse du client se lit alors dans `X-Forwarded-For` (limiteur.ts).
    *  Par défaut, `config.enLigne`. */
   derriereLeRouteur?: boolean;
@@ -170,7 +183,11 @@ export function creerServeur(d: DependancesServeur): Server {
   /** Ce qui n'existe que porte web allumée : réglage éteint, ces routes et ces pages sont « (autre) », comme une adresse
    *  inconnue. */
   const routesDeLaPorteWeb = new Set<string>(['POST /api/abonnement/web', 'GET /jouer/', 'GET /jouer/connexion', 'GET /preparer-message']);
-  const routeConnue = (cle: string): boolean => routesDuContrat.has(cle) && (voieWeb || !routesDeLaPorteWeb.has(cle));
+  const coupure = d.coupure ?? null;
+  /** De même, sans la coupure (un serveur de test monté sans elle), sa page et son échange sont « (autre) ». */
+  const routesDeLaCoupure = new Set<string>(['GET /coupure', 'POST /coupure']);
+  const routeConnue = (cle: string): boolean => routesDuContrat.has(cle) && (voieWeb || !routesDeLaPorteWeb.has(cle))
+    && (coupure !== null || !routesDeLaCoupure.has(cle));
 
   function horlogeDe(maintenant: Date): HorlogeContrat {
     return { instant: maintenant.toISOString(), bascule: fermetureDuJour(jourDeJeu(maintenant)).toISOString(), vitesse: d.vitesse };
@@ -338,13 +355,53 @@ export function creerServeur(d: DependancesServeur): Server {
     return route;
   }
 
+  /** `POST /coupure` (coupure.ts) : depuis la page de la coupure seulement (l'adresse publique), sans rien après « ? »,
+   *  sous le limiteur des demandes sans session, un corps JSON. Rend l'état, ou le refus du lien. */
+  async function echangeDeCoupure(c: Coupure, req: IncomingMessage, res: ServerResponse, requeteAvecQuestion: boolean,
+    suivi: Suivi): Promise<Route> {
+    entetesCommuns(res, false);
+    suivi.route = 'POST /coupure';
+    if (req.headers.origin !== config.adressePublique) throw new ErreurDemande('origine_refusee');
+    if (requeteAvecQuestion) throw new ErreurDemande('requete_invalide');
+    if (!passer(sansSession(clientDe(req)))) {
+      suivi.detail = 'trop de demandes';
+      throw new ErreurDemande('trop_de_demandes');
+    }
+    const r = await c.traiter(await lireJson(req));
+    if (r.statut === 403) suivi.detail = 'lien de coupure refuse';
+    res.writeHead(r.statut, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(r.corps));
+    return 'POST /coupure';
+  }
+
   async function routeur(req: IncomingMessage, res: ServerResponse, suivi: Suivi): Promise<Route> {
     const methode = req.method ?? 'GET';
     const url = req.url ?? '/';
     const i = url.indexOf('?');
     // P-08 : on ne lit jamais ce qui suit « ? » ; une adresse /api/ qui en porte est refusée.
     const chemin = i >= 0 ? url.slice(0, i) : url;
+    // La coupure (coupure.ts) : jeu coupé, plus aucun échange, avant même de lire l'origine, la session ou le corps.
+    const coupe = coupure !== null && coupure.estCoupe();
+    if (coupe && (chemin.startsWith('/api/') || chemin.startsWith('/dev/'))) {
+      const cle = `${methode} ${chemin}`;
+      suivi.route = routeConnue(cle) ? (cle as Route) : '(autre)';
+      suivi.detail = 'jeu coupe';
+      entetesCommuns(res, false);
+      res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': String(ATTENTE_COUPURE_S) });
+      res.end(CORPS_INDISPONIBLE);
+      return suivi.route;
+    }
     if (chemin.startsWith('/api/') || chemin.startsWith('/dev/')) return api(req, res, methode, chemin, i >= 0, suivi);
+    // La page de la coupure et son échange : toujours servis, jeu coupé ou non.
+    if (coupure !== null && methode === 'POST' && chemin === CHEMIN_COUPURE) return echangeDeCoupure(coupure, req, res, i >= 0, suivi);
+    const pageDeCoupure = coupure?.servir(methode, chemin) ?? null;
+    if (pageDeCoupure !== null) {
+      entetesCommuns(res, false);
+      res.setHeader('Content-Security-Policy', pageDeCoupure.csp);
+      res.writeHead(pageDeCoupure.statut, { 'Content-Type': pageDeCoupure.type, 'Content-Length': String(pageDeCoupure.corps.length) });
+      res.end(methode === 'HEAD' ? undefined : pageDeCoupure.corps);
+      return pageDeCoupure.route;
+    }
     // Le fichier d'association des liens universels (travail 2-11 ; association.ts) : sans redirection, en JSON.
     if (methode === 'GET' && chemin === CHEMIN_ASSOCIATION && config.association !== null) {
       entetesCommuns(res, false);
@@ -369,7 +426,10 @@ export function creerServeur(d: DependancesServeur): Server {
         if (voieWeb && formulaire && estUnEtatWeb(new URLSearchParams(corps).get('state'))) {
           adresse = retourWebSansCode(config.adressePublique);
         }
-        if (passer(sansSession(clientDe(req))) && formulaire) {
+        // Jeu coupé : rien n'est lu ni écrit en base ; la feuille revient seulement à l'application (ou à la page de la
+        // porte web), qui montre « Elenchos ne répond pas pour l'instant ».
+        if (coupe) suivi.detail = 'jeu coupe';
+        else if (passer(sansSession(clientDe(req))) && formulaire) {
           adresse = await d.retourGoogle(new URLSearchParams(corps), maintenant);
         }
       } catch (e) {
@@ -428,7 +488,12 @@ export function creerServeur(d: DependancesServeur): Server {
     }
     const suivi: Suivi = { route: '(autre)' };
     routeur(req, res, suivi).then(
-      (route) => journal.ecrire({ evenement: 'requete', route, statut: res.statusCode, duree_ms: performance.now() - debut, requete }),
+      // Un détail sur une demande servie : seulement ceux de la coupure (« jeu coupe », « lien de coupure refuse ») ; les
+      // autres détails vont avec un refus, plus bas.
+      (route) => journal.ecrire({
+        evenement: 'requete', route, statut: res.statusCode, duree_ms: performance.now() - debut, requete,
+        ...(suivi.detail ? { detail: suivi.detail } : {}),
+      }),
       (e: unknown) => {
         const code: CodeErreur = e instanceof ErreurDemande ? e.code : e instanceof PasEncoreConstruit ? 'introuvable' : 'erreur_serveur';
         if (!res.headersSent) {
