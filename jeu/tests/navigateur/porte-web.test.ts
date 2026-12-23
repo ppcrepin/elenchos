@@ -373,6 +373,33 @@ describe('les autres appareils dans un navigateur (C2)', () => {
     }
   });
 
+  // Revue de la fusion, constat 7 : sur Android, hors de Chrome, N2 dit d'ouvrir le lien dans Chrome, sans aucun
+  // échange. Les agents sont ceux d'un Pixel 7 : la fenêtre intégrée d'une messagerie (Android WebView, « ; wv) »), et
+  // Firefox pour Android.
+  for (const [nom, agent] of [
+    ['la fenêtre intégrée d’une messagerie', 'Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A.240205.004; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36'],
+    ['Firefox', 'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0'],
+  ] as const) {
+    test(`Android, ${nom} : N2, « Ouvre ce lien dans Chrome », sans aucun échange ; depuis la page d’invitation aussi, le lien gardé`, async () => {
+      for (const ouvrir of [`/jouer/#lien=${JETON}`, `/invitation#lien=${JETON}`]) {
+        const srv = serveur();
+        const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { ouvrir, agent } });
+        try {
+          await verifie(o.page, 'appareil');
+          const tout = await texte(o.page);
+          contient(tout, ['Ouvre ce lien dans Chrome', 'Ici, tu ne pourrais pas tout faire : te connecter ou recevoir le message de 18h.']);
+          assert.ok(!tout.includes(m('Elenchos se joue sur un téléphone')), tout);
+          // L'adresse garde le lien : « Ouvrir dans Chrome » l'emporte.
+          assert.match(o.page.url(), new RegExp(`/jouer/#lien=${JETON}$`));
+          assert.deepEqual(srv.recus.filter((r) => r.route !== 'POST /api/compteur'), [], ouvrir);
+          assert.deepEqual(o.erreurs, []);
+        } finally {
+          await o.fermer();
+        }
+      }
+    });
+  }
+
   test('un ordinateur, à la page d’invitation : N2 de l’ordinateur, rien ne mène au jeu', async () => {
     const srv = serveur();
     const o = await ouvrirPage({ porte: 'web', taille: 'ordinateur', api: srv.repondre, web: { ouvrir: `/invitation#lien=${JETON}` } });

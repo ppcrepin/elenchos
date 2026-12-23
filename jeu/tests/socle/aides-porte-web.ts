@@ -76,13 +76,14 @@ export function lireJetonVapid(entete: string): { contenu: Record<string, unknow
   return { contenu: JSON.parse(Buffer.from(c, 'base64url').toString('utf8')) as Record<string, unknown>, cle: m[2] };
 }
 
-/** Un dossier de faux fichiers du navigateur, comme `jeu/web/` : le service worker, la version web de `natif.js`, le
- *  manifeste, une icône, un fichier qui remplace celui de l'interface (`secours.js`), et des fichiers qui ne doivent
+/** Un dossier de faux fichiers du navigateur, comme `jeu/web/` : le service worker, la version web de `natif.js`, ses
+ *  mots, le manifeste, une icône, un fichier qui remplace celui de l'interface (`secours.js`), et des fichiers qui ne doivent
  *  jamais être servis (une page, un fichier caché, une extension hors liste). */
 export function dossierWebDeTest(): string {
   const d = mkdtempSync(join(tmpdir(), 'elenchos-porte-web-'));
   writeFileSync(join(d, 'sw.js'), "// faux service worker\nself.addEventListener('push', () => {});\n");
   writeFileSync(join(d, 'natif-web.js'), '// fausse version web de natif.js\nexport const porte = "web";\n');
+  writeFileSync(join(d, 'textes-web.js'), '// faux mots du navigateur\nexport const WEB = {};\n');
   writeFileSync(join(d, 'manifest.webmanifest'), JSON.stringify({ name: 'Elenchos', start_url: '/jouer/', scope: '/jouer/', display: 'standalone' }));
   writeFileSync(join(d, 'secours.js'), '// faux secours du navigateur\n');
   mkdirSync(join(d, 'icones'));

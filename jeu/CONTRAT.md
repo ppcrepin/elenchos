@@ -917,10 +917,10 @@ Et deux précisions de Juridique, sans décision touchée : le lien d'invitation
 - Juste avant le premier `<script`, dans cet ordre :
   - `<link rel="manifest" href="/jouer/manifest.webmanifest">` ;
   - `<meta name="elenchos-fabrication-web" content="N">`, où N est le numéro de fabrication minimal en vigueur (`FABRICATION_MINIMALE`) ;
-  - `<script type="importmap">{"imports":{"/jouer/natif.js":"/jouer/natif-web.js"}}</script>`. L'interface importe `./natif.js` ; dans le navigateur, c'est `natif-web.js` qui répond.
+  - `<script type="importmap">{"imports":{"/jouer/natif.js":"/jouer/natif-web.js","/jouer/textes/web.js":"/jouer/textes-web.js"}}</script>`. L'interface importe `./natif.js` ; dans le navigateur, c'est `natif-web.js` qui répond. De même pour les mots du navigateur : dans l'application, `textes/web.js` est un module vide ; dans le navigateur, c'est `jeu/web/textes-web.js` qui répond (D-094, point 2 : ces mots vivent hors de ce que l'application embarque).
 - **La règle de chargement** est celle de `index.html`, plus l'empreinte de la table d'import dans `script-src`, plus `manifest-src 'self'` et `worker-src 'self'`. Elle est écrite dans la page, et répétée en en-tête avec `frame-ancestors 'none'` en plus (une règle écrite dans la page ne peut pas le porter). Les deux s'appliquent ensemble.
 - `Cache-Control: no-cache` et une empreinte (`ETag`) : le navigateur garde la page, mais redemande à chaque ouverture si elle a changé (304 sinon).
-- Une `index.html` qui n'a pas la forme attendue (pas exactement deux marques, pas exactement une règle de chargement, pas de `script-src`) n'est pas réécrite à moitié : le journal dit « porte web impossible », et le jeu démarre comme réglage éteint (ni page, ni route, ni message, ni marque sur la page d'invitation).
+- Une `index.html` qui n'a pas la forme attendue (pas exactement deux marques, pas exactement une règle de chargement, pas de `script-src`) n'est pas réécrite à moitié : le journal dit « porte web impossible », et le jeu démarre comme réglage éteint (ni page, ni route, ni message, ni marque sur la page d'invitation). De même si l'un des quatre fichiers indispensables manque dans `jeu/web/` (`natif-web.js`, `textes-web.js`, `sw.js`, le manifeste), ou si la page d'invitation de la porte ne peut pas se faire (un mot de `WEB.pages` qui manque, `pages/porte-web.js` illisible) : l'application de l'iPhone n'en dépend jamais.
 
 ### C2. Les fichiers
 
@@ -928,7 +928,7 @@ Et deux précisions de Juridique, sans décision touchée : le lien d'invitation
 - **Ce qui passe** : les extensions `.js`, `.css`, `.woff2`, `.webmanifest`, `.png`, `.svg` et `.txt` ; des noms faits de lettres, de chiffres et de « - », « _ », « . », sans « . » au début (ni `..`, ni fichier caché). Jamais une liste de dossier, jamais une page HTML autre que celles de C1, rien après « ? » (P-08).
 - `GET` et `HEAD`, `Cache-Control: no-cache` et une empreinte, comme la page. `/jouer` mène à `/jouer/` (308).
 - `/jouer/sw.js`, le service worker, est servi avec la règle `default-src 'none'; connect-src 'self'`. Le serveur n'envoie pas `Service-Worker-Allowed` : sa portée est `/jouer/` au plus.
-- Le serveur ne lit jamais l'agent du navigateur. Sur un iPhone, un iPad ou un ordinateur, c'est le script de la page qui choisit ce qu'il montre (Front-end).
+- Le serveur ne lit jamais l'agent du navigateur. Sur un iPhone, un iPad ou un ordinateur, c'est le script de la page qui choisit ce qu'il montre (Front-end). Sur Android, hors de Chrome (la fenêtre intégrée d'une messagerie, « ; wv) » dans l'agent ; Firefox), la page montre N2 avec « Ouvre ce lien dans Chrome » (`WEB.horsDeChrome`), sans aucun échange, et garde le lien dans son adresse (revue de la fusion, constat 7).
 
 ### C3. La porte
 
@@ -990,7 +990,7 @@ Sur la porte web :
 
 Porte allumée, et seulement alors (intégration, 22 décembre 2026) :
 - **le script de la porte** : la page d'invitation porte `<script src="/pages/porte-web.js"></script>` dans son en-tête, avant `invitation.js` et sans `defer`, et le serveur sert `/pages/porte-web.js` (Front-end), avec la même règle de chargement que les autres fichiers des pages. Sur Android, ce script cache la page avant qu'elle se dessine ; `invitation.js`, qui ne change pas, compte la visite (`android`) ; puis le script mène à `/jouer/#lien=<jeton>` (`location.replace`). Ailleurs, il ne fait rien. `invitation.js` ne lit toujours jamais l'adresse. Le jeton reste après « # » : il n'est jamais envoyé au serveur par la navigation, et la page du jeu le retire de l'adresse (`history.replaceState`) ;
-- **ses mots** (`WEB.pages`, `public/textes/web.js`, mots d'UX) : l'aperçu du lien (`og:description`, `description`) sans « sur iPhone », et N2 d'un ordinateur, « Elenchos se joue sur un téléphone. » puis « Ouvre ce lien sur le tien. », sans « tu ne peux pas jouer ». L'aperçu ne sait pas quel téléphone le lit : un iPhone voit aussi ces mots. Le reste de la page, et la page publique `/`, ne changent pas.
+- **ses mots** (`WEB.pages`, `web/textes-web.js`, mots d’UX) : l'aperçu du lien (`og:description`, `description`) sans « sur iPhone », et N2 d'un ordinateur, « Elenchos se joue sur un téléphone. » puis « Ouvre ce lien sur le tien. », sans « tu ne peux pas jouer ». L'aperçu ne sait pas quel téléphone le lit : un iPhone voit aussi ces mots. Le reste de la page, et la page publique `/`, ne changent pas.
 
 Porte éteinte, la page est celle d'avant, octet pour octet, et `/pages/porte-web.js` répond 404. Une première version mettait une balise `<meta name="elenchos-porte-web">`, que `invitation.js` aurait lue : elle est retirée, `invitation.js` gardant le chemin de l'iPhone sans changement (D-094 ; cahier, règle 0).
 

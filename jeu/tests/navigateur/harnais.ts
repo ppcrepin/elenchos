@@ -117,6 +117,8 @@ export type ReglagesWeb = {
     | { preparer: (q: { state: string; nonce: string }) => string | null | { state: string; code: string | null } };
   /** Une session déjà ouverte : le jeton, rangé d'avance dans le stockage de l'adresse du jeu. */
   jeton?: string;
+  /** L'agent du navigateur, à la place de celui de l'appareil : la fenêtre intégrée d'une messagerie, Firefox. */
+  agent?: string;
   /** L'abonnement que rend le faux `PushManager.subscribe` : de vraies clés P-256 (tests/socle/aides-porte-web.ts,
    *  `fauxNavigateur`), pour que le vrai serveur les accepte et que le test déchiffre le message. Sans lui, des clés
    *  inventées, que seul le répondeur accepte. */
@@ -421,6 +423,7 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
   const adresse = reel ?? (joue as { adresse: string }).adresse;
   const appareil = { ...TAILLES[o.taille ?? 'pixel7'] } as Record<string, unknown>;
   delete appareil.defaultBrowserType;
+  if (w.agent !== undefined) appareil.userAgent = w.agent;
   const contexte = await (await navigateur('chromium-web')).newContext({
     ...appareil, locale: 'fr-FR', timezoneId: 'Europe/Paris', colorScheme: o.theme === 'sombre' ? 'dark' : 'light',
     reducedMotion: o.reduire ? 'reduce' : 'no-preference', serviceWorkers: 'allow', acceptDownloads: false,

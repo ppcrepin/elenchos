@@ -643,7 +643,16 @@ describe('la porte web, côté serveur (D-094)', () => {
       config: w.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: apple.envoyeur,
     });
     await cerclesSansWeb.arrivee.envoyer({ invitant: helene.id, texte }, MERCREDI_11H);
-    assert.equal(apple.envoyes.length, 3, 'Apple, chaque fois');
+    // Réglage éteint, même avec un envoyeur web (une retouche du câblage) : rien ne part par le web (revue de la fusion,
+    // constat 3).
+    const eteintAvecEnvoyeur = fauxWeb();
+    const cerclesEteints = creerCercles({
+      pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
+      config: absent.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: apple.envoyeur, envoyeurWeb: eteintAvecEnvoyeur.envoyeur,
+    });
+    await cerclesEteints.arrivee.envoyer({ invitant: helene.id, texte }, MERCREDI_11H);
+    assert.equal(eteintAvecEnvoyeur.envoyes.length, 0);
+    assert.equal(apple.envoyes.length, 4, 'Apple, chaque fois');
     assert.equal((await base.admin.query("SELECT 1 FROM envoi_web WHERE sorte = 'arrivee'")).rowCount, 0,
       'les deux premières sont parties avec leur abonnement ; aucune sans envoyeur web');
   });

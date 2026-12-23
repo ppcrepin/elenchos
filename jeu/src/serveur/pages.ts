@@ -25,7 +25,7 @@
 // - dans `<head>`, avant `invitation.js` et sans `defer`, le script `pages/porte-web.js` (Front-end), servi seulement
 //   alors : sur Android, il cache la page, laisse `invitation.js` compter la visite, puis mène à `/jouer/#lien=<jeton>`.
 //   `invitation.js` ne change pas, et ne lit toujours jamais l'adresse (P-29) ;
-// - les mots de la porte web (`WEB.pages`, public/textes/web.js, mots d'UX) : l'aperçu du lien sans « sur iPhone », et
+// - les mots de la porte web (`WEB.pages`, web/textes-web.js, mots d'UX) : l'aperçu du lien sans « sur iPhone », et
 //   N2 d'un ordinateur, « Elenchos se joue sur un téléphone. » Le reste de la page ne change pas.
 // Réglage éteint, la page est exactement celle d'avant, octet pour octet, et `/pages/porte-web.js` n'existe pas.
 
@@ -98,7 +98,7 @@ export type MotsDesPages = {
     readonly titre: string; readonly enBref: readonly string[]; readonly sections: readonly Section[]; readonly miseEnFormeUX: string;
   };
 };
-/** Les mots des pages sur la porte web (`WEB.pages`, public/textes/web.js), réglage VOIE_WEB allumé seulement :
+/** Les mots des pages sur la porte web (`WEB.pages`, web/textes-web.js), réglage VOIE_WEB allumé seulement :
  *  `description` remplace celle de l'aperçu de la page d'invitation, `ordinateur` remplace N2 sur un ordinateur. */
 export type MotsDuNavigateur = {
   readonly description: string;
@@ -126,14 +126,17 @@ export async function lireLesMots(): Promise<MotsDesPages> {
   return { ...p, confidentialite: n6 };
 }
 
+/** Les mots du navigateur (D-094, point 2 : hors de ce que l'application embarque ; web/textes-web.js). */
+export const MOTS_DU_NAVIGATEUR = join(import.meta.dirname, '..', '..', 'web', 'textes-web.js');
+
 /** Les mots de la porte web pour les pages (`WEB.pages`), lus seulement réglage VOIE_WEB allumé, vérifiés comme les
- *  autres : un mot qui manque arrête le démarrage. */
+ *  autres : un mot qui manque fait lever, et principal.ts démarre alors le jeu comme réglage éteint. */
 export async function lireLesMotsDuNavigateur(): Promise<MotsDuNavigateur> {
-  const w = ((await import(pathToFileURL(join(DOSSIER_PUBLIC, 'textes', 'web.js')).href)) as { WEB?: { pages?: unknown } }).WEB?.pages;
+  const w = ((await import(pathToFileURL(MOTS_DU_NAVIGATEUR).href)) as { WEB?: { pages?: unknown } }).WEB?.pages;
   const texte = (o: unknown, cle: string): boolean => typeof o === 'object' && o !== null && typeof (o as Record<string, unknown>)[cle] === 'string';
   const o = w as { ordinateur?: unknown } | undefined;
   if (!texte(w, 'description') || !texte(o?.ordinateur, 'titre') || !texte(o?.ordinateur, 'ouvrir')) {
-    throw new Error('pages : les mots de public/textes/web.js (WEB.pages) sont incomplets');
+    throw new Error('pages : les mots de web/textes-web.js (WEB.pages) sont incomplets');
   }
   return w as MotsDuNavigateur;
 }

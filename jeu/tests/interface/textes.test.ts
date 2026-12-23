@@ -12,13 +12,25 @@
 
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { register } from 'node:module';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { TENSIONS, type Horloge } from '../../src/contrat.ts';
 import { de as deServeur, typographier as typoServeur } from '../../src/serveur/phrases.ts';
 import { interfaceJs, PUBLIC } from './aides.ts';
 
 type Mots = Record<string, unknown>;
+// Les mots du navigateur vivent dans jeu/web/textes-web.js ; dans l'application, public/textes/web.js est un module
+// vide (D-094, point 2 ; revue de la fusion, constat 6). Ici, comme la table d'import de la page de /jouer/
+// (src/serveur/porte-web.ts, C1), le module vide est remplacé par les vrais mots, avant tout import de l'interface :
+// chaque mot du navigateur passe les mêmes vérifications que ceux de l'application, et les écrans les lisent.
+const MODULE_VIDE = pathToFileURL(join(PUBLIC, 'textes', 'web.js')).href;
+const MOTS_DU_NAVIGATEUR = pathToFileURL(join(PUBLIC, '..', 'web', 'textes-web.js')).href;
+register(`data:text/javascript,${encodeURIComponent(`export async function resolve(specifier, context, next) {
+  const r = await next(specifier, context);
+  return r.url === ${JSON.stringify(MODULE_VIDE)} ? { ...r, url: ${JSON.stringify(MOTS_DU_NAVIGATEUR)} } : r;
+}`)}`);
 const { TEXTES } = await interfaceJs<{ TEXTES: Record<string, Mots> }>('textes.js');
 const typo = await interfaceJs<{ typographier(s: string): string; de(n: string): string; remplir(g: string, v?: Record<string, string | number>): string }>('typo.js');
 const composants = await interfaceJs<{ tempsRestantMs(h: Horloge, ecoule: number): number; heuresMinutes(ms: number): { h: number; mm: string } }>('composants.js');

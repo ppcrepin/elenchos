@@ -16,11 +16,13 @@ import { basDeLAccueil, ecranDeConnexion } from './compte.js';
 
 const { commun: C, accueil: A, web: W } = TEXTES;
 
-/** N2 : le Mac dans l'application ; un ordinateur sur la porte web (ses mots, textes/web.js). @type {Ecran} */
+/** N2 : le Mac dans l'application ; sur la porte web (ses mots, textes/web.js), un ordinateur, ou Android hors de
+ *  Chrome (la fenêtre d'une messagerie, Firefox : `horsDeChrome`). @type {Ecran} */
 export const appareil = {
-  dessiner: (_vue, g) => (g.web
-    ? ecran({ nom: 'appareil', seul: true, corps: [titre(W.appareil.titre), p(t(W.appareil.texte))] })
-    : ecran({ nom: 'appareil', seul: true, corps: [titre(C.appareil.titre), p(t(C.appareil.texte))] })),
+  dessiner: (_vue, g) => {
+    const m = g.web ? (g.web.horsDeChrome() ? W.horsDeChrome : W.appareil) : C.appareil;
+    return ecran({ nom: 'appareil', seul: true, corps: [titre(m.titre), p(t(m.texte))] });
+  },
 };
 
 /** Une nouvelle version : l'App Store dans l'application ; sur la porte web, recharger la page (C3). @type {Ecran} */

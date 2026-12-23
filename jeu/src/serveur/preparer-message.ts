@@ -104,12 +104,13 @@ export function pagePreparerMessage(): Buffer {
   <div id="resultat" hidden>
     <pre id="lignes"></pre>
     <p><button type="button" id="copier">Copier les deux lignes</button></p>
-    <p>Ne rechargez pas cette page avant le point&nbsp;4 : elle créerait d’autres clés.</p>
+    <p>Ne rechargez pas cette page avant le point&nbsp;4 : les deux lignes disparaîtraient.</p>
     <ol>
-      <li>Collez les deux lignes dans une nouvelle fiche de votre gestionnaire de mots de passe, « Elenchos message navigateur ».</li>
-      <li>Chez Scalingo, onglet <strong>Environment</strong> de l’application, ajoutez-les : une ligne par réglage, le nom avant le « = », la valeur après. Enregistrez.</li>
-      <li>Redémarrez l’application chez Scalingo : le serveur ne lit ses réglages qu’en démarrant. Après la sortie sur l’App Store, jamais entre 15h et 19h, ni le dimanche.</li>
+      <li>Collez les deux lignes dans le Bloc-notes. Enregistrez-les dans un fichier texte, « elenchos-message-navigateur.txt », dans un dossier qui n’est ni partagé, ni envoyé dans le nuage (comme OneDrive). Copiez ensuite ce fichier sur votre clé USB, et rangez-la chez vous.</li>
+      <li>Chez Scalingo, onglet <strong>Environment</strong> de l’application, ajoutez les deux réglages, un par un : le nom avant le « = », la valeur après. Enregistrez.</li>
+      <li>Redémarrez l’application chez Scalingo : le serveur ne lit ses réglages qu’en démarrant. Jamais entre 17h30 et 18h30 ; après la sortie sur l’App Store, jamais entre 15h et 19h, ni le dimanche.</li>
       <li>Deux minutes plus tard, rechargez cette page : elle ne doit plus s’afficher. Puis vérifiez chez Scalingo, onglet <strong>Logs</strong>, que la dernière ligne qui contient « porte web » contient aussi « "nombre":1 ». Si la page s’affiche encore au bout de dix minutes, ou si cette ligne contient « "nombre":0 », n’en créez pas d’autres : prévenez l’équipe.</li>
+      <li>Videz le presse-papiers : la deuxième clé y est encore. Sous Windows : <strong>Paramètres du Presse-papiers</strong>, bouton <strong>Effacer</strong>.</li>
     </ol>
   </div>
 

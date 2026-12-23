@@ -99,7 +99,7 @@ Le message de 18h passe par le module officiel de Capacitor (accord d'iOS, jeton
 
 **Les pages web, servies par le serveur** (`CONTRAT.md`, 2.14) : la page publique, la page de confidentialité, la page d'invitation, le fichier d'association avec l'application, le retour de Google. Ce sont des pages fixes, en HTML écrit à la main, avec un seul petit script pour la page d'invitation (reconnaître l'appareil, compter). Pas de cookie, rien chargé d'ailleurs.
 
-**La porte web** (D-094, 22 décembre 2026 ; partie 6 ; `CONTRAT.md`, partie 12), seulement si `VOIE_WEB=oui` : le serveur sert aussi l'interface de l'application, `jeu/public/`, à l'adresse `/jouer/`, pour un navigateur. La page est `index.html`, réécrite au démarrage (`src/serveur/porte-web.ts`) : une table d'import y remplace `natif.js` par `natif-web.js`, sans que `natif.js` change. Ce qui ne sert qu'au navigateur vit dans `jeu/web/` (Front-end : `natif-web.js`, `sw.js`, le manifeste, les icônes), que `cap sync` ne recopie pas dans l'application. Une exception à « l'interface est embarquée » : elle ne vaut que pour cette porte, et l'application de l'iPhone n'en dépend jamais.
+**La porte web** (D-094, 22 décembre 2026 ; partie 6 ; `CONTRAT.md`, partie 12), seulement si `VOIE_WEB=oui` : le serveur sert aussi l'interface de l'application, `jeu/public/`, à l'adresse `/jouer/`, pour un navigateur. La page est `index.html`, réécrite au démarrage (`src/serveur/porte-web.ts`) : une table d'import y remplace `natif.js` par `natif-web.js`, sans que `natif.js` change, et le module vide `textes/web.js` par les mots du navigateur. Ce qui ne sert qu'au navigateur vit dans `jeu/web/` (Front-end : `natif-web.js`, `textes-web.js`, `sw.js`, le manifeste, les icônes), que `cap sync` ne recopie pas dans l'application. Une exception à « l'interface est embarquée » : elle ne vaut que pour cette porte, et l'application de l'iPhone n'en dépend jamais.
 
 ### 1.4 Le serveur calcule, l'application montre
 
@@ -441,7 +441,7 @@ La phase 0 a tranché pour **l'option B : un joueur provisoire en base dès l'ac
 
 ### 6.2 Ce qui est fait côté serveur
 
-- **`src/serveur/porte-web.ts`** (C1, C2) : la page et les fichiers, lus une fois au démarrage, servis de la mémoire. Une `index.html` qui n'a pas la forme attendue fait démarrer le jeu comme réglage éteint (« porte web impossible » au journal) : ni page, ni route, ni message, ni marque sur la page d'invitation ; jamais une page à moitié réécrite.
+- **`src/serveur/porte-web.ts`** (C1, C2) : la page et les fichiers, lus une fois au démarrage, servis de la mémoire. Une `index.html` qui n'a pas la forme attendue, un fichier indispensable de `jeu/web/` qui manque, ou une page d'invitation de la porte qui ne peut pas se faire (principal.ts, le même `try`) font démarrer le jeu comme réglage éteint (« porte web impossible » au journal) : ni page, ni route, ni message, ni marque sur la page d'invitation ; jamais une page à moitié réécrite.
 - **`src/serveur/serveur.ts`** (C3, C4, C6) : l'en-tête `Elenchos-Porte`, l'origine sans `Origin`, la page de retour de Google.
 - **`src/serveur/connexion.ts`** (C5, C6) : jamais Apple sur la porte web ; la connexion Google écrite avec sa porte, et son état préfixé « web- ».
 - **`src/serveur/routes/message.ts`** (C7) : `POST /api/abonnement/web` ; `POST /api/recu` cherche aussi parmi les envois par le web.

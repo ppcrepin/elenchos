@@ -13,7 +13,9 @@
 // - juste avant le premier script, le manifeste (`/jouer/manifest.webmanifest`), la marque `elenchos-fabrication-web`
 //   (le numéro de fabrication minimal en vigueur : la page l'envoie dans `Elenchos-Fabrication`, C3), et une table
 //   d'import qui mène `/jouer/natif.js` à `/jouer/natif-web.js` : l'interface importe `./natif.js` ; dans le
-//   navigateur, c'est la version web qui répond, sans que `natif.js` change ;
+//   navigateur, c'est la version web qui répond, sans que `natif.js` change. Elle mène de même `/jouer/textes/web.js`
+//   (dans l'application, un module vide) à `/jouer/textes-web.js`, les mots du navigateur : ils vivent dans `jeu/web/`,
+//   hors de ce que l'application embarque (D-094, point 2 ; revue de la fusion, constat 6) ;
 // - la règle de chargement de la page, celle de `index.html` telle quelle, plus l'empreinte de la table d'import dans
 //   `script-src`, `manifest-src 'self'` et `worker-src 'self'`. La même règle part aussi en en-tête, avec
 //   `frame-ancestors 'none'` (qu'une règle écrite dans la page ne peut pas porter) : les deux s'appliquent ensemble.
@@ -51,7 +53,10 @@ export const RACINE_WEB = '/jouer/';
 /** La marque de l'adresse du serveur dans `index.html` (CONTRAT.md, partie 4). */
 export const MARQUE_ADRESSE = '__ELENCHOS_SERVEUR__';
 /** La table d'import de C1 : son texte exact, dont l'empreinte va dans `script-src`. */
-export const TABLE_D_IMPORT = '{"imports":{"/jouer/natif.js":"/jouer/natif-web.js"}}';
+export const TABLE_D_IMPORT = '{"imports":{"/jouer/natif.js":"/jouer/natif-web.js","/jouer/textes/web.js":"/jouer/textes-web.js"}}';
+/** Les fichiers de `jeu/web/` sans lesquels la page ne joue pas : la version web de `natif.js`, les mots du navigateur
+ *  (la table d'import y mène), le service worker, le manifeste. */
+export const FICHIERS_INDISPENSABLES = ['natif-web.js', 'textes-web.js', 'sw.js', 'manifest.webmanifest'] as const;
 /** La règle de chargement du service worker (C2). */
 export const CSP_SERVICE_WORKER = "default-src 'none'; connect-src 'self'";
 /** Les fichiers de la porte (polices, scripts, feuille de style) n'ont rien à charger eux-mêmes. */
@@ -159,8 +164,13 @@ export function creerPorteWeb(o: {
     [RACINE_WEB, reponsePage('GET /jouer/')],
     [`${RACINE_WEB}connexion`, reponsePage('GET /jouer/connexion')],
   ]);
+  // Les fichiers sans lesquels la page ne peut pas jouer : absents (un dossier `web/` qui manque à une livraison), la
+  // porte n'est pas montée, et principal.ts démarre le jeu comme réglage éteint (revue de la fusion, constat 4).
+  const duNavigateur = fichiersDe(o.dossierWeb ?? DOSSIER_WEB);
+  const manquant = FICHIERS_INDISPENSABLES.find((f) => !duNavigateur.has(f));
+  if (manquant !== undefined) throw new PorteWebImpossible(`fichier du navigateur : ${manquant}`);
   // Ceux du navigateur d'abord : ils l'emportent sur ceux de l'interface du même nom.
-  const fichiers = new Map([...fichiersDe(dossierPublic), ...fichiersDe(o.dossierWeb ?? DOSSIER_WEB)]);
+  const fichiers = new Map([...fichiersDe(dossierPublic), ...duNavigateur]);
   for (const [relatif, complet] of fichiers) {
     const corps = readFileSync(complet);
     reponses.set(`${RACINE_WEB}${relatif}`, {

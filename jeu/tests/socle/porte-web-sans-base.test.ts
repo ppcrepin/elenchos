@@ -13,9 +13,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createECDH, createHash, randomBytes, randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { MESSAGES_18H, MESSAGES_ARRIVEE } from '../../src/contrat.ts';
 import { lireConfig } from '../../src/serveur/config.ts';
 import { b64url } from '../../src/serveur/crypto.ts';
@@ -27,7 +28,7 @@ import {
 } from '../../src/serveur/message-web.ts';
 import { creerPages, DOSSIER_PUBLIC, MARQUE_PORTE_WEB } from '../../src/serveur/pages.ts';
 import {
-  creerPorteWeb, CSP_SERVICE_WORKER, DOSSIER_WEB, MARQUE_ADRESSE, pageDeLaPorteWeb, PorteWebImpossible, TABLE_D_IMPORT,
+  creerPorteWeb, CSP_SERVICE_WORKER, DOSSIER_WEB, FICHIERS_INDISPENSABLES, MARQUE_ADRESSE, pageDeLaPorteWeb, PorteWebImpossible, TABLE_D_IMPORT,
 } from '../../src/serveur/porte-web.ts';
 import { CSP_PREPARER_MESSAGE, FONCTION_TIRAGE, pagePreparerMessage, SCRIPT_PREPARER_MESSAGE } from '../../src/serveur/preparer-message.ts';
 import { dechiffrer, dossierWebDeTest, fauxNavigateur, fauxServiceWeb, lireJetonVapid } from './aides-porte-web.ts';
@@ -274,6 +275,15 @@ test('règle 0 : VOIE_WEB absent ou autre que « oui », la porte est éteinte, 
   }
 });
 
+test('règle 0 : « oui » entouré d’espaces (un collage chez Scalingo) allume, comme tout réglage, dont les espaces sont retirés', () => {
+  const p = tirerClesVapid();
+  for (const valeur of [' oui ', 'oui ', ' oui', '\toui\n']) {
+    const c = lireConfig(envDeTest({ VOIE_WEB: valeur, VAPID_CLE_PUBLIQUE: p.publique, VAPID_CLE_PRIVEE: p.privee }));
+    assert.equal(c.voieWeb, true, JSON.stringify(valeur));
+    assert.notEqual(c.vapid, null, JSON.stringify(valeur));
+  }
+});
+
 test('C5, C9 : VOIE_WEB=oui lit les deux clés ; absentes, illisibles ou qui ne vont pas ensemble, elles sont nommées, et la porte marche sans message', () => {
   const p = tirerClesVapid();
   const autre = tirerClesVapid();
@@ -324,7 +334,7 @@ test('C1 : la page de l’application, réécrite pour le navigateur ; le reste,
   assert.equal(tables[0]?.[1], TABLE_D_IMPORT);
   assert.equal(page.indexOf('<script'), page.indexOf('<script type="importmap">'));
   assert.ok(page.indexOf('<script type="importmap">') < page.indexOf('<script type="module"'));
-  assert.deepEqual(JSON.parse(TABLE_D_IMPORT), { imports: { '/jouer/natif.js': '/jouer/natif-web.js' } });
+  assert.deepEqual(JSON.parse(TABLE_D_IMPORT), { imports: { '/jouer/natif.js': '/jouer/natif-web.js', '/jouer/textes/web.js': '/jouer/textes-web.js' } });
   const directives = csp.split('; ');
   assert.ok(directives.includes(`script-src 'self' ${empreinteCsp(TABLE_D_IMPORT)}`), csp);
   assert.ok(directives.includes(`connect-src ${ADRESSE_PUBLIQUE}`));
@@ -429,7 +439,7 @@ test('C2 : le vrai dossier du navigateur (jeu/web/) : chaque fichier servi, avec
   const porte = creerPorteWeb({ config });
   const attendus: [string, string][] = [
     ['sw.js', 'text/javascript; charset=utf-8'], ['natif-web.js', 'text/javascript; charset=utf-8'],
-    ['manifest.webmanifest', 'application/manifest+json'],
+    ['textes-web.js', 'text/javascript; charset=utf-8'], ['manifest.webmanifest', 'application/manifest+json'],
     ['icones/icone-192.png', 'image/png'], ['icones/icone-512.png', 'image/png'], ['icones/icone-masquable-512.png', 'image/png'],
   ];
   for (const [fichier, type] of attendus) {
@@ -448,14 +458,35 @@ test('C2 : le vrai dossier du navigateur (jeu/web/) : chaque fichier servi, avec
   const page = porte.servir('GET', '/jouer/', false)?.corps.toString('utf8') ?? '';
   assert.ok(page.includes(TABLE_D_IMPORT));
   assert.deepEqual(porte.servir('GET', '/jouer/natif.js', false)?.corps, readFileSync(join(DOSSIER_PUBLIC, 'natif.js')));
+  // De même pour les mots : `textes/web.js` reste le module vide de l'application ; la table mène à `textes-web.js`.
+  assert.deepEqual(porte.servir('GET', '/jouer/textes/web.js', false)?.corps, readFileSync(join(DOSSIER_PUBLIC, 'textes', 'web.js')));
 });
 
-test('C2 : sans dossier du navigateur, la porte sert la page et les fichiers de l’application ; rien de plus', () => {
+test('C2 : sans dossier du navigateur, ou sans l’un de ses fichiers indispensables, pas de porte (principal.ts démarre comme réglage éteint)', () => {
   const config = lireConfig(envDeTest({ VOIE_WEB: 'oui' }));
-  const porte = creerPorteWeb({ config, dossierWeb: join(JEU, 'tests', 'socle', 'dossier-qui-n-existe-pas') });
-  assert.equal(porte.servir('GET', '/jouer/', false)?.statut, 200);
-  assert.equal(porte.servir('GET', '/jouer/app.js', false)?.statut, 200);
-  assert.equal(porte.servir('GET', '/jouer/sw.js', false), null);
+  assert.throws(() => creerPorteWeb({ config, dossierWeb: join(JEU, 'tests', 'socle', 'dossier-qui-n-existe-pas') }), PorteWebImpossible);
+  assert.deepEqual([...FICHIERS_INDISPENSABLES], ['natif-web.js', 'textes-web.js', 'sw.js', 'manifest.webmanifest']);
+  for (const manquant of FICHIERS_INDISPENSABLES) {
+    const d = dossierWebDeTest();
+    rmSync(join(d, manquant));
+    assert.throws(() => creerPorteWeb({ config, dossierWeb: d }), PorteWebImpossible, manquant);
+    rmSync(d, { recursive: true, force: true });
+  }
+  // Avec les quatre, la porte se monte.
+  assert.equal(creerPorteWeb({ config, dossierWeb: dossierWebDeTest() }).servir('GET', '/jouer/', false)?.statut, 200);
+});
+
+test('D-094, point 2 : l’application n’embarque aucun mot du navigateur ; `textes/web.js` y est un module vide', async () => {
+  const { WEB } = (await import(pathToFileURL(join(DOSSIER_PUBLIC, 'textes', 'web.js')).href)) as { WEB: object };
+  assert.deepEqual(Object.keys(WEB), []);
+  const { TEXTES } = (await import(pathToFileURL(join(DOSSIER_PUBLIC, 'textes.js')).href)) as { TEXTES: Record<string, unknown> };
+  const feuilles = (o: unknown): string[] => (o !== null && typeof o === 'object' ? Object.values(o).flatMap(feuilles) : typeof o === 'string' ? [o] : []);
+  const mots = feuilles(TEXTES);
+  assert.ok(mots.length > 150);
+  for (const mot of mots) assert.ok(!/Chrome|Android|Firefox|navigateur/.test(mot), mot);
+  // Et les mots du navigateur, eux, sont bien là, dans jeu/web/.
+  const { WEB: vrais } = (await import(pathToFileURL(join(DOSSIER_WEB, 'textes-web.js')).href)) as { WEB: Record<string, unknown> };
+  assert.ok(Object.keys(vrais).includes('pages') && Object.keys(vrais).includes('horsDeChrome'));
 });
 
 // --- L'invitation (C10) -----------------------------------------------------------------------------------------------

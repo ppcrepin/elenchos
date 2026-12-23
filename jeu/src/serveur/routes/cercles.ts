@@ -630,11 +630,12 @@ export function creerCercles(d: DependancesRoutes): {
   }
 
   /** Le message d'arrivée vers les navigateurs de l'invitant (deux comptes dans un même navigateur : un seul message),
-   *  sauf s'il l'a coupé. Sans envoyeur web (réglage éteint, pas de clés VAPID, en local), rien. Un abonnement que le
-   *  service déclare inconnu ou expiré (404, 410) est retiré. Ne lève jamais. */
+   *  sauf s'il l'a coupé. Sans envoyeur web (pas de clés VAPID, en local), ou réglage éteint même avec un envoyeur (des
+   *  abonnements peuvent rester en base après l'extinction), rien. Un abonnement que le service déclare inconnu ou expiré
+   *  (404, 410) est retiré. Ne lève jamais. */
   async function envoyerParLeWeb(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void> {
     const envoyeurWeb = d.envoyeurWeb;
-    if (!envoyeurWeb) return;
+    if (!envoyeurWeb || !d.config.voieWeb) return;
     const ctx = { maintenant, session: null, lecture: false };
     try {
       const abonnements = await aLHeure(d.pools.envoi, ctx, async (c) => (await c.query<{ id: string; jeton_web: string; p256dh: string; auth: string }>(

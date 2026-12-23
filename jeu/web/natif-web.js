@@ -26,7 +26,9 @@
 /** @typedef {import('../public/ecrans/type.js').RetourGoogle} RetourGoogle */
 /** @typedef {import('../public/ecrans/type.js').AbonnementWeb} AbonnementWeb */
 /** @typedef {import('../public/natif.js').AccordMessages} AccordMessages */
-/** @typedef {'android' | 'ordinateur' | 'iphone' | 'ipad'} AppareilWeb */
+/** Ce que la page fait de l'appareil : `android`, le jeu ; `ordinateur`, N2, sans échange : un ordinateur, ou, sur
+ *  Android, un navigateur où le jeu ne marcherait pas en entier (`horsDeChrome`) ; `iphone` et `ipad`, l'application.
+ *  @typedef {'android' | 'ordinateur' | 'iphone' | 'ipad'} AppareilWeb */
 
 /** Le préfixe des adresses du jeu dans le navigateur (C1, C2). */
 const PORTEE = '/jouer/';
@@ -38,6 +40,10 @@ const CLE_ICONE = 'elenchos.icone';
 const DUREE_GARDE_MS = 10 * 60_000;
 /** L'abonnement au service d'envoi de Chrome : refusé au bout de 20 secondes, comme le jeton d'appareil d'iOS. */
 const DELAI_ABONNEMENT_MS = 20_000;
+/** Le retrait de cet abonnement (déconnexion, « Tout effacer ») : abandonné au bout de 5 secondes. Le serveur a déjà
+ *  retiré le sien (C7) ; « Me déconnecter » ne doit pas rester figé sur un réseau qui hésite (revue de la fusion,
+ *  constat 8). */
+const DELAI_DESABONNEMENT_MS = 5_000;
 /** Un jeton de session, un jeton de lien, un code de retour de Google : base64url, 16 à 128 signes. */
 const JETON = /^[A-Za-z0-9_-]{16,128}$/;
 /** La page de Google, et elle seule (comme natif.js et ElenchosNatif.swift). */
@@ -80,13 +86,22 @@ function fabricationDeLaPage() {
   return /^[0-9]{1,9}$/.test(v) ? Number(v) : 0;
 }
 
+/** Sur Android, un navigateur où le jeu ne marcherait pas en entier (revue de la fusion, constat 7) : la fenêtre
+ *  intégrée d'une messagerie (Android WebView, « ; wv) » dans l'agent), où Google refuse la connexion et où le message
+ *  de 18h n'existe pas ; Firefox, dont le service d'envoi n'est pas celui de Chrome. N2 y dit d'ouvrir le lien dans
+ *  Chrome (`WEB.horsDeChrome`). Les onglets de Chrome qu'ouvrent les messageries (« Custom Tabs ») sont Chrome. */
+function horsDeChrome() {
+  const ua = navigator.userAgent;
+  return /Android/.test(ua) && (/; wv\)/.test(ua) || /Firefox\//.test(ua));
+}
+
 /** Ce que le navigateur dit de lui. Un iPad récent se dit « Macintosh », mais il a un écran tactile (comme
  *  pages/invitation.js). @returns {AppareilWeb} */
 function sorteDAppareil() {
   const ua = navigator.userAgent;
   if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ipad';
   if (/iPhone|iPod/.test(ua)) return 'iphone';
-  if (/Android/.test(ua)) return 'android';
+  if (/Android/.test(ua)) return horsDeChrome() ? 'ordinateur' : 'android';
   return 'ordinateur';
 }
 
@@ -337,12 +352,22 @@ async function abonnement(cle) {
   }
 }
 
-/** Retire l'abonnement de ce navigateur (déconnexion, « Tout effacer ») : le serveur retire déjà le sien (C7). */
+/** Retire l'abonnement de ce navigateur (déconnexion, « Tout effacer ») : le serveur retire déjà le sien (C7).
+ *  Abandonné, sans erreur, au bout de 5 secondes. */
 async function desabonner() {
   if (!messagesPossibles()) return;
-  const reg = await navigator.serviceWorker.getRegistration(PORTEE);
-  const a = await reg?.pushManager.getSubscription();
-  await a?.unsubscribe();
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let minuterie;
+  const delai = new Promise((rendre) => { minuterie = setTimeout(rendre, DELAI_DESABONNEMENT_MS); });
+  try {
+    await Promise.race([delai, (async () => {
+      const reg = await navigator.serviceWorker.getRegistration(PORTEE);
+      const a = await reg?.pushManager.getSubscription();
+      await a?.unsubscribe();
+    })()]);
+  } finally {
+    clearTimeout(minuterie);
+  }
 }
 
 /** Le joueur a touché le message : sw.js ramène l'onglet et le prévient ; l'application relit l'état.
@@ -467,5 +492,6 @@ const ICONE = Object.freeze({
 
 /** Les gestes que seul le navigateur sait faire (type `PorteWeb`, public/ecrans/type.js). @type {PorteWeb} */
 const PORTE_WEB = Object.freeze({
-  messagesPossibles, abonnement, desabonner, garderPourGoogle, retourDeGoogle, versLApplication, recharger, telecharger, icone: ICONE,
+  messagesPossibles, abonnement, desabonner, garderPourGoogle, retourDeGoogle, versLApplication, recharger, telecharger, horsDeChrome,
+  icone: ICONE,
 });

@@ -170,16 +170,27 @@ async function demarrerLeJeu(config: Config): Promise<void> {
     }
   }
 
-  // La porte web : sa page et ses fichiers, lus une fois, avant tout ce qui dépend du réglage. Une page qui n'a pas la
-  // forme attendue fait démarrer le jeu comme réglage éteint : ni page, ni route, ni message, ni marque sur la page
-  // d'invitation (qui mènerait sinon à une page absente).
+  // Les pages web (travail 2-10 ; pages.ts) : LIEN_APP_STORE n'existe qu'une fois l'application publiée ; son absence est
+  // seulement signalée par son nom.
+  const reglagesPages = lireReglagesPages(process.env);
+  if (reglagesPages.manquants.length > 0) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: [...reglagesPages.manquants] });
+
+  // La porte web : sa page, ses fichiers, et la page d'invitation avec sa marque et ses mots (C10), faits une fois, avant
+  // tout ce qui dépend du réglage. Si l'un d'eux échoue (une page qui n'a pas la forme attendue, un fichier du navigateur
+  // qui manque, un mot de la porte web qui manque), le jeu démarre comme réglage éteint : ni page, ni route, ni message,
+  // ni marque sur la page d'invitation (qui mènerait sinon à une page absente). L'application de l'iPhone n'en dépend
+  // jamais (D-094, point 2).
   let porteWeb: PorteWeb | null = null;
+  let pagesDeLaPorte: Awaited<ReturnType<typeof creerPages>> | null = null;
   if (config.voieWeb) {
     try {
       porteWeb = creerPorteWeb({ config });
+      pagesDeLaPorte = await creerPages({ config, lienAppStore: reglagesPages.lienAppStore, porteWeb: true });
       journal.ecrire({ evenement: 'demarrage', detail: 'porte web', nombre: config.vapid ? 1 : 0 });
     } catch (e) {
       journal.ecrire({ evenement: 'demarrage', detail: 'porte web impossible', erreur: e instanceof PorteWebImpossible ? 'page' : typeErreur(e) });
+      porteWeb = null;
+      pagesDeLaPorte = null;
       config = { ...config, voieWeb: false, vapid: null };
     }
   }
@@ -206,16 +217,14 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   const planificateur = creerPlanificateur({
     pools, envoyeur, horloge, journal, vitesse, titresEnAttente, ceQuiAttend, demonstration,
     texteCeSoir, joursAServir: joursRestants, seuilJours: JOURS_D_AVANCE,
-    ...(envoyeurWeb ? { web: { envoyeur: envoyeurWeb, adressePublique: config.adressePublique } } : {}),
+    // La file web, seulement porte allumée (la condition de `envoyeurWeb`, redite ici : revue de la fusion, constat 3).
+    ...(config.voieWeb && envoyeurWeb ? { web: { envoyeur: envoyeurWeb, adressePublique: config.adressePublique } } : {}),
   });
   const { table, recu, retourGoogle } = creerRoutes({
     pools, config, verificateur, journal, envoyeur, ...(envoyeurWeb ? { envoyeurWeb } : {}), ...(horlogeReglable ? { horlogeReglable } : {}),
   });
-  // Les pages web (travail 2-10 ; pages.ts) : LIEN_APP_STORE n'existe qu'une fois l'application publiée ; son absence est
-  // seulement signalée par son nom.
-  const reglagesPages = lireReglagesPages(process.env);
-  if (reglagesPages.manquants.length > 0) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: [...reglagesPages.manquants] });
-  const pages = await creerPages({ config, lienAppStore: reglagesPages.lienAppStore, ...(config.voieWeb ? { porteWeb: true } : {}) });
+  // Les pages web : celles de la porte, faites plus haut, ou celles d'avant, réglage éteint.
+  const pages = pagesDeLaPorte ?? await creerPages({ config, lienAppStore: reglagesPages.lienAppStore });
   const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu, retourGoogle, pages, ...(porteWeb ? { porteWeb } : {}) });
 
   serveur.listen(config.port, () => {

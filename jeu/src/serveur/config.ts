@@ -34,7 +34,8 @@
 // et le serveur refuse de démarrer.
 //
 // La porte web (D-094, 22 décembre 2026 ; CONTRAT.md, partie 12) : un proche sans iPhone joue dans son navigateur.
-// ÉTEINTE tant que VOIE_WEB ne vaut pas exactement « oui » : le serveur fait alors exactement ce qu'il faisait avant
+// ÉTEINTE tant que VOIE_WEB ne vaut pas « oui », en minuscules (les espaces autour sont retirés, comme pour tout
+// réglage : « oui » collé avec une espace chez Scalingo allume) : le serveur fait alors exactement ce qu'il faisait avant
 // (règle 0 du cahier, docs/etape-6/android-construction.md). Une autre valeur n'est pas signalée : elle laisse la porte
 // éteinte, comme l'absence ; le démarrage dit « porte web » au journal quand elle est allumée (principal.ts). Allumée,
 // elle lit les deux clés de son message (VAPID_CLE_PUBLIQUE, VAPID_CLE_PRIVEE, RFC 8292) ; sans elles, ou illisibles,
@@ -96,7 +97,7 @@ export type Config = {
    *  tant que VOIE_EMAIL ne vaut pas « allumee » : elle ne s'allume qu'avec le domaine (D-060, point 2 ; étape 4), qui
    *  donne l'adresse d'expédition. Allumée sans tous ses réglages, elle reste éteinte et leurs noms sont signalés. */
   email: { cle: string; projet: string; expediteur: string; region: string } | null;
-  /** La porte web (CONTRAT.md, partie 12) : vraie seulement si VOIE_WEB vaut « oui ». */
+  /** La porte web (CONTRAT.md, partie 12) : vraie seulement si VOIE_WEB vaut « oui » (espaces autour retirés). */
   voieWeb: boolean;
   /** Les deux clés du message dans un navigateur (VAPID) : lues seulement porte web allumée ; null sinon, ou sans elles. */
   vapid: ClesVapid | null;
