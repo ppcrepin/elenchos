@@ -109,6 +109,8 @@ async function actualiser() {
   rendre();
   const r = await client.appeler('GET /api/etat', null);
   if (r.joint && r.reponse.ok) {
+    // Une session échue, effacée ailleurs ou refusée : rien de l'ancien compte ne reste à l'écran du suivant (P-11).
+    if (r.reponse.donnees.session !== 'compte') oublierLaSession();
     memoire.etat = r.reponse;
     memoire.horloge = { horloge: r.reponse.horloge, recuA: performance.now() };
     memoire.reseau = 'ok';

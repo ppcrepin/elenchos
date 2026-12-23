@@ -324,8 +324,9 @@ export async function chargerCercle(_vue, g) {
   const s = memoire.sous;
   if (s?.sorte === 'inviter') { await chargerInviter(g, s); return; }
   if (s?.sorte === 'nommer') return;
+  const pour = generation;
   const l = await g.appeler('GET /api/cercles', null);
-  if (!l.joint) return;
+  if (!l.joint || pour !== generation) return;
   if (!l.reponse.ok) {
     if (l.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
     // Une session refusée : l'état passe dehors. Jamais de relecture de l'état sur un autre refus : elle relancerait ce
@@ -340,7 +341,7 @@ export async function chargerCercle(_vue, g) {
   memoire.choisi = choisi;
   if (choisi === null) { memoire.cercle = null; return; }
   const r = await g.appeler('POST /api/cercle/voir', { cercle: choisi });
-  if (!r.joint) return;
+  if (!r.joint || pour !== generation) return;
   if (!r.reponse.ok) {
     if (r.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
     return;
@@ -487,8 +488,22 @@ export function avancerBandeauCree(surAujourdhui) {
   else if (surAujourdhui) c.charge = true;
 }
 
-/** La session change (ecrans.js, `oublierLaSession`) : le bandeau d'un cercle créé par l'ancienne ne se montre pas (P-11). */
-export function oublierBandeauCree() {
+/** Le nombre d'oublis : une lecture partie pour l'ancienne session ne range rien pour la suivante. */
+let generation = 0;
+
+/** La session change, ou n'est plus un compte (ecrans.js, `oublierLaSession`) : rien des cercles de l'ancienne ne reste
+ *  dans la mémoire, ni le bandeau d'un cercle qu'elle a créé (P-11 ; revues de code du 23 décembre 2026). */
+export function oublierLeCercle() {
+  generation += 1;
+  memoire.choisi = null;
+  memoire.mesCercles = null;
+  memoire.cercle = null;
+  memoire.pasEncoreServi = false;
+  memoire.feuille = false;
+  memoire.sous = null;
+  memoire.nommer = { nom: '', avis: null };
+  memoire.miroir = { etat: 'a_charger', donnees: null, revele: null, pari: null, avis: null };
+  memoire.vus = new Set();
   memoire.cree = null;
 }
 
@@ -517,8 +532,9 @@ async function finirLesAnnonces(g) {
 
 /** @param {Gestes} g */
 async function chargerMiroir(g) {
+  const pour = generation;
   const r = await g.appeler('GET /api/miroir', null);
-  if (!r.joint) return;
+  if (!r.joint || pour !== generation) return;
   if (r.reponse.ok) {
     memoire.miroir.donnees = r.reponse.donnees;
     memoire.miroir.etat = 'charge';

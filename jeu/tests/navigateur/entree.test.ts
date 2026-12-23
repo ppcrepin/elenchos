@@ -213,6 +213,10 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
             assert.ok(tout.includes(m(mot)), mot);
           }
           assert.equal(await page.locator('.slider').count(), 3);
+          // VoiceOver lit chaque curseur avec son état (mots d'UX, premier-jour-ux-voiceover-curseurs.md).
+          const lu = (x: string) => x.replace(/[\u00a0\u202f]/g, ' ');
+          assert.deepEqual((await page.locator('.slider').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label') ?? ''))).map(lu),
+            ['Sécurité ou Liberté', 'Égalité ou Mérite', 'Solidarité collective ou Responsabilité individuelle'].map((x) => `${x} : encore flou, entre les deux`));
           await page.getByRole('button', { name: 'Créer mon compte' }).click();
           await attendreEcran(page, 'compte');
           assert.deepEqual(o.refusees, []);
@@ -459,7 +463,9 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       await verifie(o.page, 'entree_bilan');
       const tout = await texte(o.page);
       assert.ok(tout.includes(m('2 sur 3')) && !tout.includes(m('Ton portrait commence')) && !tout.includes(m('Créer mon compte')), tout);
-      await o.page.getByRole('button', { name: 'Continuer' }).click();
+      // Le bouton attend la fin d'un échange (`aria-disabled`) : on le touche une fois actif (revue de code de « Moi,
+      // réduit », constat 10 : un toucher pendant l'attente était perdu, une fois sur sept environ).
+      await o.page.getByRole('button', { name: 'Continuer' }).and(o.page.locator(':not([aria-disabled="true"])')).click();
       await attendreEcran(o.page, 'rejoindre');
     } finally {
       await o.fermer();

@@ -19,10 +19,10 @@
 
 import { bandeauReseau } from './composants.js';
 import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui, oublierAujourdhui } from './ecrans/aujourdhui.js';
-import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierBandeauCree } from './ecrans/cercles.js';
+import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierLeCercle } from './ecrans/cercles.js';
 import { carte, entree, finEntree, lien } from './ecrans/entree.js';
-import { chargerMoi, ongletMoi } from './ecrans/moi.js';
-import { finDuTest } from './ecrans/reglages.js';
+import { chargerMoi, ongletMoi, quitterMoi } from './ecrans/moi.js';
+import { finDuTest, oublierLeCompte } from './ecrans/reglages.js';
 import { revelation, revelationPrendLaMain } from './ecrans/revelation.js';
 import { accueil, appareil, chargement, horsLigne, injoignable, miseAJour } from './ecrans/socle.js';
 import { barreOnglets } from './onglets.js';
@@ -48,6 +48,8 @@ const jeu = {
   async charger(vue, g) {
     if (revelationPrendLaMain()) { await revelation.charger?.(vue, g); return; }
     const c = vue.affichage.choix;
+    // Hors de Moi, la barre pleine qu'il a dessinée peut partir (ecrans/moi.js, `quitterMoi`).
+    if (c.ecran === 'jeu' && c.onglet !== 'moi') quitterMoi();
     if (c.ecran === 'jeu' && c.onglet === 'aujourdhui') await chargerAujourdhui(vue, g);
     // Depuis Le Cercle et Moi, Aujourd'hui aussi, pour le point de l'onglet, une fois par état relu
     // (ecrans/aujourdhui.js, `chargerPourLePoint`). L'onglet ouvert ne l'attend pas : Aujourd'hui est la route la plus
@@ -64,11 +66,13 @@ function point(vue, g) {
   void chargerPourLePoint(vue, g).then(() => { if (journeeAFaire() !== avant) g.rendre(); });
 }
 
-/** La session change (un jeton rangé, ou oublié : app.js) : ce que les écrans gardent d'Aujourd'hui pour l'ancienne
- *  s'efface (P-11 ; revue de code du 23 décembre 2026, constat 5). */
+/** La session change (un jeton rangé, ou oublié), ou l'état relu n'est plus celui d'un compte (app.js) : ce que les
+ *  écrans gardent de l'ancienne s'efface, Aujourd'hui, Le Cercle, Moi et les Réglages (P-11 ; revues de code du
+ *  23 décembre 2026 : ta journée, constat 5 ; « Moi, réduit », constats 1 et 8). L'écran ouvert, lui, ne change pas. */
 export function oublierLaSession() {
   oublierAujourdhui();
-  oublierBandeauCree();
+  oublierLeCercle();
+  oublierLeCompte();
 }
 
 /** Chaque écran du choix (ecran.js). Le type exige un écran pour chaque `Choix`. @type {Readonly<Record<NomEcran, Ecran>>} */

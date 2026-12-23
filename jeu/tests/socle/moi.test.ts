@@ -8,6 +8,8 @@
 // - la barre pleine : montrée une fois, puis notée vue, elle disparaît ; ensuite « se précisent » tant qu'aucun curseur
 //   n'est net ; aucune ligne dès qu'un curseur est net ;
 // - les refus : sans session, en session provisoire ; `barre_pleine` avant la barre pleine, ou avec un cercle ;
+// - un compte sans aucune réponse ; un texte sorti des portraits (règle 20), qui laisse sa tension touchée (ajouts de
+//   la revue de code du 23 décembre 2026, constat 11) ;
 // - les lectures ne changent rien ; le journal ne dit rien.
 // Textes, joueurs et réponses inventés (lot inventé, jamais le vrai lot).
 
@@ -166,6 +168,48 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual([r.statut, r.json.erreur], [409, 'etape_incorrecte']);
       const v = await s.demande('POST', '/api/vu', { jeton: jp, corps: { objet: 'barre_pleine', cercle: null } });
       assert.equal(v.json.erreur, 'introuvable');
+    });
+
+    test('un compte sans aucune réponse : huit curseurs flous, aucun touché, la barre vide, « pas encore formé »', async () => {
+      const ines = await nouveauJoueur(base, `Ines-M7Q2-${mode}`, 'I');
+      const moi = await moiDe(await sessionDe(ines.id));
+      assert.deepEqual(moi.curseurs, ORDRE.map((tension) => ({ tension, ...FLOU, touche: false })));
+      assert.deepEqual(moi.barre, { crans: 0, total: 60 });
+      assert.equal(moi.ligne, 'pas_encore_forme');
+      assert.deepEqual(moi.temperaments, []);
+    });
+
+    test('un texte sorti des portraits (règle 20) : son poids part, sa tension reste touchée, son cran reste', async () => {
+      // T23, de la tension EM, auquel seule Rita penche (Zoé y a répondu Neutre, de poids nul).
+      const rita = await nouveauJoueur(base, `Rita-M7Q2-${mode}`, 'R');
+      await commeJoueur(base, rita.id, (c) => repondre(c, rita, 'T23', { position: 5, raison: 0 }, 'jour'));
+      const jeton = await sessionDe(rita.id);
+      const em = (moi: Moi) => moi.curseurs.find((c) => c.tension === 'EM');
+      const avant = await moiDe(jeton);
+      assert.equal(em(avant)?.touche, true);
+      assert.ok(em(avant)?.centre !== FLOU.centre, 'avant : un penchant');
+      await base.module('proprietaire').query("UPDATE texte SET retire_des_portraits_le = '2027-03-01' WHERE id = 'T23'");
+      try {
+        const apres = await moiDe(jeton);
+        assert.deepEqual(em(apres), { tension: 'EM', ...FLOU, touche: true }, 'le poids part, la tension reste touchée');
+        assert.deepEqual(apres.barre, { crans: 1, total: 60 }, 'la réponse reste : son cran aussi');
+      } finally {
+        await base.module('proprietaire').query("UPDATE texte SET retire_des_portraits_le = NULL WHERE id = 'T23'");
+      }
+    });
+
+    test('une réponse illisible : `erreur_serveur`, et le journal ne dit ni pseudo, ni identifiant', async () => {
+      const ugo = await nouveauJoueur(base, `Ugo-M7Q2-${mode}`, 'U');
+      await commeJoueur(base, ugo.id, (c) => repondre(c, ugo, 'T24', { position: 2, raison: 0 }, 'jour'));
+      // Le chiffre abîmé (31 octets, la taille que la base exige) : la clé ne l'ouvre plus.
+      const abime = await base.admin.query(`UPDATE ${base.schema}.reponse SET chiffre = $2 WHERE joueur_id = $1`, [ugo.id, Buffer.alloc(31, 7)]);
+      assert.equal(abime.rowCount, 1);
+      const avant = s.journal.length;
+      const r = await s.demande('GET', '/api/moi', { jeton: await sessionDe(ugo.id) });
+      assert.deepEqual([r.statut, r.json.erreur], [500, 'erreur_serveur']);
+      const ecrit = s.journal.slice(avant).join('');
+      assert.ok(ecrit.length > 0, 'l’erreur est écrite');
+      for (const v of [ugo.pseudo, ugo.id]) assert.ok(!ecrit.includes(v), v);
     });
 
     test('les lectures ne changent rien ; le journal ne dit ni pseudo, ni identifiant, ni nom de cercle', async () => {

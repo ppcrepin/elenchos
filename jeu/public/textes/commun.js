@@ -66,6 +66,18 @@ export const COMMUN = Object.freeze({
   }),
   /** Le nom d'un curseur pour VoiceOver : « Sécurité ou Liberté » (repris du second essai, simulation.md). */
   curseurLu: '{pole0} ou {pole1}',
+  /** Ce que VoiceOver lit d'un curseur : son nom, puis son état (mots d'UX du 23 décembre 2026,
+   *  docs/etape-6/rapports/premier-jour-ux-voiceover-curseurs.md ; revue de code de « Moi, réduit », constat 6). La
+   *  règle qui choisit l'état est dans composants.js (`curseur`) ; {pole} : le pôle vers lequel il penche, sans article. */
+  curseurLuEtat: '{nom} : {etat}',
+  curseurEtats: Object.freeze({
+    /** Dans Moi seulement : aucune réponse encore sur cette tension (`CurseurDeMoi.touche` faux). */
+    pasDeReponse: 'pas encore de réponse',
+    flouEntre: 'encore flou, entre les deux',
+    flouVers: 'encore flou, plutôt vers {pole}',
+    netEntre: 'net, entre les deux',
+    netVers: 'net, vers {pole}',
+  }),
 
   /** Les titres, les badges, les tempéraments (règles 12 à 14 ; maquettes 3.2 à 3.3c, 4.1, 4.2). */
   titres: Object.freeze({ devin: 'Le Devin', mystere: 'Le Mystère', fidele: 'Le Fidèle' }),

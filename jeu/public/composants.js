@@ -247,9 +247,27 @@ export function rouvrir(texte, geste) {
 const part = (m) => `${Math.max(0, Math.min(1000, m)) / 10}%`;
 
 /**
+ * Ce que VoiceOver lit d'un curseur seul (premier-jour-ux-voiceover-curseurs.md, partie 1) : son nom, puis son état,
+ * choisi dans cet ordre : sans réponse (`touche` faux, dans Moi seulement) ; flou ou net, « entre les deux » si le centre
+ * vaut exactement 500 (la phrase du dimanche, règle 18, ne met à part que ce cas : aucun seuil inventé), sinon « vers »
+ * le pôle du côté du centre. Ni chiffre ni largeur (D-026).
+ * @param {CurseurAffiche & { touche?: boolean }} c @param {string} pole0 @param {string} pole1
+ */
+function curseurLu(c, pole0, pole1) {
+  const E = COMMUN.curseurEtats;
+  const pole = c.centre > 500 ? pole1 : pole0;
+  const etat = c.touche === false ? E.pasDeReponse
+    : c.centre === 500 ? (c.net ? E.netEntre : E.flouEntre)
+      : remplir(c.net ? E.netVers : E.flouVers, { pole });
+  return remplir(COMMUN.curseurLuEtat, { nom: remplir(COMMUN.curseurLu, { pole0, pole1 }), etat });
+}
+
+/**
  * Un curseur : ses deux pôles, et sa marque. Flou : une zone de sa largeur, centrée, rognée au bord, jamais décalée.
  * Net : un point (creux pour un proche, 4.3). Le serveur donne centre et largeur en millièmes (`CurseurAffiche`).
- * @param {CurseurAffiche} c @param {{ creux?: boolean, autre?: CurseurAffiche | null }} [o]
+ * VoiceOver lit son nom et son état (`curseurLu`). Avec deux marques (4.3, toi et un proche), le nom seul : leur
+ * lecture reste à écrire.
+ * @param {CurseurAffiche & { touche?: boolean }} c @param {{ creux?: boolean, autre?: CurseurAffiche | null }} [o]
  */
 export function curseur(c, o = {}) {
   const [pole0, pole1] = COMMUN.tensions[c.tension];
@@ -267,7 +285,8 @@ export function curseur(c, o = {}) {
     e.style.width = part(d - g);
     return e;
   };
-  return h('div', { classe: 'slider', role: 'img', 'aria-label': t(COMMUN.curseurLu.replace('{pole0}', pole0).replace('{pole1}', pole1)) },
+  const lu = o.autre ? t(COMMUN.curseurLu.replace('{pole0}', pole0).replace('{pole1}', pole1)) : curseurLu(c, pole0, pole1);
+  return h('div', { classe: 'slider', role: 'img', 'aria-label': lu },
     h('div', { classe: 'poles', 'aria-hidden': 'true' }, h('span', null, t(pole0)), h('span', null, t(pole1))),
     h('div', { classe: 'track' }, marque(c, o.creux === true), o.autre ? marque(o.autre, true) : null));
 }

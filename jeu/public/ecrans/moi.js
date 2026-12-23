@@ -23,17 +23,25 @@
 // - 'tous' : les huit curseurs que le serveur sert, et la phrase validée de 5.11 (« Chaque réponse le précise. Il faut
 //   environ trois mois pour les premiers curseurs nets. ») : l'état « portrait pas encore formé » de la maquette 5.11
 //   (D-014). C'est la valeur tant que le porteur n'a pas choisi ;
-// - 'touches' : les seuls curseurs dont la tension a reçu au moins une réponse (`CurseurDeMoi.touche`), la phrase
-//   courte (« Chaque réponse le précise. ») et, sous la liste, « Les prochains textes en ajouteront d'autres. » tant
-//   qu'il reste une tension sans réponse : la proposition d'UX.
+// - 'touches' : les seuls curseurs dont la tension a reçu au moins une réponse (`CurseurDeMoi.touche`) et, sous la
+//   liste, « Les prochains textes en ajouteront d'autres. » tant qu'il reste une tension sans réponse : la proposition
+//   d'UX. La phrase sous la barre est la même dans les deux variantes, la phrase validée de 5.11 (synthèse du premier
+//   jour, docs/etape-6/premier-jour-propositions.md, désaccord 5 : on la garde, faute d'essai).
 //
 // Le repli : un serveur plus ancien que l'application ne sert pas `GET /api/moi` (`introuvable`). L'onglet montre alors
 // l'écran de l'étape 2 (le pseudo et « Réglages »), sans message d'erreur, et redemande à chaque ouverture.
 //
 // Ce que ce module garde, dans la mémoire du script seulement (P-11) : la dernière réponse de `GET /api/moi`, oubliée
-// avec le reste du compte après l'effacement ou la déconnexion (`oublierAussi`, ecrans/reglages.js).
+// avec le reste du compte (`oublierAussi`, ecrans/reglages.js) dès que la session change ou n'est plus un compte, et
+// dès qu'un effacement a réussi (ecrans.js, `oublierLaSession` ; revue de code de « Moi, réduit », constats 1 et 8).
+//
+// Corrections de la revue de code du 23 décembre 2026 (docs/etape-6/rapports/premier-jour-revue-moi.md) : l'en-tête et
+// « ⚙ Réglages » restent dans l'écran d'erreur (constat 2) ; la barre pleine n'est notée vue qu'une fois dessinée, et
+// seulement quand le serveur l'a notée, et l'écran ouvert la garde jusqu'à la sortie de l'onglet (constat 3) ; le titre
+// « Moi » dans l'attente, et la lecture reprise sur lui (constat 7) ; le pseudo relu au retour des Réglages même si une
+// lecture était en route, l'avis sous l'en-tête (constat 9).
 
-import { avis, curseur, ecran, h, p, small, t, titre } from '../composants.js';
+import { avis, curseur, ecran, h, p, small, t } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { chargerMoi as chargerMoiEtape2, ongletMoiEtape2, oublierAussi, ouvrirReglages, sousEcranDeMoi } from './reglages.js';
 
@@ -56,8 +64,15 @@ const memoire = {
   enCours: null,
   /** On est passé par les Réglages : au retour, Moi se relit (le pseudo a pu changer). */
   ailleurs: false,
-  /** `barre_pleine` déjà noté vu depuis cet appareil. */
+  /** `barre_pleine` noté vu par le serveur (`note: true`), depuis cet appareil. */
   barreNotee: false,
+  /** Un envoi de `barre_pleine` en route. */
+  barreEnvoyee: false,
+  /** La barre pleine que l'écran a dessinée : une relecture ne la remplace pas tant que l'onglet reste ouvert (la
+   *  réponse suivante, une fois la barre notée vue, ne la porte plus). @type {Moi['barre']} */
+  pleineDessinee: null,
+  /** L'écran d'attente s'est montré : la lecture de VoiceOver reprendra sur le titre quand Moi arrivera. */
+  attendu: false,
   /** @type {string | null} */
   avis: null,
 };
@@ -71,8 +86,17 @@ oublierAussi(() => {
   memoire.repli = false;
   memoire.ailleurs = false;
   memoire.barreNotee = false;
+  memoire.barreEnvoyee = false;
+  memoire.pleineDessinee = null;
   memoire.avis = null;
 });
+
+/** On quitte l'onglet Moi (ecrans.js, au chargement d'un autre onglet) : la barre pleine dessinée peut partir. Notée
+ *  vue, elle ne revient pas : Moi se relira à la prochaine ouverture (le serveur ne la sert plus). */
+export function quitterMoi() {
+  memoire.pleineDessinee = null;
+  if (memoire.barreNotee && memoire.moi?.ligne === 'barre_pleine') memoire.moi = null;
+}
 
 /** `GET /api/moi`. Rend vrai si l'état est à relire (session partie). @param {Gestes} g @returns {Promise<boolean>} */
 async function lire(g) {
@@ -89,13 +113,26 @@ async function lire(g) {
   }
   memoire.repli = false;
   memoire.avis = null;
-  memoire.moi = r.reponse.donnees;
-  // La barre pleine se montre une fois (règle 18) : elle est notée vue dès qu'elle arrive ; l'écran ouvert la garde.
-  if (r.reponse.donnees.ligne === 'barre_pleine' && !memoire.barreNotee) {
-    memoire.barreNotee = true;
-    void g.appeler('POST /api/vu', { objet: 'barre_pleine', cercle: null });
-  }
+  const moi = r.reponse.donnees;
+  // La barre pleine se montre une fois (règle 18) ; l'écran ouvert la garde, même relu après qu'elle a été notée vue.
+  const pleine = memoire.pleineDessinee;
+  memoire.moi = pleine !== null && moi.ligne !== 'barre_pleine' ? { ...moi, barre: pleine, ligne: 'barre_pleine' } : moi;
   return false;
+}
+
+/** La barre pleine est dessinée : notée vue une fois, quand le serveur répond `note: true` ; un échec la laisse à
+ *  noter, au dessin suivant. Rien ne redessine l'écran ici. @param {Gestes} g @param {Moi} moi */
+function noterLaBarrePleine(g, moi) {
+  if (moi.ligne !== 'barre_pleine') return;
+  memoire.pleineDessinee = moi.barre;
+  if (memoire.barreNotee || memoire.barreEnvoyee) return;
+  memoire.barreEnvoyee = true;
+  const pour = generation;
+  void g.appeler('POST /api/vu', { objet: 'barre_pleine', cercle: null }).then((r) => {
+    if (pour !== generation) return;
+    memoire.barreEnvoyee = false;
+    if (r.joint && r.reponse.ok && r.reponse.donnees.note === true) memoire.barreNotee = true;
+  }, () => { memoire.barreEnvoyee = false; });
 }
 
 /** Une seule lecture à la fois ; l'état se relit si la session est partie. @param {Gestes} g */
@@ -119,11 +156,13 @@ export async function chargerMoi(vue, g) {
 }
 
 /** La barre « Ton portrait se dessine » (règle 18 ; DA, premier-jour-direction-artistique.md, partie 2) : la part posée
- *  se calcule ici, à partir des crans (CONTRAT.md 1.1, « le cran de la barre »). VoiceOver lit une phrase sans chiffre,
- *  une pour la barre pleine, une sinon (premier-jour-ux-deux-mots.md, partie 1). @param {{ crans: number, total: number }} b */
+ *  se calcule ici, à partir des crans (CONTRAT.md 1.1, « le cran de la barre »). VoiceOver lit une phrase sans chiffre
+ *  (premier-jour-ux-deux-mots.md, partie 1) ; le soir où elle se montre pleine, il ne la lit pas : la ligne qui suit dit
+ *  déjà « Ta barre est pleine. » (premier-jour-ux-voiceover-curseurs.md, partie 1). @param {{ crans: number, total: number }} b */
 function barre(b) {
-  const lue = b.crans >= b.total ? M.portrait.barreLuePleine : M.portrait.barreLue;
-  const e = h('div', { classe: 'barre-portrait', role: 'img', 'aria-label': t(lue) },
+  const pleine = b.crans >= b.total;
+  const e = h('div', { classe: 'barre-portrait', role: pleine ? null : 'img', 'aria-label': pleine ? null : t(M.portrait.barreLue),
+    'aria-hidden': pleine ? 'true' : null },
     h('span', { classe: 'a-poser' }), h('span', { classe: 'pose' }), h('span', { classe: 'perle' }));
   e.style.setProperty('--part', String(b.total > 0 ? Math.min(1, Math.max(0, b.crans / b.total)) : 0));
   return e;
@@ -131,35 +170,58 @@ function barre(b) {
 
 /** La ligne de la règle 18, dans les mots de la variante. @param {Moi['ligne']} ligne @returns {string | null} */
 function motsDeLaLigne(ligne) {
-  if (ligne === 'pas_encore_forme') return VARIANTE_DE_MOI === 'touches' ? M.lignes.pasEncoreFormeCourte : M.lignes.pasEncoreForme;
+  if (ligne === 'pas_encore_forme') return M.lignes.pasEncoreForme;
   if (ligne === 'barre_pleine') return M.lignes.barrePleine;
   if (ligne === 'se_precisent') return M.lignes.sePrecisent;
   return null;
 }
 
+/** L'en-tête de Moi : le titre, et « ⚙ Réglages » à droite, sur tous les états de l'onglet, l'attente et l'erreur
+ *  comprises : c'est le seul chemin vers « Tout effacer », « Me déconnecter » et « Qui, durée, droits » (constat 2).
+ *  @param {Vue} vue @param {Gestes} g */
+function enTete(vue, g) {
+  return h('div', { classe: 'hd' },
+    h('h1', { classe: 'hd-titre', tabindex: -1 }, t(C.onglets.moi)),
+    h('button', { type: 'button', classe: 'link droite reglages', 'aria-disabled': vue.occupe ? 'true' : null,
+      geste: vue.occupe ? undefined : () => ouvrirReglages(g) },
+    h('span', { classe: 'texte-systeme roue', 'aria-hidden': 'true' }, '⚙'), h('span', null, t(R.titre))));
+}
+
+/** Après l'attente, la lecture de VoiceOver reprend sur le titre : l'écran entier vient d'être remplacé, et avec lui ce
+ *  que VoiceOver lisait (constat 7). @param {HTMLElement} e */
+function reprendreSurLeTitre(e) {
+  if (!memoire.attendu) return e;
+  memoire.attendu = false;
+  requestAnimationFrame(() => {
+    const titre = document.querySelector('section.ecran[data-ecran="moi"] h1');
+    if (titre instanceof HTMLElement && document.activeElement !== titre) titre.focus();
+  });
+  return e;
+}
+
 /** 5.11, réduit. @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets @param {Moi} moi */
 function dessinerMoi(vue, g, onglets, moi) {
-  const montres = VARIANTE_DE_MOI === 'touches' ? moi.curseurs.filter((c) => c.touche) : moi.curseurs;
-  const reste = VARIANTE_DE_MOI === 'touches' && montres.length > 0 && montres.length < moi.curseurs.length;
+  const touches = moi.curseurs.filter((c) => c.touche);
+  // Sans aucune tension touchée (un cas qui n'arrive pas : l'entrée en touche trois), la variante « touches » montre
+  // tout, plutôt qu'un portrait vide.
+  const montres = VARIANTE_DE_MOI === 'touches' && touches.length > 0 ? touches : moi.curseurs;
+  const reste = montres.length < moi.curseurs.length;
   const ligne = motsDeLaLigne(moi.ligne);
-  return ecran({
+  noterLaBarrePleine(g, moi);
+  return reprendreSurLeTitre(ecran({
     nom: 'moi', onglets,
     corps: [
-      h('div', { classe: 'hd' },
-        h('h1', { classe: 'hd-titre', tabindex: -1 }, t(C.onglets.moi)),
-        h('button', { type: 'button', classe: 'link droite reglages', 'aria-disabled': vue.occupe ? 'true' : null,
-          geste: vue.occupe ? undefined : () => ouvrirReglages(g) },
-        h('span', { classe: 'texte-systeme roue', 'aria-hidden': 'true' }, '⚙'), h('span', null, t(R.titre)))),
+      enTete(vue, g),
       p(moi.pseudo),
+      avis(memoire.avis),
       h('section', { classe: 'portrait', 'aria-labelledby': moi.barre !== null ? 'titre-portrait' : null },
         moi.barre !== null ? h('h2', { classe: 'portrait-titre', id: 'titre-portrait' }, t(M.portrait.titre)) : null,
         moi.barre !== null ? barre(moi.barre) : null,
         ligne !== null ? small(t(ligne)) : null,
         h('div', { classe: 'curseurs' }, montres.map((c) => curseur(c))),
         reste ? small(t(M.dAutres)) : null),
-      avis(memoire.avis),
     ],
-  });
+  }));
 }
 
 /** L'onglet Moi. Reçoit la barre des onglets à poser en bas. @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets */
@@ -171,12 +233,14 @@ export function ongletMoi(vue, g, onglets) {
   }
   if (memoire.ailleurs) {
     memoire.ailleurs = false;
-    if (!memoire.repli && memoire.enCours === null) void relire(g).then(() => g.rendre());
+    // Le pseudo a pu changer : une lecture en route, partie avant, ne le dirait pas ; une autre la suit (constat 9).
+    if (!memoire.repli) void (memoire.enCours ?? Promise.resolve()).then(() => relire(g)).then(() => g.rendre());
   }
   if (memoire.repli) return ongletMoiEtape2(vue, g, onglets);
   const moi = memoire.moi;
   if (moi !== null) return dessinerMoi(vue, g, onglets, moi);
-  if (memoire.avis !== null) return ecran({ nom: 'moi', onglets, corps: [titre(C.onglets.moi), avis(memoire.avis)] });
+  if (memoire.avis !== null) return reprendreSurLeTitre(ecran({ nom: 'moi', onglets, corps: [enTete(vue, g), avis(memoire.avis)] }));
   if (memoire.enCours === null) void relire(g).then(() => g.rendre());
-  return ecran({ nom: 'moi', onglets, corps: h('div', { 'aria-busy': 'true' }) });
+  memoire.attendu = true;
+  return ecran({ nom: 'moi', onglets, corps: [enTete(vue, g), h('div', { 'aria-busy': 'true' })] });
 }

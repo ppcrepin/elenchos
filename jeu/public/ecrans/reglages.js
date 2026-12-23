@@ -91,18 +91,30 @@ export function oublierAussi(f) {
   aOublierAussi.push(f);
 }
 
-/** Tout oublier : après l'effacement ou la déconnexion, rien de l'ancien compte ne reste dans la mémoire (P-11). */
-function oublier() {
+/** Le nombre d'oublis : une lecture partie pour l'ancien compte ne range rien pour le suivant. */
+let generation = 0;
+
+/** La session change, ou n'est plus un compte, ou l'effacement vient de réussir (ecrans.js, `oublierLaSession` ; revue
+ *  de code de « Moi, réduit », constats 1 et 8) : ce qui vient du compte s'oublie, ici et dans les écrans inscrits par
+ *  `oublierAussi` (le portrait de Moi). L'écran où l'on est ne change pas : l'écran de fin d'un effacement reste
+ *  jusqu'à « Fermer ». */
+export function oublierLeCompte() {
+  generation += 1;
   for (const f of aOublierAussi) f();
-  memoire.ou = 'moi';
-  memoire.depuis = 'reglages';
   memoire.reglages = null;
   memoire.etatReglages = 'a_charger';
-  memoire.droits = null;
   memoire.emporter = { ouvert: false, fichier: null, avis: null };
-  memoire.signaler = { ouvert: false, avis: null };
   memoire.nouveauPseudo = '';
   memoire.avisChamp = null;
+}
+
+/** Tout oublier : après l'effacement ou la déconnexion, rien de l'ancien compte ne reste dans la mémoire (P-11). */
+function oublier() {
+  oublierLeCompte();
+  memoire.ou = 'moi';
+  memoire.depuis = 'reglages';
+  memoire.droits = null;
+  memoire.signaler = { ouvert: false, avis: null };
   memoire.avis = null;
   memoire.efface = null;
 }
@@ -128,8 +140,10 @@ async function geste(g, f) {
 
 /** `GET /api/reglages`. @param {Gestes} g */
 async function chargerReglages(g) {
+  const pour = generation;
   memoire.etatReglages = 'en_cours';
   const r = await g.appeler('GET /api/reglages', null);
+  if (pour !== generation) return;
   memoire.etatReglages = 'charge';
   if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatReglages = 'a_charger'; return; }
   if (!r.reponse.ok) {
