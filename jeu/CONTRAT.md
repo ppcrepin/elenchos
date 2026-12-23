@@ -297,7 +297,7 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
   - `lance`, `complet`, le bandeau, et `titresPasses`.
 
   « Vous êtes trois : le cercle est lancé. » ne revient pas après `POST /api/vu { objet: 'cercle_lance', cercle }`. Le bandeau `cercle_incomplet` dit les mêmes mots au départ (5.13) et en sommeil (5.9) : on ne dit jamais qui a arrêté. **Erreurs** : `introuvable` (un cercle qui n'est pas le sien répond comme un cercle qui n'existe pas), `non_connecte`.
-- `POST /api/cercle/titres { cercle }` → `TitresPasses` (5.5) : semaine par semaine, chaque titre et badge avec ses titulaires présents et le nombre d'anciens membres qui l'avaient (« un ancien membre », D-045 point 2 ; deux anciens membres ne se distinguent pas, règle 4). Sans total (R7).
+- `POST /api/cercle/titres { cercle }` → `TitresPasses` (5.5) : semaine par semaine, chaque titre et badge avec ses titulaires présents et, pour les anciens membres qui l'avaient, `anciensMembres` : `'aucun'`, `'un'` ou `'plusieurs'`, jamais leur nombre, qui aiderait à deviner qui (« un ancien membre », D-045 point 2 ; deux anciens membres ne se distinguent pas, règle 4). Sans total (R7).
 - `POST /api/cercle/quitter { cercle, confirmation: 'quitter' }` → `{ quitte: true }`. C'est un départ (règle 4), distinct de « Tout effacer » :
   - ses réponses quittent ce cercle seulement (P-37) : sa carte pas encore révélée disparaît de la manche ; une carte où son visage était posé redevient vide, marquée « vidée par un départ » si la manche n'est pas encore révélée ; l'avis du cercle, calculé à chaque lecture, ne compte plus ses réponses (3) ;
   - son visage disparaît, sans message au cercle ;

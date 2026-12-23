@@ -610,12 +610,16 @@ export type Proche = {
   readonly surprises: readonly SurpriseProche[];
 };
 
-/** Une ligne des titres passés : un titre ou un badge, ses titulaires présents, et combien d'anciens membres l'avaient
- *  (D-045 point 2 ; deux anciens membres ne se distinguent pas, règle 4). */
+/** Les anciens membres qui avaient un titre ou un badge passé : jamais leur nombre, un nombre aide à deviner qui
+ *  (règle 4, R7). */
+export type AnciensMembres = 'aucun' | 'un' | 'plusieurs';
+
+/** Une ligne des titres passés : un titre ou un badge, ses titulaires présents, et s'il revenait aussi à un ou plusieurs
+ *  anciens membres (D-045 point 2 ; deux anciens membres ne se distinguent pas, règle 4). */
 export type LigneTitrePasse = {
   readonly distinction: Titre | Badge;
   readonly titulaires: readonly Visage[];
-  readonly anciensMembres: number;
+  readonly anciensMembres: AnciensMembres;
 };
 
 /** 5.5 : titres des semaines passées, de la plus récente à la plus ancienne, sans total (R7). */

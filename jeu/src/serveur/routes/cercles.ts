@@ -40,8 +40,9 @@
 //   `sousLeVisage`) : L'Original et Le Pont de ce cercle, Le Mesuré et Le Tranché de la personne, jamais un tempérament
 //   d'un autre cercle, ni un tempérament daté d'un dimanche dont le 18h n'est pas passé ;
 // - les titres passés (5.5) : ceux des semaines closes, c'est-à-dire jusqu'au dernier dimanche dont le 18h est passé,
-//   semaine par semaine, chaque titre et badge avec ses titulaires présents et le nombre d'anciens membres (le moteur,
-//   `titresPasses` ; D-045 point 2, règle 4), sans total (R7). Le Pas de Côté d'un partant est déjà effacé (D-066).
+//   semaine par semaine, chaque titre et badge avec ses titulaires présents et « aucun », « un » ou « plusieurs »
+//   anciens membres, jamais leur nombre (le moteur, `titresPasses` ; D-045 point 2, règle 4), sans total (R7). Le Pas de
+//   Côté d'un partant est déjà effacé (D-066).
 // La pause et le sommeil (règle 5 ; lot 2, `membresActifs`, eveil.ts) : le bandeau « Il faut trois joueurs pour
 // deviner. », dans Le Cercle comme dans Aujourd'hui, compte les membres hors pause ; tout le reste compte les membres.
 // Un membre en pause garde sa place sur les barres et sous son visage, sans marque : rien n'est annoncé au cercle.
@@ -352,9 +353,10 @@ export async function sousLesVisages(c: pg.ClientBase, cercle: string, membres: 
  *    passées »). La semaine en cours n'en est pas une, même si un Pas de Côté y est déjà annoncé : il est sous le
  *    visage, et entre ici avec sa semaine. Un badge est rangé dans la semaine du jour où il s'annonce ;
  *  - dans chaque semaine, les titres puis les badges, dans l'ordre de E10 ; pour chacun, ses titulaires présents dans
- *    l'ordre d'arrivée, et le nombre d'anciens membres qui l'avaient (le moteur, `titresPasses` : la base vide la place
- *    d'un membre parti, son titre va à « un ancien membre » ; deux anciens membres ne se distinguent pas, règle 4, D-045
- *    point 2). Le Pas de Côté d'un partant est effacé par la base (D-066, point 1) ;
+ *    l'ordre d'arrivée, et s'il revenait aussi à « aucun », « un » ou « plusieurs » anciens membres, jamais leur nombre,
+ *    qui aiderait à deviner qui (le moteur, `titresPasses` : la base vide la place d'un membre parti, son titre va à
+ *    « un ancien membre » ; deux anciens membres ne se distinguent pas, règle 4, D-045 point 2). Le Pas de Côté d'un
+ *    partant est effacé par la base (D-066, point 1) ;
  *  - la surprise de la semaine n'est pas un titre : elle n'y est pas. Aucun total (R7). */
 export async function titresPassesDuCercle(c: pg.ClientBase, cercle: string, membres: readonly MembreLu[], maintenant: Date):
   Promise<TitresPasses['semaines']> {
@@ -375,10 +377,11 @@ export async function titresPassesDuCercle(c: pg.ClientBase, cercle: string, mem
       lignes: ORDRE_DISTINCTIONS.flatMap((distinction) => {
         const ici = deLaSemaine.filter((p) => p.titre === distinction);
         if (ici.length === 0) return [];
+        const anciens = ici.filter((p) => p.titulaire === 'ancien_membre').length;
         return [{
           distinction,
           titulaires: membres.filter((m) => ici.some((p) => p.titulaire === m.membre)).map(visageDe),
-          anciensMembres: ici.filter((p) => p.titulaire === 'ancien_membre').length,
+          anciensMembres: anciens === 0 ? 'aucun' : anciens === 1 ? 'un' : 'plusieurs',
         }];
       }),
     };

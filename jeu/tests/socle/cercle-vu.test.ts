@@ -351,21 +351,21 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(t.cercle, { id: FAMILLE, nom: 'Famille-FAM4' });
       assert.deepEqual(t.semaines, [
         { semaine: typographier('Semaine du 9 novembre'), lignes: [
-          { distinction: 'devin', titulaires: [visage('Paul')], anciensMembres: 0 },
-          { distinction: 'mystere', titulaires: [visage('Ines')], anciensMembres: 0 },
+          { distinction: 'devin', titulaires: [visage('Paul')], anciensMembres: 'aucun' },
+          { distinction: 'mystere', titulaires: [visage('Ines')], anciensMembres: 'aucun' },
           // Dans l'ordre d'arrivée, pas dans celui de l'écriture.
-          { distinction: 'fidele', titulaires: [visage('Marie'), visage('Hugo')], anciensMembres: 0 },
-          { distinction: 'sans_faute', titulaires: [visage('Paul')], anciensMembres: 0 },
+          { distinction: 'fidele', titulaires: [visage('Marie'), visage('Hugo')], anciensMembres: 'aucun' },
+          { distinction: 'sans_faute', titulaires: [visage('Paul')], anciensMembres: 'aucun' },
         ] },
         // Yann et Xavier sont partis : deux anciens membres, qui ne se distinguent pas ; le Pas de Côté de Yann est effacé.
         { semaine: typographier('Semaine du 2 novembre'), lignes: [
-          { distinction: 'devin', titulaires: [], anciensMembres: 1 },
-          { distinction: 'fidele', titulaires: [visage('Marie')], anciensMembres: 2 },
+          { distinction: 'devin', titulaires: [], anciensMembres: 'un' },
+          { distinction: 'fidele', titulaires: [visage('Marie')], anciensMembres: 'plusieurs' },
         ] },
         { semaine: typographier('Semaine du 26 octobre'), lignes: [
-          { distinction: 'devin', titulaires: [visage('Marie')], anciensMembres: 0 },
-          { distinction: 'mystere', titulaires: [visage('Paul')], anciensMembres: 0 },
-          { distinction: 'fidele', titulaires: [visage('Paul')], anciensMembres: 0 },
+          { distinction: 'devin', titulaires: [visage('Marie')], anciensMembres: 'aucun' },
+          { distinction: 'mystere', titulaires: [visage('Paul')], anciensMembres: 'aucun' },
+          { distinction: 'fidele', titulaires: [visage('Paul')], anciensMembres: 'aucun' },
         ] },
       ]);
       assert.ok(!JSON.stringify(t).includes(T(20)), 'la surprise de la semaine n’est pas un titre');
@@ -373,7 +373,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Le Pas de Côté d'Inès (le 17) entre avec sa semaine, close le dimanche 22 à 18h.
       assert.deepEqual((await a(A_PARIS('2026-11-22', 17, 59, 59), () => titresDe('Marie'))).semaines, t.semaines);
       assert.deepEqual((await a(A_PARIS('2026-11-22', 18), () => titresDe('Marie'))).semaines[0], {
-        semaine: typographier('Semaine du 16 novembre'), lignes: [{ distinction: 'pas_de_cote', titulaires: [visage('Ines')], anciensMembres: 0 }],
+        semaine: typographier('Semaine du 16 novembre'), lignes: [{ distinction: 'pas_de_cote', titulaires: [visage('Ines')], anciensMembres: 'aucun' }],
       });
       // Le dimanche 1er novembre à 17:59:59 : aucune semaine close n'a de titre ; à 18h, la première.
       const tot = await a(A_PARIS('2026-11-01', 17, 59, 59), async () => [await titresDe('Marie'), await cercleDe('Marie')]);
@@ -381,7 +381,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal((await a(A_PARIS('2026-11-01', 18), () => cercleDe('Marie'))).titresPasses, true);
       // « Amis » : la semaine du 9 novembre, Le Devin Hugo ; rien de « Famille ».
       assert.deepEqual((await titresDe('Hugo', AMIS)).semaines, [{ semaine: typographier('Semaine du 9 novembre'), lignes: [
-        { distinction: 'devin', titulaires: [{ id: A.Hugo, pseudo: J.Hugo.pseudo, rond: J.Hugo.rond }], anciensMembres: 0 },
+        { distinction: 'devin', titulaires: [{ id: A.Hugo, pseudo: J.Hugo.pseudo, rond: J.Hugo.rond }], anciensMembres: 'aucun' },
       ] }]);
     });
 
