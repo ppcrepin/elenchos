@@ -1,6 +1,6 @@
 # Message au porteur : la coupure en deux touches, sa question, et son entrée au journal
 
-*23 décembre 2026 au soir. Proposé par l'orchestrateur, d'après la conception (`rapports/coupure-en-un-geste.md`), la construction (`rapports/coupure-construite.md`), la revue de code (`rapports/coupure-revue-code.md`) et Cohérence sur les documents (`rapports/coupure-documents-coherence.md`). Relu par Cohérence deux fois (`rapports/coupure-documents-coherence.md`, `rapports/coupure-coherence-2.md`) puis par le Vérificateur (`rapports/coupure-verificateur.md`, OK avec corrections : 1 à 4 et 9 à 11 appliquées le 23 décembre au soir ; 12 au moment de l'envoi ; 13 renvoyée à UX). Numérotation : proposée sous D-106, l'entrée prend D-107 (D-106 est le dessin des curseurs) avec les documents corrigés (`sortie/si-les-donnees-fuient.md`, `sortie/lien-coupure.md`). Le message part seul ; la question suit quand le porteur a dit qu'il a lu.*
+*23 décembre 2026 au soir. Proposé par l'orchestrateur, d'après la conception (`rapports/coupure-en-un-geste.md`), la construction (`rapports/coupure-construite.md`), la revue de code (`rapports/coupure-revue-code.md`) et Cohérence sur les documents (`rapports/coupure-documents-coherence.md`). Relu par Cohérence deux fois (`rapports/coupure-documents-coherence.md`, `rapports/coupure-coherence-2.md`) puis par le Vérificateur (`rapports/coupure-verificateur.md`, OK avec corrections : 1 à 4 et 9 à 11 appliquées le 23 décembre au soir ; 12 au moment de l'envoi ; 13 renvoyée à UX, qui a retenu l'option A : le message dit depuis la vérification sur l'iPhone et la confirmation pour rouvrir, d'après `rapports/coupure-mots-ux.md` et `rapports/coupure-guides-coherence.md`, constat 10 ; à relire par le Vérificateur). Numérotation : proposée sous D-106, l'entrée prend D-107 (D-106 est le dessin des curseurs) avec les documents corrigés (`sortie/si-les-donnees-fuient.md`, `sortie/lien-coupure.md`). Le message part seul ; la question suit quand le porteur a dit qu'il a lu.*
 
 ## Le message
 
@@ -15,12 +15,12 @@ Vous ne vouliez pas d'essai à la main, mais quelque chose d'automatique. Le jeu
 - Tous les joueurs voient alors « Elenchos ne répond pas pour l'instant ». Le message de 18h ne part plus : seuls quelques envois déjà en route peuvent encore arriver.
 - Rien n'est effacé.
 - Le jeu reste coupé, même si le serveur redémarre.
-- Le même lien rouvre le jeu.
+- Le même lien rouvre le jeu, après une question de confirmation.
 
 **Ce qu'il faut savoir**
 - Quelqu'un qui trouverait ce lien pourrait couper et rouvrir le jeu. Il ne lirait aucune donnée.
 - Le lien arrête le jeu, pas la base. Si c'est votre compte Scalingo qui a fui, il faut aussi l'arrêt chez Scalingo, avec moi.
-- Pour fabriquer le lien, vous tapez une ligne sur votre PC, comme pour le lien de la personne d'Apple. Comptez 3 minutes.
+- Pour fabriquer le lien, vous tapez une ligne sur votre PC, comme pour le lien de la personne d'Apple. À la fin, vous ouvrez le lien une fois sur votre iPhone, pour vérifier l'e-mail : rien ne se coupe. Comptez 3 minutes.
 - Cette commande coûte 0 € pendant l'essai gratuit de Scalingo, et moins d'un centime ensuite. Même prix pour la refaire si le lien se perd, et pour le retirer.
 - Une limite, franchement : le vrai jeu n'aura jamais été coupé avant une vraie fuite. À chaque mise à jour, des tests coupent et rouvrent le programme du jeu, sans sa base. L'équipe fait aussi l'essai avec une base d'essai, sur sa machine.
 - Une autre : ni la page de coupure, ni l'écran des joueurs pendant la coupure, n'ont encore été essayés avec le moteur du navigateur de l'iPhone. Je le fais, sur un Mac, avant de vous envoyer le guide.
