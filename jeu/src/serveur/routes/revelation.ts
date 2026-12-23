@@ -750,6 +750,11 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
    * carte se signale carte fermée, et « Suivant » la retourne avant d'aller plus loin). Ce que sa révélation ne montre
    * pas : faux jusqu'au 18h suivant, à la lettre de la règle (Le Pas de Côté d'un proche, pour qui n'a pas répondu au
    * texte ; tout, pour qui est arrivé dans le cercle après le 18h du jour ; ce qui n'existe pas, sans effet).
+   *
+   * Limite acceptée (revue du lot 3, constat 6) : Le Fidèle arrivé entre 18h00 et 18h11 se voit sans annonce. Lue
+   * jusqu'à la fin à 18h03 (« fin » : tout est vu), la révélation n'avait pas encore Le Fidèle que la réponse en retard
+   * d'un proche, à 18h08, lui donne ; figé à 18h11, il paraît sous son visage sans avoir été annoncé, et « Finir » ne le
+   * montre pas. Le fermer demanderait de n'annoncer les titres qu'à 18h11 : un choix de jeu.
    */
   async function ceQueLeJoueurAVu(c: pg.ClientBase, joueur: string, maintenant: Date): Promise<CeQueLeJoueurAVu> {
     const revele = jourRevele(maintenant);
