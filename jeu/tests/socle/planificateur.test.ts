@@ -56,7 +56,7 @@ describe('le message de 18h', () => {
     creerPlanificateur({ pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: e, horloge, journal });
   const compteur = async (sorte: string, jour: string) => Number((await base.admin.query<{ n: number }>(
     'SELECT nombre AS n FROM compteur WHERE sorte = $1 AND jour = $2', [sorte, jour])).rows[0]?.n ?? 0);
-  /** Une place dans « Famille » : le message du soir ne part qu'à qui a un cercle (lot 7 ; D-010, point 3). */
+  /** Une place dans « Famille » : le message du soir ne part qu'à qui a un cercle (lot 7, quitter.test.ts). */
   const dansUnCercle = (j: Joueur) => base.admin.query(
     'INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES ($1, $2, $3, $4, false, now())', [randomUUID(), m.a.id, j.id, j.rond]);
   const envoisDuJour = async (jour: string) => (await base.admin.query<{ abonnement_id: string }>(

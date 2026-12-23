@@ -98,9 +98,11 @@ BEGIN
 END $$;
 
 -- 4. LE MESSAGE DU SOIR NE PART QU'À UN JOUEUR QUI A AU MOINS UN CERCLE (demande du coordinateur, lot 7). Après avoir
--- quitté son dernier cercle, un joueur recevait chaque soir l'annonce d'une révélation qu'il ne peut pas voir : une
--- relance (D-010, point 3 : « aucune relance »). Le planificateur (src/serveur/planificateur.ts) ne garde donc que les
--- abonnements de joueurs qui ont une place, pour Apple et pour le web. Son module (envoi) ne lit rien des cercles : cette
+-- quitté son dernier cercle, un joueur recevait chaque soir l'annonce d'une révélation et d'une question qu'il ne peut
+-- ni voir ni jouer : sans cercle, le jeu ne lui ouvre que « nommer un cercle » (routes/etat.ts). Ni produit.md ni
+-- regles.md ne disent ce qu'il reçoit ; c'est la lecture prudente, à faire ratifier (D-029 ne la touche pas : un joueur
+-- en pause a encore son cercle). Le planificateur (src/serveur/planificateur.ts) ne garde donc que les abonnements de
+-- joueurs qui ont une place, pour Apple et pour le web. Son module (envoi) ne lit rien des cercles : cette
 -- fonction lui dit seulement oui ou non, pour un joueur, sous le module interne « cloison » (comme les fonctions de la
 -- migration de cloisonnement), sans rien rendre d'autre. L'abonnement reste : rentré dans un cercle, le joueur retrouve
 -- le message sans redonner son accord. Le jeu ne la voit pas : elle n'est donnée qu'au module de l'envoi (roles.ts).

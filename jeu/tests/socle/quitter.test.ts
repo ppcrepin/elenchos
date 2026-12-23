@@ -35,8 +35,9 @@
 //   les titres : ni erreur, ni interblocage, Le Fidèle des restants figé ;
 // - le lien qui avait fait entrer le partant perd son heure (Juridique, constat 4) : servi, sans heure ni jour, pour
 //   lui, pour un autre et sans session ; la liaison du défi ne le prend pas ; le ménage le garde ;
-// - le message du soir ne part qu'à qui a un cercle (D-010, point 3) : sans cercle, ni par Apple ni par le web, ses
-//   abonnements gardés ; rentré dans un cercle, le message revient ; qui garde un cercle le reçoit toujours ;
+// - le message du soir ne part qu'à qui a un cercle (demande du coordinateur, lecture prudente) : sans cercle, rien,
+//   ni par Apple ni par le web, ses abonnements gardés ; rentré dans un cercle, le message revient ; qui garde un
+//   cercle le reçoit toujours ;
 // - la migration de « Quitter » sur une base amenée juste avant elle, avec des joueurs inventés
 //   (outils/joueurs-inventes.ts) ; un ancien serveur qui redémarre ensuite ne casse rien. Son numéro n'est écrit ici
 //   nulle part : le test la trouve par son nom.
@@ -1304,7 +1305,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
 }
 
 for (const mode of ['roles', 'repli'] as ModeRoles[]) {
-  describe(`Le message du soir, seulement à qui a un cercle (lot 7 ; D-010, point 3), mode « ${mode} »`, () => {
+  describe(`Le message du soir, seulement à qui a un cercle (lot 7, lecture prudente), mode « ${mode} »`, () => {
     let base: BaseDeTest;
     let s: ServeurDeTest;
     const J: Record<'Olga' | 'Bruno' | 'Carl', Joueur> = {} as Record<'Olga' | 'Bruno' | 'Carl', Joueur>;

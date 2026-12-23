@@ -11,10 +11,11 @@
 // Changé :
 // - un envoi par soir vers chaque abonnement actif (un par appareil, CONTRAT.md, 2.13), au lieu des soirs et des
 //   téléphones numérotés du test ; un joueur qui a coupé le message n'en reçoit plus (D-029 ; CONTRAT.md, 2.12) ; un
-//   joueur en pause en reçoit toujours (D-029) ; un joueur sans aucun cercle n'en reçoit pas, son abonnement gardé
-//   (lot 7 : après « Quitter » de son dernier cercle, l'annonce d'une révélation qu'il ne peut pas voir serait une
-//   relance, D-010, point 3 ; `cloison_a_un_cercle`, migration des départs) ; rentré dans un cercle, il le retrouve ; deux abonnements qui portent le même jeton d'appareil (deux comptes
-//   sur un même iPhone) ne font partir qu'un message ;
+//   joueur en pause en reçoit toujours (D-029) ; un joueur sans aucun cercle n'en reçoit pas, son abonnement gardé, et
+//   le retrouve rentré dans un cercle (lot 7, demande du coordinateur : après « Quitter » de son dernier cercle, le
+//   message annoncerait une révélation et une question qu'il ne peut ni voir ni jouer ; lecture prudente, aucune règle
+//   n'en parle ; `cloison_a_un_cercle`, migration des départs) ; deux abonnements qui portent le même jeton d'appareil
+//   (deux comptes sur un même iPhone) ne font partir qu'un message ;
 // - l'envoi part directement chez Apple (apns.ts) ; un abonnement qu'Apple déclare inactif est retiré ;
 // - le texte est un des six de `MESSAGES_18H`, choisi selon ce qui attend le joueur (E1 ; `formeMessage18h`, le moteur) ;
 // - « message envoyé » se compte quand Apple accepte, au nom du joueur de l'abonnement, dans un total du jour sans
