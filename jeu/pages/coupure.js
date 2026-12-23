@@ -8,7 +8,9 @@
 //    redemande pas le lien (Safari recharge un onglet laissé de côté). Il n'y range qu'un jeton bien formé, et l'efface
 //    dès que le serveur refuse le lien (revue de code de la coupure, constat 6). Une page de la même adresse ouverte
 //    ensuite dans ce même onglet pourrait le lire : il n'y en a pas d'autre que les nôtres, et aucune ne le lit. Toucher
-//    de nouveau le lien dans le même onglet relit l'état avec ce lien (`hashchange`) ;
+//    de nouveau le lien dans le même onglet relit l'état avec ce lien (`hashchange`). Une réponse ne compte que si le
+//    jeton n'a pas changé depuis son envoi (seconde revue de code de la coupure, constat G) : celle d'une demande partie
+//    avec l'ancien lien n'efface pas le nouveau et ne change pas l'écran ;
 // 2. il demande l'état au serveur (`POST /coupure`, action « lire »), le jeton dans le corps seulement, et montre le bon
 //    bloc : ouvert, coupé (avec l'heure, déjà écrite par le serveur), ou « Ce lien ne marche pas ». Chaque demande
 //    attend 15 secondes au plus, réponse lue comprise (revue de code de la coupure, constat 4) : une page muette ne
@@ -68,19 +70,23 @@
 
   /** @param {'lire' | 'couper' | 'rouvrir'} action */
   async function demander(action) {
+    const envoye = jeton;
+    /** Vrai tant que le lien n'a pas changé depuis l'envoi. */
+    const aJour = () => jeton === envoye;
     couper.disabled = true;
     rouvrir.disabled = true;
     const arret = new AbortController();
     const minuterie = setTimeout(() => arret.abort(), DELAI_MS);
     try {
       const r = await fetch('/coupure', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jeton, action }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jeton: envoye, action }),
         credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', redirect: 'error', signal: arret.signal,
       });
-      // Le serveur refuse ce lien (faux, retiré) : il n'est plus gardé pour l'onglet.
-      if (r.status === 403) oublier();
       /** @type {unknown} */
       const c = r.status === 200 ? await r.json() : null;
+      if (!aJour()) return;
+      // Le serveur refuse ce lien (faux, retiré) : il n'est plus gardé pour l'onglet.
+      if (r.status === 403) oublier();
       const etat = c && typeof c === 'object' ? /** @type {{ etat?: unknown, phrase?: unknown }} */ (c) : {};
       if (etat.etat === 'ouvert') montrer('ouvert');
       else if (etat.etat === 'coupe' && typeof etat.phrase === 'string') {
@@ -88,11 +94,14 @@
         montrer('coupe');
       } else montrer('refuse');
     } catch {
-      montrer('refuse');
+      if (aJour()) montrer('refuse');
     } finally {
       clearTimeout(minuterie);
-      couper.disabled = false;
-      rouvrir.disabled = false;
+      // La demande partie avec le nouveau lien rend les boutons quand elle finit.
+      if (aJour()) {
+        couper.disabled = false;
+        rouvrir.disabled = false;
+      }
     }
   }
 

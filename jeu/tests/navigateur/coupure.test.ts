@@ -16,7 +16,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, describe, test } from 'node:test';
 import type pg from 'pg';
-import { chromium, webkit, type Browser, type Page } from 'playwright-core';
+import { chromium, webkit, type Browser, type Page, type Route } from 'playwright-core';
 import type { Etat } from '../../src/contrat.ts';
 import { lireConfig } from '../../src/serveur/config.ts';
 import { creerCoupure, empreinteDuLienDeCoupure, type Coupure } from '../../src/serveur/coupure.ts';
@@ -203,6 +203,48 @@ describe('la page /coupure, dans le navigateur', () => {
       await toucherDeNouveau(o.page, m.jeton);
       await o.page.locator('#coupe').waitFor();
       assert.equal(await range(o.page), m.jeton);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+      await m.fin();
+    }
+  });
+
+  test('le lien touché de nouveau pendant une demande : la réponse de l’ancienne n’efface pas le nouveau jeton et ne change pas l’écran (seconde revue, constat G)', async () => {
+    const m = await monter({ coupe: false, etat: etat({}) });
+    const o = await ouvrir();
+    try {
+      // Un lien faux (un lien retiré), touché d'abord : sa demande est retenue en chemin.
+      const faux = jetonAuHasard();
+      let retenue: Route | null = null;
+      await o.page.route('**/coupure', (route) => {
+        if (route.request().method() === 'POST' && (route.request().postData() ?? '').includes(faux)) {
+          retenue = route;
+          return undefined;
+        }
+        return route.continue();
+      });
+      await o.page.goto(`${m.adresse}/coupure#${faux}`);
+      await o.page.waitForFunction("document.getElementById('couper').disabled");
+      assert.equal(await range(o.page), faux);
+      // Le bon lien, touché pendant ce temps : l'état revient.
+      await toucherDeNouveau(o.page, m.jeton);
+      await o.page.locator('#ouvert').waitFor();
+      assert.equal(await range(o.page), m.jeton);
+      // La demande de l'ancien lien arrive enfin : 403.
+      assert.ok(retenue !== null);
+      const refus = o.page.waitForResponse((r) => (r.request().postData() ?? '').includes(faux));
+      await (retenue as Route).continue();
+      assert.equal((await refus).status(), 403);
+      await new Promise((r) => setTimeout(r, 300));
+      assert.equal(await visible(o.page, 'ouvert'), true, 'l’écran reste celui du nouveau lien');
+      assert.equal(await visible(o.page, 'refuse'), false);
+      assert.equal(await range(o.page), m.jeton, 'le nouveau jeton reste gardé');
+      assert.equal(await o.page.evaluate("document.getElementById('couper').disabled"), false, 'les boutons restent rendus');
+      // Et il coupe.
+      await o.page.getByRole('button', { name: 'Couper le jeu maintenant' }).click();
+      await o.page.locator('#coupe').waitFor();
+      assert.equal(m.coupure.estCoupe(), true);
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
