@@ -250,6 +250,10 @@ export const CARTE: Record<string, Table> = {
     usage: 4, duree: 'Plus longue rotation des sauvegardes, plus 5 jours (P-32) ; joueurs provisoires effacés par le ménage compris ; lu avant toute restauration',
     colonnes: { joueur_id: 'identifiant', efface_le: 'date' },
   },
+  depart: {
+    usage: 4, duree: 'Plus longue rotation des sauvegardes, plus 5 jours (P-32, élargi aux départs) : 35 jours après le départ (ménage) ; effacé avec le joueur par « Tout effacer » ; lu avant toute restauration (migration des départs, lot 7)',
+    colonnes: { joueur_id: 'identifiant', cercle_id: 'identifiant', parti_le: 'date' },
+  },
   tache_du_jour: {
     usage: 'technique', duree: '7 jours (ménage) : le verrou « une fois par jour » du ménage (migration 0004)',
     colonnes: { tache: 'liste', jour: 'date' },

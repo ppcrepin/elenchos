@@ -17,7 +17,8 @@
 // - le lien qui l'avait fait entrer reste « servi », sans plus le désigner ni porter son score : il ne s'ouvre pas à
 //   un autre (P-29), et l'invitant voit toujours le même nombre de liens envoyés (CONTRAT.md, 2.12).
 // Restent aussi : les totaux déjà anonymes (P-23) ; l'identifiant tiré au hasard, au journal des effacements (P-32),
-// pour rejouer l'effacement après une restauration.
+// pour rejouer l'effacement après une restauration. Ses lignes au journal des départs (« Quitter », lot 7) partent,
+// elles : après une restauration, l'effacement rejoué emporte aussi les places qu'elles servaient à refaire partir.
 // Un cercle resté sans membre est effacé avec son histoire (carte des données, « Titres passés »).
 // Aucun message au cercle (D-045).
 //
@@ -48,6 +49,7 @@ export async function effacerJoueurs(client: pg.ClientBase, joueurs: string[], j
   const effaces = (await client.query<{ id: string }>('DELETE FROM joueur WHERE id = ANY ($1::uuid[]) RETURNING id', [joueurs]))
     .rows.map((l) => l.id);
   const cerclesEffaces = await effacerCerclesVides(client, cercles.rows.map((l) => l.cercle_id));
+  await client.query('DELETE FROM depart WHERE joueur_id = ANY ($1::uuid[])', [joueurs]);
   if (effaces.length > 0) {
     await client.query(
       'INSERT INTO effacement (joueur_id, efface_le) SELECT j, $2 FROM unnest($1::uuid[]) AS j ON CONFLICT (joueur_id) DO NOTHING',

@@ -128,6 +128,10 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Les verrous des joueurs distincts : la semaine du 18 octobre est close (dimanche 18h passé) ; celle du 25, non.
       await a.query("INSERT INTO apport_mesure (joueur_id, periode, sorte) VALUES ($1, '2026-10-18', 'justesse_cartes')", [m.paul.id]);
 
+      // Le journal des départs (lot 7) : un départ du 17 septembre (35 jours le 22 octobre : il part), un du 18 (il reste).
+      await a.query("INSERT INTO depart (joueur_id, cercle_id, parti_le) VALUES ($1, $2, '2026-09-17'), ($1, $2, '2026-09-18')",
+        [m.paul.id, randomUUID()]);
+
       comptes = await compter();
     });
     after(async () => { await base?.fin(); });
@@ -137,12 +141,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const bilan = await passerLeMenage(base.module('menage'), T, { ecrire: (l) => { lignes.push(l); } });
       const attendu: BilanMenage = {
         provisoires: 1, liens: 2, scores: 1, connexions: 1, codesRetour: 1, codesEmail: 1, sessions: 1, revelationsVues: 1,
-        reprises: 1, repondreOuvert: 1, comptesSemaine: 1, comptesTexte: 2, envois: 1, verrous: 1, defis: 0,
+        reprises: 1, repondreOuvert: 1, comptesSemaine: 1, comptesTexte: 2, envois: 1, verrous: 1, defis: 0, departs: 1,
       };
       assert.deepEqual(bilan, attendu);
       assert.deepEqual(lignes, [
         { evenement: 'menage', detail: 'provisoire efface', nombre: 1 },
-        { evenement: 'menage', detail: 'echeances effacees', nombre: 15 },
+        { evenement: 'menage', detail: 'echeances effacees', nombre: 16 },
       ]);
       // Zoé seule est partie, avec sa réponse et son accord : rien d'autre n'a bougé.
       const apres = await compter();
@@ -178,7 +182,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(Number((await base.admin.query<{ n: string }>('SELECT count(*)::text AS n FROM session')).rows[0]?.n), 4);
     });
 
-    test('« déjà vu », reprise, écran Répondre, comptes, envois, verrous : l’échu part, le reste reste', async () => {
+    test('« déjà vu », reprise, écran Répondre, comptes, envois, verrous, journal des départs : l’échu part, le reste reste', async () => {
       const lignes = async (sql: string, valeurs: unknown[] = []) => (await base.admin.query(sql, valeurs)).rows.map((l: object) => ({ ...l }));
       assert.deepEqual(await lignes("SELECT objet, jour::text FROM vu WHERE joueur_id = $1 ORDER BY objet, jour", [m.marie.id]),
         [{ objet: 'arrivee', jour: null }, { objet: 'revelation', jour: '2026-10-21' }]);
@@ -191,6 +195,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.ok(!await existe('SELECT 1 FROM envoi WHERE id = $1', [m.envois[m.marie.pseudo]]));
       assert.ok(await existe('SELECT 1 FROM envoi WHERE id = $1', [m.envois[m.paul.pseudo]]));
       assert.deepEqual(await lignes('SELECT periode::text FROM apport_mesure'), [{ periode: '2026-10-25' }]);
+      assert.deepEqual(await lignes('SELECT parti_le::text FROM depart'), [{ parti_le: '2026-09-18' }]);
     });
 
     test('une seconde passe à la même heure n’efface rien de plus ; seul le ménage peut la faire', async () => {

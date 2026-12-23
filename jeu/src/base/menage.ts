@@ -26,7 +26,10 @@
 //   D-066, point 4) ;
 // - les verrous des joueurs distincts (apport_mesure) d'une période close ;
 // - le défi en cours d'un compte (migration 0007), 7 jours après la liaison de son lien, comme ce que le lien laisse
-//   lire (étape 2, travail 2-2).
+//   lire (étape 2, travail 2-2) ;
+// - le journal des départs (« Quitter », lot 7), 35 jours après le départ : la plus longue rotation des sauvegardes
+//   écrite dans P-32 (30 jours, la copie chez Scaleway ; environ quatre semaines chez Scalingo), plus 5 jours. Si une
+//   rotation s'allonge, ce nombre la suit.
 //
 // Ce qu'il ne fait pas : l'effacement après 12 mois d'inactivité (D-045, point 1 ; P-30) et la rotation du journal des
 // effacements (P-32) : à construire avant la première échéance, douze mois après le premier compte (D-077, point 7, à
@@ -40,7 +43,7 @@ import { effacerJoueurs } from './effacement.ts';
 export type BilanMenage = {
   provisoires: number; liens: number; scores: number; connexions: number; codesRetour: number; codesEmail: number;
   sessions: number; revelationsVues: number; reprises: number; repondreOuvert: number; comptesSemaine: number;
-  comptesTexte: number; envois: number; verrous: number; defis: number;
+  comptesTexte: number; envois: number; verrous: number; defis: number; departs: number;
 };
 
 /** Le dimanche qui clôt la semaine d'un jour de jeu, en SQL (règle 12 : « semaine » = le dimanche qui la clôt). */
@@ -75,6 +78,8 @@ const ECHEANCES: [Exclude<keyof BilanMenage, 'provisoires'>, string][] = [
   // Le défi d'un compte (règle 15) ne se lit que 7 jours après la liaison de son lien (migration 0002) : il part alors.
   ['defis', `DELETE FROM defi_en_cours d USING invitation i
               WHERE i.empreinte_jeton = d.empreinte_jeton AND i.lie_le <= instant_du_jeu() - interval '7 days'`],
+  // Le jour du départ est un jour civil à Paris : la ligne part le 35e jour qui le suit.
+  ['departs', `DELETE FROM depart WHERE parti_le <= (instant_du_jeu() AT TIME ZONE 'Europe/Paris')::date - 35`],
 ];
 
 /** Le travail d'une passe, dans une transaction déjà ouverte, l'instant déjà déclaré. */

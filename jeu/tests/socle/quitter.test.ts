@@ -16,6 +16,10 @@
 //   L'Original et Le Pont de ce cercle quittent Moi dès le départ ; Le Mesuré reste ;
 // - au départ de son dernier cercle, ses tempéraments de la personne partent (constat 3 de la revue du lot 1) ; s'il
 //   en restait un sans cercle, lui seul le verrait, et il ne pourrait pas l'écrire ;
+// - le journal des départs (migration `…-departs.sql`) : chaque départ y écrit le joueur, le cercle et le jour ; seul
+//   le propriétaire le lit ; après une vraie sauvegarde et une vraie restauration (pg_dump, pg_restore), son rejeu
+//   refait les départs, après celui des effacements ; « Tout effacer » emporte ses lignes ; sa migration, sur une base
+//   amenée juste avant elle ;
 // - le dernier membre parti, par « Quitter » ou par « Tout effacer », pendant qu'un invité entre : le ménage attend
 //   l'entrée, et l'invité reste dans son cercle (revue de code du lot 7, constat 1) ;
 // - la migration de « Quitter » sur une base amenée juste avant elle, avec des joueurs inventés
@@ -24,7 +28,11 @@
 // Textes, joueurs et réponses inventés (lot inventé, jamais le vrai lot).
 
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import type pg from 'pg';
 import { inventerJoueurs } from '../../outils/joueurs-inventes.ts';
@@ -33,11 +41,15 @@ import { creerPool, creerPoolModule, enTransaction, type ModuleOuProprietaire } 
 import { installerBase } from '../../src/base/installation.ts';
 import { effacerCercleQuitte, restesDuJoueur, toutEffacer } from '../../src/base/effacement.ts';
 import { jouerMigrations, lireMigrations } from '../../src/base/migrations.ts';
-import { appliquerDroits, creerRoles } from '../../src/base/roles.ts';
+import { appliquerDroits, creerRoles, DROITS } from '../../src/base/roles.ts';
 import type { Aujourdhui, CarteADeviner, EtapeDeviner } from '../../src/contrat.ts';
 import type { ModeRoles } from '../../src/serveur/config.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
+import { creerJournal } from '../../src/serveur/journal.ts';
+import { creerDeviner } from '../../src/serveur/routes/deviner.ts';
+import type { Depart } from '../../src/serveur/routes/quitter.ts';
+import { lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements, type Effacement } from '../../src/serveur/restauration.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import {
   baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, entrer, inviter, JOURS, MARDI_MIDI, nouveauJoueur,
@@ -48,8 +60,9 @@ import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 const TABLES = Object.keys(CARTE);
 const A_PARIS = (jour: string, h: number, m = 0) => instantParis(jour, h, m);
 const CLES = { CLE_REPONSES: b64url(CLE_REPONSES_TEST), CLE_IDENTITES: b64url(CLE_IDENTITES_TEST) };
-/** Les tables qui portent un cercle (colonne `cercle_id`), d'après la carte des données. */
-const TABLES_DU_CERCLE = Object.entries(CARTE).filter(([, t]) => 'cercle_id' in t.colonnes).map(([n]) => n);
+/** Les tables qui portent un cercle (colonne `cercle_id`), d'après la carte des données ; sauf le journal des départs,
+ *  qui garde exprès le numéro d'un cercle effacé, pour refaire le départ après une restauration (`…-departs.sql`). */
+const TABLES_DU_CERCLE = Object.entries(CARTE).filter(([n, t]) => 'cercle_id' in t.colonnes && n !== 'depart').map(([n]) => n);
 
 for (const mode of ['roles', 'repli'] as ModeRoles[]) {
   describe(`Quitter un cercle (lot 7), mode « ${mode} »`, () => {
@@ -201,6 +214,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(r.json.donnees, { quitte: true });
       assert.deepEqual(await restesDuCercle(m.c.id), []);
       assert.ok(!(await toutLeContenu(base, TABLES)).includes(m.c.intitule), 'le nom du cercle ne reste nulle part');
+      assert.deepEqual({ ...await ligne('SELECT joueur_id, parti_le::text AS le FROM depart WHERE cercle_id = $1', [m.c.id]) },
+        { joueur_id: m.hugo.id, le: JOURS.mardi }, 'seul reste son numéro, au journal des départs');
       assert.equal(await compter('SELECT 1 FROM defi_en_cours WHERE joueur_id = $1', [m.hugo.id]), 0);
       assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.hugo.id]), 1, 'une seule marque');
       assert.deepEqual((await lire(m.hugo.id, '/api/cercles')).json.donnees.cercles.map((c: { id: string }) => c.id), [m.a.id]);
@@ -520,6 +535,21 @@ async function baseAmeneeA(mode: ModeRoles, jusqua: number): Promise<BaseDeTest>
 /** Ce que fait au démarrage un serveur qui ne connaît que les migrations 1 à `jusqua` (installation.ts) : il les joue,
  *  puis donne les droits. Rend le nombre de migrations jouées. La migration de « Quitter » ne change aucun droit
  *  (roles.ts). */
+/** Les tables du schéma courant. */
+async function tablesDe(c: pg.Pool | pg.ClientBase): Promise<string[]> {
+  return (await c.query<{ t: string }>(
+    "SELECT table_name AS t FROM information_schema.tables WHERE table_schema = current_schema() AND table_type = 'BASE TABLE' ORDER BY 1"))
+    .rows.map((l) => l.t);
+}
+
+/** Les droits d'aujourd'hui, sans les tables créées par les migrations qu'un serveur plus ancien ne connaît pas (celles
+ *  à partir de la place `jusqua`, ici le journal des départs) : ceux que ce serveur donnait. */
+function droitsDUnServeurQuiConnait(jusqua: number): typeof DROITS {
+  const inconnues = new Set(lireMigrations().slice(jusqua).flatMap((x) => [...x.sql.matchAll(/^CREATE TABLE (\w+)/gm)].map((t) => t[1])));
+  return Object.fromEntries(Object.entries(DROITS).map(([module, d]) =>
+    [module, { ...d, tables: Object.fromEntries(Object.entries(d.tables).filter(([t]) => !inconnues.has(t))) }])) as typeof DROITS;
+}
+
 async function demarrerUnServeurQuiConnait(urlProprietaire: string, mode: ModeRoles, schema: string, jusqua: number): Promise<number> {
   const p = creerPoolModule(urlProprietaire, 'proprietaire', mode, { schema, max: 1 });
   try {
@@ -529,7 +559,7 @@ async function demarrerUnServeurQuiConnait(urlProprietaire: string, mode: ModeRo
       try {
         await c.query('BEGIN');
         await creerRoles(c);
-        await appliquerDroits(c);
+        await appliquerDroits(c, droitsDUnServeurQuiConnait(jusqua));
         await c.query('COMMIT');
       } finally {
         c.release();
@@ -569,13 +599,14 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Avant elle, l'objet n'existe pas : la base le refuse.
       await assert.rejects(commeJoueur(base, thomas.id, (c) => c.query("INSERT INTO vu (joueur_id, objet) VALUES ($1, 'cercle_quitte')", [thomas.id])),
         (e: { code?: string }) => e.code === '23514');
-      const avant = await toutLeContenu(base, TABLES.filter((t) => t !== 'migration'));
+      const connues = (await tablesDe(base.admin)).filter((t) => t !== 'migration');
+      const avant = await toutLeContenu(base, connues);
 
-      // Le nouveau serveur démarre : elle se joue (avec celles qui la suivraient), et rien de ce qui existe ne change.
+      // Le nouveau serveur démarre : elle se joue (avec celles qui la suivent), et rien de ce qui existe ne change.
       await installerBase(base.urlProprietaire, mode, { schema: base.schema });
       assert.deepEqual((await base.admin.query<{ numero: number }>('SELECT numero FROM migration ORDER BY numero')).rows.map((l) => l.numero),
         Array.from({ length: lireMigrations().length }, (_x, i) => i + 1));
-      assert.equal(await toutLeContenu(base, TABLES.filter((t) => t !== 'migration')), avant);
+      assert.equal(await toutLeContenu(base, connues), avant);
 
       // Un départ, par le vrai serveur : la marque est posée.
       s = await serveurDeTest(base, instant, CLES);
@@ -676,4 +707,172 @@ async function jouerMigrationsDuProprietaire(base: BaseDeTest, mode: ModeRoles):
   } finally {
     await p.end();
   }
+}
+
+// ------------------------------------------------------------------------------------------------------------------
+// Le journal des départs (migration `…-departs.sql` ; P-32, élargi aux départs par Juridique) et une sauvegarde
+// restaurée, sur une base inventée, avec une vraie sauvegarde et une vraie restauration (pg_dump et pg_restore, comme une
+// copie de l'hébergeur) : la procédure de src/base/LISEZMOI.md, « Restaurer une sauvegarde », geste par geste. Après la
+// sauvegarde, Hugo quitte « Amis » et « Seul », et Paul efface tout. Restaurée, la copie les ramène : Hugo dans ses deux
+// cercles, avec son Pas de Côté ; « Seul » avec son histoire ; Paul. Rejoués dans l'ordre deux jours plus tard, les deux
+// journaux lus avant la restauration refont l'effacement, puis les départs, chaque ligne avec sa date d'origine.
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`Le journal des départs, et une sauvegarde restaurée, mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let m: Monde;
+    let s: ServeurDeTest;
+    let dossier = '';
+    let lus: { effacements: Effacement[]; departs: Depart[] } = { effacements: [], departs: [] };
+    const instant = new Date(MARDI_MIDI);
+    const plusTard = A_PARIS('2026-10-22', 10); // le jeudi : le rejeu ne date rien de son propre jour
+    const copie = () => join(dossier, 'copie.dump');
+    const sessionDe = (joueur: string) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, joueur, new Date('2027-04-01T00:00:00Z')));
+    const compter = async (sql: string, v: unknown[] = []) => (await base.admin.query(sql, v)).rowCount;
+    const journalDesDeparts = async () => (await base.admin.query<{ joueur_id: string; cercle_id: string; le: string }>(
+      'SELECT joueur_id, cercle_id, parti_le::text AS le FROM depart ORDER BY cercle_id')).rows.map((l) => ({ ...l }));
+    const attendus = () => [m.b.id, m.c.id].sort().map((cercle) => ({ joueur_id: m.hugo.id, cercle_id: cercle, le: JOURS.mardi }));
+    const placesDeHugo = (cercles: string[]) =>
+      compter('SELECT 1 FROM membre WHERE joueur_id = $1 AND cercle_id = ANY ($2::uuid[])', [m.hugo.id, cercles]);
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      m = await peupler(base);
+      s = await serveurDeTest(base, instant, CLES);
+      dossier = mkdtempSync(join(tmpdir(), 'elenchos-lot7-copie-'));
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+      if (dossier !== '') rmSync(dossier, { recursive: true, force: true });
+    });
+
+    test('après une sauvegarde, Hugo quitte « Amis » et « Seul », Paul efface tout : le journal garde le joueur, le cercle et le jour', async () => {
+      execFileSync('pg_dump', ['--dbname', base.url, '--schema', base.schema, '--format', 'custom', '--file', copie()]);
+      for (const cercle of [m.b.id, m.c.id]) {
+        const r = await s.demande('POST', '/api/cercle/quitter', { jeton: await sessionDe(m.hugo.id), corps: { cercle, confirmation: 'quitter' } });
+        assert.deepEqual(r.json.donnees, { quitte: true });
+      }
+      const e = await s.demande('POST', '/api/tout-effacer', { jeton: await sessionDe(m.paul.id), corps: { confirmation: 'tout-effacer', apple: null } });
+      assert.equal(e.json.donnees?.efface, true, e.texte);
+      assert.deepEqual(await journalDesDeparts(), attendus());
+      assert.equal(await compter('SELECT 1 FROM cercle WHERE id = $1', [m.c.id]), 0);
+    });
+
+    test('le journal : seul le propriétaire le lit ; le jeu n’y écrit que la ligne du partant, sans la relire ni la changer ; aucun autre module n’en voit rien', async () => {
+      assert.equal((await base.module('proprietaire').query('SELECT 1 FROM depart')).rowCount, 2);
+      const essai = (p: Promise<pg.QueryResult>) => p.then((r) => r.rowCount, (e: { code?: string }) => e.code);
+      for (const sql of ['SELECT * FROM depart', 'UPDATE depart SET parti_le = parti_le', 'DELETE FROM depart']) {
+        assert.equal(await essai(commeJoueur(base, m.hugo.id, (c) => c.query(sql))), mode === 'roles' ? '42501' : 0, sql);
+      }
+      assert.equal(await essai(commeJoueur(base, m.hugo.id, (c) => c.query('INSERT INTO depart (joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3)',
+        [m.marie.id, m.a.id, JOURS.mardi]))), '42501', 'une ligne au nom d’un autre');
+      for (const module of ['comptes', 'envoi', 'mesures'] as const) {
+        assert.equal(await essai(enTransaction(base.module(module), {}, (c) => c.query('SELECT * FROM depart'))), mode === 'roles' ? '42501' : 0, module);
+      }
+      assert.equal(await compter('SELECT 1 FROM depart'), 2, 'rien n’a changé');
+    });
+
+    test('la copie restaurée les ramène : Hugo dans « Amis » et « Seul » avec son Pas de Côté, Paul ; ses journaux sont ceux de la copie', async () => {
+      // Geste 1 : avant de restaurer, lire les deux journaux de la base actuelle, sous le rôle propriétaire.
+      lus = await lireLesJournaux(base.module('proprietaire'));
+      assert.deepEqual(lus.effacements, [{ joueur: m.paul.id, le: JOURS.mardi }]);
+      assert.equal(lus.departs.length, 2);
+      // Geste 2 : restaurer la copie, qui remplace tout (ici, le schéma de la base d'essai).
+      await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
+      execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie()]);
+      assert.equal(await placesDeHugo([m.b.id, m.c.id]), 2, 'sans le journal, il reviendrait dans les deux cercles');
+      assert.equal(await compter('SELECT 1 FROM titre WHERE id = $1', [m.titres.pasDeCoteB]), 1, 'avec son Pas de Côté');
+      assert.equal(await compter('SELECT 1 FROM joueur WHERE id = $1', [m.paul.id]), 1);
+      assert.equal(await compter('SELECT 1 FROM depart'), 0, 'le journal est celui de la copie');
+      assert.equal(await compter('SELECT 1 FROM effacement'), 0);
+    });
+
+    test('rejoués deux jours plus tard, les effacements d’abord, les journaux refont l’effacement de Paul puis les départs de Hugo ; une seconde fois, rien de plus', async () => {
+      // Geste 3, les effacements : chaque ligne remise avec sa date d'origine, puis l'effacement comme « Tout effacer ».
+      assert.deepEqual(await rejouerLesEffacements(base.module('menage'), lus.effacements, plusTard), [m.paul.id]);
+      // Puis les départs, avec l'accroche de Deviner du serveur. Une ligne d'un joueur effacé (ici, inventée pour
+      // l'épreuve) ne revient pas au journal : celui des effacements la remplace.
+      const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
+      const { avantDepart } = creerDeviner({ pools, config: s.config, verificateur: null, journal: creerJournal(() => {}) });
+      const tous = { jeu: base.module('jeu'), menage: base.module('menage') };
+      assert.deepEqual(await rejouerLesDeparts(tous, [...lus.departs, { joueur: m.paul.id, cercle: m.a.id, le: JOURS.mardi }], plusTard, avantDepart),
+        { refaits: 2, cerclesEffaces: 1 });
+      // Geste 4 : vérifier.
+      assert.deepEqual(await restesDuJoueur(base.module('menage'), m.paul.id), []);
+      assert.deepEqual((await base.admin.query('SELECT efface_le::text AS le FROM effacement')).rows.map((l: object) => ({ ...l })), [{ le: JOURS.mardi }]);
+      assert.equal(await placesDeHugo([m.b.id, m.c.id]), 0);
+      assert.equal(await placesDeHugo([m.a.id]), 1, 'il garde « Famille »');
+      assert.equal(await compter('SELECT 1 FROM titre WHERE id = $1', [m.titres.pasDeCoteB]), 0, 'son Pas de Côté est de nouveau effacé');
+      assert.deepEqual(await compter('SELECT 1 FROM cercle WHERE id = $1', [m.c.id]), 0, '« Seul » part de nouveau avec son histoire');
+      assert.deepEqual(await journalDesDeparts(), attendus(), 'chaque ligne revient avec sa date d’origine');
+      assert.deepEqual(await rejouerLesEffacements(base.module('menage'), lus.effacements, plusTard), []);
+      assert.deepEqual(await rejouerLesDeparts(tous, lus.departs, plusTard, avantDepart), { refaits: 0, cerclesEffaces: 0 });
+      assert.deepEqual(await journalDesDeparts(), attendus());
+    });
+
+    test('« Tout effacer » emporte ses lignes du journal des départs : il ne reste rien de lui', async () => {
+      const r = await s.demande('POST', '/api/tout-effacer', { jeton: await sessionDe(m.hugo.id), corps: { confirmation: 'tout-effacer', apple: null } });
+      assert.equal(r.json.donnees?.efface, true, r.texte);
+      assert.equal(await compter('SELECT 1 FROM depart WHERE joueur_id = $1', [m.hugo.id]), 0);
+      assert.deepEqual(await restesDuJoueur(base.module('menage'), m.hugo.id), []);
+    });
+  });
+}
+
+// ------------------------------------------------------------------------------------------------------------------
+// La migration des départs sur une base amenée juste avant elle, avec des joueurs inventés. Elle ajoute une table : un
+// ancien serveur qui redémarre pendant que le nouveau tourne lui retire ses droits sur elle (DECISIONS-TECHNIQUES.md,
+// 6.4 : « l'ancien code ne doit jamais démarrer après le nouveau ») ; le nouveau, redémarré, les rétablit.
+
+/** La place de la migration des départs : trouvée par son nom, jamais par son numéro. */
+const DEPARTS = lireMigrations().findIndex((x) => x.nom.endsWith('-departs.sql'));
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`La migration des départs sur une base amenée juste avant elle, avec des joueurs inventés, mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest | undefined;
+    before(async () => { base = await baseAmeneeA(mode, DEPARTS); });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+    });
+
+    test('jouée sur la base d’avant, elle ne change rien de ce qui existe ; un départ écrit sa ligne ; après un ancien serveur, le nouveau redémarré rétablit ses droits', async () => {
+      assert.ok(DEPARTS > QUITTER, 'après la migration de « Quitter »');
+      assert.equal(lireMigrations().filter((x) => x.nom.endsWith('-departs.sql')).length, 1);
+      await contenuPublic(base);
+      const instant = A_PARIS(JOURS.mardi, 10);
+      const inventes = await inventerJoueurs({ jeu: base.module('jeu'), comptes: base.module('comptes') },
+        { reponses: CLE_REPONSES_TEST, identites: CLE_IDENTITES_TEST },
+        { graine: 'lot7-migration-departs-essai', joueurs: 4, cercle: 'Famille-L7D', jusqua: JOURS.mardi, instant });
+      const [thomas, autre] = inventes.joueurs as readonly { readonly id: string }[];
+      const connues = (await tablesDe(base.admin)).filter((t) => t !== 'migration');
+      assert.ok(!connues.includes('depart'));
+      const avant = await toutLeContenu(base, connues);
+      await installerBase(base.urlProprietaire, mode, { schema: base.schema });
+      assert.equal(await toutLeContenu(base, connues), avant);
+      assert.equal((await base.admin.query('SELECT 1 FROM depart')).rowCount, 0);
+
+      s = await serveurDeTest(base, instant, CLES);
+      const jetonDe = (j: { readonly id: string }) => enTransaction(base.module('comptes'), {}, (c) =>
+        ouvrirSession(c, (s as ServeurDeTest).config.secretSession as Buffer, j.id, new Date('2027-04-01T00:00:00Z')));
+      const quitter = async (j: { readonly id: string }) =>
+        (s as ServeurDeTest).demande('POST', '/api/cercle/quitter', { jeton: await jetonDe(j), corps: { cercle: inventes.cercle, confirmation: 'quitter' } });
+      assert.deepEqual((await quitter(thomas as { id: string })).json.donnees, { quitte: true });
+      assert.equal((await base.admin.query('SELECT 1 FROM depart WHERE joueur_id = $1', [thomas?.id])).rowCount, 1);
+
+      // Un ancien serveur redémarre pendant que le nouveau tourne : il ne connaît pas le journal.
+      assert.equal(await demarrerUnServeurQuiConnait(base.urlProprietaire, mode, base.schema, DEPARTS), 0);
+      if (mode === 'roles') {
+        const r = await quitter(autre as { id: string });
+        assert.equal(r.statut, 500, 'sans son droit sur le journal, le départ échoue, en entier');
+        assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE joueur_id = $1', [autre?.id])).rowCount, 1, 'rien n’a bougé');
+        await installerBase(base.urlProprietaire, mode, { schema: base.schema }); // le nouveau redémarre
+      }
+      assert.deepEqual((await quitter(autre as { id: string })).json.donnees, { quitte: true });
+      assert.equal((await base.admin.query('SELECT 1 FROM depart WHERE joueur_id = $1', [autre?.id])).rowCount, 1);
+    });
+  });
 }

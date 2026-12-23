@@ -71,6 +71,9 @@ export const DROITS: Record<Module, DroitsModule> = {
       abonnement_web: ['SELECT', 'INSERT', 'UPDATE(jeton_web, cle_publique, cle_auth)'],
       message_coupe: ['SELECT', 'INSERT', 'DELETE'],
       mesures_refusees: ['SELECT', 'INSERT', 'DELETE'], // le refus des mesures, posé et retiré par le joueur (D-066)
+      // Le journal des départs (la migration des départs, `…-departs.sql`, lot 7) : la ligne du partant, écrite au départ, jamais
+      // relue par le jeu.
+      depart: ['INSERT'],
     },
     fonctions: [
       ...FONCTIONS_DES_REGLES,
@@ -126,6 +129,8 @@ export const DROITS: Record<Module, DroitsModule> = {
         .map((t) => [t, ['SELECT', 'DELETE']])),
       invitation: ['SELECT', 'DELETE', 'UPDATE(score_entree)'],
       effacement: ['SELECT', 'INSERT', 'DELETE'],
+      // Le journal des départs : effacé à son terme ou avec le joueur, remis après une restauration (lot 7).
+      depart: ['SELECT', 'INSERT', 'DELETE'],
       // La tâche du jour : le ménage ne tourne qu'une fois par jour (migration 0004, menage.ts).
       tache_du_jour: ['SELECT', 'INSERT', 'DELETE'],
       // Les cercles de démonstration (migration 0009, travail 2-10) : trouver les vrais joueurs à effacer au bout de
@@ -168,8 +173,9 @@ export async function creerRoles(client: pg.ClientBase): Promise<void> {
   }
 }
 
-/** Retire tous les droits des rôles des modules sur le schéma courant, puis donne exactement ceux de DROITS. */
-export async function appliquerDroits(client: pg.ClientBase): Promise<void> {
+/** Retire tous les droits des rôles des modules sur le schéma courant, puis donne exactement ceux de DROITS.
+ *  `liste` : DROITS, sauf dans un test qui imite un serveur plus ancien (tests/socle/quitter.test.ts). */
+export async function appliquerDroits(client: pg.ClientBase, liste: Record<Module, DroitsModule> = DROITS): Promise<void> {
   const schema = (await client.query<{ s: string }>('SELECT current_schema() AS s')).rows[0]?.s;
   if (!schema) throw new Error('schéma courant introuvable');
   const roles = MODULES.map((m) => identifiant(nomRole(m))).join(', ');
@@ -188,7 +194,7 @@ export async function appliquerDroits(client: pg.ClientBase): Promise<void> {
   for (const module of MODULES) {
     const role = identifiant(nomRole(module));
     await client.query(`GRANT USAGE ON SCHEMA ${s} TO ${role}`);
-    for (const [table, droits] of Object.entries(DROITS[module].tables)) {
+    for (const [table, droits] of Object.entries(liste[module].tables)) {
       for (const droit of droits) {
         const m = /^(SELECT|INSERT|UPDATE|DELETE)(?:\(([a-z_, ]+)\))?$/.exec(droit);
         if (!m) throw new Error('droit illisible');
@@ -196,7 +202,7 @@ export async function appliquerDroits(client: pg.ClientBase): Promise<void> {
         await client.query(`GRANT ${m[1]} ${cols} ON ${identifiant(table)} TO ${role}`);
       }
     }
-    for (const f of DROITS[module].fonctions) {
+    for (const f of liste[module].fonctions) {
       const m = /^([a-z_]+)\(([a-z, ]*)\)$/.exec(f);
       if (!m || !m[1]) throw new Error('fonction illisible');
       await client.query(`GRANT EXECUTE ON FUNCTION ${identifiant(m[1])}(${m[2] ?? ''}) TO ${role}`);

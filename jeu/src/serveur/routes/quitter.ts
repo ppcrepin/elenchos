@@ -3,6 +3,7 @@
 //
 // Route servie : `POST /api/cercle/quitter { cercle, confirmation: 'quitter' }` → `{ quitte: true }`.
 // Partie fournie à `GET /api/etat` (etat.ts) : `premierCercle`, qui vient d'ici et non plus de moi.ts.
+// Pour la restauration d'une sauvegarde (src/serveur/restauration.ts) : `partir`, le départ lui-même.
 //
 // C'est un départ (règle 4), dans ce cercle seulement (P-37), distinct de « Tout effacer » : le joueur garde son compte,
 // ses réponses, son portrait et ses autres cercles. L'ordre suit celui de « Tout effacer » (routes/reglages.ts) :
@@ -25,6 +26,9 @@
 //      le lien qui l'y avait fait entrer ne le désigne plus et perd son score (P-25). Les clés étrangères emportent sa
 //      carte, ses manches, ses comptes de la semaine, ses tempéraments de ce cercle (L'Original, Le Pont) et les liens
 //      qu'il y avait envoyés ;
+//    - sa ligne au journal des départs (le joueur, le cercle, le jour ; migration `…-departs.sql`) : si une
+//      sauvegarde est restaurée, `rejouerLesDeparts` (src/serveur/restauration.ts) refait ce départ (P-32 élargi aux
+//      départs ; src/base/LISEZMOI.md, « Restaurer une sauvegarde ») ;
 //    - la marque `cercle_quitte` (la migration de « Quitter », `…-quitter.sql`), sans jour ni cercle : elle seule dira,
 //      s'il n'a plus de cercle, que 5.1 n'est pas son premier cercle ;
 // 2. sous le module du ménage : le cercle, s'il est resté sans membre, part avec son histoire (src/base/effacement.ts,
@@ -45,7 +49,7 @@
 
 import type pg from 'pg';
 import { effacerCercleQuitte } from '../../base/effacement.ts';
-import { jourDeJeu } from '../horloge.ts';
+import { jourDeJeu, partiesParis } from '../horloge.ts';
 import { typeErreur } from '../journal.ts';
 import { champsExacts } from '../routeur.ts';
 import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
@@ -60,6 +64,36 @@ export const MARQUE_QUITTE = 'cercle_quitte';
 
 /** Un numéro de cercle tel que l'application le renvoie (cercles.ts et vu.ts : la même forme). */
 const NUMERO = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Une ligne du journal des départs (la migration des départs, `…-departs.sql`) : le partant,
+ *  le cercle quitté, et le jour civil du départ à Paris (« AAAA-MM-JJ »). */
+export type Depart = { readonly joueur: string; readonly cercle: string; readonly le: string };
+
+/** Le départ lui-même (premier temps, plus haut), dans une transaction du module du jeu déjà ouverte au nom du joueur,
+ *  l'instant `instant` déjà déclaré (`elenchos.instant`) : les verrous, l'accroche de Deviner, ses tempéraments de la
+ *  personne s'il part de son dernier cercle, sa place, sa ligne au journal des départs, datée `jour`, puis la marque.
+ *  Rend le numéro du cercle quitté, tel que la base l'écrit, ou null s'il n'en est pas membre (rien n'a bougé). Sert à
+ *  la route, et au rejeu des départs après une restauration (`rejouerLesDeparts`, src/serveur/restauration.ts). */
+export async function partir(c: pg.ClientBase, p: { joueur: string; cercle: string; instant: Date; jour: string },
+  avantDepart: AvantDepart): Promise<string | null> {
+  await c.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::text, 0))", [p.cercle]);
+  await c.query("SELECT pg_advisory_xact_lock(hashtextextended('joueur:' || $1::text, 0))", [p.joueur]);
+  const place = await maPlace(c, p.joueur, p.cercle);
+  if (place === null) return null;
+  await c.query('SELECT id FROM manche WHERE cercle_id = $1 AND jour = $2 ORDER BY id FOR UPDATE', [place.cercle.id, jourDeJeu(p.instant)]);
+  await avantDepart(c, p.joueur, p.instant, [place.cercle.id]);
+  // Son dernier cercle : ses tempéraments de la personne partent aussi, avant sa place (la base ne les montre en
+  // écriture qu'à ses proches, dont il n'est plus sans cercle). Sous le verrou du joueur, une entrée ailleurs ne peut
+  // pas se glisser entre ce compte et le départ.
+  const places = await c.query('SELECT 1 FROM membre WHERE joueur_id = $1', [p.joueur]);
+  if (places.rowCount === 1) await c.query('DELETE FROM temperament WHERE joueur_id = $1', [p.joueur]);
+  await c.query('DELETE FROM membre WHERE id = $1 AND joueur_id = $2', [place.membre, p.joueur]);
+  // Sans cible : le jeu n'a que le droit d'écrire cette ligne, et une cible lui demanderait de lire la table.
+  await c.query('INSERT INTO depart (joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
+    [p.joueur, place.cercle.id, p.jour]);
+  await c.query('INSERT INTO vu (joueur_id, objet) VALUES ($1, $2) ON CONFLICT DO NOTHING', [p.joueur, MARQUE_QUITTE]);
+  return place.cercle.id;
+}
 
 export function creerQuitter(d: DependancesRoutes, parties: { avantDepart: AvantDepart }): {
   table: TableDuModule<'quitter'>;
@@ -85,30 +119,15 @@ export function creerQuitter(d: DependancesRoutes, parties: { avantDepart: Avant
         if (menage === undefined) throw new Error('quitter : module du ménage absent');
         const joueur = ctx.session.joueur;
         // 1. Le départ, au nom du joueur.
-        const parti = await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
-          await c.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::text, 0))", [e.cercle]);
-          await c.query("SELECT pg_advisory_xact_lock(hashtextextended('joueur:' || $1::text, 0))", [joueur]);
-          const place = await maPlace(c, joueur, e.cercle);
-          if (place === null) return false;
-          await c.query('SELECT id FROM manche WHERE cercle_id = $1 AND jour = $2 ORDER BY id FOR UPDATE',
-            [place.cercle.id, jourDeJeu(ctx.maintenant)]);
-          await parties.avantDepart(c, joueur, ctx.maintenant, [place.cercle.id]);
-          // Son dernier cercle : ses tempéraments de la personne partent aussi, avant sa place (la base ne les montre
-          // en écriture qu'à ses proches, dont il n'est plus sans cercle). Sous le verrou du joueur, une entrée
-          // ailleurs ne peut pas se glisser entre ce compte et le départ.
-          const places = await c.query('SELECT 1 FROM membre WHERE joueur_id = $1', [joueur]);
-          if (places.rowCount === 1) await c.query('DELETE FROM temperament WHERE joueur_id = $1', [joueur]);
-          await c.query('DELETE FROM membre WHERE id = $1 AND joueur_id = $2', [place.membre, joueur]);
-          await c.query('INSERT INTO vu (joueur_id, objet) VALUES ($1, $2) ON CONFLICT DO NOTHING', [joueur, MARQUE_QUITTE]);
-          return true;
-        });
-        if (!parti) return { erreur: 'introuvable' };
+        const quitte = await commeLeJoueur(d.pools.jeu, ctx, (c) =>
+          partir(c, { joueur, cercle: e.cercle, instant: ctx.maintenant, jour: partiesParis(ctx.maintenant).dateISO }, parties.avantDepart));
+        if (quitte === null) return { erreur: 'introuvable' };
         // 2. Le cercle resté vide, par le ménage.
         try {
-          await effacerCercleQuitte(menage, e.cercle, ctx.maintenant);
+          await effacerCercleQuitte(menage, quitte, ctx.maintenant);
         } catch (err) {
           d.journal.ecrire({ evenement: 'effacement', erreur: typeErreur(err) });
-          await effacerCercleQuitte(menage, e.cercle, ctx.maintenant);
+          await effacerCercleQuitte(menage, quitte, ctx.maintenant);
         }
         return { donnees: { quitte: true } };
       },
