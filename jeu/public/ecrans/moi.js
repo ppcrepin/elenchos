@@ -213,13 +213,16 @@ function dessinerMoi(vue, g, onglets, moi) {
     corps: [
       enTete(vue, g),
       p(moi.pseudo),
-      avis(memoire.avis),
+      // Un avis (hors ligne, une erreur) se lit sous le pseudo, avant les curseurs, qui finissent sous le bas de l'écran
+      // sur iPhone SE (revue de code, constat 9) ; sans avis, sa ligne réservée reste en bas, et l'écran ne bouge pas.
+      memoire.avis !== null ? avis(memoire.avis) : null,
       h('section', { classe: 'portrait', 'aria-labelledby': moi.barre !== null ? 'titre-portrait' : null },
         moi.barre !== null ? h('h2', { classe: 'portrait-titre', id: 'titre-portrait' }, t(M.portrait.titre)) : null,
         moi.barre !== null ? barre(moi.barre) : null,
         ligne !== null ? small(t(ligne)) : null,
         h('div', { classe: 'curseurs' }, montres.map((c) => curseur(c))),
         reste ? small(t(M.dAutres)) : null),
+      memoire.avis === null ? avis(null) : null,
     ],
   }));
 }
