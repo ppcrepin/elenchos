@@ -10,6 +10,9 @@
 // - le dernier membre parti, le cercle part avec son histoire (le ménage, src/base/effacement.ts) ;
 // - sans plus aucun cercle : 5.1 avec `premierCercle` faux, la marque dans « Emporter mes données », un nouveau cercle
 //   possible ; s'il revient dans un cercle, il y entre comme un nouveau membre ; « Tout effacer » emporte la marque ;
+// - la marque : posée au seul départ qui le laisse sans cercle (pas quand il garde un autre cercle), effacée dès qu'il
+//   est de nouveau dans un cercle, qu'il le crée ou y entre (une entrée refusée ne l'efface pas), reposée au départ
+//   suivant qui le laisse sans cercle (relecture de D-115, correction 1) ;
 // - l'accroche des départs de Deviner, pour le seul cercle quitté ; un geste en cours fait attendre le départ ; deux
 //   « Quitter » envoyés ensemble ne retirent la carte qu'une fois ;
 // - ses titres d'un cercle quitté (option A de Game design, lecture à trancher par le porteur : un seul test, isolé) ;
@@ -172,9 +175,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Le lien qui l'avait fait entrer reste servi, sans plus le désigner (P-25, P-29).
       assert.deepEqual(await ligne('SELECT invite_joueur_id, lie_le IS NOT NULL AS servi, score_entree FROM invitation WHERE id = $1',
         [m.invitations.invHugoB.id]), { invite_joueur_id: null, servi: true, score_entree: null });
-      // La marque, sans jour ni cercle (la migration de « Quitter »).
-      assert.deepEqual((await base.admin.query("SELECT jour, cercle_id FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.hugo.id])).rows,
-        [{ jour: null, cercle_id: null }]);
+      // Pas de marque : il garde deux cercles (relecture de D-115, correction 1 ; elle ne vient qu'au départ du dernier).
+      assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.hugo.id]), 0, 'pas de marque');
       // Le cercle reste, à deux : Léa et Inès ne voient plus son visage ; lui ne voit plus le cercle.
       assert.equal(await compter('SELECT 1 FROM cercle WHERE id = $1', [m.b.id]), 1);
       const vuParLea = (await s.demande('POST', '/api/cercle/voir', { jeton: await sessionDe(m.lea.id), corps: { cercle: m.b.id } })).json.donnees;
@@ -220,7 +222,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual({ ...await ligne('SELECT joueur_id, parti_le::text AS le FROM depart WHERE cercle_id = $1', [m.c.id]) },
         { joueur_id: m.hugo.id, le: JOURS.mardi }, 'seul reste son numéro, au journal des départs');
       assert.equal(await compter('SELECT 1 FROM defi_en_cours WHERE joueur_id = $1', [m.hugo.id]), 0);
-      assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.hugo.id]), 1, 'une seule marque');
+      assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.hugo.id]), 0, 'pas de marque : il garde « Famille »');
       assert.deepEqual((await lire(m.hugo.id, '/api/cercles')).json.donnees.cercles.map((c: { id: string }) => c.id), [m.a.id]);
     });
 
@@ -254,6 +256,9 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await compter('SELECT 1 FROM temperament WHERE joueur_id = $1', [m.hugo.id]), 0, 'aucune ligne de tempérament de la personne');
       assert.equal(await compter('SELECT 1 FROM temperament WHERE joueur_id = $1 OR membre_id = ANY ($2::uuid[])', [m.marie.id, [...m.a.membres.values()]]), marie);
       assert.deepEqual((await lire(m.hugo.id, '/api/etat')).json.donnees.parcours, { etape: 'nommer_cercle', premierCercle: false });
+      // La marque, au départ du dernier cercle, sans jour ni cercle (la migration de « Quitter »).
+      assert.deepEqual((await base.admin.query("SELECT jour, cercle_id FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.hugo.id])).rows,
+        [{ jour: null, cercle_id: null }]);
       assert.deepEqual((await lire(m.hugo.id, '/api/reglages')).json.donnees.cercles, []);
       assert.equal(await compter('SELECT 1 FROM reponse WHERE joueur_id = $1', [m.hugo.id]), reponses);
       const moi = await lire(m.hugo.id, '/api/moi');
@@ -270,7 +275,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(fichier.cercles, []);
       assert.deepEqual(fichier.titres, []);
       assert.equal(fichier.deja_vu.length, 1);
-      assert.deepEqual([typeof fichier.deja_vu[0].quoi, fichier.deja_vu[0].jour, fichier.deja_vu[0].cercle], ['string', null, null]);
+      assert.deepEqual([fichier.deja_vu[0].quoi, fichier.deja_vu[0].jour, fichier.deja_vu[0].cercle],
+        ['tu as quitté au moins un cercle (le jeu ne garde ni lequel ni quand)', null, null]);
       assert.equal(fichier.reponses.length, reponses);
       assert.deepEqual(fichier.temperaments, [], 'plus de tempérament dans son fichier');
     });
@@ -302,10 +308,11 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await ligne('SELECT depuis::text AS depuis FROM temperament WHERE id = $1', [m.temperaments.mesureHugo]), avant);
     });
 
-    test('sans cercle, un nouveau cercle reste possible', async () => {
+    test('sans cercle, un nouveau cercle reste possible ; la marque part dès sa création', async () => {
       const nouveau = await s.demande('POST', '/api/cercle', { jeton: await sessionDe(m.hugo.id), corps: { nom: 'Retour-Trace7Q2' } });
       assert.equal(nouveau.statut, 200, nouveau.texte);
       assert.deepEqual((await lire(m.hugo.id, '/api/etat')).json.donnees.parcours, { etape: 'jeu' });
+      assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.hugo.id]), 0, 'la marque est partie');
     });
 
     test('Marie, la dernière de « Famille », la quitte : le cercle part avec son histoire, titres sous « un ancien membre » compris', async () => {
@@ -316,6 +323,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await compter('SELECT 1 FROM manche WHERE id = $1', [m.mancheA]), 0);
       assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'arrivee'", [m.marie.id]), 0);
       assert.deepEqual((await lire(m.marie.id, '/api/etat')).json.donnees.parcours, { etape: 'nommer_cercle', premierCercle: false });
+      assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.marie.id]), 1, 'sa marque');
       // Un compte sans cercle qui n'en a jamais quitté : son premier cercle (Inès n'est pas concernée ; un nouveau compte).
       const neuf = await nouveauJoueur(base, 'Neuf-L7Q2', 'N');
       assert.deepEqual((await lire(neuf.id, '/api/etat')).json.donnees.parcours, { etape: 'nommer_cercle', premierCercle: true });
@@ -328,14 +336,33 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.notEqual(nouveau, ancien);
       assert.deepEqual(await ligne('SELECT membre_id FROM titre WHERE id = $1', [m.titres.devinB]), { membre_id: null });
       assert.equal(await compter('SELECT 1 FROM titre WHERE id = $1', [m.titres.pasDeCoteB]), 0);
-      assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.hugo.id]), 1, 'la marque reste');
+      assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.hugo.id]), 0, 'pas de marque');
+    });
+
+    test('Marie, sans cercle, entre dans « Amis » par le lien de Léa : sa marque part ; une entrée refusée ne l’efface pas', async () => {
+      // Une entrée refusée (sans lien, et sous le rond de Léa) : la marque reste.
+      await assert.rejects(commeJoueur(base, m.marie.id, (c) => c.query(
+        "INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES ($1, $2, $3, 'L', false, now())",
+        [randomUUID(), m.b.id, m.marie.id])), (e: { code?: string }) => e.code === 'EL004' || e.code === '42501', 'refusée');
+      assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.marie.id]), 1, 'la marque reste');
+      await entrer(base, m.b, await inviter(base, m.b, m.lea), m.marie);
+      assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.marie.id]), 0, 'la marque part');
+      assert.deepEqual((await lire(m.marie.id, '/api/etat')).json.donnees.parcours, { etape: 'jeu' });
+    });
+
+    test('Marie quitte « Amis », de nouveau son dernier cercle : la marque revient, et 5.1 n’est pas son premier cercle', async () => {
+      assert.deepEqual((await quitter(m.marie.id, m.b.id)).json.donnees, { quitte: true });
+      assert.deepEqual((await base.admin.query("SELECT jour, cercle_id FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.marie.id])).rows,
+        [{ jour: null, cercle_id: null }]);
+      assert.deepEqual((await lire(m.marie.id, '/api/etat')).json.donnees.parcours, { etape: 'nommer_cercle', premierCercle: false });
     });
 
     test('« Tout effacer » après « Quitter » : la marque part avec le compte', async () => {
-      const r = await s.demande('POST', '/api/tout-effacer', { jeton: await sessionDe(m.hugo.id), corps: { confirmation: 'tout-effacer', apple: null } });
+      assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.marie.id]), 1);
+      const r = await s.demande('POST', '/api/tout-effacer', { jeton: await sessionDe(m.marie.id), corps: { confirmation: 'tout-effacer', apple: null } });
       assert.deepEqual(r.json.donnees, { efface: true, voie: 'apple', revoque: false });
-      assert.equal(await compter('SELECT 1 FROM vu WHERE joueur_id = $1', [m.hugo.id]), 0);
-      assert.deepEqual(await restesDuJoueur(base.module('menage'), m.hugo.id), []);
+      assert.equal(await compter('SELECT 1 FROM vu WHERE joueur_id = $1', [m.marie.id]), 0);
+      assert.deepEqual(await restesDuJoueur(base.module('menage'), m.marie.id), []);
     });
 
     test('la marque se garde sans jour ni cercle : la base refuse les autres formes ; le téléphone ne peut pas la poser', async () => {

@@ -18,7 +18,7 @@
 -- journal des effacements, qui le fera effacer en entier après une restauration, les remplace (src/base/effacement.ts).
 -- Il n'est lu qu'avant une restauration (src/base/LISEZMOI.md, « Restaurer une sauvegarde »).
 -- La marque `cercle_quitte` reste à part, sans cercle ni date : le journal a un autre but et une vie courte (Juridique,
--- même avis, point 3).
+-- même avis, point 3). Sa vie à elle est la partie 2.
 --
 -- Qui fait quoi :
 -- - le jeu écrit la ligne du partant, au nom de celui-ci, dans la transaction de son départ ; il ne la lit pas, ne la
@@ -43,3 +43,24 @@ CREATE POLICY depart_menage ON depart FOR ALL
 CREATE POLICY depart_proprietaire ON depart FOR SELECT USING (module_courant() = 'proprietaire');
 CREATE POLICY depart_jeu_depart ON depart FOR INSERT
   WITH CHECK (module_courant() = 'jeu' AND joueur_id = joueur_courant());
+
+-- 2. LA MARQUE « A QUITTÉ UN CERCLE » PART DÈS QUE LE JOUEUR EST DE NOUVEAU DANS UN CERCLE (demande du coordinateur,
+-- tâche 3 ; relecture de D-115, correction 1). Elle ne sert qu'à choisir les mots de 5.1 pour un compte sans aucun
+-- cercle (`premierCercle`, src/serveur/routes/quitter.ts) : « Quitter » ne la pose plus qu'au départ qui le laisse sans
+-- cercle, et la base l'efface ici, à toute entrée dans un cercle (le sien qu'il crée, ou celui d'un autre), par quelque
+-- chemin que ce soit. Le prochain départ qui le laisse sans cercle la repose. Ainsi aucun joueur qui a un cercle ne la
+-- porte : « Elle part dès que tu es de nouveau dans un cercle » est vrai pour tous.
+-- Après l'entrée (AFTER), donc après les refus de membre_avant_entree, sous ses verrous du cercle et du joueur : une
+-- entrée refusée ne l'efface pas, et un départ au même instant passe avant ou après, jamais entre les deux.
+-- Sous le module interne de la cloison, comme membre_avant_depart (migration de cloisonnement) : la règle
+-- `vu_cloison_depart` lui permet d'effacer ; aucun droit nouveau.
+CREATE FUNCTION membre_apres_entree() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path FROM CURRENT AS $$
+DECLARE ancien text := current_setting('elenchos.module', true);
+BEGIN
+  PERFORM set_config('elenchos.module', 'cloison', true);
+  DELETE FROM vu v WHERE v.joueur_id = NEW.joueur_id AND v.objet = 'cercle_quitte';
+  PERFORM set_config('elenchos.module', coalesce(ancien, ''), true);
+  RETURN NULL;
+END $$;
+REVOKE ALL ON FUNCTION membre_apres_entree() FROM PUBLIC;
+CREATE TRIGGER membre_apres_entree AFTER INSERT ON membre FOR EACH ROW EXECUTE FUNCTION membre_apres_entree();

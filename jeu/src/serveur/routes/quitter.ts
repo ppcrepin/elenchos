@@ -29,8 +29,9 @@
 //    - sa ligne au journal des départs (le joueur, le cercle, le jour ; migration `…-departs.sql`) : si une
 //      sauvegarde est restaurée, `rejouerLesDeparts` (src/serveur/restauration.ts) refait ce départ (P-32 élargi aux
 //      départs ; src/base/LISEZMOI.md, « Restaurer une sauvegarde ») ;
-//    - la marque `cercle_quitte` (la migration de « Quitter », `…-quitter.sql`), sans jour ni cercle : elle seule dira,
-//      s'il n'a plus de cercle, que 5.1 n'est pas son premier cercle ;
+//    - s'il part de son dernier cercle, la marque `cercle_quitte` (la migration de « Quitter », `…-quitter.sql`), sans
+//      jour ni cercle : elle seule dira, sans cercle, que 5.1 n'est pas son premier cercle. La base l'efface dès qu'il
+//      est de nouveau dans un cercle (migration des départs, partie 2) : aucun joueur qui a un cercle ne la porte ;
 // 2. sous le module du ménage : le cercle, s'il est resté sans membre, part avec son histoire (src/base/effacement.ts,
 //    `effacerCercleQuitte` ; CONTRAT.md, 2.6), sous le verrou du cercle : une entrée au même instant finit d'abord, et
 //    le cercle reste (revue de code du lot 7, constat 1). Le jeu n'a pas le droit d'effacer un cercle (roles.ts). Rejoué une fois
@@ -73,7 +74,8 @@ export type Depart = { readonly joueur: string; readonly cercle: string; readonl
 
 /** Le départ lui-même (premier temps, plus haut), dans une transaction du module du jeu déjà ouverte au nom du joueur,
  *  l'instant `instant` déjà déclaré (`elenchos.instant`) : les verrous, l'accroche de Deviner, ses tempéraments de la
- *  personne s'il part de son dernier cercle, sa place, sa ligne au journal des départs, datée `jour`, puis la marque.
+ *  personne s'il part de son dernier cercle, sa place, sa ligne au journal des départs, datée `jour`, puis, s'il part
+ *  de son dernier cercle, la marque.
  *  Rend le numéro du cercle quitté, tel que la base l'écrit, ou null s'il n'en est pas membre (rien n'a bougé). Sert à
  *  la route, et au rejeu des départs après une restauration (`rejouerLesDeparts`, src/serveur/restauration.ts). */
 export async function partir(c: pg.ClientBase, p: { joueur: string; cercle: string; instant: Date; jour: string },
@@ -91,13 +93,14 @@ export async function partir(c: pg.ClientBase, p: { joueur: string; cercle: stri
   // Son dernier cercle : ses tempéraments de la personne partent aussi, avant sa place (la base ne les montre en
   // écriture qu'à ses proches, dont il n'est plus sans cercle). Sous le verrou du joueur, une entrée ailleurs ne peut
   // pas se glisser entre ce compte et le départ.
-  const places = await c.query('SELECT 1 FROM membre WHERE joueur_id = $1', [p.joueur]);
-  if (places.rowCount === 1) await c.query('DELETE FROM temperament WHERE joueur_id = $1', [p.joueur]);
+  const dernier = (await c.query('SELECT 1 FROM membre WHERE joueur_id = $1', [p.joueur])).rowCount === 1;
+  if (dernier) await c.query('DELETE FROM temperament WHERE joueur_id = $1', [p.joueur]);
   await c.query('DELETE FROM membre WHERE id = $1 AND joueur_id = $2', [place.membre, p.joueur]);
   // Sans cible : le jeu n'a que le droit d'écrire cette ligne, et une cible lui demanderait de lire la table.
   await c.query('INSERT INTO depart (joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
     [p.joueur, place.cercle.id, p.jour]);
-  await c.query('INSERT INTO vu (joueur_id, objet) VALUES ($1, $2) ON CONFLICT DO NOTHING', [p.joueur, MARQUE_QUITTE]);
+  // La marque, au départ qui le laisse sans cercle seulement (relecture de D-115, correction 1).
+  if (dernier) await c.query('INSERT INTO vu (joueur_id, objet) VALUES ($1, $2) ON CONFLICT DO NOTHING', [p.joueur, MARQUE_QUITTE]);
   return place.cercle.id;
 }
 
@@ -105,8 +108,8 @@ export function creerQuitter(d: DependancesRoutes, parties: { avantDepart: Avant
   table: TableDuModule<'quitter'>;
   premierCercle(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<boolean>;
 } {
-  /** `Parcours.premierCercle` (5.1) : faux dès que le joueur a quitté un cercle. Lu seulement pour un compte sans cercle
-   *  (etat.ts) : il n'a pu y revenir qu'en quittant le dernier. */
+  /** `Parcours.premierCercle` (5.1) : faux si le joueur est sans cercle pour avoir quitté le dernier. Lu seulement pour
+   *  un compte sans cercle (etat.ts) ; la marque n'existe d'ailleurs que chez lui. */
   async function premierCercle(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<boolean> {
     const r = await c.query('SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = $2', [ctx.session.joueur, MARQUE_QUITTE]);
     return (r.rowCount ?? 0) === 0;
