@@ -85,6 +85,12 @@ export const LIMITES = {
   /** `POST /api/accord` sans session, pour un même lien (I4) : chaque accord crée un joueur provisoire. */
   accordParLien: 3,
   recu: 3000,
+  /** `POST /coupure` : les refus du lien (faux jeton, lien retiré, corps sans lien), par client et en tout. Seuls les
+   *  refus comptent, dans des seaux à eux : le jeton juste n'y passe pas (il est reconnu d'abord, en mémoire :
+   *  coupure.ts, `lienConnu`), et rien de la coupure ne puise dans les seaux des joueurs (revue de code de la coupure,
+   *  constat 2). */
+  coupureRefus: 30,
+  coupureRefusEnTout: 300,
 };
 
 export type DependancesServeur = {
@@ -171,6 +177,8 @@ export function creerServeur(d: DependancesServeur): Server {
     creerEnTout: creerCompteur(horloge, LIMITES.creerEnTout),
     accordParLien: creerCompteur(horloge, LIMITES.accordParLien),
     recu: creerCompteur(horloge, LIMITES.recu),
+    coupureRefus: creerCompteur(horloge, LIMITES.coupureRefus),
+    coupureRefusEnTout: creerCompteur(horloge, LIMITES.coupureRefusEnTout),
   };
   // L'oubli dans le temps (limiteur.ts) : toutes les 30 secondes, même sans demande ; arrêté avec le serveur.
   const oubli = setInterval(() => { for (const c of Object.values(compteurs)) c.oublier(); }, PAS_DE_L_OUBLI_MS);
@@ -356,18 +364,27 @@ export function creerServeur(d: DependancesServeur): Server {
   }
 
   /** `POST /coupure` (coupure.ts) : depuis la page de la coupure seulement (l'adresse publique), sans rien après « ? »,
-   *  sous le limiteur des demandes sans session, un corps JSON. Rend l'état, ou le refus du lien. */
+   *  un corps JSON. Rend l'état, ou le refus du lien. Le limiteur : un jeton qui répond à l'empreinte que ce serveur a
+   *  lue n'y passe jamais ; tout autre passe par les seaux des refus (`coupureRefus`, par client et en tout), compté
+   *  d'avance et rendu si le lien est finalement accepté (un lien refait il y a moins de 10 secondes). */
   async function echangeDeCoupure(c: Coupure, req: IncomingMessage, res: ServerResponse, requeteAvecQuestion: boolean,
     suivi: Suivi): Promise<Route> {
     entetesCommuns(res, false);
     suivi.route = 'POST /coupure';
     if (req.headers.origin !== config.adressePublique) throw new ErreurDemande('origine_refusee');
     if (requeteAvecQuestion) throw new ErreurDemande('requete_invalide');
-    if (!passer(sansSession(clientDe(req)))) {
+    const corps = await lireJson(req);
+    const seaux: [Compteur, string][] = [[compteurs.coupureRefus, clientDe(req)], [compteurs.coupureRefusEnTout, '']];
+    const connu = c.lienConnu(corps?.jeton);
+    if (!connu && !passer(seaux)) {
       suivi.detail = 'trop de demandes';
       throw new ErreurDemande('trop_de_demandes');
     }
-    const r = await c.traiter(await lireJson(req));
+    const r = await c.traiter(corps);
+    // Compté d'avance s'il était inconnu : rendu s'il est accepté. Connu en mémoire mais refusé par la base (un lien
+    // retiré il y a moins de 10 secondes) : compté comme un refus.
+    if (!connu && r.statut === 200) for (const [k, cle] of seaux) k.rendre(cle);
+    if (connu && r.statut === 403) for (const [k, cle] of seaux) k.compter(cle);
     if (r.statut === 403) suivi.detail = 'lien de coupure refuse';
     res.writeHead(r.statut, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify(r.corps));

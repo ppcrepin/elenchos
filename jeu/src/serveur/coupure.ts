@@ -9,7 +9,9 @@
 //
 // L'empreinte. La base ne garde que l'empreinte SHA-256 du jeton, sans clé du serveur : changer SECRET_SESSION pendant
 // une fuite ne casse pas le lien. Elle est relue en base à chaque `POST /coupure` (un lien retiré ne vaut plus, sur
-// aucun serveur) et comparée à temps constant. Un seul lien vaut à la fois.
+// aucun serveur) et comparée à temps constant. Un seul lien vaut à la fois. Le serveur garde aussi en mémoire la
+// dernière empreinte lue (`lienConnu`) : un jeton qui y répond n'est jamais retenu par le limiteur (serveur.ts ; revue de
+// code de la coupure, constat 2), et une avalanche de faux jetons ne peut pas empêcher la coupure.
 //
 // L'état. Une ligne en base (`coupure.coupe_depuis`) : un redémarrage, une installation (deux conteneurs tournent
 // ensemble un moment) ou un plantage ne rouvrent jamais le jeu. Le serveur la lit avant d'écouter (principal.ts : s'il
@@ -100,6 +102,9 @@ export type ReponseCoupure =
 export type Coupure = {
   /** Vrai si le jeu est coupé, selon le dernier état connu ; vrai aussi tant qu'aucune lecture n'a réussi. */
   estCoupe(): boolean;
+  /** Vrai si `jeton` répond à la dernière empreinte lue en base (à temps constant). Ne lit pas la base : c'est le tri du
+   *  limiteur, pas la décision, que `traiter` prend toujours sur l'empreinte relue. */
+  lienConnu(jeton: unknown): boolean;
   /** La première lecture, avant d'écouter. Lève si la base ne répond pas : le serveur ne démarre pas. */
   lire(): Promise<void>;
   /** Une relecture : le dernier état connu tient si la base ne répond pas. Ne lève jamais. */
@@ -200,6 +205,7 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
   let generation = 0;
   let attente: { annuler(): void } | null = null;
   let enPanne = false;
+  let empreinteConnue: string | null = null;
   let file: Promise<unknown> = Promise.resolve();
 
   // La page et ses fichiers, faits une fois : un fichier manquant arrête le démarrage.
@@ -225,7 +231,8 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
   }
 
   /** Prend l'état lu ou écrit en base. Un changement s'écrit au journal et arrête ou relance le planificateur. */
-  function appliquer(depuis: Date | null): void {
+  function appliquer(depuis: Date | null, empreinte?: string | null): void {
+    if (empreinte !== undefined) empreinteConnue = empreinte;
     const avant = etat;
     const apres = depuis === null ? 'ouvert' : 'coupe';
     etat = apres;
@@ -244,7 +251,7 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
       try {
         const l = await lireLaLigne();
         enPanne = false;
-        appliquer(l.coupe_depuis);
+        appliquer(l.coupe_depuis, l.empreinte_lien);
       } catch (e) {
         // Le dernier état connu tient. Une seule ligne au journal par panne, pas une toutes les 10 secondes.
         if (!enPanne) d.journal.ecrire({ evenement: 'coupure', erreur: typeErreur(e) });
@@ -265,7 +272,11 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
 
   return {
     estCoupe: () => etat !== 'ouvert',
-    lire: () => enFile(async () => { appliquer((await lireLaLigne()).coupe_depuis); }),
+    lienConnu: (jeton) => typeof jeton === 'string' && lienDeCoupureValable(jeton, empreinteConnue),
+    lire: () => enFile(async () => {
+      const l = await lireLaLigne();
+      appliquer(l.coupe_depuis, l.empreinte_lien);
+    }),
     relire,
     demarrer() {
       if (enMarche) return;
@@ -285,7 +296,7 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
       if (demande === null) return Promise.resolve(refus);
       return enFile(async () => {
         const l = await lireLaLigne();
-        appliquer(l.coupe_depuis);
+        appliquer(l.coupe_depuis, l.empreinte_lien);
         if (!lienDeCoupureValable(demande.jeton, l.empreinte_lien)) return refus;
         if (demande.action === 'lire') return reponse(l.coupe_depuis);
         // L'empreinte est redite dans le changement : un lien retiré entre-temps ne change rien.

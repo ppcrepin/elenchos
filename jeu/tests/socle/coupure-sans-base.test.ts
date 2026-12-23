@@ -15,6 +15,8 @@
 // - la relecture : toutes les 10 secondes ; la base en panne, le dernier état tient ; avant la première lecture, coupé ;
 //   une relecture partie avant un changement ne le défait pas ;
 // - le planificateur arrêté puis relancé pendant un tour ne fait jamais deux boucles ;
+// - le limiteur : un jeton juste n'est jamais refusé ; les refus ont leurs seaux, à part de ceux des joueurs
+//   (revue de code de la coupure, constat 2) ;
 // - 18h : coupé pendant la lecture du texte du soir, rien ne part ; coupé entre un verrou et son envoi, rien ne part, et
 //   l'envoi retenu part à la réouverture, sous son verrou, une fois (revue de code de la coupure, constat 1).
 
@@ -42,7 +44,7 @@ import { creerPlanificateur, type Minuteur } from '../../src/serveur/planificate
 import { creerPorteWeb } from '../../src/serveur/porte-web.ts';
 import { DOSSIER_PAGES } from '../../src/serveur/preparation.ts';
 import type { TableDesRoutes } from '../../src/serveur/routeur.ts';
-import { ATTENTE_COUPURE_S, creerServeur, ORIGINE_APPLICATION } from '../../src/serveur/serveur.ts';
+import { ATTENTE_COUPURE_S, creerServeur, LIMITES, ORIGINE_APPLICATION } from '../../src/serveur/serveur.ts';
 
 const ADRESSE = 'https://elenchos.exemple.invalid';
 const MIDI = instantParis('2026-12-23', 12, 0);
@@ -725,4 +727,53 @@ test('18h : coupé entre le verrou et l’envoi, rien ne part ; rouvert le même
     assert.deepEqual(s.partis[sorte].slice(0, 8).map((x) => x.envoi).sort(), [...pris[sorte].values()].sort(), `${sorte} : les retenus d’abord`);
   }
   s.p.arreter();
+});
+
+// --- Le limiteur (revue de code de la coupure, constat 2) -------------------------------------------------------------
+
+test('le limiteur : un jeton juste n’est jamais refusé, même après une avalanche de faux jetons ; les refus ont leurs seaux, et la coupure ne puise pas dans ceux des joueurs', async () => {
+  assert.deepEqual([LIMITES.coupureRefus, LIMITES.coupureRefusEnTout], [30, 300]);
+  // La limite haute des demandes sans session, abaissée pour l'essai : si la coupure y puisait encore, l'avalanche la
+  // viderait, et le jeton juste comme l'application recevraient 429.
+  const avant = LIMITES.sansSessionEnTout;
+  LIMITES.sansSessionEnTout = 100;
+  const { jeton, base } = lienEtBase(null);
+  let m: Monte;
+  try {
+    m = await monter({ base, complements: { CONTAINER: '1' } });
+  } finally {
+    LIMITES.sansSessionEnTout = avant;
+  }
+  const depuis = (client: string) => ({ origin: ADRESSE, 'x-forwarded-for': client });
+  try {
+    // Un client : trente faux jetons refusés (403), puis 429.
+    for (let i = 0; i < 30; i += 1) assert.equal((await poster(m, { jeton: jetonAuHasard(), action: 'couper' }, depuis('198.51.100.1'))).statut, 403);
+    assert.equal((await poster(m, { jeton: jetonAuHasard(), action: 'couper' }, depuis('198.51.100.1'))).statut, 429);
+    assert.equal(derniere(m).detail, 'trop de demandes');
+    // Neuf autres : le seau de tous les refus est vide (300) ; un faux jeton d'un client neuf reçoit 429.
+    for (let c = 2; c <= 10; c += 1) {
+      for (let i = 0; i < 30; i += 1) assert.equal((await poster(m, { jeton: jetonAuHasard(), action: 'lire' }, depuis(`198.51.100.${c}`))).statut, 403);
+    }
+    assert.equal((await poster(m, { jeton: jetonAuHasard(), action: 'couper' }, depuis('198.51.100.99'))).statut, 429);
+    const lectures = base.requetes;
+    // Le jeton juste passe, du client bloqué comme d'un autre, autant de fois qu'il faut.
+    for (let i = 0; i < 40; i += 1) assert.equal((await poster(m, { jeton, action: 'lire' }, depuis('198.51.100.1'))).statut, 200);
+    assert.equal((await poster(m, { jeton, action: 'couper' }, depuis('198.51.100.99'))).statut, 200);
+    assert.equal(m.coupure?.estCoupe(), true);
+    assert.equal((await poster(m, { jeton, action: 'rouvrir' }, depuis('198.51.100.1'))).statut, 200);
+    assert.ok(base.requetes > lectures);
+    // Les seaux des joueurs n'ont pas bougé : l'application passe, d'un client de l'avalanche comme d'un client neuf.
+    assert.equal((await m.demande('GET', '/api/etat', { entetes: { ...app, 'x-forwarded-for': '198.51.100.1' } })).statut, 200);
+    assert.equal((await m.demande('GET', '/api/etat', { entetes: { ...app, 'x-forwarded-for': '198.51.100.200' } })).statut, 200);
+    // Un lien refait à l'instant (l'outil, sur un autre conteneur) : tant que ce serveur ne l'a pas relu, il passe par les
+    // seaux des refus, ici vides ; dès la relecture (10 secondes au plus), il passe.
+    const nouveau = jetonAuHasard();
+    base.ligne.empreinte_lien = empreinteDuLienDeCoupure(nouveau);
+    assert.equal((await poster(m, { jeton: nouveau, action: 'lire' }, depuis('198.51.100.1'))).statut, 429);
+    await m.coupure?.relire();
+    assert.equal((await poster(m, { jeton: nouveau, action: 'lire' }, depuis('198.51.100.1'))).statut, 200);
+    assert.ok(!m.journal.join('').includes(jeton) && !m.journal.join('').includes(nouveau));
+  } finally {
+    await m.fin();
+  }
 });
