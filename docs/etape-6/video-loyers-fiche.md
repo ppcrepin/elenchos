@@ -1,6 +1,6 @@
 # La fiche arrêtée de la vidéo des loyers (Contenu)
 
-*Arrêtée le 23 décembre 2026, d'après la fiche révisée (`rapports/video-loyers-fiche-revisee.md`), la seconde passe de fidélité (`rapports/video-loyers-fidelite-2.md`, corrections 1 à 10), la seconde lecture à l'aveugle (`rapports/video-loyers-aveugle-2.md`) et l'avis de Juridique (`rapports/video-loyers-juridique.md`). Les choix de l'orchestrateur sont appliqués tels quels. Les lignes 2 et 3 sont nouvelles (partie 2). Le texte de la vidéo est recopié mot pour mot dans `jeu/outils/video/ecrans-video.ts`, qui calcule la phrase du jour, la ligne du vote et la ligne du cercle avec les règles du jeu.*
+*Arrêtée le 23 décembre 2026, d'après la fiche révisée (`rapports/video-loyers-fiche-revisee.md`), la seconde passe de fidélité (`rapports/video-loyers-fidelite-2.md`, corrections 1 à 10), la seconde lecture à l'aveugle (`rapports/video-loyers-aveugle-2.md`) et l'avis de Juridique (`rapports/video-loyers-juridique.md`). Les choix de l'orchestrateur sont appliqués tels quels. Elle a ensuite passé les relectures de la version finale : Cohérence (`rapports/video-loyers-coherence.md`, corrections appliquées), la fidélité (`rapports/video-loyers-fidelite-3.md`, fidèle) et la lecture à l'aveugle (`rapports/video-loyers-aveugle-3.md`). Les lignes 2 et 3 sont nouvelles (partie 2). Le texte de la vidéo est recopié mot pour mot dans `jeu/outils/video/ecrans-video.ts`, qui calcule la phrase du jour, la ligne du vote et la ligne du cercle avec les règles du jeu.*
 
 *Les noms des orateurs figurent ici pour le registre et les vérifications. Aucun n'apparaît dans la vidéo.*
 
@@ -38,13 +38,15 @@
 
 **Ligne du vote**, calculée par `voteAffiche` : « Texte adopté. », puis « Le 19 novembre 2026. C'était le vote définitif du Parlement. ». C'est le scrutin n° 10062 sur l'ensemble (148 pour, 95 contre, 4 abstentions).
 
-**Mentions de Juridique** :
-- « Scrutin n° 10062 du 19 novembre 2026 · Source : Assemblée nationale », sur les plans du texte ;
-- « Proches et réponses inventés. », sur les plans du cercle.
+**Mentions de Juridique**, adaptées par l'équipe (décidé par délégation, D-102 ; `rapports/video-loyers-coherence.md`, corrections 2 et 8) :
+- « Adopté définitivement le 19 novembre 2026 · Scrutin n° 10062 », puis « Source : Assemblée nationale », en deux lignes, sur les plans du texte. Elle dit l'issue du vote, faute de plan du vote ;
+- « Proches et réponses inventés. », dans l'étiquette, depuis la première réponse de « Toi » (son toucher sur « Favorable », 9,67 s) jusqu'à la fin des plans du cercle (50,0 s), portrait et table du lendemain compris. Sur le premier plan du texte, avant cette réponse, elle reste cachée.
+
+La mention 1 de Juridique n'est pas reprise mot pour mot : les deux lignes de l'application en tiennent lieu. La mention 2 passe du plan du vote aux plans du texte. Lectures de l'équipe, à confirmer par Juridique.
 
 **Mentions de l'application, visibles sur l'écran du texte** : « Un vrai texte de l'Assemblée nationale · auteur masqué » et « Résumé et raisons rédigés avec une IA, d'après le texte et les débats. ».
 
-**Ce qui n'est pas dans les 61,80 s** : la ligne du vote et la ligne du cercle. Elles sont calculées et gardées dans les écrans « 9-vote » de l'outil, mais le plan du vote n'est plus dans la vidéo depuis sa version 2.
+**Ce qui n'est pas dans les 61,80 s** : la ligne du vote et la ligne du cercle. Elles sont calculées et gardées dans les écrans « 9-vote » de l'outil, mais le plan du vote n'est plus dans la vidéo depuis sa version 2. L'issue du vote est dite dans la mention du scrutin.
 
 ## 2. Les lignes et leurs appuis
 
@@ -71,7 +73,7 @@ Elle remplace « Seulement là où c'est déjà le cas, et une ville pourrait de
 | « à en sortir » | « La fin du dispositif » sur son territoire, en mots simples. | I bis |
 | « plus tôt », retiré | Redondant : après 2028, le plafond s'arrête de toute façon. C'était l'une des deux assurances relevées par la lecture à l'aveugle. | — |
 
-*Limite* : le I bis donne aussi à l'intercommunalité qui a demandé le dispositif le droit d'y mettre fin, et à chaque commune celui de le garder. La ligne n'en dit rien. Le droit de sortie reste, par nature, une souplesse du texte : c'est sa mesure nouvelle, on ne peut pas l'ôter sans trahir le texte. La ligne n'a pas été relue à l'aveugle.
+*Limite* : le I bis donne aussi à l'intercommunalité qui a demandé le dispositif le droit d'y mettre fin, et à chaque commune celui de le garder. La ligne n'en dit rien. Le droit de sortie reste, par nature, une souplesse du texte : c'est sa mesure nouvelle, on ne peut pas l'ôter sans trahir le texte. Relue par la fidélité (fidèle) et à l'aveugle (« léger frottement » entre « resteraient les mêmes » et « chacune pourrait demander à en sortir »), sans correction.
 
 ### Ligne 3
 
@@ -81,19 +83,19 @@ Elle remplace « Tout propriétaire devrait déclarer ses loyers aux impôts dè
 
 | Mots | Pourquoi | Appui |
 |---|---|---|
-| « Partout en France » | Lève la contradiction : la ligne 2 parle des villes encadrées, la ligne 3 d'une mesure nationale. | Article 1496 ter du code général des impôts, de portée nationale ; Olivier Fayssat, § 4233589 : la déclaration « ne concernerait pas seulement les communes soumises à l'encadrement » |
+| « Partout en France » | Lève la contradiction : la ligne 2 parle des villes encadrées, la ligne 3 d'une mesure nationale. | Article 1496 ter du code général des impôts, sans aucune limite de territoire ; Olivier Fayssat, § 4233589 : la déclaration « ne concernerait pas seulement les communes soumises à l'encadrement » |
 | « les loyers » | Le sujet est la chose déclarée, plus la personne visée : « Tout propriétaire […] ses loyers » évoquait un contrôle de chacun. | Article 2, I : le « montant hors charges locatives » du loyer |
-| « seraient à déclarer » | Dit l'obligation sans « devrait », qui pèse sur une personne. Conditionnel, comme les lignes 1 et 2. | Rapport n° 3432 : la déclaration « ne deviendra obligatoire qu'à compter du 1er janvier 2029 » ; elle n'est aujourd'hui « renseignée » que « pour 65 % des biens loués » |
+| « seraient à déclarer » | Dit l'obligation sans « devrait », qui pèse sur une personne. Conditionnel, comme les lignes 1 et 2. | Article 1496 ter : les propriétaires des locaux loués « sont tenus de déclarer à l'administration » le « montant du loyer » ; rapport n° 3432 : la déclaration « ne deviendra obligatoire qu'à compter du 1er janvier 2029 » ; elle n'est aujourd'hui « renseignée » que « pour 65 % des biens loués » |
 | « aux impôts » | L'administration fiscale, en mot courant. « Au fisc » est plus chargé ; « à l'administration fiscale » ferait passer la ligne au-dessus de 90 signes. Gardé : c'est le fait lui-même. | Code général des impôts ; livre des procédures fiscales (article 2, II) |
-| « dès 2027, au lieu de 2029 » | Le contenu de la mesure : la date avance de deux ans. | Article 2, III (« 2029 » devient « 2027 ») et V (entrée en vigueur au 1er janvier 2027) |
+| « dès 2027, au lieu de 2029 » | Le contenu de la mesure : la date avance de deux ans, et l'obligation vaut chaque année à partir de 2027. « Dès » est aussi le mot d'un opposant, Olivier Fayssat : « rendue obligatoire dès 2027, soit deux ans plus tôt que prévu ». | Loi n° 2026-1072 du 21 novembre 2026, article 2, III (« 2029 » devient « 2027 » dans la loi de finances pour 2020, article 146, X, A) et V (entrée en vigueur au 1er janvier 2027) |
 
-*Variante plus neutre, plus lourde* : « Partout en France, les loyers seraient déclarés aux impôts à partir de 2027, et non 2029. » (89 signes). « Dès » souligne un peu l'accélération ; « à partir de » non.
+*Variante plus neutre, plus lourde, non retenue* : « Partout en France, les loyers seraient déclarés aux impôts à partir de 2027, et non 2029. » (89 signes). « Dès » souligne un peu l'accélération ; « à partir de » non, mais « seraient déclarés » dit moins l'obligation. La fidélité recommande de garder la ligne telle quelle, et déconseille « en 2027 », qui se lirait comme une seule année.
 
-*Limites* : la ligne n'a pas été relue à l'aveugle. L'article du code lui-même n'a pas été lu : une exception, pour le parc social ou l'outre-mer par exemple, n'est pas exclue.
+*Limites* : l'article 1496 ter est lu dans sa rédaction de 2019 (loi de finances pour 2020, article 52, sur le site de l'Assemblée), pas dans sa version en vigueur. Il n'exclut ni le parc social (ses loyers sont seulement écartés du calcul des tarifs) ni l'outre-mer ; une exception ajoutée depuis 2020 n'est pas exclue, mais jugée peu probable par la fidélité. Les collectivités à fiscalité propre, comme la Polynésie française ou la Nouvelle-Calédonie, ne relèvent pas du code : cela vient de la mémoire du vérificateur, sans source lue, et reste sans portée pour un résumé en trois lignes. La lecture à l'aveugle trouve cette ligne la plus obscure des trois (qui déclare, et pourquoi ?), et « aux impôts » et « dès 2027 » très légèrement défavorables.
 
 ## 3. Les raisons et leurs orateurs (registre)
 
-Quatre groupes différents, deux « pour » et deux « contre », une raison inattendue de chaque côté (règle A.7).
+Quatre groupes différents, deux « pour » et deux « contre ». Pour les raisons inattendues, voir la partie 7.
 
 1. **Valérie Létard**, Libertés, Indépendants, Outre-mer et Territoires (PA227089).
    - Membre du groupe depuis le 8 novembre 2025. Vote pour aux scrutins n° 10062 et n° 10055, sans délégation.
@@ -110,7 +112,7 @@ Quatre groupes différents, deux « pour » et deux « contre », une raison ina
    - La formule retenue est celle de la fidélité (correction 2) : elle garde ce qui distingue l'oratrice, construire au lieu de plafonner.
 
 **Notes pour le registre** :
-- Valérie Létard juge le dispositif « loin d'être satisfaisant en l'état » (§ 4234254).
+- Valérie Létard juge le dispositif « loin d'être satisfaisant en l'état » (§ 4234254). Elle parle des soixante-dix villes en zone tendue, pas de tout loyer élevé : la raison 1 est une maxime un peu plus générale que son propos. Elle demande une « disposition intermédiaire » et défend en même temps les propriétaires et la construction.
 - L'idée que l'encadrement ne bâtit rien est aussi dite par Patricia Maussion, favorable au texte : il « ne crée pas un seul logement » (§ 4232547). La raison 4 retient donc la proposition propre à l'oratrice (construire), pas ce constat partagé.
 - Le groupe de Patricia Maussion « ne s'opposera pas » et « ne donne pas un blanc-seing ».
 
@@ -133,7 +135,7 @@ Quatre groupes différents, deux « pour » et deux « contre », une raison ina
 
 ## 6. Ce que fait le texte
 
-D'après le texte adopté n° 368, « adopté sans modification, en deuxième lecture » ; c'est la loi du 21 novembre 2026.
+D'après le texte adopté n° 368, « adopté sans modification, en deuxième lecture » ; c'est la loi n° 2026-1072 du 21 novembre 2026, publiée au Journal officiel du 22 novembre 2026 (dossier législatif).
 
 - **Article 1er**, qui modifie l'article 140 de la loi n° 2018-1021 :
   - **I, A** : dix ans au lieu de huit, donc jusqu'en novembre 2028.
@@ -155,24 +157,27 @@ D'après le texte adopté n° 368, « adopté sans modification, en deuxième le
 - Aucun mot de valeur dans les lignes ni dans les raisons ; aucun nom de député à l'écran (vérifié sur les écrans gardés et sur les deux fichiers de l'outil).
 - Raisons de 10 à 12 mots, une phrase, un point final, moins de 110 signes ; lignes de moins de 90 signes ; titre de 46 signes.
 - Quatre groupes : LIOT, Les Démocrates, RN, Droite Républicaine.
-- Côtés et raisons inattendues conformes à la règle A.7.
+- Côtés conformes à la règle A.7. Raisons inattendues : la 2 est confirmée à l'aveugle ; la 4 ne l'est pas (ancienne formule lue « attendue » ; nouvelle formule rangée à l'aveugle du côté « le privé », « probable », alors que la fiche la classe sans pôle). La règle « un inattendu de chaque côté, ou aucun » n'est pas établie pour ce texte. Sans effet sur la vidéo : « Toi » choisit la raison 1, et ce texte n'est jamais servi dans le jeu.
 - Phrase du jour, ligne du vote et ligne du cercle calculées par les règles du jeu, jamais recopiées.
-- Temps de lecture des mentions (signes ÷ 17 + 0,5 s) : la source du vote (67 signes, 4,4 s) reste environ 15 s ; « Proches et réponses inventés. » (29 signes, 2,2 s) environ 20 s.
+- Temps de lecture des mentions (signes ÷ 17 + 0,5 s) : la source du vote (88 signes, 5,7 s) reste 15,5 s ; « Proches et réponses inventés. » (29 signes, 2,2 s) environ 40 s.
 
 ## 8. Décisions antérieures touchées
 
-- **D-098 point 3** est appliqué : texte définitif, scrutin n° 10062, ligne du vote datée.
+- **D-098 point 3** est appliqué pour le thème et pour le texte définitif. Écart : la ligne du vote (« Texte adopté. » puis « Le 19 novembre 2026. C'était le vote définitif du Parlement. ») n'est pas dans la vidéo, qui n'a plus de plan du vote depuis sa version 2. L'issue est dite dans la mention du scrutin : « Adopté définitivement le 19 novembre 2026 ».
 - **D-076 point 2** est appliqué : vidéo pour la famille ; pas de version publique des loyers avant le 2 mai 2027 (Juridique, condition 8 non remplie).
-- **D-085 point 2**, écart à sa lettre : il nomme le curseur « Précaution · Innovation » pour le flou qui se resserre. Avec ce texte, le premier curseur devient « État · Privé », la tension du texte montré, resserré vers l'État comme la réponse de « Toi ». Le dessin, les temps et les largeurs ne changent pas : c'est le miroir exact de l'ancien. À confirmer.
+- **D-085 point 2**, écart à sa lettre : il nomme le curseur « Précaution · Innovation » pour le flou qui se resserre. Avec ce texte, le premier curseur devient « État · Privé », la tension du texte montré, resserré vers l'État comme la réponse de « Toi ». Le dessin, les temps et les largeurs ne changent pas : c'est le miroir exact de l'ancien. Décidé par délégation (D-102), à inscrire au journal ; dit au porteur dans le message de livraison ; renversable.
 - **D-090, D-091 et D-093** ne changent pas : Lumen, la promesse hors de la vidéo, ἔλεγχος seul une seconde, 61,80 s.
-- **D-070, D-071 et D-080** sont respectés. Les relectures de D-071 restent dues sur les nouveautés de cette fiche.
+- **D-070, D-071 et D-080** sont respectés. Relectures de D-071 sur la version finale, faites le 23 décembre :
+  - Cohérence : compatible avec réserves ; corrections appliquées (`rapports/video-loyers-coherence.md`) ;
+  - fidélité des lignes 2 et 3, des raisons 1 et 4 et de la mention : fidèle, aucune correction nécessaire (`rapports/video-loyers-fidelite-3.md`) ;
+  - lecture à l'aveugle de la version finale (`rapports/video-loyers-aveugle-3.md`) : globalement neutre ; tension retrouvée ; raison 1 rangée « l'État », sûr ; clarté 3,5 sur 5 pour un lecteur de 15 ans.
 
 ## 9. Limites
 
-1. **Pas relu à l'aveugle** : les lignes 2 et 3, la raison 1 sans « si » et la nouvelle raison 4. La raison 1 doit se lire « l'État », sinon la phrase du jour change. Les raisons 1 et 2 parlent toutes deux de durée : risque de confusion pour qui devine.
-2. **Droit consolidé non lu** (Légifrance hors périmètre) : article 140 de la loi de 2018, article 1496 ter du code général des impôts. Le champ de la ligne 1 repose sur le rapport n° 3432 ; celui de la ligne 3, sur le rapport, le texte adopté et un orateur.
+1. **Relectures** : la fidélité et la lecture à l'aveugle de la version finale sont faites (partie 8). Ce qui reste de la lecture à l'aveugle, sans correction : la ligne 3 est la plus obscure ; « À Paris, Lyon ou Lille » peut se lire comme une liste ; « un nouveau bail » laisse ouverte la question des loyers en cours ; le texte ne dit pas que l'encadrement s'arrêterait sans prolongation ; les raisons 3 et 4 sont les plus proches. Les mots « encadrement des loyers », « bail », « rendement », « épargnant » et « arrêt sec » peuvent bloquer un lecteur de 15 ans.
+2. **Droit consolidé non lu** (Légifrance hors périmètre) : article 140 de la loi de 2018 ; article 1496 ter du code général des impôts, lu seulement dans sa rédaction de 2019. Le champ de la ligne 1 repose sur le rapport n° 3432 ; celui de la ligne 3, sur cette rédaction, le rapport, le texte adopté et un orateur.
 3. **Faits lus par résumé** : la fonction de Valérie Létard à l'UDI et la présidence de Guillaume Kasbarian viennent de résumés de recherche (Juridique), sites non ouverts.
 4. **Pour le public**, Juridique préfère « jusqu'en novembre 2028 » (88 signes) à « jusqu'en 2028 ». Sans objet tant que la vidéo reste en famille.
-5. **La raison 4 a gardé le pôle « aucun »** de la fiche révisée ; la nouvelle formule n'a pas été reclassée.
+5. **La raison 4 a gardé le pôle « aucun »** de la fiche révisée, alors que la lecture à l'aveugle la range « le privé », probable. Sans effet sur la vidéo : elle y reste cachée, et la phrase du jour vient de la raison 1.
 
-*Renvois : D-070, D-071, D-076 point 2, D-080, D-085 point 2, D-090, D-091, D-093, D-098 point 3 ; `docs/etape-6/tensions.md` (A.7, E2) ; `rapports/video-clivant-juridique.md` (partie 4, conditions 4 à 8) ; `rapports/video-loyers-fiche-revisee.md`, `video-loyers-fidelite-2.md`, `video-loyers-aveugle-2.md`, `video-loyers-juridique.md`.*
+*Renvois : D-070, D-071, D-076 point 2, D-080, D-085 point 2, D-090, D-091, D-093, D-098 point 3, D-102 ; `rapports/video-loyers-coherence.md` ; `docs/etape-6/tensions.md` (A.7, E2) ; `rapports/video-clivant-juridique.md` (partie 4, conditions 4 à 8) ; `rapports/video-loyers-fiche-revisee.md`, `video-loyers-fidelite-2.md`, `video-loyers-fidelite-3.md`, `video-loyers-aveugle-2.md`, `video-loyers-aveugle-3.md`, `video-loyers-juridique.md`.*

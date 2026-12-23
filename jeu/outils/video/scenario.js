@@ -65,12 +65,14 @@
     p1: 'Le jeu ne demande pas / ce que tu penses.',
     p2: 'Il demande qui, / dans ton cercle, / a pensé ça.',
     fin: 'Fait pour l\u2019iPhone.',
-    // Les mentions de Juridique (rapports/video-clivant-juridique.md, partie 4), mot pour mot. La source du vote, sur les
-    // plans du texte : en deux lignes, la coupe tenant lieu du point médian qui sépare ses deux parties ; elle ne tient
-    // pas dans l'étiquette. « Proches et réponses inventés. », sur les plans du cercle : dans l'étiquette, à la place de
-    // « Texte inventé pour l'exemple », qui ne vaut plus pour un vrai texte. Le plan du vote, où Juridique plaçait la
-    // source, n'est plus dans la vidéo depuis la version 2.
-    scrutin: VIDEO.mentions.scrutin.split(/[\u00A0 ]·\s/).join(' / '),
+    // Les mentions de Juridique (rapports/video-clivant-juridique.md, partie 4), adaptées par l'équipe (D-102 ;
+    // rapports/video-loyers-coherence.md, corrections 2, 7 et 8). La source du vote, sur les plans du texte, en deux
+    // lignes ; elle dit l'issue (« Adopté définitivement le… »), parce que le plan du vote, où Juridique la plaçait, n'est
+    // plus dans la vidéo depuis la version 2. La mention « Vrai texte de l'Assemblée, résumé par Elenchos, avec une IA »
+    // n'est pas reprise : les deux lignes de l'application en tiennent lieu (« Un vrai texte de l'Assemblée nationale ·
+    // auteur masqué » ; « Résumé et raisons rédigés avec une IA… »). « Proches et réponses inventés. » : dans
+    // l'étiquette, à la place de « Texte inventé pour l'exemple », qui ne vaut plus pour un vrai texte.
+    scrutin: VIDEO.mentions.scrutin.join(' / '),
     etiquette: VIDEO.mentions.proches.replace(/ (\S+)$/, ' / $1'),
     notif: '18h. Qui avait dit quoi\u202F? La révélation d\u2019hier t\u2019attend, et la question d\u2019aujourd\u2019hui.',
     // Le mot de l'écran du compte (jeu/public/textes/compte.js, ligne 35) et un fragment, mot pour mot, du texte validé
@@ -118,6 +120,8 @@
     { t: f(1295), cible: { notification: true } },
     { t: f(1370), cible: { selecteur: '.rond' }, grand: true },
   ];
+  // L'étiquette « Proches et réponses inventés. » paraît au premier toucher : « Toi » choisit « Favorable » (9,67 s).
+  const ETIQUETTE_T0 = TOUCHERS[0].t;
 
   // Le portrait (plan 4b, temps 2) : le flou qui se resserre (D-085, point 2). Les trois curseurs paraissent ensemble
   // (300 ms), puis onze pas, un seul curseur par pas : l'option A de la Direction artistique (version 3), adaptée par
@@ -351,7 +355,10 @@
   const pastille = el(ecran, 'div', { id: 'pastille', style: { left: px(G.pastille.x), top: px(G.pastille.y), width: px(G.pastille.l), height: px(G.pastille.h), borderRadius: '26px' } });
   const heure = el(ecran, 'div', { classe: 'abs', style: { left: px(G.heure.cx - 100), width: '200px', top: px(G.heure.cy - 20), height: '40px', lineHeight: '40px', textAlign: 'center', font: '700 34px/40px "Alegreya Sans", sans-serif' } });
   const accueil = el(ecran, 'div', { classe: 'abs', style: { left: px(G.accueil.x), top: px(G.accueil.y), width: px(G.accueil.l), height: px(G.accueil.h), borderRadius: '5px' } });
-  const etiquette = el(telGroupe, 'div', { id: 'etiquette', style: { right: px(1080 - G.etiquette.droite), top: px(G.etiquette.y), height: px(G.etiquette.h), boxSizing: 'border-box', padding: '10px 22px', borderRadius: '10px', font: '700 40px/42px "Alegreya Sans", sans-serif' } });
+  // L'étiquette a son propre calque, au-dessus du téléphone : elle reste en place entre les deux apparitions du
+  // téléphone (portrait, table du lendemain), sans le suivre dans sa sortie ni dans sa montée.
+  const etiquetteGroupe = el(cadre, 'div', { classe: 'abs', style: { inset: '0' } });
+  const etiquette = el(etiquetteGroupe, 'div', { id: 'etiquette', style: { right: px(1080 - G.etiquette.droite), top: px(G.etiquette.y), height: px(G.etiquette.h), boxSizing: 'border-box', padding: '10px 22px', borderRadius: '10px', font: '700 40px/42px "Alegreya Sans", sans-serif' } });
   for (const l of M.etiquette.split(' / ')) el(etiquette, 'span', { classe: 'ligne' }, l);
   // La source du vote, sur les plans du texte : hors du téléphone, au-dessus des légendes, centrée, en étain sur le lin
   // (environ 5,7:1) ; elle entre et sort en fondu avec le téléphone, sans le suivre dans sa montée.
@@ -486,11 +493,25 @@
     poser(telGroupe, tel.o, 0, tel.y);
     if (tel.o > 0) dessinerTelephone(t, ks);
     else poser(anneau, 0);
-    // Les plans du texte (le téléphone, la première fois) portent la source du vote ; les plans du cercle (la seconde
-    // fois), l'étiquette « Proches et réponses inventés. ».
-    const plansDuTexte = t < TEL_VISIBLE[0].t1;
-    poser(mention, plansDuTexte ? tel.o : 0);
-    etiquette.style.visibility = plansDuTexte ? 'hidden' : '';
+    // Les plans du texte (le téléphone, la première fois) portent la source du vote, en fondu avec le téléphone.
+    poser(mention, t < TEL_VISIBLE[0].t1 ? tel.o : 0);
+    // L'étiquette « Proches et réponses inventés. » : en fondu (200 ms) au toucher sur « Favorable », la première réponse
+    // de « Toi » ; puis en place sur le portrait et la table du lendemain ; elle part avec le téléphone, à la fin des
+    // plans du cercle (Cohérence, correction 8). Avant la réponse, sur le premier plan du texte, elle reste cachée.
+    {
+      const fin = TEL_VISIBLE[1].t1;
+      let o = 0, y = 0;
+      if (t >= ETIQUETTE_T0 && t < fin) {
+        if (t >= fin - SORTIE_TEL) { o = tel.o; y = tel.y; }
+        else o = K.entree(avance(t, ETIQUETTE_T0, 0.2));
+      }
+      poser(etiquetteGroupe, o, 0, y);
+      etiquette.style.background = couleur(P.assiette, P.noyer, ks);
+      etiquette.style.color = couleur(P.etain, P.etainSoir, ks);
+      etiquette.style.boxShadow = ks > 0
+        ? `inset 0 0 0 2px rgba(242, 236, 227, ${0.18 * ks}), 0 8px 20px rgba(0, 0, 0, ${0.5 * ks})`
+        : 'inset 0 0 0 2px rgba(42, 33, 28, 0.18), 0 2px 4px rgba(42, 33, 28, 0.12), 0 8px 20px rgba(42, 33, 28, 0.16)';
+    }
 
     // Les plans pleins.
     if (FIN === 'promesse') {
@@ -560,18 +581,13 @@
   }
 
   function dessinerTelephone(t, ks) {
-    // Le corps, l'écran et l'étiquette, du jour au soir.
+    // Le corps et l'écran, du jour au soir.
     corps.style.boxShadow = ks > 0
       ? `0 0 0 2px rgba(242, 236, 227, ${0.18 * ks}), 0 2px 6px rgba(42, 33, 28, ${0.12 * (1 - ks)}), 0 36px 80px rgba(${Math.round(melange(42, 0, ks))}, ${Math.round(melange(33, 0, ks))}, ${Math.round(melange(28, 0, ks))}, ${melange(0.18, 0.5, ks)})`
       : '0 2px 6px rgba(42, 33, 28, 0.12), 0 36px 80px rgba(42, 33, 28, 0.18)';
     ecran.style.background = couleur(P.lin, P.soir, ks);
     pastille.style.background = P.brou;
     accueil.style.background = ks > 0.5 ? 'rgba(242, 236, 227, 0.3)' : 'rgba(42, 33, 28, 0.3)';
-    etiquette.style.background = couleur(P.assiette, P.noyer, ks);
-    etiquette.style.color = couleur(P.etain, P.etainSoir, ks);
-    etiquette.style.boxShadow = ks > 0
-      ? `inset 0 0 0 2px rgba(242, 236, 227, ${0.18 * ks}), 0 8px 20px rgba(0, 0, 0, ${0.5 * ks})`
-      : 'inset 0 0 0 2px rgba(42, 33, 28, 0.18), 0 2px 4px rgba(42, 33, 28, 0.12), 0 8px 20px rgba(42, 33, 28, 0.16)';
 
     // L'heure de la barre d'état : 12:30 le jour de la réponse, 08:10 le lendemain matin (effacée avec la légende 7,
     // avant le soir : une seule heure à l'image, correction 4), rien sur l'écran verrouillé, 18:00 avec la révélation.
@@ -691,9 +707,14 @@
     }
     {
       // L'étiquette : sa boîte, et ses écarts à la pastille et au haut du contenu de la 1.0 (le téléphone posé).
-      const r = etiquette.getBoundingClientRect(), dy = parseFloat(telGroupe.style.transform.replace(/^translate\([^,]+,\s*/, '')) || 0;
+      const r = etiquette.getBoundingClientRect(), dy = parseFloat(etiquetteGroupe.style.transform.replace(/^translate\([^,]+,\s*/, '')) || 0;
       const droitePastille = G.ecran.x + G.pastille.x + G.pastille.l, hautContenu = G.ecran.y + G.hote.y;
       out.push(`étiquette : x ${Math.round(r.left)}–${Math.round(r.right)}, y ${Math.round(r.top - dy)}–${Math.round(r.bottom - dy)} ; ${Math.round(r.left - droitePastille)} px à droite de la pastille${r.left - droitePastille < 16 ? ' : TROP PRÈS' : ''} ; bas ${Math.round(r.bottom - dy - hautContenu)} px sous le haut du contenu`);
+      // Ses écarts à la source du vote (toutes deux à l'image de 9,7 à 21 s) et au rond de Hugo (table du lendemain).
+      const m = mention.getBoundingClientRect(), hugo = ronds.Hugo.getBoundingClientRect();
+      const ecartSource = r.top - dy - m.bottom, ecartHugoX = r.left - hugo.right, ecartHugoY = hugo.top - (r.bottom - dy);
+      out.push(`étiquette et source du vote : ${Math.round(ecartSource)} px entre les deux${ecartSource < 16 ? ' : TROP PRÈS' : ''}`);
+      out.push(`étiquette et rond de Hugo : ${Math.round(ecartHugoX)} px en largeur, ${Math.round(ecartHugoY)} px en hauteur${ecartHugoX < 16 && ecartHugoY < 16 ? ' : TROP PRÈS' : ''}`);
     }
     { const r = document.createRange(); r.selectNodeContents(grec); const b = r.getBoundingClientRect(); out.push(`mot grec : ${Math.round(b.width)} × ${Math.round(b.height)} px ; police : ${document.fonts.check('700 64px "Alegreya Grec"', M.grec) ? 'Alegreya Grec chargée' : 'ABSENTE'}`); }
     for (const ce of curseurEls) {
