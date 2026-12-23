@@ -18,9 +18,13 @@
 //    geste ;
 // 3. à « Couper le jeu maintenant », il demande « couper », sans confirmation ; « Rouvrir le jeu » ne demande rien : la
 //    question « Rouvrir le jeu pour tous les joueurs ? » prend sa place, et seul « Oui, rouvrir le jeu » demande
-//    « rouvrir ». « Non, le laisser coupé » revient à l'état coupé sans rien demander au serveur. La confirmation est
-//    dans la page, jamais par `confirm` : un navigateur intégré à une messagerie pourrait ne pas l'afficher. Le temps
-//    d'une demande, tous les boutons sont éteints, et le bouton touché dit « Un instant… » à la place de son texte ;
+//    « rouvrir ». La question couvre la place du lien et « Oui » est 24 px plus bas (coupure.css) ; de plus, « Oui » ne
+//    répond pas pendant une demi-seconde après l'apparition de la question : un double toucher sur le lien ne rouvre
+//    pas le jeu, même si le navigateur ajuste le toucher vers le bouton le plus proche (cinquième revue de code de la
+//    coupure, constat 1). « Non, le laisser coupé » revient à l'état coupé sans rien demander au serveur. La
+//    confirmation est dans la page, jamais par `confirm` : un navigateur intégré à une messagerie pourrait ne pas
+//    l'afficher. Le temps d'une demande, tous les boutons sont éteints, et le bouton touché dit « Un instant… » à la
+//    place de son texte ;
 // 4. il annonce les changements d'état à VoiceOver : les blocs sont dans une zone `aria-live` ; quand le lien
 //    « Rouvrir le jeu » disparaît, la question prend le focus, et « Non » le rend au lien.
 // Tous les mots sont dans la page, écrite par le serveur ; ce script n'en écrit aucun : il montre ou cache des blocs,
@@ -33,6 +37,8 @@
   const CLE = 'elenchos-coupure';
   const FORME = /^[A-Za-z0-9_-]{43}$/;
   const DELAI_MS = 15_000;
+  /** Le temps pendant lequel « Oui » ne répond pas, après l'apparition de la question. */
+  const GARDE_OUI_MS = 500;
   /** Le jeton du lien, après « # », retiré aussitôt de l'adresse ; null s'il n'y en a pas. */
   function prendreLeLien() {
     const dansLeLien = location.hash.slice(1);
@@ -144,13 +150,18 @@
   // Couper : tout de suite, sans confirmation (une erreur coûte peu, et se répare en deux touches).
   couper.addEventListener('click', () => { void demander('couper', couper); });
   // Rouvrir : rien n'est demandé au serveur. La question prend la place du lien : un second toucher au même endroit
-  // tombe sur du texte, pas sur « Oui ».
+  // tombe sur la question ; et « Oui » ne répond pas pendant une demi-seconde (constat 1 de la cinquième revue).
+  let questionDepuis = -Infinity;
   rouvrir.addEventListener('click', () => {
     rouvrir.hidden = true;
     confirmation.hidden = false;
+    questionDepuis = performance.now();
     question.focus();
   });
-  oui.addEventListener('click', () => { void demander('rouvrir', oui); });
+  oui.addEventListener('click', () => {
+    if (performance.now() - questionDepuis < GARDE_OUI_MS) return;
+    void demander('rouvrir', oui);
+  });
   non.addEventListener('click', () => {
     confirmation.hidden = true;
     rouvrir.hidden = false;

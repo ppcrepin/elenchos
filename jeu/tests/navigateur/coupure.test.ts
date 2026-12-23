@@ -390,9 +390,11 @@ describe('la page /coupure, dans le navigateur', () => {
       await new Promise((r) => setTimeout(r, 300));
       assert.deepEqual(o.actions, ['lire'], '« Non » ne demande rien au serveur');
       assert.equal(m.coupure.estCoupe(), true);
-      // « Oui, rouvrir le jeu » : « Un instant… » à sa place, puis le jeu est ouvert.
+      // « Oui, rouvrir le jeu » : « Un instant… » à sa place, puis le jeu est ouvert. « Oui » ne répond qu'une
+      // demi-seconde après l'apparition de la question (cinquième revue, constat 1).
       await o.page.getByRole('button', { name: mot(MOTS_COUPURE.rouvrir) }).click();
       const geste = await retenir(o.page, 'rouvrir');
+      await new Promise((r) => setTimeout(r, 600));
       await o.page.getByRole('button', { name: mot(MOTS_COUPURE.rouvrirOui) }).click();
       await geste.arrivee();
       assert.equal(await texte(o.page, 'oui'), mot(MOTS_COUPURE.attente));
@@ -407,6 +409,35 @@ describe('la page /coupure, dans le navigateur', () => {
       assert.equal(await visible(o.page, 'rouvrir'), true);
       assert.equal(await visible(o.page, 'confirmation'), false);
       assert.deepEqual(o.fenetres, [], 'aucune fenêtre du système');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+      await m.fin();
+    }
+  });
+
+  test('« Oui » ne répond pas pendant une demi-seconde après l’apparition de la question ; ensuite, si (cinquième revue, constat 1)', async () => {
+    const m = await monter({ coupe: true, etat: etat({}) });
+    const o = await ouvrir();
+    try {
+      await o.page.clock.install();
+      await o.page.goto(`${m.adresse}/coupure#${m.jeton}`);
+      await o.page.locator('#coupe').waitFor();
+      // Le lien, puis « Oui », dans le même instant : « Oui » ne fait rien.
+      await o.page.evaluate("document.getElementById('rouvrir').click(); document.getElementById('oui').click()");
+      await o.page.clock.runFor(400);
+      await o.page.evaluate("document.getElementById('oui').click()");
+      await new Promise((r) => setTimeout(r, 300));
+      assert.deepEqual(o.actions, ['lire'], 'aucun « rouvrir » avant la demi-seconde');
+      assert.equal(await visible(o.page, 'confirmation'), true, 'la question reste');
+      assert.equal(await texte(o.page, 'oui'), mot(MOTS_COUPURE.rouvrirOui), '« Oui » ne change pas d’aspect');
+      assert.equal(await o.page.evaluate("document.getElementById('oui').disabled"), false);
+      // Une demi-seconde passée : « Oui » rouvre.
+      await o.page.clock.runFor(150);
+      await o.page.evaluate("document.getElementById('oui').click()");
+      await o.page.locator('#ouvert').waitFor();
+      assert.deepEqual(o.actions, ['lire', 'rouvrir']);
+      assert.equal(m.coupure.estCoupe(), false);
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
@@ -500,6 +531,47 @@ describe('la page /coupure, dans le navigateur', () => {
         await verifier('l’erreur');
         assert.deepEqual(o.actions, ['lire', 'couper', 'lire']);
         assert.deepEqual(o.fenetres, []);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+        await m.fin();
+      }
+    });
+
+    test(`à la taille d’un iPhone, ${ecran.width} × ${ecran.height} : deux touchers sur chaque point du lien « Rouvrir le jeu », tout de suite ou à une demi-seconde d’écart, n’atteignent jamais « Oui » (cinquième revue, constat 1)`, async () => {
+      const m = await monter({ coupe: true, etat: etat({}) });
+      const o = await ouvrir(ecran);
+      try {
+        await o.page.clock.install();
+        await o.page.goto(`${m.adresse}/coupure#${m.jeton}`);
+        await o.page.locator('#coupe').waitFor();
+        const lien = await o.page.locator('#rouvrir').boundingBox();
+        assert.ok(lien !== null);
+        // Chaque point du lien, de 2 px en 2 px en hauteur, à gauche, au milieu, à droite.
+        const points: { x: number; y: number }[] = [];
+        for (let y = lien.y + 1; y < lien.y + lien.height; y += 2) {
+          for (const fx of [0.1, 0.5, 0.9]) points.push({ x: lien.x + lien.width * fx, y });
+        }
+        assert.equal(points.length, 66);
+        for (const ecart of ['tout de suite', 'une demi-seconde après']) {
+          for (const p of points) {
+            await o.page.touchscreen.tap(p.x, p.y);
+            if (ecart !== 'tout de suite') await o.page.clock.runFor(600);
+            await o.page.touchscreen.tap(p.x, p.y);
+            await new Promise((r) => setTimeout(r, 60));
+            assert.deepEqual(o.actions, ['lire'], `${ecart}, en (${Math.round(p.x)}, ${Math.round(p.y)}) : aucun « rouvrir »`);
+            // La question ouverte par le premier toucher se referme, sans rien demander.
+            await o.page.evaluate("document.getElementById('confirmation').hidden || document.getElementById('non').click()");
+          }
+        }
+        assert.equal(m.coupure.estCoupe(), true, 'le jeu reste coupé');
+        // Pourquoi : la question couvre la place du lien, et « Oui » commence 24 px plus bas.
+        await o.page.locator('#rouvrir').tap();
+        const q = await o.page.locator('#question').boundingBox();
+        const b = await o.page.locator('#oui').boundingBox();
+        assert.ok(q !== null && b !== null);
+        assert.ok(q.y <= lien.y + 0.5 && q.y + q.height >= lien.y + lien.height - 0.5, `la question couvre le lien : ${JSON.stringify({ lien, q })}`);
+        assert.ok(b.y - (lien.y + lien.height) >= 20, `« Oui » à ${b.y - (lien.y + lien.height)} px sous le lien`);
         assert.deepEqual(o.erreurs, []);
       } finally {
         await o.fermer();
