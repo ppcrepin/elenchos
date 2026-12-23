@@ -22,7 +22,8 @@
 //   amenée juste avant elle ;
 // - le dernier membre parti, par « Quitter » ou par « Tout effacer », pendant qu'un invité entre : le ménage attend
 //   l'entrée, et l'invité reste dans son cercle (revue de code du lot 7, constat 1) ; de même pour le ménage de chaque
-//   jour, qui efface un cercle resté sans membre ;
+//   jour, qui efface un cercle resté sans membre ; un départ envoyé avec le numéro du cercle en majuscules prend le même
+//   verrou que l'entrée (lot 1, rapport du verrou) ;
 // - la migration de « Quitter » sur une base amenée juste avant elle, avec des joueurs inventés
 //   (outils/joueurs-inventes.ts) ; un ancien serveur qui redémarre ensuite ne casse rien. Son numéro n'est écrit ici
 //   nulle part : le test la trouve par son nom.
@@ -55,7 +56,7 @@ import { lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements, type Effacem
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import {
   baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, entrer, inviter, JOURS, MARDI_MIDI, nouveauJoueur,
-  peupler, PROPRIETAIRE_DE_TEST, toutLeContenu, urlDeTest, type BaseDeTest, type Joueur, type Monde,
+  peupler, PROPRIETAIRE_DE_TEST, toutLeContenu, urlDeTest, type BaseDeTest, type Invitation, type Joueur, type Monde,
 } from './aides.ts';
 import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
@@ -642,20 +643,40 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
 for (const mode of ['roles', 'repli'] as ModeRoles[]) {
   describe(`Le cercle resté vide et une entrée au même instant, mode « ${mode} »`, () => {
     let base: BaseDeTest;
+    /** Les entrées encore tenues : un test qui échoue avant de les valider les laisse ouvertes, et la fin les annule. */
+    const tenues = new Set<pg.PoolClient>();
     before(async () => {
       base = await baseDeTest(mode);
       await contenuPublic(base);
     });
-    after(async () => { await base?.fin(); });
+    after(async () => {
+      for (const c of tenues) {
+        await c.query('ROLLBACK').catch(() => undefined);
+        c.release();
+      }
+      await base?.fin();
+    });
 
-    /** L'entrée de l'invité, tenue ouverte : sa place est écrite, pas encore validée. */
-    const entreeTenue = async (invite: Joueur, cercle: string) => {
+    /** L'entrée de l'invité, tenue ouverte : sa place est écrite, pas encore validée. Dans un cercle qui a encore un
+     *  membre, par son lien, lié à lui dans la même transaction (comme `entrer`, aides.ts). */
+    const entreeTenue = async (invite: Joueur, cercle: string, lien?: Invitation) => {
       const c = await base.module('jeu').connect();
+      tenues.add(c);
       await c.query('BEGIN');
       await c.query("SELECT set_config('elenchos.joueur', $1, true)", [invite.id]);
+      if (lien !== undefined) {
+        await c.query("SELECT set_config('elenchos.jeton', $1, true)", [lien.jeton]);
+        await c.query('UPDATE invitation SET invite_joueur_id = $1, lie_le = now() WHERE empreinte_jeton = $2', [invite.id, lien.jeton]);
+      }
       await c.query(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES ($1, $2, $3, $4, false, now())`,
         [randomUUID(), cercle, invite.id, invite.rond]);
-      return { async valider() { await c.query('COMMIT'); c.release(); } };
+      return {
+        async valider() {
+          await c.query('COMMIT');
+          tenues.delete(c);
+          c.release();
+        },
+      };
     };
     /** Une promesse, et si elle a fini. */
     const suivre = <T>(p: Promise<T>) => {
@@ -699,6 +720,33 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.ok(await existe(cercle.id));
       assert.deepEqual(await places(cercle.id), [ugo.id]);
       assert.deepEqual(await restesDuJoueur(base.module('menage'), zoe.id), []);
+    });
+
+    test('« Quitter » envoyé avec le numéro du cercle en majuscules, pendant que Rémi y entre par le lien de Paule : le départ attend l’entrée, et Rémi reste', async () => {
+      const noe = await nouveauJoueur(base, 'Noe-L7V4', 'N');
+      const paule = await nouveauJoueur(base, 'Paule-L7V4', 'P');
+      const remi = await nouveauJoueur(base, 'Remi-L7V4', 'R');
+      const cercle = await creerCercle(base, noe, 'Vide-L7V4');
+      await entrer(base, cercle, await inviter(base, cercle, noe), paule);
+      const s = await serveurDeTest(base, new Date(), CLES);
+      try {
+        const jeton = await enTransaction(base.module('comptes'), {}, (c) =>
+          ouvrirSession(c, s.config.secretSession as Buffer, noe.id, new Date(Date.now() + 86_400_000)));
+        // Le lien de Paule, et non celui de Noé : rien d'autre que le verrou du cercle ne fait attendre le départ de Noé
+        // (ses liens à lui partent avec sa place, et attendraient la ligne tenue par l'entrée).
+        const entree = await entreeTenue(remi, cercle.id, await inviter(base, cercle, paule));
+        const depart = suivre(s.demande('POST', '/api/cercle/quitter', { jeton, corps: { cercle: cercle.id.toUpperCase(), confirmation: 'quitter' } }));
+        await new Promise((r) => setTimeout(r, 400));
+        assert.equal(depart.etat.fini, false, 'le départ attend l’entrée');
+        assert.deepEqual((await places(cercle.id)).sort(), [noe.id, paule.id].sort(), 'la place de Noé est encore là');
+        await entree.valider();
+        const r = await depart.promesse;
+        assert.deepEqual([r.statut, r.json.donnees], [200, { quitte: true }]);
+        assert.ok(await existe(cercle.id));
+        assert.deepEqual((await places(cercle.id)).sort(), [paule.id, remi.id].sort());
+      } finally {
+        await s.fin();
+      }
     });
 
     test('le ménage de chaque jour : Yves, seul membre, est parti sans que son cercle soit effacé, et Ève y entre pendant le ménage ; Ève reste', async () => {

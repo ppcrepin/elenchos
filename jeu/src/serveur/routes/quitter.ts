@@ -64,6 +64,8 @@ export const MARQUE_QUITTE = 'cercle_quitte';
 
 /** Un numéro de cercle tel que l'application le renvoie (cercles.ts et vu.ts : la même forme). */
 const NUMERO = /^[A-Za-z0-9_-]{1,64}$/;
+/** Un numéro de cercle qui en est un : un uuid écrit avec ses tirets, en minuscules ou en majuscules. */
+const UUID_TOUTE_CASSE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Une ligne du journal des départs (la migration des départs, `…-departs.sql`) : le partant,
  *  le cercle quitté, et le jour civil du départ à Paris (« AAAA-MM-JJ »). */
@@ -76,9 +78,13 @@ export type Depart = { readonly joueur: string; readonly cercle: string; readonl
  *  la route, et au rejeu des départs après une restauration (`rejouerLesDeparts`, src/serveur/restauration.ts). */
 export async function partir(c: pg.ClientBase, p: { joueur: string; cercle: string; instant: Date; jour: string },
   avantDepart: AvantDepart): Promise<string | null> {
-  await c.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::text, 0))", [p.cercle]);
-  await c.query("SELECT pg_advisory_xact_lock(hashtextextended('joueur:' || $1::text, 0))", [p.joueur]);
-  const place = await maPlace(c, p.joueur, p.cercle);
+  if (!UUID_TOUTE_CASSE.test(p.cercle)) return null;
+  // La clé sur la forme que la base écrit (`::uuid::text`, en minuscules) : la même que celle de l'entrée
+  // (`membre_avant_entree`), du figeage et du ménage, quelle que soit la casse reçue (lot 1, rapport du verrou,
+  // « Pour le lot 7 »).
+  await c.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [p.cercle]);
+  await c.query("SELECT pg_advisory_xact_lock(hashtextextended('joueur:' || $1::uuid::text, 0))", [p.joueur]);
+  const place = await maPlace(c, p.joueur, p.cercle.toLowerCase());
   if (place === null) return null;
   await c.query('SELECT id FROM manche WHERE cercle_id = $1 AND jour = $2 ORDER BY id FOR UPDATE', [place.cercle.id, jourDeJeu(p.instant)]);
   await avantDepart(c, p.joueur, p.instant, [place.cercle.id]);
