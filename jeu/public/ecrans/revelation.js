@@ -552,8 +552,9 @@ const visagesDes = (v) => visages(v.map((x) => visage(x, { taille: 'L', sansNom:
  * 24 lettres. Tant que la page défilerait, elle se serre, un cran après l'autre, avant d'être peinte : les visages
  * petits et sans nom (le titre les nomme tous), puis le titre à la taille d'un titre d'écran, puis plus de visages. Le
  * premier cran qui tient reste : dix pseudos courts gardent la forme des maquettes. Rien n'est retiré que le titre ne
- * dise. Mesuré après le dessin (`rendre` remplace l'écran d'un coup, avant l'image suivante) ; si les polices n'étaient
- * pas encore chargées, mesuré de nouveau une fois qu'elles le sont, depuis la forme des maquettes.
+ * dise. Mesuré juste après le dessin, avant toute image : `rendre` (app.js) remplace l'écran d'un coup, puis appelle
+ * `ajusterApresLeDessin` (revue du lot 3, constat 9) ; si les polices n'étaient pas encore chargées, mesuré de nouveau
+ * une fois qu'elles le sont, depuis la forme des maquettes.
  * @param {HTMLElement} rangee les visages @param {HTMLElement} titre
  */
 function tenirSansDefiler(rangee, titre) {
@@ -577,10 +578,19 @@ function tenirSansDefiler(rangee, titre) {
       if (corps.scrollHeight <= corps.clientHeight) return;
     }
   };
-  requestAnimationFrame(() => {
+  aAjuster.push(() => {
     ajuster();
     if (document.fonts.status !== 'loaded') void document.fonts.ready.then(ajuster);
   });
+}
+
+/** Les écrans dessinés à serrer (`tenirSansDefiler`), en attendant d'être dans la page. @type {(() => void)[]} */
+const aAjuster = [];
+
+/** Juste après le dessin (app.js, `rendre`) : serre ce qui vient d'être dessiné, avant que l'image soit peinte. Un écran
+ *  dessiné puis remplacé sans être posé n'est pas mesuré (`ajuster` le voit hors de la page). */
+export function ajusterApresLeDessin() {
+  for (const f of aAjuster.splice(0)) f();
 }
 
 /** Les titulaires et le titre d'un titre ou d'un badge, qui tiennent sans défiler (`tenirSansDefiler`).

@@ -303,6 +303,31 @@ describe('aucune page ne défile (D-112) : les écrans du dimanche aux longueurs
     }
   });
 
+  test('serrée avant d’être peinte : juste après le dessin, sans attendre l’image suivante (revue du lot 3, constat 9)', async () => {
+    const t = TAILLES_D112.find((x) => x.cle === 'se') as (typeof TAILLES_D112)[number];
+    const m = A_MESURER.find((x) => x.nom === 'sans-faute-dix') as (typeof A_MESURER)[number];
+    const srv = serveur({ texte: TEXTE_LONG, etapes: [AUTEURS, ...m.etapes], reprise: null, jour: JOUR });
+    const o = await ouvrirPage({ taille: t.taille, theme: 'soir', ecran: t.ecran, echelle: 1, pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      const cdp = await o.contexte.newCDPSession(o.page);
+      await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: t.zones } as never);
+      await attendreEcran(o.page, 'revelation_auteurs');
+      await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+      // Plus aucune image suivante : ce qui ne se fait pas au dessin ne se fait plus.
+      await o.page.evaluate('window.requestAnimationFrame = () => 0');
+      await suivant(o.page);
+      const forme = await o.page.evaluate(`(() => {
+        const titre = document.querySelector('section.ecran h1');
+        return { grands: document.querySelectorAll('.faces .face.L').length, petits: document.querySelectorAll('.faces .face.S').length,
+          nommes: [...document.querySelectorAll('.faces .nom')].filter((x) => !x.hidden).length, titre: titre ? titre.className : null };
+      })()`);
+      assert.deepEqual(forme, { grands: 0, petits: 0, nommes: 0, titre: 'ttl' });
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   for (const t of TAILLES_D112) {
     for (const m of A_MESURER) {
       test(`${t.cle} ${t.ecran.width} × ${t.ecran.height} : ${m.nom}`, async () => {
