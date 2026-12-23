@@ -1178,6 +1178,9 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
     // déconnecte jamais une page.
     /** Le retour au premier plan, comme quand le joueur revient à cette page. */
     const auPremierPlan = (page: Page) => page.evaluate("document.dispatchEvent(new Event('visibilitychange'))");
+    /** La page lit le stockage vide. Chromium le rend à une autre page un court instant après l'effacement (seconde revue de
+     *  code de D-109, constat A) : un retour joué avant pourrait encore lire l'ancien jeton. */
+    const voitLeStockageVide = (page: Page) => attendre(async () => (await range(page)) === null);
     const MARQUE = 'elenchos.message-impossible';
     const marque = (page: Page) => page.evaluate(`localStorage.getItem('${MARQUE}')`) as Promise<string | null>;
     /** Moi, puis les Réglages. */
@@ -1214,6 +1217,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         assert.ok(!d.refus.includes('POST /api/deconnexion'), 'le serveur répond ok, sans 401');
         // L'icône, qui tient encore son jeton, la quitte à son retour au premier plan : sa fermeture trouve la session
         // déjà fermée, et le serveur répond ok.
+        await voitLeStockageVide(d.icone);
         await auPremierPlan(d.icone);
         await attendreEcran(d.icone, 'accueil');
         await attendre(() => deconnexions(d.recus).length === 3);
@@ -1246,6 +1250,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         assert.deepEqual(deconnexions(d.recus), [null, NOUVEAU], 'la demande part sans jeton, puis une seconde ferme la session du jeton rangé');
         assert.equal(d.valables.size, 0, 'plus aucune session au serveur');
         // L'icône suit à son retour.
+        await voitLeStockageVide(d.icone);
         await auPremierPlan(d.icone);
         await attendreEcran(d.icone, 'accueil');
         await attendre(() => deconnexions(d.recus).length === 3);
@@ -1268,6 +1273,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         assert.ok(d.valables.has(ANCIEN));
         const page = d.onglet.page;
         const avantRetour = d.recus.length;
+        await voitLeStockageVide(page);
         await auPremierPlan(page);
         await attendreEcran(page, 'accueil');
         await attendre(() => deconnexions(d.recus).length === 2);
@@ -1291,6 +1297,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         await meDeconnecter(d.icone);
         const page = d.onglet.page;
         d.couper(true);
+        await voitLeStockageVide(page);
         await auPremierPlan(page);
         await attendreEcran(page, 'injoignable');
         assert.equal(await page.locator('section.ecran').count(), 1, 'un seul écran, celui du réseau : le jeu ne se montre plus');
@@ -1345,6 +1352,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         await attendre(async () => (await retraits(d.icone)) === 1);
         assert.equal(await range(d.icone), null, 'le jeton mort de l’icône part, comme après un 401');
         assert.ok(d.valables.has(ANCIEN));
+        await voitLeStockageVide(d.onglet.page);
         await auPremierPlan(d.onglet.page);
         await attendreEcran(d.onglet.page, 'accueil');
         await attendre(() => deconnexions(d.recus).length === 1);
@@ -1362,6 +1370,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         await versLesReglages(d.icone);
         await meDeconnecter(d.icone);
         const page = d.onglet.page;
+        await voitLeStockageVide(page);
         await page.evaluate("document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))");
         await attendreEcran(page, 'accueil');
         await page.waitForTimeout(600);
@@ -1402,6 +1411,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         await meDeconnecter(d.icone);
         await attendre(async () => (await retraits(d.icone)) === 1);
         const page = d.onglet.page;
+        await voitLeStockageVide(page);
         await auPremierPlan(page);
         await attendreEcran(page, 'accueil');
         await page.getByRole('button', { name: 'J’ai déjà un compte' }).click();
@@ -1428,6 +1438,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         await versLesReglages(d.icone);
         await meDeconnecter(d.icone);
         const page = d.onglet.page;
+        await voitLeStockageVide(page);
         // Chaque écran que l'onglet montre, à partir d'ici.
         await page.evaluate(`(() => {
           const vus = globalThis.__ecransVus = [];
