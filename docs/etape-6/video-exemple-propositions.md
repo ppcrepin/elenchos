@@ -6,14 +6,14 @@
 - *Game design, premier tour (`rapports/video-exemple-game-design.md`) et second tour (`rapports/video-exemple-game-design-2.md`) ;*
 - *Contenu (`rapports/video-exemple-contenu.md`).*
 
-*Retenus par l'orchestrateur, à la troisième version de ce document :*
+*Retenus par l'orchestrateur, à la troisième version de ce document (relue par le Vérificateur : OK avec corrections mineures, appliquées) :*
 - *les chemins qui brillent (Game design, second tour) ;*
 - *les piscines, proposées par Contenu et par Game design, dans la version de Game design ;*
 - *les grottes préhistoriques (Game design, second tour).*
 
-*Les autres sujets ont été écartés : l'école en forêt, parce qu'un vrai texte sur la classe dehors existe (proposition n° 1631, d'après Contenu) ; les autres, par prudence, sans que le motif soit détaillé ici.*
+*Les autres sujets ne sont pas retenus. Pour l'école en forêt, un vrai texte sur la classe dehors existe (proposition n° 1631, d'après Contenu).*
 
-*Les relectures de la première version (Cohérence, Vérificateur) ont porté sur le message et la méthode ; leurs corrections sont reprises ici. Celles de la seconde version et les recoupements avec le lot du jeu sont rangés avec les vérifications du lot, hors de ce dossier, parce qu'ils en parlent (D-070).*
+*Les relectures de la première version (Cohérence, Vérificateur) ont porté sur le message et la méthode ; leurs corrections sont reprises ici. Les relectures des versions suivantes et les recoupements avec le lot du jeu sont rangés avec les vérifications du lot, hors de ce dossier (D-070).*
 
 ## Ce qui ne change pas
 
@@ -50,7 +50,7 @@ Aucun élément ne dépasse l'actuel.
 > Pour : « Quelqu'un doit bien essayer le premier. » et « Un chemin qui brille, c'est un conte de fées devenu vrai. »
 > Contre : « Avant de peindre, il faudrait savoir si cela glisse sous la pluie. » et « La lueur ne dure que quelques heures, pas toute la nuit. »
 >
-> Un sentier qui s'allume sous les pas, on le comprend en une seconde, et ça fait rêver. La phrase de la vidéo, « tu as fait passer l'innovation avant la précaution », s'y lit tout naturellement. Sa réserve : presque tout le monde dira oui, et la loi qu'il faudrait n'est pas évidente.
+> Un sentier qui s'allume sous les pas, on le comprend en une seconde, et ça fait rêver. La phrase de la vidéo, « tu as fait passer l'innovation avant la précaution », s'y lit bien. Ses réserves : presque tout le monde dira oui. Et cette peinture existe déjà : on voit mal ce qu'une loi apporterait.
 >
 > **2. Des piscines filtrées par des plantes**
 > - Des piscines publiques pourraient remplacer le chlore par des plantes aquatiques.
@@ -70,9 +70,9 @@ Aucun élément ne dépasse l'actuel.
 > Pour : « Laissons sa chance à une méthode nouvelle. » et « Voir les vrais dessins, pas une copie, ça vaut le voyage. »
 > Contre : « Des dessins de vingt mille ans ne se refont pas si l'essai rate. » et « À six par visite, l'attente durerait des années. »
 >
-> C'est le sujet qui émerveille le plus, et le plus crédible des trois. Mais celui qui choisit « pour » veut surtout voir les peintures : le mot « innovation » de la phrase peut lui sembler un peu loin.
+> C'est le sujet qui émerveille le plus, et il est plus crédible que les chemins. Mais celui qui choisit « pour » veut surtout voir les peintures : le mot « innovation » de la phrase peut lui sembler un peu loin.
 >
-> Les deux spécialistes n'ont pas jugé les mêmes textes. Celui des règles du jeu, qui a écrit les trois, classe les chemins devant les grottes, et les piscines en dernier, à cause de la phrase. Celui des textes préfère les piscines, dans une version un peu différente. Parmi les nouveaux sujets, il juge les grottes les plus crédibles.
+> Les deux spécialistes n'ont pas jugé les mêmes textes. Celui des règles du jeu a écrit les trois, en deux fois. Dans sa seconde liste, il met les chemins devant les grottes. Son premier choix y était un autre sujet, que je n'ai pas retenu. Dans sa première liste, il mettait les piscines en dernier, à cause de la phrase. Il n'a pas comparé les piscines aux deux autres. Celui des textes préfère les piscines, dans une version un peu différente. Parmi les nouveaux sujets, il juge les grottes les plus crédibles.
 >
 > Une fois votre choix fait, je refais la vidéo, je la fais relire, puis je vous l'envoie.
 >
@@ -82,15 +82,15 @@ Aucun élément ne dépasse l'actuel.
 
 - En-tête : `Exemple`
 - Question : « Quel texte inventé montre-t-on dans la vidéo ? »
-- Option 1 : **Les chemins qui brillent (Recommandé)** : le plus rêveur, et la phrase de la vidéo s'y lit le mieux.
+- Option 1 : **Les chemins qui brillent (Recommandé)** : une belle image, et la phrase de la vidéo s'y lit le mieux ; mais on voit mal ce qu'une loi apporterait.
 - Option 2 : **Les piscines** : l'image la plus estivale, mais la phrase peut sembler à l'envers.
-- Option 3 : **Les grottes** : le plus émerveillant et le plus crédible, mais la phrase colle moins.
+- Option 3 : **Les grottes** : le plus émerveillant, et plus crédible que les chemins, mais la phrase colle moins.
 
 ## Après le choix
 
 0. **Avant de toucher au code**, faire relire le texte choisi, avec le modèle de relecture (D-071) : une annotation à l'aveugle (la tension et les pôles se lisent-ils seuls ?), puis une passe de l'adversaire. Ce sont les demandes de Contenu, dans sa limite 4.
 1. **Dans le code**, dans `jeu/outils/video/ecrans-video.ts` :
-   - remplacer le texte des lignes 39 à 52 ;
+   - remplacer le texte des lignes 39 à 52, avec des apostrophes courbes ;
    - y déclarer la tension, le sens, et le côté et le pôle de chaque raison ;
    - faire calculer la phrase du jour à partir de ce texte, et non plus à partir de T01 lu dans le lot d'exemple (lignes 58 à 63) ;
    - corriger les commentaires des lignes 4, 38 et 55 à 57 ;
@@ -103,13 +103,13 @@ Aucun élément ne dépasse l'actuel.
 
 ## Limites et doutes
 
-1. **Les coupures de lignes.** Le même nombre de signes ne garantit pas les mêmes coupures : il faut les mesurer sur les captures, surtout pour « préhistoriques » dans le titre des grottes. Si une coupure change, on retouche un mot, sans changer le sens.
-2. **La lecture de la tension n'a été testée sur personne.** Pour les piscines, « sans chlore » peut se lire comme de la précaution. Pour les grottes, « l'innovation » peut sembler loin à qui voulait voir les peintures. Le texte est inventé et ne compte dans aucun portrait réel : le risque se limite à une phrase qui semblerait étrange. Les rapports proposent un essai avec trois à cinq personnes hors de l'équipe.
+1. **Les coupures de lignes.** Le même nombre de signes ne garantit pas les mêmes coupures : il faut les mesurer sur les captures, surtout pour les éléments au plafond (le titre des chemins et celui des piscines, à 37 ; la deuxième raison des trois textes, à 57) et pour « préhistoriques » dans le titre des grottes. Si une coupure change, on retouche un mot, sans changer le sens.
+2. **La lecture de la tension n'a été testée sur personne.** Pour les piscines, « sans chlore » peut se lire comme de la précaution. Pour les grottes, « l'innovation » peut sembler loin à qui voulait voir les peintures. Pour les chemins, le lien semble net, mais il n'a pas été testé non plus. Le texte est inventé et ne compte dans aucun portrait réel : le risque se limite à une phrase qui semblerait étrange. Les rapports proposent un essai avec trois à cinq personnes hors de l'équipe.
 3. **Les ressemblances.**
-   - Avec le lot du jeu : chaque exemple a été recoupé par un agent qui a accès au lot et qui ne cite rien. Les réponses ne sont pas détaillées ici, pour ne rien laisser deviner du lot (D-070). Ces avis sont des lectures, pas des mesures. Le lot n'est pas fini : le contrôle est à refaire à chaque allongement.
-   - Avec de vrais textes : Contenu n'a trouvé aucune proposition de loi des 16e et 17e législatures sur ces trois sujets, seulement des questions d'élus (piscines, peinture qui brille) et des pages du ministère de la Culture (grottes). Il a cherché sur le web, pas dans la base de l'Assemblée : « aucun trouvé » ne veut donc pas dire « aucun n'existe ».
+   - Avec le lot du jeu : chaque exemple a été recoupé par un agent qui a accès au lot et qui ne cite rien. Les trois sujets ont passé ce contrôle. Rien d'autre n'en est dit ici (D-070). Ces avis sont des lectures, pas des mesures. Le lot n'est pas fini : le contrôle est à refaire à chaque allongement.
+   - Avec de vrais textes : Contenu n'a trouvé aucune proposition de loi des 16e et 17e législatures sur ces trois sujets, seulement des questions d'élus (piscines, peinture qui brille, grottes) et des pages du ministère de la Culture (grottes). Il a cherché sur le web, pas dans la base de l'Assemblée : « aucun trouvé » ne veut donc pas dire « aucun n'existe ».
 4. **La plausibilité** (Contenu) : les chemins le sont à moitié, car le produit existe déjà et on voit mal ce qu'une loi débloquerait. Les grottes sont le sujet le plus crédible, même si la fermeture d'une grotte relève de l'État plutôt que de la loi. Leur troisième raison, la plus forte, pousse au rejet.
-5. **Les chemins et les sujets qui fâchent** (Game design) : un chemin la nuit peut faire penser aux lampadaires éteints pour économiser l'électricité, ou à la peur de rentrer seul. Le texte n'en dit rien.
+5. **Les chemins et les sujets qui fâchent** (Game design) : un chemin la nuit peut faire penser aux lampadaires éteints pour économiser l'électricité, ou à la peur de rentrer seul. Le texte n'en dit rien, mais Game design demande de le tester.
 6. **Les affirmations de fait dans les raisons** (« quelques heures », « des années ») sont des paroles d'orateur, inventées. Elles sont admissibles parce que le texte est présenté comme inventé.
 7. **Le rêve est une affaire de goût.** Aucun des trois textes n'a été montré à une vraie personne.
 8. **D-093 (61,80 s)** reste à ratifier par le porteur : la durée n'est citée ici que pour dire qu'elle ne change pas.
