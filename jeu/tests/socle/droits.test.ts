@@ -11,7 +11,9 @@ import { jouerMigrations, lireMigrations, MigrationModifiee } from '../../src/ba
 import { creerPoolModule } from '../../src/base/connexion.ts';
 import { DROITS } from '../../src/base/roles.ts';
 import { installerBase, RepliSansCloison } from '../../src/base/installation.ts';
-import { baseDeTest, PROPRIETAIRE_DE_TEST, type BaseDeTest } from './aides.ts';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { enTransaction } from '../../src/base/connexion.ts';
+import { baseDeTest, commeJoueur, contenuPublic, nouveauJoueur, PROPRIETAIRE_DE_TEST, type BaseDeTest } from './aides.ts';
 
 let base: BaseDeTest;
 before(async () => { base = await baseDeTest('roles'); });
@@ -64,6 +66,38 @@ test('les droits réels de chaque rôle sont exactement ceux de la liste DROITS'
   for (const l of usage.rows) reels.add(`${module(l.role)} USAGE schéma`);
   assert.deepEqual([...reels].sort(), [...attendus].sort());
   assert.ok(colonnes.length > 0);
+});
+
+test('les abonnements au message : le jeu ne peut pas en effacer un, le sien compris ; l’envoi et le ménage seuls le peuvent ; la session les emporte sans ce droit (revue de code de l’intégration du 24 décembre 2026, constat 2)', async () => {
+  // Les droits réels, table par table : DELETE au seul envoi (404, 410 ; un jeton refusé par Apple) et au ménage.
+  for (const table of ['abonnement', 'abonnement_web']) {
+    const peuvent = [];
+    for (const module of MODULES) {
+      const r = await base.admin.query<{ peut: boolean }>("SELECT has_table_privilege($1, $2, 'DELETE') AS peut",
+        [nomRole(module), `${base.schema}.${table}`]);
+      if (r.rows[0]?.peut) peuvent.push(module);
+    }
+    assert.deepEqual(peuvent, ['envoi', 'menage'], table);
+  }
+  // Sur une base peuplée : le jeu, au nom du joueur, ne peut effacer ni son abonnement d'Apple ni celui de son navigateur.
+  await contenuPublic(base);
+  const zoe = await nouveauJoueur(base, 'Zoé-R2', 'Z');
+  const web = randomUUID();
+  await commeJoueur(base, zoe.id, (c) => c.query(
+    'INSERT INTO abonnement_web (id, joueur_id, session_id, jeton_web, cle_publique, cle_auth) VALUES ($1, $2, $3, $4, $5, $6)',
+    [web, zoe.id, zoe.sessionId, '/fcm/send/zoeDroitsR2:' + 'w'.repeat(40), 'B' + 'A'.repeat(86), randomBytes(16).toString('base64url')]));
+  const restent = async () => (await base.admin.query<{ n: number }>(
+    'SELECT (SELECT count(*) FROM abonnement WHERE joueur_id = $1)::int + (SELECT count(*) FROM abonnement_web WHERE joueur_id = $1)::int AS n',
+    [zoe.id])).rows[0]?.n;
+  assert.equal(await restent(), 2);
+  for (const table of ['abonnement', 'abonnement_web']) {
+    await assert.rejects(commeJoueur(base, zoe.id, (c) => c.query(`DELETE FROM ${table} WHERE joueur_id = $1`, [zoe.id])),
+      (e: unknown) => (e as { code?: string }).code === '42501', table);
+  }
+  assert.equal(await restent(), 2);
+  // « Me déconnecter » (le module des comptes efface la session) : les deux partent par la clé étrangère, sans droit.
+  await enTransaction(base.module('comptes'), {}, (c) => c.query('DELETE FROM session WHERE id = $1', [zoe.sessionId]));
+  assert.equal(await restent(), 0);
 });
 
 test('PUBLIC n’a aucun droit sur les tables, les vues ni les fonctions du jeu', async () => {

@@ -18,8 +18,15 @@
 //   phrase dans le bloc, tout de suite, sans bouton, et dans les Réglages ; l'abonnement retiré, rien d'envoyé ; une
 //   marque refusée par le stockage ; aucun abonnement aux ouvertures suivantes ; un essai à la version suivante ; le jeu
 //   entier (Deviner, Répondre, la révélation, les Réglages, « Me déconnecter », qui retire la marque) ;
-// - la déconnexion : le jeton et l'abonnement du navigateur partent (C7) ;
-// - les mots de la porte web, et jamais ceux de l'iPhone (« iPhone », « App Store », « Apple ») sur ces écrans.
+// - la déconnexion : le jeton et l'abonnement du navigateur partent (C7) ; une session disparue sans geste emporte
+//   aussi l'abonnement du navigateur, et le même chemin ne fait rien de natif dans l'application iPhone (revue de code
+//   de l'intégration du 24 décembre 2026, constat 3) ; l'écran d'abord, le retrait ensuite ; deux pages du même
+//   navigateur (l'icône et un onglet) : celle qui est restée sur la session perdue ne touche ni au jeton rangé par
+//   l'autre, ni à son abonnement, même après un 401 sur un de ses gestes (revue de ces corrections, constats A et B,
+//   et le jeton rangé) ;
+// - les mots de la porte web, et jamais ceux de l'iPhone (« iPhone », « App Store », « Apple ») sur ces écrans ;
+// - le harnais refuse `remplacer`, `ecran` et `echelle` avec `porte: 'web'`, au lieu de les ignorer (revue de code de
+//   l'intégration du 24 décembre 2026, constat 4).
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
 // bouton, aucun « % ») ; rien ne part ailleurs que vers l'adresse du jeu (la page de Google est jouée).
 // Le réglage éteint (VOIE_WEB absent : /invitation montre N2 sur Android) est prouvé par pages-web.test.ts, contre le
@@ -54,6 +61,7 @@ const THOMAS: Visage = { id: 'm-thomas', pseudo: 'Thomas', rond: 'T' };
 const HUGO: Visage = { id: 'm-hugo', pseudo: 'Hugo', rond: 'H' };
 const FAMILLE = { id: 'c-famille', nom: 'Famille' };
 const VOIES_WEB = { apple: false, google: true, email: false };
+const VOIES_IPHONE = { apple: true, google: true, email: false };
 
 const texteDe = (n: number): TexteARepondre => ({
   id: `T0${n}`, titre: `Bancs de l’essai numéro ${n}`,
@@ -113,9 +121,10 @@ const REGLAGES: Reglages = {
 /**
  * L'API jouée par le test, porte web : un invité, du lien à la révélation. Elle rend ce que C5 à C7 disent (`voies.apple`
  * faux, `message.cleWeb`, `POST /api/abonnement/web`), tels que le contrat les type. `depart` : sans session (le lien),
- * ou un compte déjà connecté.
+ * ou un compte déjà connecté. `iphone` : ce que reçoit l'application à la place (Apple, le message sans `cleWeb`,
+ * `POST /api/abonnement`), pour un test qui joue le même chemin sur la porte web, puis sur l'iPhone.
  */
-function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof enveloppe>; fabricationMinimale?: number; cleWeb?: string | null } = {}) {
+function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof enveloppe>; fabricationMinimale?: number; cleWeb?: string | null; iphone?: boolean } = {}) {
   const recus: Demande[] = [];
   let session: Etat['session'] = o.depart === 'compte' ? 'compte' : 'aucune';
   let faits = 0;
@@ -124,9 +133,9 @@ function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof 
   const cleWeb = o.cleWeb === undefined ? CLE_WEB : o.cleWeb;
   const env = <T>(d: T) => enveloppe(d, { fabricationMinimale: o.fabricationMinimale ?? 0 });
   const etat = () => ({
-    session, accordAJour: true, revelationAOuvrir, annonces: [], defi: null, voies: VOIES_WEB,
-    // C5 : la clé publique d'envoi.
-    message: cleWeb === null ? { disponible: false } : { disponible: true, cleWeb },
+    session, accordAJour: true, revelationAOuvrir, annonces: [], defi: null, voies: o.iphone ? VOIES_IPHONE : VOIES_WEB,
+    // C5 : la clé publique d'envoi ; jamais dans l'application.
+    message: o.iphone ? { disponible: true } : cleWeb === null ? { disponible: false } : { disponible: true, cleWeb },
     parcours: session === 'aucune' ? { etape: 'dehors' } : session === 'compte' ? { etape: 'jeu' }
       : faits < 3 ? { etape: 'entree', mode: 'invite', invitant: THOMAS, faits } : { etape: 'entree_finie', mode: 'invite' },
   });
@@ -164,8 +173,8 @@ function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof 
         return env(aujourdhui);
       }
       case 'POST /api/deviner/valider': aujourdhui = aRepondre(); return env(aujourdhui);
-      // C7 : la route de l'abonnement du navigateur.
-      case 'POST /api/abonnement/web': return env({ abonne: true });
+      // C7 : la route de l'abonnement du navigateur ; celle de l'application (2.13).
+      case 'POST /api/abonnement/web': case 'POST /api/abonnement': return env({ abonne: true });
       case 'POST /api/recu': return { statut: 204, corps: null };
       case 'GET /api/revelation': return env(REVELATION);
       case 'POST /api/vu': revelationAOuvrir = false; return env({ note: true });
@@ -182,6 +191,11 @@ function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof 
     ouvrirLaRevelation: () => { revelationAOuvrir = true; },
     /** Le jour suivant : Deviner, puis Répondre. */
     lendemain: () => { aujourdhui = MANCHE; },
+    /** La session disparaît sans geste de la page : échue, ou effacée depuis un autre appareil. */
+    expirer: () => { session = 'aucune'; },
+    /** La session revient, sous le même jeton (un essai seulement : le plus court chemin vers un abonnement demandé
+     *  pendant un retrait). */
+    retablir: () => { session = 'compte'; },
   };
 }
 
@@ -878,6 +892,337 @@ describe('le message de 18h dans Chrome (C7)', () => {
       assert.deepEqual([s.local, s.session], [[], []]);
       assert.equal(await page.evaluate('globalThis.__porteWeb.desabonnements'), 1);
       assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('une session disparue sans geste (revue de code de l’intégration du 24 décembre 2026, constat 3)', () => {
+  // La session échue, ou effacée depuis un autre appareil : le serveur a retiré l'abonnement avec elle (C7). La page
+  // retire alors le sien, comme à « Me déconnecter » (`oublierJeton`), après avoir rangé le nouvel état et dessiné
+  // l'écran, sans le faire attendre ; un abonnement demandé entre-temps attend la fin du retrait. Rien ne part si le
+  // stockage du navigateur range le jeton d'une autre session : un autre onglet, ou l'icône installée, qui partagent
+  // l'abonnement (revue des corrections, constats A et B). Le même chemin, dans l'application iPhone, ne fait rien de
+  // plus qu'avant (règle 0).
+  /** L'état relu sans geste : le retour du réseau, que app.js écoute sur les deux portes. */
+  const relire = (page: Page) => page.evaluate("window.dispatchEvent(new Event('online'))");
+  const retraits = (page: Page) => page.evaluate('globalThis.__porteWeb.desabonnements') as Promise<number>;
+  const AUTRE = 'N'.repeat(43);
+  const range = (page: Page) => page.evaluate("localStorage.getItem('elenchos.jeton')") as Promise<string | null>;
+  const ANCIEN = COMPTE;
+  const NOUVEAU = 'D'.repeat(43);
+
+  /**
+   * Deux pages du même navigateur, à la même adresse : elles partagent le stockage et le service worker, comme la
+   * fenêtre de l'icône installée et un onglet de Chrome. L'onglet s'ouvre sur la session d'avant, et s'abonne ; `avant`
+   * y agit tant qu'elle vit. Puis elle disparaît : Léa se connecte dans « l'icône » par Google, et s'y abonne. Le faux
+   * abonnement du harnais est propre à chaque page (le vrai est celui du navigateur) : on compte donc les retraits
+   * demandés par l'onglet. Sans session, toute route du compte répond `non_connecte` (401) ; `refus` les nomme.
+   */
+  const deuxPages = async (avant?: (onglet: Page) => Promise<void>) => {
+    const valables = new Set<string>([ANCIEN]);
+    const recus: Demande[] = [];
+    const refus: string[] = [];
+    const LIBRES = ['GET /api/etat', 'GET /api/compte', 'POST /api/connexion/debut', 'POST /api/connexion/echanger', 'POST /api/compteur'];
+    const repondre = (d: Demande) => {
+      recus.push(d);
+      const session = d.jeton !== null && valables.has(d.jeton) ? 'compte' : 'aucune';
+      if (session === 'aucune' && !LIBRES.includes(d.route)) {
+        refus.push(d.route);
+        return erreur('non_connecte', 401);
+      }
+      switch (d.route) {
+        case 'GET /api/etat':
+          return enveloppe({ session, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null, voies: VOIES_WEB,
+            message: { disponible: true, cleWeb: CLE_WEB }, parcours: session === 'compte' ? { etape: 'jeu' } : { etape: 'dehors' } });
+        case 'GET /api/aujourdhui': return enveloppe(enAttendant());
+        case 'GET /api/reglages': return enveloppe(REGLAGES);
+        case 'GET /api/compte': return enveloppe({ but: 'connexion', pour: null, invitant: null, pseudo: null, voies: VOIES_WEB, cercleComplet: false });
+        case 'POST /api/connexion/debut':
+          return enveloppe({ voie: 'google', adresse: 'https://accounts.google.com/o/oauth2/v2/auth?client_id=x&scope=openid', schemaRetour: 'elenchos' });
+        case 'POST /api/connexion/echanger': valables.add(NOUVEAU); return enveloppe({ etat: 'connecte', jeton: NOUVEAU });
+        case 'POST /api/abonnement/web': return enveloppe({ abonne: true });
+        case 'POST /api/compteur': return enveloppe({ note: true });
+        default: return erreur('introuvable', 404);
+      }
+    };
+    const abonnes = () => recus.filter((d) => d.route === 'POST /api/abonnement/web').map((d) => d.jeton);
+    const onglet = await ouvrirPage({ porte: 'web', api: repondre, web: { jeton: ANCIEN, notifications: 'accordees' } });
+    const erreursIcone: string[] = [];
+    try {
+      await attendreEcran(onglet.page, 'en_attendant');
+      await attendre(() => abonnes().length === 1);
+      if (avant) await avant(onglet.page);
+      valables.delete(ANCIEN);
+      const icone = await onglet.contexte.newPage();
+      icone.on('pageerror', (e) => erreursIcone.push(e.message));
+      await icone.goto(`${onglet.adresse}/jouer/`, { waitUntil: 'load' });
+      await attendreEcran(icone, 'accueil');
+      await icone.getByRole('button', { name: 'J’ai déjà un compte' }).click();
+      await icone.getByRole('button', { name: 'Continuer avec Google' }).click();
+      await attendreEcran(icone, 'en_attendant');
+      await attendre(() => abonnes().length === 2);
+      assert.deepEqual(abonnes(), [ANCIEN, NOUVEAU]);
+      assert.equal(await range(icone), NOUVEAU);
+      assert.equal(await retraits(onglet.page), 0, 'aucun retrait avant que l’onglet agisse');
+      return { onglet, icone, erreursIcone, abonnes, refus };
+    } catch (e) {
+      await onglet.fermer();
+      throw e;
+    }
+  };
+
+  test('porte web : l’abonnement de ce navigateur part ; rien n’est renvoyé au serveur', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees' } });
+    try {
+      const page = o.page;
+      await attendreEcran(page, 'en_attendant');
+      await attendre(() => srv.corpsDe('POST /api/abonnement/web').length === 1);
+      assert.deepEqual(await page.evaluate('[globalThis.__porteWeb.abonnements, globalThis.__porteWeb.desabonnements]'), [1, 0]);
+      srv.expirer();
+      await relire(page);
+      await attendreEcran(page, 'accueil');
+      await attendre(async () => (await retraits(page)) === 1);
+      assert.equal(await page.evaluate("navigator.serviceWorker.getRegistration('/jouer/').then((r) => r.pushManager.getSubscription())"), null);
+      assert.equal(srv.corpsDe('POST /api/abonnement/web').length, 1, 'rien n’est renvoyé au serveur');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le retrait ne fait pas attendre l’écran : un service qui ne répond pas, l’accueil vient tout de suite (B)', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees', desabonnementMuet: true } });
+    try {
+      const page = o.page;
+      await attendreEcran(page, 'en_attendant');
+      await attendre(() => srv.corpsDe('POST /api/abonnement/web').length === 1);
+      srv.expirer();
+      const t0 = Date.now();
+      await relire(page);
+      await attendreEcran(page, 'accueil');
+      const duree = Date.now() - t0;
+      assert.ok(duree < 2500, `l’accueil au bout de ${duree} ms`);
+      await attendre(async () => (await retraits(page)) === 1);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('un abonnement demandé pendant le retrait attend sa fin (B)', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees', desabonnementMuet: true } });
+    try {
+      const page = o.page;
+      await attendreEcran(page, 'en_attendant');
+      await attendre(() => srv.corpsDe('POST /api/abonnement/web').length === 1);
+      srv.expirer();
+      const t0 = Date.now();
+      await relire(page);
+      await attendreEcran(page, 'accueil');
+      await attendre(async () => (await retraits(page)) === 1);
+      // Le retrait attend un service muet (5 secondes au plus). La session revient : son abonnement part après lui.
+      srv.retablir();
+      await relire(page);
+      await attendreEcran(page, 'en_attendant');
+      await attendre(() => srv.corpsDe('POST /api/abonnement/web').length === 2, 10_000);
+      const duree = Date.now() - t0;
+      assert.ok(duree >= 4500, `l’abonnement est parti au bout de ${duree} ms, avant la fin du retrait`);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  for (const [cas, range, attendus] of [
+    ['un autre jeton rangé (un autre onglet, l’icône) : rien n’est retiré', AUTRE, 0],
+    ['aucun jeton rangé (l’autre onglet s’est déconnecté) : le retrait se fait', null, 1],
+  ] as const) {
+    test(`le stockage relu avant le retrait (A) : ${cas}`, async () => {
+      const srv = serveur({ depart: 'compte' });
+      const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees' } });
+      try {
+        const page = o.page;
+        await attendreEcran(page, 'en_attendant');
+        await attendre(() => srv.corpsDe('POST /api/abonnement/web').length === 1);
+        await page.evaluate(range === null ? "localStorage.removeItem('elenchos.jeton')" : `localStorage.setItem('elenchos.jeton', '${range}')`);
+        srv.expirer();
+        await relire(page);
+        await attendreEcran(page, 'accueil');
+        if (attendus === 1) await attendre(async () => (await retraits(page)) === 1);
+        else await page.waitForTimeout(500);
+        assert.equal(await retraits(page), attendus);
+        assert.equal(await page.evaluate("localStorage.getItem('elenchos.jeton')"), range, 'le jeton rangé n’est pas touché');
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+
+  test('l’icône installée et un onglet de Chrome (A) : l’onglet, resté sur l’ancienne session, ne retire pas l’abonnement de la nouvelle', async () => {
+    const d = await deuxPages();
+    try {
+      // L'onglet relit l'état : son ancienne session n'existe plus.
+      await relire(d.onglet.page);
+      await attendreEcran(d.onglet.page, 'accueil');
+      await d.onglet.page.waitForTimeout(500);
+      assert.equal(await retraits(d.onglet.page), 0, 'l’onglet ne retire pas l’abonnement de l’icône');
+      assert.equal(await range(d.onglet.page), NOUVEAU);
+      assert.deepEqual(d.abonnes(), [ANCIEN, NOUVEAU], 'rien d’autre n’est envoyé');
+      assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
+    } finally {
+      await d.onglet.fermer();
+    }
+  });
+
+  describe('un 401 sur un geste de l’ancienne page : seul le jeton qu’elle a envoyé part (corrections de la revue des constats du 24, le jeton rangé)', () => {
+    // Un `non_connecte` effaçait le jeton rangé, quel qu'il soit : celui de l'onglet ou de l'icône qui venait d'ouvrir
+    // une nouvelle session dans le même stockage, déconnectée alors à sa prochaine ouverture. Sur la porte web, il n'est
+    // effacé que s'il est encore celui que la demande a envoyé ; l'abonnement, qui est alors celui de l'autre page,
+    // reste aussi. Une seule page, et l'application iPhone : rien ne change.
+    /** « Moi » : `GET /api/moi`, refusé, puis l'état relu. */
+    const versMoi = async (page: Page) => { await page.getByRole('button', { name: 'Moi' }).click(); };
+
+    test('« Moi » dans l’onglet : le jeton de l’icône reste, son abonnement aussi', async () => {
+      const d = await deuxPages();
+      try {
+        await versMoi(d.onglet.page);
+        await attendre(() => d.refus.includes('GET /api/moi'));
+        await attendreEcran(d.onglet.page, 'accueil');
+        await d.onglet.page.waitForTimeout(500);
+        assert.equal(await range(d.onglet.page), NOUVEAU, 'le jeton de l’icône reste');
+        assert.equal(await retraits(d.onglet.page), 0, 'son abonnement aussi');
+        assert.deepEqual(d.abonnes(), [ANCIEN, NOUVEAU]);
+        assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
+      } finally {
+        await d.onglet.fermer();
+      }
+    });
+
+    test('« Tout effacer » dans les Réglages de l’onglet : refusé ; le jeton de l’icône reste, son abonnement aussi', async () => {
+      const d = await deuxPages(async (page) => {
+        await versMoi(page);
+        await attendreEcran(page, 'moi');
+        await page.getByRole('button', { name: /^Réglages/ }).click();
+        await attendreEcran(page, 'reglages');
+      });
+      try {
+        const page = d.onglet.page;
+        await page.getByRole('button', { name: 'Tout effacer' }).click();
+        await attendreEcran(page, 'effacer');
+        await page.getByRole('button', { name: 'Tout effacer' }).click();
+        await attendre(() => d.refus.includes('POST /api/tout-effacer'));
+        await attendreEcran(page, 'accueil');
+        await page.waitForTimeout(500);
+        assert.equal(await range(page), NOUVEAU, 'le jeton de l’icône reste');
+        assert.equal(await retraits(page), 0, 'son abonnement aussi');
+        assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
+      } finally {
+        await d.onglet.fermer();
+      }
+    });
+
+    /** Le serveur commun, où `GET /api/moi` répond 401 une fois la session perdue. */
+    const perdueSurMoi = (iphone: boolean) => {
+      const srv = serveur({ depart: 'compte', iphone });
+      let perdue = false;
+      const api = (d: Demande) => (perdue && d.route === 'GET /api/moi' ? erreur('non_connecte', 401) : srv.repondre(d));
+      return { srv, api, perdre: () => { perdue = true; srv.expirer(); } };
+    };
+
+    test('témoin, une seule page : son jeton part, et l’abonnement du navigateur', async () => {
+      const t = perdueSurMoi(false);
+      const o = await ouvrirPage({ porte: 'web', api: t.api, web: { jeton: COMPTE, notifications: 'accordees' } });
+      try {
+        await attendreEcran(o.page, 'en_attendant');
+        await attendre(() => t.srv.corpsDe('POST /api/abonnement/web').length === 1);
+        t.perdre();
+        await versMoi(o.page);
+        await attendreEcran(o.page, 'accueil');
+        await attendre(async () => (await retraits(o.page)) === 1);
+        assert.equal(await range(o.page), null, 'le jeton part');
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+
+    test('témoin, iPhone (règle 0) : le jeton part du trousseau, par les mêmes appels au pont', async () => {
+      const t = perdueSurMoi(true);
+      const o = await ouvrirPage({ pont: { jeton: COMPTE, accord: 'granted' }, api: t.api });
+      try {
+        const page = o.page;
+        await attendreEcran(page, 'en_attendant');
+        await attendre(() => t.srv.corpsDe('POST /api/abonnement').length === 1);
+        const avant = await page.evaluate('globalThis.__fauxPont.appels.length') as number;
+        t.perdre();
+        await versMoi(page);
+        await attendreEcran(page, 'accueil');
+        await page.waitForTimeout(300);
+        assert.equal(await page.evaluate('globalThis.__fauxPont.trousseau()'), null, 'le jeton part du trousseau');
+        const appels = await page.evaluate(`globalThis.__fauxPont.appels.slice(${avant})`) as string[];
+        assert.deepEqual(appels.filter((a) => /Jeton$/.test(a)), ['ElenchosNatif.effacerJeton'], 'un effacement, aucune lecture');
+        assert.equal(await page.evaluate('typeof globalThis.__porteWeb'), 'undefined');
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  });
+
+  test('iPhone : le même chemin n’appelle rien de natif, et rien ne part (règle 0)', async () => {
+    const srv = serveur({ depart: 'compte', iphone: true });
+    const o = await ouvrirPage({ pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
+    try {
+      const page = o.page;
+      await attendreEcran(page, 'en_attendant');
+      await attendre(() => srv.corpsDe('POST /api/abonnement').length === 1);
+      const avant = await page.evaluate('globalThis.__fauxPont.appels.length') as number;
+      srv.expirer();
+      await relire(page);
+      await attendreEcran(page, 'accueil');
+      await page.waitForTimeout(300);
+      assert.deepEqual(await page.evaluate(`globalThis.__fauxPont.appels.slice(${avant})`), [], 'aucun appel au pont');
+      assert.equal(srv.corpsDe('POST /api/abonnement').length, 1, 'rien ne part');
+      assert.equal(srv.recus.filter((d) => d.route === 'POST /api/abonnement/web').length, 0);
+      assert.equal(await page.evaluate('typeof globalThis.__porteWeb'), 'undefined', 'aucun faux du navigateur');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('le harnais de la porte web (revue de code de l’intégration du 24 décembre 2026, constat 4)', () => {
+  // `remplacer`, `ecran` et `echelle` ne valent que pour la page embarquée. Avec `porte: 'web'`, le harnais les
+  // ignorait en silence : un test aurait passé sans avoir essayé sa variante. Il les refuse, avant d'ouvrir quoi que ce
+  // soit (si une page s'ouvre quand même, elle est refermée, et le test échoue).
+  const OPTIONS = {
+    remplacer: [{ fichier: 'ecrans/moi.js', de: 'a', par: 'b' }],
+    ecran: { width: 393, height: 852 },
+    echelle: 2,
+  } as const;
+  for (const [nom, valeur] of Object.entries(OPTIONS)) {
+    test(`« ${nom} » avec porte: 'web' : refusé, nommé dans l’erreur`, async () => {
+      const issue = await ouvrirPage({ porte: 'web', api: () => null, [nom]: valeur }).then((ouverte) => ({ ouverte }), (erreur: unknown) => ({ erreur }));
+      if ('ouverte' in issue) {
+        await issue.ouverte.fermer();
+        assert.fail(`« ${nom} » a été ignoré en silence`);
+      }
+      assert.ok(issue.erreur instanceof Error);
+      assert.match(issue.erreur.message, new RegExp(`\\b${nom}\\b`));
+    });
+  }
+
+  test('témoin : sans ces options, la porte web s’ouvre', async () => {
+    const o = await ouvrirPage({ porte: 'web', api: serveur({ depart: 'compte' }).repondre, web: { jeton: COMPTE } });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
     } finally {
       await o.fermer();
     }

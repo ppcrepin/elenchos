@@ -1,0 +1,1 @@
+L'ancienne version du serveur ne doit jamais démarrer après la nouvelle tant que la nouvelle tourne : elle lui retirerait ses droits sur les tables ajoutées par la nouvelle version (`jeu/DECISIONS-TECHNIQUES.md`, 6.4).
