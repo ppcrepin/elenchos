@@ -43,7 +43,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
-import type { Page } from 'playwright-core';
+import type { Page, Route } from 'playwright-core';
 import {
   MESSAGES_18H, type Aujourdhui, type BilanEntree, type CarteAccord, type EcranCompte, type EtapeEnAttendant, type EtapeRepondre, type Etat,
   type LienOuvert, type Reglages, type Revelation, type RevelationEntree, type TexteARepondre, type Visage,
@@ -1514,6 +1514,49 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         for (const p of pages) assert.equal(await p.locator('section.ecran').getAttribute('data-ecran'), 'accueil');
         assert.equal(apres.filter((x) => x.startsWith('GET /api/etat')).length, 3, `une lecture de l’état par retour : ${apres.join(', ')}`);
         assert.ok(apres.every((x) => x.endsWith(' -')), `aucune ne porte de jeton, pas même l’icône (constat E) : ${apres.join(', ')}`);
+        assert.deepEqual([d.onglet.erreurs, d.erreursIcone, erreursSecond], [[], [], []]);
+      } finally {
+        await d.onglet.fermer();
+      }
+    });
+
+    test('« Tout effacer » en cours d’envoi dans un second onglet, « Me déconnecter » dans l’icône, sur le même jeton : l’onglet suit, puis le refus arrive ; l’écran dit « Rien n’a été effacé. » (C6, limites ; seconde revue de code de D-109, constat F)', async () => {
+      const d = await deuxPages(undefined, { ancienneVivante: true, visibles: true });
+      try {
+        // Le second onglet s'ouvre sur le jeton rangé, celui de l'icône : une seule session pour les deux pages.
+        const second = await d.onglet.contexte.newPage();
+        const erreursSecond: string[] = [];
+        second.on('pageerror', (e) => erreursSecond.push(e.message));
+        await second.goto(`${d.onglet.adresse}/jouer/`, { waitUntil: 'load' });
+        await attendreEcran(second, 'en_attendant');
+        // « Tout effacer », confirmé : la demande part, et reste en chemin, retenue avant le serveur.
+        let retenue: Route | null = null;
+        await second.route('**/api/tout-effacer', (route) => { retenue = route; });
+        await versLesReglages(second);
+        await second.getByRole('button', { name: 'Tout effacer' }).click();
+        await attendreEcran(second, 'effacer');
+        await second.getByRole('button', { name: 'Tout effacer' }).click();
+        await attendre(() => retenue !== null);
+        // Pendant ce temps, « Me déconnecter » dans l'icône : la session se ferme au serveur, et le second onglet, qui
+        // entend le stockage se vider, suit tout de suite.
+        await versLesReglages(d.icone);
+        await meDeconnecter(d.icone);
+        assert.ok(!d.valables.has(NOUVEAU), 'la session est fermée au serveur avant que « Tout effacer » y arrive');
+        await attendreEcran(second, 'accueil');
+        // La demande arrive enfin : le serveur la refuse, sans rien effacer, et l'écran le dit, jusqu'à « Fermer ».
+        await (retenue as Route | null)?.continue();
+        await attendreEcran(second, 'rien_efface');
+        await attendre(() => d.refus.includes('POST /api/tout-effacer'));
+        const recue = d.recus.findIndex((x) => x.route === 'POST /api/tout-effacer');
+        const fermee = d.recus.findIndex((x) => x.route === 'POST /api/deconnexion' && x.jeton === NOUVEAU);
+        assert.ok(fermee !== -1 && recue > fermee, 'le serveur a reçu « Tout effacer » après la fermeture de la session');
+        assert.equal(d.recus[recue]?.jeton, NOUVEAU, 'envoyé avec le jeton de la session, avant qu’elle se ferme');
+        contient(await texte(second), ['Rien n’a été effacé.']);
+        await second.waitForTimeout(300);
+        assert.equal(await second.locator('section.ecran').getAttribute('data-ecran'), 'rien_efface', 'l’écran reste, sans « Fermer »');
+        await second.getByRole('button', { name: 'Fermer' }).click();
+        await attendreEcran(second, 'accueil');
+        assert.equal(await range(second), null);
         assert.deepEqual([d.onglet.erreurs, d.erreursIcone, erreursSecond], [[], [], []]);
       } finally {
         await d.onglet.fermer();
