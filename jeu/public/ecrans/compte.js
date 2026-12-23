@@ -84,6 +84,12 @@ export function oublierLaConnexion() {
   oublier();
 }
 
+/** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du parcours de compte, laissé sans
+ *  « Fermer », ne revient pas au défi suivant (seconde revue de code du 23 décembre 2026, constat 1). */
+export function oublierLaFinDEffacement() {
+  if (memoire.etape === 'efface') oublier();
+}
+
 /** Tout oublier : le compte est créé, le cercle rejoint, ou la connexion fermée. */
 function oublier() {
   Object.assign(memoire, {

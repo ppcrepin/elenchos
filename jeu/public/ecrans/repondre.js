@@ -253,6 +253,8 @@ async function envoyer(g, envoi, secondes, renvoi) {
     if (r.reponse.ok) {
       // La durée d'une réponse prise (P-40) ; son échec ne change rien pour le joueur.
       await g.appeler('POST /api/duree-raison', { secondes });
+      // La session a changé pendant l'envoi de la durée : rien de cette réponse ne s'affiche pour la suivante.
+      if (pour !== generation) return;
       const retard = r.reponse.donnees.enRetard;
       if (retard !== null) {
         memoire.issue = { sorte: 'retard', phrase: retard.phraseDuJour };

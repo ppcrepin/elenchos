@@ -20,11 +20,11 @@
 import { bandeauReseau } from './composants.js';
 import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui, oublierAujourdhui } from './ecrans/aujourdhui.js';
 import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierLeCercle } from './ecrans/cercles.js';
-import { oublierLaConnexion } from './ecrans/compte.js';
+import { oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte } from './ecrans/compte.js';
 import { oublierDeviner } from './ecrans/deviner.js';
-import { carte, entree, finEntree, lien, oublierLeDefi } from './ecrans/entree.js';
+import { carte, entree, finEntree, lien, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefi, oublierLeDefi } from './ecrans/entree.js';
 import { chargerMoi, ongletMoi, quitterMoi } from './ecrans/moi.js';
-import { finDuTest, oublierLeCompte } from './ecrans/reglages.js';
+import { finDuTest, oublierLaFinDEffacement as oublierLaFinDEffacementDesReglages, oublierLeCompte } from './ecrans/reglages.js';
 import { oublierRepondre } from './ecrans/repondre.js';
 import { oublierLaRevelation, revelation, revelationPrendLaMain } from './ecrans/revelation.js';
 import { accueil, appareil, chargement, horsLigne, injoignable, miseAJour } from './ecrans/socle.js';
@@ -67,6 +67,22 @@ const jeu = {
 function point(vue, g) {
   const avant = journeeAFaire();
   void chargerPourLePoint(vue, g).then(() => { if (journeeAFaire() !== avant) g.rendre(); });
+}
+
+/** L'état relu ne connaît plus de session (app.js) : aucun « C'est effacé. » laissé sans « Fermer » ne reste, celui des
+ *  Réglages, du parcours de compte ou du défi (seconde revue de code du 23 décembre 2026, constat 1). L'écran de fin
+ *  reste tant que l'état n'est pas relu ; relu (le retour au premier plan, le réseau revenu), c'est l'accueil. */
+export function oublierLesFinsDEffacement() {
+  oublierLaFinDEffacementDesReglages();
+  oublierLaFinDEffacementDuCompte();
+  oublierLaFinDEffacementDuDefi();
+}
+
+/** Un lien d'invitation arrive sans session (app.js, `adresseRecue`) : le défi et la connexion laissés par quelqu'un
+ *  d'autre ne reprennent pas ; le parcours repart du texte, rien de choisi (seconde revue de code, constat 3). */
+export function oublierLeParcours() {
+  oublierLeDefi();
+  oublierLaConnexion();
 }
 
 /**

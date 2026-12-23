@@ -162,7 +162,10 @@ async function creerCercle(g, versAujourdhui) {
   if (memoire.nommer.nom.trim() === '') return;
   await geste(g, async () => {
     memoire.nommer.avis = null;
+    const pour = generation;
     const r = await g.appeler('POST /api/cercle', { nom: memoire.nommer.nom });
+    // La session a changé pendant la création : rien n'est rangé pour la suivante.
+    if (pour !== generation) return;
     if (!r.joint) { memoire.nommer.avis = C.reseau.injoignable; return; }
     if (!r.reponse.ok) {
       const code = r.reponse.erreur;
@@ -276,9 +279,12 @@ async function envoyerInvitation(g) {
   const version = s.ecran.accord.version;
   await geste(g, async () => {
     s.avis = null;
+    const pour = generation;
     let lienCree = s.lien;
     if (lienCree === null) {
       const r = await g.appeler('POST /api/inviter', { cercle, accordVersion: version });
+      // La session a changé pendant la demande : le lien de l'ancienne ne part pas.
+      if (pour !== generation) return;
       if (!r.joint) { s.avis = C.reseau.injoignable; return; }
       if (!r.reponse.ok) {
         const code = r.reponse.erreur;
@@ -292,7 +298,8 @@ async function envoyerInvitation(g) {
       s.lien = lienCree;
     }
     const issue = await partager(`${t(M.inviter.message)} ${lienCree}`);
-    if (issue === 'annule') return;
+    // La feuille refermée sous une autre session : rien n'est relu pour elle.
+    if (pour !== generation || issue === 'annule') return;
     s.lien = null;
     s.envoye = true;
     if (issue === 'copie') s.avis = M.inviter.copie;

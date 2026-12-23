@@ -7,8 +7,8 @@
 // - la typographie de l'interface rend exactement celle du serveur (src/serveur/phrases.ts) ;
 // - les gabarits se remplissent sans retoucher un pseudo ; le compte à rebours ne lit jamais l'heure du téléphone ;
 // - l'âge minimum ne se règle qu'à un endroit (textes/age.js) : le bouton de la carte et la ligne « Âge » de N6 le suivent ;
-// - N6 après Juridique : 67 lignes, 6 contacts, le limiteur à sa place ; l'écran d'arrêt nomme le vrai chemin
-//   d'« Emporter mes données ».
+// - N6 après Juridique : 68 lignes, 6 contacts, le limiteur et le « déjà vu » (23 décembre 2026) à leur place ; l'écran
+//   d'arrêt nomme le vrai chemin d'« Emporter mes données ».
 
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -108,12 +108,12 @@ test('l’âge minimum, réglé dans textes/age.js seul : le bouton de la carte 
   assert.equal(ligne.includes('sans tes parents'), AGE_MINIMUM === 15);
 });
 
-test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmations.md) : 67 lignes, 6 contacts, le limiteur à sa place, un chemin qui suit les noms de l’application', () => {
+test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmations.md) : 68 lignes, 6 contacts, le limiteur et le « déjà vu » à leur place, un chemin qui suit les noms de l’application', () => {
   type N6 = { enBref: readonly string[]; sections: readonly { titre: string; lignes: readonly string[] }[] };
   const R = TEXTES.reglages as { n6: N6; titre: string; emporter: { lien: string }; finDuTest: { texte: string }; duree: string };
   const lignes = [...R.n6.enBref, ...R.n6.sections.flatMap((x) => x.lignes)];
-  // Les 68 lignes de sortie/juridique.md, 2.1, plus celle du limiteur, moins les deux à condition (TestFlight, « Quitter »).
-  assert.equal(lignes.length, 67);
+  // Les 69 lignes de sortie/juridique.md, 2.1, plus celle du limiteur, moins les deux à condition (TestFlight, « Quitter »).
+  assert.equal(lignes.length, 68);
   // Le décompte que vérifie aussi `/confidentialite` (tests/socle/pages-sans-base.test.ts).
   assert.equal(lignes.join('\n').split('{contact}').length - 1, 6);
   // Le limiteur (D-077, point 8), entre les copies de secours et la trace de l'hébergeur.
@@ -122,6 +122,12 @@ test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmatio
   assert.ok(i > 0, 'la ligne du limiteur est dans « Combien de temps »');
   assert.ok(duree[i - 1]?.startsWith('Après un effacement, les copies de secours'), duree[i - 1]);
   assert.ok(duree[i + 1]?.startsWith('L’hébergeur garde aussi, de son côté'), duree[i + 1]);
+  // Le « déjà vu » (Juridique, 23 décembre 2026 : rapports/juridique-apres-d098.md, point 2), juste après les réponses,
+  // mot pour mot comme dans sortie/juridique.md, 2.1.
+  const garde = R.n6.sections.find((x) => x.titre === 'Ce qui est gardé')?.lignes ?? [];
+  const j = garde.indexOf('Tes réponses (chiffrées), tes devinettes, tes points et tes titres du dimanche.');
+  assert.ok(j >= 0, 'la ligne des réponses est dans « Ce qui est gardé »');
+  assert.equal(garde[j + 1], 'Ce que tu as déjà vu, par exemple une révélation ou une annonce, pour ne pas te le montrer deux fois.');
   // Le code par e-mail n'est pas dans la 1.0 : rien n'en parle au présent.
   assert.ok(!lignes.some((l) => l.includes('si tu choisis le code par e-mail') || l.includes('n’est jamais gardée')));
   // L'écran d'arrêt : le chemin d'« Emporter mes données » est fait des vrais noms de l'onglet, de la ligne et du réglage.

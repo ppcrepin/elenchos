@@ -111,6 +111,12 @@ export function oublierLeCompte() {
   memoire.avisChamp = null;
 }
 
+/** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. », laissé sans « Fermer », ne
+ *  revient pas pour la personne suivante (seconde revue de code du 23 décembre 2026, constat 1). */
+export function oublierLaFinDEffacement() {
+  if (memoire.ou === 'efface') oublier();
+}
+
 /** Tout oublier : après l'effacement ou la déconnexion, rien de l'ancien compte ne reste dans la mémoire (P-11). */
 function oublier() {
   oublierLeCompte();
