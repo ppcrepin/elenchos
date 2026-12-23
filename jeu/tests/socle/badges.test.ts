@@ -22,7 +22,7 @@
 //   du jour, tout au 18h suivant ; ce que sa révélation n'annonce pas, seulement au 18h suivant ;
 // - la lecture gardée de la phrase ne recule pas : un dimanche plus ancien, relu, ne remplace pas celle d'un plus
 //   récent ; un titulaire parti pendant que le planificateur attend le verrou du cercle n'a pas de Pas de Côté, et le
-//   planificateur n'a pas d'erreur ;
+//   planificateur n'a pas d'erreur ; une lecture qui finit en interblocage ou sur une place effacée se rejoue une fois ;
 // - Le Fidèle (règle 12) : tous les textes que la semaine a eus ; six, après un jour sans texte ; aucun Fidèle dans une
 //   semaine sans texte (Game design, 23 décembre, partie 3).
 // Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
@@ -698,5 +698,48 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     }
     assert.deepEqual(lignes.filter((l) => l.includes('"evenement":"erreur"')), []);
     assert.deepEqual(await titresEnBase(AMIS.id, JEUDI), pasDeCoteEnBase(AMIS.id, ['Lea'], T(11)));
+  });
+
+  test('une lecture qui finit en interblocage ou sur une place effacée se rejoue une fois ; deux fois, l’erreur reste', async () => {
+    // Un déclencheur d'essai fait échouer l'écriture du Pas de Côté de Léa (jeudi, « Amis ») autant de fois que voulu,
+    // avec le code voulu. Le compte des échecs est une séquence : la transaction annulée ne l'annule pas.
+    await base.admin.query(`CREATE SEQUENCE essai_rejeu_compte;
+      CREATE TABLE essai_rejeu (code text NOT NULL, fois int NOT NULL);
+      CREATE FUNCTION essai_rejeu() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path FROM CURRENT AS $f$
+        DECLARE e record;
+        BEGIN
+          SELECT code, fois INTO e FROM essai_rejeu LIMIT 1;
+          IF e.code IS NOT NULL AND nextval('essai_rejeu_compte') <= e.fois THEN RAISE EXCEPTION 'essai' USING ERRCODE = e.code; END IF;
+          RETURN NEW;
+        END $f$;
+      CREATE TRIGGER essai_rejeu BEFORE INSERT ON titre FOR EACH ROW EXECUTE FUNCTION essai_rejeu();`);
+    const rejeux = () => s.journal.filter((l) => l.includes('"erreur":"rejouee:')).length;
+    const essai = async (code: string, fois: number) => {
+      await base.admin.query("DELETE FROM titre WHERE cercle_id = $1 AND jour = $2 AND sorte = 'pas_de_cote'", [AMIS.id, JEUDI]);
+      await base.admin.query('TRUNCATE essai_rejeu');
+      await base.admin.query('INSERT INTO essai_rejeu (code, fois) VALUES ($1, $2)', [code, fois]);
+      await base.admin.query("SELECT setval('essai_rejeu_compte', 1, false)");
+      const avant = rejeux();
+      const r = await appel('Lea', 'GET', '/api/revelation');
+      return { r, rejeux: rejeux() - avant };
+    };
+    s.horloge.regler(A_PARIS(JEUDI, 18, 30));
+    try {
+      for (const code of ['40P01', '23503']) {
+        const { r, rejeux: n } = await essai(code, 1);
+        assert.equal(r.statut, 200, `${code} : ${r.texte}`);
+        assert.deepEqual(badges(r.json.donnees as Revelation), [badge(AMIS, 'pas_de_cote', ['Lea'])]);
+        assert.equal(n, 1, code);
+        assert.deepEqual(await titresEnBase(AMIS.id, JEUDI), pasDeCoteEnBase(AMIS.id, ['Lea'], T(11)));
+      }
+      const deuxFois = await essai('40P01', 2);
+      assert.equal(deuxFois.r.statut, 500, 'rejouée une fois seulement');
+      assert.equal(deuxFois.rejeux, 1);
+      const autre = await essai('23505', 1);
+      assert.equal(autre.r.statut, 500, 'une autre erreur ne se rejoue pas');
+      assert.equal(autre.rejeux, 0);
+    } finally {
+      await base.admin.query(`DROP TRIGGER essai_rejeu ON titre; DROP FUNCTION essai_rejeu(); DROP TABLE essai_rejeu; DROP SEQUENCE essai_rejeu_compte;`);
+    }
   });
 });

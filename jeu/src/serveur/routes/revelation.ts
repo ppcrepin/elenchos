@@ -148,6 +148,12 @@ export function titresFigeables(dimanche: string, maintenant: Date): boolean {
  */
 const parCercle = <T extends { readonly id: string }>(l: readonly T[]): T[] => [...l].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
+/** Les erreurs de la base après lesquelles `GET /api/revelation` se rejoue une fois : un interblocage, une clé étrangère
+ *  disparue (un départ pendant l'écriture d'un badge). */
+const REJOUABLES: ReadonlySet<string> = new Set(['40P01', '23503']);
+const codeSql = (e: unknown): string | null =>
+  (e !== null && typeof e === 'object' && 'code' in e && typeof e.code === 'string' ? e.code : null);
+
 /** La classe du verrou à deux clés (`pg_advisory_xact_lock(int, int)`, un espace à part des verrous à une clé du
  *  serveur) que prend, par joueur, toute transaction qui va figer les tempéraments d'un cercle. */
 const VERROU_DES_TEMPERAMENTS = 1811;
@@ -810,7 +816,10 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
         // phrase de la semaine (../badges.ts). Rejouée, la lecture n'écrit plus rien.
         // En deux temps (« L'ORDRE DES VERROUS ») : le calcul sans rien écrire ; s'il y a à écrire, les verrous des joueurs,
         // puis des cercles, chacun en ordre croissant, puis le même calcul, qui écrit. Le plus souvent, rien n'est à écrire.
-        const r = await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
+        // Une écriture qui croise un départ (tant que les départs ne prennent pas le verrou du cercle, lot 7) ou un état
+        // changé entre les deux temps peut finir en interblocage (40P01) ou sur une place effacée (23503) : la base annule
+        // tout ; la lecture se rejoue une fois, et le journal le dit, sans rien du joueur (revue du lot 3, constat 3).
+        const lire = () => commeLeJoueur(d.pools.jeu, ctx, async (c) => {
           const besoins: Besoins = { cercles: new Set(), joueurs: new Set(), phrase: false };
           const lu = await calculer(c, ctx.session.joueur, ctx.maintenant, { figer: false, badges: true, besoins });
           if (besoins.cercles.size === 0 && !besoins.phrase) return lu;
@@ -818,6 +827,15 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
           for (const k of [...besoins.cercles].sort()) await verrouillerLeCercle(c, k);
           return calculer(c, ctx.session.joueur, ctx.maintenant, { figer: true, badges: true });
         }, { figerUnCalcul: true });
+        let r: Calcul;
+        try {
+          r = await lire();
+        } catch (e) {
+          const code = codeSql(e);
+          if (code === null || !REJOUABLES.has(code)) throw e;
+          d.journal.ecrire({ evenement: 'erreur', route: 'GET /api/revelation', erreur: `rejouee:${code}` });
+          r = await lire();
+        }
         return r.revelation === null ? { erreur: 'rien_a_reveler' } : { donnees: r.revelation };
       },
     },
