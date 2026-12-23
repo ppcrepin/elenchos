@@ -1,6 +1,6 @@
 # Envoyer Elenchos à Apple pour l'App Store : votre pas-à-pas
 
-*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées ; corrections relues le même jour par Cohérence et par le Vérificateur (`rapports/app-store-delta-coherence-d071.md`, `rapports/app-store-delta-verification-d071.md`), retouches appliquées. Restent à régler par l'équipe avant le jour de l'envoi : `rapports/pas-a-pas-app-store-points-a-confirmer.md`, points 1, 2 et 5.*
+*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées ; corrections relues le même jour par Cohérence et par le Vérificateur (`rapports/app-store-delta-coherence-d071.md`, `rapports/app-store-delta-verification-d071.md`), retouches appliquées. Restent à régler par l'équipe avant le jour de l'envoi : `rapports/pas-a-pas-app-store-points-a-confirmer.md`, points 1, 2 et 5. Réaligné le 23 décembre 2026 sur D-098 (vos proches sur iPhone à la sortie, sans TestFlight) : l'encadré de la partie 3, 6.1 geste 4, 6.2 en tête et geste 4 ; les renvois au brouillon 5.6 sont retirés. Ce réalignement n'est pas encore relu.*
 
 **En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
 
@@ -136,7 +136,7 @@ Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3)
 
 **Ce que ça coûte** : votre premier cercle, encore vide. Vous effacez votre compte au début (3.2), et vous le recréez à la fin (3.7).
 
-**Si vos proches jouent avant l'App Store** (5.6, ajoutée au premier pas-à-pas seulement si vous répondez « Oui » à la question 3 du 22 décembre) : tournez cette vidéo avant d'inviter le premier ; sinon, « Tout effacer » vous sortirait de leur cercle, avec vos réponses.
+**Votre père dans Chrome** : tournez cette vidéo avant de l'inviter ; sinon, « Tout effacer » vous sortirait de son cercle, avec vos réponses. Vos proches sur iPhone, eux, entrent à la sortie, par l'App Store (D-098).
 
 **Apple verra les réponses que vous donnez dans la vidéo.** Ce compte-là est effacé le soir même (3.5). Ni la vidéo ni une capture de ces écrans ne nous sont envoyées (règle 1).
 
@@ -457,7 +457,7 @@ Une version corrigée repart chez Apple avec un nouvel « allez-y » de votre pa
 1. Attendez que l'équipe vous écrive « vous pouvez publier » : elle vérifie d'abord que le serveur répond. Jamais vers 18h (fiche technique).
 2. Page de la version : **« Publier cette version »** (Release This Version) ▲.
 3. Elenchos apparaît sur l'App Store dans les heures qui suivent, parfois jusqu'à 24 heures (de mémoire ▲). Écrivez-nous l'heure de votre geste.
-4. **Si des proches jouent déjà par TestFlight** (5.6, ajoutée au premier pas-à-pas seulement si vous répondez « Oui » à la question 3 du 22 décembre) : une fois Elenchos visible sur l'App Store, faites « Le passage à l'App Store », à la fin de 5.6. Vous vérifiez d'abord sur votre iPhone que le compte se garde, puis vos proches installent la version de l'App Store, et vous les retirez de TestFlight (environ 10 min).
+4. **Vos proches sur iPhone** : une fois 6.2 faite, envoyez à chacun son invitation. Il installe Elenchos depuis l'App Store par le bouton de la page, puis touche de nouveau son invitation. Votre proche déjà invité en reçoit une nouvelle s'il le faut : nous vous le dirons (D-098).
 
 **Le lancement discret, jusqu'au second tour de la présidentielle (2 mai 2027)** (D-076, point 2) :
 - du bouche-à-oreille entre proches : vous envoyez Elenchos à ceux que vous voulez voir jouer ;
@@ -467,7 +467,7 @@ Une version corrigée repart chez Apple avec un nouvel « allez-y » de votre pa
 Un journaliste, un message public, une demande sur un réseau social : écrivez-nous d'abord.
 
 ### 6.2 La ligne `LIEN_APP_STORE` chez Scalingo (10 min, 0 €)
-Avec elle, la page d'invitation montre un bouton « Installer Elenchos » qui mène à l'App Store. Sans elle, la page dit seulement de chercher Elenchos dans l'App Store, ce qui marche mal sur iPad (rapport de l'application, partie 11).
+Avec elle, la page d'invitation montre un bouton « Installer Elenchos » qui mène à l'App Store. Sans elle, la page dit encore qu'Elenchos « arrive bientôt » sur l'App Store, et qu'il faut l'y chercher : c'est faux dès la sortie, et chercher marche mal sur iPad (rapport de l'application, partie 11 ; `rapports/invitation-avant-sortie-ux.md`) (D-098).
 
 **Quand** : dès qu'Elenchos est visible sur l'App Store (6.1), avant 15h, et pas un dimanche. Sinon, le matin de semaine suivant.
 1. L'équipe vous écrit la ligne, faite du numéro envoyé en 4.1. Elle a cette forme, le numéro collé juste après `id`, sans espace :
@@ -476,7 +476,7 @@ Avec elle, la page d'invitation montre un bouton « Installer Elenchos » qui m�
    ```
 2. Scalingo, application `elenchos`, onglet **Environment** : ajoutez la ligne (le nom avant le « = », la valeur après). Enregistrez.
 3. Redémarrez l'application : bouton **Restart** ▲, comme en 5.2 du premier pas-à-pas. Le serveur ne lit ses réglages qu'en démarrant.
-4. Deux minutes plus tard, onglet **Logs** ▲ : la dernière ligne qui contient « demarrage » doit contenir **« pret »**. Une ligne « reglages incomplets » ne doit plus nommer `LIEN_APP_STORE` (les noms `GOOGLE_` n'y sont plus, sauf si vous avez choisi par QCM de sortir avec Apple seul).
+4. Deux minutes plus tard, onglet **Logs** ▲ : la dernière ligne qui contient « demarrage » doit contenir **« pret »**. Une ligne « reglages incomplets » ne doit plus nommer `LIEN_APP_STORE` (les noms `GOOGLE_` n'y sont plus, sauf si vous avez choisi par QCM de sortir avec Apple seul). Ne sautez pas ce geste : une faute dans la ligne remet, sans rien dire, la page « arrive bientôt » (D-098).
 5. Écrivez-nous :
    > LIEN_APP_STORE posé, « pret » dans les Logs.
 
