@@ -264,12 +264,15 @@ function changerPseudo(g) {
   });
 }
 
-/** « Me déconnecter » : la session de cet appareil part, puis le jeton du trousseau. @param {Gestes} g */
+/** « Me déconnecter » : la session de cet appareil part, puis le jeton du trousseau. Sur la porte web, le geste vaut
+ *  pour tout le navigateur, depuis n'importe quelle page, même une page qui a perdu son jeton : le jeton rangé part,
+ *  quel qu'il soit, puis l'abonnement du navigateur et la marque du garde-fou (`toutLeNavigateur` ; C6, D-109). Dans
+ *  l'application, rien ne change. @param {Gestes} g */
 function seDeconnecter(g) {
   void geste(g, async () => {
     const x = await g.appeler('POST /api/deconnexion', null);
     if (!x.joint) { memoire.avis = C.reseau.injoignable; return; }
-    await g.oublierJeton();
+    await g.oublierJeton({ toutLeNavigateur: true });
     oublier();
     await g.actualiser();
   });

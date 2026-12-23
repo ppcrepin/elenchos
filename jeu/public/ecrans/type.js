@@ -37,7 +37,7 @@
  *   messageErreur: (code: import('../../src/contrat.ts').CodeErreur) => string,
  *   oublierLien: () => void,
  *   rangerJeton: (jeton: string) => Promise<void>,
- *   oublierJeton: () => Promise<void>,
+ *   oublierJeton: (o?: { toutLeNavigateur?: boolean }) => Promise<void>,
  *   creerMonCercle: () => void,
  *   web?: PorteWeb,
  * }} Gestes
@@ -71,6 +71,8 @@
  *   messageImpossible: () => boolean,
  *   abonnement: (cle: string) => Promise<AbonnementWeb>,
  *   desabonner: () => Promise<void>,
+ *   navigateurDeconnecte: () => boolean,
+ *   surJetonRetire: (rappel: () => void) => void,
  *   garderPourGoogle: (garde: GardeGoogle) => void,
  *   retourDeGoogle: () => RetourGoogle | null,
  *   versLApplication: () => void,

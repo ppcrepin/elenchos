@@ -139,6 +139,9 @@ export type ReglagesWeb = {
   abonnement?: { adresse: string; cles: { p256dh: string; auth: string } };
   /** Le retrait de l'abonnement (`unsubscribe`) ne répond jamais : un réseau qui hésite. Il est compté quand même. */
   desabonnementMuet?: boolean;
+  /** Les pages de ce contexte n'entendent pas l'événement `storage` (porte-web.test.ts, `deuxPages`) : un écouteur posé
+   *  avant chaque page, le premier à la cible, l'arrête. */
+  sourdeAuStockage?: boolean;
 };
 
 export type PageOuverte = {
@@ -522,6 +525,7 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
     return route.abort('blockedbyclient');
   });
   await contexte.addInitScript({ content: fauxDuNavigateur(w.notifications ?? 'a_demander', w.abonnement, w.desabonnementMuet === true) });
+  if (w.sourdeAuStockage) await contexte.addInitScript({ content: "addEventListener('storage', (e) => e.stopImmediatePropagation(), true)" });
   const page = await contexte.newPage();
   const rangees = { ...(w.jeton === undefined ? {} : { 'elenchos.jeton': w.jeton }), ...w.stockage };
   if (Object.keys(rangees).length > 0) {
