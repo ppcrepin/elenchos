@@ -4,7 +4,11 @@
 // de la porte web n'existent pas ; les en-têtes de sécurité sont ceux d'avant.
 //
 // « Ceux d'avant » est écrit en clair : l'empreinte SHA-256 de chaque corps, et chaque en-tête, relevés sur le code
-// d'avant la fusion (ce64baf, 23 décembre 2026), en local et en ligne. Ce fichier passe tel quel sur ce code-là : il
+// d'avant la fusion (ce64baf, 23 décembre 2026), en local et en ligne. Changement voulu, dit ici : à l'intégration du
+// 24 décembre, « Ta journée et Moi » est fusionnée avant la porte web, et change les mots de trois pages (`/` et
+// `/invitation` : Elenchos « arrive bientôt sur l'App Store », D-098 ; `/confidentialite` : la phrase du portrait et la
+// ligne « déjà vu » de N6). Leurs trois empreintes sont relevées de nouveau (RELEVER_AVANT=oui) sur cette fusion-là,
+// sans la porte web (a5b30f0) ; tout le reste y est identique à ce64baf. Ce fichier passe tel quel sur ce code-là : il
 // n'utilise que des modules qui existaient déjà, et la porte web seulement si elle existe (`porte-web.ts`, importé s'il
 // est là, montée quand même, réglage éteint : elle ne doit pas être servie). Un changement voulu d'une page (ses mots,
 // sa feuille de style) se fait ici aussi, en le disant ; un changement que la porte web ferait sans le vouloir fait
@@ -55,7 +59,7 @@ const ETEINTS: readonly [string, Record<string, string | undefined>][] = [
 ];
 const MODES: readonly [string, Record<string, string | undefined>][] = [['local', {}], ['en ligne', { CONTAINER: '1' }]];
 
-// --- Ce qu'était le serveur avant la porte web (relevé sur ce64baf) ---------------------------------------------------
+// --- Ce qu'était le serveur avant la porte web (relevé sur ce64baf ; `/`, `/confidentialite` et `/invitation` sur a5b30f0) --
 
 const COMMUNS = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow', vary: 'Origin' };
 const CSP_ECHANGES = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
@@ -68,9 +72,9 @@ const fichier = (type: string) => ({ ...COMMUNS, 'content-security-policy': CSP_
 /** Chaque adresse servie avant : sa route au journal, son statut, ses en-têtes (sans ceux du transport ; en ligne,
  *  `Strict-Transport-Security` en plus), et l'empreinte SHA-256 de son corps, la même en local et en ligne. */
 const AVANT: readonly { chemin: string; route: string; statut: number; entetes: Record<string, string>; empreinte: string }[] = [
-  { chemin: '/', route: 'GET /', statut: 200, entetes: page(CSP_PAGE), empreinte: 'e79db93f17dd36d74d8b0e47481ae1c8c8bf5cfe45bfe5bc9b835aadb818f0bf' },
-  { chemin: '/confidentialite', route: 'GET /confidentialite', statut: 200, entetes: page(CSP_PAGE), empreinte: '8b2fdad702f3b73dc20df2ad41db0f709b74410f2d5cce12fcb75b725fcc16b6' },
-  { chemin: '/invitation', route: 'GET /invitation', statut: 200, entetes: page(CSP_INVITATION), empreinte: 'e7ee588d4b509b78ae3481c5a55286817bcd3eb712ebdf04828a9a8ffcbe1b32' },
+  { chemin: '/', route: 'GET /', statut: 200, entetes: page(CSP_PAGE), empreinte: 'ecc919905deee088985273914e42714ffec8f53415ea2bf9af91c98928b3b061' },
+  { chemin: '/confidentialite', route: 'GET /confidentialite', statut: 200, entetes: page(CSP_PAGE), empreinte: '90d2b89926b4685d5e116cfbf268483060669e16bc89fe00c18424ca972bb1e9' },
+  { chemin: '/invitation', route: 'GET /invitation', statut: 200, entetes: page(CSP_INVITATION), empreinte: '02ef59af654be7f709b6e61088f0b93a760d981233341d4b57988791cdd915cd' },
   { chemin: '/pages/pages.css', route: 'GET (fichier)', statut: 200, entetes: fichier('text/css; charset=utf-8'), empreinte: 'a61d8d4f05967fa503c91b25fcbb62b05899cf0bb68c74908990a52bc5b553ce' },
   { chemin: '/pages/invitation.js', route: 'GET (fichier)', statut: 200, entetes: fichier('text/javascript; charset=utf-8'), empreinte: '552c0c512b15d0dc1b8b7142024adf0622014f4f45b719215693b416d39edbde' },
   { chemin: '/polices/alegreya-700.woff2', route: 'GET (fichier)', statut: 200, entetes: fichier('font/woff2'), empreinte: 'adfe23802afbc25a0122b1298b0d0c59ba1d14e991044286550d66b3910a475d' },
