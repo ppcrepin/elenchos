@@ -20,6 +20,12 @@
 // n'empêche de démarrer (`config.preparation`), les étapes 2 à 5 sont sautées. Seul le petit serveur de
 // preparation.ts tourne : sans base, sans planificateur ni ménage, il ne sert que la page `/preparer`. Le journal dit
 // seulement « mode preparation », sans la liste des réglages manquants.
+//
+// La porte web (D-094, 22 décembre 2026 ; CONTRAT.md, partie 12) : seulement si VOIE_WEB vaut « oui ». Le démarrage le
+// dit d'une ligne, « porte web », dont `nombre` vaut 1 si les deux clés du message (VAPID) sont lues, 0 sinon (la porte
+// marche alors sans message, et la page `/preparer-message` les tire). Une page de l'application qui n'a pas la forme
+// attendue écrit « porte web impossible » : le jeu démarre quand même, comme réglage éteint. En local, rien ne part par le
+// web, comme rien ne part vers Apple. Réglage éteint, rien de cela : pas même une ligne au journal.
 
 import { creerPoolModule, enTransaction } from '../base/connexion.ts';
 import { installerBase, RepliSansCloison } from '../base/installation.ts';
@@ -29,6 +35,8 @@ import { creerEnvoyeurApns } from './apns.ts';
 import { creerCeQuiAttend } from './attente.ts';
 import { composerLaCarte, enregistrerLaCarte, responsableDeLaCarte } from './accord.ts';
 import { creerVerificateurApple } from './apple.ts';
+import { creerEnvoyeurWeb } from './message-web.ts';
+import { creerPorteWeb, PorteWebImpossible, type PorteWeb } from './porte-web.ts';
 import { lireConfig, type Config } from './config.ts';
 import { horlogeAcceleree, horlogeSautable, horlogeSysteme } from './horloge.ts';
 import { creerJournal, typeErreur } from './journal.ts';
@@ -87,6 +95,7 @@ async function demarrerLeJeu(config: Config): Promise<void> {
     process.exit(1);
   }
   const urlBase = config.urlBase;
+  const cleReponses = config.cleReponses;
   if (config.manquants.length > 0) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: config.manquants });
   // Le compte du porteur (étape 1) : on dit seulement que le réglage est présent, jamais sa valeur.
   if (config.comptePorteur) journal.ecrire({ evenement: 'reglages', detail: 'compte porteur', manquants: ['COMPTE_PORTEUR'] });
@@ -161,8 +170,37 @@ async function demarrerLeJeu(config: Config): Promise<void> {
     }
   }
 
+  // Les pages web (travail 2-10 ; pages.ts) : LIEN_APP_STORE n'existe qu'une fois l'application publiée ; son absence est
+  // seulement signalée par son nom.
+  const reglagesPages = lireReglagesPages(process.env);
+  if (reglagesPages.manquants.length > 0) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: [...reglagesPages.manquants] });
+
+  // La porte web : sa page, ses fichiers, et la page d'invitation avec sa marque et ses mots (C10), faits une fois, avant
+  // tout ce qui dépend du réglage. Si l'un d'eux échoue (une page qui n'a pas la forme attendue, un fichier du navigateur
+  // qui manque, un mot de la porte web qui manque), le jeu démarre comme réglage éteint : ni page, ni route, ni message,
+  // ni marque sur la page d'invitation (qui mènerait sinon à une page absente). L'application de l'iPhone n'en dépend
+  // jamais (D-094, point 2).
+  let porteWeb: PorteWeb | null = null;
+  let pagesDeLaPorte: Awaited<ReturnType<typeof creerPages>> | null = null;
+  if (config.voieWeb) {
+    try {
+      porteWeb = creerPorteWeb({ config });
+      pagesDeLaPorte = await creerPages({ config, lienAppStore: reglagesPages.lienAppStore, porteWeb: true });
+      journal.ecrire({ evenement: 'demarrage', detail: 'porte web', nombre: config.vapid ? 1 : 0 });
+    } catch (e) {
+      journal.ecrire({ evenement: 'demarrage', detail: 'porte web impossible', erreur: e instanceof PorteWebImpossible ? 'page' : typeErreur(e) });
+      porteWeb = null;
+      pagesDeLaPorte = null;
+      config = { ...config, voieWeb: false, vapid: null };
+    }
+  }
+
   const verificateur = config.apple ? creerVerificateurApple({ audience: config.apple.idApplication, horloge }) : null;
   const envoyeur = config.apns && config.enLigne ? creerEnvoyeurApns({ ...config.apns, horloge }) : null;
+  // La porte web : son envoyeur, seulement en ligne, avec les deux clés VAPID.
+  const envoyeurWeb = config.voieWeb && config.vapid && config.enLigne
+    ? creerEnvoyeurWeb({ vapid: config.vapid, adressePublique: config.adressePublique, horloge })
+    : null;
   // Les titres du dimanche figés avant le lundi 18h, même si personne n'ouvre le jeu (travail 2-7).
   const titresEnAttente = (maintenant: Date) => figerLesTitresEnAttente({
     pools: { jeu: pools.jeu, menage: pools.menage }, hasard: tirageDuServeur(config.secretSession), journal, maintenant,
@@ -171,7 +209,6 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   let tirage: ReturnType<typeof tirageDuServeur> | null = null;
   const ceQuiAttend = creerCeQuiAttend({ pool: pools.jeu, hasard: () => (tirage ??= tirageDuServeur(config.secretSession)) });
   // Le cercle de démonstration du relecteur d'Apple, chaque matin (travail 2-10 ; demonstration.ts).
-  const cleReponses = config.cleReponses;
   const demonstration = (maintenant: Date) => matinDeLaDemonstration({ pools: { jeu: pools.jeu, menage: pools.menage }, cle: cleReponses, maintenant });
   // Le lot de lancement (D-075 ; textes.ts) : pas de message un soir sans texte ; moins de sept jours à servir, dit
   // chaque jour au journal.
@@ -180,14 +217,15 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   const planificateur = creerPlanificateur({
     pools, envoyeur, horloge, journal, vitesse, titresEnAttente, ceQuiAttend, demonstration,
     texteCeSoir, joursAServir: joursRestants, seuilJours: JOURS_D_AVANCE,
+    // La file web, seulement porte allumée (la condition de `envoyeurWeb`, redite ici : revue de la fusion, constat 3).
+    ...(config.voieWeb && envoyeurWeb ? { web: { envoyeur: envoyeurWeb, adressePublique: config.adressePublique } } : {}),
   });
-  const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, envoyeur, ...(horlogeReglable ? { horlogeReglable } : {}) });
-  // Les pages web (travail 2-10 ; pages.ts) : LIEN_APP_STORE n'existe qu'une fois l'application publiée ; son absence est
-  // seulement signalée par son nom.
-  const reglagesPages = lireReglagesPages(process.env);
-  if (reglagesPages.manquants.length > 0) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: [...reglagesPages.manquants] });
-  const pages = await creerPages({ config, lienAppStore: reglagesPages.lienAppStore });
-  const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu, retourGoogle, pages });
+  const { table, recu, retourGoogle } = creerRoutes({
+    pools, config, verificateur, journal, envoyeur, ...(envoyeurWeb ? { envoyeurWeb } : {}), ...(horlogeReglable ? { horlogeReglable } : {}),
+  });
+  // Les pages web : celles de la porte, faites plus haut, ou celles d'avant, réglage éteint.
+  const pages = pagesDeLaPorte ?? await creerPages({ config, lienAppStore: reglagesPages.lienAppStore });
+  const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu, retourGoogle, pages, ...(porteWeb ? { porteWeb } : {}) });
 
   serveur.listen(config.port, () => {
     journal.ecrire({ evenement: 'demarrage', detail: 'pret' });

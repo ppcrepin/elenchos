@@ -8,6 +8,9 @@
 //   un POST. Jamais de cookie, jamais rien dans l'adresse (P-08).
 // - Toute réponse est une enveloppe `Reponse<T>` ; le client retient la plus récente `fabricationMinimale`.
 // - Un jeton refusé (`non_connecte`) est effacé du trousseau (CONTRAT.md, partie 6).
+// - La porte web (D-094 ; docs/etape-6/android-construction.md, C3) : dans la page servie à /jouer/, un quatrième
+//   en-tête, `Elenchos-Porte: web`, et `Elenchos-Fabrication` porte le numéro écrit par le serveur dans la page. Dans
+//   l'application, `porte` n'est pas donné : rien ne change.
 
 import * as natif from './natif.js';
 
@@ -25,8 +28,8 @@ import * as natif from './natif.js';
 
 const DELAI_MS = 15000;
 
-/** @type {{ serveur: string, fabrication: number, jeton: string | null, fabricationMinimale: number | null }} */
-const etat = { serveur: '', fabrication: 0, jeton: null, fabricationMinimale: null };
+/** @type {{ serveur: string, fabrication: number, jeton: string | null, fabricationMinimale: number | null, porte: 'web' | null }} */
+const etat = { serveur: '', fabrication: 0, jeton: null, fabricationMinimale: null, porte: null };
 
 /**
  * L'adresse du serveur écrite dans la page à la fabrication, ou null si elle manque (marque non remplacée).
@@ -38,11 +41,12 @@ export function adresseServeur() {
   return /^(https:\/\/[a-z0-9.-]+|http:\/\/localhost:[0-9]{2,5})$/.test(adresse) ? adresse : null;
 }
 
-/** @param {{ serveur: string, fabrication: number, jeton: string | null }} reglages */
+/** @param {{ serveur: string, fabrication: number, jeton: string | null, porte?: 'web' }} reglages */
 export function configurer(reglages) {
   etat.serveur = reglages.serveur;
   etat.fabrication = reglages.fabrication;
   etat.jeton = reglages.jeton;
+  etat.porte = reglages.porte ?? null;
 }
 
 /** Range un nouveau jeton (connexion réussie) : dans le trousseau d'abord, puis pour les échanges suivants. @param {string} jeton */
@@ -87,6 +91,7 @@ export async function appeler(route, envoi) {
   const jetonEnvoye = etat.jeton;
   if (jetonEnvoye) entetes.Authorization = `Bearer ${jetonEnvoye}`;
   if (methode === 'POST') entetes['Content-Type'] = 'application/json';
+  if (etat.porte === 'web') entetes['Elenchos-Porte'] = 'web';
 
   const arret = new AbortController();
   const minuterie = setTimeout(() => arret.abort(), DELAI_MS);

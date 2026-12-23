@@ -22,7 +22,8 @@
 // - les comptes de la semaine, au-delà de la semaine en cours et de la précédente ; les comptes d'attributions par
 //   texte, au lundi 18h qui suit leur semaine, quand la surprise de la semaine est figée dans les titres (Juridique ;
 //   arbitrage de l'équipe du 16 octobre 2026) ;
-// - les envois du message de plus de 7 jours (les totaux du jour sont déjà comptés, D-066, point 4) ;
+// - les envois du message de plus de 7 jours, par Apple et par les navigateurs (les totaux du jour sont déjà comptés,
+//   D-066, point 4) ;
 // - les verrous des joueurs distincts (apport_mesure) d'une période close ;
 // - le défi en cours d'un compte (migration 0007), 7 jours après la liaison de son lien, comme ce que le lien laisse
 //   lire (étape 2, travail 2-2).
@@ -66,7 +67,10 @@ const ECHEANCES: [Exclude<keyof BilanMenage, 'provisoires'>, string][] = [
   // donc se faire avant le lundi 18h, même si personne n'ouvre le jeu : à garantir par le serveur de l'étape 2.
   ['comptesTexte', `DELETE FROM compte_texte_cercle t USING calendrier c
                      WHERE c.texte_id = t.texte_id AND fin_du_jour_de_jeu(${DIMANCHE('(c.jour + 1)')} + 1) <= instant_du_jeu()`],
-  ['envois', `DELETE FROM envoi WHERE envoye_a <= instant_du_jeu() - interval '7 days'`],
+  // Ceux d'Apple et ceux des navigateurs (la porte web, migration 0012), comptés ensemble.
+  ['envois', `WITH apple AS (DELETE FROM envoi WHERE envoye_a <= instant_du_jeu() - interval '7 days' RETURNING 1),
+                   web AS (DELETE FROM envoi_web WHERE envoye_a <= instant_du_jeu() - interval '7 days' RETURNING 1)
+              SELECT 1 FROM apple UNION ALL SELECT 1 FROM web`],
   ['verrous', 'DELETE FROM apport_mesure WHERE fin_du_jour_de_jeu(periode) <= instant_du_jeu()'],
   // Le défi d'un compte (règle 15) ne se lit que 7 jours après la liaison de son lien (migration 0002) : il part alors.
   ['defis', `DELETE FROM defi_en_cours d USING invitation i
