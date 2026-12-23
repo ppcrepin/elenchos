@@ -130,9 +130,9 @@ const REGLAGES: Reglages = {
  * ou un compte déjà connecté. `iphone` : ce que reçoit l'application à la place (Apple, le message sans `cleWeb`,
  * `POST /api/abonnement`), pour un test qui joue le même chemin sur la porte web, puis sur l'iPhone.
  */
-function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof enveloppe>; fabricationMinimale?: number; cleWeb?: string | null; iphone?: boolean } = {}) {
+function serveur(o: { depart?: 'lien' | 'compte' | 'provisoire'; fin?: () => ReturnType<typeof enveloppe>; fabricationMinimale?: number; cleWeb?: string | null; iphone?: boolean } = {}) {
   const recus: Demande[] = [];
-  let session: Etat['session'] = o.depart === 'compte' ? 'compte' : 'aucune';
+  let session: Etat['session'] = o.depart === 'compte' ? 'compte' : o.depart === 'provisoire' ? 'provisoire' : 'aucune';
   let faits = 0;
   let aujourdhui = o.depart === 'compte' ? enAttendant() : aRepondre();
   let revelationAOuvrir = false;
@@ -202,6 +202,9 @@ function serveur(o: { depart?: 'lien' | 'compte'; fin?: () => ReturnType<typeof 
     /** La session revient, sous le même jeton (un essai seulement : le plus court chemin vers un abonnement demandé
      *  pendant un retrait). */
     retablir: () => { session = 'compte'; },
+    /** La même session change de sorte, sous le même jeton : un invité devient compte, puis redevient provisoire si
+     *  l'entrée dans le cercle est refusée (src/serveur/connexion.ts, `creerCompteDeLInvite`, `defaire`). */
+    basculer: (s: Etat['session']) => { session = s; },
   };
 }
 
@@ -1004,6 +1007,31 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
       throw e;
     }
   };
+
+  test('porte web : la même session passe de provisoire à compte, puis revient (un compte d’invité refusé) ; elle vit : le jeton rangé reste, la page le garde', async () => {
+    const srv = serveur({ depart: 'provisoire' });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: PROVISOIRE, notifications: 'accordees' } });
+    try {
+      const page = o.page;
+      await attendreEcran(page, 'entree_texte');
+      const lectures = () => srv.recus.filter((x) => x.route === 'GET /api/etat');
+      for (const sorte of ['compte', 'provisoire'] as const) {
+        const avant = lectures().length;
+        srv.basculer(sorte);
+        await relire(page);
+        await attendre(() => lectures().length > avant);
+        await page.waitForTimeout(600);
+      }
+      assert.equal(await range(page), PROVISOIRE, 'le jeton rangé reste : la session n’est pas morte');
+      const avant = lectures().length;
+      await relire(page);
+      await attendre(() => lectures().length > avant);
+      assert.equal(lectures().at(-1)?.jeton, PROVISOIRE, 'la page le garde, et l’envoie');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
 
   test('porte web : l’abonnement de ce navigateur part ; rien n’est renvoyé au serveur', async () => {
     const srv = serveur({ depart: 'compte' });

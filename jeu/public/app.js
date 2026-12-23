@@ -181,7 +181,7 @@ async function actualiser() {
   rendre();
   // La porte web : l'état rangé et l'écran dessiné, l'abonnement du navigateur part, sans faire attendre l'écran. Dans
   // l'application, `web` n'existe pas : rien ne part.
-  if (disparue && gestes.web) retirerApresDisparition(gestes.web, jetons);
+  if (disparue && gestes.web) retirerApresDisparition(gestes.web, jetons, memoire.sessionVue === 'aucune');
   await charger(vueEntiere(), gestes);
   rendre();
   if (vue.etat !== null && vue.etat.session === 'compte') await preparerMessage();
@@ -543,23 +543,25 @@ async function recevoirDansLeNavigateur(web) {
 /**
  * Une session disparue sans geste d'ici (échue, effacée depuis un autre appareil) : le serveur a retiré son abonnement
  * avec elle (C7), et celui du navigateur part aussi, comme à « Me déconnecter » (revue de code de l'intégration du 24
- * décembre 2026, constat 3). Le jeton rangé, s'il est encore celui de cette page, part d'abord : c'est la règle du
- * `non_connecte` (C6 ; revue de code de D-109, constat 1). Une autre page qui tenait une autre session suit alors à son
- * retour, au lieu de jouer sans message de 18h. L'état est déjà rangé et l'écran dessiné : le retrait, 5 secondes au
+ * décembre 2026, constat 3). Si l'état la dit `aucune`, le jeton rangé, s'il est encore celui de cette page, part
+ * d'abord : c'est la règle du `non_connecte` (C6 ; revue de code de D-109, constat 1). Une autre page qui tenait une
+ * autre session suit alors, au lieu de jouer sans message de 18h. Une session qui change de sorte sous le même jeton
+ * (`provisoire`, puis `compte`, puis `provisoire` si l'entrée d'un invité est refusée) vit : son jeton reste. L'état est déjà rangé et l'écran dessiné : le retrait, 5 secondes au
  * plus, ne les fait pas attendre ; un abonnement demandé entre-temps attend sa fin (`memoire.retrait`). Rien ne part
  * (revue des corrections, constats A et B) :
  * - si le jeton a changé ici depuis la lecture de l'état : la nouvelle session mène sa suite, son abonnement compris ;
  * - si le stockage du navigateur range un autre jeton que celui de cette page : un autre onglet, ou l'icône installée,
  *   y a ouvert une session. Ils partagent le stockage, le service worker et donc l'abonnement, qui est le sien.
  * @param {PorteWeb} web @param {number} jetons le compte des jetons à la lecture de l'état
+ * @param {boolean} morte l'état lu dit `aucune` : le jeton ne vaut plus rien
  */
-function retirerApresDisparition(web, jetons) {
+function retirerApresDisparition(web, jetons, morte) {
   const ici = client.jetonActuel();
   const retrait = (memoire.retrait ?? Promise.resolve()).then(async () => {
     const range = await natif.lireJeton().catch(() => null);
     if (jetons !== memoire.jetons) return;
     if (range !== null && range !== ici) return;
-    if (range !== null) await natif.effacerJeton().catch(() => undefined);
+    if (morte && range !== null) await natif.effacerJeton().catch(() => undefined);
     await web.desabonner();
   }).catch(() => undefined);
   memoire.retrait = retrait;
