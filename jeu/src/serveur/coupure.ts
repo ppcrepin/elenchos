@@ -185,7 +185,9 @@ function lireDemande(corps: unknown): { jeton: string; action: ActionCoupure } |
 }
 
 /** La page, faite une fois : fixe, sans aucune donnée. « Un instant… » se voit d'abord ; les trois états sont cachés, le
- *  script montre le bon. Les états sont dans une zone annoncée par VoiceOver (`aria-live`). */
+ *  script montre le bon. Les états sont dans une zone annoncée par VoiceOver (`aria-live`). La police grasse est
+ *  préchargée : sinon, demandée à l'apparition de la question seulement, elle faisait sauter « Oui » sous le doigt
+ *  (cinquième revue de code de la coupure, constat 2). */
 export function pageDeCoupure(): Buffer {
   const m = (s: string) => echapper(typographier(s));
   return Buffer.from(`<!doctype html>
@@ -199,6 +201,7 @@ export function pageDeCoupure(): Buffer {
 <title>${m(MOTS_COUPURE.titre)}</title>
 <link rel="stylesheet" href="/pages/pages.css">
 <link rel="stylesheet" href="/pages/coupure.css">
+<link rel="preload" href="/polices/alegreya-sans-700.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/pages/coupure.js" defer></script>
 </head>
 <body>

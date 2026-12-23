@@ -445,6 +445,38 @@ describe('la page /coupure, dans le navigateur', () => {
     }
   });
 
+  test('à 320 px, la police grasse est chargée dès l’ouverture : « Oui » ne bouge pas quand la question apparaît (cinquième revue, constat 2)', async () => {
+    const m = await monter({ coupe: true, etat: etat({}) });
+    const o = await ouvrir({ width: 320, height: 568 });
+    try {
+      // La police grasse retenue 400 ms, comme sur un réseau lent.
+      const grasse: string[] = [];
+      await o.page.route('**/polices/alegreya-sans-700.woff2', async (route) => {
+        grasse.push('demandee');
+        await new Promise((r) => setTimeout(r, 400));
+        await route.continue();
+      });
+      const arrivee = o.page.waitForResponse((r) => r.url().endsWith('/polices/alegreya-sans-700.woff2'), { timeout: 5_000 });
+      await o.page.goto(`${m.adresse}/coupure#${m.jeton}`);
+      await o.page.locator('#coupe').waitFor();
+      // Jeu coupé, rien de gras n'est à l'écran : la police vient quand même, avant la question.
+      assert.equal((await arrivee).status(), 200);
+      assert.deepEqual(grasse, ['demandee']);
+      await new Promise((r) => setTimeout(r, 100));
+      // La question, et la place de « Oui » dans le même instant, puis une fois tout chargé.
+      const tout = await o.page.evaluate("document.getElementById('rouvrir').click(); document.getElementById('oui').getBoundingClientRect().top") as number;
+      await o.page.evaluate('document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))');
+      await new Promise((r) => setTimeout(r, 300));
+      const ensuite = await o.page.evaluate("document.getElementById('oui').getBoundingClientRect().top") as number;
+      assert.equal(ensuite, tout, `« Oui » : ${tout} px, puis ${ensuite} px`);
+      assert.deepEqual(grasse, ['demandee'], 'une seule demande de la police');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+      await m.fin();
+    }
+  });
+
   // Ce qui déborde de l'écran, et les boutons de moins de 44 px, dans l'état affiché. En texte : le typage du serveur
   // n'a pas « dom ».
   const MESURER = `(() => {
