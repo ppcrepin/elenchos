@@ -1,0 +1,8 @@
+
+/* ux-defilement, prototype niveau 2 : sans changer un mot, petites retouches de mise en page */
+.lines { line-height: 1.35; }
+.ttl { line-height: 1.15; }
+/* le bandeau de 1.12 et 5.12 devient la légende de la frise, juste dessous */
+[data-ecran="repondre"] .frise + .banner { background: none; box-shadow: none; border-top: 0; border-radius: 0; padding: 0; margin-top: -4px; font-size: 0.85rem; color: var(--muted); }
+/* mesure seulement : le rappel de la raison sur une ligne (le vrai changement coupe le titre, jamais « Ton avis : … ») */
+[data-ecran="raison"] .frise + .small, [data-ecran="entree_raison"] .band + .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

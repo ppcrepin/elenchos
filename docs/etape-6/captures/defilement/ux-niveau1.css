@@ -1,0 +1,20 @@
+
+/* ux-defilement, prototype niveau 1 : CSS seul, pas un mot changé, rien de déplacé */
+.corps { padding-top: 8px; padding-bottom: 8px; gap: 8px; }
+.avis-ligne:empty { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.frise { gap: 4px; padding: 0; }
+.station .rond-etape { width: 28px; height: 28px; margin-bottom: 2px; }
+.station::before, .station::after { top: 13px; }
+.station::before { right: calc(50% + 18px); }
+.station::after { left: calc(50% + 18px); }
+.station:is(.fait, .rien)::after, .station:is(.fait, .rien) + .station::before { top: 12px; }
+.opts { gap: 5px; }
+.lines + .small { font-size: 0.78rem; }
+.hier { flex-wrap: nowrap; }
+.hier > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hier > .link { margin-block: -12px; flex: none; }
+.guess { padding: 8px 10px; gap: 6px; }
+@media (max-height: 700px) {
+  h1.ttl { font-size: 1.5rem; }
+  .face.L .dot { width: 56px; height: 56px; font-size: 1.5rem; }
+}

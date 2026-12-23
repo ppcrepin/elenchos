@@ -1,0 +1,10 @@
+
+/* ux-defilement, prototype niveau 3 (structure, à mesurer) */
+/* « La révélation › » monte dans la ligne de l'en-tête, à droite (comme « ⚙ Réglages » dans Moi, « Inviter » dans Le Cercle) */
+.corps { position: relative; }
+.corps > .rouvrir:first-child { position: absolute; top: 8px; right: 16px; width: auto; min-height: 44px; margin-top: -9px; border-bottom: 0;
+  font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; z-index: 1; }
+/* mesure seulement : la raison, le rappel fondu dans la ligne de retour (« ← Ton avis : Favorable ») */
+[data-ecran="raison"] .frise + .small { display: none; }
+/* mesure seulement : Deviner, le nom du cercle fondu dans la ligne « Famille · Hier : … · Relire » */
+[data-ecran="deviner"] .corps > div > .label:first-child { display: none; }
