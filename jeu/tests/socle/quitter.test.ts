@@ -33,6 +33,8 @@
 //   verrou de chacun de leurs cercles, en ordre croissant, avant toute écriture (vu dans pg_locks : ni ligne prise, ni
 //   table écrite pendant l'attente) ; par la vraie route, un départ en vol pendant que la révélation du dimanche fige
 //   les titres : ni erreur, ni interblocage, Le Fidèle des restants figé ;
+// - le lien qui avait fait entrer le partant perd son heure (Juridique, constat 4) : servi, sans heure ni jour, pour
+//   lui, pour un autre et sans session ; la liaison du défi ne le prend pas ; le ménage le garde ;
 // - la migration de « Quitter » sur une base amenée juste avant elle, avec des joueurs inventés
 //   (outils/joueurs-inventes.ts) ; un ancien serveur qui redémarre ensuite ne casse rien. Son numéro n'est écrit ici
 //   nulle part : le test la trouve par son nom.
@@ -60,6 +62,7 @@ import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { creerDeviner } from '../../src/serveur/routes/deviner.ts';
+import { empreinteDuLien } from '../../src/serveur/routes/entree.ts';
 import type { Depart } from '../../src/serveur/routes/quitter.ts';
 import { lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements, type Effacement } from '../../src/serveur/restauration.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
@@ -1225,5 +1228,65 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         });
       });
     }
+  });
+}
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`Le lien qui avait fait entrer le partant perd son heure (Juridique, constat 4), mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      s = await serveurDeTest(base, A_PARIS(JOURS.mardi, 10), CLES);
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+    });
+
+    test('Rémi, entré par le lien de Noé, quitte le cercle : le lien garde « servi », sans heure ni jour ; il ne se rouvre pas, et le ménage le garde', async () => {
+      const [noe, remi, paul] = [await nouveauJoueur(base, 'Noe-L7V4', 'N'), await nouveauJoueur(base, 'Remi-L7V4', 'R'),
+        await nouveauJoueur(base, 'Paul-L7V4', 'P')];
+      const cercle = await creerCercle(base, noe, 'Lien-L7V4');
+      // Un lien dont le test connaît le jeton, comme celui que donne `POST /api/inviter` : la base n'en garde que l'empreinte.
+      const brut = `lien-du-partant-${randomBytes(12).toString('hex')}`;
+      const lien = { id: randomUUID(), jeton: empreinteDuLien(s.config.secretSession as Buffer, brut) };
+      await commeJoueur(base, noe.id, (c) => c.query(
+        `INSERT INTO invitation (id, sorte, empreinte_jeton, cercle_id, invitant_membre_id, accord_invitant_version, accord_invitant_le, expire_le)
+         VALUES ($1, 'invite', $2, $3, $4, 1, now(), now() + interval '7 days')`, [lien.id, lien.jeton, cercle.id, cercle.membres.get(noe.id)]));
+      await entrer(base, cercle, lien, remi);
+      await base.admin.query('UPDATE invitation SET score_entree = 2 WHERE id = $1', [lien.id]);
+      const ouvrir = async (qui: Joueur | null) => (await s.demande('POST', '/api/lien', {
+        ...(qui === null ? {} : { jeton: await enTransaction(base.module('comptes'), {}, (c) =>
+          ouvrirSession(c, s.config.secretSession as Buffer, qui.id, new Date('2027-03-01T00:00:00Z'))) }),
+        corps: { jeton: brut },
+      })).json.donnees;
+      const servi = { etat: 'deja_servi', invitant: noe.pseudo };
+      assert.deepEqual(await ouvrir(paul), servi, 'avant le départ, déjà servi');
+
+      const r = await s.demande('POST', '/api/cercle/quitter', {
+        jeton: await enTransaction(base.module('comptes'), {}, (c) => ouvrirSession(c, s.config.secretSession as Buffer, remi.id, new Date('2027-03-01T00:00:00Z'))),
+        corps: { cercle: cercle.id, confirmation: 'quitter' },
+      });
+      assert.deepEqual(r.json.donnees, { quitte: true }, r.texte);
+      // La ligne reste (elle bloque toute réutilisation, P-29 ; elle prouve l'accord de Noé, art. 7.1), sans Rémi, sans
+      // score, et l'heure de la liaison devient la même valeur fixe pour tous les liens quittés : le 1er janvier 1970.
+      assert.deepEqual((await base.admin.query(
+        "SELECT invite_joueur_id, score_entree, lie_le = timestamptz 'epoch' AS sans_heure FROM invitation WHERE id = $1", [lien.id])).rows,
+        [{ invite_joueur_id: null, score_entree: null, sans_heure: true }]);
+      // Les états du lien ne bougent pas : servi, pour Rémi, pour un autre, et sans session.
+      for (const qui of [remi, paul, null]) assert.deepEqual(await ouvrir(qui), servi, `ouvert par ${qui?.pseudo ?? 'personne'}`);
+      // La liaison du défi (routes/entree.ts) ne le prend pas : il ne se rouvre jamais.
+      const liaison = await commeJoueur(base, paul.id, (c) => c.query(
+        `UPDATE invitation SET invite_joueur_id = $1, lie_le = instant_du_jeu() WHERE empreinte_jeton = $2 AND lie_le IS NULL
+           AND expire_le > instant_du_jeu()`, [paul.id, lien.jeton]), lien.jeton);
+      assert.equal(liaison.rowCount, 0);
+      // Le ménage, après son échéance : la ligne reste, servie (les liens échus ne partent que s'ils n'ont jamais servi).
+      await passerLeMenage(base.module('menage'), new Date(Date.now() + 8 * 86_400_000));
+      assert.deepEqual((await base.admin.query("SELECT lie_le = timestamptz 'epoch' AS sans_heure FROM invitation WHERE id = $1", [lien.id])).rows,
+        [{ sans_heure: true }]);
+      assert.deepEqual(await ouvrir(paul), servi, 'après le ménage');
+    });
   });
 }

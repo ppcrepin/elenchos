@@ -64,3 +64,35 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION membre_apres_entree() FROM PUBLIC;
 CREATE TRIGGER membre_apres_entree AFTER INSERT ON membre FOR EACH ROW EXECUTE FUNCTION membre_apres_entree();
+
+-- 3. LE LIEN QUI AVAIT FAIT ENTRER LE PARTANT PERD SON HEURE (Juridique, docs/etape-6/rapports/
+-- quitter-lien-cascades-juridique.md, constat 4, point 2 ; minimisation, RGPD art. 5.1.c et 25). Au départ, le
+-- déclencheur membre_avant_depart (migration de cloisonnement, point 5) ne lui retirait que l'invité et le score :
+-- l'heure de la liaison restait, face à la date de création du compte. Elle prend maintenant une même valeur fixe pour
+-- tous les liens quittés, le 1er janvier 1970 à 0 h UTC (`timestamptz 'epoch'`), qui ne dit que « servi » : ni l'heure,
+-- ni le jour (avec peu d'inscriptions par jour, le jour suffirait à rapprocher).
+-- Les états du lien ne bougent pas. Tout ce qui les lit ne regarde que si `lie_le` est vide ou non (cloison_etat_lien,
+-- migrations du défi et de la démonstration : « servi », « à moi » ; la liaison et le ménage des liens : vide
+-- seulement), ou bien `lie_le` avec l'invité, que le départ vide déjà (les règles de lecture des liens, le compte, le
+-- miroir). Le lien reste donc servi, ne se rouvre jamais (P-29), et le ménage ne l'efface pas : sa ligne prouve
+-- encore l'accord de l'invitant (art. 7.1). Limite que Juridique dit lui-même : `accord_invitant_le` et `expire_le`
+-- restent, et laissent une fenêtre de sept jours.
+-- Le corps est celui de la migration de cloisonnement, à cette seule colonne près ; le déclencheur ne change pas.
+CREATE OR REPLACE FUNCTION membre_avant_depart() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path FROM CURRENT AS $$
+DECLARE ancien text := current_setting('elenchos.module', true);
+BEGIN
+  PERFORM set_config('elenchos.module', 'cloison', true);
+  UPDATE carte k SET visage_membre_id = NULL, pourquoi = NULL, passee = false, verdict = NULL, videe_par_depart = true
+    FROM manche m
+   WHERE k.visage_membre_id = OLD.id AND m.id = k.manche_id AND fin_du_jour_de_jeu(m.jour) > instant_du_jeu();
+  UPDATE carte k SET verdict = CASE k.verdict WHEN 'jumeau' THEN 'juste' ELSE 'juste_et_raison' END
+    FROM manche m
+   WHERE k.visage_membre_id = OLD.id AND m.id = k.manche_id AND fin_du_jour_de_jeu(m.jour) <= instant_du_jeu()
+     AND k.verdict IN ('jumeau', 'jumeau_et_raison');
+  DELETE FROM titre t WHERE t.membre_id = OLD.id AND t.sorte = 'pas_de_cote';
+  DELETE FROM vu v WHERE v.joueur_id = OLD.joueur_id AND v.cercle_id = OLD.cercle_id;
+  UPDATE invitation i SET invite_joueur_id = NULL, score_entree = NULL, lie_le = timestamptz 'epoch'
+   WHERE i.cercle_id = OLD.cercle_id AND i.invite_joueur_id = OLD.joueur_id;
+  PERFORM set_config('elenchos.module', coalesce(ancien, ''), true);
+  RETURN OLD;
+END $$;

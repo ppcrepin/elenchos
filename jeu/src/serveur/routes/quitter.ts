@@ -23,7 +23,8 @@
 //      Le déclencheur membre_avant_depart fait le reste de la règle 4 : une carte où son visage était posé redevient
 //      vide (avant 18h, « vidée par un départ ») ; son Pas de Côté de ce cercle s'efface (D-066, point 1) ; ses autres
 //      titres restent, sous « un ancien membre » (D-045, point 2) ; ce qu'il avait « déjà vu » dans ce cercle s'efface ;
-//      le lien qui l'y avait fait entrer ne le désigne plus et perd son score (P-25). Les clés étrangères emportent sa
+//      le lien qui l'y avait fait entrer ne le désigne plus, perd son score (P-25) et l'heure où il a servi (le 1er
+//      janvier 1970 pour tous ; Juridique, constat 4 ; `…-departs.sql`, partie 3), et reste servi. Les clés étrangères emportent sa
 //      carte, ses manches, ses comptes de la semaine, ses tempéraments de ce cercle (L'Original, Le Pont) et les liens
 //      qu'il y avait envoyés ;
 //    - sa ligne au journal des départs (le joueur, le cercle, le jour ; migration `…-departs.sql`) : si une
