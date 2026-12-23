@@ -1,42 +1,47 @@
-# Le lien pour couper le jeu (3 minutes, sur votre PC)
+# Le lien pour couper le jeu (3 minutes, sur votre PC puis votre iPhone)
 
-Ce lien sert seulement si les données fuient. Vous le gardez dans un e-mail à vous-même. Ce jour-là, vous touchez le lien, puis « Couper le jeu maintenant ». Rien d'autre à faire maintenant.
+Ce lien sert seulement si les données fuient. Vous le gardez dans un e-mail à vous-même. Ce jour-là, vous touchez le lien, puis « Couper le jeu maintenant ». Aujourd'hui, vous le fabriquez seulement : rien ne se coupe.
 
-**Quand.** Une fois, avant l'envoi à Apple, après la mise à jour qui l'apporte : je vous dirai le jour. L'invitation de votre père ne l'attend pas. Pas entre 17h30 et 18h30.
+**Quand.** Une fois, avant l'envoi à Apple, le jour que je vous dirai. Pas entre 17h30 et 18h30, ni pendant que la personne d'Apple relit le jeu. L'invitation de votre père ne l'attend pas.
 
 **Ce que ça coûte.** Une commande chez Scalingo, environ une minute : 0 € pendant l'essai gratuit, moins d'un centime après.
 
-**Ce que fait la ligne.** Elle fabrique le lien et vérifie que le jeu le reconnaît. Elle ne coupe pas le jeu. Une limite : le vrai jeu n'aura jamais été coupé avant une vraie fuite. À chaque mise à jour, des tests coupent et rouvrent le vrai serveur, sur une fausse base. L'équipe refait aussi l'essai sur une vraie base, sur sa machine.
+**Ce que vous faites.** Vous tapez une ligne sur votre PC. Elle fabrique le lien et vérifie que le jeu le reconnaît. Elle ne coupe pas le jeu. Ensuite, sur votre iPhone, vous vérifiez que l'e-mail porte le bon lien.
 
 **Ce que vous ne faites jamais.** Transférer cet e-mail, m'envoyer le lien, ou m'envoyer une capture où il se voit : la fenêtre PowerShell, l'onglet **Activity** de Scalingo. Qui a le lien peut couper le jeu, et le rouvrir.
 
 ---
 
+**Le signe ▲** marque un mot d'écran que je n'ai pas pu vérifier. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-moi ce que vous voyez, sans le lien.
+
 **Le lien, geste par geste**
 
-Il faut l'outil de Scalingo, déjà installé pour le lien de la personne d'Apple. S'il n'est plus sur votre PC, refaites d'abord les gestes 1 à 5 de ce guide-là.
+Il faut l'outil de Scalingo, déjà installé pour le lien de la personne d'Apple. S'il n'est plus sur votre PC, refaites d'abord les gestes 1 à 5 du guide « Le lien pour la personne d'Apple ».
 
-1. Ouvrez PowerShell dans le dossier de `scalingo.exe`, comme la dernière fois.
-2. Tapez `.\scalingo.exe login --password-only`, puis Entrée. Répondez aux trois questions : votre e-mail de Scalingo, votre mot de passe, le code à six chiffres. Vous devez lire « Hello », suivi de votre nom ▲.
+1. Ouvrez le dossier où se trouve `scalingo.exe`, dans **Téléchargements** si vous ne l'avez pas déplacé. Cliquez dans la barre d'adresse de la fenêtre, tout en haut. Tapez `powershell`, puis Entrée.
+2. Tapez `.\scalingo.exe login --password-only`, puis Entrée. Répondez aux trois questions : votre e-mail de Scalingo, votre mot de passe, le code à six chiffres. Rien ne s'affiche pendant que vous tapez le mot de passe : c'est normal. Vous devez lire « Hello », suivi de votre nom ▲.
 3. Tapez cette ligne, guillemets compris, puis Entrée :
    ```
    .\scalingo.exe --region osc-fr1 --app elenchos run "node outils/lien-coupure.ts"
    ```
-   Au bout d'une minute environ, vous devez lire trois lignes :
+   Quelques lignes de Scalingo défilent ▲. Au bout d'une minute environ, les trois dernières doivent être :
    - « Le lien pour couper Elenchos, à vous envoyer par e-mail : » ;
    - le lien, qui commence par `https://elenchos.osc-fr1.scalingo.io/coupure#`, suivi de 43 signes ;
    - « Lien prêt. Le jeu est ouvert. »
 
    Si le jeu est déjà coupé, la dernière ligne dit « Lien prêt. Le jeu est coupé depuis », suivi de l'heure.
-4. Sélectionnez le lien en entier, puis Ctrl+C ▲.
-5. Écrivez un e-mail à vous-même, avec pour objet « Couper Elenchos ». Collez-y le lien, d'un seul tenant, sans espace. Envoyez-le. Gardez cet e-mail.
-6. Revenez dans PowerShell. Tapez `.\scalingo.exe logout`, puis Entrée. Fermez la fenêtre.
-
-N'ouvrez pas le lien pour voir : la ligne l'a déjà vérifié.
+4. Sélectionnez le lien en entier avec la souris : il peut déborder sur deux lignes de la fenêtre. Puis Ctrl+C ▲. Gardez cette fenêtre ouverte jusqu'au geste 7.
+5. Écrivez un e-mail à vous-même, à une adresse que vous lisez sur votre iPhone et sur votre PC. Mettez pour objet « Couper Elenchos ». Collez-y le lien, d'un seul tenant, sans espace. Envoyez-le. Gardez cet e-mail : le jour venu, vous le trouverez en cherchant « Couper Elenchos ».
+6. **Vérifiez l'e-mail sur votre iPhone (10 secondes).** Rien ne se coupe : vous regardez seulement si l'e-mail porte le bon lien. Dans la messagerie de votre iPhone, cherchez « Couper Elenchos ». Ouvrez l'e-mail, puis touchez le lien. Après un instant, la page doit dire « Le jeu est ouvert. » (ou « Le jeu est coupé depuis… », si le geste 3 l'a dit). Ne touchez à rien sur la page, puis fermez son onglet.
+   - **La page dit « Ce lien n'a pas marché. »** Ne coupez rien. Hors fuite, effacez cet e-mail. Refaites les gestes 4 et 5 avec le lien encore affiché dans PowerShell, puis ce geste avec le nouvel e-mail. Si la page le dit encore, écrivez-moi ces mots.
+   - **Vous avez touché « Couper le jeu maintenant » par erreur.** La page dit « Le jeu est coupé depuis », suivi de l'heure. Touchez « Rouvrir le jeu », puis « Oui, rouvrir le jeu ». Sans fuite, vous pouvez le faire seul. Écrivez-le-moi ensuite.
+   - **La page dit autre chose.** Ne touchez à rien. Écrivez-moi ce qu'elle dit, sans le lien.
+7. Revenez dans PowerShell. Tapez `.\scalingo.exe logout`, puis Entrée. Fermez la fenêtre.
 
 *Si ça bloque*
-- **Une phrase qui commence par « L’outil n’a pas pu faire ce geste. »**, ou par « Il manque la base ». Arrêtez-vous, et recopiez-moi ces mots. Si elle finit par « Rien n’a changé. », votre lien d'avant, s'il y en a un, marche encore. Si elle finit par « Plus aucun lien ne vaut : refaites la ligne. », votre lien d'avant ne marche plus : je vous dirai quand refaire les gestes 1 à 6.
-- **Le lien a pu partir ailleurs**, ou vous l'avez perdu. Refaites les gestes 1 à 6 : un nouveau lien est fabriqué, et l'ancien ne marche plus. Pendant une fuite, à toute heure. C'est une commande de plus, au même prix. Votre accord couvre une reprise ; au-delà, écrivez-moi d'abord.
+- **Une phrase qui commence par « L’outil n’a pas pu faire ce geste. »**, ou par « Il manque la base ». Arrêtez-vous, et recopiez-moi ces mots. Si elle finit par « Rien n’a changé. », votre lien d'avant, s'il y en a un, marche encore. Si elle finit par « Plus aucun lien ne vaut : refaites la ligne. », votre lien d'avant ne marche plus : je vous dirai quand refaire les gestes 1 à 7.
+- **Le lien a pu partir ailleurs**, ou vous l'avez perdu. Refaites les gestes 1 à 7 : un nouveau lien est fabriqué, et l'ancien ne marche plus. Hors fuite, effacez ensuite l'ancien e-mail. Pendant une fuite, à toute heure. C'est une commande de plus, au même prix. Votre accord couvre une reprise ; au-delà, écrivez-moi d'abord.
+- **Autre chose.** Recopiez-moi les mots de la fenêtre, sans mot de passe, ni code, ni lien.
 
 ---
 
@@ -44,4 +49,4 @@ N'ouvrez pas le lien pour voir : la ligne l'a déjà vérifié.
 
 ---
 
-*Note d'équipe, à ne pas coller. Construit après D-101 point 2 et D-107 (piste a du rapport `rapports/coupure-en-un-geste.md`) ; même forme que `lien-relecteur-seul.md` (D-063, D-082). À n'envoyer qu'après l'accord écrit du porteur pour ces commandes, prix dit avant : la première, une reprise, le retrait (D-063 ; D-102 point 3 ; l'accord de D-098 point 2 ne vaut que pour le lien du relecteur). « Vous avez donné votre accord. » : à ajouter à la fin de « Ce que ça coûte » une fois l'accord reçu (même phrase que `lien-relecteur-seul.md`). Le moment (D-107) : le lien fabriqué ne retient pas l'invitation du père ; il est demandé avant l'envoi à Apple, si le porteur donne son accord sur le coût ; sans cet accord, ce guide ne part pas, et les conteneurs à 0 restent le seul geste de `si-les-donnees-fuient.md`, comme avant. Quand s'en servir : `si-les-donnees-fuient.md`, partie 2. Les phrases de l'outil sont celles de `jeu/outils/lien-coupure.ts` (`ECHEC_LIEN`, et la ligne d'état). Pour retirer le lien sans en faire un autre : la même ligne avec `node outils/lien-coupure.ts --retirer`, avec l'équipe. À repasser par le circuit (Cohérence, Vérificateur) avant l'envoi au porteur.*
+*Note d'équipe, à ne pas coller. Construit après D-101 point 2 et D-107 (piste a du rapport `rapports/coupure-en-un-geste.md`) ; même forme que `lien-relecteur-seul.md` (D-063, D-082). À n'envoyer qu'après l'accord écrit du porteur pour ces commandes, prix dit avant : la première, une reprise, le retrait (D-063 ; D-102 point 3 ; l'accord de D-098 point 2 ne vaut que pour le lien du relecteur). « Vous avez donné votre accord. » : à ajouter à la fin de « Ce que ça coûte » une fois l'accord reçu (même phrase que `lien-relecteur-seul.md`). Le moment (D-107) : le lien fabriqué ne retient pas l'invitation du père ; il est demandé avant l'envoi à Apple, si le porteur donne son accord sur le coût ; sans cet accord, ce guide ne part pas, et les conteneurs à 0 restent le seul geste de `si-les-donnees-fuient.md`, comme avant. Quand s'en servir : `si-les-donnees-fuient.md`, partie 2. Les phrases de l'outil sont celles de `jeu/outils/lien-coupure.ts` (`ECHEC_LIEN`, et la ligne d'état). Pour retirer le lien sans en faire un autre : la même ligne avec `node outils/lien-coupure.ts --retirer`, avec l'équipe. Option A retenue (Vérificateur, `rapports/coupure-verificateur.md`, correction 13 ; UX, `rapports/coupure-mots-ux.md`, réponse 3) : le geste 6 ouvre le lien une fois, depuis l'e-mail, sur l'iPhone, sans rien toucher. Il vérifie la copie collée dans l'e-mail, que l'outil ne voit pas, et montre la page dans le navigateur de l'iPhone ; ce n'est pas un essai de coupure (D-101 point 2), rien n'est coupé. Les corrections d'UX (réponse 4, 1 à 16) et les corrections 7 et 8 du Vérificateur sont faites ; les trois phrases de la limite sont parties (UX, correction 4 : le message et « Si les données fuient », Limites, la disent déjà), et la correction 5 du Vérificateur est donc sans objet ici. Les mots de la page cités aux gestes 6 et 7 (« Ce lien n'a pas marché. », « Oui, rouvrir le jeu ») sont ceux de `jeu/src/serveur/coupure.ts` à partir de la mise à jour qui les apporte : si ce guide part avant qu'elle soit en ligne, prendre les deux variantes de la réponse 3 d'UX. À repasser par le circuit (Cohérence, Vérificateur) avant l'envoi au porteur.*
