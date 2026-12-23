@@ -94,14 +94,4 @@ export const MOI = Object.freeze({
      *  liste est vide (mots-jeu-entier.md, parties 4 et 16). */
     aucune: 'Pas encore de réponse.',
   }),
-
-  // Tourner la page d'une liste qui ne tient pas dans l'écran (D-112, point 2 : « Une liste longue (l'historique, les
-  // titres passés) se montre par pages ») : l'historique, Mes titres, et les curseurs du portrait sur un petit écran.
-  // Aucune maquette n'a ces gestes. À écrire par UX (lot M) : vers la page d'avant (les plus récents) et vers la page
-  // d'après (les plus anciens, ou la suite des curseurs). Deux mots pour les trois listes ; UX peut en vouloir un par
-  // liste.
-  pages: Object.freeze({
-    precedente: 'A_ECRIRE',
-    suivante: 'A_ECRIRE',
-  }),
 });

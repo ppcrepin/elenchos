@@ -352,24 +352,63 @@ describe('Moi en entier : l’historique (5.3) et la fiche (5.4)', () => {
     const p = await versMoi(srv);
     try {
       await sousOnglet(p.page, 'Historique');
-      // Page 2 : le geste « page suivante » la tourne, et celui de la page d'avant s'ouvre.
+      // Page 2 : « Plus anciennes › » la tourne ; la main se pose sur sa première ligne (VoiceOver lit la page à partir
+      // de là, mots-jeu-entier.md, 9.1) ; « ← Retour » paraît.
       await p.page.locator('[data-page="suivante"]').click();
-      // La main reste sur le geste touché (VoiceOver lit la page suivante à partir de là) ; la page d'avant s'allume.
-      assert.equal(await p.page.evaluate('document.activeElement?.getAttribute("data-page")'), 'suivante');
       const premiere = p.page.locator('[data-ligne-de-page]').first();
       const id = await premiere.getAttribute('data-texte');
       assert.ok(id !== null && id !== 'T40', `page 2 : ${id}`);
-      assert.equal(await p.page.locator('[data-page="precedente"]:not([aria-disabled])').count(), 1);
+      assert.equal(await p.page.evaluate('document.activeElement?.getAttribute("data-texte")'), id);
+      assert.equal(m(await p.page.locator('[data-page="precedente"]').innerText()), m('← Retour'));
       await premiere.click();
       await attendreEcranCharge(p.page, 'fiche');
       assert.deepEqual(srv.corpsDe('POST /api/fiche'), [{ texte: id }]);
-      await p.page.getByRole('button', { name: /Retour/ }).click();
+      await p.page.locator('section[data-ecran="fiche"]').getByRole('button', { name: /Retour/ }).click();
       await attendreEcran(p.page, 'moi');
       assert.equal(await p.page.locator('[data-ligne-de-page]').first().getAttribute('data-texte'), id, 'la même page');
       assert.equal(await courant(p.page), 'historique');
       await p.page.waitForFunction(`document.activeElement?.getAttribute('data-texte') === ${JSON.stringify(id)}`, null, { timeout: 2000 });
       assert.equal(srv.combien('GET /api/moi/historique'), 1, 'pas relue au retour');
       assert.deepEqual(p.erreurs, []);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('les gestes de page : la suite seule sur la première page, « ← Retour » seul sur la dernière ; « Plus anciennes › » ou « Suivant › » ; la rangée garde sa hauteur', async () => {
+    const p = await versMoi(serveur());
+    try {
+      /** Les gestes de la page vue, et la hauteur de leur rangée. */
+      const gestes = async () => ({
+        mots: (await p.page.locator('section[data-ecran="moi"] [data-page]').allInnerTexts()).map(m),
+        hauteur: Math.round((await p.page.locator('section[data-ecran="moi"] .hd:has([data-page])').boundingBox())?.height ?? 0),
+      });
+      // Le portrait de Marie, en deux pages à 375 × 667 : les curseurs suivent les tensions, pas le temps.
+      const p1 = await gestes();
+      assert.deepEqual(p1.mots, [m('Suivant ›')]);
+      const droite = await p.page.locator('[data-page="suivante"]').boundingBox();
+      assert.ok(droite && droite.x + droite.width > 375 - 30, 'à droite, même seule');
+      await p.page.locator('[data-page="suivante"]').click();
+      const p2 = await gestes();
+      assert.deepEqual(p2.mots, [m('← Retour')]);
+      assert.equal(p2.hauteur, p1.hauteur);
+      // Le premier curseur de la page reçoit la main (une ligne qui n'est pas un bouton : tabindex -1).
+      assert.equal(await p.page.evaluate('document.activeElement?.hasAttribute("data-ligne-de-page") && document.activeElement.getAttribute("tabindex")'), '-1');
+      await p.page.locator('[data-page="precedente"]').click();
+      assert.deepEqual((await gestes()).mots, [m('Suivant ›')]);
+      // L'historique : la suite seule sur la première page ; « ← Retour » d'abord ensuite ; seul sur la dernière.
+      await sousOnglet(p.page, 'Historique');
+      const h1 = await gestes();
+      assert.deepEqual(h1.mots, [m('Plus anciennes ›')]);
+      let derniere = h1;
+      while (await p.page.locator('[data-page="suivante"]').count() > 0) {
+        await p.page.locator('[data-page="suivante"]').click();
+        derniere = await gestes();
+        assert.equal(derniere.mots[0], m('← Retour'));
+        assert.equal(derniere.hauteur, h1.hauteur);
+      }
+      assert.deepEqual(derniere.mots, [m('← Retour')]);
+      assert.deepEqual(await verifierEcran(p.page), []);
     } finally {
       await p.fermer();
     }

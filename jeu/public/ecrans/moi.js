@@ -146,7 +146,7 @@ const memoire = {
   /** Les pages de chaque sous-onglet. @type {Record<SousOnglet, Pages>} */
   pages: { portrait: nouvellesPages(), titres: nouvellesPages(), historique: nouvellesPages() },
   /** La main à poser, une fois l'écran mesuré : sur le sous-onglet choisi, sur la ligne de l'historique dont on a ouvert
-   *  la fiche (au retour), ou sur le geste de page touché. @type {{ sorte: 'sous_onglet' } | { sorte: 'ligne', texte: IdTexte } | { sorte: 'page', sens: 'precedente' | 'suivante' } | null} */
+   *  la fiche (au retour), ou sur la première ligne d'une page tournée. @type {{ sorte: 'sous_onglet' } | { sorte: 'ligne', texte: IdTexte } | { sorte: 'page' } | null} */
   main: null,
 };
 
@@ -407,8 +407,12 @@ function temperamentsDesTitres(liste) {
   return p(lignes);
 }
 
-/** La page ouverte d'une liste : ses lignes, et les gestes qui la tournent (en bas, au-dessus des onglets ; aucun si
- *  la liste tient en une page). @template T @param {SousOnglet} quoi @param {readonly T[]} tout @param {Gestes} g
+/** La page ouverte d'une liste : ses lignes, et les gestes qui la tournent, en bas, au-dessus des onglets
+ *  (mots-jeu-entier.md, 9.1) : « ← Retour » à gauche, vers la page d'avant ; à droite, « Plus anciennes › » pour
+ *  Mes titres et l'historique, rangés dans le temps, « Suivant › » pour les curseurs du portrait. Seuls les gestes qui
+ *  servent : la suite seule sur la première page, « ← Retour » seul sur la dernière, aucun si la liste tient en une
+ *  page. La rangée garde sa hauteur (44 points, `.link`) : la mesure ne change pas d'une page à l'autre.
+ *  @template T @param {SousOnglet} quoi @param {readonly T[]} tout @param {Gestes} g
  *  @returns {{ lignes: T[], debut: number, gestes: HTMLElement | null }} */
 function pageOuverte(quoi, tout, g) {
   // Une liste relue plus courte (un départ, un effacement ailleurs) : on repart de la première page.
@@ -429,20 +433,20 @@ function pageOuverte(quoi, tout, g) {
     if (sens === 'suivante') memoire.pages[quoi].debuts.push(debut + lignes.length);
     else memoire.pages[quoi].debuts.pop();
     memoire.pages[quoi].fin = null;
-    memoire.main = { sorte: 'page', sens };
+    memoire.main = { sorte: 'page' };
     g.rendre();
   };
-  const geste = (/** @type {'precedente' | 'suivante'} */ sens, /** @type {boolean} */ actif) => {
-    const e = h('button', {
-      type: 'button', classe: sens === 'suivante' ? 'link droite' : 'link', 'data-page': sens, 'aria-disabled': actif ? null : 'true',
-      geste: actif ? () => tourner(sens) : undefined,
-    }, t(M.pages[sens]));
-    // Éteint comme `.btn1[aria-disabled]` (style.css), qui n'a pas encore son pendant pour `.link` : posé ici tant que
-    // style.css est à l'audit du défilement (D-112).
-    if (!actif) { e.style.opacity = '0.4'; e.style.cursor = 'default'; }
-    return e;
+  const plusLoin = quoi === 'portrait' ? C.pages.suivant : C.pages.plusAnciennes;
+  const suite = apres ? h('button', { type: 'button', classe: 'link', 'data-page': 'suivante', geste: () => tourner('suivante') }, t(plusLoin)) : null;
+  // À droite, même seule (la rangée répartit ses gestes de part et d'autre) : posé ici tant que style.css est à l'audit
+  // du défilement (D-112).
+  if (suite !== null) suite.style.marginLeft = 'auto';
+  return {
+    lignes, debut,
+    gestes: h('div', { classe: 'hd' },
+      avant ? h('button', { type: 'button', classe: 'link', 'data-page': 'precedente', geste: () => tourner('precedente') }, t(C.pages.retour)) : null,
+      suite),
   };
-  return { lignes, debut, gestes: h('div', { classe: 'hd' }, geste('precedente', avant), geste('suivante', apres)) };
 }
 
 /** Une fois l'écran dans la page (après `replaceChildren`, app.js, dans la même tâche : rien ne s'affiche entre les
@@ -489,7 +493,8 @@ function poserLaMain(ecranMoi) {
   let cible = null;
   if (main.sorte === 'sous_onglet') cible = ecranMoi.querySelector('.subtabs [aria-current="page"]');
   else if (main.sorte === 'ligne') cible = ecranMoi.querySelector(`[data-texte="${main.texte}"]`);
-  else cible = ecranMoi.querySelector(`[data-page="${main.sens}"]:not([aria-disabled])`) ?? ecranMoi.querySelector('.subtabs [aria-current="page"]');
+  // Une page tournée : la première ligne de la nouvelle page, d'où VoiceOver lit la suite (mots-jeu-entier.md, 9.1).
+  else cible = ecranMoi.querySelector('[data-ligne-de-page]') ?? ecranMoi.querySelector('.subtabs [aria-current="page"]');
   if (cible instanceof HTMLElement) cible.focus();
 }
 
@@ -526,7 +531,9 @@ function dessinerMoi(vue, g, onglets, moi) {
     const avant = page.debut + i > 0 ? montres[page.debut + i - 1] : undefined;
     if (!c.net && avant !== undefined && avant.net) curseurs.push(label(t(M.encoreFlous)));
     const e = curseur(c);
+    // La main s'y pose quand la page tourne (`poserLaMain`) : une ligne qui n'est pas un bouton la reçoit par tabindex -1.
     e.setAttribute('data-ligne-de-page', '');
+    e.setAttribute('tabindex', '-1');
     curseurs.push(e);
   });
   return ecranDeMoi(vue, g, onglets, [
@@ -573,7 +580,7 @@ function dessinerTitres(vue, g, onglets) {
       if (i > 0) droite.push(h('br'));
       droite.push(remplir(M.titres.dansLeCercle, { titres: c.noms.join(', '), cercle: c.cercle }));
     });
-    return h('div', { classe: 'listrow', 'data-ligne-de-page': '' }, h('span', null, w.semaine), h('span', null, droite));
+    return h('div', { classe: 'listrow', 'data-ligne-de-page': '', tabindex: '-1' }, h('span', null, w.semaine), h('span', null, droite));
   });
   return ecranDeMoi(vue, g, onglets, [
     memoire.avisListe !== null ? avisDeLaListe() : null,
