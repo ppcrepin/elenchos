@@ -60,7 +60,7 @@ async function monter(o: { coupe: boolean; etat: Etat; porteWeb?: boolean }): Pr
   const ligne = { coupe_depuis: o.coupe ? new Date(MIDI.getTime() - 60_000) : null, empreinte_lien: empreinteDuLienDeCoupure(jeton) };
   const rendre = (rows: unknown[]) => ({ rows, rowCount: rows.length });
   const pool = {
-    query: async (texte: string, v: unknown[] = []) => {
+    query: async ({ text: texte, values: v = [] }: { text: string; values?: unknown[] }) => {
       if (texte.startsWith('SELECT')) return rendre([{ ...ligne }]);
       const vise = texte.includes('$2') ? v[1] : v[0];
       if (vise !== ligne.empreinte_lien) return rendre([]);

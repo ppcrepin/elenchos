@@ -10,6 +10,7 @@
 // - 18h : coupé, aucun message ne part ; rouvert avant 18h30, le message est rattrapé, une fois par appareil ; coupé
 //   pendant la lecture du texte du soir, rien ne part ; coupé pendant l'envoi, la file s'arrête, et la réouverture
 //   envoie le reste ; rouvert après 18h30, rien ne part.
+// - une base qui ne répond plus : chaque requête de la coupure abandonne au bout de 5 secondes.
 // Les droits de la base sur la ligne d'état : cloisonnement.test.ts et droits.test.ts.
 
 import assert from 'node:assert/strict';
@@ -24,7 +25,7 @@ import type { MessageApns } from '../../src/contrat.ts';
 import { creerPool, creerPoolModule } from '../../src/base/connexion.ts';
 import type { ModeRoles } from '../../src/serveur/config.ts';
 import type { EnvoyeurApns, ResultatApns } from '../../src/serveur/apns.ts';
-import { creerCoupure, empreinteDuLienDeCoupure, type Coupure } from '../../src/serveur/coupure.ts';
+import { creerCoupure, DELAI_REQUETE_COUPURE_MS, empreinteDuLienDeCoupure, type Coupure } from '../../src/serveur/coupure.ts';
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { creerPlanificateur, type Minuteur } from '../../src/serveur/planificateur.ts';
@@ -425,5 +426,38 @@ describe('18h et la coupure : rien ne part tant que le jeu est coupé ; rouvert 
     assert.equal(await envoisDuSoir(VENDREDI), 0);
     m.coupure.arreter();
     m.planificateur.arreter();
+  });
+});
+
+// --- Une base qui ne répond plus (revue de code de la coupure, constat 4) --------------------------------------------
+
+describe('une base qui ne répond plus : chaque requête de la coupure abandonne au bout de 5 secondes, et la file passe à la suite', () => {
+  let base: BaseDeTest;
+  before(async () => { base = await baseDeTest('roles'); });
+  after(async () => { await base?.fin(); });
+
+  test('la table tenue par une autre transaction : le geste échoue en 5 secondes, la relecture aussi, le dernier état tient ; libérée, tout repart', async () => {
+    assert.equal(DELAI_REQUETE_COUPURE_MS, 5_000);
+    const jeton = jetonDuLien((await fabriquerLienDeCoupure(base.module('proprietaire'), base.module('comptes'), { adressePublique: 'https://elenchos.exemple.invalid' })).lien);
+    const c = creerCoupure({ pool: base.module('comptes'), journal: creerJournal(() => {}), horloge: horlogeReglable(new Date()), minuteur: minuteurEndormi() });
+    await c.lire();
+    const verrou = await base.admin.connect();
+    await verrou.query('BEGIN');
+    await verrou.query('LOCK TABLE coupure IN ACCESS EXCLUSIVE MODE');
+    try {
+      const t0 = Date.now();
+      const geste = c.traiter({ jeton, action: 'couper' });
+      const relecture = c.relire(); // en file derrière le geste
+      await assert.rejects(geste);
+      const duree = Date.now() - t0;
+      assert.ok(duree >= 4_500 && duree < 9_000, `${duree} ms`);
+      await relecture;
+      assert.ok(Date.now() - t0 < 14_000, 'la relecture suit, sans rester bloquée');
+      assert.equal(c.estCoupe(), false, 'le dernier état connu tient');
+    } finally {
+      await verrou.query('ROLLBACK');
+      verrou.release();
+    }
+    assert.deepEqual((await c.traiter({ jeton, action: 'lire' })).corps, { etat: 'ouvert' });
   });
 });

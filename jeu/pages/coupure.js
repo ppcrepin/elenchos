@@ -5,7 +5,9 @@
 //    la barre d'adresse et de l'historique. Il le garde en mémoire, et pour cet onglet seulement (`sessionStorage`,
 //    effacé avec l'onglet) : la page se recharge sans redemander le lien ;
 // 2. il demande l'état au serveur (`POST /coupure`, action « lire »), le jeton dans le corps seulement, et montre le bon
-//    bloc : ouvert, coupé (avec l'heure, déjà écrite par le serveur), ou « Ce lien ne marche pas » ;
+//    bloc : ouvert, coupé (avec l'heure, déjà écrite par le serveur), ou « Ce lien ne marche pas ». Chaque demande
+//    attend 15 secondes au plus, réponse lue comprise (revue de code de la coupure, constat 4) : une page muette ne
+//    mènerait pas au second geste ;
 // 3. aux deux boutons, il demande « couper » ou « rouvrir ».
 // Tous les mots sont dans la page, écrite par le serveur ; ce script n'en écrit aucun. Toute réponse qui n'est pas un
 // état (lien faux ou retiré, serveur ou base qui ne répond pas) montre « Ce lien ne marche pas » : c'est alors le
@@ -14,6 +16,7 @@
 (() => {
   const CLE = 'elenchos-coupure';
   const FORME = /^[A-Za-z0-9_-]{43}$/;
+  const DELAI_MS = 15_000;
   let jeton = '';
   const dansLeLien = location.hash.slice(1);
   if (dansLeLien !== '') {
@@ -46,10 +49,12 @@
   async function demander(action) {
     couper.disabled = true;
     rouvrir.disabled = true;
+    const arret = new AbortController();
+    const minuterie = setTimeout(() => arret.abort(), DELAI_MS);
     try {
       const r = await fetch('/coupure', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jeton, action }),
-        credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', redirect: 'error',
+        credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', redirect: 'error', signal: arret.signal,
       });
       /** @type {unknown} */
       const c = r.status === 200 ? await r.json() : null;
@@ -62,6 +67,7 @@
     } catch {
       montrer('refuse');
     } finally {
+      clearTimeout(minuterie);
       couper.disabled = false;
       rouvrir.disabled = false;
     }

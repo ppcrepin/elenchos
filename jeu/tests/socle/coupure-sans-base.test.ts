@@ -31,7 +31,7 @@ import type pg from 'pg';
 import type { EnvoyeurApns } from '../../src/serveur/apns.ts';
 import { lireConfig } from '../../src/serveur/config.ts';
 import {
-  CHEMIN_COUPURE, creerCoupure, empreinteDuLienDeCoupure, heureDeLaCoupure, lienDeCoupureValable, MOTS_COUPURE,
+  CHEMIN_COUPURE, creerCoupure, DELAI_REQUETE_COUPURE_MS, empreinteDuLienDeCoupure, heureDeLaCoupure, lienDeCoupureValable, MOTS_COUPURE,
   PERIODE_RELECTURE_MS, phraseDeLaCoupure, type Coupure,
 } from '../../src/serveur/coupure.ts';
 import { b64url, jetonAuHasard } from '../../src/serveur/crypto.ts';
@@ -79,7 +79,11 @@ function fausseBase(ligne: Ligne) {
   };
   const rendre = (rows: Ligne[]) => ({ rows, rowCount: rows.length }) as unknown as pg.QueryResult;
   b.pool = {
-    query: (async (texte: string, valeurs: unknown[] = []) => {
+    query: (async (q: { text: string; values?: unknown[]; query_timeout?: number }) => {
+      // Chaque requête de la coupure porte son délai (constat 4 de la revue).
+      if (q.query_timeout !== DELAI_REQUETE_COUPURE_MS) throw new Error('requête sans délai');
+      const texte = q.text;
+      const valeurs = q.values ?? [];
       b.requetes += 1;
       if (b.panne) throw Object.assign(new Error('base muette'), { code: '57P01' });
       if (texte.startsWith('SELECT coupe_depuis, empreinte_lien FROM coupure')) {

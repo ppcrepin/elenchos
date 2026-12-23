@@ -47,6 +47,10 @@ import { DOSSIER_PAGES } from './preparation.ts';
 /** Tous les combien chaque serveur relit l'état en base : deux serveurs qui tournent ensemble se coupent tous les deux
  *  en moins de 10 secondes. */
 export const PERIODE_RELECTURE_MS = 10_000;
+/** Le temps qu'attend chacune des trois requêtes de la coupure (revue de code de la coupure, constat 4). Au-delà, la
+ *  requête échoue, sa connexion est fermée, et la file passe à la suite : une base qui pend ne bloque ni les gestes ni
+ *  les relectures. La page, elle, attend 15 secondes en tout avant de dire « Ce lien ne marche pas » (pages/coupure.js). */
+export const DELAI_REQUETE_COUPURE_MS = 5_000;
 /** L'adresse de la page et de son échange. */
 export const CHEMIN_COUPURE = '/coupure';
 /** La forme d'un jeton : 32 octets en base64url (`jetonAuHasard`, crypto.ts). */
@@ -143,6 +147,8 @@ const COUPER = 'UPDATE coupure SET coupe_depuis = coalesce(coupe_depuis, $1) WHE
 const ROUVRIR = 'UPDATE coupure SET coupe_depuis = NULL WHERE empreinte_lien = $1 RETURNING coupe_depuis';
 
 type Ligne = { coupe_depuis: Date | null; empreinte_lien: string | null };
+/** Une requête de la coupure, avec son délai (`query_timeout`, lu par pg à chaque requête). */
+const requete = (text: string, values: unknown[] = []) => ({ text, values, query_timeout: DELAI_REQUETE_COUPURE_MS });
 
 function lireDemande(corps: unknown): { jeton: string; action: ActionCoupure } | null {
   if (!corps || typeof corps !== 'object' || Array.isArray(corps)) return null;
@@ -224,7 +230,7 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
   }
 
   async function lireLaLigne(): Promise<Ligne> {
-    const r = await d.pool.query<Ligne>(LIRE);
+    const r = await d.pool.query<Ligne>(requete(LIRE));
     const l = r.rows[0];
     if (r.rows.length !== 1 || l === undefined) throw new Error('coupure: ligne absente');
     return l;
@@ -302,8 +308,8 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
         // L'empreinte est redite dans le changement : un lien retiré entre-temps ne change rien.
         const empreinte = l.empreinte_lien as string;
         const r = demande.action === 'couper'
-          ? await d.pool.query<Ligne>(COUPER, [d.horloge.maintenant(), empreinte])
-          : await d.pool.query<Ligne>(ROUVRIR, [empreinte]);
+          ? await d.pool.query<Ligne>(requete(COUPER, [d.horloge.maintenant(), empreinte]))
+          : await d.pool.query<Ligne>(requete(ROUVRIR, [empreinte]));
         const ecrite = r.rows[0];
         if (r.rows.length !== 1 || ecrite === undefined) return refus;
         appliquer(ecrite.coupe_depuis);
