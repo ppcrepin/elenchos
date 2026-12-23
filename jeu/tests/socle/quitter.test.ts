@@ -25,7 +25,8 @@
 //   amenée juste avant elle ;
 // - le dernier membre parti, par « Quitter » ou par « Tout effacer », pendant qu'un invité entre : le ménage attend
 //   l'entrée, et l'invité reste dans son cercle (revue de code du lot 7, constat 1) ; de même pour le ménage de chaque
-//   jour, qui efface un cercle resté sans membre ; un départ envoyé avec le numéro du cercle en majuscules prend le même
+//   jour, qui efface un cercle resté sans membre, et rattrape le second temps de « Quitter » quand le ménage était en
+//   panne (constat 2 : le départ est fait, la réponse le dit) ; un départ envoyé avec le numéro du cercle en majuscules prend le même
 //   verrou que l'entrée (lot 1, rapport du verrou) ;
 // - la migration de « Quitter » sur une base amenée juste avant elle, avec des joueurs inventés
 //   (outils/joueurs-inventes.ts) ; un ancien serveur qui redémarre ensuite ne casse rien. Son numéro n'est écrit ici
@@ -772,6 +773,36 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         assert.ok(await existe(cercle.id));
         assert.deepEqual((await places(cercle.id)).sort(), [paule.id, remi.id].sort());
       } finally {
+        await s.fin();
+      }
+    });
+
+    test('le ménage en panne au second temps de « Quitter » : le départ d’Olga est fait, la réponse dit « quitte », le journal n’a que le type de l’erreur ; le ménage du jour efface ensuite le cercle', async () => {
+      const olga = await nouveauJoueur(base, 'Olga-L7V5', 'O');
+      const cercle = await creerCercle(base, olga, 'Vide-L7V5');
+      const s = await serveurDeTest(base, new Date(), CLES);
+      const menage = base.module('menage');
+      const connect = menage.connect;
+      try {
+        const jeton = await enTransaction(base.module('comptes'), {}, (c) =>
+          ouvrirSession(c, s.config.secretSession as Buffer, olga.id, new Date(Date.now() + 86_400_000)));
+        // Le module du ménage ne répond plus (une connexion refusée), le temps de la demande.
+        menage.connect = (async () => { throw Object.assign(new Error('panne inventée'), { code: 'ECONNREFUSED' }); }) as typeof menage.connect;
+        const r = await s.demande('POST', '/api/cercle/quitter', { jeton, corps: { cercle: cercle.id, confirmation: 'quitter' } });
+        menage.connect = connect;
+        assert.deepEqual([r.statut, r.json.donnees], [200, { quitte: true }]);
+        assert.deepEqual(await places(cercle.id), [], 'sa place est partie');
+        assert.ok(await existe(cercle.id), 'le cercle, vide, attend le ménage');
+        const lignes = s.journal.filter((l) => l.includes('"effacement"'));
+        assert.equal(lignes.length, 2, 'deux essais, deux lignes');
+        for (const l of lignes) {
+          assert.deepEqual(JSON.parse(l).erreur, 'ECONNREFUSED');
+          for (const id of [olga.id, cercle.id]) assert.ok(!l.includes(id), 'aucun identifiant au journal');
+        }
+        assert.equal((await passerLeMenage(menage, new Date())).cerclesVides, 1);
+        assert.equal(await existe(cercle.id), false);
+      } finally {
+        menage.connect = connect;
         await s.fin();
       }
     });

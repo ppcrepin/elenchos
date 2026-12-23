@@ -35,7 +35,8 @@
 // 2. sous le module du ménage : le cercle, s'il est resté sans membre, part avec son histoire (src/base/effacement.ts,
 //    `effacerCercleQuitte` ; CONTRAT.md, 2.6), sous le verrou du cercle : une entrée au même instant finit d'abord, et
 //    le cercle reste (revue de code du lot 7, constat 1). Le jeu n'a pas le droit d'effacer un cercle (roles.ts). Rejoué une fois
-//    s'il échoue : il est sans effet la seconde fois.
+//    s'il échoue : il est sans effet la seconde fois. S'il échoue encore, le départ reste fait et la réponse dit
+//    `quitte` ; le ménage de chaque jour efface le cercle resté vide (constat 2).
 // Aucun message au cercle (D-045) ; rien au journal que la ligne de la requête, et le type d'une erreur du ménage.
 //
 // LECTURE À TRANCHER : SES TITRES D'UN CERCLE QUITTÉ (règle 14 ; option A de Game design,
@@ -131,13 +132,19 @@ export function creerQuitter(d: DependancesRoutes, parties: { avantDepart: Avant
         const quitte = await commeLeJoueur(d.pools.jeu, ctx, (c) =>
           partir(c, { joueur, cercle: e.cercle, instant: ctx.maintenant, jour: partiesParis(ctx.maintenant).dateISO }, parties.avantDepart));
         if (quitte === null) return { erreur: 'introuvable' };
-        // 2. Le cercle resté vide, par le ménage.
-        try {
-          await effacerCercleQuitte(menage, quitte, ctx.maintenant);
-        } catch (err) {
-          d.journal.ecrire({ evenement: 'effacement', erreur: typeErreur(err) });
-          await effacerCercleQuitte(menage, quitte, ctx.maintenant);
-        }
+        // 2. Le cercle resté vide, par le ménage. Le départ est déjà validé : une panne ici ne le défait pas, et la
+        // réponse le dit (revue de code du lot 7, constat 2). Rejoué une fois ; s'il échoue encore, le ménage de chaque
+        // jour efface le cercle resté vide (src/base/menage.ts). Au journal, le type de l'erreur seul, sans identifiant.
+        const effacer = async (): Promise<boolean> => {
+          try {
+            await effacerCercleQuitte(menage, quitte, ctx.maintenant);
+            return true;
+          } catch (err) {
+            d.journal.ecrire({ evenement: 'effacement', erreur: typeErreur(err) });
+            return false;
+          }
+        };
+        if (!(await effacer())) await effacer();
         return { donnees: { quitte: true } };
       },
     },
