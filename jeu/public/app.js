@@ -574,13 +574,22 @@ async function auPremierPlan(web) {
  * depuis une nouvelle session.
  */
 async function suivreLaDeconnexion() {
+  // Ceinture (revue de code de D-109, constat 3) : `actualiser`, plus bas, oublie déjà ce que les écrans gardent de la
+  // session ; le parcours (le défi, la connexion) est oublié plus tard par un lien touché sans session (`adresseRecue`),
+  // par « J'ai déjà un compte », ou par la connexion suivante (`changerJeton`). Ici, il part avant tout toucher.
   oublierLaSession({ parcours: true });
   memoire.sessionVue = 'aucune';
+  // Une lecture de l'état partie avec l'ancien jeton, et revenue après celle-ci, est écartée (`actualiser`) : sans cette
+  // ligne, le jeu revient à l'écran d'une page sans jeton (test « une lecture de l'état partie avec l'ancien jeton »).
   memoire.jetons += 1;
   const jeton = client.lacherJeton();
   memoire.etat = null;
+  // Ceinture : `changerJeton` et `rangerJeton` les remettent aussi à zéro à chaque nouvelle session, et rien ne les lit
+  // à l'accueil.
   memoire.abonnementEnvoye = false;
   vue.message.abonne = false;
+  // Ceinture : le premier dessin d'`actualiser` le fait aussi, dans le même tour. Le jeu quitte l'écran avant tout
+  // échange, même si `actualiser` change un jour.
   rendre();
   if (jeton !== null) void client.appeler('POST /api/deconnexion', null, { jeton });
   await actualiser();

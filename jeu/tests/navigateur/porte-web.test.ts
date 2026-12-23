@@ -937,9 +937,16 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
     const refus: string[] = [];
     /** Le serveur injoignable : plus rien ne revient (la connexion coupée). */
     let coupe = false;
+    /** Le retard d'une réponse, faite à l'arrivée de la demande et rendue plus tard (une lecture de l'état en vol). */
+    let retard: ((d: Demande) => number) | null = null;
     const LIBRES = ['GET /api/etat', 'GET /api/compte', 'POST /api/connexion/debut', 'POST /api/connexion/echanger', 'POST /api/compteur',
       'POST /api/deconnexion'];
     const repondre = (d: Demande) => {
+      const r = calculer(d);
+      const ms = retard?.(d) ?? 0;
+      return ms > 0 && r !== null ? new Promise<NonNullable<typeof r>>((rendre) => setTimeout(() => rendre(r), ms)) : r;
+    };
+    const calculer = (d: Demande) => {
       recus.push(d);
       if (coupe) return null;
       const session = d.jeton !== null && valables.has(d.jeton) ? 'compte' : 'aucune';
@@ -984,7 +991,11 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
       assert.equal(await range(icone), NOUVEAU);
       assert.equal(await retraits(onglet.page), 0, 'aucun retrait avant que l’onglet agisse');
       assert.equal(valables.has(ANCIEN), o.ancienneVivante === true);
-      return { onglet, icone, erreursIcone, abonnes, refus, recus, valables, couper: (oui: boolean) => { coupe = oui; } };
+      return {
+        onglet, icone, erreursIcone, abonnes, refus, recus, valables,
+        couper: (oui: boolean) => { coupe = oui; },
+        retarder: (f: ((d: Demande) => number) | null) => { retard = f; },
+      };
     } catch (e) {
       await onglet.fermer();
       throw e;
@@ -1267,6 +1278,93 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         await attendre(() => deconnexions(d.recus).length === 1);
         assert.deepEqual(deconnexions(d.recus), [ANCIEN], 'l’onglet ferme sa session');
         assert.equal(await retraits(d.onglet.page), 0, 'l’onglet ne retire rien : l’icône l’a fait');
+        assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
+      } finally {
+        await d.onglet.fermer();
+      }
+    });
+
+    test('le retour signalé deux fois, `visibilitychange` puis `pageshow` (retour par « précédent ») : une seule fermeture, l’accueil (revue de code de D-109, essai P1)', async () => {
+      const d = await deuxPages(undefined, { ancienneVivante: true });
+      try {
+        await versLesReglages(d.icone);
+        await meDeconnecter(d.icone);
+        const page = d.onglet.page;
+        await page.evaluate("document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))");
+        await attendreEcran(page, 'accueil');
+        await page.waitForTimeout(600);
+        assert.deepEqual(deconnexions(d.recus), [NOUVEAU, ANCIEN], 'une fermeture par page');
+        assert.equal(await retraits(page), 0);
+        assert.equal(await range(page), null);
+        assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
+      } finally {
+        await d.onglet.fermer();
+      }
+    });
+
+    test('deux pages qui reviennent ensemble sur un stockage vidé : chacune ferme sa session, aucune ne retire rien (revue de code de D-109, essai P2)', async () => {
+      const d = await deuxPages(undefined, { ancienneVivante: true });
+      try {
+        await d.icone.evaluate("localStorage.removeItem('elenchos.jeton')");
+        await Promise.all([auPremierPlan(d.onglet.page), auPremierPlan(d.icone)]);
+        await attendreEcran(d.onglet.page, 'accueil');
+        await attendreEcran(d.icone, 'accueil');
+        await attendre(() => deconnexions(d.recus).length === 2);
+        await d.icone.waitForTimeout(400);
+        assert.deepEqual([...deconnexions(d.recus)].sort(), [ANCIEN, NOUVEAU].sort());
+        assert.equal(d.valables.size, 0);
+        assert.deepEqual([await retraits(d.onglet.page), await retraits(d.icone)], [0, 0]);
+        assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
+      } finally {
+        await d.onglet.fermer();
+      }
+    });
+
+    test('la page qui a suivi se reconnecte par Google : l’abonnement repart au serveur sans geste du joueur (revue de code de D-109, essai P5)', async () => {
+      const d = await deuxPages(undefined, { ancienneVivante: true });
+      try {
+        await versLesReglages(d.icone);
+        await meDeconnecter(d.icone);
+        await attendre(async () => (await retraits(d.icone)) === 1);
+        const page = d.onglet.page;
+        await auPremierPlan(page);
+        await attendreEcran(page, 'accueil');
+        await page.getByRole('button', { name: 'J’ai déjà un compte' }).click();
+        await page.getByRole('button', { name: 'Continuer avec Google' }).click();
+        await attendreEcran(page, 'en_attendant');
+        await attendre(() => d.abonnes().length === 3);
+        assert.deepEqual(d.abonnes(), [ANCIEN, NOUVEAU, NOUVEAU], 'le dernier part avec la nouvelle session, depuis l’onglet');
+        assert.equal(await page.evaluate('globalThis.__porteWeb.demandes'), 0, 'rien n’est demandé au joueur');
+        assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
+      } finally {
+        await d.onglet.fermer();
+      }
+    });
+
+    test('une lecture de l’état partie avec l’ancien jeton et revenue après que la page a suivi : elle est écartée, le jeu ne revient pas à l’écran (revue de code de D-109, constat 3)', async () => {
+      const d = await deuxPages(undefined, { ancienneVivante: true });
+      try {
+        await versLesReglages(d.icone);
+        await meDeconnecter(d.icone);
+        const page = d.onglet.page;
+        // Chaque écran que l'onglet montre, à partir d'ici.
+        await page.evaluate(`(() => {
+          const vus = globalThis.__ecransVus = [];
+          new MutationObserver(() => { const e = document.querySelector('#application section.ecran'); if (e) vus.push(e.dataset.ecran); })
+            .observe(document.getElementById('application'), { childList: true, subtree: true });
+        })()`);
+        // Le retour du réseau relit l'état avec l'ancien jeton, encore vivant : la réponse, « compte », arrive 1,5 seconde
+        // plus tard. Entre-temps, la page revient au premier plan et suit.
+        d.retarder((x) => (x.route === 'GET /api/etat' && x.jeton === ANCIEN ? 1500 : 0));
+        const refusAvant = d.refus.length;
+        await page.evaluate("window.dispatchEvent(new Event('online')); document.dispatchEvent(new Event('visibilitychange'))");
+        await attendreEcran(page, 'accueil');
+        await attendre(() => d.recus.some((x) => x.route === 'GET /api/etat' && x.jeton === ANCIEN));
+        await page.waitForTimeout(2200);
+        const vus = await page.evaluate('globalThis.__ecransVus') as string[];
+        assert.ok(vus.length > 0 && vus.every((e) => e === 'chargement' || e === 'accueil'), `les écrans montrés : ${vus.join(', ')}`);
+        assert.deepEqual(d.refus.slice(refusAvant), [], 'aucune route du jeu demandée sans jeton');
+        assert.deepEqual(deconnexions(d.recus), [NOUVEAU, ANCIEN]);
         assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
       } finally {
         await d.onglet.fermer();

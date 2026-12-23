@@ -142,6 +142,8 @@ export async function appeler(route, envoi, o = {}) {
   if (!estEnveloppe(corps)) return { joint: false };
 
   etat.fabricationMinimale = corps.fabricationMinimale;
+  // `o.jeton === undefined` est une ceinture (revue de code de D-109, constat 3) : le jeton donné à part est déjà oublié
+  // par la page, donc jamais égal à `etat.jeton`. Elle tient la promesse de l'option si un appel la donnait autrement.
   if (!corps.ok && corps.erreur === 'non_connecte' && o.jeton === undefined && jetonEnvoye !== null && etat.jeton === jetonEnvoye) {
     etat.jeton = null;
     // Sur la porte web, un autre onglet, ou l'icône installée, a pu ranger le jeton d'une nouvelle session pendant que
