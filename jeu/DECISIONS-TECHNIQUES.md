@@ -463,6 +463,7 @@ La phase 0 a tranché pour **l'option B : un joueur provisoire en base dès l'ac
 - **Les fichiers de la porte** partent avec `Cache-Control: no-cache` et une empreinte, et non `no-store` comme les échanges : ce sont les mêmes pour tous, et le navigateur redemande à chaque ouverture s'ils ont changé.
 - **L'état « web- »** d'une connexion Google : il n'est lu que si la connexion est perdue ; sinon, c'est la colonne `porte` qui décide.
 - **Le `sub` du jeton VAPID** est l'adresse publique (une adresse `https://`), plutôt qu'une adresse e-mail : aucune adresse personnelle n'est ainsi donnée à Google.
+- **La marque du garde-fou** (Front-end ; D-099 point 2, étendu d'un cas par D-109 point 2 ; `CONTRAT.md`, C7) : posée quand un navigateur qui se dit Chrome s'abonne ailleurs que chez Google, elle tombe dans trois cas, comme l'abonnement du navigateur qu'elle suit : à la version suivante du jeu, à « Me déconnecter » et à « Tout effacer », et quand une session disparaît sans geste du joueur (par exemple un refus `non_connecte` sur une session échue). Elle reste si le navigateur range le jeton d'une autre session (une autre page, l'icône). Un « Tout effacer » refusé faute de session (« Rien n'a été effacé. », `CONTRAT.md`, 2.12) est le troisième cas : la marque et l'abonnement partent, puis l'abonnement revient à la reconnexion, sans geste.
 
 ### 6.4 Limites et doutes
 
