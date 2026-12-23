@@ -243,7 +243,8 @@ function dessinerInviter(vue, g, s) {
     bas: [
       btn1(s.envoye || (e !== null && e.liensEnvoyes > 0) ? I.envoyerAutre : I.envoyer, () => void envoyerInvitation(g),
         { inactif: occupe || e === null || e.complet }),
-      small(t(I.iphoneSeulement)),
+      // La porte web : la ligne « sur iPhone ou iPad » n'y est pas (UX ; elle ne serait pas vraie).
+      g.web ? null : small(t(I.iphoneSeulement)),
     ],
   });
 }

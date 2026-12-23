@@ -19,7 +19,8 @@
 //   revelation  routes/revelation.ts   2-7  la révélation, la fiche ; la partie « révélation à ouvrir »
 //   vu          routes/vu.ts           2-0  `POST /api/vu`, qui passe chaque objet au module qui l'a
 //   reglages    routes/reglages.ts     2-9  Réglages, droits, effacement, déconnexion
-//   message     routes/message.ts      2-8  l'abonnement au message de 18h (fait à l'étape 1) ; `POST /api/recu` à part
+//   message     routes/message.ts      2-8  l'abonnement au message de 18h (fait à l'étape 1), et celui d'un navigateur
+//                                            (la porte web, 22 décembre 2026) ; `POST /api/recu` à part
 //   web         routes/web.ts          2-10 les compteurs des pages web ; les navigations web, hors de cette table
 //   moi         routes/moi.ts          3    Moi, l'écran d'un proche, les titres passés, quitter un cercle (2-14)
 //   dev         ../dev.ts              2-0  les deux routes du développement local, jamais montées en ligne
@@ -60,7 +61,7 @@ export const ROUTES_PAR_MODULE = {
   'GET /api/reglages': 'reglages', 'POST /api/message': 'reglages', 'GET /api/droits': 'reglages',
   'POST /api/tout-effacer': 'reglages', 'POST /api/deconnexion': 'reglages',
   'POST /api/reglages/pseudo': 'reglages', 'POST /api/reglages/mesures': 'reglages', 'GET /api/reglages/donnees': 'reglages',
-  'POST /api/abonnement': 'message',
+  'POST /api/abonnement': 'message', 'POST /api/abonnement/web': 'message',
   'POST /api/compteur': 'web',
   'POST /dev/connexion': 'dev', 'POST /dev/horloge': 'dev',
 } as const satisfies { readonly [R in NomRoute]: NomModule };

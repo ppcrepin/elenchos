@@ -10,6 +10,9 @@ import { lireConfig } from '../../src/serveur/config.ts';
 import { b64url } from '../../src/serveur/crypto.ts';
 import { horlogeReglable } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
+import type { EnvoyeurWeb } from '../../src/serveur/message-web.ts';
+import { creerPages } from '../../src/serveur/pages.ts';
+import { creerPorteWeb } from '../../src/serveur/porte-web.ts';
 import { creerRoutes } from '../../src/serveur/routes.ts';
 import { creerServeur, ORIGINE_APPLICATION } from '../../src/serveur/serveur.ts';
 import { AUDIENCE, cleDeTest, fauxServiceDeCles } from './aides-apple.ts';
@@ -36,9 +39,14 @@ export function envDeTest(complements: Record<string, string | undefined> = {}):
 
 export type ServeurDeTest = Awaited<ReturnType<typeof serveurDeTest>>;
 
-/** `externes` (travail 2-3) : un faux `fetch` pour Google et le service d'e-mails (connexion.ts). */
+/** `externes` (travail 2-3) : un faux `fetch` pour Google et le service d'e-mails (connexion.ts). La porte web
+ *  (22 décembre 2026), tout facultatif : `pages`, les pages web (pages.ts), avec la marque de C10 si VOIE_WEB=oui ;
+ *  `porteWeb`, la porte (porte-web.ts) sur ce dossier de faux fichiers du navigateur, ou, sans `dossierWeb`, sur le vrai
+ *  (jeu/web/), montée même réglage éteint, pour prouver que le serveur ne la sert pas ; `envoyeurWeb`, un faux envoyeur
+ *  vers les navigateurs (l'annonce d'arrivée) ; `port`, le port où écouter (les tests du navigateur, dont l'adresse
+ *  publique doit être celle du serveur : `portLibre`), 0 sinon. */
 export async function serveurDeTest(base: BaseDeTest, depart: Date, complements: Record<string, string | undefined> = {},
-  externes: { fetch?: typeof fetch } = {}) {
+  externes: { fetch?: typeof fetch; pages?: boolean; porteWeb?: { dossierWeb?: string }; envoyeurWeb?: EnvoyeurWeb; port?: number } = {}) {
   const lignes: string[] = [];
   const journal = creerJournal((t) => lignes.push(t));
   const config = lireConfig(envDeTest(complements));
@@ -48,9 +56,13 @@ export async function serveurDeTest(base: BaseDeTest, depart: Date, complements:
   // `menage` : « Tout effacer » efface le joueur sous le module du ménage (travail 2-9).
   const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi'), menage: base.module('menage') };
   const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, horlogeReglable: horloge,
-    ...(externes.fetch ? { fetchExterne: externes.fetch } : {}) });
-  const serveur = creerServeur({ config, pools, horloge, vitesse: 1, journal, table, recu, retourGoogle });
-  await new Promise<void>((r) => serveur.listen(0, '127.0.0.1', r));
+    ...(externes.fetch ? { fetchExterne: externes.fetch } : {}), ...(externes.envoyeurWeb ? { envoyeurWeb: externes.envoyeurWeb } : {}) });
+  const pages = externes.pages ? await creerPages({ config, lienAppStore: null, ...(config.voieWeb ? { porteWeb: true } : {}) }) : undefined;
+  const porteWeb = externes.porteWeb
+    ? creerPorteWeb({ config, ...(externes.porteWeb.dossierWeb === undefined ? {} : { dossierWeb: externes.porteWeb.dossierWeb }) }) : undefined;
+  const serveur = creerServeur({ config, pools, horloge, vitesse: 1, journal, table, recu, retourGoogle,
+    ...(pages ? { pages } : {}), ...(porteWeb ? { porteWeb } : {}) });
+  await new Promise<void>((r) => serveur.listen(externes.port ?? 0, '127.0.0.1', r));
   const port = (serveur.address() as AddressInfo).port;
 
   type Options = { origine?: string | null; jeton?: string; fabrication?: string; corps?: unknown; brut?: string; type?: string;
@@ -85,6 +97,15 @@ export async function serveurDeTest(base: BaseDeTest, depart: Date, complements:
     config, horloge, journal: lignes, demande, cles, serveur,
     fin: () => new Promise<void>((r) => { serveur.close(() => r()); serveur.closeAllConnections(); }),
   };
+}
+
+/** Un port libre de la machine, pour un serveur dont l'adresse publique doit être connue avant qu'il écoute. */
+export async function portLibre(): Promise<number> {
+  const s = http.createServer();
+  await new Promise<void>((r) => s.listen(0, '127.0.0.1', r));
+  const port = (s.address() as AddressInfo).port;
+  await new Promise<void>((r) => s.close(() => r()));
+  return port;
 }
 
 /** Un vérificateur et son défi, comme l'application les tire (PKCE « S256 »). */

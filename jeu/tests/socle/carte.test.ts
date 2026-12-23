@@ -29,7 +29,7 @@ test('les vues sont exactement celles des mesures', async () => {
 });
 
 const TYPE_ATTENDU: Record<Forme, string[]> = {
-  identifiant: ['uuid'], reference: ['uuid'], empreinte: ['text'], jeton_appareil: ['text'], aleatoire: ['text'], liste: ['text'],
+  identifiant: ['uuid'], reference: ['uuid'], empreinte: ['text'], jeton_appareil: ['text'], jeton_web: ['text'], aleatoire: ['text'], liste: ['text'],
   texte_id: ['text'], date: ['date'], instant: ['timestamp with time zone'], entier: ['smallint', 'integer', 'bigint'],
   booleen: ['boolean'], chiffre: ['bytea'], pseudo: ['text'], intitule: ['text'], rond: ['text'], contenu_public: ['jsonb'],
   nom_migration: ['text'],
@@ -97,6 +97,10 @@ test('témoin : la base refuse une adresse e-mail, une adresse internet ou une a
   }
   assert.ok(essayees.includes('joueur.pseudo') && essayees.includes('cercle.intitule') && essayees.includes('membre.rond'));
   assert.ok(essayees.includes('abonnement.jeton') && essayees.includes('identite.empreinte'));
+  // La porte web (migration 0012) : le chemin chez le service, les deux clés du navigateur, la porte d'une connexion.
+  for (const c of ['abonnement_web.jeton_web', 'abonnement_web.cle_publique', 'abonnement_web.cle_auth', 'connexion_en_cours.porte']) {
+    assert.ok(essayees.includes(c), c);
+  }
 });
 
 test('la base accepte un pseudo ordinaire, accents et espaces compris', async () => {

@@ -416,6 +416,9 @@ export function creerEntree(d: DependancesRoutes): {
     'POST /api/creer': {
       lire: rien,
       async traiter(ctx) {
+        // Dans le navigateur, on n'entre que par un lien d'invitation ou une session déjà ouverte (D-094, point 3 ;
+        // CONTRAT.md, partie 12, C11) : jamais de lien de créateur sur la porte web.
+        if (ctx.porte === 'web') return { erreur: 'etape_incorrecte' };
         if (ctx.session?.etat === 'compte') return { erreur: 'etape_incorrecte' };
         if (avecSession(ctx)) {
           const enCours = await commeLeJoueur(d.pools.jeu, ctx, async (c) => (await defiProvisoire(c, ctx.session.joueur)) !== null);

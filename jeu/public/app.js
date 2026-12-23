@@ -14,10 +14,17 @@
 // session dans le trousseau (P-11) ; aucune trace écrite.
 // Le lien universel reçu d'iOS (travail 2-11 ; `natif.surAdresseRecue`) se lit avec `jetonDuLien` (ecran.js) et se
 // range dans `memoire.lien` ; l'écran « lien » le consomme (2-2). Toute autre adresse est ignorée (CONTRAT.md, partie 4).
+//
+// La porte web (D-094 ; docs/etape-6/android-construction.md). Dans la page servie à /jouer/, `natif.js` est
+// web/natif-web.js (la table d'import de la page, C1) : son `appareil` rend aussi `web`, les gestes du navigateur.
+// L'application prend alors un autre démarrage (`demarrerDansLeNavigateur`), et quelques gestes une branche à eux, en
+// tête de fonction (`if (gestes.web)`) : le chemin de l'iPhone, dessous, ne change pas. Dans l'application, `web`
+// n'existe pas, et rien de ce qui suit « porte web » ne s'exécute.
 
 import * as client from './client.js';
 import { butConnexion, choisirEcran, jetonDuLien } from './ecran.js';
 import { charger, dessiner, oublierLaSession, oublierLeParcours, oublierLesFinsDEffacement } from './ecrans.js';
+import { finirLeRetourDeGoogle, preparerLeRetourDeGoogle } from './ecrans/compte.js';
 import * as natif from './natif.js';
 import { TEXTES } from './textes.js';
 
@@ -27,9 +34,12 @@ import { TEXTES } from './textes.js';
 /** @typedef {import('./ecrans/type.js').Gestes} Gestes */
 /** @typedef {import('./onglets.js').Onglet} Onglet */
 /** @typedef {import('../src/contrat.ts').CodeErreur} CodeErreur */
+/** @typedef {import('./ecran.js').Appareil} Appareil */
+/** @typedef {import('./ecrans/type.js').PorteWeb} PorteWeb */
 
 const C = TEXTES.commun;
 const K = TEXTES.compte.connexion;
+const W = TEXTES.web;
 
 // Le signal attendu par secours.js : le script a démarré.
 document.documentElement.dataset.demarre = 'oui';
@@ -57,6 +67,8 @@ const memoire = {
   /** Compte les changements de jeton (rangé ou oublié), avant l'écriture du trousseau et encore après : un état lu sous
    *  l'ancien jeton n'est pas gardé (seconde revue de code du 23 décembre 2026, constat 6). */
   jetons: 0,
+  /** La porte web : la demande d'accord à Chrome attend sa réponse. */
+  accordEnCours: false,
 };
 
 /** @type {Omit<Vue, 'affichage'>} */
@@ -97,6 +109,8 @@ function vueEntiere() {
   vue.etat = memoire.etat !== null && memoire.etat.ok ? memoire.etat.donnees : null;
   vue.horloge = memoire.horloge;
   vue.message.disponible = vue.etat !== null && vue.etat.message.disponible;
+  // La porte web : le message suit la clé d'envoi du serveur (C5) et ce que sait le navigateur.
+  if (gestes.web) vue.message.disponible = vue.etat !== null && cleWeb(vue.etat) !== null && gestes.web.messagesPossibles();
   return { ...vue, affichage: affichage() };
 }
 
@@ -249,6 +263,7 @@ async function preparerMessage() {
 
 /** Le toucher sur « Recevoir le message de 18h » : la seule demande d'accord à iOS. */
 async function recevoirMessage() {
+  if (gestes.web) { await recevoirDansLeNavigateur(gestes.web); return; }
   if (vue.occupe) return;
   vue.occupe = true;
   vue.message.avis = null;
@@ -266,6 +281,7 @@ async function recevoirMessage() {
 
 /** Envoie le jeton d'appareil au serveur. @param {boolean} dire montrer un avis en cas d'échec */
 async function abonner(dire) {
+  if (gestes.web) { await abonnerLeNavigateur(gestes.web, dire); return; }
   try {
     const jeton = await natif.jetonAppareil();
     const r = await client.appeler('POST /api/abonnement', { jeton });
@@ -328,6 +344,8 @@ async function oublierJeton() {
   oublierLaSession();
   memoire.abonnementEnvoye = false;
   vue.message.abonne = false;
+  // La porte web : l'abonnement de ce navigateur part aussi (le serveur a retiré le sien, C7).
+  if (gestes.web) await gestes.web.desabonner().catch(() => undefined);
 }
 
 /** « Créer mon cercle », à l'accueil (revue de code du 21 décembre 2026, A1 ; D-075) : le serveur tire un lien de
@@ -394,6 +412,9 @@ function montrerSecours() {
 
 async function demarrer() {
   const infos = await natif.appareil();
+  // La porte web : web/natif-web.js rend aussi ses gestes ; natif.js, jamais.
+  const web = /** @type {{ web?: PorteWeb }} */ (infos).web;
+  if (web) { await demarrerDansLeNavigateur(/** @type {{ appareil: Appareil, fabrication: number }} */ (infos), web); return; }
   memoire.appareil = infos.appareil;
   memoire.fabrication = infos.fabrication;
   // Sur un Mac, N2 et le compteur (qui compte le Mac sous « ipad », CONTRAT.md 2.1). Sur un iPad, le jeu démarre comme
@@ -416,6 +437,97 @@ async function demarrer() {
   window.addEventListener('online', () => void actualiser());
   window.addEventListener('offline', () => { memoire.reseau = 'hors_ligne'; rendre(); });
   await actualiser();
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// La porte web (D-094 ; docs/etape-6/android-construction.md, C1 à C11) : rien de ce qui suit ne tourne dans
+// l'application.
+
+/** Chrome peut réduire sa fenêtre d'accord à une petite icône dans la barre d'adresse : au bout de ce temps sans
+ *  réponse, la ligne qui dit où toucher (UX). */
+const RIEN_AFFICHE_MS = 5000;
+
+/** La clé publique d'envoi du serveur (C5 : `message.cleWeb`, posée quand les deux clés VAPID le sont), ou null.
+ *  `natif-web.js` vérifie ses 65 octets avant de la donner à Chrome. @param {import('../src/contrat.ts').Etat} etat */
+function cleWeb(etat) {
+  return etat.message.cleWeb ?? null;
+}
+
+/**
+ * Le démarrage dans un navigateur. Un iPhone ou un iPad : la page d'invitation du serveur, qui mène à l'application
+ * (C2). Un ordinateur : N2, sans échange. Android : comme l'application, avec la porte web dans chaque échange (C3),
+ * puis, si la page revient de chez Google, la fin de la connexion (C6).
+ * @param {{ appareil: Appareil, fabrication: number }} infos @param {PorteWeb} web
+ */
+async function demarrerDansLeNavigateur(infos, web) {
+  gestes.web = web;
+  memoire.appareil = infos.appareil;
+  memoire.fabrication = infos.fabrication;
+  if (infos.appareil === 'iphone' || infos.appareil === 'ipad') {
+    web.versLApplication();
+    return;
+  }
+  if (infos.appareil === 'ordinateur') {
+    rendre();
+    return;
+  }
+  const serveur = client.adresseServeur();
+  if (!serveur) throw new Error('adresse_serveur');
+  // Lu avant tout : l'adresse redevient /jouer/, sans le code.
+  const google = web.retourDeGoogle();
+  if (google !== null) preparerLeRetourDeGoogle(google);
+  client.configurer({ serveur, fabrication: memoire.fabrication, jeton: await natif.lireJeton(), porte: 'web' });
+  natif.surRetourPremierPlan(() => void actualiser());
+  natif.surToucherMessage(() => void actualiser());
+  natif.surAdresseRecue(adresseRecue);
+  window.addEventListener('online', () => void actualiser());
+  window.addEventListener('offline', () => { memoire.reseau = 'hors_ligne'; rendre(); });
+  await actualiser();
+  if (google !== null) await finirLeRetourDeGoogle(vueEntiere(), gestes, google);
+}
+
+/** « Recevoir le message de 18h », dans un navigateur : l'accord de Chrome, puis l'abonnement. L'écran ne se fige pas en
+ *  attendant Chrome, qui peut ne jamais répondre si sa fenêtre est réduite. @param {PorteWeb} web */
+async function recevoirDansLeNavigateur(web) {
+  if (memoire.accordEnCours) return;
+  memoire.accordEnCours = true;
+  vue.message.avis = null;
+  rendre();
+  const rien = setTimeout(() => { vue.message.avis = W.message.rienAffiche; rendre(); }, RIEN_AFFICHE_MS);
+  try {
+    vue.message.accord = await natif.demanderAccordMessages();
+    clearTimeout(rien);
+    if (vue.message.avis === W.message.rienAffiche) vue.message.avis = null;
+    if (vue.message.accord === 'accorde') await abonnerLeNavigateur(web, true);
+  } catch {
+    vue.message.avis = C.erreurs.neutre;
+  } finally {
+    clearTimeout(rien);
+    memoire.accordEnCours = false;
+    rendre();
+  }
+}
+
+/** L'abonnement de ce navigateur, envoyé au serveur (C7) ; renvoyé à chaque ouverture, comme le jeton d'iOS. Le
+ *  garde-fou de natif-web.js (un abonnement hors de chez Google) n'est pas un échec : le bloc du message le dit, sans
+ *  avis (`messageImpossible`). @param {PorteWeb} web @param {boolean} dire montrer un avis en cas d'échec */
+async function abonnerLeNavigateur(web, dire) {
+  const cle = vue.etat !== null ? cleWeb(vue.etat) : null;
+  try {
+    if (cle === null) throw new Error('cle_web');
+    const r = await client.appeler('POST /api/abonnement/web', await web.abonnement(cle));
+    if (!r.joint) {
+      if (dire) vue.message.avis = C.reseau.injoignable;
+    } else if (r.reponse.ok) {
+      memoire.abonnementEnvoye = true;
+      vue.message.abonne = true;
+    } else if (dire) {
+      vue.message.avis = messageErreur(r.reponse.erreur);
+    }
+  } catch {
+    if (dire && !web.messageImpossible()) vue.message.avis = C.erreurs.neutre;
+  }
+  rendre();
 }
 
 demarrer().catch(montrerSecours);

@@ -226,6 +226,11 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 - Dans « Où, et chez qui » : « Si tu choisis le code par e-mail, ton adresse passe par Scaleway, un service français d'envoi d'e-mails, le temps d'envoyer le code. Le code vaut 15 minutes. Scaleway garde une trace de l'envoi pendant {durée}. » La durée est à vérifier chez Scaleway avant d'allumer la voie (`donnees.md`, carte des données).
 - Dans « Combien de temps » : « Une demande de code est gardée 24 heures, pour limiter les essais. »
 
+**Dans un navigateur (la porte web, D-094)**, et seulement là, deux lignes changent et deux s'ajoutent (`docs/etape-6/rapports/android-juridique.md`, « Ce qui bloque », point 1 ; mots dans `WEB.n6`, `jeu/public/textes/web.js`). Dans l'application iPhone, et à `/confidentialite`, le texte ci-dessus ne change pas. La carte d'accord ne change pas.
+- « ton iPhone » devient « ton téléphone », dans les deux lignes qui le disent : « l'adresse technique où ton téléphone reçoit le message de 18h » (« Ce qui est gardé ») et « le dernier échange entre ton téléphone et le jeu » (« Combien de temps »).
+- Dans « Ce qui est gardé », après la ligne de l'adresse technique : « Un jeton de connexion est gardé dans le navigateur, pour que tu restes connecté. "Me déconnecter" et "Tout effacer" l'en retirent. » Juridique a donné l'objet de cette ligne, pas ses mots : à relire par Juridique.
+- Dans « Où, et chez qui », après la ligne du message par Apple : « Le message de 18h passe dans un navigateur, par le service de ce navigateur (Google pour Chrome), chiffré. » Les mots de Juridique, mot pour mot.
+
 **Les deux marques de N6.**
 - `n6.indisponible` : « Cette page n'est pas encore prête. Réessaie dans un moment. » (déjà posé par UX).
 - `n6.miseEnFormeUX` : marque levée le 21 décembre 2026 (« Faite le 21 décembre 2026, relue par Cohérence et le Vérificateur. »). La clé reste : le serveur exige un texte (`jeu/src/serveur/pages.ts`).

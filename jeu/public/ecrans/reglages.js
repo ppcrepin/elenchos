@@ -46,7 +46,7 @@ import { remplir } from '../typo.js';
  *  @typedef {{ ouvert: boolean, fichier: FichierDonnees | null, avis: string | null }} Emporter */
 /** La feuille « Signaler un problème » : ouverte ou non, un avis (l'adresse copiée). @typedef {{ ouvert: boolean, avis: string | null }} Signaler */
 
-const { commun: C, reglages: R, repondre: REP, compte: K } = TEXTES;
+const { commun: C, reglages: R, repondre: REP, compte: K, web: W } = TEXTES;
 
 const memoire = {
   /** @type {Vue2} */
@@ -317,6 +317,12 @@ function partagerLeFichier(g) {
   if (f === null) return;
   memoire.emporter.avis = null;
   const fermer = () => { memoire.emporter = { ouvert: false, fichier: null, avis: null }; g.rendre(); };
+  // La porte web : Chrome ne partage pas un fichier JSON ; le fichier s'enregistre dans le téléphone.
+  if (g.web) {
+    if (g.web.telecharger(f.nom, f.contenu)) fermer();
+    else { memoire.emporter.avis = C.erreurs.neutre; g.rendre(); }
+    return;
+  }
   const repli = () => {
     void natif.partager(f.contenu).then((issue) => {
       if (issue === 'partage') fermer();
@@ -402,10 +408,12 @@ export function ongletMoiEtape2(vue, g, onglets) {
 function dessinerReglages(vue, g, r, onglets) {
   const inactif = vue.occupe || memoire.occupe;
   const m = vue.message;
+  // La porte web : le garde-fou de natif-web.js ; la phrase à la place de l'interrupteur (UX, porte-web-garde-fou-ux.md).
   const blocMessage = !m.disponible ? null : [
     label(t(R.messageDe18h)),
-    m.accord === 'refuse' && !m.abonne ? p(t(REP.message.refuse))
-      : interrupteur(R.recevoirMessage, messageAllume(vue, r), () => basculerMessage(vue, g), inactif),
+    g.web && g.web.messageImpossible() ? p(t(W.message.impossible))
+      : m.accord === 'refuse' && !m.abonne ? p(t(g.web ? W.message.refuse : REP.message.refuse))
+        : interrupteur(R.recevoirMessage, messageAllume(vue, r), () => basculerMessage(vue, g), inactif),
     m.avis !== null ? avis(m.avis) : null,
   ];
   return ecran({
@@ -512,15 +520,33 @@ function dessinerPseudo(vue, g, r, onglets) {
 
 /** Le texte de N6, avec ses blancs : l'encadré « En bref », puis chaque partie. Le même dans les Réglages et dans la
  *  feuille « Qui, durée, droits » de la carte de consentement (entree.js) ; dans la feuille, dont le titre est déjà un
- *  h2, les parties sont des h3. @param {Droits} d @param {2 | 3} niveau */
-export function texteDeN6(d, niveau = 2) {
+ *  h2, les parties sont des h3. `web` : la porte web (`g.web` présent), et elle seule, lit ses lignes de navigateur
+ *  (`partiesDeN6`). @param {Droits} d @param {2 | 3} niveau @param {boolean} [web] */
+export function texteDeN6(d, niveau = 2, web = false) {
   const N = R.n6;
   const blancs = { responsable: d.responsable, prenom: d.prenom, contact: d.contact };
   const partie = (/** @type {string} */ x) => (niveau === 2 ? titre(x, 2) : h('h3', { classe: 'ttl' }, t(x)));
   return [
     h('div', { classe: 'box' }, N.enBref.map((x) => p(remplir(x, blancs)))),
-    ...N.sections.flatMap((s) => [partie(s.titre), ...s.lignes.map((x) => p(remplir(x, blancs)))]),
+    ...partiesDeN6(web).flatMap((s) => [partie(s.titre), ...s.lignes.map((x) => p(remplir(x, blancs)))]),
   ];
+}
+
+/** Les parties de N6. Dans l'application : `REGLAGES.n6.sections`, telles quelles. Dans un navigateur (porte web) : les
+ *  mêmes, avec les changements de `WEB.n6` (textes/web.js) : « ton iPhone » remplacé, deux lignes ajoutées.
+ *  @param {boolean} web @returns {readonly { titre: string, lignes: readonly string[] }[]} */
+export function partiesDeN6(web) {
+  const N = R.n6;
+  if (!web) return N.sections;
+  const { remplacer, ajouts } = W.n6;
+  return N.sections.map((s) => ({
+    titre: s.titre,
+    lignes: s.lignes.flatMap((x) => {
+      const ligne = x.split(remplacer.de).join(remplacer.par);
+      const ajout = ajouts.find((a) => a.partie === s.titre && x.startsWith(a.apres));
+      return ajout ? [ligne, ajout.ligne] : [ligne];
+    }),
+  }));
 }
 
 /** N6 dans l'application, avec ses blancs (`GET /api/droits`). @param {Vue} _vue @param {Gestes} g @param {HTMLElement} onglets */
@@ -530,7 +556,7 @@ function dessinerDroits(_vue, g, onglets) {
   const haut = [retour(C.boutons.retour, () => { aller('reglages'); g.rendre(); }), titre(N.titre)];
   if (d === null) return ecran({ nom: 'droits', onglets, corps: [...haut, h('div', { 'aria-busy': memoire.avis === null ? 'true' : 'false' }), avis(memoire.avis)] });
   if (d === 'indisponible') return ecran({ nom: 'droits', onglets, corps: [...haut, p(t(N.indisponible))] });
-  return ecran({ nom: 'droits', onglets, corps: [...haut, ...texteDeN6(d)] });
+  return ecran({ nom: 'droits', onglets, corps: [...haut, ...texteDeN6(d, 2, g.web !== undefined)] });
 }
 
 /** La confirmation de « Me déconnecter ». @param {Vue} vue @param {Gestes} g */
@@ -538,7 +564,7 @@ function dessinerDeconnexion(vue, g) {
   const inactif = vue.occupe || memoire.occupe;
   return ecran({
     nom: 'reglages_deconnexion', seul: true,
-    corps: [titre(R.deconnexion.titre), p(t(R.deconnexion.texte)), avis(memoire.avis)],
+    corps: [titre(R.deconnexion.titre), p(t(g.web ? W.deconnexion : R.deconnexion.texte)), avis(memoire.avis)],
     bas: [
       btn1(R.deconnexion.confirmer, () => seDeconnecter(g), { inactif }),
       btn2(R.deconnexion.annuler, () => { aller('reglages'); g.rendre(); }, { inactif }),
@@ -576,7 +602,8 @@ function dessinerEfface(vue, g) {
       titre(E.fait),
       voie === 'apple' ? p(t(f?.revoque ? E.appleRevoque : E.appleNonRevoque)) : null,
       voie === 'google' ? p(t(E.google)) : null,
-      p(t(E.enDernier)),
+      // La porte web : la ligne de l'icône, et seulement si elle est sur l'écran d'accueil.
+      g.web ? (g.web.icone.installee() ? p(t(W.retirerIcone)) : null) : p(t(E.enDernier)),
     ],
     bas: btn1(E.fermer, fermer, { inactif: vue.occupe }),
   });

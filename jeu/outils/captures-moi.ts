@@ -50,10 +50,14 @@ function repondeur(avant: boolean) {
 
 type Sorte = 'avant' | 'tous' | 'touches';
 
-/** L'écran entier, en points : iPhone 15 et iPhone SE (2e et 3e générations). */
-const ECRANS: Record<Taille, { width: number; height: number }> = { iphone15: { width: 393, height: 852 }, iphoneSE: { width: 375, height: 667 } };
+/** Les deux iPhone des captures, parmi les tailles du harnais (qui compte aussi, depuis la porte web, des téléphones
+ *  Android et l'ordinateur). */
+type TailleIphone = Extract<Taille, 'iphone15' | 'iphoneSE'>;
 
-async function capture(sorte: Sorte, taille: Taille, theme: Theme): Promise<void> {
+/** L'écran entier, en points : iPhone 15 et iPhone SE (2e et 3e générations). */
+const ECRANS: Record<TailleIphone, { width: number; height: number }> = { iphone15: { width: 393, height: 852 }, iphoneSE: { width: 375, height: 667 } };
+
+async function capture(sorte: Sorte, taille: TailleIphone, theme: Theme): Promise<void> {
   const nom = `moi-${sorte}${taille === 'iphoneSE' ? '-se' : ''}${theme === 'sombre' ? '-sombre' : ''}`;
   const options: OptionsPage = {
     taille, theme, echelle: 2, pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api: repondeur(sorte === 'avant'),

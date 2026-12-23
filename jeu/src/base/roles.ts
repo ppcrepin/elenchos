@@ -64,6 +64,8 @@ export const DROITS: Record<Module, DroitsModule> = {
       reprise_revelation: ['SELECT', 'INSERT', 'UPDATE(etape)'],
       // Le jeton d'appareil se remplace sans effacer la ligne, ni donc l'envoi du soir qui la verrouille (routes.ts).
       abonnement: ['SELECT', 'INSERT', 'UPDATE(jeton)', 'DELETE'],
+      // L'abonnement d'un navigateur (la porte web, migration 0012) : de même, il se remplace sans effacer la ligne.
+      abonnement_web: ['SELECT', 'INSERT', 'UPDATE(jeton_web, cle_publique, cle_auth)', 'DELETE'],
       message_coupe: ['SELECT', 'INSERT', 'DELETE'],
       mesures_refusees: ['SELECT', 'INSERT', 'DELETE'], // le refus des mesures, posé et retiré par le joueur (D-066)
     },
@@ -98,6 +100,9 @@ export const DROITS: Record<Module, DroitsModule> = {
       abonnement: ['SELECT', 'DELETE'],
       message_coupe: ['SELECT'],
       envoi: ['SELECT', 'INSERT', 'UPDATE(reponse_code, recu_a)'],
+      // La porte web (migration 0012) : les mêmes droits, pour les navigateurs.
+      abonnement_web: ['SELECT', 'DELETE'],
+      envoi_web: ['SELECT', 'INSERT', 'UPDATE(reponse_code, recu_a)'],
     },
     // « message envoyé » et « message reçu », comptés au moment de l'envoi et de la réception (D-066, point 4).
     fonctions: [...FONCTIONS_DES_REGLES, 'ajouter_compteur(text, date)'],
@@ -110,7 +115,8 @@ export const DROITS: Record<Module, DroitsModule> = {
       ...Object.fromEntries(['joueur', 'identite', 'session', 'connexion_en_cours', 'code_retour', 'code_email',
         'consentement', 'cercle', 'membre', 'miroir', 'defi_en_cours', 'reponse', 'manche', 'carte', 'journee_cercle', 'compte_semaine',
         'compte_texte_cercle', 'titre', 'temperament', 'portrait_dimanche', 'vu', 'repondre_ouvert',
-        'reprise_revelation', 'abonnement', 'message_coupe', 'mesures_refusees', 'envoi', 'apport_mesure']
+        'reprise_revelation', 'abonnement', 'message_coupe', 'mesures_refusees', 'envoi', 'apport_mesure',
+        'abonnement_web', 'envoi_web']
         .map((t) => [t, ['SELECT', 'DELETE']])),
       invitation: ['SELECT', 'DELETE', 'UPDATE(score_entree)'],
       effacement: ['SELECT', 'INSERT', 'DELETE'],
