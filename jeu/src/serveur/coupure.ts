@@ -60,7 +60,8 @@ export const DELAI_ECRITURE_COUPURE_MS = 3_000;
  *  coupure, constat 1). Chaque requête a son délai, mais un geste en fait cinq (la lecture, `BEGIN`, `SET LOCAL`,
  *  l'écriture, `COMMIT`) : une base lente sans être muette le faisait aboutir après les 15 secondes de la page. L'attente
  *  dans la file et celle d'une connexion du pool comptent. Passée avant `COMMIT`, le geste est annulé et lève ; validé
- *  avant, il a encore 5 secondes au plus pour répondre, sous les 15 de la page. */
+ *  avant, il a encore 5 secondes au plus pour répondre : 13 secondes en tout, ce qui laisse 2 secondes de réseau avant
+ *  que la page abandonne (quatrième revue, constat 1). */
 export const DELAI_GESTE_COUPURE_MS = 8_000;
 /** L'adresse de la page et de son échange. */
 export const CHEMIN_COUPURE = '/coupure';
