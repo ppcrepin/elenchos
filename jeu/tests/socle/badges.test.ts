@@ -23,6 +23,7 @@
 // - la lecture gardée de la phrase ne recule pas : un dimanche plus ancien, relu, ne remplace pas celle d'un plus
 //   récent ; un titulaire parti pendant que le planificateur attend le verrou du cercle n'a pas de Pas de Côté, et le
 //   planificateur n'a pas d'erreur ; une lecture qui finit en interblocage ou sur une place effacée se rejoue une fois ;
+//   le planificateur rattrape Le Pas de Côté des trois révélations d'avant la dernière ;
 // - Le Fidèle (règle 12) : tous les textes que la semaine a eus ; six, après un jour sans texte ; aucun Fidèle dans une
 //   semaine sans texte (Game design, 23 décembre, partie 3).
 // Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
@@ -34,7 +35,7 @@ import { enTransaction } from '../../src/base/connexion.ts';
 import type { EtapeRevelation, FichierTextes, Revelation, Visage } from '../../src/contrat.ts';
 import { curseurDepuis } from '../../src/regles/portrait.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
-import { instantParis } from '../../src/serveur/horloge.ts';
+import { ajouterJours, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
 import { curseurAffiche } from '../../src/serveur/routes/entree.ts';
@@ -741,5 +742,22 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     } finally {
       await base.admin.query(`DROP TRIGGER essai_rejeu ON titre; DROP FUNCTION essai_rejeu(); DROP TABLE essai_rejeu; DROP SEQUENCE essai_rejeu_compte;`);
     }
+  });
+
+  test('le planificateur rattrape Le Pas de Côté des trois révélations d’avant la dernière, pas plus', async () => {
+    // Revue du lot 3, constat 10 : un serveur arrêté plusieurs jours. Celui de jeudi dans « Famille », retiré, se refige
+    // quand jeudi est la troisième révélation d'avant la dernière ; la quatrième, non.
+    const avant = await titresEnBase(FAMILLE.id, JEUDI);
+    assert.ok(avant.length > 0);
+    await base.admin.query("DELETE FROM titre WHERE cercle_id = $1 AND jour = $2 AND sorte = 'pas_de_cote'", [FAMILLE.id, JEUDI]);
+    const lignes: string[] = [];
+    const planificateur = (jour: string) => figerLesPasDeCoteEnAttente({ pools: { jeu: base.module('jeu'), menage: base.module('menage') },
+      cle: CLE_REPONSES_TEST, journal: creerJournal((x) => lignes.push(x)), maintenant: A_PARIS(jour, 4, 6) });
+    // Le matin du jour J + 5, la dernière révélation est celle de J + 4 : jeudi est la quatrième d'avant.
+    await planificateur(ajouterJours(JEUDI, 5));
+    assert.deepEqual(await titresEnBase(FAMILLE.id, JEUDI), []);
+    await planificateur(ajouterJours(JEUDI, 4));
+    assert.deepEqual(await titresEnBase(FAMILLE.id, JEUDI), avant);
+    assert.deepEqual(lignes.filter((l) => l.includes('"evenement":"erreur"')), []);
   });
 });

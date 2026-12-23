@@ -994,13 +994,19 @@ export async function figerLesTitresEnAttente(x: {
   return figes;
 }
 
+/** Les révélations d'avant la dernière que le planificateur rattrape : un serveur arrêté deux ou trois jours (revue du
+ *  lot 3, constat 10). */
+const PAS_DE_COTE_RATTRAPES = 3;
+
 /**
  * Fige Le Pas de Côté de la dernière révélation dans chaque cercle (règle 14 : « ensuite, il vit comme un titre ») :
  * sous les visages, dans Mes titres et dans les titres passés, même si personne du cercle n'a ouvert la révélation
  * avant le 18h suivant. Appelé avec les titres, chaque jour avant le ménage (le matin : la révélation de la veille vaut
- * encore jusqu'à 18h). Comme pour les titres, chaque cercle se calcule au nom d'un de ses membres, exactement comme à sa
- * première lecture : le calcul rend ce que la révélation a montré ou montrera (../badges.ts, « tel qu'il était »). Rend
- * le nombre de cercles où un Pas de Côté est écrit ou déjà là ; le journal ne reçoit aucun identifiant (P-07).
+ * encore jusqu'à 18h). Rattrape aussi les trois révélations d'avant (`PAS_DE_COTE_RATTRAPES`), si le planificateur n'a
+ * pas tourné : déjà figées, elles se relisent sans rien écrire. Comme pour les titres, chaque cercle se calcule au nom
+ * d'un de ses membres, exactement comme à sa première lecture : le calcul rend ce que la révélation a montré ou
+ * montrera (../badges.ts, « tel qu'il était »). Rend le nombre de cercles où un Pas de Côté de la dernière révélation est
+ * écrit ou déjà là ; le journal ne reçoit aucun identifiant (P-07).
  */
 export async function figerLesPasDeCoteEnAttente(x: {
   pools: { jeu: pg.Pool; menage: pg.Pool };
@@ -1008,7 +1014,16 @@ export async function figerLesPasDeCoteEnAttente(x: {
   journal: Journal;
   maintenant: Date;
 }): Promise<number> {
-  const jour = jourRevele(x.maintenant);
+  let derniere = 0;
+  for (let k = 0; k <= PAS_DE_COTE_RATTRAPES; k++) {
+    const n = await figerLesPasDeCoteDuJour(x, ajouterJours(jourRevele(x.maintenant), -k));
+    if (k === 0) derniere = n;
+  }
+  return derniere;
+}
+
+/** Les Pas de Côté de la révélation du jour `jour` (celle du texte de la veille), dans chaque cercle. */
+async function figerLesPasDeCoteDuJour(x: Parameters<typeof figerLesPasDeCoteEnAttente>[0], jour: string): Promise<number> {
   const jourTexte = ajouterJours(jour, -1);
   const ctx: Contexte = { maintenant: x.maintenant, session: null, lecture: false };
   const cercles = await aLHeure(x.pools.menage, ctx, async (c) => (await c.query<{ cercle: string; joueur: string }>(
