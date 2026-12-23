@@ -373,32 +373,87 @@ describe('les autres appareils dans un navigateur (C2)', () => {
     }
   });
 
-  // Revue de la fusion, constat 7 : sur Android, hors de Chrome, N2 dit d'ouvrir le lien dans Chrome, sans aucun
-  // échange. Les agents sont ceux d'un Pixel 7 : la fenêtre intégrée d'une messagerie (Android WebView, « ; wv) »), et
-  // Firefox pour Android.
-  for (const [nom, agent] of [
-    ['la fenêtre intégrée d’une messagerie', 'Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A.240205.004; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36'],
-    ['Firefox', 'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0'],
+  // Revue de la fusion, constat 7, et UX (docs/etape-6/rapports/porte-web-hors-chrome-ux.md) : sur Android, hors de
+  // Chrome, N2 dit d'ouvrir la page dans Chrome, sans aucun échange (la page d'invitation compte la visite), le lien gardé dans
+  // l'adresse. Deux variantes : la fenêtre intégrée d'une messagerie (deux paragraphes : le menu, puis le secours) ; un
+  // autre navigateur. Les agents sont ceux que ces navigateurs envoient (formes relevées, versions récentes).
+  const MOTS_MESSAGERIE = ['Ouvre cette page dans Chrome',
+    'Ici, le jeu ne marche pas en entier. Touche les trois points ⋮ en haut à droite, puis « Ouvrir dans Chrome ». Ton invitation n’est pas perdue.',
+    'Pas ce choix ? Dans le même menu, touche « Copier le lien », puis colle-le dans la barre de recherche de Chrome.'];
+  const MOTS_NAVIGATEUR = ['Ouvre cette page dans Chrome',
+    'Ici, le jeu ne marche pas en entier. Copie l’adresse de cette page, puis colle-la dans la barre de recherche de Chrome. Ton invitation n’est pas perdue.'];
+  const MESSAGERIE = 'Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A.240205.004; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/490.0.0.38.109;]';
+  const FIREFOX = 'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0';
+  const AUTRES_NAVIGATEURS: readonly [string, string][] = [
+    ['Samsung Internet', 'Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36'],
+    ['Edge', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 EdgA/131.0.2903.87'],
+    ['Opera', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 OPR/86.0.4363.80499'],
+    ['Opera Mini', 'Opera/9.80 (Android; Opera Mini/88.0.2254/191.379; U; fr) Presto/2.12.423 Version/12.16'],
+    ['Yandex', 'Mozilla/5.0 (Linux; arm_64; Android 14; SM-A546B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.6723.152 YaBrowser/24.12.1.95.00 SA/3 Mobile Safari/537.36'],
+    ['le navigateur de Xiaomi', 'Mozilla/5.0 (Linux; U; Android 13; fr-fr; 2201117TY Build/TKQ1.221114.001) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/112.0.5615.136 Mobile Safari/537.36 XiaoMi/MiuiBrowser/14.4.0-g'],
+    ['le navigateur de Huawei', 'Mozilla/5.0 (Linux; Android 10; HarmonyOS; ELS-NX9; HMSCore 6.13.0.302) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.5735.196 HuaweiBrowser/15.0.4.312 Mobile Safari/537.36'],
+    ['UC Browser', 'Mozilla/5.0 (Linux; U; Android 13; fr-FR; SM-A135F Build/TP1A.220624.014) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/100.0.4896.58 UCBrowser/13.6.0.1315 Mobile Safari/537.36'],
+    ['DuckDuckGo', 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile DuckDuckGo/5 Safari/537.36'],
+    ['Silk (Amazon)', 'Mozilla/5.0 (Linux; Android 9; KFTRWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/131.3.1 like Chrome/131.0.6778.200 Safari/537.36'],
+    ['le navigateur d’Oppo', 'Mozilla/5.0 (Linux; U; Android 13; fr-fr; CPH2343 Build/TP1A.220905.001) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/115.0.5790.168 Mobile Safari/537.36 HeyTapBrowser/45.11.4.1'],
+    ['le navigateur de Vivo', 'Mozilla/5.0 (Linux; Android 13; V2207) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/87.0.4280.141 Mobile Safari/537.36 VivoBrowser/14.5.0.4'],
+    ['QQ Browser', 'Mozilla/5.0 (Linux; U; Android 13; zh-cn; PGT-AN10 Build/TP1A.220905.001) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/109.0.5414.86 MQQBrowser/14.9 Mobile Safari/537.36'],
+  ];
+
+  /** N2 hors de Chrome : l'écran, ses mots, rien de « se joue sur un téléphone », le lien gardé, aucun échange. */
+  const horsDeChrome = async (agent: string, ouvrir: string, mots: readonly string[]) => {
+    const srv = serveur();
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { ouvrir, agent } });
+    try {
+      await verifie(o.page, 'appareil');
+      const tout = await texte(o.page);
+      contient(tout, [...mots]);
+      assert.ok(!tout.includes(m('Elenchos se joue sur un téléphone')), tout);
+      // Deux paragraphes pour la messagerie, un pour un autre navigateur : rien d'autre à l'écran.
+      assert.equal(await o.page.locator('section.ecran p').count(), mots.length - 1, agent);
+      // L'adresse garde le lien : « Ouvrir dans Chrome » l'emporte.
+      assert.match(o.page.url(), new RegExp(`/jouer/#lien=${JETON}$`));
+      assert.deepEqual(srv.recus.filter((r) => r.route !== 'POST /api/compteur'), [], `${agent} ${ouvrir}`);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  };
+
+  for (const [nom, agent, mots] of [
+    ['la fenêtre intégrée d’une messagerie : le menu, puis le secours', MESSAGERIE, MOTS_MESSAGERIE],
+    ['Firefox : un autre navigateur', FIREFOX, MOTS_NAVIGATEUR],
   ] as const) {
-    test(`Android, ${nom} : N2, « Ouvre ce lien dans Chrome », sans aucun échange ; depuis la page d’invitation aussi, le lien gardé`, async () => {
-      for (const ouvrir of [`/jouer/#lien=${JETON}`, `/invitation#lien=${JETON}`]) {
-        const srv = serveur();
-        const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { ouvrir, agent } });
-        try {
-          await verifie(o.page, 'appareil');
-          const tout = await texte(o.page);
-          contient(tout, ['Ouvre ce lien dans Chrome', 'Ici, tu ne pourrais pas tout faire : te connecter ou recevoir le message de 18h.']);
-          assert.ok(!tout.includes(m('Elenchos se joue sur un téléphone')), tout);
-          // L'adresse garde le lien : « Ouvrir dans Chrome » l'emporte.
-          assert.match(o.page.url(), new RegExp(`/jouer/#lien=${JETON}$`));
-          assert.deepEqual(srv.recus.filter((r) => r.route !== 'POST /api/compteur'), [], ouvrir);
-          assert.deepEqual(o.erreurs, []);
-        } finally {
-          await o.fermer();
-        }
-      }
+    test(`Android, ${nom} : N2, « Ouvre cette page dans Chrome », sans aucun échange ; depuis la page d’invitation aussi, le lien gardé`, async () => {
+      for (const ouvrir of [`/jouer/#lien=${JETON}`, `/invitation#lien=${JETON}`]) await horsDeChrome(agent, ouvrir, mots);
     });
   }
+
+  test('Android, chacun des autres navigateurs reconnus : N2, la variante d’un autre navigateur', async () => {
+    for (const [, agent] of AUTRES_NAVIGATEURS) await horsDeChrome(agent, `/jouer/#lien=${JETON}`, MOTS_NAVIGATEUR);
+  });
+
+  // Chrome passe, sous chacune de ses formes : l'agent réduit (Chrome 110 et après, « Android 10; K »), l'agent complet
+  // d'un Samsung (« SM- », sans « SamsungBrowser/ »), et celui du Pixel 7 de Playwright. L'onglet de Chrome qu'ouvre
+  // Google Messages par-dessus l'application (« Custom Tabs ») est Chrome lui-même : il envoie le même agent.
+  test('Android, Chrome, l’onglet de Chrome par-dessus Google Messages compris : le jeu, pas N2', async () => {
+    for (const agent of [
+      'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+      'Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.135 Mobile Safari/537.36',
+      undefined,
+    ]) {
+      const srv = serveur();
+      const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { ouvrir: `/jouer/#lien=${JETON}`, ...(agent ? { agent } : {}) } });
+      try {
+        await verifie(o.page, 'entree_texte');
+        assert.equal(o.page.url(), `${o.adresse}/jouer/`, 'le lien lu, puis retiré de l’adresse');
+        assert.deepEqual(srv.corpsDe('POST /api/lien'), [{ jeton: JETON }], agent);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    }
+  });
 
   test('un ordinateur, à la page d’invitation : N2 de l’ordinateur, rien ne mène au jeu', async () => {
     const srv = serveur();
@@ -520,6 +575,37 @@ describe('le message de 18h dans Chrome (C7)', () => {
     await o.page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
     return { srv, o };
   };
+
+  // UX (porte-web-hors-chrome-ux.md, partie 2) : un navigateur qui se dit Chrome mais dont l'abonnement n'est pas chez
+  // Google (ici, l'adresse que donnerait le service de Mozilla) ne laisse pas le joueur sur un « oui » muet.
+  test('le garde-fou : un abonnement hors de chez Google ; rien n’est envoyé, la page repart sur N2, et y reste', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const abonnement = {
+      adresse: 'https://updates.push.services.mozilla.com/wpush/v2/gAAAAABnAbCdEfGhIjKlMnOpQrStUvWxYz',
+      cles: { p256dh: Buffer.alloc(65, 4).toString('base64url'), auth: Buffer.alloc(16, 7).toString('base64url') },
+    };
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, abonnement } });
+    try {
+      await verifie(o.page, 'en_attendant');
+      await o.page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
+      await attendreEcran(o.page, 'appareil');
+      for (let fois = 0; fois < 2; fois++) {
+        if (fois === 1) {
+          await o.page.reload();
+          await attendreEcran(o.page, 'appareil');
+        }
+        const tout = await texte(o.page);
+        contient(tout, ['Ouvre cette page dans Chrome', 'Ici, le message de 18h ne peut pas arriver. Copie l’adresse de cette page, puis colle-la dans la barre de recherche de Chrome.']);
+        assert.ok(!tout.includes(m('Ton invitation n’est pas perdue')), tout);
+      }
+      assert.deepEqual(srv.corpsDe('POST /api/abonnement/web'), [], 'rien n’est envoyé au serveur');
+      assert.equal(await o.page.evaluate("localStorage.getItem('elenchos.sans-message')"), 'oui');
+      assert.equal((await stockage(o.page)).jeton, COMPTE, 'la session reste');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
 
   test('la fenêtre de Chrome refusée : le chemin pour changer d’avis, dans Chrome ; rien n’est abonné', async () => {
     const { srv, o } = await versLeBloc('refusees');

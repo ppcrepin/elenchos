@@ -16,7 +16,8 @@
 //
 // Ce que le navigateur garde (P-11) : le jeton de session, dans le stockage de l'adresse du jeu (`localStorage`) ; le
 // temps d'aller chez Google et d'en revenir, le vérificateur et le but de la connexion (`sessionStorage`, 10 minutes au
-// plus, effacés à la lecture, C6) ; une marque sans donnée, « l'icône a été proposée » ou « posée » (UX : une fois).
+// plus, effacés à la lecture, C6) ; une marque sans donnée, « l'icône a été proposée » ou « posée » (UX : une fois) ;
+// une autre, « ce navigateur n'envoie pas ses messages par le service de Google » (le garde-fou de `abonnement`).
 // Rien d'autre.
 // Aucun script venu d'ailleurs ne tourne dans la page (règle de chargement stricte, C1) : c'est la seule protection du
 // jeton, faute de trousseau. Rien de Google n'est chargé : la connexion est une navigation, après un toucher (P-10).
@@ -29,6 +30,7 @@
 /** Ce que la page fait de l'appareil : `android`, le jeu ; `ordinateur`, N2, sans échange : un ordinateur, ou, sur
  *  Android, un navigateur où le jeu ne marcherait pas en entier (`horsDeChrome`) ; `iphone` et `ipad`, l'application.
  *  @typedef {'android' | 'ordinateur' | 'iphone' | 'ipad'} AppareilWeb */
+/** @typedef {import('../public/ecrans/type.js').HorsDeChrome} HorsDeChrome */
 
 /** Le préfixe des adresses du jeu dans le navigateur (C1, C2). */
 const PORTEE = '/jouer/';
@@ -36,6 +38,10 @@ const PORTEE = '/jouer/';
 const CLE_JETON = 'elenchos.jeton';
 const CLE_GOOGLE = 'elenchos.google';
 const CLE_ICONE = 'elenchos.icone';
+const CLE_SANS_MESSAGE = 'elenchos.sans-message';
+/** Le seul service d'envoi que le serveur accepte, celui de Chrome (src/serveur/message-web.ts, `HOTE_WEB` ; un test
+ *  sans base vérifie qu'ils sont égaux). */
+const SERVICE_DE_CHROME = 'fcm.googleapis.com';
 /** La garde de Google vit 10 minutes au plus (C6). */
 const DUREE_GARDE_MS = 10 * 60_000;
 /** L'abonnement au service d'envoi de Chrome : refusé au bout de 20 secondes, comme le jeton d'appareil d'iOS. */
@@ -86,13 +92,33 @@ function fabricationDeLaPage() {
   return /^[0-9]{1,9}$/.test(v) ? Number(v) : 0;
 }
 
-/** Sur Android, un navigateur où le jeu ne marcherait pas en entier (revue de la fusion, constat 7) : la fenêtre
- *  intégrée d'une messagerie (Android WebView, « ; wv) » dans l'agent), où Google refuse la connexion et où le message
- *  de 18h n'existe pas ; Firefox, dont le service d'envoi n'est pas celui de Chrome. N2 y dit d'ouvrir le lien dans
- *  Chrome (`WEB.horsDeChrome`). Les onglets de Chrome qu'ouvrent les messageries (« Custom Tabs ») sont Chrome. */
+/** Les navigateurs d'Android qui se nomment dans leur agent et ne sont pas Chrome. Chrome n'y écrit que « Chrome/ » et
+ *  « Mobile Safari/ » ; ceux-ci y ajoutent leur nom. Firefox (et ses dérivés : Focus, Fennec, Iceraven, Mull) envoie ses
+ *  messages par le service de Mozilla, que le serveur refuse ; les autres ne sont pas Chrome : leurs menus ne sont pas
+ *  ceux que les mots du jeu décrivent, et leur service d'envoi n'est pas vérifié. Samsung Internet, Edge, Opera (et
+ *  Opera Mini), Yandex, le navigateur de Xiaomi, celui de Huawei, UC Browser, DuckDuckGo, Silk (Amazon), celui d'Oppo
+ *  (HeyTap), celui de Vivo, QQ Browser. Ceux qui se disent Chrome (Brave, Vivaldi, Kiwi) passent : le garde-fou de
+ *  `abonnement` les rattrape si leur service d'envoi n'est pas celui de Google. */
+const AUTRES_NAVIGATEURS = /Firefox\/|SamsungBrowser\/|EdgA\/|OPR\/|Opera Mini|YaBrowser\/|MiuiBrowser\/|HuaweiBrowser\/|UCBrowser\/|DuckDuckGo\/|Silk\/|HeyTapBrowser\/|VivoBrowser\/|QQBrowser\//;
+
+/** Sur Android, un navigateur où le jeu ne marcherait pas en entier (revue de la fusion, constat 7 ; UX,
+ *  porte-web-hors-chrome-ux.md) : N2 y dit d'ouvrir la page dans Chrome (`WEB.horsDeChrome`), sans aucun échange.
+ *  - `messagerie` : la fenêtre intégrée d'une messagerie (Android WebView, « ; wv) » dans l'agent), où Google refuse
+ *    la connexion et où le message de 18h n'existe pas ;
+ *  - `navigateur` : un autre navigateur, reconnu à son agent (`AUTRES_NAVIGATEURS`) ;
+ *  - `sansMessage` : un navigateur dont l'abonnement n'était pas chez Google (la marque du garde-fou d'`abonnement`).
+ *  Les onglets de Chrome qu'ouvrent les messageries (« Custom Tabs », Google Messages par exemple) sont Chrome lui-même,
+ *  avec son agent : ils passent. Ailleurs qu'Android : null (l'ordinateur a sa page, l'iPhone l'application).
+ *  @returns {HorsDeChrome} */
 function horsDeChrome() {
   const ua = navigator.userAgent;
-  return /Android/.test(ua) && (/; wv\)/.test(ua) || /Firefox\//.test(ua));
+  if (!/Android/.test(ua)) return null;
+  if (/; wv\)/.test(ua)) return 'messagerie';
+  if (AUTRES_NAVIGATEURS.test(ua)) return 'navigateur';
+  try {
+    if (stockage('local')?.getItem(CLE_SANS_MESSAGE) === 'oui') return 'sansMessage';
+  } catch { /* un stockage illisible ne dit rien */ }
+  return null;
 }
 
 /** Ce que le navigateur dit de lui. Un iPad récent se dit « Macintosh », mais il a un écran tactile (comme
@@ -101,7 +127,7 @@ function sorteDAppareil() {
   const ua = navigator.userAgent;
   if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ipad';
   if (/iPhone|iPod/.test(ua)) return 'iphone';
-  if (/Android/.test(ua)) return horsDeChrome() ? 'ordinateur' : 'android';
+  if (/Android/.test(ua)) return horsDeChrome() === null ? 'android' : 'ordinateur';
   return 'ordinateur';
 }
 
@@ -324,6 +350,12 @@ function memeCle(a, b) {
  * L'abonnement de ce navigateur au service d'envoi de Chrome, avec la clé publique du serveur (`message.cleWeb`, C5) :
  * l'adresse où envoyer et ses deux clés de chiffrement, à poster à `POST /api/abonnement/web`. Un abonnement fait avec
  * une autre clé est remplacé. Refusé au bout de 20 secondes.
+ *
+ * Le garde-fou (UX, porte-web-hors-chrome-ux.md, partie 2) : un navigateur qui se dit Chrome mais dont l'adresse n'est
+ * pas chez Google, que le serveur refuserait (C7), ne laisse jamais le joueur sur un « oui » muet. L'abonnement est
+ * retiré, la marque `CLE_SANS_MESSAGE` posée, et la page repart : N2 y dit d'ouvrir la page dans Chrome
+ * (`WEB.horsDeChrome.sansMessage`). Rien n'est envoyé au serveur. Sans stockage pour garder la marque, la page ne
+ * repart pas (elle reviendrait ici) : l'abonnement est refusé, comme une erreur.
  * @param {string} cle @returns {Promise<AbonnementWeb>}
  */
 async function abonnement(cle) {
@@ -346,10 +378,32 @@ async function abonnement(cle) {
     const p256dh = j.keys?.p256dh;
     const auth = j.keys?.auth;
     if (typeof j.endpoint !== 'string' || typeof p256dh !== 'string' || typeof auth !== 'string') throw new Error('abonnement_web');
+    if (hoteDe(j.endpoint) !== SERVICE_DE_CHROME) return pasLeServiceDeChrome(/** @type {PushSubscription} */ (ab));
     return { adresse: j.endpoint, cles: { p256dh, auth } };
   } finally {
     clearTimeout(minuterie);
   }
+}
+
+/** L'hôte d'une adresse, ou '' si elle est illisible. @param {string} adresse */
+function hoteDe(adresse) {
+  try {
+    return new URL(adresse).hostname;
+  } catch {
+    return '';
+  }
+}
+
+/** Le garde-fou d'`abonnement` : l'abonnement retiré, la marque posée et relue, la page qui repart sur N2. Ne rend jamais
+ *  rien (la page s'en va) ; sans la marque, refuse. @param {PushSubscription} ab @returns {Promise<never>} */
+async function pasLeServiceDeChrome(ab) {
+  await ab.unsubscribe().catch(() => false);
+  try {
+    stockage('local')?.setItem(CLE_SANS_MESSAGE, 'oui');
+  } catch { /* sans stockage, pas de marque */ }
+  if (horsDeChrome() !== 'sansMessage') throw new Error('abonnement_web');
+  location.reload();
+  return new Promise(() => {});
 }
 
 /** Retire l'abonnement de ce navigateur (déconnexion, « Tout effacer ») : le serveur retire déjà le sien (C7).

@@ -17,11 +17,18 @@ import { basDeLAccueil, ecranDeConnexion } from './compte.js';
 const { commun: C, accueil: A, web: W } = TEXTES;
 
 /** N2 : le Mac dans l'application ; sur la porte web (ses mots, textes/web.js), un ordinateur, ou Android hors de
- *  Chrome (la fenêtre d'une messagerie, Firefox : `horsDeChrome`). @type {Ecran} */
+ *  Chrome (`horsDeChrome`) : la fenêtre d'une messagerie (deux paragraphes, le menu puis le secours), un autre
+ *  navigateur, ou un navigateur sans le service d'envoi de Google. @type {Ecran} */
 export const appareil = {
   dessiner: (_vue, g) => {
-    const m = g.web ? (g.web.horsDeChrome() ? W.horsDeChrome : W.appareil) : C.appareil;
-    return ecran({ nom: 'appareil', seul: true, corps: [titre(m.titre), p(t(m.texte))] });
+    const hors = g.web ? g.web.horsDeChrome() : null;
+    if (hors === null) {
+      const m = g.web ? W.appareil : C.appareil;
+      return ecran({ nom: 'appareil', seul: true, corps: [titre(m.titre), p(t(m.texte))] });
+    }
+    const H = W.horsDeChrome;
+    const dit = hors === 'messagerie' ? [H.messagerie, H.secours] : [hors === 'navigateur' ? H.navigateur : H.sansMessage];
+    return ecran({ nom: 'appareil', seul: true, corps: [titre(H.titre), ...dit.map((x) => p(t(x)))] });
   },
 };
 

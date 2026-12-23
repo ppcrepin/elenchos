@@ -25,12 +25,21 @@ export const WEB = Object.freeze({
     texte: 'Ouvre ce lien sur le tien.',
   }),
 
-  /** N2 sur Android, hors de Chrome (revue de la fusion, constat 7) : dans la fenêtre intégrée d'une messagerie, Google
-   *  refuse la connexion et le message de 18h n'existe pas ; dans Firefox, le message de 18h n'existe pas (son service
-   *  d'envoi n'est pas celui de Chrome). Remplace `appareil`. Front-end, au plus simple, à relire par UX. */
+  /** N2 sur Android, hors de Chrome (revue de la fusion, constat 7) : remplace `appareil`. Mots d'UX
+   *  (docs/etape-6/rapports/porte-web-hors-chrome-ux.md), sauf `sansMessage`.
+   *  - `messagerie`, puis `secours` (deux paragraphes) : la fenêtre intégrée d'une messagerie (« ; wv) » dans l'agent),
+   *    où Google refuse la connexion et où le message de 18h n'existe pas ;
+   *  - `navigateur` : un autre navigateur d'Android que Chrome, reconnu à son agent (natif-web.js, `AUTRES_NAVIGATEURS`),
+   *    où le message de 18h ne passerait pas par le service de Google, le seul que le serveur accepte ;
+   *  - `sansMessage` : un navigateur qui se dit Chrome, mais dont l'abonnement n'est pas chez Google (le garde-fou de
+   *    natif-web.js). Front-end, à relire par UX : la phrase de `navigateur`, sans « Ton invitation n'est pas perdue »,
+   *    qui n'est plus sûre à ce moment-là (le lien a servi). */
   horsDeChrome: Object.freeze({
-    titre: 'Ouvre ce lien dans Chrome',
-    texte: 'Ici, tu ne pourrais pas tout faire : te connecter ou recevoir le message de 18h.',
+    titre: 'Ouvre cette page dans Chrome',
+    messagerie: 'Ici, le jeu ne marche pas en entier. Touche les trois points ⋮ en haut à droite, puis « Ouvrir dans Chrome ». Ton invitation n’est pas perdue.',
+    secours: 'Pas ce choix ? Dans le même menu, touche « Copier le lien », puis colle-le dans la barre de recherche de Chrome.',
+    navigateur: 'Ici, le jeu ne marche pas en entier. Copie l’adresse de cette page, puis colle-la dans la barre de recherche de Chrome. Ton invitation n’est pas perdue.',
+    sansMessage: 'Ici, le message de 18h ne peut pas arriver. Copie l’adresse de cette page, puis colle-la dans la barre de recherche de Chrome.',
   }),
 
   /** Un écart de version (C3) : remplace `COMMUN.miseAJour.texte` ; le titre reste le même. Front-end : UX a dit
@@ -58,10 +67,11 @@ export const WEB = Object.freeze({
   retirerIcone: 'Tu peux aussi retirer l’icône de ton écran d’accueil.',
 
   /** « Retrouver ton compte » : les phrases de `COMPTE.connexion` sans Apple ni « Créer mon cercle », qui ne sont pas
-   *  offerts dans un navigateur (C5, C11). Front-end : la phrase de l'iPhone, amputée de ce bout. */
+   *  offerts dans un navigateur (C5, C11). `compteInconnuVoie` et `compteOrganisation` : mots d'UX
+   *  (porte-web-hors-chrome-ux.md, partie 3, points 2 et 3) ; `refusFournisseur` : Front-end. */
   connexion: Object.freeze({
-    compteInconnuVoie: 'Aucun compte Elenchos n’est lié à ce compte {voie}. Tu as peut-être utilisé une autre voie la première fois. Sinon, pour commencer, touche le lien d’invitation qu’un proche t’a envoyé.',
-    compteOrganisation: 'Ce compte Google est celui de ton travail ou de ton école : l’organisation pourrait voir que tu joues. Choisis un compte personnel.',
+    compteInconnuVoie: 'Aucun compte Elenchos n’est lié à ce compte {voie}. Tu as peut-être choisi un autre compte {voie} la première fois. Sinon, pour commencer, touche le lien d’invitation qu’un proche t’a envoyé.',
+    compteOrganisation: 'Ce compte Google est celui de ton travail ou de ton école : l’organisation pourrait voir que tu joues. Choisis un compte personnel, comme ton adresse Gmail.',
     refusFournisseur: 'La connexion avec Google n’a pas abouti. Tu peux recommencer.',
   }),
 

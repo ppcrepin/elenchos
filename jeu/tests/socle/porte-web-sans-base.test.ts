@@ -23,7 +23,7 @@ import { b64url } from '../../src/serveur/crypto.ts';
 import { horlogeReglable } from '../../src/serveur/horloge.ts';
 import { assainir, ROUTES } from '../../src/serveur/journal.ts';
 import {
-  cheminDuService, chiffrerMessage, clesDuNavigateur, completer32, creerEnvoyeurWeb, DUREE_DE_VIE_WEB_S, lireClesVapid, messageWeb,
+  cheminDuService, chiffrerMessage, clesDuNavigateur, completer32, creerEnvoyeurWeb, DUREE_DE_VIE_WEB_S, HOTE_WEB, lireClesVapid, messageWeb,
   TAILLE_MAX_CONTENU, tirerClesVapid,
 } from '../../src/serveur/message-web.ts';
 import { creerPages, DOSSIER_PUBLIC, MARQUE_PORTE_WEB } from '../../src/serveur/pages.ts';
@@ -487,6 +487,14 @@ test('D-094, point 2 : l’application n’embarque aucun mot du navigateur ; `t
   // Et les mots du navigateur, eux, sont bien là, dans jeu/web/.
   const { WEB: vrais } = (await import(pathToFileURL(join(DOSSIER_WEB, 'textes-web.js')).href)) as { WEB: Record<string, unknown> };
   assert.ok(Object.keys(vrais).includes('pages') && Object.keys(vrais).includes('horsDeChrome'));
+});
+
+test('le garde-fou du message de 18h : la page juge l’adresse d’envoi avec le même hôte que le serveur (C7)', () => {
+  const natif = readFileSync(join(DOSSIER_WEB, 'natif-web.js'), 'utf8');
+  const hotes = [...natif.matchAll(/^const SERVICE_DE_CHROME = '([^']+)';$/gm)].map((x) => x[1]);
+  assert.deepEqual(hotes, [HOTE_WEB]);
+  // Ce que le serveur refuse, la page le refuse aussi : une adresse de Mozilla, d'un autre hôte.
+  assert.equal(cheminDuService('https://updates.push.services.mozilla.com/wpush/v2/gAAAAABnAbCdEfGhIjKlMnOp'), null);
 });
 
 // --- L'invitation (C10) -----------------------------------------------------------------------------------------------
