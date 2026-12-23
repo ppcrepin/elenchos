@@ -4,17 +4,21 @@
 
 *23 décembre 2026. Remplace le message de `prochaines-etapes-famille.md`, devenu faux après D-098. Rédigé par UX (`rapports/prochaines-etapes-refaites-ux.md`) à partir de la partie 6 de `chemin-app-store.md`. Relu par Cohérence (compatible avec réserves, `rapports/prochaines-etapes-refaites-coherence.md`, corrections 1 à 16 et 18 appliquées ; la 17 est sans objet, le guide court est parti le 23) ; relu par le Vérificateur (OK avec corrections mineures, `rapports/prochaines-etapes-refaites-verificateur.md`, corrections 1 à 9 appliquées). Non envoyé.*
 
-*Réaligné le 23 décembre 2026 au soir par UX et Back-end : la vidéo pour Apple se filme avec un compte de passage créé avec Google, sans effacer le compte du porteur ; son père peut entrer au plus tôt jeudi 24 vers 19h30 (par délégation, D-102 point 1 ; `rapports/pere-plus-tot-video-sans-effacer.md`). Passages changés : la phrase sur jeudi, en tête ; « Samedi 26 au plus tôt », deux lignes et une ajoutée ; « Votre père, dans Chrome », trois lignes ; les renvois. Non relu. L'essai d'arrêt du jeu (jeudi) n'est pas réaligné sur D-101.*
+*Réaligné le 23 décembre 2026 au soir par UX et Back-end : la vidéo pour Apple se filme avec un compte de passage créé avec Google, sans effacer le compte du porteur ; son père peut entrer au plus tôt jeudi 24 vers 19h30 (par délégation, D-102 point 1 ; `rapports/pere-plus-tot-video-sans-effacer.md`). Cela modifie D-098 point 1 pour la vidéo : elle n'est plus due avant la première invitation du père ; elle reste due avant l'envoi à Apple. Une précaution de l'équipe tombe : « Tout effacer » n'est plus essayé face au vrai service d'Apple avant l'envoi. Passages changés : la phrase sur jeudi, en tête ; « Samedi 26 au plus tôt », deux lignes et une ajoutée ; « Votre père, dans Chrome », trois lignes ; les renvois. Relu par Cohérence le 23 décembre au soir (`rapports/video-apple-sans-effacer-coherence.md`, compatible avec réserves) ; ses corrections sont appliquées le même soir (cette note, la lecture des deux lignes du samedi, la ligne « Elle peut s'allumer… ») ; pas encore relu par le Vérificateur.*
+
+*Réaligné le 23 décembre 2026 au soir sur D-101 (fuites : la page remise et sa question répondue ; pas d'essai d'arrêt du jeu à la main, sa condition suspendue, pas levée) : « Déjà fait », un paragraphe ajouté sur l'essai, la phrase sur jeudi (environ 35 minutes au lieu de 50), « Jeudi 24 » (un message au lieu de deux, la ligne de l'essai retirée), les renvois. Non relu.*
 
 ## Le message au porteur
 
 **Les prochaines étapes avant que votre famille joue**
 
-Déjà fait : la version d'essai est sur votre iPhone, le serveur est en ligne, la connexion avec Google est vérifiée, et vous avez accepté le prix du lien pour Apple.
+Déjà fait : la version d'essai est sur votre iPhone, le serveur est en ligne, la connexion avec Google est vérifiée, vous avez accepté le prix du lien pour Apple, et vous avez répondu sur les fuites de données.
+
+Vous ne ferez pas d'essai d'arrêt du jeu. Cet essai était exigé avant l'envoi à Apple et avant l'invitation de votre père. Cette condition est suspendue, pas levée. Une coupure en un geste est en construction. Je vous la proposerai en une question, avec son coût. Ce que vous choisirez remplacera l'essai.
 
 Aujourd'hui mercredi, avant 18h : répondre au texte du jour, si ce n'est pas déjà fait (5 min).
 
-Demain jeudi, pour vous, environ 50 minutes en tout : deux réponses le matin, le lien pour Apple, la nouvelle version et l'essai d'arrêt quand je vous écris, le texte du jour avant 18h. Le soir, si la version pour Chrome est prête : environ 35 minutes de plus, pour l'allumer et inviter votre père.
+Demain jeudi, pour vous, environ 35 minutes en tout : une réponse le matin, le lien pour Apple, la nouvelle version quand je vous écris, le texte du jour avant 18h. Le soir, si la version pour Chrome est prête : environ 35 minutes de plus, pour l'allumer et inviter votre père.
 
 **Le plus important : répondre chaque jour avant 18h, de mercredi 23 à samedi 26**
 - Vous : répondre au texte du jour avant 18h, chaque jour, de mercredi 23 à samedi 26 compris (5 min par jour).
@@ -30,14 +34,11 @@ Demain jeudi, pour vous, environ 50 minutes en tout : deux réponses le matin, l
 - La vidéo de samedi 26 en a besoin.
 
 **Jeudi 24**
-- Vous, le matin au plus tard : lire deux messages de ma part, puis répondre à leurs questions (10 min chacun).
-- Le premier dit quoi faire si des données fuient. Le second répond à vos remarques sur votre première partie.
-- Sans réponse sur les fuites, l'envoi à Apple attend.
+- Vous, le matin au plus tard : lire mon message sur vos remarques après votre première partie, puis répondre à ses questions (10 min).
 - Sans réponse sur vos remarques jeudi matin, les changements arriveront après la sortie. Avec une réponse, ils entrent dans la première version si tout passe du premier coup.
 - Vous, quand je vous le demande, dans la journée : m'écrire « allez-y » pour la mise à jour du serveur et la nouvelle version d'essai (1 min).
 - Moi : mettre le serveur à jour, puis fabriquer une nouvelle version d'essai.
 - Vous, dès mon message : installer cette version depuis TestFlight, puis regarder la page « Qui, durée, droits » (5 min).
-- Vous, guidé par moi, après votre « allez-y » : essayer une fois d'arrêter puis de rallumer le jeu (5 min, pas entre 17h30 et 18h30). C'est le geste d'urgence en cas de fuite.
 
 **Avant samedi 26, quand vous voulez**
 - Vous : remplir les quatre premières pages de la fiche App Store, dont votre statut « pas commerçant » (40 min, guidé).
@@ -48,7 +49,7 @@ Demain jeudi, pour vous, environ 50 minutes en tout : deux réponses le matin, l
 - Vous, le matin : trois vérifications, puis récupérer les quatre images de la fiche (10 min).
 - Vous, avant 17h : vous déconnecter, puis filmer le parcours pour la personne d'Apple, avec le lien et un compte de passage créé avec Google (30 min). Votre compte et votre cercle ne sont pas effacés.
 - Vous, après 18h : filmer la révélation, effacer le compte de passage, revenir dans votre compte avec Apple, mettre les trois vidéos sur votre PC (40 min).
-- Avant d'effacer, vous lisez deux lignes dans Réglages : **« Connexion : Google » et « Cercles : Cercle de démonstration »**. Si elles disent autre chose, vous n'effacez rien et vous m'écrivez.
+- Avant d'effacer, vous lisez deux lignes dans Réglages. **La ligne « Connexion » doit dire Google. La rubrique « Cercles » doit dire Cercle de démonstration, rien d'autre.** Sinon, vous n'effacez rien et vous m'écrivez.
 - Vous, le soir : remplir la page de la version, m'écrire « allez-y », puis envoyer à Apple (40 min).
 
 **Votre père, dans Chrome**
@@ -57,7 +58,7 @@ Demain jeudi, pour vous, environ 50 minutes en tout : deux réponses le matin, l
 - Moi : finir la version pour Chrome, puis la faire relire.
 - Vous : répondre à mes questions sur cette version (10 min), puis m'écrire « allez-y ».
 - Quand je vous écris qu'elle est en ligne : poser ses réglages chez Scalingo, guidé (30 min d'une traite ; commencer avant 16h45 ou après 18h30).
-- Elle peut s'allumer jeudi 24 après 18h30 ou vendredi 25, si elle est prête. Sinon, après la réponse d'Apple : rien ne s'allume pendant qu'il relit. Votre père n'entre donc pas samedi 26.
+- Elle peut s'allumer jeudi 24 après 18h30 ou vendredi 25, si elle est prête. Sinon, après la réponse d'Apple : rien ne s'allume pendant qu'il relit. Si elle n'est pas allumée vendredi soir, votre père attend donc la réponse d'Apple.
 - Je vous poserai une question sur ce moment.
 - Vous, quand je vous écris « Vous pouvez inviter votre père » : lui envoyer son invitation (5 min), puis suivre ses trois premiers soirs (2 min par soir). Il lui faut un compte Google personnel.
 - La version pour Chrome n'a encore tourné sur aucun vrai téléphone Android. Le sien sera le premier.
@@ -73,4 +74,4 @@ Demain jeudi, pour vous, environ 50 minutes en tout : deux réponses le matin, l
 
 En tout, environ 5 heures de votre temps, d'ici la sortie.
 
-*Renvois : `docs/etape-6/chemin-app-store.md`, parties 0, 1, 4.2, 6 et 7 ; `docs/etape-6/rapports/pere-plus-tot-video-sans-effacer.md` ; `docs/etape-6/sortie/lien-relecteur-seul.md` ; `docs/etape-6/pas-a-pas-app-store.md`, 1.1 à 1.4, 3, 4.1 à 4.6, 5.1, 5.3, 6.1 à 6.3 ; `docs/etape-6/pas-a-pas-etape1.md`, 5.4 ; `docs/etape-6/sortie/si-les-donnees-fuient.md` ; `docs/etape-6/premier-jour-propositions.md` ; `docs/etape-6/rapports/invitation-avant-sortie-ux.md` ; D-075 point 2, D-078 (à ratifier), D-094 (point 3 à ratifier), D-098, D-099 (à ratifier), D-102 point 1 (la vidéo sans effacer).*
+*Renvois : `docs/etape-6/chemin-app-store.md`, parties 0, 1, 4.2, 6 et 7 ; `docs/etape-6/rapports/pere-plus-tot-video-sans-effacer.md` ; `docs/etape-6/sortie/lien-relecteur-seul.md` ; `docs/etape-6/pas-a-pas-app-store.md`, 1.1 à 1.4, 3, 4.1 à 4.6, 5.1, 5.3, 6.1 à 6.3 ; `docs/etape-6/pas-a-pas-etape1.md`, 5.4 ; `docs/etape-6/sortie/si-les-donnees-fuient.md` ; `docs/etape-6/premier-jour-propositions.md` ; `docs/etape-6/rapports/invitation-avant-sortie-ux.md` ; D-075 point 2, D-078 (ratifié par D-101 point 1), D-094 (point 3 à ratifier), D-098, D-099 (à ratifier), D-101 point 2 (l'essai suspendu), D-102 point 1 (la vidéo sans effacer).*

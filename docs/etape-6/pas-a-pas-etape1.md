@@ -206,7 +206,7 @@ Laissez les sauvegardes programmées comme elles sont : elles protègent le jeu.
 
 ### 3.6 Deux réglages de l'application (3 min, 0 €)
 1. **Settings** › **Public Routing**, bloc **Force HTTPS** : activez.
-2. N'activez pas les **journaux du routeur** (désactivés par défaut) : ils noteraient chaque visite, gardée un an. Ne changez pas non plus le nombre ni la taille des conteneurs : le montant de 26 € suppose un seul conteneur, de taille par défaut ▲. Seule exception : une fuite, ou un soupçon de fuite, des données des joueurs ; on coupe alors le jeu en ramenant les conteneurs à 0 (page « si les données fuient », qui vous sera remise avant l'envoi à Apple ; D-078, point 3, à ratifier).
+2. N'activez pas les **journaux du routeur** (désactivés par défaut) : ils noteraient chaque visite, gardée un an. Ne changez pas non plus le nombre ni la taille des conteneurs : le montant de 26 € suppose un seul conteneur, de taille par défaut ▲. Seule exception : une fuite, ou un soupçon de fuite, des données des joueurs ; on coupe alors le jeu en ramenant les conteneurs à 0 (page « si les données fuient », qui vous a été remise le 23 décembre ; vous avez validé cette exception le même jour).
 
 ### 3.7 Les réglages (15 min, 0 €)
 Onglet **Environment** de l'application. Ajoutez ces lignes, une par une (le nom avant le « = », la valeur après) ou en bloc ▲.
@@ -462,7 +462,7 @@ Jusqu'à la sortie, ou jusqu'au premier lien d'invitation que vous envoyez à un
 - faire une sauvegarde manuelle de la base ;
 - choisir la branche `main` chez Scalingo ;
 - changer `CLE_REPONSES` ou `CLE_IDENTITES` ;
-- une fois Elenchos sur l'App Store : changer un réglage ou redémarrer le serveur de 15h à 19h ou le dimanche (les heures reviennent à la sortie). Seule exception : une fuite, ou un soupçon de fuite, des données des joueurs se traite à toute heure (page « si les données fuient », qui vous sera remise avant l'envoi à Apple ; D-078, point 1, à ratifier) ;
+- une fois Elenchos sur l'App Store : changer un réglage ou redémarrer le serveur de 15h à 19h ou le dimanche (les heures reviennent à la sortie). Seule exception : une fuite, ou un soupçon de fuite, des données des joueurs se traite à toute heure (page « si les données fuient », qui vous a été remise le 23 décembre ; vous avez validé cette exception le même jour) ;
 - sans nous en parler : rendre le dépôt GitHub privé (la fabrication deviendrait payante), supprimer l'application ou la base chez Scalingo (le jeu perdrait ses données).
 
 ---
@@ -490,3 +490,5 @@ Ajouté tard le 21 décembre 2026 : 5.5, la connexion avec Google (Back-end, d'a
 Le 22 décembre 2026, d'après l'avis de Juridique sur vos proches dans TestFlight (`docs/etape-6/rapports/testflight-proches-juridique.md`, 1.4) : du journal du serveur, plus aucune capture ni ligne entière, seulement des mots recopiés (règles 1 et 2 ; 5.2, geste 6, cas `42501` ; partie 6, en tête et dernier paragraphe), et la limite passe de « jusqu'à la sortie » à « jusqu'à la sortie, ou jusqu'à votre première invitation d'un proche par TestFlight si vous en invitez avant » : adapté de l'avis de Juridique, pour valoir aussi si vous répondez « Non » à la question 3 du 22 décembre.
 
 Le 23 décembre 2026, après votre choix : vos proches sur iPhone attendent l'App Store, sans TestFlight (D-098, point 1). La limite de la partie 6, dernier paragraphe, devient « jusqu'à la sortie, ou jusqu'au premier lien d'invitation que vous envoyez à un proche, si vous en envoyez un avant (à votre père, pour Chrome) ». C'est l'envoi du lien qui compte, pas l'entrée de votre père : dès l'envoi, il peut entrer à tout moment (avis de Juridique, `docs/etape-6/rapports/juridique-apres-d098.md`).
+
+Le 23 décembre 2026 au soir, après votre réponse sur les fuites (D-101, point 1, qui ratifie D-078) : 3.6, geste 2, et la liste « Ce que vous ne faites jamais » disent que la page vous a été remise et que vous avez validé ses exceptions. Non relu.

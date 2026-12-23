@@ -2,7 +2,7 @@
 
 *Corrigé le 23 décembre vers 16h : la révélation d'un jour porte sur le texte de la veille (`jeu/CONTRAT.md`, partie 3).*
 
-*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées ; corrections relues le même jour par Cohérence et par le Vérificateur (`rapports/app-store-delta-coherence-d071.md`, `rapports/app-store-delta-verification-d071.md`), retouches appliquées. Restent à régler par l'équipe avant le jour de l'envoi : `rapports/pas-a-pas-app-store-points-a-confirmer.md`, points 1, 2 et 5. Réaligné le 23 décembre 2026 sur D-098 (vos proches sur iPhone à la sortie, sans TestFlight) : l'encadré de la partie 3, 6.1 geste 4, 6.2 en tête et geste 4 ; les renvois au brouillon 5.6 sont retirés ; le prix des commandes Scalingo, accepté (« Ce que ça coûte », 1.8, titres de 2, 2.3 et 6.3, 2.3 geste 6, 6.3 geste 2). Réalignement relu par Cohérence et par le Vérificateur le 23 décembre. 6.2 décrit la page d'invitation telle qu'elle sera après la mise en ligne du 24 ; le 23 décembre, `main` dit encore « Cherche « Elenchos » dans l'App Store… ». À revérifier avant le 26. Réaligné le 23 décembre 2026 au soir : la vidéo se filme avec un compte de passage, créé avec Google, sans effacer votre compte (décidé par l'équipe sur votre accord par défaut, D-102 point 1 ; source `rapports/pere-plus-tot-video-sans-effacer.md`). Passages changés : « Ce que ça coûte », le déroulé, « À avoir sous la main », 2.3 (dernier paragraphe), la partie 3, 4.5 i et 4.6. Ce réalignement n'est pas encore relu.*
+*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées ; corrections relues le même jour par Cohérence et par le Vérificateur (`rapports/app-store-delta-coherence-d071.md`, `rapports/app-store-delta-verification-d071.md`), retouches appliquées. Restent à régler par l'équipe avant le jour de l'envoi : `rapports/pas-a-pas-app-store-points-a-confirmer.md`, points 1, 2 et 5. Réaligné le 23 décembre 2026 sur D-098 (vos proches sur iPhone à la sortie, sans TestFlight) : l'encadré de la partie 3, 6.1 geste 4, 6.2 en tête et geste 4 ; les renvois au brouillon 5.6 sont retirés ; le prix des commandes Scalingo, accepté (« Ce que ça coûte », 1.8, titres de 2, 2.3 et 6.3, 2.3 geste 6, 6.3 geste 2). Réalignement relu par Cohérence et par le Vérificateur le 23 décembre. 6.2 décrit la page d'invitation telle qu'elle sera après la mise en ligne du 24 ; le 23 décembre, `main` dit encore « Cherche « Elenchos » dans l'App Store… ». À revérifier avant le 26. Réaligné le 23 décembre 2026 au soir : la vidéo se filme avec un compte de passage, créé avec Google, sans effacer votre compte (décidé par l'équipe sur votre accord par défaut, D-102 point 1 ; source `rapports/pere-plus-tot-video-sans-effacer.md`). Cela modifie D-098 point 1 pour la vidéo : elle n'est plus due avant la première invitation du père ; elle reste due avant l'envoi à Apple. Une précaution de l'équipe tombe : « Tout effacer » n'est plus essayé face au vrai service d'Apple avant l'envoi. Passages changés : « Ce que ça coûte », le déroulé, « À avoir sous la main », 2.3 (dernier paragraphe), la partie 3, 4.5 i et 4.6. Relu par Cohérence le 23 décembre au soir (`rapports/video-apple-sans-effacer-coherence.md`, compatible avec réserves) ; ses corrections sont appliquées le même soir (en-tête de la partie 3, 3.5 geste 3), avec une phrase sur la première révélation de votre père ; pas encore relu par le Vérificateur. Réaligné le même soir sur votre réponse sur les fuites (D-101) : 1.7, 5.3 et la liste « jamais ». Non relu.*
 
 **En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
 
@@ -71,7 +71,9 @@ Vous avez répondu « Oui, tout valider » le 22 décembre. Rien à faire.
 5.5 du premier pas-à-pas est faite. Sinon, l'envoi attend. Envoyer la 1.0 sans Google modifierait D-075, point 1 : c'est vous qui tranchez, par un QCM.
 
 ### 1.7 La page « si les données fuient » (rien à faire)
-L'équipe vous l'a remise, et la coupure du jeu a été essayée une fois, sur votre « allez-y » (D-078, point 3, à ratifier). Vous avez aussi répondu à la question qui l'accompagne. Sinon, l'envoi attend.
+L'équipe vous l'a remise le 23 décembre, et vous avez répondu à sa question. Cette condition est remplie.
+
+Vous ne ferez pas d'essai d'arrêt du jeu à la main. Cet essai était une condition de l'envoi. Elle est suspendue, pas levée. Une coupure en un geste est en construction. Elle vous sera proposée en une question, avec son coût. Ce que vous choisirez remplacera l'essai.
 
 ### 1.8 Le prix des commandes Scalingo (rien à faire)
 Vous avez accepté, le 23 décembre, les commandes des parties 2 et 6 : le lien (2.3), une reprise s'il se perd, puis l'effacement des comptes des relecteurs et le retrait du lien (6.3). Chacune : 0 € pendant l'essai gratuit, moins d'un centime après. Cet accord ne vaut pour aucune autre dépense.
@@ -138,15 +140,15 @@ Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3)
 
 **Pourquoi.** Le premier risque après la règle des données sensibles, c'est que le relecteur d'Apple n'arrive pas à entrer dans le jeu (`juridique.md`, « Limites », risque 2). De courtes vidéos de l'écran, jointes à la fiche, lui montrent le chemin. Vous y verrez aussi Deviner et une révélation à plusieurs, avec quatre membres inventés.
 
-**Ce que ça coûte** : rien. Votre compte, votre cercle et vos réponses restent. Vous filmez avec un compte de passage, créé avec Google, que vous effacez le soir même (3.5).
+**Ce que ça coûte** : rien. Votre compte, votre cercle et vos réponses restent. Vous filmez avec un compte de passage, créé avec Google (plus bas : « le compte de la vidéo »), que vous effacez le soir même (3.5).
 
-**Votre père dans Chrome** : il peut déjà être dans votre cercle. Cette vidéo ne le touche pas. Vos proches sur iPhone, eux, entrent à la sortie, par l'App Store.
+**Votre père dans Chrome** : il peut déjà être dans votre cercle. Cette vidéo ne le touche pas. S'il est déjà entré, sa première révélation de 18h tombe sans doute le samedi 26, pendant votre vidéo : vous la verrez en revenant dans votre compte (3.7). Vos proches sur iPhone, eux, entrent à la sortie, par l'App Store.
 
 **Il vous faut la connexion avec Google** (1.6). Sans elle, seul Apple est proposé, et cette partie ne peut pas se faire : écrivez-nous.
 
 **Apple verra les réponses que vous donnez dans les vidéos.** Vous les donnez avec le compte de passage, effacé le soir même. Ni les vidéos ni une capture de ces écrans ne nous sont envoyées (règle 1).
 
-**Un seul vrai danger : effacer votre vrai compte.** Vos réponses partiraient, et votre père resterait seul dans votre cercle. D'où une règle, à chaque « Tout effacer » de cette partie : **avant de le toucher, lisez dans Réglages « Connexion : Google » et « Cercles : Cercle de démonstration ».** Sinon, ne touchez à rien.
+**Un seul vrai danger : effacer votre vrai compte.** Vos réponses partiraient, et votre père resterait seul dans votre cercle. D'où une règle, à chaque « Tout effacer » de cette partie : **avant de le toucher, lisez deux lignes dans Réglages.** La ligne « Connexion » doit dire Google. La rubrique « Cercles » doit dire Cercle de démonstration, rien d'autre. Sinon, ne touchez à rien.
 
 ### 3.1 Préparer l'iPhone (5 min, 0 €)
 1. Activez **« Ne pas déranger »**, depuis le Centre de contrôle (glissez depuis le coin en haut à droite), bouton **Concentration** ▲. Sinon, vos notifications personnelles apparaîtraient dans la vidéo.
@@ -188,7 +190,7 @@ Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3)
 ### 3.5 Effacer le compte de la vidéo (3 min, 0 €)
 1. Elenchos › **Moi** › **Réglages**. Avant tout, lisez deux lignes : **« Connexion » doit dire Google, et « Cercles » doit dire Cercle de démonstration, rien d'autre.** Si « Connexion » dit Apple, ou si vous voyez le nom de votre cercle, vous êtes dans votre vrai compte : ne touchez à rien, et écrivez-nous.
 2. Touchez **Tout effacer**, puis **Tout effacer** sous « Tout effacer ? ». Aucune fenêtre d'Apple ne s'ouvre : c'est normal.
-3. L'écran dit « C'est effacé. », et qu'Elenchos reste dans les connexions de votre compte Google, sans aucune donnée du jeu. Il n'y a rien à faire chez Google. Touchez **Fermer**.
+3. L'écran dit « C'est effacé. », et qu'Elenchos reste dans les connexions de votre compte Google, sans aucune donnée du jeu. Il n'y a rien à faire chez Google. L'écran dit aussi que vous pouvez supprimer l'application. Ne le faites pas : vous en avez besoin en 3.7. Touchez **Fermer**.
 
 ### 3.6 Sur un iPad, si vous en avez un sous la main (20 min, 0 €)
 Le même parcours, une fois, sans le filmer : Apple relit souvent sur iPad, et le jeu n'y a jamais tourné (D-077, point 2). Faites-le **après 3.5** : votre compte Gmail doit d'abord être libéré du compte de la vidéo.
@@ -447,7 +449,7 @@ Apple joue sur le vrai serveur. S'il ne répond pas, la relecture échoue (fiche
 - n'effacez pas les comptes des relecteurs (6.3) ;
 - jouez comme d'habitude : le relecteur est dans un cercle de démonstration, il ne voit jamais le vôtre.
 
-Seule exception : une fuite, ou un soupçon de fuite, des données des joueurs se traite à toute heure (page « si les données fuient », qui vous sera remise avant l'envoi à Apple ; D-078, point 1, à ratifier).
+Seule exception : une fuite, ou un soupçon de fuite, des données des joueurs se traite à toute heure, même pendant la relecture (page « si les données fuient », qui vous a été remise le 23 décembre ; vous avez validé cette exception le même jour).
 
 Le relecteur ne voit la révélation qu'après 18h, heure de Paris, soit 9h du matin en Californie en hiver. Les notes le lui disent, et la vidéo la lui montre.
 
@@ -517,7 +519,7 @@ Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 - Répondre à Apple, renvoyer la version ou la retirer de la vérification sans l'équipe (5.4).
 - Toucher le bouton d'envoi sans votre « allez-y » écrit du jour (1.9).
 - Envoyer une capture qui montre une clé, un mot de passe, un code, un QR code, l'onglet **Environment** de Scalingo ou le lien du relecteur.
-- Changer un réglage ou redémarrer le serveur pendant la relecture d'Apple (5.3), puis, une fois Elenchos sur l'App Store, de 15h à 19h ou le dimanche. Seule exception : une fuite, ou un soupçon de fuite, des données des joueurs se traite à toute heure (page « si les données fuient », qui vous sera remise avant l'envoi à Apple ; D-078, point 1, à ratifier).
+- Changer un réglage ou redémarrer le serveur pendant la relecture d'Apple (5.3), puis, une fois Elenchos sur l'App Store, de 15h à 19h ou le dimanche. Seule exception : une fuite, ou un soupçon de fuite, des données des joueurs se traite à toute heure (page « si les données fuient », qui vous a été remise le 23 décembre ; vous avez validé cette exception le même jour).
 - Cocher le Mac ou l'Apple Vision Pro (4.3).
 - Taper `--retirer` sans l'équipe (6.3).
 - Toucher **Stop free trial** chez Scalingo : il lance la facturation tout de suite (premier pas-à-pas, partie 3).
