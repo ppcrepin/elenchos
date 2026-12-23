@@ -11,7 +11,9 @@
 // (ajout de 2-7 : ecrans/revelation.js, `ligneRevelation`).
 // Ajouts du 23 décembre 2026 (docs/etape-6/rapports/premier-jour-direction-artistique.md, partie 1 ; premier-jour-ux.md,
 // parties 2 et 4) : la frise du jour, commune aux trois étapes (`friseDuJour`) ; et ce que demande le point de l'onglet
-// Aujourd'hui depuis Le Cercle et Moi (`journeeAFaire`, `chargerPourLePoint`).
+// Aujourd'hui depuis Le Cercle et Moi (`journeeAFaire`, `chargerPourLePoint`). Le 24 décembre (lot A ;
+// docs/etape-6/rapports/aujourdhui-revu-ux-da.md, parties 1.3 et 1.4) : la troisième station dit « Révélation » ou
+// « Nouveau texte », « 18h » dans son rond ; la ligne de la révélation passe à droite de l'en-tête.
 
 import { repere } from '../composants.js';
 import { POINT_ONGLET } from '../onglets.js';
@@ -110,9 +112,10 @@ export function derniereReponse() {
  * montrent que dans la variante (`FRISE_LIGNE_OBJET`) ; leurs mots sont choisis ici :
  * - sans rien à deviner, « rien aujourd'hui » sur 5.12, « rien pour l'instant » sur 1.12 et 1.13 (mots-etape2.md,
  *   partie 14) ;
- * - pour 18h, la même règle que le compte à rebours (« Révélation dans… », « Nouveau texte dans… ») : sur En attendant,
- *   le serveur la donne ; sur Deviner, et sur Répondre quand il y avait à deviner, des cartes se révèlent ce soir
- *   (attente.ts) ; sinon, l'écran ne le sait pas encore, et « un nouveau texte », vrai chaque soir, ne promet rien.
+ * - pour la troisième station, « Révélation » ou « Nouveau texte » (et leurs objets), la même règle que le compte à
+ *   rebours (« Révélation à 18h… », « Nouveau texte à 18h… ») : sur En attendant, le serveur la donne ; sur Deviner, et
+ *   sur Répondre quand il y avait à deviner, des cartes se révèlent ce soir (attente.ts) ; sinon, l'écran ne le sait pas
+ *   encore, et « Nouveau texte », vrai chaque soir, ne promet rien.
  * @param {Aujourdhui} a
  */
 export function friseDuJour(a) {
@@ -121,10 +124,12 @@ export function friseDuJour(a) {
   const rien = e.type === 'repondre'
     ? (e.rienADeviner === 'aujourd_hui' ? O.rien.aujourd_hui : O.rien.pour_l_instant)
     : (a.bandeau === 'cercle_incomplet' ? O.rien.pour_l_instant : O.rien.aujourd_hui);
-  const soir = e.type === 'en_attendant'
-    ? (e.compteARebours === 'revelation' ? O.revelation : O.nouveauTexte)
-    : (e.type === 'deviner' || e.rienADeviner === null ? O.revelation : O.nouveauTexte);
-  return repere(a.repere, D.repere, { objetRien: rien, objetSoir: soir });
+  const revele = e.type === 'en_attendant' ? e.compteARebours === 'revelation' : (e.type === 'deviner' || e.rienADeviner === null);
+  return repere(a.repere, D.repere, {
+    objetRien: rien,
+    soir: revele ? D.repere.soir : D.repere.soirSansRevelation,
+    objetSoir: revele ? O.revelation : O.nouveauTexte,
+  });
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -167,10 +172,13 @@ export function ongletAujourdhui(vue, g, onglets) {
     : etape.type === 'repondre' ? dessinerRepondre(vue, g, r.aujourdhui, etape, onglets)
       : dessinerEnAttendant(vue, g, r.aujourdhui, etape, onglets);
   // En haut d'Aujourd'hui, jusqu'au 18h suivant (E3) : sur les trois étapes, pas sur leurs écrans de passage (la raison,
-  // un refus après 18h, la réponse en retard).
+  // un refus après 18h, la réponse en retard). À droite de l'en-tête, sur sa rangée : une rangée de 44 px de moins sur
+  // chaque étape, de 18h au 18h suivant (aujourdhui-revu-ux-da.md, partie 1.4) ; sans en-tête, en haut, comme avant.
   const ligne = r.aujourdhui.revoirRevelation;
   if (ligne !== null && ['deviner', 'repondre', 'en_attendant'].includes(e.dataset.ecran ?? '')) {
-    e.querySelector('.corps')?.prepend(ligneRevelation(ligne, g));
+    const hd = e.querySelector('.corps > .hd');
+    const l = ligneRevelation(ligne, g);
+    if (hd !== null) hd.append(l); else e.querySelector('.corps')?.prepend(l);
   }
   return avecLaLigneDuDefi(vue, g, e);
 }

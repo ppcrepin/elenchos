@@ -51,9 +51,11 @@ export const WEB = Object.freeze({
    *  Mots d'UX ; `rienAffiche` : la ligne qui vient si Chrome n'a rien montré au bout de quelques secondes (UX, parcours,
    *  « Quand demander l'accord ») ; `impossible` : le garde-fou de natif-web.js, un navigateur qui se dit Chrome mais
    *  dont l'abonnement n'est pas chez Google (UX, porte-web-garde-fou-ux.md, partie 1). Elle vient dans le bloc, à la
-   *  place de l'explication, sans bouton, sous le titre de toujours ; et dans les Réglages, à la place de l'interrupteur. */
+   *  place de l'explication, sans bouton ; et dans les Réglages, à la place de l'interrupteur. Depuis le 24 décembre
+   *  2026 (lot A ; docs/etape-6/rapports/aujourdhui-revu-ux-da.md, partie 1.6), le bloc est dans la carte du soir, sans
+   *  titre, et `explication` est la phrase courte de l'iPhone. */
   message: Object.freeze({
-    explication: 'Chaque soir à 18h, un message : la révélation t’attend. Pas de relance. Ton téléphone va te demander ton accord.',
+    explication: 'Un message chaque soir. Pas de relance.',
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
     rienAffiche: 'Rien ne s’est affiché ? Touche l’icône à gauche de l’adresse, puis Notifications.',
     impossible: 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome. Tu peux jouer quand même : ouvre Elenchos après 18h pour la révélation.',

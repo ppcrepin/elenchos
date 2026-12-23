@@ -2,8 +2,10 @@
 // du serveur : 2.3 puis 2.4 puis 2.5 aux deux tailles et dans les trois palettes ; 1.12 et 5.12 (rien à deviner) ;
 // 1.13 (cercle incomplet, « Inviter un proche ») ; le refus après 18h ; la réponse prise en retard ; une réponse qui
 // ne part pas (N18), renvoyée une fois au retour du réseau ; le bloc N10 du message de 18h ; un jour sans texte.
-// Depuis le 23 décembre 2026 (docs/etape-6/rapports/premier-jour-ux.md, partie 2) : la frise du jour, la bannière de
-// 5.12 revenue, « C'est fait pour aujourd'hui. » et « Voir mon portrait › » sur 2.5, la raison d'inviter sur 1.13.
+// Depuis le 23 décembre 2026 (docs/etape-6/rapports/premier-jour-ux.md, partie 2) : la frise du jour, la phrase de
+// 5.12 revenue, « Voir mon portrait › » sur 2.5, la raison d'inviter sur 1.13. Depuis le 24 décembre (lot A ;
+// aujourdhui-revu-ux-da.md, partie 1.4) : la carte du soir et sa question, « Hugo et Inès ont déjà joué. », la phrase
+// courte du message de 18h ; les variantes, la frise, VoiceOver et l'écran d'un bloc sont dans aujourdhui-attente.test.ts.
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
 // bouton, aucun « % ») ; rien ne part ailleurs que vers le serveur ; le compte à rebours ne lit que l'horloge du
 // serveur ; les mots sont ceux de textes/.
@@ -40,7 +42,7 @@ const aRepondre = (etape: Partial<EtapeRepondre> = {}, o: Partial<Aujourdhui> = 
 const enAttendant = (etape: Partial<EtapeEnAttendant> = {}, o: Partial<Aujourdhui> = {}): Aujourdhui => ({
   jour: 'jeudi', repere: { deviner: 'fait', repondre: 'fait', cercles: [] }, bandeau: null, arrivee: null, revoirRevelation: null,
   etape: {
-    type: 'en_attendant', phraseDuJour: PHRASE, compteARebours: 'revelation',
+    type: 'en_attendant', phraseDuJour: PHRASE, compteARebours: 'revelation', ceSoir: 'cartes',
     dejaJoue: [{ cercle: 'Famille', visages: [v('m-hugo', 'Hugo', 'H'), v('m-ines', 'Inès', 'I')] }], ...etape,
   },
   ...o,
@@ -147,20 +149,29 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
           await attendreEcran(o.page, 'en_attendant');
           assert.deepEqual(await verifierEcran(o.page), []);
           const t25 = await texte(o.page);
-          for (const mot of ['Aujourd’hui · jeudi', 'Ta phrase du jour', PHRASE, 'Révélation dans 8 h 00', 'Déjà joué aujourd’hui :', 'Hugo', 'Inès',
-            'Le message de 18h', 'Chaque soir à 18h, un message : la révélation t’attend. Pas de relance.', 'Recevoir le message de 18h']) {
+          for (const mot of ['Aujourd’hui · jeudi', 'Qui avait dit quoi ?', 'Révélation à 18h, dans 8 h 00', 'Recevoir le message de 18h',
+            'Un message chaque soir. Pas de relance.', PHRASE, 'Voir mon portrait ›', 'Hugo et Inès ont déjà joué.']) {
             assert.ok(dedans(t25, mot), `${mot} dans « ${t25} »`);
           }
-          // La frise, tout fait, 18h allumé ; le titre, puis « Voir mon portrait › » sous la phrase (premier-jour-ux.md, 2).
+          // Partis le 24 décembre 2026 (aujourdhui-revu-ux-da.md, partie 1.4) : le titre, l'étiquette de la phrase, celle
+          // de « Déjà joué », le titre du bloc du message et sa longue phrase.
+          for (const mot of ['C’est fait pour aujourd’hui.', 'Ta phrase du jour', 'Déjà joué aujourd’hui', 'Ton iPhone va te demander ton accord.']) {
+            assert.ok(!dedans(t25, mot), `${mot} parti de « ${t25} »`);
+          }
+          assert.equal(await o.page.locator('section.ecran .corps :is(.label, .box, .banner)').count(), 0, 'ni étiquette ni cadre');
+          // La frise, tout fait, 18h allumé ; dans l'ordre : la question, le compte à rebours, le bouton, la phrase du jour,
+          // « Voir mon portrait › », qui a déjà joué.
           assert.deepEqual(await lireFrise(o.page), {
-            stations: ['station fait', 'station fait', 'station soir prochaine'], ronds: ['', '', ''],
-            lu: 'Ta journée. Deviner : fait. Répondre : fait. 18h : à venir.',
+            stations: ['station fait', 'station fait', 'station soir prochaine'], ronds: ['', '', '18h'],
+            lu: 'Ta journée. Deviner : fait. Répondre : fait. Révélation à 18h.',
           });
-          assert.ok(dedans(t25, 'C’est fait pour aujourd’hui.') && dedans(t25, 'Voir mon portrait ›'), t25);
-          const minuscules = t25.toLocaleLowerCase('fr');
-          assert.ok(minuscules.indexOf('c’est fait pour aujourd’hui.') < minuscules.indexOf('ta phrase du jour'), t25);
-          // Un seul visage par membre, sans nom de cercle quand il n'y en a qu'un.
-          assert.deepEqual(await o.page.locator('.faces .face .nom').allInnerTexts(), ['Hugo', 'Inès']);
+          const ordre = ['Qui avait dit quoi', 'Révélation à 18h', 'Recevoir le message', 'Un message chaque soir', 'Aujourd’hui, tu as',
+            'Voir mon portrait', 'ont déjà joué'].map((x) => t25.indexOf(x));
+          assert.deepEqual([...ordre].sort((x, y) => x - y), ordre, `${ordre.join(', ')} dans « ${t25} »`);
+          assert.ok(ordre.every((i) => i >= 0), t25);
+          // Les ronds de qui a joué, cachés à VoiceOver ; la phrase dit les noms, sans nom de cercle quand il n'y en a qu'un.
+          assert.deepEqual(await o.page.locator('.deja .pile .dot').allInnerTexts(), ['H', 'I']);
+          assert.equal(await o.page.locator('.deja .pile').getAttribute('aria-hidden'), 'true');
           assert.ok(!t25.includes('Famille'));
           // L'ordre des échanges : la réponse, puis la durée de la raison, puis l'état relu.
           const routes = srv.routes();
@@ -214,10 +225,11 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
       for (const mot of ['Aujourd’hui · mardi', 'Tu as rejoint Famille.', 'Rien à deviner pour l’instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner.']) {
         assert.ok(dedans(tout, mot), `${mot} dans « ${tout} »`);
       }
-      // La frise : rien à deviner (rond en tirets, jamais barré), Répondre en cours.
+      // La frise : rien à deviner (rond en tirets, jamais barré), Répondre en cours ; rien à deviner : ce soir, l'écran
+      // ne promet qu'un nouveau texte (ecrans/aujourdhui.js, `friseDuJour`).
       assert.deepEqual(await lireFrise(o.page), {
-        stations: ['station rien', 'station en_cours', 'station soir'], ronds: ['–', '2', ''],
-        lu: 'Ta journée. Rien à deviner. Répondre : en cours. 18h : à venir.',
+        stations: ['station rien', 'station en_cours', 'station soir'], ronds: ['–', '2', '18h'],
+        lu: 'Ta journée. Rien à deviner. Répondre : en cours. Nouveau texte à 18h.',
       });
       // La bannière du cercle incomplet n'est pas répétée sur Répondre : celle de 1.12 la dit déjà.
       assert.ok(!tout.includes('Il faut trois joueurs pour deviner.'));
@@ -228,22 +240,64 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
     }
   });
 
-  test('5.12 : personne n’a répondu hier ; la frise montre le rond en tirets, la bannière revient (premier-jour-ux.md, 2)', async () => {
+  test('5.12 : personne n’a répondu hier ; la frise montre le rond en tirets, la phrase revient, sans cadre (premier-jour-ux.md, 2)', async () => {
     const srv = serveur({ avant: aRepondre({ rienADeviner: 'aujourd_hui' }, { repere: { deviner: 'rien', repondre: 'en_cours', cercles: [] } }) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'repondre');
       assert.deepEqual(await verifierEcran(o.page), []);
       assert.deepEqual((await lireFrise(o.page))?.stations, ['station rien', 'station en_cours', 'station soir']);
-      assert.deepEqual(await o.page.locator('.banner').allInnerTexts(), ['Rien à deviner aujourd’hui.']);
+      assert.deepEqual(await o.page.locator('.rien-a-deviner').allInnerTexts(), ['Rien à deviner aujourd’hui.']);
+      assert.equal(await o.page.locator('.banner').count(), 0, 'sans cadre depuis le 24 décembre 2026 (lot A)');
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  // Le cercle qui dort (règle 5 ; lot 2, la pause et le sommeil) : le serveur rend « rien à deviner » et « cercle
+  // incomplet » ensemble ; l'écran n'en montre qu'un, celui de la maquette 5.10, sur Répondre puis sur l'attente.
+  const UN_BANDEAU = 'section.ecran :is(.banner, .band, .rien-a-deviner, .raison-inviter)';
+  const lesBandeaux = async (page: import('playwright-core').Page) => (await page.locator(UN_BANDEAU).allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim());
+  for (const rien of ['aujourd_hui', 'pour_l_instant'] as const) {
+    test(`5.10, le cercle dort (${rien}) : un seul bandeau, « Il faut trois joueurs pour deviner. », sur Répondre puis sur l’attente`, async () => {
+      const incomplet = { bandeau: 'cercle_incomplet' as const };
+      const srv = serveur({
+        avant: aRepondre({ rienADeviner: rien }, { repere: { deviner: 'rien', repondre: 'en_cours', cercles: [] }, ...incomplet }),
+        apres: enAttendant({ compteARebours: 'nouveau_texte', ceSoir: null, dejaJoue: [] }, { repere: { deviner: 'rien', repondre: 'fait', cercles: [] }, ...incomplet }),
+      });
+      const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api: srv.repondre });
+      try {
+        await attendreEcran(o.page, 'repondre');
+        assert.deepEqual(await verifierEcran(o.page), []);
+        assert.deepEqual(await lesBandeaux(o.page), ['Il faut trois joueurs pour deviner.']);
+        assert.ok(!dedans(await texte(o.page), 'Rien à deviner'), 'pas de second bandeau');
+        await choisir(o.page, 'Favorable', TEXTE.raisons[0]?.texte ?? '');
+        await o.page.getByRole('button', { name: 'Valider' }).click();
+        await attendreEcran(o.page, 'en_attendant');
+        assert.deepEqual(await lesBandeaux(o.page), ['Il faut trois joueurs pour deviner. Invite un proche : il essaiera de deviner tes 3 premières réponses.']);
+        assert.ok(!dedans(await texte(o.page), 'Rien à deviner'));
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+
+  test('1.12, seul dans son cercle (moins de trois) : un seul bandeau, la phrase de 1.12, qui dit déjà « dès que vous serez trois »', async () => {
+    const srv = serveur({ avant: aRepondre({ rienADeviner: 'pour_l_instant_moins_de_trois' },
+      { repere: { deviner: 'rien', repondre: 'en_cours', cercles: [] }, bandeau: 'cercle_incomplet' }) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'repondre');
+      assert.deepEqual(await lesBandeaux(o.page), ['Rien à deviner pour l’instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner.']);
     } finally {
       await o.fermer();
     }
   });
 
   for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
-    test(`1.13, ${taille} : « Nouveau texte dans … », « Il faut trois joueurs pour deviner. » et sa raison, « Inviter un proche » ouvre Inviter`, async () => {
-      const a = enAttendant({ compteARebours: 'nouveau_texte', dejaJoue: [{ cercle: 'Famille', visages: [v('m-thomas', 'Thomas', 'T')] }] },
+    test(`1.13, ${taille} : « Nouveau texte à 18h, dans … », « Il faut trois joueurs pour deviner. » et sa raison au-dessus d’« Inviter un proche », qui ouvre Inviter`, async () => {
+      const a = enAttendant({ compteARebours: 'nouveau_texte', ceSoir: null, dejaJoue: [{ cercle: 'Famille', visages: [v('m-thomas', 'Thomas', 'T')] }] },
         { repere: { deviner: 'rien', repondre: 'fait', cercles: [] }, bandeau: 'cercle_incomplet' });
       const srv = serveur({ avant: a });
       const o = await ouvrirPage({ taille, pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
@@ -251,22 +305,18 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
         await attendreEcran(o.page, 'en_attendant');
         assert.deepEqual(await verifierEcran(o.page), []);
         const tout = await texte(o.page);
-        for (const mot of ['C’est fait pour aujourd’hui.', 'Nouveau texte dans 8 h 00', 'Déjà joué aujourd’hui :', 'Thomas',
-          'Il faut trois joueurs pour deviner.', 'Invite un proche : il essaiera de deviner tes 3 premières réponses.']) {
+        for (const mot of ['Nouveau texte à 18h, dans 8 h 00', 'Thomas a déjà joué.',
+          'Il faut trois joueurs pour deviner. Invite un proche : il essaiera de deviner tes 3 premières réponses.']) {
           assert.ok(dedans(tout, mot), `${mot} dans « ${tout} »`);
         }
+        // Rien ne se révèle ce soir : pas de question, et la frise dit « Nouveau texte ».
+        assert.equal(await o.page.locator('.soiree .accroche').count(), 0);
         assert.deepEqual((await lireFrise(o.page))?.stations, ['station rien', 'station fait', 'station soir prochaine']);
-        // La raison d'inviter se lit sans défiler sur l'iPhone 15 (dans Safari, la fenêtre de 393 × 659) : la bannière tient
-        // au-dessus du bas de l'écran. Les captures du 23 décembre 2026 la montrent aussi sur l'iPhone SE de 375 × 667 ;
-        // sur 320 × 568 (la taille « iphoneSE » du harnais), elle est sous le pli, comme l'était l'ancienne bannière.
-        if (taille === 'iphone15') {
-          const visible = await o.page.evaluate(`(() => {
-            const b = document.querySelector('section.ecran .corps .banner').getBoundingClientRect();
-            const bas = document.querySelector('section.ecran .bas').getBoundingClientRect();
-            return b.bottom <= bas.top;
-          })()`);
-          assert.ok(visible, 'la bannière de 1.13 se voit sans défiler');
-        }
+        // La raison d'inviter est dans le bas de l'écran, juste au-dessus du bouton, sans cadre : elle se voit toujours,
+        // à toutes les tailles, sans défiler (aujourdhui-revu-ux-da.md, partie 1.4).
+        assert.deepEqual(await o.page.locator('section.ecran > .bas > *').evaluateAll((l) => l.map((e) => e.className)),
+          ['small raison-inviter', 'btn1']);
+        assert.equal(await o.page.locator('section.ecran .banner').count(), 0);
         await o.page.getByRole('button', { name: 'Inviter un proche' }).click();
         await attendreEcran(o.page, 'inviter');
         await o.page.getByRole('button', { name: '← Retour' }).click();
@@ -277,18 +327,19 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
     });
   }
 
-  test('plusieurs cercles : « Déjà joué » par cercle, sous son nom ; personne : la ligne disparaît (E10)', async () => {
+  test('plusieurs cercles : qui a déjà joué, une phrase par cercle, son nom en tête ; personne : la ligne disparaît (E10)', async () => {
     const deux = enAttendant({ dejaJoue: [{ cercle: 'Famille', visages: [v('m-hugo', 'Hugo', 'H')] }, { cercle: 'Amis', visages: [v('m-lea', 'Léa', 'L')] }] },
       { repere: { deviner: 'fait', repondre: 'fait', cercles: [{ nom: 'Famille', etat: 'fait' }, { nom: 'Amis', etat: 'fait' }] } });
     const srv = serveur({ avant: deux });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'en_attendant');
-      assert.deepEqual(await o.page.locator('[role="group"][aria-label="Famille"] .face .nom').allInnerTexts(), ['Hugo']);
-      assert.deepEqual(await o.page.locator('[role="group"][aria-label="Amis"] .face .nom').allInnerTexts(), ['Léa']);
+      assert.deepEqual((await o.page.locator('.deja > .p').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ')),
+        ['Famille · Hugo a déjà joué.', 'Amis · Léa a déjà joué.']);
       // L'accord d'iOS est déjà donné : pas de bloc du message, pas de relance.
       await attendre(async () => srv.routes().includes('POST /api/abonnement'));
-      assert.ok(!(await texte(o.page)).includes('Le message de 18h'));
+      assert.ok(!dedans(await texte(o.page), 'le message de 18h'));
+      assert.equal(await o.page.locator('.soiree-message').count(), 0);
     } finally {
       await o.fermer();
     }
@@ -296,21 +347,23 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
     const p = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: personne.repondre });
     try {
       await attendreEcran(p.page, 'en_attendant');
-      assert.ok(!(await texte(p.page)).includes('Déjà joué'));
+      assert.equal(await p.page.locator('.deja').count(), 0);
+      assert.ok(!(await texte(p.page)).includes('déjà joué'));
     } finally {
       await p.fermer();
     }
   });
 
-  test('un jour sans texte (avant le premier jour) : ni phrase ni repère, « Nouveau texte dans … »', async () => {
-    const srv = serveur({ avant: enAttendant({ phraseDuJour: null, compteARebours: 'nouveau_texte', dejaJoue: [] }) });
+  test('un jour sans texte (avant le premier jour) : ni phrase ni repère, la carte du soir seule, « Nouveau texte à 18h, dans … »', async () => {
+    const srv = serveur({ avant: enAttendant({ phraseDuJour: null, compteARebours: 'nouveau_texte', ceSoir: null, dejaJoue: [] }) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'en_attendant');
       assert.deepEqual(await verifierEcran(o.page), []);
       const tout = await texte(o.page);
-      assert.ok(tout.includes('Nouveau texte dans 8 h 00'), tout);
-      assert.ok(!dedans(tout, 'Ta phrase du jour') && !tout.includes('C’est fait'), tout);
+      assert.ok(tout.includes('Nouveau texte à 18h, dans 8 h 00'), tout);
+      assert.equal(await o.page.locator('.phrase-du-jour').count(), 0);
+      assert.equal(await o.page.locator('.soiree .accroche').count(), 0);
       assert.equal(await lireFrise(o.page), null);
     } finally {
       await o.fermer();
@@ -325,7 +378,7 @@ describe('Le compte à rebours ne lit que l’horloge du serveur (R10 ; CONTRAT.
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'en_attendant');
-      assert.ok((await texte(o.page)).includes('Révélation dans 2 h 48'));
+      assert.ok((await texte(o.page)).includes('Révélation à 18h, dans 2 h 48'));
     } finally {
       await o.fermer();
     }

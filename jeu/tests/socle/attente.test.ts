@@ -17,7 +17,7 @@ import { after, before, describe, test } from 'node:test';
 import { enTransaction } from '../../src/base/connexion.ts';
 import { MESSAGES_18H, type EtapeRevelation, type FichierTextes, type MessageApns, type Revelation } from '../../src/contrat.ts';
 import type { EnvoyeurApns, ResultatApns } from '../../src/serveur/apns.ts';
-import { ceQuiAttend, creerCeQuiAttend, seRevele, veilleDe18h } from '../../src/serveur/attente.ts';
+import { ceQuiAttend, ceSoir, creerCeQuiAttend, seRevele, veilleDe18h } from '../../src/serveur/attente.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
@@ -149,6 +149,9 @@ describe('ce qui attend à 18h (2-8) ; la réponse en retard, le compte à rebou
     for (const nom of noms) {
       const a = attentes.get(nom) as Attente;
       const r = await appel(nom, 'GET', '/api/revelation');
+      // La question de la carte du soir (lot A, 24 décembre 2026) suit la même règle : null exactement quand rien ne se
+      // révèle ; sinon ce qui vient en premier à 18h, dans l'ordre du message (des cartes, le vote, les titres).
+      assert.equal(ceSoir(a) === null, !seRevele(a), `${nom} : la question et le compte à rebours`);
       if (!seRevele(a)) {
         assert.deepEqual([r.statut, r.json.erreur], [409, 'rien_a_reveler'], `${nom} : rien n'attendait, rien à révéler`);
         continue;
@@ -158,6 +161,8 @@ describe('ce qui attend à 18h (2-8) ; la réponse en retard, le compte à rebou
       assert.equal(types.has('attribution'), a.avaitDesCartes, `${nom} : les cartes`);
       assert.equal(types.has('vote'), a.avaitDesCartes || a.avaitReponduAuTexteRevele, `${nom} : le vote`);
       assert.equal(types.has('titre') || types.has('surprise_semaine'), a.titresCeSoir, `${nom} : les titres`);
+      const premier = types.has('attribution') ? 'cartes' : types.has('vote') ? 'vote' : 'titres';
+      assert.equal(ceSoir(a), premier, `${nom} : la question de la carte du soir`);
     }
     return attentes;
   }
@@ -361,11 +366,12 @@ describe('ce qui attend à 18h (2-8) ; la réponse en retard, le compte à rebou
     const marie = await repondre('Marie', TEXTE.dimanche, 4, 1);
     assert.equal(marie.aujourdhui.etape.type, 'en_attendant');
     assert.equal(marie.aujourdhui.etape.compteARebours, 'revelation', 'les titres du dimanche se révèlent');
+    assert.equal(marie.aujourdhui.etape.ceSoir, 'titres', 'les titres seuls : la carte du soir ne pose pas de question');
     assert.deepEqual(await attenteDe('Marie', DIMANCHE), { avaitDesCartes: false, avaitReponduAuTexteRevele: false, titresCeSoir: true });
     // Uma (« Duo » dort, « Trois » n'a qu'elle) et Zoé (« Autre » et « Club », sans titre) : « Nouveau texte dans … ».
     for (const nom of ['Uma', 'Zoe'] as Nom[]) {
       const x = await repondre(nom, TEXTE.dimanche, 3, 'aucune');
-      assert.deepEqual([x.aujourdhui.etape.type, x.aujourdhui.etape.compteARebours], ['en_attendant', 'nouveau_texte'], nom);
+      assert.deepEqual([x.aujourdhui.etape.type, x.aujourdhui.etape.compteARebours, x.aujourdhui.etape.ceSoir], ['en_attendant', 'nouveau_texte', null], nom);
     }
     // La même règle, dans la même transaction que l'écran : ce qu'En attendant lit est ce que lit le planificateur.
     const direct = await enTransaction(base.module('jeu'), { joueur: J.Marie.id, instant: A_PARIS(DIMANCHE, 10, 1) },

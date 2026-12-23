@@ -256,7 +256,7 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
     assert.deepEqual(Object.keys(r.json.donnees).sort(), ['aujourdhui', 'enRetard']);
     assert.equal(r.json.donnees.enRetard, null);
     const e = r.json.donnees.aujourdhui.etape;
-    assert.deepEqual(Object.keys(e).sort(), ['compteARebours', 'dejaJoue', 'phraseDuJour', 'type']);
+    assert.deepEqual(Object.keys(e).sort(), ['ceSoir', 'compteARebours', 'dejaJoue', 'phraseDuJour', 'type']);
     assert.equal(e.type, 'en_attendant');
     assert.equal(r.json.donnees.aujourdhui.repere.repondre, 'fait');
     // Chiffrée, liée à sa ligne : en base, ni la position ni la raison en clair ; à l'heure.
@@ -298,16 +298,17 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
     }
   });
 
-  test('En attendant : le compte à rebours (E1) ; « déjà joué », un groupe par cercle, jamais qui n’a pas joué (E10)', async () => {
+  test('En attendant : le compte à rebours et ce qui se révèle ce soir (E1) ; « déjà joué », un groupe par cercle, jamais qui n’a pas joué (E10)', async () => {
     horloge.regler(a(11, 30));
     // Marie a répondu hier : le vote de T04 l'attend à 18h. Hugo n'avait pas répondu hier, mais il a des cartes ce jour.
+    // `ceSoir` dit lequel, par la même règle que le compte à rebours (lot A, 24 décembre 2026).
     const m = await aujourdhui(J.marie as Joueur);
-    assert.equal(m.etape.compteARebours, 'revelation');
+    assert.deepEqual([m.etape.compteARebours, m.etape.ceSoir], ['revelation', 'vote']);
     // Dans Famille, Paul et Hugo ont joué, par ordre d'arrivée ; Marie elle-même n'y est pas. Un seul cercle : un groupe.
     assert.deepEqual(m.etape.dejaJoue.map((g: any) => [g.cercle, g.visages.map((v: any) => v.pseudo)]), [['Famille', ['Paul', 'Hugo']]]);
     for (const v of m.etape.dejaJoue[0].visages) assert.deepEqual(Object.keys(v).sort(), ['id', 'pseudo', 'rond']);
     const hugo = await aujourdhui(J.hugo as Joueur);
-    assert.equal(hugo.etape.compteARebours, 'nouveau_texte', 'ni réponse hier, ni cartes : seulement un nouveau texte');
+    assert.deepEqual([hugo.etape.compteARebours, hugo.etape.ceSoir], ['nouveau_texte', null], 'ni réponse hier, ni cartes : seulement un nouveau texte');
     const manche = '7a1d1e3c-0000-4000-8000-000000000001';
     await base.admin.query('INSERT INTO manche (id, cercle_id, devineur_membre_id, jour, texte_id) SELECT $1, cercle_id, id, $2, $3 FROM membre WHERE cercle_id = $4 AND joueur_id = $5',
       [manche, JOUR, 'T04', C.Famille?.id, (J.hugo as Joueur).id]);
@@ -315,7 +316,7 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
       SELECT '7a1d1e3c-0000-4000-8000-000000000002', $1, cercle_id, 1, id, false FROM membre WHERE cercle_id = $2 AND joueur_id = $3`,
     [manche, C.Famille?.id, (J.marie as Joueur).id]);
     const avecCartes = await aujourdhui(J.hugo as Joueur);
-    assert.equal(avecCartes.etape.compteARebours, 'revelation', 'des cartes dans la manche du jour');
+    assert.deepEqual([avecCartes.etape.compteARebours, avecCartes.etape.ceSoir], ['revelation', 'cartes'], 'des cartes dans la manche du jour');
     // Hugo est dans deux cercles : un groupe par cercle, dans l'ordre d'entrée ; dans Amis, Léa et Inès.
     assert.deepEqual(avecCartes.etape.dejaJoue.map((g: any) => [g.cercle, g.visages.map((v: any) => v.pseudo)]),
       [['Famille', ['Marie', 'Paul']], ['Amis-Trace6Q2', ['Lea', 'Ines-Trace6Q2']]]);
@@ -323,7 +324,7 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
     const z = await repondre(J.zoe as Joueur, 2, 'aucune');
     assert.equal(z.statut, 200, z.texte);
     const ze = z.json.donnees.aujourdhui;
-    assert.deepEqual([ze.etape.dejaJoue, ze.etape.compteARebours, ze.bandeau], [[], 'nouveau_texte', 'cercle_incomplet']);
+    assert.deepEqual([ze.etape.dejaJoue, ze.etape.compteARebours, ze.etape.ceSoir, ze.bandeau], [[], 'nouveau_texte', null, 'cercle_incomplet']);
     assert.ok(!JSON.stringify(ze).includes('Noe'), 'jamais qui n’a pas joué');
   });
 
@@ -477,7 +478,7 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
   test('sans texte ce jour-là (avant le premier jour) : En attendant, sans phrase, « Nouveau texte dans … »', async () => {
     horloge.regler(instantParis('2027-02-13', 12, 0));
     const x = await aujourdhui(J.marie as Joueur);
-    assert.deepEqual(x.etape, { type: 'en_attendant', phraseDuJour: null, compteARebours: 'nouveau_texte', dejaJoue: [] });
+    assert.deepEqual(x.etape, { type: 'en_attendant', phraseDuJour: null, compteARebours: 'nouveau_texte', ceSoir: null, dejaJoue: [] });
     assert.equal((await ouvrir(J.marie as Joueur, 'T04')).json.erreur, 'etape_incorrecte', 'pas encore ouvert');
   });
 

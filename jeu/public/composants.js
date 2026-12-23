@@ -333,8 +333,10 @@ export function curseur(c, o = {}) {
 // ---------------------------------------------------------------------------------------------------------------
 // Le repère de la journée : la frise du jour (D-038 redessiné, 23 décembre 2026)
 // Dessin : docs/etape-6/rapports/premier-jour-direction-artistique.md, partie 1 ; mots et lecture de VoiceOver :
-// premier-jour-ux.md, partie 2. Trois stations, Deviner, Répondre, 18h. Elle ne se touche jamais : l'étape suivante ne
-// s'ouvre qu'après « Valider » (produit.md, le repère). Sa hauteur est la même sur tous les écrans d'Aujourd'hui.
+// premier-jour-ux.md, partie 2. Trois stations, Deviner, Répondre, Révélation (ou Nouveau texte), avec « 18h » dans le
+// troisième rond (docs/etape-6/rapports/aujourdhui-revu-ux-da.md, parties 1.2 et 1.3). Elle ne se touche jamais :
+// l'étape suivante ne s'ouvre qu'après « Valider » (produit.md, le repère). Sa hauteur est la même sur tous les écrans
+// d'Aujourd'hui.
 
 /** La ligne d'objet sous chaque verbe (« les réponses d'hier », « le texte du jour », « la révélation »). Arbitrage du
  *  23 décembre 2026 : le verbe seul, `false`. La variante reste dans le code pour être montrée : `true` la pose
@@ -342,11 +344,11 @@ export function curseur(c, o = {}) {
 export const FRISE_LIGNE_OBJET = false;
 
 /**
- * Les mots de la frise (textes/deviner.js, `DEVINER.repere`), avec l'objet de Deviner sans rien à deviner et celui de
- * 18h déjà choisis par l'écran (`objetRien`, `objetSoir`).
- * @typedef {{ deviner: string, repondre: string, soir: string,
+ * Les mots de la frise (textes/deviner.js, `DEVINER.repere`), avec l'objet de Deviner sans rien à deviner, le mot de la
+ * troisième station et son objet déjà choisis par l'écran (`objetRien`, `soir`, `objetSoir`).
+ * @typedef {{ deviner: string, repondre: string, soir: string, heure: string,
  *   objet: { deviner: string, repondre: string, fait: string },
- *   lu: { debut: string, etape: string, rien: string, fait: string, enCours: string, aVenir: string } }} MotsFrise
+ *   lu: { debut: string, etape: string, soir: string, rien: string, fait: string, enCours: string, aVenir: string } }} MotsFrise
  */
 
 /**
@@ -354,13 +356,15 @@ export const FRISE_LIGNE_OBJET = false;
  * station porte l'état du contrat (`Repere.deviner`, `Repere.repondre`) ; la troisième, `soir`, plus `prochaine` une fois
  * Répondre fait et Deviner hors cours : c'est 18h qui s'allume, jamais en même temps que Deviner (le lendemain du dernier
  * jour, sans texte, Répondre vaut « fait » quand il reste à deviner : revue de code du 23 décembre 2026, constat 4).
- * Dans le rond : « 1 », « 2 », la coche une fois fait (dessinée par le style), « – » sans rien à deviner (jamais barré).
+ * Un seul rond allumé à la fois : celui de maintenant ; jusque-là, le troisième reste creux, comme une étape à venir.
+ * Dans le rond : « 1 », « 2 », la coche une fois fait (dessinée par le style), « – » sans rien à deviner (jamais barré),
+ * « 18h » pour la troisième station ; sous lui, « Révélation » ou « Nouveau texte » (`objets.soir`).
  * VoiceOver lit une phrase à la place des stations, comme une image (`role="img"`, que VoiceOver ne saute pas, à la
  * différence d'un groupe sans rien de lisible dedans : constat 7) : « Ta journée. Deviner : fait. Répondre : en cours.
- * 18h : à venir. » La ligne des cercles reste hors de l'image, lue comme du texte.
+ * Révélation à 18h. » La ligne des cercles reste hors de l'image, lue comme du texte.
  * @param {Repere} r
  * @param {MotsFrise} mots
- * @param {{ objetRien: string, objetSoir: string }} objets
+ * @param {{ objetRien: string, soir: string, objetSoir: string }} objets
  */
 export function repere(r, mots, objets) {
   /** @param {string} etat */
@@ -371,7 +375,8 @@ export function repere(r, mots, objets) {
     t(mots.lu.debut),
     r.deviner === 'rien' ? t(mots.lu.rien) : phrase(mots.deviner, etatLu(r.deviner)),
     phrase(mots.repondre, etatLu(r.repondre)),
-    phrase(mots.soir, mots.lu.aVenir),
+    // « Révélation à 18h. » (ou « Nouveau texte à 18h. ») : le mot de la station est choisi par l'écran.
+    remplir(mots.lu.soir, { quoi: objets.soir, heure: mots.heure }),
   ].join(' ');
   // Fait : le rond reste vide, la coche est dessinée par le style (style.css, `.station.fait .rond-etape::before`).
   /** @param {string} etat @param {string} chiffre */
@@ -388,7 +393,8 @@ export function repere(r, mots, objets) {
     h('div', { classe: 'frise-dessin', role: 'img', 'aria-label': lu }, h('ol', { classe: 'frise-etapes', 'aria-hidden': 'true' },
       station(r.deviner, rond(r.deviner, '1'), mots.deviner, objet(r.deviner, mots.objet.deviner)),
       station(r.repondre, rond(r.repondre, '2'), mots.repondre, objet(r.repondre, mots.objet.repondre)),
-      station(soirAllume ? 'soir prochaine' : 'soir', null, mots.soir, objets.objetSoir))),
+      // La troisième station porte l'heure dans son rond, et ce qui arrive sous le rond (« Révélation »).
+      station(soirAllume ? 'soir prochaine' : 'soir', t(mots.heure), objets.soir, objets.objetSoir))),
     r.cercles.length > 0 ? h('div', { classe: 'steps' }, r.cercles.map((c, i) => h('span', { classe: c.etat },
       t(`${i > 0 ? '· ' : ''}${c.nom}${c.etat === 'fait' ? ' ✓' : ''}`)))) : null);
 }
@@ -414,10 +420,10 @@ export function heuresMinutes(ms) {
 }
 
 /**
- * Le compte à rebours : « Révélation dans 9 h 48 ». Il se met à jour chaque seconde, tant qu'il est dans la page, et
- * appelle `aZero` une fois, à zéro : l'application redemande alors l'état (CONTRAT.md, partie 3). `recuA` : le
+ * Le compte à rebours : « Révélation à 18h, dans 9 h 48 ». Il se met à jour chaque seconde, tant qu'il est dans la
+ * page, et appelle `aZero` une fois, à zéro : l'application redemande alors l'état (CONTRAT.md, partie 3). `recuA` : le
  * `performance.now()` de la réception de la réponse qui porte `horloge`.
- * @param {string} gabarit « Révélation dans {h} h {mm} » @param {Horloge} horloge @param {number} recuA @param {() => void} aZero
+ * @param {string} gabarit « Révélation à 18h, dans {h} h {mm} » @param {Horloge} horloge @param {number} recuA @param {() => void} aZero
  */
 export function compteARebours(gabarit, horloge, recuA, aZero) {
   const e = h('div', { classe: 'rebours', role: 'timer' });

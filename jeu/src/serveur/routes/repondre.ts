@@ -51,7 +51,7 @@ import {
   texteMoteur, type TexteGarde,
 } from '../textes.ts';
 import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
-import { ceQuiAttend, compteARebours } from '../attente.ts';
+import { ceQuiAttend, ceSoir, compteARebours } from '../attente.ts';
 import type { LireAujourdhui, PartieEnAttendant, PartieRepondre, ResultatDeviner } from './aujourdhui.ts';
 import type { DependancesRoutes } from './commun.ts';
 import { rejugerApresUnRetard } from './deviner.ts';
@@ -231,6 +231,7 @@ export function creerRepondre(d: DependancesRoutes, x: DependancesRepondre): {
       type: 'en_attendant',
       phraseDuJour: phrase,
       compteARebours: compteARebours(attente),
+      ceSoir: ceSoir(attente),
       dejaJoue: t === null ? [] : await dejaJoue(c, joueur, t.id),
     };
   };

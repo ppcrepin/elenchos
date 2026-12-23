@@ -747,8 +747,10 @@ export function ecranDuDefiOuvert(vue, g) {
   return defiInscrit.dessiner(vue, g);
 }
 
-/** La ligne « Défi de {pseudo} à finir › » (mots-etape2.md, partie 5), posée en tête de l'écran d'Aujourd'hui, sous la
- *  ligne de la révélation s'il y en a une (E3). Rend l'écran. @param {Vue} vue @param {Gestes} g @param {HTMLElement} e */
+/** La ligne « Défi de {pseudo} à finir › » (mots-etape2.md, partie 5), posée en tête de l'écran d'Aujourd'hui : sous
+ *  l'en-tête, qui porte à sa droite la ligne de la révélation (E3 ; ecrans/aujourdhui.js, depuis le 24 décembre 2026) ;
+ *  sans en-tête (l'écran provisoire), sous la ligne de la révélation s'il y en a une, sinon en premier. Rend l'écran.
+ *  @param {Vue} vue @param {Gestes} g @param {HTMLElement} e */
 export function avecLaLigneDuDefi(vue, g, e) {
   const c = vue.affichage.choix;
   const defi = c.ecran === 'jeu' ? c.defi : null;
@@ -766,8 +768,8 @@ export function avecLaLigneDuDefi(vue, g, e) {
   }, remplir(K.ligneDefi.texte, { pseudo: defi.invitant.pseudo }));
   const corps = e.querySelector('.corps');
   if (corps === null) return e;
-  const revelation = corps.querySelector(':scope > .rouvrir');
-  if (revelation !== null) revelation.after(ligne);
+  const avant = corps.querySelector(':scope > .hd') ?? corps.querySelector(':scope > .rouvrir');
+  if (avant !== null) avant.after(ligne);
   else corps.insertBefore(ligne, corps.firstChild);
   return e;
 }

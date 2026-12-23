@@ -18,13 +18,16 @@
 //
 // Ajouts du 23 décembre 2026 (docs/etape-6/rapports/premier-jour-ux.md, partie 2 ; premier-jour-direction-artistique.md,
 // partie 1) : la frise du jour à la place du repère en mots (ecrans/aujourdhui.js, `friseDuJour`) ; sur 5.12, la
-// bannière « Rien à deviner aujourd'hui. » revient (la frise n'a plus de mots pour le dire) ; sur En attendant,
-// « C'est fait pour aujourd'hui. », puis « Voir mon portrait › » sous la phrase du jour (il ouvre Moi) ; sur 1.13, la
-// raison d'inviter sous « Il faut trois joueurs pour deviner. ».
+// phrase « Rien à deviner aujourd'hui. » revient (la frise n'a plus de mots pour le dire) ; « Voir mon portrait › »
+// sous la phrase du jour (il ouvre Moi) ; sur 1.13, la raison d'inviter sous « Il faut trois joueurs pour deviner. ».
+// Le 24 décembre (lot A ; docs/etape-6/rapports/aujourdhui-revu-ux-da.md, parties 1.4 à 1.6), l'attente de 18h passe
+// de sept blocs à quatre : la frise ; la carte du soir (la question de ce qui se révèle, `EtapeEnAttendant.ceSoir`, le
+// compte à rebours, le message de 18h) ; la phrase du jour ; qui a déjà joué, en une phrase. La bannière de 1.12 et
+// 5.12 devient une ligne simple.
 
 import {
-  avis, banner, boite, btn1, btn2, compteARebours, ecran, h, label, lien, lignes, nomPosition, p, positions, q, raisons,
-  retour, small, t, visage, visages,
+  avis, boite, btn1, btn2, compteARebours, ecran, h, label, lien, lignes, nomPosition, p, positions, q, raisons,
+  retour, small, t,
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
@@ -169,9 +172,18 @@ export function dessinerRepondre(vue, g, a, etape, onglets) {
  *  @param {EtapeRepondre} etape @param {HTMLElement} onglets */
 function dessinerPosition(vue, g, a, etape, onglets) {
   const x = etape.texte;
-  // La bannière de 1.12 et celle de 5.12 (« Rien à deviner aujourd'hui. », revenue le 23 décembre 2026 : la frise n'a
-  // plus de mots pour le dire ; premier-jour-ux.md, partie 2).
-  const bandeau = etape.rienADeviner !== null ? banner(t(R.rien[etape.rienADeviner])) : null;
+  // La phrase de 1.12 et celle de 5.12 (« Rien à deviner aujourd'hui. », revenue le 23 décembre 2026 : la frise n'a
+  // plus de mots pour le dire ; premier-jour-ux.md, partie 2). Sans boîte depuis le 24 décembre : la frise dit déjà
+  // « rien », avec son rond en tirets (aujourdhui-revu-ux-da.md, partie 1.1).
+  // Un seul bandeau, jamais deux. Quand un cercle dort (règle 5 ; moins de trois membres actifs, lot 2 de la pause et
+  // du sommeil), le serveur dit à la fois « rien à deviner » (`rienADeviner`, qui compte les membres) et « cercle
+  // incomplet » (`bandeau`, qui compte les membres actifs) : reste la phrase de la maquette 5.10, « Il faut trois joueurs
+  // pour deviner. », qui dit la raison et la règle sans dire qui est en pause. « Rien à deviner pour l'instant. Réponds :
+  // à 18h, ton cercle pourra te deviner. » y serait faux. 1.12 (`pour_l_instant_moins_de_trois`) garde sa phrase, qui
+  // dit déjà « dès que vous serez trois ».
+  const dort = a.bandeau === 'cercle_incomplet' && (etape.rienADeviner === 'aujourd_hui' || etape.rienADeviner === 'pour_l_instant');
+  const bandeau = etape.rienADeviner === null ? null
+    : h('p', { classe: 'small rien-a-deviner' }, t(dort ? M.cercle.incomplet : R.rien[etape.rienADeviner]));
   return ecran({
     nom: 'repondre',
     onglets,
@@ -325,7 +337,9 @@ function dessinerIssue(vue, g, onglets, issue) {
 // 2.5, 1.13 : en attendant 18h
 
 /** N10, le bloc du message de 18h, au compte à rebours (D-005, condition 1 ; CONTRAT.md, 2.13) : le bouton tant que
- *  l'accord d'iOS n'est pas demandé ; après un toucher, ce qui s'est passé. Rien sinon : pas de relance.
+ *  l'accord d'iOS n'est pas demandé, puis sa phrase (« Un message chaque soir. Pas de relance. ») ; après un toucher,
+ *  ce qui s'est passé. Rien sinon : pas de relance. Dans la carte du soir, sans titre ni cadre : le rendez-vous et le
+ *  moyen de ne pas le manquer, ensemble (aujourdhui-revu-ux-da.md, partie 1.4).
  *  @param {Vue} vue @param {Gestes} g */
 function blocMessage(vue, g) {
   const m = vue.message;
@@ -338,35 +352,44 @@ function blocMessage(vue, g) {
   const impossible = g.web ? g.web.messageImpossible() : false;
   if (memoire.messageTouche) {
     const dit = impossible ? W.message.impossible : m.abonne ? R.message.abonne : m.accord === 'refuse' ? refuse : explication;
-    return boite([label(t(R.message.titre)), p(t(dit)), avis(m.avis)]);
+    return h('div', { classe: 'soiree-message' }, p(t(dit)), avis(m.avis));
   }
   if (impossible || m.accord !== 'a_demander' || m.abonne) return null;
-  return boite([
-    label(t(R.message.titre)),
-    p(t(explication)),
+  return h('div', { classe: 'soiree-message' },
     btn2(R.message.bouton, () => { memoire.messageTouche = true; g.recevoirMessage(); }, { inactif: vue.occupe }),
-    avis(m.avis),
-  ]);
+    small(t(explication)),
+    avis(m.avis));
 }
 
-/** « Déjà joué aujourd'hui : » et les visages ; avec plusieurs cercles, un groupe par cercle, sous son nom. Rien si
- *  personne n'a joué (E10). @param {Aujourdhui} a @param {EtapeEnAttendant} etape */
+/** Les noms de qui a déjà joué, dans l'ordre du serveur : « Hugo », « Hugo et Inès », « Hugo, Inès et Paul » ; plus
+ *  de quatre : « Hugo, Inès, Paul et 3 autres ». Un pseudo n'est jamais retouché. @param {readonly string[]} n */
+function listeDesNoms(n) {
+  if (n.length === 1) return n.join('');
+  if (n.length > 4) return remplir(R.attente.etAutres, { premiers: n.slice(0, 3).join(', '), n: n.length - 3 });
+  return remplir(R.attente.et, { premiers: n.slice(0, -1).join(', '), dernier: n.slice(-1).join('') });
+}
+
+/** Qui a déjà joué (E10), un groupe par cercle, dans l'ordre d'entrée : les ronds, petits, sur une rangée (cinq au
+ *  plus, cachés à VoiceOver), puis une phrase qui dit les noms (« Hugo et Inès ont déjà joué. ») ; avec plusieurs
+ *  cercles, son nom en tête (« Famille · Hugo et Inès ont déjà joué. »). Jamais qui n'a pas joué ; rien si personne n'a
+ *  joué (aujourdhui-revu-ux-da.md, parties 1.4 et 1.5). @param {Aujourdhui} a @param {EtapeEnAttendant} etape */
 function dejaJoue(a, etape) {
   if (etape.dejaJoue.length === 0) return null;
   const plusieurs = a.repere.cercles.length > 0;
-  return [
-    small(t(R.attente.dejaJoue)),
-    ...etape.dejaJoue.map((groupe) => h('div', { role: 'group', 'aria-label': plusieurs ? groupe.cercle : null },
-      plusieurs ? label(groupe.cercle) : null,
-      visages(groupe.visages.map((v) => visage(v, { taille: 'S' }))))),
-  ];
+  return etape.dejaJoue.map((groupe) => {
+    const noms = groupe.visages.map((v) => v.pseudo);
+    const phrase = remplir(noms.length === 1 ? R.attente.dejaJoueUn : R.attente.dejaJouePlusieurs, { noms: listeDesNoms(noms) });
+    return h('div', { classe: 'deja' },
+      h('span', { classe: 'pile', 'aria-hidden': 'true' }, groupe.visages.slice(0, 5).map((v) => h('span', { classe: 'dot' }, v.rond))),
+      h('p', { classe: 'p' }, plusieurs ? remplir(R.attente.parCercle, { cercle: groupe.cercle, phrase }) : phrase));
+  });
 }
 
 /** @param {Vue} vue @param {Gestes} g @param {Aujourdhui} a @param {EtapeEnAttendant} etape @param {HTMLElement} onglets */
 export function dessinerEnAttendant(vue, g, a, etape, onglets) {
   const recu = derniereReponse() ?? vue.horloge;
   const incomplet = a.bandeau === 'cercle_incomplet';
-  const gabarit = etape.compteARebours === 'revelation' ? R.attente.revelationDans : R.attente.nouveauTexteDans;
+  const gabarit = etape.compteARebours === 'revelation' ? R.attente.revelationA : R.attente.nouveauTexteA;
   const aZero = () => {
     // Une fois par bascule : une horloge déjà passée (une réponse ancienne, le serveur muet) ne relit pas en boucle.
     const bascule = recu?.horloge.bascule ?? null;
@@ -374,28 +397,40 @@ export function dessinerEnAttendant(vue, g, a, etape, onglets) {
     memoire.zeroPour = bascule;
     void g.actualiser();
   };
+  // Quatre blocs (aujourdhui-revu-ux-da.md, partie 1.4) :
+  // 1. la frise, qui dit « fait, fait » et allume le rond de 18h ;
+  // 2. la carte du soir (style.css, `.soiree`) : la question de ce qui se révèle, le compte à rebours, le message de 18h ;
+  // 3. la phrase du jour, sans boîte ni étiquette, et « Voir mon portrait › » ;
+  // 4. qui a déjà joué, en une phrase.
+  // La question vient du serveur (`ceSoir`, la règle de ce qui se révèle, E1) : « Qui avait dit quoi ? » pour des
+  // cartes, « Qu'a voté l'Assemblée ? » pour le vote ; aucune pour les titres seuls, ni les soirs « Nouveau texte ».
+  // Sans le champ (un serveur d'avant le 24 décembre 2026), aucune : l'écran ne devine pas ce qu'il ne sait pas.
+  const accroche = etape.ceSoir === 'cartes' ? R.attente.accroche.cartes : etape.ceSoir === 'vote' ? R.attente.accroche.vote : null;
   return ecran({
     nom: 'en_attendant',
     onglets,
     corps: [
       entete(a),
-      // Sans texte ce jour-là (avant le premier jour du calendrier), ni frise, ni titre, ni phrase : rien n'est « fait ».
+      // Sans texte ce jour-là (avant le premier jour du calendrier), ni frise, ni phrase : rien n'est « fait ». La carte
+      // du soir reste seule.
       etape.phraseDuJour !== null ? friseDuJour(a) : null,
       bandeauArrivee(a, g),
-      etape.phraseDuJour !== null ? h('h2', { classe: 'ttl' }, t(R.attente.cestFait)) : null,
+      h('section', { classe: `soiree${accroche === null ? ' sans-accroche' : ''}` },
+        accroche !== null ? h('h2', { classe: 'accroche' }, t(accroche)) : null,
+        recu !== null ? compteARebours(gabarit, recu.horloge, recu.recuA, aZero) : null,
+        blocMessage(vue, g)),
       // « Voir mon portrait › » mène à Moi, où le portrait se montre (premier-jour-ux.md, partie 2).
       etape.phraseDuJour !== null
-        ? boite([label(t(R.attente.phraseDuJour)), p(etape.phraseDuJour), lien(R.attente.voirPortrait, () => g.choisirOnglet('moi'))])
+        ? h('div', { classe: 'phrase-du-jour' }, h('p', { classe: 'p' }, etape.phraseDuJour), lien(R.attente.voirPortrait, () => g.choisirOnglet('moi')))
         : null,
-      recu !== null ? compteARebours(gabarit, recu.horloge, recu.recuA, aZero) : null,
-      // 1.13 : la seule action possible, avec ce qu'elle apporte tout de suite, sous le compte à rebours (l'ordre de
-      // premier-jour-ux.md, partie 2 : sur un iPhone SE, elle se lit sans défiler). La raison est vraie : tout invité
-      // devine d'abord les trois réponses d'entrée de qui l'invite (règle 15 ; routes/entree.ts, le défi).
-      incomplet ? banner([p(t(M.cercle.incomplet)), p(t(R.attente.inviterRaison))]) : null,
       dejaJoue(a, etape),
-      blocMessage(vue, g),
     ],
-    // 1.13 : tant qu'aucun cercle n'a trois membres, « Inviter un proche » ; 2.5 n'a pas de bouton principal.
-    bas: incomplet ? btn1(R.attente.inviter, () => ouvrirInviter(g, null, 'aujourdhui'), { inactif: vue.occupe }) : null,
+    // 1.13 : tant qu'aucun cercle n'a trois membres, « Inviter un proche », avec sa raison juste au-dessus, sans boîte.
+    // Elle est vraie : tout invité devine d'abord les trois réponses d'entrée de qui l'invite (règle 15 ; routes/entree.ts,
+    // le défi). 2.5 n'a pas de bouton principal.
+    bas: incomplet ? [
+      h('p', { classe: 'small raison-inviter' }, `${t(M.cercle.incomplet)} ${t(R.attente.inviterRaison)}`),
+      btn1(R.attente.inviter, () => ouvrirInviter(g, null, 'aujourdhui'), { inactif: vue.occupe }),
+    ] : null,
   });
 }

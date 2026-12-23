@@ -149,13 +149,15 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 
 /* Le repère de la journée : la frise du jour (D-038 redessiné, 23 décembre 2026 ; dessin de la Direction artistique,
    docs/etape-6/rapports/premier-jour-direction-artistique.md, partie 1 ; mots d'UX, premier-jour-ux.md, partie 2).
-   Trois stations, Deviner, Répondre, 18h ; elle ne se touche jamais. Rond plein et coche = fait ; rond allumé (halo) =
+   Trois stations, Deviner, Répondre, Révélation (« 18h » dans le rond) ; elle ne se touche jamais. Rond plein et coche = fait ; rond allumé (halo) =
    maintenant ; rond creux = à venir ; rond en tirets = rien à deviner. Filet : double trait caramel = posé ; pointillé =
    à poser. Les états se lisent à la forme, au trait, à la graisse, jamais à la seule couleur. Ses variables
    (--frise-…, --soir-…) sont dans le bloc « Ta journée », en fin de fichier. */
 .frise { display: grid; gap: 6px; padding: 2px 0; }
+/* trois colonnes égales : les ronds tombent à 1/6, 1/2 et 5/6 de la largeur, à égale distance (avant le 24 décembre
+   2026 : 137 px puis 103 px sur un iPhone SE ; aujourdhui-revu-ux-da.md, partie 1.2) */
 .frise-etapes { list-style: none; margin: 0; padding: 0; display: grid; align-items: start;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(68px, auto); }
+  grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .station { position: relative; display: grid; justify-items: center; row-gap: 1px; min-width: 0; padding: 0 2px; text-align: center; }
 .station .rond-etape { position: relative; z-index: 1; box-sizing: border-box; width: 32px; height: 32px; margin-bottom: 4px;
   border-radius: 50%; display: grid; place-items: center; border: 4px double var(--muted); background: var(--screen);
@@ -183,11 +185,15 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 .station.rien .rond-etape { border: 2px dashed var(--muted); font: 400 1rem/1 var(--fb); }
 .station.rien .verbe { color: var(--muted); }
 .station.rien .objet { font-style: italic; }
-/* 18h : un rond du soir et sa perle de miel ; « 18h » en Alegreya, la police des titres : c'est le rendez-vous */
-.station.soir .rond-etape { background: var(--soir-fond); border-color: var(--soir-trait); }
-.station.soir .rond-etape::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--soir-trait); }
-.station.soir .verbe { font: 700 1rem/1.15 var(--ft); }
-.station.soir.prochaine .rond-etape { box-shadow: 0 0 0 3px var(--honey), 0 0 14px 3px var(--honey); }
+/* la troisième station (24 décembre 2026 ; aujourdhui-revu-ux-da.md, parties 1.3 et 1.5). « 18h » dans le rond, en
+   Alegreya droite (l'heure du rendez-vous à la place d'un numéro d'étape) ; « Révélation » dessous, dans la police des
+   deux verbes. Le rond reste creux, comme une étape à venir, tant que Deviner ou Répondre attend : un seul rond allumé
+   à la fois, celui de maintenant. Il s'allume en rond du soir (fond de brou, trait et chiffres de miel, halo) quand la
+   révélation est la prochaine chose du jour : finir sa journée « allume » le soir. */
+.station.soir .rond-etape { font: normal 700 0.74rem/1 var(--ft); letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
+.station.soir.prochaine .rond-etape { background: var(--soir-fond); border-color: var(--soir-trait); color: var(--soir-trait);
+  box-shadow: 0 0 0 3px var(--honey), 0 0 14px 3px var(--honey); }
+.station.soir.prochaine .verbe { font-weight: 700; }
 .station.soir.prochaine .objet { color: var(--ink); }
 /* avec plusieurs cercles, la ligne « Famille ✓ · Amis », sous la frise (classe d'avant, gardée) */
 .steps { display: flex; gap: 14px; font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
@@ -329,14 +335,11 @@ button.listrow { cursor: pointer; min-height: 44px; }
 /* Ta journée (23 décembre 2026). Rapports : docs/etape-6/rapports/premier-jour-direction-artistique.md (partie 1, la
    frise et le point de l'onglet) et premier-jour-ux.md (parties 2 et 4). */
 /* les teintes de la frise : les mêmes que celles des maquettes (miel, brou, noyer), nommées pour la frise */
-:root { --frise-plein: #E9B45A; --frise-sur-plein: #2A211C; --frise-bord: #2A211C; --soir-fond: #1C1612; --soir-trait: #E9B45A; }
-@media (prefers-color-scheme: dark) { :root { --frise-sur-plein: #1C1612; --frise-bord: #E9B45A; --soir-fond: #29211B; } }
-:root[data-palette="soir"] { --frise-sur-plein: #1C1612; --frise-bord: #E9B45A; --soir-fond: #29211B; }
-/* En attendant 18h (2.5, 1.13) : « C'est fait pour aujourd'hui. », puis « Voir mon portrait › » dans le cadre de la
-   phrase ; sur 1.13, la raison d'inviter, sous « Il faut trois joueurs pour deviner. » */
-.box > .link { justify-self: start; margin-top: -6px; }
-.banner > .p { font-size: inherit; text-wrap: pretty; }
-.banner > .p + .p { margin-top: 4px; }
+/* les teintes de la frise : les mêmes que celles des maquettes (miel, brou, noyer), nommées pour la frise ; `--soir-filet`,
+   le filet de miel du rond du soir et de la carte du soir sur un fond sombre (24 décembre 2026, lot A) */
+:root { --frise-plein: #E9B45A; --frise-sur-plein: #2A211C; --frise-bord: #2A211C; --soir-fond: #1C1612; --soir-trait: #E9B45A; --soir-filet: transparent; }
+@media (prefers-color-scheme: dark) { :root { --frise-sur-plein: #1C1612; --frise-bord: #E9B45A; --soir-fond: #29211B; --soir-filet: rgba(233, 180, 90, 0.35); } }
+:root[data-palette="soir"] { --frise-sur-plein: #1C1612; --frise-bord: #E9B45A; --soir-fond: #29211B; --soir-filet: rgba(233, 180, 90, 0.35); }
 /* Le point de l'onglet Aujourd'hui, tant que Deviner ou Répondre attend : caramel, 8 px, sans chiffre ; jamais sur
    l'icône de l'iPhone. */
 .tab { position: relative; }
@@ -364,3 +367,40 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .barre-portrait .perle { position: absolute; top: 8px; left: calc(6px + (100% - 12px) * var(--part)); width: 12px; height: 12px; border-radius: 50%;
   transform: translate(-50%, -50%); background: var(--caramel); box-shadow: 0 0 0 2px var(--screen), 0 0 10px 2px var(--honey); }
 .curseurs { display: grid; gap: 12px; margin-top: 4px; }
+
+/* Aujourd'hui revu (24 décembre 2026, lot A ; docs/etape-6/rapports/aujourdhui-revu-ux-da.md, parties 1.4 et 1.5).
+   L'attente de 18h (2.5, 1.13) en quatre blocs, sans cadre à double filet ; aucune couleur ni police nouvelle. */
+/* « Finir / Revoir la révélation › » à droite de l'en-tête, sur sa rangée (Deviner, Répondre, En attendant) */
+.hd > .rouvrir { width: auto; flex: none; border: 0; font-size: 0.85rem; color: var(--ink); text-decoration: underline;
+  text-underline-offset: 3px; white-space: nowrap; }
+/* La carte du soir : une fenêtre ouverte sur 18h, centrée comme les écrans du soir.
+   SA PALETTE EST LA LIGNE QUI SUIT, ET ELLE SEULE : les couleurs de la révélation (:root[data-palette="soir"] : brou,
+   encre claire, miel, la lueur de lampe), en noyer avec un filet de miel sur un fond sombre (--soir-fond, --soir-filet).
+   C'est l'option recommandée par UX, retenue par délégation (D-102). Pour l'autre option, les couleurs du jour avec une
+   lueur de miel, retirer cette ligne : les règles d'après retombent sur la palette de l'écran, clair ou sombre. */
+.soiree { --ink: #F2ECE3; --muted: #B8ACA2; --line: rgba(242, 236, 227, 0.18); --fill: #29211B; --caramel: #E9B45A; --btn-bg: #E9B45A; --btn-fg: #1C1612; --soiree-fond: var(--soir-fond); --soiree-accent: #E9B45A; --soiree-lueur: rgba(233, 180, 90, 0.30); --soiree-filet: var(--soir-filet); }
+.soiree { color: var(--ink); border-radius: 16px; padding: 16px 16px 14px; display: grid; gap: 6px; justify-items: center; text-align: center;
+  background: radial-gradient(ellipse 80% 90% at 50% 0%, var(--soiree-lueur, rgba(233, 180, 90, 0.22)), transparent 70%), var(--soiree-fond, var(--fill));
+  outline: 1px solid var(--soiree-filet, transparent); outline-offset: -1px;
+  box-shadow: 0 1px 2px var(--shadow), 0 8px 20px var(--shadow); }
+.soiree .accroche { font: 700 1.6rem/1.15 var(--ft); margin: 0; text-wrap: balance; }
+.soiree .rebours { font: 400 1rem/1.3 var(--fb); color: var(--soiree-accent, var(--caramel)); font-variant-numeric: tabular-nums; }
+.soiree.sans-accroche .rebours { font: 700 1.45rem/1.2 var(--ft); color: var(--ink); text-wrap: balance; }
+.soiree .soiree-message { width: 100%; display: grid; gap: 4px; margin-top: 6px; }
+.soiree .soiree-message .btn2 { border-color: var(--soiree-accent, var(--ink)); }
+.soiree .soiree-message .small, .soiree .soiree-message .p { color: var(--muted); font-size: 0.85rem; margin: 0; }
+/* la ligne d'avis reste dans la page (VoiceOver la lit quand elle change), sans hauteur tant qu'elle est vide */
+.soiree .avis-ligne:empty { min-height: 0; }
+/* la phrase du jour, sans cadre ni étiquette, en italique, comme une citation de soi : « Aujourd'hui, tu as… » */
+.phrase-du-jour { display: grid; gap: 0; }
+.phrase-du-jour > .p { font: italic 500 1.05rem/1.4 var(--ft); margin: 0; text-wrap: pretty; }
+.phrase-du-jour > .link { margin-top: -4px; font-size: 0.9rem; }
+/* qui a déjà joué : les ronds de serviette à 28 px, côte à côte ; la phrase dit les noms */
+.deja { display: flex; align-items: center; gap: 10px; }
+.deja .pile { display: flex; flex: none; gap: 4px; }
+.deja .pile .dot { width: 28px; height: 28px; font-size: 0.8rem; border-width: 3px; }
+.deja > .p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+/* 1.13 : la raison d'inviter, au-dessus du bouton, sans cadre */
+.bas .raison-inviter { margin: 0; text-wrap: pretty; }
+/* 1.12, 5.12 : « Rien à deviner… », sans cadre : la frise le dit aussi (rond en tirets) */
+.rien-a-deviner { margin: 0; text-wrap: pretty; }

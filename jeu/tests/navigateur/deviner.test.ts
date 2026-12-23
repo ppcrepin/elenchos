@@ -121,12 +121,12 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
           // Ni verdict, ni auteur, ni pause, ni réponse « inattendue » (maquette 2.1) : tout tombe à 18h.
           for (const mot of ['Tu connais ton monde', 'Ça alors', 'C’était', 'pause', 'inattendu']) assert.ok(!tout.includes(mot), mot);
           // La frise du jour (23 décembre 2026) : Deviner allumé, le verbe seul sous chaque rond, lue par VoiceOver en une
-          // phrase ; jamais touchable.
+          // phrase ; jamais touchable. Depuis le 24 décembre (lot A), « 18h » dans le troisième rond, « Révélation » dessous.
           assert.deepEqual(await lireFrise(o.page), {
-            stations: ['station en_cours', 'station a_venir', 'station soir'], ronds: ['1', '2', ''],
-            lu: 'Ta journée. Deviner : en cours. Répondre : à venir. 18h : à venir.',
+            stations: ['station en_cours', 'station a_venir', 'station soir'], ronds: ['1', '2', '18h'],
+            lu: 'Ta journée. Deviner : en cours. Répondre : à venir. Révélation à 18h.',
           });
-          assert.deepEqual(await o.page.locator('.frise .verbe').allInnerTexts(), ['Deviner', 'Répondre', '18h']);
+          assert.deepEqual(await o.page.locator('.frise .verbe').allInnerTexts(), ['Deviner', 'Répondre', 'Révélation']);
           assert.equal(await o.page.locator('.frise .objet').count(), 0);
           assert.equal(await o.page.locator('.frise :is(button, a, [tabindex])').count(), 0);
           // « Devine aussi pourquoi » attend un visage (D-038).

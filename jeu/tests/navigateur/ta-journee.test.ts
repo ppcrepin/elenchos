@@ -145,10 +145,10 @@ describe('la frise du jour', () => {
     try {
       await attendreEcran(o.page, 'deviner');
       assert.deepEqual(await lireFrise(o.page), {
-        stations: ['station en_cours', 'station fait', 'station soir'], ronds: ['1', '', ''],
-        lu: 'Ta journée. Deviner : en cours. Répondre : fait. 18h : à venir.',
+        stations: ['station en_cours', 'station fait', 'station soir'], ronds: ['1', '', '18h'],
+        lu: 'Ta journée. Deviner : en cours. Répondre : fait. Révélation à 18h.',
       });
-      assert.equal(await o.page.getByRole('img', { name: 'Ta journée. Deviner : en cours. Répondre : fait. 18h : à venir.' }).count(), 1);
+      assert.equal(await o.page.getByRole('img', { name: 'Ta journée. Deviner : en cours. Répondre : fait. Révélation à 18h.' }).count(), 1);
       assert.equal(await o.page.locator('.frise [role="group"]').count(), 0);
       assert.deepEqual(o.erreurs, []);
     } finally {
@@ -163,7 +163,8 @@ describe('En attendant 18h (2.5)', () => {
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'en_attendant');
-      const lien = o.page.locator('.box').getByRole('button', { name: 'Voir mon portrait ›' });
+      // Sous la phrase du jour, sans cadre depuis le 24 décembre 2026 (lot A).
+      const lien = o.page.locator('.phrase-du-jour').getByRole('button', { name: 'Voir mon portrait ›' });
       assert.equal(await lien.count(), 1);
       await lien.click();
       await attendreEcran(o.page, 'moi');

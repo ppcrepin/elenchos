@@ -1,0 +1,391 @@
+// L'écran Aujourd'hui revu (lot A, 24 décembre 2026 ; docs/etape-6/rapports/aujourdhui-revu-ux-da.md, parties 1.2 à
+// 1.5), dans Chromium, avec un répondeur à la place du serveur :
+// - les variantes de l'attente de 18h (partie 1.4) : la question de la carte du soir, choisie par le serveur
+//   (`EtapeEnAttendant.ceSoir`) ; sans le champ (un serveur plus ancien), aucune question ; le message de 18h à demander,
+//   déjà accordé, juste après le toucher ; qui a déjà joué, en une phrase ;
+// - la ligne « Défi de … à finir › » sous l'en-tête, la ligne de la révélation à sa droite ;
+// - la frise : trois colonnes égales, les ronds à égale distance ; un seul rond allumé, celui de 18h seulement quand il
+//   est le prochain ;
+// - ce que lit VoiceOver, dans l'ordre ;
+// - l'écran d'un bloc, sans défiler (D-112), sur l'iPhone SE (375 × 667, l'application, zone sûre de 20 px en haut),
+//   l'iPhone 15 (393 × 852, zones sûres de 59 et 34 px) et un Android de 360 × 780 (la porte web, dans Chrome).
+// Les zones sûres de l'iPhone sont celles de la mesure d'UX (docs/etape-6/captures/defilement/ux-mesure-defilement.ts),
+// posées par le protocole d'outils de Chromium. Le reste de Répondre et d'En attendant est dans repondre.test.ts.
+
+import assert from 'node:assert/strict';
+import { after, describe, test } from 'node:test';
+import type { Aujourdhui, EtapeEnAttendant, EtapeRepondre, Etat } from '../../src/contrat.ts';
+import {
+  attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type PageOuverte,
+  type ReglagesPont, type Theme,
+} from './harnais.ts';
+
+after(fermerLesNavigateurs);
+
+type Page = import('playwright-core').Page;
+const v = (id: string, pseudo: string, rond: string) => ({ id, pseudo, rond });
+const MARTIN = { id: 'c-martin', nom: 'Les Martin' };
+const THOMAS = v('m-thomas', 'Thomas', 'T');
+/** La plus longue des phrases du jour des maquettes : deux lignes sur l'iPhone SE. */
+const PHRASE = 'Aujourd’hui, tu as fait passer la solidarité collective avant la responsabilité individuelle.';
+const DEUX = [v('m-hugo', 'Hugo', 'H'), v('m-ines', 'Inès', 'I')];
+const SIX = [v('a', 'Hugo', 'H'), v('b', 'Inès', 'I'), v('c', 'Paul', 'P'), v('d', 'Léa', 'L'), v('e', 'Marc', 'M'), v('f', 'Zoé', 'Z')];
+const TEXTE: EtapeRepondre['texte'] = {
+  id: 'T09', titre: 'Des bancs dans chaque parc',
+  lignes: ['Chaque parc public aurait au moins dix bancs.', 'Les communes les installeraient.', 'La règle vaudrait dès 2028.'],
+  raisons: [1, 2, 3, 4].map((rang) => ({ rang: rang as 1 | 2 | 3 | 4, texte: `Une raison inventée, la numéro ${rang}.` })),
+};
+const CLE_WEB = Buffer.from(Uint8Array.from({ length: 65 }, (_x, i) => (i === 0 ? 4 : i))).toString('base64url');
+
+/** L'attente de 18h : des cartes ce soir, deux noms dans un cercle. */
+const attente = (e: Partial<EtapeEnAttendant> = {}, o: Partial<Aujourdhui> = {}): Aujourdhui => ({
+  jour: 'mercredi', repere: { deviner: 'fait', repondre: 'fait', cercles: [] }, bandeau: null, arrivee: null, revoirRevelation: null,
+  etape: { type: 'en_attendant', phraseDuJour: PHRASE, compteARebours: 'revelation', ceSoir: 'cartes', dejaJoue: [{ cercle: 'Famille', visages: DEUX }], ...e },
+  ...o,
+});
+/** 1.13 : aucun cercle n'a trois membres ; rien à deviner, et ce soir un nouveau texte seulement. */
+const incomplet = (e: Partial<EtapeEnAttendant> = {}, o: Partial<Aujourdhui> = {}): Aujourdhui => attente(
+  { compteARebours: 'nouveau_texte', ceSoir: null, dejaJoue: [{ cercle: 'Famille', visages: [THOMAS] }], ...e },
+  { repere: { deviner: 'rien', repondre: 'fait', cercles: [] }, bandeau: 'cercle_incomplet', ...o },
+);
+const repondre = (o: Partial<Aujourdhui> = {}): Aujourdhui => ({
+  jour: 'mercredi', repere: { deviner: 'fait', repondre: 'en_cours', cercles: [] }, bandeau: null, arrivee: null, revoirRevelation: null,
+  etape: { type: 'repondre', rienADeviner: null, texte: TEXTE }, ...o,
+});
+const deviner = (o: Partial<Aujourdhui> = {}): Aujourdhui => ({
+  jour: 'mercredi', repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [] }, bandeau: null, arrivee: null, revoirRevelation: null,
+  etape: {
+    type: 'deviner', ouverte: true, cercle: MARTIN, rang: 1, total: 1, proposes: DEUX,
+    texteHier: { id: 'T08', titre: 'Un texte d’hier inventé', lignes: ['Une ligne.', 'Une autre.', 'Une dernière.'] },
+    raisonsHier: TEXTE.raisons, cartes: [{ id: 'k1', position: 2, raison: 'aucune', pose: null, pourquoi: null, passee: false }],
+  },
+  ...o,
+});
+
+/** Les trois formats de D-112 : deux iPhone (l'application) et un Android (la porte web, la fenêtre de Chrome). */
+type Format = { nom: string; porte: 'app' | 'web'; ecran: { width: number; height: number }; zones: { top: number; bottom: number } | null };
+const SE: Format = { nom: 'iPhone SE 375 × 667', porte: 'app', ecran: { width: 375, height: 667 }, zones: { top: 20, bottom: 0 } };
+const I15: Format = { nom: 'iPhone 15 393 × 852', porte: 'app', ecran: { width: 393, height: 852 }, zones: { top: 59, bottom: 34 } };
+const A360: Format = { nom: 'Android 360 × 780', porte: 'web', ecran: { width: 360, height: 780 }, zones: null };
+const FORMATS = [SE, I15, A360];
+
+/** Ouvre Aujourd'hui sur `a`. `accord` : l'accord d'iOS (ou de Chrome) pour le message de 18h, à demander par défaut ;
+ *  `apresDemande` : la réponse de la fenêtre d'accord. */
+async function ouvrir(a: Aujourdhui, o: { format?: Format; theme?: Theme; accord?: 'a_demander' | 'deja'; apresDemande?: 'accepte' | 'refuse'; defi?: boolean } = {}): Promise<PageOuverte> {
+  const f = o.format ?? I15;
+  const web = f.porte === 'web';
+  const ETAT: Etat = {
+    session: 'compte', parcours: { etape: 'jeu' }, accordAJour: true, revelationAOuvrir: false, annonces: [],
+    defi: o.defi ? { invitant: THOMAS, faits: 3 } : null,
+    voies: web ? { apple: false, google: true, email: false } : { apple: true, google: false, email: false },
+    message: web ? { disponible: true, cleWeb: CLE_WEB } : { disponible: true },
+  };
+  const api = (d: Demande) => {
+    switch (d.route) {
+      case 'GET /api/etat': return enveloppe(ETAT);
+      case 'GET /api/aujourdhui': return enveloppe(a);
+      case 'POST /api/abonnement': case 'POST /api/abonnement/web': return enveloppe({ abonne: true });
+      case 'POST /api/repondre/ouvrir': case 'POST /api/vu': case 'POST /api/geste': case 'POST /api/deviner/ouvrir': return enveloppe({ note: true });
+      default: return erreur('introuvable', 404);
+    }
+  };
+  const deja = o.accord === 'deja';
+  const pont: ReglagesPont = {
+    jeton: 'j'.repeat(43), accord: deja ? 'granted' : 'prompt',
+    ...(o.apresDemande ? { accordApresDemande: o.apresDemande === 'accepte' ? 'granted' : 'denied' } : {}),
+  };
+  const p = web
+    ? await ouvrirPage({ porte: 'web', taille: 'android360', theme: o.theme ?? 'clair', api,
+      web: { jeton: 'C'.repeat(43), notifications: deja ? 'accordees' : o.apresDemande === 'refuse' ? 'refusees' : 'a_demander' } })
+    : await ouvrirPage({ taille: f === SE ? 'iphoneSE' : 'iphone15', theme: o.theme ?? 'clair', ecran: f.ecran, pont, api });
+  // La porte web refuse `ecran` (harnais.ts) : la fenêtre de Chrome est posée après l'ouverture.
+  if (web) await p.page.setViewportSize(f.ecran);
+  if (f.zones) {
+    const cdp = await p.contexte.newCDPSession(p.page);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: f.zones } as never);
+  }
+  return p;
+}
+
+/** Les polices chargées, la mise en page posée. */
+const posee = async (page: Page) => { await page.evaluate('document.fonts.ready.then(() => undefined)'); await page.waitForTimeout(100); };
+const un = (x: string) => x.replace(/\s+/g, ' ').trim();
+
+/** Ce qui dépasse sous le pli de la zone qui défile (0 : rien), et les boutons qu'on ne voit pas en entier. */
+async function pli(page: Page): Promise<{ deborde: number; caches: string[] }> {
+  return page.evaluate(`(() => {
+    const c = document.querySelector('section.ecran > .corps');
+    const fin = Math.min(window.innerHeight, c.getBoundingClientRect().top + c.clientHeight);
+    const caches = [...document.querySelectorAll('section.ecran button')].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return r.height > 0 && c.contains(b) && r.bottom > fin + 0.5;
+    }).map((b) => (b.getAttribute('aria-label') || b.innerText).trim());
+    return { deborde: c.scrollHeight - c.clientHeight, caches };
+  })()`) as Promise<{ deborde: number; caches: string[] }>;
+}
+
+describe('l’attente de 18h, revue (partie 1.4)', () => {
+  // Les variantes de la carte du soir : la question vient du serveur ; le compte à rebours dit l'heure du rendez-vous ;
+  // sans question, il passe en grand. La frise dit la même chose que le compte à rebours.
+  const VARIANTES: { cas: string; etape: Partial<EtapeEnAttendant>; sansChamp?: true; repere?: Aujourdhui['repere']; question: string | null; rebours: string; soir: string }[] = [
+    { cas: 'des cartes', etape: { ceSoir: 'cartes' }, question: 'Qui avait dit quoi ?', rebours: 'Révélation à 18h, dans 8 h 00', soir: 'Révélation' },
+    { cas: 'le vote seul', etape: { ceSoir: 'vote' }, repere: { deviner: 'rien', repondre: 'fait', cercles: [] },
+      question: 'Qu’a voté l’Assemblée ?', rebours: 'Révélation à 18h, dans 8 h 00', soir: 'Révélation' },
+    { cas: 'les titres seuls', etape: { ceSoir: 'titres' }, repere: { deviner: 'rien', repondre: 'fait', cercles: [] },
+      question: null, rebours: 'Révélation à 18h, dans 8 h 00', soir: 'Révélation' },
+    { cas: 'rien ne se révèle', etape: { compteARebours: 'nouveau_texte', ceSoir: null }, repere: { deviner: 'rien', repondre: 'fait', cercles: [] },
+      question: null, rebours: 'Nouveau texte à 18h, dans 8 h 00', soir: 'Nouveau texte' },
+    { cas: 'un serveur sans le champ (une version d’avant)', etape: {}, sansChamp: true, question: null, rebours: 'Révélation à 18h, dans 8 h 00', soir: 'Révélation' },
+  ];
+  for (const x of VARIANTES) {
+    test(`la carte du soir, ${x.cas} : ${x.question ?? 'pas de question'}, « ${x.rebours} »`, async () => {
+      const a = attente(x.etape, x.repere ? { repere: x.repere } : {});
+      if (x.sansChamp) delete (a.etape as { ceSoir?: unknown }).ceSoir;
+      const o = await ouvrir(a);
+      try {
+        await attendreEcran(o.page, 'en_attendant');
+        assert.deepEqual(await verifierEcran(o.page), []);
+        const carte = o.page.locator('section.ecran .corps > .soiree');
+        assert.equal(await carte.count(), 1);
+        assert.deepEqual((await carte.locator('.accroche').allInnerTexts()).map(un), x.question === null ? [] : [x.question]);
+        assert.equal(un(await carte.locator('[role="timer"]').innerText()), x.rebours);
+        // Sans question, le compte à rebours passe en grand, dans la police des titres (partie 1.4).
+        const taille = await o.page.evaluate("parseFloat(getComputedStyle(document.querySelector('.soiree .rebours')).fontSize)") as number;
+        if (x.question === null) assert.ok(taille > 20, `${taille} px`); else assert.ok(taille <= 16.5, `${taille} px`);
+        assert.equal((await carte.getAttribute('class'))?.includes('sans-accroche'), x.question === null);
+        // La frise : « 18h » dans le rond, le même mot que le compte à rebours dessous, lu en une phrase.
+        assert.equal((await o.page.locator('.frise .verbe').allInnerTexts())[2], x.soir);
+        assert.ok((await lireFrise(o.page))?.lu.endsWith(`${x.soir} à 18h.`));
+        assert.deepEqual(o.erreurs, []);
+        assert.deepEqual(o.refusees, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+
+  test('le message de 18h dans la carte : à demander, déjà accordé, puis accepté ou refusé au toucher', async () => {
+    const dans = async (o: PageOuverte) => (await o.page.locator('.soiree').innerText()).replace(/\s+/g, ' ').trim();
+    // À demander : le bouton, puis sa phrase, sous le compte à rebours ; ni titre, ni cadre à lui.
+    let o = await ouvrir(attente(), { apresDemande: 'accepte' });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      assert.equal(await dans(o), 'Qui avait dit quoi ? Révélation à 18h, dans 8 h 00 Recevoir le message de 18h Un message chaque soir. Pas de relance.');
+      assert.equal(await o.page.locator('.soiree .soiree-message :is(h2, h3, .label, .box)').count(), 0);
+      await o.page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
+      await o.page.locator('.soiree-message', { hasText: 'C’est fait. À 18h.' }).waitFor();
+      assert.equal(await o.page.locator('.soiree-message button').count(), 0);
+      assert.deepEqual(await verifierEcran(o.page), []);
+    } finally {
+      await o.fermer();
+    }
+    // Refusé : la phrase de toujours, sans changement.
+    o = await ouvrir(attente(), { apresDemande: 'refuse' });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      await o.page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
+      await o.page.locator('.soiree-message', { hasText: 'Pas de message, c’est noté.' }).waitFor();
+      assert.ok((await dans(o)).endsWith('Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.'));
+    } finally {
+      await o.fermer();
+    }
+    // Déjà accordé : la carte ne garde que la question et le compte à rebours.
+    o = await ouvrir(attente(), { accord: 'deja' });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      await o.page.waitForTimeout(300);
+      assert.equal(await dans(o), 'Qui avait dit quoi ? Révélation à 18h, dans 8 h 00');
+      assert.equal(await o.page.locator('.soiree-message').count(), 0);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('qui a déjà joué : une phrase qui dit les noms, cinq ronds au plus, cachés à VoiceOver ; un cercle par ligne', async () => {
+    const cas: [EtapeEnAttendant['dejaJoue'], string[], number[]][] = [
+      [[{ cercle: 'Famille', visages: [THOMAS] }], ['Thomas a déjà joué.'], [1]],
+      [[{ cercle: 'Famille', visages: DEUX }], ['Hugo et Inès ont déjà joué.'], [2]],
+      [[{ cercle: 'Famille', visages: SIX.slice(0, 3) }], ['Hugo, Inès et Paul ont déjà joué.'], [3]],
+      [[{ cercle: 'Famille', visages: SIX.slice(0, 4) }], ['Hugo, Inès, Paul et Léa ont déjà joué.'], [4]],
+      [[{ cercle: 'Famille', visages: SIX }], ['Hugo, Inès, Paul et 3 autres ont déjà joué.'], [5]],
+    ];
+    for (const [dejaJoue, phrases, ronds] of cas) {
+      const o = await ouvrir(attente({ dejaJoue }), { accord: 'deja' });
+      try {
+        await attendreEcran(o.page, 'en_attendant');
+        assert.deepEqual((await o.page.locator('.deja > .p').allInnerTexts()).map(un), phrases);
+        assert.deepEqual(await o.page.locator('.deja .pile').evaluateAll((l) => l.map((e) => e.children.length)), ronds);
+        assert.ok(await o.page.locator('.deja .pile').evaluateAll((l) => l.every((e) => e.getAttribute('aria-hidden') === 'true')));
+        // Les noms ne sont plus sous les ronds.
+        assert.equal(await o.page.locator('.deja .nom, .faces').count(), 0);
+      } finally {
+        await o.fermer();
+      }
+    }
+    // Plusieurs cercles : une phrase par cercle, son nom en tête, dans l'ordre du serveur.
+    const o = await ouvrir(attente({ dejaJoue: [{ cercle: 'Famille', visages: SIX }, { cercle: 'Amis', visages: [v('g', 'Léa', 'L')] }] },
+      { repere: { deviner: 'fait', repondre: 'fait', cercles: [{ nom: 'Famille', etat: 'fait' }, { nom: 'Amis', etat: 'fait' }] } }), { accord: 'deja' });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      assert.deepEqual((await o.page.locator('.deja > .p').allInnerTexts()).map(un),
+        ['Famille · Hugo, Inès, Paul et 3 autres ont déjà joué.', 'Amis · Léa a déjà joué.']);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('VoiceOver lit l’attente dans l’ordre : l’en-tête, la frise en une phrase, la question, le compte à rebours, le message, la phrase, qui a joué', async () => {
+    const o = await ouvrir(attente({}, { revoirRevelation: 'revoir' }));
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      const lu = await o.page.locator('section.ecran > .corps').ariaSnapshot();
+      assert.equal(lu, [
+        '- heading "Aujourd’hui · mercredi" [level=1]',
+        '- button "Revoir la révélation ›"',
+        // (entre apostrophes : le nom contient « : », que la forme de l'arbre met entre guillemets)
+        `- 'img "Ta journée. Deviner : fait. Répondre : fait. Révélation à 18h."'`,
+        '- heading "Qui avait dit quoi ?" [level=2]',
+        '- timer: Révélation à 18h, dans 8 h 00',
+        '- button "Recevoir le message de 18h"',
+        '- text: Un message chaque soir. Pas de relance.',
+        '- status',
+        `- paragraph: ${PHRASE}`,
+        '- button "Voir mon portrait ›"',
+        '- paragraph: Hugo et Inès ont déjà joué.',
+      ].join('\n'));
+      // Le compte à rebours ne parle pas tout seul chaque minute (un minuteur, sans annonce) ; la ligne d'avis, si.
+      assert.equal(await o.page.locator('[role="timer"]').getAttribute('aria-live'), null);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('l’en-tête d’Aujourd’hui : la ligne de la révélation à droite, celle du défi dessous (partie 1.6)', () => {
+  for (const [nom, a] of [['deviner', deviner({ revoirRevelation: 'finir' })], ['repondre', repondre({ revoirRevelation: 'finir' })],
+    ['en_attendant', attente({}, { revoirRevelation: 'finir' })]] as const) {
+    test(`${nom} : « Finir la révélation › » sur la rangée de l’en-tête, « Défi de Thomas à finir › » juste dessous`, async () => {
+      const o = await ouvrir(a, { format: SE, accord: 'deja', defi: true });
+      try {
+        await attendreEcran(o.page, nom);
+        await posee(o.page);
+        assert.deepEqual(await verifierEcran(o.page), []);
+        const enfants = await o.page.locator('section.ecran > .corps > *').evaluateAll((l) => l.slice(0, 3).map((e) => [e.className, e.getAttribute('data-ligne')]));
+        assert.deepEqual(enfants, [['hd', null], ['rouvrir', 'defi'], ['frise', null]]);
+        assert.equal(un(await o.page.locator('.corps > .hd > .rouvrir').innerText()), 'Finir la révélation ›');
+        // Sur la même rangée que le titre : la ligne commence avant la fin du titre, à droite de lui.
+        const [titre, ligne] = await Promise.all(['.corps > .hd > h1', '.corps > .hd > .rouvrir'].map((s) => o.page.locator(s).boundingBox()));
+        assert.ok(titre && ligne && ligne.y < titre.y + titre.height && ligne.x >= titre.x + titre.width, JSON.stringify([titre, ligne]));
+        assert.equal(un(await o.page.locator('[data-ligne="defi"]').innerText()), 'Défi de Thomas à finir ›');
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+
+  test('sans ligne de la révélation : l’en-tête seul sur sa rangée, la ligne du défi dessous', async () => {
+    const o = await ouvrir(attente(), { accord: 'deja', defi: true });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      assert.deepEqual(await o.page.locator('section.ecran > .corps > *').evaluateAll((l) => l.slice(0, 2).map((e) => e.className)), ['hd', 'rouvrir']);
+      assert.equal(await o.page.locator('.corps > .hd > .rouvrir').count(), 0);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('la frise (parties 1.2 et 1.3)', () => {
+  for (const f of FORMATS) {
+    test(`${f.nom} : trois colonnes égales, les ronds à 1/6, 1/2 et 5/6 de la largeur`, async () => {
+      const o = await ouvrir(attente(), { format: f, accord: 'deja' });
+      try {
+        await attendreEcran(o.page, 'en_attendant');
+        await posee(o.page);
+        const m = await o.page.evaluate(`(() => {
+          const ol = document.querySelector('.frise .frise-etapes').getBoundingClientRect();
+          const st = [...document.querySelectorAll('.frise .station')].map((e) => e.getBoundingClientRect().width);
+          const ronds = [...document.querySelectorAll('.frise .rond-etape')].map((e) => { const r = e.getBoundingClientRect(); return (r.left + r.width / 2 - ol.left) / ol.width; });
+          return { st, ronds };
+        })()`) as { st: number[]; ronds: number[] };
+        assert.equal(m.st.length, 3);
+        assert.ok(Math.max(...m.st) - Math.min(...m.st) < 0.5, `colonnes ${m.st.join(', ')}`);
+        for (const [i, part] of [1 / 6, 1 / 2, 5 / 6].entries()) assert.ok(Math.abs((m.ronds[i] ?? 0) - part) < 0.004, `rond ${i + 1} à ${m.ronds[i]}`);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+
+  // Un rond allumé à la fois, celui de maintenant ; le rond de 18h, en rond du soir, quand il est le prochain.
+  const ALLUMAGES: { cas: string; ecran: string; a: Aujourdhui; stations: string[]; allume: number }[] = [
+    { cas: 'Deviner en cours', ecran: 'deviner', a: deviner(), stations: ['station en_cours', 'station a_venir', 'station soir'], allume: 0 },
+    { cas: 'Répondre après Deviner', ecran: 'repondre', a: repondre(), stations: ['station fait', 'station en_cours', 'station soir'], allume: 1 },
+    { cas: 'Répondre, rien à deviner (1.12)', ecran: 'repondre',
+      a: repondre({ repere: { deviner: 'rien', repondre: 'en_cours', cercles: [] }, etape: { type: 'repondre', rienADeviner: 'pour_l_instant', texte: TEXTE } }),
+      stations: ['station rien', 'station en_cours', 'station soir'], allume: 1 },
+    { cas: 'Deviner après une réponse (Répondre fait d’abord)', ecran: 'deviner', a: deviner({ repere: { deviner: 'en_cours', repondre: 'fait', cercles: [] } }),
+      stations: ['station en_cours', 'station fait', 'station soir'], allume: 0 },
+    { cas: 'En attendant (2.5)', ecran: 'en_attendant', a: attente(), stations: ['station fait', 'station fait', 'station soir prochaine'], allume: 2 },
+    { cas: 'En attendant, rien à deviner (1.13)', ecran: 'en_attendant', a: incomplet(), stations: ['station rien', 'station fait', 'station soir prochaine'], allume: 2 },
+  ];
+  for (const x of ALLUMAGES) {
+    test(`un seul rond allumé : ${x.cas}`, async () => {
+      const o = await ouvrir(x.a, { format: SE, accord: 'deja' });
+      try {
+        await attendreEcran(o.page, x.ecran);
+        await o.page.waitForSelector('.frise');
+        assert.deepEqual((await lireFrise(o.page))?.stations, x.stations);
+        assert.deepEqual((await lireFrise(o.page))?.ronds[2], '18h');
+        // Allumé : le halo de miel autour du rond, et son verbe en gras. Un seul, à l'indice attendu.
+        const allumes = await o.page.evaluate(`[...document.querySelectorAll('.frise .station')].map((e) =>
+          getComputedStyle(e.querySelector('.rond-etape')).boxShadow !== 'none' && Number(getComputedStyle(e.querySelector('.verbe')).fontWeight) >= 700)`);
+        assert.deepEqual(allumes, [0, 1, 2].map((i) => i === x.allume));
+        // Le rond du soir, allumé, prend le brou de la révélation ; éteint, il reste creux, comme une étape à venir.
+        const fond = await o.page.evaluate("getComputedStyle(document.querySelector('.frise .station.soir .rond-etape')).backgroundColor") as string;
+        const ecran = await o.page.evaluate("getComputedStyle(document.querySelector('section.ecran')).backgroundColor") as string;
+        if (x.allume === 2) assert.equal(fond, 'rgb(28, 22, 18)'); else assert.equal(fond, ecran);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+});
+
+describe('l’attente se voit d’un bloc, sans défiler (D-112)', () => {
+  // Les états d'attente, du plus léger au plus chargé ; chacun aux trois formats, en clair et en sombre.
+  const ETATS: { cas: string; a: Aujourdhui; accord?: 'deja'; defi?: boolean }[] = [
+    { cas: '2.5, des cartes, le message à demander', a: attente() },
+    { cas: '2.5, le message déjà accordé', a: attente(), accord: 'deja' },
+    { cas: '2.5, le vote seul', a: attente({ ceSoir: 'vote' }, { repere: { deviner: 'rien', repondre: 'fait', cercles: [] } }) },
+    { cas: '2.5, rien ne se révèle', a: attente({ compteARebours: 'nouveau_texte', ceSoir: null }, { repere: { deviner: 'rien', repondre: 'fait', cercles: [] } }) },
+    { cas: '2.5, un jour sans texte', a: attente({ phraseDuJour: null, compteARebours: 'nouveau_texte', ceSoir: null, dejaJoue: [] }) },
+    { cas: '2.5, « Revoir la révélation » et un défi à finir', a: attente({}, { revoirRevelation: 'revoir' }), defi: true },
+    { cas: '2.5, le plus chargé : deux cercles, six noms, « Revoir », un défi, le message',
+      a: attente({ dejaJoue: [{ cercle: 'Famille', visages: SIX }, { cercle: 'Amis', visages: [v('g', 'Léa', 'L')] }] },
+        { revoirRevelation: 'revoir', repere: { deviner: 'fait', repondre: 'fait', cercles: [{ nom: 'Famille', etat: 'fait' }, { nom: 'Amis', etat: 'fait' }] } }),
+      defi: true },
+    { cas: '1.13, le message à demander', a: incomplet() },
+    { cas: '1.13, le message déjà accordé', a: incomplet(), accord: 'deja' },
+    { cas: '1.13, le vote d’hier ce soir', a: incomplet({ compteARebours: 'revelation', ceSoir: 'vote' }) },
+  ];
+  for (const f of FORMATS) {
+    for (const theme of ['clair', 'sombre'] as Theme[]) {
+      test(`${f.nom}, ${theme} : ${ETATS.length} états d’attente, rien sous le pli`, async () => {
+        for (const x of ETATS) {
+          const o = await ouvrir(x.a, { format: f, theme, ...(x.accord ? { accord: x.accord } : {}), ...(x.defi ? { defi: true } : {}) });
+          try {
+            await attendreEcran(o.page, 'en_attendant');
+            await posee(o.page);
+            assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, x.cas);
+            assert.deepEqual(await verifierEcran(o.page), [], x.cas);
+            assert.deepEqual(o.erreurs, [], x.cas);
+          } finally {
+            await o.fermer();
+          }
+        }
+      });
+    }
+  }
+});

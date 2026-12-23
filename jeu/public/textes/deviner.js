@@ -17,10 +17,14 @@ export const DEVINER = Object.freeze({
   repere: Object.freeze({
     deviner: 'Deviner',
     repondre: 'Répondre',
-    soir: '18h',
+    /** La troisième station dit ce qui arrive ; l'heure est dans son rond (aujourdhui-revu-ux-da.md, partie 1.3).
+     *  « Nouveau texte » les soirs où rien ne se révèle (la même règle que le compte à rebours, E1). */
+    soir: 'Révélation',
+    soirSansRevelation: 'Nouveau texte',
+    heure: '18h',
     /** La ligne d'objet sous chaque verbe : la variante, montrée seulement si `FRISE_LIGNE_OBJET` vaut `true`
      *  (composants.js). Les mots de l'option A pour les deux étapes ; pour 18h, ceux de la Direction artistique, qui
-     *  suivent le compte à rebours (« Révélation dans… », « Nouveau texte dans… »). */
+     *  suivent le compte à rebours (« Révélation à 18h… », « Nouveau texte à 18h… »). */
     objet: Object.freeze({
       deviner: 'les réponses d’hier',
       repondre: 'le texte du jour',
@@ -31,10 +35,13 @@ export const DEVINER = Object.freeze({
       nouveauTexte: 'un nouveau texte',
     }),
     /** Ce que VoiceOver lit, à la place des trois stations dessinées : « Ta journée. Deviner : fait. Répondre : en
-     *  cours. 18h : à venir. » ; le rond en pointillé se lit « Rien à deviner. » (premier-jour-ux.md, partie 2). */
+     *  cours. Révélation à 18h. » ; le rond en pointillé se lit « Rien à deviner. » (premier-jour-ux.md, partie 2 ;
+     *  aujourdhui-revu-ux-da.md, partie 1.3). */
     lu: Object.freeze({
       debut: 'Ta journée.',
       etape: '{verbe} : {etat}.',
+      /** La troisième station, toujours à venir : « Révélation à 18h. » ou « Nouveau texte à 18h. ». */
+      soir: '{quoi} à {heure}.',
       rien: 'Rien à deviner.',
       fait: 'fait',
       enCours: 'en cours',

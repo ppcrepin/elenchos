@@ -313,7 +313,8 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
         await page.getByRole('button', { name: 'Valider' }).click();
         await verifie(page, 'en_attendant');
         tout = await texte(page);
-        contient(tout, ['Le message de 18h', 'Ton téléphone va te demander ton accord.', 'Recevoir le message de 18h']);
+        // Le bloc, dans la carte du soir depuis le 24 décembre 2026 (lot A) : le bouton, puis la phrase courte.
+        contient(tout, ['Recevoir le message de 18h', 'Un message chaque soir. Pas de relance.']);
         await capture(page, taille, '3-message');
         await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
         await attendre(async () => (await texte(page)).includes(m('C’est fait. À 18h.')));
@@ -625,7 +626,8 @@ describe('le message de 18h dans Chrome (C7)', () => {
   const versionDe = (page: Page) => page.evaluate(`document.querySelector('meta[name="elenchos-version-web"]').content`) as Promise<string>;
   const marque = (page: Page) => page.evaluate("localStorage.getItem('elenchos.message-impossible')") as Promise<string | null>;
   const compte = (page: Page, quoi: 'abonnements' | 'desabonnements') => page.evaluate(`globalThis.__porteWeb.${quoi}`) as Promise<number>;
-  const leBloc = (page: Page) => page.locator('.box', { hasText: 'Le message de 18h' });
+  /** Le bloc du message de 18h, dans la carte du soir (lot A, 24 décembre 2026 : sans titre ni cadre). */
+  const leBloc = (page: Page) => page.locator('.soiree .soiree-message');
   const interrupteurDuMessage = (page: Page) => page.getByRole('switch', { name: 'Recevoir le message de 18h' });
   const versLesReglages = async (page: Page) => {
     await page.getByRole('button', { name: 'Moi' }).click();
@@ -649,8 +651,8 @@ describe('le message de 18h dans Chrome (C7)', () => {
       await verifie(page, 'en_attendant');
       await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
       await attendre(async () => (await texte(page)).includes(m(IMPOSSIBLE)), 3000);
-      // Le titre de toujours, la phrase à la place de l'explication, sans bouton ni avis.
-      assert.equal(m(await leBloc(page).innerText()).trim(), m(`Le message de 18h ${IMPOSSIBLE}`));
+      // La phrase à la place de l'explication, sans bouton ni avis.
+      assert.equal(m(await leBloc(page).innerText()).trim(), m(IMPOSSIBLE));
       assert.equal(await leBloc(page).getByRole('button').count(), 0, 'sans bouton');
       assert.ok(!(await texte(page)).includes(m('Ça n’a pas marché')));
       assert.deepEqual(await verifierEcran(page), []);
@@ -693,7 +695,7 @@ describe('le message de 18h dans Chrome (C7)', () => {
       })()`);
       await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
       await attendre(async () => (await texte(page)).includes(m(IMPOSSIBLE)));
-      assert.equal(m(await leBloc(page).innerText()).trim(), m(`Le message de 18h ${IMPOSSIBLE}`));
+      assert.equal(m(await leBloc(page).innerText()).trim(), m(IMPOSSIBLE));
       assert.ok(!(await texte(page)).includes(m('Ça n’a pas marché')));
       assert.equal(await marque(page), null, 'aucune marque');
       assert.equal(await compte(page, 'desabonnements'), 1);

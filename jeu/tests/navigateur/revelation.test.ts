@@ -261,10 +261,12 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
       await o.page.locator('button.croix').click();
       await attendreEcran(o.page, 'en_attendant');
       assert.equal(await palette(o.page), null);
-      // La ligne, en haut d'Aujourd'hui (E3) : elle reprend au vote, la dernière étape vue.
+      // La ligne, en haut d'Aujourd'hui (E3) : elle reprend au vote, la dernière étape vue. Depuis le 24 décembre 2026
+      // (lot A), à droite de l'en-tête, sur sa rangée : le dernier élément de la ligne d'en-tête, en tête de l'écran.
       const ligne = o.page.getByRole('button', { name: 'Finir la révélation ›' });
       assert.equal(await ligne.count(), 1);
-      assert.equal(await o.page.locator('.corps > *').first().getAttribute('class'), 'rouvrir');
+      assert.equal(await o.page.locator('.corps > *').first().getAttribute('class'), 'hd');
+      assert.equal(await o.page.locator('.corps > .hd > :last-child').getAttribute('class'), 'rouvrir');
       assert.deepEqual(await verifierEcran(o.page), []);
       await ligne.click();
       await attendreEcran(o.page, 'revelation_vote');
