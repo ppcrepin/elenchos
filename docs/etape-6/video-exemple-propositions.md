@@ -8,9 +8,9 @@
 
 *Retenus par l'orchestrateur : les maisons flottantes et le dirigeable, de Contenu ; les piscines, proposées par les deux, dans la version de Game design. Écartés :*
 - *l'école en forêt, parce qu'un vrai texte sur la classe dehors existe (proposition n° 1631, d'après Contenu) ;*
-- *les chiens, de Game design, que la première version de ce document recommandait. L'orchestrateur ne garde pour la vidéo que des sujets que les recoupements ont passés sans réserve (`rapports/video-exemple-recoupement.md`, `rapports/video-exemple-chiens-second-avis.md`).*
+- *d'autres sujets, retirés par l'orchestrateur par prudence ; le motif n'est pas détaillé ici.*
 
-*Relectures de la première version : Cohérence (`rapports/video-exemple-coherence.md`, compatible avec réserves, 9 écarts) et Vérificateur (`rapports/video-exemple-verification.md`, OK avec corrections, clarté 8/10). Leurs corrections sont appliquées ici ; celles qui portaient sur les chiens sont sans objet. Le dirigeable est recoupé à part (`rapports/video-exemple-dirigeable.md`).*
+*Les relectures et les recoupements avec le lot du jeu sont rangés avec les vérifications du lot, hors de ce dossier, parce qu'ils en parlent (D-070). Ce document est en cours de reprise : la liste des trois exemples n'est pas arrêtée.*
 
 ## Ce qui ne change pas
 
@@ -96,15 +96,15 @@ Deux lignes dépassent l'actuel : la ligne 2 des maisons, d'un signe, et la lign
    `jeu/textes/exemple.json` ne change pas : il sert aux tests et au lot local. C'est un choix de l'orchestrateur, alors que Game design et Contenu prévoyaient de le remplacer. Le texte de la vidéo ne passe donc plus par le contrôle des textes : E2 et E8 sont relues à la main.
 2. **Refaire les captures, puis comparer les mises en page** avec `--controler` : coupures des lignes, hauteur des raisons, place de « Favorable » et de r1. Les touchers dessinés, comme celui de 15,33 s sur r1, doivent tomber au même endroit.
 3. **Rendre la vidéo avec la musique Lumen**, puis la faire relire par Cohérence et par le Vérificateur.
-4. **Ajouter le sujet choisi à la liste des recoupements** des prochaines vagues de textes : aucun texte futur du jeu ne doit s'en approcher tant que la vidéo circule (recoupement, limite 2).
+4. **Ajouter le sujet choisi à la liste des recoupements** des prochaines vagues de textes : aucun texte futur du jeu ne doit s'en approcher tant que la vidéo circule (demande de Contenu).
 
 ## Limites et doutes
 
 1. **Les coupures de lignes.** Le même nombre de signes ne garantit pas les mêmes coupures : il faut les mesurer sur les captures. Si une coupure change, on retouche un mot, sans changer le sens.
 2. **La lecture de la tension n'a été testée sur personne.** Pour les maisons, « idée d'avenir » est le lien le plus faible avec l'innovation, et peut se lire « la tradition ou le changement ». Pour les piscines, « sans chlore » peut se lire comme de la précaution. Le texte est inventé et ne compte dans aucun portrait réel : le risque se limite à une phrase qui semblerait étrange. Les deux rapports proposent un essai avec trois à cinq personnes hors de l'équipe.
 3. **Les ressemblances.**
-   - Avec le lot du jeu : un agent qui a accès au lot a répondu « conflit : non » pour les maisons et pour les piscines, sans rien citer. Pour le dirigeable, un second agent, à qui l'on a posé une question plus stricte (une impression de déjà-vu, un indice sur le vote), a répondu « risque : faible ». Sa confiance est élevée sur l'absence de confusion, moyenne sur l'absence de déjà-vu, et il ne signale aucune ressemblance précise. La même question stricte est posée pour les maisons et les piscines (`rapports/video-exemple-strict.md`).
-   - Avec de vrais textes : Contenu n'a trouvé aucune proposition de loi sur ces sujets, seulement des questions d'élus. Il a cherché sur le web, pas dans la base de l'Assemblée. « Aucun trouvé » ne veut donc pas dire « aucun n'existe ».
+   - Avec le lot du jeu : chaque exemple est recoupé par un agent qui a accès au lot et qui ne cite rien. Les réponses ne sont pas détaillées ici, pour ne rien laisser deviner du lot (D-070). Ces avis sont des lectures, pas des mesures. Le lot n'est pas fini : le contrôle est à refaire à chaque allongement.
+   - Avec de vrais textes : Contenu n'a trouvé aucune proposition de loi des 16e et 17e législatures sur ces sujets. Il a cherché sur le web, pas dans la base de l'Assemblée. « Aucun trouvé » ne veut donc pas dire « aucun n'existe ».
 4. **Les affirmations de fait dans les raisons** (« coûterait cher », « un jour sur deux ») sont des paroles d'orateur, inventées. Elles sont admissibles parce que le texte est présenté comme inventé.
 5. **Le rêve est une affaire de goût.** Aucun des trois textes n'a été montré à une vraie personne.
 6. **Une nuance sur les maisons** (Vérificateur) : « sans prendre un mètre de terrain » peut évoquer le débat sur les sols construits. C'est une interprétation, non retenue comme défaut.
