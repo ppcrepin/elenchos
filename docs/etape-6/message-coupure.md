@@ -12,7 +12,7 @@ Vous ne vouliez pas d'essai à la main, mais quelque chose d'automatique. C'est 
 - Une fois pour toutes, vous vous envoyez un lien par e-mail.
 - En cas de fuite, vous ouvrez ce lien, sur votre iPhone ou votre PC.
 - Vous touchez « Couper le jeu maintenant ».
-- Tous les joueurs voient alors « Elenchos ne répond pas pour l'instant ». Le message de 18h ne part plus.
+- Tous les joueurs voient alors « Elenchos ne répond pas pour l'instant ». Le message de 18h ne part plus : seuls quelques envois déjà en route peuvent encore arriver.
 - Rien n'est effacé.
 - Le jeu reste coupé, même si le serveur redémarre.
 - Le même lien rouvre le jeu.
