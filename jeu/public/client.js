@@ -9,7 +9,7 @@
 // - Toute réponse est une enveloppe `Reponse<T>` ; le client retient la plus récente `fabricationMinimale`.
 // - Un jeton refusé (`non_connecte`) est effacé du trousseau (CONTRAT.md, partie 6). Sur la porte web, le stockage est
 //   commun aux onglets et à l'icône installée : le jeton rangé n'est effacé que s'il est encore celui que la demande a
-//   envoyé (C7).
+//   envoyé (C6).
 // - La porte web (D-094 ; docs/etape-6/android-construction.md, C3) : dans la page servie à /jouer/, un quatrième
 //   en-tête, `Elenchos-Porte: web`, et `Elenchos-Fabrication` porte le numéro écrit par le serveur dans la page. Dans
 //   l'application, `porte` n'est pas donné : rien ne change.
