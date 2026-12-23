@@ -48,7 +48,7 @@
 2. **Une exécution d'`app-testflight.yml`.**
    - Les réglages sont : `envoyer`, l'archive `droits` et l'export `certificat-du-jour`.
    - Elle tourne sur le Mac habituel, ou sur le Mac de secours s'il n'y en a pas de libre.
-   - On alterne les deux jusque vers 23h, puis on reprend demain matin jusqu'à midi, comme D-095. Ce sont des relances au sens de D-092.
+   - On alterne les deux, le jour de l'accord, jusque vers 23h (D-075 : l'accord du jour même). Ce sont des relances au sens de D-092. Au-delà, on redemande.
 3. **Pendant cette exécution :**
    - la clé crée, dans le compte Apple du porteur, un certificat de distribution et deux profils ;
    - Apple valide le fichier deux fois au plus, sans rien déposer ;
@@ -69,7 +69,7 @@
 
 > **Apple a refusé une troisième fois : ma proposition**
 >
-> Ce soir, le Mac a bien fabriqué l'application, et toutes nos vérifications sont passées. Apple a pourtant refusé l'envoi, encore pour la signature. La signature est la marque qui prouve à Apple que l'application vient de vous.
+> Hier soir, le Mac a bien fabriqué l'application, et toutes nos vérifications sont passées. Apple a pourtant refusé l'envoi, encore pour la signature. La signature est la marque qui prouve à Apple que l'application vient de vous.
 >
 > Cette fois, on a lu son message en entier. La piste la plus sérieuse, sans certitude : aujourd'hui, c'est Apple qui pose cette signature pour nous, et c'est elle qu'il refuse. Je propose de ne plus la lui demander. L'outil créera lui-même, dans votre compte Apple, le certificat qui sert à signer, juste pour cet envoi. Vous n'avez rien à faire. Une seule exception : si Apple dit que votre compte a déjà trop de certificats, je vous demanderai d'en retirer un.
 >
@@ -77,7 +77,7 @@
 >
 > Je ne peux pas promettre que ça marche du premier coup : cette partie de l'outil n'a jamais tourné sur un vrai Mac. J'estime les chances entre une sur trois et une sur quatre au premier essai. Un échec nous apprendra au moins où ça bloque : dans notre outil, ou chez Apple. En dernier recours, il reste le plan B : vous fabriquez vous-même la signature sur votre PC, en 50 minutes environ.
 >
-> Pour essayer, je dois mettre l'outil corrigé en ligne, et cela demande votre accord écrit. Le jeu ne change pas. Le serveur se réinstalle, avec le même code. Si le Mac habituel manque ce soir, j'essaie l'autre jusque vers 23h, puis demain matin jusqu'à midi.
+> Pour essayer, je dois mettre l'outil corrigé en ligne, et cela demande votre accord écrit. Le jeu ne change pas. Le serveur se réinstalle, avec le même code. Si le Mac habituel manque, j'essaie l'autre, aujourd'hui jusque vers 23h.
 >
 > *Renvois : `docs/etape-6/certificat-du-jour.md` ; D-054, D-063, D-075, D-082, D-092, D-094, D-095.*
 
@@ -85,7 +85,7 @@
 
 - En-tête : `Apple`
 - Question : « Je mets l'outil corrigé en ligne et je relance l'envoi à Apple ? »
-- Option 1 : **Allez-y (Recommandé)** : je mets en ligne et j'envoie. Chaque essai crée un certificat dans votre compte Apple : il est gardé si l'envoi part, retiré sinon. Si aucun Mac n'est libre, ou si un essai s'arrête avant l'envoi, je réessaie jusque vers 23h, puis demain matin jusqu'à midi.
+- Option 1 : **Allez-y (Recommandé)** : je mets en ligne et j'envoie. Chaque essai crée un certificat dans votre compte Apple : il est gardé si l'envoi part, retiré sinon. Si aucun Mac n'est libre, ou si un essai s'arrête avant l'envoi, je réessaie aujourd'hui, jusque vers 23h.
 - Option 2 : **Plan B d'abord** : rien n'est mis en ligne. Vous fabriquez la signature sur votre PC (50 minutes environ), avec un guide jamais essayé, au moment qui vous convient.
 
 ## Limites et doutes
@@ -100,5 +100,5 @@
 5. **L'étape du certificat n'a pas été déplacée avant l'archive.** La relecture le proposait, pour échouer en 2 minutes au lieu de 15. Ce changement aurait demandé une nouvelle relecture.
 6. **Le journal public** dit encore si le nom est écrit pareil dans la signature et dans le certificat. Un « non » laisserait deviner une lettre accentuée ; un « oui » ne dit rien.
 7. **L'envoi au sort incertain.** C'est l'orchestrateur qui regarde d'abord, par ce que GitHub et le journal montrent. S'il faut ouvrir App Store Connect, il le demande au porteur, par un message à part.
-8. **L'heure.** Si la réponse arrive après 23h, ou demain, les bornes « ce soir » et « jusque vers 23h » sont à réécrire avant d'agir (D-075 : l'accord du jour même).
+8. **L'heure.** Le porteur n'a pas lu la demande le 22 au soir. Elle lui est renvoyée le 23 décembre vers 11h40 : « ce soir » devient « hier soir », et les relances sont bornées au jour de l'accord, jusque vers 23h, sans reprise le lendemain (D-075 : l'accord du jour même). Rien d'autre ne change.
 9. **La branche locale de la version navigateur** n'est pas poussée, pour que `main` reste sans elle tant que l'envoi à Apple n'est pas réglé. C'est un écart à la règle « pousser après chaque commit » de `CLAUDE.md`. Il sera dit au porteur avec la version navigateur.
