@@ -906,6 +906,14 @@ Avis d'UX (`rapports/porte-web-hors-chrome-ux.md`), code de Front-end (`rapports
 3. **Ce qui ne change pas** : l'iPhone (règle 0, D-094 point 2) ; l'écran ne s'affiche que porte allumée.
 4. **Renversable** : ajouter le service d'envoi de Mozilla, ou d'un autre navigateur, demande l'avis de Juridique, une inscription au registre et un changement du serveur.
 
+### D-100 — « Allez-y » écrit d'avance pour la mise à jour du jeudi 24 · Décidé (23 décembre 2026, vers 16h30)
+
+Message du porteur, après le résumé qui annonçait « Jeudi, dans la journée : je vous demanderai un « allez-y ». Il sert à mettre à jour le serveur et à fabriquer la nouvelle version d'essai pour votre iPhone » : « Je te dis d'avance, allez-y. En fait, je suis d'accord. »
+
+1. **Portée retenue par l'équipe, au plus étroit** : la mise à jour du serveur du jeudi 24 (écrans « Ta journée et Moi » et leurs corrections relues, mots de l'invitation sans TestFlight, ligne « déjà vu » de la page « Qui, durée, droits », lot avancé par D-097) et la fabrication de la nouvelle version d'essai pour iPhone, puis `mise-en-ligne` en avance rapide depuis `main`. Donné la veille, il satisfait D-075 point 2 (le jour même suffit) ; la version mise en ligne est celle qui aura passé ses relectures, et l'équipe dit au porteur, avant de l'installer, ce qu'elle contient.
+2. **Hors de cette portée** : l'allumage de la version pour Chrome (questions de D-094 point 3, D-099 et du moment d'allumer, puis son propre « allez-y ») ; l'essai de coupure (D-078 point 3, son propre « allez-y ») ; tout ce qui coûte (D-063). Le code de la version pour Chrome peut partir dans la même mise à jour, éteint (règle 0 : sans `VOIE_WEB`, rien ne change), s'il a passé sa revue.
+3. **Jamais entre 17h30 et 18h30**, ni pendant la relecture d'Apple (D-078 point 1 sauf fuite).
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
