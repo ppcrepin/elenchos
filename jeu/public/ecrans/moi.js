@@ -19,13 +19,15 @@
 // le serveur rend une liste vide ; leur dessin vient avec l'écran complet du portrait), les titres et l'historique
 // (5.2, 5.3), le lien vers Aujourd'hui que propose UX (hors de cette maquette).
 //
-// DEUX VARIANTES, derrière la seule constante `VARIANTE_DE_MOI`, en attendant le choix du porteur :
+// DEUX VARIANTES, derrière la seule constante `VARIANTE_DE_MOI` :
 // - 'tous' : les huit curseurs que le serveur sert, et la phrase validée de 5.11 (« Chaque réponse le précise. Il faut
 //   environ trois mois pour les premiers curseurs nets. ») : l'état « portrait pas encore formé » de la maquette 5.11
-//   (D-014). C'est la valeur tant que le porteur n'a pas choisi ;
+//   (D-014). C'était la valeur jusqu'au 24 décembre 2026 ;
 // - 'touches' : les seuls curseurs dont la tension a reçu au moins une réponse (`CurseurDeMoi.touche`) et, sous la
 //   liste, « Les prochains textes en ajouteront d'autres. » tant qu'il reste une tension sans réponse : la proposition
-//   d'UX. La phrase sous la barre est la même dans les deux variantes, la phrase validée de 5.11 (synthèse du premier
+//   d'UX. C'est la valeur depuis le 24 décembre 2026 : le choix de l'orchestrateur, par délégation du porteur (D-102),
+//   encore relu par Cohérence ; il tient dans cette seule constante, et dans un commit à part, pour pouvoir être retiré
+//   seul. La phrase sous la barre est la même dans les deux variantes, la phrase validée de 5.11 (synthèse du premier
 //   jour, docs/etape-6/premier-jour-propositions.md, désaccord 5 : on la garde, faute d'essai).
 //
 // Le repli : un serveur plus ancien que l'application ne sert pas `GET /api/moi` (`introuvable`). L'onglet montre alors
@@ -49,9 +51,10 @@ import { chargerMoi as chargerMoiEtape2, ongletMoiEtape2, oublierAussi, ouvrirRe
 /** @typedef {import('./type.js').Gestes} Gestes */
 /** @typedef {import('../../src/contrat.ts').Moi} Moi */
 
-/** La variante de la maquette (voir plus haut). Le choix du porteur la fixera ; l'autre partira avec ses mots.
+/** La variante de la maquette (voir plus haut) : 'touches', par délégation du porteur (D-102). Tant que le choix peut
+ *  être renversé, 'tous' reste dans le code ; une fois le choix tenu, elle partira avec ses mots.
  *  @type {'tous' | 'touches'} */
-const VARIANTE_DE_MOI = 'tous';
+const VARIANTE_DE_MOI = 'touches';
 
 const { commun: C, moi: M, reglages: R } = TEXTES;
 

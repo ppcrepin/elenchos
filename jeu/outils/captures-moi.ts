@@ -6,9 +6,10 @@
 // (Thomas et ses réponses sont inventés : tests/navigateur/moi-donnees.ts).
 // - moi-avant : l'écran d'aujourd'hui (le pseudo et « Réglages ») ; c'est aussi celui du repli, quand le serveur ne sert
 //   pas `GET /api/moi` : le répondeur répond `introuvable` ;
-// - moi-tous : la variante 'tous', la valeur du code (les huit curseurs, la phrase validée de 5.11) ;
-// - moi-touches : la variante 'touches' (les seuls curseurs touchés), essayée en remplaçant la constante dans le
-//   fichier servi, comme le test.
+// - moi-tous : la variante 'tous' (les huit curseurs, la phrase validée de 5.11), essayée en remplaçant la constante
+//   dans le fichier servi, comme le test ;
+// - moi-touches : la variante 'touches' (les seuls curseurs touchés), la valeur du code depuis le 24 décembre 2026
+//   (D-102). Jusque-là, c'était l'inverse : les images ne changent pas, seule la façon de les obtenir.
 // Chacune en iPhone 15 (393 × 852 points), avec la barre d'accueil et l'encoche simulées (zones sûres de 59 et 34 px,
 // comme tests/navigateur/barre-onglets.test.ts) ; en iPhone SE (375 × 667, sans zone sûre : « -se ») ; et en iPhone 15
 // sombre (« -sombre »). Écran 2× (786 × 1704 et 750 × 1334 pixels), PNG.
@@ -23,7 +24,7 @@ import {
   attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran,
   type Demande, type OptionsPage, type Taille, type Theme,
 } from '../tests/navigateur/harnais.ts';
-import { MOI_DE_THOMAS, TOUCHES } from '../tests/navigateur/moi-donnees.ts';
+import { MOI_DE_THOMAS, TOUS } from '../tests/navigateur/moi-donnees.ts';
 
 const sortie = resolve(process.argv[2] ?? join(import.meta.dirname, '..', '..', 'docs', 'etape-6', 'captures', 'premier-jour'));
 mkdirSync(sortie, { recursive: true });
@@ -61,7 +62,7 @@ async function capture(sorte: Sorte, taille: TailleIphone, theme: Theme): Promis
   const nom = `moi-${sorte}${taille === 'iphoneSE' ? '-se' : ''}${theme === 'sombre' ? '-sombre' : ''}`;
   const options: OptionsPage = {
     taille, theme, echelle: 2, pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api: repondeur(sorte === 'avant'),
-    ...(sorte === 'touches' ? { remplacer: TOUCHES } : {}),
+    ...(sorte === 'tous' ? { remplacer: TOUS } : {}),
   };
   const o = await ouvrirPage(options);
   try {

@@ -171,7 +171,8 @@ describe('En attendant 18h (2.5)', () => {
       // Le portrait de Moi (« Moi, réduit », fusionné le 23 décembre 2026), pas le seul pseudo des Réglages.
       await o.page.locator('section[data-ecran="moi"] .portrait').waitFor();
       assert.ok((await texte(o.page)).includes('Ton portrait se dessine'));
-      assert.equal(await o.page.locator('.portrait .slider').count(), 8);
+      // La variante de Moi du code, « touches » (D-102, 24 décembre 2026) : les trois curseurs touchés de Thomas.
+      assert.equal(await o.page.locator('.portrait .slider').count(), 3);
       assert.equal(srv.compte('GET /api/moi'), 1);
       assert.deepEqual(await verifierEcran(o.page), []);
       assert.deepEqual(o.erreurs, []);

@@ -25,7 +25,8 @@ export const MOI_DE_THOMAS: Moi = {
   ligne: 'pas_encore_forme',
 };
 
-/** La variante « touchés », essayée en remplaçant la constante dans le fichier servi (harnais.ts, `remplacer`). */
-export const TOUCHES: NonNullable<OptionsPage['remplacer']> = [{
-  fichier: 'ecrans/moi.js', de: "const VARIANTE_DE_MOI = 'tous';", par: "const VARIANTE_DE_MOI = 'touches';",
+/** La variante « tous », essayée en remplaçant la constante dans le fichier servi (harnais.ts, `remplacer`). Depuis le
+ *  24 décembre 2026, la valeur du code est 'touches' (D-102) ; jusque-là, c'était l'inverse (`TOUCHES`). */
+export const TOUS: NonNullable<OptionsPage['remplacer']> = [{
+  fichier: 'ecrans/moi.js', de: "const VARIANTE_DE_MOI = 'touches';", par: "const VARIANTE_DE_MOI = 'tous';",
 }];

@@ -1,8 +1,9 @@
 // L'onglet Moi, réduit (23 décembre 2026 ; public/ecrans/moi.js ; rapports docs/etape-6/rapports/premier-jour-ux.md,
 // partie 3, et premier-jour-direction-artistique.md, partie 2), dans Chromium, avec un répondeur à la place du serveur :
-// - les deux variantes de la maquette, derrière la seule constante `VARIANTE_DE_MOI` : 'tous' (la valeur du code, les
-//   huit curseurs servis, la phrase validée de 5.11) et 'touches' (essayée en remplaçant la constante dans le fichier
-//   servi : les seuls curseurs touchés, la même phrase, « Les prochains textes en ajouteront d'autres. ») ;
+// - les deux variantes de la maquette, derrière la seule constante `VARIANTE_DE_MOI` : 'touches' (la valeur du code
+//   depuis le 24 décembre 2026, par délégation du porteur, D-102 : les seuls curseurs touchés, la phrase validée de
+//   5.11, « Les prochains textes en ajouteront d'autres. ») et 'tous' (essayée en remplaçant la constante dans le
+//   fichier servi : les huit curseurs servis, la même phrase) ;
 // - l'en-tête : « Moi », et « ⚙ Réglages » en clair à côté de la roue, sur la même ligne, aux deux tailles (demande de
 //   Juridique) ; il mène aux Réglages, inchangés, et au retour Moi se relit ;
 // - la barre sans aucun chiffre ; la barre pleine notée vue une fois ;
@@ -22,7 +23,7 @@ import {
   attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran,
   type Demande, type ReglagesPont, type Taille, type Theme,
 } from './harnais.ts';
-import { MOI_DE_THOMAS, TOUCHES } from './moi-donnees.ts';
+import { MOI_DE_THOMAS, TOUS } from './moi-donnees.ts';
 
 after(fermerLesNavigateurs);
 
@@ -102,7 +103,7 @@ function retenue() {
 async function versMoi(o: { taille?: Taille; theme?: Theme; srv: ReturnType<typeof serveur>; variante?: 'tous' | 'touches'; pont?: ReglagesPont }) {
   const p = await ouvrirPage({
     taille: o.taille, theme: o.theme, pont: { jeton: COMPTE, accord: 'granted', ...o.pont }, api: o.srv.repondre,
-    ...(o.variante === 'touches' ? { remplacer: TOUCHES } : {}),
+    ...(o.variante === 'tous' ? { remplacer: TOUS } : {}),
   });
   await attendreEcran(p.page, 'aujourdhui');
   await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
@@ -124,26 +125,28 @@ async function enTete(page: import('playwright-core').Page): Promise<void> {
   assert.ok(b.x > h1.x + h1.width, 'à droite du titre');
 }
 
-describe('Moi, réduit : la variante « tous » (la valeur du code)', () => {
+describe('Moi, réduit : la variante « touches » (la valeur du code)', () => {
   for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
     for (const theme of ['clair', 'sombre', 'soir'] as Theme[]) {
-      test(`${taille}, ${theme}`, async () => {
+      test(`${taille}, ${theme} : les trois curseurs touchés, la phrase de 5.11, « Les prochains textes en ajouteront d'autres. »`, async () => {
         const srv = serveur();
         const p = await versMoi({ taille, theme, srv });
         try {
           assert.deepEqual(await verifierEcran(p.page), []);
           await enTete(p.page);
+          assert.equal(await p.page.locator('.portrait .slider').count(), 3, 'les seuls curseurs touchés');
+          // Dans l'ordre servi, chacun lu avec son état (mots d'UX).
+          assert.deepEqual(await noms(p.page), [
+            'Sécurité ou Liberté : encore flou, plutôt vers Liberté', 'Égalité ou Mérite : encore flou, plutôt vers Égalité',
+            'Précaution ou Innovation : encore flou, entre les deux'].map(m), 'les touchés, dans l’ordre servi');
+          // La même phrase que la variante « tous » (premier-jour-propositions.md, désaccord 5).
           contient(await texte(p.page), ['Moi', 'Réglages', 'Thomas', 'Ton portrait se dessine',
-            'Chaque réponse le précise. Il faut environ trois mois pour les premiers curseurs nets.']);
-          assert.equal(await p.page.locator('.portrait .slider').count(), 8, 'les huit curseurs servis');
-          // Dans l'ordre servi : le premier est Sécurité ou Liberté, lu avec son état (mots d'UX).
-          assert.equal(m((await p.page.locator('.portrait .slider').first().getAttribute('aria-label')) ?? ''),
-            m('Sécurité ou Liberté : encore flou, plutôt vers Liberté'));
+            'Chaque réponse le précise. Il faut environ trois mois pour les premiers curseurs nets.',
+            "Les prochains textes en ajouteront d'autres."]);
           assert.ok(!/\d/.test(await texte(p.page, '.portrait')), 'aucun chiffre dans le portrait');
           assert.equal(await p.page.locator('.barre-portrait[role="img"]').count(), 1);
           // Ce que VoiceOver lit de la barre, pas encore pleine (premier-jour-ux-deux-mots.md, partie 1).
           assert.equal(await p.page.getByRole('img', { name: 'Ta barre se remplit avec tes réponses.' }).count(), 1);
-          assert.equal(await p.page.getByText("Les prochains textes en ajouteront d'autres.").count(), 0);
           // La barre des onglets, sans bouton en bas.
           assert.equal(await p.page.locator('section[data-ecran="moi"] .tabbar').count(), 1);
           assert.equal(await p.page.locator('section[data-ecran="moi"] .bas').count(), 0);
@@ -155,6 +158,28 @@ describe('Moi, réduit : la variante « tous » (la valeur du code)', () => {
       });
     }
   }
+
+  test('aucune tension touchée (un cas qui n’arrive pas) : les huit curseurs, plutôt qu’un portrait vide', async () => {
+    const aucun = { ...MOI_DE_THOMAS, curseurs: MOI_DE_THOMAS.curseurs.map((c) => ({ ...c, touche: false })) };
+    const p = await versMoi({ srv: serveur({ moi: () => aucun }) });
+    try {
+      assert.equal(await p.page.locator('.portrait .slider').count(), 8);
+      assert.equal(await p.page.getByText("Les prochains textes en ajouteront d'autres.").count(), 0);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('les huit tensions touchées : plus de « d’autres » à annoncer', async () => {
+    const tous = { ...MOI_DE_THOMAS, curseurs: MOI_DE_THOMAS.curseurs.map((c) => ({ ...c, touche: true })) };
+    const p = await versMoi({ srv: serveur({ moi: () => tous }) });
+    try {
+      assert.equal(await p.page.locator('.portrait .slider').count(), 8);
+      assert.equal(await p.page.getByText("Les prochains textes en ajouteront d'autres.").count(), 0);
+    } finally {
+      await p.fermer();
+    }
+  });
 
   test('la part posée de la barre suit les crans : 4 sur 60', async () => {
     const p = await versMoi({ srv: serveur() });
@@ -174,50 +199,25 @@ describe('Moi, réduit : la variante « tous » (la valeur du code)', () => {
   });
 });
 
-describe('Moi, réduit : la variante « touches » (la constante remplacée)', () => {
+describe('Moi, réduit : la variante « tous » (la constante remplacée)', () => {
   for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
-    test(`${taille} : les trois curseurs touchés, la même phrase, « Les prochains textes en ajouteront d'autres. »`, async () => {
-      const p = await versMoi({ taille, srv: serveur(), variante: 'touches' });
+    test(`${taille} : les huit curseurs servis, la même phrase, sans « d'autres »`, async () => {
+      const p = await versMoi({ taille, srv: serveur(), variante: 'tous' });
       try {
         assert.deepEqual(await verifierEcran(p.page), []);
         await enTete(p.page);
-        const sliders = p.page.locator('.portrait .slider');
-        assert.equal(await sliders.count(), 3);
-        assert.deepEqual(await noms(p.page), [
-          'Sécurité ou Liberté : encore flou, plutôt vers Liberté', 'Égalité ou Mérite : encore flou, plutôt vers Égalité',
-          'Précaution ou Innovation : encore flou, entre les deux'].map(m), 'les touchés, dans l’ordre servi');
-        const tout = await texte(p.page);
-        // La même phrase que la variante « tous » (premier-jour-propositions.md, désaccord 5).
-        contient(tout, ['Ton portrait se dessine', 'Chaque réponse le précise. Il faut environ trois mois pour les premiers curseurs nets.',
-          "Les prochains textes en ajouteront d'autres."]);
+        assert.equal(await p.page.locator('.portrait .slider').count(), 8, 'les huit curseurs servis');
+        // Dans l'ordre servi : le premier est Sécurité ou Liberté, lu avec son état (mots d'UX).
+        assert.equal(m((await p.page.locator('.portrait .slider').first().getAttribute('aria-label')) ?? ''),
+          m('Sécurité ou Liberté : encore flou, plutôt vers Liberté'));
+        contient(await texte(p.page), ['Ton portrait se dessine', 'Chaque réponse le précise. Il faut environ trois mois pour les premiers curseurs nets.']);
+        assert.equal(await p.page.getByText("Les prochains textes en ajouteront d'autres.").count(), 0);
         assert.deepEqual(p.erreurs, []);
       } finally {
         await p.fermer();
       }
     });
   }
-
-  test('aucune tension touchée (un cas qui n’arrive pas) : les huit curseurs, plutôt qu’un portrait vide', async () => {
-    const aucun = { ...MOI_DE_THOMAS, curseurs: MOI_DE_THOMAS.curseurs.map((c) => ({ ...c, touche: false })) };
-    const p = await versMoi({ srv: serveur({ moi: () => aucun }), variante: 'touches' });
-    try {
-      assert.equal(await p.page.locator('.portrait .slider').count(), 8);
-      assert.equal(await p.page.getByText("Les prochains textes en ajouteront d'autres.").count(), 0);
-    } finally {
-      await p.fermer();
-    }
-  });
-
-  test('les huit tensions touchées : plus de « d’autres » à annoncer', async () => {
-    const tous = { ...MOI_DE_THOMAS, curseurs: MOI_DE_THOMAS.curseurs.map((c) => ({ ...c, touche: true })) };
-    const p = await versMoi({ srv: serveur({ moi: () => tous }), variante: 'touches' });
-    try {
-      assert.equal(await p.page.locator('.portrait .slider').count(), 8);
-      assert.equal(await p.page.getByText("Les prochains textes en ajouteront d'autres.").count(), 0);
-    } finally {
-      await p.fermer();
-    }
-  });
 });
 
 describe('Moi, réduit : les gestes et les états', () => {
@@ -325,7 +325,8 @@ describe('Moi, réduit : ce que dit la revue de code (23 décembre 2026)', () =>
         'Tradition ou Changement : pas encore de réponse', 'Indépendance ou Ouverture : pas encore de réponse', 'État ou Privé : pas encore de réponse',
         'Décision locale ou Décision nationale : pas encore de réponse']],
     ] as const) {
-      const p = await versMoi({ srv: serveur({ moi: () => moi }) });
+      // La variante « tous » : elle seule montre un curseur sans réponse (« pas encore de réponse »).
+      const p = await versMoi({ srv: serveur({ moi: () => moi }), variante: 'tous' });
       try {
         assert.deepEqual(await noms(p.page), attendus.map(m));
         // Les mêmes noms, pour VoiceOver (des images nommées), et la barre lue sans chiffre quand elle est là.
@@ -374,7 +375,7 @@ describe('Moi, réduit : ce que dit la revue de code (23 décembre 2026)', () =>
         return avis !== undefined && portrait !== null && avis.getBoundingClientRect().top < portrait.getBoundingClientRect().top;
       })()`);
       assert.equal(auDessus, true, 'l’avis au-dessus du portrait');
-      assert.equal(await p.page.locator('.portrait .slider').count(), 8);
+      assert.equal(await p.page.locator('.portrait .slider').count(), 3, 'le portrait gardé : les trois curseurs touchés');
     } finally {
       await p.fermer();
     }
