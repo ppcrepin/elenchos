@@ -103,13 +103,21 @@ if (AVIS === null) throw new Error('avis du cercle absent : moins de trois répo
 
 // Ce que la vidéo dessine hors du téléphone, à partir du texte (clé « video » d'ecrans.json).
 // - Les mentions de Juridique (rapports/video-clivant-juridique.md, partie 4 ; rapports/video-loyers-juridique.md,
-//   point 5) : la source du vote, sur les plans du texte ; « Proches et réponses inventés. », sur les plans du cercle.
+//   point 5), adaptées par l'équipe (D-102 ; rapports/video-loyers-coherence.md, corrections 2 et 8). La source du
+//   vote, en deux lignes, sur les plans du texte ; elle dit l'issue, la vidéo n'ayant plus de plan du vote. « Proches et
+//   réponses inventés. », depuis la réponse de « Toi » jusqu'à la fin des plans du cercle.
 // - Le premier curseur du portrait : la tension du texte, dans l'ordre de ses deux valeurs (E2), et le pôle vers lequel
 //   la réponse de « Toi » le fait pencher.
 const majuscule = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+// L'issue dite par la mention : seulement pour un texte adopté au vote définitif (le seul cas de la vidéo).
+if (FICHE.vote.issue !== 'adopte' || FICHE.vote.etape !== 'definitif') throw new Error('la mention de la vidéo suppose un texte adopté définitivement');
+const ISSUE = 'Adopté définitivement';
 const VIDEO = {
   mentions: {
-    scrutin: typographier(`Scrutin n°\u00A0${FICHE.scrutin} du ${dateLongue(FICHE.vote.date)} · Source : Assemblée nationale`),
+    scrutin: [
+      typographier(`${ISSUE} le ${dateLongue(FICHE.vote.date)} · Scrutin n°\u00A0${FICHE.scrutin}`),
+      typographier('Source : Assemblée nationale'),
+    ],
     proches: typographier('Proches et réponses inventés.'),
   },
   portrait: {

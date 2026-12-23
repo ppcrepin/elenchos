@@ -11,7 +11,10 @@
 // Ce que d'autres écrans prennent ici :
 // - `ouvrirInviter(g, cercle, depuis)` : le bouton « Inviter un proche » de 1.13 et « Inviter » de 5.10, 5.13 (2-6) ;
 // - `bandeauArrivee(a, g)` et `bandeauIncomplet(a)` : « Tu as rejoint {nom}. » (1.12) et « Il faut trois joueurs pour
-//   deviner. » (1.13, 5.10), que les étapes d'Aujourd'hui placent où les maquettes les mettent (2-5, 2-6).
+//   deviner. » (1.13, 5.10), que les étapes d'Aujourd'hui placent où les maquettes les mettent (2-5, 2-6). Le premier
+//   dit aussi, une fois, « Ton cercle {nom} est créé. » au créateur que « Plus tard » ou « Retour » ramène d'Inviter
+//   (23 décembre 2026 ; onboarding.md, étape 6 ; docs/etape-6/rapports/premier-jour-ux.md, partie 2). Sur 1.13, En
+//   attendant pose la même phrase que le second, suivie de la raison d'inviter (ecrans/repondre.js, même jour).
 // Ce qui attend l'étape 3 : l'écran d'un proche (toucher un autre visage), les titres passés (5.5), les barres « Où
 // chacun se place » (dessinées si le serveur en envoie), et la fiche d'un texte depuis la surprise de la semaine (2-7).
 
@@ -70,6 +73,12 @@ const memoire = {
   },
   /** Les bandeaux déjà notés comme vus pendant cette ouverture de l'application (un seul envoi chacun). */
   vus: new Set(/** @type {string[]} */ ([])),
+  /** Le cercle que le joueur vient de créer depuis 5.1 (`nommer_cercle`), pour « Ton cercle {nom} est créé. » en haut
+   *  d'Aujourd'hui, une fois (23 décembre 2026). `charge` : Aujourd'hui a déjà été chargé avec lui ; le chargement
+   *  suivant l'efface (`avancerBandeauCree`), comme le serveur efface « Tu as rejoint {nom}. » une fois vu. Gardé dans la
+   *  mémoire du script seulement (P-11).
+   *  @type {null | { nom: string, charge: boolean }} */
+  cree: null,
   /** Un geste de ce module est en cours : ses boutons attendent. */
   occupe: false,
 };
@@ -119,7 +128,10 @@ function touchable(e) {
 function dessinerNommer(vue, g, o) {
   const N = M.nommer;
   // Le bouton attend un nom : son état suit la frappe, sans redessiner l'écran (le champ garderait mal sa saisie).
-  const bouton = btn1(N.creer, () => { if (bouton.getAttribute('aria-disabled') !== 'true') void creerCercle(g); });
+  // Depuis 5.1 (`nommer_cercle`, le parcours), « Plus tard » et « Retour » d'Inviter mènent à Aujourd'hui ; depuis
+  // « + Créer un cercle » de 5.6 (`retour`), à Le Cercle, d'où le joueur est parti.
+  const versAujourdhui = !o.retour;
+  const bouton = btn1(N.creer, () => { if (bouton.getAttribute('aria-disabled') !== 'true') void creerCercle(g, versAujourdhui); });
   const vide = () => memoire.nommer.nom.trim() === '';
   const marquer = () => bouton.setAttribute('aria-disabled', vide() || vue.occupe || memoire.occupe ? 'true' : 'false');
   marquer();
@@ -127,7 +139,7 @@ function dessinerNommer(vue, g, o) {
   if (champ instanceof HTMLInputElement) {
     champ.value = memoire.nommer.nom;
     champ.addEventListener('input', () => { memoire.nommer.nom = champ.value; marquer(); });
-    champ.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') void creerCercle(g); });
+    champ.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') void creerCercle(g, versAujourdhui); });
   }
   return ecran({
     nom: 'nommer_cercle',
@@ -143,12 +155,17 @@ function dessinerNommer(vue, g, o) {
   });
 }
 
-/** « Créer le cercle » : `POST /api/cercle`, puis Inviter (1.14) dans ce cercle. @param {Gestes} g */
-async function creerCercle(g) {
+/** « Créer le cercle » : `POST /api/cercle`, puis Inviter (1.14) dans ce cercle. Après Inviter, le créateur du parcours
+ *  arrive sur Aujourd'hui (onboarding.md, étape 6 : la question du jour), avec, une fois, « Ton cercle {nom} est créé. »
+ *  (23 décembre 2026 ; premier-jour-ux.md, partie 2). @param {Gestes} g @param {boolean} versAujourdhui */
+async function creerCercle(g, versAujourdhui) {
   if (memoire.nommer.nom.trim() === '') return;
   await geste(g, async () => {
     memoire.nommer.avis = null;
+    const pour = generation;
     const r = await g.appeler('POST /api/cercle', { nom: memoire.nommer.nom });
+    // La session a changé pendant la création : rien n'est rangé pour la suivante.
+    if (pour !== generation) return;
     if (!r.joint) { memoire.nommer.avis = C.reseau.injoignable; return; }
     if (!r.reponse.ok) {
       const code = r.reponse.erreur;
@@ -159,7 +176,8 @@ async function creerCercle(g) {
     memoire.nommer = { nom: '', avis: null };
     memoire.choisi = cercle.id;
     memoire.feuille = false;
-    memoire.sous = { sorte: 'inviter', cercle: cercle.id, depuis: 'cercle', ecran: null, lien: null, envoye: false, avis: null };
+    memoire.sous = { sorte: 'inviter', cercle: cercle.id, depuis: versAujourdhui ? 'aujourdhui' : 'cercle', ecran: null, lien: null, envoye: false, avis: null };
+    memoire.cree = versAujourdhui ? { nom: cercle.nom, charge: false } : null;
     g.choisirOnglet('cercle');
     await g.actualiser();
   });
@@ -262,9 +280,12 @@ async function envoyerInvitation(g) {
   const version = s.ecran.accord.version;
   await geste(g, async () => {
     s.avis = null;
+    const pour = generation;
     let lienCree = s.lien;
     if (lienCree === null) {
       const r = await g.appeler('POST /api/inviter', { cercle, accordVersion: version });
+      // La session a changé pendant la demande : le lien de l'ancienne ne part pas.
+      if (pour !== generation) return;
       if (!r.joint) { s.avis = C.reseau.injoignable; return; }
       if (!r.reponse.ok) {
         const code = r.reponse.erreur;
@@ -278,7 +299,8 @@ async function envoyerInvitation(g) {
       s.lien = lienCree;
     }
     const issue = await partager(`${t(M.inviter.message)} ${lienCree}`);
-    if (issue === 'annule') return;
+    // La feuille refermée sous une autre session : rien n'est relu pour elle.
+    if (pour !== generation || issue === 'annule') return;
     s.lien = null;
     s.envoye = true;
     if (issue === 'copie') s.avis = M.inviter.copie;
@@ -288,13 +310,15 @@ async function envoyerInvitation(g) {
 
 /** @param {Gestes} g @param {{ sorte: 'inviter' } & SousInviter} s */
 async function chargerInviter(g, s) {
+  const pour = generation;
   if (s.cercle === null) {
     const l = await g.appeler('GET /api/cercles', null);
+    if (pour !== generation) return;
     if (l.joint && l.reponse.ok) s.cercle = l.reponse.donnees.cercles[0]?.id ?? null;
     if (s.cercle === null) { memoire.sous = null; return; }
   }
   const r = await g.appeler('POST /api/inviter/voir', { cercle: s.cercle });
-  if (!r.joint) return;
+  if (!r.joint || pour !== generation) return;
   if (r.reponse.ok) s.ecran = r.reponse.donnees;
   else if (r.reponse.erreur === 'introuvable') memoire.sous = null;
   // Un chargement ne relit jamais l'état lui-même (sauf session refusée) : relire l'état le relancerait, en boucle.
@@ -310,8 +334,9 @@ export async function chargerCercle(_vue, g) {
   const s = memoire.sous;
   if (s?.sorte === 'inviter') { await chargerInviter(g, s); return; }
   if (s?.sorte === 'nommer') return;
+  const pour = generation;
   const l = await g.appeler('GET /api/cercles', null);
-  if (!l.joint) return;
+  if (!l.joint || pour !== generation) return;
   if (!l.reponse.ok) {
     if (l.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
     // Une session refusée : l'état passe dehors. Jamais de relecture de l'état sur un autre refus : elle relancerait ce
@@ -326,7 +351,7 @@ export async function chargerCercle(_vue, g) {
   memoire.choisi = choisi;
   if (choisi === null) { memoire.cercle = null; return; }
   const r = await g.appeler('POST /api/cercle/voir', { cercle: choisi });
-  if (!r.joint) return;
+  if (!r.joint || pour !== generation) return;
   if (!r.reponse.ok) {
     if (r.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
     return;
@@ -441,10 +466,11 @@ export function ongletCercle(vue, g, onglets) {
 // ---------------------------------------------------------------------------------------------------------------
 // Aujourd'hui : les deux bandeaux que donne la journée (1.12, 1.13, 5.10), pour les écrans des étapes (2-5, 2-6)
 
-/** « Tu as rejoint {nom}. », une seule fois (1.12) : noté vu dès qu'il s'affiche. null s'il n'y a rien à dire.
+/** « Tu as rejoint {nom}. », une seule fois (1.12) : noté vu dès qu'il s'affiche. null s'il n'y a rien à dire. Pour qui
+ *  vient de créer son cercle depuis 5.1, à la même place : « Ton cercle {nom} est créé. » (23 décembre 2026).
  *  @param {Aujourdhui} a @param {Gestes} g @returns {HTMLElement | null} */
 export function bandeauArrivee(a, g) {
-  if (a.arrivee === null) return null;
+  if (a.arrivee === null) return bandeauCree();
   const cercle = a.arrivee.cercle.id;
   const cle = `arrivee:${cercle}`;
   if (!memoire.vus.has(cle)) {
@@ -454,7 +480,45 @@ export function bandeauArrivee(a, g) {
   return band(remplir(M.cercle.arrivee, { nom: a.arrivee.cercle.nom }));
 }
 
-/** « Il faut trois joueurs pour deviner. » (1.13, 5.10), quand aucun de ses cercles n'a trois membres actifs.
+/** « Ton cercle {nom} est créé. », une fois : sur Aujourd'hui, dès son premier dessin après la création, et tant que
+ *  l'écran se redessine sans recharger (un choix de position, la raison puis « Changer ma position »). Le dessin ne
+ *  change rien : c'est le chargement qui l'efface (`avancerBandeauCree`). Rien n'est envoyé au serveur.
+ *  @returns {HTMLElement | null} */
+function bandeauCree() {
+  return memoire.cree === null ? null : band(remplir(M.cercle.cree, { nom: memoire.cree.nom }));
+}
+
+/** À chaque chargement d'un onglet du jeu (ecrans/aujourdhui.js) : le bandeau « créé » vit le temps d'un Aujourd'hui.
+ *  Le premier chargement d'Aujourd'hui le garde ; le suivant (« Valider », le retour au premier plan), ou celui d'un
+ *  autre onglet après lui, l'efface. Avant Aujourd'hui (Inviter, sur Le Cercle), il attend. @param {boolean} surAujourdhui */
+export function avancerBandeauCree(surAujourdhui) {
+  const c = memoire.cree;
+  if (c === null) return;
+  if (c.charge) memoire.cree = null;
+  else if (surAujourdhui) c.charge = true;
+}
+
+/** Le nombre d'oublis : une lecture partie pour l'ancienne session ne range rien pour la suivante. */
+let generation = 0;
+
+/** La session change, ou n'est plus un compte (ecrans.js, `oublierLaSession`) : rien des cercles de l'ancienne ne reste
+ *  dans la mémoire, ni le bandeau d'un cercle qu'elle a créé (P-11 ; revues de code du 23 décembre 2026). */
+export function oublierLeCercle() {
+  generation += 1;
+  memoire.choisi = null;
+  memoire.mesCercles = null;
+  memoire.cercle = null;
+  memoire.pasEncoreServi = false;
+  memoire.feuille = false;
+  memoire.sous = null;
+  memoire.nommer = { nom: '', avis: null };
+  memoire.miroir = { etat: 'a_charger', donnees: null, revele: null, pari: null, avis: null };
+  memoire.vus = new Set();
+  memoire.cree = null;
+}
+
+/** « Il faut trois joueurs pour deviner. » (Deviner, 5.10), quand aucun de ses cercles n'a trois membres actifs. Sur
+ *  1.13, ecrans/repondre.js pose la même phrase avec sa raison d'inviter (23 décembre 2026).
  *  @param {Aujourdhui} a @returns {HTMLElement | null} */
 export function bandeauIncomplet(a) {
   return a.bandeau === 'cercle_incomplet' ? banner(t(M.cercle.incomplet)) : null;
@@ -478,8 +542,9 @@ async function finirLesAnnonces(g) {
 
 /** @param {Gestes} g */
 async function chargerMiroir(g) {
+  const pour = generation;
   const r = await g.appeler('GET /api/miroir', null);
-  if (!r.joint) return;
+  if (!r.joint || pour !== generation) return;
   if (r.reponse.ok) {
     memoire.miroir.donnees = r.reponse.donnees;
     memoire.miroir.etat = 'charge';
@@ -499,7 +564,10 @@ async function parier(g) {
   if (m === null || m.etat !== 'texte' || pari === null) return;
   await geste(g, async () => {
     memoire.miroir.avis = null;
+    const pour = generation;
     const r = await g.appeler('POST /api/miroir/parier', { cercle: m.cercle.id, texte: m.texte.id, pari });
+    // La session a changé pendant le pari : sa réponse ne se range pas pour la suivante.
+    if (pour !== generation) return;
     if (!r.joint) { memoire.miroir.avis = C.reseau.injoignable; return; }
     if (r.reponse.ok) {
       memoire.miroir.revele = r.reponse.donnees;

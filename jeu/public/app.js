@@ -23,7 +23,7 @@
 
 import * as client from './client.js';
 import { butConnexion, choisirEcran, jetonDuLien } from './ecran.js';
-import { charger, dessiner } from './ecrans.js';
+import { charger, dessiner, oublierLaSession, oublierLeParcours, oublierLesFinsDEffacement } from './ecrans.js';
 import { finirLeRetourDeGoogle, preparerLeRetourDeGoogle } from './ecrans/compte.js';
 import * as natif from './natif.js';
 import { TEXTES } from './textes.js';
@@ -60,6 +60,13 @@ const memoire = {
   onglet: 'aujourdhui',
   /** Le jeton d'appareil a été envoyé depuis l'ouverture de l'application. */
   abonnementEnvoye: false,
+  /** La session que disait le dernier état relu, sous le jeton actuel ; null juste après un jeton rangé (inconnue). Si
+   *  l'état suivant en dit une autre sans geste d'ici, la session a disparu (échue, effacée ailleurs).
+   *  @type {'aucune' | 'provisoire' | 'compte' | null} */
+  sessionVue: null,
+  /** Compte les changements de jeton (rangé ou oublié), avant l'écriture du trousseau et encore après : un état lu sous
+   *  l'ancien jeton n'est pas gardé (seconde revue de code du 23 décembre 2026, constat 6). */
+  jetons: 0,
   /** La porte web : la demande d'accord à Chrome attend sa réponse. */
   accordEnCours: false,
 };
@@ -75,6 +82,15 @@ const vue = {
 
 /** @type {string | null} */
 let ecranAffiche = null;
+
+/** Le titre de l'écran a reçu la main, et personne n'a rien touché depuis : seul ce titre-là la reprend au dessin suivant.
+ *  Sur iPhone, toucher un bouton ne lui donne pas le focus : sans cette marque, VoiceOver remonterait au titre à chaque
+ *  choix (seconde revue de code du 23 décembre 2026, constat 2). */
+let titreTenu = false;
+document.addEventListener('focusin', (e) => {
+  titreTenu = e.target instanceof HTMLElement && e.target.matches('#application h1, #application h2');
+}, true);
+for (const n of ['pointerdown', 'keydown', 'click']) document.addEventListener(n, () => { titreTenu = false; }, true);
 
 function affichage() {
   return choisirEcran({
@@ -102,9 +118,14 @@ function rendre() {
   const racine = document.getElementById('application');
   if (!racine) return;
   const v = vueEntiere();
+  // Le titre de l'écran avait la main (VoiceOver le lisait), et rien n'a été touché depuis (`titreTenu`) : le nouveau
+  // dessin la lui rend, sinon elle partirait avec l'écran remplacé (revue de code du 23 décembre 2026, constat 2 ; tous
+  // les écrans). Après un choix, la main reste où le doigt l'a laissée (seconde revue, constat 2).
+  const titreAvant = racine.querySelector('h1, h2');
+  const titreActif = titreTenu && titreAvant !== null && document.activeElement === titreAvant;
   racine.replaceChildren(dessiner(v, gestes));
   const nom = v.affichage.choix.ecran + (v.affichage.choix.ecran === 'jeu' ? `:${v.affichage.choix.onglet}` : '');
-  if (nom !== ecranAffiche) {
+  if (nom !== ecranAffiche || titreActif) {
     ecranAffiche = nom;
     const titre = racine.querySelector('h1, h2');
     if (titre instanceof HTMLElement) titre.focus();
@@ -121,8 +142,28 @@ function messageErreur(code) {
 async function actualiser() {
   vue.occupe = true;
   rendre();
+  const jetons = memoire.jetons;
   const r = await client.appeler('GET /api/etat', null);
+  // Le jeton a changé pendant la lecture : cet état est celui de l'ancien, et rien n'en est gardé. Le geste qui a
+  // changé le jeton mène lui-même la suite (une relecture, ou son écran de fin, comme « C'est effacé. »).
+  if (jetons !== memoire.jetons) {
+    vue.occupe = false;
+    rendre();
+    return;
+  }
   if (r.joint && r.reponse.ok) {
+    // Une session échue, effacée ailleurs ou refusée : rien de l'ancien compte ne reste à l'écran du suivant (P-11).
+    // Disparue sans geste d'ici, elle emporte aussi le parcours en cours, et l'abonnement de l'appareil sera renvoyé à
+    // la prochaine connexion (comme `oublierJeton`).
+    const session = r.reponse.donnees.session;
+    const avant = memoire.sessionVue;
+    memoire.sessionVue = session;
+    if (session === 'aucune') oublierLesFinsDEffacement();
+    if (avant !== null && avant !== 'aucune' && session !== avant) {
+      oublierLaSession({ parcours: true });
+      memoire.abonnementEnvoye = false;
+      vue.message.abonne = false;
+    } else if (session !== 'compte') oublierLaSession();
     memoire.etat = r.reponse;
     memoire.horloge = { horloge: r.reponse.horloge, recuA: performance.now() };
     memoire.reseau = 'ok';
@@ -182,7 +223,7 @@ async function connecter() {
   const resultat = fin.reponse.donnees;
   switch (resultat.etat) {
     case 'connecte':
-      await client.changerJeton(resultat.jeton);
+      await changerJeton(resultat.jeton);
       await actualiser();
       return null;
     case 'compte_inconnu':
@@ -264,13 +305,43 @@ function oublierLien() {
   memoire.lien = null;
 }
 
-/** Ranger le jeton d'une session neuve (la session provisoire du défi, travail 2-2 ; ou un compte) dans le trousseau. */
-const rangerJeton = (/** @type {string} */ jeton) => client.changerJeton(jeton);
+/** Ranger le jeton d'un compte retrouvé par l'accueil (la connexion d'ici, `connecter`) : ce que les écrans gardaient de
+ *  l'ancienne session s'efface, parcours compris (`oublierLaSession`, ecrans.js), avant le jeton rangé, et encore après :
+ *  rien de lu pendant l'écriture du trousseau ne reste (revue de code du 23 décembre 2026, constat 4). @param {string} jeton */
+async function changerJeton(jeton) {
+  oublierLaSession({ parcours: true });
+  memoire.sessionVue = null;
+  memoire.jetons += 1;
+  await client.changerJeton(jeton);
+  memoire.jetons += 1;
+  oublierLaSession({ parcours: true });
+  // Un abonnement de l'appareil par session : il repart pour celle-ci (seconde revue de code, constat 4).
+  memoire.abonnementEnvoye = false;
+  vue.message.abonne = false;
+}
+
+/** Ranger le jeton d'une session neuve pour le parcours qui la demande (la session provisoire du défi, travail 2-2 ; le
+ *  compte créé ou retrouvé, 2-3) : la même chose, sauf le parcours lui-même, qui continue. @param {string} jeton */
+async function rangerJeton(jeton) {
+  oublierLaSession();
+  memoire.sessionVue = null;
+  memoire.jetons += 1;
+  await client.changerJeton(jeton);
+  memoire.jetons += 1;
+  oublierLaSession();
+  memoire.abonnementEnvoye = false;
+  vue.message.abonne = false;
+}
 
 /** Oublier la session (après « Tout effacer » ou la déconnexion, travail 2-9) : le jeton part de la mémoire et du
  *  trousseau, et l'abonnement de cet appareil sera renvoyé à la prochaine connexion. */
 async function oublierJeton() {
+  oublierLaSession();
+  memoire.sessionVue = 'aucune';
+  memoire.jetons += 1;
   await client.oublierJeton();
+  memoire.jetons += 1;
+  oublierLaSession();
   memoire.abonnementEnvoye = false;
   vue.message.abonne = false;
   // La porte web : l'abonnement de ce navigateur part aussi (le serveur a retiré le sien, C7).
@@ -321,6 +392,9 @@ const gestes = {
 function adresseRecue(adresse) {
   const jeton = jetonDuLien(adresse);
   if (jeton === null) return;
+  // Sans session, un lien touché de nouveau repart du texte, rien de choisi : l'iPhone a pu changer de main (seconde
+  // revue de code du 23 décembre 2026, constat 3). Avec une session, le parcours en cours est celui de son titulaire.
+  if (vue.etat === null || vue.etat.session === 'aucune') oublierLeParcours();
   memoire.lien = jeton;
   rendre();
   void charger(vueEntiere(), gestes).then(rendre);

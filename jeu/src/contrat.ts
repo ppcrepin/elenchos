@@ -864,12 +864,23 @@ export type Barre = {
   readonly total: number;
 };
 
+/** Un curseur de Moi : le curseur tel qu'il se dessine, et s'il a déjà été touché (« Moi, réduit », 23 décembre 2026 ;
+ *  `docs/etape-6/rapports/premier-jour-ux.md`, partie 3). `touche` : vrai si tu as répondu à au moins un texte de
+ *  cette tension, entrée comprise, quelle que soit ta réponse. Sans lui, l'application ne distingue pas un curseur
+ *  touché par des réponses Neutre, aussi large qu'au premier jour, d'un curseur jamais touché. Un texte sorti des
+ *  portraits (règle 20) laisse sa tension touchée : la réponse reste, seul son poids part. Les autres routes gardent
+ *  `CurseurAffiche`. */
+export type CurseurDeMoi = CurseurAffiche & {
+  readonly touche: boolean;
+};
+
 /** 4.1 et 5.11 : ton portrait entier (règle 19 : tu vois tout). */
 export type Moi = {
   readonly pseudo: string;
   /** Les huit curseurs, dans l'ordre de la règle 19 : nets d'abord (du plus éloigné du milieu au plus proche, puis du
-   *  plus grand poids), puis les flous (du plus étroit au plus large), puis l'ordre des tensions. */
-  readonly curseurs: readonly CurseurAffiche[];
+   *  plus grand poids), puis les flous (du plus étroit au plus large), puis l'ordre des tensions. Toujours les huit ;
+   *  `touche` dit lesquels ont déjà reçu une réponse. */
+  readonly curseurs: readonly CurseurDeMoi[];
   /** Tous tes tempéraments (R9), dans l'ordre L'Original, Le Pont, Le Mesuré, Le Tranché. */
   readonly temperaments: readonly TemperamentAffiche[];
   /** null une fois pleine et montrée (règle 18). */

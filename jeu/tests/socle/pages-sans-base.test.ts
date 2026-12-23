@@ -156,6 +156,8 @@ test('la page publique (N1) : ses mots, typographiés ; le lien vers « Qui, dur
     assert.ok(r.includes(`<h1>Elenchos</h1>`));
     assert.ok(r.includes(echapper(typographier(m.publique.texte))));
     assert.ok(r.includes(echapper(typographier('Elenchos s’installe depuis l’App Store. Dans l’application, crée ton cercle, ou touche le lien d’invitation qu’un proche t’a envoyé.'))));
+    // Avec LIEN_APP_STORE, la page ne nomme jamais TestFlight.
+    assert.ok(!r.toLowerCase().includes('testflight'));
     assert.ok(r.includes(`<a class="lien" href="/confidentialite">Qui, durée, droits</a>`));
     assert.deepEqual(adresses(r).mene, ['/confidentialite']);
     assert.ok(r.includes(`<meta property="og:title" content="Elenchos">`));
@@ -244,6 +246,17 @@ test('la page d’invitation : les trois gestes et N2, ses balises d’aperçu f
   assert.deepEqual(adresses(sansTexte).mene, []);
   assert.ok(!sansTexte.includes('apple-itunes-app') && !sansTexte.includes('class="btn1"'));
   assert.ok(sansTexte.includes(echapper(typographier(m.sansApplication.chercher ?? m.sansApplication.testflight))));
+  // Tant que l'application n'est pas sur l'App Store, le geste 1 dit qu'elle y arrive bientôt, et ne nomme jamais
+  // TestFlight : les proches sur iPhone attendent la sortie (D-098 ; invitation-avant-sortie-ux.md).
+  assert.ok(sansTexte.includes(echapper(typographier('Elenchos arrive bientôt sur l’App Store.'))));
+  assert.ok(!sansTexte.toLowerCase().includes('testflight'));
+  // La page publique aussi (revue de code du 23 décembre 2026, constat 9a) : « arrive bientôt », plus « s'installe
+  // depuis l'App Store », qui serait faux, ni TestFlight.
+  const sansPublique = sans.servir('GET', '/')?.corps.toString('utf8') ?? '';
+  assert.ok(m.publique.invitationTestflight !== undefined);
+  assert.ok(sansPublique.includes(echapper(typographier(m.publique.invitationTestflight))));
+  assert.ok(!sansPublique.includes(echapper(typographier(m.publique.invitation))));
+  assert.ok(!sansPublique.includes('apple-itunes-app') && !sansPublique.toLowerCase().includes('testflight'));
   const avecRepli: MotsDesPages = { ...m, sansApplication: { ...m.sansApplication, chercher: 'Cherche Elenchos dans l’App Store.' } };
   const repli = (await creerPages({ config: lireConfig(env()), lienAppStore: null, mots: avecRepli })).servir('GET', '/invitation')?.corps.toString('utf8') ?? '';
   assert.ok(repli.includes(echapper(typographier('Cherche Elenchos dans l’App Store.'))));

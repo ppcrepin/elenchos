@@ -101,21 +101,22 @@ export const WEB = Object.freeze({
    *  Juridique demande avant l'essai d'un proche (docs/etape-6/rapports/android-juridique.md, « Ce qui bloque », point
    *  1 ; ecrans/reglages.js, `texteDeN6`). Dans l'application iPhone, et à /confidentialite, le texte ne change pas.
    *  - `remplacer` : « ton iPhone » devient « ton téléphone », dans les deux lignes qui le disent ;
-   *  - `ajouts` : deux lignes, chacune après la ligne de sa partie qui commence par `apres`. Celle du message reprend mot
-   *    pour mot la phrase de Juridique ; celle du jeton est écrite d'après son objet (« le jeton gardé dans le
-   *    navigateur »), à relire par Juridique. La carte d'accord ne change pas. */
+   *  - `ajouts` : deux lignes, chacune après la ligne de sa partie qui commence par `apres`. Les deux sont les mots de
+   *    Juridique, mot pour mot (docs/etape-6/rapports/porte-web-juridique-pere.md, 23 décembre 2026) : celle du jeton dit
+   *    tout ce que le navigateur garde (le jeton, les deux marques, de quoi finir une connexion avec Google), sans genre
+   *    (D-011) ; celle du message nomme Google, seul service accepté (D-099). La carte d'accord ne change pas. */
   n6: Object.freeze({
     remplacer: Object.freeze({ de: 'ton iPhone', par: 'ton téléphone' }),
     ajouts: Object.freeze([
       Object.freeze({
         partie: 'Ce qui est gardé',
         apres: 'Si tu l’acceptes, l’adresse technique',
-        ligne: 'Un jeton de connexion est gardé dans le navigateur, pour que tu restes connecté. « Me déconnecter » et « Tout effacer » l’en retirent.',
+        ligne: 'Ton navigateur garde un jeton de connexion : un code qui te reconnaît, pour que tu n’aies pas à te reconnecter. « Me déconnecter » et « Tout effacer » l’effacent. Il garde aussi deux marques : l’une pour ne te proposer l’icône qu’une fois, l’autre pour savoir si le message de 18h peut arriver ici. Pendant une connexion avec Google, il garde dix minutes au plus de quoi la finir.',
       }),
       Object.freeze({
         partie: 'Où, et chez qui',
         apres: 'Le message de 18h passe par Apple',
-        ligne: 'Le message de 18h passe dans un navigateur, par le service de ce navigateur (Google pour Chrome), chiffré.',
+        ligne: 'Dans un navigateur, le message de 18h passe par Google, qui achemine les messages de Chrome. Ce qui t’arrive ainsi est chiffré : Google ne peut pas le lire. Il voit seulement qu’un message d’Elenchos arrive, et quand.',
       }),
     ]),
   }),

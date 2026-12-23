@@ -2,8 +2,9 @@
 // Les écrans des Réglages (CONTRAT.md, 2.12 ; partie 9, point 11). Travail 2-9 : seul auteur de ce fichier pendant
 // l'étape 2. Les mots : textes/reglages.js. Les blocs : composants.js.
 //
-// - L'onglet Moi de l'étape 2, réduit au pseudo et à l'entrée des Réglages (plan-etape2.md, partie 1) : le portrait
-//   vient à l'étape 3 (ecrans/moi.js le reprendra) ;
+// - L'onglet Moi de l'étape 2, réduit au pseudo et à l'entrée des Réglages (plan-etape2.md, partie 1). Depuis « Moi,
+//   réduit » (23 décembre 2026), ecrans/moi.js dessine le portrait et n'appelle plus cet écran que si le serveur ne sert
+//   pas encore `GET /api/moi` (`introuvable`) ; il prend ici `sousEcranDeMoi`, `ouvrirReglages` et `oublierAussi` ;
 // - 5.7, les Réglages : le pseudo et « Changer de pseudo » ; la voie (« Connexion : Apple ») ; « Me déconnecter » ; les
 //   cercles ; le message de 18h, coupé ou rallumé pour tous ses appareils (D-029) ; « Qui, durée, droits » (N6) ;
 //   « Emporter mes données » (P-36) ; « Compter mes gestes dans les totaux » (D-066, point 3) ; la date de l'arrêt du
@@ -80,17 +81,49 @@ function aller(ou) {
   memoire.avisChamp = null;
 }
 
-/** Tout oublier : après l'effacement ou la déconnexion, rien de l'ancien compte ne reste dans la mémoire (P-11). */
-function oublier() {
-  memoire.ou = 'moi';
-  memoire.depuis = 'reglages';
+/** Ce que d'autres écrans gardent de ce compte, à oublier avec le reste (le portrait de Moi, ecrans/moi.js).
+ *  @type {(() => void)[]} */
+const aOublierAussi = [];
+
+/** Fait oublier aussi, après l'effacement ou la déconnexion, ce qu'un autre écran garde du compte (P-11).
+ *  @param {() => void} f */
+export function oublierAussi(f) {
+  aOublierAussi.push(f);
+}
+
+/** Le nombre d'oublis : une lecture partie pour l'ancien compte ne range rien pour le suivant. */
+let generation = 0;
+
+/** La session change, ou n'est plus un compte, ou l'effacement vient de réussir (ecrans.js, `oublierLaSession` ; revue
+ *  de code de « Moi, réduit », constats 1 et 8) : ce qui vient du compte s'oublie, ici et dans les écrans inscrits par
+ *  `oublierAussi` (le portrait de Moi). L'écran où l'on est ne change pas : l'écran de fin d'un effacement reste
+ *  jusqu'à « Fermer ». */
+export function oublierLeCompte() {
+  generation += 1;
+  for (const f of aOublierAussi) f();
+  // Un sous-écran des Réglages (le pseudo, « Tout effacer ? »…) ne reste pas ouvert pour la session suivante ; l'écran de
+  // fin d'un effacement, si (revue de code du 23 décembre 2026, constat 3).
+  if (memoire.ou !== 'efface') memoire.ou = 'moi';
   memoire.reglages = null;
   memoire.etatReglages = 'a_charger';
-  memoire.droits = null;
   memoire.emporter = { ouvert: false, fichier: null, avis: null };
-  memoire.signaler = { ouvert: false, avis: null };
   memoire.nouveauPseudo = '';
   memoire.avisChamp = null;
+}
+
+/** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. », laissé sans « Fermer », ne
+ *  revient pas pour la personne suivante (seconde revue de code du 23 décembre 2026, constat 1). */
+export function oublierLaFinDEffacement() {
+  if (memoire.ou === 'efface') oublier();
+}
+
+/** Tout oublier : après l'effacement ou la déconnexion, rien de l'ancien compte ne reste dans la mémoire (P-11). */
+function oublier() {
+  oublierLeCompte();
+  memoire.ou = 'moi';
+  memoire.depuis = 'reglages';
+  memoire.droits = null;
+  memoire.signaler = { ouvert: false, avis: null };
   memoire.avis = null;
   memoire.efface = null;
 }
@@ -116,8 +149,10 @@ async function geste(g, f) {
 
 /** `GET /api/reglages`. @param {Gestes} g */
 async function chargerReglages(g) {
+  const pour = generation;
   memoire.etatReglages = 'en_cours';
   const r = await g.appeler('GET /api/reglages', null);
+  if (pour !== generation) return;
   memoire.etatReglages = 'charge';
   if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatReglages = 'a_charger'; return; }
   if (!r.reponse.ok) {
@@ -127,6 +162,18 @@ async function chargerReglages(g) {
     return;
   }
   memoire.reglages = r.reponse.donnees;
+}
+
+/** L'écran de l'onglet Moi où l'on est : 'moi' sur l'onglet lui-même, sinon les Réglages et ce qui en part. Lu par
+ *  ecrans/moi.js, qui ne dessine le portrait que sur 'moi'. @returns {Vue2} */
+export function sousEcranDeMoi() {
+  return memoire.ou;
+}
+
+/** « ⚙ Réglages », en haut de Moi (ecrans/moi.js) : les Réglages (5.7), tels qu'ils étaient. @param {Gestes} g */
+export function ouvrirReglages(g) {
+  aller('reglages');
+  g.rendre();
 }
 
 /** Ce que l'onglet Moi va chercher quand il s'ouvre, puis à chaque nouvel état. @param {Vue} _vue @param {Gestes} g */
@@ -146,7 +193,9 @@ export async function lireDroits(g) {
 
 /** `GET /api/droits`, pour N6 et « Signaler un problème ». @param {Gestes} g */
 async function chargerDroits(g) {
+  const pour = generation;
   const d = await lireDroits(g);
+  if (pour !== generation) return;
   if (d === null) { memoire.avis = C.reseau.injoignable; return; }
   memoire.droits = d;
 }
@@ -158,7 +207,10 @@ function basculerMessage(vue, g) {
   const allume = messageAllume(vue, r);
   void geste(g, async () => {
     if (allume || !r.message.actif) {
+      const pour = generation;
       const x = await g.appeler('POST /api/message', { actif: !allume });
+      // La session a changé pendant l'échange : les Réglages d'avant ne reviennent pas dans la mémoire.
+      if (pour !== generation) return;
       if (!x.joint) { memoire.avis = C.reseau.injoignable; return; }
       if (!x.reponse.ok) { memoire.avis = g.messageErreur(x.reponse.erreur); return; }
       memoire.reglages = { ...r, message: { actif: x.reponse.donnees.actif } };
@@ -178,7 +230,9 @@ function basculerMesures(g) {
   const r = memoire.reglages;
   if (r === null) return;
   void geste(g, async () => {
+    const pour = generation;
     const x = await g.appeler('POST /api/reglages/mesures', { compter: !r.mesures.compter });
+    if (pour !== generation) return;
     if (!x.joint) { memoire.avis = C.reseau.injoignable; return; }
     if (!x.reponse.ok) { memoire.avis = g.messageErreur(x.reponse.erreur); return; }
     memoire.reglages = { ...r, mesures: { compter: x.reponse.donnees.compter } };
@@ -191,7 +245,9 @@ function changerPseudo(g) {
   if (nouveau === '') return;
   void geste(g, async () => {
     memoire.avisChamp = null;
+    const pour = generation;
     const x = await g.appeler('POST /api/reglages/pseudo', { pseudo: nouveau });
+    if (pour !== generation) return;
     if (!x.joint) { memoire.avis = C.reseau.injoignable; return; }
     if (x.reponse.ok) {
       const r = memoire.reglages;
@@ -245,8 +301,10 @@ function toutEffacer(g) {
 
 /** Le fichier de « Emporter mes données », demandé à l'ouverture de la feuille. @param {Gestes} g */
 async function chargerLeFichier(g) {
+  const pour = generation;
   const x = await g.appeler('GET /api/reglages/donnees', null);
-  if (!memoire.emporter.ouvert) return;
+  // Le fichier de l'ancien compte ne se range jamais pour le suivant.
+  if (pour !== generation || !memoire.emporter.ouvert) return;
   if (!x.joint) { memoire.emporter.avis = C.reseau.injoignable; return; }
   if (!x.reponse.ok) { memoire.emporter.avis = g.messageErreur(x.reponse.erreur); return; }
   memoire.emporter.fichier = x.reponse.donnees;
@@ -306,9 +364,10 @@ function interrupteur(nom, allume, geste, inactif) {
   }, h('span', null, t(nom)), h('i', { 'aria-hidden': 'true' }));
 }
 
-/** @param {string} nom */
-function attente(nom) {
-  return ecran({ nom, corps: h('div', { 'aria-busy': 'true' }) });
+/** Un écran qui attend sa réponse. Avec la barre des onglets pour l'onglet Moi lui-même (« Moi, réduit », 23 décembre
+ *  2026) : elle ne disparaît pas le temps d'une lecture. @param {string} nom @param {HTMLElement | null} [onglets] */
+function attente(nom, onglets = null) {
+  return ecran({ nom, onglets, corps: h('div', { 'aria-busy': 'true' }) });
 }
 
 /** Un champ de texte : son contenu vit dans la mémoire de l'écran, jamais dans le téléphone (P-11).
@@ -333,7 +392,7 @@ export function ongletMoiEtape2(vue, g, onglets) {
   const r = memoire.reglages;
   if (r === null) {
     if (memoire.etatReglages === 'a_charger' && memoire.avis === null) void chargerReglages(g).then(() => g.rendre());
-    return memoire.avis !== null ? ecran({ nom: 'moi', onglets, corps: [titre(C.onglets.moi), avis(memoire.avis)] }) : attente('moi');
+    return memoire.avis !== null ? ecran({ nom: 'moi', onglets, corps: [titre(C.onglets.moi), avis(memoire.avis)] }) : attente('moi', onglets);
   }
   if (memoire.ou === 'reglages') return dessinerReglages(vue, g, r, onglets);
   if (memoire.ou === 'pseudo') return dessinerPseudo(vue, g, r, onglets);

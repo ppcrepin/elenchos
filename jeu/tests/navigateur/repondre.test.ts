@@ -2,6 +2,8 @@
 // du serveur : 2.3 puis 2.4 puis 2.5 aux deux tailles et dans les trois palettes ; 1.12 et 5.12 (rien à deviner) ;
 // 1.13 (cercle incomplet, « Inviter un proche ») ; le refus après 18h ; la réponse prise en retard ; une réponse qui
 // ne part pas (N18), renvoyée une fois au retour du réseau ; le bloc N10 du message de 18h ; un jour sans texte.
+// Depuis le 23 décembre 2026 (docs/etape-6/rapports/premier-jour-ux.md, partie 2) : la frise du jour, la bannière de
+// 5.12 revenue, « C'est fait pour aujourd'hui. » et « Voir mon portrait › » sur 2.5, la raison d'inviter sur 1.13.
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
 // bouton, aucun « % ») ; rien ne part ailleurs que vers le serveur ; le compte à rebours ne lit que l'horloge du
 // serveur ; les mots sont ceux de textes/.
@@ -9,7 +11,9 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Aujourdhui, EtapeEnAttendant, EtapeRepondre, Etat, ReponseFaite } from '../../src/contrat.ts';
-import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
+import {
+  attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme,
+} from './harnais.ts';
 
 after(fermerLesNavigateurs);
 
@@ -147,9 +151,14 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
             'Le message de 18h', 'Chaque soir à 18h, un message : la révélation t’attend. Pas de relance.', 'Recevoir le message de 18h']) {
             assert.ok(dedans(t25, mot), `${mot} dans « ${t25} »`);
           }
-          // Le repère, tout fait (mots-etape2.md, partie 14) ; « Voir mon portrait », caché jusqu'à Moi (étape 3).
-          assert.ok(t25.includes('Deviner — les réponses d’hier · fait') && t25.includes('Répondre — le texte du jour · fait'), t25);
-          assert.ok(!t25.includes('Voir mon portrait'));
+          // La frise, tout fait, 18h allumé ; le titre, puis « Voir mon portrait › » sous la phrase (premier-jour-ux.md, 2).
+          assert.deepEqual(await lireFrise(o.page), {
+            stations: ['station fait', 'station fait', 'station soir prochaine'], ronds: ['', '', ''],
+            lu: 'Ta journée. Deviner : fait. Répondre : fait. 18h : à venir.',
+          });
+          assert.ok(dedans(t25, 'C’est fait pour aujourd’hui.') && dedans(t25, 'Voir mon portrait ›'), t25);
+          const minuscules = t25.toLocaleLowerCase('fr');
+          assert.ok(minuscules.indexOf('c’est fait pour aujourd’hui.') < minuscules.indexOf('ta phrase du jour'), t25);
           // Un seul visage par membre, sans nom de cercle quand il n'y en a qu'un.
           assert.deepEqual(await o.page.locator('.faces .face .nom').allInnerTexts(), ['Hugo', 'Inès']);
           assert.ok(!t25.includes('Famille'));
@@ -202,10 +211,14 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
       await attendreEcran(o.page, 'repondre');
       assert.deepEqual(await verifierEcran(o.page), []);
       const tout = await texte(o.page);
-      for (const mot of ['Aujourd’hui · mardi', 'Tu as rejoint Famille.', 'Rien à deviner pour l’instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner.',
-        'Deviner — les réponses d’hier · rien pour l’instant']) {
+      for (const mot of ['Aujourd’hui · mardi', 'Tu as rejoint Famille.', 'Rien à deviner pour l’instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner.']) {
         assert.ok(dedans(tout, mot), `${mot} dans « ${tout} »`);
       }
+      // La frise : rien à deviner (rond en tirets, jamais barré), Répondre en cours.
+      assert.deepEqual(await lireFrise(o.page), {
+        stations: ['station rien', 'station en_cours', 'station soir'], ronds: ['–', '2', ''],
+        lu: 'Ta journée. Rien à deviner. Répondre : en cours. 18h : à venir.',
+      });
       // La bannière du cercle incomplet n'est pas répétée sur Répondre : celle de 1.12 la dit déjà.
       assert.ok(!tout.includes('Il faut trois joueurs pour deviner.'));
       await attendre(async () => srv.corpsDe('POST /api/vu').length === 1);
@@ -215,23 +228,21 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
     }
   });
 
-  test('5.12 : personne n’a répondu hier ; la bannière part, le repère dit « rien aujourd’hui » (mots-etape2.md, partie 14)', async () => {
+  test('5.12 : personne n’a répondu hier ; la frise montre le rond en tirets, la bannière revient (premier-jour-ux.md, 2)', async () => {
     const srv = serveur({ avant: aRepondre({ rienADeviner: 'aujourd_hui' }, { repere: { deviner: 'rien', repondre: 'en_cours', cercles: [] } }) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'repondre');
       assert.deepEqual(await verifierEcran(o.page), []);
-      const tout = await texte(o.page);
-      assert.ok(tout.includes('Deviner — les réponses d’hier · rien aujourd’hui'), tout);
-      assert.ok(!tout.includes('Rien à deviner aujourd’hui.'));
-      assert.equal(await o.page.locator('.banner').count(), 0);
+      assert.deepEqual((await lireFrise(o.page))?.stations, ['station rien', 'station en_cours', 'station soir']);
+      assert.deepEqual(await o.page.locator('.banner').allInnerTexts(), ['Rien à deviner aujourd’hui.']);
     } finally {
       await o.fermer();
     }
   });
 
   for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
-    test(`1.13, ${taille} : « Nouveau texte dans … », « Il faut trois joueurs pour deviner. », « Inviter un proche » ouvre Inviter`, async () => {
+    test(`1.13, ${taille} : « Nouveau texte dans … », « Il faut trois joueurs pour deviner. » et sa raison, « Inviter un proche » ouvre Inviter`, async () => {
       const a = enAttendant({ compteARebours: 'nouveau_texte', dejaJoue: [{ cercle: 'Famille', visages: [v('m-thomas', 'Thomas', 'T')] }] },
         { repere: { deviner: 'rien', repondre: 'fait', cercles: [] }, bandeau: 'cercle_incomplet' });
       const srv = serveur({ avant: a });
@@ -240,9 +251,21 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
         await attendreEcran(o.page, 'en_attendant');
         assert.deepEqual(await verifierEcran(o.page), []);
         const tout = await texte(o.page);
-        for (const mot of ['Nouveau texte dans 8 h 00', 'Déjà joué aujourd’hui :', 'Thomas', 'Il faut trois joueurs pour deviner.',
-          'Deviner — les réponses d’hier · rien pour l’instant']) {
+        for (const mot of ['C’est fait pour aujourd’hui.', 'Nouveau texte dans 8 h 00', 'Déjà joué aujourd’hui :', 'Thomas',
+          'Il faut trois joueurs pour deviner.', 'Invite un proche : il essaiera de deviner tes 3 premières réponses.']) {
           assert.ok(dedans(tout, mot), `${mot} dans « ${tout} »`);
+        }
+        assert.deepEqual((await lireFrise(o.page))?.stations, ['station rien', 'station fait', 'station soir prochaine']);
+        // La raison d'inviter se lit sans défiler sur l'iPhone 15 (dans Safari, la fenêtre de 393 × 659) : la bannière tient
+        // au-dessus du bas de l'écran. Les captures du 23 décembre 2026 la montrent aussi sur l'iPhone SE de 375 × 667 ;
+        // sur 320 × 568 (la taille « iphoneSE » du harnais), elle est sous le pli, comme l'était l'ancienne bannière.
+        if (taille === 'iphone15') {
+          const visible = await o.page.evaluate(`(() => {
+            const b = document.querySelector('section.ecran .corps .banner').getBoundingClientRect();
+            const bas = document.querySelector('section.ecran .bas').getBoundingClientRect();
+            return b.bottom <= bas.top;
+          })()`);
+          assert.ok(visible, 'la bannière de 1.13 se voit sans défiler');
         }
         await o.page.getByRole('button', { name: 'Inviter un proche' }).click();
         await attendreEcran(o.page, 'inviter');
@@ -287,7 +310,8 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
       assert.deepEqual(await verifierEcran(o.page), []);
       const tout = await texte(o.page);
       assert.ok(tout.includes('Nouveau texte dans 8 h 00'), tout);
-      assert.ok(!tout.includes('Ta phrase du jour') && !tout.includes('Deviner —'), tout);
+      assert.ok(!dedans(tout, 'Ta phrase du jour') && !tout.includes('C’est fait'), tout);
+      assert.equal(await lireFrise(o.page), null);
     } finally {
       await o.fermer();
     }

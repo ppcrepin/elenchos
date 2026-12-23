@@ -78,6 +78,22 @@ const memoire = {
   icone: /** @type {'non' | 'montree' | 'touchee'} */ ('non'),
 };
 
+/** Le nombre d'oublis de la session : une révélation ou une fiche lue pour l'ancienne ne se range pas pour la suivante. */
+let generation = 0;
+
+/** La session change, ou n'est plus un compte (ecrans.js, `oublierLaSession` ; revue de code du 23 décembre 2026,
+ *  constat 1) : la révélation et la fiche de l'ancienne se ferment, sans rien garder, et la palette du soir part. */
+export function oublierLaRevelation() {
+  generation += 1;
+  fermer();
+  memoire.mode = 'auto';
+  memoire.index = 0;
+  memoire.retournee = false;
+  memoire.focus = null;
+  memoire.refermee = false;
+  paletteDuSoir(false);
+}
+
 /** Vrai si ce module tient l'écran du jeu : la révélation ouverte, ou une fiche (ecrans.js le demande avant l'onglet). */
 export function revelationPrendLaMain() {
   return memoire.ouverte || memoire.fiche !== null;
@@ -150,7 +166,9 @@ export function ouvrirFiche(g, texte) {
 async function chargerRevelation(g) {
   if (memoire.etat !== 'a_charger') return;
   memoire.etat = 'en_cours';
+  const pour = generation;
   const r = await g.appeler('GET /api/revelation', null);
+  if (pour !== generation) return;
   if (!r.joint) {
     memoire.etat = 'injoignable';
     return;
@@ -187,8 +205,9 @@ async function chargerFiche(g) {
   const f = memoire.fiche;
   if (f === null || f.etat !== 'a_charger') return;
   f.etat = 'en_cours';
+  const pour = generation;
   const r = await g.appeler('POST /api/fiche', { texte: f.texte });
-  if (memoire.fiche !== f) return;
+  if (pour !== generation || memoire.fiche !== f) return;
   if (!r.joint) f.etat = 'injoignable';
   else if (r.reponse.ok) { f.fiche = r.reponse.donnees; f.etat = 'chargee'; } else f.etat = 'refus';
 }
