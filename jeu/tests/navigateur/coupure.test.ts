@@ -6,7 +6,9 @@
 //   puis le jeu rouvert, « Réessayer » mène à l'accueil ; coupé pendant la partie, le bandeau ;
 // - la porte web (Chrome, sans application ; Chromium seulement, jamais dans la passe WebKit) : la page de /jouer/
 //   reste servie, et elle montre le même écran.
-// Rejoué dans WebKit, sur macOS, par passe-webkit.ts (les deux tests de l'application).
+// - la page /coupure elle-même (revue de code de la coupure, constats 4 et 6) : le jeton quitte l'adresse, reste pour
+//   l'onglet, est effacé au refus ; un serveur muet donne « Ce lien ne marche pas » au bout de 15 secondes.
+// Rejoué dans WebKit, sur macOS, par passe-webkit.ts (les tests de l'application et ceux de la page /coupure).
 
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
@@ -14,6 +16,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, describe, test } from 'node:test';
 import type pg from 'pg';
+import { chromium, webkit, type Browser, type Page } from 'playwright-core';
 import type { Etat } from '../../src/contrat.ts';
 import { lireConfig } from '../../src/serveur/config.ts';
 import { creerCoupure, empreinteDuLienDeCoupure, type Coupure } from '../../src/serveur/coupure.ts';
@@ -148,3 +151,81 @@ if (NAVIGATEUR_PAR_DEFAUT === 'chromium') {
     });
   });
 }
+
+// --- La page /coupure dans un navigateur (revue de code de la coupure, constats 4 et 6) -------------------------------
+// Rejouée dans WebKit par passe-webkit.ts, comme le reste de ce fichier : c'est Safari que le porteur ouvrira.
+
+describe('la page /coupure, dans le navigateur', () => {
+  let navigateur: Browser | null = null;
+  const ouvrir = async () => {
+    navigateur ??= await (NAVIGATEUR_PAR_DEFAUT === 'webkit' ? webkit.launch() : chromium.launch());
+    const contexte = await navigateur.newContext();
+    const page = await contexte.newPage();
+    const erreurs: string[] = [];
+    page.on('pageerror', (e) => erreurs.push(String(e)));
+    return { page, erreurs, fermer: () => contexte.close() };
+  };
+  after(async () => { await navigateur?.close(); });
+  const visible = (page: Page, id: string) => page.locator(`#${id}`).isVisible();
+  // Sans « dom » dans le typage du serveur : ce qui tourne dans la page s'écrit en texte.
+  const range = (page: Page) => page.evaluate("sessionStorage.getItem('elenchos-coupure')") as Promise<string | null>;
+  const toucherDeNouveau = (page: Page, fragment: string) => page.evaluate(`location.hash = ${JSON.stringify(fragment)}`);
+
+  test('le lien : le jeton quitte l’adresse, reste pour l’onglet ; couper, recharger ; un lien refusé efface le jeton', async () => {
+    const m = await monter({ coupe: false, etat: etat({}) });
+    const o = await ouvrir();
+    try {
+      await o.page.goto(`${m.adresse}/coupure#${m.jeton}`);
+      await o.page.locator('#ouvert').waitFor();
+      assert.equal(o.page.url(), `${m.adresse}/coupure`, 'le jeton a quitté la barre d’adresse');
+      assert.equal(await range(o.page), m.jeton);
+      await o.page.getByRole('button', { name: 'Couper le jeu maintenant' }).click();
+      await o.page.locator('#coupe').waitFor();
+      assert.match(await o.page.locator('#depuis').innerText(), /^Le jeu est coupé depuis 12\u00a0h\u00a000\.$/);
+      assert.equal(m.coupure.estCoupe(), true);
+      // Rechargée (Safari recharge un onglet laissé de côté) : l'état revient sans redemander le lien.
+      await o.page.reload();
+      await o.page.locator('#coupe').waitFor();
+      assert.equal(await visible(o.page, 'refuse'), false);
+      // Le lien touché de nouveau dans le même onglet, mais faux (un lien retiré) : refusé, et le jeton n'est plus gardé.
+      await toucherDeNouveau(o.page, jetonAuHasard());
+      await o.page.locator('#refuse').waitFor();
+      assert.equal(o.page.url(), `${m.adresse}/coupure`);
+      assert.equal(await range(o.page), null, 'le jeton refusé est effacé');
+      await o.page.reload();
+      await o.page.locator('#refuse').waitFor();
+      // Un fragment mal formé n'est jamais rangé.
+      await o.page.goto(`${m.adresse}/coupure#pas-un-jeton`);
+      await o.page.locator('#refuse').waitFor();
+      assert.equal(await range(o.page), null);
+      // Le bon lien, touché de nouveau dans le même onglet : l'état revient.
+      await toucherDeNouveau(o.page, m.jeton);
+      await o.page.locator('#coupe').waitFor();
+      assert.equal(await range(o.page), m.jeton);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+      await m.fin();
+    }
+  });
+
+  test('un serveur qui ne répond pas : rien pendant 15 secondes, puis « Ce lien ne marche pas »', async () => {
+    const m = await monter({ coupe: false, etat: etat({}) });
+    const o = await ouvrir();
+    try {
+      await o.page.clock.install();
+      // L'échange de la coupure ne répond jamais.
+      await o.page.route('**/coupure', (route) => (route.request().method() === 'POST' ? undefined : route.continue()));
+      await o.page.goto(`${m.adresse}/coupure#${m.jeton}`);
+      await o.page.waitForFunction("document.getElementById('couper').disabled");
+      await o.page.clock.runFor(14_000);
+      for (const id of ['ouvert', 'coupe', 'refuse']) assert.equal(await visible(o.page, id), false, id);
+      await o.page.clock.runFor(1_000);
+      await o.page.locator('#refuse').waitFor({ timeout: 5_000 });
+      assert.equal(await range(o.page), m.jeton, 'le jeton reste : une nouvelle tentative le reprend');
+    } finally {
+      await o.fermer();
+      await m.fin();
+    }
+  });
+});

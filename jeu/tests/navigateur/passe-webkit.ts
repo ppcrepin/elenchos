@@ -3,8 +3,8 @@
 // (un workflow lancé à la main, sans aucun secret ; son texte est proposé au porteur, il n'est pas dans le dépôt).
 // Elle rejoue dans WebKit les tests des pages (pages.test.ts : les deux tailles, les trois palettes, les écrans du
 // socle et le cadre du jeu, avec un répondeur à la place du serveur : aucune base, aucune donnée de joueur) et ceux de
-// l'application face à un jeu coupé (coupure.test.ts, D-102 : le vrai serveur, sans base ; sa partie « porte web »
-// reste dans Chromium), et ne dit que « réussi » ou « échoué », avec le nom des tests en échec.
+// l'application face à un jeu coupé et de la page /coupure (coupure.test.ts, D-102 : le vrai serveur, sans base ; sa
+// partie « porte web » reste dans Chromium), et ne dit que « réussi » ou « échoué », avec le nom des tests en échec.
 //
 //   PLAYWRIGHT_BROWSERS_PATH=… node tests/navigateur/passe-webkit.ts            WebKit (sur macOS)
 //   PLAYWRIGHT_BROWSERS_PATH=… node tests/navigateur/passe-webkit.ts --chromium essai à blanc, dans Chromium

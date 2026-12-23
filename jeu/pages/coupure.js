@@ -2,8 +2,13 @@
 // Le script de la page de coupure (CONTRAT.md, partie 13 ; src/serveur/coupure.ts ; D-102). Il fait trois choses, et
 // rien d'autre :
 // 1. il prend le jeton du lien, après « # » (le navigateur ne l'envoie jamais dans l'adresse), et le retire aussitôt de
-//    la barre d'adresse et de l'historique. Il le garde en mémoire, et pour cet onglet seulement (`sessionStorage`,
-//    effacé avec l'onglet) : la page se recharge sans redemander le lien ;
+//    la barre d'adresse et de l'entrée de l'onglet (le bouton retour ne le remontre pas). L'historique du navigateur,
+//    lui, peut garder l'adresse d'origine, jeton compris, comme l'e-mail qui porte le lien. Il garde le jeton en
+//    mémoire, et pour cet onglet seulement (`sessionStorage`, effacé avec l'onglet), pour qu'un rechargement ne
+//    redemande pas le lien (Safari recharge un onglet laissé de côté). Il n'y range qu'un jeton bien formé, et l'efface
+//    dès que le serveur refuse le lien (revue de code de la coupure, constat 6). Une page de la même adresse ouverte
+//    ensuite dans ce même onglet pourrait le lire : il n'y en a pas d'autre que les nôtres, et aucune ne le lit. Toucher
+//    de nouveau le lien dans le même onglet relit l'état avec ce lien (`hashchange`) ;
 // 2. il demande l'état au serveur (`POST /coupure`, action « lire »), le jeton dans le corps seulement, et montre le bon
 //    bloc : ouvert, coupé (avec l'heure, déjà écrite par le serveur), ou « Ce lien ne marche pas ». Chaque demande
 //    attend 15 secondes au plus, réponse lue comprise (revue de code de la coupure, constat 4) : une page muette ne
@@ -17,15 +22,31 @@
   const CLE = 'elenchos-coupure';
   const FORME = /^[A-Za-z0-9_-]{43}$/;
   const DELAI_MS = 15_000;
-  let jeton = '';
-  const dansLeLien = location.hash.slice(1);
-  if (dansLeLien !== '') {
+  /** Le jeton du lien, après « # », retiré aussitôt de l'adresse ; null s'il n'y en a pas. */
+  function prendreLeLien() {
+    const dansLeLien = location.hash.slice(1);
+    if (dansLeLien === '') return null;
     history.replaceState(null, '', location.pathname);
-    jeton = dansLeLien;
+    return dansLeLien;
+  }
+  /** Range le jeton pour l'onglet s'il est bien formé ; sinon, efface celui d'avant.
+   *  @param {string} j */
+  function ranger(j) {
     try {
-      sessionStorage.setItem(CLE, jeton);
+      if (FORME.test(j)) sessionStorage.setItem(CLE, j);
+      else sessionStorage.removeItem(CLE);
     } catch { /* stockage refusé : le jeton reste en mémoire seulement */ }
-  } else {
+  }
+  function oublier() {
+    try {
+      sessionStorage.removeItem(CLE);
+    } catch { /* rien à effacer */ }
+  }
+
+  const dansLeLien = prendreLeLien();
+  let jeton = dansLeLien ?? '';
+  if (dansLeLien !== null) ranger(dansLeLien);
+  else {
     try {
       jeton = sessionStorage.getItem(CLE) ?? '';
     } catch {
@@ -56,6 +77,8 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jeton, action }),
         credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', redirect: 'error', signal: arret.signal,
       });
+      // Le serveur refuse ce lien (faux, retiré) : il n'est plus gardé pour l'onglet.
+      if (r.status === 403) oublier();
       /** @type {unknown} */
       const c = r.status === 200 ? await r.json() : null;
       const etat = c && typeof c === 'object' ? /** @type {{ etat?: unknown, phrase?: unknown }} */ (c) : {};
@@ -73,8 +96,20 @@
     }
   }
 
+  /** Lit l'état avec le jeton, ou dit « Ce lien ne marche pas » s'il n'a pas la forme d'un jeton. */
+  function commencer() {
+    if (FORME.test(jeton)) void demander('lire');
+    else montrer('refuse');
+  }
+
   couper.addEventListener('click', () => { void demander('couper'); });
   rouvrir.addEventListener('click', () => { void demander('rouvrir'); });
-  if (FORME.test(jeton)) void demander('lire');
-  else montrer('refuse');
+  addEventListener('hashchange', () => {
+    const nouveau = prendreLeLien();
+    if (nouveau === null) return;
+    jeton = nouveau;
+    ranger(jeton);
+    commencer();
+  });
+  commencer();
 })();
