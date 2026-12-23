@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
-import type { AddressInfo } from 'node:net';
+import net, { type AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type pg from 'pg';
@@ -181,7 +181,7 @@ function tableQuiCompte() {
 type Rep = { statut: number; entetes: Record<string, string>; corps: Buffer };
 type Monte = {
   demande(methode: string, chemin: string, o?: { entetes?: Record<string, string>; corps?: string }): Promise<Rep>;
-  journal: string[]; appels: string[]; recus: number; google: number; coupure: Coupure | null; fin(): Promise<void>;
+  journal: string[]; appels: string[]; recus: number; google: number; coupure: Coupure | null; port: number; fin(): Promise<void>;
 };
 
 async function monter(o: { base?: ReturnType<typeof fausseBase> | null; complements?: Record<string, string | undefined>; porteWeb?: boolean;
@@ -223,7 +223,7 @@ async function monter(o: { base?: ReturnType<typeof fausseBase> | null; compleme
       req.end();
     });
   return {
-    demande, journal: lignes, appels, coupure,
+    demande, journal: lignes, appels, coupure, port,
     get recus() { return etat.recus; }, get google() { return etat.google; },
     fin: () => new Promise<void>((r) => { coupure?.arreter(); s.close(() => r()); s.closeAllConnections(); }),
   };
@@ -860,6 +860,52 @@ test('le limiteur : un jeton juste n’est jamais refusé, même après une aval
     assert.equal((await poster(m, { jeton: nouveau, action: 'lire' }, depuis('198.51.100.1'))).statut, 200);
     assert.ok(!m.journal.join('').includes(jeton) && !m.journal.join('').includes(nouveau));
   } finally {
+    await m.fin();
+  }
+});
+
+test('le limiteur : une base qui ne répond pas ne remplit pas le seau des refus (seconde revue, constat E)', async () => {
+  const { base } = lienEtBase(null);
+  const m = await monter({ base, complements: { CONTAINER: '1' } });
+  const depuis = { origin: ADRESSE, 'x-forwarded-for': '198.51.100.7' };
+  try {
+    base.panne = true;
+    for (let i = 0; i < 40; i += 1) assert.equal((await poster(m, { jeton: jetonAuHasard(), action: 'couper' }, depuis)).statut, 500);
+    base.panne = false;
+    // Le seau est plein : trente refus, puis 429, comme si la panne n'avait pas eu lieu.
+    for (let i = 0; i < 30; i += 1) assert.equal((await poster(m, { jeton: jetonAuHasard(), action: 'lire' }, depuis)).statut, 403);
+    assert.equal((await poster(m, { jeton: jetonAuHasard(), action: 'lire' }, depuis)).statut, 429);
+  } finally {
+    await m.fin();
+  }
+});
+
+test('POST /coupure : un corps qui n’arrive pas est refusé au bout du délai, et sa connexion fermée (seconde revue, constat D)', async () => {
+  assert.equal(LIMITES.coupureCorpsMs, 10_000);
+  const avant = LIMITES.coupureCorpsMs;
+  LIMITES.coupureCorpsMs = 300; // abaissé pour l'essai
+  const { jeton, base } = lienEtBase(null);
+  const m = await monter({ base });
+  try {
+    const t0 = Date.now();
+    const reponse = await new Promise<{ texte: string; ferme: boolean }>((resoudre, rejeter) => {
+      const morceaux: Buffer[] = [];
+      const sock = net.connect(m.port, '127.0.0.1', () => {
+        // Un corps annoncé, jamais envoyé.
+        sock.write(`POST ${CHEMIN_COUPURE} HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: ${ADRESSE}\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n`);
+      });
+      const garde = setTimeout(() => { sock.destroy(); resoudre({ texte: Buffer.concat(morceaux).toString(), ferme: false }); }, 3_000);
+      sock.on('data', (b: Buffer) => morceaux.push(b));
+      sock.on('close', () => { clearTimeout(garde); resoudre({ texte: Buffer.concat(morceaux).toString(), ferme: true }); });
+      sock.on('error', rejeter);
+    });
+    assert.match(reponse.texte, /^HTTP\/1\.1 400 /);
+    assert.equal(reponse.ferme, true, 'la connexion est fermée');
+    assert.ok(Date.now() - t0 < 2_000);
+    // Un corps qui arrive à temps passe, lui, comme avant.
+    assert.equal((await poster(m, { jeton, action: 'lire' })).statut, 200);
+  } finally {
+    LIMITES.coupureCorpsMs = avant;
     await m.fin();
   }
 });

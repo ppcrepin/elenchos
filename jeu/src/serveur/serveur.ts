@@ -52,7 +52,7 @@ import { fermetureDuJour, jourDeJeu, type Horloge } from './horloge.ts';
 import { ROUTES, typeErreur, type Detail, type Journal, type Route } from './journal.ts';
 import { CORPS_INDISPONIBLE, type Pages } from './pages.ts';
 import { estUnEtatWeb, retourWebSansCode } from './connexion.ts';
-import { CHEMIN_COUPURE, type Coupure } from './coupure.ts';
+import { CHEMIN_COUPURE, type Coupure, type ReponseCoupure } from './coupure.ts';
 import type { PorteWeb } from './porte-web.ts';
 import { PasEncoreConstruit, STATUTS, type Contexte, type NomRoute, type RouteServie, type TableDesRoutes } from './routeur.ts';
 import { estUneLecture } from './routes/index.ts';
@@ -88,9 +88,12 @@ export const LIMITES = {
   /** `POST /coupure` : les refus du lien (faux jeton, lien retiré, corps sans lien), par client et en tout. Seuls les
    *  refus comptent, dans des seaux à eux : le jeton juste n'y passe pas (il est reconnu d'abord, en mémoire :
    *  coupure.ts, `lienConnu`), et rien de la coupure ne puise dans les seaux des joueurs (revue de code de la coupure,
-   *  constat 2). */
+   *  constat 2). Une panne de la base n'est pas un refus : le compte pris d'avance est rendu (seconde revue, constat E). */
   coupureRefus: 30,
   coupureRefusEnTout: 300,
+  /** `POST /coupure` : le temps de lire le corps. Il est lu avant le limiteur, qui a besoin du jeton ; passé ce délai, la
+   *  demande est refusée et sa connexion fermée (seconde revue de code de la coupure, constat D). */
+  coupureCorpsMs: 10_000,
 };
 
 export type DependancesServeur = {
@@ -152,6 +155,23 @@ async function lireJson(req: IncomingMessage): Promise<Record<string, unknown> |
     if (v && typeof v === 'object' && !Array.isArray(v)) return v as Record<string, unknown>;
   } catch { /* plus bas */ }
   throw new ErreurDemande('requete_invalide');
+}
+
+/** Le corps JSON d'un POST, lu en `ms` au plus ; passé ce délai, `requete_invalide`, et la connexion est fermée après
+ *  la réponse (la lecture en cours échoue alors d'elle-même). */
+async function lireJsonAvant(req: IncomingMessage, res: ServerResponse, ms: number): Promise<Record<string, unknown> | null> {
+  let minuteur: NodeJS.Timeout | undefined;
+  const delai = new Promise<never>((_, rejeter) => {
+    minuteur = setTimeout(() => {
+      res.setHeader('Connection', 'close');
+      rejeter(new ErreurDemande('requete_invalide'));
+    }, ms);
+  });
+  try {
+    return await Promise.race([lireJson(req), delai]);
+  } finally {
+    clearTimeout(minuteur);
+  }
 }
 
 /** Vide le corps d'une demande qu'on ne lit pas, sans le garder. */
@@ -373,16 +393,22 @@ export function creerServeur(d: DependancesServeur): Server {
     suivi.route = 'POST /coupure';
     if (req.headers.origin !== config.adressePublique) throw new ErreurDemande('origine_refusee');
     if (requeteAvecQuestion) throw new ErreurDemande('requete_invalide');
-    const corps = await lireJson(req);
+    const corps = await lireJsonAvant(req, res, LIMITES.coupureCorpsMs);
     const seaux: [Compteur, string][] = [[compteurs.coupureRefus, clientDe(req)], [compteurs.coupureRefusEnTout, '']];
     const connu = c.lienConnu(corps?.jeton);
     if (!connu && !passer(seaux)) {
       suivi.detail = 'trop de demandes';
       throw new ErreurDemande('trop_de_demandes');
     }
-    const r = await c.traiter(corps);
-    // Compté d'avance s'il était inconnu : rendu s'il est accepté. Connu en mémoire mais refusé par la base (un lien
-    // retiré il y a moins de 10 secondes) : compté comme un refus.
+    // Compté d'avance s'il était inconnu : rendu s'il est accepté, ou si la base ne répond pas (une panne n'est pas un
+    // refus). Connu en mémoire mais refusé par la base (un lien retiré il y a moins de 10 secondes) : compté comme un refus.
+    let r: ReponseCoupure;
+    try {
+      r = await c.traiter(corps);
+    } catch (e) {
+      if (!connu) for (const [k, cle] of seaux) k.rendre(cle);
+      throw e;
+    }
     if (!connu && r.statut === 200) for (const [k, cle] of seaux) k.rendre(cle);
     if (connu && r.statut === 403) for (const [k, cle] of seaux) k.compter(cle);
     if (r.statut === 403) suivi.detail = 'lien de coupure refuse';
