@@ -28,7 +28,8 @@
 //    - la marque `cercle_quitte` (la migration de « Quitter », `…-quitter.sql`), sans jour ni cercle : elle seule dira,
 //      s'il n'a plus de cercle, que 5.1 n'est pas son premier cercle ;
 // 2. sous le module du ménage : le cercle, s'il est resté sans membre, part avec son histoire (src/base/effacement.ts,
-//    `effacerCercleQuitte` ; CONTRAT.md, 2.6). Le jeu n'a pas le droit d'effacer un cercle (roles.ts). Rejoué une fois
+//    `effacerCercleQuitte` ; CONTRAT.md, 2.6), sous le verrou du cercle : une entrée au même instant finit d'abord, et
+//    le cercle reste (revue de code du lot 7, constat 1). Le jeu n'a pas le droit d'effacer un cercle (roles.ts). Rejoué une fois
 //    s'il échoue : il est sans effet la seconde fois.
 // Aucun message au cercle (D-045) ; rien au journal que la ligne de la requête, et le type d'une erreur du ménage.
 //

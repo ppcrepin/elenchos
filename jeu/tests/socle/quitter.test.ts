@@ -16,6 +16,8 @@
 //   L'Original et Le Pont de ce cercle quittent Moi dès le départ ; Le Mesuré reste ;
 // - au départ de son dernier cercle, ses tempéraments de la personne partent (constat 3 de la revue du lot 1) ; s'il
 //   en restait un sans cercle, lui seul le verrait, et il ne pourrait pas l'écrire ;
+// - le dernier membre parti, par « Quitter » ou par « Tout effacer », pendant qu'un invité entre : le ménage attend
+//   l'entrée, et l'invité reste dans son cercle (revue de code du lot 7, constat 1) ;
 // - la migration de « Quitter » sur une base amenée juste avant elle, avec des joueurs inventés
 //   (outils/joueurs-inventes.ts) ; un ancien serveur qui redémarre ensuite ne casse rien. Son numéro n'est écrit ici
 //   nulle part : le test la trouve par son nom.
@@ -29,7 +31,7 @@ import { inventerJoueurs } from '../../outils/joueurs-inventes.ts';
 import { CARTE } from '../../src/base/carte.ts';
 import { creerPool, creerPoolModule, enTransaction, type ModuleOuProprietaire } from '../../src/base/connexion.ts';
 import { installerBase } from '../../src/base/installation.ts';
-import { restesDuJoueur } from '../../src/base/effacement.ts';
+import { effacerCercleQuitte, restesDuJoueur, toutEffacer } from '../../src/base/effacement.ts';
 import { jouerMigrations, lireMigrations } from '../../src/base/migrations.ts';
 import { appliquerDroits, creerRoles } from '../../src/base/roles.ts';
 import type { Aujourdhui, CarteADeviner, EtapeDeviner } from '../../src/contrat.ts';
@@ -38,7 +40,7 @@ import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import {
-  baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, entrer, inviter, JOURS, MARDI_MIDI, nouveauJoueur,
+  baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, entrer, inviter, JOURS, MARDI_MIDI, nouveauJoueur,
   peupler, PROPRIETAIRE_DE_TEST, toutLeContenu, urlDeTest, type BaseDeTest, type Joueur, type Monde,
 } from './aides.ts';
 import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
@@ -592,6 +594,77 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE cercle_id = $1', [inventes.cercle])).rowCount, 3);
       // Puis le nouveau, de nouveau : rien à rejouer.
       assert.equal(await jouerMigrationsDuProprietaire(base, mode), 0);
+    });
+  });
+}
+
+// ------------------------------------------------------------------------------------------------------------------
+// Le cercle vide et une entrée au même instant (revue de code du lot 7, constat 1) : le dernier membre vient de partir,
+// par « Quitter » ou par « Tout effacer », et un invité entre au même moment, avant que le ménage n'efface le cercle
+// resté vide. Le ménage prend le verrou du cercle, celui de l'entrée : il attend qu'elle finisse, voit le nouveau venu,
+// et ne touche à rien. L'entrée est tenue ouverte par une transaction au nom de l'invité, comme la fait la base pour
+// toute entrée (membre_avant_entree), pour que l'ordre soit le même à chaque essai.
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`Le cercle resté vide et une entrée au même instant, mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+    });
+    after(async () => { await base?.fin(); });
+
+    /** L'entrée de l'invité, tenue ouverte : sa place est écrite, pas encore validée. */
+    const entreeTenue = async (invite: Joueur, cercle: string) => {
+      const c = await base.module('jeu').connect();
+      await c.query('BEGIN');
+      await c.query("SELECT set_config('elenchos.joueur', $1, true)", [invite.id]);
+      await c.query(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES ($1, $2, $3, $4, false, now())`,
+        [randomUUID(), cercle, invite.id, invite.rond]);
+      return { async valider() { await c.query('COMMIT'); c.release(); } };
+    };
+    /** Une promesse, et si elle a fini. */
+    const suivre = <T>(p: Promise<T>) => {
+      const etat = { fini: false };
+      return { etat, promesse: p.finally(() => { etat.fini = true; }) };
+    };
+    const places = async (cercle: string) =>
+      (await base.admin.query<{ joueur_id: string }>('SELECT joueur_id FROM membre WHERE cercle_id = $1', [cercle])).rows.map((l) => l.joueur_id);
+    const existe = async (cercle: string) => (await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [cercle])).rowCount === 1;
+
+    test('« Quitter » : Sam, seul membre, vient de partir, Tom entre au même moment ; le ménage attend l’entrée, et Tom reste dans son cercle', async () => {
+      const sam = await nouveauJoueur(base, 'Sam-L7V1', 'S');
+      const tom = await nouveauJoueur(base, 'Tom-L7V1', 'T');
+      const cercle = await creerCercle(base, sam, 'Vide-L7V1');
+      // Le premier temps de « Quitter », au nom de Sam : sa place part.
+      await commeJoueur(base, sam.id, (c) => c.query('DELETE FROM membre WHERE joueur_id = $1 AND cercle_id = $2', [sam.id, cercle.id]));
+      assert.deepEqual(await places(cercle.id), []);
+      const entree = await entreeTenue(tom, cercle.id);
+      // Le second temps, sous le module du ménage : il attend la fin de l'entrée.
+      const menage = suivre(effacerCercleQuitte(base.module('menage'), cercle.id, new Date()));
+      await new Promise((r) => setTimeout(r, 400));
+      assert.equal(menage.etat.fini, false, 'le ménage attend l’entrée');
+      await entree.valider();
+      assert.equal(await menage.promesse, false, 'le cercle n’est pas effacé');
+      assert.ok(await existe(cercle.id));
+      assert.deepEqual(await places(cercle.id), [tom.id]);
+    });
+
+    test('« Tout effacer » : Zoé, seule membre, est effacée pendant qu’Ugo entre ; Ugo reste dans son cercle', async () => {
+      const zoe = await nouveauJoueur(base, 'Zoe-L7V1', 'Z');
+      const ugo = await nouveauJoueur(base, 'Ugo-L7V1', 'U');
+      const cercle = await creerCercle(base, zoe, 'Vide-L7V2');
+      // Le premier temps de « Tout effacer », au nom de Zoé (routes/reglages.ts) : ses places partent.
+      await commeJoueur(base, zoe.id, (c) => c.query('DELETE FROM membre WHERE joueur_id = $1', [zoe.id]));
+      const entree = await entreeTenue(ugo, cercle.id);
+      const menage = suivre(toutEffacer(base.module('menage'), zoe.id, new Date(), [cercle.id]));
+      await new Promise((r) => setTimeout(r, 400));
+      assert.equal(menage.etat.fini, false, 'le ménage attend l’entrée');
+      await entree.valider();
+      assert.deepEqual(await menage.promesse, { joueurEfface: true, cerclesEffaces: 0 });
+      assert.ok(await existe(cercle.id));
+      assert.deepEqual(await places(cercle.id), [ugo.id]);
+      assert.deepEqual(await restesDuJoueur(base.module('menage'), zoe.id), []);
     });
   });
 }

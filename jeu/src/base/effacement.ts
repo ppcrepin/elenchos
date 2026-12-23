@@ -58,13 +58,22 @@ export async function effacerJoueurs(client: pg.ClientBase, joueurs: string[], j
 
 /** Parmi ces cercles, efface ceux qui n'ont plus aucun membre, avec leur histoire (clés étrangères : titres, manches,
  *  cartes, liens, journées, comptes de la semaine et du texte, « déjà vu » de ce cercle). Rend leur nombre. Sous le
- *  module du ménage, seul à pouvoir effacer un cercle (roles.ts). Un cercle qui a encore un membre ne bouge pas. */
+ *  module du ménage, seul à pouvoir effacer un cercle (roles.ts), dans une transaction déjà ouverte, à l'isolement par
+ *  défaut (chaque requête voit ce qui est validé à son début). Un cercle qui a encore un membre ne bouge pas.
+ *  Chaque cercle, l'un après l'autre dans l'ordre de leurs numéros, est d'abord verrouillé par le verrou de l'entrée
+ *  (membre_avant_entree, migration de cloisonnement) et de « Quitter » : une entrée en cours finit avant que le cercle
+ *  ne soit jugé vide, et la requête qui suit le verrou la voit. Sans lui, la requête jugeait le cercle vide, attendait la
+ *  fin de l'entrée, puis l'effaçait quand même, avec la place du nouveau venu (revue de code du lot 7, constat 1,
+ *  docs/etape-6/rapports/lot7-revue-code.md). */
 async function effacerCerclesVides(client: pg.ClientBase, cercles: readonly string[]): Promise<number> {
-  if (cercles.length === 0) return 0;
-  const vides = await client.query(
-    `DELETE FROM cercle c WHERE c.id = ANY ($1::uuid[]) AND NOT EXISTS (SELECT 1 FROM membre m WHERE m.cercle_id = c.id)`,
-    [cercles]);
-  return vides.rowCount ?? 0;
+  let n = 0;
+  for (const cercle of [...new Set(cercles)].sort()) {
+    await client.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [cercle]);
+    const vide = await client.query(
+      'DELETE FROM cercle c WHERE c.id = $1 AND NOT EXISTS (SELECT 1 FROM membre m WHERE m.cercle_id = c.id)', [cercle]);
+    n += vide.rowCount ?? 0;
+  }
+  return n;
 }
 
 /** `pool` : le module du ménage. `instant` : l'heure de l'horloge du serveur (horloge.ts) ; elle dit à la base si les
