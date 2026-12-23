@@ -348,6 +348,64 @@ describe('la page /coupure, dans le navigateur', () => {
     }
   });
 
+  test('« couper » touché deux fois autour d’une relecture : la relecture d’un geste dépassé attend le geste plus récent, qui montre sa réponse ; elle échoue, l’écran la garde (sixième revue, constat 2, cas A)', async () => {
+    const m = await monter({ coupe: false, etat: etat({}) });
+    const o = await ouvrir();
+    try {
+      await o.page.goto(`${m.adresse}/coupure#${m.jeton}`);
+      await o.page.locator('#ouvert').waitFor();
+      await o.page.evaluate(`window.vus = []; new MutationObserver(() => {
+        for (const id of ['attente', 'ouvert', 'coupe', 'refuse']) if (!document.getElementById(id).hidden && window.vus.at(-1) !== id) window.vus.push(id);
+      }).observe(document.getElementById('etats'), { attributes: true, subtree: true, attributeFilter: ['hidden'] })`);
+      // Désormais, chaque demande est retenue en chemin, puis lâchée ou coupée à la main, dans l'ordre du cas A.
+      const demandes: Route[] = [];
+      await o.page.route('**/coupure', (route) => (route.request().method() === 'POST' ? void demandes.push(route) : route.continue()));
+      const attendre = async (n: number) => {
+        const limite = Date.now() + 5_000;
+        while (demandes.length < n) {
+          if (Date.now() > limite) throw new Error(`${demandes.length} demandes au lieu de ${n}`);
+          await new Promise((r) => setTimeout(r, 15));
+        }
+      };
+      const bouton = (id: string) => o.page.evaluate(`[document.getElementById('${id}').disabled, document.getElementById('${id}').textContent]`) as Promise<[boolean, string]>;
+      // 1. « Couper » part, et traîne.
+      await o.page.getByRole('button', { name: mot(MOTS_COUPURE.couper) }).click();
+      await attendre(1);
+      // 2. Le même lien, touché de nouveau : la relecture dit « ouvert », et rend les boutons.
+      await toucherDeNouveau(o.page, m.jeton);
+      await attendre(2);
+      await demandes[1]!.continue();
+      await o.page.waitForFunction("!document.getElementById('couper').disabled");
+      // 3. « Couper », une seconde fois.
+      await o.page.getByRole('button', { name: mot(MOTS_COUPURE.couper) }).click();
+      await attendre(3);
+      // 4. Le premier « couper » échoue : pas de relecture tant que le second est en route ; il garde « Un instant… ».
+      await demandes[0]!.abort('failed');
+      await new Promise((r) => setTimeout(r, 300));
+      assert.equal(demandes.length, 3, 'aucune relecture ne dépasse le second « couper »');
+      assert.deepEqual(await bouton('couper'), [true, mot(MOTS_COUPURE.attente)]);
+      // 5. Le second « couper » réussit : sa réponse s'affiche, puis l'état est relu, une fois.
+      await demandes[2]!.continue();
+      await o.page.locator('#coupe').waitFor();
+      assert.equal(m.coupure.estCoupe(), true);
+      await attendre(4);
+      // 6. Cette relecture échoue : l'écran garde la réponse du serveur, et rend les boutons.
+      await demandes[3]!.abort('failed');
+      await o.page.waitForFunction("!document.getElementById('rouvrir').disabled");
+      await new Promise((r) => setTimeout(r, 200));
+      assert.equal(await visible(o.page, 'coupe'), true, 'le jeu est coupé, et la page le dit');
+      const vus = await o.page.evaluate('window.vus') as string[];
+      assert.deepEqual(vus, ['attente', 'ouvert', 'coupe'], `jamais « Ce lien n’a pas marché. » : ${vus.join(', ')}`);
+      assert.deepEqual(o.actions, ['lire', 'couper', 'lire', 'couper', 'lire']);
+      assert.equal(demandes.length, 4);
+      assert.equal(await range(o.page), m.jeton, 'un échec du réseau ne retire pas le lien');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+      await m.fin();
+    }
+  });
+
   test('un serveur qui ne répond pas : « Un instant… » pendant 15 secondes, puis « Ce lien n’a pas marché. » et quoi faire', async () => {
     const m = await monter({ coupe: false, etat: etat({}) });
     const o = await ouvrir();

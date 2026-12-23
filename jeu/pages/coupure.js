@@ -12,7 +12,10 @@
 //    change l'écran et rend les boutons (seconde revue de code de la coupure, constat G ; cinquième, constat 3 : un
 //    numéro de demande, pas le jeton, qui ne changeait pas quand le même lien était touché de nouveau) : la réponse
 //    d'une demande plus ancienne n'efface pas le jeton et ne change pas l'écran. Si c'était un geste, il a pu
-//    s'appliquer après la demande qui l'a dépassé : la page relit alors l'état, une fois ;
+//    s'appliquer après la demande qui l'a dépassé : la page relit alors l'état, une fois, mais seulement quand plus
+//    aucune demande n'est en route ; d'ici là, elle note « à relire », et la dernière demande montre sa propre réponse
+//    avant cette relecture. Une relecture de la page qui échoue ne remplace pas la dernière réponse du serveur par
+//    l'erreur, sauf si le lien est refusé (sixième revue de code de la coupure, constat 2) ;
 // 2. il demande l'état au serveur (`POST /coupure`, action « lire »), le jeton dans le corps seulement, et montre le bon
 //    bloc : ouvert, coupé (avec l'heure, déjà écrite par le serveur), ou « Ce lien n'a pas marché. ». Jusque-là, la page
 //    dit « Un instant… », à l'ouverture comme quand le lien est touché de nouveau. Chaque demande attend 15 secondes au
@@ -112,11 +115,18 @@
 
   /** Le numéro de la dernière demande partie (ou de la dernière page d'erreur montrée sans demande). */
   let derniere = 0;
+  /** Les numéros des demandes encore en route. */
+  const enRoute = new Set();
+  /** Un geste dépassé a fini : l'état est à relire, une fois, quand plus aucune demande n'est en route. */
+  let aRelire = false;
 
   /** @param {'lire' | 'couper' | 'rouvrir'} action
-   *  @param {HTMLButtonElement} [touche] le bouton touché, qui dit « Un instant… » le temps de la réponse */
-  async function demander(action, touche) {
+   *  @param {{ touche?: HTMLButtonElement, auto?: boolean }} [o] `touche` : le bouton touché, qui dit « Un instant… »
+   *    le temps de la réponse ; `auto` : une relecture lancée par la page elle-même, après un geste dépassé */
+  async function demander(action, o = {}) {
+    const { touche, auto = false } = o;
     const numero = ++derniere;
+    enRoute.add(numero);
     const envoye = jeton;
     /** Vrai tant qu'aucune demande n'est partie après celle-ci. */
     const aJour = () => numero === derniere;
@@ -135,27 +145,37 @@
       // Le serveur refuse ce lien (faux, retiré) : il n'est plus gardé pour l'onglet.
       if (r.status === 403) oublier();
       const etat = c && typeof c === 'object' ? /** @type {{ etat?: unknown, phrase?: unknown }} */ (c) : {};
-      /** @type {'ouvert' | 'coupe' | 'refuse'} */
+      /** @type {'ouvert' | 'coupe' | 'refuse' | null} */
       let vu = 'refuse';
       if (etat.etat === 'ouvert') vu = 'ouvert';
       else if (etat.etat === 'coupe' && typeof etat.phrase === 'string') {
         depuis.textContent = etat.phrase;
         vu = 'coupe';
+      } else if (auto && r.status !== 403) vu = null; // la relecture n'a rien appris : l'écran garde la dernière réponse
+      if (vu !== null) {
+        montrer(vu);
+        if (touche) phrases[vu].focus();
       }
-      montrer(vu);
-      if (touche) phrases[vu].focus();
     } catch {
-      if (aJour()) {
+      // Une relecture de la page qui échoue ne remplace pas la dernière réponse du serveur par l'erreur.
+      if (aJour() && !auto) {
         montrer('refuse');
         if (touche) phrases.refuse.focus();
       }
     } finally {
       clearTimeout(minuterie);
+      enRoute.delete(numero);
       // La dernière demande partie rend les boutons quand elle finit.
       if (aJour()) rendreLesBoutons();
-      // Un geste dépassé a pu s'appliquer après la demande qui l'a dépassé : l'écran serait en retard. Une relecture,
-      // avec le même lien, devient la dernière demande.
-      else if (action !== 'lire' && jeton === envoye) void demander('lire');
+      // Un geste dépassé a pu s'appliquer après la demande qui l'a dépassé : l'écran serait en retard. L'état est à
+      // relire, avec le même lien.
+      else if (action !== 'lire' && jeton === envoye) aRelire = true;
+      // Pas pendant qu'une demande plus récente est en route : elle montre d'abord sa propre réponse (sixième revue,
+      // constat 2 : sinon, la relecture la dépassait, et un « couper » réussi pouvait finir sur l'erreur).
+      if (aRelire && enRoute.size === 0 && FORME.test(jeton)) {
+        aRelire = false;
+        void demander('lire', { auto: true });
+      }
     }
   }
 
@@ -174,7 +194,7 @@
   }
 
   // Couper : tout de suite, sans confirmation (une erreur coûte peu, et se répare en deux touches).
-  couper.addEventListener('click', () => { void demander('couper', couper); });
+  couper.addEventListener('click', () => { void demander('couper', { touche: couper }); });
   // Rouvrir : rien n'est demandé au serveur. La question prend la place du lien : un second toucher au même endroit
   // tombe sur la question ; et « Oui » ne répond pas pendant une demi-seconde (constat 1 de la cinquième revue).
   let questionDepuis = -Infinity;
@@ -186,7 +206,7 @@
   });
   oui.addEventListener('click', () => {
     if (performance.now() - questionDepuis < GARDE_OUI_MS) return;
-    void demander('rouvrir', oui);
+    void demander('rouvrir', { touche: oui });
   });
   non.addEventListener('click', () => {
     confirmation.hidden = true;
