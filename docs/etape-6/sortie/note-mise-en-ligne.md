@@ -1,1 +1,14 @@
-L'ancienne version du serveur ne doit jamais démarrer après la nouvelle tant que la nouvelle tourne : elle lui retirerait ses droits sur les tables ajoutées par la nouvelle version (`jeu/DECISIONS-TECHNIQUES.md`, 6.4).
+# Mise en ligne : l'ancienne version ne redémarre jamais après la nouvelle
+
+*Note pour l'équipe, pas pour le porteur : elle ne lui est pas envoyée. La règle complète, et le pourquoi : `jeu/DECISIONS-TECHNIQUES.md`, 6.4 (seconde revue des constats du 24, constat 4).*
+
+**La règle.** Tant que la nouvelle version du serveur tourne, l'ancienne ne doit jamais démarrer après elle. À chaque démarrage, le serveur retire aux modules de la base tous leurs droits, puis donne ceux de sa propre liste. L'ancienne version ne connaît pas les tables ajoutées depuis : elle retire tous les droits sur elles, et la nouvelle échoue dessus. Aujourd'hui : `abonnement_web` et `envoi_web` (migration 0012), `coupure` (migration 0013).
+
+**Quand ça peut arriver.** À chaque installation, Scalingo fait tourner un moment l'ancien conteneur et le nouveau ensemble. C'est sans danger d'ordinaire : le nouveau démarre en dernier. Le danger : l'ancien conteneur redémarre pendant ce chevauchement, quelle qu'en soit la cause.
+
+**Le signe de la panne.** L'un de ces trois :
+- le lien de coupure dit « Ce lien ne marche pas », alors que c'est le bon lien. Le jeu, lui, reste dans son dernier état, ouvert ou coupé ;
+- le ménage du jour échoue : une ligne `menage` avec une `erreur` au journal ;
+- « Emporter mes données » échoue.
+
+**Le geste qui répare.** Redémarrer la nouvelle version. À son démarrage, elle redonne leurs droits aux modules sur toutes ses tables, sous le même verrou que d'habitude.
