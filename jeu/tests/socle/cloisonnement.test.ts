@@ -104,6 +104,41 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal((envoi.abonnement as unknown[]).length, 5);
     });
 
+    test('la coupure (migration 0013) : le module des comptes lit la seule ligne et n’en change que l’instant ; seul le propriétaire change le lien ; les autres modules n’en voient rien', async () => {
+      const comptes = base.module('comptes');
+      const proprietaire = base.module('proprietaire');
+      const refuse = (e: unknown) => code(e) === '42501';
+      for (const module of ['jeu', 'envoi', 'menage', 'mesures'] as const) {
+        const v = (await toutCeQuIlVoit(base, module, ['coupure'], { joueur: m.marie.id })).coupure;
+        if (mode === 'roles') assert.equal(v, 'refus', module);
+        else assert.deepEqual(v, [], module);
+        const essai = enTransaction(base.module(module), {}, (c) => c.query('UPDATE coupure SET coupe_depuis = now()'));
+        if (mode === 'roles') await assert.rejects(essai, refuse, module);
+        else assert.equal((await essai).rowCount, 0, `${module} : ne trouve aucune ligne à changer`);
+      }
+      const lu = await comptes.query<{ coupe_depuis: Date | null; empreinte_lien: string | null }>('SELECT coupe_depuis, empreinte_lien FROM coupure');
+      assert.deepEqual(lu.rows, [{ coupe_depuis: null, empreinte_lien: null }], 'une seule ligne : le jeu ouvert, aucun lien');
+      // L'instant : changé, puis remis.
+      const coupe = new Date(MARDI_MIDI);
+      assert.deepEqual((await comptes.query('UPDATE coupure SET coupe_depuis = $1 RETURNING coupe_depuis', [coupe])).rows, [{ coupe_depuis: coupe }]);
+      assert.equal((await comptes.query('UPDATE coupure SET coupe_depuis = NULL')).rowCount, 1);
+      // Le lien : jamais par les comptes (droits de colonne en mode « roles » ; le déclencheur, EL013, en « repli »).
+      await assert.rejects(comptes.query('UPDATE coupure SET empreinte_lien = $1', ['a'.repeat(64)]),
+        (e) => code(e) === (mode === 'roles' ? '42501' : 'EL013'));
+      // Ni ajouter une ligne, ni l'effacer.
+      await assert.rejects(comptes.query('INSERT INTO coupure (ligne) VALUES (true)'), refuse);
+      if (mode === 'roles') await assert.rejects(comptes.query('DELETE FROM coupure'), refuse);
+      else assert.equal((await comptes.query('DELETE FROM coupure')).rowCount, 0);
+      // Le propriétaire range et retire le lien ; une empreinte mal formée est refusée ; jamais une seconde ligne.
+      assert.equal((await proprietaire.query('UPDATE coupure SET empreinte_lien = $1', ['b'.repeat(64)])).rowCount, 1);
+      assert.deepEqual((await comptes.query('SELECT empreinte_lien FROM coupure')).rows, [{ empreinte_lien: 'b'.repeat(64) }]);
+      await assert.rejects(proprietaire.query("UPDATE coupure SET empreinte_lien = 'traceur-7q2'"), (e) => code(e) === '23514');
+      await assert.rejects(proprietaire.query('INSERT INTO coupure (ligne) VALUES (true)'), (e) => code(e) === '23505');
+      await assert.rejects(proprietaire.query('INSERT INTO coupure (ligne) VALUES (false)'), (e) => code(e) === '23514');
+      assert.equal((await proprietaire.query('UPDATE coupure SET empreinte_lien = NULL')).rowCount, 1);
+      assert.equal((await base.admin.query('SELECT 1 FROM coupure')).rowCount, 1);
+    });
+
     test('les mesures ne lisent que des totaux, au-dessus des seuils (P-21, P-23)', async () => {
       const vu = await toutCeQuIlVoit(base, 'mesures', [...VUES, 'compte_aucune', 'total_mesure'], {});
       assert.deepEqual(vu.mesure_aucune, []); // 5 réponses au plus par texte : sous le seuil de 30
