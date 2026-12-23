@@ -80,6 +80,10 @@ describe('chaque ligne du tableau de CONTRAT.md, 2.1', () => {
     assert.deepEqual(choix({ etat: etat({ session: 'provisoire', parcours: { etape: 'entree_finie', mode: 'createur' } }) }).choix,
       { ecran: 'fin_entree', mode: 'createur' });
   });
+  test('8 bis. defi_arrete : l’accueil, comme avant cet état, en attendant l’écran du défi arrêté (écrans du lot 7)', () => {
+    assert.deepEqual(choix({ etat: etat({ session: 'provisoire', parcours: { etape: 'defi_arrete' } }) }).choix, { ecran: 'accueil' });
+    assert.equal(butConnexion(etat({ session: 'provisoire', parcours: { etape: 'defi_arrete' } })), 'connexion');
+  });
   test('9. nommer_cercle : 5.1, et sa variante après avoir quitté ses cercles', () => {
     assert.deepEqual(choix({ etat: etat({ parcours: { etape: 'nommer_cercle', premierCercle: false } }) }).choix, { ecran: 'nommer_cercle', premierCercle: false });
   });

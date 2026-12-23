@@ -27,7 +27,8 @@
 //
 // Lectures de 2-2, proposées (rapport `docs/etape-6/rapports/etape2-2-2-entree.md`) :
 // - un joueur provisoire dont le lien a disparu (son invitant a quitté le cercle ou tout effacé avant sa première
-//   réponse : le lien part avec lui) est « dehors » : l'application montre N1, qui dit de toucher le lien reçu ;
+//   réponse : le lien part avec lui) est « dehors » : l'application montre N1, qui dit de toucher le lien reçu ; s'il
+//   a déjà des réponses d'entrée, il est `defi_arrete` (lot 7 : l'écran du défi arrêté lui offre de les effacer) ;
 // - un compte qui ouvre un lien de créateur reçoit `ouvert`, `createur`, `dejaInscrit` : il n'a rien à y relever
 //   (l'écran le dit, mots à écrire ; il crée un cercle depuis Le Cercle), et rien n'est lié ;
 // - un lien dont le cercle s'est rempli après son ouverture reste jouable jusqu'au bout du défi (règle 2) : N15 vient
@@ -297,10 +298,16 @@ export function creerEntree(d: DependancesRoutes): {
   };
   const responsable = responsableDeLaCarte(d.config);
 
-  /** Le parcours d'un joueur provisoire (`GET /api/etat`). */
+  /** Le parcours d'un joueur provisoire (`GET /api/etat`). Plus de défi, et des réponses d'entrée : `defi_arrete`, sans
+   *  dire pourquoi (son invitant a quitté le cercle ou tout effacé, et le lien est parti avec sa place ; ou un lien de
+   *  créateur est échu). Ses réponses restent jusqu'à l'effacement du joueur provisoire, à 7 jours (ménage), ou jusqu'à
+   *  son « Effacer mes réponses » (`POST /api/tout-effacer`). */
   async function parcoursProvisoire(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<Parcours> {
     const defi = await defiProvisoire(c, ctx.session.joueur);
-    if (defi === null) return { etape: 'dehors' };
+    if (defi === null) {
+      const reponses = await c.query("SELECT 1 FROM reponse WHERE joueur_id = $1 AND moment = 'entree' LIMIT 1", [ctx.session.joueur]);
+      return reponses.rowCount === 0 ? { etape: 'dehors' } : { etape: 'defi_arrete' };
+    }
     const faits = (await reponsesDEntree(c, ctx.session.joueur, defi.textes)).size;
     const mode = defi.sorte === 'createur' ? 'createur' : 'invite';
     if (faits >= 3) return { etape: 'entree_finie', mode };

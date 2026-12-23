@@ -2,7 +2,7 @@
 // Ce module écrit l'enveloppe de l'état et ce que l'étape 1 savait déjà (session, accord à jour, voies, message,
 // prolongation de la session) ; chaque autre morceau vient du module qui le connaît, et ce module ne change pas
 // quand un travail remplit sa partie :
-//   parcoursProvisoire  entree.ts (2-2)     `entree` ou `entree_finie` d'un joueur provisoire
+//   parcoursProvisoire  entree.ts (2-2)     `entree`, `entree_finie` ou `defi_arrete` (lot 7) d'un joueur provisoire
 //   defi                compte.ts (2-3)     le défi d'un autre cercle en cours, pour un compte (règle 15)
 //   annonces            cercles.ts (2-4)    les annonces d'arrivée (1.10)
 //   revelationAOuvrir   revelation.ts (2-7) la première ouverture après 18h (E3)
