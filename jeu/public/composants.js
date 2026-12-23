@@ -288,8 +288,8 @@ export function densite(largeur) {
  *   étroite (`densite`) ; aux bords adoucis tant qu'elle est floue, francs quand elle est nette. Jamais un point : la
  *   perle a quitté les curseurs (elle reste sur la barre et sur le rond de 18h).
  * VoiceOver lit son nom et son état (`curseurLu`), sans aucun mot changé par ce dessin. Avec deux marques (4.3, toi et
- * un proche), le nom seul : leur lecture reste à écrire ; la marque du proche garde ses hachures et son point creux
- * jusqu'au dessin de cet écran (`creux`).
+ * un proche), le nom seul : leur lecture reste à écrire. La marque du proche (`creux`, `marqueDuProche`) est gardée,
+ * sa piste est la nouvelle : à régler avec l'écran d'un proche.
  * @param {CurseurAffiche & { touche?: boolean }} c @param {{ creux?: boolean, autre?: CurseurAffiche | null }} [o]
  */
 export function curseur(c, o = {}) {
@@ -306,7 +306,10 @@ export function curseur(c, o = {}) {
     e.style.setProperty('--densite', String(x.net ? 1 : densite(x.largeur)));
     return e;
   };
-  /** La marque d'un proche (4.3), telle qu'elle était. @param {CurseurAffiche} x */
+  /** La marque d'un proche (4.3) : ses hachures et son point creux sont gardés, mais sa piste est la nouvelle, dont le
+   *  trait et les bornes passent par-dessus (`.piste::after`) ; avant, le trait passait dessous (`.track::before`), et
+   *  le point creux serait maintenant barré. À régler avec l'écran d'un proche (Direction artistique, partie 2), que
+   *  rien ne montre encore. @param {CurseurAffiche} x */
   const marqueDuProche = (x) => {
     if (x.net) {
       const e = h('span', { classe: 'pt hollow' });

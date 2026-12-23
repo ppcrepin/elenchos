@@ -101,3 +101,19 @@ export const MOI_QUATRE_TOUCHES: Moi = {
   curseurs: MOI_DE_THOMAS.curseurs.map((c) => (c.tension === 'SO' ? { ...c, touche: true } : c)),
   barre: { crans: 5, total: 60 },
 };
+
+/** Des curseurs nets rognés contre une borne (revue de code du dessin des curseurs, constat 3) : le cas arrive dès plus
+ *  de douze réponses pondérées toutes du même côté. Thomas, après de longs mois :
+ *  - Indépendance ou Ouverture : W = 16, Σwπ = 0 : net, centré à 100, rogné contre « Indépendance » ;
+ *  - Égalité ou Mérite : W = 16, Σwπ = 16 : net, centré à 900, rogné contre « Mérite » ;
+ *  - Précaution ou Innovation : net, au plancher, sans toucher de borne (celui de huit semaines) ;
+ *  - Sécurité ou Liberté : flou, W = 6.
+ *  Les quatre autres tensions sans réponse. La barre à 57 crans sur 60 ; des curseurs nets : pas de ligne. */
+const SOMMES_NETS_ROGNES: Sommes = { SO: [16, 0], EM: [16, 16], P: [F(17, 2), F(15, 2)], S: [6, F(9, 2)] };
+export const MOI_NETS_ROGNES: Moi = {
+  pseudo: 'Thomas',
+  curseurs: curseursDeMoi(SOMMES_NETS_ROGNES, ['SO', 'EM', 'P', 'S']),
+  temperaments: [],
+  barre: { crans: 57, total: 60 },
+  ligne: null,
+};

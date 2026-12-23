@@ -29,13 +29,5 @@ test('la densité : 0 pour la bande la plus large, 1 pour la nette, la largeur s
   assert.equal(C.densite(120), 1);
 });
 
-test('l’opacité de la Direction artistique : départ + (1 − départ) × (950 − largeur) / 700, en clair et en sombre', () => {
-  // La feuille de style fait l'opacité de la densité (style.css, `.bande`) ; ici, la même formule, aux départs écrits par
-  // la Direction artistique : 0,75 en clair, 0,55 en sombre.
-  const opacite = (depart: number, largeur: number) => depart + (1 - depart) * C.densite(largeur);
-  assert.equal(opacite(0.75, 950), 0.75);
-  assert.equal(opacite(0.55, 950), 0.55);
-  assert.equal(opacite(0.75, 250), 1);
-  assert.equal(opacite(0.55, 250), 1);
-  assert.ok(Math.abs(opacite(0.75, 600) - 0.875) < 1e-12);
-});
+// L'opacité elle-même (départ + (1 − départ) × densité, aux départs de chaque palette) est celle que la feuille de style
+// calcule : elle se vérifie dans la page, sur chaque bande, dans tests/navigateur/curseurs.test.ts (`verifierTouche`).

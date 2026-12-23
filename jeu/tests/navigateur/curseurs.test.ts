@@ -7,10 +7,12 @@
 //   1,5 × 10 px, en encre, par-dessus la bande (`::after`, après elle) ; rien au milieu ;
 // - la bande : 8 px, centrée sur le trait, de la largeur que le serveur donne, rognée contre la borne, jamais décalée ;
 //   son opacité ne dépend que de sa largeur (départ 0,75 en clair, 0,55 en sombre, 0,85 le soir ; 1 au net) ; un
-//   fondu de 6 px de chaque côté, sauf contre une borne ; nette, des bords francs au rayon de 2 px ;
+//   fondu de 6 px de chaque côté, sauf contre une borne ; nette, des bords francs au rayon de 2 px, à angles droits
+//   contre une borne (un curseur net rogné de chaque côté, ajouté après la revue de code) ;
 // - la perle n'est plus sur aucun curseur ; rien n'est animé ;
 // - un curseur sans réponse (variante « tous ») : le trait en pointillé, les bornes en étain, aucune bande ;
-// - « Augmenter le contraste » : la bande opaque dès le départ, un fondu de 2 px, le pointillé en encre ;
+// - « Augmenter le contraste » : la bande opaque dès le départ, un fondu de 2 px, le pointillé en encre ; en clair, en
+//   sombre et dans la palette du soir (3.3e), dont le départ de 0,85 cède aussi (ajouté après la revue de code) ;
 // - VoiceOver : les mêmes mots qu'avant, pour chaque curseur (aucun mot ne change, DA 1.4) ;
 // - le contraste réel de la bande la plus large sur son fond, lu dans la capture : 3:1 au moins, en clair et en sombre.
 // Chaque écran passe aussi les vérifications communes. Joueurs, réponses et tensions inventés (moi-donnees.ts).
@@ -19,7 +21,7 @@ import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { BilanEntree, CurseurAffiche, EcranCompte, Etat, Moi, Reglages, Revelation } from '../../src/contrat.ts';
 import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Taille, type Theme } from './harnais.ts';
-import { BILAN_NEUTRE, MOI_HUIT_SEMAINES, TOUS } from './moi-donnees.ts';
+import { BILAN_NEUTRE, MOI_HUIT_SEMAINES, MOI_NETS_ROGNES, TOUS } from './moi-donnees.ts';
 import { contraste, hex, lirePng, pixel, type Couleur } from './pixels.ts';
 
 after(fermerLesNavigateurs);
@@ -79,7 +81,7 @@ type Mesure = {
   lu: string; classes: string; piste: Boite; vide: boolean; points: number;
   bande: null | { boite: Boite; classes: string; opacite: number; masque: string; rayons: string[]; transition: string; animation: string };
   apres: { top: string; hauteur: string; fond: string; taille: string; place: string; bordure: string };
-  mots: { taille: string; couleur: string; graisse: string }[];
+  mots: { taille: string; couleur: string; graisse: string; haut: number; hauteur: number; interligne: number }[];
 };
 
 /** Chaque curseur de l'écran, mesuré dans la page. */
@@ -98,7 +100,8 @@ async function mesurer(p: PageOuverte): Promise<Mesure[]> {
         transition: cs.transitionDuration, animation: cs.animationName } : null,
       apres: { top: ca.top, hauteur: ca.height, fond: ca.backgroundImage, taille: ca.backgroundSize, place: ca.backgroundPosition,
         bordure: ca.borderLeftStyle + ca.borderRightStyle + ca.borderTopStyle },
-      mots: [...s.querySelectorAll('.poles span')].map((m) => { const c = getComputedStyle(m); return { taille: c.fontSize, couleur: c.color, graisse: c.fontWeight }; }),
+      mots: [...s.querySelectorAll('.poles span')].map((m) => { const c = getComputedStyle(m); const r = m.getBoundingClientRect();
+        return { taille: c.fontSize, couleur: c.color, graisse: c.fontWeight, haut: r.top, hauteur: r.height, interligne: parseFloat(c.lineHeight) }; }),
     };
   })`) as Promise<Mesure[]>;
 }
@@ -165,7 +168,11 @@ function verifierTrait(m: Mesure, theme: Theme, trait: 'plein' | 'pointille', pl
     assert.equal(x.taille, '12.48px', `${ici} : les mots à 0,78 rem`);
     assert.equal(x.couleur, ETAIN[theme], `${ici} : les mots en étain`);
     assert.equal(x.graisse, '400', ici);
+    // Sur une seule ligne, même à 320 points (l'iPhone SE des tests, `devices['iPhone SE']` : « Solidarité collective »
+    // et « Responsabilité individuelle » y laissent 55 px ; demande de l'orchestrateur après la revue de code).
+    assert.ok(x.hauteur <= x.interligne + 0.5, `${ici} : un mot passé à la ligne (${x.hauteur} px pour ${x.interligne})`);
   }
+  assert.ok(Math.abs((m.mots[0]?.haut ?? 0) - (m.mots[1]?.haut ?? 0)) < 0.5, `${ici} : les deux mots sur la même ligne`);
 }
 
 /** Le contraste réel d'une bande sur son fond, lu dans une capture, en trois points (au quart, au milieu, aux trois
@@ -287,9 +294,56 @@ describe('Moi vers huit semaines : un curseur net, des stades divers, un Neutre'
       }
     });
   }
+
+  // Revue de code, constat 3 : un curseur net rogné contre une borne, de chaque côté. Sans fondu, au rayon de 2 px du
+  // côté libre, à angles droits contre la borne ; opaque ; centré là où le serveur le dit, jamais décalé.
+  for (const theme of ['clair', 'sombre'] as Theme[]) {
+    test(`iphoneSE, ${theme} : des curseurs nets rognés contre « Mérite » et contre « Indépendance »`, async () => {
+      const p = await ouvrir({ ecran: 'moi', moi: MOI_NETS_ROGNES }, { taille: 'iphoneSE', theme });
+      try {
+        assert.deepEqual(await verifierEcran(p.page), []);
+        const touches = MOI_NETS_ROGNES.curseurs.filter((c) => c.touche);
+        const ms = await mesurer(p);
+        assert.equal(ms.length, 4);
+        assert.deepEqual(ms.map((x) => x.lu.replace(/\u00a0/g, ' ')), [
+          'Égalité ou Mérite : net, vers Mérite', 'Indépendance ou Ouverture : net, vers Indépendance',
+          'Précaution ou Innovation : net, vers Innovation', 'Sécurité ou Liberté : encore flou, plutôt vers Liberté']);
+        touches.forEach((c, i) => verifierTouche(ms[i] as Mesure, c, theme));
+        assert.deepEqual(ms.map((x) => x.bande?.classes), ['bande net rogne-d', 'bande net rogne-g', 'bande net', 'bande']);
+        assert.deepEqual(ms[0]?.bande?.rayons, ['2px', '0px', '0px', '2px'], 'rogné à droite : angles droits à droite');
+        assert.deepEqual(ms[1]?.bande?.rayons, ['0px', '2px', '2px', '0px'], 'rogné à gauche : angles droits à gauche');
+        assert.equal(await p.page.getByText('Les prochains textes en ajouteront d’autres.').count(), 0);
+        assert.deepEqual(p.erreurs, []);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
 });
 
 describe('« Augmenter le contraste » (prefers-contrast: more, DA 1.4)', () => {
+  // Revue de code, constat 4 : la palette du soir aussi. Son départ (0,85) est posé par un sélecteur plus fort que
+  // `.curseur` ; la règle de « Augmenter le contraste » le répète, et c'est ce qui est vérifié ici : départ 1, fondu de
+  // 2 px.
+  for (const taille of ['iphoneSE', 'iphone15'] as Taille[]) {
+    test(`${taille}, soir (3.3e) : la bande opaque dès le départ, un fondu de 2 px`, async () => {
+      const p = await ouvrir({ ecran: 'revelation_phrase' }, { taille, plusDeContraste: true });
+      try {
+        assert.equal(await p.page.evaluate('document.documentElement.dataset.palette ?? null'), 'soir');
+        assert.deepEqual(await verifierEcran(p.page), []);
+        const ms = await mesurer(p);
+        assert.equal(ms.length, 1);
+        const c = PHRASE.etapes[0]?.type === 'phrase_semaine' ? PHRASE.etapes[0].curseur : assert.fail();
+        verifierTouche(ms[0] as Mesure, c, 'soir', true);
+        assert.equal(ms[0]?.bande?.opacite, 1);
+        const r = await contrasteRendu(p, 0, 12);
+        process.stdout.write(`# 3.3e, plus de contraste, ${taille} : ${hex(r.bande)} sur ${hex(r.fond)}, ${r.ratio.toFixed(2)}:1\n`);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+
   for (const theme of ['clair', 'sombre'] as Theme[]) {
     test(`${theme} : la bande opaque dès le départ, un fondu de 2 px, le pointillé en encre`, async () => {
       const p = await ouvrir({ ecran: 'moi', moi: MOI_HUIT_SEMAINES }, { theme, variante: 'tous', plusDeContraste: true });

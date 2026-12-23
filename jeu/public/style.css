@@ -250,8 +250,9 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
   .curseur, :root[data-palette="soir"] .curseur { --depart: 1; --fondu: 2px; }
   .piste.vide::after { --points: var(--ink); }
 }
-/* La marque d'un proche, sur l'écran d'un proche (4.3), telle qu'elle était, jusqu'au dessin de cet écran (DA, partie
-   2) : une zone hachurée tant qu'il est flou, un point creux quand il est net. Aucun écran ne la montre encore. */
+/* La marque d'un proche, sur l'écran d'un proche (4.3) : une zone hachurée tant qu'il est flou, un point creux quand il
+   est net. La marque est gardée, sa piste est la nouvelle (`.piste`, dont le trait passe par-dessus) : à régler avec
+   l'écran d'un proche (DA, partie 2). Aucun écran ne la montre encore. */
 .haze.rev { position: absolute; top: 5px; height: 8px; border-radius: 6px; background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 4px);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
 .pt.hollow { position: absolute; top: 50%; width: 15px; height: 15px; border-radius: 50%; background: var(--fill); border: 4px double var(--ink); transform: translate(-50%, -50%); }
