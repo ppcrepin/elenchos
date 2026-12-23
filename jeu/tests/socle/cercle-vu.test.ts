@@ -442,6 +442,39 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await siens('Ines', A_PARIS('2026-11-22', 18)), [{ temperament: 'tranche', cercle: null }]);
     });
 
+    test('Moi et Le Cercle disent la même chose des tempéraments d’une même personne, au même instant (intégration 2)', async () => {
+      // Moi (`GET /api/moi`, et Mes titres, `GET /api/moi/titres`) passe par le lecteur unique de la personne
+      // (`temperamentsDeLaPersonne`) ; Le Cercle, par celui du cercle (`temperamentsDuCercle`). Sous son visage, dans
+      // chacun de ses cercles : ses tempéraments de ce cercle, puis ceux de la personne, dans l'ordre du moteur ; dans
+      // Moi : les mêmes, chacun une fois, avec le nom de son cercle.
+      const TEMPERAMENTS = ['original', 'pont', 'mesure', 'tranche'];
+      const memeChose = async (nom: 'Hugo' | 'Ines', cercles: readonly [typeof FAMILLE, string, string][]) => {
+        const moi = await s.demande('GET', '/api/moi', { jeton: jeton[nom] });
+        assert.equal(moi.statut, 200, moi.texte);
+        const titres = await s.demande('GET', '/api/moi/titres', { jeton: jeton[nom] });
+        assert.equal(titres.statut, 200, titres.texte);
+        const siens = moi.json.donnees.temperaments as { temperament: string; cercle: string | null }[];
+        assert.deepEqual(titres.json.donnees.temperaments, siens, 'Mes titres dit la même chose que Moi');
+        const noms = cercles.map(([, nomCercle]) => nomCercle);
+        for (const t of siens) assert.ok(t.cercle === null || noms.includes(t.cercle), `${t.temperament} : un cercle qui n'est pas le sien`);
+        for (const [cercle, nomCercle, membre] of cercles) {
+          const visage = (await cercleDe(nom, cercle)).membres.find((m: { visage: { id: string } }) => m.visage.id === membre);
+          assert.ok(visage, `${nom} dans ${nomCercle}`);
+          assert.deepEqual(visage.distinctions.filter((d: string) => TEMPERAMENTS.includes(d)),
+            siens.filter((t) => t.cercle === nomCercle || t.cercle === null).map((t) => t.temperament), `${nom} dans ${nomCercle}`);
+        }
+        return siens.map((t) => t.temperament);
+      };
+      const hugo: [typeof FAMILLE, string, string][] = [[FAMILLE, 'Famille-FAM4', F.Hugo], [AMIS, 'Amis-TRACE4', A.Hugo]];
+      const ines: [typeof FAMILLE, string, string][] = [[FAMILLE, 'Famille-FAM4', F.Ines]];
+      assert.deepEqual(await memeChose('Hugo', hugo), ['original', 'pont', 'mesure']);
+      assert.deepEqual(await memeChose('Ines', ines), []);
+      // Le Tranché d'Inès date du dimanche 22 : ni Moi ni Le Cercle ne le disent avant son 18h ; tous deux à 18h.
+      assert.deepEqual(await a(A_PARIS('2026-11-22', 17, 59, 59), () => memeChose('Ines', ines)), []);
+      assert.deepEqual(await a(A_PARIS('2026-11-22', 18), () => memeChose('Ines', ines)), ['tranche']);
+      assert.deepEqual(await a(A_PARIS('2026-11-22', 18), () => memeChose('Hugo', hugo)), ['original', 'pont', 'mesure']);
+    });
+
     test('les titres passés (5.5) : semaine close par semaine close, « un ancien membre », sans Pas de Côté d’un partant, sans surprise', async () => {
       const t = await titresDe('Marie');
       assert.deepEqual(t.cercle, { id: FAMILLE, nom: 'Famille-FAM4' });

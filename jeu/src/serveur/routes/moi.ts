@@ -15,12 +15,13 @@
 //   du bilan d'entrée, lu par le même calcul (../portrait-du-joueur.ts) ;
 // - la barre et sa ligne (règle 18 ; `etatMoi`, src/regles/portrait.ts) : la barre pleine se montre une fois, puis
 //   l'application note `barre_pleine` vu, et la barre ne revient plus ;
-// - les tempéraments (R9, règle 13), lus dans la table `temperament`, où le calcul du dimanche les écrira. Ils ne se
-//   calculent pas ici : un tempérament obtenu se garde tant que sa part reste aux 4/5 du seuil, ce qui demande les
-//   dimanches précédents. Aucun travail n'écrit encore cette table, et la règle 13 demande une première réponse vieille
-//   de 56 jours et 20 réponses : la liste est vide pour tous aujourd'hui, et le restera au moins huit semaines après
-//   les premières réponses. Lire la table, plutôt que rendre une liste vide écrite en dur, fait que Moi les
-//   servira le jour où le calcul du dimanche les écrira, sans toucher à cette route.
+// - les tempéraments (R9, règle 13), lus par `temperamentsDeLaPersonne` (../temperaments.ts), le seul lecteur de la
+//   table `temperament` pour la personne : la même garde sur `depuis` que sous les visages du Cercle (un tempérament ne
+//   paraît qu'après le 18h du dimanche dont il date), pour que Moi et Le Cercle disent la même chose au même instant.
+//   Ils ne se calculent pas ici : un tempérament obtenu se garde tant que sa part reste aux 4/5 du seuil, ce qui
+//   demande les dimanches précédents. Le calcul du dimanche les écrit (`figerLesTemperaments`, même fichier), que le
+//   figeage des titres du dimanche appellera (lot 3) ; la règle 13 demande une première réponse vieille de 56 jours et
+//   20 réponses : la liste reste vide au moins huit semaines après les premières réponses.
 //
 // `GET /api/moi/titres` (5.2 ; R7, règles 12 et 14) : ses tempéraments en tête, lus comme pour Moi ; puis ses titres et
 // badges, semaine par semaine, de la plus récente à la plus ancienne, avec le nom de leur cercle. Lectures tranchées ici
@@ -58,7 +59,7 @@
 
 import type pg from 'pg';
 import type {
-  Badge, CurseurDeMoi, Historique, LigneHistorique, MesTitres, Moi, Temperament, TemperamentAffiche, Titre,
+  Badge, CurseurDeMoi, Historique, LigneHistorique, MesTitres, Moi, Titre,
 } from '../../contrat.ts';
 import { barre as barreDuPortrait, etatMoi, ordreMoi, unCurseurNet } from '../../regles/portrait.ts';
 import { dechiffrerReponse } from '../crypto.ts';
@@ -66,6 +67,7 @@ import { dimancheDeLaSemaine, jourDeDateISO, partiesParis } from '../horloge.ts'
 import { jourDuTexte as quandDuTexte, pourCommencer, reveleA18h, semaineDu, typographier } from '../phrases.ts';
 import { portraitDuJoueur } from '../portrait-du-joueur.ts';
 import { rien } from '../routeur.ts';
+import { temperamentsDeLaPersonne } from '../temperaments.ts';
 import { lireTextes, revelationDuTexte } from '../textes.ts';
 import { avecSession, commeLeJoueur } from '../transaction.ts';
 import type { DependancesRoutes } from './commun.ts';
@@ -74,25 +76,9 @@ import type { TableDuModule } from './index.ts';
 import { phraseDe } from './repondre.ts';
 import type { GestesVu } from './vu.ts';
 
-/** L'ordre des tempéraments dans Moi (règle 13, `dansMoi` du moteur), puis l'ordre d'entrée dans les cercles. */
-const ORDRE_TEMPERAMENTS: readonly Temperament[] = ['original', 'pont', 'mesure', 'tranche'];
 /** L'ordre des distinctions dans une semaine de Mes titres : les titres de la semaine (règle 12), puis les badges
  *  (règle 14), comme à la révélation. */
 const ORDRE_DISTINCTIONS: readonly (Titre | Badge)[] = ['devin', 'mystere', 'fidele', 'sans_faute', 'pas_de_cote'];
-
-/** Ses tempéraments, tels que la table les garde : L'Original et Le Pont par place dans un cercle, avec son nom ; Le
- *  Mesuré et Le Tranché pour la personne. La base n'en rend pas d'autres (`temperament_jeu`, migration 0002). */
-async function sesTemperaments(c: pg.ClientBase, joueur: string): Promise<TemperamentAffiche[]> {
-  const lignes = (await c.query<{ sorte: Temperament; nom: string | null; par_cercle: boolean }>(
-    `SELECT t.sorte, k.intitule AS nom, t.membre_id IS NOT NULL AS par_cercle
-       FROM temperament t
-       LEFT JOIN membre m ON m.id = t.membre_id
-       LEFT JOIN cercle k ON k.id = t.cercle_id
-      WHERE t.joueur_id = $1 OR m.joueur_id = $1
-      ORDER BY array_position($2::text[], t.sorte), m.arrive_le NULLS FIRST, t.id`,
-    [joueur, ORDRE_TEMPERAMENTS])).rows;
-  return lignes.map((l) => ({ temperament: l.sorte, cercle: l.par_cercle ? l.nom ?? '' : null }));
-}
 
 /** Ses titres et badges (5.2), semaine par semaine (voir en tête). */
 async function sesSemaines(c: pg.ClientBase, joueur: string): Promise<MesTitres['semaines']> {
@@ -188,7 +174,7 @@ export function creerMoi(d: DependancesRoutes): {
           const e = etatMoi({ reponses, barrePleineDejaMontree: montree, unCurseurNet: unCurseurNet(p) });
           const b = barreDuPortrait(reponses);
           return {
-            pseudo, curseurs, temperaments: await sesTemperaments(c, joueur),
+            pseudo, curseurs, temperaments: await temperamentsDeLaPersonne(c, joueur),
             barre: e.barre === 'disparue' ? null : { crans: b.crans, total: b.sur },
             ligne: e.barre === 'pleine_a_montrer' ? 'barre_pleine'
               : e.portraitPasEncoreForme ? 'pas_encore_forme'
@@ -205,7 +191,7 @@ export function creerMoi(d: DependancesRoutes): {
         if (ctx.session.etat !== 'compte') return { erreur: 'etape_incorrecte' };
         const joueur = ctx.session.joueur;
         const donnees = await commeLeJoueur(d.pools.jeu, ctx, async (c): Promise<MesTitres> => ({
-          temperaments: await sesTemperaments(c, joueur), semaines: await sesSemaines(c, joueur),
+          temperaments: await temperamentsDeLaPersonne(c, joueur), semaines: await sesSemaines(c, joueur),
         }));
         return { donnees };
       },
