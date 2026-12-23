@@ -51,7 +51,7 @@ import { dessinerToutEffacer, lireDroits, ouvrirToutEffacerDepuisLaCarte, texteD
 /** @typedef {import('../../src/contrat.ts').TexteARepondre} TexteARepondre */
 /** @typedef {import('../../src/contrat.ts').Visage} Visage */
 
-const { commun: C, entree: E, reglages: R, compte: K } = TEXTES;
+const { commun: C, entree: E, reglages: R, compte: K, web: W } = TEXTES;
 
 /**
  * Le texte du défi à l'écran.
@@ -558,9 +558,12 @@ function dessinerEffacerMesReponses(vue, g) {
     const [nom, titreFin, phrase] = !memoire.rienEfface ? ['entree_efface', K.effacer.fait, K.effacer.apres]
       : memoire.incertain ? ['entree_efface_incertain', K.effacer.incertainTitre, K.effacer.incertainPhrase]
         : ['entree_rien_efface', K.effacer.rienEfface, K.effacer.effaceesQuandMeme];
+    // « C'est effacé. » sur la porte web : pas de « supprimer l'application de ton iPhone », mais la ligne de l'icône, et
+    // seulement si elle est sur l'écran d'accueil, comme compte.js (revue de code de « Rien n'a été effacé », constat 4).
+    const ligne = memoire.rienEfface || !g.web ? p(t(phrase)) : g.web.icone.installee() ? p(t(W.retirerIcone)) : null;
     return ecran({
       nom, seul: true,
-      corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(titreFin)), p(t(phrase))],
+      corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(titreFin)), ligne],
       bas: btn1(K.effacer.fermer, () => { oublierLeDefi(); void g.actualiser(); }, { inactif: vue.occupe }),
     });
   }

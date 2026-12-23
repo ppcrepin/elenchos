@@ -606,3 +606,30 @@ describe('une nouvelle session rangée emporte l’écran de fin : il ne se mont
     }
   });
 });
+
+describe('« C’est effacé. » d’un joueur provisoire, depuis le refus de la carte : dans Chrome, aucun mot de l’iPhone (revue de code, constat 4)', () => {
+  const ICONE = 'Tu peux aussi retirer l’icône de ton écran d’accueil.';
+  for (const [porte, icone, lignes] of [['iphone', false, ['Tu peux aussi supprimer l’application de ton iPhone.']], ['web', false, []], ['web', true, [ICONE]]] as const) {
+    test(`${porte === 'web' ? `Chrome, l’icône ${icone ? 'posée' : 'absente'}` : 'iPhone'} : ${lignes.length === 0 ? 'le titre seul' : `« ${lignes[0]} »`}`, async () => {
+      const srv = serveur(porte, 'provisoire_carte');
+      const o = await ouvrir(porte, srv, true);
+      try {
+        const page = o.page;
+        const { bouton } = await versLaConfirmation(page, porte, 'provisoire_carte');
+        await attendreEcranCharge(page, 'entree_effacer');
+        if (icone) await page.evaluate("localStorage.setItem('elenchos.icone', 'installee')");
+        await page.getByRole('button', { name: bouton, exact: true }).click();
+        // Sur la porte web, `verifie` refuse « iphone », « apple » et « app store » à l'écran.
+        await verifie(page, porte, 'entree_efface');
+        const fin = await lireEcranDeFin(page);
+        assert.deepEqual([fin.titre, fin.phrases, fin.boutons], ['C’est effacé.', [...lignes], ['Fermer']]);
+        assert.equal(srv.effaces(), 1);
+        await page.getByRole('button', { name: 'Fermer' }).click();
+        await verifie(page, porte, 'accueil');
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+});
