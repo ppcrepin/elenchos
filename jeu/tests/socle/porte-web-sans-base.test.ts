@@ -72,6 +72,9 @@ test('C7 : seul le service de Chrome est permis, en https ; l’abonnement n’e
   assert.equal(cheminDuService(nav.adresse), nav.chemin);
   assert.equal(cheminDuService(`https://fcm.googleapis.com:443${nav.chemin}`), nav.chemin);
   assert.equal(cheminDuService('https://fcm.googleapis.com/wp/dGVzdC1qZXRvbi1kZS10ZXN0:APA91bTrace7Q2'), '/wp/dGVzdC1qZXRvbi1kZS10ZXN0:APA91bTrace7Q2');
+  // La borne est celle de la base (migration 0012) : 1000 signes en tout, « / » compris.
+  assert.equal(cheminDuService(`https://fcm.googleapis.com/${'a'.repeat(999)}`)?.length, 1000);
+  assert.match(readFileSync(join(JEU, 'src', 'base', 'migrations', '0012-porte-web.sql'), 'utf8'), /char_length\(jeton_web\) <= 1000/);
   for (const refusee of [
     `http://fcm.googleapis.com${nav.chemin}`, // pas https
     `https://updates.push.services.mozilla.com/wpush/v2/${'a'.repeat(40)}`, // Firefox
@@ -81,6 +84,7 @@ test('C7 : seul le service de Chrome est permis, en https ; l’abonnement n’e
     `https://utilisateur${'@'}fcm.googleapis.com${nav.chemin}`, `https://fcm.googleapis.com:8443${nav.chemin}`,
     `https://fcm.googleapis.com${nav.chemin}?x=1`, `https://fcm.googleapis.com${nav.chemin}#x`,
     'https://fcm.googleapis.com/fcm/send/court', `https://fcm.googleapis.com/fcm/send/${'a'.repeat(1001)}`,
+    `https://fcm.googleapis.com/${'a'.repeat(1000)}`, // 1001 signes en tout : un de plus que la base n'en garde
     `https://fcm.googleapis.com/fcm/send/traceur-7q2@exemple.invalid${'a'.repeat(20)}`, `https://fcm.googleapis.com/fcm/send/203.0.113.7${'a'.repeat(20)}`,
     `https://fcm.googleapis.com/fcm/../send/${'a'.repeat(30)}`, `https://fcm.googleapis.com/fcm/./send/${'a'.repeat(30)}`,
     `https://FCM.googleapis.com${nav.chemin}`, `https://fcm.googleapis.com.${nav.chemin}`, ` https://fcm.googleapis.com${nav.chemin}`,
@@ -188,6 +192,18 @@ test('C8 : l’envoi chez le service de Chrome : l’adresse, les en-têtes, le 
     notification: { title: 'Elenchos', body: MESSAGES_18H[0], lang: 'fr', navigate: `${ADRESSE_PUBLIQUE}/jouer/`, data: { envoi: '9b0c1c55-3a49-4f0e-8a9d-5f7a5e0c1d2e' } },
   });
   assert.ok(!d.corps.includes(Buffer.from('Elenchos')), 'rien en clair');
+  // Tous les messages du jeu font la même taille chez le service : la longueur ne dit ni la forme du message de 18h,
+  // ni la longueur d'un pseudo.
+  const tailles = new Set<number>();
+  for (const texte of [...MESSAGES_18H, 'Zoé a relevé ton défi.', `${'Maximilien-Alexandre'} a relevé ton défi. Devine ses réponses.`]) {
+    const s2 = fauxServiceWeb();
+    await creerEnvoyeurWeb({ vapid, adressePublique: ADRESSE_PUBLIQUE, horloge, fetch: s2.fetch })
+      .envoyer({ jetonWeb: nav.chemin, ...nav.cles }, messageWeb(texte, '9b0c1c55-3a49-4f0e-8a9d-5f7a5e0c1d2e', ADRESSE_PUBLIQUE));
+    const corps = s2.demandes[0]?.corps as Buffer;
+    tailles.add(corps.length);
+    assert.equal(JSON.parse(dechiffrer(corps, nav)).notification.body, texte);
+  }
+  assert.deepEqual([...tailles], [86 + 1024 + 16]);
   // Le jeton se garde six heures, puis se refait.
   await envoyeur.envoyer({ jetonWeb: nav.chemin, ...nav.cles }, message);
   assert.equal(service.demandes[1]?.entetes.authorization, d.entetes.authorization);

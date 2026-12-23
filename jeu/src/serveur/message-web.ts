@@ -26,8 +26,10 @@ import type { Horloge } from './horloge.ts';
 
 /** Le seul service d'acheminement permis : celui de Chrome (Google). */
 export const HOTE_WEB = 'fcm.googleapis.com';
-/** Le chemin d'une adresse du service (`jeton_web`) : la même forme que la base (migration 0012). */
-export const FORME_JETON_WEB = /^\/[A-Za-z0-9_:/-]{16,1000}$/;
+/** Le chemin d'une adresse du service (`jeton_web`) : la même forme que la base (migration 0012), 1000 signes au plus
+ *  EN TOUT, « / » compris (`char_length(jeton_web) <= 1000`). Un signe de plus passerait ici et ferait refuser la ligne
+ *  par la base : une erreur 500, et la ligne recopiée dans le journal de la base (P-07). */
+export const FORME_JETON_WEB = /^\/[A-Za-z0-9_:/-]{16,999}$/;
 /** La clé publique d'un navigateur (65 octets, forme non compressée) et son secret (16 octets), en base64url. */
 export const FORME_P256DH = /^B[A-Za-z0-9_-]{86}$/;
 export const FORME_AUTH = /^[A-Za-z0-9_-]{22}$/;
@@ -147,10 +149,16 @@ export type ReglagesDeTest = { clePriveeServeur?: Buffer; sel?: Buffer };
 
 const TAILLE_ENREGISTREMENT = 4096;
 export const TAILLE_MAX_CONTENU = 3993; // 4096 - 86 (en-tête) - 16 (étiquette) - 1 (délimiteur)
+/** La taille du clair de chaque envoi, délimiteur et remplissage compris (RFC 8188, 2 ; RFC 8291, 4) : tous les
+ *  messages du jeu font alors la même taille chez le service. Sans cela, la longueur du chiffré dit à Google laquelle
+ *  des six formes du message de 18h part (qui a une révélation qui l'attend, qui n'a rien), et la longueur du pseudo
+ *  de l'annonce d'arrivée. Un contenu plus long (aucun aujourd'hui : un texte de 300 signes au plus) part sans
+ *  remplissage. */
+export const TAILLE_DU_CLAIR = 1024;
 
 /** Chiffre un contenu pour le seul navigateur dont ce sont les clés. Refuse (lève) sans clés lisibles : jamais de
  *  message en clair (P-06). */
-export function chiffrerMessage(contenu: Buffer, cles: { p256dh: string; auth: string }, test: ReglagesDeTest = {}): Buffer {
+export function chiffrerMessage(contenu: Buffer, cles: { p256dh: string; auth: string }, test: ReglagesDeTest = {}, tailleDuClair = 0): Buffer {
   if (!cles || typeof cles.p256dh !== 'string' || typeof cles.auth !== 'string') {
     throw new Error('envoi refusé : pas de clés de chiffrement (P-06)');
   }
@@ -176,8 +184,9 @@ export function chiffrerMessage(contenu: Buffer, cles: { p256dh: string; auth: s
   const cek = Buffer.from(hkdfSync('sha256', ikm, sel, Buffer.from('Content-Encoding: aes128gcm\0', 'latin1'), 16));
   const nonce = Buffer.from(hkdfSync('sha256', ikm, sel, Buffer.from('Content-Encoding: nonce\0', 'latin1'), 12));
 
-  // Un seul enregistrement : le contenu, puis le délimiteur 0x02 (dernier enregistrement), sans remplissage.
-  const clair = Buffer.concat([contenu, Buffer.from([2])]);
+  // Un seul enregistrement : le contenu, puis le délimiteur 0x02 (dernier enregistrement), puis des zéros jusqu'à
+  // `tailleDuClair` (le remplissage, que le navigateur retire ; 0 : sans remplissage, comme l'exemple de la RFC).
+  const clair = Buffer.concat([contenu, Buffer.from([2]), Buffer.alloc(Math.max(0, tailleDuClair - contenu.length - 1))]);
   const chiffreur = createCipheriv('aes-128-gcm', cek, nonce);
   const chiffre = Buffer.concat([chiffreur.update(clair), chiffreur.final(), chiffreur.getAuthTag()]);
 
@@ -227,7 +236,7 @@ export function creerEnvoyeurWeb(o: OptionsEnvoyeurWeb): EnvoyeurWeb {
   return {
     async envoyer(abonnement, message) {
       if (!FORME_JETON_WEB.test(abonnement.jetonWeb)) return { statut: null, raison: 'refus', retirer: false };
-      const corps = chiffrerMessage(Buffer.from(JSON.stringify(message), 'utf8'), abonnement);
+      const corps = chiffrerMessage(Buffer.from(JSON.stringify(message), 'utf8'), abonnement, {}, TAILLE_DU_CLAIR);
       let reponse: Response;
       try {
         reponse = await fetchImpl(`${audience}${abonnement.jetonWeb}`, {

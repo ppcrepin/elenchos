@@ -998,6 +998,8 @@ Porte éteinte, la page est celle d'avant, octet pour octet, et `/pages/porte-we
 
 Dans le navigateur, on n'entre que par un lien d'invitation ou une session déjà ouverte (D-094, point 3). Sur la porte web, `POST /api/creer` répond `etape_incorrecte` (409), avec ou sans session ; la page n'offre pas « Créer mon cercle ».
 
+Limite, dite : le serveur reconnaît la porte web à l'en-tête `Elenchos-Porte`, que la page écrit elle-même (C3). Ce refus tient donc la page du jeu, pas une personne qui écrit ses propres demandes : sans l'en-tête, depuis l'adresse publique, `POST /api/creer` répond comme à l'application. Aucun serveur ne peut l'empêcher, puisqu'une demande faite hors d'un navigateur écrit l'origine qu'elle veut. La règle protège le parcours, elle n'est pas une clôture.
+
 ### Ce qui n'est pas prouvé ici
 
 - La livraison réelle par le service de Chrome : les tests du serveur parlent à un faux service, et vérifient le chiffrement contre l'exemple de la RFC 8291. Depuis l'intégration (22 décembre 2026), `tests/navigateur/porte-web-serveur.test.ts` fait tout le reste dans Chromium, contre le vrai serveur réglage allumé : le message fait par le planificateur, chiffré par le vrai envoyeur, déchiffré avec la clé du navigateur, livré au vrai service worker (`web/sw.js`), affiché, sa réception comptée ; la page d'invitation qui mène au jeu (C10) ; le retour de Google par le serveur jusqu'à la page (C6), Google lui-même étant joué ; les en-têtes de la porte (C3, C4). Restent joués : l'abonnement de Chrome, la page de Google, la fenêtre d'accord de Chrome.

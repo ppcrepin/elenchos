@@ -2,7 +2,10 @@
 -- Un proche qui n'a pas d'iPhone joue dans son navigateur, sur la même base, dans les mêmes cercles.
 --
 -- Elle ne fait qu'ajouter (règle 0 du cahier) : une colonne facultative, deux tables, leurs règles. Tant que le réglage
--- VOIE_WEB ne vaut pas « oui », le serveur ne lit ni n'écrit rien de ce qu'elle ajoute.
+-- VOIE_WEB ne vaut pas « oui », le serveur n'y écrit rien, et rien de ce qu'il répond n'en dépend. Il les lit pourtant,
+-- vides : le ménage (les envois de plus de 7 jours), « Emporter mes données » et « Tout effacer » passent par les deux
+-- tables réglage éteint aussi, pour qu'un réglage éteint après coup ne laisse rien derrière lui ; et le retour de Google
+-- relit `connexion_en_cours.porte`, toujours vide.
 --
 -- 1. `connexion_en_cours.porte` : « web » pour une connexion par Google commencée dans un navigateur, vide pour
 --    l'application. Au retour de Google, le serveur y lit où mener le joueur : la page `/jouer/connexion`, au lieu de
