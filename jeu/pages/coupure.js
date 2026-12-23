@@ -34,7 +34,8 @@
 // 4. il annonce les changements d'état à VoiceOver : les blocs sont dans une zone `aria-live` ; quand le lien
 //    « Rouvrir le jeu » disparaît, la question prend le focus, et « Non » le rend au lien. Après un geste (« Couper »,
 //    « Oui »), le bouton touché disparaît avec son bloc : la phrase du nouvel état prend le focus (cinquième revue de
-//    code de la coupure, constat 4 : sans cela, VoiceOver repartait du haut de la page).
+//    code de la coupure, constat 4 : sans cela, VoiceOver repartait du haut de la page). La relecture d'un geste
+//    dépassé fait de même, à la place du geste (sixième revue, constat 3).
 // Tous les mots sont dans la page, écrite par le serveur ; ce script n'en écrit aucun : il montre ou cache des blocs,
 // et recopie « Un instant… », pris dans la page, dans le bouton touché. Toute réponse qui n'est pas un état (lien faux
 // ou retiré, réseau absent, serveur ou base qui ne répond pas) montre « Ce lien n'a pas marché. », puis quoi faire :
@@ -121,10 +122,11 @@
   let aRelire = false;
 
   /** @param {'lire' | 'couper' | 'rouvrir'} action
-   *  @param {{ touche?: HTMLButtonElement, auto?: boolean }} [o] `touche` : le bouton touché, qui dit « Un instant… »
-   *    le temps de la réponse ; `auto` : une relecture lancée par la page elle-même, après un geste dépassé */
+   *  @param {{ touche?: HTMLButtonElement, auto?: boolean, focus?: boolean }} [o] `touche` : le bouton touché, qui dit
+   *    « Un instant… » le temps de la réponse ; `auto` : une relecture lancée par la page elle-même, après un geste
+   *    dépassé ; `focus` : la phrase de l'état montré prend le focus (d'office après un geste) */
   async function demander(action, o = {}) {
-    const { touche, auto = false } = o;
+    const { touche, auto = false, focus = touche !== undefined } = o;
     const numero = ++derniere;
     enRoute.add(numero);
     const envoye = jeton;
@@ -154,13 +156,13 @@
       } else if (auto && r.status !== 403) vu = null; // la relecture n'a rien appris : l'écran garde la dernière réponse
       if (vu !== null) {
         montrer(vu);
-        if (touche) phrases[vu].focus();
+        if (focus) phrases[vu].focus();
       }
     } catch {
       // Une relecture de la page qui échoue ne remplace pas la dernière réponse du serveur par l'erreur.
       if (aJour() && !auto) {
         montrer('refuse');
-        if (touche) phrases.refuse.focus();
+        if (focus) phrases.refuse.focus();
       }
     } finally {
       clearTimeout(minuterie);
@@ -174,7 +176,8 @@
       // constat 2 : sinon, la relecture la dépassait, et un « couper » réussi pouvait finir sur l'erreur).
       if (aRelire && enRoute.size === 0 && FORME.test(jeton)) {
         aRelire = false;
-        void demander('lire', { auto: true });
+        // À la place du geste, dont la réponse n'a pas compté : la phrase de l'état prend le focus.
+        void demander('lire', { auto: true, focus: true });
       }
     }
   }

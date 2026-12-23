@@ -334,6 +334,8 @@ describe('la page /coupure, dans le navigateur', () => {
         while (o.actions.length < 4 && Date.now() < limite) await new Promise((r) => setTimeout(r, 20));
         await o.page.waitForFunction("!document.getElementById('couper').disabled && !document.getElementById('rouvrir').disabled");
         assert.equal(await visible(o.page, attendu), true, suite);
+        // La relecture, à la place du geste : la phrase de l'état prend le focus (sixième revue, constat 3).
+        assert.equal(await focus(o.page), suite === 'aboutit' ? 'depuis' : 'phrase-ouvert', suite);
         assert.equal(m.coupure.estCoupe(), suite === 'aboutit', suite);
         assert.deepEqual(o.actions, ['lire', 'couper', 'lire', 'lire'], `${suite} : une relecture, une fois`);
         const vus = await o.page.evaluate('window.vus') as string[];
@@ -399,6 +401,38 @@ describe('la page /coupure, dans le navigateur', () => {
       assert.deepEqual(o.actions, ['lire', 'couper', 'lire', 'couper', 'lire']);
       assert.equal(demandes.length, 4);
       assert.equal(await range(o.page), m.jeton, 'un échec du réseau ne retire pas le lien');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+      await m.fin();
+    }
+  });
+
+  test('« Oui » dépassé par le lien touché de nouveau, la question rouverte : la relecture montre le jeu ouvert, et sa phrase prend le focus (sixième revue, constat 3, cas B)', async () => {
+    const m = await monter({ coupe: true, etat: etat({}) });
+    const o = await ouvrir();
+    try {
+      await o.page.goto(`${m.adresse}/coupure#${m.jeton}`);
+      await o.page.locator('#coupe').waitFor();
+      await o.page.getByRole('button', { name: mot(MOTS_COUPURE.rouvrir) }).click();
+      await new Promise((r) => setTimeout(r, 600));
+      // « Oui », retenu en chemin ; le même lien, touché de nouveau : la relecture dit « coupé ».
+      const geste = await retenir(o.page, 'rouvrir');
+      await o.page.getByRole('button', { name: mot(MOTS_COUPURE.rouvrirOui) }).click();
+      await geste.arrivee();
+      await toucherDeNouveau(o.page, m.jeton);
+      await o.page.locator('#coupe').waitFor();
+      await o.page.waitForFunction("!document.getElementById('rouvrir').disabled");
+      // La question, rouverte : elle a le focus.
+      await o.page.getByRole('button', { name: mot(MOTS_COUPURE.rouvrir) }).click();
+      assert.equal(await focus(o.page), 'question');
+      // « Oui » aboutit : sa réponse ne compte pas ; la relecture montre le jeu ouvert, et sa phrase prend le focus.
+      await geste.lacher();
+      await o.page.locator('#ouvert').waitFor();
+      await o.page.waitForFunction("!document.getElementById('couper').disabled");
+      assert.equal(m.coupure.estCoupe(), false);
+      assert.equal(await focus(o.page), 'phrase-ouvert', 'le focus ne se perd pas avec la question');
+      assert.deepEqual(o.actions, ['lire', 'rouvrir', 'lire', 'lire']);
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
