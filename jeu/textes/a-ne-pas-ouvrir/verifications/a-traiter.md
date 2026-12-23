@@ -189,3 +189,15 @@
 - **À trancher par l'équipe** (aucune voie prise) : a. « égalité ou mérite » ou « précaution ou innovation » au jour 26 (sous la borne de C24, mais écart à l'ordre de Game design) ; b. SR de sens 1 (clé C24 et septième texte des affaires sociales : non recommandé) ; c. L de sens 1 (contraire à E9 : non recommandé) ; d. jour vide, question au porteur au plus tard le 3 janvier (D-081 point 3).
 - **T39 et T38 attendent le jour 26** (C3), toutes vérifications faites.
 - **Contrôles** : lot inchangé, serveur OK (21 et 22 décembre), `npm run -s controle` OK.
+
+## Jour 26 : la piste « égalité ou mérite » et les deux replis, vingt-deuxième agent (second tour)
+
+*Vingt-deuxième agent Contenu, 23 décembre 2026, d'après le rapport de Game design (`docs/etape-6/rapports/jour-26-game-design.md`). Détail : `ETAT.md`, section « second tour ». Rien n'est commité.*
+
+- **« Égalité ou mérite »** : le sens qui manque est le sens 1 (avec le texte d'entrée, 2 pour 1). 28 votes examinés, aucun propre : au budget 2027, le seul amendement d'ajout de sens 1 est déjà T05, et les suppressions tombent avec le budget ; ailleurs, rien qui parle de mérite des deux côtés.
+- **Repli « précaution ou innovation »** : 14 votes lus, aucun propre (le « contre » répond sur la méthode ou la rentabilité, ou le dossier est exclu).
+- **Repli « solidarité ou responsabilité » de sens 1 hors des affaires sociales** : 73 votes au crible, aucun propre (dossiers pleins, texte retiré, autre tension).
+- **Donc d** : question au porteur au plus tard le 3 janvier, préparée au point du 30 décembre.
+- **À arbitrer par l'équipe, tout de suite** : avancer T39 au jour 26 et T38 au jour 27 ; le jour 28 devient la case à pourvoir. Essai sur copie : 0 bloquant, serveur OK (21 et 22 décembre, avec et sans organes), six clés attendues. Gain : deux jours de textes de plus, et T39 et T38 dans la prochaine version. Coût : D-081 point 3 et D-082 point 1 changent de numéro de jour (entrée de l'équipe, Cohérence).
+- **Pour Game design** : l'entrée de T39 laisse « État ou privé » à 2 pour 4 ; l'équilibre demande un texte de sens 0 avant le jour 56, sur une tension déjà à 6.
+- **Contrôles** : lot inchangé ; `npm run -s controle` OK.

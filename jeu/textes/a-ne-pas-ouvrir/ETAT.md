@@ -1385,3 +1385,58 @@ Elles relèvent de l'équipe (Game design, Cohérence) ou du porteur, pas de Con
 - Lot inchangé. `node outils/controle-textes.ts textes/a-ne-pas-ouvrir/lot-test.json --premier-jour 2026-12-21` (puis `2026-12-22`) `--lancement --comptes --confirmations … --organes …` : **OK** (`contenu-22/base-2026-12-21.txt`, `base-2026-12-22.txt`).
 - `npm run -s controle` dans `jeu/` : **OK**, code de sortie 0, avant et après l'écriture de ce journal, lu dans `contenu-22/npm-controle.txt` et `contenu-22/npm-controle-apres.txt`.
 - Aucun fichier du dépôt changé, sauf ce journal et `verifications/a-traiter.md`. Aucun dossier de vérification neuf : aucun texte n'a été écrit.
+
+## 23 décembre 2026 — vingt-deuxième agent Contenu, second tour : jour 26, la piste « égalité ou mérite » et les deux replis
+
+*Brief de l'orchestrateur, d'après le rapport de Game design (`docs/etape-6/rapports/jour-26-game-design.md`, lu en entier) : voie a, « égalité ou mérite », si la piste passe les contrôles ; en même temps, un tri court pour le repli (« précaution ou innovation », n'importe quel sens ; puis « solidarité ou responsabilité » dans le sens qui lui manque, hors des affaires sociales) ; ne plus chercher « décision locale » de sens 0 pour le jour 26. Mêmes données, mêmes outils. Passages lus dans le scratchpad : `contenu-22/em/`, `contenu-22/p/`, `contenu-22/sr/`. Scripts neufs, hors des dossiers de données : `contenu-22-scripts/essai_avance.py`.*
+
+### 1. Le sens qui manque à « égalité ou mérite »
+
+- Textes du jour : un de chaque sens (T17 sens 0, T05 sens 1). L'outil (C23, textes du jour seuls) accepte donc les deux sens.
+- Avec le texte d'entrée T01 (sens 0), le joueur voit 2 textes de sens 0 pour 1 de sens 1. **Le sens qui manque (E9) est le sens 1** : voter pour sert le mérite.
+
+### 2. Ce qui a été lu, et pourquoi rien ne passe
+
+**« Égalité ou mérite » : 28 votes examinés, aucun propre.**
+- Budget 2027 (troisième texte au lot, un quatrième permis par D-074 point 5, à ratifier) : 34 amendements rejetés au stock. Le budget est tombé ensuite (première partie rejetée le 4 novembre 2026, scrutin 9759) : seuls les amendements rejetés qui auraient **ajouté** une mesure restent lisibles (D-073 points 5 et 7).
+  - Sens 1 : le seul amendement d'ajout dont le « pour » sert le mérite est 8750, déjà T05.
+  - 4 amendements de suppression (8874, 8891, 8815, 8885) : écartés d'office (l'article est tombé avec le budget).
+  - 2 hors tension (9115, 9119).
+  - 12 lus en sens 0 (8730, 8825, 8754, 8823, 8839, 8802, 8767, 8822, 8831, 9134, 9162, 9148) : le « contre » n'a pas de raison « mérite » propre (attractivité, rendement de l'impôt, technique, ou droit : D-073 point 4). Le meilleur, 8730, aurait une raison « confiscatoire » recevable au calibrage de T17, mais l'autre raison du « contre » est de droit ; et le sens 0 porterait le joueur à 3 pour 1.
+- Budget 2025 : 3 votes (318, 284, 117), hors tension (décision locale, innovation, ou confus).
+- Hors budget, crible du vocabulaire du mérite : 2 votes du sport professionnel (7819, 7858 : pouvoirs des ligues, accès libre aux images ; « État ou privé » au mieux) ; le dossier des bourses (DLR5L17N54229, affaires culturelles), 5 votes lus (7387, 7388, 7392, 7394, 7395) : aide ciblée contre aide universelle (« solidarité ou responsabilité » flou) avec un seul groupe au « pour », coût et financement, ou nationalité (D-053 point 2). Aucun « mérite ».
+- **Constat** : le stock du 18 décembre n'a aucun texte propre « égalité ou mérite », ni dans le sens qui manque, ni dans l'autre.
+
+**Repli 1, « précaution ou innovation » : 14 votes lus, aucun propre.**
+- Jeux de 2030 (un texte au lot ; un second permis) : 7 votes (4821, 4828, 4843, 4844, 4767, 4777, 4858) : participation du public, dérogations d'urbanisme ou d'affichage, sécurité privée, logement. Seul 4828 frôle la précaution, et faiblement.
+- Hydrocarbures outre-mer (affaires économiques, juin 2026) : 5 votes (7381 à 7385). **Dossier exclu de toute façon** (`contenu-9/derive/exclus.txt`, déjà noté au jour 20) : lu avant de le voir ; la lecture est gardée pour mémoire. L'article premier est tombé ensuite (7386) : la suppression rejetée (7381) et l'amendement adopté (7383) sont écartés (point 7). 7382 et 7384 n'ont aucune raison au débat (« Défavorable » seulement). 7385 se lit « indépendance » (importations, crises) ; le « contre » répond sur la rentabilité ou sur la décision locale, pas sur la précaution.
+- Coupes rases (le dossier de T13 ; un second texte permis) : 2 votes à au moins deux groupes de chaque côté (10327, 10335) : le « contre » répond que l'amendement est satisfait ou que le texte couvre déjà le cas (raison pratique). Les autres votes du dossier n'ont qu'un groupe au « pour ».
+- Programmation de l'énergie (juin 2025) : non lue en entier. Texte entier rejeté le 24 juin 2025 (2653) : seuls des amendements d'ajout rejetés resteraient ; votes de 19 mois (clé C27) et tension floue (« indépendance », « État ou privé »).
+
+**Repli 2, « solidarité ou responsabilité » de sens 1 hors des affaires sociales : aucun.**
+- Textes du jour : 3 de sens 0, 2 de sens 1 (sens 1 qui manque).
+- Crible du thème dans tout l'index depuis juillet 2025, hors affaires sociales, au moins deux groupes de chaque côté : 73 votes (`contenu-22/sr/hors-as.txt`). Ils tombent tous sur une règle : dossier plein (relance du logement, 32 votes : T09 et T34) ; projet de loi contre les fraudes (affaires sociales, votes sans lien de dossier) ; texte retiré ensuite (10170, 10171, 10172 : point 7) ; bourses (ci-dessus) ; déjà écartés (4948, 4955, 7408) ; hors tension ou de sens 0 (5245, dossier de T12 ; 5265, indemnisation, sens 0 au mieux ; 7005, 7007, 7008, 7009 et 7012, avantage fiscal pour le logement ancien : critères de travaux et de performance énergétique).
+
+### 3. Où cela laisse le jour 26
+
+- **Selon l'ordre de Game design, on arrive à d** : la question au porteur, au plus tard le 3 janvier, sans nommer de tension (règle 16 ; D-081 point 3). Le point du 30 décembre prépare cette question (rapport de Game design, point 4).
+- **Un geste possible tout de suite, à arbitrer par l'équipe : avancer d'un rang les deux textes prêts.** T39 au jour 26, T38 au jour 27 ; le jour 28 devient la case à pourvoir.
+  - Gain : deux jours de textes de plus avant le trou (le dernier texte servi serait celui du 17 janvier avec P = 21, au lieu du 15) ; T39 et T38 peuvent entrer au lot dès l'accord, donc partir dans la prochaine version.
+  - Coût : la lettre de D-081 point 3 (« Le jour 26 est à pourvoir ») et celle de D-082 point 1 (« les textes neufs des jours 21, 23 et 26 ») changent de numéro de jour. À dire dans une entrée de l'équipe, avec Cohérence.
+  - Le voisinage reste propre : jour 25 « indépendance ou ouverture », jour 26 « État ou privé », jour 27 « indépendance ou ouverture » ; aucun orateur commun entre deux jours qui se suivent ; aucun député au-delà de 3 raisons.
+  - **Essai sur copie** (`contenu-22/essai-avance/`, rien dans le dépôt) : `planifier.py` trouve un ordre à l'essai 1 (59 cases, les deux cases que T39 et T38 remplissent retirées de la copie, commission `PO59047` ajoutée) ; `construire.py --premier-jour 2026-12-21 --premier-jour 2026-12-22` : 30 textes, **0 bloquant** ; serveur `--lancement --comptes`, P = 21 et P = 22, avec et sans `--organes` : **OK** avec les six clés attendues, et pas une de plus : C18 sur le titre de T39, C18 sur le titre et la ligne 0 de T38, `C24:lot:-:tension:SO:6`, `C24:lot:-:tension:EP:6`, C27 pour T39 (servi le 16 janvier avec P = 21 ; 2 votes de plus de 18 mois sur 30 textes, plafond 6). Les empreintes des clés sont à reprendre de l'outil à l'entrée réelle.
+  - Le jour 28 demanderait alors une tension autre que « indépendance ou ouverture » (T38 au jour 27).
+
+### 4. La règle de priorité de Game design pour les cases suivantes
+
+Appliquée aux comptes des textes du jour avec T39 et T38 au lot (27 textes du jour) :
+- **Sens qui manque à une tension déjà déséquilibrée** (écart de plus d'un, mesure de C23) :
+  - « indépendance ou ouverture » : 4 de sens 0, 2 de sens 1 → il manque le sens 1. Le stock n'en a pas de propre (déjà relevé au jour 24).
+  - « État ou privé » : T39 la porte à 2 de sens 0 pour 4 de sens 1 → il manque le sens 0. Deux cases de la table l'attendent (jours 52 et 54), aucune n'est écrite, et le candidat de l'une (7880) se lit « indépendance ou ouverture ». **À noter pour Game design** : la règle exclut de « créer un déséquilibre de sens » ; l'entrée de T39 en crée un, au jour 26 comme au jour 27. L'outil l'accepte (le lot de lancement est jugé sur ce qui reste possible dans la fenêtre de 56 jours), mais l'équilibre suppose un texte de sens 0 avant le jour 56, et « État ou privé » est déjà à 6 (clé C24).
+- **Puis la tension la plus en retard sur sa cible** : « décision locale ou décision nationale » (1 texte), puis « égalité ou mérite » et « précaution ou innovation » (2 chacune). Les trois sont à stock vide à ce jour (parties 2 ci-dessus et tour précédent).
+- **Conséquence** : pour la case suivante (jour 26, ou jour 28 si les textes prêts avancent), aucune tension n'a de texte propre dans le stock du 18 décembre. Les votes nouveaux n'arrivent pas avant le 5 janvier ; la question du 3 janvier tient.
+
+### 5. Contrôles
+
+- Lot inchangé. `npm run -s controle` dans `jeu/` : **OK**, code de sortie 0, avant et après l'écriture de ce journal (`contenu-22/npm-controle-t2-avant.txt`, `contenu-22/npm-controle-t2-apres.txt`).
+- Aucun fichier du dépôt changé, sauf ce journal et `verifications/a-traiter.md`. Aucun dossier de vérification neuf : aucun texte n'a été écrit, il n'y a donc ni fidélité ni lecture à l'aveugle à lancer.
