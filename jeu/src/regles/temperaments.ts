@@ -14,6 +14,11 @@
 //   dans le cercle) ; pour Le Mesuré et Le Tranché, 20 réponses en tout ;
 // - « une première réponse vieille de 56 jours au moins » : jour de cette réponse ≤ dimanche − 56 ; dans le cercle,
 //   c'est le jour d'arrivée.
+//
+// Lectures de l'appelant (src/serveur/temperaments.ts ; arbitrées par l'équipe à la revue du lot 1) :
+// - sur un texte, seuls comptent les membres qui l'étaient à sa fermeture (18h, le jour du texte) ;
+// - pour la personne, la première réponse est celle au premier texte du jour, jamais une réponse d'entrée ;
+// - le figeage se fait chaque dimanche, même si le cercle a dormi.
 
 import { REGLES, seuilOriginal } from './constantes.ts';
 import { F, type Fraction } from './fraction.ts';
@@ -42,8 +47,8 @@ export function fenetreTemperaments(dimanche: Jour): { readonly premier: Jour; r
 
 /**
  * Les comptes d'une personne. `textesDuCercle` : pour chaque texte du jour de la fenêtre, les positions des membres
- * actuels du cercle qui y ont répondu (retard compris). `sesReponses` : ses positions aux textes du jour de la fenêtre,
- * tous cercles confondus.
+ * actuels du cercle, déjà membres à sa fermeture, qui y ont répondu (retard compris). `sesReponses` : ses positions aux
+ * textes du jour de la fenêtre, tous cercles confondus.
  */
 export function comptesTemperament(
   personne: IdMembre,
