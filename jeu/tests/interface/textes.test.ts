@@ -186,3 +186,27 @@ test('N6 dans un navigateur (porte web ; android-juridique.md, « Ce qui bloque 
 test('la porte web : aucun mot affiché ne nomme Android', () => {
   for (const [chemin, v] of feuilles(TEXTES, 'TEXTES')) assert.ok(typeof v !== 'string' || !/android/i.test(v), chemin);
 });
+
+test('Les mots : « Rien n’a été effacé. » et ses deux phrases sont exactement celles d’UX (tout-effacer-session-morte.md, partie 2), les mêmes sur l’iPhone et dans le navigateur', () => {
+  const R = TEXTES.reglages as { effacer: { fait: string; rienEfface: string; sessionFinie: string; fermer: string } };
+  const C = TEXTES.compte as { effacer: { fait: string; rienEfface: string; effaceesQuandMeme: string; fermer: string } };
+  // Mot pour mot, apostrophes typographiques comprises (les espaces fines viennent de la typographie, à l'affichage).
+  assert.equal(R.effacer.rienEfface, 'Rien n’a été effacé.');
+  assert.equal(R.effacer.sessionFinie, 'La connexion à ton compte avait pris fin : touche « J’ai déjà un compte » pour te reconnecter, puis de nouveau « Tout effacer ».');
+  assert.equal(C.effacer.rienEfface, 'Rien n’a été effacé.');
+  assert.equal(C.effacer.effaceesQuandMeme, 'Tes réponses s’effacent quand même d’elles-mêmes au bout de 7 jours : tu n’as rien à faire.');
+  // Et ce sont bien ceux du rapport d'UX, tels qu'il les écrit : « Tout effacer » (un compte), puis « Effacer mes
+  // réponses » (un joueur provisoire), chacun un titre et une phrase.
+  const rapport = readFileSync(join(PUBLIC, '..', '..', 'docs', 'etape-6', 'rapports', 'tout-effacer-session-morte.md'), 'utf8');
+  const ux = rapport.split('\n').flatMap((l) => {
+    const x = /^- \*\*(Titre|Phrase) :\*\* « (.*) »$/.exec(l);
+    return x ? [x[2]?.replace(/'/g, '’')] : [];
+  });
+  assert.deepEqual(ux, [R.effacer.rienEfface, R.effacer.sessionFinie, C.effacer.rienEfface, C.effacer.effaceesQuandMeme]);
+  // Les boutons d'UX nommés par la phrase sont ceux de l'application ; « Fermer » est celui de « C’est effacé. ».
+  assert.ok(R.effacer.sessionFinie.includes(`« ${(TEXTES.accueil as { dejaUnCompte: string }).dejaUnCompte} »`));
+  assert.ok(R.effacer.sessionFinie.endsWith(`« ${(TEXTES.reglages as { toutEffacer: string }).toutEffacer} ».`));
+  assert.deepEqual([R.effacer.fermer, C.effacer.fermer], ['Fermer', 'Fermer']);
+  // Le navigateur ne les récrit pas : aucun mot de la porte web ne remplace ces clés.
+  for (const [chemin] of feuilles(TEXTES.web, 'TEXTES.web')) assert.ok(!/rienEfface|sessionFinie|effaceesQuandMeme/.test(chemin), chemin);
+});

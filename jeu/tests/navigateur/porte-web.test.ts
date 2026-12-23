@@ -1382,7 +1382,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
       }
     });
 
-    test('« Tout effacer » dans les Réglages de l’onglet : refusé ; le jeton de l’icône reste, son abonnement aussi', async () => {
+    test('« Tout effacer » dans les Réglages de l’onglet : refusé, « Rien n’a été effacé. » ; le jeton de l’icône reste, son abonnement aussi', async () => {
       const d = await deuxPages(async (page) => {
         await versMoi(page);
         await attendreEcran(page, 'moi');
@@ -1395,10 +1395,14 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         await attendreEcran(page, 'effacer');
         await page.getByRole('button', { name: 'Tout effacer' }).click();
         await attendre(() => d.refus.includes('POST /api/tout-effacer'));
-        await attendreEcran(page, 'accueil');
+        // L'écran de fin dit le refus (tout-effacer-session-morte.md ; rien-efface.test.ts) ; « Fermer » mène à l'accueil.
+        await attendreEcran(page, 'rien_efface');
         await page.waitForTimeout(500);
         assert.equal(await range(page), NOUVEAU, 'le jeton de l’icône reste');
         assert.equal(await retraits(page), 0, 'son abonnement aussi');
+        await page.getByRole('button', { name: 'Fermer' }).click();
+        await attendreEcran(page, 'accueil');
+        assert.equal(await range(page), NOUVEAU, 'il reste encore après « Fermer »');
         assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
       } finally {
         await d.onglet.fermer();
