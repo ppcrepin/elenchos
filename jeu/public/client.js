@@ -9,7 +9,7 @@
 // - Toute réponse est une enveloppe `Reponse<T>` ; le client retient la plus récente `fabricationMinimale`.
 // - Un jeton refusé (`non_connecte`) est effacé du trousseau (CONTRAT.md, partie 6). Sur la porte web, le stockage est
 //   commun aux onglets et à l'icône installée : le jeton rangé n'est effacé que s'il est encore celui que la demande a
-//   envoyé (C6).
+//   envoyé (C6). « Me déconnecter » l'efface, quel qu'il soit (`oublierJeton`, `toutLeNavigateur` ; D-109).
 // - La porte web (D-094 ; docs/etape-6/android-construction.md, C3) : dans la page servie à /jouer/, un quatrième
 //   en-tête, `Elenchos-Porte: web`, et `Elenchos-Fabrication` porte le numéro écrit par le serveur dans la page. Dans
 //   l'application, `porte` n'est pas donné : rien ne change.
@@ -60,12 +60,23 @@ export async function changerJeton(jeton) {
 /** Oublie le jeton de session, dans la mémoire du script et dans le trousseau (après « Tout effacer » ou la
  *  déconnexion, travail 2-9) : les échanges suivants partent sans session. Sur la porte web, une page qui n'a plus de
  *  jeton (un `non_connecte` l'a déjà oublié, voir `appeler`) n'efface rien : le jeton rangé, s'il y en a un, est celui
- *  d'un autre onglet ou de l'icône installée. Dans l'application, rien ne change (règle 0). */
-export async function oublierJeton() {
+ *  d'un autre onglet ou de l'icône installée. Avec `toutLeNavigateur` (« Me déconnecter », touché et confirmé), le jeton
+ *  rangé part, quel qu'il soit, depuis n'importe quelle page (C6 ; D-109). Dans l'application, le trousseau part dans
+ *  tous les cas, comme avant (règle 0). @param {{ toutLeNavigateur?: boolean }} [o] */
+export async function oublierJeton(o = {}) {
   const avant = etat.jeton;
   etat.jeton = null;
-  if (etat.porte === 'web' && avant === null) return;
+  if (etat.porte === 'web' && avant === null && o.toutLeNavigateur !== true) return;
   await natif.effacerJeton().catch(() => {});
+}
+
+/** La porte web, une page qui suit la déconnexion du navigateur (app.js, `suivreLaDeconnexion` ; C6) : elle oublie son
+ *  jeton dans la mémoire du script seulement, sans toucher au stockage, et le rend, pour fermer sa session au serveur
+ *  (`appeler`, option `jeton`). Rien ne l'appelle dans l'application. @returns {string | null} */
+export function lacherJeton() {
+  const jeton = etat.jeton;
+  etat.jeton = null;
+  return jeton;
 }
 
 /** Le jeton de session que cette page envoie, ou null. La porte web le compare à celui que range le stockage du
@@ -92,15 +103,17 @@ function estEnveloppe(v) {
  * @template {keyof Routes} R
  * @param {R} route
  * @param {Routes[R]['envoi']} envoi `null` pour un GET
+ * @param {{ jeton?: string }} [o] `jeton` : celui à envoyer à la place de celui de la page, déjà oublié par elle (la
+ *   porte web, `lacherJeton`). Un refus ne touche alors ni à la page, ni au stockage. Dans l'application, rien ne le donne.
  * @returns {Promise<Resultat<Routes[R]['recu']>>}
  */
-export async function appeler(route, envoi) {
+export async function appeler(route, envoi, o = {}) {
   const [methode, chemin] = route.split(' ');
   if (!etat.serveur || (methode !== 'GET' && methode !== 'POST') || !chemin) return { joint: false };
 
   /** @type {Record<string, string>} */
   const entetes = { 'Elenchos-Fabrication': String(etat.fabrication) };
-  const jetonEnvoye = etat.jeton;
+  const jetonEnvoye = o.jeton ?? etat.jeton;
   if (jetonEnvoye) entetes.Authorization = `Bearer ${jetonEnvoye}`;
   if (methode === 'POST') entetes['Content-Type'] = 'application/json';
   if (etat.porte === 'web') entetes['Elenchos-Porte'] = 'web';
@@ -129,7 +142,7 @@ export async function appeler(route, envoi) {
   if (!estEnveloppe(corps)) return { joint: false };
 
   etat.fabricationMinimale = corps.fabricationMinimale;
-  if (!corps.ok && corps.erreur === 'non_connecte' && jetonEnvoye !== null && etat.jeton === jetonEnvoye) {
+  if (!corps.ok && corps.erreur === 'non_connecte' && o.jeton === undefined && jetonEnvoye !== null && etat.jeton === jetonEnvoye) {
     etat.jeton = null;
     // Sur la porte web, un autre onglet, ou l'icône installée, a pu ranger le jeton d'une nouvelle session pendant que
     // cette page gardait l'ancien : il reste. Dans l'application, le trousseau n'est qu'à elle : il part, comme avant
