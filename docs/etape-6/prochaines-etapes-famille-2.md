@@ -19,7 +19,7 @@ Demain jeudi, pour vous, environ 50 minutes en tout : deux réponses le matin, l
 - Chaque révélation de 18h porte sur le texte de la veille.
 - Les deux révélations qu'il faut avant l'envoi à Apple ont lieu jeudi 24 et vendredi 25. Elles portent sur vos réponses de mercredi 23 et de jeudi 24.
 - Une réponse manquée mercredi ou jeudi recule d'un jour l'envoi à Apple, et sans doute la sortie. Cela ne se rattrape pas.
-- La révélation que vous filmerez samedi 26 au soir porte sur le texte de vendredi 25.
+- Vos réponses de vendredi 25 et samedi 26 gardent une réserve : si un soir manque, on en ajoute un. La révélation filmée samedi soir, elle, se passe dans le cercle de démonstration, sans votre réponse.
 - Vous, jeudi 24 et vendredi 25 vers 18h05 : m'écrire une ligne pour dire si le message de 18h est arrivé.
 - Gardez votre iPhone allumé vers 18h : un soir où il est éteint ne compte pas.
 
