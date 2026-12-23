@@ -96,14 +96,15 @@ export type OptionsPage = {
   api: Repondeur | { serveur: string };
   /** Facultatif, pour les captures (outils/captures-premier-jour.ts, 23 décembre 2026) : l'écran entier de l'iPhone
    *  (393 × 852 pour l'iPhone 15, 375 × 667 pour l'iPhone SE), à la place de la fenêtre de Safari de `taille`. Les
-   *  tests ne s'en servent pas. */
+   *  tests ne s'en servent pas. Pas avec `porte: 'web'` (refusé, voir `ouvrirPage`). */
   ecran?: { width: number; height: number };
   /** La densité de l'écran, à la place de celle de l'appareil (« Moi, réduit » et « Ta journée », 23 décembre 2026 :
-   *  les captures pour le porteur, en 2×). */
+   *  les captures pour le porteur, en 2×). Pas avec `porte: 'web'`. */
   echelle?: number;
   /** Des remplacements dans un fichier de la page, pour essayer une variante d'une constante du code sans la changer
    *  (« Moi, réduit », 23 décembre 2026 : `VARIANTE_DE_MOI`, ecrans/moi.js). Chaque texte remplacé doit y être une
-   *  fois exactement : sinon le fichier ne se sert pas, et le test échoue au lieu d'essayer autre chose. */
+   *  fois exactement : sinon le fichier ne se sert pas, et le test échoue au lieu d'essayer autre chose. Pas avec
+   *  `porte: 'web'` : la page de /jouer/ est servie par les modules du vrai serveur, sans remplacement. */
   remplacer?: readonly { readonly fichier: string; readonly de: string; readonly par: string }[];
   /** La porte web : la page de /jouer/, dans Chrome, sans application (voir en tête), au vrai serveur ou au répondeur. */
   porte?: 'web';
@@ -220,9 +221,19 @@ async function versLeServeur(serveur: string, route: Route): Promise<void> {
   await route.fulfill({ status: r.status, headers: { 'content-type': r.headers.get('content-type') ?? 'application/json' }, body: Buffer.from(await r.arrayBuffer()) });
 }
 
-/** Ouvre la page embarquée, comme l'application iPhone l'ouvrirait ; ou, avec `porte: 'web'`, la page de /jouer/. */
+/** Les options de la seule page embarquée : la porte web ne les lit pas. */
+const HORS_PORTE_WEB = ['remplacer', 'ecran', 'echelle'] as const;
+
+/** Ouvre la page embarquée, comme l'application iPhone l'ouvrirait ; ou, avec `porte: 'web'`, la page de /jouer/. Une
+ *  option de la seule page embarquée avec `porte: 'web'` est refusée avant d'ouvrir quoi que ce soit : ignorée, elle
+ *  ferait passer un test qui n'a pas essayé ce qu'il croit (revue de code de l'intégration du 24 décembre 2026,
+ *  constat 4). */
 export async function ouvrirPage(o: OptionsPage): Promise<PageOuverte> {
-  if (o.porte === 'web') return ouvrirPorteWeb(o);
+  if (o.porte === 'web') {
+    const ignorees = HORS_PORTE_WEB.filter((nom) => o[nom] !== undefined);
+    if (ignorees.length > 0) throw new Error(`harnais : ${ignorees.join(', ')} ne vaut pas avec porte: 'web'`);
+    return ouvrirPorteWeb(o);
+  }
   const appareil = { ...TAILLES[o.taille ?? 'iphone15'] } as Record<string, unknown>;
   delete appareil.defaultBrowserType;
   if (o.ecran) { appareil.viewport = o.ecran; appareil.screen = o.ecran; }

@@ -21,7 +21,9 @@
 // - la déconnexion : le jeton et l'abonnement du navigateur partent (C7) ; une session disparue sans geste emporte
 //   aussi l'abonnement du navigateur, et le même chemin ne fait rien de natif dans l'application iPhone (revue de code
 //   de l'intégration du 24 décembre 2026, constat 3) ;
-// - les mots de la porte web, et jamais ceux de l'iPhone (« iPhone », « App Store », « Apple ») sur ces écrans.
+// - les mots de la porte web, et jamais ceux de l'iPhone (« iPhone », « App Store », « Apple ») sur ces écrans ;
+// - le harnais refuse `remplacer`, `ecran` et `echelle` avec `porte: 'web'`, au lieu de les ignorer (revue de code de
+//   l'intégration du 24 décembre 2026, constat 4).
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
 // bouton, aucun « % ») ; rien ne part ailleurs que vers l'adresse du jeu (la page de Google est jouée).
 // Le réglage éteint (VOIE_WEB absent : /invitation montre N2 sur Android) est prouvé par pages-web.test.ts, contre le
@@ -934,6 +936,37 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
       assert.equal(srv.recus.filter((d) => d.route === 'POST /api/abonnement/web').length, 0);
       assert.equal(await page.evaluate('typeof globalThis.__porteWeb'), 'undefined', 'aucun faux du navigateur');
       assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('le harnais de la porte web (revue de code de l’intégration du 24 décembre 2026, constat 4)', () => {
+  // `remplacer`, `ecran` et `echelle` ne valent que pour la page embarquée. Avec `porte: 'web'`, le harnais les
+  // ignorait en silence : un test aurait passé sans avoir essayé sa variante. Il les refuse, avant d'ouvrir quoi que ce
+  // soit (si une page s'ouvre quand même, elle est refermée, et le test échoue).
+  const OPTIONS = {
+    remplacer: [{ fichier: 'ecrans/moi.js', de: 'a', par: 'b' }],
+    ecran: { width: 393, height: 852 },
+    echelle: 2,
+  } as const;
+  for (const [nom, valeur] of Object.entries(OPTIONS)) {
+    test(`« ${nom} » avec porte: 'web' : refusé, nommé dans l’erreur`, async () => {
+      const issue = await ouvrirPage({ porte: 'web', api: () => null, [nom]: valeur }).then((ouverte) => ({ ouverte }), (erreur: unknown) => ({ erreur }));
+      if ('ouverte' in issue) {
+        await issue.ouverte.fermer();
+        assert.fail(`« ${nom} » a été ignoré en silence`);
+      }
+      assert.ok(issue.erreur instanceof Error);
+      assert.match(issue.erreur.message, new RegExp(`\\b${nom}\\b`));
+    });
+  }
+
+  test('témoin : sans ces options, la porte web s’ouvre', async () => {
+    const o = await ouvrirPage({ porte: 'web', api: serveur({ depart: 'compte' }).repondre, web: { jeton: COMPTE } });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
     } finally {
       await o.fermer();
     }
