@@ -58,7 +58,7 @@ const REJOINDRE: EcranRejoindre = { invitant: THOMAS, pseudo: REGLAGES.pseudo, p
 /** Un serveur joué par le test : le défi d'un invité, d'un créateur ou d'un joueur inscrit, et ce qu'il a reçu. `session`
  *  et `accordAJour` : un joueur qui a déjà une session, devant une nouvelle carte ; `faits` : les textes auxquels il a
  *  déjà répondu. Rejoindre (`GET` et `POST /api/rejoindre`) répond comme le vrai serveur : à un compte qui a fini le défi,
- *  une fois ; ensuite, `etape_incorrecte`. */
+ *  une fois ; ensuite, `etape_incorrecte`, et le lien du défi est celui d'un cercle où il est déjà. */
 function serveur(o: {
   lien: LienOuvert; mode?: ModeEntree; inscrit?: boolean; reprises?: (ReponseAffichee | null)[]; coupe?: boolean;
   session?: Etat['session']; accordAJour?: boolean; faits?: 0 | 1 | 2;
@@ -82,7 +82,8 @@ function serveur(o: {
     recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(etat());
-      case 'POST /api/lien': return enveloppe(o.lien);
+      // Une fois le cercle rejoint, le lien rouvert dit « déjà membre », comme le vrai serveur (`cloison_etat_lien`).
+      case 'POST /api/lien': return enveloppe(rejoint ? { etat: 'deja_membre', cercle: REGLAGES.cercles[0] } : o.lien);
       case 'POST /api/creer': return enveloppe({ jeton: JETON });
       case 'GET /api/accord': return enveloppe(CARTE);
       case 'POST /api/accord': {
@@ -482,6 +483,13 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       const rejoindre = await texte(o.page);
       for (const mot of ['Le cercle de Thomas', 'Tu y joueras sous ton pseudo, Marie.']) assert.ok(rejoindre.includes(m(mot)), `${mot} dans « ${rejoindre} »`);
       assert.equal(srv.corpsDe('GET /api/rejoindre').length, 1);
+      // « Rejoindre » finit le défi : Aujourd'hui, sans rouvrir le lien (il dirait « Tu es déjà dans ce cercle »).
+      await o.page.getByRole('button', { name: 'Rejoindre' }).click();
+      await attendreEcran(o.page, 'aujourdhui');
+      assert.deepEqual(srv.corpsDe('POST /api/rejoindre').map((x) => x.corps), [{ pseudo: null }]);
+      assert.equal(srv.corpsDe('POST /api/lien').length, 1, 'le lien n’est ouvert qu’une fois');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
     }

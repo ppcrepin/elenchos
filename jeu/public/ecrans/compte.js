@@ -408,10 +408,13 @@ async function chargerRejoindre(g) {
   memoire.rejoindre = r.reponse.donnees;
 }
 
-/** Le défi est fini (rejoint, ou plus rien à rejoindre) : tout oublier, puis relire l'état. @param {Gestes} g */
+/** Le défi est fini (rejoint, ou plus rien à rejoindre) : tout oublier, lien compris, puis relire l'état. Un joueur inscrit
+ *  venu par un lien le garde jusqu'ici (ecrans/entree.js) : gardé, il se rouvrirait, et le serveur dirait « Tu es déjà
+ *  dans {cercle} … Il n'a pas servi » au joueur qui vient d'entrer. @param {Gestes} g */
 async function finirRejoindre(g) {
   oublierLeDefi();
   oublier();
+  g.oublierLien();
   await g.actualiser();
 }
 
