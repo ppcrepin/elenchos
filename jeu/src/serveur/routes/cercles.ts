@@ -55,6 +55,7 @@ import { dechiffrerReponse, empreinte, jetonAuHasard } from '../crypto.ts';
 import { estUnCercleDeDemonstration } from '../demonstration.ts';
 import { ajouterJours, dimancheDeLaSemaine, jourDeJeu, partiesParis } from '../horloge.ts';
 import { typeErreur } from '../journal.ts';
+import { messageWeb } from '../message-web.ts';
 import { typographier } from '../phrases.ts';
 import { champsExacts, rien } from '../routeur.ts';
 import { lireTexte, raisonsAffichees, textesDEntree, texteNomme } from '../textes.ts';
@@ -592,8 +593,16 @@ export function creerCercles(d: DependancesRoutes): {
    *  comptes sur un même iPhone : un seul message), sauf s'il l'a coupé dans les Réglages. Sans envoyeur (pas de clé des
    *  messages, ou en local), rien ne part. Un abonnement qu'Apple déclare inactif est retiré, comme à 18h. Les envois
    *  ne sont gardés que 7 jours (ménage) ; ils ne comptent pas dans « message envoyé » ni « message reçu », qui ne
-   *  mesurent que le message de 18h (CONTRAT.md, 2.13). Ne lève jamais : un message manqué ne défait pas une entrée. */
+   *  mesurent que le message de 18h (CONTRAT.md, 2.13). Ne lève jamais : un message manqué ne défait pas une entrée.
+   *  La porte web (CONTRAT.md, partie 12, C8) : le même message part aussi vers chaque navigateur abonné, dans une file à
+   *  part, lancée d'abord et jamais attendue par celle d'Apple. */
   async function envoyer(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void> {
+    const parLeWeb = envoyerParLeWeb(annonce, maintenant);
+    await envoyerAApple(annonce, maintenant);
+    await parLeWeb;
+  }
+
+  async function envoyerAApple(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void> {
     const envoyeur: EnvoyeurApns | null | undefined = d.envoyeur;
     if (!envoyeur) return;
     const ctx = { maintenant, session: null, lecture: false };
@@ -613,6 +622,38 @@ export function creerCercles(d: DependancesRoutes): {
           if (r.retirer) await c.query('DELETE FROM abonnement WHERE id = $1', [ab.id]);
         });
         d.journal.ecrire({ evenement: 'envoi', statut: r.statut ?? 0, ...(r.retirer ? { detail: 'abonnement retire' as const } : {}),
+          ...(r.raison ? { erreur: r.raison } : {}) });
+      }
+    } catch (e) {
+      d.journal.ecrire({ evenement: 'erreur', detail: 'envoi interrompu', erreur: typeErreur(e) });
+    }
+  }
+
+  /** Le message d'arrivée vers les navigateurs de l'invitant (deux comptes dans un même navigateur : un seul message),
+   *  sauf s'il l'a coupé. Sans envoyeur web (pas de clés VAPID, en local), ou réglage éteint même avec un envoyeur (des
+   *  abonnements peuvent rester en base après l'extinction), rien. Un abonnement que le service déclare inconnu ou expiré
+   *  (404, 410) est retiré. Ne lève jamais. */
+  async function envoyerParLeWeb(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void> {
+    const envoyeurWeb = d.envoyeurWeb;
+    if (!envoyeurWeb || !d.config.voieWeb) return;
+    const ctx = { maintenant, session: null, lecture: false };
+    try {
+      const abonnements = await aLHeure(d.pools.envoi, ctx, async (c) => (await c.query<{ id: string; jeton_web: string; p256dh: string; auth: string }>(
+        `SELECT DISTINCT ON (a.jeton_web) a.id, a.jeton_web, a.cle_publique AS p256dh, a.cle_auth AS auth FROM abonnement_web a
+          WHERE a.joueur_id = $1 AND NOT EXISTS (SELECT 1 FROM message_coupe m WHERE m.joueur_id = a.joueur_id)
+          ORDER BY a.jeton_web, a.id`, [annonce.invitant])).rows);
+      const jour = partiesParis(maintenant).dateISO;
+      for (const ab of abonnements) {
+        const id = randomUUID();
+        await aLHeure(d.pools.envoi, ctx, (c) => c.query(
+          "INSERT INTO envoi_web (id, abonnement_web_id, sorte, jour, envoye_a) VALUES ($1, $2, 'arrivee', $3, $4)", [id, ab.id, jour, maintenant]));
+        const r = await envoyeurWeb.envoyer({ jetonWeb: ab.jeton_web, p256dh: ab.p256dh, auth: ab.auth },
+          messageWeb(annonce.texte, id, d.config.adressePublique));
+        await aLHeure(d.pools.envoi, ctx, async (c) => {
+          await c.query('UPDATE envoi_web SET reponse_code = $2 WHERE id = $1', [id, r.statut]);
+          if (r.retirer) await c.query('DELETE FROM abonnement_web WHERE id = $1', [ab.id]);
+        });
+        d.journal.ecrire({ evenement: 'envoi', statut: r.statut ?? 0, detail: r.retirer ? 'abonnement web retire' : 'arrivee web',
           ...(r.raison ? { erreur: r.raison } : {}) });
       }
     } catch (e) {

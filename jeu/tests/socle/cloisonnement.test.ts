@@ -35,6 +35,7 @@ function secretsDeB(m: Monde): string[] {
     m.temperaments.originalHugoB, m.temperaments.pontLeaB, m.lea.consentement, m.ines.consentement,
     m.lea.abonnement, m.lea.jeton, m.ines.abonnement, m.ines.jeton, m.lea.session, m.lea.sessionId, m.lea.identite,
     'etape-B7Q2', m.connexion.nonce, m.connexion.codeRetour,
+    m.web.abonnement, m.web.jetonWeb, m.web.p256dh, m.web.auth, m.web.envoi, // la porte web (migration 0012)
     m.invitations.invHugoB.id, m.invitations.invHugoB.jeton, m.invitations.invInes.id, m.invitations.invInes.jeton,
     m.invitations.invEnAttenteB.id, m.invitations.invEnAttenteB.jeton, m.c.id, m.c.intitule,
     ...m.c.membres.values(),

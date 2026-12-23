@@ -26,6 +26,9 @@ export type Contexte = {
   /** Vrai pour une lecture (`LECTURES`, routes/index.ts : tout `GET`, et les lectures par `POST` de CONTRAT.md, 1.3).
    *  L'aide des transactions (transaction.ts) l'ouvre alors en lecture seule : une lecture ne peut rien écrire. */
   readonly lecture: boolean;
+  /** « web » pour une demande de la porte web (en-tête `Elenchos-Porte: web`, depuis l'adresse publique, réglage
+   *  VOIE_WEB allumé ; CONTRAT.md, partie 12, C3) ; absent pour l'application, et toujours réglage éteint. */
+  readonly porte?: 'web';
 };
 
 export type Gestionnaire<R extends NomRoute> = (ctx: Contexte, envoi: Routes[R]['envoi'])

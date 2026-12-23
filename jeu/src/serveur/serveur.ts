@@ -21,6 +21,19 @@
 //   a en plus le sien, par lien ; `POST /api/recu`, à part. Un refus ne compte jamais. Tout seau vide est de nouveau
 //   plein au bout d'un quart d'heure (le message fixe « réessaie dans un quart d'heure » reste vrai).
 // Non repris : les pages et la page de résultats du test, le code d'accès du porteur, les codes d'essai.
+// La porte web (D-094, 22 décembre 2026 ; CONTRAT.md, partie 12), seulement si VOIE_WEB vaut « oui » (`config.voieWeb`).
+// Réglage éteint, rien de ce qui suit n'existe, et le serveur répond octet pour octet comme avant (règle 0 du cahier,
+// docs/etape-6/android-construction.md) : `/jouer/…` et `/preparer-message` comme une adresse inconnue,
+// `POST /api/abonnement/web` comme une route inconnue, l'en-tête `Elenchos-Porte` ignoré. Allumée :
+// - C2 : les adresses de la porte web (porte-web.ts) ;
+// - C3 : une demande qui porte `Elenchos-Porte: web`, venue de l'adresse publique, est de la porte web
+//   (`Contexte.porte`) ; toute autre valeur de cet en-tête est refusée (`requete_invalide`). L'application ne peut pas
+//   l'envoyer : il n'est pas dans les en-têtes permis de sa demande préalable ;
+// - C4 : une demande sans `Origin`, mais avec `Sec-Fetch-Site: same-origin`, vaut l'adresse publique. Chrome n'écrit pas
+//   `Origin` sur un `GET` de la même adresse ; `Sec-Fetch-Site` est posé par le navigateur, aucune page ne peut le
+//   changer, et une demande hors navigateur peut de toute façon écrire l'en-tête `Origin` qu'elle veut ;
+// - C6 : le retour de Google d'une connexion de la porte web mène à sa page (connexion.ts) ; avant même de lire la
+//   connexion, son état (« web- ») suffit pour ne jamais mener un navigateur à `elenchos://`.
 
 import { randomBytes } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
@@ -31,6 +44,8 @@ import type { Config } from './config.ts';
 import { fermetureDuJour, jourDeJeu, type Horloge } from './horloge.ts';
 import { ROUTES, typeErreur, type Detail, type Journal, type Route } from './journal.ts';
 import type { Pages } from './pages.ts';
+import { estUnEtatWeb, retourWebSansCode } from './connexion.ts';
+import type { PorteWeb } from './porte-web.ts';
 import { PasEncoreConstruit, STATUTS, type Contexte, type NomRoute, type RouteServie, type TableDesRoutes } from './routeur.ts';
 import { estUneLecture } from './routes/index.ts';
 import { adresseDuClient, creerCompteur, creerEmpreinteMemoire, FENETRE_MS, PAS_DE_L_OUBLI_MS, passer, type Compteur } from './limiteur.ts';
@@ -62,7 +77,9 @@ export const LIMITES = {
 };
 
 export type DependancesServeur = {
-  config: Pick<Config, 'enLigne' | 'protege' | 'adressePublique' | 'secretSession' | 'fabricationMinimale' | 'association'>;
+  /** `voieWeb` : absent vaut faux (la porte web éteinte). */
+  config: Pick<Config, 'enLigne' | 'protege' | 'adressePublique' | 'secretSession' | 'fabricationMinimale' | 'association'>
+    & Partial<Pick<Config, 'voieWeb'>>;
   pools: { comptes: pg.Pool };
   horloge: Horloge;
   /** 1 en ligne ; plus en local, horloge accélérée (CONTRAT.md, partie 5). */
@@ -74,6 +91,8 @@ export type DependancesServeur = {
   retourGoogle?: (parametres: URLSearchParams, maintenant: Date) => Promise<string>;
   /** Les pages web et leurs fichiers (travail 2-10 ; pages.ts). Absentes : 404. */
   pages?: Pages;
+  /** La porte web (porte-web.ts) : servie seulement si `config.voieWeb`. Absente : 404. */
+  porteWeb?: PorteWeb | null;
   /** Vrai derrière le routeur de Scalingo : l'adresse du client se lit alors dans `X-Forwarded-For` (limiteur.ts).
    *  Par défaut, `config.enLigne`. */
   derriereLeRouteur?: boolean;
@@ -127,6 +146,7 @@ async function ignorerCorps(req: IncomingMessage): Promise<void> {
 
 export function creerServeur(d: DependancesServeur): Server {
   const { config, journal, horloge } = d;
+  const voieWeb = config.voieWeb === true;
   const derriereLeRouteur = d.derriereLeRouteur ?? config.enLigne;
   const empreinteMemoire = creerEmpreinteMemoire();
   const compteurs = {
@@ -147,6 +167,10 @@ export function creerServeur(d: DependancesServeur): Server {
   /** Les compteurs d'une demande sans session : son client, et tous les clients. */
   const sansSession = (client: string): [Compteur, string][] => [[compteurs.client, client], [compteurs.tous, '']];
   const routesDuContrat = new Set<string>(ROUTES);
+  /** Ce qui n'existe que porte web allumée : réglage éteint, ces routes et ces pages sont « (autre) », comme une adresse
+   *  inconnue. */
+  const routesDeLaPorteWeb = new Set<string>(['POST /api/abonnement/web', 'GET /jouer/', 'GET /jouer/connexion', 'GET /preparer-message']);
+  const routeConnue = (cle: string): boolean => routesDuContrat.has(cle) && (voieWeb || !routesDeLaPorteWeb.has(cle));
 
   function horlogeDe(maintenant: Date): HorlogeContrat {
     return { instant: maintenant.toISOString(), bascule: fermetureDuJour(jourDeJeu(maintenant)).toISOString(), vitesse: d.vitesse };
@@ -178,10 +202,12 @@ export function creerServeur(d: DependancesServeur): Server {
     const maintenant = horloge.maintenant();
     const origine = req.headers.origin;
     const origineApp = origine === ORIGINE_APPLICATION;
-    const origineAcceptee = origineApp || origine === config.adressePublique;
+    // C4 (porte web allumée) : sans `Origin`, `Sec-Fetch-Site: same-origin` vaut l'adresse publique.
+    const origineAcceptee = origineApp || origine === config.adressePublique
+      || (voieWeb && origine === undefined && req.headers['sec-fetch-site'] === 'same-origin');
     entetesCommuns(res, origineApp);
     const cle = `${methode} ${chemin}`;
-    const route: Route = routesDuContrat.has(cle) ? (cle as Route) : '(autre)';
+    const route: Route = routeConnue(cle) ? (cle as Route) : '(autre)';
     suivi.route = route;
 
     // La demande préalable du navigateur intégré (CORS) : l'application seulement, GET et POST, les trois en-têtes.
@@ -216,6 +242,12 @@ export function creerServeur(d: DependancesServeur): Server {
 
     if (!origineAcceptee) throw new ErreurDemande('origine_refusee');
     if (requeteAvecQuestion) throw new ErreurDemande('requete_invalide'); // P-08 : rien après « ? »
+    // C3 (porte web allumée) : la porte de la demande. Jamais pour l'application.
+    let porte: 'web' | undefined;
+    if (voieWeb && req.headers['elenchos-porte'] !== undefined) {
+      if (req.headers['elenchos-porte'] !== 'web' || origineApp) throw new ErreurDemande('requete_invalide');
+      porte = 'web';
+    }
 
     // La version minimale (jamais sur GET /api/etat, par laquelle l'application l'apprend).
     if (cle !== 'GET /api/etat') {
@@ -288,7 +320,9 @@ export function creerServeur(d: DependancesServeur): Server {
 
     // Une lecture (tout GET, et les lectures par POST : routes/index.ts) : l'aide des transactions l'ouvre en lecture
     // seule (transaction.ts ; CONTRAT.md, 1.5).
-    const ctx: Contexte = { maintenant, session, lecture: estUneLecture(route as NomRoute) };
+    const ctx: Contexte = porte === 'web'
+      ? { maintenant, session, lecture: estUneLecture(route as NomRoute), porte }
+      : { maintenant, session, lecture: estUneLecture(route as NomRoute) };
     let r: { donnees: unknown } | { erreur: CodeErreur };
     try {
       r = await (servie.traiter as (c: Contexte, e: unknown) => Promise<{ donnees: unknown } | { erreur: CodeErreur }>)(ctx, envoi);
@@ -330,7 +364,12 @@ export function creerServeur(d: DependancesServeur): Server {
       try {
         const corps = await lireCorps(req);
         const type = req.headers['content-type'] ?? '';
-        if (passer(sansSession(clientDe(req))) && /^application\/x-www-form-urlencoded(;|$)/.test(type)) {
+        const formulaire = /^application\/x-www-form-urlencoded(;|$)/.test(type);
+        // C6 : un état de la porte web ne mène jamais à `elenchos://`, même si la suite échoue.
+        if (voieWeb && formulaire && estUnEtatWeb(new URLSearchParams(corps).get('state'))) {
+          adresse = retourWebSansCode(config.adressePublique);
+        }
+        if (passer(sansSession(clientDe(req))) && formulaire) {
           adresse = await d.retourGoogle(new URLSearchParams(corps), maintenant);
         }
       } catch (e) {
@@ -339,6 +378,19 @@ export function creerServeur(d: DependancesServeur): Server {
       res.writeHead(303, { Location: adresse, 'Content-Type': 'text/html; charset=utf-8' });
       res.end(`<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${adresse}"><title>Elenchos</title>`);
       return 'POST /connexion/google/retour';
+    }
+    // La porte web (C1, C2, C9 ; porte-web.ts), allumée seulement : faite au démarrage, sans cookie, avec sa règle de
+    // chargement ; aucun corps de demande n'est lu ; une adresse qui porte « ? » n'est pas servie (P-08).
+    const web = voieWeb && d.porteWeb
+      ? d.porteWeb.servir(methode, chemin, i >= 0, typeof req.headers['if-none-match'] === 'string' ? req.headers['if-none-match'] : undefined)
+      : null;
+    if (web !== null) {
+      entetesCommuns(res, false);
+      res.setHeader('Content-Security-Policy', web.csp);
+      for (const [nom, valeur] of Object.entries(web.entetes)) res.setHeader(nom, valeur);
+      res.writeHead(web.statut, web.type === null ? {} : { 'Content-Type': web.type, 'Content-Length': String(web.corps.length) });
+      res.end(methode === 'HEAD' || web.corps.length === 0 ? undefined : web.corps);
+      return web.route;
     }
     // Les pages web (la page publique, la confidentialité, l'invitation, et leurs fichiers : CONTRAT.md, 2.14 ; travail
     // 2-10, pages.ts) : faites au démarrage, sans cookie, avec leur règle de chargement ; aucun corps de demande n'est lu.
@@ -355,7 +407,7 @@ export function creerServeur(d: DependancesServeur): Server {
     res.writeHead(404);
     res.end();
     const nav = `${methode} ${chemin}`;
-    return (ROUTES as readonly string[]).includes(nav) ? (nav as Route) : '(autre)';
+    return routeConnue(nav) ? (nav as Route) : '(autre)';
   }
 
   const serveur = createServer((req, res) => {

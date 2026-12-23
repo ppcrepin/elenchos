@@ -112,6 +112,12 @@ const memoire = {
   enAttente: null,
 };
 
+/** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du défi, laissé sans « Fermer »,
+ *  ne revient pas (seconde revue de code du 23 décembre 2026, constat 1). */
+export function oublierLaFinDEffacement() {
+  if (memoire.etape === 'efface') oublierLeDefi();
+}
+
 /** Tout oublier : un nouveau lien, un défi fini (le compte créé, le cercle rejoint : 2-3), un refus. */
 export function oublierLeDefi() {
   Object.assign(memoire, {
@@ -429,7 +435,7 @@ function feuilleN6(g) {
   const d = memoire.n6;
   const fermer = () => { memoire.droits = false; memoire.avisN6 = null; g.rendre(); };
   const contenu = d === null ? [h('div', { 'aria-busy': memoire.avisN6 === null ? 'true' : 'false' }), avis(memoire.avisN6)]
-    : d === 'indisponible' ? [p(t(R.n6.indisponible))] : texteDeN6(d, 3);
+    : d === 'indisponible' ? [p(t(R.n6.indisponible))] : texteDeN6(d, 3, g.web !== undefined);
   return feuille([h('h2', { classe: 'ttl', tabindex: -1 }, t(E.carte.droits)), ...contenu, btn2(C.boutons.fermer, fermer)],
     { fermer, nomFermer: C.boutons.fermer, nom: E.carte.droits });
 }
@@ -780,9 +786,18 @@ export const finEntree = {
     return dessinerLeDefi(vue, g);
   },
   async charger(vue, g) {
-    if (memoire.bilan === null && !memoire.occupe) await chargerLeBilan(vue, g);
+    // « suite » sans bilan : la porte web, revenue de chez Google sur l'écran du compte (`reprendreALaSuite`). Dans
+    // l'application, « suite » vient toujours du bilan : il est déjà là.
+    if (memoire.bilan === null && !memoire.occupe && memoire.etape !== 'suite') await chargerLeBilan(vue, g);
   },
 };
+
+/** La porte web : la page revient de chez Google (ecrans/compte.js, `preparerLeRetourDeGoogle`) et a tout oublié ; le
+ *  défi fini reprend sur l'écran du compte, celui d'où la page est partie, sans repasser par le bilan. */
+export function reprendreALaSuite() {
+  oublierLeDefi();
+  memoire.etape = 'suite';
+}
 
 /** La ligne « Défi de {pseudo} à finir › » d'Aujourd'hui (2-3) : le défi d'un joueur inscrit reprend ici, au texte
  *  suivant ou à son bilan. L'écran qui l'appelle dessine ensuite `defiInscrit`. @param {Vue} vue @param {Gestes} g */

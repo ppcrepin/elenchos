@@ -22,12 +22,22 @@
 //   l'écran. Le bouton n'apparaît que si `voies.email` est vrai : avec le domaine seulement (étape 4).
 // En création, le pseudo part d'abord (`POST /api/compte/pseudo`) : un pseudo pris dans le cercle se dit sous le champ,
 // avant toute feuille. Un compte retrouvé depuis un défi (la fusion, CONTRAT.md, 2.5) mène tout droit à Rejoindre.
+//
+// La porte web (D-094 ; docs/etape-6/android-construction.md, C5, C6, C11), quand `g.web` est là, et seulement alors :
+// - Google n'est pas une feuille, mais la page entière qui part chez Google et revient à /jouer/connexion#code=… : la
+//   page redémarre, et ce module a tout oublié. Le vérificateur, le but et l'écran d'où le joueur est parti attendent
+//   donc dans le stockage de la session du navigateur, 10 minutes au plus, effacés à la lecture (`g.web.garderPourGoogle`,
+//   puis `preparerLeRetourDeGoogle` et `finirLeRetourDeGoogle`, appelés par app.js au démarrage) ;
+// - Apple n'est pas offert (`voies.apple` faux) : Google est alors le bouton principal ; « Me connecter » ouvre toujours
+//   « Retrouver ton compte » ;
+// - « Créer mon cercle » n'est pas offert (C11) : ni sur l'accueil, ni après un compte inconnu ; les phrases qui le
+//   nomment, ou qui nomment Apple, prennent leurs mots de la porte web (textes/web.js).
 
 import { avis, btn1, btn2, ecran, h, lien, p, retour, rule, small, t, titre } from '../composants.js';
 import * as natif from '../natif.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
-import { defiInscrit, oublierLeDefi, ouvrirLeDefi } from './entree.js';
+import { defiInscrit, oublierLeDefi, ouvrirLeDefi, reprendreALaSuite } from './entree.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
 /** @typedef {import('./type.js').Gestes} Gestes */
@@ -37,8 +47,9 @@ import { defiInscrit, oublierLeDefi, ouvrirLeDefi } from './entree.js';
 /** @typedef {import('../../src/contrat.ts').CodeErreur} CodeErreur */
 /** @typedef {import('../../src/contrat.ts').Voies} Voies */
 /** @typedef {'voies' | 'adresse' | 'code' | 'effacer' | 'efface' | 'rejoindre'} Etape */
+/** @typedef {import('./type.js').RetourGoogle} RetourGoogle */
 
-const { commun: C, compte: K, accueil: A } = TEXTES;
+const { commun: C, compte: K, accueil: A, web: W } = TEXTES;
 
 const memoire = {
   /** `GET /api/compte`. @type {EcranCompte | null} */
@@ -76,6 +87,19 @@ const memoire = {
   avisChamp: null,
   occupe: false,
 };
+
+/** Une connexion faite par l'accueil, ou une session disparue sans geste d'ici (ecrans.js, `oublierLaSession`, avec le
+ *  parcours) : rien de la connexion ou de la création en cours de l'ancienne personne ne reste (revue de code du
+ *  23 décembre 2026, constat 1). */
+export function oublierLaConnexion() {
+  oublier();
+}
+
+/** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du parcours de compte, laissé sans
+ *  « Fermer », ne revient pas au défi suivant (seconde revue de code du 23 décembre 2026, constat 1). */
+export function oublierLaFinDEffacement() {
+  if (memoire.etape === 'efface') oublier();
+}
 
 /** Tout oublier : le compte est créé, le cercle rejoint, ou la connexion fermée. */
 function oublier() {
@@ -234,6 +258,8 @@ async function connecter(vue, g, voie) {
       if (feuille.issue === 'echec') { memoire.avis = C.erreurs.neutre; return; }
       fin = await g.appeler('POST /api/connexion/apple', { jetonIdentite: feuille.jetonIdentite, verificateur });
     } else {
+      // La porte web : la page va partir chez Google ; ce qu'il faut au retour attend dans le navigateur (C6).
+      if (g.web) g.web.garderPourGoogle({ verificateur, but: b, ouverte: memoire.connexionOuverte });
       // La feuille privée (mots-etape2.md, partie 8).
       const feuille = await natif.connexionGoogle(d.adresse, { privee: true });
       if (feuille.issue === 'annule') return;
@@ -283,11 +309,13 @@ async function apresConnexion(vue, g, fin, voie) {
     }
     case 'compte_inconnu':
       memoire.avis = voie === 'email' ? t(K.connexion.echouee) : remplir(K.connexion.compteInconnuVoie, { voie: K.connexion.nomsDesVoies[voie] });
+      // La porte web : la phrase sans « Créer mon cercle », qui n'y est pas offert (C11).
+      if (g.web && voie !== 'email') memoire.avis = remplir(W.connexion.compteInconnuVoie, { voie: K.connexion.nomsDesVoies[voie] });
       memoire.compteInconnu = voie !== 'email';
       return;
     case 'connexion_echouee': memoire.avis = t(K.connexion.echouee); return;
-    case 'refus_fournisseur': memoire.avis = t(K.connexion.refusFournisseur); return;
-    case 'compte_organisation': memoire.avis = t(K.connexion.compteOrganisation); return;
+    case 'refus_fournisseur': memoire.avis = t(g.web ? W.connexion.refusFournisseur : K.connexion.refusFournisseur); return;
+    case 'compte_organisation': memoire.avis = t(g.web ? W.connexion.compteOrganisation : K.connexion.compteOrganisation); return;
     case 'pseudo_pris':
       memoire.pseudoAccepte = null;
       aller('voies');
@@ -423,9 +451,11 @@ function nomDuJeu() {
 function boutonsDesVoies(vue, g, apple = K.voies.apple) {
   const v = voies(vue);
   const inactif = vue.occupe || memoire.occupe;
+  // La porte web, sans Apple : Google, seul ou avec l'e-mail, devient le bouton principal (UX : « seul bouton »).
+  const google = g.web && !v.apple ? btn1 : btn2;
   return h('div', { classe: 'voies' },
     v.apple ? btn1(apple, () => void connecter(vue, g, 'apple'), { inactif }) : null,
-    v.google ? btn2(K.voies.google, () => void connecter(vue, g, 'google'), { inactif }) : null,
+    v.google ? google(K.voies.google, () => void connecter(vue, g, 'google'), { inactif }) : null,
     v.email ? btn2(K.voies.email, () => void allerAdresse(g), { inactif }) : null);
 }
 
@@ -463,7 +493,7 @@ function dessinerConnexion(vue, g) {
       p(t(K.retrouver.texte)),
       boutonsDesVoies(vue, g, A.apple),
       avis(memoire.avis ?? vue.avis),
-      memoire.compteInconnu ? btn2(A.creer, () => { oublier(); g.creerMonCercle(); }, { inactif: vue.occupe || memoire.occupe }) : null,
+      memoire.compteInconnu && !g.web ? btn2(A.creer, () => { oublier(); g.creerMonCercle(); }, { inactif: vue.occupe || memoire.occupe }) : null,
     ],
   });
 }
@@ -535,7 +565,8 @@ function dessinerEffacer(vue, g, c) {
 function dessinerEfface(vue, g) {
   return ecran({
     nom: 'compte_efface', seul: true,
-    corps: [titre(K.effacer.fait), p(t(K.effacer.apres))],
+    // La porte web : la ligne de l'icône, et seulement si elle est sur l'écran d'accueil.
+    corps: [titre(K.effacer.fait), g.web ? (g.web.icone.installee() ? p(t(W.retirerIcone)) : null) : p(t(K.effacer.apres))],
     bas: btn1(K.effacer.fermer, () => { void finirRejoindre(g); }, { inactif: vue.occupe }),
   });
 }
@@ -625,7 +656,8 @@ export function ecranRejoindre(vue, g) {
  *  sinon, « Retrouver ton compte ». À appeler une fois le lien rendu (`g.oublierLien`). @param {Vue} vue @param {Gestes} g */
 export function meConnecter(vue, g) {
   const v = vue.etat?.voies;
-  if (v !== undefined && !v.google && !v.email) { g.rendre(); g.connexionApple(); return; }
+  // La porte web n'a pas la feuille d'Apple : toujours « Retrouver ton compte ».
+  if (v !== undefined && !v.google && !v.email && !g.web) { g.rendre(); g.connexionApple(); return; }
   oublier();
   memoire.connexionOuverte = true;
   focaliserTitre();
@@ -637,6 +669,13 @@ export function meConnecter(vue, g) {
  *  ton compte » quelles que soient les voies (mots d'UX : textes/accueil.js, qui donne cet ordre).
  *  @param {Vue} vue @param {Gestes} g */
 export function basDeLAccueil(vue, g) {
+  // La porte web : on n'y entre que par un lien d'invitation ou une session ouverte (C11 ; D-094, point 3).
+  if (g.web) {
+    return [
+      p(t(A.invitation)),
+      btn2(A.dejaUnCompte, () => { oublier(); memoire.connexionOuverte = true; focaliserTitre(); g.rendre(); }, { inactif: vue.occupe }),
+    ];
+  }
   return [
     btn1(A.creer, g.creerMonCercle, { inactif: vue.occupe }),
     small(t(A.creerAide)),
@@ -652,6 +691,49 @@ export function ecranDeConnexion(vue, g) {
   if (memoire.etape === 'adresse') return dessinerAdresse(vue, g);
   if (memoire.etape === 'code') return dessinerCode(vue, g);
   return dessinerConnexion(vue, g);
+}
+
+/**
+ * La porte web, au démarrage, avant le premier état : la page revient de chez Google (`g.web.retourDeGoogle`, C6).
+ * L'écran d'où le joueur est parti revient, pour que rien d'autre ne passe sous ses yeux : « Retrouver ton compte », ou
+ * l'écran du compte après le bilan (la création). Sans garde, on ne sait pas d'où il venait : `finirLeRetourDeGoogle` le
+ * déduit de l'état. @param {RetourGoogle} retour
+ */
+export function preparerLeRetourDeGoogle(retour) {
+  oublier();
+  const garde = retour.garde;
+  if (garde === null) return;
+  memoire.connexionOuverte = garde.ouverte;
+  if (!garde.ouverte && garde.but === 'creation') reprendreALaSuite();
+}
+
+/**
+ * La porte web, le premier état lu : le code de Google s'échange avec le vérificateur gardé (`POST /api/connexion/
+ * echanger`), puis la connexion finit comme sur l'iPhone (`apresConnexion`). Sans code (Google n'a rien rendu : la page
+ * revient sans « #code= »), le refus neutre, comme l'iPhone quand la feuille revient sans code ; sans garde (plus de 10
+ * minutes, ou perdue), « La connexion à ton compte a pris trop de temps ».
+ * @param {Vue} vue @param {Gestes} g @param {RetourGoogle} retour
+ */
+export async function finirLeRetourDeGoogle(vue, g, retour) {
+  const garde = retour.garde;
+  if (garde === null) {
+    // D'où venait-il ? Le bilan fini d'un joueur provisoire : l'écran du compte ; sinon, « Retrouver ton compte ».
+    if (vue.affichage.choix.ecran === 'fin_entree') reprendreALaSuite();
+    else memoire.connexionOuverte = vue.affichage.choix.ecran === 'accueil';
+  }
+  if (retour.code === null || garde === null) {
+    memoire.avis = retour.code === null ? C.erreurs.neutre : t(K.connexion.expiree);
+    focaliserTitre();
+    g.rendre();
+    return;
+  }
+  const code = retour.code;
+  await geste(g, async () => {
+    // En création, l'écran du compte d'abord : la fin de la connexion en a besoin (un invité qui retrouve son compte).
+    if (!garde.ouverte && garde.but === 'creation' && memoire.compte === null) await chargerLeCompte(g);
+    const fin = await g.appeler('POST /api/connexion/echanger', { code, verificateur: garde.verificateur });
+    await apresConnexion(vue, g, fin, 'google');
+  });
 }
 
 /** Le défi d'un joueur inscrit, ouvert depuis la ligne d'Aujourd'hui, à la place de l'onglet ; null s'il ne l'est pas.
