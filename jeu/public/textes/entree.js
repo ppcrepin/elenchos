@@ -111,6 +111,16 @@ export const ENTREE = Object.freeze({
     meConnecter: 'Me connecter',
   }),
 
+  /** « Ce lien ne marche plus », pour l'invité dont le défi s'arrête (D-115, point 18 ; mots-jeu-entier.md, partie 17.2,
+   *  non relue) : le titre de N13 (`lienMort.titre`), puis ces lignes, puis « Effacer mes réponses »
+   *  (`COMPTE.effacer.lien`). Jamais la cause, jamais le pseudo de l'invitant. `reprise` n'est montrée qu'une fois
+   *  vérifié que le serveur reprend ces réponses avec un nouveau lien (ecrans/defi-arrete.js, `MONTRER_LA_REPRISE`). */
+  defiArrete: Object.freeze({
+    texte: 'Ton défi s’arrête là. Ce lien ne te fera plus entrer dans ce cercle.',
+    effacees: 'Tes réponses sont effacées au bout de 7 jours.',
+    reprise: 'Si un proche t’envoie une nouvelle invitation avant, elles seront reprises.',
+  }),
+
   /** N13, un lien illisible (`inconnu`) : mots-etape2.md, 3 b. */
   lienIllisible: Object.freeze({
     titre: 'Ce lien ne marche pas',

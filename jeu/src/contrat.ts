@@ -234,6 +234,10 @@ export type Parcours =
   | { readonly etape: 'entree'; readonly mode: ModeEntree; readonly invitant: Visage | null; readonly faits: 0 | 1 | 2 }
   /** Session provisoire, trois textes répondus, pas encore de compte : bilan (1.7, N16), puis compte (1.8). */
   | { readonly etape: 'entree_finie'; readonly mode: ModeEntree }
+  /** Session provisoire, des réponses d'entrée, et plus de défi : son lien est parti (l'invitant a quitté le cercle ou
+   *  tout effacé, ou un lien de créateur est échu). L'état ne dit pas pourquoi. L'écran du défi arrêté (lot 7), qui
+   *  offre « Effacer mes réponses » (`POST /api/tout-effacer`) ; sans aucune réponse d'entrée, c'est `dehors`. */
+  | { readonly etape: 'defi_arrete' }
   /** Compte sans aucun cercle : 5.1. `premierCercle` faux : le joueur a quitté tous ses cercles (mots d'UX). */
   | { readonly etape: 'nommer_cercle'; readonly premierCercle: boolean }
   /** Compte dans au moins un cercle : les trois onglets. */

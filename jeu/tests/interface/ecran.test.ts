@@ -80,6 +80,11 @@ describe('chaque ligne du tableau de CONTRAT.md, 2.1', () => {
     assert.deepEqual(choix({ etat: etat({ session: 'provisoire', parcours: { etape: 'entree_finie', mode: 'createur' } }) }).choix,
       { ecran: 'fin_entree', mode: 'createur' });
   });
+  test('8 bis. defi_arrete : « Ce lien ne marche plus », le défi arrêté (D-115, point 18)', () => {
+    assert.deepEqual(choix({ etat: etat({ session: 'provisoire', parcours: { etape: 'defi_arrete' } }) }).choix, { ecran: 'defi_arrete' });
+    // Un lien qui vient d'arriver passe avant, comme partout (règle 4) : un nouveau lien d'invitation reprend le jeu.
+    assert.equal(choix({ lien: 'L'.repeat(43), etat: etat({ session: 'provisoire', parcours: { etape: 'defi_arrete' } }) }).choix.ecran, 'lien');
+  });
   test('9. nommer_cercle : 5.1, et sa variante après avoir quitté ses cercles', () => {
     assert.deepEqual(choix({ etat: etat({ parcours: { etape: 'nommer_cercle', premierCercle: false } }) }).choix, { ecran: 'nommer_cercle', premierCercle: false });
   });

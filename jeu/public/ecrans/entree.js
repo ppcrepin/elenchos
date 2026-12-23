@@ -33,6 +33,7 @@ import {
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
 import { ecranCompte, ecranRejoindre, meConnecter } from './compte.js';
+import { dessinerDefiArrete } from './defi-arrete.js';
 import { dessinerToutEffacer, lireDroits, ouvrirToutEffacerDepuisLaCarte, texteDeN6, toutEffacerDepuisLaCarte } from './reglages.js';
 
 /** @typedef {import('./type.js').Ecran} Ecran */
@@ -706,6 +707,9 @@ function dessinerIssue(vue, g, i) {
       if (i.invitant === null) return lienMort(null);
       return page('lien_servi', t(E.lienServi.titre), [p(remplir(E.lienServi.texte, { pseudo: i.invitant }))], true, E.lienServi.dejaUnCompte);
     case 'inconnu':
+      // Le lien d'un défi arrêté, touché de nouveau (D-115, point 18) : l'écran du défi arrêté, pas « Ce lien ne marche
+      // pas », qui renverrait vers l'invitant parti.
+      if (vue.etat?.parcours.etape === 'defi_arrete') return dessinerDefiArrete(vue, g);
       return page('lien_illisible', t(E.lienIllisible.titre), [p(t(E.lienIllisible.texte))], true);
     case 'complet':
       return page('lien_complet', t(E.complet.titre), [p(t(E.complet.texte)), p(remplir(E.complet.dire, { pseudo: i.invitant }))], false);

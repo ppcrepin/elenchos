@@ -5,6 +5,7 @@
 //
 //   appareil, mise_a_jour, hors_ligne, injoignable, chargement, accueil   ecrans/socle.js (2-0)
 //   lien, carte, entree, fin_entree                                        ecrans/entree.js (2-2)
+//   defi_arrete (« Ce lien ne marche plus », le défi arrêté)               ecrans/defi-arrete.js (lot 7)
 //   nommer_cercle, annonce, et l'onglet Le Cercle                          ecrans/cercles.js (2-4)
 //   l'onglet Aujourd'hui                                                   ecrans/aujourdhui.js (2-0), qui passe
 //                                                                          l'étape à deviner.js (2-5), repondre.js (2-6)
@@ -21,6 +22,7 @@ import { bandeauReseau } from './composants.js';
 import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui, oublierAujourdhui } from './ecrans/aujourdhui.js';
 import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierLeCercle } from './ecrans/cercles.js';
 import { oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte } from './ecrans/compte.js';
+import { defiArrete, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefiArrete } from './ecrans/defi-arrete.js';
 import { oublierDeviner } from './ecrans/deviner.js';
 import { carte, entree, finEntree, lien, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefi, oublierLeDefi } from './ecrans/entree.js';
 import { chargerMoi, ongletMoi, quitterMoi } from './ecrans/moi.js';
@@ -76,6 +78,7 @@ export function oublierLesFinsDEffacement() {
   oublierLaFinDEffacementDesReglages();
   oublierLaFinDEffacementDuCompte();
   oublierLaFinDEffacementDuDefi();
+  oublierLaFinDEffacementDuDefiArrete();
 }
 
 /** Un lien d'invitation arrive sans session (app.js, `adresseRecue`) : le défi et la connexion laissés par quelqu'un
@@ -114,7 +117,7 @@ export function oublierLaSession(o = {}) {
 /** Chaque écran du choix (ecran.js). Le type exige un écran pour chaque `Choix`. @type {Readonly<Record<NomEcran, Ecran>>} */
 export const ECRANS = Object.freeze({
   appareil, mise_a_jour: miseAJour, hors_ligne: horsLigne, injoignable, chargement, accueil,
-  lien, carte, entree, fin_entree: finEntree,
+  lien, carte, entree, fin_entree: finEntree, defi_arrete: defiArrete,
   nommer_cercle: nommerCercle, annonce,
   revelation,
   fin_du_test: finDuTest,
