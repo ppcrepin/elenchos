@@ -25,11 +25,12 @@
 // `GET /api/moi/titres` (5.2 ; R7, règles 12 et 14) : ses tempéraments en tête, lus comme pour Moi ; puis ses titres et
 // badges, semaine par semaine, de la plus récente à la plus ancienne, avec le nom de leur cercle. Lectures tranchées ici
 // (proposées, à faire relire par Game design) :
-// - un titre est à lui tant que la base le rattache à une de ses places (`titre.membre_id`), et ne se montre que pour
-//   les cercles où il est encore : un filtre d'une ligne, dans `sesSemaines`, que la règle encore ouverte (CONTRAT.md,
-//   partie 9, point 14) pourra retirer. Parti d'un cercle, il n'y a plus de place : les titres de ce cercle restent au
-//   cercle, sous « un ancien membre » (règle 4, D-045) ; Le Pas de Côté, lui, est effacé (D-066, point 1). La surprise
-//   de la semaine est un texte, pas un titre de personne : elle n'y est jamais ;
+// - un titre est à lui tant que la base le rattache à une de ses places (`titre.membre_id`). Parti d'un cercle, il
+//   n'y a plus de place : c'est la base qui écarte les titres de ce cercle, sans filtre ici (au départ,
+//   `titre.membre_id` passe à NULL). Ils restent au cercle, sous « un ancien membre » (règle 4, D-045) ; Le Pas de
+//   Côté, lui, est effacé (D-066, point 1). Les montrer encore, si la règle encore ouverte le retenait (CONTRAT.md,
+//   partie 9, point 14), demanderait d'abord une migration qui garde le lien au départ. La surprise de la semaine est
+//   un texte, pas un titre de personne : elle n'y est jamais ;
 // - la semaine d'un titre est celle de son jour en base (`titre.jour`), ramenée à son dimanche (`dimancheDeLaSemaine`) :
 //   le dimanche lui-même pour les titres de la semaine et Le Sans-Faute ; la semaine du soir de son annonce pour Le Pas
 //   de Côté, qui peut tomber un autre jour (règle 14 ; lot 3) ;
@@ -95,21 +96,17 @@ async function sesTemperaments(c: pg.ClientBase, joueur: string): Promise<Temper
 
 /** Ses titres et badges (5.2), semaine par semaine (voir en tête). */
 async function sesSemaines(c: pg.ClientBase, joueur: string): Promise<MesTitres['semaines']> {
-  // Les titres que la base rattache à lui : ceux d'une de ses places.
-  const sesTitres = (await c.query<{ sorte: Titre | Badge; jour: string; cercle: string; arrive: Date; cercle_id: string }>(
+  // Les titres que la base rattache à lui : ceux d'une de ses places. Ceux d'un cercle quitté n'y sont pas : c'est la
+  // base qui les écarte. Au départ, sa place est effacée et `titre.membre_id` passe à NULL (« un ancien membre »,
+  // migration 0001 ; déclencheur `membre_avant_depart`, migration 0002), et la jointure sur `membre` ne les trouve plus.
+  // Les garder ici demanderait d'abord qu'un départ garde ce lien (une migration, lot 7).
+  const lignes = (await c.query<{ sorte: Titre | Badge; jour: string; cercle: string; arrive: Date; cercle_id: string }>(
     `SELECT t.sorte, t.jour::text AS jour, k.intitule AS cercle, m.arrive_le AS arrive, k.id AS cercle_id
        FROM titre t
        JOIN membre m ON m.id = t.membre_id
        JOIN cercle k ON k.id = t.cercle_id
       WHERE m.joueur_id = $1 AND t.sorte <> 'surprise' AND fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`,
     [joueur])).rows;
-  const ouIlEst = new Set((await c.query<{ id: string }>('SELECT cercle_id AS id FROM membre WHERE joueur_id = $1', [joueur])).rows.map((r) => r.id));
-  // LE FILTRE « CERCLES OÙ IL EST ENCORE », en une ligne (CONTRAT.md 2.11 et partie 9, point 14 : la règle est encore
-  // ouverte). Le retirer ne suffit pas à montrer les titres d'un cercle quitté : la base ne les rattache plus à lui
-  // (`titre.membre_id` passe à null au départ, et la cloison des cercles ne lui laisse plus lire ce cercle, migration
-  // 0002). Si la règle tranche pour les montrer, il faudra d'abord qu'un départ garde ce lien (une migration, lot 7) et
-  // que `sesTitres` le lise ; ce filtre, lui, se retire alors seul.
-  const lignes = sesTitres.filter((l) => ouIlEst.has(l.cercle_id));
   const parSemaine = new Map<string, typeof lignes>();
   for (const l of lignes) {
     const dimanche = dimancheDeLaSemaine(l.jour);
