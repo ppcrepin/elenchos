@@ -8,6 +8,8 @@
 
 *Réaligné le 23 décembre 2026, dans l'après-midi, sur D-098 : les proches sur iPhone installent Elenchos depuis l'App Store, à la sortie, sans TestFlight ; personne d'autre que le porteur n'utilise TestFlight. Ce document recommandait l'inverse le même jour : demander aujourd'hui la relecture d'Apple pour les testeurs (0.4 et 4.1). Le porteur a choisi « à la sortie » : cette recommandation est retirée, avec la voie P, ses lignes et ses gestes. Chaque passage changé finit par « (D-098) ». Hors D-098, l'état décrit reste celui de 13h30. Sources de l'alignement : `proches-avant-ou-a-la-sortie.md`, `rapports/proches-iphone-navigateur.md`, `rapports/invitation-avant-sortie-ux.md`.*
 
+*Réaligné le 23 décembre 2026 au soir par UX et Back-end : la vidéo du relecteur se filme avec un compte de passage créé avec Google, sans effacer le compte du porteur ; décidé par délégation (D-102 point 1), à relire par Cohérence et le Vérificateur. Source : `rapports/pere-plus-tot-video-sans-effacer.md`. Passages changés : 0.7 ; les lignes du père et de la vidéo, du jeudi 24 au dimanche 27 ; 3.3 ; 3.7 point 4 ; 4.2 ; partie 5, ligne 13 ; partie 6, gestes 14 à 18 et renvois ; 7.3 ; limites 3 et 6 ; décisions touchées. Ces passages finissent par « (vidéo sans effacer) ». Le reste n'est pas réaligné sur D-101 (l'essai de la coupure).*
+
 ---
 
 ## 0. En bref
@@ -18,7 +20,7 @@
 4. **Les proches sur iPhone attendent la sortie sur l'App Store, sans TestFlight.** Ce document recommandait l'inverse le même jour : demander aujourd'hui la relecture d'Apple pour les testeurs, avec la version 18. Le porteur a choisi « à la sortie » : personne d'autre que lui n'utilise TestFlight. Le proche déjà invité attend la sortie ; une nouvelle invitation lui sera envoyée s'il le faut (D-098).
 5. **Les nouveaux écrans peuvent entrer dans la 1.0** si le porteur répond aujourd'hui ou demain matin, et si la version du 24 passe du premier coup. Sinon, l'envoi du 26 part avec la version 18, et les écrans arrivent par la première mise à jour (partie 3.1).
 6. **Tout ce qui touche le serveur doit être en ligne avant l'envoi du 26, ou attendre la réponse d'Apple.** Cela vaut pour les écrans, la page d'invitation, les mots des droits, la version navigateur et ses réglages. Pendant la relecture d'Apple, on ne change rien chez Scalingo (guide, 5.3).
-7. **Dans le guide, la vidéo du relecteur efface le compte du porteur.** Aucun proche ne peut donc entrer avant qu'elle soit tournée : au plus tôt le 26 au soir. Cela ne touche plus que le père dans Chrome : les proches sur iPhone entrent à la sortie, après la vidéo. Une variante, à proposer au porteur, la tourne avec un compte Google à part. Elle lèverait cette contrainte pour le père (partie 4.2) (D-098).
+7. **La vidéo du relecteur n'efface plus le compte du porteur.** Il se déconnecte, filme avec un compte de passage créé avec Google, l'efface, puis revient dans son vrai compte avec Apple (guide, partie 3). Son cercle, ses réponses et son père ne sont pas touchés. Le père dans Chrome peut donc entrer **au plus tôt le jeudi 24 vers 19h30**, après l'allumage de la version pour Chrome, puis le message « Vous pouvez inviter votre père ». Il n'entre pas le samedi 26 : si la version pour Chrome n'est pas allumée le vendredi 25 au soir, on attend la réponse d'Apple. On perd une vérification : « Tout effacer » face au vrai Apple n'est plus essayé avant l'envoi (partie 4.2). Les proches sur iPhone entrent à la sortie, comme avant (vidéo sans effacer).
 8. **La version Android dans Chrome peut être prête vers le 24 ou le 25.** Son côté serveur doit passer avant l'envoi du 26, ou après la réponse d'Apple. Après la sortie, la règle des heures revient : pas de mise en ligne de 15h à 19h ni le dimanche, et le feu vert la veille. Personne ne l'a encore essayée sur un vrai Android.
 
 ---
@@ -53,6 +55,8 @@ Deux voies avancent ensemble : **A** l'App Store, **C** le père dans Chrome. Le
 | A C | L'essai de la coupure du jeu (la page « Si les données fuient », geste 3) | Porteur, guidé | sa réponse à la question de la page ; un « allez-y » | 5 min | — | jamais entre 17h30 et 18h30 |
 | A | 18h : première révélation ; 18h05 : les lignes du soir | Porteur | — | 2 min | — | — |
 | C | La mise en ligne du côté serveur de la version navigateur, réglage `VOIE_WEB` absent | Équipe | la fabrication du 24 déjà envoyée (partie 4.3) ; un « allez-y » | 5 min | — | après 18h30, ou le 25 au matin |
+| C | L'allumage de la version pour Chrome, guidé (`sortie/porte-web-allumer.md`) | Porteur | la version navigateur en ligne ; ses questions et son « allez-y » | environ 30 min | — | **après 18h30** ; sinon le vendredi 25 (vidéo sans effacer) |
+| C | « Vous pouvez inviter votre père », puis sa première invitation, **au plus tôt vers 19h30** | Équipe, puis porteur | l'allumage ; deux vérifications de l'équipe | 5 min | — | la vidéo ne touche plus son cercle (partie 4.2) ; sans allumage ce soir, vendredi (vidéo sans effacer) |
 
 ### Vendredi 25 décembre (Noël)
 
@@ -60,9 +64,9 @@ Deux voies avancent ensemble : **A** l'App Store, **C** le père dans Chrome. Le
 |---|---|---|---|---|---|
 | A | Deviner, répondre avant 18h, deuxième révélation, lignes du soir | Porteur | — | 5 min | un soir manqué recule l'envoi d'un jour |
 | A | **Date limite de la nouvelle version.** Si elle n'est pas installée et jouée ce soir, l'envoi du 26 part avec la version 18 (partie 3.1) | Équipe | — | — | — |
-| C | Les questions de la version navigateur (D-094, point 3, et les trois questions de l'intégration), puis `VOIE_WEB=oui` et les deux clés du message par Chrome (page `/preparer-message`), guidé | Porteur | la version navigateur en ligne ; son pas-à-pas relu | 10 + 15 min | jamais entre 17h30 et 18h30 ; **avant l'envoi du 26, sinon après la réponse d'Apple** |
+| C | Si ce n'est pas fait le jeudi 24 au soir : les questions de la version navigateur (D-094, point 3, et les trois questions de l'intégration), puis `VOIE_WEB=oui` et les deux clés du message par Chrome (page `/preparer-message`), guidé | Porteur | la version navigateur en ligne ; son pas-à-pas relu | 10 + 15 min | jamais entre 17h30 et 18h30 ; **au plus tard vendredi soir, sinon après la réponse d'Apple** (vidéo sans effacer) |
 | A | Les captures 1 à 4 refaites avec les vrais textes des rangs 1 et 2, déjà révélés, puis rangées dans le dépôt | Équipe | 18h (la révélation du rang 2) ; les mots donnés par Contenu, vus par Juridique | 30 min | rien ne part dans le dépôt public avant 18h |
-| C | La première invitation du père, **seulement avec la variante de la vidéo** (partie 4.2) | Porteur | page lue ; coupure essayée | 2 min | sans la variante, rien avant le 26 au soir ; les proches sur iPhone attendent la sortie (D-098) |
+| C | Si elle n'a pas eu lieu le jeudi 24 : la première invitation du père, après l'allumage, puis le message « Vous pouvez inviter votre père ». Avant 17h30, elle donne le même premier soir que jeudi | Porteur | l'allumage ; le message de l'équipe | 5 min | la vidéo ne touche plus son cercle (partie 4.2) ; les proches sur iPhone attendent la sortie (D-098) (vidéo sans effacer) |
 
 ### Samedi 26 décembre : le jour de l'envoi
 
@@ -70,10 +74,10 @@ Deux voies avancent ensemble : **A** l'App Store, **C** le père dans Chrome. Le
 |---|---|---|---|
 | La vérification de l'équipe (guide, 1.9) : le serveur répond, le fichier d'association est servi, et **au moins 21 jours de textes** restent devant le jeu, donc jusqu'au 16 janvier. C'est tout juste ce que couvre le lot (`echeances.md`) | Équipe | — | 30 min |
 | Les vérifications 1.2 à 1.4 du guide, et la récupération des captures | Porteur | le message de l'équipe | 10 min |
-| La vidéo : préparer, effacer, filmer le parcours (3.1 à 3.3) | Porteur | le lien du 23 ou du 24 ; la version qui part chez Apple | 30 min, avant 17h |
-| La vidéo de la révélation, l'iPad, le cercle refait, les vidéos sur le PC (3.4 à 3.8) | Porteur | 18h | 45 min |
+| La vidéo : préparer, se déconnecter, filmer le parcours avec un compte de passage créé avec Google (3.1 à 3.3) | Porteur | le lien du 23 ou du 24 ; la version qui part chez Apple ; la connexion avec Google | 30 min, avant 17h |
+| La vidéo de la révélation, le compte de passage effacé (après lecture de **« Connexion : Google » et « Cercles : Cercle de démonstration »**), l'iPad, le retour dans son compte avec Apple, les trois vidéos sur le PC (3.4 à 3.8) (vidéo sans effacer) | Porteur | 18h | 40 min |
 | La page de la version (4.5, 4.6), l'« allez-y » pour l'envoi, puis l'envoi (5.1) | Porteur | les notes à jour (partie 3.4) | 40 min |
-| La première invitation du père, si la version navigateur est allumée. Les proches sur iPhone attendent la sortie (D-098) | Porteur | le cercle refait (3.7) | 2 min |
+| Pas d'invitation du père ce jour-là : il peut être entré dès le jeudi 24 au soir, et la vidéo ne touche pas son cercle. Si la version pour Chrome n'est pas allumée vendredi soir, il attend la réponse d'Apple. Les proches sur iPhone attendent la sortie (D-098) (vidéo sans effacer) | — | — | — |
 
 Un envoi le dimanche 27 resterait permis, puisque la règle des heures est suspendue. Mais chaque jour de retard demande un texte vérifié de plus (règle des 21 jours).
 
@@ -81,7 +85,7 @@ Un envoi le dimanche 27 resterait permis, puisque la règle des heures est suspe
 
 - **Porteur** : rien chez Scalingo, aucun redémarrage, aucun réglage (guide, 5.3). Il joue comme d'habitude. Seule une fuite de données se traite à toute heure (D-078, point 1, s'il est ratifié).
 - **Équipe** : préparer la version 1.0.1 (partie 7), les réglages des outils pour le jour de la sortie, l'allongement du lot de textes et une réponse à Apple au cas où.
-- **Père** : si la version navigateur n'a pas été allumée avant l'envoi, elle attend la réponse d'Apple.
+- **Père** : s'il est entré le jeudi 24 ou le vendredi 25, il joue. Un défaut vu chez lui ne se répare qu'après la réponse d'Apple, sauf une fuite. Si la version navigateur n'a pas été allumée avant l'envoi, elle attend la réponse d'Apple (vidéo sans effacer).
 
 ### La sortie : un matin de semaine, dès l'accord
 
@@ -156,9 +160,8 @@ Au plus tôt le lundi 28. L'estimation va du 28 au 31 décembre, ou au début de
 ### 3.3 La vidéo pour le relecteur : sur la nouvelle version
 
 - Elle se tourne le 26, **sur la version envoyée à Apple**, donc la nouvelle si elle est retenue. Elle montrera la frise, « C'est fait pour aujourd'hui » et Moi : rien à ajouter au parcours de 3.3.
-- **Le chemin de « Tout effacer » change de forme.** Moi aura une roue dentée en haut à droite. Les gestes 3.2, 3.5 et 3.6 du guide disent « Moi › Réglages › Tout effacer ». *Demande de Front-end et UX aux constructeurs de Moi, à appliquer tout de suite : le mot « Réglages » visible à côté de la roue.* Ainsi, les huit chemins « Moi › Réglages › … » de « Qui, durée, droits », les notes pour Apple et les guides restent justes sans réécriture. Juridique le demande aussi : c'est le chemin pour retirer son accord et effacer son compte, il doit se trouver sans deviner.
-- **La consigne « avant d'inviter le premier proche » vaut pour le père dans Chrome**, seul proche qui peut entrer avant la sortie. C'est un vrai joueur du même cercle. L'encadré du guide (partie 3) parle désormais de lui, et non plus des proches sur iPhone (D-098).
-- La variante qui n'efface pas le compte du porteur est en partie 4.2.
+- **Le chemin de « Tout effacer » change de forme.** Moi aura une roue dentée en haut à droite. Les gestes 3.2, 3.5, 3.6 et 3.7 du guide passent par « Moi › Réglages » (« Me déconnecter », « Tout effacer », la ligne « Connexion »). *Demande de Front-end et UX aux constructeurs de Moi, à appliquer tout de suite : le mot « Réglages » visible à côté de la roue.* Ainsi, les huit chemins « Moi › Réglages › … » de « Qui, durée, droits », les notes pour Apple et les guides restent justes sans réécriture. Juridique le demande aussi : c'est le chemin pour retirer son accord et effacer son compte, il doit se trouver sans deviner.
+- **La consigne « tourner la vidéo avant d'inviter le père » ne vaut plus.** La vidéo se filme avec un compte de passage, sans toucher son cercle. L'encadré du guide (partie 3) le dit : « il peut déjà être dans votre cercle. Cette vidéo ne le touche pas. » Détails en partie 4.2 (vidéo sans effacer).
 
 ### 3.4 Les notes pour Apple
 
@@ -199,7 +202,7 @@ Seules les notes de l'App Store sont à préparer, puis à faire relire, avant l
 1. Les dates : premier jour le 22, révélations les 24 et 25, envoi au plus tôt le 26 (en-tête et 1.1). Les jours des réponses, corrigés le 23 décembre vers 16h : chaque jour avant 18h, du 23 au 26 compris, car chaque révélation porte sur le texte de la veille.
 2. Les « à ratifier » de D-077 et D-079, ratifiés par D-083 (« Deux choix de l'équipe », « Le jour de l'envoi », 1.5, 3.6, 4.1, 4.3). Ceux de D-078 restent.
 3. La partie 2 : si le lien est fait le 23 ou le 24 (`sortie/lien-relecteur-seul.md`), il sert encore le 26 (valable 30 jours). Le matin de l'envoi a alors 15 minutes de moins à faire (D-098).
-4. La partie 3 : la roue dentée ; la variante, si elle est choisie. L'encadré qui renvoyait à 5.6 parle désormais du père dans Chrome : fait le 23 décembre (D-098).
+4. La partie 3 : la roue dentée. La variante (4.2) : écrite le 23 décembre au soir, à relire. L'encadré qui renvoyait à 5.6 parle désormais du père dans Chrome : fait le 23 décembre (D-098) (vidéo sans effacer).
 5. 4.5 i : les notes de la partie 3.4.
 6. 6.2 : sans `LIEN_APP_STORE`, la page dit qu'Elenchos arrive bientôt sur l'App Store, et de l'y chercher dès qu'il y est (`rapports/invitation-avant-sortie-ux.md`) : fait le 23 décembre dans le guide ; la page elle-même n'est pas en ligne (D-098).
 7. 6.1 : le geste 4 renvoyait au passage des proches de TestFlight à l'App Store (fin de 5.6). Il dit désormais d'inviter les proches sur iPhone après 6.2 : fait le 23 décembre. Le brouillon 5.6 n'entre pas dans le premier pas-à-pas (D-098).
@@ -212,17 +215,15 @@ Seules les notes de l'App Store sont à préparer, puis à faire relire, avant l
 
 Ce document recommandait de demander aujourd'hui à Apple la relecture de la version de test, avec la version 18, pour faire jouer les proches sur iPhone avant la sortie. Le porteur a choisi l'inverse le même jour : ses proches sur iPhone installent Elenchos depuis l'App Store, à la sortie, et personne d'autre que lui n'utilise TestFlight. Le gain espéré était de quelques jours au mieux, avec le risque qu'un refus rende la version d'essai inutilisable, même pour le porteur. Ouvrir la version navigateur aux iPhone avant la sortie est déconseillé (`rapports/proches-iphone-navigateur.md`) ; c'est une recommandation de l'équipe, à présenter au porteur, qui a posé la question (D-098, dernier paragraphe). Aujourd'hui, seul le père passe par Chrome (D-094).
 
-### 4.2 La vidéo sans effacer le compte du porteur (à proposer au porteur, par QCM)
+### 4.2 La vidéo sans effacer le compte du porteur (retenue par délégation, à relire)
 
-- **Le problème.** La vidéo commence par « Tout effacer » sur le compte du porteur (3.2), qui sert aussi de cercle à la famille. Aucun proche ne peut donc entrer avant elle. Or elle ne peut se tourner qu'après la deuxième révélation, puisqu'effacer plus tôt ferait perdre l'une des deux. Le père entre donc au plus tôt le 26 au soir. Les proches sur iPhone, eux, entrent à la sortie, après la vidéo de toute façon (D-098).
-- **La variante.** Le brouillon 5.6 la mentionnait (« pas encore écrite »). Le porteur se déconnecte (Moi › Réglages › Me déconnecter). Il ouvre le lien du relecteur, puis crée le compte de la vidéo avec **Continuer avec Google**, sur son compte Gmail, qui n'est lié à aucun compte Elenchos. Il filme, puis fait « Tout effacer » sur ce seul compte. Il revient enfin par « J'ai déjà un compte » › Apple, comme à la fin de 5.5.
-- **Pourquoi c'est plausible.** Dans `jeu/src/serveur/routes/entree.ts` (lignes 376 à 390), le lien de relecture n'est refusé qu'à une session ouverte avec un compte. Après la déconnexion, il devrait s'ouvrir comme pour un nouveau venu. **À confirmer par Back-end dans le code, puis à essayer une fois.**
-- **Ce qu'on y gagne.** La vidéo n'a plus de lien avec l'entrée du père. Il entre dès que la page « Si les données fuient » et la coupure sont faites, peut-être dès le 25. Les proches sur iPhone n'y gagnent rien : ils attendent la sortie (D-098).
-- **Ce qu'on y perd.** Le contrôle de « Tout effacer » face au vrai service d'Apple (3.2, et fiche technique 5.4) ne se fait plus avant l'envoi. Le relecteur le fera, lui, sur un compte Apple. La vidéo montre aussi Google au lieu d'Apple. Enfin, le soir de la révélation filmée, le porteur reçoit le message de 18h sur le compte de la vidéo.
-- **La question proposée (pour l'orchestrateur, après « j'ai lu »)** :
-  - **« Compte Google pour la vidéo » (Recommandé)** : votre père peut entrer sans attendre la vidéo, peut-être à Noël. On ne vérifie plus, avant l'envoi, qu'Elenchos disparaît bien de votre liste Apple après un effacement. Cela revient sur ce qui a été noté le 23 décembre : la vidéo avant l'invitation de votre père.
-  - **« Comme prévu »** : la vidéo efface votre compte le 26. Votre père n'entre pas avant le 26 au soir.
-  - Ces deux options ne parlent plus des proches sur iPhone : ils entrent à la sortie dans les deux cas. Le gain de la variante ne vaut plus que pour le père ; la proposer encore reste à juger par l'orchestrateur (D-098).
+- **Le problème, avant la variante.** La vidéo commençait par « Tout effacer » sur le compte du porteur, qui sert aussi de cercle à la famille. Elle ne pouvait se tourner qu'après la deuxième révélation. Le père ne pouvait donc entrer qu'après elle, au plus tôt le samedi 26 au soir.
+- **La variante, retenue.** Le porteur se déconnecte (Moi › Réglages › Me déconnecter). Il ouvre le lien du relecteur et filme le parcours jusqu'à l'écran du compte. Il arrête l'enregistrement, puis crée le compte de la vidéo avec **Continuer avec Google**, sur son compte Gmail, qui n'est lié à aucun compte Elenchos. Il filme ensuite Deviner, Répondre, puis la révélation après 18h : trois vidéos. **Avant « Tout effacer », il lit « Connexion : Google » et « Cercles : Cercle de démonstration »**, puis il efface ce seul compte. Il revient par « J'ai déjà un compte » › « Se connecter avec Apple ». Gestes : guide, partie 3.
+- **Vérifiée dans le code** (`rapports/pere-plus-tot-video-sans-effacer.md`, partie 2). Le lien de relecture n'est refusé qu'à une session ouverte avec un compte (`jeu/src/serveur/routes/entree.ts`). « Continuer avec Apple », touché par erreur, ramène le vrai compte sans rien y changer. « Tout effacer » n'efface que le compte de la session. Lecture du code : la suite n'a jamais été jouée de bout en bout.
+- **Ce qu'on y gagne.** Le père peut entrer **au plus tôt le jeudi 24 vers 19h30**, après l'allumage de la version pour Chrome, puis le message « Vous pouvez inviter votre père ». Son premier message de 18h arrive le vendredi 25, s'il l'a accepté avant 18h ; sa première révélation tombe le samedi 26 à 18h, avant l'envoi. Un vendredi 25 avant 17h30 donne le même premier soir. Le porteur garde son cercle, ses deux vraies révélations, l'esquisse de son portrait et sa semaine : le titre du dimanche 27 se calcule sur sa vraie semaine. Il n'a plus de cercle à refaire ni de père à réinviter. Les proches sur iPhone n'y gagnent rien : ils attendent la sortie (D-098).
+- **Ce qu'on y perd.** Le contrôle de « Tout effacer » face au vrai service d'Apple (fiche technique 5.4) ne se fait plus avant l'envoi. Le relecteur sera le premier à le déclencher sur un compte Apple. Si le retrait chez Apple échoue, l'effacement est fait quand même, et l'écran dit comment retirer Elenchos à la main. La vidéo compte trois fichiers au lieu de deux, sans savoir si App Store Connect en accepte trois ▲. Le soir de la révélation filmée, le message de 18h va au compte de la vidéo ; le vrai compte se réabonne seul à la reconnexion.
+- **Le seul vrai danger : effacer le mauvais compte.** Le père resterait seul dans l'ancien cercle. Parade : la lecture des deux lignes avant chaque « Tout effacer » (guide, 3.5 et 3.6). Avec ce contrôle, le risque est faible. Le samedi soir, l'équipe demande au porteur, en une ligne, s'il a bien lu ces deux lignes.
+- **La décision.** La variante était l'option recommandée du QCM prévu ici. Elle est retenue par délégation (D-102 point 1), et le QCM n'est pas posé. Elle modifie D-098 point 1 pour la vidéo : elle n'est plus due avant la première invitation du père ; elle reste due avant l'envoi à Apple. Elle est à inscrire au journal, puis à dire au porteur en une ligne, après Cohérence et le Vérificateur (vidéo sans effacer).
 
 ### 4.3 Un seul passage du serveur avant l'envoi, et la version navigateur hors de la fabrication du 24
 
@@ -257,7 +258,7 @@ Ce document recommandait de demander aujourd'hui à Apple la relecture de la ver
 | 10 | Les mots exacts des rangs 1 et 2 pour les captures, vus par Juridique pour la vitrine ; rien de montré au porteur avant le 25 à 18h | Contenu, Juridique | le 24 |
 | 11 | Le geste « récupérer les captures sur le PC » | UX | le 25 |
 | 12 | Le guide App Store rafraîchi (partie 3.7) | UX, Front-end, relectures | le 25 |
-| 13 | La variante de la vidéo vérifiée dans le code, puis écrite si le porteur la choisit | Back-end, UX | le 24 |
+| 13 | La variante de la vidéo : vérifiée dans le code (`rapports/pere-plus-tot-video-sans-effacer.md`), retenue par délégation, écrite dans les guides le 23 décembre au soir ; reste à relire par Cohérence et le Vérificateur, puis à inscrire au journal (vidéo sans effacer) | Back-end, UX, relectures | relectures le 24, avant l'invitation du père |
 | 14 | La version navigateur : les mots relus par UX, Google au registre (Juridique), son pas-à-pas pour `VOIE_WEB` et les deux clés, la question de D-094 point 3 et les trois de l'intégration | UX, Juridique, Front-end, relectures | le 24 |
 | 15 | Le recomptage des textes devant le jeu pour le 26, et un texte prêt par jour de retard possible ; le premier allongement du lot en ligne le 2 janvier au plus tard | Contenu | le 26, puis le 2 janvier |
 | 16 | La version 1.0.1 prête à fabriquer (`MARKETING_VERSION`, contrôle de la fabrication) ; un geste écrit d'avance pour retirer un ancien certificat (partie 7) | Front-end | avant l'accord d'Apple |
@@ -289,16 +290,16 @@ Ce document recommandait de demander aujourd'hui à Apple la relecture de la ver
 | 11 | Chaque jour avant 18h, d'aujourd'hui mercredi 23 au samedi 26 compris | Répondre au texte du jour. **Une réponse manquée aujourd'hui ou demain recule l'envoi à Apple d'un jour.** Chaque révélation porte sur le texte de la veille | 3 min par jour |
 | 12 | Demain jeudi 24 et vendredi 25, à 18h05 | Vos lignes du soir, après la révélation | 2 min par soir |
 | 13 | Le 24 ou le 25, si la version pour Chrome est prête ; sinon, après la réponse d'Apple | Répondre à ses questions, poser ses réglages chez Scalingo (guidé), m'écrire « allez-y » | 25 min |
-| 14 | Samedi 26, le matin | Trois vérifications, puis récupérer les quatre images de la fiche | 10 min |
-| 15 | Samedi 26, avant 17h | Filmer le parcours pour le relecteur | 30 min |
-| 16 | Samedi 26, après 18h | Filmer la révélation, refaire votre cercle, mettre les vidéos sur votre PC | 45 min |
-| 17 | Samedi 26, le soir | Remplir la page de la version, m'écrire « allez-y », puis envoyer à Apple | 40 min |
-| 18 | Après le geste 16, si la version pour Chrome est allumée | Envoyer son invitation à votre père | 2 min |
+| 14 | Au plus tôt jeudi 24 vers 19h30, quand je vous écris « Vous pouvez inviter votre père », après le geste 13 | Envoyer son invitation à votre père. La vidéo pour Apple ne touche pas votre cercle. Il n'entre pas le samedi 26 : si la version pour Chrome n'est pas allumée vendredi soir, il attend la réponse d'Apple | 5 min |
+| 15 | Samedi 26, le matin | Trois vérifications, puis récupérer les quatre images de la fiche | 10 min |
+| 16 | Samedi 26, avant 17h | Vous déconnecter, puis filmer le parcours pour le relecteur avec un compte de passage, créé avec Google | 30 min |
+| 17 | Samedi 26, après 18h | Filmer la révélation, effacer le compte de passage après avoir lu **« Connexion : Google » et « Cercles : Cercle de démonstration »**, revenir dans votre compte avec Apple, mettre les trois vidéos sur votre PC | 40 min |
+| 18 | Samedi 26, le soir | Remplir la page de la version, m'écrire « allez-y », puis envoyer à Apple | 40 min |
 | 19 | Le jour où Apple dit oui, un matin de semaine | Publier, poser l'adresse de l'App Store chez Scalingo, effacer les comptes des relecteurs, puis envoyer son invitation à chaque proche sur iPhone : il installe Elenchos depuis l'App Store. Votre proche déjà invité en reçoit une nouvelle s'il le faut. Si Elenchos n'est visible sur l'App Store qu'après 15h, l'adresse et les invitations attendent le matin de semaine suivant | 20 min, puis 2 min par proche |
 
 En tout, environ 5 heures, réparties sur cinq jours.
 
-*Renvois pour l'équipe : 1 = premier pas-à-pas 5.5 ; 2 = pas-à-pas App Store 4.1 à 4.4 ; 3 = 1.8, D-098 point 2 ; 4 = partie 2, `sortie/lien-relecteur-seul.md` ; 5 = D-098 point 1 ; 6 = D-078 ; 7 = `premier-jour-propositions.md` ; 9 = D-078 point 3 ; 11 et 12 = 1.1 et premier pas-à-pas 5.4 ; 13 = D-094 points 3 et 5 ; 14 = 1.2 à 1.4 ; 15 et 16 = 3.1 à 3.8 ; 17 = 4.5, 4.6, 1.9, 5.1 ; 18 = D-094 point 5, D-098 point 1 ; 19 = partie 6, D-098 point 1. Gestes 3, 4, 5, 10, 18 et 19 réalignés le 23 décembre (D-098). Gestes 11 et 12 corrigés le 23 décembre vers 16h : chaque révélation porte sur le texte de la veille. Si le porteur choisit la variante (4.2), le geste 18 peut venir avant le 26.*
+*Renvois pour l'équipe : 1 = premier pas-à-pas 5.5 ; 2 = pas-à-pas App Store 4.1 à 4.4 ; 3 = 1.8, D-098 point 2 ; 4 = partie 2, `sortie/lien-relecteur-seul.md` ; 5 = D-098 point 1 ; 6 = D-078 ; 7 = `premier-jour-propositions.md` ; 9 = D-078 point 3 ; 11 et 12 = 1.1 et premier pas-à-pas 5.4 ; 13 = D-094 points 3 et 5 ; 14 = D-094 point 5, D-098 point 1, partie 4.2 ; 15 = 1.2 à 1.4 ; 16 et 17 = 3.1 à 3.8 ; 18 = 4.5, 4.6, 1.9, 5.1 ; 19 = partie 6, D-098 point 1. Gestes 3, 4, 5, 10, 19 et l'invitation du père réalignés le 23 décembre (D-098). Gestes 11 et 12 corrigés le 23 décembre vers 16h : chaque révélation porte sur le texte de la veille. Réalignés le 23 décembre au soir sur la variante de la vidéo (4.2) : l'invitation du père passe du geste 18 au geste 14, au plus tôt le jeudi 24 vers 19h30 ; les anciens gestes 14 à 17 deviennent 15 à 18 ; 16 et 17 suivent la nouvelle partie 3 du guide (vidéo sans effacer).*
 
 ---
 
@@ -306,7 +307,7 @@ En tout, environ 5 heures, réparties sur cinq jours.
 
 1. **L'App Store avant le lundi 28 décembre : non.** Il faut deux révélations (le 25 au plus tôt), puis au moins un jour de relecture chez Apple, puis une publication un matin de semaine. Il est plus probable entre le 29 et le 31, et en janvier si Apple demande une correction.
 2. **Les proches sur iPhone avant la sortie : non.** Ils installent Elenchos depuis l'App Store, à la sortie : au plus tôt le 28, plus probablement du 29 au 31. Les faire passer par le navigateur avant coûterait 4 à 5 jours de travail pour 0 à 2 jours gagnés (`rapports/proches-iphone-navigateur.md`) (recommandation de l'équipe, pas encore un choix du porteur).
-3. **Le père dans Chrome à Noël : seulement avec la variante de la vidéo (4.2), qui revient sur ce qui a été noté le 23 décembre (D-098 point 1). Sinon, le 26 au soir au plus tôt.** Il faut aussi la version navigateur finie et relue, les réponses et les réglages du porteur, la page « Si les données fuient » lue et la coupure essayée. Elle n'a jamais tourné sur un vrai téléphone Android : une correction après son premier soir est probable. Après la sortie, une correction demande le feu vert la veille, jamais de 15h à 19h ni le dimanche.
+3. **Le père dans Chrome : au plus tôt le jeudi 24 vers 19h30, pas avant.** La vidéo ne touche plus son cercle (4.2). Il faut la version navigateur finie, relue et en ligne, les réponses du porteur et son « allez-y », l'allumage guidé après 18h30, puis le message « Vous pouvez inviter votre père ». Si l'allumage n'est pas fait le vendredi 25 au soir, il attend la réponse d'Apple ; il n'entre pas le samedi 26. La version navigateur n'a jamais tourné sur un vrai téléphone Android : une correction après son premier soir est probable. Avant l'envoi, elle coûte un jour d'envoi, donc un texte de plus. Pendant la relecture d'Apple, rien ne se répare, sauf une fuite. Après la sortie, une correction demande le feu vert la veille, jamais de 15h à 19h ni le dimanche (vidéo sans effacer).
 4. **Les nouveaux écrans dans la 1.0 : seulement si tout passe du premier coup le 24.** Il y a eu trois refus de signature avant le succès d'aujourd'hui, et le certificat du jour n'a tourné qu'une fois.
 5. **Le nombre de certificats est limité.** Chaque fabrication envoyée garde le sien : la 18, celle du 24, puis chaque correction et chaque mise à jour. Apple limite le nombre de certificats de distribution par équipe, et l'équipe n'en connaît pas le chiffre (diagnostic du troisième refus). La limite peut être atteinte dans les premiers jours. Il faudra alors que le porteur en retire un ancien, par un geste séparé, et l'équipe doit d'abord savoir lequel peut partir sans dommage.
 6. **Après l'accord d'Apple, une nouvelle fabrication doit porter 1.0.1** (de mémoire : Apple refuse une version déjà acceptée). C'est un changement du projet Xcode, donc une mise en ligne et un « allez-y » de plus.
@@ -319,10 +320,10 @@ En tout, environ 5 heures, réparties sur cinq jours.
 
 1. **Je n'ai vu ni App Store Connect, ni Scalingo, ni les exécutions de GitHub.** L'état réel vient du dépôt et des documents du 23 décembre à midi. Que la version 18 soit installable dans TestFlight vient du brief, pas d'une page d'Apple.
 2. **Les délais d'Apple** (version de test, App Store, fêtes) et la règle « les versions suivantes peuvent se passer de relecture » viennent des pages d'aide lues le 22 décembre pour le 5.6, ou de mémoire. La fermeture de la version 1.0 après l'accord est de mémoire.
-3. **La variante de la vidéo** est une lecture du code, jamais essayée. Je n'ai pas vérifié ce qui se passe si le porteur touche « Continuer avec Apple » par erreur sur le compte de la vidéo.
+3. **La variante de la vidéo** est une lecture du code, jamais jouée de bout en bout. « Continuer avec Apple », touché par erreur, ramène le porteur dans son vrai compte sans rien y changer (`rapports/pere-plus-tot-video-sans-effacer.md`, partie 2). Aucun test ne crée un compte de démonstration avec Google ; le chemin du code est celui d'un invité ordinaire (même rapport, partie 8) (vidéo sans effacer).
 4. **Je n'ai pas lu le code des deux maquettes** (arbres à part). La frise et Moi sont décrits d'après le rapport d'UX. Que l'outil des captures dessine la frise de lui-même est une déduction de ses données, à vérifier par l'essai à blanc.
 5. **Les durées de l'équipe sont mes estimations**, pas des mesures.
-6. **Une invitation est déjà partie chez un proche** (retour 5 du porteur), avant les préalables. Ce proche attend la sortie. Son lien vaut 7 jours depuis l'envoi : il ne marchera sans doute plus à la sortie, et la vidéo du guide efface de toute façon le cercle du porteur. Le porteur lui renverra une invitation s'il le faut ; c'est déjà dit au porteur (D-098).
+6. **Une invitation est déjà partie chez un proche** (retour 5 du porteur), avant les préalables. Ce proche attend la sortie. Son lien vaut 7 jours depuis l'envoi : il ne marchera sans doute plus à la sortie. Le porteur lui renverra une invitation s'il le faut ; c'est déjà dit au porteur (D-098). La vidéo, elle, ne touche plus le cercle du porteur (vidéo sans effacer).
 7. **La disponibilité du porteur les 24, 25 et 26**, des jours de fête, est une hypothèse. Un soir sans réponse recule l'envoi d'un jour.
 8. **Que le serveur redémarre sans coupure chez Scalingo** n'est pas vérifié. La prudence de 17h30 à 18h30 et le « rien pendant la relecture » viennent de là.
 9. **L'accès réseau de cette session** : levé le 23 décembre, la documentation et la page des tarifs de Scalingo ont été lues à la source (`sortie/etape3-relecture-apple.md`, partie 4).
@@ -331,8 +332,8 @@ En tout, environ 5 heures, réparties sur cinq jours.
 
 ## Décisions touchées
 
-**Aucune décision du porteur n'est modifiée par ce document.** Ce qu'il propose, et ce que cela touche :
-- **La variante de la vidéo (4.2)** change les guides, et modifierait D-098 point 1 (la vidéo due avant la première invitation du père) : le QCM le dit au porteur. Elle irait au porteur par QCM, comme le brouillon 5.6 le prévoyait ; depuis D-098, son gain ne vaut plus que pour le père.
+**Une seule décision du porteur est modifiée, par délégation : D-098 point 1, pour la vidéo** (premier point ci-dessous). Ce que le document propose, et ce que cela touche :
+- **La variante de la vidéo (4.2)**, retenue par délégation (D-102 point 1) le 23 décembre au soir, change les guides et modifie D-098 point 1 pour la vidéo : elle n'est plus due avant la première invitation du père ; elle reste due avant l'envoi à Apple. Elle est à inscrire au journal, puis à dire au porteur en une ligne, après Cohérence et le Vérificateur. Une précaution de l'équipe tombe : le contrôle de « Tout effacer » face au vrai Apple avant l'envoi (vidéo sans effacer).
 - **La relecture des testeurs avec la version 18 (4.1)** appliquait D-083, point 2. Elle est retirée : D-098 point 1 modifie D-083 point 2, et le porteur a choisi l'inverse de ce que ce document recommandait le même jour.
 - **D-098, appliquée le 23 décembre** : les proches sur iPhone à la sortie, par l'App Store ; TestFlight pour le porteur seul (D-075 point 1 redevient vrai pour TestFlight) ; le lien du relecteur seul, `sortie/lien-relecteur-seul.md` ; l'accord pour ses commandes ; la page « Si les données fuient », l'essai de la coupure et la vidéo dus avant l'envoi à l'App Store et avant la première invitation du père dans Chrome. D-075 point 2 n'est pas touché.
 - **Le repli sur la version 18 pour l'App Store (3.1)** applique D-075, point 1 (le reste par mises à jour). Il retarderait ce que D-077 point 9 et la phrase de N6 prévoient pour l'écran du portrait.

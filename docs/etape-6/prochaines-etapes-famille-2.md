@@ -4,6 +4,8 @@
 
 *23 décembre 2026. Remplace le message de `prochaines-etapes-famille.md`, devenu faux après D-098. Rédigé par UX (`rapports/prochaines-etapes-refaites-ux.md`) à partir de la partie 6 de `chemin-app-store.md`. Relu par Cohérence (compatible avec réserves, `rapports/prochaines-etapes-refaites-coherence.md`, corrections 1 à 16 et 18 appliquées ; la 17 est sans objet, le guide court est parti le 23) ; relu par le Vérificateur (OK avec corrections mineures, `rapports/prochaines-etapes-refaites-verificateur.md`, corrections 1 à 9 appliquées). Non envoyé.*
 
+*Réaligné le 23 décembre 2026 au soir par UX et Back-end : la vidéo pour Apple se filme avec un compte de passage créé avec Google, sans effacer le compte du porteur ; son père peut entrer au plus tôt jeudi 24 vers 19h30 (par délégation, D-102 point 1 ; `rapports/pere-plus-tot-video-sans-effacer.md`). Passages changés : la phrase sur jeudi, en tête ; « Samedi 26 au plus tôt », deux lignes et une ajoutée ; « Votre père, dans Chrome », trois lignes ; les renvois. Non relu. L'essai d'arrêt du jeu (jeudi) n'est pas réaligné sur D-101.*
+
 ## Le message au porteur
 
 **Les prochaines étapes avant que votre famille joue**
@@ -12,7 +14,7 @@ Déjà fait : la version d'essai est sur votre iPhone, le serveur est en ligne, 
 
 Aujourd'hui mercredi, avant 18h : répondre au texte du jour, si ce n'est pas déjà fait (5 min).
 
-Demain jeudi, pour vous, environ 50 minutes en tout : deux réponses le matin, le lien pour Apple, la nouvelle version et l'essai d'arrêt quand je vous écris, le texte du jour avant 18h.
+Demain jeudi, pour vous, environ 50 minutes en tout : deux réponses le matin, le lien pour Apple, la nouvelle version et l'essai d'arrêt quand je vous écris, le texte du jour avant 18h. Le soir, si la version pour Chrome est prête : environ 35 minutes de plus, pour l'allumer et inviter votre père.
 
 **Le plus important : répondre chaque jour avant 18h, de mercredi 23 à samedi 26**
 - Vous : répondre au texte du jour avant 18h, chaque jour, de mercredi 23 à samedi 26 compris (5 min par jour).
@@ -44,17 +46,18 @@ Demain jeudi, pour vous, environ 50 minutes en tout : deux réponses le matin, l
 **Samedi 26 au plus tôt : l'envoi à Apple** (environ 2 heures pour vous, en quatre fois, guidé pas à pas)
 - Moi, le matin : vérifier le serveur et les textes des trois semaines à venir, puis vous écrire.
 - Vous, le matin : trois vérifications, puis récupérer les quatre images de la fiche (10 min).
-- Vous, avant 17h : filmer le parcours pour la personne d'Apple, avec le lien (30 min).
-- Vous, après 18h : filmer la révélation, refaire votre cercle, mettre les vidéos sur votre PC (45 min).
+- Vous, avant 17h : vous déconnecter, puis filmer le parcours pour la personne d'Apple, avec le lien et un compte de passage créé avec Google (30 min). Votre compte et votre cercle ne sont pas effacés.
+- Vous, après 18h : filmer la révélation, effacer le compte de passage, revenir dans votre compte avec Apple, mettre les trois vidéos sur votre PC (40 min).
+- Avant d'effacer, vous lisez deux lignes dans Réglages : **« Connexion : Google » et « Cercles : Cercle de démonstration »**. Si elles disent autre chose, vous n'effacez rien et vous m'écrivez.
 - Vous, le soir : remplir la page de la version, m'écrire « allez-y », puis envoyer à Apple (40 min).
 
 **Votre père, dans Chrome**
-- Il entre au plus tôt samedi 26 au soir.
-- La raison : la vidéo pour Apple efface votre compte, et votre cercle n'est refait que samedi soir.
+- Il peut entrer au plus tôt jeudi 24 vers 19h30 : après l'allumage de la version pour Chrome, puis mon message « Vous pouvez inviter votre père ».
+- La vidéo pour Apple ne touche pas votre cercle : vous la filmez avec un compte de passage.
 - Moi : finir la version pour Chrome, puis la faire relire.
 - Vous : répondre à mes questions sur cette version (10 min), puis m'écrire « allez-y ».
 - Quand je vous écris qu'elle est en ligne : poser ses réglages chez Scalingo, guidé (30 min d'une traite ; commencer avant 16h45 ou après 18h30).
-- Elle peut s'allumer jeudi 24 après 18h30 ou vendredi 25, si elle est prête. Sinon, après la réponse d'Apple : rien ne s'allume pendant qu'il relit.
+- Elle peut s'allumer jeudi 24 après 18h30 ou vendredi 25, si elle est prête. Sinon, après la réponse d'Apple : rien ne s'allume pendant qu'il relit. Votre père n'entre donc pas samedi 26.
 - Je vous poserai une question sur ce moment.
 - Vous, quand je vous écris « Vous pouvez inviter votre père » : lui envoyer son invitation (5 min), puis suivre ses trois premiers soirs (2 min par soir). Il lui faut un compte Google personnel.
 - La version pour Chrome n'a encore tourné sur aucun vrai téléphone Android. Le sien sera le premier.
@@ -70,4 +73,4 @@ Demain jeudi, pour vous, environ 50 minutes en tout : deux réponses le matin, l
 
 En tout, environ 5 heures de votre temps, d'ici la sortie.
 
-*Renvois : `docs/etape-6/chemin-app-store.md`, parties 0, 1, 6 et 7 ; `docs/etape-6/sortie/lien-relecteur-seul.md` ; `docs/etape-6/pas-a-pas-app-store.md`, 1.1 à 1.4, 3, 4.1 à 4.6, 5.1, 5.3, 6.1 à 6.3 ; `docs/etape-6/pas-a-pas-etape1.md`, 5.4 ; `docs/etape-6/sortie/si-les-donnees-fuient.md` ; `docs/etape-6/premier-jour-propositions.md` ; `docs/etape-6/rapports/invitation-avant-sortie-ux.md` ; D-075 point 2, D-078 (à ratifier), D-094 (point 3 à ratifier), D-098, D-099 (à ratifier).*
+*Renvois : `docs/etape-6/chemin-app-store.md`, parties 0, 1, 4.2, 6 et 7 ; `docs/etape-6/rapports/pere-plus-tot-video-sans-effacer.md` ; `docs/etape-6/sortie/lien-relecteur-seul.md` ; `docs/etape-6/pas-a-pas-app-store.md`, 1.1 à 1.4, 3, 4.1 à 4.6, 5.1, 5.3, 6.1 à 6.3 ; `docs/etape-6/pas-a-pas-etape1.md`, 5.4 ; `docs/etape-6/sortie/si-les-donnees-fuient.md` ; `docs/etape-6/premier-jour-propositions.md` ; `docs/etape-6/rapports/invitation-avant-sortie-ux.md` ; D-075 point 2, D-078 (à ratifier), D-094 (point 3 à ratifier), D-098, D-099 (à ratifier), D-102 point 1 (la vidéo sans effacer).*

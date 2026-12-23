@@ -2,11 +2,11 @@
 
 *Corrigé le 23 décembre vers 16h : la révélation d'un jour porte sur le texte de la veille (`jeu/CONTRAT.md`, partie 3).*
 
-*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées ; corrections relues le même jour par Cohérence et par le Vérificateur (`rapports/app-store-delta-coherence-d071.md`, `rapports/app-store-delta-verification-d071.md`), retouches appliquées. Restent à régler par l'équipe avant le jour de l'envoi : `rapports/pas-a-pas-app-store-points-a-confirmer.md`, points 1, 2 et 5. Réaligné le 23 décembre 2026 sur D-098 (vos proches sur iPhone à la sortie, sans TestFlight) : l'encadré de la partie 3, 6.1 geste 4, 6.2 en tête et geste 4 ; les renvois au brouillon 5.6 sont retirés ; le prix des commandes Scalingo, accepté (« Ce que ça coûte », 1.8, titres de 2, 2.3 et 6.3, 2.3 geste 6, 6.3 geste 2). Réalignement relu par Cohérence et par le Vérificateur le 23 décembre. 6.2 décrit la page d'invitation telle qu'elle sera après la mise en ligne du 24 ; le 23 décembre, `main` dit encore « Cherche « Elenchos » dans l'App Store… ». À revérifier avant le 26.*
+*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées ; corrections relues le même jour par Cohérence et par le Vérificateur (`rapports/app-store-delta-coherence-d071.md`, `rapports/app-store-delta-verification-d071.md`), retouches appliquées. Restent à régler par l'équipe avant le jour de l'envoi : `rapports/pas-a-pas-app-store-points-a-confirmer.md`, points 1, 2 et 5. Réaligné le 23 décembre 2026 sur D-098 (vos proches sur iPhone à la sortie, sans TestFlight) : l'encadré de la partie 3, 6.1 geste 4, 6.2 en tête et geste 4 ; les renvois au brouillon 5.6 sont retirés ; le prix des commandes Scalingo, accepté (« Ce que ça coûte », 1.8, titres de 2, 2.3 et 6.3, 2.3 geste 6, 6.3 geste 2). Réalignement relu par Cohérence et par le Vérificateur le 23 décembre. 6.2 décrit la page d'invitation telle qu'elle sera après la mise en ligne du 24 ; le 23 décembre, `main` dit encore « Cherche « Elenchos » dans l'App Store… ». À revérifier avant le 26. Réaligné le 23 décembre 2026 au soir : la vidéo se filme avec un compte de passage, créé avec Google, sans effacer votre compte (décidé par l'équipe sur votre accord par défaut, D-102 point 1 ; source `rapports/pere-plus-tot-video-sans-effacer.md`). Passages changés : « Ce que ça coûte », le déroulé, « À avoir sous la main », 2.3 (dernier paragraphe), la partie 3, 4.5 i et 4.6. Ce réalignement n'est pas encore relu.*
 
 **En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
 
-**Ce que ça coûte.** Rien chez Apple : votre compte développeur est déjà payé, et l'envoi est gratuit. Chez Scalingo, les commandes des parties 2 et 6 lancent une copie du serveur pendant environ une minute : 0 € pendant l'essai gratuit, moins d'un centime après (environ 0,0004 € la minute, d'après la page des tarifs de Scalingo lue le 23 décembre). Vous les avez acceptées le 23 décembre (1.8). L'hébergement, lui, reste gratuit jusque vers le 20 janvier, puis coûte environ 26 € par mois : la question vous sera posée le 13 janvier. La vidéo de la partie 3 vous coûte votre premier cercle, encore vide : vous le recréez à la fin.
+**Ce que ça coûte.** Rien chez Apple : votre compte développeur est déjà payé, et l'envoi est gratuit. Chez Scalingo, les commandes des parties 2 et 6 lancent une copie du serveur pendant environ une minute : 0 € pendant l'essai gratuit, moins d'un centime après (environ 0,0004 € la minute, d'après la page des tarifs de Scalingo lue le 23 décembre). Vous les avez acceptées le 23 décembre (1.8). L'hébergement, lui, reste gratuit jusque vers le 20 janvier, puis coûte environ 26 € par mois : la question vous sera posée le 13 janvier. La vidéo de la partie 3 ne vous coûte rien : votre compte et votre cercle restent.
 
 **Deux choix de l'équipe** : la catégorie (4.1) et le pays (4.3). Vous les avez validés le 22 décembre : remplissez ces deux champs comme écrit.
 
@@ -16,8 +16,8 @@
 |---|---|---|
 | Avant le jour de l'envoi, quand vous voulez | 4.1 à 4.4 : les quatre premières pages de la fiche | 40 min |
 | Le jour de l'envoi, le matin | 1. Avant de commencer, puis 2. Le lien du relecteur, s'il n'est pas déjà fait | 25 min |
-| Le jour de l'envoi, avant 17h | 3.1 à 3.3 : le parcours du relecteur, filmé | 30 min |
-| Le jour de l'envoi, après 18h | 3.4 à 3.8 : la révélation filmée, l'iPad, votre cercle refait, les vidéos sur le PC | 45 min |
+| Le jour de l'envoi, avant 17h | 3.1 à 3.3 : votre déconnexion, puis le parcours du relecteur, filmé | 30 min |
+| Le jour de l'envoi, après 18h | 3.4 à 3.8 : la révélation filmée, le compte de la vidéo effacé, l'iPad, le retour dans votre compte, les vidéos sur le PC | 40 min |
 | Le jour de l'envoi, le soir | 4.5 et 4.6 : la page de la version ; puis 5. L'envoi | 35 min |
 | Quand Apple a dit oui, un matin de semaine | 6. La sortie, puis deux gestes de rangement | 20 min |
 
@@ -36,7 +36,7 @@
 - **Le relecteur** : la personne d'Apple qui joue au jeu avant de l'accepter.
 - **Build** : Apple appelle ainsi une version fabriquée de l'application, celle que vous avez installée par TestFlight. Elle porte un numéro, par exemple `1.0 (12)`.
 
-**À avoir sous la main** : votre PC ; votre iPhone, avec TestFlight et Elenchos ; le câble de l'iPhone ; un iPad si vous en avez un ; vos accès à App Store Connect et à Scalingo, avec votre application de codes ; votre numéro de téléphone ; votre adresse de contact (celle de `RESPONSABLE_CONTACT`).
+**À avoir sous la main** : votre PC ; votre iPhone, avec TestFlight et Elenchos ; le câble de l'iPhone ; un iPad si vous en avez un ; vos accès à App Store Connect et à Scalingo, avec votre application de codes ; votre numéro de téléphone ; votre adresse de contact (celle de `RESPONSABLE_CONTACT`) ; l'adresse et le mot de passe de votre compte Gmail, celui de la connexion avec Google (3.1).
 
 ---
 
@@ -125,7 +125,7 @@ Pour coller une ligne de ce guide dans PowerShell : copiez-la ici, puis faites u
 
 Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3), puis refaites les gestes 5 à 7 : un nouveau lien est créé. Votre accord couvre une reprise ; au-delà, écrivez-nous d'abord. Scalingo garde une copie de ce que la commande affiche, lisible par vous seul dans l'onglet **Activity** de l'application.
 
-**Ne touchez pas ce lien sur votre iPhone avant 3.3.** Votre compte y est encore ouvert, et le serveur n'ouvre ce lien qu'à quelqu'un qui n'a pas de compte : l'écran vous dirait que le lien ne marche pas.
+**Ne touchez pas ce lien sur votre iPhone avant 3.3.** Jusqu'à 3.2, vous y êtes connecté à votre compte. Or le serveur n'ouvre ce lien que sur un téléphone où personne n'est connecté : l'écran vous dirait que le lien ne marche pas.
 
 ### 2.4 Si ça bloque
 - **Le geste 6 reste figé ou finit par « timeout ».** Votre réseau bloque une porte dont la commande a besoin (le port 5000, d'après la documentation de Scalingo). Essayez depuis un autre réseau, par exemple le partage de connexion de votre iPhone. Si cela bloque encore, écrivez-nous avant un troisième essai.
@@ -136,68 +136,79 @@ Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3)
 
 ## 3. La vidéo pour le relecteur (environ 1 heure, en deux fois, 0 €)
 
-**Pourquoi.** Le premier risque après la règle des données sensibles, c'est que le relecteur d'Apple n'arrive pas à entrer dans le jeu (`juridique.md`, « Limites », risque 2). Une courte vidéo de l'écran, jointe à la fiche, lui montre le chemin. C'est aussi, avant la sortie, la seule fois où vous verrez Deviner et une révélation à plusieurs, puisque vous êtes seul dans votre cercle. Et « Tout effacer » y tourne pour la première fois contre le vrai service d'Apple.
+**Pourquoi.** Le premier risque après la règle des données sensibles, c'est que le relecteur d'Apple n'arrive pas à entrer dans le jeu (`juridique.md`, « Limites », risque 2). De courtes vidéos de l'écran, jointes à la fiche, lui montrent le chemin. Vous y verrez aussi Deviner et une révélation à plusieurs, avec quatre membres inventés.
 
-**Ce que ça coûte** : votre premier cercle, encore vide. Vous effacez votre compte au début (3.2), et vous le recréez à la fin (3.7).
+**Ce que ça coûte** : rien. Votre compte, votre cercle et vos réponses restent. Vous filmez avec un compte de passage, créé avec Google, que vous effacez le soir même (3.5).
 
-**Votre père dans Chrome** : tournez cette vidéo avant de l'inviter ; sinon, « Tout effacer » vous sortirait du cercle que vous partagez, avec vos réponses. Vos proches sur iPhone, eux, entrent à la sortie, par l'App Store.
+**Votre père dans Chrome** : il peut déjà être dans votre cercle. Cette vidéo ne le touche pas. Vos proches sur iPhone, eux, entrent à la sortie, par l'App Store.
 
-**Apple verra les réponses que vous donnez dans la vidéo.** Ce compte-là est effacé le soir même (3.5). Ni la vidéo ni une capture de ces écrans ne nous sont envoyées (règle 1).
+**Il vous faut la connexion avec Google** (1.6). Sans elle, seul Apple est proposé, et cette partie ne peut pas se faire : écrivez-nous.
+
+**Apple verra les réponses que vous donnez dans les vidéos.** Vous les donnez avec le compte de passage, effacé le soir même. Ni les vidéos ni une capture de ces écrans ne nous sont envoyées (règle 1).
+
+**Un seul vrai danger : effacer votre vrai compte.** Vos réponses partiraient, et votre père resterait seul dans votre cercle. D'où une règle, à chaque « Tout effacer » de cette partie : **avant de le toucher, lisez dans Réglages « Connexion : Google » et « Cercles : Cercle de démonstration ».** Sinon, ne touchez à rien.
 
 ### 3.1 Préparer l'iPhone (5 min, 0 €)
 1. Activez **« Ne pas déranger »**, depuis le Centre de contrôle (glissez depuis le coin en haut à droite), bouton **Concentration** ▲. Sinon, vos notifications personnelles apparaîtraient dans la vidéo.
 2. Vérifiez que le Centre de contrôle a le bouton **« Enregistrement de l'écran »** (un rond dans un cercle) ▲. S'il manque : **Réglages › Centre de contrôle**, ajoutez-le ▲.
 3. Ouvrez sur l'iPhone l'e-mail de 2.3. Touchez le lien longuement, puis **« Copier »** ▲ ; ne le touchez pas d'un coup bref. Ouvrez **Notes**, créez une note, collez-y le lien.
+4. Ayez sous la main l'adresse et le mot de passe de votre compte Gmail, celui de la connexion avec Google. Il n'est lié à aucun compte Elenchos : l'écran vous l'a dit quand vous avez essayé Google (premier pas-à-pas, 5.5).
 
-### 3.2 Effacer votre compte (3 min, 0 €)
-1. Elenchos › **Moi** › **Réglages** › **Tout effacer**, puis confirmez. Votre pseudo, vos réponses et votre cercle partent.
-2. Un contrôle de ce que fait « Tout effacer » chez Apple ▲ : **Réglages** de l'iPhone › votre nom › **Connexion et sécurité** › **Se connecter avec Apple** ▲. Elenchos ne doit plus y être, ou plus après quelques minutes ▲. Écrivez-nous une ligne : « Elenchos n'est plus dans la liste », ou « il y est encore ». Pas de capture : cette liste montre vos autres applications.
+### 3.2 Vous déconnecter (2 min, avant 17h, 0 €)
+1. Si ce n'est pas déjà fait, répondez au texte du jour dans votre compte. Vous n'y revenez qu'après 18h (3.7).
+2. Elenchos › **Moi** › **Réglages** › **Me déconnecter**, puis **Me déconnecter** sous « Te déconnecter ? ». Rien n'est effacé : votre cercle et vos réponses restent, avec votre père s'il est déjà entré.
+3. Elenchos revient à l'accueil. Ne touchez ni « Créer mon cercle » ni « J'ai déjà un compte ».
 
-### 3.3 Le parcours, filmé (20 min, avant 17h, 0 €)
+### 3.3 Le parcours, filmé en deux vidéos (25 min, avant 17h, 0 €)
 1. Centre de contrôle, bouton **« Enregistrement de l'écran »** ▲. Un compte à rebours de trois secondes, puis l'enregistrement commence.
 2. Dans Notes, **touchez le lien longuement**. Si le menu propose **« Ouvrir dans Elenchos »** (Open in Elenchos) ▲, choisissez-le. Sinon, levez le doigt et touchez le lien d'un coup bref. Retenez lequel a marché : les notes pour Apple citent ce geste (4.5 i) ▲.
-3. Elenchos s'ouvre sur l'invitation de Camille ▲. Jouez tout le parcours, comme un nouveau venu :
+3. Elenchos s'ouvre sur l'invitation de Camille ▲. Jouez comme un nouveau venu :
    - la carte d'accord : lisez-la, puis acceptez ;
-   - les trois textes d'entrée, chacun suivi de sa révélation immédiate ;
-   - le compte, avec **Continuer avec Apple** ;
-   - **Deviner** : les réponses d'hier des membres inventés (Camille, Sacha, Alex, Morgan) ;
-   - **Répondre** : le texte du jour.
-4. Arrêtez l'enregistrement : touchez le témoin rouge en haut de l'écran, puis **« Arrêter »** ▲. La vidéo est rangée dans **Photos**.
-5. Vous pouvez couper « Ne pas déranger » jusqu'au soir.
-6. Écrivez-nous une ligne :
-   > Parcours filmé. Le lien s'est ouvert par le menu (ou : par un toucher bref).
+   - les trois textes d'entrée, chacun suivi de sa révélation immédiate.
+4. L'écran du compte s'ouvre. Tapez votre pseudo. Évitez Camille, Sacha, Alex et Morgan : ces pseudos sont déjà pris dans ce cercle. L'écran montre aussi « Continuer avec Apple » et « Continuer avec Google ». Laissez-le deux secondes à l'écran.
+5. Arrêtez l'enregistrement : touchez le témoin rouge en haut de l'écran, puis **« Arrêter »** ▲. La page de Google montrerait votre adresse, et Google peut vous faire passer par votre boîte Gmail. Rien de cela ne doit être filmé.
+6. Touchez **Continuer avec Google**. Ne touchez pas « Continuer avec Apple » : il vous ramènerait dans votre vrai compte.
+7. Tapez votre adresse Gmail et votre mot de passe. Si Google demande une confirmation ou un code, donnez-le. Puis touchez **Continuer** ▲.
+8. Elenchos doit afficher en haut « Tu as rejoint Cercle de démonstration. ». S'il montre autre chose, votre cercle par exemple : arrêtez-vous, ne touchez pas « Tout effacer », et écrivez-nous les mots de l'écran.
+9. Relancez l'enregistrement. Jouez **Deviner** : les réponses d'hier de Camille, Sacha, Alex et Morgan. Puis **Répondre** : le texte du jour.
+10. Arrêtez l'enregistrement. Vous avez maintenant deux vidéos dans **Photos**. Vous pouvez couper « Ne pas déranger » jusqu'au soir.
+11. Écrivez-nous une ligne :
+    > Parcours filmé, compte de la vidéo créé avec Google. Le lien s'est ouvert par le menu (ou : par un toucher bref).
 
-**Si l'écran dit que le lien ne marche pas**, votre compte n'a sans doute pas été effacé : refaites 3.2, puis reprenez au geste 2. **Si le lien ouvre Safari**, ou pour tout autre blocage : arrêtez l'enregistrement, et écrivez-nous les mots de l'écran.
+**En cas de souci :**
+- **L'écran dit que le lien ne marche pas** : vous êtes sans doute encore connecté. Refaites 3.2, puis reprenez au geste 1.
+- **Vous avez touché « Continuer avec Apple »** : vous êtes dans votre vrai compte, et rien n'y est perdu. Ne touchez pas « Tout effacer ». Refaites 3.2, puis reprenez au geste 1.
+- **Le lien ouvre Safari, ou autre chose bloque** : arrêtez l'enregistrement, et écrivez-nous les mots de l'écran.
 
 ### 3.4 Après 18h : la révélation, filmée (5 min, 0 €)
 1. Remettez « Ne pas déranger », puis lancez l'enregistrement.
-2. Ouvrez Elenchos : la révélation du cercle de démonstration vous attend ▲. Suivez-la jusqu'au bout.
-3. Arrêtez l'enregistrement. Une deuxième vidéo est rangée dans Photos.
+2. Ouvrez Elenchos : la révélation du cercle de démonstration vous attend ▲. Suivez-la jusqu'au bout. Ce soir, le message de 18h, s'il arrive, vient de ce compte-là : c'est normal.
+3. Arrêtez l'enregistrement. Une troisième vidéo est rangée dans Photos.
 
-### 3.5 Effacer de nouveau (2 min, 0 €)
-Elenchos › **Moi** › **Réglages** › **Tout effacer**, puis confirmez. Le compte de la vidéo et son cercle de démonstration partent avec lui.
+### 3.5 Effacer le compte de la vidéo (3 min, 0 €)
+1. Elenchos › **Moi** › **Réglages**. Avant tout, lisez deux lignes : **« Connexion » doit dire Google, et « Cercles » doit dire Cercle de démonstration, rien d'autre.** Si « Connexion » dit Apple, ou si vous voyez le nom de votre cercle, vous êtes dans votre vrai compte : ne touchez à rien, et écrivez-nous.
+2. Touchez **Tout effacer**, puis **Tout effacer** sous « Tout effacer ? ». Aucune fenêtre d'Apple ne s'ouvre : c'est normal.
+3. L'écran dit « C'est effacé. », et qu'Elenchos reste dans les connexions de votre compte Google, sans aucune donnée du jeu. Il n'y a rien à faire chez Google. Touchez **Fermer**.
 
 ### 3.6 Sur un iPad, si vous en avez un sous la main (20 min, 0 €)
-Le même parcours, une fois, sans le filmer : Apple relit souvent sur iPad, et le jeu n'y a jamais tourné (D-077, point 2). Faites-le **avant de refaire votre cercle (3.7)** : un compte Elenchos déjà ouvert n'entre pas dans un cercle de démonstration.
+Le même parcours, une fois, sans le filmer : Apple relit souvent sur iPad, et le jeu n'y a jamais tourné (D-077, point 2). Faites-le **après 3.5** : votre compte Gmail doit d'abord être libéré du compte de la vidéo.
 1. Sur l'iPad, installez **TestFlight** depuis l'App Store. Il doit être ouvert avec le compte Apple qui a reçu l'invitation TestFlight ▲ (même geste qu'en 5.3, geste 2, du premier pas-à-pas). Installez Elenchos depuis TestFlight ▲.
 2. Mettez le lien dans Notes, comme en 3.1 (geste 3), puis ouvrez-le comme en 3.3 (geste 2).
-3. Jouez le parcours de 3.3, du début jusqu'à Répondre. Regardez : la fenêtre de connexion d'Apple s'ouvre et se referme bien ; rien n'est coupé à l'écran ; le clavier ne cache pas la case du pseudo.
-4. Puis **Moi** › **Réglages** › **Tout effacer**, sur l'iPad.
+3. Jouez le parcours de 3.3 : la carte, les trois textes, votre pseudo. À l'écran du compte, touchez **Continuer avec Apple** et regardez la fenêtre d'Apple s'ouvrir, sans rien de coupé. Fermez-la **sans confirmer**, par la croix ou « Annuler » ▲. Touchez ensuite **Continuer avec Google**, avec le même compte Gmail. Puis Deviner et Répondre. Regardez aussi : rien n'est coupé à l'écran ; le clavier ne cache pas la case du pseudo.
+4. Puis **Moi** › **Réglages**, sur l'iPad. Avant « Tout effacer », lisez les deux mêmes lignes : **« Connexion » doit dire Google, et « Cercles » doit dire Cercle de démonstration, rien d'autre.** Sinon, ne touchez à rien, et écrivez-nous. Alors seulement : **Tout effacer**, puis **Tout effacer**.
 5. Écrivez-nous une ligne : « iPad : parcours fait », et ce qui a coincé. Pas de capture d'Elenchos.
 
 Sans iPad, sautez cette étape.
 
-### 3.7 Refaire votre cercle (10 min, 0 €)
-Comme en 5.3 du premier pas-à-pas, sur votre iPhone :
-1. Elenchos, **Créer mon cercle** : la carte d'accord, les trois textes, votre pseudo, puis votre compte avec **Continuer avec Apple**.
-2. Quand Elenchos vous le propose : **Recevoir le message de 18h**, puis **Autoriser**.
-3. Répondez au texte du jour.
-4. **Signaler un problème** : rien à chercher. Son chemin est celui du premier pas-à-pas, 5.3, geste 7 ; les notes pour Apple le donnent au relecteur.
-5. Coupez « Ne pas déranger ».
+### 3.7 Revenir dans votre compte (3 min, 0 €)
+1. Sur votre iPhone : Elenchos › **J'ai déjà un compte** › **Se connecter avec Apple**, puis Face ID ou votre code.
+2. Vous retrouvez votre cercle et vos réponses, avec votre père s'il est déjà entré.
+3. **Moi** › **Réglages** : « Connexion » doit dire Apple, et « Recevoir le message de 18h » doit être allumé. S'il est éteint, touchez-le.
+4. Répondez au texte du jour, s'il vous attend. Coupez « Ne pas déranger ».
 
-### 3.8 Les deux vidéos sur votre PC (10 min, 0 €) ▲
+### 3.8 Les trois vidéos sur votre PC (10 min, 0 €) ▲
 1. Branchez l'iPhone au PC avec son câble. Sur l'iPhone, touchez **« Faire confiance »** si la question vient, et tapez votre code ▲.
-2. Sur le PC, ouvrez l'application **Photos** de Windows › **Importer** › depuis l'appareil connecté ▲. Choisissez les deux vidéos de 3.3 et 3.4, rien d'autre.
+2. Sur le PC, ouvrez l'application **Photos** de Windows › **Importer** › depuis l'appareil connecté ▲. Choisissez les trois vidéos de 3.3 et 3.4, rien d'autre. Si vous avez repris le parcours, prenez celles du dernier essai.
 3. Notez le dossier où Windows les range ▲ : vous les joindrez en 4.5 i.
 
 Ces vidéos ne vont qu'à Apple. Ne nous les envoyez pas.
@@ -385,7 +396,7 @@ Contact: {contact}
   - **« Moi › Réglages › Signaler un problème »**, dans « User-written content » : ce chemin est celui du premier pas-à-pas, 5.3, geste 7 ; n'y touchez pas.
 
   Le texte fait environ 3 400 signes une fois le lien et l'adresse posés, sous la limite du champ (4 000, de mémoire ▲). Avant d'enregistrer, vérifiez qu'il ne reste aucune accolade `{` dans le champ.
-- **« Pièce jointe »** (Attachment) ▲ : les deux vidéos de 3.8, le parcours puis la révélation ▲. Si Apple refuse le second fichier ou leur poids ▲ : joignez le parcours seul, enregistrez, et écrivez-nous.
+- **« Pièce jointe »** (Attachment) ▲ : les trois vidéos de 3.8, dans l'ordre : les deux du parcours, puis la révélation ▲. Si Apple n'en accepte qu'une partie, ou refuse leur poids ▲ : joignez d'abord les deux du parcours, enregistrez, et écrivez-nous.
 
 **j. « Publication de la version »** (Version Release) ▲ : **« Publier manuellement cette version »** (Manually release this version) ▲. Une fois acceptée, la version attendra votre geste (6.1).
 
@@ -401,7 +412,7 @@ Première version d’Elenchos : crée ton cercle, invite tes proches, et rendez
 - [ ] 4.2 : « Ceci n'est pas un compte de commerçant ».
 - [ ] 4.3 : gratuit ; la France seulement ; Mac et Apple Vision Pro décochés.
 - [ ] 4.4 : cinq types, aucun suivi, réponses publiées.
-- [ ] 4.5 : quatre captures, dans l'ordre ; build `1.0 (N)` de 1.3 ; aucune `{` dans les notes ; « Connexion requise » décochée ; deux vidéos jointes ; publication manuelle.
+- [ ] 4.5 : quatre captures, dans l'ordre ; build `1.0 (N)` de 1.3 ; aucune `{` dans les notes ; « Connexion requise » décochée ; trois vidéos jointes ; publication manuelle.
 - [ ] Google est réglé (1.6), ou vous avez choisi par QCM de sortir avec Apple seul.
 - [ ] Votre « allez-y » d'aujourd'hui est écrit (1.9).
 
