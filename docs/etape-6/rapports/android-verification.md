@@ -89,7 +89,7 @@ Après lecture, le porteur sait :
 - **L'option 2 (« tout de suite »)** : le gain réel n'est pas chiffré. Le travail dure six à neuf jours et la date de sortie dépend d'Apple, donc l'avance peut être de quelques jours seulement. Je n'ai pas de source pour l'écrire dans l'option.
 - **Le domaine** : s'il arrive après la version navigateur, le père refait trois gestes. Le message n'en parle pas. C'est acceptable ici, mais à dire dans le message sur le domaine.
 - **Le circuit** : Game design n'a pas contribué. Je ne le compte pas comme un défaut, car aucune mécanique ne change. Un seul point le regarde : un message manqué peut coûter Le Fidèle (UX). À lui montrer à la construction, avec l'exception d'UX sur l'icône (limite 9).
-- **Le modèle** : je tourne sur Claude Fable 5.2. D-071 nomme Fable 5.1 ; l'entrée D-088 proposée dans `docs/etape-6/rapports/envoi-apple-refus-verification.md` couvrirait l'écart. Je ne peux pas vérifier que mon modèle diffère de celui de la session principale.
+- **Le modèle** : je tourne sur le modèle de relecture. D-071 nomme le modèle de relecture ; l'entrée D-088 proposée dans `docs/etape-6/rapports/envoi-apple-refus-verification.md` couvrirait l'écart. Je ne peux pas vérifier que mon modèle diffère de celui de la session principale.
 - **À voir avec une vraie personne** : le père, trois soirs, avec les quatre questions d'UX. Avant cela, le porteur lui-même : comprend-il « poser deux clés » sans aide ?
 
 Fichiers relus :

@@ -100,8 +100,8 @@
 - Déjà là avant ce changement, même section : « un seul essai d'envoi par lancement », alors qu'un lancement fait deux tentatives depuis le second essai par altool. À écrire : « une seule exécution, deux tentatives au plus ».
 
 **9. Le modèle de cette relecture n'est pas celui que nomme D-071.**
-- Source : D-071 (« Toutes les relectures et vérifications passent sur Claude Fable 5.1 »). Des passes ont déjà été déclarées nulles pour un écart de modèle (`rapports/ecart-modeles-22-decembre.md`).
-- Fait : cette passe tourne sur Claude Fable 5.2. Je l'avais signalé dans ma première passe (limite 5), le Vérificateur aussi (limite 9). Rien n'est au journal.
+- Source : D-071 (« Toutes les relectures et vérifications passent sur le modèle de relecture »). Des passes ont déjà été déclarées nulles pour un écart de modèle (`rapports/ecart-modeles-22-decembre.md`).
+- Fait : cette passe tourne sur le modèle de relecture. Je l'avais signalé dans ma première passe (limite 5), le Vérificateur aussi (limite 9). Rien n'est au journal.
 - Correction : une ligne au journal qui dit si 5.2 vaut pour D-071 (c'est son esprit, pas sa lettre). C'est à l'orchestrateur de la proposer, et au porteur de la ratifier si elle modifie D-071.
 
 ## Décisions antérieures touchées

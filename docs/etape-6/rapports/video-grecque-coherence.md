@@ -333,7 +333,7 @@ Reste la réserve de l'écart 2 sur « rien qui évoque un parti ».
 5. **Les faits d'histoire** (le *Banquet*, Rome, Aube dorée) reposent sur ma connaissance générale, sans source consultée. L'emblème du parti mérite une vraie vérification sur pièces avant l'envoi.
 6. **D-070 ne dit pas à la lettre « uniquement T01 »** : elle range les vrais textes dans un dossier caché. La règle « le texte inventé seul » est citée ainsi par tous les rapports vidéo ; je l'ai appliquée telle quelle. Je n'ai ouvert ni `jeu/textes/a-ne-pas-ouvrir/` ni `docs/essai/a-ne-pas-ouvrir*/`.
 7. **La licence de Pixabay** (usage gratuit, sans obligation de citer) est affirmée par le script. Juridique ne l'a pas relue.
-8. **Le modèle.** Cette passe tourne sur le modèle de relecture `claude-fable-5-2`. L'orchestrateur confirme qu'il diffère de celui des auteurs (D-071, D-088).
+8. **Le modèle.** Cette passe tourne sur le modèle de relecture `le modèle de relecture`. L'orchestrateur confirme qu'il diffère de celui des auteurs (D-071, D-088).
 9. **À tester avec de vraies personnes :**
    - ce que la frise évoque (restaurant, musée, autre chose) ;
    - si la première image, avec la frise et la musique épique, fait encore « un jeu entre proches » ;

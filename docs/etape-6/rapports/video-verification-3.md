@@ -115,7 +115,7 @@ Toutes mes observations viennent d'images fixes, pas de la vidéo en mouvement.
 **8. Circuit, à vérifier par l'orchestrateur :**
 - Je ne trouve aucune relecture de Cohérence pour la version 2. `video-coherence-2.md` porte sur la version 1.
 - UX demande expressément que Cohérence confirme le fragment de D-049 en version B. Pour moi le fragment est fidèle, mais ce n'est pas mon rôle de le valider seul.
-- Cette passe a tourné sur claude-fable-5-2, alors que D-071 fixe Claude Fable 5.1. Même écart qu'en version 1 : à vous de dire si elle compte.
+- Cette passe a tourné sur le modèle de relecture, alors que D-071 fixe le modèle de relecture. Même écart qu'en version 1 : à vous de dire si elle compte.
 
 ### Les huit contrôles, en bref
 

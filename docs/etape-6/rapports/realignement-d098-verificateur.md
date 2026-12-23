@@ -6,7 +6,7 @@
 
 **NOTE DE CLARTÉ : 7/10.** Les passages réalignés se lisent bien ; ce qui gêne un lecteur neuf, ce sont les restes d'avant (dates, « à ratifier », étapes déjà faites) autour d'eux.
 
-Modèle de cette passe : claude-fable-5-2. Je ne peux pas vérifier celui de la session principale (D-071, D-088).
+Modèle de cette passe : le modèle de relecture. Je ne peux pas vérifier celui de la session principale (D-071, D-088).
 
 ## 1. Exactitude
 

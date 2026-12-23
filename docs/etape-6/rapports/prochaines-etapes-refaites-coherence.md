@@ -12,7 +12,7 @@ Aucune décision du porteur n'est modifiée et aucune ligne rouge n'est touchée
 - **La durée pour le père** : 25 minutes annoncées, environ 40 d'après le guide.
 - **La page sur les fuites** : sans réponse à sa question, c'est l'envoi à Apple qui attend, et le message ne le dit pas.
 
-Modèle de cette passe : claude-fable-5-2 (D-071, D-088). Je ne peux pas vérifier celui de l'auteur.
+Modèle de cette passe : le modèle de relecture (D-071, D-088). Je ne peux pas vérifier celui de l'auteur.
 
 ## DÉCISIONS MODIFIÉES
 

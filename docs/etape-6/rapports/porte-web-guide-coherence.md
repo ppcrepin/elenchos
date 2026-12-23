@@ -2,7 +2,7 @@
 
 # Cohérence : le guide pour allumer la version Chrome
 
-*23 décembre 2026. Relu : `/home/user/elenchos/.claude/worktrees/agent-af0b18a1040e285f5/docs/etape-6/sortie/porte-web-allumer.md`. Aucun fichier modifié, rien ouvert sous `a-ne-pas-ouvrir`. Modèle : Fable 5.2.*
+*23 décembre 2026. Relu : `/home/user/elenchos/.claude/worktrees/agent-af0b18a1040e285f5/docs/etape-6/sortie/porte-web-allumer.md`. Aucun fichier modifié, rien ouvert sous `a-ne-pas-ouvrir`. Modèle : le modèle de relecture.*
 
 ## 1. Réponse au brief
 

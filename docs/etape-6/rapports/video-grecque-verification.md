@@ -149,7 +149,7 @@ Le fond est exact et les 16 écarts de Cohérence sont traités. Six corrections
 3. **L'adresse de Flags of the World** (`gr}hrav.html`) : je ne peux pas l'ouvrir. L'accolade est normale sur ce site, mais le nom de la page est à recontrôler avant de la laisser au dossier.
 4. **« Envoyée sans relecture, comme il l'avait accepté »** (proposition 1) : je n'en trouve aucune trace au journal hors de D-089. C'est une entorse au circuit si cet accord n'existe pas mot pour mot.
 5. **Cohérence a relu une version antérieure.** Le message réécrit, la partie 6 et le montage modifié ne sont passés que par moi. Les écarts étaient ciblés et leurs remplacements suivis de près ; je ne demande pas de seconde passe.
-6. **Le modèle.** Cette passe tourne sur `claude-fable-5-2` (D-071, D-088). À l'orchestrateur de confirmer qu'il diffère de celui des auteurs.
+6. **Le modèle.** Cette passe tourne sur `le modèle de relecture` (D-071, D-088). À l'orchestrateur de confirmer qu'il diffère de celui des auteurs.
 7. **À tester avec de vraies personnes :**
    - le grand coup se vit-il comme une fête ou comme une défaite ;
    - que dit la frise (restaurant, musée) ;

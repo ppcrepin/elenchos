@@ -44,12 +44,12 @@ Il se lit d'une traite, sans code ni sigle dans le corps, et la signature est ex
 - À écrire en partie 6, sous « Les faits » : « Sorte du certificat produit par l'export (journal de l'exécution 51107367534) : « … ». »
 
 **5. Le modèle des relectures (D-071), écart 9 de Cohérence, sans suite.**
-- D-071 nomme Claude Fable 5.1. Cette passe tourne sur Fable 5.2, comme celles de Cohérence et du Front-end d'après leurs rapports.
+- D-071 nomme le modèle de relecture. Cette passe tourne sur le modèle de relecture, comme celles de Cohérence et du Front-end d'après leurs rapports.
 - Des passes ont déjà été déclarées nulles pour cet écart (`rapports/ecart-modeles-22-decembre.md`).
 - Deux issues : relancer les relectures sur le modèle de D-071, ou inscrire une entrée. Proposition de texte :
 
-> ### D-088 — Relectures sur Claude Fable 5.2 · Arbitré par l'équipe (22 décembre 2026), à ratifier par le porteur, renversable
-> Les relectures de l'envoi à Apple (Cohérence, Front-end, Vérificateur) ont tourné sur Claude Fable 5.2, et non sur Fable 5.1 que nomme D-071. Lecture de l'équipe : D-071 demande le modèle le plus capable, différent de celui des auteurs ; Fable 5.2 remplit ces deux conditions. Précise D-071 sans en changer l'esprit.
+> ### D-088 — Relectures sur le modèle de relecture · Arbitré par l'équipe (22 décembre 2026), à ratifier par le porteur, renversable
+> Les relectures de l'envoi à Apple (Cohérence, Front-end, Vérificateur) ont tourné sur le modèle de relecture, et non sur le modèle de relecture que nomme D-071. Lecture de l'équipe : D-071 demande le modèle le plus capable, différent de celui des auteurs ; le modèle de relecture remplit ces deux conditions. Précise D-071 sans en changer l'esprit.
 
 - L'orchestrateur doit vérifier les deux conditions avant d'écrire cette entrée. Je ne peux pas le faire.
 
@@ -159,7 +159,7 @@ Aucune n'est modifiée. D-054, D-063, D-075, D-082, D-083 et D-087 sont tenues. 
 6. **Je n'ai pas la conversation avec le porteur.** Les heures et les mots de D-087 ne sont pas vérifiés.
 7. **Comportement de Scalingo à la réinstallation** : de mémoire, d'où la formule prudente de la correction 1.
 8. **Socle commun** : je n'ai pas relu `docs/projet.md` ni `docs/vision.md`. De `docs/decisions.md`, j'ai lu D-054, D-071, D-075 et D-082 à D-087. Du plan B, le « Quand » et les titres.
-9. **Modèle** : je tourne sur Fable 5.2, et je ne peux pas vérifier qu'il diffère de celui de la session principale.
+9. **Modèle** : je tourne sur le modèle de relecture, et je ne peux pas vérifier qu'il diffère de celui de la session principale.
 10. **À voir avec le porteur** : lit-il « Allez-y : lire le refus » comme un accord pour un envoi réel, qui peut aboutir dans TestFlight ? Le message le dit ; l'option seule, moins.
 
 Fichiers :

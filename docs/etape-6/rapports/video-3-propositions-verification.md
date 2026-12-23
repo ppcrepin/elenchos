@@ -153,7 +153,7 @@ Rien à signaler : aucun proche près d'un curseur, aucun taux d'accord. Le risq
 - **D-084 point 1** : la règle 1.4 du rapport musique est adaptée par M1, sans que le livrable le dise.
 - **D-075 point 1, D-077 point 9** : la vidéo montre ce que la 1.0 n'affiche pas ; c'est dit au porteur.
 - **D-082** : tenue (pas de codes dans le corps, le QCM après lecture), sauf le « tu ».
-- **D-071** : cette vérification a tourné sur Claude Fable 5.2, alors que l'entrée nomme Fable 5.1. Le modèle est bien différent de celui des auteurs ; l'orchestrateur dira si l'entrée est à mettre à jour.
+- **D-071** : cette vérification a tourné sur le modèle de relecture, alors que l'entrée nomme le modèle de relecture. Le modèle est bien différent de celui des auteurs ; l'orchestrateur dira si l'entrée est à mettre à jour.
 
 ## 3. Limites et doutes
 

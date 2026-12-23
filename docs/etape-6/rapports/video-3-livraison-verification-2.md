@@ -143,7 +143,7 @@ Aucune n'est modifiée. D-075 et D-054 s'appliquent à la poussée ; D-082 point
 6. **Les étapes d'avant** (archive, export pour vérifier) affichent toujours leurs lignes d'erreur sans masque : risque ancien, déjà accepté, hors de ce changement.
 7. **Ni vidéo en mouvement ni son** : cinq images fixes de la fin, rien d'autre de neuf.
 8. **Socle commun** : je n'ai pas relu `docs/projet.md` ni `docs/vision.md` ; de `docs/decisions.md`, les entrées D-075 et D-082 à D-086 en entier.
-9. **Modèle** : je tourne sur Fable 5.2 ; je ne peux pas vérifier qu'il diffère de celui de la session principale ni qu'il est celui de D-071.
+9. **Modèle** : je tourne sur le modèle de relecture ; je ne peux pas vérifier qu'il diffère de celui de la session principale ni qu'il est celui de D-071.
 10. **À tester avec de vraies personnes** : inchangé depuis la première passe (raconter le jeu sans la promesse, « épreuve » entendu comme « quiz », les traits dorés).
 
 Fichiers :

@@ -124,7 +124,7 @@ Deux points ne sont pas dits et sont à corriger dans la fiche :
 
 ## 3. Limites et doutes
 
-- **Modèle.** D-071 fixe la relecture sur Claude Fable 5.1. Cette passe a tourné sur claude-fable-5-2. À l'orchestrateur de dire si elle compte, comme au premier tour.
+- **Modèle.** D-071 fixe la relecture sur le modèle de relecture. Cette passe a tourné sur le modèle de relecture. À l'orchestrateur de dire si elle compte, comme au premier tour.
 - **Images fixes.** Je n'ai pas jugé le mouvement : le pliage, le mélange, le retournement (jamais de « ? » à l'envers ?), la sortie de la lampe, le rythme. Je n'ai pas vu d'image entre 22,95 s et 24,60 s, là où la carte du pliage et la table se relaient.
 - **Correction 1.** La cause est lue dans le code, pas exécutée. La fin exacte du défaut (vers 36,2 s) est à constater au re-rendu.
 - **Les trois points en haut de la révélation.** Je n'ai pas vérifié que la 1.0 les affiche ainsi pour cette manche (doute 5 d'UX). Ils sortent de l'application elle-même, donc c'est probable.

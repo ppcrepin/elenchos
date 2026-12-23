@@ -122,7 +122,7 @@ Aucune n'est modifiée.
 - **D-002** : la promesse est mot pour mot, ponctuation comprise.
 - **D-054 et D-075** : « Fait pour l'iPhone. » ne promet rien.
 - **§9** : tenu.
-- **D-071**, à signaler à l'orchestrateur : cette entrée fixe les relectures sur Claude Fable 5.1, et cette passe a tourné sur claude-fable-5-2. C'est le même écart que celui relevé par Cohérence au premier tour. À lui de dire si elle compte.
+- **D-071**, à signaler à l'orchestrateur : cette entrée fixe les relectures sur le modèle de relecture, et cette passe a tourné sur le modèle de relecture. C'est le même écart que celui relevé par Cohérence au premier tour. À lui de dire si elle compte.
 
 ## 3. Limites et doutes
 

@@ -118,7 +118,7 @@ Le message tient en une lecture. Les deux conséquences en gras sont au bon endr
 2. **Les mesures du fichier rendu** (−16 LUFS, crête, attaques mesurées, 60,80 s par ffprobe) sont reprises du document. J'ai recalculé les temps depuis le code, pas depuis le fichier. Je n'ai pas lu `rendre.ts`.
 3. **Je n'ai pas relu en entier** `docs/decisions.md`, `docs/projet.md` ni `docs/vision.md`. J'ai lu D-002, D-049, D-050, D-082 à D-086 et les trois rapports. Le contrôle des lignes rouges repose sur les images et sur le rappel du §9 dans les rapports.
 4. **Conformité des mots du téléphone à la 1.0** : je n'ai comparé que la promesse et le texte du nom. Les écrans viennent des calques de la 1.0 d'après le code ; je ne l'ai pas vérifié mot par mot.
-5. **Modèle** : je tourne sur Fable 5.2. Je ne peux pas vérifier que c'est le modèle fixé par D-071, ni qu'il diffère de celui de la session principale.
+5. **Modèle** : je tourne sur le modèle de relecture. Je ne peux pas vérifier que c'est le modèle fixé par D-071, ni qu'il diffère de celui de la session principale.
 6. **À tester avec de vraies personnes** : la famille raconte-t-elle « deviner ses proches » sans la promesse ; « épreuve » fait-il entendre « quiz » ; le sens en 48 px et l'accent du mot grec après la compression de WhatsApp sur un iPhone ; les traits dorés sont-ils compris en 2 secondes.
 
 Fichiers :

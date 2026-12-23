@@ -107,7 +107,7 @@ Aucune décision du porteur n'est modifiée.
 
 ## 3. Limites et doutes
 
-- **Modèle.** D-071 fixe la relecture sur Claude Fable 5.1 ; cette passe a tourné sur claude-fable-5-2. À l'orchestrateur de dire si elle compte.
+- **Modèle.** D-071 fixe la relecture sur le modèle de relecture ; cette passe a tourné sur le modèle de relecture. À l'orchestrateur de dire si elle compte.
 - **Sources lues en partie.** `decisions.md` : D-047 à D-051 et D-070 à D-083 en entier, le reste par recherche. `produit.md` : règles 10 à 18 et §5 par recherche. `projet.md` et `vision.md` non rouverts. `rendre.ts` non ouvert.
 - **Images.** Vues : les deux planches, `A/` à 9,00 ; 15,60 ; 19,00 ; 25,50 ; 46,00, et `B/image-073.60.png`. Non ouvertes : les 21 autres images de `A/`, les trois autres de `B/`, `retournement.png`. Je n'ai rien vu bouger.
 - **La lampe de la révélation.** Le code ajoute un calque `lampe-video`. Je n'ai pas vérifié si la 1.0 a sa propre lueur (correction 6).

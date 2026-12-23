@@ -104,6 +104,6 @@ Aucune.
 - **Les deux messages de jeudi matin** : je n'ai pas vérifié s'ils sont prêts ou partis. S'ils ne partent pas ce soir, « le matin au plus tard » devient intenable pour le porteur.
 - **Si la nouvelle version arrive tard jeudi** : le message ne dit pas de répondre au texte du jour sans l'attendre. Je crois qu'une réponse sur la version actuelle compte, mais aucune source lue ne le dit. À confirmer par Back-end ; si oui, une ligne de plus vaudrait la peine.
 - **Le guide du père** vit dans un arbre à part (commit fcf1f6e). Ses 30 minutes et son 16h45 peuvent encore bouger.
-- **Modèle de cette passe** : claude-fable-5-2, le même que la passe de Cohérence. Je ne peux pas vérifier qu'il diffère de celui de la session principale (D-071).
+- **Modèle de cette passe** : le modèle de relecture, le même que la passe de Cohérence. Je ne peux pas vérifier qu'il diffère de celui de la session principale (D-071).
 - **`pas-a-pas-app-store.md`** : lu par recherche ciblée (sommaire, 1.1, 1.7, 1.9, 6, liste « jamais »), pas en entier. `docs/decisions.md` : lu de D-075 à D-099, plus D-043 et D-063.
 - **À voir avec le porteur** : lit-il la ligne « Demain jeudi » comme sa liste du jour ? Comprend-il que l'« allez-y » de Chrome vient avant ses réglages ?

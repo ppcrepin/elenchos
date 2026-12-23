@@ -121,7 +121,7 @@
 2. **La tonique.** « Même tonique des deux côtés de la coupe » (D-085 point 5) n'est pas vérifiable sans écoute, avec une coupe déplacée à 5:21. La chute de niveau à cet endroit est un risque que la Direction artistique a nommé elle-même.
 3. **Les textes des écrans du téléphone.** Je ne les ai pas comparés un à un aux fichiers de la 1.0 : ils sont inchangés depuis la version 2, déjà relue. Je n'ai contrôlé que `compte.js`, `accueil.js` et ce que montrent les images.
 4. **Le socle commun.** Je n'ai pas relu `docs/projet.md` ni `docs/vision.md` en entier pour cette passe. Dans `decisions.md`, j'ai lu les entrées demandées et D-001 à D-016, D-048 à D-050, D-070 à D-071, D-082 à D-086.
-5. **Le modèle de relecture.** D-071 nomme Claude Fable 5.1 pour les relectures. Cette passe a tourné sur Claude Fable 5.2. C'est à l'orchestrateur de dire si c'est voulu, et de l'inscrire si oui.
+5. **Le modèle de relecture.** D-071 nomme le modèle de relecture pour les relectures. Cette passe a tourné sur le modèle de relecture. C'est à l'orchestrateur de dire si c'est voulu, et de l'inscrire si oui.
 6. **Ce que le porteur a lu.** Je ne sais pas s'il a lu les rapports avant de choisir. D-086 est prudente sur ce point, d'où l'écart 2.
 7. **À tester avec la famille** (déjà prévu en partie 4) :
    - sans la promesse, dit-on encore « deviner ses proches », ou « un sondage », « un quiz » ?

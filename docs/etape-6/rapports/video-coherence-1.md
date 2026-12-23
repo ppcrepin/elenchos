@@ -158,7 +158,7 @@ Aucune, si les corrections 1 à 5 sont appliquées. Sinon :
 
 ## (3) Limites et doutes
 
-- D-071 fixe la relecture sur Claude Fable 5.1. Cette passe a tourné sur claude-fable-5-2 : à l'orchestrateur de dire si elle compte (précédent : `/home/user/elenchos/docs/etape-6/rapports/ecart-modeles-22-decembre.md`).
+- D-071 fixe la relecture sur le modèle de relecture. Cette passe a tourné sur le modèle de relecture : à l'orchestrateur de dire si elle compte (précédent : `/home/user/elenchos/docs/etape-6/rapports/ecart-modeles-22-decembre.md`).
 - Je n'ai lu que des textes : aucune image, et pas le code d'affichage en entier. L'ordre réel des écrans de la révélation est tiré de `/home/user/elenchos/jeu/public/ecrans/revelation.js`, lignes 287 à 303 et 445 à 447.
 - Les arbitrages 9, 10, 12, 19 et 20 sont des propositions d'équipe sans source dans les décisions. La Direction artistique et UX doivent les confirmer.
 - À tester avec de vraies personnes : la cohabitation de « vrai texte » et de l'étiquette d'exemple, et la lecture de la promesse après qu'on a vu donner un avis.
