@@ -4,12 +4,16 @@
 // - la pause après sept textes sans réponse, et la sortie à la réponse suivante, même en retard (18h04) ;
 // - 18h tombe pendant la manche : elle se ferme telle qu'elle est, la révélation tombe, et le cercle s'endort ;
 // - rien n'est calculé à 18h pile pour être gardé : le jugement se lit, et ne se fige qu'à la première lecture à partir
-//   de 18h10 ; une lecture rejouée ne change rien ;
+//   de 18h11 (une réponse arrivée à 18:09:59 compte encore), ou à l'ouverture d'une manche ; une lecture rejouée ne
+//   change rien ;
+// - un membre arrivé le jour du premier des sept textes peut être mis en pause (le cas du compte d'essai du porteur,
+//   D-111) ; arrivé après 18h ce jour-là, un jour plus tard ;
 // - l'exemple de regles.md (règle 5) : « Amis » (Léa, Marie, Hugo), Léa s'arrête un lundi ; les titres du dimanche
 //   tombent ; le cercle dort trois jours ; Léa répond le mercredi à 8h ; le cercle se réveille à 18h ; manche le jeudi ;
 // - rien n'est annoncé au cercle (D-010, D-011, D-029, P-27) : un membre en pause et un membre qui n'a simplement pas
 //   répondu donnent aux autres exactement la même chose ; il reste proposé dans Deviner ;
-// - un départ dans la journée ne change pas l'éveil du jour, ni celui du dimanche qui vient de finir ;
+// - un départ ne change ni l'éveil du jour (même entre 18h00 et 18h11, s'il est éveillé), ni celui du dernier dimanche ;
+// - deux joueurs qui ont deux cercles en commun, rejoints dans l'ordre inverse, lisent ensemble : aucun interblocage ;
 // - la fonction du lot 3 (`eveilleLeDimanche`) : la ligne l'emporte, l'écriture des titres garde l'éveil, la lecture seule.
 // Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
 
@@ -65,9 +69,14 @@ describe('le jugement sur les sept derniers textes (eveil.ts, `jugerSurLesTextes
     // Arrivé le jour 3 : il ne pouvait recevoir que les textes des jours 3 à 7 (règle 8) ; cinq textes, pas de pause.
     assert.deepEqual(jugerSurLesTextes({ textes: jours(1, 2, 3, 4, 5, 6, 7), membres: trois(3), aRepondu: repondent(['a', 'b']) }),
       { eveille: true, enPause: [] });
-    // Arrivé avant tout texte : en pause.
-    assert.deepEqual(jugerSurLesTextes({ textes: jours(1, 2, 3, 4, 5, 6, 7), membres: trois(-20), aRepondu: repondent(['a', 'b']) }),
-      { eveille: false, enPause: ['c'] });
+    // Arrivé avant tout texte : en pause. Arrivé le jour du premier des sept textes (avant sa fermeture : règle 8), il
+    // pouvait les recevoir tous : en pause aussi. Arrivé le lendemain : six textes seulement, pas de pause.
+    for (const arrivee of [-20, 1]) {
+      assert.deepEqual(jugerSurLesTextes({ textes: jours(1, 2, 3, 4, 5, 6, 7), membres: trois(arrivee), aRepondu: repondent(['a', 'b']) }),
+        { eveille: false, enPause: ['c'] }, `arrivé le jour ${arrivee}`);
+    }
+    assert.deepEqual(jugerSurLesTextes({ textes: jours(1, 2, 3, 4, 5, 6, 7), membres: trois(2), aRepondu: repondent(['a', 'b']) }),
+      { eveille: true, enPause: [] });
     // À quatre, un membre en pause laisse trois membres actifs : le cercle reste éveillé.
     const quatre = [...trois(), { id: 'd', jourArrivee: 0 }];
     assert.deepEqual(jugerSurLesTextes({ textes: jours(1, 2, 3, 4, 5, 6, 7), membres: quatre, aRepondu: repondent(['a', 'b', 'd']) }),
@@ -89,6 +98,14 @@ describe('la pause et le sommeil d’un cercle, par le serveur (règle 5)', () =
   const AMIS = { id: '00000000-0000-4000-8000-0000000b0502', nom: 'Amis-P5' };
   const QUATRE = { id: '00000000-0000-4000-8000-0000000b0503', nom: 'Quatre-P5' };
   const SOMME = { id: '00000000-0000-4000-8000-0000000b0504', nom: 'Somme-P5' };
+  const OUVRE = { id: '00000000-0000-4000-8000-0000000b0505', nom: 'Ouvre-P5' };
+  const ESSAI_AVANT = { id: '00000000-0000-4000-8000-0000000b0506', nom: 'EssaiAvant-P5' };
+  const ESSAI_APRES = { id: '00000000-0000-4000-8000-0000000b0507', nom: 'EssaiApres-P5' };
+  const DEPART = { id: '00000000-0000-4000-8000-0000000b0508', nom: 'Depart-P5' };
+  const DORT = { id: '00000000-0000-4000-8000-0000000b0509', nom: 'Dort-P5' };
+  const COURSE = { id: '00000000-0000-4000-8000-0000000b050a', nom: 'Course-P5' };
+  const CROISE_X = { id: '00000000-0000-4000-8000-0000000b0510', nom: 'CroiseX-P5' };
+  const CROISE_Y = { id: '00000000-0000-4000-8000-0000000b0511', nom: 'CroiseY-P5' };
   const membres = new Map<string, string>(); // `${cercle}:${nom}` → membre
   const nomDuMembre = new Map<string, string>();
   const jetons = new Map<string, string>();
@@ -162,16 +179,19 @@ describe('la pause et le sommeil d’un cercle, par le serveur (règle 5)', () =
     assert.equal(texteDu.get(NOV(1)), undefined);
     await base.module('proprietaire').query('INSERT INTO carte_accord (version, empreinte, nouvel_accord) VALUES (1, $1, true)', ['c'.repeat(64)]);
     const noms = [['Alba', 'A'], ['Bruno', 'B'], ['Dario', 'D'], ['Lea', 'L'], ['Marie', 'M'], ['Hugo', 'H'],
-      ['Eva', 'E'], ['Fred', 'F'], ['Gina', 'G'], ['Hans', 'N'], ['Kim', 'K'], ['Lou', 'O'], ['Max', 'X']] as const;
+      ['Eva', 'E'], ['Fred', 'F'], ['Gina', 'G'], ['Hans', 'N'], ['Kim', 'K'], ['Lou', 'O'], ['Max', 'X'],
+      ['Ari', 'A'], ['Bea', 'B'], ['Cyr', 'C'], ['Pia', 'P'], ['Rui', 'R'], ['Tom', 'T'], ['Pio', 'P'], ['Ray', 'R'], ['Tim', 'T'],
+      ['Dan', 'D'], ['Eli', 'E'], ['Fay', 'F'], ['Gus', 'G'], ['Ivy', 'I'], ['Jon', 'J'], ['Ra', 'A'], ['Rb', 'B'], ['Rc', 'C'],
+      ['Ugo', 'U'], ['Vio', 'V'], ['Wes', 'W']] as const;
     for (const [nom, rond] of noms) J[nom] = await nouveauJoueur(base, `${nom}-P5`, rond);
     s = await serveurDeTest(base, A_PARIS(NOV(2), 8), { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
 
-    const placer = async (cercle: { id: string; nom: string }, noms: readonly string[]) => {
+    const placer = async (cercle: { id: string; nom: string }, noms: readonly string[], arrivees: readonly (Date | undefined)[] = []) => {
       await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [cercle.id, cercle.nom]);
       for (const [i, nom] of noms.entries()) {
         const l = await base.admin.query<{ id: string }>(
           'INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, $4, $5) RETURNING id',
-          [cercle.id, n(nom).id, n(nom).rond, i === 0, AVANT(i)]);
+          [cercle.id, n(nom).id, n(nom).rond, i === 0, arrivees[i] ?? AVANT(i)]);
         const m = (l.rows[0] as { id: string }).id;
         membres.set(`${cercle.id}:${nom}`, m);
         nomDuMembre.set(m, nom);
@@ -181,12 +201,30 @@ describe('la pause et le sommeil d’un cercle, par le serveur (règle 5)', () =
     await placer(AMIS, ['Lea', 'Marie', 'Hugo']);
     await placer(QUATRE, ['Eva', 'Fred', 'Gina', 'Hans']);
     await placer(SOMME, ['Kim', 'Lou', 'Max']);
+    await placer(OUVRE, ['Ari', 'Bea', 'Cyr']);
+    // Le compte d'essai du porteur (D-111) : Tom entre le lundi 2 novembre à 17h, le jour du premier texte, avant sa
+    // fermeture ; Tim, le même lundi à 19h, après. Ni l'un ni l'autre ne répond.
+    await placer(ESSAI_AVANT, ['Pia', 'Rui', 'Tom'], [undefined, undefined, A_PARIS(NOV(2), 17)]);
+    await placer(ESSAI_APRES, ['Pio', 'Ray', 'Tim'], [undefined, undefined, A_PARIS(NOV(2), 19)]);
+    await placer(DEPART, ['Dan', 'Eli', 'Fay']);
+    await placer(DORT, ['Gus', 'Ivy', 'Jon']);
+    await placer(COURSE, ['Ra', 'Rb', 'Rc']);
+    // Ugo et Vio ont deux cercles en commun, rejoints dans l'ordre inverse : Ugo entre dans X puis dans Y, Vio dans Y
+    // puis dans X.
+    for (const k of [CROISE_X, CROISE_Y]) {
+      await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [k.id, k.nom]);
+    }
+    for (const [i, [k, nom]] of ([[CROISE_X, 'Ugo'], [CROISE_Y, 'Vio'], [CROISE_Y, 'Ugo'], [CROISE_X, 'Vio'], [CROISE_X, 'Wes'], [CROISE_Y, 'Wes']] as const).entries()) {
+      await base.admin.query('INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, $4, $5)',
+        [k.id, n(nom).id, n(nom).rond, i < 2, AVANT(i)]);
+    }
     // « Vous êtes trois : le cercle est lancé. » est déjà lu (il ne se dit qu'une fois) : ici, seul compte le bandeau
     // « Il faut trois joueurs pour deviner. ».
     await base.admin.query("INSERT INTO vu (joueur_id, objet, cercle_id) SELECT joueur_id, 'cercle_lance', cercle_id FROM membre");
     // Les réponses : tout le monde répond à tout, sauf Dario (rien), Léa (jusqu'au dimanche 8 novembre), Hans et Max
     // (rien). Les autres textes qu'ils écrivent passent par le serveur, dans les tests.
-    for (const nom of ['Alba', 'Bruno', 'Marie', 'Hugo', 'Eva', 'Fred', 'Gina', 'Kim', 'Lou']) await repondreEnBase(nom, tousLesJours(2, 30));
+    for (const nom of ['Alba', 'Bruno', 'Marie', 'Hugo', 'Eva', 'Fred', 'Gina', 'Kim', 'Lou', 'Ari', 'Bea', 'Cyr', 'Pia', 'Rui', 'Pio', 'Ray',
+      'Dan', 'Eli', 'Fay', 'Gus', 'Ivy', 'Ra', 'Rb', 'Ugo', 'Vio', 'Wes']) await repondreEnBase(nom, tousLesJours(2, 30));
     await repondreEnBase('Lea', tousLesJours(2, 8));
   });
 
@@ -205,7 +243,7 @@ describe('la pause et le sommeil d’un cercle, par le serveur (règle 5)', () =
     uneManche(a, TRIO.id);
     assert.equal(a.bandeau, null);
     assert.equal(await bandeauDuCercle('Alba', TRIO.id), null);
-    assert.deepEqual(await ligne(TRIO.id, NOV(8)), { eveille: true, titres: false }, 'figé à la première lecture après 18h10');
+    assert.deepEqual(await ligne(TRIO.id, NOV(8)), { eveille: true, titres: false }, 'figé à la première lecture à partir de 18h11');
     // Dimanche, 17h55 : Alba ouvre sa manche (la carte de Bruno ; Dario n'a pas répondu au texte du samedi) et la joue.
     s.horloge.regler(A_PARIS(NOV(8), 17, 55));
     const ouverte = (await geste('Alba', '/api/deviner/ouvrir', { cercle: TRIO.id })).donnees as Aujourdhui;
@@ -216,7 +254,7 @@ describe('la pause et le sommeil d’un cercle, par le serveur (règle 5)', () =
     s.horloge.regler(A_PARIS(NOV(8), 17, 59, 59));
     await geste('Alba', '/api/deviner/poser', { carte: e.cartes[0]?.id, visage: membre(TRIO.id, 'Bruno') });
     // 18:00:00 : la manche se ferme telle qu'elle est ; la révélation tombe ; le jour de jeu du lundi commence, jugé sur
-    // les sept textes du lundi 2 au dimanche 8 : Dario est en pause, le cercle dort. Rien n'est écrit avant 18h10.
+    // les sept textes du lundi 2 au dimanche 8 : Dario est en pause, le cercle dort. Rien n'est écrit avant 18h11.
     s.horloge.regler(A_PARIS(NOV(8), 18));
     assert.equal((await geste('Alba', '/api/deviner/poser', { carte: e.cartes[0]?.id, visage: null }, 409)).erreur, 'manche_fermee');
     const verdict = (await base.admin.query<{ verdict: string }>('SELECT verdict FROM carte WHERE id = $1', [e.cartes[0]?.id])).rows[0];
@@ -226,11 +264,13 @@ describe('la pause et le sommeil d’un cercle, par le serveur (règle 5)', () =
     assert.ok((rev.json.donnees.etapes as { type: string }[]).some((x) => x.type === 'attribution'), 'la carte de la manche se révèle');
     endormi(await aujourdhui('Alba'));
     assert.equal(await bandeauDuCercle('Alba', TRIO.id), 'cercle_incomplet');
-    s.horloge.regler(A_PARIS(NOV(8), 18, 9, 59));
-    endormi(await aujourdhui('Bruno'));
-    assert.equal(await ligne(TRIO.id, NOV(9)), null, 'rien n’est figé avant 18h10');
-    // 18h10 : la première lecture fige le sommeil ; une lecture rejouée ne change plus rien.
-    s.horloge.regler(A_PARIS(NOV(8), 18, 10));
+    for (const [m, sec] of [[9, 59], [10, 0], [10, 59]] as const) {
+      s.horloge.regler(A_PARIS(NOV(8), 18, m, sec));
+      endormi(await aujourdhui('Bruno'));
+      assert.equal(await ligne(TRIO.id, NOV(9)), null, `rien n’est figé avant 18h11 (18:${m}:${sec})`);
+    }
+    // 18h11 : la première lecture fige le sommeil ; une lecture rejouée ne change plus rien.
+    s.horloge.regler(A_PARIS(NOV(8), 18, 11));
     const statuts = await lecturesSansEffet(s, base, [['GET', '/api/aujourdhui', { jeton: await sessionDe('Alba') }],
       ['POST', '/api/cercle/voir', { jeton: await sessionDe('Bruno'), corps: { cercle: TRIO.id } }]]);
     assert.deepEqual(statuts, [200, 200, 200, 200]);
@@ -374,8 +414,9 @@ describe('la pause et le sommeil d’un cercle, par le serveur (règle 5)', () =
     // Un cercle qui n'est pas le sien : faux, sans rien écrire, même avec `figer`.
     assert.equal(await dimanche(NOV(15), A_PARIS(NOV(15), 18, 20), true, 'Marie'), false);
     assert.equal(await ligne(SOMME.id, NOV(15)), null);
-    // Avec `figer`, entre le samedi 18h et 18h10 : calculé, pas écrit ; ensuite, écrit, sans les titres.
+    // Avec `figer`, entre le samedi 18h et 18h11 : calculé, pas écrit ; ensuite, écrit, sans les titres.
     assert.equal(await dimanche(NOV(15), A_PARIS(NOV(14), 18, 5), true), false);
+    assert.equal(await dimanche(NOV(15), A_PARIS(NOV(14), 18, 10, 59), true), false);
     assert.equal(await ligne(SOMME.id, NOV(15)), null);
     assert.equal(await dimanche(NOV(15), A_PARIS(NOV(15), 18, 20), true), false);
     assert.deepEqual(await ligne(SOMME.id, NOV(15)), { eveille: false, titres: false });
@@ -390,5 +431,84 @@ describe('la pause et le sommeil d’un cercle, par le serveur (règle 5)', () =
     assert.equal(await dimanche(NOV(15), A_PARIS(NOV(16), 9), false), false);
     await base.admin.query('UPDATE journee_cercle SET eveille = true WHERE cercle_id = $1 AND jour = $2', [SOMME.id, NOV(15)]);
     assert.equal(await dimanche(NOV(15), A_PARIS(NOV(16), 9), false), true);
+  });
+
+  test('une réponse arrivée à 18:09:59 compte encore : rien ne se fige avant 18h11', async () => {
+    // « Course » : Rc n'a jamais répondu ; jugé le lundi 9 novembre à 18h (textes du 3 au 9), il est en pause. Il ouvre
+    // Répondre à 17h58. Ra lit à 18h10 et 30 secondes : le cercle dort, rien n'est écrit. La demande de Rc, arrivée à
+    // 18:09:59 (l'heure d'arrivée juge le retard, règle 6), s'écrit ensuite : acceptée, en retard.
+    s.horloge.regler(A_PARIS(NOV(9), 17, 58));
+    await geste('Rc', '/api/repondre/ouvrir', { texte: texte(NOV(9)) });
+    s.horloge.regler(A_PARIS(NOV(9), 18, 10, 30));
+    endormi(await aujourdhui('Ra'));
+    assert.equal(await ligne(COURSE.id, NOV(10)), null);
+    s.horloge.regler(A_PARIS(NOV(9), 18, 9, 59));
+    assert.notEqual((await geste('Rc', '/api/repondre', { texte: texte(NOV(9)), position: 3, raison: 1 })).donnees.enRetard, null);
+    // 18h11 : la première lecture fige le jugement, avec sa réponse : le cercle est éveillé.
+    s.horloge.regler(A_PARIS(NOV(9), 18, 11));
+    uneManche(await aujourdhui('Ra'), COURSE.id);
+    assert.deepEqual(await ligne(COURSE.id, NOV(10)), { eveille: true, titres: false });
+  });
+
+  test('une manche ouverte à partir de 18h11, sans lecture d’Aujourd’hui avant, fige l’éveil du jour', async () => {
+    // « Ouvre » : personne ne lit le jeu ; jeudi 12 novembre à 18h20, Ari ouvre directement sa manche du vendredi.
+    s.horloge.regler(A_PARIS(NOV(12), 18, 20));
+    assert.equal(await ligne(OUVRE.id, NOV(13)), null);
+    const e = ((await geste('Ari', '/api/deviner/ouvrir', { cercle: OUVRE.id })).donnees as Aujourdhui).etape as Extract<EtapeDeviner, { ouverte: true }>;
+    assert.equal(e.cartes.length, 2);
+    assert.deepEqual(await ligne(OUVRE.id, NOV(13)), { eveille: true, titres: false });
+  });
+
+  test('un membre arrivé le jour du premier des sept textes : en pause au septième (le compte d’essai du porteur)', async () => {
+    // Tom est entré le lundi 2 novembre à 17h : membre à la fermeture du premier texte, il pouvait recevoir les sept
+    // textes du 2 au 8. Le dimanche 8 à 18h, il est en pause : le cercle dort dès le lundi 9. Tim, entré à 19h le même
+    // lundi, ne pouvait recevoir que les textes du 3 au 8 : un jour de plus, le cercle dort le mardi 10.
+    s.horloge.regler(A_PARIS(NOV(8), 18, 15));
+    endormi(await aujourdhui('Pia'));
+    assert.deepEqual(await ligne(ESSAI_AVANT.id, NOV(9)), { eveille: false, titres: false });
+    uneManche(await aujourdhui('Pio'), ESSAI_APRES.id);
+    assert.deepEqual(await ligne(ESSAI_APRES.id, NOV(9)), { eveille: true, titres: false });
+    s.horloge.regler(A_PARIS(NOV(9), 18, 15));
+    endormi(await aujourdhui('Pio'));
+    assert.deepEqual(await ligne(ESSAI_APRES.id, NOV(10)), { eveille: false, titres: false });
+  });
+
+  test('un départ entre 18h00 et 18h11 : l’éveil s’écrit s’il vaut « éveillé », pas le sommeil ; le dernier dimanche, quel que soit le jour', async () => {
+    // Mercredi 11 novembre, 18h05 (le jour de jeu du jeudi) : personne n'a lu ces cercles. Dans « Départ », les trois
+    // répondent : éveillé. Dans « Dort », Jon n'a jamais répondu : en pause, le cercle dort.
+    s.horloge.regler(A_PARIS(NOV(11), 18, 5));
+    for (const k of [DEPART, DORT]) for (const j of [NOV(8), NOV(12)]) assert.equal(await ligne(k.id, j), null);
+    for (const nom of ['Eli', 'Gus']) {
+      const r = await appel(nom, 'POST', '/api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
+      assert.equal(r.statut, 200, r.texte);
+    }
+    // L'éveil s'est écrit avant le départ d'Éli ; le sommeil de « Dort » ne s'écrit pas encore (une réponse en retard
+    // pourrait encore le réveiller). Le dernier dimanche (le 8, jugé le samedi 7 sur six textes : éveillés tous les deux)
+    // est figé, un mercredi.
+    assert.deepEqual(await ligne(DEPART.id, NOV(12)), { eveille: true, titres: false });
+    assert.equal(await ligne(DORT.id, NOV(12)), null);
+    assert.deepEqual(await ligne(DEPART.id, NOV(8)), { eveille: true, titres: false });
+    assert.deepEqual(await ligne(DORT.id, NOV(8)), { eveille: true, titres: false });
+    // 18h20 : Dan a sa manche (la carte de Fay), bien que le cercle n'ait plus que deux membres.
+    s.horloge.regler(A_PARIS(NOV(11), 18, 20));
+    uneManche(await aujourdhui('Dan'), DEPART.id);
+    endormi(await aujourdhui('Ivy'));
+    assert.deepEqual(await ligne(DORT.id, NOV(12)), { eveille: false, titres: false });
+  });
+
+  test('deux joueurs, deux cercles en commun rejoints dans l’ordre inverse, lisent ensemble à 18h20 : aucun interblocage', async () => {
+    // Ugo et Vio figent les deux mêmes lignes en même temps. Sans un ordre unique des écritures, l'un attend l'autre et
+    // la base en fait échouer un (revue de code du lot 2, constat 1 : 44 réponses en erreur sur 150 passes).
+    s.horloge.regler(A_PARIS(NOV(20), 18, 20));
+    const ugo = await sessionDe('Ugo');
+    const vio = await sessionDe('Vio');
+    for (let passe = 0; passe < 60; passe++) {
+      await base.admin.query('DELETE FROM journee_cercle WHERE cercle_id = ANY ($1::uuid[])', [[CROISE_X.id, CROISE_Y.id]]);
+      const r = await Promise.all([s.demande('GET', '/api/aujourdhui', { jeton: ugo }), s.demande('GET', '/api/aujourdhui', { jeton: vio })]);
+      assert.deepEqual(r.map((x) => x.statut), [200, 200], `passe ${passe} : ${r.map((x) => x.texte.slice(0, 80)).join(' | ')}`);
+      const lignes = (await base.admin.query<{ n: number }>(
+        'SELECT count(*)::int AS n FROM journee_cercle WHERE cercle_id = ANY ($1::uuid[]) AND jour = $2', [[CROISE_X.id, CROISE_Y.id], NOV(21)])).rows[0];
+      assert.equal(lignes?.n, 2);
+    }
   });
 });

@@ -17,7 +17,7 @@
 // Tant qu'une partie n'est pas construite (`partieAConstruire`, commun.ts), la route n'est pas montée et répond
 // `introuvable`, avec ou sans session : jamais un écran à moitié faux. Une lecture : la transaction est en lecture
 // seule (transaction.ts). Une seule écriture la précède, dans une courte transaction à part qui le dit
-// (`figerUnCalcul`) : à partir de 18h10, l'éveil du jour de chacun de ses cercles, s'il n'est pas encore figé (règle 5 ;
+// (`figerUnCalcul`) : à partir de 18h11, l'éveil du jour de chacun de ses cercles, s'il n'est pas encore figé (règle 5 ;
 // ../eveil.ts, lot 2 du jeu entier). Rejouée, la lecture ne change rien.
 
 import type pg from 'pg';
@@ -107,7 +107,7 @@ export function creerAujourdhui(d: DependancesRoutes, parties: PartiesAujourdhui
       async traiter(ctx) {
         if (!avecSession(ctx)) return { erreur: 'non_connecte' };
         if (ctx.session.etat !== 'compte') return { erreur: 'etape_incorrecte' };
-        // L'éveil du jour (règle 5) se fige à la première lecture à partir de 18h10, dans une courte transaction à part
+        // L'éveil du jour (règle 5) se fige à la première lecture à partir de 18h11, dans une courte transaction à part
         // qui le dit (`figerUnCalcul`) : la lecture elle-même reste en lecture seule (../eveil.ts ; CONTRAT.md, partie 3).
         if (eveilFigeable(jourDeJeu(ctx.maintenant), ctx.maintenant)) {
           await commeLeJoueur(d.pools.jeu, ctx, (c) => figerLesEveils(c, ctx.session.joueur, ctx.maintenant), { figerUnCalcul: true });

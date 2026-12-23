@@ -15,9 +15,9 @@
 //   cercle a dormi pendant le jour de jeu du dimanche »). C'est le jugement de 18h le samedi : `eveilleLeLendemain` du
 //   moteur, sur les sept derniers textes jusqu'au samedi et sur les membres arrivés avant 18h le samedi.
 // - La ligne de `journee_cercle` du dimanche l'emporte toujours, si elle existe, qui que l'ait écrite : la journée du
-//   dimanche l'a souvent déjà figée (première lecture d'Aujourd'hui après 18h10 le samedi). Sinon, le jugement est
-//   calculé à l'appel.
-// - Avec `figer` à vrai, et à partir du samedi 18h10 (toujours vrai pour une révélation du dimanche), le jugement
+//   dimanche l'a souvent déjà figée (première lecture d'Aujourd'hui à partir de 18h11 le samedi). Sinon, le jugement
+//   est calculé à l'appel.
+// - Avec `figer` à vrai, et à partir du samedi 18h11 (toujours vrai pour une révélation du dimanche), le jugement
 //   calculé est écrit dans la ligne, avec `titres_calcules` à faux, par `INSERT … ON CONFLICT DO NOTHING` ; si une
 //   autre transaction l'a écrite d'abord, c'est sa valeur qui est rendue. L'écriture des titres qui suit
 //   (`INSERT … ON CONFLICT (cercle_id, jour) DO UPDATE SET titres_calcules = true …`, revelation.ts) garde donc
@@ -26,6 +26,8 @@
 //   n'est pas le sien n'a aucun membre visible, et rend faux sans rien écrire). Elle ne lit aucune réponse, seulement
 //   qui a répondu (`cloison_ont_repondu`, migration 0002), et ne lève pas pour un cercle sans ligne. Elle lève si on lui
 //   demande un dimanche dont le jugement n'est pas encore dû (avant 18h le samedi) : c'est un défaut du code appelant.
+// - L'ordre des écritures (plus bas, « L'ORDRE DES ÉCRITURES ») : quand le lot 3 écrit la ligne du dimanche de plusieurs
+//   cercles dans une même transaction (les titres), il les écrit dans le même ordre : le jour, puis le cercle.
 // ---------------------------------------------------------------------------------------------------------------
 //
 // LA RÈGLE, ET COMMENT ELLE EST TENUE ICI.
@@ -40,17 +42,26 @@
 //   dort »).
 //
 // QUAND (D-043 : rien ne se calcule à 18h pile). L'éveil du jour de jeu D est le jugement de 18h la veille (fin du jour
-// D − 1). Personne ne le calcule à 18h : il est calculé à la lecture, et figé à la première lecture à partir de 18h10,
-// la fin du retard permis (règle 6), parce qu'une réponse en retard au texte de la veille, jusqu'à 18h10, sort encore
-// de la pause. Entre 18h00 et 18h10, il se calcule de la même façon sans être écrit ; il ne peut alors que passer
-// d'endormi à éveillé (une réponse en retard sort de la pause, jamais l'inverse). Une manche déjà ouverte reste
-// jouable quoi qu'il arrive (deviner.ts). Ensuite, il ne bouge plus de la journée (lecture de Game design,
-// etape2-lectures-gd.md : « cet éveil ne bouge plus de la journée »).
+// D − 1). Personne ne le calcule à 18h : il est calculé à la lecture, et figé à la première lecture à partir de 18h11,
+// parce qu'une réponse en retard au texte de la veille sort encore de la pause. Le retard est permis jusqu'à 18h10
+// (règle 6), jugé à l'heure d'arrivée de la demande : une réponse arrivée à 18:09:59 s'écrit un instant plus tard. La
+// minute de plus lui en laisse le temps (revue de code du lot 2, constat 3). Entre 18h00 et 18h11, il se calcule de la
+// même façon sans être écrit ; il ne peut alors que passer d'endormi à éveillé (une réponse en retard sort de la
+// pause, jamais l'inverse ; un départ, seul, peut faire l'inverse, d'où l'accroche des départs ci-dessous). Une manche
+// déjà ouverte reste jouable quoi qu'il arrive (deviner.ts). Ensuite, il ne bouge plus de la journée (lecture de Game
+// design, etape2-lectures-gd.md : « cet éveil ne bouge plus de la journée »).
 //
 // Où il se fige (`figer` à vrai) : à la première lecture d'Aujourd'hui (aujourdhui.ts, dans une courte transaction à
 // part, pour que le reste de la lecture reste en lecture seule) ; à l'ouverture d'une manche (deviner.ts) ; juste avant
-// un départ (`avantDepart`, deviner.ts), pour qu'un départ dans la journée ne change pas l'éveil du jour ni celui du
-// dimanche qui vient de finir ; et au figeage des titres du dimanche (lot 3).
+// un départ (`avantDepart`, deviner.ts), pour qu'un départ ne change ni l'éveil du jour ni celui du dernier dimanche :
+// celui du jour à partir de 18h11, et déjà de 18h00 à 18h11 s'il vaut « éveillé » (il ne peut plus qu'y rester, sauf
+// par ce départ) ; celui du dernier dimanche quel que soit le jour, tant qu'aucune ligne ne le garde, c'est-à-dire tant
+// que ses titres ne sont pas figés ; et au figeage des titres du dimanche (lot 3).
+//
+// L'ORDRE DES ÉCRITURES (revue de code du lot 2, constat 1). Deux transactions qui écrivent les mêmes lignes dans des
+// ordres opposés s'interbloquent : deux joueurs qui ont deux cercles en commun, rejoints dans l'ordre inverse l'un de
+// l'autre, lisant Aujourd'hui ensemble à 18h11. Toute écriture du module suit donc un seul ordre : le jour, puis le
+// cercle (par identifiant).
 //
 // LECTURES TRANCHÉES ICI (proposées, à relire par Game design) :
 // - « Les 7 derniers textes » sont les sept derniers textes du calendrier, jusqu'à la veille, et non les sept derniers
@@ -61,8 +72,10 @@
 //   ceux dont le jour de jeu n'est pas avant celui de son arrivée (règle 8 : membre à la fermeture du texte du jour d si
 //   son arrivée est au plus tard le jour d).
 // - Les membres jugés à 18h la veille sont ceux arrivés avant cette heure et encore membres au moment du jugement. Un
-//   départ entre 18h00 et 18h10 compte donc comme fait avant 18h : on ne peut rien figer avant 18h10, et la base ne
-//   garde rien d'un partant. C'est la seule fenêtre où un départ peut changer l'éveil du jour.
+//   départ entre 18h00 et 18h11 d'un cercle qui dort à cet instant compte donc comme fait avant 18h : on ne peut pas
+//   figer le sommeil avant 18h11 (une réponse en retard peut encore le réveiller), et la base ne garde rien d'un
+//   partant. C'est la seule fenêtre où un départ peut changer l'éveil du jour, et seulement de « éveillé » (par une
+//   réponse en retard arrivée après le départ) à « endormi ».
 // - « Actif » (le bandeau `cercle_incomplet`, produit.md : « moins de trois membres actifs, au départ ou en sommeil ») :
 //   les membres d'aujourd'hui, moins ceux que le jugement de 18h a mis en pause. Une arrivée compte tout de suite (« Vous
 //   êtes trois : le cercle est lancé. ») ; une réponse dans la journée sort de la pause pour le jugement de 18h suivant,
@@ -75,7 +88,7 @@ import { eveilleLeLendemain } from '../regles/cercle.ts';
 import { REGLES } from '../regles/constantes.ts';
 import { jourDeJeu as jourDuMoteur, jourSemaine } from '../regles/heure.ts';
 import type { Jour, MembreCercle } from '../regles/types.ts';
-import { ajouterJours, jourDeDateISO, jourDeJeu, ouvertureDuJour } from './horloge.ts';
+import { ajouterJours, dimancheDeLaSemaine, jourDeDateISO, jourDeJeu, ouvertureDuJour } from './horloge.ts';
 
 /** Le jugement d'un cercle pour un jour de jeu, tel que le moteur le rend, avec le nombre de ses membres actuels. */
 export type JugementDuCercle = {
@@ -86,10 +99,18 @@ export type JugementDuCercle = {
   readonly membres: number;
 };
 
-/** Vrai si l'éveil du jour de jeu `jour` peut se figer : à partir de 18h10 la veille (la fin du retard permis au
- *  texte de la veille, règle 6). */
+/** La minute laissée après la fin du retard (18h10) à l'écriture d'une réponse acceptée à 18:09:59 (en-tête, « QUAND »). */
+const MARGE_APRES_LE_RETARD_MS = 60_000;
+
+/** Vrai si l'éveil du jour de jeu `jour` peut se figer : à partir de 18h11 la veille (la fin du retard permis au texte
+ *  de la veille, règle 6, et une minute). */
 export function eveilFigeable(jour: string, maintenant: Date): boolean {
-  return maintenant.getTime() >= ouvertureDuJour(jour).getTime() + REGLES.retardMs;
+  return maintenant.getTime() >= ouvertureDuJour(jour).getTime() + REGLES.retardMs + MARGE_APRES_LE_RETARD_MS;
+}
+
+/** Le dernier dimanche (« AAAA-MM-JJ ») : ce jour de jeu s'il est un dimanche, sinon celui de la semaine d'avant. */
+export function dernierDimanche(jour: string): string {
+  return jourSemaine(jourDeDateISO(jour)) === 6 ? jour : ajouterJours(dimancheDeLaSemaine(jour), -7);
 }
 
 /**
@@ -150,12 +171,20 @@ async function juger(c: pg.ClientBase, cercles: readonly string[], jour: string)
 
 /**
  * L'éveil de chacun de ces cercles pendant le jour de jeu `jour` (« AAAA-MM-JJ ») : la ligne de `journee_cercle` si elle
- * existe ; sinon le jugement calculé maintenant, écrit si `figer` et à partir de 18h10 la veille (`ON CONFLICT DO
+ * existe ; sinon le jugement calculé maintenant, écrit si `figer` et à partir de 18h11 la veille (`ON CONFLICT DO
  * NOTHING` : la première écriture gagne, et c'est elle qui est rendue). Un cercle qui n'est pas un des siens vaut faux,
  * sans rien écrire. Lève si le jour n'a pas encore commencé : son jugement n'est pas dû.
  */
 export async function eveilsDuJour(c: pg.ClientBase, cercles: readonly string[], jour: string, maintenant: Date,
   figer: boolean): Promise<Map<string, boolean>> {
+  const figeable = figer && eveilFigeable(jour, maintenant);
+  return eveilsEtEcritures(c, cercles, jour, maintenant, () => figeable);
+}
+
+/** `eveilsDuJour`, où `ecrire(eveille)` dit si le jugement calculé d'un cercle s'écrit. Les lignes s'écrivent dans
+ *  l'ordre des cercles (en-tête, « L'ORDRE DES ÉCRITURES »). */
+async function eveilsEtEcritures(c: pg.ClientBase, cercles: readonly string[], jour: string, maintenant: Date,
+  ecrire: (eveille: boolean) => boolean): Promise<Map<string, boolean>> {
   if (maintenant.getTime() < ouvertureDuJour(jour).getTime()) throw new Error('éveil : ce jour de jeu n’a pas commencé');
   const sortie = new Map<string, boolean>();
   if (cercles.length === 0) return sortie;
@@ -170,8 +199,10 @@ export async function eveilsDuJour(c: pg.ClientBase, cercles: readonly string[],
   if (manquants.length === 0) return sortie;
   const jugements = await juger(c, manquants, jour);
   for (const k of manquants) sortie.set(k, jugements.get(k)?.eveille ?? false);
-  if (!figer || !eveilFigeable(jour, maintenant)) return sortie;
-  const aEcrire = manquants.filter((k) => jugements.has(k));
+  const aEcrire = manquants.filter((k) => {
+    const j = jugements.get(k);
+    return j !== undefined && ecrire(j.eveille);
+  }).sort();
   for (const k of aEcrire) {
     await c.query('INSERT INTO journee_cercle (cercle_id, jour, eveille) VALUES ($1, $2, $3) ON CONFLICT (cercle_id, jour) DO NOTHING',
       [k, jour, jugements.get(k)?.eveille]);
@@ -186,8 +217,8 @@ export async function eveilleLeDimanche(c: pg.ClientBase, cercle: string, dimanc
   return (await eveilsDuJour(c, [cercle], dimanche, maintenant, figer)).get(cercle) ?? false;
 }
 
-/** Fige l'éveil du jour de jeu en cours dans tous les cercles du joueur, s'il est figeable (à partir de 18h10) : la
- *  première lecture d'Aujourd'hui, et l'ouverture d'une manche. Ne fait rien avant 18h10. */
+/** Fige l'éveil du jour de jeu en cours dans tous les cercles du joueur, s'il est figeable (à partir de 18h11) : la
+ *  première lecture d'Aujourd'hui, et l'ouverture d'une manche. Ne fait rien avant 18h11. */
 export async function figerLesEveils(c: pg.ClientBase, joueur: string, maintenant: Date): Promise<void> {
   const jour = jourDeJeu(maintenant);
   if (!eveilFigeable(jour, maintenant)) return;
@@ -195,14 +226,17 @@ export async function figerLesEveils(c: pg.ClientBase, joueur: string, maintenan
   await eveilsDuJour(c, cercles.map((l) => l.cercle), jour, maintenant, true);
 }
 
-/** Avant un départ (`avantDepart`, deviner.ts), au nom du partant, dans la transaction du départ : fige l'éveil du jour
- *  en cours dans les cercles qu'il quitte, et, le lundi, celui du dimanche qui vient de finir, dont les titres ne sont
- *  peut-être pas encore figés. Ainsi, un départ dans la journée ne change pas l'éveil (en-tête, « QUAND »). */
+/** Avant un départ (`avantDepart`, deviner.ts), au nom du partant, dans la transaction du départ, dans les cercles qu'il
+ *  quitte : fige l'éveil du dernier dimanche, tant qu'aucune ligne ne le garde (ses titres ne sont pas encore figés),
+ *  quel que soit le jour ; puis celui du jour en cours, à partir de 18h11, et déjà de 18h00 à 18h11 s'il vaut
+ *  « éveillé ». Ainsi, un départ ne change pas l'éveil (en-tête, « QUAND »). Le dimanche, plus ancien, s'écrit
+ *  d'abord (« L'ORDRE DES ÉCRITURES »). */
 export async function figerAvantDepart(c: pg.ClientBase, cercles: readonly string[], maintenant: Date): Promise<void> {
   const jour = jourDeJeu(maintenant);
-  await eveilsDuJour(c, cercles, jour, maintenant, true);
-  const veille = ajouterJours(jour, -1);
-  if (jourSemaine(jourDeDateISO(veille)) === 6) await eveilsDuJour(c, cercles, veille, maintenant, true);
+  const dimanche = dernierDimanche(jour);
+  if (dimanche !== jour) await eveilsDuJour(c, cercles, dimanche, maintenant, true);
+  const figeable = eveilFigeable(jour, maintenant);
+  await eveilsEtEcritures(c, cercles, jour, maintenant, (eveille) => figeable || eveille);
 }
 
 /** Les membres actifs de chacun de ces cercles, maintenant (le bandeau `cercle_incomplet`) : ses membres d'aujourd'hui,
