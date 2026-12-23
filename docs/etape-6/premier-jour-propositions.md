@@ -60,4 +60,4 @@
 1. Fusionner les deux maquettes dans la branche de travail, régler les constantes selon les réponses, relire le code (modèle de relecture, D-071).
 2. Mettre en ligne le serveur d'abord (la route de Moi, la page d'invitation) : « allez-y » écrit du jour (D-075 point 2).
 3. Fabriquer la nouvelle version de l'application (certificat du jour), puis l'envoyer dans TestFlight : un autre « allez-y ».
-4. Si la relecture d'Apple pour les testeurs n'est pas encore demandée, c'est cette version qui part (UX, limite 3).
+4. La relecture d'Apple pour les testeurs externes ne l'attend pas : elle part avec la version déjà dans TestFlight (`sortie/etape3-relecture-apple.md`, partie 5 ; désaccord avec UX, limite 3, qui voulait faire relire la prochaine). Apple écrit que les versions suivantes d'une même version « might not » demander de relecture complète.
