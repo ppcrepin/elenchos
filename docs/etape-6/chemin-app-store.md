@@ -10,7 +10,7 @@
 
 1. **Le plancher de l'envoi à Apple est le samedi 26 décembre.** Le premier jour du jeu est le 22 décembre. Les deux révélations qui doivent précéder l'envoi tombent donc le jeudi 24 et le vendredi 25 à 18h. Elles ne tiennent que si le porteur répond au texte du jour le 24 avant 18h, puis le 25 avant 18h.
 2. **La sortie sur l'App Store tombe au plus tôt le lundi 28, plus probablement entre le 29 et le 31 décembre, et début janvier si Apple demande une correction.** Apple n'annonce aucun délai, et c'est la période des fêtes. Ce n'est pas un engagement.
-3. **Le premier blocage d'aujourd'hui est le prix de la commande ponctuelle chez Scalingo.** Sans ce prix et le « oui » du porteur, pas de lien du relecteur. Et sans ce lien, ni relecture des testeurs, ni vidéo, ni envoi. Ce prix n'a pas pu être vérifié depuis cette session : la documentation de Scalingo n'y est pas joignable.
+3. **Le premier blocage d'aujourd'hui est le prix de la commande ponctuelle chez Scalingo.** Sans ce prix et le « oui » du porteur, pas de lien du relecteur. Et sans ce lien, ni relecture des testeurs, ni vidéo, ni envoi. Ce prix est vérifié à la source depuis le 23 décembre : 0 € pendant l'essai gratuit, environ 0,0004 € TTC la minute après (`sortie/etape3-relecture-apple.md`, partie 4). Reste le « oui » du porteur.
 4. **Le geste qui avance le plus la famille est de demander aujourd'hui la relecture d'Apple pour les testeurs, avec la version 18 déjà dans TestFlight.** C'est l'attente la plus longue et la seule qu'on ne maîtrise pas. La version avec les nouveaux écrans rejoindra ensuite le même groupe.
 5. **Les nouveaux écrans peuvent entrer dans la 1.0** si le porteur répond aujourd'hui ou demain matin, et si la version du 24 passe du premier coup. Sinon, l'envoi du 26 part avec la version 18, et les écrans arrivent par la première mise à jour (partie 3.1).
 6. **Tout ce qui touche le serveur doit être en ligne avant l'envoi du 26, ou attendre la réponse d'Apple.** Cela vaut pour les écrans, la page d'invitation, les mots des droits, la version navigateur et ses réglages. Pendant la relecture d'Apple, on ne change rien chez Scalingo (guide, 5.3).
@@ -28,7 +28,7 @@ Trois voies avancent ensemble : **A** l'App Store, **P** les proches sur iPhone 
 | Voie | Étape | Qui | Ce qu'elle attend | Durée | En parallèle de | Bloque aujourd'hui |
 |---|---|---|---|---|---|---|
 | A P C | La connexion avec Google (premier pas-à-pas, 5.5) | Porteur | rien ; pas entre 17h30 et 18h30 | 25 à 40 min | tout le travail de l'équipe | rien : prévue aujourd'hui |
-| A P | Le prix de la commande ponctuelle chez Scalingo, écrit au porteur, puis son « oui » | Équipe, puis porteur | la grille de prix de Scalingo | 15 min pour l'équipe, 1 min pour le porteur | tout | **le prix n'est pas connu** (guide 1.8 ; points à confirmer, point 5) |
+| A P | Le prix de la commande ponctuelle chez Scalingo, écrit au porteur, puis son « oui » | Équipe, puis porteur | la grille de prix de Scalingo | 15 min pour l'équipe, 1 min pour le porteur | tout | prix vérifié le 23 décembre (`sortie/etape3-relecture-apple.md`, partie 4) ; reste le « oui » (guide 1.8) |
 | A P | Le lien du relecteur (guide, partie 2) | Porteur | le « oui » sur le prix | 15 min la première fois | Google, la fiche | le prix |
 | P | La demande de relecture d'Apple pour les testeurs, avec la version 18 (5.6, gestes 1 à 8) | Porteur, guidé | le lien ; le guide de cette étape relu ; les notes adaptées (partie 3.4) | 15 min | la fiche | le guide est en cours d'écriture (`sortie/etape3-relecture-apple.md`, apparu pendant ce travail, non relu à cette heure) |
 | A | La fiche, pages 4.1 à 4.4, dont le statut « pas commerçant » (4.2) ; le numéro « Identifiant Apple » envoyé à l'équipe | Porteur | rien | 40 min | tout | rien |
@@ -117,7 +117,7 @@ Au plus tôt le lundi 28. L'estimation va du 28 au 31 décembre, ou au début de
 | **1.5** Les « Dix choix » | **Faite** : D-083, point 1, ratifie D-077 et D-079. Le guide les dit encore « à ratifier » à six endroits (le paragraphe « Le jour de l'envoi », 3.6, 4.1, trois fois en 4.3), et le paragraphe « Deux choix de l'équipe » demande encore la réponse. Les trois « à ratifier » de D-078 (1.7, 5.3, liste « jamais ») restent justes | Retirer ces mentions | Équipe, avant le 26 |
 | **1.6** Google | Prévue aujourd'hui | — | Porteur, aujourd'hui |
 | **1.7** « Si les données fuient » | La page est écrite et relue. Elle n'est pas remise, D-078 n'est pas ratifié, et la coupure n'a pas été essayée | La remettre avec sa question ; essayer la coupure | Équipe, aujourd'hui ; porteur, le 24 |
-| **1.8** Le prix des commandes Scalingo | **Non fait.** Le prix n'est pas vérifié, et la documentation de Scalingo n'est pas joignable depuis cette session | L'écrire au porteur, avec son montant (D-063) | Équipe, **aujourd'hui** : c'est le premier blocage |
+| **1.8** Le prix des commandes Scalingo | **Prix vérifié le 23 décembre**, à la source : 0 € pendant l'essai gratuit, environ 0,0004 € TTC la minute après (`sortie/etape3-relecture-apple.md`, partie 4). Le « oui » du porteur reste à recueillir | L'écrire au porteur, avec son montant (D-063) : c'est la question du guide de l'étape 3, partie 6 | Équipe, **aujourd'hui** : c'est le premier blocage |
 | **1.9** La vérification, puis l'« allez-y » | Prévue le 26. Le lot couvre jusqu'au 16 janvier (`echeances.md`) : c'est exactement le minimum pour un envoi le 26 | À recompter par Contenu le 26. Un jour de retard demande un texte de plus | Équipe, le 26 au matin |
 
 **Trois conditions que la partie 1 ne liste pas, mais qui bloquent aussi l'envoi :**
@@ -208,8 +208,8 @@ Ces deux versions des notes sont à préparer aujourd'hui, puis à faire relire.
 ### 4.1 Demander la relecture des testeurs aujourd'hui, avec la version 18 (recommandé)
 
 - **Pourquoi.** L'attente d'Apple est la plus longue et la seule qu'on ne maîtrise pas. Selon les pages d'aide d'Apple lues le 22 décembre (5.6, geste 8), seule la première version passe une relecture complète, et les suivantes peuvent s'en passer. La nouvelle version rejoindra donc le groupe « Proches » sans tout reprendre, sans garantie.
-- **Ce que ça change.** Le rapport d'UX (limite 3) proposait d'attendre la nouvelle version pour cette demande, et `premier-jour-propositions.md` (« Après les réponses », point 4) en a tiré « c'est cette version qui part ». Ce n'était pas une décision. Attendre ferait perdre un à deux jours sur les proches, au mieux. Le guide de l'étape écrit en parallèle (`sortie/etape3-relecture-apple.md`) recommande la même chose que ce document, et nomme ce désaccord ; le point 4 est à corriger.
-- **Le repli, si le prix de Scalingo ne peut pas être donné aujourd'hui.** On peut demander la relecture sans le lien : le relecteur entre par « Créer mon cercle », seul dans son cercle, comme les notes le prévoient déjà. C'est plus rapide, mais le risque de refus est plus grand. C'est à l'orchestrateur de décider, avec Juridique.
+- **Ce que ça change.** Le rapport d'UX (limite 3) proposait d'attendre la nouvelle version pour cette demande, et `premier-jour-propositions.md` (« Après les réponses », point 4) en a tiré « c'est cette version qui part ». Ce n'était pas une décision. Attendre ferait perdre un à deux jours sur les proches, au mieux. Le guide de l'étape écrit en parallèle (`sortie/etape3-relecture-apple.md`) recommande la même chose que ce document, et nomme ce désaccord ; le point 4 a été corrigé le 23 décembre dans ce sens.
+- **Le repli, si la commande de Scalingo ne peut pas être lancée aujourd'hui** (le prix, lui, est connu depuis le 23 décembre). On peut demander la relecture sans le lien : le relecteur entre par « Créer mon cercle », seul dans son cercle, comme les notes le prévoient déjà. C'est plus rapide, mais le risque de refus est plus grand. C'est à l'orchestrateur de décider, avec Juridique.
 
 ### 4.2 La vidéo sans effacer le compte du porteur (à proposer au porteur, par QCM)
 
@@ -243,7 +243,7 @@ Ces deux versions des notes sont à préparer aujourd'hui, puis à faire relire.
 
 | # | Quoi | Qui | Pour quand |
 |---|---|---|---|
-| 1 | Le prix de la commande ponctuelle chez Scalingo (une copie du serveur pendant environ une minute), écrit au porteur avec son montant | Back-end, orchestrateur (accès réseau à la grille de Scalingo nécessaire) | **dans l'heure** |
+| 1 | Le prix de la commande ponctuelle chez Scalingo (une copie du serveur pendant environ une minute), écrit au porteur avec son montant : **vérifié le 23 décembre** (`sortie/etape3-relecture-apple.md`, partie 4) | Back-end, orchestrateur | **dans l'heure** |
 | 2 | Le guide 5.6 fini et relu, avec la version 18, la ligne Android corrigée et la ligne des heures ; les notes « relecture des testeurs » (partie 3.4) | UX, Juridique, Cohérence, Vérificateur | aujourd'hui |
 | 3 | La page « Si les données fuient », remise avec sa question ; le message guidé de l'essai de coupure | Orchestrateur, Juridique | aujourd'hui |
 | 4 | Le message « le premier jour » et ses trois questions, à partir des captures des maquettes | UX, orchestrateur, relectures | aujourd'hui |
@@ -304,7 +304,7 @@ En tout, environ 6 heures, réparties sur cinq jours. Avec la variante de la vid
 5. **Le nombre de certificats est limité.** Chaque fabrication envoyée garde le sien : la 18, celle du 24, puis chaque correction et chaque mise à jour. Apple limite le nombre de certificats de distribution par équipe, et l'équipe n'en connaît pas le chiffre (diagnostic du troisième refus). La limite peut être atteinte dans les premiers jours. Il faudra alors que le porteur en retire un ancien, par un geste séparé, et l'équipe doit d'abord savoir lequel peut partir sans dommage.
 6. **Après l'accord d'Apple, une nouvelle fabrication doit porter 1.0.1** (de mémoire : Apple refuse une version déjà acceptée). C'est un changement du projet Xcode, donc une mise en ligne et un « allez-y » de plus.
 7. **Chaque jour de retard de l'envoi demande un texte vérifié de plus.** Le rythme récent est d'environ un par jour, sans garantie pour les formes de vote rares (`textes-apres-jour-26.md`).
-8. **Le prix de la commande Scalingo** ne peut pas être vérifié depuis cette session.
+8. **Le prix de la commande Scalingo** : levé le 23 décembre, il est vérifié à la source (`sortie/etape3-relecture-apple.md`, partie 4).
 
 ---
 
@@ -318,7 +318,7 @@ En tout, environ 6 heures, réparties sur cinq jours. Avec la variante de la vid
 6. **Une invitation est déjà partie chez un proche** (retour 5 du porteur), avant les préalables. Elle reste valable 7 jours et ne se consomme qu'à la première réponse. Avec la vidéo du guide, elle deviendra inutile, puisque le cercle du porteur est effacé. Avec la variante, elle resterait bonne, mais le proche ne doit entrer qu'une fois les préalables remplis. Il faudra le dire au porteur.
 7. **La disponibilité du porteur les 24, 25 et 26**, des jours de fête, est une hypothèse. Un soir sans réponse recule l'envoi d'un jour.
 8. **Que le serveur redémarre sans coupure chez Scalingo** n'est pas vérifié. La prudence de 17h30 à 18h30 et le « rien pendant la relecture » viennent de là.
-9. **L'accès réseau de cette session** ne permet pas de lire la documentation de Scalingo. Pour vérifier le prix, il faut que `doc.scalingo.com` soit permis, ou qu'une autre session le lise.
+9. **L'accès réseau de cette session** : levé le 23 décembre, la documentation et la page des tarifs de Scalingo ont été lues à la source (`sortie/etape3-relecture-apple.md`, partie 4).
 10. **À vérifier avec de vraies personnes**, d'après UX : la page d'invitation qui parle de TestFlight les mène-t-elle au bout ? Comprennent-ils la frise ? Que font-ils après « C'est fait pour aujourd'hui » ? Trouvent-ils « Tout effacer » par la roue ? Croient-ils que leur famille voit leur portrait ?
 11. **Ce document n'est passé ni par Cohérence ni par le Vérificateur.**
 

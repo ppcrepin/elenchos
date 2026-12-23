@@ -1,6 +1,6 @@
 # Étape 3 : demander à Apple de relire la version d'essai pour les proches
 
-*23 décembre 2026. UX et Juridique, sur le brief de l'orchestrateur. Étape 3 de `docs/etape-6/prochaines-etapes-famille.md`. Reprend les gestes 1 à 8 du brouillon `sortie/testflight-proches-gestes.md` (5.6), avec les mots d'Apple vérifiés ce jour, et le lien du relecteur du pas-à-pas App Store, partie 2. Les notes pour Apple sont celles de `sortie/juridique.md`, partie 5, corrigées pour l'état du jour. Relu par Cohérence sur le modèle de relecture (`rapports/etape3-relecture-apple-coherence.md`, compatible avec réserves, 13 constats, appliqués le même jour). Reste le Vérificateur (D-071, D-088). Rien n'est parti au porteur.*
+*23 décembre 2026. UX et Juridique, sur le brief de l'orchestrateur. Étape 3 de `docs/etape-6/prochaines-etapes-famille.md`. Reprend les gestes 1 à 8 du brouillon `sortie/testflight-proches-gestes.md` (5.6), avec les mots d'Apple vérifiés ce jour, et le lien du relecteur du pas-à-pas App Store, partie 2. Les notes pour Apple sont celles de `sortie/juridique.md`, partie 5, corrigées pour l'état du jour. Relu sur le modèle de relecture (D-071, D-088) par Cohérence (`rapports/etape3-relecture-apple-coherence.md`, compatible avec réserves, 13 constats) puis par le Vérificateur (`rapports/etape3-relecture-apple-verificateur.md`, OK avec corrections mineures, 11 corrections) ; tout est appliqué le même jour. Rien n'est parti au porteur.*
 
 *Pages d'Apple lues ce jour (liste en fin de fichier) : « Invite external testers », « Provide test information », « View tester feedback », « App build statuses », « TestFlight overview », « App Review information ». L'adresse attendue pour « Submit a build for beta review » répond « page introuvable » : la demande de relecture est décrite dans « Invite external testers ». Les pages de Scalingo (prix, conteneurs « one-off », essai gratuit, outil pour Windows) sont lues à la source le 23 décembre 2026 (partie 4).*
 
@@ -28,7 +28,7 @@
 > - **Le relecteur** est la personne d'Apple qui essaie le jeu.
 > - **Le lien du relecteur** lui ouvre un cercle de démonstration. Ses membres et leurs réponses sont inventés. Le relecteur n'entre donc jamais dans votre cercle.
 >
-> **Ce que ça coûte.** Le lien se fabrique par une commande chez Scalingo. Elle fait tourner une copie du serveur pendant environ une minute. Pendant l'essai gratuit de Scalingo, c'est 0 €. Après l'essai, ce serait moins d'un centime : environ 0,0004 € la minute. Ce prix vient de la page des tarifs de Scalingo, lue aujourd'hui. Deux commandes du même genre viendront après la sortie sur l'App Store : l'une efface les comptes des relecteurs, l'autre retire le lien. Même prix. Tout le reste est gratuit.
+> **Ce que ça coûte.** Le lien se fabrique par une commande chez Scalingo. Elle fait tourner une copie du serveur pendant environ une minute. Pendant l'essai gratuit de Scalingo, c'est 0 €. Après l'essai, ce serait moins d'un centime : environ 0,0004 € la minute. Ce prix est calculé d'après la page des tarifs de Scalingo, lue aujourd'hui. Si une facture disait autre chose, écrivez-le-moi. Deux commandes du même genre viendront après la sortie sur l'App Store : l'une efface les comptes des relecteurs, l'autre retire le lien. Même prix. Tout le reste est gratuit.
 >
 > **Le signe ▲** marque un mot d'écran que je n'ai pas pu vérifier. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-moi ce que vous voyez.
 >
@@ -45,7 +45,7 @@
 >
 > **Avant de commencer (3 minutes)**
 >
-> - **La connexion avec Google est faite**, et vous me l'avez écrit. Sinon, faites-la d'abord : les notes pour Apple disent qu'elle est proposée. Pendant la relecture, vous ne changez rien chez Scalingo de vous-même : seulement quand je vous le demande.
+> - **La connexion avec Google marche sur votre iPhone.** C'est la vérification que vous faites en ce moment. Écrivez-moi quand elle a réussi. Si elle échoue, arrêtez-vous : les notes pour Apple disent que Google est proposé.
 > - **La page de confidentialité s'affiche.** Sur votre PC, ouvrez `https://elenchos.osc-fr1.scalingo.io/confidentialite`. Vous devez y voir votre nom et votre adresse de contact. Si elle dit « Service indisponible. », arrêtez-vous et écrivez-le-moi.
 >
 > Si votre application porte un autre nom que « elenchos » chez Scalingo, remplacez ce mot partout dans ce guide.
@@ -81,17 +81,17 @@
 >    ```
 >    .\scalingo.exe --region osc-fr1 --app elenchos run "node outils/lien-relecture.ts"
 >    ```
->    Quelques lignes de Scalingo défilent ▲. En moins d'une minute, vous devez lire :
+>    Quelques lignes de Scalingo défilent ▲. Au bout d'une minute environ, vous devez lire :
 >    « Le lien de relecture, valable 30 jours, pour la personne d’Apple qui relit le jeu : »
 >    Le lien est sur la ligne suivante. Il commence par `https://elenchos.osc-fr1.scalingo.io/invitation#lien=`, suivi de 43 signes : lettres, chiffres, parfois un tiret ou un tiret bas. Prenez-les tous, jusqu'au dernier. Le lien ne s'affiche qu'une fois.
 > 8. Sélectionnez le lien en entier avec la souris : il peut déborder sur deux lignes de la fenêtre. Puis Ctrl+C ▲.
-> 9. Dans votre messagerie, écrivez un e-mail à vous-même, avec pour objet « Elenchos : lien du relecteur ». Collez-y le lien, puis envoyez. Gardez cet e-mail un mois : le même lien servira pour la vidéo que vous tournerez plus tard pour Apple, puis pour l'App Store.
+> 9. Dans votre messagerie, écrivez un e-mail à vous-même, avec pour objet « Elenchos : lien du relecteur ». Collez-y le lien. Regardez-le avant d'envoyer : il doit tenir d'un seul tenant, sans espace ni retour à la ligne, et commencer par `https://`. S'il est coupé en deux, effacez la coupure. Puis envoyez. Gardez cet e-mail un mois : le même lien servira pour la vidéo que vous tournerez plus tard pour Apple, puis pour l'App Store.
 > 10. Revenez dans PowerShell. Tapez `.\scalingo.exe logout`, puis Entrée. Fermez la fenêtre.
 >
 > **Ne touchez pas ce lien sur votre iPhone.** Votre compte y est ouvert. Or le lien ne s'ouvre qu'à quelqu'un qui n'a pas de compte : l'écran vous dirait qu'il ne marche pas. Le guide de la vidéo vous dira quand vous en servir.
 >
 > *Si ça bloque*
-> - **Le geste 7 reste figé, ou finit par « timeout » ▲.** Votre réseau bloque peut-être la connexion. Fermez PowerShell, passez sur le partage de connexion de votre iPhone, puis refaites les gestes 4 à 10.
+> - **Le geste 7 reste figé plus de trois minutes, ou finit par « timeout » ▲.** Votre réseau bloque peut-être la connexion. Fermez PowerShell, passez sur le partage de connexion de votre iPhone, puis refaites les gestes 4 à 10.
 > - **Mot de passe ou code refusé.** Refaites le geste 6.
 > - **Le geste 7 dit que l'application est introuvable ▲.** Vérifiez son nom sur le tableau de bord de Scalingo, et mettez-le à la place de `elenchos` dans la ligne du geste 7.
 > - **« L’outil n’a pas pu faire ce geste. »**, ou une phrase qui commence par « Il manque la base ». Arrêtez-vous, et recopiez-moi ces mots.
@@ -131,6 +131,9 @@
 > 21. Toujours dans le groupe, cliquez sur **Add Builds**. Dans la fenêtre, choisissez la plateforme iOS ▲ et la version 1.0 ▲. Dans le tableau, choisissez la ligne du numéro noté au geste 18. Cliquez sur **Add**.
 >     Prenez bien cette version, même si une nouvelle arrive bientôt. C'est celle que vous avez essayée. Apple relit en entier la première version qu'on lui envoie. Les suivantes peuvent s'en passer.
 > 22. La fenêtre **What to Test** s'ouvre. Collez le texte B, en bas de ce message. Si elle montre plusieurs langues ▲, collez-le sous le français. Cochez **Automatically notify testers**.
+>
+> **Avant de cliquer, un risque à connaître.** D'après l'aide d'Apple, une version refusée ne peut plus servir dans TestFlight, même pour vous. Il faudrait alors en fabriquer une nouvelle, avec votre accord. Je ne sais pas si l'application déjà installée sur votre iPhone continue de s'ouvrir dans ce cas.
+>
 > 23. Cliquez sur **Submit Review**. Puis écrivez-moi : « Relecture d'Apple demandée. »
 >
 > ---
@@ -139,9 +142,8 @@
 >
 > - **Le statut.** Dans l'onglet TestFlight, la version affiche d'abord **Waiting for Review**, puis **In Beta Review**. Apple n'annonce aucun délai, et les fêtes peuvent l'allonger.
 > - **Pendant l'attente**, jouez comme d'habitude. Le relecteur joue sur le vrai serveur. Pendant la relecture, vous ne changez rien chez Scalingo de vous-même : seulement quand je vous le demande. Seule exception : une fuite de données, qui se traite à toute heure. Je vous enverrai la page qui l'explique.
-> - **Si Apple accepte**, la version affiche **Ready to Test** ou **Testing**. Apple écrit aussi aux administrateurs du compte ▲. Écrivez-moi : « Apple a accepté la version d'essai. » **N'envoyez encore rien à vos proches : il reste trois choses à faire avant, dont la vidéo pour Apple. Je vous enverrai le guide.**
+> - **Si Apple accepte**, la version affiche **Ready to Test** ou **Testing**. Apple écrit aussi aux administrateurs du compte ▲. Écrivez-moi : « Apple a accepté la version d'essai. » **N'envoyez encore rien à vos proches : il reste deux ou trois choses à faire avant. Je vous enverrai le guide.**
 > - **Si Apple refuse**, la version affiche **Rejected**. Dans la colonne de gauche, sous **General**, cliquez sur **App Review**. Recopiez-moi les mots d'Apple, rien d'autre. Ne répondez pas, et ne renvoyez rien : je prépare la suite, et je vous l'écris.
-> - **Un risque à connaître.** D'après l'aide d'Apple, une version refusée ne peut plus servir dans TestFlight, même pour vous. Il faudrait alors en fabriquer une nouvelle, avec votre accord. Je ne sais pas si l'application déjà installée sur votre iPhone continue de s'ouvrir dans ce cas.
 > - **Sans réponse au bout de deux jours** : écrivez-le-moi. Il n'y a rien à faire chez Apple.
 >
 > ---
@@ -199,7 +201,7 @@ Le texte exact est dans le message, texte C (partie 1). Il n'y en a qu'une copie
 |---|---|---|
 | « On iPad it runs in iPhone compatibility mode. » | Retiré. | Aucun vrai iPad n'a été essayé (remarque de Juridique, `rapports/testflight-proches-juridique.md`, 1.3). D-077 point 2 ne change pas : la phrase pourra revenir dans les notes de l'App Store si l'iPad est essayé pendant la vidéo (pas-à-pas App Store, 3.6). |
 | « If the link opens Safari instead of the app, touch and hold the link and choose "Open in Elenchos". » | Retiré. | Geste d'iOS cité de mémoire, que personne n'a essayé. Il sera essayé pendant la vidéo (pas-à-pas App Store, 3.3) ; il pourra revenir dans les notes de l'App Store s'il marche. |
-| « (Google is also offered) » | Gardé, **sous condition**. | Vrai seulement si 5.5 est faite : sans les deux réglages de Google, le serveur ne propose pas le bouton (`config.ts`, `compte.js`). Si 5.5 n'est pas faite, retirer ces quatre mots et la parenthèse, avec l'espace d'avant. Recommandé : ne pas demander la relecture avant 5.5, puisque 5.5 change des réglages et redémarre le serveur (5.5, « Quand », deuxième réserve). |
+| « (Google is also offered) » | Gardé, **sous condition**. | Vrai seulement si 5.5 est faite : sans les deux réglages de Google, le serveur ne propose pas le bouton (`config.ts`, `compte.js`). Le 23 décembre, le porteur a publié l'écran d'accord de Google (« En production »), posé les deux réglages et redémarré le serveur ; la vérification sur l'iPhone est en cours. Si elle échoue, retirer ces quatre mots et la parenthèse, avec l'espace d'avant. Ne pas demander la relecture avant la fin de 5.5, puisqu'une reprise de 5.5 change des réglages et redémarre le serveur (5.5, « Quand », deuxième réserve). |
 | « Abuse can be reported from Moi › Réglages › Signaler un problème… » | Gardé tel quel. | Le lien est construit : `jeu/public/textes/reglages.js`, présent dans f383ba0. |
 | « A player creates a circle from the home screen » | Gardé tel quel. | « Créer mon cercle » est branché (`jeu/public/textes/accueil.js`, `POST /api/creer`, présents dans f383ba0), et le porteur a créé son cercle ainsi. |
 | Le reste | Inchangé. | Rien d'autre n'y est faux (Juridique, même rapport, 1.3). Contrôlé de nouveau dans f383ba0 : nom du cercle de démonstration et ses quatre membres (`demonstration.ts`), dix membres au plus (`contrat.ts`, `cercle_complet`), pseudo de 24 signes (`config.ts`), nom de cercle de 40 (`routes/cercles.ts`). |
@@ -274,8 +276,8 @@ Une seule question, posée quand le porteur a dit qu'il a lu (D-082).
 - **En-tête** : « Prix du lien »
 - **Question** : « Le lien du relecteur se fabrique par des commandes chez Scalingo : celle d'aujourd'hui, puis deux autres plus tard. Vous êtes d'accord pour ce prix ? »
 - **Options** :
-  1. **« D'accord pour ces commandes (Recommandé) »** : le lien maintenant ; plus tard, l'effacement des comptes des relecteurs, puis le retrait du lien. Chacune : 0 € pendant l'essai gratuit, environ 0,0004 € la minute après, d'après la page des tarifs de Scalingo lue le 23 décembre. Sans le lien, le relecteur serait seul dans un cercle vide.
-  2. **« Pas maintenant »** : la relecture d'Apple attend, et vos proches aussi.
+  1. **« D'accord pour ces commandes (Recommandé) »** : le lien aujourd'hui (et une reprise s'il se perd), puis deux commandes après la sortie. Chacune : 0 € pendant l'essai gratuit, moins d'un centime après.
+  2. **« Pas maintenant »** : la relecture d'Apple attend, vos proches aussi ; l'envoi à l'App Store aura besoin du même lien.
 
 La réponse 1 vaut accord écrit au sens de D-063 pour la commande du lien, ses reprises si le lien se perd, et les commandes `--effacer` et `--retirer` du pas-à-pas App Store, 6.3, au prix de la partie 4. Elle ne vaut pour aucune autre dépense. À inscrire au journal avec elle (Cohérence) : la lecture « pas d'« allez-y » pour demander cette relecture », comme lecture de l'équipe, renversable ; et le fait qu'une invitation est partie avant les préalables de D-083 point 2 (limite 7).
 
@@ -283,18 +285,19 @@ La réponse 1 vaut accord écrit au sens de D-063 pour la commande du lien, ses 
 
 ## 7. Pour l'équipe, avant d'envoyer le message
 
-1. **Google** : le porteur a écrit que 5.5 est faite, et la vérification sur l'iPhone a marché. Sinon, ne pas envoyer le message tel quel : soit attendre 5.5, soit retirer « (Google is also offered) » du texte C, la parenthèse et l'espace d'avant compris. Dans ce cas, 5.5 ne se fait pendant la relecture que sur demande de l'équipe (la formule du message ; 5.5, « Quand », deuxième réserve).
+1. **Google** : le 23 décembre, le porteur a publié l'écran d'accord de Google (« En production »), posé les deux réglages chez Scalingo et redémarré le serveur avec succès. L'écran d'accord de Google est publié, pas en mode test : sinon le relecteur ne pourrait pas s'y connecter. Reste la vérification sur l'iPhone (premier pas-à-pas, 5.5, fin), en cours. Le message part quand elle a réussi. Si elle échoue, ne pas envoyer le message tel quel : soit réparer 5.5 d'abord, soit retirer « (Google is also offered) » du texte C, la parenthèse et l'espace d'avant compris. Dans ce cas, 5.5 ne se fait pendant la relecture que sur demande de l'équipe (la formule du message ; 5.5, « Quand », deuxième réserve).
 2. **Le serveur** répond ; il sert `/.well-known/apple-app-site-association` ; `/confidentialite` montre le nom et l'adresse de contact.
 3. **Les textes** : assez de jours devant le jeu pour toute la relecture, sans délai publié. Le pas-à-pas App Store, 1.9, demande 21 jours avant l'envoi à l'App Store ; viser la même marge ici, avec les contrôles C26 et C27. Un jour sans texte est sauté (D-077 point 3) : le relecteur pourrait tomber dessus.
 4. **La version dans TestFlight** : si elle ne vient pas de f383ba0, refaire les contrôles de la partie 2 (tableau) sur sa version.
-5. **Le calendrier de l'équipe pendant la relecture** : la mise en ligne du 24 décembre (nouveaux écrans) reste possible, sur « allez-y », et redémarre le serveur quelques secondes. L'essai de la coupure (`web` à 0) ne se fait pas pendant la relecture d'essai, mais après (choix de l'orchestrateur).
-6. **Le circuit** : le Vérificateur, sur le modèle de relecture (D-071, D-088), sur ce fichier entier. Cohérence est passée.
+5. **Le calendrier de l'équipe pendant la relecture** : la mise en ligne du 24 décembre (nouveaux écrans) reste possible, sur « allez-y », et redémarre le serveur quelques secondes. L'essai de la coupure (`web` à 0) ne se fait pas pendant la relecture d'essai, mais après (choix de l'orchestrateur). Si la relecture d'essai dure encore le jour de l'envoi à l'App Store, l'orchestrateur tranche : la coupure pendant cette relecture, ou l'envoi retardé, dit au porteur. Avant la mise en ligne du 24, l'équipe vérifie que la version en relecture (f383ba0) joue encore le parcours du relecteur sur le nouveau serveur.
+6. **Back-end** confirme la ligne du geste 7 (dossier de départ, rôle de base, réglages présents dans le conteneur ponctuel) avant l'envoi du message. Elle n'a jamais tourné chez Scalingo.
+7. **Le circuit** : Cohérence, puis le Vérificateur, sur le modèle de relecture (D-071, D-088), sont passés ; leurs corrections sont appliquées.
 
 ---
 
 ## Limites et doutes
 
-1. **Le prix est lu à la source, mais calculé.** Scalingo donne un prix pour 30 jours et une facturation à la minute ; le prix d'une minute est notre division. Aucune page ne parle d'un minimum par commande. La page de l'essai gratuit ne nomme pas les « one-off » : « 0 € pendant l'essai » s'appuie sur « You are not charged while the free trial is active ». Si une facture disait autre chose, le porteur l'écrit à l'équipe.
+1. **Le prix est lu à la source, mais calculé.** Scalingo donne un prix pour 30 jours et une facturation à la minute ; le prix d'une minute est notre division. Aucune page ne parle d'un minimum par commande. La page de l'essai gratuit ne nomme pas les « one-off » : « 0 € pendant l'essai » s'appuie sur « You are not charged while the free trial is active ». Si une facture disait autre chose, le porteur l'écrit à l'équipe (le message le lui dit). Si l'essai gratuit refusait les commandes ponctuelles, le geste 7 échouerait et tomberait dans « Autre chose ».
 2. **Les gestes sous Windows n'ont jamais été essayés sur un PC**, comme ceux du pas-à-pas App Store, partie 2. L'adresse du fichier .zip est vérifiée ce jour sur la [page d'installation de l'outil](https://doc.scalingo.com/tools/cli/start) (« Windows 64 bits users », mise à jour du 29 novembre 2023), qui parle du fichier `scalingo.exe` ; cette page conseille git-bash, que ce guide remplace par PowerShell, sans essai. Le port 5000, cause du « timeout », est vérifié sur la même page (`one-off.osc-fr1.scalingo.com:5000`). Les questions de l'outil (« Username or email: », « Password: », « OTP: », « Hello ») sont reprises du pas-à-pas, d'où les ▲.
 3. **Les écrans d'Apple.** Vérifiés ce jour : **Apps**, l'onglet **TestFlight**, **Additional**, **Test Information**, le choix de la langue, **Invitation Experience** et **App Information**, **Beta App Description**, **Feedback Email**, le **+** à côté de **External Testing**, **Create**, **Tester Feedback** et ses deux **Disable**, **Add Builds**, les menus de plateforme et de version, **Add**, **What to Test**, **Automatically notify testers**, **Submit Review**, les statuts **Waiting for Review**, **In Beta Review**, **Ready to Test**, **Testing** et **Rejected**, **App Review** sous **General**. Non vus, d'où les ▲ : le libellé de la langue, **Privacy Policy URL** et **Marketing URL** dans TestFlight, le titre **Beta App Review Information**, les libellés du contact, **Sign-in required** et le champ des notes dans TestFlight, **Save**, une éventuelle pièce jointe, le nom de l'onglet des réglages du groupe. La page de référence que « Provide test information » donne pour les champs de la relecture d'essai mène à celle de l'App Store, sans partie TestFlight.
 4. **Le téléphone** : l'aide d'Apple exige le + et l'indicatif pour le contact de la relecture de l'App Store. Pour celle de TestFlight, c'est supposé.
@@ -315,7 +318,7 @@ La réponse 1 vaut accord écrit au sens de D-063 pour la commande du lien, ses 
 - **D-063** : le prix des commandes est lu à la source et présenté avant (partie 4), et rien ne se lance sans l'accord écrit (partie 6).
 - **D-083 point 2** : la relecture de la version d'essai pour 3 à 5 proches, demandée par le porteur lui-même ; l'App Store ne l'attend pas ; la commande prévue pour l'App Store est avancée, avec son prix d'abord.
 - **D-075 point 2** : la règle des heures reste suspendue. Demander la relecture est un geste du porteur dans App Store Connect, sans mise en ligne ni fabrication : il ne demande pas d'« allez-y ». Lecture de l'équipe, confirmée par Cohérence, à inscrire au journal avec la réponse au QCM.
-- **Pas-à-pas App Store, 5.3, étendu** : « ne changez rien chez Scalingo pendant la relecture » y vaut pour la relecture de l'App Store. Ce guide l'étend à la relecture d'essai, par prudence de l'équipe, et l'adoucit : « de vous-même : seulement quand je vous le demande ». Ce n'est pas une décision du porteur. L'équipe garde ainsi la main pour la mise en ligne du 24 décembre ; l'essai de la coupure attend la fin de la relecture d'essai (partie 7, point 5).
+- **Pas-à-pas App Store, 5.3, étendu** : « ne changez rien chez Scalingo pendant la relecture » y vaut pour la relecture de l'App Store. Ce guide l'étend à la relecture d'essai, par prudence de l'équipe, et l'adoucit : « de vous-même : seulement quand je vous le demande ». Ce n'est pas une décision du porteur. L'équipe garde ainsi la main pour la mise en ligne du 24 décembre ; l'essai de la coupure attend la fin de la relecture d'essai (partie 7, point 5). Collision nommée, non tranchée : cet essai doit précéder l'envoi à l'App Store (D-078 point 3 ; pas-à-pas App Store, 1.7), qui n'attend pas la relecture d'essai (D-083 point 2). Si la relecture d'essai dure encore le jour de l'envoi, l'orchestrateur tranche : la coupure pendant cette relecture, ou l'envoi retardé, dit au porteur.
 - **D-076 points 3 et 4** : le téléphone ne va qu'à Apple ; l'adresse de contact, déjà publique, sert de Feedback Email.
 - **D-077 point 2** : la phrase sur l'iPad sort des notes de cette relecture seulement, faute d'essai ; la décision tient. **D-077 point 6** : aucune citation de la règle 5.1.1 (ix).
 - **D-078 point 1 (à ratifier)** : la seule exception à la formule de 5.3 est une fuite de données ; la page qui l'explique reste à remettre au porteur.
@@ -324,11 +327,12 @@ La réponse 1 vaut accord écrit au sens de D-063 pour la commande du lien, ses 
 - **D-092 à D-096** : aucune mise en ligne ni fabrication n'est demandée ; la version relue est celle de D-096.
 - **La vidéo pour Apple** : ce guide n'en dit rien de plus que son existence. La variante qui n'efface pas le compte du porteur (`rapports/video-relecteur-compte-a-part-backend.md`) lui sera proposée par une question à part.
 
-**Documents d'équipe touchés, non modifiés ici** (seul ce fichier est modifié) :
+**Documents d'équipe touchés** (seul `chemin-app-store.md` est corrigé avec ce fichier, à la demande de l'orchestrateur) :
 - `premier-jour-propositions.md`, « Après les réponses », point 4 : corrigé le 23 décembre, il dit déjà que la relecture part avec la version dans TestFlight. Reste contredit `rapports/premier-jour-ux.md`, limite 3 (désaccord nommé, partie 5).
-- `chemin-app-store.md` : il dit « environ 30 minutes » pour cette étape, ce guide 35 (3 + 15 + 10 + 6 = 34) ; à aligner avant qu'il parte au porteur. `prochaines-etapes-famille.md`, déjà lu par le porteur, dit aussi 30 : l'écart de cinq minutes ne change aucun geste.
+- `chemin-app-store.md` : corrigé le 23 décembre pour le prix, maintenant vérifié (0.3, ligne A P du 23 décembre, 1.8, 4.1, 5 point 1, 7.8, limite 9), et pour le point 4 de `premier-jour-propositions.md`, corrigé le 23 décembre (4.1). Reste : il dit « environ 30 minutes » pour cette étape, ce guide 35 (3 + 15 + 10 + 6 = 34) ; à aligner avant qu'il parte au porteur. `prochaines-etapes-famille.md`, déjà lu par le porteur, dit aussi 30 : l'écart de cinq minutes ne change aucun geste.
 - `sortie/testflight-proches-gestes.md` : ses gestes 1 à 8 sont remplacés par les parties 1 à 3 du message. Dans son tableau « En cas de souci », la ligne « Un proche n'a pas d'iPhone » dit encore qu'un proche sur Android ne peut pas jouer : c'est faux depuis D-094 point 1. Son « Pour l'équipe, quand l'équipe envoie les notes » est appliqué ici.
 - `pas-a-pas-app-store.md`, en-tête, 1.8, partie 2 et 6.3, et `prochaines-etapes-famille.md`, limite 5 : le prix « non vérifié ▲ » peut devenir « 0 € pendant l'essai gratuit, environ 0,0004 € TTC la minute après (page des tarifs de Scalingo, lue le 23 décembre 2026) ».
+- `rapports/etape3-relecture-apple-auteur.md` : il dit encore « le prix n'est pas vérifié à la source » et « cette invitation ne servira pas ». Rapport historique, laissé tel quel : ne pas le citer au porteur.
 - `sortie/echeances.md`, ligne 20 : l'information des testeurs est faite par les gestes 15, 20 et 22, avant tout testeur extérieur.
 
 ---
