@@ -1,8 +1,6 @@
 # Le lien pour la personne d'Apple (15 minutes, sur votre PC)
 
-*23 décembre 2026. Extrait du guide de l'étape 3 (`docs/etape-6/sortie/etape3-relecture-apple.md`, relu par Cohérence et par le Vérificateur), réduit à sa partie 1 après le choix du porteur : ses proches sur iPhone attendent la sortie sur l'App Store, sans TestFlight. Le porteur a donné son accord écrit sur le prix des commandes (0 € pendant l'essai gratuit).*
-
-Ce lien sert à l'envoi sur l'App Store : la personne d'Apple qui relit le jeu en a besoin. Il vous servira aussi, plus tard, pour tester le jeu seul.
+Ce lien sert à l'envoi sur l'App Store : la personne d'Apple qui relit le jeu en a besoin. Il pourra aussi vous servir, plus tard, à essayer le jeu seul : je vous expliquerai comment.
 
 **Quand.** Aujourd'hui ou demain, d'une traite. Pas entre 17h30 et 18h30.
 
@@ -10,15 +8,14 @@ Ce lien sert à l'envoi sur l'App Store : la personne d'Apple qui relit le jeu e
 - **Le relecteur** est la personne d'Apple qui essaie le jeu.
 - **Le lien du relecteur** lui ouvre un cercle de démonstration. Ses membres et leurs réponses sont inventés. Le relecteur n'entre donc jamais dans votre cercle.
 
-**Ce que ça coûte.** Une commande chez Scalingo, environ une minute : 0 € pendant l'essai gratuit. Vous avez donné votre accord.
+**Ce que ça coûte.** Une commande chez Scalingo, environ une minute : 0 € pendant l'essai gratuit, moins d'un centime après. Vous avez donné votre accord.
 
 **Le signe ▲** marque un mot d'écran que je n'ai pas pu vérifier. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-moi ce que vous voyez.
 
 **Ce que vous ne m'envoyez jamais**
-- Le lien du relecteur, ni une capture où il se voit : la fenêtre PowerShell, l'onglet **Activity** de Scalingo, les notes pour Apple.
+- Le lien du relecteur, ni une capture où il se voit : la fenêtre PowerShell, l'onglet **Activity** de Scalingo.
 - Vos mots de passe, vos codes à six chiffres, vos codes de secours.
 - Les clés du serveur, votre fichier texte des clés, ni une capture de l'onglet **Environment** de Scalingo.
-- Votre numéro de téléphone.
 - Une capture d'Elenchos qui montre une réponse, la vôtre ou celle d'un proche. Je suis une IA, et le jeu promet qu'aucune réponse ne va à une IA.
 
 Vous pouvez m'envoyer les phrases prévues dans ce guide, et les mots d'un message d'erreur.
@@ -69,7 +66,7 @@ Pour coller une ligne de ce guide dans PowerShell : copiez-la ici, puis faites u
 9. Dans votre messagerie, écrivez un e-mail à vous-même, avec pour objet « Elenchos : lien du relecteur ». Collez-y le lien. Regardez-le avant d'envoyer : il doit tenir d'un seul tenant, sans espace ni retour à la ligne, et commencer par `https://`. S'il est coupé en deux, effacez la coupure. Puis envoyez. Gardez cet e-mail un mois : le même lien servira pour la vidéo que vous tournerez plus tard pour Apple, puis pour l'App Store.
 10. Revenez dans PowerShell. Tapez `.\scalingo.exe logout`, puis Entrée. Fermez la fenêtre.
 
-**Ne touchez pas ce lien sur votre iPhone.** Votre compte y est ouvert. Or le lien ne s'ouvre qu'à quelqu'un qui n'a pas de compte : l'écran vous dirait qu'il ne marche pas. Le guide de la vidéo vous dira quand vous en servir.
+**Ne touchez pas ce lien sur votre iPhone.** Votre compte y est ouvert. Or le lien ne s'ouvre qu'à quelqu'un qui n'a pas de compte : l'écran vous dirait qu'il ne marche pas. Je vous dirai quand vous en servir.
 
 *Si ça bloque*
 - **Le geste 7 reste figé plus de trois minutes, ou finit par « timeout » ▲.** Votre réseau bloque peut-être la connexion. Fermez PowerShell, passez sur le partage de connexion de votre iPhone, puis refaites les gestes 4 à 10.
@@ -82,4 +79,8 @@ Pour coller une ligne de ce guide dans PowerShell : copiez-la ici, puis faites u
 
 ---
 
-**Quand c'est fait**, écrivez-moi seulement : « Lien fait. » Surtout pas le lien lui-même.
+**Quand c'est fait**, écrivez-moi seulement : « Lien fait. » Surtout pas le lien lui-même. Je vous écris alors la suite.
+
+---
+
+*Note d'équipe, à ne pas coller. Extrait de `docs/etape-6/sortie/etape3-relecture-apple.md`, partie 1, réduit après D-098 points 1 et 2 ; D-063, D-082. Relu par le Vérificateur (OK avec corrections mineures, faites : `rapports/lien-relecteur-seul-verificateur.md`).*
