@@ -288,12 +288,14 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
     }
   });
 
-  // Le cercle qui dort (règle 5 ; lot 2, la pause et le sommeil) : le serveur rend « rien à deviner » et « cercle
-  // incomplet » ensemble ; l'écran n'en montre qu'un, celui de la maquette 5.10, sur Répondre puis sur l'attente.
+  // Le cercle qui dort (règle 5 ; trois membres ou plus, moins de trois actifs ; lot 2, la pause et le sommeil) : le
+  // serveur rend « rien à deviner » et « cercle incomplet » ensemble ; Répondre n'en montre qu'un, « Rien à deviner
+  // aujourd'hui. », quel que soit le `rienADeviner` reçu (mots-jeu-entier.md, partie 7). L'attente garde la ligne de
+  // 1.13 : rien ne lui dit que le cercle dort (limite nommée dans le rapport du lot A).
   const UN_BANDEAU = 'section.ecran :is(.banner, .band, .rien-a-deviner, .raison-inviter)';
   const lesBandeaux = async (page: import('playwright-core').Page) => (await page.locator(UN_BANDEAU).allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim());
   for (const rien of ['aujourd_hui', 'pour_l_instant'] as const) {
-    test(`5.10, le cercle dort (${rien}) : un seul bandeau, « Il faut trois joueurs pour deviner. », sur Répondre puis sur l’attente`, async () => {
+    test(`5.10, le cercle dort (${rien} reçu) : un seul bandeau sur Répondre, « Rien à deviner aujourd’hui. », jamais « Il faut trois joueurs »`, async () => {
       const incomplet = { bandeau: 'cercle_incomplet' as const };
       const srv = serveur({
         avant: aRepondre({ rienADeviner: rien }, { repere: { deviner: 'rien', repondre: 'en_cours', cercles: [] }, ...incomplet }),
@@ -303,8 +305,10 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
       try {
         await attendreEcran(o.page, 'repondre');
         assert.deepEqual(await verifierEcran(o.page), []);
-        assert.deepEqual(await lesBandeaux(o.page), ['Il faut trois joueurs pour deviner.']);
-        assert.ok(!dedans(await texte(o.page), 'Rien à deviner'), 'pas de second bandeau');
+        assert.deepEqual(await lesBandeaux(o.page), ['Rien à deviner aujourd’hui.']);
+        for (const faux of ['Il faut trois joueurs', 'dès que vous serez trois', 'ton cercle pourra te deviner']) {
+          assert.ok(!dedans(await texte(o.page), faux), `pas de « ${faux} »`);
+        }
         await choisir(o.page, 'Favorable', TEXTE.raisons[0]?.texte ?? '');
         await o.page.getByRole('button', { name: 'Valider' }).click();
         await attendreEcran(o.page, 'en_attendant');

@@ -179,15 +179,17 @@ function dessinerTexte(vue, g, a, etape, onglets) {
   // La phrase de 1.12 et celle de 5.12 (« Rien à deviner aujourd'hui. », revenue le 23 décembre 2026 : la frise n'a
   // plus de mots pour le dire ; premier-jour-ux.md, partie 2). Sans boîte depuis le 24 décembre : la frise dit déjà
   // « rien », avec son rond en tirets (aujourdhui-revu-ux-da.md, partie 1.1).
-  // Un seul bandeau, jamais deux. Quand un cercle dort (règle 5 ; moins de trois membres actifs, lot 2 de la pause et
-  // du sommeil), le serveur dit à la fois « rien à deviner » (`rienADeviner`, qui compte les membres) et « cercle
-  // incomplet » (`bandeau`, qui compte les membres actifs) : reste la phrase de la maquette 5.10, « Il faut trois joueurs
-  // pour deviner. », qui dit la raison et la règle sans dire qui est en pause. « Rien à deviner pour l'instant. Réponds :
-  // à 18h, ton cercle pourra te deviner. » y serait faux. 1.12 (`pour_l_instant_moins_de_trois`) garde sa phrase, qui
-  // dit déjà « dès que vous serez trois ».
-  const dort = a.bandeau === 'cercle_incomplet' && (etape.rienADeviner === 'aujourd_hui' || etape.rienADeviner === 'pour_l_instant');
-  const bandeau = etape.rienADeviner === null ? null
-    : h('p', { classe: 'small rien-a-deviner' }, t(dort ? M.cercle.incomplet : R.rien[etape.rienADeviner]));
+  // Un seul bandeau, jamais deux (`bandeauIncomplet` n'est pas sur Répondre). Le cercle qui dort (règle 5 ; trois
+  // membres ou plus, moins de trois actifs ; lot 2 de la pause et du sommeil) : le serveur le dit sans champ à lui,
+  // par `bandeau` (« cercle incomplet », compté sur les membres actifs depuis le lot 2) avec un `rienADeviner` qui n'est
+  // pas `pour_l_instant_moins_de_trois` (compté sur les membres). Le bandeau est alors toujours « Rien à deviner
+  // aujourd'hui. » (mots-jeu-entier.md, partie 7) : « dès que vous serez trois » serait faux pour un cercle de quatre,
+  // « à 18h, ton cercle pourra te deviner » aussi, sans réveil il n'y a pas de manche ; « Il faut trois joueurs pour
+  // deviner. » le serait aussi, un cercle de quatre peut dormir. Moins de trois membres (1.12) : sa phrase, qui dit déjà
+  // « dès que vous serez trois ».
+  const dort = a.bandeau === 'cercle_incomplet' && etape.rienADeviner !== null && etape.rienADeviner !== 'pour_l_instant_moins_de_trois';
+  const rien = dort ? 'aujourd_hui' : etape.rienADeviner;
+  const bandeau = rien === null ? null : h('p', { classe: 'small rien-a-deviner' }, t(R.rien[rien]));
   return ecran({
     nom: 'repondre',
     onglets,
