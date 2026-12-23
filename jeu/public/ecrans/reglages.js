@@ -361,6 +361,9 @@ function toutEffacer(g) {
     memoire.rienEfface = false;
     await g.oublierJeton();
     aller('efface');
+    // Le titre de « C'est effacé. » reçoit la main, comme celui du refus (revue de code de « Rien n'a été effacé »,
+    // constat 5).
+    focaliserTitre();
   });
 }
 

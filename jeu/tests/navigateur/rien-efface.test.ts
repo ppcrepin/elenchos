@@ -633,3 +633,27 @@ describe('« C’est effacé. » d’un joueur provisoire, depuis le refus de la
     });
   }
 });
+
+describe('« C’est effacé. » d’un compte : le titre reçoit la main, comme celui du refus (revue de code, constat 5)', () => {
+  for (const porte of PORTES) {
+    for (const { entree, nom } of ENTREES.filter((x) => !x.entree.startsWith('provisoire'))) {
+      test(`${porte === 'web' ? 'Chrome' : 'iPhone'} : ${nom}`, async () => {
+        const srv = serveur(porte, entree);
+        const o = await ouvrir(porte, srv, false);
+        try {
+          const page = o.page;
+          const { bouton } = await versLaConfirmation(page, porte, entree);
+          await attendreEcranCharge(page, 'effacer');
+          await page.getByRole('button', { name: bouton, exact: true }).click();
+          await verifie(page, porte, 'efface');
+          assert.equal((await lireEcranDeFin(page)).titre, 'C’est effacé.');
+          await attendre(async () => (await lireEcranDeFin(page)).titreALaMain);
+          assert.equal(srv.effaces(), 1);
+          assert.deepEqual(o.erreurs, []);
+        } finally {
+          await o.fermer();
+        }
+      });
+    }
+  }
+});
