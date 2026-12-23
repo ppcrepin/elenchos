@@ -195,18 +195,6 @@
   },
   {
    "scrutin": null,
-   "tension": "EP",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement M)",
-   "sujet": "À remplacer (9359 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement"
-  },
-  {
-   "scrutin": null,
    "tension": "EM",
    "sens": 1,
    "issue": "adopte",
@@ -248,18 +236,6 @@
    "issue": "rejete",
    "commission": "à déterminer (remplacement S)",
    "sujet": "À remplacer (8612 écarté : le débat porte sur l auteur de la résolution et la méthode, pas sur une valeur) ; tradition",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement"
-  },
-  {
-   "scrutin": null,
-   "tension": "SO",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement R)",
-   "sujet": "À remplacer (case ajoutée : 10429 pris pour le jour 16)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",

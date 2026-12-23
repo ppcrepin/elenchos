@@ -529,46 +529,49 @@
    "sujet": "Indiquer le pays d'origine de tous les aliments"
   },
   {
-   "scrutin": null,
+   "role": "jour",
+   "rang": 26,
+   "id": "T39",
    "tension": "EP",
    "sens": 1,
    "issue": "adopte",
-   "commission": "à déterminer (remplacement M)",
-   "sujet": "À remplacer (9359 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
+   "procedure": false,
+   "commission": "commission des lois",
    "objet": "amendement",
    "formes": [
-    "objet:amendement"
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
    ],
-   "role": "jour",
-   "rang": 26
+   "scrutin": 2745,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer l'expropriation d'urgence à Mayotte"
   },
   {
-   "scrutin": null,
-   "tension": "L",
-   "sens": 1,
-   "issue": "rejete",
-   "commission": "à déterminer (fenêtre de 24 mois) bis",
-   "sujet": "À pourvoir : décision nationale, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
-   "supprimer": false,
-   "etat": "à pourvoir",
-   "confiance": "basse",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement"
-   ],
    "role": "jour",
-   "rang": 27
-  },
-  {
-   "scrutin": null,
-   "tension": "T",
+   "rang": 27,
+   "id": "T38",
+   "tension": "SO",
    "sens": 1,
    "issue": "adopte",
-   "commission": "à déterminer (remplacement X)",
-   "sujet": "À remplacer (7001 écarté : article qui demande un rapport)",
+   "procedure": false,
+   "commission": "commission des affaires étrangères",
+   "objet": "resolution",
+   "formes": [
+    "Soutenir",
+    "objet:resolution"
+   ],
+   "scrutin": 6525,
+   "etat": "rédigé (fiche)",
+   "sujet": "Soutenir l'avenir européen de la Géorgie"
+  },
+  {
+   "scrutin": null,
+   "tension": "EM",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement N)",
+   "sujet": "À remplacer (8813 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -581,11 +584,11 @@
   },
   {
    "scrutin": null,
-   "tension": "L",
-   "sens": 0,
+   "tension": "SO",
+   "sens": 1,
    "issue": "adopte",
-   "commission": "à déterminer (remplacement Z)",
-   "sujet": "À remplacer (8421 écarté : aucune raison « décision nationale »)",
+   "commission": "à déterminer (remplacement W)",
+   "sujet": "À remplacer (8696 écarté : convention avec un pays précis, tension illisible)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -595,23 +598,6 @@
    ],
    "role": "jour",
    "rang": 29
-  },
-  {
-   "scrutin": 9242,
-   "tension": "SR",
-   "sens": 1,
-   "issue": "rejete",
-   "commission": "commission des affaires sociales",
-   "sujet": "Jeunes majeurs sortant de l'aide sociale à l'enfance (sous-amendement)",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "basse",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement"
-   ],
-   "role": "jour",
-   "rang": 30
   },
   {
    "scrutin": null,
@@ -630,60 +616,7 @@
     "ligne fixe de suppression"
    ],
    "role": "jour",
-   "rang": 31
-  },
-  {
-   "scrutin": null,
-   "tension": "SR",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement Q)",
-   "sujet": "À remplacer (3434 retiré : sécurité sociale 2026 déjà deux fois au lot, arbitrage b) ; un amendement de suppression adopté (C21)",
-   "supprimer": true,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement",
-    "Supprimer",
-    "ligne fixe de suppression"
-   ],
-   "role": "jour",
-   "rang": 32
-  },
-  {
-   "scrutin": null,
-   "tension": "EM",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement N)",
-   "sujet": "À remplacer (8813 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement"
-   ],
-   "role": "jour",
-   "rang": 33
-  },
-  {
-   "scrutin": null,
-   "tension": "S",
-   "sens": 0,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement A)",
-   "sujet": "À remplacer (recoupement, ancien jour 40)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement"
-   ],
-   "role": "jour",
-   "rang": 34
+   "rang": 30
   },
   {
    "scrutin": null,
@@ -700,15 +633,15 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 35
+   "rang": 31
   },
   {
    "scrutin": null,
-   "tension": "L",
+   "tension": "S",
    "sens": 0,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement AH)",
-   "sujet": "À remplacer (5428 écarté le 21 décembre 2026 : amendement technique, aucun député du côté « contre » n en parle)",
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement A)",
+   "sujet": "À remplacer (recoupement, ancien jour 40)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -717,15 +650,15 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 36
+   "rang": 32
   },
   {
    "scrutin": null,
-   "tension": "P",
+   "tension": "L",
    "sens": 1,
-   "issue": "adopte",
-   "commission": "à déterminer (fenêtre de 24 mois) ter",
-   "sujet": "À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
+   "issue": "rejete",
+   "commission": "à déterminer (fenêtre de 24 mois) bis",
+   "sujet": "À pourvoir : décision nationale, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
    "supprimer": false,
    "etat": "à pourvoir",
    "confiance": "basse",
@@ -734,15 +667,32 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 37
+   "rang": 33
+  },
+  {
+   "scrutin": 9242,
+   "tension": "SR",
+   "sens": 1,
+   "issue": "rejete",
+   "commission": "commission des affaires sociales",
+   "sujet": "Jeunes majeurs sortant de l'aide sociale à l'enfance (sous-amendement)",
+   "supprimer": false,
+   "etat": "candidat, à lire",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 34
   },
   {
    "scrutin": null,
    "tension": "L",
    "sens": 0,
    "issue": "adopte",
-   "commission": "à déterminer (remplacement V)",
-   "sujet": "À remplacer (case ajoutée : 3061 pris pour le jour 12)",
+   "commission": "à déterminer (remplacement Z)",
+   "sujet": "À remplacer (8421 écarté : aucune raison « décision nationale »)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -751,7 +701,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 38
+   "rang": 35
   },
   {
    "scrutin": null,
@@ -768,7 +718,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 39
+   "rang": 36
   },
   {
    "scrutin": null,
@@ -785,7 +735,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 40
+   "rang": 37
   },
   {
    "supprimer": false,
@@ -802,17 +752,68 @@
     "objet:amendement"
    ],
    "role": "jour",
+   "rang": 38
+  },
+  {
+   "scrutin": null,
+   "tension": "L",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement AH)",
+   "sujet": "À remplacer (5428 écarté le 21 décembre 2026 : amendement technique, aucun député du côté « contre » n en parle)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 39
+  },
+  {
+   "scrutin": null,
+   "tension": "T",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement X)",
+   "sujet": "À remplacer (7001 écarté : article qui demande un rapport)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 40
+  },
+  {
+   "scrutin": null,
+   "tension": "EP",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement O)",
+   "sujet": "À remplacer (9143 retiré : budget 2027 déjà deux fois au lot, arbitrage b)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
    "rang": 41
   },
   {
    "scrutin": null,
-   "tension": "SO",
+   "tension": "P",
    "sens": 1,
    "issue": "adopte",
-   "commission": "à déterminer (remplacement W)",
-   "sujet": "À remplacer (8696 écarté : convention avec un pays précis, tension illisible)",
+   "commission": "à déterminer (fenêtre de 24 mois) ter",
+   "sujet": "À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
    "supprimer": false,
-   "etat": "à remplacer",
+   "etat": "à pourvoir",
    "confiance": "basse",
    "objet": "amendement",
    "formes": [
@@ -840,23 +841,6 @@
   },
   {
    "scrutin": null,
-   "tension": "SO",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement R)",
-   "sujet": "À remplacer (case ajoutée : 10429 pris pour le jour 16)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement",
-   "formes": [
-    "objet:amendement"
-   ],
-   "role": "jour",
-   "rang": 44
-  },
-  {
-   "scrutin": null,
    "tension": "SR",
    "sens": 0,
    "issue": "rejete",
@@ -870,7 +854,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 45
+   "rang": 44
   },
   {
    "scrutin": null,
@@ -879,6 +863,23 @@
    "issue": "rejete",
    "commission": "à déterminer (remplacement D)",
    "sujet": "À remplacer (place laissée par 3261, passé au jour 4)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 45
+  },
+  {
+   "scrutin": null,
+   "tension": "T",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement S)",
+   "sujet": "À remplacer (8612 écarté : le débat porte sur l auteur de la résolution et la méthode, pas sur une valeur) ; tradition",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -1013,11 +1014,11 @@
   },
   {
    "scrutin": null,
-   "tension": "EP",
+   "tension": "L",
    "sens": 0,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement O)",
-   "sujet": "À remplacer (9143 retiré : budget 2027 déjà deux fois au lot, arbitrage b)",
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement V)",
+   "sujet": "À remplacer (case ajoutée : 3061 pris pour le jour 12)",
    "supprimer": false,
    "etat": "à remplacer",
    "confiance": "basse",
@@ -1030,17 +1031,19 @@
   },
   {
    "scrutin": null,
-   "tension": "T",
-   "sens": 0,
-   "issue": "rejete",
-   "commission": "à déterminer (remplacement S)",
-   "sujet": "À remplacer (8612 écarté : le débat porte sur l auteur de la résolution et la méthode, pas sur une valeur) ; tradition",
-   "supprimer": false,
+   "tension": "SR",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement Q)",
+   "sujet": "À remplacer (3434 retiré : sécurité sociale 2026 déjà deux fois au lot, arbitrage b) ; un amendement de suppression adopté (C21)",
+   "supprimer": true,
    "etat": "à remplacer",
    "confiance": "basse",
    "objet": "amendement",
    "formes": [
-    "objet:amendement"
+    "objet:amendement",
+    "Supprimer",
+    "ligne fixe de suppression"
    ],
    "role": "jour",
    "rang": 55

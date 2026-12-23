@@ -1440,3 +1440,62 @@ Appliquée aux comptes des textes du jour avec T39 et T38 au lot (27 textes du j
 
 - Lot inchangé. `npm run -s controle` dans `jeu/` : **OK**, code de sortie 0, avant et après l'écriture de ce journal (`contenu-22/npm-controle-t2-avant.txt`, `contenu-22/npm-controle-t2-apres.txt`).
 - Aucun fichier du dépôt changé, sauf ce journal et `verifications/a-traiter.md`. Aucun dossier de vérification neuf : aucun texte n'a été écrit, il n'y a donc ni fidélité ni lecture à l'aveugle à lancer.
+
+## 23 décembre 2026 — vingt-troisième agent Contenu : D-097 point 3 appliqué, T39 au jour 26 et T38 au jour 27
+
+*Brief de l'orchestrateur : calculer par script, pour chaque tension, le plus grand écart de sens dans les deux rangements, sur chaque fenêtre de 56 jours (condition relue par Game design le 23 décembre, `verifications/d097-game-design-relue.md`) ; éclaircir le doute de Game design sur la ligne 3 du calcul à la main (`verifications/d097-application-contenu.md`) ; si aucun plus grand écart ne grandit, appliquer D-097 point 3. Scripts neufs, hors des dossiers de données : `contenu-23-d097-scripts/` (`fenetres.py`, `entrer.py`, `cles.py`, `demarrer.sh`) ; sorties dans `contenu-23-d097/` (scratchpad). Aucun commit par Contenu.*
+
+### 1. Les fenêtres, par script (`fenetres.py` ; sortie `contenu-23-d097/fenetres.txt` et `fenetres.json`)
+
+- **Deux rangements.** Actuel (D-081 point 3) : jour 26 = case à pourvoir, T39 au jour 27, T38 au jour 28. Avancé (D-097 point 3) : T39 au jour 26, T38 au jour 27, jour 28 = case à pourvoir. Jours 1 à 25 : le lot.
+- **Fenêtres.** Celle qui finit au jour k couvre les jours max(1, k − 55) à k : depuis le premier jour du lot tant que k < 56, puis 56 jours. k va de 1 à 110 : au-delà de 83, aucune fenêtre ne touche les jours 26 à 28 ; à 110, la dernière qui touche un jour connu de la table.
+- **Écart** : |sens 0 − sens 1|, textes du jour seuls (mesure de C23) ; chaque compte refait avec les trois textes d'entrée en plus (ce que tout joueur a vu).
+- **Trois comptes.** M1, les textes seuls (le lot, T39, T38 ; tout le reste vide). M2, plus les cases prévues de la table (jours 29 à 55 : des cibles, aucune n'est un texte). M3, plus la cible que la table donne à la case à pourvoir, mise au jour 26 dans le rangement actuel.
+- **Résultat : dans les six comptes, pour les huit tensions, le plus grand écart est le même dans les deux rangements.** Seules changent des fenêtres de bord (jours 1-26, 1-27, 27-82, 28-83) :
+  - « État ou privé » (T39) : 2 et 2 sur la table (M2), atteint sur 34 fenêtres, puis 36 (s'ajoutent 1-26 et 27-82) ; 3 et 3 sur les textes seuls (M1), sur les fenêtres complètes qui finissent aux jours 58 à 61, où les jours encore vides ne comptent pour rien.
+  - « indépendance ou ouverture » (T38) : 3 et 3 (M1 et M2), atteint sur 6 fenêtres de la table, puis 4 (sortent 1-27 et 28-83) ; 4 et 4 avec l'entrée (T03).
+  - M3 seulement : la cible de la case à pourvoir (« égalité ou mérite ») change quatre fenêtres de bord ; plus grand écart inchangé (1, ou 2 avec l'entrée).
+- **Sensibilité** : la case à pourvoir prend n'importe quelle tension permise des deux côtés (ni « État ou privé » ni « indépendance ou ouverture »), de l'un ou l'autre sens, au jour 26 ou au jour 28 : aucun plus grand écart ne grandit (M1 et M2).
+- **Si la case 28 reçoit le sens 0 d'« État ou privé »** (première priorité de D-097 point 1) : plus grand écart de la tension 2 (M1 : 2 au lieu de 3 ; M2 : 2, ce texte prenant la case prévue de ce sens du jour 41) ; sur le lot des jours 1 à 28, 3 contre 4.
+- Le calcul à la main du 23 décembre est confirmé, chiffre pour chiffre, sur la table (M2).
+
+### 2. Le doute de Game design (« deux textes du sens manquant entre les jours 28 et 55 »)
+
+- **Ce ne sont pas des textes : ce sont deux cases prévues de la table**, « État ou privé », sens 0 : jour 41 (« remplacement O », à remplacer, aucun candidat) et jour 52 (candidat 7880, à lire, que le vingt-deuxième agent lit plutôt « indépendance ou ouverture »). Aucune n'est écrite. Aucune fiche de ce sens au lot, en attente (restent 7260 et T15) ni parmi les retirées. « Aucun texte de ce sens n'est en stock » est juste ; la ligne 3 du calcul à la main comptait des cases sans le dire.
+- **Sur les textes seuls**, la fenêtre des jours 27 à 82 passe de 0–1 à 0–0 : l'écart rétrécit.
+- **Si ces deux cases devenaient des textes** : sur les jours 1 à 55, 4 contre 4 (égalité) ; sur le lot écrit des jours 1 à 27, toujours 2 contre 4. La fenêtre 27-82 passerait de 2–1 à 2–0, sans que le plus grand écart de la tension dépasse 2.
+- **Donc l'écart de 2 contre 4 est réel sur le lot écrit**, et la condition 1 de Game design (aucun nouveau texte du sens 1 de cette tension tant qu'il dure) s'applique telle quelle.
+
+### 3. L'entrée
+
+- **`contenu-22-scripts/essai_avance.py` sur le dépôt**, sortie à part (`contenu-23-d097/depot-sortie/`) : il écrit avec une indentation de 2 et copie deux fichiers, il ne peut donc pas écrire sur le dépôt lui-même.
+- **`entrer.py`** vérifie que cette sortie ne diffère du dépôt que par T39 et T38 ajoutées (rangs 26 et 27 ; fiches identiques, rang à part, à celles en attente), la commission des affaires étrangères (`PO59047`) et les deux cases retirées (« remplacement M » et « remplacement R »). Il écrit la source et les cases prévues au format du dépôt (indentation 1), avec les notes d'entrée : « Attente » devient « Entrée », « Place » est mise à jour (comme le vingt et unième agent). Puis il retire les deux fiches de `source/en-attente/` (restent 7260 et T15). Les notes n'entrent pas dans l'empreinte.
+- **Répété d'abord sur une copie** (`contenu-23-d097/repetition/`) : même source, mêmes cases, même table, même lot que sur le dépôt.
+- **`planifier.py`** : ordre trouvé à l'essai 1, 59 cases ; table identique à celle de l'essai du 23 décembre (`contenu-22/essai-avance/table.json`). `table_md.py` refait `table.md`.
+- **`construire.py --premier-jour 2026-12-21 --premier-jour 2026-12-22`** : 30 textes, **0 bloquant**.
+- **Rien d'autre ne bouge.** Dans `lot-test.json`, les 28 textes déjà au lot sont identiques, empreinte comprise, dans le même ordre ; T39 (`f3e0ec43`) et T38 (`b1d8d94c`) s'ajoutent ; la liste des commissions gagne la seule commission des affaires étrangères. Le lot est identique à celui de l'essai du 23 décembre.
+- **Voisinage** : jour 25 « indépendance ou ouverture », jour 26 « État ou privé », jour 27 « indépendance ou ouverture » ; aucune tension deux jours de suite, aucun orateur deux jours de suite (vérifié par script sur tout le lot).
+- **Calendrier** : T39 s'ouvre le 15 janvier 2027 à 18h avec P = 21, le 16 avec P = 22 ; T38 le 16, ou le 17. Le dernier jour de jeu servi est le 17 janvier (P = 21) ou le 18 (P = 22).
+
+### 4. Les confirmations (6 clés neuves, 24 en tout)
+
+Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 constats bloquants, exactement ces six, les mêmes au 21 et au 22.
+- `C18:T39:f3e0ec43:titre` : « Mayotte » au titre, un département français ; D-053 point 2 : aucune nationalité n'est visée (note « Titre »).
+- `C27:T39:f3e0ec43:vote.date` : vote du 27 juin 2025, servi le 16 janvier 2027 (P = 21) ou le 17 (P = 22), donc plus de 18 mois ; D-074 point 2 : 2 votes de plus de 18 mois sur 30 textes (T28, T39), plafond 6.
+- `C18:T38:b1d8d94c:titre` et `C18:T38:b1d8d94c:lignes[0]` : « Géorgie » et « géorgien » ; D-053 point 2 : la résolution vise un gouvernement, pas une nationalité (note « Titre »).
+- `C24:lot:-:tension:SO:6` et `C24:lot:-:tension:EP:6` : sixième texte de chacune de ces deux grandes tensions, avant n = 41 (b1 ; D-074 point 5, concentration sur quatre tensions, arbitrage de l'équipe à ratifier).
+
+### 5. Contrôles
+
+- **Serveur** (`node outils/controle-textes.ts textes/a-ne-pas-ouvrir/lot-test.json --lancement --comptes`), premier jour au 22 puis au 21 décembre, avec et sans `--organes` : **OK**, 30 textes, aucune clé à confirmer ni sans objet (`contenu-23-d097/serveur-*.txt`).
+- **Vrai démarrage du serveur** (`src/serveur/principal.ts`, `demarrer.sh`) sur une base PostgreSQL jetable et neuve (`jeu/src/base/LISEZMOI.md`), `PREMIER_JOUR` au 22 puis au 21 décembre : migrations, rôles, « textes importes » (30 textes et 27 jours de calendrier : du 23 décembre au 18 janvier, puis du 22 décembre au 17 janvier), « pret » (`contenu-23-d097/demarrage-2026-12-2x.log`). Bases effacées ; la base jetable, trouvée arrêtée, est arrêtée.
+- **`npm run -s controle`** dans `jeu/` : **code 0**, avant le geste, après le geste, et après l'écriture de ce journal (`contenu-23-d097/npm-controle-avant.txt`, `npm-controle-apres.txt`, `npm-controle-journal.txt`).
+- Notes non bloquantes de `construire.py` : C23 sur le lot écrit, « État ou privé » 2 sens 0 pour 4 sens 1 et « indépendance ou ouverture » 4 pour 2 (lot de lancement jugé sur ce qui reste possible) ; C22, Horizons & Indépendants à 6 raisons (bornes 7,3 à 14,5) ; C24 sur la table entière, SR à 9 et T à 4, déjà notés.
+
+### 6. Ce qui reste
+
+- **Jour 28 : case à pourvoir** (D-097 point 3), d'une autre tension que « indépendance ou ouverture ». Première priorité (D-097 point 1) : le sens 0 d'« État ou privé ». Aucun texte propre en stock ; votes nouveaux à partir du 5 janvier ; question au porteur au plus tard le 3 janvier, sans nommer de tension.
+- **Échéance pour ce sens** : sur les textes seuls, si aucun texte de sens 0 d'« État ou privé » n'entre avant le jour 58, les fenêtres complètes qui finissent aux jours 58 à 61 seraient à 1 contre 4, dans les deux rangements. À dire à Game design pour la condition 2 (la question au porteur tant qu'une case libre reste dans la fenêtre).
+- **À chaque case pourvue** : refaire ce calcul par script (`fenetres.py`, à adapter aux textes qui bougent).
+- **Mise en service** : dans une version suivante, avec un nouvel « allez-y » écrit du porteur (D-097 point 3 ; D-082 point 1). La branche d'installation n'est pas touchée.
+- **Dépassés, non touchés** : dans `verifications/a-traiter.md`, « T39 et T38 attendent le jour 26 » et « À arbitrer par l'équipe, tout de suite : avancer T39… » ; dans les fiches, les notes « Choix » et « Âge » (et « Tension (seconde lecture) » pour T39), écrites avant l'avance, que la note « Place » signale.
