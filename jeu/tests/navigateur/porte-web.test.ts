@@ -1149,14 +1149,16 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         await attendreEcran(page, 'accueil');
         await attendre(async () => (await retraits(page)) === 1);
         assert.equal(await range(page), null, 'le jeton de l’icône est effacé');
-        assert.deepEqual(deconnexions(d.recus), [ANCIEN], 'une demande, avec le jeton de l’onglet');
+        await attendre(() => deconnexions(d.recus).length === 2);
+        assert.deepEqual(deconnexions(d.recus), [ANCIEN, NOUVEAU], 'la session de l’onglet, puis celle du jeton rangé, celui de l’icône (revue de code de D-109, constat 4)');
+        assert.equal(d.valables.size, 0, 'plus aucune session au serveur, avant même le retour de l’icône');
         assert.ok(!d.refus.includes('POST /api/deconnexion'), 'le serveur répond ok, sans 401');
-        // L'icône, qui tient encore sa session, la quitte à son retour au premier plan, et la ferme au serveur.
+        // L'icône, qui tient encore son jeton, la quitte à son retour au premier plan : sa fermeture trouve la session
+        // déjà fermée, et le serveur répond ok.
         await auPremierPlan(d.icone);
         await attendreEcran(d.icone, 'accueil');
-        await attendre(() => deconnexions(d.recus).length === 2);
-        assert.deepEqual(deconnexions(d.recus), [ANCIEN, NOUVEAU]);
-        assert.equal(d.valables.size, 0, 'plus aucune session au serveur');
+        await attendre(() => deconnexions(d.recus).length === 3);
+        assert.deepEqual(deconnexions(d.recus), [ANCIEN, NOUVEAU, NOUVEAU]);
         assert.equal(await retraits(d.icone), 0, 'l’icône ne retire rien : l’onglet l’a fait');
         assert.deepEqual(d.abonnes(), [ANCIEN, NOUVEAU], 'rien d’autre n’est envoyé');
         assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
@@ -1181,12 +1183,14 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         await attendre(async () => (await retraits(page)) === 1);
         assert.equal(await range(page), null, 'le jeton de l’icône est effacé');
         assert.equal(await marque(page), null, 'la marque part');
-        assert.deepEqual(deconnexions(d.recus), [null], 'la demande part sans jeton, et le serveur répond ok');
+        await attendre(() => deconnexions(d.recus).length === 2);
+        assert.deepEqual(deconnexions(d.recus), [null, NOUVEAU], 'la demande part sans jeton, puis une seconde ferme la session du jeton rangé');
+        assert.equal(d.valables.size, 0, 'plus aucune session au serveur');
         // L'icône suit à son retour.
         await auPremierPlan(d.icone);
         await attendreEcran(d.icone, 'accueil');
-        await attendre(() => deconnexions(d.recus).length === 2);
-        assert.deepEqual(deconnexions(d.recus), [null, NOUVEAU]);
+        await attendre(() => deconnexions(d.recus).length === 3);
+        assert.deepEqual(deconnexions(d.recus), [null, NOUVEAU, NOUVEAU]);
         assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
       } finally {
         await d.onglet.fermer();
@@ -1258,6 +1262,9 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         await attendreEcran(page, 'accueil');
         await attendre(async () => (await retraits(page)) === 1);
         assert.equal(await range(page), NOUVEAU, 'le stockage n’a rien effacé');
+        await attendre(() => deconnexions(d.recus).length === 2);
+        assert.deepEqual(deconnexions(d.recus), [ANCIEN, NOUVEAU], 'la session du jeton resté rangé est fermée au serveur');
+        assert.equal(d.valables.size, 0);
         assert.deepEqual([d.onglet.erreurs, d.erreursIcone], [[], []]);
       } finally {
         await d.onglet.fermer();

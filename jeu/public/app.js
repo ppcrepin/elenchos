@@ -350,6 +350,9 @@ async function rangerJeton(jeton) {
 async function oublierJeton(o = {}) {
   const ici = client.jetonActuel();
   const toutLeNavigateur = o.toutLeNavigateur === true;
+  // La porte web, « Me déconnecter » : le jeton rangé, lu avant qu'il parte, pour fermer aussi sa session au serveur
+  // s'il n'est pas celui de cette page (revue de code de D-109, constat 4). Dans l'application, rien n'est lu.
+  const range = toutLeNavigateur && gestes.web ? await natif.lireJeton().catch(() => null) : null;
   oublierLaSession();
   memoire.sessionVue = 'aucune';
   memoire.jetons += 1;
@@ -365,8 +368,11 @@ async function oublierJeton(o = {}) {
   // laisse celui d'un autre onglet ou de l'icône installée, et l'abonnement est le sien. Dans l'application, `web`
   // n'existe pas : rien n'est lu.
   if (gestes.web) {
-    const range = toutLeNavigateur ? null : await natif.lireJeton().catch(() => null);
-    if (range === null || range === ici) await gestes.web.desabonner().catch(() => undefined);
+    // Une seconde fermeture, avec ce jeton : elle ne fait pas attendre l'écran, et le serveur répond `ok` même si la
+    // session n'existe plus. L'autre page suit à son retour, comme sans elle (C6).
+    if (range !== null && range !== ici) void client.appeler('POST /api/deconnexion', null, { jeton: range });
+    const reste = toutLeNavigateur ? null : await natif.lireJeton().catch(() => null);
+    if (reste === null || reste === ici) await gestes.web.desabonner().catch(() => undefined);
   }
 }
 
