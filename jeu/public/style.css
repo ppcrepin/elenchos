@@ -51,7 +51,7 @@ h1:focus, h2:focus { outline: none; }
 .ecran { height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; background: var(--screen);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-  padding: 12px var(--gouttiere) 12px; display: flex; flex-direction: column; gap: 10px;
+  padding: 8px var(--gouttiere) 8px; display: flex; flex-direction: column; gap: 8px;
   background:
     linear-gradient(var(--screen) 30%, transparent) center top,
     linear-gradient(transparent, var(--screen) 70%) center bottom,
@@ -153,13 +153,13 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
    maintenant ; rond creux = à venir ; rond en tirets = rien à deviner. Filet : double trait caramel = posé ; pointillé =
    à poser. Les états se lisent à la forme, au trait, à la graisse, jamais à la seule couleur. Ses variables
    (--frise-…, --soir-…) sont dans le bloc « Ta journée », en fin de fichier. */
-.frise { display: grid; gap: 6px; padding: 2px 0; }
+.frise { display: grid; gap: 4px; padding: 0; }
 /* trois colonnes égales : les ronds tombent à 1/6, 1/2 et 5/6 de la largeur, à égale distance (avant le 24 décembre
    2026 : 137 px puis 103 px sur un iPhone SE ; aujourdhui-revu-ux-da.md, partie 1.2) */
 .frise-etapes { list-style: none; margin: 0; padding: 0; display: grid; align-items: start;
   grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .station { position: relative; display: grid; justify-items: center; row-gap: 1px; min-width: 0; padding: 0 2px; text-align: center; }
-.station .rond-etape { position: relative; z-index: 1; box-sizing: border-box; width: 32px; height: 32px; margin-bottom: 4px;
+.station .rond-etape { position: relative; z-index: 1; box-sizing: border-box; width: 32px; height: 32px; margin-bottom: 2px;
   border-radius: 50%; display: grid; place-items: center; border: 4px double var(--muted); background: var(--screen);
   color: var(--muted); font: italic 500 0.95rem/1 var(--ft); }
 .station .verbe { font: 400 0.9375rem/1.2 var(--fb); color: var(--ink); }
@@ -395,12 +395,32 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .phrase-du-jour { display: grid; gap: 0; }
 .phrase-du-jour > .p { font: italic 500 1.05rem/1.4 var(--ft); margin: 0; text-wrap: pretty; }
 .phrase-du-jour > .link { margin-top: -4px; font-size: 0.9rem; }
-/* qui a déjà joué : les ronds de serviette à 28 px, côte à côte ; la phrase dit les noms */
+/* qui a déjà joué : les ronds de serviette à 26 px, côte à côte ; la phrase dit les noms */
 .deja { display: flex; align-items: center; gap: 10px; }
 .deja .pile { display: flex; flex: none; gap: 4px; }
-.deja .pile .dot { width: 28px; height: 28px; font-size: 0.8rem; border-width: 3px; }
+.deja .pile .dot { width: 26px; height: 26px; font-size: 0.8rem; border-width: 3px; }
 .deja > .p { margin: 0; font-size: 0.9rem; color: var(--muted); }
 /* 1.13 : la raison d'inviter, au-dessus du bouton, sans cadre */
 .bas .raison-inviter { margin: 0; text-wrap: pretty; }
 /* 1.12, 5.12 : « Rien à deviner… », sans cadre : la frise le dit aussi (rond en tirets) */
 .rien-a-deviner { margin: 0; text-wrap: pretty; }
+
+/* Aucune page ne défile (D-112 ; la seconde maquette d'UX et de la Direction artistique, aujourdhui-revu-ux-da-2.md,
+   partie 1.5, « le resserrement général », mêmes valeurs que l'audit du défilement, partie 3.1). Les marges et écarts
+   de .corps, de la frise et de ses ronds sont resserrés à leur place, plus haut ; ici, ce qui ne vaut que pour
+   certains écrans. */
+/* la rangée « Famille ✓ · Amis » sous la frise ne se répète pas sur l'attente : tout y est fait */
+[data-ecran="en_attendant"] .steps { display: none; }
+/* les très petites hauteurs (un Android de 360 × 640 dans Chrome) : on resserre encore, sans rien retirer */
+@media (max-height: 660px) {
+  .corps { gap: 6px; }
+  .hd-titre { font-size: 1.15rem; }
+  .station .verbe { font-size: 0.85rem; }
+  .soiree { padding-top: 12px; padding-bottom: 10px; }
+}
+/* l'attente sur l'iPhone SE (667 px de haut) : 1.13 avec « Revoir la révélation » et le défi d'un autre cercle
+   dépassait de 8 px ; les écarts de l'attente seule prennent les valeurs des très petites hauteurs (lot A) */
+@media (max-height: 700px) {
+  [data-ecran="en_attendant"] .corps { gap: 6px; }
+  [data-ecran="en_attendant"] .soiree { padding-top: 12px; padding-bottom: 10px; }
+}

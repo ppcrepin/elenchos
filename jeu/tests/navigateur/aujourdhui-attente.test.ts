@@ -369,6 +369,13 @@ describe('l’attente se voit d’un bloc, sans défiler (D-112)', () => {
     { cas: '1.13, le message à demander', a: incomplet() },
     { cas: '1.13, le message déjà accordé', a: incomplet(), accord: 'deja' },
     { cas: '1.13, le vote d’hier ce soir', a: incomplet({ compteARebours: 'revelation', ceSoir: 'vote' }) },
+    { cas: '1.13, « Revoir la révélation » et le défi d’un autre cercle à finir',
+      a: incomplet({ compteARebours: 'revelation', ceSoir: 'vote' }, { revoirRevelation: 'revoir' }), defi: true },
+    { cas: '1.13, deux cercles incomplets et « Revoir la révélation »',
+      a: incomplet({ compteARebours: 'revelation', ceSoir: 'vote', dejaJoue: [{ cercle: 'Famille', visages: [THOMAS] }, { cercle: 'Amis', visages: [v('g', 'Léa', 'L')] }] },
+        { revoirRevelation: 'revoir', repere: { deviner: 'rien', repondre: 'fait', cercles: [{ nom: 'Famille', etat: 'fait' }, { nom: 'Amis', etat: 'fait' }] } }) },
+    // Hors de la liste, nommé dans le rapport du lot A : 1.13 avec deux cercles incomplets, « Revoir » ET le défi d'un
+    // troisième cercle dépasse encore de 22 px sur l'iPhone SE (le cas le plus chargé qu'on sache construire).
   ];
   for (const f of FORMATS) {
     for (const theme of ['clair', 'sombre'] as Theme[]) {
