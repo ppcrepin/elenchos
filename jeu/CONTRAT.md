@@ -983,7 +983,7 @@ Sur la porte web :
 - **`VAPID_CLE_PUBLIQUE`** (65 octets en base64url, 87 signes, qui commencent par « B ») et **`VAPID_CLE_PRIVEE`** (32 octets, 43 signes) se posent chez Scalingo, par le porteur. Les agents ne voient jamais la clé privée (D-048).
 - Lues seulement si `VOIE_WEB=oui`. Elles doivent aller ensemble : le serveur recalcule la clé publique à partir de la privée. Absentes, illisibles ou dépareillées, elles sont nommées au démarrage, et la porte marche sans message.
 - Le journal du démarrage dit `{"evenement":"demarrage","detail":"porte web","nombre":1}` (1 : avec message ; 0 : sans), jamais une valeur.
-- **Les tirer** : la page `GET /preparer-message`, servie seulement porte allumée et clés absentes, tire la paire dans le navigateur du porteur et n'envoie rien (aucun échange permis par sa règle de chargement). Ou, avec Node, `node outils/cles-message-web.ts`, sans réseau. Le pas-à-pas du porteur : `docs/etape-6/porte-web-cles-pas-a-pas.md`.
+- **Les tirer** : la page `GET /preparer-message`, servie seulement porte allumée et clés absentes, tire la paire dans le navigateur du porteur et n'envoie rien (aucun échange permis par sa règle de chargement). Ou, avec Node, `node outils/cles-message-web.ts`, sans réseau. Le guide du porteur : `docs/etape-6/sortie/porte-web-allumer.md` (il remplace `docs/etape-6/porte-web-cles-pas-a-pas.md`).
 - **Changer la paire** rend caducs tous les abonnements des navigateurs : la page doit se réabonner quand `cleWeb` n'est plus celle de son abonnement (Front-end).
 
 ### C10. L'invitation

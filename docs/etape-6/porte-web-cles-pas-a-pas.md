@@ -1,5 +1,7 @@
 # Le message de 18h dans le navigateur : poser les deux clés
 
+> **Remplacé le 23 décembre 2026** par `docs/etape-6/sortie/porte-web-allumer.md` : ce pas-à-pas suppose un gestionnaire de mots de passe que le porteur n'a pas. Gardé pour mémoire ; ne pas l'envoyer.
+
 *Pas-à-pas pour vous, sur votre PC Windows. Écrit par Back-end le 22 décembre 2026. Durée : 15 minutes. Coût : 0 €. Rien à installer, rien à créer chez Google.*
 
 ## Ce que vous allez faire
