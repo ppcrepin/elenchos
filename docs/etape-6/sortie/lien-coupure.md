@@ -6,9 +6,9 @@ Ce lien sert seulement si les données fuient. Vous le gardez dans un e-mail à 
 
 **Ce que ça coûte.** Une commande chez Scalingo, environ une minute : 0 € pendant l'essai gratuit, moins d'un centime après.
 
-**Ce que fait la ligne.** Elle fabrique le lien et vérifie que le jeu le reconnaît. Elle ne coupe pas le jeu. Une limite : le vrai jeu n'aura jamais été coupé avant une vraie fuite. Des tests coupent et rouvrent une copie du jeu à chaque mise à jour, par le même code.
+**Ce que fait la ligne.** Elle fabrique le lien et vérifie que le jeu le reconnaît. Elle ne coupe pas le jeu. Une limite : le vrai jeu n'aura jamais été coupé avant une vraie fuite. À chaque mise à jour, des tests coupent et rouvrent le vrai serveur, sur une fausse base. L'équipe refait aussi l'essai sur une vraie base, sur sa machine.
 
-**Ce que vous ne faites jamais.** Transférer cet e-mail, m'envoyer le lien, ou m'envoyer une capture où il se voit : la fenêtre PowerShell, l'onglet **Activity** de Scalingo. Qui a le lien peut couper le jeu.
+**Ce que vous ne faites jamais.** Transférer cet e-mail, m'envoyer le lien, ou m'envoyer une capture où il se voit : la fenêtre PowerShell, l'onglet **Activity** de Scalingo. Qui a le lien peut couper le jeu, et le rouvrir.
 
 ---
 
