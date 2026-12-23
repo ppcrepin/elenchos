@@ -1010,6 +1010,16 @@ Source : `docs/etape-6/message-compte-test.md` (rapport de Game design `rapports
 4. **Ne change pas** : D-102 point 3 (l'invitation et l'effacement restent au porteur) ; D-109 ; D-110.
 5. **Numérotation** : la précision de D-109 point 1 annoncée par la revue de code prend le numéro libre suivant.
 
+### D-112 — Aucune page ne défile : chaque écran tient d'un bloc · Décidé (23 décembre 2026, vers 22h15)
+
+Le porteur, mot pour mot : « en terme d'UX, je veux qu'il n'ait pas à défiler vers le haut ou le bas les différentes pages. Tout doit apparaître d'un bloc visible. » Il l'avait déjà dit le même soir (« il faut parfois monter et descendre l'écran alors que j'aimerais que tout tienne dans l'écran »).
+
+1. **Chaque écran du jeu tient dans la hauteur visible, sans défiler**, sur l'iPhone comme dans Chrome sur Android, de la taille de l'iPhone SE (375 × 667) aux grands écrans, avec la taille de texte par défaut. Le bouton principal est toujours visible.
+2. **Pour y arriver**, dans cet ordre : resserrer la mise en page ; couper des mots (UX) ; répartir un contenu long sur plusieurs écrans qu'on tourne, plutôt que sur une page qui défile. Une liste longue (l'historique, les titres passés) se montre par pages.
+3. **Exceptions à nommer par l'équipe et à présenter au porteur**, une par une, avec la raison : par exemple les pages de droits (« Qui, durée, droits »), dont le texte est imposé, et le texte agrandi par le joueur dans les réglages de son téléphone (accessibilité). Dans ce dernier cas, le défilement reste possible en secours, pour que rien ne devienne inaccessible.
+4. **Touche** : D-014 (les maquettes), D-104 (les écrans de la mise à jour du 24) et le plan du jeu entier (`docs/etape-6/plan-jeu-entier-avant-sortie.md`, lots 5 et 6 : « l'historique peut défiler » ne tient plus). S'applique à la construction de D-110.
+5. **Numérotation** : la précision de D-109 point 1 prend le numéro libre suivant (D-113 au moins).
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
