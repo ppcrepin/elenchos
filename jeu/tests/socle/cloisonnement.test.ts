@@ -206,6 +206,9 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await rien('DELETE FROM membre WHERE id = $1', [m.b.membres.get(m.ines.id)]);
       await rien('UPDATE carte SET passee = true WHERE manche_id = $1', [m.mancheB]);
       await rien('UPDATE invitation SET invite_joueur_id = $1, lie_le = now() WHERE id = $2', [m.marie.id, m.invitations.invEnAttenteB.id]);
+      // Le jeu n'a plus le droit d'effacer un abonnement (revue de code de l'intégration du 24 décembre 2026, constat 2) :
+      // en mode « roles », ce refus vient du droit (42501) et ne prouve plus la règle par ligne. Le mode « repli », sans
+      // droit par commande, la prouve encore (revue de ses corrections, constat F).
       await rien('DELETE FROM abonnement WHERE joueur_id = $1', [m.lea.id]);
       // Poser sur sa carte le visage d'un membre d'un autre cercle : refusé par la base (EL005), sans valeur.
       await assert.rejects(commeJoueur(base, m.marie.id, (c) => c.query('UPDATE carte SET visage_membre_id = $1 WHERE id = $2',

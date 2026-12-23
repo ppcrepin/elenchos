@@ -63,9 +63,12 @@ export const DROITS: Record<Module, DroitsModule> = {
       repondre_ouvert: ['SELECT', 'INSERT', 'UPDATE(ouvert_le)'],
       reprise_revelation: ['SELECT', 'INSERT', 'UPDATE(etape)'],
       // Le jeton d'appareil se remplace sans effacer la ligne, ni donc l'envoi du soir qui la verrouille (routes.ts).
-      abonnement: ['SELECT', 'INSERT', 'UPDATE(jeton)', 'DELETE'],
+      // Le jeu n'efface jamais un abonnement : il part avec sa session ou son joueur (clé étrangère, au nom du
+      // propriétaire de la table), ou par l'envoi et le ménage (revue de code de l'intégration du 24 décembre 2026,
+      // constat 2).
+      abonnement: ['SELECT', 'INSERT', 'UPDATE(jeton)'],
       // L'abonnement d'un navigateur (la porte web, migration 0012) : de même, il se remplace sans effacer la ligne.
-      abonnement_web: ['SELECT', 'INSERT', 'UPDATE(jeton_web, cle_publique, cle_auth)', 'DELETE'],
+      abonnement_web: ['SELECT', 'INSERT', 'UPDATE(jeton_web, cle_publique, cle_auth)'],
       message_coupe: ['SELECT', 'INSERT', 'DELETE'],
       mesures_refusees: ['SELECT', 'INSERT', 'DELETE'], // le refus des mesures, posé et retiré par le joueur (D-066)
     },
