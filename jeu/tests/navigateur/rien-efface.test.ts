@@ -428,3 +428,74 @@ describe('un envoi resté sans réponse, puis un refus faute de session : l’é
     }
   }
 });
+
+/** Le retour au premier plan : `resume` de Capacitor sur l'iPhone, `visibilitychange` dans Chrome ; puis l'état relu. */
+async function auPremierPlan(page: Page, porte: Porte, srv: ReturnType<typeof serveur>): Promise<void> {
+  const avant = srv.jetons('GET /api/etat').length;
+  await page.evaluate(porte === 'web' ? "document.dispatchEvent(new Event('visibilitychange'))" : "globalThis.__fauxPont.emettre('App', 'resume', {})");
+  await attendre(() => srv.jetons('GET /api/etat').length > avant);
+  await page.waitForTimeout(400);
+}
+
+const ecranNom = (page: Page) => page.locator('section.ecran').getAttribute('data-ecran');
+
+describe('un refus reste jusqu’à « Fermer », même au retour au premier plan ; « C’est effacé. » part (revue de code, constat 2)', () => {
+  for (const porte of PORTES) {
+    const ici = porte === 'web' ? 'Chrome' : 'iPhone';
+    for (const [entree, ecranRefus, ecranIncertain] of [['reglages', 'rien_efface', 'efface_incertain'], ['provisoire_carte', 'entree_rien_efface', 'entree_efface_incertain'],
+      ['provisoire_compte', 'compte_rien_efface', 'compte_efface_incertain']] as const) {
+      for (const incertain of [false, true]) {
+        test(`${ici} : ${entree}, ${incertain ? 'le cas incertain' : '« Rien n’a été effacé. »'}`, async () => {
+          const provisoire = entree !== 'reglages';
+          const srv = serveur(porte, entree, { perdre: incertain });
+          const o = await ouvrir(porte, srv, provisoire);
+          try {
+            const page = o.page;
+            const { confirmation, bouton } = await versLaConfirmation(page, porte, entree);
+            await attendreEcranCharge(page, confirmation);
+            if (incertain) {
+              await page.getByRole('button', { name: bouton, exact: true }).click();
+              await attendre(async () => (await texte(page)).includes('elenchos ne répond pas pour l’instant.'));
+            } else {
+              srv.tuer();
+            }
+            await page.getByRole('button', { name: bouton, exact: true }).click();
+            const attendu = incertain ? ecranIncertain : ecranRefus;
+            await attendreEcranCharge(page, attendu);
+            // Le joueur quitte l'application, puis revient : l'état relu ne connaît plus de session, et l'écran reste.
+            await auPremierPlan(page, porte, srv);
+            await verifie(page, porte, attendu);
+            assert.equal(await ecranNom(page), attendu);
+            await auPremierPlan(page, porte, srv);
+            assert.equal(await ecranNom(page), attendu, 'et encore à un second retour');
+            // « Fermer » : l'accueil, et rien ne revient ensuite.
+            await page.getByRole('button', { name: 'Fermer' }).click();
+            await verifie(page, porte, 'accueil');
+            await auPremierPlan(page, porte, srv);
+            assert.equal(await ecranNom(page), 'accueil');
+            assert.deepEqual(o.erreurs, []);
+          } finally {
+            await o.fermer();
+          }
+        });
+      }
+    }
+    test(`${ici} : « C’est effacé. » part au retour au premier plan, comme avant ; c’est l’accueil`, async () => {
+      const srv = serveur(porte, 'reglages');
+      const o = await ouvrir(porte, srv, false);
+      try {
+        const page = o.page;
+        await versLaConfirmation(page, porte, 'reglages');
+        await attendreEcranCharge(page, 'effacer');
+        await page.getByRole('button', { name: 'Tout effacer', exact: true }).click();
+        await attendreEcranCharge(page, 'efface');
+        assert.equal(srv.effaces(), 1);
+        await auPremierPlan(page, porte, srv);
+        await verifie(page, porte, 'accueil');
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+});

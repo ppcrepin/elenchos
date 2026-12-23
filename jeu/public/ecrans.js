@@ -20,11 +20,11 @@
 import { bandeauReseau } from './composants.js';
 import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui, oublierAujourdhui } from './ecrans/aujourdhui.js';
 import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierLeCercle } from './ecrans/cercles.js';
-import { oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte } from './ecrans/compte.js';
+import { oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte, refusGarde as refusGardeDuCompte } from './ecrans/compte.js';
 import { oublierDeviner } from './ecrans/deviner.js';
-import { carte, entree, finEntree, lien, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefi, oublierLeDefi } from './ecrans/entree.js';
+import { carte, entree, finEntree, lien, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefi, oublierLeDefi, refusGarde as refusGardeDuDefi } from './ecrans/entree.js';
 import { chargerMoi, ongletMoi, quitterMoi } from './ecrans/moi.js';
-import { finDuTest, oublierLaFinDEffacement as oublierLaFinDEffacementDesReglages, oublierLeCompte } from './ecrans/reglages.js';
+import { finDuTest, oublierLaFinDEffacement as oublierLaFinDEffacementDesReglages, oublierLeCompte, refusGarde as refusGardeDesReglages } from './ecrans/reglages.js';
 import { oublierRepondre } from './ecrans/repondre.js';
 import { oublierLaRevelation, revelation, revelationPrendLaMain } from './ecrans/revelation.js';
 import { accueil, appareil, chargement, horsLigne, injoignable, miseAJour } from './ecrans/socle.js';
@@ -71,7 +71,9 @@ function point(vue, g) {
 
 /** L'état relu ne connaît plus de session (app.js) : aucun « C'est effacé. » laissé sans « Fermer » ne reste, celui des
  *  Réglages, du parcours de compte ou du défi (seconde revue de code du 23 décembre 2026, constat 1). L'écran de fin
- *  reste tant que l'état n'est pas relu ; relu (le retour au premier plan, le réseau revenu), c'est l'accueil. */
+ *  reste tant que l'état n'est pas relu ; relu (le retour au premier plan, le réseau revenu), c'est l'accueil. Un refus
+ *  d'effacer (« Rien n'a été effacé. », ou le cas incertain), lui, reste jusqu'à « Fermer », par-dessus l'accueil
+ *  (`dessiner` ; revue de code de « Rien n'a été effacé », constat 2). */
 export function oublierLesFinsDEffacement() {
   oublierLaFinDEffacementDesReglages();
   oublierLaFinDEffacementDuCompte();
@@ -126,7 +128,10 @@ export const ECRANS = Object.freeze({
  * @param {Vue} vue @param {Gestes} g @returns {HTMLElement}
  */
 export function dessiner(vue, g) {
-  const e = ECRANS[vue.affichage.choix.ecran].dessiner(vue, g);
+  // Un refus d'effacer reste jusqu'à « Fermer » (constat 2) : l'état relu sans session mène à l'accueil, et c'est lui
+  // qui se montre à sa place. « Fermer » l'oublie, puis relit l'état : c'est alors l'accueil.
+  const refus = vue.affichage.choix.ecran === 'accueil' ? refusGardeDesReglages(vue, g) ?? refusGardeDuCompte(vue, g) ?? refusGardeDuDefi(vue, g) : null;
+  const e = refus ?? ECRANS[vue.affichage.choix.ecran].dessiner(vue, g);
   if (vue.affichage.bandeau !== null) e.insertBefore(bandeauReseau(vue.affichage.bandeau), e.firstChild);
   return e;
 }

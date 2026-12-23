@@ -105,9 +105,16 @@ export function oublierLaConnexion() {
 }
 
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du parcours de compte, laissé sans
- *  « Fermer », ne revient pas au défi suivant (seconde revue de code du 23 décembre 2026, constat 1). */
+ *  « Fermer », ne revient pas au défi suivant (seconde revue de code du 23 décembre 2026, constat 1). Un refus reste
+ *  jusqu'à « Fermer » (revue de code de « Rien n'a été effacé », constat 2 ; reglages.js, `oublierLaFinDEffacement`). */
 export function oublierLaFinDEffacement() {
-  if (memoire.etape === 'efface') oublier();
+  if (memoire.etape === 'efface' && !memoire.rienEfface) oublier();
+}
+
+/** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `dessiner`) : son écran,
+ *  ou null. @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
+export function refusGarde(vue, g) {
+  return memoire.etape === 'efface' && memoire.rienEfface ? dessinerEfface(vue, g) : null;
 }
 
 /** Tout oublier : le compte est créé, le cercle rejoint, ou la connexion fermée. */

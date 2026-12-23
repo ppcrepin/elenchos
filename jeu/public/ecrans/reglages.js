@@ -123,9 +123,17 @@ export function oublierLeCompte() {
 }
 
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. », laissé sans « Fermer », ne
- *  revient pas pour la personne suivante (seconde revue de code du 23 décembre 2026, constat 1). */
+ *  revient pas pour la personne suivante (seconde revue de code du 23 décembre 2026, constat 1). Un refus, « Rien n'a été
+ *  effacé. » ou le cas incertain, reste jusqu'à « Fermer » : l'accueil sans un mot ressemblerait à « c'est fait »
+ *  (revue de code de « Rien n'a été effacé », constat 2 ; avis d'UX, tout-effacer-cas-incertain.md, partie 2). */
 export function oublierLaFinDEffacement() {
-  if (memoire.ou === 'efface') oublier();
+  if (memoire.ou === 'efface' && !memoire.rienEfface) oublier();
+}
+
+/** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `dessiner`) : son écran,
+ *  ou null. @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
+export function refusGarde(vue, g) {
+  return memoire.ou === 'efface' && memoire.rienEfface ? dessinerEfface(vue, g) : null;
 }
 
 /** Tout oublier : après l'effacement ou la déconnexion, rien de l'ancien compte ne reste dans la mémoire (P-11). */

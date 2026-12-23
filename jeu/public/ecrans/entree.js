@@ -122,9 +122,16 @@ const memoire = {
 };
 
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du défi, laissé sans « Fermer »,
- *  ne revient pas (seconde revue de code du 23 décembre 2026, constat 1). */
+ *  ne revient pas (seconde revue de code du 23 décembre 2026, constat 1). Un refus reste jusqu'à « Fermer » (revue de
+ *  code de « Rien n'a été effacé », constat 2 ; reglages.js, `oublierLaFinDEffacement`). */
 export function oublierLaFinDEffacement() {
-  if (memoire.etape === 'efface') oublierLeDefi();
+  if (memoire.etape === 'efface' && !memoire.rienEfface) oublierLeDefi();
+}
+
+/** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `dessiner`) : son écran,
+ *  ou null. @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
+export function refusGarde(vue, g) {
+  return memoire.etape === 'efface' && memoire.rienEfface ? dessinerEffacerMesReponses(vue, g) : null;
 }
 
 /** Tout oublier : un nouveau lien, un défi fini (le compte créé, le cercle rejoint : 2-3), un refus. */
