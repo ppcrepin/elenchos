@@ -27,6 +27,12 @@ const JETON_APPAREIL = 'f'.repeat(63) + 'a';
  * plan-jeu-entier-avant-sortie.md, lot 0). Une route par ligne, avec le lot qui la sert : ce lot retire sa ligne, et
  * rien d'autre. Le premier test ci-dessous vérifie que le serveur sert toutes les autres routes `/api/` du contrat, et
  * aucune de celles-ci ; le suivant, que chacune répond `introuvable` ; le dernier, que le journal le dit sans donnée.
+ *
+ * LIMITE (revue de code du lot 0, constat 1). « Servie » veut dire ici « présente dans la table » : une coquille dont le
+ * traitement lève `PasEncoreConstruit` répond toujours `introuvable`, et passe pourtant ces trois tests une fois sa
+ * ligne retirée. Le lot qui sert une route ajoute donc un test socle qui en obtient une vraie réponse : un statut 200,
+ * avec des données. Un test générique ne le peut pas : sans session, la route répond `non_connecte` avant son
+ * traitement.
  */
 const PAS_ENCORE_SERVIES: readonly NomRoute[] = [
   'POST /api/proche', // lot 4, l'écran d'un proche (4.3)
@@ -273,6 +279,8 @@ describe('le serveur HTTP de l’étape 1', () => {
     s.horloge.regler(MARDI_15H);
   });
 
+  // Ce test lit le journal des tests d'avant : il échouerait lancé seul (les lignes « pas encore construit » viennent du
+  // test des routes qui répondent `introuvable`).
   test('le journal n’a reçu aucune valeur de joueur : ni jeton, ni pseudo, ni jeton d’appareil, ni adresse', async () => {
     const tout = s.journal.join('');
     for (const v of [JETON_APPAREIL, 'e'.repeat(64), 'Seul-Q7', 'Abo-Q7', m.marie.pseudo, m.paul.id, 'pseudo=x', '127.0.0.1']) {

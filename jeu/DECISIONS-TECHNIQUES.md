@@ -18,6 +18,9 @@
 - Un lot ne prend que son numéro, et aucun autre. Les lots 0, 5 et 6 n'ont pas de migration.
 - Le chargeur refuse les trous (`lireMigrations`, `src/base/migrations.ts`). Une migration ne fusionne donc qu'une fois toutes les plus basses sur `main`.
 - Si un numéro reste inutilisé, le gardien le libère et renumérote les suivants avant leur fusion. C'est permis tant qu'aucune de ces migrations n'a été jouée en ligne. Une migration jouée ne change plus.
+- **Dans sa copie, un lot écrit sa migration sous le premier numéro libre de cette copie**, et non sous son numéro réservé : sans cela, le chargeur refuse le trou, et aucun test avec base ne tourne. Le gardien la renumérote à la fusion.
+- **Le numéro ne s'écrit nulle part ailleurs** : ni dans le code, ni dans les tests, ni dans les commentaires. On écrit « la migration de Quitter », et l'on renvoie à cette section pour le numéro.
+- **Chaque lot dit « migration : oui ou non » dans son rapport, dès qu'il le sait.** Un numéro « seulement si besoin » bloque les suivants tant qu'on ne sait pas s'il sert.
 
 ## En bref
 

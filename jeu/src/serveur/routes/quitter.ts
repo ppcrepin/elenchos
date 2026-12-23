@@ -17,8 +17,8 @@
 //   `introuvable`, comme toute route du contrat pas encore servie (CONTRAT.md, partie 6) ;
 // - `premierCercle`, pour `GET /api/etat` (routes/etat.ts), appelée seulement pour un compte sans aucun cercle : faux
 //   s'il en a quitté un (l'écran 5.1 dit alors autre chose). Elle venait de moi.ts jusqu'au lot 0. Toujours vrai ici,
-//   comme avant : aucune marque de départ n'est encore gardée (la migration 0014, réservée au lot 7,
-//   DECISIONS-TECHNIQUES.md) ;
+//   comme avant : aucune marque de départ n'est encore gardée (la migration de Quitter, réservée au lot 7 ; numéro :
+//   DECISIONS-TECHNIQUES.md, en tête) ;
 // - l'objet rendu peut porter d'autres parties ; un paramètre de plus demande une ligne de routes.ts : le lot 7 la
 //   donne dans son rapport, et l'intégration l'écrit (seuls le lot 0 et l'intégration écrivent routes.ts).
 // Une fois la route servie, sa ligne part de la liste des routes pas encore servies (tests/socle/serveur-http.test.ts).
