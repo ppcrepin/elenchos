@@ -796,3 +796,59 @@ Seules les clés nouvelles sont listées ; « déjà là » n'a rien à écrire.
 - **« cette semaine »** : le lot ne l'écrit qu'après un titre et laisse les badges seuls. La partie 2 propose « Le Sans-Faute cette semaine » et « Le Pas de Côté cette semaine » (nouveau, à relire).
 - **« Voir tout »** : le lot l'a retiré, et les surprises ont toujours leur page. La partie 2 ne fait ce choix que si l'écran ne tient pas. Le lot mesure que les huit paires tiennent seules en 375 × 667, et j'estimais 820 points avec deux surprises (partie 0) : le résultat est le même. La proposition du lot pour `jeu/CONTRAT.md` 2.10 va dans ce sens.
 - **Les noms de clés** diffèrent (`courts` pour `noms`, `toi` pour `legendeToi`, `versSurprises` pour `voirSurprises`, `surprise` pour `ligne`, `titreDeLaSemaine` pour `cetteSemaine`). « Comment lire » le permet : le constructeur range les clés comme il veut, sans changer les mots.
+
+## 16. Les mots qui manquaient au lot 6
+
+*Ajouté le 23 décembre 2026, après la relecture du Vérificateur. Le lot 6 (Moi en entier, commit `3033ac9`) a posé dix `A_ECRIRE` dans `jeu/public/textes/moi.js` ; ils bloquent la fabrication. Voici les dix mots, lus contre le code du lot (`ecrans/moi.js` au même commit). Les dix sont déjà dans ce fichier ; la page suivante du portrait demande un mot de plus, déjà là. Cette partie ne touche à aucune autre : là où le lot s'écarte d'une partie déjà écrite, elle le dit (16.3).*
+
+### 16.1 Les dix mots
+
+| Clé du lot 6 | Mot | Statut | Où dans ce fichier ; décisions touchées |
+|---|---|---|---|
+| `temperaments.plusieurs` | `Tes tempéraments : {temperaments}.` | nouveau, à relire ; c'est le candidat du lot, et le mot de la partie 1 | Partie 1, `MOI.temperament.plusieurs`, écrit là avec `{liste}` : la variable prend ici le nom que le code remplit. Maquette 4.1 (D-014), R9, règle 13 |
+| `temperaments.descriptions.original` | `Souvent à contre-courant du cercle.` | nouveau, à relire | Partie 1, `MOI.temperament.lignes.original`. Règle 13 ; les mots de « Qui voit quoi » |
+| `temperaments.descriptions.mesure` | `Souvent neutre.` | nouveau, à relire | Partie 1, `.lignes.mesure`. Règle 13 ; « Neutre », le mot de la position du milieu |
+| `temperaments.descriptions.tranche` | `Souvent très favorable ou très défavorable.` | nouveau, à relire | Partie 1, `.lignes.tranche`. Règle 13 ; jamais « aux extrêmes » (§4), qui se lirait « extrême droite, extrême gauche » |
+| `titres.temperaments` | `Tempéraments :` | nouveau, à relire | Partie 3, `MOI.titres.temperaments`. Maquette 5.2 (D-014) |
+| `titres.aucun` | `Pas encore de titre. Les titres sont annoncés le dimanche à 18h.` | nouveau, à relire ; corrigé d'après le Vérificateur (« Ils » reprenait un singulier) | Partie 3, `MOI.titres.aucun`. R7 : ni total ni comparaison |
+| `historique.corrige` | `Texte corrigé après ta réponse.` | déjà proposé par UX (`jeu/CONTRAT.md`, partie 11), jamais validé par une maquette : à relire avec le reste | Partie 4, `MOI.historique.corrige`. Règle 20 ; `produit.md` §5 (Historique), voir 16.3 |
+| `historique.aucune` | `Pas encore de réponse.` | nouveau, à relire | Partie 4, `MOI.historique.aucune`. D-068 ; règle 15 (tout autre compte a répondu aux trois textes d'entrée) |
+| `pages.precedente` | `← Retour` | validé : « Retour » des maquettes 1.14 et 5.4, avec « ← », comme tous les retours du jeu | Partie 9.1 ; le même mot que `pages.precedente` du lot 5 (partie 15, mot 7). D-112, point 2 ; D-014 |
+| `pages.suivante` | `Plus anciennes ›` | nouveau, à relire | Partie 9.1, `COMMUN.pages.plusAnciennes`. Pour l'historique et Mes titres. D-112, point 2 |
+| *(à ajouter)* la page suivante du portrait | `Suivant ›` | déjà là (`COMMUN.boutons.suivant`), avec « › », comme dans « Qui, durée, droits » | Partie 10.5 et partie 15.3 (les barres). Voir 16.2, point 11 |
+
+### 16.2 Ce que chaque mot demande
+
+**1. `temperaments.plusieurs`.** Le code remplit `{temperaments}` avec les noms joints par « · » (`boiteDesTemperaments`). Le gabarit tient. Exemple : « Tes tempéraments : L’Original (Amis) · Le Pont (Famille) · Le Mesuré. » Le test du lot essaie déjà ce mot.
+
+**2 à 4. Les trois lignes de sens.** Le code les met après le nom en gras, quand il n'y a qu'un tempérament : « **Ton tempérament : Le Mesuré.** Souvent neutre. » Les clés du lot sont celles de `COMMUN.temperaments` (`original`, `mesure`, `tranche`) : le code les lit par `descriptions[seul.temperament]`, sans gabarit. Rien à changer.
+
+**5. `titres.temperaments`.** Le code met le mot en gras, puis les noms joints par « · » : « **Tempéraments :** Le Pont (Famille) · Le Mesuré ». Le gabarit tient. Voir 16.3, point 3.
+
+**6. `titres.aucun`.** Le code l'affiche en petit quand la liste des semaines est vide, sous la ligne des tempéraments s'il y en a. Sans gabarit. C'est juste : un tempérament n'est pas un titre.
+
+**7. `historique.corrige`.** Sans gabarit ; le code l'affiche quand `corrige` est vrai. Sa place est le point 4 de 16.3.
+
+**8. `historique.aucune`.** Le code l'affiche quand la liste est vide. La partie 4 ne l'écrivait que si le compte ouvert sans défi existe encore. Comme la clé est dans le fichier et que la fabrication refuse `A_ECRIRE`, elle prend ce mot dans tous les cas : il ne se voit que si la liste est vide.
+
+**9 et 10. Les pages.** Le code dessine chaque geste comme un lien (`link`), sans signe ajouté : la valeur porte donc « ← » et « › ». La page d'avant est à gauche, la suivante à droite, sur une rangée, en bas : c'est la forme de la partie 9.1. Pas de numéro de page : c'est juste.
+
+**11. La page suivante du portrait a besoin d'un autre mot.** Le lot tourne aussi les curseurs du portrait avec la même paire (`pageOuverte('portrait', …)`). Or les curseurs suivent l'ordre des tensions, pas le temps : « Plus anciennes › » y serait faux. Pour le portrait, la page suivante est « Suivant › » ; la page d'avant reste « ← Retour ». Le code change : `pageOuverte` reçoit le mot de la page suivante, ou lit une clé à part (par exemple `pages.suivantePortrait`). C'est le seul point où le code du lot doit changer pour ces mots.
+
+**Les mêmes mots que le lot 5.** « ← Retour » est la valeur de `pages.precedente` dans les deux lots. Pour la page suivante, le lot 5 met « Suivant » ; la partie 15.3 recommande « Plus anciennes › » pour ses listes datées (les surprises, les titres passés) et « Suivant › » pour les barres. Avec ces deux corrections, les deux lots disent la même chose au même geste. Mieux, plus tard : une seule paire de clés dans `COMMUN.pages` (partie 9.1), au lieu d'une copie par fichier ; c'est au gardien de `commun.js`.
+
+### 16.3 Où le lot 6 emploie d'autres mots ou une autre forme que ce fichier
+
+Ce ne sont pas des `A_ECRIRE`, et ils ne bloquent pas la fabrication. Ils sont à trancher à la relecture de cette partie.
+
+1. **La ligne du Pont.** Le lot garde le mot de la maquette 4.1, `descriptions.pont` : « Souvent au centre quand le cercle est divisé. » La partie 1 le remplace par « Souvent neutre quand le cercle se partage. » (validé, modifié, par délégation : les mots de la règle 13 de `produit.md`, et jamais « au centre », qui se lirait « centriste »). À aligner, sinon trois lignes de sens disent « neutre » et la quatrième « au centre ».
+2. **Le gras, et le même tempérament dans deux cercles.**
+   - Le lot met toute la ligne « Tes tempéraments : … » en gras. La partie 1 ne met en gras que jusqu'aux deux-points, comme « **Tempéraments :** » dans Titres. Détail de dessin, à accorder avec la Direction artistique.
+   - Le lot écrit « Le Pont (Famille) · Le Pont (Amis) ». La partie 1 l'écrit une fois : « Le Pont (Famille, Amis) ». La liste a alors quatre noms au plus, au lieu de huit, ce qui compte pour tenir d'un bloc.
+3. **Plusieurs tempéraments dans Titres, sans leur sens.** Le lot ne donne que les noms. La partie 3 donne chacun sur sa ligne, avec sa ligne de sens (`MOI.titres.temperamentEtLigne`, `{temperament} : {ligne}`, la ligne avec une minuscule : « Le Mesuré : souvent neutre. »). Raison : avec plusieurs tempéraments, Portrait ne donne que les noms. Sans la partie 3, aucun écran ne dit ce qu'ils veulent dire. Je recommande la partie 3 ; la clé manque au lot.
+4. **L'historique montre la phrase du jour.** Le lot l'affiche sous chaque ligne, puis la mention d'un texte corrigé sous elle. La partie 4 la retire de la liste (par délégation : trois lignes par texte donneraient des pages de quatre textes au lieu de six ou sept), et pose la mention sous la réponse. Je recommande la partie 4 ; l'écart à la lettre de `produit.md` §5 est dit dans la partie 13.
+5. **Le portrait tourné en pages.** Le lot coupe les curseurs sur plusieurs pages (deux pour Marie sur l'iPhone SE). La partie 0 proposait d'abord de faire passer le cadre des tempéraments dans Titres, où 5.2 les nomme déjà, pour garder les curseurs ensemble : le portrait se lit d'un coup d'œil, c'est son sens. Je n'ai pas mesuré si cela suffit ; le lot a mesuré sa forme. À trancher par UX avec une mesure : le cadre d'abord, les pages ensuite, si les curseurs ne tiennent toujours pas.
+6. **Montrer ou griser, et où va la main.** Comme le lot 5 (partie 15.3), le lot 6 montre toujours les deux gestes, grisés quand ils ne servent pas, et laisse la main sur le geste touché. La partie 9.1 n'en montre aucun sur une seule page, seulement la page suivante sur la première, seulement « ← Retour » sur la dernière, et pose la main de VoiceOver sur la première ligne de la nouvelle page. Le lot, lui, ne montre déjà aucun geste quand la liste tient en une page. Je recommande la partie 9.1, pour les deux lots ensemble. Ses tests changent avec : `moi-entier.test.ts` attend la main sur le geste et une page d'avant « qui s'allume ».
+7. **Les noms de clés** diffèrent (`sousOnglets` pour `onglets`, `temperaments` pour `temperament`, `descriptions` pour `lignes`, `encoreFlous` hors de `portrait`, `titres.dansLeCercle` pour `titres.ligne`, `historique.texte` pour `historique.ligne`, une seule clé `historique.reponse` pour deux). « Comment lire » le permet : les mots ne changent pas.
+
+**À vérifier par le lot, en passant** : son test (`moi-entier.test.ts`, l. 340) cherche un bouton dont le nom contient « Retour » pour quitter la fiche. Avec « ← Retour » en bas de l'historique, deux boutons y répondraient si la fiche s'ouvrait par-dessus la liste.
