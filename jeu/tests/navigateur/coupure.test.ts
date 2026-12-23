@@ -6,8 +6,12 @@
 //   puis le jeu rouvert, « Réessayer » mène à l'accueil ; coupé pendant la partie, le bandeau ;
 // - la porte web (Chrome, sans application ; Chromium seulement, jamais dans la passe WebKit) : la page de /jouer/
 //   reste servie, et elle montre le même écran.
-// - la page /coupure elle-même (revue de code de la coupure, constats 4 et 6) : le jeton quitte l'adresse, reste pour
-//   l'onglet, est effacé au refus ; un serveur muet donne « Ce lien ne marche pas » au bout de 15 secondes.
+// - la page /coupure elle-même (revue de code de la coupure, constats 4 et 6 ; les mots d'UX, coupure-mots-ux.md,
+//   réponses 1 et 2) : le jeton quitte l'adresse, reste pour l'onglet, est effacé au refus ; « Un instant… » à
+//   l'ouverture et dans le bouton touché ; un serveur muet donne « Ce lien n'a pas marché. » et quoi faire au bout de
+//   15 secondes ; « Rouvrir le jeu » demande une confirmation, dans la page, et « Non » ne demande rien au serveur ; à
+//   la taille d'un iPhone (375 × 667, 320 × 568), rien ne déborde, les boutons font 44 px au moins, et après « Couper »,
+//   un second toucher à l'endroit du bouton ne rouvre jamais le jeu.
 // Rejoué dans WebKit, sur macOS, par passe-webkit.ts (les tests de l'application et ceux de la page /coupure).
 
 import assert from 'node:assert/strict';
@@ -16,15 +20,16 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, describe, test } from 'node:test';
 import type pg from 'pg';
-import { chromium, webkit, type Browser, type Page, type Route } from 'playwright-core';
+import { chromium, devices, webkit, type Browser, type Page, type Route } from 'playwright-core';
 import type { Etat } from '../../src/contrat.ts';
 import { lireConfig } from '../../src/serveur/config.ts';
-import { creerCoupure, empreinteDuLienDeCoupure, type Coupure } from '../../src/serveur/coupure.ts';
+import { creerCoupure, empreinteDuLienDeCoupure, MOTS_COUPURE, type Coupure } from '../../src/serveur/coupure.ts';
 import { b64url, jetonAuHasard } from '../../src/serveur/crypto.ts';
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { tirerClesVapid } from '../../src/serveur/message-web.ts';
 import { creerPages } from '../../src/serveur/pages.ts';
+import { typographier } from '../../src/serveur/phrases.ts';
 import { creerPorteWeb } from '../../src/serveur/porte-web.ts';
 import type { TableDesRoutes } from '../../src/serveur/routeur.ts';
 import { creerServeur } from '../../src/serveur/serveur.ts';
@@ -158,16 +163,53 @@ if (NAVIGATEUR_PAR_DEFAUT === 'chromium') {
 
 describe('la page /coupure, dans le navigateur', () => {
   let navigateur: Browser | null = null;
-  const ouvrir = async () => {
+  /** Une page, et ce qu'elle demande à `POST /coupure` (les actions, dans l'ordre) ; `iphone` : un iPhone SE, à cette
+   *  taille d'écran (toucher, rendu mobile). */
+  const ouvrir = async (iphone?: { width: number; height: number }) => {
     navigateur ??= await (NAVIGATEUR_PAR_DEFAUT === 'webkit' ? webkit.launch() : chromium.launch());
-    const contexte = await navigateur.newContext();
+    const appareil = iphone ? { ...devices['iPhone SE'], viewport: iphone, screen: iphone } as Record<string, unknown> : {};
+    delete appareil.defaultBrowserType;
+    const contexte = await navigateur.newContext({ ...appareil, locale: 'fr-FR', timezoneId: 'Europe/Paris' });
     const page = await contexte.newPage();
     const erreurs: string[] = [];
+    const actions: string[] = [];
+    const fenetres: string[] = [];
     page.on('pageerror', (e) => erreurs.push(String(e)));
-    return { page, erreurs, fermer: () => contexte.close() };
+    page.on('request', (r) => {
+      if (r.method() === 'POST' && new URL(r.url()).pathname === '/coupure') actions.push(String((JSON.parse(r.postData() ?? '{}') as { action?: unknown }).action));
+    });
+    // Aucune fenêtre du système (`confirm`, `alert`) : la confirmation est dans la page.
+    page.on('dialog', (d) => { fenetres.push(d.type()); void d.dismiss(); });
+    return { page, erreurs, actions, fenetres, fermer: () => contexte.close() };
   };
   after(async () => { await navigateur?.close(); });
   const visible = (page: Page, id: string) => page.locator(`#${id}`).isVisible();
+  const texte = (page: Page, id: string) => page.locator(`#${id}`).innerText();
+  const focus = (page: Page) => page.evaluate('document.activeElement && document.activeElement.id') as Promise<string | null>;
+  const mot = (m: string) => typographier(m);
+  /** Retient les demandes `POST /coupure` d'une action, jusqu'à `lacher()`. */
+  const retenir = async (page: Page, action: string) => {
+    const retenues: Route[] = [];
+    await page.route('**/coupure', (route) => {
+      if (route.request().method() === 'POST' && (route.request().postData() ?? '').includes(`"action":"${action}"`)) {
+        retenues.push(route);
+        return undefined;
+      }
+      return route.continue();
+    });
+    return {
+      /** Attend qu'une demande soit retenue. */
+      arrivee: async () => {
+        const limite = Date.now() + 5_000;
+        while (retenues.length === 0) {
+          if (Date.now() > limite) throw new Error(`aucune demande « ${action} »`);
+          await new Promise((r) => setTimeout(r, 10));
+        }
+      },
+      lacher: async () => { for (const r of retenues.splice(0)) await r.continue(); await page.unroute('**/coupure'); },
+      nombre: () => retenues.length,
+    };
+  };
   // Sans « dom » dans le typage du serveur : ce qui tourne dans la page s'écrit en texte.
   const range = (page: Page) => page.evaluate("sessionStorage.getItem('elenchos-coupure')") as Promise<string | null>;
   const toucherDeNouveau = (page: Page, fragment: string) => page.evaluate(`location.hash = ${JSON.stringify(fragment)}`);
@@ -252,7 +294,7 @@ describe('la page /coupure, dans le navigateur', () => {
     }
   });
 
-  test('un serveur qui ne répond pas : rien pendant 15 secondes, puis « Ce lien ne marche pas »', async () => {
+  test('un serveur qui ne répond pas : « Un instant… » pendant 15 secondes, puis « Ce lien n’a pas marché. » et quoi faire', async () => {
     const m = await monter({ coupe: false, etat: etat({}) });
     const o = await ouvrir();
     try {
@@ -263,12 +305,206 @@ describe('la page /coupure, dans le navigateur', () => {
       await o.page.waitForFunction("document.getElementById('couper').disabled");
       await o.page.clock.runFor(14_000);
       for (const id of ['ouvert', 'coupe', 'refuse']) assert.equal(await visible(o.page, id), false, id);
+      assert.equal(await texte(o.page, 'attente'), mot(MOTS_COUPURE.attente));
       await o.page.clock.runFor(1_000);
       await o.page.locator('#refuse').waitFor({ timeout: 5_000 });
+      assert.equal(await visible(o.page, 'attente'), false);
+      // L'erreur, sur trois lignes : l'essai a échoué ; quoi faire ; le geste de secours.
+      assert.deepEqual(await o.page.locator('#refuse p').allInnerTexts(),
+        [MOTS_COUPURE.refuse, MOTS_COUPURE.refuseReessayer, MOTS_COUPURE.refuseSecours].map(mot));
       assert.equal(await range(o.page), m.jeton, 'le jeton reste : une nouvelle tentative le reprend');
     } finally {
       await o.fermer();
       await m.fin();
     }
   });
+
+  test('« Un instant… » : à l’ouverture, puis à la place du texte du bouton touché ; le bouton retrouve son texte', async () => {
+    const m = await monter({ coupe: false, etat: etat({}) });
+    const o = await ouvrir();
+    try {
+      const lecture = await retenir(o.page, 'lire');
+      await o.page.goto(`${m.adresse}/coupure#${m.jeton}`);
+      await lecture.arrivee();
+      // À l'ouverture : « Un instant… » sous le titre, et rien d'autre.
+      assert.equal(await texte(o.page, 'attente'), mot(MOTS_COUPURE.attente));
+      for (const id of ['ouvert', 'coupe', 'refuse']) assert.equal(await visible(o.page, id), false, id);
+      await lecture.lacher();
+      await o.page.locator('#ouvert').waitFor();
+      assert.equal(await visible(o.page, 'attente'), false);
+      // Après un toucher : le bouton touché dit « Un instant… », à sa place, éteint.
+      const geste = await retenir(o.page, 'couper');
+      await o.page.getByRole('button', { name: mot(MOTS_COUPURE.couper) }).click();
+      await geste.arrivee();
+      assert.equal(await texte(o.page, 'couper'), mot(MOTS_COUPURE.attente));
+      assert.equal(await visible(o.page, 'ouvert'), true, 'l’état reste affiché pendant l’attente');
+      await geste.lacher();
+      await o.page.locator('#coupe').waitFor();
+      assert.equal(m.coupure.estCoupe(), true);
+      // Chaque bouton a retrouvé son texte, et s'allume de nouveau.
+      for (const [id, attendu] of [['couper', MOTS_COUPURE.couper], ['rouvrir', MOTS_COUPURE.rouvrir], ['oui', MOTS_COUPURE.rouvrirOui], ['non', MOTS_COUPURE.rouvrirNon]] as const) {
+        assert.equal(await o.page.locator(`#${id}`).textContent(), mot(attendu), id);
+        assert.equal(await o.page.evaluate(`document.getElementById('${id}').disabled`), false, id);
+      }
+      // Le lien touché de nouveau dans le même onglet : « Un instant… » revient, le temps de relire.
+      const relecture = await retenir(o.page, 'lire');
+      await toucherDeNouveau(o.page, m.jeton);
+      await o.page.locator('#attente').waitFor();
+      assert.equal(await visible(o.page, 'coupe'), false);
+      await relecture.lacher();
+      await o.page.locator('#coupe').waitFor();
+      assert.deepEqual(o.actions, ['lire', 'couper', 'lire']);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+      await m.fin();
+    }
+  });
+
+  test('« Rouvrir le jeu » : la question prend la place du lien, dans la page ; « Non » ne demande rien ; « Oui » rouvre', async () => {
+    const m = await monter({ coupe: true, etat: etat({}) });
+    const o = await ouvrir();
+    try {
+      await o.page.goto(`${m.adresse}/coupure#${m.jeton}`);
+      await o.page.locator('#coupe').waitFor();
+      // La condition se lit avant le geste : au-dessus du lien.
+      const ordre = await o.page.evaluate("[...document.querySelectorAll('#coupe > p, #coupe > button')].map((e) => e.id || e.textContent)") as string[];
+      assert.deepEqual(ordre, ['depuis', mot(MOTS_COUPURE.coupeSuite), 'rouvrir']);
+      // Les états sont annoncés à VoiceOver.
+      assert.equal(await o.page.evaluate("document.getElementById('etats').getAttribute('aria-live')"), 'polite');
+      for (const id of ['attente', 'ouvert', 'coupe', 'refuse']) {
+        assert.equal(await o.page.evaluate(`document.getElementById('${id}').parentElement.id`), 'etats', id);
+      }
+      // « Rouvrir le jeu » : rien n'est demandé ; la question, « Oui », « Non », à la place du lien.
+      await o.page.getByRole('button', { name: mot(MOTS_COUPURE.rouvrir) }).click();
+      await o.page.locator('#confirmation').waitFor();
+      assert.equal(await visible(o.page, 'rouvrir'), false, 'la question prend la place du lien');
+      assert.equal(await texte(o.page, 'question'), mot(MOTS_COUPURE.rouvrirQuestion));
+      assert.equal(await focus(o.page), 'question', 'VoiceOver lit la question');
+      assert.deepEqual(o.actions, ['lire']);
+      // « Non, le laisser coupé » : retour à l'état coupé, sans rien demander au serveur.
+      await o.page.getByRole('button', { name: mot(MOTS_COUPURE.rouvrirNon) }).click();
+      assert.equal(await visible(o.page, 'confirmation'), false);
+      assert.equal(await visible(o.page, 'rouvrir'), true);
+      assert.equal(await focus(o.page), 'rouvrir');
+      await new Promise((r) => setTimeout(r, 300));
+      assert.deepEqual(o.actions, ['lire'], '« Non » ne demande rien au serveur');
+      assert.equal(m.coupure.estCoupe(), true);
+      // « Oui, rouvrir le jeu » : « Un instant… » à sa place, puis le jeu est ouvert.
+      await o.page.getByRole('button', { name: mot(MOTS_COUPURE.rouvrir) }).click();
+      const geste = await retenir(o.page, 'rouvrir');
+      await o.page.getByRole('button', { name: mot(MOTS_COUPURE.rouvrirOui) }).click();
+      await geste.arrivee();
+      assert.equal(await texte(o.page, 'oui'), mot(MOTS_COUPURE.attente));
+      assert.equal(await o.page.evaluate("document.getElementById('non').disabled"), true, 'pas de « Non » pendant la demande');
+      await geste.lacher();
+      await o.page.locator('#ouvert').waitFor();
+      assert.equal(m.coupure.estCoupe(), false);
+      assert.deepEqual(o.actions, ['lire', 'rouvrir']);
+      // Coupé de nouveau : l'état coupé revient avec le lien, sans la question.
+      await o.page.getByRole('button', { name: mot(MOTS_COUPURE.couper) }).click();
+      await o.page.locator('#coupe').waitFor();
+      assert.equal(await visible(o.page, 'rouvrir'), true);
+      assert.equal(await visible(o.page, 'confirmation'), false);
+      assert.deepEqual(o.fenetres, [], 'aucune fenêtre du système');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+      await m.fin();
+    }
+  });
+
+  // Ce qui déborde de l'écran, et les boutons de moins de 44 px, dans l'état affiché. En texte : le typage du serveur
+  // n'a pas « dom ».
+  const MESURER = `(() => {
+    const w = document.documentElement.clientWidth;
+    const hors = [];
+    if (document.documentElement.scrollWidth > w) hors.push('page : ' + document.documentElement.scrollWidth + ' > ' + w);
+    for (const e of document.querySelectorAll('main, main *')) {
+      const r = e.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) continue;
+      const nom = e.id || e.tagName + ' « ' + (e.textContent || '').slice(0, 30) + ' »';
+      if (r.left < -0.5 || r.right > w + 0.5) hors.push(nom + ' : ' + r.left + '…' + r.right);
+      if (e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1) hors.push(nom + ' : texte coupé');
+    }
+    const petits = [];
+    for (const b of document.querySelectorAll('button')) {
+      const r = b.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) continue;
+      if (r.width < 44 || r.height < 44) petits.push(b.id + ' : ' + r.width + ' × ' + r.height);
+    }
+    return { hors, petits };
+  })()`;
+  /** Le bouton entier est à l'écran, sans défiler. */
+  const aLEcran = (page: Page, id: string) => page.evaluate(`(() => {
+    const r = document.getElementById('${id}').getBoundingClientRect();
+    return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= document.documentElement.clientWidth;
+  })()`) as Promise<boolean>;
+
+  for (const ecran of [{ width: 375, height: 667 }, { width: 320, height: 568 }]) {
+    test(`à la taille d’un iPhone, ${ecran.width} × ${ecran.height} : rien ne déborde, les boutons font 44 px au moins ; après « Couper », un second toucher à l’endroit du bouton ne rouvre jamais le jeu`, async () => {
+      const m = await monter({ coupe: false, etat: etat({}) });
+      const o = await ouvrir(ecran);
+      const verifier = async (etatAffiche: string) => {
+        const { hors, petits } = await o.page.evaluate(MESURER) as { hors: string[]; petits: string[] };
+        assert.deepEqual(hors, [], `${etatAffiche} : rien ne déborde`);
+        assert.deepEqual(petits, [], `${etatAffiche} : 44 px au moins`);
+      };
+      try {
+        // « Un instant… », à l'ouverture.
+        const lecture = await retenir(o.page, 'lire');
+        await o.page.goto(`${m.adresse}/coupure#${m.jeton}`);
+        await lecture.arrivee();
+        await verifier('attente');
+        await lecture.lacher();
+        // Le jeu ouvert : le bouton est à l'écran sans défiler.
+        await o.page.locator('#ouvert').waitFor();
+        await verifier('ouvert');
+        assert.equal(await aLEcran(o.page, 'couper'), true, 'le bouton se voit sans défiler');
+        const boite = await o.page.locator('#couper').boundingBox();
+        assert.ok(boite !== null);
+        const centre = { x: boite.x + boite.width / 2, y: boite.y + boite.height / 2 };
+        // Couper, et un second toucher nerveux au même endroit pendant la réponse : le bouton est éteint.
+        const geste = await retenir(o.page, 'couper');
+        await o.page.touchscreen.tap(centre.x, centre.y);
+        await geste.arrivee();
+        await verifier('« Un instant… » dans le bouton');
+        await o.page.touchscreen.tap(centre.x, centre.y);
+        assert.equal(geste.nombre(), 1, 'un seul « couper »');
+        await geste.lacher();
+        await o.page.locator('#coupe').waitFor();
+        await verifier('coupé');
+        // Puis des touchers partout où était le bouton, tout de suite, puis une demi-seconde après : rien ne rouvre.
+        const points: { x: number; y: number }[] = [];
+        for (const fx of [0.05, 0.25, 0.5, 0.75, 0.95]) {
+          for (const fy of [0.1, 0.5, 0.9]) points.push({ x: boite.x + boite.width * fx, y: boite.y + boite.height * fy });
+        }
+        for (const tour of [1, 2]) {
+          for (const p of points) await o.page.touchscreen.tap(p.x, p.y);
+          if (tour === 1) await new Promise((r) => setTimeout(r, 500));
+        }
+        await new Promise((r) => setTimeout(r, 300));
+        assert.equal(await visible(o.page, 'coupe'), true);
+        assert.equal(await visible(o.page, 'confirmation'), false, 'à l’endroit du bouton, il n’y a que du texte');
+        assert.equal(m.coupure.estCoupe(), true, 'le jeu reste coupé');
+        assert.deepEqual(o.actions, ['lire', 'couper'], 'ni « rouvrir », ni un second « couper »');
+        // La question : elle aussi tient dans l'écran, et « Oui » se voit sans défiler.
+        await o.page.locator('#rouvrir').tap();
+        await o.page.locator('#confirmation').waitFor();
+        await verifier('la question');
+        assert.equal(await aLEcran(o.page, 'oui'), true, '« Oui » se voit sans défiler');
+        await o.page.locator('#non').tap();
+        // L'erreur, sur trois lignes.
+        await toucherDeNouveau(o.page, jetonAuHasard());
+        await o.page.locator('#refuse').waitFor();
+        await verifier('l’erreur');
+        assert.deepEqual(o.actions, ['lire', 'couper', 'lire']);
+        assert.deepEqual(o.fenetres, []);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+        await m.fin();
+      }
+    });
+  }
 });

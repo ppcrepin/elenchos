@@ -461,7 +461,7 @@ test('l’heure de la coupure : « 21 h 04 » le jour même, la date un autre jo
   assert.equal(phraseDeLaCoupure(coupe, coupe), 'Le jeu est coupé depuis 21\u00a0h\u00a004.');
 });
 
-test('la page /coupure : fixe, ses mots, sa règle de chargement ; son script et sa feuille ; rien d’elle sans la coupure', async () => {
+test('la page /coupure : fixe, ses mots et leur ordre, sa règle de chargement ; son script et sa feuille ; rien d’elle sans la coupure', async () => {
   const { base } = lienEtBase(null);
   for (const coupee of [false, true]) {
     if (coupee) base.ligne.coupe_depuis = MIDI;
@@ -478,6 +478,15 @@ test('la page /coupure : fixe, ses mots, sa règle de chargement ; son script et
         if (mot.includes('{')) continue; // l'heure arrive par l'échange
         assert.ok(html.includes(typographier(mot).replace(/'/g, '&#39;')), mot);
       }
+      // L'ordre d'UX (coupure-mots-ux.md, réponses 1 et 2) : « Un instant… » d'abord, seul visible ; la condition
+      // au-dessus du lien ; la question, cachée, après lui ; l'erreur sur trois lignes ; les états dans une zone annoncée.
+      const place = (mot: string) => html.indexOf(typographier(mot));
+      const ordre = [MOTS_COUPURE.attente, MOTS_COUPURE.ouvert, MOTS_COUPURE.couper, MOTS_COUPURE.ouvertSuite, MOTS_COUPURE.coupeSuite,
+        MOTS_COUPURE.rouvrir, MOTS_COUPURE.rouvrirQuestion, MOTS_COUPURE.rouvrirOui, MOTS_COUPURE.rouvrirNon, MOTS_COUPURE.refuse,
+        MOTS_COUPURE.refuseReessayer, MOTS_COUPURE.refuseSecours].map(place);
+      assert.deepEqual(ordre, [...ordre].sort((x, y) => x - y), 'l’ordre des mots dans la page');
+      assert.ok(html.includes('<div id="etats" aria-live="polite">\n<div id="attente">\n'), '« Un instant… » visible d’abord');
+      for (const id of ['ouvert', 'coupe', 'confirmation', 'refuse']) assert.ok(html.includes(`<div id="${id}" hidden>`), id);
       assert.ok(html.includes('<script src="/pages/coupure.js" defer></script>'));
       assert.equal(derniere(m).route, 'GET /coupure');
       // Même page, jeu coupé ou non : elle ne dit rien d'elle-même ; l'état arrive par l'échange.
@@ -490,6 +499,8 @@ test('la page /coupure : fixe, ses mots, sa règle de chargement ; son script et
         assert.deepEqual(r.corps, readFileSync(join(DOSSIER_PAGES, f)), f);
         assert.equal(derniere(m).route, 'GET (fichier)');
       }
+      // La confirmation est dans la page, jamais dans une fenêtre du système.
+      assert.doesNotMatch(readFileSync(join(DOSSIER_PAGES, 'coupure.js'), 'utf8').replace(/^\s*\/\/.*$/gm, ''), /\b(confirm|alert|prompt)\s*\(/);
     } finally {
       await m.fin();
     }
@@ -627,7 +638,7 @@ test('les deux gestes passent chacun dans une transaction, sous le délai de la 
   const SET = `SET LOCAL statement_timeout = ${DELAI_ECRITURE_COUPURE_MS}`;
   assert.deepEqual(base.transactions.map((t) => [t.requetes.length, t.requetes[0], t.requetes[1], t.requetes[3], t.fin]),
     [[4, 'BEGIN', SET, 'COMMIT', 'validee'], [4, 'BEGIN', SET, 'COMMIT', 'validee']]);
-  // La base valide « couper », puis sa réponse se perd : la page dira « Ce lien ne marche pas ».
+  // La base valide « couper », puis sa réponse se perd : la page dira « Ce lien n'a pas marché. ».
   base.validationPerdue = true;
   const lectures = base.requetes;
   await assert.rejects(c.traiter({ jeton, action: 'couper' }), /Query read timeout/);

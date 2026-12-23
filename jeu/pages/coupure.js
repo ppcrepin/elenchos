@@ -1,6 +1,6 @@
 // @ts-check
-// Le script de la page de coupure (CONTRAT.md, partie 13 ; src/serveur/coupure.ts ; D-102). Il fait trois choses, et
-// rien d'autre :
+// Le script de la page de coupure (CONTRAT.md, partie 13 ; src/serveur/coupure.ts ; D-102 ; les mots et la confirmation :
+// docs/etape-6/rapports/coupure-mots-ux.md, réponses 1 et 2). Il fait quatre choses, et rien d'autre :
 // 1. il prend le jeton du lien, après « # » (le navigateur ne l'envoie jamais dans l'adresse), et le retire aussitôt de
 //    la barre d'adresse et de l'entrée de l'onglet (le bouton retour ne le remontre pas). L'historique du navigateur,
 //    lui, peut garder l'adresse d'origine, jeton compris, comme l'e-mail qui porte le lien. Il garde le jeton en
@@ -12,13 +12,22 @@
 //    jeton n'a pas changé depuis son envoi (seconde revue de code de la coupure, constat G) : celle d'une demande partie
 //    avec l'ancien lien n'efface pas le nouveau et ne change pas l'écran ;
 // 2. il demande l'état au serveur (`POST /coupure`, action « lire »), le jeton dans le corps seulement, et montre le bon
-//    bloc : ouvert, coupé (avec l'heure, déjà écrite par le serveur), ou « Ce lien ne marche pas ». Chaque demande
-//    attend 15 secondes au plus, réponse lue comprise (revue de code de la coupure, constat 4) : une page muette ne
-//    mènerait pas au second geste ;
-// 3. aux deux boutons, il demande « couper » ou « rouvrir ».
-// Tous les mots sont dans la page, écrite par le serveur ; ce script n'en écrit aucun. Toute réponse qui n'est pas un
-// état (lien faux ou retiré, serveur ou base qui ne répond pas) montre « Ce lien ne marche pas » : c'est alors le
-// second geste, avec l'équipe (docs/etape-6/sortie/si-les-donnees-fuient.md, partie 2).
+//    bloc : ouvert, coupé (avec l'heure, déjà écrite par le serveur), ou « Ce lien n'a pas marché. ». Jusque-là, la page
+//    dit « Un instant… », à l'ouverture comme quand le lien est touché de nouveau. Chaque demande attend 15 secondes au
+//    plus, réponse lue comprise (revue de code de la coupure, constat 4) : une page muette ne mènerait pas au second
+//    geste ;
+// 3. à « Couper le jeu maintenant », il demande « couper », sans confirmation ; « Rouvrir le jeu » ne demande rien : la
+//    question « Rouvrir le jeu pour tous les joueurs ? » prend sa place, et seul « Oui, rouvrir le jeu » demande
+//    « rouvrir ». « Non, le laisser coupé » revient à l'état coupé sans rien demander au serveur. La confirmation est
+//    dans la page, jamais par `confirm` : un navigateur intégré à une messagerie pourrait ne pas l'afficher. Le temps
+//    d'une demande, tous les boutons sont éteints, et le bouton touché dit « Un instant… » à la place de son texte ;
+// 4. il annonce les changements d'état à VoiceOver : les blocs sont dans une zone `aria-live` ; quand le lien
+//    « Rouvrir le jeu » disparaît, la question prend le focus, et « Non » le rend au lien.
+// Tous les mots sont dans la page, écrite par le serveur ; ce script n'en écrit aucun : il montre ou cache des blocs,
+// et recopie « Un instant… », pris dans la page, dans le bouton touché. Toute réponse qui n'est pas un état (lien faux
+// ou retiré, réseau absent, serveur ou base qui ne répond pas) montre « Ce lien n'a pas marché. », puis quoi faire :
+// toucher de nouveau le lien, ou couper par Scalingo, avec l'équipe (docs/etape-6/sortie/si-les-donnees-fuient.md,
+// partie 2).
 
 (() => {
   const CLE = 'elenchos-coupure';
@@ -58,23 +67,44 @@
 
   /** @param {string} id */
   const bloc = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
-  const blocs = { ouvert: bloc('ouvert'), coupe: bloc('coupe'), refuse: bloc('refuse') };
+  /** @param {string} id */
+  const bouton = (id) => /** @type {HTMLButtonElement} */ (document.getElementById(id));
+  const blocs = { attente: bloc('attente'), ouvert: bloc('ouvert'), coupe: bloc('coupe'), refuse: bloc('refuse') };
   const depuis = bloc('depuis');
-  const couper = /** @type {HTMLButtonElement} */ (bloc('couper'));
-  const rouvrir = /** @type {HTMLButtonElement} */ (bloc('rouvrir'));
+  const confirmation = bloc('confirmation');
+  const question = bloc('question');
+  const couper = bouton('couper');
+  const rouvrir = bouton('rouvrir');
+  const oui = bouton('oui');
+  const non = bouton('non');
+  const boutons = [couper, rouvrir, oui, non];
+  /** Le texte de chaque bouton, tel que la page l'a écrit, pour le lui rendre après « Un instant… ». */
+  const textes = new Map(boutons.map((b) => [b, b.textContent ?? '']));
+  const UN_INSTANT = bloc('mot-attente').textContent ?? '';
 
-  /** @param {'ouvert' | 'coupe' | 'refuse'} etat */
+  /** Montre un bloc, et seulement lui ; l'état coupé revient toujours avec le lien « Rouvrir le jeu », sans la question.
+   *  @param {'attente' | 'ouvert' | 'coupe' | 'refuse'} etat */
   function montrer(etat) {
     for (const [nom, b] of Object.entries(blocs)) b.hidden = nom !== etat;
+    confirmation.hidden = true;
+    rouvrir.hidden = false;
+  }
+  /** Rend les boutons, avec leur texte. */
+  function rendreLesBoutons() {
+    for (const b of boutons) {
+      b.disabled = false;
+      b.textContent = textes.get(b) ?? '';
+    }
   }
 
-  /** @param {'lire' | 'couper' | 'rouvrir'} action */
-  async function demander(action) {
+  /** @param {'lire' | 'couper' | 'rouvrir'} action
+   *  @param {HTMLButtonElement} [touche] le bouton touché, qui dit « Un instant… » le temps de la réponse */
+  async function demander(action, touche) {
     const envoye = jeton;
     /** Vrai tant que le lien n'a pas changé depuis l'envoi. */
     const aJour = () => jeton === envoye;
-    couper.disabled = true;
-    rouvrir.disabled = true;
+    for (const b of boutons) b.disabled = true;
+    if (touche) touche.textContent = UN_INSTANT;
     const arret = new AbortController();
     const minuterie = setTimeout(() => arret.abort(), DELAI_MS);
     try {
@@ -98,21 +128,34 @@
     } finally {
       clearTimeout(minuterie);
       // La demande partie avec le nouveau lien rend les boutons quand elle finit.
-      if (aJour()) {
-        couper.disabled = false;
-        rouvrir.disabled = false;
-      }
+      if (aJour()) rendreLesBoutons();
     }
   }
 
-  /** Lit l'état avec le jeton, ou dit « Ce lien ne marche pas » s'il n'a pas la forme d'un jeton. */
+  /** Lit l'état avec le jeton, « Un instant… » d'ici là ; ou dit « Ce lien n'a pas marché. » s'il n'a pas la forme
+   *  d'un jeton. */
   function commencer() {
-    if (FORME.test(jeton)) void demander('lire');
-    else montrer('refuse');
+    if (FORME.test(jeton)) {
+      montrer('attente');
+      void demander('lire');
+    } else montrer('refuse');
   }
 
-  couper.addEventListener('click', () => { void demander('couper'); });
-  rouvrir.addEventListener('click', () => { void demander('rouvrir'); });
+  // Couper : tout de suite, sans confirmation (une erreur coûte peu, et se répare en deux touches).
+  couper.addEventListener('click', () => { void demander('couper', couper); });
+  // Rouvrir : rien n'est demandé au serveur. La question prend la place du lien : un second toucher au même endroit
+  // tombe sur du texte, pas sur « Oui ».
+  rouvrir.addEventListener('click', () => {
+    rouvrir.hidden = true;
+    confirmation.hidden = false;
+    question.focus();
+  });
+  oui.addEventListener('click', () => { void demander('rouvrir', oui); });
+  non.addEventListener('click', () => {
+    confirmation.hidden = true;
+    rouvrir.hidden = false;
+    rouvrir.focus();
+  });
   addEventListener('hashchange', () => {
     const nouveau = prendreLeLien();
     if (nouveau === null) return;

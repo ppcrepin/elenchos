@@ -7,7 +7,7 @@
 **Quand ça peut arriver.** À chaque installation, Scalingo fait tourner un moment l'ancien conteneur et le nouveau ensemble. C'est sans danger d'ordinaire : le nouveau démarre en dernier. Le danger : l'ancien conteneur redémarre pendant ce chevauchement, quelle qu'en soit la cause.
 
 **Le signe de la panne.** L'un de ces trois :
-- le lien de coupure dit « Ce lien ne marche pas », alors que c'est le bon lien. Le jeu, lui, reste dans son dernier état, ouvert ou coupé ;
+- la page du lien de coupure dit « Ce lien n'a pas marché. », alors que c'est le bon lien et que le réseau marche. Le jeu, lui, reste dans son dernier état, ouvert ou coupé ;
 - le ménage du jour échoue : une ligne `menage` avec une `erreur` au journal ;
 - « Emporter mes données » échoue.
 

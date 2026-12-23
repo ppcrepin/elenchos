@@ -49,7 +49,7 @@ import { DOSSIER_PAGES } from './preparation.ts';
 export const PERIODE_RELECTURE_MS = 10_000;
 /** Le temps qu'attend chacune des trois requêtes de la coupure (revue de code de la coupure, constat 4). Au-delà, la
  *  requête échoue, sa connexion est fermée, et la file passe à la suite : une base qui pend ne bloque ni les gestes ni
- *  les relectures. La page, elle, attend 15 secondes en tout avant de dire « Ce lien ne marche pas » (pages/coupure.js). */
+ *  les relectures. La page, elle, attend 15 secondes en tout avant de dire « Ce lien n'a pas marché. » (pages/coupure.js). */
 export const DELAI_REQUETE_COUPURE_MS = 5_000;
 /** Le temps que la base elle-même accorde à chacune des deux écritures, « couper » et « rouvrir » (`statement_timeout`,
  *  attente d'un verrou comprise ; seconde revue de code de la coupure, constat C). Il est plus court que celui du client :
@@ -68,17 +68,28 @@ export const CHEMIN_COUPURE = '/coupure';
 /** La forme d'un jeton : 32 octets en base64url (`jetonAuHasard`, crypto.ts). */
 export const FORME_JETON_COUPURE = /^[A-Za-z0-9_-]{43}$/;
 
-/** Les mots de la page (rapport coupure-en-un-geste.md, « Les mots de la page »). Ils vivent ici, pas dans
- *  l'application : la page n'est pas dans l'application, et rien de `public/` ne change (règle 0). */
+/** Les mots de la page, écrits par UX (`docs/etape-6/rapports/coupure-mots-ux.md`, réponses 1 et 2). Ils vivent ici,
+ *  pas dans l'application : la page n'est pas dans l'application, et rien de `public/` ne change (règle 0). Le script
+ *  de la page n'en écrit aucun : il montre ou cache ceux-ci, et recopie « Un instant… » dans le bouton touché. */
 export const MOTS_COUPURE = {
   titre: 'Couper Elenchos',
+  /** À l'ouverture, jusqu'à ce qu'un état arrive ; et à la place du texte du bouton touché, le temps de la réponse. */
+  attente: 'Un instant…',
   ouvert: 'Le jeu est ouvert.',
   couper: 'Couper le jeu maintenant',
   ouvertSuite: 'Les joueurs liront « Elenchos ne répond pas pour l\'instant ». Rien n\'est effacé.',
   coupe: 'Le jeu est coupé depuis {heure}.',
+  /** Au-dessus du lien : une condition se lit avant le geste qu'elle encadre. */
+  coupeSuite: 'Rouvrez seulement avec l\'équipe, une fois la cause de la fuite réparée.',
   rouvrir: 'Rouvrir le jeu',
-  coupeSuite: 'Seulement avec l\'équipe, une fois le trou fermé.',
-  refuse: 'Ce lien ne marche pas.',
+  /** La confirmation de « Rouvrir le jeu », dans la page, à la place du lien. « Couper » n'en a pas. */
+  rouvrirQuestion: 'Rouvrir le jeu pour tous les joueurs ?',
+  rouvrirOui: 'Oui, rouvrir le jeu',
+  rouvrirNon: 'Non, le laisser coupé',
+  /** L'erreur, sur trois lignes : l'essai a échoué, sans accuser le lien ; quoi faire ; le geste de secours. */
+  refuse: 'Ce lien n\'a pas marché.',
+  refuseReessayer: 'Vérifiez votre connexion, puis touchez de nouveau le lien de votre e-mail.',
+  refuseSecours: 'S\'il ne marche toujours pas, coupez par Scalingo, avec l\'équipe.',
 } as const;
 
 /** L'empreinte d'un jeton de coupure : SHA-256, en hexadécimal, sans clé (migration 0013). */
@@ -173,7 +184,8 @@ function lireDemande(corps: unknown): { jeton: string; action: ActionCoupure } |
   return { jeton, action };
 }
 
-/** La page, faite une fois : fixe, sans aucune donnée ; ses trois états sont cachés, le script montre le bon. */
+/** La page, faite une fois : fixe, sans aucune donnée. « Un instant… » se voit d'abord ; les trois états sont cachés, le
+ *  script montre le bon. Les états sont dans une zone annoncée par VoiceOver (`aria-live`). */
 export function pageDeCoupure(): Buffer {
   const m = (s: string) => echapper(typographier(s));
   return Buffer.from(`<!doctype html>
@@ -192,6 +204,10 @@ export function pageDeCoupure(): Buffer {
 <body>
 <main class="page">
 <h1>${m(MOTS_COUPURE.titre)}</h1>
+<div id="etats" aria-live="polite">
+<div id="attente">
+<p class="chapeau" id="mot-attente">${m(MOTS_COUPURE.attente)}</p>
+</div>
 <div id="ouvert" hidden>
 <p class="chapeau">${m(MOTS_COUPURE.ouvert)}</p>
 <button type="button" class="btn1" id="couper">${m(MOTS_COUPURE.couper)}</button>
@@ -199,11 +215,19 @@ export function pageDeCoupure(): Buffer {
 </div>
 <div id="coupe" hidden>
 <p class="chapeau" id="depuis"></p>
-<button type="button" class="lien" id="rouvrir">${m(MOTS_COUPURE.rouvrir)}</button>
 <p>${m(MOTS_COUPURE.coupeSuite)}</p>
+<button type="button" class="lien" id="rouvrir">${m(MOTS_COUPURE.rouvrir)}</button>
+<div id="confirmation" hidden>
+<p class="question" id="question" tabindex="-1">${m(MOTS_COUPURE.rouvrirQuestion)}</p>
+<button type="button" class="btn1" id="oui">${m(MOTS_COUPURE.rouvrirOui)}</button>
+<button type="button" class="lien" id="non">${m(MOTS_COUPURE.rouvrirNon)}</button>
+</div>
 </div>
 <div id="refuse" hidden>
 <p class="chapeau">${m(MOTS_COUPURE.refuse)}</p>
+<p>${m(MOTS_COUPURE.refuseReessayer)}</p>
+<p>${m(MOTS_COUPURE.refuseSecours)}</p>
+</div>
 </div>
 </main>
 </body>
@@ -278,7 +302,7 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
       await client.query(requete('BEGIN'));
       await client.query(requete(`SET LOCAL statement_timeout = ${DELAI_ECRITURE_COUPURE_MS}`));
       const r = await client.query<Ligne>(requete(text, values));
-      // Échéance passée : la page a peut-être déjà dit « Ce lien ne marche pas ». Rien n'est validé.
+      // Échéance passée : la page a peut-être déjà dit « Ce lien n'a pas marché. ». Rien n'est validé.
       if (performance.now() > echeance) throw new Error('coupure: geste hors délai');
       await client.query(requete('COMMIT'));
       return r.rows;

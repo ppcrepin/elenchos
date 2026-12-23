@@ -1,5 +1,8 @@
-/* La page de coupure (src/serveur/coupure.ts) : ses deux boutons, sur la feuille des pages (pages.css), inchangée.
-   « .btn1 » et « .lien » y sont faits pour des liens ; ici ce sont des boutons. */
+/* La page de coupure (src/serveur/coupure.ts) : ses boutons, sur la feuille des pages (pages.css), inchangée.
+   « .btn1 » et « .lien » y sont faits pour des liens ; ici ce sont des boutons. Le temps d'une demande, ils pâlissent,
+   et celui qu'on a touché dit « Un instant… » (pages/coupure.js). */
 button.btn1, button.lien { border: 0; cursor: pointer; }
-button.lien { padding: 0; background: none; font: inherit; }
+button.lien { padding: 0; background: none; font: inherit; text-align: left; }
 button:disabled { opacity: 0.6; cursor: default; }
+/* La question de « Rouvrir le jeu » : à la place du lien, aussi visible qu'un état. */
+.question { font-size: 1.15rem; font-weight: 700; margin-top: 0.25em; }

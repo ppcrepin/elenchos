@@ -8,9 +8,9 @@
 //    après le remplacement (la vérification, par exemple), il remet l'ancienne empreinte, et dit « Rien n'a changé. » ;
 //    s'il ne peut pas la remettre, il dit « Plus aucun lien ne vaut : refaites la ligne. » (revue de code de la
 //    coupure, constat 3 : avant, l'ancien lien mourait sans que le porteur le sache).
-// 2. `node outils/lien-coupure.ts --retirer` : plus aucun lien ne vaut (« Ce lien ne marche pas »). S'il échoue, il ne
-//    sait pas si le retrait est fait, et le dit : « Le lien est peut-être déjà retiré : vérifiez avec l'équipe. »
-//    (seconde revue de code de la coupure, constat F : avant, « Rien n'a changé. », qui pouvait être faux).
+// 2. `node outils/lien-coupure.ts --retirer` : plus aucun lien ne vaut (la page dit « Ce lien n'a pas marché. »). S'il
+//    échoue, il ne sait pas si le retrait est fait, et le dit : « Le lien est peut-être déjà retiré : vérifiez avec
+//    l'équipe. » (seconde revue de code de la coupure, constat F : avant, « Rien n'a changé. », qui pouvait être faux).
 //
 // Il ne coupe ni ne rouvre jamais le jeu, et n'a pas besoin des clés du serveur : la base ne garde que l'empreinte
 // SHA-256 du jeton, sans clé. Il range cette empreinte au nom du propriétaire de la base, seul à pouvoir la changer
