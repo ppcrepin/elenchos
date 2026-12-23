@@ -1008,6 +1008,34 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
     }
   };
 
+  test('porte web : après une session disparue, plus aucune demande ne porte le jeton mort ; pas de fermeture de plus au retour (seconde revue de code de D-109, constat E)', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees' } });
+    try {
+      const page = o.page;
+      await attendreEcran(page, 'en_attendant');
+      await attendre(() => srv.corpsDe('POST /api/abonnement/web').length === 1);
+      srv.expirer();
+      await relire(page);
+      await attendreEcran(page, 'accueil');
+      await attendre(async () => (await retraits(page)) === 1);
+      const n = srv.recus.length;
+      // Le retour au premier plan, le réseau qui revient, puis un toucher : chacun fait partir des demandes.
+      await page.evaluate("document.dispatchEvent(new Event('visibilitychange'))");
+      await relire(page);
+      await page.getByRole('button', { name: 'J’ai déjà un compte' }).click();
+      await page.getByRole('button', { name: 'Continuer avec Google' }).waitFor();
+      await page.waitForTimeout(600);
+      const apres = srv.recus.slice(n);
+      assert.ok(apres.filter((x) => x.route === 'GET /api/etat').length >= 2, `des demandes sont parties : ${apres.map((x) => x.route).join(', ')}`);
+      assert.deepEqual(apres.filter((x) => x.jeton !== null).map((x) => x.route), [], 'aucune ne porte le jeton mort');
+      assert.ok(!apres.some((x) => x.route === 'POST /api/deconnexion'), 'la page ne « suit » rien à son retour : elle n’a plus de jeton');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('porte web : la même session passe de provisoire à compte, puis revient (un compte d’invité refusé) ; elle vit : le jeton rangé reste, la page le garde', async () => {
     const srv = serveur({ depart: 'provisoire' });
     const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: PROVISOIRE, notifications: 'accordees' } });
@@ -1474,6 +1502,7 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         assert.ok(calme, `rien ne boucle : ${apres.join(', ')}`);
         for (const p of pages) assert.equal(await p.locator('section.ecran').getAttribute('data-ecran'), 'accueil');
         assert.equal(apres.filter((x) => x.startsWith('GET /api/etat')).length, 3, `une lecture de l’état par retour : ${apres.join(', ')}`);
+        assert.ok(apres.every((x) => x.endsWith(' -')), `aucune ne porte de jeton, pas même l’icône (constat E) : ${apres.join(', ')}`);
         assert.deepEqual([d.onglet.erreurs, d.erreursIcone, erreursSecond], [[], [], []]);
       } finally {
         await d.onglet.fermer();

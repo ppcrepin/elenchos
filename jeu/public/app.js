@@ -545,7 +545,8 @@ async function recevoirDansLeNavigateur(web) {
  * avec elle (C7), et celui du navigateur part aussi, comme à « Me déconnecter » (revue de code de l'intégration du 24
  * décembre 2026, constat 3). Si l'état la dit `aucune`, le jeton rangé, s'il est encore celui de cette page, part
  * d'abord : c'est la règle du `non_connecte` (C6 ; revue de code de D-109, constat 1). Une autre page qui tenait une
- * autre session suit alors, au lieu de jouer sans message de 18h. Une session qui change de sorte sous le même jeton
+ * autre session suit alors, au lieu de jouer sans message de 18h. Le jeton mort part aussi de la mémoire de la page,
+ * dans tous les cas : plus aucune demande ne le porte. Une session qui change de sorte sous le même jeton
  * (`provisoire`, puis `compte`, puis `provisoire` si l'entrée d'un invité est refusée) vit : son jeton reste. L'état est déjà rangé et l'écran dessiné : le retrait, 5 secondes au
  * plus, ne les fait pas attendre ; un abonnement demandé entre-temps attend sa fin (`memoire.retrait`). Rien ne part
  * (revue des corrections, constats A et B) :
@@ -560,8 +561,17 @@ function retirerApresDisparition(web, jetons, morte) {
   const retrait = (memoire.retrait ?? Promise.resolve()).then(async () => {
     const range = await natif.lireJeton().catch(() => null);
     if (jetons !== memoire.jetons) return;
+    if (morte && ici !== null) {
+      if (range === ici) await natif.effacerJeton().catch(() => undefined);
+      // Le jeton mort part aussi de la mémoire de la page (seconde revue de code de D-109, constat E) : plus aucune
+      // demande ne le porte, et une page sans jeton ne suit plus rien. Même si le stockage range celui d'une autre
+      // session, qui reste. Pas si une nouvelle session est arrivée pendant l'effacement.
+      if (jetons === memoire.jetons && client.jetonActuel() === ici) {
+        client.lacherJeton();
+        memoire.jetons += 1;
+      }
+    }
     if (range !== null && range !== ici) return;
-    if (morte && range !== null) await natif.effacerJeton().catch(() => undefined);
     await web.desabonner();
   }).catch(() => undefined);
   memoire.retrait = retrait;
