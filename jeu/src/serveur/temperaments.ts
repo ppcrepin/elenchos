@@ -21,8 +21,10 @@
 //     lot 3 la leur passe.
 //   Garanties :
 //   1. Elle lève une erreur, sans rien écrire, si le jour n'est pas un dimanche, si l'heure déclarée est avant le dimanche
-//      18h (la réponse au texte du samedi n'est révélée qu'alors : P-27 a), ou si le joueur déclaré n'est pas membre du
-//      cercle (le calcul lirait alors une base vide, et effacerait à tort).
+//      18h (la réponse au texte du samedi n'est révélée qu'alors : P-27 a), si l'heure déclarée est au dimanche suivant
+//      18h ou après (la table ne garde que l'état courant : figer un dimanche passé défairait le plus récent), ou si le
+//      joueur déclaré n'est pas membre du cercle (le calcul lirait alors une base vide, et effacerait à tort). Le
+//      figeage d'un dimanche se fait donc entre ce dimanche 18h et le dimanche suivant 18h, ce dernier instant exclu.
 //   2. Elle calcule, pour chaque membre du cercle au dimanche 18h, ses tempéraments par le moteur (`temperaments`) :
 //      L'Original et Le Pont dans ce cercle, Le Mesuré et Le Tranché pour la personne.
 //   3. Elle écrit ce que le moteur rend : un tempérament obtenu entre dans la table, `depuis` = ce dimanche ; un
@@ -111,9 +113,11 @@ export async function figerLesTemperaments(c: pg.ClientBase, cercle: string, dim
   const dernier = dateDeJour(fenetre.dernier);
 
   // Garantie 1 : l'heure, puis le joueur déclaré.
-  const moment = (await c.query<{ revele: boolean }>(
-    'SELECT instant_du_jeu() >= fin_du_jour_de_jeu($1::date) AS revele', [dimanche])).rows[0];
+  const moment = (await c.query<{ revele: boolean; depasse: boolean }>(
+    `SELECT instant_du_jeu() >= fin_du_jour_de_jeu($1::date) AS revele,
+            instant_du_jeu() >= fin_du_jour_de_jeu($1::date + 7) AS depasse`, [dimanche])).rows[0];
   if (moment?.revele !== true) throw new Error('tempéraments : le dimanche n’est pas encore révélé');
+  if (moment.depasse) throw new Error('tempéraments : le dimanche suivant est déjà révélé');
   const declare = await c.query('SELECT 1 FROM membre WHERE cercle_id = $1 AND joueur_id = joueur_courant()', [cercle]);
   if (declare.rowCount !== 1) throw new Error('tempéraments : le joueur déclaré n’est pas membre de ce cercle');
 

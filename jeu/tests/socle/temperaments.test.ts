@@ -5,23 +5,27 @@
 // - la fenêtre de 56 jours (textes du dimanche − 56 au samedi), réponse en retard comprise ; ni le texte du dimanche,
 //   ni un texte plus ancien, ni les réponses d'entrée ;
 // - les 20 réponses (19 ne suffisent pas) ;
-// - la première réponse vieille de 56 jours au moins : pour la personne, 56 jours oui, 55 non ; dans le cercle, l'arrivée
-//   à 17h59 le jour − 56 oui, à 18h30 non, même avec des réponses plus anciennes ailleurs ; et la lecture prudente de
-//   l'en-tête du module (une entrée ancienne sans texte du jour ne suffit pas) ;
+// - la première réponse vieille de 56 jours au moins : pour la personne, 56 jours oui, 55 non, et une première réponse
+//   plus ancienne que la fenêtre, oui ; dans le cercle, l'arrivée à 17h59 le jour − 56 oui, à 18h30 non, même avec des
+//   réponses plus anciennes ailleurs ; et la lecture prudente de l'en-tête du module (une entrée ancienne sans texte du
+//   jour ne suffit pas) ;
 // - les seuils de L'Original par taille : 2/5 à trois, 1/3 à quatre (un membre muet compte), 1/4 à cinq ; à six, deux
 //   membres d'accord sont « au plus un tiers » ; Le Pont à six textes partagés et 1/4, pas à cinq ;
 // - la marge des 4 sur 5 : gardé pile à 4/5 du seuil (son `depuis` reste), perdu juste en dessous, jamais obtenu entre les
-//   deux sans l'avoir eu, perdu quand « Qui » n'est plus rempli ; pour L'Original comme pour Le Tranché ;
-// - les membres comptés : seulement ceux qui l'étaient à la fermeture d'un texte (lecture C) ; un membre arrivé après le
-//   dimanche 18h n'entre pas dans la taille (lecture B) ;
+//   deux sans l'avoir eu, perdu quand « Qui » n'est plus rempli ; pour L'Original comme pour Le Tranché ; deux tenus,
+//   l'un perdu : l'autre reste ;
+// - les membres comptés : seulement ceux qui l'étaient à la fermeture d'un texte (lecture C), un membre arrivé à 18h00
+//   pile n'y étant pas ; un membre arrivé au dimanche 18h00 pile n'entre pas dans la taille (lecture B) ;
 // - deux cercles qui partagent un joueur écrivent le même Mesuré ou Tranché, sans rien effacer l'un de l'autre ; rejoué,
 //   le calcul ne change plus rien ; un membre ne lit rien des tempéraments d'un cercle qui n'est pas le sien ;
-// - les refus : un joueur qui n'est pas membre, avant le dimanche 18h, un jour qui n'est pas un dimanche ;
+// - les refus : un joueur qui n'est pas membre, avant le dimanche 18h, au dimanche suivant 18h ou après, un jour qui
+//   n'est pas un dimanche, une réponse qui ne s'ouvre pas ;
 // - les deux lectures : par cercle (l'ordre sous un visage) et par personne (l'ordre de Moi, les noms des cercles), et
 //   seulement le joueur déclaré pour la seconde.
 // Joueurs, textes et réponses sont inventés.
 
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
 import type pg from 'pg';
 import { enTransaction } from '../../src/base/connexion.ts';
@@ -38,17 +42,23 @@ import { baseDeTest, CLE_REPONSES_TEST, empreinteDe, nouveauJoueur, type BaseDeT
 const D = '2026-12-20';
 const D7 = '2026-12-13'; // le dimanche d'avant : le `depuis` des tempéraments déjà tenus
 const LUNDI = ajouterJours(D, 1);
+const SUIVANT = ajouterJours(D, 7); // le dimanche suivant
 const jour = (k: number): string => ajouterJours(D, -k);
 const texte = (k: number): string => `T${160 - k}`;
 const A_PARIS = (j: string, h: number, m = 0, s = 0): Date => new Date(instantParis(j, h, m).getTime() + s * 1000);
 const FIGEAGE = A_PARIS(D, 18, 10);
 const ANCIEN = A_PARIS(jour(59), 8);
 const TENSIONS = ['S', 'EM', 'SR', 'P', 'T', 'SO', 'EP', 'L'] as const;
+/** Une autre clé que celle des réponses : une réponse chiffrée avec elle ne s'ouvre pas. */
+const CLE_ETRANGERE = randomBytes(32);
 
 type Pos = 1 | 2 | 3 | 4 | 5;
 /** Des positions par jour : [k de, k à, position], k de ≤ k à. */
 type Morceau = readonly [number, number, Pos];
-type Plan = { readonly morceaux: readonly Morceau[]; readonly aussi?: readonly (readonly [number, Pos])[]; readonly retard?: readonly number[]; readonly entree?: Pos };
+type Plan = {
+  readonly morceaux: readonly Morceau[]; readonly aussi?: readonly (readonly [number, Pos])[]; readonly retard?: readonly number[];
+  readonly entree?: Pos; readonly illisible?: readonly number[];
+};
 
 const p = (...morceaux: Morceau[]): Plan => ({ morceaux });
 
@@ -67,6 +77,9 @@ const PLANS: Record<string, Plan> = {
   perd: p([56, 56, 5], [1, 6, 5], [7, 19, 4]), // 7 sur 20 ; tenait Le Tranché
   sansPrecedent: p([56, 56, 5], [1, 8, 5], [9, 19, 4]), // 9 sur 20, entre 2/5 et 1/2, sans l'avoir tenu
   perdQui: p([56, 56, 3], [1, 18, 3]), // tout Neutre, mais 19 réponses ; tenait Le Mesuré
+  vieux: p([58, 58, 4], [1, 10, 5], [11, 20, 4]), // première réponse au jour − 58, aucune au jour − 56 ; 10 « Très » sur 20
+  deux: p([56, 56, 5], [1, 19, 5]), // tenait Le Mesuré et Le Tranché ; garde Le Tranché, perd Le Mesuré (aucun Neutre)
+  f1: p(),
   // --- Trois : seuil 2/5 -----------------------------------------------------------------------------------------
   A3: p([1, 8, 1], [9, 15, 5], [16, 20, 4]), // seul de son côté 8 fois sur 20
   B3: p([1, 8, 5], [9, 15, 1], [16, 20, 4]), // 7 fois sur 20
@@ -79,7 +92,7 @@ const PLANS: Record<string, Plan> = {
   // --- Cinq : seuil 1/4, marge 1/5 --------------------------------------------------------------------------------
   A5: p([1, 5, 1], [6, 13, 5], [14, 20, 4]), // 5 sur 20
   B5: p([1, 5, 5], [6, 9, 1], [10, 13, 5], [14, 20, 4]), // 4 sur 20, sans l'avoir tenu
-  C5: p([1, 9, 5], [10, 13, 1], [14, 20, 4]), // 4 sur 20 = 1/5 = 4/5 × 1/4 ; tenait L'Original
+  C5: p([1, 9, 5], [10, 13, 1], [14, 20, 4]), // 4 sur 20 = 1/5 = 4/5 × 1/4 ; tenait L'Original, et Le Pont (aucun Neutre)
   D5: p([1, 13, 5], [14, 20, 4]), // jamais seul ; tenait L'Original
   E5: p([1, 13, 5], [14, 20, 4]),
   // --- Six : deux d'accord, 2 sur 6 = au plus un tiers ---------------------------------------------------------------
@@ -99,7 +112,7 @@ const PLANS: Record<string, Plan> = {
   Q2: p([1, 5, 1], [6, 20, 4]),
   R2: p([1, 5, 5], [6, 20, 4]),
   S2: p([1, 20, 4]),
-  // --- Arrivée : N entre le jour − 56 à 19h, après la fermeture du texte de ce jour, auquel il a répondu ---------------
+  // --- Arrivée : N entre le jour − 56 à 18h00 pile, à la fermeture du texte de ce jour, auquel il a répondu -------------
   Aa: p([50, 56, 1], [36, 49, 4]), // seul 7 fois sur 21, si la réponse de N au jour − 56 ne compte pas ici
   Ba: p([50, 56, 5], [36, 49, 4]),
   Ca: p([50, 56, 5], [36, 49, 4]),
@@ -110,7 +123,7 @@ const PLANS: Record<string, Plan> = {
   An: p([36, 55, 5]),
   Bn: p([36, 55, 5]),
   Cn: p([36, 55, 5]),
-  // --- Dimanche : Z entre le lundi à 10h ----------------------------------------------------------------------------
+  // --- Dimanche : Z entre le dimanche à 18h00 pile ; le cercle est figé le lundi à midi -----------------------------
   Ad: p([1, 7, 1], [8, 20, 4]), // 7 sur 20 : 0,35, sous 2/5 (trois membres au dimanche), au-dessus de 1/3 (quatre)
   Bd: p([1, 7, 5], [8, 20, 4]),
   Cd: p([1, 7, 5], [8, 20, 4]),
@@ -121,6 +134,10 @@ const PLANS: Record<string, Plan> = {
   X2: p([56, 56, 1], [1, 10, 1], [11, 20, 2]),
   Y1: p([56, 56, 5], [1, 10, 5], [11, 20, 2]),
   Y2: p([56, 56, 5], [1, 10, 5], [11, 20, 2]),
+  // --- Une réponse qui ne s'ouvre pas (chiffrée avec une autre clé), au texte du jour − 5 ---------------------------------
+  I1: { morceaux: [[1, 21, 1]], illisible: [5] }, // seul de son côté sur ses 20 autres textes : L'Original, s'il était figé
+  I2: p([1, 21, 5]),
+  I3: p([1, 21, 5]),
   // --- Les lectures (tempéraments écrits directement) --------------------------------------------------------------
   L1: p(), L2: p(), L3: p(), L4: p(), L5: p(),
 };
@@ -134,9 +151,11 @@ const CERCLES: Record<string, { readonly intitule: string | null; readonly place
   six: { intitule: 'Six-T13', places: ['A6', 'B6', 'C6', 'D6', 'E6', 'F6'] },
   pont: { intitule: 'Pont-T13', places: ['P1', 'Q1', 'R1', 'S1'] },
   pont5: { intitule: 'Pont5-T13', places: ['P2', 'Q2', 'R2', 'S2'] },
-  arrivee: { intitule: 'Arrivee-T13', places: ['Aa', 'Ba', 'Ca', ['Na', A_PARIS(jour(56), 19)]] },
+  personnes2: { intitule: 'Personnes-Deux-T13', places: ['vieux', 'deux', 'f1'] },
+  arrivee: { intitule: 'Arrivee-T13', places: ['Aa', 'Ba', 'Ca', ['Na', A_PARIS(jour(56), 18)]] },
   nouveau: { intitule: 'Nouveau-T13', places: ['An', 'Bn', 'Cn', ['N1', A_PARIS(jour(56), 18, 30)], ['N2', A_PARIS(jour(56), 17, 59)]] },
-  dimanche: { intitule: 'Dimanche-T13', places: ['Ad', 'Bd', 'Cd', ['Zd', A_PARIS(LUNDI, 10)]] },
+  dimanche: { intitule: 'Dimanche-T13', places: ['Ad', 'Bd', 'Cd', ['Zd', A_PARIS(D, 18)]] },
+  illisible: { intitule: 'Illisible-T13', places: ['I1', 'I2', 'I3'] },
   doubleA: { intitule: 'Double-A-T13', places: ['P', 'X1', 'X2'] },
   doubleB: { intitule: 'Double-B-T13', places: ['P', 'Y1', 'Y2'] },
   lecture1: { intitule: 'Lecture-Un-T13', places: ['L1', 'L2', 'L3'] },
@@ -146,7 +165,8 @@ const CERCLES: Record<string, { readonly intitule: string | null; readonly place
 /** Les tempéraments déjà tenus avant le dimanche (la marge des 4/5), écrits le dimanche d'avant. */
 const TENUS: readonly (readonly [string, 'original' | 'pont' | 'mesure' | 'tranche', string | null])[] = [
   ['garde', 'tranche', null], ['perd', 'tranche', null], ['perdQui', 'mesure', null],
-  ['C5', 'original', 'cinq'], ['D5', 'original', 'cinq'],
+  ['deux', 'mesure', null], ['deux', 'tranche', null],
+  ['C5', 'original', 'cinq'], ['C5', 'pont', 'cinq'], ['D5', 'original', 'cinq'],
 ];
 
 type Monde = {
@@ -196,7 +216,8 @@ async function construire(base: BaseDeTest): Promise<Monde> {
       for (const [k, pos] of plan.aussi ?? []) positions.set(k, pos);
       for (const [k, pos] of positions) {
         await c.query('INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, en_retard, consentement_id) VALUES ($1, $2, $3, $4, $5, $6)',
-          [j.id, texte(k), 'jour', chiffrerReponse(CLE_REPONSES_TEST, j.id, texte(k), { position: pos, raison: 1 }),
+          [j.id, texte(k), 'jour', chiffrerReponse((plan.illisible ?? []).includes(k) ? CLE_ETRANGERE : CLE_REPONSES_TEST, j.id, texte(k),
+            { position: pos, raison: 1 }),
             (plan.retard ?? []).includes(k), j.consentement]);
       }
       if (plan.entree !== undefined) {
@@ -251,8 +272,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     before(async () => {
       base = await baseDeTest(mode);
       m = await construire(base);
-      for (const [cle, premier] of [['personnes', 'ana'], ['trois', 'A3'], ['quatre', 'A4'], ['cinq', 'A5'], ['six', 'A6'],
-        ['pont', 'P1'], ['pont5', 'P2'], ['arrivee', 'Aa'], ['nouveau', 'An']] as const) {
+      for (const [cle, premier] of [['personnes', 'ana'], ['personnes2', 'vieux'], ['trois', 'A3'], ['quatre', 'A4'], ['cinq', 'A5'],
+        ['six', 'A6'], ['pont', 'P1'], ['pont5', 'P2'], ['arrivee', 'Aa'], ['nouveau', 'An']] as const) {
         await figer(premier, cle);
       }
       // Le planificateur fige le lundi à midi, au nom du premier arrivé (comme `figerLesTitresEnAttente`).
@@ -277,6 +298,9 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       test('lecture E : une entrée ancienne ne date pas la première réponse ; le premier texte du jour, si', async () => {
         assert.deepEqual(await dePersonne('entreeAncienne'), []);
       });
+      test('une première réponse plus ancienne que la fenêtre, sans réponse au jour − 56 : ancienne', async () => {
+        assert.deepEqual(await dePersonne('vieux'), [`tranche ${D}`]);
+      });
     });
 
     describe('La marge des 4 sur 5', () => {
@@ -289,6 +313,11 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       });
       test('perdu quand « Qui » n’est plus rempli, même tout Neutre', async () => {
         assert.deepEqual(await dePersonne('perdQui'), []);
+      });
+      test('deux tenus, un seul perdu : l’autre reste, « depuis » compris (personne, puis cercle)', async () => {
+        assert.deepEqual(await dePersonne('deux'), [`tranche ${D7}`]);
+        assert.deepEqual((await base.admin.query<{ l: string }>("SELECT sorte || ' ' || depuis::text AS l FROM temperament WHERE membre_id = $1",
+          [m.membres.get('cinq:C5')])).rows.map((x) => x.l), [`original ${D7}`]);
       });
       test('L’Original : obtenu pile au seuil, gardé pile à la marge, perdu dessous, pas obtenu à la marge', async () => {
         assert.deepEqual(await duCercle('cinq'), { A5: ['original'], B5: [], C5: ['original'], D5: [], E5: [] });
@@ -316,13 +345,13 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     });
 
     describe('Qui compte dans le cercle', () => {
-      test('lecture C : une réponse donnée avant d’entrer ne compte pas dans le cercle', async () => {
+      test('lecture C : une réponse donnée avant d’entrer ne compte pas dans le cercle, même entré à 18h00 pile', async () => {
         assert.deepEqual(await duCercle('arrivee'), { Aa: ['original'], Ba: [], Ca: [], Na: [] });
       });
       test('dans le cercle, l’arrivée date la première réponse : 17h59 le jour − 56, oui ; 18h30, non', async () => {
         assert.deepEqual(await duCercle('nouveau'), { An: [], Bn: [], Cn: [], N1: [], N2: ['original'] });
       });
-      test('lecture B : un membre arrivé après le dimanche 18h n’entre pas dans la taille', async () => {
+      test('lecture B : un membre arrivé au dimanche 18h00 pile n’entre pas dans la taille', async () => {
         assert.deepEqual(await duCercle('dimanche'), { Ad: [], Bd: [], Cd: [], Zd: [] });
       });
     });
@@ -372,6 +401,19 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       test('avant le dimanche 18h, refusé ; un jour qui n’est pas un dimanche, refusé', async () => {
         await assert.rejects(figer('A3', 'trois', A_PARIS(D, 17, 59, 59)), /pas encore révélé/);
         await assert.rejects(figer('A3', 'trois', FIGEAGE, jour(1)), /pas un dimanche/);
+      });
+      test('au dimanche suivant 18h ou après, refusé, rien d’écrit : un dimanche passé ne défait pas le plus récent', async () => {
+        const avant = await tableEntiere();
+        await assert.rejects(figer('A3', 'trois', FIGEAGE, D7), /dimanche suivant/, 'le dimanche d’avant, figé ce dimanche à 18h10');
+        await assert.rejects(figer('A3', 'trois', A_PARIS(SUIVANT, 18)), /dimanche suivant/, 'ce dimanche, figé le suivant à 18h00');
+        assert.deepEqual(await tableEntiere(), avant);
+        await figer('A3', 'trois', A_PARIS(SUIVANT, 17, 59, 59)); // le dernier instant permis
+        assert.deepEqual(await tableEntiere(), avant);
+      });
+      test('une réponse qui ne s’ouvre pas : refusé, rien d’écrit', async () => {
+        const avant = await tableEntiere();
+        await assert.rejects(figer('I2', 'illisible'), /ne s’ouvre pas/);
+        assert.deepEqual(await tableEntiere(), avant);
       });
       test('dans une transaction en lecture seule, l’écriture échoue (une lecture doit dire « figerUnCalcul »)', async () => {
         await base.admin.query("DELETE FROM temperament WHERE cercle_id = $1", [k('trois')]);
