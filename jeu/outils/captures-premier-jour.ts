@@ -1,5 +1,6 @@
 // Les captures du « premier jour » pour le porteur (Front-end, 23 décembre 2026) : la frise du jour, les écrans
-// d'Aujourd'hui, le créateur conduit vers Aujourd'hui, le point sur l'onglet, la page d'invitation sans l'application.
+// d'Aujourd'hui, le créateur conduit vers Aujourd'hui, le point sur l'onglet, Moi ouvert par « Voir mon portrait › »
+// (depuis la fusion avec « Moi, réduit »), la page d'invitation et la page publique sans l'application.
 // Rapports qui fondent ce travail : docs/etape-6/rapports/premier-jour-ux.md (parties 1, 2 et 4),
 // premier-jour-direction-artistique.md (partie 1), premier-jour-game-design.md (partie 1).
 //
@@ -26,7 +27,7 @@ import type { AddressInfo } from 'node:net';
 import { join, resolve } from 'node:path';
 import type pg from 'pg';
 import { chromium, devices, type Page } from 'playwright-core';
-import type { Aujourdhui, CarteADeviner, Cercle, EcranInviter, Etat, EtapeRepondre, Visage } from '../src/contrat.ts';
+import type { Aujourdhui, CarteADeviner, Cercle, EcranInviter, Etat, EtapeRepondre, Reglages, Visage } from '../src/contrat.ts';
 import { lireConfig } from '../src/serveur/config.ts';
 import { b64url } from '../src/serveur/crypto.ts';
 import { horlogeReglable } from '../src/serveur/horloge.ts';
@@ -34,6 +35,7 @@ import { creerJournal } from '../src/serveur/journal.ts';
 import { creerPages } from '../src/serveur/pages.ts';
 import { creerServeur } from '../src/serveur/serveur.ts';
 import { enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, RACINE_PAGE, verifierEcran, type Demande, type PageOuverte, type Theme } from '../tests/navigateur/harnais.ts';
+import { MOI_DE_THOMAS } from '../tests/navigateur/moi-donnees.ts';
 
 const dossier = resolve(process.argv[2] ?? 'captures');
 const temps = process.argv[3] === 'avant' ? 'avant' : 'apres';
@@ -112,6 +114,11 @@ const INVITER: EcranInviter = {
   cercle: FAMILLE, accord: { version: '1', phrase: 'Tu envoies tes 3 réponses à la personne que tu invites. Ce lien est pour elle seule.' },
   liensEnvoyes: 0, lance: false, complet: false, demonstration: false,
 };
+/** Moi : le portrait inventé du test de Moi (tests/navigateur/moi-donnees.ts), au pseudo de Lucie. */
+const MOI_DE_LUCIE = { ...MOI_DE_THOMAS, pseudo: 'Lucie' };
+const REGLAGES: Reglages = {
+  pseudo: 'Lucie', voie: 'apple', cercles: [FAMILLE], message: { actif: true }, mesures: { compter: true }, finDuTest: null,
+};
 
 /** Un répondeur : Aujourd'hui tel que donné ; après « Créer le cercle », l'état passe au jeu. */
 function repondeur(aujourdhui: Aujourdhui, debut: Etat = ETAT) {
@@ -123,6 +130,8 @@ function repondeur(aujourdhui: Aujourdhui, debut: Etat = ETAT) {
       case 'GET /api/cercles': return enveloppe({ cercles: [FAMILLE], peutCreer: true }, HORLOGE);
       case 'POST /api/cercle/voir': return enveloppe(CERCLE_SEUL, HORLOGE);
       case 'POST /api/inviter/voir': return enveloppe(INVITER, HORLOGE);
+      case 'GET /api/moi': return enveloppe(MOI_DE_LUCIE, HORLOGE);
+      case 'GET /api/reglages': return enveloppe(REGLAGES, HORLOGE);
       case 'POST /api/cercle': etat = ETAT; return enveloppe({ cercle: FAMILLE }, HORLOGE);
       case 'POST /api/repondre/ouvrir': case 'POST /api/vu': case 'POST /api/geste': return enveloppe({ note: true }, HORLOGE);
       default: return erreur('introuvable', 404);
@@ -223,11 +232,20 @@ if (temps === 'apres') {
   await prendre('repondre-variante-objets-se', { appareil: 'iphoneSE', api: repondeur(REPONDRE_SEUL), objets: true, ecranAttendu: 'repondre' });
   await prendre('deviner-variante-objets', { api: repondeur(DEVINER), objets: true, ecranAttendu: 'deviner' });
   await prendre('attente-variante-objets', { api: repondeur(ATTENTE_LANCE), objets: true, ecranAttendu: 'en_attendant' });
+  // Moi, ouvert par « Voir mon portrait › » d'En attendant (2.5) : le portrait, depuis la fusion avec « Moi, réduit ».
+  await prendre('moi-portrait-depuis-lien', {
+    api: repondeur(ATTENTE_LANCE), ecranAttendu: 'moi',
+    avant: async (page) => {
+      await page.waitForSelector('section.ecran[data-ecran="en_attendant"]');
+      await page.locator('.box').getByRole('button', { name: 'Voir mon portrait ›' }).click();
+      await page.waitForSelector('section.ecran[data-ecran="moi"] .portrait');
+    },
+  });
 }
 await fermerLesNavigateurs();
 
 // ---------------------------------------------------------------------------------------------------------------
-// La page d'invitation, sur un iPhone sans l'application, sans LIEN_APP_STORE (le cas d'aujourd'hui)
+// La page d'invitation, sur un iPhone sans l'application, et la page publique, sans LIEN_APP_STORE (le cas d'aujourd'hui)
 
 {
   const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
@@ -258,14 +276,17 @@ await fermerLesNavigateurs();
         return route.continue();
       });
       const page = await contexte.newPage();
-      await page.goto(`${adresse}/invitation#lien=${'J'.repeat(43)}`, { waitUntil: 'load' });
-      await page.evaluate('document.fonts.ready.then(() => undefined)');
-      await page.waitForTimeout(250);
-      const nom = theme === 'clair' ? suffixe('invitation') : suffixe('invitation-sombre');
-      for (const x of await verifierEcran(page)) defauts.push(`${nom} : ${x}`);
-      const chemin = join(dossier, `${nom}.png`);
-      await page.screenshot({ path: chemin });
-      faites.push(chemin);
+      const chemins = [[`/invitation#lien=${'J'.repeat(43)}`, 'invitation'], ['/', 'publique']] as const;
+      for (const [chemin, base] of theme === 'clair' ? chemins : chemins.slice(0, 1)) {
+        await page.goto(`${adresse}${chemin}`, { waitUntil: 'load' });
+        await page.evaluate('document.fonts.ready.then(() => undefined)');
+        await page.waitForTimeout(250);
+        const nom = theme === 'clair' ? suffixe(base) : suffixe(`${base}-sombre`);
+        for (const x of await verifierEcran(page)) defauts.push(`${nom} : ${x}`);
+        const fichier = join(dossier, `${nom}.png`);
+        await page.screenshot({ path: fichier });
+        faites.push(fichier);
+      }
       await contexte.close();
     }
   } finally {
