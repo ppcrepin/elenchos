@@ -63,6 +63,30 @@ export const REGLAGES = Object.freeze({
     quitter: 'Quitter',
     lu: Object.freeze({ changer: 'Changer de cercle', creer: 'Créer un cercle', quitter: 'Quitter un cercle' }),
   }),
+  /** « Quitter un cercle » (mots-jeu-entier.md, partie 6.2 ; D-115, point 16) : avec plusieurs cercles, la feuille
+   *  `choisir` ; puis la confirmation, sur un écran seul, dans cet ordre : `titre`, `texte`, la ligne des tempéraments du
+   *  cercle (L'Original, Le Pont), au départ du dernier cercle celle de Le Mesuré et Le Tranché, `invitations` (toujours,
+   *  partie 17.9), `dernier`, puis `garde` ou, pour le dernier cercle, `gardeSeul`. Plusieurs noms se joignent comme
+   *  `enUneListe` (`REVELATION.avis.lu.et`). `texte` est la réponse A au point des titres (le serveur fait A) ; la
+   *  réponse B attend le porteur (D-115, point B). Les deux lignes du dernier cercle (point C) et `dernier` (point A)
+   *  ne s'affichent pas tant que le porteur n'a pas répondu (ecrans/reglages.js, `QUITTER_POINT_A`, `QUITTER_POINT_C`).
+   *  Après le départ, s'il reste un cercle, `fait` aux Réglages ; sinon 5.1, avec `CERCLES.nommer.apresQuitter`. */
+  quitter: Object.freeze({
+    choisir: 'Quel cercle quitter ?',
+    titre: 'Quitter {nom} ?',
+    texte: 'Tes réponses quittent ce cercle tout de suite. Ton visage en disparaît, sans message. Tes titres passés y restent, sous « un ancien membre », mais tu ne les verras plus dans Moi. Un Pas de Côté, lui, est effacé.',
+    temperament: '{temperament} part avec ce cercle.',
+    temperaments: '{temperaments} partent avec ce cercle.',
+    dernierTemperament: '{temperament} part aussi : tu n’as plus d’autre cercle.',
+    dernierTemperaments: '{temperaments} partent aussi : tu n’as plus d’autre cercle.',
+    invitations: 'Les invitations que tu as envoyées pour ce cercle ne marchent plus.',
+    dernier: 'Si personne d’autre n’est dans ce cercle, il est effacé, avec ses titres.',
+    garde: 'Ton compte, ton portrait et tes autres cercles restent. Pour revenir, il faudra une nouvelle invitation.',
+    gardeSeul: 'Ton compte et ton portrait restent. Pour revenir, il faudra une nouvelle invitation.',
+    confirmer: 'Quitter',
+    annuler: 'Annuler',
+    fait: 'Tu as quitté {nom}.',
+  }),
 
   // Le message de 18h, de notre côté (D-029) : l'interrupteur coupe ou rallume le message pour tous ses appareils.
   recevoirMessage: 'Recevoir le message de 18h',

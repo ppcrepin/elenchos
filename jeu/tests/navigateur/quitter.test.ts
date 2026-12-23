@@ -1,0 +1,306 @@
+// « Quitter un cercle » (mots-jeu-entier.md, partie 6.2 ; D-115, point 16 ; public/ecrans/reglages.js), dans Chromium,
+// avec un répondeur qui suit le contrat du serveur du lot 7 (`POST /api/cercle/quitter`, `{ quitte: true }` ; plus aucun
+// cercle : `nommer_cercle`, `premierCercle` faux) :
+// - un seul cercle : la confirmation tout de suite ; plusieurs : la feuille « Quel cercle quitter ? » d'abord ;
+// - ce que dit la confirmation : les tempéraments du cercle, seulement s'il les tient (L'Original, Le Pont, au singulier
+//   ou au pluriel) ; la ligne des invitations, toujours ; `garde` ou `gardeSeul` ; les lignes des points A et C de
+//   D-115, cachées tant que leurs réglages sont éteints, et ce qu'elles disent une fois allumées ;
+// - « Quitter » n'est pas touchable avant que l'écran dise tout, ni si la lecture du cercle échoue ;
+// - après le départ : les Réglages avec « Tu as quitté {nom}. », ou 5.1 avec la phrase d'après Quitter ; un refus
+//   ramène aux Réglages, avec le message, et l'état relu ;
+// - le pire cas tel qu'il part (nom de 42 signes larges, dernier cercle, points A et C éteints) tient sur l'iPhone SE,
+//   barre d'état comprise, avec la marge du garde-fou de D-112 ; les autres mesures sont dans le rapport du lot.
+
+import assert from 'node:assert/strict';
+import { after, describe, test } from 'node:test';
+import type { Cercle, CercleCourt, Distinction, Etat, Reglages } from '../../src/contrat.ts';
+import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
+
+after(fermerLesNavigateurs);
+
+const COMPTE = 'C'.repeat(43);
+const FAMILLE: CercleCourt = { id: 'c-famille', nom: 'Famille' };
+const AMIS: CercleCourt = { id: 'c-amis', nom: 'Amis' };
+
+/** Les deux réglages des points A et C (public/ecrans/reglages.js), allumés pour un essai. */
+const POINT_A = { fichier: 'ecrans/reglages.js', de: 'export const QUITTER_POINT_A = false;', par: 'export const QUITTER_POINT_A = true;' };
+const POINT_C = { fichier: 'ecrans/reglages.js', de: 'export const QUITTER_POINT_C = false;', par: 'export const QUITTER_POINT_C = true;' };
+
+function cercleVu(c: CercleCourt, siennes: readonly Distinction[]): Cercle {
+  return {
+    cercle: c, surpriseSemaine: null, barres: [], lance: true, complet: true, bandeau: null, titresPasses: false,
+    membres: [
+      { visage: { id: `${c.id}-marie`, pseudo: 'Marie', rond: 'M' }, moi: true, distinctions: siennes },
+      { visage: { id: `${c.id}-hugo`, pseudo: 'Hugo', rond: 'H' }, moi: false, distinctions: ['pont'] },
+      { visage: { id: `${c.id}-paul`, pseudo: 'Paul', rond: 'P' }, moi: false, distinctions: ['mesure'] },
+    ],
+  };
+}
+
+type Options = {
+  cercles?: CercleCourt[];
+  /** Les distinctions de Marie, par cercle. */
+  siennes?: Record<string, readonly Distinction[]>;
+  /** Un refus de `POST /api/cercle/quitter`, ou de `POST /api/cercle/voir`. */
+  refusQuitter?: string;
+  voirMuet?: boolean;
+};
+
+function serveur(o: Options = {}) {
+  const recus: { route: string; corps: unknown }[] = [];
+  let cercles = o.cercles ?? [FAMILLE, AMIS];
+  const etat = (): Etat => ({
+    session: 'compte', accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null, voies: { apple: true, google: true, email: false },
+    message: { disponible: true }, finDuTest: null,
+    parcours: cercles.length === 0 ? { etape: 'nommer_cercle', premierCercle: false } : { etape: 'jeu' },
+  });
+  const reglages = (): Reglages => ({ pseudo: 'Marie', voie: 'apple', cercles, message: { actif: true }, mesures: { compter: true }, finDuTest: null });
+  const repondre = (d: Demande) => {
+    recus.push({ route: d.route, corps: d.corps });
+    switch (d.route) {
+      case 'GET /api/etat': return enveloppe(etat());
+      case 'GET /api/reglages': return enveloppe(reglages());
+      case 'GET /api/cercles': return enveloppe({ cercles, peutCreer: cercles.length < 3 });
+      case 'POST /api/cercle/voir': {
+        if (o.voirMuet) return erreur('indisponible', 503);
+        const c = cercles.find((x) => x.id === (d.corps as { cercle: string }).cercle);
+        return c === undefined ? erreur('introuvable', 404) : enveloppe(cercleVu(c, o.siennes?.[c.id] ?? []));
+      }
+      case 'POST /api/cercle/quitter': {
+        const corps = d.corps as { cercle: string; confirmation: string };
+        if (o.refusQuitter) return erreur(o.refusQuitter, o.refusQuitter === 'introuvable' ? 404 : 400);
+        if (corps.confirmation !== 'quitter') return erreur('requete_invalide', 400);
+        if (!cercles.some((x) => x.id === corps.cercle)) return erreur('introuvable', 404);
+        cercles = cercles.filter((x) => x.id !== corps.cercle);
+        return enveloppe({ quitte: true });
+      }
+      default: return erreur('introuvable', 404);
+    }
+  };
+  return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps) };
+}
+
+const m = (s: string) => s.toLowerCase().replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ');
+const texte = async (page: import('playwright-core').Page) => m(await page.locator('#application').innerText());
+const contient = (tout: string, mots: string[]) => { for (const x of mots) assert.ok(tout.includes(m(x)), `« ${x} » dans « ${tout} »`); };
+const absent = (tout: string, mots: string[]) => { for (const x of mots) assert.ok(!tout.includes(m(x)), `« ${x} » absent de « ${tout} »`); };
+
+const TEXTE = 'Tes réponses quittent ce cercle tout de suite. Ton visage en disparaît, sans message. Tes titres passés y restent, sous « un ancien membre », mais tu ne les verras plus dans Moi. Un Pas de Côté, lui, est effacé.';
+const INVITATIONS = 'Les invitations que tu as envoyées pour ce cercle ne marchent plus.';
+const GARDE = 'Ton compte, ton portrait et tes autres cercles restent. Pour revenir, il faudra une nouvelle invitation.';
+const GARDE_SEUL = 'Ton compte et ton portrait restent. Pour revenir, il faudra une nouvelle invitation.';
+const DERNIER = 'Si personne d’autre n’est dans ce cercle, il est effacé, avec ses titres.';
+
+async function versLesReglages(srv: ReturnType<typeof serveur>, o: { taille?: Taille; ecran?: { width: number; height: number }; theme?: Theme; remplacer?: typeof POINT_A[] } = {}) {
+  const p = await ouvrirPage({ taille: o.taille, ecran: o.ecran, theme: o.theme, remplacer: o.remplacer, pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
+  await attendreEcran(p.page, 'aujourdhui');
+  await p.page.getByRole('button', { name: 'Moi' }).click();
+  await attendreEcran(p.page, 'moi');
+  await p.page.getByRole('button', { name: /^Réglages/ }).click();
+  await attendreEcranCharge(p.page, 'reglages');
+  return p;
+}
+
+/** « Quitter » de la rangée, puis, avec plusieurs cercles, le cercle choisi dans la feuille. */
+async function versLaConfirmation(p: Awaited<ReturnType<typeof versLesReglages>>, nom?: string) {
+  await p.page.getByRole('button', { name: 'Quitter un cercle' }).click();
+  if (nom !== undefined) {
+    const f = p.page.getByRole('dialog', { name: 'Quel cercle quitter ?' });
+    await f.waitFor();
+    await f.getByRole('button', { name: nom, exact: true }).click();
+  }
+  await attendreEcranCharge(p.page, 'quitter');
+}
+
+describe('« Quitter un cercle » : la confirmation', () => {
+  test('plusieurs cercles : la feuille « Quel cercle quitter ? », puis la confirmation du cercle choisi', async () => {
+    const srv = serveur({ siennes: { 'c-amis': ['devin', 'pont', 'mesure'] } });
+    const p = await versLesReglages(srv);
+    try {
+      await p.page.getByRole('button', { name: 'Quitter un cercle' }).click();
+      const f = p.page.getByRole('dialog', { name: 'Quel cercle quitter ?' });
+      await f.waitFor();
+      assert.deepEqual(await f.getByRole('button').allInnerTexts().then((x) => x.filter((y) => y !== '')), ['Famille', 'Amis']);
+      assert.deepEqual(await verifierEcran(p.page), []);
+      await f.getByRole('button', { name: 'Amis', exact: true }).click();
+      await attendreEcranCharge(p.page, 'quitter');
+      assert.deepEqual(srv.corpsDe('POST /api/cercle/voir').at(-1), { cercle: 'c-amis' });
+      assert.equal(m(await p.page.locator('section.ecran h1').innerText()), m('Quitter Amis ?'));
+      const tout = await texte(p.page);
+      // Dans l'ordre : le texte, Le Pont, les invitations, `garde` ; Le Mesuré ne part pas (il reste un cercle), et le
+      // titre de la semaine n'est pas un tempérament.
+      const ordre = [TEXTE, 'Le Pont part avec ce cercle.', INVITATIONS, GARDE].map((x) => tout.indexOf(m(x)));
+      assert.ok(ordre.every((x, i) => x >= 0 && (i === 0 || x > (ordre[i - 1] ?? 0))), `ordre ${ordre.join(', ')} dans « ${tout} »`);
+      absent(tout, ['Le Mesuré', 'Le Devin', 'partent aussi', DERNIER, GARDE_SEUL]);
+      assert.deepEqual(await p.page.locator('section.ecran .bas button').allInnerTexts(), ['Quitter', 'Annuler']);
+      assert.deepEqual(await verifierEcran(p.page), []);
+      // « Annuler » ramène aux Réglages, sans rien quitter.
+      await p.page.getByRole('button', { name: 'Annuler' }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      assert.equal(srv.corpsDe('POST /api/cercle/quitter').length, 0);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('un seul cercle : la confirmation tout de suite, `gardeSeul`, L’Original et Le Pont au pluriel', async () => {
+    const srv = serveur({ cercles: [FAMILLE], siennes: { 'c-famille': ['original', 'pont', 'mesure', 'tranche'] } });
+    const p = await versLesReglages(srv);
+    try {
+      await versLaConfirmation(p);
+      const tout = await texte(p.page);
+      contient(tout, ['Quitter Famille ?', TEXTE, 'L’Original et Le Pont partent avec ce cercle.', INVITATIONS, GARDE_SEUL]);
+      // Les points A et C attendent le porteur : leurs lignes ne sont pas là.
+      absent(tout, ['Le Mesuré', 'Le Tranché', 'partent aussi', DERNIER, GARDE]);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('sans tempérament : pas de ligne de tempérament ; la ligne des invitations reste', async () => {
+    const srv = serveur({ siennes: { 'c-famille': ['fidele', 'sans_faute'] } });
+    const p = await versLesReglages(srv);
+    try {
+      await versLaConfirmation(p, 'Famille');
+      const tout = await texte(p.page);
+      contient(tout, [TEXTE, INVITATIONS, GARDE]);
+      absent(tout, ['part avec ce cercle', 'partent avec ce cercle']);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('les points A et C allumés : leurs lignes, à leur place, au départ du dernier cercle seulement', async () => {
+    const srv = serveur({ cercles: [FAMILLE], siennes: { 'c-famille': ['original', 'mesure'] } });
+    const p = await versLesReglages(srv, { remplacer: [POINT_A, POINT_C] });
+    try {
+      await versLaConfirmation(p);
+      const tout = await texte(p.page);
+      const ordre = [TEXTE, 'L’Original part avec ce cercle.', 'Le Mesuré part aussi : tu n’as plus d’autre cercle.', INVITATIONS, DERNIER, GARDE_SEUL]
+        .map((x) => tout.indexOf(m(x)));
+      assert.ok(ordre.every((x, i) => x >= 0 && (i === 0 || x > (ordre[i - 1] ?? 0))), `ordre ${ordre.join(', ')} dans « ${tout} »`);
+    } finally {
+      await p.fermer();
+    }
+    // Les deux, au pluriel ; et avec un autre cercle qui reste, pas de ligne du dernier cercle.
+    const srv2 = serveur({ cercles: [FAMILLE], siennes: { 'c-famille': ['mesure', 'tranche'] } });
+    const p2 = await versLesReglages(srv2, { remplacer: [POINT_C] });
+    try {
+      await versLaConfirmation(p2);
+      const tout = await texte(p2.page);
+      contient(tout, ['Le Mesuré et Le Tranché partent aussi : tu n’as plus d’autre cercle.']);
+      absent(tout, ['part avec ce cercle', DERNIER]);
+    } finally {
+      await p2.fermer();
+    }
+    const srv3 = serveur({ siennes: { 'c-famille': ['mesure', 'tranche'] } });
+    const p3 = await versLesReglages(srv3, { remplacer: [POINT_C] });
+    try {
+      await versLaConfirmation(p3, 'Famille');
+      absent(await texte(p3.page), ['partent aussi', 'part aussi']);
+    } finally {
+      await p3.fermer();
+    }
+  });
+
+  test('la lecture du cercle échoue : le message, et « Quitter » reste inactif', async () => {
+    const srv = serveur({ cercles: [FAMILLE], voirMuet: true });
+    const p = await versLesReglages(srv);
+    try {
+      await p.page.getByRole('button', { name: 'Quitter un cercle' }).click();
+      await attendreEcran(p.page, 'quitter');
+      await p.page.locator('section.ecran .avis-ligne:not(:empty)').waitFor();
+      assert.equal(await p.page.getByRole('button', { name: 'Quitter', exact: true }).getAttribute('aria-disabled'), 'true');
+      absent(await texte(p.page), [TEXTE]);
+      await p.page.getByRole('button', { name: 'Quitter', exact: true }).click({ force: true });
+      assert.equal(srv.corpsDe('POST /api/cercle/quitter').length, 0);
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
+describe('« Quitter un cercle » : après le geste', () => {
+  test('il reste un cercle : les Réglages, « Tu as quitté Famille. », la liste relue', async () => {
+    const srv = serveur({ siennes: { 'c-famille': ['pont'] } });
+    const p = await versLesReglages(srv);
+    try {
+      await versLaConfirmation(p, 'Famille');
+      await p.page.getByRole('button', { name: 'Quitter', exact: true }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      assert.deepEqual(srv.corpsDe('POST /api/cercle/quitter'), [{ cercle: 'c-famille', confirmation: 'quitter' }]);
+      await p.page.locator('section.ecran .avis-ligne', { hasText: 'Tu as quitté Famille.' }).waitFor();
+      const tout = await texte(p.page);
+      assert.ok(!tout.includes(m('Famille ·')) && !tout.includes(m('· Famille')), `Famille n'est plus dans la rangée : « ${tout} »`);
+      contient(tout, ['Amis']);
+      assert.deepEqual(await verifierEcran(p.page), []);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('le dernier cercle : 5.1, avec la phrase d’après Quitter', async () => {
+    const srv = serveur({ cercles: [FAMILLE] });
+    const p = await versLesReglages(srv);
+    try {
+      await versLaConfirmation(p);
+      await p.page.getByRole('button', { name: 'Quitter', exact: true }).click();
+      await attendreEcranCharge(p.page, 'nommer_cercle');
+      contient(await texte(p.page), ['Nomme ton cercle', 'Tu n’es plus dans aucun cercle. Crée-en un pour rejouer, puis invite tes proches.']);
+      assert.equal(await p.page.locator('nav.onglets, .onglets').count(), 0, 'sans onglets');
+      assert.deepEqual(await verifierEcran(p.page), []);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('un refus (le cercle est déjà parti) : les Réglages, le message, et l’état relu', async () => {
+    const srv = serveur({ refusQuitter: 'introuvable' });
+    const p = await versLesReglages(srv);
+    try {
+      await versLaConfirmation(p, 'Amis');
+      const avant = srv.recus.filter((x) => x.route === 'GET /api/etat').length;
+      await p.page.getByRole('button', { name: 'Quitter', exact: true }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      await p.page.locator('section.ecran .avis-ligne:not(:empty)').waitFor();
+      assert.ok(srv.recus.filter((x) => x.route === 'GET /api/etat').length > avant, 'l’état est relu');
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
+describe('« Quitter un cercle » : le pire cas, tel qu’il part, tient sur l’iPhone SE (D-112)', () => {
+  // Les points A et C éteints, comme ils le sont tant que le porteur n'a pas répondu : nom de 42 signes larges (titre sur
+  // quatre lignes), dernier cercle, L'Original et Le Pont. La règle du garde-fou de D-112 : le contenu tient dans la
+  // hauteur visible, moins 24 px de marge, à 1 px près ; la barre d'état de l'iPhone SE compte (20 px en haut). Allumés,
+  // les points A et C font déborder ce pire cas (rapport du lot 7, écrans) : le test ne les allume pas.
+  for (const theme of ['clair', 'sombre'] as Theme[]) {
+    test(`nom de 42 signes larges, dernier cercle, ${theme}`, async () => {
+      const nom = 'MWMWMWMWMW MWMWMWMWMW MWMWMWMWMW MWMWMWMWM';
+      assert.equal([...nom].length, 42);
+      const srv = serveur({ cercles: [{ id: 'c-long', nom }], siennes: { 'c-long': ['original', 'pont', 'mesure', 'tranche'] } });
+      // L'iPhone SE de D-112 : 375 × 667 (la taille `iphoneSE` du harnais est l'ancien, 320 × 568).
+      const p = await versLesReglages(srv, { taille: 'iphoneSE', ecran: { width: 375, height: 667 }, theme });
+      try {
+        const cdp = await p.contexte.newCDPSession(p.page);
+        await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: 20, bottom: 0 } } as never);
+        await versLaConfirmation(p);
+        contient(await texte(p.page), ['L’Original et Le Pont partent avec ce cercle.', INVITATIONS, GARDE_SEUL]);
+        assert.deepEqual(await verifierEcran(p.page), []);
+        // Une expression écrite pour la page (les tests ne portent pas les types du navigateur).
+        const { contenu, visible } = await p.page.evaluate(`(() => {
+          const c = document.querySelector('section.ecran > .corps');
+          const visible = c.clientHeight;
+          c.style.flex = 'none';
+          const contenu = c.getBoundingClientRect().height;
+          c.style.flex = '';
+          return { contenu, visible };
+        })()`) as { contenu: number; visible: number };
+        assert.ok(contenu <= visible - 24 + 1, `${Math.round(contenu)} px de contenu pour ${visible} px visibles`);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+});
