@@ -67,7 +67,7 @@ Deux voies avancent ensemble : **A** l'App Store, **C** le père dans Chrome. Le
 |---|---|---|---|
 | La vérification de l'équipe (guide, 1.9) : le serveur répond, le fichier d'association est servi, et **au moins 21 jours de textes** restent devant le jeu, donc jusqu'au 16 janvier. C'est tout juste ce que couvre le lot (`echeances.md`) | Équipe | — | 30 min |
 | Les vérifications 1.2 à 1.4 du guide, et la récupération des captures | Porteur | le message de l'équipe | 10 min |
-| La vidéo : préparer, effacer, filmer le parcours (3.1 à 3.3) | Porteur | le lien du 23 ; la version qui part chez Apple | 30 min, avant 17h |
+| La vidéo : préparer, effacer, filmer le parcours (3.1 à 3.3) | Porteur | le lien du 23 ou du 24 ; la version qui part chez Apple | 30 min, avant 17h |
 | La vidéo de la révélation, l'iPad, le cercle refait, les vidéos sur le PC (3.4 à 3.8) | Porteur | 18h | 45 min |
 | La page de la version (4.5, 4.6), l'« allez-y » pour l'envoi, puis l'envoi (5.1) | Porteur | les notes à jour (partie 3.4) | 40 min |
 | La première invitation du père, si la version navigateur est allumée. Les proches sur iPhone attendent la sortie (D-098) | Porteur | le cercle refait (3.7) | 2 min |
@@ -99,7 +99,7 @@ Au plus tôt le lundi 28. L'estimation va du 28 au 31 décembre, ou au début de
 | Date | Quoi | Pourquoi |
 |---|---|---|
 | **samedi 2 janvier, avant 15h** | Le lot allongé d'au moins un texte, en ligne, avec le feu vert écrit du porteur la veille | La règle des 14 jours ne tient que jusqu'au 2 janvier (`echeances.md`), et le 3 janvier est un dimanche |
-| 3 janvier | Si un remplaçant des jours 21, 23 ou 26 n'est pas prêt, la question va au porteur | D-081, point 3 |
+| 3 janvier | Si un remplaçant des jours 21 ou 23, ou le texte de la case libre (au jour 28 si l'avance de D-097 est appliquée ; sinon au jour 26) n'est pas prêt, la question va au porteur | D-081, point 3 ; D-097, points 2 et 3 |
 | avant le 10 janvier | Les textes des jours 21 et 23 (11 et 13 janvier) en ligne | D-081, point 3 ; `echeances.md` |
 | 13 janvier | La question de l'hébergement (environ 26 € par mois à partir du 20 janvier environ) | D-055, D-063 |
 | deux semaines après la sortie | Les mises à jour promises, chacune relue par Apple ; la connexion par e-mail et le domaine. Le père refait alors trois gestes (D-094, point 3) | D-075 point 1, D-083 point 3, D-094 point 4 |
@@ -195,10 +195,10 @@ Seules les notes de l'App Store sont à préparer, puis à faire relire, avant l
 
 1. Les dates : premier jour le 22, révélations les 24 et 25, envoi au plus tôt le 26 (en-tête et 1.1).
 2. Les « à ratifier » de D-077 et D-079, ratifiés par D-083 (« Deux choix de l'équipe », « Le jour de l'envoi », 1.5, 3.6, 4.1, 4.3). Ceux de D-078 restent.
-3. La partie 2 : si le lien est fait le 23 (`sortie/lien-relecteur-seul.md`), il sert encore le 26 (valable 30 jours). Le matin de l'envoi a alors 15 minutes de moins à faire (D-098).
+3. La partie 2 : si le lien est fait le 23 ou le 24 (`sortie/lien-relecteur-seul.md`), il sert encore le 26 (valable 30 jours). Le matin de l'envoi a alors 15 minutes de moins à faire (D-098).
 4. La partie 3 : la roue dentée ; la variante, si elle est choisie. L'encadré qui renvoyait à 5.6 parle désormais du père dans Chrome : fait le 23 décembre (D-098).
 5. 4.5 i : les notes de la partie 3.4.
-6. 6.2 : sans `LIEN_APP_STORE`, la page dit qu'Elenchos arrive bientôt sur l'App Store, et de l'y chercher dès qu'il y est (`rapports/invitation-avant-sortie-ux.md`) : fait le 23 décembre (D-098).
+6. 6.2 : sans `LIEN_APP_STORE`, la page dit qu'Elenchos arrive bientôt sur l'App Store, et de l'y chercher dès qu'il y est (`rapports/invitation-avant-sortie-ux.md`) : fait le 23 décembre dans le guide ; la page elle-même n'est pas en ligne (D-098).
 7. 6.1 : le geste 4 renvoyait au passage des proches de TestFlight à l'App Store (fin de 5.6). Il dit désormais d'inviter les proches sur iPhone après 6.2 : fait le 23 décembre. Le brouillon 5.6 n'entre pas dans le premier pas-à-pas (D-098).
 
 ---
@@ -207,7 +207,7 @@ Seules les notes de l'App Store sont à préparer, puis à faire relire, avant l
 
 ### 4.1 La relecture des testeurs : retirée
 
-Ce document recommandait de demander aujourd'hui à Apple la relecture de la version de test, avec la version 18, pour faire jouer les proches sur iPhone avant la sortie. Le porteur a choisi l'inverse le même jour : ses proches sur iPhone installent Elenchos depuis l'App Store, à la sortie, et personne d'autre que lui n'utilise TestFlight. Le gain espéré était de quelques jours au mieux, avec le risque qu'un refus rende la version d'essai inutilisable, même pour le porteur. Ouvrir la version navigateur aux iPhone avant la sortie est déconseillé (`rapports/proches-iphone-navigateur.md`) : seul le père passe par Chrome (D-098).
+Ce document recommandait de demander aujourd'hui à Apple la relecture de la version de test, avec la version 18, pour faire jouer les proches sur iPhone avant la sortie. Le porteur a choisi l'inverse le même jour : ses proches sur iPhone installent Elenchos depuis l'App Store, à la sortie, et personne d'autre que lui n'utilise TestFlight. Le gain espéré était de quelques jours au mieux, avec le risque qu'un refus rende la version d'essai inutilisable, même pour le porteur. Ouvrir la version navigateur aux iPhone avant la sortie est déconseillé (`rapports/proches-iphone-navigateur.md`) ; c'est une recommandation de l'équipe, à présenter au porteur, qui a posé la question (D-098, dernier paragraphe). Aujourd'hui, seul le père passe par Chrome (D-094).
 
 ### 4.2 La vidéo sans effacer le compte du porteur (à proposer au porteur, par QCM)
 
@@ -217,7 +217,7 @@ Ce document recommandait de demander aujourd'hui à Apple la relecture de la ver
 - **Ce qu'on y gagne.** La vidéo n'a plus de lien avec l'entrée du père. Il entre dès que la page « Si les données fuient » et la coupure sont faites, peut-être dès le 25. Les proches sur iPhone n'y gagnent rien : ils attendent la sortie (D-098).
 - **Ce qu'on y perd.** Le contrôle de « Tout effacer » face au vrai service d'Apple (3.2, et fiche technique 5.4) ne se fait plus avant l'envoi. Le relecteur le fera, lui, sur un compte Apple. La vidéo montre aussi Google au lieu d'Apple. Enfin, le soir de la révélation filmée, le porteur reçoit le message de 18h sur le compte de la vidéo.
 - **La question proposée (pour l'orchestrateur, après « j'ai lu »)** :
-  - **« Compte Google pour la vidéo » (Recommandé)** : votre père peut entrer sans attendre la vidéo, peut-être à Noël. On ne vérifie plus, avant l'envoi, qu'Elenchos disparaît bien de votre liste Apple après un effacement.
+  - **« Compte Google pour la vidéo » (Recommandé)** : votre père peut entrer sans attendre la vidéo, peut-être à Noël. On ne vérifie plus, avant l'envoi, qu'Elenchos disparaît bien de votre liste Apple après un effacement. Cela revient sur ce qui a été noté le 23 décembre : la vidéo avant l'invitation de votre père.
   - **« Comme prévu »** : la vidéo efface votre compte le 26. Votre père n'entre pas avant le 26 au soir.
   - Ces deux options ne parlent plus des proches sur iPhone : ils entrent à la sortie dans les deux cas. Le gain de la variante ne vaut plus que pour le père ; la proposer encore reste à juger par l'orchestrateur (D-098).
 
@@ -249,7 +249,7 @@ Ce document recommandait de demander aujourd'hui à Apple la relecture de la ver
 | 5 | Aux constructeurs de Moi : le mot « Réglages » visible à côté de la roue | Front-end | tout de suite |
 | 6 | Les mots qui doivent entrer dans la version du 24 : la phrase « Pourquoi » (version A), la phrase du bilan, la décision sur la boîte de contact ; `juridique.md` 2.1 suivi, avec une note datée | Juridique, UX, Front-end | aujourd'hui |
 | 7 | La confirmation que la nouvelle version n'écrit rien de nouveau en base | Back-end | aujourd'hui |
-| 8 | La page d'invitation qui dit qu'Elenchos arrive bientôt sur l'App Store, et la page `/` (`sansApplication.chercher` et `publique.invitationTestflight`, `jeu/public/textes/pages.js`), avec leurs tests, aux mots exacts de `rapports/invitation-avant-sortie-ux.md` (D-098) | Front-end | prête pour la mise en ligne du 24 |
+| 8 | La page d'invitation qui dit qu'Elenchos arrive bientôt sur l'App Store, et la page `/` (`sansApplication.chercher` et `publique.invitationTestflight`, `jeu/public/textes/pages.js`) (`publique.invitationTestflight` n'existe pas encore sur `main`), avec leurs tests, aux mots exacts de `rapports/invitation-avant-sortie-ux.md` (D-098) | Front-end | prête pour la mise en ligne du 24 |
 | 9 | L'outil des captures adapté (répondeur, vrais textes lus hors du dépôt), essayé à blanc sur le code fusionné | Front-end | le 24 |
 | 10 | Les mots exacts des rangs 1 et 2 pour les captures, vus par Juridique pour la vitrine ; rien de montré au porteur avant le 25 à 18h | Contenu, Juridique | le 24 |
 | 11 | Le geste « récupérer les captures sur le PC » | UX | le 25 |
@@ -297,7 +297,7 @@ En tout, environ 5 heures, réparties sur cinq jours. Avec la variante de la vid
 ## 7. Ce qui n'est pas atteignable vite, dit franchement
 
 1. **L'App Store avant le lundi 28 décembre : non.** Il faut deux révélations (le 25 au plus tôt), puis au moins un jour de relecture chez Apple, puis une publication un matin de semaine. Il est plus probable entre le 29 et le 31, et en janvier si Apple demande une correction.
-2. **Les proches sur iPhone avant la sortie : non.** Ils installent Elenchos depuis l'App Store, à la sortie : au plus tôt le 28, plus probablement du 29 au 31. Les faire passer par le navigateur avant coûterait 4 à 5 jours de travail pour 0 à 2 jours gagnés (`rapports/proches-iphone-navigateur.md`) (D-098).
+2. **Les proches sur iPhone avant la sortie : non.** Ils installent Elenchos depuis l'App Store, à la sortie : au plus tôt le 28, plus probablement du 29 au 31. Les faire passer par le navigateur avant coûterait 4 à 5 jours de travail pour 0 à 2 jours gagnés (`rapports/proches-iphone-navigateur.md`) (recommandation de l'équipe, pas encore un choix du porteur).
 3. **Le père dans Chrome à Noël : possible, mais serré.** Il faut la version navigateur finie et relue, les réponses et les réglages du porteur, et les trois préalables de la première invitation. Elle n'a jamais tourné sur un vrai téléphone Android : une correction après son premier soir est probable. Après la sortie, une correction demande le feu vert la veille, jamais de 15h à 19h ni le dimanche.
 4. **Les nouveaux écrans dans la 1.0 : seulement si tout passe du premier coup le 24.** Il y a eu trois refus de signature avant le succès d'aujourd'hui, et le certificat du jour n'a tourné qu'une fois.
 5. **Le nombre de certificats est limité.** Chaque fabrication envoyée garde le sien : la 18, celle du 24, puis chaque correction et chaque mise à jour. Apple limite le nombre de certificats de distribution par équipe, et l'équipe n'en connaît pas le chiffre (diagnostic du troisième refus). La limite peut être atteinte dans les premiers jours. Il faudra alors que le porteur en retire un ancien, par un geste séparé, et l'équipe doit d'abord savoir lequel peut partir sans dommage.
@@ -324,7 +324,7 @@ En tout, environ 5 heures, réparties sur cinq jours. Avec la variante de la vid
 ## Décisions touchées
 
 **Aucune décision du porteur n'est modifiée par ce document.** Ce qu'il propose, et ce que cela touche :
-- **La variante de la vidéo (4.2)** change les guides (pas-à-pas App Store, partie 3 ; fiche technique 5.4), pas une décision. Elle irait au porteur par QCM, comme le brouillon 5.6 le prévoyait ; depuis D-098, son gain ne vaut plus que pour le père.
+- **La variante de la vidéo (4.2)** change les guides, et modifierait D-098 point 1 (la vidéo due avant la première invitation du père) : le QCM le dit au porteur. Elle irait au porteur par QCM, comme le brouillon 5.6 le prévoyait ; depuis D-098, son gain ne vaut plus que pour le père.
 - **La relecture des testeurs avec la version 18 (4.1)** appliquait D-083, point 2. Elle est retirée : D-098 point 1 modifie D-083 point 2, et le porteur a choisi l'inverse de ce que ce document recommandait le même jour.
 - **D-098, appliquée le 23 décembre** : les proches sur iPhone à la sortie, par l'App Store ; TestFlight pour le porteur seul (D-075 point 1 redevient vrai pour TestFlight) ; le lien du relecteur seul, `sortie/lien-relecteur-seul.md` ; l'accord pour ses commandes ; la page « Si les données fuient », l'essai de la coupure et la vidéo dus avant l'envoi à l'App Store et avant la première invitation du père dans Chrome. D-075 point 2 n'est pas touché.
 - **Le repli sur la version 18 pour l'App Store (3.1)** applique D-075, point 1 (le reste par mises à jour). Il retarderait ce que D-077 point 9 et la phrase de N6 prévoient pour l'écran du portrait.

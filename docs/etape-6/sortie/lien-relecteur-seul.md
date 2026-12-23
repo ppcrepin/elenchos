@@ -74,7 +74,7 @@ Pour coller une ligne de ce guide dans PowerShell : copiez-la ici, puis faites u
 - **Mot de passe ou code refusé.** Refaites le geste 6.
 - **Le geste 7 dit que l'application est introuvable ▲.** Vérifiez son nom sur le tableau de bord de Scalingo, et mettez-le à la place de `elenchos` dans la ligne du geste 7.
 - **« L’outil n’a pas pu faire ce geste. »**, ou une phrase qui commence par « Il manque la base ». Arrêtez-vous, et recopiez-moi ces mots.
-- **Le lien s'est perdu.** Scalingo garde une copie de ce que la commande a affiché, dans l'onglet **Activity** de votre application. Sinon, refaites les gestes 4 à 10 : un nouveau lien est créé, par une commande de plus, au même prix.
+- **Le lien s'est perdu.** Scalingo garde une copie de ce que la commande a affiché, dans l'onglet **Activity** de votre application. Sinon, refaites les gestes 4 à 10 : un nouveau lien est créé, par une commande de plus, au même prix. Votre accord couvre une reprise ; au-delà, écrivez-moi d'abord.
 - **Autre chose.** Recopiez-moi les mots de la fenêtre, sans mot de passe, ni code, ni lien.
 
 ---

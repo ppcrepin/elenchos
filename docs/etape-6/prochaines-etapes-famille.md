@@ -2,7 +2,7 @@
 
 *22 décembre 2026, au soir. Réponse à la question du porteur : « peux-tu me lister en bullet points toutes les prochaines étapes avant que je puisse faire jouer ma famille en test ? ». Sources : `docs/etape-6/sortie/testflight-proches-gestes.md` (5.6), `docs/etape-6/envoi-apple-refus.md`, `docs/etape-6/android-construction.md`, `docs/etape-6/pas-a-pas-etape1.md` (5.2, 5.3, 5.5), `docs/etape-6/pas-a-pas-app-store.md` (parties 2 et 3), `docs/etape-6/plan-b-signature.md`, `docs/etape-6/sortie/si-les-donnees-fuient.md`, D-078, D-083, D-092, D-094. Relu par Cohérence (`rapports/prochaines-etapes-coherence.md`, compatible avec réserves, 7 écarts) et par le Vérificateur (`rapports/prochaines-etapes-verification.md`, OK avec corrections, 10 corrections), en parallèle pour aller plus vite ; tout est fusionné ; dernière passe du Vérificateur sur le message fusionné (`rapports/prochaines-etapes-verification-finale.md`) : OK avec corrections mineures, faites.*
 
-*Réaligné le 23 décembre 2026 sur D-098. Ce message faisait passer trois à cinq proches sur iPhone par TestFlight, avant la sortie (D-083 point 2). Le porteur a choisi l'inverse le 23 décembre : ses proches sur iPhone installent Elenchos depuis l'App Store, à la sortie, et personne d'autre que lui n'utilise TestFlight. Changés : les étapes 3 à 7, les renvois, les limites 1, 3 et 5. Les étapes 1 et 2 ne changent pas. Sources de l'alignement : `proches-avant-ou-a-la-sortie.md`, `chemin-app-store.md` (réaligné le même jour), `sortie/lien-relecteur-seul.md`. Le réalignement n'est pas encore relu.*
+*Réaligné le 23 décembre 2026 sur D-098. Ce message faisait passer trois à cinq proches sur iPhone par TestFlight, avant la sortie (D-083 point 2). Le porteur a choisi l'inverse le 23 décembre : ses proches sur iPhone installent Elenchos depuis l'App Store, à la sortie, et personne d'autre que lui n'utilise TestFlight. Changés : les étapes 3 à 7, les renvois, les limites 1, 3 et 5. Les étapes 1 et 2 sont laissées telles quelles, mais elles sont faites depuis le 23 décembre : le message ne repart pas tel quel, il sera refait (`chemin-app-store.md`, partie 5, ligne 17). Sources de l'alignement : `proches-avant-ou-a-la-sortie.md`, `chemin-app-store.md` (réaligné le même jour), `sortie/lien-relecteur-seul.md`. Le réalignement n'est pas encore relu.*
 
 ## Le message au porteur
 
@@ -32,7 +32,7 @@
 > **5. Vos proches sur iPhone, à la sortie sur l'App Store**
 > - Vous : envoyer Elenchos à Apple pour l'App Store, une fois l'étape 4 faite. Je vous guiderai pas à pas.
 > - Attente : la relecture d'Apple. Apple n'annonce aucun délai. La sortie tombe au plus tôt le 28 décembre, plus probablement entre le 29 et le 31, et début janvier si Apple demande une correction.
-> - Vous : publier Elenchos, puis envoyer à chaque proche son invitation Elenchos. Une invitation par proche : chacune ne sert qu'une fois, pendant 7 jours.
+> - Vous : publier Elenchos, poser son adresse chez Scalingo (10 minutes, guidé), puis envoyer à chaque proche son invitation Elenchos. Une invitation par proche : chacune ne sert qu'une fois, pendant 7 jours.
 > - Chaque proche : installer Elenchos depuis l'App Store, puis toucher son invitation. Il lui faut un iPhone et 15 ans ou plus.
 > - Moi : vous dire s'il faut renvoyer une invitation à votre proche déjà invité. Il attend la sortie.
 >

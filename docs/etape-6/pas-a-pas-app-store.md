@@ -1,10 +1,10 @@
 # Envoyer Elenchos à Apple pour l'App Store : votre pas-à-pas
 
-*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées ; corrections relues le même jour par Cohérence et par le Vérificateur (`rapports/app-store-delta-coherence-d071.md`, `rapports/app-store-delta-verification-d071.md`), retouches appliquées. Restent à régler par l'équipe avant le jour de l'envoi : `rapports/pas-a-pas-app-store-points-a-confirmer.md`, points 1, 2 et 5. Réaligné le 23 décembre 2026 sur D-098 (vos proches sur iPhone à la sortie, sans TestFlight) : l'encadré de la partie 3, 6.1 geste 4, 6.2 en tête et geste 4 ; les renvois au brouillon 5.6 sont retirés ; le prix des commandes Scalingo, accepté (« Ce que ça coûte », 1.8, titres de 2, 2.3 et 6.3, 2.3 geste 6, 6.3 geste 2). Ce réalignement n'est pas encore relu.*
+*21 décembre 2026. UX. Pour le jour où vous envoyez Elenchos à Apple, après deux révélations de 18h (D-075). Les valeurs à taper sont copiées de `docs/etape-6/sortie/juridique.md` (« Pour vous », parties 4 et 5), `docs/etape-6/sortie/fiche-app-store-textes.md`, `docs/etape-6/sortie/fiche-app-store-technique.md` et `docs/etape-6/rapports/sortie-integration-serveur.md` (partie 4). Là où ces documents se contredisaient, ce guide suit la vérification finale du 21 décembre (`docs/etape-6/rapports/sortie-verification-finale.md`, corrections 5 à 10). Cohérence : relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), corrections appliquées. Vérificateur : 22 décembre 2026, OK avec corrections, appliquées ; corrections relues le même jour par Cohérence et par le Vérificateur (`rapports/app-store-delta-coherence-d071.md`, `rapports/app-store-delta-verification-d071.md`), retouches appliquées. Restent à régler par l'équipe avant le jour de l'envoi : `rapports/pas-a-pas-app-store-points-a-confirmer.md`, points 1, 2 et 5. Réaligné le 23 décembre 2026 sur D-098 (vos proches sur iPhone à la sortie, sans TestFlight) : l'encadré de la partie 3, 6.1 geste 4, 6.2 en tête et geste 4 ; les renvois au brouillon 5.6 sont retirés ; le prix des commandes Scalingo, accepté (« Ce que ça coûte », 1.8, titres de 2, 2.3 et 6.3, 2.3 geste 6, 6.3 geste 2). Ce réalignement n'est pas encore relu. 6.2 décrit la page d'invitation telle qu'elle sera après la mise en ligne du 24 ; le 23 décembre, `main` dit encore « Cherche « Elenchos » dans l'App Store… ». À revérifier avant le 26.*
 
 **En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
 
-**Ce que ça coûte.** Rien chez Apple : votre compte développeur est déjà payé, et l'envoi est gratuit. Chez Scalingo, les commandes des parties 2 et 6 lancent une copie du serveur pendant environ une minute : 0 € pendant l'essai gratuit, moins d'un centime après (environ 0,0004 € la minute, d'après la page des tarifs de Scalingo lue le 23 décembre). Vous les avez acceptées le 23 décembre (1.8, D-063, D-098). L'hébergement, lui, reste gratuit jusque vers le 20 janvier, puis coûte environ 26 € par mois : la question vous sera posée le 13 janvier. La vidéo de la partie 3 vous coûte votre premier cercle, encore vide : vous le recréez à la fin.
+**Ce que ça coûte.** Rien chez Apple : votre compte développeur est déjà payé, et l'envoi est gratuit. Chez Scalingo, les commandes des parties 2 et 6 lancent une copie du serveur pendant environ une minute : 0 € pendant l'essai gratuit, moins d'un centime après (environ 0,0004 € la minute, d'après la page des tarifs de Scalingo lue le 23 décembre). Vous les avez acceptées le 23 décembre (1.8). L'hébergement, lui, reste gratuit jusque vers le 20 janvier, puis coûte environ 26 € par mois : la question vous sera posée le 13 janvier. La vidéo de la partie 3 vous coûte votre premier cercle, encore vide : vous le recréez à la fin.
 
 **Deux choix de l'équipe** : la catégorie (4.1) et le pays (4.3). Vous les validez par la question « Dix choix » (D-077, D-079), pas en les tapant. Sans votre réponse, ne remplissez pas ces deux champs.
 
@@ -13,7 +13,7 @@
 | Quand | Vous faites | Durée |
 |---|---|---|
 | Avant le jour de l'envoi, quand vous voulez | 4.1 à 4.4 : les quatre premières pages de la fiche | 40 min |
-| Le jour de l'envoi, le matin | 1. Avant de commencer, puis 2. Le lien du relecteur | 25 min |
+| Le jour de l'envoi, le matin | 1. Avant de commencer, puis 2. Le lien du relecteur, s'il n'est pas déjà fait | 25 min |
 | Le jour de l'envoi, avant 17h | 3.1 à 3.3 : le parcours du relecteur, filmé | 30 min |
 | Le jour de l'envoi, après 18h | 3.4 à 3.8 : la révélation filmée, l'iPad, votre cercle refait, les vidéos sur le PC | 45 min |
 | Le jour de l'envoi, le soir | 4.5 et 4.6 : la page de la version ; puis 5. L'envoi | 35 min |
@@ -72,7 +72,7 @@ Vous avez répondu à la question « Dix choix » (D-077, D-079). Sinon, l'envoi
 L'équipe vous l'a remise, et la coupure du jeu a été essayée une fois, sur votre « allez-y » (D-078, point 3, à ratifier). Vous avez aussi répondu à la question qui l'accompagne. Sinon, l'envoi attend.
 
 ### 1.8 Le prix des commandes Scalingo (rien à faire)
-Vous avez accepté, le 23 décembre, les commandes des parties 2 et 6 : le lien (2.3), une reprise s'il se perd, puis l'effacement des comptes des relecteurs et le retrait du lien (6.3). Chacune : 0 € pendant l'essai gratuit, moins d'un centime après. Cet accord ne vaut pour aucune autre dépense (D-063, D-098).
+Vous avez accepté, le 23 décembre, les commandes des parties 2 et 6 : le lien (2.3), une reprise s'il se perd, puis l'effacement des comptes des relecteurs et le retrait du lien (6.3). Chacune : 0 € pendant l'essai gratuit, moins d'un centime après. Cet accord ne vaut pour aucune autre dépense.
 
 ### 1.9 La vérification de l'équipe, puis votre « allez-y » (1 min)
 Le jour de l'envoi, l'équipe vérifie ce qu'Apple va regarder (fiche technique, partie 5), notamment :
@@ -88,7 +88,9 @@ Sans cet « allez-y », vous pouvez faire les parties 2 à 4, mais pas toucher l
 
 ---
 
-## 2. Le lien du relecteur d'Apple (15 minutes la première fois, puis 3 minutes ; 0 € pendant l'essai gratuit, moins d'un centime après, D-098)
+## 2. Le lien du relecteur d'Apple (15 minutes la première fois, puis 3 minutes ; 0 € pendant l'essai gratuit, moins d'un centime après)
+
+Si vous avez déjà fabriqué le lien avec le guide court, passez à la partie 3 : le même lien sert. N'en fabriquez pas un second.
 
 Le relecteur d'Apple doit pouvoir jouer sans jamais entrer dans un vrai cercle. Ce lien lui ouvre un cercle de démonstration, aux membres et aux réponses inventés. Il se fabrique par une commande sur le serveur. Le tableau de bord de Scalingo n'a pas de bouton pour cela : il faut l'outil de Scalingo, dans PowerShell, la fenêtre de commandes déjà présente sur votre PC (rapport du serveur, partie 4).
 
@@ -111,7 +113,7 @@ Pour coller une ligne de ce guide dans PowerShell : copiez-la ici, puis faites u
    - À « OTP: », tapez le code à six chiffres de votre application de codes (premier pas-à-pas, 3.2), puis Entrée.
    - « Hello …, nice to see you! » : vous êtes connecté.
 
-### 2.3 Fabriquer le lien (1 min ; 0 € pendant l'essai gratuit, moins d'un centime après, D-098)
+### 2.3 Fabriquer le lien (1 min ; 0 € pendant l'essai gratuit, moins d'un centime après)
 6. Vous avez accepté ce prix (1.8). Tapez la ligne suivante, guillemets compris, puis Entrée. Si votre application Scalingo ne s'appelle pas `elenchos` (premier pas-à-pas, 3.4), remplacez ce mot.
    ```
    .\scalingo.exe --region osc-fr1 --app elenchos run "node outils/lien-relecture.ts"
@@ -119,7 +121,7 @@ Pour coller une ligne de ce guide dans PowerShell : copiez-la ici, puis faites u
    Scalingo démarre une copie du serveur, ce qui prend de quelques secondes à une minute. Puis le lien s'affiche, une seule fois.
 7. **Envoyez-vous le lien par e-mail, à vous-même, tout de suite.** Pour le copier : sélectionnez-le avec la souris, puis Ctrl+C ou clic droit ▲. Il vous servira sur l'iPhone (3.1) et dans la fiche (4.5 i). Gardez cet e-mail tant que le lien sert (6.3). Ensuite, tapez `.\scalingo.exe logout`, puis Entrée, et fermez la fenêtre.
 
-Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3), puis refaites les gestes 5 à 7 : un nouveau lien est créé. Scalingo garde une copie de ce que la commande affiche, lisible par vous seul dans l'onglet **Activity** de l'application.
+Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3), puis refaites les gestes 5 à 7 : un nouveau lien est créé. Votre accord couvre une reprise ; au-delà, écrivez-nous d'abord. Scalingo garde une copie de ce que la commande affiche, lisible par vous seul dans l'onglet **Activity** de l'application.
 
 **Ne touchez pas ce lien sur votre iPhone avant 3.3.** Votre compte y est encore ouvert, et le serveur n'ouvre ce lien qu'à quelqu'un qui n'a pas de compte : l'écran vous dirait que le lien ne marche pas.
 
@@ -136,7 +138,7 @@ Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3)
 
 **Ce que ça coûte** : votre premier cercle, encore vide. Vous effacez votre compte au début (3.2), et vous le recréez à la fin (3.7).
 
-**Votre père dans Chrome** : tournez cette vidéo avant de l'inviter ; sinon, « Tout effacer » vous sortirait de son cercle, avec vos réponses. Vos proches sur iPhone, eux, entrent à la sortie, par l'App Store (D-098).
+**Votre père dans Chrome** : tournez cette vidéo avant de l'inviter ; sinon, « Tout effacer » vous sortirait de son cercle, avec vos réponses. Vos proches sur iPhone, eux, entrent à la sortie, par l'App Store.
 
 **Apple verra les réponses que vous donnez dans la vidéo.** Ce compte-là est effacé le soir même (3.5). Ni la vidéo ni une capture de ces écrans ne nous sont envoyées (règle 1).
 
@@ -457,7 +459,7 @@ Une version corrigée repart chez Apple avec un nouvel « allez-y » de votre pa
 1. Attendez que l'équipe vous écrive « vous pouvez publier » : elle vérifie d'abord que le serveur répond. Jamais vers 18h (fiche technique).
 2. Page de la version : **« Publier cette version »** (Release This Version) ▲.
 3. Elenchos apparaît sur l'App Store dans les heures qui suivent, parfois jusqu'à 24 heures (de mémoire ▲). Écrivez-nous l'heure de votre geste.
-4. **Vos proches sur iPhone** : une fois 6.2 faite, envoyez à chacun son invitation. Il installe Elenchos depuis l'App Store par le bouton de la page, puis touche de nouveau son invitation. Votre proche déjà invité en reçoit une nouvelle s'il le faut : nous vous le dirons (D-098).
+4. **Vos proches sur iPhone** : une fois 6.2 faite (le bouton de la page en dépend), envoyez à chacun son invitation. Il installe Elenchos depuis l'App Store par le bouton de la page, puis touche de nouveau son invitation. Votre proche déjà invité en reçoit une nouvelle s'il le faut : nous vous le dirons.
 
 **Le lancement discret, jusqu'au second tour de la présidentielle (2 mai 2027)** (D-076, point 2) :
 - du bouche-à-oreille entre proches : vous envoyez Elenchos à ceux que vous voulez voir jouer ;
@@ -467,7 +469,7 @@ Une version corrigée repart chez Apple avec un nouvel « allez-y » de votre pa
 Un journaliste, un message public, une demande sur un réseau social : écrivez-nous d'abord.
 
 ### 6.2 La ligne `LIEN_APP_STORE` chez Scalingo (10 min, 0 €)
-Avec elle, la page d'invitation montre un bouton « Installer Elenchos » qui mène à l'App Store. Sans elle, la page dit encore qu'Elenchos « arrive bientôt » sur l'App Store, et qu'il faut l'y chercher : c'est faux dès la sortie, et chercher marche mal sur iPad (rapport de l'application, partie 11 ; `rapports/invitation-avant-sortie-ux.md`) (D-098).
+Avec elle, la page d'invitation montre un bouton « Installer Elenchos » qui mène à l'App Store. Sans elle, la page dit encore qu'Elenchos « arrive bientôt » : c'est faux dès la sortie. Chercher Elenchos dans l'App Store marche quand même, mal sur iPad.
 
 **Quand** : dès qu'Elenchos est visible sur l'App Store (6.1), avant 15h, et pas un dimanche. Sinon, le matin de semaine suivant.
 1. L'équipe vous écrit la ligne, faite du numéro envoyé en 4.1. Elle a cette forme, le numéro collé juste après `id`, sans espace :
@@ -476,13 +478,13 @@ Avec elle, la page d'invitation montre un bouton « Installer Elenchos » qui m�
    ```
 2. Scalingo, application `elenchos`, onglet **Environment** : ajoutez la ligne (le nom avant le « = », la valeur après). Enregistrez.
 3. Redémarrez l'application : bouton **Restart** ▲, comme en 5.2 du premier pas-à-pas. Le serveur ne lit ses réglages qu'en démarrant.
-4. Deux minutes plus tard, onglet **Logs** ▲ : la dernière ligne qui contient « demarrage » doit contenir **« pret »**. Une ligne « reglages incomplets » ne doit plus nommer `LIEN_APP_STORE` (les noms `GOOGLE_` n'y sont plus, sauf si vous avez choisi par QCM de sortir avec Apple seul). Ne sautez pas ce geste : une faute dans la ligne remet, sans rien dire, la page « arrive bientôt » (D-098).
+4. Deux minutes plus tard, onglet **Logs** ▲ : la dernière ligne qui contient « demarrage » doit contenir **« pret »**. Une ligne « reglages incomplets » ne doit plus nommer `LIEN_APP_STORE` (les noms `GOOGLE_` n'y sont plus, sauf si vous avez choisi par QCM de sortir avec Apple seul). Ne sautez pas ce geste : une faute dans la ligne remet, sans rien dire, la page « arrive bientôt ».
 5. Écrivez-nous :
    > LIEN_APP_STORE posé, « pret » dans les Logs.
 
 Si `LIEN_APP_STORE` est encore nommé, ou si le serveur ne démarre pas : copiez-nous seulement les noms en majuscules de la ligne, et suivez la partie 6 du premier pas-à-pas.
 
-### 6.3 Effacer les comptes des relecteurs (5 min ; 0 € pendant l'essai gratuit, moins d'un centime après, D-098)
+### 6.3 Effacer les comptes des relecteurs (5 min ; 0 € pendant l'essai gratuit, moins d'un centime après)
 Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 1. Rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3), et connectez-vous (2.2).
 2. Vous avez accepté ce prix (1.8). Tapez la ligne suivante, guillemets compris, puis Entrée (même remarque qu'en 2.3 si votre application ne s'appelle pas `elenchos`) :
