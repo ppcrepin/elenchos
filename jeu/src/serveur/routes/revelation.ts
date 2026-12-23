@@ -79,7 +79,7 @@ import type {
   Revelation, Titre, Verdict, Visage,
 } from '../../contrat.ts';
 import { pasDeCoteDuCercle, phraseDuDimanche, verrouillerLeCercle } from '../badges.ts';
-import { eveilleLeDimanche } from '../eveil.ts';
+import { eveilleLeDimanche, MARGE_APRES_LE_RETARD_MS } from '../eveil.ts';
 import { figerLesTemperaments } from '../temperaments.ts';
 import { ajouterCompteur } from '../../base/totaux.ts';
 import { REGLES } from '../../regles/constantes.ts';
@@ -124,15 +124,13 @@ export function jourRevele(maintenant: Date): string {
 /** Vrai si le jour de jeu (« AAAA-MM-JJ ») est un dimanche : ses titres tombent à sa fin (règle 12). */
 const estDimanche = (jour: string): boolean => jourSemaine(jourDeDateISO(jour)) === 6;
 
-/** La minute après la fin du retard permis (18h10, exclu) : une réponse en retard arrivée à 18:09:59 s'écrit dans sa
- *  propre transaction, qui peut finir après 18h10 ; figer une minute plus tard la compte (revue du lot 2, qui fige
- *  l'éveil au même instant). */
-const MARGE_DU_FIGEAGE_MS = 60_000;
-
 /** Les titres d'un dimanche se figent à partir de 18h11 : la fin du retard permis au texte du dimanche (règle 6), et
- *  une minute de marge. Le Sans-Faute, la lecture de la phrase et les tempéraments se figent avec eux. */
+ *  la minute de marge de l'éveil (`MARGE_APRES_LE_RETARD_MS`, eveil.ts) : une réponse en retard arrivée à 18:09:59
+ *  s'écrit dans sa propre transaction, qui peut finir après 18h10 ; figer une minute plus tard la compte, très
+ *  probablement (sans borne sur la durée de cette transaction, ce n'est pas une garantie : revue du lot 3, constat 5).
+ *  Le Sans-Faute, la lecture de la phrase et les tempéraments se figent avec eux. */
 export function titresFigeables(dimanche: string, maintenant: Date): boolean {
-  return maintenant.getTime() >= fermetureDuJour(dimanche).getTime() + REGLES.retardMs + MARGE_DU_FIGEAGE_MS;
+  return maintenant.getTime() >= fermetureDuJour(dimanche).getTime() + REGLES.retardMs + MARGE_APRES_LE_RETARD_MS;
 }
 
 /**
