@@ -36,6 +36,7 @@ import { ajouterJours, instantParis } from '../../src/serveur/horloge.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
 import { membresDuCercle, sousLesVisages, titresPassesDuCercle } from '../../src/serveur/routes/cercles.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
+import { temperamentsDeLaPersonne } from '../../src/serveur/temperaments.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import { baseDeTest, CLE_REPONSES_TEST, contenuPublic, empreinteDe, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
 import { lecturesSansEffet, type Demande } from './aides-lectures.ts';
@@ -344,6 +345,17 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual((await procheDe('Marie', F.Hugo)).distinctions, ['fidele', 'pont', 'mesure']);
       assert.deepEqual((await procheDe('Paul', F.Ines)).distinctions, ['mystere', 'pas_de_cote']);
       assert.deepEqual((await procheDe('Lea', A.Hugo, AMIS)).distinctions, ['devin', 'original', 'mesure']);
+    });
+
+    test('les tempéraments de la personne, pour Moi : la même garde sur la date que sous les visages', async () => {
+      const siens = (nom: Nom, instant: Date) => enTransaction(base.module('jeu'), { joueur: J[nom].id, instant },
+        (c) => temperamentsDeLaPersonne(c, J[nom].id));
+      assert.deepEqual(await siens('Hugo', JEUDI_10H), [
+        { temperament: 'original', cercle: 'Amis-TRACE4' }, { temperament: 'pont', cercle: 'Famille-FAM4' }, { temperament: 'mesure', cercle: null },
+      ]);
+      // Le Tranché d'Inès date du dimanche 22 : ni Le Cercle ni Moi ne le disent avant son 18h.
+      assert.deepEqual(await siens('Ines', A_PARIS('2026-11-22', 17, 59, 59)), []);
+      assert.deepEqual(await siens('Ines', A_PARIS('2026-11-22', 18)), [{ temperament: 'tranche', cercle: null }]);
     });
 
     test('les titres passés (5.5) : semaine close par semaine close, « un ancien membre », sans Pas de Côté d’un partant, sans surprise', async () => {

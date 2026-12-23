@@ -36,9 +36,10 @@
 // - les huit barres « Où chacun se place » (4.2) : le moteur (`vueDuCercle`) sur le portrait que voit le cercle, celui de
 //   chaque membre, le joueur compris, d'après son entrée et ses seules réponses déjà révélées (règle 19, lecture A ;
 //   P-27 a). Dans Moi et sur l'écran d'un proche, on voit son propre portrait entier ; ici, ce que voit le cercle ;
-// - sous chaque visage, après les titres et les badges, les tempéraments de la table (règle 13 ; le moteur,
-//   `sousLeVisage`) : L'Original et Le Pont de ce cercle, Le Mesuré et Le Tranché de la personne, jamais un tempérament
-//   d'un autre cercle, ni un tempérament daté d'un dimanche dont le 18h n'est pas passé ;
+// - sous chaque visage, après les titres et les badges, les tempéraments de la table (règle 13 ; leur seul lecteur,
+//   `temperamentsDuCercle`, src/serveur/temperaments.ts) : L'Original et Le Pont de ce cercle, Le Mesuré et Le Tranché
+//   de la personne, jamais un tempérament d'un autre cercle, ni un tempérament daté d'un dimanche dont le 18h n'est pas
+//   passé ;
 // - les titres passés (5.5) : ceux des semaines closes, c'est-à-dire jusqu'au dernier dimanche dont le 18h est passé,
 //   semaine par semaine, chaque titre et badge avec ses titulaires présents et « aucun », « un » ou « plusieurs »
 //   anciens membres, jamais leur nombre (le moteur, `titresPasses` ; D-045 point 2, règle 4), sans total (R7). Le Pas de
@@ -63,10 +64,9 @@ import { pseudoComparaison, squelette } from '../../regles/cercle.ts';
 import { bilanDefi, devinetteEntreeJuste } from '../../regles/entree.ts';
 import { jourDeJeu as jourDuMoteur } from '../../regles/heure.ts';
 import { portraitVu, vueDuCercle } from '../../regles/portrait.ts';
-import { sousLeVisage } from '../../regles/temperaments.ts';
 import { ORDRE_TENSIONS } from '../../regles/tensions.ts';
 import { titresPasses, type TitrePasse } from '../../regles/titres.ts';
-import { ORDRE_TEMPERAMENTS, type Niveau, type Portrait, type ReponseDatee, type Temperament } from '../../regles/types.ts';
+import type { Niveau, Portrait, ReponseDatee } from '../../regles/types.ts';
 import type { EnvoyeurApns } from '../apns.ts';
 import { dechiffrerReponse, empreinte, jetonAuHasard } from '../crypto.ts';
 import { estUnCercleDeDemonstration } from '../demonstration.ts';
@@ -76,6 +76,7 @@ import { typeErreur } from '../journal.ts';
 import { messageWeb } from '../message-web.ts';
 import { semaineDu, typographier } from '../phrases.ts';
 import { champsExacts, rien } from '../routeur.ts';
+import { temperamentsDuCercle } from '../temperaments.ts';
 import { lireTexte, lireTextes, raisonsAffichees, textesDEntree, texteMoteur, texteNomme } from '../textes.ts';
 import { aLHeure, avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import type { DependancesRoutes } from './commun.ts';
@@ -182,13 +183,9 @@ export function messageArrivee(pseudo: string, aDeviner: boolean): string {
 }
 
 /** Les titres et badges sous un visage, dans l'ordre de E10 et R9 : titres de la semaine, puis badges. Les tempéraments
- *  les suivent, dans l'ordre du moteur (`sousLeVisage`, règle 13). C'est aussi l'ordre des lignes des titres passés. */
+ *  les suivent, dans l'ordre que rend leur lecteur (`temperamentsDuCercle`, règle 13). C'est aussi l'ordre des lignes
+ *  des titres passés. */
 const ORDRE_DISTINCTIONS: readonly (Titre | Badge)[] = ['devin', 'mystere', 'fidele', 'sans_faute', 'pas_de_cote'];
-
-/** Le code de chaque tempérament d'après le nom que lui donne le moteur (`sousLeVisage` rend des noms) : tiré du moteur
- *  lui-même, pour qu'un nom changé là ne se perde pas ici. */
-const TEMPERAMENT_DU_NOM: ReadonlyMap<string, Temperament> = new Map(
-  ORDRE_TEMPERAMENTS.map((t) => [sousLeVisage([t], [t])[0] as string, t]));
 
 /** Les jours de jeu dont les titres et badges sont « de la semaine » à cet instant : depuis le dernier dimanche dont le
  *  18h est passé, jusqu'au jour de jeu en cours, exclu (« jusqu'aux titres suivants », règles 12 et 14). Un titre ou un
@@ -309,19 +306,13 @@ export function barresDuCercle(membres: readonly MembreLu[], vus: ReadonlyMap<st
   }));
 }
 
-const codeDuTemperament = (nom: string): Temperament => {
-  const t = TEMPERAMENT_DU_NOM.get(nom);
-  if (t === undefined) throw new Error('cercle vu : tempérament inconnu du moteur');
-  return t;
-};
-
 /** Ce qui s'écrit sous chaque visage (E10, R9), par membre, et la surprise de la semaine :
  *  - les titres et badges de la semaine (`fenetreDesTitres`) ;
- *  - puis les tempéraments, dans l'ordre et selon le partage du moteur (`sousLeVisage`, règle 13) : L'Original et Le
- *    Pont de ce cercle seulement (la base laisse aussi lire ceux de mes autres cercles), Le Mesuré et Le Tranché de la
- *    personne, montrés dans chacun de ses cercles. Ils se lisent dans la table que tient le calcul du dimanche, fait
- *    sur les seules réponses déjà révélées (CONTRAT.md, 1.4 et partie 8). Comme un titre, un tempérament n'y entre que
- *    si le 18h du jour dont il date (`depuis`, son dimanche) est passé : rien d'annoncé plus tard (P-26). */
+ *  - puis les tempéraments, par leur seul lecteur (`temperamentsDuCercle`, src/serveur/temperaments.ts ; règle 13) :
+ *    L'Original et Le Pont de ce cercle seulement (la base laisse aussi lire ceux de mes autres cercles), Le Mesuré et
+ *    Le Tranché de la personne, montrés dans chacun de ses cercles. Ils se lisent dans la table que tient le calcul du
+ *    dimanche, fait sur les seules réponses déjà révélées (CONTRAT.md, 1.4 et partie 8). Comme un titre, un tempérament
+ *    n'y entre que si le 18h du jour dont il date (`depuis`, son dimanche) est passé : rien d'annoncé plus tard (P-26). */
 export async function sousLesVisages(c: pg.ClientBase, cercle: string, membres: readonly MembreLu[], maintenant: Date):
   Promise<{ readonly distinctions: ReadonlyMap<string, readonly Distinction[]>; readonly surprise: string | null }> {
   // Aucun membre (le joueur déclaré n'en est pas, `membresDuCercle`) : rien du cercle.
@@ -331,19 +322,11 @@ export async function sousLesVisages(c: pg.ClientBase, cercle: string, membres: 
     `SELECT t.sorte, t.membre_id AS membre, t.texte_id AS texte FROM titre t
       WHERE t.cercle_id = $1 AND t.jour >= $2::date AND t.jour < $3::date AND fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`,
     [cercle, f.depuis, f.avant])).rows;
-  const temperaments = (await c.query<{ sorte: Temperament; membre: string | null; joueur: string | null }>(
-    `SELECT t.sorte, t.membre_id AS membre, t.joueur_id AS joueur FROM temperament t
-      WHERE (t.cercle_id = $1 OR t.joueur_id = ANY ($2::uuid[])) AND fin_du_jour_de_jeu(t.depuis) <= instant_du_jeu()`,
-    [cercle, membres.map((m) => m.joueur)])).rows;
+  const temperaments = await temperamentsDuCercle(c, cercle, membres);
   const distinctions = new Map<string, readonly Distinction[]>();
   for (const m of membres) {
     const siens = new Set(titres.filter((t) => t.membre === m.membre).map((t) => t.sorte));
-    const duCercle = temperaments.filter((t) => t.membre === m.membre).map((t) => t.sorte);
-    const dePersonne = temperaments.filter((t) => t.joueur === m.joueur).map((t) => t.sorte);
-    distinctions.set(m.membre, [
-      ...ORDRE_DISTINCTIONS.filter((x) => siens.has(x)),
-      ...sousLeVisage(duCercle, dePersonne).map(codeDuTemperament),
-    ]);
+    distinctions.set(m.membre, [...ORDRE_DISTINCTIONS.filter((x) => siens.has(x)), ...(temperaments.get(m.membre) ?? [])]);
   }
   return { distinctions, surprise: titres.find((t) => t.sorte === 'surprise' && t.texte !== null)?.texte ?? null };
 }
