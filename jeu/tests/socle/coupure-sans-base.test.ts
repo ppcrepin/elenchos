@@ -31,7 +31,7 @@ import type pg from 'pg';
 import type { EnvoyeurApns } from '../../src/serveur/apns.ts';
 import { lireConfig } from '../../src/serveur/config.ts';
 import {
-  CHEMIN_COUPURE, creerCoupure, DELAI_ECRITURE_COUPURE_MS, DELAI_REQUETE_COUPURE_MS, empreinteDuLienDeCoupure, heureDeLaCoupure, lienDeCoupureValable, MOTS_COUPURE,
+  CHEMIN_COUPURE, creerCoupure, DELAI_ECRITURE_COUPURE_MS, DELAI_GESTE_COUPURE_MS, DELAI_REQUETE_COUPURE_MS, empreinteDuLienDeCoupure, heureDeLaCoupure, lienDeCoupureValable, MOTS_COUPURE,
   PERIODE_RELECTURE_MS, phraseDeLaCoupure, type Coupure,
 } from '../../src/serveur/coupure.ts';
 import { b64url, jetonAuHasard } from '../../src/serveur/crypto.ts';
@@ -78,6 +78,9 @@ function fausseBase(ligne: Ligne) {
     retenue: null as null | { lacher(): void },
     /** La base valide l'écriture, puis sa réponse se perd (seconde revue, constat C). */
     validationPerdue: false,
+    /** Les lectures de la ligne, et une panne des seules écritures (troisième revue, constat 2). */
+    lectures: 0,
+    ecriturePanne: false,
     /** Les écritures : chacune dans sa transaction, sous le délai de la base ; une connexion cassée n'est jamais reprise. */
     transactions: [] as { requetes: string[]; fin: 'validee' | 'cassee' | 'rendue' | null }[],
     pool: null as unknown as Pick<pg.Pool, 'query' | 'connect'>,
@@ -107,6 +110,7 @@ function fausseBase(ligne: Ligne) {
     query: (async (q: Requete) => {
       verifier(q);
       if (q.text.startsWith('SELECT coupe_depuis, empreinte_lien FROM coupure')) {
+        b.lectures += 1;
         const vue = { ...b.ligne };
         if (b.retenue === null) return rendre([vue]);
         return new Promise((r) => { b.retenue = { lacher: () => r(rendre([vue])) }; });
@@ -121,6 +125,7 @@ function fausseBase(ligne: Ligne) {
         query: async (q: Requete) => {
           if (t.fin !== null) throw new Error('connexion rendue');
           verifier(q);
+          if (b.ecriturePanne) throw Object.assign(new Error('écriture impossible'), { code: '57P01' });
           t.requetes.push(q.text);
           if (q.text === 'BEGIN') { copie = { ...b.ligne }; return rendre([]); }
           if (copie === null) throw new Error('hors transaction');
@@ -642,6 +647,98 @@ test('les deux gestes passent chacun dans une transaction, sous le délai de la 
   for (let i = 0; i < 5; i += 1) await new Promise((r) => setImmediate(r));
   assert.equal(base.requetes, avant);
   c.arreter();
+});
+
+/** La fausse base, ralentie : `ms` par aller-retour, lectures et requêtes de la transaction comprises. */
+function ralentie(base: ReturnType<typeof fausseBase>, ms: number) {
+  const lent = () => new Promise((r) => setTimeout(r, ms));
+  type Client = { query(q: unknown): Promise<unknown>; release(e?: unknown): void };
+  return {
+    query: (async (q: unknown) => { await lent(); return (base.pool.query as (q: unknown) => Promise<unknown>)(q); }) as unknown as Pick<pg.Pool, 'query'>['query'],
+    connect: (async () => {
+      const c = await (base.pool.connect as () => Promise<Client>)();
+      return { query: async (q: unknown) => { await lent(); return c.query(q); }, release: (e?: unknown) => c.release(e) };
+    }) as unknown as Pick<pg.Pool, 'connect'>['connect'],
+  };
+}
+
+test('un geste a une échéance d’ensemble, prise à son arrivée : passée avant la validation, il est annulé et lève ; l’attente dans la file et celle d’une connexion comptent (troisième revue, constat 1)', { timeout: 20_000 }, async () => {
+  assert.equal(DELAI_GESTE_COUPURE_MS, 8_000);
+  assert.ok(DELAI_GESTE_COUPURE_MS + DELAI_REQUETE_COUPURE_MS < 15_000, 'validé avant l’échéance, le geste répond avant que la page abandonne');
+  // Une base lente sans être muette : 100 ms par aller-retour, cinq allers-retours pour un geste.
+  const { jeton, base } = lienEtBase(null);
+  const lente = creerCoupure({ pool: ralentie(base, 100), journal: creerJournal(() => {}), horloge: horlogeReglable(MIDI), delaiGesteMs: 350 });
+  await lente.lire();
+  const t0 = performance.now();
+  await assert.rejects(lente.traiter({ jeton, action: 'couper' }), /hors délai/);
+  assert.ok(performance.now() - t0 < 1_000);
+  assert.equal(base.ligne.coupe_depuis, null, 'rien n’est validé');
+  const derniere = base.transactions.at(-1);
+  assert.deepEqual([derniere?.requetes.includes('COMMIT'), derniere?.fin], [false, 'cassee'], 'la connexion est fermée, sans COMMIT');
+  // La même base, une échéance plus large : le geste passe.
+  const large = creerCoupure({ pool: ralentie(base, 100), journal: creerJournal(() => {}), horloge: horlogeReglable(MIDI), delaiGesteMs: 2_000 });
+  await large.lire();
+  assert.equal((await large.traiter({ jeton, action: 'couper' })).statut, 200);
+  assert.notEqual(base.ligne.coupe_depuis, null);
+  assert.equal((await large.traiter({ jeton, action: 'rouvrir' })).statut, 200);
+
+  // L'attente dans la file compte : un geste arrivé derrière une lecture qui tarde 400 ms, échéance à 300 ms.
+  const c = creerCoupure({ pool: base.pool, journal: creerJournal(() => {}), horloge: horlogeReglable(MIDI), delaiGesteMs: 300 });
+  await c.lire();
+  base.retenue = { lacher() {} };
+  const lecture = c.relire();
+  await new Promise((r) => setImmediate(r));
+  const retenue = base.retenue;
+  base.retenue = null;
+  const geste = c.traiter({ jeton, action: 'couper' });
+  await new Promise((r) => setTimeout(r, 400));
+  retenue.lacher();
+  await lecture;
+  await assert.rejects(geste, /hors délai/);
+  assert.equal(base.ligne.coupe_depuis, null);
+
+  // L'attente d'une connexion compte : le pool ne rend la sienne qu'après l'échéance, et elle lui revient aussitôt.
+  let donner: (client: unknown) => void = () => {};
+  const rendues: unknown[] = [];
+  const pool = {
+    query: base.pool.query,
+    connect: (() => new Promise((r) => { donner = r; })) as unknown as Pick<pg.Pool, 'connect'>['connect'],
+  };
+  const sansConnexion = creerCoupure({ pool, journal: creerJournal(() => {}), horloge: horlogeReglable(MIDI), delaiGesteMs: 200 });
+  await sansConnexion.lire();
+  const t1 = performance.now();
+  await assert.rejects(sansConnexion.traiter({ jeton, action: 'couper' }), /hors délai/);
+  const duree = performance.now() - t1;
+  assert.ok(duree >= 150 && duree < 1_000, `${duree} ms`);
+  donner({ query: async () => { throw new Error('jamais'); }, release: (e?: unknown) => { rendues.push(e ?? 'rendue'); } });
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(rendues, ['rendue'], 'la connexion venue trop tard est rendue au pool, intacte');
+  assert.equal(base.ligne.coupe_depuis, null);
+});
+
+test('une relecture ne suit que l’échec d’une écriture, et une seule attend à la fois (troisième revue, constat 2)', async () => {
+  const { jeton, base } = lienEtBase(null);
+  const c = creerCoupure({ pool: base.pool, journal: creerJournal(() => {}), horloge: horlogeReglable(MIDI) });
+  await c.lire();
+  // Base en panne, trente faux jetons « couper » : chacun échoue à la lecture, aucun ne demande de relecture.
+  base.panne = true;
+  const requetes = base.requetes;
+  await Promise.all(Array.from({ length: 30 }, () => assert.rejects(c.traiter({ jeton: jetonAuHasard(), action: 'couper' }))));
+  await c.relire();
+  assert.equal(base.requetes - requetes, 30 + 1, 'une lecture par demande, puis la relecture de l’essai ; rien d’autre');
+  base.panne = false;
+  // Les écritures seules en panne, cinq vrais gestes ensemble : cinq échecs d'écriture, une seule relecture.
+  base.ecriturePanne = true;
+  const lectures = base.lectures;
+  await Promise.all(Array.from({ length: 5 }, () => assert.rejects(c.traiter({ jeton, action: 'couper' }), /écriture impossible/)));
+  await c.relire(); // en file derrière la relecture demandée
+  assert.equal(base.lectures - lectures, 5 + 1 + 1, 'les cinq lectures des gestes, une relecture, puis celle de l’essai');
+  // Une fois la relecture passée, un nouvel échec en redemande une.
+  await assert.rejects(c.traiter({ jeton, action: 'rouvrir' }), /écriture impossible/);
+  await c.relire();
+  assert.equal(base.lectures - lectures, 7 + 1 + 1 + 1);
+  base.ecriturePanne = false;
+  assert.equal((await c.traiter({ jeton, action: 'couper' })).statut, 200);
 });
 
 test('une relecture partie avant une coupure ne la défait pas : lectures et changements passent l’un après l’autre', async () => {

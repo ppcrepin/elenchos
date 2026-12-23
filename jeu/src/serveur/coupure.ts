@@ -56,6 +56,12 @@ export const DELAI_REQUETE_COUPURE_MS = 5_000;
  *  une écriture que la base n'a pas faite à temps, elle l'annule elle-même, et elle ne s'applique jamais après l'échec
  *  affiché. Reste un cas : la base valide, puis sa réponse se perd. Une relecture part alors aussitôt après l'échec. */
 export const DELAI_ECRITURE_COUPURE_MS = 3_000;
+/** L'échéance d'ensemble d'un geste, « couper » ou « rouvrir », prise à son arrivée (troisième revue de code de la
+ *  coupure, constat 1). Chaque requête a son délai, mais un geste en fait cinq (la lecture, `BEGIN`, `SET LOCAL`,
+ *  l'écriture, `COMMIT`) : une base lente sans être muette le faisait aboutir après les 15 secondes de la page. L'attente
+ *  dans la file et celle d'une connexion du pool comptent. Passée avant `COMMIT`, le geste est annulé et lève ; validé
+ *  avant, il a encore 5 secondes au plus pour répondre, sous les 15 de la page. */
+export const DELAI_GESTE_COUPURE_MS = 8_000;
 /** L'adresse de la page et de son échange. */
 export const CHEMIN_COUPURE = '/coupure';
 /** La forme d'un jeton : 32 octets en base64url (`jetonAuHasard`, crypto.ts). */
@@ -137,6 +143,8 @@ export type DependancesCoupure = {
   /** Arrêté à la coupure, relancé à la réouverture. Absent : rien. */
   planificateur?: Pick<Planificateur, 'demarrer' | 'arreter'>;
   periodeMs?: number;
+  /** L'échéance d'un geste (`DELAI_GESTE_COUPURE_MS`), abaissée par les tests. */
+  delaiGesteMs?: number;
   minuteur?: Minuteur;
 };
 
@@ -211,6 +219,7 @@ const CSP_FICHIER = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'
 
 export function creerCoupure(d: DependancesCoupure): Coupure {
   const periode = d.periodeMs ?? PERIODE_RELECTURE_MS;
+  const delaiGeste = d.delaiGesteMs ?? DELAI_GESTE_COUPURE_MS;
   const minuteur = d.minuteur ?? minuteurSysteme;
   let etat: 'inconnu' | 'ouvert' | 'coupe' = 'inconnu';
   let enMarche = false;
@@ -219,6 +228,8 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
   let enPanne = false;
   let empreinteConnue: string | null = null;
   let file: Promise<unknown> = Promise.resolve();
+  /** Vrai tant qu'une relecture demandée après une écriture échouée attend son tour (troisième revue, constat 2). */
+  let relectureEnAttente = false;
 
   // La page et ses fichiers, faits une fois : un fichier manquant arrête le démarrage.
   const pages = new Map<string, PageServie>([
@@ -235,15 +246,36 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
     return suite;
   }
 
-  /** Une écriture, dans sa transaction, sous le délai de la base. Après une erreur, la connexion est fermée et non rendue
-   *  au pool : la base annule tout ce qui n'est pas validé. */
-  async function ecrire(text: string, values: unknown[]): Promise<Ligne[]> {
-    const client = await d.pool.connect();
+  /** Une connexion du pool, avant l'échéance du geste. Arrivée trop tard, elle est rendue au pool dès qu'elle vient. */
+  async function connexionAvant(echeance: number): Promise<pg.PoolClient> {
+    const reste = echeance - performance.now();
+    if (reste <= 0) throw new Error('coupure: geste hors délai');
+    const attendue = d.pool.connect();
+    let minuterie: ReturnType<typeof setTimeout> | undefined;
+    const delai = new Promise<never>((_, rejeter) => {
+      minuterie = setTimeout(() => rejeter(new Error('coupure: geste hors délai')), reste);
+    });
+    try {
+      return await Promise.race([attendue, delai]);
+    } catch (e) {
+      attendue.then((c) => c.release(), () => undefined);
+      throw e;
+    } finally {
+      clearTimeout(minuterie);
+    }
+  }
+
+  /** Une écriture, dans sa transaction, sous le délai de la base et avant l'échéance du geste. Après une erreur, la
+   *  connexion est fermée et non rendue au pool : la base annule tout ce qui n'est pas validé. */
+  async function ecrire(text: string, values: unknown[], echeance: number): Promise<Ligne[]> {
+    const client = await connexionAvant(echeance);
     let casse: Error | undefined;
     try {
       await client.query(requete('BEGIN'));
       await client.query(requete(`SET LOCAL statement_timeout = ${DELAI_ECRITURE_COUPURE_MS}`));
       const r = await client.query<Ligne>(requete(text, values));
+      // Échéance passée : la page a peut-être déjà dit « Ce lien ne marche pas ». Rien n'est validé.
+      if (performance.now() > echeance) throw new Error('coupure: geste hors délai');
       await client.query(requete('COMMIT'));
       return r.rows;
     } catch (e) {
@@ -277,17 +309,29 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
     if (enMarche) d.planificateur?.demarrer();
   }
 
+  async function relecture(): Promise<void> {
+    try {
+      const l = await lireLaLigne();
+      enPanne = false;
+      appliquer(l.coupe_depuis, l.empreinte_lien);
+    } catch (e) {
+      // Le dernier état connu tient. Une seule ligne au journal par panne, pas une toutes les 10 secondes.
+      if (!enPanne) d.journal.ecrire({ evenement: 'coupure', erreur: typeErreur(e) });
+      enPanne = true;
+    }
+  }
+
   function relire(): Promise<void> {
-    return enFile(async () => {
-      try {
-        const l = await lireLaLigne();
-        enPanne = false;
-        appliquer(l.coupe_depuis, l.empreinte_lien);
-      } catch (e) {
-        // Le dernier état connu tient. Une seule ligne au journal par panne, pas une toutes les 10 secondes.
-        if (!enPanne) d.journal.ecrire({ evenement: 'coupure', erreur: typeErreur(e) });
-        enPanne = true;
-      }
+    return enFile(relecture);
+  }
+
+  /** Après une écriture échouée : une relecture en file, sauf s'il y en a déjà une qui attend son tour. */
+  function relireApresEchec(): void {
+    if (relectureEnAttente) return;
+    relectureEnAttente = true;
+    void enFile(async () => {
+      relectureEnAttente = false;
+      await relecture();
     });
   }
 
@@ -325,25 +369,32 @@ export function creerCoupure(d: DependancesCoupure): Coupure {
     traiter(corps) {
       const demande = lireDemande(corps);
       if (demande === null) return Promise.resolve(refus);
-      const geste = enFile(async () => {
+      // L'échéance est prise à l'arrivée : l'attente dans la file compte.
+      const echeance = performance.now() + delaiGeste;
+      return enFile(async () => {
         const l = await lireLaLigne();
         appliquer(l.coupe_depuis, l.empreinte_lien);
         if (!lienDeCoupureValable(demande.jeton, l.empreinte_lien)) return refus;
         if (demande.action === 'lire') return reponse(l.coupe_depuis);
         // L'empreinte est redite dans le changement : un lien retiré entre-temps ne change rien.
         const empreinte = l.empreinte_lien as string;
-        const lignes = demande.action === 'couper'
-          ? await ecrire(COUPER, [d.horloge.maintenant(), empreinte])
-          : await ecrire(ROUVRIR, [empreinte]);
+        let lignes: Ligne[];
+        try {
+          lignes = demande.action === 'couper'
+            ? await ecrire(COUPER, [d.horloge.maintenant(), empreinte], echeance)
+            : await ecrire(ROUVRIR, [empreinte], echeance);
+        } catch (e) {
+          // Une écriture qui échoue : une relecture part aussitôt, en file. Si la base a validé et que sa réponse s'est
+          // perdue, ce serveur le voit tout de suite, sans attendre la relecture des 10 secondes. Un échec avant
+          // l'écriture (la lecture, un lien faux) n'en demande pas (troisième revue, constat 2).
+          relireApresEchec();
+          throw e;
+        }
         const ecrite = lignes[0];
         if (lignes.length !== 1 || ecrite === undefined) return refus;
         appliquer(ecrite.coupe_depuis);
         return reponse(ecrite.coupe_depuis);
       });
-      // Un geste qui échoue : une relecture part aussitôt, en file derrière lui. Si la base a validé et que sa réponse
-      // s'est perdue, ce serveur le voit tout de suite, sans attendre la relecture des 10 secondes.
-      if (demande.action !== 'lire') geste.catch(() => { void relire(); });
-      return geste;
     },
     servir(methode, chemin) {
       if (methode !== 'GET' && methode !== 'HEAD') return null;
