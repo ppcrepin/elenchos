@@ -60,7 +60,7 @@ const FICHE: {
   readonly raisons: readonly { readonly texte: string; readonly cote: 'pour' | 'contre'; readonly pole: PoleRaison }[];
   readonly vote: VoteDuTexte;
   readonly scrutin: number;
-  readonly cercle: { readonly toi: Niveau; readonly ines: Niveau; readonly carte2: Niveau; readonly carte3: Niveau };
+  readonly cercle: { readonly toi: Niveau; readonly ines: Niveau; readonly carte2: Niveau; readonly carte3: Niveau; readonly autres: readonly Niveau[] };
 } = {
   titre: "Prolonger de deux ans l'encadrement des loyers",
   lignes: [
@@ -84,7 +84,11 @@ const FICHE: {
   // - Sans paramètre, la carte 3 est « Très défavorable » : le cercle est partagé.
   // - Avec --cercle-penche, elle est « Favorable » : le cercle penche du côté favorable, et l'avis du cercle tombe sur
   //   « Favorable » (D-133 point 3, qui s'écarte là du conseil de Juridique de montrer un cercle partagé).
-  cercle: { toi: 4, ines: 5, carte2: 2, carte3: PENCHE ? 4 : 1 },
+  // - Avec --cercle-penche, le cercle compte aussi quatre proches qui ne sont pas sur les cartes (une manche a trois
+  //   cartes au plus, un cercle jusqu'à dix) : Très défavorable, Neutre, Favorable et Très favorable. La barre a ainsi
+  //   ses cinq nuances, penche nettement (TD 1, D 1, N 1, F 3, TF 2) et tombe sur « Favorable », le trait au cœur du
+  //   morceau Favorable (demande du porteur du 24 décembre : « un truc asymétrique », « les 5 couleurs »).
+  cercle: { toi: 4, ines: 5, carte2: 2, carte3: PENCHE ? 4 : 1, autres: PENCHE ? [1, 3, 4, 5] : [] },
 };
 
 const TEXTE = {
@@ -105,12 +109,12 @@ const DU_JOUR = phraseDuJour(MOTEUR, { niveau: FICHE.cercle.toi, raison: RAISON_
 const PHRASE_DE_TOI = typographier(DU_JOUR.phrase);
 // La raison d'Inès : la deuxième, pour que la carte à deviner ne porte jamais celle de « Toi ».
 const RAISON_D_INES = R[1]!;
-// La ligne du vote (E4) et l'avis du cercle (règle 10), calculés par les règles du jeu sur les quatre réponses.
+// La ligne du vote (E4) et l'avis du cercle (règle 10), calculés par les règles du jeu sur les réponses du cercle.
 const VOTE = voteAffiche(FICHE.vote);
 // Les noms des cinq positions, ceux de l'application (chargés comme le fait le serveur, src/serveur/pages.ts).
 const { COMMUN } = (await import(pathToFileURL(resolve(import.meta.dirname, '../../public/textes/commun.js')).href)) as { COMMUN: { positions: readonly string[] } };
 const POSITIONS = COMMUN.positions;
-const AVIS = avisDuCercle([FICHE.cercle.toi, FICHE.cercle.ines, FICHE.cercle.carte2, FICHE.cercle.carte3]);
+const AVIS = avisDuCercle([FICHE.cercle.toi, FICHE.cercle.ines, FICHE.cercle.carte2, FICHE.cercle.carte3, ...FICHE.cercle.autres]);
 if (AVIS === null) throw new Error('avis du cercle absent : moins de trois réponses');
 
 // Ce que la vidéo dessine hors du téléphone, à partir du texte (clé « video » d'ecrans.json).
@@ -122,7 +126,7 @@ if (AVIS === null) throw new Error('avis du cercle absent : moins de trois répo
 // - Le premier curseur du portrait : la tension du texte, dans l'ordre de ses deux valeurs (E2), et le pôle vers lequel
 //   la réponse de « Toi » le fait pencher.
 // - La barre de l'avis du cercle (plan 10 de la version « cercle » ; D-128 point 1, D-130 points 1 et 4) : les comptes
-//   et le milieu, calculés par avisDuCercle sur les quatre réponses ; le nom sous le trait, fait des noms des positions
+//   et le milieu, calculés par avisDuCercle sur les réponses du cercle ; le nom sous le trait, fait des noms des positions
 //   de l'application (public/textes/commun.js), « entre … et … » quand le milieu tombe entre deux morceaux.
 //   « le milieu du cercle » et « entre … et … » sont les mots validés par D-130 point 1, sur les images du porteur
 //   (docs/etape-6/captures/barre-cinq-nuances/) : le jeu ne les a pas encore (D-130 point 6, la construction à faire).

@@ -63,7 +63,7 @@
   const M = {
     accroche: 'Tu crois connaître tes proches\u202F?',
     l2: 'Un jeu avec ton cercle.',
-    l3: 'Chaque jour, un vrai texte / de l\u2019Assemblée.',
+    l3: 'Chaque jour, / une proposition de loi.',
     l4: 'Tu donnes ton avis, / et ta raison.',
     l4b: 'Jour après jour, / ton portrait se dessine.',
     l5: 'Tes proches répondent aussi.',

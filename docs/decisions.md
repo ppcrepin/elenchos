@@ -3470,7 +3470,7 @@ Le porteur, après la deuxième version, mot pour mot : « je t'avais dit pourta
    - Règles du jeu : trois cartes au plus par manche, un cercle de dix au plus (`docs/etape-6/regles.md`) ; l'avis du cercle s'affiche dès trois réponses (règle 10). **Raccourci de la vidéo** : dans le jeu, Deviner proposerait les visages des sept autres membres ; la vidéo en garde trois. Dit au porteur.
    - Garde-fous de Juridique (`rapports/video-barre-2-juridique.md`, partie 3) : le cercle n'est pas unanime, la carte « Défavorable » reste, aucune phrase n'oppose deux proches, la ligne « Ton cercle aussi l'aurait adopté. » reste hors de la vidéo.
 3. **Ne changent pas** : D-076 point 2, D-103, D-128, D-130 points 1 et 4, D-132, D-133 points 1 et 2, D-134 points 1 à 5, et le « Reste dû pour la deuxième version ».
-4. **Reste dû** : le Vérificateur avant l'envoi au porteur. Juridique confirme sur huit réponses : ses conclusions tiennent, rien ne bloque l'envoi à la famille (`docs/etape-6/rapports/video-barre-3-juridique.md`).
+4. **Relu** par le Vérificateur (`docs/etape-6/rapports/video-barre-3-verificateur.md`, OK avec corrections mineures, appliquées au message). Juridique confirme sur huit réponses : ses conclusions tiennent, rien ne bloque l'envoi à la famille (`docs/etape-6/rapports/video-barre-3-juridique.md`).
 
 ### Points ouverts du §11 — toujours ouverts
 
