@@ -298,7 +298,8 @@ describe('les gestes des Réglages', () => {
       const inter = p.page.getByRole('switch', { name: 'Recevoir le message de 18h', exact: true });
       assert.equal(await inter.getAttribute('aria-checked'), 'false', 'jamais coché d’office');
       // La ligne d'accord, deuxième ligne de la rangée, en petit, sur une ligne ; VoiceOver la lit comme la description
-      // de l'interrupteur (UX, reglages-qui-tiennent-ux.md, point 2).
+      // de l'interrupteur (UX, reglages-qui-tiennent-ux.md, point 2). La rangée : ses deux lignes, 7 px en haut et en bas
+      // et son filet, 56 px (Direction artistique, reglages-rangees-ecrans-seuls-da.md, question 1, point 3).
       const rangee = await p.page.evaluate(`(() => {
         const t = document.querySelector('[role="switch"]');
         const l = document.getElementById(t.getAttribute('aria-describedby'));
@@ -307,7 +308,7 @@ describe('les gestes des Réglages', () => {
           hauteur: Math.round(t.getBoundingClientRect().height), nom: document.getElementById(t.getAttribute('aria-labelledby')).textContent };
       })()`) as { description: string; dedans: boolean; petit: boolean; lignes: number; hauteur: number; nom: string };
       assert.deepEqual({ ...rangee, description: m(rangee.description) },
-        { description: m('Pas de relance. Ton iPhone va te demander ton accord.'), dedans: true, petit: true, lignes: 1, hauteur: 44, nom: 'Recevoir le message de 18h' });
+        { description: m('Pas de relance. Ton iPhone va te demander ton accord.'), dedans: true, petit: true, lignes: 1, hauteur: 56, nom: 'Recevoir le message de 18h' });
       await inter.click();
       await p.page.waitForSelector('[role="switch"][aria-checked="true"]');
       // L'accord demandé, la ligne part.
@@ -325,7 +326,7 @@ describe('les gestes des Réglages', () => {
       contient(await texte(refuse.page), ['Pas de message de 18h. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.']);
       assert.ok(!(await texte(refuse.page)).includes(m('Pas de message, c’est noté.')));
       const refus = await refuse.page.evaluate(`(() => {
-        const l = [...document.querySelectorAll('section.ecran .corps > .small')].find((x) => x.textContent.startsWith('Pas de message de 18h'));
+        const l = [...document.querySelectorAll('section.ecran .corps > .rangees > .small')].find((x) => x.textContent.startsWith('Pas de message de 18h'));
         const r = document.createRange(); r.selectNodeContents(l);
         return { lignes: new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, geste: l.closest('button, a') !== null };
       })()`) as { lignes: number; geste: boolean };

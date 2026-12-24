@@ -332,11 +332,15 @@ describe('« Quitter un cercle » : après le geste', () => {
   });
 });
 
-describe('« Quitter un cercle » : le pire cas tient sur l’iPhone SE (D-112), tel qu’il part et points A et C allumés', () => {
+describe('« Quitter un cercle » : le pire cas tient sur l’iPhone SE et à 360 × 640 (D-112), tel qu’il part et points A et C allumés', () => {
   // Nom de 42 signes larges (titre sur quatre lignes), dernier cercle, les quatre tempéraments. La règle du garde-fou de
   // D-112 : le contenu tient dans la hauteur visible, moins 24 px de marge, à 1 px près ; la barre d'état de l'iPhone SE
   // compte (20 px en haut). Trois formes : telle qu'elle part (A et C éteints) ; A et C allumés, d'autres membres restent
-  // (le cas serré d'UX, reglages-qui-tiennent-ux.md, point 3) ; A et C allumés, Marie seule.
+  // (le cas serré d'UX, reglages-qui-tiennent-ux.md, point 3) ; A et C allumés, Marie seule. Aussi à 360 × 640, le petit
+  // Android, depuis que le haut des écrans seuls y est de 6 % (UX, reglages-derniers-pixels-ux.md, point 4 ; Direction
+  // artistique, reglages-rangees-ecrans-seuls-da.md, question 2) : le dessin de l'application, sans zone sûre (la porte
+  // web refuse les remplacements qui allument A et C ; « Quitter » n'y a pas de mots à lui). Mesuré : 2 px de reste,
+  // A et C allumés, d'autres membres ; 26 avec le resserrement du lot A.
   const nom = 'MWMWMWMWMW MWMWMWMWMW MWMWMWMWMW MWMWMWMWM';
   const cas: { nom: string; remplacer: typeof POINT_A[]; seule: boolean; lignes: string[] }[] = [
     { nom: 'tel qu’il part', remplacer: [], seule: false, lignes: ['L’Original et Le Pont partent avec ce cercle.', INVITATIONS, GARDE_SEUL] },
@@ -345,15 +349,18 @@ describe('« Quitter un cercle » : le pire cas tient sur l’iPhone SE (D-112),
     { nom: 'A et C allumés, seule', remplacer: [POINT_A, POINT_C], seule: true,
       lignes: [TEXTE_VIDE, 'L’Original, Le Pont, Le Mesuré et Le Tranché partent avec ton dernier cercle.', INVITATIONS, GARDE_SEUL_VIDE] },
   ];
-  for (const c of cas) for (const theme of ['clair', 'sombre'] as Theme[]) {
-    test(`nom de 42 signes larges, dernier cercle, ${c.nom}, ${theme}`, async () => {
+  const tailles = [{ nom: 'iPhone SE', ecran: { width: 375, height: 667 }, zoneHaut: 20 }, { nom: '360 × 640', ecran: { width: 360, height: 640 }, zoneHaut: 0 }];
+  for (const taille of tailles) for (const c of cas) for (const theme of ['clair', 'sombre'] as Theme[]) {
+    test(`nom de 42 signes larges, dernier cercle, ${c.nom}, ${taille.nom}, ${theme}`, async () => {
       assert.equal([...nom].length, 42);
       const srv = serveur({ cercles: [{ id: 'c-long', nom }], siennes: { 'c-long': ['original', 'pont', 'mesure', 'tranche'] }, seule: c.seule });
       // L'iPhone SE de D-112 : 375 × 667 (la taille `iphoneSE` du harnais est l'ancien, 320 × 568).
-      const p = await versLesReglages(srv, { taille: 'iphoneSE', ecran: { width: 375, height: 667 }, theme, remplacer: c.remplacer });
+      const p = await versLesReglages(srv, { taille: 'iphoneSE', ecran: taille.ecran, theme, remplacer: c.remplacer });
       try {
-        const cdp = await p.contexte.newCDPSession(p.page);
-        await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: 20, bottom: 0 } } as never);
+        if (taille.zoneHaut > 0) {
+          const cdp = await p.contexte.newCDPSession(p.page);
+          await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: taille.zoneHaut, bottom: 0 } } as never);
+        }
         await versLaConfirmation(p);
         contient(await texte(p.page), c.lignes);
         assert.deepEqual(await verifierEcran(p.page), []);

@@ -642,7 +642,7 @@ describe('le message de 18h dans Chrome (C7)', () => {
     const tout = await texte(page);
     contient(tout, [IMPOSSIBLE_REGLAGES]);
     assert.ok(!tout.includes(m('Tu peux jouer quand même')), 'la forme courte, sans la fin d’Aujourd’hui');
-    assert.equal(await page.locator('section.ecran .corps > .small', { hasText: 'ne peut pas arriver' }).count(), 1, 'en petit');
+    assert.equal(await page.locator('section.ecran .corps > .rangees > .small', { hasText: 'ne peut pas arriver' }).count(), 1, 'en petit, une rangée');
     assert.equal(await interrupteurDuMessage(page).count(), 0, 'pas d’interrupteur');
   };
 

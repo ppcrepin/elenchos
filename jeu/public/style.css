@@ -50,6 +50,9 @@ h1:focus, h2:focus { outline: none; }
 #application { height: 100%; }
 .ecran { height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; background: var(--screen);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+/* Fusion avec le lot A : il resserre ces marges et cet écart (8 px, 8 px ; 6 px sous 660 px de haut, dans son bloc
+   `@media (max-height: 660px)` à la fin de la feuille). tests/navigateur/reglages-tiennent.test.ts pose ses règles
+   (`LOT_A`) et échoue dès que la feuille les porte : retirer alors `LOT_A`. */
 .corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   padding: 12px var(--gouttiere) 12px; display: flex; flex-direction: column; gap: 10px;
   background:
@@ -64,8 +67,17 @@ h1:focus, h2:focus { outline: none; }
 /* Le geste principal, en bas, toujours visible sans défiler ; au-dessus de la barre d'accueil s'il n'y a pas d'onglets. */
 .bas { flex: none; display: grid; gap: 8px; padding: 8px var(--gouttiere) max(8px, env(safe-area-inset-bottom)); }
 .ecran.avec-onglets .bas { padding-bottom: 8px; }
-/* Un écran seul (accueil, réseau, mise à jour, appareil, secours) : le texte au premier tiers. */
+/* Un écran seul (accueil, réseau, mise à jour, appareil, secours) : le texte au premier tiers. Sous 660 px de haut, le
+   seuil du resserrement du lot A, pour que les deux règles changent ensemble : 6 % de la hauteur, 12 px au moins
+   (Direction artistique, reglages-rangees-ecrans-seuls-da.md, question 2 ; UX, reglages-derniers-pixels-ux.md, point
+   4). Comptés sur la plus petite hauteur (`svh`) : dans Chrome sur Android, `vh` se calcule barre d'adresse cachée ;
+   `vh` d'abord, pour le navigateur qui ne connaît pas `svh`. Fusion avec le lot A : ce bloc et le sien, à la fin de la
+   feuille, ont le même seuil ; sa règle de `.corps` ne touche pas cette marge du haut, plus précise. La vue de secours
+   (`#secours`, plus bas) suit la même règle. */
 .corps.seul { justify-content: flex-start; padding-top: 12vh; }
+@media (max-height: 660px) {
+  .corps.seul { padding-top: max(12px, 6vh); padding-top: max(12px, 6svh); }
+}
 
 /* Les boutons */
 .btn1 { font: 700 16px/1.3 var(--fb); width: 100%; min-height: 48px; background: var(--btn-bg); color: var(--btn-fg) !important; border: 0; border-radius: 12px;
@@ -324,8 +336,11 @@ button.listrow { cursor: pointer; min-height: 44px; }
 /* Le bandeau du réseau (N18) : encre sur lin, sans rouge (D-012) ; il ne cache jamais le geste principal. */
 .bandeau-reseau { flex: none; padding: 8px var(--gouttiere); font-size: 0.85rem; background: var(--fill); border-bottom: 1px solid var(--line); }
 
-/* La vue de secours (index.html) */
+/* La vue de secours (index.html) : le haut des écrans seuls (`.corps.seul`, plus haut), jamais sous la zone sûre. */
 #secours { padding: max(12vh, env(safe-area-inset-top)) var(--gouttiere) 0; }
+@media (max-height: 660px) {
+  #secours { padding-top: max(12px, 6vh, env(safe-area-inset-top)); padding-top: max(12px, 6svh, env(safe-area-inset-top)); }
+}
 #secours h1 { font-family: var(--ft); font-weight: 700; font-size: 1.75rem; line-height: 1.2; margin: 0 0 1rem; }
 
 /* Ta journée (23 décembre 2026). Rapports : docs/etape-6/rapports/premier-jour-direction-artistique.md (partie 1, la
@@ -376,6 +391,15 @@ button.listrow { cursor: pointer; min-height: 44px; }
    (UX, reglages-qui-tiennent-ux.md, point 1). L'interrupteur du message de 18h, tant que l'accord n'a jamais été
    demandé : son nom, puis, en petit, la ligne qui prévient de la demande, dans sa rangée de 44 px (même point 2). */
 [data-ecran="reglages"] .toggle.a-deux-lignes .toggle-textes { display: flex; flex-direction: column; }
+/* Les sept rangées de 5.7 (Pseudo, Connexion, Cercles, l'interrupteur, Tes données, Signaler un problème, Tout effacer),
+   en un bloc sans écart, séparées par leur seul filet : un écart ajouté au filet séparerait deux fois (Direction
+   artistique, reglages-rangees-ecrans-seuls-da.md, question 1 ; UX, reglages-derniers-pixels-ux.md, point 2).
+   L'interrupteur, et toute phrase qui le remplace (le refus, le garde-fou de Chrome), est une rangée comme `.listrow` :
+   7 px en haut et en bas, filet du bas, 44 px au moins ; d'une ligne, elle reste à 44 px, elle ne grandit qu'avec une
+   deuxième. « Tout effacer » suit, sans écart ni filet (`.link`, 44 px). L'écart de `.corps` reste entre « ← Moi », le
+   titre, ce bloc et les lignes d'avis. Fusion avec le lot A : son resserrement de `.corps` ne touche pas ce bloc. */
+[data-ecran="reglages"] .rangees { display: flex; flex-direction: column; gap: 0; }
+[data-ecran="reglages"] .rangees > :is(.toggle, .rangee-phrase) { padding: 7px 0; border-bottom: 1px solid var(--line); min-height: 44px; }
 [data-ecran="reglages"] :is(.rangee-cercles, .rangee-connexion) { align-items: center; padding-block: 0; }
 [data-ecran="reglages"] .rangee-cercles > .noms-cercles, [data-ecran="reglages"] .rangee-connexion > .voie { padding-block: 7px; }
 [data-ecran="reglages"] :is(.rangee-cercles, .rangee-connexion) > .liens-cercles { color: var(--ink); white-space: nowrap; margin-inline-end: -4px; }

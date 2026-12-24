@@ -178,13 +178,15 @@ describe('les Réglages tiennent sans défiler, dans chaque état du tableau d�
         if (c.preuve) assert.ok(tout.includes(m(c.preuve)), `« ${c.preuve} » dans « ${tout} »`);
         await tient(p);
         assert.deepEqual(await verifierEcran(p.page), []);
-        // La ligne d'accord : dans la rangée de l'interrupteur ; sur une ligne à l'iPhone SE et à 375 de large, la rangée
-        // gardant ses 44 px ; dans un navigateur à 360 de large, deux lignes ne gênent pas (UX, point 2).
+        // La ligne d'accord : dans la rangée de l'interrupteur ; sur une ligne à l'iPhone SE et à 375 de large ; dans un
+        // navigateur à 360 de large, deux lignes ne gênent pas (UX, point 2). La rangée : ses deux lignes, 7 px en haut et
+        // en bas et son filet, 56 px (Direction artistique, reglages-rangees-ecrans-seuls-da.md, question 1, point 3 ;
+        // avant, sans marge, 44).
         if (c.message === 'jamais') {
           const r = await p.page.evaluate(`(() => { const t = document.querySelector('[role="switch"][aria-describedby]'); const l = document.getElementById(t.getAttribute('aria-describedby'));
             return { lignes: (${LIGNES})(l), hauteur: Math.round(t.getBoundingClientRect().height), texte: l.textContent }; })()`) as { lignes: number; hauteur: number; texte: string };
           assert.equal(m(r.texte), m(ou.web ? 'Pas de relance. Ton téléphone va te demander ton accord.' : 'Pas de relance. Ton iPhone va te demander ton accord.'));
-          if (ou.ecran.width === 375) assert.deepEqual({ lignes: r.lignes, hauteur: r.hauteur }, { lignes: 1, hauteur: 44 });
+          if (ou.ecran.width === 375) assert.deepEqual({ lignes: r.lignes, hauteur: r.hauteur }, { lignes: 1, hauteur: 56 });
         }
         // La trace de la date : sur une ligne, la rangée de 44 px ; sinon, elle n'aurait pas sa place (Juridique, 1).
         if (c.monde.finDuTest && c.page === undefined) {
@@ -232,7 +234,9 @@ describe('la ligne des 5 secondes, dans la rangée de l’interrupteur des Régl
         const r = await lire();
         assert.equal(m(r.description ?? ''), m(RIEN), 'la deuxième ligne de la rangée');
         assert.equal(r.dedans, true);
-        assert.ok(r.hauteur <= 60, `la rangée fait ${r.hauteur} px`);
+        // UX demandait 60 px au plus, pour une rangée sans marge ; la règle de la Direction artistique y ajoute 7 px en haut
+        // et en bas et le filet (15 px) : son texte, 60 px au plus.
+        assert.ok(r.hauteur - 15 <= 60, `la rangée fait ${r.hauteur} px, ${r.hauteur - 15} sans ses marges ni son filet`);
         assert.deepEqual(r.annonces.map(m), [m(RIEN)], 'annoncée');
         assert.deepEqual(r.avis, [], 'pas de ligne à part');
         assert.ok(!m(await p.page.locator('section.ecran').innerText()).includes(m('Pas de relance')), 'plus de ligne d’accord');
@@ -252,6 +256,62 @@ describe('la ligne des 5 secondes, dans la rangée de l’interrupteur des Régl
         assert.deepEqual([m(fin.description ?? ''), fin.annonces, fin.avis], [m(ACCORD), [], []]);
         assert.equal(await p.page.getByRole('switch', { name: 'Recevoir le message de 18h', exact: true }).getAttribute('aria-checked'), 'false');
         assert.deepEqual(p.erreurs, []);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+});
+
+// Le bloc des sept rangées (Direction artistique, reglages-rangees-ecrans-seuls-da.md, question 1) : sans écart, chacune
+// commence où finit la précédente ; l'interrupteur, ou la phrase qui le remplace, une rangée : 7 px en haut et en bas,
+// filet du bas, 44 px au moins, 44 px tout juste d'une ligne ; « Tout effacer » en dernier, sans filet ; rien d'autre
+// dans le bloc.
+describe('les sept rangées des Réglages, en un bloc sans écart', () => {
+  const BLOC = `(() => {
+    const b = document.querySelector('section.ecran .corps > .rangees');
+    if (!b) return null;
+    const enfants = [...b.children];
+    const r = (e) => e.getBoundingClientRect();
+    const sauts = enfants.slice(1).map((e, i) => Math.round((r(e).top - r(enfants[i]).bottom) * 10) / 10);
+    const message = b.querySelector(':scope > .toggle, :scope > .rangee-phrase');
+    const st = message ? getComputedStyle(message) : null;
+    const dernier = enfants.at(-1);
+    return { n: enfants.length, sauts, ecart: getComputedStyle(b).rowGap,
+      message: st && { classe: message.classList.contains('toggle') ? 'toggle' : 'phrase', haut: st.paddingTop, bas: st.paddingBottom,
+        filet: st.borderBottomWidth + ' ' + st.borderBottomStyle, hauteur: Math.round(r(message).height), deuxLignes: message.hasAttribute('aria-describedby') },
+      dernier: { texte: dernier.textContent, filet: getComputedStyle(dernier).borderBottomWidth, hauteur: Math.round(r(dernier).height) },
+      dehors: [...document.querySelectorAll('section.ecran .corps > *')].map((e) => e.className) };
+  })()`;
+  type Bloc = { n: number; sauts: number[]; ecart: string; message: null | { classe: string; haut: string; bas: string; filet: string; hauteur: number; deuxLignes: boolean };
+    dernier: { texte: string; filet: string; hauteur: number }; dehors: string[] };
+  const essais: [string, Cas, Ou, 'toggle' | 'phrase'][] = [
+    ['au repos, l’interrupteur d’une ligne', { nom: '', monde: {}, ou: [] }, IPHONE_SE, 'toggle'],
+    ['l’accord jamais demandé, l’interrupteur de deux lignes', { nom: '', monde: {}, message: 'jamais', ou: [] }, CHROME_375, 'toggle'],
+    ['l’iPhone a refusé : la phrase, une rangée', { nom: '', monde: CHARGE, message: 'refuse', ou: [] }, IPHONE_SE, 'phrase'],
+    ['Chrome a refusé : la phrase, une rangée', { nom: '', monde: CHARGE, message: 'refuse', ou: [] }, ANDROID_640, 'phrase'],
+    ['le garde-fou de Chrome : la phrase, une rangée', { nom: '', monde: CHARGE, message: 'garde-fou', ou: [] }, CHROME_375, 'phrase'],
+  ];
+  for (const [nom, c, ou, classe] of essais) {
+    test(nom, async () => {
+      const p = await ouvrir(c, ou);
+      try {
+        await attendreEcran(p.page, 'aujourdhui');
+        await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+        await attendreEcran(p.page, 'moi');
+        await p.page.getByRole('button', { name: /^Réglages/ }).click();
+        await attendreEcranCharge(p.page, 'reglages');
+        const b = await p.page.evaluate(BLOC) as Bloc | null;
+        assert.ok(b !== null, 'le bloc des rangées');
+        assert.equal(b.n, 7, 'sept rangées');
+        assert.deepEqual([b.ecart, b.sauts], ['0px', [0, 0, 0, 0, 0, 0]], 'sans écart');
+        assert.ok(b.message !== null);
+        assert.deepEqual([b.message.classe, b.message.haut, b.message.bas, b.message.filet], [classe, '7px', '7px', '1px solid']);
+        assert.ok(b.message.hauteur >= 44, `${b.message.hauteur} px`);
+        if (classe === 'toggle' && !b.message.deuxLignes) assert.equal(b.message.hauteur, 44, 'd’une ligne, 44 px tout juste');
+        assert.deepEqual([b.dernier.texte, b.dernier.filet, b.dernier.hauteur], ['Tout effacer', '0px', 44]);
+        // Hors du bloc : « ← Moi », le titre, le bloc, la ligne d'avis.
+        assert.deepEqual(b.dehors, ['plain back', 'ttl', 'rangees', 'avis-ligne']);
       } finally {
         await p.fermer();
       }
@@ -300,6 +360,34 @@ describe('le refus court dans Chrome, dans les Réglages', () => {
       }
     });
   }
+});
+
+// Le haut des écrans seuls (Direction artistique, reglages-rangees-ecrans-seuls-da.md, question 2) : 12 % de la hauteur
+// au-dessus de 660 px ; dessous, 6 %, 12 px au moins ; la vue de secours de même, jamais sous la zone sûre.
+describe('le haut des écrans seuls et de la vue de secours', () => {
+  test('12 % à 375 × 667 ; 6 % à 360 × 640 ; la vue de secours de même, et pas sous la zone sûre', async () => {
+    const api = (d: Demande) => d.route === 'GET /api/etat' ? enveloppe({ session: 'aucune', accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
+      voies: { apple: true, google: false, email: false }, message: { disponible: false }, finDuTest: null, parcours: { etape: 'dehors' } }) : erreur('introuvable', 404);
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, api });
+    try {
+      await attendreEcran(p.page, 'accueil');
+      const lire = `(() => { const c = document.createElement('div'); c.className = 'corps seul'; const s = document.createElement('div'); s.id = 'secours-sonde';
+        document.body.append(c); const vrai = document.getElementById('secours'); const x = vrai ?? s; if (!vrai) { x.id = 'secours'; document.body.append(x); }
+        const r = { seul: parseFloat(getComputedStyle(c).paddingTop), secours: parseFloat(getComputedStyle(x).paddingTop) }; c.remove(); if (!vrai) x.remove(); return r; })()`;
+      const proche = (a: number, b: number) => Math.abs(a - b) < 0.1;
+      const a667 = await p.page.evaluate(lire) as { seul: number; secours: number };
+      assert.ok(proche(a667.seul, 667 * 0.12) && proche(a667.secours, 667 * 0.12), JSON.stringify(a667));
+      await p.page.setViewportSize({ width: 360, height: 640 });
+      const a640 = await p.page.evaluate(lire) as { seul: number; secours: number };
+      assert.ok(proche(a640.seul, 640 * 0.06) && proche(a640.secours, 640 * 0.06), JSON.stringify(a640));
+      const cdp = await p.contexte.newCDPSession(p.page);
+      await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: 50, bottom: 0 } } as never);
+      const zone = await p.page.evaluate(lire) as { seul: number; secours: number };
+      assert.ok(proche(zone.secours, 50), `la vue de secours sous la zone sûre : ${JSON.stringify(zone)}`);
+    } finally {
+      await p.fermer();
+    }
+  });
 });
 
 // Revue des phases 3 et 4, constat 3 : `LOT_A`, posé par-dessus la feuille, masque ce qu'elle dit de `.corps`. Le jour où

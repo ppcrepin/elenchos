@@ -711,32 +711,37 @@ function dessinerReglages(vue, g, r, onglets) {
   const ligneAccord = m.accord === 'a_demander' && !m.abonne ? { ligne: g.web ? W.reglages.messageAccord : R.messageAccord, id: 'message-18h' } : null;
   const carteRefusee = /** @type {Reglages & { readonly carteRefusee?: boolean }} */ (r).carteRefusee === true;
   const ligneCarte = carteRefusee && allume ? { ligne: R.messageCarte, id: 'message-18h' } : null;
-  const blocMessage = !m.disponible ? null : [
-    impossible ? small(t(W.reglages.messageImpossible))
-      : refuse ? (g.web ? h('div', { classe: 'small' }, infosNommees(t(refusDuNavigateur(g.web)))) : small(t(R.messageRefuse)))
-        : interrupteur(R.recevoirMessage, allume, () => basculerMessage(vue, g), inactif, ligneCinq ?? ligneAccord ?? ligneCarte),
-    m.avis !== null && cinq === null ? avis(m.avis) : null,
-    annonceDesCinqSecondes(cinq),
-  ];
+  // L'interrupteur, ou la phrase qui le remplace : une rangée (`rangee-phrase`, style.css) ; la ligne d'avis du message
+  // et l'annonce des 5 secondes, hors du bloc des rangées.
+  const phrase = (/** @type {import('../composants.js').Enfant} */ x) => h('div', { classe: 'small rangee-phrase' }, x);
+  const rangeeMessage = !m.disponible ? null
+    : impossible ? phrase(t(W.reglages.messageImpossible))
+      : refuse ? phrase(g.web ? infosNommees(t(refusDuNavigateur(g.web))) : t(R.messageRefuse))
+        : interrupteur(R.recevoirMessage, allume, () => basculerMessage(vue, g), inactif, ligneCinq ?? ligneAccord ?? ligneCarte);
   return ecran({
     nom: 'reglages', onglets,
     corps: [
       retourDesReglages(g),
       titre(R.titre),
-      // Une seule forme, dans tous les états : ni « Compte » ni « Cercles » (UX, reglages-qui-tiennent-ux.md, point 1).
-      ligne(R.pseudo, r.pseudo, () => { memoire.nouveauPseudo = ''; aller('pseudo'); g.rendre(); }),
-      rangeeDeLaConnexion(g, r),
-      r.cercles.length > 0 ? rangeeDesCercles(g, r) : null,
-      blocMessage,
-      ligneTesDonnees(g, r),
-      ligne(R.signaler.lien, '', () => {
-        memoire.signaler = { ouvert: true, avis: null };
-        g.rendre();
-        if (memoire.droits === null) void chargerDroits(g).then(() => g.rendre());
-      }),
-      // Le filet de la ligne « Signaler un problème » sépare déjà « Tout effacer » du reste, comme celui de « Connexion »
-      // sépare « Me déconnecter » : pas de second filet.
-      lien(R.toutEffacer, () => { memoire.depuis = 'reglages'; aller('effacer'); g.rendre(); }),
+      // Les sept rangées, en un bloc sans écart, séparées par leur seul filet (Direction artistique,
+      // reglages-rangees-ecrans-seuls-da.md, question 1 ; style.css, `.rangees`). Une seule forme, dans tous les états :
+      // ni « Compte » ni « Cercles » (UX, reglages-qui-tiennent-ux.md, point 1). Rien d'autre n'y entre.
+      h('div', { classe: 'rangees' },
+        ligne(R.pseudo, r.pseudo, () => { memoire.nouveauPseudo = ''; aller('pseudo'); g.rendre(); }),
+        rangeeDeLaConnexion(g, r),
+        r.cercles.length > 0 ? rangeeDesCercles(g, r) : null,
+        rangeeMessage,
+        ligneTesDonnees(g, r),
+        ligne(R.signaler.lien, '', () => {
+          memoire.signaler = { ouvert: true, avis: null };
+          g.rendre();
+          if (memoire.droits === null) void chargerDroits(g).then(() => g.rendre());
+        }),
+        // Le filet de la ligne « Signaler un problème » sépare déjà « Tout effacer » du reste, comme celui de « Connexion »
+        // sépare « Me déconnecter » : ni écart ni second filet.
+        lien(R.toutEffacer, () => { memoire.depuis = 'reglages'; aller('effacer'); g.rendre(); })),
+      m.disponible && m.avis !== null && cinq === null ? avis(m.avis) : null,
+      m.disponible ? annonceDesCinqSecondes(cinq) : null,
       avis(memoire.avis),
     ],
     feuille: memoire.signaler.ouvert ? dessinerSignaler(g) : memoire.quitter.choisir ? dessinerChoixQuitter(g, r) : null,
