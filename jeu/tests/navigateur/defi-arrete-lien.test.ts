@@ -662,6 +662,38 @@ describe('« déjà membre » : le lien qui l’a fait entrer', () => {
   }
 });
 
+// Revue de la phase 7, remarque 6 : la seconde branche de `lienDejaRejoint` (ecrans/compte.js). Un lien déjà conclu, sa
+// phrase dite, que le serveur dit ensuite « déjà membre ». Le cas réel : le faux positif entre deux lectures (les limites
+// de la phase 6). Léa entre chez Thomas sur un autre appareil, et aucun relevé des cercles ne le voit (ici, figé) :
+// l'arrêt qui suit dit la phrase, à tort. Le lien retouché : « Tu es déjà dans Chez Thomas ». Ce lien se conclut alors
+// comme rejoint : l'invitant parti, le lien retouché ne redit pas la phrase.
+describe('« déjà membre » pour un lien déjà conclu', () => {
+  test('la phrase dite à tort, puis « déjà membre » : le lien se conclut comme rejoint ; l’invitant parti, le lien retouché, sans phrase', async () => {
+    const srv = serveur({ figer: true });
+    const p = await ouvrirEtCommencer(srv);
+    try {
+      await jusquAuBilan(p);
+      await continuerDuBilan(p);
+      await attendreEcranCharge(p.page, 'rejoindre');
+      await auRepos(srv);
+      srv.ailleurs();
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click(), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: ARRETE, defi: null }, 'le faux positif');
+      await toucherLeLien(p);
+      await attendreEcranCharge(p.page, 'lien_deja_membre');
+      assert.ok((await p.page.locator('section.ecran').innerText()).includes('Tu es déjà dans Chez Thomas'));
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Continuer' }).click(), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+      srv.arreter();
+      await filmer(p);
+      await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
+      await verifierLeSilence(p, srv);
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
 describe('les cercles de départ, relevés à l’ouverture du défi, puis au chargement de Rejoindre', () => {
   test('un autre cercle rejoint ailleurs avant Rejoindre : le relevé de Rejoindre le compte ; l’arrêt, la phrase', async () => {
     const srv = serveur();
