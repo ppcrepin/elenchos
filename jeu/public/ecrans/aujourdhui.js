@@ -19,8 +19,9 @@ import { repere } from '../composants.js';
 import { POINT_ONGLET } from '../onglets.js';
 import { TEXTES } from '../textes.js';
 import { avancerBandeauCree } from './cercles.js';
+import * as ecransDuCompte from './compte.js';
 import { avecLaLigneDuDefi, ecranDuDefiOuvert } from './compte.js';
-import { dessinerDeviner } from './deviner.js';
+import { annoncerSurDeviner, dessinerDeviner } from './deviner.js';
 import { dessinerEnAttendant, dessinerRepondre } from './repondre.js';
 import { ligneRevelation } from './revelation.js';
 import { provisoire } from './socle.js';
@@ -159,6 +160,20 @@ export async function chargerPourLePoint(vue, g) {
   if (derniere) ranger(r);
 }
 
+/**
+ * La phrase de retour d'un défi arrêté pendant qu'il était ouvert (D-117, point 3 d ; defi-arrete-sur-deviner-ux.md),
+ * prise au lot 7 : `prendreAvisDuRetour()` (ecrans/compte.js, sur sa branche) la rend une fois, puis null, et la marque
+ * vue. Absente de cette branche jusqu'à l'intégration : lue par l'espace de noms du module, elle vaut `undefined`, et
+ * rien ne se passe ; une fois fusionnée, elle sert sans autre retouche.
+ * @returns {string | null}
+ */
+function prendreLeRetourDuDefi() {
+  const prendre = /** @type {{ prendreAvisDuRetour?: unknown }} */ (/** @type {unknown} */ (ecransDuCompte)).prendreAvisDuRetour;
+  if (typeof prendre !== 'function') return null;
+  const phrase = prendre();
+  return typeof phrase === 'string' && phrase !== '' ? phrase : null;
+}
+
 /** @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets */
 export function ongletAujourdhui(vue, g, onglets) {
   // Le défi d'un joueur inscrit, ouvert par la ligne « Défi de {pseudo} à finir › », prend la place de l'onglet jusqu'à
@@ -168,6 +183,12 @@ export function ongletAujourdhui(vue, g, onglets) {
   const r = memoire.reponse;
   if (r === null) return avecLaLigneDuDefi(vue, g, provisoire(vue, g, { nom: 'aujourdhui', onglets }));
   const etape = r.aujourdhui.etape;
+  // Sur Deviner seulement : ailleurs, le lot 7 écrit la phrase lui-même. Prise une fois, Deviner la garde
+  // (`annoncerSurDeviner`) pour ses dessins suivants.
+  if (etape.type === 'deviner') {
+    const phrase = prendreLeRetourDuDefi();
+    if (phrase !== null) annoncerSurDeviner(phrase);
+  }
   const e = etape.type === 'deviner' ? dessinerDeviner(vue, g, r.aujourdhui, etape, onglets)
     : etape.type === 'repondre' ? dessinerRepondre(vue, g, r.aujourdhui, etape, onglets)
       : dessinerEnAttendant(vue, g, r.aujourdhui, etape, onglets);

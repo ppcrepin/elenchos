@@ -142,8 +142,8 @@ export function oublierDeviner() {
 
 /**
  * La phrase de retour d'un défi arrêté pendant qu'il était ouvert, quand Aujourd'hui s'ouvre sur Deviner (D-117, point
- * 3 d ; defi-arrete-sur-deviner-ux.md) : l'écran du défi l'écrit ici (lot 7, à l'intégration, depuis
- * `ecranDuDefiOuvert`). Elle s'écrit dans la ligne d'avis, au-dessus du bouton, sur une ligne. Elle reste avec
+ * 3 d ; defi-arrete-sur-deviner-ux.md) : Aujourd'hui la prend au lot 7 (`prendreAvisDuRetour`, rendue une fois)
+ * avant de dessiner Deviner, et l'écrit ici (ecrans/aujourdhui.js). Elle s'écrit dans la ligne d'avis, au-dessus du bouton, sur une ligne. Elle reste avec
  * « Réponse suivante », la rangée et « Relire », pendant l'ouverture de la manche et au retour au premier plan ; elle
  * part au premier geste envoyé (poser un visage, « Passer », « Choisir », « Valider ») ou quand le joueur quitte
  * Deviner. Aucune minuterie. Le message d'un geste prend sa place. @param {string} phrase

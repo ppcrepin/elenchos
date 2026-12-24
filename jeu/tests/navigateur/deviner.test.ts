@@ -769,6 +769,43 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     }
   });
 
+  // Le branchement du lot 7 (lot7-ecrans-phase4-construit.md, partie 6) : `prendreAvisDuRetour()`, exportée par
+  // ecrans/compte.js sur sa branche, rend la phrase une fois, puis null. Ici, le test l'ajoute au fichier servi, telle
+  // que le lot 7 la décrit, et compte ses appels.
+  const avecLeLot7 = [{ fichier: 'ecrans/compte.js', de: 'export function avecLaLigneDuDefi(',
+    par: `globalThis.__pris = 0;\nexport function prendreAvisDuRetour() { globalThis.__pris += 1; return globalThis.__pris === 1 ? ${JSON.stringify(PHRASE)} : null; }\nexport function avecLaLigneDuDefi(` }];
+  test('le lot 7 branché : la phrase prise une fois avant Deviner, gardée par Deviner, partie au premier geste ; Répondre ne la prend pas', async () => {
+    const srv = serveur({ avant: aujourdhui(manche()) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre, remplacer: avecLeLot7 });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await attendre(async () => (await ligneDuBas(o.page)).texte === PHRASE);
+      // Les dessins suivants la redemandent : elle est rendue null, Deviner la garde.
+      await allerA(o.page, 2);
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await o.page.waitForTimeout(300);
+      assert.equal((await ligneDuBas(o.page)).texte, PHRASE);
+      assert.ok((await o.page.evaluate('globalThis.__pris')) as number >= 2, 'redemandée à chaque dessin de Deviner');
+      // Le premier geste envoyé l'efface.
+      await carteNo(o.page, 'k2').getByRole('button', { name: 'Hugo' }).click();
+      await attendre(async () => (await ligneDuBas(o.page)).texte === '');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+    // Sur Répondre, Aujourd'hui ne la prend pas : le lot 7 l'y écrit lui-même.
+    const srv2 = serveur({ avant: aujourdhui({ type: 'repondre', rienADeviner: null, texte: { id: 'T05', titre: 'Un titre', lignes: ['Une.', 'Deux.', 'Trois.'], raisons: [...RAISONS] } },
+      { repere: { deviner: 'fait', repondre: 'en_cours', cercles: [] } }) });
+    const o2 = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv2.repondre, remplacer: avecLeLot7 });
+    try {
+      await attendreEcran(o2.page, 'repondre');
+      await o2.page.waitForTimeout(200);
+      assert.equal(await o2.page.evaluate('globalThis.__pris'), 0);
+    } finally {
+      await o2.fermer();
+    }
+  });
+
   test('« Réponse suivante » et la rangée donnent la main à la question ; « Passer » sur la dernière y reste', async () => {
     const srv = serveur({ avant: aujourdhui(manche()) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
