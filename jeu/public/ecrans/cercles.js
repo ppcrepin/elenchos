@@ -490,7 +490,9 @@ export function bandeauArrivee(a, g) {
  * et gras, jamais la bande du réseau (lotA-deux-coupes-da.md, cas 3 ; style.css, `.entete-arrivee`). L'ordre de la ligne
  * (revue de Cohérence, partie 2) : le message du réseau ou du serveur muet, puis cette phrase, puis le titre. Quand le
  * message du réseau tient la ligne (`cachee`), la phrase n'est ni montrée ni notée vue : elle attend dans la mémoire de
- * l'écran, et se montre au dessin suivant, le réseau revenu. Elle se perd si l'application se ferme avant (limite
+ * l'écran, et se montre au dessin suivant, le réseau revenu. Si l'application se ferme avant : « Tu as rejoint {nom}. »
+ * revient au chargement suivant, le serveur la renvoyant tant qu'elle n'est pas notée vue (tests/navigateur/
+ * bout-en-bout.test.ts) ; « Ton cercle {nom} est créé. », gardée dans la seule mémoire de l'écran, se perd (limite
  * connue, P-11). null s'il n'y a rien à dire, ou si elle attend.
  * @param {Aujourdhui} a @param {Gestes} g @param {boolean} cachee @returns {HTMLElement | null}
  */
