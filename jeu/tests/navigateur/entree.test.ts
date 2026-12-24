@@ -733,6 +733,38 @@ describe('la carte sur le défi en deux écrans : les six conditions (defi-carte
   });
 });
 
+describe('la carte : la main à son titre une fois chargée (revue de code du lot A, constat 3)', () => {
+  /** L'élément qui a la main : sa balise et son texte. */
+  const main = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const e = document.activeElement; return { balise: e.tagName, texte: (e.textContent || '').replace(/\\s+/g, ' ').trim() };
+  })()`) as Promise<{ balise: string; texte: string }>;
+  const titreDeLaCarte = CARTE.titre.replace(/\s+/g, ' ').trim();
+
+  test('ouverte depuis l’avis, la carte prend la main à son titre une fois chargée, même lente', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const api = async (d: Demande) => {
+      if (d.route === 'GET /api/accord') await new Promise((r) => setTimeout(r, 400));
+      return srv.repondre(d);
+    };
+    const o = await ouvrirPage({ porte: 'web', api, web: { ouvrir: `/jouer/#lien=${JETON}` } });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).focus();
+      await o.page.keyboard.press('Space');
+      await o.page.locator('section.ecran[data-ecran="entree_carte"] h1').waitFor();
+      await o.page.waitForTimeout(150);
+      assert.deepEqual(await main(o.page), { balise: 'H1', texte: titreDeLaCarte });
+      // Une seconde plus tard, toujours là (le redessin de la fin de la garde ne la perd pas).
+      await o.page.waitForTimeout(1000);
+      assert.deepEqual(await main(o.page), { balise: 'H1', texte: titreDeLaCarte });
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur un écran (D-112 ; defi-carte-accord-ux.md, point 2)', () => {
   const R110 = (n: number) => `Raison numéro ${n} : une phrase longue qui remplit tout le format permis, cent dix signes au plus, pas un de plus.`.slice(0, 110);
   const L90 = (n: number) => `Ligne ${n} du résumé, aussi longue que le format le permet : quatre-vingt-dix signes au plus.`.slice(0, 90);

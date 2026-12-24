@@ -395,7 +395,9 @@ function ouvrirLaCarte(g) {
   aller('carte');
   memoire.carteOuverteA = performance.now();
   g.rendre();
-  void geste(g, () => chargerLaCarte(g));
+  // Au premier dessin, la carte charge et n'a pas de titre : la main y va une fois la carte là (revue de code du lot A,
+  // constat 3). Le redessin de `geste` vient avant l'image suivante, où `focaliserTitre` agit.
+  void geste(g, async () => { await chargerLaCarte(g); focaliserTitre(); });
 }
 
 /** Une réponse sur une ligne : « Favorable · « … » », ou « Défavorable · aucune des quatre raisons » (E10).
