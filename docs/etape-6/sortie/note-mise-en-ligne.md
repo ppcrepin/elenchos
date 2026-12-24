@@ -1,6 +1,6 @@
 # Mise en ligne : l'ancienne version ne redémarre jamais après la nouvelle
 
-*Note de l'équipe, écrite pour que le porteur la suive sans connaître le code : les gestes chez Scalingo sont les siens. Corrigée le 24 décembre 2026 d'après la revue de code de l'intégration 1. Les renvois sont à la fin.*
+*Note de l'équipe, écrite pour que le porteur la suive sans connaître le code : les gestes chez Scalingo sont les siens. Corrigée le 24 décembre 2026 d'après la revue de code de l'intégration 1, puis d'après la revue de ses corrections. Les renvois sont à la fin.*
 
 **Le signe ▲** marque un mot d'écran que l'équipe n'a pas pu vérifier : elle n'a pas accès à Scalingo. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez.
 
@@ -27,11 +27,14 @@ Quand : l'installation finie, attendez cinq minutes. L'ancien conteneur s'est al
 
 1. **Le journal.** Ouvrez PowerShell et connectez-vous à Scalingo comme aux gestes 1 et 2 du guide « Le lien pour couper le jeu ». Puis tapez, en une ligne, et Entrée :
    ```
-   .\scalingo.exe --region osc-fr1 --app elenchos logs --lines 1000
+   .\scalingo.exe --region osc-fr1 --app elenchos logs --lines 1000 | Select-String "roles prets", "repli", "coupure"
    ```
+   La fin de la ligne, à partir de `|`, est un filtre ▲ : il ne garde que les lignes qui contiennent `roles prets`, `repli` ou `coupure`. Il n'a pas été essayé.
+
    ▲ Cherchez la dernière ligne qui contient `roles prets`. Après elle, aucune ligne ne doit contenir à la fois `"coupure"` et `"erreur"`, comme celle-ci : `{"evenement":"coupure","erreur":"42501"}`.
    - Si vous ne trouvez aucune ligne `roles prets`, refaites la commande avec `--lines 5000` à la place de `--lines 1000`.
    - Si vous lisez `"repli"` au lieu de `roles prets` : ce danger n'existe pas pour votre serveur. Passez au geste 2.
+   - Si rien ne s'affiche, même avec `--lines 5000`, le filtre ne marche peut-être pas. Retapez la commande sans lui, en vous arrêtant avant `|` : tout le journal s'affiche, et vous cherchez les mêmes lignes à l'œil.
 2. **Le lien de coupure**, dès qu'il existe (voir plus bas). Touchez-le sur votre iPhone, et ne touchez rien d'autre. La page doit dire « Le jeu est ouvert. » (ou « Le jeu est coupé depuis… », si vous l'aviez coupé).
 3. **Si l'un des deux manque** : redémarrez la nouvelle version (le geste qui répare), attendez cinq minutes, puis refaites les gestes 1 et 2. Si l'un manque encore, écrivez-nous ce que vous lisez, sans le lien.
 4. Tapez `.\scalingo.exe logout`, puis Entrée. Fermez la fenêtre.
@@ -56,7 +59,7 @@ La version d'avant, celle qui est en ligne aujourd'hui (`38fffe7`), ne connaît 
 
 ## Trois règles
 
-1. **Pas de retour en arrière entre 17h30 et 18h30 sans redémarrer ensuite la nouvelle version.** Revenir en arrière, c'est remettre en ligne la version d'avant (`38fffe7`). Pendant le chevauchement, elle démarre alors après la nouvelle.
+1. **Un retour en arrière a toujours une suite ; et jamais entre 17h30 et 18h30.** Revenir en arrière, c'est remettre en ligne la version d'avant (`38fffe7`). Pendant le chevauchement, elle démarre alors après la nouvelle.
    - Si la nouvelle tourne encore après (le retour a échoué, ou a été annulé), elle a perdu ses droits sur la coupure : redémarrez-la tout de suite, puis faites le contrôle.
    - Si le retour est allé au bout, seule l'ancienne tourne, et elle ignore la coupure. Remettez la nouvelle avec nous dès que possible, puis faites le contrôle.
    - Entre 17h30 et 18h30, mieux vaut ne pas revenir en arrière du tout : chaque démarrage peut retarder d'une minute ou deux le message de 18h.
@@ -69,7 +72,7 @@ La version d'avant, celle qui est en ligne aujourd'hui (`38fffe7`), ne connaît 
 ## Renvois
 
 - Le pourquoi technique de la règle : `jeu/DECISIONS-TECHNIQUES.md`, 6.4 ; la coupure : `jeu/CONTRAT.md`, partie 13.
-- La revue de code de l'intégration 1 (`docs/etape-6/rapports/integration-1-revue-code.md`) : constat 1 (le contrôle), constat 2 (les inexactitudes et le paragraphe de cette mise en ligne), constat 6 (le moment).
+- La revue de code de l'intégration 1 (`docs/etape-6/rapports/integration-1-revue-code.md`) : constat 1 (le contrôle), constat 2 (les inexactitudes et le paragraphe de cette mise en ligne), constat 6 (le moment). La revue de ses corrections (`docs/etape-6/rapports/integration1-corrections-revue-code.md`) : constat D (le titre de la règle 1, le filtre du geste 1).
 - La phrase pour le porteur : D-113, point 8 (mots à relire par UX), dite avec l'annonce de la mise en ligne (D-102, point 2).
 - `RESPONSABLE` et l'accord redemandé : `jeu/CONTRAT.md`, la carte publique (P-34).
 - La fabrication : le script `build` de `jeu/package.json` (la garde des horaires, puis les tests sans base) ; « que le script `build` est lancé à l'installation » est déjà dans les choses à prouver chez Scalingo (`jeu/DECISIONS-TECHNIQUES.md`, partie 5, « Limites et doutes »).
