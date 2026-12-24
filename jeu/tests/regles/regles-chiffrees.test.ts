@@ -555,17 +555,18 @@ describe('Règle 10 · 18h : l’avis du cercle', () => {
   test('la mention du milieu ; nombre pair ; deux côtés ; cercle tout entier neutre', () => {
     assert.deepEqual(avisDuCercle([1, 2, 2, 4, 5], 'adopte')?.milieu, [2]);
     assert.deepEqual(avisDuCercle([2, 2, 4, 4], 'adopte'),
-      { comptes: [0, 2, 0, 2, 0], milieu: [2, 4], ligne: 'partage', aussi: false, phrase: 'Ton cercle, lui, était partagé.' });
+      { comptes: [0, 2, 0, 2, 0], milieu: [2, 4], mot: 3, ligne: 'partage', aussi: false, phrase: 'Ton cercle, lui, était partagé.' });
     assert.deepEqual(avisDuCercle([4, 4, 5, 1], 'adopte')?.milieu, [4]);
     assert.equal(avisDuCercle([4, 4, 5, 1], 'adopte')?.ligne, 'adopte');
     assert.equal(avisDuCercle([4, 5, 2, 1], 'adopte')?.ligne, 'partage');
     assert.equal(avisDuCercle([1, 2, 2, 5], 'adopte')?.ligne, 'rejete');
     assert.equal(avisDuCercle([3, 3, 3], 'adopte')?.ligne, 'partage');
   });
-  // D-130 point 3 (modifie la règle 10) : « aussi » quand le côté du milieu est celui du vote de l'Assemblée ; « lui »
-  // sinon ; « était partagé » ne change pas. Le côté, les comptes et le milieu ne dépendent jamais du vote.
-  // Les six cas (Game design) : « aussi » adopté, « aussi » rejeté, « lui » adopté, « lui » rejeté, « partagé » sous un
-  // texte adopté, « partagé » sous un texte rejeté ; puis des cas de bord (un cercle d'un seul avis, un milieu neutre).
+  // D-130 point 3 (modifie la règle 10) : « aussi » quand le côté du mot sous le trait est celui du vote de l'Assemblée ;
+  // « lui » sinon ; « était partagé » ne change pas. Le mot, son côté, les comptes et le milieu ne dépendent jamais du
+  // vote. Les six cas (Game design) : « aussi » adopté, « aussi » rejeté, « lui » adopté, « lui » rejeté, « partagé »
+  // sous un texte adopté, « partagé » sous un texte rejeté ; puis des cas de bord (un cercle d'un seul avis, un milieu
+  // neutre).
   test('la phrase : « aussi » du côté du vote, « lui » de l’autre côté, « partagé » inchangé (les six cas)', () => {
     const cas: [readonly (1 | 2 | 3 | 4 | 5)[], 'adopte' | 'rejete', string, boolean][] = [
       [[4, 4, 5, 1], 'adopte', "Ton cercle aussi l'aurait adopté.", true],
@@ -583,35 +584,110 @@ describe('Règle 10 · 18h : l’avis du cercle', () => {
       const a = avisDuCercle(niveaux, vote);
       assert.deepEqual([a?.phrase, a?.aussi], [phrase, aussi], `${niveaux.join(',')} ${vote}`);
       const b = avisDuCercle(niveaux, vote === 'adopte' ? 'rejete' : 'adopte');
-      assert.deepEqual([b?.comptes, b?.milieu, b?.ligne], [a?.comptes, a?.milieu, a?.ligne], `${niveaux.join(',')} : le vote ne change que la phrase`);
+      assert.deepEqual([b?.comptes, b?.milieu, b?.mot, b?.ligne], [a?.comptes, a?.milieu, a?.mot, a?.ligne], `${niveaux.join(',')} : le vote ne change que la phrase`);
     }
   });
-  // Back-end (regle-10-aussi-vote-backend.md, partie 3, contrainte 4) : pour chaque milieu possible et les deux issues,
-  // « aussi » porte toujours le verbe de l'issue, et « lui » toujours l'autre. Tous les cercles de 3 à 7 réponses (tous
-  // les multiensembles de niveaux) : ils atteignent les quinze milieux possibles, cinq réponses seules et dix paires.
-  test('pour chaque milieu possible et les deux issues : « aussi » porte le verbe de l’issue, « lui » l’autre', () => {
-    const verbe = { adopte: 'adopté', rejete: 'rejeté' } as const;
+
+  // D-134 : le mot sous le trait est toujours un seul des cinq niveaux, et la phrase se lit dans ce mot, et en lui seul
+  // (point 5). Les attendus sont écrits ici à la main, d'après le tableau de D-134, sans rien reprendre du code.
+  type N = 1 | 2 | 3 | 4 | 5;
+  const MOTS_D134: Readonly<Record<string, N>> = {
+    '1-2': 2, '2-3': 3, '3-4': 3, '4-5': 4, '1-3': 2, '2-4': 3, '3-5': 4, '1-5': 3, '1-4': 3, '2-5': 3,
+  };
+  /** La phrase qu'appelle un mot, sous un vote : Neutre, « partagé » ; sinon le côté du mot, « aussi » ou « lui ». */
+  const phraseAttendue = (mot: N, vote: 'adopte' | 'rejete'): string => {
+    if (mot === 3) return 'Ton cercle, lui, était partagé.';
+    const cote = mot >= 4 ? 'adopte' : 'rejete';
+    const verbe = cote === 'adopte' ? 'adopté' : 'rejeté';
+    return cote === vote ? `Ton cercle aussi l'aurait ${verbe}.` : `Ton cercle, lui, l'aurait ${verbe}.`;
+  };
+  test('les dix paires du milieu, sous les deux votes : le mot du tableau, et la phrase de ce mot (D-134)', () => {
+    let vues = 0;
+    for (const [paire, mot] of Object.entries(MOTS_D134)) {
+      const [x, y] = paire.split('-').map(Number) as [N, N];
+      for (const vote of ['adopte', 'rejete'] as const) {
+        const a = avisDuCercle([x, x, y, y], vote);
+        assert.deepEqual([a?.milieu, a?.mot, a?.phrase], [[x, y], mot, phraseAttendue(mot, vote)], `${paire} ${vote}`);
+        vues += 1;
+      }
+    }
+    assert.equal(vues, 20);
+  });
+  test('les cinq paires égales du milieu, sous les deux votes : le mot est la réponse, la phrase suit', () => {
+    for (const p of [1, 2, 3, 4, 5] as const) {
+      for (const vote of ['adopte', 'rejete'] as const) {
+        const a = avisDuCercle([1, p, p, 5], vote);
+        assert.deepEqual([a?.milieu, a?.mot, a?.phrase], [[p], p, phraseAttendue(p, vote)], `${p} et ${p} ${vote}`);
+      }
+    }
+  });
+  test('ce que D-134 change : Très défavorable et Neutre, « rejeté » ; Neutre et Très favorable, « adopté »', () => {
+    // Avant D-134, ces deux paires disaient « Ton cercle, lui, était partagé. ».
+    assert.equal(avisDuCercle([1, 1, 3, 3], 'rejete')?.phrase, "Ton cercle aussi l'aurait rejeté.");
+    assert.equal(avisDuCercle([1, 1, 3, 3], 'adopte')?.phrase, "Ton cercle, lui, l'aurait rejeté.");
+    assert.equal(avisDuCercle([3, 3, 5, 5], 'adopte')?.phrase, "Ton cercle aussi l'aurait adopté.");
+    assert.equal(avisDuCercle([3, 3, 5, 5], 'rejete')?.phrase, "Ton cercle, lui, l'aurait adopté.");
+    // Les autres paires que deux côtés séparaient restent « partagé » : leur mot est Neutre.
+    for (const c of [[2, 2, 4, 4], [1, 1, 4, 4], [2, 2, 5, 5], [1, 1, 5, 5], [2, 2, 3, 3], [3, 3, 4, 4]] as const) {
+      assert.equal(avisDuCercle(c, 'adopte')?.phrase, 'Ton cercle, lui, était partagé.', c.join(','));
+    }
+  });
+
+  // Back-end (regle-10-aussi-vote-backend.md, partie 3, contrainte 4) et D-134 point 5 : pour chaque milieu possible et
+  // les deux issues, le mot est celui du tableau, la phrase celle de ce mot ; « aussi » porte toujours le verbe de
+  // l'issue, « lui » toujours l'autre. Tous les cercles de 3 à 7 réponses (tous les multiensembles de niveaux) : ils
+  // atteignent les quinze milieux possibles, cinq réponses seules et dix paires.
+  const cercles = (n: number, de: number): N[][] => (n === 0 ? [[]]
+    : ([1, 2, 3, 4, 5] as const).filter((x) => x >= de).flatMap((x) => cercles(n - 1, x).map((r) => [x, ...r])));
+  /** Les cercles de 3 à 7 réponses dont la phrase ne suit pas le mot attendu ; et les milieux vus. */
+  const ecarts = (avis: typeof avisDuCercle) => {
+    const fautes: string[] = [];
     const milieux = new Set<string>();
-    const cercles = (n: number, de: number): (1 | 2 | 3 | 4 | 5)[][] => (n === 0 ? [[]]
-      : ([1, 2, 3, 4, 5] as const).filter((x) => x >= de).flatMap((x) => cercles(n - 1, x).map((r) => [x, ...r])));
     let vus = 0;
     for (let n = 3; n <= 7; n++) {
       for (const niveaux of cercles(n, 1)) {
         for (const vote of ['adopte', 'rejete'] as const) {
-          const a = avisDuCercle(niveaux, vote);
-          assert.ok(a !== null);
+          const a = avis(niveaux, vote);
+          if (a === null) { fautes.push(`${niveaux.join(',')} : pas d'avis`); continue; }
           milieux.add(a.milieu.join('-'));
-          const autre = vote === 'adopte' ? 'rejete' : 'adopte';
-          const attendue = a.ligne === 'partage' ? 'Ton cercle, lui, était partagé.'
-            : a.ligne === vote ? `Ton cercle aussi l'aurait ${verbe[vote]}.` : `Ton cercle, lui, l'aurait ${verbe[autre]}.`;
-          assert.equal(a.phrase, attendue, `${niveaux.join(',')} ${vote}`);
-          assert.equal(a.aussi, a.ligne === vote, `${niveaux.join(',')} ${vote}`);
+          const [x, y] = a.milieu as [N, N | undefined];
+          const mot = y === undefined ? x : (MOTS_D134[`${x}-${y}`] as N);
+          if (a.mot !== mot || a.phrase !== phraseAttendue(mot, vote) || a.aussi !== a.phrase.includes('aussi')) {
+            fautes.push(`${niveaux.join(',')} ${vote} : ${a.mot}, ${a.phrase}`);
+          }
           vus += 1;
         }
       }
     }
+    return { fautes, milieux, vus };
+  };
+  test('pour chaque milieu possible et les deux issues : le mot du tableau, la phrase de ce mot', () => {
+    const { fautes, milieux, vus } = ecarts(avisDuCercle);
+    assert.deepEqual(fautes, []);
     assert.equal(milieux.size, 15, [...milieux].sort().join(' '));
     assert.ok(vus > 1000);
+  });
+  test('contre-épreuve : une phrase qui ne suit plus le mot (l’ancienne règle, le côté des deux réponses) se voit', () => {
+    // Le côté pris aux deux réponses du milieu, « partagé » s'ils diffèrent : la règle d'avant D-134.
+    const cote = (x: N) => (x <= 2 ? -1 : x === 3 ? 0 : 1);
+    const ancienne: typeof avisDuCercle = (niveaux, vote) => {
+      const a = avisDuCercle(niveaux, vote);
+      if (a === null) return null;
+      const cotes = a.milieu.map((x) => cote(x as N));
+      const c = cotes.every((k) => k === cotes[0]) ? (cotes[0] ?? 0) : 0;
+      if (c === 0) return { ...a, ligne: 'partage', aussi: false, phrase: 'Ton cercle, lui, était partagé.' };
+      const ligne = c > 0 ? 'adopte' : 'rejete';
+      return { ...a, ligne, aussi: ligne === vote, phrase: phraseAttendue(c > 0 ? 4 : 2, vote) };
+    };
+    const { fautes } = ecarts(ancienne);
+    assert.ok(fautes.length > 0);
+    assert.ok(fautes.some((f) => f.startsWith('1,1,3,3 ')), fautes.slice(0, 3).join(' | '));
+    assert.ok(fautes.some((f) => f.startsWith('3,3,5,5 ')), fautes.slice(0, 3).join(' | '));
+    // Et seules ces deux paires changent : Très défavorable et Neutre, Neutre et Très favorable.
+    assert.deepEqual(new Set(fautes.map((f) => {
+      const a = avisDuCercle(f.split(' ')[0]!.split(',').map(Number) as N[], 'adopte');
+      return a?.milieu.join('-');
+    })), new Set(['1-3', '3-5']));
   });
 });
 

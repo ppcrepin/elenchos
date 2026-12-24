@@ -13,7 +13,8 @@
 //   le pire cas de la troisième série (le titre long, l'amendement qui fait tomber le texte, deux noms de 42 signes,
 //   cinq réponses) ;
 // - les couleurs et les contrastes rendus, lus dans une capture (pixels.ts) ;
-// - ce que lit VoiceOver, à la lettre d'UX, dans ses trois cas ; la ligne « aussi » ou « lui » à l'écran ;
+// - ce que lit VoiceOver, à la lettre d'UX, dans ses trois cas ; la ligne « aussi » ou « lui » à l'écran, qui suit le
+//   mot sous le trait (D-134 point 5) ;
 // - chaque comportement avec sa contre-épreuve : la même page, une ligne du code changée (`remplacer`), et le test qui
 //   devait le voir le voit.
 // `ELENCHOS_CAPTURES=<dossier>` : les captures des quatre cercles des images validées (famille, bureau, voisins, cousins),
@@ -403,6 +404,23 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     assert.equal(await ligne(DIMANCHE, [4, 1, 2]), typographier("Ton cercle, lui, l'aurait rejeté."));
     assert.equal(await ligne(SPORT, [4, 2, 4, 2]), typographier('Ton cercle, lui, était partagé.'));
     assert.equal(await ligne(VELO, [4, 2, 4, 2]), typographier('Ton cercle, lui, était partagé.'));
+  });
+
+  test('la ligne suit le mot sous le trait (D-134 point 5) ; contre-épreuve : un mot qui ne suit plus la phrase se voit', async () => {
+    const ecran = async (texte: Scenario['texte'], niveaux: Position[], remplacer?: OptionsPage['remplacer']) =>
+      (await ecransDuVote({ texte, cercles: [{ nom: 'Famille', niveaux }] }, remplacer ? { remplacer } : {})).mesures[0]!;
+    // Très défavorable et Neutre : Défavorable, « rejeté » ; Neutre et Très favorable : Favorable, « adopté » (avant
+    // D-134, ces deux cercles disaient « partagé »). Neutre et Favorable : Neutre, « partagé ».
+    const prudent = await ecran(VELO, [1, 1, 3, 3]);
+    assert.deepEqual([prudent.nom, prudent.ligne, prudent.defauts], ['Défavorable', typographier("Ton cercle aussi l'aurait rejeté."), []]);
+    const penche = await ecran(VELO, [3, 3, 5, 5]);
+    assert.deepEqual([penche.nom, penche.ligne, penche.defauts], ['Favorable', typographier("Ton cercle, lui, l'aurait adopté."), []]);
+    const voisines = await ecran(SPORT, [3, 3, 4, 4]);
+    assert.deepEqual([voisines.nom, voisines.ligne, voisines.defauts], ['Neutre', typographier('Ton cercle, lui, était partagé.'), []]);
+    // Contre-épreuve : l'écran qui écrirait Neutre entre Très défavorable et Neutre, sous la phrase « rejeté » de la règle.
+    const faux = await ecran(VELO, [1, 1, 3, 3], [{ fichier: 'ecrans/revelation.js', de: "'1-3': 2, '2-4': 3,", par: "'1-3': 3, '2-4': 3," }]);
+    assert.equal(faux.nom, 'Neutre');
+    assert.ok(faux.defauts.some((d) => d.startsWith('la phrase du cercle ne suit pas le mot sous le trait')), faux.defauts.join(' | '));
   });
 
   test('les captures des images validées, dans le jeu construit (si ELENCHOS_CAPTURES)', { skip: !process.env.ELENCHOS_CAPTURES }, async () => {

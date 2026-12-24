@@ -51,6 +51,13 @@
     const b = barre.getBoundingClientRect();
     const tr = trait.getBoundingClientRect();
     if (!pres(tr.left + tr.width / 2, b.left + b.width / 2)) defauts.push('le trait hors du milieu de la barre');
+    // La phrase au-dessus suit le mot sous le trait, et lui seul (D-134 point 5) : Neutre, « partagé » ; Très
+    // défavorable ou Défavorable, « rejeté » ; Favorable ou Très favorable, « adopté ».
+    const mot = (bloc.querySelector('.avis-nom')?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const dessus = bloc.previousElementSibling;
+    const phrase = dessus !== null && dessus.classList.contains('ttl') ? dessus.textContent ?? '' : '';
+    const verbe = mot === 'Neutre' ? 'partagé' : /^(très )?défavorable$/i.test(mot) ? 'rejeté' : /^(très )?favorable$/i.test(mot) ? 'adopté' : null;
+    if (verbe === null || !phrase.includes(verbe)) defauts.push(`la phrase du cercle ne suit pas le mot sous le trait : « ${phrase} », ${mot}`);
     // Les morceaux : un par réponse donnée, dans l'ordre, bout à bout, une fente de 2 px entre deux, la barre entière.
     const morceaux = Array.from(barre.querySelectorAll('.avis-morceau')).map((m) => ({
       position: Number(m.getAttribute('data-position')), r: m.getBoundingClientRect(), fond: getComputedStyle(m).backgroundColor }));

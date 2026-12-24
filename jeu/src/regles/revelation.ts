@@ -1,6 +1,9 @@
 // La révélation de 18h (règles 10 et 11) : verdicts, points, jumeau (D-024), cartes identiques (R4), raison cachée
 // trouvée (R5), hasard de la manche (D-041), avis du cercle (D-025), « ses surprises » (règle 19).
 // Portage de `estJuste`, `redistribuer`, `verdict`, des points de `calculerRevelation` et d'`avisCercle` (essai 2).
+// Écart avec l'essai 2 (`avisCercle`), D-134 l'emporte : le côté de l'avis se lit dans le mot sous le trait
+// (`phraseDuMot`) ; Très défavorable et Neutre au milieu donnent « rejeté », Neutre et Très favorable « adopté », où
+// l'essai disait « partagé » ; tous les autres milieux disent ce que disait l'essai.
 
 import { F, Fraction } from './fraction.ts';
 import type { EtatManche } from './manche.ts';
@@ -156,8 +159,8 @@ export type LigneAvis = 'adopte' | 'rejete' | 'partage';
  *  a pas d'autre : le contrôle C9 refuse un texte dont l'issue n'est ni l'une ni l'autre (src/serveur/controles-textes.ts). */
 export type IssueDuVote = 'adopte' | 'rejete';
 
-/** La ligne au-dessus de la barre (règle 10, modifiée par D-130 point 3) : « aussi » quand le côté du milieu du cercle
- *  est celui du vote de l'Assemblée, « lui » quand il est l'autre ; « était partagé » ne change pas. */
+/** La ligne au-dessus de la barre (règle 10, modifiée par D-130 point 3 et D-134 point 5) : « aussi » quand le côté du
+ *  mot sous le trait est celui du vote de l'Assemblée, « lui » quand il est l'autre ; « était partagé » ne change pas. */
 export const PHRASES_AVIS = Object.freeze({
   lui: Object.freeze({
     adopte: "Ton cercle, lui, l'aurait adopté.",
@@ -170,10 +173,54 @@ export const PHRASES_AVIS = Object.freeze({
   }),
 });
 
+/**
+ * Le mot sous le trait quand les deux réponses du milieu diffèrent (un nombre pair de réponses), pour chacune des dix
+ * paires « a-b » (a < b ; 1 Très défavorable … 5 Très favorable) : toujours un seul des cinq niveaux, jamais « entre …
+ * et … » (D-134 point 4). Un niveau juste au milieu des deux, c'est lui (D-133 point 1 ; D-134 point 1) ; deux réponses
+ * voisines, ou que deux niveaux séparent, le plus prudent, le plus près de Neutre (D-134 points 2 et 3). Le même tableau
+ * est dans l'écran (public/ecrans/revelation.js, `MOT_DU_MILIEU`), qui écrit le mot à partir du milieu ;
+ * tests/interface/avis-du-cercle.test.ts vérifie, paire par paire, que les deux disent la même chose.
+ */
+export const MOT_DU_MILIEU: Readonly<Record<string, Niveau>> = Object.freeze({
+  // Voisines : la plus près de Neutre.
+  '1-2': 2, '2-3': 3, '3-4': 3, '4-5': 4,
+  // Un niveau juste au milieu.
+  '1-3': 2, '2-4': 3, '3-5': 4, '1-5': 3,
+  // Deux niveaux entre elles : Neutre (lecture de l'équipe, renversable : D-134 point 3).
+  '1-4': 3, '2-5': 3,
+});
+
+/** Le mot sous le trait, d'après le milieu (règle 10 ; D-134) : la réponse du milieu, ou, entre deux réponses, celle que
+ *  donne `MOT_DU_MILIEU` ; aucun milieu : null. */
+export function motDuMilieu(milieu: readonly Niveau[]): Niveau | null {
+  const [x, y] = milieu;
+  if (x === undefined) return null;
+  if (y === undefined || y === x) return x;
+  const mot = MOT_DU_MILIEU[x < y ? `${x}-${y}` : `${y}-${x}`];
+  if (mot === undefined) throw new Error(`règle 10 : pas de mot pour le milieu ${x} et ${y}`);
+  return mot;
+}
+
+/**
+ * La ligne au-dessus de la barre, à partir du mot sous le trait et de lui seul (D-134 point 5) : c'est la seule
+ * fonction qui l'écrive, pour que la phrase et le mot ne puissent jamais se contredire. Très défavorable ou
+ * Défavorable : « rejeté » ; Neutre : « Ton cercle, lui, était partagé. », quel que soit le vote ; Favorable ou Très
+ * favorable : « adopté ». « aussi » quand ce côté est celui du vote de l'Assemblée, « lui » sinon (D-130 point 3).
+ */
+export function phraseDuMot(mot: Niveau, vote: IssueDuVote): { readonly ligne: LigneAvis; readonly aussi: boolean; readonly phrase: string } {
+  const c = cote(mot);
+  if (c === 0) return { ligne: 'partage', aussi: false, phrase: PHRASES_AVIS.lui.partage };
+  const ligne: IssueDuVote = c > 0 ? 'adopte' : 'rejete';
+  const aussi = ligne === vote;
+  return { ligne, aussi, phrase: PHRASES_AVIS[aussi ? 'aussi' : 'lui'][ligne] };
+}
+
 export type AvisDuCercle = {
   readonly comptes: readonly [number, number, number, number, number];
   readonly milieu: readonly Niveau[];
-  /** Le côté du milieu du cercle. */
+  /** Le mot sous le trait (`motDuMilieu`). */
+  readonly mot: Niveau;
+  /** Le côté de ce mot. */
   readonly ligne: LigneAvis;
   /** Ce côté est celui du vote de l'Assemblée (« aussi ») ; toujours faux quand le cercle est partagé. */
   readonly aussi: boolean;
@@ -183,10 +230,10 @@ export type AvisDuCercle = {
 /**
  * Règle 10 (D-025) : sur les réponses des membres actuels au texte révélé, retard compris. Sous 3 réponses : rien
  * (null). On range les n réponses de TD à TF ; n impair : la mention de rang (n + 1)/2 ; n pair : les deux du milieu, ou
- * une seule si elles sont égales. Favorable : « adopté » ; défavorable : « rejeté » ; neutre, ou deux côtés différents :
- * « partagé ». Puis la phrase (D-130 point 3) : « Ton cercle aussi l'aurait adopté. » si l'Assemblée l'a adopté, « Ton
- * cercle, lui, l'aurait adopté. » si elle l'a rejeté (et de même pour « rejeté ») ; « Ton cercle, lui, était partagé. »
- * quel que soit le vote. La réponse du joueur n'est jamais marquée (rien ici ne la distingue).
+ * une seule si elles sont égales. Puis le mot sous le trait (`motDuMilieu`, D-134), et de lui seul la phrase
+ * (`phraseDuMot`, D-134 point 5 ; D-130 point 3) : « Ton cercle aussi l'aurait adopté. » si l'Assemblée l'a adopté,
+ * « Ton cercle, lui, l'aurait adopté. » si elle l'a rejeté (et de même pour « rejeté ») ; « Ton cercle, lui, était
+ * partagé. » quel que soit le vote. La réponse du joueur n'est jamais marquée (rien ici ne la distingue).
  */
 export function avisDuCercle(niveaux: readonly Niveau[], vote: IssueDuVote): AvisDuCercle | null {
   const n = niveaux.length;
@@ -195,22 +242,15 @@ export function avisDuCercle(niveaux: readonly Niveau[], vote: IssueDuVote): Avi
   const comptes: [number, number, number, number, number] = [0, 0, 0, 0, 0];
   for (const x of v) comptes[x - 1] = (comptes[x - 1] ?? 0) + 1;
   let milieu: Niveau[];
-  let cotes: number[];
   if (n % 2 === 1) {
-    const m = v[(n - 1) / 2] as Niveau;
-    milieu = [m];
-    cotes = [cote(m)];
+    milieu = [v[(n - 1) / 2] as Niveau];
   } else {
     const x = v[n / 2 - 1] as Niveau;
     const y = v[n / 2] as Niveau;
     milieu = x === y ? [x] : [x, y];
-    cotes = [cote(x), cote(y)];
   }
-  const commun = cotes.every((c) => c === cotes[0]) ? (cotes[0] as number) : 0;
-  const ligne: LigneAvis = commun > 0 ? 'adopte' : commun < 0 ? 'rejete' : 'partage';
-  if (ligne === 'partage') return { comptes, milieu, ligne, aussi: false, phrase: PHRASES_AVIS.lui.partage };
-  const aussi = ligne === vote;
-  return { comptes, milieu, ligne, aussi, phrase: PHRASES_AVIS[aussi ? 'aussi' : 'lui'][ligne] };
+  const mot = motDuMilieu(milieu) as Niveau;
+  return { comptes, milieu, mot, ...phraseDuMot(mot, vote) };
 }
 
 /** Règle 19, « ses surprises » : les réponses révélées de ce proche que j'avais attribuées à un membre dont la réponse

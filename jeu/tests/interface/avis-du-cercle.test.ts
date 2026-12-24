@@ -1,10 +1,13 @@
 // Le mot sous le trait de l'avis du cercle, sans navigateur (D-133 point 1 ; D-134 ; public/ecrans/revelation.js,
 // `motSousLeTrait` et son tableau `MOT_DU_MILIEU`) : les dix paires de réponses du milieu différentes, une par ligne du
-// tableau ci-dessous, et jamais « entre … et … ». Le même mot à l'écran, dans Chromium :
+// tableau ci-dessous, et jamais « entre … et … ». L'écran et la règle 10 (src/regles/revelation.ts, `motDuMilieu`, d'où
+// la phrase « Ton cercle… » suit le mot, D-134 point 5) ont chacun ce tableau : ils doivent dire le même mot, pour que
+// la phrase et le mot ne se contredisent jamais. Le même mot à l'écran, dans Chromium :
 // tests/navigateur/avis-du-cercle.test.ts.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { MOT_DU_MILIEU as MOT_DU_SERVEUR, motDuMilieu } from '../../src/regles/revelation.ts';
 import { interfaceJs } from './aides.ts';
 
 type Position = 1 | 2 | 3 | 4 | 5;
@@ -45,4 +48,11 @@ test('un seul milieu, ou deux fois le même : la réponse où tombe le trait ; a
     assert.equal(R.motSousLeTrait([p, p]), p);
   }
   assert.equal(R.motSousLeTrait([]), null);
+});
+
+test('l’écran et la règle 10 disent le même mot, pour chaque milieu (la phrase suit le mot de la règle)', () => {
+  assert.deepEqual({ ...R.MOT_DU_MILIEU }, { ...MOT_DU_SERVEUR });
+  const tous = [1, 2, 3, 4, 5] as const;
+  const milieux: Position[][] = [[], ...tous.map((p) => [p]), ...tous.flatMap((x) => tous.map((y) => [x, y]))];
+  for (const m of milieux) assert.equal(R.motSousLeTrait(m), motDuMilieu(m), m.join(' et '));
 });
