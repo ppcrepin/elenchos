@@ -29,7 +29,7 @@ Si le jeu se déconnecte tout seul, il revient aussi à l'accueil partout. Sans 
 
 **Le moment**
 
-Jamais de 17h30 à 18h30, ni pendant une relecture d'Apple, ni quand quelqu'un joue dans Chrome. Aujourd'hui, je l'envoie donc avant 16h45, ou après 18h30 : l'installation et votre contrôle doivent finir avant 17h30. Je vous poserai la question du moment quand vous aurez lu.
+Jamais de 17h30 à 18h30, ni pendant une relecture d'Apple, ni quand quelqu'un joue dans Chrome. Aujourd'hui, je l'envoie donc avant 16h45, pour que l'installation et votre contrôle finissent avant 17h30, ou après 18h30. Je vous poserai la question du moment quand vous aurez lu.
 
 **Votre contrôle**
 
