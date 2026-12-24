@@ -327,7 +327,16 @@ async function envoyer(vue, g, renvoi = false) {
     const code = r.reponse.erreur;
     if (code === 'deja_repondu') { await chargerLeTexte(vue, g); return; }
     if (code === 'lien_expire' || code === 'lien_deja_servi') { montrerLienMort(code); return; }
-    if (code === 'accord_requis') { memoire.accordFait = false; memoire.carte = null; aller('carte'); await chargerLaCarte(g); return; }
+    if (code === 'accord_requis') {
+      // Une carte changée en plein défi : elle prend la même garde que depuis l'avis, comptée depuis qu'elle est là (revue
+      // de code du lot A, constat 7). Sans elle, un second toucher sur « Voir sa réponse » tombait sur « Non merci ». La
+      // main, elle, va déjà à son titre : `aller` la donne au titre de l'écran encore affiché, et app.js la passe au titre
+      // de la carte au redessin (`titreTenu`).
+      memoire.accordFait = false; memoire.carte = null; aller('carte');
+      await chargerLaCarte(g);
+      memoire.carteOuverteA = performance.now();
+      return;
+    }
     if (code === 'etape_incorrecte' || code === 'non_connecte' || code === 'mise_a_jour_requise') { await relire(g); return; }
     memoire.avis = g.messageErreur(code);
   });

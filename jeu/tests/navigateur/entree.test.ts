@@ -733,7 +733,7 @@ describe('la carte sur le défi en deux écrans : les six conditions (defi-carte
   });
 });
 
-describe('la carte : la main à son titre une fois chargée (revue de code du lot A, constat 3)', () => {
+describe('la carte : la main à son titre une fois chargée, et la garde sur une carte changée en plein défi (revue de code du lot A, constats 3 et 7)', () => {
   /** L'élément qui a la main : sa balise et son texte. */
   const main = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
     const e = document.activeElement; return { balise: e.tagName, texte: (e.textContent || '').replace(/\\s+/g, ' ').trim() };
@@ -758,6 +758,57 @@ describe('la carte : la main à son titre une fois chargée (revue de code du lo
       // Une seconde plus tard, toujours là (le redessin de la fin de la garde ne la perd pas).
       await o.page.waitForTimeout(1000);
       assert.deepEqual(await main(o.page), { balise: 'H1', texte: titreDeLaCarte });
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('une carte changée en plein défi : « Voir sa réponse » touché deux fois ne mène pas à « Non merci » ; la main au titre', async () => {
+    const srv = serveur({ lien: OUVERT });
+    let requis = 1;
+    // La carte, lente : la main doit l'attendre.
+    const api = async (d: Demande) => {
+      if (d.route === 'POST /api/entree/repondre' && requis > 0) { requis -= 1; srv.recus.push({ route: d.route, corps: d.corps, jeton: d.jeton }); return erreur('accord_requis', 403); }
+      if (d.route === 'GET /api/accord') await new Promise((r) => setTimeout(r, 400));
+      return srv.repondre(d);
+    };
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      await o.page.getByRole('button', { name: 'Très favorable' }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).and(o.page.locator(':not([aria-disabled="true"])')).waitFor();
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await verifie(o.page, 'entree_avis');
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await verifie(o.page, 'entree_raison');
+      await o.page.locator('section.ecran .opt').nth(1).click();
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await verifie(o.page, 'entree_pari');
+      await o.page.locator('section.ecran .opt').nth(1).click();
+      const b = await o.page.getByRole('button', { name: 'Voir sa réponse' }).boundingBox();
+      assert.ok(b);
+      await o.page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      await o.page.locator('section.ecran[data-ecran="entree_carte"] h1').waitFor();
+      // La main au titre, une image après le dessin (un toucher sur un bouton la lui prendrait : vérifiée avant).
+      await o.page.waitForTimeout(100);
+      assert.deepEqual(await main(o.page), { balise: 'H1', texte: titreDeLaCarte });
+      // Dans la garde, le même endroit (« Non merci »), puis chaque bouton de la carte : rien.
+      await o.page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      for (const nom of ['J’ai 15 ans ou plus, j’accepte', 'Non merci']) {
+        const c = await o.page.getByRole('button', { name: nom }).boundingBox();
+        assert.ok(c);
+        await o.page.mouse.click(c.x + c.width / 2, c.y + c.height / 2);
+      }
+      assert.equal(await o.page.locator('section.ecran').getAttribute('data-ecran'), 'entree_carte');
+      assert.equal(srv.corpsDe('POST /api/accord').length, 1, 'aucun accord de plus');
+      // La garde passée, la carte se touche.
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).and(o.page.locator(':not([aria-disabled="true"])')).waitFor();
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await verifie(o.page, 'entree_avis');
+      assert.equal(srv.corpsDe('POST /api/accord').length, 2);
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
