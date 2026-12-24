@@ -532,5 +532,32 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal((await demande(jeton.lea, 'GET', '/api/miroir')).json.erreur, 'rien_a_deviner', 'ni miroir');
       assert.deepEqual(await scoreDansSonFichier(jt), [], 'son fichier ne donne pas de score, comme dans la base perdue après la lecture');
     });
+
+    // Cette scène vient en dernier : le ménage y passe huit jours plus tard, et nettoie tout ce qui est échu.
+    test('un lien de créateur servi depuis la copie : restaurée, la copie le rouvre ; le rejeu le ferme comme servi ; le ménage l’efface à son échéance, comme tout lien de créateur (Juridique, partie 4, point 8)', async () => {
+      const createur = await lienDOutil(fabriquerLienDeCreateur);
+      const premier = (await demande(null, 'POST', '/api/lien', { jeton: createur })).json.donnees.premierTexte.id as string;
+      const id = (await base.admin.query<{ id: string }>(`SELECT id FROM ${base.schema}.invitation WHERE empreinte_jeton = $1`,
+        [empreinteDuLien(s.config.secretSession as Buffer, createur)])).rows[0]?.id as string;
+      const { lu, listes } = await restaurer('createur-servi', async () => {
+        const nouvelle = (await accepter(createur)).jeton as string;
+        assert.ok(nouvelle);
+        const r = await demande(nouvelle, 'POST', '/api/entree/repondre', { texte: premier, reponse: { position: 4, raison: 2 }, pari: null, jeton: null });
+        assert.equal(r.statut, 200, r.texte);
+        assert.equal(await etatDuLien(createur), 'deja_servi');
+      });
+      assert.ok(lu.liens.servis.includes(id));
+      assert.equal(await etatDuLien(createur), 'ouvert', 'restaurée : la copie le rouvre');
+      assert.deepEqual(await verifier(listes), { ok: false, liensRouverts: 1, scoresDejaLus: 0 });
+      assert.deepEqual(await rejouerLesLiens(menage(), listes, plusTard), { ...RIEN, liensFermes: 1 });
+      assert.equal(await etatDuLien(createur), 'deja_servi');
+      assert.deepEqual(await accepter(createur), { refus: 'lien_deja_servi' }, 'qui en garde l’adresse ne peut plus y entrer');
+      assert.deepEqual(await verifier(listes), { ok: true, liensRouverts: 0, scoresDejaLus: 0 });
+      const encore = async () => (await base.admin.query(`SELECT 1 FROM ${base.schema}.invitation WHERE id = $1`, [id])).rowCount;
+      await passerLeMenage(menage(), plusTard);
+      assert.equal(await encore(), 1, 'avant son échéance, il reste, fermé');
+      await passerLeMenage(menage(), new Date(MERCREDI_11H.getTime() + 8 * 86_400_000));
+      assert.equal(await encore(), 0, 'à son échéance, le ménage l’efface, comme tout lien de créateur, servi ou non');
+    });
   });
 }
