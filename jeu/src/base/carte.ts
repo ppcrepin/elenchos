@@ -122,14 +122,14 @@ export const CARTE: Record<string, Table> = {
       expire_le: 'instant', lie_le: 'instant', invite_joueur_id: 'reference', score_entree: 'entier' },
   },
   miroir: {
-    usage: 1, duree: 'Aussi longtemps que le score du défi du lien qu’il suit : effacé avec lui (lecture de l’annonce par le créateur, sinon premier passage du ménage qui suit les 7 jours après la liaison, départ ou effacement de l’invité ; migration 0006), ou au départ du créateur. Passé ces 7 jours, il ne se montre plus au créateur ; jusqu’au ménage, seul le fichier « Emporter mes données » du créateur le donne encore',
+    usage: 1, duree: 'Aussi longtemps que le score du défi du lien qu’il suit, et effacé avec lui : à la lecture de l’annonce par le créateur, sinon au premier passage du ménage qui suit les 7 jours après la liaison ; aussi au départ ou à l’effacement de l’invité (migration 0006) ; ou au départ du créateur. Passé ces 7 jours, il ne se montre plus au créateur ; entre ces 7 jours et ce passage, seul le fichier « Emporter mes données » du créateur le donne encore',
     colonnes: { invitation_id: 'reference', cercle_id: 'reference', devineur_membre_id: 'reference', faits: 'entier',
       trouves: 'entier' },
   },
   // Le défi en cours (migration 0007, travail 2-2) : le lien d'un joueur provisoire entre son accord et sa première
   // réponse ; pour un compte qui relève le défi d'un autre cercle (règle 15), combien de textes il a déjà devinés.
   defi_en_cours: {
-    usage: 1, duree: 'Joueur provisoire : jusqu’à sa première réponse (le lien est alors lié à lui), 7 jours au plus avec lui. Compte : jusqu’à Rejoindre ; passé 7 jours après la liaison du lien, il ne se lit plus, et part au premier passage du ménage qui suit ; jusque-là, seul le fichier « Emporter mes données » du joueur le donne encore ; effacé avec le joueur, ou avec le lien',
+    usage: 1, duree: 'Joueur provisoire : jusqu’à sa première réponse (le lien est alors lié à lui), sinon effacé avec lui, à l’échéance de ses 7 jours. Compte : jusqu’à Rejoindre ; 7 jours après la liaison du lien, il ne se lit plus, et part au premier passage du ménage qui suit ; entre ces 7 jours et ce passage, seul le fichier « Emporter mes données » du joueur le donne encore ; effacé aussi avec le joueur, ou avec le lien',
     colonnes: { joueur_id: 'reference', empreinte_jeton: 'empreinte', faits: 'entier' },
   },
   // Le cercle de démonstration du relecteur d'Apple (migration 0009, travail 2-10 ; P-19 a) : la marque du cercle, et
