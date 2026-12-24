@@ -1089,6 +1089,35 @@ describe('Aujourd’hui ne vient pas : l’état du système et « Réessayer »
       }
     });
   }
+  // Une réponse gardée, puis les refus : la borne atteinte, la réponse gardée, qui n'est plus sûre, n'est plus montrée ;
+  // l'écran de panne prend sa place.
+  test('iPhone SE, l’attente montrée, puis Aujourd’hui toujours refusé (etape_incorrecte) : trois demandes, puis la panne à la place de l’attente', async () => {
+    let jour: 'refus' | 'ok' = 'ok';
+    const compte = { etat: 0, jour: 0 };
+    const api = (d: Demande) => {
+      switch (d.route) {
+        case 'GET /api/etat': compte.etat += 1; return enveloppe(ETAT);
+        case 'GET /api/aujourdhui': compte.jour += 1; return jour === 'ok' ? enveloppe(attente()) : erreur('etape_incorrecte', 409);
+        case 'POST /api/vu': case 'POST /api/geste': return enveloppe({ note: true });
+        default: return erreur('introuvable', 404);
+      }
+    };
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      await o.page.waitForTimeout(300);
+      const avant = { ...compte };
+      jour = 'refus';
+      // L'état se relit (le réseau revenu, comme au retour au premier plan) : Aujourd'hui est refusé, à chaque fois.
+      await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+      await o.page.waitForTimeout(2500);
+      assert.deepEqual({ etat: compte.etat - avant.etat, jour: compte.jour - avant.jour }, { etat: 3, jour: 3 }, 'la relecture, puis deux de plus');
+      assert.deepEqual(await lire(o.page), { ecran: 'aujourdhui', titre: MUET, titreVu: true, vus: [MUET, 'Réessayer'], onglets: 3, bouton: ['Réessayer'], main: 'le titre' });
+      assert.deepEqual(o.erreurs.filter((e) => !e.includes('Failed to load resource')), []);
+    } finally {
+      await o.fermer();
+    }
+  });
 });
 
 describe('le premier chargement d’Aujourd’hui : un écran vide, un titre pour VoiceOver seul, jamais « Bientôt ici » (revue de code du sixième tour du lot A, constat 2)', () => {
