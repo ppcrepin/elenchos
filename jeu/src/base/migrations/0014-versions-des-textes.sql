@@ -19,6 +19,12 @@
 -- Des données publiques de l'Assemblée, aucune donnée de joueur, comme `texte`. Lue par le jeu et le ménage, écrite par
 -- le propriétaire seul, à l'import. Gardée tant que le texte l'est : effacée avec lui (un texte ouvert ne quitte jamais
 -- le lot, C30). L'ancien code ne la lit ni ne l'écrit : une correction qu'il importerait ne garderait pas sa version.
+--
+-- Un retour en arrière (avis de Back-end du 24 décembre 2026, voie (a), sans code) : en mode « roles », un serveur
+-- d'avant cette migration qui démarre pendant qu'un serveur plus récent tourne retire au jeu le droit de lire
+-- `texte_version`. Toutes les lectures de textes du serveur récent échouent alors (42501) : Répondre, Deviner, la
+-- révélation, Moi, l'entrée. Rien n'est écrit de faux. Remède : redémarrer tout serveur plus récent encore en service.
+-- En mode « repli », rien ne casse.
 CREATE TABLE texte_version (
   texte_id text NOT NULL REFERENCES texte (id) ON DELETE CASCADE,
   remplacee_le date NOT NULL,
