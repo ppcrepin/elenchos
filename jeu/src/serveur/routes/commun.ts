@@ -34,9 +34,11 @@ export type DependancesRoutes = DependancesConnexion & {
   horlogeReglable?: Horloge & { regler(d: Date): void };
   /** Vrai si le jeu est coupé (coupure.ts, `estCoupe` ; CONTRAT.md, partie 13). Seul le message d'arrivée le lit : il
    *  part après la demande qui l'a fait naître, sans être attendu, et la revoit avant chaque appareil (revue de code de
-   *  l'intégration 1, constat 4). Les demandes, elles, sont arrêtées par le serveur, avant toute route. Absent (des
-   *  tests qui n'en ont pas besoin) : jamais coupé. */
-  estCoupe?: () => boolean;
+   *  l'intégration 1, constat 4). Les demandes, elles, sont arrêtées par le serveur, avant toute route. Obligatoire :
+   *  facultatif, son oubli dans principal.ts passait le typage et les tests, et le message d'arrivée serait reparti jeu
+   *  coupé (revue des corrections de l'intégration 1, constat B). Les tests qui n'en ont pas besoin passent
+   *  `() => false`. */
+  estCoupe: () => boolean;
 };
 
 // --- Les parties pas encore construites --------------------------------------------------------------------------

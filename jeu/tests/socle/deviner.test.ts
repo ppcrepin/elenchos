@@ -126,7 +126,7 @@ async function serveurDeviner(base: BaseDeTest, depart: Date, hasard: Hasard) {
   const config = lireConfig(envDeTest({ CLE_REPONSES: b64url(CLE_REPONSES_TEST) }));
   const horloge = horlogeReglable(depart);
   const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
-  const d: DependancesRoutes = { pools, config, verificateur: null, journal };
+  const d: DependancesRoutes = { pools, config, verificateur: null, journal, estCoupe: () => false };
   let lire: LireAujourdhui = () => Promise.reject(new Error('pas encore branché'));
   const deviner = creerDeviner(d, { hasard, aujourdhui: (c, ctx) => lire(c, ctx) });
   const cercles = creerCercles(d);

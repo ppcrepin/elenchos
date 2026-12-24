@@ -608,7 +608,7 @@ export function creerCercles(d: DependancesRoutes): {
   }
 
   /** Vrai si le jeu est coupé, revu à l'instant (`DependancesRoutes.estCoupe`). */
-  const coupe = (): boolean => d.estCoupe?.() === true;
+  const coupe = (): boolean => d.estCoupe();
 
   async function envoyerAApple(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void> {
     const envoyeur: EnvoyeurApns | null | undefined = d.envoyeur;
