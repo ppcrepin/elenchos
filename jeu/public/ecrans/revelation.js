@@ -484,6 +484,84 @@ function legendeDeLAvis(a) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Le dessin sous la légende (D-130 points 2 et 5 ; UX, avis-cercle-dessin-sous-le-seuil-ux.md)
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** Un élément SVG. @param {string} balise @param {Record<string, string | number>} attributs */
+function svg(balise, attributs) {
+  const e = document.createElementNS(SVG, balise);
+  for (const [k, v] of Object.entries(attributs)) e.setAttribute(k, String(v));
+  return e;
+}
+
+/**
+ * L'amphore et le caillou, le vote des jurés d'Athènes (D-130 point 2). Les tracés exacts de la Direction artistique
+ * (avis-cercle-cinq-nuances-maquettes-da.md, partie 2) : une boîte de 44 × 56, un trait de 1,75 px en étain, bouts et
+ * angles arrondis, aucun remplissage sauf le caillou, penché de −12° autour de (22 ; 3,6), qui tombe dans l'embouchure
+ * ouverte. Immobile, le même chaque soir quel que soit l'avis. Caché aux lecteurs d'écran : il n'a rien à dire. Caché
+ * aussi tant que la place n'est pas mesurée (`dessinSiLaPlace`).
+ */
+function dessinGrec() {
+  /** @param {string} d */
+  const trace = (d) => svg('path', { class: 'avis-trace', d });
+  const s = svg('svg', { viewBox: '0 0 44 56', width: 44, height: 56 });
+  s.append(
+    svg('path', { class: 'avis-caillou', transform: 'rotate(-12 22 3.6)',
+      d: 'M18.6,3.9 C18.6,1.9 20.3,0.9 22.2,0.9 C24.4,0.9 25.4,2.2 25.4,3.6 C25.4,5.4 23.8,6.3 21.8,6.3 C20,6.3 18.6,5.4 18.6,3.9 Z' }),
+    svg('ellipse', { class: 'avis-trace', cx: 22, cy: 15, rx: 6, ry: 2.2 }),
+    trace('M17.6,16.5 L18.6,22.5 C12.5,23.3 9,26.5 9,31.5 C9,40.5 14,47 19.5,50.5 L18,54.5 L26,54.5 L24.5,50.5 C30,47 35,40.5 35,31.5 C35,26.5 31.5,23.3 25.4,22.5 L26.4,16.5'),
+    trace('M19.5,50.5 L24.5,50.5'),
+    trace('M18,18.5 C12.5,18.5 10.3,20.8 12.6,24.6'),
+    trace('M26,18.5 C31.5,18.5 33.7,20.8 31.4,24.6'),
+  );
+  return h('div', { classe: 'avis-dessin', 'aria-hidden': 'true', hidden: true }, s);
+}
+
+/** La place que demande le dessin sous la légende : 32 px d'écart, 56 px de dessin, 24 px de marge (D-130 point 5). */
+export const PLACE_DU_DESSIN = 112;
+
+/** La place libre au bas du corps de l'écran, sous son dernier bloc visible ; négative si l'écran défile. Elle ne dépend
+ *  pas du défilement. @param {HTMLElement} corps */
+function placeLibre(corps) {
+  const blocs = [...corps.children].filter((x) => x instanceof HTMLElement && !x.hidden);
+  const bas = Math.max(...blocs.map((x) => x.getBoundingClientRect().bottom)) + corps.scrollTop;
+  return corps.getBoundingClientRect().bottom - parseFloat(getComputedStyle(corps).paddingBottom) - bas;
+}
+
+/**
+ * Le dessin suit l'avis du cercle : il n'est que sur un écran du vote qui montre un avis, jamais sans lui (UX,
+ * avis-cercle-dessin-sous-le-seuil-ux.md, point 1). Il ne s'affiche que s'il reste 112 px libres sous la légende sur
+ * tous les écrans du vote de ce soir qui ont un avis, un par cercle ; sinon, aucun ne le montre : il n'apparaît jamais
+ * sur un cercle et pas sur l'autre (D-130 point 5). Un cercle sous le seuil n'a pas d'avis (le serveur ne l'envoie pas) :
+ * il ne compte pas (UX, même avis, point 2). Juste après le dessin de l'écran, avant qu'il soit peint
+ * (`ajusterApresLeDessin`), le dessin caché, la place se mesure avec ce qui change d'un cercle à l'autre (le repère, la
+ * ligne, la barre et sa légende), posé tour à tour à la place de celui de l'écran, puis remis. Si les polices ne sont
+ * pas encore chargées, le dessin reste caché jusqu'à ce qu'elles le soient, puis la place se mesure.
+ * @param {HTMLElement} dessin @param {readonly HTMLElement[]} ici ce que montre l'écran
+ * @param {readonly (readonly HTMLElement[])[]} tous la même chose pour chaque cercle du soir qui a un avis, `ici` compris
+ */
+function dessinSiLaPlace(dessin, ici, tous) {
+  const mesurer = () => {
+    const corps = dessin.closest('.corps');
+    if (!(corps instanceof HTMLElement) || !corps.isConnected) return;
+    dessin.hidden = true;
+    const places = tous.map((autre) => {
+      if (autre === ici) return placeLibre(corps);
+      autre.forEach((x, i) => ici[i]?.replaceWith(x));
+      const place = placeLibre(corps);
+      ici.forEach((x, i) => autre[i]?.replaceWith(x));
+      return place;
+    });
+    dessin.hidden = !(Math.min(...places) >= PLACE_DU_DESSIN);
+  };
+  aAjuster.push(() => {
+    if (document.fonts.status === 'loaded') mesurer();
+    else void document.fonts.ready.then(mesurer);
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Les écrans
 
 /** Les points de progression (maquettes) : un par écran, et la fin. @param {number} total @param {number} i */
@@ -560,9 +638,19 @@ function ecranAttribution(g, e) {
  *  @param {Gestes} g @param {Extract<EtapeRevelation, { type: 'vote' }>} e @param {number} rang l'avis montré */
 function ecranVote(g, e, rang) {
   const rev = /** @type {Revelation} */ (memoire.revelation);
-  const x = e.avis[rang];
-  const nom = x === undefined ? '' : e.avis.length > 1
-    ? remplir(R.avisDuCercle, { nom: x.cercle.nom, n: String(rang + 1), total: String(e.avis.length) }) : x.cercle.nom;
+  /** Ce qui change d'un écran du vote à l'autre : le repère, la ligne (en second titre, au-dessus de la barre, comme sur
+   *  les images validées par D-130 ; UX, avis-du-cercle-barre-ux.md), la barre et sa légende. Rien pour un vote sans
+   *  avis (aucun cercle au seuil de trois réponses : règle 10). @param {number} k @returns {HTMLElement[]} */
+  const duCercle = (k) => {
+    const x = e.avis[k];
+    if (x === undefined) return [];
+    const nom = e.avis.length > 1 ? remplir(R.avisDuCercle, { nom: x.cercle.nom, n: String(k + 1), total: String(e.avis.length) }) : x.cercle.nom;
+    return [label(nom), h('p', { classe: 'ttl' }, x.avis.ligne), graphiqueDeLAvis(x.avis)];
+  };
+  const ici = duCercle(rang);
+  // Le dessin suit l'avis : sans avis, ni dessin, ni rien à sa place (dessinSiLaPlace).
+  const dessin = ici.length === 0 ? null : dessinGrec();
+  if (dessin !== null) dessinSiLaPlace(dessin, ici, e.avis.map((_x, k) => (k === rang ? ici : duCercle(k))));
   return ecranDuSoir(g, {
     nom: 'revelation_vote',
     corps: [
@@ -570,8 +658,7 @@ function ecranVote(g, e, rang) {
       q(t(R.etLAssemblee)),
       titreDEtape('big', e.vote.titre),
       small(e.vote.ligne),
-      // La ligne en second titre, au-dessus de la barre (les images validées par D-130 ; UX, avis-du-cercle-barre-ux.md).
-      x === undefined ? null : [rule(), label(nom), h('p', { classe: 'ttl' }, x.avis.ligne), graphiqueDeLAvis(x.avis)],
+      ici.length === 0 ? null : [rule(), ...ici, dessin],
     ],
     bas: btn1(C.boutons.suivant, () => aller(memoire.index + 1, g)),
   });

@@ -309,6 +309,14 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 .avis-rangee { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 6px; }
 .avis-entree { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .avis-pastille { flex: none; width: 14px; height: 10px; border-radius: 2.5px; box-shadow: 0 0 0 2px var(--screen); }
+/* Le dessin sous la légende (D-130 point 2) : l'amphore et le caillou, 44 × 56, en étain, centré ; son haut à 32 px sous
+   la légende (les 10 px d'écart du corps, puis 22). Il ne s'affiche qu'avec un avis, et s'il reste 112 px libres sur
+   tous les écrans du vote du soir qui en ont un (ecrans/revelation.js, `dessinSiLaPlace`). Jamais en miel ni dans une
+   des cinq nuances. */
+.avis-dessin { align-self: center; margin-top: 22px; line-height: 0; }
+.avis-dessin svg { display: block; overflow: visible; }
+.avis-trace { fill: none; stroke: var(--muted); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.avis-caillou { fill: var(--muted); stroke: none; }
 
 /* Les champs, le code à six chiffres */
 .field { display: grid; gap: 4px; font-size: 0.8rem; color: var(--muted); }
