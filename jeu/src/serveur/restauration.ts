@@ -430,7 +430,7 @@ function verifierLesLectures(pas1: readonly { readonly sorte: keyof typeof DE_LA
  *  `enServiceVide` avec une liste non vide ; deux listes de la copie qui se recoupent ; un cercle de la base qui n'est
  *  dans aucune des deux (elles viennent d'une autre base) ; aucun cercle de la copie dans la liste « en service » sans
  *  `aucunCercleCommun` ; une demande expresse sans son cas, à la vérification comme à l'effacement (revue de code du
- *  sixième tour, constat 5). */
+ *  sixième tour, constat 5) ; deux listes de la copie qui n'ont pas la même date (septième tour, remarques). */
 async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauration, geste: string): Promise<EtatDesCercles> {
   await exigerLeMenage(c, geste);
   const j = (listes.journaux ?? {}) as Partial<Record<SorteDeJournal, unknown>>;
@@ -439,6 +439,9 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
   const habites = verifierLaListe(listes.habites, 'habites');
   const dejaVides = verifierLaListe(listes.dejaVides, 'deja_vides');
   const expres = verifierLesDemandes(listes.expres);
+  if (habites.lecture !== dejaVides.lecture) {
+    refuser(`les deux listes de la copie n’ont pas la même date de lecture (${habites.lecture}, ${dejaVides.lecture}) : elles viennent d’une seule lecture, \`lireLesCerclesDeLaCopie\``);
+  }
   verifierLesLectures([journaux.effacements, journaux.departs, enService], [habites, dejaVides]);
   if (expres.videsHorsService === true && !cerclesVidesEffaces()) {
     refuser('« videsHorsService » est refusé : l’interrupteur des cercles vides est éteint (src/base/effacement.ts), et un cercle déjà vide dans la copie n’a pas pu être effacé en service');

@@ -1692,6 +1692,23 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await existe(neuf), true, '« Neuf » reste');
     });
 
+    test('les deux listes de la copie, de deux lectures à une milliseconde l’une de l’autre : refusées par les deux temps et la vérification (revue du septième tour, remarques)', async () => {
+      const temoin = await habite('Tess');
+      const lu = await pas1();
+      const atelier = await habite('Abel');
+      const T = Date.now();
+      const une = await lireLesCerclesDeLaCopie(menage(), new Date(T));
+      const autre = await lireLesCerclesDeLaCopie(menage(), new Date(T + 1));
+      assert.deepEqual([autre.habites.ids, autre.dejaVides.ids], [une.habites.ids, une.dejaVides.ids], 'les mêmes cercles, deux dates');
+      await vider(temoin);
+      await vider(atelier);
+      const motif = /les deux listes de la copie n’ont pas la même date de lecture \(.+\) : elles viennent d’une seule lecture/;
+      await refusees({ ...lu, habites: une.habites, dejaVides: autre.dejaVides }, motif, true);
+      await refusees({ ...lu, habites: autre.habites, dejaVides: une.dejaVides }, motif, true);
+      assert.deepEqual((await viserLesCerclesDisparus(menage(), { ...lu, ...une })).vises.ids, [atelier], 'd’une seule lecture, elles passent');
+      assert.deepEqual([await existe(temoin), await existe(atelier)], [true, true]);
+    });
+
     test('les dates des lectures : le pas 1 avant le pas 2, de deux heures au plus, à la milliseconde ; rendues par le passage à blanc ; une date retouchée ou illisible est refusée', async () => {
       const DEUX_HEURES = 2 * 3600_000;
       const T = Date.now() - 3 * DEUX_HEURES;
@@ -1831,13 +1848,15 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await existe(atelier), true);
     });
 
-    test('deux listes de la copie prises à deux lectures, qui se recoupent : refusées par les deux temps et par la vérification', async () => {
+    test('deux listes de la copie prises à deux lectures, qui se recoupent : refusées par les deux temps et par la vérification, même datées pareil', async () => {
       await habite('Hugo'); // un cercle en service, au moins
       const lu = await pas1();
       const atelier = await habite('Alix');
-      const avant = await lireLesCerclesDeLaCopie(menage());
+      // La même date aux deux lectures : la garde des dates ne les distingue pas ; celle du recoupement, si.
+      const T = new Date();
+      const avant = await lireLesCerclesDeLaCopie(menage(), T);
       await vider(atelier);
-      const apres = await lireLesCerclesDeLaCopie(menage());
+      const apres = await lireLesCerclesDeLaCopie(menage(), T);
       assert.ok(avant.habites.ids.includes(atelier) && apres.dejaVides.ids.includes(atelier));
       await refusees({ ...lu, habites: avant.habites, dejaVides: apres.dejaVides },
         /un cercle est à la fois habité et déjà vide : les deux listes de la copie ne viennent pas de la même lecture/, true);
