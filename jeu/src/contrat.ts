@@ -1084,8 +1084,10 @@ export type SorteCompteurServeur = (typeof SORTES_COMPTEUR_SERVEUR)[number];
 /** Ce qu'on marque comme vu, sans heure. `revelation` (première ouverture) déclenche aussi les compteurs du jour
  *  `revelation_ouverte` et `revelation_ouverte_le_soir` (D-066, point 4). `arrivee` et `cercle_lance` portent le cercle
  *  concerné, et s'effacent au départ de ce cercle ; les autres, `cercle: null`. `fin_du_test` : l'écran « Le test se
- *  termine le … », vu une fois (ajout du travail 2-9 ; migration 0010). */
-export const OBJETS_VU = ['revelation', 'arrivee', 'cercle_lance', 'annonces', 'barre_pleine', 'fin_du_test'] as const;
+ *  termine le … », vu une fois (ajout du travail 2-9 ; migration 0010). `carte` (lot 7, troisième tour) : la nouvelle
+ *  carte d'accord, montrée à un compte dont l'accord n'est plus à jour ; sans jour ni cercle. Tant qu'elle est notée et
+ *  que l'accord n'est pas à jour, le message de 18h ne part pas vers lui ; elle part avec l'accord. */
+export const OBJETS_VU = ['revelation', 'arrivee', 'cercle_lance', 'annonces', 'barre_pleine', 'fin_du_test', 'carte'] as const;
 export type ObjetVu = (typeof OBJETS_VU)[number];
 
 /** `POST /api/duree-raison` : la durée de l'écran de la raison (2.4), en secondes entières, plafonnée à 600. Rangée

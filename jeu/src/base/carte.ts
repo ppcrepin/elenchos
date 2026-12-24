@@ -188,7 +188,7 @@ export const CARTE: Record<string, Table> = {
     colonnes: { joueur_id: 'reference', jour: 'date', nettes: 'entier' },
   },
   vu: {
-    usage: 1, duree: 'Sans heure. Révélation : jusqu’au 18h suivant (ménage). Objets d’un cercle : jusqu’au départ de ce cercle. Barre pleine, l’écran d’arrêt « Elenchos s’arrête le … » (objet fin_du_test, migration 0010) : tant que le compte existe. La marque d’avoir quitté au moins un cercle, sans dire lequel ni quand (objet cercle_quitte, posé par le serveur au départ du dernier cercle, migration de « Quitter ») : jusqu’à ce qu’il soit de nouveau dans un cercle (migration des départs), ou avec le compte',
+    usage: 1, duree: 'Sans heure. Révélation : jusqu’au 18h suivant (ménage). Objets d’un cercle : jusqu’au départ de ce cercle. Barre pleine, l’écran d’arrêt « Elenchos s’arrête le … » (objet fin_du_test, migration 0010) : tant que le compte existe. La marque d’avoir quitté au moins un cercle, sans dire lequel ni quand (objet cercle_quitte, posé par le serveur au départ du dernier cercle, migration de « Quitter ») : jusqu’à ce qu’il soit de nouveau dans un cercle (migration des départs), ou avec le compte. La nouvelle carte d’accord montrée à un compte et pas acceptée (objet carte, sans jour ni cercle, migration des départs) : jusqu’à l’accord, dans sa transaction, ou avec le compte ; tant qu’elle est là et que l’accord n’est pas à jour, le message de 18h ne part pas vers lui',
     colonnes: { joueur_id: 'reference', objet: 'liste', jour: 'date', cercle_id: 'reference' },
   },
   repondre_ouvert: {

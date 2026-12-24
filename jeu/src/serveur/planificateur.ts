@@ -14,8 +14,11 @@
 //   joueur en pause en reçoit toujours (D-029) ; un joueur sans aucun cercle n'en reçoit pas, son abonnement gardé, et
 //   le retrouve rentré dans un cercle (lot 7, demande du coordinateur : après « Quitter » de son dernier cercle, le
 //   message annoncerait une révélation et une question qu'il ne peut ni voir ni jouer ; lecture prudente, aucune règle
-//   n'en parle ; `cloison_a_un_cercle`, migration des départs) ; deux abonnements qui portent le même jeton d'appareil
-//   (deux comptes sur un même iPhone) ne font partir qu'un message ;
+//   n'en parle ; `cloison_a_un_cercle`, migration des départs) ; un compte à qui l'écran a montré une nouvelle carte
+//   d'accord, qu'il n'a pas acceptée, n'en reçoit pas tant que son accord n'est pas à jour, et le retrouve le soir de
+//   l'accord (Juridique, lot 7, troisième tour ; `cloison_carte_refusee`, migration des départs, partie 5) ; ces filtres
+//   passent sur chaque abonnement, avant d'en garder un par appareil : deux abonnements qui portent le même jeton
+//   d'appareil (deux comptes sur un même iPhone) ne font partir qu'un message, à celui des deux qui le reçoit encore ;
 // - l'envoi part directement chez Apple (apns.ts) ; un abonnement qu'Apple déclare inactif est retiré ;
 // - le texte est un des six de `MESSAGES_18H`, choisi selon ce qui attend le joueur (E1 ; `formeMessage18h`, le moteur) ;
 // - « message envoyé » se compte quand Apple accepte, au nom du joueur de l'abonnement, dans un total du jour sans
@@ -202,7 +205,8 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   let retenus: { ab: LigneAbonnement; id: string; jour: string }[] = [];
   let retenusWeb: { ab: LigneAbonnementWeb; id: string; jour: string }[] = [];
 
-  /** Les envois retenus de `jour`, confirmés en base : l'abonnement existe encore, le joueur n'a pas coupé le message ;
+  /** Les envois retenus de `jour`, confirmés en base : l'abonnement existe encore, et son joueur recevrait encore le
+   *  message ce soir (il ne l'a pas coupé ; il a au moins un cercle ; aucune nouvelle carte d'accord ne le retient) ;
    *  avec le jeton d'appareil relu. Les autres sont laissés (leur verrou reste sans réponse : rien ne part). */
   async function retenusConfirmes(jour: string): Promise<{ ab: LigneAbonnement; verrou: string }[]> {
     const candidats = retenus.filter((x) => x.jour === jour);
@@ -210,8 +214,8 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     const r = await d.pools.envoi.query<LigneAbonnement>(
       `SELECT a.id, a.jeton, a.joueur_id FROM abonnement a
         WHERE a.id = ANY($1) AND NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)
-          AND cloison_a_un_cercle(a.joueur_id)`,
-      [candidats.map((x) => x.ab.id)]);
+          AND cloison_a_un_cercle(a.joueur_id) AND NOT cloison_carte_refusee(a.joueur_id, $2)`,
+      [candidats.map((x) => x.ab.id), d.horloge.maintenant()]);
     const verrous = new Map(candidats.map((x) => [x.ab.id, x.id]));
     return r.rows.flatMap((ab) => { const v = verrous.get(ab.id); return v === undefined ? [] : [{ ab, verrou: v }]; });
   }
@@ -222,8 +226,8 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     const r = await d.pools.envoi.query<LigneAbonnementWeb>(
       `SELECT a.id, a.jeton_web, a.cle_publique AS p256dh, a.cle_auth AS auth, a.joueur_id FROM abonnement_web a
         WHERE a.id = ANY($1) AND NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)
-          AND cloison_a_un_cercle(a.joueur_id)`,
-      [candidats.map((x) => x.ab.id)]);
+          AND cloison_a_un_cercle(a.joueur_id) AND NOT cloison_carte_refusee(a.joueur_id, $2)`,
+      [candidats.map((x) => x.ab.id), d.horloge.maintenant()]);
     const verrous = new Map(candidats.map((x) => [x.ab.id, x.id]));
     return r.rows.flatMap((ab) => { const v = verrous.get(ab.id); return v === undefined ? [] : [{ ab, verrou: v }]; });
   }
@@ -232,10 +236,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     const r = await d.pools.envoi.query<LigneAbonnement>(
       `SELECT DISTINCT ON (a.jeton) a.id, a.jeton, a.joueur_id FROM abonnement a
         WHERE NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)
-          AND cloison_a_un_cercle(a.joueur_id)
+          AND cloison_a_un_cercle(a.joueur_id) AND NOT cloison_carte_refusee(a.joueur_id, $2)
           AND NOT EXISTS (SELECT 1 FROM envoi e JOIN abonnement b ON b.id = e.abonnement_id
                            WHERE b.jeton = a.jeton AND e.jour = $1 AND e.sorte = 'soir')
-        ORDER BY a.jeton, a.id`, [jour]);
+        ORDER BY a.jeton, a.id`, [jour, d.horloge.maintenant()]);
     return r.rows;
   }
 
@@ -287,10 +291,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     const r = await d.pools.envoi.query<LigneAbonnementWeb>(
       `SELECT DISTINCT ON (a.jeton_web) a.id, a.jeton_web, a.cle_publique AS p256dh, a.cle_auth AS auth, a.joueur_id FROM abonnement_web a
         WHERE NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)
-          AND cloison_a_un_cercle(a.joueur_id)
+          AND cloison_a_un_cercle(a.joueur_id) AND NOT cloison_carte_refusee(a.joueur_id, $2)
           AND NOT EXISTS (SELECT 1 FROM envoi_web e JOIN abonnement_web b ON b.id = e.abonnement_web_id
                            WHERE b.jeton_web = a.jeton_web AND e.jour = $1 AND e.sorte = 'soir')
-        ORDER BY a.jeton_web, a.id`, [jour]);
+        ORDER BY a.jeton_web, a.id`, [jour, d.horloge.maintenant()]);
     return r.rows;
   }
 

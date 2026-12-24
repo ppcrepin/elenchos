@@ -10,6 +10,8 @@
 // - 18h : coupé, aucun message ne part ; rouvert avant 18h30, le message est rattrapé, une fois par appareil ; coupé
 //   pendant la lecture du texte du soir, rien ne part ; coupé pendant l'envoi, la file s'arrête, et la réouverture
 //   envoie le reste ; rouvert après 18h30, rien ne part.
+// - les envois retenus par une coupure, revus à la réouverture (lot 7) : un joueur qui, entre-temps, a vu la nouvelle
+//   carte d'accord sans l'accepter ne reçoit rien, ni par Apple ni par le web ;
 // - une base qui ne répond plus : chaque requête de la coupure abandonne au bout de 5 secondes.
 // Les droits de la base sur la ligne d'état : cloisonnement.test.ts et droits.test.ts.
 
@@ -29,8 +31,18 @@ import { creerCoupure, DELAI_ECRITURE_COUPURE_MS, DELAI_REQUETE_COUPURE_MS, empr
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { creerPlanificateur, type Minuteur } from '../../src/serveur/planificateur.ts';
+import { composerLaCarte, enregistrerLaCarte } from '../../src/serveur/accord.ts';
+import { b64url } from '../../src/serveur/crypto.ts';
+import type { EnvoyeurWeb } from '../../src/serveur/message-web.ts';
+import { ouvrirSession } from '../../src/serveur/sessions.ts';
+import { enTransaction } from '../../src/base/connexion.ts';
 import { ECHEC_LIEN, fabriquerLienDeCoupure, LienNonVerifie, phraseDEchec, RetraitNonVerifie, retirerLeLienDeCoupure } from '../../outils/lien-coupure.ts';
-import { baseDeTest, JOURS, nouveauJoueur, peupler, PROPRIETAIRE_DE_TEST, urlDeTest, type BaseDeTest } from './aides.ts';
+import {
+  baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, JOURS, nouveauJoueur, peupler,
+  PROPRIETAIRE_DE_TEST, urlDeTest, type BaseDeTest, type Joueur,
+} from './aides.ts';
+import { fauxNavigateur } from './aides-porte-web.ts';
+import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 const JEU = join(import.meta.dirname, '..', '..');
 const APP = 'capacitor://localhost';
@@ -464,6 +476,114 @@ describe('18h et la coupure : rien ne part tant que le jeu est coupé ; rouvert 
     m.planificateur.arreter();
   });
 });
+
+// --- Les envois retenus, revus à la réouverture (lot 7) -------------------------------------------------------------
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`les envois retenus par une coupure, revus à la réouverture : rien pour qui ne recevrait plus le message, mode « ${mode} »`, () => {
+    const RESPONSABLE = 'Prénom Testeur-R4';
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    const J = {} as Record<'Olga' | 'Bruno' | 'Carl', Joueur>;
+    const webDe = new Map<string, { id: string; chemin: string }>(); // joueur → son navigateur abonné
+    const jetonDe = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date('2027-03-01T00:00:00Z')));
+
+    /** Le premier temps d'un soir, pour un joueur, par Apple ou par le web : le planificateur prend le verrou de son
+     *  envoi, puis la coupure tombe (`arreter`, ce que fait la coupure : coupure.ts) avant le départ ; l'envoi est
+     *  retenu. `rouvrir` joue la réouverture (le tour que `demarrer` relance, attendu ici) et dit si l'envoi est parti
+     *  vers lui. Rien de cette cible n'est parti avant la coupure. */
+    const retenir = async (voie: 'apple' | 'web', cible: Joueur, jour: string) => {
+      const partis: string[] = [];
+      const pool = base.module('envoi');
+      const verrouDeLaCible = voie === 'apple' ? cible.abonnement : webDe.get(cible.id)?.id;
+      let p: ReturnType<typeof creerPlanificateur> | null = null;
+      let coupe = false;
+      const piege = new Proxy(pool, {
+        get(t, k) {
+          if (k === 'query') {
+            return async (sql: string, v?: unknown[]) => {
+              const r = await t.query(sql, v);
+              if (!coupe && /^INSERT INTO envoi(_web)? \(/.test(sql) && v?.[1] === verrouDeLaCible) {
+                coupe = true;
+                p?.arreter();
+              }
+              return r;
+            };
+          }
+          const x: unknown = Reflect.get(t, k);
+          return typeof x === 'function' ? (x as (...a: unknown[]) => unknown).bind(t) : x;
+        },
+      });
+      const horloge = horlogeReglable(instantParis(jour, 18, 0));
+      const envoyeur: EnvoyeurApns = { async envoyer(appareil) { partis.push(appareil); return { statut: 200, raison: null, retirer: false }; }, fermer() {} };
+      const navigateurs: EnvoyeurWeb = { async envoyer(ab) { partis.push(ab.jetonWeb); return { statut: 201, raison: null, retirer: false }; } };
+      p = creerPlanificateur({
+        pools: { envoi: piege, menage: base.module('menage') }, horloge, journal: creerJournal(() => {}), minuteur: minuteurEndormi(),
+        envoyeur: voie === 'apple' ? envoyeur : null,
+        web: voie === 'web' ? { envoyeur: navigateurs, adressePublique: s.config.adressePublique } : null,
+      });
+      await p.tic();
+      await p.attendreLeWeb();
+      const chemin = (voie === 'apple' ? cible.jeton : webDe.get(cible.id)?.chemin) as string;
+      assert.equal(coupe, true, `${voie} : la coupure est tombée sur le verrou de la cible`);
+      assert.ok(p.retenusEnMemoire() >= 1, `${voie} : un envoi au moins est retenu`);
+      assert.ok(!partis.includes(chemin), `${voie} : rien n’est parti vers la cible avant la coupure`);
+      const planificateur = p;
+      return {
+        async rouvrir(): Promise<boolean> {
+          partis.length = 0;
+          horloge.regler(instantParis(jour, 18, 5));
+          await planificateur.tic();
+          await planificateur.attendreLeWeb();
+          return partis.includes(chemin);
+        },
+      };
+    };
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      s = await serveurDeTest(base, instantParis(JOURS.lundi, 10, 0),
+        { CLE_REPONSES: b64url(CLE_REPONSES_TEST), CLE_IDENTITES: b64url(CLE_IDENTITES_TEST), RESPONSABLE });
+      for (const nom of ['Olga', 'Bruno', 'Carl'] as const) J[nom] = await nouveauJoueur(base, `${nom}-R4`, nom[0] as string);
+      const famille = await creerCercle(base, J.Carl, 'Famille-R4');
+      for (const nom of ['Olga', 'Bruno'] as const) {
+        await base.admin.query('INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, false, now())',
+          [famille.id, J[nom].id, J[nom].rond]);
+      }
+      for (const nom of ['Olga', 'Bruno', 'Carl'] as const) {
+        const nav = fauxNavigateur(`R4${nom}`);
+        const id = randomUUID();
+        webDe.set(J[nom].id, { id, chemin: nav.chemin });
+        await commeJoueur(base, J[nom].id, (c) => c.query(
+          'INSERT INTO abonnement_web (id, joueur_id, session_id, jeton_web, cle_publique, cle_auth) VALUES ($1, $2, $3, $4, $5, $6)',
+          [id, J[nom].id, J[nom].sessionId, nav.chemin, nav.cles.p256dh, nav.cles.auth]));
+      }
+      // La nouvelle carte, celle que le serveur sert : l'accord de chacun n'est plus à jour (personne ne l'a encore vue).
+      assert.equal(await enregistrerLaCarte(base.module('proprietaire'), composerLaCarte(RESPONSABLE)), 2);
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+    });
+
+    test('les témoins : sans rien entre la coupure et la réouverture, l’envoi retenu part à la réouverture, par Apple et par le web', async () => {
+      for (const voie of ['apple', 'web'] as const) {
+        assert.equal(await (await retenir(voie, J.Olga, JOURS.lundi)).rouvrir(), true, voie);
+      }
+    });
+
+    test('un envoi retenu, puis Olga voit la nouvelle carte sans l’accepter : rouvert, rien ne part vers elle, ni par Apple ni par le web', async () => {
+      const apple = await retenir('apple', J.Olga, JOURS.mardi);
+      const web = await retenir('web', J.Olga, JOURS.mardi);
+      const r = await s.demande('POST', '/api/vu', { jeton: await jetonDe(J.Olga), corps: { objet: 'carte', cercle: null } });
+      assert.deepEqual(r.json.donnees, { note: true }, r.texte);
+      assert.equal(await apple.rouvrir(), false, 'Apple');
+      assert.equal(await web.rouvrir(), false, 'web');
+    });
+  });
+}
 
 // --- Une base qui ne répond plus (revue de code de la coupure, constat 4) --------------------------------------------
 

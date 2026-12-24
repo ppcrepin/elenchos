@@ -1,0 +1,191 @@
+// La nouvelle carte d'accord, montrée et pas acceptée : pas de message de 18h (lot 7, troisième tour ; Juridique,
+// docs/etape-6/rapports/message-18h-refus-carte-juridique.md, point 3, et carte-refusee-compte-sans-accord-juridique.md ;
+// décidé par délégation). Par les vraies routes, chacun avec sa contre-épreuve (rapport du troisième tour) :
+// - la carte jamais montrée : le message part, accord périmé ou non ;
+// - la carte montrée (`POST /api/vu { objet: 'carte' }`), puis 18h : rien, ni par Apple ni par le web ; l'abonnement
+//   reste ; le fichier « Emporter mes données » nomme la marque ;
+// - l'accord le lendemain : la marque part dans sa transaction, et le message revient le soir même ;
+// - une marque restée alors que l'accord est à jour ne retient rien (les deux conditions) ;
+// - deux comptes sur un même téléphone : celui qui a refusé ne reçoit rien, l'autre reçoit le sien ;
+// - jamais sans accord antérieur, jamais pour un joueur provisoire, jamais sans session : un nouvel entrant qui voit la
+//   carte et la refuse ne laisse rien en base ;
+// - un accord donné au même instant sur un autre appareil : la marque ne reste jamais après lui.
+// Les envois retenus par une coupure, revus à la réouverture : coupure.test.ts. Joueurs et cercles inventés.
+
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { after, before, describe, test } from 'node:test';
+import { CARTE } from '../../src/base/carte.ts';
+import { enTransaction } from '../../src/base/connexion.ts';
+import type { ModeRoles } from '../../src/serveur/config.ts';
+import { composerLaCarte, enregistrerLaCarte } from '../../src/serveur/accord.ts';
+import type { EnvoyeurApns } from '../../src/serveur/apns.ts';
+import { b64url } from '../../src/serveur/crypto.ts';
+import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
+import { creerJournal } from '../../src/serveur/journal.ts';
+import type { EnvoyeurWeb } from '../../src/serveur/message-web.ts';
+import { creerPlanificateur } from '../../src/serveur/planificateur.ts';
+import { ouvrirSession } from '../../src/serveur/sessions.ts';
+import {
+  baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, JOURS, nouveauJoueur, toutLeContenu,
+  type BaseDeTest, type Joueur,
+} from './aides.ts';
+import { fauxNavigateur } from './aides-porte-web.ts';
+import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+
+const RESPONSABLE = 'Prénom Testeur-K3';
+const CLES = { CLE_REPONSES: b64url(CLE_REPONSES_TEST), CLE_IDENTITES: b64url(CLE_IDENTITES_TEST), RESPONSABLE };
+const JEUDI = '2026-10-22';
+const VENDREDI = '2026-10-23';
+const NOMS = ['Olga', 'Bruno', 'Carl', 'Dana', 'Eli', 'Fanny', 'Gus'] as const;
+type Nom = (typeof NOMS)[number];
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`La nouvelle carte d’accord, montrée et pas acceptée : pas de message de 18h, mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    const J = {} as Record<Nom, Joueur>;
+    const chemins = new Map<string, Nom>(); // chemin du navigateur abonné → joueur
+    const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date('2027-03-01T00:00:00Z')));
+    const nomDe = (id: string) => (NOMS.find((n) => J[n].id === id) ?? id) as Nom;
+    const marques = async (j: Joueur) =>
+      (await base.admin.query("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'carte'", [j.id])).rowCount;
+    const voir = async (j: Joueur | null) => s.demande('POST', '/api/vu',
+      { ...(j === null ? {} : { jeton: await jeton(j) }), corps: { objet: 'carte', cercle: null } });
+
+    /** Le planificateur à 18h ce jour-là, avec deux faux envoyeurs : à qui le message est parti, par Apple (d'après les
+     *  envois rangés, par abonnement : deux comptes sur un même téléphone se distinguent) et par le web. */
+    const soir = async (jour: string) => {
+      const web: string[] = [];
+      const envoyeur: EnvoyeurApns = { async envoyer() { return { statut: 200, raison: null, retirer: false }; }, fermer() {} };
+      const navigateurs: EnvoyeurWeb = { async envoyer(ab) { web.push(ab.jetonWeb); return { statut: 201, raison: null, retirer: false }; } };
+      const p = creerPlanificateur({
+        pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur,
+        web: { envoyeur: navigateurs, adressePublique: s.config.adressePublique },
+        horloge: horlogeReglable(instantParis(jour, 18, 0)), journal: creerJournal(() => {}),
+      });
+      await p.tic();
+      await p.attendreLeWeb();
+      const apple = (await base.admin.query<{ joueur_id: string }>(
+        `SELECT a.joueur_id FROM envoi e JOIN abonnement a ON a.id = e.abonnement_id WHERE e.jour = $1 AND e.sorte = 'soir'`, [jour])).rows;
+      return { apple: apple.map((r) => nomDe(r.joueur_id)).sort(), web: web.map((w) => chemins.get(w) as Nom).sort() };
+    };
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      s = await serveurDeTest(base, instantParis(JOURS.lundi, 10, 0), CLES);
+      for (const nom of NOMS) J[nom] = await nouveauJoueur(base, `${nom}-K3`, nom[0] as string);
+      // « Famille » : tous sauf Gus, qui n'a pas de cercle (un compte sans accord, plus bas, n'a pas besoin d'en avoir).
+      const famille = await creerCercle(base, J.Olga, 'Famille-K3');
+      for (const nom of ['Bruno', 'Carl', 'Dana', 'Eli', 'Fanny'] as const) {
+        await base.admin.query(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, false, now())`,
+          [famille.id, J[nom].id, J[nom].rond]);
+      }
+      // Olga, Bruno, Carl ont aussi un navigateur abonné (la porte web).
+      for (const nom of ['Olga', 'Bruno', 'Carl'] as const) {
+        const nav = fauxNavigateur(`K3${nom}`);
+        chemins.set(nav.chemin, nom);
+        await commeJoueur(base, J[nom].id, (c) => c.query(
+          'INSERT INTO abonnement_web (id, joueur_id, session_id, jeton_web, cle_publique, cle_auth) VALUES ($1, $2, $3, $4, $5, $6)',
+          [randomUUID(), J[nom].id, J[nom].sessionId, nav.chemin, nav.cles.p256dh, nav.cles.auth]));
+      }
+      // Dana et Eli : deux comptes sur un même téléphone (le même jeton d'appareil). L'abonnement de Dana vient en
+      // premier dans l'ordre où le planificateur en garde un par appareil.
+      await base.admin.query('UPDATE abonnement SET id = $2, jeton = $3 WHERE id = $1', [J.Dana.abonnement, '00000000-0000-4000-8000-000000000001', J.Dana.jeton]);
+      await base.admin.query('UPDATE abonnement SET id = $2, jeton = $3 WHERE id = $1', [J.Eli.abonnement, 'ffffffff-ffff-4fff-bfff-ffffffffffff', J.Dana.jeton]);
+      // La nouvelle carte : celle que le serveur sert, rangée après la première. L'accord de chacun n'est plus à jour.
+      assert.equal(await enregistrerLaCarte(base.module('proprietaire'), composerLaCarte(RESPONSABLE)), 2);
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+    });
+
+    test('la carte jamais montrée : le message part à chacun, accord périmé ou non ; un message par téléphone', async () => {
+      const e = await s.demande('GET', '/api/etat', { jeton: await jeton(J.Olga) });
+      assert.equal(e.json.donnees.accordAJour, false, 'l’accord d’Olga n’est plus à jour');
+      assert.deepEqual(await soir(JOURS.lundi), { apple: ['Bruno', 'Carl', 'Dana', 'Fanny', 'Olga'], web: ['Bruno', 'Carl', 'Olga'] });
+    });
+
+    test('Olga voit la carte et ne l’accepte pas : à 18h, rien pour elle, ni par Apple ni par le web ; ses abonnements restent ; son fichier nomme la marque', async () => {
+      assert.equal((await s.demande('GET', '/api/accord', { jeton: await jeton(J.Olga) })).statut, 200);
+      assert.deepEqual((await voir(J.Olga)).json.donnees, { note: true });
+      assert.deepEqual((await voir(J.Olga)).json.donnees, { note: true }, 'rejouée, sans effet');
+      assert.equal(await marques(J.Olga), 1);
+      assert.deepEqual(await soir(JOURS.mardi), { apple: ['Bruno', 'Carl', 'Dana', 'Fanny'], web: ['Bruno', 'Carl'] });
+      assert.equal((await base.admin.query('SELECT 1 FROM abonnement WHERE joueur_id = $1', [J.Olga.id])).rowCount, 1);
+      assert.equal((await base.admin.query('SELECT 1 FROM abonnement_web WHERE joueur_id = $1', [J.Olga.id])).rowCount, 1);
+      const f = await s.demande('GET', '/api/reglages/donnees', { jeton: await jeton(J.Olga) });
+      const fichier = JSON.parse(f.json.donnees.contenu) as { deja_vu: unknown[] };
+      assert.ok(fichier.deja_vu.some((v) => JSON.stringify(v) === JSON.stringify(
+        { quoi: 'une nouvelle carte d’accord, montrée sans être acceptée', jour: null, cercle: null })), JSON.stringify(fichier.deja_vu));
+    });
+
+    test('Olga accepte le lendemain : la marque part dans la transaction de l’accord, et le message revient le soir même', async () => {
+      s.horloge.regler(instantParis(JOURS.mercredi, 10, 0));
+      const carte = (await s.demande('GET', '/api/accord', { jeton: await jeton(J.Olga) })).json.donnees as { version: string; empreinte: string };
+      const r = await s.demande('POST', '/api/accord', {
+        jeton: await jeton(J.Olga), corps: { version: carte.version, empreinte: carte.empreinte, quinzeAnsEtPlus: true, jeton: null } });
+      assert.deepEqual(r.json.donnees, { jeton: null }, r.texte);
+      assert.equal(await marques(J.Olga), 0, 'la marque est partie avec l’accord');
+      assert.equal((await voir(J.Olga)).json.erreur, 'introuvable', 'accord à jour : plus rien à noter');
+      assert.deepEqual(await soir(JOURS.mercredi), { apple: ['Bruno', 'Carl', 'Dana', 'Fanny', 'Olga'], web: ['Bruno', 'Carl', 'Olga'] });
+    });
+
+    test('une marque restée alors que l’accord est à jour ne retient pas le message : il faut la marque ET un accord périmé', async () => {
+      // Une marque qu'aucun chemin ne laisse (le déclencheur l'efface à l'accord), posée ici à la main : le filtre du
+      // soir ne se fie pas à elle seule.
+      await base.admin.query("INSERT INTO vu (joueur_id, objet) VALUES ($1, 'carte')", [J.Olga.id]);
+      assert.deepEqual((await soir(JEUDI)).apple.includes('Olga'), true);
+      await base.admin.query("DELETE FROM vu WHERE joueur_id = $1 AND objet = 'carte'", [J.Olga.id]);
+    });
+
+    test('deux comptes sur un même téléphone : Dana voit la carte et refuse, Eli reçoit son message sur ce téléphone', async () => {
+      assert.deepEqual((await voir(J.Dana)).json.donnees, { note: true });
+      const r = await soir(VENDREDI);
+      assert.ok(!r.apple.includes('Dana'), JSON.stringify(r));
+      assert.ok(r.apple.includes('Eli'), `le téléphone reçoit le message d’Eli : ${JSON.stringify(r)}`);
+    });
+
+    test('jamais sans accord antérieur, jamais pour un joueur provisoire, jamais sans session : rien n’est noté', async () => {
+      // Gus : un compte sans aucun accord.
+      await base.admin.query('DELETE FROM consentement WHERE joueur_id = $1', [J.Gus.id]);
+      assert.equal((await voir(J.Gus)).json.erreur, 'introuvable');
+      assert.equal(await marques(J.Gus), 0);
+      // Fanny, un temps joueur provisoire (sans cercle, comme tout joueur provisoire), son accord périmé.
+      await base.admin.query('DELETE FROM membre WHERE joueur_id = $1', [J.Fanny.id]);
+      await base.admin.query("UPDATE joueur SET etat = 'provisoire' WHERE id = $1", [J.Fanny.id]);
+      assert.equal((await voir(J.Fanny)).json.erreur, 'introuvable');
+      assert.equal(await marques(J.Fanny), 0);
+    });
+
+    test('un nouvel entrant voit la carte et la refuse : rien n’est gardé de lui, aucune marque n’est posée', async () => {
+      const tables = Object.keys(CARTE);
+      const avant = await toutLeContenu(base, tables);
+      const carte = await s.demande('GET', '/api/accord', {});
+      assert.equal(carte.statut, 200, carte.texte);
+      // « Non merci » : l'écran n'envoie rien ; et si un écran notait la carte quand même, sans session, rien ne s'écrit.
+      const r = await voir(null);
+      assert.equal(r.json.erreur, 'non_connecte', r.texte);
+      assert.equal(await toutLeContenu(base, tables), avant, 'la base n’a pas changé');
+    });
+
+    test('un accord donné au même instant sur un autre appareil : la carte notée attend l’accord, et ne laisse aucune marque après lui', async () => {
+      // Carl donne son accord sur un appareil (la transaction n'est pas encore validée) pendant qu'un autre montre la carte.
+      let note: Promise<Awaited<ReturnType<typeof voir>>> | null = null;
+      let reponduAvant = false;
+      await commeJoueur(base, J.Carl.id, async (c) => {
+        await c.query('INSERT INTO consentement (id, joueur_id, version, donne_le, quinze_ans_et_plus) VALUES ($1, $2, 2, $3, true)',
+          [randomUUID(), J.Carl.id, instantParis(JOURS.mercredi, 9, 0)]);
+        note = voir(J.Carl);
+        void note.then(() => { reponduAvant = true; });
+        await new Promise((fin) => setTimeout(fin, 400));
+      });
+      assert.equal(reponduAvant, false, 'la carte notée attend l’accord');
+      assert.equal((await (note as unknown as Promise<Awaited<ReturnType<typeof voir>>>)).json.erreur, 'introuvable');
+      assert.equal(await marques(J.Carl), 0);
+    });
+  });
+}

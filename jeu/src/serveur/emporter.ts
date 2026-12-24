@@ -57,6 +57,9 @@ const VUS: Record<string, string> = {
   // dit ni l'un ni l'autre (docs/etape-6/rapports/message-18h-refus-carte-juridique.md, partie séparée, point 3 ;
   // D-115, point 13).
   cercle_quitte: 'tu as quitté au moins un cercle (cette marque ne dit ni lequel ni quand)',
+  // La carte refusée (lot 7, troisième tour), mots de Juridique, confirmés
+  // (docs/etape-6/rapports/carte-refusee-compte-sans-accord-juridique.md).
+  carte: 'une nouvelle carte d’accord, montrée sans être acceptée',
 };
 const ENTETE = [
   'Ce fichier contient ce qu’Elenchos garde de toi, préparé à ta demande.',

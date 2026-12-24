@@ -12,7 +12,8 @@
 //   `POST /api/reglages/mesures` (le refus des mesures, D-066 point 3), `GET /api/reglages/donnees` (« Emporter mes
 //   données », P-36).
 // Parties fournies aux assemblages : `finDuTest`, pour `GET /api/etat` (l'écran d'arrêt « Elenchos s'arrête le … ») ; `vu`,
-// pour `POST /api/vu` (l'objet `fin_du_test`).
+// pour `POST /api/vu` (les objets `fin_du_test` et `carte`, la nouvelle carte d'accord montrée sans être acceptée : elle
+// retient le message de 18h, réglé ici avec `POST /api/message`).
 //
 // « TOUT EFFACER », dans cet ordre (P-33, P-38 ; règle 4 ; CONTRAT.md, 2.12) :
 // 1. lire, sous le module des comptes, la voie du compte et ses empreintes Apple : elles partent avec lui, et la
@@ -34,6 +35,7 @@ import type { CercleCourt, Droits, Reglages, ToutEfface, Voie } from '../../cont
 import { pseudoComparaison } from '../../regles/cercle.ts';
 import { cerclesDe, toutEffacer, verrouillerLesCercles } from '../../base/effacement.ts';
 import { fichierDuJoueur } from '../emporter.ts';
+import { accordAJour } from './etat.ts';
 import { ajouterJours, partiesParis } from '../horloge.ts';
 import { typeErreur } from '../journal.ts';
 import { dateCourte, dateLongue, jourEnMots, typographier } from '../phrases.ts';
@@ -66,7 +68,7 @@ const ORDRE_DES_VOIES: readonly Voie[] = ['apple', 'google', 'email'];
 export function creerReglages(d: DependancesRoutes, parties: { avantDepart: AvantDepart }): {
   table: TableDuModule<'reglages'>;
   finDuTest(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<string | null>;
-  vu: GestesVu<'fin_du_test'>;
+  vu: GestesVu<'fin_du_test' | 'carte'>;
 } {
   const fin = d.config.finDuTest;
 
@@ -84,10 +86,31 @@ export function creerReglages(d: DependancesRoutes, parties: { avantDepart: Avan
     return (vu.rowCount ?? 0) > 0 ? null : typographier(`${jourEnMots(fin)} ${dateCourte(fin)}`);
   }
 
-  const vu: GestesVu<'fin_du_test'> = {
+  const vu: GestesVu<'fin_du_test' | 'carte'> = {
     async fin_du_test(c, ctx, cercle) {
       if (cercle !== null || ctx.session.etat !== 'compte') return 'introuvable';
       await c.query("INSERT INTO vu (joueur_id, objet) VALUES ($1, 'fin_du_test') ON CONFLICT DO NOTHING", [ctx.session.joueur]);
+      return 'note';
+    },
+    // La nouvelle carte d'accord, montrée et pas acceptée (Juridique : docs/etape-6/rapports/message-18h-refus-carte-
+    // juridique.md, point 3, et carte-refusee-compte-sans-accord-juridique.md ; décidé par délégation). L'écran la note
+    // quand il la montre ; tant qu'elle est là et que l'accord n'est pas à jour, le message de 18h ne part pas vers ce
+    // joueur (planificateur.ts), pour qu'il ne le ramène pas chaque soir devant une demande qu'il a refusée.
+    // - Seulement pour un compte qui a déjà donné un accord, qui n'est plus à jour : jamais sans accord antérieur. Un
+    //   nouvel entrant qui refuse n'a ni session ni joueur (l'accord crée le joueur provisoire) : rien n'est posé.
+    // - Jamais pour un joueur provisoire : son abonnement ne reçoit jamais le message (il n'est membre d'aucun cercle,
+    //   EL006, et le message ne part qu'à qui a un cercle), et part avec sa session quand il devient un compte
+    //   (connexion.ts, `remplacerLesSessions` ; clé étrangère de l'abonnement). La marque n'aurait rien à retenir.
+    // - Sous la clé « carte: » du joueur, que prend aussi le déclencheur qui l'efface à l'accord (migration des départs,
+    //   partie 5) : un accord donné au même instant sur un autre appareil passe avant ou après, jamais entre la lecture
+    //   et l'écriture ; la marque ne reste jamais après l'accord. Aucun autre verrou n'est pris dans cette transaction.
+    async carte(c, ctx, cercle) {
+      if (cercle !== null || ctx.session.etat !== 'compte') return 'introuvable';
+      const joueur = ctx.session.joueur;
+      await c.query("SELECT pg_advisory_xact_lock(hashtextextended('carte:' || $1::uuid::text, 0))", [joueur]);
+      const deja = await c.query('SELECT 1 FROM consentement WHERE joueur_id = $1 AND donne_le <= instant_du_jeu()', [joueur]);
+      if ((deja.rowCount ?? 0) === 0 || (await accordAJour(c, joueur))) return 'introuvable';
+      await c.query("INSERT INTO vu (joueur_id, objet) VALUES ($1, 'carte') ON CONFLICT DO NOTHING", [joueur]);
       return 'note';
     },
   };

@@ -114,8 +114,10 @@ export const DROITS: Record<Module, DroitsModule> = {
       envoi_web: ['SELECT', 'INSERT', 'UPDATE(reponse_code, recu_a)'],
     },
     // « message envoyé » et « message reçu », comptés au moment de l'envoi et de la réception (D-066, point 4). Le
-    // message du soir, seulement à qui a un cercle (lot 7, migration des départs, partie 4) : oui ou non, rien d'autre.
-    fonctions: [...FONCTIONS_DES_REGLES, 'ajouter_compteur(text, date)', 'cloison_a_un_cercle(uuid)'],
+    // message du soir, seulement à qui a un cercle (lot 7, migration des départs, partie 4), et pas à qui a vu la
+    // nouvelle carte d'accord sans l'accepter (partie 5) : oui ou non, rien d'autre.
+    fonctions: [...FONCTIONS_DES_REGLES, 'ajouter_compteur(text, date)', 'cloison_a_un_cercle(uuid)',
+      'cloison_carte_refusee(uuid, timestamptz)'],
   },
   menage: {
     tables: {

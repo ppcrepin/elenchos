@@ -119,3 +119,54 @@ BEGIN
   RETURN oui;
 END $$;
 REVOKE ALL ON FUNCTION cloison_a_un_cercle(uuid) FROM PUBLIC;
+
+-- 5. LA NOUVELLE CARTE D'ACCORD, MONTRÉE ET PAS ACCEPTÉE : PAS DE MESSAGE DU SOIR (Juridique,
+-- docs/etape-6/rapports/message-18h-refus-carte-juridique.md, point 3, et carte-refusee-compte-sans-accord-juridique.md ;
+-- décidé par délégation). Un compte dont l'accord n'est plus à jour ne peut plus répondre (P-34) ; le message de 18h le
+-- ramenait chaque soir devant une demande qu'il a refusée. Avant qu'on lui montre la carte, le message part comme avant.
+-- - La marque : un objet de plus pour « déjà vu » (`vu.objet`), `carte`, sans jour, sans cercle, sans version. Posée par
+--   `POST /api/vu { objet: 'carte' }` quand l'écran montre la carte (src/serveur/routes/reglages.ts), seulement pour un
+--   compte qui a déjà un accord, qui n'est plus à jour : jamais sans accord antérieur. Seul le joueur la voit (`vu_jeu`).
+-- - Elle part à l'accord, dans sa transaction : le déclencheur ci-dessous, après toute ligne d'accord qui le met à jour,
+--   par quelque chemin que ce soit (l'accord de 2.3, l'accord repris à Rejoindre, compte.ts). Avec le compte, par la clé
+--   étrangère. Sous la clé « carte: » du joueur, que le geste prend aussi : jamais de marque restée après l'accord.
+-- - Le message ne part pas tant que la marque est là ET que l'accord n'est pas à jour : `cloison_carte_refusee`, sous le
+--   module interne « cloison », dit seulement oui ou non au module de l'envoi, pour un joueur, à l'heure du tour
+--   (le planificateur n'a pas d'heure de la base : elle lui est passée). L'abonnement reste ; le soir de l'accord, le
+--   message revient de lui-même. Un autre compte sur le même téléphone reçoit toujours le sien (le planificateur filtre
+--   chaque abonnement avant d'en garder un par appareil).
+-- Une fonction et un droit nouveaux (roles.ts, module de l'envoi). Un ancien serveur ne pose jamais la marque
+-- (`POST /api/vu` refuse un objet qu'il ne connaît pas) et ne la lit pas : son message part comme avant.
+ALTER TABLE vu DROP CONSTRAINT vu_objet_check;
+ALTER TABLE vu ADD CONSTRAINT vu_objet_check
+  CHECK (objet IN ('revelation', 'arrivee', 'cercle_lance', 'annonces', 'barre_pleine', 'fin_du_test', 'cercle_quitte', 'carte'));
+ALTER TABLE vu ADD CONSTRAINT vu_carte_sans_jour_ni_cercle CHECK (objet <> 'carte' OR (jour IS NULL AND cercle_id IS NULL));
+
+CREATE FUNCTION consentement_apres_accord() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path FROM CURRENT AS $$
+DECLARE ancien text := current_setting('elenchos.module', true);
+BEGIN
+  PERFORM set_config('elenchos.module', 'cloison', true);
+  PERFORM pg_advisory_xact_lock(hashtextextended('carte:' || NEW.joueur_id::text, 0));
+  IF NEW.version >= coalesce((SELECT max(a.version) FROM carte_accord a WHERE a.nouvel_accord), 0) THEN
+    DELETE FROM vu v WHERE v.joueur_id = NEW.joueur_id AND v.objet = 'carte';
+  END IF;
+  PERFORM set_config('elenchos.module', coalesce(ancien, ''), true);
+  RETURN NULL;
+END $$;
+REVOKE ALL ON FUNCTION consentement_apres_accord() FROM PUBLIC;
+CREATE TRIGGER consentement_apres_accord AFTER INSERT ON consentement FOR EACH ROW EXECUTE FUNCTION consentement_apres_accord();
+
+CREATE FUNCTION cloison_carte_refusee(p_joueur uuid, p_instant timestamptz) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+  SET search_path FROM CURRENT AS $$
+DECLARE
+  ancien text := current_setting('elenchos.module', true);
+  oui boolean;
+BEGIN
+  PERFORM set_config('elenchos.module', 'cloison', true);
+  oui := EXISTS (SELECT 1 FROM vu v WHERE v.joueur_id = p_joueur AND v.objet = 'carte')
+    AND NOT EXISTS (SELECT 1 FROM consentement c WHERE c.joueur_id = p_joueur AND c.donne_le <= p_instant
+                     AND c.version >= coalesce((SELECT max(a.version) FROM carte_accord a WHERE a.nouvel_accord), 0));
+  PERFORM set_config('elenchos.module', coalesce(ancien, ''), true);
+  RETURN oui;
+END $$;
+REVOKE ALL ON FUNCTION cloison_carte_refusee(uuid, timestamptz) FROM PUBLIC;
