@@ -240,7 +240,7 @@ describe('la porte web contre le vrai serveur (VOIE_WEB=oui)', () => {
         await page.getByRole('button', { name: /^« / }).first().click();
         await page.getByRole('button', { name: 'Valider' }).click();
         await verifie(page, 'en_attendant');
-        contient(await texte(page), ['Recevoir le message de 18h', 'Pas de relance. Chrome va te demander ton accord.']);
+        contient(await texte(page), ['Recevoir le message de 18h', 'Pas de relance. Ton téléphone va te demander ton accord.']);
         await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
         await attendre(async () => (await texte(page)).includes(m('C’est fait. À 18h.')));
         assert.equal(await page.evaluate('globalThis.__porteWeb.cle'), vapid.publique, 'la clé du serveur, donnée à Chrome');

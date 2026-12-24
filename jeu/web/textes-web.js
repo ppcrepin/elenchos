@@ -53,10 +53,12 @@ export const WEB = Object.freeze({
    *  dont l'abonnement n'est pas chez Google (UX, porte-web-garde-fou-ux.md, partie 1). Elle vient dans le bloc, à la
    *  place de l'explication, sans bouton ; et dans les Réglages, à la place de l'interrupteur. Depuis le 24 décembre
    *  2026 (lot A ; docs/etape-6/rapports/aujourdhui-revu-ux-da.md, partie 1.6), le bloc est dans la carte du soir, sans
-   *  titre. `explication` prévient de la fenêtre de Chrome, qui suit le toucher : c'est Chrome qui demande, et sa
-   *  fenêtre montre l'adresse du site plutôt que le nom du jeu (accord-message-prevenir-ux.md, partie 1.3). */
+   *  titre. `explication` prévient de la fenêtre d'accord, qui suit le toucher (accord-message-prevenir-ux.md, partie
+   *  1.3). Elle ne nomme pas Chrome : sur Android 13 et suivants, dans la fenêtre de l'icône, et dans un onglet une fois
+   *  l'icône posée, la fenêtre est celle d'Android, au nom d'Elenchos (chrome-depuis-l-icone-notifications.md, partie 2,
+   *  « Une phrase voisine » ; le repli d'UX, tranché par délégation le 24 décembre 2026). */
   message: Object.freeze({
-    explication: 'Pas de relance. Chrome va te demander ton accord.',
+    explication: 'Pas de relance. Ton téléphone va te demander ton accord.',
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
     rienAffiche: 'Rien ne s’est affiché ? Touche l’icône à gauche de l’adresse, puis Notifications.',
     impossible: 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome. Tu peux jouer quand même : ouvre Elenchos après 18h pour la révélation.',
