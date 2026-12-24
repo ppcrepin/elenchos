@@ -104,6 +104,9 @@ for (const f of fichiers(join(RACINE, 'public'))) {
   // Les licences des polices (SIL OFL) sont embarquées telles quelles, avec leurs adresses : ce ne sont pas du code.
   if (/[\\/]polices[\\/]OFL-[a-z]+\.txt$/.test(f)) continue;
   for (const adresse of readFileSync(f, 'utf8').match(/https?:\/\/[^\s'"`)<>]+/g) ?? []) {
+    // Le nom de l'espace de noms SVG, que `createElementNS` demande pour dessiner (l'amphore de l'avis du cercle,
+    // ecrans/revelation.js) : un identifiant, jamais une adresse que l'application appelle. Lui seul, mot pour mot.
+    if (adresse === 'http://www.w3.org/2000/svg') continue;
     if (!/^http:\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(adresse)) problemes.push(`${relative(DEPOT, f)} : adresse en dur (${adresse.replace(/^(https?:\/\/[^/]+).*$/, '$1')})`);
   }
 }
