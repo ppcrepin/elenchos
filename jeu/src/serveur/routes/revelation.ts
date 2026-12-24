@@ -612,7 +612,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
    *  qu'une lecture qui fige aurait à écrire, et les verrous qu'elle devrait prendre d'abord (« L'ORDRE DES VERROUS »). */
   async function calculer(c: pg.ClientBase, joueur: string, maintenant: Date,
     o: { readonly figer: boolean; readonly badges: boolean; readonly besoins?: Besoins; readonly rejeu?: boolean;
-      readonly phraseSansCurseur?: boolean }): Promise<Calcul> {
+      readonly phraseSansCurseur: boolean }): Promise<Calcul> {
     const { figer } = o;
     const jour = jourRevele(maintenant);
     const jourTexte = ajouterJours(jour, -1);
@@ -798,8 +798,10 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
       }
       // Une application d'avant cette version ne sait pas dessiner la phrase sans curseur : elle ne reçoit pas l'étape
       // (`phraseSansCurseur` faux, `connaitPhraseSansCurseur`). Seul l'envoi change : la lecture de ce dimanche se garde
-      // comme pour tout autre écran, et la reprise se cale sur les étapes servies (`repriseDans`).
-      if (ph.phrase !== null && (ph.curseur !== null || o.phraseSansCurseur !== false)) {
+      // comme pour tout autre écran, et la reprise se cale sur les étapes servies (`repriseDans`). Servie sans curseur
+      // seulement si l'option vaut `true`, et chaque appelant la passe (revue de code de l'intégration 3, partie 3,
+      // remarque d) : un appelant qui l'oublierait ne la servirait à personne, au lieu de la servir à tous.
+      if (ph.phrase !== null && (ph.curseur !== null || o.phraseSansCurseur === true)) {
         etapes.push({ id: 'phrase', type: 'phrase_semaine', phrase: typographier(ph.phrase), curseur: ph.curseur });
       }
     }
@@ -820,8 +822,9 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     };
   }
 
-  /** Les lectures qui n'écrivent rien : « vu », la reprise, l'état et Aujourd'hui. */
-  const SANS_ECRIRE = { figer: false, badges: false } as const;
+  /** Les lectures qui n'écrivent rien : « vu », la reprise, l'état et Aujourd'hui. Sans `badges`, pas de phrase de la
+   *  semaine : l'option est sans effet ici. */
+  const SANS_ECRIRE = { figer: false, badges: false, phraseSansCurseur: false } as const;
 
   /** Une révélation attend, et n'a pas encore été ouverte (E3). Une lecture. */
   async function aOuvrir(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<boolean> {
@@ -852,7 +855,10 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
    */
   async function ceQueLeJoueurAVu(c: pg.ClientBase, joueur: string, maintenant: Date): Promise<CeQueLeJoueurAVu> {
     const revele = jourRevele(maintenant);
-    const r = await calculer(c, joueur, maintenant, { figer: false, badges: true });
+    // Une lecture interne, servie à aucun écran : comme avant la remarque d, elle compte toutes les étapes qu'un écran
+    // de cette version peut montrer, la phrase sans curseur comprise. Rien de ce qu'elle rend n'en dépend : la phrase
+    // est la dernière étape, n'annonce rien et n'est le verdict de personne.
+    const r = await calculer(c, joueur, maintenant, { figer: false, badges: true, phraseSansCurseur: true });
     const etapes = r.revelation?.etapes ?? [];
     const ici = new Set(etapes.map((e) => e.id));
     const vue = r.vue === null ? null : placeDeLaMarque(r.vue, r.cercles, (id) => ici.has(id));
