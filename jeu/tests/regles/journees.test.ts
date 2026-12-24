@@ -1029,4 +1029,26 @@ describe('J10 · Semaine 14 : un départ, une arrivée, un texte corrigé', () =
     const milieu = phraseDimanche({ portrait: { ...nette, L: curseurDepuis(8, 4) }, annonceesAuparavant: ['P'], reponsesSemaine: [], relue: { tension: 'L' } });
     assert.deepEqual([milieu.cas, milieu.annoncees], ['aucune', ['P', 'L']]);
   });
+
+  test('la garde du retard, sans base : relue, la phrase ne redit pas une tension que la réponse en retard du dimanche a fait changer de côté ; on ne regarde pas le côté si, sans elle, la tension n’était pas nette ou avait son centre exactement à 1/2 (Game design, 24 décembre, la règle finale ; revue du lot 3, huitième tour, remarque 3)', () => {
+    // L, annoncée par la première lecture ; `sansRetard`, le portrait de la relecture sans la réponse en retard du
+    // dimanche. Les chiffres des tests du socle (phrase-semaine.test.ts) : W et la somme des poids vers le pôle 1.
+    const P = curseurDepuis(F(17, 2), F(15, 2));
+    type Chiffres = Parameters<typeof curseurDepuis>;
+    const relire = (apres: Chiffres, sans: Chiffres) => phraseDimanche({
+      portrait: { ...portrait([]), P, L: curseurDepuis(...apres) }, annonceesAuparavant: ['P'], reponsesSemaine: [],
+      relue: { tension: 'L', sansRetard: { ...portrait([]), P, L: curseurDepuis(...sans) } },
+    });
+    const redite = (x: ReturnType<typeof phraseDimanche>) => [x.cas, x.tension, x.annoncees];
+    // Sans elle, nette de l'autre côté (c = 6,5 / 12,5) ; avec elle, c = 6,5 / 13,5 : pas redite, et, nette, elle
+    // reste annoncée (Théo).
+    const changee = relire([F(19, 2), F(9, 2)], [F(17, 2), F(9, 2)]);
+    assert.deepEqual([changee.cas, changee.annoncees, changee.enLice], ['aucune', ['P', 'L'], []]);
+    // Sans elle, nette du même côté (c = 3/12, puis 3/13) : redite (Ugo, sur sa tension).
+    assert.deepEqual(redite(relire([9, 1], [8, 1])), ['nette', 'L', ['P', 'L']]);
+    // Sans elle, pas nette (W = 7,5, c = 5,5 / 11,5), puis passée de l'autre côté (c = 6,5 / 12,5) : redite (Hugo).
+    assert.deepEqual(redite(relire([F(17, 2), F(9, 2)], [F(15, 2), F(7, 2)])), ['nette', 'L', ['P', 'L']]);
+    // Sans elle, nette mais exactement à 1/2 (c = 6/12), puis c = 7/13 : redite, 1/2 n'est d'aucun côté (Vera).
+    assert.deepEqual(redite(relire([9, 5], [8, 4])), ['nette', 'L', ['P', 'L']]);
+  });
 });

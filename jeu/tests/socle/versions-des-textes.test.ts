@@ -15,7 +15,10 @@
 // - le rattrapage lit la version la plus ancienne : deux étiquettes du texte du samedi, le lundi à 10h puis le mardi à
 //   10h ; le mercredi à 4h05, le planificateur fige la révélation du dimanche d'un cercle jamais ouvert sur le texte tel
 //   qu'il était le dimanche, avec Le Pas de Côté, que chacune des deux corrections ôterait (Marc ; revue du lot 3,
-//   huitième tour, constat 3).
+//   huitième tour, constat 3) ;
+// - deux corrections d'étiquette du même texte le même jour de jeu, le lundi à 10h puis à 14h : la première version
+//   remplacée reste, et la phrase du dimanche, lue pour la première fois à 14h30, lit le texte tel qu'il était le
+//   dimanche, avant les deux ; Moi lit la seconde (Sophie ; revue du lot 3, huitième tour, remarque 4).
 // Chaque test a sa propre base, son lot et son serveur : aucun ne lit ce qu'un autre a laissé (revue du lot 3, huitième
 // tour, remarque 8). Le décor : un lot inventé, importé tel quel ; le texte de rang k (« T{k+3} ») est celui du jour de jeu P + k ; P est
 // un jeudi, et le jour P + k est un dimanche quand k vaut 3 modulo 7. Le rang k porte la tension
@@ -142,7 +145,10 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
     for (const k of corrections) {
       const t = lot.textes.find((x: any) => x.id === T(k.rang));
       k.changer(t);
-      t.erratum = { date: partiesParis(maintenant).dateISO, sorte: k.sorte, texte: `Une correction inventée du rang ${k.rang}.` };
+      // L'heure dans le texte : deux corrections du même jour ont deux errata différents (C30).
+      const h = partiesParis(maintenant);
+      const heure = `${String(h.heure).padStart(2, '0')}h${String(h.minute).padStart(2, '0')}`;
+      t.erratum = { date: h.dateISO, sorte: k.sorte, texte: `Une correction inventée du rang ${k.rang}, faite à ${heure}.` };
     }
     for (const t of lot.textes) t.empreinte = empreinteDuTexte(t);
     const r = await importerLot(base.module('proprietaire'), {
@@ -360,5 +366,31 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
     assert.deepEqual(await titres(dimanche), []);
     await planificateur(A_PARIS(JOUR(90), 4, 5));
     assert.deepEqual(await titres(dimanche), [{ cercle: 'Jamais-ouvert', joueur: 'Marc', texte: T(86) }]);
+  });
+
+  test('deux étiquettes corrigées du même texte le même jour de jeu, le lundi à 10h puis à 14h : la première version remplacée reste ; la phrase du dimanche, lue à 14h30, lit le texte d’avant les deux ; Moi lit la seconde (Sophie ; remarque 4)', async () => {
+    // Le lundi 4 janvier (rang 81) porte sur la sécurité (S), sens 0, dans la semaine du dimanche 10 (rangs 81 à 87).
+    // Sophie : sept sécurités nettes (rangs S de 1 à 49), puis Favorable · R1 au rang 81, un arbitrage vers la sécurité :
+    // W = 8, nette, à annoncer le dimanche. Le lundi à 10h, CROISEE : R1 croise, la réponse du rang 81 devient
+    // tiraillée ; à 14h, R4 perd son pôle, R1 croise toujours. Les deux comptent à partir du lundi : la version
+    // remplacée du lundi est celle d'avant la première. Elle ne lit pas sa révélation du dimanche avant 14h30.
+    const dimanche = JOUR(87);
+    const lundi = JOUR(88);
+    assert.equal(partiesParis(A_PARIS(lundi, 12)).jourSemaine, 0, 'le rang 88 tombe un lundi');
+    assert.equal((await texte(T(81))).sens, 0);
+    await joueurs('Sophie', 'Ursule', 'Wanda');
+    await cercle('Dort-Sophie', ['Sophie', 'Ursule', 'Wanda']);
+    for (const k of RANGS_S(49)) await repondre('Sophie', T(k), await arbitrage(T(k), 0));
+    await repondre('Sophie', T(81), await reponse(T(81), 'fav', 'r1'));
+    await repondre('Sophie', T(86), await arbitrage(T(86), 0));
+
+    await corriger(A_PARIS(lundi, 10), [{ rang: 81, sorte: 'etiquette', changer: CROISEE }]);
+    await corriger(A_PARIS(lundi, 14), [{ rang: 81, sorte: 'etiquette', changer: (t) => { t.raisons.find((r: any) => r.id === 'r4').pole = 'aucun'; } }]);
+    // Une seule version, celle du lot : la version d'entre les deux n'a été celle d'aucun jour de jeu fini.
+    assert.deepEqual(await versions(), [{ texte: T(81), le: lundi }]);
+    assert.equal(phrase(await revelation('Sophie', A_PARIS(lundi, 14, 30))), NETTE('S', 0));
+    assert.deepEqual(await gardee('Sophie'), [{ jour: dimanche, nettes: 1, avant: 0 }]);
+    // Moi lit le texte d'aujourd'hui : la réponse du rang 81 tiraillée, W = 7, plus nette.
+    assert.deepEqual(await curseurDeMoi('Sophie', 'S', A_PARIS(lundi, 14, 30)), curseurAffiche('S', curseurDepuis(7, 0)));
   });
 });
