@@ -1,0 +1,22 @@
+<!-- Avis de Front-end, recopié mot pour mot par l'orchestrateur (24 décembre 2026). -->
+
+# Front-end : svh au-dessus de 660 px
+- **Recommandation : `svh` partout, avec `vh` en repli.** Pour `.corps.seul`, gardez la même paire de lignes que sous le seuil. Pour `#secours`, il faut un bloc `@supports`, car la paire de lignes n'y fait pas de repli (voir « Le piège »).
+- **iPhone, dans Capacitor.** Le WKWebView n'a pas de barre d'adresse : `svh` = `vh` = la hauteur de l'écran, donc rien ne bouge. La version minimale est iOS 15.0 (`jeu/ios/App/App.xcodeproj/project.pbxproj`, `IPHONEOS_DEPLOYMENT_TARGET = 15.0` ; `jeu/ios/App/CapApp-SPM/Package.swift`, `.iOS(.v15)`). `svh` arrive avec iOS 15.4. De 15.0 à 15.3, c'est la ligne `vh` qui sert, avec le même résultat.
+- **Chrome sur Android, dans un onglet.** `vh` se compte barre cachée, `svh` barre affichée. La page ne défile pas (seul `.corps` défile), donc la barre reste en principe affichée. Avec `12vh`, le texte descend d'environ 7 px de trop (12 % d'une barre d'environ 56 px). Exemple : pour un onglet de 375 × 667, Chromium mesure 80 px, le téléphone en mettrait environ 87. Avec `svh`, le téléphone rejoint la mesure des tests. **Dans la fenêtre de l'icône** (`"display": "standalone"`, `jeu/web/manifest.webmanifest`), il n'y a pas de barre : `svh` = `vh`, rien ne change.
+- **Versions de Chrome.** Aucune version minimale n'est écrite dans `jeu/package.json`, `jeu/web/`, `jeu/DECISIONS-TECHNIQUES.md` (partie 6) ni `jeu/CONTRAT.md` (partie 12). `svh` arrive avec Chrome 108. Avant, la ligne `vh` sert, et c'est le comportement d'aujourd'hui.
+- **Le piège de `#secours`.** Une déclaration qui contient `env()` est acceptée telle quelle à la lecture, puis vérifiée seulement au calcul (même règle que pour `var()`). Un navigateur qui ne connaît pas `svh` écarte donc d'abord la ligne `vh`, puis met `padding-top` à 0. Au-dessus du seuil, la simple paire de lignes mettrait le titre de secours sous l'encoche en iOS 15.0 à 15.3. Sous le seuil, le défaut existe déjà dans la feuille actuelle. Il touche un Chrome d'avant 108 et un iPhone SE de première génération (568 px de haut, il accepte iOS 15) resté en 15.0 à 15.3.
+- **Quand la barre apparaît ou disparaît**, ni `vh` ni `svh` ne changent : le texte ne bouge pas, aucun saut. `dvh`, lui, suivrait la barre et sauterait à chaque défilement : je l'écarte. Un seul saut reste possible, d'environ 40 px, si Chrome compte `max-height: 660px` sur une hauteur qui suit la barre. Ce risque existe déjà et ne dépend pas de ce choix.
+- **Lignes à écrire.** La première ligne remplace la ligne 77, les six suivantes remplacent les lignes 340 à 343. Au commentaire de la ligne 339, ajouter que le repli de `#secours` passe par `@supports` à cause de `env()`.
+```css
+.corps.seul { justify-content: flex-start; padding-top: 12vh; padding-top: 12svh; }
+#secours { padding: max(12vh, env(safe-area-inset-top)) var(--gouttiere) 0; }
+@supports (height: 1svh) { #secours { padding-top: max(12svh, env(safe-area-inset-top)); } }
+@media (max-height: 660px) {
+  #secours { padding-top: max(12px, 6vh, env(safe-area-inset-top)); }
+  @supports (height: 1svh) { #secours { padding-top: max(12px, 6svh, env(safe-area-inset-top)); } }
+}
+```
+- **À tester dans Chromium et dans la passe WebKit** (`npm run passe-webkit`). Les marges doivent rester inchangées à 375 × 667, 360 × 780 et 360 × 640. Un test doit refuser toute déclaration qui porte `svh` et `env(` hors d'un `@supports (height: 1svh)`. Pour prouver le piège, remplacer `svh` par une unité inventée : sans `@supports`, la marge tombe à 0 ; avec, elle prend la valeur `vh`.
+- **Seulement sur un vrai téléphone.** Dans un onglet de Chrome sur Android : les 7 px, si la barre reste affichée, et sur quelle hauteur se compte `max-height: 660px`. Dans la fenêtre de l'icône et sur iPhone, rien ne doit changer. Le titre de secours en iOS 15.0 à 15.3 se vérifie sur un appareil ou un simulateur de cette version, s'il en existe un.
+- **Décisions touchées :** D-118 point 6 f. Je confirme `svh` pour les 12 %. Le `@supports` permet de garder « le `max()` de la zone sûre », et rien n'est modifié. Une précision : « le seuil ne touche pas l'iPhone SE » ne vaut que pour les deuxième et troisième générations. **Limites :** j'ai seulement lu le code, rien n'a été vu sur un téléphone. Les 7 px sont un ordre de grandeur. La règle de `env()` vient de la spécification, et à ma connaissance Blink et WebKit la suivent ; le test à l'unité inventée tranchera.
