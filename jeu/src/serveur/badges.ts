@@ -38,14 +38,17 @@
 //   que le joueur n'a pas reçue (pas de révélation ce dimanche-là) ne lui fait rien perdre, et une tension devenue
 //   nette cette semaine-là lui est dite le dimanche suivant. La lecture gardée : la ligne de `portrait_dimanche`, si
 //   elle porte un dimanche d'avant D ; sinon l'entrée seule (« depuis l'arrivée »). Jamais le dimanche D − 7 recalculé.
-//   La première lecture qui montre la révélation de D, dès 18h, même avant 18h11, phrase ou non, fait de la ligne celle
-//   du dimanche D (« une seule lecture, remplacée chaque dimanche », docs/etape-6/donnees.md), et garde la lecture à
-//   laquelle la phrase s'est comparée (`nettes_avant`, migration 0013). Les lectures suivantes du même dimanche mettent
-//   à jour `nettes` seulement, jamais `nettes_avant` (Game design, 23 décembre, lecture-du-dimanche-game-design.md ;
-//   revue du lot 3, second tour, constat 1). Relue jusqu'au lundi 18h, la phrase se refait donc sur la même lecture
-//   d'avant et reste la même, sauf une réponse en retard du joueur lui-même entre-temps (jusqu'à 18h10). Une réponse en
-//   retard donnée après sa dernière lecture n'est pas perdue : la tension qu'elle rend nette n'est pas dans `nettes`, et
-//   se dit le dimanche suivant. Garder dès 18h évite une redite : avant, rien ne se gardait avant 18h11, et qui lisait
+//   Une ligne par joueur, remplacée le dimanche suivant où il ouvre la révélation, sinon gardée jusqu'à l'effacement du
+//   compte ; la lecture comparée ne sert que jusqu'au lundi 18h, et part avec la ligne (Juridique, 23 décembre,
+//   lecture-d-avant-juridique.md : les mots de la carte des données, docs/etape-6/donnees.md, à l'intégration). La
+//   première lecture qui montre la révélation de D, dès 18h, même avant 18h11, phrase ou non, fait de la ligne celle du
+//   dimanche D, et garde la lecture à laquelle la phrase s'est comparée (`nettes_avant`, migration 0013 ; dans l'export,
+//   `tensions_la_fois_d_avant`). Les lectures suivantes du même dimanche mettent à jour `nettes` seulement, jamais
+//   `nettes_avant` (Game design, 23 décembre, lecture-du-dimanche-game-design.md ; revue du lot 3, second tour,
+//   constat 1). Relue jusqu'au lundi 18h, la phrase se refait donc sur la même lecture d'avant et reste la même, sauf
+//   une réponse en retard du joueur lui-même entre-temps (jusqu'à 18h10). Une réponse en retard donnée après sa
+//   dernière lecture n'est pas perdue : la tension qu'elle rend nette n'est pas dans `nettes`, et se dit le dimanche
+//   suivant. Garder dès 18h évite une redite : avant, rien ne se gardait avant 18h11, et qui lisait
 //   tôt sans rouvrir recevait la même phrase le dimanche suivant. Limite (Game design) : qui referme la révélation
 //   avant la phrase et ne la rouvre pas a sa lecture gardée, et perd la phrase « devenue nette ».
 // - LE CURSEUR DE LA PHRASE : celui du portrait du dimanche, sur la tension de la phrase. Le portrait encore flou
