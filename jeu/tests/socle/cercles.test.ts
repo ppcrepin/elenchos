@@ -610,6 +610,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const cercles = creerCercles({
         pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
         config: s.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: fauxEnvoyeur().envoyeur,
+        estCoupe: () => false,
       });
       const ctx: ContexteAvecSession = { maintenant: LIE, lecture: false,
         session: { id: randomUUID(), joueur: marie.id, etat: 'compte', expireLe: new Date('2027-03-01T00:00:00Z') } };
