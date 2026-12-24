@@ -51,8 +51,10 @@ const fini = aujourdhui({ type: 'en_attendant', phraseDuJour: null, compteARebou
 
 /** Un serveur joué par le test : il tient la manche, applique les gestes comme le serveur (un visage une fois ;
  *  changer de visage garde le « pourquoi », retirer ou passer l'efface), et note ce qu'il a reçu. */
-function serveur(o: { avant: Aujourdhui; ouverte?: Extract<EtapeDeviner, { ouverte: true }>; apresValider?: Aujourdhui; geste?: (n: number, route: string) => { statut: number; corps: unknown } | null | undefined; etat?: Etat }) {
+function serveur(o: { avant: Aujourdhui; ouverte?: Extract<EtapeDeviner, { ouverte: true }>; apresValider?: Aujourdhui; geste?: (n: number, route: string) => { statut: number; corps: unknown } | null | undefined; etat?: Etat;
+  /** La prochaine bascule du serveur (son jour de jeu), si le test la fait avancer. */ bascule?: () => string }) {
   const recus: { route: string; corps: unknown }[] = [];
+  const env = <T,>(x: T) => enveloppe(x, o.bascule ? { bascule: o.bascule() } : {});
   let courant = o.avant;
   let n = 0;
   const m = (): Extract<EtapeDeviner, { ouverte: true }> => courant.etape as Extract<EtapeDeviner, { ouverte: true }>;
@@ -69,10 +71,10 @@ function serveur(o: { avant: Aujourdhui; ouverte?: Extract<EtapeDeviner, { ouver
     }
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(o.etat ?? ETAT);
-      case 'GET /api/aujourdhui': return enveloppe(courant);
+      case 'GET /api/aujourdhui': return env(courant);
       case 'POST /api/deviner/ouvrir':
         courant = { ...courant, etape: o.ouverte ?? manche() };
-        return enveloppe(courant);
+        return env(courant);
       case 'POST /api/deviner/poser': {
         if (c.visage !== null && m().cartes.some((k) => k.id !== c.carte && k.pose === c.visage)) return erreur('visage_deja_pose', 409);
         changer(c.carte, (k) => ({ ...k, pose: c.visage, passee: false, pourquoi: c.visage === null ? null : k.pourquoi }));
@@ -87,7 +89,8 @@ function serveur(o: { avant: Aujourdhui; ouverte?: Extract<EtapeDeviner, { ouver
       default: return erreur('introuvable', 404);
     }
   };
-  return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps) };
+  return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps),
+    /** Le serveur passe à un autre Aujourd'hui (un autre jour). */ remettre: (a: Aujourdhui) => { courant = a; } };
 }
 
 const texte = async (page: import('playwright-core').Page) => (await page.locator('#application').innerText()).replace(/\s+/g, ' ');
@@ -399,6 +402,63 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       await attendre(async () => (await carteNo(o.page, 'k1').getByRole('button', { name: 'Inès' }).getAttribute('aria-pressed')) === 'true');
       assert.equal(srv.corpsDe('POST /api/deviner/poser').length, 3);
       assert.ok(!(await texte(o.page)).includes('Pas encore envoyé'));
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('l’ouverture de la manche : par jour du serveur, et de nouveau après un échec (revue des tours 2 et 3, constat 1)', () => {
+  const FERMEE = aujourdhui({ type: 'deviner', ouverte: false, cercle: FAMILLE, rang: 1, total: 1 });
+  const ligne = async (page: import('playwright-core').Page) => page.evaluate(`document.querySelector('section.ecran .avis-ligne')?.textContent ?? ''`) as Promise<string>;
+
+  test('coupée, puis son renvoi coupé : « Réessaie quand le réseau revient. », rien ne repart seul ; le réseau revenu, elle repart et la manche s’ouvre', async () => {
+    let coupe = true;
+    const srv = serveur({ avant: FERMEE });
+    const ouvertures = () => srv.recus.filter((x) => x.route === 'POST /api/deviner/ouvrir').length;
+    // L'ouverture ne répond pas ; dès qu'elle est partie, plus rien ne répond (le réseau coupé), jusqu'à `coupe = false`.
+    const api = (d: Demande) => {
+      if (coupe && (d.route === 'POST /api/deviner/ouvrir' || ouvertures() > 0)) { srv.recus.push({ route: d.route, corps: d.corps }); return null; }
+      return srv.repondre(d);
+    };
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await attendre(async () => ouvertures() === 1 && (await ligne(o.page)).startsWith('Pas encore envoyé. Garde'));
+      // Le renvoi, au retour annoncé du réseau, qui ne répond toujours pas ; Aujourd'hui non plus.
+      await o.page.evaluate(`window.dispatchEvent(new Event('online'))`);
+      await attendre(async () => ouvertures() === 2 && (await ligne(o.page)) === 'Pas encore envoyé. Réessaie quand le réseau revient.');
+      // Ni le redessin, ni un retour au premier plan sans réseau ne la renvoient : pas de boucle.
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await o.page.waitForTimeout(600);
+      assert.equal(ouvertures(), 2);
+      // Le réseau revenu : Aujourd'hui rechargé, l'ouverture repart, la manche s'ouvre.
+      coupe = false;
+      await o.page.evaluate(`window.dispatchEvent(new Event('online'))`);
+      await o.page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
+      assert.equal(ouvertures(), 3);
+      assert.equal(await ligne(o.page), '');
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le même jour de la semaine, une semaine après, l’application jamais fermée : la manche neuve s’ouvre', async () => {
+    let bascule = '2026-12-17T17:00:00.000Z';
+    const srv = serveur({ avant: FERMEE, bascule: () => bascule });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    const ouvertures = () => srv.corpsDe('POST /api/deviner/ouvrir').length;
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await o.page.locator('section.ecran .guess').first().waitFor();
+      assert.equal(ouvertures(), 1);
+      // Le jeudi suivant : une manche neuve, pas encore ouverte, du même cercle.
+      bascule = '2026-12-24T17:00:00.000Z';
+      srv.remettre(FERMEE);
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await attendre(async () => ouvertures() === 2);
+      await o.page.locator('section.ecran .guess').first().waitFor();
+      assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
     }

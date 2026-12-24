@@ -60,8 +60,14 @@ const memoire = {
   /** La feuille ouverte : la raison de la carte « qui et pourquoi » (2.2), ou « Relire » le texte d'hier.
    *  @type {null | { sorte: 'pourquoi', carte: string, choisie: RangRaison | null } | { sorte: 'relire' }} */
   feuille: null,
-  /** Les manches dont l'ouverture est partie (une fois par manche et par écran). @type {Set<string>} */
+  /** Les manches dont l'ouverture est partie (une fois par manche et par écran), sous « jour du serveur:cercle ».
+   *  @type {Set<string>} */
   ouvertures: new Set(),
+  /** Une ouverture qui a échoué pour de bon (son renvoi sans réponse, ou une erreur affichée) : le cercle, et l'heure de
+   *  l'Aujourd'hui chargé à ce moment. Elle repart au premier dessin qui suit un nouveau chargement (le réseau revenu,
+   *  le retour au premier plan, un aller-retour d'onglet), jamais au redessin qui montre l'échec : pas de boucle.
+   *  @type {null | { cercle: string, recuA: number }} */
+  ouvertureRatee: null,
   /** 18h est passé pendant un geste : le refus, montré jusqu'à « Continuer ». */
   ferme: false,
   /** Un geste est en cours : les boutons attendent. */
@@ -130,6 +136,7 @@ export function oublierDeviner() {
   memoire.rendu = null;
   memoire.feuille = null;
   memoire.ouvertures = new Set();
+  memoire.ouvertureRatee = null;
   memoire.ferme = false;
   memoire.occupe = false;
   memoire.enAttente = null;
@@ -205,6 +212,7 @@ async function envoyer(g, route, envoi, renvoi = false) {
       // Le renvoi a échoué aussi : les gestes se touchent de nouveau, et rien ne repart tout seul.
       memoire.avis = renvoi ? C.reseau.pasEnvoyeReessaie : C.reseau.pasEnvoye;
       if (!renvoi) attendreLeReseau(g);
+      else if (route === 'POST /api/deviner/ouvrir') ouvertureRatee(envoi.cercle);
       return;
     }
     memoire.enAttente = null;
@@ -238,10 +246,29 @@ async function envoyer(g, route, envoi, renvoi = false) {
       return;
     }
     memoire.avis = g.messageErreur(code);
+    if (route === 'POST /api/deviner/ouvrir') ouvertureRatee(envoi.cercle);
   } finally {
     if (pour === generation) memoire.occupe = false;
     g.rendre();
   }
+}
+
+/**
+ * L'ouverture d'une manche a échoué pour de bon : elle sort des ouvertures parties, pour repartir au premier dessin qui
+ * suit un nouveau chargement d'Aujourd'hui. Sans cela, l'écran restait vide, sans geste, jusqu'à la fermeture de
+ * l'application (revue de code des tours 2 et 3 du lot A, constat 1). @param {string} cercle
+ */
+function ouvertureRatee(cercle) {
+  for (const c of [...memoire.ouvertures]) if (c.endsWith(`:${cercle}`)) memoire.ouvertures.delete(c);
+  memoire.ouvertureRatee = { cercle, recuA: derniereReponse()?.recuA ?? 0 };
+}
+
+/** Le jour de jeu du serveur : sa prochaine bascule (18h, heure de Paris), lue dans la réponse qui a servi l'écran ; le
+ *  jour de la semaine revient chaque semaine (constat 1). @param {Vue} vue @param {Aujourdhui} a */
+function jourDuServeur(vue, a) {
+  const h = (memoire.rendu !== null && memoire.rendu.aujourdhui === a ? memoire.rendu.horloge : null)
+    ?? derniereReponse()?.horloge ?? vue.horloge?.horloge ?? null;
+  return h !== null ? h.bascule : a.jour;
 }
 
 /** Le renvoi automatique d'un geste parti sans réponse : au retour du réseau, ou au bout de 15 secondes. @param {Gestes} g */
@@ -503,10 +530,14 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
   // Le joueur a quitté Deviner (un autre onglet) depuis que la phrase de retour s'est montrée : elle part.
   if (memoire.retour !== null && memoire.retour.ecran !== null && !memoire.retour.ecran.isConnected) memoire.retour = null;
   if (!e.ouverte) {
-    // R10 : la manche n'existe qu'à l'ouverture de son écran. Elle s'ouvre maintenant, une fois.
-    const cle = `${a.jour}:${e.cercle.id}`;
-    if (!memoire.ouvertures.has(cle) && !memoire.occupe) {
+    // R10 : la manche n'existe qu'à l'ouverture de son écran. Elle s'ouvre maintenant, une fois par jour du serveur et
+    // par cercle ; après un échec pour de bon, de nouveau, une fois l'Aujourd'hui rechargé (`ouvertureRatee`).
+    const cle = `${jourDuServeur(vue, a)}:${e.cercle.id}`;
+    const ratee = memoire.ouvertureRatee;
+    const recharge = ratee === null || ratee.cercle !== e.cercle.id || (derniereReponse()?.recuA ?? 0) > ratee.recuA;
+    if (!memoire.ouvertures.has(cle) && !memoire.occupe && recharge) {
       memoire.ouvertures.add(cle);
+      memoire.ouvertureRatee = null;
       void envoyer(g, 'POST /api/deviner/ouvrir', { cercle: e.cercle.id });
     }
     const attente = ecran({
