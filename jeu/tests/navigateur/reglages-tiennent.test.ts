@@ -69,7 +69,9 @@ const PARTOUT = [IPHONE_SE, CHROME_375, ANDROID_360];
  *  le garde-fou) ; la page ; une phrase qui prouve l'état ; où l'essayer. */
 type Cas = { nom: string; monde: Monde; message?: 'jamais' | 'refuse' | 'garde-fou' | 'rien_affiche'; avis?: string; page?: 'tes_donnees'; preuve?: string; ou: Ou[];
   /** Dans un navigateur, la fenêtre de l'icône (`depuisLIcone`), plutôt qu'un onglet. */
-  icone?: boolean };
+  icone?: boolean;
+  /** Une porte web sans `depuisLIcone` dans ses gestes, comme le natif-web.js d'avant (harnais.ts, `sansDepuisLIcone`). */
+  sansDepuisLIcone?: boolean };
 const ONGLET = 'touche l’icône à gauche de l’adresse';
 const ICONE = 'garde le doigt sur l’icône Elenchos';
 const CAS: Cas[] = [
@@ -110,7 +112,7 @@ async function ouvrir(c: Cas, ou: Ou, theme?: Theme): Promise<PageOuverte> {
     return p;
   }
   const p = await ouvrirPage({ porte: 'web', taille: 'android360', api, theme,
-    web: { jeton: COMPTE, depuisLIcone: c.icone === true, notifications: c.message === 'refuse' ? 'refusees' : c.message === 'rien_affiche' ? 'muettes'
+    web: { jeton: COMPTE, depuisLIcone: c.icone === true, sansDepuisLIcone: c.sansDepuisLIcone === true, notifications: c.message === 'refuse' ? 'refusees' : c.message === 'rien_affiche' ? 'muettes'
       : c.message === 'jamais' || c.message === 'garde-fou' ? 'a_demander' : 'accordees' } });
   await p.page.setViewportSize(ou.ecran);
   if (c.message === 'refuse' || c.message === 'garde-fou') {
@@ -329,9 +331,17 @@ describe('le refus court dans Chrome, dans les Réglages', () => {
     onglet: 'Pas de message de 18h. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
     icone: 'Pas de message de 18h. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
   };
-  for (const largeur of [360, 375] as const) for (const fenetre of ['onglet', 'icone'] as const) for (const theme of ['clair', 'sombre'] as const) {
-    test(`${fenetre === 'onglet' ? 'dans un onglet' : 'dans la fenêtre de l’icône'}, ${largeur} de large, ${theme}`, async () => {
-      const c: Cas = { nom: '', monde: CHARGE, message: 'refuse', icone: fenetre === 'icone', ou: [] };
+  // La garde `typeof` de `refusDuNavigateur` (revue de la phase 5, remarque 7) : une porte web dont les gestes n'ont pas
+  // `depuisLIcone` (le natif-web.js d'avant) dit la phrase de l'onglet, même dans la fenêtre de l'icône, sans erreur.
+  const cas = [
+    ...([360, 375] as const).flatMap((largeur) => (['onglet', 'icone'] as const).flatMap((fenetre) => (['clair', 'sombre'] as const)
+      .map((theme) => ({ largeur, fenetre, theme, sans: false, nom: `${fenetre === 'onglet' ? 'dans un onglet' : 'dans la fenêtre de l’icône'}, ${largeur} de large, ${theme}` })))),
+    { largeur: 360 as const, fenetre: 'icone' as const, theme: 'clair' as const, sans: true,
+      nom: 'une porte web sans `depuisLIcone`, dans la fenêtre de l’icône : la phrase de l’onglet, sans erreur' },
+  ];
+  for (const { largeur, fenetre, theme, sans, nom } of cas) {
+    test(nom, async () => {
+      const c: Cas = { nom: '', monde: CHARGE, message: 'refuse', icone: fenetre === 'icone', sansDepuisLIcone: sans, ou: [] };
       const p = await ouvrir(c, { nom: '', web: true, ecran: { width: largeur, height: 780 } }, theme);
       try {
         await attendreEcran(p.page, 'aujourdhui');
@@ -350,10 +360,12 @@ describe('le refus court dans Chrome, dans les Réglages', () => {
             interrupteurs: document.querySelectorAll('[role="switch"]').length };
         })()`) as null | { texte: string; lignes: number; gris: boolean; taille: string; geste: boolean; infos: { nom: string; texte: string }[]; interrupteurs: number };
         assert.ok(r !== null, 'la phrase du refus');
-        assert.equal(m(r.texte), m(PHRASES[fenetre]));
+        // Les gestes que la page a reçus : sans `depuisLIcone`, ou avec.
+        assert.equal(await p.page.evaluate("import('/jouer/natif-web.js').then((x) => x.appareil()).then((i) => 'depuisLIcone' in i.web)"), !sans);
+        assert.equal(m(r.texte), m(PHRASES[sans ? 'onglet' : fenetre]));
         assert.ok(r.lignes <= 2, `${r.lignes} lignes`);
         assert.deepEqual([r.gris, r.taille, r.geste, r.interrupteurs], [true, '13.6px', false, 0]);
-        assert.deepEqual(r.infos, fenetre === 'icone' ? [{ nom: 'Infos sur l’appli', texte: 'ⓘ' }] : []);
+        assert.deepEqual(r.infos, fenetre === 'icone' && !sans ? [{ nom: 'Infos sur l’appli', texte: 'ⓘ' }] : []);
         assert.ok(!m(await p.page.locator('section.ecran').innerText()).includes('Ouvre Elenchos après 18h'), 'pas la phrase longue du bloc');
         assert.deepEqual(await verifierEcran(p.page), []);
         assert.deepEqual(p.erreurs, []);
