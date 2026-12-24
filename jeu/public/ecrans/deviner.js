@@ -202,6 +202,9 @@ async function envoyer(g, route, envoi, renvoi = false) {
   // La phrase de retour part au premier geste du joueur ; l'ouverture de la manche n'en est pas un.
   if (route !== 'POST /api/deviner/ouvrir') memoire.retour = null;
   const pour = generation;
+  // Un « Passer » qui échoue ne garde pas sa carte notée : la main n'ira pas sur « Passée » plus tard, à contretemps
+  // (revue des tours 2 et 3, remarque 8).
+  const passerRate = () => { if (route === 'POST /api/deviner/passer') memoire.passeeAFocaliser = null; };
   g.rendre();
   try {
     const r = await g.appeler(route, envoi);
@@ -213,6 +216,7 @@ async function envoyer(g, route, envoi, renvoi = false) {
       memoire.avis = renvoi ? C.reseau.pasEnvoyeReessaie : C.reseau.pasEnvoye;
       if (!renvoi) attendreLeReseau(g);
       else if (route === 'POST /api/deviner/ouvrir') ouvertureRatee(envoi.cercle);
+      if (renvoi) passerRate();
       return;
     }
     memoire.enAttente = null;
@@ -233,6 +237,7 @@ async function envoyer(g, route, envoi, renvoi = false) {
       return;
     }
     const code = r.reponse.erreur;
+    passerRate();
     if (code === 'manche_fermee') {
       memoire.ferme = true;
       memoire.feuille = null;

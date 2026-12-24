@@ -975,6 +975,34 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     }
   });
 
+  test('un « Passer » qui échoue ne garde pas sa carte notée : quand elle paraît « Passée » plus tard, la main n’y saute pas', async () => {
+    // Revue des tours 2 et 3, remarque 8.
+    const srv = serveur({ avant: aujourdhui(manche()), geste: (_n, route) => (route === 'POST /api/deviner/passer' ? erreur('trop_de_demandes', 429) : undefined) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await o.page.waitForTimeout(700);
+      await carteNo(o.page, 'k1').getByRole('button', { name: 'Passer' }).click();
+      await attendre(async () => (await o.page.locator('section.ecran .avis-ligne').innerText()).startsWith('Trop de demandes'));
+      // Plus tard, la réponse 1 est passée d'un autre appareil : le geste suivant, sur la réponse 2, le rapporte ; au
+      // retour sur la réponse 1, « Passée » paraît, et la main va à la question, sans passer par « Passée ».
+      const ouverte = aujourdhui(manche()).etape as Extract<EtapeDeviner, { ouverte: true }>;
+      srv.remettre(aujourdhui({ ...ouverte, cartes: ouverte.cartes.map((k) => (k.id === 'k1' ? { ...k, pose: null, pourquoi: null, passee: true } : k)) }));
+      await allerA(o.page, 2);
+      await carteNo(o.page, 'k2').getByRole('button', { name: 'Hugo' }).click();
+      await attendre(async () => (await lireRangee(o.page)).ronds[0] === '–');
+      await o.page.evaluate(`globalThis.__mains = []; document.addEventListener('focusin', (ev) => globalThis.__mains.push(ev.target.className || ev.target.tagName))`);
+      await allerA(o.page, 1);
+      await carteNo(o.page, 'k1').locator('.passee-mot').waitFor();
+      await o.page.waitForTimeout(300);
+      // Le rond touché de la rangée, puis la question ; jamais « Passée ».
+      assert.deepEqual(await o.page.evaluate('globalThis.__mains'), ['page passee', 'q']);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('« Réponse suivante » et la rangée donnent la main à la question ; « Passer » sur la dernière y reste', async () => {
     const srv = serveur({ avant: aujourdhui(manche()) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
