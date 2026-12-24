@@ -13,8 +13,8 @@
 //    (`lireLesCerclesDeLaCopie`, sous le ménage) ; puis jouer les migrations et les droits avec le code en service
 //    (`npm run migrer`), serveurs toujours arrêtés : une copie plus vieille que la dernière migration ferait échouer les
 //    rejeux (revue de code du sixième tour, constat 2) ;
-// 3. rejouer les effacements (`rejouerLesEffacements`, qui laisse les cercles de la liste « en service », même vides),
-//    puis les départs (`rejouerLesDeparts`) ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
+// 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`), qui laissent tous deux
+//    les cercles de la liste « en service », même vides ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
 //    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
 // 4. vérifier (`verifierLaRestauration`) ;
 // 5. rouvrir le jeu, jamais de 17h30 à 18h30 (le message de 18h repartirait) : redémarrer les serveurs, revoir la
@@ -260,12 +260,16 @@ export async function rejouerLesEffacements(menage: pg.Pool, journal: JournalLu<
  *  docs/etape-6/rapports/heure-du-depart-juridique.md). Un joueur revenu dans le cercle par un lien, après son départ, y
  *  a une autre place : le rejeu la laisse. Sans effet pour une place que la copie ne contient pas : rejoué, le rejeu ne
  *  change rien. Un cercle resté sans membre part avec son histoire, l'interrupteur des cercles vides allumé
- *  (src/base/effacement.ts) : comme le ménage, sur l'état de la base, sans rien de noté. `pools` : les modules du jeu
- *  et du ménage. `avantDepart` : l'accroche des départs de Deviner, comme pour la route. Rend le nombre de départs
- *  refaits et de cercles effacés. */
+ *  (src/base/effacement.ts), sauf s'il est dans la liste « en service » (`enService`, geste 1, vérifiée comme aux
+ *  gestes suivants) : il reste, comme au rejeu des effacements. Exemple (revue de code du septième tour, constat 1) :
+ *  la copie contient « Clan », dont Ana est la seule membre ; depuis, Bob y est entré, puis Ana l'a quitté ; « Clan »
+ *  est en service, avec Bob. La copie remet Ana seule dans « Clan » ; sans cette garde, le rejeu refait son départ et
+ *  efface « Clan ». `pools` : les modules du jeu et du ménage. `avantDepart` : l'accroche des départs de Deviner, comme
+ *  pour la route. Rend le nombre de départs refaits et de cercles effacés. */
 export async function rejouerLesDeparts(pools: { jeu: pg.Pool; menage: pg.Pool }, journal: JournalLu<'departs'>, instant: Date,
-  avantDepart: AvantDepart): Promise<{ refaits: number; cerclesEffaces: number }> {
+  enService: ListeDeCercles<'en_service'>, avantDepart: AvantDepart): Promise<{ refaits: number; cerclesEffaces: number }> {
   const departs = verifierLeJournal(journal, 'departs').lignes;
+  const garder = new Set(verifierLaListe(enService, 'en_service').ids);
   await enTransaction(pools.menage, { instant }, (c) => c.query(
     `INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le)
        SELECT l.membre, l.joueur, l.cercle, l.le
@@ -280,7 +284,7 @@ export async function rejouerLesDeparts(pools: { jeu: pg.Pool; menage: pg.Pool }
       partir(c, { joueur: l.joueur, cercle: l.cercle, instant, jour: l.le, membre: l.membre }, avantDepart));
     if (quitte === null) continue;
     refaits += 1;
-    if (await effacerCercleQuitte(pools.menage, quitte, instant)) cerclesEffaces += 1;
+    if (!garder.has(quitte) && await effacerCercleQuitte(pools.menage, quitte, instant)) cerclesEffaces += 1;
   }
   return { refaits, cerclesEffaces };
 }
