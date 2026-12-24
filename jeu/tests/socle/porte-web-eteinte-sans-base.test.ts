@@ -12,7 +12,9 @@
 // n'utilise que des modules qui existaient déjà, et la porte web seulement si elle existe (`porte-web.ts`, importé s'il
 // est là, montée quand même, réglage éteint : elle ne doit pas être servie). Un changement voulu d'une page (ses mots,
 // sa feuille de style) se fait ici aussi, en le disant ; un changement que la porte web ferait sans le vouloir fait
-// échouer ce test.
+// échouer ce test. Changement voulu, dit ici : au lot 7 (écrans, 6298bb3), trois lignes de N6 prennent « Tes données › »
+// dans leur chemin (D-115, point 3 ; mots-jeu-entier.md, partie 6.1). L'empreinte de `/confidentialite` est relevée de
+// nouveau ; rien d'autre ne change dans la page (comparée ligne à ligne à celle de 593e3cf).
 //
 // Sans base : il tourne aussi dans `npm run build`, chez Scalingo, avant chaque installation. La partie qui demande une
 // base (les 62 routes, les en-têtes des échanges, le vrai démarrage) est dans porte-web-eteinte.test.ts.
@@ -59,7 +61,7 @@ const ETEINTS: readonly [string, Record<string, string | undefined>][] = [
 ];
 const MODES: readonly [string, Record<string, string | undefined>][] = [['local', {}], ['en ligne', { CONTAINER: '1' }]];
 
-// --- Ce qu'était le serveur avant la porte web (relevé sur ce64baf ; `/`, `/confidentialite` et `/invitation` sur a5b30f0) --
+// --- Ce qu'était le serveur avant la porte web (relevé sur ce64baf ; `/`, `/invitation` sur a5b30f0 ; `/confidentialite` au lot 7)
 
 const COMMUNS = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow', vary: 'Origin' };
 const CSP_ECHANGES = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
@@ -73,7 +75,7 @@ const fichier = (type: string) => ({ ...COMMUNS, 'content-security-policy': CSP_
  *  `Strict-Transport-Security` en plus), et l'empreinte SHA-256 de son corps, la même en local et en ligne. */
 const AVANT: readonly { chemin: string; route: string; statut: number; entetes: Record<string, string>; empreinte: string }[] = [
   { chemin: '/', route: 'GET /', statut: 200, entetes: page(CSP_PAGE), empreinte: 'ecc919905deee088985273914e42714ffec8f53415ea2bf9af91c98928b3b061' },
-  { chemin: '/confidentialite', route: 'GET /confidentialite', statut: 200, entetes: page(CSP_PAGE), empreinte: '90d2b89926b4685d5e116cfbf268483060669e16bc89fe00c18424ca972bb1e9' },
+  { chemin: '/confidentialite', route: 'GET /confidentialite', statut: 200, entetes: page(CSP_PAGE), empreinte: 'db08837805a497b6d09d019d97330c883339b79ef095439cee764ed1480d74ff' },
   { chemin: '/invitation', route: 'GET /invitation', statut: 200, entetes: page(CSP_INVITATION), empreinte: '02ef59af654be7f709b6e61088f0b93a760d981233341d4b57988791cdd915cd' },
   { chemin: '/pages/pages.css', route: 'GET (fichier)', statut: 200, entetes: fichier('text/css; charset=utf-8'), empreinte: 'a61d8d4f05967fa503c91b25fcbb62b05899cf0bb68c74908990a52bc5b553ce' },
   { chemin: '/pages/invitation.js', route: 'GET (fichier)', statut: 200, entetes: fichier('text/javascript; charset=utf-8'), empreinte: '552c0c512b15d0dc1b8b7142024adf0622014f4f45b719215693b416d39edbde' },
