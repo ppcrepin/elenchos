@@ -397,22 +397,35 @@ function enUneListe(noms) {
   return remplir(R.avis.lu.et, { premieres: noms.slice(0, -1).join(', '), derniere: noms[noms.length - 1] ?? '' });
 }
 
-/** Ce que VoiceOver lit du graphique : le milieu, puis l'ordre des parts, sans nombre, puis les positions sans réponse.
- *  À égalité, les positions se lisent dans l'ordre de la liste de Répondre. @param {AvisCercle} a */
+/**
+ * Ce que VoiceOver lit de la barre, d'une phrase (la lettre d'UX, avis-cercle-cinq-nuances-maquettes-ux.md, partie 2 ;
+ * D-130 point 5) : « Au milieu du cercle : … », la réponse où tombe le trait ou « entre … et … » ; puis, sans nombre :
+ * - une seule réponse dans le cercle : « Toutes les réponses : Favorable. », sans « Aucune réponse : … » ;
+ * - plusieurs réponses, toutes à parts égales : « À parts égales : Défavorable et Favorable. », dans l'ordre de la
+ *   barre, puis « Aucune réponse : … » s'il y a lieu ;
+ * - sinon : « Le plus souvent : Favorable ; puis Défavorable et Très favorable, à égalité. », puis « Aucune réponse :
+ *   … » s'il y a lieu. À égalité, les réponses se lisent dans l'ordre de Répondre.
+ * @param {AvisCercle} a
+ */
 export function avisLu(a) {
   const nom = (/** @type {number} */ i) => t(nomPosition(/** @type {Position} */ (i + 1)));
-  const parts = [...new Set(a.comptes.filter((n) => n > 0))].sort((x, y) => y - x);
+  const [x, y] = a.milieu;
+  const milieu = x === undefined ? '' : y === undefined ? nom(x - 1) : remplir(R.avis.entre, { premiere: nom(x - 1), seconde: nom(y - 1) });
+  const debut = remplir(R.avis.lu.auMilieu, { milieu });
+  const donnees = a.comptes.flatMap((n, i) => (n > 0 ? [i] : []));
+  const vides = a.comptes.flatMap((m, i) => (m === 0 ? [nom(i)] : []));
+  const aucune = vides.length > 0 ? remplir(R.avis.lu.aucune, { positions: vides.join(', ') }) : null;
+  if (donnees.length === 1) return [debut, remplir(R.avis.lu.toutes, { position: nom(/** @type {number} */ (donnees[0])) })].join(' ');
+  const parts = [...new Set(a.comptes.filter((n) => n > 0))].sort((p1, p2) => p2 - p1);
+  if (parts.length === 1) {
+    return [debut, remplir(R.avis.lu.partsEgales, { positions: enUneListe(donnees.map(nom)) }), aucune].filter((l) => l !== null).join(' ');
+  }
   const groupes = parts.map((n, k) => {
     const ceux = a.comptes.flatMap((m, i) => (m === n ? [nom(i)] : []));
     const liste = ceux.length > 1 ? remplir(R.avis.lu.egalite, { positions: enUneListe(ceux) }) : enUneListe(ceux);
     return k === 0 ? liste : remplir(R.avis.lu.puis, { positions: liste });
   });
-  const vides = a.comptes.flatMap((m, i) => (m === 0 ? [nom(i)] : []));
-  return [
-    remplir(R.avis.lu.auMilieu, { positions: enUneListe(a.milieu.map((m) => nom(m - 1))) }),
-    remplir(R.avis.lu.plusSouvent, { groupes: t(groupes.join(' ; ')) }),
-    vides.length > 0 ? remplir(R.avis.lu.aucune, { positions: vides.join(', ') }) : null,
-  ].filter((x) => x !== null).join(' ');
+  return [debut, remplir(R.avis.lu.plusSouvent, { groupes: t(groupes.join(' ; ')) }), aucune].filter((l) => l !== null).join(' ');
 }
 
 /** Le nom d'une réponse, de 0 (Très défavorable) à 4 (Très favorable), ses espaces insécables : « Très favorable » ne

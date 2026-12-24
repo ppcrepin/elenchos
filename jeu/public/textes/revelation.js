@@ -43,9 +43,15 @@ export const REVELATION = Object.freeze({
     leMilieuDuCercle: 'le milieu du cercle',
     /** Sous le trait, en gras, quand il tombe entre deux morceaux : « entre Défavorable et Favorable » (D-130 point 1). */
     entre: 'entre {premiere} et {seconde}',
-    /** Ce que VoiceOver lit du graphique, à la place des cinq rangées : l'ordre des parts, sans nombre (partie 15). */
+    /** Ce que VoiceOver lit de la barre : le milieu, puis l'ordre des parts, sans nombre, puis les réponses absentes
+     *  (mots-etape2.md, partie 15 ; la lettre d'UX, avis-cercle-cinq-nuances-maquettes-ux.md, partie 2, et
+     *  avis-cercle-cinq-nuances-legende-ux.md, point 4 ; D-130 point 5). `milieu` : un nom, ou « entre {A} et {B} ». */
     lu: Object.freeze({
-      auMilieu: 'Au milieu : {positions}.',
+      auMilieu: 'Au milieu du cercle : {milieu}.',
+      /** Une seule réponse dans le cercle : « Aucune réponse : … » n'est pas dite, la phrase la contient déjà. */
+      toutes: 'Toutes les réponses : {position}.',
+      /** Plusieurs réponses, toutes à parts égales : dans l'ordre de la barre, sans « à égalité ». */
+      partsEgales: 'À parts égales : {positions}.',
       plusSouvent: 'Le plus souvent : {groupes}.',
       puis: 'puis {positions}',
       egalite: '{positions}, à égalité',

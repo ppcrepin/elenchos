@@ -215,7 +215,7 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
       const graphe = o.page.locator('.avis');
       assert.equal(await graphe.count(), 1);
       const lu = async () => (await graphe.getAttribute('aria-label'))?.replace(/\s+/g, ' ');
-      assert.equal(await lu(), 'Au milieu : Favorable. Le plus souvent : Favorable ; puis Défavorable et Très favorable, à égalité. Aucune réponse : Très défavorable, Neutre.');
+      assert.equal(await lu(), 'Au milieu du cercle : Favorable. Le plus souvent : Favorable ; puis Défavorable et Très favorable, à égalité. Aucune réponse : Très défavorable, Neutre.');
       // Un morceau par réponse donnée, dans l'ordre, sa longueur selon le nombre de proches ; aucun chiffre ; le nom sous
       // le trait (D-130 point 1 ; la barre elle-même : avis-du-cercle.test.ts).
       const parts = await graphe.locator('.avis-barre').evaluate((b) => {
@@ -234,7 +234,8 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
       for (const mot of ['Et l’Assemblée ?', 'Texte rejeté.', 'Ton cercle, lui, était partagé.']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
       assert.ok(!tout.includes('l’aurait adopté'), tout);
       assert.equal(await graphe.count(), 1);
-      assert.equal(await lu(), 'Au milieu : Neutre. Le plus souvent : Défavorable, Neutre et Favorable, à égalité. Aucune réponse : Très défavorable, Très favorable.');
+      // Toutes à parts égales : « À parts égales : … », dans l'ordre de la barre (la lettre d'UX ; D-130 point 5).
+      assert.equal(await lu(), 'Au milieu du cercle : Neutre. À parts égales : Défavorable, Neutre et Favorable. Aucune réponse : Très défavorable, Très favorable.');
       assert.deepEqual(await verifierEcran(o.page), []);
       await suivant(o.page);
       await attendreEcran(o.page, 'revelation_auteurs');
