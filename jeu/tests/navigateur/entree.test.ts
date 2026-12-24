@@ -729,6 +729,40 @@ describe('un lien touché pendant qu’un autre s’ouvre (revue de l’intégra
   });
 });
 
+describe('l’accord du premier défi et un second lien (revue des corrections de l’intégration 1, remarque 2)', () => {
+  test('un second lien touché pendant l’accord n’est pas oublié avec celui du défi : il s’ouvre', async () => {
+    // `accepter` (ecrans/entree.js) rend le lien de cet accord, pris avant l'échange : pas celui qui a pris l'écran
+    // pendant l'échange (revue de l'intégration 1, constat 5, le même motif).
+    const srv = serveur({ lien: OUVERT });
+    const course = courseDesLiens(srv, 'POST /api/accord');
+    const o = await ouvrirPage({ pont: lienRecu(), api: course.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await course.attendre(() => course.retenue() !== null, 'l’accord en route');
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${AUTRE_LIEN}' })`);
+      await course.attendre(() => course.ouverturesDeLAutre() === 1, 'le second lien en route');
+      // L'accord répond : le lien du défi est rendu, pas le second. L'écran reste celui du second lien, qui s'ouvre ;
+      // oublié, il laisserait la place au texte du défi (`GET /api/entree`), et seule son issue reviendrait ensuite.
+      course.lacher();
+      await new Promise((r) => setTimeout(r, 300));
+      assert.equal(await o.page.locator('section.ecran').getAttribute('data-ecran'), 'lien', 'l’écran du second lien, en attente de sa réponse');
+      assert.equal(srv.corpsDe('GET /api/entree').length, 0, 'le défi n’est pas relu');
+      course.lacherLAutre();
+      await verifie(o.page, 'lien_mort');
+      assert.ok((await texte(o.page)).includes(m('Demandes-en une nouvelle à Léa.')));
+      assert.deepEqual(srv.corpsDe('POST /api/accord').map((x) => (x.corps as { jeton: string }).jeton), [JETON]);
+      assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => (x.corps as { jeton: string }).jeton), [JETON, AUTRE_LIEN]);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 describe('un ancien lien qui répond après un plus récent (revue des corrections de l’intégration 1, constat C)', () => {
   test('le premier lien, échu, répond après l’ouverture d’un lien valable : l’écran du lien valable reste', async () => {
     // La sonde de la revue : sans la garde de `ouvrirLeLien`, « Ce lien ne marche plus… Demandes-en une nouvelle à Zoé »
