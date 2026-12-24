@@ -1,6 +1,6 @@
 # La vidéo avec la barre : le message au porteur
 
-*Message de livraison, 24 décembre 2026, pour la deuxième version (D-133 point 3). Il part avec la vidéo `elenchos-decouverte-barre-2.mp4`. La première version de ce message a été relue par le Vérificateur (OK avec corrections mineures, appliquées ; `rapports/video-barre-verificateur.md`). La deuxième aussi (OK avec corrections mineures, appliquées ; `rapports/video-barre-2-verificateur.md`). La phrase sur deux Très favorable suit ensuite D-134, décidé juste après cette relecture.*
+*Message de livraison, 24 décembre 2026, pour la deuxième version (D-133 point 3). Il part avec la vidéo `elenchos-decouverte-barre-2.mp4`. La première version de ce message a été relue par le Vérificateur (OK avec corrections mineures, appliquées ; `rapports/video-barre-verificateur.md`). La deuxième aussi (OK avec corrections mineures, appliquées ; `rapports/video-barre-2-verificateur.md`). La phrase sur deux Très favorable suit ensuite D-134, décidé juste après cette relecture ; elle est relue avec D-134 (OK avec corrections mineures, appliquées ; `rapports/video-barre-final-verificateur.md`).*
 
 ---
 
@@ -14,7 +14,7 @@ Ce qui a changé, ou pas :
 - **Le cercle penche maintenant d'un côté**, comme vous l'avez demandé. Vous nous laissiez le côté : nous avons pris Favorable, car une seule carte change.
   - La troisième carte de Deviner, vers la 30e seconde, dit maintenant « Favorable » au lieu de « Très défavorable ».
   - La barre a trois morceaux : un quart Défavorable, la moitié Favorable, un quart Très favorable.
-  - Vous parliez d'« un peu plus de très favorable ». Nous avons ajouté un Favorable, et gardé un seul Très favorable. Avec deux, le trait tomberait pile à la jointure des morceaux Favorable et Très favorable, comme sur l'image qui vous avait gêné. Avec un seul, il tombe au milieu du grand morceau Favorable. Si vous teniez à deux Très favorable, dites-le.
+  - Vous parliez d'« un peu plus de très favorable ». Nous avons ajouté un Favorable, et gardé un seul Très favorable. Avec deux, le trait tomberait pile à la jointure des morceaux Favorable et Très favorable, comme sur la première image, où il tombait entre deux morceaux. Avec un seul, il tombe au milieu du grand morceau Favorable. Si vous teniez à deux Très favorable, dites-le.
   - Notre juriste conseillait plutôt un cercle partagé, pour que la vidéo ne paraisse pas militante. Ce cercle garde un proche défavorable, le minimum demandé. Pour une vidéo de famille, le risque reste faible, et le droit n'est pas en jeu.
 - **La mention « Proches et réponses inventés. »** reste maintenant à l'écran jusqu'à la fin de la barre. Notre juriste le confirme : sans elle, votre famille pourrait croire que la barre montre votre avis et ceux de vos vrais proches.
 - **L'écran d'attente**, celui de la phrase du jour, vers la 15e seconde, est celui que vous avez vu le 23 décembre. Le jeu a changé depuis, et l'écran allégé que vous avez demandé arrive. Je n'ai pas refait ce plan, car il faudrait rallonger la vidéo. Vous pouvez renverser ce choix d'un mot.
