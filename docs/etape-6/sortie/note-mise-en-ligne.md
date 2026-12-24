@@ -57,7 +57,7 @@ La version d'avant, celle qui est en ligne aujourd'hui (`38fffe7`), ne connaît 
 - **Aucune nouvelle version de l'application iPhone n'est obligatoire.** L'application d'aujourd'hui marche avec le nouveau serveur. Les écrans changés n'arriveront sur l'iPhone qu'avec sa prochaine version ; dans Chrome, dès que la page est rechargée.
 - **Pour l'équipe** : l'annonce de cette mise en ligne au porteur porte la phrase sur le jeu qui revient à l'accueil partout quand il se déconnecte tout seul (D-113 point 8, mots relus par UX), pas avant.
 
-## Trois règles
+## Quatre règles
 
 1. **Après un retour en arrière, il reste toujours un geste à faire. Et jamais de retour en arrière entre 17h30 et 18h30.** Revenir en arrière, c'est remettre en ligne la version d'avant (`38fffe7`). Pendant le chevauchement, elle démarre alors après la nouvelle.
    - Si la nouvelle tourne encore après (le retour a échoué, ou a été annulé), elle a perdu ses droits sur la coupure : redémarrez-la tout de suite, puis faites le contrôle.
@@ -71,10 +71,16 @@ La version d'avant, celle qui est en ligne aujourd'hui (`38fffe7`), ne connaît 
    - Ouvrez la dernière, puis son journal de fabrication (**Build logs** ▲). Il doit contenir la ligne « Horaires : règle suspendue jusqu'à la sortie (D-075). », puis le compte des vérifications, qui finit par `# fail 0` ▲. Cette ligne prouve que les vérifications ont bien tourné.
    - Une fabrication ratée a un autre état (par exemple **build-error** ▲). Ce qu'il faut voir ce jour-là : la version en ligne n'a pas changé. Envoyez-nous ces deux écrans : c'est la vérification.
 
+4. **Une version qui change le calcul du portrait ne part pas du dimanche 18h au lundi 18h.** Par exemple, un seuil ou une constante du portrait.
+   - Une correction de texte n'en est pas une : elle suit la règle des corrections et peut passer le lundi matin.
+   - C'est une règle que l'équipe se donne. Vous pouvez la lever, pour une mise en ligne ou pour toutes.
+   - Pourquoi : le dimanche soir, chacun reçoit sa phrase de la semaine, calculée sur son portrait. Changer le calcul avant le lundi 18h pourrait la contredire.
+
 ## Renvois
 
 - Le pourquoi technique de la règle : `jeu/DECISIONS-TECHNIQUES.md`, 6.4 ; la coupure : `jeu/CONTRAT.md`, partie 13.
 - La revue de code de l'intégration 1 (`docs/etape-6/rapports/integration-1-revue-code.md`) : constat 1 (le contrôle), constat 2 (les inexactitudes et le paragraphe de cette mise en ligne), constat 6 (le moment). La revue de ses corrections (`docs/etape-6/rapports/integration1-corrections-revue-code.md`) : constat D (le titre de la règle 1, le filtre du geste 1). La revue du troisième tour (`docs/etape-6/rapports/integration1-tour3-revue-code.md`) : constat 3 (le titre de la règle 1, sa troisième puce, la puce de repli du filtre), décidé par délégation. La revue du quatrième tour (`docs/etape-6/rapports/integration1-tour4-revue-code.md`) : constat 4 (la troisième puce de la règle 1), décidé par délégation ; remarque 4 (les puces « Le moment » et « Les pages déjà ouvertes »). La revue du cinquième tour (`docs/etape-6/rapports/integration1-tour5-revue-code.md`) : remarque 2 (la troisième puce de la règle 1) et remarque 3 (la puce « Les pages déjà ouvertes »), décidées par délégation. Le titre de la règle 1, sa troisième puce et la coupure en cas de fuite : D-119, point 2 a et b (`docs/decisions.md`). L'exception en cas de fuite, pour un retour en arrière entre 17h30 et 18h30 : le porteur a répondu le 24 décembre, pas d'exception (D-125, point 1). Une fuite se traite par la coupure. La revue du sixième tour (`docs/etape-6/rapports/integration1-tour6-revue-code.md`) : remarque 2 (la puce « Les pages déjà ouvertes »), décidée par délégation. La revue du septième tour (`docs/etape-6/rapports/integration1-tour7-revue-code.md`) : constat 2 (la troisième puce de la règle 1, coupée en deux, la règle des heures après), remarques 4 (la puce « Les pages déjà ouvertes ») et 5 (comment couper en cas de fuite), retenus par l'orchestrateur au titre de D-102 point 1 ; entrée au journal à venir. La relecture de cette note par Cohérence au huitième tour (`docs/etape-6/rapports/note-mise-en-ligne-tour8-coherence.md`) : corrections 1 à 5.
+- La règle 4 : D-126, point 5 e (`docs/decisions.md`), retenue par délégation (Back-end, second avis ; Game design), qui restreint D-075 point 2 et D-102 point 2. Dite au porteur dans le message après coup du 24 décembre (`docs/etape-6/message-d126-apres-coup.md`, point 3).
 - La phrase pour le porteur : D-113, point 8 (mots à relire par UX), dite avec l'annonce de la mise en ligne (D-102, point 2).
 - `RESPONSABLE` et l'accord redemandé : `jeu/CONTRAT.md`, la carte publique (P-34).
 - La fabrication : le script `build` de `jeu/package.json` (la garde des horaires, puis les tests sans base) ; « que le script `build` est lancé à l'installation » est déjà dans les choses à prouver chez Scalingo (`jeu/DECISIONS-TECHNIQUES.md`, partie 5, « Limites et doutes »).
