@@ -61,7 +61,7 @@ const REGLAGES: Reglages = {
  *  et `accordAJour` : un joueur qui a déjà une session, devant une nouvelle carte ; `faits` : les textes auxquels il a
  *  déjà répondu. */
 function serveur(o: {
-  lien: LienOuvert; mode?: ModeEntree; inscrit?: boolean; reprises?: (ReponseAffichee | null)[]; coupe?: boolean;
+  lien: LienOuvert; mode?: ModeEntree; inscrit?: boolean; reprises?: (ReponseAffichee | null)[]; coupe?: boolean | number;
   session?: Etat['session']; accordAJour?: boolean; faits?: 0 | 1 | 2;
 }) {
   const mode = o.mode ?? 'invite';
@@ -69,7 +69,8 @@ function serveur(o: {
   let session: Etat['session'] = o.session ?? (o.inscrit ? 'compte' : 'aucune');
   let accordAJour = o.accordAJour ?? true;
   let faits: number = o.faits ?? 0;
-  let coupe = o.coupe === true;
+  // `coupe` : le premier envoi de la réponse reste sans réponse ; un nombre, les premiers envois.
+  let coupe = o.coupe === true ? 1 : typeof o.coupe === 'number' ? o.coupe : 0;
   const etat = (): Etat => ({
     session, accordAJour, revelationAOuvrir: false, annonces: [], defi: null,
     voies: { apple: true, google: false, email: false }, message: { disponible: true },
@@ -103,7 +104,7 @@ function serveur(o: {
         return enveloppe(faits < 3 ? { etat: 'texte', mode, invitant: mode === 'invite' ? THOMAS : null, rang: faits + 1, texte: texteDe(faits + 1),
           reprise: o.reprises?.[faits] ?? null } : { etat: 'finie' });
       case 'POST /api/entree/repondre': {
-        if (coupe) { coupe = false; return null; }
+        if (coupe > 0) { coupe -= 1; return null; }
         faits += 1;
         const c = d.corps as { pari: number | null };
         return enveloppe(revelationDe(faits as 1, c.pari));
@@ -389,6 +390,37 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       assert.equal(envois.length, 2);
       assert.deepEqual(envois[1], envois[0], 'renvoyé tel quel');
       assert.deepEqual((envois[0] as { pari: number }).pari, 4);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le renvoi échoue aussi : « Pas encore envoyé. Réessaie quand le réseau revient. », et le bouton se touche de nouveau', async () => {
+    const srv = serveur({ lien: OUVERT, coupe: 2 });
+    const o = await ouvrirPage({ pont: lienRecu(), api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await attendreEcran(o.page, 'entree_avis');
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await o.page.getByRole('button', { name: '« Argument numéro 1 du texte 1. »' }).click();
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await o.page.locator('.avis-ligne', { hasText: 'Pas encore envoyé. Garde Elenchos ouvert' }).waitFor();
+      assert.equal(await o.page.getByRole('button', { name: 'Voir sa réponse' }).getAttribute('aria-disabled'), 'true');
+      await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+      await o.page.locator('.avis-ligne', { hasText: 'Pas encore envoyé. Réessaie quand le réseau revient.' }).waitFor();
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.notEqual(await o.page.getByRole('button', { name: 'Voir sa réponse' }).getAttribute('aria-disabled'), 'true');
+      assert.ok(!(await texte(o.page)).includes('il réessaie'), 'plus de promesse d’un renvoi');
+      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await attendreEcran(o.page, 'entree_revele');
+      const envois = srv.corpsDe('POST /api/entree/repondre').map((x) => x.corps);
+      assert.equal(envois.length, 3);
+      assert.deepEqual(envois[2], envois[0], 'le choix figé, renvoyé tel quel');
     } finally {
       await o.fermer();
     }

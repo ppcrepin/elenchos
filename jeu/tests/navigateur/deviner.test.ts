@@ -327,6 +327,30 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       await o.fermer();
     }
   });
+
+  test('le renvoi échoue aussi : « Pas encore envoyé. Réessaie quand le réseau revient. », et la manche se touche de nouveau', async () => {
+    const srv = serveur({ avant: aujourdhui(manche()), geste: (n) => (n <= 2 ? null : undefined) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await carteNo(o.page, 'k1').getByRole('button', { name: 'Inès' }).click();
+      await attendre(async () => (await texte(o.page)).includes('Pas encore envoyé. Garde Elenchos ouvert : il réessaie.'));
+      // Jusqu'au renvoi, la manche est figée : un toucher ne part pas.
+      await carteNo(o.page, 'k1').getByRole('button', { name: 'Inès' }).click();
+      assert.equal(srv.corpsDe('POST /api/deviner/poser').length, 1);
+      await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+      await attendre(async () => (await texte(o.page)).includes('Pas encore envoyé. Réessaie quand le réseau revient.'));
+      assert.ok(!(await texte(o.page)).includes('il réessaie'), 'plus de promesse d’un renvoi');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.equal(srv.corpsDe('POST /api/deviner/poser').length, 2);
+      await carteNo(o.page, 'k1').getByRole('button', { name: 'Inès' }).click();
+      await attendre(async () => (await carteNo(o.page, 'k1').getByRole('button', { name: 'Inès' }).getAttribute('aria-pressed')) === 'true');
+      assert.equal(srv.corpsDe('POST /api/deviner/poser').length, 3);
+      assert.ok(!(await texte(o.page)).includes('Pas encore envoyé'));
+    } finally {
+      await o.fermer();
+    }
+  });
 });
 
 describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ; D-114, point 2)', () => {

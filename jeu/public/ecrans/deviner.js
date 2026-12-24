@@ -104,7 +104,8 @@ const A_RELIRE = new Set(['deja_validee', 'carte_inconnue', 'visage_non_propose'
 
 /**
  * Un geste de Deviner : il part, et son Aujourd'hui remplace l'écran. Sans réponse (pas de réseau), il est renvoyé une
- * fois, tel quel ; le serveur ne fait pas de doublon (CONTRAT.md, 1.7).
+ * fois, tel quel ; le serveur ne fait pas de doublon (CONTRAT.md, 1.7). Si le renvoi échoue aussi, les gestes se
+ * touchent de nouveau, sous « Pas encore envoyé. Réessaie quand le réseau revient. ».
  * @param {Gestes} g @param {RouteDeviner} route @param {any} envoi @param {boolean} [renvoi]
  */
 async function envoyer(g, route, envoi, renvoi = false) {
@@ -119,7 +120,8 @@ async function envoyer(g, route, envoi, renvoi = false) {
     if (pour !== generation) return;
     if (!r.joint) {
       memoire.enAttente = { route, envoi, renvoye: renvoi };
-      memoire.avis = C.reseau.pasEnvoye;
+      // Le renvoi a échoué aussi : les gestes se touchent de nouveau, et rien ne repart tout seul.
+      memoire.avis = renvoi ? C.reseau.pasEnvoyeReessaie : C.reseau.pasEnvoye;
       if (!renvoi) attendreLeReseau(g);
       return;
     }
@@ -333,7 +335,10 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
       corps: [entete(a), repereEtVides(a), bandeauArrivee(a, g), bandeauIncomplet(a), label(nomDeLaManche(e)), h('div', { 'aria-busy': 'true' }), avis(memoire.avis)],
     });
   }
-  const inactif = vue.occupe || memoire.occupe || memoire.enAttente !== null;
+  // Un geste parti sans réponse fige la manche jusqu'à l'unique renvoi ; s'il échoue aussi, les gestes se touchent de
+  // nouveau, comme « Valider » dans Répondre et le bouton du défi (N18) : sans cela, la manche restait figée sous une
+  // ligne qui promettait un renvoi déjà passé.
+  const inactif = vue.occupe || memoire.occupe || (memoire.enAttente !== null && !memoire.enAttente.renvoye);
   // Une réponse par écran (D-114, point 2) : la réponse montrée est gardée par manche ; « Réponse suivante » et la
   // rangée y mènent ; « Passer » mène à la suivante, sauf sur la dernière.
   const cle = `${a.jour}:${e.cercle.id}`;

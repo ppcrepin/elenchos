@@ -492,7 +492,7 @@ describe('Après 18h : le refus, la réponse en retard ; sans réseau (N18)', ()
       await attendreEcran(o.page, 'repondre');
       await choisir(o.page, 'Favorable', '« Les agents ne peuvent pas tout voir. »');
       await o.page.getByRole('button', { name: 'Valider' }).click();
-      await attendre(async () => (await texte(o.page)).includes('Pas encore envoyé : pas de connexion. Garde Elenchos ouvert, ça partira dès que le réseau revient.'));
+      await attendre(async () => (await texte(o.page)).includes('Pas encore envoyé. Garde Elenchos ouvert : il réessaie.'));
       assert.deepEqual(await verifierEcran(o.page), []);
       // Le choix reste et ne peut plus changer ; « Valider » attend le renvoi.
       assert.equal(await o.page.getByRole('button', { name: 'Changer', exact: true }).count(), 0);
@@ -502,6 +502,29 @@ describe('Après 18h : le refus, la réponse en retard ; sans réseau (N18)', ()
       await attendreEcran(o.page, 'en_attendant');
       assert.deepEqual(srv.corpsDe('POST /api/repondre'), [{ texte: 'T05', position: 4, raison: 2 }, { texte: 'T05', position: 4, raison: 2 }]);
       assert.equal(srv.corpsDe('POST /api/duree-raison').length, 1);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le renvoi échoue aussi : « Pas encore envoyé. Réessaie quand le réseau revient. », et « Valider » se touche de nouveau', async () => {
+    const srv = serveur({ avant: aRepondre(), apres: enAttendant(), reponse: (n) => (n <= 2 ? null : enveloppe({ aujourdhui: enAttendant(), enRetard: null })) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'repondre');
+      await choisir(o.page, 'Favorable', '« Les agents ne peuvent pas tout voir. »');
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await attendre(async () => (await texte(o.page)).includes('Pas encore envoyé. Garde Elenchos ouvert : il réessaie.'));
+      await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+      await attendre(async () => (await texte(o.page)).includes('Pas encore envoyé. Réessaie quand le réseau revient.'));
+      assert.ok(!(await texte(o.page)).includes('il réessaie'), 'plus de promesse d’un renvoi');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      // Le choix reste figé ; « Valider » se touche de nouveau.
+      assert.equal(await o.page.getByRole('button', { name: 'Changer', exact: true }).count(), 0);
+      assert.notEqual(await o.page.getByRole('button', { name: 'Valider' }).getAttribute('aria-disabled'), 'true');
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await attendreEcran(o.page, 'en_attendant');
+      assert.equal(srv.corpsDe('POST /api/repondre').length, 3);
     } finally {
       await o.fermer();
     }

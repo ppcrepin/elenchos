@@ -312,7 +312,8 @@ async function envoyer(vue, g, renvoi = false) {
     const r = await g.appeler('POST /api/entree/repondre', envoi);
     if (!r.joint) {
       memoire.enAttente = { envoi, renvoye: renvoi };
-      memoire.avis = C.reseau.pasEnvoye;
+      // Le renvoi a échoué aussi : le bouton se touche de nouveau, et rien ne repart tout seul.
+      memoire.avis = renvoi ? C.reseau.pasEnvoyeReessaie : C.reseau.pasEnvoye;
       if (!renvoi) attendreLeReseau(vue, g);
       return;
     }
@@ -344,7 +345,7 @@ function attendreLeReseau(vue, g) {
     clearTimeout(minuterie);
     const x = memoire.enAttente;
     if (x === null || x.renvoye || memoire.texte?.texte.id !== x.envoi.texte) return;
-    if (memoire.occupe) { x.renvoye = true; g.rendre(); return; }
+    if (memoire.occupe) { x.renvoye = true; memoire.avis = C.reseau.pasEnvoyeReessaie; g.rendre(); return; }
     void envoyer(vue, g, true);
   };
   window.addEventListener('online', relancer);

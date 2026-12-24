@@ -288,7 +288,8 @@ async function envoyer(g, envoi, secondes, renvoi) {
     if (pour !== generation) return;
     if (!r.joint) {
       memoire.enAttente = { envoi, secondes, renvoyee: renvoi };
-      memoire.avis = C.reseau.pasEnvoye;
+      // Le renvoi a échoué aussi : « Valider » se touche de nouveau, et rien ne repart tout seul.
+      memoire.avis = renvoi ? C.reseau.pasEnvoyeReessaie : C.reseau.pasEnvoye;
       if (!renvoi) attendreLeReseau(g);
       return;
     }
