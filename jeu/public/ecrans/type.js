@@ -65,7 +65,9 @@
  *  @typedef {'messagerie' | 'navigateur' | null} HorsDeChrome */
 
 /**
- * Les gestes que seul un navigateur sait faire.
+ * Les gestes que seul un navigateur sait faire. `depuisLIcone` est facultatif : le `natif-web.js` d'avant ne l'a pas, et
+ * une page peut le prendre avec les écrans d'après, pendant le chevauchement d'une mise en ligne (ecrans/repondre.js,
+ * `phrasesDuMessage`, qui le vérifie).
  * @typedef {{
  *   messagesPossibles: () => boolean,
  *   messageImpossible: () => boolean,
@@ -79,7 +81,7 @@
  *   recharger: () => void,
  *   telecharger: (nom: string, contenu: string) => boolean,
  *   horsDeChrome: () => HorsDeChrome,
- *   depuisLIcone: () => boolean,
+ *   depuisLIcone?: () => boolean,
  *   icone: {
  *     proposable: () => boolean,
  *     noterProposee: () => void,

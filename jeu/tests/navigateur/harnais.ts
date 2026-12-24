@@ -150,6 +150,11 @@ export type ReglagesWeb = {
   /** Les pages de ce contexte n'entendent pas l'événement `storage` (porte-web.test.ts, `deuxPages`) : un écouteur posé
    *  avant chaque page, le premier à la cible, l'arrête. */
   sourdeAuStockage?: boolean;
+  /** Un `natif-web.js` d'une version passée, qui n'a pas encore ces gestes : le chevauchement d'une mise en ligne, où une
+   *  page prend les écrans d'après avec le pont d'avant (revue des corrections de l'intégration 1, constat A). Le vrai
+   *  fichier est servi, ces gestes retirés de `PORTE_WEB` au chargement. Un nom que le pont d'aujourd'hui n'a pas fait
+   *  lever le fichier : la page ne se dessine pas, et le test échoue au lieu d'essayer autre chose. */
+  sansLesGestes?: readonly string[];
 };
 
 export type PageOuverte = {
@@ -535,6 +540,21 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
     refusees.push(`${route.request().method()} ${u.origin}`);
     return route.abort('blockedbyclient');
   });
+  if (w.sansLesGestes !== undefined) {
+    const noms = JSON.stringify(w.sansLesGestes);
+    await contexte.route((u) => u.origin === adresse && u.pathname === '/jouer/natif-web.js', async (route) => {
+      const r = await route.fetch();
+      const corps = await r.text();
+      const debut = 'const PORTE_WEB = Object.freeze({';
+      if (corps.split(debut).length !== 2) {
+        erreurs.push(`harnais : « ${debut} » doit être une fois exactement dans natif-web.js`);
+        return route.fulfill({ status: 500, body: '' });
+      }
+      // `Object.freeze({ … });` devient `((o) => { … })({ … });` : la fin du fichier ne change pas.
+      const retire = `const PORTE_WEB = ((o) => { for (const n of ${noms}) { if (!(n in o)) throw new Error('harnais : pas de geste ' + n); delete o[n]; } return Object.freeze(o); })({`;
+      return route.fulfill({ response: r, body: corps.replace(debut, retire) });
+    });
+  }
   await contexte.addInitScript({ content: fauxDuNavigateur(w.notifications ?? 'a_demander', w.abonnement, w.desabonnementMuet === true) });
   if (w.depuisLIcone) {
     await contexte.addInitScript({ content: `(() => {

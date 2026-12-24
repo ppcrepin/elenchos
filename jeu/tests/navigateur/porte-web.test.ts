@@ -1024,6 +1024,13 @@ describe('le message de 18h dans Chrome (C7)', () => {
     }
   });
 
+  test('le chevauchement d’une mise en ligne : les écrans d’après avec le natif-web.js d’avant, sans `depuisLIcone` ; l’attente se dessine, avec les phrases de l’onglet aux trois endroits', async () => {
+    // Revue des corrections de l'intégration 1, constat A : sans la garde de `phrasesDuMessage`, le dessin de l'attente
+    // levait, et l'écran restait figé. Dans la fenêtre de l'icône, le pont d'avant ne sait pas la reconnaître : le jeu
+    // retombe sur les phrases de l'onglet, fausses là, mais l'écran vit ; un rechargement après la mise en ligne répare.
+    await ligneDesCinqSecondesPuisRefus({ depuisLIcone: true, sansLesGestes: ['depuisLIcone'] }, ONGLET, false);
+  });
+
   test('une réponse « à demander » (le bandeau de Chrome ignoré) : le bloc revient à l’explication et au bouton ; rien ne s’ouvre sans un nouveau toucher', async () => {
     const srv = serveur({ depart: 'compte' });
     const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'retenues' } });
@@ -2040,6 +2047,18 @@ describe('le harnais de la porte web (revue de code de l’intégration du 24 d�
       assert.match(issue.erreur.message, new RegExp(`\\b${nom}\\b`));
     });
   }
+
+  test('« sansLesGestes » : un geste que le pont n’a pas fait lever le fichier, nommé ; la page ne se dessine pas', async () => {
+    // Sinon un test du chevauchement passerait sans avoir rien retiré (revue des corrections de l'intégration 1, constat A).
+    const o = await ouvrirPage({ porte: 'web', api: serveur({ depart: 'compte' }).repondre, web: { jeton: COMPTE, sansLesGestes: ['pasUnGeste'] } });
+    try {
+      await attendre(async () => o.erreurs.length > 0);
+      assert.deepEqual(o.erreurs, ['erreur de la page : harnais : pas de geste pasUnGeste']);
+      assert.equal(await o.page.locator('section.ecran').count(), 0);
+    } finally {
+      await o.fermer();
+    }
+  });
 
   test('témoin : sans ces options, la porte web s’ouvre', async () => {
     const o = await ouvrirPage({ porte: 'web', api: serveur({ depart: 'compte' }).repondre, web: { jeton: COMPTE } });

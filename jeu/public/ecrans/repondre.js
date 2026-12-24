@@ -334,9 +334,12 @@ const SIGNE_INFOS = 'ⓘ';
  *  de l'adresse ; dans la fenêtre de l'icône, qui n'en a pas, par l'icône Elenchos de l'écran d'accueil (UX,
  *  message-18h-depuis-l-icone-ux.md, point 1). `depuisLIcone`, pas `icone.installee()`, vraie aussi dans un onglet une
  *  fois l'icône posée. Aux trois endroits qui les posent : le bloc (ici), les Réglages (ecrans/reglages.js) et la ligne
- *  des 5 secondes (app.js). @param {PorteWeb} web */
+ *  des 5 secondes (app.js).
+ *  Pendant le chevauchement d'une mise en ligne, une page peut prendre ces écrans avec le `natif-web.js` d'avant, qui n'a
+ *  pas `depuisLIcone` : sans la garde, le dessin de l'attente levait, et l'écran restait figé sur le précédent (revue des
+ *  corrections de l'intégration 1, constat A). Le jeu retombe alors sur les phrases de l'onglet. @param {PorteWeb} web */
 export function phrasesDuMessage(web) {
-  const icone = web.depuisLIcone();
+  const icone = typeof web.depuisLIcone === 'function' && web.depuisLIcone();
   return {
     refuse: icone ? W.message.refuseIcone : W.message.refuse,
     rienAffiche: icone ? W.message.rienAfficheIcone : W.message.rienAffiche,
