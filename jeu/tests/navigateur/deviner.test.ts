@@ -648,6 +648,39 @@ describe('deux touchers rapides sur une feuille qui monte du bas : le second ne 
     assert.fail(`aucun toucher entre 205 et 290 ms : ${ecarts.join(', ')} ms`);
   });
 
+  // Un doigt posé sur « Passer » pendant la garde, puis parti en défilement (son toucher annulé) : un clic au clavier,
+  // la garde passée, dans la seconde qui suit, marche (revue de code du cinquième tour du lot A, remarque 10). Le toucher
+  // est un vrai toucher de Chromium (début, puis annulation), non un événement écrit par la page.
+  test('un doigt parti en défilement pendant la garde n’avale pas le clic au clavier qui suit', async () => {
+    const srv = serveur({ avant: CACHEE });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await allerA(o.page, 3);
+      await o.page.getByRole('button', { name: 'Relire' }).click();
+      await o.page.waitForSelector('.feuille');
+      const bouton = carteNo(o.page, 'k3').getByRole('button', { name: 'Passer' });
+      const passer = await centre(bouton);
+      const cdp = await o.contexte.newCDPSession(o.page);
+      await o.page.evaluate("window.__annules = 0; document.addEventListener('pointercancel', () => { window.__annules += 1; }, true)");
+      const t0 = Date.now();
+      await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: passer.x, y: passer.y }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+      assert.ok(Date.now() - t0 < 280, `le doigt posé et parti à ${Date.now() - t0} ms, pendant la garde`);
+      assert.equal(await o.page.evaluate('window.__annules'), 1, 'le toucher est annulé');
+      await o.page.waitForTimeout(Math.max(0, 450 - (Date.now() - t0)));
+      await bouton.focus();
+      await o.page.keyboard.press('Enter');
+      assert.ok(Date.now() - t0 < 900, `le clic au clavier à ${Date.now() - t0} ms, dans la seconde`);
+      await attendre(async () => srv.corpsDe('POST /api/deviner/passer').length === 1, 2000);
+      await cdp.detach();
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   // Échap ferme la feuille, comme son voile (revue de code du cinquième tour du lot A, constat 2) : la main revient au
   // bouton qui a ouvert, et la garde de 0,3 s s'applique, puisque c'est le voile qui est actionné.
   test('Échap ferme « Relire », comme le voile : la main revient à « Relire » ; un toucher aussitôt est arrêté, le suivant marche', async () => {

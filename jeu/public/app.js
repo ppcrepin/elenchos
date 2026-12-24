@@ -123,6 +123,10 @@ let toucheArreteA = null;
 document.addEventListener('pointerdown', () => {
   toucheArreteA = performance.now() < gardeApresFeuille ? performance.now() : null;
 }, true);
+// Un doigt posé pendant la garde, puis parti en défilement : le navigateur annule son toucher, qu'aucun clic ne suivra.
+// Sa marque part avec lui ; sinon un clic sans doigt dans la seconde (clavier, VoiceOver) serait avalé (revue de code
+// du cinquième tour du lot A, remarque 10).
+document.addEventListener('pointercancel', () => { toucheArreteA = null; }, true);
 document.addEventListener('click', (e) => {
   const maintenant = performance.now();
   const arrete = toucheArreteA !== null && maintenant - toucheArreteA < 1000;
