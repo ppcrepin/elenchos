@@ -138,6 +138,16 @@ document.addEventListener('click', (e) => {
 }, true);
 // Le toucher arrêté ne prend pas non plus la main : elle reste sur le bouton qui a ouvert la feuille.
 document.addEventListener('mousedown', (e) => { if (performance.now() < gardeApresFeuille) e.preventDefault(); }, true);
+// Échap ferme la feuille ouverte, comme son voile : le geste attendu d'une fenêtre modale au clavier, sur la porte web
+// comme avec un clavier branché à l'iPhone (revue de code du cinquième tour du lot A, constat 2). C'est le voile qui est
+// actionné, par un clic : la garde de 0,3 s part de lui, et la main revient au bouton qui a ouvert, comme au doigt.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  const voile = document.querySelector('#application .feuille-fond > .voile');
+  if (!(voile instanceof HTMLElement)) return;
+  e.preventDefault();
+  voile.click();
+});
 
 /** Le bouton qui a ouvert la feuille montrée : sa marque (`data-ouvre`, que portent les boutons qui ouvrent une même
  *  feuille, comme « Devine aussi pourquoi » et « Changer »), sinon son nom et son rang parmi ceux du même nom.

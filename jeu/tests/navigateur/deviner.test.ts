@@ -615,6 +615,37 @@ describe('deux touchers rapides sur une feuille qui monte du bas : le second ne 
     }
   });
 
+  // Échap ferme la feuille, comme son voile (revue de code du cinquième tour du lot A, constat 2) : la main revient au
+  // bouton qui a ouvert, et la garde de 0,3 s s'applique, puisque c'est le voile qui est actionné.
+  test('Échap ferme « Relire », comme le voile : la main revient à « Relire » ; un toucher aussitôt est arrêté, le suivant marche', async () => {
+    const srv = serveur({ avant: CACHEE });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await allerA(o.page, 3);
+      await o.page.getByRole('button', { name: 'Relire' }).click();
+      await o.page.waitForSelector('.feuille');
+      const passer = await centre(carteNo(o.page, 'k3').getByRole('button', { name: 'Passer' }));
+      await o.page.keyboard.press('Escape');
+      await attendre(async () => (await o.page.locator('.feuille').count()) === 0, 1000);
+      assert.equal(await main(o.page), 'Relire');
+      assert.equal(await o.page.locator('[inert]').count(), 0);
+      await o.page.mouse.click(passer.x, passer.y);
+      await o.page.waitForTimeout(150);
+      assert.deepEqual(srv.corpsDe('POST /api/deviner/passer'), [], 'pendant la garde, rien ne part');
+      await o.page.waitForTimeout(250);
+      await o.page.mouse.click(passer.x, passer.y);
+      await attendre(async () => srv.corpsDe('POST /api/deviner/passer').length === 1, 2000);
+      // Sans feuille, Échap ne fait rien.
+      await o.page.keyboard.press('Escape');
+      await o.page.waitForTimeout(200);
+      assert.equal(await o.page.locator('section.ecran').getAttribute('data-ecran'), 'deviner');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('deux touchers sur « Choisir », sur la dernière réponse : « Valider », découvert, reste gris et sans effet 0,6 s, puis répond', async () => {
     const srv = serveur({ avant: CACHEE });
     const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
