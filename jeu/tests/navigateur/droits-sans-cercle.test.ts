@@ -665,10 +665,16 @@ describe('la ligne de la carte refusée, dans la rangée du message de 18h (regl
     });
   }
 
-  test('la carte acceptée : la marque part avec l’accord, plus de ligne', async () => {
+  test('la carte acceptée : la marque part avec l’accord ; les Réglages, déjà lus avec la ligne, relus sans elle (CONTRAT.md, 2.12)', async () => {
     const srv = serveur({ cercles: [FAMILLE, AMIS], accordAJour: false });
-    const p = await ouvrir(srv);
+    const p = await versLesReglagesDuRefus(srv);
     try {
+      assert.equal((await laLigne(p))?.texte, CARTE, 'la ligne, avant l’accord');
+      // « ← Retour » au refus, « Retour » à la carte, puis « J’accepte ». Les Réglages déjà lus portaient
+      // `carteRefusee` : Moi les relit (`chargerMoi` ; vérifié : sans cette relecture, la ligne reste).
+      await p.page.locator('section.ecran .corps').getByRole('button', { name: /Retour/ }).first().click();
+      await attendreEcranCharge(p.page, 'entree_refus');
+      await p.page.locator('section.ecran .bas').getByRole('button', { name: 'Retour', exact: true }).click();
       await attendreEcranCharge(p.page, 'entree_carte');
       await p.page.getByRole('button', { name: /accepte/ }).click();
       await attendreEcran(p.page, 'aujourdhui');

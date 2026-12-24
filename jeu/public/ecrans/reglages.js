@@ -701,7 +701,9 @@ function dessinerReglages(vue, g, r, onglets) {
   //   Elle se lit sur `Reglages.carteRefusee` (CONTRAT.md, 2.12, du lot 7 serveur) : la marque posée par l'écran de la
   //   carte (ecrans/entree.js, `marquerLaCarte`) et l'accord pas à jour, la règle même qui retient les messages ; jamais
   //   sur l'état seul, qui ne dit pas si la marque est posée (revue des phases 3 et 4, constat 2). Absent (le contrat de
-  //   cette branche, un serveur plus ancien), il se lit faux. Éteint, elle part ; rallumé, elle revient. La ligne
+  //   cette branche, un serveur plus ancien), il se lit faux. Les Réglages se relisent à chaque ouverture de Moi et à
+  //   chaque nouvel état (`chargerMoi`) : l'accord donné, la ligne part (CONTRAT.md, 2.12 : « il relit les Réglages
+  //   après l'accord »). Éteint, elle part ; rallumé, elle revient. La ligne
   //   d'accord ne se montre qu'interrupteur éteint, celle-ci qu'allumé : jamais les deux.
   const allume = messageAllume(vue, r);
   const impossible = g.web ? g.web.messageImpossible() : false;
