@@ -9,7 +9,8 @@
 // jour : une vraie alerte peut encore partir le même jour. Il n'affiche que « Essai envoyé à N appareil(s). », ou la
 // raison de l'échec ; jamais un pseudo, un numéro ni une date. Sans cet essai, le porteur découvrirait un réglage faux
 // le jour d'une vraie panne. À refaire après un « Tout effacer » de son compte, et après une restauration (Juridique,
-// docs/etape-6/rapports/alerte-porteur-menage-juridique.md, partie 4) : le guide le dit.
+// docs/etape-6/rapports/alerte-porteur-menage-juridique.md, partie 4) : le guide le dira (à écrire ; D-126,
+// « À aligner »).
 //
 // **Il ne se lance qu'après 18h30, heure de Paris, et avant minuit** (D-126 point 8 d, suggestion de Juridique retenue
 // par délégation ; **à confirmer par UX et Back-end**). Après 17h30, aucune vraie alerte ne part : un message envoyé
