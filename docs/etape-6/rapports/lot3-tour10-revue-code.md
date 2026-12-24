@@ -53,4 +53,4 @@ Aucun fichier sous `jeu/src/base/migrations/` ne change entre `958c377` et `13f4
 - La contre-épreuve B bis est ma lecture de « retirer toutes les réponses en retard du second portrait » : `filter((x) => !x.enRetard)` à la place de `filter((x) => x !== retard)`.
 - Je n'ai pas refait à la main les calculs de W et de centre (9,5 ; 0,48 ; 6,5 / 14,5) : les contre-épreuves montrent que les joueurs sont bien du côté dit.
 - Revue faite sur un autre modèle que celui des auteurs : un second regard, pas un regard indépendant.
-- Ménage fait : base arrêtée, `(base jetable de la revue)` et `(copie de sonde de la revue)` effacés, aucun processus détaché. Rien n'est modifié dans `/home/user/elenchos`. Les quatre fichiers modifiés sous `jeu/outils/video/` y étaient avant cette revue et ne viennent pas d'elle.
+- Ménage fait : base arrêtée, `(base jetable de la revue)` et `(copie de sonde de la revue)` effacés, aucun processus détaché. Rien n'est modifié dans le dépôt. Les quatre fichiers modifiés sous `jeu/outils/video/` y étaient avant cette revue et ne viennent pas d'elle.
