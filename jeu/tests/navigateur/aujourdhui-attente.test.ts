@@ -27,8 +27,12 @@ const v = (id: string, pseudo: string, rond: string) => ({ id, pseudo, rond });
 const MARTIN = { id: 'c-martin', nom: 'Les Martin' };
 const THOMAS = v('m-thomas', 'Thomas', 'T');
 /** La plus longue des phrases du jour des maquettes : deux lignes sur l'iPhone SE. */
-const PHRASE = 'Aujourd’hui, tu as fait passer la solidarité collective avant la responsabilité individuelle.';
+/** La phrase du jour la plus longue, 100 signes (revue de code du lot A, constat 5). */
+const PHRASE = 'Aujourd’hui, tu as donné du poids à la solidarité collective comme à la responsabilité individuelle.';
 const DEUX = [v('m-hugo', 'Hugo', 'H'), v('m-ines', 'Inès', 'I')];
+/** Des noms de cercle de 40 signes, le plafond du serveur. */
+const C40 = 'Les cousins de la branche Dupont-Lefebre';
+const C40B = 'Amis du club de randonnée de la Vallée 1';
 const SIX = [v('a', 'Hugo', 'H'), v('b', 'Inès', 'I'), v('c', 'Paul', 'P'), v('d', 'Léa', 'L'), v('e', 'Marc', 'M'), v('f', 'Zoé', 'Z')];
 const TEXTE: EtapeRepondre['texte'] = {
   id: 'T09', titre: 'Des bancs dans chaque parc',
@@ -421,7 +425,40 @@ describe('l’attente se voit d’un bloc, sans défiler (D-112)', () => {
         { revoirRevelation: 'revoir', repere: { deviner: 'rien', repondre: 'fait', cercles: [{ nom: 'Famille', etat: 'fait' }, { nom: 'Amis', etat: 'fait' }] } }) },
     // Hors de la liste, nommé dans le rapport du lot A : 1.13 avec deux cercles incomplets, « Revoir » ET le défi d'un
     // troisième cercle dépasse encore de 22 px sur l'iPhone SE (le cas le plus chargé qu'on sache construire).
+    // Les plafonds du serveur : des pseudos de 24 signes, des noms de cercle de 40.
+    { cas: '2.5, deux cercles aux noms de 40 signes, des pseudos de 24, « Revoir », un défi',
+      a: attente({ dejaJoue: [{ cercle: C40, visages: [v('p1', 'Marie-Charlotte Dupontel', 'M'), v('p2', 'Jean-Baptiste Lefebvrier', 'J')] },
+        { cercle: C40B, visages: [v('p3', 'Anne-Sophie Vandenberghe', 'A')] }] },
+      { revoirRevelation: 'revoir', repere: { deviner: 'fait', repondre: 'fait', cercles: [{ nom: C40, etat: 'fait' }, { nom: C40B, etat: 'fait' }] } }), defi: true },
   ];
+  // La revue de code du lot A (constat 5) : 1.13, « Tu as rejoint Famille. », le vote, le message à demander et un défi,
+  // avec la phrase de 100 signes. Mesuré le 24 décembre 2026, ce qui défile (`defile`) : 8 px en 375 × 667, 11 px en
+  // 360 × 640, rien en 360 × 780 ni sur l'iPhone 15 ; le test tombe s'il défile davantage. Aucun bouton sous le pli,
+  // « Inviter un proche » en bas. Signalé, sans coupe : aucune décision ne le règle encore.
+  // De même avec le nom de cercle le plus long (40 signes), le plafond du serveur.
+  const CHARGES = [
+    incomplet({ compteARebours: 'revelation', ceSoir: 'vote' }, { arrivee: { cercle: { id: 'c-famille', nom: 'Famille' } } }),
+    incomplet({ compteARebours: 'revelation', ceSoir: 'vote' }, { arrivee: { cercle: { id: 'c-long', nom: C40 } } }),
+  ];
+  for (const [f, defile] of [[SE, [8, 8]], [A640, [11, 11]], [A360, [0, 0]], [I15, [0, 0]]] as const) {
+    test(`${f.nom} : 1.13, « Tu as rejoint Famille. » (puis un nom de 40 signes), le vote, le message à demander, un défi, la phrase de 100 signes`, async (t) => {
+      for (const [i, a] of CHARGES.entries()) {
+        const o = await ouvrir(a, { format: f, defi: true });
+        try {
+          await attendreEcran(o.page, 'en_attendant');
+          await posee(o.page);
+          const p = await pli(o.page);
+          t.diagnostic(`état ${i + 1} : défile de ${p.deborde} px`);
+          assert.ok(p.deborde <= (defile[i] ?? 0), `état ${i + 1} : ${p.deborde} px (mesuré ${defile[i]})`);
+          assert.deepEqual(p.caches, []);
+          assert.deepEqual(await verifierEcran(o.page), []);
+        } finally {
+          await o.fermer();
+        }
+      }
+    });
+  }
+
   for (const f of FORMATS) {
     for (const theme of ['clair', 'sombre'] as Theme[]) {
       test(`${f.nom}, ${theme} : ${ETATS.length} états d’attente, rien sous le pli`, async () => {

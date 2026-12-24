@@ -26,6 +26,7 @@ import { after, describe, test } from 'node:test';
 import type {
   BilanEntree, CarteAccord, Droits, Etat, LienOuvert, ModeEntree, Reglages, ReponseAffichee, RevelationEntree, TexteARepondre, Visage,
 } from '../../src/contrat.ts';
+import { composerLaCarte } from '../../src/serveur/accord.ts';
 import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
 
 after(fermerLesNavigateurs);
@@ -38,10 +39,9 @@ const texteDe = (n: number): TexteARepondre => ({
   lignes: ['Une mesure inventée pour l’essai.', 'Elle ne décrit aucun vrai texte.', 'Ses effets seraient évalués au bout de trois ans.'],
   raisons: [1, 2, 3, 4].map((rang) => ({ rang: rang as 1, texte: `Argument numéro ${rang} du texte ${n}.` })),
 });
-const CARTE: CarteAccord = {
-  version: '1', empreinte: 'e'.repeat(64), titre: 'Avant ta première réponse',
-  paragraphes: ['Tes réponses révèlent tes opinions politiques.', 'Seul ton cercle les voit.', 'Elenchos est publié à titre personnel par Prénom Nom.'],
-};
+/** La vraie carte, celle que le serveur compose (src/serveur/accord.ts), pour que les mesures du « d'un bloc » portent
+ *  sur sa vraie longueur (revue de code du lot A, constat 5). */
+const CARTE: CarteAccord = { version: '1', ...composerLaCarte('Prénom Nom') };
 const revelationDe = (rang: 1 | 2 | 3, pari: number | null): RevelationEntree => ({
   rang,
   pari: pari === null ? null : { position: pari as 1, verdict: rang === 2 ? 'faux' : 'juste' },
@@ -198,7 +198,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
           // Retour à l'avis, la position gardée ; la session provisoire est dans le trousseau, et seulement elle.
           await verifie(page, 'entree_avis');
           assert.equal(await page.locator('.opt[aria-pressed="true"]').innerText(), 'Favorable');
-          assert.deepEqual(srv.corpsDe('POST /api/accord').map((x) => x.corps), [{ version: '1', empreinte: 'e'.repeat(64), quinzeAnsEtPlus: true, jeton: JETON }]);
+          assert.deepEqual(srv.corpsDe('POST /api/accord').map((x) => x.corps), [{ version: '1', empreinte: CARTE.empreinte, quinzeAnsEtPlus: true, jeton: JETON }]);
           assert.equal(await page.evaluate('globalThis.__fauxPont.trousseau()'), PROVISOIRE);
           for (let n = 1; n <= 3; n++) {
             if (n > 1) {
@@ -820,6 +820,25 @@ describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur u
         await verifie(o.page, 'entree_texte');
         assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] });
         assert.deepEqual(await carteDuTexte(o.page), { cadre: true, centre: true, lignesAjoutees: [] });
+        assert.deepEqual(await verifierEcran(o.page), []);
+      } finally {
+        await o.fermer();
+      }
+    });
+
+    // La vraie carte d'accord (revue de code du lot A, constat 5) : mesurée à 46 px de reste en 375 × 667 et 51 px en
+    // 360 × 640 ; le test le prouve à la plus petite taille aussi.
+    test(`${theme} : en 360 × 640, la vraie carte d’accord, rien sous le pli, le bouton en bas`, async () => {
+      const lien = { ...OUVERT, invitant: JB, premierTexte: LONG };
+      const srv = serveur({ lien, mode: lien.mode });
+      const o = await ouvrirPage({ taille: 'iphoneSE', theme, ecran: { width: 360, height: 640 }, pont: lienRecu(), api: srv.repondre });
+      try {
+        await verifie(o.page, 'entree_texte');
+        await versLAvis(o.page);
+        await o.page.getByRole('button', { name: 'Très favorable' }).click();
+        await verifie(o.page, 'entree_carte');
+        assert.ok((await texte(o.page)).includes(m(CARTE.paragraphes[1] ?? '').replace(/\s+/g, ' ')), 'la vraie carte');
+        assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] });
         assert.deepEqual(await verifierEcran(o.page), []);
       } finally {
         await o.fermer();
