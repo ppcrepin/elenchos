@@ -192,6 +192,47 @@ describe('l’onglet Moi de l’étape 2, puis les Réglages (5.7)', () => {
   }
 });
 
+/** Le Cercle ouvert sur Famille, avec un serveur dont le test retient des réponses, et les gestes des tests de lectures
+ *  croisées (revue de la phase 11, constat 2). */
+async function leCercleQuiRetient() {
+  let retenir: (d: Demande) => boolean = () => false;
+  const retenues: ((r: Awaited<ReturnType<Repondeur>>) => void)[] = [];
+  const srv = serveur({ panne: (d) => (retenir(d) ? new Promise((rendre) => { retenues.push(rendre); }) : undefined) });
+  const p = await ouvrirPage({ pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
+  const page = p.page;
+  const h1 = 'section.ecran[data-ecran="cercle"] h1';
+  await attendreEcran(page, 'aujourdhui');
+  await page.getByRole('button', { name: 'Le Cercle' }).click();
+  await page.locator(h1, { hasText: 'Famille' }).waitFor();
+  return {
+    ...p, srv, retenues,
+    /** Retient les demandes que `f` désigne pendant le geste, jusqu'à en tenir `n` en tout. */
+    retenirPendant: async (f: (d: Demande) => boolean, n: number, geste: () => Promise<unknown>) => {
+      retenir = f;
+      await geste();
+      while (retenues.length < n) await page.waitForTimeout(20);
+      retenir = () => false;
+    },
+    voirDe: (id: string) => (d: Demande) => d.route === 'POST /api/cercle/voir' && (d.corps as { cercle: string }).cercle === id,
+    laListe: (d: Demande) => d.route === 'GET /api/cercles',
+    premierPlan: () => page.evaluate("globalThis.__fauxPont.emettre('App', 'resume', {})"),
+    /** Le titre du cercle à l'écran ouvre « Tes cercles », où le test choisit. */
+    choisir: async (nom: string) => {
+      await page.locator(`${h1} button`).click();
+      const feuille = page.getByRole('dialog', { name: 'Tes cercles' });
+      await feuille.waitFor();
+      await feuille.getByRole('button', { name: nom }).click();
+    },
+    titre: () => page.locator(h1).innerText(),
+    attendreLeTitre: (texte: string) => page.locator(h1, { hasText: texte }).waitFor(),
+    /** Relève chaque titre de Le Cercle dessiné à partir de maintenant ; `titresVus` les rend. */
+    filmerLesTitres: () => page.evaluate(`(() => { const vus = globalThis.__titres = [];
+      new MutationObserver(() => { const h = document.querySelector('${h1}'); const x = h === null ? '' : h.textContent;
+        if (vus[vus.length - 1] !== x) vus.push(x); }).observe(document.getElementById('application'), { childList: true, subtree: true, characterData: true }); })()`),
+    titresVus: () => page.evaluate('globalThis.__titres') as Promise<string[]>,
+  };
+}
+
 describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
   const TROIS = [{ id: 'c-famille', nom: 'Famille' }, { id: 'c-amis', nom: 'Amis' }, { id: 'c-club', nom: 'Club de lecture' }];
 
@@ -454,39 +495,108 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
     }
   });
 
-  // La même règle pour une lecture dépassée qui réussit. Famille à l'écran, une relecture de fond (un retour au premier
-  // plan) attend la réponse de Famille ; le joueur choisit Amis, qui arrive. La réponse de Famille, arrivée ensuite,
-  // ne remplace pas Amis.
-  test('une relecture de Famille en retard, Amis choisi entre-temps : Amis reste', async () => {
-    let retenir = false;
-    const retenues: ((r: Awaited<ReturnType<Repondeur>>) => void)[] = [];
-    const srv = serveur({ panne: (d) => {
-      if (!retenir || d.route !== 'POST /api/cercle/voir' || (d.corps as { cercle: string }).cercle !== 'c-famille') return undefined;
-      return new Promise((rendre) => { retenues.push(rendre); });
-    } });
-    const p = await ouvrirPage({ pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
-    const leTitre = () => p.page.locator('section.ecran[data-ecran="cercle"] h1').innerText();
+  // Revue de la phase 11, constat 2, et sa remarque 1 : deux lectures de Le Cercle qui se croisent. La règle : une réponse
+  // reçue pour le cercle encore choisi se range, sauf si une lecture partie après elle a déjà rangé la même chose (la
+  // liste des cercles, ou le cercle) ; un échec ne se note que s'il vient de la dernière lecture partie, et jamais sur un
+  // cercle déjà à l'écran. Le joueur choisit Amis sur un réseau lent (la lecture A), puis un retour au premier plan
+  // relance une lecture (B).
+  test('(a) la réponse lente d’Amis, puis l’échec d’une relecture plus récente : Amis reste', async () => {
+    const c = await leCercleQuiRetient();
     try {
-      await attendreEcran(p.page, 'aujourdhui');
-      await p.page.getByRole('button', { name: 'Le Cercle' }).click();
-      await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Famille' }).waitFor();
-      retenir = true;
-      await p.page.evaluate("globalThis.__fauxPont.emettre('App', 'resume', {})");
-      while (retenues.length < 1) await p.page.waitForTimeout(20);
-      retenir = false;
-      await p.page.locator('section.ecran[data-ecran="cercle"] h1 button').click();
-      const feuille = p.page.getByRole('dialog', { name: 'Tes cercles' });
-      await feuille.waitFor();
-      await feuille.getByRole('button', { name: 'Amis' }).click();
-      await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Amis' }).waitFor();
-      retenues[0]!(enveloppe(cercleVu('c-famille', 'Famille')));
-      await p.page.waitForTimeout(300);
-      assert.equal(await leTitre(), 'Amis ▾');
-      await verifie(p.page, 'cercle');
+      await c.retenirPendant(c.voirDe('c-amis'), 1, () => c.choisir('Amis'));
+      await c.retenirPendant(c.laListe, 2, c.premierPlan);
+      c.retenues[0]!(enveloppe(cercleVu('c-amis', 'Amis')));
+      await c.attendreLeTitre('Amis');
+      c.retenues[1]!(null);
+      await c.page.waitForTimeout(300);
+      assert.equal(await c.titre(), 'Amis ▾');
+      await verifie(c.page, 'cercle');
     } finally {
-      await p.fermer();
+      await c.fermer();
     }
   });
+
+  test('(b) l’échec d’une relecture plus récente, puis la réponse lente d’Amis : Amis remplace la panne, la main sur son titre', async () => {
+    const c = await leCercleQuiRetient();
+    try {
+      await c.retenirPendant(c.voirDe('c-amis'), 1, () => c.choisir('Amis'));
+      await c.retenirPendant(c.laListe, 2, c.premierPlan);
+      c.retenues[1]!(null);
+      await c.attendreLeTitre('Elenchos ne répond pas');
+      // La main de VoiceOver posée sur « Réessayer », qui part avec la panne : elle doit aller au titre du cercle.
+      await c.page.getByRole('button', { name: 'Réessayer' }).focus();
+      c.retenues[0]!(enveloppe(cercleVu('c-amis', 'Amis')));
+      await c.attendreLeTitre('Amis');
+      assert.equal(await c.titre(), 'Amis ▾');
+      assert.equal(await c.page.evaluate("document.activeElement === document.querySelector('section.ecran[data-ecran=\"cercle\"] h1')"), true);
+      await verifie(c.page, 'cercle');
+    } finally {
+      await c.fermer();
+    }
+  });
+
+  test('(c) l’échec de la lecture ancienne, puis la réponse de la récente : Amis, sans panne entre les deux', async () => {
+    const c = await leCercleQuiRetient();
+    try {
+      await c.retenirPendant(c.voirDe('c-amis'), 1, () => c.choisir('Amis'));
+      await c.retenirPendant(c.voirDe('c-amis'), 2, c.premierPlan);
+      await c.filmerLesTitres();
+      c.retenues[0]!(null);
+      await c.page.waitForTimeout(300);
+      c.retenues[1]!(enveloppe(cercleVu('c-amis', 'Amis')));
+      await c.attendreLeTitre('Amis');
+      const vus = await c.titresVus();
+      assert.deepEqual(vus.filter((x) => x.includes('ne répond pas')), [], `jamais la panne : ${JSON.stringify(vus)}`);
+    } finally {
+      await c.fermer();
+    }
+  });
+
+  test('(d) la réponse de la lecture récente, puis celle de l’ancienne : la récente reste', async () => {
+    const c = await leCercleQuiRetient();
+    try {
+      await c.retenirPendant(c.voirDe('c-amis'), 1, () => c.choisir('Amis'));
+      await c.retenirPendant(c.voirDe('c-amis'), 2, c.premierPlan);
+      c.retenues[1]!(enveloppe(cercleVu('c-amis', 'Amis')));
+      await c.attendreLeTitre('Amis');
+      c.retenues[0]!(enveloppe(cercleVu('c-amis', 'Amis, la vieille réponse')));
+      await c.page.waitForTimeout(300);
+      assert.equal(await c.titre(), 'Amis ▾');
+    } finally {
+      await c.fermer();
+    }
+  });
+
+  // (e) Une réponse ancienne pour un cercle qui n'est plus le choisi : Famille relue au retour au premier plan, Amis
+  // choisi entre-temps. Arrivée après Amis ou avant lui, la réponse de Famille ne se montre jamais.
+  for (const ordre of ['après', 'avant'] as const) {
+    test(`(e) une relecture de Famille en retard, Amis choisi entre-temps, Famille arrivée ${ordre} Amis : Amis, jamais Famille`, async () => {
+      const c = await leCercleQuiRetient();
+      try {
+        await c.retenirPendant(c.voirDe('c-famille'), 1, c.premierPlan);
+        if (ordre === 'après') {
+          await c.choisir('Amis');
+          await c.attendreLeTitre('Amis');
+          await c.filmerLesTitres();
+          c.retenues[0]!(enveloppe(cercleVu('c-famille', 'Famille')));
+          await c.page.waitForTimeout(300);
+        } else {
+          await c.retenirPendant(c.voirDe('c-amis'), 2, () => c.choisir('Amis'));
+          await c.filmerLesTitres();
+          c.retenues[0]!(enveloppe(cercleVu('c-famille', 'Famille')));
+          await c.page.waitForTimeout(300);
+          c.retenues[1]!(enveloppe(cercleVu('c-amis', 'Amis')));
+          await c.attendreLeTitre('Amis');
+        }
+        assert.equal(await c.titre(), 'Amis ▾');
+        const vus = await c.titresVus();
+        assert.deepEqual(vus.filter((x) => x.startsWith('Famille')), [], `jamais Famille : ${JSON.stringify(vus)}`);
+        await verifie(c.page, 'cercle');
+      } finally {
+        await c.fermer();
+      }
+    });
+  }
 
   // La session perdue entre la liste des cercles et la lecture du cercle choisi : pas de phrase du système, qui dirait à
   // tort que le serveur ne répond pas ; l'état passe dehors, comme pour la liste.

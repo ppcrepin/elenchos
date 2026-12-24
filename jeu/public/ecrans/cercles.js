@@ -388,10 +388,11 @@ export async function chargerCercle(_vue, g) {
   // Les barres se lisent dans Le Cercle : il se relit comme l'onglet.
   const pour = generation;
   const lecture = ++derniere;
-  // Une lecture dépassée (l'ancienne session, ou une lecture partie après elle, qui rangera elle-même) ne range rien.
-  const depassee = () => pour !== generation || lecture !== derniere;
   const l = await g.appeler('GET /api/cercles', null);
-  if (depassee()) return;
+  if (pour !== generation) return;
+  // Un échec ne se note que pour la dernière lecture partie : une plus ancienne ne touche ni la panne, ni la demande de
+  // feuille (revue de la phase 10, constat 1). Un cercle déjà à l'écran y reste (`noterLaPanne`).
+  if ((!l.joint || !l.reponse.ok) && lecture !== derniere) return;
   if (!l.joint) { noterLaPanne(null); return; }
   if (!l.reponse.ok) {
     if (l.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
@@ -401,6 +402,9 @@ export async function chargerCercle(_vue, g) {
     else noterLaPanne(l.reponse.erreur);
     return;
   }
+  // Une liste reçue se range, sauf si une lecture partie après elle en a déjà rangé une (revue de la phase 11, constat 2).
+  if (lecture < listeRangee) return;
+  listeRangee = lecture;
   memoire.pasEncoreServi = false;
   // Revenu d'une panne : la main ira au titre du cercle.
   if (memoire.panne !== null) Object.assign(memoire, { panne: null, focus: 'titre' });
@@ -410,7 +414,8 @@ export async function chargerCercle(_vue, g) {
   memoire.choisi = choisi;
   if (choisi === null) { memoire.cercle = null; return; }
   const r = await g.appeler('POST /api/cercle/voir', { cercle: choisi });
-  if (depassee()) return;
+  if (pour !== generation) return;
+  if ((!r.joint || !r.reponse.ok) && lecture !== derniere) return;
   if (!r.joint) { noterLaPanne(null); return; }
   if (!r.reponse.ok) {
     if (r.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
@@ -419,6 +424,12 @@ export async function chargerCercle(_vue, g) {
     else noterLaPanne(r.reponse.erreur);
     return;
   }
+  // Le cercle reçu se range s'il est encore le choisi, et si aucune lecture partie après celle-ci n'en a déjà rangé un :
+  // une réponse lente arrivée après l'échec d'une relecture plus récente n'est plus jetée (revue de la phase 11,
+  // constat 2). Rangé après une panne, il la remplace, et la main ira à son titre.
+  if (choisi !== memoire.choisi || lecture < cercleRange) return;
+  cercleRange = lecture;
+  if (memoire.panne !== null) Object.assign(memoire, { panne: null, focus: 'titre' });
   memoire.cercle = r.reponse.donnees;
   // « Vous êtes trois : le cercle est lancé. » une fois : noté vu dès qu'il s'affiche ; l'écran ouvert le garde.
   const cle = `cercle_lance:${choisi}`;
@@ -1162,10 +1173,13 @@ export function avancerBandeauCree(surAujourdhui) {
 /** Le nombre d'oublis : une lecture partie pour l'ancienne session ne range rien pour la suivante. */
 let generation = 0;
 
-/** Le numéro de la dernière lecture de Le Cercle partie (`chargerCercle`). Une lecture dépassée par une plus récente ne
- *  range plus rien, réussie ou en échec : ni la panne, ni la demande de feuille, ni le cercle (revue de la phase 10,
- *  constat 1 : un échec en retard effaçait la demande de « Tes cercles » posée après lui). */
+/** Les lectures de Le Cercle (`chargerCercle`) sont numérotées au départ. `derniere` : la dernière partie ; seul son
+ *  échec se note (revue de la phase 10, constat 1 : un échec en retard effaçait la demande de « Tes cercles » posée
+ *  après lui). `listeRangee`, `cercleRange` : la lecture qui a rangé la liste des cercles, le cercle ; une réponse plus
+ *  ancienne que la leur ne range plus rien (revue de la phase 11, constat 2). */
 let derniere = 0;
+let listeRangee = 0;
+let cercleRange = 0;
 
 /** La session change, ou n'est plus un compte (ecrans.js, `oublierLaSession`) : rien des cercles de l'ancienne ne reste
  *  dans la mémoire, ni le bandeau d'un cercle qu'elle a créé (P-11 ; revues de code du 23 décembre 2026). */
