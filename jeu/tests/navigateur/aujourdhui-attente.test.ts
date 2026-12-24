@@ -1156,6 +1156,64 @@ describe('Aujourd’hui ne vient pas : l’état du système et « Réessayer »
       }
     });
   }
+  // Deux cas joués par la revue, que rien ne gardait (revue de code du huitième tour du lot A, remarque 5).
+  // Une 429 au milieu de la boucle n'est pas un refus : rien ne se relit après elle, sa phrase est dite, et « Réessayer »
+  // repart de zéro.
+  test('iPhone SE, un refus, puis une 429 : aucune relecture après elle, « Trop de demandes… » ; « Réessayer », refusé sans fin : trois demandes, puis la panne', async () => {
+    const TROP = 'Trop de demandes. Réessaie dans un quart d’heure.';
+    const reponses: ('refus' | 'trop')[] = ['refus', 'trop'];
+    const compte = { etat: 0, jour: 0 };
+    const api = (d: Demande) => {
+      switch (d.route) {
+        case 'GET /api/etat': compte.etat += 1; return enveloppe(ETAT);
+        case 'GET /api/aujourdhui': compte.jour += 1; return (reponses.shift() ?? 'refus') === 'trop' ? erreur('trop_de_demandes', 429) : erreur('etape_incorrecte', 409);
+        default: return erreur('introuvable', 404);
+      }
+    };
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api });
+    try {
+      await attendre(async () => compte.jour > 0, 5000);
+      await o.page.waitForTimeout(2500);
+      assert.deepEqual(compte, { etat: 2, jour: 2 }, 'le refus relit l’état ; la 429, non');
+      assert.deepEqual(await lire(o.page), { ecran: 'aujourdhui', titre: TROP, titreVu: true, vus: [TROP, 'Réessayer'], onglets: 3, bouton: ['Réessayer'], main: 'le titre' });
+      await o.page.getByRole('button', { name: 'Réessayer' }).click();
+      await attendre(async () => compte.jour > 2, 3000);
+      await o.page.waitForTimeout(2500);
+      assert.deepEqual(compte, { etat: 5, jour: 5 }, '« Réessayer » : trois demandes de plus, le compte reparti de zéro');
+      assert.equal((await lire(o.page)).titre, MUET);
+      assert.deepEqual(o.erreurs.filter((e) => !e.includes('Failed to load resource')), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+  // « Réessayer » touché deux fois dans la même tâche (le second toucher arrive avant que l'écran ne grise le bouton) :
+  // deux lectures de plus, mais un seul compte de relectures, partagé. Quatre demandes de chaque, puis la panne.
+  test('iPhone SE, la panne de la borne, puis « Réessayer » deux fois dans la même tâche : quatre demandes de plus, un seul compte, puis la panne', async () => {
+    const compte = { etat: 0, jour: 0 };
+    const api = (d: Demande) => {
+      switch (d.route) {
+        case 'GET /api/etat': compte.etat += 1; return enveloppe(ETAT);
+        case 'GET /api/aujourdhui': compte.jour += 1; return erreur('non_connecte', 401);
+        default: return erreur('introuvable', 404);
+      }
+    };
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api });
+    try {
+      await attendre(async () => compte.jour > 0, 5000);
+      await o.page.waitForTimeout(2500);
+      assert.deepEqual(compte, { etat: 3, jour: 3 }, 'la borne');
+      assert.equal((await lire(o.page)).titre, MUET);
+      await o.page.evaluate(`(() => { const b = [...document.querySelectorAll('section.ecran button')].find((x) => x.textContent.trim() === 'Réessayer');
+        b.click(); b.click(); })()`);
+      await attendre(async () => compte.jour > 3, 3000);
+      await o.page.waitForTimeout(2500);
+      assert.deepEqual(compte, { etat: 7, jour: 7 }, 'deux lectures, puis les deux relectures d’un seul compte');
+      assert.equal((await lire(o.page)).titre, MUET);
+      assert.deepEqual(o.erreurs.filter((e) => !e.includes('Failed to load resource')), []);
+    } finally {
+      await o.fermer();
+    }
+  });
 });
 
 describe('le premier chargement d’Aujourd’hui : un écran vide, un titre pour VoiceOver seul, jamais « Bientôt ici » (revue de code du sixième tour du lot A, constat 2)', () => {
