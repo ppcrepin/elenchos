@@ -1517,6 +1517,39 @@ describe('la feuille « Qui, durée, droits » du défi oublié (revue du cinqui
       await o.fermer();
     }
   });
+
+  test('sonde N : la feuille de Thomas revient réussie, celle de Léa chargée et défilée ; elle garde son défilement, et « Fermer » la main (revue du sixième tour, constat 4)', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const v = vannes(srv, { lea: () => enveloppe(OUVERT_LEA), vannes: { thomas: { quand: (d) => d.route === 'GET /api/droits' } } });
+    const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await attendreQue(() => v.enRoute('thomas'), 'la feuille de Thomas en route');
+      await versLeLienDeLea(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await o.page.locator('.feuille h3', { hasText: 'Pourquoi' }).waitFor();
+      // « Fermer » est à la fin de la feuille : lui donner la main la fait défiler jusqu'à lui.
+      const fermer = fermerLaFeuille(o.page);
+      await fermer.focus();
+      const defile = o.page.locator('.feuille-defile');
+      const haut = await defile.evaluate((e) => e.scrollTop);
+      assert.ok(haut > 0, 'la feuille a défilé');
+      v.lacher('thomas');
+      await attendreQue(() => srv.corpsDe('GET /api/droits').length === 2, 'la feuille de Thomas revenue');
+      await pause(300);
+      assert.equal(await defile.evaluate((e) => e.scrollTop), haut, 'la feuille n’est pas remontée');
+      assert.ok(await fermer.evaluate((e) => e === e.ownerDocument.activeElement), '« Fermer » a toujours la main');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
 });
 
 describe('la garde de l’avis, quand un geste échoue (revue du cinquième tour de l’intégration 1, constat 3)', () => {
@@ -1628,6 +1661,43 @@ describe('« Effacer mes réponses » et un lien touché pendant l’envoi (revu
     await verifie(page, 'entree_effacer');
     await page.getByRole('button', { name: 'Effacer', exact: true }).click();
   }
+
+  test('sonde P : un premier envoi efface mais reste sans réponse ; au second, le lien de Léa touché pendant l’échange ; refusé faute de session, « C’est effacé, ou ça le sera. » (constat 4)', async () => {
+    const srv = serveur({ lien: OUVERT, session: 'provisoire', accordAJour: false, faits: 1 });
+    const v = vannes(srv, {
+      // La session est déjà effacée au serveur : il prend son jeton pour un inconnu, et ouvre le lien comme pour un
+      // nouveau venu (src/serveur/serveur.ts, `lireSession`).
+      lea: () => enveloppe(OUVERT_LEA),
+      vannes: {
+        // Le premier envoi efface tout au serveur, puis sa réponse se perd ; il n'est pas retenu (lâché d'avance).
+        premier: { quand: (d) => d.route === 'POST /api/tout-effacer', reponse: (d) => { srv.repondre(d); return null; } },
+        // Le second reste en route le temps du lien de Léa ; le serveur, sans la session, le refuse (`non_connecte`).
+        second: { quand: (d) => d.route === 'POST /api/tout-effacer' },
+      },
+    });
+    const o = await ouvrirPage({ pont: { jeton: PROVISOIRE }, api: v.repondre });
+    try {
+      v.lacher('premier');
+      await effacer(o.page);
+      await o.page.locator('#application', { hasText: INJOIGNABLE }).waitFor();
+      await verifie(o.page, 'entree_effacer');
+      await o.page.getByRole('button', { name: 'Effacer', exact: true }).click();
+      await attendreQue(() => v.enRoute('second'), 'le second envoi en route');
+      await emettreLeLien(o.page, LIEN_DE_LEA);
+      await verifie(o.page, 'entree_texte');
+      assert.ok((await texte(o.page)).includes(m('Défi de Léa · Texte 1 sur 3')));
+      v.lacher('second');
+      await verifie(o.page, 'entree_efface_incertain');
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m(INCERTAIN)), tout);
+      assert.equal(v.compter('POST /api/tout-effacer', null), 2);
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, [COUPE]);
+    } finally {
+      await o.fermer();
+    }
+  });
 
   test('sonde R : l’effacement réussit, l’ouverture du lien de Léa encore en route ; « C’est effacé. » se montre, et reste à son retour ; « Fermer » rouvre le lien, sans session', async () => {
     const srv = serveur({ lien: OUVERT, session: 'provisoire', accordAJour: false, faits: 1 });
