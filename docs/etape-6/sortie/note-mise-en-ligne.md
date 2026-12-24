@@ -25,7 +25,7 @@ Tant que la nouvelle version du serveur tourne, l'ancienne ne doit jamais démar
 
 Quand : l'installation finie, attendez cinq minutes. L'ancien conteneur s'est alors arrêté, et le serveur a relu plusieurs fois l'état de la coupure (il le relit toutes les 10 secondes).
 
-1. **Le journal.** Ouvrez PowerShell et connectez-vous à Scalingo comme aux gestes 1 et 2 du guide « Le lien pour couper le jeu ». Puis tapez, en une ligne, et Entrée :
+1. **Le journal.** Ouvrez PowerShell et connectez-vous à Scalingo comme aux gestes 1 et 2 du guide « Le lien pour couper le jeu » ; tant que ce lien n'est pas fait, comme aux gestes 3 à 6 du guide « Le lien pour la personne d'Apple ». Puis tapez, en une ligne, et Entrée :
    ```
    .\scalingo.exe --region osc-fr1 --app elenchos logs --lines 1000 | Select-String "roles prets", "repli", "coupure"
    ```
