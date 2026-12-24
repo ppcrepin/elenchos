@@ -841,6 +841,51 @@ describe('le joueur inscrit, son défi fini sur un autre appareil (revue de l’
     });
   }
 
+  // Revue de la seconde partie de l'intégration 3, constat 2 : le défi toujours en cours, un refus qui change l'étape
+  // relit l'état et rouvre le lien, et le serveur répond `entree_en_cours` pour le défi même du compte. Avant, l'écran
+  // levait alors « Un défi à la fois », alors que le joueur n'avait touché aucun autre lien.
+  for (const code of ['etape_incorrecte', 'non_connecte'] as const) {
+    test(`le défi toujours en cours, « Texte suivant » refusé une fois (${code}) : le lien rouvert, Aujourd’hui, puis le défi repris au deuxième texte, sans « Un défi à la fois »`, async () => {
+      const srv = serveurInscrit();
+      let refus = 0;
+      const repondre = (d: Demande) => {
+        if (d.route === 'GET /api/entree' && srv.corpsDe('POST /api/entree/repondre').length === 1 && refus === 0) {
+          refus += 1;
+          srv.repondre(d);
+          return erreur(code, code === 'non_connecte' ? 401 : 409);
+        }
+        return srv.repondre(d);
+      };
+      const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: COMPTE }, api: repondre });
+      try {
+        await verifie(o.page, 'entree_reprise');
+        await o.page.getByRole('button', { name: 'Suivant' }).click();
+        await verifie(o.page, 'entree_pari');
+        await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+        await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+        await verifie(o.page, 'entree_revele');
+        await texteSuivant(o.page);
+        await attendreQue(() => srv.corpsDe('POST /api/lien').length === 2, 'le lien rouvert');
+        // Le lien rouvert dit le défi en cours : il est rendu, et l'état relu mène à Aujourd'hui, où le défi reste à finir
+        // (comme avant la fusion, au lot A et au lot 7 écrans). La ligne le rouvre, au deuxième texte.
+        await attendreEcran(o.page, 'aujourdhui');
+        assert.ok(!(await texte(o.page)).includes(m('Un défi à la fois')));
+        await o.page.getByRole('button', { name: 'Finir le défi de Thomas' }).click();
+        await o.page.locator('#application', { hasText: 'Texte 2 sur 3' }).waitFor();
+        await verifie(o.page, 'entree_reprise');
+        await pause(300);
+        const tout = await texte(o.page);
+        assert.equal(refus, 1);
+        assert.ok(tout.includes(m('Défi de Thomas · Texte 2 sur 3')) && !tout.includes(m('Un défi à la fois')), tout);
+        assert.equal(srv.corpsDe('POST /api/lien').length, 2, 'le lien, rouvert une fois');
+        assert.deepEqual(o.refusees, []);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+
   test('avant sa première réponse, le lien reste : refusé (un troisième cercle rejoint ailleurs), il est rouvert et dit ce qu’il est devenu', async () => {
     const srv = serveurInscrit();
     let ailleurs = false;

@@ -191,6 +191,10 @@ let envoisEnRoute = 0;
  *  l'intégration 1, constat 1). Un compte, pas une marque : deux relectures à la fois ne s'effacent pas l'une l'autre. */
 let relectures = 0;
 
+/** Le lien du défi que l'écran jouait, gardé par `relire` avant de l'oublier ; la réouverture suivante le lit, une fois
+ *  (`ouvrirLeLien`). Null sinon. @type {string | null} */
+let jetonRelu = null;
+
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du défi, laissé sans « Fermer »,
  *  ne revient pas (seconde revue de code du 23 décembre 2026, constat 1). Un refus reste jusqu'à « Fermer » (revue de
  *  code de « Rien n'a été effacé », constat 2 ; reglages.js, `oublierLaFinDEffacement`).
@@ -284,8 +288,11 @@ export function lienAffiche(vue) {
  *  du sixième tour de l'intégration 1, constat 1) : la main irait au titre de son écran, derrière la feuille que le
  *  joueur y a peut-être ouverte (revue du septième tour, remarque 1).
  *  Pendant la relecture, `relectures` le dit : un chargement refusé ne la relance pas (même revue, constat 1).
+ *  Le lien du défi relu est gardé (`jetonRelu`) : rouvert, s'il répond « défi en cours », c'est le sien, pas un autre
+ *  défi, et « Un défi à la fois » ne se lève pas (revue de la seconde partie de l'intégration 3, constat 2).
  *  @param {Gestes} g */
 async function relire(g) {
+  jetonRelu = memoire.jeton;
   oublierLeDefi();
   const defi = memoire.defi;
   relectures += 1;
@@ -319,6 +326,8 @@ async function refusDuChargement(g, quoi, code) {
 /** `POST /api/lien` : ce que donne le lien. @param {Vue} vue @param {Gestes} g @param {string} jeton */
 async function ouvrirLeLien(vue, g, jeton) {
   const defi = memoire.defi;
+  const relu = jetonRelu === jeton;
+  jetonRelu = null;
   const r = await g.appeler('POST /api/lien', { jeton });
   // Un lien plus récent a pris l'écran pendant l'échange : la réponse de celui-ci ne vaut plus, elle ne remplace pas son
   // écran (revue des corrections de l'intégration 1, constat C). Le numéro du défi couvre aussi le même lien touché de
@@ -344,9 +353,10 @@ async function ouvrirLeLien(vue, g, jeton) {
   memoire.etatLien = 'charge';
   if (l.etat === 'entree_en_cours') {
     // Un défi à la fois : on reprend celui qui est en cours, avec un bandeau, une fois (mots-etape2.md, 4 e). Seul ce lien
-    // part : un autre, touché pendant l'échange, reste (constat 5).
+    // part : un autre, touché pendant l'échange, reste (constat 5). Le lien du défi même, rouvert par une relecture
+    // (`relire`), n'est pas un autre défi : pas de bandeau (revue de la seconde partie de l'intégration 3, constat 2).
     oublierLeDefi();
-    memoire.unDefi = true;
+    memoire.unDefi = !relu;
     g.oublierLien(jeton);
     await g.actualiser();
     return;
