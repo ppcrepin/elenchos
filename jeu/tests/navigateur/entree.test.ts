@@ -1088,6 +1088,41 @@ describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tou
       await o.fermer();
     }
   });
+
+  test('le lien de Léa touché pendant que la session de Thomas s’écrit au trousseau : rien n’est marqué sur son écran ; rouvert avec la session, il dit « un défi à la fois », et le défi de Thomas reprend', async () => {
+    const srv = serveur({ lien: OUVERT });
+    // Sans session, le lien de Léa s'ouvre ; avec celle du défi de Thomas, le vrai serveur répond « un défi à la fois ».
+    const v = vannes(srv, { lea: (d) => enveloppe(d.jeton === null ? OUVERT_LEA : { etat: 'entree_en_cours' }), vannes: {} });
+    // L'écriture du trousseau dure 1,5 seconde (la revue l'a jouée ainsi) : sur un iPhone, quelques millisecondes.
+    const o = await ouvrirPage({ pont: { ...lienRecu(), ecritureLente: 1_500 }, api: v.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      const ecrit = async () => ((await o.page.evaluate('globalThis.__fauxPont.appels')) as string[]).includes('ElenchosNatif.ecrireJeton');
+      const debut = Date.now();
+      while (!(await ecrit()) && Date.now() - debut < 5_000) await pause(10);
+      assert.ok(await ecrit(), 'la session de Thomas s’écrit au trousseau');
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null, 'pas encore écrite');
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${LIEN_DE_LEA}' })`);
+      await attendreQue(() => v.compter('POST /api/lien', LIEN_DE_LEA) === 2, 'le lien de Léa, rouvert');
+      await verifie(o.page, 'entree_texte');
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m('Un défi à la fois : tu reprends celui qui est en cours.')) && tout.includes(m('Défi de Thomas · Texte 1 sur 3')), tout);
+      assert.deepEqual(srv.corpsDe('POST /api/lien').filter((x) => jetonDuCorps(x as Demande) === LIEN_DE_LEA).map((x) => x.jeton), [null, PROVISOIRE],
+        'sans session, puis avec celle de Thomas');
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), PROVISOIRE);
+      // L'accord de Thomas est fait : sa carte ne revient pas.
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_texte');
+      assert.deepEqual(srv.corpsDe('POST /api/entree/repondre'), []);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
 });
 
 describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () => {

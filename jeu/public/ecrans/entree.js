@@ -127,6 +127,7 @@ const memoire = {
    *    `POST /api/entree/repondre`.
    *  - Le renvoi automatique le lit à la pose de sa minuterie.
    *  - La fin d'un geste aussi (`geste`) : celle d'un défi oublié ne touche plus à rien.
+   *  - `accepter` le relit après avoir rangé la session (`rouvrirAvecLaSession`).
    *  - `relire` n'a pas à le lire : tout ce qu'il change l'est avant son échange, et il ne vient qu'après le contrôle de
    *    son appelant. */
   defi: 0,
@@ -333,7 +334,13 @@ async function accepter(vue, g) {
       memoire.avis = g.messageErreur(code);
       return;
     }
-    if (r.reponse.donnees.jeton !== null) await g.rangerJeton(r.reponse.donnees.jeton);
+    if (r.reponse.donnees.jeton !== null) {
+      await g.rangerJeton(r.reponse.donnees.jeton);
+      // Un lien touché pendant l'écriture du trousseau s'est ouvert sans session ; celle de cet accord est maintenant
+      // rangée. Rien n'est marqué sur l'écran de ce lien : il est rouvert avec elle, et le serveur répond « un défi à la
+      // fois » (revue du quatrième tour de l'intégration 1, constat 2).
+      if (memoire.defi !== defi) { await rouvrirAvecLaSession(vue, g); return; }
+    }
     memoire.accordFait = true;
     memoire.droits = false;
     // Retour au texte, la position déjà choisie (maquette 1.3).
@@ -345,6 +352,17 @@ async function accepter(vue, g) {
     await g.actualiser();
     void vue;
   });
+}
+
+/** Le lien de l'écran, rouvert avec la session qui vient d'être rangée (`accepter`) : sa première ouverture, partie sans
+ *  session, ne vaut plus (`oublierLeDefi` avance le numéro). Sans lien à l'écran, l'état relu. @param {Vue} vue
+ *  @param {Gestes} g */
+async function rouvrirAvecLaSession(vue, g) {
+  const jeton = memoire.jeton;
+  oublierLeDefi();
+  if (jeton === null) { await g.actualiser(); return; }
+  memoire.jeton = jeton;
+  await ouvrirLeLien(vue, g, jeton);
 }
 
 /** Le lien a servi à un autre, ou a expiré, pendant le défi : N13. @param {'lien_expire' | 'lien_deja_servi'} code */

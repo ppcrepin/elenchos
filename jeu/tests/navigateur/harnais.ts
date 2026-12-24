@@ -80,6 +80,8 @@ export type ReglagesPont = {
   google?: { issue: 'retour'; adresseRetour: string } | { issue: 'annule' } | { issue: 'echec' };
   partage?: 'partage' | 'annule' | 'echec';
   adresseAuLancement?: string | null;
+  /** Le temps d'une écriture du trousseau, en millisecondes (faux-pont.js). */
+  ecritureLente?: number;
 };
 
 /** Une demande vue par le répondeur : la route du contrat (« GET /api/etat »), le corps lu, la session envoyée ; sur la
