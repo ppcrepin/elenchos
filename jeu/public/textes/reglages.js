@@ -15,11 +15,11 @@
 //   avec cinq retouches d'UX (liste : docs/etape-6/rapports/sortie-integration-application.md, partie 2). Trois sont de
 //   clarté ou de genre et n'en changent pas le sens ; deux touchent un fait (« Pourquoi », 4e ligne ; « Qui voit quoi »,
 //   6e ligne) : Juridique les a confirmées en les corrigeant, et 2.1 porte désormais les cinq retouches. Les lignes à
-//   condition de Juridique : « Quitter un cercle » et TestFlight ne sont pas posées (la première est sans objet dans
-//   la version 1.0 ; la seconde n'est jamais posée dans l'application, car le relecteur de l'App Store la verrait :
-//   TestFlight informe lui-même ses testeurs, avis de Juridique du 22 décembre 2026,
-//   docs/etape-6/rapports/testflight-proches-juridique.md) ; celle du Mac l'est (le jeu ne
-//   s'ouvre pas sur Mac) ; « Signaler un problème » l'est (le lien est dans les Réglages) ; l'âge suit le réglage de
+//   condition de Juridique : celle de « Quitter un cercle » est remplacée par la ligne de D-139 point 1, posée à
+//   l'intégration 3 (mots-jeu-entier.md, 10.1) ; celle de TestFlight n'est jamais posée dans l'application, car le
+//   relecteur de l'App Store la verrait : TestFlight informe lui-même ses testeurs, avis de Juridique du 22 décembre
+//   2026, docs/etape-6/rapports/testflight-proches-juridique.md ; celle du Mac l'est (le jeu ne s'ouvre pas sur
+//   Mac) ; « Signaler un problème » l'est (le lien est dans les Réglages) ; l'âge suit le réglage de
 //   textes/age.js (15 ans, D-076, point 1). Le même texte est publié à `/confidentialite` (travail 2-10, qui
 //   l'importe d'ici) ;
 // - « Signaler un problème » : sortie/juridique.md, 2.3, point 5 (un e-mail vers le contact de N6, l'objet seul
@@ -181,8 +181,8 @@ export const REGLAGES = Object.freeze({
     titre: 'Tout effacer ?',
     // D-139 point 3 (UX, tout-effacer-phrase-titres-ux.md ; modifie la lettre de D-117 point 1 g) : « Dans chaque
     // cercle » en tête, « tant que quelqu’un y est encore » (le cercle qu'il laisse vide part avec ses titres, D-121
-    // point 2), et le Pas de Côté fondu dans le texte : la ligne à part n'existe plus. Les mêmes mots que la page
-    // « Qui, durée, droits » (« Tes droits », 1re ligne), apostrophe comprise.
+    // point 2), et le Pas de Côté fondu dans le texte : la ligne à part n'existe plus. La même demi-phrase que la page
+    // « Qui, durée, droits » (« Tes droits », 1re ligne) : « tant que quelqu’un y est encore », apostrophe comprise.
     texte: 'Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite. Ton visage disparaît de tes cercles, sans message. Dans chaque cercle, tes titres passés restent, sous « un ancien membre », tant que quelqu’un y est encore. Un Pas de Côté, lui, est effacé.',
     // Sans cercle (la liste que rend `GET /api/reglages` est vide) : la première phrase de `texte`, mot pour mot ; ni le
     // visage, ni les titres, ni le Pas de Côté (D-117 point 4 b ; droits-sans-cercle-ux.md, 1.2 ; Juridique, question 3).
@@ -225,6 +225,14 @@ export const REGLAGES = Object.freeze({
     compris: 'Compris',
   }),
 
+  /** « Qui, durée, droits » en pages (D-115, point 2 ; mots-jeu-entier.md, partie 10.5) : `sommaire`, le nom que VoiceOver
+   *  lit de la rangée des onze titres (il ne s'affiche pas) ; `page`, « 1 sur 2 » sous le titre d'une partie qui prend
+   *  plusieurs écrans. */
+  droitsPages: Object.freeze({
+    sommaire: 'Sommaire',
+    page: '{n} sur {total}',
+  }),
+
   /**
    * N6, « Qui, durée, droits », version publique (sortie/juridique.md, 2.1, corrigée après relecture) : {responsable},
    * {prenom} et {contact} sont les blancs de `GET /api/droits`. Les lignes du jeu entier (mots-jeu-entier.md, partie 10.1,
@@ -236,14 +244,6 @@ export const REGLAGES = Object.freeze({
    * Les deux phrases de la voie e-mail (Scaleway, la demande de code gardée 24 heures) ne sont pas ici : rien ne passe
    * par Scaleway tant que la voie est éteinte. Elles s'ajoutent quand elle s'allume.
    */
-  /** « Qui, durée, droits » en pages (D-115, point 2 ; mots-jeu-entier.md, partie 10.5) : `sommaire`, le nom que VoiceOver
-   *  lit de la rangée des onze titres (il ne s'affiche pas) ; `page`, « 1 sur 2 » sous le titre d'une partie qui prend
-   *  plusieurs écrans. */
-  droitsPages: Object.freeze({
-    sommaire: 'Sommaire',
-    page: '{n} sur {total}',
-  }),
-
   n6: Object.freeze({
     titre: 'Qui, durée, droits',
     enBref: Object.freeze([
@@ -272,8 +272,8 @@ export const REGLAGES = Object.freeze({
           // compte de D-052, point 2, porte sur « au moins un curseur net », pas sur un portrait entier ; « au moins
           // une », pour qu'on ne lise pas « sur une seule »).
           'Plus tard, quand les joueurs seront assez nombreux, deux sortes de totaux sans nom seront tirées des réponses, couvertes par ton accord. D’abord la part de « aucune de ces raisons » sur chaque texte, pour repérer un texte mal écrit. Ensuite, sur tous les joueurs à la fois, combien ont une position nette sur au moins une des huit tensions du portrait, un tempérament ou un Pas de Côté, pour régler les seuils du jeu. Ces totaux ne sont pas encore calculés.',
-          // Depuis que Moi montre le portrait (« Moi, réduit », 23 décembre 2026) : la phrase de Juridique, mot pour mot
-          // (docs/etape-6/rapports/premier-jour-juridique.md) ; elle dit qui le voit, et qu'il est calculé.
+          // Jeu entier : la ligne de mots-jeu-entier.md, partie 10.1 (proposition de ce fichier, corrigée après
+          // Cohérence) ; elle remplace la phrase de Juridique du premier jour.
           'Ton portrait est calculé par le jeu à partir de tes réponses : dès ton entrée, puis à chaque nouvelle réponse. Tes tempéraments et ton Pas de Côté, s’il y en a un, sont tirés eux aussi de tes réponses. Ton cercle voit ton portrait, tes tempéraments et ton Pas de Côté (voir « Qui voit quoi »). Ils ne servent qu’au jeu : aucune décision n’est prise à ton sujet à partir d’eux.',
           'Rien d’autre : tes données ne sont ni vendues, ni louées, ni utilisées pour de la publicité ou pour une autre activité. Elenchos n’a pas de publicité.',
         ]),

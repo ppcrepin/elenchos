@@ -92,8 +92,8 @@ export const DUREE_LIEN_CREATEUR_MS = 7 * 24 * 3_600_000;
 export const PREMIERE_FABRICATION_DEFI_ARRETE: number | null = null;
 
 /** La première génération des écrans de la porte web (en-tête `Elenchos-Ecrans`, CONTRAT.md, partie 12, C3) qui
- *  connaît `defi_arrete` : celle de cette version (`GENERATION_DES_ECRANS_WEB`, public/client.js ; aujourd'hui, ses
- *  écrans le montrent comme l'accueil : public/ecran.js). Une page Chrome restée ouverte sur une version d'avant tourne
+ *  connaît `defi_arrete` : celle de cette version (`GENERATION_DES_ECRANS_WEB`, public/client.js ; ses écrans montrent
+ *  « Ce lien ne marche plus » : public/ecran.js, ecrans/defi-arrete.js). Une page Chrome restée ouverte sur une version d'avant tourne
  *  avec les écrans de son chargement, pas avec ceux de ce serveur : elle n'envoie pas cet en-tête, et reçoit `dehors`,
  *  comme l'application d'avant (Back-end, annonce-integration3-backend.md, question 5). */
 export const PREMIERS_ECRANS_WEB_DEFI_ARRETE = 1;
