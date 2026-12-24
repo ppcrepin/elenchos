@@ -362,6 +362,13 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       await fermerLaFeuille(o.page).click();
       await o.page.locator('.feuille').waitFor({ state: 'detached' });
       await verifierSansFeuille(o.page);
+      // Les boutons de la carte, découverts, reprennent sa garde : gris, puis ils répondent (lotA-garde-arrivee-serveur-
+      // muet-ux.md, partie 1 : un accord ne part jamais d'un toucher égaré).
+      const accepter = o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' });
+      assert.deepEqual([await accepter.getAttribute('aria-disabled'), await o.page.getByRole('button', { name: 'Non merci' }).getAttribute('aria-disabled')],
+        ['true', 'true'], 'gris à la fermeture');
+      for (let i = 0; i < 50 && (await accepter.getAttribute('aria-disabled')) !== null; i += 1) await o.page.waitForTimeout(50);
+      assert.equal(await accepter.getAttribute('aria-disabled'), null, 'la garde finie, il répond');
       await apresLaFeuille(o.page);
       assert.equal(droits, 1);
       assert.ok(!(await texte(o.page)).includes(m('Elenchos ne répond pas')), 'le message part avec la feuille');

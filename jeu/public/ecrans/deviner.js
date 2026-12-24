@@ -674,20 +674,23 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets, prendreLeRetour
   // (par « Réponse suivante » ou la rangée), à l'ouverture d'une manche d'une seule réponse (juste après le « Valider »
   // de la précédente), et quand l'écran se rouvre sur la dernière réponse. « Passer » ne change plus de réponse : il n'a
   // plus de garde (passer-reste-sur-la-carte-ux.md, point 7). La garde part de l'arrivée, pas de chaque dessin : poser
-  // un visage ne la relance pas.
+  // un visage ne la relance pas. Une feuille qui couvrait « Valider » (« Relire », « Pourquoi ») et se ferme le fait
+  // paraître sous le doigt : il reprend sa garde, grisé (lotA-garde-arrivee-serveur-muet-ux.md, partie 1).
   // Elle se lève sur place, sans redessin (`leverLaGarde`).
+  const f = memoire.feuille;
+  const feuilleOuverte = f === null ? null
+    : f.sorte === 'relire' ? feuilleRelire(g, e)
+      : e.cartes.some((k) => k.id === f.carte) ? feuillePourquoi(g, e, f) : null;
   const ar = memoire.arrivee;
-  if (ar === null || ar.cle !== cle || ar.n !== n || (ar.ecran !== null && !ar.ecran.isConnected)) {
+  const feuillePartie = feuilleOuverte === null && ar !== null && ar.ecran !== null && ar.ecran.isConnected
+    && ar.ecran.querySelector(':scope > .feuille-fond') !== null;
+  if (ar === null || ar.cle !== cle || ar.n !== n || (ar.ecran !== null && !ar.ecran.isConnected) || (derniere && feuillePartie)) {
     memoire.arrivee = { cle, n, a: performance.now(), ecran: null };
   }
   const arrivee = /** @type {NonNullable<typeof memoire.arrivee>} */ (memoire.arrivee);
   const fin = arrivee.a + GARDE_CARTE_MS;
   if (fin > performance.now()) programmerLaLevee(fin);
   const k = e.cartes[n];
-  const f = memoire.feuille;
-  const feuilleOuverte = f === null ? null
-    : f.sorte === 'relire' ? feuilleRelire(g, e)
-      : e.cartes.some((k) => k.id === f.carte) ? feuillePourquoi(g, e, f) : null;
   const vu = ecran({
     nom: 'deviner',
     onglets,

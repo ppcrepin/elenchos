@@ -105,9 +105,14 @@ export function ecran(o) {
  *  par exemple au second de deux touchers rapides. Une seule valeur pour la carte d'accord du défi (defi-carte-accord-ux.md,
  *  point 1, condition 6) et pour « Valider » de Deviner, à l'arrivée sur la dernière réponse (revue de code du lot A,
  *  constat 1 ; lotA-revue-reponses-ux.md, 1). « Passer » n'en a plus : il reste sur sa réponse, rien ne paraît sous le
- *  doigt (passer-reste-sur-la-carte-ux.md, point 7). La même durée garde l'écran entier après la fermeture d'une feuille
- *  qui monte du bas (app.js ; deux-touchers-choisir-ux.md). */
+ *  doigt (passer-reste-sur-la-carte-ux.md, point 7). Les deux la reprennent quand une feuille qui les couvrait se ferme :
+ *  « Valider » après « Relire » ou « Pourquoi », les boutons de la carte après « Qui, durée, droits »
+ *  (lotA-garde-arrivee-serveur-muet-ux.md, partie 1). */
 export const GARDE_CARTE_MS = 600;
+/** La garde de l'écran entier après la fermeture d'une feuille qui monte du bas (app.js) : le second toucher d'un double
+ *  toucher arrive en moins de 0,3 s, le seuil d'Android ; un geste voulu vient après (lotA-garde-arrivee-serveur-muet-ux.md,
+ *  partie 1). Aucun signe. */
+export const GARDE_FEUILLE_MS = 300;
 
 /**
  * Le bouton principal (noir). `principal` : c'est le geste principal de l'écran (le harnais vérifie qu'il se voit).

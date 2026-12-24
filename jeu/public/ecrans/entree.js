@@ -102,7 +102,8 @@ const memoire = {
   avisN6: null,
   /** La carte vient d'être acceptée sur cet appareil. */
   accordFait: false,
-  /** `performance.now()` à l'ouverture de la carte depuis le défi (`GARDE_CARTE_MS`). */
+  /** `performance.now()` à l'ouverture de la carte depuis le défi, ou à la fermeture de « Qui, durée, droits », qui
+   *  couvrait ses boutons (`GARDE_CARTE_MS` ; lotA-garde-arrivee-serveur-muet-ux.md, partie 1). */
   carteOuverteA: 0,
   /** @type {Position | null} */
   position: null,
@@ -489,7 +490,9 @@ async function chargerN6(g) {
  *  point 3). @param {Gestes} g */
 function feuilleN6(g) {
   const d = memoire.n6;
-  const fermer = () => { memoire.droits = false; memoire.avisN6 = null; g.rendre(); };
+  // La feuille partie, les boutons de la carte paraissent sous le doigt : ils reprennent la garde de la carte, grisés.
+  // Un accord ne part jamais d'un toucher égaré (lotA-garde-arrivee-serveur-muet-ux.md, partie 1).
+  const fermer = () => { memoire.droits = false; memoire.avisN6 = null; memoire.carteOuverteA = performance.now(); g.rendre(); };
   const contenu = d === null ? [h('div', { 'aria-busy': memoire.avisN6 === null ? 'true' : 'false' }), avis(memoire.avisN6)]
     : d === 'indisponible' ? [p(t(R.n6.indisponible))] : texteDeN6(d, 3, g.web !== undefined);
   return feuille([h('h2', { classe: 'ttl', tabindex: -1 }, t(E.carte.droits)), ...contenu, btn2(C.boutons.fermer, fermer)],
@@ -500,8 +503,8 @@ function feuilleN6(g) {
 function dessinerCarte(vue, g, retourAuTexte) {
   const c = memoire.carte;
   const occupe = vue.occupe || memoire.occupe;
-  // Les `GARDE_CARTE_MS` qui suivent l'ouverture depuis le défi : boutons et liens grisés, comme pendant le chargement de
-  // la carte, puis l'écran se redessine (condition 6).
+  // Les `GARDE_CARTE_MS` qui suivent l'ouverture depuis le défi, ou la fermeture de « Qui, durée, droits » : boutons et
+  // liens grisés, comme pendant le chargement de la carte, puis l'écran se redessine (condition 6).
   const reste = memoire.carteOuverteA + GARDE_CARTE_MS - performance.now();
   const garde = reste > 0;
   if (garde && minuterieGarde === 0) minuterieGarde = setTimeout(() => { minuterieGarde = 0; g.rendre(); }, Math.ceil(reste) + 10);

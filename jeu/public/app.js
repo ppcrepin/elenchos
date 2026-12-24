@@ -22,7 +22,7 @@
 // n'existe pas, et rien de ce qui suit « porte web » ne s'exécute.
 
 import * as client from './client.js';
-import { GARDE_CARTE_MS } from './composants.js';
+import { GARDE_FEUILLE_MS } from './composants.js';
 import { butConnexion, choisirEcran, jetonDuLien } from './ecran.js';
 import { charger, dessiner, oublierLaSession, oublierLeParcours, oublierLesFinsDEffacement } from './ecrans.js';
 import { finirLeRetourDeGoogle, preparerLeRetourDeGoogle } from './ecrans/compte.js';
@@ -100,21 +100,39 @@ for (const n of ['pointerdown', 'keydown', 'click']) document.addEventListener(n
 /**
  * Deux touchers rapides sur « Choisir », ou sur le voile d'une feuille : le premier ferme la feuille, le second tombait
  * sur ce qu'elle couvrait, un onglet, un visage, « Passer » (deux-touchers-choisir-ux.md ; revue des tours 2 et 3 du lot
- * A, remarque 7). Pendant `GARDE_CARTE_MS` après la fermeture d'une feuille qui monte du bas, quelle qu'en soit la cause
- * (son bouton, le voile, un écran redessiné), l'écran entier ignore les touchers : rien ne se voit, rien n'est annoncé,
- * le défilement reste libre (seuls les touchers sont arrêtés, à leur entrée dans la page).
+ * A, remarque 7). Pendant `GARDE_FEUILLE_MS` (0,3 s), l'écran entier ignore les touchers, l'écran suivant compris :
+ * rien ne se voit, rien n'est annoncé, le défilement reste libre (seuls les touchers sont arrêtés, à leur entrée dans la
+ * page). La garde part du toucher qui ferme la feuille, quand la feuille part pendant que ce toucher se traite (son
+ * bouton, le voile, « Choisir ») ; sinon du moment où elle part (un redessin, ou la fin d'une attente du réseau ou du
+ * partage après le toucher). La feuille part d'un coup, sans animation : la garde ne finit jamais avant sa disparition
+ * (lotA-garde-arrivee-serveur-muet-ux.md, partie 1). Un toucher commencé pendant la garde est arrêté en entier, son
+ * clic compris, même si le doigt se lève après elle.
  */
 let gardeApresFeuille = 0;
 /** Le dernier bouton touché, au doigt, au clavier ou avec VoiceOver : celui qui ouvre la feuille, s'il en ouvre une.
  *  @type {Element | null} */
 let dernierTouche = null;
+/** L'heure du toucher qui se traite, le temps de sa tâche (ses gestes et les dessins qu'ils font aussitôt).
+ *  @type {number | null} */
+let toucheEnCours = null;
+/** L'heure d'un toucher commencé pendant la garde, jusqu'à son clic (un toucher dure moins d'une seconde).
+ *  @type {number | null} */
+let toucheArreteA = null;
+document.addEventListener('pointerdown', () => {
+  toucheArreteA = performance.now() < gardeApresFeuille ? performance.now() : null;
+}, true);
 document.addEventListener('click', (e) => {
-  if (performance.now() < gardeApresFeuille) {
+  const maintenant = performance.now();
+  const arrete = toucheArreteA !== null && maintenant - toucheArreteA < 1000;
+  toucheArreteA = null;
+  if (maintenant < gardeApresFeuille || arrete) {
     e.preventDefault();
     e.stopPropagation();
     return;
   }
   dernierTouche = e.target instanceof Element ? e.target.closest('button, a') : null;
+  toucheEnCours = maintenant;
+  setTimeout(() => { toucheEnCours = null; }, 0);
 }, true);
 // Le toucher arrêté ne prend pas non plus la main : elle reste sur le bouton qui a ouvert la feuille.
 document.addEventListener('mousedown', (e) => { if (performance.now() < gardeApresFeuille) e.preventDefault(); }, true);
@@ -199,7 +217,7 @@ function rendre() {
   const aFeuille = racine.querySelector('.feuille-fond') !== null;
   if (!avaitFeuille && aFeuille) ouvreur = touche;
   const fermee = avaitFeuille && !aFeuille;
-  if (fermee) gardeApresFeuille = performance.now() + GARDE_CARTE_MS;
+  if (fermee) gardeApresFeuille = Math.max((toucheEnCours ?? performance.now()) + GARDE_FEUILLE_MS, performance.now());
   const nom = v.affichage.choix.ecran + (v.affichage.choix.ecran === 'jeu' ? `:${v.affichage.choix.onglet}` : '');
   if (nom !== ecranAffiche || titreActif) {
     ecranAffiche = nom;

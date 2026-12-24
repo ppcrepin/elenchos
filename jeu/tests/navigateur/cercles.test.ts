@@ -205,6 +205,39 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
     }
   });
 
+  test('« + Créer un cercle », puis le champ du nom touché à 400 ms : il prend la main (la garde de 0,3 s couvre l’écran suivant)', async () => {
+    // L'écran qui suit une feuille est gardé aussi, mais 0,3 s : un toucher voulu sur le champ vient après
+    // (lotA-garde-arrivee-serveur-muet-ux.md, partie 1).
+    const srv = serveur({
+      etat: etat({}), cercles: { cercles: [FAMILLE], peutCreer: true },
+      voir: { [FAMILLE.id]: cercleDe([{ visage: THOMAS, moi: true, distinctions: [] }]) },
+    });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'aujourdhui');
+      await o.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await o.page.waitForSelector('section[data-ecran="cercle"] .faces');
+      await o.page.getByRole('button', { name: 'Famille' }).click();
+      await o.page.waitForSelector('.feuille');
+      await o.page.waitForTimeout(100);
+      const t0 = Date.now();
+      await o.page.getByRole('button', { name: '+ Créer un cercle' }).click();
+      await attendreEcran(o.page, 'nommer_cercle');
+      const champ = o.page.locator('section.ecran input');
+      assert.equal(await champ.count(), 1);
+      assert.notEqual(await o.page.evaluate('document.activeElement?.tagName'), 'INPUT', 'le champ n’a pas encore la main');
+      await o.page.waitForTimeout(Math.max(0, 400 - (Date.now() - t0)));
+      await champ.click();
+      assert.ok(Date.now() - t0 < 560, `le toucher est venu à ${Date.now() - t0} ms`);
+      assert.equal(await o.page.evaluate('document.activeElement?.tagName'), 'INPUT', 'le champ a la main');
+      await o.page.keyboard.type('Les Martin');
+      assert.equal(await champ.inputValue(), 'Les Martin');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('« Tes cercles », au clavier ou avec TalkBack : « Amis » choisi, la main revient au bouton du cercle, devenu « Amis ▾ »', async () => {
     // Le bouton change de nom avec le cercle : il se retrouve à sa marque, pas à son nom (revue de code du quatrième tour
     // du lot A, constat 2).

@@ -481,8 +481,9 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
 });
 
 describe('deux touchers rapides sur une feuille qui monte du bas : le second ne tombe sur rien (deux-touchers-choisir-ux.md)', () => {
-  // Revue des tours 2 et 3, remarque 7. Pendant 0,6 s après la fermeture d'une feuille, l'écran entier ignore les
-  // touchers ; la main revient au bouton qui l'a ouverte.
+  // Revue des tours 2 et 3, remarque 7. Pendant 0,3 s après la fermeture d'une feuille, l'écran entier ignore les
+  // touchers ; la main revient au bouton qui l'a ouverte. « Valider », découvert, reprend sa garde de 0,6 s, grisé
+  // (lotA-garde-arrivee-serveur-muet-ux.md, partie 1).
   const CACHEE = aujourdhui(manche({ cartes: cartes().map((k) => (k.id === 'k3' ? { ...k, pose: 'm-paul' } : k)) }));
   const centre = async (l: import('playwright-core').Locator) => {
     const b = await l.boundingBox();
@@ -559,7 +560,9 @@ describe('deux touchers rapides sur une feuille qui monte du bas : le second ne 
     }
   });
 
-  test('un toucher 0,6 s après la fermeture marche ; « Relire » fermé, la main revient à « Relire »', async () => {
+  test('« Passer », touché 450 ms après la fermeture de « Relire », marche ; « Relire » fermé, la main revient à « Relire »', async () => {
+    // Un geste voulu : avant 0,3 s, on ne peut pas viser ce que la feuille vient de découvrir ; après, on le peut (la
+    // revue a mesuré un toucher perdu à 450 et 580 ms avec l'ancienne garde de 0,6 s).
     const srv = serveur({ avant: CACHEE });
     const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
@@ -567,12 +570,80 @@ describe('deux touchers rapides sur une feuille qui monte du bas : le second ne 
       await allerA(o.page, 3);
       await o.page.getByRole('button', { name: 'Relire' }).click();
       await o.page.waitForSelector('.feuille');
+      const passer = await centre(carteNo(o.page, 'k3').getByRole('button', { name: 'Passer' }));
+      const t0 = Date.now();
       await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
       await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
       assert.equal(await main(o.page), 'Relire');
-      await o.page.waitForTimeout(650);
-      await carteNo(o.page, 'k3').getByRole('button', { name: 'Passer' }).click();
-      await attendre(async () => srv.corpsDe('POST /api/deviner/passer').length === 1);
+      await o.page.waitForTimeout(Math.max(0, 450 - (Date.now() - t0)));
+      await o.page.mouse.click(passer.x, passer.y);
+      const ecart = Date.now() - t0;
+      assert.ok(ecart < 560, `le toucher est venu à ${ecart} ms`);
+      await attendre(async () => srv.corpsDe('POST /api/deviner/passer').length === 1, 2000);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('un toucher commencé pendant la garde, le doigt levé après elle, est arrêté en entier ; le suivant marche', async () => {
+    const srv = serveur({ avant: CACHEE });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await allerA(o.page, 3);
+      await o.page.getByRole('button', { name: 'Relire' }).click();
+      await o.page.waitForSelector('.feuille');
+      const passer = await centre(carteNo(o.page, 'k3').getByRole('button', { name: 'Passer' }));
+      const t0 = Date.now();
+      await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
+      await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
+      // Le doigt se pose à 150 ms, pendant la garde, et se lève à 400 ms, après elle.
+      await o.page.mouse.move(passer.x, passer.y);
+      await o.page.waitForTimeout(Math.max(0, 150 - (Date.now() - t0)));
+      await o.page.mouse.down();
+      assert.ok(Date.now() - t0 < 290, `posé à ${Date.now() - t0} ms`);
+      await o.page.waitForTimeout(Math.max(0, 400 - (Date.now() - t0)));
+      await o.page.mouse.up();
+      await o.page.waitForTimeout(200);
+      assert.deepEqual(srv.corpsDe('POST /api/deviner/passer'), [], 'le toucher commencé pendant la garde ne passe rien');
+      await o.page.mouse.click(passer.x, passer.y);
+      await attendre(async () => srv.corpsDe('POST /api/deviner/passer').length === 1, 2000);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('deux touchers sur « Choisir », sur la dernière réponse : « Valider », découvert, reste gris et sans effet 0,6 s, puis répond', async () => {
+    const srv = serveur({ avant: CACHEE });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    const valider = () => o.page.locator('section.ecran .bas').getByRole('button', { name: 'Valider' });
+    try {
+      await ouvrirLaFeuille(o);
+      await o.page.waitForTimeout(700);
+      await o.page.locator('.feuille .opt').nth(0).click();
+      const p = await centre(o.page.getByRole('button', { name: 'Choisir' }));
+      const t0 = Date.now();
+      await o.page.mouse.click(p.x, p.y);
+      await o.page.mouse.click(p.x, p.y);
+      await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
+      await attendre(async () => srv.corpsDe('POST /api/deviner/pourquoi').length === 1);
+      // Le second toucher, puis un toucher sur « Valider » lui-même, après la garde de l'écran : gris, rien ne part.
+      await valider().waitFor();
+      assert.equal(await valider().getAttribute('aria-disabled'), 'true', 'gris');
+      await o.page.waitForTimeout(Math.max(0, 420 - (Date.now() - t0)));
+      const v = await centre(valider());
+      await o.page.mouse.click(v.x, v.y);
+      assert.ok(Date.now() - t0 < 560, `le toucher sur « Valider » est venu à ${Date.now() - t0} ms`);
+      assert.equal(await valider().getAttribute('aria-disabled'), 'true', 'encore gris');
+      await o.page.waitForTimeout(150);
+      assert.deepEqual(srv.corpsDe('POST /api/deviner/valider'), [], 'rien ne part');
+      // Sa garde finie, il se lève sur place et répond.
+      await attendre(async () => (await valider().getAttribute('aria-disabled')) === null, 2000);
+      assert.ok(Date.now() - t0 >= 600);
+      await valider().click();
+      await attendre(async () => srv.corpsDe('POST /api/deviner/valider').length === 1);
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
