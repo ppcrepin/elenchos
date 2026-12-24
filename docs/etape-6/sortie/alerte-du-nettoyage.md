@@ -1,6 +1,6 @@
 # L'alerte du nettoyage : la poser, l'essayer
 
-*Brouillon du 24 décembre 2026, pas encore relu par l'équipe. Il ne part pas avant cette relecture.*
+*Brouillon du 24 décembre 2026, relu par Cohérence ; pas encore par le Vérificateur. Il ne part pas avant cette relecture, ni avant la mise en ligne de la version de l'alerte.*
 
 Chaque nuit, le jeu fait son nettoyage : il efface ce qui a fait son temps. Un jour où ce nettoyage n'est pas passé, le serveur vous envoie un message, à vous seul. Pour reconnaître votre compte, il lit un réglage que vous posez chez Scalingo : l'instant exact où votre compte a été créé.
 
@@ -11,7 +11,7 @@ Ce réglage n'est pas un secret. Il ne va pourtant qu'à Scalingo : ni à nous, 
 - Un redémarrage peut retarder d'une minute ou deux le message de 18h de vos proches.
 - Donc jamais entre 17h30 et 18h30. Ni pendant la relecture d'Apple : entre l'envoi à Apple et sa réponse, on ne change aucun réglage.
 
-**Ce que ça coûte.** Le réglage : 0 €. L'essai est une commande chez Scalingo, comme celle du lien de coupure : 0 € pendant la période gratuite de Scalingo, moins d'un centime ensuite.
+**Ce que ça coûte.** Le réglage : 0 €. Chaque essai est une commande chez Scalingo, comme celle du lien de coupure : 0 € pendant la période gratuite de Scalingo, moins d'un centime ensuite. Ne lancez pas l'essai avant de nous avoir écrit votre accord : nous vous le demanderons à part.
 
 **Ce que vous ne faites jamais.**
 - Nous envoyer la valeur du réglage.
@@ -23,7 +23,7 @@ Ce fichier contient vos réponses au jeu, donc vos opinions.
 
 ---
 
-**Le signe ▲** marque un mot d'écran que l'équipe n'a pas pu vérifier, chez Scalingo ou sur l'iPhone. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans la valeur.
+**Le signe ▲** marque un mot d'écran que l'équipe n'a pas pu vérifier, chez Scalingo ou sur l'iPhone. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous en quelques mots ce que vous voyez. Sans capture, et sans la valeur.
 
 ## 1. Le matin, sur votre iPhone : lire la valeur
 
@@ -52,7 +52,7 @@ Gardez votre PC à côté : vous y recopierez la valeur, à la partie 2.
 
 L'essai vous envoie le vrai message, comme un jour de panne. C'est de lui que parle le message, avec « sauf si c'est ton essai ». Il se lance entre 18h30 et minuit.
 
-1. Sur votre PC, connectez-vous à Scalingo dans PowerShell, comme aux gestes 1 et 2 du guide « Le lien pour couper le jeu ». Tant que ce lien n'est pas fait, comme aux gestes 3 à 6 du guide « Le lien pour la personne d'Apple ».
+1. Sur votre PC, connectez-vous à Scalingo dans PowerShell. Si vous avez déjà fait le lien pour couper le jeu, suivez les gestes 1 et 2 de son guide. Sinon, suivez les gestes 3 à 6 du guide « Le lien pour la personne d'Apple ».
 2. Tapez cette ligne, guillemets compris, puis Entrée :
    ```
    .\scalingo.exe --region osc-fr1 --app elenchos run "node outils/alerte-porteur.ts --essai"
@@ -79,13 +79,13 @@ L'essai vous envoie le vrai message, comme un jour de panne. C'est de lui que pa
 - **« Essai impossible : aucun compte, ou plus d’un, n’a été créé à l’instant que donne ALERTE_PORTEUR. Rien n’a été envoyé. »** La valeur a la bonne forme, mais un signe est faux.
 - Pour ces deux phrases : refaites les parties 1 et 2 un autre matin, en corrigeant le réglage déjà posé au lieu d'en ajouter un. Puis refaites l'essai le soir.
 - **« Essai envoyé », mais rien sur l'iPhone au bout de dix minutes.** Écrivez-nous : « Essai envoyé, rien reçu. »
-- **Toute autre phrase.** Recopiez-la-nous.
+- **Toute autre phrase.** Recopiez-la-nous, à la main. Si elle contient une adresse, un mot de passe ou votre valeur, ne la recopiez pas : écrivez-nous seulement « une autre phrase ».
 
-Ce que vous nous écrivez ne contient jamais la valeur, ni le fichier, ni une capture de l'un ou de l'onglet **Environment** ▲, ni mot de passe, ni code.
+Ce que vous nous écrivez ne contient jamais la valeur, ni le fichier, ni une capture de l'un, de l'onglet **Environment** ▲ ou de l'onglet **Logs** ▲, ni mot de passe, ni code de connexion.
 
 ## Le jour d'un vrai message
 
-Il part entre 9h et 17h30, une fois dans la journée. Il vous arrive même si vous avez coupé le message de 18h. Le toucher ouvre le jeu, qui n'en dit pas plus. Si vous n'avez lancé aucun essai, c'est une vraie panne.
+Il part entre 9h et 17h30, une fois dans la journée. Il vous arrive même si vous avez coupé le message de 18h. Le toucher ouvre le jeu, qui n'en dit pas plus. Un message reçu avant 18h30 est toujours une vraie panne : l'essai ne part qu'après. Le soir, c'est une vraie panne si vous n'avez lancé aucun essai ce soir-là : votre iPhone, éteint dans la journée, l'a reçu tard.
 
 Le jeu réessaie seul jusqu'à 17h30. Si nous réparons avant, le nettoyage du jour passe : d'où « dans la journée ».
 
