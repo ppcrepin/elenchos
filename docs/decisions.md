@@ -3530,6 +3530,18 @@ Suite de D-126, « À aligner », dernière puce. Auteur : Juridique, avec Back-
    - la ligne `SCALEWAY_CLE_SECRETE`, à l'allumage de la voie e-mail ;
 4. **Dit au porteur après coup** : « Si la clé des connexions fuit, vous la changez et tout le monde se reconnecte. On rouvre ensuite le jeu sans effacer les abonnements au message de 18h : c'est par ce message qu'on préviendrait les joueurs. Le prix : pendant 30 jours au plus, un iPhone peut encore recevoir le message de 18h après « Me déconnecter », alors que l'écran dit qu'il s'arrête. Vous pouvez revenir sur ce choix. » Un premier point d'étape, le 24 décembre au soir, a dit à tort « sans déconnecter tout le monde » : corrigé auprès du porteur dans le message suivant (Vérificateur, correction 1).
 
+### D-138 — La phrase du dimanche ne compte jamais une réponse au texte du lundi, à la première lecture comme aux relectures · Décidé par délégation (D-102 point 1), 24 décembre 2026, renversable
+
+Précise D-126 point 5 e et D-115 point 24. Avis de Game design (`docs/etape-6/rapports/phrase-dimanche-relue-lundi-game-design.md`) ; relu par Cohérence (`rapports/regle-18-lundi-et-donnees-coherence.md`), puis par le Vérificateur.
+
+1. **La phrase du dimanche est calculée sur Moi limité aux textes jusqu'à celui du dimanche** : l'entrée et les réponses à ces textes, réponse en retard comprise (règle 6), quelle que soit l'heure de la lecture. Une réponse au texte du lundi n'y entre pas, ni à la première lecture (le texte du lundi ouvre à 18h00 : on peut y répondre avant d'ouvrir sa révélation), ni à une relecture jusqu'au lundi 18h. Moi la prend tout de suite, et la phrase du dimanche suivant la compte.
+   - Pourquoi (Game design) : la relecture est un souvenir du rendez-vous, pas un fil en direct ; le direct, c'est Moi. Une phrase qui bougerait parce qu'on a joué punirait le joueur qui répond le matin, et deux phrases ne doivent jamais se contredire (D-126 point 5 e).
+   - Le code fait déjà ainsi (`badges.ts`, l. 131 : `k.jour <= dimanche`), lu, pas joué ; un test est demandé à l'intégration 3.
+2. **Ce qui tient** : D-116 point 4 e (cas de Malik), revérifié par raisonnement avec la règle finale de D-126 point 5 e, comme les cas de Nora et de Hugo. Cela ferme le « non revérifié » de D-126 point 5 e, par raisonnement et non par test.
+3. **Modifie la lettre de la règle 18** (D-052 point 1), pas le fond : « sur le portrait à cet instant » devient « sur le portrait du dimanche ». Rien ne change pour aucun joueur (critère de D-115 point 22). La voie inverse, une relecture qui suivrait le lundi, changerait ce qui se révèle : elle relèverait de D-110 point 3.
+4. **Reste ouvert** (D-126 point 5 e, « Laissées ouvertes ») : les réponses d'entrée n'ont pas de date ; avec un second trio, une entrée faite le lundi changerait la phrase relue. Fermé pendant l'essai (D-065 point 2), à trancher avant de lever cette suspension.
+5. **Dit au porteur après coup**, joint à l'annonce du lot 3, qui redit déjà D-126 point 5 e : « Une réponse donnée le lundi ne change pas la phrase du dimanche, même si vous la relisez ensuite : elle comptera le dimanche suivant. »
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
