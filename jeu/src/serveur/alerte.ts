@@ -12,7 +12,10 @@
 //   ce jour-là ni ménage réussi ni marque, et après la fin d'un ménage en cours ailleurs (`poserLaMarque`). C'est le
 //   verrou du ménage, repris : après un redémarrage, ou avec deux serveurs, la marque trouvée fait qu'on n'envoie
 //   rien. Le prix est celui de 18h : arrêté entre la marque et l'envoi, ou coupé (CONTRAT.md, partie 13), rien ne
-//   part ce jour-là ;
+//   part ce jour-là. Un ménage qui réussit n'empêche l'alerte que s'il a commencé avant la marque : commencé après,
+//   sur ce serveur au quart d'heure suivant ou sur un autre, il peut encore réussir ce jour-là, l'alerte déjà partie.
+//   Cette fausse alerte reste rare : le ménage du jour peut tourner dès 4 heures du matin, et à 9h il n'a toujours
+//   pas réussi ; c'est ce que tient le choix de 9h (revue de code du douzième tour, remarque 3) ;
 // - **à quels appareils** : ceux de ce compte, un message par appareil, lus sous le module de l'envoi, **hors des
 //   filtres du message de 18h** : ni le message coupé, ni « sans cercle », ni la carte d'accord refusée (D-126
 //   point 8, exception pour le seul compte du porteur). Vers l'iPhone (apns.ts) et vers Chrome (message-web.ts) si
@@ -114,7 +117,8 @@ export function creerAlerte(d: DependancesAlerte): Alerte {
    *  marque. Un ménage en cours sur un autre serveur tient sa ligne sans l'avoir encore validée : une simple lecture ne
    *  la verrait pas. On essaie donc de prendre cette ligne, ce qui attend la fin de ce ménage : s'il réussit, elle est
    *  là, et rien ne part ; sinon, on la rend aussitôt (le retour au point de sauvegarde), sans faire le ménage, puis on
-   *  pose la marque. */
+   *  pose la marque. « S'il réussit, rien ne part » ne vaut que pour un ménage déjà commencé à ce moment : un ménage
+   *  commencé après la marque peut encore réussir, l'alerte partie (en tête du fichier, « la marque »). */
   async function poserLaMarque(jour: string): Promise<boolean> {
     const c = await d.pools.menage.connect();
     let casse = false;
