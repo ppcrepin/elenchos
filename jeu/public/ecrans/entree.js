@@ -32,7 +32,7 @@ import {
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
-import { ecranCompte, ecranRejoindre, meConnecter } from './compte.js';
+import { ecranCompte, ecranRejoindre, finDuLienDite, lienDuDefiConclu, meConnecter, suivreLeDefiDuLien } from './compte.js';
 import { dessinerDefiArrete } from './defi-arrete.js';
 import { QDD_EN_PAGES, apresLeDessin, feuilleEnPages, nouvelleLecture, ouverture, partie, revenirAuSommaire } from './droits-pages.js';
 import {
@@ -179,6 +179,16 @@ async function ouvrirLeLien(vue, g, jeton) {
   if (!r.joint) { memoire.etatLien = 'injoignable'; return; }
   if (!r.reponse.ok) { memoire.etatLien = 'injoignable'; memoire.avis = g.messageErreur(r.reponse.erreur); return; }
   const l = r.reponse.donnees;
+  // Le lien d'un défi que ce téléphone jouait, que le serveur ne connaît plus (l'invitant parti, son défi effacé) : à
+  // la réponse refusée, à l'ouverture de Rejoindre ou à « Continuer » refusés, l'état relu le rouvre ; retouché, il
+  // revient. Aujourd'hui, avec la phrase s'il y a lieu ; jamais « Ce lien ne marche pas » (UX,
+  // defi-arrete-lien-rangee-ux.md, question 1 ; ecrans/compte.js, `lienDuDefiConclu`).
+  if (l.etat === 'inconnu' && await lienDuDefiConclu(g, jeton)) {
+    oublierLeDefi();
+    g.oublierLien();
+    await g.actualiser();
+    return;
+  }
   memoire.etatLien = 'charge';
   if (l.etat === 'entree_en_cours') {
     // Un défi à la fois : on reprend celui qui est en cours, avec un bandeau, une fois (mots-etape2.md, 4 e).
@@ -190,6 +200,8 @@ async function ouvrirLeLien(vue, g, jeton) {
   }
   if (l.etat !== 'ouvert') { memoire.issue = l; return; }
   if (l.mode === 'createur' && l.dejaInscrit) { memoire.issue = { etat: 'createur_inscrit' }; return; }
+  // Le défi d'un joueur inscrit : ce téléphone le suit jusqu'à sa fin, et relève ses cercles.
+  if (l.dejaInscrit) suivreLeDefiDuLien(g, jeton);
   memoire.texte = {
     mode: l.mode, invitant: l.invitant, rang: 1, texte: l.premierTexte, reprise: l.reprise, inscrit: l.dejaInscrit,
     depuisLien: true, jeton: l.dejaInscrit ? jeton : null,
@@ -332,7 +344,11 @@ async function envoyer(vue, g, renvoi = false) {
     }
     const code = r.reponse.erreur;
     if (code === 'deja_repondu') { await chargerLeTexte(vue, g); return; }
-    if (code === 'lien_expire' || code === 'lien_deja_servi') { montrerLienMort(code); return; }
+    if (code === 'lien_expire' || code === 'lien_deja_servi') {
+      if (envoi.jeton !== null) finDuLienDite(g, envoi.jeton);
+      montrerLienMort(code);
+      return;
+    }
     if (code === 'accord_requis') { memoire.accordFait = false; memoire.carte = null; aller('carte'); await chargerLaCarte(vue, g); return; }
     if (code === 'etape_incorrecte' || code === 'non_connecte' || code === 'mise_a_jour_requise') { await relire(g); return; }
     memoire.avis = g.messageErreur(code);

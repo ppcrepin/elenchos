@@ -37,6 +37,8 @@ import { avis, btn1, btn2, ecran, h, lien, p, retour, rule, small, t, titre } fr
 import * as natif from '../natif.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
+// Aujourd'hui importe ce module : le cycle ne sert qu'à l'appel, jamais au chargement des modules.
+import { oublierAujourdhui } from './aujourdhui.js';
 import { defiInscrit, oublierLeDefi, ouvrirLeDefi, reprendreALaSuite } from './entree.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
@@ -103,6 +105,19 @@ const memoire = {
     releveA: /** @type {number | null} */ (null),
     /** Chaque départ du défi, et chaque fin de session, change ce numéro : une réponse revenue après n'y touche plus. */
     tour: 0,
+    /** Le défi d'un joueur inscrit venu d'un lien (UX, defi-arrete-lien-rangee-ux.md, question 1), qui se joue sous
+     *  l'écran du lien jusqu'à Rejoindre : le jeton du lien, et les cercles relevés à l'ouverture du défi, puis au
+     *  chargement de Rejoindre (null tant qu'aucun relevé n'est revenu). null hors de ce défi, et dès que sa fin est
+     *  conclue (`conclureLeDefiDuLien`). @type {{ readonly jeton: string, cercles: readonly string[] | null } | null} */
+    lien: /** @type {{ readonly jeton: string, cercles: readonly string[] | null } | null} */ (null),
+    /** Les liens dont ce téléphone a conclu la fin du défi : vrai si la phrase a été dite, faux sinon (rejoint, « Ce
+     *  lien ne marche plus » montré, une fin inconnue). Retouché, un tel lien que le serveur dit « inconnu » ne mène
+     *  jamais à « Ce lien ne marche pas » : Aujourd'hui, avec la phrase si elle a été dite (`lienDuDefiConclu`).
+     *  @type {Map<string, boolean>} */
+    liens: /** @type {Map<string, boolean>} */ (new Map()),
+    /** L'instant (`performance.now()`) où ce téléphone a conclu la fin d'un défi venu d'un lien : un état lu avant ne fait
+     *  pas revenir ce défi à l'écran (`defiAffiche`). */
+    concluA: -Infinity,
   },
   /** L'avis général, et celui qui se lit sous le champ. @type {string | null} */
   avis: null,
@@ -432,6 +447,8 @@ async function chargerRejoindre(g) {
   if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatRejoindre = 'a_charger'; return; }
   if (!r.reponse.ok) { await finirRejoindre(g, memoire.rejoindreSansReponse ? 'inconnue' : 'arrete'); return; }
   memoire.rejoindre = r.reponse.donnees;
+  // Venu d'un lien : les cercles se relèvent de nouveau, Rejoindre chargé (UX, defi-arrete-lien-rangee-ux.md, 3).
+  releverLesCerclesDuLien(g);
 }
 
 /** Le défi est fini (rejoint, ou plus rien à rejoindre), ou laissé en cours (un obstacle) : tout oublier, puis relire
@@ -444,6 +461,8 @@ async function chargerRejoindre(g) {
  *  resteraient pour le défi suivant (revue, 6). @param {Gestes} g @param {'rejoint' | 'dit' | 'inconnue' | 'arrete' | 'reste'} [fin] */
 async function finirRejoindre(g, fin) {
   const s = memoire.suivi;
+  // Venu d'un lien, sa fin se conclut ici, avant le premier dessin d'Aujourd'hui (`conclureLeDefiDuLien`).
+  if (s.lien !== null && fin !== undefined && fin !== 'reste') await conclureLeDefiDuLien(g, fin === 'arrete');
   if (s.defi && (fin === 'rejoint' || fin === 'dit' || fin === 'inconnue')) s.finConnue = true;
   if (s.defi && fin === 'arrete') s.ouvert = true;
   oublierLeDefi();
@@ -815,7 +834,7 @@ function suivreLeDefi(vue, g) {
   if (vue.etat === null || vue.etat.session !== 'compte' || vue.affichage.choix.ecran !== 'jeu') return;
   // `finConnue` et `ouvert` ne s'usent qu'au départ du défi : un dessin de l'état d'avant, le défi encore là, ne les
   // efface pas.
-  if (vue.etat.defi !== null) {
+  if (defiAffiche(vue) !== null) {
     Object.assign(s, { defi: true, ligne: null, avisRetour: null });
     const lu = vue.horloge?.recuA ?? null;
     if (lu !== s.releveA) { s.releveA = lu; void releverLesCercles(g, s.tour); }
@@ -855,6 +874,84 @@ async function conclureLeDepart(g, avant, tour) {
   g.rendre();
 }
 
+/** Le défi de l'état, sauf dans un état lu avant que ce téléphone conclue la fin d'un défi venu d'un lien : c'est celui
+ *  de ce défi, fini. Sans cela, le premier dessin d'Aujourd'hui, fait avec l'état d'avant (app.js, `actualiser`), le
+ *  remontrerait (« Défi de Thomas à finir › »), le suivrait, et l'état relu le verrait partir : une seconde fin, peut-être
+ *  une phrase après un défi rejoint. @param {Vue} vue @returns {import('../../src/contrat.ts').DefiEnCours | null} */
+function defiAffiche(vue) {
+  const d = vue.etat?.defi ?? null;
+  return d !== null && (vue.horloge?.recuA ?? -Infinity) < memoire.suivi.concluA ? null : d;
+}
+
+/** Le défi d'un joueur inscrit s'ouvre par un lien (ecrans/entree.js, `ouvrirLeLien`) : ce téléphone le suit jusqu'à sa
+ *  fin, sous l'écran du lien, et relève ses cercles (UX, defi-arrete-lien-rangee-ux.md, question 1, 3). @param {Gestes} g
+ *  @param {string} jeton */
+export function suivreLeDefiDuLien(g, jeton) {
+  memoire.suivi.lien = { jeton, cercles: null };
+  releverLesCerclesDuLien(g);
+}
+
+/** Le relevé des cercles du défi venu d'un lien : à son ouverture, puis au chargement de Rejoindre. Un relevé qui
+ *  échoue garde le précédent ; revenu après la fin du défi, ou après un autre lien, il ne compte plus. @param {Gestes} g */
+function releverLesCerclesDuLien(g) {
+  const l = memoire.suivi.lien;
+  if (l === null) return;
+  void lesCercles(g).then((ids) => { if (ids !== null && memoire.suivi.lien === l) l.cercles = ids; });
+}
+
+/** La fin du défi venu d'un lien, que ce téléphone apprend (UX, defi-arrete-lien-rangee-ux.md, question 1) : Rejoindre
+ *  fini (rejoint, « Ce lien ne marche plus » de Rejoindre, sa réponse perdue, le défi arrêté), la réponse au premier
+ *  texte qui dit le lien mort (N13), ou le lien qui ne se rouvre plus (`lienDuDefiConclu`). `arret` : le défi s'est
+ *  arrêté, et ce téléphone ne sait rien d'autre. Les cercles se relèvent alors de nouveau : si aucun n'est nouveau
+ *  depuis les relevés d'avant, et qu'il en reste un (sans cercle, l'état mène à 5.1, qui n'a pas de place pour elle), la
+ *  phrase est due, et Aujourd'hui la montre dès son premier dessin (D-117 point 3 d ; D-118 7 b, 7 c, 7 d et 9 c). Sans
+ *  relevé, avant ou après, rien n'est dit. Aujourd'hui suivait peut-être ce défi (un obstacle l'y avait laissé) : sa fin
+ *  est conclue ici, une fois. Le lien est gardé, avec ce qui a été dit, jusqu'à la fin de la session.
+ *  @param {Gestes} g @param {boolean} arret */
+async function conclureLeDefiDuLien(g, arret) {
+  const s = memoire.suivi;
+  const l = s.lien;
+  if (l === null) return;
+  s.lien = null;
+  const avant = s.defi && s.cercles !== null ? s.cercles : l.cercles;
+  const tour = s.tour;
+  const apres = arret && avant !== null ? await lesCercles(g) : null;
+  if (s.tour !== tour) return;
+  const phrase = avant !== null && apres !== null && apres.length > 0 && apres.every((id) => avant.includes(id));
+  s.liens.set(l.jeton, phrase);
+  Object.assign(s, { defi: false, finConnue: false, ouvert: false, ligne: null, avisRetour: null, cercles: null, releveA: null, tour: s.tour + 1,
+    concluA: performance.now() });
+  if (phrase) direLaPhrase();
+}
+
+/** La phrase du défi arrêté, due au prochain Répondre, à la prochaine attente ou au prochain Deviner (comme un défi
+ *  arrêté pendant qu'il était ouvert) ; l'étape d'Aujourd'hui gardée part : le premier dessin est celui de l'étape
+ *  relue, qui la porte, jamais l'étape d'avant, sans elle (UX, defi-arrete-lien-rangee-ux.md, question 1, « Quand »). */
+function direLaPhrase() {
+  Object.assign(memoire.suivi, { ligne: 'due', ouvert: true, avisRetour: null });
+  oublierAujourdhui();
+}
+
+/** Le serveur dit « inconnu » d'un lien (ecrans/entree.js, `ouvrirLeLien`) : est-ce celui d'un défi que ce téléphone
+ *  jouait ? Le défi en cours : sa fin se conclut maintenant, comme un arrêt. Un défi déjà conclu : la phrase revient si
+ *  elle a été dite (UX, defi-arrete-lien-rangee-ux.md, question 1, « Le lien retouché »). Vrai : l'écran du lien
+ *  s'efface pour Aujourd'hui, jamais « Ce lien ne marche pas ». @param {Gestes} g @param {string} jeton
+ *  @returns {Promise<boolean>} */
+export async function lienDuDefiConclu(g, jeton) {
+  const s = memoire.suivi;
+  if (s.lien !== null && s.lien.jeton === jeton) { await conclureLeDefiDuLien(g, true); return true; }
+  const dite = s.liens.get(jeton);
+  if (dite === undefined) return false;
+  if (dite) direLaPhrase();
+  return true;
+}
+
+/** La réponse au premier texte dit le lien mort (N13, ecrans/entree.js) : la fin est dite, rien d'autre ne le sera.
+ *  @param {Gestes} g @param {string} jeton */
+export function finDuLienDite(g, jeton) {
+  if (memoire.suivi.lien?.jeton === jeton) void conclureLeDefiDuLien(g, false);
+}
+
 /** Pour Deviner (le lot A, à l'intégration) : la phrase du défi arrêté pendant qu'il était ouvert, quand Aujourd'hui
  *  revient sur Deviner (D-117 point 3 d ; UX, defi-arrete-sur-deviner-ux.md, 1 et 2). Deviner l'appelle en se dessinant,
  *  avant de poser sa ligne d'avis : elle rend la phrase une fois, puis null ; la phrase est alors vue, et ne revient ni
@@ -871,7 +968,8 @@ export function prendreAvisDuRetour() {
 /** La fin de la session (ecrans.js, `oublierLaSession`) : rien du défi suivi ne passe à la personne suivante. */
 export function oublierLeSuiviDuDefi() {
   const s = memoire.suivi;
-  Object.assign(s, { defi: false, finConnue: false, ouvert: false, ligne: null, avisRetour: null, cercles: null, releveA: null, tour: s.tour + 1 });
+  Object.assign(s, { defi: false, finConnue: false, ouvert: false, ligne: null, avisRetour: null, cercles: null, releveA: null, tour: s.tour + 1,
+    lien: null, liens: new Map(), concluA: -Infinity });
 }
 
 /** « Ton défi s’arrête là… », à la place de la ligne du défi, sur Répondre et l'attente (D-117 point 3 a et b) : même
@@ -913,7 +1011,7 @@ function poserEnTete(e, ligne) {
  *  @param {boolean} aJour */
 export function avecLaLigneDuDefi(vue, g, e, aJour) {
   const c = vue.affichage.choix;
-  const defi = c.ecran === 'jeu' ? c.defi : null;
+  const defi = c.ecran === 'jeu' && defiAffiche(vue) !== null ? c.defi : null;
   if (defi === null) return avecLaLigneDeLArret(e, aJour);
   // Sur Répondre, l'attente et l'écran provisoire, pas sur leurs écrans de passage (comme la ligne de la révélation,
   // ecrans/aujourdhui.js). Plus sur Deviner : le défi ne s'ouvre que depuis Répondre ou l'attente (UX,

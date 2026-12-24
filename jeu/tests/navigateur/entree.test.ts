@@ -522,8 +522,9 @@ describe('le défi d’un joueur inscrit, venu d’un lien : Rejoindre fini, le 
       await attendreEcranCharge(page, 'rejoindre_trois_cercles');
       await page.getByRole('button', { name: 'Continuer', exact: true }).click();
     }],
-    // Avant : « lien illisible », qui renvoie vers l'invitant parti (D-115, point 18). Maintenant, rien n'est dit : ce
-    // défi-là, Aujourd'hui ne l'a jamais suivi (ecrans/compte.js, `finirRejoindre`).
+    // Avant : « lien illisible », qui renvoie vers l'invitant parti (D-115, point 18). Ici, ce répondeur ne sert pas le
+    // relevé des cercles : rien n'est dit. La phrase du défi arrêté, quand les cercles se relèvent :
+    // defi-arrete-lien.test.ts.
     ['le défi arrêté', 'arrete', async () => {}],
   ];
   for (const [nom, rejoindre, finir] of cas) {

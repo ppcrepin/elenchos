@@ -1,0 +1,579 @@
+// Le défi d'un joueur inscrit venu d'un lien, qui s'arrête (UX, docs/etape-6/rapports/defi-arrete-lien-rangee-ux.md,
+// question 1 ; revue de la phase 5 du lot 7 écrans, constat 1), dans Chromium, avec un répondeur à la place du serveur.
+// Ce défi se joue sous l'écran du lien jusqu'à Rejoindre ; Aujourd'hui ne l'a jamais montré. Quand ce téléphone apprend
+// que le lien de ce défi ne marche plus, Aujourd'hui revient avec la phrase déjà décidée, « Ton défi s’arrête là. Il
+// faudra une nouvelle invitation. », aux places décidées (Répondre, l'attente : en tête du corps ; Deviner : passée par
+// `prendreAvisDuRetour`), dès son premier dessin ; jamais « Ce lien ne marche pas ». Les moments où ce téléphone
+// l'apprend : la réponse à un texte, « Texte suivant », le bilan, l'ouverture de Rejoindre (« Continuer » du bilan),
+// « Rejoindre » ; l'état relu au retour au premier plan ne rouvre pas le lien : c'est le geste suivant ; « Réessayer »,
+// le serveur injoignable, le rouvre. Pas de phrase (D-118 7 a, 7 c, 7 d) : un cercle nouveau dans le relevé des cercles
+// (relevés à l'ouverture du défi, puis au chargement de Rejoindre, puis à l'arrêt), la réponse de « Rejoindre » perdue,
+// « Ce lien ne marche plus » montré, aucun relevé revenu, aucun cercle (5.1). Le même lien retouché : la phrase revient ;
+// un autre lien inconnu, ou ce lien après « Me déconnecter » et une autre personne : l'écran « Ce lien ne marche pas ».
+// Le serveur, comme le vrai (routes/entree.ts, routes/compte.ts) : l'invitant parti, son invitation et le défi
+// s'effacent avec lui (migrations 0001 et 0007, ON DELETE CASCADE), et le lien devient inconnu. Le vrai « Quitter » de
+// l'invitant n'est pas dans cette copie du lot 7 serveur (routes/quitter.ts, une ébauche) : ce test-là est à
+// l'intégration. Textes, proches et cercles inventés.
+
+import assert from 'node:assert/strict';
+import { after, describe, test } from 'node:test';
+import type { Aujourdhui, BilanEntree, CercleCourt, EtapeRepondre, Etat, ReponseAffichee, RevelationEntree, TexteARepondre, Visage } from '../../src/contrat.ts';
+import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte } from './harnais.ts';
+
+after(fermerLesNavigateurs);
+
+const COMPTE = 'C'.repeat(43);
+const AUTRE_COMPTE = 'D'.repeat(43);
+const JETON = 'L'.repeat(43);
+const AUTRE_LIEN = 'M'.repeat(43);
+const THOMAS: Visage = { id: 'm-thomas', pseudo: 'Thomas', rond: 'T' };
+const FAMILLE: CercleCourt = { id: 'c-famille', nom: 'Famille' };
+const CHEZ_THOMAS: CercleCourt = { id: 'c-thomas', nom: 'Chez Thomas' };
+const ARRETE = 'Ton défi s’arrête là. Il faudra une nouvelle invitation.';
+const REPRISE: ReponseAffichee = { position: 4, raison: 'aucune' };
+const v = (id: string, pseudo: string, rond: string) => ({ id, pseudo, rond });
+const texteDe = (n: number): TexteARepondre => ({
+  id: `T0${n}`, titre: `Bancs de l’essai numéro ${n}`,
+  lignes: ['Une mesure inventée pour l’essai.', 'Elle ne décrit aucun vrai texte.', 'Ses effets seraient évalués au bout de trois ans.'],
+  raisons: [1, 2, 3, 4].map((rang) => ({ rang: rang as 1, texte: `Argument numéro ${rang} du texte ${n}.` })),
+});
+const revelationDe = (rang: number): RevelationEntree => ({
+  rang: rang as 1, pari: { position: 3, verdict: 'juste' }, reponseInvitant: { position: 2, raison: { rang: 1, texte: `Argument numéro 1 du texte ${rang}.` } },
+  vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026. Le Sénat devait encore voter.' },
+  auteurTexte: 'Proposé par Alice Exemple, députée, Groupe inventé des Aulnes.', taRaison: null,
+});
+const BILAN: BilanEntree = { mode: 'invite', curseurs: (['S', 'EM', 'SR'] as const).map((tension) => ({ tension, net: false, centre: 500, largeur: 900 })),
+  barre: { crans: 3, total: 60 }, autre: THOMAS, forme: 'score', trouves: 2, surprises: 1 };
+const TEXTE: EtapeRepondre['texte'] = {
+  id: 'T09', titre: 'Des bancs dans chaque parc',
+  lignes: ['Chaque parc public aurait au moins dix bancs.', 'Les communes les installeraient.', 'La règle vaudrait dès 2028.'],
+  raisons: [1, 2, 3, 4].map((rang) => ({ rang: rang as 1 | 2 | 3 | 4, texte: `Une raison inventée, la numéro ${rang}.` })),
+};
+const REPONDRE: Aujourdhui = {
+  jour: 'mercredi', repere: { deviner: 'rien', repondre: 'en_cours', cercles: [] }, bandeau: null, arrivee: null,
+  revoirRevelation: null, etape: { type: 'repondre', rienADeviner: null, texte: TEXTE },
+};
+const DEVINER: Aujourdhui = {
+  jour: 'mercredi', repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [] }, bandeau: null, arrivee: null, revoirRevelation: null,
+  etape: {
+    type: 'deviner', ouverte: true, cercle: { id: 'c-martin', nom: 'Les Martin' }, rang: 1, total: 1, proposes: [v('m-hugo', 'Hugo', 'H'), v('m-ines', 'Inès', 'I')],
+    texteHier: { id: 'T08', titre: 'Un texte d’hier inventé', lignes: ['Une ligne.', 'Une autre.', 'Une dernière.'] },
+    raisonsHier: TEXTE.raisons,
+    cartes: [{ id: 'k1', position: 2, raison: 'aucune', pose: null, pourquoi: null, passee: false }],
+  },
+};
+const ATTENTE: Aujourdhui = {
+  jour: 'mercredi', repere: { deviner: 'fait', repondre: 'fait', cercles: [] }, bandeau: null, arrivee: null, revoirRevelation: null,
+  etape: { type: 'en_attendant', phraseDuJour: 'Aujourd’hui, tu as fait passer le commun avant le choix de chacun.', compteARebours: 'revelation', dejaJoue: [] },
+};
+
+/** Léa, inscrite, avec le cercle Famille (ou sans cercle : `cercles: 'aucun'`), relève par un lien le défi de Thomas.
+ *  `arreter()` : Thomas quitte son cercle. Ses réponses aux trois textes sont reprises (règle 15).
+ *  - `rejoindre: 'perdue'` : la réponse de « Rejoindre » se perd en route, Léa entrée ; `'expire'` : le lien a plus de
+ *    7 jours, « Rejoindre » le dit (`lien_expire`) ;
+ *  - `couper()` : le relevé des cercles ne répond plus ; `cercles: 'coupe'` : jamais ; `figer` : il ne change plus
+ *    (pour essayer seule la règle de la réponse perdue). */
+function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expire'; figer?: boolean } = {}) {
+  let faits = 0;
+  let arrete = false;
+  let rejoint = false;
+  let perdue = false;
+  let coupe = o.cercles === 'coupe';
+  let lienCoupe = false;
+  let session: Etat['session'] = 'compte';
+  let autre = false;
+  let aujourdhui: Aujourdhui = REPONDRE;
+  let cercles: readonly CercleCourt[] = o.cercles === 'aucun' ? [] : [FAMILLE];
+  const recus: { route: string; corps: unknown }[] = [];
+  const enDefi = () => session === 'compte' && !autre && faits > 0 && !arrete && !rejoint;
+  const etat = (): Etat => ({
+    session, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: enDefi() ? { invitant: THOMAS, faits: faits as 1 } : null,
+    voies: { apple: true, google: false, email: false }, message: { disponible: false },
+    parcours: session === 'aucune' ? { etape: 'dehors' } : cercles.length === 0 && !autre ? { etape: 'nommer_cercle', premierCercle: true } : { etape: 'jeu' },
+  });
+  const entrer = () => {
+    rejoint = true;
+    if (!o.figer && !cercles.some((c) => c.id === CHEZ_THOMAS.id)) cercles = [...cercles, CHEZ_THOMAS];
+  };
+  const repondre = (d: Demande) => {
+    recus.push({ route: d.route, corps: d.corps });
+    switch (d.route) {
+      case 'GET /api/etat': return enveloppe(etat());
+      case 'GET /api/aujourdhui': return enveloppe(aujourdhui);
+      case 'POST /api/lien': {
+        if (lienCoupe) { lienCoupe = false; return null; }
+        const { jeton } = d.corps as { jeton: string };
+        if (enDefi()) return enveloppe({ etat: 'entree_en_cours' });
+        if (jeton !== JETON || arrete) return enveloppe({ etat: 'inconnu' });
+        if (rejoint) return enveloppe({ etat: 'deja_servi', invitant: 'Thomas' });
+        return enveloppe({ etat: 'ouvert', mode: 'invite', invitant: THOMAS, dejaInscrit: true, premierTexte: texteDe(1), reprise: REPRISE });
+      }
+      case 'POST /api/entree/repondre': {
+        // Sans défi : au premier texte (le jeton du lien), « lien échu » ; ensuite, « étape incorrecte ».
+        if (arrete || rejoint) return (d.corps as { jeton: string | null }).jeton !== null ? erreur('lien_expire', 410) : erreur('etape_incorrecte', 409);
+        faits += 1;
+        return enveloppe(revelationDe(faits));
+      }
+      case 'GET /api/entree':
+        if (!enDefi()) return erreur('etape_incorrecte', 409);
+        return enveloppe(faits < 3 ? { etat: 'texte', mode: 'invite', invitant: THOMAS, rang: faits + 1, texte: texteDe(faits + 1), reprise: REPRISE } : { etat: 'finie' });
+      case 'GET /api/entree/bilan': return enDefi() && faits === 3 ? enveloppe(BILAN) : erreur('etape_incorrecte', 409);
+      case 'GET /api/rejoindre':
+        return enDefi() && faits === 3 ? enveloppe({ invitant: THOMAS, pseudo: 'Lea', pseudoPris: false, obstacle: null }) : erreur('etape_incorrecte', 409);
+      case 'POST /api/rejoindre':
+        if (!enDefi() || faits < 3) return erreur('etape_incorrecte', 409);
+        if (o.rejoindre === 'expire') { arrete = true; return erreur('lien_expire', 410); }
+        entrer();
+        if (o.rejoindre === 'perdue' && !perdue) { perdue = true; return null; }
+        return enveloppe({ cercle: CHEZ_THOMAS });
+      case 'GET /api/cercles':
+        if (coupe) return null;
+        return session === 'compte' ? enveloppe({ cercles: autre ? [] : cercles, peutCreer: cercles.length < 3 }) : erreur('non_connecte', 401);
+      case 'GET /api/reglages': return enveloppe({ pseudo: 'Lea', voie: 'apple', cercles, message: { actif: false }, mesures: { compter: true }, finDuTest: null });
+      case 'POST /api/connexion/debut': return enveloppe({ voie: 'apple', nonce: 'n'.repeat(43) });
+      case 'POST /api/connexion/apple': session = 'compte'; autre = true; return enveloppe({ etat: 'connecte', jeton: AUTRE_COMPTE });
+      case 'POST /api/deconnexion': session = 'aucune'; return enveloppe({ deconnecte: true });
+      default: return erreur('introuvable', 404);
+    }
+  };
+  return {
+    repondre, recus,
+    nombre: (route: string) => recus.filter((x) => x.route === route).length,
+    arreter: () => { arrete = true; },
+    etape: (a: Aujourdhui) => { aujourdhui = a; },
+    /** Léa rejoint le cercle de Thomas sur un autre appareil. */
+    ailleurs: () => { entrer(); },
+    couper: () => { coupe = true; },
+    couperLeLien: () => { lienCoupe = true; },
+    /** Léa entre dans un autre cercle, sur un autre appareil, par une autre invitation. */
+    autreCercle: () => { cercles = [...cercles, { id: 'c-voisins', nom: 'Les voisins' }]; },
+    /** Léa crée un cercle (5.1). */
+    creerUnCercle: () => { cercles = [...cercles, { id: 'c-lea', nom: 'Les amis' }]; },
+  };
+}
+type Serveur = ReturnType<typeof serveur>;
+
+/** Plus aucune demande depuis 200 ms : les relevés sont revenus, et leurs dessins faits. */
+async function auRepos(srv: Serveur) {
+  let n = -1;
+  while (n !== srv.recus.length) {
+    n = srv.recus.length;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+}
+
+/** Un geste, puis Aujourd'hui : sa réponse demandée après lui, et son dessin. */
+async function puisAujourdhui(p: PageOuverte, srv: Serveur, geste: () => Promise<unknown>, ecran: string) {
+  const n = srv.nombre('GET /api/aujourdhui');
+  await geste();
+  const fin = Date.now() + 8000;
+  while (srv.nombre('GET /api/aujourdhui') <= n) {
+    if (Date.now() > fin) throw new Error(`Aujourd’hui n’a pas été redemandé (écran : ${await p.page.locator('section.ecran').getAttribute('data-ecran')})`);
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  await auRepos(srv);
+  await attendreEcranCharge(p.page, ecran);
+}
+
+const premierPlan = (p: PageOuverte) => p.page.evaluate("globalThis.__fauxPont.emettre('App', 'resume', {})");
+const toucherLeLien = (p: PageOuverte, jeton = JETON) =>
+  p.page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${jeton}' })`);
+/** `prendreAvisDuRetour`, comme Deviner l'appellera (ecrans/compte.js). */
+const prendre = (p: PageOuverte) => p.page.evaluate("import(new URL('ecrans/compte.js', document.baseURI).href).then((x) => x.prendreAvisDuRetour())") as Promise<string | null>;
+/** La phrase, ou la ligne du défi, en tête du corps. */
+const laLigne = (p: PageOuverte) => p.page.evaluate(`({ arret: document.querySelector('section.ecran .corps > [data-ligne="defi_arrete"]')?.textContent ?? null,
+  defi: document.querySelector('section.ecran .corps > [data-ligne="defi"]')?.textContent ?? null })`) as Promise<{ arret: string | null; defi: string | null }>;
+
+/** Chaque dessin, noté dans la page à partir de maintenant : l'écran, la phrase, la ligne du défi. */
+const filmer = (p: PageOuverte) => p.page.evaluate(`(() => { const vus = globalThis.__dessins = [];
+  const noter = () => { const e = document.querySelector('section.ecran'); if (e === null) return;
+    const x = { ecran: e.dataset.ecran, arret: e.querySelector('[data-ligne="defi_arrete"]') !== null, defi: e.querySelector('[data-ligne="defi"]') !== null };
+    const d = vus[vus.length - 1]; if (d === undefined || d.ecran !== x.ecran || d.arret !== x.arret || d.defi !== x.defi) vus.push(x); };
+  new MutationObserver(noter).observe(document.getElementById('application'), { childList: true, subtree: true }); })()`);
+type Dessin = { ecran: string; arret: boolean; defi: boolean };
+const dessins = (p: PageOuverte) => p.page.evaluate('globalThis.__dessins') as Promise<Dessin[]>;
+/** Les dessins d'Aujourd'hui où la phrase a sa place : Répondre et l'attente. */
+const placesDeLaPhrase = (d: Dessin[]) => d.filter((x) => x.ecran === 'repondre' || x.ecran === 'en_attendant');
+
+/** Un texte du défi, sa réponse reprise : « Suivant », le pari, « Voir sa réponse ». */
+async function repondreAuTexte(p: PageOuverte) {
+  await attendreEcranCharge(p.page, 'entree_reprise');
+  await p.page.getByRole('button', { name: 'Suivant' }).click();
+  await attendreEcranCharge(p.page, 'entree_pari');
+  await p.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+  await p.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+  await attendreEcranCharge(p.page, 'entree_revele');
+}
+
+/** L'application ouverte sur Aujourd'hui (Répondre), le lien de Thomas touché, le premier texte répondu ; l'application
+ *  passe un moment en arrière-plan (l'état relu porte alors le défi : `etat.defi`). */
+async function ouvrirEtCommencer(srv: Serveur, largeur: 375 | 360 = 375) {
+  const p = await ouvrirPage({ taille: largeur === 375 ? 'iphoneSE' : 'iphone15', ecran: { width: largeur, height: largeur === 375 ? 667 : 780 },
+    pont: { jeton: COMPTE, connexion: { issue: 'jeton', jetonIdentite: 'jeton.apple.test' } }, api: srv.repondre });
+  await attendreEcranCharge(p.page, 'repondre');
+  await toucherLeLien(p);
+  await repondreAuTexte(p);
+  const n = srv.nombre('GET /api/etat');
+  await premierPlan(p);
+  while (srv.nombre('GET /api/etat') === n) await new Promise((r) => setTimeout(r, 20));
+  await auRepos(srv);
+  await attendreEcranCharge(p.page, 'entree_revele');
+  return p;
+}
+
+/** Du premier texte répondu au bilan. */
+async function jusquAuBilan(p: PageOuverte) {
+  for (let n = 2; n <= 3; n++) {
+    await p.page.getByRole('button', { name: 'Texte suivant' }).click();
+    await repondreAuTexte(p);
+  }
+  await p.page.getByRole('button', { name: 'Continuer' }).click();
+  await attendreEcranCharge(p.page, 'entree_bilan');
+}
+const continuerDuBilan = (p: PageOuverte) => p.page.getByRole('button', { name: 'Continuer' }).and(p.page.locator(':not([aria-disabled="true"])')).click();
+
+/** Rien n'a dit « Ce lien ne marche pas » ; la ligne du défi n'est jamais revenue. */
+function jamaisLIllisible(d: Dessin[]) {
+  assert.deepEqual(d.filter((x) => x.ecran === 'lien_illisible' || x.defi), [], JSON.stringify(d));
+}
+
+describe('le défi venu d’un lien, arrêté : la phrase sur Aujourd’hui, dès son premier dessin (UX, test 1)', () => {
+  const gestes = [
+    ['« Continuer » du bilan (l’ouverture de Rejoindre refusée)', async (p: PageOuverte, srv: Serveur) => { srv.arreter(); await continuerDuBilan(p); }],
+    ['« Rejoindre » refusé', async (p: PageOuverte, srv: Serveur) => {
+      await continuerDuBilan(p);
+      await attendreEcranCharge(p.page, 'rejoindre');
+      srv.arreter();
+      await p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click();
+    }],
+  ] as const;
+  for (const [nom, geste] of gestes) for (const [a, ecran] of [[REPONDRE, 'repondre'], [ATTENTE, 'en_attendant']] as const) {
+    test(`${nom}, ${ecran === 'repondre' ? 'sur Répondre' : 'sur l’attente'} : la phrase dès le premier dessin, en tête du corps ; jamais « Ce lien ne marche pas »`, async () => {
+      const srv = serveur();
+      const p = await ouvrirEtCommencer(srv);
+      try {
+        await jusquAuBilan(p);
+        srv.etape(a);
+        await filmer(p);
+        await puisAujourdhui(p, srv, () => geste(p, srv), ecran);
+        assert.deepEqual(await laLigne(p), { arret: ARRETE, defi: null });
+        const d = await dessins(p);
+        jamaisLIllisible(d);
+        assert.ok(placesDeLaPhrase(d).length > 0 && placesDeLaPhrase(d).every((x) => x.arret), `chaque dessin porte la phrase : ${JSON.stringify(d)}`);
+        assert.equal(d.some((x) => x.ecran === 'rejoindre' && x.arret), false, 'jamais sur Rejoindre');
+        assert.deepEqual(await verifierEcran(p.page), []);
+        assert.equal(await prendre(p), null, 'montrée ici, elle n’est plus pour Deviner');
+        // Elle part au premier geste, comme décidé.
+        await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+        await attendreEcran(p.page, 'moi');
+        await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: /^Aujourd’hui/ }).click(), ecran);
+        assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+        assert.deepEqual(p.erreurs, []);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+
+  test('sur Deviner : la phrase passée à Deviner, une fois ; rien en tête du corps', async () => {
+    const srv = serveur();
+    const p = await ouvrirEtCommencer(srv);
+    try {
+      await jusquAuBilan(p);
+      srv.etape(DEVINER);
+      await puisAujourdhui(p, srv, async () => { srv.arreter(); await continuerDuBilan(p); }, 'deviner');
+      assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+      assert.equal(await prendre(p), ARRETE);
+      assert.equal(await prendre(p), null, 'une fois');
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
+describe('les autres moments où ce téléphone apprend l’arrêt (UX, test 2)', () => {
+  const cas = [
+    ['la réponse au deuxième texte refusée', async (p: PageOuverte, srv: Serveur) => {
+      await p.page.getByRole('button', { name: 'Texte suivant' }).click();
+      await attendreEcranCharge(p.page, 'entree_reprise');
+      await p.page.getByRole('button', { name: 'Suivant' }).click();
+      await attendreEcranCharge(p.page, 'entree_pari');
+      await p.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      srv.arreter();
+      await p.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+    }],
+    ['« Texte suivant » refusé', async (p: PageOuverte, srv: Serveur) => { srv.arreter(); await p.page.getByRole('button', { name: 'Texte suivant' }).click(); }],
+    ['le bilan refusé', async (p: PageOuverte, srv: Serveur) => {
+      for (let n = 2; n <= 3; n++) { await p.page.getByRole('button', { name: 'Texte suivant' }).click(); await repondreAuTexte(p); }
+      srv.arreter();
+      await p.page.getByRole('button', { name: 'Continuer' }).click();
+    }],
+    ['arrêté l’application en arrière-plan : l’état relu au premier plan ne dit rien, le geste suivant le dit', async (p: PageOuverte, srv: Serveur) => {
+      srv.arreter();
+      const n = srv.nombre('GET /api/etat');
+      await premierPlan(p);
+      while (srv.nombre('GET /api/etat') === n) await new Promise((r) => setTimeout(r, 20));
+      await auRepos(srv);
+      await attendreEcranCharge(p.page, 'entree_revele');
+      await p.page.getByRole('button', { name: 'Texte suivant' }).click();
+    }],
+    ['le lien rouvert sans réponse, puis « Réessayer »', async (p: PageOuverte, srv: Serveur) => {
+      srv.arreter();
+      srv.couperLeLien();
+      await p.page.getByRole('button', { name: 'Texte suivant' }).click();
+      await attendreEcranCharge(p.page, 'lien');
+      await p.page.getByRole('button', { name: 'Réessayer' }).click();
+    }],
+  ] as const;
+  for (const [nom, geste] of cas) {
+    test(`${nom} : la phrase, dès le premier dessin ; jamais « Ce lien ne marche pas »`, async () => {
+      const srv = serveur();
+      const p = await ouvrirEtCommencer(srv);
+      try {
+        await filmer(p);
+        await puisAujourdhui(p, srv, () => geste(p, srv), 'repondre');
+        assert.deepEqual(await laLigne(p), { arret: ARRETE, defi: null });
+        const d = await dessins(p);
+        jamaisLIllisible(d);
+        assert.ok(placesDeLaPhrase(d).every((x) => x.arret), JSON.stringify(d));
+        // Le lien rouvert sans réponse : la demande coupée, voulue, se lit dans la console.
+        assert.deepEqual(p.erreurs.filter((e) => !e.includes('net::ERR_CONNECTION_FAILED')), []);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+});
+
+describe('les cercles de départ, relevés à l’ouverture du défi, puis au chargement de Rejoindre', () => {
+  test('un autre cercle rejoint ailleurs avant Rejoindre : le relevé de Rejoindre le compte ; l’arrêt, la phrase', async () => {
+    const srv = serveur();
+    const p = await ouvrirEtCommencer(srv);
+    try {
+      await jusquAuBilan(p);
+      srv.autreCercle();
+      await continuerDuBilan(p);
+      await attendreEcranCharge(p.page, 'rejoindre');
+      await auRepos(srv);
+      await puisAujourdhui(p, srv, async () => { srv.arreter(); await p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click(); }, 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: ARRETE, defi: null });
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
+describe('pas de phrase : la fin connue, ou inconnue (UX, tests 3 à 6)', () => {
+  /** Jusqu'à Rejoindre chargé (ses cercles relevés). */
+  async function versRejoindre(p: PageOuverte, srv: Serveur) {
+    await jusquAuBilan(p);
+    await continuerDuBilan(p);
+    await attendreEcranCharge(p.page, 'rejoindre');
+    await auRepos(srv);
+  }
+  const verifierLeSilence = async (p: PageOuverte, srv: Serveur) => {
+    assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+    const d = await dessins(p);
+    jamaisLIllisible(d);
+    assert.deepEqual(d.filter((x) => x.arret), [], JSON.stringify(d));
+    assert.equal(await prendre(p), null);
+    // Un état relu ensuite : rien non plus.
+    await puisAujourdhui(p, srv, () => premierPlan(p), 'repondre');
+    assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+  };
+
+  test('rejoint sur un autre appareil avant « Rejoindre » : le cercle de Thomas, nouveau dans le relevé (test 3)', async () => {
+    const srv = serveur();
+    const p = await ouvrirEtCommencer(srv);
+    try {
+      await versRejoindre(p, srv);
+      srv.ailleurs();
+      await filmer(p);
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click(), 'repondre');
+      await verifierLeSilence(p, srv);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('rejoint ici, l’état d’avant portant encore le défi : ni la ligne du défi, ni la phrase', async () => {
+    const srv = serveur();
+    const p = await ouvrirEtCommencer(srv);
+    try {
+      await versRejoindre(p, srv);
+      await filmer(p);
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click(), 'repondre');
+      await verifierLeSilence(p, srv);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  for (const figer of [false, true]) {
+    test(`la réponse de « Rejoindre » perdue, puis un second toucher refusé (test 4)${figer ? ', le relevé des cercles figé : la règle de la réponse perdue, seule' : ''}`, async () => {
+      const srv = serveur({ rejoindre: 'perdue', figer });
+      const p = await ouvrirEtCommencer(srv);
+      try {
+        await versRejoindre(p, srv);
+        await p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click();
+        await p.page.getByText('Pas encore envoyé', { exact: false }).waitFor();
+        await filmer(p);
+        await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click(), 'repondre');
+        await verifierLeSilence(p, srv);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+
+  test('« Ce lien ne marche plus » de Rejoindre, puis « Continuer » (test 5)', async () => {
+    const srv = serveur({ rejoindre: 'expire' });
+    const p = await ouvrirEtCommencer(srv);
+    try {
+      await versRejoindre(p, srv);
+      await p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click();
+      await attendreEcranCharge(p.page, 'rejoindre_expire');
+      await filmer(p);
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Continuer' }).click(), 'repondre');
+      await verifierLeSilence(p, srv);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('arrêté avant le premier texte : « Ce lien ne marche plus » (N13), puis « Continuer » ; le lien retouché, Aujourd’hui sans phrase', async () => {
+    const srv = serveur();
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE }, api: srv.repondre });
+    try {
+      await attendreEcranCharge(p.page, 'repondre');
+      await toucherLeLien(p);
+      await attendreEcranCharge(p.page, 'entree_reprise');
+      await p.page.getByRole('button', { name: 'Suivant' }).click();
+      await attendreEcranCharge(p.page, 'entree_pari');
+      await p.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      srv.arreter();
+      await p.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await attendreEcranCharge(p.page, 'lien_mort');
+      await filmer(p);
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Continuer' }).click(), 'repondre');
+      await verifierLeSilence(p, srv);
+      await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
+      await verifierLeSilence(p, srv);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  for (const [nom, o] of [['le relevé de l’arrêt coupé', {}], ['aucun relevé, de l’ouverture à l’arrêt', { cercles: 'coupe' }]] as const) {
+    test(`${nom} : Aujourd’hui sans phrase, et rien ne tourne en boucle (test 6)`, async () => {
+      const srv = serveur(o);
+      const p = await ouvrirEtCommencer(srv);
+      try {
+        await versRejoindre(p, srv);
+        srv.couper();
+        srv.arreter();
+        await filmer(p);
+        await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click(), 'repondre');
+        const avant = srv.recus.length;
+        await p.page.waitForTimeout(1500);
+        assert.equal(srv.recus.length, avant, `rien ne part de lui-même : ${srv.recus.slice(avant).map((x) => x.route).join(', ')}`);
+        await verifierLeSilence(p, srv);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+
+  test('un compte sans cercle : l’arrêt mène à 5.1, sans phrase ; elle ne vient pas plus tard, le cercle créé', async () => {
+    const srv = serveur({ cercles: 'aucun' });
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE, adresseAuLancement: `${ADRESSE}/invitation#lien=${JETON}` }, api: srv.repondre });
+    try {
+      await repondreAuTexte(p);
+      await jusquAuBilan(p);
+      await filmer(p);
+      srv.arreter();
+      await continuerDuBilan(p);
+      await attendreEcranCharge(p.page, 'nommer_cercle');
+      await auRepos(srv);
+      const d = await dessins(p);
+      jamaisLIllisible(d);
+      srv.creerUnCercle();
+      await puisAujourdhui(p, srv, () => premierPlan(p), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+      assert.equal(await prendre(p), null);
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
+describe('le même lien retouché après l’arrêt (UX, test 7)', () => {
+  /** Le défi arrêté au « Continuer » du bilan, la phrase montrée, puis partie au premier geste. */
+  async function arreteEtVu(srv: Serveur) {
+    const p = await ouvrirEtCommencer(srv);
+    await jusquAuBilan(p);
+    await puisAujourdhui(p, srv, async () => { srv.arreter(); await continuerDuBilan(p); }, 'repondre');
+    assert.equal((await laLigne(p)).arret, ARRETE);
+    await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+    await attendreEcran(p.page, 'moi');
+    await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: /^Aujourd’hui/ }).click(), 'repondre');
+    assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+    return p;
+  }
+
+  test('Aujourd’hui, avec la phrase, à chaque fois ; sur Deviner, passée à Deviner', async () => {
+    const srv = serveur();
+    const p = await arreteEtVu(srv);
+    try {
+      for (let fois = 0; fois < 2; fois++) {
+        await filmer(p);
+        await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
+        assert.deepEqual(await laLigne(p), { arret: ARRETE, defi: null });
+        const d = await dessins(p);
+        jamaisLIllisible(d);
+        assert.ok(placesDeLaPhrase(d).every((x) => x.arret), JSON.stringify(d));
+        await p.page.locator('[data-ligne="defi_arrete"]').click();
+      }
+      srv.etape(DEVINER);
+      await puisAujourdhui(p, srv, () => toucherLeLien(p), 'deviner');
+      assert.equal(await prendre(p), ARRETE);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('contre-épreuve : un autre lien inconnu, l’écran « Ce lien ne marche pas »', async () => {
+    const srv = serveur();
+    const p = await arreteEtVu(srv);
+    try {
+      await toucherLeLien(p, AUTRE_LIEN);
+      await attendreEcranCharge(p.page, 'lien_illisible');
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('contre-épreuve : « Me déconnecter », puis une autre personne ; ce lien, l’écran « Ce lien ne marche pas »', async () => {
+    const srv = serveur();
+    const p = await arreteEtVu(srv);
+    try {
+      await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+      await attendreEcran(p.page, 'moi');
+      await p.page.getByRole('button', { name: /^Réglages/ }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      await p.page.getByRole('button', { name: 'Me déconnecter' }).click();
+      await attendreEcranCharge(p.page, 'reglages_deconnexion');
+      await p.page.locator('section.ecran .bas').getByRole('button', { name: 'Me déconnecter' }).click();
+      await attendreEcran(p.page, 'accueil');
+      await p.page.getByRole('button', { name: 'J’ai déjà un compte' }).click();
+      await attendreEcran(p.page, 'connexion');
+      await p.page.getByRole('button', { name: 'Se connecter avec Apple' }).click();
+      await attendreEcran(p.page, 'moi');
+      assert.equal(await p.page.evaluate('globalThis.__fauxPont.trousseau()'), AUTRE_COMPTE);
+      await toucherLeLien(p);
+      await attendreEcranCharge(p.page, 'lien_illisible');
+    } finally {
+      await p.fermer();
+    }
+  });
+});
