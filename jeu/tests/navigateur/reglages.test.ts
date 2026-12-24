@@ -244,14 +244,15 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
   // Revue de la phase 7 du lot 7 écrans, constat 3 ; revue du tour 6 du lot A, constat 3 : le cercle choisi, sa lecture
   // en échec. L'onglet ne reste plus vide : la phrase du système pour titre, la main dessus, et « Réessayer », qui relit
   // l'état puis Le Cercle ; rien ne repart avant ce toucher. « Trop de demandes » a sa phrase. Sous le message du réseau,
-  // le titre ne reste que pour VoiceOver (`cache-a-l-oeil`, classe du lot A). Le serveur revenu, le cercle choisi.
-  test('« Changer », le cercle choisi en échec (erreur 500, trop de demandes, serveur muet) : la phrase du système et « Réessayer » ; le serveur revenu, le cercle', async () => {
-    let panne: 'erreur' | 'trop' | 'muet' | null = 'erreur';
+  // le titre ne reste que pour VoiceOver (`cache-a-l-oeil`, classe du lot A). Le serveur revenu, le cercle choisi ; une
+  // lecture qui échoue ensuite le laisse à l'écran, et la main ne bouge pas.
+  test('« Changer », le cercle choisi en échec (erreur 500, trop de demandes, serveur muet) : la phrase du système et « Réessayer » ; le serveur revenu, le cercle, qui reste', async () => {
+    let panne: 'erreur' | 'trop' | 'voir_muet' | 'muet' | null = 'erreur';
     const srv = serveur({
       panne: (d) => {
         if (panne === 'muet') return null;
         if (panne === null || d.route !== 'POST /api/cercle/voir' || (d.corps as { cercle: string }).cercle !== 'c-amis') return undefined;
-        return panne === 'erreur' ? erreur('erreur_serveur', 500) : erreur('trop_de_demandes', 429);
+        return panne === 'erreur' ? erreur('erreur_serveur', 500) : panne === 'trop' ? erreur('trop_de_demandes', 429) : null;
       },
     });
     const p = await versLesReglages({ srv });
@@ -276,6 +277,10 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
       await reessayer.click();
       await titreDuCercle('Elenchos reçoit trop de demandes pour l’instant. Réessaie dans un quart d’heure.').waitFor();
       assert.equal((await leTitre())?.main, true, 'la main sur la nouvelle phrase');
+      panne = 'voir_muet';
+      await reessayer.click();
+      await titreDuCercle(INJOIGNABLE).waitFor();
+      assert.deepEqual(await leTitre(), { texte: INJOIGNABLE, main: true, cache: false });
       panne = 'muet';
       await reessayer.click();
       await p.page.locator('.bandeau-reseau').waitFor();
@@ -289,6 +294,14 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
       assert.equal(await p.page.locator('.bandeau-reseau').count(), 0);
       assert.equal((await leTitre())?.main, true, 'la main sur le titre du cercle');
       assert.deepEqual(srv.corpsDe('POST /api/cercle/voir').at(-1), { cercle: 'c-amis' });
+      // Le cercle à l'écran, une lecture qui échoue (un retour au premier plan) : il reste, et la main ne va pas au titre.
+      await p.page.evaluate('document.activeElement instanceof HTMLElement && document.activeElement.blur()');
+      const vus = srv.corpsDe('POST /api/cercle/voir').length;
+      panne = 'erreur';
+      await p.page.evaluate("globalThis.__fauxPont.emettre('App', 'resume', {})");
+      while (srv.corpsDe('POST /api/cercle/voir').length === vus) await p.page.waitForTimeout(20);
+      await p.page.waitForTimeout(300);
+      assert.deepEqual(await leTitre(), { texte: 'Amis ▾', main: false, cache: false });
       // Les seules traces : les demandes coupées, que Chromium écrit dans la console.
       assert.deepEqual(p.erreurs.filter((x) => x !== 'console (error) : Failed to load resource: net::ERR_CONNECTION_FAILED'), []);
     } finally {
