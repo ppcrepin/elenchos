@@ -63,6 +63,9 @@ const memoire = {
   /** `injoignable` : la demande n'a pas abouti, sans réponse ou refusée ; l'écran dit pourquoi et attend « Réessayer »
    *  (`ecranInjoignable`). @type {'a_charger' | 'en_cours' | 'charge' | 'injoignable'} */
   etatCompte: 'a_charger',
+  /** La phrase de ce refus, titre de cet écran : la sienne, pas l'avis des gestes, que d'autres échanges posent aussi
+   *  (revue de la seconde partie de l'intégration 3, constat 4). @type {string | null} */
+  refusCompte: null,
   /** @type {Etape} */
   etape: 'voies',
   /** « Retrouver ton compte » est ouvert (depuis N1, N13). */
@@ -178,7 +181,7 @@ export function refusGarde(vue, g) {
 /** Tout oublier : le compte est créé, le cercle rejoint, ou la connexion fermée. */
 function oublier() {
   Object.assign(memoire, {
-    compte: null, etatCompte: 'a_charger', etape: 'voies', connexionOuverte: false, pseudo: '', pseudoAccepte: null, adresse: '',
+    compte: null, etatCompte: 'a_charger', refusCompte: null, etape: 'voies', connexionOuverte: false, pseudo: '', pseudoAccepte: null, adresse: '',
     adresseEnvoyee: null, code: '', rejoindre: null, etatRejoindre: 'a_charger', nouveauPseudo: '', refusRejoindre: null, defiOuvert: false,
     rejoindreSansReponse: false, avis: null, compteInconnu: false, avisChamp: null, occupe: false, rienEfface: false, sansReponse: false, incertain: false,
   });
@@ -284,10 +287,10 @@ function voies(vue) {
 async function chargerLeCompte(g) {
   const r = await g.appeler('GET /api/compte', null);
   memoire.etatCompte = 'charge';
-  if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatCompte = 'injoignable'; return; }
+  if (!r.joint) { memoire.refusCompte = C.reseau.injoignable; memoire.etatCompte = 'injoignable'; return; }
   // Un refus (une erreur du serveur, « trop de demandes ») : sa phrase, et « Réessayer », comme sans réponse (revue de la
   // phase 8 du lot 7 écrans, remarque 1 : l'écran restait occupé, sans bouton, pour toujours).
-  if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); memoire.etatCompte = 'injoignable'; return; }
+  if (!r.reponse.ok) { memoire.refusCompte = g.messageErreur(r.reponse.erreur); memoire.etatCompte = 'injoignable'; return; }
   memoire.compte = r.reponse.donnees;
   if (memoire.pseudo === '' && r.reponse.donnees.pseudo !== null) {
     memoire.pseudo = r.reponse.donnees.pseudo;
@@ -800,7 +803,8 @@ export function ecranCompte(vue, g) {
   assurerLeCompte(g);
   const c = memoire.compte;
   if (c === null && memoire.etatCompte === 'injoignable') {
-    return ecranInjoignable(vue, g, 'compte', () => { memoire.avis = null; memoire.etatCompte = 'a_charger'; }, memoire.avis ?? C.reseau.injoignable);
+    return ecranInjoignable(vue, g, 'compte', () => { memoire.avis = null; memoire.refusCompte = null; memoire.etatCompte = 'a_charger'; },
+      memoire.refusCompte ?? C.reseau.injoignable);
   }
   if (c === null) return attente('compte');
   if (memoire.etape === 'effacer') return dessinerEffacer(vue, g, c);
