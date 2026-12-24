@@ -1076,6 +1076,20 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 5));
         assert.equal(await x.texte(), NETTE);
         assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 1, avant: 0 }]);
+        // Le même dimanche, ses tensions nettes changent : la mise à jour ne nomme pas `nettes_avant`, passe sans ce droit,
+        // et `nettes_avant` reste 0 (troisième tour, A). Pour les faire changer : une de ses réponses retirée (W passe de 8 à
+        // 7, sécurité / liberté n'est plus nette), puis rendue. Une réponse en retard ne fait qu'ajouter, et une seule ne
+        // rend pas une autre tension nette.
+        const echecs = ecrites('"erreur":"lecture_gardee:');
+        await base.admin.query('DELETE FROM reponse WHERE joueur_id = $1 AND texte_id = $2', [n('Olga').id, T(8)]);
+        s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 30));
+        await x.texte();
+        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 0, avant: 0 }], 'la ligne passe, nettes_avant reste 0');
+        await x.repondre([8]);
+        s.horloge.regler(A_PARIS(DIMANCHE_1, 21));
+        assert.equal(await x.texte(), NETTE);
+        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 1, avant: 0 }]);
+        assert.equal(ecrites('"erreur":"lecture_gardee:') - echecs, 0, 'aucune ligne lecture_gardee');
         await x.repondre(SEMAINE_DU_1ER);
         // Une ligne d'un dimanche d'avant : la remplacer demande ce droit. 42501 ; la révélation est servie, avec ses titres.
         const avant = ecrites('"erreur":"lecture_gardee:42501"');
