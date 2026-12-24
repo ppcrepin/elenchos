@@ -136,7 +136,8 @@ export const DROITS: Record<Module, DroitsModule> = {
       // Le score du défi, effacé à son terme ; l'heure de liaison, pour fermer comme servi un lien que la copie restaurée
       // a rouvert (src/serveur/restauration.ts, `rejouerLesLiens` ; lot 7). Ces droits vont dans les deux sens : un
       // déclencheur de la base les borne au seul sens permis, dans les deux modes (migration du sens unique des liens) :
-      // l'heure, de vide au 1er janvier 1970 ; le score, vers vide ; rien d'autre.
+      // l'heure, de vide au 1er janvier 1970 ; le score, vers vide ; rien d'autre. Le même déclencheur refuse au ménage
+      // toute création d'un lien : ici, aucun droit ne la donne ; en mode « repli », il est le seul à la refuser.
       invitation: ['SELECT', 'DELETE', 'UPDATE(score_entree, lie_le)'],
       effacement: ['SELECT', 'INSERT', 'DELETE'],
       // Le journal des départs : effacé à son terme ou avec le joueur, remis après une restauration (lot 7).

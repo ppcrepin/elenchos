@@ -10,6 +10,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -355,7 +356,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.ok([...liens.servis, ...liens.scores].every((x) => /^[0-9a-f-]{36}$/.test(x)));
     });
 
-    test('le sens unique, tenu aussi par la base : sous le ménage, rouvrir un lien, lui donner une heure, un score ou un invité, ou toucher une autre colonne est refusé ; fermer, effacer un score et effacer l’invité désigné passent', async () => {
+    test('le sens unique, tenu aussi par la base : sous le ménage, rouvrir un lien, lui donner une heure, un score ou un invité, toucher une autre colonne, créer un lien, ou effacer un lien servi puis le recréer ouvert est refusé ; fermer, effacer un score, effacer l’invité désigné et effacer un lien passent', async () => {
       const ecrire = (sql: string, id: string) => enTransaction(menage(), {}, (c) => c.query(sql, [id]));
       const refuse = async (sql: string, id: string, motif?: RegExp) => {
         await assert.rejects(ecrire(sql, id), (e: { code?: string; message?: string }) => {
@@ -394,7 +395,45 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Passe aussi : effacer, sous le ménage, le joueur que désigne un lien ; la base retire l'invité d'elle-même.
       await enTransaction(menage(), {}, (c) => effacerJoueurs(c, [J.hugo.id], '2027-02-10'));
       assert.deepEqual([(await ligne(servi))?.invite, (await ligne(servi))?.lie?.getTime()], [null, avant?.lie?.getTime()]);
-      // Les autres modules ne sont pas bornés par ce déclencheur : le jeu lie toujours un lien (les scènes plus haut).
+      // Refusé aussi : créer un lien, ouvert, ou servi avec un score (revue du onzième tour, constat 1). En mode « rôles »,
+      // aucun droit ne le permet ; en mode « repli », le ménage est le propriétaire, et seul le déclencheur refuse.
+      const CREE = mode === 'roles' ? /permission denied for table invitation/ : /sens unique : le ménage ne crée aucun lien/;
+      const COLONNES = 'id, sorte, empreinte_jeton, cercle_id, invitant_membre_id, accord_invitant_version, accord_invitant_le, expire_le';
+      const recreer = `INSERT INTO invitation (${COLONNES}, lie_le, invite_joueur_id, score_entree)
+        SELECT $1::uuid, sorte, $2, cercle_id, invitant_membre_id, accord_invitant_version, accord_invitant_le, expire_le, $3::timestamptz, $4::uuid, $5::smallint
+        FROM invitation WHERE id = $6`;
+      type Client = { query: (sql: string, v?: unknown[]) => Promise<unknown> };
+      const creer = (c: Client, id: string, empreinte: string, modele: string, lie: Date | null = null, score: number | null = null) =>
+        c.query(recreer, [id, empreinte, lie, null, score, modele]);
+      const refuseDeCreer = (f: (c: Client) => Promise<unknown>) => assert.rejects(enTransaction(menage(), {}, f),
+        (e: { code?: string; message?: string }) => { assert.equal(e.code, '42501', e.message); assert.match(e.message ?? '', CREE); return true; });
+      const valeurs = async (id: string) => {
+        const l = (await base.admin.query(`SELECT ${COLONNES} FROM ${base.schema}.invitation WHERE id = $1`, [id])).rows[0] as Record<string, unknown>;
+        return COLONNES.split(', ').map((k) => l[k]);
+      };
+      const remettre = `INSERT INTO invitation (${COLONNES}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`;
+      const combien = async () => Number((await base.admin.query(`SELECT count(*) AS n FROM ${base.schema}.invitation`)).rows[0]?.n);
+      const total = await combien();
+      await refuseDeCreer((c) => creer(c, randomUUID(), randomBytes(32).toString('hex'), ouvert));
+      await refuseDeCreer((c) => creer(c, randomUUID(), randomBytes(32).toString('hex'), servi, new Date(MERCREDI_11H.getTime() - 60_000), 3));
+      assert.equal(await combien(), total, 'aucun lien créé');
+      // Effacer puis recréer ouvert, d'un seul geste : refusé, et le lien reste fermé comme servi.
+      const fermeAvant = [await valeurs(ferme), (await ligne(ferme))?.lie?.getTime()];
+      await refuseDeCreer(async (c) => {
+        const v = await valeurs(ferme);
+        await c.query('DELETE FROM invitation WHERE id = $1', [ferme]);
+        await c.query(remettre, v);
+      });
+      assert.deepEqual([await valeurs(ferme), (await ligne(ferme))?.lie?.getTime()], fermeAvant, 'le lien reste fermé comme servi');
+      // Effacer, puis recréer ouvert en un second temps : l'effacement passe, comme celui des liens échus au ménage de
+      // chaque jour ; la recréation est refusée ; le lien servi reste effacé, il ne se rouvre pas.
+      const serviAvant = await valeurs(servi);
+      await ecrire('DELETE FROM invitation WHERE id = $1', servi);
+      assert.equal(await ligne(servi), undefined, 'l’effacement passe');
+      await refuseDeCreer((c) => c.query(remettre, serviAvant));
+      assert.equal(await ligne(servi), undefined, 'pas recréé, pas rouvert');
+      assert.equal(await combien(), total - 1);
+      // Les autres modules ne sont pas bornés par ce déclencheur : le jeu crée et lie toujours un lien (les scènes plus haut).
     });
 
     test('le repli des liens, faute de liste (Juridique, ajout B) : les liens d’invitation jamais servis de la base restaurée sont effacés, pas fermés ; le lien servi depuis la copie, rouvert, ne s’ouvre plus à personne ; le défi en cours sur un lien en attente part avec lui ; ni les liens de créateur et de relecture, ni un lien servi, ni un score ne changent', async () => {
