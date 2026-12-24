@@ -906,22 +906,28 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
           END $f$;
         CREATE TRIGGER essai_temp BEFORE DELETE ON temperament FOR EACH ROW EXECUTE FUNCTION essai_temp();`);
       const lignes = (motif: string) => s.journal.filter((l) => l.includes(motif)).length;
+      // Ce qui ne doit jamais aller au journal : les identifiants des joueurs, leurs pseudos, le cercle, la place, le tempérament.
+      const secrets = new Set<string>();
       const essai = async (code: string, fois: number) => {
         const x = await leCoinDeNina({ figes: false });
         try {
           const cible = (await base.admin.query<{ id: string }>(
             "INSERT INTO temperament (id, sorte, cercle_id, membre_id, depuis) VALUES (gen_random_uuid(), 'original', $1, $2, $3) RETURNING id",
             [x.A3.id, x.place(x.A3, 'Oscar'), DIMANCHE_1])).rows[0]?.id;
+          for (const v of [n('Nina').id, n('Nina').pseudo, n('Oscar').id, n('Oscar').pseudo, x.A3.id, x.place(x.A3, 'Oscar'), cible]) {
+            if (v !== undefined) secrets.add(v);
+          }
           await base.admin.query('TRUNCATE essai_temp');
           await base.admin.query('INSERT INTO essai_temp (code, fois, cible) VALUES ($1, $2, $3)', [code, fois, cible]);
           await base.admin.query("SELECT setval('essai_temp_compte', 1, false)");
-          const avant = { rejeux: lignes('"erreur":"rejouee:'), temperaments: lignes('"erreur":"temperaments:') };
+          // La ligne se compte à son code (quatrième tour, K).
+          const avant = { rejeux: lignes('"erreur":"rejouee:'), temperaments: lignes(`"erreur":"temperaments:${code}"`) };
           s.horloge.regler(A_PARIS(LUNDI, 10, 30)); // la révélation du dimanche, encore
           const r = await appel('Nina', 'GET', '/api/revelation');
           return {
             statut: r.statut,
             rejeux: lignes('"erreur":"rejouee:') - avant.rejeux,
-            temperaments: lignes('"erreur":"temperaments:') - avant.temperaments,
+            temperaments: lignes(`"erreur":"temperaments:${code}"`) - avant.temperaments,
             gardeLOriginal: (await base.admin.query('SELECT 1 FROM temperament WHERE id = $1', [cible])).rowCount === 1,
             titresFiges: (await base.admin.query('SELECT titres_calcules AS f FROM journee_cercle WHERE cercle_id = $1 AND jour = $2',
               [x.A3.id, DIMANCHE_2])).rows[0]?.f === true,
@@ -940,10 +946,12 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         for (const code of ['40P01', '23503']) {
           assert.deepEqual(await essai(code, 2), { statut: 200, rejeux: 1, temperaments: 1, gardeLOriginal: true, titresFiges: true }, `${code}, deux fois`);
         }
-        assert.ok(s.journal.some((l) => l.includes('"erreur":"temperaments:40P01"')), 'le code, sans identifiant');
         // Une autre erreur : comme avant, avalée ; les tempéraments d'avant restent, les titres se figent, une ligne au
         // journal (revue du lot 1, constat 4).
         assert.deepEqual(await essai('22012', 1), { statut: 200, rejeux: 0, temperaments: 1, gardeLOriginal: true, titresFiges: true });
+        // Le code, sans identifiant, ni pseudo, ni cercle (quatrième tour, K).
+        const journalDesTemperaments = s.journal.filter((l) => l.includes('"erreur":"temperaments:')).join('');
+        for (const v of secrets) assert.ok(!journalDesTemperaments.includes(v), v);
       } finally {
         await base.admin.query('DROP TRIGGER essai_temp ON temperament; DROP FUNCTION essai_temp(); DROP TABLE essai_temp; DROP SEQUENCE essai_temp_compte;');
       }
