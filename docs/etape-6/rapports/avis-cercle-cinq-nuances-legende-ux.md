@@ -1,5 +1,7 @@
 <!-- Avis d'UX, recopié mot pour mot par l'orchestrateur (24 décembre 2026). -->
 
+*Note de l'orchestrateur, 24 décembre 2026 : les exemples « entre … et … » de ce rapport sont dépassés. Depuis D-134, un seul niveau s'écrit toujours sous le trait, et VoiceOver dit « Au milieu du cercle : {niveau}. » (D-136 point 3). Le rapport est gardé tel quel, comme trace.*
+
 # La barre en cinq nuances : la légende, l'avis d'UX
 
 Je lis la demande du porteur comme l'orchestrateur, avec une précision. Sa phrase « c'est pas pour et contre » retire les deux mots, et il ne demande pas d'autres mots aux bouts de la barre. Il cite les réponses dans plusieurs ordres : rien n'indique qu'il faille retourner la barre, qui garde « Très défavorable » à gauche.
