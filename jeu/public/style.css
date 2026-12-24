@@ -693,6 +693,26 @@ button.listrow { cursor: pointer; min-height: 44px; }
 [data-ecran="entree_carte"] .feuille-n6 > .pages-n6 { margin-top: auto; padding-top: 10px; }
 [data-ecran="entree_carte"] .hd-n6 { display: flex; justify-content: space-between; align-items: center; }
 [data-ecran="entree_carte"] .hd-n6 .fermer-n6 { margin-left: auto; font-size: 0.9rem; min-height: 44px; min-width: 44px; text-align: right; }
+/* Sur les petits écrans, la feuille de la carte grandit et son haut se resserre : en 360 × 640, l'ouverture débordait
+   de 32 px, et la coupe des parties veut 24 px libres (`MARGE`, droits-pages.js). La feuille laisse au-dessus d'elle une
+   bande de voile de la hauteur du bouton principal (48 px) ; son bas, celui de l'écran (8 px) ; la rangée de « Fermer »
+   garde ses 44 px, l'écart qui la suit tombe ; le cadre « En bref », qui n'est qu'à l'ouverture, se serre de 4 px dedans
+   et autour. Le texte, les cibles et les couleurs ne changent pas. Même spécificité que `height: 85%` : sa place après
+   elle la fait gagner. Sous 370 px de large, l'ouverture prend une rangée de titres de plus : le seuil monte à 720 px
+   (Direction artistique, qdd-360x640-resserrement-da.md, voie A, recopiée telle quelle ; intégration 3, partie 4). */
+@media (max-height: 660px), (max-width: 370px) and (max-height: 720px) {
+  [data-ecran="entree_carte"] .feuille.feuille-n6 {
+    height: calc(100% - 48px - env(safe-area-inset-top, 0px));
+    max-height: none;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  [data-ecran="entree_carte"] .feuille-n6 .feuille-defile > .hd-n6 { margin-bottom: -10px; }
+  [data-ecran="entree_carte"] .feuille-n6 .feuille-defile > .box { padding-block: 8px; margin-block: -4px; }
+}
+/* Quand la feuille défile (l'ouverture en 320 × 568, ou le texte agrandi, à toute taille), la rangée de « Fermer » reste
+   en haut : refuser ne devient jamais plus long que lire (condition 6 de Juridique ; Direction artistique,
+   qdd-360x640-resserrement-da.md, 3 ; intégration 3, partie 4). Les parties, coupées pour tenir, ne défilent pas. */
+[data-ecran="entree_carte"] .feuille-n6 .feuille-defile > .hd-n6 { position: sticky; top: 0; z-index: 1; background: var(--screen); }
 
 /* Les droits sans cercle (droits-sans-cercle-ux.md) : « Réglages › » en bas du corps de 5.1, au-dessus du bouton ; sur
    le refus d'une nouvelle carte, sous « Tout effacer ». Ce que VoiceOver lit seul de la rangée des cercles (« Tes

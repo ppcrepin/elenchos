@@ -10,7 +10,10 @@
 //   la première ligne après un tour ; la coupe refaite quand la fenêtre change de taille ; le texte agrandi : plus
 //   d'écrans, une ligne au moins par écran ;
 // - dans la feuille de la carte d'accord : les mêmes écrans, sans les onglets ; « Fermer » en haut à droite sur chaque
-//   écran, à la même place, seul sur la rangée de l'ouverture ; il ramène à la carte et à ses deux boutons ;
+//   écran, à la même place, seul sur la rangée de l'ouverture ; il ramène à la carte et à ses deux boutons ; sur les
+//   petits écrans, la feuille plus haute et son haut resserré (Direction artistique, voie A) : en 360 × 640, l'ouverture
+//   tient avec la marge de D-112 ; en 375 × 667, rien ne change ; en 320 × 568, l'ouverture défile, et « Fermer » reste en
+//   haut, entier et touchable, défilée jusqu'au bout, avec sa contre-épreuve ;
 // - revenu au sommaire, la main sur le titre de la partie qu'on vient de lire ; « 1 sur 3 » à 4,5 pour 1 au moins ;
 // - les onze parties, écran par écran, dans les Réglages et dans la feuille, avec le texte construit (partie 10.1 du
 //   fichier des mots, posée à l'intégration 3 ; le module du texte prévu, n6-prevu.ts, s'en est allé avec elle), et avec
@@ -432,6 +435,99 @@ describe('« Qui, durée, droits » en pages, dans la feuille de la carte d’ac
   }
 });
 
+/** La règle qui garde la rangée de « Fermer » en haut de la feuille qui défile (public/style.css) : retirée pour la
+ *  contre-épreuve. */
+const SANS_RANGEE_COLLEE = {
+  fichier: 'style.css',
+  de: '[data-ecran="entree_carte"] .feuille-n6 .feuille-defile > .hd-n6 { position: sticky; top: 0; z-index: 1; background: var(--screen); }',
+  par: '',
+};
+
+/** La feuille de la carte, son ouverture et « Fermer » : leurs places, ce qui défile, et ce que le doigt touche au milieu
+ *  de « Fermer ». */
+async function laFeuille(p: PageOuverte) {
+  return p.page.evaluate(`(() => {
+    const fe = document.querySelector('.feuille').getBoundingClientRect();
+    const z = document.querySelector('.feuille-defile');
+    const zr = z.getBoundingClientRect();
+    const b = [...document.querySelectorAll('.feuille .hd-n6 button')].find((x) => x.textContent === 'Fermer');
+    const r = b.getBoundingClientRect();
+    const dessus = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const titres = [...document.querySelectorAll('.sommaire-n6 li > button')].map((x) => x.getBoundingClientRect());
+    const fond = (e) => getComputedStyle(e).backgroundColor;
+    return {
+      feuille: { haut: fe.top, hauteur: fe.height }, defile: z.scrollHeight - z.clientHeight, descendu: z.scrollTop,
+      zone: { haut: zr.top, bas: zr.bottom }, fermer: { haut: r.top, bas: r.bottom, hauteur: r.height, x: r.left + r.width / 2, y: r.top + r.height / 2 },
+      touche: dessus !== null && b.contains(dessus), dernierTitreBas: Math.max(...titres.map((x) => x.bottom)),
+      fonds: [fond(document.querySelector('.feuille .hd-n6')), fond(document.querySelector('.feuille'))], fenetre: innerHeight,
+    };
+  })()`) as Promise<{
+    feuille: { haut: number; hauteur: number }; defile: number; descendu: number; zone: { haut: number; bas: number };
+    fermer: { haut: number; bas: number; hauteur: number; x: number; y: number }; touche: boolean; dernierTitreBas: number; fonds: string[]; fenetre: number;
+  }>;
+}
+
+describe('« Qui, durée, droits » dans la feuille de la carte, sur les petits écrans (Direction artistique, qdd-360x640-resserrement-da.md, voie A ; intégration 3, partie 4)', () => {
+  test('la hauteur de la feuille : la bande de voile de 48 px au-dessus d’elle, sous la barre d’état, en 360 × 640 et en 320 × 568 ; 85 % de l’écran en 375 × 667, comme avant', async (t) => {
+    for (const c of [
+      { ecran: { width: 360, height: 640 }, barre: 0, hauteur: 640 - 48 },
+      { ecran: { width: 320, height: 568 }, barre: 20, hauteur: 568 - 48 - 20 },
+      { ecran: { width: 375, height: 667 }, barre: 20, hauteur: 667 * 0.85 },
+    ]) {
+      const p = await ouvrirSE({ carte: true, ecran: c.ecran, barre: c.barre });
+      try {
+        await versLaFeuille(p);
+        const f = await laFeuille(p);
+        t.diagnostic(`${c.ecran.width} × ${c.ecran.height} : la feuille de ${f.feuille.hauteur} px, dès ${f.feuille.haut} px ; l’ouverture défile de ${f.descendu + f.defile} px`);
+        assert.ok(Math.abs(f.feuille.hauteur - c.hauteur) <= 1, `${c.ecran.width} × ${c.ecran.height} : ${f.feuille.hauteur} px, ${c.hauteur} attendus`);
+        assert.ok(Math.abs(f.feuille.haut + f.feuille.hauteur - f.fenetre) <= 1, 'posée sur le bas de l’écran');
+        if (c.ecran.width !== 375) assert.ok(Math.abs(f.feuille.haut - c.barre - 48) <= 1, `la bande de voile : ${f.feuille.haut - c.barre} px`);
+        // En 360 × 640 et en 375 × 667, l'ouverture ne défile pas.
+        if (c.ecran.width !== 320) assert.equal(f.defile, 0, 'l’ouverture ne défile pas');
+      } finally {
+        await p.fermer();
+      }
+    }
+  });
+
+  test('320 × 568 : l’ouverture défile ; défilée jusqu’au bout, « Fermer » reste en haut, entier, à sa place, et le toucher le trouve ; il ramène à la carte ; contre-épreuve : sans la rangée collée, il sort de l’écran', async (t) => {
+    for (const c of [{ theme: 'clair' as Theme, collee: true }, { theme: 'sombre' as Theme, collee: true }, { theme: 'clair' as Theme, collee: false }]) {
+      const p = await ouvrirSE({ carte: true, theme: c.theme, ecran: { width: 320, height: 568 }, remplacer: c.collee ? [] : [SANS_RANGEE_COLLEE] });
+      try {
+        await versLaFeuille(p);
+        const avant = await laFeuille(p);
+        assert.ok(avant.defile > 0, `l’ouverture défile : ${avant.defile} px`);
+        assert.ok(avant.touche && avant.fermer.hauteur >= 44, `« Fermer » avant de défiler : ${JSON.stringify(avant.fermer)}`);
+        await p.page.evaluate(`(() => { const z = document.querySelector('.feuille-defile'); z.scrollTop = z.scrollHeight; })()`);
+        await p.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+        const bout = await laFeuille(p);
+        assert.equal(bout.descendu, avant.defile, 'défilée jusqu’au bout');
+        assert.ok(bout.dernierTitreBas <= bout.zone.bas + 1, 'le dernier titre, visible');
+        if (!c.collee) {
+          // Sans la règle : « Fermer » est parti avec ce qui défile, au-dessus de la feuille.
+          t.diagnostic(`sans la rangée collée : « Fermer » de ${Math.round(bout.fermer.haut)} à ${Math.round(bout.fermer.bas)} px, la zone dès ${Math.round(bout.zone.haut)} px`);
+          assert.ok(bout.fermer.bas <= bout.zone.haut + 1 && !bout.touche, 'la contre-épreuve : « Fermer » sort de l’écran');
+          continue;
+        }
+        t.diagnostic(`${c.theme} : l’ouverture défile de ${bout.descendu} px ; « Fermer » de ${Math.round(bout.fermer.haut)} à ${Math.round(bout.fermer.bas)} px, à la même place qu’avant`);
+        assert.deepEqual([bout.fermer.haut, bout.fermer.bas], [avant.fermer.haut, avant.fermer.bas], '« Fermer » à la même place');
+        assert.ok(bout.fermer.haut >= bout.zone.haut - 1 && bout.fermer.bas <= bout.fenetre, 'entier, dans la feuille');
+        assert.ok(bout.touche, 'le toucher trouve « Fermer », pas ce qui défile dessous');
+        assert.equal(bout.fonds[0], bout.fonds[1], 'la rangée sur le fond de la feuille');
+        assert.deepEqual(await verifierEcran(p.page), [], 'défilée');
+        // Le doigt, à l'endroit où l'on voit « Fermer » (sans que le navigateur fasse défiler pour le trouver).
+        await p.page.mouse.click(bout.fermer.x, bout.fermer.y);
+        await p.page.locator('.feuille').waitFor({ state: 'detached' });
+        await attendreEcran(p.page, 'entree_carte');
+        for (const nom of [TEXTES.entree.carte.accepter, TEXTES.entree.carte.refuser]) assert.equal(await p.page.getByRole('button', { name: nom }).count(), 1, nom);
+        assert.deepEqual(p.erreurs, []);
+      } finally {
+        await p.fermer();
+      }
+    }
+  });
+});
+
 /** Les onze parties, une à une depuis le sommaire, écran par écran : l'« En bref » attendu ; chaque partie, toutes ses
  *  lignes une fois, dans l'ordre, entières, son titre sur chaque écran, « n sur total », les gestes de page, la marge de
  *  D-112 et le vérificateur d'écran sur chaque écran ; revenu au sommaire, la main sur la partie lue. */
@@ -463,7 +559,7 @@ async function lireLesOnze(p: PageOuverte, zone: 'corps' | 'feuille', attendu: {
 
 describe('« Qui, durée, droits » en pages : les onze parties, le texte construit, en 375 × 667 et 360 × 640', () => {
   const CONSTRUIT = { enBref: N.enBref, sections: N.sections };
-  const cas: { nom: string; carte: boolean; theme: Theme; navigateur?: true; petit?: true }[] = [
+  const cas: { nom: string; carte: boolean; theme: Theme; navigateur?: true; petit?: true; minuscule?: true }[] = [
     { nom: 'dans les Réglages, iPhone SE', carte: false, theme: 'clair' },
     { nom: 'dans les Réglages, iPhone SE', carte: false, theme: 'sombre' },
     { nom: 'dans la feuille de la carte, iPhone SE', carte: true, theme: 'sombre' },
@@ -474,6 +570,7 @@ describe('« Qui, durée, droits » en pages : les onze parties, le texte constr
     { nom: 'dans la feuille de la carte, 360 × 640', carte: true, theme: 'sombre', petit: true },
     { nom: 'dans les Réglages, lignes du navigateur, Chrome 360 × 640', carte: false, theme: 'clair', navigateur: true, petit: true },
     { nom: 'dans la feuille de la carte, lignes du navigateur, Chrome 360 × 640', carte: true, theme: 'clair', navigateur: true, petit: true },
+    { nom: 'dans la feuille de la carte, iPhone SE de 2016, 320 × 568', carte: true, theme: 'clair', minuscule: true },
   ];
   test('le texte construit (partie 10.1, intégration 3) : chaque ligne une fois, la marque de la carte comprise ; les lignes de « Quitter » et du jeu entier sont là', () => {
     assert.equal(N.sections.length, 11);
@@ -498,37 +595,42 @@ describe('« Qui, durée, droits » en pages : les onze parties, le texte constr
   for (const c of cas) {
     test(`${c.nom}, ${c.theme}`, async () => {
       const remplacer = c.navigateur ? LIGNES_DU_NAVIGATEUR : [];
-      const p = await ouvrirSE({ carte: c.carte, theme: c.theme, remplacer, ...(c.navigateur || c.petit ? { barre: 0 } : {}), ...(c.petit ? { ecran: { width: 360, height: 640 } } : {}) });
+      const p = await ouvrirSE({ carte: c.carte, theme: c.theme, remplacer, ...(c.navigateur || c.petit ? { barre: 0 } : {}), ...(c.petit ? { ecran: { width: 360, height: 640 } } : {}),
+        ...(c.minuscule ? { ecran: { width: 320, height: 568 } } : {}) });
       try {
         if (c.carte) await versLaFeuille(p);
         else await versLOuverture(p);
         releve.ici = `${c.nom} (${c.theme})`;
-        await lireLesOnze(p, c.carte ? 'feuille' : 'corps', { enBref: CONSTRUIT.enBref, sections: c.navigateur ? versLeNavigateur(CONSTRUIT.sections) : CONSTRUIT.sections }, !c.petit);
+        // L'ouverture tient la marge partout, sauf dans les Réglages en 360 × 640 et dans la feuille en 320 × 568 (plus bas).
+        const ouvertureTenue = c.minuscule ? false : !c.petit || c.carte;
+        await lireLesOnze(p, c.carte ? 'feuille' : 'corps', { enBref: CONSTRUIT.enBref, sections: c.navigateur ? versLeNavigateur(CONSTRUIT.sections) : CONSTRUIT.sections }, ouvertureTenue);
       } finally {
         releve.ici = null;
         await p.fermer();
       }
     });
   }
-  // L'ouverture ne se coupe pas : en 360 × 640, avec le nom de 30 signes et l'adresse de 42 de ces tests, elle ne tient
-  // pas la marge de D-112 (intégration 3 : 15 px dans les Réglages ; dans la feuille, elle défile). Elle est mesurée et
-  // dite, pas exigée : le resserrement est à UX et à la Direction artistique (mots-jeu-entier.md, 10.5 : « elle perd
-  // d'abord de l'espacement, jamais un titre ni une ligne de l'« En bref » »). Chaque page des onze parties, elle, tient
-  // la marge à chaque taille.
-  test('la plus haute des pages, à chaque taille : sa marge sous le contenu, au moins celle du garde-fou de D-112 (24 px) ; l’ouverture en 360 × 640, mesurée', (t) => {
-    for (const taille of ['375 × 667', '360 × 640']) {
-      const ici = releve.mesures.filter((m) => (taille === '360 × 640') === m.ou.includes('360 × 640'));
-      const pages = taille === '360 × 640' ? ici.filter((m) => !m.ou.includes('l’ouverture')) : ici;
+  // L'ouverture ne se coupe pas. Avec le nom de 30 signes et l'adresse de 42 de ces tests : dans la feuille, en 360 × 640,
+  // elle tient la marge de D-112 depuis le resserrement de la Direction artistique (qdd-360x640-resserrement-da.md, voie
+  // A ; intégration 3, partie 4 : 528 px de contenu pour 572, 44 px de marge ; elle défilait de 36 px) ; dans les
+  // Réglages, en 360 × 640, elle ne la tient pas (15 px), hors de ce resserrement : mesurée et dite, pas exigée. En
+  // 320 × 568, dans la feuille, elle défile (141 px) : « Fermer » reste en haut (plus bas). Chaque page des onze parties,
+  // elle, tient la marge à chaque taille.
+  test('la plus haute des pages, à chaque taille : sa marge sous le contenu, au moins celle du garde-fou de D-112 (24 px) ; l’ouverture des Réglages en 360 × 640 et de la feuille en 320 × 568, mesurées', (t) => {
+    for (const taille of ['375 × 667', '360 × 640', '320 × 568']) {
+      const ici = releve.mesures.filter((m) => taille === (m.ou.includes('360 × 640') ? '360 × 640' : m.ou.includes('320 × 568') ? '320 × 568' : '375 × 667'));
+      const mesureeSeule = (m: { ou: string }) => m.ou.includes('l’ouverture') && (taille === '320 × 568' || (taille === '360 × 640' && m.ou.includes('dans les Réglages')));
+      const pages = ici.filter((m) => !mesureeSeule(m));
       assert.ok(pages.length > 0, taille);
       const haute = pages.reduce((a, b) => (b.visible - b.contenu < a.visible - a.contenu ? b : a));
       t.diagnostic(`${taille} : la plus haute, ${haute.ou} : ${Math.round(haute.contenu)} px de contenu pour ${haute.visible} px visibles, ${Math.round(haute.visible - haute.contenu)} px de marge`);
       assert.ok(haute.visible - haute.contenu >= 24 - 1);
       // Le compte des écrans de chaque partie, cas par cas (mots-jeu-entier.md, 10.5, « Le compte des écrans »).
-      for (const c of cas.filter((x) => (taille === '360 × 640') === Boolean(x.petit))) {
+      for (const c of cas.filter((x) => taille === (x.petit ? '360 × 640' : x.minuscule ? '320 × 568' : '375 × 667'))) {
         const cle = `${c.nom} (${c.theme})`;
         t.diagnostic(`${cle} : ${TITRES.map((x) => `${x} ${ici.filter((m) => m.ou.startsWith(`${cle}, ${x}, écran `)).length}`).join(' · ')}`);
       }
-      if (taille === '360 × 640') {
+      if (taille !== '375 × 667') {
         for (const m of ici.filter((x) => x.ou.includes('l’ouverture'))) t.diagnostic(`${taille}, ${m.ou} : ${Math.round(m.contenu)} px de contenu pour ${m.visible} px visibles, ${Math.round(m.visible - m.contenu)} px de marge`);
       }
     }
