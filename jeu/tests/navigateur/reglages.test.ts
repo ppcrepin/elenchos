@@ -25,7 +25,9 @@ const REGLAGES: Reglages = {
   message: { actif: true }, mesures: { compter: true }, finDuTest: '31\u00a0mars 2027',
 };
 
-type Options = { reglages?: Partial<Reglages>; finDuTest?: string | null; efface?: Partial<ToutEfface>; pseudo?: (p: string) => ReturnType<typeof enveloppe> | ReturnType<typeof erreur> };
+type Options = { reglages?: Partial<Reglages>; finDuTest?: string | null; efface?: Partial<ToutEfface>; pseudo?: (p: string) => ReturnType<typeof enveloppe> | ReturnType<typeof erreur>;
+  /** La porte web : la clé de son abonnement, dans l'état. */ cleWeb?: string;
+  /** L'abonnement de l'appareil ou du navigateur : `null`, le serveur ne répond pas. */ abonnement?: () => ReturnType<typeof enveloppe> | null };
 
 function serveur(o: Options = {}) {
   const recus: { route: string; corps: unknown; jeton: string | null }[] = [];
@@ -34,7 +36,7 @@ function serveur(o: Options = {}) {
   let finDuTest = o.finDuTest ?? null;
   const etat = (): Etat => ({
     session, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null, voies: { apple: true, google: true, email: false },
-    message: { disponible: true }, parcours: session === 'aucune' ? { etape: 'dehors' } : { etape: 'jeu' }, finDuTest,
+    message: o.cleWeb ? { disponible: true, cleWeb: o.cleWeb } : { disponible: true }, parcours: session === 'aucune' ? { etape: 'dehors' } : { etape: 'jeu' }, finDuTest,
   });
   const repondre = (d: Demande) => {
     recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
@@ -58,12 +60,21 @@ function serveur(o: Options = {}) {
       }
       case 'POST /api/deconnexion': session = 'aucune'; return enveloppe({ deconnecte: true });
       case 'POST /api/vu': finDuTest = null; return enveloppe({ note: true });
+      case 'POST /api/abonnement': case 'POST /api/abonnement/web': if (o.abonnement) return o.abonnement();
+        return erreur('introuvable', 404);
       default: return erreur('introuvable', 404);
     }
   };
   return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps), routes: () => recus.map((x) => x.route) };
 }
 
+async function attendre(condition: () => Promise<boolean>, delaiMs = 5000): Promise<void> {
+  const fin = Date.now() + delaiMs;
+  while (!(await condition())) {
+    if (Date.now() > fin) throw new Error('condition jamais remplie');
+    await new Promise((r) => setTimeout(r, 50));
+  }
+}
 const m = (s: string) => s.toLowerCase().replace(/[\u00a0\u202f]/g, ' ');
 const texte = async (page: import('playwright-core').Page) => m((await page.locator('#application').innerText()).replace(/\s+/g, ' '));
 const contient = (tout: string, mots: string[]) => { for (const x of mots) assert.ok(tout.includes(m(x)), `« ${x} » dans « ${tout} »`); };
@@ -304,6 +315,45 @@ describe('les gestes des Réglages', () => {
       await p.fermer();
     }
   });
+});
+
+describe('un abonnement renvoyé sans bruit, qui réussit après une panne, efface la panne des Réglages (revue de code du cinquième tour du lot A, remarque 6)', () => {
+  // Dans la carte du soir, la panne s'efface déjà au succès (« C'est fait. À 18h. » sans elle) ; dans les Réglages, sous
+  // l'interrupteur, seule la ligne d'app.js qui l'efface au succès (`abonner`, `abonnerLeNavigateur`) l'emporte.
+  const MUET = 'Elenchos ne répond pas. Réessaie dans un moment.';
+  const CLE_WEB = Buffer.from(Uint8Array.from({ length: 65 }, (_x, i) => (i === 0 ? 4 : i))).toString('base64url');
+  for (const web of [false, true]) {
+    test(`${web ? 'Android 360 px, dans Chrome' : 'iPhone 15'} : l’accord donné au toucher, le serveur muet, la panne sous l’interrupteur ; le réseau revient, le renvoi sans bruit passe, la panne s’en va`, async () => {
+      let muet = true;
+      let abonnements = 0;
+      const srv = serveur({ cleWeb: web ? CLE_WEB : undefined, abonnement: () => { abonnements += 1; return muet ? null : enveloppe({ abonne: true }); } });
+      const p = web
+        ? await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'a_demander' } })
+        : await ouvrirPage({ pont: { jeton: COMPTE, accord: 'prompt', accordApresDemande: 'granted' }, api: srv.repondre });
+      try {
+        await attendreEcran(p.page, 'aujourdhui');
+        await p.page.getByRole('button', { name: 'Moi' }).click();
+        await attendreEcran(p.page, 'moi');
+        await p.page.getByRole('button', { name: /^Réglages/ }).click();
+        await attendreEcranCharge(p.page, 'reglages');
+        await p.page.getByRole('switch', { name: 'Recevoir le message de 18h' }).click();
+        await p.page.locator('section.ecran .avis-ligne', { hasText: MUET }).waitFor({ timeout: 3000 });
+        // Sur la porte web, le navigateur renvoie déjà l'abonnement de lui-même : on compte à partir d'ici.
+        await p.page.waitForTimeout(300);
+        assert.equal(await p.page.locator('section.ecran .avis-ligne', { hasText: MUET }).count(), 1);
+        const avant = abonnements;
+        muet = false;
+        await p.page.evaluate("window.dispatchEvent(new Event('online'))");
+        await attendre(async () => abonnements > avant, 3000);
+        await attendre(async () => (await p.page.locator('section.ecran .avis-ligne', { hasText: MUET }).count()) === 0, 2000);
+        assert.equal(await p.page.locator('section.ecran').getAttribute('data-ecran'), 'reglages');
+        assert.equal(await p.page.getByRole('switch', { name: 'Recevoir le message de 18h' }).getAttribute('aria-checked'), 'true');
+        assert.deepEqual(await verifierEcran(p.page), []);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
 });
 
 describe('N14 : « Tout effacer »', () => {

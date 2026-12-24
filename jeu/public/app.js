@@ -440,7 +440,9 @@ async function abonner(dire) {
     } else if (r.reponse.ok) {
       memoire.abonnementEnvoye = true;
       vue.message.abonne = true;
-      // Un renvoi sans bruit qui réussit après une panne : « C'est fait. À 18h. », et la panne s'en va.
+      // Un renvoi sans bruit qui réussit après une panne : la panne s'en va. La carte du soir ne la montre déjà plus au
+      // succès ; les Réglages, sous l'interrupteur, la montreraient encore (revue de code du cinquième tour du lot A,
+      // remarque 6 ; reglages.test.ts).
       vue.message.avis = null;
     } else if (dire) {
       vue.message.avis = messageErreur(r.reponse.erreur);
@@ -705,6 +707,7 @@ async function abonnerLeNavigateur(web, dire) {
     } else if (r.reponse.ok) {
       memoire.abonnementEnvoye = true;
       vue.message.abonne = true;
+      // La panne s'en va, comme dans `abonner`.
       vue.message.avis = null;
     } else if (dire) {
       vue.message.avis = messageErreur(r.reponse.erreur);
