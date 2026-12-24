@@ -287,12 +287,14 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
   });
 
   const tensionsDes = (bits: number): string[] => (Object.keys(TENSIONS) as CodeTension[]).filter((_x, i) => (bits >> i) & 1).map(tension);
-  // `tensions_comparees` : la lecture à laquelle la phrase de la semaine de ce dimanche s'est comparée (migration 0013),
-  // de même forme ; null pour une ligne écrite sans elle.
+  // `tensions_la_fois_d_avant` : la lecture à laquelle la phrase de la semaine de ce dimanche s'est comparée (migration
+  // 0013), de même forme : le précédent dimanche gardé, ou l'arrivée (`[]`, rien n'y est net) ; null pour une ligne écrite
+  // sans elle. Le nom vaut dans les deux cas (Juridique, 23 décembre, lecture-d-avant-juridique.md ; revue du lot 3,
+  // second tour, constat 10) ; l'en-tête l'explique.
   const nettesDuDimanche = jeu.nettes === null ? null : {
     dimanche: jeu.nettes.jour,
     tensions: tensionsDes(jeu.nettes.nettes),
-    tensions_comparees: jeu.nettes.avant === null ? null : tensionsDes(jeu.nettes.avant),
+    tensions_la_fois_d_avant: jeu.nettes.avant === null ? null : tensionsDes(jeu.nettes.avant),
   };
   const abonnees = new Set(jeu.abonnements.map((a) => a.session));
   const dateDuFichier = partiesParis(maintenant).dateISO;

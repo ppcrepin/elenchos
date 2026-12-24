@@ -547,9 +547,9 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         return JSON.parse((r.json.donnees as { contenu: string }).contenu).tensions_nettes_au_dernier_dimanche;
       };
       const securite = typographier('entre la sécurité et la liberté');
-      assert.deepEqual(await fichier('Lou'), { dimanche: DIMANCHE_3, tensions: [securite], tensions_comparees: [] });
+      assert.deepEqual(await fichier('Lou'), { dimanche: DIMANCHE_3, tensions: [securite], tensions_la_fois_d_avant: [] });
       // Marie : sa phrase du 1er novembre s'est comparée à sa lecture du 25 octobre.
-      assert.deepEqual(await fichier('Marie'), { dimanche: DIMANCHE_2, tensions: [securite], tensions_comparees: [securite] });
+      assert.deepEqual(await fichier('Marie'), { dimanche: DIMANCHE_2, tensions: [securite], tensions_la_fois_d_avant: [securite] });
       // Wanda n'a jamais eu de phrase : rien n'est gardé.
       assert.equal(await fichier('Wanda'), null);
     });
