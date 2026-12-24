@@ -806,6 +806,138 @@ describe('un ancien lien qui répond après un plus récent (revue des correctio
   });
 });
 
+/** Le lien valable des courses du troisième tour (revue du troisième tour de l'intégration 1, constat 2) : celui de Léa,
+ *  ouvert, touché pendant un échange du défi de Thomas. */
+const LEA: Visage = { id: 'm-lea', pseudo: 'Léa', rond: 'L' };
+const LIEN_DE_LEA = 'Q'.repeat(43);
+const PROVISOIRE_LEA = 'R'.repeat(43);
+type Reponse = ReturnType<ReturnType<typeof serveur>['repondre']>;
+
+/** Une course vers le lien de Léa, autour du répondeur `srv` : la demande `route` (sa première fois) reste en route
+ *  jusqu'à `lacher()`, puis répond `retenue(d)`, ou ce que répond `srv` ; le lien de Léa s'ouvre aussitôt sur `ouvert` ;
+ *  `ici(d)` répond à sa place à d'autres demandes du test, s'il rend quelque chose. Toutes les demandes sont notées. */
+function courseVersLea(srv: ReturnType<typeof serveur>, route: string,
+  o: { ouvert: LienOuvert; retenue?: (d: Demande) => Reponse; ici?: (d: Demande) => Reponse | undefined }) {
+  let lacher = () => {};
+  const attente = new Promise<void>((r) => { lacher = r; });
+  let enRoute = false;
+  const noter = (d: Demande) => { srv.recus.push({ route: d.route, corps: d.corps, jeton: d.jeton }); };
+  const repondre = async (d: Demande) => {
+    if (d.route === 'POST /api/lien' && (d.corps as { jeton?: string }).jeton === LIEN_DE_LEA) { noter(d); return enveloppe(o.ouvert); }
+    const ici = o.ici?.(d);
+    if (ici !== undefined) { noter(d); return ici; }
+    if (d.route === route && !enRoute) {
+      enRoute = true;
+      await attente;
+      if (o.retenue) { noter(d); return o.retenue(d); }
+    }
+    return srv.repondre(d);
+  };
+  const attendre = async (vrai: () => boolean, quoi: string) => {
+    const debut = Date.now();
+    while (!vrai() && Date.now() - debut < 5_000) await new Promise((r) => setTimeout(r, 10));
+    assert.ok(vrai(), `${quoi} : ${srv.recus.map((x) => x.route).join(', ')}`);
+  };
+  return { repondre, lacher, attendre, enRoute: () => enRoute };
+}
+
+/** Le lien de Léa, touché ; son premier texte, à l'écran `ecran`. Rend le texte de l'écran. */
+async function versLeLienDeLea(page: import('playwright-core').Page, ecran: string): Promise<string> {
+  await page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${LIEN_DE_LEA}' })`);
+  await verifie(page, ecran);
+  const tout = await texte(page);
+  assert.ok(tout.includes(m('Défi de Léa · Texte 1 sur 3')), tout);
+  return tout;
+}
+
+describe('une réponse tardive du défi de Thomas, le lien de Léa à l’écran (revue du troisième tour de l’intégration 1, constat 2)', () => {
+  const OUVERT_LEA: LienOuvert = { ...OUVERT, invitant: LEA };
+
+  test('l’accord du lien de Thomas répond « lien échu » : l’écran de Léa reste', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const course = courseVersLea(srv, 'POST /api/accord', { ouvert: OUVERT_LEA, retenue: () => erreur('lien_expire', 410) });
+    const o = await ouvrirPage({ pont: lienRecu(), api: course.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await course.attendre(course.enRoute, 'l’accord en route');
+      const avant = await versLeLienDeLea(o.page, 'entree_texte');
+      course.lacher();
+      await new Promise((r) => setTimeout(r, 300));
+      await verifie(o.page, 'entree_texte');
+      assert.equal(await texte(o.page), avant, 'l’écran de Léa, inchangé : pas de « Ce lien ne marche plus »');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('l’accord du lien de Thomas réussit : sa session n’est pas gardée ; le lien de Léa ouvre sa carte, et son accord fait la session de Léa', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const course = courseVersLea(srv, 'POST /api/accord', {
+      ouvert: OUVERT_LEA,
+      // L'accord du lien de Léa, sans session : le vrai serveur fait naître un joueur provisoire, et sa session.
+      ici: (d) => (d.route === 'POST /api/accord' && (d.corps as { jeton?: string }).jeton === LIEN_DE_LEA ? enveloppe({ jeton: PROVISOIRE_LEA }) : undefined),
+    });
+    const o = await ouvrirPage({ pont: lienRecu(), api: course.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await course.attendre(course.enRoute, 'l’accord en route');
+      const avant = await versLeLienDeLea(o.page, 'entree_texte');
+      course.lacher();
+      await new Promise((r) => setTimeout(r, 300));
+      await verifie(o.page, 'entree_texte');
+      assert.equal(await texte(o.page), avant, 'l’écran de Léa, inchangé');
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null, 'la session née de l’accord de Thomas n’est pas rangée');
+      // Le lien de Léa : sa carte, au premier toucher sur une position ; son accord part sans session, avec son lien.
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await verifie(o.page, 'entree_texte');
+      const accords = srv.corpsDe('POST /api/accord');
+      assert.deepEqual(accords.map((x) => (x.corps as { jeton: string }).jeton), [JETON, LIEN_DE_LEA]);
+      assert.equal(accords[1]?.jeton, null, 'l’accord de Léa part sans la session de Thomas');
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), PROVISOIRE_LEA);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le joueur inscrit : sa première réponse au défi de Thomas arrive après l’ouverture du lien de Léa ; la révélation de Thomas ne vient pas sous le nom de Léa', async () => {
+    const srv = serveurInscrit();
+    const course = courseVersLea(srv, 'POST /api/entree/repondre', { ouvert: { ...OUVERT_LEA, dejaInscrit: true, reprise: null } });
+    const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: COMPTE }, api: course.repondre });
+    try {
+      await verifie(o.page, 'entree_reprise');
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await verifie(o.page, 'entree_pari');
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await course.attendre(course.enRoute, 'la première réponse en route');
+      const avant = await versLeLienDeLea(o.page, 'entree_texte');
+      course.lacher();
+      await new Promise((r) => setTimeout(r, 300));
+      await verifie(o.page, 'entree_texte');
+      const apres = await texte(o.page);
+      assert.equal(apres, avant, 'l’écran de Léa, inchangé');
+      assert.ok(!apres.includes(m('Argument numéro 1 du texte 1.')), 'pas la réponse de Thomas');
+      assert.deepEqual(srv.corpsDe('POST /api/entree/repondre').map((x) => (x.corps as { jeton: string }).jeton), [JETON]);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () => {
   const cas: [string, LienOuvert, string, string[], boolean][] = [
     ['échu, avec l’invitant', { etat: 'expire', invitant: 'Thomas' }, 'lien_mort',

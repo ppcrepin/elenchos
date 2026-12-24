@@ -119,6 +119,13 @@ const memoire = {
   sansReponse: false,
   /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit qu'on ne sait pas. */
   incertain: false,
+  /** Le numéro du défi de ce module, avancé à chaque oubli (`oublierLeDefi`) : un nouveau lien, un défi fini, un refus.
+   *  Un geste le lit avant son échange (`POST /api/lien`, `/api/accord`, `/api/entree/repondre`, `GET /api/entree`,
+   *  `/api/entree/bilan`, `/api/accord`) ; revenu, s'il a changé, un autre défi a pris l'écran entre-temps (un lien
+   *  touché pendant l'échange), et la réponse, celle de l'ancien, n'y touche plus (revue du troisième tour de
+   *  l'intégration 1, constat 2). `relire` n'a pas à le lire : tout ce qu'il change l'est avant son échange, et il ne
+   *  vient qu'après le contrôle de son appelant. Jamais remis à zéro. */
+  defi: 0,
 };
 
 /** Le nombre de sessions rangées : un effacement revenu après une nouvelle session ne montre rien (constat 3). */
@@ -152,6 +159,7 @@ export function oublierLeDefi() {
     position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null, rienEfface: false,
     sansReponse: false, incertain: false,
   });
+  memoire.defi += 1;
 }
 
 /** Le titre de l'écran reçoit le focus, et VoiceOver le lit, à chaque changement d'écran dans ce module (app.js ne le
@@ -214,10 +222,12 @@ async function relire(g) {
 
 /** `POST /api/lien` : ce que donne le lien. @param {Vue} vue @param {Gestes} g @param {string} jeton */
 async function ouvrirLeLien(vue, g, jeton) {
+  const defi = memoire.defi;
   const r = await g.appeler('POST /api/lien', { jeton });
   // Un lien plus récent a pris l'écran pendant l'échange : la réponse de celui-ci ne vaut plus, elle ne remplace pas son
-  // écran (revue des corrections de l'intégration 1, constat C).
-  if (memoire.jeton !== jeton) return;
+  // écran (revue des corrections de l'intégration 1, constat C). Le numéro du défi couvre aussi le même lien touché de
+  // nouveau après un autre : seule sa dernière ouverture vaut (revue du troisième tour, remarque 7).
+  if (memoire.jeton !== jeton || memoire.defi !== defi) return;
   if (!r.joint) { memoire.etatLien = 'injoignable'; return; }
   if (!r.reponse.ok) { memoire.etatLien = 'injoignable'; memoire.avis = g.messageErreur(r.reponse.erreur); return; }
   const l = r.reponse.donnees;
@@ -243,7 +253,9 @@ async function ouvrirLeLien(vue, g, jeton) {
 
 /** `GET /api/entree` : le texte suivant du défi, ou son bilan. @param {Vue} vue @param {Gestes} g */
 async function chargerLeTexte(vue, g) {
+  const defi = memoire.defi;
   const r = await g.appeler('GET /api/entree', null);
+  if (memoire.defi !== defi) return;
   if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
   if (!r.reponse.ok) { await relire(g); return; }
   const x = r.reponse.donnees;
@@ -259,7 +271,9 @@ async function chargerLeTexte(vue, g) {
 
 /** `GET /api/entree/bilan`. @param {Vue} vue @param {Gestes} g */
 async function chargerLeBilan(vue, g) {
+  const defi = memoire.defi;
   const r = await g.appeler('GET /api/entree/bilan', null);
+  if (memoire.defi !== defi) return;
   if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
   if (!r.reponse.ok) { await relire(g); return; }
   memoire.bilan = r.reponse.donnees;
@@ -269,7 +283,9 @@ async function chargerLeBilan(vue, g) {
 
 /** `GET /api/accord` : la carte, servie avec sa version (P-34). @param {Gestes} g */
 async function chargerLaCarte(g) {
+  const defi = memoire.defi;
   const r = await g.appeler('GET /api/accord', null);
+  if (memoire.defi !== defi) return;
   if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
   if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); return; }
   memoire.carte = r.reponse.donnees;
@@ -295,7 +311,11 @@ async function accepter(vue, g) {
     const premier = x !== null && x.depuisLien && !x.inscrit;
     // Le lien de cet accord, pris avant l'échange : seul lui sera rendu (constat 5).
     const lien = memoire.jeton;
+    const defi = memoire.defi;
     const r = await g.appeler('POST /api/accord', { version: c.version, empreinte: c.empreinte, quinzeAnsEtPlus: true, jeton: premier ? memoire.jeton : null });
+    // Un autre défi a pris l'écran : rien de cet accord ne vaut pour lui, ni son refus, ni la session qu'il a fait naître,
+    // qui n'est pas rangée (le ménage efface un joueur provisoire au bout de 7 jours, src/base/menage.ts).
+    if (memoire.defi !== defi) return;
     if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
     if (!r.reponse.ok) {
       const code = r.reponse.erreur;
@@ -345,7 +365,10 @@ async function envoyer(vue, g, renvoi = false) {
       if (x.mode === 'invite' && pari === null) return;
       envoi = { texte: x.texte.id, reponse, pari, jeton: x.jeton };
     }
+    const defi = memoire.defi;
     const r = await g.appeler('POST /api/entree/repondre', envoi);
+    // Un autre défi a pris l'écran : la révélation, ou le refus, de cette réponse n'y vient pas, et rien n'est renvoyé.
+    if (memoire.defi !== defi) return;
     if (!r.joint) {
       memoire.enAttente = { envoi, renvoye: renvoi };
       memoire.avis = C.reseau.pasEnvoye;
