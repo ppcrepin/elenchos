@@ -1,6 +1,6 @@
 # Les mots du jeu entier (lot M)
 
-*État : **proposé, corrigé après la relecture de Cohérence, puis après celle du Vérificateur (OK avec corrections) et l'avis de Juridique sur la forme de « Qui, durée, droits » ; ces dernières corrections ne sont pas relues. Complété le 23 décembre après les revues des lots 4, 5 et 7 et l'avis de Juridique sur les cascades de Quitter (partie 17), non relu.** UX puis Juridique, tenus par un seul agent, 23 décembre 2026. Les corrections reprennent les vraies passes de Juridique (Réglages, titres d'un cercle quitté, forme de « Qui, durée, droits » et lignes neuves) et de Game design (titres d'un cercle quitté).*
+*État : **proposé, corrigé après la relecture de Cohérence, puis après celle du Vérificateur (OK avec corrections) et l'avis de Juridique sur la forme de « Qui, durée, droits » ; ces dernières corrections ne sont pas relues. Complété le 23 décembre après les revues des lots 4, 5 et 7 et l'avis de Juridique sur les cascades de Quitter (partie 17), non relu. Partie 10 reprise le 24 décembre après le Vérificateur (et l'avis de Juridique sur les titres d'un cercle quitté), à relire par Cohérence puis le Vérificateur.** UX puis Juridique, tenus par un seul agent, 23 décembre 2026. Les corrections reprennent les vraies passes de Juridique (Réglages, titres d'un cercle quitté, forme de « Qui, durée, droits » et lignes neuves) et de Game design (titres d'un cercle quitté).*
 
 *Ce fichier sert les constructeurs des lots 2 à 7 du plan (`docs/etape-6/plan-jeu-entier-avant-sortie.md`, partie A). Là où un mot manque, ils posent `A_ECRIRE` ; ce fichier leur donne le mot à mettre à la place, et la clé où le ranger. Il ne modifie aucun fichier de `jeu/public/textes/`. Sources relues : `docs/decisions.md` (jusqu'à D-114), `docs/projet.md`, `docs/produit.md` (dont l'annexe des maquettes), `docs/etape-6/regles.md` (règles 4, 5, 12 à 14, 19), `docs/maquettes/maquettes-finales.html`, `jeu/CONTRAT.md` (2.6, 2.10, 2.11, parties 9 et 11), `jeu/src/contrat.ts`, les fichiers de `jeu/public/textes/`, `jeu/web/textes-web.js`, `docs/etape-6/sortie/juridique.md`, `docs/etape-6/sortie/fiche-app-store-technique.md`, `docs/etape-6/pas-a-pas-app-store.md`, `docs/etape-6/donnees.md`. Et, pour les corrections, dans `docs/etape-6/rapports/` : `mots-jeu-entier-coherence.md`, `reglages-defilement-juridique.md`, `titres-cercle-quitte-game-design.md`, `titres-cercle-quitte-juridique.md`, `ecrans-qui-defilent-audit.md` ; puis `mots-jeu-entier-verificateur.md`, `qui-duree-droits-forme-juridique.md`, `lot7-quitter-serveur-construit.md`, `deviner-repondre-sans-defilement-game-design.md` et la seconde maquette d'Aujourd'hui (`aujourdhui-revu-ux-da-2.md`, 1.5, avec son patch, `docs/etape-6/captures/aujourdhui-revu-2/maquette-aujourdhui.patch`).*
 
@@ -387,103 +387,166 @@ Deviner et Répondre suivent le même chemin chaque jour (D-114, décidé par d�
 
 ## 10. « Qui, durée, droits » pour le jeu entier (Juridique)
 
-Le texte est celui de `textes/reglages.js` (`REGLAGES.n6`), reporté de `sortie/juridique.md` (2.1). Je ne donne que les lignes qui changent. Le reste est inchangé.
+*Reprise le 24 décembre 2026 après le Vérificateur (`rapports/qui-duree-droits-jeu-entier-verificateur.md`, « À reprendre ») et l'avis de Juridique sur les titres d'un cercle quitté (`rapports/titres-cercle-quitte-juridique.md`). Les corrections 1 à 4 et 6 à 9 du Vérificateur sont appliquées. Sa correction 5 est remplacée par la ligne de Juridique. Cette reprise n'ajoute aucun mot destiné aux joueurs : chacun vient du journal, d'un rapport de Juridique ou de la version précédente de ce fichier, cité ligne par ligne. Les « Avant » et l'état du code sont lus au commit `78be31b` de l'intégration 3. À relire par Cohérence, puis par le Vérificateur.*
 
-### 10.1 Ce qui change avec le jeu entier
+### Mode d'emploi pour l'intégrateur
 
-**En bref, 1re ligne** (nouveau, recommandé)
+- **Le texte en place** est `REGLAGES.n6`, dans `jeu/public/textes/reglages.js`, au commit `78be31b` : 70 lignes, « En bref » compris. Chaque « Avant » ci-dessous en est recopié. `sortie/juridique.md` (2.1) n'en a que 69 : il n'a pas la ligne de la carte refusée (D-118, « À aligner »). Ne pas s'y fier pour les « Avant ».
+- **Chaque ligne se repère par ses premiers mots, donnés sous « Avant », jamais par son rang.** Une ligne nouvelle se repère par la ligne qui la précède, citée par ses premiers mots. La ligne « Si tu n’as pas accepté une nouvelle carte d’accord… » (D-118 point 4) est déjà dans le code : elle ne change pas. Elle décale d'un rang les lignes qui la suivent dans « Ce qui est gardé ».
+- **Trois statuts**, en tête de chaque ligne :
+  - **dans le code, à remplacer** : la ligne y est, sous sa forme « Avant » ;
+  - **nouvelle** : rien à remplacer ; elle s'insère à la place dite ;
+  - **dans le code, rien à écrire** : c'est déjà fait, vérifié au commit `78be31b`.
+- **Trois surfaces, un seul texte.** Chaque ligne vaut, mot pour mot, pour :
+  - les Réglages (l'ouverture se trouve sous « Tes données ») ;
+  - la feuille ouverte depuis la carte d'accord ;
+  - la page web `/confidentialite`, et la version Chrome, qui reprennent le même texte. Chrome y ajoute ses propres lignes (`WEB.n6.ajouts`), que rien ne change (10.3).
+  - Seule la coupe en écrans diffère d'une surface à l'autre : elle se mesure sur chacune (10.5).
+- **La forme en pages est construite et coupée** : `QDD_EN_PAGES = false` (`jeu/public/ecrans/droits-pages.js`, l. 47, au commit `78be31b`). L'allumer est le geste de cette étape.
+- **Ne s'applique pas à cette intégration : 10.2, les lignes de l'e-mail.** L'allumage de l'e-mail est bloqué tant que la durée de Scaleway n'est pas lue à la source et réglée (10.4). La 2e ligne de « Ce qui est gardé » (« Une empreinte de l’identifiant… ») garde donc son futur actuel.
+- **Six lignes vont avec « Quitter un cercle »** : elles partent dans la même version que lui, pas avant. Ce sont la marque, la note des départs, la ligne de « Quitter », la demi-phrase de « Tes droits », les tempéraments et les copies de secours. Si « Quitter » ne part pas, elles gardent leur forme « Avant », ou ne sont pas ajoutées. La ligne de « Quitter » et la demi-phrase de « Tes droits » demandent en plus l'effacement des cercles vides allumé (10.6).
+- **Cette partie l'emporte sur les parties 17.1, 17.7 et 17.8**, qui gardent des formes antérieures : l'ancienne phrase du curseur, « environ quatre semaines » pour la note des départs.
+- **L'histoire des versions est en 10.7.** Elle ne sert pas à intégrer.
+
+### 10.1 Les lignes, dans l'ordre de la page
+
+**En bref, « Tes réponses révèlent tes opinions politiques… »** : dans le code, à remplacer.
 - Avant : « Tes réponses révèlent tes opinions politiques. Seul ton cercle les voit, selon les règles du jeu. Personne ne les vend, et aucune IA ne les reçoit. »
 - Après : « Tes réponses révèlent tes opinions politiques. Seul ton cercle les voit, ainsi que le portrait qu’elles dessinent, selon les règles du jeu. Personne ne les vend, et aucune IA ne les reçoit. »
-- « ainsi que » et non « avec » : « avec le portrait » pouvait se lire « à l'aide du portrait » (Vérificateur). Même hauteur, mesurée (partie 10.5). Juridique la juge juste (`rapports/qui-duree-droits-forme-juridique.md`, 1.2).
-- Pourquoi : un portrait politique montré à des proches est le traitement qui pèse le plus. Une information en couches doit le dire dès la première (lignes directrices européennes sur la transparence, de mémoire). La carte d'accord le dit déjà.
+- Source : proposition de ce fichier ; Juridique la juge juste (`rapports/qui-duree-droits-forme-juridique.md`, 1.2).
+- Pourquoi : un portrait politique montré à des proches est le traitement qui pèse le plus. Une information en couches doit le dire dès la première (lignes directrices européennes sur la transparence, de mémoire). La carte d'accord le dit déjà. « Ainsi que », et non « avec » : « avec le portrait » pouvait se lire « à l'aide du portrait ».
+- Même hauteur que l'« En bref » actuel, mesurée (10.5).
 
-**Pourquoi, 5e ligne**
+**Pourquoi, « Ton portrait est calculé par le jeu… »** : dans le code, à remplacer.
 - Avant : « Ton portrait est calculé par le jeu à partir de tes réponses : dès ton entrée, puis à chaque nouvelle réponse. Pour l’instant, personne d’autre que toi ne le voit. Il ne sert qu’au jeu : aucune décision n’est prise à ton sujet à partir de lui. »
 - Après : « Ton portrait est calculé par le jeu à partir de tes réponses : dès ton entrée, puis à chaque nouvelle réponse. Tes tempéraments et ton Pas de Côté, s’il y en a un, sont tirés eux aussi de tes réponses. Ton cercle voit ton portrait, tes tempéraments et ton Pas de Côté (voir « Qui voit quoi »). Ils ne servent qu’au jeu : aucune décision n’est prise à ton sujet à partir d’eux. »
-- Les tempéraments viennent des réponses, pas du portrait (règle 13) ; et la phrase dit encore que le cercle voit le portrait, ce que disait la phrase retirée (Cohérence).
+- Source : proposition de ce fichier, corrigée après Cohérence.
+- Pourquoi : les tempéraments viennent des réponses, pas du portrait (règle 13). La phrase dit encore qui voit le portrait, comme la phrase retirée.
 
-**Ce qui est gardé, ligne ajoutée après « Ce que tu as déjà vu… »** (Juridique, mot pour mot, pour les deux premières phrases ; `rapports/quitter-lien-cascades-juridique.md`, constat 4, point 1, qui remplace la ligne de `rapports/qui-duree-droits-forme-juridique.md`, 1.3, point 3)
-- « Si tu as quitté un cercle : une marque qui le dit, sans dire lequel ni quand. Elle sert à te montrer les bons mots si tu n’es plus dans aucun cercle. Elle part dès que tu es de nouveau dans un cercle. »
-- C'est la marque `cercle_quitte` que pose le lot 7.
-- Avant : « … ce seul fait, sans garder lequel ni quand. Il sert à […]. Il part dès que tu es de nouveau dans un cercle. » « Sans garder » disait trop : la marque ne dit ni lequel ni quand, mais la base garde des dates qui permettent un rapprochement, pour qui la lit (Juridique, constat 4). Le journal des départs, lui, garde le cercle et la date pendant environ quatre semaines (d'après l'orchestrateur).
-- **La troisième phrase revient** (décision de l'orchestrateur, 23 décembre) : le retrait de la marque à l'entrée dans un cercle est en construction au lot 7. Elle dit « Elle part » et non « Il part », l'ancienne forme : le sujet est maintenant « une marque ». Elle n'est vraie que si le lot 7 construit ce retrait (partie 10.6).
-- **Ce que la ligne promet, vérifié** : elle décrit la marque seule, « une marque qui le dit, sans dire lequel ni quand », puis son usage et sa fin. Elle ne dit pas que rien d'autre ne garde lequel ni quand. Le journal des départs n'est pas dit en propre dans la page ; la ligne des copies de secours en suppose l'existence (« quatre semaines environ », « ton départ est refait »). Est-ce assez dit ? C'est à juger par Juridique.
+**Ce qui est gardé, la marque d'un cercle quitté** : nouvelle, rien à remplacer.
+- Place : juste après « Ce que tu as déjà vu, par exemple une révélation ou une annonce… ».
+- Après : « Si tu as quitté un cercle : une marque qui le dit, sans dire lequel ni quand. Elle sert à te montrer les bons mots si tu n’es plus dans aucun cercle. Elle part dès que tu es de nouveau dans un cercle. »
+- Source : D-115 point 12. Les deux premières phrases sont de Juridique, mot pour mot (`rapports/quitter-lien-cascades-juridique.md`, constat 4, point 1). Juridique confirme la ligne entière sans changement (`rapports/lot7-tour3-mots-juridique.md`, partie 4 ; `rapports/titres-cercle-quitte-juridique.md`, partie 3).
+- Niveau (Juridique) : bloquant avant « Quitter » (art. 13 : un traitement nouveau).
+- C'est la marque `cercle_quitte`. Sa 3e phrase est vraie dans le code : la base retire la marque à toute entrée dans un cercle (10.6).
+- Ce que la ligne promet : elle décrit la marque seule, pas ce que la base garde d'autre. Lequel et quel jour sont dans la ligne suivante.
 
-**Ce qui est gardé, la ligne du joueur sans compte** (Juridique, mot pour mot ; `rapports/quitter-lien-cascades-juridique.md`, constat 7, point 3)
+**Ce qui est gardé, la note des départs** : nouvelle, rien à remplacer.
+- Place : juste après la ligne de la marque.
+- Après : « Quand tu quittes un cercle, le jeu note aussi, à part, lequel et quel jour. Il garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait. »
+- Source : D-117 point 7 c (mots relus par UX et Juridique) ; confirmée sans changement par Juridique (`rapports/lot7-tour3-mots-juridique.md`, partie 4 ; `rapports/titres-cercle-quitte-juridique.md`, partie 3).
+- Niveau (Juridique) : bloquant avant « Quitter » (art. 13.1.c et 13.2.a : un but et une durée propres). Sans elle, un lecteur croit que le jeu ne garde ni lequel ni quand (D-117 point 7 c).
+- La place quittée n'y entre pas : elle précise « lequel », et l'article 13 ne demande pas la liste des champs. Le fichier emporté, lui, la nomme (Juridique, `lot7-tour3-mots-juridique.md`, partie 4).
+- « Note » pour le journal, « marque » pour la marque : deux mots pour deux choses (UX, D-117 point 7 c).
+- « 35 jours » ici, « quatre semaines environ » pour les copies de secours : deux choses distinctes, et la note dure 5 jours de plus que les copies. Écart connu et assumé (D-117 point 7 c ; Juridique, `titres-cercle-quitte-juridique.md`, partie 3).
+
+**Ce qui est gardé, « Si tu t’arrêtes avant de créer ton compte… »** : dans le code, à remplacer.
 - Avant : « Si tu t’arrêtes avant de créer ton compte, tes réponses sont effacées au bout de 7 jours, et tu peux les effacer toi-même avant. »
 - Après : « Si ton entrée s’arrête avant que ton compte soit créé, tes réponses sont effacées au bout de 7 jours, et tu peux les effacer toi-même avant. »
+- Source : Juridique, mot pour mot (`rapports/quitter-lien-cascades-juridique.md`, constat 7, point 3).
 - Pourquoi : l'ancienne phrase ne visait que l'invité qui s'arrête de lui-même. Un défi s'arrête aussi quand l'invitant quitte le cercle. La phrase n'en dit pas la cause, exprès : elle apprendrait son départ à quelqu'un qui n'est pas du cercle (Juridique).
-- « Tu peux les effacer toi-même avant » n'est vrai qu'avec « Effacer mes réponses » sur l'écran où arrive cet invité (partie 17.2).
+- « Tu peux les effacer toi-même avant » n'est vrai qu'avec « Effacer mes réponses » sur l'écran où arrive cet invité (partie 17.2 ; 10.6).
 
-**Ce qui est gardé, 6e ligne** (on retire seulement le début)
+**Ce qui est gardé, « Avec les mises à jour qui les apportent… »** : dans le code, à remplacer (on retire seulement le début).
 - Avant : « Avec les mises à jour qui les apportent : Le Sans-Faute si tu l’obtiens, tes tempéraments, ton Pas de Côté s’il y en a un, et les tensions sur lesquelles tes réponses sont nettes (sans leur sens). »
 - Après : « Le Sans-Faute si tu l’obtiens, tes tempéraments, ton Pas de Côté s’il y en a un, et les tensions sur lesquelles tes réponses sont nettes (sans leur sens). »
 
-**Qui voit quoi, 4e ligne**
+**Qui voit quoi, « Ton cercle voit si tu as déjà joué… »** : dans le code, à remplacer.
 - Avant : « Ton cercle voit si tu as déjà joué dans la journée, et les titres du dimanche. »
 - Après : « Ton cercle voit si tu as déjà joué dans la journée, les titres du dimanche et Le Sans-Faute. »
 
-**Qui voit quoi, 5e ligne** (passe au présent)
-- Avant : « Avec une prochaine mise à jour, ton cercle verra aussi ton portrait : […] il verra l’annonce d’un « Pas de Côté » sur ce texte. »
+**Qui voit quoi, « Avec une prochaine mise à jour, ton cercle verra aussi ton portrait… »** : dans le code, à remplacer (passe au présent).
+- Avant : « Avec une prochaine mise à jour, ton cercle verra aussi ton portrait : où tu te situes sur huit grandes tensions, par exemple entre sécurité et liberté, d’après tes réponses déjà révélées. Il verra aussi tes tempéraments, par exemple « souvent neutre » ou « souvent à contre-courant du cercle ». Et si une de tes réponses va nettement contre ton penchant habituel, il verra l’annonce d’un « Pas de Côté » sur ce texte. »
 - Après : « Ton cercle voit aussi ton portrait : où tu te situes sur huit grandes tensions, par exemple entre sécurité et liberté, d’après les réponses de ton entrée et celles déjà révélées. Il voit aussi tes tempéraments, par exemple « souvent neutre » ou « souvent à contre-courant du cercle ». Et si une de tes réponses va nettement contre ton penchant habituel, il voit l’annonce d’un « Pas de Côté » sur ce texte. »
-- « d’après les réponses de ton entrée et celles déjà révélées » : correction de Juridique, à faire avant la sortie. Le cercle voit aussi le portrait tiré de l'entrée (règle 19 ; contrat ; `portraitVu`, `jeu/src/regles/portrait.ts`), alors que les réponses d'entrée de la plupart des invités ne sont montrées à personne. « D'après tes réponses déjà révélées » minimisait donc ce que le cercle apprend (`rapports/qui-duree-droits-forme-juridique.md`, 1.2).
+- « d’après les réponses de ton entrée et celles déjà révélées » : correction de Juridique, à faire avant la sortie (`rapports/qui-duree-droits-forme-juridique.md`, 1.2). Le cercle voit aussi le portrait tiré de l'entrée (règle 19 ; contrat ; `portraitVu`, `jeu/src/regles/portrait.ts`), alors que les réponses d'entrée de la plupart des invités ne sont montrées à personne. « D'après tes réponses déjà révélées » minimisait donc ce que le cercle apprend.
 
-**Qui voit quoi, ligne ajoutée juste après la 5e : le curseur d'un proche** (Juridique, mot pour mot ; `rapports/curseur-proche-juridique.md`, 1.1)
-- « Ton portrait, tel que ton cercle le voit, bouge un peu après chaque révélation de 18h. En le comparant d’un soir à l’autre, un proche attentif peut deviner de quel côté penchait une de tes réponses, et si ta raison allait dans le même sens, même si cette réponse ne lui a jamais été montrée. »
-- Pourquoi : un proche peut lire, d'un soir à l'autre, le côté d'une réponse qu'il n'a jamais vue (revue du lot 4, constat 3 ; Game design). Juridique juge que le dire suffit, à deux conditions : rien ne rend la comparaison facile sur l'écran d'un proche (partie 2), et rien ne bouge avant 18h (déjà construit, test à garder).
-- « Tel que ton cercle le voit » : dans Moi, le portrait bouge à chaque réponse, pas à chaque révélation (Juridique).
-- Elle vaut aussi pour `/confidentialite` et la version Chrome, qui reprennent le même texte.
-- **Mesuré** avec cette ligne : la partie « Qui voit quoi » prend 5 écrans dans les Réglages, comme sans elle, et 6 dans la feuille de la carte, contre 5 sans elle (partie 10.5).
+**Qui voit quoi, la ligne du curseur d'un proche** : nouvelle, rien à remplacer.
+- Place : juste après la ligne précédente (« Ton cercle voit aussi ton portrait… »).
+- Après : « Dans Moi, ton portrait bouge dès ta réponse du jour. Pour ton cercle, il ne bouge qu’à la révélation de 18h, un ou deux jours plus tard. En le comparant d’un soir à l’autre, un proche attentif peut deviner de quel côté penchait une de tes réponses, et si ta raison allait dans le même sens, même si cette réponse ne lui a jamais été montrée. »
+- Source : D-116 point 3, mot pour mot de Juridique (`rapports/demi-phrase-moi-cercle-juridique.md`, question 3, la forme « Moi en tête »).
+- Pourquoi : un proche peut lire, d'un soir à l'autre, le côté d'une réponse qu'il n'a jamais vue (revue du lot 4, constat 3 ; Game design). Juridique juge que le dire suffit, à deux conditions (10.6). La ligne dit d'abord ce que voit le joueur dans Moi, puis ce que voit le cercle, puis le risque : elle se lit sans revenir en arrière.
+- « du jour » exclut l'entrée, dont les trois réponses comptent tout de suite pour le cercle (D-116 point 3).
+- À remesurer : « Qui voit quoi » (10.5).
 
-**Qui voit quoi, ligne ajoutée après celle du curseur : « Ses surprises »** (Juridique, mot pour mot ; `rapports/qui-duree-droits-forme-juridique.md`, 1.4, point 1). Juridique la plaçait juste après la 5e ; la ligne du curseur, qui parle du même portrait, passe devant. Les deux restent avant « Tes trois premières réponses ».
-- « Dans Le Cercle, en touchant ton visage, un proche retrouve à tout moment celles de tes réponses déjà révélées qu’il avait attribuées à quelqu’un d’autre. »
-- C'est « Ses surprises » (partie 2) : la position et la raison, longtemps après 18h. La ligne proposée par le Vérificateur est remplacée par celle-ci, qui ajoute « à tout moment ». Elle en dit un peu plus que la règle 19, qui exclut les textes d'entrée et le jumeau ; l'écart va vers plus de choses dites, sans risque (Juridique).
+**Qui voit quoi, « Ses surprises »** : nouvelle, rien à remplacer.
+- Place : juste après la ligne du curseur. Juridique la plaçait juste après la ligne du portrait ; la ligne du curseur, qui parle du même portrait, passe devant. Les deux restent avant « Tes trois premières réponses… ».
+- Après : « Dans Le Cercle, en touchant ton visage, un proche retrouve à tout moment celles de tes réponses déjà révélées qu’il avait attribuées à quelqu’un d’autre. »
+- Source : Juridique, mot pour mot (`rapports/qui-duree-droits-forme-juridique.md`, 1.4, point 1).
+- C'est « Ses surprises » (partie 2) : la position et la raison, longtemps après 18h. Elle en dit un peu plus que la règle 19, qui exclut les textes d'entrée et le jumeau ; l'écart va vers plus de choses dites, sans risque (Juridique).
 
-**Qui voit quoi, la ligne des plusieurs cercles** (remplacée ; Juridique, mot pour mot, 1.4, point 1)
+**Qui voit quoi, « Si tu es dans plusieurs cercles… »** : dans le code, à remplacer.
 - Avant : « Si tu es dans plusieurs cercles (trois au plus), chacun voit la même chose de toi, séparément. Rien n’est jamais additionné ni partagé entre deux cercles. »
 - Après : « Si tu es dans plusieurs cercles (trois au plus), chacun voit de toi ce que disent ces règles, séparément. Un cercle que tu rejoins voit aussi ce que tes réponses d’avant ton arrivée ont déjà dessiné. Rien n’est jamais additionné ni partagé entre deux cercles. »
-- « La même chose » était inexact : L'Original et Le Pont se calculent dans chaque cercle (Vérificateur), et une réponse peut n'être servie que dans un de tes cercles (règle 3). « Les mêmes réponses », la proposition du Vérificateur, l'était aussi, et perdait le fait qui compte : un cercle que tu rejoins voit un portrait déjà dessiné (Juridique). À faire avant la sortie.
+- Source : Juridique, mot pour mot (`rapports/qui-duree-droits-forme-juridique.md`, 1.4, point 1). À faire avant la sortie.
+- Pourquoi : « la même chose » était inexact. L'Original et Le Pont se calculent dans chaque cercle, et une réponse peut n'être servie que dans un de tes cercles (règle 3). Et un cercle que tu rejoins voit un portrait déjà dessiné (Juridique).
 
-**Qui voit quoi, ligne ajoutée après « Si tu es dans plusieurs cercles… »** (la ligne à condition de `juridique.md`, 2.1, complétée). Elle suit la réponse du porteur au point ouvert de la partie 6.2.
-- **Réponse A** : « Si tu quittes un cercle (Moi › Réglages › Quitter), tes réponses n’y apparaissent plus. Tes titres du dimanche et Le Sans-Faute y restent, sous « un ancien membre », mais ne sont plus rattachés à ton compte : tu ne les vois plus dans Moi. Le Pas de Côté, lui, y est effacé. Si personne d’autre n’y était, le cercle est effacé, avec ses titres. »
-  - Elle réunit la phrase que propose Juridique (« … y restent, sous « un ancien membre », et quittent Mes titres ») et celle de Cohérence (« Ils ne sont plus rattachés à ton compte. »). « Mes titres » devient « dans Moi », le mot affiché, comme sur la confirmation.
-  - « Ne sont plus rattachés à ton compte » est vérifié dans le code du lot 7 (partie 10.6).
-- **Réponse B** : « Si tu quittes un cercle (Moi › Réglages › Quitter), tes réponses n’y apparaissent plus. Tes titres du dimanche et Le Sans-Faute y restent, sous « un ancien membre ». Dans Moi, tu en gardes la trace, sans le nom du cercle : le titre et la semaine. Le Pas de Côté, lui, y est effacé. Si personne d’autre n’y était, le cercle est effacé, avec ses titres. »
-  - C'est la condition 5 de Juridique pour B (« Dans Mes titres, tu en gardes la trace, sans le nom du cercle »), avec le mot affiché. « Combien de temps » n'a rien à ajouter : ses deux premières lignes couvrent déjà la trace (tant que le compte existe ; « Tout effacer » ; 12 mois sans ouverture). La carte des données, elle, gagne sa ligne (condition 4 de Juridique).
+**Qui voit quoi, la ligne de « Quitter »** : nouvelle, rien à remplacer dans le code.
+- Place : juste après « Si tu es dans plusieurs cercles… ».
+- Après : « Si tu quittes un cercle (Moi › Réglages › Quitter), tes réponses n’y apparaissent plus. Tes titres du dimanche et Le Sans-Faute y restent, sous « un ancien membre », tant que quelqu’un y est encore. Ils ne sont plus rattachés à ton compte : tu ne les vois plus dans Moi. Le Pas de Côté, lui, y est effacé. Si personne d’autre n’y était, le cercle est effacé, avec ses titres. »
+- Source : Juridique, mot pour mot (`rapports/titres-cercle-quitte-juridique.md`, partie 1), sur D-121 points 1 et 2.
+- Pourquoi « tant que quelqu’un y est encore » : depuis D-121 point 2, les titres de qui part ne restent que tant que ce cercle existe. Si le dernier membre part ou fait « Tout effacer », ils partent avec le cercle. Ces mots donnent la cause de la fin, que demande le RGPD (art. 13.2.a), et se comprennent seuls (Juridique). La dernière phrase reste : elle traite le cas où celui qui part est le dernier, et dit que le cercle lui-même part, avec son nom.
+- Niveau (Juridique) : à poser avec « Quitter ». Non bloquant sur le fond.
+- **Elle remplace** la ligne à condition de `sortie/juridique.md` (l. 172, « [Quand « Quitter un cercle » est dans l'application] Si tu quittes un cercle, tes réponses n'y apparaissent plus. Tes titres du dimanche y restent, sous « un ancien membre ». »). Elle ne s'y ajoute pas : deux lignes sur le même geste se contrediraient (Juridique). Cette ligne à condition n'est pas dans `REGLAGES.n6` au commit `78be31b` : dans le code, rien à retirer.
+- L'écran de départ ne change pas (« Tes titres passés y restent… », D-121 point 1) : au moment du départ, sa phrase est vraie ; la suite est dite dans la page (Juridique).
+- Vraie seulement avec l'effacement des cercles vides allumé dans la même version (10.6).
 
-**Combien de temps, la ligne du joueur sans compte** (Juridique, mot pour mot ; même source, même raison)
+**Combien de temps, la ligne des tempéraments** : nouvelle, rien à remplacer.
+- Place : juste après « Tes données sont gardées tant que ton compte existe… ».
+- Après : « Quand tu quittes un cercle, les tempéraments calculés dans ce cercle sont effacés ; quand tu n’es plus dans aucun cercle, tous tes tempéraments le sont. Si tu entres de nouveau dans un cercle, ils peuvent revenir : le jeu les recalcule le dimanche, d’après tes réponses. »
+- Source : Juridique, mot pour mot (`rapports/qui-duree-droits-forme-juridique.md`, 1.3, point 3) ; confirmée sans changement (`rapports/titres-cercle-quitte-juridique.md`, partie 3). Conforme à D-121 point 3 (Le Mesuré et Le Tranché effacés au départ du dernier cercle, recalculés le dimanche) et à D-115 point 11 bis (L'Original et Le Pont partent avec leur cercle).
+- Niveau (Juridique) : à poser avec « Quitter ». Non bloquant au sens strict : sans elle, la page annonce plus de conservation qu'il n'y en a.
+- Pourquoi : la 1re ligne dit « tant que ton compte existe » ; la durée ou son critère sont obligatoires (RGPD, art. 13.2.a ; Juridique).
+
+**Combien de temps, « Si tu t’arrêtes avant de créer ton compte : 7 jours… »** : dans le code, à remplacer.
 - Avant : « Si tu t’arrêtes avant de créer ton compte : 7 jours. Une invitation vaut 7 jours. »
 - Après : « Si ton entrée s’arrête avant que ton compte soit créé : 7 jours. Une invitation vaut 7 jours. »
-- Les deux lignes gardent leur place et à peu près leur longueur : le pas à pas de « Qui, durée, droits » n'est pas à remesurer pour elles (partie 10.5).
+- Source : Juridique, mot pour mot (`rapports/quitter-lien-cascades-juridique.md`, constat 7, point 3), pour la même raison que la ligne de « Ce qui est gardé ».
 
-**Combien de temps, ligne ajoutée après la 1re** (Juridique, mot pour mot ; `rapports/qui-duree-droits-forme-juridique.md`, 1.3, point 3)
-- « Quand tu quittes un cercle, les tempéraments calculés dans ce cercle sont effacés ; quand tu n’es plus dans aucun cercle, tous tes tempéraments le sont. Si tu entres de nouveau dans un cercle, ils peuvent revenir : le jeu les recalcule le dimanche, d’après tes réponses. »
-- Due parce que la 1re ligne dit « tant que ton compte existe », et que la durée ou son critère sont obligatoires (RGPD, article 13.2.a ; Juridique). C'est ce que construit le lot 7.
-
-**Combien de temps, la ligne des copies de secours** (élargie, sans ligne de plus ; Juridique, mot pour mot, 1.4, point 3)
+**Combien de temps, « Après un effacement, les copies de secours… »** : dans le code, à remplacer (élargie, sans ligne de plus).
 - Avant : « Après un effacement, les copies de secours de l’hébergeur disparaissent en quatre semaines environ. Si l’une d’elles sert après une panne, ton effacement est refait. »
 - Après : « Après un effacement, ou quand tu quittes un cercle, les copies de secours de l’hébergeur gardent l’état d’avant pendant quatre semaines environ. Si l’une d’elles sert après une panne, ton effacement ou ton départ est refait. »
-- Après un départ, les copies gardent le lien entre les titres et le compte, mais aussi la place du joueur, son Pas de Côté et ses tempéraments de ce cercle. Le journal des effacements ne garde que les comptes effacés en entier : après une restauration, qui est parti reviendrait dans le cercle (Juridique). La ligne n'est vraie qu'avec un journal des départs, que l'orchestrateur fait construire au lot 7 (partie 10.6).
+- Source : Juridique, mot pour mot (`rapports/qui-duree-droits-forme-juridique.md`, 1.4, point 3) ; D-115 point 14 ; confirmée sans changement (`rapports/lot7-tour3-mots-juridique.md`, partie 4 ; `rapports/titres-cercle-quitte-juridique.md`, partie 3).
+- Niveau (Juridique) : bloquant avant « Quitter » : sinon, quatre semaines de conservation après un départ ne sont dites nulle part.
+- Pourquoi : après un départ, les copies gardent le lien entre les titres et le compte, la place du joueur, son Pas de Côté et ses tempéraments de ce cercle. Le journal des effacements ne garde que les comptes effacés en entier : sans le journal des départs, qui est parti reviendrait dans le cercle après une restauration (Juridique).
 
-**Le fichier d'« Emporter mes données » : la marque d'un cercle quitté** (Juridique, mot pour mot, 1.3, point 2)
-- `VUS.cercle_quitte`, dans `jeu/src/serveur/emporter.ts`, à la place de son `A_ECRIRE` : `tu as quitté au moins un cercle (cette marque ne dit ni lequel ni quand)`. Avant : `… (le jeu ne garde ni lequel ni quand)`, la phrase de Juridique (1.3, point 2).
-- La phrase se lit seule, rangée sous `deja_vu` sans en être un ; la parenthèse explique les champs `jour` et `cercle` vides. Elle reste vraie avec le retrait de la marque à l'entrée dans un cercle.
-- **Remplacée par délégation le 23 décembre** (proposition d'UX, retenue par l'orchestrateur) : `tu as quitté au moins un cercle (cette marque ne dit ni lequel ni quand)`. La raison : le journal des départs garde le cercle et la date pendant environ quatre semaines, et « le jeu ne garde ni lequel ni quand » serait donc faux. Même longueur ; elle explique toujours les champs `jour` et `cercle` vides.
+**Tes droits, « Tout effacer, quand tu veux… »** : dans le code, à remplacer (une demi-phrase ajoutée).
+- Avant : « Tout effacer, quand tu veux : Moi › Réglages › Tout effacer. C’est immédiat dans le jeu, et c’est aussi la façon de retirer ton accord. Tes titres du dimanche et Le Sans-Faute restent dans l’historique du cercle, sous « un ancien membre ». Le Pas de Côté, lui, est effacé. Les copies de secours suivent (voir « Combien de temps »). »
+- Après : « Tout effacer, quand tu veux : Moi › Réglages › Tout effacer. C’est immédiat dans le jeu, et c’est aussi la façon de retirer ton accord. Tes titres du dimanche et Le Sans-Faute restent dans l’historique du cercle, sous « un ancien membre », tant que quelqu’un y est encore. Le Pas de Côté, lui, est effacé. Les copies de secours suivent (voir « Combien de temps »). »
+- Seul changement : « , tant que quelqu’un y est encore », juste après « sous « un ancien membre » ». Juridique a lu `sortie/juridique.md` (l. 196), pas le code ; le texte du code est le même, mot pour mot : son « Après » vaut tel quel.
+- Source : Juridique (`rapports/titres-cercle-quitte-juridique.md`, partie 2).
+- Pourquoi : la ligne est fausse dans deux cas. Celui qui fait « Tout effacer » est le dernier membre : le cercle part avec son compte, et ses titres avec (D-121 point 2 ; D-117 point 8). Ou Hugo a quitté « Amis », et Marie, restée seule, fait « Tout effacer » : les titres de Hugo partent avec le cercle.
+- Niveau (Juridique) : dans la même version que « Quitter ». La ligne est alors toujours vraie, sous une réserve ouverte (10.6, l'effacement après 12 mois).
 
-**À retirer du commentaire d'en-tête de `REGLAGES.n6`** : « Ce qui n'est pas encore dans la 1.0 […] est au futur ». Restent au futur, et c'est juste : les totaux tirés des réponses (« Pourquoi », 4e ligne ; « Ce qu'on compte », 4e ligne), que le jeu entier ne calcule pas encore.
+**Tes droits, la coupe de « Si ton compte passe par Apple… »** : dans le code, rien à écrire.
+- La ligne d'Apple et de Google est déjà coupée en deux avant « Tu peux l’en retirer toi-même », sans un mot changé (D-115 point 2 ; Juridique, `rapports/qui-duree-droits-pages-juridique.md`, 1.2, point 2). `/confidentialite` a donc deux paragraphes au lieu d'un.
+
+**Le fichier d'« Emporter mes données », `VUS.cercle_quitte`** : dans le code, rien à écrire.
+- `VUS.cercle_quitte`, dans `jeu/src/serveur/emporter.ts` : `tu as quitté au moins un cercle (cette marque ne dit ni lequel ni quand)`.
+- Proposition d'UX, retenue par D-115 point 13, confirmée par Juridique (D-117 point 7 c ; `rapports/lot7-tour3-mots-juridique.md`, partie 1). Elle remplace `… (le jeu ne garde ni lequel ni quand)`, que Juridique dit fausse.
+- Vérifié : elle est dans le code au commit `78be31b` (`emporter.ts`, l. 60), posée par `19245cb`.
+- Le même fichier porte déjà la phrase de la note des départs (`lire_ce_fichier`, `emporter.ts`, l. 78), dans la forme que Juridique a élargie à la place quittée (`lot7-tour3-mots-juridique.md`, partie 2). Rien à écrire.
+
+**Le commentaire d'en-tête de `REGLAGES.n6`** : dans le code, à corriger (ce n'est pas un mot affiché).
+- À retirer : « Ce qui n'est pas encore dans la 1.0 (le portrait vu par le cercle, les tempéraments, le Pas de Côté, Le Sans-Faute, les totaux tirés des réponses, le code par e-mail) est au futur, comme Juridique l'a écrit. »
+- Restent au futur, et c'est juste :
+  - les totaux tirés des réponses (« Pourquoi », « Plus tard, quand les joueurs seront assez nombreux… » ; « Ce qu’on compte », « Les totaux tirés des réponses… »), que le jeu entier ne calcule pas encore ;
+  - le code par e-mail (« Ce qui est gardé », « Une empreinte de l’identifiant… »), tant que 10.2 ne s'applique pas.
 
 ### 10.2 Les lignes de l'e-mail, sous réserve du choix du porteur
+
+**À ne pas appliquer à cette intégration : l'allumage de l'e-mail est bloqué (10.4).** Ces lignes sont prêtes pour le jour où il ne l'est plus.
 
 Elles ne valent que si le porteur achète le domaine (D-110, point 3) et si la voie est allumée (`VOIE_EMAIL`). Sinon, aucune ne s'ajoute, et la 2e ligne de « Ce qui est gardé » garde son futur actuel.
 
 **Scaleway est un choix de l'équipe**, pas une décision du porteur : aucune entrée du journal ne le nomme. Il vient du code de l'e-mail (`jeu/src/serveur/email.ts`) et du plan (partie E, point 2 ; `rapports/email-estimation.md`). Ouvrir le compte et accepter son contrat sont des gestes du porteur (D-102, point 3), prix dit d'abord (D-063) : d'après le plan, 0 € jusqu'à 300 e-mails par mois, puis 0,25 € les 1 000, prix trouvé par une recherche, pas lu à la source. Si le porteur préfère un autre service, seuls le nom et la durée changent dans les lignes ci-dessous.
 
-**Ce qui est gardé, 2e ligne** (remplacée)
-- Après (Juridique, mot pour mot ; `rapports/qui-duree-droits-forme-juridique.md`, 1.4, point 2) : « Une empreinte de l’identifiant que donne Apple ou Google, ou de ton adresse e-mail si tu te connectes par un code. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître. Sans la clé, gardée à part, on ne peut pas en retrouver l’identifiant. Le jeu ne garde jamais ton adresse elle-même. »
+**Ce qui est gardé, « Une empreinte de l’identifiant que donne Apple ou Google… »** (remplacée)
+- Après : « Une empreinte de l’identifiant que donne Apple ou Google, ou de ton adresse e-mail si tu te connectes par un code. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître. Sans la clé, gardée à part, on ne peut pas en retrouver l’identifiant. Le jeu ne garde jamais ton adresse elle-même. »
+- Source : la première phrase est de ce fichier, pas du rapport. La suite, à partir de « Une empreinte est un code… », est de Juridique, mot pour mot (`rapports/qui-duree-droits-forme-juridique.md`, 1.4, point 2).
 - « Sans la clé, gardée à part » : « on ne peut pas en retrouver l'identifiant » n'est vrai que sans la clé. Une adresse e-mail se devine, et avec la clé on peut vérifier si une adresse connue a un compte (Vérificateur ; Juridique, qui préfère « la clé » à « une clé »). L'empreinte reste une donnée personnelle, pseudonymisée.
 - « Le jeu ne garde jamais ton adresse elle-même » (Juridique) : ni « n'est jamais gardée », puisque Scaleway garde une trace de l'envoi (ligne suivante ; partie 11.1), ni « Elenchos ne garde jamais l'adresse e-mail elle-même », que contredit la boîte de contact, qui garde l'adresse de qui écrit jusqu'à un an.
 
-**Où, et chez qui, 4e ligne** (remplacée : elle ne vaut plus que pour deux voies sur trois)
+**Où, et chez qui, « Pour te connecter, une fenêtre d’Apple ou de Google s’ouvre… »** (remplacée : elle ne vaut plus que pour deux voies sur trois)
 - Après : « Si tu te connectes avec Apple ou Google, une fenêtre de leur part s’ouvre : c’est elle qui te demande ton mot de passe, jamais Elenchos. Elle ne nous donne qu’un identifiant, jamais ton adresse e-mail ni ton nom. Apple ou Google savent alors que tu as un compte Elenchos et quand tu t’y connectes, jamais ce que tu réponds. »
 
 **Où, et chez qui, ligne ajoutée après « Ces deux sociétés sont américaines… »**
@@ -493,7 +556,7 @@ Elles ne valent que si le porteur achète le domaine (D-110, point 3) et si la v
 - `{durée}` reste `A_ECRIRE` : la fabrication ne part pas sans la vraie valeur (partie 10.4).
 - La phrase du contrat ne reste que si le porteur a accepté l'accord de sous-traitance de Scaleway. On le trouve d'ordinaire dans ses conditions générales, de mémoire, et c'est à vérifier.
 
-**Combien de temps, ligne ajoutée après celle de l'empreinte de l'adresse internet**
+**Combien de temps, ligne ajoutée après celle de l'empreinte de l'adresse internet** (« Pour se protéger de qui envoie trop de demandes… »)
 - « Une demande de code par e-mail est gardée 24 heures, pour limiter les essais. » (« par e-mail » est ajouté aux mots de `juridique.md` : seule dans sa liste, « une demande de code » ne se comprend pas).
 
 **Le mécanisme proposé**, à confirmer par Front-end et Back-end : un bloc `REGLAGES.n6Email`, avec des lignes remplacées et des lignes ajoutées. Il est construit comme `WEB.n6` (`jeu/web/textes-web.js`) et appliqué par `partiesDeN6` seulement quand le serveur offre la voie (`voies.email`). `/confidentialite` l'applique quand `VOIE_EMAIL` est allumée.
@@ -504,7 +567,7 @@ Elles ne valent que si le porteur achète le domaine (D-110, point 3) et si la v
 
 - **La carte d'accord.** « Elles dessinent aussi ton portrait, que ton cercle verra » reste juste au futur : une réponse n'est vue par le cercle qu'après sa révélation (`juridique.md`, 1.1). Pas de nouvel accord à demander (D-079, point 2). C'est la lecture de Juridique du 21 décembre ; je la garde. Ce n'est pas l'avis d'un avocat.
 - **Les lignes de la porte web** (`WEB.n6.ajouts`) s'accrochent au début de deux lignes que rien ne change : « Si tu l’acceptes, l’adresse technique » et « Le message de 18h passe par Apple ».
-- **« Tes droits »**, 1re ligne : elle dit déjà ce qui reste et ce qui part à l'effacement.
+- **« Tes droits », 1re ligne : elle change** (10.1), contrairement à ce que disait la version précédente de cette partie. Juridique la juge fausse dans deux cas sans « tant que quelqu’un y est encore » (`rapports/titres-cercle-quitte-juridique.md`, partie 2).
 
 ### 10.4 La durée de Scaleway
 
@@ -526,10 +589,10 @@ Elles ne valent que si le porteur achète le domaine (D-110, point 3) et si la v
 - Aucune coupe ne le fait tenir sur un seul écran. Le contenu est ce que le RGPD oblige à dire (article 13) : qui, pourquoi et sur quelle base, qui reçoit, le passage hors d'Europe, les durées, les droits, la plainte. S'y ajoutent les engagements de D-045 et D-076.
 - Une réécriture par Juridique gagnerait peut-être un quart ; il en faudrait 95 %.
 
-**La forme retenue, par délégation : une ouverture, puis chaque partie en écrans qu'on tourne.** Elle applique D-112 (point 2) sans exception. C'est la forme de Juridique (`rapports/reglages-defilement-juridique.md`, question 2), mesurée.
+**La forme retenue, par délégation : une ouverture, puis chaque partie en écrans qu'on tourne.** Elle applique D-112 (point 2) sans exception. C'est la forme de Juridique (`rapports/reglages-defilement-juridique.md`, question 2), mesurée, retenue par D-115 point 2.
 
 1. **L'ouverture, « Qui, durée, droits »** : le retour « ← Tes données », le titre, le cadre « En bref » (trois lignes, mot pour mot), puis **les onze titres**, à la suite, sous leur nom exact, séparés par « · » : Qui · Pourquoi · Ce qui est gardé · Qui voit quoi · Ce qu’on compte · Combien de temps · Tes droits · Où, et chez qui · Âge · Les textes · Mentions légales.
-   - **Le retour, tranché : « ← Tes données »** (`REGLAGES.tesDonnees`, dessiné par `retour()`, déjà là), et non « ← Retour » comme l'écrivait la version précédente. C'est la règle de la partie 9.1 : en haut, le nom de l'écran où l'on revient ; « Retour » est réservé à la page d'avant, en bas d'une liste ou d'une partie. Juridique l'avait relevé (`rapports/qui-duree-droits-forme-juridique.md`, 3). Même hauteur : une ligne de 44 points dans les deux cas.
+   - **Le retour : « ← Tes données »** (`REGLAGES.tesDonnees`, dessiné par `retour()`, déjà là). C'est la règle de la partie 9.1 : en haut, le nom de l'écran où l'on revient ; « Retour » est réservé à la page d'avant, en bas d'une liste ou d'une partie (Juridique, `rapports/qui-duree-droits-forme-juridique.md`, 3).
    - Chaque titre est un lien, **souligné**, au texte du corps, de 44 points de haut. « Qui » et « Âge », plus étroits que 44 points, ont une zone tactile élargie sans changer l'espacement visible (Front-end).
    - **Mesuré** (iPhone SE, 375 × 667, barre d'état comprise) : 519 points sur 583 avec l'« En bref » proposé (partie 10.1), soit 64 points de marge ; 495 avec l'« En bref » actuel. Les onze titres tiennent sur trois rangées. Sur l'Android 360 × 780 et l'iPhone 15, il tient largement (523 points de contenu). Même avec une zone de 44 points de large autour de chaque titre, centrée, les titres restent sur trois rangées.
    - Ces mesures dépendent de la longueur de `{responsable}` et de `{contact}`, dans la 3e ligne de l'« En bref ». Je les ai faites avec un nom de 21 signes et une adresse de 32 signes, puis refaites avec un nom de 30 signes et une adresse de 40 signes, avec et sans trait d'union : mêmes hauteurs, la 3e ligne tient sur trois lignes dans les deux cas, et rien ne déborde en largeur. Le lot 7 les refait avec les vraies valeurs, sur le simulateur. Si la feuille déborde, elle perd d'abord de l'espacement, jamais un titre ni une ligne de l'« En bref ».
@@ -543,7 +606,7 @@ Elles ne valent que si le porteur achète le domaine (D-110, point 3) et si la v
 3. **La coupe se fait en mesurant sur le téléphone**, pas dans le texte. Avec un texte agrandi, il y a plus d'écrans, jamais une phrase coupée. En dernier secours, le défilement reste possible : c'est l'exception du texte agrandi (D-112, point 3), la seule qui reste pour ce texte.
 4. **Depuis la carte d'accord**, la feuille ouvre les mêmes écrans ; « Fermer » ramène toujours à la carte et à ses deux boutons. **« Fermer » est sur chaque écran de la feuille**, à la même place : en haut à droite, sur la rangée du retour (« ← Qui, durée, droits » à gauche). Sur l'ouverture, cette rangée ne porte que « Fermer ». Sinon, depuis une partie, il faudrait deux gestes pour revenir à la carte, donc à « Non merci », et refuser deviendrait plus long que lire (Juridique, 1.1, condition 6). Dans la feuille, la coupe de chaque partie se mesure dans la feuille (point 3). Dans Chrome, la même forme.
 
-**Pourquoi pas onze lignes, une par titre.** Je l'ai mesuré : l'« En bref » et onze lignes de 44 points font 871 points, 288 de trop. Sur deux colonnes, encore 68 de trop. Un sommaire de onze lignes sur un écran à part, avec son titre, déborde de 6 points ; et il sépare l'« En bref » des titres, que Juridique veut voir ensemble. Les titres à la suite sont la forme la plus proche de celle de Juridique qui tienne. Juridique l'a relue décrite et mesurée : elle tient ses huit conditions, avec quatre précisions, reprises ci-dessous (`rapports/qui-duree-droits-forme-juridique.md`, 1.1). Il ne l'a pas vue dessinée. **Condition** : Juridique confirme cette forme, dessinée, avant que le lot 7 la construise.
+**Pourquoi pas onze lignes, une par titre.** Je l'ai mesuré : l'« En bref » et onze lignes de 44 points font 871 points, 288 de trop. Sur deux colonnes, encore 68 de trop. Un sommaire de onze lignes sur un écran à part, avec son titre, déborde de 6 points ; et il sépare l'« En bref » des titres, que Juridique veut voir ensemble. Les titres à la suite sont la forme la plus proche de celle de Juridique qui tienne. Juridique l'a relue décrite et mesurée : elle tient ses huit conditions, avec quatre précisions, reprises ci-dessous (`rapports/qui-duree-droits-forme-juridique.md`, 1.1). **Juridique a depuis confirmé la forme dessinée** (`rapports/qui-duree-droits-pages-juridique.md`, 1.1), à une condition : les onze parties doivent s'ouvrir (même rapport, 1.3).
 
 **Ce que la forme garde, condition par condition (Juridique).**
 1. L'« En bref » visible dès l'ouverture, sans rien toucher : oui.
@@ -558,18 +621,18 @@ Elles ne valent que si le porteur achète le domaine (D-110, point 3) et si la v
 **Les précisions de Juridique, en conditions de construction** (`rapports/qui-duree-droits-forme-juridique.md`, 1.1 ; à faire avant la sortie, non bloquantes) :
 - chaque titre de l'ouverture est souligné : des titres à la suite, dans la police du texte, pourraient se lire comme une phrase, et la couleur seule ne suffit pas à marquer un lien (règle 1.4.1 des règles d'accessibilité WCAG). Le style des liens du jeu (`.link`) les souligne déjà, et les mesures en tiennent compte ;
 - « Fermer » est en haut à droite sur chaque écran de la feuille (point 4 ci-dessus) ;
-- la 2e ligne de « Tes droits » (Apple et Google, environ 590 signes) est scindée en deux lignes dans le texte source, avant « Tu peux l’en retirer toi-même », sans changer un mot. `/confidentialite` aura alors deux paragraphes au lieu d'un ;
+- la 2e ligne de « Tes droits » (Apple et Google, environ 590 signes) est scindée en deux avant « Tu peux l’en retirer toi-même », sans changer un mot : **déjà faite dans le code** (10.1) ;
 - les mesures se font avec un nom de 30 signes et une adresse de 40 signes (faites dans Chrome, plus haut ; à refaire sur le simulateur) ;
 - le retour en haut de l'ouverture est « ← Tes données » (point 1).
 
-**Le compte, estimé.**
+**Le compte des écrans.** Deux parties sont **à remesurer par l'intégrateur**, sur le simulateur de l'iPhone SE, dans les Réglages et dans la feuille. Les autres sont estimées.
 
 | Partie | Écrans |
 |---|---|
 | Qui | 1 |
 | Pourquoi | 3 |
-| Ce qui est gardé | 4 (5 dans Chrome), avec la ligne d'un cercle quitté |
-| Qui voit quoi | **mesuré** : 5 dans les Réglages, 6 dans la feuille de la carte, avec « Ses surprises », la ligne du curseur d'un proche, la ligne des plusieurs cercles allongée et celle de « Quitter » (variante B, la plus longue) |
+| Ce qui est gardé | **à remesurer par l'intégrateur**, avec la ligne de la carte refusée (déjà dans le code), la marque et la note des départs |
+| Qui voit quoi | **à remesurer par l'intégrateur**, avec la ligne du curseur de D-116, « Ses surprises », la ligne des plusieurs cercles allongée et la ligne de « Quitter » de Juridique. L'ancienne mesure ne vaut plus : elle était faite avec l'ancienne phrase du curseur et une variante de « Quitter » non retenue (D-116 point 3) |
 | Ce qu'on compte | 2 |
 | Combien de temps | 4, avec la ligne des tempéraments |
 | Tes droits | 4 (la ligne d'Apple et de Google, environ 590 signes, scindée en deux) |
@@ -578,43 +641,69 @@ Elles ne valent que si le porteur achète le domaine (D-110, point 3) et si la v
 | Les textes | 1 |
 | Mentions légales | 1 |
 
-Cela fait environ 31 écrans de détail, 32 avec l'ouverture (28 et 29 avant les lignes neuves de Juridique). « Qui voit quoi » est la seule partie mesurée : 5 écrans dans les Réglages, quand j'en estimais 6. L'estimation des autres est donc peut-être un peu haute ; le lot 7 compte les vrais écrans sur le simulateur. Personne ne les lira d'affilée. La vraie porte d'entrée est l'ouverture : chaque partie y est à un toucher.
+Le total est à recompter, une fois ces deux parties remesurées. Personne ne lira ces écrans d'affilée. La vraie porte d'entrée est l'ouverture : chaque partie y est à un toucher.
 
 **L'autre voie, écartée** : un écran par partie, qui défile quand la partie est plus longue que l'écran. Moins de touchers, mais il faudrait une exception (D-112, point 3), que rien n'oblige à demander : Juridique dit qu'aucune raison juridique n'impose le défilement, et l'audit du défilement (3.7) proposait de le garder avant que Juridique ait répondu. Elle ne monterait au porteur que si l'équipe la préférait, ou si une partie ne pouvait pas se tourner en pages. Ce n'est pas le cas.
 
 **`/confidentialite` reste une seule page web.** C'est la page qu'Apple demande comme « Privacy Policy URL », et une page du site, hors du jeu (Juridique, condition 7). C'est une exception à présenter au porteur (D-112, point 3), avec le texte agrandi.
 
-| Mot | Clé proposée | Statut |
+| Mot | Clé | Statut |
 |---|---|---|
-| `Sommaire` : le nom que VoiceOver lit de la rangée des onze titres ; il ne s'affiche pas | `REGLAGES.droitsPages.sommaire` | nouveau, à relire |
-| `{n} sur {total}` | `REGLAGES.droitsPages.page` | nouveau, à relire |
+| `Sommaire` : le nom que VoiceOver lit de la rangée des onze titres ; il ne s'affiche pas | `REGLAGES.droitsPages.sommaire` | déjà là (`78be31b`) |
+| `{n} sur {total}` | `REGLAGES.droitsPages.page` | déjà là (`78be31b`) |
 | `← Tes données` (retour de l'ouverture) | `REGLAGES.tesDonnees`, dessiné par `retour()` | déjà là |
 | `← Qui, durée, droits` (retour vers l'ouverture) | `REGLAGES.n6.titre`, dessiné par `retour()` | déjà là |
 | `Fermer` (en haut à droite, sur chaque écran de la feuille) | `COMMUN.boutons.fermer` | déjà là ; il passe du bas de la feuille (`ecrans/entree.js`, l. 439) en haut à droite |
 | `← Retour` (l'écran d'avant, dans une partie) | `COMMUN.pages.retour` | partie 9.1 |
 | `Suivant ›` (l'écran suivant, dans une partie) | `COMMUN.pages.suivant` | partie 9.1 |
 
-Les clés `droitsPages.lireDetail` et `droitsPages.dernieres`, et `COMMUN.boutons.precedent`, de la version précédente de ce fichier, tombent.
+### 10.6 À quelle condition chaque ligne est vraie, et ce que dit le code
 
-### 10.6 À quelle condition chaque ligne est vraie
+Une ligne n'est vraie que si ce qui la rend vraie part dans la version envoyée à Apple. Sinon, elle garde sa forme « Avant », ou n'est pas ajoutée. La colonne « État » est relevée dans le code, en lecture seule, au commit `78be31b` de l'intégration 3. « Relu » renvoie à la revue de code qui couvrait le commit ; le code a pu bouger depuis, mais l'état décrit est celui de `78be31b`. « Non relevé » : je ne l'ai pas cherché dans le code ; à vérifier par l'intégrateur.
 
-Une ligne n'est vraie que si le lot qui la rend vraie part dans la version envoyée à Apple. Si un lot glisse, sa ligne garde sa forme actuelle.
+| Ligne | Vraie si | État au commit `78be31b` |
+|---|---|---|
+| En bref, « Tes réponses révèlent… » ; Pourquoi, « Ton portrait est calculé… » ; Qui voit quoi, « Ton cercle voit aussi ton portrait… » | lot 4 (le cercle voit le portrait, y compris celui de l'entrée), lot 1 (tempéraments), lot 3 (Pas de Côté). « Huit grandes tensions » devient « sept » si D-081 (point 5) le décide. | Non relevé. |
+| Ce qui est gardé, « Le Sans-Faute si tu l’obtiens… » | lots 1 et 3 (dont l'écriture de `portrait_dimanche`) | Non relevé. |
+| Ce qui est gardé, la marque d'un cercle quitté | la marque `cercle_quitte` posée au seul départ qui laisse sans cercle, et retirée à toute entrée dans un cercle (D-115 point 12). Sans le retrait, la 3e phrase tombe. Bloquant avant « Quitter » (Juridique). | **Construit, les deux.** Pose : `jeu/src/serveur/routes/quitter.ts`, l. 111, seulement si c'est le dernier cercle. Retrait : le déclencheur `membre_apres_entree`, à toute entrée dans un cercle, quel que soit le chemin (`jeu/src/base/migrations/0015-departs.sql`, partie 2, l. 59 à 78). Posé par `f1f8acc` (lot 7 serveur, second tour, relu : `rapports/lot7-serveur-revue-code-tour2.md`, OK avec corrections). Tests : `jeu/tests/socle/quitter.test.ts`, l. 365 (la marque part à la création d'un cercle) et l. 396 (à l'entrée par un lien ; une entrée refusée ne l'efface pas). **La 3e phrase tient.** |
+| Ce qui est gardé, la note des départs | le journal des départs et son rejeu sont en ligne (D-117 point 7 c ; Juridique, `titres-cercle-quitte-juridique.md`, partie 3, qui cite D-118 point 11 c). Bloquant avant « Quitter » (Juridique). | **Construit.** La table `depart` (`0015-departs.sql`, partie 1). Le ménage efface chaque ligne le 35e jour après le jour du départ, jour de Paris (`jeu/src/base/menage.ts`, l. 89 et 90), posé par `2a013e8` (second tour, relu ; la revue a vérifié que les tests détectent « 35 jours devenus 30 »). Test : `jeu/tests/socle/menage.test.ts`, l. 142. Le rejeu : `rejouerLesDeparts` (`jeu/src/serveur/restauration.ts`, l. 505), par la place quittée depuis `18e0c5f` (troisième tour, relu : `rapports/lot7-serveur-tour3-revue-code.md`, OK avec corrections). **« 35 jours » tient.** |
+| Ce qui est gardé et Combien de temps, les deux lignes « Si ton entrée s’arrête… » | l'écran du lien mort offre « Effacer mes réponses » à l'invité dont le défi s'arrête (partie 17.2), vérifié par un test de Front-end et de Back-end : un invité au milieu de son défi, son invitant qui quitte, puis l'écran qu'il voit (Juridique, constat 7). Sans lui, « tu peux les effacer toi-même avant » est faux pour cet invité. | Non relevé. |
+| Qui voit quoi, « Ton cercle voit si tu as déjà joué… » | lot 3 | Non relevé. |
+| Qui voit quoi, la ligne du curseur | la page passe au présent pour le portrait vu par le cercle (la ligne « Ton cercle voit aussi ton portrait… », lot 4). Deux conditions de Juridique, à tenir avant la sortie : rien ne rend la comparaison facile sur l'écran d'un proche, règle écrite et testée ; rien ne bouge avant 18h, test gardé (D-116 point 3). | Non relevé. |
+| Qui voit quoi, « Ses surprises » | lot 5 (l'écran d'un proche) | Non relevé. |
+| Qui voit quoi, « Si tu es dans plusieurs cercles… » | lot 4 (le portrait vu par le cercle) ; sans lui, sa 2e phrase est retirée | Non relevé. |
+| Qui voit quoi, la ligne de « Quitter » | « Quitter » part dans cette version, et **l'effacement des cercles vides s'allume dans la même version** (D-121, « Ce qui en découle » ; Juridique, `titres-cercle-quitte-juridique.md`, partie 1). Le cercle vide est effacé (D-121 point 2) ; l'effacement des cercles vides s'allume avec « Quitter », pas avant. « Quitter » attend encore les réparations à finir et relire, puis l'« allez-y » écrit du porteur (D-121). | « Ne sont plus rattachés à ton compte » **tient** : le départ supprime la place (`DELETE FROM membre`, `quitter.ts`), et la base vide alors `titre.membre_id` (`ON DELETE SET NULL`, `jeu/src/base/migrations/0001-tables.sql`, l. 331). Si le code changeait, la phrase « Ils ne sont plus rattachés à ton compte » serait à revoir par Juridique. **L'effacement des cercles vides est construit et éteint** : `EFFACER_LES_CERCLES_VIDES = false` (`jeu/src/base/effacement.ts`, l. 170). Éteint, il coupe le second temps de « Quitter », la passe du ménage et le rejeu (Juridique, `lot7-tour3-mots-juridique.md`, partie 5). Tant qu'il est éteint, la dernière phrase de la ligne et « tant que quelqu’un y est encore » sont fausses. |
+| Tes droits, « Tout effacer, quand tu veux… » (la demi-phrase) | la même version que « Quitter », interrupteur des cercles vides allumé (Juridique, partie 2) | « Tout effacer » efface déjà le cercle qu'il laisse vide, interrupteur éteint (Juridique, `lot7-tour3-mots-juridique.md`, partie 5 ; D-117 point 8). **Ouvert, à vérifier par l'intégrateur** : l'effacement après 12 mois sans ouverture efface-t-il, lui aussi, le cercle qu'il laisse vide ? Sinon, interrupteur éteint, « tant que quelqu’un y est encore » annoncerait moins de conservation qu'il n'y en a, le mauvais sens. Risque nul en pratique : aucun compte n'a 12 mois, et la ligne part avec « Quitter », interrupteur allumé (Juridique, partie « Limites »). |
+| Combien de temps, la ligne des tempéraments | l'effacement au départ (lot 7) et le recalcul du dimanche (lot 1) ; conforme à D-121 point 3 et D-115 point 11 bis. À poser avec « Quitter » (Juridique). | **Effacement : construit.** L'Original et Le Pont partent avec la place, par clé étrangère (`0001-tables.sql`, l. 352). Le Mesuré et Le Tranché partent au départ du dernier cercle (`quitter.ts`, l. 105). **Recalcul du dimanche** : `figerLesTemperaments` calcule pour chaque membre actuel d'un cercle (`jeu/src/serveur/temperaments.ts`, en-tête) ; « sans la marge des 4/5 » (D-121 point 3) non relevé. |
+| Combien de temps, « Après un effacement, ou quand tu quittes un cercle… » | la même condition que la note des départs : le journal et son rejeu en ligne. Bloquant avant « Quitter » (Juridique). | **Construit** (voir la note des départs). « Quatre semaines environ » est la rotation des copies de l'hébergeur : non vérifiable dans le code. |
+| Le fichier emporté, `VUS.cercle_quitte` | aucune condition de plus | **Dans le code** : `jeu/src/serveur/emporter.ts`, l. 60, posé par `19245cb` (lot 7 serveur, troisième tour, relu : `rapports/lot7-serveur-tour3-revue-code.md`, dont la contre-épreuve des anciens mots est détectée). |
+| Les lignes de l'e-mail | le domaine acheté, le service d'envoi (Scaleway, choix de l'équipe) réglé, `VOIE_EMAIL` allumée, la durée lue à la source et réglée (partie 10.4) | Ne s'applique pas à cette intégration. |
+| Les deux chemins « Moi › Réglages › Tes données › Emporter mes données » et « … › Compter mes gestes dans les totaux » | aucune condition : ils sont vrais dès aujourd'hui, « Tes données » étant déjà l'intitulé de la rubrique (partie 6.1) | Déjà dans le code (`REGLAGES.n6`, « Pourquoi », « Ce qu’on compte » et « Tes droits »). |
 
-| Ligne | Vraie si |
-|---|---|
-| En bref, 1re ligne ; Pourquoi, 5e ligne ; Qui voit quoi, 5e ligne | lot 4 (le cercle voit le portrait, y compris celui de l'entrée), lot 1 (tempéraments), lot 3 (Pas de Côté). « Huit grandes tensions » devient « sept » si D-081 (point 5) le décide. |
-| Ce qui est gardé, 6e ligne | lots 1 et 3 (dont l'écriture de `portrait_dimanche`) |
-| Ce qui est gardé, la ligne d'un cercle quitté | lot 7 (la marque `cercle_quitte`, construite). Sa 3e phrase, « Elle part dès que tu es de nouveau dans un cercle. », seulement si le lot 7 construit le retrait de la marque à l'entrée dans un cercle (en construction). Sinon, cette phrase est retirée. |
-| Ce qui est gardé et Combien de temps, les deux lignes du joueur sans compte | l'écran du lien mort offre « Effacer mes réponses » à l'invité dont le défi s'arrête (partie 17.2), vérifié par un test de Front-end et de Back-end : un invité au milieu de son défi, son invitant qui quitte, puis l'écran qu'il voit (Juridique, constat 7). Sans lui, « tu peux les effacer toi-même avant » est faux pour cet invité. |
-| Qui voit quoi, 4e ligne | lot 3 |
-| Qui voit quoi, la ligne du curseur d'un proche | la page passe au présent pour le portrait vu par le cercle (la 5e ligne, lot 4). Juridique y met deux conditions, à tenir avant la sortie : rien ne rend la comparaison facile sur l'écran d'un proche, règle écrite et testée ; rien ne bouge avant 18h, test gardé. |
-| Qui voit quoi, la ligne de « Ses surprises » | lot 5 (l'écran d'un proche) |
-| Qui voit quoi, la ligne des plusieurs cercles | lot 4 (le portrait vu par le cercle) ; sans lui, sa 2e phrase est retirée |
-| La ligne de « Quitter » | lot 7 ; sa variante, A ou B, suit la réponse du porteur au point ouvert de la partie 6.2. **Pour A, vérifié dans le code du lot 7** : Quitter supprime la ligne du membre (`DELETE FROM membre`), et la base vide alors `titre.membre_id` (`ON DELETE SET NULL`, `0001-tables.sql`, l. 331) (`rapports/lot7-quitter-serveur-construit.md` ; Juridique, `rapports/qui-duree-droits-forme-juridique.md`, 1.2). « Mais ne sont plus rattachés à ton compte » tient. Si le code changeait, la phrase deviendrait « … y restent, sous « un ancien membre » : tu ne les vois plus dans Moi. » Deux conditions de Juridique : le ménage de chaque jour rattrape aussi un cercle resté vide (sinon « le cercle est effacé » peut être faux, limite du lot 7 ; `menage.ts`, Back-end) ; et la règle du cercle vide, encore proposée, est retenue (sinon sa dernière phrase tombe). |
-| Combien de temps, la ligne des tempéraments | lot 7 (effacement au départ et au départ du dernier cercle, construit) et lot 1 (le recalcul du dimanche) |
-| Combien de temps, la ligne des copies de secours | « ou quand tu quittes un cercle » et « ou ton départ » ne sont vrais qu'avec un journal des départs, sur le modèle du journal des effacements (P-32 de `donnees.md`), que l'orchestrateur fait construire au lot 7. Sans lui, la ligne garde sa forme actuelle. |
-| Les lignes de l'e-mail | le domaine acheté, le service d'envoi (Scaleway, choix de l'équipe) réglé, `VOIE_EMAIL` allumée, la durée lue à la source et réglée (partie 10.4) |
-| Les deux chemins « Moi › Réglages › Tes données › Emporter mes données » et « … › Compter mes gestes dans les totaux » | aucune condition : ils sont vrais dès aujourd'hui, « Tes données » étant déjà l'intitulé de la rubrique (partie 6.1) |
+### 10.7 Historique
+
+Rien ici ne sert à intégrer. C'est la trace des formes écartées, pour qui relit.
+
+- **23 décembre** : première version de cette partie, jusqu'à D-114.
+- **La marque d'un cercle quitté.**
+  - Première forme proposée, jamais posée dans le code (Juridique, `rapports/qui-duree-droits-forme-juridique.md`, 1.3, point 3) : « Si tu as quitté un cercle : ce seul fait, sans garder lequel ni quand. Il sert à te montrer les bons mots si tu n’es plus dans aucun cercle. » Puis, si la marque est retirée à l'entrée : « Il part dès que tu es de nouveau dans un cercle. »
+  - « Sans garder » disait trop : la marque ne dit ni lequel ni quand, mais la base garde des dates qui permettent un rapprochement, pour qui la lit (Juridique, `rapports/quitter-lien-cascades-juridique.md`, constat 4). La troisième phrase est revenue (décision de l'orchestrateur, 23 décembre ; D-115 point 12), accordée au nouveau sujet : « Elle part », et non « Il part ».
+  - Cette partie demandait si le journal des départs était assez dit dans la page. Réponse : non, une ligne de plus, la note des départs (D-117 point 7 c).
+- **La note des départs** : dite « environ quatre semaines » (d'après l'orchestrateur, puis D-115 points 13 et 14) ; se lit 35 jours depuis D-117 point 7 c.
+- **Le curseur d'un proche.** Première forme (`rapports/curseur-proche-juridique.md`, 1.1 ; D-115 point 23), jamais posée dans le code : « Ton portrait, tel que ton cercle le voit, bouge un peu après chaque révélation de 18h. En le comparant d’un soir à l’autre, un proche attentif peut deviner de quel côté penchait une de tes réponses, et si ta raison allait dans le même sens, même si cette réponse ne lui a jamais été montrée. » Remplacée par la forme « Moi en tête » (D-116 point 3). Sa mesure (5 écrans dans les Réglages, 6 dans la feuille) ne vaut plus.
+- **« Ses surprises »** : la ligne proposée par le Vérificateur, à sa première passe, est remplacée par celle de Juridique, qui ajoute « à tout moment ».
+- **Les plusieurs cercles** : « les mêmes réponses », la proposition du Vérificateur, était inexacte aussi, et perdait le fait qui compte : un cercle que tu rejoins voit un portrait déjà dessiné (Juridique).
+- **La ligne de « Quitter ».**
+  - Deux variantes jusqu'à la réponse du porteur. Le porteur a retenu A (D-121 point 1). B, non retenue : « Si tu quittes un cercle (Moi › Réglages › Quitter), tes réponses n’y apparaissent plus. Tes titres du dimanche et Le Sans-Faute y restent, sous « un ancien membre ». Dans Moi, tu en gardes la trace, sans le nom du cercle : le titre et la semaine. Le Pas de Côté, lui, y est effacé. Si personne d’autre n’y était, le cercle est effacé, avec ses titres. »
+  - A réunissait la phrase de Juridique (« … y restent, sous « un ancien membre », et quittent Mes titres ») et celle de Cohérence (« Ils ne sont plus rattachés à ton compte. ») ; « Mes titres » devenait « dans Moi », le mot affiché.
+  - Forme de A avant l'avis de Juridique du 24 décembre : « … Tes titres du dimanche et Le Sans-Faute y restent, sous « un ancien membre », mais ne sont plus rattachés à ton compte : tu ne les vois plus dans Moi. … ». Le Vérificateur proposait d'y ajouter « tant que ce cercle existe » (correction 5). Juridique préfère « tant que quelqu’un y est encore », qui dit ce qui met fin au cercle, et coupe la phrase en deux.
+  - « La règle du cercle vide, encore proposée » : retenue par le porteur (D-121 point 2).
+- **`VUS.cercle_quitte`** : la phrase de Juridique (1.3, point 2), `… (le jeu ne garde ni lequel ni quand)`, remplacée par délégation le 23 décembre (D-115 point 13), confirmée par Juridique (D-117 point 7 c). Le titre de cette ligne la disait « Juridique, mot pour mot, 1.3, point 2 » : c'était faux pour la phrase retenue.
+- **« Tes droits », 1re ligne** : dite inchangée jusqu'au 24 décembre ; une demi-phrase ajoutée (Juridique).
+- **Le retour de l'ouverture** : « ← Retour » dans une version antérieure ; « ← Tes données » depuis (Juridique, `rapports/qui-duree-droits-forme-juridique.md`, 3).
+- **Les clés tombées** : `droitsPages.lireDetail`, `droitsPages.dernieres` et `COMMUN.boutons.precedent`.
+- **Les comptes d'écrans** : « Qui voit quoi » était mesuré (5 écrans dans les Réglages, 6 dans la feuille, avec la variante B), « Ce qui est gardé » estimé (4, 5 dans Chrome). Les deux sont à remesurer.
+- **24 décembre** : reprise après le Vérificateur (« À reprendre », note de clarté 5/10) et l'avis de Juridique sur les titres d'un cercle quitté ; « Avant » et état relevés dans le code au commit `78be31b`.
 
 ## 11. La fiche de confidentialité d'Apple et les notes au relecteur (Juridique)
 
