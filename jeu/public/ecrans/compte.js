@@ -37,7 +37,7 @@ import { avis, btn1, btn2, ecran, h, lien, p, retour, rule, small, t, titre } fr
 import * as natif from '../natif.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
-import { defiInscrit, oublierLeDefi, ouvrirLeDefi, reprendreALaSuite } from './entree.js';
+import { defiInscrit, lienAffiche, oublierLeDefi, ouvrirLeDefi, reprendreALaSuite } from './entree.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
 /** @typedef {import('./type.js').Gestes} Gestes */
@@ -446,27 +446,30 @@ async function effacerMesReponses(g) {
 // ---------------------------------------------------------------------------------------------------------------
 // Rejoindre
 
-/** `GET /api/rejoindre`. @param {Gestes} g */
-async function chargerRejoindre(g) {
+/** `GET /api/rejoindre`. `lien` : celui du défi (`finirRejoindre`). @param {Gestes} g @param {string | null} lien */
+async function chargerRejoindre(g, lien) {
   const r = await g.appeler('GET /api/rejoindre', null);
   memoire.etatRejoindre = 'charge';
   if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatRejoindre = 'a_charger'; return; }
-  if (!r.reponse.ok) { await finirRejoindre(g); return; }
+  if (!r.reponse.ok) { await finirRejoindre(g, lien); return; }
   memoire.rejoindre = r.reponse.donnees;
 }
 
 /** Le défi est fini (rejoint, ou plus rien à rejoindre) : tout oublier, lien compris, puis relire l'état. Un joueur inscrit
  *  venu par un lien le garde jusqu'ici (ecrans/entree.js) : gardé, il se rouvrirait, et le serveur dirait « Tu es déjà
- *  dans {cercle} … Il n'a pas servi » au joueur qui vient d'entrer. @param {Gestes} g */
-async function finirRejoindre(g) {
+ *  dans {cercle} … Il n'a pas servi » au joueur qui vient d'entrer. `lien` : celui du défi, que l'écran montrait au geste,
+ *  avant l'échange (`lienAffiche`) ; seul lui part. Un autre lien, touché pendant l'échange, reste, et s'ouvre ensuite
+ *  (revue de code de l'intégration 1, constat 5). @param {Gestes} g @param {string | null} lien */
+async function finirRejoindre(g, lien) {
   oublierLeDefi();
   oublier();
-  g.oublierLien();
+  g.oublierLien(lien);
   await g.actualiser();
 }
 
-/** « Rejoindre » : `POST /api/rejoindre`, avec le pseudo gardé (null) ou le nouveau. @param {Gestes} g */
-async function rejoindre(g) {
+/** « Rejoindre » : `POST /api/rejoindre`, avec le pseudo gardé (null) ou le nouveau. `lien` : celui du défi
+ *  (`finirRejoindre`). @param {Gestes} g @param {string | null} lien */
+async function rejoindre(g, lien) {
   const e = memoire.rejoindre;
   if (e === null) return;
   await geste(g, async () => {
@@ -475,13 +478,13 @@ async function rejoindre(g) {
     if (nouveau === '') return;
     const r = await g.appeler('POST /api/rejoindre', { pseudo: nouveau });
     if (!r.joint) { memoire.avis = C.reseau.pasEnvoye; return; }
-    if (r.reponse.ok) { await finirRejoindre(g); return; }
+    if (r.reponse.ok) { await finirRejoindre(g, lien); return; }
     const code = r.reponse.erreur;
     if (code === 'pseudo_pris') memoire.avisChamp = nouveau === null ? remplir(K.rejoindre.pseudoPris, { pseudo: e.pseudo })
       : remplir(K.rejoindre.nouveauPris, { pseudo: nouveau });
     else if (code === 'pseudo_invalide') memoire.avisChamp = t(K.pseudoInvalide);
     else if (code === 'lien_expire' || code === 'cercle_complet' || code === 'trois_cercles') { memoire.refusRejoindre = code; focaliserTitre(); }
-    else if (code === 'etape_incorrecte' || code === 'non_connecte') await finirRejoindre(g);
+    else if (code === 'etape_incorrecte' || code === 'non_connecte') await finirRejoindre(g, lien);
     else memoire.avis = g.messageErreur(code);
   });
 }
@@ -620,14 +623,14 @@ function dessinerEfface(vue, g) {
     return ecran({
       nom: incertain ? 'compte_efface_incertain' : 'compte_rien_efface', seul: true,
       corps: incertain ? [titre(K.effacer.incertainTitre), p(t(K.effacer.incertainPhrase))] : [titre(K.effacer.rienEfface), p(t(K.effacer.effaceesQuandMeme))],
-      bas: btn1(K.effacer.fermer, () => { void finirRejoindre(g); }, { inactif: vue.occupe }),
+      bas: btn1(K.effacer.fermer, () => { void finirRejoindre(g, lienAffiche(vue)); }, { inactif: vue.occupe }),
     });
   }
   return ecran({
     nom: 'compte_efface', seul: true,
     // La porte web : la ligne de l'icône, et seulement si elle est sur l'écran d'accueil.
     corps: [titre(K.effacer.fait), g.web ? (g.web.icone.installee() ? p(t(W.retirerIcone)) : null) : p(t(K.effacer.apres))],
-    bas: btn1(K.effacer.fermer, () => { void finirRejoindre(g); }, { inactif: vue.occupe }),
+    bas: btn1(K.effacer.fermer, () => { void finirRejoindre(g, lienAffiche(vue)); }, { inactif: vue.occupe }),
   });
 }
 
@@ -643,17 +646,19 @@ function pageObstacle(vue, g, nom, titreTexte, lignes, suite) {
 
 /** Rejoindre (règle 15 ; mots-etape2.md, partie 6), ses obstacles et ses refus. @param {Vue} vue @param {Gestes} g */
 function dessinerRejoindre(vue, g) {
+  // Le lien du défi, s'il en a un : celui que l'écran montre, pris avant chaque échange (constat 5).
+  const lien = lienAffiche(vue);
   if (memoire.rejoindre === null) {
     if (memoire.etatRejoindre === 'a_charger') {
       memoire.etatRejoindre = 'en_cours';
-      void chargerRejoindre(g).then(() => g.rendre());
+      void chargerRejoindre(g, lien).then(() => g.rendre());
     }
     return attente('rejoindre');
   }
   const e = memoire.rejoindre;
   const R = K.rejoindre;
   const invitant = e.invitant.pseudo;
-  const continuer = () => void finirRejoindre(g);
+  const continuer = () => void finirRejoindre(g, lien);
   const refus = memoire.refusRejoindre;
   if (refus === 'lien_expire') return pageObstacle(vue, g, 'rejoindre_expire', t(R.lienExpire.titre), [remplir(R.lienExpire.texte, { invitant })], continuer);
   if (e.obstacle === 'trois_cercles' || refus === 'trois_cercles') {
@@ -664,7 +669,7 @@ function dessinerRejoindre(vue, g) {
   }
   // Déjà membre (une fusion dans un compte qui y était) : « Continuer » arrête le défi (`POST /api/rejoindre`).
   if (e.obstacle === 'deja_membre') {
-    return pageObstacle(vue, g, 'rejoindre_deja_membre', remplir(R.dejaMembre.titre, { invitant }), [t(R.dejaMembre.texte)], () => void rejoindre(g));
+    return pageObstacle(vue, g, 'rejoindre_deja_membre', remplir(R.dejaMembre.titre, { invitant }), [t(R.dejaMembre.texte)], () => void rejoindre(g, lien));
   }
   const inactif = vue.occupe || memoire.occupe;
   /** @type {(HTMLElement | null)[]} */
@@ -677,7 +682,7 @@ function dessinerRejoindre(vue, g) {
     small(remplir(R.remplacera, { pseudo: e.pseudo }))));
   }
   corps.push(e.pseudoPris ? null : avis(memoire.avisChamp), avis(memoire.avis));
-  return ecran({ nom: 'rejoindre', corps, bas: btn1(R.bouton, () => void rejoindre(g), { inactif }) });
+  return ecran({ nom: 'rejoindre', corps, bas: btn1(R.bouton, () => void rejoindre(g, lien), { inactif }) });
 }
 
 // ---------------------------------------------------------------------------------------------------------------

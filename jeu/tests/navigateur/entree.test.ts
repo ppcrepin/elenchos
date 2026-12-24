@@ -13,7 +13,9 @@
 //   inscrit, « Effacer mes réponses » pour un joueur provisoire (écart 7), avec la phrase du créateur pour un invité qui
 //   n'a pas encore répondu : son lien, pas encore lié, s'ouvrira de nouveau (UX, sortie-ux-mots-delta.md, point 1) ;
 // - les issues du lien (N12, N13, 5.14, N15) et « Un défi à la fois » ; un envoi sans réseau (N18), renvoyé une fois tout
-//   seul, le choix figé (lecture de Game design, etape2-lectures-gd.md, 2-2 lectures 9 et 15).
+//   seul, le choix figé (lecture de Game design, etape2-lectures-gd.md, 2-2 lectures 9 et 15) ;
+// - un second lien touché pendant « Rejoindre », ou pendant qu'un premier lien s'ouvre, n'est pas oublié avec lui : il
+//   s'ouvre ensuite (revue de code de l'intégration 1, constat 5).
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
 // bouton, aucun « % ») ; rien ne part ailleurs que vers le serveur ; les mots sont ceux de textes/.
 
@@ -541,6 +543,101 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       assert.equal(m(await ligne.innerText()), m('Défi de Thomas à finir ›'));
       assert.equal(srv.corpsDe('POST /api/rejoindre').length, 0, 'l’obstacle ne tente pas d’entrer');
       assert.equal(srv.corpsDe('POST /api/lien').length, 1, 'le lien n’est ouvert qu’une fois');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le joueur inscrit : un second lien touché pendant « Rejoindre » n’est pas oublié avec celui du défi ; il s’ouvre une fois le défi fini (revue de l’intégration 1, constat 5)', async () => {
+    const srv = serveurInscrit();
+    const course = courseDesLiens(srv, 'POST /api/rejoindre');
+    const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: COMPTE }, api: course.repondre });
+    try {
+      await defiInscrit(o.page);
+      await verifie(o.page, 'entree_bilan');
+      await toucherContinuer(o.page);
+      await verifie(o.page, 'rejoindre');
+      // « Rejoindre » part et reste en route ; le second lien arrive, et sa première ouverture reste en route aussi.
+      await o.page.getByRole('button', { name: 'Rejoindre' }).click();
+      await course.attendre(() => course.retenue() !== null, '« Rejoindre » en route');
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${AUTRE_LIEN}' })`);
+      await course.attendre(() => course.ouverturesDeLAutre() === 1, 'la première ouverture du second lien en route');
+      // « Rejoindre » répond : le défi est fini, son lien oublié ; le second reste, et l'écran l'ouvre de nouveau.
+      course.lacher();
+      await course.attendre(() => course.ouverturesDeLAutre() === 2, 'le second lien rouvert après la fin du défi');
+      await verifie(o.page, 'lien_mort');
+      assert.ok((await texte(o.page)).includes(m('Demandes-en une nouvelle à Léa.')));
+      course.lacherLAutre();
+      await new Promise((r) => setTimeout(r, 200));
+      await verifie(o.page, 'lien_mort');
+      assert.deepEqual(srv.corpsDe('POST /api/rejoindre').map((x) => x.corps), [{ pseudo: null }]);
+      assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => (x.corps as { jeton: string }).jeton), [JETON, AUTRE_LIEN, AUTRE_LIEN],
+        'le lien du défi une fois, le second deux fois');
+      await toucherContinuer(o.page);
+      await attendreEcran(o.page, 'aujourdhui');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+/** Le second lien des courses (constat 5 de la revue de l'intégration 1) : celui de Léa, échu. */
+const AUTRE_LIEN = 'M'.repeat(43);
+
+/** Une course entre deux liens, autour du répondeur `srv` : la demande `route` (sa première fois) reste en route jusqu'à
+ *  `lacher()` ; le second lien (`AUTRE_LIEN`) répond « échu », et sa première ouverture reste en route jusqu'à
+ *  `lacherLAutre()`. Toutes les demandes sont notées par `srv`. */
+function courseDesLiens(srv: ReturnType<typeof serveur>, route: string) {
+  let lacher = () => {};
+  const retenue = new Promise<void>((r) => { lacher = r; });
+  let lacherLAutre = () => {};
+  const autreRetenue = new Promise<void>((r) => { lacherLAutre = r; });
+  let retenueVue: Demande | null = null;
+  let ouverturesDeLAutre = 0;
+  const repondre = async (d: Demande) => {
+    if (d.route === 'POST /api/lien' && (d.corps as { jeton?: string }).jeton === AUTRE_LIEN) {
+      ouverturesDeLAutre += 1;
+      const premiere = ouverturesDeLAutre === 1;
+      srv.repondre(d); // notée comme les autres ; la réponse est celle d'un lien échu
+      if (premiere) await autreRetenue;
+      return enveloppe({ etat: 'expire', invitant: 'Léa' } satisfies LienOuvert);
+    }
+    if (d.route === route && retenueVue === null) {
+      retenueVue = d;
+      await retenue;
+    }
+    return srv.repondre(d);
+  };
+  const attendre = async (vrai: () => boolean, quoi: string) => {
+    const debut = Date.now();
+    while (!vrai() && Date.now() - debut < 5_000) await new Promise((r) => setTimeout(r, 10));
+    assert.ok(vrai(), `${quoi} : ${srv.recus.map((x) => x.route).join(', ')}`);
+  };
+  return { repondre, lacher, lacherLAutre, attendre, retenue: () => retenueVue, ouverturesDeLAutre: () => ouverturesDeLAutre };
+}
+
+describe('un lien touché pendant qu’un autre s’ouvre (revue de l’intégration 1, constat 5)', () => {
+  test('un défi en cours : le premier lien répond « un défi à la fois » après l’arrivée du second ; le second n’est pas oublié, et s’ouvre', async () => {
+    // Un joueur inscrit au milieu du défi de Thomas : tout lien qu'il ouvre répond `entree_en_cours` (le vrai serveur).
+    const srv = serveur({ lien: { ...OUVERT, dejaInscrit: true }, inscrit: true, faits: 1 });
+    const course = courseDesLiens(srv, 'POST /api/lien');
+    const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: COMPTE }, api: course.repondre });
+    try {
+      await course.attendre(() => course.retenue() !== null, 'le premier lien en route');
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${AUTRE_LIEN}' })`);
+      await course.attendre(() => course.ouverturesDeLAutre() === 1, 'le second lien en route');
+      course.lacherLAutre();
+      await verifie(o.page, 'lien_mort');
+      // Le premier lien répond « un défi à la fois » : il est oublié ; le second reste, et s'ouvre de nouveau.
+      course.lacher();
+      await course.attendre(() => course.ouverturesDeLAutre() === 2, 'le second lien rouvert');
+      await verifie(o.page, 'lien_mort');
+      assert.ok((await texte(o.page)).includes(m('Demandes-en une nouvelle à Léa.')));
+      assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => (x.corps as { jeton: string }).jeton), [AUTRE_LIEN, JETON, AUTRE_LIEN]);
       assert.deepEqual(o.refusees, []);
       assert.deepEqual(o.erreurs, []);
     } finally {

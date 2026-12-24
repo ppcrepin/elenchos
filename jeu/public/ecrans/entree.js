@@ -187,6 +187,14 @@ function aller(etape) {
   focaliserTitre();
 }
 
+/** Le lien que l'écran montre (le choix « lien », ecran.js), ou null. Pris au moment d'un geste, avant tout échange, il
+ *  désigne le lien à rendre à la fin : un lien touché pendant l'échange en est un autre, qui doit rester (revue de code
+ *  de l'intégration 1, constat 5 ; `g.oublierLien`). Aussi pour Rejoindre (ecrans/compte.js). @param {Vue} vue */
+export function lienAffiche(vue) {
+  const c = vue.affichage.choix;
+  return c.ecran === 'lien' ? c.jeton : null;
+}
+
 /** La relecture de l'état, pour une erreur qui dit que l'étape a changé (CONTRAT.md, partie 6). @param {Gestes} g */
 async function relire(g) {
   oublierLeDefi();
@@ -204,10 +212,11 @@ async function ouvrirLeLien(vue, g, jeton) {
   const l = r.reponse.donnees;
   memoire.etatLien = 'charge';
   if (l.etat === 'entree_en_cours') {
-    // Un défi à la fois : on reprend celui qui est en cours, avec un bandeau, une fois (mots-etape2.md, 4 e).
+    // Un défi à la fois : on reprend celui qui est en cours, avec un bandeau, une fois (mots-etape2.md, 4 e). Seul ce lien
+    // part : un autre, touché pendant l'échange, reste (constat 5).
     oublierLeDefi();
     memoire.unDefi = true;
-    g.oublierLien();
+    g.oublierLien(jeton);
     await g.actualiser();
     return;
   }
@@ -273,6 +282,8 @@ async function accepter(vue, g) {
     if (c === null) return;
     const x = memoire.texte;
     const premier = x !== null && x.depuisLien && !x.inscrit;
+    // Le lien de cet accord, pris avant l'échange : seul lui sera rendu (constat 5).
+    const lien = memoire.jeton;
     const r = await g.appeler('POST /api/accord', { version: c.version, empreinte: c.empreinte, quinzeAnsEtPlus: true, jeton: premier ? memoire.jeton : null });
     if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
     if (!r.reponse.ok) {
@@ -290,7 +301,7 @@ async function accepter(vue, g) {
     aller('texte');
     if (premier) {
       if (x !== null) x.depuisLien = false;
-      g.oublierLien();
+      g.oublierLien(lien);
     }
     await g.actualiser();
     void vue;
@@ -733,10 +744,10 @@ function sortie(vue, g, connexion, petite = E.lienMort.dejaUnCompte) {
   const sansSession = vue.etat === null || vue.etat.session === 'aucune';
   if (connexion && sansSession) {
     // « Me connecter » : la feuille d'Apple, ou « Retrouver ton compte » s'il y a d'autres voies (2-3, ecrans/compte.js).
-    return [small(t(petite)), btn1(E.lienMort.meConnecter, () => { oublierLeDefi(); g.oublierLien(); meConnecter(vue, g); },
+    return [small(t(petite)), btn1(E.lienMort.meConnecter, () => { oublierLeDefi(); g.oublierLien(lienAffiche(vue)); meConnecter(vue, g); },
       { inactif: vue.occupe })];
   }
-  return btn1(C.boutons.continuer, () => { oublierLeDefi(); g.oublierLien(); void g.actualiser(); }, { inactif: vue.occupe });
+  return btn1(C.boutons.continuer, () => { oublierLeDefi(); g.oublierLien(lienAffiche(vue)); void g.actualiser(); }, { inactif: vue.occupe });
 }
 
 /** @param {Vue} vue @param {Gestes} g @param {Issue | { etat: 'createur_inscrit' }} i */

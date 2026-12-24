@@ -310,9 +310,11 @@ async function abonner(dire) {
 }
 
 /** Le lien reçu a été ouvert jusqu'au bout de ce qu'il donne (travail 2-2) : l'écran « lien » le rend, et l'état choisit
- *  de nouveau l'écran. Rien n'en reste dans le téléphone. */
-function oublierLien() {
-  memoire.lien = null;
+ *  de nouveau l'écran. Rien n'en reste dans le téléphone. `attendu` : le lien que le geste a ouvert, pris avant son
+ *  échange ; seul celui-là part. Un autre lien, touché pendant l'échange, reste, et s'ouvre à son tour (revue de code de
+ *  l'intégration 1, constat 5). @param {string | null} attendu */
+function oublierLien(attendu) {
+  if (memoire.lien === attendu) memoire.lien = null;
 }
 
 /** Ranger le jeton d'un compte retrouvé par l'accueil (la connexion d'ici, `connecter`) : ce que les écrans gardaient de

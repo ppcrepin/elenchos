@@ -35,7 +35,7 @@
  *   connexionApple: () => void,
  *   recevoirMessage: () => void,
  *   messageErreur: (code: import('../../src/contrat.ts').CodeErreur) => string,
- *   oublierLien: () => void,
+ *   oublierLien: (attendu: string | null) => void,
  *   rangerJeton: (jeton: string) => Promise<void>,
  *   oublierJeton: (o?: { toutLeNavigateur?: boolean }) => Promise<void>,
  *   creerMonCercle: () => void,
