@@ -192,7 +192,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const { f, json } = await fichierDe(await sessionDe(m.hugo.id));
       assert.equal(f.nom, 'elenchos-mes-donnees-2026-10-20.json');
       assert.deepEqual(Object.keys(json), ['format', 'prepare_le', 'lire_ce_fichier', 'compte', 'accords', 'cercles', 'departs_gardes_35_jours', 'reponses', 'devinettes',
-        'miroir', 'titres', 'temperaments', 'portrait', 'tensions_nettes_au_dernier_dimanche', 'comptes_de_la_semaine', 'defi_en_cours', 'deja_vu',
+        'miroir', 'titres', 'temperaments', 'portrait', 'tensions_nettes_au_dernier_dimanche', 'comptes_de_la_semaine', 'defi_en_cours', 'score_de_ton_defi', 'deja_vu',
         'en_cours', 'reglages', 'appareils', 'envois_du_message', 'verrous_des_totaux']);
       // Ses traceurs.
       assert.equal(json.compte.pseudo, m.hugo.pseudo);

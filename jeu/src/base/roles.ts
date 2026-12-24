@@ -85,6 +85,9 @@ export const DROITS: Record<Module, DroitsModule> = {
       'cloison_entree_du_lien(text, text)', 'cloison_reprendre_le_lien(uuid)',
       // « Emporter mes données » (migration 0010, travail 2-9) : ses verrous de mesure, sorte et période (P-36).
       'cloison_mes_verrous()',
+      // « Emporter mes données », encore (migration du score du défi, lot 7) : le score de ses défis et l'heure de liaison,
+      // tant qu'ils sont en base ; rien d'autre du lien.
+      'cloison_mes_scores_de_defi()',
       // Le cercle de démonstration (migration 0009, travail 2-10) : sa naissance à la première réponse d'un lien de
       // relecture, les réponses de ses membres inventés, et ceux qui n'ont pas encore répondu au texte du jour.
       'demonstration_naitre(text, jsonb)', 'demonstration_repondre(uuid, text, text, bytea)', 'demonstration_a_repondre(text)',

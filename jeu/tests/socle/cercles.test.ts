@@ -587,15 +587,16 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         miroir: miroir.json.donnees?.etat ?? miroir.json.erreur, pari: pari.json.erreur ?? pari.texte, enBase: { ...l },
       };
     };
-    /** Le score que donne, pour chacun de ses cercles, le fichier « Emporter mes données » du joueur. */
-    type Fichier = { lire_ce_fichier: string[]; cercles: { score_de_ton_defi: number | null }[];
-      miroir: { textes_devines: number; trouvees: number }[] };
+    /** Les scores que donne le fichier « Emporter mes données » du joueur : une liste, en un seul endroit (Juridique,
+     *  docs/etape-6/rapports/score-defi-emporter-juridique.md, question 1). */
+    type Fichier = { lire_ce_fichier: string[]; cercles: Record<string, unknown>[];
+      score_de_ton_defi: { trouvees: number; premiere_reponse_au_defi_le: string }[]; miroir: { textes_devines: number; trouvees: number }[] };
     const fichier = async (j: Joueur): Promise<Fichier> => {
       const r = await s.demande('GET', '/api/reglages/donnees', { jeton: await jeton(j) });
       assert.equal(r.statut, 200, r.texte);
       return JSON.parse(r.json.donnees.contenu) as Fichier;
     };
-    const emporte = async (j: Joueur) => (await fichier(j)).cercles.map((x) => x.score_de_ton_defi);
+    const emporte = async (j: Joueur) => (await fichier(j)).score_de_ton_defi;
 
     before(async () => {
       base = await baseDeTest(mode);
@@ -632,13 +633,24 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await aLInstant(new Date(LIE.getTime() + SEPT_JOURS)),
         { annonces: 0, miroir: 'rien_a_deviner', pari: 'rien_a_deviner', enBase: { score: 2, miroirs: 1 } });
       // D'ici le ménage, le fichier « Emporter mes données » de Marie le donne encore ; celui de Thomas, non (CONTRAT, 2.4).
-      assert.deepEqual([await emporte(marie), await emporte(thomas)], [[2], [null]]);
+      assert.deepEqual([await emporte(marie), await emporte(thomas)], [[{ trouvees: 2, premiere_reponse_au_defi_le: LIE.toISOString() }], []]);
+      assert.ok((await fichier(marie)).cercles.every((x) => !('score_de_ton_defi' in x)), 'jamais en double dans « cercles »');
       // Le miroir, à l'inverse : dans le seul fichier de Thomas, son créateur (carte des données, `miroir` ; huitième tour).
       const [deMarie, deThomas] = [await fichier(marie), await fichier(thomas)];
       assert.deepEqual([deMarie.miroir.length, deThomas.miroir.length], [0, 1]);
-      // Et le fichier de Marie dit ce qu'est son score, et quand il part (mots de Juridique, huitième tour).
-      assert.ok(deMarie.lire_ce_fichier.includes(typographier(
-        '« score_de_ton_defi » : combien de réponses de la personne qui t’invite tu as trouvées pendant ton défi. Il ne sert qu’à l’annonce de ton arrivée, faite à cette personne. Il est effacé dès qu’elle l’a vue. Sinon, 7 jours après ta première réponse au défi, elle ne peut plus le voir, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.')));
+      // Et chaque fichier dit ce que sont le défi en cours, le score et le miroir, et quand ils partent, dans cet ordre
+      // (mots de Juridique, neuvième tour : score-defi-emporter-juridique.md, questions 3 b et 2 ;
+      // restauration-choix-miroir-juridique.md, partie 3).
+      const phrases = [
+        '« defi_en_cours » : dans le défi que tu relèves pour entrer dans un cercle, combien de textes tu as déjà devinés. Il sert à reprendre où tu en étais. Il est effacé quand tu rejoins ce cercle. Sinon, 7 jours après ta première réponse au défi, tu ne peux plus le reprendre, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+        '« score_de_ton_defi » : combien de réponses de la personne qui t’invite tu as trouvées pendant ton défi. Il sert à te montrer ton résultat à la fin, puis, si tu rejoins son cercle, à lui annoncer ton arrivée. Il est effacé dès qu’elle a vu cette annonce. Sinon, 7 jours après ta première réponse au défi, elle ne peut plus le voir, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+        '« miroir » : dans un cercle que tu as créé, quand tu devines à ton tour les trois premières réponses de la personne que tu as invitée, combien tu en as devinées (« textes_devines ») et combien tu en as trouvées (« trouvees »). Il ne sert qu’à reprendre où tu en étais, puis à te montrer ton résultat. Il est effacé quand tu reviens au cercle, après ton résultat. Sinon, 7 jours après sa première réponse à ton défi, tu ne peux plus la deviner, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris. Il est aussi effacé si l’un de vous deux quitte le cercle.',
+      ].map(typographier);
+      for (const f of [deMarie, deThomas]) {
+        const ou = phrases.map((ph) => f.lire_ce_fichier.indexOf(ph));
+        assert.ok(ou.every((i) => i >= 0), 'les trois phrases, mot pour mot');
+        assert.deepEqual(ou, [ou[0], (ou[0] as number) + 1, (ou[0] as number) + 2], 'le défi, puis le score, puis le miroir, à la suite');
+      }
     });
   });
 }

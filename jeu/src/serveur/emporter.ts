@@ -73,9 +73,12 @@ const ENTETE = [
   // Le journal des départs (lot 7), mots de Juridique, mot pour mot : la place quittée y entre, et le fichier dit qu'il
   // ne recopie pas les identifiants (docs/etape-6/rapports/lot7-tour3-mots-juridique.md, point 2).
   'Quand tu quittes un cercle, le jeu note aussi, à part, lequel, quelle place tu y avais et quel jour (« departs_gardes_35_jours »). Ta place est ton entrée dans ce cercle, pas un rang. Le cercle et la place sont notés sous des identifiants que ce fichier ne recopie pas. Le jeu garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.',
-  // Le score du défi (lot 7, huitième tour), mots de Juridique, mot pour mot ; la clé recalée sur ce fichier, la même
-  // (docs/etape-6/rapports/duree-score-verrou-soir-juridique.md, partie 3 b).
-  '« score_de_ton_defi » : combien de réponses de la personne qui t’invite tu as trouvées pendant ton défi. Il ne sert qu’à l’annonce de ton arrivée, faite à cette personne. Il est effacé dès qu’elle l’a vue. Sinon, 7 jours après ta première réponse au défi, elle ne peut plus le voir, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+  // Le défi en cours, puis son score, puis le miroir (lot 7, neuvième tour), mots de Juridique, mot pour mot
+  // (docs/etape-6/rapports/score-defi-emporter-juridique.md, questions 3 b et 2 ;
+  // docs/etape-6/rapports/restauration-choix-miroir-juridique.md, partie 3).
+  '« defi_en_cours » : dans le défi que tu relèves pour entrer dans un cercle, combien de textes tu as déjà devinés. Il sert à reprendre où tu en étais. Il est effacé quand tu rejoins ce cercle. Sinon, 7 jours après ta première réponse au défi, tu ne peux plus le reprendre, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+  '« score_de_ton_defi » : combien de réponses de la personne qui t’invite tu as trouvées pendant ton défi. Il sert à te montrer ton résultat à la fin, puis, si tu rejoins son cercle, à lui annoncer ton arrivée. Il est effacé dès qu’elle a vu cette annonce. Sinon, 7 jours après ta première réponse au défi, elle ne peut plus le voir, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+  '« miroir » : dans un cercle que tu as créé, quand tu devines à ton tour les trois premières réponses de la personne que tu as invitée, combien tu en as devinées (« textes_devines ») et combien tu en as trouvées (« trouvees »). Il ne sert qu’à reprendre où tu en étais, puis à te montrer ton résultat. Il est effacé quand tu reviens au cercle, après ton résultat. Sinon, 7 jours après sa première réponse à ton défi, tu ne peux plus la deviner, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris. Il est aussi effacé si l’un de vous deux quitte le cercle.',
 ].map(typographier);
 /** Un départ du journal, dans le fichier : le cercle et la place décrits, jamais donnés (mots de Juridique). */
 const CERCLE_QUITTE = 'un cercle que tu as quitté, noté sous un identifiant, sans son nom';
@@ -230,8 +233,10 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
       `SELECT cercle_id AS cercle, accord_invitant_version AS version, accord_invitant_le AS le, expire_le AS echeance,
               lie_le IS NOT NULL AS servi
          FROM invitation WHERE invitant_membre_id = ANY ($1::uuid[]) ORDER BY accord_invitant_le`, [membres]);
-    const scores = await q<{ cercle: string | null; score: number }>(
-      'SELECT cercle_id AS cercle, score_entree AS score FROM invitation WHERE invite_joueur_id = $1 AND score_entree IS NOT NULL');
+    // Les scores de ses défis, tant qu'ils sont en base, qu'il ait rejoint le cercle ou non, et aussi passé les 7 jours
+    // où le lien se lit : par la lecture à part réservée à ce fichier (migration du score du défi ; Juridique,
+    // docs/etape-6/rapports/score-defi-emporter-juridique.md, question 1). Le score et l'heure de liaison, rien d'autre.
+    const scores = await q<{ score: number; lie_le: Date }>('SELECT score, lie_le FROM cloison_mes_scores_de_defi()', []);
     const defi = (await q<{ faits: number }>('SELECT faits FROM defi_en_cours WHERE joueur_id = $1'))[0] ?? null;
     const miroirs = await q<{ cercle: string; faits: number; trouves: number }>(
       'SELECT cercle_id AS cercle, faits, trouves FROM miroir WHERE devineur_membre_id = ANY ($1::uuid[])', [membres]);
@@ -334,7 +339,6 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
       liens_envoyes: jeu.liens.filter((l) => l.cercle === pl.cercle).map((l) => ({
         accord_d_invitant: { version: l.version, donne_le: iso(l.le) }, valable_jusqu_au: iso(l.echeance), servi: l.servi,
       })),
-      score_de_ton_defi: jeu.scores.find((sc) => sc.cercle === pl.cercle)?.score ?? null,
     })),
     departs_gardes_35_jours: jeu.departs.map((dp) => ({ jour: dp.jour, cercle: CERCLE_QUITTE, place: PLACE_QUITTEE })),
     reponses,
@@ -348,6 +352,8 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
     tensions_nettes_au_dernier_dimanche: nettesDuDimanche,
     comptes_de_la_semaine: jeu.semaines.map(({ cercle: id, ...reste }) => ({ cercle: cercle(id), ...reste })),
     defi_en_cours: jeu.defi === null ? null : { textes_devines: jeu.defi.faits },
+    // Chaque score une fois, en un seul endroit, qu'il ait rejoint le cercle ou non (Juridique, condition 4).
+    score_de_ton_defi: jeu.scores.map((sc) => ({ trouvees: sc.score, premiere_reponse_au_defi_le: iso(sc.lie_le) })),
     deja_vu: jeu.vus.map((v) => ({ quoi: VUS[v.objet] ?? v.objet, jour: v.jour, cercle: cercle(v.cercle) })),
     en_cours: {
       ecrans_repondre_ouverts: jeu.ouverts.map((o) => ({ texte: titreDu(o.texte), le: iso(o.le) })),
