@@ -2055,6 +2055,54 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
   });
 }
 
+// Une copie restaurée sans ses droits (revue de code du lot 7, septième tour, constat 3). Les outils de restauration
+// des hébergeurs omettent souvent les droits (`pg_restore --no-acl`). En mode « roles », le module du ménage ne lit
+// alors pas les listes de la copie ; le pas des migrations redonne les droits, sans rien changer aux cercles ni aux
+// places : on le joue d'abord, puis on lit, toujours avant tout rejeu. En mode « repli », les droits ne servent pas.
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`Une copie restaurée sans ses droits : le pas des migrations d’abord, puis les listes, avant tout rejeu (revue du septième tour, constat 3), mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let dossier = '';
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      dossier = mkdtempSync(join(tmpdir(), 'elenchos-lot7-sans-droits-'));
+    });
+    after(async () => {
+      await base?.fin();
+      if (dossier !== '') rmSync(dossier, { recursive: true, force: true });
+    });
+
+    test(mode === 'roles'
+      ? 'restaurée sans ses droits : la lecture des listes de la copie échoue ; le pas des migrations joué, elle passe, et rend les mêmes listes'
+      : 'restaurée sans ses droits : les listes de la copie se lisent, avant et après le pas des migrations', async () => {
+      const copie = join(dossier, 'copie.dump');
+      const menage = base.module('menage');
+      const J = {} as Record<'Lou' | 'Max' | 'Ned', Joueur>;
+      for (const [nom, rond] of [['Lou', 'L'], ['Max', 'M'], ['Ned', 'N']] as const) J[nom] = await nouveauJoueur(base, `${nom}-D8`, rond);
+      const habite = await creerCercle(base, J.Lou, 'Habité D8');
+      await entrer(base, habite, await inviter(base, habite, J.Lou), J.Max);
+      const vide = (await creerCercle(base, J.Ned, 'Vide D8')).id;
+      await base.admin.query('DELETE FROM membre WHERE cercle_id = $1', [vide]);
+      const attendues = await lireLesCerclesDeLaCopie(menage);
+      execFileSync('pg_dump', ['--dbname', base.url, '--schema', base.schema, '--format', 'custom', '--file', copie]);
+      await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
+      execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', '--no-acl', copie]);
+      const places = async () => (await base.admin.query<{ c: string; j: string }>(
+        'SELECT cercle_id AS c, joueur_id AS j FROM membre ORDER BY 1, 2')).rows.map((l) => `${l.c} ${l.j}`);
+      const avant = await places();
+      if (mode === 'roles') await assert.rejects(lireLesCerclesDeLaCopie(menage), { code: '42883' }, 'sans ses droits, le ménage ne lit pas');
+      else assert.deepEqual((await lireLesCerclesDeLaCopie(menage)).habites.ids, attendues.habites.ids);
+      await installerBase(base.urlProprietaire, mode, { schema: base.schema });
+      assert.deepEqual(await places(), avant, 'le pas des migrations ne touche ni aux cercles ni aux places');
+      const lues = await lireLesCerclesDeLaCopie(menage);
+      assert.deepEqual([lues.habites.ids, lues.dejaVides.ids], [attendues.habites.ids, attendues.dejaVides.ids]);
+      assert.ok(lues.habites.ids.includes(habite.id) && lues.dejaVides.ids.includes(vide));
+    });
+  });
+}
+
 for (const mode of ['roles', 'repli'] as ModeRoles[]) {
   describe(`L’ordre des verrous d’un départ (lot 3 : les cercles, en ordre croissant, avant toute écriture), mode « ${mode} »`, () => {
     let base: BaseDeTest;
