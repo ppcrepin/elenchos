@@ -3060,6 +3060,16 @@ Réponse du porteur à la question « Carte de 18h », posée en QCM le 24 déce
    - Option non retenue : les couleurs du jour, avec une lueur de miel.
    - C'est ce que porte la version en préparation (lot A). Rien à construire de plus.
 
+### D-124 — Chrome, la phrase du refus depuis l'icône : mise en ligne sans attendre la version d'Android · Décidé (24 décembre 2026)
+
+Réponse du porteur à la question « Android », posée en QCM le 24 décembre, après le message « Sur Android, une phrase fausse quand on ouvre Elenchos par l'icône » (relu par Cohérence puis par le Vérificateur, corrections faites). L'option retenue n'est pas l'option recommandée : « Mettez en ligne sans attendre ».
+
+1. La phrase corrigée du message de 18h refusé, depuis l'icône (D-118, phrases de Chrome), part en ligne dès sa relecture finie, sans attendre la version d'Android des deux téléphones.
+   - **Modifie D-117 point 2 a**, décidé par délégation : « la version d'Android du téléphone du père est à relever d'abord » ne conditionne plus la mise en ligne.
+   - Option non retenue : relever d'abord les deux versions (option recommandée).
+   - Ce que le porteur sait en choisissant : depuis l'icône, la phrase en ligne est fausse sur tous les téléphones ; la nouvelle, d'après le code de Chrome, seulement sur Android 12 ou moins. Personne ne l'a encore vue sur un téléphone.
+2. **Ce qui ne change pas.** La mise en ligne suit D-102 point 2 : une version déjà sur `main`, relue, annoncée d'abord avec tout ce qu'elle contient ; jamais de 17h30 à 18h30, jamais pendant la relecture d'Apple ; quand personne ne joue dans Chrome. Les deux nombres restent utiles s'il les donne : sur Android 12 ou moins, il faudra d'autres mots. L'essai sur son téléphone Android, avec le compte de test, avant son père, reste recommandé.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
