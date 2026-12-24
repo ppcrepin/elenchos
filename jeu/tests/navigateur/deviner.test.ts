@@ -779,16 +779,18 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     { cas: 'sept visages, « Revoir », des raisons de 110 signes', a: aujourdhui(avecRaisons(NEUF.slice(0, 7), R110), { ...UN_CERCLE, revoirRevelation: 'revoir' }) },
     { cas: 'six prénoms composés, « Revoir », des raisons de 110 signes', a: aujourdhui(avecRaisons(COMPOSES, R110), { ...DEUX_CERCLES, revoirRevelation: 'revoir' }) },
     { cas: 'neuf pseudos de 24 signes', a: aujourdhui(avecRaisons(P24, R110), DEUX_CERCLES) },
-    // Le cas sans solution (lotA-revue-reponses-ux.md, 2) : la ligne « Rien à deviner dans Voisins aujourd'hui. » reste.
-    // Mesuré le 24 décembre 2026 : ce qui défile, réponses 1, 2 et 3 ; le test tombe s'il défile davantage. Avec deux
-    // cercles comme avec trois : 23, 0 et 12 px en 375 × 667 ; 25, 0 et 15 px en 360 × 640. À dire au porteur comme
-    // exception (D-112, point 3).
+    // Le pire, et un autre cercle sans rien à deviner : « Rien à deviner dans Voisins aujourd'hui. » a quitté le dessous de
+    // la frise pour la ligne d'avis (lotA-trois-defilements-ux.md, cas 2). Il défilait de 23, 0 et 12 px en 375 × 667,
+    // et de 25, 0 et 15 px en 360 × 640 ; plus rien ne défile, avec un nom de cercle de 40 signes aussi.
     { cas: 'le pire et un autre cercle sans rien à deviner (deux cercles)',
-      a: aujourdhui({ ...avecRaisons(NEUF, R110), total: 1 }, { repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [{ nom: 'Famille', etat: 'en_cours' }, { nom: 'Voisins', etat: 'rien' }] } }),
-      defile: { se: [23, 0, 12], a640: [25, 0, 15] } },
+      a: aujourdhui({ ...avecRaisons(NEUF, R110), total: 1 }, { repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [{ nom: 'Famille', etat: 'en_cours' }, { nom: 'Voisins', etat: 'rien' }] } }) },
     { cas: 'le pire et un troisième cercle sans rien à deviner',
-      a: aujourdhui(avecRaisons(NEUF, R110), { repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [...DEUX_CERCLES.repere.cercles, { nom: 'Voisins', etat: 'rien' }] } }),
-      defile: { se: [23, 0, 12], a640: [25, 0, 15] } },
+      a: aujourdhui(avecRaisons(NEUF, R110), { repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [...DEUX_CERCLES.repere.cercles, { nom: 'Voisins', etat: 'rien' }] } }) },
+    { cas: 'le pire et un autre cercle de 40 signes sans rien à deviner',
+      a: aujourdhui({ ...avecRaisons(NEUF, R110), total: 1 }, { repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [{ nom: 'Famille', etat: 'en_cours' }, { nom: 'Les cousins de la branche Dupont-Lefebre', etat: 'rien' }] } }) },
+    { cas: 'le pire, « Revoir », un défi, et deux autres cercles de 40 signes sans rien à deviner',
+      a: aujourdhui({ ...avecRaisons(NEUF, R110), total: 1 }, { revoirRevelation: 'revoir', repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [{ nom: 'Famille', etat: 'en_cours' },
+        { nom: 'Les cousins de la branche Dupont-Lefebre', etat: 'rien' }, { nom: 'Amis du club de randonnée de la Vallée 1', etat: 'rien' }] } }), etat: AVEC_DEFI },
   ];
   for (const f of [SE, A640]) {
     test(`${f.nom} : les états du tableau d’UX, et le cas sans solution ; le bouton principal se voit toujours`, async (t) => {
@@ -798,6 +800,10 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
         try {
           await attendreEcran(o.page, 'deviner');
           await o.page.waitForSelector('nav.rangee');
+          // À l'arrivée, la ligne d'avis porte « Rien à deviner… » s'il le faut : rien ne défile.
+          await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+          await o.page.waitForTimeout(100);
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${x.cas}, à l'arrivée`);
           // La dernière d'abord, un visage posé, en ligne ; puis la première et la deuxième.
           await allerA(o.page, 3);
           await carteNo(o.page, 'k3').locator('.face').nth(1).click();
@@ -945,6 +951,108 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     return { texte: p.textContent.replace(/\\s+/g, ' ').trim(), uneLigne: lignes <= 1 && p.scrollWidth <= p.clientWidth + 0.5
       && p.getBoundingClientRect().height <= parseFloat(getComputedStyle(p).minHeight) + 0.5 };
   })()`) as Promise<{ texte: string; uneLigne: boolean }>;
+
+  describe('« Rien à deviner dans {nom} aujourd’hui. » dans la ligne d’avis (lotA-trois-defilements-ux.md, cas 2)', () => {
+    const C40 = 'Les cousins de la branche Dupont-Lefebre';
+    const C40B = 'Amis du club de randonnée de la Vallée 1';
+    const avec = (vides: string[]) => aujourdhui(manche(), { repere: { deviner: 'en_cours', repondre: 'a_venir',
+      cercles: [{ nom: 'Famille', etat: 'en_cours' }, ...vides.map((nom) => ({ nom, etat: 'rien' as const }))] } });
+    /** La ligne d'avis de l'écran : son texte (que VoiceOver lit), sa voix (gris, italique), une ligne, et les noms coupés. */
+    const laLigne = (page: import('playwright-core').Page) => page.evaluate(`(() => {
+      const p = document.querySelector('section.ecran .avis-ligne'); const s = getComputedStyle(p);
+      const t = document.createElement('span'); t.style.color = 'var(--muted)'; document.body.append(t); const gris = getComputedStyle(t).color; t.remove();
+      // Les lignes : les hauts des morceaux de texte (les boîtes des morceaux, elles, commencent plus haut).
+      const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); const hauts = new Set();
+      for (let n = w.nextNode(); n; n = w.nextNode()) { const r = document.createRange(); r.selectNodeContents(n); for (const x of r.getClientRects()) if (x.width > 0) hauts.add(Math.round(x.top)); }
+      return { texte: p.textContent.replace(/\\s+/g, ' '), rien: p.classList.contains('rien'), voix: s.color === gris && s.fontStyle === 'italic',
+        uneLigne: p.getBoundingClientRect().height <= parseFloat(s.minHeight) + 0.5 && hauts.size <= 1
+          && [...p.children].every((e) => e.getBoundingClientRect().right <= p.getBoundingClientRect().right + 0.5) && p.getBoundingClientRect().right <= innerWidth,
+        coupes: [...p.querySelectorAll('.rien-nom')].filter((n) => n.scrollWidth > n.clientWidth + 0.5).length,
+        sousLaFrise: [...document.querySelectorAll('section.ecran .corps *')].some((e) => e.children.length === 0 && e.textContent.startsWith('Rien à deviner')) };
+    })()`) as Promise<{ texte: string; rien: boolean; voix: boolean; uneLigne: boolean; coupes: number; sousLaFrise: boolean }>;
+
+    test('iPhone SE : elle paraît à l’arrivée, reste d’une réponse à l’autre, part au premier geste ; revient à l’arrivée suivante', async () => {
+      const srv = serveur({ avant: avec(['Voisins']) });
+      const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+      const RIEN = 'Rien à deviner dans Voisins aujourd’hui.';
+      try {
+        await attendreEcran(o.page, 'deviner');
+        await o.page.waitForSelector('nav.rangee');
+        assert.deepEqual(await laLigne(o.page), { texte: RIEN, rien: true, voix: true, uneLigne: true, coupes: 0, sousLaFrise: false });
+        await o.page.getByRole('button', { name: 'Réponse suivante' }).click();
+        await attendre(async () => (await lireRangee(o.page)).courante === 1);
+        assert.equal((await laLigne(o.page)).texte, RIEN, 'elle reste');
+        // Le premier geste envoyé : elle part, et ne revient pas d'une réponse à l'autre.
+        await carteNo(o.page, 'k2').getByRole('button', { name: 'Hugo' }).click();
+        await attendre(async () => srv.corpsDe('POST /api/deviner/poser').length === 1);
+        await attendre(async () => (await laLigne(o.page)).texte === '');
+        await allerA(o.page, 1);
+        assert.equal((await laLigne(o.page)).texte, '');
+        // Une nouvelle arrivée : Le Cercle, puis Aujourd'hui.
+        await o.page.click('.tabbar [data-onglet="cercle"]');
+        await attendre(async () => (await o.page.locator('section.ecran').getAttribute('data-ecran')) !== 'deviner');
+        await o.page.click('.tabbar [data-onglet="aujourdhui"]');
+        await attendreEcran(o.page, 'deviner');
+        await attendre(async () => (await laLigne(o.page)).texte === RIEN);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+
+    for (const f of [SE, A640]) {
+      test(`${f.nom} : deux cercles vides, une phrase ; un nom de 40 signes se coupe seul, sur une ligne, VoiceOver lit le nom entier`, async () => {
+        const CAS: [string[], string, number][] = [
+          [['Voisins', 'Club'], 'Rien à deviner dans Voisins et Club aujourd’hui.', 0],
+          [[C40], `Rien à deviner dans ${C40} aujourd’hui.`, 1],
+          [[C40, C40B], `Rien à deviner dans ${C40} et ${C40B} aujourd’hui.`, 2],
+        ];
+        for (const [vides, texte, coupes] of CAS) {
+          const srv = serveur({ avant: avec(vides) });
+          const o = await ouvrirAu(f, 'clair', srv.repondre);
+          try {
+            await attendreEcran(o.page, 'deviner');
+            await o.page.waitForSelector('nav.rangee');
+            await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+            await o.page.waitForTimeout(100);
+            assert.deepEqual(await laLigne(o.page), { texte, rien: true, voix: true, uneLigne: true, coupes, sousLaFrise: false }, texte);
+            assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, texte);
+          } finally {
+            await o.fermer();
+          }
+        }
+      });
+    }
+
+    test('l’ordre de la ligne d’avis : le message d’un geste, puis la phrase de retour du défi, puis « Rien à deviner… »', async () => {
+      // Revue de Cohérence, partie 2 : une règle, un test par conflit.
+      const offerte = [{ fichier: 'ecrans/compte.js', de: 'export function avecLaLigneDuDefi(',
+        par: `globalThis.__pris = 0;\nexport function prendreAvisDuRetour() { globalThis.__pris += 1; return globalThis.__pris === 1 ? ${JSON.stringify(PHRASE)} : null; }\nexport function avecLaLigneDuDefi(` }];
+      // La phrase de retour passe devant « Rien à deviner… » ; partie au premier geste, « Rien… » ne revient pas.
+      const srv = serveur({ avant: avec(['Voisins']) });
+      const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre, remplacer: offerte });
+      try {
+        await attendreEcran(o.page, 'deviner');
+        await attendre(async () => (await laLigne(o.page)).texte === PHRASE);
+        assert.equal((await laLigne(o.page)).rien, false);
+      } finally {
+        await o.fermer();
+      }
+      // Le message d'un geste passe devant : un geste refusé (« Trop de demandes… »).
+      const srv2 = serveur({ avant: avec(['Voisins']), geste: (_n, route) => (route === 'POST /api/deviner/poser' ? erreur('trop_de_demandes', 429) : undefined) });
+      const o2 = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv2.repondre });
+      try {
+        await attendreEcran(o2.page, 'deviner');
+        await attendre(async () => (await laLigne(o2.page)).rien);
+        await carteNo(o2.page, 'k1').getByRole('button', { name: 'Hugo' }).click();
+        await attendre(async () => (await laLigne(o2.page)).texte.startsWith('Trop de demandes'));
+        assert.equal((await laLigne(o2.page)).rien, false);
+      } finally {
+        await o2.fermer();
+      }
+    });
+  });
+
   const NON_OUVERTE = aujourdhui({ type: 'deviner', ouverte: false, cercle: FAMILLE, rang: 1, total: 2 }, { repere: PIRE.repere });
   for (const f of [SE, A640]) {
     test(`${f.nom} : la phrase de retour, au pire cas, survit à l’ouverture de la manche, tient sur une ligne, rien ne défile ; elle reste, puis part au premier geste`, async () => {

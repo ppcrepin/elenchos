@@ -48,7 +48,7 @@ import { bandeauIncomplet } from './cercles.js';
 /** @typedef {import('../../src/contrat.ts').CodeErreur} CodeErreur */
 /** @typedef {'POST /api/deviner/ouvrir' | 'POST /api/deviner/poser' | 'POST /api/deviner/pourquoi' | 'POST /api/deviner/passer' | 'POST /api/deviner/valider'} RouteDeviner */
 
-const { commun: C, deviner: D } = TEXTES;
+const { commun: C, deviner: D, repondre: R } = TEXTES;
 
 /** Un geste parti sans réponse est renvoyé une fois, au retour du réseau, ou au bout de ce délai (N18). */
 const RENVOI_MS = 15_000;
@@ -89,6 +89,11 @@ const memoire = {
   arrivee: null,
   /** La carte que « Passer » vient de passer : au dessin qui montre « Passée », la main y va. @type {string | null} */
   passeeAFocaliser: null,
+  /** « Rien à deviner dans {nom} aujourd'hui. », dans la ligne d'avis : elle paraît à chaque arrivée sur Deviner, reste
+   *  d'une réponse à l'autre, part au premier geste envoyé. `parti` : un geste l'a renvoyée depuis l'arrivée ; `ecran` :
+   *  le dernier écran de Deviner dessiné (s'il a quitté la page, c'est une nouvelle arrivée).
+   *  @type {{ parti: boolean, ecran: HTMLElement | null }} */
+  rien: { parti: false, ecran: null },
 };
 
 /** La levée de la garde, à sa fin. */
@@ -145,6 +150,7 @@ export function oublierDeviner() {
   memoire.arrivee = null;
   memoire.passeeAFocaliser = null;
   memoire.retour = null;
+  memoire.rien = { parti: false, ecran: null };
 }
 
 /**
@@ -159,22 +165,49 @@ export function annoncerSurDeviner(phrase) {
   memoire.retour = { phrase, ecran: null };
 }
 
-/** La ligne d'avis de Deviner : le message d'un geste, sinon la phrase de retour. VoiceOver lit la phrase de retour
- *  une fois, à l'arrivée : la ligne paraît vide, puis la reçoit, comme une ligne d'état qui change ; les dessins
- *  suivants la portent déjà. */
-function ligneDAvis() {
+/**
+ * La ligne d'avis de Deviner, une phrase à la fois, dans cet ordre (lotA-coupes-retouches-coherence.md, partie 2) : le
+ * message d'un geste (« Pas encore envoyé… », « Trop de demandes… »), puis la phrase de retour du défi, puis « Rien à
+ * deviner dans {nom} aujourd'hui. ». VoiceOver lit la phrase de retour une fois, à l'arrivée : la ligne paraît vide,
+ * puis la reçoit, comme une ligne d'état qui change ; les dessins suivants la portent déjà. @param {Aujourdhui} a
+ */
+function ligneDAvis(a) {
   const r = memoire.retour;
-  if (memoire.avis !== null || r === null) return avis(memoire.avis);
+  if (memoire.avis !== null) return avis(memoire.avis);
+  if (r === null) {
+    const vides = memoire.rien.parti ? [] : a.repere.cercles.filter((c) => c.etat === 'rien');
+    return vides.length > 0 ? ligneRien(vides.map((c) => c.nom)) : avis(null);
+  }
   if (r.ecran !== null) return avis(r.phrase);
   const e = avis(null);
   window.setTimeout(() => { if (e.isConnected && e.textContent === '') e.textContent = r.phrase; }, 50);
   return e;
 }
 
+/**
+ * « Rien à deviner dans {nom} aujourd'hui. » pour une manche vidée (règle 3), dans la ligne d'avis réservée au-dessus du
+ * bouton : 0 px (lotA-trois-defilements-ux.md, cas 2). Deux cercles vides, une seule phrase, les noms joints par
+ * `REPONDRE.attente.et` (« Rien à deviner dans Voisins et Club aujourd'hui. »). Toujours sur une ligne : un nom trop
+ * long se coupe seul avec « … », comme dans la ligne d'hier ; VoiceOver lit le nom entier. En gris et en italique, la
+ * voix du « rien » de la frise (lotA-deux-coupes-da.md, cas 2). @param {readonly string[]} noms
+ */
+function ligneRien(noms) {
+  const MARQUE = '\u0000';
+  const lies = noms.length > 1 ? remplir(R.attente.et, { premiers: '\u0001', dernier: '\u0002' }) : '\u0001';
+  const phrase = remplir(D.rienDans, { nom: lies.replace('\u0001', MARQUE + '\u0001' + MARQUE).replace('\u0002', MARQUE + '\u0002' + MARQUE) });
+  // Les espaces aux bords des morceaux deviennent insécables : dans une ligne en `flex`, une espace en bord de morceau
+  // disparaîtrait.
+  const morceaux = phrase.split(MARQUE).filter((x) => x !== '').map((x) => (x === '\u0001' || x === '\u0002'
+    ? h('span', { classe: 'rien-nom' }, noms[x === '\u0001' ? 0 : 1] ?? '')
+    : h('span', null, x.replace(/^ | $/g, '\u00a0'))));
+  return h('p', { classe: 'avis-ligne rien', role: 'status' }, morceaux);
+}
+
 /** Après le dessin d'un écran de Deviner : la phrase de retour s'y est montrée ; s'il quitte la page pour un autre que
  *  Deviner, elle part. @param {HTMLElement} vu */
 function retourMontre(vu) {
   if (memoire.retour !== null) memoire.retour.ecran = vu;
+  memoire.rien.ecran = vu;
 }
 
 /** Le plus récent des deux : l'Aujourd'hui que l'onglet a chargé, ou celui qu'un geste vient de rendre.
@@ -199,8 +232,12 @@ async function envoyer(g, route, envoi, renvoi = false) {
   if (memoire.occupe && !renvoi) return;
   memoire.occupe = true;
   memoire.avis = null;
-  // La phrase de retour part au premier geste du joueur ; l'ouverture de la manche n'en est pas un.
-  if (route !== 'POST /api/deviner/ouvrir') memoire.retour = null;
+  // La phrase de retour et « Rien à deviner… » partent au premier geste du joueur ; l'ouverture de la manche n'en est
+  // pas un.
+  if (route !== 'POST /api/deviner/ouvrir') {
+    memoire.retour = null;
+    memoire.rien.parti = true;
+  }
   const pour = generation;
   // Un « Passer » qui échoue ne garde pas sa carte notée : la main n'ira pas sur « Passée » plus tard, à contretemps
   // (revue des tours 2 et 3, remarque 8).
@@ -316,11 +353,10 @@ function entete(a) {
   return h('div', { classe: 'hd' }, h('h1', { classe: 'hd-titre', tabindex: -1 }, remplir(D.entete, { jour: a.jour })));
 }
 
-/** Le repère de la journée (D-038 ; la frise du 23 décembre 2026, ecrans/aujourdhui.js), et « Rien à deviner dans
- *  {nom} aujourd'hui. » pour une manche vidée (règle 3). @param {Aujourdhui} a */
+/** Le repère de la journée (D-038 ; la frise du 23 décembre 2026, ecrans/aujourdhui.js). « Rien à deviner dans {nom}
+ *  aujourd'hui. » a quitté le dessous de la frise pour la ligne d'avis (`ligneRien`). @param {Aujourdhui} a */
 function repereEtVides(a) {
-  const vides = a.repere.cercles.filter((c) => c.etat === 'rien');
-  return [friseDuJour(a), ...vides.map((c) => small(remplir(D.rienDans, { nom: c.nom })))];
+  return friseDuJour(a);
 }
 
 /** « Famille », ou « Amis · 2 sur 2 » quand il y a plusieurs manches (5.8). @param {EtapeDeviner} e */
@@ -602,6 +638,8 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets, prendreLeRetour
   const e = a.etape;
   // Le joueur a quitté Deviner (un autre onglet) depuis que la phrase de retour s'est montrée : elle part.
   if (memoire.retour !== null && memoire.retour.ecran !== null && !memoire.retour.ecran.isConnected) memoire.retour = null;
+  // Une arrivée sur Deviner : « Rien à deviner… » reparaît.
+  if (memoire.rien.ecran === null || !memoire.rien.ecran.isConnected) memoire.rien.parti = false;
   // La phrase de retour du défi (lot 7) n'est prise qu'ici, quand une manche se dessine : ni le refus après 18h ni
   // l'attente d'une étape changée ne la notent vue sans la montrer (revue des tours 2 et 3, remarque 5).
   const phrase = prendreLeRetour();
@@ -619,7 +657,7 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets, prendreLeRetour
     }
     const attente = ecran({
       nom: 'deviner', onglets,
-      corps: [entete(a), repereEtVides(a), bandeauIncomplet(a), label(nomDeLaManche(e)), h('div', { 'aria-busy': 'true' }), ligneDAvis()],
+      corps: [entete(a), repereEtVides(a), bandeauIncomplet(a), label(nomDeLaManche(e)), h('div', { 'aria-busy': 'true' }), ligneDAvis(a)],
     });
     retourMontre(attente);
     return attente;
@@ -681,10 +719,10 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets, prendreLeRetour
     // (règle 9 ; repondre-deviner-construits-ux-da.md, point 2).
     bas: derniere ? [
       small(t(D.apresValider)),
-      ligneDAvis(),
+      ligneDAvis(a),
       garder(btn1(C.boutons.valider, () => { if (performance.now() >= fin) void envoyer(g, 'POST /api/deviner/valider', { cercle: e.cercle.id }); }, { inactif }), fin),
     ] : [
-      ligneDAvis(),
+      ligneDAvis(a),
       btn1(D.suivante, () => aller(n + 1), { inactif: vue.occupe }),
     ],
     feuille: feuilleOuverte,

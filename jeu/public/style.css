@@ -111,6 +111,12 @@ h1.ttl { font-size: 1.75rem; line-height: 1.2; }
 .rule { border: 0; border-top: 1px solid var(--line); margin: 2px 0; width: 100%; }
 .insecable { white-space: nowrap; }
 .avis-ligne { min-height: 1.45em; margin: 0; font-size: 0.9rem; }
+/* L'état du jour dans la ligne d'avis de Deviner, « Rien à deviner dans {nom} aujourd'hui. » : la voix du « rien » de la
+   frise, gris et italique, ni bandeau ni taille nouvelle (lotA-deux-coupes-da.md, cas 2) ; sur une ligne, le nom coupé
+   seul avec « … » (lotA-trois-defilements-ux.md, cas 2 ; deviner.js, `ligneRien`). */
+.avis-ligne.rien { color: var(--muted); font-style: italic; display: flex; align-items: baseline; white-space: nowrap; min-width: 0; }
+.avis-ligne.rien > span { flex: none; }
+.avis-ligne.rien > .rien-nom { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* La liste des cinq positions, les raisons */
 .opts { display: grid; gap: 6px; }
