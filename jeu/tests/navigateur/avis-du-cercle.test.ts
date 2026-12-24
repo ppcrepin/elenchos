@@ -505,6 +505,72 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     MESURES_DE_CONTRASTE.push(`étain, le plus faible : ${lus.join(', ')}`);
   });
 
+  test('la croix, en 320 × 568, le corps défilé jusqu’au bout (le pire cas, deuxième cercle) : posée hors du corps, le filet du titre passe sous sa pastille, au fond de l’écran, et le titre garde ses mots ; au repos, la pastille ne se voit pas', async () => {
+    // UX, 24 décembre, condition 5 (vote-petit-iphone-et-phrase-alerte-ux.md) : la croix ne défile pas et a le fond de
+    // l'écran. En 320 × 568, le pire cas défile de 18 px (la limite nommée sous D-112) : le titre remonte sous la croix.
+    const SANS_DESSIN = { fichier: 'style.css', de: '.croix { position: absolute;', par: '.croix { color: transparent; position: absolute;' };
+    const SANS_PASTILLE = { fichier: 'style.css', de: 'background: radial-gradient(circle 8px, var(--screen) 7px, transparent 8px);', par: 'background: none;' };
+    const LIRE = `(() => {
+      const section = document.querySelector('section.ecran');
+      const corps = section.querySelector(':scope > .corps');
+      const croix = section.querySelector('.croix');
+      const c = croix.getBoundingClientRect();
+      const centre = { x: (c.left + c.right) / 2, y: (c.top + c.bottom) / 2 };
+      const titre = corps.querySelector('.band');
+      const r = document.createRange(); r.selectNodeContents(titre);
+      const loin = Math.min(...[...r.getClientRects()].map((q) => Math.hypot(Math.max(q.left - centre.x, centre.x - q.right, 0), Math.max(q.top - centre.y, centre.y - q.bottom, 0))));
+      return { parent: croix.parentElement === section, defileAvec: corps.contains(croix), position: getComputedStyle(croix).position,
+        defile: corps.scrollHeight - corps.clientHeight, centre, bas: c.bottom, filet: titre.getBoundingClientRect().top, loin, fond: getComputedStyle(section).backgroundColor };
+    })()`;
+    const lire = async (remplacer: NonNullable<OptionsPage['remplacer']>) => {
+      const p = await ouvrirPage({ taille: 'iphoneSE', theme: 'soir', ecran: { width: 320, height: 568 }, echelle: 2, pont: { jeton: 'j'.repeat(43) }, remplacer,
+        api: (d: Demande) => d.route === 'GET /api/etat' ? enveloppe(ETAT) : d.route === 'GET /api/revelation' ? enveloppe(revelationDe(SC.pire))
+          : d.route === 'POST /api/vu' || d.route === 'POST /api/revelation/etape' ? enveloppe({ note: true }) : erreur('introuvable', 404) });
+      const cdp = await p.contexte.newCDPSession(p.page);
+      await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: 20, bottom: 0 } } as never);
+      await attendreEcran(p.page, 'revelation_vote');
+      await p.page.getByRole('button', { name: 'Suivant' }).click();
+      await p.page.locator('.corps > .label', { hasText: 'cercle 2 sur' }).waitFor();
+      await p.page.evaluate('document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => r(undefined))))');
+      const repos = { m: await p.page.evaluate(LIRE) as Lu, png: lirePng(await p.page.screenshot()) };
+      await p.page.evaluate("(() => { const c = document.querySelector('section.ecran > .corps'); c.scrollTop = c.scrollHeight; })()");
+      await p.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(undefined))))');
+      const defile = { m: await p.page.evaluate(LIRE) as Lu, png: lirePng(await p.page.screenshot()) };
+      assert.deepEqual(p.erreurs, []);
+      await p.fermer();
+      return { repos, defile };
+    };
+    type Lu = { parent: boolean; defileAvec: boolean; position: string; defile: number; centre: Point; bas: number; filet: number; loin: number; fond: string };
+    /** Le plus grand écart au fond de l'écran, dans le disque de `rayon` px CSS autour du centre de la croix. */
+    const ecartAuFond = (v: { m: Lu; png: ReturnType<typeof lirePng> }, rayon: number) => {
+      const fond = v.m.fond.match(/\d+/g)!.slice(0, 3).map(Number);
+      let pire = 0;
+      for (let dx = -rayon; dx <= rayon; dx += 0.5) for (let dy = -rayon; dy <= rayon; dy += 0.5) {
+        if (Math.hypot(dx, dy) > rayon) continue;
+        const c = pixel(v.png, Math.round((v.m.centre.x + dx) * 2), Math.round((v.m.centre.y + dy) * 2));
+        pire = Math.max(pire, ...c.map((k, i) => Math.abs(k - fond[i]!)));
+      }
+      return pire;
+    };
+    const tel = await lire([SANS_DESSIN]);
+    const sans = await lire([SANS_DESSIN, SANS_PASTILLE]);
+    // Le cas : le corps défile, et le filet du titre remonte sous la croix ; elle, posée sur l'écran, ne bouge pas.
+    assert.ok(tel.defile.m.defile > 0, `le pire cas, en 320 × 568, ne défile plus (${tel.defile.m.defile} px) : ce test ne voit plus rien`);
+    assert.ok(tel.defile.m.filet < tel.defile.m.bas, `le filet du titre (${tel.defile.m.filet}) ne passe plus sous la croix (${tel.defile.m.bas})`);
+    assert.deepEqual([tel.defile.m.parent, tel.defile.m.defileAvec, tel.defile.m.position], [true, false, 'absolute']);
+    assert.deepEqual(tel.defile.m.centre, tel.repos.m.centre);
+    // Sous son dessin, le fond de l'écran, même quand le filet passe dessous ; sans la pastille, le filet la traverse.
+    const avec = ecartAuFond(tel.defile, 6), traverse = ecartAuFond(sans.defile, 6);
+    assert.ok(avec <= 3, `sous la croix, défilé : ${avec} d'écart au fond de l'écran`);
+    assert.ok(traverse > 60, `contre-épreuve : sans la pastille, le filet devait traverser la croix (${traverse})`);
+    // Le titre garde ses mots : aucun de ses rectangles de texte n'entre dans la pastille (8 px de rayon).
+    assert.ok(tel.defile.m.loin >= 8, `le texte du titre entre dans la pastille (${tel.defile.m.loin.toFixed(1)} px du centre)`);
+    // Au repos, la pastille ne se voit pas : l'écran est le même, à un niveau près, avec ou sans elle.
+    let auRepos = 0;
+    for (let i = 0; i < tel.repos.png.octets.length; i++) auRepos = Math.max(auRepos, Math.abs(tel.repos.png.octets[i]! - sans.repos.png.octets[i]!));
+    assert.ok(auRepos <= 2, `au repos, la pastille se voit (${auRepos})`);
+  });
+
   test('ce que lit VoiceOver, à la lettre d’UX : une seule réponse ; toutes à parts égales ; sinon, l’ordre des parts', async () => {
     // Les espaces insécables de la typographie (avant « : ») se lisent comme des espaces.
     const lu = async (niveaux: Position[]) => (await ecransDuVote({ texte: VELO, cercles: [{ nom: 'Famille', niveaux }] })).mesures[0]!.lu?.replace(/\s+/g, ' ');
