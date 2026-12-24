@@ -206,6 +206,24 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await marques(J.Bruno), 0, 'la marque est partie');
       assert.deepEqual(await restesDuJoueur(base.module('menage'), J.Bruno.id), []);
     });
+
+    // « Quitter » devant la carte (revue de la première partie de l'intégration 3) : aucune garde commune ne refuse les
+    // routes à qui n'a pas accepté la nouvelle carte. Seule une réponse la demande (`accord_requis`, routes/repondre.ts et
+    // routes/entree.ts, P-34) ; partir d'un cercle, comme « Tout effacer », ne la demande pas.
+    test('Dana a vu la carte sans l’accepter : répondre lui est refusé (`accord_requis`), quitter « Famille » non ; la marque reste', async () => {
+      s.horloge.regler(instantParis(JOURS.mercredi, 11, 0));
+      const jetonDana = await jeton(J.Dana);
+      assert.equal(await marques(J.Dana), 1, 'la carte vue, pas acceptée');
+      assert.equal((await s.demande('GET', '/api/reglages', { jeton: jetonDana })).json.donnees?.carteRefusee, true);
+      const r = await s.demande('POST', '/api/repondre', { jeton: jetonDana, corps: { texte: 'T06', position: 2, raison: 'aucune' } });
+      assert.deepEqual([r.statut, r.json.erreur], [409, 'accord_requis']);
+      const cercle = (await base.admin.query<{ id: string }>('SELECT cercle_id AS id FROM membre WHERE joueur_id = $1', [J.Dana.id])).rows;
+      assert.equal(cercle.length, 1);
+      const q = await s.demande('POST', '/api/cercle/quitter', { jeton: jetonDana, corps: { cercle: (cercle[0] as { id: string }).id, confirmation: 'quitter' } });
+      assert.deepEqual([q.statut, q.json.donnees], [200, { quitte: true }], q.texte);
+      assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE joueur_id = $1', [J.Dana.id])).rowCount, 0);
+      assert.equal(await marques(J.Dana), 1, 'la marque reste : son accord n’est toujours pas à jour');
+    });
   });
 }
 

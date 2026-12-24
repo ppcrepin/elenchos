@@ -667,7 +667,10 @@ function droitsDUnServeurQuiConnait(jusqua: number): typeof DROITS {
   const inconnues = new Set(apres.flatMap((x) => [...x.sql.matchAll(/^CREATE TABLE (\w+)/gm)].map((t) => t[1])));
   const fonctions = new Set(apres.flatMap((x) => [...x.sql.matchAll(/^CREATE FUNCTION (\w+)\(/gm)].map((t) => t[1])));
   const colonnes = new Map<string, Set<string>>();
-  for (const [, t, col] of apres.flatMap((x) => [...x.sql.matchAll(/^ALTER TABLE (\w+) ADD COLUMN (\w+)/gm)])) {
+  // Limite : une colonne par instruction, l'instruction sur une seule ligne, au début de la ligne (`ALTER TABLE t ADD
+  // COLUMN [IF NOT EXISTS] c …`). Une instruction qui ajoute deux colonnes, ou qui passe à la ligne avant le nom de la
+  // colonne, n'en ferait voir que la première, ou aucune (revue de la première partie de l'intégration 3, remarque 2).
+  for (const [, t, col] of apres.flatMap((x) => [...x.sql.matchAll(/^ALTER TABLE (\w+) ADD COLUMN (?:IF NOT EXISTS )?(\w+)/gm)])) {
     colonnes.set(t as string, (colonnes.get(t as string) ?? new Set<string>()).add(col as string));
   }
   const sansColonnesInconnues = (t: string, droits: string[]): string[] => droits.flatMap((dr) => {
@@ -2296,8 +2299,9 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     const J: Record<string, Joueur> = {};
     const membres = new Map<string, string>(); // « cercle:nom » → membre
     const jetons = new Map<string, string>();
-    const C: Record<'d1' | 'd2' | 'x1' | 'x2' | 'q' | 'v1' | 'v2', string> = {
+    const C: Record<'d1' | 'd2' | 'x1' | 'x2' | 'q' | 'v1' | 'v2' | 'y1' | 'y2' | 'z1' | 'z2', string> = {
       d1: randomUUID(), d2: randomUUID(), x1: randomUUID(), x2: randomUUID(), q: randomUUID(), v1: randomUUID(), v2: randomUUID(),
+      y1: randomUUID(), y2: randomUUID(), z1: randomUUID(), z2: randomUUID(),
     };
     /** Les transactions tenues par le test : une assertion qui échoue avant de les relâcher les laisse ouvertes. */
     const tenues = new Set<pg.PoolClient>();
@@ -2362,10 +2366,14 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     before(async () => {
       base = await baseDeTest(mode);
       await contenuPublic(base);
-      const noms = ['Ana', 'Bob', 'Cid', 'Dan', 'Eve', 'Fil', 'Gus', 'Hal', 'Pia', 'Kim', 'Lou', 'Rex', 'Sam'];
+      const noms = ['Ana', 'Bob', 'Cid', 'Dan', 'Eve', 'Fil', 'Gus', 'Hal', 'Pia', 'Kim', 'Lou', 'Rex', 'Sam', 'Uma', 'Ned', 'Ole', 'Pat',
+        'Vic', 'Wes', 'Xan', 'Yan'];
       for (const nom of noms) J[nom] = await nouveauJoueur(base, `${nom}-L7V3`, nom[0] as string);
       for (const [cercle, noms] of [[C.d1, ['Ana', 'Bob', 'Cid', 'Dan']], [C.d2, ['Eve', 'Fil', 'Gus', 'Hal']], [C.x1, ['Kim', 'Pia']],
-        [C.x2, ['Lou', 'Pia']], [C.q, ['Sam', 'Rex']], [C.v1, []], [C.v2, []]] as const) {
+        [C.x2, ['Lou', 'Pia']], [C.q, ['Sam', 'Rex']], [C.v1, []], [C.v2, []],
+        // Uma et Vic, chacune dans deux cercles : une manche ouverte pendant un départ (revue de la première partie de
+        // l'intégration 3, remarque 3).
+        [C.y1, ['Uma', 'Ned', 'Ole']], [C.y2, ['Uma', 'Pat']], [C.z1, ['Vic', 'Wes', 'Xan']], [C.z2, ['Vic', 'Yan']]] as const) {
         await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')",
           [cercle, `Ordre-${cercle.slice(0, 4)}`]);
         for (const [i, nom] of noms.entries()) {
@@ -2379,6 +2387,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
                jours_avec_cartes, erreurs_faites, passes_faites, textes_repondus) VALUES ($1, $2, $3, 0, 0, 0, 0, 0, 0, 0, 7)`,
             [cercle, membre(cercle, nom), DIMANCHE]);
         }
+      }
+      // Les réponses de Ned et Ole au texte du mercredi (T06), que Uma devine à partir du mercredi 18h (remarque 3, plus bas).
+      for (const [nom, r] of [['Ned', { position: 2, raison: 1 }], ['Ole', { position: 4, raison: 3 }]] as const) {
+        const j = J[nom] as Joueur;
+        await base.admin.query("INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, 'T06', 'jour', $2, $3)",
+          [j.id, chiffrerReponse(CLE_REPONSES_TEST, j.id, 'T06', r), j.consentement]);
       }
       // Le dimanche à 18h11 : la première lecture de la révélation fige les titres de la semaine (18h, plus le retard).
       s = await serveurDeTest(base, A_PARIS(DIMANCHE, 18, 11), CLES);
@@ -2510,6 +2524,63 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         });
       });
     }
+
+    // L'ouverture d'une manche après 18h11 fige l'éveil du jour dans tous les cercles du joueur, et un départ fige celui
+    // du cercle qu'il quitte : la même ligne de `journee_cercle`. L'ouverture la fige après le verrou de son cercle, jamais
+    // avant (routes/deviner.ts, `POST /api/deviner/ouvrir` ; intégration 3). Le départ est tenu en vol comme plus haut :
+    // il tient le verrou de son cercle (sa première prise) et attend celui du joueur, que le test tient. Revue de la
+    // première partie de l'intégration 3, remarque 3.
+    test('Uma ouvre sa manche dans un cercle, le mercredi à 18h11, pendant qu’elle quitte l’autre : les deux finissent, sans interblocage', async () => {
+      // Le mercredi à 18h11 : le jour de jeu du jeudi commence, et Uma devine les réponses de Ned et Ole au texte du
+      // mercredi (le calendrier des tests n'a pas de texte autour du dimanche). L'horloge revient au dimanche à la fin.
+      s.horloge.regler(A_PARIS(JOURS.mercredi, 18, 11));
+      const avant = s.journal.length;
+      try {
+        await enTenant([`joueur:${(J.Uma as Joueur).id}`], async (relacher) => {
+          const depart = s.demande('POST', '/api/cercle/quitter', { jeton: await jeton('Uma'), corps: { cercle: C.y2, confirmation: 'quitter' } });
+          await attendreQue(async () => (await enAttente()).length === 1, 'le départ de Uma tient son cercle et attend');
+          // L'ouverture ne prend que le verrou de son cercle, libre : elle fige les deux éveils et finit, le départ en vol.
+          const o = await s.demande('POST', '/api/deviner/ouvrir', { jeton: await jeton('Uma'), corps: { cercle: C.y1 } });
+          assert.equal(o.statut, 200, o.texte);
+          await relacher();
+          const d = await depart;
+          assert.equal(d.statut, 200, d.texte);
+          assert.deepEqual(d.json.donnees, { quitte: true });
+        });
+        assert.deepEqual(erreursDepuis(avant), []);
+        assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE id = $1', [membre(C.y2, 'Uma')])).rowCount, 0, 'Uma a quitté son second cercle');
+        assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE id = $1', [membre(C.y1, 'Uma')])).rowCount, 1, 'et reste dans le premier');
+        assert.equal((await base.admin.query('SELECT 1 FROM manche WHERE cercle_id = $1', [C.y1])).rowCount, 1, 'la manche est ouverte');
+        // L'éveil du jour, figé dans ses deux cercles, à la même ligne de jour.
+        const jours = (await base.admin.query<{ cercle: string; jour: string }>(
+          'SELECT cercle_id::text AS cercle, jour::text AS jour FROM journee_cercle WHERE cercle_id = ANY ($1::uuid[]) AND eveille IS NOT NULL ORDER BY jour DESC',
+          [[C.y1, C.y2]])).rows;
+        const dernier = jours[0]?.jour;
+        assert.deepEqual(jours.filter((l) => l.jour === dernier).map((l) => l.cercle).sort(), [C.y1, C.y2].sort(), JSON.stringify(jours));
+      } finally {
+        s.horloge.regler(A_PARIS(DIMANCHE, 18, 11));
+      }
+    });
+
+    test('Vic ouvre sa manche dans le cercle qu’elle quitte au même instant (deux appareils), le dimanche à 18h11 : le départ finit, l’ouverture le trouve fait, sans interblocage', async () => {
+      // L'ordre inverse (l'éveil figé avant le verrou) bouclait ici : l'ouverture tenait la ligne de l'éveil et attendait
+      // le verrou du cercle ; le départ tenait le verrou et attendait la ligne.
+      const avant = s.journal.length;
+      await enTenant([`joueur:${(J.Vic as Joueur).id}`], async (relacher) => {
+        const depart = s.demande('POST', '/api/cercle/quitter', { jeton: await jeton('Vic'), corps: { cercle: C.z1, confirmation: 'quitter' } });
+        await attendreQue(async () => (await enAttente()).length === 1, 'le départ de Vic tient son cercle et attend');
+        const ouverture = s.demande('POST', '/api/deviner/ouvrir', { jeton: await jeton('Vic'), corps: { cercle: C.z1 } });
+        await attendreQue(async () => (await enAttente()).length === 2, 'l’ouverture attend le verrou du cercle');
+        await relacher();
+        const [d, o] = await Promise.all([depart, ouverture]);
+        assert.equal(d.statut, 200, d.texte);
+        assert.deepEqual(d.json.donnees, { quitte: true });
+        assert.equal(o.json.erreur, 'introuvable', o.texte);
+      });
+      assert.deepEqual(erreursDepuis(avant).filter((l) => !l.includes('"erreur":"introuvable"')), []);
+      assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE id = $1', [membre(C.z1, 'Vic')])).rowCount, 0);
+      assert.equal((await base.admin.query('SELECT 1 FROM manche WHERE cercle_id = $1', [C.z1])).rowCount, 0, 'aucune manche ouverte dans le cercle quitté');
+    });
   });
 }
 

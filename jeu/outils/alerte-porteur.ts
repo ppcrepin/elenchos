@@ -37,6 +37,7 @@ export const PHRASES_ESSAI = {
   reglage: `Essai impossible : le réglage ${REGLAGE_ALERTE} manque, ou ne se lit pas. Rien n’a été envoyé.`,
   compte: `Essai impossible : aucun compte, ou plus d’un, n’a été créé à l’instant que donne ${REGLAGE_ALERTE}. Rien n’a été envoyé.`,
   envoi: 'Essai impossible : ce serveur n’a pas les réglages pour envoyer un message. Rien n’a été envoyé.',
+  horsLigne: 'Essai impossible : les réglages pour envoyer un message sont là, mais l’outil ne tourne pas chez l’hébergeur. Lancez-le là où tourne le serveur. Rien n’a été envoyé.',
   appareil: 'Essai impossible : ce compte n’a aucun appareil qui reçoit les messages du jeu. Rien n’a été envoyé.',
   refus: 'Essai manqué : ni le service d’Apple ni celui de Chrome n’a accepté l’envoi, pour aucun appareil.',
   heure: 'L’essai se lance après 18h30, heure de Paris, et avant minuit. Rien n’a été envoyé.',
@@ -68,16 +69,27 @@ export type DependancesEssai = {
 /** L'essai : la phrase à afficher, et vrai s'il est parti. Avant 18h30, rien n'est lu ni envoyé. */
 export async function lancerLEssai(d: DependancesEssai): Promise<{ parti: boolean; phrase: string }> {
   if (!heureDeLEssai(d.maintenant)) return { parti: false, phrase: PHRASES_ESSAI.heure };
-  // Les mêmes conditions que principal.ts : rien ne part en local, ni sans les clés.
+  // Rien ne part en local, ni sans les clés. « Chez l'hébergeur » : la marque du serveur (`CONTAINER`), ou l'une de
+  // celles de Scalingo (`protege` : `APP`, `STACK`…), car le code ne prouve pas que `CONTAINER` existe dans le
+  // conteneur à part où l'outil se lance (revue de la première partie de l'intégration 3). Le serveur, lui, garde sa
+  // condition (principal.ts).
+  const chezLHebergeur = d.config.enLigne || d.config.protege;
+  const apns = d.envoyeur === undefined ? d.config.apns : null;
+  const vapid = d.web === undefined && d.config.voieWeb ? d.config.vapid : null;
   const envoyeur = d.envoyeur !== undefined ? d.envoyeur
-    : d.config.apns && d.config.enLigne ? creerEnvoyeurApns({ ...d.config.apns, horloge: horlogeSysteme }) : null;
+    : apns && chezLHebergeur ? creerEnvoyeurApns({ ...apns, horloge: horlogeSysteme }) : null;
   const web = d.web !== undefined ? d.web
-    : d.config.voieWeb && d.config.vapid && d.config.enLigne
-      ? { envoyeur: creerEnvoyeurWeb({ vapid: d.config.vapid, adressePublique: d.config.adressePublique, horloge: horlogeSysteme }),
+    : vapid && chezLHebergeur
+      ? { envoyeur: creerEnvoyeurWeb({ vapid, adressePublique: d.config.adressePublique, horloge: horlogeSysteme }),
           adressePublique: d.config.adressePublique }
       : null;
   try {
     const issue = await creerAlerte({ pools: d.pools, creeLe: d.config.alertePorteur, envoyeur, web, journal: { ecrire() {} } }).essai();
+    // Les clés sont là, mais l'outil ne se croit pas chez l'hébergeur : sa phrase à lui, plutôt que « pas les réglages ».
+    // Le réglage et le compte se vérifient d'abord, comme pour les autres échecs.
+    if ('echec' in issue && issue.echec === 'envoi' && !chezLHebergeur && (apns !== null || vapid !== null)) {
+      return { parti: false, phrase: PHRASES_ESSAI.horsLigne };
+    }
     return { parti: 'envoye' in issue, phrase: phraseDeLEssai(issue) };
   } finally {
     envoyeur?.fermer();

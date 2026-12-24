@@ -1357,10 +1357,17 @@ describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tou
       assert.deepEqual(srv.corpsDe('POST /api/lien').filter((x) => jetonDuCorps(x as Demande) === LIEN_DE_LEA).map((x) => x.jeton), [null, PROVISOIRE],
         'sans session, puis avec celle de Thomas');
       assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), PROVISOIRE);
-      // L'accord de Thomas est fait : sa carte ne revient pas.
+      // L'accord de Thomas est fait : sa carte ne revient pas. Ni tout de suite, ni un instant plus tard : aucune
+      // demande de la carte ne part, et l'écran reste celui de l'avis après une pause (revue de la première partie de
+      // l'intégration 3, remarque 4).
+      const cartes = srv.corpsDe('GET /api/accord').length;
       await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_avis');
+      await pause(800);
+      await verifie(o.page, 'entree_avis');
+      assert.equal(srv.corpsDe('GET /api/accord').length, cartes, 'aucune demande de la carte');
+      assert.equal(await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).count(), 0, 'pas de carte à l’écran');
       assert.deepEqual(srv.corpsDe('POST /api/entree/repondre'), []);
       assert.deepEqual(o.refusees, []);
       assert.deepEqual(o.erreurs, []);

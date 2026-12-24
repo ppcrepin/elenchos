@@ -23,7 +23,8 @@ import { creerJournal } from '../../src/serveur/journal.ts';
 import type { AbonnementWeb, EnvoyeurWeb, OptionsEnvoiWeb, ResultatWeb } from '../../src/serveur/message-web.ts';
 import { creerPlanificateur, type Planificateur } from '../../src/serveur/planificateur.ts';
 import { creerRoutes } from '../../src/serveur/routes.ts';
-import { fauxNavigateur } from './aides-porte-web.ts';
+import { tirerClesVapid } from '../../src/serveur/message-web.ts';
+import { dechiffrer, fauxNavigateur } from './aides-porte-web.ts';
 import { ADRESSE_PUBLIQUE, envDeTest } from './aides-serveur.ts';
 import { baseDeTest, commeJoueur, contenuPublic, creerCercle, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
 
@@ -430,6 +431,56 @@ for (const mode of ['roles', 'repli'] as const) {
       for (const phrase of [r.phrase, ...Object.values(PHRASES_ESSAI)]) {
         assert.ok(!phrase.includes('Porteur') && !phrase.includes('2026') && !/[0-9a-f]{8}-/.test(phrase), phrase);
       }
+    });
+
+    // L'outil se lance dans un conteneur à part (`scalingo run`), où le code ne prouve pas que `CONTAINER` existe : une
+    // marque de Scalingo suffit pour qu'il crée ses envoyeurs. Ailleurs, les clés présentes, il le dit par sa phrase à lui,
+    // et n'envoie rien. Ses envoyeurs sont les vrais, créés par l'outil : seul l'envoi vers Google est remplacé (le
+    // `fetch` du processus, le temps du test), et la clé des messages d'Apple est retirée, pour qu'aucune connexion ne
+    // parte vers Apple. Revue de la première partie de l'intégration 3, l'outil de l'alerte.
+    test('l’outil d’essai dans un conteneur à part, sans CONTAINER mais avec une marque de Scalingo : il crée ses envoyeurs et l’essai part ; sans aucune marque, les clés présentes, sa phrase à lui, et rien ne part', async () => {
+      const jour = '2026-11-29';
+      const pools = { envoi: base.module('envoi'), menage: base.module('menage') };
+      const vapid = tirerClesVapid();
+      const env = (marques: Record<string, string>) => envDeTest({
+        ALERTE_PORTEUR: `"${REGLAGE}"`, VOIE_WEB: 'oui', VAPID_CLE_PUBLIQUE: vapid.publique, VAPID_CLE_PRIVEE: vapid.privee,
+        APPLE_CLE_MESSAGES: undefined, CONTAINER: undefined, ...marques,
+      });
+      const vrai = globalThis.fetch;
+      const appels: { adresse: string; corps: Buffer }[] = [];
+      globalThis.fetch = (async (adresse: string | URL | Request, init?: RequestInit) => {
+        appels.push({ adresse: String(adresse), corps: Buffer.from(init?.body as Uint8Array) });
+        return new Response(null, { status: 201 });
+      }) as typeof fetch;
+      try {
+        const marques: Record<string, string>[] = [{ APP: 'elenchos' }, { SCALINGO_POSTGRESQL_URL: 'postgres://inutile@127.0.0.1:1/inutile' },
+          { STACK: 'scalingo-22' }];
+        for (const marque of marques) {
+          const config = lireConfig(env(marque));
+          assert.deepEqual([config.enLigne, config.protege, config.apns, config.vapid !== null], [false, true, null, true], JSON.stringify(marque));
+          const avant = appels.length;
+          const r = await lancerLEssai({ config, maintenant: instantParis(jour, 18, 30), pools });
+          assert.deepEqual(r, { parti: true, phrase: 'Essai envoyé à 1 appareil.' }, JSON.stringify(marque));
+          assert.deepEqual(appels.slice(avant).map((a) => a.adresse), [navPorteur.adresse], 'vers le navigateur du porteur, chez Google');
+          assert.equal(JSON.parse(dechiffrer((appels.at(-1) as { corps: Buffer }).corps, navPorteur)).notification.body, MESSAGES_ALERTE[0]);
+        }
+        const ailleurs = lireConfig(env({}));
+        assert.deepEqual([ailleurs.enLigne, ailleurs.protege], [false, false]);
+        const avant = appels.length;
+        assert.deepEqual(await lancerLEssai({ config: ailleurs, maintenant: instantParis(jour, 19, 0), pools }),
+          { parti: false, phrase: PHRASES_ESSAI.horsLigne });
+        // Sans aucune clé d'envoi, ailleurs : la phrase de toujours.
+        const sansCles = lireConfig(envDeTest({ ALERTE_PORTEUR: `"${REGLAGE}"`, APPLE_CLE_MESSAGES: undefined, CONTAINER: undefined }));
+        assert.deepEqual(await lancerLEssai({ config: sansCles, maintenant: instantParis(jour, 19, 0), pools }),
+          { parti: false, phrase: PHRASES_ESSAI.envoi });
+        // Le réglage se vérifie avant : ailleurs, clés présentes, sans le réglage, c'est lui que l'outil nomme.
+        assert.deepEqual(await lancerLEssai({ config: lireConfig(env({ ALERTE_PORTEUR: '' })), maintenant: instantParis(jour, 19, 0), pools }),
+          { parti: false, phrase: PHRASES_ESSAI.reglage });
+        assert.equal(appels.length, avant, 'rien ne part');
+      } finally {
+        globalThis.fetch = vrai;
+      }
+      assert.equal((await base.admin.query("SELECT 1 FROM tache_du_jour WHERE tache = 'alerte_menage' AND jour = $1", [jour])).rowCount, 0, 'aucune marque');
     });
 
     test('les jours de changement d’heure : rien à 8h59, l’alerte à 9h00, heure de Paris', async () => {

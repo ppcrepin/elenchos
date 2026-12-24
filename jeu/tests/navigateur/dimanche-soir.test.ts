@@ -251,6 +251,9 @@ const TAILLES_D112 = [
   { cle: 'se', taille: 'iphoneSE' as Taille, ecran: { width: 375, height: 667 }, zones: { top: 20, bottom: 0 } },
   { cle: 'i15', taille: 'iphone15' as Taille, ecran: { width: 393, height: 852 }, zones: { top: 59, bottom: 34 } },
 ];
+/** Plus petit que les tailles de D-112, pour la seule forme du dernier cran du serrage (plus de visages) : en 375 × 667,
+ *  depuis le lot A, les dix visages tiennent (revue de la première partie de l'intégration 3, remarque 1). */
+const PLUS_PETIT: (typeof TAILLES_D112)[number] = { cle: '320', taille: 'iphoneSE' as Taille, ecran: { width: 320, height: 568 }, zones: { top: 20, bottom: 0 } };
 
 /** Ouvre l'écran, zones sûres comprises, et rend ce qui passerait sous le pli (en px) et si le geste principal se voit. */
 async function ouvrirEtMesurer(m: (typeof A_MESURER)[number], t: (typeof TAILLES_D112)[number], theme: Theme = 'soir') {
@@ -303,10 +306,13 @@ describe('aucune page ne défile (D-112) : les écrans du dimanche aux longueurs
     // plus petit : le serrage s'arrête à ce cran, sans retirer les visages (intégration 3 ; avant : aucun visage). Que
     // l'écran ne défile pas, c'est « se 375 × 667 : sans-faute-dix », plus bas.
     ['se', 'sans-faute-dix', { grands: 0, petits: 10, nommes: 0, titre: 'ttl' }],
+    // Le troisième cran, qui retire les visages : seulement plus petit que les tailles de D-112 (`PLUS_PETIT`). Le titre
+    // les nomme encore tous.
+    ['320', 'sans-faute-dix', { grands: 0, petits: 0, nommes: 0, titre: 'ttl' }],
   ];
   test('la forme des maquettes tant qu’elle tient ; serrée seulement s’il le faut, le titre nommant toujours chacun', async () => {
     for (const [cle, nom, attendu] of FORMES) {
-      const t = TAILLES_D112.find((x) => x.cle === cle) as (typeof TAILLES_D112)[number];
+      const t = [...TAILLES_D112, PLUS_PETIT].find((x) => x.cle === cle) as (typeof TAILLES_D112)[number];
       const m = A_MESURER.find((x) => x.nom === nom) as (typeof A_MESURER)[number];
       const { o, mesure } = await ouvrirEtMesurer(m, t);
       try {
