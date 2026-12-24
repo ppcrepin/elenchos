@@ -14,10 +14,10 @@ Tant que la nouvelle version du serveur tourne, l'ancienne ne doit jamais démar
 
 **Quand ça peut arriver.** À chaque installation, Scalingo fait tourner un moment l'ancien conteneur et le nouveau ensemble (un conteneur : une copie du serveur qui tourne chez Scalingo). C'est sans danger d'ordinaire : le nouveau démarre en dernier. Le danger : l'ancien redémarre pendant ce chevauchement, quelle qu'en soit la cause.
 
-**Le signe de la panne.** Pour cette mise en ligne, le jeu ne répondrait plus aux joueurs : Répondre, Deviner, la révélation et Moi tomberaient en panne, alors que le réseau marche. Le lien de coupure marcherait encore.
+**Le signe de la panne.** Sur un serveur qui dit « roles prets », le jeu ne répondrait plus aux joueurs : Répondre, Deviner, la révélation et Moi tomberaient en panne, alors que le réseau marche. Le lien de coupure, s'il existe, marcherait encore. Sur le vôtre, en « repli », rien de cela n'arrive.
 
-- Cette fois, le signe se verrait tout de suite, par vous et par les joueurs. Le contrôle ci-dessous le confirme.
-- En mode « roles », le nettoyage du jour, « Tout effacer », « Quitter » et « Emporter mes données » casseraient aussi.
+- Le signe se verrait alors tout de suite, par vous et par les joueurs. Le contrôle ci-dessous le confirme.
+- Le nettoyage du jour, « Tout effacer », « Quitter » et « Emporter mes données » casseraient aussi.
 
 **Le geste qui répare.** Redémarrer la nouvelle version : bouton **Restart** de l'application ▲, comme à l'étape 5 du guide « Allumer le serveur ». À son démarrage, elle redonne leurs droits à ses modules sur toutes ses tables.
 
@@ -35,31 +35,33 @@ Quand : l'installation finie, attendez cinq minutes. L'ancien conteneur s'est al
    - Si vous ne trouvez aucune ligne `roles prets`, refaites la commande avec `--lines 5000` à la place de `--lines 1000`.
    - Si vous lisez `"repli"` au lieu de `roles prets` : ce danger n'existe pas pour votre serveur. Passez au geste 2.
    - Si rien ne s'affiche, même avec `--lines 5000`, ou si tout le journal s'affiche sans tri, le filtre ne marche peut-être pas. Retapez la commande sans lui, en vous arrêtant avant `|` : tout le journal s'affiche, et vous cherchez les mêmes lignes à l'œil.
-2. **Le lien de coupure**, dès qu'il existe (voir plus bas). Touchez-le sur votre iPhone, et ne touchez rien d'autre. La page doit dire « Le jeu est ouvert. » (ou « Le jeu est coupé depuis… », si vous l'aviez coupé).
-3. **Si l'un des deux manque** : redémarrez la nouvelle version (le geste qui répare), jamais entre 17h30 et 18h30, attendez cinq minutes, puis refaites les gestes 1 et 2. Si l'un manque encore, écrivez-nous ce que vous lisez, sans le lien.
+2. **Le lien de coupure**, dès qu'il existe (voir plus bas). Tant que le lien n'est pas fait, sautez ce geste : le contrôle s'arrête au geste 1. Touchez-le sur votre iPhone, et ne touchez rien d'autre. La page doit dire « Le jeu est ouvert. » (ou « Le jeu est coupé depuis… », si vous l'aviez coupé). Ce geste ne dit rien du danger de « La règle », cette fois : il vérifie seulement que la coupure se lit.
+3. **Si l'un des deux manque** : redémarrez la nouvelle version (le geste qui répare), jamais entre 17h30 et 18h30, attendez cinq minutes, puis refaites les gestes 1 et 2. Si l'un manque encore, écrivez-nous seulement quel geste manque, et le mot qui suit `"erreur":` s'il y en a un. Ni le lien, ni une capture du journal.
 4. Si vous êtes passé par PowerShell : tapez `.\scalingo.exe logout`, puis Entrée. Fermez la fenêtre.
 
 ## L'ancienne version connaît la coupure
 
 La version en ligne aujourd'hui (`077b7c0`) connaît la coupure, comme la nouvelle.
 
-- Un retour à cette version, ou un ancien conteneur qui redémarre, laisse donc un jeu coupé coupé.
+- Après un retour à cette version, ou si un ancien conteneur redémarre, un jeu coupé reste donc coupé.
 - Ce qu'elle ne connaît pas : « Quitter un cercle », l'alerte du nettoyage, la phrase de la semaine. Son nettoyage n'efface ni les cercles restés vides, ni, au bout de 35 jours, la trace de qui a quitté un cercle.
 
 ## Cette mise en ligne (intégration 3)
 
-- **Le moment.** Mettez en ligne quand personne ne joue dans Chrome. Jamais entre 17h30 et 18h30, ni pendant la relecture d'Apple. Ni du dimanche 18h au lundi 18h, comme le dit la quatrième règle, plus bas.
+- **Le moment.** Mettez en ligne quand personne ne joue dans Chrome. Jamais entre 17h30 et 18h30, ni pendant la relecture d'Apple.
+  - Du dimanche 18h au lundi 18h, nous ne vous proposerons pas cette version. La quatrième règle, plus bas, ne la vise pas à la lettre, mais sa raison vaut ici.
   - Pourquoi pas le dimanche soir : la version d'aujourd'hui ne montre aucune phrase de la semaine, et la nouvelle est la première à la montrer. Mise en ligne un dimanche à 20h, elle ferait paraître cette phrase à la relecture, chez qui a déjà lu sa révélation à 18h. La phrase pourrait alors annoncer, à une relecture, ce que le jeu réserve au rendez-vous de 18h.
   - Pendant le chevauchement, une page Chrome qui s'ouvre peut prendre un morceau de chaque version, et ne pas s'afficher. Recharger la page répare.
 - **Les changements de la base.** Au démarrage, la nouvelle version change sept fois la base, d'un seul bloc. Si un changement échoue, aucun ne compte. La base reste alors telle qu'avant, et la nouvelle version ne démarre pas. Dans le journal, la ligne attendue est :
   `{"evenement":"migration","detail":"migrations jouees","nombre":7}`
   - Une autre ligne plus bas avec `"nombre":0` est normale : c'est un redémarrage, qui n'a plus rien à jouer.
-  - Si vous lisez `migration modifiee`, ou si `"nombre":7` n'apparaît nulle part, même avec `--lines 5000`, écrivez-nous ce que vous lisez.
+  - Si vous lisez `migration modifiee`, ou si `"nombre":7` n'apparaît nulle part, même avec `--lines 5000`, écrivez-nous la ligne qui contient `migration`, et elle seule.
 - **Le mode de votre serveur.** Juste après, le journal doit dire `{"evenement":"roles","detail":"repli"}`, comme aux deux dernières mises en ligne. Dans ce mode, le serveur ne pose aucun droit dans la base. Le danger de « La règle » n'existe donc pas pour lui. Les sept changements ne demandent rien de plus que ce mode.
-  - Au contrôle, geste 1 : trouvez `migrations jouees` avec `7`, puis `repli`, puis `pret`. Si les trois y sont, passez au geste 2.
+  - Au contrôle, geste 1, dans l'onglet Logs, ou par PowerShell sans le filtre : trouvez `migrations jouees` avec `7`, puis `repli`, puis `pret`. Si les trois y sont, passez au geste 2.
   - Si vous lisez `roles prets` à la place de `repli`, faites le geste 1 en entier.
 - **Le lien de coupure.** D'après nos notes, il n'est pas encore fait. Le geste 2 du contrôle l'attend donc encore. D'ici là, la seule façon de couper le jeu reste la mise à zéro du serveur, avec nous.
 - **Pendant le chevauchement** (25 secondes environ, la dernière fois), l'ancienne version répond encore aux joueurs. Elle lit et écrit sur la base déjà changée. D'après le code, rien de ce qu'elle écrit n'est refusé ni faussé. Elle respecte la coupure, comme la nouvelle.
+- **Une ligne tapée chez Scalingo** (`scalingo run`, comme pour le lien de la personne d'Apple) ignore la coupure : elle marche même jeu coupé.
 - **Les pages déjà ouvertes dans Chrome** gardent les écrans d'aujourd'hui jusqu'à ce qu'on les recharge. Elles continuent de jouer : le serveur leur envoie seulement ce qu'elles savent dessiner. Les nouveaux écrans viennent quand on recharge la page.
 - **L'application iPhone d'aujourd'hui** marche avec le nouveau serveur. Aucune nouvelle version n'est obligatoire. Le serveur lui envoie seulement ce qu'elle sait dessiner. Deux écrans attendent sa prochaine version :
   - la phrase de la semaine quand le portrait est encore flou : d'ici là, elle est sautée ;
@@ -73,7 +75,7 @@ La version en ligne aujourd'hui (`077b7c0`) connaît la coupure, comme la nouvel
     Le message ne part alors vers aucun téléphone. Si vous voyez cette ligne, cherchez la ligne `"menage","erreur"` la plus basse. Écrivez-nous le seul mot qui suit `"erreur":`.
   - *Les cercles vides effacés (forme à confirmer).* À chaque nettoyage, le journal dira, en général avec 0 :
     `{"evenement":"menage","detail":"cercles vides effaces","nombre":0}`
-    Le premier nettoyage après la mise en ligne vient en général le lendemain, vers 4h. Il peut dire plus que 0 : il efface les cercles restés sans personne avant cette version, avec ce qui en restait. D'après le code, un seul cas a pu en laisser un : un « Tout effacer » coupé en plein milieu par une panne. Ce nombre est pour vous seul. Ne nous l'envoyez pas, même 0 : nous ne lisons aucun chiffre de la vraie base.
+    Le premier nettoyage après la mise en ligne vient en général le lendemain, vers 4h. Il peut dire plus que 0 : il efface les cercles restés sans personne avant cette version, avec ce qui en restait. D'après le code, un seul cas a pu en laisser un : un « Tout effacer » coupé en plein milieu par une panne. Ce nombre est pour vous seul. Ne nous l'envoyez pas, même 0 : nous ne lisons aucun chiffre de la vraie base. Si vous nous envoyez une capture du journal, que cette ligne n'y soit pas.
   - Si vous lisez `cercles vides non effaces`, le nettoyage a gardé ces cercles, et il réessaiera le lendemain. L'alerte ne le voit pas. Écrivez-nous le seul mot qui suit `"erreur":`.
   - *Les textes.* Une ligne dit `textes inchanges` ou `textes importes` : c'est normal. Si elle dit `textes refuses`, le jeu garde les textes d'avant. Écrivez-nous le mot qui suit `"erreur":`, par exemple `C30`.
 - **Pour l'équipe** :
@@ -99,6 +101,7 @@ La version en ligne aujourd'hui (`077b7c0`) connaît la coupure, comme la nouvel
    - Exemple d'une telle version : elle change un seuil, c'est-à-dire un nombre fixe dont le calcul se sert.
    - Une correction de texte n'en est pas une : elle garde ses propres heures et peut passer le lundi matin.
    - Pourquoi : le dimanche à partir de 18h, chacun peut lire sa phrase de la semaine, tirée de son portrait. Il peut la relire jusqu'au lundi 18h. Si le calcul changeait entre-temps, la phrase relue pourrait dire autre chose que la première.
+   - Nous l'appliquons aussi à la première version qui montre la phrase de la semaine : celle de cette mise en ligne.
    - Vous pouvez lever cette règle, pour une mise en ligne ou pour toutes : il suffit de nous l'écrire.
 
 ## Renvois
