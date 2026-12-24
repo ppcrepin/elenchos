@@ -16,11 +16,11 @@
 //   réponse en retard du dimanche a fait changer de côté, et cette tension reste annoncée (Théo) ; le prix, une tension
 //   lue après sa réponse en retard et qui, sans elle, était nette de l'autre côté, pas redite (Pia) ; sans cette
 //   réponse, la tension n'était pas nette : redite, même passée de l'autre côté (le Hugo de Game design, précision de
-//   Back-end) ; sans elle, la tension était nette mais de centre exactement 1/2 : redite, le côté n'est pas regardé (Vera ;
-//   revue du lot 3, huitième tour, constat 2) ; une réponse en retard sur une autre tension ne fait rien taire (Ugo) ;
-//   seule la réponse en retard de ce dimanche compte : une réponse en retard d'un jour plus ancien ne fait rien taire
-//   (Wil), et ne sort pas du portrait sans elle quand le dimanche en a une (Xavier) ; revue du lot 3, neuvième tour,
-//   constat 4 ;
+//   Back-end) ; sans elle, la tension était nette mais de centre exactement 1/2 : redite, le côté n'est pas regardé
+//   (Vera ; revue du lot 3, huitième tour, constat 2) ; une réponse en retard sur une autre tension ne fait rien taire
+//   (Ugo) ; seule la réponse en retard de ce dimanche compte : une réponse en retard d'un jour plus ancien ne fait rien
+//   taire (Wil), et ne sort pas du portrait sans elle quand le dimanche en a une (Xavier) ; revue du lot 3, neuvième
+//   tour, constat 4 ;
 // - une tension annoncée à 18h qui n'est plus nette à la relecture : aucune autre n'est annoncée ce dimanche-là (Kim) ;
 // - « encore flou » à 18h05, puis une réponse en retard : relue, la révélation n'a plus de phrase, et sa reprise tient
 //   (Léa) ;

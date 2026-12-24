@@ -22,8 +22,8 @@
 //   remplacée reste, et la phrase du dimanche, lue pour la première fois à 14h30, lit le texte tel qu'il était le
 //   dimanche, avant les deux ; Moi lit la seconde (Sophie ; revue du lot 3, huitième tour, remarque 4).
 // Chaque test a sa propre base, son lot et son serveur : aucun ne lit ce qu'un autre a laissé (revue du lot 3, huitième
-// tour, remarque 8). Le décor : un lot inventé, importé tel quel ; le texte de rang k (« T{k+3} ») est celui du jour de jeu P + k ; P est
-// un jeudi, et le jour P + k est un dimanche quand k vaut 3 modulo 7. Le rang k porte la tension
+// tour, remarque 8). Le décor : un lot inventé, importé tel quel ; le texte de rang k (« T{k+3} ») est celui du jour de
+// jeu P + k ; P est un jeudi, et le jour P + k est un dimanche quand k vaut 3 modulo 7. Le rang k porte la tension
 // S, EM, SR, P, T, SO, EP, L selon (k − 1) modulo 8, et son sens vaut ⌊(k − 1) / 8⌋ modulo 2 (outils/lot-invente.ts).
 // Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
 
