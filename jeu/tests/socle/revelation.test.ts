@@ -352,7 +352,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
     test('J1 · le verdict d’une carte, vu (lot 4, lecture 4) : la marque a passé sa carte ; rien avant 18h ; tout au 18h suivant', async () => {
       // Marie a retourné ses trois cartes et lu jusqu'à la fin (le test d'avant) : sa marque est mise de côté, puis remise.
       const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-        config: s.config, verificateur: null, journal: creerJournal(() => {}) });
+        config: s.config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false });
       const verdictsVus = async (nom: string, maintenant: Date, cercle = FAMILLE): Promise<number[]> => {
         const vus: number[] = [];
         for (const ordre of [1, 2, 3]) {

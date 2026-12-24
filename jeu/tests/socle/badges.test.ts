@@ -280,7 +280,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       }
     };
     const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-      config: s.config, verificateur: null, journal: creerJournal(() => {}) });
+      config: s.config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false });
     const b = (k: { id: string }) => `b-${k.id}-pas_de_cote`;
     const badgesMontres = async () => ids(await revelation('Rina')).filter((x) => x.startsWith('b-'));
     const signal = async (id: string) =>
@@ -619,7 +619,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
 
     test('vu annoncé : la marque la plus avancée, qui ne recule pas ; rien avant 18h ; au 18h suivant, même ce que sa révélation n’annonçait pas', async () => {
       const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-        config: s.config, verificateur: null, journal: creerJournal(() => {}) });
+        config: s.config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false });
       const a = (nom: string, cercle: { id: string }, quoi: Annonce, maintenant: Date, jour = DIMANCHE_2) =>
         commeJoueur(base, n(nom).id, (c) => rev.aVuLAnnonce(c, n(nom).id, cercle.id, jour, quoi, maintenant), undefined, maintenant);
       const QUOI: readonly Annonce[] = ['pas_de_cote', 'sans_faute', 'titres', 'surprise'];
@@ -691,7 +691,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     test('vu annoncé, en une lecture (`ceQueLeJoueurAVu`) : chaque titre ; la semaine des titres passés, même avec seulement une surprise ou un Sans-Faute', async () => {
       // Revue du lot 3, constat 1. Une seule lecture de sa révélation répond à tout ; elle ne bouge plus ensuite.
       const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-        config: s.config, verificateur: null, journal: creerJournal(() => {}) });
+        config: s.config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false });
       const ici = A_PARIS(DIMANCHE_2, 18, 25);
       s.horloge.regler(ici);
       const vuDe = (nom: string) => commeJoueur(base, n(nom).id, (c) => rev.ceQueLeJoueurAVu(c, n(nom).id, ici), undefined, ici);
@@ -783,7 +783,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         places.set(`${cercle.id}:${nom}`, (r.rows[0] as { id: string }).id);
       };
       const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-        config: s.config, verificateur: null, journal: creerJournal(() => {}) });
+        config: s.config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false });
       const fin = async () => {
         await base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1', [n('Nina').id]);
         await base.admin.query('DELETE FROM portrait_dimanche WHERE joueur_id = $1', [n('Nina').id]);
