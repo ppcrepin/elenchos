@@ -446,7 +446,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Les autres modules ne sont pas bornés par ce déclencheur : le jeu crée et lie toujours un lien (les scènes plus haut).
     });
 
-    test('le repli des liens, faute de liste (Juridique, ajout B) : les liens d’invitation jamais servis de la base restaurée sont effacés, pas fermés ; le lien servi depuis la copie, rouvert, ne s’ouvre plus à personne ; le défi en cours sur un lien en attente part avec lui ; ni les liens de créateur et de relecture, ni un lien servi, ni un score ne changent', async () => {
+    test('le repli des liens, faute de liste (Juridique, ajout B) : les liens d’invitation jamais servis de la base restaurée, ouverts ou déjà échus, sont effacés, pas fermés ; le lien servi depuis la copie, rouvert, ne s’ouvre plus à personne ; le défi en cours sur un lien en attente part avec lui ; ni les liens de créateur et de relecture, ni un lien servi, ni un score ne changent', async () => {
       const servi = await lienDe(J.thomas); // pris depuis la copie
       const enDefi = await lienDe(J.thomas); // la carte acceptée par lui avant la copie : un défi en cours
       const enAttente = await lienDe(J.thomas); // jamais ouvert
@@ -457,6 +457,10 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const gael = await nouveauJoueur(base, 'Gael-L10', 'G');
       const r = await demande(await sessionDe(gael), 'POST', '/api/entree/repondre', { texte: 'T01', reponse: { position: 4, raison: 2 }, pari: 2, jeton: await lienDe(J.thomas) });
       assert.equal(r.statut, 200, r.texte);
+      // Un lien jamais servi, déjà échu, que le ménage n'avait pas encore effacé à l'heure de la copie (revue du onzième
+      // tour, remarque 1) : le repli l'efface aussi, et le compte avec les autres.
+      const echu = (await inviter(base, famille, J.thomas)).id;
+      await base.admin.query(`UPDATE ${base.schema}.invitation SET expire_le = now() - interval '1 hour' WHERE id = $1`, [echu]);
       const { lu } = await restaurer('repli-des-liens', async () => {
         const marie = (await accepter(servi)).jeton as string;
         const r1 = await demande(marie, 'POST', '/api/entree/repondre', { texte: 'T01', reponse: { position: 4, raison: 2 }, pari: 1, jeton: null });
@@ -474,7 +478,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         'restaurée : le lien servi depuis la copie est rouvert');
       const outils = [await etatDuLien(createur), await etatDuLien(relecture)];
       assert.deepEqual(outils, ['ouvert', 'ouvert']);
-      assert.ok(ouverts.length >= 3 && scores.length >= 1 && autres.length >= 2);
+      assert.ok(ouverts.length >= 4 && scores.length >= 1 && autres.length >= 2);
+      assert.ok(ouverts.some((x) => x.id === echu), 'restaurée : le lien échu est là, jamais servi');
 
       for (const m of ['jeu', 'comptes', 'envoi'] as const) await assert.rejects(effacerLesLiensOuverts(base.module(m)), /sous le module du ménage/, m);
       assert.equal(await effacerLesLiensOuverts(menage()), ouverts.length);
@@ -483,6 +488,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Un tiers qui a gardé l'adresse du lien servi : refusé comme pour un lien qui n'a jamais existé.
       assert.deepEqual(await accepter(servi), await accepter('lien-qui-n-a-jamais-existe-L10'));
       assert.equal(await defi(), 0, 'le défi en cours part avec son lien');
+      assert.equal((await base.admin.query(`SELECT 1 FROM ${base.schema}.invitation WHERE id = $1`, [echu])).rowCount, 0, 'le lien échu est effacé aussi');
       assert.deepEqual([await etatDuLien(createur), await etatDuLien(relecture)], outils, 'les liens de créateur et de relecture restent');
       assert.deepEqual([
         await lignes('SELECT id, lie_le FROM invitation WHERE lie_le IS NOT NULL'),
