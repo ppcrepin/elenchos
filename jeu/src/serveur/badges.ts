@@ -38,9 +38,16 @@
 //   que le joueur n'a pas reçue (pas de révélation ce dimanche-là) ne lui fait rien perdre, et une tension devenue
 //   nette cette semaine-là lui est dite le dimanche suivant. La lecture gardée : la ligne de `portrait_dimanche`, si
 //   elle porte un dimanche d'avant D ; sinon l'entrée seule (« depuis l'arrivée »). Jamais le dimanche D − 7 recalculé.
-//   À la lecture qui fige, à partir de 18h11, la ligne devient celle du dimanche D (« une seule lecture, remplacée
-//   chaque dimanche », docs/etape-6/donnees.md), et garde la lecture à laquelle la phrase s'est comparée
-//   (`nettes_avant`, migration 0013) : relue jusqu'au lundi 18h, la phrase se refait avec elle, et reste la même.
+//   La première lecture qui montre la révélation de D, dès 18h, même avant 18h11, phrase ou non, fait de la ligne celle
+//   du dimanche D (« une seule lecture, remplacée chaque dimanche », docs/etape-6/donnees.md), et garde la lecture à
+//   laquelle la phrase s'est comparée (`nettes_avant`, migration 0013). Les lectures suivantes du même dimanche mettent
+//   à jour `nettes` seulement, jamais `nettes_avant` (Game design, 23 décembre, lecture-du-dimanche-game-design.md ;
+//   revue du lot 3, second tour, constat 1). Relue jusqu'au lundi 18h, la phrase se refait donc sur la même lecture
+//   d'avant et reste la même, sauf une réponse en retard du joueur lui-même entre-temps (jusqu'à 18h10). Une réponse en
+//   retard donnée après sa dernière lecture n'est pas perdue : la tension qu'elle rend nette n'est pas dans `nettes`, et
+//   se dit le dimanche suivant. Garder dès 18h évite une redite : avant, rien ne se gardait avant 18h11, et qui lisait
+//   tôt sans rouvrir recevait la même phrase le dimanche suivant. Limite (Game design) : qui referme la révélation
+//   avant la phrase et ne la rouvre pas a sa lecture gardée, et perd la phrase « devenue nette ».
 // - LE CURSEUR DE LA PHRASE : celui du portrait du dimanche, sur la tension de la phrase. Le portrait encore flou
 //   (règle 18, forme 3) ne parle d'aucune tension : pas de curseur (`curseur: null`, changement du contrat proposé).
 
@@ -198,18 +205,24 @@ async function calculerLesPasDeCote(c: pg.ClientBase, cle: Buffer, o: Parameters
 
 // --- La phrase de la semaine ------------------------------------------------------------------------------------
 
+/** Une écriture de la lecture gardée : la requête et ses valeurs. */
+export type Garde = { readonly texte: string; readonly valeurs: readonly unknown[] };
+
 export type PhraseDuDimanche = {
   /** null : pas de phrase ce dimanche (règle 18, forme 4) ; l'étape n'existe pas. */
   readonly phrase: string | null;
   /** Le curseur du portrait du dimanche sur la tension de la phrase ; null si elle n'en a pas (portrait encore flou). */
   readonly curseur: CurseurAffiche | null;
+  /** Ce que cette lecture écrit pour garder la lecture du dimanche (en tête), si elle la montre ; null : rien ne change. */
+  readonly garde: Garde | null;
 };
 
 /**
- * La phrase du dimanche `dimanche` pour ce joueur (règle 18 ; en tête), et, si `figer`, sa lecture gardée : la ligne de
- * `portrait_dimanche` passe à ce dimanche, une fois (relue, elle ne change plus).
+ * La phrase du dimanche `dimanche` pour ce joueur (règle 18 ; en tête), et l'écriture qui garde sa lecture : la ligne
+ * de `portrait_dimanche` passe à ce dimanche, avec la lecture à laquelle la phrase s'est comparée ; déjà à ce dimanche,
+ * ses `nettes` seules se mettent à jour, si elles ont changé. La route l'écrit, ou non (routes/revelation.ts).
  */
-export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: string, dimanche: string, figer: boolean): Promise<PhraseDuDimanche> {
+export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: string, dimanche: string): Promise<PhraseDuDimanche> {
   const reponses = await lireReponsesDatees(c, cle, [joueur], { jusquAu: dimanche });
   const p = portraitAu(reponses, dimanche);
   const ligne = (await c.query<{ jour: string; nettes: number; avant: number | null }>(
@@ -228,12 +241,17 @@ export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: st
     nettesAuparavant,
     reponsesSemaine: reponses.filter((x) => x.jour !== null && x.jour >= debut && x.jour <= dimanche).map((x) => dateeAu(x, dimanche)),
   });
-  if (figer) {
-    await c.query(
-      `INSERT INTO portrait_dimanche (joueur_id, jour, nettes, nettes_avant) VALUES ($1, $2, $3, $4)
-       ON CONFLICT (joueur_id) DO UPDATE SET jour = EXCLUDED.jour, nettes = EXCLUDED.nettes, nettes_avant = EXCLUDED.nettes_avant
-       WHERE portrait_dimanche.jour < EXCLUDED.jour`,
-      [joueur, dimanche, enBits(r.nettes), enBits(nettesAuparavant)]);
-  }
-  return { phrase: r.phrase, curseur: r.tension === null ? null : curseurAffiche(r.tension, p[r.tension]) };
+  // Trois écritures, chacune sans effet si une lecture en même temps l'a déjà faite. Celle du même dimanche ne nomme pas
+  // `nettes_avant` : elle n'est jamais réécrite.
+  const nettes = enBits(r.nettes);
+  const garde: Garde | null = ligne === undefined
+    ? { texte: `INSERT INTO portrait_dimanche (joueur_id, jour, nettes, nettes_avant) VALUES ($1, $2, $3, $4)
+                ON CONFLICT (joueur_id) DO NOTHING`, valeurs: [joueur, dimanche, nettes, enBits(nettesAuparavant)] }
+    : ligne.jour < dimanche
+      ? { texte: 'UPDATE portrait_dimanche SET jour = $2, nettes = $3, nettes_avant = $4 WHERE joueur_id = $1 AND jour < $2',
+          valeurs: [joueur, dimanche, nettes, enBits(nettesAuparavant)] }
+      : ligne.jour === dimanche && ligne.nettes !== nettes
+        ? { texte: 'UPDATE portrait_dimanche SET nettes = $3 WHERE joueur_id = $1 AND jour = $2', valeurs: [joueur, dimanche, nettes] }
+        : null;
+  return { phrase: r.phrase, curseur: r.tension === null ? null : curseurAffiche(r.tension, p[r.tension]), garde };
 }

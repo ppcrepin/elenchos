@@ -15,7 +15,9 @@
 //   cercle, puis la phrase ;
 // - la phrase de la semaine (règle 18) : une tension devenue nette, puis le choix le plus marqué de la semaine par
 //   rapport à la lecture du dimanche d'avant ; le portrait encore flou, sans curseur ; pas de phrase quand rien ne
-//   s'applique ; jamais une révélation pour la phrase seule ; la lecture gardée (`portrait_dimanche`) à 18h11, une fois ;
+//   s'applique ; jamais une révélation pour la phrase seule ; la lecture gardée (`portrait_dimanche`) dès la première
+//   lecture qui montre la révélation, même avant 18h11, puis ses tensions nettes seules ; sans redite le dimanche
+//   suivant (Nora, Malik, Hugo : Game design, 23 décembre) ;
 // - les lectures ne changent rien, une fois le dimanche figé ;
 // - vu annoncé (`ceQueLeJoueurAVu`, en une lecture ; `aVuLAnnonce` ; Game design, 23 décembre, partie 4 ; D-115 point
 //   22) : chaque titre, et la semaine des titres passés, même avec seulement une surprise ou un Sans-Faute ; ce que la
@@ -197,7 +199,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
 
   // ----------------------------------------------------------------------------------------------------------------
 
-  test('le dimanche 25 octobre : une tension devenue nette (règle 18, forme 1), et sa lecture gardée à 18h11', async () => {
+  test('le dimanche 25 octobre : une tension devenue nette (règle 18, forme 1), et sa lecture gardée dès sa première lecture, à 18h05', async () => {
     s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 5));
     const avant = await revelation('Marie');
     // Huit sécurités (T04 à T11) : net, alors qu'au dimanche d'avant (T04 seul), il ne l'était pas.
@@ -206,10 +208,11 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     assert.deepEqual(avant.etapes.map((e) => e.type), ['vote', 'auteurs', 'phrase_semaine']);
     assert.deepEqual(phrase(avant), attendue);
     assert.equal(attendue.curseur.net, true);
-    assert.deepEqual(await lectureGardee('Marie'), [], 'avant 18h11, la lecture ne se garde pas');
+    // La première lecture qui montre la révélation garde la ligne, même avant 18h11 (second tour, constat 1).
+    assert.deepEqual(await lectureGardee('Marie'), [{ jour: DIMANCHE_1, nettes: 1 }], 'sécurité / liberté, premier bit');
     s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 11));
     assert.deepEqual(phrase(await revelation('Marie')), attendue);
-    assert.deepEqual(await lectureGardee('Marie'), [{ jour: DIMANCHE_1, nettes: 1 }], 'sécurité / liberté, premier bit');
+    assert.deepEqual(await lectureGardee('Marie'), [{ jour: DIMANCHE_1, nettes: 1 }]);
     // Relue le même soir, la phrase reste la même : la lecture gardée porte ce dimanche, la phrase se refait sur celle d'avant.
     s.horloge.regler(A_PARIS(DIMANCHE_1, 22));
     assert.deepEqual(phrase(await revelation('Marie')), attendue);
@@ -329,7 +332,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     ];
     const sansVoteNiAuteurs = (r: Revelation) => r.etapes.filter((e) => e.type !== 'vote' && e.type !== 'auteurs');
 
-    test('avant 18h, rien du dimanche ; à 18h05, l’ordre des étapes ; Le Pas de Côté s’écrit, Le Sans-Faute et la phrase attendent 18h11', async () => {
+    test('avant 18h, rien du dimanche ; à 18h05, l’ordre des étapes ; Le Pas de Côté et la lecture de la phrase s’écrivent, Le Sans-Faute attend 18h11', async () => {
       s.horloge.regler(A_PARIS(DIMANCHE_2, 17, 59, 59));
       const veille = await revelation('Marie');
       assert.deepEqual(veille.etapes.map((e) => e.type), ['vote', 'auteurs']);
@@ -340,7 +343,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       assert.deepEqual(sansVoteNiAuteurs(r), marie().slice(2));
       assert.deepEqual(await titresEnBase(FAMILLE.id, DIMANCHE_2), pasDeCoteEnBase(FAMILLE.id, ['Marie'], T(14)));
       assert.deepEqual(await titresEnBase(AMIS.id, DIMANCHE_2), pasDeCoteEnBase(AMIS.id, ['Marie'], T(14)));
-      assert.deepEqual(await lectureGardee('Marie'), [{ jour: DIMANCHE_1, nettes: 1 }]);
+      assert.deepEqual(await lectureGardee('Marie'), [{ jour: DIMANCHE_2, nettes: 1 }], 'gardée dès 18h (second tour, constat 1)');
       assert.equal(echecsDesTemperaments(), 0, 'les tempéraments attendent la prise des titres');
     });
 
@@ -523,8 +526,11 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       const avant = await revelation('Lou');
       assert.deepEqual(avant.etapes.map((e) => e.type), ['vote', 'auteurs', 'phrase_semaine']);
       assert.deepEqual(phrase(avant), attendue);
-      assert.deepEqual(await gardee(), [], 'avant 18h11, rien ne se garde');
-      // À 18h11, la lecture se garde, avec celle à laquelle la phrase s'est comparée (l'arrivée : rien de net).
+      // Sa première lecture, à 18h05, garde la ligne, avec celle à laquelle la phrase s'est comparée (l'arrivée : rien de
+      // net). Avant : « avant 18h11, rien ne se garde », et qui ne rouvrait pas relisait la même phrase le dimanche
+      // suivant (second tour, constat 1).
+      assert.deepEqual(await gardee(), [{ jour: DIMANCHE_3, nettes: 1, avant: 0 }]);
+      // À 18h11, rien ne change.
       s.horloge.regler(A_PARIS(DIMANCHE_3, 18, 11));
       assert.deepEqual(phrase(await revelation('Lou')), attendue);
       assert.deepEqual(await gardee(), [{ jour: DIMANCHE_3, nettes: 1, avant: 0 }]);
@@ -929,6 +935,135 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       await base.admin.query('DELETE FROM reponse WHERE joueur_id = $1 AND texte_id = $2', [n('Yann').id, T(5)]);
       // La prise du 25 octobre écrit aussi la lecture de la phrase de Zoé : elle ne remplace pas celle du 1er novembre.
       assert.deepEqual(await lectureGardee('Zoe'), [{ jour: DIMANCHE_2, nettes: 1 }]);
+    });
+  });
+
+  describe('la lecture gardée de la phrase, dès la première lecture qui montre la révélation (second tour, constat 1 ; Game design, 23 décembre)', () => {
+    // Chacun dans son cercle, avec deux membres qui ne répondent jamais (le cercle dort, comme celui de Lou) : sa
+    // révélation existe parce qu'il a répondu au texte révélé. Les textes T04 à T17 portent sur sécurité / liberté ; huit
+    // sécurités font un curseur net (W ≥ 8), sept ne suffisent pas. Le 1er novembre, ses six réponses de la semaine (T12
+    // à T17) donnent « Cette semaine, … » si la lecture gardée tient déjà la tension pour nette ; sinon, la même phrase
+    // qu'au 25 octobre : la redite.
+    const NETTE = typographier('Entre sécurité et liberté, tu choisis le plus souvent la sécurité.');
+    const SEMAINE = typographier('Cette semaine, entre sécurité et liberté, tu as le plus souvent choisi la sécurité.');
+    const lecteur = async (nom: string, i: number, k: readonly number[]) => {
+      for (const [m, rond] of [['Muet1', 'M'], ['Muet2', 'N']] as const) J[m] ??= await nouveauJoueur(base, `${m}-T3`, rond);
+      J[nom] = await nouveauJoueur(base, `${nom}-T3`, 'L');
+      const cercle = { id: `00000000-0000-4000-8000-0000000e3d0${i}`, nom: `Lecture-${i}` };
+      await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [cercle.id, cercle.nom]);
+      for (const [j, m] of [nom, 'Muet1', 'Muet2'].entries()) {
+        await base.admin.query('INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, $4, $5)',
+          [cercle.id, n(m).id, n(m).rond, j === 0, new Date(Date.UTC(2026, 9, 5, 13, i, j))]);
+      }
+      const repondre = async (l: readonly number[]) => {
+        for (const x of l) {
+          await base.admin.query("INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, $2, 'jour', $3, $4)",
+            [n(nom).id, T(x), chiffrerReponse(CLE_REPONSES_TEST, n(nom).id, T(x), SECURITE as never), n(nom).consentement]);
+        }
+      };
+      await repondre(k);
+      return {
+        cercle,
+        repondre,
+        phrase: async () => phrase(await revelation(nom)),
+        texte: async () => phrase(await revelation(nom))?.phrase ?? null,
+        gardee: async () => (await base.admin.query<{ jour: string; nettes: number; avant: number | null }>(
+          'SELECT jour::text AS jour, nettes, nettes_avant AS avant FROM portrait_dimanche WHERE joueur_id = $1', [n(nom).id])).rows,
+        // Une réponse en retard au texte du dimanche (règle 6) : Répondre ouvert à 17h58, la réponse arrivée à 18h08.
+        enRetard: async () => {
+          s.horloge.regler(A_PARIS(DIMANCHE_1, 17, 58));
+          assert.deepEqual((await appel(nom, 'POST', '/api/repondre/ouvrir', { texte: T(8) })).json.donnees, { note: true });
+          return async () => {
+            s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 8));
+            const r = await appel(nom, 'POST', '/api/repondre', { texte: T(8), position: SECURITE.position, raison: SECURITE.raison });
+            assert.equal(r.statut, 200, r.texte);
+            assert.notEqual(r.json.donnees.enRetard, null, 'acceptée, en retard');
+          };
+        },
+        fin: () => base.admin.query('DELETE FROM cercle WHERE id = $1', [cercle.id]),
+      };
+    };
+    const SEMAINE_DU_1ER = rangs(9, 14);
+
+    test('Nora lit à 18h05 et ne rouvre jamais : le dimanche suivant, une phrase neuve, jamais la même', async () => {
+      const x = await lecteur('Nora', 1, rangs(1, 8));
+      try {
+        s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 5));
+        assert.equal(await x.texte(), NETTE);
+        await x.repondre(SEMAINE_DU_1ER);
+        s.horloge.regler(A_PARIS(DIMANCHE_2, 18, 5));
+        // Avant : rien ne se gardait avant 18h11, et elle relisait NETTE (la redite de Lou, reproduite par la revue).
+        assert.equal(await x.texte(), SEMAINE);
+        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_2, nettes: 1, avant: 1 }]);
+      } finally {
+        await x.fin();
+      }
+    });
+
+    test('Malik lit à 18h05, répond au texte du lundi à 20h, rouvre à 21h : la même phrase, mot pour mot ; le dimanche suivant, pas de redite', async () => {
+      const x = await lecteur('Malik', 2, rangs(1, 8));
+      try {
+        s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 5));
+        const premiere = await x.phrase();
+        assert.equal(premiere?.phrase, NETTE);
+        s.horloge.regler(A_PARIS(DIMANCHE_1, 20));
+        const r = await appel('Malik', 'POST', '/api/repondre', { texte: T(9), position: SECURITE.position, raison: SECURITE.raison });
+        assert.equal(r.statut, 200, r.texte);
+        s.horloge.regler(A_PARIS(DIMANCHE_1, 21));
+        // Sa réponse de 20h ne compte que pour le dimanche suivant ; la phrase se compare toujours à la même lecture d'avant.
+        assert.deepEqual(await x.phrase(), premiere);
+        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 1, avant: 0 }]);
+        await x.repondre(rangs(10, 14));
+        s.horloge.regler(A_PARIS(DIMANCHE_2, 18, 5));
+        assert.equal(await x.texte(), SEMAINE);
+      } finally {
+        await x.fin();
+      }
+    });
+
+    test('Hugo répond en retard à 18h08 et ouvre à 18h09 : sa première lecture compte sa réponse ; le dimanche suivant, pas de redite', async () => {
+      const x = await lecteur('Hugo-a', 3, rangs(1, 7));
+      try {
+        const repondre = await x.enRetard();
+        await repondre();
+        s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 9));
+        assert.equal(await x.texte(), NETTE);
+        await x.repondre(SEMAINE_DU_1ER);
+        s.horloge.regler(A_PARIS(DIMANCHE_2, 18, 5));
+        // Avant : rien ne se gardait à 18h09, et cette phrase revenait.
+        assert.equal(await x.texte(), SEMAINE);
+      } finally {
+        await x.fin();
+      }
+    });
+
+    test('Hugo, le cas rare : lu à 18h05, sa réponse en retard à 18h08 ; sans rouvrir, le dimanche suivant lui dit la tension devenue nette ; rouverte, pas de redite', async () => {
+      const sans = await lecteur('Hugo-b', 4, rangs(1, 7));
+      const avec = await lecteur('Hugo-c', 5, rangs(1, 7));
+      try {
+        for (const x of [sans, avec]) {
+          const repondre = await x.enRetard();
+          s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 5));
+          // Sept sécurités : pas encore nette ; six dans la semaine.
+          assert.equal(await x.texte(), SEMAINE);
+          assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 0, avant: 0 }]);
+          await repondre();
+        }
+        // Celui qui rouvre à 21h : la phrase a changé (sa propre réponse en retard), et ses tensions nettes seules aussi.
+        s.horloge.regler(A_PARIS(DIMANCHE_1, 21));
+        assert.equal(await avec.texte(), NETTE);
+        assert.deepEqual(await avec.gardee(), [{ jour: DIMANCHE_1, nettes: 1, avant: 0 }], 'nettes seules, jamais nettes_avant');
+        assert.deepEqual(await sans.gardee(), [{ jour: DIMANCHE_1, nettes: 0, avant: 0 }]);
+        for (const x of [sans, avec]) await x.repondre(SEMAINE_DU_1ER);
+        s.horloge.regler(A_PARIS(DIMANCHE_2, 18, 5));
+        // Sans rouvrir : rien n'est perdu, la tension devenue nette se dit une semaine plus tard.
+        assert.equal(await sans.texte(), NETTE);
+        // Rouverte : elle lui a déjà été dite.
+        assert.equal(await avec.texte(), SEMAINE);
+      } finally {
+        await sans.fin();
+        await avec.fin();
+      }
     });
   });
 

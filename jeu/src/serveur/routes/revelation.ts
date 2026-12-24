@@ -570,8 +570,8 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
   };
 
   /** La révélation du joueur à cet instant. `figer` : écrire les titres du dimanche, Le Sans-Faute, Le Pas de Côté et la
-   *  lecture de la phrase s'ils ne le sont pas encore, les titres et la phrase à partir de 18h11 (seulement dans une
-   *  lecture qui le dit : `GET /api/revelation`). `badges` : calculer aussi Le Pas de Côté et la phrase de la semaine,
+   *  lecture de la phrase s'ils ne le sont pas encore, les titres à partir de 18h11, la lecture de la phrase dès 18h
+   *  (seulement dans une lecture qui le dit : `GET /api/revelation`). `badges` : calculer aussi Le Pas de Côté et la phrase de la semaine,
    *  qui lisent toutes les réponses passées. Sans eux, la révélation existe ou non de la même façon (l'un vient avec le
    *  vote, l'autre s'ajoute à une révélation qui a déjà une étape), et leurs étapes se reconnaissent à leur forme
    *  (`desMiens`) : « vu », la reprise et « Finir / Revoir » n'en ont pas besoin. `besoins` (sans `figer`) relève ce
@@ -732,12 +732,15 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     }
 
     // 6. Le dimanche, la phrase de la semaine, pour lui seul, ajoutée à une révélation qui a déjà une étape (en-tête).
+    // Sa lecture se garde à chaque lecture qui montre la révélation, dès 18h, phrase ou non : la première garde la ligne
+    // de ce dimanche, les suivantes ses `nettes` seules (../badges.ts ; revue du lot 3, second tour, constat 1 ; Game
+    // design, 23 décembre).
     if (dimanche && o.badges && etapes.length > 0) {
-      if (o.besoins && aFiger) {
-        const garde = (await c.query<{ jour: string }>('SELECT jour::text AS jour FROM portrait_dimanche WHERE joueur_id = $1', [joueur])).rows[0];
-        if (garde === undefined || garde.jour < jour) o.besoins.phrase = true;
+      const ph = await phraseDuDimanche(c, cle(), joueur, jour);
+      if (ph.garde !== null && o.besoins) o.besoins.phrase = true;
+      if (ph.garde !== null && figer) {
+        await c.query(ph.garde.texte, [...ph.garde.valeurs]);
       }
-      const ph = await phraseDuDimanche(c, cle(), joueur, jour, figeable);
       if (ph.phrase !== null) etapes.push({ id: 'phrase', type: 'phrase_semaine', phrase: typographier(ph.phrase), curseur: ph.curseur });
     }
 
@@ -874,8 +877,9 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
       async traiter(ctx) {
         if (!avecSession(ctx)) return { erreur: 'non_connecte' };
         // Une lecture qui fige un calcul (transaction.ts) : les titres du dimanche et Le Sans-Faute, écrits une fois, à la
-        // première lecture à partir de 18h11, puis relus tels quels ; de même Le Pas de Côté, dès 18h, et la lecture de la
-        // phrase de la semaine (../badges.ts). Rejouée, la lecture n'écrit plus rien.
+        // première lecture à partir de 18h11, puis relus tels quels ; de même Le Pas de Côté, dès 18h. La lecture de la
+        // phrase de la semaine se garde dès 18h, puis ses `nettes` seules se mettent à jour, si elles changent (une réponse
+        // en retard du joueur ; ../badges.ts). Rejouée, la lecture n'écrit plus rien.
         // En deux temps (« L'ORDRE DES VERROUS ») : le calcul sans rien écrire ; s'il y a à écrire, les verrous des joueurs,
         // puis des cercles, chacun en ordre croissant, puis le même calcul, qui écrit. Le plus souvent, rien n'est à écrire.
         // Une écriture qui croise un départ (tant que les départs ne prennent pas le verrou du cercle, lot 7) ou un état

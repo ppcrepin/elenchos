@@ -5,7 +5,7 @@
 //   redistribution (R4, J3), le jumeau (D-024, J2), « Sa raison » (R5), les points du jour et de la semaine, l'avis de
 //   chaque cercle (D-025, règle 10, seuil de trois, réponse en retard comprise), la révélation qui commence au vote d'une
 //   manche jamais ouverte (R10, J6), les titres du dimanche (règle 12, J7), figés à partir de 18h11, une fois, et la
-//   phrase de la semaine de Marie (règle 18, J7 ; lot 3), dont la lecture se garde à 18h11 ;
+//   phrase de la semaine de Marie (règle 18, J7 ; lot 3), dont la lecture se garde dès sa première lecture ;
 // - rien avant 18h (P-26) : 17:59:59 contre 18:00:00, la fiche d'un texte avant et après, les réponses inversées ;
 // - la reprise (E3), « déjà vu » et les compteurs du soir même (D-066, point 4) ;
 // - la ligne rouge : un membre d'un autre cercle ne reçoit rien ; le cas de Hugo (CONTRAT.md, partie 3) ;
@@ -550,7 +550,9 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       s.horloge.regler(A_PARIS(JOUR(6), 18, 10, 59));
       assert.deepEqual((await revelation('Marie')).etapes, etapesAttendues());
       assert.deepEqual(await titresEnBase(FAMILLE.id), [], 'avant 18h11, rien n’est écrit');
-      assert.deepEqual(await lectureGardee('Marie'), [], 'ni la lecture de la phrase');
+      // La lecture de la phrase, elle, se garde dès la première lecture qui montre la révélation : ce dimanche, aucune
+      // tension nette (règle 18 ; donnees.md ; lot 3, second tour de la revue, constat 1).
+      assert.deepEqual(await lectureGardee('Marie'), [{ jour: JOUR(6), nettes: 0 }]);
       assert.equal((await base.admin.query("SELECT 1 FROM journee_cercle WHERE jour = '2026-10-25'")).rowCount, 0);
 
       // À 18h11, deux lectures en même temps : une seule écrit.
@@ -566,7 +568,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       ]);
       assert.deepEqual(titres, attendus);
       assert.deepEqual(await titresEnBase(AMIS.id), [{ sorte: 'devin', membre: membre(AMIS.id, 'Marie'), texte: null }]);
-      // La lecture de la phrase : ce dimanche, aucune tension nette (règle 18 ; donnees.md).
+      // La lecture de la phrase ne change pas.
       assert.deepEqual(await lectureGardee('Marie'), [{ jour: JOUR(6), nettes: 0 }]);
       // Paul : ses cartes à lui (aucune ici), le vote et les auteurs de G, puis les mêmes titres.
       assert.deepEqual(p.etapes.filter((e) => e.type === 'titre' || e.type === 'surprise_semaine'), etapesAttendues().slice(5, 9));
