@@ -269,6 +269,11 @@ function horsErratum(t: TexteDuLot, sorte: 'revele' | 'repondu' | 'etiquette'): 
   return copie;
 }
 
+/** L'étiquette d'un texte, ce que le moteur en lit : la tension, le sens, et le pôle de chaque raison, par identifiant. */
+function etiquetteDuTexte(t: TexteDuLot): unknown {
+  return { tension: t.tension, sens: t.sens, poles: [...t.raisons].sort((a, b) => (a.id < b.id ? -1 : 1)).map((r) => [r.id, r.pole]) };
+}
+
 /** Contrôle le lot (C1 à C29, C31, puis C26 et C27), puis l'importe en une transaction (C30, C32). Ne lève que pour une
  *  panne de la base ; un refus est une issue. */
 export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<ResultatImport> {
@@ -320,6 +325,13 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
         if (nouveau === null || (ancien !== null && egal(ancien, nouveau))) throw new Refus('C30', 'texte ouvert changé sans erratum');
         if (ancien?.sorte === 'repondu' && nouveau.sorte !== 'repondu') throw new Refus('C30', 'erratum repondu changé de sorte');
         if (!egal(horsErratum(avant, nouveau.sorte), horsErratum(apres, nouveau.sorte))) throw new Refus('C30', 'champ hors de l’erratum');
+        // Une correction `repondu` garde l'étiquette du texte servi : sa tension, son sens, et le pôle de chaque raison,
+        // repérée par son identifiant (tout ce que le moteur lit d'un texte). On a répondu à ce texte-là, et la version
+        // corrigée n'est jamais resservie (règle 20 ; Contenu, 24 décembre, corrections du lundi ; Back-end, second avis,
+        // partie 3). Le côté d'une raison n'y entre pas.
+        if (nouveau.sorte === 'repondu' && !egal(etiquetteDuTexte(avant), etiquetteDuTexte(apres))) {
+          throw new Refus('C30', 'étiquette changée par un repondu');
+        }
         if (nouveau.sorte !== 'revele') retraitDemande = true;
       }
       // Le retrait des portraits et le recalcul des curseurs : hors de 15h–19h, jamais le dimanche (règle 20).

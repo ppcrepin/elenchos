@@ -185,6 +185,29 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Le « repondu », à 18h30 un lundi : refusé ; le mardi à 10h : accepté, avec la date du retrait.
       const repondu = avec('repondu', '2027-02-18', (t) => { t.lignes[1] = 'Une ligne vraiment corrigée.'; });
       await refuse(importer(repondu, instantParis('2027-02-22', 18, 30)), 'C30', 'heure du retrait');
+      await refuse(importer(repondu, instantParis('2027-02-21', 10, 0)), 'C30', 'heure du retrait'); // un dimanche
+      // Un « repondu » garde l'étiquette du texte servi (Contenu et Back-end, 24 décembre) : le pôle d'une raison, le
+      // sens, la tension. Le sens se change ici avec les côtés des raisons, pour que le texte tienne C13 : le côté d'une
+      // raison n'est pas dans l'étiquette, le sens l'est.
+      const mardi23 = instantParis('2027-02-23', 10, 0);
+      const autrement = (f: (t: any) => void) => avec('repondu', '2027-02-18', (t) => { t.lignes[1] = 'Une ligne vraiment corrigée.'; f(t); });
+      const raison = (t: any, id: string) => t.raisons.find((r: any) => r.id === id);
+      await refuse(importer(autrement((t) => {
+        const sansPole = raison(t, 'r2').pole === 'aucun';
+        raison(t, 'r2').pole = sansPole ? t.sens : 'aucun';
+        raison(t, 'r4').pole = sansPole ? 1 - t.sens : 'aucun';
+      }), mardi23), 'C30', 'étiquette changée par un repondu');
+      const inverser = (t: any) => {
+        t.sens = 1 - t.sens;
+        [raison(t, 'r1').cote, raison(t, 'r3').cote] = [raison(t, 'r3').cote, raison(t, 'r1').cote];
+      };
+      // T12, le texte S suivant, pas encore ouvert, s'inverse aussi : l'équilibre des sens tient (C23).
+      await refuse(importer(muter(autrement(inverser), (l) => inverser(texte(l, 'T12'))), mardi23), 'C30', 'étiquette changée par un repondu');
+      // La tension, sur un texte d'entrée (T01, S → T) : changée sur un texte du jour, elle romprait d'abord l'équilibre des
+      // sens du lot inventé (C23), qui ne porte que sur les textes du jour.
+      await refuse(importer(muter(repondu, (l) => {
+        Object.assign(texte(l, 'T01'), { tension: 'T', erratum: { date: '2027-02-18', sorte: 'repondu', texte: "Une correction inventée de l'entrée." } });
+      }), mardi23), 'C30', 'étiquette changée par un repondu');
       const mardi = instantParis('2027-02-23', 10, 0);
       assert.equal((await importer(repondu, mardi)).issue, 'importe');
       const l = (await base.admin.query('SELECT retire_des_portraits_le::text AS r, erratum FROM texte WHERE id = $1', ['T04'])).rows[0];
