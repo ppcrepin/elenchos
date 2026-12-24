@@ -137,6 +137,9 @@ REVOKE ALL ON FUNCTION cloison_a_un_cercle(uuid) FROM PUBLIC;
 -- - Elle part à l'accord, dans sa transaction : le déclencheur ci-dessous, après toute ligne d'accord qui le met à jour,
 --   par quelque chemin que ce soit (l'accord de 2.3, l'accord repris à Rejoindre, compte.ts). Avec le compte, par la clé
 --   étrangère. Sous la clé « carte: » du joueur, que le geste prend aussi : jamais de marque restée après l'accord.
+--   L'ordre des verrous (« L'ORDRE DES VERROUS », src/base/effacement.ts) : cette clé se prend en dernier, après les
+--   cercles et la clé « joueur: » qu'une transaction tiendrait déjà, et aucun verrou ne se prend après elle, sauf à la
+--   naissance d'un cercle de démonstration, sur des joueurs et un cercle neufs, que personne d'autre ne peut tenir.
 -- - Le message ne part pas tant que la marque est là ET que l'accord n'est pas à jour : `cloison_carte_refusee`, sous le
 --   module interne « cloison », dit seulement oui ou non au module de l'envoi, pour un joueur, à l'heure du tour
 --   (le planificateur n'a pas d'heure de la base : elle lui est passée). L'abonnement reste ; le soir de l'accord, le

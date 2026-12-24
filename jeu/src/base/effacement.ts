@@ -43,6 +43,15 @@ export type BilanEffacement = { joueurEfface: boolean; cerclesEffaces: number };
  * (membre_avant_entree, migration de cloisonnement), du figeage et de « Quitter ». Les cercles s'ordonnent par
  * identifiant, en texte, comme au figeage. Rend la liste prise, dans cet ordre. Reprendre un verrou déjà tenu ne
  * l'attend pas.
+ * La clé « carte: » d'un joueur (la carte d'accord montrée et pas acceptée, lot 7 ; migration `…-departs.sql`, partie 5)
+ * se prend en dernier : après les cercles et la clé « joueur: » qu'une transaction tiendrait déjà, et aucun verrou ne
+ * se prend après elle. Le geste de la carte (`POST /api/vu`, src/serveur/routes/reglages.ts) ne prend qu'elle ; le
+ * déclencheur de l'accord la prend à l'insertion d'un accord (l'accord de l'entrée, celui d'une session, l'accord repris
+ * à Rejoindre), et ces transactions ne prennent ensuite aucun verrou de cercle ni de joueur (revue de code du lot 7,
+ * troisième tour, remarque 1). Une seule exception, sans cycle possible : la naissance d'un cercle de démonstration
+ * (`demonstration_naitre`, migration de la démonstration) pose l'accord de chaque joueur inventé, puis sa place, donc
+ * les clés de ce cercle neuf ; ces joueurs et ce cercle sont tirés au hasard dans la transaction, et personne d'autre ne
+ * peut tenir leurs clés.
  */
 export async function verrouillerLesCercles(client: pg.ClientBase, cercles: Iterable<string>): Promise<string[]> {
   const liste = [...new Set([...cercles].map((k) => k.toLowerCase()))].sort();
