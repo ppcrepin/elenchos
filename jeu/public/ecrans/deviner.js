@@ -33,7 +33,7 @@ import {
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
 import { derniereReponse, friseDuJour } from './aujourdhui.js';
-import { bandeauArrivee, bandeauIncomplet } from './cercles.js';
+import { bandeauIncomplet } from './cercles.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
 /** @typedef {import('./type.js').Gestes} Gestes */
@@ -382,7 +382,7 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
     }
     return ecran({
       nom: 'deviner', onglets,
-      corps: [entete(a), repereEtVides(a), bandeauArrivee(a, g), bandeauIncomplet(a), label(nomDeLaManche(e)), h('div', { 'aria-busy': 'true' }), avis(memoire.avis)],
+      corps: [entete(a), repereEtVides(a), bandeauIncomplet(a), label(nomDeLaManche(e)), h('div', { 'aria-busy': 'true' }), avis(memoire.avis)],
     });
   }
   // Un geste parti sans réponse fige la manche jusqu'à l'unique renvoi ; s'il échoue aussi, les gestes se touchent de
@@ -424,7 +424,9 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
     corps: [
       entete(a),
       repereEtVides(a),
-      bandeauArrivee(a, g),
+      // Ni « Tu as rejoint {nom}. » ni « Ton cercle {nom} est créé. » : ils attendent Répondre ou l'attente (revue de code
+      // du lot A, constat 2 ; lotA-revue-reponses-ux.md, 2 c). Le premier n'est pas noté vu ici : le serveur le redonne
+      // jusqu'à ce qu'il s'affiche.
       bandeauIncomplet(a),
       // Le cercle et le texte d'hier sur une ligne ; la question, la rangée des réponses, puis la réponse, seule.
       h('div', { classe: 'small hier' },

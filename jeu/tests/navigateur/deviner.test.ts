@@ -253,6 +253,31 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
     }
   });
 
+  // « Tu as rejoint {nom}. » attend Répondre ou l'attente (lotA-revue-reponses-ux.md, 2 c) : sur Deviner, ni affiché ni
+  // noté vu ; le serveur le redonne, Répondre l'affiche et le note.
+  test('« Tu as rejoint Amis. » ne s’affiche pas sur Deviner, n’y est pas noté vu ; Répondre l’affiche et le note', async () => {
+    const TEXTE_DU_JOUR = { id: 'T05', titre: 'Des bancs dans chaque parc', lignes: ['Une ligne.', 'Une autre.', 'Une dernière.'] as const,
+      raisons: RAISONS.map((r) => ({ ...r })) };
+    const repondreEnsuite = aujourdhui({ type: 'repondre', rienADeviner: null, texte: TEXTE_DU_JOUR }, { arrivee: { cercle: AMIS } });
+    const srv = serveur({ avant: aujourdhui(manche(), { arrivee: { cercle: AMIS } }), apresValider: repondreEnsuite });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await o.page.waitForSelector('.guess');
+      await o.page.waitForTimeout(200);
+      assert.ok(!(await texte(o.page)).includes('Tu as rejoint'), 'pas sur Deviner');
+      assert.deepEqual(srv.corpsDe('POST /api/vu'), [], 'pas noté vu');
+      await allerA(o.page, 3);
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await attendreEcran(o.page, 'repondre');
+      await attendre(async () => (await texte(o.page)).includes('Tu as rejoint Amis.'));
+      await attendre(async () => srv.corpsDe('POST /api/vu').length === 1);
+      assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'arrivee', cercle: AMIS.id }]);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('« Relire » montre le texte d’hier dans une feuille, qui se referme', async () => {
     const srv = serveur({ avant: aujourdhui(manche()) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });

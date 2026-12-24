@@ -365,6 +365,49 @@ describe('le créateur, après Inviter (onboarding.md, étape 6)', () => {
     });
   }
 
+  // Aujourd'hui sur Deviner : le bandeau attend Répondre, puis vit le temps d'un Aujourd'hui (lotA-revue-reponses-ux.md, 2 c).
+  test('5.1, puis Inviter, puis « Plus tard », Aujourd’hui sur Deviner : pas de bandeau ; il attend Répondre, puis part', async () => {
+    let valide = false;
+    const srv = serveur({
+      etat: { ...ETAT, parcours: { etape: 'nommer_cercle', premierCercle: true } }, apresCreation: ETAT,
+      aujourdhui: () => enveloppe(valide ? REPONDRE : DEVINER),
+    });
+    const api = (d: Demande) => {
+      if (d.route !== 'POST /api/deviner/valider') return srv.repondre(d);
+      valide = true;
+      return enveloppe(REPONDRE);
+    };
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api });
+    try {
+      await attendreEcran(o.page, 'nommer_cercle');
+      await o.page.getByLabel('Nom du cercle').fill('Les Martin');
+      await o.page.getByRole('button', { name: 'Créer le cercle' }).click();
+      await o.page.waitForSelector('section[data-ecran="inviter"] b');
+      await o.page.getByRole('button', { name: 'Plus tard', exact: true }).click();
+      await attendreEcran(o.page, 'deviner');
+      await o.page.waitForSelector('.guess');
+      await new Promise((r) => setTimeout(r, 200));
+      assert.equal(await o.page.locator('.band', { hasText: 'est créé' }).count(), 0, 'pas sur Deviner');
+      // « Valider » : l'état relu, Aujourd'hui rechargé, Répondre ; le bandeau s'y affiche.
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await attendreEcran(o.page, 'repondre');
+      await attendre(async () => (await o.page.locator('.band', { hasText: 'Ton cercle Les Martin est créé.' }).count()) === 1);
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
+      await o.page.getByRole('button', { name: '← Relire le texte' }).click();
+      await attendreEcran(o.page, 'repondre');
+      assert.equal(await o.page.locator('.band', { hasText: 'Ton cercle Les Martin est créé.' }).count(), 1, 'redessiné sans recharger : il reste');
+      // Le chargement suivant l'efface.
+      const avant = srv.compte('GET /api/aujourdhui');
+      await o.page.evaluate(`window.dispatchEvent(new Event('online'))`);
+      await attendre(async () => srv.compte('GET /api/aujourdhui') > avant);
+      await attendre(async () => (await o.page.locator('.band', { hasText: 'est créé' }).count()) === 0);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('« + Créer un cercle » de 5.6, puis « Plus tard » : retour sur Le Cercle, sans bandeau sur Aujourd’hui', async () => {
     const srv = serveur({ aujourdhui: () => enveloppe(REPONDRE) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
