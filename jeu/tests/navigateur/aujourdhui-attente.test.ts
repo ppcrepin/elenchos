@@ -579,6 +579,37 @@ describe('le message de 18h réussi ou refusé : la ligne d’annonce de la cart
       }
     }
   });
+  // Elle ne prend la main qu'à son apparition (revue de code du sixième tour du lot A, remarque 9) : un redessin ensuite
+  // (le réseau revenu, l'état relu, comme au retour au premier plan) ne la lui rend pas, et VoiceOver ne la relit pas.
+  for (const f of [SE, A640]) test(`${f.nom} : « C’est fait. À 18h. » prend la main à son apparition ; l’écran redessiné ensuite, elle ne la reprend pas`, async () => {
+    const journal: string[] = [];
+    const etats = () => journal.filter((x) => x === 'GET /api/etat').length;
+    const o = await ouvrir(attente(), { format: f, apresDemande: 'accepte', journal });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      await o.page.evaluate(`window.__prises = 0; document.addEventListener('focusin', (e) => {
+        if (e.target instanceof HTMLElement && e.target.matches('.soiree-message p[role="status"]')) window.__prises += 1; }, true)`);
+      await o.page.getByRole('button', { name: BOUTON }).focus();
+      await o.page.keyboard.press('Enter');
+      await o.page.locator('.soiree-message p[role="status"]', { hasText: 'C’est fait. À 18h.' }).waitFor({ timeout: 3000 });
+      await o.page.waitForTimeout(200);
+      // À son apparition : la ligne a la main (le geste fini, ses derniers dessins la lui gardent).
+      assert.equal((await lire(o.page)).main, 'la ligne');
+      const prises = await o.page.evaluate('window.__prises') as number;
+      assert.ok(prises >= 1, 'à son apparition');
+      // L'écran entier redessiné, plus tard : le réseau revient, l'état se relit (deux dessins, comme au retour au
+      // premier plan). La ligne est toujours là, et ne reprend pas la main.
+      const avant = etats();
+      await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+      await attendre(async () => etats() > avant, 2000);
+      await o.page.waitForTimeout(800);
+      assert.equal((await lire(o.page)).texte, 'C’est fait. À 18h.');
+      assert.equal(await o.page.evaluate('window.__prises'), prises, 'pas aux redessins suivants');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
   test('Android 360 × 640, dans Chrome : au clavier, Entrée sur le bouton ; « C’est fait. À 18h. » a la main, sans contour', async () => {
     const o = await ouvrir(attente(), { format: A640, apresDemande: 'accepte' });
     try {

@@ -252,7 +252,12 @@ function rendre() {
   const touche = dernierTouche !== null && racine.contains(dernierTouche) && dernierTouche.closest('.feuille-fond') === null
     ? repererOuvreur(dernierTouche, racine) : null;
   const actif = document.activeElement;
-  const ouvreurTenu = actif instanceof HTMLElement && racine.contains(actif) && actif.hasAttribute('data-ouvre') ? repererOuvreur(actif, racine) : null;
+  // Un bouton ou un lien tient sa marque d'un dessin à l'autre. La ligne qui prend la marque d'un bouton parti (« C'est
+  // fait. À 18h. », ecrans/repondre.js) ne la tient que pendant le geste qui l'a fait paraître (`messageEnCours`) : la
+  // lui rendre à un redessin plus tard (un retour au premier plan) la ferait relire par VoiceOver (revue de code du
+  // sixième tour du lot A, remarque 9).
+  const ouvreurTenu = actif instanceof HTMLElement && racine.contains(actif) && actif.hasAttribute('data-ouvre')
+    && (actif.matches('button, a') || messageEnCours) ? repererOuvreur(actif, racine) : null;
   racine.replaceChildren(dessiner(v, gestes));
   // L'état du système de la carte du soir reste jusqu'au toucher suivant, ou jusqu'à ce que le joueur quitte l'attente
   // (carte-du-soir-etat-systeme-ux.md) : l'attente quittée, il s'en va. Un redessin de l'attente le garde.
@@ -433,11 +438,15 @@ async function preparerMessage() {
   if (vue.message.accord === 'accorde' && !memoire.abonnementEnvoye) await abonner(false);
 }
 
+/** Le geste « Recevoir le message de 18h » est en cours, de son toucher à son dernier dessin (`rendre`). */
+let messageEnCours = false;
+
 /** Le toucher sur « Recevoir le message de 18h » : la seule demande d'accord à iOS. */
 async function recevoirMessage() {
   if (gestes.web) { await recevoirDansLeNavigateur(gestes.web); return; }
   if (vue.occupe) return;
   vue.occupe = true;
+  messageEnCours = true;
   vue.message.avis = null;
   rendre();
   try {
@@ -448,6 +457,7 @@ async function recevoirMessage() {
   } finally {
     vue.occupe = false;
     rendre();
+    messageEnCours = false;
   }
 }
 
@@ -674,6 +684,7 @@ async function demarrerDansLeNavigateur(infos, web) {
 async function recevoirDansLeNavigateur(web) {
   if (memoire.accordEnCours) return;
   memoire.accordEnCours = true;
+  messageEnCours = true;
   vue.message.avis = null;
   rendre();
   const rien = setTimeout(() => { vue.message.avis = W.message.rienAffiche; rendre(); }, RIEN_AFFICHE_MS);
@@ -688,6 +699,7 @@ async function recevoirDansLeNavigateur(web) {
     clearTimeout(rien);
     memoire.accordEnCours = false;
     rendre();
+    messageEnCours = false;
   }
 }
 

@@ -405,7 +405,8 @@ function blocMessage(vue, g) {
     // Ce qui s'est passé (« C'est fait. À 18h. », le refus, ou le navigateur qui ne peut pas) prend la ligne d'annonce
     // de la carte, que VoiceOver lit quand elle paraît, et la main du bouton parti : la ligne porte sa marque (app.js,
     // `retrouverOuvreur`). Sans cela, la main tombait sur la page (revue de code du cinquième tour du lot A, constat 4).
-    // Le dessin ne change pas : celui de la petite phrase de la carte.
+    // Elle ne la prend qu'à son apparition, pas aux redessins suivants (app.js, `ouvreurTenu`). Le dessin ne change pas :
+    // celui de la petite phrase de la carte.
     const ligne = h('p', { classe: 'p', role: 'status', tabindex: -1, 'data-ouvre': 'message-18h' }, t(dit));
     return h('div', { classe: 'soiree-message' }, ligne, avis(etatDuSysteme(m.avis) ? null : m.avis));
   }
