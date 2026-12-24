@@ -1003,4 +1003,30 @@ describe('J10 · Semaine 14 : un départ, une arrivée, un texte corrigé', () =
     const p = { ...portrait([]), P: curseurDepuis(F(17, 2), F(15, 2)), L: curseurDepuis(9, 1) };
     assert.equal(phraseDimanche({ portrait: p, annonceesAuparavant: ['P'], reponsesSemaine: [] }).cas, 'nette');
   });
+
+  test('L, annoncée, n’est plus nette : elle sort des tensions annoncées ; redevenue nette, elle est annoncée de nouveau ; relue le même dimanche, seule la tension du jour se redit, encore nette (D-122 ; Game design, 24 décembre, option 1)', () => {
+    const P = curseurDepuis(F(17, 2), F(15, 2));
+    const plusNette = { ...portrait([]), P, L: curseurDepuis(7, 1) };
+    const nette = { ...portrait([]), P, L: curseurDepuis(9, 1) };
+    // Le dimanche qui suit le texte N corrigé : L était annoncée, elle ne l'est plus. Rien en lice.
+    const sortie = phraseDimanche({ portrait: plusNette, annonceesAuparavant: ['P', 'L'], reponsesSemaine: [] });
+    assert.deepEqual(sortie.annoncees, ['P']);
+    assert.deepEqual(sortie.enLice, []);
+    // Redevenue nette un dimanche d'après : la lecture gardée ne la tient plus, elle est annoncée de nouveau.
+    const retour = phraseDimanche({ portrait: nette, annonceesAuparavant: sortie.annoncees, reponsesSemaine: [] });
+    assert.deepEqual([retour.cas, retour.tension, retour.annoncees], ['nette', 'L', ['P', 'L']]);
+    // Relue le même dimanche, jusqu'au lundi 18h : la tension du jour, encore nette, est redite.
+    const redite = phraseDimanche({ portrait: nette, annonceesAuparavant: ['P'], reponsesSemaine: [], relue: { tension: 'L' } });
+    assert.deepEqual([redite.cas, redite.tension, redite.annoncees], ['nette', 'L', ['P', 'L']]);
+    // Plus nette à la relecture : aucune tension annoncée, et elle sort.
+    const perdue = phraseDimanche({ portrait: plusNette, annonceesAuparavant: ['P'], reponsesSemaine: [], relue: { tension: 'L' } });
+    assert.deepEqual([perdue.cas, perdue.annoncees, perdue.enLice], ['aucune', ['P'], []]);
+    // La première lecture n'annonçait rien : une tension devenue nette depuis attend le dimanche suivant.
+    const attend = phraseDimanche({ portrait: nette, annonceesAuparavant: ['P'], reponsesSemaine: [], relue: { tension: null } });
+    assert.deepEqual([attend.cas, attend.annoncees, attend.enLice], ['aucune', ['P'], []]);
+    // Son centre devenu exactement 1/2 : « le plus souvent » serait faux, elle n'est pas redite ; nette, elle reste
+    // annoncée.
+    const milieu = phraseDimanche({ portrait: { ...nette, L: curseurDepuis(8, 4) }, annonceesAuparavant: ['P'], reponsesSemaine: [], relue: { tension: 'L' } });
+    assert.deepEqual([milieu.cas, milieu.annoncees], ['aucune', ['P', 'L']]);
+  });
 });
