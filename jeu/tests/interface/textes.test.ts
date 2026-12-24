@@ -145,22 +145,24 @@ test('l’âge minimum, réglé dans textes/age.js seul : le bouton de la carte 
   assert.equal(ligne.includes('sans tes parents'), AGE_MINIMUM === 15);
 });
 
-test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmations.md) : 70 lignes, 6 contacts, le limiteur, le « déjà vu » et la marque de la carte refusée à leur place, un chemin qui suit les noms de l’application', () => {
+test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmations.md) : 76 lignes, 6 contacts, le limiteur, le « déjà vu » et la marque de la carte refusée à leur place, un chemin qui suit les noms de l’application', () => {
   type N6 = { enBref: readonly string[]; sections: readonly { titre: string; lignes: readonly string[] }[] };
   const R = TEXTES.reglages as { n6: N6; titre: string; tesDonnees: string; emporter: { lien: string }; finDuTest: { texte: string }; duree: string };
   const lignes = [...R.n6.enBref, ...R.n6.sections.flatMap((x) => x.lignes)];
   // Les 69 lignes de sortie/juridique.md, 2.1, plus celle du limiteur, moins les deux à condition (TestFlight, « Quitter »),
   // plus la 2e ligne de « Tes droits », coupée en deux pour l'écran (D-115, point 2 ; test suivant), plus la marque de la
   // carte refusée (reglages-aucun-message-ux.md, 3 ; reglages-aucun-message-juridique.md, 2), pas encore dans
-  // sortie/juridique.md.
-  assert.equal(lignes.length, 70);
+  // sortie/juridique.md : 70. Plus les six lignes nouvelles du jeu entier (mots-jeu-entier.md, 10.1, intégration 3) : la
+  // marque d'un cercle quitté, la note des départs, le curseur d'un proche, « Ses surprises », la ligne de « Quitter »,
+  // celle des tempéraments.
+  assert.equal(lignes.length, 76);
   // Le décompte que vérifie aussi `/confidentialite` (tests/socle/pages-sans-base.test.ts).
   assert.equal(lignes.join('\n').split('{contact}').length - 1, 6);
   // Le limiteur (D-077, point 8), entre les copies de secours et la trace de l'hébergeur.
   const duree = R.n6.sections.find((x) => x.titre === 'Combien de temps')?.lignes ?? [];
   const i = duree.findIndex((l) => l.startsWith('Pour se protéger de qui envoie trop de demandes à la fois'));
   assert.ok(i > 0, 'la ligne du limiteur est dans « Combien de temps »');
-  assert.ok(duree[i - 1]?.startsWith('Après un effacement, les copies de secours'), duree[i - 1]);
+  assert.ok(duree[i - 1]?.startsWith('Après un effacement, ou quand tu quittes un cercle, les copies de secours'), duree[i - 1]);
   assert.ok(duree[i + 1]?.startsWith('L’hébergeur garde aussi, de son côté'), duree[i + 1]);
   // Le « déjà vu » (Juridique, 23 décembre 2026 : rapports/juridique-apres-d098.md, point 2), juste après les réponses,
   // mot pour mot comme dans sortie/juridique.md, 2.1.

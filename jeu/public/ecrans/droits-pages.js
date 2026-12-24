@@ -21,8 +21,8 @@
 //
 // Juridique a confirmé la forme dessinée (D-115, point 2 ; rapports/qui-duree-droits-pages-juridique.md), à une
 // condition : les onze parties s'ouvrent.
-// - `QDD_EN_PAGES` : faux, les Réglages et la carte gardent N6 d'un seul tenant ; vrai, cette forme. Il reste faux
-//   jusqu'à l'intégration 3, qui l'allume avec le texte de la partie 10.1 du fichier des mots ;
+// - `QDD_EN_PAGES` : faux, les Réglages et la carte gardent N6 d'un seul tenant ; vrai, cette forme. Allumé depuis
+//   l'intégration 3, avec le texte de la partie 10.1 du fichier des mots ;
 // - `PARTIES_CONSTRUITES` : les parties qui s'ouvrent, les onze. Jamais moins avec `QDD_EN_PAGES` vrai : un titre du
 //   sommaire qui ne mène nulle part rendrait sa partie inaccessible (RGPD, articles 12.1 et 13 ; Juridique, 1.3 et 1.4).
 //   tests/interface/textes.test.ts échoue sinon.
@@ -42,9 +42,9 @@ import { partiesDeN6 } from './reglages.js';
  *   main: 'titre' | 'ligne' | 'sommaire' | null }} Lecture
  */
 
-/** La forme en pages, à la place de N6 d'un seul tenant. Faux jusqu'à l'intégration 3, qui l'allume avec le texte de la
- *  partie 10.1 du fichier des mots. */
-export const QDD_EN_PAGES = false;
+/** La forme en pages, à la place de N6 d'un seul tenant. Allumée à l'intégration 3, avec le texte de la partie 10.1 du
+ *  fichier des mots (relue par Cohérence et par le Vérificateur), et « Quitter un cercle ». */
+export const QDD_EN_PAGES = true;
 /** Les parties qui s'ouvrent, dans l'ordre : les onze, condition de Juridique pour allumer `QDD_EN_PAGES`. */
 export const PARTIES_CONSTRUITES = 11;
 

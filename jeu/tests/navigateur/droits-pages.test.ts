@@ -1,6 +1,6 @@
 // « Qui, durée, droits » en pages (D-115, point 2 ; mots-jeu-entier.md, partie 10.5 ; public/ecrans/droits-pages.js),
-// dans Chromium, le réglage `QDD_EN_PAGES` allumé pour l'essai (Juridique a confirmé la forme dessinée ; il reste éteint
-// jusqu'à l'intégration 3, avec le texte de la partie 10.1 du fichier des mots) :
+// dans Chromium, le réglage `QDD_EN_PAGES` allumé, tel qu'il part depuis l'intégration 3, avec le texte de la partie
+// 10.1 du fichier des mots (Juridique a confirmé la forme dessinée) ; éteint par un remplacement, N6 d'un seul tenant :
 // - l'ouverture, dans les Réglages : « ← Tes données », le titre, l'« En bref » avec ses blancs, puis les onze titres,
 //   soulignés, lus comme une liste nommée « Sommaire », les « · » cachés de VoiceOver ; les onze s'ouvrent (la
 //   condition de Juridique) ;
@@ -12,9 +12,10 @@
 // - dans la feuille de la carte d'accord : les mêmes écrans, sans les onglets ; « Fermer » en haut à droite sur chaque
 //   écran, à la même place, seul sur la rangée de l'ouverture ; il ramène à la carte et à ses deux boutons ;
 // - revenu au sommaire, la main sur le titre de la partie qu'on vient de lire ; « 1 sur 3 » à 4,5 pour 1 au moins ;
-// - les onze parties, écran par écran, dans les Réglages et dans la feuille, avec le texte d'aujourd'hui et avec le texte
-//   prévu (n6-prevu.ts, partie 10.1 du fichier des mots), et avec les lignes du navigateur : chaque ligne une fois, dans
-//   l'ordre, chaque écran dans la marge de D-112, le vérificateur d'écran sur chacun.
+// - les onze parties, écran par écran, dans les Réglages et dans la feuille, avec le texte construit (partie 10.1 du
+//   fichier des mots, posée à l'intégration 3 ; le module du texte prévu, n6-prevu.ts, s'en est allé avec elle), et avec
+//   les lignes du navigateur : chaque ligne une fois, dans l'ordre, chaque écran dans la marge de D-112, le vérificateur
+//   d'écran sur chacun ; la plus haute des pages, mesurée, et sa marge.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -26,12 +27,13 @@ import { TEXTES as TEXTES_PAGE } from '../../public/textes.js';
 // @ts-expect-error -- les mots de la porte web, un module de l'interface, sans déclaration pour les tests.
 import { WEB as WEB_PAGE } from '../../web/textes-web.js';
 import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Theme } from './harnais.ts';
-import { partiesPrevues, remplacementsPrevus, type Partie } from './n6-prevu.ts';
 
 after(fermerLesNavigateurs);
 
 const COMPTE = 'C'.repeat(43);
-const EN_PAGES = { fichier: 'ecrans/droits-pages.js', de: 'export const QDD_EN_PAGES = false;', par: 'export const QDD_EN_PAGES = true;' };
+/** Le réglage éteint : N6 d'un seul tenant (la forme d'avant l'intégration 3, gardée dans le code). */
+const ETEINT = { fichier: 'ecrans/droits-pages.js', de: 'export const QDD_EN_PAGES = true;', par: 'export const QDD_EN_PAGES = false;' };
+type Partie = { readonly titre: string; readonly lignes: readonly string[] };
 /** Un nom de 30 signes et une adresse de 40 et plus (mots-jeu-entier.md, 10.5, précisions de Juridique). */
 const DROITS = { responsable: 'Camille-Alexandrine Exemple-Du', prenom: 'Camille-Alexandrine', contact: 'contact-elenchos-k4-longue@exemple.invalid' };
 type Mots = { reglages: { n6: { titre: string; enBref: readonly string[]; sections: readonly { titre: string; lignes: readonly string[] }[] } }; entree: { carte: { accepter: string; refuser: string } } };
@@ -74,9 +76,9 @@ async function attendre(p: PageOuverte, expression: string) {
 
 /** L'iPhone SE de D-112, 375 × 667, barre d'état de 20 px (la taille `iphoneSE` du harnais est l'ancien, 320 × 568) ;
  *  `barre: 0` : Chrome à 375 × 667, sans barre d'état. */
-async function ouvrirSE(o: { theme?: Theme; carte?: boolean; remplacer?: { fichier: string; de: string; par: string }[]; barre?: number } = {}): Promise<PageOuverte> {
+async function ouvrirSE(o: { theme?: Theme; carte?: boolean; remplacer?: { fichier: string; de: string; par: string }[]; barre?: number; ecran?: { width: number; height: number } } = {}): Promise<PageOuverte> {
   const p = await ouvrirPage({
-    taille: 'iphoneSE', ecran: { width: 375, height: 667 }, theme: o.theme, api: serveur(), remplacer: o.remplacer ?? [EN_PAGES],
+    taille: 'iphoneSE', ecran: o.ecran ?? { width: 375, height: 667 }, theme: o.theme, api: serveur(), remplacer: o.remplacer ?? [],
     pont: o.carte ? { jeton: null, adresseAuLancement: `${ADRESSE}/invitation#lien=${'L'.repeat(43)}` } : { jeton: COMPTE },
   });
   const cdp = await p.contexte.newCDPSession(p.page);
@@ -126,8 +128,13 @@ async function versLaFeuille(p: PageOuverte) {
   await p.page.locator('.feuille .sommaire-n6').waitFor();
 }
 
-/** La règle du garde-fou de D-112 : la zone (le corps, ou ce qui défile dans la feuille) tient avec 24 px de marge. */
-async function tient(p: PageOuverte, zone: 'corps' | 'feuille') {
+/** Les hauteurs mesurées par `tient`, pendant la lecture des onze parties : le cas (`ici`), la partie (`partie`), puis
+ *  chaque écran (`mesures`), pour dire la plus haute des pages et sa marge. */
+const releve: { ici: string | null; partie: string | null; mesures: { ou: string; contenu: number; visible: number }[] } = { ici: null, partie: null, mesures: [] };
+
+/** La règle du garde-fou de D-112 : la zone (le corps, ou ce qui défile dans la feuille) tient avec 24 px de marge.
+ *  `exiger` faux : la mesure seule, relevée, sans la règle (l'ouverture en 360 × 640, plus bas). */
+async function tient(p: PageOuverte, zone: 'corps' | 'feuille', exiger = true) {
   const { contenu, visible } = await p.page.evaluate(`document.fonts.ready.then(() => {
     if (${JSON.stringify(zone)} === 'feuille') {
       const f = document.querySelector('.feuille-defile');
@@ -144,7 +151,11 @@ async function tient(p: PageOuverte, zone: 'corps' | 'feuille') {
     c.style.flex = '';
     return { contenu, visible };
   })`) as { contenu: number; visible: number };
-  assert.ok(contenu <= visible - 24 + 1, `${Math.round(contenu)} px de contenu pour ${visible} px visibles`);
+  if (releve.ici !== null) {
+    const ou = `${releve.ici}, ${releve.partie ?? 'l’ouverture'}`;
+    releve.mesures.push({ ou: `${ou}, écran ${releve.mesures.filter((m) => m.ou.startsWith(`${ou}, écran `)).length + 1}`, contenu, visible });
+  }
+  if (exiger) assert.ok(contenu <= visible - 24 + 1, `${Math.round(contenu)} px de contenu pour ${visible} px visibles`);
 }
 
 /** Les lignes de la partie sur l'écran, et ce qu'il porte : « n sur total », les gestes de page. */
@@ -336,7 +347,7 @@ describe('« Qui, durée, droits » en pages, dans les Réglages', () => {
   });
 
   test('le réglage éteint : N6 d’un seul tenant, comme avant', async () => {
-    const p = await ouvrirSE({ remplacer: [] });
+    const p = await ouvrirSE({ remplacer: [ETEINT] });
     try {
       await attendreEcran(p.page, 'aujourdhui');
       await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
@@ -424,16 +435,18 @@ describe('« Qui, durée, droits » en pages, dans la feuille de la carte d’ac
 /** Les onze parties, une à une depuis le sommaire, écran par écran : l'« En bref » attendu ; chaque partie, toutes ses
  *  lignes une fois, dans l'ordre, entières, son titre sur chaque écran, « n sur total », les gestes de page, la marge de
  *  D-112 et le vérificateur d'écran sur chaque écran ; revenu au sommaire, la main sur la partie lue. */
-async function lireLesOnze(p: PageOuverte, zone: 'corps' | 'feuille', attendu: { enBref: readonly string[]; sections: readonly Partie[] }) {
+async function lireLesOnze(p: PageOuverte, zone: 'corps' | 'feuille', attendu: { enBref: readonly string[]; sections: readonly Partie[] }, ouvertureTenue = true) {
   const enBref = await p.page.evaluate(`[...document.querySelectorAll('.box p')].map((e) => e.textContent)`) as string[];
   assert.deepEqual(enBref.map(plat), attendu.enBref.map(remplie), 'l’« En bref »');
-  await tient(p, zone);
+  await tient(p, zone, ouvertureTenue);
   assert.deepEqual(await verifierEcran(p.page), [], 'l’ouverture');
   assert.equal(await p.page.locator('.sommaire-n6 li > button').count(), 11, 'onze titres qui s’ouvrent');
   const nombres: string[] = [];
   for (const s of attendu.sections) {
     await p.page.locator('.sommaire-n6').getByRole('button', { name: s.titre, exact: true }).click();
+    releve.partie = s.titre;
     const ecrans = await lireLaPartie(p, zone, true);
+    releve.partie = null;
     assert.deepEqual(ecrans.flatMap((e) => e.lignes).map(plat), s.lignes.map(remplie), `« ${s.titre} » : toutes ses lignes, dans l’ordre, entières`);
     ecrans.forEach((e, k) => {
       assert.ok(e.lignes.length >= 1, `« ${s.titre} », écran ${k + 1} : une ligne au moins`);
@@ -448,39 +461,76 @@ async function lireLesOnze(p: PageOuverte, zone: 'corps' | 'feuille', attendu: {
   return nombres;
 }
 
-describe('« Qui, durée, droits » en pages : les onze parties, le texte d’aujourd’hui et le texte prévu', () => {
-  const AUJOURDHUI = { enBref: N.enBref, sections: N.sections };
-  const PREVU = partiesPrevues(N.enBref, N.sections);
-  const cas: { nom: string; carte: boolean; theme: Theme; texte: 'aujourd’hui' | 'prévu'; navigateur?: true }[] = [
-    { nom: 'dans les Réglages', carte: false, theme: 'clair', texte: 'aujourd’hui' },
-    { nom: 'dans les Réglages', carte: false, theme: 'sombre', texte: 'prévu' },
-    { nom: 'dans la feuille de la carte', carte: true, theme: 'sombre', texte: 'aujourd’hui' },
-    { nom: 'dans la feuille de la carte', carte: true, theme: 'clair', texte: 'prévu' },
-    { nom: 'dans les Réglages, lignes du navigateur, Chrome 375 × 667', carte: false, theme: 'clair', texte: 'prévu', navigateur: true },
-    { nom: 'dans la feuille de la carte, lignes du navigateur, Chrome 375 × 667', carte: true, theme: 'clair', texte: 'prévu', navigateur: true },
+describe('« Qui, durée, droits » en pages : les onze parties, le texte construit, en 375 × 667 et 360 × 640', () => {
+  const CONSTRUIT = { enBref: N.enBref, sections: N.sections };
+  const cas: { nom: string; carte: boolean; theme: Theme; navigateur?: true; petit?: true }[] = [
+    { nom: 'dans les Réglages, iPhone SE', carte: false, theme: 'clair' },
+    { nom: 'dans les Réglages, iPhone SE', carte: false, theme: 'sombre' },
+    { nom: 'dans la feuille de la carte, iPhone SE', carte: true, theme: 'sombre' },
+    { nom: 'dans la feuille de la carte, iPhone SE', carte: true, theme: 'clair' },
+    { nom: 'dans les Réglages, lignes du navigateur, Chrome 375 × 667', carte: false, theme: 'clair', navigateur: true },
+    { nom: 'dans la feuille de la carte, lignes du navigateur, Chrome 375 × 667', carte: true, theme: 'clair', navigateur: true },
+    { nom: 'dans les Réglages, 360 × 640', carte: false, theme: 'clair', petit: true },
+    { nom: 'dans la feuille de la carte, 360 × 640', carte: true, theme: 'sombre', petit: true },
+    { nom: 'dans les Réglages, lignes du navigateur, Chrome 360 × 640', carte: false, theme: 'clair', navigateur: true, petit: true },
+    { nom: 'dans la feuille de la carte, lignes du navigateur, Chrome 360 × 640', carte: true, theme: 'clair', navigateur: true, petit: true },
   ];
-  test('le texte prévu change bien N6 : onze lignes remplacées, chacune une fois dans reglages.js ; chaque ligne une fois, la marque de la carte comprise', () => {
-    assert.equal(remplacementsPrevus().length, 11);
-    assert.notDeepEqual(PREVU.enBref, N.enBref);
-    assert.equal(PREVU.sections.length, 11);
+  test('le texte construit (partie 10.1, intégration 3) : chaque ligne une fois, la marque de la carte comprise ; les lignes de « Quitter » et du jeu entier sont là', () => {
+    assert.equal(N.sections.length, 11);
     // Revue des phases 3 et 4, constat 5 : la marque de la carte refusée était là deux fois, sous deux formes.
-    const toutes = [...PREVU.enBref, ...PREVU.sections.flatMap((x) => x.lignes)];
+    const toutes = [...N.enBref, ...N.sections.flatMap((x) => x.lignes)];
     assert.equal(new Set(toutes).size, toutes.length, 'aucune ligne deux fois');
     assert.equal(toutes.filter((x) => /nouvelle carte d’accord/.test(x)).length, 1, 'la marque de la carte, une fois');
     assert.equal(toutes.filter((x) => /une marque qui le dit/.test(x)).length, 2, 'la marque de la carte et celle d’un cercle quitté');
+    // « Tant que quelqu’un y est encore » : la ligne de « Quitter » et celle de « Tout effacer » (D-121 point 2).
+    assert.equal(toutes.filter((x) => x.includes('sous « un ancien membre », tant que quelqu’un y est encore')).length, 2);
+    for (const debut of ['Si tu as quitté un cercle : une marque', 'Quand tu quittes un cercle, le jeu note aussi', 'Dans Moi, ton portrait bouge dès ta réponse du jour.',
+      'Dans Le Cercle, en touchant ton visage', 'Si tu quittes un cercle (Moi › Réglages › Quitter)', 'Quand tu quittes un cercle, les tempéraments',
+      'Si ton entrée s’arrête avant que ton compte soit créé, tes réponses', 'Si ton entrée s’arrête avant que ton compte soit créé : 7 jours.']) {
+      assert.equal(toutes.filter((x) => x.startsWith(debut)).length, 1, debut);
+    }
+    // Les formes d'avant ne restent nulle part.
+    for (const avant of ['Avec une prochaine mise à jour', 'Pour l’instant, personne d’autre que toi ne le voit', 'Si tu t’arrêtes avant de créer ton compte',
+      'Avec les mises à jour qui les apportent', 'chacun voit la même chose de toi', 'disparaissent en quatre semaines environ']) {
+      assert.equal(toutes.filter((x) => x.includes(avant)).length, 0, avant);
+    }
   });
   for (const c of cas) {
-    test(`${c.nom}, texte ${c.texte}, ${c.theme}${c.navigateur ? '' : ', iPhone SE'}`, async () => {
-      const remplacer = [EN_PAGES, ...(c.navigateur ? LIGNES_DU_NAVIGATEUR : []), ...(c.texte === 'prévu' ? remplacementsPrevus() : [])];
-      const p = await ouvrirSE({ carte: c.carte, theme: c.theme, remplacer, ...(c.navigateur ? { barre: 0 } : {}) });
+    test(`${c.nom}, ${c.theme}`, async () => {
+      const remplacer = c.navigateur ? LIGNES_DU_NAVIGATEUR : [];
+      const p = await ouvrirSE({ carte: c.carte, theme: c.theme, remplacer, ...(c.navigateur || c.petit ? { barre: 0 } : {}), ...(c.petit ? { ecran: { width: 360, height: 640 } } : {}) });
       try {
         if (c.carte) await versLaFeuille(p);
         else await versLOuverture(p);
-        const texte = c.texte === 'prévu' ? PREVU : AUJOURDHUI;
-        await lireLesOnze(p, c.carte ? 'feuille' : 'corps', { enBref: texte.enBref, sections: c.navigateur ? versLeNavigateur(texte.sections) : texte.sections });
+        releve.ici = `${c.nom} (${c.theme})`;
+        await lireLesOnze(p, c.carte ? 'feuille' : 'corps', { enBref: CONSTRUIT.enBref, sections: c.navigateur ? versLeNavigateur(CONSTRUIT.sections) : CONSTRUIT.sections }, !c.petit);
       } finally {
+        releve.ici = null;
         await p.fermer();
       }
     });
   }
+  // L'ouverture ne se coupe pas : en 360 × 640, avec le nom de 30 signes et l'adresse de 42 de ces tests, elle ne tient
+  // pas la marge de D-112 (intégration 3 : 15 px dans les Réglages ; dans la feuille, elle défile). Elle est mesurée et
+  // dite, pas exigée : le resserrement est à UX et à la Direction artistique (mots-jeu-entier.md, 10.5 : « elle perd
+  // d'abord de l'espacement, jamais un titre ni une ligne de l'« En bref » »). Chaque page des onze parties, elle, tient
+  // la marge à chaque taille.
+  test('la plus haute des pages, à chaque taille : sa marge sous le contenu, au moins celle du garde-fou de D-112 (24 px) ; l’ouverture en 360 × 640, mesurée', (t) => {
+    for (const taille of ['375 × 667', '360 × 640']) {
+      const ici = releve.mesures.filter((m) => (taille === '360 × 640') === m.ou.includes('360 × 640'));
+      const pages = taille === '360 × 640' ? ici.filter((m) => !m.ou.includes('l’ouverture')) : ici;
+      assert.ok(pages.length > 0, taille);
+      const haute = pages.reduce((a, b) => (b.visible - b.contenu < a.visible - a.contenu ? b : a));
+      t.diagnostic(`${taille} : la plus haute, ${haute.ou} : ${Math.round(haute.contenu)} px de contenu pour ${haute.visible} px visibles, ${Math.round(haute.visible - haute.contenu)} px de marge`);
+      assert.ok(haute.visible - haute.contenu >= 24 - 1);
+      // Le compte des écrans de chaque partie, cas par cas (mots-jeu-entier.md, 10.5, « Le compte des écrans »).
+      for (const c of cas.filter((x) => (taille === '360 × 640') === Boolean(x.petit))) {
+        const cle = `${c.nom} (${c.theme})`;
+        t.diagnostic(`${cle} : ${TITRES.map((x) => `${x} ${ici.filter((m) => m.ou.startsWith(`${cle}, ${x}, écran `)).length}`).join(' · ')}`);
+      }
+      if (taille === '360 × 640') {
+        for (const m of ici.filter((x) => x.ou.includes('l’ouverture'))) t.diagnostic(`${taille}, ${m.ou} : ${Math.round(m.contenu)} px de contenu pour ${m.visible} px visibles, ${Math.round(m.visible - m.contenu)} px de marge`);
+      }
+    }
+  });
 });

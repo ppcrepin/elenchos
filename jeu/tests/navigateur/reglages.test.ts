@@ -18,7 +18,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Cercle, Distinction, Etat, Reglages, ToutEfface } from '../../src/contrat.ts';
-import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type ReglagesPont, type Repondeur, type Taille, type Theme } from './harnais.ts';
+import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type OptionsPage, type ReglagesPont, type Repondeur, type Taille, type Theme } from './harnais.ts';
 import { verifierLaFeuilleModale, verifierSansFeuille } from './arbre-ax.ts';
 import { dateLongue, typographier } from '../../src/serveur/phrases.ts';
 
@@ -119,8 +119,8 @@ async function verifie(page: import('playwright-core').Page, ecran: string): Pro
 }
 
 /** Ouvre l'application d'un compte dans un cercle, puis l'onglet Moi et les Réglages. */
-async function versLesReglages(o: { taille?: Taille; theme?: Theme; pont?: ReglagesPont; srv: ReturnType<typeof serveur> }) {
-  const p = await ouvrirPage({ taille: o.taille, theme: o.theme, pont: { jeton: COMPTE, accord: 'granted', ...o.pont }, api: o.srv.repondre });
+async function versLesReglages(o: { taille?: Taille; theme?: Theme; pont?: ReglagesPont; srv: ReturnType<typeof serveur>; remplacer?: OptionsPage['remplacer'] }) {
+  const p = await ouvrirPage({ taille: o.taille, theme: o.theme, pont: { jeton: COMPTE, accord: 'granted', ...o.pont }, api: o.srv.repondre, ...(o.remplacer ? { remplacer: o.remplacer } : {}) });
   await attendreEcran(p.page, 'aujourdhui');
   await p.page.getByRole('button', { name: 'Moi' }).click();
   await attendreEcran(p.page, 'moi');
@@ -1015,7 +1015,9 @@ describe('les gestes des Réglages', () => {
 
   test('N6 « Qui, durée, droits » avec ses blancs ; « Emporter mes données » par la feuille de partage', async () => {
     const srv = serveur();
-    const p = await versTesDonnees({ srv, pont: { partage: 'partage' } });
+    // N6 d'un seul tenant, le réglage `QDD_EN_PAGES` éteint (allumé depuis l'intégration 3) : la forme d'avant, gardée
+    // dans le code ; la forme en pages et ses blancs : droits-pages.test.ts.
+    const p = await versTesDonnees({ srv, pont: { partage: 'partage' }, remplacer: [{ fichier: 'ecrans/droits-pages.js', de: 'export const QDD_EN_PAGES = true;', par: 'export const QDD_EN_PAGES = false;' }] });
     try {
       await p.page.getByRole('button', { name: /^Qui, durée, droits/ }).click();
       await attendreEcran(p.page, 'droits');
@@ -1031,11 +1033,14 @@ describe('les gestes des Réglages', () => {
         'Quand tu invites quelqu’un, tu lui envoies les tiennes : cette personne les devine, puis les découvre, avant même d’entrer dans le cercle.',
         'Une empreinte de l’identifiant que donne Apple ou Google, ou, quand le code par e-mail arrivera, de ton adresse e-mail.',
         'L’adresse e-mail elle-même ne sera jamais gardée.',
-        'Après un effacement, les copies de secours de l’hébergeur disparaissent en quatre semaines environ. Si l’une d’elles sert après une panne, ton effacement est refait. Pour se protéger de qui envoie trop de demandes à la fois, le jeu peut garder en mémoire une empreinte de ton adresse internet, sans jamais l’écrire, ni dans la base ni ailleurs. Il l’oublie au plus tard un quart d’heure après le dernier échange entre ton iPhone et le jeu. L’hébergeur garde aussi, de son côté,']);
+        'Après un effacement, ou quand tu quittes un cercle, les copies de secours de l’hébergeur gardent l’état d’avant pendant quatre semaines environ. Si l’une d’elles sert après une panne, ton effacement ou ton départ est refait. Pour se protéger de qui envoie trop de demandes à la fois, le jeu peut garder en mémoire une empreinte de ton adresse internet, sans jamais l’écrire, ni dans la base ni ailleurs. Il l’oublie au plus tard un quart d’heure après le dernier échange entre ton iPhone et le jeu. L’hébergeur garde aussi, de son côté,']);
       assert.ok(!n6.includes('n’est jamais gardée'), 'le code par e-mail, absent de la 1.0, n’est pas au présent');
       assert.ok(!n6.includes('{'), 'chaque blanc est rempli');
-      // Les lignes de l'essai (TestFlight, « Quitter ») ne sont pas dans la version publique.
-      assert.ok(!/\btest\b|testflight|quitter/.test(n6), 'aucune ligne de l’essai dans N6');
+      // Les lignes de l'essai (TestFlight, « Quitter ») ne sont pas dans la version publique. « Quitter », depuis
+      // l'intégration 3, n'y est que le chemin de « Quitter un cercle » (mots-jeu-entier.md, 10.1, la ligne de « Quitter »).
+      assert.ok(!/\btest\b|testflight/.test(n6), 'aucune ligne de l’essai dans N6');
+      assert.equal(n6.split('quitter').length - 1, 1, '« Quitter », une fois');
+      assert.ok(n6.includes(m('(Moi › Réglages › Quitter), tes réponses n’y apparaissent plus.')), '« Quitter » : le chemin de « Quitter un cercle »');
       assert.deepEqual(await verifierEcran(p.page), []);
       await p.page.getByRole('button', { name: '← Retour' }).click();
       await attendreEcran(p.page, 'tes_donnees');
@@ -1209,6 +1214,43 @@ describe('un abonnement renvoyé sans bruit, qui réussit après une panne, effa
   }
 });
 
+describe('N14 : « Tout effacer ? », l’état le plus chargé, en 375 × 667 (D-139 point 3 ; D-112)', () => {
+  // Un compte Apple dans deux cercles : le texte entier, les copies de secours, la ligne d'Apple, les deux boutons. En
+  // 375 × 667 avec la barre d'état de l'iPhone (20 px), puis sans elle, comme Chrome. Le garde-fou de D-112 : le corps
+  // tient avec 24 px de marge ; « Dans chaque cercle » n'est jamais coupé.
+  for (const [nom, barre] of [['iPhone SE, barre d’état comprise', 20], ['Chrome, 375 × 667', 0]] as const) {
+    test(nom, async (t) => {
+      const srv = serveur();
+      const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
+      const cdp = await p.contexte.newCDPSession(p.page);
+      await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: barre, bottom: 0 } } as never);
+      try {
+        await attendreEcran(p.page, 'aujourdhui');
+        await p.page.getByRole('button', { name: 'Moi' }).click();
+        await attendreEcran(p.page, 'moi');
+        await p.page.getByRole('button', { name: /^Réglages/ }).click();
+        await attendreEcran(p.page, 'reglages');
+        await p.page.getByRole('button', { name: 'Tout effacer' }).click();
+        await verifie(p.page, 'effacer');
+        contient(await texte(p.page), ['Dans chaque cercle, tes titres passés restent', 'Apple va te demander de confirmer']);
+        const mesure = await p.page.evaluate(`document.fonts.ready.then(() => {
+          const c = document.querySelector('section.ecran > .corps');
+          const visible = c.clientHeight;
+          c.style.flex = 'none';
+          const contenu = c.getBoundingClientRect().height;
+          c.style.flex = '';
+          return { contenu, visible, defile: c.scrollHeight - c.clientHeight };
+        })`) as { contenu: number; visible: number; defile: number };
+        t.diagnostic(`${nom} : ${Math.round(mesure.contenu)} px de contenu pour ${mesure.visible} px visibles, ${Math.round(mesure.visible - mesure.contenu)} px de marge`);
+        assert.equal(mesure.defile, 0, 'l’écran ne défile pas');
+        assert.ok(mesure.contenu <= mesure.visible - 24 + 1, `${Math.round(mesure.contenu)} px de contenu pour ${mesure.visible} px visibles`);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+});
+
 describe('N14 : « Tout effacer »', () => {
   for (const [nom, pont, efface, lignes, absentes] of [
     ['un compte Apple qui confirme dans la feuille d’Apple', { autorisation: { issue: 'code', codeAutorisation: 'code.apple.k4' } }, { revoque: true },
@@ -1222,9 +1264,10 @@ describe('N14 : « Tout effacer »', () => {
       try {
         await p.page.getByRole('button', { name: 'Tout effacer' }).click();
         await verifie(p.page, 'effacer');
-        contient(await texte(p.page), ['Tout effacer ?', 'Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite.',
-          'sous « un ancien membre »', 'quatre semaines environ', 'Apple va te demander de confirmer', 'Annuler']);
-        assert.ok(!(await texte(p.page)).includes(m('Pas de Côté')), 'le badge attend l’étape 3');
+        // D-139 point 3 : « Dans chaque cercle » en tête, « tant que quelqu’un y est encore », le Pas de Côté dans le texte.
+        contient(await texte(p.page), ['Tout effacer ?', 'Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite. Ton visage disparaît de tes cercles, sans message. Dans chaque cercle, tes titres passés restent, sous « un ancien membre », tant que quelqu’un y est encore. Un Pas de Côté, lui, est effacé.',
+          'quatre semaines environ', 'Apple va te demander de confirmer', 'Annuler']);
+        assert.equal((await texte(p.page)).split(m('Pas de Côté')).length - 1, 1, 'le Pas de Côté, une fois, dans le texte : plus de ligne à part');
         await p.page.getByRole('button', { name: 'Tout effacer' }).click();
         await verifie(p.page, 'efface');
         const apres = await texte(p.page);

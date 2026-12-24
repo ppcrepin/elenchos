@@ -195,6 +195,10 @@ const texteFeuille = async (page: import('playwright-core').Page) =>
 /** Le « Fermer » secondaire de la feuille, à la fin de son texte ; la bande voilée du haut porte le même nom, hors de la
  *  feuille. */
 const fermerLaFeuille = (page: import('playwright-core').Page) => page.locator('.feuille').getByRole('button', { name: 'Fermer', exact: true });
+/** N6 d'un seul tenant, le réglage `QDD_EN_PAGES` éteint (allumé depuis l'intégration 3) : la forme d'avant, gardée dans
+ *  le code. Les tests de la feuille entière la jouent ; la forme en pages a les siens (droits-pages.test.ts, et plus bas,
+ *  « en pages, le serveur en erreur, puis sans réponse »). */
+const N6_ENTIER = { fichier: 'ecrans/droits-pages.js', de: 'export const QDD_EN_PAGES = true;', par: 'export const QDD_EN_PAGES = false;' };
 
 /** « Qui, durée, droits » sur la carte : N6 entier, ses blancs remplis, ses parties sous le titre de la feuille ; plus le
  *  mot de transition d'avant (`droitsAVenir`). */
@@ -315,7 +319,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
 
   test('« Non merci » : rien n’est envoyé ; retour au texte ; « Qui, durée, droits » s’ouvre en feuille', async () => {
     const srv = serveur({ lien: OUVERT });
-    const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: srv.repondre });
+    const o = await ouvrirPage({ remplacer: [N6_ENTIER], taille: 'iphoneSE', pont: lienRecu(), api: srv.repondre });
     try {
       await attendreEcran(o.page, 'entree_texte');
       await versLAvis(o.page);
@@ -348,7 +352,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
   test('« Qui, durée, droits », le serveur en erreur : « Cette page n’est pas encore prête », « Fermer » ; rouverte, la feuille redemande', async () => {
     const srv = serveur({ lien: OUVERT });
     let droits = 0;
-    const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: (d) => {
+    const o = await ouvrirPage({ remplacer: [N6_ENTIER], taille: 'iphoneSE', pont: lienRecu(), api: (d) => {
       if (d.route !== 'GET /api/droits') return srv.repondre(d);
       droits += 1;
       return droits === 1 ? erreur('indisponible', 503) : enveloppe(DROITS);
@@ -388,7 +392,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
     let droits = 0;
     let lacher = () => {};
     const suspens = new Promise<void>((r) => { lacher = r; });
-    const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: async (d) => {
+    const o = await ouvrirPage({ remplacer: [N6_ENTIER], taille: 'iphoneSE', pont: lienRecu(), api: async (d) => {
       if (d.route !== 'GET /api/droits') return srv.repondre(d);
       droits += 1;
       if (droits > 1) return enveloppe(DROITS);
@@ -448,6 +452,64 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
 
   // Le lien d'un joueur provisoire, que ce téléphone ne suit pas : N13 (UX, defi-arrete-lien-cinq-questions-ux.md,
   // question 2 ; le lien suivi d'un compte : defi-arrete-lien.test.ts).
+
+  test('en pages, tel qu’il part : « Qui, durée, droits », sans réponse du serveur, puis le serveur en erreur ; « Fermer » en haut dans les deux ; rouverte, la feuille redemande et montre l’ouverture, ses onze titres', async () => {
+    const srv = serveur({ lien: OUVERT });
+    let droits = 0;
+    let lacher = () => {};
+    const suspens = new Promise<void>((r) => { lacher = r; });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: lienRecu(), api: async (d) => {
+      if (d.route !== 'GET /api/droits') return srv.repondre(d);
+      droits += 1;
+      // La première demande attend, puis le serveur ne répond pas (une coupure) ; la deuxième, une erreur.
+      if (droits === 1) { await suspens; return null; }
+      if (droits === 2) return erreur('indisponible', 503);
+      return enveloppe(DROITS);
+    } });
+    try {
+      await attendreEcran(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      // Sans réponse : l'attente, « Fermer » y est déjà ; puis le message du réseau.
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await o.page.locator('.feuille [aria-busy="true"]').waitFor({ state: 'attached' });
+      assert.equal(await fermerLaFeuille(o.page).count(), 1, '« Fermer » pendant l’attente');
+      lacher();
+      await o.page.locator('.feuille .avis-ligne', { hasText: 'Elenchos ne répond pas.' }).waitFor();
+      assert.equal(await o.page.locator('.feuille [aria-busy="true"]').count(), 0, 'l’attente est finie');
+      assert.equal(await o.page.locator('.feuille .sommaire-n6').count(), 0);
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.equal(await fermerLaFeuille(o.page).count(), 1, '« Fermer » avec le message du réseau');
+      await fermerLaFeuille(o.page).click();
+      await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      await apresLaFeuille(o.page);
+      // Rouverte, elle redemande ; le serveur en erreur : la phrase de N6, jamais une ouverture à moitié remplie.
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await o.page.locator('.feuille p', { hasText: 'Cette page n’est pas encore prête' }).waitFor();
+      assert.equal(droits, 2, 'la réouverture redemande');
+      assert.ok(!(await texteFeuille(o.page)).includes(m('Elenchos ne répond pas')), 'le message du réseau est parti avec la feuille');
+      assert.equal(await o.page.locator('.feuille .sommaire-n6').count(), 0, 'jamais une ouverture à moitié remplie');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.equal(await fermerLaFeuille(o.page).count(), 1);
+      await fermerLaFeuille(o.page).click();
+      await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      await apresLaFeuille(o.page);
+      // Rouverte encore, le serveur répond : l'ouverture et ses onze titres ; « Fermer » ramène à la carte.
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await o.page.locator('.feuille .sommaire-n6').waitFor();
+      assert.equal(droits, 3, 'chaque réouverture redemande');
+      assert.ok(!(await texteFeuille(o.page)).includes(m('pas encore prête')));
+      assert.equal(await o.page.locator('.feuille .sommaire-n6 li > button').count(), 11);
+      await fermerLaFeuille(o.page).click();
+      await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      await apresLaFeuille(o.page);
+      await verifie(o.page, 'entree_carte');
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('le lien échu pendant le premier texte : « Ce lien ne marche plus » (N13)', async () => {
     const srv = serveur({ lien: OUVERT, echu: true });
     const o = await ouvrirPage({ pont: lienRecu(), api: srv.repondre });
@@ -1656,7 +1718,7 @@ describe('la fin d’un geste du défi oublié ne redessine pas l’écran du d�
       lea: () => enveloppe(OUVERT_LEA),
       vannes: { thomas: { quand: (d) => d.route === 'POST /api/accord' && jetonDuCorps(d) === JETON } },
     });
-    const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
+    const o = await ouvrirPage({ remplacer: [N6_ENTIER], pont: lienRecu(), api: v.repondre });
     try {
       await verifie(o.page, 'entree_texte');
       await versLAvis(o.page);
@@ -1764,7 +1826,7 @@ describe('la feuille « Qui, durée, droits » du défi oublié (revue du cinqui
         lea: { quand: (d) => d.route === 'GET /api/droits' },
       },
     });
-    const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
+    const o = await ouvrirPage({ remplacer: [N6_ENTIER], pont: lienRecu(), api: v.repondre });
     try {
       const enAttente = o.page.locator('.feuille [aria-busy="true"]');
       await verifie(o.page, 'entree_texte');
@@ -1801,7 +1863,7 @@ describe('la feuille « Qui, durée, droits » du défi oublié (revue du cinqui
   test('sonde N : la feuille de Thomas revient réussie, celle de Léa chargée et défilée ; elle garde son défilement, et « Fermer » la main (revue du sixième tour, constat 4)', async () => {
     const srv = serveur({ lien: OUVERT });
     const v = vannes(srv, { lea: () => enveloppe(OUVERT_LEA), vannes: { thomas: { quand: (d) => d.route === 'GET /api/droits' } } });
-    const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
+    const o = await ouvrirPage({ remplacer: [N6_ENTIER], pont: lienRecu(), api: v.repondre });
     try {
       await verifie(o.page, 'entree_texte');
       await versLAvis(o.page);

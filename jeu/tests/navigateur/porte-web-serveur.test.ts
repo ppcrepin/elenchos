@@ -291,7 +291,25 @@ describe('la porte web contre le vrai serveur (VOIE_WEB=oui)', () => {
         await verifie(page, 'tes_donnees');
         await page.getByRole('button', { name: 'Qui, durée, droits' }).click();
         await attendreEcranCharge(page, 'droits');
-        const droits = await texte(page);
+        // En pages, depuis l'intégration 3 (`QDD_EN_PAGES`) : l'ouverture, puis chaque partie, écran par écran.
+        await page.locator('.sommaire-n6').waitFor();
+        let droits = await texte(page);
+        const titres = await page.locator('.sommaire-n6 li > button').allInnerTexts();
+        assert.equal(titres.length, 11, 'onze titres qui s’ouvrent');
+        for (const titre of titres) {
+          await page.locator('.sommaire-n6').getByRole('button', { name: titre.trim(), exact: true }).click();
+          await page.locator('[data-ligne-n6]').first().waitFor();
+          for (;;) {
+            droits += ' ' + await texte(page);
+            const suivant = page.getByRole('button', { name: 'Suivant ›' });
+            if (await suivant.count() === 0) break;
+            const avant = await page.locator('[data-ligne-n6]').first().textContent();
+            await suivant.click();
+            await attendre(async () => (await page.locator('[data-ligne-n6]').first().textContent()) !== avant);
+          }
+          await page.getByRole('button', { name: '← Qui, durée, droits' }).click();
+          await page.locator('.sommaire-n6').waitFor();
+        }
         contient(droits, [
           'Dans un navigateur, le message de 18h passe par Google, qui achemine les messages de Chrome.',
           'Ton navigateur garde un jeton de connexion : un code qui te reconnaît, pour que tu n’aies pas à te reconnecter.',
@@ -300,7 +318,7 @@ describe('la porte web contre le vrai serveur (VOIE_WEB=oui)', () => {
           RESPONSABLE,
         ]);
         assert.ok(!droits.includes('ton iphone'));
-        await page.getByRole('button', { name: 'Retour' }).first().click();
+        await page.getByRole('button', { name: '← Tes données' }).click();
         await verifie(page, 'tes_donnees');
         await page.getByRole('button', { name: '← Réglages' }).click();
 

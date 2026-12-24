@@ -179,12 +179,14 @@ export const REGLAGES = Object.freeze({
   /** N14 (mots-etape2.md, partie 16) : la confirmation, puis ce qui suit selon la voie et la révocation chez Apple. */
   effacer: Object.freeze({
     titre: 'Tout effacer ?',
-    texte: 'Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite. Ton visage disparaît de tes cercles, sans message. Tes titres du dimanche y restent, sous « un ancien membre ».',
+    // D-139 point 3 (UX, tout-effacer-phrase-titres-ux.md ; modifie la lettre de D-117 point 1 g) : « Dans chaque
+    // cercle » en tête, « tant que quelqu’un y est encore » (le cercle qu'il laisse vide part avec ses titres, D-121
+    // point 2), et le Pas de Côté fondu dans le texte : la ligne à part n'existe plus. Les mêmes mots que la page
+    // « Qui, durée, droits » (« Tes droits », 1re ligne), apostrophe comprise.
+    texte: 'Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite. Ton visage disparaît de tes cercles, sans message. Dans chaque cercle, tes titres passés restent, sous « un ancien membre », tant que quelqu’un y est encore. Un Pas de Côté, lui, est effacé.',
     // Sans cercle (la liste que rend `GET /api/reglages` est vide) : la première phrase de `texte`, mot pour mot ; ni le
-    // visage ni les titres « dans tes cercles », ni `pasDeCote` (droits-sans-cercle-ux.md, 1.2 ; Juridique, question 3).
+    // visage, ni les titres, ni le Pas de Côté (D-117 point 4 b ; droits-sans-cercle-ux.md, 1.2 ; Juridique, question 3).
     texteSansCercle: 'Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite.',
-    // À partir de l'étape 3, quand le badge existe : à placer après `texte`.
-    pasDeCote: 'Si tu as un Pas de Côté, il est effacé.',
     copies: 'Les copies de secours de l’hébergeur s’effacent d’elles-mêmes en quatre semaines environ. Elles ne servent qu’en cas de panne.',
     apple: 'Apple va te demander de confirmer : cela retire aussi Elenchos de ton compte Apple. Si tu fermes sa fenêtre, tout est quand même effacé.',
     confirmer: 'Tout effacer',
@@ -225,10 +227,12 @@ export const REGLAGES = Object.freeze({
 
   /**
    * N6, « Qui, durée, droits », version publique (sortie/juridique.md, 2.1, corrigée après relecture) : {responsable},
-   * {prenom} et {contact} sont les blancs de `GET /api/droits`. Ce qui n'est pas encore dans la 1.0 (le portrait vu par
-   * le cercle, les tempéraments, le Pas de Côté, Le Sans-Faute, les totaux tirés des réponses, le code par e-mail) est au
-   * futur, comme Juridique l'a écrit. Le portrait du joueur, dans Moi depuis « Moi, réduit » (23 décembre 2026), est au
-   * présent (D-077, point 9 ; premier-jour-juridique.md).
+   * {prenom} et {contact} sont les blancs de `GET /api/droits`. Les lignes du jeu entier (mots-jeu-entier.md, partie 10.1,
+   * relue par Cohérence et par le Vérificateur), posées à l'intégration 3 avec « Quitter un cercle », chacune à sa
+   * condition (partie 10.6). Restent au futur, et c'est juste : les totaux tirés des réponses (« Pourquoi », « Ce qu’on
+   * compte »), que le jeu ne calcule pas encore, et le code par e-mail (« Ce qui est gardé »), tant que sa voie est
+   * éteinte (partie 10.2). Le portrait du joueur, dans Moi depuis « Moi, réduit » (23 décembre 2026), est au présent
+   * (D-077, point 9 ; premier-jour-juridique.md).
    * Les deux phrases de la voie e-mail (Scaleway, la demande de code gardée 24 heures) ne sont pas ici : rien ne passe
    * par Scaleway tant que la voie est éteinte. Elles s'ajoutent quand elle s'allume.
    */
@@ -243,7 +247,7 @@ export const REGLAGES = Object.freeze({
   n6: Object.freeze({
     titre: 'Qui, durée, droits',
     enBref: Object.freeze([
-      'Tes réponses révèlent tes opinions politiques. Seul ton cercle les voit, selon les règles du jeu. Personne ne les vend, et aucune IA ne les reçoit.',
+      'Tes réponses révèlent tes opinions politiques. Seul ton cercle les voit, ainsi que le portrait qu’elles dessinent, selon les règles du jeu. Personne ne les vend, et aucune IA ne les reçoit.',
       'Elles sont gardées tant que ton compte existe. Tu peux tout effacer quand tu veux : Moi › Réglages › Tout effacer.',
       'Elenchos est publié à titre personnel par {responsable}. Une question : {contact}.',
     ]),
@@ -270,7 +274,7 @@ export const REGLAGES = Object.freeze({
           'Plus tard, quand les joueurs seront assez nombreux, deux sortes de totaux sans nom seront tirées des réponses, couvertes par ton accord. D’abord la part de « aucune de ces raisons » sur chaque texte, pour repérer un texte mal écrit. Ensuite, sur tous les joueurs à la fois, combien ont une position nette sur au moins une des huit tensions du portrait, un tempérament ou un Pas de Côté, pour régler les seuils du jeu. Ces totaux ne sont pas encore calculés.',
           // Depuis que Moi montre le portrait (« Moi, réduit », 23 décembre 2026) : la phrase de Juridique, mot pour mot
           // (docs/etape-6/rapports/premier-jour-juridique.md) ; elle dit qui le voit, et qu'il est calculé.
-          'Ton portrait est calculé par le jeu à partir de tes réponses : dès ton entrée, puis à chaque nouvelle réponse. Pour l’instant, personne d’autre que toi ne le voit. Il ne sert qu’au jeu : aucune décision n’est prise à ton sujet à partir de lui.',
+          'Ton portrait est calculé par le jeu à partir de tes réponses : dès ton entrée, puis à chaque nouvelle réponse. Tes tempéraments et ton Pas de Côté, s’il y en a un, sont tirés eux aussi de tes réponses. Ton cercle voit ton portrait, tes tempéraments et ton Pas de Côté (voir « Qui voit quoi »). Ils ne servent qu’au jeu : aucune décision n’est prise à ton sujet à partir d’eux.',
           'Rien d’autre : tes données ne sont ni vendues, ni louées, ni utilisées pour de la publicité ou pour une autre activité. Elenchos n’a pas de publicité.',
         ]),
       }),
@@ -288,11 +292,13 @@ export const REGLAGES = Object.freeze({
           'Tes réponses (chiffrées), tes devinettes, tes points et tes titres du dimanche.',
           // « Déjà vu » (table vu : les six objets d'OBJETS_VU, barre pleine comprise ; sans heure) : Juridique, 23 décembre 2026.
           'Ce que tu as déjà vu, par exemple une révélation ou une annonce, pour ne pas te le montrer deux fois.',
-          'Avec les mises à jour qui les apportent : Le Sans-Faute si tu l’obtiens, tes tempéraments, ton Pas de Côté s’il y en a un, et les tensions sur lesquelles tes réponses sont nettes (sans leur sens).',
+          'Si tu as quitté un cercle : une marque qui le dit, sans dire lequel ni quand. Elle sert à te montrer les bons mots si tu n’es plus dans aucun cercle. Elle part dès que tu es de nouveau dans un cercle.',
+          'Quand tu quittes un cercle, le jeu note aussi, à part, lequel et quel jour. Il garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.',
+          'Le Sans-Faute si tu l’obtiens, tes tempéraments, ton Pas de Côté s’il y en a un, et les tensions sur lesquelles tes réponses sont nettes (sans leur sens).',
           'Si tu l’acceptes, l’adresse technique où ton iPhone reçoit le message de 18h.',
           'Ce que tu fais dans le jeu (quand tu joues, si le message est arrivé) sert aussi à des totaux, jamais ce que tu réponds.',
           'Jamais ton nom, ta photo, ta date de naissance, ta localisation ni ton numéro de téléphone.',
-          'Si tu t’arrêtes avant de créer ton compte, tes réponses sont effacées au bout de 7 jours, et tu peux les effacer toi-même avant.',
+          'Si ton entrée s’arrête avant que ton compte soit créé, tes réponses sont effacées au bout de 7 jours, et tu peux les effacer toi-même avant.',
           'Si tu écris à {contact}, ton message et ton adresse restent dans cette boîte le temps de traiter ta demande, puis un an au plus, pour garder la trace de la réponse. Ils n’entrent jamais dans la base du jeu.',
         ]),
       }),
@@ -303,12 +309,15 @@ export const REGLAGES = Object.freeze({
           // Retouche d'UX gardée : qui apprend quoi (D-024), sans « il ».
           'Si un proche te désigne sur une carte qui n’est pas la tienne, mais qui porte exactement ta réponse, la révélation lui dit que tu avais répondu la même chose.',
           'À 18h, ton cercle voit aussi la répartition des réponses du cercle sur le texte, c’est-à-dire combien ont choisi chaque position, sans les noms. Dans un petit cercle, elle peut laisser deviner qui a dit quoi, ou qui n’a pas répondu.',
-          'Ton cercle voit si tu as déjà joué dans la journée, et les titres du dimanche.',
-          'Avec une prochaine mise à jour, ton cercle verra aussi ton portrait : où tu te situes sur huit grandes tensions, par exemple entre sécurité et liberté, d’après tes réponses déjà révélées. Il verra aussi tes tempéraments, par exemple « souvent neutre » ou « souvent à contre-courant du cercle ». Et si une de tes réponses va nettement contre ton penchant habituel, il verra l’annonce d’un « Pas de Côté » sur ce texte.',
+          'Ton cercle voit si tu as déjà joué dans la journée, les titres du dimanche et Le Sans-Faute.',
+          'Ton cercle voit aussi ton portrait : où tu te situes sur huit grandes tensions, par exemple entre sécurité et liberté, d’après les réponses de ton entrée et celles déjà révélées. Il voit aussi tes tempéraments, par exemple « souvent neutre » ou « souvent à contre-courant du cercle ». Et si une de tes réponses va nettement contre ton penchant habituel, il voit l’annonce d’un « Pas de Côté » sur ce texte.',
+          'Dans Moi, ton portrait bouge dès ta réponse du jour. Pour ton cercle, il ne bouge qu’à la révélation de 18h, un ou deux jours plus tard. En le comparant d’un soir à l’autre, un proche attentif peut deviner de quel côté penchait une de tes réponses, et si ta raison allait dans le même sens, même si cette réponse ne lui a jamais été montrée.',
+          'Dans Le Cercle, en touchant ton visage, un proche retrouve à tout moment celles de tes réponses déjà révélées qu’il avait attribuées à quelqu’un d’autre.',
           // Retouche d'UX, confirmée et corrigée par Juridique (sortie-juridique-confirmations.md, partie 1) : « cette
           // personne » (genre, D-011), l'invité devine avant de découvrir, « avant même » d'entrer dans le cercle.
           'Tes trois premières réponses : si tu es la première personne à rejoindre un cercle, la personne qui t’invite les devine à son tour, puis les découvre. Tant que le cercle a moins de trois membres, elle apprend aussi combien des siennes tu as trouvées. Quand tu invites quelqu’un, tu lui envoies les tiennes : cette personne les devine, puis les découvre, avant même d’entrer dans le cercle.',
-          'Si tu es dans plusieurs cercles (trois au plus), chacun voit la même chose de toi, séparément. Rien n’est jamais additionné ni partagé entre deux cercles.',
+          'Si tu es dans plusieurs cercles (trois au plus), chacun voit de toi ce que disent ces règles, séparément. Un cercle que tu rejoins voit aussi ce que tes réponses d’avant ton arrivée ont déjà dessiné. Rien n’est jamais additionné ni partagé entre deux cercles.',
+          'Si tu quittes un cercle (Moi › Réglages › Quitter), tes réponses n’y apparaissent plus. Tes titres du dimanche et Le Sans-Faute y restent, sous « un ancien membre », tant que quelqu’un y est encore. Ils ne sont plus rattachés à ton compte : tu ne les vois plus dans Moi. Le Pas de Côté, lui, y est effacé. Si personne d’autre n’y était, le cercle est effacé, avec ses titres.',
           'Personne d’autre ne voit tes réponses. {prenom} a les clés du jeu, mais aucun écran ne lui montre une réponse. La base n’est ouverte que pour réparer une panne, ou pour une demande de ta part que tu ne peux pas faire toi-même dans le jeu.',
           'Ce que ton cercle a vu, il l’a vu : effacer ne l’enlève ni des mémoires ni des captures d’écran.',
           'Une capture de la révélation montre les réponses de tes proches : garde-la dans ton cercle.',
@@ -328,10 +337,11 @@ export const REGLAGES = Object.freeze({
         titre: 'Combien de temps',
         lignes: Object.freeze([
           'Tes données sont gardées tant que ton compte existe. « Tout effacer » les efface tout de suite.',
+          'Quand tu quittes un cercle, les tempéraments calculés dans ce cercle sont effacés ; quand tu n’es plus dans aucun cercle, tous tes tempéraments le sont. Si tu entres de nouveau dans un cercle, ils peuvent revenir : le jeu les recalcule le dimanche, d’après tes réponses.',
           'Si tu n’ouvres pas le jeu pendant 12 mois, ton compte est effacé, comme avec « Tout effacer ». Chaque ouverture remet le compteur à zéro.',
-          'Si tu t’arrêtes avant de créer ton compte : 7 jours. Une invitation vaut 7 jours.',
+          'Si ton entrée s’arrête avant que ton compte soit créé : 7 jours. Une invitation vaut 7 jours.',
           'La trace de chaque message de 18h envoyé est gardée 7 jours. Il n’en reste ensuite qu’un total du jour, sans nom.',
-          'Après un effacement, les copies de secours de l’hébergeur disparaissent en quatre semaines environ. Si l’une d’elles sert après une panne, ton effacement est refait.',
+          'Après un effacement, ou quand tu quittes un cercle, les copies de secours de l’hébergeur gardent l’état d’avant pendant quatre semaines environ. Si l’une d’elles sert après une panne, ton effacement ou ton départ est refait.',
           // Le limiteur de demandes (D-077, point 8 ; sortie-juridique-confirmations.md, partie 3) : « peut garder », car
           // avec une session ouverte il compte par session.
           'Pour se protéger de qui envoie trop de demandes à la fois, le jeu peut garder en mémoire une empreinte de ton adresse internet, sans jamais l’écrire, ni dans la base ni ailleurs. Il l’oublie au plus tard un quart d’heure après le dernier échange entre ton iPhone et le jeu.',
@@ -343,7 +353,7 @@ export const REGLAGES = Object.freeze({
       Object.freeze({
         titre: 'Tes droits',
         lignes: Object.freeze([
-          'Tout effacer, quand tu veux : Moi › Réglages › Tout effacer. C’est immédiat dans le jeu, et c’est aussi la façon de retirer ton accord. Tes titres du dimanche et Le Sans-Faute restent dans l’historique du cercle, sous « un ancien membre ». Le Pas de Côté, lui, est effacé. Les copies de secours suivent (voir « Combien de temps »).',
+          'Tout effacer, quand tu veux : Moi › Réglages › Tout effacer. C’est immédiat dans le jeu, et c’est aussi la façon de retirer ton accord. Tes titres du dimanche et Le Sans-Faute restent dans l’historique du cercle, sous « un ancien membre », tant que quelqu’un y est encore. Le Pas de Côté, lui, est effacé. Les copies de secours suivent (voir « Combien de temps »).',
           // Retouche d'UX gardée : les trois cas en phrases entières, et « 12 mois sans ouverture ». Coupée en deux avant
           // « Tu peux l’en retirer toi-même », sans changer un mot (D-115, point 2 ; Juridique,
           // qui-duree-droits-pages-juridique.md, 1.2, point 2) : entière, elle ne tiendrait pas sur un écran de l'iPhone SE.

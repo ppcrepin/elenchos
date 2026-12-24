@@ -181,7 +181,7 @@ L'appareil n'est pas une règle du jeu : l'application lit seulement si elle tou
 ### 2.3 La carte de consentement : `GET /api/accord`, `POST /api/accord`
 
 - **Écrans** : 1.3 (N5) ; plus tard, la même carte si `Etat.accordAJour` est faux.
-- `GET` : **reçu** `CarteAccord` (version, empreinte, titre, paragraphes). « J'accepte » et « Qui, durée, droits » sont des mots de l'application. « Qui, durée, droits » ouvre en feuille N6 entier, avec ses blancs (`GET /api/droits`, sans session : 2.12), avant toute session comme après (revue de Cohérence, écart 6).
+- `GET` : **reçu** `CarteAccord` (version, empreinte, titre, paragraphes). « J'accepte » et « Qui, durée, droits » sont des mots de l'application. « Qui, durée, droits » ouvre en feuille N6 entier, avec ses blancs (`GET /api/droits`, sans session : 2.12), avant toute session comme après (revue de Cohérence, écart 6) : en pages depuis l'intégration 3, l'ouverture puis chaque partie, comme dans les Réglages (D-115 point 2 ; `QDD_EN_PAGES`, `public/ecrans/droits-pages.js`).
 - `POST` : **envoyé** `EnvoiAccord` (version, empreinte, `quinzeAnsEtPlus: true`, jeton du lien) ; **reçu** `AccordEnregistre`.
   - Pour un premier accord, `jeton` est la session provisoire, que l'application range dans le trousseau.
   - Pour le nouvel accord d'un compte, `jeton` vaut null.
