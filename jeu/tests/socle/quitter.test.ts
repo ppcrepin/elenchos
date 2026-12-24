@@ -1578,12 +1578,14 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await base?.fin();
     });
 
-    test('Hugo quitte « Amis » : son fichier montre le départ, le jour et le cercle décrit, sans son numéro ni son nom ; l’en-tête le dit', async () => {
+    test('Hugo quitte « Amis » : son fichier montre le départ, le jour, le cercle et la place décrits, sans le numéro ni le nom du cercle, ni le numéro de la place ; l’en-tête le dit', async () => {
       const { texte, json } = await fichierDe(m.hugo.id);
       assert.deepEqual(json.departs_gardes_35_jours, [LIGNE]);
       assert.ok((json.lire_ce_fichier as string[]).includes(typographier(
         'Quand tu quittes un cercle, le jeu note aussi, à part, lequel et quel jour (« departs_gardes_35_jours »). Il garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.')));
-      for (const v of [m.b.id, m.b.intitule]) assert.ok(!texte.includes(v), v);
+      // Ni le numéro ni le nom du cercle ; ni le numéro de sa place quittée, que le journal garde (revue du troisième tour,
+      // remarque 2).
+      for (const v of [m.b.id, m.b.intitule, m.b.membres.get(m.hugo.id) as string]) assert.ok(!texte.includes(v), v);
     });
 
     test('le fichier de Paul ne montre pas le départ de Hugo ; au nom de Paul, la base ne montre aucune ligne du journal', async () => {
