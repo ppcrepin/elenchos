@@ -1,7 +1,8 @@
 // Restaurer une sauvegarde : les gestes qui lisent puis rejouent les deux journaux (P-32 ; pour les départs, Juridique,
 // docs/etape-6/rapports/qui-duree-droits-forme-juridique.md, partie 1.4, point 3 ; lot 7). La procédure, dans l'ordre,
 // est dans src/base/LISEZMOI.md, « Restaurer une sauvegarde » :
-// 0. couper le jeu, avant le geste 1, jusqu'après le geste 4 ;
+// 0. arrêter tous les serveurs du jeu, jusqu'au pas 5. Couper le jeu ne suffit pas : l'état de la coupure est une ligne
+//    de la base, et la copie restaurée ramène la sienne (revue de code du cinquième tour, constat 2) ;
 // 1. avant de restaurer, lire les deux journaux de la base perdue (`lireLesJournaux`, sous le rôle propriétaire) et la
 //    liste de ses cercles (`lireLesCerclesEnService`, sous le module du ménage), et les garder hors de la base ; si
 //    une de ces lectures échoue, on s'arrête là ;
@@ -10,7 +11,8 @@
 // 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`) ; puis l'effacement des
 //    cercles disparus, en deux temps : le passage à blanc (`viserLesCerclesDisparus`), puis l'effacement des cercles
 //    qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
-// 4. vérifier (`verifierLaRestauration`), puis effacer les listes gardées.
+// 4. vérifier (`verifierLaRestauration`) ;
+// 5. rouvrir le jeu : redémarrer les serveurs, revoir la coupure, effacer les listes gardées.
 // Chaque liste de cercles est étiquetée (sa sorte, son nombre, son empreinte), et les gestes qui les reçoivent
 // n'acceptent qu'une liste intacte, à sa place : une liste coupée, échangée ou recopiée de travers est refusée, et rien
 // n'est effacé (revue de code du cinquième tour, constat 1). L'outil qui fait ces gestes pour le porteur, chez
