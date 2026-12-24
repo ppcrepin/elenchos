@@ -61,7 +61,10 @@ const memoire = {
 
 /** Les relectures de l'état demandées par l'onglet après un refus d'Aujourd'hui, à la suite, depuis la dernière réponse
  *  qui n'était pas un refus (`ranger`) ou le dernier « Réessayer » (`enPanne`). Hors de `memoire` : un état relu qui
- *  n'est pas celui d'un compte oublie Aujourd'hui (`oublierAujourdhui`), et le compte repartirait de zéro. */
+ *  n'est pas celui d'un compte oublie Aujourd'hui (`oublierAujourdhui`), et le compte repartirait de zéro.
+ *  Le compte ne repart pas quand l'état relu mène ailleurs (l'accueil après une session échue, un autre onglet, un
+ *  autre écran) : il repart à la réponse suivante d'Aujourd'hui qui n'est pas un refus. Avec un serveur cohérent, cela
+ *  ne change rien : revenir en jeu donne une réponse normale (revue de code du huitième tour du lot A, remarque 1). */
 let relectures = 0;
 /** Les relectures permises à la suite. Un serveur cohérent n'en demande qu'une (une étape changée, ou une session
  *  échue, entre l'état et Aujourd'hui) ; un serveur incohérent, qui refuse Aujourd'hui quand l'état dit « en jeu », en
