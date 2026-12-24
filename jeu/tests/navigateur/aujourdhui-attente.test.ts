@@ -990,3 +990,71 @@ describe('Aujourd’hui ne vient pas : l’état du système et « Réessayer »
     });
   }
 });
+
+describe('le premier chargement d’Aujourd’hui : un écran vide, un titre pour VoiceOver seul, jamais « Bientôt ici » (revue de code du sixième tour du lot A, constat 2)', () => {
+  const ETAT: Etat = {
+    session: 'compte', parcours: { etape: 'jeu' }, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
+    voies: { apple: true, google: false, email: false }, message: { disponible: true },
+  };
+  /** Chaque dessin de l'écran, tel qu'il se voit : son nom, ses mots visibles hors onglets, s'il est occupé, son titre
+   *  et s'il se voit, et ce qui a la main. */
+  const filmer = (page: Page) => page.evaluate(`(() => { const vus = globalThis.__dessins = [];
+    const noter = () => { const e = document.querySelector('section.ecran'); if (e === null) return;
+      const mots = [...e.querySelectorAll('*')].filter((x) => x.children.length === 0 && x.closest('.tabbar') === null && x.checkVisibility()
+        && x.getBoundingClientRect().width > 1).map((x) => x.textContent.replace(/\\s+/g, ' ').trim()).filter((x) => x !== '').join(' / ');
+      const t = e.querySelector('h1'); const a = document.activeElement;
+      const x = { ecran: e.dataset.ecran, mots, occupe: e.querySelector('[aria-busy="true"]') !== null, titre: t ? t.textContent : null,
+        titreVu: t ? !t.classList.contains('cache-a-l-oeil') : null, main: a === t && t !== null ? 'le titre' : a === document.body ? 'la page' : a?.tagName ?? null,
+        bientot: e.textContent.includes('Bientôt ici') };
+      const d = vus[vus.length - 1]; if (d === undefined || JSON.stringify(d) !== JSON.stringify(x)) vus.push(x); };
+    noter(); new MutationObserver(noter).observe(document.getElementById('application'), { childList: true, subtree: true, attributes: true });
+    document.addEventListener('focusin', noter, true); })()`);
+  type Dessin = { ecran: string; mots: string; occupe: boolean; titre: string | null; titreVu: boolean | null; main: string | null; bientot: boolean };
+  test('iPhone SE, un jour lent de 1,5 s : l’écran vide, « Aujourd’hui » lu par VoiceOver seul, puis l’attente, la main sur son titre ; jamais « Bientôt ici »', async () => {
+    let lacher: () => void = () => {};
+    const lent = new Promise<void>((r) => { lacher = r; });
+    let tenu = false;
+    const api = async (d: Demande) => {
+      switch (d.route) {
+        case 'GET /api/etat': return enveloppe(ETAT);
+        case 'GET /api/aujourdhui': tenu = true; await lent; return enveloppe(attente());
+        case 'POST /api/vu': case 'POST /api/geste': return enveloppe({ note: true });
+        default: return erreur('introuvable', 404);
+      }
+    };
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api });
+    try {
+      await filmer(o.page);
+      await attendre(async () => tenu, 5000);
+      await o.page.locator('section.ecran[data-ecran="aujourdhui"] [aria-busy="true"]').waitFor({ state: 'attached', timeout: 3000 });
+      await o.page.waitForTimeout(1500);
+      // Pendant l'attente : rien à l'œil que les onglets ; le titre, caché, a la main ; aucun défaut commun.
+      const pendant = await o.page.evaluate('globalThis.__dessins.at(-1)') as Dessin;
+      assert.deepEqual(pendant, { ecran: 'aujourdhui', mots: '', occupe: true, titre: 'Aujourd’hui', titreVu: false, main: 'le titre', bientot: false });
+      assert.deepEqual(await verifierEcran(o.page), []);
+      lacher();
+      await attendreEcran(o.page, 'en_attendant');
+      await o.page.waitForTimeout(300);
+      const dessins = await o.page.evaluate('globalThis.__dessins') as Dessin[];
+      assert.deepEqual(dessins.filter((x) => x.bientot), [], 'jamais « Bientôt ici »');
+      assert.deepEqual(dessins.filter((x) => x.ecran === 'aujourdhui' && (x.mots !== '' || !x.occupe)), [], JSON.stringify(dessins));
+      const fin = dessins.at(-1);
+      assert.equal(fin?.ecran, 'en_attendant');
+      assert.equal(fin?.main, 'le titre', `la main sur le titre de l’attente : ${JSON.stringify(fin)}`);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      lacher();
+      await o.fermer();
+    }
+  });
+  test('iPhone SE, Aujourd’hui que le serveur ne sert pas encore (« introuvable ») : « Bientôt ici » reste', async () => {
+    const api = (d: Demande) => (d.route === 'GET /api/etat' ? enveloppe(ETAT) : erreur('introuvable', 404));
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api });
+    try {
+      await o.page.locator('section.ecran[data-ecran="aujourdhui"] h1', { hasText: 'Bientôt ici' }).waitFor({ timeout: 5000 });
+      assert.equal(await o.page.locator('section.ecran [aria-busy="true"]').count(), 0);
+    } finally {
+      await o.fermer();
+    }
+  });
+});

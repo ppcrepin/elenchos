@@ -6,7 +6,7 @@
 //   « repondre »      ecrans/repondre.js (2-6)
 //   « en_attendant »  ecrans/repondre.js (2-6)
 // Tant que le serveur ne sert pas encore Aujourd'hui (`introuvable` : ses parties ne sont pas construites), l'onglet
-// montre l'écran provisoire d'un compte. Quand Aujourd'hui ne vient pas (le serveur muet, ou une erreur), et que rien
+// montre l'écran provisoire d'un compte ; le temps de la demande, un écran vide, sans mot. Quand Aujourd'hui ne vient pas (le serveur muet, ou une erreur), et que rien
 // n'en est su, il montre l'état du système, « Elenchos ne répond pas. Réessaie dans un moment. », avec « Réessayer »,
 // comme les autres écrans entiers (revue de code du cinquième tour du lot A, remarque 7).
 // La ligne « Finir / Revoir la révélation › » (E3) se pose ici, en haut des trois étapes, une seule fois pour toutes
@@ -17,7 +17,7 @@
 // docs/etape-6/rapports/aujourdhui-revu-ux-da.md, parties 1.3 et 1.4) : la troisième station dit « Révélation » ou
 // « Nouveau texte », « 18h » dans son rond ; la ligne de la révélation passe à droite de l'en-tête.
 
-import { btn1, ecran, repere, titre } from '../composants.js';
+import { btn1, ecran, h, repere, titre } from '../composants.js';
 import { POINT_ONGLET } from '../onglets.js';
 import { TEXTES } from '../textes.js';
 import { avancerBandeauCree } from './cercles.js';
@@ -204,6 +204,19 @@ function enPanne(vue, g, onglets) {
   return e;
 }
 
+/**
+ * Aujourd'hui pas encore là (l'ouverture) : un écran vide, sans mot, marqué occupé, le temps de la demande ; jamais
+ * l'écran provisoire, qui n'est que pour un serveur qui ne sert pas encore Aujourd'hui (revue de code du sixième tour du
+ * lot A, constat 2 ; le même écran que celui du lot 7 écrans). Il a un titre, pour VoiceOver seul : le nom de l'onglet,
+ * « Aujourd'hui ». La main s'y pose, puis passe au titre de l'étape quand elle arrive (app.js, `titreTenu`).
+ * @param {HTMLElement} onglets
+ */
+function enChargement(onglets) {
+  const nom = titre(C.onglets.aujourdhui);
+  nom.classList.add('cache-a-l-oeil');
+  return ecran({ nom: 'aujourdhui', onglets, corps: [nom, h('div', { 'aria-busy': 'true' })] });
+}
+
 /** @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets */
 export function ongletAujourdhui(vue, g, onglets) {
   // Le défi d'un joueur inscrit, ouvert par la ligne « Défi de {pseudo} à finir › », prend la place de l'onglet jusqu'à
@@ -212,6 +225,7 @@ export function ongletAujourdhui(vue, g, onglets) {
   if (defi !== null) return defi;
   const r = memoire.reponse;
   if (r === null && memoire.panne && !memoire.pasEncoreServi) return avecLaLigneDuDefi(vue, g, enPanne(vue, g, onglets));
+  if (r === null && !memoire.pasEncoreServi) return enChargement(onglets);
   if (r === null) return avecLaLigneDuDefi(vue, g, provisoire(vue, g, { nom: 'aujourdhui', onglets }));
   const etape = r.aujourdhui.etape;
   // La phrase de retour du défi, sur Deviner seulement (ailleurs, le lot 7 l'écrit lui-même) : Deviner la prend quand il
