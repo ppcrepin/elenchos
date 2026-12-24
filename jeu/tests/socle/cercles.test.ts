@@ -398,7 +398,7 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
     assert.equal((await base.admin.query('SELECT 1 FROM envoi')).rowCount, avant);
   });
 
-  test('Le Cercle : les titres de la semaine sous les visages, la surprise, rien d’annoncé plus tard ; les barres viennent à l’étape 3', async () => {
+  test('Le Cercle : les titres de la semaine sous les visages, la surprise, rien d’annoncé plus tard ; les huit barres (lot 4)', async () => {
     const t = J.thomas as Joueur;
     const membres = new Map((await base.admin.query<{ joueur_id: string; id: string }>(
       'SELECT joueur_id, id FROM membre WHERE cercle_id = $1', [famille])).rows.map((l) => [l.joueur_id, l.id]));
@@ -425,7 +425,7 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
       ['Hugo-A7Q2', 'H', false, ['mystere', 'fidele', 'pas_de_cote']], ['Paul-A7Q2', 'P', false, []],
     ]);
     assert.deepEqual(c.surpriseSemaine, { id: 'T05', titre: 'Texte T05' });
-    assert.deepEqual([c.barres, c.titresPasses, c.lance, c.complet], [[], false, true, false]);
+    assert.deepEqual([c.barres.length, c.titresPasses, c.lance, c.complet], [8, true, true, false]);
     // Les visages ne portent que pseudo et rond (P-27) : le numéro de membre n'est pas celui du joueur.
     for (const j of Object.values(J)) assert.ok(!JSON.stringify(c).includes(j.id));
     // Le mardi 18h passé, le jour de jeu du mercredi commence : le Fidèle du mardi s'annonce, les autres restent.

@@ -12,7 +12,8 @@
 //   etat        routes/etat.ts         2-0  l'assemblage de `GET /api/etat`, à partir des parties des autres modules
 //   entree      routes/entree.ts       2-2  le lien, la carte, le défi ; la partie « parcours » d'un joueur provisoire
 //   compte      routes/compte.ts       2-3  le compte, la connexion, Rejoindre ; la partie « défi en cours »
-//   cercles     routes/cercles.ts      2-4  les cercles, l'invitation, le miroir ; les annonces, l'arrivée, le bandeau
+//   cercles     routes/cercles.ts      2-4  les cercles, l'invitation, le miroir ; les annonces, l'arrivée, le bandeau ;
+//                                            les titres passés d'un cercle (lot 4)
 //   aujourdhui  routes/aujourdhui.ts   2-0  l'assemblage de `GET /api/aujourdhui`, en trois parties
 //   deviner     routes/deviner.ts      2-5  Deviner et ses gestes ; la partie « Deviner » d'Aujourd'hui
 //   repondre    routes/repondre.ts     2-6  Répondre ; les parties « Répondre » et « En attendant »
@@ -22,21 +23,31 @@
 //   message     routes/message.ts      2-8  l'abonnement au message de 18h (fait à l'étape 1), et celui d'un navigateur
 //                                            (la porte web, 22 décembre 2026) ; `POST /api/recu` à part
 //   web         routes/web.ts          2-10 les compteurs des pages web ; les navigations web, hors de cette table
-//   moi         routes/moi.ts          3    Moi, l'écran d'un proche, les titres passés, quitter un cercle (2-14)
+//   moi         routes/moi.ts          6    Moi : le portrait, ses titres, son historique (servi en partie à l'étape 3)
+//   proche      routes/proche.ts       4    l'écran d'un proche (4.3)
+//   quitter     routes/quitter.ts      7    quitter un cercle (5.7) ; la partie « premier cercle » de l'état
 //   dev         ../dev.ts              2-0  les deux routes du développement local, jamais montées en ligne
+//
+// Le jeu entier avant la sortie (plan-jeu-entier-avant-sortie.md, partie A ; lot 0, le socle, 23 décembre 2026) : 4,
+// 6 et 7, dans la colonne des travaux, sont les lots de ce plan. Le lot 0 a ouvert les modules `proche` et `quitter`,
+// chacun avec son seul auteur, pour que les lots 4, 6 et 7 n'écrivent jamais le même fichier. Il a passé
+// `POST /api/cercle/titres` (les titres passés, 5.5) au module `cercles`, que le lot 4 complète après les deux lignes
+// du lot 2, et la partie `premierCercle` de `GET /api/etat` au module `quitter` (routes.ts).
 
 import type { NomRoute, RouteServie } from '../routeur.ts';
 
 export const MODULES_DE_ROUTES = [
   'etat', 'entree', 'compte', 'cercles', 'aujourdhui', 'deviner', 'repondre', 'revelation', 'vu', 'reglages', 'message', 'web',
-  'moi', 'dev',
+  'moi', 'proche', 'quitter', 'dev',
 ] as const;
 export type NomModule = (typeof MODULES_DE_ROUTES)[number];
 
-/** Le travail de l'étape 2 (ou l'étape 3) qui écrit chaque module (plan-etape2.md, partie 4). */
+/** Le travail de l'étape 2 (plan-etape2.md, partie 4), ou le lot du jeu entier (plan-jeu-entier-avant-sortie.md,
+ *  partie A), qui écrit chaque module. */
 export const TRAVAIL_DU_MODULE: Readonly<Record<NomModule, string>> = {
   etat: '2-0', entree: '2-2', compte: '2-3', cercles: '2-4', aujourdhui: '2-0', deviner: '2-5', repondre: '2-6',
-  revelation: '2-7', vu: '2-0', reglages: '2-9', message: '2-8', web: '2-10', moi: 'étape 3', dev: '2-0',
+  revelation: '2-7', vu: '2-0', reglages: '2-9', message: '2-8', web: '2-10', moi: 'lot 6', proche: 'lot 4', quitter: 'lot 7',
+  dev: '2-0',
 };
 
 /** Le module de chaque route du contrat. Le type exige toutes les routes de `Routes`, et rien d'autre. */
@@ -49,8 +60,9 @@ export const ROUTES_PAR_MODULE = {
   'POST /api/compte/code': 'compte', 'GET /api/rejoindre': 'compte', 'POST /api/rejoindre': 'compte',
   'GET /api/cercles': 'cercles', 'POST /api/cercle': 'cercles', 'POST /api/cercle/voir': 'cercles',
   'POST /api/inviter/voir': 'cercles', 'POST /api/inviter': 'cercles', 'GET /api/miroir': 'cercles',
-  'POST /api/miroir/parier': 'cercles',
-  'POST /api/cercle/titres': 'moi', 'POST /api/cercle/quitter': 'moi', 'POST /api/proche': 'moi',
+  'POST /api/miroir/parier': 'cercles', 'POST /api/cercle/titres': 'cercles',
+  'POST /api/proche': 'proche',
+  'POST /api/cercle/quitter': 'quitter',
   'GET /api/aujourdhui': 'aujourdhui',
   'POST /api/deviner/ouvrir': 'deviner', 'POST /api/deviner/poser': 'deviner', 'POST /api/deviner/pourquoi': 'deviner',
   'POST /api/deviner/passer': 'deviner', 'POST /api/deviner/valider': 'deviner', 'POST /api/geste': 'deviner',

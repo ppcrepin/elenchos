@@ -45,9 +45,10 @@
 //   même façon, sans être écrits ; seul Le Fidèle peut encore y gagner un titulaire. Le planificateur les fige au plus
 //   tard avant le ménage du lundi (`figerLesTitresEnAttente`), le ménage du mardi effaçant les comptes d'attributions par
 //   texte. Le tirage des départages est celui du serveur : rejoué, il rend le même titulaire (R6) ;
-// - « éveillé » le dimanche, à l'étape 2, sans la pause (étape 3) : la ligne de `journee_cercle` si elle existe, sinon
-//   trois membres arrivés avant la fermeture du texte du samedi, comme Deviner (2-5). Un cercle qui dormait n'a pas de
-//   titres (règle 5), Le Fidèle compris ;
+// - « éveillé » le dimanche : la ligne de `journee_cercle` si elle existe (../eveil.ts, lot 2, l'écrit avec la pause, à
+//   la première lecture d'Aujourd'hui à partir du samedi 18h11) ; sinon, ici encore sans la pause, trois membres
+//   arrivés avant la fermeture du texte du samedi. Le lot 3 remplace ce calcul par `eveilleLeDimanche` (../eveil.ts),
+//   celui de Deviner. Un cercle qui dormait n'a pas de titres (règle 5), Le Fidèle compris ;
 // - Le Fidèle se lit dans les comptes tenus à chaque réponse (`compte_semaine.textes_repondus`, 2-6), qui ne comptent un
 //   texte que dans les cercles où le joueur était membre à sa fermeture : sept, ce sont les sept textes de la semaine ;
 // - l'identifiant d'une étape dit ce qui la place (le cercle et le rang de la carte, ou le titre), pour qu'une étape

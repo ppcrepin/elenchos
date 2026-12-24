@@ -4,7 +4,8 @@
 // - liste fermée ; les huit curseurs dans l'ordre de Moi (règle 19), `touche` vrai pour chaque tension répondue,
 //   entrée comprise, même par des Neutre (le cas qui l'a fait ajouter) ; la barre et sa ligne (règle 18) ;
 // - les tempéraments de la table (R9, règle 13) : les siens seulement, avec le nom du cercle pour L'Original et Le Pont,
-//   jamais ceux d'un proche que la base lui laisse lire ;
+//   jamais ceux d'un proche que la base lui laisse lire, et pas avant le 18h du dimanche dont ils datent (la garde du
+//   Cercle, intégration 2) ;
 // - la barre pleine : montrée une fois, puis notée vue, elle disparaît ; ensuite « se précisent » tant qu'aucun curseur
 //   n'est net ; aucune ligne dès qu'un curseur est net ;
 // - les refus : sans session, en session provisoire ; `barre_pleine` avant la barre pleine, ou avec un cercle ;
@@ -20,10 +21,11 @@ import { enTransaction } from '../../src/base/connexion.ts';
 import type { CodeTension, Moi } from '../../src/contrat.ts';
 import type { ModeRoles } from '../../src/serveur/config.ts';
 import { b64url } from '../../src/serveur/crypto.ts';
+import { instantParis } from '../../src/serveur/horloge.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import {
-  baseDeTest, CLE_REPONSES_TEST, commeJoueur, empreinteDe, MARDI_MIDI, nouveauJoueur, peupler, repondre,
+  baseDeTest, CLE_REPONSES_TEST, commeJoueur, empreinteDe, JOURS, MARDI_MIDI, nouveauJoueur, peupler, repondre,
   type BaseDeTest, type Joueur, type Monde,
 } from './aides.ts';
 import { lecturesSansEffet } from './aides-lectures.ts';
@@ -60,6 +62,15 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       for (const c of moi.curseurs) assert.deepEqual(Object.keys(c).sort(), CLES_CURSEUR, 'liste fermée');
       assert.deepEqual([...moi.curseurs.map((c) => c.tension)].sort(), [...ORDRE].sort(), 'chaque tension une fois');
       return moi;
+    };
+
+    /** Moi lu le dimanche 25 octobre à 18h, le soir dont datent les tempéraments du monde inventé (`peupler`) : Moi les
+     *  lit par `temperamentsDeLaPersonne`, avec la même garde sur `depuis` que sous les visages du Cercle (intégration 2,
+     *  raccord 2) ; avant ce 18h, ni Moi ni Le Cercle ne les disent. Puis l'horloge revient. */
+    const moiLeDimanche = async (jeton: string): Promise<Moi> => {
+      const avant = s.horloge.maintenant();
+      s.horloge.regler(instantParis(JOURS.dimanche, 18, 0));
+      try { return await moiDe(jeton); } finally { s.horloge.regler(avant); }
     };
 
     before(async () => {
@@ -100,8 +111,11 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(moi.curseurs, ORDRE.map((tension) => ({ tension, ...FLOU, touche: ['S', 'EM', 'SR', 'P', 'T'].includes(tension) })));
       assert.deepEqual(moi.barre, { crans: 5, total: 60 });
       assert.equal(moi.ligne, 'pas_encore_forme');
-      // Ses tempéraments, dans l'ordre de la règle 13 : L'Original de son cercle « Amis », puis Le Mesuré.
-      assert.deepEqual(moi.temperaments, [{ temperament: 'original', cercle: m.b.intitule }, { temperament: 'mesure', cercle: null }]);
+      // Ses tempéraments datent du dimanche 25 : rien le mardi. Ce dimanche à 18h, dans l'ordre de la règle 13 :
+      // L'Original de son cercle « Amis », puis Le Mesuré.
+      assert.deepEqual(moi.temperaments, []);
+      assert.deepEqual((await moiLeDimanche(await sessionDe(m.hugo.id))).temperaments,
+        [{ temperament: 'original', cercle: m.b.intitule }, { temperament: 'mesure', cercle: null }]);
     });
 
     test('Marie : ses deux penchants passent devant (plus étroits), au centre que le moteur donne ; aucun tempérament', async () => {
@@ -118,8 +132,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     });
 
     test('Léa : Le Pont de son cercle, jamais L’Original ni Le Mesuré de Hugo, que la base lui laisse lire', async () => {
-      const moi = await moiDe(await sessionDe(m.lea.id));
-      assert.deepEqual(moi.temperaments, [{ temperament: 'pont', cercle: m.b.intitule }]);
+      assert.deepEqual((await moiDe(await sessionDe(m.lea.id))).temperaments, [], 'pas avant le dimanche 25 à 18h');
+      assert.deepEqual((await moiLeDimanche(await sessionDe(m.lea.id))).temperaments, [{ temperament: 'pont', cercle: m.b.intitule }]);
     });
 
     test('Yann : un curseur net, en tête ; la barre à 16 crans ; aucune ligne', async () => {

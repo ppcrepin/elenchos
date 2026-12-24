@@ -8,6 +8,10 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
 import { enTransaction } from '../../src/base/connexion.ts';
+import { creerJournal } from '../../src/serveur/journal.ts';
+import { creerRoutes } from '../../src/serveur/routes.ts';
+import { ROUTES_PAR_MODULE } from '../../src/serveur/routes/index.ts';
+import type { NomRoute } from '../../src/serveur/routeur.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { ORIGINE_APPLICATION } from '../../src/serveur/serveur.ts';
 import { baseDeTest, peupler, type BaseDeTest, type Monde } from './aides.ts';
@@ -17,6 +21,26 @@ const MARDI_15H = new Date('2026-10-20T13:00:00Z'); // mardi 20 octobre 2026, 15
 // `finDuTest` : ajouté au contrat par le travail 2-9 (« Le test se termine le … »).
 const CLES_ETAT = ['accordAJour', 'annonces', 'defi', 'finDuTest', 'message', 'parcours', 'revelationAOuvrir', 'session', 'voies'];
 const JETON_APPAREIL = 'f'.repeat(63) + 'a';
+
+/**
+ * Les routes `/api/` du contrat que le serveur ne sert pas encore : LA SEULE LISTE (le jeu entier avant la sortie,
+ * plan-jeu-entier-avant-sortie.md, lot 0). Une route par ligne, avec le lot qui la sert : ce lot retire sa ligne, et
+ * rien d'autre. Le premier test ci-dessous vérifie que le serveur sert toutes les autres routes `/api/` du contrat, et
+ * aucune de celles-ci ; le suivant, que chacune répond `introuvable` ; le dernier, que le journal le dit sans donnée.
+ *
+ * LIMITE (revue de code du lot 0, constat 1). « Servie » veut dire ici « présente dans la table » : une coquille dont le
+ * traitement lève `PasEncoreConstruit` répond toujours `introuvable`, et passe pourtant ces trois tests une fois sa
+ * ligne retirée. Le lot qui sert une route ajoute donc un test socle qui en obtient une vraie réponse : un statut 200,
+ * avec des données. Un test générique ne le peut pas : sans session, la route répond `non_connecte` avant son
+ * traitement.
+ *
+ * État après l'intégration des lots 0 à 6 (23 décembre 2026) : les lots 4 et 6 ont retiré leurs lignes ; leurs routes
+ * ont chacune un tel test (`POST /api/proche`, `POST /api/cercle/titres` : cercle-vu.test.ts ; `GET /api/moi/titres`,
+ * `GET /api/moi/historique` : moi-entier.test.ts). Reste celle du lot 7 (CONTRAT.md, partie 9, point 14).
+ */
+const PAS_ENCORE_SERVIES: readonly NomRoute[] = [
+  'POST /api/cercle/quitter', // lot 7, quitter un cercle (5.7)
+];
 
 describe('le serveur HTTP de l’étape 1', () => {
   let base: BaseDeTest;
@@ -99,15 +123,25 @@ describe('le serveur HTTP de l’étape 1', () => {
     });
   });
 
-  test('une route du contrat pas encore construite, une adresse inconnue : introuvable (404)', async () => {
+  test('le serveur sert toutes les routes `/api/` du contrat, sauf la liste de celles qui ne le sont pas encore', () => {
+    // La table que l'assemblage rend (routes.ts), avec les mêmes réglages que le serveur de ces tests. Les routes
+    // `/dev/`, montées en local seulement, ont leur test : dev.test.ts.
+    const { table } = creerRoutes({
+      pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi'), menage: base.module('menage') },
+      config: s.config, verificateur: null, journal: creerJournal(() => {}),
+    });
+    const duContrat = (Object.keys(ROUTES_PAR_MODULE) as NomRoute[]).filter((r) => r.includes(' /api/'));
+    for (const r of PAS_ENCORE_SERVIES) assert.ok(duContrat.includes(r), `${r} : pas une route du contrat`);
+    assert.equal(new Set(PAS_ENCORE_SERVIES).size, PAS_ENCORE_SERVIES.length);
+    assert.deepEqual(Object.keys(table).filter((r) => r.includes(' /api/')).sort(),
+      duContrat.filter((r) => !PAS_ENCORE_SERVIES.includes(r)).sort());
+  });
+
+  test('une route du contrat pas encore servie, une adresse inconnue : introuvable (404)', async () => {
     // `/preparer` n'existe qu'en mode préparation (preparation.ts) : le jeu, lui, ne la sert pas. Les routes `/dev/`,
     // montées en local seulement depuis l'étape 2 (2-0), ont leur test : dev.test.ts.
-    // (`POST /api/vu` est montée depuis que 2-4 y note ses objets : remplacée ici par `POST /api/fiche`, à 2-7 ;
-    // `POST /api/repondre`, montée par 2-6, par `POST /api/proche`, à l'étape 3 ; `GET /api/aujourdhui` et
-    // `POST /api/fiche`, montées par 2-7, par `GET /api/moi` et `POST /api/cercle/titres`, à l'étape 3 ; `GET /api/moi`,
-    // montée par « Moi, réduit » le 23 décembre 2026, par `GET /api/moi/titres`.)
-    for (const [methode, chemin] of [['GET', '/api/moi/titres'], ['POST', '/api/proche'], ['POST', '/api/cercle/titres'],
-      ['GET', '/api/inconnue'], ['GET', '/'], ['GET', '/preparer'], ['GET', '/preparer.js']] as const) {
+    const pasEncore = PAS_ENCORE_SERVIES.map((r) => r.split(' ') as [string, string]);
+    for (const [methode, chemin] of [...pasEncore, ['GET', '/api/inconnue'], ['GET', '/'], ['GET', '/preparer'], ['GET', '/preparer.js']] as const) {
       const r = await s.demande(methode, chemin, methode === 'POST' ? { corps: {} } : {});
       assert.equal(r.statut, 404, `${methode} ${chemin}`);
       if (chemin.startsWith('/api/') || chemin.startsWith('/dev/')) assert.equal(r.json.erreur, 'introuvable');
@@ -245,6 +279,8 @@ describe('le serveur HTTP de l’étape 1', () => {
     s.horloge.regler(MARDI_15H);
   });
 
+  // Ce test lit le journal des tests d'avant : il échouerait lancé seul (les lignes « pas encore construit » viennent du
+  // test des routes qui répondent `introuvable`).
   test('le journal n’a reçu aucune valeur de joueur : ni jeton, ni pseudo, ni jeton d’appareil, ni adresse', async () => {
     const tout = s.journal.join('');
     for (const v of [JETON_APPAREIL, 'e'.repeat(64), 'Seul-Q7', 'Abo-Q7', m.marie.pseudo, m.paul.id, 'pseudo=x', '127.0.0.1']) {
@@ -254,6 +290,8 @@ describe('le serveur HTTP de l’étape 1', () => {
       const o = JSON.parse(l) as Record<string, unknown>;
       assert.ok(Object.keys(o).every((k) => ['evenement', 'route', 'statut', 'duree_ms', 'requete', 'erreur', 'detail', 'nombre', 'manquants'].includes(k)));
     }
-    assert.ok(s.journal.some((l) => l.includes('"route":"GET /api/moi/titres"') && l.includes('pas encore construit')));
+    for (const r of PAS_ENCORE_SERVIES) {
+      assert.ok(s.journal.some((l) => l.includes(`"route":"${r}"`) && l.includes('pas encore construit')), r);
+    }
   });
 });
