@@ -482,6 +482,15 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .guess .ans.sans-citation { font-style: italic; color: var(--muted); }
 .guess .faces { min-width: 0; gap: 4px 10px; }
 .guess .face { line-height: 1.2; }
+/* Les visages de Deviner en cinq colonnes égales, dans l'ordre d'arrivée (règle 8) ; le nom sur deux lignes au plus
+   jusqu'à cinq visages, sur une ligne au-delà, avec « … » ; un mot n'est jamais coupé d'une ligne à l'autre ; les
+   initiales restent entières (revue de code du lot A, constat 2 ; lotA-revue-reponses-ux.md, 2 d). deviner.js
+   (`couperLesNoms`) écrit la coupe ; ces règles la bornent si le script n'a pas encore mesuré. */
+.guess .faces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.guess .face { max-width: none; min-width: 0; overflow-wrap: normal; }
+.guess .face .nom { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  line-clamp: 2; }
+.guess .faces.une-ligne .face .nom { display: block; white-space: nowrap; text-overflow: ellipsis; }
 /* la carte « qui et pourquoi » : la devinette sur une ligne, et « Changer » */
 .why-ligne { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-block: -6px; }
 .why-ligne .why { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

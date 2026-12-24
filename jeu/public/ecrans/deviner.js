@@ -343,7 +343,65 @@ function carte(g, m, k, inactif, n) {
       ? h('div', { classe: 'why-ligne' }, h('span', { classe: 'why' }, remplir(D.taDevinette, { raison: raisonCitee(choisie.texte) })),
         lien(D.changerPourquoi, () => { if (!inactif) ouvrirPourquoi(); }))
       : k.raison === 'cachee' && k.pose !== null ? btn2(D.devineAussi, ouvrirPourquoi, { inactif }) : null,
-    h('div', { classe: 'faces', role: 'group', 'aria-label': ligne }, faces));
+    h('div', { classe: `faces${m.proposes.length > 5 ? ' une-ligne' : ''}`, role: 'group', 'aria-label': ligne }, faces));
+}
+
+/** Deux noms coupés se lisent pareil : le même début, ou le même à une lettre près à la fin (« Jean-Ba… », « Jean-Be… »).
+ *  @param {string} a @param {string} b */
+function seConfondent(a, b) {
+  if (a === b) return true;
+  if (!a.endsWith('…') || !b.endsWith('…')) return false;
+  const [x, y] = [a.slice(0, -1), b.slice(0, -1)];
+  return x.slice(0, -1) === y.slice(0, -1) || x.startsWith(y) || y.startsWith(x);
+}
+
+/**
+ * Les noms sous les visages de Deviner, coupés à la place réelle (lotA-revue-reponses-ux.md, 2 d ; Vérificateur,
+ * consigne 3 ; garde-passer-game-design.md, point 3) : un nom qui ne tient pas (deux lignes au plus jusqu'à cinq
+ * visages, une au-delà) se coupe par la fin, avec « … » ; si deux noms coupés se lisent pareil, ils se coupent au milieu
+ * pour garder leur fin (« Marie-C…ine », « Marie-C…tte »). VoiceOver lit toujours le pseudo entier (`aria-label`).
+ * Mesuré dans la page : appelé une fois l'écran posé, et de nouveau quand les polices sont prêtes.
+ * @param {HTMLElement} racine
+ */
+function couperLesNoms(racine) {
+  for (const groupe of racine.querySelectorAll('.guess .faces')) {
+    const noms = /** @type {HTMLElement[]} */ ([...groupe.querySelectorAll('.face > .nom')]);
+    const pleins = noms.map((n) => [...(n.parentElement?.getAttribute('aria-label') ?? n.textContent ?? '')]);
+    const deborde = (/** @type {HTMLElement} */ n) => n.scrollWidth > n.clientWidth + 0.5 || n.scrollHeight > n.clientHeight + 0.5;
+    const essayer = (/** @type {HTMLElement} */ n, /** @type {string} */ s) => { n.textContent = s; return !deborde(n); };
+    /** Le plus long début qui tient avec « … », puis les `fin` dernières lettres s'il en faut ; null si, avec cette
+     *  fin, même une lettre de début ne tient pas. @param {number} i @param {number} fin @returns {string | null} */
+    const couper = (i, fin) => {
+      const n = noms[i]; const plein = pleins[i];
+      if (n === undefined || plein === undefined) return null;
+      const queue = fin > 0 ? plein.slice(-fin).join('') : '';
+      const avec = (/** @type {number} */ k) => `${plein.slice(0, k).join('').replace(/[\s-]+$/, '')}…${queue}`;
+      let [bas, haut] = [1, Math.max(1, plein.length - fin - 1)];
+      while (bas < haut) {
+        const k = Math.ceil((bas + haut) / 2);
+        if (essayer(n, avec(k))) bas = k; else haut = k - 1;
+      }
+      return fin > 0 && !essayer(n, avec(bas)) ? null : avec(bas);
+    };
+    /** @type {(string | null)[]} */
+    const vus = noms.map((n, i) => (essayer(n, (pleins[i] ?? []).join('')) ? null : couper(i, 0)));
+    // Les noms coupés qui se lisent pareil : coupés au milieu, la fin allongée d'une lettre à la fois jusqu'à ce qu'ils
+    // se distinguent. Si aucune coupe au milieu ne les distingue, ils gardent leur coupe par la fin.
+    /** @type {Set<number>} */
+    const confus = new Set();
+    vus.forEach((a, i) => vus.forEach((b, j) => { if (i < j && a !== null && b !== null && seConfondent(a, b)) { confus.add(i); confus.add(j); } }));
+    const parLaFin = [...vus];
+    const plusLong = Math.max(0, ...[...confus].map((i) => (pleins[i]?.length ?? 0) - 2));
+    let distingues = confus.size === 0;
+    for (let fin = 1; !distingues && fin <= plusLong; fin += 1) {
+      const essai = [...confus].map((i) => couper(i, fin));
+      if (essai.some((x) => x === null)) break;
+      [...confus].forEach((i, x) => { vus[i] = essai[x] ?? null; });
+      distingues = ![...confus].some((i) => [...confus].some((j) => i < j && seConfondent(vus[i] ?? '', vus[j] ?? '')));
+    }
+    if (!distingues) for (const i of confus) vus[i] = parLaFin[i] ?? null;
+    noms.forEach((n, i) => { n.textContent = vus[i] ?? (pleins[i] ?? []).join(''); });
+  }
 }
 
 /** « Passée », à la place de « Passer » : un texte, que VoiceOver et TalkBack lisent ; la main y va quand « Passer »
@@ -510,6 +568,9 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
   });
   arrivee.ecran = vu;
   retourMontre(vu);
+  // La coupe des noms se mesure une fois l'écran dans la page : juste après ce dessin, et quand les polices sont prêtes.
+  queueMicrotask(() => { if (vu.isConnected) couperLesNoms(vu); });
+  if (document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(() => { if (vu.isConnected) couperLesNoms(vu); });
   return vu;
 }
 

@@ -506,6 +506,90 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     }
   }
 
+  // Les visages en cinq colonnes, le nom coupé à la place réelle (lotA-revue-reponses-ux.md, 2 d ; Vérificateur, consigne 3 ;
+  // garde-passer-game-design.md, point 3).
+  /** Ce que montre chaque visage : son nom visible, son pseudo entier (lu par VoiceOver), ses initiales, s'il déborde,
+   *  et sa colonne. */
+  const lireVisages = async (page: import('playwright-core').Page) => page.evaluate(`[...document.querySelectorAll('.guess .faces > .face')].map((f) => {
+    const n = f.querySelector('.nom'); const d = f.querySelector('.dot');
+    return { vu: n.textContent, pseudo: f.getAttribute('aria-label'), rond: d.textContent, ligne: Math.round(f.getBoundingClientRect().top),
+      largeur: Math.round(f.getBoundingClientRect().width * 10) / 10,
+      lignes: Math.round(n.getBoundingClientRect().height / parseFloat(getComputedStyle(n).lineHeight)),
+      deborde: n.scrollWidth > n.clientWidth + 0.5 || n.scrollHeight > n.clientHeight + 0.5,
+      rondEntier: d.scrollWidth <= d.clientWidth + 0.5 };
+  })`) as Promise<{ vu: string; pseudo: string; rond: string; ligne: number; largeur: number; lignes: number; deborde: boolean; rondEntier: boolean }[]>;
+  /** Deux noms coupés se lisent pareil : le même, ou le même début à une lettre près (« Jean-Ba… », « Jean-Be… »). */
+  const confondus = (a: string, b: string) => {
+    if (a === b) return true;
+    if (!a.endsWith('…') || !b.endsWith('…')) return false;
+    const [x, y] = [a.slice(0, -1), b.slice(0, -1)];
+    return x.slice(0, -1) === y.slice(0, -1) || x.startsWith(y) || y.startsWith(x);
+  };
+  const avecVisages = (pseudos: string[]) => aujourdhui(manche({ proposes: pseudos.map((p, i) => v(`m-${i}`, p, p.slice(0, 1) + String.fromCharCode(65 + i))) }));
+  // Les deux prénoms composés de la consigne ; des noms qui ont le même début jusqu'à la coupe ; et des paires au même
+  // début qui se séparent à chaque place possible de la coupe (« Jean-Ba… », « Jean-Be… »).
+  const LONG = 'Marie-Christophine';
+  const PAIRES = (de: number) => [de, de + 1, de + 2, de + 3].flatMap((k) => [`${LONG.slice(0, k)}ane`, `${LONG.slice(0, k)}ette`]);
+  const JEUX = [
+    ['Marie-Charlotte', 'Marie-Christine', 'Hugo', 'Inès', 'Paul', 'Léa'],
+    ['Marie-Christine', 'Marie-Christelle', 'Jean-Baptiste Morel', 'Jean-Baptiste Moreau', 'Hugo', 'Inès'],
+    [...PAIRES(6), 'Zoé'], [...PAIRES(10), 'Zoé'],
+  ];
+  for (const f of [SE, A640]) {
+    test(`${f.nom} : les visages en cinq colonnes égales, dans l’ordre d’arrivée ; à six et plus, deux noms coupés ne se lisent jamais pareil`, async () => {
+      for (const pseudos of JEUX) {
+        const srv = serveur({ avant: avecVisages(pseudos) });
+        const o = await ouvrirAu(f, 'clair', srv.repondre);
+        try {
+          await attendreEcran(o.page, 'deviner');
+          await o.page.waitForSelector('.guess .faces');
+          await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+          await o.page.waitForTimeout(150);
+          const l = await lireVisages(o.page);
+          // L'ordre d'arrivée, le pseudo entier pour VoiceOver, les initiales entières, une ligne, rien qui déborde.
+          assert.deepEqual(l.map((x) => x.pseudo), pseudos);
+          for (const x of l) assert.ok(!x.deborde && x.rondEntier && x.lignes <= 1, `${pseudos.join(',')} : ${JSON.stringify(x)}`);
+          // Cinq colonnes égales : cinq visages sur la première rangée, tous de même largeur.
+          assert.equal(l.filter((x) => x.ligne === l[0]?.ligne).length, 5, JSON.stringify(l));
+          assert.equal(new Set(l.map((x) => x.largeur)).size, 1, JSON.stringify(l.map((x) => x.largeur)));
+          // Un nom coupé l'est par « … » ; deux ne se lisent jamais pareil.
+          for (const x of l) assert.ok(x.vu === x.pseudo || x.vu.includes('…'), JSON.stringify(x));
+          for (const [i, a] of l.entries()) for (const b of l.slice(i + 1)) assert.ok(!confondus(a.vu, b.vu), `« ${a.vu} » et « ${b.vu} »`);
+          assert.deepEqual(await verifierEcran(o.page), []);
+        } finally {
+          await o.fermer();
+        }
+      }
+    });
+  }
+
+  test('cinq visages ou moins : le nom sur deux lignes au plus, sans mot coupé d’une ligne à l’autre', async () => {
+    const pseudos = ['Marie-Charlotte Dupontel', 'Jean-Baptiste Lefebvrier', 'Anne-Sophie Vandenberghe', 'Hugo', 'Vandenberghe'];
+    const srv = serveur({ avant: avecVisages(pseudos) });
+    const o = await ouvrirAu(SE, 'clair', srv.repondre);
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await o.page.waitForSelector('.guess .faces');
+      await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+      await o.page.waitForTimeout(150);
+      const l = await lireVisages(o.page);
+      assert.deepEqual(l.map((x) => x.pseudo), pseudos);
+      for (const x of l) assert.ok(!x.deborde && x.lignes <= 2, JSON.stringify(x));
+      assert.equal(l.find((x) => x.pseudo === 'Hugo')?.vu, 'Hugo');
+      // Chaque passage à la ligne tombe après une espace ou un trait d'union : aucun mot coupé d'une ligne à l'autre.
+      const sauts = await o.page.evaluate(`[...document.querySelectorAll('.guess .faces .nom')].flatMap((n) => {
+        const t = n.firstChild; if (!t) return []; const r = document.createRange(); const avant = [];
+        for (let i = 1; i < t.length; i++) {
+          r.setStart(t, i - 1); r.setEnd(t, i); const a = r.getBoundingClientRect().top;
+          r.setStart(t, i); r.setEnd(t, i + 1); if (r.getBoundingClientRect().top > a + 2) avant.push(t.data[i - 1]);
+        }
+        return avant; })`) as string[];
+      for (const c of sauts) assert.ok(c === ' ' || c === '-', `un saut après « ${c} »`);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   // La phrase de retour d'un défi arrêté pendant qu'il était ouvert (D-117, point 3 d ; defi-arrete-sur-deviner-ux.md) :
   // écrite par l'écran du défi (lot 7, à l'intégration) ; ici, par le module lui-même, avec la clé d'essai.
   const annoncer = (page: import('playwright-core').Page) => page.evaluate(`Promise.all([import('./ecrans/deviner.js'), import('./textes.js')])
