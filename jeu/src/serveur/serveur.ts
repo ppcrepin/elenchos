@@ -475,7 +475,7 @@ export function creerServeur(d: DependancesServeur): Server {
           adresse = retourWebSansCode(config.adressePublique);
         }
         // Jeu coupé : rien n'est lu ni écrit en base ; la feuille revient seulement à l'application (ou à la page de la
-        // porte web), qui montre « Elenchos ne répond pas pour l'instant ».
+        // porte web), qui montre « Elenchos ne répond pas. Réessaie dans un moment. ».
         if (coupe) suivi.detail = 'jeu coupe';
         else if (passer(sansSession(clientDe(req))) && formulaire) {
           adresse = await d.retourGoogle(new URLSearchParams(corps), maintenant);

@@ -23,7 +23,7 @@
 //
 // Pendant la coupure (serveur.ts), tout ce qui lit ou écrit une donnée de joueur répond 503, en texte nu, avec
 // `Retry-After` : `/api/…` (la demande préalable de l'application comprise, sans `Access-Control-Allow-Origin` : son
-// échange échoue, et elle montre « Elenchos ne répond pas pour l'instant ») et `/dev/…`. Le retour de Google mène
+// échange échoue, et elle montre « Elenchos ne répond pas. Réessaie dans un moment. ») et `/dev/…`. Le retour de Google mène
 // seulement à l'application (ou à la page de la porte web), sans lire ni écrire la base. Les pages fixes, qui ne
 // contiennent aucune donnée de joueur, restent servies, et cette page aussi. Le planificateur s'arrête ; il repart à
 // la réouverture comme après un redémarrage : le message de 18h est rattrapé jusqu'à 18h30, le ménage tourne au
@@ -77,7 +77,8 @@ export const MOTS_COUPURE = {
   attente: 'Un instant…',
   ouvert: 'Le jeu est ouvert.',
   couper: 'Couper le jeu maintenant',
-  ouvertSuite: 'Les joueurs liront « Elenchos ne répond pas pour l\'instant ». Rien n\'est effacé.',
+  // La phrase citée est celle de l'application (public/textes/commun.js, `injoignable` ; D-118 point 10 a).
+  ouvertSuite: 'Les joueurs liront « Elenchos ne répond pas. Réessaie dans un moment. » Rien n\'est effacé.',
   coupe: 'Le jeu est coupé depuis {heure}.',
   /** Au-dessus du lien : une condition se lit avant le geste qu'elle encadre. */
   coupeSuite: 'Rouvrez seulement avec l\'équipe, une fois la cause de la fuite réparée.',
