@@ -332,7 +332,7 @@ async function lireTitresFiges(c: pg.ClientBase, cercle: string, dimanche: strin
  * verrous des membres (`verrouillerLesTemperaments`) ; une lecture de plusieurs cercles les a déjà tous pris.
  */
 async function titresDuCercle(c: pg.ClientBase, hasard: Hasard, cercle: string, membresLus: readonly MembreLu[], dimanche: string,
-  maintenant: Date, figer: { readonly cle: Buffer; readonly journal: Journal } | null): Promise<TitresDuCercle | null> {
+  maintenant: Date, figer: { readonly cle: Buffer; readonly journal: Journal; readonly rejeu?: boolean } | null): Promise<TitresDuCercle | null> {
   const lus = await lireTitresFiges(c, cercle, dimanche);
   if (lus !== 'pas_encore') return lus;
   let membres = membresLus;
@@ -377,7 +377,8 @@ async function titresDuCercle(c: pg.ClientBase, hasard: Hasard, cercle: string, 
   // (revue du lot 1, constat 4). La prise ne se refait pas : ce dimanche-là, ils ne se refigeront pas. Sauf un
   // interblocage ou une place effacée (`REJOUABLES`) : l'erreur remonte, toute la transaction s'annule, et la lecture se
   // rejoue entière (`GET /api/revelation`) ; au planificateur, le cercle se reprend au passage suivant (revue du lot 3,
-  // second tour, constat 6).
+  // second tour, constat 6). Au rejeu (`rejeu`), même ces deux-là sont avalées, comme avant : la révélation du dimanche
+  // ne tombe jamais pour eux (troisième tour, F, décidé par délégation).
   const plusRecent = await c.query('SELECT 1 FROM journee_cercle WHERE cercle_id = $1 AND jour > $2 AND titres_calcules', [cercle, dimanche]);
   if (maintenant.getTime() < fermetureDuJour(ajouterJours(dimanche, 7)).getTime() && plusRecent.rowCount === 0) {
     await c.query('SAVEPOINT temperaments');
@@ -387,7 +388,7 @@ async function titresDuCercle(c: pg.ClientBase, hasard: Hasard, cercle: string, 
     } catch (e) {
       await c.query('ROLLBACK TO SAVEPOINT temperaments');
       const code = codeSql(e);
-      if (code !== null && REJOUABLES.has(code)) throw e;
+      if (code !== null && REJOUABLES.has(code) && figer.rejeu !== true) throw e;
       figer.journal.ecrire({ evenement: 'erreur', erreur: `temperaments:${typeErreur(e)}` });
     }
   }
@@ -577,7 +578,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
    *  (`desMiens`) : « vu », la reprise et « Finir / Revoir » n'en ont pas besoin. `besoins` (sans `figer`) relève ce
    *  qu'une lecture qui fige aurait à écrire, et les verrous qu'elle devrait prendre d'abord (« L'ORDRE DES VERROUS »). */
   async function calculer(c: pg.ClientBase, joueur: string, maintenant: Date,
-    o: { readonly figer: boolean; readonly badges: boolean; readonly besoins?: Besoins }): Promise<Calcul> {
+    o: { readonly figer: boolean; readonly badges: boolean; readonly besoins?: Besoins; readonly rejeu?: boolean }): Promise<Calcul> {
     const { figer } = o;
     const jour = jourRevele(maintenant);
     const jourTexte = ajouterJours(jour, -1);
@@ -687,7 +688,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     const titres = new Map<string, TitresDuCercle>();
     if (dimanche) {
       const presents = parCercle(cercles.filter((k) => k.monArrivee.getTime() < fermetureDuJour(jour).getTime()));
-      const prise = figeable ? { cle: cle(), journal: d.journal } : null;
+      const prise = figeable ? { cle: cle(), journal: d.journal, rejeu: o.rejeu === true } : null;
       if (o.besoins && aFiger) {
         // Chaque cercle encore à figer : son verrou, et ceux de ses membres de 18h (« L'ORDRE DES VERROUS »).
         const figes = new Set((await c.query<{ cercle: string }>(
@@ -737,7 +738,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     // design, 23 décembre). Derrière un point de reprise, comme les tempéraments : si elle échoue (un droit retiré par un
     // code d'avant qui a démarré après celui-ci, une erreur 42501), la révélation est servie, la ligne ne bouge pas, et le
     // journal reçoit une ligne sans identifiant ; relue, la phrase reste la même. Un interblocage ou une place effacée
-    // remonte, et la lecture se rejoue (constats 2 et 6).
+    // remonte, et la lecture se rejoue (constats 2 et 6) ; au rejeu, il est avalé aussi (troisième tour, F).
     if (dimanche && o.badges && etapes.length > 0) {
       const ph = await phraseDuDimanche(c, cle(), joueur, jour);
       if (ph.garde !== null && o.besoins) o.besoins.phrase = true;
@@ -749,7 +750,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
         } catch (e) {
           await c.query('ROLLBACK TO SAVEPOINT lecture_gardee');
           const code = codeSql(e);
-          if (code !== null && REJOUABLES.has(code)) throw e;
+          if (code !== null && REJOUABLES.has(code) && o.rejeu !== true) throw e;
           d.journal.ecrire({ evenement: 'erreur', erreur: `lecture_gardee:${typeErreur(e)}` });
         }
       }
@@ -897,22 +898,22 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
         // Une écriture qui croise un départ (tant que les départs ne prennent pas le verrou du cercle, lot 7) ou un état
         // changé entre les deux temps peut finir en interblocage (40P01) ou sur une place effacée (23503) : la base annule
         // tout ; la lecture se rejoue une fois, et le journal le dit, sans rien du joueur (revue du lot 3, constat 3).
-        const lire = () => commeLeJoueur(d.pools.jeu, ctx, async (c) => {
+        const lire = (rejeu: boolean) => commeLeJoueur(d.pools.jeu, ctx, async (c) => {
           const besoins: Besoins = { cercles: new Set(), joueurs: new Set(), phrase: false };
           const lu = await calculer(c, ctx.session.joueur, ctx.maintenant, { figer: false, badges: true, besoins });
           if (besoins.cercles.size === 0 && !besoins.phrase) return lu;
           await verrouillerLesTemperaments(c, besoins.joueurs);
           for (const k of [...besoins.cercles].sort()) await verrouillerLeCercle(c, k);
-          return calculer(c, ctx.session.joueur, ctx.maintenant, { figer: true, badges: true });
+          return calculer(c, ctx.session.joueur, ctx.maintenant, { figer: true, badges: true, rejeu });
         }, { figerUnCalcul: true });
         let r: Calcul;
         try {
-          r = await lire();
+          r = await lire(false);
         } catch (e) {
           const code = codeSql(e);
           if (code === null || !REJOUABLES.has(code)) throw e;
           d.journal.ecrire({ evenement: 'erreur', route: 'GET /api/revelation', erreur: `rejouee:${code}` });
-          r = await lire();
+          r = await lire(true);
         }
         return r.revelation === null ? { erreur: 'rien_a_reveler' } : { donnees: r.revelation };
       },

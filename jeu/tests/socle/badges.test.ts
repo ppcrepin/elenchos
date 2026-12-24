@@ -830,7 +830,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       for (const v of [...Object.values(J).flatMap((j) => [j.pseudo, j.id]), ...membres.values()]) assert.ok(!tout.includes(v), v);
     });
 
-    test('les tempéraments : un interblocage ou une place effacée remonte, et la lecture se rejoue entière ; une autre erreur reste au journal (second tour, constat 6)', async () => {
+    test('les tempéraments : un interblocage ou une place effacée remonte, et la lecture se rejoue entière ; au rejeu, ou pour une autre erreur, avalée, au journal (second tour, constat 6 ; troisième tour, F)', async () => {
       // Oscar tient L'Original dans A sans plus le mériter : le figeage le retire. Un déclencheur d'essai fait échouer ce
       // retrait autant de fois que voulu, avec le code voulu (le compte est une séquence, que l'annulation n'annule pas).
       await base.admin.query(`CREATE SEQUENCE essai_temp_compte;
@@ -873,10 +873,12 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         for (const code of ['40P01', '23503']) {
           assert.deepEqual(await essai(code, 1), { statut: 200, rejeux: 1, temperaments: 0, gardeLOriginal: false, titresFiges: true }, code);
         }
-        // Deux fois : rejouée une fois seulement, l'erreur reste.
-        const deuxFois = await essai('40P01', 2);
-        assert.equal(deuxFois.statut, 500);
-        assert.equal(deuxFois.rejeux, 1);
+        // Deux fois : rejouée une fois seulement ; au rejeu, l'erreur est avalée comme avant ce tour : la révélation est
+        // servie, les tempéraments d'avant restent, les titres se figent, le code au journal (troisième tour, F).
+        for (const code of ['40P01', '23503']) {
+          assert.deepEqual(await essai(code, 2), { statut: 200, rejeux: 1, temperaments: 1, gardeLOriginal: true, titresFiges: true }, `${code}, deux fois`);
+        }
+        assert.ok(s.journal.some((l) => l.includes('"erreur":"temperaments:40P01"')), 'le code, sans identifiant');
         // Une autre erreur : comme avant, avalée ; les tempéraments d'avant restent, les titres se figent, une ligne au
         // journal (revue du lot 1, constat 4).
         assert.deepEqual(await essai('22012', 1), { statut: 200, rejeux: 0, temperaments: 1, gardeLOriginal: true, titresFiges: true });
@@ -1064,6 +1066,53 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       } finally {
         await sans.fin();
         await avec.fin();
+      }
+    });
+
+    test('la ligne : un interblocage ou une place effacée la fait rejouer et la garde ; au rejeu, l’erreur est avalée et la révélation servie (troisième tour, B et F)', async () => {
+      // Un déclencheur d'essai fait échouer l'écriture de la ligne de Rania autant de fois que voulu, avec le code voulu
+      // (le compte est une séquence, que l'annulation n'annule pas). Rien d'autre ne s'écrit à 18h05 : la ligne seule.
+      const x = await lecteur('Rania', 7, rangs(1, 8));
+      await base.admin.query(`CREATE SEQUENCE essai_ligne_compte;
+        CREATE TABLE essai_ligne (code text NOT NULL, fois int NOT NULL, cible uuid NOT NULL);
+        CREATE FUNCTION essai_ligne() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path FROM CURRENT AS $f$
+          DECLARE e record;
+          BEGIN
+            SELECT code, fois, cible INTO e FROM essai_ligne LIMIT 1;
+            IF NEW.joueur_id = e.cible AND nextval('essai_ligne_compte') <= e.fois THEN RAISE EXCEPTION 'essai' USING ERRCODE = e.code; END IF;
+            RETURN NEW;
+          END $f$;
+        CREATE TRIGGER essai_ligne BEFORE INSERT OR UPDATE ON portrait_dimanche FOR EACH ROW EXECUTE FUNCTION essai_ligne();`);
+      const essai = async (code: string, fois: number) => {
+        await base.admin.query('DELETE FROM portrait_dimanche WHERE joueur_id = $1', [n('Rania').id]);
+        await base.admin.query('TRUNCATE essai_ligne');
+        await base.admin.query('INSERT INTO essai_ligne (code, fois, cible) VALUES ($1, $2, $3)', [code, fois, n('Rania').id]);
+        await base.admin.query("SELECT setval('essai_ligne_compte', 1, false)");
+        const avant = { rejeux: ecrites('"erreur":"rejouee:'), journal: ecrites(`"erreur":"lecture_gardee:${code}"`) };
+        s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 5));
+        const r = await appel('Rania', 'GET', '/api/revelation');
+        return {
+          statut: r.statut,
+          phrase: r.statut === 200 ? (phrase(r.json.donnees as Revelation)?.phrase ?? null) : null,
+          rejeux: ecrites('"erreur":"rejouee:') - avant.rejeux,
+          journal: ecrites(`"erreur":"lecture_gardee:${code}"`) - avant.journal,
+          gardee: await x.gardee(),
+        };
+      };
+      try {
+        for (const code of ['40P01', '23503']) {
+          // Une fois : rejouée, la ligne gardée, rien au journal de la ligne (B).
+          assert.deepEqual(await essai(code, 1),
+            { statut: 200, phrase: NETTE, rejeux: 1, journal: 0, gardee: [{ jour: DIMANCHE_1, nettes: 1, avant: 0 }] }, `${code}, une fois`);
+          // Deux fois : un seul rejeu ; au rejeu, l'erreur est avalée, la révélation servie, le code au journal, sans
+          // identifiant ; la ligne n'est pas gardée (F).
+          assert.deepEqual(await essai(code, 2), { statut: 200, phrase: NETTE, rejeux: 1, journal: 1, gardee: [] }, `${code}, deux fois`);
+        }
+        const lignes = s.journal.filter((l) => l.includes('lecture_gardee')).join('');
+        for (const v of [n('Rania').id, n('Rania').pseudo, x.cercle.id]) assert.ok(!lignes.includes(v), v);
+      } finally {
+        await base.admin.query('DROP TRIGGER essai_ligne ON portrait_dimanche; DROP FUNCTION essai_ligne(); DROP TABLE essai_ligne; DROP SEQUENCE essai_ligne_compte;');
+        await x.fin();
       }
     });
 
