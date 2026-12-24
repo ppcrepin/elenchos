@@ -1,0 +1,230 @@
+// La phrase de la semaine, un curseur devenu net par dimanche (règle 18, forme 1, précisée par D-122 ; src/regles/phrases.ts,
+// src/serveur/badges.ts), sur une base d'essai et par le vrai serveur HTTP :
+// - deux tensions devenues nettes la même semaine : l'une ce dimanche, l'autre le dimanche suivant, puis « Cette
+//   semaine, … », sans redite (Ada) ;
+// - trois d'un coup : une par dimanche, dans l'ordre de la règle (la plus éloignée de 1/2, puis le plus grand W, puis
+//   l'ordre des tensions) ; un dimanche sans révélation ne garde rien et ne fait rien avancer (Bea) ;
+// - une tension annoncée qui cesse d'être nette (un texte sorti des portraits, comme J10) sort de la lecture gardée ;
+//   redevenue nette, elle est annoncée de nouveau (Cléo ; D-122, lecture retenue par délégation le 24 décembre) ;
+// - un curseur net de centre exactement 1/2 n'entre pas en lice ; il y entre quand il s'en écarte (Dina) ;
+// - le même dimanche, une réponse en retard fait annoncer une autre tension : les deux sont annoncées, aucune n'est
+//   redite le dimanche suivant (Éli).
+// Chaque joueur est dans son cercle, avec deux membres qui ne répondent jamais (le cercle dort) : sa révélation existe
+// parce qu'il a répondu au texte du samedi. Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
+
+import assert from 'node:assert/strict';
+import { after, before, describe, test } from 'node:test';
+import { enTransaction } from '../../src/base/connexion.ts';
+import type { EtapeRevelation, FichierTextes, Revelation } from '../../src/contrat.ts';
+import type { CodeTension } from '../../src/regles/types.ts';
+import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
+import { instantParis } from '../../src/serveur/horloge.ts';
+import { typographier } from '../../src/serveur/phrases.ts';
+import { ouvrirSession } from '../../src/serveur/sessions.ts';
+import { importerLot } from '../../src/serveur/textes.ts';
+import { lotInvente } from '../../outils/lot-invente.ts';
+import { baseDeTest, CLE_REPONSES_TEST, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
+import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+
+// ------------------------------------------------------------------------------------------------------------------
+// Le décor : le texte de rang k (« T{k+3} ») est celui du jour P + k ; P est un samedi, et le jour P + k est un dimanche
+// quand k vaut 1, 8, 15, …, 57. Les textes du samedi (k multiple de 7) portent sur la décision locale (L), le remplissage :
+// chacun en a au plus quatre, jamais net. Les autres tournent sur S, EM, P et T, deux ou une fois par semaine :
+//   S : 1, 5, 10, 15, 19, 24, 29, 33, 38, 43, 47, 52, 57, 61
+//   EM : 2, 6, 11, 16, 20, 25, 30, 34, 39, 44, 48, 53, 58, 62
+//   P : 3, 8, 12, 17, 22, 26, 31, 36, 40, 45, 50, 54, 59
+//   T : 4, 9, 13, 18, 23, 27, 32, 37, 41, 46, 51, 55, 60
+// Seule Cléo répond aux textes T : le retrait de l'un d'eux ne touche qu'elle.
+
+const P = '2026-10-17';
+const JOUR = (n: number) => { const d = new Date(`${P}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const T = (rang: number) => `T${String(rang + 3).padStart(2, '0')}`;
+const A_PARIS = (jour: string, h: number, m = 0) => instantParis(jour, h, m);
+const TENSION_DU_RANG = (k: number): CodeTension => (k % 7 === 0 ? 'L' : (['S', 'EM', 'P', 'T'] as const)[(k - Math.floor(k / 7) - 1) % 4] as CodeTension);
+const RANGS = (t: CodeTension, jusqua: number) => Array.from({ length: jusqua }, (_x, i) => i + 1).filter((k) => TENSION_DU_RANG(k) === t);
+
+/** Un arbitrage net vers le pôle 0 (Favorable · R1), vers le pôle 1 (Défavorable · R3). */
+const POLE = [{ position: 4, raison: 1 }, { position: 2, raison: 3 }] as const;
+/** Les tensions en huit bits, dans l'ordre des tensions (`portrait_dimanche`). */
+const BIT = { S: 1, EM: 2, P: 8, T: 16 } as const;
+
+const NETTE = {
+  S: typographier('Entre sécurité et liberté, tu choisis le plus souvent la sécurité.'),
+  EM: typographier('Entre égalité et mérite, tu choisis le plus souvent l’égalité.'),
+  P: typographier('Entre précaution et innovation, tu choisis le plus souvent l’innovation.'),
+  T: typographier('Entre tradition et changement, tu choisis le plus souvent la tradition.'),
+} as const;
+
+async function poserLesTextes(base: BaseDeTest): Promise<void> {
+  const lot: FichierTextes = lotInvente({ premierJour: P });
+  const r = await importerLot(base.module('proprietaire'), {
+    octets: Buffer.from(JSON.stringify(lot)), confirmations: new Set(), premierJour: P, maintenant: new Date('2026-10-01T08:00:00Z'), enLigne: false,
+  });
+  assert.equal(r.issue, 'importe');
+  for (let k = 1; k <= 63; k++) {
+    const l = (await base.admin.query<{ contenu: Record<string, any> }>('SELECT contenu FROM texte WHERE id = $1', [T(k)])).rows[0];
+    assert.ok(l);
+    const c = l.contenu;
+    (['pour', 'pour', 'contre', 'contre'] as const).forEach((cote, i) => { c.raisons[i].cote = cote; c.raisons[i].pole = [0, 'aucun', 1, 'aucun'][i]; });
+    c.ordreRaisons = ['r1', 'r2', 'r3', 'r4'];
+    c.titre = `Texte ${k}`;
+    await base.admin.query('UPDATE texte SET tension = $3, sens = 0, contenu = $2 WHERE id = $1', [T(k), JSON.stringify(c), TENSION_DU_RANG(k)]);
+  }
+}
+
+type Etape<K extends EtapeRevelation['type']> = Extract<EtapeRevelation, { type: K }>;
+
+describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)', () => {
+  let base: BaseDeTest;
+  let s: ServeurDeTest;
+  const J: Record<string, Joueur> = {};
+  const jetons = new Map<string, string>();
+  const n = (nom: string) => J[nom] as Joueur;
+
+  const appel = async (nom: string, methode: 'GET' | 'POST', chemin: string, corps?: unknown) => {
+    let jeton = jetons.get(nom);
+    if (!jeton) {
+      jeton = await enTransaction(base.module('comptes'), {}, (c) =>
+        ouvrirSession(c, s.config.secretSession as Buffer, n(nom).id, new Date('2027-03-01T00:00:00Z')));
+      jetons.set(nom, jeton);
+    }
+    return s.demande(methode, chemin, { jeton, ...(corps === undefined ? {} : { corps }) });
+  };
+
+  /** Un joueur dans son cercle endormi, avec deux membres à lui qui ne répondent jamais (trois cercles au plus chacun,
+   *  règle 3), et ses réponses : [rang, pôle]. */
+  const joueur = async (nom: string, i: number, reponses: readonly (readonly [number, 0 | 1])[]) => {
+    J[nom] = await nouveauJoueur(base, `${nom}-D122`, nom[0] as string);
+    for (const [m, rond] of [[`${nom}-muet1`, 'M'], [`${nom}-muet2`, 'N']] as const) J[m] = await nouveauJoueur(base, `${m}-D122`, rond);
+    const cercle = `00000000-0000-4000-8000-0000000f6d0${i}`;
+    await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [cercle, `Dort-${i}`]);
+    for (const [j, m] of [nom, `${nom}-muet1`, `${nom}-muet2`].entries()) {
+      await base.admin.query('INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, $4, $5)',
+        [cercle, n(m).id, n(m).rond, j === 0, new Date(Date.UTC(2026, 9, 5, 13, i, j))]);
+    }
+    const repondre = async (l: readonly (readonly [number, 0 | 1])[]) => {
+      for (const [k, pole] of l) {
+        await base.admin.query("INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, $2, 'jour', $3, $4)",
+          [n(nom).id, T(k), chiffrerReponse(CLE_REPONSES_TEST, n(nom).id, T(k), POLE[pole] as never), n(nom).consentement]);
+      }
+    };
+    await repondre(reponses);
+    return {
+      repondre,
+      /** La phrase de la révélation du dimanche k, lue à h:m ; null sans phrase ; 'rien_a_reveler' sans révélation. */
+      lire: async (k: number, h = 18, m = 5): Promise<string | null> => {
+        s.horloge.regler(A_PARIS(JOUR(k), h, m));
+        const r = await appel(nom, 'GET', '/api/revelation');
+        if (r.json.erreur === 'rien_a_reveler') return 'rien_a_reveler';
+        assert.equal(r.statut, 200, r.texte);
+        const e = (r.json.donnees as Revelation).etapes.find((x): x is Etape<'phrase_semaine'> => x.type === 'phrase_semaine');
+        return e?.phrase ?? null;
+      },
+      gardee: async () => (await base.admin.query<{ jour: string; nettes: number; avant: number | null }>(
+        'SELECT jour::text AS jour, nettes, nettes_avant AS avant FROM portrait_dimanche WHERE joueur_id = $1', [n(nom).id])).rows,
+    };
+  };
+  const ligne = (k: number, annoncees: number, avant: number) => [{ jour: JOUR(k), nettes: annoncees, avant }];
+  const tout = (t: CodeTension, jusqua: number, pole: 0 | 1 = 0) => RANGS(t, jusqua).map((k) => [k, pole] as const);
+
+  before(async () => {
+    base = await baseDeTest('roles');
+    await poserLesTextes(base);
+    await base.module('proprietaire').query('INSERT INTO carte_accord (version, empreinte, nouvel_accord) VALUES (1, $1, true)', ['c'.repeat(64)]);
+    s = await serveurDeTest(base, A_PARIS(JOUR(1), 8), { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
+  });
+  after(async () => {
+    await s?.fin();
+    await base?.fin();
+  });
+
+  test('deux tensions devenues nettes la même semaine : l’une ce dimanche, l’autre le dimanche suivant, puis « Cette semaine, … », sans redite (Ada)', async () => {
+    // Sécurité et égalité deviennent nettes la même semaine (leurs huitièmes réponses, aux rangs 33 et 34). Le 8 novembre
+    // (rang 36), même éloignement de 1/2, même W : l'ordre des tensions dit sécurité.
+    const x = await joueur('Ada', 1, [...tout('S', 62), ...tout('EM', 62), [35, 0], [42, 0], [49, 0]]);
+    assert.equal(await x.lire(36), NETTE.S);
+    assert.deepEqual(await x.gardee(), ligne(36, BIT.S, 0));
+    // Relue le soir même, la phrase ne change pas : elle se compare toujours aux tensions annoncées d'avant ce dimanche.
+    assert.equal(await x.lire(36, 21), NETTE.S);
+    assert.deepEqual(await x.gardee(), ligne(36, BIT.S, 0));
+    // Le dimanche suivant : l'égalité, qui attendait. Avant D-122, la ligne gardait toutes les tensions nettes, et
+    // l'égalité n'était jamais dite.
+    assert.equal(await x.lire(43), NETTE.EM);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S | BIT.EM, BIT.S));
+    // Puis plus rien en lice : le résumé de la semaine (égalité : deux réponses, 44 et 48 ; sécurité : une, 47).
+    assert.equal(await x.lire(50), typographier('Cette semaine, entre égalité et mérite, tu as le plus souvent choisi l’égalité.'));
+    assert.deepEqual(await x.gardee(), ligne(50, BIT.S | BIT.EM, BIT.S | BIT.EM));
+  });
+
+  test('trois d’un coup : une par dimanche, dans l’ordre de la règle ; un dimanche sans révélation ne garde rien et ne fait rien avancer (Bea)', async () => {
+    // Au 8 novembre (rang 36), trois curseurs nets, aucun annoncé : sécurité (W = 8, une liberté : c = 1/4), égalité
+    // (W = 8, c = 1/6) et innovation (W = 8, c = 5/6). Égalité et innovation sont à 1/3 de 1/2, avec le même W : l'ordre
+    // des tensions dit égalité. Sécurité, à 1/4, vient après elles, bien que première dans l'ordre des tensions.
+    const x = await joueur('Bea', 2, [[1, 1], ...tout('S', 62).slice(1), ...tout('EM', 62), ...tout('P', 62, 1), [35, 0], [42, 0], [56, 0]]);
+    assert.equal(await x.lire(29), 'rien_a_reveler');
+    assert.deepEqual(await x.gardee(), []);
+    assert.equal(await x.lire(36), NETTE.EM);
+    assert.deepEqual(await x.gardee(), ligne(36, BIT.EM, 0));
+    // Le 15 novembre : innovation (W = 9, c = 11/13, à 9/26 de 1/2) passe devant sécurité (W = 10, c = 3/14, à 2/7).
+    assert.equal(await x.lire(43), NETTE.P);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.EM | BIT.P, BIT.EM));
+    // Le 22 novembre, pas de révélation (pas de réponse au texte du samedi) : rien n'est gardé, sécurité attend.
+    assert.equal(await x.lire(50), 'rien_a_reveler');
+    assert.equal(await x.lire(50, 21), 'rien_a_reveler');
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.EM | BIT.P, BIT.EM));
+    // Le 29 novembre : sécurité.
+    assert.equal(await x.lire(57), NETTE.S);
+    assert.deepEqual(await x.gardee(), ligne(57, BIT.S | BIT.EM | BIT.P, BIT.EM | BIT.P));
+  });
+
+  test('une tension annoncée qui cesse d’être nette sort de la lecture gardée ; redevenue nette, elle est annoncée de nouveau (Cléo)', async () => {
+    // Tradition : huit réponses (rangs 4 à 37), nette le 15 novembre (rang 43). Le 16, le texte du rang 4 sort des portraits
+    // (règle 20, comme J10) : W = 7, plus nette au 22 novembre. Elle répond au rang 51 : W = 8, nette de nouveau au 29.
+    const x = await joueur('Cleo', 3, [...tout('T', 37), [42, 0], [49, 0], [56, 0]]);
+    assert.equal(await x.lire(43), NETTE.T);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.T, 0));
+    await base.admin.query('UPDATE texte SET retire_des_portraits_le = $2 WHERE id = $1', [T(4), JOUR(44)]);
+    // Plus aucun curseur net, et une seule réponse dans la semaine : « encore flou ». La ligne ne garde plus la tradition :
+    // on ne garde jamais une tension qui n'est plus nette.
+    assert.equal(await x.lire(50), typographier('Cette semaine, ton portrait est encore flou. Chaque réponse le précise.'));
+    assert.deepEqual(await x.gardee(), ligne(50, 0, 0));
+    await x.repondre([[51, 0]]);
+    // Redevenue nette : annoncée de nouveau (regles.md, J10 : « la phrase du dimanche dira de nouveau "devenue nette" »).
+    assert.equal(await x.lire(57), NETTE.T);
+    assert.deepEqual(await x.gardee(), ligne(57, BIT.T, 0));
+  });
+
+  test('un curseur net de centre exactement 1/2 n’entre pas en lice ; il y entre quand il s’en écarte (Dina)', async () => {
+    // Sécurité : quatre réponses de chaque côté (rangs 1 à 33), W = 8, c = 1/2. Le 8 novembre, rien en lice, une seule
+    // réponse dans la semaine, un curseur net : pas de phrase. Puis une sécurité de plus (rang 38) : c = 6/13.
+    const x = await joueur('Dina', 4, [...RANGS('S', 33).map((k, i) => [k, i < 4 ? 0 : 1] as const), [35, 0], [42, 0]]);
+    assert.equal(await x.lire(36), null);
+    assert.deepEqual(await x.gardee(), ligne(36, 0, 0));
+    await x.repondre([[38, 0]]);
+    assert.equal(await x.lire(43), NETTE.S);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
+  });
+
+  test('le même dimanche, une réponse en retard fait annoncer une autre tension : les deux sont annoncées, aucune n’est redite (Éli)', async () => {
+    // Égalité : W = 8, une réponse vers le mérite, c = 1/4. Innovation : W = 7 avant le texte du dimanche 8 novembre (rang
+    // 36, sur précaution / innovation).
+    const x = await joueur('Eli', 5, [[2, 1], ...tout('EM', 34).slice(1), ...tout('P', 31, 1), [35, 0], [42, 0]]);
+    // Répondre ouvert à 17h58 ; sa première lecture, à 18h05, annonce l'égalité.
+    s.horloge.regler(A_PARIS(JOUR(36), 17, 58));
+    assert.deepEqual((await appel('Eli', 'POST', '/api/repondre/ouvrir', { texte: T(36) })).json.donnees, { note: true });
+    assert.equal(await x.lire(36), NETTE.EM);
+    assert.deepEqual(await x.gardee(), ligne(36, BIT.EM, 0));
+    // Sa réponse en retard, à 18h08 : innovation, W = 8, c = 5/6, à 1/3 de 1/2, devant l'égalité (à 1/4). Relue à 18h20,
+    // la phrase annonce l'innovation, et la ligne garde les deux.
+    s.horloge.regler(A_PARIS(JOUR(36), 18, 8));
+    const r = await appel('Eli', 'POST', '/api/repondre', { texte: T(36), position: POLE[1].position, raison: POLE[1].raison });
+    assert.equal(r.statut, 200, r.texte);
+    assert.notEqual(r.json.donnees.enRetard, null, 'acceptée, en retard');
+    assert.equal(await x.lire(36, 18, 20), NETTE.P);
+    assert.deepEqual(await x.gardee(), ligne(36, BIT.EM | BIT.P, 0));
+    // Le dimanche suivant : ni l'une ni l'autre. Rien en lice, aucune réponse dans la semaine sauf celle du samedi, des
+    // curseurs nets : pas de phrase.
+    assert.equal(await x.lire(43), null);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.EM | BIT.P, BIT.EM | BIT.P));
+  });
+});

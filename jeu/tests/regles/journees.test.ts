@@ -630,7 +630,7 @@ describe('J7 · Dimanche : les titres et la phrase de la semaine', () => {
       { texte: TEXTES.A as TexteMoteur, reponse: rep('D · R3'), entree: false, jour: JOUR.A as Jour, instant: -1 },
       ...reponsesSemaineMarie,
     ];
-    const p = phraseDimanche({ portrait: portrait(toutes), nettesAuparavant: [], reponsesSemaine: reponsesSemaineMarie });
+    const p = phraseDimanche({ portrait: portrait(toutes), annonceesAuparavant: [], reponsesSemaine: reponsesSemaineMarie });
     assert.equal(p.cas, 'difference');
     assert.equal(p.phrase, "Cette semaine, entre précaution et innovation, tu as le plus souvent choisi l'innovation.");
     assert.equal(p.poids.P.pole1.toString(), '2');
@@ -647,12 +647,12 @@ describe('J7 · Dimanche : les titres et la phrase de la semaine', () => {
       { texte: P1, reponse: rep('F · R1'), entree: false, jour: LUNDI, instant: 1 },
       { texte: P2, reponse: rep('D · R3'), entree: false, jour: LUNDI + 1, instant: 2 },
     ];
-    const egal = phraseDimanche({ portrait: portrait(semaine), nettesAuparavant: [], reponsesSemaine: semaine });
+    const egal = phraseDimanche({ portrait: portrait(semaine), annonceesAuparavant: [], reponsesSemaine: semaine });
     assert.equal(egal.phrase, "Cette semaine, entre précaution et innovation, tu as penché autant d'un côté que de l'autre.");
-    const floue = phraseDimanche({ portrait: portrait([]), nettesAuparavant: [], reponsesSemaine: [] });
+    const floue = phraseDimanche({ portrait: portrait([]), annonceesAuparavant: [], reponsesSemaine: [] });
     assert.equal(floue.phrase, 'Cette semaine, ton portrait est encore flou. Chaque réponse le précise.');
     const avecNet = { ...portrait([]), S: curseurDepuis(8, 8) };
-    const aucune = phraseDimanche({ portrait: avecNet, nettesAuparavant: ['S'], reponsesSemaine: [] });
+    const aucune = phraseDimanche({ portrait: avecNet, annonceesAuparavant: ['S'], reponsesSemaine: [] });
     assert.equal(aucune.cas, 'aucune');
     assert.equal(aucune.phrase, null);
   });
@@ -817,9 +817,11 @@ describe('J9 · Semaine 13, dimanche : une tension devenue nette, les tempérame
 
   test('la phrase de la semaine : L est devenue nette', () => {
     const p = { ...portrait([]), P: curseurDepuis(F(17, 2), F(15, 2)), L: curseurDepuis(8, 1) };
-    const r = phraseDimanche({ portrait: p, nettesAuparavant: ['P'], reponsesSemaine: [] });
+    const r = phraseDimanche({ portrait: p, annonceesAuparavant: ['P'], reponsesSemaine: [] });
     assert.equal(r.cas, 'nette');
-    assert.deepEqual(r.devenues, ['L']);
+    assert.deepEqual(r.enLice, ['L']);
+    // Annoncée par cette phrase, L rejoint P parmi les tensions annoncées : le dimanche suivant, elle n'est plus en lice (D-122).
+    assert.deepEqual(r.annoncees, ['P', 'L']);
     assert.equal(r.phrase, 'Entre décision locale et décision nationale, tu choisis le plus souvent la décision locale.');
   });
 
@@ -999,6 +1001,6 @@ describe('J10 · Semaine 14 : un départ, une arrivée, un texte corrigé', () =
     assert.equal(barre(60).pleine, true, 'la barre ne recule jamais : la réponse reste');
     // Si L redevient net un jour, la phrase du dimanche dit de nouveau « devenue nette ».
     const p = { ...portrait([]), P: curseurDepuis(F(17, 2), F(15, 2)), L: curseurDepuis(9, 1) };
-    assert.equal(phraseDimanche({ portrait: p, nettesAuparavant: ['P'], reponsesSemaine: [] }).cas, 'nette');
+    assert.equal(phraseDimanche({ portrait: p, annonceesAuparavant: ['P'], reponsesSemaine: [] }).cas, 'nette');
   });
 });

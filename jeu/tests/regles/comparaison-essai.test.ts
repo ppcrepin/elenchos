@@ -494,7 +494,7 @@ describe('Comparaison avec le moteur de l’essai 2', () => {
       const b = R.phraseSemaine(ctx, 1, K + 1, K - 7);
       const a = phraseDimanche({
         portrait: portrait(datees, {}, ESSAI),
-        nettesAuparavant: QUATRE.filter((q) => portrait(datees.filter((x) => x.jour <= K - 7), {}, ESSAI)[q].net),
+        annonceesAuparavant: QUATRE.filter((q) => portrait(datees.filter((x) => x.jour <= K - 7), {}, ESSAI)[q].net),
         reponsesSemaine: datees.filter((x) => x.jour >= K - 6),
       });
       cas.set(a.cas, (cas.get(a.cas) ?? 0) + 1);

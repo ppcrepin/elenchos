@@ -742,8 +742,9 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
 
     // 6. Le dimanche, la phrase de la semaine, pour lui seul, ajoutée à une révélation qui a déjà une étape (en-tête).
     // Sa lecture se garde à chaque lecture qui montre la révélation, dès 18h, phrase ou non : la première garde la ligne
-    // de ce dimanche, les suivantes ses `nettes` seules (../badges.ts ; revue du lot 3, second tour, constat 1 ; Game
-    // design, 23 décembre). Derrière un point de reprise, comme les tempéraments : si elle échoue (un droit retiré par un
+    // de ce dimanche, les suivantes ses tensions annoncées seules (../badges.ts ; revue du lot 3, second tour, constat 1 ;
+    // Game design, 23 décembre ; D-122). Sans autre étape, pas de révélation : rien n'est gardé, et rien n'avance (D-122,
+    // point 1). Derrière un point de reprise, comme les tempéraments : si elle échoue (un droit retiré par un
     // code d'avant qui a démarré après celui-ci, une erreur 42501), la révélation est servie, la ligne ne bouge pas, et le
     // journal reçoit une ligne sans identifiant ; relue, la phrase reste la même. Un interblocage ou une place effacée
     // remonte, et la lecture se rejoue (constats 2 et 6) ; au rejeu, il est avalé aussi (troisième tour, F).
