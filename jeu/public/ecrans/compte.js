@@ -448,6 +448,11 @@ async function finirRejoindre(g, fin) {
   if (s.defi && fin === 'arrete') s.ouvert = true;
   oublierLeDefi();
   oublier();
+  // Venu d'un lien, le défi d'un joueur inscrit se joue sous l'écran du lien, jusqu'ici : le lien a servi, il s'oublie.
+  // Gardé, l'état relu le rouvrirait (`POST /api/lien`), et le serveur répondrait sur ce lien-là : « Ce lien a déjà
+  // servi » à celui qui vient d'entrer, « Un défi à la fois » devant un obstacle, le lien échu redit, ou « lien
+  // illisible » pour un défi arrêté (D-115, point 18). Sans lien (Rejoindre ouvert depuis Aujourd'hui), rien ne change.
+  g.oublierLien();
   await g.actualiser();
 }
 
