@@ -565,6 +565,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     let base: BaseDeTest;
     let s: ServeurDeTest;
     let thomas: Joueur;
+    let marie: Joueur;
     let cercle: Cercle;
     const LIE = new Date('2026-10-20T08:00:00Z'); // mardi 20 octobre 2026, 10h à Paris
     const SEPT_JOURS = 7 * 86_400_000;
@@ -586,13 +587,19 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         miroir: miroir.json.donnees?.etat ?? miroir.json.erreur, pari: pari.json.erreur ?? pari.texte, enBase: { ...l },
       };
     };
+    /** Le score que donne, pour chacun de ses cercles, le fichier « Emporter mes données » du joueur. */
+    const emporte = async (j: Joueur) => {
+      const r = await s.demande('GET', '/api/reglages/donnees', { jeton: await jeton(j) });
+      assert.equal(r.statut, 200, r.texte);
+      return (JSON.parse(r.json.donnees.contenu).cercles as { score_de_ton_defi: number | null }[]).map((x) => x.score_de_ton_defi);
+    };
 
     before(async () => {
       base = await baseDeTest(mode);
       await contenuPublic(base);
       s = await serveurDeTest(base, LIE, { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
       thomas = await nouveauJoueur(base, 'Thomas-S7J', 'T');
-      const marie = await nouveauJoueur(base, 'Marie-S7J', 'M');
+      marie = await nouveauJoueur(base, 'Marie-S7J', 'M');
       cercle = await creerCercle(base, thomas, 'Famille S7J');
       const lien = await inviter(base, cercle, thomas);
       const cercles = creerCercles({
@@ -616,11 +623,13 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await base?.fin();
     });
 
-    test('une minute avant les 7 jours, l’annonce et le miroir sont là ; une minute après, sans ménage, plus rien ne se lit, et le score attend le ménage', async () => {
-      assert.deepEqual(await aLInstant(new Date(LIE.getTime() + SEPT_JOURS - 60_000)),
+    test('à la milliseconde d’avant les 7 jours, l’annonce et le miroir sont là ; à l’instant exact, sans ménage, plus rien ne se lit, et le score attend le ménage, donné par le seul fichier de l’invitée (revue du sixième tour, remarques et constat 8)', async () => {
+      assert.deepEqual(await aLInstant(new Date(LIE.getTime() + SEPT_JOURS - 1)),
         { annonces: 1, miroir: 'texte', pari: 'etape_incorrecte', enBase: { score: 2, miroirs: 1 } });
-      assert.deepEqual(await aLInstant(new Date(LIE.getTime() + SEPT_JOURS + 60_000)),
+      assert.deepEqual(await aLInstant(new Date(LIE.getTime() + SEPT_JOURS)),
         { annonces: 0, miroir: 'rien_a_deviner', pari: 'rien_a_deviner', enBase: { score: 2, miroirs: 1 } });
+      // D'ici le ménage, le fichier « Emporter mes données » de Marie le donne encore ; celui de Thomas, non (CONTRAT, 2.4).
+      assert.deepEqual([await emporte(marie), await emporte(thomas)], [[2], [null]]);
     });
   });
 }

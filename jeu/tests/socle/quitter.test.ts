@@ -26,10 +26,20 @@
 //   revenu par un lien, un autre jour ou le même, la nouvelle place reste ; entré puis parti, la copie prise entre les
 //   deux, la place est retirée (revue du second tour, constat 1) ; un cercle effacé depuis la copie, vide après les deux
 //   rejeux, repart, l'interrupteur des cercles vides éteint, et un cercle vide encore en service reste (revue du
-//   troisième tour, constat 1) ; ce dernier geste a ses gardes, une par test : sous le seul module du ménage, jamais
-//   sur une liste « en service » vide sans demande expresse, seulement sur la liste confirmée par le passage à blanc, et
-//   seulement sur des cercles qui avaient un membre dans la copie (revue du quatrième tour, constat 1) ;
-//   « Tout effacer » emporte ses lignes ; sa migration, sur une base amenée juste avant elle ;
+//   troisième tour, constat 1) ;
+// - la restauration (src/serveur/restauration.ts ; LISEZMOI de src/base, « Restaurer une sauvegarde ») : les deux
+//   journaux et les trois listes de cercles sont étiquetés (sorte, date de lecture, nombre, empreinte), et refusés
+//   coupés, retouchés, échangés ou mal recopiés ; une lecture du pas 1 qui suit les listes de la copie, ou les précède
+//   de plus de deux heures, est refusée, à la milliseconde ; le rejeu des effacements laisse un cercle encore en
+//   service (la scène « Solo »), et la vérification dit un cercle en service effacé ; une copie d'avant la migration
+//   des départs, ses migrations jouées serveurs arrêtés, avant les rejeux ; restaurer sans la liste « en service » ;
+//   l'effacement des cercles disparus a ses gardes, une par test : sous le seul module du ménage, seulement sur la
+//   liste confirmée par le passage à blanc, seulement sur des cercles qui avaient un membre dans la copie, et chacune
+//   des quatre demandes expresses (`enServiceVide`, `aucunCercleCommun`, `habitesHorsService`, `videsHorsService`)
+//   refusée sans son cas, comme son cas sans elle ; `videsHorsService` refusée l'interrupteur éteint ; le passage à
+//   blanc rend ses dates et ses cinq nombres ; la vérification rend les cercles en cause, et n'est en ordre qu'avec la
+//   demande de chacun (revues des quatrième, cinquième et sixième tours) ;
+// - « Tout effacer » emporte les lignes du journal des départs ; sa migration, sur une base amenée juste avant elle ;
 // - le dernier membre parti, par « Quitter » ou par « Tout effacer », pendant qu'un invité entre : le ménage attend
 //   l'entrée, et l'invité reste dans son cercle (revue de code du lot 7, constat 1) ; de même pour le ménage de chaque
 //   jour, qui efface un cercle resté sans membre, et rattrape le second temps de « Quitter » quand le ménage était en
