@@ -5,6 +5,9 @@
 //   Le Pas de Côté de la révélation du lundi est le même dans un cercle lu à 18h05, dans un cercle ouvert pour la
 //   première fois à 21h et dans un cercle que le planificateur fige le mardi à 4h, sans la correction ; Moi la prend
 //   tout de suite (le piège 1 de Back-end) ;
+// - un retrait fait le samedi à 20h compte à partir du jour de jeu du dimanche : la révélation du samedi ne le voit
+//   dans aucun cercle (lu à 18h05, ouvert à 21h, figé par le planificateur le dimanche à 4h), la phrase du dimanche le
+//   voit (Back-end, relecture de la règle 20, Limites) ;
 // - deux corrections d'étiquette du même texte, le lundi à 10h puis le mardi à 10h : une ligne par version ; la phrase
 //   du dimanche, relue le lundi matin, ne voit pas la première, et Moi la prend tout de suite ; Le Pas de Côté du lundi
 //   la voit, à la lecture de 18h05 comme au rattrapage du planificateur le mercredi, qui ne voit pas la seconde et
@@ -221,6 +224,37 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
     assert.deepEqual(await versions(), [{ texte: T(65), le: JOUR(75) }, { texte: T(73), le: JOUR(75) }]);
   });
 
+  test('un retrait fait le samedi à 20h compte à partir du dimanche : la révélation du samedi ne le voit dans aucun cercle, la phrase du dimanche le voit (Raoul, Quentin)', async () => {
+    // Le vendredi 8 janvier (rang 85) porte sur la tradition et le changement (T), révélé le samedi 9. Raoul : dix
+    // traditions nettes (rangs T de 5 à 77), puis un changement au rang 85 : Le Pas de Côté, révélé le samedi. Quentin :
+    // sept traditions (rangs 5 à 53), et une huitième au rang 85 : net, à annoncer le dimanche 10 ; sans le rang 85,
+    // W = 7, rien de net. Le samedi à 20h, le rang 85 sort des portraits (permis : un samedi, après 19h).
+    const samedi = JOUR(86);
+    const dimanche = JOUR(87);
+    assert.equal(partiesParis(A_PARIS(samedi, 12)).jourSemaine, 5, 'le rang 86 tombe un samedi');
+    await joueurs('Raoul', 'Sam', 'Iris', 'Kevin', 'Lou', 'Olivier', 'Pablo', 'Quentin', 'Ulysse', 'Victor');
+    await cercle('Samedi-18h05', ['Raoul', 'Sam', 'Iris']);
+    await cercle('Samedi-21h', ['Raoul', 'Kevin', 'Lou']);
+    await cercle('Dimanche-4h', ['Raoul', 'Olivier', 'Pablo']);
+    await cercle('Dort-Quentin', ['Quentin', 'Ulysse', 'Victor']);
+    for (const k of RANGS('T', 5, 77)) await repondre('Raoul', T(k), await arbitrage(T(k), 0));
+    await repondre('Raoul', T(85), await arbitrage(T(85), 1));
+    for (const x of ['Sam', 'Iris', 'Kevin', 'Lou', 'Olivier', 'Pablo']) await repondre(x, T(85), await arbitrage(T(85), 0));
+    for (const k of [...RANGS('T', 5, 53), 85]) await repondre('Quentin', T(k), await arbitrage(T(k), 0));
+    await repondre('Quentin', T(86), await arbitrage(T(86), 0));
+    const attendu = ['Dimanche-4h', 'Samedi-18h05', 'Samedi-21h'].map((cercle) => ({ cercle, joueur: 'Raoul', texte: T(85) }));
+
+    assert.deepEqual(pasDeCote(await revelation('Sam', A_PARIS(samedi, 18, 5))), [['Samedi-18h05', ['Raoul']]]);
+    await corriger(A_PARIS(samedi, 20), [{ rang: 85, sorte: 'repondu', changer: (t) => { t.lignes[2] = 'Une ligne corrigée, le samedi soir.'; } }]);
+    assert.deepEqual(pasDeCote(await revelation('Kevin', A_PARIS(samedi, 21))), [['Samedi-21h', ['Raoul']]]);
+    await planificateur(A_PARIS(dimanche, 4, 5));
+    assert.deepEqual(await titres(samedi), attendu);
+    // La phrase du dimanche lit le texte tel qu'il était le dimanche : sorti des portraits. Quentin n'a rien de net.
+    assert.equal(phrase(await revelation('Quentin', A_PARIS(dimanche, 18, 5))), typographier('Cette semaine, ton portrait est encore flou. Chaque réponse le précise.'));
+    assert.deepEqual(await gardee('Quentin'), [{ jour: dimanche, nettes: 0, avant: 0 }]);
+    assert.equal(await retire(85), dimanche);
+  });
+
   test('deux étiquettes corrigées du même texte, le lundi à 10h puis le mardi à 10h : la phrase du dimanche relue ne voit pas la première, Le Pas de Côté du lundi la voit, le rattrapage du mercredi ne voit pas la seconde (Ana, Bruno, Clara)', async () => {
     // Le dimanche 10 janvier (rang 87) porte sur l'État et le privé (EP), sens 0, révélé le lundi 11. R2 et R4 n'ont pas
     // de pôle. K1, importée le lundi à 10h : R2 l'État, R4 le privé. K2, le mardi à 10h : R2 le privé, R4 l'État.
@@ -259,7 +293,9 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
 
     await corriger(A_PARIS(JOUR(89), 10), [{ rang: 87, sorte: 'etiquette', changer: K2 }]);
     // Une ligne par version : celle d'avant K1, remplacée le lundi ; celle de K1, remplacée le mardi.
-    assert.deepEqual(await versions(), [{ texte: T(65), le: JOUR(75) }, { texte: T(73), le: JOUR(75) }, { texte: T(87), le: lundi }, { texte: T(87), le: JOUR(89) }]);
+    assert.deepEqual(await versions(), [
+      { texte: T(65), le: JOUR(75) }, { texte: T(73), le: JOUR(75) }, { texte: T(85), le: dimanche }, { texte: T(87), le: lundi }, { texte: T(87), le: JOUR(89) },
+    ]);
     const t = await enTransaction(base.module('jeu'), {}, (c) => lireTexte(c, T(87)), { lectureSeule: true });
     const poles = (au: string) => t!.ordreRaisons.map((id) => [id, texteAu(t!, au).raisons[t!.ordreRaisons.indexOf(id)]!.pole]).sort();
     assert.deepEqual(poles(dimanche), [['r1', 0], ['r2', 'aucun'], ['r3', 1], ['r4', 'aucun']]);

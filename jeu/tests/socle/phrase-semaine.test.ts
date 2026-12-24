@@ -12,6 +12,11 @@
 // - seule la première lecture du dimanche annonce une tension. Relue, la phrase redit cette tension, encore nette ; une
 //   tension rendue nette par une réponse en retard attend le dimanche suivant (Éli ; Game design, 24 décembre, option 1).
 //   Le même cas après un résumé de la semaine, Hugo, est dans badges.test.ts ;
+// - la garde du retard (Game design, 24 décembre, la règle finale) : relue, la phrase ne redit pas une tension que la
+//   réponse en retard du dimanche a fait changer de côté, et cette tension reste annoncée (Théo) ; le prix, une tension
+//   lue après sa réponse en retard et qui, sans elle, était nette de l'autre côté, pas redite (Pia) ; sans cette
+//   réponse, la tension n'était pas nette : redite, même passée de l'autre côté (le Hugo de Game design, précision de
+//   Back-end) ; une réponse en retard sur une autre tension ne fait rien taire (Ugo) ;
 // - une tension annoncée à 18h qui n'est plus nette à la relecture : aucune autre n'est annoncée ce dimanche-là (Kim) ;
 // - « encore flou » à 18h05, puis une réponse en retard : relue, la révélation n'a plus de phrase, et sa reprise tient
 //   (Léa) ;
@@ -64,6 +69,11 @@ const RANGS = (t: CodeTension, jusqua: number) => Array.from({ length: jusqua },
 
 /** Un arbitrage net vers le pôle 0 (Favorable · R1), vers le pôle 1 (Défavorable · R3). */
 const POLE = [{ position: 4, raison: 1 }, { position: 2, raison: 3 }] as const;
+/** Un penchant (w = 1/2, une raison sans pôle) vers le pôle 0 (Favorable · R2), vers le pôle 1 (Défavorable · R4). */
+const PENCHANT = [{ position: 4, raison: 2 }, { position: 2, raison: 4 }] as const;
+/** Une réponse : un arbitrage net vers le pôle 0 ou 1, ou un penchant vers l'un d'eux (« p0 », « p1 »). */
+type Vers = 0 | 1 | 'p0' | 'p1';
+const REPONSE = (v: Vers) => (v === 'p0' ? PENCHANT[0] : v === 'p1' ? PENCHANT[1] : POLE[v]);
 /** Les tensions en huit bits, dans l'ordre des tensions (`portrait_dimanche`). */
 const BIT = { S: 1, EM: 2, P: 8, T: 16 } as const;
 
@@ -120,7 +130,7 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
 
   /** Un joueur dans son cercle endormi, avec deux membres à lui qui ne répondent jamais (trois cercles au plus chacun,
    *  règle 3), et ses réponses : [rang, pôle]. */
-  const joueur = async (nom: string, i: number, reponses: readonly (readonly [number, 0 | 1])[]) => {
+  const joueur = async (nom: string, i: number, reponses: readonly (readonly [number, Vers])[]) => {
     J[nom] = await nouveauJoueur(base, `${nom}-D122`, nom[0] as string);
     for (const [m, rond] of [[`${nom}-muet1`, 'M'], [`${nom}-muet2`, 'N']] as const) J[m] = await nouveauJoueur(base, `${m}-D122`, rond);
     const cercle = `00000000-0000-4000-8000-0000000f6d${String(i).padStart(2, '0')}`;
@@ -129,10 +139,10 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
       await base.admin.query('INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, $4, $5)',
         [cercle, n(m).id, n(m).rond, j === 0, new Date(Date.UTC(2026, 9, 5, 13, i, j))]);
     }
-    const repondre = async (l: readonly (readonly [number, 0 | 1])[]) => {
-      for (const [k, pole] of l) {
+    const repondre = async (l: readonly (readonly [number, Vers])[]) => {
+      for (const [k, vers] of l) {
         await base.admin.query("INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, $2, 'jour', $3, $4)",
-          [n(nom).id, T(k), chiffrerReponse(CLE_REPONSES_TEST, n(nom).id, T(k), POLE[pole] as never), n(nom).consentement]);
+          [n(nom).id, T(k), chiffrerReponse(CLE_REPONSES_TEST, n(nom).id, T(k), REPONSE(vers) as never), n(nom).consentement]);
       }
     };
     await repondre(reponses);
@@ -439,6 +449,68 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
       [n('Remi').id, JOUR(50), BIT.S]);
     assert.equal(await x.lire(50, 18, 20), null);
     assert.deepEqual(await x.gardee(), [{ jour: JOUR(50), nettes: BIT.S, avant: null }]);
+  });
+
+  // La garde du retard (Game design, 24 décembre, la règle finale ; Back-end, 24 décembre, point 1). Les sécurités et les
+  // libertés de chacun, sur les textes S des rangs 1 à 38 ; le dimanche 29 novembre (rang 43) porte sur la sécurité. Un
+  // penchant pèse 1/2 : c'est lui qui laisse un centre passer de l'autre côté de 1/2 en une réponse.
+  const LIBERTE = typographier('Entre sécurité et liberté, tu choisis le plus souvent la liberté.');
+  const SEMAINE_S = typographier('Cette semaine, entre sécurité et liberté, tu as le plus souvent choisi la sécurité.');
+  /** W = 8,5, c = 6,5 / 12,5 = 0,52 : la liberté, de peu. */
+  const PRES_DU_MILIEU: readonly (readonly [number, Vers])[] = [[1, 1], [5, 1], [10, 1], [15, 1], [19, 0], [24, 0], [29, 0], [33, 0], [38, 'p1'], [42, 0]];
+
+  test('la relecture ne redit pas une tension que la réponse en retard a fait changer de côté ; elle reste annoncée, et le dimanche suivant ne la redit pas (Théo)', async () => {
+    // Le cas de Game design : à 18h05, la liberté, de peu (c = 0,52). Sa réponse en retard, à 18h08, vers la sécurité :
+    // c = 6,5 / 13,5 = 0,48. Sans elle, la tension était nette, de l'autre côté : relue à 21h, la phrase ne la redit pas,
+    // et prend la forme 2. Avant, elle disait « la sécurité » trois heures après « la liberté ».
+    const x = await joueur('Theo', 15, PRES_DU_MILIEU);
+    await ouvrir('Theo', 43);
+    assert.equal(await x.lire(43), LIBERTE);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
+    await enRetard('Theo', 43, 0);
+    assert.equal(await x.lire(43, 21), SEMAINE_S);
+    // Encore nette : elle reste annoncée, la ligne ne change pas.
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
+    // Le 6 décembre : pas de redite (une seule réponse dans la semaine, un curseur net : pas de phrase).
+    await x.repondre([[49, 0]]);
+    assert.equal(await x.lire(50), null);
+    assert.deepEqual(await x.gardee(), ligne(50, BIT.S, BIT.S));
+  });
+
+  test('le prix de la garde : lue après sa réponse en retard, une tension qui, sans elle, était nette de l’autre côté n’est pas redite (Pia)', async () => {
+    // Les mêmes réponses que Théo, dans l'ordre normal : la réponse en retard à 18h08, la première lecture à 18h09, qui la
+    // compte (la sécurité, c = 0,48). Sans elle, la liberté était nette : la relecture se tait, alors qu'elle n'aurait rien
+    // contredit. Elle perd une phrase vraie, jamais elle ne se contredit (Game design, la règle finale, partie 1).
+    const x = await joueur('Pia', 16, PRES_DU_MILIEU);
+    await ouvrir('Pia', 43);
+    await enRetard('Pia', 43, 0);
+    assert.equal(await x.lire(43, 18, 9), NETTE.S);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
+    assert.equal(await x.lire(43, 21), SEMAINE_S);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
+  });
+
+  test('sans sa réponse en retard, la tension n’était pas nette : la première lecture la comptait, la relecture la redit, même passée de l’autre côté (Hugo)', async () => {
+    // Le cas de Game design : sans la réponse, W = 7,5 et c = 5,5 / 11,5 = 0,48 ; la réponse en retard, à 18h08, vers la
+    // liberté : W = 8,5, c = 0,52. Lue à 18h09, la liberté. Relue à 21h, la phrase la redit : sans la réponse, aucune
+    // première lecture n'aurait pu l'annoncer (Back-end, la précision acceptée par Game design).
+    const x = await joueur('Hugo', 17, [[1, 0], [5, 0], [10, 0], [15, 0], [19, 1], [24, 1], [29, 1], [33, 'p1'], [42, 0]]);
+    await ouvrir('Hugo', 43);
+    await enRetard('Hugo', 43, 1);
+    assert.equal(await x.lire(43, 18, 9), LIBERTE);
+    assert.equal(await x.lire(43, 21), LIBERTE);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
+  });
+
+  test('une réponse en retard sur une autre tension ne fait rien taire : la relecture redit la tension (Ugo)', async () => {
+    // Sécurité nette (huit sécurités, rangs 1 à 33), annoncée à 18h05 le 22 novembre ; sa réponse en retard au texte du
+    // dimanche (rang 36) porte sur précaution / innovation. Sans elle, la sécurité est la même : redite à 21h.
+    const x = await joueur('Ugo', 18, [...tout('S', 33), [35, 0]]);
+    await ouvrir('Ugo', 36);
+    assert.equal(await x.lire(36), NETTE.S);
+    await enRetard('Ugo', 36, 1);
+    assert.equal(await x.lire(36, 21), NETTE.S);
+    assert.deepEqual(await x.gardee(), ligne(36, BIT.S, 0));
   });
 
   test('relue, une tension dont la réponse en retard a mis le centre exactement à 1/2 n’est pas redite ; elle reste annoncée (Odile ; revue du lot 3, septième tour, remarque 3)', async () => {
