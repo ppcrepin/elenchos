@@ -646,8 +646,10 @@ describe('le message de 18h dans Chrome (C7)', () => {
     adresse: 'https://updates.push.services.mozilla.com/wpush/v2/gAAAAABnAbCdEfGhIjKlMnOpQrStUvWxYz',
     cles: { p256dh: Buffer.alloc(65, 4).toString('base64url'), auth: Buffer.alloc(16, 7).toString('base64url') },
   };
-  /** La phrase d'UX, mot pour mot (`WEB.message.impossible`). */
+  /** La phrase d'UX, mot pour mot (`WEB.message.impossible`), dans Aujourd'hui ; dans les Réglages, sa forme courte, en
+   *  petit (`WEB.reglages.messageImpossible` ; UX, reglages-qui-tiennent-ux.md, point 1). */
   const IMPOSSIBLE = 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome. Tu peux jouer quand même : ouvre Elenchos après 18h pour la révélation.';
+  const IMPOSSIBLE_REGLAGES = 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome.';
   const versionDe = (page: Page) => page.evaluate(`document.querySelector('meta[name="elenchos-version-web"]').content`) as Promise<string>;
   const marque = (page: Page) => page.evaluate("localStorage.getItem('elenchos.message-impossible')") as Promise<string | null>;
   const compte = (page: Page, quoi: 'abonnements' | 'desabonnements' | 'demandes') => page.evaluate(`globalThis.__porteWeb.${quoi}`) as Promise<number>;
@@ -663,7 +665,11 @@ describe('le message de 18h dans Chrome (C7)', () => {
   /** Les Réglages, la phrase à la place de l'interrupteur. */
   const reglagesSansMessage = async (page: Page) => {
     await versLesReglages(page);
-    contient(await texte(page), ['Message de 18h', IMPOSSIBLE]);
+    // Sans l'intitulé « Message de 18h » (D-115, point 3) : la phrase courte seule, en petit, sur une ligne au moins.
+    const tout = await texte(page);
+    contient(tout, [IMPOSSIBLE_REGLAGES]);
+    assert.ok(!tout.includes(m('Tu peux jouer quand même')), 'la forme courte, sans la fin d’Aujourd’hui');
+    assert.equal(await page.locator('section.ecran .corps > .rangees > .small', { hasText: 'ne peut pas arriver' }).count(), 1, 'en petit, une rangée');
     assert.equal(await interrupteurDuMessage(page).count(), 0, 'pas d’interrupteur');
   };
 
@@ -922,13 +928,18 @@ describe('le message de 18h dans Chrome (C7)', () => {
   // Le chemin pour changer d'avis, selon la fenêtre (UX, message-18h-depuis-l-icone-ux.md ; Vérificateur,
   // message-18h-depuis-l-icone-verificateur.md). Les phrases, mot pour mot : un changement de mot se décide, il ne passe
   // pas en douce.
+  // `reglagesRefuse` : le refus dans les Réglages, en phrase courte, propre aux Réglages (lot 7 écrans ; UX,
+  // reglages-qui-tiennent-ux.md, point 2, et reglages-derniers-pixels-ux.md, point 1 ; textes-web.js, `reglages`). Avant
+  // l'intégration 3, les Réglages reprenaient la phrase du bloc (`refuse`).
   const ONGLET = {
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
     rienAffiche: 'Rien ne s’est affiché ? Touche l’icône à gauche de l’adresse, puis Notifications.',
+    reglagesRefuse: 'Pas de message de 18h. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
   };
   const ICONE = {
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
     rienAffiche: 'Rien ne s’est affiché ? Garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
+    reglagesRefuse: 'Pas de message de 18h. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
   };
   const EXPLICATION = 'Pas de relance. Ton téléphone va te demander ton accord.';
   /** Les phrases d'un bloc (le bloc du message, ou la partie « Message de 18h » des Réglages), telles qu'elles se lisent
@@ -940,7 +951,9 @@ describe('le message de 18h dans Chrome (C7)', () => {
     const zone = ${JSON.stringify(ou)} === 'bloc'
       ? document.querySelector('.soiree .soiree-message')
       : document.querySelector('section.ecran');
-    const lignes = ${JSON.stringify(ou)} === 'bloc' ? 'p, .small' : 'p';
+    // Dans les Réglages, les phrases du message sont en petit depuis le lot 7 écrans : la phrase à la place de
+    // l'interrupteur (.rangee-phrase), la deuxième ligne de sa rangée (intégration 3).
+    const lignes = 'p, .small';
     return zone ? Array.from(zone.querySelectorAll(lignes)).map((p) => n(p.innerText)).filter((x) => x !== '') : [];
   })()`) as Promise<string[]>;
   /** Le texte du bloc du message, tel quel, ses espaces insécables gardées. */
@@ -1026,12 +1039,12 @@ describe('le message de 18h dans Chrome (C7)', () => {
       await infosNommees(page, attendues.refuse.includes('ⓘ') ? 1 : 0);
       assert.deepEqual(await verifierEcran(page), []);
       if (mesures) { await mesurer(page, 'attente, le refus', attendues.refuse, 'attente'); await capture(page, 'android360', 'icone-refus'); }
-      // Les Réglages : la phrase à la place de l'interrupteur.
+      // Les Réglages : la phrase à la place de l'interrupteur, en phrase courte (lot 7 écrans).
       await versLesReglages(page);
-      assert.ok((await phrases(page, 'reglages')).includes(attendues.refuse), (await phrases(page, 'reglages')).join(' | '));
+      assert.ok((await phrases(page, 'reglages')).includes(attendues.reglagesRefuse), (await phrases(page, 'reglages')).join(' | '));
       assert.equal(await interrupteurDuMessage(page).count(), 0, 'pas d’interrupteur');
-      await infosNommees(page, attendues.refuse.includes('ⓘ') ? 1 : 0);
-      if (mesures) { await mesurer(page, 'Réglages, le refus', attendues.refuse, 'reglages'); await capture(page, 'android360', 'icone-reglages-refus'); }
+      await infosNommees(page, attendues.reglagesRefuse.includes('ⓘ') ? 1 : 0);
+      if (mesures) { await mesurer(page, 'Réglages, le refus', attendues.reglagesRefuse, 'reglages'); await capture(page, 'android360', 'icone-reglages-refus'); }
       if (ensuite) await ensuite(o, srv);
       assert.deepEqual(srv.corpsDe('POST /api/abonnement/web'), []);
       assert.deepEqual(o.refusees, []);
@@ -1491,11 +1504,16 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
       try {
         const page = d.onglet.page;
         // « Compter mes gestes » : refusé, l'avis neutre ; l'écran reste, et la page n'a plus de jeton. Le jeton rangé,
-        // celui de l'icône, reste (la garde sans geste).
+        // celui de l'icône, reste (la garde sans geste). L'interrupteur est dans « Tes données », et « Me déconnecter »
+        // sur la page principale des Réglages, depuis le lot 7 écrans (intégration 3).
+        await page.getByRole('button', { name: /^Tes données/ }).click();
+        await attendreEcran(page, 'tes_donnees');
         await page.getByRole('switch', { name: 'Compter mes gestes dans les totaux' }).click();
         await attendre(() => d.refus.includes('POST /api/reglages/mesures'));
         await attendre(async () => (await texte(page)).includes(m('Ça n’a pas marché')));
         assert.equal(await range(page), NOUVEAU, 'sans geste, le jeton de l’icône reste');
+        await page.getByRole('button', { name: '← Réglages' }).click();
+        await attendreEcran(page, 'reglages');
         // La marque du garde-fou, posée dans ce navigateur (une autre version, une autre page) : elle part aussi.
         await page.evaluate(`localStorage.setItem('${MARQUE}', 'une-version')`);
         await meDeconnecter(page);

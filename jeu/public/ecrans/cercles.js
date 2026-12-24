@@ -36,6 +36,8 @@ import {
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { elideDevant, remplir } from '../typo.js';
+import { phraseDeLArretSurNommer } from './compte.js';
+import { dessinerReglagesHorsOnglets, ligneReglages, reglagesHorsOnglets } from './reglages.js';
 import { ouvrirFiche } from './revelation.js';
 import { provisoire } from './socle.js';
 
@@ -59,7 +61,7 @@ import { provisoire } from './socle.js';
 /** @typedef {import('../../src/contrat.ts').CurseurAffiche} CurseurAffiche */
 /** @typedef {import('../../src/contrat.ts').SurpriseProche} SurpriseProche */
 
-const { commun: C, cercles: M, entree: E } = TEXTES;
+const { commun: C, cercles: M, entree: E, reglages: RG } = TEXTES;
 
 /** Un cercle « Inviter » ouvert, et d'où il a été ouvert (on y revient). */
 /** @typedef {{ cercle: string | null, depuis: Onglet, ecran: EcranInviter | null, lien: string | null, envoye: boolean, avis: string | null }} SousInviter */
@@ -82,11 +84,17 @@ const memoire = {
   cercle: null,
   /** Le serveur ne sert pas encore Le Cercle (`introuvable`) : l'écran provisoire. */
   pasEncoreServi: false,
+  /** La lecture de Le Cercle n'a pas abouti, et rien n'en est su : ce que dit l'écran (`enPanne`), ou null. `phrase` :
+   *  son titre ; `bouton` : le libellé de son bouton, qui relit l'état ; `systeme` : vrai pour une panne du système,
+   *  que le bandeau du réseau redit, faux pour la liste des cercles revenue vide (`noterLaPanne`).
+   *  @type {null | { phrase: string, bouton: string, systeme: boolean }} */
+  panne: null,
   /** La feuille « Tes cercles » (5.6) est ouverte. */
   feuille: false,
   /** Un écran ouvert par-dessus l'onglet : Inviter (1.14), Nommer un nouveau cercle depuis 5.6 (5.1), l'écran d'un
    *  proche (4.3), les titres passés (5.5), les barres (4.2).
-   *  @type {null | ({ sorte: 'inviter' } & SousInviter) | { sorte: 'nommer' } | SousProche | SousTitres | SousBarres} */
+   *  `nommer` ouvert depuis « Créer » des Réglages (`depuis: 'moi'`) : son retour y ramène.
+   *  @type {null | ({ sorte: 'inviter' } & SousInviter) | { sorte: 'nommer', depuis?: 'moi' } | SousProche | SousTitres | SousBarres} */
   sous: null,
   /** Où va la main de VoiceOver au prochain dessin : le titre de l'écran (un écran du cercle vu ouvert ou quitté), ou la
    *  première ligne de la page (une page tournée). app.js ne le fait pas ici, l'onglet restant le même.
@@ -155,8 +163,9 @@ function touchable(e) {
 // ---------------------------------------------------------------------------------------------------------------
 // 5.1 : nommer le cercle
 
-/** Le champ et son bouton, communs à 5.1 (`nommer_cercle`) et à « + Créer un cercle » de 5.6.
- *  @param {Vue} vue @param {Gestes} g @param {{ premierCercle: boolean, retour: boolean }} o */
+/** Le champ et son bouton, communs à 5.1 (`nommer_cercle`) et à « + Créer un cercle » de 5.6. `versMoi` : ouvert depuis
+ *  « Créer » des Réglages ; « ← Réglages » y ramène (mots-jeu-entier.md, partie 9.1 : en haut, le nom de l'écran où l'on
+ *  revient). @param {Vue} vue @param {Gestes} g @param {{ premierCercle: boolean, retour: boolean, versMoi?: boolean }} o */
 function dessinerNommer(vue, g, o) {
   const N = M.nommer;
   // Le bouton attend un nom : son état suit la frappe, sans redessiner l'écran (le champ garderait mal sa saisie).
@@ -173,15 +182,26 @@ function dessinerNommer(vue, g, o) {
     champ.addEventListener('input', () => { memoire.nommer.nom = champ.value; marquer(); });
     champ.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') void creerCercle(g, versAujourdhui); });
   }
+  // Sur 5.1 du parcours, la phrase du défi arrêté passe d'abord, pour cet affichage ; « Tu n’es plus dans aucun
+  // cercle… » revient au dessin suivant (UX, defi-arrete-lien-cinq-questions-ux.md, question 1 ; D-118 10 g).
+  const arret = o.retour ? null : phraseDeLArretSurNommer();
   return ecran({
     nom: 'nommer_cercle',
     corps: [
-      o.retour ? retour(C.boutons.retour, () => { memoire.sous = null; memoire.nommer = { nom: '', avis: null }; g.rendre(); }) : null,
+      o.retour ? retour(o.versMoi ? RG.titre : C.boutons.retour, () => {
+        memoire.sous = null;
+        memoire.nommer = { nom: '', avis: null };
+        if (o.versMoi) g.choisirOnglet('moi');
+        else g.rendre();
+      }) : null,
       titre(N.titre),
-      o.premierCercle ? null : p(t(N.apresQuitter)),
+      arret !== null ? arret : o.premierCercle ? null : p(t(N.apresQuitter)),
       h('label', { classe: 'field' }, t(N.champ), champ),
       small(t(N.aide)),
       avis(memoire.nommer.avis),
+      // Sur 5.1 du parcours seulement, sans onglets : les Réglages entiers, pour que les droits restent à portée d'un
+      // joueur sans cercle (droits-sans-cercle-ux.md, 1.1). En bas du corps, au-dessus du bouton.
+      o.retour ? null : ligneReglages(g, 'nommer'),
     ],
     bas: bouton,
   });
@@ -218,6 +238,8 @@ async function creerCercle(g, versAujourdhui) {
 /** 5.1, quand le joueur n'a aucun cercle (`nommer_cercle`). @type {Ecran} */
 export const nommerCercle = {
   dessiner(vue, g) {
+    // « Réglages › » touché : les Réglages, à la place de 5.1, jusqu'à leur « ← Retour ».
+    if (reglagesHorsOnglets() === 'nommer') return dessinerReglagesHorsOnglets(vue, g);
     const c = vue.affichage.choix;
     return dessinerNommer(vue, g, { premierCercle: c.ecran === 'nommer_cercle' ? c.premierCercle : true, retour: false });
   },
@@ -370,27 +392,75 @@ export async function chargerCercle(_vue, g) {
   if (s?.sorte === 'titres') { await chargerTitres(g, s); return; }
   // Les barres se lisent dans Le Cercle : il se relit comme l'onglet.
   const pour = generation;
+  const lecture = ++derniere;
   const l = await g.appeler('GET /api/cercles', null);
-  if (!l.joint || pour !== generation) return;
+  if (pour !== generation) return;
+  // Un échec ne se note que pour la dernière lecture partie : une plus ancienne ne touche ni la panne, ni la demande de
+  // feuille (revue de la phase 10, constat 1). Un cercle déjà à l'écran y reste (`noterLaPanne`).
+  if ((!l.joint || !l.reponse.ok) && lecture !== derniere) return;
+  if (!l.joint) { noterLaPanne(null); return; }
   if (!l.reponse.ok) {
     if (l.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
     // Une session refusée : l'état passe dehors. Jamais de relecture de l'état sur un autre refus : elle relancerait ce
     // chargement, en boucle.
     else if (l.reponse.erreur === 'non_connecte') await g.actualiser();
+    else noterLaPanne(l.reponse.erreur);
     return;
   }
-  memoire.pasEncoreServi = false;
+  // Une liste reçue se range, sauf si une lecture partie après elle en a déjà rangé une (revue de la phase 11, constat 2).
+  if (lecture < listeRangee) return;
+  // Une liste vide ne compte que pour la dernière lecture : une plus ancienne n'efface pas le cercle à l'écran, et ne
+  // touche pas au cercle choisi (revue de la phase 13, remarque 1).
+  const vide = l.reponse.donnees.cercles.length === 0;
+  if (vide && lecture !== derniere) return;
+  listeRangee = lecture;
+  // Dès la liste, seule la dernière lecture efface la panne et « pas encore servi ». Une plus ancienne range sa liste,
+  // si elle n'est pas vide (plus haut), mais ne touche pas à l'écran : si son cercle échouait ensuite, personne ne les
+  // remettrait, et l'écran resterait vide, occupé, sans « Réessayer » (revue de la phase 12, constat 1). Son cercle
+  // rangé les efface, plus bas.
+  if (lecture === derniere) {
+    memoire.pasEncoreServi = false;
+    // Revenu d'une panne : la main ira au titre du cercle.
+    if (memoire.panne !== null) Object.assign(memoire, { panne: null, focus: 'titre' });
+  }
   memoire.mesCercles = l.reponse.donnees;
   const ids = l.reponse.donnees.cercles.map((c) => c.id);
   const choisi = memoire.choisi !== null && ids.includes(memoire.choisi) ? memoire.choisi : ids[0] ?? null;
   memoire.choisi = choisi;
-  if (choisi === null) { memoire.cercle = null; return; }
-  const r = await g.appeler('POST /api/cercle/voir', { cercle: choisi });
-  if (!r.joint || pour !== generation) return;
-  if (!r.reponse.ok) {
-    if (r.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
+  if (choisi === null) {
+    // Plus aucun cercle : l'état n'est plus à jour, par exemple quand le joueur a quitté son dernier cercle sur un autre
+    // appareil. Le cercle à l'écran part d'abord, puis l'écran se note, sans quoi `noterLaPanne` garderait le cercle :
+    // « Tu n'es plus dans aucun cercle. », et « Continuer », qui relit l'état et mène à « nommer un cercle » (avis d'UX
+    // du 24 décembre 2026). Jamais de relecture de l'état d'ici : elle relancerait ce chargement, en boucle, si l'état
+    // disait encore « jeu ». « Tes cercles » ne proposerait aucun cercle : sa demande tombe (revue de la phase 13,
+    // remarque 1).
+    Object.assign(memoire, { cercle: null, feuille: false });
+    noterLaPanne('plus_de_cercle');
     return;
   }
+  const r = await g.appeler('POST /api/cercle/voir', { cercle: choisi });
+  if (pour !== generation) return;
+  if ((!r.joint || !r.reponse.ok) && lecture !== derniere) return;
+  if (!r.joint) { noterLaPanne(null); return; }
+  if (!r.reponse.ok) {
+    if (r.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
+    // La session refusée entre les deux lectures : l'état passe dehors, comme plus haut.
+    else if (r.reponse.erreur === 'non_connecte') await g.actualiser();
+    else noterLaPanne(r.reponse.erreur);
+    return;
+  }
+  // Le cercle reçu se range s'il est encore le choisi, et si aucune lecture partie après celle-ci n'en a déjà rangé un :
+  // une réponse lente arrivée après l'échec d'une relecture plus récente n'est plus jetée (revue de la phase 11,
+  // constat 2). Rangé après une panne, il la remplace, et la main ira à son titre ; rangé après « pas encore servi », il
+  // le remplace aussi (revue de la phase 12, constat 1).
+  // Ce que vit le joueur, gardé tel quel et à trancher par UX (revue de la phase 12, remarque 1) : une lecture ancienne
+  // réussie remplace un « introuvable » plus récent. Le joueur voit « Bientôt ici », puis, la réponse ancienne arrivée,
+  // son cercle, comme si Le Cercle était servi ; la lecture suivante remontrera « Bientôt ici » si le serveur le dit
+  // encore.
+  if (choisi !== memoire.choisi || lecture < cercleRange) return;
+  cercleRange = lecture;
+  memoire.pasEncoreServi = false;
+  if (memoire.panne !== null) Object.assign(memoire, { panne: null, focus: 'titre' });
   memoire.cercle = r.reponse.donnees;
   // « Vous êtes trois : le cercle est lancé. » une fois : noté vu dès qu'il s'affiche ; l'écran ouvert le garde.
   const cle = `cercle_lance:${choisi}`;
@@ -402,8 +472,29 @@ export async function chargerCercle(_vue, g) {
   void g.appeler('POST /api/geste', { geste: 'cercle_pendant_deviner' });
 }
 
+/** La lecture de Le Cercle n'a pas abouti (le serveur muet, une erreur) : si rien n'est su du cercle, l'onglet le dit
+ *  (`enPanne`), et la main ira à ce titre ; un cercle déjà à l'écran y reste, comme avant (revue de la phase 7 du lot 7
+ *  écrans, constat 3 ; revue du tour 6 du lot A, constat 3). « Trop de demandes » a sa phrase (même revue, remarque 5).
+ *  `plus_de_cercle`, que ce module seul emploie : la liste des cercles revenue vide, qui n'est pas une panne du
+ *  système ; sa phrase et « Continuer » (avis d'UX du 24 décembre 2026). @param {CodeErreur | null | 'plus_de_cercle'} code */
+function noterLaPanne(code) {
+  if (memoire.cercle !== null) return;
+  // La liste des cercles jamais lue : « Tes cercles », demandée par « Changer », n'aurait rien à montrer ; la demande
+  // tombe ici, quand la panne est constatée, et non au dessin, qui passe aussi par une panne ancienne avant la relecture
+  // (revue de la phase 8, constat 1 ; revue de la phase 9, constat 1).
+  if (memoire.mesCercles === null) memoire.feuille = false;
+  memoire.panne = code === 'plus_de_cercle'
+    ? { phrase: M.nommer.plusAucunCercle, bouton: C.boutons.continuer, systeme: false }
+    : { phrase: code === 'trop_de_demandes' ? C.erreurs.tropDeDemandes : C.reseau.injoignable, bouton: C.reseau.reessayer, systeme: true };
+  memoire.focus = 'titre';
+}
+
 /** @param {Gestes} g @param {string} id */
 function choisirCercle(g, id) {
+  // Un autre cercle que celui qui est chargé : l'écran attend le sien, vide, sans montrer l'autre un instant (revue de la
+  // phase 6, remarque 12 : « Changer » des Réglages montrait le premier cercle avant le cercle choisi).
+  if (memoire.cercle !== null && memoire.cercle.cercle.id !== id) memoire.cercle = null;
+  memoire.panne = null;
   memoire.choisi = id;
   memoire.feuille = false;
   g.rendre();
@@ -427,6 +518,23 @@ function feuilleCercles(g) {
     }, t(T.creer)),
     small(t(T.troisAuPlus)),
   ], { fermer, nomFermer: C.boutons.fermer, nom: T.titre });
+}
+
+/** « Changer » des Réglages (mots-jeu-entier.md, partie 6.1) : la feuille « Tes cercles » (5.6), sur l'onglet Le Cercle,
+ *  où le cercle choisi se montre. @param {Gestes} g */
+export function ouvrirTesCercles(g) {
+  memoire.sous = null;
+  memoire.feuille = true;
+  g.choisirOnglet('cercle');
+}
+
+/** « Créer » des Réglages (mots-jeu-entier.md, partie 6.1) : 5.1, sur l'onglet Le Cercle ; « ← Réglages » y ramène.
+ *  @param {Gestes} g */
+export function ouvrirCreerUnCercle(g) {
+  memoire.feuille = false;
+  memoire.nommer = { nom: '', avis: null };
+  memoire.sous = { sorte: 'nommer', depuis: 'moi' };
+  g.choisirOnglet('cercle');
 }
 
 /** Un rond vide, quand le cercle n'a pas encore trois membres (5.13) : une place à prendre, sans nom ni geste. */
@@ -1016,11 +1124,33 @@ function dessinerLeCercle(vue, g, onglets, c) {
   });
 }
 
+/**
+ * Le Cercle n'est pas venu, et rien n'en est su : l'état du système, et « Réessayer », qui relit l'état, puis Le Cercle,
+ * comme Aujourd'hui (lot A, `enPanne` d'ecrans/aujourdhui.js) et les écrans entiers (socle.js, `injoignable`) ; la barre
+ * des onglets reste. La liste des cercles revenue vide passe par le même écran, avec sa phrase et « Continuer », pour le
+ * même geste (`noterLaPanne`). Sous un message du réseau, le titre d'une panne du système reste pour VoiceOver seul : la
+ * classe `cache-a-l-oeil` vient avec le lot A (style.css), et vaut pour tout message du réseau (revue du tour 6 du lot
+ * A, constat 1). « Changer » des Réglages y ouvre « Tes cercles », pour choisir un autre cercle, si la liste des
+ * cercles est lue : sans elle, la feuille ne montrerait aucun cercle, et laisserait croire qu'il n'y en a pas (revue de
+ * la phase 8, constat 1). Le dessin ne change pas la mémoire : la demande de feuille attend la relecture
+ * (`noterLaPanne`).
+ * @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets @param {{ phrase: string, bouton: string, systeme: boolean }} panne
+ */
+function enPanne(vue, g, onglets, panne) {
+  const e = ecran({
+    nom: 'cercle', onglets, corps: [titre(panne.phrase)], bas: btn1(panne.bouton, () => void g.actualiser(), { inactif: vue.occupe }),
+    feuille: memoire.feuille && memoire.mesCercles !== null ? feuilleCercles(g) : null,
+  });
+  // « Tu n'es plus dans aucun cercle. » reste à l'œil : le bandeau ne la redit pas (avis d'UX du 24 décembre 2026).
+  if (vue.affichage.bandeau !== null && panne.systeme) e.querySelector('h1')?.classList.add('cache-a-l-oeil');
+  return e;
+}
+
 /** L'onglet Le Cercle. Reçoit la barre des onglets à poser en bas. @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets */
 export function ongletCercle(vue, g, onglets) {
   const s = memoire.sous;
   if (s?.sorte === 'inviter') return dessinerInviter(vue, g, s);
-  if (s?.sorte === 'nommer') return dessinerNommer(vue, g, { premierCercle: true, retour: true });
+  if (s?.sorte === 'nommer') return dessinerNommer(vue, g, { premierCercle: true, retour: true, versMoi: s.depuis === 'moi' });
   if (s?.sorte === 'proche' || s?.sorte === 'titres' || (s?.sorte === 'barres' && memoire.cercle !== null)) {
     // Toucher « Le Cercle » dans la barre ramène en haut de l'onglet (onglets.js), donc à Le Cercle : la marque part
     // avant que l'onglet ne se redessine (phase de capture).
@@ -1036,6 +1166,10 @@ export function ongletCercle(vue, g, onglets) {
     return dessinerBarres(g, onglets, /** @type {Cercle} */ (memoire.cercle), s);
   }
   if (memoire.pasEncoreServi) return provisoire(vue, g, { nom: 'cercle', onglets });
+  if (memoire.cercle === null && memoire.panne !== null) {
+    poserLeFocus();
+    return enPanne(vue, g, onglets, memoire.panne);
+  }
   if (memoire.cercle === null) return ecran({ nom: 'cercle', onglets, corps: h('div', { 'aria-busy': 'true' }) });
   poserLeFocus();
   return dessinerLeCercle(vue, g, onglets, memoire.cercle);
@@ -1117,6 +1251,16 @@ export function avancerBandeauCree(surAujourdhui) {
 /** Le nombre d'oublis : une lecture partie pour l'ancienne session ne range rien pour la suivante. */
 let generation = 0;
 
+/** Les lectures de Le Cercle (`chargerCercle`) sont numérotées au départ. `derniere` : la dernière partie. Seul son
+ *  échec se note (revue de la phase 10, constat 1 : un échec en retard effaçait la demande de « Tes cercles » posée
+ *  après lui). Seule sa liste efface, dès son arrivée, la panne et « pas encore servi » (revue de la phase 12,
+ *  constat 1), et seule une liste vide venue d'elle se range (revue de la phase 13, remarque 1). `listeRangee`,
+ *  `cercleRange` : la lecture qui a rangé la liste des cercles, le cercle ; une réponse plus ancienne que la leur ne
+ *  range plus rien (revue de la phase 11, constat 2). */
+let derniere = 0;
+let listeRangee = 0;
+let cercleRange = 0;
+
 /** La session change, ou n'est plus un compte (ecrans.js, `oublierLaSession`) : rien des cercles de l'ancienne ne reste
  *  dans la mémoire, ni le bandeau d'un cercle qu'elle a créé (P-11 ; revues de code du 23 décembre 2026). */
 export function oublierLeCercle() {
@@ -1125,6 +1269,7 @@ export function oublierLeCercle() {
   memoire.mesCercles = null;
   memoire.cercle = null;
   memoire.pasEncoreServi = false;
+  memoire.panne = null;
   memoire.feuille = false;
   memoire.sous = null;
   memoire.focus = null;

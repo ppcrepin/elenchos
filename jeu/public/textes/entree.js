@@ -111,6 +111,19 @@ export const ENTREE = Object.freeze({
     meConnecter: 'Me connecter',
   }),
 
+  /** « Ce lien ne marche plus », pour l'invité dont le défi s'arrête (D-115, point 18 ; mots-jeu-entier.md, partie 17.2,
+   *  non relue) : le titre de N13 (`lienMort.titre`), puis ces lignes, puis « Effacer mes réponses »
+   *  (`COMPTE.effacer.lien`). Jamais la cause, jamais le pseudo de l'invitant. `reprise` n'est montrée qu'une fois
+   *  vérifié que le serveur reprend ces réponses avec un nouveau lien (ecrans/defi-arrete.js, `MONTRER_LA_REPRISE`). */
+  defiArrete: Object.freeze({
+    // Ni « ce cercle » (aucun n'est nommé à l'écran, et le créateur n'en a pas encore), ni « défi » (le créateur a lu
+    // « Pour commencer ») ; « Ton entrée s’arrête » reprend les deux lignes de « Qui, durée, droits » (UX,
+    // reglages-qui-tiennent-ux.md, point 4 ; Juridique, reglages-qui-tiennent-juridique.md, 5).
+    texte: 'Ton entrée s’arrête là. Avec un nouveau lien, tu pourras jouer.',
+    effacees: 'Tes réponses sont effacées au bout de 7 jours.',
+    reprise: 'Si un proche t’envoie une nouvelle invitation avant, elles seront reprises.',
+  }),
+
   /** N13, un lien illisible (`inconnu`) : mots-etape2.md, 3 b. */
   lienIllisible: Object.freeze({
     titre: 'Ce lien ne marche pas',
@@ -129,7 +142,7 @@ export const ENTREE = Object.freeze({
   /** N12 : déjà membre de ce cercle (mots-etape2.md, 1 a) ; déjà trois cercles (2 a). Un bouton, « Continuer ». */
   dejaMembre: Object.freeze({
     titre: 'Tu es déjà dans {cercle}',
-    texte: 'Ce lien mène à un cercle où tu joues déjà. Il n’a pas servi.',
+    texte: 'Ce lien mène à un cercle où tu joues déjà. L’ouvrir ne change rien.',
   }),
   troisCercles: Object.freeze({
     titre: 'Tu as déjà trois cercles',

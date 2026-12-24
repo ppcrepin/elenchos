@@ -409,6 +409,14 @@ export function infosNommees(s) {
     i === 0 ? [morceau] : [h('span', { role: 'img', 'aria-label': nom }, SIGNE_INFOS), morceau]);
 }
 
+/** Le même texte pour une ligne lue seule, hors de la vue (`lu-seul`, ecrans/reglages.js) : le signe ⓘ remplacé par son
+ *  nom, en mots, « Infos sur l’appli », que la lecture d'écran dit de même. Une image dans cette ligne, posée sur une
+ *  seule ligne de 1 px de large, sortait de l'écran à droite (tests/navigateur/verifier-ecran.js ; intégration 3, la
+ *  ligne des 5 secondes de l'icône). @param {string} s @returns {string} */
+export function infosEnMots(s) {
+  return s.includes(SIGNE_INFOS) ? s.split(SIGNE_INFOS).join(W.message.infos) : s;
+}
+
 /** Une réponse « à demander » après le toucher : le bandeau de Chrome ignoré, ou une fenêtre fermée sans réponse. Rien
  *  n'est décidé : le bloc revient à son état d'avant le toucher, l'explication et le bouton, sans mot nouveau (UX,
  *  message-18h-depuis-l-icone-ux.md, point 4 ; avant, l'explication sans bouton, une impasse). Ce n'est pas une

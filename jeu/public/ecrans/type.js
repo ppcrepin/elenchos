@@ -18,7 +18,7 @@
  * @typedef {{
  *   affichage: Affichage,
  *   etat: Etat | null,
- *   horloge: { horloge: Horloge, recuA: number } | null,
+ *   horloge: { horloge: Horloge, recuA: number, demandeA: number } | null,
  *   occupe: boolean,
  *   avis: string | null,
  *   message: { disponible: boolean, accord: AccordMessages | null, abonne: boolean, avis: string | null },
@@ -68,7 +68,7 @@
  * Les gestes que seul un navigateur sait faire. `navigateurDeconnecte`, `surJetonRetire` et `depuisLIcone` sont
  * facultatifs : le pont en ligne avant l'intégration 1 (`38fffe7`) ne les a pas, et une page peut le prendre avec les
  * écrans d'après, pendant le chevauchement d'une mise en ligne. Leurs appels le vérifient (app.js, `auPremierPlan` et
- * `demarrerDansLeNavigateur` ; ecrans/repondre.js, `phrasesDuMessage`).
+ * `demarrerDansLeNavigateur` ; ecrans/repondre.js, `phrasesDuMessage` ; ecrans/reglages.js, `depuisLIcone`).
  * Ces gardes ne couvrent que ce mélange-là. Avec le `textes-web.js` de `38fffe7`, qui n'a ni `refuseIcone` ni
  * `rienAfficheIcone`, la fenêtre de l'icône montre « Elenchos n'a pas pu démarrer. » jusqu'au rechargement ; un onglet
  * marche, avec l'ancienne explication (revue du quatrième tour de l'intégration 1, remarque 3). Ce mélange n'est pas

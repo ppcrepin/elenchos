@@ -14,8 +14,8 @@
 //   6. `dehors`, sans lien                                         → `accueil` (N1, variante application)
 //   7. `entree`                                                    → `entree` (1.2 ou 1.4 du texte suivant)
 //   8. `entree_finie`                                              → `fin_entree` (1.7 ou N16, puis 1.8 ou N15)
-//   8 bis. `defi_arrete`                                           → `accueil`, comme avant cet état, en attendant
-//      l'écran du défi arrêté (écrans du lot 7)
+//   8 bis. `defi_arrete`                                           → `defi_arrete` (« Ce lien ne marche plus », le défi
+//      arrêté d'un invité sans compte : D-115, point 18 ; ecrans/defi-arrete.js)
 //   9. `nommer_cercle`                                             → `nommer_cercle` (5.1, variante si pas le premier)
 //  10. `jeu` et `revelationAOuvrir`                                → `revelation`, à sa reprise
 //  10 bis. `finDuTest` (un compte, `jeu` ou `nommer_cercle`)       → `fin_du_test` (« Le test se termine le … » : après
@@ -57,6 +57,7 @@
  *   | { ecran: 'accueil' }
  *   | { ecran: 'entree', mode: ModeEntree, invitant: Visage | null, faits: 0 | 1 | 2 }
  *   | { ecran: 'fin_entree', mode: ModeEntree }
+ *   | { ecran: 'defi_arrete' }
  *   | { ecran: 'nommer_cercle', premierCercle: boolean }
  *   | { ecran: 'revelation' }
  *   | { ecran: 'fin_du_test', le: string }
@@ -117,7 +118,7 @@ export function choisirEcran(entree) {
     case 'dehors': return avec({ ecran: 'accueil' });
     case 'entree': return avec({ ecran: 'entree', mode: p.mode, invitant: p.invitant, faits: p.faits });
     case 'entree_finie': return avec({ ecran: 'fin_entree', mode: p.mode });
-    case 'defi_arrete': return avec({ ecran: 'accueil' });
+    case 'defi_arrete': return avec({ ecran: 'defi_arrete' });
     case 'nommer_cercle':
       if (etat.finDuTest) return avec({ ecran: 'fin_du_test', le: etat.finDuTest });
       return avec({ ecran: 'nommer_cercle', premierCercle: p.premierCercle });

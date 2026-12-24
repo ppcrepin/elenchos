@@ -403,7 +403,8 @@ describe('Moi, réduit : ce que dit la revue de code (23 décembre 2026)', () =>
         assert.ok(avis.length > 0 && avis.includes(avisAttendu), `un avis : « ${avis} »`);
         await p.page.getByRole('button', { name: 'Réglages', exact: true }).click();
         await attendreEcranCharge(p.page, 'reglages');
-        contient(await texte(p.page), ['Me déconnecter', 'Qui, durée, droits', 'Tout effacer']);
+        // « Qui, durée, droits » est sur la sous-page « Tes données » (D-115, point 3).
+        contient(await texte(p.page), ['Me déconnecter', 'Tes données', 'Tout effacer']);
         assert.deepEqual(p.erreurs.filter((e) => !e.includes('net::ERR_CONNECTION_FAILED')), []);
       } finally {
         await p.fermer();

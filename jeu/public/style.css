@@ -50,6 +50,9 @@ h1:focus, h2:focus { outline: none; }
 #application { height: 100%; }
 .ecran { height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; background: var(--screen);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+/* Le resserrement du lot A : ces marges et cet écart (8 px, 8 px ; 6 px sous 660 px de haut, dans son bloc
+   `@media (max-height: 660px)` à la fin de la feuille). UX a fait ses comptes avec ces valeurs ;
+   tests/navigateur/reglages-tiennent.test.ts les vérifie (intégration 3). */
 .corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   padding: 8px var(--gouttiere) 8px; display: flex; flex-direction: column; gap: 8px;
   background:
@@ -64,8 +67,18 @@ h1:focus, h2:focus { outline: none; }
 /* Le geste principal, en bas, toujours visible sans défiler ; au-dessus de la barre d'accueil s'il n'y a pas d'onglets. */
 .bas { flex: none; display: grid; gap: 8px; padding: 8px var(--gouttiere) max(8px, env(safe-area-inset-bottom)); }
 .ecran.avec-onglets .bas { padding-bottom: 8px; }
-/* Un écran seul (accueil, réseau, mise à jour, appareil, secours) : le texte au premier tiers. */
-.corps.seul { justify-content: flex-start; padding-top: 12vh; }
+/* Un écran seul (accueil, réseau, mise à jour, appareil, secours) : le texte au premier tiers. Sous 660 px de haut, le
+   seuil du resserrement du lot A, pour que les deux règles changent ensemble : 6 % de la hauteur, 12 px au moins
+   (Direction artistique, reglages-rangees-ecrans-seuls-da.md, question 2 ; UX, reglages-derniers-pixels-ux.md, point
+   4). Comptés sur la plus petite hauteur (`svh`), au-dessus du seuil comme dessous : dans Chrome sur Android, `vh` se
+   calcule barre d'adresse cachée ; `vh` d'abord, pour le navigateur qui ne connaît pas `svh` (Front-end,
+   svh-frontend.md). Fusion avec le lot A : ce bloc et le sien, à la fin de la feuille, ont le même seuil ; sa règle de
+   `.corps` ne touche pas cette marge du haut, plus précise. La vue de secours (`#secours`, plus bas) suit la même
+   règle. */
+.corps.seul { justify-content: flex-start; padding-top: 12vh; padding-top: 12svh; }
+@media (max-height: 660px) {
+  .corps.seul { padding-top: max(12px, 6vh); padding-top: max(12px, 6svh); }
+}
 
 /* Les boutons */
 .btn1 { font: 700 16px/1.3 var(--fb); width: 100%; min-height: 48px; background: var(--btn-bg); color: var(--btn-fg) !important; border: 0; border-radius: 12px;
@@ -325,6 +338,8 @@ button.listrow { cursor: pointer; min-height: 44px; }
 /* La ligne « Finir / Revoir la révélation › » (E3) */
 .rouvrir { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; width: 100%; font: inherit; font-size: 0.9rem;
   background: none; border: 0; border-bottom: 1px solid var(--line); padding: 0; cursor: pointer; text-align: left; color: var(--ink); }
+/* « Ton défi s’arrête là… » (D-117 point 3 a) : la même forme que la ligne du défi, sans geste. */
+.rouvrir.ligne-arrete { cursor: default; margin: 0; }
 
 /* La feuille qui monte du bas (2.2 « Devine aussi pourquoi », « Relire ») */
 .feuille-fond { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end; }
@@ -337,8 +352,15 @@ button.listrow { cursor: pointer; min-height: 44px; }
 /* Le bandeau du réseau (N18) : encre sur lin, sans rouge (D-012) ; il ne cache jamais le geste principal. */
 .bandeau-reseau { flex: none; padding: 8px var(--gouttiere); font-size: 0.85rem; background: var(--fill); border-bottom: 1px solid var(--line); }
 
-/* La vue de secours (index.html) */
+/* La vue de secours (index.html) : le haut des écrans seuls (`.corps.seul`, plus haut), jamais sous la zone sûre. Son
+   repli passe par `@supports` à cause de `env()` : une déclaration qui le porte n'est vérifiée qu'au calcul ; un
+   navigateur sans `svh` écarterait la ligne `vh`, puis mettrait la marge à 0 (Front-end, svh-frontend.md). */
 #secours { padding: max(12vh, env(safe-area-inset-top)) var(--gouttiere) 0; }
+@supports (height: 1svh) { #secours { padding-top: max(12svh, env(safe-area-inset-top)); } }
+@media (max-height: 660px) {
+  #secours { padding-top: max(12px, 6vh, env(safe-area-inset-top)); }
+  @supports (height: 1svh) { #secours { padding-top: max(12px, 6svh, env(safe-area-inset-top)); } }
+}
 #secours h1 { font-family: var(--ft); font-weight: 700; font-size: 1.75rem; line-height: 1.2; margin: 0 0 1rem; }
 
 /* Ta journée (23 décembre 2026). Rapports : docs/etape-6/rapports/premier-jour-direction-artistique.md (partie 1, la
@@ -588,3 +610,53 @@ button.listrow { cursor: pointer; min-height: 44px; }
   :is([data-ecran="raison"], [data-ecran="entree_raison"]) .opt { padding-block: 5px; }
   [data-ecran="en_attendant"] .soiree { padding-top: 12px; padding-bottom: 10px; }
 }
+
+/* Les Réglages en deux écrans (D-115, point 3 ; mots-jeu-entier.md, partie 6.1 ; lot 7) : la rangée des cercles, leurs
+   noms à gauche, « Changer · Créer · Quitter » à droite, à la couleur du texte. Chaque lien fait 44 × 44 au moins : la
+   rangée n'a pas de marge en hauteur, ses liens la lui donnent (44 px, comme une ligne qu'on touche) ; en largeur, 4 px
+   de chaque côté, les mêmes pour les trois, pour que les « · » restent au milieu. « Créer », plus étroit que 44 px
+   (37), a une zone élargie à 44 px sans changer l'écart qu'on voit. À trois cercles, « Créer » est grisé, comme un
+   bouton inactif. La rangée de la connexion (« Connexion : Apple », « Me déconnecter » à droite) est construite de même
+   (UX, reglages-qui-tiennent-ux.md, point 1). L'interrupteur du message de 18h, tant que l'accord n'a jamais été
+   demandé : son nom, puis, en petit, la ligne qui prévient de la demande, dans sa rangée de 44 px (même point 2). */
+[data-ecran="reglages"] .toggle.a-deux-lignes .toggle-textes { display: flex; flex-direction: column; }
+/* Les sept rangées de 5.7 (Pseudo, Connexion, Cercles, l'interrupteur, Tes données, Signaler un problème, Tout effacer),
+   en un bloc sans écart, séparées par leur seul filet : un écart ajouté au filet séparerait deux fois (Direction
+   artistique, reglages-rangees-ecrans-seuls-da.md, question 1 ; UX, reglages-derniers-pixels-ux.md, point 2).
+   L'interrupteur, et toute phrase qui le remplace (le refus, le garde-fou de Chrome), est une rangée comme `.listrow` :
+   7 px en haut et en bas, filet du bas, 44 px au moins ; d'une ligne, elle reste à 44 px, elle ne grandit qu'avec une
+   deuxième. « Tout effacer » suit, sans écart ni filet (`.link`, 44 px). L'écart de `.corps` reste entre « ← Moi », le
+   titre, ce bloc et les lignes d'avis. Fusion avec le lot A : son resserrement de `.corps` ne touche pas ce bloc. */
+[data-ecran="reglages"] .rangees { display: flex; flex-direction: column; gap: 0; }
+[data-ecran="reglages"] .rangees > :is(.toggle, .rangee-phrase) { padding: 7px 0; border-bottom: 1px solid var(--line); min-height: 44px; }
+[data-ecran="reglages"] :is(.rangee-cercles, .rangee-connexion) { align-items: center; padding-block: 0; }
+[data-ecran="reglages"] .rangee-cercles > .noms-cercles, [data-ecran="reglages"] .rangee-connexion > .voie { padding-block: 7px; }
+[data-ecran="reglages"] :is(.rangee-cercles, .rangee-connexion) > .liens-cercles { color: var(--ink); white-space: nowrap; margin-inline-end: -4px; }
+[data-ecran="reglages"] .liens-cercles .link { padding-inline: 4px; }
+[data-ecran="reglages"] .liens-cercles .link.etroit { min-width: 44px; margin-inline: -3.5px; text-align: center; }
+[data-ecran="reglages"] .liens-cercles .link[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+
+/* « Qui, durée, droits » en pages (ecrans/droits-pages.js ; D-115, point 2), dans les Réglages et dans la feuille de la
+   carte d'accord. Le sommaire : les onze titres à la suite, soulignés (`.link`), sur des rangées de 44 px, séparés par
+   « · ». « Qui » et « Âge » (`.etroit`) ont une zone de toucher élargie à 44 px, sans changer l'écart qu'on voit. Les
+   titres pas encore construits ont le même dessin, sans geste. Les gestes de page : « ← Retour » à gauche, « Suivant › »
+   à droite, même seul. Dans la feuille, « Fermer » en haut à droite, la feuille de la même hauteur sur chaque écran, les
+   gestes de page en bas. */
+:is([data-ecran="droits"], [data-ecran="entree_carte"]) .sommaire-n6 { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; }
+:is([data-ecran="droits"], [data-ecran="entree_carte"]) .sommaire-n6 > li { display: flex; align-items: center; }
+:is([data-ecran="droits"], [data-ecran="entree_carte"]) .sommaire-n6 .link { display: flex; align-items: center; }
+:is([data-ecran="droits"], [data-ecran="entree_carte"]) .sommaire-n6 .link.etroit { padding-inline: 11px; margin-inline: -11px; }
+:is([data-ecran="droits"], [data-ecran="entree_carte"]) .sommaire-n6 .a-construire { display: flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+:is([data-ecran="droits"], [data-ecran="entree_carte"]) .sommaire-n6 .point { padding-inline: 0.45em; color: var(--muted); }
+:is([data-ecran="droits_partie"], [data-ecran="entree_carte"]) .pages-n6 { display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: 8px; }
+:is([data-ecran="droits_partie"], [data-ecran="entree_carte"]) .pages-n6 .suite { grid-column: 2; justify-self: end; }
+[data-ecran="entree_carte"] .feuille.feuille-n6 { height: 85%; }
+[data-ecran="entree_carte"] .feuille-n6 > .pages-n6 { margin-top: auto; padding-top: 10px; }
+[data-ecran="entree_carte"] .hd-n6 { display: flex; justify-content: space-between; align-items: center; }
+[data-ecran="entree_carte"] .hd-n6 .fermer-n6 { margin-left: auto; font-size: 0.9rem; min-height: 44px; min-width: 44px; text-align: right; }
+
+/* Les droits sans cercle (droits-sans-cercle-ux.md) : « Réglages › » en bas du corps de 5.1, au-dessus du bouton ; sur
+   le refus d'une nouvelle carte, sous « Tout effacer ». Ce que VoiceOver lit seul de la rangée des cercles (« Tes
+   cercles : Famille, Amis ») : hors de la vue, gardé dans le texte lu. */
+[data-ecran="nommer_cercle"] .vers-reglages { margin-top: auto; }
+[data-ecran="reglages"] .lu-seul { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

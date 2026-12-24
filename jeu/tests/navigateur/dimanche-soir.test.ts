@@ -329,7 +329,10 @@ describe('aucune page ne défile (D-112) : les écrans du dimanche aux longueurs
       const cdp = await o.contexte.newCDPSession(o.page);
       await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: t.zones } as never);
       await attendreEcran(o.page, 'revelation_auteurs');
-      await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+      // Toutes les polices chargées d'avance, celles de l'écran suivant comprises : sa mesure au dessin est alors celle
+      // de l'écran peint, et ne dépend pas de l'instant où une police arrive (intégration 3 : sans cela, l'écran suivant
+      // se mesurait parfois avec une police de secours, plus haute, et se serrait d'un cran de trop).
+      await o.page.evaluate('Promise.all([...document.fonts].map((f) => f.load())).then(() => document.fonts.ready).then(() => undefined)');
       // Plus aucune image suivante : ce qui ne se fait pas au dessin ne se fait plus.
       await o.page.evaluate('window.requestAnimationFrame = () => 0');
       await suivant(o.page);
@@ -338,7 +341,9 @@ describe('aucune page ne défile (D-112) : les écrans du dimanche aux longueurs
         return { grands: document.querySelectorAll('.faces .face.L').length, petits: document.querySelectorAll('.faces .face.S').length,
           nommes: [...document.querySelectorAll('.faces .nom')].filter((x) => !x.hidden).length, titre: titre ? titre.className : null };
       })()`);
-      assert.deepEqual(forme, { grands: 0, petits: 0, nommes: 0, titre: 'ttl' });
+      // La forme de l'écran peint, dès le dessin : celle de « se, sans-faute-dix » dans `FORMES`, plus haut (depuis le lot A,
+      // les dix petits visages sous le titre plus petit ; avant, aucun visage).
+      assert.deepEqual(forme, { grands: 0, petits: 10, nommes: 0, titre: 'ttl' });
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();

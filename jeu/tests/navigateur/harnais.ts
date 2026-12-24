@@ -135,6 +135,10 @@ export type ReglagesWeb = {
    *  répond vrai (natif-web.js, `depuisLIcone`). Chromium n'émule pas ce mode (essayé par son protocole,
    *  `Emulation.setEmulatedMedia`, le 24 décembre 2026 : accepté, sans effet) : le faux le pose avant la page. */
   depuisLIcone?: boolean;
+  /** Une porte web sans `depuisLIcone` dans ses gestes (`PorteWeb`), comme le natif-web.js d'avant : la page reçoit
+   *  /jouer/natif-web.js sans lui (revue de la phase 5 du lot 7 écrans, remarque 7 ; public/ecrans/reglages.js,
+   *  `refusDuNavigateur`). La fonction reste dans le module, qui s'en sert lui-même. */
+  sansDepuisLIcone?: boolean;
   /** La page de Google. Avec le répondeur : elle mène à /jouer/connexion#code={code}, ou à /jouer/connexion sans code
    *  (`code: null`), comme le serveur. Avec le vrai serveur : elle lit l'adresse que le serveur a faite (`state`, `nonce`,
    *  `redirect_uri`), demande au test le code à rendre (`preparer`, qui le donne au faux Google du serveur ; null : le
@@ -577,6 +581,16 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
 })();` });
   }
   if (w.sourdeAuStockage) await contexte.addInitScript({ content: "addEventListener('storage', (e) => e.stopImmediatePropagation(), true)" });
+  if (w.sansDepuisLIcone) {
+    const de = 'horsDeChrome, depuisLIcone, icone: ICONE,';
+    await contexte.route((u) => u.origin === adresse && u.pathname === '/jouer/natif-web.js', async (route) => {
+      const r = await route.fetch();
+      const texte = await r.text();
+      // Le texte remplacé y est une fois exactement : sinon rien ne se sert, et le test échoue.
+      if (texte.split(de).length !== 2) return route.abort('failed');
+      return route.fulfill({ response: r, body: texte.replace(de, 'horsDeChrome, icone: ICONE,') });
+    });
+  }
   const page = await contexte.newPage();
   const rangees = { ...(w.jeton === undefined ? {} : { 'elenchos.jeton': w.jeton }), ...w.stockage };
   if (Object.keys(rangees).length > 0) {

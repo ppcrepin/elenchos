@@ -286,6 +286,9 @@ describe('la porte web contre le vrai serveur (VOIE_WEB=oui)', () => {
         await attendreEcran(page, 'moi');
         await page.getByRole('button', { name: /^Réglages/ }).click();
         await verifie(page, 'reglages');
+        // « Qui, durée, droits » est sur la sous-page « Tes données » (D-115, point 3).
+        await page.getByRole('button', { name: /^Tes données/ }).click();
+        await verifie(page, 'tes_donnees');
         await page.getByRole('button', { name: 'Qui, durée, droits' }).click();
         await attendreEcranCharge(page, 'droits');
         const droits = await texte(page);
@@ -298,6 +301,8 @@ describe('la porte web contre le vrai serveur (VOIE_WEB=oui)', () => {
         ]);
         assert.ok(!droits.includes('ton iphone'));
         await page.getByRole('button', { name: 'Retour' }).first().click();
+        await verifie(page, 'tes_donnees');
+        await page.getByRole('button', { name: '← Réglages' }).click();
 
         // La déconnexion : le jeton part du navigateur, l'abonnement de la base (il part avec la session).
         await verifie(page, 'reglages');

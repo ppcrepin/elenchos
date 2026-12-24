@@ -1226,8 +1226,8 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
 
     test('l’ordre de la ligne d’avis : le message d’un geste, puis la phrase de retour du défi, puis « Rien à deviner… »', async () => {
       // Revue de Cohérence, partie 2 : une règle, un test par conflit.
-      const offerte = [{ fichier: 'ecrans/compte.js', de: 'export function avecLaLigneDuDefi(',
-        par: `globalThis.__pris = 0;\nexport function prendreAvisDuRetour() { globalThis.__pris += 1; return globalThis.__pris === 1 ? ${JSON.stringify(PHRASE)} : null; }\nexport function avecLaLigneDuDefi(` }];
+      const offerte = [{ fichier: 'ecrans/compte.js', de: 'export function prendreAvisDuRetour() {',
+        par: `globalThis.__pris = 0;\nexport function prendreAvisDuRetour() { globalThis.__pris += 1; return globalThis.__pris === 1 ? ${JSON.stringify(PHRASE)} : null; }\nfunction prendreAvisDuRetourDuLot7() {` }];
       // La phrase de retour passe devant « Rien à deviner… » ; partie au premier geste, « Rien… » ne revient pas.
       const srv = serveur({ avant: avec(['Voisins']) });
       const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre, remplacer: offerte });
@@ -1356,10 +1356,12 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
   });
 
   // Le branchement du lot 7 (lot7-ecrans-phase4-construit.md, partie 6) : `prendreAvisDuRetour()`, exportée par
-  // ecrans/compte.js sur sa branche, rend la phrase une fois, puis null. Ici, le test l'ajoute au fichier servi, telle
-  // que le lot 7 la décrit, et compte ses appels.
-  const avecLeLot7 = [{ fichier: 'ecrans/compte.js', de: 'export function avecLaLigneDuDefi(',
-    par: `globalThis.__pris = 0;\nexport function prendreAvisDuRetour() { globalThis.__pris += 1; return globalThis.__pris === 1 ? ${JSON.stringify(PHRASE)} : null; }\nexport function avecLaLigneDuDefi(` }];
+  // ecrans/compte.js, rend la phrase une fois, puis null. Ici, le test la remplace dans le fichier servi par une
+  // fonction qui la rend telle que le lot 7 la décrit, et compte ses appels ; la vraie, renommée, ne sert pas. Depuis
+  // l'intégration 3, la vraie existe : le test ne l'ajoute plus, il la remplace (deux exports du même nom ne se
+  // chargent pas).
+  const avecLeLot7 = [{ fichier: 'ecrans/compte.js', de: 'export function prendreAvisDuRetour() {',
+    par: `globalThis.__pris = 0;\nexport function prendreAvisDuRetour() { globalThis.__pris += 1; return globalThis.__pris === 1 ? ${JSON.stringify(PHRASE)} : null; }\nfunction prendreAvisDuRetourDuLot7() {` }];
   test('le lot 7 branché : la phrase prise une fois avant Deviner, gardée par Deviner, partie au premier geste ; Répondre ne la prend pas', async () => {
     const srv = serveur({ avant: aujourdhui(manche()) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre, remplacer: avecLeLot7 });
@@ -1395,8 +1397,8 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
   test('le lot 7 branché : pendant le refus après 18h, la phrase n’est pas prise ; elle l’est quand la manche se redessine', async () => {
     // Revue des tours 2 et 3, remarque 5 : prise seulement quand Deviner dessine une manche, jamais notée vue sans s'être
     // montrée.
-    const offerte = [{ fichier: 'ecrans/compte.js', de: 'export function avecLaLigneDuDefi(',
-      par: `globalThis.__pris = 0; globalThis.__offrir = false;\nexport function prendreAvisDuRetour() { if (!globalThis.__offrir || globalThis.__pris > 0) return null; globalThis.__pris += 1; return ${JSON.stringify(PHRASE)}; }\nexport function avecLaLigneDuDefi(` }];
+    const offerte = [{ fichier: 'ecrans/compte.js', de: 'export function prendreAvisDuRetour() {',
+      par: `globalThis.__pris = 0; globalThis.__offrir = false;\nexport function prendreAvisDuRetour() { if (!globalThis.__offrir || globalThis.__pris > 0) return null; globalThis.__pris += 1; return ${JSON.stringify(PHRASE)}; }\nfunction prendreAvisDuRetourDuLot7() {` }];
     let fermee = true;
     const srv = serveur({ avant: aujourdhui(manche()), geste: (_n, route) => (route === 'POST /api/deviner/poser' && fermee ? erreur('manche_fermee', 409) : undefined) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre, remplacer: offerte });

@@ -7,7 +7,9 @@
 // - Réglages, N14, « Changer de pseudo », « Emporter mes données », le refus des mesures, la déconnexion : les mots
 //   d'UX (`docs/etape-6/mots-etape2.md`, parties 16, 17 et 19 ; proposés, pas encore relus), réécrits pour la version
 //   publique (D-075 ; UX, 21 décembre 2026 ; rapport docs/etape-6/rapports/sortie-mots.md) ;
-// - 5.7 : les maquettes finales (« Message de 18h », « Recevoir le message de 18h », « Tes données ») ;
+// - 5.7 : les maquettes finales (« Recevoir le message de 18h », « Tes données »), en deux écrans (D-115, point 3 ;
+//   mots-jeu-entier.md, partie 6.1) : « Réglages » et « Tes données ». Les intitulés « Message de 18h » et « Aide » ne
+//   s'affichent plus, et leurs clés sont retirées ;
 // - N6 : la version publique de Juridique, corrigée après Cohérence et le Vérificateur (`docs/etape-6/sortie/juridique.md`,
 //   partie 2.1, mise à jour d'après docs/etape-6/rapports/sortie-juridique-confirmations.md), reportée telle quelle,
 //   avec cinq retouches d'UX (liste : docs/etape-6/rapports/sortie-integration-application.md, partie 2). Trois sont de
@@ -22,7 +24,7 @@
 //   l'importe d'ici) ;
 // - « Signaler un problème » : sortie/juridique.md, 2.3, point 5 (un e-mail vers le contact de N6, l'objet seul
 //   rempli), mots d'UX (21 décembre 2026).
-// Retiré : `quitter` (« Quitter un cercle » vient avec l'étape 3, et ses mots avec lui).
+// - « Changer · Créer · Quitter » et ce qu'en lit VoiceOver : mots-jeu-entier.md, partie 6.1.
 
 import { AGE_MINIMUM } from './age.js';
 
@@ -37,11 +39,12 @@ export const REGLAGES = Object.freeze({
   titre: 'Réglages',
   retourMoi: 'Moi',
 
-  // La rubrique « Compte » (mots-etape2.md, partie 17).
-  compte: 'Compte',
+  // La page principale a une seule forme, la même dans tous les états, sans les intitulés « Compte » et « Cercles »
+  // (UX, reglages-qui-tiennent-ux.md, point 1 ; Juridique, reglages-qui-tiennent-juridique.md, 2).
   pseudo: 'Pseudo',
-  /** « Connecté avec Apple » (CONTRAT.md, 2.12) devient « Connexion : Apple », sans marque de genre (D-011). */
-  connexion: 'Connexion',
+  /** « Connecté avec Apple » (CONTRAT.md, 2.12) devient « Connexion : Apple », sans marque de genre (D-011) ; sur la
+   *  même rangée, « Me déconnecter » à droite (`deconnexion.lien`). `{voie}` : un des `voies`. */
+  connexionVoie: 'Connexion : {voie}',
   voies: Object.freeze({ apple: 'Apple', google: 'Google', email: 'Code par e-mail' }),
   deconnexion: Object.freeze({
     lien: 'Me déconnecter',
@@ -51,14 +54,79 @@ export const REGLAGES = Object.freeze({
     annuler: 'Annuler',
   }),
 
-  cercles: 'Cercles',
+  /** La rangée des cercles (mots-jeu-entier.md, partie 6.1) : « Changer » ouvre la feuille « Tes cercles » (5.6),
+   *  « Créer » mène à 5.1, « Quitter » à sa confirmation. VoiceOver lit `lu` ; à trois cercles, « Créer » est grisé, et
+   *  VoiceOver lit `lu.creer` suivi de `CERCLES.mesCercles.troisAuPlus` (« Créer un cercle. Trois cercles au plus. »). */
+  cerclesLiens: Object.freeze({
+    changer: 'Changer',
+    creer: 'Créer',
+    quitter: 'Quitter',
+    lu: Object.freeze({ changer: 'Changer de cercle', creer: 'Créer un cercle', quitter: 'Quitter un cercle' }),
+  }),
+  /** « Quitter un cercle » (mots-jeu-entier.md, partie 6.2 ; D-115, point 16 ; UX, reglages-qui-tiennent-ux.md,
+   *  point 3 ; Juridique, reglages-qui-tiennent-juridique.md, 4) : avec plusieurs cercles, la feuille `choisir` ; puis la
+   *  confirmation, sur un écran seul, dans cet ordre :
+   *  - `titre` ;
+   *  - `texte`, ou `texteVide` si le joueur est seul dans le cercle (point A) ;
+   *  - la ligne des tempéraments du cercle (L'Original, Le Pont) ; au départ du dernier cercle, s'il tient Le Mesuré ou
+   *    Le Tranché, `dernierTemperament(s)` à sa place, avec tous ceux qu'il tient, dans l'ordre de la règle 13 (point C) :
+   *    elle remplace la ligne du cercle, elle ne s'y ajoute jamais ;
+   *  - `invitations`, toujours (partie 17.9) ;
+   *  - `garde` ou, pour le dernier cercle, `gardeSeul` ; seul dans le cercle, `gardeVide` ou `gardeSeulVide` : « Pour
+   *    revenir… » serait faux, il ne reste rien où revenir (point A).
+   *  « Seul » : la liste des membres de `POST /api/cercle/voir`, que l'écran lit déjà, ne contient que lui ; les membres
+   *  en pause y sont (Juridique, 4). Plusieurs noms se joignent comme `enUneListe` (`REVELATION.avis.lu.et`). `texte` est
+   *  la réponse A au point des titres (le serveur fait A) ; la réponse B attend le porteur (D-115, point B). Les lignes des
+   *  points A et C ne s'affichent pas tant que le porteur n'a pas répondu (ecrans/reglages.js, `QUITTER_POINT_A`,
+   *  `QUITTER_POINT_C`). Après le départ, s'il reste un cercle, `fait` aux Réglages ; sinon 5.1, avec
+   *  `CERCLES.nommer.apresQuitter`. */
+  quitter: Object.freeze({
+    choisir: 'Quel cercle quitter ?',
+    titre: 'Quitter {nom} ?',
+    texte: 'Tes réponses quittent ce cercle tout de suite. Ton visage en disparaît, sans message. Tes titres passés y restent, sous « un ancien membre », mais tu ne les verras plus dans Moi. Un Pas de Côté, lui, est effacé.',
+    // Les réponses ne sont pas effacées : elles restent dans le compte et font le portrait (règle 4). « Avec tes
+    // réponses » aurait été faux (Juridique, reglages-qui-tiennent-juridique.md, 4, bloquant).
+    texteVide: 'Personne d’autre n’est dans ce cercle : il est effacé, avec ses titres. Tes réponses restent dans ton compte.',
+    temperament: '{temperament} part avec ce cercle.',
+    temperaments: '{temperaments} partent avec ce cercle.',
+    dernierTemperament: '{temperament} part avec ton dernier cercle.',
+    dernierTemperaments: '{temperaments} partent avec ton dernier cercle.',
+    invitations: 'Tes invitations pour ce cercle ne marchent plus.',
+    garde: 'Ton compte, ton portrait et tes autres cercles restent. Pour revenir, il faudra une nouvelle invitation.',
+    gardeSeul: 'Ton compte et ton portrait restent. Pour revenir, il faudra une nouvelle invitation.',
+    gardeVide: 'Ton compte, ton portrait et tes autres cercles restent.',
+    gardeSeulVide: 'Ton compte et ton portrait restent.',
+    confirmer: 'Quitter',
+    annuler: 'Annuler',
+    // Sans le nom du cercle (UX, reglages-repli-defi-expire-ux.md, « Avant tout repli », 1) : une ligne, quel que soit
+    // le nom ; le nom était sur l'écran d'avant.
+    fait: 'Tu as quitté le cercle.',
+  }),
 
   // Le message de 18h, de notre côté (D-029) : l'interrupteur coupe ou rallume le message pour tous ses appareils.
-  messageDe18h: 'Message de 18h',
   recevoirMessage: 'Recevoir le message de 18h',
+  /** Les phrases du message de 18h dans les Réglages, plus courtes que celles d'Aujourd'hui (N10 garde les siennes ; UX,
+   *  reglages-qui-tiennent-ux.md, points 1 et 2) :
+   *  - `messageAccord` : la deuxième ligne de la rangée de l'interrupteur, tant que l'accord d'iOS n'a jamais été
+   *    demandé ; VoiceOver la lit comme la description de l'interrupteur ;
+   *  - `messageRefuse` : à la place de l'interrupteur, en petit, si l'accord a été refusé ; sans geste ;
+   *  - `messageCarte` : la deuxième ligne de la rangée, à la place de `messageAccord`, si l'accord du compte n'est pas à
+   *    jour (la nouvelle carte refusée) et l'interrupteur allumé ; jamais avec `messageAccord` ; pas un lien, pas de lien
+   *    vers la carte ; la même dans Chrome, puisqu'elle ne nomme aucun appareil (UX, reglages-carte-refusee-ux.md ; ses
+   *    mots, reglages-aucun-message-ux.md). */
+  messageAccord: 'Pas de relance. Ton iPhone va te demander ton accord.',
+  messageRefuse: 'Pas de message de 18h. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.',
+  // « du jeu » : le message d'arrivée d'un proche est coupé lui aussi tant que la carte attend (UX et Juridique,
+  // reglages-aucun-message-ux.md, reglages-aucun-message-juridique.md).
+  messageCarte: 'Aucun message du jeu tant que tu n’as pas accepté la nouvelle carte d’accord.',
 
-  // La rubrique « Tes données ».
+  // « Tes données » : la ligne de la page principale, et le titre de la sous-page, mot pour mot (Juridique ;
+  // mots-jeu-entier.md, partie 6.1) ; son retour reprend `titre`.
   tesDonnees: 'Tes données',
+  /** La trace de la date d'arrêt sur la page principale, en valeur de la rangée « Tes données », seulement si la date
+   *  est montrée (`duree`) : `{date}`, le jour et le mois seuls (« 30 septembre »), la date entière restant dans la
+   *  sous-page. VoiceOver lit « Tes données, jusqu’au 30 septembre » (Juridique, reglages-qui-tiennent-juridique.md, 1). */
+  donneesJusquAu: 'Jusqu’au {date}',
   droits: 'Qui, durée, droits',
   emporter: Object.freeze({
     lien: 'Emporter mes données',
@@ -72,20 +140,23 @@ export const REGLAGES = Object.freeze({
     allume: 'Des totaux sur ce que font les joueurs (qui a joué avant 18h, si le message est arrivé), jamais sur ce qu’ils répondent.',
     eteint: 'Tes gestes n’entrent plus dans aucun total. Ce qui avait déjà été compté reste, sans ton nom.',
   }),
-  /** Les lignes de durée des Réglages (D-045). `dureeInactivite`, la version publique, est sous « Tout effacer » ; elle
+  /** Les lignes de durée des Réglages (D-045). `dureeInactivite`, la version publique, est sur la sous-page « Tes
+   *  données », sous la bascule des gestes (mots-jeu-entier.md, partie 6.1) ; elle
    *  n'est vraie que si l'effacement après 12 mois sans ouverture est construit dans l'année (sortie/juridique.md, 2.3,
    *  point 3). `duree` ne s'affiche que si le réglage FIN_DU_TEST est posé (le jeu s'arrête ce jour-là) : il ne doit pas
-   *  l'être (D-075). */
+   *  l'être (D-075) ; s'il l'est, la ligne est la première de la sous-page « Tes données », sous son titre, à côté de
+   *  « Emporter mes données », là où le joueur agit ; la page principale en garde la trace (`donneesJusquAu` ; UX,
+   *  reglages-qui-tiennent-ux.md, point 1 ; Juridique, reglages-qui-tiennent-juridique.md, 1). */
   dureeInactivite: 'Si tu n’ouvres pas le jeu pendant 12 mois, ton compte est effacé.',
   duree: 'Elenchos s’arrête le {date}. Ensuite, tout est effacé.',
   toutEffacer: 'Tout effacer',
 
-  /** « Signaler un problème » (sortie/juridique.md, 2.3, point 5 ; la ligne « Tes droits » de N6 y renvoie) : une
+  /** « Signaler un problème » (sortie/juridique.md, 2.3, point 5 ; la ligne « Tes droits » de N6 y renvoie), sur la page
+   *  principale, sans l'intitulé « Aide » (D-115, point 3) : une
    *  feuille qui montre l'adresse de contact de N6 ({contact}, `GET /api/droits`), à copier s'il n'y a pas d'application
    *  d'e-mail, et un bouton qui ouvre un e-mail vers elle. Seul l'objet est rempli : ni pseudo, ni réponse, ni
    *  identifiant. `objet` n'est pas affiché dans le jeu : il va tel quel dans l'e-mail. */
   signaler: Object.freeze({
-    rubrique: 'Aide',
     lien: 'Signaler un problème',
     titre: 'Signaler un problème',
     texte: 'Un pseudo, un nom de cercle, une erreur dans un texte : écris-nous.',
@@ -109,6 +180,9 @@ export const REGLAGES = Object.freeze({
   effacer: Object.freeze({
     titre: 'Tout effacer ?',
     texte: 'Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite. Ton visage disparaît de tes cercles, sans message. Tes titres du dimanche y restent, sous « un ancien membre ».',
+    // Sans cercle (la liste que rend `GET /api/reglages` est vide) : la première phrase de `texte`, mot pour mot ; ni le
+    // visage ni les titres « dans tes cercles », ni `pasDeCote` (droits-sans-cercle-ux.md, 1.2 ; Juridique, question 3).
+    texteSansCercle: 'Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite.',
     // À partir de l'étape 3, quand le badge existe : à placer après `texte`.
     pasDeCote: 'Si tu as un Pas de Côté, il est effacé.',
     copies: 'Les copies de secours de l’hébergeur s’effacent d’elles-mêmes en quatre semaines environ. Elles ne servent qu’en cas de panne.',
@@ -140,10 +214,11 @@ export const REGLAGES = Object.freeze({
    *  il doit donc venir dès le mois qui précède le jour FIN_DU_TEST (sortie/juridique.md, 2.3, point 1). Le moment est
    *  choisi par le serveur (`Etat.finDuTest`). Sans ce réglage, il ne s'affiche jamais (D-075). La dernière phrase de
    *  `texte`, et `duree` plus haut, sont de Juridique (sortie-juridique-confirmations.md, partie 4) ; le chemin suit les
-   *  noms de l'application (l'onglet « Moi », la ligne « Réglages », la ligne `emporter.lien`). */
+   *  noms de l'application (l'onglet « Moi », la ligne « Réglages », la sous-page `tesDonnees`, la ligne `emporter.lien` :
+   *  D-115, point 3). */
   finDuTest: Object.freeze({
     titre: 'Elenchos s’arrête le {date}',
-    texte: 'Tu peux jouer jusqu’à la fin de ce jour-là. Ensuite, tout est effacé : ton compte, tes réponses, tes cercles. Tu n’as rien à faire. Pour garder une copie de tes données, emporte-les avant : Moi › Réglages › Emporter mes données.',
+    texte: 'Tu peux jouer jusqu’à la fin de ce jour-là. Ensuite, tout est effacé : ton compte, tes réponses, tes cercles. Tu n’as rien à faire. Pour garder une copie de tes données, emporte-les avant : Moi › Réglages › Tes données › Emporter mes données.',
     toutEffacer: 'Tout effacer dès maintenant',
     compris: 'Compris',
   }),
@@ -157,6 +232,14 @@ export const REGLAGES = Object.freeze({
    * Les deux phrases de la voie e-mail (Scaleway, la demande de code gardée 24 heures) ne sont pas ici : rien ne passe
    * par Scaleway tant que la voie est éteinte. Elles s'ajoutent quand elle s'allume.
    */
+  /** « Qui, durée, droits » en pages (D-115, point 2 ; mots-jeu-entier.md, partie 10.5) : `sommaire`, le nom que VoiceOver
+   *  lit de la rangée des onze titres (il ne s'affiche pas) ; `page`, « 1 sur 2 » sous le titre d'une partie qui prend
+   *  plusieurs écrans. */
+  droitsPages: Object.freeze({
+    sommaire: 'Sommaire',
+    page: '{n} sur {total}',
+  }),
+
   n6: Object.freeze({
     titre: 'Qui, durée, droits',
     enBref: Object.freeze([
@@ -179,7 +262,7 @@ export const REGLAGES = Object.freeze({
         lignes: Object.freeze([
           'Tes données ne servent qu’à ce qui suit, et à rien d’autre.',
           'Faire tourner le jeu. Pour tes réponses, c’est avec ton accord, donné sur la carte avant ta première réponse : sans cet accord, tu ne peux pas jouer. Ton compte, lui, est nécessaire pour te fournir le jeu.',
-          'Protéger le jeu, et compter des gestes pour savoir s’il marche. Ces deux usages reposent sur notre intérêt légitime, c’est-à-dire un besoin raisonnable du jeu qui ne passe pas avant tes droits. Tu peux refuser qu’on compte tes gestes : Moi › Réglages › Compter mes gestes dans les totaux.',
+          'Protéger le jeu, et compter des gestes pour savoir s’il marche. Ces deux usages reposent sur notre intérêt légitime, c’est-à-dire un besoin raisonnable du jeu qui ne passe pas avant tes droits. Tu peux refuser qu’on compte tes gestes : Moi › Réglages › Tes données › Compter mes gestes dans les totaux.',
           // Retouche d'UX, confirmée et corrigée par Juridique (sortie-juridique-confirmations.md, partie 1) : « une
           // position nette sur au moins une des huit tensions du portrait » au lieu de « un portrait déjà net » (le
           // compte de D-052, point 2, porte sur « au moins un curseur net », pas sur un portrait entier ; « au moins
@@ -199,6 +282,9 @@ export const REGLAGES = Object.freeze({
           // Le jour où la voie s'allume, cette ligne repasse au présent, avec les deux lignes de la voie e-mail (2.1).
           'Une empreinte de l’identifiant que donne Apple ou Google, ou, quand le code par e-mail arrivera, de ton adresse e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître, mais on ne peut pas en retrouver l’identifiant. L’adresse e-mail elle-même ne sera jamais gardée.',
           'Ton accord : sa date et la version de la carte.',
+          // La marque de la carte refusée, qui coupe tout message du jeu (UX, reglages-aucun-message-ux.md, 3 ; confirmée
+          // par Juridique, reglages-aucun-message-juridique.md, 2).
+          'Si tu n’as pas accepté une nouvelle carte d’accord, une marque qui le dit, pour ne plus t’envoyer de message. Elle est effacée dès que tu acceptes la carte.',
           'Tes réponses (chiffrées), tes devinettes, tes points et tes titres du dimanche.',
           // « Déjà vu » (table vu : les six objets d'OBJETS_VU, barre pleine comprise ; sans heure) : Juridique, 23 décembre 2026.
           'Ce que tu as déjà vu, par exemple une révélation ou une annonce, pour ne pas te le montrer deux fois.',
@@ -235,7 +321,7 @@ export const REGLAGES = Object.freeze({
           'Sur un Mac, où le jeu ne s’ouvre pas, l’application compte seulement qu’elle a été ouverte, sans rien garder de la personne.',
           'Ces totaux ne sont jamais publiés. {prenom} les lit, et peut en montrer certains aux assistants d’IA qui l’aident à construire le jeu : sans nom ni réponse, et jamais un total qui porte sur moins de dix gestes.',
           'Les totaux tirés des réponses (voir « Pourquoi ») ne seront calculés qu’au-dessus de 30 joueurs. Ils porteront sur tous les joueurs à la fois, jamais par cercle ni par personne, et ne seront jamais publiés. {prenom} pourra en montrer aux assistants d’IA qui l’aident à régler le jeu : des totaux seulement, sans nom ni réponse.',
-          'Si tu refuses qu’on compte tes gestes (Moi › Réglages › Compter mes gestes dans les totaux), ceux que tu feras ensuite n’entrent dans aucun total. Ce qui avait déjà été compté reste, sans ton nom.',
+          'Si tu refuses qu’on compte tes gestes (Moi › Réglages › Tes données › Compter mes gestes dans les totaux), ceux que tu feras ensuite n’entrent dans aucun total. Ce qui avait déjà été compté reste, sans ton nom.',
         ]),
       }),
       Object.freeze({
@@ -258,9 +344,12 @@ export const REGLAGES = Object.freeze({
         titre: 'Tes droits',
         lignes: Object.freeze([
           'Tout effacer, quand tu veux : Moi › Réglages › Tout effacer. C’est immédiat dans le jeu, et c’est aussi la façon de retirer ton accord. Tes titres du dimanche et Le Sans-Faute restent dans l’historique du cercle, sous « un ancien membre ». Le Pas de Côté, lui, est effacé. Les copies de secours suivent (voir « Combien de temps »).',
-          // Retouche d'UX gardée : les trois cas en phrases entières, et « 12 mois sans ouverture ».
-          'Si ton compte passe par Apple, « Tout effacer » retire aussi Elenchos de ton compte Apple, quand tu confirmes dans la fenêtre d’Apple. Elenchos reste en revanche dans la liste des connexions de ton compte Apple ou Google, sans aucune donnée du jeu, si ton compte passe par Google, si tu fermes la fenêtre d’Apple, ou si ton compte est effacé après 12 mois sans ouverture. Tu peux l’en retirer toi-même : pour Apple, ouvre les Réglages de l’iPhone et cherche « Se connecter avec Apple » ; pour Google, myaccount.google.com, rubrique « Sécurité », puis les connexions aux applications tierces.',
-          'Pour voir ou emporter tes données : Moi › Réglages › Emporter mes données. Tu reçois un fichier lisible, et personne d’autre n’ouvre la base pour ça.',
+          // Retouche d'UX gardée : les trois cas en phrases entières, et « 12 mois sans ouverture ». Coupée en deux avant
+          // « Tu peux l’en retirer toi-même », sans changer un mot (D-115, point 2 ; Juridique,
+          // qui-duree-droits-pages-juridique.md, 1.2, point 2) : entière, elle ne tiendrait pas sur un écran de l'iPhone SE.
+          'Si ton compte passe par Apple, « Tout effacer » retire aussi Elenchos de ton compte Apple, quand tu confirmes dans la fenêtre d’Apple. Elenchos reste en revanche dans la liste des connexions de ton compte Apple ou Google, sans aucune donnée du jeu, si ton compte passe par Google, si tu fermes la fenêtre d’Apple, ou si ton compte est effacé après 12 mois sans ouverture.',
+          'Tu peux l’en retirer toi-même : pour Apple, ouvre les Réglages de l’iPhone et cherche « Se connecter avec Apple » ; pour Google, myaccount.google.com, rubrique « Sécurité », puis les connexions aux applications tierces.',
+          'Pour voir ou emporter tes données : Moi › Réglages › Tes données › Emporter mes données. Tu reçois un fichier lisible, et personne d’autre n’ouvre la base pour ça.',
           'Pour changer ton pseudo : Moi › Réglages › Pseudo.',
           'Pour signaler un pseudo, un nom de cercle ou une erreur dans un texte : Moi › Réglages › Signaler un problème.',
           'Pour toute autre demande, par exemple qu’on limite un usage de tes données, ou qu’on en arrête un autre que le compte de tes gestes : écris à {contact}. Réponse sous un mois. Comme le jeu ne garde pas ton adresse, on pourra te demander de montrer que le compte est bien le tien.',

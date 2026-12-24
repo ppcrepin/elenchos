@@ -52,7 +52,10 @@ const memoire = {
   fabrication: 0,
   /** La dernière réponse de `GET /api/etat` qui a abouti. @type {ReponseEtat | null} */
   etat: null,
-  /** @type {{ horloge: import('../src/contrat.ts').Horloge, recuA: number } | null} */
+  /** L'horloge du dernier état reçu, l'instant de sa réception (`recuA`) et celui de sa demande (`demandeA`), sur
+   *  l'horloge monotone (`performance.now()`). Un état demandé avant qu'une réponse en change le contenu peut arriver
+   *  après elle : `demandeA` le dit (ecrans/compte.js, `defiAffiche`).
+   *  @type {{ horloge: import('../src/contrat.ts').Horloge, recuA: number, demandeA: number } | null} */
   horloge: null,
   /** @type {Reseau} */
   reseau: 'ok',
@@ -90,6 +93,8 @@ const vue = {
 let ecranAffiche = null;
 /** Le nom (`data-ecran`) du dernier écran dessiné. @type {string | null} */
 let dernierEcran = null;
+/** Le titre de l'écran affiché a déjà pris la main (`rendre`). */
+let titrePose = false;
 
 /** Le titre de l'écran a reçu la main, et personne n'a rien touché depuis : seul ce titre-là la reprend au dessin suivant.
  *  Sur iPhone, toucher un bouton ne lui donne pas le focus : sans cette marque, VoiceOver remonterait au titre à chaque
@@ -158,6 +163,13 @@ document.addEventListener('keydown', (e) => {
  *  feuille, comme « Devine aussi pourquoi » et « Changer »), sinon son nom et son rang parmi ceux du même nom.
  *  @type {{ marque: string | null, nom: string, rang: number } | null} */
 let ouvreur = null;
+/** La feuille partie, l'écran attend le sien, vide, et son bouton n'y est pas encore : un autre cercle choisi dans « Tes
+ *  cercles » (ecrans/cercles.js, `choisirCercle` : l'écran attend le cercle choisi sans montrer l'autre ; lot 7 écrans).
+ *  La main revient à ce bouton au premier dessin du même écran qui le porte, si rien n'a été touché entre-temps ; jusque
+ *  là, l'écran vide ne la prend pas (intégration 3 : la règle de l'ouvreur du lot A, et l'attente du lot 7 écrans).
+ *  @type {{ o: { marque: string | null, nom: string, rang: number }, nom: string } | null} */
+let ouvreurAttendu = null;
+for (const n of ['pointerdown', 'keydown']) document.addEventListener(n, () => { ouvreurAttendu = null; }, true);
 /** Les boutons de l'écran, hors feuille. @param {HTMLElement} racine */
 const boutonsHorsFeuille = (racine) => [...racine.querySelectorAll('button, a')].filter((x) => x.closest('.feuille-fond') === null);
 /** @param {Element} b @param {HTMLElement} racine */
@@ -273,37 +285,60 @@ function rendre() {
   const fermee = avaitFeuille && !aFeuille;
   if (fermee) gardeApresFeuille = Math.max((toucheEnCours ?? performance.now()) + GARDE_FEUILLE_MS, performance.now());
   const nom = v.affichage.choix.ecran + (v.affichage.choix.ecran === 'jeu' ? `:${v.affichage.choix.onglet}` : '');
+  // Le titre prend la main une fois par écran, au premier dessin qui en a un : un écran vide, sans titre (une attente),
+  // la laisse au premier dessin qui a du contenu, même sous le même nom (UX, deja-membre-premier-dessin-ux.md, 2 ; lot 7
+  // écrans). Les règles des feuilles, des choix et de l'ouvreur (lot A) passent avant ou après, comme avant cette règle :
+  // seul un écran du même nom dont le titre n'a pas encore pris la main la lui donne de plus (intégration 3).
+  const changeDEcran = nom !== ecranAffiche;
+  if (changeDEcran) {
+    ecranAffiche = nom;
+    titrePose = false;
+  }
+  const titreAPoser = !titrePose || titreActif ? racine.querySelector('h1, h2') : null;
   // Une feuille paraît : la main va à son titre. Le reste de l'écran est inerte, le bouton qui l'a ouverte compris :
   // sans cela, la main tomberait sur la page, et le premier Tab sur « Fermer », le voile (revue de code du cinquième
   // tour du lot A, constat 1). Chaque feuille commence par son titre (composants.js, `feuille`). Il la garde quand la
-  // feuille se redessine, tant que rien n'a été touché.
+  // feuille se redessine, tant que rien n'a été touché. L'écran est alors annoncé par sa feuille : quand elle part, la
+  // main revient à celui qui l'a ouverte, pas au titre de l'écran.
   const titreDeLaFeuille = ouverte || (aFeuille && titreDeFeuilleActif) ? racine.querySelector('.feuille-fond .feuille h2') : null;
   if (titreDeLaFeuille instanceof HTMLElement) {
-    if (nom !== ecranAffiche) ecranAffiche = nom;
+    titrePose = true;
     titreDeLaFeuille.focus({ preventScroll: true });
   } else if (aFeuille && tenuDansLaFeuille !== null) {
     const fond = racine.querySelector('.feuille-fond');
     const memes = fond === null ? [] : gestesDeLaFeuille(fond).filter((x) => nomDuChoix(x) === tenuDansLaFeuille.nom);
     const b = memes[tenuDansLaFeuille.rang] ?? memes[0];
     if (b instanceof HTMLElement) b.focus({ preventScroll: true });
-  } else if (nom !== ecranAffiche || titreActif) {
-    ecranAffiche = nom;
-    const titre = racine.querySelector('h1, h2');
-    if (titre instanceof HTMLElement) titre.focus();
+  } else if (changeDEcran || titreActif || titreAPoser instanceof HTMLElement) {
+    if (titreAPoser instanceof HTMLElement) {
+      titrePose = true;
+      titreAPoser.focus();
+    }
   } else if (fermee || (!aFeuille && ouvreurTenu !== null)) {
     const o = fermee ? ouvreur : ouvreurTenu;
     const b = o !== null ? retrouverOuvreur(o, racine) : null;
+    // L'écran attend le sien, vide (`ouvreurAttendu`) : la main ira au bouton quand il sera là.
+    const attend = fermee && o !== null && !(b instanceof HTMLElement) && racine.querySelector('section.ecran [aria-busy="true"]') !== null;
+    if (attend) ouvreurAttendu = { o, nom };
     // La feuille a mené ailleurs dans le même onglet (« + Créer un cercle » ouvre « Nomme ton cercle ») : son bouton n'est
     // plus là, la main va au titre, comme à un changement d'écran, jamais sur la page.
-    const titre = fermee && !(b instanceof HTMLElement) ? racine.querySelector('h1, h2') : null;
+    const titre = fermee && !(b instanceof HTMLElement) && !attend ? racine.querySelector('h1, h2') : null;
     if (b instanceof HTMLElement) b.focus({ preventScroll: true });
     else if (titre instanceof HTMLElement) titre.focus();
+  } else if (ouvreurAttendu !== null && ouvreurAttendu.nom === nom && !aFeuille) {
+    const b = retrouverOuvreur(ouvreurAttendu.o, racine);
+    if (b instanceof HTMLElement) {
+      ouvreurAttendu = null;
+      b.focus({ preventScroll: true });
+    }
   } else if (choix !== null) {
     const memes = boutonsDeChoix(racine).filter((x) => nomDuChoix(x) === choix.nom);
     const b = memes[choix.rang] ?? memes[0];
     if (b instanceof HTMLElement) b.focus({ preventScroll: true });
   }
   if (fermee) ouvreur = null;
+  // Un autre écran, ou une feuille ouverte : le bouton attendu ne l'est plus.
+  if (ouvreurAttendu !== null && (ouvreurAttendu.nom !== nom || aFeuille)) ouvreurAttendu = null;
 }
 
 /** Le message d'une erreur commune (CONTRAT.md, partie 6). @param {CodeErreur} code */
@@ -317,10 +352,13 @@ async function actualiser() {
   vue.occupe = true;
   rendre();
   const jetons = memoire.jetons;
+  const demandeA = performance.now();
   const r = await client.appeler('GET /api/etat', null);
   // Le jeton a changé pendant la lecture : cet état est celui de l'ancien, et rien n'en est gardé. Le geste qui a
-  // changé le jeton mène lui-même la suite (une relecture, ou son écran de fin, comme « C'est effacé. »).
-  if (jetons !== memoire.jetons) {
+  // changé le jeton mène lui-même la suite (une relecture, ou son écran de fin, comme « C'est effacé. »). De même pour
+  // une réponse demandée avant celle de l'état déjà rangé : plus ancienne que lui, elle n'en change rien (revue de la
+  // phase 7 du lot 7 écrans, constat 2).
+  if (jetons !== memoire.jetons || (memoire.horloge !== null && demandeA < memoire.horloge.demandeA)) {
     vue.occupe = false;
     rendre();
     return;
@@ -342,7 +380,7 @@ async function actualiser() {
       disparue = true;
     } else if (session !== 'compte') oublierLaSession();
     memoire.etat = r.reponse;
-    memoire.horloge = { horloge: r.reponse.horloge, recuA: performance.now() };
+    memoire.horloge = { horloge: r.reponse.horloge, recuA: performance.now(), demandeA };
     // Une révélation chargée avant le dernier 18h se ferme ; l'état dit s'il en ouvre une autre (ecrans/revelation.js).
     oublierUneRevelationPassee(r.reponse.horloge);
     memoire.reseau = 'ok';
@@ -605,7 +643,9 @@ const gestes = {
 // Le lien d'invitation reçu d'iOS (CONTRAT.md, 2.2 et partie 4)
 
 /** Une adresse donnée par iOS : seul un lien `…/invitation#lien={jeton}` est retenu, par son jeton ; il remplace un
- *  lien arrivé plus tôt et pas encore ouvert. Rien n'est gardé dans le téléphone. @param {string} adresse */
+ *  lien arrivé plus tôt et pas encore ouvert. Rien n'est écrit dans le téléphone ; le jeton reste dans la mémoire du
+ *  script, avec le suivi du défi venu de ce lien (ecrans/compte.js, `memoire.suivi`), jusqu'à la fin de la session ou
+ *  la fermeture de l'application (revue de la phase 6, remarque 9). @param {string} adresse */
 function adresseRecue(adresse) {
   const jeton = jetonDuLien(adresse);
   if (jeton === null) return;

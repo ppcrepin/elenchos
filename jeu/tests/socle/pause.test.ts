@@ -373,6 +373,21 @@ describe('la pause et le sommeil d’un cercle, par le serveur (règle 5)', () =
     assert.equal((await aujourdhui('Lea')).bandeau, null);
   });
 
+  test('un membre en pause est dans la liste de `POST /api/cercle/voir`, comme les autres : « Quitter » ne dira pas « Personne d’autre n’est dans ce cercle »', async () => {
+    // L'écran « Quitter » (ecrans/reglages.js, `lireCeQuiPart`) tient le joueur pour seul si cette liste ne porte que lui.
+    // Un membre en pause est encore dans le cercle : il doit y être (Juridique, reglages-qui-tiennent-juridique.md, 4).
+    s.horloge.regler(A_PARIS(NOV(15), 10));
+    assert.equal(await actifs('Eva', QUATRE.id, A_PARIS(NOV(15), 10)), 3, 'Hans est en pause : trois membres actifs sur quatre');
+    for (const qui of ['Eva', 'Hans']) {
+      const vus = (await geste(qui, '/api/cercle/voir', { cercle: QUATRE.id })).donnees.membres as { visage: { id: string }; moi: boolean }[];
+      assert.deepEqual(vus.map((x) => nomDuMembre.get(x.visage.id)), ['Eva', 'Fred', 'Gina', 'Hans'], `vu par ${qui}`);
+      assert.deepEqual(vus.filter((x) => x.moi).map((x) => nomDuMembre.get(x.visage.id)), [qui]);
+    }
+    // Comme `vu()`, plus bas : ce que ces lectures ont pu poser ne reste pas.
+    await base.admin.query('DELETE FROM manche WHERE cercle_id = $1', [QUATRE.id]);
+    await base.admin.query('DELETE FROM journee_cercle WHERE cercle_id = $1', [QUATRE.id]);
+  });
+
   test('rien n’est annoncé : un membre en pause et un membre qui n’a pas répondu donnent aux autres la même chose (P-27)', async () => {
     // « Quatre » : Eva, Fred et Gina répondent à tout ; Hans n'a jamais répondu. D'abord arrivé le 20 octobre (en pause
     // depuis sept textes), puis arrivé le jeudi 12 novembre (trop récent pour être en pause), à la même place dans

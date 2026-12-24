@@ -37,8 +37,13 @@ import {
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
-import { ecranCompte, ecranRejoindre, meConnecter } from './compte.js';
-import { dessinerToutEffacer, lireDroits, ouvrirToutEffacerDepuisLaCarte, texteDeN6, toutEffacerDepuisLaCarte } from './reglages.js';
+import { ecranCompte, ecranRejoindre, finDuLienDite, lienDejaRejoint, lienDuDefiConclu, meConnecter, suivreLeDefiDuLien } from './compte.js';
+import { dessinerDefiArrete } from './defi-arrete.js';
+import { QDD_EN_PAGES, apresLeDessin, feuilleEnPages, nouvelleLecture, ouverture, partie, revenirAuSommaire } from './droits-pages.js';
+import {
+  dessinerReglagesHorsOnglets, dessinerToutEffacer, ligneReglages, lireDroits, ouvrirToutEffacerDepuisLaCarte, reglagesHorsOnglets, texteDeN6,
+  toutEffacerDepuisLaCarte,
+} from './reglages.js';
 
 /** @typedef {import('./type.js').Ecran} Ecran */
 /** @typedef {import('./type.js').Vue} Vue */
@@ -105,6 +110,8 @@ const memoire = {
   /** `performance.now()` à l'ouverture de la carte depuis le défi, ou à la fermeture de « Qui, durée, droits », qui
    *  couvrait ses boutons (`GARDE_CARTE_MS` ; lotA-garde-arrivee-serveur-muet-ux.md, partie 1). */
   carteOuverteA: 0,
+  /** La carte s'affiche parce que le serveur a refusé une réponse faute d'accord à jour (`accord_requis`). */
+  carteRequise: false,
   /** @type {Position | null} */
   position: null,
   /** @type {ChoixRaison | null} */
@@ -210,8 +217,8 @@ export function refusGarde(vue, g) {
 export function oublierLeDefi() {
   Object.assign(memoire, {
     jeton: null, etatLien: 'a_charger', issue: null, texte: null, etape: 'texte', carte: null, droits: false, n6: null, avisN6: null, accordFait: false,
-    carteOuverteA: 0, position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null,
-    rienEfface: false, incertain: false, aRecharger: null,
+    carteOuverteA: 0, carteRequise: false, position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false,
+    enAttente: null, rienEfface: false, incertain: false, aRecharger: null,
   });
   memoire.defi += 1;
 }
@@ -265,10 +272,13 @@ export function lienAffiche(vue) {
 }
 
 /** La relecture de l'état, pour une erreur qui dit que l'étape a changé (CONTRAT.md, partie 6). Un joueur inscrit venu
- *  par un lien le garde le temps du défi (`finirRejoindre`, ecrans/compte.js) ; sa première réponse partie, le jeton
- *  avec elle (`jeton` à null), ce lien a servi : il est rendu ici, sans quoi l'état relu le rouvrirait, et, le défi fini
- *  sur un autre appareil, le serveur dirait « Tu es déjà dans {cercle} … Il n'a pas servi » (revue de code de
- *  l'intégration 1, constat 7). Avant sa première réponse, le lien reste : rouvert, il dit ce qu'il est devenu.
+ *  par un lien le garde le temps du défi (`finirRejoindre`, ecrans/compte.js), même après sa première réponse : l'état
+ *  relu le rouvre, et le serveur dit ce que le défi est devenu. Arrêté (« inconnu ») : Aujourd'hui, avec la phrase dès
+ *  son premier dessin (`lienDuDefiConclu`) ; fini sur un autre appareil (« déjà membre ») : « Tu es déjà dans {cercle}.
+ *  Ce lien mène à un cercle où tu joues déjà. L’ouvrir ne change rien. », un texte vrai ici aussi, le défi conclu comme
+ *  rejoint (`lienDejaRejoint` ; UX, deja-membre-premier-dessin-ux.md, question 1). Avant l'intégration 3, le lien qui
+ *  avait servi était rendu ici (revue de code de l'intégration 1, constat 7), contre l'ancien texte, « Il n’a pas
+ *  servi », faux dans ce cas ; le lot 7 écrans l'a remplacé, et la phrase du défi arrêté a besoin du lien rouvert.
  *  L'écran relu, son titre reçoit la main, comme à chaque changement d'écran de ce module : l'application ne la donne
  *  que si le choix change, et VoiceOver ne lirait rien. Pas si un autre défi a pris l'écran pendant la relecture (revue
  *  du sixième tour de l'intégration 1, constat 1) : la main irait au titre de son écran, derrière la feuille que le
@@ -276,10 +286,7 @@ export function lienAffiche(vue) {
  *  Pendant la relecture, `relectures` le dit : un chargement refusé ne la relance pas (même revue, constat 1).
  *  @param {Gestes} g */
 async function relire(g) {
-  const x = memoire.texte;
-  const servi = x !== null && x.inscrit && x.jeton === null ? memoire.jeton : null;
   oublierLeDefi();
-  if (servi !== null) g.oublierLien(servi);
   const defi = memoire.defi;
   relectures += 1;
   try {
@@ -323,6 +330,17 @@ async function ouvrirLeLien(vue, g, jeton) {
   if (!r.joint) { memoire.etatLien = 'injoignable'; return; }
   if (!r.reponse.ok) { memoire.etatLien = 'injoignable'; memoire.avis = g.messageErreur(r.reponse.erreur); return; }
   const l = r.reponse.donnees;
+  // Le lien d'un défi que ce téléphone jouait, que le serveur ne connaît plus (l'invitant parti, son défi effacé) : à
+  // la réponse refusée, à l'ouverture de Rejoindre ou à « Continuer » refusés, l'état relu le rouvre ; retouché, il
+  // revient. Aujourd'hui, avec la phrase s'il y a lieu ; jamais « Ce lien ne marche pas » (UX,
+  // defi-arrete-lien-rangee-ux.md, question 1 ; ecrans/compte.js, `lienDuDefiConclu`).
+  if (l.etat === 'inconnu' && await lienDuDefiConclu(g, jeton)) {
+    oublierLeDefi();
+    g.oublierLien(jeton);
+    await g.actualiser();
+    return;
+  }
+  if (l.etat === 'deja_membre') await lienDejaRejoint(g, jeton);
   memoire.etatLien = 'charge';
   if (l.etat === 'entree_en_cours') {
     // Un défi à la fois : on reprend celui qui est en cours, avec un bandeau, une fois (mots-etape2.md, 4 e). Seul ce lien
@@ -335,6 +353,8 @@ async function ouvrirLeLien(vue, g, jeton) {
   }
   if (l.etat !== 'ouvert') { memoire.issue = l; return; }
   if (l.mode === 'createur' && l.dejaInscrit) { memoire.issue = { etat: 'createur_inscrit' }; return; }
+  // Le défi d'un joueur inscrit : ce téléphone le suit jusqu'à sa fin, et relève ses cercles.
+  if (l.dejaInscrit) suivreLeDefiDuLien(g, jeton);
   memoire.texte = {
     mode: l.mode, invitant: l.invitant, rang: 1, texte: l.premierTexte, reprise: l.reprise, inscrit: l.dejaInscrit,
     depuisLien: true, jeton: l.dejaInscrit ? jeton : null,
@@ -387,14 +407,30 @@ async function chargerLeBilan(vue, g) {
   void vue;
 }
 
-/** `GET /api/accord` : la carte, servie avec sa version (P-34). @param {Gestes} g */
-async function chargerLaCarte(g) {
+/** `GET /api/accord` : la carte, servie avec sa version (P-34) ; puis sa marque, s'il y a lieu. @param {Vue} vue @param {Gestes} g */
+async function chargerLaCarte(vue, g) {
   const defi = memoire.defi;
   const r = await g.appeler('GET /api/accord', null);
   if (memoire.defi !== defi) return;
   if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
   if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); return; }
   memoire.carte = r.reponse.donnees;
+  marquerLaCarte(vue, g);
+}
+
+/** La marque de la carte refusée (CONTRAT.md, 2.3, du lot 7 serveur ; revue des phases 3 et 4, constat 2) :
+ *  `POST /api/vu { objet: 'carte', cercle: null }`, chaque fois que la carte s'affiche pour un compte dont l'accord n'est
+ *  plus à jour. Tant que la marque est là et l'accord pas à jour, aucun message ne lui part, ni de 18h ni d'arrivée ; elle
+ *  part avec l'accord. Le refus lui-même n'envoie rien ; la route supporte la marque renvoyée (`{ note: true }` à chaque
+ *  fois), et l'écran ne fait rien de sa réponse. Un joueur provisoire, ou sans accord antérieur : la route répond
+ *  `introuvable` ; on ne l'envoie qu'à un compte. Après le refus « accord requis » (`carteRequise`), l'état lu avant
+ *  peut dire encore l'accord à jour : la marque part pour tout compte, sans le lire, à chaque affichage de cette carte ;
+ *  le serveur n'écrit rien si l'accord est à jour (revue de la phase 5, constat 3). L'objet `carte` est au contrat
+ *  depuis la fusion avec le lot 7 serveur (`OBJETS_VU`, src/contrat.ts ; intégration 3) : plus de conversion.
+ *  @param {Vue} vue @param {Gestes} g */
+function marquerLaCarte(vue, g) {
+  if (vue.etat === null || vue.etat.session !== 'compte' || (vue.etat.accordAJour && !memoire.carteRequise)) return;
+  void g.appeler('POST /api/vu', { objet: 'carte', cercle: null });
 }
 
 /** La carte est-elle à montrer avant la première réponse ? Pour qui entre par un lien sans compte (le premier accord), et
@@ -425,7 +461,7 @@ async function accepter(vue, g) {
     if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
     if (!r.reponse.ok) {
       const code = r.reponse.erreur;
-      if (code === 'accord_perime') { memoire.carte = null; await chargerLaCarte(g); return; }
+      if (code === 'accord_perime') { memoire.carte = null; await chargerLaCarte(vue, g); return; }
       if (code === 'lien_expire' || code === 'lien_deja_servi') { montrerLienMort(code); return; }
       if (etapeChangee(code)) { await relire(g); return; }
       memoire.avis = g.messageErreur(code);
@@ -439,6 +475,7 @@ async function accepter(vue, g) {
       if (memoire.defi !== defi) { await rouvrirAvecLaSession(vue, g); return; }
     }
     memoire.accordFait = true;
+    memoire.carteRequise = false;
     memoire.droits = false;
     // Retour à « Ton avis ? », la position déjà choisie, visible et modifiable, jamais un saut à la raison (maquette
     // 1.3 ; condition 2 de defi-carte-accord-ux.md, point 1). La réponse reprise revient à son écran.
@@ -515,14 +552,30 @@ async function envoyer(vue, g, renvoi = false) {
     }
     const code = r.reponse.erreur;
     if (code === 'deja_repondu') { await chargerLeTexte(vue, g); return; }
-    if (code === 'lien_expire' || code === 'lien_deja_servi') { montrerLienMort(code); return; }
+    // « Lien échu » au premier texte d'un compte, son lien suivi : un arrêt comme les autres, les cercles relevés, puis
+    // Aujourd'hui avec la phrase s'il y a lieu, jamais N13. « Déjà servi » : 5.14, une fin dite. Le lien d'un joueur
+    // provisoire, que ce téléphone ne suit pas : N13 (UX, defi-arrete-lien-cinq-questions-ux.md, question 2). Seul le lien
+    // de ce défi part : un autre, touché pendant l'échange, reste (revue de code de l'intégration 1, constat 5).
+    if (code === 'lien_expire' && envoi.jeton !== null && await lienDuDefiConclu(g, envoi.jeton)) {
+      oublierLeDefi();
+      g.oublierLien(envoi.jeton);
+      await g.actualiser();
+      return;
+    }
+    if (code === 'lien_expire' || code === 'lien_deja_servi') {
+      if (envoi.jeton !== null) finDuLienDite(g, envoi.jeton);
+      montrerLienMort(code);
+      return;
+    }
+    // La carte a changé pendant le défi : l'état lu avant dit encore l'accord à jour. La marque part quand même, pour tout
+    // compte (revue de la phase 5 du lot 7 écrans, constat 3). La carte prend la même garde que depuis l'avis, comptée
+    // depuis qu'elle est là (revue de code du lot A, constat 7). Sans elle, un second toucher sur « Voir sa réponse »
+    // tombait sur « Non merci ». La main, elle, va déjà à son titre : `aller` la donne au titre de l'écran encore affiché,
+    // et app.js la passe au titre de la carte au redessin (`titreTenu`).
     if (code === 'accord_requis') {
-      // Une carte changée en plein défi : elle prend la même garde que depuis l'avis, comptée depuis qu'elle est là (revue
-      // de code du lot A, constat 7). Sans elle, un second toucher sur « Voir sa réponse » tombait sur « Non merci ». La
-      // main, elle, va déjà à son titre : `aller` la donne au titre de l'écran encore affiché, et app.js la passe au titre
-      // de la carte au redessin (`titreTenu`).
-      memoire.accordFait = false; memoire.carte = null; aller('carte');
-      await chargerLaCarte(g);
+      Object.assign(memoire, { accordFait: false, carte: null, carteRequise: true });
+      aller('carte');
+      await chargerLaCarte(vue, g);
       memoire.carteOuverteA = performance.now();
       return;
     }
@@ -597,14 +650,14 @@ function blocDuTexte(texte) {
 }
 
 /** La carte, ouverte depuis le défi : rien n'est enregistré avant elle, la position n'est que dans la mémoire du script
- *  (P-11 ; condition 4). @param {Gestes} g */
-function ouvrirLaCarte(g) {
+ *  (P-11 ; condition 4). @param {Vue} vue @param {Gestes} g */
+function ouvrirLaCarte(vue, g) {
   aller('carte');
   memoire.carteOuverteA = performance.now();
   g.rendre();
   // Au premier dessin, la carte charge et n'a pas de titre : la main y va une fois la carte là (revue de code du lot A,
   // constat 3). Le redessin de `geste` vient avant l'image suivante, où `focaliserTitre` agit.
-  void geste(g, async () => { await chargerLaCarte(g); focaliserTitre(); });
+  void geste(g, async () => { await chargerLaCarte(vue, g); focaliserTitre(); });
 }
 
 /** Une réponse sur une ligne : « Favorable · « … » », ou « Défavorable · aucune des quatre raisons » (E10).
@@ -627,7 +680,7 @@ function dessinerTexte(vue, g, x) {
       corps: [bandeauUnDefi(), ...enteteDuDefi(x), blocDuTexte(x.texte), label(t(E.reprise.etiquette)), p(ligneDeReponse(x.reprise)),
         small(t(E.reprise.vautAussi)), avis(memoire.avis, { bande: true })],
       bas: btn1(C.boutons.suivant, () => {
-        if (carteAMontrer(vue)) { ouvrirLaCarte(g); return; }
+        if (carteAMontrer(vue)) { ouvrirLaCarte(vue, g); return; }
         aller('pari');
         g.rendre();
       }, { inactif: occupe }),
@@ -658,14 +711,14 @@ function dessinerAvis(vue, g, x) {
       positions(memoire.position, (pos) => {
         memoire.position = pos;
         memoire.unDefi = false;
-        if (carteAMontrer(vue)) { ouvrirLaCarte(g); return; }
+        if (carteAMontrer(vue)) { ouvrirLaCarte(vue, g); return; }
         g.rendre();
       }),
       avis(memoire.avis, { bande: true }),
     ],
     bas: btn1(C.boutons.suivant, () => {
       if (memoire.position === null) return;
-      if (carteAMontrer(vue)) { ouvrirLaCarte(g); return; }
+      if (carteAMontrer(vue)) { ouvrirLaCarte(vue, g); return; }
       aller('raison');
       g.rendre();
     }, { inactif: memoire.position === null || occupe }),
@@ -692,6 +745,7 @@ async function chargerN6(g) {
  *  du haut : même mot que le nom qu'en lit VoiceOver (Vérificateur, delta, correction 2 ; UX, sortie-ux-mots-delta.md,
  *  point 3). @param {Gestes} g */
 function feuilleN6(g) {
+  if (QDD_EN_PAGES) return feuilleN6EnPages(g);
   const d = memoire.n6;
   // La feuille partie, les boutons de la carte paraissent sous le doigt : ils reprennent la garde de la carte, grisés.
   // Un accord ne part jamais d'un toucher égaré (lotA-garde-arrivee-serveur-muet-ux.md, partie 1).
@@ -700,6 +754,39 @@ function feuilleN6(g) {
     : d === 'indisponible' ? [p(t(R.n6.indisponible))] : texteDeN6(d, 3, g.web !== undefined);
   return feuille([h('h2', { classe: 'ttl', tabindex: -1 }, t(E.carte.droits)), ...contenu, btn2(C.boutons.fermer, fermer)],
     { fermer, nomFermer: C.boutons.fermer, nom: E.carte.droits });
+}
+
+/** Où en est la lecture de « Qui, durée, droits » dans la feuille (ecrans/droits-pages.js) : repartie de l'ouverture à
+ *  chaque ouverture de la feuille. */
+let lectureN6 = nouvelleLecture();
+
+/** La feuille « Qui, durée, droits » en pages (D-115, point 2 ; mots-jeu-entier.md, 10.5, points 1 et 4 ;
+ *  `QDD_EN_PAGES`) : les écrans des Réglages, sans retour sur l'ouverture et sans les onglets ; « Fermer » sur chaque
+ *  écran, en haut à droite, qui ramène toujours à la carte et à ses deux boutons ; sur l'ouverture, la rangée ne porte
+ *  que lui, et, sur une partie, « ← Qui, durée, droits » à gauche. La feuille garde la même hauteur d'un écran à l'autre,
+ *  les gestes de page en bas (`feuilleEnPages`).
+ *  @param {Gestes} g */
+function feuilleN6EnPages(g) {
+  const d = memoire.n6;
+  const l = lectureN6;
+  const rendre = () => g.rendre();
+  const fermer = () => { memoire.droits = false; memoire.avisN6 = null; lectureN6 = nouvelleLecture(); g.rendre(); };
+  const boutonFermer = h('button', { type: 'button', classe: 'plain fermer-n6', geste: fermer }, t(C.boutons.fermer));
+  const o = { fermer, nomFermer: C.boutons.fermer, nom: E.carte.droits };
+  const titreFeuille = h('h2', { classe: 'ttl', tabindex: -1 }, t(E.carte.droits));
+  if (d === null || d === 'indisponible' || l.partie === null) {
+    const contenu = d === null ? [h('div', { 'aria-busy': memoire.avisN6 === null ? 'true' : 'false' }), avis(memoire.avisN6)]
+      : d === 'indisponible' ? [p(t(R.n6.indisponible))] : ouverture(l, d, g.web !== undefined, rendre);
+    if (d !== null && d !== 'indisponible') apresLeDessin(l, rendre, '.feuille-defile');
+    return feuilleEnPages([h('div', { classe: 'hd-n6' }, boutonFermer), titreFeuille, ...contenu], null, o);
+  }
+  // Une partie : son titre, sans celui de la feuille au-dessus (le retour le porte déjà).
+  const x = partie(l, d, g.web !== undefined, 2, rendre);
+  apresLeDessin(l, rendre, '.feuille-defile');
+  return feuilleEnPages([
+    h('div', { classe: 'hd-n6' }, retour(R.n6.titre, () => { revenirAuSommaire(l); g.rendre(); }), boutonFermer),
+    ...x.haut,
+  ], x.gestes, o);
 }
 
 /** 1.3 (N5) : la carte servie par le serveur, avec ses boutons. @param {Vue} vue @param {Gestes} g @param {boolean} retourAuTexte */
@@ -756,10 +843,19 @@ function dessinerRefus(vue, g) {
   return ecran({
     nom: 'entree_refus',
     seul: true,
-    corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(sansSession ? apres : E.carte.apresRefusAvecSession)), effacer, avis(memoire.avis)],
+    corps: [
+      h('h1', { classe: 'ttl', tabindex: -1 }, t(sansSession ? apres : E.carte.apresRefusAvecSession)), effacer,
+      // Un compte garde tous ses droits sans accepter : les Réglages entiers, sous « Tout effacer », qui reste un lien
+      // direct ; leur « ← Retour » ramène ici. La session partie de là, le défi s'oublie (droits-sans-cercle-juridique.md,
+      // question 4 ; cinq-ecarts-construits-ux.md, point 4).
+      session === 'compte' ? ligneReglages(g, 'refus', oublierLeDefi) : null,
+      avis(memoire.avis),
+    ],
     bas: btn2(sansSession ? E.carte.retourAuTexte : C.boutons.retour, () => {
       if (sansSession) memoire.position = null;
       aller(sansSession ? 'texte' : 'carte');
+      // La carte, déjà chargée, s'affiche de nouveau : sa marque repart (CONTRAT.md, 2.12, du lot 7 serveur).
+      if (!sansSession && memoire.carte !== null) marquerLaCarte(vue, g);
       g.rendre();
     }),
   });
@@ -1049,6 +1145,9 @@ function dessinerIssue(vue, g, i) {
       if (i.invitant === null) return lienMort(null);
       return page('lien_servi', t(E.lienServi.titre), [p(remplir(E.lienServi.texte, { pseudo: i.invitant }))], true, E.lienServi.dejaUnCompte);
     case 'inconnu':
+      // Le lien d'un défi arrêté, touché de nouveau (D-115, point 18) : l'écran du défi arrêté, pas « Ce lien ne marche
+      // pas », qui renverrait vers l'invitant parti.
+      if (vue.etat?.parcours.etape === 'defi_arrete') return dessinerDefiArrete(vue, g);
       return page('lien_illisible', t(E.lienIllisible.titre), [p(t(E.lienIllisible.texte))], true);
     case 'complet':
       return page('lien_complet', t(E.complet.titre), [p(t(E.complet.texte)), p(remplir(E.complet.dire, { pseudo: i.invitant }))], false);
@@ -1103,12 +1202,13 @@ export const carte = {
     const n14 = toutEffacerDepuisLaCarte();
     if (n14 === 'efface' && memoire.etape !== 'texte') oublierLeDefi();
     if (n14 !== null) return dessinerToutEffacer(vue, g);
+    if (reglagesHorsOnglets() === 'refus') return dessinerReglagesHorsOnglets(vue, g);
     if (memoire.etape === 'refus') return dessinerRefus(vue, g);
     if (memoire.etape === 'effacer' || memoire.etape === 'efface') return dessinerEffacerMesReponses(vue, g);
     return dessinerCarte(vue, g, false);
   },
-  async charger(_vue, g) {
-    if (memoire.carte === null && !memoire.occupe) await chargerLaCarte(g);
+  async charger(vue, g) {
+    if (memoire.carte === null && !memoire.occupe) await chargerLaCarte(vue, g);
   },
 };
 

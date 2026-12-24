@@ -248,6 +248,11 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
     }
   });
 
+  /** L'écran du cercle, vide le temps du chargement du cercle choisi : sans titre ni bouton hors des onglets. */
+  const verifieAttente = async (page: import('playwright-core').Page) => assert.deepEqual(await page.evaluate(`(() => {
+    const e = document.querySelector('section.ecran'); return { ecran: e.dataset.ecran, occupe: e.querySelector('[aria-busy="true"]') !== null,
+      titre: e.querySelector('h1, h2') !== null, boutons: [...e.querySelectorAll('button')].filter((b) => b.closest('.tabbar') === null).length }; })()`),
+    { ecran: 'cercle', occupe: true, titre: false, boutons: 0 });
   test('« Tes cercles », au clavier ou avec TalkBack : « Amis » choisi, la main revient au bouton du cercle, devenu « Amis ▾ »', async () => {
     // Le bouton change de nom avec le cercle : il se retrouve à sa marque, pas à son nom (revue de code du quatrième tour
     // du lot A, constat 2).
@@ -276,8 +281,11 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
       await o.page.locator('.feuille .opt', { hasText: 'Amis' }).focus();
       await o.page.keyboard.press('Enter');
       await o.page.locator('.feuille').waitFor({ state: 'detached' });
-      // La feuille partie, le cercle pas encore chargé : la main est sur « Famille ▾ ».
-      assert.equal(await actif(), 'cercle:Famille ▾');
+      // La feuille partie, le cercle pas encore chargé : l'écran attend Amis, vide, sans montrer Famille (lot 7 écrans,
+      // revue de la phase 6, remarque 12) ; son bouton n'y est pas, et la main ne va nulle part ailleurs, ni au titre ni
+      // aux onglets. Avant l'intégration 3, elle était sur « Famille ▾ », l'écran de Famille gardé le temps du chargement.
+      await verifieAttente(o.page);
+      assert.equal(await actif(), 'la page');
       lacher();
       await o.page.locator('.hd-titre', { hasText: 'Amis' }).waitFor();
       assert.equal(await actif(), 'cercle:Amis ▾', 'la main suit le bouton, à sa marque');

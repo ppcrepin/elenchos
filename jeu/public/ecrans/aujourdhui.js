@@ -250,12 +250,21 @@ function enChargement(onglets) {
 export function ongletAujourdhui(vue, g, onglets) {
   // Le défi d'un joueur inscrit, ouvert par la ligne « Défi de {pseudo} à finir › », prend la place de l'onglet jusqu'à
   // Rejoindre ; la ligne se pose sous celle de la révélation (ajout de 2-3 : ecrans/compte.js).
-  const defi = ecranDuDefiOuvert(vue, g);
-  if (defi !== null) return defi;
+  // L'étape est-elle celle de l'état relu ? Le temps de la demande, l'onglet montre celle d'avant (ecrans/compte.js, le
+  // défi qui s'arrête).
   const r = memoire.reponse;
-  if (r === null && memoire.panne !== null && !memoire.pasEncoreServi) return avecLaLigneDuDefi(vue, g, enPanne(vue, g, onglets));
+  const aJour = r !== null && vue.horloge !== null && r.recuA >= vue.horloge.recuA;
+  const defi = ecranDuDefiOuvert(vue, g, r === null ? null : { type: r.aujourdhui.etape.type, aJour });
+  if (defi !== null) return defi;
+  // Aujourd'hui n'est pas venu (le serveur muet, ou une erreur), et rien n'en est su : l'état du système et « Réessayer »
+  // (lot A). Puis, Aujourd'hui pas encore là (l'ouverture, ou la phrase due, qui efface l'étape gardée) : l'écran vide du
+  // lot A, `enChargement`, le temps de la demande ; ni l'étape d'avant, ni l'écran provisoire, qui n'est que pour un
+  // serveur qui ne sert pas encore Aujourd'hui (UX, deja-membre-premier-dessin-ux.md, question 2). Aucun des trois n'est
+  // l'étape de l'état relu : la ligne du défi s'y pose sans être à jour (`false`), comme sur l'écran provisoire du lot 7
+  // écrans (revue de code du huitième tour du lot A, partie 4 ; intégration 3).
+  if (r === null && memoire.panne !== null && !memoire.pasEncoreServi) return avecLaLigneDuDefi(vue, g, enPanne(vue, g, onglets), false);
   if (r === null && !memoire.pasEncoreServi) return enChargement(onglets);
-  if (r === null) return avecLaLigneDuDefi(vue, g, provisoire(vue, g, { nom: 'aujourdhui', onglets }));
+  if (r === null) return avecLaLigneDuDefi(vue, g, provisoire(vue, g, { nom: 'aujourdhui', onglets }), false);
   const etape = r.aujourdhui.etape;
   // La phrase de retour du défi, sur Deviner seulement (ailleurs, le lot 7 l'écrit lui-même) : Deviner la prend quand il
   // dessine une manche, et la garde pour ses dessins suivants (`annoncerSurDeviner`).
@@ -271,5 +280,5 @@ export function ongletAujourdhui(vue, g, onglets) {
     const l = ligneRevelation(ligne, g);
     if (hd !== null) hd.append(l); else e.querySelector('.corps')?.prepend(l);
   }
-  return avecLaLigneDuDefi(vue, g, e);
+  return avecLaLigneDuDefi(vue, g, e, aJour);
 }

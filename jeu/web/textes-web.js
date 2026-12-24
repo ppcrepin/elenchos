@@ -47,6 +47,23 @@ export const WEB = Object.freeze({
     recharger: 'Recharger la page',
   }),
 
+  /** Les phrases du message de 18h dans les Réglages d'un navigateur, plus courtes que celles d'Aujourd'hui (UX,
+   *  reglages-qui-tiennent-ux.md, points 1 et 2) :
+   *  - `messageAccord` : la deuxième ligne de la rangée de l'interrupteur, tant que l'accord n'a jamais été demandé.
+   *    « Ton téléphone » et non « Chrome » : depuis l'icône, la fenêtre vient d'Android 13 et plus
+   *    (rapports/chrome-depuis-l-icone-notifications.md) ;
+   *  - `messageImpossible` : le garde-fou de natif-web.js, à la place de l'interrupteur, en petit ;
+   *  - `messageRefuse`, `messageRefuseIcone` : le refus, en petit, à la place de l'interrupteur ; dans un onglet, le
+   *    chemin par l'icône à gauche de l'adresse ; dans la fenêtre de l'icône, qui n'a pas de barre d'adresse, par
+   *    l'icône Elenchos de l'écran d'accueil (`depuisLIcone`, natif-web.js). Deux lignes au plus, à 360 comme à 375 de
+   *    large (UX, reglages-derniers-pixels-ux.md, point 1). Les phrases longues du bloc d'Aujourd'hui ne changent pas. */
+  reglages: Object.freeze({
+    messageAccord: 'Pas de relance. Ton téléphone va te demander ton accord.',
+    messageImpossible: 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome.',
+    messageRefuse: 'Pas de message de 18h. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
+    messageRefuseIcone: 'Pas de message de 18h. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
+  }),
+
   /** N10, le bloc du message de 18h, et sa ligne des Réglages : remplacent `REPONDRE.message.explication` et `refuse`.
    *  Mots d'UX ; `rienAffiche` : la ligne qui vient si Chrome n'a rien montré au bout de quelques secondes (UX, parcours,
    *  « Quand demander l'accord ») ; `impossible` : le garde-fou de natif-web.js, un navigateur qui se dit Chrome mais
