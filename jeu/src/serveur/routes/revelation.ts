@@ -592,7 +592,9 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
   aOuvrir(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<boolean>;
   revoir: PartieRevoir;
   vu: GestesVu<'revelation'>;
-  /** Ce que le joueur a vu de ce que la révélation annonce, en une lecture (D-115 point 22 ; à brancher à l'intégration). */
+  /** Ce que le joueur a vu de ce que la révélation annonce, en une lecture (D-115 point 22). Branché à l'intégration 3 :
+   *  Le Cercle (sous les visages, la surprise de la semaine, les titres passés), l'écran d'un proche (ses distinctions,
+   *  ses surprises) et Mes titres (routes/cercles.ts, proche.ts, moi.ts). */
   ceQueLeJoueurAVu(c: pg.ClientBase, joueur: string, maintenant: Date): Promise<CeQueLeJoueurAVu>;
   aVuLAnnonce(c: pg.ClientBase, joueur: string, cercle: string, jour: string, quoi: Annonce, maintenant: Date): Promise<boolean>;
   aVuLeVerdict(c: pg.ClientBase, joueur: string, cercle: string, jour: string, ordre: number, maintenant: Date): Promise<boolean>;

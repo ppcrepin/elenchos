@@ -422,21 +422,29 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
       assert.deepEqual(Object.keys(x).sort(), ['distinctions', 'moi', 'visage']);
       assert.deepEqual(Object.keys(x.visage).sort(), ['id', 'pseudo', 'rond']);
     }
+    // Le Pas de Côté de Hugo, révélé lundi à 18h : Thomas n'a pas ouvert sa révélation de lundi, il ne l'a pas vu annoncé ;
+    // il se montre au plus tard au 18h suivant, mardi (D-115 point 22).
     assert.deepEqual(c.membres.map((x: { visage: { pseudo: string; rond: string }; moi: boolean; distinctions: string[] }) =>
       [x.visage.pseudo, x.visage.rond, x.moi, x.distinctions]), [
       ['Thomas-A7Q2', 'T', true, []], ['Marie-A7Q2', 'M', false, ['devin']],
-      ['Hugo-A7Q2', 'H', false, ['mystere', 'fidele', 'pas_de_cote']], ['Paul-A7Q2', 'P', false, []],
+      ['Hugo-A7Q2', 'H', false, ['mystere', 'fidele']], ['Paul-A7Q2', 'P', false, []],
     ]);
     assert.deepEqual(c.surpriseSemaine, { id: 'T05', titre: 'Texte T05' });
     assert.deepEqual([c.barres.length, c.titresPasses, c.lance, c.complet], [8, true, true, false]);
     // Les visages ne portent que pseudo et rond (P-27) : le numéro de membre n'est pas celui du joueur.
     for (const j of Object.values(J)) assert.ok(!JSON.stringify(c).includes(j.id));
-    // Le mardi 18h passé, le jour de jeu du mercredi commence : le Fidèle du mardi s'annonce, les autres restent.
+    // Le mardi 18h passé, le jour de jeu du mercredi commence : Le Pas de Côté du lundi se montre (le 18h suivant) ; le
+    // Fidèle du mardi, que la révélation du mardi n'annonce pas (un titre ne s'annonce que le dimanche), attend le 18h
+    // suivant, mercredi ; les autres restent.
     const maintenant = s.horloge.maintenant();
     s.horloge.regler(new Date('2026-10-20T16:00:00Z'));
     try {
       const apres = (await appel(t, 'POST', '/api/cercle/voir', { cercle: famille })).json.donnees;
-      assert.deepEqual(apres.membres[0].distinctions, ['fidele']);
+      assert.deepEqual(apres.membres.map((x: { distinctions: string[] }) => x.distinctions), [[], ['devin'], ['mystere', 'fidele', 'pas_de_cote'], []]);
+      s.horloge.regler(new Date('2026-10-21T15:59:59Z'));
+      assert.deepEqual((await appel(t, 'POST', '/api/cercle/voir', { cercle: famille })).json.donnees.membres[0].distinctions, []);
+      s.horloge.regler(new Date('2026-10-21T16:00:00Z'));
+      assert.deepEqual((await appel(t, 'POST', '/api/cercle/voir', { cercle: famille })).json.donnees.membres[0].distinctions, ['fidele']);
       // Le dimanche 25 à 18h, une nouvelle semaine : les titres du 18 ne sont plus « de la semaine ».
       s.horloge.regler(new Date('2026-10-25T17:00:00Z'));
       const semaineSuivante = (await appel(t, 'POST', '/api/cercle/voir', { cercle: famille })).json.donnees;

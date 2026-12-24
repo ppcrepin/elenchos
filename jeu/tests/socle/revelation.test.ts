@@ -584,14 +584,40 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       assert.ok(!s.journal.some((l) => l.includes('"evenement":"erreur"')), s.journal.join('\n'));
     });
 
-    test('J7 · les titres figés se lisent dans Le Cercle (2-4), sous les visages et dans « la surprise de la semaine »', async () => {
-      s.horloge.regler(A_PARIS(JOUR(7), 10));
-      const r = await appel('Marie', 'POST', '/api/cercle/voir', { cercle: FAMILLE.id });
-      assert.equal(r.statut, 200, r.texte);
-      const d = r.json.donnees;
-      const sous = (nom: string) => d.membres.find((x: { visage: Visage }) => x.visage.id === membre(FAMILLE.id, nom)).distinctions;
-      assert.deepEqual([sous('Marie'), sous('Ines'), sous('Paul'), sous('Thomas')], [['devin', 'fidele'], ['mystere', 'fidele'], ['fidele'], []]);
-      assert.deepEqual(d.surpriseSemaine, { id: id('D'), titre: 'Texte D' });
+    test('J7 · les titres figés se lisent dans Le Cercle (2-4), sous les visages et dans « la surprise de la semaine », une fois vus annoncés, ou au 18h suivant (D-115 point 22)', async () => {
+      const leCercle = async (quand: Date) => {
+        s.horloge.regler(quand);
+        const r = await appel('Marie', 'POST', '/api/cercle/voir', { cercle: FAMILLE.id });
+        assert.equal(r.statut, 200, r.texte);
+        const d = r.json.donnees;
+        const sous = (nom: string) => d.membres.find((x: { visage: Visage }) => x.visage.id === membre(FAMILLE.id, nom)).distinctions;
+        return { sous: [sous('Marie'), sous('Ines'), sous('Paul'), sous('Thomas')], surprise: d.surpriseSemaine };
+      };
+      const etape = async (id: string) => assert.deepEqual((await appel('Marie', 'POST', '/api/revelation/etape', { etape: id })).json.donnees, { note: true });
+      const oublierLaMarque = () => base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Marie').id, JOUR(6)]);
+      const titres = [['devin', 'fidele'], ['mystere', 'fidele'], ['fidele'], []];
+      const surprise = { id: id('D'), titre: 'Texte D' };
+      const rien = { sous: [[], [], [], []], surprise: null };
+      await oublierLaMarque();
+      try {
+        // Le lundi à 10h : Marie a lu sa révélation à 18h11 sans la parcourir (aucune étape signalée) : rien encore.
+        const lundi = A_PARIS(JOUR(7), 10);
+        assert.deepEqual(await leCercle(lundi), rien, 'pas encore vus annoncés');
+        // Le Mystère affiché : Le Devin et Le Mystère ; Le Fidèle, l'étape d'après, pas encore ; la surprise, après lui.
+        await etape(`t-${FAMILLE.id}-mystere`);
+        assert.deepEqual(await leCercle(lundi), { sous: [['devin'], ['mystere'], [], []], surprise: null });
+        await etape(`t-${FAMILLE.id}-fidele`);
+        assert.deepEqual(await leCercle(lundi), { sous: titres, surprise: null });
+        await etape(`s-${FAMILLE.id}`);
+        assert.deepEqual(await leCercle(lundi), { sous: titres, surprise });
+        // Sans la marque : au 18h suivant, le lundi à 18h.
+        await oublierLaMarque();
+        assert.deepEqual(await leCercle(A_PARIS(JOUR(7), 17, 59, 59)), rien);
+        assert.deepEqual(await leCercle(A_PARIS(JOUR(7), 18)), { sous: titres, surprise }, 'au 18h suivant');
+      } finally {
+        await oublierLaMarque();
+        s.horloge.regler(A_PARIS(JOUR(7), 10));
+      }
     });
   });
 

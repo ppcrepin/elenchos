@@ -63,14 +63,16 @@ export function creerRoutes(d: DependancesRoutes): {
   // de leurs parties, leur est passé par une référence tardive (ajout de 2-6).
   let lireAujourdhui: LireAujourdhui = () => Promise.reject(new PasEncoreConstruit('Aujourd’hui'));
   const entree = creerEntree(d);
-  const cercles = creerCercles(d);
+  // Vu annoncé (D-115 point 22) : Le Cercle, l'écran d'un proche et Mes titres lisent ce que le joueur a vu de sa
+  // révélation par celle-ci.
+  const revelation = creerRevelation(d);
+  const cercles = creerCercles(d, { ceQueLeJoueurAVu: revelation.ceQueLeJoueurAVu });
   // Le compte d'un invité, et Rejoindre, font partir l'annonce d'arrivée (2-3, avec l'accroche de 2-4).
   const compte = creerCompte(d, { arrivee: cercles.arrivee });
   const deviner = creerDeviner(d, { aujourdhui: (c, ctx) => lireAujourdhui(c, ctx) });
   const repondre = creerRepondre(d, { aujourdhui: (c, ctx) => lireAujourdhui(c, ctx) });
-  const revelation = creerRevelation(d);
-  const moi = creerMoi(d);
-  const proche = creerProche(d);
+  const moi = creerMoi(d, { ceQueLeJoueurAVu: revelation.ceQueLeJoueurAVu });
+  const proche = creerProche(d, { ceQueLeJoueurAVu: revelation.ceQueLeJoueurAVu });
   // « Tout effacer » et « Quitter » appellent l'accroche des départs de Deviner avant d'effacer les places (2-9, avec
   // 2-5 ; lot 7).
   const reglages = creerReglages(d, { avantDepart: deviner.avantDepart });

@@ -327,12 +327,34 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     }
   });
 
-  test('vendredi : il vit comme un titre, sous le visage dans Le Cercle', async () => {
-    s.horloge.regler(A_PARIS(VENDREDI, 10));
-    const r = await appel('Marie', 'POST', '/api/cercle/voir', { cercle: FAMILLE.id });
-    assert.equal(r.statut, 200, r.texte);
-    const sous = (nom: string) => r.json.donnees.membres.find((x: { visage: Visage }) => x.visage.id === membre(FAMILLE.id, nom)).distinctions;
-    assert.deepEqual(['Thomas', 'Marie', 'Hugo', 'Ines', 'Paul'].map(sous), [['pas_de_cote'], [], [], ['pas_de_cote'], ['pas_de_cote']]);
+  test('vendredi : il vit comme un titre, sous le visage dans Le Cercle, une fois vu annoncé, ou au 18h suivant (D-115 point 22)', async () => {
+    const sousLesVisages = async (quand: Date) => {
+      s.horloge.regler(quand);
+      const r = await appel('Marie', 'POST', '/api/cercle/voir', { cercle: FAMILLE.id });
+      assert.equal(r.statut, 200, r.texte);
+      const sous = (nom: string) => r.json.donnees.membres.find((x: { visage: Visage }) => x.visage.id === membre(FAMILLE.id, nom)).distinctions;
+      return ['Thomas', 'Marie', 'Hugo', 'Ines', 'Paul'].map(sous);
+    };
+    const etape = async (id: string) => assert.deepEqual((await appel('Marie', 'POST', '/api/revelation/etape', { etape: id })).json.donnees, { note: true });
+    const oublierLaMarque = () => base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Marie').id, JEUDI]);
+    const montre = [['pas_de_cote'], [], [], ['pas_de_cote'], ['pas_de_cote']];
+    const rien = [[], [], [], [], []];
+    await oublierLaMarque();
+    try {
+      // Marie n'a pas ouvert sa révélation de jeudi : le vendredi matin, rien sous les visages ; arrêtée aux auteurs, non
+      // plus ; l'étape du badge affichée, il y est.
+      assert.deepEqual(await sousLesVisages(A_PARIS(VENDREDI, 10)), rien, 'pas encore vu annoncé');
+      await etape('auteurs');
+      assert.deepEqual(await sousLesVisages(A_PARIS(VENDREDI, 10)), rien, 'l’étape d’avant le badge');
+      await etape(`b-${FAMILLE.id}-pas_de_cote`);
+      assert.deepEqual(await sousLesVisages(A_PARIS(VENDREDI, 10)), montre, 'son étape affichée : vu');
+      // Sans la marque : au 18h suivant, le vendredi à 18h, au plus tard.
+      await oublierLaMarque();
+      assert.deepEqual(await sousLesVisages(A_PARIS(VENDREDI, 17, 59, 59)), rien);
+      assert.deepEqual(await sousLesVisages(A_PARIS(VENDREDI, 18)), montre, 'au 18h suivant');
+    } finally {
+      await oublierLaMarque();
+    }
   });
 
   test('vendredi, « tel qu’il était » : une correction après la révélation ne change rien ; une correction d’avant l’empêche', async () => {
@@ -771,6 +793,114 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
           await base.admin.query('INSERT INTO titre (id, cercle_id, sorte, jour, membre_id, texte_id) VALUES ($1, $2, $3, $4, $5, $6)',
             [g.id, g.cercle_id, g.sorte, DIMANCHE_2, g.membre_id, g.texte_id]);
         }
+      }
+    });
+
+    test('vu annoncé, branché (intégration 3) : sous les visages, la surprise de la semaine, les titres passés, l’écran d’un proche et Mes titres ; rien avant l’annonce, chaque chose à son étape, tout au 18h suivant ; les tempéraments, toujours', async () => {
+      // D-115 point 22. Marie, le dimanche 1er novembre à 18h25, titres figés. Sa révélation : le vote, les auteurs, puis
+      // dans « Famille » son Pas de Côté et Le Sans-Faute d'Inès, dans « Amis » son Pas de Côté et Le Sans-Faute de Léa et
+      // Paul, puis Le Devin de « Famille » (Thomas) et celui d'« Amis » (Léa), et ici une surprise de la semaine dans
+      // « Amis », T17, figée avec les titres ; la phrase enfin. Ce que Le Cercle, ses titres passés, l'écran d'un proche et
+      // Mes titres montrent de ce dimanche suit sa marque, une étape après l'autre.
+      const ici = A_PARIS(DIMANCHE_2, 18, 25);
+      const SEMAINE_DU_26 = typographier('Semaine du 26 octobre');
+      const ANNONCEES: readonly string[] = ['devin', 'mystere', 'fidele', 'sans_faute', 'pas_de_cote'];
+      const lire = async (methode: 'GET' | 'POST', chemin: string, corps?: unknown) => {
+        const r = await appel('Marie', methode, chemin, corps);
+        assert.equal(r.statut, 200, `${chemin} ${r.texte}`);
+        return r.json.donnees;
+      };
+      const pseudo = (v: Visage) => v.pseudo.replace(/-B3$/, '');
+      /** Ce que Marie voit de ce dimanche, une ligne par chose montrée ; et, à part, les tempéraments. */
+      const ceQueVoitMarie = async (quand: Date) => {
+        s.horloge.regler(quand);
+        const vu: string[] = [];
+        const temperaments: string[] = [];
+        for (const k of [FAMILLE, AMIS]) {
+          const c = await lire('POST', '/api/cercle/voir', { cercle: k.id });
+          for (const m of c.membres as { visage: Visage; distinctions: string[] }[]) {
+            for (const d of m.distinctions) (ANNONCEES.includes(d) ? vu : temperaments).push(`${k.nom}, sous ${pseudo(m.visage)} : ${d}`);
+            if (m.visage.id === membre(k.id, 'Marie')) continue;
+            const p = await lire('POST', '/api/proche', { cercle: k.id, membre: m.visage.id });
+            for (const d of p.distinctions as string[]) (ANNONCEES.includes(d) ? vu : temperaments).push(`${k.nom}, l’écran de ${pseudo(m.visage)} : ${d}`);
+          }
+          if (c.surpriseSemaine !== null) vu.push(`${k.nom}, la surprise : ${c.surpriseSemaine.id}`);
+          const t = await lire('POST', '/api/cercle/titres', { cercle: k.id });
+          for (const w of t.semaines as { semaine: string; lignes: { distinction: string; titulaires: Visage[] }[] }[]) {
+            if (w.semaine !== SEMAINE_DU_26) continue;
+            for (const l of w.lignes) vu.push(`${k.nom}, titres passés : ${l.distinction} ${l.titulaires.map(pseudo).join(' ')}`);
+          }
+        }
+        const moi = await lire('GET', '/api/moi/titres');
+        for (const w of moi.semaines as { semaine: string; titres: { distinction: string; cercle: string }[] }[]) {
+          if (w.semaine === SEMAINE_DU_26) for (const x of w.titres) vu.push(`Mes titres : ${x.distinction} ${x.cercle}`);
+        }
+        for (const x of moi.temperaments as { temperament: string; cercle: string | null }[]) temperaments.push(`Mes titres : ${x.temperament} ${x.cercle}`);
+        return { vu: vu.sort(), temperaments: temperaments.sort() };
+      };
+      const etape = async (id: string) => {
+        s.horloge.regler(ici);
+        assert.deepEqual((await appel('Marie', 'POST', '/api/revelation/etape', { etape: id })).json.donnees, { note: true });
+      };
+      const oublierLaMarque = () => base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Marie').id, DIMANCHE_2]);
+      const F_ = FAMILLE.nom;
+      const A_ = AMIS.nom;
+      // Une étape après l'autre : ce qu'elle ajoute.
+      const pasDeCoteFamille = [`${F_}, sous Marie : pas_de_cote`, `Mes titres : pas_de_cote ${F_}`];
+      const sansFauteFamille = [`${F_}, sous Ines : sans_faute`, `${F_}, l’écran de Ines : sans_faute`];
+      const badgesAmis = [`${A_}, sous Marie : pas_de_cote`, `Mes titres : pas_de_cote ${A_}`,
+        `${A_}, sous Lea : sans_faute`, `${A_}, l’écran de Lea : sans_faute`, `${A_}, sous Paul : sans_faute`, `${A_}, l’écran de Paul : sans_faute`];
+      // Le Devin de « Famille » ferme ce que la semaine y annonce : elle entre dans ses titres passés, avec Le Pas de Côté
+      // de jeudi (Thomas, Inès, Paul), rangé dans la semaine du jour où il s'est annoncé.
+      const devinFamille = [`${F_}, sous Thomas : devin`, `${F_}, l’écran de Thomas : devin`,
+        `${F_}, titres passés : devin Thomas`, `${F_}, titres passés : sans_faute Ines`, `${F_}, titres passés : pas_de_cote Thomas Marie Ines Paul`];
+      const devinAmis = [`${A_}, sous Lea : devin`, `${A_}, l’écran de Lea : devin`];
+      // La surprise d'« Amis » ferme sa semaine.
+      const surpriseAmis = [`${A_}, la surprise : ${T(17)}`,
+        `${A_}, titres passés : devin Lea`, `${A_}, titres passés : sans_faute Lea Paul`, `${A_}, titres passés : pas_de_cote Lea Marie Paul`];
+      const de = (...l: string[][]) => l.flat().sort();
+      const surprise = (await base.admin.query<{ id: string }>(
+        "INSERT INTO titre (id, cercle_id, sorte, jour, texte_id) VALUES (gen_random_uuid(), $1, 'surprise', $2, $3) RETURNING id",
+        [AMIS.id, DIMANCHE_2, T(17)])).rows[0]?.id;
+      await oublierLaMarque();
+      try {
+        s.horloge.regler(ici);
+        assert.deepEqual((await revelation('Marie')).etapes.map((e) => e.id).filter((id) => /^[bts]-/.test(id)), [
+          `b-${FAMILLE.id}-pas_de_cote`, `b-${FAMILLE.id}-sans_faute`, `b-${AMIS.id}-pas_de_cote`, `b-${AMIS.id}-sans_faute`,
+          `t-${FAMILLE.id}-devin`, `t-${AMIS.id}-devin`, `s-${AMIS.id}`]);
+        const avant = await ceQueVoitMarie(ici);
+        assert.deepEqual(avant.vu, [], 'pas encore ouverte : rien de ce dimanche');
+        await etape('auteurs');
+        assert.deepEqual((await ceQueVoitMarie(ici)).vu, [], 'les auteurs : rien encore');
+        await etape(`b-${FAMILLE.id}-pas_de_cote`);
+        assert.deepEqual((await ceQueVoitMarie(ici)).vu, de(pasDeCoteFamille));
+        await etape(`b-${FAMILLE.id}-sans_faute`);
+        assert.deepEqual((await ceQueVoitMarie(ici)).vu, de(pasDeCoteFamille, sansFauteFamille), 'la semaine de « Famille » attend ses titres');
+        await etape(`b-${AMIS.id}-sans_faute`);
+        assert.deepEqual((await ceQueVoitMarie(ici)).vu, de(pasDeCoteFamille, sansFauteFamille, badgesAmis));
+        await etape(`t-${FAMILLE.id}-devin`);
+        assert.deepEqual((await ceQueVoitMarie(ici)).vu, de(pasDeCoteFamille, sansFauteFamille, badgesAmis, devinFamille));
+        await etape(`t-${AMIS.id}-devin`);
+        assert.deepEqual((await ceQueVoitMarie(ici)).vu, de(pasDeCoteFamille, sansFauteFamille, badgesAmis, devinFamille, devinAmis),
+          'la semaine d’« Amis » attend sa surprise');
+        await etape(`s-${AMIS.id}`);
+        const tout = de(pasDeCoteFamille, sansFauteFamille, badgesAmis, devinFamille, devinAmis, surpriseAmis);
+        const lue = await ceQueVoitMarie(ici);
+        assert.deepEqual(lue.vu, tout);
+        // « Revoir » repart du début : rien ne redevient caché.
+        await etape('vote');
+        assert.deepEqual((await ceQueVoitMarie(ici)).vu, tout);
+        // Les tempéraments ne s'annoncent pas : les mêmes, quelle que soit la marque.
+        assert.deepEqual(lue.temperaments, avant.temperaments);
+        // Sans la marque : rien jusqu'au 18h suivant ; le lundi à 18h, tout.
+        await oublierLaMarque();
+        assert.deepEqual((await ceQueVoitMarie(A_PARIS(LUNDI, 17, 59, 59))).vu, []);
+        const lundi = await ceQueVoitMarie(A_PARIS(LUNDI, 18));
+        assert.deepEqual(lundi.vu, tout, 'au 18h suivant');
+      } finally {
+        s.horloge.regler(ici);
+        await oublierLaMarque();
+        await base.admin.query('DELETE FROM titre WHERE id = $1', [surprise]);
       }
     });
 

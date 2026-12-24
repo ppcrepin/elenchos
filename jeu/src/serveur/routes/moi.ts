@@ -40,7 +40,9 @@
 //   s'écrit qu'une fois : sinon la liste compterait, et R7 interdit tout total ;
 // - seuls les titres dont le jour de jeu est fini, à 18h (`fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`, la borne
 //   du Cercle, routes/cercles.ts) : un titre écrit d'avance ne se montre pas avant son heure, quel que soit le travail
-//   qui l'écrit (le calcul du dimanche, à 18h10 ; Le Pas de Côté à la révélation, routes/revelation.ts).
+//   qui l'écrit (le calcul du dimanche, à 18h10 ; Le Pas de Côté à la révélation, routes/revelation.ts) ;
+// - et, comme sous les visages, chacun une fois qu'il l'a vu annoncé dans sa révélation, ou au plus tard au 18h suivant
+//   (D-115 point 22 ; `ceQueLeJoueurAVu`, routes/revelation.ts) : Mes titres ne montre jamais plus que Le Cercle.
 //
 // `GET /api/moi/historique` (5.3 ; E6, règle 20) : chacune de ses réponses, de la plus récente à la plus ancienne. Les
 // textes du jour par leur jour de jeu, du plus récent au plus ancien ; puis les trois textes d'entrée, à leur place (les
@@ -70,9 +72,11 @@ import { rien } from '../routeur.ts';
 import { temperamentsDeLaPersonne } from '../temperaments.ts';
 import { lireTextes, revelationDuTexte } from '../textes.ts';
 import { avecSession, commeLeJoueur } from '../transaction.ts';
+import type { LireLeVu } from './cercles.ts';
 import type { DependancesRoutes } from './commun.ts';
 import { curseurAffiche } from './entree.ts';
 import type { TableDuModule } from './index.ts';
+import { creerRevelation, type CeQueLeJoueurAVu } from './revelation.ts';
 import type { GestesVu } from './vu.ts';
 
 /** L'ordre des distinctions dans une semaine de Mes titres : les titres de la semaine (règle 12), puis les badges
@@ -80,7 +84,7 @@ import type { GestesVu } from './vu.ts';
 const ORDRE_DISTINCTIONS: readonly (Titre | Badge)[] = ['devin', 'mystere', 'fidele', 'sans_faute', 'pas_de_cote'];
 
 /** Ses titres et badges (5.2), semaine par semaine (voir en tête). */
-async function sesSemaines(c: pg.ClientBase, joueur: string): Promise<MesTitres['semaines']> {
+async function sesSemaines(c: pg.ClientBase, joueur: string, vu: CeQueLeJoueurAVu): Promise<MesTitres['semaines']> {
   // Les titres que la base rattache à lui : ceux d'une de ses places. Ceux d'un cercle quitté n'y sont pas : c'est la
   // base qui les écarte. Au départ, sa place est effacée et `titre.membre_id` passe à NULL (« un ancien membre »,
   // migration 0001 ; déclencheur `membre_avant_depart`, migration 0002), et la jointure sur `membre` ne les trouve plus.
@@ -91,7 +95,7 @@ async function sesSemaines(c: pg.ClientBase, joueur: string): Promise<MesTitres[
        JOIN membre m ON m.id = t.membre_id
        JOIN cercle k ON k.id = t.cercle_id
       WHERE m.joueur_id = $1 AND t.sorte <> 'surprise' AND fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`,
-    [joueur])).rows;
+    [joueur])).rows.filter((l) => vu.annonce(l.cercle_id, l.jour, l.sorte));
   const parSemaine = new Map<string, typeof lignes>();
   for (const l of lignes) {
     const dimanche = dimancheDeLaSemaine(l.jour);
@@ -145,10 +149,12 @@ async function sonHistorique(c: pg.ClientBase, cle: Buffer, joueur: string, main
   return lignes.sort((a, b) => b.cleDeTri - a.cleDeTri).map((x) => x.ligne);
 }
 
-export function creerMoi(d: DependancesRoutes): {
+/** `ceQueLeJoueurAVu` : comme pour Le Cercle (`creerCercles`). */
+export function creerMoi(d: DependancesRoutes, o: { readonly ceQueLeJoueurAVu?: LireLeVu } = {}): {
   table: TableDuModule<'moi'>;
   vu: GestesVu<'barre_pleine'>;
 } {
+  const lireLeVu: LireLeVu = o.ceQueLeJoueurAVu ?? creerRevelation(d).ceQueLeJoueurAVu;
   const cleReponses = (): Buffer => {
     if (d.config.cleReponses === null) throw new Error('clé des réponses absente');
     return d.config.cleReponses;
@@ -186,7 +192,8 @@ export function creerMoi(d: DependancesRoutes): {
         if (ctx.session.etat !== 'compte') return { erreur: 'etape_incorrecte' };
         const joueur = ctx.session.joueur;
         const donnees = await commeLeJoueur(d.pools.jeu, ctx, async (c): Promise<MesTitres> => ({
-          temperaments: await temperamentsDeLaPersonne(c, joueur), semaines: await sesSemaines(c, joueur),
+          temperaments: await temperamentsDeLaPersonne(c, joueur),
+          semaines: await sesSemaines(c, joueur, await lireLeVu(c, joueur, ctx.maintenant)),
         }));
         return { donnees };
       },

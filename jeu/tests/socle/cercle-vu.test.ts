@@ -3,6 +3,9 @@
 // - Le Cercle (4.2) : les huit barres « Où chacun se place », d'après le portrait que voit le cercle (règle 19, lecture A),
 //   celui du joueur compris ; sous les visages, les titres et badges de la semaine, puis les tempéraments (règle 13) :
 //   ceux de ce cercle et de la personne, jamais ceux d'un autre cercle ni d'un dimanche dont le 18h n'est pas passé ;
+//   ce que la révélation annonce (un titre, un badge, une surprise du soir, la semaine tout juste close), une fois vu
+//   annoncé, ou au 18h suivant (D-115 point 22 ; les deux sens sont dans tests/socle/badges.test.ts, « vu annoncé,
+//   branché ») ;
 // - les titres passés (5.5) : semaine close par semaine close, titulaires présents et anciens membres (règle 4, D-045
 //   point 2), Le Pas de Côté d'un partant effacé (D-066), ni surprise, ni total (R7) ;
 // - l'écran d'un proche (4.3) : ses distinctions, les huit paires de curseurs (les nets à deux d'abord), ses surprises
@@ -38,6 +41,7 @@ import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { ajouterJours, instantParis } from '../../src/serveur/horloge.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
 import { membresDuCercle, sousLesVisages, titresPassesDuCercle } from '../../src/serveur/routes/cercles.ts';
+import type { CeQueLeJoueurAVu } from '../../src/serveur/routes/revelation.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { temperamentsDeLaPersonne } from '../../src/serveur/temperaments.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
@@ -155,6 +159,14 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       s.horloge.regler(quand);
       try { return await f(); } finally { s.horloge.regler(avant); }
     };
+    /** Vu annoncé (D-115 point 22) : la marque de sa révélation, posée comme l'application la pose, à cet instant (l'étape
+     *  vue, ou « fin ») ; puis oubliée. */
+    const marquer = (nom: Nom, quand: Date, etape: string) => a(quand, async () => {
+      const r = await demande(nom, '/api/revelation/etape', { etape });
+      assert.deepEqual([r.statut, r.json.donnees], [200, { note: true }], r.texte);
+    });
+    const oublierLaMarque = (nom: Nom, jour: string) =>
+      base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [J[nom].id, jour]);
 
     before(async () => {
       base = await baseDeTest(mode);
@@ -393,11 +405,20 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
           });
         }
         await poserEtat([TF, F.Hugo, 'faux']);
-        const apres = await a(A_PARIS('2026-11-19', 18), () => procheDe('Paul', F.Marie));
-        assert.deepEqual(apres.surprises.map((x: { texte: { id: string } }) => x.texte.id), [T(25)], 'à 18h, la surprise entre');
+        // À 18h, la surprise entre une fois le verdict de la carte vu (sa révélation lue jusqu'au bout), ou au 18h suivant
+        // (D-115 point 22) : pas avant.
+        const surprises = async (quand: Date) => (await a(quand, () => procheDe('Paul', F.Marie))).surprises.map((x: { texte: { id: string } }) => x.texte.id);
+        assert.deepEqual(await surprises(A_PARIS('2026-11-19', 18)), [], 'à 18h, verdict pas encore vu');
+        await marquer('Paul', A_PARIS('2026-11-19', 18), 'fin');
+        assert.deepEqual(await surprises(A_PARIS('2026-11-19', 18)), [T(25)], 'à 18h, verdict vu : la surprise entre');
         await poserEtat([TF, F.Marie, 'juste']);
         assert.deepEqual((await a(A_PARIS('2026-11-19', 18), () => procheDe('Paul', F.Marie))).surprises, []);
+        await poserEtat([TF, F.Hugo, 'faux']);
+        await oublierLaMarque('Paul', '2026-11-19');
+        assert.deepEqual(await surprises(A_PARIS('2026-11-20', 17, 59, 59)), []);
+        assert.deepEqual(await surprises(A_PARIS('2026-11-20', 18)), [T(25)], 'au 18h suivant');
       } finally {
+        await oublierLaMarque('Paul', '2026-11-19');
         await base.admin.query('DELETE FROM manche WHERE id = $1', [id]);
         await changer('Marie', T(25), TF);
       }
@@ -499,15 +520,21 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       ]);
       assert.ok(!JSON.stringify(t).includes(T(20)), 'la surprise de la semaine n’est pas un titre');
       assert.equal((await cercleDe('Marie')).titresPasses, true);
-      // Le Pas de Côté d'Inès (le 17) entre avec sa semaine, close le dimanche 22 à 18h.
+      // Le Pas de Côté d'Inès (le 17) entre avec sa semaine, close le dimanche 22 à 18h, une fois vue annoncée (D-115 point
+      // 22). Marie n'ouvre pas sa révélation de ce dimanche : la semaine entre au 18h suivant, le lundi 23.
       assert.deepEqual((await a(A_PARIS('2026-11-22', 17, 59, 59), () => titresDe('Marie'))).semaines, t.semaines);
-      assert.deepEqual((await a(A_PARIS('2026-11-22', 18), () => titresDe('Marie'))).semaines[0], {
+      assert.deepEqual((await a(A_PARIS('2026-11-22', 18), () => titresDe('Marie'))).semaines, t.semaines, 'rien d’annoncé ce dimanche');
+      assert.deepEqual((await a(A_PARIS('2026-11-23', 17, 59, 59), () => titresDe('Marie'))).semaines, t.semaines);
+      assert.deepEqual((await a(A_PARIS('2026-11-23', 18), () => titresDe('Marie'))).semaines[0], {
         semaine: typographier('Semaine du 16 novembre'), lignes: [{ distinction: 'pas_de_cote', titulaires: [visage('Ines')], anciensMembres: 'aucun' }],
       });
-      // Le dimanche 1er novembre à 17:59:59 : aucune semaine close n'a de titre ; à 18h, la première.
+      // Le dimanche 1er novembre à 17:59:59 : aucune semaine close n'a de titre ; à 18h, la première a ses titres, mais
+      // Marie n'a pas ouvert sa révélation de ce dimanche : elle entre le lundi 2 à 18h, au plus tard.
       const tot = await a(A_PARIS('2026-11-01', 17, 59, 59), async () => [await titresDe('Marie'), await cercleDe('Marie')]);
       assert.deepEqual([tot[0].semaines, tot[1].titresPasses], [[], false]);
-      assert.equal((await a(A_PARIS('2026-11-01', 18), () => cercleDe('Marie'))).titresPasses, true);
+      assert.equal((await a(A_PARIS('2026-11-01', 18), () => cercleDe('Marie'))).titresPasses, false, 'pas encore vue annoncée');
+      assert.equal((await a(A_PARIS('2026-11-02', 17, 59, 59), () => cercleDe('Marie'))).titresPasses, false);
+      assert.equal((await a(A_PARIS('2026-11-02', 18), () => cercleDe('Marie'))).titresPasses, true, 'au 18h suivant');
       // « Amis » : la semaine du 9 novembre, Le Devin Hugo ; rien de « Famille ».
       assert.deepEqual((await titresDe('Hugo', AMIS)).semaines, [{ semaine: typographier('Semaine du 9 novembre'), lignes: [
         { distinction: 'devin', titulaires: [{ id: A.Hugo, pseudo: J.Hugo.pseudo, rond: J.Hugo.rond }], anciensMembres: 'aucun' },
@@ -550,12 +577,29 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual((await procheDe('Hugo', A.Lea, AMIS)).surprises.map((x: { texte: { id: string } }) => x.texte.id), [T(23)]);
     });
 
-    test('à 18h, la manche du jour se révèle : sa surprise entre en tête ; à 17:59:59, pas encore', async () => {
+    test('à 18h, la manche du jour se révèle : sa surprise entre en tête une fois son verdict vu, ou au 18h suivant (D-115 point 22) ; à 17:59:59, pas encore', async () => {
       const ids = (p: { surprises: { texte: { id: string } }[] }) => p.surprises.map((x) => x.texte.id);
-      assert.deepEqual(ids(await a(A_PARIS('2026-11-19', 17, 59, 59), () => procheDe('Marie', F.Paul))), [T(23), T(22), T(21)]);
-      const apres = await a(A_PARIS('2026-11-19', 18), () => procheDe('Marie', F.Paul));
-      assert.deepEqual(ids(apres), [T(25), T(23), T(22), T(21)]);
-      assert.deepEqual(apres.surprises[0].tuPensais, visage('Hugo'));
+      const avant = [T(23), T(22), T(21)];
+      const surprises = async (quand: Date) => ids(await a(quand, () => procheDe('Marie', F.Paul)));
+      assert.deepEqual(await surprises(A_PARIS('2026-11-19', 17, 59, 59)), avant);
+      await oublierLaMarque('Marie', '2026-11-19');
+      try {
+        // À 18h, Marie n'a pas ouvert sa révélation : pas encore. Sur l'étape de la carte de Paul, la carte encore fermée :
+        // pas encore (un verdict se voit une fois son étape passée). L'étape d'après, le vote : la surprise entre.
+        assert.deepEqual(await surprises(A_PARIS('2026-11-19', 18)), avant, 'pas encore ouverte');
+        await marquer('Marie', A_PARIS('2026-11-19', 18), `a-${FAMILLE}-1`);
+        assert.deepEqual(await surprises(A_PARIS('2026-11-19', 18)), avant, 'la carte encore fermée');
+        await marquer('Marie', A_PARIS('2026-11-19', 18), 'vote');
+        const apres = await a(A_PARIS('2026-11-19', 18), () => procheDe('Marie', F.Paul));
+        assert.deepEqual(ids(apres), [T(25), ...avant], 'la carte passée : vu');
+        assert.deepEqual(apres.surprises[0].tuPensais, visage('Hugo'));
+        // Sans la marque : au 18h suivant.
+        await oublierLaMarque('Marie', '2026-11-19');
+        assert.deepEqual(await surprises(A_PARIS('2026-11-20', 17, 59, 59)), avant);
+        assert.deepEqual(await surprises(A_PARIS('2026-11-20', 18)), [T(25), ...avant], 'au 18h suivant');
+      } finally {
+        await oublierLaMarque('Marie', '2026-11-19');
+      }
     });
 
     test('les refus : soi-même (lecture jugée sûre par le lot 0), un membre parti ou inconnu, un autre cercle, un corps de travers, sans session', async () => {
@@ -584,9 +628,11 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const resultat = await enTransaction(base.module('jeu'), { joueur: J.Nina.id, instant: JEUDI_10H }, async (c) => {
         const lisible = (await c.query<{ id: string }>('SELECT id FROM membre WHERE cercle_id = $1', [FAMILLE])).rows.map((l) => l.id);
         const membres = await membresDuCercle(c, FAMILLE, J.Nina.id);
-        const sous = await sousLesVisages(c, FAMILLE, membres, JEUDI_10H);
+        // Tout vu de la révélation : seule la garde de `membresDuCercle` laisse le cercle vide.
+        const toutVu: CeQueLeJoueurAVu = { jour: '2026-11-18', annonce: () => true, semaine: () => true, verdict: () => true };
+        const sous = await sousLesVisages(c, FAMILLE, membres, JEUDI_10H, toutVu);
         return { lisible, membres, distinctions: [...sous.distinctions], surprise: sous.surprise,
-          titres: await titresPassesDuCercle(c, FAMILLE, membres, JEUDI_10H) };
+          titres: await titresPassesDuCercle(c, FAMILLE, membres, JEUDI_10H, toutVu) };
       });
       assert.deepEqual(resultat.lisible, [F.Marie], 'la base lui laisse lire la place de Marie : la garde sert');
       assert.deepEqual([resultat.membres, resultat.distinctions, resultat.surprise, resultat.titres], [[], [], null, []]);
