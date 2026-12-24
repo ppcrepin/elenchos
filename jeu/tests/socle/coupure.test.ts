@@ -10,8 +10,9 @@
 // - 18h : coupé, aucun message ne part ; rouvert avant 18h30, le message est rattrapé, une fois par appareil ; coupé
 //   pendant la lecture du texte du soir, rien ne part ; coupé pendant l'envoi, la file s'arrête, et la réouverture
 //   envoie le reste ; rouvert après 18h30, rien ne part.
-// - les envois retenus par une coupure, revus à la réouverture (lot 7) : un joueur qui, entre-temps, a vu la nouvelle
-//   carte d'accord sans l'accepter ne reçoit rien, ni par Apple ni par le web ;
+// - les envois retenus par une coupure, revus à la réouverture (lot 7) : un joueur qui, entre-temps, a quitté son
+//   dernier cercle (revue de code du lot 7, second tour, constat 4), ou a vu la nouvelle carte d'accord sans
+//   l'accepter, ne reçoit rien, ni par Apple ni par le web ;
 // - une base qui ne répond plus : chaque requête de la coupure abandonne au bout de 5 secondes.
 // Les droits de la base sur la ligne d'état : cloisonnement.test.ts et droits.test.ts.
 
@@ -485,6 +486,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     let base: BaseDeTest;
     let s: ServeurDeTest;
     const J = {} as Record<'Olga' | 'Bruno' | 'Carl', Joueur>;
+    let famille = '';
     const webDe = new Map<string, { id: string; chemin: string }>(); // joueur → son navigateur abonné
     const jetonDe = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
       ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date('2027-03-01T00:00:00Z')));
@@ -547,10 +549,10 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       s = await serveurDeTest(base, instantParis(JOURS.lundi, 10, 0),
         { CLE_REPONSES: b64url(CLE_REPONSES_TEST), CLE_IDENTITES: b64url(CLE_IDENTITES_TEST), RESPONSABLE });
       for (const nom of ['Olga', 'Bruno', 'Carl'] as const) J[nom] = await nouveauJoueur(base, `${nom}-R4`, nom[0] as string);
-      const famille = await creerCercle(base, J.Carl, 'Famille-R4');
+      famille = (await creerCercle(base, J.Carl, 'Famille-R4')).id;
       for (const nom of ['Olga', 'Bruno'] as const) {
         await base.admin.query('INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, false, now())',
-          [famille.id, J[nom].id, J[nom].rond]);
+          [famille, J[nom].id, J[nom].rond]);
       }
       for (const nom of ['Olga', 'Bruno', 'Carl'] as const) {
         const nav = fauxNavigateur(`R4${nom}`);
@@ -572,6 +574,15 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       for (const voie of ['apple', 'web'] as const) {
         assert.equal(await (await retenir(voie, J.Olga, JOURS.lundi)).rouvrir(), true, voie);
       }
+    });
+
+    test('un envoi retenu, puis Bruno quitte son dernier cercle : rouvert, rien ne part vers lui, ni par Apple ni par le web', async () => {
+      const apple = await retenir('apple', J.Bruno, JOURS.mercredi);
+      const web = await retenir('web', J.Bruno, JOURS.mercredi);
+      const r = await s.demande('POST', '/api/cercle/quitter', { jeton: await jetonDe(J.Bruno), corps: { cercle: famille, confirmation: 'quitter' } });
+      assert.deepEqual(r.json.donnees, { quitte: true }, r.texte);
+      assert.equal(await apple.rouvrir(), false, 'Apple');
+      assert.equal(await web.rouvrir(), false, 'web');
     });
 
     test('un envoi retenu, puis Olga voit la nouvelle carte sans l’accepter : rouvert, rien ne part vers elle, ni par Apple ni par le web', async () => {
