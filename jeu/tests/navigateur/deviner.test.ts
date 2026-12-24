@@ -751,6 +751,9 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     ['Marie-Charlotte', 'Marie-Christine', 'Hugo', 'Inès', 'Paul', 'Léa'],
     ['Marie-Christine', 'Marie-Christelle', 'Jean-Baptiste Morel', 'Jean-Baptiste Moreau', 'Hugo', 'Inès'],
     [...PAIRES(6), 'Zoé'], [...PAIRES(10), 'Zoé'],
+    // Le même début et la même fin, la différence au milieu (revue des tours 2 et 3, constat 2) : ni la coupe par la fin
+    // ni la coupe au milieu ne les distinguent ; la fenêtre autour de la lettre qui diffère, si.
+    ['Marie-Christine Durand', 'Marie-Christelle Durand', 'Marie-Christiane Durand', 'Hugo', 'Inès', 'Paul'],
   ];
   for (const f of [SE, A640]) {
     test(`${f.nom} : les visages en cinq colonnes égales, dans l’ordre d’arrivée ; à six et plus, deux noms coupés ne se lisent jamais pareil`, async () => {

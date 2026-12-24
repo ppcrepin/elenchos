@@ -402,7 +402,9 @@ function seConfondent(a, b) {
  * Les noms sous les visages de Deviner, coupés à la place réelle (lotA-revue-reponses-ux.md, 2 d ; Vérificateur,
  * consigne 3 ; garde-passer-game-design.md, point 3) : un nom qui ne tient pas (deux lignes au plus jusqu'à cinq
  * visages, une au-delà) se coupe par la fin, avec « … » ; si deux noms coupés se lisent pareil, ils se coupent au milieu
- * pour garder leur fin (« Marie-C…ine », « Marie-C…tte »). VoiceOver lit toujours le pseudo entier (`aria-label`).
+ * pour garder leur fin (« Marie-C…ine », « Marie-C…tte ») ; si la différence est au milieu et que la place manque, la
+ * fenêtre autour de la lettre qui diffère se montre (« …hristine… », « …hristell… »). VoiceOver lit toujours le pseudo
+ * entier (`aria-label`).
  * Mesuré dans la page : appelé une fois l'écran posé, et de nouveau quand les polices sont prêtes.
  * @param {HTMLElement} racine
  */
@@ -427,22 +429,68 @@ function couperLesNoms(racine) {
       return fin > 0 && !essayer(n, avec(bas)) ? null : avec(bas);
     };
     /** @type {(string | null)[]} */
+    /** La fenêtre autour de la lettre qui distingue le nom de ses voisins : elle commence aussi tôt que la place le
+     *  permet (la première lettre qui diffère d'un voisin, `pire`, y reste toujours) et finit une lettre après la dernière
+     *  qui diffère (`bout`), avec « … » de chaque côté coupé ; null si elle ne tient pas. @param {number} i @param {number} pire @param {number} bout
+     *  @returns {string | null} */
+    const fenetre = (i, pire, bout) => {
+      const n = noms[i]; const plein = pleins[i];
+      if (n === undefined || plein === undefined) return null;
+      const fin = Math.min(bout, plein.length - 1);
+      const avec = (/** @type {number} */ d) => {
+        const milieu = plein.slice(d, fin + 1).join('').replace(/^[\s-]+/, '').replace(/[\s-]+$/, '');
+        return `${d > 0 ? '…' : ''}${milieu}${fin + 1 < plein.length ? '…' : ''}`;
+      };
+      // Le début le plus à gauche qui tient : plus il recule, plus la fenêtre est large.
+      let [bas, haut] = [0, Math.min(pire, fin)];
+      if (!essayer(n, avec(haut))) return null;
+      while (bas < haut) {
+        const d = Math.floor((bas + haut) / 2);
+        if (essayer(n, avec(d))) haut = d; else bas = d + 1;
+      }
+      // Elle commence de préférence au début d'un mot (« …Christel… » plutôt que « …ie-Christel… »).
+      for (let d = bas; d <= Math.min(pire, fin); d += 1) if (d === 0 || /[\s-]/.test(plein[d - 1] ?? '')) return avec(d);
+      return avec(bas);
+    };
+    const prefixe = (/** @type {string[]} */ x, /** @type {string[]} */ y) => { let k = 0; while (k < x.length && k < y.length && x[k] === y[k]) k += 1; return k; };
     const vus = noms.map((n, i) => (essayer(n, (pleins[i] ?? []).join('')) ? null : couper(i, 0)));
-    // Les noms coupés qui se lisent pareil : coupés au milieu, la fin allongée d'une lettre à la fois jusqu'à ce qu'ils
-    // se distinguent. Si aucune coupe au milieu ne les distingue, ils gardent leur coupe par la fin.
-    /** @type {Set<number>} */
-    const confus = new Set();
-    vus.forEach((a, i) => vus.forEach((b, j) => { if (i < j && a !== null && b !== null && seConfondent(a, b)) { confus.add(i); confus.add(j); } }));
     const parLaFin = [...vus];
-    const plusLong = Math.max(0, ...[...confus].map((i) => (pleins[i]?.length ?? 0) - 2));
-    let distingues = confus.size === 0;
-    for (let fin = 1; !distingues && fin <= plusLong; fin += 1) {
-      const essai = [...confus].map((i) => couper(i, fin));
-      if (essai.some((x) => x === null)) break;
-      [...confus].forEach((i, x) => { vus[i] = essai[x] ?? null; });
-      distingues = ![...confus].some((i) => [...confus].some((j) => i < j && seConfondent(vus[i] ?? '', vus[j] ?? '')));
+    // Les noms coupés qui se lisent pareil, par groupes (deux noms d'un groupe se confondent, de proche en proche).
+    /** @type {number[][]} */
+    const groupes = [];
+    vus.forEach((a, i) => {
+      if (a === null) return;
+      const lies = groupes.filter((gr) => gr.some((j) => seConfondent(vus[j] ?? '', a)));
+      const uni = [...lies.flat(), i];
+      for (const gr of lies) groupes.splice(groupes.indexOf(gr), 1);
+      groupes.push(uni);
+    });
+    const distincts = (/** @type {number[]} */ gr) => !gr.some((i) => gr.some((j) => i < j && seConfondent(vus[i] ?? '', vus[j] ?? '')));
+    for (const gr of groupes.filter((x) => x.length > 1)) {
+      // D'abord coupés au milieu, la fin allongée d'une lettre à la fois jusqu'à ce qu'ils se distinguent.
+      const plusLong = Math.max(0, ...gr.map((i) => (pleins[i]?.length ?? 0) - 2));
+      let distingues = false;
+      for (let fin = 1; !distingues && fin <= plusLong; fin += 1) {
+        const essai = gr.map((i) => couper(i, fin));
+        if (essai.some((x) => x === null)) break;
+        gr.forEach((i, x) => { vus[i] = essai[x] ?? null; });
+        distingues = distincts(gr);
+      }
+      // En dernier recours, quand la différence est au milieu et que la place manque (revue des tours 2 et 3, constat 2) :
+      // la fenêtre autour de la première lettre qui diffère, « …hristine… », « …hristell… ».
+      if (!distingues) {
+        const essai = gr.map((i) => {
+          const avec = gr.filter((j) => j !== i).map((j) => prefixe(pleins[i] ?? [], pleins[j] ?? []));
+          return fenetre(i, Math.min(...avec), Math.max(...avec) + 1);
+        });
+        if (essai.every((x) => x !== null)) {
+          gr.forEach((i, x) => { vus[i] = essai[x] ?? null; });
+          distingues = distincts(gr);
+        }
+      }
+      // Sinon, ils gardent leur coupe par la fin ; les ronds et VoiceOver les distinguent encore.
+      if (!distingues) for (const i of gr) vus[i] = parLaFin[i] ?? null;
     }
-    if (!distingues) for (const i of confus) vus[i] = parLaFin[i] ?? null;
     noms.forEach((n, i) => { n.textContent = vus[i] ?? (pleins[i] ?? []).join(''); });
   }
 }
