@@ -151,6 +151,12 @@ let nouvellesSessions = 0;
  *  constat 2). */
 let envoiSansReponse = false;
 
+/** Les envois d'« Effacer mes réponses » en route pour la session. Un refus faute de session, revenu pendant qu'un autre
+ *  envoi est en route, ne prouve rien non plus : cet autre envoi a pu effacer, sa réponse encore à venir (revue du
+ *  septième tour de l'intégration 1, constat 4). Remis à zéro avec une nouvelle session ; un envoi de l'ancienne, revenu
+ *  ensuite, ne le décompte pas. */
+let envoisEnRoute = 0;
+
 /** Les relectures de l'état en route (`relire`). Un chargement refusé pendant l'une d'elles ne relit pas l'état de
  *  nouveau : l'état relu redemanderait le même chargement, refusé encore, en boucle (revue du septième tour de
  *  l'intégration 1, constat 1). Un compte, pas une marque : deux relectures à la fois ne s'effacent pas l'une l'autre. */
@@ -166,6 +172,7 @@ export function oublierLaFinDEffacement(o = {}) {
   if (o.nouvelleSession) {
     nouvellesSessions += 1;
     envoiSansReponse = false;
+    envoisEnRoute = 0;
   }
   if (memoire.etape === 'efface' && (o.nouvelleSession || !memoire.rienEfface)) oublierLeDefi();
 }
@@ -678,11 +685,14 @@ function effacerMesReponses(g) {
   void geste(g, async () => {
     const pour = nouvellesSessions;
     const defi = memoire.defi;
-    const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
+    envoisEnRoute += 1;
+    const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null })
+      .finally(() => { if (pour === nouvellesSessions) envoisEnRoute -= 1; });
     // Revenu après une nouvelle session : la réponse est celle de l'ancienne, rien n'en est montré (constat 3).
     if (pour !== nouvellesSessions) return;
-    // Un envoi précédent resté sans réponse, pour cette session (`envoiSansReponse`).
-    const sansReponse = envoiSansReponse;
+    // Un envoi précédent resté sans réponse, ou un autre encore en route, pour cette session (`envoiSansReponse`,
+    // `envoisEnRoute`).
+    const sansReponse = envoiSansReponse || envoisEnRoute > 0;
     // Un autre défi a pris l'écran pendant l'échange : un échec n'y laisse pas d'avis. La marque d'un envoi sans réponse,
     // elle, se pose toujours : elle est à la session (revue du sixième tour de l'intégration 1, constat 2). L'écran de
     // fin se montre même dans ce cas, sauf après une nouvelle session rangée (ci-dessus). Il se dessine ici : la fin du

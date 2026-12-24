@@ -1870,6 +1870,47 @@ describe('« Effacer mes réponses » et un lien touché pendant l’envoi (revu
       await o.fermer();
     }
   });
+
+  test('sonde D : deux envois en route à la fois ; le premier efface, sa réponse tarde ; le second, parti du défi de Léa, est refusé faute de session : « C’est effacé, ou ça le sera. », qui reste quand le premier se perd (revue du septième tour, constat 4)', async () => {
+    const srv = serveur({ lien: OUVERT, session: 'provisoire', accordAJour: false, faits: 1 });
+    let lacher = () => {};
+    const retenue = new Promise<void>((r) => { lacher = r; });
+    let envois = 0;
+    const api = async (d: Demande) => {
+      if (d.route === 'POST /api/tout-effacer') {
+        envois += 1;
+        // Le premier efface au serveur, puis sa réponse tarde, et se perd ; le second, sans la session, est refusé.
+        if (envois === 1) { srv.repondre(d); await retenue; return null; }
+        return srv.repondre(d);
+      }
+      // La session est déjà effacée au serveur : le lien de Léa s'ouvre comme pour un nouveau venu.
+      if (d.route === 'POST /api/lien' && jetonDuCorps(d) === LIEN_DE_LEA) return enveloppe(OUVERT_LEA);
+      return srv.repondre(d);
+    };
+    const o = await ouvrirPage({ pont: { jeton: PROVISOIRE }, api });
+    try {
+      await effacer(o.page);
+      await attendreQue(() => envois === 1, 'le premier envoi en route');
+      await versLeLienDeLea(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await effacer(o.page);
+      await attendreQue(() => envois === 2, 'le second envoi parti');
+      assert.equal(await ecranDeFin(o.page), 'entree_efface_incertain');
+      await verifie(o.page, 'entree_efface_incertain');
+      assert.ok((await texte(o.page)).includes(m(INCERTAIN)));
+      lacher();
+      await pause(300);
+      await verifie(o.page, 'entree_efface_incertain');
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m(INCERTAIN)), tout);
+      assert.ok(!tout.includes(m(INJOIGNABLE)), 'le premier, perdu, ne laisse pas d’avis');
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, [COUPE]);
+    } finally {
+      await o.fermer();
+    }
+  });
 });
 
 describe('le texte suivant ou le bilan refusé : l’état relu au plus une fois, puis l’avis et « Réessayer » (revue du septième tour de l’intégration 1, constat 1)', () => {
