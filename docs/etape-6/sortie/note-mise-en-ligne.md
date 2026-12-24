@@ -25,18 +25,18 @@ Tant que la nouvelle version du serveur tourne, l'ancienne ne doit jamais démar
 
 Quand : l'installation finie, attendez cinq minutes. L'ancien conteneur s'est alors arrêté, et le serveur a relu plusieurs fois l'état de la coupure (il le relit toutes les 10 secondes).
 
-1. **Le journal.** Le plus simple : dans le tableau de bord de Scalingo, l'onglet **Logs** ▲, comme pour allumer la version Chrome. Cherchez dans la page (Ctrl+F) la dernière ligne `roles prets`, puis lisez la suite comme dit plus bas. Si l'onglet ne la montre plus, passez par PowerShell : connectez-vous à Scalingo comme aux gestes 1 et 2 du guide « Le lien pour couper le jeu » ; tant que ce lien n'est pas fait, comme aux gestes 3 à 6 du guide « Le lien pour la personne d'Apple ». Puis tapez, en une ligne, et Entrée :
+1. **Le journal.** Le plus simple : dans le tableau de bord de Scalingo, l'onglet **Logs** ▲, comme pour allumer la version Chrome. Cherchez dans la page (Ctrl+F) « roles prets » ; s'il y en a plusieurs, prenez la ligne la plus basse. Cherchez ensuite « coupure », et lisez les lignes trouvées comme dit plus bas. Si vous ne trouvez pas « roles prets », cherchez « repli » : s'il y est, ce danger n'existe pas pour votre serveur. Si l'onglet ne montre ni l'un ni l'autre, passez par PowerShell : connectez-vous à Scalingo comme aux gestes 1 et 2 du guide « Le lien pour couper le jeu » ; tant que ce lien n'est pas fait, comme aux gestes 3 à 6 du guide « Le lien pour la personne d'Apple ». Puis tapez, en une ligne, et Entrée :
    ```
    .\scalingo.exe --region osc-fr1 --app elenchos logs --lines 1000 | Select-String "roles prets", "repli", "coupure"
    ```
    La fin de la ligne, à partir de `|`, est un filtre ▲ : il ne garde que les lignes qui contiennent `roles prets`, `repli` ou `coupure`. Il n'a pas été essayé.
 
-   ▲ Cherchez la dernière ligne qui contient `roles prets`. Après elle, aucune ligne ne doit contenir à la fois `"coupure"` et `"erreur"`, comme celle-ci : `{"evenement":"coupure","erreur":"42501"}`.
+   Cherchez la dernière ligne qui contient `roles prets`. Après elle, aucune ligne ne doit contenir à la fois `"coupure"` et `"erreur"`, comme celle-ci : `{"evenement":"coupure","erreur":"42501"}`.
    - Si vous ne trouvez aucune ligne `roles prets`, refaites la commande avec `--lines 5000` à la place de `--lines 1000`.
    - Si vous lisez `"repli"` au lieu de `roles prets` : ce danger n'existe pas pour votre serveur. Passez au geste 2.
    - Si rien ne s'affiche, même avec `--lines 5000`, ou si tout le journal s'affiche sans tri, le filtre ne marche peut-être pas. Retapez la commande sans lui, en vous arrêtant avant `|` : tout le journal s'affiche, et vous cherchez les mêmes lignes à l'œil.
 2. **Le lien de coupure**, dès qu'il existe (voir plus bas). Touchez-le sur votre iPhone, et ne touchez rien d'autre. La page doit dire « Le jeu est ouvert. » (ou « Le jeu est coupé depuis… », si vous l'aviez coupé).
-3. **Si l'un des deux manque** : redémarrez la nouvelle version (le geste qui répare), attendez cinq minutes, puis refaites les gestes 1 et 2. Si l'un manque encore, écrivez-nous ce que vous lisez, sans le lien.
+3. **Si l'un des deux manque** : redémarrez la nouvelle version (le geste qui répare), jamais entre 17h30 et 18h30, attendez cinq minutes, puis refaites les gestes 1 et 2. Si l'un manque encore, écrivez-nous ce que vous lisez, sans le lien.
 4. Si vous êtes passé par PowerShell : tapez `.\scalingo.exe logout`, puis Entrée. Fermez la fenêtre.
 
 ## L'ancienne version ignore la coupure
@@ -50,7 +50,7 @@ La version d'avant, celle qui est en ligne aujourd'hui (`38fffe7`), ne connaît 
 ## Cette mise en ligne (intégration 1)
 
 - **Le moment.** Mettez en ligne quand personne ne joue dans Chrome, jamais entre 17h30 et 18h30, ni pendant la relecture d'Apple. Pendant le chevauchement, une page Chrome qui s'ouvre peut prendre un morceau de la nouvelle version et un morceau de l'ancienne : le jeu peut alors ne pas s'afficher. Recharger la page répare.
-- **Le lien de coupure n'existe pas encore.** Vous le fabriquerez après cette mise en ligne, avec le guide « Le lien pour couper le jeu ». D'ici là, la seule façon de couper le jeu reste de mettre le serveur à zéro chez Scalingo, avec nous.
+- **Le lien de coupure n'existe pas encore.** Il se fabrique après cette mise en ligne, si vous le choisissez, avec le guide « Le lien pour couper le jeu ». D'ici là, la seule façon de couper le jeu reste de mettre le serveur à zéro chez Scalingo, avec nous.
 - **Pendant le chevauchement**, l'ancien conteneur répond encore aux joueurs, même si le jeu est coupé.
 - **Les pages déjà ouvertes dans Chrome** gardent l'ancienne version jusqu'à ce qu'on les recharge. D'ici là, elles ne suivent pas un « Me déconnecter » fait dans une autre page. Une page ouverte pendant le chevauchement, avec un morceau de chaque version, marche parfois. Dans ce cas, elle peut ne pas suivre un « Me déconnecter » fait ailleurs, jusqu'à ce qu'on la recharge.
 - **Une ligne tapée chez Scalingo** (`scalingo run`, comme pour le lien de la personne d'Apple) ignore la coupure : elle marche même jeu coupé.
