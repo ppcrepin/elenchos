@@ -864,7 +864,8 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
       rondEntier: d.scrollWidth <= d.clientWidth + 0.5 };
   })`) as Promise<{ vu: string; pseudo: string; rond: string; ligne: number; largeur: number; lignes: number; deborde: boolean;
     texte: { gauche: number; droite: number }; colle: number; rondEntier: boolean }[]>;
-  /** Entre deux noms voisins d'une même rangée, 8 px au moins ; chaque nom collé à son rond. */
+  /** Entre deux noms voisins d'une même rangée, 7,5 px mesurés au moins pour 8 px dessinés ; chaque nom collé à son rond,
+   *  à 0,5 px au plus (lotA-bande-details-da.md, partie 3). */
   const airEtColle = (l: Awaited<ReturnType<typeof lireVisages>>, cas: string) => {
     for (const [i, a] of l.entries()) {
       assert.ok(Math.abs(a.colle) <= 0.5, `${cas} : ${a.pseudo} à ${a.colle} px de son rond`);

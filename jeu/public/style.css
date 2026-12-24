@@ -542,8 +542,10 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .guess .face .nom { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   line-clamp: 2; }
 .guess .faces.une-ligne .face .nom { display: block; white-space: nowrap; text-overflow: ellipsis; }
-/* 8 px au moins entre deux noms voisins, pris dans la colonne ; le nom colle à son rond : les 2 px du visage passent
-   entre les rangées (lotA-captures-da.md, partie 3). La coupe mesure le nom sans cette marge (`couperLesNoms`). */
+/* 8 px dessinés entre deux noms voisins, 7,5 px mesurés au moins, pris dans la colonne ; le nom colle à son rond : les
+   2 px du visage passent entre les rangées (lotA-captures-da.md, partie 3 ; lotA-bande-details-da.md, partie 3 : ne
+   pas serrer, Chromium et WebKit n'arrondissent pas les largeurs de texte de la même façon). La coupe mesure le nom
+   sans cette marge (`couperLesNoms`). */
 .guess .face .nom { padding-inline: 4px; box-sizing: border-box; }
 .guess .faces .face { row-gap: 0; }
 .guess .faces { row-gap: 6px; }
