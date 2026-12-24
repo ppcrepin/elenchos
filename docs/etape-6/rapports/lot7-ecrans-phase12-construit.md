@@ -30,7 +30,7 @@ J'ai construit la règle du constat 2 avec deux précisions. Sans elles, la règ
   2. B, la dernière lecture, échoue ; l'échec n'est pas noté, puisque A a rangé quelque chose depuis le départ de B ;
   3. la lecture du cercle par A échoue ensuite, mais A n'est pas la dernière lecture ; son échec n'est pas noté non plus.
 - Personne ne note la panne, et l'écran attend pour toujours.
-- Avec ma variante, la dernière lecture laisse toujours un état final : le cercle, la panne avec « Réessayer », « pas encore servi », ou la sortie de la session.
+- Avec ma variante, la dernière lecture laisse bien un état final : le cercle, la panne avec « Réessayer », « pas encore servi », ou la sortie de la session. *Corrigé en phase 13, d'après le constructeur :* j'avais écrit qu'elle le laisse « toujours », et c'était faux. Une liste plus ancienne, rangée après elle, effaçait cette panne ou « pas encore servi ». Si son cercle échouait ensuite, l'écran restait vide, occupé, sans « Réessayer » (revue de la phase 12, constat 1, corrigé par `da18252`).
 - Le prix à payer est le cas (b) ci-dessous : la panne peut se montrer un instant, puis le cercle la remplace quand la réponse lente arrive.
 
 ## 1. Constat 1 : le test S3 était instable
