@@ -328,7 +328,7 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
         await page.getByRole('button', { name: 'Valider' }).click();
         await verifie(page, 'en_attendant');
         tout = await texte(page);
-        contient(tout, ['Le message de 18h', 'Pas de relance. Ton téléphone va demander ton accord.', 'Recevoir le message de 18h']);
+        contient(tout, ['Le message de 18h', 'Pas de relance. Ton téléphone va te demander ton accord.', 'Recevoir le message de 18h']);
         assert.ok(!tout.includes(m('Chaque soir à 18h, un message')), 'l’explication courte (UX, message-18h-depuis-l-icone-ux.md, point 2)');
         await capture(page, taille, '3-message');
         await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
@@ -887,7 +887,7 @@ describe('le message de 18h dans Chrome (C7)', () => {
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
     rienAffiche: 'Rien ne s’est affiché ? Garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
   };
-  const EXPLICATION = 'Pas de relance. Ton téléphone va demander ton accord.';
+  const EXPLICATION = 'Pas de relance. Ton téléphone va te demander ton accord.';
   /** Les phrases d'un bloc (le bloc du message, ou la partie « Message de 18h » des Réglages), telles qu'elles se lisent
    *  à l'écran, les espaces insécables ramenées à de simples espaces, majuscules comprises. */
   const phrases = (page: Page, ou: 'bloc' | 'reglages') => page.evaluate(`(() => {
