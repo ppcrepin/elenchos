@@ -66,6 +66,9 @@
 # un numéro plus grand à chaque envoi d'une même version (1.0). Un passage à blanc consomme un numéro sans rien envoyer :
 # les trous sont permis. Relancer une exécution (« Re-run ») garde son numéro : pour envoyer, lancer une nouvelle
 # exécution (« Run workflow »).
+# Avant de lancer la fabrication qui porte des écrans nouveaux : les numéros à écrire dans le serveur, avec elle et
+# jamais avant (PREMIERE_FABRICATION_DEFI_ARRETE, PREMIERE_FABRICATION_PHRASE_SANS_CURSEUR), sont dans la liste de
+# jeu/DECISIONS-TECHNIQUES.md, 1.10. Le plan B (app-testflight-manuelle.yml) suit la même liste.
 # Machine : macos-26 (arm64, machine standard, gratuite pour un dépôt public), Xcode 26.6 choisi explicitement. Option
 # « machine » : macos-26-intel (x64, même macOS 26 et même Xcode 26.6 d'après la liste des images de GitHub, lue le
 # 22 décembre 2026), pour le soir où GitHub ne trouve aucune machine arm64 (« not acquired […] capacity constraints »).

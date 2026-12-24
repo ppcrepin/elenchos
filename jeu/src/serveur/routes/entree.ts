@@ -86,8 +86,9 @@ export const DUREE_LIEN_CREATEUR_MS = 7 * 24 * 3_600_000;
  *  constat 3). Une application installée avant ne connaît pas cet état : elle ne montrerait aucun écran. Elle reçoit
  *  donc `dehors`, ce qu'elle recevait avant lui, et montre l'accueil. null : aucune fabrication de l'application ne le
  *  connaît encore. Le numéro s'écrit ici, dans un changement relu, quand la fabrication qui porte les écrans du lot 7
- *  part sur TestFlight ; ses numéros ne font que monter (`.github/workflows/app-testflight.yml`), donc toutes les
- *  suivantes le connaissent aussi. */
+ *  part sur TestFlight, jamais avant (Juridique) ; ses numéros ne font que monter (`.github/workflows/app-testflight.yml`),
+ *  donc toutes les suivantes le connaissent aussi. Sur la liste du départ d'une fabrication : DECISIONS-TECHNIQUES.md,
+ *  1.10. */
 export const PREMIERE_FABRICATION_DEFI_ARRETE: number | null = null;
 
 /** La première génération des écrans de la porte web (en-tête `Elenchos-Ecrans`, CONTRAT.md, partie 12, C3) qui

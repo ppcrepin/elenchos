@@ -216,6 +216,11 @@ Les migrations sont des fichiers SQL numérotés (`src/base/migrations/`), joué
 - Le numéro de version reste « 1.0 » pendant tout le test : Apple ne relit en entier que la première fabrication d'une version (plan, 2.1, vérifié).
 - Le numéro de fabrication est `github.run_number` de `app-testflight.yml`, qui ne fait que monter. Relancer une exécution (« Re-run ») garderait son numéro, qu'Apple refuserait : on lance toujours une nouvelle exécution. Le projet iOS du dépôt porte 1, que garde la fabrication du simulateur.
 - **Les fabrications expirent au bout de 90 jours** dans TestFlight : une nouvelle fabrication part donc au moins tous les deux mois, même sans correction.
+- **Au départ d'une fabrication, la liste des numéros à écrire** (intégration 3 ; revue de code de sa partie 3, remarque e). Le serveur ne sert un état ou une forme nouvelle qu'à une application qui sait la dessiner : à partir du numéro de fabrication écrit dans son code. Tant qu'un numéro vaut `null`, aucune application ne la reçoit, celle de cette version comprise ; la page de la porte web, elle, la reçoit déjà (`Elenchos-Ecrans`, `CONTRAT.md`, partie 12, C3). Aujourd'hui, deux numéros :
+  - `PREMIERE_FABRICATION_DEFI_ARRETE` (`src/serveur/routes/entree.ts`) : l'écran du défi arrêté, « Ce lien ne marche plus » ;
+  - `PREMIERE_FABRICATION_PHRASE_SANS_CURSEUR` (`src/serveur/routes/revelation.ts`) : la phrase de la semaine sans curseur.
+
+  **On ne les écrit qu'avec la fabrication qui porte ces écrans, jamais avant** (Juridique) : dans la version même que cette fabrication fabrique, le numéro qu'elle va prendre (le prochain numéro d'exécution d'`app-testflight.yml` ; 1000 de plus pour `app-testflight-manuelle.yml`). Écrit avant, il ferait servir à une application d'avant ce qu'elle ne sait pas dessiner. Trop grand, il ne fait que retarder ces écrans d'une fabrication. Un écran nouveau qui a la même garde ajoute son numéro à cette liste.
 
 ### 1.11 Les tests et le contrôle
 
