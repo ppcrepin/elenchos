@@ -105,6 +105,11 @@ function serveur(o: {
         return enveloppe(revelationDe(faits as 1, c.pari));
       }
       case 'GET /api/entree/bilan': return enveloppe(bilan());
+      // Rejoindre, au bout du défi d'un joueur inscrit, comme le vrai serveur (routes/compte.ts) : sans cette route, le
+      // refus mettait fin au défi, l'état relu rouvrait le lien, et Rejoindre ne restait à l'écran que quelques
+      // millisecondes : le test ne le voyait pas toujours (revue des phases 3 et 4 du lot 7 écrans, remarque 8).
+      case 'GET /api/rejoindre': return session === 'compte' && faits >= 3 ? enveloppe({ invitant: THOMAS, pseudo: 'Lea', pseudoPris: false, obstacle: null })
+        : erreur('etape_incorrecte', 409);
       default: return erreur('introuvable', 404);
     }
   };
@@ -466,7 +471,12 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       // Le bouton attend la fin d'un échange (`aria-disabled`) : on le touche une fois actif (revue de code de « Moi,
       // réduit », constat 10 : un toucher pendant l'attente était perdu, une fois sur sept environ).
       await o.page.getByRole('button', { name: 'Continuer' }).and(o.page.locator(':not([aria-disabled="true"])')).click();
-      await attendreEcran(o.page, 'rejoindre');
+      // Rejoindre, chargé, et qui reste : le cercle de Thomas, sous son pseudo.
+      await attendreEcranCharge(o.page, 'rejoindre');
+      assert.ok((await texte(o.page)).includes(m('Le cercle de Thomas')));
+      await o.page.waitForTimeout(300);
+      await attendreEcranCharge(o.page, 'rejoindre');
+      assert.equal(await o.page.getByRole('button', { name: 'Rejoindre', exact: true }).count(), 1);
     } finally {
       await o.fermer();
     }
