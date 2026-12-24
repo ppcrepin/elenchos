@@ -379,7 +379,7 @@ button.listrow { cursor: pointer; min-height: 44px; }
 
 /* Aujourd'hui revu (24 décembre 2026, lot A ; docs/etape-6/rapports/aujourdhui-revu-ux-da.md, parties 1.4 et 1.5).
    L'attente de 18h (2.5, 1.13) en quatre blocs, sans cadre à double filet ; aucune couleur ni police nouvelle. */
-/* « Finir / Revoir la révélation › » à droite de l'en-tête, sur sa rangée (Deviner, Répondre, En attendant) */
+/* « Finir / Revoir la révélation › » à droite, sur la ligne de l'en-tête (Deviner, Répondre, En attendant) */
 .hd > .rouvrir { width: auto; flex: none; border: 0; font-size: 0.85rem; color: var(--ink); text-decoration: underline;
   text-underline-offset: 3px; white-space: nowrap; }
 /* sa cible de 44 px déborde de la rangée sans la grandir, comme « Relire » sur la ligne d'hier : l'en-tête garde la
@@ -429,7 +429,7 @@ button.listrow { cursor: pointer; min-height: 44px; }
    sur l'attente (tout y est fait) */
 [data-ecran="deviner"] .steps, [data-ecran="en_attendant"] .steps { display: none; }
 /* les très petites hauteurs (un Android de 360 × 640 dans Chrome) : on resserre encore, sans rien retirer */
-/* Le message du réseau dans la rangée de l'en-tête d'Aujourd'hui, à la hauteur du titre qu'il remplace ; le titre reste
+/* Le message du réseau dans la ligne de l'en-tête d'Aujourd'hui, à la hauteur du titre qu'il remplace ; le titre reste
    pour VoiceOver, caché à l'œil (derniers-defilements-ux.md, partie 3 a ; composants.js, `placerLeReseau`). */
 .hd > .reseau-entete { margin-block: 0; flex: 1 1 auto; min-width: 0; min-height: calc(1.3rem * 1.25); display: flex; align-items: center;
   font-size: 0.85rem; line-height: 1.25; }

@@ -1050,6 +1050,21 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
       } finally {
         await o2.fermer();
       }
+      // Sans réseau, rien ne se dispute : le message dans la ligne de l'en-tête, « Rien à deviner… » dans la ligne d'avis.
+      const srv3 = serveur({ avant: avec(['Voisins']) });
+      const o3 = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv3.repondre });
+      try {
+        await attendreEcran(o3.page, 'deviner');
+        await attendre(async () => (await laLigne(o3.page)).rien);
+        await o3.page.evaluate("Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false }); window.dispatchEvent(new Event('offline'))");
+        await o3.page.waitForSelector('.hd > .reseau-entete');
+        assert.equal(await o3.page.locator('.hd > .reseau-entete').innerText(), 'Pas de connexion. Elenchos réessaie tout seul.');
+        const l = await laLigne(o3.page);
+        assert.deepEqual([l.texte, l.rien], ['Rien à deviner dans Voisins aujourd’hui.', true]);
+        assert.equal(await o3.page.locator('section.ecran .avis-ligne.reseau-sur-place').count(), 0);
+      } finally {
+        await o3.fermer();
+      }
     });
   });
 

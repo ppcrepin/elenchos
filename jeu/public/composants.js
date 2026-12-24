@@ -250,7 +250,20 @@ export function bandeauReseau(sorte) {
 /** @param {'hors_ligne' | 'injoignable'} sorte */
 const phraseDuReseau = (sorte) => t(sorte === 'hors_ligne' ? COMMUN.reseau.bandeau : COMMUN.reseau.injoignable);
 
-/** Les trois étapes d'Aujourd'hui : le message du réseau y prend la rangée de l'en-tête. */
+/*
+ * L'ORDRE DES DEUX LIGNES PARTAGÉES, une seule règle (revue de Cohérence du quatrième tour du lot A, partie 2) : quand
+ * deux phrases veulent la même ligne, la première de la liste la prend, les autres attendent.
+ * - La ligne d'avis de Deviner : le message d'un geste (« Pas encore envoyé… », « Trop de demandes… »), puis la phrase
+ *   de retour du défi, puis « Rien à deviner dans {nom} aujourd'hui. » (ecrans/deviner.js, `ligneDAvis`).
+ * - La ligne d'avis des écrans de passage : le message d'un geste, puis le message du réseau (`placerLeReseau`).
+ * - La ligne de l'en-tête des trois étapes : le message du réseau ou du serveur muet (`placerLeReseau`), puis « Tu as
+ *   rejoint {nom}. » ou « Ton cercle {nom} est créé. », sur l'attente (ecrans/cercles.js, `ligneArrivee`), puis
+ *   « Aujourd'hui · {jour} ».
+ * Sur Deviner sans réseau, rien ne se dispute : le message du réseau est dans l'en-tête, « Rien à deviner… » dans la
+ * ligne d'avis. Les états du système portent le dessin du bandeau (`.reseau-sur-place`), jamais les phrases du jeu.
+ */
+
+/** Les trois étapes d'Aujourd'hui : le message du réseau y prend la ligne de l'en-tête. */
 const RESEAU_DANS_L_EN_TETE = Object.freeze(['deviner', 'repondre', 'en_attendant']);
 /** Les écrans de passage sans en-tête : la raison de Répondre et celle du défi, le pari, la révélation du défi, et la
  *  réponse reprise du défi. Le message y prend la ligne d'avis. */
@@ -258,7 +271,7 @@ const RESEAU_DANS_L_AVIS = Object.freeze(['raison', 'entree_raison', 'entree_par
 
 /**
  * Le message du réseau (N18), à une place qui existe déjà, sans en ajouter (derniers-defilements-ux.md, partie 3) :
- * - sur les trois étapes d'Aujourd'hui, il prend la rangée de l'en-tête, à sa hauteur : il remplace « Aujourd'hui ·
+ * - sur les trois étapes d'Aujourd'hui, il prend la ligne de l'en-tête, à sa hauteur : il remplace « Aujourd'hui ·
  *   {jour} », qui reste dans la page pour VoiceOver, caché à l'œil, et « Revoir / Finir la révélation › », qui ne
  *   s'ouvrirait pas sans réseau ; tout revient avec le réseau ;
  * - sur les écrans de passage sans en-tête, il s'écrit dans la ligne d'avis réservée au-dessus du bouton ; si un geste

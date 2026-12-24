@@ -276,7 +276,7 @@ describe('l’attente de 18h, revue (partie 1.4)', () => {
 
 describe('l’en-tête d’Aujourd’hui : la ligne de la révélation à droite, celle du défi dessous (partie 1.6)', () => {
   // La ligne du défi sur Répondre et l'attente, plus sur Deviner (lotA-revue-reponses-ux.md, 2 b).
-  test('deviner : « Finir la révélation › » sur la rangée de l’en-tête, et pas de ligne du défi', async () => {
+  test('deviner : « Finir la révélation › » sur la ligne de l’en-tête, et pas de ligne du défi', async () => {
     const o = await ouvrir(deviner({ revoirRevelation: 'finir' }), { format: SE, accord: 'deja', defi: true });
     try {
       await attendreEcran(o.page, 'deviner');
@@ -291,7 +291,7 @@ describe('l’en-tête d’Aujourd’hui : la ligne de la révélation à droite
     }
   });
   for (const [nom, a] of [['repondre', repondre({ revoirRevelation: 'finir' })], ['en_attendant', attente({}, { revoirRevelation: 'finir' })]] as const) {
-    test(`${nom} : « Finir la révélation › » sur la rangée de l’en-tête, « Défi de Thomas à finir › » juste dessous`, async () => {
+    test(`${nom} : « Finir la révélation › » sur la ligne de l’en-tête, « Défi de Thomas à finir › » juste dessous`, async () => {
       const o = await ouvrir(a, { format: SE, accord: 'deja', defi: true });
       try {
         await attendreEcran(o.page, nom);
@@ -334,7 +334,7 @@ describe('l’en-tête d’Aujourd’hui : la ligne de la révélation à droite
     });
   }
 
-  test('sans ligne de la révélation : l’en-tête seul sur sa rangée, la ligne du défi dessous', async () => {
+  test('sans ligne de la révélation : l’en-tête seul sur sa ligne, la ligne du défi dessous', async () => {
     const o = await ouvrir(attente(), { accord: 'deja', defi: true });
     try {
       await attendreEcran(o.page, 'en_attendant');

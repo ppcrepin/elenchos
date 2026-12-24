@@ -189,7 +189,7 @@ export function ongletAujourdhui(vue, g, onglets) {
     : etape.type === 'repondre' ? dessinerRepondre(vue, g, r.aujourdhui, etape, onglets)
       : dessinerEnAttendant(vue, g, r.aujourdhui, etape, onglets);
   // En haut d'Aujourd'hui, jusqu'au 18h suivant (E3) : sur les trois étapes, pas sur leurs écrans de passage (la raison,
-  // un refus après 18h, la réponse en retard). À droite de l'en-tête, sur sa rangée : une rangée de 44 px de moins sur
+  // un refus après 18h, la réponse en retard). À droite, sur la ligne de l'en-tête : une rangée de 44 px de moins sur
   // chaque étape, de 18h au 18h suivant (aujourdhui-revu-ux-da.md, partie 1.4) ; sans en-tête, en haut, comme avant.
   const ligne = r.aujourdhui.revoirRevelation;
   if (ligne !== null && ['deviner', 'repondre', 'en_attendant'].includes(e.dataset.ecran ?? '')) {

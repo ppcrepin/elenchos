@@ -2,7 +2,7 @@
 // derniers-defilements-ux.md, partie 3 ; composants.js, `placerLeReseau`), dans Chromium, avec un répondeur à la place
 // du serveur :
 // - sur les trois étapes d'Aujourd'hui (Deviner, le texte de Répondre, l'attente), « Pas de connexion. Elenchos réessaie
-//   tout seul. » prend la rangée de l'en-tête, à sa hauteur, sur une ligne ; le titre reste dans la page pour
+//   tout seul. » prend la ligne de l'en-tête, à sa hauteur, sur une ligne ; le titre reste dans la page pour
 //   VoiceOver, caché à l'œil ; « Revoir la révélation › » s'en va ; tout revient avec le réseau ; rien ne défile de
 //   plus qu'avec le réseau ;
 // - sur les écrans de passage sans en-tête (la raison de Répondre et celle du défi, le pari, la révélation du défi, la
@@ -132,7 +132,7 @@ const bandes = (page: Page) => page.evaluate(`(() => {
     return { texte: e.textContent, dessin: s.backgroundColor === fond && s.outlineStyle === 'solid' && s.outlineWidth === '1px' && Math.round(r.left) === 0 && Math.round(r.right) === innerWidth }; });
 })()`) as Promise<{ texte: string; dessin: boolean }[]>;
 
-describe('sur les trois étapes d’Aujourd’hui, le message du réseau prend la rangée de l’en-tête', () => {
+describe('sur les trois étapes d’Aujourd’hui, le message du réseau prend la ligne de l’en-tête', () => {
   const ETAPES: [string, Aujourdhui][] = [['deviner', DEVINER], ['repondre', REPONDRE], ['en_attendant', ATTENTE]];
   for (const f of [SE, A640]) {
     test(`${f.nom} : une ligne, à la hauteur du titre ; le titre pour VoiceOver ; « Revoir » s’en va, puis tout revient ; rien ne défile de plus`, async () => {
@@ -150,7 +150,7 @@ describe('sur les trois étapes d’Aujourd’hui, le message du réseau prend l
           const hors = await lire(o.page);
           assert.deepEqual(hors.message, { texte: HORS, role: 'status', live: 'polite', lignes: 1 }, nom);
           assert.deepEqual(await bandes(o.page), [{ texte: HORS, dessin: true }], `${nom} : le dessin du bandeau`);
-          assert.equal(hors.hd, avant.hd, `${nom} : la rangée garde sa hauteur`);
+          assert.equal(hors.hd, avant.hd, `${nom} : la ligne garde sa hauteur`);
           assert.equal(hors.libre, avant.libre, `${nom} : la place libre ne change pas`);
           assert.ok(hors.libre >= 0, `${nom} : ${hors.libre}`);
           assert.equal(hors.titreVu, false, nom);
@@ -177,7 +177,7 @@ describe('sur les trois étapes d’Aujourd’hui, le message du réseau prend l
   }
 
   test('le serveur muet prend la même place, et sa phrase, sur une ligne aux deux largeurs ; les autres onglets gardent le bandeau en haut', async () => {
-    // Sa phrase tient sur une ligne (lotA-trois-defilements-ux.md, cas 1) : la rangée de l'en-tête garde sa hauteur.
+    // Sa phrase tient sur une ligne (lotA-trois-defilements-ux.md, cas 1) : la ligne de l'en-tête garde sa hauteur.
     for (const f of [A640, SE]) {
       const { s, api } = repondeur(DEVINER, f.porte === 'web');
       const o = await ouvrir(f, api);
@@ -192,7 +192,7 @@ describe('sur les trois étapes d’Aujourd’hui, le message du réseau prend l
         const l = await lire(o.page);
         assert.equal(l.message?.texte, MUET, f.nom);
         assert.equal(l.message?.lignes, 1, f.nom);
-        assert.equal(l.hd, avant.hd, `${f.nom} : la rangée garde sa hauteur`);
+        assert.equal(l.hd, avant.hd, `${f.nom} : la ligne garde sa hauteur`);
       } finally {
         await o.fermer();
       }
