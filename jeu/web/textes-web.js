@@ -56,9 +56,11 @@ export const WEB = Object.freeze({
    *  titre. `explication` prévient de la fenêtre d'accord, qui suit le toucher (accord-message-prevenir-ux.md, partie
    *  1.3). Elle ne nomme pas Chrome : sur Android 13 et suivants, dans la fenêtre de l'icône, et dans un onglet une fois
    *  l'icône posée, la fenêtre est celle d'Android, au nom d'Elenchos (chrome-depuis-l-icone-notifications.md, partie 2,
-   *  « Une phrase voisine » ; le repli d'UX, tranché par délégation le 24 décembre 2026). */
+   *  « Une phrase voisine » ; le repli d'UX, tranché par délégation le 24 décembre 2026). Sans « te » depuis le
+   *  troisième tour du lot A, pour tenir sur une ligne en 360 de large (derniers-defilements-ux.md, partie 2) : elle
+   *  n'est plus mot pour mot celle de l'iPhone, qui garde « te ». */
   message: Object.freeze({
-    explication: 'Pas de relance. Ton téléphone va te demander ton accord.',
+    explication: 'Pas de relance. Ton téléphone va demander ton accord.',
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
     rienAffiche: 'Rien ne s’est affiché ? Touche l’icône à gauche de l’adresse, puis Notifications.',
     impossible: 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome. Tu peux jouer quand même : ouvre Elenchos après 18h pour la révélation.',
