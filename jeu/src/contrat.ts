@@ -702,6 +702,11 @@ export type EtapeEnAttendant = {
    *  réponses. » (maquette 5.10 ; D-115 point 9 ; cinq-ecarts-construits-ux.md, point 5). Ajout du 24 décembre 2026,
    *  lot A. Optionnel : une fabrication plus ancienne l'ignore ; sans lui, l'écran garde la ligne, comme avant. */
   readonly moinsDeTrois?: boolean;
+  /** Le nombre de ses cercles, endormis compris. Le repère ne le dit pas : un cercle endormi n'y figure pas (règle 5), et
+   *  quand aucun cercle n'a trois membres, tous dorment. Avec `bandeau: 'cercle_incomplet'` et plus d'un cercle, le bas
+   *  de l'écran ne dit que « Il faut trois joueurs pour deviner. » (quatre-derniers-defilements-ux.md, cas 1 b). Ajout
+   *  du 24 décembre 2026, lot A. Optionnel : sans lui, l'écran garde la raison d'inviter, comme avant. */
+  readonly nombreDeCercles?: number;
   /** « Déjà joué aujourd'hui », un groupe par cercle éveillé, dans l'ordre d'entrée ; un cercle où personne n'a joué
    *  n'y figure pas, et la ligne disparaît si aucun (E10). Jamais qui n'a pas joué. */
   readonly dejaJoue: readonly { readonly cercle: string; readonly visages: readonly Visage[] }[];

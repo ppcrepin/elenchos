@@ -441,3 +441,79 @@ describe('l’attente d’un cercle qui dort et d’un cercle de moins de trois 
     }
   }
 });
+
+describe('l’attente quand aucun cercle n’a trois membres, avec plusieurs cercles (quatre-derniers-defilements-ux.md, cas 1)', () => {
+  // a) Une seule ligne « déjà joué » : les ronds côte à côte, une phrase sans nom de cercle ; un même pseudo, une fois.
+  // b) Avec plusieurs cercles, le bas ne dit que « Il faut trois joueurs pour deviner. », puis « Inviter un proche » ;
+  //    avec un seul, la raison d'inviter reste (le describe précédent). Le serveur dit le nombre de cercles
+  //    (`nombreDeCercles`) : le repère ne le peut pas, un cercle endormi n'y figure pas.
+  // Mesuré aussi, hors des tests : trois pseudos de 24 caractères, avec le vote, « Revoir », le défi et le message,
+  // dépassent de 8 px sur l'iPhone SE et de 13 px en 360 × 640 (la phrase prend trois lignes) ; sans ces trois-là, ils
+  // tiennent (97 et 67 px de reste). Nommé dans le rapport du second tour du lot A.
+  const A640: Format = { nom: 'Android 360 × 640', porte: 'web', ecran: { width: 360, height: 640 }, zones: null };
+  const LEA = v('m-lea', 'Léa', 'L');
+  const ZOE = v('m-zoe', 'Zoé', 'Z');
+  const leBas = (page: Page) => page.locator('section.ecran > .bas > *').evaluateAll((l) => l.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()));
+  const lesDeja = (page: Page) => page.locator('section.ecran .deja').evaluateAll((l) => l.map((d) => ({
+    ronds: [...d.querySelectorAll('.pile .dot')].map((r) => r.textContent),
+    phrase: (d.querySelector('p')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+  })));
+  const lourd = { compteARebours: 'revelation' as const, ceSoir: 'vote' as const };
+  const CAS: { cas: string; a: Aujourdhui; defi?: boolean; deja: { ronds: string[]; phrase: string }[] }[] = [
+    { cas: 'deux cercles de moins de trois',
+      a: incomplet({ nombreDeCercles: 2, moinsDeTrois: true, dejaJoue: [{ cercle: 'Famille', visages: [THOMAS] }, { cercle: 'Amis', visages: [LEA] }] }),
+      deja: [{ ronds: ['T', 'L'], phrase: 'Thomas et Léa ont déjà joué.' }] },
+    { cas: 'trois cercles de moins de trois, le vote, « Revoir la révélation », le défi et le message',
+      a: incomplet({ ...lourd, nombreDeCercles: 3, moinsDeTrois: true, dejaJoue: [{ cercle: 'Famille', visages: [THOMAS] }, { cercle: 'Amis', visages: [LEA] }, { cercle: 'Club', visages: [ZOE] }] },
+        { revoirRevelation: 'revoir' }),
+      defi: true, deja: [{ ronds: ['T', 'L', 'Z'], phrase: 'Thomas, Léa et Zoé ont déjà joué.' }] },
+    { cas: 'un cercle qui dort et un cercle de deux, le vote, « Revoir la révélation », le défi et le message',
+      a: incomplet({ ...lourd, nombreDeCercles: 2, moinsDeTrois: false, dejaJoue: [{ cercle: 'Famille', visages: [THOMAS, LEA] }, { cercle: 'Duo', visages: [ZOE] }] },
+        { revoirRevelation: 'revoir' }),
+      defi: true, deja: [{ ronds: ['T', 'L', 'Z'], phrase: 'Thomas, Léa et Zoé ont déjà joué.' }] },
+    { cas: 'Léa dans deux cercles : nommée une fois, un seul rond',
+      a: incomplet({ nombreDeCercles: 2, moinsDeTrois: true, dejaJoue: [{ cercle: 'Famille', visages: [THOMAS, LEA] }, { cercle: 'Amis', visages: [v('m-lea-2', 'Léa', 'LE')] }] }),
+      deja: [{ ronds: ['T', 'L'], phrase: 'Thomas et Léa ont déjà joué.' }] },
+    { cas: 'deux cercles, personne n’a joué',
+      a: incomplet({ nombreDeCercles: 2, moinsDeTrois: true, dejaJoue: [] }), deja: [] },
+  ];
+  for (const f of [SE, A640, A360]) {
+    for (const theme of ['clair', 'sombre'] as Theme[]) {
+      test(`${f.nom}, ${theme} : une ligne « déjà joué » sans nom de cercle, « Il faut trois joueurs pour deviner. » seule, rien sous le pli`, async () => {
+        for (const x of CAS) {
+          const o = await ouvrir(x.a, { format: f, theme, ...(x.defi ? { defi: true } : {}) });
+          try {
+            await attendreEcran(o.page, 'en_attendant');
+            await posee(o.page);
+            assert.deepEqual(await lesDeja(o.page), x.deja, x.cas);
+            assert.deepEqual(await leBas(o.page), ['Il faut trois joueurs pour deviner.', 'Inviter un proche'], x.cas);
+            const texte = un(await o.page.locator('section.ecran').innerText());
+            for (const nom of ['Famille', 'Amis', 'Club', 'Duo']) assert.ok(!texte.includes(nom), `${x.cas} : pas de « ${nom} »`);
+            assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, x.cas);
+            assert.deepEqual(await verifierEcran(o.page), [], x.cas);
+            assert.deepEqual(o.erreurs, [], x.cas);
+          } finally {
+            await o.fermer();
+          }
+        }
+      });
+    }
+  }
+
+  test('iPhone 15, clair : avec un seul cercle, ou sans le champ (un serveur plus ancien), la raison d’inviter reste', async () => {
+    const RAISON = 'Invite un proche : il essaiera de deviner tes 3 premières réponses.';
+    for (const a of [
+      incomplet({ nombreDeCercles: 1, moinsDeTrois: true }),
+      incomplet({ moinsDeTrois: true, dejaJoue: [{ cercle: 'Famille', visages: [THOMAS] }, { cercle: 'Amis', visages: [LEA] }] }),
+    ]) {
+      const o = await ouvrir(a);
+      try {
+        await attendreEcran(o.page, 'en_attendant');
+        assert.deepEqual(await leBas(o.page), [`Il faut trois joueurs pour deviner. ${RAISON}`, 'Inviter un proche']);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    }
+  });
+});

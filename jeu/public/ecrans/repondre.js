@@ -407,9 +407,23 @@ function listeDesNoms(n) {
 /** Qui a déjà joué (E10), un groupe par cercle, dans l'ordre d'entrée : les ronds, petits, sur une rangée (cinq au
  *  plus, cachés à VoiceOver), puis une phrase qui dit les noms (« Hugo et Inès ont déjà joué. ») ; avec plusieurs
  *  cercles, son nom en tête (« Famille · Hugo et Inès ont déjà joué. »). Jamais qui n'a pas joué ; rien si personne n'a
- *  joué (aujourdhui-revu-ux-da.md, parties 1.4 et 1.5). @param {Aujourdhui} a @param {EtapeEnAttendant} etape */
+ *  joué (aujourdhui-revu-ux-da.md, parties 1.4 et 1.5).
+ *  Quand aucun cercle n'a trois membres (`cercle_incomplet`), une seule ligne : les ronds côte à côte, une seule phrase,
+ *  sans nom de cercle (« Thomas, Léa et Zoé ont déjà joué. ») ; un cercle de deux n'a qu'un proche, et le joueur sait
+ *  lequel (quatre-derniers-defilements-ux.md, cas 1 a). Un même pseudo n'y est nommé qu'une fois. L'écran ne peut pas
+ *  reconnaître un même proche d'un cercle à l'autre : son identifiant change de cercle en cercle (P-01), et son pseudo
+ *  n'est unique que dans un cercle (E7). Deux homonymes de deux cercles sont donc nommés une fois : la phrase reste
+ *  vraie. @param {Aujourdhui} a @param {EtapeEnAttendant} etape */
 function dejaJoue(a, etape) {
   if (etape.dejaJoue.length === 0) return null;
+  if (a.bandeau === 'cercle_incomplet' && etape.dejaJoue.length > 1) {
+    const vus = new Set();
+    const visages = etape.dejaJoue.flatMap((groupe) => groupe.visages).filter((v) => !vus.has(v.pseudo) && vus.add(v.pseudo));
+    const noms = visages.map((v) => v.pseudo);
+    return h('div', { classe: 'deja' },
+      h('span', { classe: 'pile', 'aria-hidden': 'true' }, visages.slice(0, 5).map((v) => h('span', { classe: 'dot' }, v.rond))),
+      h('p', { classe: 'p' }, remplir(noms.length === 1 ? R.attente.dejaJoueUn : R.attente.dejaJouePlusieurs, { noms: listeDesNoms(noms) })));
+  }
   const plusieurs = a.repere.cercles.length > 0;
   return etape.dejaJoue.map((groupe) => {
     const noms = groupe.visages.map((v) => v.pseudo);
@@ -464,9 +478,12 @@ export function dessinerEnAttendant(vue, g, a, etape, onglets) {
     // Elle est vraie : tout invité devine d'abord les trois réponses d'entrée de qui l'invite (règle 15 ; routes/entree.ts,
     // le défi). Dans un cercle qui dort (5.10), « Il faut trois joueurs pour deviner. » seule : la raison parle à qui
     // n'a jamais invité (cinq-ecarts-construits-ux.md, point 5). Le serveur distingue les deux cas comme pour Répondre
-    // (`moinsDeTrois` ; D-115 point 9) ; sans le champ, la raison reste. 2.5 n'a pas de bouton principal.
+    // (`moinsDeTrois` ; D-115 point 9). Avec plusieurs cercles, la phrase seule aussi : « tes 3 premières réponses » ne
+    // dit plus de quel cercle on parle (`nombreDeCercles` ; quatre-derniers-defilements-ux.md, cas 1 b). Sans ces
+    // champs, la raison reste. 2.5 n'a pas de bouton principal.
     bas: incomplet ? [
-      h('p', { classe: 'small raison-inviter' }, etape.moinsDeTrois === false ? t(M.cercle.incomplet) : `${t(M.cercle.incomplet)} ${t(R.attente.inviterRaison)}`),
+      h('p', { classe: 'small raison-inviter' }, etape.moinsDeTrois === false || (etape.nombreDeCercles ?? 1) > 1
+        ? t(M.cercle.incomplet) : `${t(M.cercle.incomplet)} ${t(R.attente.inviterRaison)}`),
       btn1(R.attente.inviter, () => ouvrirInviter(g, null, 'aujourdhui'), { inactif: vue.occupe }),
     ] : null,
   });

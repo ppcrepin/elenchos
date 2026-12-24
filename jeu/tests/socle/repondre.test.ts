@@ -256,8 +256,9 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
     assert.deepEqual(Object.keys(r.json.donnees).sort(), ['aujourdhui', 'enRetard']);
     assert.equal(r.json.donnees.enRetard, null);
     const e = r.json.donnees.aujourdhui.etape;
-    assert.deepEqual(Object.keys(e).sort(), ['ceSoir', 'compteARebours', 'dejaJoue', 'moinsDeTrois', 'phraseDuJour', 'type']);
+    assert.deepEqual(Object.keys(e).sort(), ['ceSoir', 'compteARebours', 'dejaJoue', 'moinsDeTrois', 'nombreDeCercles', 'phraseDuJour', 'type']);
     assert.equal(e.moinsDeTrois, false, 'Famille et Amis ont trois membres');
+    assert.equal(e.nombreDeCercles, 2, 'Hugo est dans Famille et dans Amis');
     assert.equal(e.type, 'en_attendant');
     assert.equal(r.json.donnees.aujourdhui.repere.repondre, 'fait');
     // Chiffrée, liée à sa ligne : en base, ni la position ni la raison en clair ; à l'heure.
@@ -479,10 +480,10 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
   test('sans texte ce jour-là (avant le premier jour) : En attendant, sans phrase, « Nouveau texte dans … »', async () => {
     horloge.regler(instantParis('2027-02-13', 12, 0));
     const x = await aujourdhui(J.marie as Joueur);
-    assert.deepEqual(x.etape, { type: 'en_attendant', phraseDuJour: null, compteARebours: 'nouveau_texte', ceSoir: null, moinsDeTrois: false, dejaJoue: [] });
+    assert.deepEqual(x.etape, { type: 'en_attendant', phraseDuJour: null, compteARebours: 'nouveau_texte', ceSoir: null, moinsDeTrois: false, nombreDeCercles: 1, dejaJoue: [] });
     // Duo n'a que deux membres : un cercle de moins de trois, pas un cercle qui dort (la règle de Répondre, 1.12).
     const z = await aujourdhui(J.zoe as Joueur);
-    assert.deepEqual([z.etape.type, z.etape.moinsDeTrois, z.bandeau], ['en_attendant', true, 'cercle_incomplet']);
+    assert.deepEqual([z.etape.type, z.etape.moinsDeTrois, z.etape.nombreDeCercles, z.bandeau], ['en_attendant', true, 1, 'cercle_incomplet']);
     assert.equal((await ouvrir(J.marie as Joueur, 'T04')).json.erreur, 'etape_incorrecte', 'pas encore ouvert');
   });
 
