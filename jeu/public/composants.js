@@ -237,8 +237,44 @@ export function feuille(contenu, o) {
 
 /** Le bandeau du réseau (N18) : en haut, lu par VoiceOver dès qu'il apparaît. @param {'hors_ligne' | 'injoignable'} sorte */
 export function bandeauReseau(sorte) {
-  return h('div', { classe: 'bandeau-reseau', role: 'status', 'aria-live': 'polite' },
-    t(sorte === 'hors_ligne' ? COMMUN.reseau.bandeau : COMMUN.reseau.injoignable));
+  return h('div', { classe: 'bandeau-reseau', role: 'status', 'aria-live': 'polite' }, phraseDuReseau(sorte));
+}
+
+/** @param {'hors_ligne' | 'injoignable'} sorte */
+const phraseDuReseau = (sorte) => t(sorte === 'hors_ligne' ? COMMUN.reseau.bandeau : COMMUN.reseau.injoignable);
+
+/** Les trois étapes d'Aujourd'hui : le message du réseau y prend la rangée de l'en-tête. */
+const RESEAU_DANS_L_EN_TETE = Object.freeze(['deviner', 'repondre', 'en_attendant']);
+/** Les écrans de passage sans en-tête : la raison de Répondre et celle du défi, le pari, la révélation du défi, et la
+ *  réponse reprise du défi. Le message y prend la ligne d'avis. */
+const RESEAU_DANS_L_AVIS = Object.freeze(['raison', 'entree_raison', 'entree_pari', 'entree_revele', 'entree_reprise']);
+
+/**
+ * Le message du réseau (N18), à une place qui existe déjà, sans en ajouter (derniers-defilements-ux.md, partie 3) :
+ * - sur les trois étapes d'Aujourd'hui, il prend la rangée de l'en-tête, à sa hauteur : il remplace « Aujourd'hui ·
+ *   {jour} », qui reste dans la page pour VoiceOver, caché à l'œil, et « Revoir / Finir la révélation › », qui ne
+ *   s'ouvrirait pas sans réseau ; tout revient avec le réseau ;
+ * - sur les écrans de passage sans en-tête, il s'écrit dans la ligne d'avis réservée au-dessus du bouton ; si un geste
+ *   a échoué, « Pas encore envoyé… » garde la place ;
+ * - ailleurs, le bandeau en haut, comme avant.
+ * Le serveur muet (`injoignable`) prend la même place. Le bouton principal n'est jamais caché.
+ * @param {HTMLElement} e l'écran dessiné @param {'hors_ligne' | 'injoignable'} sorte
+ */
+export function placerLeReseau(e, sorte) {
+  const nom = e.dataset.ecran ?? '';
+  const hd = e.querySelector(':scope > .corps > .hd');
+  if (RESEAU_DANS_L_EN_TETE.includes(nom) && hd !== null) {
+    hd.querySelector(':scope > .hd-titre')?.classList.add('cache-a-l-oeil');
+    for (const l of hd.querySelectorAll(':scope > .rouvrir')) l.remove();
+    hd.append(h('p', { classe: 'reseau-entete', role: 'status', 'aria-live': 'polite' }, phraseDuReseau(sorte)));
+    return;
+  }
+  const ligne = RESEAU_DANS_L_AVIS.includes(nom) ? e.querySelector('.avis-ligne') : null;
+  if (ligne !== null) {
+    if ((ligne.textContent ?? '') === '') ligne.textContent = phraseDuReseau(sorte);
+    return;
+  }
+  e.insertBefore(bandeauReseau(sorte), e.firstChild);
 }
 
 /** La ligne « Finir la révélation › » ou « Revoir la révélation › » (E3). @param {string} texte @param {() => void} geste */

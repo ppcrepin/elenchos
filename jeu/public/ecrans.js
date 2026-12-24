@@ -17,7 +17,7 @@
 // Les écrans du compte (1.8, 1.9, Rejoindre) sont des suites de fin_entree et de l'accueil : ecrans/compte.js (2-3), à
 // créer par 2-3.
 
-import { bandeauReseau } from './composants.js';
+import { placerLeReseau } from './composants.js';
 import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui, oublierAujourdhui } from './ecrans/aujourdhui.js';
 import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierLeCercle } from './ecrans/cercles.js';
 import { oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte } from './ecrans/compte.js';
@@ -122,12 +122,13 @@ export const ECRANS = Object.freeze({
 });
 
 /**
- * L'écran entier, avec le bandeau du réseau en haut s'il le faut (N18 : il ne cache jamais le geste principal).
+ * L'écran entier, avec le message du réseau s'il le faut (N18 : il ne cache jamais le geste principal) : dans l'en-tête
+ * d'Aujourd'hui, dans la ligne d'avis d'un écran de passage, ou en haut (composants.js, `placerLeReseau`).
  * @param {Vue} vue @param {Gestes} g @returns {HTMLElement}
  */
 export function dessiner(vue, g) {
   const e = ECRANS[vue.affichage.choix.ecran].dessiner(vue, g);
-  if (vue.affichage.bandeau !== null) e.insertBefore(bandeauReseau(vue.affichage.bandeau), e.firstChild);
+  if (vue.affichage.bandeau !== null) placerLeReseau(e, vue.affichage.bandeau);
   return e;
 }
 
