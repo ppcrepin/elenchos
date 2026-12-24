@@ -115,10 +115,18 @@ const memoire = {
   rienEfface: false,
   /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit qu'on ne sait pas. */
   incertain: false,
-  /** Le texte suivant, ou le bilan, refusé sans que l'étape ait changé (une erreur du serveur, trop de demandes) : l'écran
-   *  dit l'avis, avec « Réessayer » (`dessinerARecharger`). Rien ne le redemande en boucle : le toucher, ou un état relu
-   *  plus tard (au retour au premier plan), le redemande. Il s'oublie quand le chargement passe (revue du septième tour
-   *  de l'intégration 1, constat 1). @type {null | 'texte' | 'bilan'} */
+  /** Le texte suivant, ou le bilan, refusé sans relecture de l'état : une erreur du serveur, trop de demandes, ou un
+   *  refus « l'étape a changé » revenu pendant une relecture. L'écran dit l'avis, avec « Réessayer »
+   *  (`dessinerARecharger`). Rien ne le redemande en boucle (revue du septième tour de l'intégration 1, constat 1).
+   *  - « Réessayer » le redemande, toujours.
+   *  - Un état relu plus tard (au retour au premier plan, au retour du réseau) ne le redemande que si l'écran l'attend
+   *    encore : le texte, quand il n'est plus en mémoire (oublié par la relecture), par `entree.charger` ; le bilan,
+   *    sur l'écran de fin, par `finEntree.charger`.
+   *  - Le texte suivant refusé par une erreur du serveur ou trop de demandes : l'ancien texte reste en mémoire, à
+   *    l'étape « révélé », et `entree.charger` s'arrête là ; un état relu ne redemande rien, seul « Réessayer » le
+   *    fait (revue du huitième tour, remarque 3).
+   *  Il s'oublie avec le défi (`oublierLeDefi`), et quand le chargement passe (`rechargePasse`).
+   *  @type {null | 'texte' | 'bilan'} */
   aRecharger: null,
   /** Le numéro du défi de ce module. `oublierLeDefi` l'avance (un nouveau lien, un défi fini, un refus) ; il n'est
    *  jamais remis à zéro. Un échange le lit à son départ et s'arrête au retour s'il a changé : un autre défi a pris

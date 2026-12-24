@@ -54,7 +54,7 @@ const { commun: C, compte: K, accueil: A, web: W } = TEXTES;
 const memoire = {
   /** `GET /api/compte`. @type {EcranCompte | null} */
   compte: null,
-  /** @type {'a_charger' | 'en_cours' | 'charge'} */
+  /** `injoignable` : le serveur n'a pas répondu ; l'écran attend « Réessayer » (`ecranInjoignable`). @type {'a_charger' | 'en_cours' | 'charge' | 'injoignable'} */
   etatCompte: 'a_charger',
   /** @type {Etape} */
   etape: 'voies',
@@ -71,7 +71,7 @@ const memoire = {
   code: '',
   /** Rejoindre : l'écran, le pseudo nouveau tapé, et le refus à l'envoi qui prend tout l'écran. @type {EcranRejoindre | null} */
   rejoindre: null,
-  /** @type {'a_charger' | 'en_cours' | 'charge'} */
+  /** `injoignable`, comme pour `etatCompte`. @type {'a_charger' | 'en_cours' | 'charge' | 'injoignable'} */
   etatRejoindre: 'a_charger',
   nouveauPseudo: '',
   /** @type {'lien_expire' | 'cercle_complet' | 'trois_cercles' | null} */
@@ -202,6 +202,17 @@ function attente(nom) {
   return ecran({ nom, corps: [h('div', { 'aria-busy': 'true' }), avis(memoire.avis)] });
 }
 
+/** Le chargement de l'écran est resté sans réponse : la phrase du réseau et « Réessayer », comme l'écran du lien
+ *  (ecrans/entree.js). Rien n'est redemandé avant le toucher : remis « à charger », l'écran relançait la demande à
+ *  chaque dessin, des centaines de fois par seconde (revue du huitième tour de l'intégration 1, constat 1).
+ *  @param {Vue} vue @param {Gestes} g @param {string} nom @param {() => void} recharger */
+function ecranInjoignable(vue, g, nom, recharger) {
+  return ecran({
+    nom, seul: true, corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(C.reseau.injoignable))],
+    bas: btn1(C.reseau.reessayer, () => { recharger(); g.rendre(); }, { inactif: vue.occupe }),
+  });
+}
+
 /** Après une erreur du contrat qui dit que l'étape a changé : tout relire. @param {Gestes} g */
 async function relire(g) {
   oublierLeDefi();
@@ -221,7 +232,7 @@ function voies(vue) {
 async function chargerLeCompte(g) {
   const r = await g.appeler('GET /api/compte', null);
   memoire.etatCompte = 'charge';
-  if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatCompte = 'a_charger'; return; }
+  if (!r.joint) { memoire.etatCompte = 'injoignable'; return; }
   if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); return; }
   memoire.compte = r.reponse.donnees;
   if (memoire.pseudo === '' && r.reponse.donnees.pseudo !== null) {
@@ -450,7 +461,7 @@ async function effacerMesReponses(g) {
 async function chargerRejoindre(g, lien) {
   const r = await g.appeler('GET /api/rejoindre', null);
   memoire.etatRejoindre = 'charge';
-  if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatRejoindre = 'a_charger'; return; }
+  if (!r.joint) { memoire.etatRejoindre = 'injoignable'; return; }
   if (!r.reponse.ok) { await finirRejoindre(g, lien); return; }
   memoire.rejoindre = r.reponse.donnees;
 }
@@ -649,6 +660,7 @@ function dessinerRejoindre(vue, g) {
   // Le lien du défi, s'il en a un : celui que l'écran montre, pris avant chaque échange (constat 5).
   const lien = lienAffiche(vue);
   if (memoire.rejoindre === null) {
+    if (memoire.etatRejoindre === 'injoignable') return ecranInjoignable(vue, g, 'rejoindre', () => { memoire.etatRejoindre = 'a_charger'; });
     if (memoire.etatRejoindre === 'a_charger') {
       memoire.etatRejoindre = 'en_cours';
       void chargerRejoindre(g, lien).then(() => g.rendre());
@@ -699,6 +711,7 @@ export function ecranCompte(vue, g) {
   if (memoire.etape === 'efface') return dessinerEfface(vue, g);
   assurerLeCompte(g);
   const c = memoire.compte;
+  if (c === null && memoire.etatCompte === 'injoignable') return ecranInjoignable(vue, g, 'compte', () => { memoire.etatCompte = 'a_charger'; });
   if (c === null) return attente('compte');
   if (memoire.etape === 'effacer') return dessinerEffacer(vue, g, c);
   if (memoire.etape === 'adresse') return dessinerAdresse(vue, g);
