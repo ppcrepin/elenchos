@@ -651,34 +651,55 @@ describe('deux touchers rapides sur une feuille qui monte du bas : le second ne 
   // Un doigt posé sur « Passer » pendant la garde, puis parti en défilement (son toucher annulé) : un clic au clavier,
   // la garde passée, dans la seconde qui suit, marche (revue de code du cinquième tour du lot A, remarque 10). Le toucher
   // est un vrai toucher de Chromium (début, puis annulation), non un événement écrit par la page.
+  // Les heures sont lues dans la page, sans borne sur l'horloge du test (revue de code du sixième tour, remarque 7) : le
+  // doigt posé moins de 300 ms après le clic du voile (pendant la garde), le clic au clavier au moins 300 ms après lui
+  // (la garde passée) et moins de 1000 ms après le doigt (sa marque aurait encore duré). Un essai qui n'y tombe pas, sur
+  // une machine chargée, ne compte pas, et se refait sur une page neuve, trois fois au plus ; trois essais manqués font
+  // échouer le test, en le disant.
   test('un doigt parti en défilement pendant la garde n’avale pas le clic au clavier qui suit', async () => {
-    const srv = serveur({ avant: CACHEE });
-    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
-    try {
-      await attendreEcran(o.page, 'deviner');
-      await allerA(o.page, 3);
-      await o.page.getByRole('button', { name: 'Relire' }).click();
-      await o.page.waitForSelector('.feuille');
-      const bouton = carteNo(o.page, 'k3').getByRole('button', { name: 'Passer' });
-      const passer = await centre(bouton);
-      const cdp = await o.contexte.newCDPSession(o.page);
-      await o.page.evaluate("window.__annules = 0; document.addEventListener('pointercancel', () => { window.__annules += 1; }, true)");
-      const t0 = Date.now();
-      await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: passer.x, y: passer.y }] });
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
-      assert.ok(Date.now() - t0 < 280, `le doigt posé et parti à ${Date.now() - t0} ms, pendant la garde`);
-      assert.equal(await o.page.evaluate('window.__annules'), 1, 'le toucher est annulé');
-      await o.page.waitForTimeout(Math.max(0, 450 - (Date.now() - t0)));
-      await bouton.focus();
-      await o.page.keyboard.press('Enter');
-      assert.ok(Date.now() - t0 < 900, `le clic au clavier à ${Date.now() - t0} ms, dans la seconde`);
-      await attendre(async () => srv.corpsDe('POST /api/deviner/passer').length === 1, 2000);
-      await cdp.detach();
-      assert.deepEqual(o.erreurs, []);
-    } finally {
-      await o.fermer();
+    const essais: string[] = [];
+    for (let essai = 0; essai < 3; essai++) {
+      const srv = serveur({ avant: CACHEE });
+      const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+      try {
+        await attendreEcran(o.page, 'deviner');
+        await allerA(o.page, 3);
+        await o.page.getByRole('button', { name: 'Relire' }).click();
+        await o.page.waitForSelector('.feuille');
+        const bouton = carteNo(o.page, 'k3').getByRole('button', { name: 'Passer' });
+        const passer = await centre(bouton);
+        const cdp = await o.contexte.newCDPSession(o.page);
+        await o.page.evaluate(`window.__h = { clics: [], poses: [], annules: [] };
+          window.addEventListener('click', () => window.__h.clics.push(performance.now()), true);
+          window.addEventListener('pointerdown', () => window.__h.poses.push(performance.now()), true);
+          window.addEventListener('pointercancel', () => window.__h.annules.push(performance.now()), true);`);
+        await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: passer.x, y: passer.y }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+        const h0 = await o.page.evaluate('window.__h') as { clics: number[]; poses: number[]; annules: number[] };
+        assert.equal(h0.annules.length, 1, 'le toucher est annulé');
+        const ferme = h0.clics[0] as number;
+        const pose = h0.poses.at(-1) as number;
+        // Le clic au clavier, la garde passée : 450 ms après le voile, lus dans la page.
+        while ((await o.page.evaluate('performance.now()') as number) - ferme < 450) await new Promise((r) => setTimeout(r, 10));
+        await bouton.focus();
+        await o.page.keyboard.press('Enter');
+        const h1 = await o.page.evaluate('window.__h') as { clics: number[] };
+        const clavier = h1.clics.at(-1) as number;
+        const vu = `doigt à ${Math.round(pose - ferme)} ms, clavier à ${Math.round(clavier - ferme)} ms du voile`;
+        essais.push(vu);
+        await cdp.detach();
+        if (!(pose - ferme < 300 && clavier - ferme >= 300 && clavier - pose < 1000)) continue;
+        await attendre(async () => srv.corpsDe('POST /api/deviner/passer').length === 1, 2000).catch(() => {
+          throw new Error(`le clic au clavier est avalé (${vu})`);
+        });
+        assert.deepEqual(o.erreurs, []);
+        return;
+      } finally {
+        await o.fermer();
+      }
     }
+    assert.fail(`aucun essai dans les temps : ${essais.join(' ; ')}`);
   });
 
   // Échap ferme la feuille, comme son voile (revue de code du cinquième tour du lot A, constat 2) : la main revient au
