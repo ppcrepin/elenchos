@@ -1071,11 +1071,15 @@ function dessinerLeCercle(vue, g, onglets, c) {
  * Le Cercle n'est pas venu, et rien n'en est su : l'état du système, et « Réessayer », qui relit l'état, puis Le Cercle,
  * comme Aujourd'hui (lot A, `enPanne` d'ecrans/aujourdhui.js) et les écrans entiers (socle.js, `injoignable`) ; la barre
  * des onglets reste. Sous un message du réseau, le titre reste pour VoiceOver seul : la classe `cache-a-l-oeil` vient
- * avec le lot A (style.css), et vaut pour tout message du réseau (revue du tour 6 du lot A, constat 1).
+ * avec le lot A (style.css), et vaut pour tout message du réseau (revue du tour 6 du lot A, constat 1). « Changer » des
+ * Réglages y ouvre « Tes cercles », pour choisir un autre cercle.
  * @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets @param {string} phrase
  */
 function enPanne(vue, g, onglets, phrase) {
-  const e = ecran({ nom: 'cercle', onglets, corps: [titre(phrase)], bas: btn1(C.reseau.reessayer, () => void g.actualiser(), { inactif: vue.occupe }) });
+  const e = ecran({
+    nom: 'cercle', onglets, corps: [titre(phrase)], bas: btn1(C.reseau.reessayer, () => void g.actualiser(), { inactif: vue.occupe }),
+    feuille: memoire.feuille ? feuilleCercles(g) : null,
+  });
   if (vue.affichage.bandeau !== null) e.querySelector('h1')?.classList.add('cache-a-l-oeil');
   return e;
 }

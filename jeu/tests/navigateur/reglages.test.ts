@@ -309,6 +309,35 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
     }
   });
 
+  // La même panne, puis « Changer » de nouveau : « Tes cercles » s'ouvre sur l'écran en échec. Un autre cercle choisi,
+  // son attente est vide : la panne de l'autre ne se montre pas sous lui.
+  test('Le Cercle en échec, puis « Changer » : « Tes cercles » s’ouvre ; un autre cercle, jamais la panne de l’autre avant lui', async () => {
+    const srv = serveur({ panne: (d) => (d.route === 'POST /api/cercle/voir' && (d.corps as { cercle: string }).cercle === 'c-amis' ? erreur('erreur_serveur', 500) : undefined) });
+    const p = await versLesReglages({ srv });
+    try {
+      const changer = async (nom: string) => {
+        await p.page.getByRole('button', { name: 'Changer de cercle', exact: true }).click();
+        const feuille = p.page.getByRole('dialog', { name: 'Tes cercles' });
+        await feuille.waitFor();
+        await feuille.getByRole('button', { name: nom }).click();
+      };
+      await changer('Amis');
+      await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Elenchos ne répond pas' }).waitFor({ timeout: 10_000 });
+      await p.page.getByRole('button', { name: 'Moi' }).click();
+      await attendreEcran(p.page, 'reglages');
+      await p.page.evaluate(`(() => { const vus = globalThis.__titres = [];
+        new MutationObserver(() => { const e = document.querySelector('section.ecran'); if (e === null || document.querySelector('.feuille') !== null) return;
+          const h = e.querySelector('h1'); const x = e.dataset.ecran + ' | ' + (h === null ? '' : h.textContent.replace('▾', '').trim());
+          if (vus[vus.length - 1] !== x) vus.push(x); }).observe(document.getElementById('application'), { childList: true, subtree: true }); })()`);
+      await changer('Famille');
+      await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Famille' }).waitFor();
+      const titres = await p.page.evaluate('globalThis.__titres') as string[];
+      assert.deepEqual(titres.filter((x) => x.includes('ne répond pas')), [], `la panne d’Amis, jamais sous Famille : ${JSON.stringify(titres)}`);
+    } finally {
+      await p.fermer();
+    }
+  });
+
   test('« Créer » mène à 5.1 ; « ← Réglages » y ramène', async () => {
     const srv = serveur();
     const p = await versLesReglages({ srv });
