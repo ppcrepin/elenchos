@@ -404,5 +404,20 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await verifierLesRejeux(menage(), lu.journaux), { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0 },
         'la branche se conclut comme sans le repli');
     });
+
+    test('le numéro d’un lien, donné comme jeton pour ouvrir le lien ou accepter la carte, ne mène à rien, sous aucune forme : le serveur répond comme pour un lien qui n’a jamais existé (Juridique, partie 4, point 7)', async () => {
+      const liens = await lireLesLiens(menage());
+      const ouverts = (await base.admin.query<{ id: string }>(`SELECT id FROM ${base.schema}.invitation WHERE lie_le IS NULL ORDER BY id`)).rows.map((l) => l.id);
+      assert.ok(liens.servis.length >= 2 && liens.scores.length >= 1 && ouverts.length >= 2, 'des liens servis, avec un score, et ouverts');
+      const inconnu = async (jeton: string) => ({ lien: await etatDuLien(jeton), carte: await accepter(jeton) });
+      const jamais = await inconnu('lien-qui-n-a-jamais-existe-L10');
+      assert.deepEqual(jamais, { lien: 'inconnu', carte: { refus: 'lien_expire' } });
+      for (const n of [...liens.servis.slice(0, 2), ...liens.scores.slice(0, 1), ...ouverts.slice(0, 2)]) {
+        for (const forme of [n, n.replaceAll('-', ''), b64url(Buffer.from(n.replaceAll('-', ''), 'hex'))]) {
+          assert.deepEqual(await inconnu(forme), jamais, forme);
+        }
+      }
+      assert.equal(await etatDuLien(await lienDe(J.thomas)), 'ouvert', 'un vrai jeton, lui, ouvre son lien');
+    });
   });
 }
