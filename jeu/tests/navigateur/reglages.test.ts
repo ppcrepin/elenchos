@@ -214,6 +214,9 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
       await feuille.waitFor();
       await feuille.getByRole('button', { name: 'Amis' }).click();
       await p.page.waitForSelector('.feuille', { state: 'detached' });
+      // Revue de la phase 6, constat 4 : l'écran est déjà « chargé » avec le premier cercle, et la demande pour Amis part
+      // après une relecture de la liste ; le test attend « Amis » en titre avant de lire cette demande.
+      await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Amis' }).waitFor();
       await attendreEcranCharge(p.page, 'cercle');
       assert.deepEqual(srv.corpsDe('POST /api/cercle/voir').at(-1), { cercle: 'c-amis' });
       // L'onglet Moi ramène aux Réglages, là où il était.
