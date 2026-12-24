@@ -12,12 +12,13 @@
 // docs/etape-6/rapports/alerte-porteur-menage-juridique.md, partie 4) : le guide le dit.
 //
 // **Il ne se lance qu'après 18h30, heure de Paris, et avant minuit** (D-126 point 8 d, suggestion de Juridique retenue
-// par délégation ; **à confirmer par UX et Back-end**). Après 17h30, aucune vraie alerte ne part : un message reçu le
-// soir ne peut être que l'essai, ce qui lève le seul doute du « sauf si c'est ton essai ». Avant 18h30, il refuse sans
-// rien envoyer, et le dit. Limite : un téléphone éteint peut livrer tard une vraie alerte partie dans la journée.
+// par délégation ; **à confirmer par UX et Back-end**). Après 17h30, aucune vraie alerte ne part : un message envoyé
+// après 18h30 ne peut être que l'essai, ce qui réduit le seul cas ambigu du « sauf si c'est ton essai ». Avant 18h30,
+// il refuse sans rien envoyer, et le dit. Limite : un téléphone éteint peut livrer tard une vraie alerte partie dans la
+// journée.
 //
 // Il n'écrit rien au journal du serveur. Une erreur imprévue n'affiche pas son message, qui pourrait contenir une
-// donnée.
+// donnée. Une erreur à la fermeture des connexions, l'essai fini, ne change pas sa phrase (`essaiPuisFermeture`).
 
 import { fileURLToPath } from 'node:url';
 import type pg from 'pg';
@@ -36,7 +37,7 @@ export const PHRASES_ESSAI = {
   compte: `Essai impossible : aucun compte, ou plus d’un, n’a été créé à l’instant que donne ${REGLAGE_ALERTE}. Rien n’a été envoyé.`,
   envoi: 'Essai impossible : ce serveur n’a pas les réglages pour envoyer un message. Rien n’a été envoyé.',
   appareil: 'Essai impossible : ce compte n’a aucun appareil qui reçoit les messages du jeu. Rien n’a été envoyé.',
-  refus: 'Essai refusé : le service d’Apple ou celui de Chrome l’a refusé pour chaque appareil.',
+  refus: 'Essai manqué : ni le service d’Apple ni celui de Chrome n’a accepté l’envoi, pour aucun appareil.',
   heure: 'L’essai se lance après 18h30, heure de Paris, et avant minuit. Rien n’a été envoyé.',
   panne: 'L’outil n’a pas pu faire ce geste. Rien n’a été envoyé.',
 } as const;
@@ -82,6 +83,22 @@ export async function lancerLEssai(d: DependancesEssai): Promise<{ parti: boolea
   }
 }
 
+/** L'essai, puis la fermeture des connexions, toujours. Une erreur de l'essai remonte : l'outil dit alors « panne ».
+ *  Une erreur à la fermeture, l'essai fini, ne change rien à ce qui est parti : son issue est rendue, et l'outil
+ *  n'affiche pas « Rien n'a été envoyé » après « Essai envoyé » (Cohérence, rapport sur les textes du LISEZMOI et de
+ *  l'alerte, correction 12). */
+export async function essaiPuisFermeture<T>(essai: () => Promise<T>, fermer: () => Promise<unknown>): Promise<T> {
+  try {
+    return await essai();
+  } finally {
+    try {
+      await fermer();
+    } catch {
+      // Sans effet sur ce qui est parti, ni sur la phrase.
+    }
+  }
+}
+
 async function principal(): Promise<number> {
   const config = lireConfig(process.env);
   if (process.argv[2] !== '--essai' || process.argv.length > 3) {
@@ -94,14 +111,12 @@ async function principal(): Promise<number> {
   }
   const envoi = creerPoolModule(config.urlBase, 'envoi', config.modeRoles, { max: 1 });
   const menage = creerPoolModule(config.urlBase, 'menage', config.modeRoles, { max: 1 });
-  try {
-    const r = await lancerLEssai({ config, maintenant: horlogeSysteme.maintenant(), pools: { envoi, menage } });
-    (r.parti ? process.stdout : process.stderr).write(`${r.phrase}\n`);
-    return r.parti ? 0 : 1;
-  } finally {
-    await envoi.end();
-    await menage.end();
-  }
+  const r = await essaiPuisFermeture(
+    () => lancerLEssai({ config, maintenant: horlogeSysteme.maintenant(), pools: { envoi, menage } }),
+    () => Promise.all([envoi.end(), menage.end()]),
+  );
+  (r.parti ? process.stdout : process.stderr).write(`${r.phrase}\n`);
+  return r.parti ? 0 : 1;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -8,7 +8,8 @@
 //   signalé par les réglages (principal.ts le nomme) ; illisible, il l'est, par son nom ;
 // - le journal : ses mots dans les listes fermées ; la règle de Juridique dans le commentaire de `typeErreur` ;
 // - l'outil d'essai : il ne se lance qu'à partir de 18h30, heure de Paris, aussi les jours de changement d'heure ;
-//   avant, il ne lit rien ; ses phrases ne portent ni pseudo, ni numéro, ni date ;
+//   avant, il ne lit rien ; ses phrases ne portent ni pseudo, ni numéro, ni date ; une erreur à la fermeture des
+//   connexions, l'essai fini, ne change pas sa phrase ;
 // - le démarrage : principal.ts branche l'alerte, avec le réglage du porteur, l'envoyeur d'Apple et la porte web, et
 //   le planificateur l'appelle (lu dans le fichier).
 // Joué aussi au moment de la construction chez Scalingo (`npm run build`) : ni base, ni réseau.
@@ -19,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type pg from 'pg';
-import { heureDeLEssai, lancerLEssai, PHRASES_ESSAI, phraseDeLEssai } from '../../outils/alerte-porteur.ts';
+import { essaiPuisFermeture, heureDeLEssai, lancerLEssai, PHRASES_ESSAI, phraseDeLEssai } from '../../outils/alerte-porteur.ts';
 import { MESSAGES_18H, MESSAGES_ALERTE } from '../../src/contrat.ts';
 import { ALERTE_DEBUT_MINUTES, DUREE_DE_VIE_ALERTE_S, messageDeLAlerte, REGLAGE_ALERTE } from '../../src/serveur/alerte.ts';
 import { instantDuCompte, lireConfig } from '../../src/serveur/config.ts';
@@ -147,6 +148,23 @@ test('l’outil d’essai : ses phrases, au singulier et au pluriel ; ni pseudo,
     assert.ok(!/'/.test(phrase), `apostrophes typographiques : ${phrase}`);
     assert.ok(!/[0-9]/.test(phrase.replace('18h30', '').replace('{n}', '')), `aucun chiffre : ${phrase}`);
   }
+});
+
+test('l’outil d’essai : une erreur à la fermeture des connexions, l’essai fini, ne change pas sa phrase ; une erreur de l’essai, si', async () => {
+  // Sans cela, l'outil afficherait « Essai envoyé à 1 appareil. » puis « Rien n'a été envoyé. » (Cohérence, rapport
+  // sur les textes du LISEZMOI et de l'alerte, correction 12).
+  const issue = { parti: true, phrase: phraseDeLEssai({ envoye: 1 }) };
+  let fermetures = 0;
+  assert.deepEqual(await essaiPuisFermeture(async () => issue, async () => { fermetures++; throw new Error('fermeture'); }), issue);
+  const panne = new Error('essai');
+  await assert.rejects(essaiPuisFermeture(async () => { throw panne; }, async () => { fermetures++; throw new Error('fermeture'); }), panne);
+  assert.equal(fermetures, 2, 'les connexions sont fermées dans les deux cas');
+  // La ligne de commande passe par elle, et n'a plus rien à faire après la phrase (lu dans le fichier, comme plus bas).
+  const source = readFileSync(join(import.meta.dirname, '..', '..', 'outils', 'alerte-porteur.ts'), 'utf8');
+  const commande = source.slice(source.indexOf('async function principal('), source.indexOf('if (process.argv[1] ==='));
+  assert.match(commande, /const r = await essaiPuisFermeture\(\s*\(\) => lancerLEssai\(\{ config, maintenant: horlogeSysteme\.maintenant\(\), pools: \{ envoi, menage \} \}\),\s*\(\) => Promise\.all\(\[envoi\.end\(\), menage\.end\(\)\]\),\s*\);/);
+  const apres = commande.slice(commande.indexOf('r.phrase'));
+  assert.ok(!/\bawait\b|\.end\(|finally/.test(apres), `rien après la phrase : ${apres}`);
 });
 
 /** Les arguments d'un appel `nom({ … })` de principal.ts, un par entrée, sans les commentaires, les blancs réduits à un
