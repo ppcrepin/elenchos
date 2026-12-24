@@ -1772,6 +1772,22 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await existe(atelier), true);
     });
 
+    test('restaurer sans la liste « en service » (LISEZMOI, pas 1, ce qui reste possible) : avec la liste de la copie elle-même, le rejeu des effacements ne laisse partir aucun cercle', async () => {
+      // La base perdue : Zia, seule dans « Seul », avait tout effacé ; sa ligne est au journal des effacements, lu au
+      // pas 1. La liste « en service » n'a pas pu être lue. La copie, restaurée, a encore Zia dans « Seul ».
+      const seul = await habite('Zia');
+      const zia = (await base.admin.query<{ joueur_id: string }>('SELECT joueur_id FROM membre WHERE cercle_id = $1', [seul])).rows[0]?.joueur_id as string;
+      await base.admin.query('INSERT INTO effacement (joueur_id, efface_le) VALUES ($1, $2)', [zia, '2026-10-20']);
+      const { journaux } = await pas1();
+      await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [zia]);
+      const deLaCopie = await lireLesCerclesEnService(menage());
+      assert.ok(deLaCopie.ids.includes(seul));
+      assert.deepEqual(await rejouerLesEffacements(menage(), journaux.effacements, plusTard, deLaCopie), [zia]);
+      assert.deepEqual([await existe(seul), (await base.admin.query('SELECT 1 FROM membre WHERE cercle_id = $1', [seul])).rowCount], [true, 0],
+        '« Seul » revient, vide, et reste');
+      assert.deepEqual(await restesDuJoueur(menage(), zia), []);
+    });
+
     test('sous un autre module que le ménage, les lectures, les deux temps et la vérification lèvent une erreur ; rien n’est effacé', async () => {
       const { atelier, listes } = await scene();
       const p = await viserLesCerclesDisparus(menage(), listes);

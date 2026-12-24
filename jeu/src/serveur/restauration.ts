@@ -1,11 +1,14 @@
 // Restaurer une sauvegarde : les gestes qui lisent puis rejouent les deux journaux (P-32 ; pour les départs, Juridique,
 // docs/etape-6/rapports/qui-duree-droits-forme-juridique.md, partie 1.4, point 3 ; lot 7). La procédure, dans l'ordre,
 // est dans src/base/LISEZMOI.md, « Restaurer une sauvegarde », la référence pour un développeur :
-// 0. arrêter tous les serveurs du jeu, jusqu'au pas 5. Couper le jeu ne suffit pas : l'état de la coupure est une ligne
-//    de la base, et la copie restaurée ramène la sienne (revue de code du cinquième tour, constat 2) ;
+// 0. arrêter tous les serveurs du jeu, jusqu'au pas 5, et vérifier qu'aucun ne tourne. Couper le jeu ne suffit pas :
+//    l'état de la coupure est une ligne de la base, et la copie restaurée ramène la sienne (revue de code du cinquième
+//    tour, constat 2). Les gestes se lancent depuis la version en service, celle qui redémarrera ; ni installation ni
+//    retour en arrière pendant l'opération ;
 // 1. avant de restaurer, lire les deux journaux de la base perdue (`lireLesJournaux`, sous le rôle propriétaire) et la
 //    liste de ses cercles (`lireLesCerclesEnService`, sous le module du ménage), et les garder hors de la base ; si
-//    une de ces lectures échoue, on s'arrête là ; le pas 2 les suit de deux heures au plus ;
+//    une de ces lectures échoue, on s'arrête là (restaurer quand même : LISEZMOI, ce qui reste possible) ; le pas 2 les
+//    suit de deux heures au plus ;
 // 2. restaurer la copie, puis, avant tout rejeu, lire ses cercles habités et ses cercles déjà vides
 //    (`lireLesCerclesDeLaCopie`, sous le ménage) ; puis jouer les migrations et les droits avec le code en service
 //    (`npm run migrer`), serveurs toujours arrêtés : une copie plus vieille que la dernière migration ferait échouer les
@@ -14,7 +17,8 @@
 //    puis les départs (`rejouerLesDeparts`) ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
 //    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
 // 4. vérifier (`verifierLaRestauration`) ;
-// 5. rouvrir le jeu : redémarrer les serveurs, revoir la coupure, effacer les listes gardées.
+// 5. rouvrir le jeu, jamais de 17h30 à 18h30 (le message de 18h repartirait) : redémarrer les serveurs, revoir la
+//    coupure, effacer les listes gardées.
 // Chaque journal et chaque liste de cercles est étiqueté (sa sorte, sa date, son nombre, son empreinte), et les gestes
 // qui les reçoivent n'acceptent qu'un journal ou une liste intacts, à leur place, lus dans l'ordre : coupés, échangés,
 // recopiés de travers ou d'une opération précédente, ils sont refusés, et rien n'est effacé (revue de code du cinquième
