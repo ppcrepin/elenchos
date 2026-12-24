@@ -203,10 +203,11 @@ describe('les Réglages tiennent sans défiler, dans chaque état du tableau d�
 
 // La ligne des 5 secondes dans la rangée de l'interrupteur (UX, reglages-derniers-pixels-ux.md, point 3) : elle prend la
 // place de la ligne d'accord, comme deuxième ligne, mot pour mot ; pas de ligne à part ; annoncée une fois (une ligne
-// d'avis hors de la vue, au premier dessin), puis description de l'interrupteur ; la rangée de 60 px au plus, le pire
-// cas à 375 × 667 et à 360 × 780, dans l'onglet et dans l'icône ; une réponse « à demander » de Chrome : elle part, la
-// ligne d'accord revient. Les mots de l'icône (`rienAfficheIcone`) sont sur la branche de l'intégration 1 : ici, l'icône
-// montre ceux de l'onglet, que app.js pose.
+// d'avis hors de la vue, au premier dessin), puis description de l'interrupteur ; la rangée de 75 px au plus, filet
+// compris (60 px de texte : UX, defi-arrete-lien-rangee-ux.md, question 2), le pire cas à 375 × 667 et à 360 × 780,
+// dans l'onglet et dans l'icône ; une réponse « à demander » de Chrome : elle part, la ligne d'accord revient. Les
+// mots de l'icône (`rienAfficheIcone`) sont sur la branche de l'intégration 1 : ici, l'icône montre ceux de l'onglet,
+// que app.js pose ; la mesure est à refaire après la fusion.
 describe('la ligne des 5 secondes, dans la rangée de l’interrupteur des Réglages', () => {
   const RIEN = 'Rien ne s’est affiché ? Touche l’icône à gauche de l’adresse, puis Notifications.';
   const ACCORD = 'Pas de relance. Ton téléphone va te demander ton accord.';
@@ -234,9 +235,10 @@ describe('la ligne des 5 secondes, dans la rangée de l’interrupteur des Régl
         const r = await lire();
         assert.equal(m(r.description ?? ''), m(RIEN), 'la deuxième ligne de la rangée');
         assert.equal(r.dedans, true);
-        // UX demandait 60 px au plus, pour une rangée sans marge ; la règle de la Direction artistique y ajoute 7 px en haut
-        // et en bas et le filet (15 px) : son texte, 60 px au plus.
-        assert.ok(r.hauteur - 15 <= 60, `la rangée fait ${r.hauteur} px, ${r.hauteur - 15} sans ses marges ni son filet`);
+        // La rangée entière, filet compris, 75 px au plus : 60 px de texte, plus l'espace de toute rangée du bloc, 7 px en
+        // haut et en bas et le filet (UX, defi-arrete-lien-rangee-ux.md, question 2 ; D-118 6 d et 6 e). Rien n'est
+        // retiré de la mesure.
+        assert.ok(r.hauteur <= 75, `la rangée fait ${r.hauteur} px, filet compris : 75 au plus`);
         assert.deepEqual(r.annonces.map(m), [m(RIEN)], 'annoncée');
         assert.deepEqual(r.avis, [], 'pas de ligne à part');
         assert.ok(!m(await p.page.locator('section.ecran').innerText()).includes(m('Pas de relance')), 'plus de ligne d’accord');
