@@ -242,9 +242,10 @@ export function lienAffiche(vue) {
  *  l'intégration 1, constat 7). Avant sa première réponse, le lien reste : rouvert, il dit ce qu'il est devenu.
  *  L'écran relu, son titre reçoit la main, comme à chaque changement d'écran de ce module : l'application ne la donne
  *  que si le choix change, et VoiceOver ne lirait rien. Pas si un autre défi a pris l'écran pendant la relecture (revue
- *  du sixième tour de l'intégration 1, constat 1).
- *  Pendant la relecture, `relectures` le dit : un chargement refusé ne la relance pas (revue du septième tour,
- *  constat 1). @param {Gestes} g */
+ *  du sixième tour de l'intégration 1, constat 1) : la main irait au titre de son écran, derrière la feuille que le
+ *  joueur y a peut-être ouverte (revue du septième tour, remarque 1).
+ *  Pendant la relecture, `relectures` le dit : un chargement refusé ne la relance pas (même revue, constat 1).
+ *  @param {Gestes} g */
 async function relire(g) {
   const x = memoire.texte;
   const servi = x !== null && x.inscrit && x.jeton === null ? memoire.jeton : null;
