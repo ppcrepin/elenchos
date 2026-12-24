@@ -741,6 +741,37 @@ describe('pas de phrase : la fin connue, ou inconnue (UX, tests 3 à 6)', () => 
     });
   }
 
+  // Revue de la phase 7, constat 2 : de même pour un compte sans cercle. L'état demandé pendant « Rejoindre », arrivé en
+  // dernier, ramenait 5.1 (« Nomme ton cercle ») et l'y laissait, au joueur à peine entré. Demandé avant l'état déjà
+  // rangé, il n'en change rien (app.js, `actualiser`) : Aujourd'hui reste.
+  test('un compte sans cercle, rejoint ici ; l’état demandé pendant « Rejoindre » arrivé en dernier : Aujourd’hui reste, rien après lui', async () => {
+    const srv = serveur({ cercles: 'aucun' });
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE, adresseAuLancement: `${ADRESSE}/invitation#lien=${JETON}` }, api: srv.repondre });
+    try {
+      await repondreAuTexte(p);
+      await jusquAuBilan(p);
+      await continuerDuBilan(p);
+      await attendreEcranCharge(p.page, 'rejoindre');
+      await auRepos(srv);
+      await filmer(p);
+      srv.retenir('apres');
+      const n = srv.nombre('GET /api/etat');
+      await p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click();
+      while (!srv.rejoindreEnvoye()) await pause(10);
+      await premierPlan(p);
+      while (srv.nombre('GET /api/etat') < n + 2) await pause(20);
+      await auRepos(srv);
+      const d = await dessins(p);
+      assert.equal(await p.page.locator('section.ecran').getAttribute('data-ecran'), 'repondre', `l’écran, après le dernier état : ${JSON.stringify(d)}`);
+      const premier = d.findIndex((x) => x.ecran === 'repondre');
+      assert.deepEqual(d.slice(premier).filter((x) => x.ecran !== 'repondre'), [], `rien après Répondre : ${JSON.stringify(d)}`);
+      await attendreEcranCharge(p.page, 'repondre');
+      await verifierLeSilence(p, srv);
+    } finally {
+      await p.fermer();
+    }
+  });
+
   // Revue de la phase 6, remarque 5 : un refus passager de l'ouverture de Rejoindre n'est pas un arrêt. Le défi reste en
   // cours ; rejoint ensuite, puis l'invitant parti, le lien retouché ne dit pas la phrase.
   test('l’ouverture de Rejoindre refusée pour « trop de demandes » : le défi reste en cours ; rejoint ensuite, l’invitant parti, le lien retouché sans phrase', async () => {

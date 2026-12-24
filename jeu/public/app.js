@@ -163,8 +163,10 @@ async function actualiser() {
   const demandeA = performance.now();
   const r = await client.appeler('GET /api/etat', null);
   // Le jeton a changé pendant la lecture : cet état est celui de l'ancien, et rien n'en est gardé. Le geste qui a
-  // changé le jeton mène lui-même la suite (une relecture, ou son écran de fin, comme « C'est effacé. »).
-  if (jetons !== memoire.jetons) {
+  // changé le jeton mène lui-même la suite (une relecture, ou son écran de fin, comme « C'est effacé. »). De même pour
+  // une réponse demandée avant celle de l'état déjà rangé : plus ancienne que lui, elle n'en change rien (revue de la
+  // phase 7 du lot 7 écrans, constat 2).
+  if (jetons !== memoire.jetons || (memoire.horloge !== null && demandeA < memoire.horloge.demandeA)) {
     vue.occupe = false;
     rendre();
     return;
