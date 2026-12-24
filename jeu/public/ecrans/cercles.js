@@ -387,8 +387,11 @@ export async function chargerCercle(_vue, g) {
   if (s?.sorte === 'titres') { await chargerTitres(g, s); return; }
   // Les barres se lisent dans Le Cercle : il se relit comme l'onglet.
   const pour = generation;
+  const lecture = ++derniere;
+  // Une lecture dépassée (l'ancienne session, ou une lecture partie après elle, qui rangera elle-même) ne range rien.
+  const depassee = () => pour !== generation || lecture !== derniere;
   const l = await g.appeler('GET /api/cercles', null);
-  if (pour !== generation) return;
+  if (depassee()) return;
   if (!l.joint) { noterLaPanne(null); return; }
   if (!l.reponse.ok) {
     if (l.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
@@ -407,7 +410,7 @@ export async function chargerCercle(_vue, g) {
   memoire.choisi = choisi;
   if (choisi === null) { memoire.cercle = null; return; }
   const r = await g.appeler('POST /api/cercle/voir', { cercle: choisi });
-  if (pour !== generation) return;
+  if (depassee()) return;
   if (!r.joint) { noterLaPanne(null); return; }
   if (!r.reponse.ok) {
     if (r.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
@@ -1158,6 +1161,11 @@ export function avancerBandeauCree(surAujourdhui) {
 
 /** Le nombre d'oublis : une lecture partie pour l'ancienne session ne range rien pour la suivante. */
 let generation = 0;
+
+/** Le numéro de la dernière lecture de Le Cercle partie (`chargerCercle`). Une lecture dépassée par une plus récente ne
+ *  range plus rien, réussie ou en échec : ni la panne, ni la demande de feuille, ni le cercle (revue de la phase 10,
+ *  constat 1 : un échec en retard effaçait la demande de « Tes cercles » posée après lui). */
+let derniere = 0;
 
 /** La session change, ou n'est plus un compte (ecrans.js, `oublierLaSession`) : rien des cercles de l'ancienne ne reste
  *  dans la mémoire, ni le bandeau d'un cercle qu'elle a créé (P-11 ; revues de code du 23 décembre 2026). */

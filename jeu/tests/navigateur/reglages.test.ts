@@ -18,7 +18,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Cercle, Distinction, Etat, Reglages, ToutEfface } from '../../src/contrat.ts';
-import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type ReglagesPont, type Taille, type Theme } from './harnais.ts';
+import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type ReglagesPont, type Repondeur, type Taille, type Theme } from './harnais.ts';
 import { dateLongue, typographier } from '../../src/serveur/phrases.ts';
 
 after(fermerLesNavigateurs);
@@ -31,8 +31,9 @@ const REGLAGES: Reglages = {
 
 type Options = {
   reglages?: Partial<Reglages>; finDuTest?: string | null; efface?: Partial<ToutEfface>; pseudo?: (p: string) => ReturnType<typeof enveloppe> | ReturnType<typeof erreur>;
-  /** Une panne choisie par le test, avant toute autre réponse : une erreur, null pour un serveur muet, undefined sinon. */
-  panne?: (d: Demande) => ReturnType<typeof erreur> | null | undefined;
+  /** Une panne choisie par le test, avant toute autre réponse : une erreur, null pour un serveur muet, une réponse que le
+   *  test retient (une promesse), undefined sinon. */
+  panne?: (d: Demande) => ReturnType<Repondeur> | undefined;
 };
 
 /** Un cercle de trois, vu par Marie (`POST /api/cercle/voir`) ; `siennes` : ses distinctions dans ce cercle. */
@@ -391,6 +392,86 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
       assert.deepEqual(await feuille.locator('button.opt').allInnerTexts(), ['Famille', 'Amis']);
       const vues = await p.page.evaluate('globalThis.__feuilles') as string[];
       assert.deepEqual(vues.filter((x) => x !== 'Famille,Amis'), [], `jamais une feuille vide : ${JSON.stringify(vues)}`);
+      await verifie(p.page, 'cercle');
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // Revue de la phase 10, constat 1 (sa sonde S3) : une panne ancienne, puis deux « Changer » de suite. La première
+  // lecture de la liste, retenue, échoue après le second « Changer » ; la seconde réussit après elle. Dépassée, la
+  // première ne range plus rien : elle n'efface plus la demande de feuille, et « Tes cercles » s'ouvre, avec les deux
+  // cercles.
+  test('une panne ancienne, deux « Changer » de suite ; la première lecture échoue en retard, la seconde réussit : « Tes cercles », avec les deux cercles', async () => {
+    // `retenir` : la lecture de la liste que fait « Changer » attend le test ; les autres (celle des Réglages) passent.
+    let mode: 'muet' | 'retenir' | null = 'muet';
+    const retenues: ((r: Awaited<ReturnType<Repondeur>>) => void)[] = [];
+    const srv = serveur({ panne: (d) => {
+      if (d.route !== 'GET /api/cercles' || mode === null) return undefined;
+      return mode === 'muet' ? null : new Promise((rendre) => { retenues.push(rendre); });
+    } });
+    const p = await ouvrirPage({ pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
+    const changer = async (n: number) => {
+      mode = 'retenir';
+      await p.page.getByRole('button', { name: 'Changer de cercle', exact: true }).click();
+      while (retenues.length < n) await p.page.waitForTimeout(20);
+      mode = null;
+    };
+    try {
+      await attendreEcran(p.page, 'aujourdhui');
+      await p.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Elenchos ne répond pas' }).waitFor({ timeout: 10_000 });
+      await p.page.getByRole('button', { name: 'Moi' }).click();
+      await attendreEcran(p.page, 'moi');
+      await p.page.getByRole('button', { name: /^Réglages/ }).click();
+      await attendreEcran(p.page, 'reglages');
+      await changer(1);
+      // Moi rouvre les Réglages, la sous-page laissée.
+      await p.page.getByRole('button', { name: 'Moi' }).click();
+      await attendreEcran(p.page, 'reglages');
+      await changer(2);
+      // La première échoue (une coupure), et l'application a le temps d'en tirer ce qu'elle veut ; puis la seconde réussit.
+      retenues[0]!(null);
+      await p.page.waitForTimeout(300);
+      retenues[1]!(enveloppe({ cercles: REGLAGES.cercles, peutCreer: true }));
+      const feuille = p.page.getByRole('dialog', { name: 'Tes cercles' });
+      await feuille.waitFor();
+      assert.deepEqual(await feuille.locator('button.opt').allInnerTexts(), ['Famille', 'Amis']);
+      assert.equal(retenues.length, 2, 'deux lectures retenues, pas plus');
+      await verifie(p.page, 'cercle');
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // La même règle pour une lecture dépassée qui réussit. Famille à l'écran, une relecture de fond (un retour au premier
+  // plan) attend la réponse de Famille ; le joueur choisit Amis, qui arrive. La réponse de Famille, arrivée ensuite,
+  // ne remplace pas Amis.
+  test('une relecture de Famille en retard, Amis choisi entre-temps : Amis reste', async () => {
+    let retenir = false;
+    const retenues: ((r: Awaited<ReturnType<Repondeur>>) => void)[] = [];
+    const srv = serveur({ panne: (d) => {
+      if (!retenir || d.route !== 'POST /api/cercle/voir' || (d.corps as { cercle: string }).cercle !== 'c-famille') return undefined;
+      return new Promise((rendre) => { retenues.push(rendre); });
+    } });
+    const p = await ouvrirPage({ pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
+    const leTitre = () => p.page.locator('section.ecran[data-ecran="cercle"] h1').innerText();
+    try {
+      await attendreEcran(p.page, 'aujourdhui');
+      await p.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Famille' }).waitFor();
+      retenir = true;
+      await p.page.evaluate("globalThis.__fauxPont.emettre('App', 'resume', {})");
+      while (retenues.length < 1) await p.page.waitForTimeout(20);
+      retenir = false;
+      await p.page.locator('section.ecran[data-ecran="cercle"] h1 button').click();
+      const feuille = p.page.getByRole('dialog', { name: 'Tes cercles' });
+      await feuille.waitFor();
+      await feuille.getByRole('button', { name: 'Amis' }).click();
+      await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Amis' }).waitFor();
+      retenues[0]!(enveloppe(cercleVu('c-famille', 'Famille')));
+      await p.page.waitForTimeout(300);
+      assert.equal(await leTitre(), 'Amis ▾');
       await verifie(p.page, 'cercle');
     } finally {
       await p.fermer();
