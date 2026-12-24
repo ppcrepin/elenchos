@@ -230,13 +230,13 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       assert.equal(await o.page.locator('.feuille .opt').nth(0).getAttribute('aria-pressed'), 'true');
       await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
       await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
-      // Passer la deuxième carte : on va à la suivante, et la rangée dit « – ».
+      // Passer la deuxième carte : l'écran reste sur elle, « Passée » prend la place de « Passer », la rangée dit « – »
+      // (passer-reste-sur-la-carte-ux.md).
       await allerA(o.page, 2);
       await carteNo(o.page, 'k2').getByRole('button', { name: 'Passer' }).click();
-      await attendre(async () => (await lireRangee(o.page)).courante === 2);
       await attendre(async () => (await lireRangee(o.page)).ronds[1] === '–');
+      assert.equal((await lireRangee(o.page)).courante, 1);
       assert.deepEqual((await lireRangee(o.page)).lu, ['Réponse 1 sur 3 : Défavorable, personne encore', 'Réponse 2 sur 3 : Neutre, passée', 'Réponse 3 sur 3 : Très favorable, Paul']);
-      await allerA(o.page, 2);
       assert.ok((await carteNo(o.page, 'k2').getAttribute('class'))?.includes('passee'));
       assert.ok((await carteNo(o.page, 'k2').innerText()).includes('Passée'));
       assert.deepEqual(await verifierEcran(o.page), []);
@@ -286,7 +286,7 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       await attendreEcran(o.page, 'deviner');
       await carteNo(o.page, 'k1').getByRole('button', { name: 'Passer' }).click();
       await attendre(async () => (await lireRangee(o.page)).ronds[0] === '–');
-      await allerA(o.page, 1);
+      assert.equal((await lireRangee(o.page)).courante, 0, 'l’écran reste sur la réponse passée');
       assert.ok((await carteNo(o.page, 'k1').getAttribute('class'))?.includes('passee'));
       // Les visages d'une carte passée se touchent.
       await carteNo(o.page, 'k1').getByRole('button', { name: 'Hugo' }).click();
@@ -576,26 +576,61 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     });
   }
 
-  test('la garde : deux touchers sur « Passer » ne passent pas aussi la réponse suivante', async () => {
+  // « Passer » reste sur la carte (passer-reste-sur-la-carte-ux.md, points 1 à 4 et 8).
+  test('deux touchers rapides sur « Passer » de la réponse 1 ne passent qu’elle : l’écran reste dessus, la réponse 2 reste vide', async () => {
     const srv = serveur({ avant: aujourdhui(manche()) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'deviner');
-      await o.page.waitForTimeout(700);
+      const tete = await carteNo(o.page, 'k1').locator('.tete-reponse').boundingBox();
+      const visages = await carteNo(o.page, 'k1').locator('.faces').boundingBox();
       const { x, y } = await centre(o.page, 'Passer');
       await o.page.mouse.click(x, y);
-      // Le second toucher arrive quand le serveur a déjà répondu : la garde de l'envoi ne tient plus.
+      await o.page.waitForTimeout(80);
+      await o.page.mouse.click(x, y);
       await attendre(async () => (await lireRangee(o.page)).ronds[0] === '–');
-      assert.equal((await lireRangee(o.page)).courante, 1);
-      assert.ok(await inactif(o.page, 'Passer'), '« Passer » grisé pendant la garde');
+      // Le second toucher, après la réponse du serveur : « Passée » est un texte, il ne fait rien.
       await o.page.mouse.click(x, y);
       await o.page.waitForTimeout(300);
       assert.deepEqual(srv.corpsDe('POST /api/deviner/passer'), [{ carte: 'k1' }]);
-      assert.equal((await lireRangee(o.page)).courante, 1);
-      await attendre(async () => !(await inactif(o.page, 'Passer')), 1500);
-      await o.page.mouse.click(x, y);
-      await attendre(async () => srv.corpsDe('POST /api/deviner/passer').length === 2);
-      assert.deepEqual(srv.corpsDe('POST /api/deviner/passer')[1], { carte: 'k2' });
+      const r = await lireRangee(o.page);
+      assert.deepEqual([r.courante, r.ronds], [0, ['–', '', '']]);
+      assert.deepEqual((await carteNo(o.page, 'k1').locator('.tete-reponse > *').allInnerTexts()).map(un), ['Défavorable', 'Passée']);
+      assert.equal(await carteNo(o.page, 'k1').getByRole('button', { name: 'Passer' }).count(), 0);
+      // La même hauteur : ni la raison ni les visages ne bougent.
+      assert.deepEqual(await carteNo(o.page, 'k1').locator('.tete-reponse').boundingBox(), tete);
+      assert.deepEqual(await carteNo(o.page, 'k1').locator('.faces').boundingBox(), visages);
+      assert.deepEqual(await verifierEcran(o.page), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('au clavier, « Passer » : la main va sur « Passée », qui est lu', async () => {
+    const srv = serveur({ avant: aujourdhui(manche()) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await carteNo(o.page, 'k1').getByRole('button', { name: 'Passer' }).focus();
+      await o.page.keyboard.press('Enter');
+      await attendre(async () => (await lireRangee(o.page)).ronds[0] === '–');
+      await attendre(async () => un(await o.page.evaluate('document.activeElement?.textContent ?? ""') as string) === 'Passée');
+      assert.equal(await o.page.evaluate('document.activeElement.closest(".guess")?.getAttribute("data-carte")'), 'k1');
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('« Passer » qui ne part pas : l’écran reste sur la réponse, « Passer » reste, « Pas encore envoyé… » dans la ligne d’avis', async () => {
+    const srv = serveur({ avant: aujourdhui(manche()), geste: (_n, route) => (route === 'POST /api/deviner/passer' ? null : undefined) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await carteNo(o.page, 'k1').getByRole('button', { name: 'Passer' }).click();
+      await attendre(async () => un(await o.page.locator('.bas .avis-ligne').innerText()).startsWith('Pas encore envoyé.'));
+      assert.equal((await lireRangee(o.page)).courante, 0);
+      assert.equal(await carteNo(o.page, 'k1').getByRole('button', { name: 'Passer' }).count(), 1);
+      assert.deepEqual((await lireRangee(o.page)).ronds, ['', '', '']);
     } finally {
       await o.fermer();
     }
@@ -626,32 +661,24 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
 
   // La garde se lève sur place, sans redessin : la main de VoiceOver et de TalkBack reste sur le bouton (Vérificateur,
   // réponses d'UX à la revue du lot A, consigne 1).
-  for (const nom of ['Valider', 'Passer'] as const) {
-    test(`la garde se lève sans redessin : la main reste sur « ${nom} », le même bouton, avant et après les 0,6 s`, async () => {
-      const srv = serveur({ avant: aujourdhui(manche()) });
-      const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
-      try {
-        await attendreEcran(o.page, 'deviner');
-        if (nom === 'Valider') await allerA(o.page, 3);
-        else {
-          await o.page.waitForTimeout(700);
-          await carteNo(o.page, 'k1').getByRole('button', { name: 'Passer' }).click();
-          await attendre(async () => (await lireRangee(o.page)).ronds[0] === '–');
-        }
-        assert.ok(await inactif(o.page, nom), `${nom} grisé`);
-        await o.page.getByRole('button', { name: nom }).focus();
-        assert.equal(await o.page.evaluate(`(globalThis.__avant = document.activeElement, document.activeElement.textContent.trim())`), nom);
-        await attendre(async () => !(await inactif(o.page, nom)), 1500);
-        assert.equal(await o.page.evaluate('document.activeElement === globalThis.__avant && globalThis.__avant.isConnected'), true, 'le même bouton, toujours là, a la main');
-        // La garde levée, le geste part au clavier.
-        await o.page.keyboard.press('Enter');
-        const route = nom === 'Valider' ? 'POST /api/deviner/valider' : 'POST /api/deviner/passer';
-        await attendre(async () => srv.corpsDe(route).length === (nom === 'Valider' ? 1 : 2));
-      } finally {
-        await o.fermer();
-      }
-    });
-  }
+  test('la garde se lève sans redessin : la main reste sur « Valider », le même bouton, avant et après les 0,6 s', async () => {
+    const srv = serveur({ avant: aujourdhui(manche()) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await allerA(o.page, 3);
+      assert.ok(await inactif(o.page, 'Valider'), 'Valider grisé');
+      await o.page.getByRole('button', { name: 'Valider' }).focus();
+      assert.equal(await o.page.evaluate(`(globalThis.__avant = document.activeElement, document.activeElement.textContent.trim())`), 'Valider');
+      await attendre(async () => !(await inactif(o.page, 'Valider')), 1500);
+      assert.equal(await o.page.evaluate('document.activeElement === globalThis.__avant && globalThis.__avant.isConnected'), true, 'le même bouton, toujours là, a la main');
+      // La garde levée, le geste part au clavier.
+      await o.page.keyboard.press('Enter');
+      await attendre(async () => srv.corpsDe('POST /api/deviner/valider').length === 1);
+    } finally {
+      await o.fermer();
+    }
+  });
 
   test('la garde : l’écran rouvert sur la dernière réponse la reprend ; poser un visage ne la relance pas', async () => {
     const srv = serveur({ avant: aujourdhui(manche()) });

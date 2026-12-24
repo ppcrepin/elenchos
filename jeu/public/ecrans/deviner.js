@@ -10,8 +10,9 @@
 // - Une manche pas encore ouverte (`ouverte: false`) s'ouvre au moment où l'écran la montre (`POST /api/deviner/ouvrir`,
 //   R10) : c'est ce geste qui fait exister ses cartes.
 // - Toucher un visage le pose sur la carte ; le toucher de nouveau le retire. Un visage posé ailleurs est grisé (une
-//   personne par réponse, D-024 : la ligne de la règle le dit). « Passer » laisse la carte vide ; jusqu'à « Valider », un
-//   visage posé sur une carte passée la reprend (règle 9 : la manche est un brouillon ; garde-passer-game-design.md).
+//   personne par réponse, D-024 : la ligne de la règle le dit). « Passer » laisse la carte vide, sans changer de réponse :
+//   « Passée » prend sa place (passer-reste-sur-la-carte-ux.md). Jusqu'à « Valider », un visage posé sur une carte passée
+//   la reprend, et « Passer » revient (règle 9 : la manche est un brouillon ; garde-passer-game-design.md).
 // - Sur la carte « qui et pourquoi », « Devine aussi pourquoi » n'apparaît qu'une fois le visage posé (D-038) ; il
 //   ouvre la feuille 2.2.
 // - « Valider » fige la manche (règle 9), avec sa ligne dessous (D-052) ; la suite est la manche suivante, ou Répondre.
@@ -72,12 +73,12 @@ const memoire = {
   /** La réponse montrée, par manche (« texte d'hier:cercle »), à partir de 0 ; « Valider » efface l'entrée de sa
    *  manche. @type {Map<string, number>} */
   pages: new Map(),
-  /** L'arrivée sur la réponse montrée, d'où part la garde de « Valider » et de « Passer » : la manche, la réponse, si
-   *  « Passer » y a mené, le moment, et le dernier écran dessiné (s'il a quitté la page, l'écran se rouvre).
-   *  @type {null | { cle: string, n: number, parPasser: boolean, a: number, ecran: HTMLElement | null }} */
+  /** L'arrivée sur la réponse montrée, d'où part la garde de « Valider » : la manche, la réponse, le moment, et le
+   *  dernier écran dessiné (s'il a quitté la page, l'écran se rouvre).
+   *  @type {null | { cle: string, n: number, a: number, ecran: HTMLElement | null }} */
   arrivee: null,
-  /** « Passer » vient de mener à la réponse suivante : l'arrivée le notera. */
-  parPasser: false,
+  /** La carte que « Passer » vient de passer : au dessin qui montre « Passée », la main y va. @type {string | null} */
+  passeeAFocaliser: null,
 };
 
 /** La levée de la garde, à sa fin. */
@@ -131,7 +132,7 @@ export function oublierDeviner() {
   memoire.avis = null;
   memoire.pages = new Map();
   memoire.arrivee = null;
-  memoire.parPasser = false;
+  memoire.passeeAFocaliser = null;
 }
 
 /** Le plus récent des deux : l'Aujourd'hui que l'onglet a chargé, ou celui qu'un geste vient de rendre.
@@ -267,16 +268,16 @@ function ligneDeLaCarte(k) {
 
 /**
  * Une carte (2.1), seule sur son écran (D-114, point 2 ; aujourdhui-revu-ux-da-2.md, partie 1.5) : la position en
- * tête, « Passer » à droite sur la même rangée ; la raison dessous ; sur la carte « qui et pourquoi », « Devine aussi
+ * tête, « Passer » à droite sur la même rangée (« Passée » à sa place une fois la carte passée, à la même hauteur : un
+ * texte, pas un geste) ; la raison dessous ; sur la carte « qui et pourquoi », « Devine aussi
  * pourquoi », puis la devinette sur une ligne et « Changer » ; les visages, plus petits au-delà de cinq. VoiceOver lit
  * toujours la ligne entière (« Défavorable · « … » ») sur la rangée des visages. Quand la rangée existe, la carte pointe
  * vers son rond : une languette caramel sur son double filet (`pointe`, sa place dans `data-i` et `data-n`, lues par
  * style.css : la politique de sécurité refuse les styles écrits dans la page).
  * @param {Gestes} g @param {MancheOuverte} m @param {CarteADeviner} k @param {boolean} inactif
- * @param {() => void} apresPasser @param {number} n la place de la réponse dans la manche, à partir de 0
- * @param {number} finPasser « Passer » vient de mener ici : le sien attend cette heure, grisé (0 : pas de garde)
+ * @param {number} n la place de la réponse dans la manche, à partir de 0
  */
-function carte(g, m, k, inactif, apresPasser, n, finPasser) {
+function carte(g, m, k, inactif, n) {
   const ailleurs = new Set(m.cartes.filter((x) => x.id !== k.id && x.pose !== null).map((x) => x.pose));
   const ligne = ligneDeLaCarte(k);
   const choisie = k.raison === 'cachee' && k.pourquoi !== null ? (m.raisonsHier ?? []).find((r) => r.rang === k.pourquoi) ?? null : null;
@@ -295,15 +296,29 @@ function carte(g, m, k, inactif, apresPasser, n, finPasser) {
   },
     h('div', { classe: 'tete-reponse' },
       h('span', { classe: 'pos' }, t(nomPosition(k.position))),
-      k.passee ? small(t(D.passee)) : garder(lien(D.passer, () => {
-        if (!inactif && performance.now() >= finPasser) { apresPasser(); void envoyer(g, 'POST /api/deviner/passer', { carte: k.id }); }
-      }), finPasser)),
+      k.passee ? passee(k) : lien(D.passer, () => {
+        if (inactif) return;
+        memoire.passeeAFocaliser = k.id;
+        void envoyer(g, 'POST /api/deviner/passer', { carte: k.id });
+      })),
     h('div', { classe: `ans${typeof k.raison === 'string' ? ' sans-citation' : ''}` }, raisonSeule),
     choisie !== null
       ? h('div', { classe: 'why-ligne' }, h('span', { classe: 'why' }, remplir(D.taDevinette, { raison: raisonCitee(choisie.texte) })),
         lien(D.changerPourquoi, () => { if (!inactif) ouvrirPourquoi(); }))
       : k.raison === 'cachee' && k.pose !== null ? btn2(D.devineAussi, ouvrirPourquoi, { inactif }) : null,
     h('div', { classe: 'faces', role: 'group', 'aria-label': ligne }, faces));
+}
+
+/** « Passée », à la place de « Passer » : un texte, que VoiceOver et TalkBack lisent ; la main y va quand « Passer »
+ *  vient de passer cette carte (passer-reste-sur-la-carte-ux.md, point 4). La rangée de tête garde ses 44 px
+ *  (`.tete-reponse`) : ni la raison ni les visages ne bougent (point 3). @param {CarteADeviner} k */
+function passee(k) {
+  const e = h('span', { classe: 'small passee-mot', tabindex: -1 }, t(D.passee));
+  if (memoire.passeeAFocaliser === k.id) {
+    memoire.passeeAFocaliser = null;
+    requestAnimationFrame(() => { if (e.isConnected) e.focus(); });
+  }
+  return e;
 }
 
 /**
@@ -393,24 +408,24 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
   // Une réponse par écran (D-114, point 2) : la réponse montrée est gardée par manche, sous son texte d'hier et son
   // cercle. Pas sous le jour : « jeudi » revient chaque semaine, et une application restée ouverte sept jours rouvrait
   // la manche sur sa dernière réponse, « Valider » sous le doigt (revue de code du lot A, constat 8). « Réponse
-  // suivante » et la rangée y mènent ; « Passer » mène à la suivante, sauf sur la dernière.
+  // suivante » et la rangée y mènent ; « Passer » reste sur la réponse (passer-reste-sur-la-carte-ux.md).
   const cle = `${e.texteHier.id}:${e.cercle.id}`;
   const total = e.cartes.length;
   const n = Math.min(memoire.pages.get(cle) ?? 0, Math.max(0, total - 1));
   const aller = (/** @type {number} */ i) => { memoire.pages.set(cle, i); g.rendre(); focaliserQuestion(); };
   const derniere = n >= total - 1;
   // La garde (`GARDE_CARTE_MS`, celle de la carte d'accord ; revue de code du lot A, constat 1 ; lotA-revue-reponses-ux.md,
-  // 1) : un geste de lecture (« Réponse suivante », « Passer ») et le seul geste qui ne se défait pas (« Valider ») sont
-  // au même endroit. Chaque fois que « Valider » paraît sous le doigt, il attend, grisé : à l'arrivée sur la dernière
-  // réponse (par « Réponse suivante », la rangée ou « Passer »), à l'ouverture d'une manche d'une seule réponse (juste
-  // après le « Valider » de la précédente), et quand l'écran se rouvre sur la dernière réponse. « Passer » attend aussi
-  // quand « Passer » a mené ici. La garde part de l'arrivée, pas de chaque dessin : poser un visage ne la relance pas.
+  // 1) : un geste de lecture (« Réponse suivante ») et le seul geste qui ne se défait pas (« Valider ») sont au même
+  // endroit. Chaque fois que « Valider » paraît sous le doigt, il attend, grisé : à l'arrivée sur la dernière réponse
+  // (par « Réponse suivante » ou la rangée), à l'ouverture d'une manche d'une seule réponse (juste après le « Valider »
+  // de la précédente), et quand l'écran se rouvre sur la dernière réponse. « Passer » ne change plus de réponse : il n'a
+  // plus de garde (passer-reste-sur-la-carte-ux.md, point 7). La garde part de l'arrivée, pas de chaque dessin : poser
+  // un visage ne la relance pas.
   // Elle se lève sur place, sans redessin (`leverLaGarde`).
   const ar = memoire.arrivee;
   if (ar === null || ar.cle !== cle || ar.n !== n || (ar.ecran !== null && !ar.ecran.isConnected)) {
-    memoire.arrivee = { cle, n, parPasser: memoire.parPasser, a: performance.now(), ecran: null };
+    memoire.arrivee = { cle, n, a: performance.now(), ecran: null };
   }
-  memoire.parPasser = false;
   const arrivee = /** @type {NonNullable<typeof memoire.arrivee>} */ (memoire.arrivee);
   const fin = arrivee.a + GARDE_CARTE_MS;
   if (fin > performance.now()) programmerLaLevee(fin);
@@ -435,7 +450,7 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
         lien(D.relire, () => { memoire.feuille = { sorte: 'relire' }; g.rendre(); })),
       h('h2', { classe: 'q', tabindex: -1 }, t(D.questionUne)),
       total > 1 ? rangee(e, n, aller) : null,
-      k !== undefined ? carte(g, e, k, inactif, () => { if (!derniere) { memoire.parPasser = true; aller(n + 1); } }, n, arrivee.parPasser ? fin : 0) : null,
+      k !== undefined ? carte(g, e, k, inactif, n) : null,
       // La règle (D-024) sous la première réponse ; elle reste vraie pour les suivantes, qui ne la répètent pas.
       n === 0 ? h('div', { classe: 'small regle-deviner' }, t(D.regle)) : null,
     ],
