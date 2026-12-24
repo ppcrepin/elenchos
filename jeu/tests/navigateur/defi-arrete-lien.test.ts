@@ -81,6 +81,7 @@ const ATTENTE: Aujourdhui = {
  *  - `ouvertureTrop` : la première ouverture de Rejoindre est refusée pour « trop de demandes » ;
  *  - `servi` : le lien a servi à un autre pendant le premier texte (la réponse refusée, « déjà servi ») ;
  *  - `apresQuitter` : sans cercle, le joueur a quitté tous les siens (5.1, `premierCercle` faux) ;
+ *  - `couperAujourdhui(oui)` : Aujourd'hui ne répond plus, ou de nouveau ;
  *  - `nouvelleInvitation()` : après l'arrêt, Paul invite Léa par un autre lien (`NOUVEAU_LIEN`) ; le lien de Thomas
  *    reste inconnu. */
 function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expire'; figer?: boolean; ouvertureTrop?: boolean; servi?: boolean; apresQuitter?: boolean } = {}) {
@@ -91,6 +92,8 @@ function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expir
   let perdue = false;
   let coupe = o.cercles === 'coupe';
   let lienCoupe = false;
+  let aujourdhuiCoupe = false;
+  let etatCoupe = false;
   let session: Etat['session'] = 'compte';
   let autre = false;
   let aujourdhui: Aujourdhui = REPONDRE;
@@ -114,8 +117,8 @@ function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expir
   const repondre = (d: Demande) => {
     recus.push({ route: d.route, corps: d.corps });
     switch (d.route) {
-      case 'GET /api/etat': return enveloppe(etat());
-      case 'GET /api/aujourdhui': return enveloppe(aujourdhui);
+      case 'GET /api/etat': return etatCoupe ? null : enveloppe(etat());
+      case 'GET /api/aujourdhui': return aujourdhuiCoupe ? null : enveloppe(aujourdhui);
       case 'POST /api/lien': {
         if (lienCoupe) { lienCoupe = false; return null; }
         const { jeton } = d.corps as { jeton: string };
@@ -165,6 +168,9 @@ function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expir
     ailleurs: () => { entrer(); },
     couper: () => { coupe = true; },
     couperLeLien: () => { lienCoupe = true; },
+    /** Aujourd'hui ne répond plus (`true`), ou de nouveau. */
+    couperAujourdhui: (oui: boolean) => { aujourdhuiCoupe = oui; },
+    couperLEtat: (oui: boolean) => { etatCoupe = oui; },
     /** Léa entre dans un autre cercle, sur un autre appareil, par une autre invitation. */
     autreCercle: () => { cercles = [...cercles, { id: 'c-voisins', nom: 'Les voisins' }]; },
     /** Léa crée un cercle (5.1). */
@@ -302,6 +308,34 @@ function jamaisLIllisible(d: Dessin[]) {
   assert.deepEqual(d.filter((x) => x.ecran === 'lien_illisible' || x.defi), [], JSON.stringify(d));
 }
 
+/** Le défi arrêté au « Continuer » du bilan, la phrase montrée, puis partie au premier geste. */
+async function arreteEtVu(srv: Serveur) {
+  const p = await ouvrirEtCommencer(srv);
+  await jusquAuBilan(p);
+  await puisAujourdhui(p, srv, async () => { srv.arreter(); await continuerDuBilan(p); }, 'repondre');
+  assert.equal((await laLigne(p)).arret, ARRETE);
+  await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+  await attendreEcran(p.page, 'moi');
+  await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: /^Aujourd’hui/ }).click(), 'repondre');
+  assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+  return p;
+}
+
+/** Le lien de Thomas touché sur Aujourd'hui ; le premier texte, sa réponse envoyée. */
+async function auPremierTexte(srv: Serveur, avant?: () => void) {
+  const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE }, api: srv.repondre });
+  await attendreEcranCharge(p.page, 'repondre');
+  await toucherLeLien(p);
+  await attendreEcranCharge(p.page, 'entree_reprise');
+  await auRepos(srv);
+  await p.page.getByRole('button', { name: 'Suivant' }).click();
+  await attendreEcranCharge(p.page, 'entree_pari');
+  await p.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+  avant?.();
+  await filmer(p);
+  return p;
+}
+
 /** Aujourd'hui sans la ligne du défi ni la phrase, à aucun dessin ; un état relu ensuite, rien non plus. */
 async function verifierLeSilence(p: PageOuverte, srv: Serveur) {
   assert.deepEqual(await laLigne(p), { arret: null, defi: null });
@@ -421,24 +455,122 @@ describe('les autres moments où ce téléphone apprend l’arrêt (UX, test 2)'
   }
 });
 
+// UX, deja-membre-premier-dessin-ux.md, question 2 : du geste à la phrase, chaque dessin est l'écran vide d'Aujourd'hui
+// (sans mot, marqué occupé, les onglets seuls) ou un écran qui porte la phrase ; jamais « Bientôt ici », jamais l'étape
+// d'avant, jamais Répondre sans la phrase. VoiceOver se pose sur le titre du premier écran qui a du contenu.
+describe('le premier dessin : l’écran vide, sans mot, puis la phrase', () => {
+  /** Chaque dessin : son nom, ses mots hors onglets, s'il est marqué occupé, s'il porte la phrase. */
+  const filmerMots = (p: PageOuverte) => p.page.evaluate(`(() => { const vus = globalThis.__mots = [];
+    const noter = () => { const e = document.querySelector('section.ecran'); if (e === null) return;
+      const copie = e.cloneNode(true); copie.querySelectorAll('.tabbar, .bandeau-reseau').forEach((x) => x.remove());
+      const x = { ecran: e.dataset.ecran, mots: copie.textContent.replace(/\\s+/g, ' ').trim().slice(0, 80), occupe: e.querySelector('[aria-busy="true"]') !== null,
+        arret: e.querySelector('[data-ligne="defi_arrete"]') !== null };
+      const d = vus[vus.length - 1]; if (d === undefined || JSON.stringify(d) !== JSON.stringify(x)) vus.push(x); };
+    new MutationObserver(noter).observe(document.getElementById('application'), { childList: true, subtree: true }); })()`);
+  type Vu = { ecran: string; mots: string; occupe: boolean; arret: boolean };
+  /** Les dessins d'après l'écran du geste ; chacun vide et occupé, ou portant la phrase ; le dernier, Répondre avec elle ;
+   *  la main de VoiceOver sur son titre. */
+  async function verifierLesDessins(p: PageOuverte, depart: string) {
+    const vus = await p.page.evaluate('globalThis.__mots') as Vu[];
+    const suite = vus.slice(vus.findIndex((x) => x.ecran !== depart));
+    assert.ok(suite.length > 0 && suite[0] !== undefined, JSON.stringify(vus));
+    const mauvais = suite.filter((x) => !x.arret && !(x.mots === '' && x.occupe));
+    assert.deepEqual(mauvais, [], `seuls l’écran vide et la phrase : ${JSON.stringify(suite, null, 1)}`);
+    assert.ok(suite.some((x) => x.ecran === 'aujourdhui' && x.mots === '' && x.occupe), `l’écran vide d’Aujourd’hui : ${JSON.stringify(suite)}`);
+    assert.deepEqual(suite[suite.length - 1], { ...suite[suite.length - 1], ecran: 'repondre', arret: true });
+    const main = await p.page.evaluate(`(() => { const a = document.activeElement; const h = document.querySelector('section.ecran h1, section.ecran h2');
+      return { surLeTitre: a !== null && a === h, titre: h === null ? null : h.textContent }; })()`) as { surLeTitre: boolean; titre: string | null };
+    assert.ok(main.surLeTitre, `VoiceOver sur le titre de Répondre (« ${main.titre} ») : ${await p.page.evaluate('document.activeElement?.outerHTML?.slice(0, 80)')}`);
+  }
+
+  test('« Continuer » du bilan, l’ouverture de Rejoindre refusée', async () => {
+    const srv = serveur();
+    const p = await ouvrirEtCommencer(srv);
+    try {
+      await jusquAuBilan(p);
+      await filmerMots(p);
+      srv.arreter();
+      await puisAujourdhui(p, srv, () => continuerDuBilan(p), 'repondre');
+      await verifierLesDessins(p, 'entree_bilan');
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('« Rejoindre » refusé', async () => {
+    const srv = serveur();
+    const p = await ouvrirEtCommencer(srv);
+    try {
+      await jusquAuBilan(p);
+      await continuerDuBilan(p);
+      await attendreEcranCharge(p.page, 'rejoindre');
+      await auRepos(srv);
+      await filmerMots(p);
+      srv.arreter();
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click(), 'repondre');
+      await verifierLesDessins(p, 'rejoindre');
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('le lien retouché après l’arrêt', async () => {
+    const srv = serveur();
+    const p = await arreteEtVu(srv);
+    try {
+      await filmerMots(p);
+      await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
+      await verifierLesDessins(p, 'repondre');
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // Une limite dite au porteur : sans réseau à l'arrêt, l'écran vide reste, avec le bandeau du réseau ; la phrase
+  // attend le retour du réseau.
+  test('sans réseau à l’arrêt : l’écran vide reste, avec le bandeau du réseau ; au retour du réseau, la phrase', async () => {
+    const srv = serveur();
+    const p = await ouvrirEtCommencer(srv);
+    try {
+      await jusquAuBilan(p);
+      await filmerMots(p);
+      srv.arreter();
+      srv.couperAujourdhui(true);
+      srv.couperLEtat(true);
+      const n = srv.nombre('GET /api/etat');
+      await continuerDuBilan(p);
+      while (srv.nombre('GET /api/etat') <= n) await pause(20);
+      await auRepos(srv);
+      await p.page.waitForTimeout(500);
+      const vu = await p.page.evaluate(`(() => { const e = document.querySelector('section.ecran'); return { ecran: e.dataset.ecran,
+        occupe: e.querySelector('[aria-busy="true"]') !== null, bandeau: e.querySelector('.bandeau-reseau') !== null,
+        mots: (() => { const c = e.cloneNode(true); c.querySelectorAll('.tabbar, .bandeau-reseau').forEach((x) => x.remove()); return c.textContent.trim(); })() }; })()`);
+      assert.deepEqual(vu, { ecran: 'aujourdhui', occupe: true, bandeau: true, mots: '' });
+      srv.couperAujourdhui(false);
+      srv.couperLEtat(false);
+      await puisAujourdhui(p, srv, async () => { await p.page.evaluate("window.dispatchEvent(new Event('online'))"); await premierPlan(p); }, 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: ARRETE, defi: null });
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('« lien échu » au premier texte', async () => {
+    const srv = serveur();
+    const p = await auPremierTexte(srv, () => srv.arreter());
+    try {
+      await filmerMots(p);
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Voir sa réponse' }).click(), 'repondre');
+      await verifierLesDessins(p, 'entree_pari');
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
 // UX, defi-arrete-lien-cinq-questions-ux.md, question 2 : au premier texte, « lien échu » pour le lien suivi d'un compte
 // est un arrêt comme les autres ; N13 reste au lien d'un joueur provisoire (entree.test.ts).
 describe('le lien suivi, échu ou déjà servi au premier texte', () => {
-  /** Le lien de Thomas touché sur Aujourd'hui ; le premier texte, sa réponse envoyée. */
-  async function auPremierTexte(srv: Serveur, avant?: () => void) {
-    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE }, api: srv.repondre });
-    await attendreEcranCharge(p.page, 'repondre');
-    await toucherLeLien(p);
-    await attendreEcranCharge(p.page, 'entree_reprise');
-    await auRepos(srv);
-    await p.page.getByRole('button', { name: 'Suivant' }).click();
-    await attendreEcranCharge(p.page, 'entree_pari');
-    await p.page.getByRole('button', { name: 'Neutre', exact: true }).click();
-    avant?.();
-    await filmer(p);
-    return p;
-  }
-
   test('« lien échu » : la phrase sur Aujourd’hui dès son premier dessin, jamais N13 ; le lien retouché, la phrase de nouveau', async () => {
     const srv = serveur();
     const p = await auPremierTexte(srv, () => srv.arreter());
@@ -861,19 +993,6 @@ describe('un compte sans cercle : la phrase sur 5.1', () => {
 });
 
 describe('le même lien retouché après l’arrêt (UX, test 7)', () => {
-  /** Le défi arrêté au « Continuer » du bilan, la phrase montrée, puis partie au premier geste. */
-  async function arreteEtVu(srv: Serveur) {
-    const p = await ouvrirEtCommencer(srv);
-    await jusquAuBilan(p);
-    await puisAujourdhui(p, srv, async () => { srv.arreter(); await continuerDuBilan(p); }, 'repondre');
-    assert.equal((await laLigne(p)).arret, ARRETE);
-    await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
-    await attendreEcran(p.page, 'moi');
-    await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: /^Aujourd’hui/ }).click(), 'repondre');
-    assert.deepEqual(await laLigne(p), { arret: null, defi: null });
-    return p;
-  }
-
   test('Aujourd’hui, avec la phrase, à chaque fois ; sur Deviner, passée à Deviner', async () => {
     const srv = serveur();
     const p = await arreteEtVu(srv);

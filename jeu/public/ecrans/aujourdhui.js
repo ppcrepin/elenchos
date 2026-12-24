@@ -6,14 +6,14 @@
 //   « repondre »      ecrans/repondre.js (2-6)
 //   « en_attendant »  ecrans/repondre.js (2-6)
 // Tant que le serveur ne sert pas encore Aujourd'hui (`introuvable` : ses parties ne sont pas construites), l'onglet
-// montre l'écran provisoire d'un compte.
+// montre l'écran provisoire d'un compte ; le temps de la demande, un écran vide, sans mot.
 // La ligne « Finir / Revoir la révélation › » (E3) se pose ici, en haut des trois étapes, une seule fois pour toutes
 // (ajout de 2-7 : ecrans/revelation.js, `ligneRevelation`).
 // Ajouts du 23 décembre 2026 (docs/etape-6/rapports/premier-jour-direction-artistique.md, partie 1 ; premier-jour-ux.md,
 // parties 2 et 4) : la frise du jour, commune aux trois étapes (`friseDuJour`) ; et ce que demande le point de l'onglet
 // Aujourd'hui depuis Le Cercle et Moi (`journeeAFaire`, `chargerPourLePoint`).
 
-import { repere } from '../composants.js';
+import { ecran, h, repere } from '../composants.js';
 import { POINT_ONGLET } from '../onglets.js';
 import { TEXTES } from '../textes.js';
 import { avancerBandeauCree } from './cercles.js';
@@ -164,6 +164,10 @@ export function ongletAujourdhui(vue, g, onglets) {
   const aJour = r !== null && vue.horloge !== null && r.recuA >= vue.horloge.recuA;
   const defi = ecranDuDefiOuvert(vue, g, r === null ? null : { type: r.aujourdhui.etape.type, aJour });
   if (defi !== null) return defi;
+  // Aujourd'hui pas encore là (l'ouverture, ou la phrase due, qui efface l'étape gardée) : un écran vide, sans mot,
+  // marqué occupé pour VoiceOver, le temps de la demande ; ni l'étape d'avant, ni l'écran provisoire, qui n'est que pour
+  // un serveur qui ne sert pas encore Aujourd'hui (UX, deja-membre-premier-dessin-ux.md, question 2).
+  if (r === null && !memoire.pasEncoreServi) return ecran({ nom: 'aujourdhui', onglets, corps: [h('div', { 'aria-busy': 'true' })] });
   if (r === null) return avecLaLigneDuDefi(vue, g, provisoire(vue, g, { nom: 'aujourdhui', onglets }), false);
   const etape = r.aujourdhui.etape;
   const e = etape.type === 'deviner' ? dessinerDeviner(vue, g, r.aujourdhui, etape, onglets)

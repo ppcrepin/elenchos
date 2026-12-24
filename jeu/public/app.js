@@ -89,6 +89,8 @@ const vue = {
 
 /** @type {string | null} */
 let ecranAffiche = null;
+/** Le titre de l'écran affiché a déjà pris la main (`rendre`). */
+let titrePose = false;
 
 /** Le titre de l'écran a reçu la main, et personne n'a rien touché depuis : seul ce titre-là la reprend au dessin suivant.
  *  Sur iPhone, toucher un bouton ne lui donne pas le focus : sans cette marque, VoiceOver remonterait au titre à chaque
@@ -132,10 +134,18 @@ function rendre() {
   const titreActif = titreTenu && titreAvant !== null && document.activeElement === titreAvant;
   racine.replaceChildren(dessiner(v, gestes));
   const nom = v.affichage.choix.ecran + (v.affichage.choix.ecran === 'jeu' ? `:${v.affichage.choix.onglet}` : '');
-  if (nom !== ecranAffiche || titreActif) {
+  // Le titre prend la main une fois par écran, au premier dessin qui en a un : un écran vide, sans titre (une attente),
+  // la laisse au premier dessin qui a du contenu, même sous le même nom (UX, deja-membre-premier-dessin-ux.md, 2).
+  if (nom !== ecranAffiche) {
     ecranAffiche = nom;
+    titrePose = false;
+  }
+  if (!titrePose || titreActif) {
     const titre = racine.querySelector('h1, h2');
-    if (titre instanceof HTMLElement) titre.focus();
+    if (titre instanceof HTMLElement) {
+      titrePose = true;
+      titre.focus();
+    }
   }
 }
 
