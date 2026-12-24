@@ -205,13 +205,19 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
     }
   });
 
-  test('« Changer » ouvre « Tes cercles » (5.6) sur l’onglet Le Cercle ; le cercle choisi s’y montre', async () => {
+  // Revue de la phase 6, remarque 12 : après le choix, aucun dessin ne montre le premier cercle, Famille, chargé sous la
+  // feuille.
+  test('« Changer » ouvre « Tes cercles » (5.6) sur l’onglet Le Cercle ; le cercle choisi s’y montre, jamais le premier avant lui', async () => {
     const srv = serveur();
     const p = await versLesReglages({ srv });
     try {
       await p.page.getByRole('button', { name: 'Changer de cercle', exact: true }).click();
       const feuille = p.page.getByRole('dialog', { name: 'Tes cercles' });
       await feuille.waitFor();
+      await p.page.evaluate(`(() => { const vus = globalThis.__titres = [];
+        new MutationObserver(() => { const e = document.querySelector('section.ecran'); if (e === null || document.querySelector('.feuille') !== null) return;
+          const h = e.querySelector('h1'); const x = e.dataset.ecran + ' | ' + (h === null ? '' : h.textContent.replace('▾', '').trim());
+          if (vus[vus.length - 1] !== x) vus.push(x); }).observe(document.getElementById('application'), { childList: true, subtree: true }); })()`);
       await feuille.getByRole('button', { name: 'Amis' }).click();
       await p.page.waitForSelector('.feuille', { state: 'detached' });
       // Revue de la phase 6, constat 4 : l'écran est déjà « chargé » avec le premier cercle, et la demande pour Amis part
@@ -219,6 +225,8 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
       await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Amis' }).waitFor();
       await attendreEcranCharge(p.page, 'cercle');
       assert.deepEqual(srv.corpsDe('POST /api/cercle/voir').at(-1), { cercle: 'c-amis' });
+      const titres = await p.page.evaluate('globalThis.__titres') as string[];
+      assert.deepEqual(titres.filter((x) => x.includes('Famille')), [], `jamais Famille après le choix : ${JSON.stringify(titres)}`);
       // L'onglet Moi ramène aux Réglages, là où il était.
       await p.page.getByRole('button', { name: 'Moi' }).click();
       await attendreEcran(p.page, 'reglages');

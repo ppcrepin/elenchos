@@ -418,6 +418,9 @@ export async function chargerCercle(_vue, g) {
 
 /** @param {Gestes} g @param {string} id */
 function choisirCercle(g, id) {
+  // Un autre cercle que celui qui est chargé : l'écran attend le sien, vide, sans montrer l'autre un instant (revue de la
+  // phase 6, remarque 12 : « Changer » des Réglages montrait le premier cercle avant le cercle choisi).
+  if (memoire.cercle !== null && memoire.cercle.cercle.id !== id) memoire.cercle = null;
   memoire.choisi = id;
   memoire.feuille = false;
   g.rendre();
