@@ -2057,6 +2057,333 @@ Voici d'autres choix faits pour vous, sur le reste du jeu. Tout peut être défa
 - Les trois questions sur « Quitter un cercle » restent les vôtres. D'ici là, le jeu n'efface aucun cercle vidé par des départs.
 - Deux points sont notés pour l'avocat.
 
+### D-118 — Jeu entier : « Passer » qui reste sur la carte, aucun message tant que la nouvelle carte d'accord attend, l'annonce d'arrivée passé 7 jours (en attente du porteur), les Réglages qui tiennent, le défi qui s'arrête, la phrase d'accord de Chrome, les réponses d'UX à la revue du lot A et ses trois coupes · Décidé par délégation (D-102 point 1), 24 décembre 2026, renversable
+
+Source : les choix courants faits depuis D-117, la nuit du 23 au 24 décembre, dans les rapports de `docs/etape-6/rapports/` cités point par point. Ont été relus : les réponses d'UX à la revue du lot A (`lotA-revue-reponses-ux.md` et `derniers-defilements-ux.md` ; Cohérence : `lotA-revue-reponses-ux-coherence.md`, compatible avec réserves ; Vérificateur : `lotA-revue-reponses-ux-verificateur.md`, OK avec corrections) ; les mots du message de 18h depuis l'icône (`message-18h-depuis-l-icone-ux.md` ; Cohérence : `message-18h-depuis-l-icone-coherence.md`, compatible avec réserves ; Vérificateur : `message-18h-depuis-l-icone-verificateur.md`, OK avec corrections mineures) ; les trois coupes d'UX et les trois dessins de la Direction artistique (Cohérence : `lotA-coupes-retouches-coherence.md`, compatible avec réserves, réserves reprises aux points 1 et 10 ; pas de Vérificateur). Les autres avis n'ont été relus ni par Cohérence ni par le Vérificateur. **Relue par Cohérence (`d118-coherence.md`, compatible avec réserves), puis par le Vérificateur (`d118-verificateur.md`, OK avec corrections) ; les corrections des deux sont appliquées.** Elle fixe les choix, pas la lettre : les écrans sont construits avec les mots proposés, et rien ne va en ligne avant leur relecture.
+
+**État au 24 décembre**, lu sur les branches à leur dernier commit vu dans le dernier rapport de chaque lot : `485aa61` pour le lot A (troisième tour, non relu) ; `e39241c` pour le lot 7, écrans (`lot-7-ecrans`, phases 3 et 4 relues : OK avec corrections) ; `272bd16` pour le lot 7, serveur (cinquième tour relu : OK avec corrections) ; `be851a8` pour l'intégration 1 (`integration-1-porte-web`, troisième tour, non relu ; relue jusqu'à `5c16382` : OK avec corrections) ; `d484bf6` pour le lot 3 (cinquième tour, non relu ; relu jusqu'à `7a797b6`) ; `c2412f7` pour le lot B (`lot-b-ecrans`, troisième tour relu : OK avec corrections). Rien n'est en ligne.
+- Construits et relus (revues de code : OK avec corrections) : 2 ; en 4, la ligne et sa place (avec la condition d'avant), la ligne de « Ce qui est gardé » et `carteRefusee` au serveur ; 6 a et 6 c ; 7 a et les mots de 7 b ; 11 a (le point de reprise et le rejeu), 11 b, 11 c, 11 d, 11 e, le message de 11 f et les deux documents de 11 f.
+- Construits, non relus : 1, sans le dessin ; 7 b sur Deviner ; 9 (lot A, troisième tour) ; les deux limites de 11 a. Le point 5 est construit d'après le rapport du lot 7 (serveur, quatrième tour) ; sa revue ne le nomme pas.
+- En construction (lot 7 serveur, sixième tour, demandé par l'orchestrateur ; rapport à venir) : en 3, la lecture de l'annonce, et celle du miroir s'il en dépend, bornée dans le code à 7 jours après la liaison du lien.
+- À construire : le dessin de 1 ; en 4, la condition sur `carteRefusee`, l'envoi de la marque chaque fois que la carte se montre, la relecture des Réglages après l'accord ; 6 b, 6 d, 6 e et 6 f ; 7 c et 7 d ; 8 (défaire le repli, à deux endroits) ; 10 en entier.
+- À présenter au porteur : le désaccord du point 3 ; chaque écran qui défile encore, un par un (6 g, 9 m, 10 h).
+
+**Lecture de l'équipe.**
+- Aucune exception à D-112 n'est décidée ici (voir « Ne décide pas »).
+- D-102 point 3 garde au porteur, « sans exception », la dépense, ses comptes et ses secrets, l'envoi à Apple et la publication, les invitations de ses proches, la promesse et la vision, et « ce qui efface pour de bon des données de joueurs ». Aucun point de cette entrée n'en relève : ce sont des mots, du dessin, des gestes d'écran (points 1 et 9 a), deux règles du serveur sur les messages (points 2 et 4), le jour noté d'un départ (point 5) et deux reprises du dimanche soir (points 11 a et 11 b). Rien n'est effacé pour de bon (Cohérence, pour les six propositions du point 10 h : « Ce sont des mots et du dessin »). Le point 2 coupe un message, sans rien effacer. La marque du point 4 part avec « Tout effacer », par le geste du joueur : même lecture que D-117.
+- D-110 point 3 garde aussi au porteur « ce qui toucherait une règle du jeu ou la promesse ».
+  - Les points 2 et 4 sont des règles sur les messages, et le point 5 une date notée : ils ne changent ni ce qu'on joue, ni ce qu'on devine, ni ce qui se révèle, ni qui reçoit un titre (critère de D-115 point 22). Le point 2 touche pourtant un choix du porteur, D-006 point 4 : dit plus bas.
+  - Le point 1 change la lettre de la règle 9, pas son fond : le moteur et le serveur reprenaient déjà une carte passée, et aucune décision ne disait le contraire (Game design).
+  - Le point 3 va au porteur : Game design lit la perte comme une exception à D-006 point 4 et à la règle du miroir, qui sont des décisions du porteur. Juridique n'y voit aucune décision modifiée. D-118 ne tranche pas.
+  - Les points 11 a et 11 b ne changent ni ce qu'on joue, ni ce qu'on devine, ni ce qui se révèle, ni qui reçoit un titre (critère de D-115 point 22). Le point 11 a peut retarder d'une semaine un tempérament ou redire une phrase, après une panne seulement : lecture de l'équipe, dite au porteur.
+- Décisions du porteur touchées, chacune dite à son point :
+  - D-029 : l'exception de D-117 point 7 a tient, sans changer. D-029 ne vise que le message de 18h ; le message d'arrivée relève de D-006 point 4 (Juridique écrit « précisé de nouveau ») ;
+  - D-006 point 4, par une exception : tant que la carte attend, l'invitant n'est pas prévenu par un message. Il l'est par l'annonce à l'écran, après son accord, si elle existe encore (point 3). Dit au porteur, qui peut la refuser. Lecture de Cohérence ; Juridique tenait D-006 pour tenu ;
+  - D-014, écran par écran, dans le dessin (points 1, 6, 9 et 10). Ces retouches élargissent l'exception à D-022, après D-038, D-104, D-106, D-114 et D-116. D-011 est tenu par des captures et le retour offert : les captures suivront la construction des dessins.
+- N18 (`docs/etape-6/contenu-test.md`, l. 296 à 301 ; `jeu/CONTRAT.md`, partie 11) change à trois endroits : le deuxième tiret (point 9 f), le quatrième (point 10 a) et la dernière ligne (point 10 d). Deux rapports la tiennent pour validée (`coupure-en-un-geste.md`, l. 151 ; `coupure-mots-ux.md`, l. 264) ; Cohérence n'en trouve pas l'entrée au journal. La phrase du serveur muet change une phrase que la page de coupure cite au porteur : le message le dit en clair.
+- « 360 × 640 est sous le minimum de D-112 » est une lecture de l'équipe, pas un fait (Vérificateur, `lotA-revue-reponses-ux-verificateur.md`). D-112 nomme aussi Chrome sur Android, dont la hauteur réelle à 360 de large n'est pas mesurée.
+- Statut : les propositions des points 6 b, 6 d à 6 g et 10 sont calculées. Le point 9 est construit et mesuré, non relu. Ce qui est mesuré est dit mesuré, et seulement dans Chromium : aucun vrai téléphone n'a rien vérifié. « Aucune exception » ne s'écrit pas avant la mesure.
+- À dire au porteur après coup (fin de l'entrée). Les points A, B et C de D-115 sur « Quitter » ne sont pas décidés ici.
+
+**Deviner**
+
+1. **« Passer » reste sur la carte, et une carte passée se reprend jusqu'à « Valider ».** Game design et UX sont d'accord.
+   - Ce qui se fait :
+     - la carte montre aussitôt « Passée » (`D.passee`), à droite de la position, et la rangée montre « – ». La hauteur de la ligne de tête ne change pas ;
+     - « Passée » n'est pas un geste. VoiceOver lit « Passée » ;
+     - on avance par « Réponse suivante » ou par la rangée, comme après avoir posé un visage ;
+     - poser un visage sur une carte passée la reprend. Si l'envoi échoue, « Pas encore envoyé… » s'écrit, comme pour tout geste ;
+     - la garde de 0,6 s ne vaut plus que pour « Valider » (point 9 a). Celle de « Passer » part : un second toucher tombe sur « Passée », qui ne fait rien.
+   - **La phrase de la règle 9**, juste après « brouillon gardé à chaque geste » : « Passer en fait partie : poser un visage sur une carte passée la reprend. Seul « Valider » ne se défait pas. »
+   - Pourquoi (Game design, `garde-passer-game-design.md`, Q1 et Q2) :
+     - « une passe ne se défait pas » n'était écrit nulle part. Le moteur (`jeu/src/regles/manche.ts`, l. 64) et le serveur reprenaient déjà une carte passée. Seuls le commentaire de `deviner.js` (l. 13, « pour de bon ») et une phrase d'UX disaient le contraire. UX retire sa phrase (`passer-reste-sur-la-carte-ux.md`) ;
+     - Deviner se joue par déduction sur la forme de la manche (D-114 point 3) : une passe définitive punirait la déduction ;
+     - la cause du double toucher était l'avance de l'écran après « Passer », un choix de construction qu'aucune décision ne fixait.
+   - Exemple (fictif, Game design) : Marie hésite sur la réponse 1 et touche « Passer ». Elle pose Hugo sur la 2, Paul sur la 3. Pour la 1, il ne reste que Thomas et Inès. Elle y revient par la rangée et pose Inès : la passe est reprise. Puis elle valide.
+   - **Le dessin** (Direction artistique, `lotA-captures-da.md`, partie 1) : « On estompe ce qu'on lit, jamais ce qu'on touche. »
+     - Les visages d'une carte passée gardent l'aspect d'une carte vide. Un visage posé ailleurs reste à 0,35.
+     - Seule la raison passe en gris, par sa couleur (`--muted` : 6,2:1 en clair, 7,1:1 en sombre). Coût : 0 px.
+     - Écarté : l'estompage de toute la carte à 0,6, construit aujourd'hui. Les prénoms y tombaient à 2,6:1, et la carte semblait verrouillée.
+   - Le Sans-Faute : une manche validée avec une carte passée le perd (règles 10 et 14). La garde sur « Valider » suffit (Game design, Q3).
+   - **Modifie la lettre de la règle 9, pas son fond** : une phrase s'ajoute à `regles.md` (Cohérence ; Game design écrivait « sans changer sa lettre ni son fond »). Le fond tient : la règle 9 ne disait pas qu'une passe est définitive, et « Avant Valider, la manche est un brouillon gardé à chaque geste » le couvrait déjà. Même lecture que D-116 pour les règles 9 et 18. Tiennent : D-114 point 2 ; D-116 point 2 c (« Passée ») ; D-024 (le visage posé ailleurs reste grisé) ; D-012 (le même gris pour toutes les positions).
+   - Construit, non relu : lot A, `f7897f8` (une carte passée se reprend ; le commentaire faux est corrigé dans cette copie) et `388c295` (« Passer » reste sur la carte ; sa garde part). À construire : le dessin, les captures du lot A montrant encore la carte à 0,6.
+   - Source : `garde-passer-game-design.md` ; `passer-reste-sur-la-carte-ux.md` ; `lotA-captures-da.md`, partie 1 ; `lotA-coupes-retouches-coherence.md` (« La carte passée »).
+
+**La nouvelle carte d'accord, tant qu'elle attend**
+
+2. **Le message d'arrivée est coupé aussi.** Un compte qui a vu la nouvelle carte sans l'accepter ne reçoit plus « {pseudo} a relevé ton défi », ni par Apple ni par le web.
+   - Ce qui ne change pas : l'annonce reste dans l'état (`Etat.annonces`), avec son score et le miroir. Elle s'affiche après l'accord, dans la limite du point 3. Les abonnements restent.
+   - Le message n'est pas renvoyé après l'accord. Il n'y a aucune file.
+   - Pourquoi (Juridique, `message-arrivee-carte-refusee-juridique.md`, question 1) : le message annonce ce que le joueur ne peut pas atteindre, puisque la carte passe avant tout (loyauté, RGPD art. 5.1.a). Il le ramène devant la carte qu'il n'a pas acceptée (art. 7.4). Il porte le pseudo de l'invité sans servir à rien (art. 5.1.c). Et « aucun message tant que la carte attend » est plus simple à tenir, à dire et à tester qu'une exception.
+   - Un accord périmé seul ne coupe rien : seul compte le joueur qui a vu la carte (le témoin des tests, Lea).
+   - La course avec l'accord tombe du côté sûr. Il part au plus un message, une fois, si la carte se montre juste après la lecture : le même cas qu'à 18h.
+   - **Levé, un doute de D-117 point 7 a** : un joueur provisoire ne reçoit jamais de message, et ne porte jamais la marque (Juridique, `lot7-tour3-mots-juridique.md`, J3 ; vérifié par Back-end, `lot7-serveur-tour3-construit.md`, J3, et par la revue du troisième tour).
+   - **Étend D-117 point 7 a** à « aucun message ». **Fait exception à D-006 point 4** (« Thomas est prévenu à chaque arrivée tant que le cercle n'a pas trois membres ») : tant que la carte attend, il l'est par l'annonce à l'écran, après son accord, et non par un message. D-029 n'est pas touché de nouveau.
+   - Niveau (Juridique) : avant la première nouvelle carte servie à des comptes existants. Non bloquant pour l'envoi à Apple.
+   - Construit et relu : lot 7, serveur, `85f5348` (le filtre, sur les deux voies ; `jeu/CONTRAT.md` 2.3 et 2.7 aux mots de Juridique ; revue du quatrième tour, point 3 : « pas de régression »), puis des tests indépendants (`0d791fd`, relus au cinquième tour).
+   - Source : `message-arrivee-carte-refusee-juridique.md` ; `lot7-serveur-tour4-construit.md`, partie 3 (« décidé par délégation ») ; `lot7-serveur-tour4-revue-code.md`, point 3.
+
+3. **L'annonce d'arrivée passé 7 jours : un désaccord, en attente du porteur.**
+   - Le cas (fictif) : Thomas n'a pas accepté la nouvelle carte. Marie relève son défi. Le score de Marie est effacé 7 jours après la liaison de son lien, et l'annonce et le miroir partent avec lui. Si Thomas accepte au huitième jour, il n'a ni message, ni annonce, ni miroir. Avant le quatrième tour du lot 7, le message partait quand même : la perte est nouvelle (`lot7-serveur-tour4-revue-code.md`, constat 2).
+   - **Juridique** (`annonce-arrivee-7-jours-juridique.md`) : la perte est acceptable, on ne garde rien de plus.
+     - Le score est une donnée de l'invité, tirée de ses réponses ; la borne de 7 jours le protège, lui. Le garder plus longtemps parce qu'un tiers n'a pas accepté une carte serait le mauvais sens (art. 5.1.e et 5.1.c).
+     - La perte n'est pas nouvelle dans sa nature : un invitant qui n'ouvre pas le jeu pendant 7 jours la subit déjà. Après son accord, il voit le nouveau membre dans son cercle.
+     - Écarte une annonce gardée sans le score : « une donnée nouvelle, alors que le cercle montre déjà l'arrivée ». Aucune décision modifiée, selon lui.
+     - La perte du miroir est, pour lui, « une question de jeu : à confirmer par Game design ».
+     - À ne pas faire : aucun mot du type « accepte, sinon tu rates l'arrivée de X » (art. 7.4).
+   - **Game design** (`annonce-arrivee-7-jours-game-design.md`) : garder l'annonce à l'écran au-delà de 7 jours, sans le score, avec le texte de `MESSAGES_ARRIVEE` (« Marie a relevé ton défi. À ton tour de deviner Marie. »), pour que le miroir suive.
+     - La perte compte à deux, presque pas à trois. À deux, le miroir est le seul jeu entre eux, et la perte tombe quand Thomas revient après une semaine sans jouer.
+     - Sinon, si Back-end juge le coût trop lourd avant la sortie : accepter la perte, mais la déclarer comme une exception à D-006 point 4 et à la règle du miroir (D-006, D-011), « et écrivez la limite des 7 jours dans le contrat ». « C'est une décision validée par le porteur : il faut l'annoncer, pas la laisser dans le code. »
+   - **Back-end** (`lot7-serveur-tour5-construit.md`, constat 2, partie 4) : l'option de Game design coûte environ dix fichiers du serveur, une migration nouvelle, environ huit tests nouveaux et trois réécrits. Risque moyen à élevé ; environ une journée avec les revues. Elle garderait aussi plus longtemps la ligne du miroir, tirée des réponses de l'invité. Pas recommandée avant la sortie, « mais c'est au porteur de trancher ».
+   - **D-118 ne tranche pas.** En attendant le porteur (D-110 point 3), le comportement actuel reste : la perte passé 7 jours. Le contrat le dit, avec la note « (Limite à confirmer par le porteur : Game design propose de garder l'annonce sans le score au-delà de 7 jours.) » (lot 7, serveur, `2c9eea5`, en 2.3, avec la phrase de Juridique mot pour mot).
+   - **Le contrat suit le code** : en 2.4, les 7 jours comptent depuis la liaison du lien, et non depuis la création du compte (`2c9eea5`, relu). La liaison se fait à la première réponse du défi : un invité qui crée son compte au sixième jour laisse un jour à l'invitant.
+   - **La borne** : « au plus 7 jours » est inexact aujourd'hui. Le ménage passe à 4h : l'annonce peut durer 7 jours et presque 24 heures, et plus si le ménage échoue ou si le jeu est coupé (`lot7-serveur-tour5-revue-code.md`, constat 5). Des deux corrections de la revue, l'orchestrateur prend celle du code : la lecture de l'annonce, et celle du miroir s'il en dépend, sera bornée à 7 jours après la liaison du lien, en construction (lot 7 serveur, sixième tour, demandé par l'orchestrateur ; rapport à venir). `jeu/CONTRAT.md` 2.7 doit dire la borne.
+   - Une question pour Game design, sans rien changer : d'après le code, le miroir reste proposé quand un troisième membre arrive pendant ces 7 jours. Le code lit « quand ils sont deux » (D-006) comme « né quand ils sont deux » (`lot7-serveur-tour5-construit.md`, partie 4, point 4).
+   - Source : les trois rapports cités.
+
+4. **La ligne des Réglages pour qui n'a pas accepté la nouvelle carte.**
+   - **Les mots** (`REGLAGES.messageCarte`) : « Aucun message du jeu tant que tu n’as pas accepté la nouvelle carte d’accord. » UX ajoute « du jeu » au repli de Juridique, pour couvrir aussi le message d'arrivée (`reglages-aucun-message-ux.md`). Juridique confirme (`reglages-aucun-message-juridique.md`, point 1).
+   - **La place** (`reglages-carte-refusee-ux.md`) : la deuxième ligne de la rangée de l'interrupteur, à la place de la ligne d'accord. En petit, en gris, sans « › » ni geste, sans lien vers la carte. L'interrupteur reste allumé et actif. Elle ne vient qu'interrupteur allumé, jamais avec la ligne d'accord. Mesuré (lot 7, écrans) : deux lignes partout, 16 px ; la page tient, avec 32 à 99 px de reste aux trois petites tailles.
+   - **Le désaccord d'avant est clos** : UX ne voulait aucune ligne, Juridique en voulait une. UX la propose maintenant. La phrase longue de Juridique est écartée : trois lignes, et un « il » qui renvoie à un nom nié.
+   - **La ligne de « Ce qui est gardé »** : « Si tu n’as pas accepté une nouvelle carte d’accord, une marque qui le dit, pour ne plus t’envoyer de message. Elle est effacée dès que tu acceptes la carte. » (UX ; Juridique confirme : « effacée » est exact, le déclencheur de l'accord retire la marque). Elle est aussi sur la page /confidentialite.
+   - **Elle ne s'affiche que si le serveur dit `carteRefusee`** (`GET /api/reglages`), calculé par la même règle que le filtre : la marque posée, et l'accord pas à jour (recommandé par Back-end, `lot7-serveur-tour4-construit.md`, « La limite d'UX » ; décidé par délégation, `lot7-serveur-tour5-construit.md`, partie 12). Aujourd'hui, l'écran la montre dès que l'accord n'est plus à jour.
+   - **L'écran renvoie la marque chaque fois qu'il montre la carte** (`POST /api/vu { objet: 'carte' }`, geste rejouable). Aujourd'hui, aucun écran ne l'envoie : la ligne serait fausse chaque soir (`lot7-ecrans-phases3-4-revue-code.md`, constat 2). **Aucune nouvelle carte n'est servie à des comptes existants avant que ce soit construit et relu.**
+   - Après l'accord, l'écran relit les Réglages (`lot7-serveur-tour5-revue-code.md`, remarque).
+   - **Précise D-117 point 7 a.** « Rien n'est écrit sur l'écran du refus » tient.
+   - Construits et relus : la ligne et sa place, avec la condition d'avant (lot 7, écrans, `b42fb46`) ; la ligne de « Ce qui est gardé » (`44cd8a3`) ; `carteRefusee` au serveur (lot 7, serveur, `24c421b`, cinquième tour). À construire : la condition sur `carteRefusee`, l'envoi de la marque et sa relecture après l'accord, avec leurs tests.
+   - Source : les rapports cités.
+
+**Le journal des départs**
+
+5. **Le jour d'un départ est le jour civil de Paris**, pas le temps universel.
+   - La route note `partiesParis(ctx.maintenant).dateISO`. Le ménage efface à `(instant_du_jeu() AT TIME ZONE 'Europe/Paris')::date - 35`. La migration le dit.
+   - Exemple : un départ à 0h30, heure de Paris, est noté ce jour-là, et non la veille.
+   - Répond à la question de Juridique (`lot7-tour3-mots-juridique.md`). **Précise D-117 point 7 c** (le « jour » des lignes `departs_gardes_35_jours`).
+   - Non décidé : dire dans l'en-tête du fichier emporté que les jours sont ceux de Paris. Il ne parle aujourd'hui que des heures, « en temps universel » (suggestion de Back-end, pour Juridique et UX).
+   - Source : `lot7-serveur-tour4-construit.md`, « Réponses demandées ».
+
+**Les Réglages**
+
+6. **Les Réglages qui tiennent, et leurs derniers pixels.**
+   - **a. L'organisation, la même dans tous les états, est fixée**, comme D-117 point 2 l'annonçait « après sa mesure » (ajouté au titre des choix de la période).
+     - « Compte » et « Cercles » ne s'affichent plus, dans aucun état (`REGLAGES.compte`, `cercles` et `connexion` retirés).
+     - Une rangée « Connexion : {voie} », avec « Me déconnecter » à droite (`REGLAGES.connexionVoie`). VoiceOver lit « Connexion : Apple », puis le lien.
+     - Le refus de l'iPhone, en petit, deux lignes au plus (`REGLAGES.messageRefuse`, les mots de D-117 point 2 a). Le garde-fou de Chrome, en petit (`WEB.reglages.messageImpossible`) : deux lignes, à 375 comme à 360.
+     - La date d'arrêt passe en première ligne de « Tes données » (`REGLAGES.duree`, mots inchangés). Sur la page principale, une trace : « Jusqu’au {date} › » en valeur de la rangée « Tes données », jour et mois (`REGLAGES.donneesJusquAu` ; VoiceOver : « Tes données, jusqu’au 30 septembre »). Juridique accepte le déplacement et recommandait la trace (`reglages-qui-tiennent-juridique.md`, point 1) ; « Effacées le {date} » est écarté, faux d'un jour.
+     - La ligne d'accord est la deuxième ligne de la rangée de l'interrupteur, seulement si l'accord n'a jamais été demandé : une ligne sur l'iPhone SE et dans Chrome à 375, deux à 360.
+     - Mesuré (Chromium, taille de texte par défaut, avec le resserrement du lot A posé par les tests) : la page tient sur l'iPhone SE (11 px de reste au plus juste), dans Chrome à 375 × 667 (sauf la ligne des 5 secondes, d), sur l'iPhone 15 et sur Android à 360 × 780. Sans le resserrement du lot A, elle dépasse : il est nécessaire.
+     - **Remplace le repli par état de D-117 point 2 b**, et sa troisième étape (« Connexion » descendait dans « Tes données »). **Précise D-117 point 2 d** (la ligne d'accord tient, dans la rangée) **et D-115 point 3. Touche D-014** (écran 5.7). Juridique : aucune condition bloquante n'est touchée ; aucun chemin écrit ne passe par « Compte » ni par « Cercles ».
+     - Construit et relu : lot 7, écrans, `b42fb46` et `44cd8a3`.
+     - Source : `reglages-qui-tiennent-ux.md`, points 1 et 2 ; `reglages-qui-tiennent-juridique.md`, points 1 à 3 ; `lot7-ecrans-phase4-construit.md`, parties 1 et 2.
+   - **b. Le refus court de Chrome, en deux variantes**, choisies par `depuisLIcone()`, jamais par `icone.installee()` :
+     - dans un onglet (`WEB.reglages.messageRefuse`) : « Pas de message de 18h. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications. » Ce sont les mots de D-117 point 2 a, tels quels ;
+     - dans la fenêtre de l'icône (`WEB.reglages.messageRefuseIcone`) : « Pas de message de 18h. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications. » C'est la forme que proposait Cohérence (`message-18h-depuis-l-icone-coherence.md`, R3) ;
+     - même forme que le refus de l'iPhone : en petit, en gris, sans geste, à la place de l'interrupteur. ⓘ est balisé « Infos sur l’appli ». La marque « À REVOIR » part ;
+     - un test vérifie deux lignes au plus, à 360 et à 375, dans l'onglet et dans l'icône, en clair et en sombre. Repli, pour l'onglet seulement, si le test voit trois lignes à 360 : retirer « dans Chrome, » (102 signes) ;
+     - la règle des « 105 signes au plus » (`reglages-qui-tiennent-ux.md`) est remplacée par le calcul ligne à ligne ;
+     - calculé : le refus coûte alors ce que coûte le garde-fou (53 px gagnés dans l'onglet, 30 dans l'icône, à 360 × 640) ;
+     - **précise D-117 point 2 a.** À construire : le refus est encore la phrase d'avant, en taille normale.
+     - Source : `reglages-derniers-pixels-ux.md`, point 1.
+   - **c. Les phrases de l'icône sur l'écran du jour** (N10, version web), choisies par `depuisLIcone()` :
+     - `message.refuseIcone` : « Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications. » ;
+     - `message.rienAfficheIcone` : « Rien ne s’est affiché ? Garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications. » ;
+     - ⓘ est balisé `<span role="img" aria-label="Infos sur l’appli">ⓘ</span>`. Une réponse « à demander » rend le bouton. Rien n'est construit pour Android 10 à 12 avant de connaître la version des deux téléphones. `message.redonner` (« Avec l’icône, il faut redonner ton accord. ») n'est pas construit : il attend l'essai 3 ;
+     - corrige la phrase en ligne, fausse depuis l'icône, que D-117 point 2 a annonçait ;
+     - limites : les phrases sont fausses sur Android 10 à 12 ; rien n'est vu sur un téléphone ; la version d'Android du téléphone du père est à relever. L'« allez-y » écrit du porteur reste dû pour toute mise en ligne (D-094 point 2, D-075) ;
+     - construit et relu : intégration 1, `5c16382`.
+     - Source : `message-18h-depuis-l-icone-ux.md`, avec sa Cohérence et son Vérificateur ; `integration1-corrections-construit.md` et sa revue.
+   - **d. La ligne des 5 secondes entre dans la rangée de l'interrupteur**, à la place de la ligne d'accord, comme deuxième ligne :
+     - mots inchangés (`rienAffiche` ou `rienAfficheIcone`), en petit, dans le style de la ligne d'accord ; plus de bloc à part ;
+     - la lecture d'écran l'annonce une fois à sa venue, sans prendre la main ; elle devient ensuite la description de l'interrupteur ;
+     - elle part sur une réponse « à demander », et la ligne d'accord revient si l'accord n'est ni donné ni refusé ;
+     - les Réglages seulement : le bloc d'Aujourd'hui ne change pas. La rangée fait 60 px au plus. Un test vérifie le pire cas à 375 × 667 et à 360 × 780, dans l'onglet et dans l'icône ;
+     - ce qu'on perd : « Pas de relance » disparaît le temps de cette ligne. « Va te demander » à côté de « Rien ne s’est affiché ? » se contredirait ;
+     - calculé : Chrome à 375 × 667, pire cas, de −19 à environ +13 px ;
+     - **précise D-116 point 2 g et D-117 point 2 d.** À construire.
+     - Source : `reglages-derniers-pixels-ux.md`, point 3.
+   - **e. Les rangées se suivent sans écart**, séparées par leur seul filet (Direction artistique : oui, à une condition, l'espace se met dans la rangée) :
+     - un bloc regroupe les sept rangées (Pseudo, Connexion, la rangée des cercles, Interrupteur, Tes données, Signaler un problème, Tout effacer), sans écart à l'intérieur (`gap: 0`). Son nom revient à Front-end ;
+     - `.listrow` ne change pas. Dans le bloc, `.toggle` reçoit `padding: 7px 0` et `border-bottom: 1px solid var(--line)`, et garde `min-height: 44px` ;
+     - la phrase qui remplace l'interrupteur est une rangée comme les autres. Une ligne qui explique une rangée va dans cette rangée ;
+     - « Tout effacer » suit sans écart, sans filet sous lui. Pas d'écart avant lui : ce qu'il a de grave passe par ses mots et par la confirmation, pas par un vide (D-012) ;
+     - écartée : une rangée sans espace intérieur ; le texte gris toucherait presque les filets sur le petit Android ;
+     - calculé : à 375 × 667, chaque état garde 30 px ou plus ;
+     - **touche D-014** (écran 5.7). D-012 tient. À construire.
+     - Source : `reglages-derniers-pixels-ux.md`, point 2 ; `reglages-rangees-ecrans-seuls-da.md`, question 1.
+   - **f. Le haut des écrans seuls : 6 % de la hauteur sous 660 px de haut**, 12 px au moins (`.corps.seul`, aujourd'hui `padding-top: 12vh`) :
+     - le seuil est exactement celui du resserrement du lot A ;
+     - compté sur la hauteur la plus petite (`svh`, avec `vh` en secours), à confirmer par Front-end ; de même pour les 12 % au-dessus du seuil ;
+     - la même règle pour la vue de secours (`#secours`), en gardant le `max()` de la zone sûre ;
+     - elle vaut pour tous les écrans seuls, qui ne font que gagner de la place. L'iPhone SE, dans l'application, fait 667 px : le seuil ne le touche pas ;
+     - calculé : « Quitter » à 360 × 640, pire cas, de −12 à environ +23 px. Le garde-fou de « Quitter » s'étend à ce cas ;
+     - **touche D-014** (écrans seuls). À construire.
+     - Source : `reglages-derniers-pixels-ux.md`, point 4 ; `reglages-rangees-ecrans-seuls-da.md`, question 2.
+   - **g. Ce qui reste sous le seuil à 360 × 640 n'est pas décidé ici.** D'après le calcul de la Direction artistique, deux états passagers y dépasseraient encore de 7 à 8 px, avec le contenu le plus long : l'accord jamais demandé, et la ligne des 5 secondes. Ils seront présentés au porteur, un par un, avec la question qu'UX a préparée, élargie à ces deux états.
+
+**Le défi qui s'arrête**
+
+7. **Quatre précisions.**
+   - **a. Aucune phrase après « Ce lien ne marche plus ».** Si l'écran de Rejoindre l'a déjà dit sur ce téléphone, « Ton défi s’arrête là… » ne revient pas : une même fin se dit une fois. Choix du lot 7 (écrans), confirmé par UX (`reglages-derniers-pixels-ux.md`, point 5). **Précise D-117 point 3 b.** Construit et relu : lot 7, écrans, `cde4afb`.
+   - **b. La phrase, la même partout : « Ton défi s’arrête là. Il faudra une nouvelle invitation. »** (`COMPTE.ligneDefi.arrete`, 56 signes ; repli si une mesure montre deux lignes : « … Il faut une nouvelle invitation. »).
+     - Pourquoi : celle de D-117 prenait deux lignes dans la ligne d'avis, et Deviner n'a que 3 px libres. « Pour entrer » part.
+     - Sur Deviner, quand le défi s'arrête pendant qu'il est ouvert : la phrase s'écrit dans la ligne d'avis, au-dessus du bouton. Elle reste si le joueur touche « Réponse suivante », la rangée ou « Relire », et pendant l'ouverture automatique de la manche. Elle part au premier geste envoyé, ou quand le joueur quitte Deviner. Aucune minuterie. Montrée sur Deviner, elle ne revient ni sur Répondre ni sur l'attente.
+     - **Modifie les mots de D-117 point 3**, que le message de D-117 cite au porteur. **Modifie D-117 point 3 a** pour Deviner (avec le point 9 c). **Précise D-117 points 3 b et 3 d.**
+     - Construits et relus : les mots (lot 7, écrans, `cde4afb`). Construit, non relu : Deviner (lot A, `6c743e7` et `8efb52f`, par `prendreAvisDuRetour()` derrière une garde).
+     - Source : `defi-arrete-sur-deviner-ux.md`.
+   - **c. Pas de phrase après une entrée dont la réponse s'est perdue.** Le serveur a fait entrer le joueur, mais la réponse n'est pas arrivée : ce téléphone ne connaît pas la fin, et ne dit rien. Reproduit par la revue (`lot7-ecrans-phases3-4-revue-code.md`, constat 1). À construire.
+   - **d. Un cercle nouveau dans l'état fait taire la phrase.** Quand le défi quitte l'état, l'écran regarde s'il y a un cercle que ce téléphone ne connaissait pas la dernière fois qu'il a vu le défi. Il compare les identifiants, pas le nombre de cercles. Si un tel cercle existe, pas de phrase.
+     - Pourquoi : un défi rejoint depuis un autre appareil faisait venir la phrase à tort. Le serveur n'a pas à dire pourquoi le défi part : ce serait une donnée de plus, voie déjà écartée.
+     - La construction s'aligne ainsi sur la lettre de D-117 point 3 e (« entré dans un nouveau cercle »).
+     - Si l'état ne permet pas cette comparaison (à confirmer par Front-end), la limite reste, dite dans les limites. À construire, avec un test des deux cas.
+     - Source : `reglages-derniers-pixels-ux.md`, point 5.
+
+**La phrase d'accord de Chrome**
+
+8. **Le repli sans « te » n'est pas pris : « Pas de relance. Ton téléphone va te demander ton accord. » reste**, telle que D-116 point 2 g la fixe (l. 1434 de ce journal), sur l'attente et sous l'interrupteur des Réglages.
+   - Pourquoi : le repli (« … va demander ton accord. », 53 signes) ne se prenait que si l'écran débordait à 360 × 640 (Vérificateur, `message-18h-depuis-l-icone-verificateur.md`). Ce n'est pas le cas : le lot A mesure 171 px de reste sur l'attente du cas de l'intégration 1 (`lotA-tour3-construit.md`), et l'intégration 1 n'a gagné aucune ligne avec le repli (`integration1-corrections-construit.md`).
+   - D-116 point 2 g et D-117 point 2 d tiennent. La modification de leur lettre, que proposait UX (`derniers-defilements-ux.md`, point 2), n'a pas lieu.
+   - Défait à l'intégration 1 (`message.explication`, `be851a8`, troisième tour, non relu ; source : `integration1-tour3-construit.md`). À défaire au lot A (`26d79e9`, non relu).
+
+**Les réponses d'UX à la revue du lot A**
+
+9. **Les choix d'UX, avec les corrections de Cohérence et du Vérificateur.** Construits, non relus : lot A, troisième tour (`485aa61`), sauf mention.
+   - **a. La garde de 0,6 s sur « Valider »**, grisée par le grisé ordinaire des boutons inactifs, sans texte ni compte à rebours.
+     - Elle se déclenche chaque fois que « Valider » paraît sous le doigt : à l'arrivée sur la dernière réponse ; à l'ouverture d'une manche d'une seule réponse, juste après le « Valider » de la manche d'avant ; quand l'écran se rouvre sur la dernière réponse. Elle démarre à l'arrivée, pas à chaque redessin.
+     - Elle reprend la valeur de la carte d'accord (`GARDE_CARTE_MS`, 600 ms). La même garde vaut aussi pour une carte d'accord changée en plein défi (`4e922e2`). C'est la première entrée du journal pour cette garde : sa valeur et sa portée.
+     - Elle grise le bouton sans le retirer ni redessiner l'écran : la main de VoiceOver et de TalkBack reste sur le bouton (Vérificateur, consigne 1 ; un test lit `document.activeElement`).
+     - Pourquoi : une manche validée vide passe toutes ses cartes ; le joueur perd ses devinettes du jour et Le Sans-Faute de la semaine.
+     - Écartée : « Valider » inactif tant que rien n'est posé. Elle ne protège que la manche vierge, et changerait la lettre de la règle 9.
+     - Tiennent : la règle 9, D-052, D-114 point 2, D-116 point 1 b. D-115 point 6 (« caché, jamais grisé ») ne vaut que pour les gestes de page.
+     - Construit : `5a9427e`.
+   - **b. « Revoir la révélation › » en marge négative** : la cible de 44 px ne grandit plus l'en-tête (mesuré : −9 px au-dessus, −14 au-dessous). Dessin seul. Construit : `946926a`.
+   - **c. La ligne du défi, et « Ton défi s’arrête là… », seulement sur Répondre et l'attente.**
+     - Pourquoi : Deviner dure moins d'une minute, et le pire cas n'y a que 3 px libres. Répondre vient juste après, et l'invitation vaut 7 jours.
+     - **Modifie D-117 point 3 a** (« Elle y est sur Deviner, Répondre et l'attente ») : sa mesure ne porte plus que sur Répondre et l'attente. **Modifie D-117 point 3 b** : « la première fois que Répondre ou l'attente s'affiche après l'arrêt ». **Modifie D-117 point 3 d** : si Aujourd'hui s'ouvre sur Deviner, la phrase va dans la ligne d'avis (point 7 b). **Touche** D-116 point 2 g et `mots-etape2.md`, partie 5.
+     - Construit : `2e75b3c`.
+   - **d. La phrase « Tu as rejoint {nom}. » et « Ton cercle {nom} est créé. » ne s'affichent plus sur Deviner** : elles attendent Répondre ou l'attente.
+     - Elles sont gardées dans la mémoire de l'écran. Si l'application se ferme avant, elles sont perdues : limite connue (P-11).
+     - **Touche la lettre de `jeu/CONTRAT.md` 2.8** (« une fois » se lit « une fois affiché, sur Répondre ou l'attente ») et de `mots-etape2.md`, 6 a. Revient à la maquette 1.12 (D-014), un écran de Répondre.
+     - Construit : `d2ce4a2`.
+   - **e. Les visages en cinq colonnes égales**, dans l'ordre d'arrivée (règle 8).
+     - Le nom tient sur deux lignes au plus jusqu'à cinq visages, sur une ligne au-delà, avec « … ». Aucun mot n'est coupé d'une ligne à l'autre. Les initiales restent entières, et VoiceOver lit le pseudo entier.
+     - Deux noms coupés d'un même cercle ne s'affichent jamais pareil : on les coupe au milieu (« Marie-Ch…ne », « Marie-Chr…le »). Un test le vérifie, à six visages et plus.
+     - Écartés : deux colonnes (environ 120 px de plus) ; une page (on choisit un visage en les comparant tous).
+     - **Touche D-014** (2.1, 5.8), dans le dessin. D-024 et E7 tiennent.
+     - Construit : `9581232`.
+   - **f. Sans réseau, le message prend une place qui existe déjà**, au lieu de pousser l'écran.
+     - Sur Deviner, Répondre et l'attente : la ligne de l'en-tête (la « rangée de l'en-tête » des rapports d'UX). Le titre reste lu par VoiceOver, caché à l'œil. « Revoir la révélation › » et « Finir la révélation › » sont cachés tant que dure la coupure (Vérificateur, consigne 5 ; « Finir » est à vérifier à la revue).
+     - Sur les écrans de passage (la raison, le pari, la révélation du défi, la réponse reprise) : la ligne d'avis, au-dessus du bouton. Ailleurs (Le Cercle, Moi) : le bandeau du haut, comme avant.
+     - Ce choix remplace, pour Deviner, le point 2 e du premier rapport d'UX (la ligne d'avis).
+     - **Modifie N18, deuxième tiret** (« bandeau en haut, tant que dure la coupure »). **Touche** E3 (D-030) et D-116 point 2 g (« Revoir » et « Finir » cachés), D-116 point 1 b (sa justification ne tient plus sur les écrans de passage), D-014 (le titre caché à l'œil). D-115 point 10 tient : la ligne d'avis garde sa place et gagne un usage. Juridique est à consulter (P-41).
+     - Le dessin de ces places : point 10 d. Construit : `a6f4902`.
+   - **g. Le premier écran de Répondre : on ne coupe rien.** Avec le gain de « Revoir », il tient à 375 × 667.
+   - **h. Le titre de « Ton avis ? » sur deux lignes au plus**, puis « … » ; la même règle sur l'avis du défi, à mesurer. Mesuré : deux lignes coûtent 20 px. Revient sur un choix de la seconde maquette d'Aujourd'hui, qui n'était pas décidé (D-114 point 7) : aucune décision n'est modifiée. Construit : `f2c253c`.
+   - **i. La ligne d'hier se coupe dans l'ordre** : le titre d'abord ; le nom du cercle seulement s'il ne tient pas seul ; « 1 sur 2 » jamais ; « Relire » entier. **Précise D-116 point 2 e.** « Ta devinette : « … » » reste acceptable (D-116 point 2 d). Construit : `f2c253c`, `fa2932e`.
+   - **j. La contrainte pour Contenu n'est pas décidée** : les quatre raisons d'un même texte ne commencent pas par les mêmes mots. Contenu ne l'a pas vue, et doit en fixer le seuil. Elle préciserait D-034.
+   - **k. `moinsDeTrois` : les mots restent.** D-116 point 2 g tient.
+   - **l. « et {n} autres »** : quand la ligne « déjà joué » passerait à trois lignes, à partir de trois noms, elle nomme le premier, puis « et {n} autres ». À deux noms, jamais : la phrase garde les deux noms. Vaut pour toutes les lignes « déjà joué ». **Précise D-116 point 2 g.** E10 tient. Construit : `192952b`.
+   - **m. La marge de 24 px n'est pas tenue sur le pire cas de Deviner et de la raison du défi**, sans défilement (0 à 3 px, dans Chromium) : un écart connu, nommé, pas un oubli. D-117 point 6 n'est pas touché. Les écrans qui défilent encore seront présentés au porteur, un par un : la liste du Vérificateur (`lotA-revue-reponses-ux-verificateur.md`), mise à jour par les coupes du point 10 et par la mesure qui suivra. Son cas « certain » (Deviner, un cercle de sept ou plus, des raisons longues et un autre cercle sans rien à deviner : 23 px mesurés) est celui que vise la coupe 10 b. Aucun n'est accepté ici. S'y ajoute un constat de la revue du lot B : la fusion du lot A et du lot B, bien faite, fait défiler deux écrans en 375 × 667, l'attente (8 px) et Deviner (12 px). La cause est à trouver à la fusion, avant de recaler les plafonds.
+   - Ne décide pas : les indicateurs proposés par UX (Juridique d'abord, D-042 point 2).
+   - Source : `lotA-revue-reponses-ux.md` ; `derniers-defilements-ux.md` ; leurs relectures ; `lotA-tour3-construit.md`.
+
+**Les trois coupes d'UX et leur dessin**
+
+10. **Trois coupes d'UX, trois dessins de la Direction artistique.** Tout est calculé, rien n'est mesuré.
+    - **a. Le serveur muet : « Elenchos ne répond pas. Réessaie dans un moment. »** (`COMMUN.reseau.injoignable`, 48 signes : une ligne, d'après le calcul).
+      - Elle remplace « Elenchos ne répond pas pour l’instant. Réessaie dans quelques minutes. » (70 signes, deux lignes partout).
+      - Ce qu'elle dit : ce qui se passe, quoi faire, et que c'est passager. Ce qu'on perd : « quelques minutes » devient « un moment », plus vague. La durée chiffrée ne reste que dans « Trop de demandes », où elle est vérifiée dans le code.
+      - Écartées : « … Réessaie bientôt. » (56 signes, trop juste) ; « … Réessaie plus tard. » (le premier rapport d'UX).
+      - **Modifie N18, quatrième tiret.** La même clé sert à l'écran entier de l'ouverture, avec « Réessayer » : la coupe change aussi cet écran.
+      - **À dire au porteur en clair** : elle change une phrase tenue pour validée, celle que lui cite sa page de coupure (« Les joueurs liront « Elenchos ne répond pas pour l'instant ». »).
+      - À construire : le lot A garde les mots actuels.
+    - **b. « Rien à deviner dans {nom} aujourd’hui. »** (`DEVINER.rienDans`, mots inchangés) **quitte le dessous de la frise et s'écrit dans la ligne d'avis de Deviner, en gris italique.**
+      - Elle paraît à l'arrivée sur Deviner, reste d'une réponse à l'autre, et part au premier geste envoyé ou quand on quitte Deviner.
+      - Un nom trop long se coupe avec « … » ; VoiceOver lit le nom entier. Deux cercles sans rien à deviner donnent une seule phrase, les noms joints par `REPONDRE.attente.et` : une composition nouvelle de mots existants, à relire.
+      - Le dessin (Direction artistique) : `.avis-ligne.rien { color: var(--muted); font-style: italic; }` (5,3:1 en clair, 8,1:1 en sombre). C'est la voix du « rien » de la frise, déjà en italique.
+      - Gain calculé : environ 26 px. Réponse 1 : de −23 / −25 à environ +3 / 0 (iPhone SE / 360 × 640).
+      - Ce qu'on perd : la ligne ne reste plus visible tout du long. Si la phrase de retour du défi est là, elle ne s'affiche pas.
+      - **Touche D-014** (5.8). D-115 point 10 : la ligne réservée gagne un usage. Tiennent : D-116 point 1 b (l'ordre de lecture au-dessus du bouton), D-117 point 3 d, D-024, D-052.
+    - **c. La phrase « Tu as rejoint {nom}. »** (`CERCLES.cercle.arrivee`) **et « Ton cercle {nom} est créé. »** (`CERCLES.cercle.cree`) **prennent la ligne de l'en-tête de l'attente**, à la place de « Aujourd’hui · {jour} », le temps de leur seul affichage. Mots inchangés.
+      - Le titre reste lu par VoiceOver, caché à l'œil. Si « Revoir la révélation › » est là, il reste à droite, et le nom se coupe avec « … ».
+      - Le dessin (Direction artistique) : caramel et gras, posé sur le fond, sans bande (`.entete-arrivee { font: 700 0.85rem/inherit var(--fb); color: var(--caramel); … }` ; 5,3:1 en clair, 9,5:1 en sombre). Repli, si la ligne ne tient pas en gras : le caramel au poids 400.
+      - Si le message du réseau tient la ligne, la phrase attend dans la mémoire de l'écran. Elle se perd si l'application se ferme avant : limite connue (P-11).
+      - Gain calculé : 27 à 53 px ; l'attente passe de −8 / −11 à au moins +19 / +16. Repli non recommandé : retirer « Voir mon portrait › ».
+      - Ce qu'on perd : « Aujourd’hui · jeudi », pour cet affichage seulement.
+      - **Touche** D-014 (1.12, 1.13) et la mise en page de l'attente ; D-116 point 2 g (la ligne de l'en-tête, avec « Finir la révélation › ») et D-117 point 3 a, qui décrit la même ligne ; `jeu/CONTRAT.md` 2.8 et `mots-etape2.md`, 6 a (la phrase devient une ligne). E3 tient.
+    - **d. Le message du réseau, sur place** (`.reseau-sur-place`) : le dessin du bandeau, fond de carte (`--fill`) et filet, peint hors du flux, 0 px.
+      - Il sert au message du réseau, à « Pas encore envoyé… », au serveur muet et à « Trop de demandes », dans la ligne de l'en-tête et dans la ligne d'avis.
+      - Il ne sert pas aux phrases du jeu : ni b, ni c, ni la phrase de retour du défi.
+      - **Modifie la lettre de N18, dernière ligne, pour les places en ligne** : fond de carte au lieu de fond lin. « Sans rouge », « lu par VoiceOver dès qu'il apparaît » et « ne cache jamais le bouton principal » tiennent.
+    - **e. Au moins 8 px entre deux noms sous les visages** (`padding-inline: 4px`), le nom collé à son rond, −2 px sur la grille. « Jean-Baptiste » se coupe aussi en 375. **Touche D-014** (2.1, 5.8).
+    - **f. La règle commune du dessin** (Direction artistique) : le système (réseau, envoi, serveur muet, trop de demandes) prend le bandeau ; un événement qui te concerne s'écrit à l'encre, en romain ; l'état du jour, en gris et en italique. D-012 tient : aucune couleur nouvelle ; le caramel sert pour la première fois de couleur de texte.
+    - **g. L'ordre de passage, en une règle** : quand deux messages veulent la même ligne, le premier de la liste l'emporte.
+      - Ligne d'avis de Deviner : le message d'un geste (« Pas encore envoyé… », « Trop de demandes… »), puis la phrase de retour du défi, puis « Rien à deviner… ».
+      - Ligne d'avis des écrans de passage : le message d'un geste, puis le message du réseau.
+      - Ligne de l'en-tête : le message du réseau ou du serveur muet, puis « Tu as rejoint… » ou « Ton cercle… est créé. », puis « Aujourd’hui · {jour} ».
+      - Sur Deviner, sans réseau, il n'y a pas de conflit : le réseau est dans l'en-tête, « Rien à deviner… » dans la ligne d'avis.
+    - **h. Pour les six propositions** (a à e, et le dessin de la carte passée, point 1) : aucune ne relève de D-102 point 3. Elles élargissent l'exception à D-022 pour le dessin de ces écrans ; D-011 est tenu par des captures et le retour offert. Si l'une ne tient pas à la mesure, l'écran va au porteur comme exception : Deviner (23 / 25 px), l'attente 1.13 (8 / 11 px), les écrans du serveur muet.
+    - À construire : tout le point 10.
+    - Source : `lotA-trois-defilements-ux.md` ; `lotA-captures-da.md`, parties 2 et 3 ; `lotA-deux-coupes-da.md` ; `lotA-coupes-retouches-coherence.md` (réserves R1 à R4 ; R3 levée par `lotA-deux-coupes-da.md`).
+
+**Les autres choix de la période**
+
+11. **Ce que voit ou vit le joueur, décidé par délégation dans les rapports de la période, et absent de D-117.**
+    - **a. Le dimanche soir, une écriture qui échoue ne fait plus tomber la révélation.**
+      - La lecture gardée du dimanche s'écrit derrière un point de reprise (`994f21f`). Au rejeu, une erreur des tempéraments ou de cette ligne est avalée (décidé par délégation, `lot3-tour4-construit.md`, F) : la révélation est servie, titres et Pas de Côté compris, et le journal reçoit le code, sans identifiant.
+      - Le prix, rare : la phrase de la semaine peut être redite le dimanche suivant, ou les tempéraments rester ceux de la semaine d'avant jusqu'au dimanche suivant. Limites écrites (I et J : `83582a7`, non relu). Aucun avis de Game design n'est cité pour ce prix : à lui montrer.
+      - Pour les titres et Le Pas de Côté, deux échecs donnent toujours une erreur.
+      - **Précise D-116 point 4 e** : sa correction, « En construction », est construite.
+      - Construit et relu : lot 3, `994f21f` et `3803399` (revues des troisième et quatrième tours).
+    - **b. Hors dimanche, la reprise d'un cercle sans étape repart à la première attribution du premier cercle**, comme le premier titre le dimanche.
+      - Répond à D-116 point 4 a (« hors dimanche, […] la reprise est à confirmer par le lot 3 »). Remplace « un cercle quitté : on reprend au vote », écrite seulement dans un commentaire de test : le vote venait après les attributions de tous les cercles, et sautait celles des cercles d'après.
+      - Construit et relu : lot 3, `75e5363`. Une ligne est proposée pour `jeu/CONTRAT.md` 2.9.
+      - Source : `lot3-tour3-construit.md`, constat 5.
+    - **c. La phrase des départs, dans le fichier emporté** (`lire_ce_fichier`) : « Quand tu quittes un cercle, le jeu note aussi, à part, lequel, quelle place tu y avais et quel jour (« departs_gardes_35_jours »). Ta place est ton entrée dans ce cercle, pas un rang. Le cercle et la place sont notés sous des identifiants que ce fichier ne recopie pas. Le jeu garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait. »
+      - **Modifie la lettre de D-117 point 7 c** : « quelle place tu y avais » et les deux phrases du milieu s'ajoutent.
+      - Construit et relu : lot 7, serveur, `8526703` (revue du quatrième tour : mots identiques au caractère près).
+      - Source : `lot7-tour3-mots-juridique.md`, J2.
+    - **d. « Ce lien ne marche plus », pour l'invité sans compte** : « Ton entrée s’arrête là. Avec un nouveau lien, tu pourras jouer. » (`ENTREE.defiArrete.texte`).
+      - Pourquoi (UX) : aucun cercle n'est nommé à l'écran, et le créateur n'en a pas encore ; « Ton entrée s’arrête » reprend les mots de « Qui, durée, droits » ; « tu pourras » ne promet pas que les réponses seront reprises. Juridique : oui, ses trois conditions tiennent.
+      - **Modifie la lettre de D-115 point 18** (sa deuxième ligne). La ligne de la reprise reste cachée tant qu'un test ne la prouve pas, aussi pour le lien d'un créateur.
+      - Construit et relu : lot 7, écrans, `07a3ba9`.
+      - Source : `reglages-qui-tiennent-ux.md`, point 4 ; `reglages-qui-tiennent-juridique.md`, point 5.
+    - **e. « Quitter » : « Tes invitations pour ce cercle ne marchent plus. »** (`REGLAGES.quitter.invitations`, une ligne au lieu de deux, dans tous les cas). Juridique : juste. **Modifie la lettre de D-115 point 16.** Construit et relu : lot 7, écrans, `b42fb46`. Les variantes des points A et C sont construites et éteintes (Ne décide pas).
+    - **f. Le refus d'un compte d'organisation, sur deux lignes** :
+      - dans l'application (`COMPTE.connexion.compteOrganisation`) : « Avec ce compte, ton employeur ou ton école pourrait voir que tu joues. Choisis un compte personnel, ou Apple. » ;
+      - dans Chrome (`WEB.connexion.compteOrganisation`) : « Avec ce compte, ton employeur ou ton école pourrait voir que tu joues. Choisis un compte personnel, comme Gmail. » ;
+      - D-117 le laissait « à relire par Juridique ». Juridique : le sens de la règle tient (règle 4 de `docs/onboarding.md`, reprise par P-41), et aucune décision n'est modifiée. Les mots du refus changent, ce que D-117 appelait « la lettre de P-41 », d'après UX. P-41 n'a pas d'entrée au journal : aucune décision du porteur n'est modifiée (Cohérence, sans avoir lu la lettre de P-41 ni celle de la règle 4) ;
+      - mesuré : le Compte ne défile plus sur l'iPhone SE avec ce message ; la marge de 24 px reste dépassée de 12 px, comme pour toute erreur de deux lignes sur cet écran ;
+      - construit et relu : lot B, `7043d59`. Les deux documents qui portaient l'ancienne phrase sont corrigés (`c2412f7`, relu au troisième tour).
+      - Source : `lecture-d-avant-juridique.md`, partie séparée ; `lotB-tour2-construit.md`, cas 3 ; `lotB-tour3-construit.md`.
+
+**Ne décide pas** :
+- les points A, B et C de D-115 sur « Quitter » (« En attente du porteur »). Ce qui en dépend ici : les variantes construites et éteintes (`texteVide`, aux mots de Juridique ; `gardeVide`, `gardeSeulVide`, `dernierTemperament(s)`) ; d'après le code, les membres en pause comptent dans « seul » (constat de la revue, non décidé ici) ; la course que relève Juridique (la demande dirait au serveur que l'écran montrait le joueur seul) n'est pas construite ;
+- le désaccord du point 3 ;
+- les deux questions sur la phrase de la semaine (D-116, points A et B) et les couleurs du soir sur l'écran d'attente (D-116, « Ne décide pas »), à poser au porteur à part ;
+- D-118 ne décide aucune exception à D-112 : chaque écran qui défile encore sera présenté au porteur, un par un. Points concernés : 6 g, 9 m et 10 h ;
+- s'y ajoutent, non décidés ici : la contrainte pour Contenu (9 j) ; les indicateurs proposés par UX et Game design (Juridique d'abord) ; la coupe au milieu étendue aux noms qui ne diffèrent que par la dernière lettre visible (Game design, seuil à UX) ; l'en-tête du fichier emporté sur les jours de Paris (5) ; `message.redonner` (6 c) ; la lecture du miroir après l'arrivée d'un troisième membre (3) ; le Compte quand la voie e-mail est allumée (D-117, « Ne décide pas »).
+
+**À aligner** après relecture :
+- `docs/etape-6/regles.md` : la règle 9 (la phrase du point 1).
+- `docs/produit.md` : la règle 9 (l. 55).
+- `jeu/CONTRAT.md` :
+  - 2.3 : la ligne technique de la route `carte` (constat 3 du quatrième tour, à valider par Cohérence) ; `carteRefusee` dans `GET /api/reglages` (point 4) ;
+  - 2.7 : la borne de l'annonce (point 3) ;
+  - 2.8 (l. 340) : une carte passée se reprend ; « Tu as rejoint {nom}. » une fois affiché, sur Répondre ou l'attente ;
+  - 2.9 : la reprise d'un cercle sans étape (point 11 b) ;
+  - partie 11, N18 : les deuxième et quatrième tirets, la dernière ligne ; l. 146 (« sinon bandeau »).
+- `jeu/public/ecrans/deviner.js` (copie principale), les commentaires des l. 13, 394-395 et 401-406 ; un test de règle « passer, puis poser » (`jeu/tests/regles/regles-chiffrees.test.ts`).
+- `docs/etape-6/contenu-test.md`, l. 299 à 301 (N18).
+- `docs/etape-6/mots-etape2.md`, parties 5 et 6 a.
+- La page de coupure (`coupure-mots-ux.md`, l. 75) et la page « si les données fuient » (`donnees-fuient-verification.md`, l. 53) : la phrase du serveur muet. Si les applications déjà installées gardent l'ancienne phrase jusqu'à leur mise à jour, la page de coupure cite les deux (non vérifié).
+- `docs/etape-6/donnees.md` et P-36 : la marque de la carte refusée (lignes de Juridique).
+- `docs/etape-6/sortie/juridique.md` : N6 compte 69 lignes, sans la ligne de la marque (70 dans le code) ; la coupe de la 2e ligne de « Tes droits ».
+- `jeu/web/textes-web.js` : défaire le repli de `message.explication` (point 8).
+- `docs/etape-6/rapports/quatre-derniers-defilements-ux.md`, partie 1 : les « 14 px », que D-116 ne reprend pas.
+- Le message au porteur de D-116 (« Un cas restera sans doute : sans aucun réseau… ») et celui de D-117 (la phrase du défi qui s'arrête) : le message de D-118 dit ce qui change.
+
+**À dire au porteur après coup.** Le texte est rédigé à part (relu par Cohérence puis par le Vérificateur) ; il part avec ceux de D-116 et de D-117, réunis en un seul message, et le texte envoyé sera recopié ici. Il dit, en exemples : « Passer » qui reste sur la carte ; la demi-seconde de « Valider » ; les visages sur cinq colonnes ; le défi d'un autre cercle hors de Deviner ; le réseau qui ne pousse plus l'écran ; la phrase du serveur muet, qui change une phrase qu'il avait lue ; le défi qui s'arrête, en mots nouveaux ; aucun message pour qui n'a pas accepté la nouvelle carte, et la ligne des réglages qui le dit ; l'exception que cela fait à son choix d'être prévenu de chaque arrivée tant que le cercle a moins de trois joueurs, qu'il peut refuser ; la place notée au départ d'un cercle ; les réglages mesurés, qui tiennent ; la phrase depuis l'icône, prête ; le dimanche soir qui ne tombe plus ; le désaccord du point 3, et qu'une question viendra ; que chaque écran qui défile encore lui sera présenté. Il rappelle que les retouches du dessin passent avant la bêta, comme les précédentes.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
