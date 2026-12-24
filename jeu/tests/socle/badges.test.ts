@@ -701,7 +701,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
 
     /** Un coin à part, effacé par `fin` : Nina, dans trois cercles (A, B, C, dans l'ordre de son arrivée), chacun avec Le
      *  Fidèle d'Oscar, figé ; elle a répondu au texte du dimanche. Second tour de la revue, constats 4 et 5. */
-    async function leCoinDeNina() {
+    async function leCoinDeNina(o: { readonly figes?: boolean } = {}) {
       const A3 = { id: '00000000-0000-4000-8000-0000000a3c01', nom: 'A-T3' };
       const B3 = { id: '00000000-0000-4000-8000-0000000b3c02', nom: 'B-T3' };
       const C3 = { id: '00000000-0000-4000-8000-0000000c3c03', nom: 'C-T3' };
@@ -727,6 +727,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         await entrer(k, 'Nina', new Date(Date.UTC(2026, 9, 5, 14, i)));
         await entrer(k, 'Oscar', new Date(Date.UTC(2026, 9, 5, 15, i)));
         await entrer(k, 'Pia', new Date(Date.UTC(2026, 9, 5, 16, i)));
+        if (o.figes === false) continue;
         await base.admin.query('INSERT INTO journee_cercle (cercle_id, jour, eveille, titres_calcules) VALUES ($1, $2, true, true)', [k.id, DIMANCHE_2]);
         await base.admin.query("INSERT INTO titre (id, cercle_id, sorte, jour, membre_id) VALUES (gen_random_uuid(), $1, 'fidele', $2, $3)",
           [k.id, DIMANCHE_2, places.get(`${k.id}:Oscar`)]);
@@ -735,6 +736,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         [n('Nina').id, T(14), 'jour', chiffrerReponse(CLE_REPONSES_TEST, n('Nina').id, T(14), SECURITE as never), n('Nina').consentement]);
       return {
         A3, B3, C3, entrer, fin,
+        place: (k: { id: string }, nom: string) => places.get(`${k.id}:${nom}`) as string,
         fidele: (k: { id: string }) => `t-${k.id}-fidele`,
         titresVus: async (maintenant: Date) => {
           const vu = await commeJoueur(base, n('Nina').id, (c) => rev.ceQueLeJoueurAVu(c, n('Nina').id, maintenant), undefined, maintenant);
@@ -820,6 +822,61 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       assert.deepEqual(await lectureGardee('Marie'), [{ jour: DIMANCHE_2, nettes: 1 }]);
       const tout = s.journal.join('');
       for (const v of [...Object.values(J).flatMap((j) => [j.pseudo, j.id]), ...membres.values()]) assert.ok(!tout.includes(v), v);
+    });
+
+    test('les tempéraments : un interblocage ou une place effacée remonte, et la lecture se rejoue entière ; une autre erreur reste au journal (second tour, constat 6)', async () => {
+      // Oscar tient L'Original dans A sans plus le mériter : le figeage le retire. Un déclencheur d'essai fait échouer ce
+      // retrait autant de fois que voulu, avec le code voulu (le compte est une séquence, que l'annulation n'annule pas).
+      await base.admin.query(`CREATE SEQUENCE essai_temp_compte;
+        CREATE TABLE essai_temp (code text NOT NULL, fois int NOT NULL, cible uuid NOT NULL);
+        CREATE FUNCTION essai_temp() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path FROM CURRENT AS $f$
+          DECLARE e record;
+          BEGIN
+            SELECT code, fois, cible INTO e FROM essai_temp LIMIT 1;
+            IF OLD.id = e.cible AND nextval('essai_temp_compte') <= e.fois THEN RAISE EXCEPTION 'essai' USING ERRCODE = e.code; END IF;
+            RETURN OLD;
+          END $f$;
+        CREATE TRIGGER essai_temp BEFORE DELETE ON temperament FOR EACH ROW EXECUTE FUNCTION essai_temp();`);
+      const lignes = (motif: string) => s.journal.filter((l) => l.includes(motif)).length;
+      const essai = async (code: string, fois: number) => {
+        const x = await leCoinDeNina({ figes: false });
+        try {
+          const cible = (await base.admin.query<{ id: string }>(
+            "INSERT INTO temperament (id, sorte, cercle_id, membre_id, depuis) VALUES (gen_random_uuid(), 'original', $1, $2, $3) RETURNING id",
+            [x.A3.id, x.place(x.A3, 'Oscar'), DIMANCHE_1])).rows[0]?.id;
+          await base.admin.query('TRUNCATE essai_temp');
+          await base.admin.query('INSERT INTO essai_temp (code, fois, cible) VALUES ($1, $2, $3)', [code, fois, cible]);
+          await base.admin.query("SELECT setval('essai_temp_compte', 1, false)");
+          const avant = { rejeux: lignes('"erreur":"rejouee:'), temperaments: lignes('"erreur":"temperaments:') };
+          s.horloge.regler(A_PARIS(LUNDI, 10, 30)); // la révélation du dimanche, encore
+          const r = await appel('Nina', 'GET', '/api/revelation');
+          return {
+            statut: r.statut,
+            rejeux: lignes('"erreur":"rejouee:') - avant.rejeux,
+            temperaments: lignes('"erreur":"temperaments:') - avant.temperaments,
+            gardeLOriginal: (await base.admin.query('SELECT 1 FROM temperament WHERE id = $1', [cible])).rowCount === 1,
+            titresFiges: (await base.admin.query('SELECT titres_calcules AS f FROM journee_cercle WHERE cercle_id = $1 AND jour = $2',
+              [x.A3.id, DIMANCHE_2])).rows[0]?.f === true,
+          };
+        } finally {
+          await x.fin();
+        }
+      };
+      try {
+        // Rejouée : la seconde fois, le retrait passe ; les tempéraments sont figés, rien au journal des tempéraments.
+        for (const code of ['40P01', '23503']) {
+          assert.deepEqual(await essai(code, 1), { statut: 200, rejeux: 1, temperaments: 0, gardeLOriginal: false, titresFiges: true }, code);
+        }
+        // Deux fois : rejouée une fois seulement, l'erreur reste.
+        const deuxFois = await essai('40P01', 2);
+        assert.equal(deuxFois.statut, 500);
+        assert.equal(deuxFois.rejeux, 1);
+        // Une autre erreur : comme avant, avalée ; les tempéraments d'avant restent, les titres se figent, une ligne au
+        // journal (revue du lot 1, constat 4).
+        assert.deepEqual(await essai('22012', 1), { statut: 200, rejeux: 0, temperaments: 1, gardeLOriginal: true, titresFiges: true });
+      } finally {
+        await base.admin.query('DROP TRIGGER essai_temp ON temperament; DROP FUNCTION essai_temp(); DROP TABLE essai_temp; DROP SEQUENCE essai_temp_compte;');
+      }
     });
 
     test('un départ : Le Pas de Côté du partant est effacé ; Le Sans-Faute reste sous « un ancien membre », sans étape', async () => {

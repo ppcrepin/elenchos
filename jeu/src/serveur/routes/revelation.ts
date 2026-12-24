@@ -374,7 +374,10 @@ async function titresDuCercle(c: pg.ClientBase, hasard: Hasard, cercle: string, 
   // le planificateur ne figent que le dernier dimanche révélé ; une horloge d'essai qui revient en arrière, si.
   // À part, derrière un point de reprise : s'ils échouent (une réponse qui ne s'ouvre pas), les tempéraments de la
   // semaine d'avant restent, les titres se figent quand même, et le journal reçoit une ligne sans identifiant ni position
-  // (revue du lot 1, constat 4). La prise ne se refait pas : ce dimanche-là, ils ne se refigeront pas.
+  // (revue du lot 1, constat 4). La prise ne se refait pas : ce dimanche-là, ils ne se refigeront pas. Sauf un
+  // interblocage ou une place effacée (`REJOUABLES`) : l'erreur remonte, toute la transaction s'annule, et la lecture se
+  // rejoue entière (`GET /api/revelation`) ; au planificateur, le cercle se reprend au passage suivant (revue du lot 3,
+  // second tour, constat 6).
   const plusRecent = await c.query('SELECT 1 FROM journee_cercle WHERE cercle_id = $1 AND jour > $2 AND titres_calcules', [cercle, dimanche]);
   if (maintenant.getTime() < fermetureDuJour(ajouterJours(dimanche, 7)).getTime() && plusRecent.rowCount === 0) {
     await c.query('SAVEPOINT temperaments');
@@ -383,6 +386,8 @@ async function titresDuCercle(c: pg.ClientBase, hasard: Hasard, cercle: string, 
       await c.query('RELEASE SAVEPOINT temperaments');
     } catch (e) {
       await c.query('ROLLBACK TO SAVEPOINT temperaments');
+      const code = codeSql(e);
+      if (code !== null && REJOUABLES.has(code)) throw e;
       figer.journal.ecrire({ evenement: 'erreur', erreur: `temperaments:${typeErreur(e)}` });
     }
   }
