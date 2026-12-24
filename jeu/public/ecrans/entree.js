@@ -126,8 +126,12 @@ const memoire = {
    *  - Les échanges : `POST /api/lien`, `GET` et `POST /api/accord`, `GET /api/entree`, `GET /api/entree/bilan`,
    *    `POST /api/entree/repondre`.
    *  - Le renvoi automatique le lit à la pose de sa minuterie.
-   *  - La fin d'un geste aussi (`geste`) : celle d'un défi oublié ne touche plus à rien.
-   *  - `accepter` le relit après avoir rangé la session (`rouvrirAvecLaSession`).
+   *  - La fin d'un geste aussi (`geste`) : celle d'un défi oublié ne touche plus à rien, ni à « occupé », ni à l'avis,
+   *    ni à l'écran, qui ne se redessine pas (revue du cinquième tour, constat 1). Ce qui a pris l'écran le dessine.
+   *  - `apresRevele` le relit après son chargement : ni la main au titre, ni l'état relu pour un défi oublié.
+   *  - `accepter` le relit après avoir rangé la session (`rouvrirAvecLaSession`, qui dessine lui-même la suite).
+   *  - « Effacer mes réponses » le relit au retour : un échec ne laisse rien sur l'écran d'un autre défi ; l'écran de
+   *    fin, lui, se montre toujours, et se dessine lui-même.
    *  - `relire` n'a pas à le lire : tout ce qu'il change l'est avant son échange, et il ne vient qu'après le contrôle de
    *    son appelant. */
   defi: 0,
@@ -177,9 +181,10 @@ function focaliserTitre() {
 }
 
 /** Un geste de ce module : les boutons attendent, puis l'écran se redessine. Si un autre défi a pris l'écran pendant
- *  le geste (`memoire.defi`), sa fin ne touche ni à « occupé » ni à l'avis : ils sont ceux du nouveau défi, dont un
- *  geste peut être en route (revue du quatrième tour de l'intégration 1, constat 1). @param {Gestes} g
- *  @param {() => Promise<void>} f */
+ *  le geste (`memoire.defi`), sa fin ne touche à rien. Ni à « occupé » ni à l'avis : ils sont ceux du nouveau défi,
+ *  dont un geste peut être en route (revue du quatrième tour de l'intégration 1, constat 1). Ni à l'écran : redessiné,
+ *  il perdrait le défilement d'une feuille ouverte, ou la main d'un champ en cours de frappe (revue du cinquième tour,
+ *  constat 1). Ce qui a changé le numéro dessine lui-même la suite. @param {Gestes} g @param {() => Promise<void>} f */
 async function geste(g, f) {
   if (memoire.occupe) return;
   const defi = memoire.defi;
@@ -191,8 +196,10 @@ async function geste(g, f) {
   } catch {
     if (memoire.defi === defi) memoire.avis = C.erreurs.neutre;
   } finally {
-    if (memoire.defi === defi) memoire.occupe = false;
-    g.rendre();
+    if (memoire.defi === defi) {
+      memoire.occupe = false;
+      g.rendre();
+    }
   }
 }
 
@@ -362,7 +369,13 @@ async function rouvrirAvecLaSession(vue, g) {
   oublierLeDefi();
   if (jeton === null) { await g.actualiser(); return; }
   memoire.jeton = jeton;
+  // La fin du geste ne redessine pas, le numéro a changé (`geste`) : l'attente du lien se dessine ici, à la place de ce
+  // que montrait sa première ouverture, puis ce que donne la seconde, sauf si un autre lien a pris l'écran entre-temps
+  // (revue du cinquième tour de l'intégration 1, constat 1).
+  g.rendre();
+  const defi = memoire.defi;
   await ouvrirLeLien(vue, g, jeton);
+  if (memoire.defi === defi) g.rendre();
 }
 
 /** Le lien a servi à un autre, ou a expiré, pendant le défi : N13. @param {'lien_expire' | 'lien_deja_servi'} code */
@@ -444,13 +457,18 @@ function attendreLeReseau(vue, g) {
  *  provisoire). @param {Vue} vue @param {Gestes} g */
 async function apresRevele(vue, g) {
   await geste(g, async () => {
+    const defi = memoire.defi;
     const rang = memoire.revele?.rang ?? 1;
     memoire.revele = null;
     Object.assign(memoire, { position: null, raison: null, pari: null, enAttente: null });
-    if (rang < 3) { await chargerLeTexte(vue, g); focaliserTitre(); return; }
-    await chargerLeBilan(vue, g);
+    if (rang < 3) await chargerLeTexte(vue, g);
+    else await chargerLeBilan(vue, g);
+    // Un autre défi a pris l'écran pendant le chargement : la main reste où le joueur l'a mise, un champ du compte par
+    // exemple, et l'état n'est pas relu (revue du cinquième tour de l'intégration 1, constat 1). Une relecture faite par
+    // le chargement (`relire`) a déjà relu l'état.
+    if (memoire.defi !== defi) return;
     focaliserTitre();
-    if (vue.etat?.session !== 'compte') await g.actualiser();
+    if (rang === 3 && vue.etat?.session !== 'compte') await g.actualiser();
   });
 }
 
@@ -597,28 +615,38 @@ function dessinerRefus(vue, g) {
 function effacerMesReponses(g) {
   void geste(g, async () => {
     const pour = nouvellesSessions;
+    const defi = memoire.defi;
+    // Un envoi précédent resté sans réponse, lu au départ : un lien touché pendant l'échange l'oublierait (`oublierLeDefi`).
+    const sansReponse = memoire.sansReponse;
     const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
     // Revenu après une nouvelle session : la réponse est celle de l'ancienne, rien n'en est montré (constat 3).
     if (pour !== nouvellesSessions) return;
-    if (!r.joint) { memoire.sansReponse = true; memoire.avis = C.reseau.injoignable; return; }
+    // Un autre défi a pris l'écran pendant l'échange : un échec n'y laisse ni avis ni marque. L'écran de fin, lui, se
+    // montre toujours, et se dessine ici : la fin du geste ne redessine pas quand le numéro a changé (revue du cinquième
+    // tour de l'intégration 1, constat 1).
+    const ici = memoire.defi === defi;
+    const finir = () => { aller('efface'); g.rendre(); };
+    if (!r.joint) {
+      if (ici) { memoire.sansReponse = true; memoire.avis = C.reseau.injoignable; }
+      return;
+    }
     if (!r.reponse.ok) {
       if (r.reponse.erreur === 'non_connecte') {
         // La session provisoire avait pris fin avant le toucher : le serveur a refusé avant tout effacement. Le jeton part,
         // comme avant ; puis l'écran de fin le dit, dans la même forme que « C'est effacé. » (avis de Juridique et d'UX,
         // docs/etape-6/rapports/tout-effacer-session-morte.md ; CONTRAT.md, 2.12). Après un envoi resté sans réponse,
         // l'effacement a pu se faire : l'écran le dit (revue de code, constat 1).
-        const incertain = memoire.sansReponse;
         await g.oublierJeton();
         memoire.rienEfface = true;
-        memoire.incertain = incertain;
-        aller('efface');
+        memoire.incertain = sansReponse;
+        finir();
         return;
       }
-      memoire.avis = g.messageErreur(r.reponse.erreur);
+      if (ici) memoire.avis = g.messageErreur(r.reponse.erreur);
       return;
     }
     await g.oublierJeton();
-    aller('efface');
+    finir();
   });
 }
 

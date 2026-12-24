@@ -24,7 +24,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type {
-  BilanEntree, CarteAccord, Droits, EcranRejoindre, Etat, LienOuvert, ModeEntree, Reglages, ReponseAffichee, RevelationEntree, TexteARepondre, Visage,
+  BilanEntree, CarteAccord, Droits, EcranCompte, EcranRejoindre, Etat, LienOuvert, ModeEntree, Reglages, ReponseAffichee, RevelationEntree, TexteARepondre, Visage,
 } from '../../src/contrat.ts';
 import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
 
@@ -1007,8 +1007,8 @@ type Vanne = { quand: (d: Demande) => boolean; reponse?: (d: Demande) => Reponse
 
 /** Des demandes retenues (revue du quatrième tour de l'intégration 1) : autour du répondeur `srv`, chaque vanne retient
  *  la première demande qui lui convient jusqu'à `lacher(nom)`, puis répond `reponse(d)`, ou ce que répond `srv`.
- *  L'ouverture du lien de Léa répond `lea(d)`, selon la session qu'elle porte. `compter` : les demandes arrivées, retenues
- *  ou non, pour une route et un jeton de lien. */
+ *  L'ouverture du lien de Léa répond `lea(d)`, selon la session qu'elle porte ; une vanne peut aussi la retenir (revue du
+ *  cinquième tour). `compter` : les demandes arrivées, retenues ou non, pour une route et un jeton de lien. */
 function vannes<N extends string>(srv: ReturnType<typeof serveur>, o: { lea: (d: Demande) => Reponse; vannes: Record<N, Vanne> }) {
   const noms = Object.keys(o.vannes) as N[];
   const etat = {} as Record<N, { enRoute: boolean; lacher: () => void; attente: Promise<void> }>;
@@ -1018,22 +1018,26 @@ function vannes<N extends string>(srv: ReturnType<typeof serveur>, o: { lea: (d:
     etat[nom] = { enRoute: false, lacher, attente };
   }
   const arrivees: Demande[] = [];
-  const repondre = async (d: Demande) => {
-    arrivees.push(d);
+  /** Sans vanne, ou à sa sortie sans réponse à elle : le lien de Léa, ou le faux serveur. */
+  const suite = (d: Demande) => {
     if (d.route === 'POST /api/lien' && jetonDuCorps(d) === LIEN_DE_LEA) {
       srv.recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
       return o.lea(d);
     }
+    return srv.repondre(d);
+  };
+  const repondre = async (d: Demande) => {
+    arrivees.push(d);
     for (const nom of noms) {
       const v = o.vannes[nom];
       if (etat[nom].enRoute || !v.quand(d)) continue;
       etat[nom].enRoute = true;
       await etat[nom].attente;
-      if (!v.reponse) return srv.repondre(d);
+      if (!v.reponse) return suite(d);
       srv.recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
       return v.reponse(d);
     }
-    return srv.repondre(d);
+    return suite(d);
   };
   return {
     repondre,
@@ -1050,6 +1054,14 @@ async function attendreQue(vrai: () => boolean, quoi: string): Promise<void> {
   assert.ok(vrai(), quoi);
 }
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Attend que la session d'un accord commence à s'écrire au trousseau (le faux pont note l'appel à son départ). */
+async function attendreLEcriture(page: import('playwright-core').Page): Promise<void> {
+  const ecrit = async () => ((await page.evaluate('globalThis.__fauxPont.appels')) as string[]).includes('ElenchosNatif.ecrireJeton');
+  const debut = Date.now();
+  while (!(await ecrit()) && Date.now() - debut < 5_000) await pause(10);
+  assert.ok(await ecrit(), 'la session s’écrit au trousseau');
+  assert.equal(await page.evaluate('globalThis.__fauxPont.trousseau()'), null, 'pas encore écrite');
+}
 
 describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tour de l’intégration 1)', () => {
   const OUVERT_LEA: LienOuvert = { ...OUVERT, invitant: LEA };
@@ -1100,7 +1112,11 @@ describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tou
   test('le lien de Léa touché pendant que la session de Thomas s’écrit au trousseau : rien n’est marqué sur son écran ; rouvert avec la session, il dit « un défi à la fois », et le défi de Thomas reprend', async () => {
     const srv = serveur({ lien: OUVERT });
     // Sans session, le lien de Léa s'ouvre ; avec celle du défi de Thomas, le vrai serveur répond « un défi à la fois ».
-    const v = vannes(srv, { lea: (d) => enveloppe(d.jeton === null ? OUVERT_LEA : { etat: 'entree_en_cours' }), vannes: {} });
+    // La réouverture est retenue, le temps de voir ce qu'elle montre (revue du cinquième tour, constat 1).
+    const v = vannes(srv, {
+      lea: (d) => enveloppe(d.jeton === null ? OUVERT_LEA : { etat: 'entree_en_cours' }),
+      vannes: { reouverture: { quand: (d) => d.route === 'POST /api/lien' && jetonDuCorps(d) === LIEN_DE_LEA && d.jeton !== null } },
+    });
     // L'écriture du trousseau dure 1,5 seconde (la revue l'a jouée ainsi) : sur un iPhone, quelques millisecondes.
     const o = await ouvrirPage({ pont: { ...lienRecu(), ecritureLente: 1_500 }, api: v.repondre });
     try {
@@ -1114,7 +1130,15 @@ describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tou
       assert.ok(await ecrit(), 'la session de Thomas s’écrit au trousseau');
       assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null, 'pas encore écrite');
       await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${LIEN_DE_LEA}' })`);
+      // Sa première ouverture, sans session, montre son texte ; la réouverture le remplace par l'attente du lien : ses
+      // boutons ne valent plus.
+      await o.page.locator('#application', { hasText: 'Défi de Léa' }).waitFor();
+      await attendreQue(() => v.enRoute('reouverture'), 'le lien de Léa, rouvert avec la session');
+      assert.equal(await o.page.locator('section.ecran[data-ecran="lien"] [aria-busy="true"]').count(), 1, 'l’attente du lien');
+      assert.ok(!(await texte(o.page)).includes(m('Défi de Léa')));
+      v.lacher('reouverture');
       await attendreQue(() => v.compter('POST /api/lien', LIEN_DE_LEA) === 2, 'le lien de Léa, rouvert');
+      await o.page.locator('#application', { hasText: 'Un défi à la fois' }).waitFor();
       await verifie(o.page, 'entree_texte');
       const tout = await texte(o.page);
       assert.ok(tout.includes(m('Un défi à la fois : tu reprends celui qui est en cours.')) && tout.includes(m('Défi de Thomas · Texte 1 sur 3')), tout);
@@ -1261,6 +1285,151 @@ describe('les gardes des chargements et de l’ouverture du lien (revue du quatr
       assert.equal(v.compter('POST /api/lien', JETON), 2);
       assert.deepEqual(o.refusees, []);
       assert.deepEqual(o.erreurs, [COUPE]);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('la fin d’un geste du défi oublié ne redessine pas l’écran du défi suivant (revue du cinquième tour de l’intégration 1, constat 1)', () => {
+  // Redessiné, l'écran est remplacé en entier (app.js, `rendre`) : une feuille ouverte remonte en haut, et l'élément qui
+  // avait la main la perd, un champ en cours de frappe compris.
+  const OUVERT_LEA: LienOuvert = { ...OUVERT, invitant: LEA };
+  const emettreLeLien = (page: import('playwright-core').Page, jeton: string) =>
+    page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${jeton}' })`);
+  const aLaMain = (l: import('playwright-core').Locator) => l.evaluate((e) => e === e.ownerDocument.activeElement);
+
+  test('sonde J : le bilan de Thomas revient en échec, le joueur sur l’écran du compte, en train d’écrire son pseudo ; le champ garde la main et la frappe, et l’état n’est pas relu', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const v = vannes(srv, {
+      lea: (d) => enveloppe(d.jeton === null ? OUVERT_LEA : { etat: 'entree_en_cours' }),
+      vannes: { bilan: { quand: (d) => d.route === 'GET /api/entree/bilan', reponse: () => null } },
+    });
+    // L'écran du compte d'un invité, après son bilan (CONTRAT.md, 2.5) : le faux serveur de ce fichier ne le sert pas.
+    const ecranDuCompte: EcranCompte = {
+      but: 'creation', pour: 'invite', invitant: THOMAS, pseudo: null, voies: { apple: true, google: false, email: false }, cercleComplet: false,
+    };
+    const o = await ouvrirPage({ pont: lienRecu(), api: (d) => (d.route === 'GET /api/compte' ? enveloppe(ecranDuCompte) : v.repondre(d)) });
+    try {
+      await jusquALaRevelation(o.page, 3);
+      await o.page.getByRole('button', { name: 'Continuer' }).click();
+      await attendreQue(() => v.enRoute('bilan'), 'le bilan de Thomas en route');
+      // Le lien de Léa, avec la session : « un défi à la fois », puis le bilan, relu.
+      await emettreLeLien(o.page, LIEN_DE_LEA);
+      await verifie(o.page, 'entree_bilan');
+      await o.page.getByRole('button', { name: 'Créer mon compte' }).click();
+      await verifie(o.page, 'compte');
+      const champ = o.page.getByRole('textbox', { name: 'Ton pseudo' });
+      await champ.click();
+      await o.page.keyboard.type('Ma');
+      const etats = srv.corpsDe('GET /api/etat').length;
+      v.lacher('bilan');
+      await pause(300);
+      await o.page.keyboard.type('rie');
+      assert.ok(await aLaMain(champ), 'le champ a toujours la main');
+      assert.equal(await champ.inputValue(), 'Marie', 'aucune lettre perdue');
+      assert.equal(srv.corpsDe('GET /api/etat').length, etats, 'l’état n’est pas relu');
+      assert.ok(!(await texte(o.page)).includes(m(INJOIGNABLE)));
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, [COUPE]);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('sonde I : l’accord de Thomas revient, la feuille « Qui, durée, droits » de Léa ouverte et défilée ; elle garde son défilement, et « Fermer » la main', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const v = vannes(srv, {
+      lea: () => enveloppe(OUVERT_LEA),
+      vannes: { thomas: { quand: (d) => d.route === 'POST /api/accord' && jetonDuCorps(d) === JETON } },
+    });
+    const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await attendreQue(() => v.enRoute('thomas'), 'l’accord de Thomas en route');
+      await versLeLienDeLea(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await o.page.locator('.feuille h3', { hasText: 'Pourquoi' }).waitFor();
+      // « Fermer » est à la fin de la feuille : lui donner la main la fait défiler jusqu'à lui.
+      const fermer = fermerLaFeuille(o.page);
+      await fermer.focus();
+      const defile = o.page.locator('.feuille-defile');
+      const haut = await defile.evaluate((e) => e.scrollTop);
+      assert.ok(haut > 0, 'la feuille a défilé');
+      v.lacher('thomas');
+      await pause(300);
+      assert.equal(await defile.evaluate((e) => e.scrollTop), haut, 'la feuille n’est pas remontée');
+      assert.ok(await aLaMain(fermer), '« Fermer » a toujours la main');
+      // La session de cet accord n'est pas rangée (troisième tour, constat 2).
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('rouvert avec la session, le lien de Léa s’ouvre comme pour un nouveau venu (Thomas est parti entre-temps) : son texte se dessine', async () => {
+    // Le vrai serveur : un joueur provisoire dont le lien a disparu (son invitant est parti) relève un autre lien comme
+    // un nouveau venu, carte comprise (src/serveur/routes/entree.ts, `POST /api/lien`).
+    const srv = serveur({ lien: OUVERT });
+    const v = vannes(srv, { lea: () => enveloppe(OUVERT_LEA), vannes: {} });
+    const o = await ouvrirPage({ pont: { ...lienRecu(), ecritureLente: 1_500 }, api: v.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await attendreLEcriture(o.page);
+      await emettreLeLien(o.page, LIEN_DE_LEA);
+      await attendreQue(() => v.compter('POST /api/lien', LIEN_DE_LEA) === 2, 'le lien de Léa, rouvert');
+      await verifie(o.page, 'entree_texte');
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m('Défi de Léa · Texte 1 sur 3')) && !tout.includes(m('Un défi à la fois')), tout);
+      assert.deepEqual(srv.corpsDe('POST /api/lien').filter((x) => jetonDuCorps(x as Demande) === LIEN_DE_LEA).map((x) => x.jeton), [null, PROVISOIRE]);
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), PROVISOIRE);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('« Effacer mes réponses » d’un joueur provisoire : un lien touché pendant l’effacement ; l’écran de fin se dessine quand même, « C’est effacé. »', async () => {
+    // La réserve de la revue : cet écran de fin comptait sur le dessin de la fin du geste.
+    const srv = serveur({ lien: OUVERT, session: 'provisoire', accordAJour: false, faits: 1 });
+    const v = vannes(srv, {
+      lea: (d) => enveloppe(d.jeton === null ? OUVERT_LEA : { etat: 'entree_en_cours' }),
+      vannes: { effacer: { quand: (d) => d.route === 'POST /api/tout-effacer' } },
+    });
+    const o = await ouvrirPage({ pont: { jeton: PROVISOIRE }, api: v.repondre });
+    try {
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'Non merci' }).click();
+      await verifie(o.page, 'entree_refus');
+      await o.page.getByRole('button', { name: 'Effacer mes réponses' }).click();
+      await verifie(o.page, 'entree_effacer');
+      await o.page.getByRole('button', { name: 'Effacer', exact: true }).click();
+      await attendreQue(() => v.enRoute('effacer'), 'l’effacement en route');
+      // Le lien de Léa, avec la session encore là : « un défi à la fois », et la carte du défi en cours revient.
+      await emettreLeLien(o.page, LIEN_DE_LEA);
+      await attendreQue(() => v.compter('POST /api/lien', LIEN_DE_LEA) === 1, 'le lien de Léa, ouvert');
+      await verifie(o.page, 'entree_carte');
+      v.lacher('effacer');
+      await verifie(o.page, 'entree_efface');
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m('C’est effacé.')), tout);
+      assert.deepEqual(srv.corpsDe('POST /api/tout-effacer').map((x) => x.jeton), [PROVISOIRE]);
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null, 'le jeton est parti du trousseau');
+      await o.page.getByRole('button', { name: 'Fermer' }).click();
+      await verifie(o.page, 'accueil');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
     }
