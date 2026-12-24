@@ -96,7 +96,8 @@ const DETAILS = [
   'jeu coupe', 'jeu rouvert', 'lien de coupure refuse',
   // Le ménage (lot 7 ; revue de code du second tour, note 5) : l'effacement des cercles restés vides a échoué ; la passe
   // a gardé tout le reste, et le ménage suivant réessaie. Le type de l'erreur dans `erreur`, jamais un identifiant.
-  'cercles vides non effaces',
+  // Réussi, son nombre dans `nombre` (intégration 3, revue de code de la partie 3, constat 1), jamais un identifiant.
+  'cercles vides non effaces', 'cercles vides effaces',
   // L'alerte au porteur (alerte.ts) : partie, avec le nombre d'appareils qui l'ont acceptée ; pas partie, faute d'un
   // seul compte désigné par ALERTE_PORTEUR (`nombre` : 0 ou 2, les comptes trouvés ; le réglage par son nom, jamais sa
   // valeur), faute d'envoyeur sur ce serveur (ni clé d'Apple ni porte web, ou en local), ou faute d'appareil de ce

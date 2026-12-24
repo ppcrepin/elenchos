@@ -38,6 +38,7 @@
 //   de « Quitter », D-121 point 2). À part du reste, sous un point de reprise : s'il échoue, la passe garde tout le reste,
 //   le journal le dit après la passe (« cercles vides non effaces »), et le ménage suivant réessaie (revue de code du
 //   lot 7, second tour, note 5 : sinon, un cercle qui ne s'efface pas ferait échouer toute la passe, chaque jour).
+//   S'il réussit, le journal en donne le nombre, sur sa ligne (« cercles vides effaces »).
 //
 // Ce qu'il ne fait pas : l'effacement après 12 mois d'inactivité (D-045, point 1 ; P-30) et la rotation du journal des
 // effacements (P-32) : à construire avant la première échéance, douze mois après le premier compte (D-077, point 7, à
@@ -122,12 +123,18 @@ async function passe(client: pg.ClientBase, instant: Date, pannes: string[]): Pr
   return bilan;
 }
 
+/** Trois nombres, jamais un identifiant : les joueurs provisoires effacés, les cercles restés vides effacés, puis
+ *  tout le reste. Les cercles vides ont leur ligne (revue de code de l'intégration 3, partie 3, constat 1) : le premier
+ *  passage après la mise en ligne efface pour de bon les cercles déjà vides, et le porteur doit pouvoir lire combien
+ *  dans le journal. Interrupteur éteint, la ligne dit 0 ; si leur effacement a échoué, elle laisse la place à
+ *  « cercles vides non effaces ». */
 function journaliser(bilan: BilanMenage, pannes: readonly string[], journal?: Journal): void {
   journal?.ecrire({ evenement: 'menage', detail: 'provisoire efface', nombre: bilan.provisoires });
   for (const erreur of pannes) journal?.ecrire({ evenement: 'menage', detail: 'cercles vides non effaces', erreur });
+  if (pannes.length === 0) journal?.ecrire({ evenement: 'menage', detail: 'cercles vides effaces', nombre: bilan.cerclesVides });
   journal?.ecrire({
     evenement: 'menage', detail: 'echeances effacees',
-    nombre: ECHEANCES.reduce((n, [cle]) => n + bilan[cle], bilan.cerclesVides),
+    nombre: ECHEANCES.reduce((n, [cle]) => n + bilan[cle], 0),
   });
 }
 

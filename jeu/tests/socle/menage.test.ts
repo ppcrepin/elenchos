@@ -159,7 +159,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(bilan, attendu);
       assert.deepEqual(lignes, [
         { evenement: 'menage', detail: 'provisoire efface', nombre: 1 },
-        { evenement: 'menage', detail: 'echeances effacees', nombre: 17 },
+        { evenement: 'menage', detail: 'cercles vides effaces', nombre: 1 },
+        { evenement: 'menage', detail: 'echeances effacees', nombre: 16 },
       ]);
       // Zoé seule est partie, avec sa réponse et son accord, et le cercle resté vide : rien d'autre n'a bougé.
       const apres = await compter();
@@ -288,6 +289,35 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal((await passerLeMenage(base.module('menage'), T)).cerclesVides, 1);
       assert.equal((await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [vide])).rowCount, 0);
     });
+
+    // Revue de code de l'intégration 3, partie 3, constat 1 : le nombre des cercles vides effacés a sa ligne, sans
+    // identifiant, et n'est plus fondu dans « echeances effacees ».
+    test('le journal : une ligne « cercles vides effaces » avec leur seul nombre, 0 interrupteur éteint ; aucun identifiant', async () => {
+      const deux = [randomUUID(), randomUUID()];
+      for (const [i, id] of deux.entries()) {
+        await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')",
+          [id, `Vide-J${i}`]);
+      }
+      const passe = async () => {
+        const lignes: Ligne[] = [];
+        await passerLeMenage(base.module('menage'), T, { ecrire: (l) => { lignes.push(l); } });
+        return lignes;
+      };
+      basculerLesCerclesVides(false);
+      const eteint = await passe();
+      assert.deepEqual(eteint.filter((l) => l.detail === 'cercles vides effaces'),
+        [{ evenement: 'menage', detail: 'cercles vides effaces', nombre: 0 }]);
+      basculerLesCerclesVides(true);
+      const allume = await passe();
+      assert.deepEqual(allume.filter((l) => l.detail === 'cercles vides effaces'),
+        [{ evenement: 'menage', detail: 'cercles vides effaces', nombre: 2 }]);
+      assert.deepEqual(allume.find((l) => l.detail === 'echeances effacees'),
+        { evenement: 'menage', detail: 'echeances effacees', nombre: 0 }, 'les deux cercles ne sont pas comptés deux fois');
+      const texte = JSON.stringify([...eteint, ...allume]);
+      for (const id of deux) assert.ok(!texte.includes(id), 'aucun identifiant de cercle au journal');
+      assert.ok(!texte.includes('Vide-J'), 'aucun intitulé de cercle au journal');
+      assert.equal((await base.admin.query('SELECT 1 FROM cercle WHERE id = ANY($1::uuid[])', [deux])).rowCount, 0);
+    });
   });
 }
 
@@ -316,6 +346,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal((await base.admin.query('SELECT 1 FROM joueur WHERE id = $1', [vieux])).rowCount, 0);
       assert.equal((await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [vide])).rowCount, 1);
       assert.ok(lignes.some((l) => l.detail === 'cercles vides non effaces' && typeof l.erreur === 'string'), JSON.stringify(lignes));
+      assert.ok(!lignes.some((l) => l.detail === 'cercles vides effaces'), 'la ligne de la panne remplace celle du nombre');
       await base.admin.query('DROP TRIGGER refus_n5 ON cercle');
       assert.equal((await passerLeMenage(base.module('menage'), T)).cerclesVides, 1);
       assert.equal((await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [vide])).rowCount, 0);
