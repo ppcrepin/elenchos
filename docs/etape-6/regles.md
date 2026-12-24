@@ -230,14 +230,17 @@ Nos joueurs inventés répondent d'après un profil caché, se trompent sur leur
 **Règle 10 · 18h.**
 - **L'ordre.** Les attributions, cercle par cercle ; puis le vote et, avec lui, l'avis de chaque cercle ; puis les auteurs ; puis les badges rares (D-011).
 - **La manche se ferme telle qu'elle est.** Un visage posé compte ; une carte vide est passée. Une manche dont l'écran Deviner ne s'est jamais affiché n'a pas de cartes, et sa révélation commence au vote (R10).
-- **L'avis du cercle** (D-025 ; seuil et ligne validés par D-052 ; ligne modifiée par D-130 point 3) :
+- **L'avis du cercle** (D-025 ; seuil et ligne validés par D-052 ; ligne modifiée par D-130 point 3 et D-134 ; mot du milieu : D-133, D-134) :
   - il compte les réponses au texte révélé des membres actuels du cercle qui l'étaient déjà à sa fermeture (comme la règle 8), réponses en retard comprises (précision de l'équipe, D-065 point 4) ;
   - **seuil : 3 réponses** ; en dessous, ni ligne, ni barre, ni légende, ni dessin, ni phrase de remplacement (le dessin : D-131 point 4) ;
-  - on range les n réponses de TD à TF, dans l'ordre de la barre. Si n est impair, la mention du milieu est celle de rang (n + 1)/2 : le trait du milieu tombe dans son morceau, et elle s'écrit dessous. Si n est pair, on prend les deux du milieu : égales, le trait tombe dans leur morceau, et cette mention s'écrit dessous ; différentes, il tombe entre leurs deux morceaux, et on écrit « entre … et … » (D-130 point 1) ;
-  - la ligne suit le côté du milieu, et le vote de l'Assemblée sur ce texte, révélé avec elle (D-130 point 3) :
-    - favorable : « Ton cercle aussi l'aurait adopté. » si l'Assemblée l'a adopté ; « Ton cercle, lui, l'aurait adopté. » si elle l'a rejeté ;
-    - défavorable : « Ton cercle aussi l'aurait rejeté. » si l'Assemblée l'a rejeté ; « Ton cercle, lui, l'aurait rejeté. » si elle l'a adopté ;
-    - neutre, ou deux côtés différents au milieu : « Ton cercle, lui, était partagé. », quel que soit le vote ;
+  - on range les n réponses de TD à TF, dans l'ordre de la barre. Le trait du milieu tombe au point des 50 %. Dessous s'écrit toujours un seul des cinq niveaux : le mot du milieu (D-134 point 4). Si n est impair, c'est la réponse de rang (n + 1)/2 ; le trait tombe dans son morceau. Si n est pair, on prend les deux réponses du milieu, de rangs n/2 et n/2 + 1. Égales, le trait tombe dans leur morceau, et c'est leur niveau. Différentes, le trait tombe à la jointure de leurs deux morceaux, et on écrit le niveau le plus prudent :
+    - un niveau se trouve juste au milieu des deux : ce niveau. TD et N donnent D ; D et F, N ; N et TF, F ; TD et TF, N (D-133 point 1 ; D-134 point 1) ;
+    - les deux sont voisines : celle qui est le plus près de N. TD et D donnent D ; D et N, N ; N et F, N ; F et TF, F (D-134 point 2) ;
+    - deux niveaux les séparent : N. TD et F donnent N, comme D et TF (lecture de l'équipe, renversable : D-134 point 3) ;
+  - la ligne suit le mot du milieu, et le vote de l'Assemblée sur ce texte, révélé avec elle (D-130 point 3 ; D-134 point 5) :
+    - F ou TF : « Ton cercle aussi l'aurait adopté. » si l'Assemblée l'a adopté ; « Ton cercle, lui, l'aurait adopté. » si elle l'a rejeté ;
+    - TD ou D : « Ton cercle aussi l'aurait rejeté. » si l'Assemblée l'a rejeté ; « Ton cercle, lui, l'aurait rejeté. » si elle l'a adopté ;
+    - N : « Ton cercle, lui, était partagé. », quel que soit le vote ;
     - le vote est celui que l'écran écrit, « Texte adopté. » ou « Texte rejeté. », relu à chaque lecture de la révélation (règles 6 et 20) ;
   - la réponse du joueur n'est jamais marquée, ni sur la barre ni dans la légende (lecture d'UX de la maquette 2.7a).
 - **Pourquoi trois, et non six comme le proposait UX.** Dans un cercle de trois ou quatre, chacun reçoit déjà toutes les réponses des autres en cartes : la barre n'y apprend rien de plus. Avec un seuil de six, aucun cercle de trois à cinq ne verrait jamais l'avis que vous avez choisi (D-025). Juridique proposait aussi trois. Ce seuil va dans les points relus par l'avocat avant la bêta, comme D-025 le demande.

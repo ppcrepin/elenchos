@@ -6,7 +6,7 @@
 
 *Deuxième version, même jour (D-133 point 3 ; `rapports/video-barre-2-construit.md`) : le cercle penche vers Favorable. Les lignes marquées « deuxième version » sont mises à jour. Relectures : Direction artistique (`rapports/video-barre-2-da.md`), Juridique (`rapports/video-barre-2-juridique.md`) et Cohérence (`rapports/video-barre-2-coherence.md`), puis le Vérificateur (`rapports/video-barre-2-verificateur.md`). Un seul Très favorable reste : avec deux, le mot serait aussi « Favorable » (D-134), mais le trait tomberait à la jointure de deux morceaux.*
 
-*Troisième version, même jour (D-135, demandée par le porteur) : la légende « Chaque jour, un vrai texte / de l'Assemblée. » devient « Chaque jour, / une proposition de loi. » ; le cercle compte huit réponses, et la barre a ses cinq nuances. Les lignes marquées « troisième version » sont mises à jour. Relectures : Direction artistique (`rapports/video-barre-3-da.md`), Cohérence (`rapports/video-barre-3-coherence.md`), Juridique et le Vérificateur (`rapports/video-barre-3-verificateur.md`).*
+*Troisième version, même jour (D-135, demandée par le porteur) : la légende « Chaque jour, un vrai texte / de l'Assemblée. » devient « Chaque jour, / une proposition de loi. » ; le cercle compte huit réponses, et la barre a ses cinq nuances. Les lignes marquées « troisième version » sont mises à jour. Relectures : Direction artistique (`rapports/video-barre-3-da.md`), Cohérence (`rapports/video-barre-3-coherence.md`), Juridique (`rapports/video-barre-3-juridique.md`) et le Vérificateur (`rapports/video-barre-3-verificateur.md`).*
 
 *Les noms des orateurs figurent ici pour le registre et les vérifications. Aucun n'apparaît dans la vidéo.*
 
