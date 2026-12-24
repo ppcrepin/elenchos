@@ -60,7 +60,8 @@ const { commun: C, compte: K, accueil: A, web: W } = TEXTES;
 const memoire = {
   /** `GET /api/compte`. @type {EcranCompte | null} */
   compte: null,
-  /** @type {'a_charger' | 'en_cours' | 'charge'} */
+  /** `injoignable` : la demande n'a pas abouti ; elle ne repart qu'au toucher de « Réessayer » (`attente`).
+   *  @type {'a_charger' | 'en_cours' | 'charge' | 'injoignable'} */
   etatCompte: 'a_charger',
   /** @type {Etape} */
   etape: 'voies',
@@ -77,7 +78,7 @@ const memoire = {
   code: '',
   /** Rejoindre : l'écran, le pseudo nouveau tapé, et le refus à l'envoi qui prend tout l'écran. @type {EcranRejoindre | null} */
   rejoindre: null,
-  /** @type {'a_charger' | 'en_cours' | 'charge'} */
+  /** `injoignable` : comme pour le compte. @type {'a_charger' | 'en_cours' | 'charge' | 'injoignable'} */
   etatRejoindre: 'a_charger',
   nouveauPseudo: '',
   /** @type {'lien_expire' | 'cercle_complet' | 'trois_cercles' | null} */
@@ -216,9 +217,13 @@ function titreLong(texte, id) {
   return e;
 }
 
-/** @param {string} nom */
-function attente(nom) {
-  return ecran({ nom, corps: [h('div', { 'aria-busy': 'true' }), avis(memoire.avis)] });
+/** L'attente d'un écran. `reessayer` : celui qui se charge en se dessinant (le compte, Rejoindre) n'a pas eu de
+ *  réponse ; l'avis reste, avec « Réessayer », et rien ne repart avant ce toucher, qui efface l'avis (revue de la phase 7
+ *  du lot 7 écrans, constat 1 : remis « à charger », chaque dessin relançait la demande, des centaines de fois par
+ *  seconde). @param {string} nom @param {(() => void) | null} [reessayer] */
+function attente(nom, reessayer = null) {
+  if (reessayer === null) return ecran({ nom, corps: [h('div', { 'aria-busy': 'true' }), avis(memoire.avis)] });
+  return ecran({ nom, corps: [avis(memoire.avis)], bas: btn1(C.reseau.reessayer, () => { memoire.avis = null; reessayer(); }) });
 }
 
 /** Après une erreur du contrat qui dit que l'étape a changé : tout relire. @param {Gestes} g */
@@ -240,7 +245,7 @@ function voies(vue) {
 async function chargerLeCompte(g) {
   const r = await g.appeler('GET /api/compte', null);
   memoire.etatCompte = 'charge';
-  if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatCompte = 'a_charger'; return; }
+  if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatCompte = 'injoignable'; return; }
   if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); return; }
   memoire.compte = r.reponse.donnees;
   if (memoire.pseudo === '' && r.reponse.donnees.pseudo !== null) {
@@ -449,7 +454,7 @@ async function effacerMesReponses(g) {
 async function chargerRejoindre(g) {
   const r = await g.appeler('GET /api/rejoindre', null);
   memoire.etatRejoindre = 'charge';
-  if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatRejoindre = 'a_charger'; return; }
+  if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatRejoindre = 'injoignable'; return; }
   if (!r.reponse.ok) {
     // Comme pour « Rejoindre » : seul « étape incorrecte » (ou la session partie) dit le défi fini. Un refus passager
     // (« trop de demandes ») le laisse en cours, comme un obstacle : retour sur Aujourd'hui, avec sa ligne (revue de la
@@ -666,7 +671,7 @@ function dessinerRejoindre(vue, g) {
       memoire.etatRejoindre = 'en_cours';
       void chargerRejoindre(g).then(() => g.rendre());
     }
-    return attente('rejoindre');
+    return attente('rejoindre', memoire.etatRejoindre === 'injoignable' ? () => { memoire.etatRejoindre = 'a_charger'; g.rendre(); } : null);
   }
   const e = memoire.rejoindre;
   const R = K.rejoindre;
@@ -714,7 +719,7 @@ export function ecranCompte(vue, g) {
   if (memoire.etape === 'efface') return dessinerEfface(vue, g);
   assurerLeCompte(g);
   const c = memoire.compte;
-  if (c === null) return attente('compte');
+  if (c === null) return attente('compte', memoire.etatCompte === 'injoignable' ? () => { memoire.etatCompte = 'a_charger'; g.rendre(); } : null);
   if (memoire.etape === 'effacer') return dessinerEffacer(vue, g, c);
   if (memoire.etape === 'adresse') return dessinerAdresse(vue, g);
   if (memoire.etape === 'code') return dessinerCode(vue, g);
