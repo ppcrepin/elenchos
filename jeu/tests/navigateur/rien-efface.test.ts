@@ -7,7 +7,8 @@
 //   nouvelle carte, l'écran d'arrêt. Le titre reçoit la main (VoiceOver le lit en premier). Depuis les Réglages, ce que
 //   dit la phrase est vrai : « J'ai déjà un compte », la connexion, puis de nouveau « Tout effacer », qui efface ;
 // - « Effacer mes réponses » d'un joueur provisoire : depuis le refus d'une nouvelle carte (entree.js), depuis l'écran
-//   du compte et depuis « Ce cercle est complet » (compte.js, `effacerMesReponses`) ;
+//   du compte et depuis « Ce cercle est complet » (compte.js, `effacerMesReponses`), et depuis « Ce lien ne marche
+//   plus », le défi arrêté (defi-arrete.js, `effacer` ; intégration 3, partie 4) ;
 // - D-109 tient : dans Chrome, l'abonnement du navigateur et la marque du garde-fou partent sur ce chemin, puis
 //   l'abonnement revient à la reconnexion, sans geste du joueur. Le jeton rangé d'une autre session, lui, reste
 //   (porte-web.test.ts, « un 401 sur un geste de l'ancienne page ») ;
@@ -60,8 +61,9 @@ const INCERTAIN_PROVISOIRE = ['C’est effacé, ou ça le sera.',
   'Si ce n’est pas déjà fait, tes réponses s’effacent d’elles-mêmes au bout de 7 jours : tu n’as rien à faire.'];
 
 /** D'où part l'effacement. Un compte : les Réglages, le refus d'une nouvelle carte, l'écran d'arrêt. Un joueur
- *  provisoire : le refus d'une nouvelle carte (entree.js), l'écran du compte, « Ce cercle est complet » (compte.js). */
-type Entree = 'reglages' | 'carte' | 'fin_du_test' | 'provisoire_carte' | 'provisoire_compte' | 'provisoire_complet';
+ *  provisoire : le refus d'une nouvelle carte (entree.js), l'écran du compte, « Ce cercle est complet » (compte.js), le
+ *  défi arrêté (defi-arrete.js). */
+type Entree = 'reglages' | 'carte' | 'fin_du_test' | 'provisoire_carte' | 'provisoire_compte' | 'provisoire_complet' | 'provisoire_arrete';
 
 /**
  * Le serveur joué : une session vivante, que `tuer` fait disparaître (échue entre la confirmation ouverte et le toucher).
@@ -92,7 +94,8 @@ function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_s
     session, accordAJour: !(carte && jeton !== NOUVEAU && session !== 'aucune'), revelationAOuvrir: false, annonces: [], defi: null, voies,
     message: session === 'compte' ? (web ? { disponible: true, cleWeb: CLE_WEB } : { disponible: true }) : { disponible: false },
     parcours: session === 'aucune' ? { etape: 'dehors' } : session === 'compte' ? { etape: 'jeu' }
-      : entree === 'provisoire_carte' ? { etape: 'entree', mode: 'invite', invitant: THOMAS, faits: 1 } : { etape: 'entree_finie', mode: 'invite' },
+      : entree === 'provisoire_carte' ? { etape: 'entree', mode: 'invite', invitant: THOMAS, faits: 1 }
+        : entree === 'provisoire_arrete' ? { etape: 'defi_arrete' } : { etape: 'entree_finie', mode: 'invite' },
     finDuTest: entree === 'fin_du_test' && jeton === COMPTE && session === 'compte' ? 'mercredi 31\u00a0mars' : null,
   });
   const compte = (session: Etat['session']): EcranCompte => (session === 'provisoire'
@@ -256,6 +259,10 @@ async function versLaConfirmation(page: Page, porte: Porte, entree: Entree): Pro
       await attendreEcranCharge(page, 'compte_complet');
       await page.getByRole('button', { name: 'Les effacer maintenant' }).click();
       return { confirmation: 'compte_effacer', bouton: 'Effacer' };
+    case 'provisoire_arrete':
+      await attendreEcranCharge(page, 'defi_arrete');
+      await page.getByRole('button', { name: 'Effacer mes réponses' }).click();
+      return { confirmation: 'defi_arrete_effacer', bouton: 'Effacer' };
   }
 }
 
@@ -274,6 +281,7 @@ const ENTREES: readonly { entree: Entree; nom: string; ecran: string; phrase: st
   { entree: 'provisoire_carte', nom: '« Effacer mes réponses » d’un joueur provisoire, depuis le refus d’une nouvelle carte', ecran: 'entree_rien_efface', phrase: PHRASE_PROVISOIRE },
   { entree: 'provisoire_compte', nom: '« Effacer mes réponses » d’un joueur provisoire, depuis l’écran du compte', ecran: 'compte_rien_efface', phrase: PHRASE_PROVISOIRE },
   { entree: 'provisoire_complet', nom: '« Effacer mes réponses » d’un joueur provisoire, depuis « Ce cercle est complet »', ecran: 'compte_rien_efface', phrase: PHRASE_PROVISOIRE },
+  { entree: 'provisoire_arrete', nom: '« Effacer mes réponses » d’un joueur provisoire, depuis « Ce lien ne marche plus »', ecran: 'defi_arrete_rien_efface', phrase: PHRASE_PROVISOIRE },
 ];
 
 describe('un effacement refusé faute de session : l’écran de fin dit « Rien n’a été effacé. »', () => {
@@ -411,7 +419,8 @@ describe('un envoi resté sans réponse, puis un refus faute de session : l’é
           assert.equal(srv.effaces(), 1, 'tout est effacé');
           // Le joueur réessaie : la session n'existe plus, le serveur refuse.
           await page.getByRole('button', { name: bouton, exact: true }).click();
-          const ecranAttendu = entree === 'provisoire_carte' ? 'entree_efface_incertain' : provisoire ? 'compte_efface_incertain' : 'efface_incertain';
+          const ecranAttendu = entree === 'provisoire_carte' ? 'entree_efface_incertain' : entree === 'provisoire_arrete' ? 'defi_arrete_efface_incertain'
+            : provisoire ? 'compte_efface_incertain' : 'efface_incertain';
           await verifie(page, porte, ecranAttendu);
           const fin = await lireEcranDeFin(page);
           const [titreAttendu, phraseAttendue] = provisoire ? INCERTAIN_PROVISOIRE : INCERTAIN_COMPTE;
@@ -450,7 +459,7 @@ describe('un refus reste jusqu’à « Fermer », même au retour au premier pla
   for (const porte of PORTES) {
     const ici = porte === 'web' ? 'Chrome' : 'iPhone';
     for (const [entree, ecranRefus, ecranIncertain] of [['reglages', 'rien_efface', 'efface_incertain'], ['provisoire_carte', 'entree_rien_efface', 'entree_efface_incertain'],
-      ['provisoire_compte', 'compte_rien_efface', 'compte_efface_incertain']] as const) {
+      ['provisoire_compte', 'compte_rien_efface', 'compte_efface_incertain'], ['provisoire_arrete', 'defi_arrete_rien_efface', 'defi_arrete_efface_incertain']] as const) {
       for (const incertain of [false, true]) {
         test(`${ici} : ${entree}, ${incertain ? 'le cas incertain' : '« Rien n’a été effacé. »'}`, async () => {
           const provisoire = entree !== 'reglages';
