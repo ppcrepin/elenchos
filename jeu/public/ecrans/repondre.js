@@ -405,6 +405,37 @@ function listeDesNoms(n) {
   return remplir(R.attente.et, { premiers: n.slice(0, -1).join(', '), dernier: n.slice(-1).join('') });
 }
 
+/**
+ * Une phrase « déjà joué », sur deux lignes au plus (derniers-defilements-ux.md, partie 1) : si les noms la font passer à
+ * trois, elle ne nomme que le premier, puis « et {n} autres » (« Marie-Charlotte Dupontel et 2 autres ont déjà joué. »).
+ * La règle ne joue qu'à partir de trois noms : deux noms de 24 signes tiennent en deux lignes. Le seuil se mesure à la
+ * place réelle, qui dépend du nombre de ronds et de la largeur de l'écran : une fois la phrase dans la page, et de
+ * nouveau quand les polices sont prêtes. Aucun pseudo n'est retouché ; les ronds gardent leurs initiales.
+ * @param {readonly string[]} noms @param {(phrase: string) => string} habiller la phrase avec le nom du cercle s'il le faut
+ */
+function phraseDejaJoue(noms, habiller) {
+  const dire = (/** @type {string} */ liste) => habiller(remplir(noms.length === 1 ? R.attente.dejaJoueUn : R.attente.dejaJouePlusieurs, { noms: liste }));
+  const pleine = dire(listeDesNoms(noms));
+  const p = h('p', { classe: 'p' }, pleine);
+  if (noms.length < 3) return p;
+  const courte = dire(remplir(R.attente.etAutres, { premiers: noms[0] ?? '', n: noms.length - 1 }));
+  const mesurer = () => {
+    if (!p.isConnected) return;
+    p.textContent = pleine;
+    if (lignesDe(p) > 2) p.textContent = courte;
+  };
+  queueMicrotask(mesurer);
+  if (document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(mesurer);
+  return p;
+}
+
+/** Le nombre de lignes qu'occupe le texte d'un élément. @param {HTMLElement} el */
+function lignesDe(el) {
+  const r = document.createRange();
+  r.selectNodeContents(el);
+  return new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size;
+}
+
 /** Qui a déjà joué (E10), un groupe par cercle, dans l'ordre d'entrée : les ronds, petits, sur une rangée (cinq au
  *  plus, cachés à VoiceOver), puis une phrase qui dit les noms (« Hugo et Inès ont déjà joué. ») ; avec plusieurs
  *  cercles, son nom en tête (« Famille · Hugo et Inès ont déjà joué. »). Jamais qui n'a pas joué ; rien si personne n'a
@@ -423,15 +454,14 @@ function dejaJoue(a, etape) {
     const noms = visages.map((v) => v.pseudo);
     return h('div', { classe: 'deja' },
       h('span', { classe: 'pile', 'aria-hidden': 'true' }, visages.slice(0, 5).map((v) => h('span', { classe: 'dot' }, v.rond))),
-      h('p', { classe: 'p' }, remplir(noms.length === 1 ? R.attente.dejaJoueUn : R.attente.dejaJouePlusieurs, { noms: listeDesNoms(noms) })));
+      phraseDejaJoue(noms, (phrase) => phrase));
   }
   const plusieurs = a.repere.cercles.length > 0;
   return etape.dejaJoue.map((groupe) => {
     const noms = groupe.visages.map((v) => v.pseudo);
-    const phrase = remplir(noms.length === 1 ? R.attente.dejaJoueUn : R.attente.dejaJouePlusieurs, { noms: listeDesNoms(noms) });
     return h('div', { classe: 'deja' },
       h('span', { classe: 'pile', 'aria-hidden': 'true' }, groupe.visages.slice(0, 5).map((v) => h('span', { classe: 'dot' }, v.rond))),
-      h('p', { classe: 'p' }, plusieurs ? remplir(R.attente.parCercle, { cercle: groupe.cercle, phrase }) : phrase));
+      phraseDejaJoue(noms, (phrase) => (plusieurs ? remplir(R.attente.parCercle, { cercle: groupe.cercle, phrase }) : phrase)));
   });
 }
 

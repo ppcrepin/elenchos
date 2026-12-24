@@ -481,14 +481,67 @@ describe('l’attente d’un cercle qui dort et d’un cercle de moins de trois 
   }
 });
 
+describe('la phrase « déjà joué » sur deux lignes au plus (derniers-defilements-ux.md, partie 1)', () => {
+  // À partir de trois noms, si la phrase passe à trois lignes, elle ne nomme que le premier, puis « et {n} autres ». Le
+  // seuil se mesure à la place réelle. Deux noms de 24 signes tiennent toujours en deux lignes : la règle ne joue pas.
+  const P24 = ['Marie-Charlotte Dupontel', 'Jean-Baptiste Lefebvrier', 'Anne-Sophie Vandenberghe', 'Pierre-Alexandre Morinea',
+    'Marie-Christine Beaumont', 'Charles-Édouard Lambertt', 'Louis-Ferdinand Celinier', 'Anne-Catherine Montgolfi', 'Jean-Christophe Delacroi'];
+  const V24 = P24.map((p, i) => v(`p-${i}`, p, p.slice(0, 1) + String.fromCharCode(65 + i)));
+  const famille = (k: number) => [{ cercle: 'Famille', visages: V24.slice(0, k) }];
+  const AMIS = { cercle: 'Amis', visages: [v('g', 'Léa', 'L')] };
+  const deuxCercles = { repere: { deviner: 'fait' as const, repondre: 'fait' as const, cercles: [{ nom: 'Famille', etat: 'fait' as const }, { nom: 'Amis', etat: 'fait' as const }] } };
+  const lesPhrases = (page: Page) => page.evaluate(`[...document.querySelectorAll('.deja > .p')].map((p) => {
+    const r = document.createRange(); r.selectNodeContents(p);
+    return { texte: p.textContent.replace(/\\s+/g, ' ').trim(), lignes: new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size };
+  })`) as Promise<{ texte: string; lignes: number }[]>;
+  const MCD = 'Marie-Charlotte Dupontel';
+  const COMPOSES = [v('c-1', 'Marie-Charlotte', 'M'), v('c-2', 'Jean-Baptiste', 'J'), v('c-3', 'Anne-Sophie', 'A')];
+  const CAS: { cas: string; a: Aujourdhui; defi?: boolean; phrases: string[]; lignes?: number }[] = [
+    { cas: 'deux pseudos de 24 : tous deux nommés', a: attente({ dejaJoue: famille(2) }), phrases: [`${MCD} et Jean-Baptiste Lefebvrier ont déjà joué.`] },
+    { cas: 'trois pseudos de 24', a: attente({ dejaJoue: famille(3) }), phrases: [`${MCD} et 2 autres ont déjà joué.`] },
+    { cas: 'neuf pseudos de 24', a: attente({ dejaJoue: famille(9) }), phrases: [`${MCD} et 8 autres ont déjà joué.`] },
+    { cas: 'trois pseudos de 24, « Revoir », un défi, le message', a: attente({ dejaJoue: famille(3) }, { revoirRevelation: 'revoir' }), defi: true, phrases: [`${MCD} et 2 autres ont déjà joué.`] },
+    { cas: 'neuf pseudos de 24, « Revoir », un défi, le message', a: attente({ dejaJoue: famille(9) }, { revoirRevelation: 'revoir' }), defi: true, phrases: [`${MCD} et 8 autres ont déjà joué.`] },
+    { cas: 'deux cercles, trois pseudos de 24 dans Famille', a: attente({ dejaJoue: [...famille(3), AMIS] }, deuxCercles),
+      phrases: [`Famille · ${MCD} et 2 autres ont déjà joué.`, 'Amis · Léa a déjà joué.'] },
+    { cas: 'deux cercles, deux pseudos de 24 dans Famille', a: attente({ dejaJoue: [...famille(2), AMIS] }, deuxCercles),
+      phrases: [`Famille · ${MCD} et Jean-Baptiste Lefebvrier ont déjà joué.`, 'Amis · Léa a déjà joué.'] },
+    { cas: 'aucun cercle de trois : trois cercles, un pseudo de 24 chacun, le vote, « Revoir », un défi, le message',
+      a: incomplet({ compteARebours: 'revelation', ceSoir: 'vote', moinsDeTrois: true, nombreDeCercles: 3,
+        dejaJoue: V24.slice(0, 3).map((x, i) => ({ cercle: ['Famille', 'Amis', 'Club'][i] ?? '', visages: [x] })) }, { revoirRevelation: 'revoir' }),
+      defi: true, phrases: [`${MCD} et 2 autres ont déjà joué.`] },
+    { cas: 'des noms courts : la phrase entière', a: attente({ dejaJoue: [{ cercle: 'Famille', visages: SIX }] }), phrases: ['Hugo, Inès, Paul et 3 autres ont déjà joué.'] },
+    { cas: 'trois prénoms composés : deux lignes, la phrase entière', a: attente({ dejaJoue: [{ cercle: 'Famille', visages: COMPOSES }] }),
+      phrases: ['Marie-Charlotte, Jean-Baptiste et Anne-Sophie ont déjà joué.'], lignes: 2 },
+  ];
+  for (const f of [SE, A640, A360]) {
+    test(`${f.nom} : deux lignes au plus, le premier nom puis « et {n} autres » s’il le faut ; rien sous le pli`, async () => {
+      for (const x of CAS) {
+        const o = await ouvrir(x.a, { format: f, ...(x.defi ? { defi: true } : {}) });
+        try {
+          await attendreEcran(o.page, 'en_attendant');
+          await posee(o.page);
+          const l = await lesPhrases(o.page);
+          assert.deepEqual(l.map((y) => y.texte), x.phrases, x.cas);
+          for (const y of l) assert.ok(y.lignes <= 2, `${x.cas} : ${JSON.stringify(y)}`);
+          if (x.lignes !== undefined) assert.equal(l[0]?.lignes, x.lignes, x.cas);
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, x.cas);
+          assert.deepEqual(await verifierEcran(o.page), [], x.cas);
+        } finally {
+          await o.fermer();
+        }
+      }
+    });
+  }
+});
+
 describe('l’attente quand aucun cercle n’a trois membres, avec plusieurs cercles (quatre-derniers-defilements-ux.md, cas 1)', () => {
   // a) Une seule ligne « déjà joué » : les ronds côte à côte, une phrase sans nom de cercle ; un même pseudo, une fois.
   // b) Avec plusieurs cercles, le bas ne dit que « Il faut trois joueurs pour deviner. », puis « Inviter un proche » ;
   //    avec un seul, la raison d'inviter reste (le describe précédent). Le serveur dit le nombre de cercles
   //    (`nombreDeCercles`) : le repère ne le peut pas, un cercle endormi n'y figure pas.
-  // Mesuré aussi, hors des tests : trois pseudos de 24 caractères, avec le vote, « Revoir », le défi et le message,
-  // dépassent de 8 px sur l'iPhone SE et de 13 px en 360 × 640 (la phrase prend trois lignes) ; sans ces trois-là, ils
-  // tiennent (97 et 67 px de reste). Nommé dans le rapport du second tour du lot A.
+  // Trois pseudos de 24 caractères, avec le vote, « Revoir », le défi et le message : le describe précédent (la phrase
+  // « déjà joué » sur deux lignes au plus).
   const LEA = v('m-lea', 'Léa', 'L');
   const ZOE = v('m-zoe', 'Zoé', 'Z');
   const leBas = (page: Page) => page.locator('section.ecran > .bas > *').evaluateAll((l) => l.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()));

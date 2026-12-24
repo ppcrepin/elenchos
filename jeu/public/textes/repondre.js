@@ -52,7 +52,9 @@ export const REPONDRE = Object.freeze({
     nouveauTexteA: 'Nouveau texte à 18h, dans {h} h {mm}',
     /** Qui a déjà joué, en une phrase à côté des ronds (E10 ; jamais qui n'a pas joué). Plus de quatre noms : les trois
      *  premiers, puis « et {n} autres ». Avec plusieurs cercles, une phrase par cercle, son nom en tête ; quand aucun
-     *  n'a trois membres, une seule phrase, sans nom de cercle (quatre-derniers-defilements-ux.md, cas 1 a). */
+     *  n'a trois membres, une seule phrase, sans nom de cercle (quatre-derniers-defilements-ux.md, cas 1 a). Deux lignes
+     *  au plus : à partir de trois noms, si la phrase en prend trois, le premier nom seul, puis « et {n} autres »
+     *  (derniers-defilements-ux.md, partie 1). */
     dejaJoueUn: '{noms} a déjà joué.',
     dejaJouePlusieurs: '{noms} ont déjà joué.',
     et: '{premiers} et {dernier}',
