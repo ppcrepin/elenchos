@@ -960,6 +960,60 @@ describe('le joueur inscrit, son défi fini sur un autre appareil (revue de l’
     });
   }
 
+  // Revue des écrans de l'intégration 3, partie 3, remarque b : une relecture qui ne rouvre aucun lien ne garde pas le
+  // sien. Le lien de l'invité est rendu à l'accord : l'état relu reprend le défi sans le rouvrir. Retouché ensuite (dans
+  // Chrome, depuis un autre onglet où un autre défi a pu commencer), le serveur répond `entree_en_cours` : « Un défi à
+  // la fois » se lève, comme sans relecture. Avant, le lien gardé faisait croire à une réouverture par la relecture.
+  test('l’invité, « Texte suivant » refusé une fois (etape_incorrecte) : l’état relu reprend le défi sans rouvrir le lien ; retouché ensuite, « Un défi à la fois », comme sans relecture', async () => {
+    const srv = serveur({ lien: OUVERT });
+    let refus = 0;
+    const repondre = (d: Demande) => {
+      if (d.route === 'GET /api/entree' && srv.corpsDe('POST /api/entree/repondre').length === 1 && refus === 0) {
+        refus += 1;
+        srv.repondre(d);
+        return erreur('etape_incorrecte', 409);
+      }
+      // Le lien retouché pendant un défi en cours : le vrai serveur répond « un défi à la fois ».
+      if (d.route === 'POST /api/lien' && srv.corpsDe('POST /api/lien').length >= 1) { srv.repondre(d); return enveloppe({ etat: 'entree_en_cours' } satisfies LienOuvert); }
+      return srv.repondre(d);
+    };
+    const o = await ouvrirPage({ pont: lienRecu(), api: repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await verifie(o.page, 'entree_avis');
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await verifie(o.page, 'entree_raison');
+      await o.page.getByRole('button', { name: '« Argument numéro 2 du texte 1. »' }).click();
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await verifie(o.page, 'entree_pari');
+      await o.page.getByRole('button', { name: 'Défavorable', exact: true }).click();
+      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await verifie(o.page, 'entree_revele');
+      await o.page.getByRole('button', { name: 'Texte suivant' }).click();
+      // Refusé, l'état relu : le défi repris au deuxième texte, sans rouvrir le lien (rendu à l'accord).
+      await o.page.locator('#application', { hasText: 'Texte 2 sur 3' }).waitFor();
+      await verifie(o.page, 'entree_texte');
+      assert.equal(refus, 1);
+      assert.equal(srv.corpsDe('POST /api/lien').length, 1, 'la relecture n’a pas rouvert le lien');
+      assert.ok(!(await texte(o.page)).includes(m('Un défi à la fois')));
+      // Le même lien, retouché.
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${JETON}' })`);
+      await attendreQue(() => srv.corpsDe('POST /api/lien').length === 2, 'le lien retouché, ouvert');
+      await o.page.locator('#application', { hasText: 'Un défi à la fois' }).waitFor({ timeout: 3000 });
+      await verifie(o.page, 'entree_texte');
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m('Un défi à la fois : tu reprends celui qui est en cours.')) && tout.includes(m('Texte 2 sur 3')), tout);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('avant sa première réponse, le lien reste : refusé (un troisième cercle rejoint ailleurs), il est rouvert et dit ce qu’il est devenu', async () => {
     const srv = serveurInscrit();
     let ailleurs = false;

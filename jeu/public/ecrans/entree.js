@@ -192,8 +192,13 @@ let envoisEnRoute = 0;
 let relectures = 0;
 
 /** Le lien du défi que l'écran jouait, gardé par `relire` avant de l'oublier ; la réouverture suivante le lit, une fois
- *  (`ouvrirLeLien`). Null sinon. @type {string | null} */
+ *  (`ouvrirLeLien`), pendant la relecture. Null sinon : `relire` l'efface à sa fin, si aucun lien n'a été rouvert.
+ *  @type {string | null} */
 let jetonRelu = null;
+
+/** Le numéro de la dernière relecture partie (`relire`) : seule elle efface `jetonRelu` à sa fin. Une relecture plus
+ *  ancienne qui finit après elle ne lui prend pas le lien qu'elle garde. */
+let derniereRelecture = 0;
 
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du défi, laissé sans « Fermer »,
  *  ne revient pas (seconde revue de code du 23 décembre 2026, constat 1). Un refus reste jusqu'à « Fermer » (revue de
@@ -289,10 +294,16 @@ export function lienAffiche(vue) {
  *  joueur y a peut-être ouverte (revue du septième tour, remarque 1).
  *  Pendant la relecture, `relectures` le dit : un chargement refusé ne la relance pas (même revue, constat 1).
  *  Le lien du défi relu est gardé (`jetonRelu`) : rouvert, s'il répond « défi en cours », c'est le sien, pas un autre
- *  défi, et « Un défi à la fois » ne se lève pas (revue de la seconde partie de l'intégration 3, constat 2).
+ *  défi, et « Un défi à la fois » ne se lève pas (revue de la seconde partie de l'intégration 3, constat 2). L'état relu
+ *  qui rouvre le lien le fait pendant `g.actualiser` (`lien.charger`, puis `ouvrirLeLien`, qui le lit avant tout
+ *  échange). À la fin, s'il est encore posé, aucun lien n'a été rouvert : il s'efface, pour qu'un lien retouché plus
+ *  tard, peut-être pendant un autre défi commencé ailleurs, lève de nouveau « Un défi à la fois » (revue des écrans de
+ *  l'intégration 3, partie 3, remarque b).
  *  @param {Gestes} g */
 async function relire(g) {
   jetonRelu = memoire.jeton;
+  derniereRelecture += 1;
+  const relecture = derniereRelecture;
   oublierLeDefi();
   const defi = memoire.defi;
   relectures += 1;
@@ -300,6 +311,7 @@ async function relire(g) {
     await g.actualiser();
   } finally {
     relectures -= 1;
+    if (relecture === derniereRelecture) jetonRelu = null;
   }
   if (memoire.defi === defi) focaliserTitre();
 }
