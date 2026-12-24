@@ -259,9 +259,10 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     assert.deepEqual(await titresEnBase(NOUVEAU.id, JEUDI), []);
   });
 
-  test('la marque restée sur Le Pas de Côté d’un cercle quitté puis retrouvé le même soir cède aux badges des autres cercles (troisième tour, C)', async () => {
-    // Quentin : dix sécurités, puis une liberté à T14, comme Thomas : Le Pas de Côté, révélé jeudi, dans P1 et P2. Rina, qui
-    // a répondu à T14, est arrivée dans P1, puis dans P2.
+  test('la marque restée sur Le Pas de Côté d’un cercle quitté puis retrouvé le même soir cède aux badges des autres cercles ; celle d’un Pas de Côté encore montré garde son rang (troisième tour, C ; quatrième tour, H)', async () => {
+    // Quentin : dix sécurités, puis une liberté à T14, comme Thomas : Le Pas de Côté, révélé jeudi, dans P0, P1 et P2. Rina,
+    // qui a répondu à T14, est arrivée dans P0, puis dans P1, puis dans P2.
+    const P0 = { id: '00000000-0000-4000-8000-0000000c4c00', nom: 'P0-T3' };
     const P1 = { id: '00000000-0000-4000-8000-0000000a4c01', nom: 'P1-T3' };
     const P2 = { id: '00000000-0000-4000-8000-0000000b4c02', nom: 'P2-T3' };
     for (const [nom, rond] of [['Rina', 'R'], ['Quentin', 'Q']] as const) J[nom] ??= await nouveauJoueur(base, `${nom}-T3`, rond);
@@ -287,7 +288,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     const marque = async () => (await base.admin.query<{ etape: string }>(
       'SELECT etape FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Rina').id, JEUDI])).rows[0]?.etape;
     try {
-      for (const [i, k] of [P1, P2].entries()) {
+      for (const [i, k] of [P0, P1, P2].entries()) {
         await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [k.id, k.nom]);
         await entrer(k, 'Rina', new Date(Date.UTC(2026, 9, 5, 14, i)));
         await entrer(k, 'Quentin', new Date(Date.UTC(2026, 9, 5, 15, i)));
@@ -295,7 +296,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       await repondre('Quentin', [...rangs(1, 10).map((k) => [k, SECURITE] as const), [11, LIBERTE]]);
       await repondre('Rina', [[11, SECURITE]]);
       s.horloge.regler(A_PARIS(JEUDI, 18, 30));
-      assert.deepEqual(await badgesMontres(), [b(P1), b(P2)]);
+      assert.deepEqual(await badgesMontres(), [b(P0), b(P1), b(P2)]);
       await signal(b(P1));
       // Elle quitte P1, et y revient le même soir : arrivée après la fermeture de T14, rien de P1 ne se montre plus, et P1
       // passe au dernier rang.
@@ -303,16 +304,20 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       await entrer(P1, 'Rina', A_PARIS(JEUDI, 18, 36));
       const t = A_PARIS(JEUDI, 18, 37);
       s.horloge.regler(t);
-      assert.deepEqual(await badgesMontres(), [b(P2)]);
+      assert.deepEqual(await badgesMontres(), [b(P0), b(P2)]);
       await signal(b(P2));
       // Avant : la marque restait sur P1, et Le Pas de Côté de P2, montré, n'était jamais vu.
       assert.equal(await marque(), b(P2));
+      // Un signal en désordre (deux « Suivant » rapides) : Le Pas de Côté de P0, d'un rang plus bas et encore montré. Celui
+      // de P2, montré lui aussi, garde son rang : la marque ne recule pas (quatrième tour, H).
+      await signal(b(P0));
+      assert.equal(await marque(), b(P2), 'la marque ne recule pas');
       const vu = await commeJoueur(base, n('Rina').id, (c) => rev.ceQueLeJoueurAVu(c, n('Rina').id, t), undefined, t);
       assert.equal(vu.annonce(P2.id, JEUDI, 'pas_de_cote'), true);
     } finally {
       await base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1', [n('Rina').id]);
       await base.admin.query('DELETE FROM reponse WHERE joueur_id = ANY ($1::uuid[])', [[n('Rina').id, n('Quentin').id]]);
-      await base.admin.query('DELETE FROM cercle WHERE id = ANY ($1::uuid[])', [[P1.id, P2.id]]);
+      await base.admin.query('DELETE FROM cercle WHERE id = ANY ($1::uuid[])', [[P0.id, P1.id, P2.id]]);
     }
   });
 
