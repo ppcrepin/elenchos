@@ -32,7 +32,7 @@ import {
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
-import { ecranCompte, ecranRejoindre, finDuLienDite, lienDuDefiConclu, meConnecter, suivreLeDefiDuLien } from './compte.js';
+import { ecranCompte, ecranRejoindre, finDuLienDite, lienDejaRejoint, lienDuDefiConclu, meConnecter, suivreLeDefiDuLien } from './compte.js';
 import { dessinerDefiArrete } from './defi-arrete.js';
 import { QDD_EN_PAGES, apresLeDessin, feuilleEnPages, nouvelleLecture, ouverture, partie, revenirAuSommaire } from './droits-pages.js';
 import {
@@ -191,6 +191,7 @@ async function ouvrirLeLien(vue, g, jeton) {
     await g.actualiser();
     return;
   }
+  if (l.etat === 'deja_membre') await lienDejaRejoint(g, jeton);
   memoire.etatLien = 'charge';
   if (l.etat === 'entree_en_cours') {
     // Un défi à la fois : on reprend celui qui est en cours, avec un bandeau, une fois (mots-etape2.md, 4 e).

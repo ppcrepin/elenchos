@@ -120,7 +120,8 @@ function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expir
         const { jeton } = d.corps as { jeton: string };
         if (enDefi()) return enveloppe({ etat: 'entree_en_cours' });
         if (jeton !== lien || morts.has(jeton) || arrete) return enveloppe({ etat: 'inconnu' });
-        if (rejoint) return enveloppe({ etat: 'deja_servi', invitant: invitant.pseudo });
+        // Comme le vrai serveur (migration 0009) : le lien qui l'a fait entrer, « déjà membre », avant « déjà servi ».
+        if (rejoint) return enveloppe({ etat: 'deja_membre', cercle: cercleDuDefi });
         return enveloppe({ etat: 'ouvert', mode: 'invite', invitant, dejaInscrit: true, premierTexte: texteDe(1), reprise: REPRISE });
       }
       case 'POST /api/entree/repondre': {
@@ -471,6 +472,61 @@ describe('le lien suivi, échu ou déjà servi au premier texte', () => {
       await p.fermer();
     }
   });
+});
+
+// UX, deja-membre-premier-dessin-ux.md, question 1 (revue de la phase 6, constat 3) : le serveur répond « déjà membre »
+// à celui qui est entré par ce lien (migration 0009 : avant « déjà servi »). Un seul texte, vrai dans chaque cas ; pour
+// le lien suivi, le défi se conclut comme rejoint : pas de phrase, ni maintenant, ni au lien retouché.
+describe('« déjà membre » : le lien qui l’a fait entrer', () => {
+  const DEJA = 'Ce lien mène à un cercle où tu joues déjà. L’ouvrir ne change rien.';
+  async function dejaMembre(p: PageOuverte) {
+    await attendreEcranCharge(p.page, 'lien_deja_membre');
+    const tout = (await p.page.locator('section.ecran').innerText()).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ');
+    assert.ok(tout.includes('Tu es déjà dans Chez Thomas') && tout.includes(DEJA), tout);
+  }
+
+  test('entré ici par « Rejoindre », puis le lien retouché : « Tu es déjà dans Chez Thomas », le nouveau texte ; l’invitant parti, retouché, sans phrase', async () => {
+    const srv = serveur();
+    const p = await ouvrirEtCommencer(srv);
+    try {
+      await jusquAuBilan(p);
+      await continuerDuBilan(p);
+      await attendreEcranCharge(p.page, 'rejoindre');
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click(), 'repondre');
+      await toucherLeLien(p);
+      await dejaMembre(p);
+      await filmer(p);
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Continuer' }).click(), 'repondre');
+      await verifierLeSilence(p, srv);
+      srv.arreter();
+      await filmer(p);
+      await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
+      await verifierLeSilence(p, srv);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  for (const figer of [false, true]) {
+    test(`entré sur un autre appareil pendant le défi, puis « Texte suivant » ici : le nouveau texte ; sans phrase, ni ensuite, ni au lien retouché, l’invitant parti${figer ? ' ; le relevé des cercles figé : la règle seule' : ''}`, async () => {
+      const srv = serveur({ figer });
+      const p = await ouvrirEtCommencer(srv);
+      try {
+        srv.ailleurs();
+        await p.page.getByRole('button', { name: 'Texte suivant' }).click();
+        await dejaMembre(p);
+        await filmer(p);
+        await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Continuer' }).click(), 'repondre');
+        await verifierLeSilence(p, srv);
+        srv.arreter();
+        await filmer(p);
+        await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
+        await verifierLeSilence(p, srv);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
 });
 
 describe('les cercles de départ, relevés à l’ouverture du défi, puis au chargement de Rejoindre', () => {

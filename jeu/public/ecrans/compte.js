@@ -486,8 +486,8 @@ async function finirRejoindre(g, fin) {
   oublierLeDefi();
   oublier();
   // Venu d'un lien, le défi d'un joueur inscrit se joue sous l'écran du lien, jusqu'ici : le lien a servi, il s'oublie.
-  // Gardé, l'état relu le rouvrirait (`POST /api/lien`), et le serveur répondrait sur ce lien-là : « Ce lien a déjà
-  // servi » à celui qui vient d'entrer, « Un défi à la fois » devant un obstacle, le lien échu redit, ou « lien
+  // Gardé, l'état relu le rouvrirait (`POST /api/lien`), et le serveur répondrait sur ce lien-là : « Tu es déjà dans
+  // {cercle} » à celui qui vient d'entrer, « Un défi à la fois » devant un obstacle, le lien échu redit, ou « lien
   // illisible » pour un défi arrêté (D-115, point 18). Sans lien (Rejoindre ouvert depuis Aujourd'hui), rien ne change.
   g.oublierLien();
   await g.actualiser();
@@ -954,6 +954,15 @@ async function conclureLeDefiDuLien(g, fin) {
 function direLaPhrase() {
   Object.assign(memoire.suivi, { ligne: 'due', ouvert: true, avisRetour: null });
   oublierAujourdhui();
+}
+
+/** Le serveur dit d'un lien que le joueur est déjà dans son cercle (ecrans/entree.js, `ouvrirLeLien`) : le défi de ce
+ *  lien, s'il le suivait, se conclut comme rejoint (entré sur un autre appareil) ; sans phrase, ni maintenant, ni au
+ *  lien retouché (UX, deja-membre-premier-dessin-ux.md, question 1). @param {Gestes} g @param {string} jeton */
+export async function lienDejaRejoint(g, jeton) {
+  const s = memoire.suivi;
+  if (s.lien !== null && s.lien.jeton === jeton) { await conclureLeDefiDuLien(g, 'muet'); return; }
+  if (s.liens.has(jeton)) s.liens.set(jeton, { cercles: null, redire: false });
 }
 
 /** Le serveur dit « inconnu » d'un lien (ecrans/entree.js, `ouvrirLeLien`) : est-ce celui d'un défi que ce téléphone

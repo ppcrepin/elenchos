@@ -87,10 +87,10 @@ function serveur(o: {
     recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(etat());
-      // Comme le vrai serveur (routes/entree.ts) : le défi d'un compte en cours, on le reprend ; le lien servi, puis
-      // rejoint ; l'invitant parti, le lien inconnu.
+      // Comme le vrai serveur (routes/entree.ts, migration 0009) : le défi d'un compte en cours, on le reprend ; le lien
+      // qui l'a fait entrer, « déjà membre » (avant « déjà servi ») ; l'invitant parti, le lien inconnu.
       case 'POST /api/lien':
-        if (rejoint) return enveloppe({ etat: 'deja_servi', invitant: 'Thomas' });
+        if (rejoint) return enveloppe({ etat: 'deja_membre', cercle: { id: 'c-thomas', nom: 'Thomas' } });
         if (o.rejoindre === 'arrete' && faits >= 3) return enveloppe({ etat: 'inconnu' });
         if (session === 'compte' && o.inscrit && faits > 0) return enveloppe({ etat: 'entree_en_cours' });
         return enveloppe(o.lien);
@@ -587,7 +587,7 @@ describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () =
     ['complet', { etat: 'complet', invitant: 'Thomas' }, 'lien_complet',
       ['Ce cercle est complet', 'Un cercle compte dix membres au plus : tu ne peux pas y entrer.', 'Tu peux le dire à Thomas.'], false],
     ['déjà membre', { etat: 'deja_membre', cercle: { id: 'c-famille', nom: 'Famille' } }, 'lien_deja_membre',
-      ['Tu es déjà dans Famille', 'Ce lien mène à un cercle où tu joues déjà. Il n’a pas servi.'], false],
+      ['Tu es déjà dans Famille', 'Ce lien mène à un cercle où tu joues déjà. L’ouvrir ne change rien.'], false],
     ['trois cercles', { etat: 'trois_cercles' }, 'lien_trois_cercles',
       ['Tu as déjà trois cercles', 'C’est le maximum : tu ne peux pas entrer dans celui-ci. Ce lien n’a pas servi.', 'Tu peux le dire à qui t’a envoyé ce lien.'], false],
   ];
@@ -613,6 +613,33 @@ describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () =
       }
     });
   }
+
+  // UX, deja-membre-premier-dessin-ux.md, question 1 : l'écran mesuré à 360 × 640, le nom du cercle le plus long.
+  test('déjà membre, à 360 × 640, un nom de cercle de 60 caractères : tout tient, sans défiler (D-112)', async () => {
+    const nom = 'Les cousins de la grande maison du bord de mer, à Concarneau';
+    assert.equal(nom.length, 60);
+    const srv = serveur({ lien: { etat: 'deja_membre', cercle: { id: 'c-long', nom } } });
+    const o = await ouvrirPage({ ecran: { width: 360, height: 640 }, pont: lienRecu(), api: srv.repondre });
+    try {
+      await verifie(o.page, 'lien_deja_membre');
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m(`Tu es déjà dans ${nom}`)) && tout.includes(m('L’ouvrir ne change rien.')), tout);
+      const { contenu, visible, bouton, hauteur } = await o.page.evaluate(`document.fonts.ready.then(() => {
+        const c = document.querySelector('section.ecran > .corps');
+        const visible = c.clientHeight;
+        c.style.flex = 'none';
+        const contenu = c.getBoundingClientRect().height;
+        c.style.flex = '';
+        const b = document.querySelector('[data-geste-principal]').getBoundingClientRect();
+        return { contenu, visible, bouton: b.bottom, hauteur: window.innerHeight };
+      })`) as { contenu: number; visible: number; bouton: number; hauteur: number };
+      console.log(`MESURE déjà membre 360 × 640 : contenu ${Math.round(contenu)} px, visible ${visible} px, budget ${visible - 24} px, bouton en bas à ${Math.round(bouton)} / ${hauteur}`);
+      assert.ok(contenu <= visible - 24 + 1, `${Math.round(contenu)} px de contenu pour ${visible} px visibles`);
+      assert.ok(bouton <= hauteur, 'le bouton se voit en entier');
+    } finally {
+      await o.fermer();
+    }
+  });
 
   test('un défi déjà en cours : il reprend, avec le bandeau, une fois', async () => {
     const srv = serveur({ lien: { etat: 'entree_en_cours' } });

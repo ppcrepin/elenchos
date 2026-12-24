@@ -142,7 +142,7 @@ export const ENTREE = Object.freeze({
   /** N12 : déjà membre de ce cercle (mots-etape2.md, 1 a) ; déjà trois cercles (2 a). Un bouton, « Continuer ». */
   dejaMembre: Object.freeze({
     titre: 'Tu es déjà dans {cercle}',
-    texte: 'Ce lien mène à un cercle où tu joues déjà. Il n’a pas servi.',
+    texte: 'Ce lien mène à un cercle où tu joues déjà. L’ouvrir ne change rien.',
   }),
   troisCercles: Object.freeze({
     titre: 'Tu as déjà trois cercles',
