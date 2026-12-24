@@ -9,18 +9,27 @@
 //   Deviner (`prendreAvisDuRetour`, que la ligne d'avis du lot A prendra à l'intégration), une fois, et ne revient
 //   plus ; tant que Deviner ne l'a pas prise, Répondre la montre ;
 // - rejoint, ou « Ce lien ne marche plus » de Rejoindre montré : pas de ligne ;
-// - la fin de la session efface le suivi.
+// - pas de phrase fausse (revue des phases 3 et 4, 1 et 6 ; UX, reglages-derniers-pixels-ux.md, 5) : la réponse de
+//   « Rejoindre » perdue, puis un second toucher refusé ; un cercle nouveau dans le relevé des cercles (rejoint sur un
+//   autre appareil, ou un cercle quitté et un autre rejoint : les identifiants, pas leur nombre) ; sans relevé, rien ;
+//   Rejoindre ouvert tout droit après une connexion n'arme rien pour le défi suivant ;
+// - la fin de la session (« Me déconnecter », pour de bon) efface le suivi : rien ne passe à la session suivante.
 // Le téléphone ne garde rien de ce suivi (P-11) : seule la mémoire du script le porte. Textes et proches inventés.
 
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
-import type { Aujourdhui, EtapeRepondre, Etat, Visage } from '../../src/contrat.ts';
+import type { Aujourdhui, CercleCourt, EcranCompte, EtapeRepondre, Etat, Visage } from '../../src/contrat.ts';
 import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte } from './harnais.ts';
 
 after(fermerLesNavigateurs);
 
 const COMPTE = 'C'.repeat(43);
+const PROVISOIRE = 'P'.repeat(43);
+const AUTRE_COMPTE = 'D'.repeat(43);
 const THOMAS: Visage = { id: 'm-thomas', pseudo: 'Thomas', rond: 'T' };
+const PAUL: Visage = { id: 'm-paul', pseudo: 'Paul', rond: 'P' };
+const FAMILLE: CercleCourt = { id: 'c-famille', nom: 'Famille' };
+const CHEZ_THOMAS: CercleCourt = { id: 'c-thomas', nom: 'Chez Thomas' };
 const ARRETE = 'Ton défi s’arrête là. Il faudra une nouvelle invitation.';
 const MARTIN = { id: 'c-martin', nom: 'Les Martin' };
 const v = (id: string, pseudo: string, rond: string) => ({ id, pseudo, rond });
@@ -48,18 +57,34 @@ const ATTENTE: Aujourdhui = {
 };
 
 /** Un joueur inscrit qui relève le défi de Thomas, au bout (`faits` 3 : il reste à le rejoindre). `arreter()` : le défi
- *  s'arrête au serveur (sept jours passés, Thomas parti…) ; `aujourdhui` : l'étape du jour. */
-function serveur(o: { rejoindre?: 'ok' | 'lien_expire' } = {}) {
+ *  s'arrête au serveur (sept jours passés, Thomas parti…) ; `aujourdhui` : l'étape du jour. Ses cercles : Famille, puis
+ *  celui de Thomas une fois entré, comme le vrai serveur (`GET /api/cercles`).
+ *  - `rejoindre` : `perdue`, la première réponse de « Rejoindre » se perd en route, le joueur entré ; ensuite, plus de
+ *    défi : « étape incorrecte », comme le vrai serveur (routes/compte.ts) ;
+ *  - `figer` : le relevé des cercles ne change plus (pour essayer seule la règle de l'envoi sans réponse) ;
+ *  - `cercles: 'coupe'` : le relevé des cercles ne répond jamais ;
+ *  - `fusion` : un joueur provisoire au bout du défi, qui retrouve son compte par Apple ; Rejoindre s'ouvre alors tout
+ *    droit, sans qu'Aujourd'hui ait vu le défi. */
+function serveur(o: { rejoindre?: 'ok' | 'lien_expire' | 'perdue'; figer?: boolean; cercles?: 'coupe'; fusion?: boolean } = {}) {
   let arrete = false;
   let rejoint = false;
-  let session: Etat['session'] = 'compte';
+  let perdue = false;
+  let invitant = THOMAS;
+  let session: Etat['session'] = o.fusion ? 'provisoire' : 'compte';
   let aujourdhui: Aujourdhui = REPONDRE;
+  let cercles: readonly CercleCourt[] = [FAMILLE];
   const recus: string[] = [];
   const etat = (): Etat => ({
-    session, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: session === 'compte' && !arrete && !rejoint ? { invitant: THOMAS, faits: 3 } : null,
+    session, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: session === 'compte' && !arrete && !rejoint ? { invitant, faits: 3 } : null,
     voies: { apple: true, google: false, email: false }, message: { disponible: false },
-    parcours: session === 'aucune' ? { etape: 'dehors' } : { etape: 'jeu' },
+    parcours: session === 'aucune' ? { etape: 'dehors' } : session === 'provisoire' ? { etape: 'entree_finie', mode: 'invite' } : { etape: 'jeu' },
   });
+  const entrer = (c: CercleCourt) => {
+    rejoint = true;
+    if (!o.figer && !cercles.some((x) => x.id === c.id)) cercles = [...cercles, c];
+  };
+  const compte = (): EcranCompte => session === 'aucune' ? { but: 'connexion', pour: null, invitant: null, pseudo: null, voies: { apple: true, google: false, email: false }, cercleComplet: false }
+    : { but: 'creation', pour: 'invite', invitant: THOMAS, pseudo: null, voies: { apple: true, google: false, email: false }, cercleComplet: false };
   const repondre = (d: Demande) => {
     recus.push(d.route);
     switch (d.route) {
@@ -68,11 +93,21 @@ function serveur(o: { rejoindre?: 'ok' | 'lien_expire' } = {}) {
       case 'GET /api/entree': return enveloppe({ etat: 'finie' });
       case 'GET /api/entree/bilan': return enveloppe({ mode: 'invite', curseurs: (['S', 'EM', 'SR'] as const).map((tension) => ({ tension, net: false, centre: 500, largeur: 900 })),
         barre: { crans: 3, total: 60 }, autre: THOMAS, forme: 'score', trouves: 2, surprises: 1 });
-      case 'GET /api/rejoindre': return arrete || rejoint ? erreur('etape_incorrecte', 409) : enveloppe({ invitant: THOMAS, pseudo: 'Lea', pseudoPris: false, obstacle: null });
+      case 'GET /api/rejoindre': return arrete || rejoint ? erreur('etape_incorrecte', 409) : enveloppe({ invitant, pseudo: 'Lea', pseudoPris: false, obstacle: null });
       case 'POST /api/rejoindre':
+        if (arrete || rejoint) return erreur('etape_incorrecte', 409);
         if (o.rejoindre === 'lien_expire') { arrete = true; return erreur('lien_expire', 410); }
-        rejoint = true;
-        return enveloppe({ cercle: { id: 'c-thomas', nom: 'Chez Thomas' } });
+        entrer(CHEZ_THOMAS);
+        if (o.rejoindre === 'perdue' && !perdue) { perdue = true; return null; }
+        return enveloppe({ cercle: CHEZ_THOMAS });
+      case 'GET /api/cercles':
+        if (o.cercles === 'coupe') return null;
+        return session === 'compte' ? enveloppe({ cercles, peutCreer: cercles.length < 3 }) : erreur('non_connecte', 401);
+      case 'GET /api/reglages': return enveloppe({ pseudo: 'Lea', voie: 'apple', cercles, message: { actif: false }, mesures: { compter: true }, finDuTest: null });
+      case 'GET /api/compte': return enveloppe(compte());
+      case 'POST /api/compte/pseudo': return enveloppe({ accepte: true });
+      case 'POST /api/connexion/debut': return enveloppe({ voie: 'apple', nonce: 'n'.repeat(43) });
+      case 'POST /api/connexion/apple': session = 'compte'; return enveloppe({ etat: 'connecte', jeton: o.fusion ? COMPTE : AUTRE_COMPTE });
       case 'POST /api/deconnexion': session = 'aucune'; return enveloppe({ deconnecte: true });
       default: return erreur('introuvable', 404);
     }
@@ -82,6 +117,15 @@ function serveur(o: { rejoindre?: 'ok' | 'lien_expire' } = {}) {
     arreter: () => { arrete = true; },
     relancer: () => { arrete = false; },
     etape: (a: Aujourdhui) => { aujourdhui = a; },
+    /** Le défi rejoint sur un autre appareil : le cercle de Thomas s'ajoute. */
+    ailleurs: () => { entrer(CHEZ_THOMAS); },
+    /** Famille quitté, le cercle de Thomas rejoint ailleurs : autant de cercles, d'autres identifiants. */
+    echanger: () => { rejoint = true; cercles = [CHEZ_THOMAS]; },
+    /** Un nouveau défi, celui de Paul. */
+    nouveauDefi: () => { invitant = PAUL; rejoint = false; arrete = false; },
+    cerclesLus: () => recus.filter((x) => x === 'GET /api/cercles').length,
+    /** La session suivante, sur ce téléphone : une autre personne s'y connectera par Apple ; plus de défi. */
+    autrePersonne: () => { arrete = true; },
   };
 }
 
@@ -99,8 +143,17 @@ async function puisAujourdhui(p: PageOuverte, srv: Serveur, geste: () => Promise
     if (Date.now() > fin) throw new Error('Aujourd’hui n’a pas été redemandé');
     await new Promise((r) => setTimeout(r, 20));
   }
-  await p.page.waitForTimeout(150);
+  await auRepos(srv);
   await attendreEcranCharge(p.page, ecran);
+}
+
+/** Plus aucune demande depuis 200 ms : le relevé des cercles est revenu, et son dessin fait. */
+async function auRepos(srv: Serveur) {
+  let n = -1;
+  while (n !== srv.recus.length) {
+    n = srv.recus.length;
+    await new Promise((r) => setTimeout(r, 200));
+  }
 }
 
 /** L'application, revenue au premier plan : l'état est relu (app.js), puis Aujourd'hui. */
@@ -314,19 +367,146 @@ describe('une fin que ce téléphone connaît : pas de ligne', () => {
     }
   });
 
-  test('la fin de la session efface le suivi (`oublierLeSuiviDuDefi`, appelé par `oublierLaSession`) : la phrase due ne passe pas à la session suivante', async () => {
+  test('la fin de la session efface le suivi : « Me déconnecter », pour de bon, puis une autre personne ; la phrase due ne lui passe pas', async () => {
     const srv = serveur();
     srv.etape(DEVINER);
-    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE }, api: srv.repondre });
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, api: srv.repondre,
+      pont: { jeton: COMPTE, connexion: { issue: 'jeton', jetonIdentite: 'jeton.apple.test' } } });
     try {
       await attendreEcranCharge(p.page, 'deviner');
       srv.arreter();
       await premierPlan(p, srv, 'deviner');
-      // La phrase est due (elle attend Répondre) ; la session finit là, comme ecrans.js le fait.
-      await p.page.evaluate("import(new URL('ecrans/compte.js', document.baseURI).href).then((x) => x.oublierLeSuiviDuDefi())");
+      // La phrase est due (elle attend Répondre). Puis « Me déconnecter » (ecrans.js, `oublierLaSession`).
+      await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+      await attendreEcran(p.page, 'moi');
+      await p.page.getByRole('button', { name: /^Réglages/ }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      await p.page.getByRole('button', { name: 'Me déconnecter' }).click();
+      await attendreEcranCharge(p.page, 'reglages_deconnexion');
+      await p.page.locator('section.ecran .bas').getByRole('button', { name: 'Me déconnecter' }).click();
+      await attendreEcran(p.page, 'accueil');
+      assert.equal(await p.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+      // Une autre personne se connecte sur ce téléphone, par Apple : Répondre, sans la phrase.
+      srv.autrePersonne();
       srv.etape(REPONDRE);
+      await p.page.getByRole('button', { name: 'J’ai déjà un compte' }).click();
+      await attendreEcran(p.page, 'connexion');
+      await p.page.getByRole('button', { name: 'Se connecter avec Apple' }).click();
+      // L'application revient sur son dernier onglet, Moi.
+      await attendreEcran(p.page, 'moi');
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: /^Aujourd’hui/ }).click(), 'repondre');
+      assert.equal(await p.page.evaluate('globalThis.__fauxPont.trousseau()'), AUTRE_COMPTE);
+      assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+      assert.equal(await prendre(p), null);
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
+describe('pas de phrase fausse (revue des phases 3 et 4, 1 et 6 ; UX, reglages-derniers-pixels-ux.md, 5)', () => {
+  /** Jusqu'à Rejoindre, par le défi ouvert depuis Répondre. */
+  async function versRejoindre(p: PageOuverte) {
+    await attendreEcranCharge(p.page, 'repondre');
+    await ouvrirLeDefi(p);
+    await p.page.getByRole('button', { name: 'Continuer' }).click();
+    await attendreEcranCharge(p.page, 'rejoindre');
+  }
+
+  for (const figer of [false, true]) {
+    test(`la réponse de « Rejoindre » perdue, puis un second toucher : « étape incorrecte » ne dit pas l’arrêt${figer ? ' (le relevé des cercles figé : la règle de l’envoi sans réponse, seule)' : ''}`, async () => {
+      const srv = serveur({ rejoindre: 'perdue', figer });
+      const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE }, api: srv.repondre });
+      try {
+        await versRejoindre(p);
+        await p.page.getByRole('button', { name: 'Rejoindre' }).click();
+        await p.page.getByText('Pas encore envoyé', { exact: false }).waitFor();
+        await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Rejoindre' }).click(), 'repondre');
+        assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+        await premierPlan(p, srv, 'repondre');
+        assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+        assert.equal(await prendre(p), null);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+
+  for (const [nom, changer] of [
+    ['rejoint sur un autre appareil : le cercle de Thomas, nouveau dans le relevé', (srv: Serveur) => srv.ailleurs()],
+    ['Famille quitté, le cercle de Thomas rejoint ailleurs : autant de cercles, d’autres identifiants', (srv: Serveur) => srv.echanger()],
+  ] as const) {
+    test(`${nom} : pas de phrase`, async () => {
+      const srv = serveur();
+      const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE }, api: srv.repondre });
+      try {
+        await attendreEcranCharge(p.page, 'repondre');
+        await auRepos(srv);
+        assert.ok(srv.cerclesLus() >= 1, 'les cercles relevés, le défi présent');
+        changer(srv);
+        await premierPlan(p, srv, 'repondre');
+        assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+        await premierPlan(p, srv, 'repondre');
+        assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+
+  test('arrêté, les mêmes cercles : la phrase ; le relevé fait une fois par état relu, le défi présent, puis une fois à son départ', async () => {
+    const srv = serveur();
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE }, api: srv.repondre });
+    try {
+      await attendreEcranCharge(p.page, 'repondre');
+      await auRepos(srv);
+      assert.equal(srv.cerclesLus(), 1);
+      await premierPlan(p, srv, 'repondre');
+      assert.equal(srv.cerclesLus(), 2, 'un état relu, un relevé');
+      srv.arreter();
+      await premierPlan(p, srv, 'repondre');
+      assert.equal(srv.cerclesLus(), 3, 'le départ : un relevé');
+      assert.equal((await laLigne(p)).arret, ARRETE);
+      await premierPlan(p, srv, 'repondre');
+      assert.equal(srv.cerclesLus(), 3, 'plus de défi : plus de relevé');
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('sans réponse au relevé des cercles : la fin est inconnue, rien n’est dit', async () => {
+    const srv = serveur({ cercles: 'coupe' });
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE }, api: srv.repondre });
+    try {
+      await attendreEcranCharge(p.page, 'repondre');
+      srv.arreter();
       await premierPlan(p, srv, 'repondre');
       assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('Rejoindre ouvert tout droit après la connexion (la fusion) : sa fin n’arme rien ; le défi suivant qui s’arrête a sa phrase', async () => {
+    const srv = serveur({ fusion: true });
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, api: srv.repondre,
+      pont: { jeton: PROVISOIRE, connexion: { issue: 'jeton', jetonIdentite: 'jeton.apple.test' } } });
+    try {
+      await attendreEcranCharge(p.page, 'entree_bilan');
+      await p.page.getByRole('button', { name: 'Créer mon compte' }).click();
+      await attendreEcranCharge(p.page, 'compte');
+      await p.page.getByLabel('Ton pseudo').fill('Lea');
+      await p.page.getByRole('button', { name: 'Continuer avec Apple' }).click();
+      await attendreEcranCharge(p.page, 'rejoindre');
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Rejoindre' }).click(), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+      // Le défi de Paul, vu par Aujourd'hui, puis arrêté au serveur : la phrase.
+      srv.nouveauDefi();
+      await premierPlan(p, srv, 'repondre');
+      assert.equal(await p.page.getByRole('button', { name: 'Finir le défi de Paul' }).count(), 1);
+      srv.arreter();
+      await premierPlan(p, srv, 'repondre');
+      assert.equal((await laLigne(p)).arret, ARRETE);
     } finally {
       await p.fermer();
     }

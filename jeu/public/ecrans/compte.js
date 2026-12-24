@@ -76,6 +76,9 @@ const memoire = {
   nouveauPseudo: '',
   /** @type {'lien_expire' | 'cercle_complet' | 'trois_cercles' | null} */
   refusRejoindre: null,
+  /** « Rejoindre » est parti sans réponse (« Pas encore envoyé ») : le serveur a peut-être fait entrer le joueur. Un
+   *  refus « étape incorrecte » au toucher suivant ne dit alors plus rien de la fin (revue des phases 3 et 4, 1). */
+  rejoindreSansReponse: false,
   /** Le défi d'un joueur inscrit, ouvert depuis la ligne d'Aujourd'hui. */
   defiOuvert: false,
   /** Le défi qui s'arrête (D-117 point 3 ; UX, defi-arrete-sur-deviner-ux.md), dans la mémoire du script seulement : rien
@@ -93,6 +96,13 @@ const memoire = {
     ligne: /** @type {'due' | 'montree' | null} */ (null),
     /** La phrase passée à Deviner, en attendant qu'il la prenne (`prendreAvisDuRetour`). @type {string | null} */
     avisRetour: /** @type {string | null} */ (null),
+    /** Les cercles du joueur (leurs identifiants), relevés la dernière fois qu'Aujourd'hui a vu le défi : un état relu
+     *  qui le porte, un relevé (`GET /api/cercles`). null tant qu'aucun relevé n'est revenu. @type {readonly string[] | null} */
+    cercles: /** @type {readonly string[] | null} */ (null),
+    /** L'état relu (`Vue.horloge.recuA`) dont le relevé des cercles est parti : un seul par état. @type {number | null} */
+    releveA: /** @type {number | null} */ (null),
+    /** Chaque départ du défi, et chaque fin de session, change ce numéro : une réponse revenue après n'y touche plus. */
+    tour: 0,
   },
   /** L'avis général, et celui qui se lit sous le champ. @type {string | null} */
   avis: null,
@@ -122,7 +132,7 @@ function oublier() {
   Object.assign(memoire, {
     compte: null, etatCompte: 'a_charger', etape: 'voies', connexionOuverte: false, pseudo: '', pseudoAccepte: null, adresse: '',
     adresseEnvoyee: null, code: '', rejoindre: null, etatRejoindre: 'a_charger', nouveauPseudo: '', refusRejoindre: null, defiOuvert: false,
-    avis: null, compteInconnu: false, avisChamp: null, occupe: false,
+    rejoindreSansReponse: false, avis: null, compteInconnu: false, avisChamp: null, occupe: false,
   });
 }
 
@@ -420,18 +430,22 @@ async function chargerRejoindre(g) {
   const r = await g.appeler('GET /api/rejoindre', null);
   memoire.etatRejoindre = 'charge';
   if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatRejoindre = 'a_charger'; return; }
-  if (!r.reponse.ok) { await finirRejoindre(g, 'arrete'); return; }
+  if (!r.reponse.ok) { await finirRejoindre(g, memoire.rejoindreSansReponse ? 'inconnue' : 'arrete'); return; }
   memoire.rejoindre = r.reponse.donnees;
 }
 
 /** Le défi est fini (rejoint, ou plus rien à rejoindre), ou laissé en cours (un obstacle) : tout oublier, puis relire
  *  l'état. `fin` : `rejoint`, ou `dit` (« Ce lien ne marche plus » montré) : le joueur sait, la ligne du défi arrêté ne
- *  le lui redit pas ; `arrete` : plus rien à rejoindre, il s'est arrêté pendant qu'il était ouvert (D-117 point 3 d) ;
- *  `reste` : un obstacle le laisse en cours ; rien, après « Effacer mes réponses » d'un joueur provisoire, qui n'a pas de
- *  défi suivi. @param {Gestes} g @param {'rejoint' | 'dit' | 'arrete' | 'reste'} [fin] */
+ *  le lui redit pas ; `inconnue` : plus rien à rejoindre, mais « Rejoindre » était parti sans réponse, et le joueur est
+ *  peut-être entré : mieux vaut se taire qu'une phrase fausse (revue des phases 3 et 4, 1) ; `arrete` : plus rien à
+ *  rejoindre, il s'est arrêté pendant qu'il était ouvert (D-117 point 3 d) ; `reste` : un obstacle le laisse en cours ;
+ *  rien, après « Effacer mes réponses » d'un joueur provisoire, qui n'a pas de défi suivi. Les marques ne se posent que
+ *  sur un défi qu'Aujourd'hui suit : posées sans lui (Rejoindre ouvert tout droit, après une connexion), elles
+ *  resteraient pour le défi suivant (revue, 6). @param {Gestes} g @param {'rejoint' | 'dit' | 'inconnue' | 'arrete' | 'reste'} [fin] */
 async function finirRejoindre(g, fin) {
-  if (fin === 'rejoint' || fin === 'dit') memoire.suivi.finConnue = true;
-  if (fin === 'arrete') memoire.suivi.ouvert = true;
+  const s = memoire.suivi;
+  if (s.defi && (fin === 'rejoint' || fin === 'dit' || fin === 'inconnue')) s.finConnue = true;
+  if (s.defi && fin === 'arrete') s.ouvert = true;
   oublierLeDefi();
   oublier();
   await g.actualiser();
@@ -446,14 +460,14 @@ async function rejoindre(g) {
     const nouveau = e.pseudoPris ? memoire.nouveauPseudo.normalize('NFC').replace(/\s+/g, ' ').trim() : null;
     if (nouveau === '') return;
     const r = await g.appeler('POST /api/rejoindre', { pseudo: nouveau });
-    if (!r.joint) { memoire.avis = C.reseau.pasEnvoye; return; }
+    if (!r.joint) { memoire.avis = C.reseau.pasEnvoye; memoire.rejoindreSansReponse = true; return; }
     if (r.reponse.ok) { await finirRejoindre(g, 'rejoint'); return; }
     const code = r.reponse.erreur;
     if (code === 'pseudo_pris') memoire.avisChamp = nouveau === null ? remplir(K.rejoindre.pseudoPris, { pseudo: e.pseudo })
       : remplir(K.rejoindre.nouveauPris, { pseudo: nouveau });
     else if (code === 'pseudo_invalide') memoire.avisChamp = t(K.pseudoInvalide);
     else if (code === 'lien_expire' || code === 'cercle_complet' || code === 'trois_cercles') { memoire.refusRejoindre = code; focaliserTitre(); }
-    else if (code === 'etape_incorrecte' || code === 'non_connecte') await finirRejoindre(g, 'arrete');
+    else if (code === 'etape_incorrecte' || code === 'non_connecte') await finirRejoindre(g, memoire.rejoindreSansReponse ? 'inconnue' : 'arrete');
     else memoire.avis = g.messageErreur(code);
   });
 }
@@ -768,9 +782,9 @@ export function ecranDuDefiOuvert(vue, g, etape) {
   if (memoire.defiOuvert && (vue.etat?.session !== 'compte' || vue.etat.defi === null)) {
     // Arrêté pendant qu'il était ouvert (un geste refusé) : Aujourd'hui revient, avec la phrase (D-117 point 3 d).
     memoire.defiOuvert = false;
-    memoire.suivi.ouvert = true;
+    if (memoire.suivi.defi) memoire.suivi.ouvert = true;
   }
-  suivreLeDefi(vue);
+  suivreLeDefi(vue, g);
   // Arrêté pendant qu'il était ouvert, et Aujourd'hui revient sur Deviner : la phrase lui est passée avant qu'il se
   // dessine (`prendreAvisDuRetour`). Seulement sur l'étape de l'état relu : celle d'avant, que l'onglet montre le temps
   // de la demande, est presque toujours Répondre ou l'attente, d'où le défi s'est ouvert. Répondre et l'attente la
@@ -783,20 +797,57 @@ export function ecranDuDefiOuvert(vue, g, etape) {
 
 /** Le défi qui s'arrête (D-117 point 3 e), à chaque dessin d'Aujourd'hui : le téléphone garde en mémoire qu'Aujourd'hui
  *  voyait un défi ; s'il disparaît de l'état sans que ce téléphone en connaisse la fin (rejoint, ou « Ce lien ne marche
- *  plus » montré), la ligne est due, une fois. Un nouveau défi efface une ligne pas encore montrée. @param {Vue} vue */
-function suivreLeDefi(vue) {
+ *  plus » montré), et sans que le joueur soit entré dans un nouveau cercle, la ligne est due, une fois. Un nouveau défi
+ *  efface une ligne pas encore montrée.
+ *  Le nouveau cercle (UX, reglages-derniers-pixels-ux.md, point 5) : un défi rejoint sur un autre appareil, ou dans
+ *  l'autre fenêtre du même téléphone, ou dont la réponse s'est perdue. L'état ne porte pas les cercles : ils se relèvent
+ *  par `GET /api/cercles`, une lecture qui ne change rien, une fois par état relu tant que le défi est là, puis une fois à
+ *  son départ. Un identifiant que le dernier relevé n'avait pas : pas de phrase ; on compare les identifiants, pas leur
+ *  nombre (un cercle quitté et un autre rejoint en gardent le nombre). Sans relevé revenu, avant ou au départ, la fin
+ *  est inconnue : rien n'est dit. @param {Vue} vue @param {Gestes} g */
+function suivreLeDefi(vue, g) {
   const s = memoire.suivi;
   if (vue.etat === null || vue.etat.session !== 'compte' || vue.affichage.choix.ecran !== 'jeu') return;
   // `finConnue` et `ouvert` ne s'usent qu'au départ du défi : un dessin de l'état d'avant, le défi encore là, ne les
   // efface pas.
   if (vue.etat.defi !== null) {
     Object.assign(s, { defi: true, ligne: null, avisRetour: null });
+    const lu = vue.horloge?.recuA ?? null;
+    if (lu !== s.releveA) { s.releveA = lu; void releverLesCercles(g, s.tour); }
     return;
   }
   if (!s.defi) return;
   s.defi = false;
+  s.tour += 1;
+  const avant = s.cercles;
+  Object.assign(s, { cercles: null, releveA: null });
   if (s.finConnue) { s.finConnue = false; s.ouvert = false; return; }
+  void conclureLeDepart(g, avant, s.tour);
+}
+
+/** Les identifiants des cercles du joueur ; null sans réponse ou sur un refus (ici, rien ne relit l'état : il relancerait
+ *  ce relevé, en boucle). @param {Gestes} g @returns {Promise<readonly string[] | null>} */
+async function lesCercles(g) {
+  const l = await g.appeler('GET /api/cercles', null);
+  return l.joint && l.reponse.ok ? l.reponse.donnees.cercles.map((c) => c.id) : null;
+}
+
+/** Le relevé des cercles, le défi présent. Un relevé qui échoue garde le précédent. @param {Gestes} g @param {number} tour */
+async function releverLesCercles(g, tour) {
+  const ids = await lesCercles(g);
+  const s = memoire.suivi;
+  if (ids !== null && s.tour === tour && s.defi) s.cercles = ids;
+}
+
+/** Le défi parti, sa fin inconnue de ce téléphone : la phrase, s'il n'y a aucun cercle nouveau depuis le dernier relevé.
+ *  @param {Gestes} g @param {readonly string[] | null} avant @param {number} tour */
+async function conclureLeDepart(g, avant, tour) {
+  const s = memoire.suivi;
+  const apres = avant === null ? null : await lesCercles(g);
+  if (s.tour !== tour || s.defi) return;
+  if (apres === null || apres.some((id) => !avant?.includes(id))) { s.ouvert = false; return; }
   s.ligne = 'due';
+  g.rendre();
 }
 
 /** Pour Deviner (le lot A, à l'intégration) : la phrase du défi arrêté pendant qu'il était ouvert, quand Aujourd'hui
@@ -814,7 +865,8 @@ export function prendreAvisDuRetour() {
 
 /** La fin de la session (ecrans.js, `oublierLaSession`) : rien du défi suivi ne passe à la personne suivante. */
 export function oublierLeSuiviDuDefi() {
-  Object.assign(memoire.suivi, { defi: false, finConnue: false, ouvert: false, ligne: null, avisRetour: null });
+  const s = memoire.suivi;
+  Object.assign(s, { defi: false, finConnue: false, ouvert: false, ligne: null, avisRetour: null, cercles: null, releveA: null, tour: s.tour + 1 });
 }
 
 /** « Ton défi s’arrête là… », à la place de la ligne du défi, sur Répondre et l'attente (D-117 point 3 a et b) : même
