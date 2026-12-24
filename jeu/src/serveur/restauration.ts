@@ -5,7 +5,7 @@
 //    de la base, et la copie restaurée ramène la sienne (revue de code du cinquième tour, constat 2) ;
 // 1. avant de restaurer, lire les deux journaux de la base perdue (`lireLesJournaux`, sous le rôle propriétaire) et la
 //    liste de ses cercles (`lireLesCerclesEnService`, sous le module du ménage), et les garder hors de la base ; si
-//    une de ces lectures échoue, on s'arrête là ;
+//    une de ces lectures échoue, on s'arrête là ; le pas 2 les suit de deux heures au plus ;
 // 2. restaurer la copie, puis, avant tout rejeu, lire ses cercles habités et ses cercles déjà vides
 //    (`lireLesCerclesDeLaCopie`, sous le ménage) ; puis jouer les migrations et les droits avec le code en service
 //    (`npm run migrer`), serveurs toujours arrêtés : une copie plus vieille que la dernière migration ferait échouer les
@@ -15,9 +15,10 @@
 //    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
 // 4. vérifier (`verifierLaRestauration`) ;
 // 5. rouvrir le jeu : redémarrer les serveurs, revoir la coupure, effacer les listes gardées.
-// Chaque journal et chaque liste de cercles est étiqueté (sa sorte, son nombre, son empreinte), et les gestes qui les
-// reçoivent n'acceptent qu'un journal ou une liste intacts, à leur place : coupés, échangés ou recopiés de travers, ils
-// sont refusés, et rien n'est effacé (revue de code du cinquième tour, constat 1 ; sixième tour, remarques). L'outil qui fait ces gestes pour le porteur, chez
+// Chaque journal et chaque liste de cercles est étiqueté (sa sorte, sa date, son nombre, son empreinte), et les gestes
+// qui les reçoivent n'acceptent qu'un journal ou une liste intacts, à leur place, lus dans l'ordre : coupés, échangés,
+// recopiés de travers ou d'une opération précédente, ils sont refusés, et rien n'est effacé (revue de code du cinquième
+// tour, constat 1 ; sixième tour, constat 3 et remarques). L'outil qui fait ces gestes pour le porteur, chez
 // l'hébergeur, viendra avec son pas-à-pas (P-32) ; ils sont essayés sur une base inventée, avec une vraie sauvegarde et
 // une vraie restauration (tests/socle/quitter.test.ts). Aucune ligne au journal du serveur : les journaux de la base ne
 // contiennent que des identifiants tirés au hasard et des jours, et rien de cela n'en sort.
@@ -37,13 +38,16 @@ export type Effacement = { readonly joueur: string; readonly le: string };
 export type SorteDeJournal = 'effacements' | 'departs';
 type LigneDe<S extends SorteDeJournal> = S extends 'effacements' ? Effacement : Depart;
 
-/** Un journal lu au geste 1, étiqueté comme les listes de cercles (plus bas) : sa sorte, son nombre de lignes, son
- *  empreinte (SHA-256 de la sorte, du nombre et des lignes rangées), et ses lignes. Il se garde tel quel, en JSON
+/** Un journal lu au geste 1, étiqueté comme les listes de cercles (plus bas) : sa sorte, la date de sa lecture, son
+ *  nombre de lignes, son empreinte (SHA-256 de la sorte, de la date, du nombre et des lignes rangées), et ses lignes. Il
+ *  se garde tel quel, en JSON
  *  (LISEZMOI, pas 1) ; les gestes qui le reçoivent recalculent tout, et refusent un journal d'une autre sorte, coupé,
  *  retouché, ou dont une ligne n'a pas sa forme : un journal coupé laisserait revenir des personnes effacées ou parties,
  *  sans que la vérification le voie (revue de code du sixième tour, remarques). */
 export type JournalLu<S extends SorteDeJournal = SorteDeJournal> = {
   readonly sorte: S;
+  /** L'instant de la lecture, à la milliseconde, en temps universel (« AAAA-MM-JJTHH:MM:SS.mmmZ »). */
+  readonly lecture: string;
   readonly nombre: number;
   readonly empreinte: string;
   readonly lignes: readonly LigneDe<S>[];
@@ -53,14 +57,16 @@ export type JournalLu<S extends SorteDeJournal = SorteDeJournal> = {
 export type JournauxLus = { readonly effacements: JournalLu<'effacements'>; readonly departs: JournalLu<'departs'> };
 
 /** Geste 1 : les deux journaux de la base actuelle, AVANT de restaurer (une copie restaurée les remplace par leur
- *  ancienne version), d'une seule lecture, étiquetés. `proprietaire` : le module du propriétaire, seul à les lire. */
-export async function lireLesJournaux(proprietaire: pg.Pool): Promise<JournauxLus> {
+ *  ancienne version), d'une seule lecture, étiquetés et datés. `proprietaire` : le module du propriétaire, seul à les
+ *  lire. `lecture` : l'heure de la lecture ; par défaut, l'horloge de la machine de l'opération (seuls les tests la
+ *  donnent). */
+export async function lireLesJournaux(proprietaire: pg.Pool, lecture: Date = new Date()): Promise<JournauxLus> {
   return enTransaction(proprietaire, {}, async (c) => ({
     effacements: etiqueterLeJournal('effacements', (await c.query<Effacement>(
-      'SELECT joueur_id AS joueur, efface_le::text AS le FROM effacement ORDER BY 2, 1')).rows.map((l) => ({ joueur: l.joueur, le: l.le }))),
+      'SELECT joueur_id AS joueur, efface_le::text AS le FROM effacement ORDER BY 2, 1')).rows.map((l) => ({ joueur: l.joueur, le: l.le })), lecture),
     departs: etiqueterLeJournal('departs', (await c.query<Depart>(
       'SELECT membre_id AS membre, joueur_id AS joueur, cercle_id AS cercle, parti_le::text AS le FROM depart ORDER BY 4, 2, 3, 1')).rows
-      .map((l) => ({ membre: l.membre, joueur: l.joueur, cercle: l.cercle, le: l.le }))),
+      .map((l) => ({ membre: l.membre, joueur: l.joueur, cercle: l.cercle, le: l.le })), lecture),
   }), { lectureSeule: true });
 }
 
@@ -81,13 +87,16 @@ function refuser(raison: string): never {
  *  le passage à blanc (`vises`). */
 export type SorteDeListe = 'en_service' | 'habites' | 'deja_vides' | 'vises';
 
-/** Une liste de cercles étiquetée : sa sorte, son nombre, son empreinte (SHA-256 de la sorte, du nombre et des numéros
- *  rangés), et les numéros, rangés. Elle se garde telle quelle, en JSON (LISEZMOI, pas 1) ; les gestes qui la reçoivent
- *  recalculent tout, et refusent une liste d'une autre sorte (deux listes échangées), dont le nombre ou l'empreinte ne
- *  correspond plus (une liste coupée, ou retouchée), ou dont un numéro n'a pas la forme d'un identifiant (recopié de
- *  travers : espace, guillemets, accolades, tirets ôtés, majuscules). */
+/** Une liste de cercles étiquetée : sa sorte, la date de sa lecture, son nombre, son empreinte (SHA-256 de la sorte, de
+ *  la date, du nombre et des numéros rangés), et les numéros, rangés. Elle se garde telle quelle, en JSON (LISEZMOI,
+ *  pas 1) ; les gestes qui la reçoivent recalculent tout, et refusent une liste d'une autre sorte (deux listes
+ *  échangées), dont le nombre ou l'empreinte ne correspond plus (une liste coupée, ou retouchée, sa date comprise), ou
+ *  dont un numéro n'a pas la forme d'un identifiant (recopié de travers : espace, guillemets, accolades, tirets ôtés,
+ *  majuscules). */
 export type ListeDeCercles<S extends SorteDeListe = SorteDeListe> = {
   readonly sorte: S;
+  /** L'instant de la lecture (pour `vises`, du passage à blanc), comme celui d'un journal. */
+  readonly lecture: string;
   readonly nombre: number;
   readonly empreinte: string;
   readonly ids: readonly string[];
@@ -96,14 +105,24 @@ export type ListeDeCercles<S extends SorteDeListe = SorteDeListe> = {
 /** Un identifiant tel que la base l'écrit : 32 chiffres hexadécimaux en minuscules, en cinq groupes. */
 const IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** L'empreinte d'une liste ou d'un journal : sa sorte, son nombre d'éléments, et ses éléments rangés. */
-function empreinteDe(sorte: SorteDeListe | SorteDeJournal, elements: readonly string[]): string {
-  return createHash('sha256').update(['elenchos-restauration', sorte, String(elements.length), ...[...elements].sort()].join('\n')).digest('hex');
+/** Un instant tel que `toISOString` l'écrit : la date de lecture d'un journal ou d'une liste. */
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+function instantLisible(x: unknown): x is string {
+  return typeof x === 'string' && INSTANT.test(x) && Number.isFinite(Date.parse(x)) && new Date(x).toISOString() === x;
 }
 
-function etiqueter<S extends SorteDeListe>(sorte: S, ids: readonly string[]): ListeDeCercles<S> {
+/** L'empreinte d'une liste ou d'un journal : sa sorte, la date de sa lecture, son nombre d'éléments, et ses éléments
+ *  rangés. */
+function empreinteDe(sorte: SorteDeListe | SorteDeJournal, lecture: string, elements: readonly string[]): string {
+  return createHash('sha256')
+    .update(['elenchos-restauration', sorte, lecture, String(elements.length), ...[...elements].sort()].join('\n')).digest('hex');
+}
+
+function etiqueter<S extends SorteDeListe>(sorte: S, ids: readonly string[], lecture: Date): ListeDeCercles<S> {
   const ranges = [...ids].sort();
-  return { sorte, nombre: ranges.length, empreinte: empreinteDe(sorte, ranges), ids: ranges };
+  const quand = lecture.toISOString();
+  return { sorte, lecture: quand, nombre: ranges.length, empreinte: empreinteDe(sorte, quand, ranges), ids: ranges };
 }
 
 const NOMS_DES_LISTES: Record<SorteDeListe, string> = {
@@ -116,7 +135,7 @@ function verifierLaListe<S extends SorteDeListe>(liste: unknown, sorte: S): List
   const nom = NOMS_DES_LISTES[sorte];
   if (liste === null || typeof liste !== 'object' || Array.isArray(liste)) refuser(`${nom} n’est pas une liste étiquetée`);
   const l = liste as Record<string, unknown>;
-  if (Object.keys(l).sort().join(',') !== 'empreinte,ids,nombre,sorte') refuser(`${nom} n’a pas la forme d’une liste étiquetée`);
+  if (Object.keys(l).sort().join(',') !== 'empreinte,ids,lecture,nombre,sorte') refuser(`${nom} n’a pas la forme d’une liste étiquetée`);
   if (l.sorte !== sorte) {
     refuser(`${nom} attendue, une liste « ${String(l.sorte)} » reçue : deux listes ont-elles été échangées ?`);
   }
@@ -125,9 +144,10 @@ function verifierLaListe<S extends SorteDeListe>(liste: unknown, sorte: S): List
     refuser(`${nom} contient un numéro qui n’a pas la forme d’un identifiant`);
   }
   if (new Set(ids).size !== ids.length) refuser(`${nom} contient deux fois le même numéro`);
+  if (!instantLisible(l.lecture)) refuser(`${nom} n’a pas une date de lecture lisible`);
   if (l.nombre !== ids.length) refuser(`${nom} annonce ${String(l.nombre)} cercles et en contient ${ids.length} : a-t-elle été coupée ?`);
-  if (l.empreinte !== empreinteDe(sorte, ids)) refuser(`${nom} ne correspond plus à son empreinte : elle a changé depuis sa lecture`);
-  return { sorte, nombre: ids.length, empreinte: l.empreinte as string, ids: [...ids].sort() };
+  if (l.empreinte !== empreinteDe(sorte, l.lecture, ids)) refuser(`${nom} ne correspond plus à son empreinte : elle a changé depuis sa lecture`);
+  return { sorte, lecture: l.lecture, nombre: ids.length, empreinte: l.empreinte as string, ids: [...ids].sort() };
 }
 
 /** Un jour du journal, tel que la base l'écrit : « AAAA-MM-JJ ». */
@@ -144,8 +164,9 @@ function ligneEnTexte<S extends SorteDeJournal>(sorte: S, l: LigneDe<S>): string
   return (CHAMPS[sorte] as readonly string[]).map((k) => (l as Record<string, string>)[k]).join(' ');
 }
 
-function etiqueterLeJournal<S extends SorteDeJournal>(sorte: S, lignes: readonly LigneDe<S>[]): JournalLu<S> {
-  return { sorte, nombre: lignes.length, empreinte: empreinteDe(sorte, lignes.map((l) => ligneEnTexte(sorte, l))), lignes };
+function etiqueterLeJournal<S extends SorteDeJournal>(sorte: S, lignes: readonly LigneDe<S>[], lecture: Date): JournalLu<S> {
+  const quand = lecture.toISOString();
+  return { sorte, lecture: quand, nombre: lignes.length, empreinte: empreinteDe(sorte, quand, lignes.map((l) => ligneEnTexte(sorte, l))), lignes };
 }
 
 /** Vérifie un journal étiqueté reçu, attendu de la sorte `sorte`. Lève une erreur au premier défaut. */
@@ -153,7 +174,7 @@ function verifierLeJournal<S extends SorteDeJournal>(journal: unknown, sorte: S)
   const nom = NOMS_DES_JOURNAUX[sorte];
   if (journal === null || typeof journal !== 'object' || Array.isArray(journal)) refuser(`${nom} n’est pas un journal étiqueté`);
   const j = journal as Record<string, unknown>;
-  if (Object.keys(j).sort().join(',') !== 'empreinte,lignes,nombre,sorte') refuser(`${nom} n’a pas la forme d’un journal étiqueté`);
+  if (Object.keys(j).sort().join(',') !== 'empreinte,lecture,lignes,nombre,sorte') refuser(`${nom} n’a pas la forme d’un journal étiqueté`);
   if (j.sorte !== sorte) refuser(`${nom} attendu, un journal « ${String(j.sorte)} » reçu : les deux journaux ont-ils été échangés ?`);
   const champs = CHAMPS[sorte] as readonly string[];
   const lignes = j.lignes;
@@ -164,20 +185,22 @@ function verifierLeJournal<S extends SorteDeJournal>(journal: unknown, sorte: S)
   if (!Array.isArray(lignes) || !lignes.every(bonne)) refuser(`${nom} contient une ligne qui n’a pas la forme attendue`);
   const cles = (lignes as Record<string, string>[]).map((l) => l[champs[0] as string]);
   if (new Set(cles).size !== cles.length) refuser(`${nom} contient deux fois la même ligne`);
+  if (!instantLisible(j.lecture)) refuser(`${nom} n’a pas une date de lecture lisible`);
   if (j.nombre !== lignes.length) refuser(`${nom} annonce ${String(j.nombre)} lignes et en contient ${lignes.length} : a-t-il été coupé ?`);
   const textes = (lignes as LigneDe<S>[]).map((l) => ligneEnTexte(sorte, l));
-  if (j.empreinte !== empreinteDe(sorte, textes)) refuser(`${nom} ne correspond plus à son empreinte : il a changé depuis sa lecture`);
-  return { sorte, nombre: lignes.length, empreinte: j.empreinte as string, lignes: lignes as LigneDe<S>[] };
+  if (j.empreinte !== empreinteDe(sorte, j.lecture, textes)) refuser(`${nom} ne correspond plus à son empreinte : il a changé depuis sa lecture`);
+  return { sorte, lecture: j.lecture, nombre: lignes.length, empreinte: j.empreinte as string, lignes: lignes as LigneDe<S>[] };
 }
 
 /** Geste 1, aussi : la liste des cercles de la base perdue, AVANT de restaurer, étiquetée `en_service`. Un cercle de la
  *  copie qui n'y est plus avait été effacé depuis la copie ; s'il est vide après les deux rejeux, et qu'il avait un
  *  membre dans la copie, l'effacement des cercles disparus l'efface. `menage` : le module du ménage, qui voit tous les
- *  cercles ; sous un autre, elle lève une erreur (`exigerLeMenage`). Seulement des identifiants tirés au hasard. */
-export async function lireLesCerclesEnService(menage: pg.Pool): Promise<ListeDeCercles<'en_service'>> {
+ *  cercles ; sous un autre, elle lève une erreur (`exigerLeMenage`). `lecture` : comme pour `lireLesJournaux`. Seulement
+ *  des identifiants tirés au hasard. */
+export async function lireLesCerclesEnService(menage: pg.Pool, lecture: Date = new Date()): Promise<ListeDeCercles<'en_service'>> {
   return enTransaction(menage, {}, async (c) => {
     await exigerLeMenage(c, 'la liste des cercles en service');
-    return etiqueter('en_service', (await c.query<{ id: string }>('SELECT id FROM cercle ORDER BY id')).rows.map((l) => l.id));
+    return etiqueter('en_service', (await c.query<{ id: string }>('SELECT id FROM cercle ORDER BY id')).rows.map((l) => l.id), lecture);
   }, { lectureSeule: true });
 }
 
@@ -188,15 +211,16 @@ export type ListesDeLaCopie = { readonly habites: ListeDeCercles<'habites'>; rea
  *  (`habites`), et ceux qui n'en ont aucun (`dejaVides`). L'effacement des cercles disparus ne vise que des cercles
  *  habités : l'interrupteur éteint, un cercle déjà vide dans la copie n'a pas pu être effacé en service depuis (revue du
  *  quatrième tour, constat 1, l'option ; allumé, le ménage l'efface : `videsHorsService`). La vérification du geste 4
- *  se sert des deux (revue du cinquième tour, constat 3). `menage` : le module du ménage ; sous un autre, une erreur. */
-export async function lireLesCerclesDeLaCopie(menage: pg.Pool): Promise<ListesDeLaCopie> {
+ *  se sert des deux (revue du cinquième tour, constat 3). `menage` : le module du ménage ; sous un autre, une erreur.
+ *  `lecture` : comme pour `lireLesJournaux`. */
+export async function lireLesCerclesDeLaCopie(menage: pg.Pool, lecture: Date = new Date()): Promise<ListesDeLaCopie> {
   return enTransaction(menage, {}, async (c) => {
     await exigerLeMenage(c, 'les listes de la copie');
     const l = (await c.query<{ id: string; habite: boolean }>(
       'SELECT c.id, EXISTS (SELECT 1 FROM membre m WHERE m.cercle_id = c.id) AS habite FROM cercle c ORDER BY c.id')).rows;
     return {
-      habites: etiqueter('habites', l.filter((x) => x.habite).map((x) => x.id)),
-      dejaVides: etiqueter('deja_vides', l.filter((x) => !x.habite).map((x) => x.id)),
+      habites: etiqueter('habites', l.filter((x) => x.habite).map((x) => x.id), lecture),
+      dejaVides: etiqueter('deja_vides', l.filter((x) => !x.habite).map((x) => x.id), lecture),
     };
   }, { lectureSeule: true });
 }
@@ -258,10 +282,14 @@ export async function rejouerLesDeparts(pools: { jeu: pg.Pool; menage: pg.Pool }
 }
 
 /** Les demandes expresses de l'effacement des cercles disparus, chacune nommée, chacune refusée si son cas n'est pas
- *  là (une demande « au cas où » ne passe pas). Sans elles, le geste refuse dans ces trois cas. */
+ *  là (une demande « au cas où » ne passe pas). Sans elles, le geste refuse dans ces quatre cas. */
 export type DemandesExpresses = {
   /** La base perdue n'avait aucun cercle : accepter une liste « en service » vide. */
   readonly enServiceVide?: true;
+  /** Aucun cercle de la copie n'est dans la liste « en service » : c'est d'ordinaire le signe d'une liste lue sur une
+   *  autre base ; sinon, d'une copie si vieille que tous ses cercles ont été effacés depuis (revue de code du sixième
+   *  tour, constat 3). */
+  readonly aucunCercleCommun?: true;
   /** Des cercles encore habités après les rejeux sont absents de la liste « en service » : c'est d'ordinaire le signe
    *  d'une liste fausse, sinon d'une copie plus vieille que les 35 jours du journal des départs. Continuer quand même ;
    *  ces cercles ne sont jamais visés. */
@@ -273,7 +301,7 @@ export type DemandesExpresses = {
   readonly videsHorsService?: true;
 };
 
-const DEMANDES = ['enServiceVide', 'habitesHorsService', 'videsHorsService'] as const;
+const DEMANDES = ['enServiceVide', 'aucunCercleCommun', 'habitesHorsService', 'videsHorsService'] as const;
 
 function verifierLesDemandes(expres: unknown): DemandesExpresses {
   if (expres === undefined) return {};
@@ -312,17 +340,20 @@ async function rejeuxPasFaits(c: pg.ClientBase, j: { readonly effacements: reado
   return { effaces, places };
 }
 
-/** Ce que rend le passage à blanc : la liste visée, étiquetée, et des nombres qu'une personne peut juger (LISEZMOI,
- *  pas 3) : les cercles de la copie (les deux listes du pas 2), ceux de la base perdue (la liste « en service »), ceux
- *  de la copie absents de cette liste, et ceux qui sont visés. */
+/** Ce que rend le passage à blanc : la liste visée, étiquetée, les dates des lectures qu'il a reçues, et des nombres
+ *  qu'une personne peut juger (LISEZMOI, pas 3) : les cercles de la copie (les deux listes du pas 2), ceux de la base
+ *  perdue (la liste « en service »), ceux de la copie absents de cette liste, et ceux qui sont visés. */
 export type PassageABlanc = {
   readonly vises: ListeDeCercles<'vises'>;
+  readonly lectures: {
+    readonly effacements: string; readonly departs: string; readonly enService: string; readonly habites: string; readonly dejaVides: string;
+  };
   readonly nombres: { readonly copie: number; readonly enService: number; readonly absentsDuService: number; readonly vises: number };
 };
 
 type EtatDesCercles = {
-  /** Les lignes des deux journaux, vérifiés. */
-  readonly journaux: { readonly effacements: readonly Effacement[]; readonly departs: readonly Depart[] };
+  /** Les deux journaux, vérifiés. */
+  readonly journaux: JournauxLus;
   readonly enService: ListeDeCercles<'en_service'>;
   readonly habites: ListeDeCercles<'habites'>;
   readonly dejaVides: ListeDeCercles<'deja_vides'>;
@@ -331,19 +362,52 @@ type EtatDesCercles = {
   readonly cercles: readonly { readonly id: string; readonly membres: number }[];
 };
 
+/** L'écart le plus grand admis entre une lecture du pas 1 (un journal, la liste « en service ») et les listes de la
+ *  copie (pas 2) : deux heures. Les deux pas se suivent, serveurs arrêtés, sans autre geste entre eux que la restauration
+ *  de la copie, quelques minutes pour une base de cette taille ; deux heures laissent de quoi la faire lentement, ou
+ *  deux fois, et refusent le fichier d'une opération précédente, repris par erreur (revue de code du sixième tour,
+ *  constat 3). Un refus n'efface rien ; une liste trop vieille acceptée efface un cercle encore en service, avec son
+ *  histoire, pour de bon : le seuil est serré. Il ne se compare pas à l'heure du geste : après le pas 2, la base perdue
+ *  n'existe plus, et une liste « en service » ne se relit pas. */
+const ECART_MAXIMAL_DES_LECTURES_MS = 2 * 60 * 60 * 1000;
+
+const DE_LA_LECTURE: Record<'effacements' | 'departs' | 'en_service', string> = {
+  effacements: 'du journal des effacements', departs: 'du journal des départs', en_service: 'de la liste « en service »',
+};
+
+/** Chaque lecture du pas 1 précède celles du pas 2, de deux heures au plus. */
+function verifierLesLectures(pas1: readonly { readonly sorte: keyof typeof DE_LA_LECTURE; readonly lecture: string }[],
+  pas2: readonly { readonly lecture: string }[]): void {
+  const debut = Math.min(...pas2.map((l) => Date.parse(l.lecture)));
+  const fin = Math.max(...pas2.map((l) => Date.parse(l.lecture)));
+  const copie = (t: number) => new Date(t).toISOString();
+  for (const l of pas1) {
+    const t = Date.parse(l.lecture);
+    if (t > debut) {
+      refuser(`la lecture ${DE_LA_LECTURE[l.sorte]} (${l.lecture}) suit celle des listes de la copie (${copie(debut)}) : les lectures du pas 1 se font avant de restaurer`);
+    }
+    if (fin - t > ECART_MAXIMAL_DES_LECTURES_MS) {
+      refuser(`la lecture ${DE_LA_LECTURE[l.sorte]} (${l.lecture}) précède de plus de deux heures celle des listes de la copie (${copie(fin)}) : c’est sans doute celle d’une opération précédente`);
+    }
+  }
+}
+
 /** Les gardes communes au passage à blanc, à l'effacement et à la vérification, dans une transaction du ménage déjà
  *  ouverte. Refusé, sans rien lire d'autre : sous un autre module ; un journal ou une liste mal étiquetés, d'une autre
- *  sorte, coupés ou recopiés de travers ; une demande expresse inconnue ; une liste « en service » vide sans `enServiceVide`, ou
+ *  sorte, coupés ou recopiés de travers ; une demande expresse inconnue ; une lecture du pas 1 qui suit les listes de la
+ *  copie, ou les précède de plus de deux heures ; une liste « en service » vide sans `enServiceVide`, ou
  *  `enServiceVide` avec une liste non vide ; deux listes de la copie qui se recoupent ; un cercle de la base qui n'est
- *  dans aucune des deux (elles viennent d'une autre base). */
+ *  dans aucune des deux (elles viennent d'une autre base) ; aucun cercle de la copie dans la liste « en service » sans
+ *  `aucunCercleCommun`, ou `aucunCercleCommun` sans ce cas. */
 async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauration, geste: string): Promise<EtatDesCercles> {
   await exigerLeMenage(c, geste);
   const j = (listes.journaux ?? {}) as Partial<Record<SorteDeJournal, unknown>>;
-  const journaux = { effacements: verifierLeJournal(j.effacements, 'effacements').lignes, departs: verifierLeJournal(j.departs, 'departs').lignes };
+  const journaux = { effacements: verifierLeJournal(j.effacements, 'effacements'), departs: verifierLeJournal(j.departs, 'departs') };
   const enService = verifierLaListe(listes.enService, 'en_service');
   const habites = verifierLaListe(listes.habites, 'habites');
   const dejaVides = verifierLaListe(listes.dejaVides, 'deja_vides');
   const expres = verifierLesDemandes(listes.expres);
+  verifierLesLectures([journaux.effacements, journaux.departs, enService], [habites, dejaVides]);
   if (enService.nombre === 0 && expres.enServiceVide !== true) {
     refuser('la liste « en service » est vide ; sans la demande expresse « enServiceVide », rien n’est visé');
   }
@@ -355,6 +419,12 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
     'SELECT c.id, (SELECT count(*) FROM membre m WHERE m.cercle_id = c.id)::int AS membres FROM cercle c ORDER BY c.id')).rows;
   const inconnus = cercles.filter((l) => !H.has(l.id) && !V.has(l.id)).length;
   if (inconnus > 0) refuser(`${inconnus} cercles de la base ne sont dans aucune des deux listes de la copie : elles ont été lues sur une autre base`);
+  const S = new Set(enService.ids);
+  const sansCommun = habites.nombre + dejaVides.nombre > 0 && enService.nombre > 0 && ![...habites.ids, ...dejaVides.ids].some((k) => S.has(k));
+  if (sansCommun && expres.aucunCercleCommun !== true) {
+    refuser('aucun cercle de la copie n’est dans la liste « en service » : elle a sans doute été lue sur une autre base (demande expresse : « aucunCercleCommun »)');
+  }
+  if (!sansCommun && expres.aucunCercleCommun === true) refuser('« aucunCercleCommun » est demandé sans objet');
   return { journaux, enService, habites, dejaVides, expres, cercles };
 }
 
@@ -365,7 +435,7 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
  *  `videsHorsService` ; une de ces deux demandes sans son cas (revue de code du cinquième tour, constat 1). */
 async function cerclesVises(c: pg.ClientBase, listes: ListesDeLaRestauration): Promise<PassageABlanc> {
   const { journaux, enService, habites, dejaVides, expres, cercles } = await lesListesEtLaBase(c, listes, 'l’effacement des cercles disparus');
-  const pas = await rejeuxPasFaits(c, journaux);
+  const pas = await rejeuxPasFaits(c, { effacements: journaux.effacements.lignes, departs: journaux.departs.lignes });
   if (pas.effaces.length > 0 || pas.places.length > 0) {
     refuser(`les rejeux ne sont pas faits en entier (${pas.effaces.length} joueurs à effacer, ${pas.places.length} départs à refaire)`);
   }
@@ -384,7 +454,11 @@ async function cerclesVises(c: pg.ClientBase, listes: ListesDeLaRestauration): P
   if (videsHors === 0 && expres.videsHorsService === true) refuser('« videsHorsService » est demandé sans objet');
   const vises = cercles.filter((l) => l.membres === 0 && !S.has(l.id) && H.has(l.id)).map((l) => l.id);
   return {
-    vises: etiqueter('vises', vises),
+    vises: etiqueter('vises', vises, new Date()),
+    lectures: {
+      effacements: journaux.effacements.lecture, departs: journaux.departs.lecture, enService: enService.lecture,
+      habites: habites.lecture, dejaVides: dejaVides.lecture,
+    },
     nombres: {
       copie: habites.nombre + dejaVides.nombre, enService: enService.nombre,
       absentsDuService: [...habites.ids, ...dejaVides.ids].filter((k) => !S.has(k)).length, vises: vises.length,
@@ -417,7 +491,7 @@ export async function effacerLesCerclesDisparus(menage: pg.Pool, listes: ListesD
   return enTransaction(menage, { instant }, async (c) => {
     const { vises } = await cerclesVises(c, listes);
     const confirmes = verifierLaListe(listes.confirmes, 'vises');
-    if (confirmes.empreinte !== vises.empreinte) refuser('les cercles visés ne sont plus ceux du passage à blanc');
+    if (confirmes.ids.join(',') !== vises.ids.join(',')) refuser('les cercles visés ne sont plus ceux du passage à blanc');
     return vises.nombre === 0 ? 0 : effacerLesCerclesVides(c, vises.ids);
   });
 }
@@ -452,7 +526,8 @@ export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLa
     const enBase = new Set(cercles.map((l) => l.id));
     const vides = cercles.filter((l) => l.membres === 0 && !S.has(l.id)).map((l) => l.id);
     return {
-      pas: await rejeuxPasFaits(c, journaux), expres, effacements: journaux.effacements,
+      pas: await rejeuxPasFaits(c, { effacements: journaux.effacements.lignes, departs: journaux.departs.lignes }), expres,
+      effacements: journaux.effacements.lignes,
       revenusVides: vides.filter((k) => !V.has(k)), videsDeLaCopieHorsService: vides.filter((k) => V.has(k)),
       effacesEnService: [...habites.ids, ...dejaVides.ids].filter((k) => S.has(k) && !enBase.has(k)).sort(),
     };
