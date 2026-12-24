@@ -8,7 +8,8 @@
 // cours, ses « déjà vu », ses réglages (message, refus des mesures), ses appareils et leurs envois du message encore
 // gardés, ses verrous de mesure encore gardés, ses départs encore au journal des départs (35 jours ; lot 7).
 // Un départ s'écrit sans le numéro ni le nom du cercle (Juridique : le nom a pu disparaître, et dire si le cercle existe
-// encore apprendrait le départ des autres) : son jour, et une phrase qui dit ce que le journal garde.
+// encore apprendrait le départ des autres), ni le numéro de la place quittée : son jour, et deux phrases qui disent ce
+// que le journal garde (le cercle, la place ; Juridique, docs/etape-6/rapports/heure-du-depart-juridique.md).
 //
 // Ce qu'il ne contient jamais (P-36, P-27, P-26) :
 // - rien d'un autre joueur : ni sa réponse, ni son pseudo, ni l'auteur d'une carte. Une devinette dit ce que le joueur a
@@ -73,8 +74,9 @@ const ENTETE = [
   // (docs/etape-6/rapports/carte-refusee-compte-sans-accord-juridique.md).
   'Quand tu quittes un cercle, le jeu note aussi, à part, lequel et quel jour (« departs_gardes_35_jours »). Il garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.',
 ].map(typographier);
-/** Un départ du journal, dans le fichier : le cercle décrit, jamais donné (mots de Juridique). */
+/** Un départ du journal, dans le fichier : le cercle et la place décrits, jamais donnés (mots de Juridique). */
 const CERCLE_QUITTE = 'un cercle que tu as quitté, noté sous un identifiant, sans son nom';
+const PLACE_QUITTEE = 'ta place dans ce cercle, notée sous un identifiant';
 
 const iso = (d: Date | null): string | null => (d === null ? null : d.toISOString());
 
@@ -331,7 +333,7 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
       })),
       score_de_ton_defi: jeu.scores.find((sc) => sc.cercle === pl.cercle)?.score ?? null,
     })),
-    departs_gardes_35_jours: jeu.departs.map((dp) => ({ jour: dp.jour, cercle: CERCLE_QUITTE })),
+    departs_gardes_35_jours: jeu.departs.map((dp) => ({ jour: dp.jour, cercle: CERCLE_QUITTE, place: PLACE_QUITTEE })),
     reponses,
     devinettes,
     miroir: jeu.miroirs.map((mi) => ({ cercle: cercle(mi.cercle), textes_devines: mi.faits, trouvees: mi.trouves })),

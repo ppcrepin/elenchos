@@ -10,9 +10,16 @@
 -- et son compte. Si l'une d'elles est restaurée, il reviendrait dans le cercle qu'il a quitté (RGPD, art. 17). Le
 -- journal des effacements ne garde que les comptes effacés en entier ; celui-ci garde de quoi refaire chaque départ.
 --
--- Ce qu'il garde, par départ : le joueur, le cercle, et le jour du départ (jour civil à Paris). Des identifiants tirés
--- au hasard, sans pseudo ni nom de cercle. Aucune clé étrangère : la ligne survit au cercle effacé quand son dernier
--- membre part, cercle qu'une restauration ramènerait lui aussi.
+-- Ce qu'il garde, par départ : la place quittée (l'identifiant de sa ligne de `membre`), le joueur, le cercle, et le
+-- jour du départ (jour civil à Paris). Des identifiants tirés au hasard, sans pseudo ni nom de cercle. Aucune clé
+-- étrangère : la ligne survit à la place, et au cercle effacé quand son dernier membre part, qu'une restauration
+-- ramènerait eux aussi.
+-- Pourquoi la place (Juridique, docs/etape-6/rapports/heure-du-depart-juridique.md ; revue de code du lot 7, second
+-- tour, constat 1) : chaque entrée dans un cercle crée une place neuve, sous un identifiant tiré au hasard
+-- (`insererPlace`, src/serveur/routes/cercles.ts). Le rejeu ne retire que la place notée, et seulement si la copie
+-- restaurée la contient : un joueur parti puis revenu par un lien, le même jour ou un autre, a une autre place, que le
+-- rejeu laisse ; un joueur entré puis parti, la copie prise entre les deux, voit sa place retirée. Sans comparer
+-- d'heures. Le jour ne sert qu'à effacer la ligne à son terme.
 -- Durée : la plus longue rotation des sauvegardes, plus 5 jours, comme le journal des effacements (P-32) ; le ménage
 -- de chaque jour l'efface à son terme (src/base/menage.ts). « Tout effacer » efface aussitôt les lignes du joueur : le
 -- journal des effacements, qui le fera effacer en entier après une restauration, les remplace (src/base/effacement.ts).
@@ -30,10 +37,10 @@
 -- - aucun autre module n'en voit rien.
 
 CREATE TABLE depart (
+  membre_id uuid PRIMARY KEY,
   joueur_id uuid NOT NULL,
   cercle_id uuid NOT NULL,
-  parti_le date NOT NULL,
-  PRIMARY KEY (joueur_id, cercle_id, parti_le)
+  parti_le date NOT NULL
 );
 
 ALTER TABLE depart ENABLE ROW LEVEL SECURITY;

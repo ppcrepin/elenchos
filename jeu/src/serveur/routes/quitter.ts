@@ -70,17 +70,20 @@ const NUMERO = /^[A-Za-z0-9_-]{1,64}$/;
 /** Un numéro de cercle qui en est un : un uuid écrit avec ses tirets, en minuscules ou en majuscules. */
 const UUID_TOUTE_CASSE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Une ligne du journal des départs (la migration des départs, `…-departs.sql`) : le partant,
- *  le cercle quitté, et le jour civil du départ à Paris (« AAAA-MM-JJ »). */
-export type Depart = { readonly joueur: string; readonly cercle: string; readonly le: string };
+/** Une ligne du journal des départs (la migration des départs, `…-departs.sql`) : la place quittée (l'identifiant de
+ *  sa ligne de `membre`), le partant, le cercle quitté, et le jour civil du départ à Paris (« AAAA-MM-JJ »). */
+export type Depart = { readonly membre: string; readonly joueur: string; readonly cercle: string; readonly le: string };
 
 /** Le départ lui-même (premier temps, plus haut), dans une transaction du module du jeu déjà ouverte au nom du joueur,
  *  l'instant `instant` déjà déclaré (`elenchos.instant`) : les verrous, l'accroche de Deviner, ses tempéraments de la
- *  personne s'il part de son dernier cercle, sa place, sa ligne au journal des départs, datée `jour`, puis, s'il part
- *  de son dernier cercle, la marque.
- *  Rend le numéro du cercle quitté, tel que la base l'écrit, ou null s'il n'en est pas membre (rien n'a bougé). Sert à
- *  la route, et au rejeu des départs après une restauration (`rejouerLesDeparts`, src/serveur/restauration.ts). */
-export async function partir(c: pg.ClientBase, p: { joueur: string; cercle: string; instant: Date; jour: string },
+ *  personne s'il part de son dernier cercle, sa place, sa ligne au journal des départs (sa place, datée `jour`),
+ *  puis, s'il part de son dernier cercle, la marque.
+ *  `membre` : pour le rejeu seulement, la place notée au journal ; le départ ne se refait que si sa place dans ce
+ *  cercle est celle-là (revue de code du second tour, constat 1 : un joueur revenu par un lien a une autre place).
+ *  Rend le numéro du cercle quitté, tel que la base l'écrit, ou null s'il n'en est pas membre, ou plus sous cette place
+ *  (rien n'a bougé). Sert à la route, et au rejeu des départs après une restauration (`rejouerLesDeparts`,
+ *  src/serveur/restauration.ts). */
+export async function partir(c: pg.ClientBase, p: { joueur: string; cercle: string; instant: Date; jour: string; membre?: string },
   avantDepart: AvantDepart): Promise<string | null> {
   if (!UUID_TOUTE_CASSE.test(p.cercle)) return null;
   // La clé sur la forme que la base écrit (`::uuid::text`, en minuscules) : la même que celle de l'entrée
@@ -92,7 +95,7 @@ export async function partir(c: pg.ClientBase, p: { joueur: string; cercle: stri
   await c.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [p.cercle]);
   await c.query("SELECT pg_advisory_xact_lock(hashtextextended('joueur:' || $1::uuid::text, 0))", [p.joueur]);
   const place = await maPlace(c, p.joueur, p.cercle.toLowerCase());
-  if (place === null) return null;
+  if (place === null || (p.membre !== undefined && place.membre !== p.membre)) return null;
   await c.query('SELECT id FROM manche WHERE cercle_id = $1 AND jour = $2 ORDER BY id FOR UPDATE', [place.cercle.id, jourDeJeu(p.instant)]);
   await avantDepart(c, p.joueur, p.instant, [place.cercle.id]);
   // Son dernier cercle : ses tempéraments de la personne partent aussi, avant sa place (la base ne les montre en
@@ -102,8 +105,8 @@ export async function partir(c: pg.ClientBase, p: { joueur: string; cercle: stri
   if (dernier) await c.query('DELETE FROM temperament WHERE joueur_id = $1', [p.joueur]);
   await c.query('DELETE FROM membre WHERE id = $1 AND joueur_id = $2', [place.membre, p.joueur]);
   // Sans cible : le jeu n'a que le droit d'écrire cette ligne, et une cible lui demanderait de lire la table.
-  await c.query('INSERT INTO depart (joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
-    [p.joueur, place.cercle.id, p.jour]);
+  await c.query('INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING',
+    [place.membre, p.joueur, place.cercle.id, p.jour]);
   // La marque, au départ qui le laisse sans cercle seulement (relecture de D-115, correction 1).
   if (dernier) await c.query('INSERT INTO vu (joueur_id, objet) VALUES ($1, $2) ON CONFLICT DO NOTHING', [p.joueur, MARQUE_QUITTE]);
   return place.cercle.id;

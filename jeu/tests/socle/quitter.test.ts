@@ -20,10 +20,12 @@
 //   L'Original et Le Pont de ce cercle quittent Moi dès le départ ; Le Mesuré reste ;
 // - au départ de son dernier cercle, ses tempéraments de la personne partent (constat 3 de la revue du lot 1) ; s'il
 //   en restait un sans cercle, lui seul le verrait, et il ne pourrait pas l'écrire ;
-// - le journal des départs (migration `…-departs.sql`) : chaque départ y écrit le joueur, le cercle et le jour ; seul
-//   le propriétaire le lit ; après une vraie sauvegarde et une vraie restauration (pg_dump, pg_restore), son rejeu
-//   refait les départs, après celui des effacements ; « Tout effacer » emporte ses lignes ; sa migration, sur une base
-//   amenée juste avant elle ;
+// - le journal des départs (migration `…-departs.sql`) : chaque départ y écrit la place quittée, le joueur, le cercle
+//   et le jour ; seul le propriétaire le lit ; après une vraie sauvegarde et une vraie restauration (pg_dump,
+//   pg_restore), son rejeu refait les départs, après celui des effacements, et ne retire que la place notée : parti puis
+//   revenu par un lien, un autre jour ou le même, la nouvelle place reste ; entré puis parti, la copie prise entre les
+//   deux, la place est retirée (revue du second tour, constat 1) ; « Tout effacer » emporte ses lignes ; sa migration,
+//   sur une base amenée juste avant elle ;
 // - le dernier membre parti, par « Quitter » ou par « Tout effacer », pendant qu'un invité entre : le ménage attend
 //   l'entrée, et l'invité reste dans son cercle (revue de code du lot 7, constat 1) ; de même pour le ménage de chaque
 //   jour, qui efface un cercle resté sans membre, et rattrape le second temps de « Quitter » quand le ménage était en
@@ -80,7 +82,7 @@ import { lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements, type Effacem
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import {
   baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, entrer, inviter, JOURS, MARDI_MIDI, nouveauJoueur,
-  peupler, PROPRIETAIRE_DE_TEST, toutCeQuIlVoit, toutLeContenu, urlDeTest, type BaseDeTest, type Invitation, type Joueur, type Monde,
+  peupler, PROPRIETAIRE_DE_TEST, repondre, toutCeQuIlVoit, toutLeContenu, urlDeTest, type BaseDeTest, type Invitation, type Joueur, type Monde,
 } from './aides.ts';
 import { fauxNavigateur } from './aides-porte-web.ts';
 import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
@@ -241,12 +243,13 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     test('Hugo quitte « Seul », dont il était le seul membre : le cercle part avec son histoire, son lien en attente et le défi qui le suivait', async () => {
       assert.ok((await restesDuCercle(m.c.id)).includes('invitation'));
       assert.equal(await compter('SELECT 1 FROM defi_en_cours WHERE joueur_id = $1', [m.hugo.id]), 1);
+      const place = m.c.membres.get(m.hugo.id);
       const r = await quitter(m.hugo.id, m.c.id);
       assert.deepEqual(r.json.donnees, { quitte: true });
       assert.deepEqual(await restesDuCercle(m.c.id), []);
       assert.ok(!(await toutLeContenu(base, TABLES)).includes(m.c.intitule), 'le nom du cercle ne reste nulle part');
-      assert.deepEqual({ ...await ligne('SELECT joueur_id, parti_le::text AS le FROM depart WHERE cercle_id = $1', [m.c.id]) },
-        { joueur_id: m.hugo.id, le: JOURS.mardi }, 'seul reste son numéro, au journal des départs');
+      assert.deepEqual({ ...await ligne('SELECT membre_id, joueur_id, parti_le::text AS le FROM depart WHERE cercle_id = $1', [m.c.id]) },
+        { membre_id: place, joueur_id: m.hugo.id, le: JOURS.mardi }, 'seul reste son numéro, et celui de sa place, au journal des départs');
       assert.equal(await compter('SELECT 1 FROM defi_en_cours WHERE joueur_id = $1', [m.hugo.id]), 0);
       assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.hugo.id]), 0, 'pas de marque : il garde « Famille »');
       assert.deepEqual((await lire(m.hugo.id, '/api/cercles')).json.donnees.cercles.map((c: { id: string }) => c.id), [m.a.id]);
@@ -915,9 +918,10 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     const sessionDe = (joueur: string) => enTransaction(base.module('comptes'), {}, (c) =>
       ouvrirSession(c, s.config.secretSession as Buffer, joueur, new Date('2027-04-01T00:00:00Z')));
     const compter = async (sql: string, v: unknown[] = []) => (await base.admin.query(sql, v)).rowCount;
-    const journalDesDeparts = async () => (await base.admin.query<{ joueur_id: string; cercle_id: string; le: string }>(
-      'SELECT joueur_id, cercle_id, parti_le::text AS le FROM depart ORDER BY cercle_id')).rows.map((l) => ({ ...l }));
-    const attendus = () => [m.b.id, m.c.id].sort().map((cercle) => ({ joueur_id: m.hugo.id, cercle_id: cercle, le: JOURS.mardi }));
+    const journalDesDeparts = async () => (await base.admin.query<{ membre_id: string; joueur_id: string; cercle_id: string; le: string }>(
+      'SELECT membre_id, joueur_id, cercle_id, parti_le::text AS le FROM depart ORDER BY cercle_id')).rows.map((l) => ({ ...l }));
+    const attendus = () => [m.b, m.c].sort((x, y) => x.id.localeCompare(y.id))
+      .map((k) => ({ membre_id: k.membres.get(m.hugo.id), joueur_id: m.hugo.id, cercle_id: k.id, le: JOURS.mardi }));
     const placesDeHugo = (cercles: string[]) =>
       compter('SELECT 1 FROM membre WHERE joueur_id = $1 AND cercle_id = ANY ($2::uuid[])', [m.hugo.id, cercles]);
 
@@ -954,7 +958,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       for (const sql of ['UPDATE depart SET parti_le = parti_le', 'DELETE FROM depart']) {
         assert.equal(await essai(commeJoueur(base, m.hugo.id, (c) => c.query(sql))), mode === 'roles' ? '42501' : 0, sql);
       }
-      assert.equal(await essai(commeJoueur(base, m.hugo.id, (c) => c.query('INSERT INTO depart (joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3)',
+      assert.equal(await essai(commeJoueur(base, m.hugo.id, (c) => c.query(
+        'INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES (gen_random_uuid(), $1, $2, $3)',
         [m.marie.id, m.a.id, JOURS.mardi]))), '42501', 'une ligne au nom d’un autre');
       for (const module of ['comptes', 'envoi', 'mesures'] as const) {
         assert.equal(await essai(enTransaction(base.module(module), {}, (c) => c.query('SELECT * FROM depart'))), mode === 'roles' ? '42501' : 0, module);
@@ -985,7 +990,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
       const { avantDepart } = creerDeviner({ pools, config: s.config, verificateur: null, journal: creerJournal(() => {}) });
       const tous = { jeu: base.module('jeu'), menage: base.module('menage') };
-      assert.deepEqual(await rejouerLesDeparts(tous, [...lus.departs, { joueur: m.paul.id, cercle: m.a.id, le: JOURS.mardi }], plusTard, avantDepart),
+      assert.deepEqual(await rejouerLesDeparts(tous, [...lus.departs, { membre: randomUUID(), joueur: m.paul.id, cercle: m.a.id, le: JOURS.mardi }], plusTard, avantDepart),
         { refaits: 2, cerclesEffaces: 1 });
       // Geste 4 : vérifier.
       assert.deepEqual(await restesDuJoueur(base.module('menage'), m.paul.id), []);
@@ -1005,6 +1010,127 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(r.json.donnees?.efface, true, r.texte);
       assert.equal(await compter('SELECT 1 FROM depart WHERE joueur_id = $1', [m.hugo.id]), 0);
       assert.deepEqual(await restesDuJoueur(base.module('menage'), m.hugo.id), []);
+    });
+  });
+}
+
+// ------------------------------------------------------------------------------------------------------------------
+// Le rejeu ne retire que la place notée (revue de code du lot 7, second tour, constat 1 ; Juridique,
+// docs/etape-6/rapports/heure-du-depart-juridique.md). Par les vraies routes : « Quitter », et le retour par un lien
+// (`POST /api/inviter`, `POST /api/lien`, les trois textes du défi, `POST /api/rejoindre`) ; une vraie sauvegarde, une
+// vraie restauration. Le lundi, Max quitte « Rejeu » ; le mardi, il y revient par un lien. Le mardi, Noa le quitte et y
+// revient le même jour ; Ivo y entre par un lien. La copie est prise. Puis Ivo quitte le cercle. Restaurée, rejouée :
+// Max et Noa gardent leur nouvelle place ; celle d'Ivo, que la copie contient, est retirée.
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`Le rejeu d’un départ ne retire que la place notée (revue du second tour, constat 1), mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    let dossier = '';
+    let cercle = '';
+    let entree: string[] = [];
+    let lus: { effacements: Effacement[]; departs: Depart[] } = { effacements: [], departs: [] };
+    let bilan: { refaits: number; cerclesEffaces: number } = { refaits: -1, cerclesEffaces: -1 };
+    const J = {} as Record<'Ada' | 'Max' | 'Noa' | 'Ivo', Joueur>;
+    /** Les places de chacun : la première, puis celle du retour. */
+    const places = {} as Record<'Max' | 'Noa' | 'Ivo', string[]>;
+    const copie = () => join(dossier, 'copie.dump');
+    const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date('2027-04-01T00:00:00Z')));
+    const placeDe = async (j: Joueur) => (await base.admin.query<{ id: string }>(
+      'SELECT id FROM membre WHERE joueur_id = $1 AND cercle_id = $2', [j.id, cercle])).rows.map((l) => l.id);
+    const quitter = async (j: Joueur) => {
+      const r = await s.demande('POST', '/api/cercle/quitter', { jeton: await jeton(j), corps: { cercle, confirmation: 'quitter' } });
+      assert.deepEqual(r.json.donnees, { quitte: true }, r.texte);
+    };
+    /** Par le lien d'Ada : le lien, les trois textes du défi, puis Rejoindre. Rend la place neuve. */
+    const parLeLien = async (j: Joueur) => {
+      const inv = await s.demande('POST', '/api/inviter', { jeton: await jeton(J.Ada), corps: { cercle, accordVersion: '1' } });
+      assert.equal(inv.statut, 200, inv.texte);
+      const lien = (inv.json.donnees.lien as string).split('#lien=')[1] as string;
+      const jt = await jeton(j);
+      assert.equal((await s.demande('POST', '/api/lien', { jeton: jt, corps: { jeton: lien } })).json.donnees.etat, 'ouvert');
+      for (const [i, t] of entree.entries()) {
+        const deja = (await base.admin.query('SELECT 1 FROM reponse WHERE joueur_id = $1 AND texte_id = $2', [j.id, t])).rowCount === 1;
+        const r = await s.demande('POST', '/api/entree/repondre', {
+          jeton: jt, corps: { texte: t, reponse: deja ? null : { position: 4, raison: 1 }, pari: 3, jeton: i === 0 ? lien : null } });
+        assert.equal(r.statut, 200, r.texte);
+      }
+      const r = await s.demande('POST', '/api/rejoindre', { jeton: jt, corps: { pseudo: null } });
+      assert.equal(r.json.donnees?.cercle?.id, cercle, r.texte);
+      const [place] = await placeDe(j);
+      return place as string;
+    };
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      s = await serveurDeTest(base, A_PARIS(JOURS.lundi, 10), CLES);
+      for (const nom of ['Ada', 'Max', 'Noa', 'Ivo'] as const) J[nom] = await nouveauJoueur(base, `${nom}-R1`, nom[0] as string);
+      const k = await creerCercle(base, J.Ada, 'Rejeu-R1');
+      cercle = k.id;
+      for (const nom of ['Max', 'Noa'] as const) places[nom] = [await entrer(base, k, await inviter(base, k, J.Ada), J[nom])];
+      const l = (await base.admin.query<{ e1: string; e2: string; e3: string }>(
+        'SELECT entree_1 AS e1, entree_2 AS e2, entree_3 AS e3 FROM cercle WHERE id = $1', [cercle])).rows[0];
+      entree = [l?.e1, l?.e2, l?.e3] as string[];
+      // Ada, l'invitante, a répondu aux trois textes d'entrée : chaque pari du défi se juge sur sa réponse.
+      for (const t of entree) await commeJoueur(base, J.Ada.id, (c) => repondre(c, J.Ada, t, { position: 2, raison: 1 }, 'entree'));
+      dossier = mkdtempSync(join(tmpdir(), 'elenchos-lot7-rejeu-'));
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+      if (dossier !== '') rmSync(dossier, { recursive: true, force: true });
+    });
+
+    test('lundi, Max part ; mardi, il revient par un lien, Noa part et revient, Ivo entre ; la copie ; puis Ivo part', async () => {
+      await quitter(J.Max);
+      s.horloge.regler(A_PARIS(JOURS.mardi, 9));
+      places.Max.push(await parLeLien(J.Max));
+      await quitter(J.Noa);
+      places.Noa.push(await parLeLien(J.Noa));
+      places.Ivo = [await parLeLien(J.Ivo)];
+      assert.notEqual(places.Max[1], places.Max[0], 'chaque entrée crée une place neuve');
+      assert.notEqual(places.Noa[1], places.Noa[0]);
+      execFileSync('pg_dump', ['--dbname', base.url, '--schema', base.schema, '--format', 'custom', '--file', copie()]);
+      s.horloge.regler(A_PARIS(JOURS.mardi, 15));
+      await quitter(J.Ivo);
+      assert.deepEqual((await base.admin.query<{ membre_id: string; joueur_id: string; le: string }>(
+        'SELECT membre_id, joueur_id, parti_le::text AS le FROM depart ORDER BY parti_le, joueur_id')).rows.map((x) => ({ ...x })),
+        [{ membre_id: places.Max[0], joueur_id: J.Max.id, le: JOURS.lundi },
+          ...[{ membre_id: places.Noa[0], joueur_id: J.Noa.id, le: JOURS.mardi }, { membre_id: places.Ivo[0], joueur_id: J.Ivo.id, le: JOURS.mardi }]
+            .sort((x, y) => x.joueur_id.localeCompare(y.joueur_id))],
+        'le journal note la place quittée, et le jour');
+    });
+
+    test('restaurée, la copie ramène Ivo ; rejoués le jeudi, les départs ne refont que le sien', async () => {
+      lus = await lireLesJournaux(base.module('proprietaire'));
+      assert.equal(lus.departs.length, 3);
+      await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
+      execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie()]);
+      assert.deepEqual(await placeDe(J.Ivo), places.Ivo, 'la copie contient la place d’Ivo');
+      const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
+      const { avantDepart } = creerDeviner({ pools, config: s.config, verificateur: null, journal: creerJournal(() => {}) });
+      bilan = await rejouerLesDeparts({ jeu: base.module('jeu'), menage: base.module('menage') }, lus.departs, A_PARIS('2026-10-22', 10), avantDepart);
+      assert.deepEqual(bilan, { refaits: 1, cerclesEffaces: 0 });
+    });
+
+    test('parti le lundi, revenu le mardi par un lien : sa nouvelle place reste', async () => {
+      assert.deepEqual(await placeDe(J.Max), [places.Max[1]]);
+    });
+
+    test('parti et revenu le même jour : sa nouvelle place reste', async () => {
+      assert.deepEqual(await placeDe(J.Noa), [places.Noa[1]]);
+    });
+
+    test('entré, parti, la copie prise entre les deux : sa place est retirée ; une seconde fois, le rejeu ne fait rien', async () => {
+      assert.deepEqual(await placeDe(J.Ivo), []);
+      assert.equal((await base.admin.query('SELECT 1 FROM depart')).rowCount, 3, 'chaque ligne revient au journal');
+      const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
+      const { avantDepart } = creerDeviner({ pools, config: s.config, verificateur: null, journal: creerJournal(() => {}) });
+      assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage: base.module('menage') }, lus.departs, A_PARIS('2026-10-22', 11), avantDepart),
+        { refaits: 0, cerclesEffaces: 0 });
+      assert.deepEqual([await placeDe(J.Max), await placeDe(J.Noa)], [[places.Max[1]], [places.Noa[1]]]);
     });
   });
 }
@@ -1437,7 +1563,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(f.statut, 200, f.texte);
       return { texte: f.json.donnees.contenu as string, json: JSON.parse(f.json.donnees.contenu) as Record<string, any> };
     };
-    const LIGNE = { jour: '2026-10-20', cercle: 'un cercle que tu as quitté, noté sous un identifiant, sans son nom' };
+    const LIGNE = { jour: '2026-10-20', cercle: 'un cercle que tu as quitté, noté sous un identifiant, sans son nom',
+      place: 'ta place dans ce cercle, notée sous un identifiant' };
 
     before(async () => {
       base = await baseDeTest(mode);

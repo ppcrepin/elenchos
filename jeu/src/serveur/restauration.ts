@@ -27,8 +27,9 @@ export async function lireLesJournaux(proprietaire: pg.Pool): Promise<{ effaceme
   return enTransaction(proprietaire, {}, async (c) => ({
     effacements: (await c.query<Effacement>('SELECT joueur_id AS joueur, efface_le::text AS le FROM effacement ORDER BY 2, 1')).rows
       .map((l) => ({ joueur: l.joueur, le: l.le })),
-    departs: (await c.query<Depart>('SELECT joueur_id AS joueur, cercle_id AS cercle, parti_le::text AS le FROM depart ORDER BY 3, 1, 2')).rows
-      .map((l) => ({ joueur: l.joueur, cercle: l.cercle, le: l.le })),
+    departs: (await c.query<Depart>(
+      'SELECT membre_id AS membre, joueur_id AS joueur, cercle_id AS cercle, parti_le::text AS le FROM depart ORDER BY 4, 2, 3, 1')).rows
+      .map((l) => ({ membre: l.membre, joueur: l.joueur, cercle: l.cercle, le: l.le })),
   }), { lectureSeule: true });
 }
 
@@ -47,23 +48,28 @@ export async function rejouerLesEffacements(menage: pg.Pool, effacements: readon
 
 /** Geste 3, ensuite : refait les départs du journal lu au geste 1, après le rejeu des effacements. Chaque ligne revient
  *  au journal avec sa date d'origine, sauf celle d'un joueur effacé (le journal des effacements la remplace). Puis
- *  chaque partant encore membre du cercle restauré en repart, comme par « Quitter » (`partir`), au nom du joueur et à
- *  l'heure `instant` ; un cercle resté sans membre part avec son histoire. Sans effet pour un joueur qui n'est pas (ou
- *  plus) dans le cercle : rejoué, le rejeu ne change rien. `pools` : les modules du jeu et du ménage. `avantDepart` :
- *  l'accroche des départs de Deviner, comme pour la route. Rend le nombre de départs refaits et de cercles effacés. */
+ *  chaque départ dont la copie restaurée contient la place notée est refait, comme par « Quitter » (`partir`), au nom
+ *  du joueur et à l'heure `instant` : cette place-là seulement (revue de code du second tour, constat 1 ; Juridique,
+ *  docs/etape-6/rapports/heure-du-depart-juridique.md). Un joueur revenu dans le cercle par un lien, après son départ, y
+ *  a une autre place : le rejeu la laisse. Sans effet pour une place que la copie ne contient pas : rejoué, le rejeu ne
+ *  change rien. Un cercle resté sans membre part avec son histoire, l'interrupteur des cercles vides allumé
+ *  (src/base/effacement.ts) : comme le ménage, sur l'état de la base, sans rien de noté. `pools` : les modules du jeu
+ *  et du ménage. `avantDepart` : l'accroche des départs de Deviner, comme pour la route. Rend le nombre de départs
+ *  refaits et de cercles effacés. */
 export async function rejouerLesDeparts(pools: { jeu: pg.Pool; menage: pg.Pool }, departs: readonly Depart[], instant: Date,
   avantDepart: AvantDepart): Promise<{ refaits: number; cerclesEffaces: number }> {
   await enTransaction(pools.menage, { instant }, (c) => c.query(
-    `INSERT INTO depart (joueur_id, cercle_id, parti_le)
-       SELECT l.joueur, l.cercle, l.le FROM unnest($1::uuid[], $2::uuid[], $3::date[]) AS l (joueur, cercle, le)
+    `INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le)
+       SELECT l.membre, l.joueur, l.cercle, l.le
+         FROM unnest($1::uuid[], $2::uuid[], $3::uuid[], $4::date[]) AS l (membre, joueur, cercle, le)
         WHERE NOT EXISTS (SELECT 1 FROM effacement e WHERE e.joueur_id = l.joueur)
      ON CONFLICT DO NOTHING`,
-    [departs.map((l) => l.joueur), departs.map((l) => l.cercle), departs.map((l) => l.le)]));
+    [departs.map((l) => l.membre), departs.map((l) => l.joueur), departs.map((l) => l.cercle), departs.map((l) => l.le)]));
   let refaits = 0;
   let cerclesEffaces = 0;
   for (const l of [...departs].sort((x, y) => x.le.localeCompare(y.le))) {
     const quitte = await enTransaction(pools.jeu, { joueur: l.joueur, instant }, (c) =>
-      partir(c, { joueur: l.joueur, cercle: l.cercle, instant, jour: l.le }, avantDepart));
+      partir(c, { joueur: l.joueur, cercle: l.cercle, instant, jour: l.le, membre: l.membre }, avantDepart));
     if (quitte === null) continue;
     refaits += 1;
     if (await effacerCercleQuitte(pools.menage, quitte, instant)) cerclesEffaces += 1;

@@ -140,7 +140,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         [ids.cercleVide]);
 
       // Le journal des départs (lot 7) : un départ du 17 septembre (35 jours le 22 octobre : il part), un du 18 (il reste).
-      await a.query("INSERT INTO depart (joueur_id, cercle_id, parti_le) VALUES ($1, $2, '2026-09-17'), ($1, $2, '2026-09-18')",
+      await a.query(`INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le)
+        VALUES (gen_random_uuid(), $1, $2, '2026-09-17'), (gen_random_uuid(), $1, $2, '2026-09-18')`,
         [m.paul.id, randomUUID()]);
 
       comptes = await compter();
