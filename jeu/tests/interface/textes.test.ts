@@ -145,12 +145,13 @@ test('l’âge minimum, réglé dans textes/age.js seul : le bouton de la carte 
   assert.equal(ligne.includes('sans tes parents'), AGE_MINIMUM === 15);
 });
 
-test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmations.md) : 68 lignes, 6 contacts, le limiteur et le « déjà vu » à leur place, un chemin qui suit les noms de l’application', () => {
+test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmations.md) : 69 lignes, 6 contacts, le limiteur et le « déjà vu » à leur place, un chemin qui suit les noms de l’application', () => {
   type N6 = { enBref: readonly string[]; sections: readonly { titre: string; lignes: readonly string[] }[] };
   const R = TEXTES.reglages as { n6: N6; titre: string; tesDonnees: string; emporter: { lien: string }; finDuTest: { texte: string }; duree: string };
   const lignes = [...R.n6.enBref, ...R.n6.sections.flatMap((x) => x.lignes)];
-  // Les 69 lignes de sortie/juridique.md, 2.1, plus celle du limiteur, moins les deux à condition (TestFlight, « Quitter »).
-  assert.equal(lignes.length, 68);
+  // Les 69 lignes de sortie/juridique.md, 2.1, plus celle du limiteur, moins les deux à condition (TestFlight, « Quitter »),
+  // plus la 2e ligne de « Tes droits », coupée en deux pour l'écran (D-115, point 2 ; test suivant).
+  assert.equal(lignes.length, 69);
   // Le décompte que vérifie aussi `/confidentialite` (tests/socle/pages-sans-base.test.ts).
   assert.equal(lignes.join('\n').split('{contact}').length - 1, 6);
   // Le limiteur (D-077, point 8), entre les copies de secours et la trace de l'hébergeur.
@@ -173,6 +174,22 @@ test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmatio
   const chemin = `${C.onglets.moi} › ${R.titre} › ${R.tesDonnees} › ${R.emporter.lien}`;
   assert.ok(R.finDuTest.texte.endsWith(`Tu n’as rien à faire. Pour garder une copie de tes données, emporte-les avant : ${chemin}.`), R.finDuTest.texte);
   assert.equal(R.duree, 'Elenchos s’arrête le {date}. Ensuite, tout est effacé.');
+});
+
+/** La 2e ligne de « Tes droits », d'un seul tenant, telle qu'elle était avant la coupe (celle de sortie/juridique.md, 2.1,
+ *  aux apostrophes près). */
+const TES_DROITS_2 = 'Si ton compte passe par Apple, « Tout effacer » retire aussi Elenchos de ton compte Apple, quand tu confirmes dans la fenêtre d’Apple. Elenchos reste en revanche dans la liste des connexions de ton compte Apple ou Google, sans aucune donnée du jeu, si ton compte passe par Google, si tu fermes la fenêtre d’Apple, ou si ton compte est effacé après 12 mois sans ouverture. Tu peux l’en retirer toi-même : pour Apple, ouvre les Réglages de l’iPhone et cherche « Se connecter avec Apple » ; pour Google, myaccount.google.com, rubrique « Sécurité », puis les connexions aux applications tierces.';
+
+test('« Tes droits » : la 2e ligne coupée en deux avant « Tu peux l’en retirer toi-même », sans changer un mot (D-115, point 2 ; Juridique, qui-duree-droits-pages-juridique.md, 1.2, point 2)', () => {
+  const R = TEXTES.reglages as { n6: { sections: readonly { titre: string; lignes: readonly string[] }[] } };
+  const droits = R.n6.sections.find((x) => x.titre === 'Tes droits')?.lignes ?? [];
+  const [, premier, second] = droits;
+  assert.ok(premier?.endsWith('après 12 mois sans ouverture.'), premier);
+  assert.ok(second?.startsWith('Tu peux l’en retirer toi-même :'), second);
+  // Recollés d'une espace, les deux morceaux redonnent la ligne d'avant, signe pour signe.
+  assert.equal(`${premier} ${second}`, TES_DROITS_2);
+  assert.ok(droits[0]?.startsWith('Tout effacer, quand tu veux'), 'la 1re ligne ne bouge pas');
+  assert.ok(droits[3]?.startsWith('Pour voir ou emporter tes données'), 'la suite ne bouge pas');
 });
 
 test('« Qui, durée, droits » en pages ne s’allume qu’avec ses onze parties ouvertes (Juridique, qui-duree-droits-pages-juridique.md, 1.2 et 1.4)', async () => {

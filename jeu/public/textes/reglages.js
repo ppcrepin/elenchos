@@ -297,8 +297,11 @@ export const REGLAGES = Object.freeze({
         titre: 'Tes droits',
         lignes: Object.freeze([
           'Tout effacer, quand tu veux : Moi › Réglages › Tout effacer. C’est immédiat dans le jeu, et c’est aussi la façon de retirer ton accord. Tes titres du dimanche et Le Sans-Faute restent dans l’historique du cercle, sous « un ancien membre ». Le Pas de Côté, lui, est effacé. Les copies de secours suivent (voir « Combien de temps »).',
-          // Retouche d'UX gardée : les trois cas en phrases entières, et « 12 mois sans ouverture ».
-          'Si ton compte passe par Apple, « Tout effacer » retire aussi Elenchos de ton compte Apple, quand tu confirmes dans la fenêtre d’Apple. Elenchos reste en revanche dans la liste des connexions de ton compte Apple ou Google, sans aucune donnée du jeu, si ton compte passe par Google, si tu fermes la fenêtre d’Apple, ou si ton compte est effacé après 12 mois sans ouverture. Tu peux l’en retirer toi-même : pour Apple, ouvre les Réglages de l’iPhone et cherche « Se connecter avec Apple » ; pour Google, myaccount.google.com, rubrique « Sécurité », puis les connexions aux applications tierces.',
+          // Retouche d'UX gardée : les trois cas en phrases entières, et « 12 mois sans ouverture ». Coupée en deux avant
+          // « Tu peux l’en retirer toi-même », sans changer un mot (D-115, point 2 ; Juridique,
+          // qui-duree-droits-pages-juridique.md, 1.2, point 2) : entière, elle ne tiendrait pas sur un écran de l'iPhone SE.
+          'Si ton compte passe par Apple, « Tout effacer » retire aussi Elenchos de ton compte Apple, quand tu confirmes dans la fenêtre d’Apple. Elenchos reste en revanche dans la liste des connexions de ton compte Apple ou Google, sans aucune donnée du jeu, si ton compte passe par Google, si tu fermes la fenêtre d’Apple, ou si ton compte est effacé après 12 mois sans ouverture.',
+          'Tu peux l’en retirer toi-même : pour Apple, ouvre les Réglages de l’iPhone et cherche « Se connecter avec Apple » ; pour Google, myaccount.google.com, rubrique « Sécurité », puis les connexions aux applications tierces.',
           'Pour voir ou emporter tes données : Moi › Réglages › Tes données › Emporter mes données. Tu reçois un fichier lisible, et personne d’autre n’ouvre la base pour ça.',
           'Pour changer ton pseudo : Moi › Réglages › Pseudo.',
           'Pour signaler un pseudo, un nom de cercle ou une erreur dans un texte : Moi › Réglages › Signaler un problème.',
