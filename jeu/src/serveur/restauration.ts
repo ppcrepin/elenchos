@@ -6,8 +6,9 @@
 //    tour, constat 2). Les gestes se lancent depuis la version en service, celle qui redémarrera, vérifiée sur le poste
 //    pour tous les gestes (huitième tour, constat 4) ; ni installation ni retour en arrière pendant l'opération ;
 // 1. avant de restaurer, lire les deux journaux de la base perdue (`lireLesJournaux`, sous le rôle propriétaire), la
-//    liste de ses cercles (`lireLesCerclesEnService`, sous le module du ménage) et celle des choix de ses joueurs
-//    (`lireLesChoix`, de même), et les garder hors de la base ; si
+//    liste de ses cercles (`lireLesCerclesEnService`, sous le module du ménage), celle des choix de ses joueurs
+//    (`lireLesChoix`, de même) et celle de ses liens servis et de ses scores du défi encore là (`lireLesLiens`, de même ;
+//    neuvième tour, constat 4), et les garder hors de la base ; si
 //    une de ces lectures échoue, on s'arrête là (restaurer quand même : LISEZMOI, ce qui reste possible) ; le pas 2 les
 //    suit de deux heures au plus ;
 // 2. restaurer la copie, puis, avant tout rejeu, lire ses cercles habités et ses cercles déjà vides
@@ -21,7 +22,8 @@
 // 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`), qui laissent tous deux
 //    les cercles de la liste « en service », même vides ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
 //    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
-//    enfin la carte d'accord que servait la base perdue, rangée comme au démarrage du serveur (`rangerLaCarteEnService` ;
+//    puis le rejeu des liens (`rejouerLesLiens`), qui ferme comme servis les liens que la copie a rouverts et efface les
+//    scores du défi déjà lus depuis (neuvième tour, constat 4) ; enfin la carte d'accord que servait la base perdue, rangée comme au démarrage du serveur (`rangerLaCarteEnService` ;
 //    neuvième tour, constat 1), puis le rejeu des choix (`rejouerLesChoix`), qui supprime les appareils déconnectés ou
 //    retirés depuis la copie et remet les refus posés depuis, ou,
 //    s'il ne peut pas se faire, la décision du porteur de tout déconnecter (`toutDeconnecter`) ;
@@ -35,7 +37,8 @@
 // recopiés de travers ou d'une opération précédente, ils sont refusés, et rien n'est effacé (revue de code du cinquième
 // tour, constat 1 ; sixième tour, constat 3 et remarques). L'outil qui fait ces gestes pour le porteur, chez
 // l'hébergeur, viendra avec son pas-à-pas (P-32) ; ils sont essayés sur une base inventée, avec une vraie sauvegarde et
-// une vraie restauration (tests/socle/quitter.test.ts, tests/socle/restauration-choix.test.ts). Aucune ligne au journal du serveur : les journaux de la base ne
+// une vraie restauration (tests/socle/quitter.test.ts, tests/socle/restauration-choix.test.ts,
+// tests/socle/restauration-liens.test.ts). Aucune ligne au journal du serveur : les journaux de la base ne
 // contiennent que des identifiants tirés au hasard et des jours, et rien de cela n'en sort.
 
 import { createHash } from 'node:crypto';
@@ -130,7 +133,7 @@ function instantLisible(x: unknown): x is string {
 
 /** L'empreinte d'une liste ou d'un journal : sa sorte, la date de sa lecture, son nombre d'éléments, et ses éléments
  *  rangés. */
-function empreinteDe(sorte: SorteDeListe | SorteDeJournal | 'choix', lecture: string, elements: readonly string[]): string {
+function empreinteDe(sorte: SorteDeListe | SorteDeJournal | 'choix' | 'liens', lecture: string, elements: readonly string[]): string {
   return createHash('sha256')
     .update(['elenchos-restauration', sorte, lecture, String(elements.length), ...[...elements].sort()].join('\n')).digest('hex');
 }
@@ -366,6 +369,78 @@ export async function rangerLaCarteEnService(proprietaire: pg.Pool, choix: Choix
   return enregistrerLaCarte(proprietaire, carte);
 }
 
+/** Les parties de la liste des liens : les liens servis dans la base perdue (`servis`, ceux dont l'heure de liaison
+ *  est remplie), et les liens dont le score du défi y était encore (`scores`, pas encore lu). Chacun par le seul numéro
+ *  de sa ligne (`invitation.id`, tiré au hasard à sa création). */
+const PARTIES_DES_LIENS = ['servis', 'scores'] as const;
+type PartieDesLiens = (typeof PARTIES_DES_LIENS)[number];
+
+/** Geste 1, aussi : la liste des liens de la base perdue (revue de code du neuvième tour, constat 4 et point 10). La
+ *  copie rouvre un lien servi depuis : par une personne arrivée depuis, ou par un compte déjà dans la copie ; qui en
+ *  garde l'adresse y entre, et lit les trois réponses de l'invitant, alors que le lien « ne sert qu'une fois ». Elle
+ *  ramène aussi le score d'un défi déjà lu, et avec lui l'annonce et le miroir : l'invitant revoit l'annonce, et rejoue
+ *  le miroir, donc revoit les trois réponses de l'invitée. **Seulement des numéros de lignes** : jamais l'empreinte d'un
+ *  lien, un score, une heure ni un joueur. Étiquetée comme la liste des choix (sa sorte « liens », la date de sa
+ *  lecture, son nombre, son empreinte), et gardée de même, dans le fichier des listes, effacé au pas 5. */
+export type LiensLus = {
+  readonly sorte: 'liens';
+  readonly lecture: string;
+  /** Le nombre de numéros, les deux parties comprises. */
+  readonly nombre: number;
+  readonly empreinte: string;
+} & { readonly [P in PartieDesLiens]: readonly string[] };
+
+const NOM_DES_LIENS = 'la liste des liens';
+
+function elementsDesLiens(parties: Record<PartieDesLiens, readonly string[]>): string[] {
+  return PARTIES_DES_LIENS.flatMap((k) => parties[k].map((id) => `${k} ${id}`));
+}
+
+function etiqueterLesLiens(parties: Record<PartieDesLiens, readonly string[]>, lecture: Date): LiensLus {
+  const quand = lecture.toISOString();
+  const ranges = Object.fromEntries(PARTIES_DES_LIENS.map((k) => [k, [...parties[k]].sort()])) as Record<PartieDesLiens, string[]>;
+  const elements = elementsDesLiens(ranges);
+  return { sorte: 'liens', lecture: quand, nombre: elements.length, empreinte: empreinteDe('liens', quand, elements), ...ranges };
+}
+
+/** Vérifie une liste des liens reçue. Lève une erreur au premier défaut : comme pour la liste des choix. */
+function verifierLesLiens(liens: unknown): LiensLus {
+  const nom = NOM_DES_LIENS;
+  if (liens === null || typeof liens !== 'object' || Array.isArray(liens)) refuser(`${nom} n’est pas une liste étiquetée`);
+  const l = liens as Record<string, unknown>;
+  if (Object.keys(l).sort().join(',') !== ['empreinte', 'lecture', 'nombre', 'sorte', ...PARTIES_DES_LIENS].sort().join(',')) {
+    refuser(`${nom} n’a pas la forme d’une liste étiquetée`);
+  }
+  if (l.sorte !== 'liens') refuser(`${nom} attendue, une liste « ${String(l.sorte)} » reçue : deux listes ont-elles été échangées ?`);
+  const parties = {} as Record<PartieDesLiens, string[]>;
+  for (const k of PARTIES_DES_LIENS) {
+    const ids = l[k];
+    if (!Array.isArray(ids) || !ids.every((x): x is string => typeof x === 'string' && IDENTIFIANT.test(x))) {
+      refuser(`${nom} contient un numéro qui n’a pas la forme d’un identifiant`);
+    }
+    if (new Set(ids).size !== ids.length) refuser(`${nom} contient deux fois le même numéro`);
+    parties[k] = [...ids].sort();
+  }
+  if (!instantLisible(l.lecture)) refuser(`${nom} n’a pas une date de lecture lisible`);
+  const elements = elementsDesLiens(parties);
+  if (l.nombre !== elements.length) refuser(`${nom} annonce ${String(l.nombre)} numéros et en contient ${elements.length} : a-t-elle été coupée ?`);
+  if (l.empreinte !== empreinteDe('liens', l.lecture, elements)) refuser(`${nom} ne correspond plus à son empreinte : elle a changé depuis sa lecture`);
+  return { sorte: 'liens', lecture: l.lecture, nombre: elements.length, empreinte: l.empreinte as string, ...parties };
+}
+
+/** Geste 1, aussi : la liste des liens de la base perdue, AVANT de restaurer. `menage` : le module du ménage, qui voit
+ *  tous les liens ; sous un autre, une erreur. `lecture` : comme pour `lireLesJournaux`. */
+export async function lireLesLiens(menage: pg.Pool, lecture: Date = new Date()): Promise<LiensLus> {
+  return enTransaction(menage, {}, async (c) => {
+    await exigerLeMenage(c, 'la liste des liens');
+    const ids = async (sql: string) => (await c.query<{ id: string }>(sql)).rows.map((l) => l.id);
+    return etiqueterLesLiens({
+      servis: await ids('SELECT id FROM invitation WHERE lie_le IS NOT NULL ORDER BY id'),
+      scores: await ids('SELECT id FROM invitation WHERE score_entree IS NOT NULL ORDER BY id'),
+    }, lecture);
+  }, { lectureSeule: true });
+}
+
 /** Les deux listes de la copie, lues au geste 2. */
 export type ListesDeLaCopie = { readonly habites: ListeDeCercles<'habites'>; readonly dejaVides: ListeDeCercles<'deja_vides'> };
 
@@ -489,13 +564,14 @@ function verifierLesDemandes(expres: unknown): DemandesExpresses {
   return expres as DemandesExpresses;
 }
 
-/** Ce que reçoivent le passage à blanc, l'effacement des cercles disparus, le rejeu des choix et la vérification : les
- *  deux journaux, la liste « en service » et la liste des choix lus au geste 1, les deux listes de la copie lues au
- *  geste 2, et les demandes expresses. */
+/** Ce que reçoivent le passage à blanc, l'effacement des cercles disparus, le rejeu des liens, le rejeu des choix et la
+ *  vérification : les deux journaux, la liste « en service », la liste des choix et la liste des liens lus au geste 1,
+ *  les deux listes de la copie lues au geste 2, et les demandes expresses. */
 export type ListesDeLaRestauration = ListesDeLaCopie & {
   readonly journaux: JournauxLus;
   readonly enService: ListeDeCercles<'en_service'>;
   readonly choix: ChoixLus;
+  readonly liens: LiensLus;
   readonly expres?: DemandesExpresses;
 };
 
@@ -527,8 +603,8 @@ async function rejeuxPasFaits(c: pg.ClientBase, j: { readonly effacements: reado
 export type PassageABlanc = {
   readonly vises: ListeDeCercles<'vises'>;
   readonly lectures: {
-    readonly effacements: string; readonly departs: string; readonly enService: string; readonly choix: string; readonly habites: string;
-    readonly dejaVides: string;
+    readonly effacements: string; readonly departs: string; readonly enService: string; readonly choix: string; readonly liens: string;
+    readonly habites: string; readonly dejaVides: string;
   };
   readonly nombres: {
     readonly copie: number; readonly enService: number; readonly absentsDuService: number; readonly dejaPartis: number; readonly vises: number;
@@ -540,6 +616,7 @@ type EtatDesCercles = {
   readonly journaux: JournauxLus;
   readonly enService: ListeDeCercles<'en_service'>;
   readonly choix: ChoixLus;
+  readonly liens: LiensLus;
   readonly habites: ListeDeCercles<'habites'>;
   readonly dejaVides: ListeDeCercles<'deja_vides'>;
   readonly expres: DemandesExpresses;
@@ -561,9 +638,9 @@ type EtatDesCercles = {
  *  n'existe plus, et une liste « en service » ne se relit pas. */
 const ECART_MAXIMAL_DES_LECTURES_MS = 2 * 60 * 60 * 1000;
 
-const DE_LA_LECTURE: Record<'effacements' | 'departs' | 'en_service' | 'choix', string> = {
+const DE_LA_LECTURE: Record<'effacements' | 'departs' | 'en_service' | 'choix' | 'liens', string> = {
   effacements: 'du journal des effacements', departs: 'du journal des départs', en_service: 'de la liste « en service »',
-  choix: 'de la liste des choix',
+  choix: 'de la liste des choix', liens: 'de la liste des liens',
 };
 
 /** Chaque lecture du pas 1 précède celles du pas 2, de deux heures au plus. */
@@ -597,13 +674,14 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
   const journaux = { effacements: verifierLeJournal(j.effacements, 'effacements'), departs: verifierLeJournal(j.departs, 'departs') };
   const enService = verifierLaListe(listes.enService, 'en_service');
   const choix = verifierLesChoix(listes.choix);
+  const liens = verifierLesLiens(listes.liens);
   const habites = verifierLaListe(listes.habites, 'habites');
   const dejaVides = verifierLaListe(listes.dejaVides, 'deja_vides');
   const expres = verifierLesDemandes(listes.expres);
   if (habites.lecture !== dejaVides.lecture) {
     refuser(`les deux listes de la copie n’ont pas la même date de lecture (${habites.lecture}, ${dejaVides.lecture}) : elles viennent d’une seule lecture, \`lireLesCerclesDeLaCopie\``);
   }
-  verifierLesLectures([journaux.effacements, journaux.departs, enService, choix], [habites, dejaVides]);
+  verifierLesLectures([journaux.effacements, journaux.departs, enService, choix, liens], [habites, dejaVides]);
   if (expres.videsHorsService === true && !cerclesVidesEffaces()) {
     refuser('« videsHorsService » est refusé : l’interrupteur des cercles vides est éteint (src/base/effacement.ts), et un cercle déjà vide dans la copie n’a pas pu être effacé en service');
   }
@@ -626,7 +704,7 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
   if (habitesHors.length === 0 && expres.habitesHorsService === true) refuser('« habitesHorsService » est demandé sans objet');
   const videsHors = cercles.filter((l) => l.membres === 0 && !S.has(l.id) && V.has(l.id)).map((l) => l.id);
   if (videsHors.length === 0 && expres.videsHorsService === true) refuser('« videsHorsService » est demandé sans objet');
-  return { journaux, enService, choix, habites, dejaVides, expres, cercles, habitesHors, videsHors };
+  return { journaux, enService, choix, liens, habites, dejaVides, expres, cercles, habitesHors, videsHors };
 }
 
 /** Les cercles que vise l'effacement des cercles disparus, après toutes les gardes. Dans une transaction du ménage déjà
@@ -635,7 +713,7 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
  *  de la liste « en service » sans `habitesHorsService`, ou un cercle déjà vide dans la copie absent d'elle sans
  *  `videsHorsService` (revue de code du cinquième tour, constat 1). */
 async function cerclesVises(c: pg.ClientBase, listes: ListesDeLaRestauration): Promise<PassageABlanc> {
-  const { journaux, enService, choix, habites, dejaVides, expres, cercles, habitesHors, videsHors } =
+  const { journaux, enService, choix, liens, habites, dejaVides, expres, cercles, habitesHors, videsHors } =
     await lesListesEtLaBase(c, listes, 'l’effacement des cercles disparus');
   const pas = await rejeuxPasFaits(c, { effacements: journaux.effacements.lignes, departs: journaux.departs.lignes });
   if (pas.effaces.length > 0 || pas.places.length > 0) {
@@ -657,7 +735,7 @@ async function cerclesVises(c: pg.ClientBase, listes: ListesDeLaRestauration): P
     vises: etiqueter('vises', vises, new Date()),
     lectures: {
       effacements: journaux.effacements.lecture, departs: journaux.departs.lecture, enService: enService.lecture,
-      choix: choix.lecture, habites: habites.lecture, dejaVides: dejaVides.lecture,
+      choix: choix.lecture, liens: liens.lecture, habites: habites.lecture, dejaVides: dejaVides.lecture,
     },
     nombres: {
       copie: habites.nombre + dejaVides.nombre, enService: enService.nombre,
@@ -693,6 +771,42 @@ export async function effacerLesCerclesDisparus(menage: pg.Pool, listes: ListesD
     const confirmes = verifierLaListe(listes.confirmes, 'vises');
     if (confirmes.ids.join(',') !== vises.ids.join(',')) refuser('les cercles visés ne sont plus ceux du passage à blanc');
     return vises.nombre === 0 ? 0 : effacerLesCerclesVides(c, vises.ids);
+  });
+}
+
+/** Ce que rend le rejeu des liens : les liens fermés, les scores effacés, et les miroirs partis avec eux. */
+export type LiensRejoues = { readonly liensFermes: number; readonly scoresEffaces: number; readonly miroirsEffaces: number };
+
+/** Geste 3, après l'effacement des cercles disparus : le rejeu des liens (revue de code du neuvième tour, constat 4).
+ *  De l'ordre de « rétablir une coupure », dans un seul sens, inscrit ici : il ferme et il efface, et ne crée ni ne
+ *  rouvre jamais rien ; il ne relie aucun lien à personne.
+ *  - Les liens servis : chaque lien de la liste (`listes.liens.servis`, geste 1) encore ouvert dans la base restaurée
+ *    est fermé comme servi, de la façon dont un départ ferme le lien de l'invité qui part (le déclencheur
+ *    `membre_avant_depart`) : son heure de liaison devient le 1er janvier 1970, et il ne désigne personne. Le jeu le
+ *    lit « déjà servi », pour tous, y compris pour la personne qui l'avait servi depuis la copie ; le ménage efface,
+ *    à son passage, un défi en cours qui le suivait ; l'invitant peut en envoyer un autre. Un lien servi par une
+ *    personne arrivée depuis la copie, comme par un compte déjà dans la copie : le même geste.
+ *  - Les scores déjà lus : chaque score de la base restaurée absent de la liste (`listes.liens.scores`) est effacé, comme
+ *    l'efface la lecture de l'annonce (`oublier_scores`) ; le miroir part avec lui (déclencheur `miroir_apres_score`).
+ *    L'annonce, qui se lit sur le score, ne revient pas. Un score absent de la base perdue a été effacé en service : par
+ *    la lecture de l'annonce, le ménage, une arrivée qui ne s'annonce pas, ou un départ.
+ *  Les mêmes listes et les mêmes demandes que la vérification, avec les mêmes gardes communes (`lesListesEtLaBase`) ; et
+ *  refusé, sans rien changer, si les deux rejeux ne sont pas faits en entier. En une transaction du ménage, à l'heure
+ *  `instant`. Rejoué, sans effet. `menage` : le module du ménage ; sous un autre, une erreur. */
+export async function rejouerLesLiens(menage: pg.Pool, listes: ListesDeLaRestauration, instant: Date): Promise<LiensRejoues> {
+  return enTransaction(menage, { instant }, async (c) => {
+    const { journaux, liens } = await lesListesEtLaBase(c, listes, 'le rejeu des liens');
+    const pas = await rejeuxPasFaits(c, { effacements: journaux.effacements.lignes, departs: journaux.departs.lignes });
+    if (pas.effaces.length > 0 || pas.places.length > 0) {
+      refuser(`les rejeux ne sont pas faits en entier (${pas.effaces.length} joueurs à effacer, ${pas.places.length} départs à refaire) : le rejeu des liens vient après eux`);
+    }
+    const miroirs = async () => (await c.query<{ n: number }>('SELECT count(*)::int AS n FROM miroir')).rows[0]?.n ?? 0;
+    const avant = await miroirs();
+    const fermes = (await c.query(`UPDATE invitation SET lie_le = timestamptz 'epoch'
+      WHERE id = ANY ($1::uuid[]) AND lie_le IS NULL`, [liens.servis])).rowCount ?? 0;
+    const scores = (await c.query(`UPDATE invitation SET score_entree = NULL
+      WHERE score_entree IS NOT NULL AND NOT (id = ANY ($1::uuid[]))`, [liens.scores])).rowCount ?? 0;
+    return { liensFermes: fermes, scoresEffaces: scores, miroirsEffaces: avant - (await miroirs()) };
   });
 }
 
@@ -824,6 +938,12 @@ export type Verification = {
    *  un accord y paraît à jour alors qu'il ne l'était pas, et une marque de la carte manquante ne se voit pas (revue de
    *  code du neuvième tour, constat 1). */
   readonly carteEnService: boolean;
+  /** Liens servis dans la base perdue (la liste des liens), ouverts dans la base : rouverts par la copie ; le rejeu
+   *  des liens n'est pas fait (revue de code du neuvième tour, constat 4). */
+  readonly liensRouverts: number;
+  /** Scores du défi en base absents de la liste des liens : déjà lus, ou effacés en service, revenus avec la copie, et
+   *  avec eux l'annonce et le miroir ; de même. */
+  readonly scoresDejaLus: number;
 };
 
 /** Les joueurs du journal des effacements pas encore en ordre : ceux que `rejeuxPasFaits` a rendus, et ceux dont une
@@ -860,7 +980,7 @@ export async function verifierLesRejeux(menage: pg.Pool, journaux: JournauxLus):
  *  `menage` : le module du ménage ; sous un autre, une erreur. */
 export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLaRestauration): Promise<Verification> {
   const r = await enTransaction(menage, {}, async (c) => {
-    const { journaux, enService, choix, habites, dejaVides, expres, cercles, habitesHors, videsHors } = await lesListesEtLaBase(c, listes, 'la vérification');
+    const { journaux, enService, choix, liens, habites, dejaVides, expres, cercles, habitesHors, videsHors } = await lesListesEtLaBase(c, listes, 'la vérification');
     const S = new Set(enService.ids);
     const V = new Set(dejaVides.ids);
     const enBase = new Set(cercles.map((l) => l.id));
@@ -868,7 +988,10 @@ export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLa
       `SELECT count(*)::int AS n FROM ${table} WHERE NOT (id = ANY ($1::uuid[]))`, [garder])).rows[0]?.n ?? 0;
     const manquants = async (ids: readonly string[], manque: string) => (await c.query<{ n: number }>(
       `SELECT count(*)::int AS n FROM joueur j WHERE j.id = ANY ($1::uuid[]) AND ${manque}`, [ids])).rows[0]?.n ?? 0;
+    const compte = async (sql: string, ids: readonly string[]) => (await c.query<{ n: number }>(sql, [ids])).rows[0]?.n ?? 0;
     return {
+      liensRouverts: await compte('SELECT count(*)::int AS n FROM invitation WHERE id = ANY ($1::uuid[]) AND lie_le IS NULL', liens.servis),
+      scoresDejaLus: await compte('SELECT count(*)::int AS n FROM invitation WHERE score_entree IS NOT NULL AND NOT (id = ANY ($1::uuid[]))', liens.scores),
       carteEnService: await carteEnService(c, choix),
       refusPasRetablis: await manquants(choix.mesuresRefusees, 'NOT EXISTS (SELECT 1 FROM mesures_refusees r WHERE r.joueur_id = j.id)')
         + await manquants(choix.messagesCoupes, 'NOT EXISTS (SELECT 1 FROM message_coupe m WHERE m.joueur_id = j.id)')
@@ -885,12 +1008,13 @@ export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLa
   const avecRestes = await effacesAvecRestes(menage, r.pas.effaces, r.effacements);
   const ok = avecRestes.size === 0 && r.pas.places.length === 0 && r.revenusVides.length === 0 && r.effacesEnService.length === 0
     && r.sessionsHorsChoix === 0 && r.abonnementsHorsChoix === 0 && r.refusPasRetablis === 0 && r.carteEnService
+    && r.liensRouverts === 0 && r.scoresDejaLus === 0
     && (r.videsDeLaCopieHorsService.length === 0 || r.expres.videsHorsService === true)
     && (r.habitesHorsService.length === 0 || r.expres.habitesHorsService === true);
   return {
     ok, effacesPasEnOrdre: avecRestes.size, departsPasFaits: r.pas.places.length, revenusVides: r.revenusVides,
     videsDeLaCopieHorsService: r.videsDeLaCopieHorsService, habitesHorsService: r.habitesHorsService, effacesEnService: r.effacesEnService,
     sessionsHorsChoix: r.sessionsHorsChoix, abonnementsHorsChoix: r.abonnementsHorsChoix, refusPasRetablis: r.refusPasRetablis,
-    carteEnService: r.carteEnService,
+    carteEnService: r.carteEnService, liensRouverts: r.liensRouverts, scoresDejaLus: r.scoresDejaLus,
   };
 }

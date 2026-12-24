@@ -25,7 +25,7 @@ import type { EnvoyeurWeb } from '../../src/serveur/message-web.ts';
 import { creerPlanificateur } from '../../src/serveur/planificateur.ts';
 import type { AvantDepart } from '../../src/serveur/routes/reglages.ts';
 import {
-  effacerLesCerclesDisparus, lireLesCerclesDeLaCopie, lireLesCerclesEnService, lireLesChoix, lireLesJournaux, rangerLaCarteEnService,
+  effacerLesCerclesDisparus, lireLesCerclesDeLaCopie, lireLesCerclesEnService, lireLesChoix, lireLesJournaux, lireLesLiens, rangerLaCarteEnService,
   rejouerLesChoix, rejouerLesDeparts, rejouerLesEffacements, toutDeconnecter, verifierLaRestauration, viserLesCerclesDisparus,
   type ChoixLus, type ListesDeLaRestauration,
 } from '../../src/serveur/restauration.ts';
@@ -79,7 +79,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     /** Le pas 1, sur la base telle qu'elle est (la base perdue). */
     const pas1 = async (lecture?: Date) => ({
       journaux: await lireLesJournaux(base.module('proprietaire'), lecture), enService: await lireLesCerclesEnService(menage(), lecture),
-      choix: await lireLesChoix(menage(), lecture),
+      choix: await lireLesChoix(menage(), lecture), liens: await lireLesLiens(menage(), lecture),
     });
     /** Une scène entière : sauvegarder ; `apres` se joue sur la base perdue ; le pas 1 ; restaurer ; les listes de la
      *  copie ; les deux rejeux et l'effacement des cercles disparus (rien à faire ici ; la carte de la base est déjà
@@ -174,7 +174,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         await existe('abonnement', eli.abonnement)], [false, false, true, true]);
       assert.deepEqual(await verifierLaRestauration(menage(), listes), {
         ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [],
-        effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0, refusPasRetablis: 0, carteEnService: true,
+        effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0, refusPasRetablis: 0, carteEnService: true, liensRouverts: 0, scoresDejaLus: 0,
       });
       assert.deepEqual(await rejouerLesChoix(pools(), listes, plusTard), AUCUN, 'rejoué, sans effet');
     });
@@ -356,6 +356,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     };
     const pas1 = async () => ({
       journaux: await lireLesJournaux(base.module('proprietaire')), enService: await lireLesCerclesEnService(menage()), choix: await lireLesChoix(menage()),
+      liens: await lireLesLiens(menage()),
     });
     /** Le filtre du message de 18h, tel que l'envoi le lit : vrai, le message ne part pas vers ce joueur. */
     const carteRefusee = async (j: Joueur) => (await enTransaction(base.module('envoi'), {}, (c) =>
@@ -469,7 +470,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal((await base.admin.query('SELECT 1 FROM joueur WHERE id = $1', [nina.id])).rowCount, 0, 'rien pour Nina');
       assert.deepEqual(await verifierLaRestauration(menage(), listes), {
         ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [],
-        effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0, refusPasRetablis: 0, carteEnService: true,
+        effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0, refusPasRetablis: 0, carteEnService: true, liensRouverts: 0, scoresDejaLus: 0,
       });
       assert.deepEqual(await rejouerLesChoix(pools(), listes, plusTard), { ...AUCUN, sansJoueur: 1 }, 'rejoué, sans effet');
       // Ce que chacun voit dans ses Réglages (des sessions ouvertes après la vérification).

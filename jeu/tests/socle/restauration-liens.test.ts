@@ -1,0 +1,306 @@
+// Le rejeu des liens après une restauration (revue de code du lot 7, neuvième tour, constat 4 et point 10). Une copie
+// restaurée rouvre un lien servi depuis, par une personne arrivée depuis comme par un compte déjà dans la copie : qui en
+// garde l'adresse y entre, et lit les trois réponses de l'invitant. Elle ramène aussi le score d'un défi déjà lu, et
+// avec lui l'annonce et le miroir. Le rejeu des liens lit, sur la base perdue, les seuls numéros des liens servis et
+// des scores encore là ; dans la base restaurée, il ferme comme servis les liens de la liste encore ouverts, et efface
+// les scores absents de la liste ; il ne crée ni ne rouvre jamais rien.
+//
+// Chaque scène se joue avec une vraie sauvegarde et une vraie restauration (`pg_dump`, `pg_restore`), dans les deux
+// modes, et chaque lien se lit par le serveur, comme l'application le lit. Données inventées.
+
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, describe, test } from 'node:test';
+import { lotInvente } from '../../outils/lot-invente.ts';
+import { enTransaction } from '../../src/base/connexion.ts';
+import { passerLeMenage } from '../../src/base/menage.ts';
+import { composerLaCarte, enregistrerLaCarte } from '../../src/serveur/accord.ts';
+import type { ModeRoles } from '../../src/serveur/config.ts';
+import { b64url, type ReponseClaire } from '../../src/serveur/crypto.ts';
+import { instantParis } from '../../src/serveur/horloge.ts';
+import { empreinteDuLien } from '../../src/serveur/routes/entree.ts';
+import type { AvantDepart } from '../../src/serveur/routes/reglages.ts';
+import {
+  effacerLesCerclesDisparus, lireLesCerclesDeLaCopie, lireLesCerclesEnService, lireLesChoix, lireLesJournaux, lireLesLiens,
+  rangerLaCarteEnService, rejouerLesChoix, rejouerLesDeparts, rejouerLesEffacements, rejouerLesLiens, verifierLaRestauration,
+  viserLesCerclesDisparus, type LiensLus, type ListesDeLaRestauration,
+} from '../../src/serveur/restauration.ts';
+import { ouvrirSession } from '../../src/serveur/sessions.ts';
+import { importerLot } from '../../src/serveur/textes.ts';
+import { baseDeTest, CLE_REPONSES_TEST, commeJoueur, creerCercle, inviter, nouveauJoueur, repondre, type BaseDeTest, type Cercle, type Joueur } from './aides.ts';
+import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+
+const PREMIER_JOUR = '2027-02-08';
+const MERCREDI_11H = instantParis('2027-02-10', 11, 0);
+const RESPONSABLE = 'Prénom Testeur-L10';
+/** Aucune manche dans ces bases : l'accroche des départs n'est jamais appelée. */
+const jamais: AvantDepart = () => Promise.reject(new Error('jamais appelée'));
+const RIEN = { liensFermes: 0, scoresEffaces: 0, miroirsEffaces: 0 };
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`Le rejeu des liens : les liens servis et les annonces lues depuis la copie (revue du neuvième tour, constat 4), mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    let dossier = '';
+    const J = {} as Record<'thomas' | 'lea' | 'nina' | 'hugo', Joueur>;
+    /** Les sessions de Thomas et de Léa, ouvertes avant toute copie : dans la copie, et dans la liste des choix. Une
+     *  session ouverte après la restauration serait, pour la vérification, une session hors de la liste. */
+    const jeton = {} as Record<'thomas' | 'lea', string>;
+    let famille: Cercle;
+    const plusTard = new Date(MERCREDI_11H.getTime() + 3_600_000);
+    const menage = () => base.module('menage');
+    const sessionDe = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date(MERCREDI_11H.getTime() + 60 * 86_400_000)));
+    const demande = (jeton: string | null, methode: 'GET' | 'POST', chemin: string, corps?: unknown) =>
+      s.demande(methode, chemin, { ...(jeton ? { jeton } : {}), ...(corps === undefined ? {} : { corps }) });
+    /** Un lien de Thomas pour « Famille », par la route : son jeton (la partie après « #lien= »). */
+    const lienDe = async (j: Joueur) => {
+      const r = await demande(jeton[j === J.lea ? 'lea' : 'thomas'], 'POST', '/api/inviter', { cercle: famille.id, accordVersion: '1' });
+      assert.equal(r.statut, 200, r.texte);
+      return (r.json.donnees.lien as string).split('#lien=')[1] as string;
+    };
+    /** Ce que le serveur dit d'un lien, à qui en a l'adresse (sans session, ou avec la sienne). */
+    const etatDuLien = async (lien: string, jeton: string | null = null) =>
+      (await demande(jeton, 'POST', '/api/lien', { jeton: lien })).json.donnees.etat as string;
+    /** Accepter la carte par ce lien, comme une personne qui arrive : sa session, ou le code du refus. */
+    const accepter = async (lien: string) => {
+      const carte = (await demande(null, 'GET', '/api/accord')).json.donnees;
+      const r = await demande(null, 'POST', '/api/accord', { version: carte.version, empreinte: carte.empreinte, quinzeAnsEtPlus: true, jeton: lien });
+      return r.statut === 200 ? { jeton: r.json.donnees.jeton as string } : { refus: r.json.erreur as string };
+    };
+    /** Le pas 1, sur la base telle qu'elle est (la base perdue). */
+    const pas1 = async (lecture?: Date) => ({
+      journaux: await lireLesJournaux(base.module('proprietaire'), lecture), enService: await lireLesCerclesEnService(menage(), lecture),
+      choix: await lireLesChoix(menage(), lecture), liens: await lireLesLiens(menage(), lecture),
+    });
+    /** Sauvegarder ; `apres` se joue sur la base perdue ; le pas 1 ; restaurer ; les listes de la copie ; les deux
+     *  rejeux, l'effacement des cercles disparus et la carte (rien à faire ici). Rend le pas 1 et les listes. */
+    const restaurer = async (nom: string, apres: () => Promise<void>) => {
+      const copie = join(dossier, `${nom}.dump`);
+      execFileSync('pg_dump', ['--dbname', base.url, '--schema', base.schema, '--format', 'custom', '--file', copie]);
+      await apres();
+      const lu = await pas1();
+      await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
+      execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie]);
+      const listes: ListesDeLaRestauration = { ...lu, ...(await lireLesCerclesDeLaCopie(menage())) };
+      assert.deepEqual(await rejouerLesEffacements(menage(), lu.journaux.effacements, plusTard, lu.enService), []);
+      assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage: menage() }, lu.journaux.departs, plusTard, lu.enService, jamais),
+        { refaits: 0, cerclesEffaces: 0 });
+      const p = await viserLesCerclesDisparus(menage(), listes);
+      assert.equal(await effacerLesCerclesDisparus(menage(), { ...listes, confirmes: p.vises }, plusTard), 0);
+      assert.equal(await rangerLaCarteEnService(base.module('proprietaire'), lu.choix, RESPONSABLE), 1);
+      return { lu, listes };
+    };
+    /** La vérification, réduite à ce que ces scènes regardent ; `autres` : ce qu'elle trouve d'autre (rien, ici). */
+    const verifier = async (listes: ListesDeLaRestauration) => {
+      const v = await verifierLaRestauration(menage(), listes);
+      const autres = Object.entries(v).filter(([k, x]) => !['ok', 'liensRouverts', 'scoresDejaLus', 'carteEnService'].includes(k)
+        && (Array.isArray(x) ? x.length > 0 : x !== 0));
+      assert.deepEqual([autres, v.carteEnService], [[], true], 'la vérification ne trouve rien d’autre');
+      return { ok: v.ok, liensRouverts: v.liensRouverts, scoresDejaLus: v.scoresDejaLus };
+    };
+    /** Ce que Thomas voit à l'accueil : ses annonces d'arrivée, par leur pseudo, et s'il y a un miroir à jouer. */
+    const annoncesDeThomas = async () => {
+      const a = (await demande(jeton.thomas, 'GET', '/api/etat')).json.donnees.annonces as { visage: { pseudo: string }; aDeviner: boolean }[];
+      const m = await demande(jeton.thomas, 'GET', '/api/miroir');
+      return { annonces: a.map((x) => `${x.visage.pseudo}${x.aDeviner ? ' (miroir)' : ''}`), miroir: m.statut === 200 ? m.json.donnees.etat as string : m.json.erreur as string };
+    };
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      const lot = lotInvente({ premierJour: PREMIER_JOUR });
+      const r = await importerLot(base.module('proprietaire'), {
+        octets: Buffer.from(JSON.stringify(lot)), confirmations: new Set(), premierJour: PREMIER_JOUR, maintenant: MERCREDI_11H, enLigne: false,
+      });
+      assert.equal(r.issue, 'importe');
+      assert.equal(await enregistrerLaCarte(base.module('proprietaire'), composerLaCarte(RESPONSABLE)), 1);
+      s = await serveurDeTest(base, MERCREDI_11H, { CLE_REPONSES: b64url(CLE_REPONSES_TEST), RESPONSABLE });
+      dossier = mkdtempSync(join(tmpdir(), 'elenchos-lot7-liens-'));
+      for (const [nom, pseudo] of [['thomas', 'Thomas-L10'], ['lea', 'Lea-L10'], ['nina', 'Nina-L10'], ['hugo', 'Hugo-L10']] as const) {
+        J[nom] = await nouveauJoueur(base, pseudo, pseudo.charAt(0));
+      }
+      const entree: ReponseClaire[] = [{ position: 2, raison: 1 }, { position: 3, raison: 0 }, { position: 5, raison: 2 }];
+      for (const j of [J.thomas, J.lea]) {
+        await commeJoueur(base, j.id, async (c) => {
+          for (const [i, t] of ['T01', 'T02', 'T03'].entries()) await repondre(c, j, t, entree[i] as ReponseClaire, 'entree');
+        }, undefined, MERCREDI_11H);
+      }
+      famille = await creerCercle(base, J.thomas, 'Famille-L10');
+      jeton.thomas = await sessionDe(J.thomas);
+      jeton.lea = await sessionDe(J.lea);
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+      if (dossier !== '') rmSync(dossier, { recursive: true, force: true });
+    });
+
+    test('deux liens servis depuis la copie, par Marie, arrivée depuis, et par Léa, un compte déjà dans la copie : restaurée, la copie les rouvre ; le rejeu les ferme comme servis, pour tous ; un tiers ne peut plus y entrer ; un lien jamais servi reste ouvert', async () => {
+      const lien1 = await lienDe(J.thomas);
+      const lien2 = await lienDe(J.thomas);
+      const lien3 = await lienDe(J.thomas); // jamais servi : il reste ouvert
+      const { lu, listes } = await restaurer('liens-servis', async () => {
+        const marie = (await accepter(lien1)).jeton as string;
+        assert.ok(marie);
+        const r1 = await demande(marie, 'POST', '/api/entree/repondre', { texte: 'T01', reponse: { position: 4, raison: 2 }, pari: 1, jeton: null });
+        assert.equal(r1.statut, 200, r1.texte);
+        const r2 = await demande(jeton.lea, 'POST', '/api/entree/repondre', { texte: 'T01', reponse: null, pari: 2, jeton: lien2 });
+        assert.equal(r2.statut, 200, r2.texte);
+        assert.deepEqual([await etatDuLien(lien1), await etatDuLien(lien2), await etatDuLien(lien3)], ['deja_servi', 'deja_servi', 'ouvert']);
+      });
+      assert.equal(lu.liens.servis.length, 2, 'la base perdue : deux liens servis');
+      assert.deepEqual([await etatDuLien(lien1), await etatDuLien(lien2), await etatDuLien(lien3)], ['ouvert', 'ouvert', 'ouvert'],
+        'restaurée : la copie rouvre les deux liens servis');
+      assert.deepEqual(await verifier(listes), { ok: false, liensRouverts: 2, scoresDejaLus: 0 }, 'la vérification le dit');
+
+      assert.deepEqual(await rejouerLesLiens(menage(), listes, plusTard), { ...RIEN, liensFermes: 2 });
+      assert.deepEqual([await etatDuLien(lien1), await etatDuLien(lien2), await etatDuLien(lien3)], ['deja_servi', 'deja_servi', 'ouvert']);
+      assert.equal(await etatDuLien(lien2, jeton.lea), 'deja_servi', 'pour Léa aussi : le lien ne la désigne pas');
+      // Un tiers qui a gardé l'adresse du premier lien : refusé, il ne lit rien des réponses de Thomas.
+      assert.deepEqual(await accepter(lien1), { refus: 'lien_deja_servi' });
+      // Fermé comme un départ ferme le lien de l'invité qui part : l'heure de liaison au 1er janvier 1970, personne.
+      const fermes = (await base.admin.query<{ lie: Date; invite: string | null; score: number | null }>(
+        'SELECT lie_le AS lie, invite_joueur_id AS invite, score_entree AS score FROM invitation WHERE id = ANY ($1::uuid[])', [lu.liens.servis])).rows;
+      assert.deepEqual(fermes.map((l) => [l.lie.getTime(), l.invite, l.score]), [[0, null, null], [0, null, null]]);
+      assert.deepEqual(await verifier(listes), { ok: true, liensRouverts: 0, scoresDejaLus: 0 });
+      assert.deepEqual(await rejouerLesLiens(menage(), listes, plusTard), RIEN, 'rejoué, sans effet');
+      assert.equal((await rejouerLesChoix({ jeu: base.module('jeu'), menage: menage() }, listes, plusTard)).sansJoueur, 0);
+    });
+
+    test('l’accord donné avant la copie, la première réponse après : Nadia est dans la copie, son défi en cours sur un lien ouvert ; le rejeu ferme le lien ; sa réponse suivante est refusée comme « déjà servi », et le ménage retire son défi à son passage (une perte, nommée au pas 5)', async () => {
+      const lien = await lienDe(J.thomas);
+      const nadia = (await accepter(lien)).jeton as string;
+      assert.ok(nadia, 'avant la copie : Nadia accepte la carte par le lien, son défi commence');
+      const { listes } = await restaurer('accord-avant', async () => {
+        const r = await demande(nadia, 'POST', '/api/entree/repondre', { texte: 'T01', reponse: { position: 4, raison: 2 }, pari: 2, jeton: null });
+        assert.equal(r.statut, 200, r.texte);
+      });
+      assert.equal(await etatDuLien(lien), 'ouvert', 'restaurée : le lien est rouvert');
+      assert.deepEqual(await verifier(listes), { ok: false, liensRouverts: 1, scoresDejaLus: 0 });
+      assert.deepEqual(await rejouerLesLiens(menage(), listes, plusTard), { ...RIEN, liensFermes: 1 });
+      const r = await demande(nadia, 'POST', '/api/entree/repondre', { texte: 'T01', reponse: { position: 4, raison: 2 }, pari: 2, jeton: null });
+      assert.deepEqual([r.statut, r.json.erreur], [410, 'lien_deja_servi'], r.texte);
+      const defi = async () => (await base.admin.query(`SELECT 1 FROM ${base.schema}.defi_en_cours WHERE empreinte_jeton = $1`,
+        [empreinteDuLien(s.config.secretSession as Buffer, lien)])).rowCount;
+      assert.equal(await defi(), 1, 'son défi est encore là');
+      await passerLeMenage(menage(), plusTard);
+      assert.equal(await defi(), 0, 'le ménage le retire, comme un défi dont le lien a servi il y a plus de 7 jours');
+      assert.deepEqual(await verifier(listes), { ok: true, liensRouverts: 0, scoresDejaLus: 0 });
+    });
+
+    test('l’annonce lue depuis la copie : Thomas lit l’arrivée de Nina et joue son miroir, celle de Hugo attend ; restaurée, la copie ramène l’annonce et le miroir de Nina ; le rejeu efface son score, comme la lecture, et le miroir part avec lui ; l’annonce de Hugo, pas lue, reste', async () => {
+      // Nina dans « Famille », Hugo dans « Amis » : chacun le deuxième membre, son lien lié il y a une heure, son score
+      // gardé ; Thomas doit deviner Nina (le miroir).
+      const amis = await creerCercle(base, J.thomas, 'Amis-L10');
+      const arrivee = async (cercle: Cercle, j: Joueur, score: number, miroir: boolean) => {
+        const inv = await inviter(base, cercle, J.thomas);
+        await base.admin.query(`INSERT INTO ${base.schema}.membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES ($1, $2, $3, $4, false, now())`,
+          [randomUUID(), cercle.id, j.id, j.rond]);
+        await base.admin.query(`UPDATE ${base.schema}.invitation SET invite_joueur_id = $2, lie_le = $3, score_entree = $4 WHERE id = $1`,
+          [inv.id, j.id, new Date(MERCREDI_11H.getTime() - 3_600_000), score]);
+        if (miroir) {
+          await base.admin.query(`INSERT INTO ${base.schema}.miroir (invitation_id, cercle_id, devineur_membre_id) VALUES ($1, $2, $3)`,
+            [inv.id, cercle.id, cercle.membres.get(J.thomas.id)]);
+        }
+        return inv.id;
+      };
+      const deNina = await arrivee(famille, J.nina, 2, true);
+      const deHugo = await arrivee(amis, J.hugo, 1, false);
+      assert.deepEqual(await annoncesDeThomas(), { annonces: ['Nina-L10 (miroir)', 'Hugo-L10'], miroir: 'texte' });
+      const { lu, listes } = await restaurer('annonce-lue', async () => {
+        // Thomas joue le miroir de Nina jusqu'au bout, puis « Retour au cercle » : les annonces de « Famille » sont lues.
+        const r = await demande(jeton.thomas, 'POST', '/api/vu', { objet: 'annonces', cercle: famille.id });
+        assert.deepEqual(r.json.donnees, { note: true }, r.texte);
+        assert.deepEqual(await annoncesDeThomas(), { annonces: ['Hugo-L10'], miroir: 'rien_a_deviner' });
+      });
+      assert.deepEqual(lu.liens.scores, [deHugo], 'la base perdue : seul le score de Hugo est encore là');
+      assert.deepEqual(await annoncesDeThomas(), { annonces: ['Nina-L10 (miroir)', 'Hugo-L10'], miroir: 'texte' },
+        'restaurée : l’annonce de Nina et son miroir reviennent');
+      assert.deepEqual(await verifier(listes), { ok: false, liensRouverts: 0, scoresDejaLus: 1 });
+
+      assert.deepEqual(await rejouerLesLiens(menage(), listes, plusTard), { ...RIEN, scoresEffaces: 1, miroirsEffaces: 1 });
+      assert.deepEqual(await annoncesDeThomas(), { annonces: ['Hugo-L10'], miroir: 'rien_a_deviner' });
+      const scores = (await base.admin.query<{ id: string; score: number | null }>(
+        `SELECT id, score_entree AS score FROM ${base.schema}.invitation WHERE id = ANY ($1::uuid[]) ORDER BY id`, [[deNina, deHugo]])).rows;
+      assert.deepEqual(Object.fromEntries(scores.map((l) => [l.id, l.score])), { [deNina]: null, [deHugo]: 1 }, 'un seul sens : rien n’est recréé ni retiré d’autre');
+      assert.deepEqual(await verifier(listes), { ok: true, liensRouverts: 0, scoresDejaLus: 0 });
+      assert.deepEqual(await rejouerLesLiens(menage(), listes, plusTard), RIEN, 'rejoué, sans effet');
+    });
+
+    test('la liste des liens coupée, recomptée, passée d’une partie à l’autre, redatée, échangée, mal recopiée, absente, ou lue hors du pas 1 : refusée par le rejeu, le passage à blanc et la vérification ; rien ne change ; et le rejeu vient après les deux rejeux, sous le module du ménage seulement', async () => {
+      const lien = await lienDe(J.thomas);
+      const lu = await pas1();
+      const copie = await lireLesCerclesDeLaCopie(menage());
+      // Un lien servi « dans la base perdue » et ouvert « dans la copie » : un vrai rejeu le fermerait.
+      const id = (await base.admin.query<{ id: string }>(`SELECT id FROM ${base.schema}.invitation WHERE lie_le IS NULL AND sorte = 'invite' ORDER BY id`)).rows
+        .map((l) => l.id);
+      const L: LiensLus = { ...lu.liens };
+      const ouvert = id[0] as string;
+      const avec = await lireLesLiens(menage(), new Date(lu.liens.lecture));
+      assert.equal(avec.empreinte, lu.liens.empreinte, 'même lecture, même date : même empreinte');
+      const sans = L.servis.slice(1);
+      // Un lien servi dont le score est déjà effacé, passé de la partie des servis à celle des scores.
+      const passe = L.servis.find((x) => !L.scores.includes(x)) as string;
+      const fausses: [unknown, RegExp][] = [
+        [{ ...L, servis: sans }, /la liste des liens annonce \d+ numéros et en contient \d+ : a-t-elle été coupée/],
+        [{ ...L, servis: [...L.servis, ouvert], nombre: L.nombre + 1 }, /la liste des liens ne correspond plus à son empreinte/],
+        [{ ...L, servis: L.servis.filter((x) => x !== passe), scores: [...L.scores, passe] }, /la liste des liens ne correspond plus à son empreinte/],
+        [{ ...L, lecture: new Date(Date.parse(L.lecture) + 1).toISOString() }, /la liste des liens ne correspond plus à son empreinte/],
+        [{ ...L, sorte: 'choix' }, /la liste des liens attendue, une liste « choix » reçue : deux listes ont-elles été échangées/],
+        [lu.choix, /la liste des liens n’a pas la forme d’une liste étiquetée/],
+        [{ ...L, servis: L.servis.map((k, i) => (i === 0 ? k.toUpperCase() : k)) }, /la liste des liens contient un numéro qui n’a pas la forme d’un identifiant/],
+        [{ ...L, servis: [...L.servis, L.servis[0]], nombre: L.nombre + 1 }, /la liste des liens contient deux fois le même numéro/],
+        [undefined, /la liste des liens n’est pas une liste étiquetée/],
+        [await lireLesLiens(menage(), new Date(Date.parse(copie.habites.lecture) + 1)), /la lecture de la liste des liens \(.+\) suit celle des listes de la copie/],
+        [await lireLesLiens(menage(), new Date(Date.parse(copie.habites.lecture) - 2 * 3_600_000 - 1)), /la lecture de la liste des liens \(.+\) précède de plus de deux heures/],
+      ];
+      assert.ok(L.servis.length >= 2, 'des liens servis par les scènes d’avant');
+      for (const [liens, motif] of fausses) {
+        const l = { ...lu, ...copie, liens: liens as LiensLus };
+        await assert.rejects(rejouerLesLiens(menage(), l, plusTard), motif, 'rejeu des liens');
+        await assert.rejects(viserLesCerclesDisparus(menage(), l), motif, 'passage à blanc');
+        await assert.rejects(verifierLaRestauration(menage(), l), motif, 'vérification');
+      }
+      // Sous un autre module que le ménage : une erreur, à la lecture comme au rejeu.
+      for (const m of ['jeu', 'comptes', 'envoi'] as const) {
+        await assert.rejects(lireLesLiens(base.module(m)), /sous le module du ménage/, m);
+        await assert.rejects(rejouerLesLiens(base.module(m), { ...lu, ...copie }, plusTard), /sous le module du ménage/, m);
+      }
+      // Un départ pas encore refait : refusé, rien ne change.
+      const place = (await base.admin.query<{ id: string }>(`SELECT id FROM ${base.schema}.membre WHERE joueur_id = $1 AND cercle_id = $2`,
+        [J.nina.id, famille.id])).rows[0]?.id as string;
+      await base.admin.query(`INSERT INTO ${base.schema}.depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4)`,
+        [place, J.nina.id, famille.id, '2027-02-10']);
+      try {
+        const avecDepart = { ...(await pas1()) };
+        await assert.rejects(rejouerLesLiens(menage(), { ...avecDepart, ...(await lireLesCerclesDeLaCopie(menage())) }, plusTard),
+          /les rejeux ne sont pas faits en entier \(0 joueurs à effacer, 1 départs à refaire\) : le rejeu des liens vient après eux/);
+      } finally {
+        await base.admin.query(`DELETE FROM ${base.schema}.depart WHERE membre_id = $1`, [place]);
+      }
+      assert.equal(await etatDuLien(lien), 'ouvert', 'rien n’a changé');
+      // Les bonnes listes passent, et ne ferment rien de plus : le lien neuf n'est pas dans la liste des servis.
+      assert.deepEqual(await rejouerLesLiens(menage(), { ...lu, ...copie }, plusTard), RIEN);
+      assert.equal(await etatDuLien(lien), 'ouvert');
+    });
+
+    test('la liste ne porte que des numéros : ni l’empreinte d’un lien, ni un score, ni une heure, ni un joueur', async () => {
+      const liens = await lireLesLiens(menage());
+      assert.deepEqual(Object.keys(liens).sort(), ['empreinte', 'lecture', 'nombre', 'scores', 'servis', 'sorte']);
+      const texte = JSON.stringify({ servis: liens.servis, scores: liens.scores });
+      const lignes = (await base.admin.query<{ e: string; j: string | null; c: string | null }>(
+        `SELECT empreinte_jeton AS e, invite_joueur_id::text AS j, cercle_id::text AS c FROM ${base.schema}.invitation`)).rows;
+      assert.ok(lignes.length > 0);
+      for (const l of lignes) {
+        assert.ok(!texte.includes(l.e), 'aucune empreinte de lien');
+        if (l.j !== null) assert.ok(!texte.includes(l.j), 'aucun joueur');
+        if (l.c !== null) assert.ok(!texte.includes(l.c), 'aucun cercle');
+      }
+      assert.ok([...liens.servis, ...liens.scores].every((x) => /^[0-9a-f-]{36}$/.test(x)));
+    });
+  });
+}
