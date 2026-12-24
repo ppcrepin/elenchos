@@ -23,6 +23,7 @@ type Page = import('playwright-core').Page;
 type Format = { nom: string; porte: 'app' | 'web'; ecran: { width: number; height: number }; zones: { top: number; bottom: number } | null };
 const SE: Format = { nom: 'iPhone SE 375 × 667', porte: 'app', ecran: { width: 375, height: 667 }, zones: { top: 20, bottom: 0 } };
 const A640: Format = { nom: 'Android 360 × 640', porte: 'web', ecran: { width: 360, height: 640 }, zones: null };
+const A360: Format = { nom: 'Android 360 × 780', porte: 'web', ecran: { width: 360, height: 780 }, zones: null };
 
 const HORS = 'Pas de connexion. Elenchos réessaie tout seul.';
 const MUET = 'Elenchos ne répond pas. Réessaie dans un moment.';
@@ -124,17 +125,29 @@ const lire = (page: Page) => page.evaluate(`(() => {
 })()`) as Promise<{ hd: number | null; libre: number; message: { texte: string; role: string; live: string; lignes: number } | null; titreVu: boolean | null;
   titre: string | null; revoir: number; bandeau: number; defi: boolean }>;
 
-/** Les états du système posés dans une ligne : le dessin du bandeau (lotA-captures-da.md, partie 2), fond de carte et
- *  filet fin, d'un bord de l'écran à l'autre ; jamais sur une ligne vide ni sur une phrase du jeu. */
+/** Les états du système posés dans une ligne : le dessin du bandeau (lotA-captures-da.md, partie 2), fond de carte,
+ *  2 px de fond et un filet fin au-dessus, un filet fin collé au-dessous, sans côtés (deux ombres décalées, aucun
+ *  contour ; lotA-bande-details-da.md, partie 5), d'un bord de l'écran à l'autre ; jamais sur une ligne vide ni sur une
+ *  phrase du jeu. */
 const bandes = (page: Page) => page.evaluate(`(() => {
-  const t = document.createElement('span'); t.style.color = 'var(--fill)'; document.body.append(t); const fond = getComputedStyle(t).color; t.remove();
+  const couleur = (v) => { const t = document.createElement('span'); t.style.color = 'var(' + v + ')'; document.body.append(t); const c = getComputedStyle(t).color; t.remove(); return c; };
+  const fond = couleur('--fill'); const filet = couleur('--line');
+  const ombres = fond + ' 0px -2px 0px 0px, ' + filet + ' 0px -3px 0px 0px, ' + filet + ' 0px 1px 0px 0px';
   return [...document.querySelectorAll('section.ecran .reseau-sur-place')].map((e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect();
-    return { texte: e.textContent, dessin: s.backgroundColor === fond && s.outlineStyle === 'solid' && s.outlineWidth === '1px' && Math.round(r.left) === 0 && Math.round(r.right) === innerWidth }; });
+    return { texte: e.textContent, dessin: s.backgroundColor === fond && s.outlineStyle === 'none' && s.boxShadow === ombres && Math.round(r.left) === 0 && Math.round(r.right) === innerWidth }; });
 })()`) as Promise<{ texte: string; dessin: boolean }[]>;
+
+/** L'air entre le filet du bas de la bande de l'en-tête (1 px collé à la ligne) et l'anneau du rond allumé de la frise
+ *  (son ombre pleine, la première) : 2 px au moins (lotA-bande-details-da.md, partie 4). */
+const airAuHalo = (page: Page) => page.evaluate(`(() => {
+  const e = document.querySelector('.hd > .reseau-entete'); const bas = e.getBoundingClientRect().bottom + 1;
+  const ronds = [...document.querySelectorAll('section.ecran .station .rond-etape')].filter((r) => getComputedStyle(r).boxShadow !== 'none');
+  return ronds.map((r) => Math.round((r.getBoundingClientRect().top - parseFloat(getComputedStyle(r).boxShadow.split(' 0px 0px 0px ')[1] ?? '0') - bas) * 100) / 100);
+})()`) as Promise<number[]>;
 
 describe('sur les trois étapes d’Aujourd’hui, le message du réseau prend la ligne de l’en-tête', () => {
   const ETAPES: [string, Aujourdhui][] = [['deviner', DEVINER], ['repondre', REPONDRE], ['en_attendant', ATTENTE]];
-  for (const f of [SE, A640]) {
+  for (const f of [SE, A640, A360]) {
     test(`${f.nom} : une ligne, à la hauteur du titre ; le titre pour VoiceOver ; « Revoir » s’en va, puis tout revient ; rien ne défile de plus`, async () => {
       for (const [nom, a] of ETAPES) {
         const { api } = repondeur(a, f.porte === 'web');
@@ -150,6 +163,9 @@ describe('sur les trois étapes d’Aujourd’hui, le message du réseau prend l
           const hors = await lire(o.page);
           assert.deepEqual(hors.message, { texte: HORS, role: 'status', live: 'polite', lignes: 1 }, nom);
           assert.deepEqual(await bandes(o.page), [{ texte: HORS, dessin: true }], `${nom} : le dessin du bandeau`);
+          const air = await airAuHalo(o.page);
+          assert.equal(air.length, 1, `${nom} : un rond allumé`);
+          assert.ok((air[0] ?? 0) >= 2, `${nom} : ${air[0]} px entre le filet et l’anneau du rond allumé`);
           assert.equal(hors.hd, avant.hd, `${nom} : la ligne garde sa hauteur`);
           assert.equal(hors.libre, avant.libre, `${nom} : la place libre ne change pas`);
           assert.ok(hors.libre >= 0, `${nom} : ${hors.libre}`);

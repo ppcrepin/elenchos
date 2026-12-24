@@ -1330,6 +1330,22 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     }
   });
 
+  test('« Ça n’a pas marché », sur la ligne d’avis de Deviner : un état du système, avec la bande', async () => {
+    // Elle n'apparaîtrait jamais quand le réseau, le serveur et l'envoi marchent (lotA-bande-details-da.md, partie 1).
+    const srv = serveur({ avant: aujourdhui(manche()), geste: (_n, route) => (route === 'POST /api/deviner/passer' ? erreur('interne', 500) : undefined) });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await o.page.waitForTimeout(700);
+      await carteNo(o.page, 'k1').getByRole('button', { name: 'Passer' }).click();
+      await attendre(async () => (await o.page.locator('section.ecran .avis-ligne').innerText()).startsWith('Ça n’a pas marché'));
+      assert.equal(await o.page.locator('section.ecran .avis-ligne.reseau-sur-place').count(), 1);
+      assert.deepEqual(await verifierEcran(o.page), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('un « Passer » qui échoue ne garde pas sa carte notée : quand elle paraît « Passée » plus tard, la main n’y saute pas', async () => {
     // Revue des tours 2 et 3, remarque 8.
     const srv = serveur({ avant: aujourdhui(manche()), geste: (_n, route) => (route === 'POST /api/deviner/passer' ? erreur('trop_de_demandes', 429) : undefined) });

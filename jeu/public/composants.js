@@ -158,12 +158,17 @@ export const rule = () => h('hr', { classe: 'rule' });
 export const boite = (contenu) => bloc('box', contenu);
 /** Les trois lignes d'un texte. @param {readonly string[]} l */
 export const lignes = (l) => h('div', { classe: 'lines' }, l.map((x) => h('span', null, x)));
-/** Les phrases d'un état du système (N18) : le réseau, l'envoi, le serveur muet, trop de demandes. Posées dans une ligne
- *  qui existe, aux places que la Direction artistique a dessinées (la ligne de l'en-tête d'Aujourd'hui, la ligne d'avis
- *  d'Aujourd'hui, du défi et des écrans de passage), elles prennent le dessin du bandeau, `.reseau-sur-place`
- *  (lotA-captures-da.md, partie 2) ; jamais une phrase du jeu, jamais une ligne vide. */
+/** Les phrases d'un état du système (N18). Le critère : une phrase en est une si elle n'apparaîtrait jamais quand le
+ *  réseau, le serveur et l'envoi marchent (lotA-bande-details-da.md, partie 1). Ce sont « Pas de connexion… », le
+ *  serveur muet, « Pas encore envoyé… » (et sa reprise), « Trop de demandes… » et « Ça n'a pas marché ». Posées dans une
+ *  ligne qui existe, aux places que la Direction artistique a dessinées (la ligne de l'en-tête d'Aujourd'hui, la ligne
+ *  d'avis d'Aujourd'hui, du défi et des écrans de passage), elles prennent le dessin du bandeau, `.reseau-sur-place`
+ *  (lotA-captures-da.md, partie 2) ; ailleurs, la même phrase garde le dessin ordinaire de sa ligne. Jamais une phrase
+ *  du jeu (« Tu as rejoint… », « Rien à deviner… », la phrase de retour du défi), jamais une ligne vide. */
 const PHRASES_DU_SYSTEME = new Set([COMMUN.reseau.bandeau, COMMUN.reseau.injoignable, COMMUN.reseau.pasEnvoye,
-  COMMUN.reseau.pasEnvoyeReessaie, COMMUN.erreurs.tropDeDemandes].flatMap((s) => [s, typographier(s)]));
+  COMMUN.reseau.pasEnvoyeReessaie, COMMUN.erreurs.tropDeDemandes, COMMUN.erreurs.neutre].flatMap((s) => [s, typographier(s)]));
+/** Une phrase d'un état du système (`PHRASES_DU_SYSTEME`). @param {string | null} s */
+export const etatDuSysteme = (s) => s !== null && PHRASES_DU_SYSTEME.has(s);
 /**
  * Une ligne d'avis, lue par VoiceOver dès qu'elle change. `bande` : la ligne est à une place que la Direction artistique
  * a dessinée (Aujourd'hui, le défi, un écran de passage) ; un état du système y prend le dessin du bandeau. Ailleurs (la
@@ -173,7 +178,7 @@ const PHRASES_DU_SYSTEME = new Set([COMMUN.reseau.bandeau, COMMUN.reseau.injoign
  * @param {string | null} s @param {{ bande?: boolean }} [o]
  */
 export const avis = (s, o = {}) => h('p', {
-  classe: o.bande === true && s !== null && PHRASES_DU_SYSTEME.has(s) ? 'avis-ligne reseau-sur-place' : 'avis-ligne', role: 'status',
+  classe: o.bande === true && etatDuSysteme(s) ? 'avis-ligne reseau-sur-place' : 'avis-ligne', role: 'status',
 }, s ?? '');
 
 // ---------------------------------------------------------------------------------------------------------------
