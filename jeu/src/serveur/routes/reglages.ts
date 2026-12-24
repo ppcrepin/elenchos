@@ -139,11 +139,16 @@ export function creerReglages(d: DependancesRoutes, parties: { avantDepart: Avan
               WHERE m.joueur_id = $1 ORDER BY m.arrive_le, m.id`, [joueur])).rows.map((l): CercleCourt => ({ id: l.id, nom: l.nom ?? '' }));
           const coupe = ((await c.query('SELECT 1 FROM message_coupe WHERE joueur_id = $1', [joueur])).rowCount ?? 0) > 0;
           const refus = ((await c.query('SELECT 1 FROM mesures_refusees WHERE joueur_id = $1', [joueur])).rowCount ?? 0) > 0;
-          return { pseudo, cercles, coupe, refus };
+          // La nouvelle carte d'accord, vue sans être acceptée : la règle même du filtre des messages (`cloison_carte_refusee`,
+          // migration des départs, partie 5 : sa marque, et aucun accord à jour à cet instant), lue ici sous le joueur, sur
+          // ses seules lignes ; `accordAJour` est la même requête que la seconde moitié de la fonction (lot 7, cinquième tour).
+          const marque = ((await c.query("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'carte'", [joueur])).rowCount ?? 0) > 0;
+          const carteRefusee = marque && !(await accordAJour(c, joueur));
+          return { pseudo, cercles, coupe, refus, carteRefusee };
         });
         const donnees: Reglages = {
           pseudo: r.pseudo, voie, cercles: r.cercles, message: { actif: !r.coupe }, mesures: { compter: !r.refus },
-          finDuTest: fin === null ? null : typographier(dateLongue(fin)),
+          finDuTest: fin === null ? null : typographier(dateLongue(fin)), carteRefusee: r.carteRefusee,
         };
         return { donnees };
       },

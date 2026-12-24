@@ -14,6 +14,8 @@
 //   phrase du contrat le dit).
 // Le message d'arrivée, retenu de même (plus bas, second bloc) : par Apple, par le web, l'annonce servie après l'accord
 // sans message renvoyé, un accord en cours au moment d'une arrivée.
+// Les Réglages (troisième bloc) : `carteRefusee` suit la règle du filtre dans les quatre cas ; la marque renvoyée,
+// même plusieurs fois à la fois, reste une seule ligne.
 // Les envois retenus par une coupure, revus à la réouverture : coupure.test.ts. Joueurs et cercles inventés.
 
 import assert from 'node:assert/strict';
@@ -343,6 +345,80 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.ok(!journal.some((l) => l.includes('envoi interrompu')), journal.join('\n'));
       assert.deepEqual({ apple, web }, { apple: ['Lea'], web: ['Lea'] });
       assert.deepEqual(await arriveesRangees(), { apple: ['Lea'], web: ['Lea'] });
+    });
+  });
+}
+
+// Les Réglages disent si la nouvelle carte attend (lot 7, cinquième tour ; décidé par délégation, option recommandée) :
+// `carteRefusee`, dans `GET /api/reglages`, suit la règle même du filtre des messages (`cloison_carte_refusee`, lue sous
+// le module de l'envoi, comme à 18h et à l'arrivée), dans les quatre cas : la marque, oui ou non ; l'accord à jour, oui
+// ou non. Le cas « marque et accord à jour » ne naît pas par les routes (l'accord efface la marque, et la route n'en pose
+// pas sur un accord à jour) : il est posé à la main, pour essayer la règle. La marque, renvoyée à chaque carte montrée,
+// y compris plusieurs fois à la fois, reste une seule ligne.
+const NOMS_K5 = ['Wes', 'Xena', 'Yann', 'Zoe'] as const;
+type NomK5 = (typeof NOMS_K5)[number];
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`Les Réglages disent si la nouvelle carte attend : \`carteRefusee\` suit le filtre des messages, mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    const J = {} as Record<NomK5, Joueur>;
+    const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date('2027-03-01T00:00:00Z')));
+    const voir = async (j: Joueur) => s.demande('POST', '/api/vu', { jeton: await jeton(j), corps: { objet: 'carte', cercle: null } });
+    const marques = async (j: Joueur) =>
+      (await base.admin.query("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'carte'", [j.id])).rowCount;
+    const accepter = async (j: Joueur) => {
+      const carte = (await s.demande('GET', '/api/accord', { jeton: await jeton(j) })).json.donnees as { version: string; empreinte: string };
+      const r = await s.demande('POST', '/api/accord', {
+        jeton: await jeton(j), corps: { version: carte.version, empreinte: carte.empreinte, quinzeAnsEtPlus: true, jeton: null } });
+      assert.deepEqual(r.json.donnees, { jeton: null }, r.texte);
+    };
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      s = await serveurDeTest(base, instantParis(JOURS.lundi, 10, 0), CLES);
+      for (const nom of NOMS_K5) J[nom] = await nouveauJoueur(base, `${nom}-K5`, nom[0] as string);
+      // La nouvelle carte : l'accord de chacun n'est plus à jour.
+      assert.equal(await enregistrerLaCarte(base.module('proprietaire'), composerLaCarte(RESPONSABLE)), 2);
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+    });
+
+    test('la marque renvoyée à chaque carte montrée, même plusieurs fois à la fois : une seule ligne, `{ note: true }` à chaque fois', async () => {
+      const r = await Promise.all([voir(J.Wes), voir(J.Wes), voir(J.Wes)]);
+      assert.deepEqual(r.map((x) => x.json.donnees), [{ note: true }, { note: true }, { note: true }], r.map((x) => x.texte).join('\n'));
+      assert.deepEqual((await voir(J.Wes)).json.donnees, { note: true });
+      assert.equal(await marques(J.Wes), 1);
+    });
+
+    test('quatre cas, marque oui ou non, accord à jour oui ou non : `carteRefusee` est vrai pour le seul « marque, accord périmé », comme le filtre', async () => {
+      // Wes : marque, accord périmé (le test d'avant). Xena : accord à jour, puis une marque posée à la main.
+      // Yann : ni marque ni accord à jour. Zoe : accord à jour, sans marque.
+      if ((await marques(J.Wes)) === 0) assert.deepEqual((await voir(J.Wes)).json.donnees, { note: true });
+      await accepter(J.Xena);
+      await base.admin.query("INSERT INTO vu (joueur_id, objet) VALUES ($1, 'carte')", [J.Xena.id]);
+      await accepter(J.Zoe);
+      const instant = s.horloge.maintenant();
+      const lignes: Record<string, unknown>[] = [];
+      for (const nom of NOMS_K5) {
+        const j = J[nom];
+        const marque = (await marques(j)) === 1;
+        const aJour = (await s.demande('GET', '/api/etat', { jeton: await jeton(j) })).json.donnees.accordAJour as boolean;
+        const r = await s.demande('GET', '/api/reglages', { jeton: await jeton(j) });
+        const filtre = (await enTransaction(base.module('envoi'), { instant }, (c) => c.query<{ oui: boolean }>(
+          'SELECT cloison_carte_refusee($1, $2) AS oui', [j.id, instant]))).rows[0]?.oui;
+        lignes.push({ nom, marque, aJour, reglages: r.json.donnees?.carteRefusee, filtre });
+      }
+      assert.deepEqual(lignes, [
+        { nom: 'Wes', marque: true, aJour: false, reglages: true, filtre: true },
+        { nom: 'Xena', marque: true, aJour: true, reglages: false, filtre: false },
+        { nom: 'Yann', marque: false, aJour: false, reglages: false, filtre: false },
+        { nom: 'Zoe', marque: false, aJour: true, reglages: false, filtre: false },
+      ]);
     });
   });
 }

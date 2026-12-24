@@ -944,6 +944,11 @@ export type Reglages = {
   /** « 31 mars 2027 » : le dernier jour du test, écrit par le serveur (« Tout est effacé à la fin du test, le … ») ;
    *  null sans le réglage FIN_DU_TEST, facultatif depuis D-075 (ajout du travail 2-9). */
   readonly finDuTest: string | null;
+  /** Vrai si le joueur a vu la nouvelle carte d'accord sans l'accepter (la marque, `POST /api/vu { objet: 'carte' }`)
+   *  et que son accord n'est pas à jour : la règle même qui retient ses messages, de 18h et d'arrivée (CONTRAT.md, 2.3
+   *  et 2.12). L'écran ne montre la ligne de la bascule du message que s'il est vrai. Toujours envoyé par ce serveur ;
+   *  absent (un serveur plus ancien, qui ne retient aucun message), il se lit faux (lot 7, cinquième tour). */
+  readonly carteRefusee?: boolean;
 };
 
 /** `GET /api/reglages/donnees` (« Emporter mes données », RGPD art. 15 et 20 ; P-36) : le fichier fait par le serveur,
