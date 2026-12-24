@@ -8,7 +8,8 @@
 // 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`) ; puis, seulement si le
 //    geste 1 a été fait, viser les cercles restés vides que la base actuelle n'avait plus (`viserLesCerclesDisparus`,
 //    un passage à blanc), et effacer ceux-là, confirmés (`effacerLesCerclesDisparus`) ;
-// 4. vérifier (`restesDuJoueur`, src/base/effacement.ts), puis effacer les listes gardées.
+// 4. vérifier (`restesDuJoueur`, src/base/effacement.ts ; un nouveau passage à blanc ne rend rien), puis effacer les
+//    listes gardées.
 // L'outil qui fait ces gestes pour le porteur, chez l'hébergeur, viendra avec le pas-à-pas de restauration (P-32) ; ils
 // sont essayés sur une base inventée, avec une vraie sauvegarde et une vraie restauration (tests/socle/quitter.test.ts).
 // Aucune ligne au journal du serveur : les journaux de la base ne contiennent que des identifiants tirés au hasard et
