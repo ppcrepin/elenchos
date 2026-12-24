@@ -1192,6 +1192,39 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       });
     });
 
+    // Revue de code du lot 7, second tour, constat 5 : la garde de « Tout effacer » contre une entrée glissée.
+    test('« Tout effacer » : une entrée validée entre la lecture des cercles et le verrou du joueur fait recommencer l’effacement, qui aboutit', async () => {
+      J.Ida = await nouveauJoueur(base, 'Ida-L7V3', 'I');
+      J.Ulf = await nouveauJoueur(base, 'Ulf-L7V3', 'U');
+      const [y1, y2] = [randomUUID(), randomUUID()];
+      for (const [cercle, nom] of [[y1, 'Ida'], [y2, 'Ulf']] as const) {
+        await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [cercle, `Glisse-${nom}`]);
+        await base.admin.query(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, true, now())`,
+          [cercle, (J[nom] as Joueur).id, (J[nom] as Joueur).rond]);
+      }
+      const ida = (J.Ida as Joueur).id;
+      const avant = s.journal.length;
+      // Une transaction tient le verrou d'Ida (la seconde clé de l'entrée) : « Tout effacer » lit son seul cercle, le
+      // verrouille, puis attend. Pendant ce temps, cette transaction fait entrer Ida dans le cercle d'Ulf, et se valide.
+      const c = await base.admin.connect();
+      tenues.add(c);
+      await c.query('BEGIN');
+      await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`joueur:${ida}`]);
+      const r = s.demande('POST', '/api/tout-effacer', { jeton: await jeton('Ida'), corps: { confirmation: 'tout-effacer', apple: null } });
+      await attendreQue(async () => (await enAttente()).length === 1, '« Tout effacer » attend le verrou d’Ida');
+      await c.query(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, 'I', false, now())`, [y2, ida]);
+      await c.query('COMMIT');
+      tenues.delete(c);
+      c.release();
+      const fin = await r;
+      assert.equal(fin.statut, 200, fin.texte);
+      const reprises = s.journal.slice(avant).map((l) => JSON.parse(l) as { evenement?: string; erreur?: string })
+        .filter((l) => l.evenement === 'effacement' && l.erreur !== undefined);
+      assert.equal(reprises.length, 1, 'le premier essai s’arrête, une fois, sur l’entrée glissée ; le second aboutit');
+      assert.deepEqual(await restesDuJoueur(base.module('menage'), ida), []);
+      assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE cercle_id = $1', [y2])).rowCount, 1, 'Ulf reste dans son cercle');
+    });
+
     test('le second temps de « Tout effacer », sous le ménage : le verrou des cercles quittés, avant d’effacer le joueur', async () => {
       const tia = await nouveauJoueur(base, 'Tia-L7V3', 'T');
       await enTenant([`cercle:${C.x1}`], async (relacher) => {
