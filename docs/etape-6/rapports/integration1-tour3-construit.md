@@ -2,6 +2,8 @@
 
 *Recopié par l'orchestrateur, d'après le rapport de l'intégration 1 du 24 décembre 2026. Travaux en cours, non relus.*
 
+*Erratum de l'orchestrateur (24 décembre) : le pont réellement en ligne (`38fffe7`) n'a pas un geste en moins, mais trois (`depuisLIcone`, `surJetonRetire`, `navigateurDeconnecte`). Voir `integration1-tour3-revue-code.md`, constat 1, et `integration1-tour4-construit.md`.*
+
 ## En bref
 
 - Les quatre constats de la revue (A à D) sont corrigés, ainsi que les remarques 2 et 7. La remarque 4 a été vérifiée : il n'y avait rien à corriger.
