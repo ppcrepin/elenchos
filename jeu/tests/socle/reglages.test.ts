@@ -191,7 +191,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     test('« Emporter mes données » : tout ce que la base garde de Hugo, rien de Marie, son proche ; aucun verdict avant 18h', async () => {
       const { f, json } = await fichierDe(await sessionDe(m.hugo.id));
       assert.equal(f.nom, 'elenchos-mes-donnees-2026-10-20.json');
-      assert.deepEqual(Object.keys(json), ['format', 'prepare_le', 'lire_ce_fichier', 'compte', 'accords', 'cercles', 'reponses', 'devinettes',
+      assert.deepEqual(Object.keys(json), ['format', 'prepare_le', 'lire_ce_fichier', 'compte', 'accords', 'cercles', 'departs_gardes_35_jours', 'reponses', 'devinettes',
         'miroir', 'titres', 'temperaments', 'portrait', 'tensions_nettes_au_dernier_dimanche', 'comptes_de_la_semaine', 'defi_en_cours', 'deja_vu',
         'en_cours', 'reglages', 'appareils', 'envois_du_message', 'verrous_des_totaux']);
       // Ses traceurs.

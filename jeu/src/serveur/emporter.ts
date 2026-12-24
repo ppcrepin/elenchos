@@ -6,7 +6,9 @@
 // la clé des réponses), ses devinettes, ses titres, ses tempéraments, ses tensions nettes, son portrait recalculé (une
 // donnée tirée de ses réponses : article 15 seulement), ses comptes de la semaine, les liens qu'il a envoyés, son défi en
 // cours, ses « déjà vu », ses réglages (message, refus des mesures), ses appareils et leurs envois du message encore
-// gardés, ses verrous de mesure encore gardés.
+// gardés, ses verrous de mesure encore gardés, ses départs encore au journal des départs (35 jours ; lot 7).
+// Un départ s'écrit sans le numéro ni le nom du cercle (Juridique : le nom a pu disparaître, et dire si le cercle existe
+// encore apprendrait le départ des autres) : son jour, et une phrase qui dit ce que le journal garde.
 //
 // Ce qu'il ne contient jamais (P-36, P-27, P-26) :
 // - rien d'un autre joueur : ni sa réponse, ni son pseudo, ni l'auteur d'une carte. Une devinette dit ce que le joueur a
@@ -64,7 +66,12 @@ const ENTETE = [
   // Pas « tous les comptes » : `textes_repondus` est tenu à chaque réponse et donné tel quel (il ne dit rien des autres ;
   // voir plus bas). La phrase le dit, pour rester vraie.
   'Les comptes de la semaine s’arrêtent à la dernière révélation de 18h, sauf « textes_repondus », à jour à chaque réponse. Les devinettes faites depuis, les tiennes comme celles des autres sur tes réponses, y entreront à la prochaine.',
+  // Le journal des départs (lot 7), mots de Juridique et d'UX, confirmés par Juridique
+  // (docs/etape-6/rapports/carte-refusee-compte-sans-accord-juridique.md).
+  'Quand tu quittes un cercle, le jeu note aussi, à part, lequel et quel jour (« departs_gardes_35_jours »). Il garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.',
 ].map(typographier);
+/** Un départ du journal, dans le fichier : le cercle décrit, jamais donné (mots de Juridique). */
+const CERCLE_QUITTE = 'un cercle que tu as quitté, noté sous un identifiant, sans son nom';
 
 const iso = (d: Date | null): string | null => (d === null ? null : d.toISOString());
 
@@ -230,13 +237,15 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
     const abonnements = await q<{ session: string }>(
       'SELECT session_id AS session FROM abonnement WHERE joueur_id = $1 UNION ALL SELECT session_id FROM abonnement_web WHERE joueur_id = $1');
     const verrous = await q<{ periode: string; sorte: string }>('SELECT periode::text AS periode, sorte FROM cloison_mes_verrous()', []);
+    // Ses départs encore au journal (lot 7) : la règle de lecture ne montre que les siens ; la condition le redit.
+    const departs = await q<{ jour: string }>('SELECT parti_le::text AS jour FROM depart WHERE joueur_id = $1 ORDER BY parti_le');
     const ids = [...new Set([...reponses.map((r) => r.texte), ...manches.map((m) => m.texte), ...titres.flatMap((t) => (t.texte ? [t.texte] : [])),
       ...ouverts.map((o) => o.texte)])];
     const textes = await lireTextes(c, ids);
     const jours = new Map((await c.query<{ texte: string; jour: string }>(
       'SELECT texte_id AS texte, jour::text AS jour FROM calendrier WHERE texte_id = ANY ($1)', [ids])).rows.map((l) => [l.texte, l.jour]));
     return { moi, accords, places, reponses, manches, cartes, titres, temperaments, nettes, semaines, liens, scores, defi, miroirs, vus,
-      ouverts, reprises, coupe, refus, abonnements, verrous, textes, jours };
+      ouverts, reprises, coupe, refus, abonnements, verrous, departs, textes, jours };
   });
 
   const comptes = await s.lire(s.pools.comptes, async (c) => ({
@@ -319,6 +328,7 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
       })),
       score_de_ton_defi: jeu.scores.find((sc) => sc.cercle === pl.cercle)?.score ?? null,
     })),
+    departs_gardes_35_jours: jeu.departs.map((dp) => ({ jour: dp.jour, cercle: CERCLE_QUITTE })),
     reponses,
     devinettes,
     miroir: jeu.miroirs.map((mi) => ({ cercle: cercle(mi.cercle), textes_devines: mi.faits, trouvees: mi.trouves })),

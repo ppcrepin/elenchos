@@ -251,7 +251,7 @@ export const CARTE: Record<string, Table> = {
     colonnes: { joueur_id: 'identifiant', efface_le: 'date' },
   },
   depart: {
-    usage: 4, duree: 'Plus longue rotation des sauvegardes, plus 5 jours (P-32, élargi aux départs) : 35 jours après le départ (ménage) ; effacé avec le joueur par « Tout effacer » ; lu avant toute restauration (migration des départs, lot 7)',
+    usage: 4, duree: 'Plus longue rotation des sauvegardes, plus 5 jours (P-32, élargi aux départs) : 35 jours après le départ (ménage) ; effacé avec le joueur par « Tout effacer » ; lu avant toute restauration (migration des départs, lot 7) ; ses lignes à lui, dans son fichier « Emporter mes données », sans le numéro ni le nom du cercle',
     colonnes: { joueur_id: 'identifiant', cercle_id: 'identifiant', parti_le: 'date' },
   },
   tache_du_jour: {

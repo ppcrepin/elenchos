@@ -71,9 +71,9 @@ export const DROITS: Record<Module, DroitsModule> = {
       abonnement_web: ['SELECT', 'INSERT', 'UPDATE(jeton_web, cle_publique, cle_auth)'],
       message_coupe: ['SELECT', 'INSERT', 'DELETE'],
       mesures_refusees: ['SELECT', 'INSERT', 'DELETE'], // le refus des mesures, posé et retiré par le joueur (D-066)
-      // Le journal des départs (la migration des départs, `…-departs.sql`, lot 7) : la ligne du partant, écrite au départ, jamais
-      // relue par le jeu.
-      depart: ['INSERT'],
+      // Le journal des départs (la migration des départs, `…-departs.sql`, lot 7) : la ligne du partant, écrite au départ ;
+      // relue seulement par son joueur, pour « Emporter mes données » (la règle de lecture ne montre que les siennes).
+      depart: ['SELECT', 'INSERT'],
     },
     fonctions: [
       ...FONCTIONS_DES_REGLES,

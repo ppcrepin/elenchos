@@ -21,11 +21,12 @@
 -- même avis, point 3). Sa vie à elle est la partie 2.
 --
 -- Qui fait quoi :
--- - le jeu écrit la ligne du partant, au nom de celui-ci, dans la transaction de son départ ; il ne la lit pas, ne la
---   change pas, ne l'efface pas (roles.ts : INSERT seulement ; « ON CONFLICT DO NOTHING » sans cible n'y demande pas
---   de lire) ;
+-- - le jeu écrit la ligne du partant, au nom de celui-ci, dans la transaction de son départ ; il ne la change pas, ne
+--   l'efface pas ; il ne lit que les lignes du joueur de la session, pour « Emporter mes données » (RGPD, art. 15 :
+--   Juridique, docs/etape-6/rapports/message-18h-refus-carte-juridique.md, partie séparée, point 1). roles.ts : SELECT
+--   et INSERT ; la règle de lecture ne montre que ses lignes ;
 -- - le ménage l'efface à son terme ou avec le joueur, et la remet après une restauration ;
--- - le propriétaire seul la lit, avant une restauration ;
+-- - le propriétaire seul la lit en entier, avant une restauration ;
 -- - aucun autre module n'en voit rien.
 
 CREATE TABLE depart (
@@ -43,6 +44,7 @@ CREATE POLICY depart_menage ON depart FOR ALL
 CREATE POLICY depart_proprietaire ON depart FOR SELECT USING (module_courant() = 'proprietaire');
 CREATE POLICY depart_jeu_depart ON depart FOR INSERT
   WITH CHECK (module_courant() = 'jeu' AND joueur_id = joueur_courant());
+CREATE POLICY depart_jeu_lecture ON depart FOR SELECT USING (module_courant() = 'jeu' AND joueur_id = joueur_courant());
 
 -- 2. LA MARQUE « A QUITTÉ UN CERCLE » PART DÈS QUE LE JOUEUR EST DE NOUVEAU DANS UN CERCLE (demande du coordinateur,
 -- tâche 3 ; relecture de D-115, correction 1). Elle ne sert qu'à choisir les mots de 5.1 pour un compte sans aucun

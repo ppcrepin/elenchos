@@ -38,6 +38,8 @@
 // - le message du soir ne part qu'à qui a un cercle (demande du coordinateur, lecture prudente) : sans cercle, rien,
 //   ni par Apple ni par le web, ses abonnements gardés ; rentré dans un cercle, le message revient ; qui garde un
 //   cercle le reçoit toujours ;
+// - les départs dans « Emporter mes données » (Juridique, art. 15) : le sien, sans le numéro ni le nom du cercle ; rien
+//   de lui chez un autre, ni dans le fichier, ni dans la base au nom de l'autre ; rien après « Tout effacer » ;
 // - la migration de « Quitter » sur une base amenée juste avant elle, avec des joueurs inventés
 //   (outils/joueurs-inventes.ts) ; un ancien serveur qui redémarre ensuite ne casse rien. Son numéro n'est écrit ici
 //   nulle part : le test la trouve par son nom.
@@ -66,6 +68,7 @@ import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
 import type { EnvoyeurApns } from '../../src/serveur/apns.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import type { EnvoyeurWeb } from '../../src/serveur/message-web.ts';
+import { typographier } from '../../src/serveur/phrases.ts';
 import { creerPlanificateur } from '../../src/serveur/planificateur.ts';
 import { creerDeviner } from '../../src/serveur/routes/deviner.ts';
 import { empreinteDuLien } from '../../src/serveur/routes/entree.ts';
@@ -74,7 +77,7 @@ import { lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements, type Effacem
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import {
   baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, entrer, inviter, JOURS, MARDI_MIDI, nouveauJoueur,
-  peupler, PROPRIETAIRE_DE_TEST, toutLeContenu, urlDeTest, type BaseDeTest, type Invitation, type Joueur, type Monde,
+  peupler, PROPRIETAIRE_DE_TEST, toutCeQuIlVoit, toutLeContenu, urlDeTest, type BaseDeTest, type Invitation, type Joueur, type Monde,
 } from './aides.ts';
 import { fauxNavigateur } from './aides-porte-web.ts';
 import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
@@ -935,10 +938,13 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await compter('SELECT 1 FROM cercle WHERE id = $1', [m.c.id]), 0);
     });
 
-    test('le journal : seul le propriétaire le lit ; le jeu n’y écrit que la ligne du partant, sans la relire ni la changer ; aucun autre module n’en voit rien', async () => {
+    // Troisième tour : le joueur lit ses propres lignes, pour « Emporter mes données » (Juridique, art. 15), et rien de plus.
+    test('le journal : le propriétaire le lit ; le jeu n’y écrit que la ligne du partant, et n’en relit que les siennes, sans les changer ; aucun autre module n’en voit rien', async () => {
       assert.equal((await base.module('proprietaire').query('SELECT 1 FROM depart')).rowCount, 2);
       const essai = (p: Promise<pg.QueryResult>) => p.then((r) => r.rowCount, (e: { code?: string }) => e.code);
-      for (const sql of ['SELECT * FROM depart', 'UPDATE depart SET parti_le = parti_le', 'DELETE FROM depart']) {
+      assert.equal(await essai(commeJoueur(base, m.hugo.id, (c) => c.query('SELECT * FROM depart'))), 2, 'Hugo lit ses deux départs');
+      assert.equal(await essai(commeJoueur(base, m.marie.id, (c) => c.query('SELECT * FROM depart'))), 0, 'Marie n’en voit aucun');
+      for (const sql of ['UPDATE depart SET parti_le = parti_le', 'DELETE FROM depart']) {
         assert.equal(await essai(commeJoueur(base, m.hugo.id, (c) => c.query(sql))), mode === 'roles' ? '42501' : 0, sql);
       }
       assert.equal(await essai(commeJoueur(base, m.hugo.id, (c) => c.query('INSERT INTO depart (joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3)',
@@ -1375,6 +1381,56 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const r = await s.demande('POST', '/api/cercle', { jeton: await jeton(J.Olga), corps: { nom: 'Retour-L7V5' } });
       assert.equal(r.statut, 200, r.texte);
       assert.deepEqual(await soir(JOURS.mercredi), tous, 'rentrée dans un cercle, le message revient, sans redemander l’accord');
+    });
+  });
+}
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`Les départs dans « Emporter mes données » (Juridique, art. 15), mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let m: Monde;
+    let s: ServeurDeTest;
+    const jeton = (joueur: string) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, joueur, new Date('2027-04-01T00:00:00Z')));
+    const fichierDe = async (joueur: string) => {
+      const f = await s.demande('GET', '/api/reglages/donnees', { jeton: await jeton(joueur) });
+      assert.equal(f.statut, 200, f.texte);
+      return { texte: f.json.donnees.contenu as string, json: JSON.parse(f.json.donnees.contenu) as Record<string, any> };
+    };
+    const LIGNE = { jour: '2026-10-20', cercle: 'un cercle que tu as quitté, noté sous un identifiant, sans son nom' };
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      m = await peupler(base);
+      s = await serveurDeTest(base, new Date(MARDI_MIDI), CLES);
+      const r = await s.demande('POST', '/api/cercle/quitter', { jeton: await jeton(m.hugo.id), corps: { cercle: m.b.id, confirmation: 'quitter' } });
+      assert.deepEqual(r.json.donnees, { quitte: true }, r.texte);
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+    });
+
+    test('Hugo quitte « Amis » : son fichier montre le départ, le jour et le cercle décrit, sans son numéro ni son nom ; l’en-tête le dit', async () => {
+      const { texte, json } = await fichierDe(m.hugo.id);
+      assert.deepEqual(json.departs_gardes_35_jours, [LIGNE]);
+      assert.ok((json.lire_ce_fichier as string[]).includes(typographier(
+        'Quand tu quittes un cercle, le jeu note aussi, à part, lequel et quel jour (« departs_gardes_35_jours »). Il garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.')));
+      for (const v of [m.b.id, m.b.intitule]) assert.ok(!texte.includes(v), v);
+    });
+
+    test('le fichier de Paul ne montre pas le départ de Hugo ; au nom de Paul, la base ne montre aucune ligne du journal', async () => {
+      assert.equal((await base.admin.query('SELECT 1 FROM depart')).rowCount, 1, 'le départ de Hugo est au journal');
+      assert.deepEqual((await fichierDe(m.paul.id)).json.departs_gardes_35_jours, []);
+      assert.deepEqual((await toutCeQuIlVoit(base, 'jeu', ['depart'], { joueur: m.paul.id })).depart, []);
+      assert.equal((await toutCeQuIlVoit(base, 'jeu', ['depart'], { joueur: m.hugo.id })).depart?.length, 1, 'Hugo, lui, lit la sienne');
+    });
+
+    test('Hugo efface tout : il ne reste rien de lui au journal des départs', async () => {
+      const r = await s.demande('POST', '/api/tout-effacer', { jeton: await jeton(m.hugo.id), corps: { confirmation: 'tout-effacer', apple: null } });
+      assert.equal(r.statut, 200, r.texte);
+      assert.equal((await base.admin.query('SELECT 1 FROM depart WHERE joueur_id = $1', [m.hugo.id])).rowCount, 0);
+      assert.deepEqual(await restesDuJoueur(base.module('menage'), m.hugo.id), []);
     });
   });
 }
