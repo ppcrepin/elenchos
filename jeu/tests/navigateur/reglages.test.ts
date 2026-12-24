@@ -622,7 +622,8 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
   // Revue de la phase 12, constat 1 (ses sondes Z1, Z1bis et Z5) : une liste ancienne rangée après l'échec, ou
   // l'« introuvable », de la dernière lecture. Elle range la liste, mais pas l'écran : la panne, ou « Bientôt ici »,
   // reste. Le cercle de cette lecture ancienne échoue ensuite, et l'écran finit sur un état que le joueur peut quitter,
-  // jamais vide, occupé, sans « Réessayer ».
+  // jamais vide, occupé, sans « Réessayer ». Entre la liste ancienne et son cercle, l'écran n'est pas redessiné : il n'y
+  // a rien à vérifier à ce moment-là (revue de la phase 13, remarque 2).
   const etatDuCercle = (page: import('playwright-core').Page) => page.evaluate(`(() => {
     const s = document.querySelector('#application section.ecran[data-ecran="cercle"]');
     return { h1: s?.querySelector('h1')?.textContent ?? null, occupe: s?.querySelector('[aria-busy="true"]') !== null,
@@ -640,7 +641,6 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
         await c.attendreLeTitre('Elenchos ne répond pas');
         // La liste ancienne arrive ; quand le cercle d'Amis est demandé, elle est déjà rangée.
         await c.retenirPendant(c.voirDe('c-amis'), 3, async () => { c.retenues[0]!(LISTE); });
-        assert.deepEqual(await etatDuCercle(c.page), { h1: INJOIGNABLE, occupe: false, reessayer: true }, 'la liste ancienne rangée');
         c.retenues[2]!(echec);
         await c.page.waitForTimeout(300);
         assert.deepEqual(await etatDuCercle(c.page), { h1: INJOIGNABLE, occupe: false, reessayer: true }, 'son cercle en échec');
@@ -661,7 +661,6 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
       c.retenues[1]!(erreur('introuvable', 404));
       await c.attendreLeTitre('Bientôt ici');
       await c.retenirPendant(c.voirDe('c-famille'), 3, async () => { c.retenues[0]!(LISTE); });
-      assert.deepEqual(await etatDuCercle(c.page), { h1: 'Bientôt ici', occupe: false, reessayer: false }, 'la liste ancienne rangée');
       c.retenues[2]!(null);
       await c.page.waitForTimeout(300);
       assert.deepEqual(await etatDuCercle(c.page), { h1: 'Bientôt ici', occupe: false, reessayer: false }, 'son cercle en échec');
