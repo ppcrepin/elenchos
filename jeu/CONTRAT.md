@@ -859,7 +859,7 @@ Le corps d'une erreur ne contient que son code : jamais de message, de valeur re
 - **le cercle de démonstration** : un cercle neuf à chaque ouverture du lien de relecture (2.16), au lieu d'un cercle partagé ;
 - **« le soir même »** : de 18h à minuit, heure de Paris, le jour de la révélation (proposé par Back-end, confirmé par Game design ; une seule constante, `FIN_DU_SOIR_MEME_HEURE`, `src/serveur/mesures.ts`).
 
-Et deux précisions de Juridique, sans décision touchée : le lien d'invitation ne fait lire l'invité que 7 jours après sa liaison et ne le désigne plus après son départ (P-25, P-29 ; 2.6) ; la lecture du dimanche n'est gardée qu'en une ligne par joueur (règle 18).
+Et deux précisions de Juridique, sans décision touchée : le lien d'invitation ne fait lire l'invité que pendant les 7 jours qui suivent sa liaison et ne le désigne plus après son départ (P-25, P-29 ; 2.6) ; la lecture du dimanche n'est gardée qu'en une ligne par joueur (règle 18).
 
 **Ce qui précise une proposition, sans toucher une décision du porteur** :
 - **P-11, P-41** : la session est un jeton dans le trousseau, révoqué à la déconnexion. Même exigence tenue.
