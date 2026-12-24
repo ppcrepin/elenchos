@@ -411,6 +411,8 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
   const SE: Format = { nom: 'iPhone SE 375 × 667', porte: 'app', ecran: { width: 375, height: 667 }, zones: { top: 20, bottom: 0 } };
   const I15: Format = { nom: 'iPhone 15 393 × 852', porte: 'app', ecran: { width: 393, height: 852 }, zones: { top: 59, bottom: 34 } };
   const A360: Format = { nom: 'Android 360 × 780', porte: 'web', ecran: { width: 360, height: 780 }, zones: null };
+  /** Sous le minimum de D-112, mesuré à la demande d'UX. */
+  const A640: Format = { nom: 'Android 360 × 640', porte: 'web', ecran: { width: 360, height: 640 }, zones: null };
   const ouvrirAu = async (f: Format, theme: Theme, api: (d: Demande) => unknown): Promise<PageOuverte> => {
     const repondre = api as Parameters<typeof ouvrirPage>[0]['api'];
     const o = f.porte === 'web'
@@ -503,6 +505,104 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
       });
     }
   }
+
+  // La phrase de retour d'un défi arrêté pendant qu'il était ouvert (D-117, point 3 d ; defi-arrete-sur-deviner-ux.md) :
+  // écrite par l'écran du défi (lot 7, à l'intégration) ; ici, par le module lui-même, avec la clé d'essai.
+  const annoncer = (page: import('playwright-core').Page) => page.evaluate(`Promise.all([import('./ecrans/deviner.js'), import('./textes.js')])
+    .then(([m, x]) => m.annoncerSurDeviner(x.TEXTES.compte.essaiDefiArrete))`);
+  const PHRASE = 'Ton défi s’arrête là. Il faudra une nouvelle invitation.';
+  /** La ligne d'avis du bas : son texte, et si elle tient sur une ligne (sa hauteur réservée, rien qui dépasse). */
+  const ligneDuBas = async (page: import('playwright-core').Page, ou = '.bas') => page.evaluate(`(() => {
+    const p = document.querySelector('section.ecran ${ou} .avis-ligne'); const r = document.createRange(); r.selectNodeContents(p);
+    const lignes = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+    return { texte: p.textContent.replace(/\\s+/g, ' ').trim(), uneLigne: lignes <= 1 && p.scrollWidth <= p.clientWidth + 0.5
+      && p.getBoundingClientRect().height <= parseFloat(getComputedStyle(p).minHeight) + 0.5 };
+  })()`) as Promise<{ texte: string; uneLigne: boolean }>;
+  const NON_OUVERTE = aujourdhui({ type: 'deviner', ouverte: false, cercle: FAMILLE, rang: 1, total: 2 }, { repere: PIRE.repere });
+  for (const f of [SE, A640]) {
+    test(`${f.nom} : la phrase de retour, au pire cas, survit à l’ouverture de la manche, tient sur une ligne, rien ne défile ; elle reste, puis part au premier geste`, async () => {
+      const srv = serveur({ avant: NON_OUVERTE, ouverte: PIRE.etape as Extract<EtapeDeviner, { ouverte: true }> });
+      let lacher = () => {};
+      const tenue = new Promise<void>((r) => { lacher = r; });
+      let ouvrir = () => {};
+      const ouverture = new Promise<void>((r) => { ouvrir = r; });
+      let premiere = true;
+      const api = async (d: Demande) => {
+        if (d.route === 'GET /api/aujourdhui' && premiere) { premiere = false; await tenue; }
+        if (d.route === 'POST /api/deviner/ouvrir') await ouverture;
+        return srv.repondre(d);
+      };
+      const o = await ouvrirAu(f, 'clair', api);
+      try {
+        await o.page.waitForSelector('section.ecran');
+        await annoncer(o.page);
+        lacher();
+        // La manche pas encore ouverte : la ligne d'avis est dans le corps ; la phrase s'y écrit, sur une ligne.
+        await attendreEcran(o.page, 'deviner');
+        await attendre(async () => (await ligneDuBas(o.page, '.corps')).texte === PHRASE);
+        assert.deepEqual(await ligneDuBas(o.page, '.corps'), { texte: PHRASE, uneLigne: true });
+        ouvrir();
+        await o.page.waitForSelector('.guess');
+        await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+        assert.deepEqual(srv.corpsDe('POST /api/deviner/ouvrir'), [{ cercle: FAMILLE.id }]);
+        await attendre(async () => (await ligneDuBas(o.page)).texte === PHRASE);
+        for (const n of [1, 3]) {
+          if (n > 1) await allerA(o.page, n);
+          await o.page.waitForTimeout(100);
+          assert.deepEqual(await ligneDuBas(o.page), { texte: PHRASE, uneLigne: true }, `réponse ${n}`);
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `réponse ${n}`);
+          assert.deepEqual(await verifierEcran(o.page), [], `réponse ${n}`);
+        }
+        // Elle reste : « Réponse suivante », la rangée (au-dessus), « Relire », le retour au premier plan.
+        await allerA(o.page, 1);
+        await o.page.getByRole('button', { name: 'Réponse suivante' }).click();
+        await attendre(async () => (await lireRangee(o.page)).courante === 1);
+        await o.page.getByRole('button', { name: 'Relire' }).click();
+        await o.page.waitForSelector('.feuille');
+        await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
+        await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
+        if (f.porte === 'app') await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+        else await o.page.evaluate(`document.dispatchEvent(new Event('visibilitychange'))`);
+        await o.page.waitForTimeout(300);
+        assert.equal((await ligneDuBas(o.page)).texte, PHRASE, 'elle reste');
+        // Le premier geste envoyé : elle part.
+        await carteNo(o.page, 'k2').getByRole('button', { name: 'Hugo' }).click();
+        await attendre(async () => srv.corpsDe('POST /api/deviner/poser').length === 1);
+        await attendre(async () => (await ligneDuBas(o.page)).texte === '');
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        lacher();
+        ouvrir();
+        await o.fermer();
+      }
+    });
+  }
+
+  test('la phrase de retour part quand le joueur quitte Deviner, et le message d’un geste prend sa place', async () => {
+    const srv = serveur({ avant: aujourdhui(manche()), geste: (_n, route) => (route === 'POST /api/deviner/passer' ? null : undefined) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await annoncer(o.page);
+      // Le prochain dessin la montre (ici, un retour au premier plan).
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await attendre(async () => (await ligneDuBas(o.page)).texte === PHRASE);
+      await o.page.click('.tabbar [data-onglet="moi"]');
+      await attendre(async () => (await o.page.locator('section.ecran[data-ecran="deviner"]').count()) === 0);
+      await o.page.click('.tabbar [data-onglet="aujourdhui"]');
+      await attendreEcran(o.page, 'deviner');
+      await o.page.waitForTimeout(200);
+      assert.equal((await ligneDuBas(o.page)).texte, '', 'partie avec Deviner');
+      // De nouveau, puis « Passer » qui ne part pas : « Pas encore envoyé… » prend la ligne.
+      await annoncer(o.page);
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await attendre(async () => (await ligneDuBas(o.page)).texte === PHRASE);
+      await carteNo(o.page, 'k1').getByRole('button', { name: 'Passer' }).click();
+      await attendre(async () => (await ligneDuBas(o.page)).texte.startsWith('Pas encore envoyé.'));
+    } finally {
+      await o.fermer();
+    }
+  });
 
   test('« Réponse suivante » et la rangée donnent la main à la question ; « Passer » sur la dernière y reste', async () => {
     const srv = serveur({ avant: aujourdhui(manche()) });

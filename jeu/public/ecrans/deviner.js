@@ -70,6 +70,10 @@ const memoire = {
   enAttente: null,
   /** L'avis, au-dessus du bouton. @type {string | null} */
   avis: null,
+  /** La phrase de retour, dans la même ligne quand `avis` est vide : « Ton défi s'arrête là… », posée par l'écran du
+   *  défi arrêté pendant qu'il était ouvert (`annoncerSurDeviner`), et le dernier écran de Deviner qui l'a montrée.
+   *  @type {null | { phrase: string, ecran: HTMLElement | null }} */
+  retour: null,
   /** La réponse montrée, par manche (« texte d'hier:cercle »), à partir de 0 ; « Valider » efface l'entrée de sa
    *  manche. @type {Map<string, number>} */
   pages: new Map(),
@@ -133,6 +137,37 @@ export function oublierDeviner() {
   memoire.pages = new Map();
   memoire.arrivee = null;
   memoire.passeeAFocaliser = null;
+  memoire.retour = null;
+}
+
+/**
+ * La phrase de retour d'un défi arrêté pendant qu'il était ouvert, quand Aujourd'hui s'ouvre sur Deviner (D-117, point
+ * 3 d ; defi-arrete-sur-deviner-ux.md) : l'écran du défi l'écrit ici (lot 7, à l'intégration, depuis
+ * `ecranDuDefiOuvert`). Elle s'écrit dans la ligne d'avis, au-dessus du bouton, sur une ligne. Elle reste avec
+ * « Réponse suivante », la rangée et « Relire », pendant l'ouverture de la manche et au retour au premier plan ; elle
+ * part au premier geste envoyé (poser un visage, « Passer », « Choisir », « Valider ») ou quand le joueur quitte
+ * Deviner. Aucune minuterie. Le message d'un geste prend sa place. @param {string} phrase
+ */
+export function annoncerSurDeviner(phrase) {
+  memoire.retour = { phrase, ecran: null };
+}
+
+/** La ligne d'avis de Deviner : le message d'un geste, sinon la phrase de retour. VoiceOver lit la phrase de retour
+ *  une fois, à l'arrivée : la ligne paraît vide, puis la reçoit, comme une ligne d'état qui change ; les dessins
+ *  suivants la portent déjà. */
+function ligneDAvis() {
+  const r = memoire.retour;
+  if (memoire.avis !== null || r === null) return avis(memoire.avis);
+  if (r.ecran !== null) return avis(r.phrase);
+  const e = avis(null);
+  window.setTimeout(() => { if (e.isConnected && e.textContent === '') e.textContent = r.phrase; }, 50);
+  return e;
+}
+
+/** Après le dessin d'un écran de Deviner : la phrase de retour s'y est montrée ; s'il quitte la page pour un autre que
+ *  Deviner, elle part. @param {HTMLElement} vu */
+function retourMontre(vu) {
+  if (memoire.retour !== null) memoire.retour.ecran = vu;
 }
 
 /** Le plus récent des deux : l'Aujourd'hui que l'onglet a chargé, ou celui qu'un geste vient de rendre.
@@ -157,6 +192,8 @@ async function envoyer(g, route, envoi, renvoi = false) {
   if (memoire.occupe && !renvoi) return;
   memoire.occupe = true;
   memoire.avis = null;
+  // La phrase de retour part au premier geste du joueur ; l'ouverture de la manche n'en est pas un.
+  if (route !== 'POST /api/deviner/ouvrir') memoire.retour = null;
   const pour = generation;
   g.rendre();
   try {
@@ -389,6 +426,8 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
     return ecran({ nom: 'deviner', onglets, corps: [entete(a), h('div', { 'aria-busy': 'true' })] });
   }
   const e = a.etape;
+  // Le joueur a quitté Deviner (un autre onglet) depuis que la phrase de retour s'est montrée : elle part.
+  if (memoire.retour !== null && memoire.retour.ecran !== null && !memoire.retour.ecran.isConnected) memoire.retour = null;
   if (!e.ouverte) {
     // R10 : la manche n'existe qu'à l'ouverture de son écran. Elle s'ouvre maintenant, une fois.
     const cle = `${a.jour}:${e.cercle.id}`;
@@ -396,10 +435,12 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
       memoire.ouvertures.add(cle);
       void envoyer(g, 'POST /api/deviner/ouvrir', { cercle: e.cercle.id });
     }
-    return ecran({
+    const attente = ecran({
       nom: 'deviner', onglets,
-      corps: [entete(a), repereEtVides(a), bandeauIncomplet(a), label(nomDeLaManche(e)), h('div', { 'aria-busy': 'true' }), avis(memoire.avis)],
+      corps: [entete(a), repereEtVides(a), bandeauIncomplet(a), label(nomDeLaManche(e)), h('div', { 'aria-busy': 'true' }), ligneDAvis()],
     });
+    retourMontre(attente);
+    return attente;
   }
   // Un geste parti sans réponse fige la manche jusqu'à l'unique renvoi ; s'il échoue aussi, les gestes se touchent de
   // nouveau, comme « Valider » dans Répondre et le bouton du défi (N18) : sans cela, la manche restait figée sous une
@@ -459,15 +500,16 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
     // (règle 9 ; repondre-deviner-construits-ux-da.md, point 2).
     bas: derniere ? [
       small(t(D.apresValider)),
-      avis(memoire.avis),
+      ligneDAvis(),
       garder(btn1(C.boutons.valider, () => { if (performance.now() >= fin) void envoyer(g, 'POST /api/deviner/valider', { cercle: e.cercle.id }); }, { inactif }), fin),
     ] : [
-      avis(memoire.avis),
+      ligneDAvis(),
       btn1(D.suivante, () => aller(n + 1), { inactif: vue.occupe }),
     ],
     feuille: feuilleOuverte,
   });
   arrivee.ecran = vu;
+  retourMontre(vu);
   return vu;
 }
 
