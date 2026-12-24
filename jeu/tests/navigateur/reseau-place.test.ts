@@ -220,6 +220,77 @@ describe('sur les trois étapes d’Aujourd’hui, le message du réseau prend l
   });
 });
 
+describe('l’ordre de la ligne de l’en-tête : le réseau ou le serveur muet, puis « Tu as rejoint {nom}. », puis le titre', () => {
+  // Revue de Cohérence (lotA-coupes-retouches-coherence.md, partie 2) : une règle, un test par conflit. Le titre contre
+  // la phrase d'arrivée : aujourdhui-attente.test.ts.
+  const ARRIVEE: Aujourdhui = { ...ATTENTE, arrivee: { cercle: { id: 'c-amis', nom: 'Amis' } } };
+  const PHRASE = 'Tu as rejoint Amis.';
+  const VU = 'POST /api/vu {"objet":"arrivee","cercle":"c-amis"}';
+  /** Le répondeur, avec un journal des « vu » ; `etatCoupe` : seul l'état ne répond plus (le serveur muet, Aujourd'hui
+   *  relu quand même). */
+  function journalise(a: Aujourdhui) {
+    const s = { a, etatCoupe: false, vus: [] as string[] };
+    const { api: base } = repondeur(a, false);
+    const api = (d: Demande) => {
+      if (d.route === 'POST /api/vu') s.vus.push(`${d.route} ${JSON.stringify(d.corps)}`);
+      if (d.route === 'GET /api/etat' && s.etatCoupe) return null;
+      if (d.route === 'GET /api/aujourdhui') return enveloppe(s.a);
+      return base(d);
+    };
+    return { s, api };
+  }
+  const ligne = (page: Page) => page.evaluate(`(() => { const hd = document.querySelector('section.ecran .corps > .hd');
+    return { reseau: hd.querySelector('.reseau-entete')?.textContent ?? null, arrivee: hd.querySelector('.entete-arrivee')?.textContent ?? null,
+      titreVu: !hd.querySelector('h1').classList.contains('cache-a-l-oeil'), titreLu: hd.querySelector('h1').textContent.replace(/\\s+/g, ' ') }; })()`) as
+    Promise<{ reseau: string | null; arrivee: string | null; titreVu: boolean; titreLu: string }>;
+
+  test('sans réseau : le message tient la ligne, la phrase d’arrivée s’efface ; le réseau revenu, elle revient, notée vue une fois', async () => {
+    const { s, api } = journalise(ARRIVEE);
+    const o = await ouvrir(SE, api);
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      await attendre(o.page, `document.querySelector('.hd > .entete-arrivee') !== null`);
+      assert.deepEqual(await ligne(o.page), { reseau: null, arrivee: PHRASE, titreVu: false, titreLu: 'Aujourd’hui · jeudi' });
+      await sansReseau(o.page);
+      await attendre(o.page, `document.querySelector('.hd > .reseau-entete') !== null`);
+      assert.deepEqual(await ligne(o.page), { reseau: HORS, arrivee: null, titreVu: false, titreLu: 'Aujourd’hui · jeudi' });
+      await avecReseau(o.page);
+      await attendre(o.page, `document.querySelector('.hd > .reseau-entete') === null`);
+      assert.deepEqual(await ligne(o.page), { reseau: null, arrivee: PHRASE, titreVu: false, titreLu: 'Aujourd’hui · jeudi' });
+      assert.deepEqual(s.vus, [VU]);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le serveur muet tient la ligne quand la phrase arrive : elle attend, sans être notée vue ; le serveur revenu, elle se montre', async () => {
+    const { s, api } = journalise(ATTENTE);
+    const o = await ouvrir(SE, api);
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      await posee(o.page);
+      assert.deepEqual(await ligne(o.page), { reseau: null, arrivee: null, titreVu: true, titreLu: 'Aujourd’hui · jeudi' });
+      // Aujourd'hui relu apporte la phrase ; l'état ne répond pas : le serveur muet tient la ligne.
+      s.a = ARRIVEE;
+      s.etatCoupe = true;
+      await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+      await attendre(o.page, `document.querySelector('.hd > .reseau-entete') !== null`);
+      await posee(o.page);
+      assert.deepEqual(await ligne(o.page), { reseau: MUET, arrivee: null, titreVu: false, titreLu: 'Aujourd’hui · jeudi' });
+      assert.deepEqual(s.vus, [], 'pas montrée, pas notée vue');
+      s.etatCoupe = false;
+      await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+      await attendre(o.page, `document.querySelector('.hd > .entete-arrivee') !== null`);
+      assert.deepEqual(await ligne(o.page), { reseau: null, arrivee: PHRASE, titreVu: false, titreLu: 'Aujourd’hui · jeudi' });
+      assert.deepEqual(s.vus, [VU]);
+      assert.deepEqual(o.erreurs.filter((e) => !e.includes('net::ERR')), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 describe('sur les écrans de passage, le message du réseau s’écrit dans la ligne d’avis', () => {
   test('la raison de Répondre : la phrase au-dessus de « Valider », rien ne défile de plus ; « Pas encore envoyé… » prend sa place ; la position garde le bandeau', async () => {
     const { s, api } = repondeur({ ...REPONDRE, revoirRevelation: null }, false);

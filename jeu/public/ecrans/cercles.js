@@ -15,6 +15,8 @@
 //   dit aussi, une fois, « Ton cercle {nom} est créé. » au créateur que « Plus tard » ou « Retour » ramène d'Inviter
 //   (23 décembre 2026 ; onboarding.md, étape 6 ; docs/etape-6/rapports/premier-jour-ux.md, partie 2). Sur 1.13, En
 //   attendant pose la même phrase que le second, suivie de la raison d'inviter (ecrans/repondre.js, même jour).
+// - `ligneArrivee(a, g, cachee)` : les deux mêmes phrases, sur l'attente, dans la ligne de l'en-tête
+//   (lotA-trois-defilements-ux.md, cas 3).
 // Ce qui attend l'étape 3 : l'écran d'un proche (toucher un autre visage), les titres passés (5.5), les barres « Où
 // chacun se place » (dessinées si le serveur en envoie), et la fiche d'un texte depuis la surprise de la semaine (2-7).
 
@@ -473,26 +475,55 @@ export function ongletCercle(vue, g, onglets) {
  *  « Tu as rejoint » tant qu'il n'est pas noté vu.
  *  @param {Aujourdhui} a @param {Gestes} g @returns {HTMLElement | null} */
 export function bandeauArrivee(a, g) {
-  if (a.arrivee === null) return bandeauCree();
-  const cercle = a.arrivee.cercle.id;
-  const cle = `arrivee:${cercle}`;
-  if (!memoire.vus.has(cle)) {
-    memoire.vus.add(cle);
-    void g.appeler('POST /api/vu', { objet: 'arrivee', cercle });
-  }
-  return band(remplir(M.cercle.arrivee, { nom: a.arrivee.cercle.nom }));
+  const x = phraseArrivee(a, g);
+  if (x === null) return null;
+  x.montree();
+  return band(x.phrase);
+}
+
+/**
+ * Sur l'attente, « Tu as rejoint {nom}. » ou « Ton cercle {nom} est créé. » prend la ligne de l'en-tête, à la place de
+ * « Aujourd'hui · {jour} » (lotA-trois-defilements-ux.md, cas 3) ; le titre reste pour VoiceOver. La voix du jeu, caramel
+ * et gras, jamais la bande du réseau (lotA-deux-coupes-da.md, cas 3 ; style.css, `.entete-arrivee`). L'ordre de la ligne
+ * (revue de Cohérence, partie 2) : le message du réseau ou du serveur muet, puis cette phrase, puis le titre. Quand le
+ * message du réseau tient la ligne (`cachee`), la phrase n'est ni montrée ni notée vue : elle attend dans la mémoire de
+ * l'écran, et se montre au dessin suivant, le réseau revenu. Elle se perd si l'application se ferme avant (limite
+ * connue, P-11). null s'il n'y a rien à dire, ou si elle attend.
+ * @param {Aujourdhui} a @param {Gestes} g @param {boolean} cachee @returns {HTMLElement | null}
+ */
+export function ligneArrivee(a, g, cachee) {
+  const x = phraseArrivee(a, g);
+  if (x === null || cachee) return null;
+  x.montree();
+  return h('p', { classe: 'entete-arrivee' }, x.phrase);
+}
+
+/** La phrase d'arrivée, ou de création, et ce qui la note montrée. null s'il n'y a rien à dire.
+ *  @param {Aujourdhui} a @param {Gestes} g @returns {{ phrase: string, montree: () => void } | null} */
+function phraseArrivee(a, g) {
+  const ar = a.arrivee;
+  if (ar === null) return phraseCree();
+  return {
+    phrase: remplir(M.cercle.arrivee, { nom: ar.cercle.nom }),
+    montree: () => {
+      const cercle = ar.cercle.id;
+      const cle = `arrivee:${cercle}`;
+      if (memoire.vus.has(cle)) return;
+      memoire.vus.add(cle);
+      void g.appeler('POST /api/vu', { objet: 'arrivee', cercle });
+    },
+  };
 }
 
 /** « Ton cercle {nom} est créé. », une fois : sur Répondre ou l'attente, dès son premier dessin après la création, et
  *  tant que l'écran se redessine sans recharger (l'avis puis « ← Relire le texte », la raison puis « Changer »). Un
  *  dessin après un chargement le note affiché ; c'est le chargement suivant qui l'efface (`avancerBandeauCree`). Rien
  *  n'est envoyé au serveur.
- *  @returns {HTMLElement | null} */
-function bandeauCree() {
+ *  @returns {{ phrase: string, montree: () => void } | null} */
+function phraseCree() {
   const c = memoire.cree;
   if (c === null) return null;
-  if (c.charge) c.affiche = true;
-  return band(remplir(M.cercle.cree, { nom: c.nom }));
+  return { phrase: remplir(M.cercle.cree, { nom: c.nom }), montree: () => { if (c.charge) c.affiche = true; } };
 }
 
 /** À chaque chargement d'un onglet du jeu (ecrans/aujourdhui.js) : le bandeau « créé » vit le temps d'un Aujourd'hui

@@ -34,7 +34,7 @@ import {
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
 import { derniereReponse, friseDuJour } from './aujourdhui.js';
-import { bandeauArrivee, ouvrirInviter } from './cercles.js';
+import { bandeauArrivee, ligneArrivee, ouvrirInviter } from './cercles.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
 /** @typedef {import('./type.js').Gestes} Gestes */
@@ -133,9 +133,13 @@ function focaliserTitre() {
 // ---------------------------------------------------------------------------------------------------------------
 // Les morceaux communs aux écrans d'Aujourd'hui
 
-/** L'en-tête « Aujourd'hui · jeudi » (le jour est donné par le serveur). @param {Aujourdhui} a */
-function entete(a) {
-  return h('div', { classe: 'hd' }, h('h1', { classe: 'hd-titre', tabindex: -1 }, remplir(DV.entete, { jour: a.jour })));
+/** L'en-tête « Aujourd'hui · jeudi » (le jour est donné par le serveur). Sur l'attente, une phrase d'arrivée peut
+ *  prendre sa ligne (`ligneArrivee`) : le titre reste alors pour VoiceOver, caché à l'œil.
+ *  @param {Aujourdhui} a @param {HTMLElement | null} [arrivee] */
+function entete(a, arrivee = null) {
+  return h('div', { classe: 'hd' },
+    h('h1', { classe: arrivee === null ? 'hd-titre' : 'hd-titre cache-a-l-oeil', tabindex: -1 }, remplir(DV.entete, { jour: a.jour })),
+    arrivee);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -491,11 +495,12 @@ export function dessinerEnAttendant(vue, g, a, etape, onglets) {
     nom: 'en_attendant',
     onglets,
     corps: [
-      entete(a),
+      // « Tu as rejoint {nom}. » ou « Ton cercle {nom} est créé. » dans la ligne de l'en-tête, sauf quand le message du
+      // réseau la tient (cercles.js, `ligneArrivee`).
+      entete(a, ligneArrivee(a, g, vue.affichage.bandeau !== null)),
       // Sans texte ce jour-là (avant le premier jour du calendrier), ni frise, ni phrase : rien n'est « fait ». La carte
       // du soir reste seule.
       etape.phraseDuJour !== null ? friseDuJour(a) : null,
-      bandeauArrivee(a, g),
       h('section', { classe: `soiree${accroche === null ? ' sans-accroche' : ''}` },
         accroche !== null ? h('h2', { classe: 'accroche' }, t(accroche)) : null,
         recu !== null ? compteARebours(gabarit, recu.horloge, recu.recuA, aZero) : null,

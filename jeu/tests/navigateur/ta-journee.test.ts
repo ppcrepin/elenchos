@@ -411,6 +411,39 @@ describe('le créateur, après Inviter (onboarding.md, étape 6)', () => {
     }
   });
 
+  // Sur l'attente, la phrase prend la ligne de l'en-tête, à la place de « Aujourd'hui · {jour} », caramel et gras
+  // (lotA-trois-defilements-ux.md, cas 3 ; lotA-deux-coupes-da.md, cas 3) ; le titre reste pour VoiceOver. Elle vit
+  // comme sur Répondre : le chargement suivant l'efface.
+  test('5.1, puis Inviter, puis « Plus tard », Aujourd’hui sur l’attente : « Ton cercle Les Martin est créé. » dans la ligne de l’en-tête', async () => {
+    const srv = serveur({ etat: { ...ETAT, parcours: { etape: 'nommer_cercle', premierCercle: true } }, apresCreation: ETAT, aujourdhui: () => enveloppe(ATTENTE) });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    const enTete = () => o.page.evaluate(`(() => { const hd = document.querySelector('section.ecran .corps > .hd');
+      const t = document.createElement('span'); t.style.color = 'var(--caramel)'; document.body.append(t); const caramel = getComputedStyle(t).color; t.remove();
+      const a = hd.querySelector('.entete-arrivee');
+      return { arrivee: a ? [a.textContent, getComputedStyle(a).color === caramel && getComputedStyle(a).fontWeight === '700'] : null,
+        titreVu: !hd.querySelector('h1').classList.contains('cache-a-l-oeil'), bandes: document.querySelectorAll('section.ecran .band').length }; })()`);
+    try {
+      await attendreEcran(o.page, 'nommer_cercle');
+      await o.page.getByLabel('Nom du cercle').fill('Les Martin');
+      await o.page.getByRole('button', { name: 'Créer le cercle' }).click();
+      await o.page.waitForSelector('section[data-ecran="inviter"] b');
+      await o.page.getByRole('button', { name: 'Plus tard', exact: true }).click();
+      await attendreEcran(o.page, 'en_attendant');
+      await attendre(async () => (await o.page.locator('.hd > .entete-arrivee').count()) === 1);
+      assert.deepEqual(await enTete(), { arrivee: ['Ton cercle Les Martin est créé.', true], titreVu: false, bandes: 0 });
+      assert.deepEqual(await verifierEcran(o.page), []);
+      // Le chargement suivant l'efface ; le titre revient.
+      const avant = srv.compte('GET /api/aujourdhui');
+      await o.page.evaluate(`window.dispatchEvent(new Event('online'))`);
+      await attendre(async () => srv.compte('GET /api/aujourdhui') > avant);
+      await attendre(async () => (await o.page.locator('.hd > .entete-arrivee').count()) === 0);
+      assert.deepEqual(await enTete(), { arrivee: null, titreVu: true, bandes: 0 });
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('« + Créer un cercle » de 5.6, puis « Plus tard » : retour sur Le Cercle, sans bandeau sur Aujourd’hui', async () => {
     const srv = serveur({ aujourdhui: () => enveloppe(REPONDRE) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });

@@ -433,6 +433,16 @@ button.listrow { cursor: pointer; min-height: 44px; }
    pour VoiceOver, caché à l'œil (derniers-defilements-ux.md, partie 3 a ; composants.js, `placerLeReseau`). */
 .hd > .reseau-entete { margin-block: 0; flex: 1 1 auto; min-width: 0; min-height: calc(1.3rem * 1.25); display: flex; align-items: center;
   font-size: 0.85rem; line-height: 1.25; }
+/* Sur l'attente, « Tu as rejoint {nom}. » ou « Ton cercle {nom} est créé. » dans la ligne de l'en-tête, à la hauteur du
+   titre qu'elle remplace (lotA-trois-defilements-ux.md, cas 3) : la voix du jeu, caramel et gras, en Alegreya Sans,
+   posée sur le fond, sans bande ni filet (lotA-deux-coupes-da.md, cas 3). Sur une ligne ; le nom se coupe avec « … ». */
+.hd > .entete-arrivee { margin: 0; flex: 1 1 auto; min-width: 0; font-family: var(--fb); font-weight: 700;
+  font-size: 0.85rem; line-height: calc(1.3rem * 1.25); color: var(--caramel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* « Revoir / Finir la révélation › » à sa droite, sur la même ligne de base. Sa cible de 44 px déborde de 11,5 px de
+   chaque côté (21 px dans la ligne) : la ligne garde la hauteur du titre, 26 px, et 23 sous 660 px de haut. Avec les
+   −9 et −14 px du titre, elle grandissait d'1 px sous 660 px (mesuré) : la phrase est plus petite que le titre, sa
+   ligne de base plus haute. */
+.hd > .entete-arrivee ~ .rouvrir { margin-block: -11.5px; }
 /* Un état du système posé dans une ligne existante (la ligne de l'en-tête, la ligne d'avis) : le dessin du bandeau (N18),
    fond de carte et filet fin d'un bord de l'écran à l'autre, peint hors du flux, la ligne garde sa hauteur
    (lotA-captures-da.md, partie 2). Le réseau, « Pas encore envoyé… », le serveur muet, « Trop de demandes » ; jamais une
@@ -451,6 +461,7 @@ button.listrow { cursor: pointer; min-height: 44px; }
   .corps { gap: 6px; }
   .hd-titre { font-size: 1.15rem; }
   .hd > .reseau-entete { min-height: calc(1.15rem * 1.25); }
+  .hd > .entete-arrivee { line-height: calc(1.15rem * 1.25); }
   .station .verbe { font-size: 0.85rem; }
   .soiree { padding-top: 12px; padding-bottom: 10px; }
 }

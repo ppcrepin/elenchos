@@ -77,7 +77,7 @@ const A640: Format = { nom: 'Android 360 × 640', porte: 'web', ecran: { width: 
 
 /** Ouvre Aujourd'hui sur `a`. `accord` : l'accord d'iOS (ou de Chrome) pour le message de 18h, à demander par défaut ;
  *  `apresDemande` : la réponse de la fenêtre d'accord. */
-async function ouvrir(a: Aujourdhui, o: { format?: Format; theme?: Theme; accord?: 'a_demander' | 'deja'; apresDemande?: 'accepte' | 'refuse'; defi?: boolean } = {}): Promise<PageOuverte> {
+async function ouvrir(a: Aujourdhui, o: { format?: Format; theme?: Theme; accord?: 'a_demander' | 'deja'; apresDemande?: 'accepte' | 'refuse'; defi?: boolean; journal?: string[] } = {}): Promise<PageOuverte> {
   const f = o.format ?? I15;
   const web = f.porte === 'web';
   const ETAT: Etat = {
@@ -87,6 +87,7 @@ async function ouvrir(a: Aujourdhui, o: { format?: Format; theme?: Theme; accord
     message: web ? { disponible: true, cleWeb: CLE_WEB } : { disponible: true },
   };
   const api = (d: Demande) => {
+    o.journal?.push(d.route === 'POST /api/vu' ? `${d.route} ${JSON.stringify(d.corps)}` : d.route);
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(ETAT);
       case 'GET /api/aujourdhui': return enveloppe(a);
@@ -402,6 +403,67 @@ describe('la frise (parties 1.2 et 1.3)', () => {
   }
 });
 
+describe('sur l’attente, « Tu as rejoint {nom}. » prend la ligne de l’en-tête (lotA-trois-defilements-ux.md, cas 3)', () => {
+  /** La ligne de l'en-tête : sa hauteur, le titre (lu par VoiceOver, vu ou non), la phrase d'arrivée (texte, voix,
+   *  coupée, une ligne), « Revoir / Finir › » (sur la même ligne de base), et ce qui reste ailleurs. */
+  const enTete = (page: Page) => page.evaluate(`(() => {
+    const hd = document.querySelector('section.ecran .corps > .hd'); const h1 = hd.querySelector('h1'); const a = hd.querySelector('.entete-arrivee'); const r = hd.querySelector('.rouvrir');
+    const t = document.createElement('span'); t.style.color = 'var(--caramel)'; document.body.append(t); const caramel = getComputedStyle(t).color; t.remove();
+    const base = (e) => { if (!e) return null; let c = e; if (getComputedStyle(e).display.includes('flex')) { c = document.createElement('span'); c.append(...e.childNodes); e.append(c); }
+      const z = document.createElement('span'); z.style.display = 'inline-block'; z.style.width = '0'; z.style.height = '0'; c.append(z); const y = z.getBoundingClientRect().bottom; z.remove(); return Math.round(y * 10) / 10; };
+    const s = a ? getComputedStyle(a) : null;
+    return { hd: Math.round(hd.getBoundingClientRect().height * 10) / 10, titre: h1.textContent.replace(/\\s+/g, ' '), titreVu: !h1.classList.contains('cache-a-l-oeil') && h1.getBoundingClientRect().width > 1,
+      arrivee: a ? { texte: a.textContent, voix: s.color === caramel && s.fontWeight === '700' && s.fontStyle === 'normal', coupee: a.scrollWidth > a.clientWidth + 0.5,
+        uneLigne: a.getBoundingClientRect().height <= parseFloat(s.lineHeight) + 0.5, bandeDuReseau: a.classList.contains('reseau-sur-place') || s.outlineStyle !== 'none' } : null,
+      rouvrir: r ? { texte: r.textContent, aDroite: !a || r.getBoundingClientRect().left >= a.getBoundingClientRect().right, memeBase: !a || base(a) === base(r) } : null,
+      ailleurs: [...document.querySelectorAll('section.ecran .band')].map((b) => b.textContent) };
+  })()`) as Promise<{ hd: number; titre: string; titreVu: boolean; arrivee: null | { texte: string; voix: boolean; coupee: boolean; uneLigne: boolean; bandeDuReseau: boolean };
+    rouvrir: null | { texte: string; aDroite: boolean; memeBase: boolean }; ailleurs: string[] }>;
+  const FAMILLE = { cercle: { id: 'c-famille', nom: 'Famille' } };
+  const LONG = { cercle: { id: 'c-long', nom: C40 } };
+  for (const f of [SE, A640]) {
+    for (const theme of ['clair', 'sombre'] as Theme[]) {
+      test(`${f.nom}, ${theme} : à la place du titre, à sa hauteur ; le titre reste pour VoiceOver ; « Revoir › » à droite ; noté vu une fois`, async () => {
+        const temoin = await ouvrir(incomplet(), { format: f, theme });
+        let hd = 0;
+        try {
+          await attendreEcran(temoin.page, 'en_attendant');
+          await posee(temoin.page);
+          hd = (await enTete(temoin.page)).hd;
+        } finally {
+          await temoin.fermer();
+        }
+        const CAS: [Partial<Aujourdhui>, string, { coupee: boolean; rouvrir: string | null }][] = [
+          [{ arrivee: FAMILLE }, 'Tu as rejoint Famille.', { coupee: false, rouvrir: null }],
+          // Le nom de 40 signes tient en gras, sans « Revoir » : 293 px sur 328 (mesuré) ; le poids 400 n'est pas utile.
+          [{ arrivee: LONG }, `Tu as rejoint ${C40}.`, { coupee: false, rouvrir: null }],
+          [{ arrivee: FAMILLE, revoirRevelation: 'revoir' }, 'Tu as rejoint Famille.', { coupee: false, rouvrir: 'Revoir la révélation ›' }],
+          [{ arrivee: LONG, revoirRevelation: 'finir' }, `Tu as rejoint ${C40}.`, { coupee: true, rouvrir: 'Finir la révélation ›' }],
+        ];
+        for (const [o, texte, x] of CAS) {
+          const journal: string[] = [];
+          const p = await ouvrir(incomplet({}, o), { format: f, theme, journal });
+          try {
+            await attendreEcran(p.page, 'en_attendant');
+            await posee(p.page);
+            const l = await enTete(p.page);
+            assert.deepEqual(l, {
+              hd, titre: 'Aujourd’hui · mercredi', titreVu: false,
+              arrivee: { texte, voix: true, coupee: x.coupee, uneLigne: true, bandeDuReseau: false },
+              rouvrir: x.rouvrir === null ? null : { texte: x.rouvrir, aDroite: true, memeBase: true }, ailleurs: [],
+            }, texte);
+            assert.deepEqual(journal.filter((r) => r.startsWith('POST /api/vu')), [`POST /api/vu {"objet":"arrivee","cercle":"${o.arrivee?.cercle.id}"}`], texte);
+            assert.deepEqual(await verifierEcran(p.page), [], texte);
+            assert.deepEqual(p.erreurs, [], texte);
+          } finally {
+            await p.fermer();
+          }
+        }
+      });
+    }
+  }
+});
+
 describe('l’attente se voit d’un bloc, sans défiler (D-112)', () => {
   // Les états d'attente, du plus léger au plus chargé ; chacun aux trois formats, en clair et en sombre.
   const ETATS: { cas: string; a: Aujourdhui; accord?: 'deja'; defi?: boolean }[] = [
@@ -432,15 +494,15 @@ describe('l’attente se voit d’un bloc, sans défiler (D-112)', () => {
       { revoirRevelation: 'revoir', repere: { deviner: 'fait', repondre: 'fait', cercles: [{ nom: C40, etat: 'fait' }, { nom: C40B, etat: 'fait' }] } }), defi: true },
   ];
   // La revue de code du lot A (constat 5) : 1.13, « Tu as rejoint Famille. », le vote, le message à demander et un défi,
-  // avec la phrase de 100 signes. Mesuré le 24 décembre 2026, ce qui défile (`defile`) : 8 px en 375 × 667, 11 px en
-  // 360 × 640, rien en 360 × 780 ni sur l'iPhone 15 ; le test tombe s'il défile davantage. Aucun bouton sous le pli,
-  // « Inviter un proche » en bas. Signalé, sans coupe : aucune décision ne le règle encore.
-  // De même avec le nom de cercle le plus long (40 signes), le plafond du serveur.
+  // avec la phrase de 100 signes ; puis le nom de cercle le plus long (40 signes), le plafond du serveur, avec « Finir la
+  // révélation › ». Il défilait de 8 px en 375 × 667 et de 11 px en 360 × 640 ; la phrase a pris la ligne de l'en-tête
+  // (lotA-trois-defilements-ux.md, cas 3) : plus rien ne défile.
   const CHARGES = [
     incomplet({ compteARebours: 'revelation', ceSoir: 'vote' }, { arrivee: { cercle: { id: 'c-famille', nom: 'Famille' } } }),
     incomplet({ compteARebours: 'revelation', ceSoir: 'vote' }, { arrivee: { cercle: { id: 'c-long', nom: C40 } } }),
+    incomplet({ compteARebours: 'revelation', ceSoir: 'vote' }, { arrivee: { cercle: { id: 'c-long', nom: C40 } }, revoirRevelation: 'finir' }),
   ];
-  for (const [f, defile] of [[SE, [8, 8]], [A640, [11, 11]], [A360, [0, 0]], [I15, [0, 0]]] as const) {
+  for (const f of [SE, A640, A360, I15]) {
     test(`${f.nom} : 1.13, « Tu as rejoint Famille. » (puis un nom de 40 signes), le vote, le message à demander, un défi, la phrase de 100 signes`, async (t) => {
       for (const [i, a] of CHARGES.entries()) {
         const o = await ouvrir(a, { format: f, defi: true });
@@ -449,8 +511,7 @@ describe('l’attente se voit d’un bloc, sans défiler (D-112)', () => {
           await posee(o.page);
           const p = await pli(o.page);
           t.diagnostic(`état ${i + 1} : défile de ${p.deborde} px`);
-          assert.ok(p.deborde <= (defile[i] ?? 0), `état ${i + 1} : ${p.deborde} px (mesuré ${defile[i]})`);
-          assert.deepEqual(p.caches, []);
+          assert.deepEqual(p, { deborde: 0, caches: [] }, `état ${i + 1}`);
           assert.deepEqual(await verifierEcran(o.page), []);
         } finally {
           await o.fermer();
