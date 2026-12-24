@@ -21,8 +21,9 @@
 // 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`), qui laissent tous deux
 //    les cercles de la liste « en service », même vides ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
 //    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
-//    enfin le rejeu des choix (`rejouerLesChoix`), qui supprime les appareils déconnectés ou retirés depuis la copie et
-//    remet les refus posés depuis, ou,
+//    enfin la carte d'accord que servait la base perdue, rangée comme au démarrage du serveur (`rangerLaCarteEnService` ;
+//    neuvième tour, constat 1), puis le rejeu des choix (`rejouerLesChoix`), qui supprime les appareils déconnectés ou
+//    retirés depuis la copie et remet les refus posés depuis, ou,
 //    s'il ne peut pas se faire, la décision du porteur de tout déconnecter (`toutDeconnecter`) ;
 // 4. vérifier (`verifierLaRestauration`) ; sans la liste « en service », les seuls rejeux (`verifierLesRejeux`) ;
 // 5. prévenir le porteur de ce qui reste perdu (huitième tour, constat 5) ; rouvrir le jeu : redémarrer les serveurs,
@@ -41,6 +42,7 @@ import { createHash } from 'node:crypto';
 import type pg from 'pg';
 import { enTransaction } from '../base/connexion.ts';
 import { cerclesVidesEffaces, effacerCercleQuitte, effacerJoueurs, effacerLesCerclesVides, restesDuJoueur } from '../base/effacement.ts';
+import { composerLaCarte, enregistrerLaCarte } from './accord.ts';
 import { partiesParis } from './horloge.ts';
 import { partir, type Depart } from './routes/quitter.ts';
 import type { AvantDepart } from './routes/reglages.ts';
@@ -250,7 +252,8 @@ const CARTE_A_MARQUER = `j.etat = 'compte'
  *  abonnement avec elle), ou retiré (Apple ou le navigateur refusent son adresse ; l'abonnement part), n'y est plus, et
  *  la copie le ramène. Les trois refus : un refus posé depuis la copie n'y est pas, et la copie le perd. Étiquetée comme les listes de cercles (sa sorte « choix », la date de sa lecture, son nombre, son
  *  empreinte), et gardée de même, dans le fichier des listes, effacé au pas 5. **Seulement des numéros de lignes**,
- *  tirés au hasard à leur création (ceux des joueurs, pour les refus) : jamais un jeton, une empreinte de jeton, une adresse d'envoi, une clé ni un pseudo.
+ *  tirés au hasard à leur création (ceux des joueurs, pour les refus) : jamais un jeton, une empreinte de jeton, une adresse d'envoi, une clé ni un pseudo ;
+ *  et, à part, l'empreinte de la carte d'accord que servait la base perdue (`carte`), celle d'un texte public.
  *  Un numéro de session n'ouvre aucune session (la base ne reconnaît un appareil qu'à l'empreinte de son jeton, faite
  *  avec un secret hors de la base), et un numéro d'abonnement n'envoie aucun message (l'adresse d'envoi est une autre
  *  colonne) : tests/socle/restauration-choix.test.ts. */
@@ -260,15 +263,27 @@ export type ChoixLus = {
   /** Le nombre de numéros, toutes parties comprises. */
   readonly nombre: number;
   readonly empreinte: string;
+  /** L'empreinte de la dernière carte d'accord rangée dans la base perdue, celle que le serveur servait, ou null s'il
+   *  n'y en avait aucune : l'empreinte SHA-256 d'un texte public, le même pour tous (accord.ts, `composerLaCarte`), pas
+   *  une donnée de joueur. Le rejeu des choix et la vérification s'en servent pour la marque de la carte (revue de code
+   *  du neuvième tour, constat 1 : `rangerLaCarteEnService`). */
+  readonly carte: string | null;
 } & { readonly [P in PartieDesChoix]: readonly string[] };
 
 const NOM_DES_CHOIX = 'la liste des choix';
 
-function etiqueterLesChoix(parties: Record<PartieDesChoix, readonly string[]>, lecture: Date): ChoixLus {
+const EMPREINTE_DE_CARTE = /^[0-9a-f]{64}$/;
+
+/** Ce que couvre l'empreinte d'une liste des choix : chaque numéro, à sa partie, puis la carte. */
+function elementsDesChoix(parties: Record<PartieDesChoix, readonly string[]>, carte: string | null): string[] {
+  return [...PARTIES_DES_CHOIX.flatMap((k) => parties[k].map((id) => `${k} ${id}`)), `carte ${carte ?? 'aucune'}`];
+}
+
+function etiqueterLesChoix(parties: Record<PartieDesChoix, readonly string[]>, carte: string | null, lecture: Date): ChoixLus {
   const quand = lecture.toISOString();
   const ranges = Object.fromEntries(PARTIES_DES_CHOIX.map((k) => [k, [...parties[k]].sort()])) as Record<PartieDesChoix, string[]>;
-  const elements = PARTIES_DES_CHOIX.flatMap((k) => ranges[k].map((id) => `${k} ${id}`));
-  return { sorte: 'choix', lecture: quand, nombre: elements.length, empreinte: empreinteDe('choix', quand, elements), ...ranges };
+  const nombre = PARTIES_DES_CHOIX.reduce((n, k) => n + ranges[k].length, 0);
+  return { sorte: 'choix', lecture: quand, nombre, empreinte: empreinteDe('choix', quand, elementsDesChoix(ranges, carte)), carte, ...ranges };
 }
 
 /** Vérifie une liste des choix reçue. Lève une erreur au premier défaut : comme pour une liste de cercles. */
@@ -276,7 +291,7 @@ function verifierLesChoix(choix: unknown): ChoixLus {
   const nom = NOM_DES_CHOIX;
   if (choix === null || typeof choix !== 'object' || Array.isArray(choix)) refuser(`${nom} n’est pas une liste étiquetée`);
   const l = choix as Record<string, unknown>;
-  if (Object.keys(l).sort().join(',') !== ['empreinte', 'lecture', 'nombre', 'sorte', ...PARTIES_DES_CHOIX].sort().join(',')) {
+  if (Object.keys(l).sort().join(',') !== ['carte', 'empreinte', 'lecture', 'nombre', 'sorte', ...PARTIES_DES_CHOIX].sort().join(',')) {
     refuser(`${nom} n’a pas la forme d’une liste étiquetée`);
   }
   if (l.sorte !== 'choix') refuser(`${nom} attendue, une liste « ${String(l.sorte)} » reçue : deux listes ont-elles été échangées ?`);
@@ -290,10 +305,12 @@ function verifierLesChoix(choix: unknown): ChoixLus {
     parties[k] = [...ids].sort();
   }
   if (!instantLisible(l.lecture)) refuser(`${nom} n’a pas une date de lecture lisible`);
-  const elements = PARTIES_DES_CHOIX.flatMap((k) => parties[k].map((id) => `${k} ${id}`));
-  if (l.nombre !== elements.length) refuser(`${nom} annonce ${String(l.nombre)} numéros et en contient ${elements.length} : a-t-elle été coupée ?`);
-  if (l.empreinte !== empreinteDe('choix', l.lecture, elements)) refuser(`${nom} ne correspond plus à son empreinte : elle a changé depuis sa lecture`);
-  return { sorte: 'choix', lecture: l.lecture, nombre: elements.length, empreinte: l.empreinte as string, ...parties };
+  const carte = l.carte;
+  if (carte !== null && (typeof carte !== 'string' || !EMPREINTE_DE_CARTE.test(carte))) refuser(`${nom} n’a pas une empreinte de carte lisible`);
+  const nombre = PARTIES_DES_CHOIX.reduce((n, k) => n + parties[k].length, 0);
+  if (l.nombre !== nombre) refuser(`${nom} annonce ${String(l.nombre)} numéros et en contient ${nombre} : a-t-elle été coupée ?`);
+  if (l.empreinte !== empreinteDe('choix', l.lecture, elementsDesChoix(parties, carte))) refuser(`${nom} ne correspond plus à son empreinte : elle a changé depuis sa lecture`);
+  return { sorte: 'choix', lecture: l.lecture, nombre, empreinte: l.empreinte as string, carte, ...parties };
 }
 
 /** Geste 1, aussi : la liste des choix de la base perdue, AVANT de restaurer. `menage` : le module du ménage, qui voit
@@ -307,8 +324,46 @@ export async function lireLesChoix(menage: pg.Pool, lecture: Date = new Date()):
       sessions: await ids(table('session')), abonnements: await ids(table('abonnement')), abonnementsWeb: await ids(table('abonnement_web')),
       mesuresRefusees: await ids(LECTURE_DU_REFUS.mesuresRefusees), messagesCoupes: await ids(LECTURE_DU_REFUS.messagesCoupes),
       cartesRefusees: await ids(LECTURE_DU_REFUS.cartesRefusees),
-    }, lecture);
+    }, await derniereCarte(c), lecture);
   }, { lectureSeule: true });
+}
+
+/** L'empreinte de la dernière carte d'accord rangée dans la base, ou null. */
+async function derniereCarte(c: pg.ClientBase): Promise<string | null> {
+  return (await c.query<{ empreinte: string }>('SELECT empreinte FROM carte_accord ORDER BY version DESC LIMIT 1')).rows[0]?.empreinte ?? null;
+}
+
+/** La carte que servait la base perdue (`choix.carte`) est-elle la dernière rangée dans la base ? Vrai aussi si la base
+ *  perdue n'en avait aucune. */
+async function carteEnService(c: pg.ClientBase, choix: ChoixLus): Promise<boolean> {
+  return choix.carte === null || (await derniereCarte(c)) === choix.carte;
+}
+
+/** Geste 3, juste avant le rejeu des choix : ranger dans la base restaurée la carte d'accord que servait la base perdue
+ *  (revue de code du neuvième tour, constat 1). Une carte rangée après la copie n'est pas dans la base restaurée : un
+ *  joueur qui l'a vue sans l'accepter y paraît à jour, sa marque ne revient pas, et la vérification ne l'attend pas ; au
+ *  démarrage, le serveur range la carte, et le message de 18h repart vers lui chaque soir (D-117, point 7 a).
+ *  C'est le geste même du serveur à son démarrage (src/serveur/principal.ts : `enregistrerLaCarte`, accord.ts), avancé.
+ *  Ce geste ne fait rien d'autre : il lit la dernière version rangée ; si son empreinte n'est pas celle de la carte
+ *  d'aujourd'hui, il range cette carte à la version suivante, marquée « nouvel accord » ; sinon il ne change rien.
+ *  Aucun déclencheur sur cette table. L'effet de la ligne rangée est celui du redémarrage, plus tôt : un compte dont
+ *  l'accord est plus ancien doit le redonner avant sa prochaine réponse, et la carte se sert. Rien n'est rangé, et une
+ *  erreur est levée : sous un autre module que le propriétaire ; une liste des choix fausse ; sans responsable
+ *  (`responsable` : celui du serveur en service, `responsableDeLaCarte` de sa configuration) alors que la base perdue
+ *  servait une carte ; une carte d'aujourd'hui qui n'est pas celle de la base perdue (le code n'est pas la version en
+ *  service, ou le réglage RESPONSABLE a changé). Rend la version de la carte, rangée ou déjà là, ou null si la base
+ *  perdue n'avait aucune carte (rien à ranger). Rejoué, sans effet. */
+export async function rangerLaCarteEnService(proprietaire: pg.Pool, choix: ChoixLus, responsable: string | null): Promise<number | null> {
+  const l = verifierLesChoix(choix);
+  const m = (await proprietaire.query<{ m: string }>('SELECT module_courant() AS m')).rows[0]?.m;
+  if (m !== 'proprietaire') throw new Error('restauration : la carte en service se range sous le module du propriétaire');
+  if (l.carte === null) return null;
+  if (responsable === null) refuser('la base perdue servait une carte d’accord, et ce serveur n’a pas de responsable (RESPONSABLE) : il ne servirait pas de carte');
+  const carte = composerLaCarte(responsable);
+  if (carte.empreinte !== l.carte) {
+    refuser('la carte de ce code n’est pas celle que servait la base perdue : le code n’est pas la version en service, ou le réglage RESPONSABLE a changé (LISEZMOI de src/base, « La version du code »)');
+  }
+  return enregistrerLaCarte(proprietaire, carte);
 }
 
 /** Les deux listes de la copie, lues au geste 2. */
@@ -681,7 +736,8 @@ async function ajouterLesRefus(jeu: pg.Pool, joueur: string, refus: ReadonlySet<
  *  Il ne touche que les joueurs encore là : ceux que les rejeux ont effacés n'ont plus d'appareil, et rien n'est écrit
  *  pour eux. Aucune marque « restaurée » sur aucune ligne.
  *  Les mêmes listes et les mêmes demandes que la vérification, avec les mêmes gardes communes (`lesListesEtLaBase`) ; et
- *  refusé, sans rien changer, si les deux rejeux ne sont pas faits en entier. Les appareils en une transaction du ménage,
+ *  refusé, sans rien changer, si les deux rejeux ne sont pas faits en entier, ou si la carte que servait la base perdue
+ *  n'est pas rangée (`rangerLaCarteEnService`). Les appareils en une transaction du ménage,
  *  qui a ces droits ; puis les refus, joueur par joueur, sous le module du jeu, comme le joueur lui-même (les écritures
  *  mêmes des routes : le ménage ne crée aucune ligne), à l'heure `instant`. Rejoué, sans effet ; interrompu, il se
  *  rejoue. `pools.menage` : le module du ménage ; sous un autre, une erreur. */
@@ -691,6 +747,9 @@ export async function rejouerLesChoix(pools: { jeu: pg.Pool; menage: pg.Pool }, 
     const pas = await rejeuxPasFaits(c, { effacements: journaux.effacements.lignes, departs: journaux.departs.lignes });
     if (pas.effaces.length > 0 || pas.places.length > 0) {
       refuser(`les rejeux ne sont pas faits en entier (${pas.effaces.length} joueurs à effacer, ${pas.places.length} départs à refaire) : le rejeu des choix vient après eux`);
+    }
+    if (!(await carteEnService(c, choix))) {
+      refuser('la carte d’accord que servait la base perdue n’est pas rangée dans la base : `rangerLaCarteEnService` d’abord, sans quoi la marque de la carte ne se remet pas (LISEZMOI de src/base, pas 3)');
     }
     const supprimer = async (table: string, garder: readonly string[]) =>
       (await c.query(`DELETE FROM ${table} WHERE NOT (id = ANY ($1::uuid[]))`, [garder])).rowCount ?? 0;
@@ -759,8 +818,12 @@ export type Verification = {
   readonly abonnementsHorsChoix: number;
   /** Refus de la liste des choix absents de la base, pour un joueur encore là : un refus d'être compté, un message
    *  coupé, ou une marque de la carte quand l'accord du joueur n'est pas à jour. Le rejeu des choix n'est pas fait
-   *  (Juridique, partie 2, condition 6). */
+   *  (Juridique, partie 2, condition 6). Compté juste seulement si `carteEnService`. */
   readonly refusPasRetablis: number;
+  /** La carte que servait la base perdue est la dernière rangée dans la base (`rangerLaCarteEnService`) : sans elle,
+   *  un accord y paraît à jour alors qu'il ne l'était pas, et une marque de la carte manquante ne se voit pas (revue de
+   *  code du neuvième tour, constat 1). */
+  readonly carteEnService: boolean;
 };
 
 /** Les joueurs du journal des effacements pas encore en ordre : ceux que `rejeuxPasFaits` a rendus, et ceux dont une
@@ -806,6 +869,7 @@ export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLa
     const manquants = async (ids: readonly string[], manque: string) => (await c.query<{ n: number }>(
       `SELECT count(*)::int AS n FROM joueur j WHERE j.id = ANY ($1::uuid[]) AND ${manque}`, [ids])).rows[0]?.n ?? 0;
     return {
+      carteEnService: await carteEnService(c, choix),
       refusPasRetablis: await manquants(choix.mesuresRefusees, 'NOT EXISTS (SELECT 1 FROM mesures_refusees r WHERE r.joueur_id = j.id)')
         + await manquants(choix.messagesCoupes, 'NOT EXISTS (SELECT 1 FROM message_coupe m WHERE m.joueur_id = j.id)')
         + await manquants(choix.cartesRefusees, `${CARTE_A_MARQUER} AND NOT EXISTS (SELECT 1 FROM vu v WHERE v.joueur_id = j.id AND v.objet = 'carte')`),
@@ -820,12 +884,13 @@ export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLa
   }, { lectureSeule: true });
   const avecRestes = await effacesAvecRestes(menage, r.pas.effaces, r.effacements);
   const ok = avecRestes.size === 0 && r.pas.places.length === 0 && r.revenusVides.length === 0 && r.effacesEnService.length === 0
-    && r.sessionsHorsChoix === 0 && r.abonnementsHorsChoix === 0 && r.refusPasRetablis === 0
+    && r.sessionsHorsChoix === 0 && r.abonnementsHorsChoix === 0 && r.refusPasRetablis === 0 && r.carteEnService
     && (r.videsDeLaCopieHorsService.length === 0 || r.expres.videsHorsService === true)
     && (r.habitesHorsService.length === 0 || r.expres.habitesHorsService === true);
   return {
     ok, effacesPasEnOrdre: avecRestes.size, departsPasFaits: r.pas.places.length, revenusVides: r.revenusVides,
     videsDeLaCopieHorsService: r.videsDeLaCopieHorsService, habitesHorsService: r.habitesHorsService, effacesEnService: r.effacesEnService,
     sessionsHorsChoix: r.sessionsHorsChoix, abonnementsHorsChoix: r.abonnementsHorsChoix, refusPasRetablis: r.refusPasRetablis,
+    carteEnService: r.carteEnService,
   };
 }
