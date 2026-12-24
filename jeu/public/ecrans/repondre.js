@@ -408,9 +408,10 @@ function listeDesNoms(n) {
 /**
  * Une phrase « déjà joué », sur deux lignes au plus (derniers-defilements-ux.md, partie 1) : si les noms la font passer à
  * trois, elle ne nomme que le premier, puis « et {n} autres » (« Marie-Charlotte Dupontel et 2 autres ont déjà joué. »).
- * La règle ne joue qu'à partir de trois noms : deux noms de 24 signes tiennent en deux lignes. Le seuil se mesure à la
- * place réelle, qui dépend du nombre de ronds et de la largeur de l'écran : une fois la phrase dans la page, et de
- * nouveau quand les polices sont prêtes. Aucun pseudo n'est retouché ; les ronds gardent leurs initiales.
+ * La règle ne joue qu'à partir de trois noms. Avec deux, les deux noms restent, quitte à prendre trois lignes : c'est le
+ * cas de deux pseudos de 24 capitales sans espace ni trait d'union (mesuré en 375 et en 360 de large) ; deux pseudos de 24
+ * signes ordinaires tiennent en deux lignes. Le seuil se mesure à la place réelle, qui dépend du nombre de ronds et de
+ * la largeur de l'écran : une fois la phrase dans la page, et de nouveau quand les polices sont prêtes. Aucun pseudo n'est retouché ; les ronds gardent leurs initiales.
  * @param {readonly string[]} noms @param {(phrase: string) => string} habiller la phrase avec le nom du cercle s'il le faut
  */
 function phraseDejaJoue(noms, habiller) {

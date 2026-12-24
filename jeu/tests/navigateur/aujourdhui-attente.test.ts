@@ -520,7 +520,8 @@ describe('l’attente d’un cercle qui dort et d’un cercle de moins de trois 
 
 describe('la phrase « déjà joué » sur deux lignes au plus (derniers-defilements-ux.md, partie 1)', () => {
   // À partir de trois noms, si la phrase passe à trois lignes, elle ne nomme que le premier, puis « et {n} autres ». Le
-  // seuil se mesure à la place réelle. Deux noms de 24 signes tiennent toujours en deux lignes : la règle ne joue pas.
+  // seuil se mesure à la place réelle. Avec deux noms, la règle ne joue pas : deux pseudos de 24 signes tiennent d'ordinaire
+  // en deux lignes, et au pire (24 capitales sans coupure) la phrase en prend trois, les deux noms gardés.
   const P24 = ['Marie-Charlotte Dupontel', 'Jean-Baptiste Lefebvrier', 'Anne-Sophie Vandenberghe', 'Pierre-Alexandre Morinea',
     'Marie-Christine Beaumont', 'Charles-Édouard Lambertt', 'Louis-Ferdinand Celinier', 'Anne-Catherine Montgolfi', 'Jean-Christophe Delacroi'];
   const V24 = P24.map((p, i) => v(`p-${i}`, p, p.slice(0, 1) + String.fromCharCode(65 + i)));
@@ -547,6 +548,11 @@ describe('la phrase « déjà joué » sur deux lignes au plus (derniers-defilem
       a: incomplet({ compteARebours: 'revelation', ceSoir: 'vote', moinsDeTrois: true, nombreDeCercles: 3,
         dejaJoue: V24.slice(0, 3).map((x, i) => ({ cercle: ['Famille', 'Amis', 'Club'][i] ?? '', visages: [x] })) }, { revoirRevelation: 'revoir' }),
       defi: true, phrases: [`${MCD} et 2 autres ont déjà joué.`] },
+    // Le cas extrême (revue des tours 2 et 3, constat 3) : deux pseudos de 24 capitales, sans espace ni trait d'union,
+    // font trois lignes aux trois largeurs ; la règle ne joue pas, les deux noms restent.
+    { cas: 'deux pseudos de 24 capitales sans coupure : trois lignes, tous deux nommés',
+      a: attente({ dejaJoue: [{ cercle: 'Famille', visages: [v('w-1', 'MAXIMILIENWOLFGANGMOMMSW', 'M'), v('w-2', 'WILHELMINEMARGARETHEWIMM', 'W')] }] }),
+      phrases: ['MAXIMILIENWOLFGANGMOMMSW et WILHELMINEMARGARETHEWIMM ont déjà joué.'], lignes: 3 },
     { cas: 'des noms courts : la phrase entière', a: attente({ dejaJoue: [{ cercle: 'Famille', visages: SIX }] }), phrases: ['Hugo, Inès, Paul et 3 autres ont déjà joué.'] },
     { cas: 'trois prénoms composés : deux lignes, la phrase entière', a: attente({ dejaJoue: [{ cercle: 'Famille', visages: COMPOSES }] }),
       phrases: ['Marie-Charlotte, Jean-Baptiste et Anne-Sophie ont déjà joué.'], lignes: 2 },
@@ -560,7 +566,7 @@ describe('la phrase « déjà joué » sur deux lignes au plus (derniers-defilem
           await posee(o.page);
           const l = await lesPhrases(o.page);
           assert.deepEqual(l.map((y) => y.texte), x.phrases, x.cas);
-          for (const y of l) assert.ok(y.lignes <= 2, `${x.cas} : ${JSON.stringify(y)}`);
+          for (const y of l) assert.ok(y.lignes <= Math.max(2, x.lignes ?? 2), `${x.cas} : ${JSON.stringify(y)}`);
           if (x.lignes !== undefined) assert.equal(l[0]?.lignes, x.lignes, x.cas);
           assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, x.cas);
           assert.deepEqual(await verifierEcran(o.page), [], x.cas);
