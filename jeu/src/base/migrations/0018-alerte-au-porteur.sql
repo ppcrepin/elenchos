@@ -3,8 +3,9 @@
 --
 -- Pourquoi. Un jour où le ménage n'a pas réussi, le serveur envoie un texte fixe aux seuls appareils du compte du
 -- porteur (src/serveur/alerte.ts), une seule fois ce jour-là, même avec deux serveurs ou après un redémarrage. Le verrou
--- est celui du ménage, repris tel quel : une ligne de `tache_du_jour`, prise avant l'envoi, par une seule requête, et
--- seulement s'il n'y a ce jour-là ni ligne du ménage ni marque de l'alerte. Le contrôle de la table n'acceptait que
+-- suit celui du ménage : une ligne de `tache_du_jour`, prise avant l'envoi, dans une courte transaction qui attend la
+-- fin d'un ménage en cours, 4 secondes au plus (`poserLaMarque`), et seulement s'il n'y a ce jour-là ni ménage réussi
+-- ni marque de l'alerte (revue de code du lot 7, douzième tour, constat 1). Le contrôle de la table n'acceptait que
 -- « menage ».
 --
 -- Ce que fait cette migration : le contrôle de `tache_du_jour.tache` accepte aussi « alerte_menage », et rien d'autre.
