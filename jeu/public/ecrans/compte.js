@@ -115,8 +115,8 @@ const memoire = {
      *  jamais à « Ce lien ne marche pas » : Aujourd'hui, avec la phrase si elle a été dite (`lienDuDefiConclu`).
      *  @type {Map<string, boolean>} */
     liens: /** @type {Map<string, boolean>} */ (new Map()),
-    /** L'instant (`performance.now()`) où ce téléphone a conclu la fin d'un défi venu d'un lien : un état lu avant ne fait
-     *  pas revenir ce défi à l'écran (`defiAffiche`). */
+    /** L'instant (`performance.now()`) où ce téléphone a conclu la fin d'un défi qu'il jouait, venu d'un lien ou ouvert
+     *  depuis Aujourd'hui : un état demandé avant ne fait pas revenir ce défi à l'écran (`defiAffiche`). */
     concluA: -Infinity,
   },
   /** L'avis général, et celui qui se lit sous le champ. @type {string | null} */
@@ -461,6 +461,10 @@ async function chargerRejoindre(g) {
  *  resteraient pour le défi suivant (revue, 6). @param {Gestes} g @param {'rejoint' | 'dit' | 'inconnue' | 'arrete' | 'reste'} [fin] */
 async function finirRejoindre(g, fin) {
   const s = memoire.suivi;
+  // Une fin que ce téléphone connaît : un état demandé avant cet instant porte encore ce défi, il ne le remontre pas
+  // (`defiAffiche`). Pas pour l'arrêt : Aujourd'hui doit voir le défi partir dans l'état relu, d'où vient sa phrase ;
+  // vu partir dans l'état d'avant, la phrase irait sur l'étape d'avant, que l'onglet montre encore.
+  if (fin === 'rejoint' || fin === 'dit' || fin === 'inconnue') s.concluA = performance.now();
   // Venu d'un lien, sa fin se conclut ici, avant le premier dessin d'Aujourd'hui (`conclureLeDefiDuLien`).
   if (s.lien !== null && fin !== undefined && fin !== 'reste') await conclureLeDefiDuLien(g, fin === 'arrete');
   if (s.defi && (fin === 'rejoint' || fin === 'dit' || fin === 'inconnue')) s.finConnue = true;
@@ -874,13 +878,15 @@ async function conclureLeDepart(g, avant, tour) {
   g.rendre();
 }
 
-/** Le défi de l'état, sauf dans un état lu avant que ce téléphone conclue la fin d'un défi venu d'un lien : c'est celui
- *  de ce défi, fini. Sans cela, le premier dessin d'Aujourd'hui, fait avec l'état d'avant (app.js, `actualiser`), le
- *  remontrerait (« Défi de Thomas à finir › »), le suivrait, et l'état relu le verrait partir : une seconde fin, peut-être
- *  une phrase après un défi rejoint. @param {Vue} vue @returns {import('../../src/contrat.ts').DefiEnCours | null} */
+/** Le défi de l'état, sauf dans un état demandé avant que ce téléphone conclue la fin du défi qu'il jouait (`concluA`) :
+ *  c'est celui de ce défi, fini. Sans cela, le premier dessin d'Aujourd'hui, fait avec l'état d'avant (app.js,
+ *  `actualiser`), le remontrerait (« Défi de Thomas à finir › »), le suivrait, et l'état relu le verrait partir : une
+ *  seconde fin, peut-être une phrase après un défi rejoint. De même pour un état demandé pendant « Rejoindre » (un retour
+ *  au premier plan), arrivé après sa réponse : c'est l'instant de la demande qui compte, pas celui de l'arrivée (revue de
+ *  la phase 6, constat 1). @param {Vue} vue @returns {import('../../src/contrat.ts').DefiEnCours | null} */
 function defiAffiche(vue) {
   const d = vue.etat?.defi ?? null;
-  return d !== null && (vue.horloge?.recuA ?? -Infinity) < memoire.suivi.concluA ? null : d;
+  return d !== null && (vue.horloge?.demandeA ?? -Infinity) < memoire.suivi.concluA ? null : d;
 }
 
 /** Le défi d'un joueur inscrit s'ouvre par un lien (ecrans/entree.js, `ouvrirLeLien`) : ce téléphone le suit jusqu'à sa
@@ -913,14 +919,14 @@ async function conclureLeDefiDuLien(g, arret) {
   const l = s.lien;
   if (l === null) return;
   s.lien = null;
+  s.concluA = performance.now();
   const avant = s.defi && s.cercles !== null ? s.cercles : l.cercles;
   const tour = s.tour;
   const apres = arret && avant !== null ? await lesCercles(g) : null;
   if (s.tour !== tour) return;
   const phrase = avant !== null && apres !== null && apres.length > 0 && apres.every((id) => avant.includes(id));
   s.liens.set(l.jeton, phrase);
-  Object.assign(s, { defi: false, finConnue: false, ouvert: false, ligne: null, avisRetour: null, cercles: null, releveA: null, tour: s.tour + 1,
-    concluA: performance.now() });
+  Object.assign(s, { defi: false, finConnue: false, ouvert: false, ligne: null, avisRetour: null, cercles: null, releveA: null, tour: s.tour + 1 });
   if (phrase) direLaPhrase();
 }
 

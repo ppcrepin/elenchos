@@ -18,7 +18,7 @@
  * @typedef {{
  *   affichage: Affichage,
  *   etat: Etat | null,
- *   horloge: { horloge: Horloge, recuA: number } | null,
+ *   horloge: { horloge: Horloge, recuA: number, demandeA: number } | null,
  *   occupe: boolean,
  *   avis: string | null,
  *   message: { disponible: boolean, accord: AccordMessages | null, abonne: boolean, avis: string | null },

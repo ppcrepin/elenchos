@@ -19,7 +19,9 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Aujourdhui, CercleCourt, EcranCompte, EtapeRepondre, Etat, Visage } from '../../src/contrat.ts';
-import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte } from './harnais.ts';
+import {
+  attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Repondeur,
+} from './harnais.ts';
 
 after(fermerLesNavigateurs);
 
@@ -112,8 +114,9 @@ function serveur(o: { rejoindre?: 'ok' | 'lien_expire' | 'perdue'; figer?: boole
       default: return erreur('introuvable', 404);
     }
   };
+  const retard = enRetard(repondre);
   return {
-    repondre, recus, demandes: () => recus.filter((x) => x === 'GET /api/aujourdhui').length,
+    repondre: retard.repondre, retenir: retard.armer, rejoindreEnvoye: retard.envoye, recus, demandes: () => recus.filter((x) => x === 'GET /api/aujourdhui').length,
     arreter: () => { arrete = true; },
     relancer: () => { arrete = false; },
     etape: (a: Aujourdhui) => { aujourdhui = a; },
@@ -130,6 +133,45 @@ function serveur(o: { rejoindre?: 'ok' | 'lien_expire' | 'perdue'; figer?: boole
 }
 
 const m = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Un retour au premier plan pendant « Rejoindre » (revue de la phase 6, constat 1), une fois armé (`armer`) : l'état
+ *  demandé pendant l'envoi est lu par le serveur avant l'entrée (il porte encore le défi), et arrive après la réponse de
+ *  « Rejoindre » ; `ordre` : avant l'état demandé ensuite (`'avant'`), ou après lui (`'apres'`). */
+function enRetard(repondre: (d: Demande) => ReturnType<Repondeur>) {
+  let ordre: 'avant' | 'apres' | null = null;
+  let etats = 0;
+  let envoi = false;
+  const signal = () => { let fait = () => {}; const p = new Promise<void>((r) => { fait = r; }); return { p, fait: () => fait() }; };
+  const lu = signal();
+  const rejoint = signal();
+  const premier = signal();
+  const suivant = signal();
+  return {
+    armer: (o: 'avant' | 'apres') => { ordre = o; },
+    envoye: () => envoi,
+    repondre: async (d: Demande) => {
+      if (ordre === null) return repondre(d);
+      if (d.route === 'POST /api/rejoindre') { envoi = true; await lu.p; const r = await repondre(d); rejoint.fait(); return r; }
+      if (d.route !== 'GET /api/etat' || etats >= 2) return repondre(d);
+      etats += 1;
+      const r = await repondre(d);
+      if (etats === 1) {
+        lu.fait();
+        await rejoint.p;
+        await pause(150);
+        if (ordre === 'apres') await suivant.p;
+        await pause(50);
+        premier.fait();
+      } else {
+        if (ordre === 'avant') await premier.p;
+        await pause(30);
+        suivant.fait();
+      }
+      return r;
+    },
+  };
+}
 
 type Serveur = ReturnType<typeof serveur>;
 
@@ -348,6 +390,43 @@ describe('une fin que ce téléphone connaît : pas de ligne', () => {
       await p.fermer();
     }
   });
+
+  // Revue de la phase 6, constat 1 : l'application revient au premier plan pendant « Rejoindre » ; l'état demandé alors
+  // porte encore le défi, et arrive après la réponse de « Rejoindre », avant ou après l'état demandé ensuite. Il est
+  // demandé avant la fin conclue : il ne remontre pas le défi (ecrans/compte.js, `defiAffiche`), et l'état suivant ne dit
+  // rien.
+  for (const ordre of ['avant', 'apres'] as const) {
+    test(`rejoint, un état demandé pendant « Rejoindre » arrivé après sa réponse (${ordre === 'avant' ? 'avant' : 'après'} l’état suivant) : ni la ligne du défi, ni la phrase`, async () => {
+      const srv = serveur({ rejoindre: 'ok' });
+      const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE }, api: srv.repondre });
+      try {
+        await attendreEcranCharge(p.page, 'repondre');
+        await ouvrirLeDefi(p);
+        await p.page.getByRole('button', { name: 'Continuer' }).click();
+        await attendreEcranCharge(p.page, 'rejoindre');
+        await auRepos(srv);
+        await p.page.evaluate(`(() => { const vus = globalThis.__vus = [];
+          const noter = () => { const e = document.querySelector('section.ecran'); if (e === null) return;
+            vus.push({ ecran: e.dataset.ecran, defi: e.querySelector('[data-ligne="defi"]') !== null, arret: e.querySelector('[data-ligne="defi_arrete"]') !== null }); };
+          new MutationObserver(noter).observe(document.getElementById('application'), { childList: true, subtree: true }); })()`);
+        srv.retenir(ordre);
+        const n = srv.recus.filter((x) => x === 'GET /api/etat').length;
+        await p.page.getByRole('button', { name: 'Rejoindre' }).click();
+        while (!srv.rejoindreEnvoye()) await pause(10);
+        await p.page.evaluate("globalThis.__fauxPont.emettre('App', 'resume', {})");
+        while (srv.recus.filter((x) => x === 'GET /api/etat').length < n + 2) await pause(20);
+        await auRepos(srv);
+        await attendreEcranCharge(p.page, 'repondre');
+        await premierPlan(p, srv, 'repondre');
+        assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+        const vus = await p.page.evaluate('globalThis.__vus') as { ecran: string; defi: boolean; arret: boolean }[];
+        assert.deepEqual(vus.filter((x) => x.defi || x.arret), [], 'ni la ligne du défi ni la phrase, à aucun dessin');
+        assert.equal(await prendre(p), null);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
 
   test('« Ce lien ne marche plus » de Rejoindre, puis « Continuer » : la fin est dite, la phrase ne la redit pas', async () => {
     const srv = serveur({ rejoindre: 'lien_expire' });

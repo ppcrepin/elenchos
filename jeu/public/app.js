@@ -50,7 +50,10 @@ const memoire = {
   fabrication: 0,
   /** La dernière réponse de `GET /api/etat` qui a abouti. @type {ReponseEtat | null} */
   etat: null,
-  /** @type {{ horloge: import('../src/contrat.ts').Horloge, recuA: number } | null} */
+  /** L'horloge du dernier état reçu, l'instant de sa réception (`recuA`) et celui de sa demande (`demandeA`), sur
+   *  l'horloge monotone (`performance.now()`). Un état demandé avant qu'une réponse en change le contenu peut arriver
+   *  après elle : `demandeA` le dit (ecrans/compte.js, `defiAffiche`).
+   *  @type {{ horloge: import('../src/contrat.ts').Horloge, recuA: number, demandeA: number } | null} */
   horloge: null,
   /** @type {Reseau} */
   reseau: 'ok',
@@ -147,6 +150,7 @@ async function actualiser() {
   vue.occupe = true;
   rendre();
   const jetons = memoire.jetons;
+  const demandeA = performance.now();
   const r = await client.appeler('GET /api/etat', null);
   // Le jeton a changé pendant la lecture : cet état est celui de l'ancien, et rien n'en est gardé. Le geste qui a
   // changé le jeton mène lui-même la suite (une relecture, ou son écran de fin, comme « C'est effacé. »).
@@ -172,7 +176,7 @@ async function actualiser() {
       disparue = true;
     } else if (session !== 'compte') oublierLaSession();
     memoire.etat = r.reponse;
-    memoire.horloge = { horloge: r.reponse.horloge, recuA: performance.now() };
+    memoire.horloge = { horloge: r.reponse.horloge, recuA: performance.now(), demandeA };
     memoire.reseau = 'ok';
   } else {
     memoire.reseau = navigator.onLine ? 'injoignable' : 'hors_ligne';

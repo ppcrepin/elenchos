@@ -18,7 +18,9 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Aujourdhui, BilanEntree, CercleCourt, EtapeRepondre, Etat, ReponseAffichee, RevelationEntree, TexteARepondre, Visage } from '../../src/contrat.ts';
-import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte } from './harnais.ts';
+import {
+  ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Repondeur,
+} from './harnais.ts';
 
 after(fermerLesNavigateurs);
 
@@ -136,8 +138,9 @@ function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expir
       default: return erreur('introuvable', 404);
     }
   };
+  const retard = enRetard(repondre);
   return {
-    repondre, recus,
+    repondre: retard.repondre, recus, retenir: retard.armer, rejoindreEnvoye: retard.envoye,
     nombre: (route: string) => recus.filter((x) => x.route === route).length,
     arreter: () => { arrete = true; },
     etape: (a: Aujourdhui) => { aujourdhui = a; },
@@ -152,6 +155,46 @@ function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expir
   };
 }
 type Serveur = ReturnType<typeof serveur>;
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Un retour au premier plan pendant « Rejoindre » (revue de la phase 6, constat 1), une fois armé (`armer`) : l'état
+ *  demandé pendant l'envoi est lu par le serveur avant l'entrée (il porte encore le défi), et arrive après la réponse de
+ *  « Rejoindre » ; `ordre` : avant l'état demandé ensuite (`'avant'`), ou après lui (`'apres'`). @param {Repondeur} repondre */
+function enRetard(repondre: (d: Demande) => ReturnType<Repondeur>) {
+  let ordre: 'avant' | 'apres' | null = null;
+  let etats = 0;
+  const signal = () => { let fait = () => {}; const p = new Promise<void>((r) => { fait = r; }); return { p, fait: () => fait() }; };
+  const lu = signal();
+  const rejoint = signal();
+  const premier = signal();
+  const suivant = signal();
+  let envoi = false;
+  return {
+    armer: (o: 'avant' | 'apres') => { ordre = o; },
+    /** « Rejoindre » est arrivé, et attend l'état demandé pendant son envoi. */
+    envoye: () => envoi,
+    repondre: async (d: Demande) => {
+      if (ordre === null) return repondre(d);
+      if (d.route === 'POST /api/rejoindre') { envoi = true; await lu.p; const r = await repondre(d); rejoint.fait(); return r; }
+      if (d.route !== 'GET /api/etat' || etats >= 2) return repondre(d);
+      etats += 1;
+      const r = await repondre(d);
+      if (etats === 1) {
+        lu.fait();
+        await rejoint.p;
+        await pause(150);
+        if (ordre === 'apres') await suivant.p;
+        await pause(50);
+        premier.fait();
+      } else {
+        if (ordre === 'avant') await premier.p;
+        await pause(30);
+        suivant.fait();
+      }
+      return r;
+    },
+  };
+}
 
 /** Plus aucune demande depuis 200 ms : les relevés sont revenus, et leurs dessins faits. */
 async function auRepos(srv: Serveur) {
@@ -408,6 +451,31 @@ describe('pas de phrase : la fin connue, ou inconnue (UX, tests 3 à 6)', () => 
       await p.fermer();
     }
   });
+
+  // Revue de la phase 6, constat 1 : l'application revient au premier plan pendant « Rejoindre » ; l'état demandé alors
+  // porte encore le défi, et arrive après la réponse de « Rejoindre », avant ou après l'état demandé ensuite. Il est
+  // demandé avant la fin conclue : il ne remontre pas le défi (`defiAffiche`), et l'état suivant ne dit rien.
+  for (const ordre of ['avant', 'apres'] as const) {
+    test(`rejoint ici, un état demandé pendant « Rejoindre » arrivé après sa réponse (${ordre === 'avant' ? 'avant' : 'après'} l’état suivant) : ni la ligne du défi, ni la phrase`, async () => {
+      const srv = serveur();
+      const p = await ouvrirEtCommencer(srv);
+      try {
+        await versRejoindre(p, srv);
+        await filmer(p);
+        srv.retenir(ordre);
+        const n = srv.nombre('GET /api/etat');
+        await p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click();
+        while (!srv.rejoindreEnvoye()) await pause(10);
+        await premierPlan(p);
+        while (srv.nombre('GET /api/etat') < n + 2) await pause(20);
+        await auRepos(srv);
+        await attendreEcranCharge(p.page, 'repondre');
+        await verifierLeSilence(p, srv);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
 
   for (const figer of [false, true]) {
     test(`la réponse de « Rejoindre » perdue, puis un second toucher refusé (test 4)${figer ? ', le relevé des cercles figé : la règle de la réponse perdue, seule' : ''}`, async () => {
