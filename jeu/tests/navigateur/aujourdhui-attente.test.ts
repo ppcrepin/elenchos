@@ -68,6 +68,8 @@ const SE: Format = { nom: 'iPhone SE 375 × 667', porte: 'app', ecran: { width: 
 const I15: Format = { nom: 'iPhone 15 393 × 852', porte: 'app', ecran: { width: 393, height: 852 }, zones: { top: 59, bottom: 34 } };
 const A360: Format = { nom: 'Android 360 × 780', porte: 'web', ecran: { width: 360, height: 780 }, zones: null };
 const FORMATS = [SE, I15, A360];
+/** Sous le minimum de D-112, mesuré à la demande d'UX : un Android de 360 × 640, dans Chrome. */
+const A640: Format = { nom: 'Android 360 × 640', porte: 'web', ecran: { width: 360, height: 640 }, zones: null };
 
 /** Ouvre Aujourd'hui sur `a`. `accord` : l'accord d'iOS (ou de Chrome) pour le message de 18h, à demander par défaut ;
  *  `apresDemande` : la réponse de la fenêtre d'accord. */
@@ -290,6 +292,29 @@ describe('l’en-tête d’Aujourd’hui : la ligne de la révélation à droite
     });
   }
 
+  // La cible de 44 px de « Revoir / Finir la révélation › » déborde de la rangée sans la grandir : l'en-tête garde la
+  // hauteur du titre (revue de code du lot A, constat 2 ; lotA-revue-reponses-ux.md, 2 a).
+  for (const f of [SE, A640, A360]) {
+    test(`${f.nom} : avec « Revoir la révélation › », l’en-tête garde la hauteur du titre, la cible ses 44 px, sur les trois écrans`, async () => {
+      for (const [nom, a] of [['deviner', deviner({ revoirRevelation: 'revoir' })], ['repondre', repondre({ revoirRevelation: 'revoir' })],
+        ['en_attendant', attente({}, { revoirRevelation: 'revoir' })]] as const) {
+        const o = await ouvrir(a, { format: f, accord: 'deja' });
+        try {
+          await attendreEcran(o.page, nom);
+          await posee(o.page);
+          const [rangee, titre, lien] = await Promise.all(['.corps > .hd', '.corps > .hd > h1', '.corps > .hd > .rouvrir'].map((x) => o.page.locator(x).boundingBox()));
+          assert.ok(rangee && titre && lien, nom);
+          assert.equal(Math.round(rangee.height), Math.round(titre.height), `${nom} : la rangée ${rangee.height} px, le titre ${titre.height} px`);
+          assert.ok(lien.height >= 44, `${nom} : la cible ${lien.height} px`);
+          assert.deepEqual(await verifierEcran(o.page), [], nom);
+          assert.deepEqual(o.erreurs, [], nom);
+        } finally {
+          await o.fermer();
+        }
+      }
+    });
+  }
+
   test('sans ligne de la révélation : l’en-tête seul sur sa rangée, la ligne du défi dessous', async () => {
     const o = await ouvrir(attente(), { accord: 'deja', defi: true });
     try {
@@ -450,7 +475,6 @@ describe('l’attente quand aucun cercle n’a trois membres, avec plusieurs cer
   // Mesuré aussi, hors des tests : trois pseudos de 24 caractères, avec le vote, « Revoir », le défi et le message,
   // dépassent de 8 px sur l'iPhone SE et de 13 px en 360 × 640 (la phrase prend trois lignes) ; sans ces trois-là, ils
   // tiennent (97 et 67 px de reste). Nommé dans le rapport du second tour du lot A.
-  const A640: Format = { nom: 'Android 360 × 640', porte: 'web', ecran: { width: 360, height: 640 }, zones: null };
   const LEA = v('m-lea', 'Léa', 'L');
   const ZOE = v('m-zoe', 'Zoé', 'Z');
   const leBas = (page: Page) => page.locator('section.ecran > .bas > *').evaluateAll((l) => l.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()));

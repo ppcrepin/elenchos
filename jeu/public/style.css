@@ -373,6 +373,13 @@ button.listrow { cursor: pointer; min-height: 44px; }
 /* « Finir / Revoir la révélation › » à droite de l'en-tête, sur sa rangée (Deviner, Répondre, En attendant) */
 .hd > .rouvrir { width: auto; flex: none; border: 0; font-size: 0.85rem; color: var(--ink); text-decoration: underline;
   text-underline-offset: 3px; white-space: nowrap; }
+/* sa cible de 44 px déborde de la rangée sans la grandir, comme « Relire » sur la ligne d'hier : l'en-tête garde la
+   hauteur du titre, avec ou sans le lien, sur Deviner, Répondre et l'attente (revue de code du lot A, constat 2 ;
+   lotA-revue-reponses-ux.md, 2 a : 18 px rendus, 21 sous 660 px de haut). UX calculait −9 px de chaque côté ((44 − 26)
+   / 2) ; la rangée s'aligne sur la ligne de base, et le texte du lien n'est pas au milieu de sa cible : −9 px de
+   chaque côté ne rendent que 14 px. Mesuré : −9 px au-dessus et −14 px au-dessous gardent la rangée à la hauteur du
+   titre, 26 px, et 23 px sous 660 px de haut, la ligne de base au même endroit. */
+.hd > .rouvrir { margin-block: -9px -14px; }
 /* La carte du soir : une fenêtre ouverte sur 18h, centrée comme les écrans du soir.
    SA PALETTE EST LA LIGNE QUI SUIT, ET ELLE SEULE : les couleurs de la révélation (:root[data-palette="soir"] : brou,
    encre claire, miel, la lueur de lampe), en noyer avec un filet de miel sur un fond sombre (--soir-fond, --soir-filet).
