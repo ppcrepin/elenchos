@@ -97,9 +97,9 @@ const memoire = {
     finConnue: false,
     /** Le défi a fini pendant qu'il était ouvert, sans être rejoint (D-117 point 3 d). */
     ouvert: false,
-    /** La ligne : à montrer, montrée sur cet affichage d'Aujourd'hui (jusqu'au premier geste), ou rien.
-     *  @type {'due' | 'montree' | null} */
-    ligne: /** @type {'due' | 'montree' | null} */ (null),
+    /** La ligne : à montrer, montrée sur cet affichage d'Aujourd'hui (jusqu'au premier geste), montrée sur 5.1 (de
+     *  même), ou rien. @type {'due' | 'montree' | 'nommer' | null} */
+    ligne: /** @type {'due' | 'montree' | 'nommer' | null} */ (null),
     /** La phrase passée à Deviner, en attendant qu'il la prenne (`prendreAvisDuRetour`). @type {string | null} */
     avisRetour: /** @type {string | null} */ (null),
     /** Les cercles du joueur (leurs identifiants), relevés la dernière fois qu'Aujourd'hui a vu le défi : un état relu
@@ -923,9 +923,9 @@ function releverLesCerclesDuLien(g) {
  *  fini (rejoint, « Ce lien ne marche plus » de Rejoindre, sa réponse perdue, le défi arrêté), la réponse au premier
  *  texte qui dit le lien mort (N13), ou le lien qui ne se rouvre plus (`lienDuDefiConclu`). `arret` : le défi s'est
  *  arrêté, et ce téléphone ne sait rien d'autre. Les cercles se relèvent alors de nouveau : si aucun n'est nouveau
- *  depuis les relevés d'avant, et qu'il en reste un (sans cercle, l'état mène à 5.1, qui n'a pas de place pour elle), la
- *  phrase est due, et Aujourd'hui la montre dès son premier dessin (D-117 point 3 d ; D-118 7 b, 7 c, 7 d et 9 c). Sans
- *  relevé, avant ou après, rien n'est dit. `dit` : un écran a dit la fin ; `muet` : le joueur est sans doute entré, ou la
+ *  depuis les relevés d'avant, la phrase est due, et Aujourd'hui la montre dès son premier dessin (D-117 point 3 d ;
+ *  D-118 7 b, 7 c, 7 d et 9 c) ; sans cercle, l'état mène à 5.1, qui la montre sous son titre (UX,
+ *  defi-arrete-lien-cinq-questions-ux.md, question 1). Sans relevé, avant ou après, rien n'est dit. `dit` : un écran a dit la fin ; `muet` : le joueur est sans doute entré, ou la
  *  fin est inconnue. Aujourd'hui suivait peut-être ce défi (un obstacle l'y avait laissé) : sa fin est conclue ici, une
  *  fois. Le lien est gardé jusqu'à la fin de la session, avec les cercles de la fin, et si la phrase est à redire au
  *  lien retouché : dite ici, ou la fin dite par un écran (UX, defi-arrete-lien-cinq-questions-ux.md, 3 a).
@@ -940,7 +940,7 @@ async function conclureLeDefiDuLien(g, fin) {
   const tour = s.tour;
   const apres = fin === 'arret' && avant !== null ? await lesCercles(g) : null;
   if (s.tour !== tour) return;
-  const phrase = avant !== null && apres !== null && apres.length > 0 && apres.every((id) => avant.includes(id));
+  const phrase = avant !== null && apres !== null && apres.every((id) => avant.includes(id));
   // Les cercles de la fin : ceux du relevé de l'arrêt ; pour une fin dite par un écran, ceux relevés avant.
   s.liens.set(l.jeton, phrase && apres !== null ? { cercles: apres, redire: true }
     : fin === 'dit' && avant !== null ? { cercles: avant, redire: true } : { cercles: null, redire: false });
@@ -1020,18 +1020,32 @@ export function oublierLeSuiviDuDefi() {
  *  @returns {HTMLElement} */
 function avecLaLigneDeLArret(e, aJour) {
   const s = memoire.suivi;
-  if (s.ligne === null || !['repondre', 'en_attendant'].includes(e.dataset.ecran ?? '')) return e;
+  if ((s.ligne !== 'due' && s.ligne !== 'montree') || !['repondre', 'en_attendant'].includes(e.dataset.ecran ?? '')) return e;
   if (s.ligne === 'due' && !aJour) return e;
-  if (s.ligne === 'due') {
-    Object.assign(s, { ligne: 'montree', ouvert: false, avisRetour: null });
-    // Le premier geste, n'importe où : la ligne part au dessin suivant. Capturé avant le geste, qui redessine.
-    const partir = () => {
-      document.removeEventListener('click', partir, true);
-      if (memoire.suivi.ligne === 'montree') memoire.suivi.ligne = null;
-    };
-    document.addEventListener('click', partir, true);
-  }
+  if (s.ligne === 'due') montrerLaPhrase('montree');
   return poserEnTete(e, h('p', { classe: 'rouvrir ligne-arrete', 'data-ligne': 'defi_arrete' }, t(K.ligneDefi.arrete)));
+}
+
+/** La phrase due, montrée ici (`ou`) : elle y reste jusqu'au premier geste du joueur, n'importe où, puis part au dessin
+ *  suivant. Le geste est capturé avant d'agir, car il redessine. @param {'montree' | 'nommer'} ou */
+function montrerLaPhrase(ou) {
+  Object.assign(memoire.suivi, { ligne: ou, ouvert: false, avisRetour: null });
+  const partir = () => {
+    document.removeEventListener('click', partir, true);
+    if (memoire.suivi.ligne === ou) memoire.suivi.ligne = null;
+  };
+  document.addEventListener('click', partir, true);
+}
+
+/** 5.1 du parcours, un compte sans cercle (UX, defi-arrete-lien-cinq-questions-ux.md, question 1) : « Ton défi s’arrête
+ *  là… », sous le titre, à la place de « Tu n’es plus dans aucun cercle… » ; montrée au premier dessin où elle est due,
+ *  elle part comme sur Répondre (`montrerLaPhrase`). Rien n'est gardé pour plus tard : Répondre et Deviner ne la montrent
+ *  pas ensuite. Jamais sur le 5.1 de « Créer » (ecrans/cercles.js, `dessinerNommer`). @returns {HTMLElement | null} */
+export function phraseDeLArretSurNommer() {
+  const s = memoire.suivi;
+  if (s.ligne === 'due') montrerLaPhrase('nommer');
+  if (s.ligne !== 'nommer') return null;
+  return h('p', { classe: 'p', 'data-ligne': 'defi_arrete' }, t(K.ligneDefi.arrete));
 }
 
 /** Une ligne en tête du corps d'Aujourd'hui, sous celle de la révélation s'il y en a une (E3). @param {HTMLElement} e

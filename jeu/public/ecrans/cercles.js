@@ -34,6 +34,7 @@ import {
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { elideDevant, remplir } from '../typo.js';
+import { phraseDeLArretSurNommer } from './compte.js';
 import { dessinerReglagesHorsOnglets, ligneReglages, reglagesHorsOnglets } from './reglages.js';
 import { ouvrirFiche } from './revelation.js';
 import { provisoire } from './socle.js';
@@ -173,6 +174,9 @@ function dessinerNommer(vue, g, o) {
     champ.addEventListener('input', () => { memoire.nommer.nom = champ.value; marquer(); });
     champ.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') void creerCercle(g, versAujourdhui); });
   }
+  // Sur 5.1 du parcours, la phrase du défi arrêté passe d'abord, pour cet affichage ; « Tu n’es plus dans aucun
+  // cercle… » revient au dessin suivant (UX, defi-arrete-lien-cinq-questions-ux.md, question 1 ; D-118 10 g).
+  const arret = o.retour ? null : phraseDeLArretSurNommer();
   return ecran({
     nom: 'nommer_cercle',
     corps: [
@@ -183,7 +187,7 @@ function dessinerNommer(vue, g, o) {
         else g.rendre();
       }) : null,
       titre(N.titre),
-      o.premierCercle ? null : p(t(N.apresQuitter)),
+      arret !== null ? arret : o.premierCercle ? null : p(t(N.apresQuitter)),
       h('label', { classe: 'field' }, t(N.champ), champ),
       small(t(N.aide)),
       avis(memoire.nommer.avis),

@@ -80,9 +80,10 @@ const ATTENTE: Aujourdhui = {
  *    (pour essayer seule la règle de la réponse perdue) ;
  *  - `ouvertureTrop` : la première ouverture de Rejoindre est refusée pour « trop de demandes » ;
  *  - `servi` : le lien a servi à un autre pendant le premier texte (la réponse refusée, « déjà servi ») ;
+ *  - `apresQuitter` : sans cercle, le joueur a quitté tous les siens (5.1, `premierCercle` faux) ;
  *  - `nouvelleInvitation()` : après l'arrêt, Paul invite Léa par un autre lien (`NOUVEAU_LIEN`) ; le lien de Thomas
  *    reste inconnu. */
-function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expire'; figer?: boolean; ouvertureTrop?: boolean; servi?: boolean } = {}) {
+function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expire'; figer?: boolean; ouvertureTrop?: boolean; servi?: boolean; apresQuitter?: boolean } = {}) {
   let trop = o.ouvertureTrop === true;
   let faits = 0;
   let arrete = false;
@@ -104,7 +105,7 @@ function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expir
   const etat = (): Etat => ({
     session, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: enDefi() ? { invitant, faits: faits as 1 } : null,
     voies: { apple: true, google: false, email: false }, message: { disponible: false },
-    parcours: session === 'aucune' ? { etape: 'dehors' } : cercles.length === 0 && !autre ? { etape: 'nommer_cercle', premierCercle: true } : { etape: 'jeu' },
+    parcours: session === 'aucune' ? { etape: 'dehors' } : cercles.length === 0 && !autre ? { etape: 'nommer_cercle', premierCercle: !o.apresQuitter } : { etape: 'jeu' },
   });
   const entrer = () => {
     rejoint = true;
@@ -692,23 +693,167 @@ describe('pas de phrase : la fin connue, ou inconnue (UX, tests 3 à 6)', () => 
     });
   }
 
-  test('un compte sans cercle : l’arrêt mène à 5.1, sans phrase ; elle ne vient pas plus tard, le cercle créé', async () => {
+});
+
+// UX, defi-arrete-lien-cinq-questions-ux.md, question 1 : un compte sans cercle, l'arrêt mène à 5.1 ; la phrase y a sa
+// place, sous le titre, une fois.
+describe('un compte sans cercle : la phrase sur 5.1', () => {
+  /** 5.1 : la phrase sous le titre, en paragraphe, et ce qui la suit. */
+  const sous = (p: PageOuverte) => p.page.evaluate(`(() => {
+    const c = document.querySelector('section.ecran .corps');
+    const h1 = c.querySelector('h1');
+    const suivant = h1 === null ? null : h1.nextElementSibling;
+    return { apres: suivant === null ? null : (suivant.dataset.ligne ?? suivant.textContent), forme: suivant === null ? null : suivant.tagName + '.' + suivant.className,
+      quitter: c.textContent.includes('Tu n’es plus dans aucun cercle') };
+  })()`) as Promise<{ apres: string | null; forme: string | null; quitter: boolean }>;
+  /** Le lien de Thomas au lancement, un compte sans cercle ; l'arrêt au « Continuer » du bilan : 5.1. */
+  async function arreteSur51(srv: Serveur) {
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE, adresseAuLancement: `${ADRESSE}/invitation#lien=${JETON}` }, api: srv.repondre });
+    await repondreAuTexte(p);
+    await jusquAuBilan(p);
+    await filmer(p);
+    srv.arreter();
+    await continuerDuBilan(p);
+    await attendreEcranCharge(p.page, 'nommer_cercle');
+    await auRepos(srv);
+    return p;
+  }
+
+  test('l’arrêt mène à 5.1 : la phrase sous le titre, dès son premier dessin ; elle reste pendant la frappe, part au dessin suivant ; le cercle créé, Répondre sans elle', async () => {
+    const srv = serveur({ cercles: 'aucun' });
+    const p = await arreteSur51(srv);
+    try {
+      const d = await dessins(p);
+      jamaisLIllisible(d);
+      assert.deepEqual(d.filter((x) => x.ecran === 'nommer_cercle').map((x) => x.arret), d.filter((x) => x.ecran === 'nommer_cercle').map(() => true), `dès le premier dessin de 5.1 : ${JSON.stringify(d)}`);
+      assert.deepEqual(await sous(p), { apres: 'defi_arrete', forme: 'P.p', quitter: false });
+      await p.page.getByRole('textbox', { name: 'Nom du cercle' }).click();
+      await p.page.getByRole('textbox', { name: 'Nom du cercle' }).fill('Les cousins');
+      assert.equal((await sous(p)).apres, 'defi_arrete', 'pendant la frappe');
+      const n = srv.nombre('GET /api/etat');
+      await premierPlan(p);
+      while (srv.nombre('GET /api/etat') === n) await pause(20);
+      await auRepos(srv);
+      await attendreEcranCharge(p.page, 'nommer_cercle');
+      assert.notEqual((await sous(p)).apres, 'defi_arrete', 'partie au dessin suivant');
+      assert.equal(await p.page.getByRole('textbox', { name: 'Nom du cercle' }).inputValue(), 'Les cousins', 'la saisie gardée');
+      srv.creerUnCercle();
+      await puisAujourdhui(p, srv, () => premierPlan(p), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+      assert.equal(await prendre(p), null);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('vue sur 5.1 sans geste, puis le cercle créé ailleurs : rien n’est gardé pour Répondre', async () => {
+    const srv = serveur({ cercles: 'aucun' });
+    const p = await arreteSur51(srv);
+    try {
+      assert.equal((await sous(p)).apres, 'defi_arrete');
+      srv.creerUnCercle();
+      await puisAujourdhui(p, srv, () => premierPlan(p), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+      assert.equal(await prendre(p), null);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('le lien retouché : 5.1 avec la phrase, à chaque fois', async () => {
+    const srv = serveur({ cercles: 'aucun' });
+    const p = await arreteSur51(srv);
+    try {
+      for (let fois = 0; fois < 2; fois++) {
+        await p.page.getByRole('textbox', { name: 'Nom du cercle' }).click();
+        await filmer(p);
+        await toucherLeLien(p);
+        await auRepos(srv);
+        await attendreEcranCharge(p.page, 'nommer_cercle');
+        await auRepos(srv);
+        assert.equal((await sous(p)).apres, 'defi_arrete');
+        const d = await dessins(p);
+        jamaisLIllisible(d);
+        assert.ok(d.filter((x) => x.ecran === 'nommer_cercle').every((x) => x.arret), JSON.stringify(d));
+      }
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('a quitté tous ses cercles : la phrase du défi d’abord, pour cet affichage ; « Tu n’es plus dans aucun cercle… » revient au dessin suivant', async () => {
+    const srv = serveur({ cercles: 'aucun', apresQuitter: true });
+    const p = await arreteSur51(srv);
+    try {
+      assert.deepEqual(await sous(p), { apres: 'defi_arrete', forme: 'P.p', quitter: false });
+      await p.page.getByRole('textbox', { name: 'Nom du cercle' }).click();
+      const n = srv.nombre('GET /api/etat');
+      await premierPlan(p);
+      while (srv.nombre('GET /api/etat') === n) await pause(20);
+      await auRepos(srv);
+      await attendreEcranCharge(p.page, 'nommer_cercle');
+      const apres = await sous(p);
+      assert.deepEqual([apres.apres === 'defi_arrete', apres.quitter], [false, true]);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // Mesuré à 375 × 667 (barre d'état de 20 px), 360 × 640 et 360 × 780, clavier fermé puis ouvert (simulé par une
+  // fenêtre moins haute de 260 px, comme droits-sans-cercle.test.ts) : rien ne défile (D-112), le champ et le bouton
+  // restent au-dessus du clavier (D-117 4 a).
+  for (const [largeur, hauteur, zoneHaut] of [[375, 667, 20], [360, 640, 0], [360, 780, 0]] as const) for (const apresQuitter of [false, true]) {
+    test(`mesuré à ${largeur} × ${hauteur}${apresQuitter ? ', après « Quitter »' : ''} : tout tient, clavier fermé puis ouvert`, async () => {
+      const srv = serveur({ cercles: 'aucun', apresQuitter });
+      const p = await ouvrirPage({ taille: largeur === 375 ? 'iphoneSE' : 'iphone15', ecran: { width: largeur, height: hauteur }, pont: { jeton: COMPTE, adresseAuLancement: `${ADRESSE}/invitation#lien=${JETON}` }, api: srv.repondre });
+      try {
+        if (zoneHaut > 0) {
+          const cdp = await p.contexte.newCDPSession(p.page);
+          await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: zoneHaut, bottom: 0 } } as never);
+        }
+        await repondreAuTexte(p);
+        await jusquAuBilan(p);
+        srv.arreter();
+        await continuerDuBilan(p);
+        await attendreEcranCharge(p.page, 'nommer_cercle');
+        await auRepos(srv);
+        assert.equal((await sous(p)).apres, 'defi_arrete');
+        assert.deepEqual(await verifierEcran(p.page), []);
+        const { contenu, visible } = await p.page.evaluate(`document.fonts.ready.then(() => {
+          const c = document.querySelector('section.ecran > .corps');
+          const visible = c.clientHeight;
+          c.style.flex = 'none';
+          const contenu = c.getBoundingClientRect().height;
+          c.style.flex = '';
+          return { contenu, visible };
+        })`) as { contenu: number; visible: number };
+        const champ = p.page.getByRole('textbox', { name: 'Nom du cercle' });
+        await champ.click();
+        await p.page.setViewportSize({ width: largeur, height: hauteur - 260 });
+        await champ.scrollIntoViewIfNeeded();
+        const boites = [];
+        for (const e of [champ, p.page.getByRole('button', { name: 'Créer le cercle' })]) boites.push(await e.boundingBox());
+        console.log(`MESURE 5.1 ${largeur} × ${hauteur}${apresQuitter ? ' après Quitter' : ''} : contenu ${Math.round(contenu)} px, visible ${visible} px, budget ${visible - 24} px ; clavier ouvert (${hauteur - 260} px) : champ ${boites.map((r) => r === null ? '?' : `${Math.round(r.y)}–${Math.round(r.y + r.height)}`).join(', bouton ')}`);
+        assert.ok(contenu <= visible - 24 + 1, `${Math.round(contenu)} px de contenu pour ${visible} px visibles`);
+        for (const r of boites) assert.ok(r !== null && r.y >= 0 && r.y + r.height <= hauteur - 260, JSON.stringify(r));
+        assert.equal((await sous(p)).apres, 'defi_arrete', 'la phrase, encore là pendant la frappe');
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+
+  test('contre-épreuve : un cercle créé ailleurs avant l’arrêt, le relevé le compte : Aujourd’hui sans phrase', async () => {
     const srv = serveur({ cercles: 'aucun' });
     const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE, adresseAuLancement: `${ADRESSE}/invitation#lien=${JETON}` }, api: srv.repondre });
     try {
       await repondreAuTexte(p);
       await jusquAuBilan(p);
+      srv.creerUnCercle();
       await filmer(p);
       srv.arreter();
-      await continuerDuBilan(p);
-      await attendreEcranCharge(p.page, 'nommer_cercle');
-      await auRepos(srv);
-      const d = await dessins(p);
-      jamaisLIllisible(d);
-      srv.creerUnCercle();
-      await puisAujourdhui(p, srv, () => premierPlan(p), 'repondre');
-      assert.deepEqual(await laLigne(p), { arret: null, defi: null });
-      assert.equal(await prendre(p), null);
+      await puisAujourdhui(p, srv, () => continuerDuBilan(p), 'repondre');
+      await verifierLeSilence(p, srv);
     } finally {
       await p.fermer();
     }
@@ -808,6 +953,33 @@ describe('le même lien retouché après l’arrêt (UX, test 7)', () => {
       const d = await dessins(p);
       jamaisLIllisible(d);
       assert.deepEqual(d.filter((x) => x.arret), [], JSON.stringify(d));
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('contre-épreuve : sur le 5.1 de « Créer », le lien retouché ; la phrase n’y est jamais, elle attend Répondre', async () => {
+    const srv = serveur();
+    const p = await arreteEtVu(srv);
+    try {
+      await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+      await attendreEcran(p.page, 'moi');
+      await p.page.getByRole('button', { name: /^Réglages/ }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      await p.page.getByRole('button', { name: 'Créer un cercle' }).click();
+      await attendreEcranCharge(p.page, 'nommer_cercle');
+      await filmer(p);
+      await toucherLeLien(p);
+      await auRepos(srv);
+      await p.page.waitForTimeout(300);
+      await auRepos(srv);
+      const d = await dessins(p);
+      assert.ok(d.some((x) => x.ecran === 'nommer_cercle'), `le 5.1 de « Créer » redessiné : ${JSON.stringify(d)}`);
+      assert.deepEqual(d.filter((x) => x.arret), [], JSON.stringify(d));
+      await p.page.getByRole('button', { name: '← Réglages' }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: /^Aujourd’hui/ }).click(), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: ARRETE, defi: null });
     } finally {
       await p.fermer();
     }
