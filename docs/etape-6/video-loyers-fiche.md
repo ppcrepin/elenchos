@@ -2,6 +2,8 @@
 
 *Arrêtée le 23 décembre 2026, d'après la fiche révisée (`rapports/video-loyers-fiche-revisee.md`), la seconde passe de fidélité (`rapports/video-loyers-fidelite-2.md`, corrections 1 à 10), la seconde lecture à l'aveugle (`rapports/video-loyers-aveugle-2.md`) et l'avis de Juridique (`rapports/video-loyers-juridique.md`). Les choix de l'orchestrateur sont appliqués tels quels. Elle a ensuite passé les relectures de la version finale : Cohérence (`rapports/video-loyers-coherence.md`, corrections appliquées), la fidélité (`rapports/video-loyers-fidelite-3.md`, fidèle) et la lecture à l'aveugle (`rapports/video-loyers-aveugle-3.md`). Les lignes 2 et 3 sont nouvelles (partie 2). Le texte de la vidéo est recopié mot pour mot dans `jeu/outils/video/ecrans-video.ts`, qui calcule la phrase du jour, la ligne du vote et la ligne du cercle avec les règles du jeu.*
 
+*Mise à jour du 24 décembre 2026, pour la version avec la barre de l'avis du cercle (D-130 point 4 ; `rapports/video-barre-construit.md`). La vidéo dure 69,80 s. De 50,0 à 58,0 s, juste après la carte, la barre passe seule. Les lignes marquées « 24 décembre » ci-dessous sont mises à jour ; le reste de la fiche ne change pas. Relectures : Direction artistique (`rapports/video-barre-da.md`), Cohérence (`rapports/video-barre-coherence.md`), Juridique (`rapports/video-barre-juridique.md`). Cette mise à jour de la fiche est relue par le Vérificateur (`rapports/video-barre-verificateur.md`).*
+
 *Les noms des orateurs figurent ici pour le registre et les vérifications. Aucun n'apparaît dans la vidéo.*
 
 ## 1. Ce que montre la vidéo
@@ -30,23 +32,25 @@
 | Carte 2 (Marie ou Hugo) | Défavorable | 3 | Carte 2 de Deviner |
 | Carte 3 (l'autre) | Très défavorable | cachée (ce serait la 4) | Carte 3 de Deviner : « Très défavorable · raison cachée » |
 
+*24 décembre* : la barre de l'avis du cercle montre aussi les quatre avis, un morceau par personne, de 50,0 à 58,0 s.
+
 *Écart à la fiche révisée* : elle mettait la raison 4 sur la carte 2 et cachait la 3. La nouvelle raison 4 (74 signes) prend trois lignes sur la carte, et la carte 3 passe alors en partie sous « Valider ». Les deux raisons ont donc été échangées. L'avis du cercle ne dépend que des avis : il ne change pas.
 
 **Phrase du jour de « Toi »**, calculée par `phraseDuJour` (Favorable, raison 1, pôle l'État) : « Aujourd'hui, tu as fait passer l'État avant le privé. ». Si la raison 1 se lisait sans pôle, elle deviendrait « Aujourd'hui, tu as penché vers l'État. ».
 
-**Ligne du cercle**, calculée par `avisDuCercle` sur les quatre avis (4, 5, 2, 1) : « Ton cercle, lui, était partagé. ». Comptes [1, 1, 0, 1, 1], milieu entre Défavorable et Favorable. Avec Toi et Inès favorables, « rejeté » est impossible.
+**Ligne du cercle**, calculée par `avisDuCercle` sur les quatre avis (4, 5, 2, 1) : « Ton cercle, lui, était partagé. ». Comptes [1, 1, 0, 1, 1], milieu entre Défavorable et Favorable. Avec Toi et Inès favorables, « rejeté » est impossible. *24 décembre* : la barre et « entre Défavorable et Favorable » sont désormais à l'écran (50,0 à 58,0 s). La phrase « Ton cercle, lui, était partagé. » n'y est toujours pas (D-130 point 4) ; avec « aussi » (D-130 point 3), elle ne changerait pas, puisque le cercle est partagé. « le milieu du cercle » et « entre … et … » sont écrits dans `ecrans-video.ts`, d'après D-130 point 1, en attendant que le jeu les ait ; la répartition reste calculée par `avisDuCercle`.
 
 **Ligne du vote**, calculée par `voteAffiche` : « Texte adopté. », puis « Le 19 novembre 2026. C'était le vote définitif du Parlement. ». C'est le scrutin n° 10062 sur l'ensemble (148 pour, 95 contre, 4 abstentions).
 
 **Mentions de Juridique**, adaptées par l'équipe (décidé par délégation, D-102 ; `rapports/video-loyers-coherence.md`, corrections 2 et 8) :
 - « Adopté définitivement le 19 novembre 2026 · Scrutin n° 10062 », puis « Source : Assemblée nationale », en deux lignes, sur les plans du texte. Elle dit l'issue du vote, faute de plan du vote ;
-- « Proches et réponses inventés. », dans l'étiquette, depuis la première réponse de « Toi » (son toucher sur « Favorable », 9,67 s) jusqu'à la fin des plans du cercle (50,0 s), portrait et table du lendemain compris. Sur le premier plan du texte, avant cette réponse, elle reste cachée.
+- « Proches et réponses inventés. », dans l'étiquette, de la première réponse de « Toi » (toucher sur « Favorable », 9,67 s) jusqu'à la fin de la barre de l'avis du cercle, avec laquelle elle sort (57,75 → 58,00 s), soit environ 48 s, portrait et table du lendemain compris. Règle : elle reste tant qu'une réponse inventée est à l'écran, et ne sort jamais avant la barre. Sur le premier plan du texte, avant cette réponse, elle reste cachée. *24 décembre* : confirmé par Juridique (`rapports/video-barre-juridique.md` ; D-103 point 3, D-130 point 6, D-132 point 1). Elle ne suit plus le téléphone à sa sortie.
 
 La mention 1 de Juridique n'est pas reprise mot pour mot : les deux lignes de l'application en tiennent lieu. La mention 2 passe du plan du vote aux plans du texte. Lectures de l'équipe, confirmées par Juridique le 23 décembre (`rapports/video-loyers-juridique-mentions.md`) : la mention du haut ne doit jamais disparaître des plans du texte.
 
 **Mentions de l'application, visibles sur l'écran du texte** : « Un vrai texte de l'Assemblée nationale · auteur masqué » et « Résumé et raisons rédigés avec une IA, d'après le texte et les débats. ».
 
-**Ce qui n'est pas dans les 61,80 s** : la ligne du vote et la ligne du cercle. Elles sont calculées et gardées dans les écrans « 9-vote » de l'outil, mais le plan du vote n'est plus dans la vidéo depuis sa version 2. L'issue du vote est dite dans la mention du scrutin.
+**Ce qui n'est pas dans les 69,80 s** (*24 décembre* ; 61,80 s avant la barre) : la ligne du vote et la ligne du cercle. Ces deux lignes sont calculées et gardées dans les écrans « 9-vote » de l'outil, mais le plan du vote n'est plus dans la vidéo depuis sa version 2. La barre de l'avis du cercle, elle, y est. L'issue du vote est dite dans la mention du scrutin.
 
 ## 2. Les lignes et leurs appuis
 
@@ -158,15 +162,16 @@ D'après le texte adopté n° 368, « adopté sans modification, en deuxième le
 - Raisons de 10 à 12 mots, une phrase, un point final, moins de 110 signes ; lignes de moins de 90 signes ; titre de 46 signes.
 - Quatre groupes : LIOT, Les Démocrates, RN, Droite Républicaine.
 - Côtés conformes à la règle A.7. Raisons inattendues : la 2 est confirmée à l'aveugle ; la 4 ne l'est pas (ancienne formule lue « attendue » ; nouvelle formule rangée à l'aveugle du côté « le privé », « probable », alors que la fiche la classe sans pôle). La règle « un inattendu de chaque côté, ou aucun » n'est pas établie pour ce texte. Sans effet sur la vidéo : « Toi » choisit la raison 1, et ce texte n'est jamais servi dans le jeu.
-- Phrase du jour, ligne du vote et ligne du cercle calculées par les règles du jeu, jamais recopiées.
-- Temps de lecture des mentions (signes ÷ 17 + 0,5 s) : la source du vote (88 signes, 5,7 s) reste 15,5 s ; « Proches et réponses inventés. » (29 signes, 2,2 s) environ 40 s.
+- Phrase du jour, ligne du vote et ligne du cercle calculées par les règles du jeu, jamais recopiées. *24 décembre* : une exception, les mots « le milieu du cercle » et « entre … et … » de la barre, écrits dans l'outil d'après D-130 point 1 tant que le jeu ne les a pas.
+- Temps de lecture des mentions (signes ÷ 17 + 0,5 s) : la source du vote (88 signes, 5,7 s) reste 15,5 s ; « Proches et réponses inventés. » (29 signes, 2,2 s) environ 48 s (*24 décembre* ; environ 40 s avant la barre).
 
 ## 8. Décisions antérieures touchées
 
 - **D-098 point 3** est appliqué pour le thème et pour le texte définitif. Écart : la ligne du vote (« Texte adopté. » puis « Le 19 novembre 2026. C'était le vote définitif du Parlement. ») n'est pas dans la vidéo, qui n'a plus de plan du vote depuis sa version 2. L'issue est dite dans la mention du scrutin : « Adopté définitivement le 19 novembre 2026 ».
 - **D-076 point 2** est appliqué (Juridique, condition 8 non remplie), dans les mots de Juridique : « Vidéo réservée à la famille : envoi direct à des proches, sans publication sur un réseau social, une page publique ni la fiche de l'App Store. Pas de version publique des loyers jusqu'au second tour de la présidentielle inclus (2 mai 2027, date à confirmer par le décret de convocation). » Pour une future version publique seulement, correction facultative : « Proches inventés, avis inventés. »
 - **D-085 point 2**, écart à sa lettre : il nomme le curseur « Précaution · Innovation » pour le flou qui se resserre. Avec ce texte, le premier curseur devient « État · Privé », la tension du texte montré, resserré vers l'État comme la réponse de « Toi ». Le dessin, les temps et les largeurs ne changent pas : c'est le miroir exact de l'ancien. Décidé par délégation (D-102), inscrit au journal (D-103 point 1) ; dit au porteur dans le message de livraison ; renversable.
-- **D-090, D-091 et D-093** ne changent pas : Lumen, la promesse hors de la vidéo, ἔλεγχος seul une seconde, 61,80 s.
+- *24 décembre* : **D-090 et D-091** ne changent pas. La durée passe à 69,80 s (D-130 point 4, qui modifie D-085 point 1, et D-093 et D-086 point 3 pour la durée seulement). **D-128 et D-130 points 1 et 4** : la barre et l'extrait « deux mesures ». **D-012**, modifié par D-128 pour cette barre seulement. **D-103 point 3**, étendu jusqu'à la fin de la barre. **L'écran d'attente** de la vidéo reste celui du 23 décembre (décidé par délégation, D-132). **D-085 point 1** : deux phrases du texte des loyers restent un peu sous la règle de lecture, comme avant ; le porteur en est informé.
+- *Avant le 24 décembre* : **D-090, D-091 et D-093** ne changent pas : Lumen, la promesse hors de la vidéo, ἔλεγχος seul une seconde, 61,80 s.
 - **D-070, D-071 et D-080** sont respectés. Relectures de D-071 sur la version finale, faites le 23 décembre :
   - Cohérence : compatible avec réserves ; corrections appliquées (`rapports/video-loyers-coherence.md`) ;
   - fidélité des lignes 2 et 3, des raisons 1 et 4 et de la mention : fidèle, aucune correction nécessaire (`rapports/video-loyers-fidelite-3.md`) ;
@@ -180,4 +185,4 @@ D'après le texte adopté n° 368, « adopté sans modification, en deuxième le
 4. **Pour le public**, Juridique préfère « jusqu'en novembre 2028 » (88 signes) à « jusqu'en 2028 ». Sans objet tant que la vidéo reste en famille.
 5. **La raison 4 a gardé le pôle « aucun »** de la fiche révisée, alors que la lecture à l'aveugle la range « le privé », probable. Sans effet sur la vidéo : elle y reste cachée, et la phrase du jour vient de la raison 1.
 
-*Renvois : D-070, D-071, D-076 point 2, D-080, D-085 point 2, D-090, D-091, D-093, D-098 point 3, D-102 ; `rapports/video-loyers-coherence.md` ; `docs/etape-6/tensions.md` (A.7, E2) ; `rapports/video-clivant-juridique.md` (partie 4, conditions 4 à 8) ; `rapports/video-loyers-fiche-revisee.md`, `video-loyers-fidelite-2.md`, `video-loyers-fidelite-3.md`, `video-loyers-aveugle-2.md`, `video-loyers-aveugle-3.md`, `video-loyers-juridique.md`.*
+*Renvois : D-070, D-071, D-076 point 2, D-080, D-085 point 2, D-090, D-091, D-093, D-098 point 3, D-102 ; `rapports/video-loyers-coherence.md` ; `docs/etape-6/tensions.md` (A.7, E2) ; `rapports/video-clivant-juridique.md` (partie 4, conditions 4 à 8) ; `rapports/video-loyers-fiche-revisee.md`, `video-loyers-fidelite-2.md`, `video-loyers-fidelite-3.md`, `video-loyers-aveugle-2.md`, `video-loyers-aveugle-3.md`, `video-loyers-juridique.md`. Le 24 décembre : D-128, D-130, D-132 ; `video-barre-construit.md`, `video-barre-da.md`, `video-barre-coherence.md`, `video-barre-juridique.md`.*

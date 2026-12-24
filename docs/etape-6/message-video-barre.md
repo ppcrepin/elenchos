@@ -1,0 +1,28 @@
+# La vidéo avec la barre : le message au porteur
+
+*Message de livraison, 24 décembre 2026. Il part avec la vidéo. Relu par le Vérificateur (OK avec corrections mineures, appliquées ; `rapports/video-barre-verificateur.md`).*
+
+---
+
+**La vidéo avec la barre est prête.**
+
+Elle dure près de 70 secondes, avec l'extrait « deux mesures » que vous avez choisi.
+
+Juste après la carte qui se retourne, la barre de l'avis du cercle passe seule pendant 8 secondes. On voit d'abord la barre et son trait. Puis, sur le temps fort suivant, « entre Défavorable et Favorable » s'affiche dessous.
+
+Ce qui a changé, ou pas :
+- **La mention « Proches et réponses inventés. »** reste maintenant à l'écran jusqu'à la fin de la barre. Notre juriste le confirme : sans elle, votre famille pourrait croire que la barre montre votre avis et ceux de vos vrais proches.
+- **L'écran d'attente**, celui de la phrase du jour, vers la 15e seconde, est celui que vous avez vu le 23 décembre. Le jeu a changé depuis : il a un lien vers le portrait, et l'écran allégé que vous avez demandé arrive. Je n'ai pas refait ce plan, car il faudrait rallonger la vidéo. Vous pouvez renverser ce choix d'un mot.
+- **Les deux phrases un peu rapides du texte des loyers** n'ont pas changé, comme annoncé. Je vous proposerai à part de quoi les corriger : il faudrait rallonger la vidéo de 2 à 4 secondes.
+
+Avant de l'envoyer à la famille, deux choses de votre côté :
+- **Écoutez-la.** Votre oreille décide. Nous avons mesuré la musique, mais personne ne l'a écoutée. Le seul raccord nouveau tombe vers la 58e seconde, quand la table du soir arrive.
+- **Regardez-la sur votre iPhone.** Si possible, envoyez-la d'abord à vous-même, par la messagerie que vous utiliserez. Les deux nuances les plus foncées sont proches : vérifiez qu'elles restent deux morceaux distincts. Personne n'a encore vu la barre bouger : nos relectures se sont faites sur six images fixes.
+
+Ensuite, si vous la montrez à quelqu'un, une question est utile : « Cette barre, elle te dit quoi ? ». Ici, les quatre morceaux ont la même longueur. On peut y voir une jauge plutôt qu'une répartition.
+
+Elle reste réservée à la famille : envoyez-la directement à vos proches, sans la publier nulle part.
+
+Rien n'est mis en ligne.
+
+*Renvois : D-130 point 4 (la barre, l'extrait, environ 70 s) ; D-103 point 3, D-132 point 1 (la mention) ; D-132 point 2 (l'écran d'attente) ; D-085 point 1 (la règle de lecture) et point 5 (l'écoute) ; D-076 point 2 (la famille seulement). Rapports : `rapports/video-barre-construit.md`, `video-barre-da.md`, `video-barre-coherence.md`, `video-barre-juridique.md`, `video-barre-verificateur.md`. Fiche : `video-loyers-fiche.md`.*

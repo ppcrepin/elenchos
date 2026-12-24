@@ -1,6 +1,6 @@
 # La vidéo avec la barre en cinq nuances : ce qui est fait
 
-*Recopié par l'orchestrateur, d'après le rapport de Front-end du 24 décembre 2026. Travaux en cours, non relus.*
+*Recopié par l'orchestrateur, d'après le rapport de Front-end du 24 décembre 2026. Relu depuis par la Direction artistique, Cohérence, Juridique et le Vérificateur. Le texte ci-dessous est laissé tel quel. Ses corrections sont dans `video-barre-coherence.md` (partie 2, point 8 ; parties 3 et 6) : « De 0 à 49,57 s » et non 50,00 ; l'étiquette est confirmée par Juridique ; la Direction artistique a vu les tailles ; l'écoute du porteur vient de D-085 point 5, pas de D-090 point 3, et se place après le circuit ; la règle « signes ÷ 17 » est une décision (D-085 point 1).*
 
 *Front-end, 24 décembre 2026. Non relu par Cohérence ni par le Vérificateur. Personne n'a écouté le montage final : les chiffres sur la musique sont des mesures, pas une écoute.*
 

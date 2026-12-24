@@ -3395,6 +3395,8 @@ Message « L'avis du cercle : la barre en cinq nuances » (`docs/etape-6/message
 
 **Précision sous D-130 point 3** (24 décembre 2026, relevée par Cohérence) : la ligne « Ton cercle, lui, l'aurait adopté. » (ou « rejeté », ou « était partagé ») est aussi la lettre de D-025, décision du porteur du 8 octobre. D-130 point 3 **modifie donc la lettre de D-025**, pour le seul cas où le côté du milieu du cercle est celui du vote de l'Assemblée. Le fond de D-025 tient : une ligne et la répartition, sur le texte révélé, à la révélation seulement. Le reste de D-025 ne bouge pas (la ligne rouge assouplie pour ce seul graphique, « rien ne sort du cercle », les points pour l'avocat).
 
+**Précision sous D-130 point 4** (24 décembre 2026, relevée par Cohérence, `docs/etape-6/rapports/video-barre-coherence.md`) : la durée de 61,80 s était aussi portée par D-093 et D-086 point 3. D-130 point 4 les **modifie donc pour la durée seulement** : la vidéo dure 69,80 s. Leur fond tient.
+
 ### D-131 — Après « aussi » : un rejet de procédure n'est pas servi ; la ligne suit le vote affiché ; la règle 10 reçoit la barre ; pas d'amphore sans avis · Décidé par délégation (D-102 point 1), 24 décembre 2026, renversable
 
 Avis de Game design (`docs/etape-6/rapports/regle-10-aussi-game-design.md`), de Contenu (`rapports/regle-10-aussi-vote-contenu.md`), d'UX (`rapports/avis-cercle-dessin-sous-le-seuil-ux.md`) et de Back-end (`rapports/regle-10-aussi-vote-backend.md`). Cohérence a relu la première version, avec les avis de Game design et de Contenu (`rapports/regle-10-aussi-coherence.md`, compatible avec réserves, quinze corrections, faites). Les avis d'UX et de Back-end et cette entrée sont venus ensuite ; le Vérificateur a relu l'ensemble (`rapports/regle-10-aussi-verificateur.md`, OK avec corrections mineures, faites). Appliqué dans `docs/etape-6/regles.md` (règles 6, 10 et 20, le décor de la section 6, la section 8) et `docs/produit.md`.
@@ -3414,6 +3416,24 @@ Avis de Game design (`docs/etape-6/rapports/regle-10-aussi-game-design.md`), de 
    - le « l' » de « l'aurait adopté » après « l'Assemblée a rejeté le texte entier » ou « le texte entier a été retiré » (Contenu) ;
    - un joueur remarque-t-il l'amphore absente, et qu'y lit-il (UX).
 7. Dit au porteur après coup, en quelques phrases courtes : les points 1, 2 (avec son effet) et 4.
+
+### D-132 — La vidéo avec la barre : l'étiquette jusqu'à la fin de la barre ; l'écran d'attente reste celui du 23 décembre · Décidé par délégation (D-102 point 1), 24 décembre 2026, renversable
+
+Rapport de Front-end (`docs/etape-6/rapports/video-barre-construit.md`), relu par la Direction artistique (`rapports/video-barre-da.md`, OK pour le porteur), Cohérence (`rapports/video-barre-coherence.md`, compatible avec réserves) et Juridique (`rapports/video-barre-juridique.md`), puis par le Vérificateur (OK avec corrections mineures, faites ; `rapports/video-barre-verificateur.md`). La fiche de la vidéo (`docs/etape-6/video-loyers-fiche.md`) est mise à jour.
+
+1. **L'étiquette « Proches et réponses inventés. »** reste à l'écran de 9,67 s jusqu'à la fin de la barre de l'avis du cercle, avec laquelle elle sort (57,75 → 58,00 s), soit environ 48 s. Juridique le confirme, comme le demandait D-130 point 6 : la barre mêle la réponse de « Toi » aux autres, et c'est le plan le plus facile à extraire. **Étend D-103 point 3.** Règle : elle reste tant qu'une réponse inventée est à l'écran, et ne sort jamais avant la barre. Garde-fou : jamais de pourcentage, de nombre de réponses, ni « les Français » ou « les joueurs » sur ce plan.
+2. **L'écran d'attente de la vidéo reste celui que le porteur a vu le 23 décembre.** Le jeu a changé depuis. Il a « Voir mon portrait › », et le titre « C'est fait pour aujourd'hui. », que D-116 point 2 g retire. La vidéo cache ces deux éléments.
+   - Les montrer ferait passer le plan sous la règle de lecture de D-085 point 1.
+   - Suivre l'écran allégé de D-116 g demanderait de refaire le plan et de rallonger la vidéo.
+   - D-104 point 1 et D-116 point 2 g décident l'écran du jeu, pas celui de la vidéo : aucune décision n'est modifiée.
+   - L'écart grandira à mesure que le jeu avance.
+3. **Dit au porteur à la livraison**, en quelques phrases courtes (`docs/etape-6/message-video-barre.md`). Le moyen de renverser y est dit pour le point 2. Le point 1 est une précaution que Juridique demande de garder.
+4. **Reste dû** :
+   - au porteur, à part et en QCM : la correction des deux phrases du texte des loyers, sous la règle de lecture de D-085 point 1 (`rapports/video-barre-construit.md`, partie 5). Il en est informé, il n'a pas tranché ;
+   - avant l'envoi à la famille : l'écoute du porteur (D-085 point 5) et la vue sur un vrai iPhone ;
+   - aux essais de D-130 point 6 : « Cette barre, elle te dit quoi ? » ; les quatre secondes de barre sans son nom (repli d'UX : le nom à 53,40 s) ; « D'où viennent ces réponses ? » et « Est-ce un sondage ? » (Juridique) ;
+   - limite écrite : UX n'a pas revu les trois chiffres de son plan que le dessin validé remplace (56, 16 et 40 px, devenus 62, 11 et 44 px). Son rapport dit encore « 54,00 » pour la fin de l'ancienne étiquette : c'est 50,0 s ;
+   - pour le jeu, pas pour la vidéo : dans un cercle de quatre, la nuance dit la position de chacun. À verser à l'analyse d'impact et à l'avocat (D-025 ; `rapports/video-barre-juridique.md`, limites).
 
 ### Points ouverts du §11 — toujours ouverts
 
