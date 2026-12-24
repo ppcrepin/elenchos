@@ -598,6 +598,27 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
     });
   }
 
+  // Revue de la phase 11, remarque 1 : la même règle à la première attente, la liste des cercles. Deux retours au premier
+  // plan ; la liste de la seconde lecture est rangée, puis celle de la première, plus ancienne (un seul cercle), arrive :
+  // elle ne range rien, et « Tes cercles » propose les deux.
+  test('deux relectures de la liste ; la récente rangée, l’ancienne arrivée ensuite : « Tes cercles » propose la récente', async () => {
+    const c = await leCercleQuiRetient();
+    try {
+      await c.retenirPendant(c.laListe, 1, c.premierPlan);
+      await c.retenirPendant(c.laListe, 2, c.premierPlan);
+      c.retenues[1]!(enveloppe({ cercles: REGLAGES.cercles, peutCreer: true }));
+      await c.page.waitForTimeout(300);
+      c.retenues[0]!(enveloppe({ cercles: [REGLAGES.cercles[0]!], peutCreer: true }));
+      await c.page.waitForTimeout(300);
+      await c.page.locator('section.ecran[data-ecran="cercle"] h1 button').click();
+      const feuille = c.page.getByRole('dialog', { name: 'Tes cercles' });
+      await feuille.waitFor();
+      assert.deepEqual(await feuille.locator('button.opt').allInnerTexts(), ['Famille', 'Amis']);
+    } finally {
+      await c.fermer();
+    }
+  });
+
   // La session perdue entre la liste des cercles et la lecture du cercle choisi : pas de phrase du système, qui dirait à
   // tort que le serveur ne répond pas ; l'état passe dehors, comme pour la liste.
   test('« Changer », la session perdue à la lecture du cercle : l’accueil, jamais « ne répond pas »', async () => {
