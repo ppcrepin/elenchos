@@ -113,10 +113,6 @@ const memoire = {
   /** « Effacer mes réponses » refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. », ou
    *  qu'on ne sait pas (`incertain`). Il vit et s'oublie avec cet écran (`oublierLeDefi`). */
   rienEfface: false,
-  /** Un envoi de « Effacer mes réponses » est resté sans réponse : l'effacement a pu se faire, et un refus faute de
-   *  session qui suit ne prouve plus rien (revue de code de « Rien n'a été effacé », constat 1). Il s'oublie avec le
-   *  défi (`oublierLeDefi`). */
-  sansReponse: false,
   /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit qu'on ne sait pas. */
   incertain: false,
   /** Le numéro du défi de ce module. `oublierLeDefi` l'avance (un nouveau lien, un défi fini, un refus) ; il n'est
@@ -130,8 +126,9 @@ const memoire = {
    *    ni à l'écran, qui ne se redessine pas (revue du cinquième tour, constat 1). Ce qui a pris l'écran le dessine.
    *  - `apresRevele` le relit après son chargement : ni la main au titre, ni l'état relu pour un défi oublié.
    *  - `accepter` le relit après avoir rangé la session (`rouvrirAvecLaSession`, qui dessine lui-même la suite).
-   *  - « Effacer mes réponses » le relit au retour : un échec ne laisse rien sur l'écran d'un autre défi ; l'écran de
-   *    fin, lui, se montre toujours, et se dessine lui-même.
+   *  - « Effacer mes réponses » le relit au retour : un échec ne laisse pas d'avis sur l'écran d'un autre défi ; la
+   *    marque d'un envoi sans réponse est à la session (`envoiSansReponse`) ; l'écran de fin, lui, se montre toujours,
+   *    et se dessine lui-même.
    *  - `relire` le pose (`oublierLeDefi`), puis le relit après l'état relu : le titre ne reçoit la main que si aucun
    *    autre défi n'a pris l'écran entre-temps (revue du sixième tour, constat 1). Ce qu'il change l'est avant son
    *    échange, et il ne vient qu'après le contrôle de son appelant. */
@@ -140,6 +137,13 @@ const memoire = {
 
 /** Le nombre de sessions rangées : un effacement revenu après une nouvelle session ne montre rien (constat 3). */
 let nouvellesSessions = 0;
+
+/** Un envoi d'« Effacer mes réponses » est resté sans réponse : l'effacement a pu se faire, et un refus faute de
+ *  session qui suit ne prouve plus rien (revue de code de « Rien n'a été effacé », constat 1). La marque est celle de
+ *  la session, pas du défi : un lien touché pendant l'envoi ne l'oublie pas. Elle s'oublie avec une nouvelle session
+ *  (`oublierLaFinDEffacement`), ou sur l'écran de fin, qui l'a lue (revue du sixième tour de l'intégration 1,
+ *  constat 2). */
+let envoiSansReponse = false;
 
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du défi, laissé sans « Fermer »,
  *  ne revient pas (seconde revue de code du 23 décembre 2026, constat 1). Un refus reste jusqu'à « Fermer » (revue de
@@ -150,7 +154,7 @@ let nouvellesSessions = 0;
 export function oublierLaFinDEffacement(o = {}) {
   if (o.nouvelleSession) {
     nouvellesSessions += 1;
-    memoire.sansReponse = false;
+    envoiSansReponse = false;
   }
   if (memoire.etape === 'efface' && (o.nouvelleSession || !memoire.rienEfface)) oublierLeDefi();
 }
@@ -167,7 +171,7 @@ export function oublierLeDefi() {
   Object.assign(memoire, {
     jeton: null, etatLien: 'a_charger', issue: null, texte: null, etape: 'texte', carte: null, droits: false, n6: null, avisN6: null, accordFait: false,
     position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null, rienEfface: false,
-    sansReponse: false, incertain: false,
+    incertain: false,
   });
   memoire.defi += 1;
 }
@@ -627,18 +631,20 @@ function effacerMesReponses(g) {
   void geste(g, async () => {
     const pour = nouvellesSessions;
     const defi = memoire.defi;
-    // Un envoi précédent resté sans réponse, lu au départ : un lien touché pendant l'échange l'oublierait (`oublierLeDefi`).
-    const sansReponse = memoire.sansReponse;
     const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
     // Revenu après une nouvelle session : la réponse est celle de l'ancienne, rien n'en est montré (constat 3).
     if (pour !== nouvellesSessions) return;
-    // Un autre défi a pris l'écran pendant l'échange : un échec n'y laisse ni avis ni marque. L'écran de fin, lui, se
-    // montre toujours, et se dessine ici : la fin du geste ne redessine pas quand le numéro a changé (revue du cinquième
-    // tour de l'intégration 1, constat 1).
+    // Un envoi précédent resté sans réponse, pour cette session (`envoiSansReponse`).
+    const sansReponse = envoiSansReponse;
+    // Un autre défi a pris l'écran pendant l'échange : un échec n'y laisse pas d'avis. La marque d'un envoi sans réponse,
+    // elle, se pose toujours : elle est à la session (revue du sixième tour de l'intégration 1, constat 2). L'écran de
+    // fin, lui, se montre toujours, et se dessine ici : la fin du geste ne redessine pas quand le numéro a changé (revue
+    // du cinquième tour de l'intégration 1, constat 1).
     const ici = memoire.defi === defi;
-    const finir = () => { aller('efface'); g.rendre(); };
+    const finir = () => { envoiSansReponse = false; aller('efface'); g.rendre(); };
     if (!r.joint) {
-      if (ici) { memoire.sansReponse = true; memoire.avis = C.reseau.injoignable; }
+      envoiSansReponse = true;
+      if (ici) memoire.avis = C.reseau.injoignable;
       return;
     }
     if (!r.reponse.ok) {

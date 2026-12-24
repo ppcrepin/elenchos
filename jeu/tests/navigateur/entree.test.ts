@@ -1614,6 +1614,59 @@ describe('la main au titre après une relecture de l’état (revue du sixième 
   });
 });
 
+describe('« Effacer mes réponses » et un lien touché pendant l’envoi (revue du sixième tour de l’intégration 1, constats 2 à 4)', () => {
+  const OUVERT_LEA: LienOuvert = { ...OUVERT, invitant: LEA };
+  const emettreLeLien = (page: import('playwright-core').Page, jeton: string) =>
+    page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${jeton}' })`);
+  const INCERTAIN = 'C’est effacé, ou ça le sera.';
+  /** Le joueur provisoire, devant une nouvelle carte : « Non merci », puis « Effacer mes réponses », puis « Effacer ». */
+  async function effacer(page: import('playwright-core').Page): Promise<void> {
+    await verifie(page, 'entree_carte');
+    await page.getByRole('button', { name: 'Non merci' }).click();
+    await verifie(page, 'entree_refus');
+    await page.getByRole('button', { name: 'Effacer mes réponses' }).click();
+    await verifie(page, 'entree_effacer');
+    await page.getByRole('button', { name: 'Effacer', exact: true }).click();
+  }
+
+  test('sonde Q : le lien de Léa touché pendant le premier envoi, qui efface mais reste sans réponse ; le second, refusé faute de session, dit « C’est effacé, ou ça le sera. »', async () => {
+    const srv = serveur({ lien: OUVERT, session: 'provisoire', accordAJour: false, faits: 1 });
+    const v = vannes(srv, {
+      // Avec la session encore là, « un défi à la fois » : la carte du défi en cours revient.
+      lea: (d) => enveloppe(d.jeton === null ? OUVERT_LEA : { etat: 'entree_en_cours' }),
+      // Le premier envoi efface tout au serveur, puis sa réponse se perd.
+      vannes: { premier: { quand: (d) => d.route === 'POST /api/tout-effacer', reponse: (d) => { srv.repondre(d); return null; } } },
+    });
+    const o = await ouvrirPage({ pont: { jeton: PROVISOIRE }, api: v.repondre });
+    try {
+      await effacer(o.page);
+      await attendreQue(() => v.enRoute('premier'), 'le premier envoi en route');
+      await emettreLeLien(o.page, LIEN_DE_LEA);
+      await attendreQue(() => v.compter('POST /api/lien', LIEN_DE_LEA) === 1, 'le lien de Léa, ouvert');
+      await verifie(o.page, 'entree_carte');
+      v.lacher('premier');
+      await pause(300);
+      // Un dessin sans changement d'étape (`aller` efface l'avis) : la feuille de la carte, ouverte puis fermée.
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await o.page.locator('.feuille h3', { hasText: 'Pourquoi' }).waitFor();
+      assert.ok(!(await texte(o.page)).includes(m(INJOIGNABLE)), 'l’échec de l’envoi ne laisse pas d’avis sur la carte');
+      await fermerLaFeuille(o.page).click();
+      await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      // Aucun état relu entre les deux envois : le second part avec la même session, que le serveur ne connaît plus.
+      await effacer(o.page);
+      await verifie(o.page, 'entree_efface_incertain');
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m(INCERTAIN)), tout);
+      assert.equal(v.compter('POST /api/tout-effacer', null), 2);
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, [COUPE]);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () => {
   const cas: [string, LienOuvert, string, string[], boolean][] = [
     ['échu, avec l’invitant', { etat: 'expire', invitant: 'Thomas' }, 'lien_mort',
