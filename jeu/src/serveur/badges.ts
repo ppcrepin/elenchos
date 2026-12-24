@@ -320,9 +320,10 @@ export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: st
   // ligne dès sa lecture. Il faut une perte et un retour de netteté du portrait du dimanche entre deux demandes du même
   // joueur. Depuis les versions datées des textes et le retrait daté par jour de jeu, plus rien dans le jeu ne
   // fait perdre sa netteté à une tension de ce portrait après sa première lecture : une réponse en retard ne fait
-  // qu'ajouter du poids (W ne baisse pas), et une correction de jour de jeu D ou d'avant est faite avant le dimanche 18h. Restent un changement de code mis en ligne entre deux
-  // lectures, et une base changée à la main. Il en va de même du « cas rare » plus haut, et d'une tension qui cesse
-  // d'être nette puis le redevient le même soir (revue du septième tour, remarque 1).
+  // qu'ajouter du poids (W ne baisse pas), et une correction de jour de jeu D ou d'avant est faite avant le dimanche
+  // 18h. Restent un changement de code mis en ligne entre deux lectures, et une base changée à la main. Il en va de
+  // même du « cas rare » plus haut, et d'une tension qui cesse d'être nette puis le redevient le même soir (revue du
+  // septième tour, remarque 1).
   const avant = enBits(r.nettes.filter((t) => annonceesAvant.includes(t)));
   const nonNettes = (bits: number | null) => enBits(bits === null ? [] : depuisBits(bits).filter((t) => !r.nettes.includes(t)));
   const garde: Garde | null = ligne === undefined
