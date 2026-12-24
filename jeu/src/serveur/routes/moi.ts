@@ -7,10 +7,8 @@
 // Servie depuis le 23 décembre 2026 (« Moi, réduit » ; rapports `docs/etape-6/rapports/premier-jour-ux.md`, partie 3,
 // et `premier-jour-game-design.md`, partie 2) : `GET /api/moi`. Les autres répondent `introuvable` (partie 6).
 //
-// Parties fournies aux assemblages :
-// - `premierCercle`, pour `GET /api/etat` (etat.ts) : vrai tant que « Quitter » n'existe pas (aucune date de départ
-//   n'est gardée : la marque viendra avec 2-14, migration 0007 réservée, src/base/LISEZMOI.md) ;
-// - `vu`, pour `POST /api/vu` (vu.ts) : l'objet `barre_pleine`.
+// Partie fournie aux assemblages : `vu`, pour `POST /api/vu` (vu.ts) : l'objet `barre_pleine`. (`premierCercle`, pour
+// `GET /api/etat`, vient de quitter.ts depuis le lot 7.)
 //
 // `GET /api/moi`, ce que le serveur calcule (CONTRAT.md 1.1 : l'application dessine) :
 // - les huit curseurs, dans l'ordre de Moi (règle 19), chacun avec `touche` (CONTRAT.md 2.11) ; le portrait est celui
@@ -54,7 +52,6 @@ async function sesTemperaments(c: pg.ClientBase, joueur: string): Promise<Temper
 
 export function creerMoi(d: DependancesRoutes): {
   table: TableDuModule<'moi'>;
-  premierCercle(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<boolean>;
   vu: GestesVu<'barre_pleine'>;
 } {
   const cleReponses = (): Buffer => {
@@ -102,5 +99,5 @@ export function creerMoi(d: DependancesRoutes): {
     },
   };
 
-  return { table, premierCercle: async () => true, vu };
+  return { table, vu };
 }

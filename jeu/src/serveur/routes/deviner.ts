@@ -60,8 +60,9 @@
 //   jour-là, et il reste proposé dans la manche de sa carte (« une fois par jour », R8) ;
 // - `POST /api/deviner/ouvrir` prend le verrou du cercle avant de lire la journée, comme « Quitter » et l'entrée
 //   (lot 7, constat 5) : une manche ne se tire jamais avec un proche en train de partir. Les autres gestes tiennent la
-//   manche (`FOR UPDATE`), que le départ prend aussi. « Tout effacer » ne prend pas le verrou des cercles dans son
-//   premier temps : une manche ouverte au même instant peut encore y buter (une erreur, rien de corrompu) ;
+//   manche (`FOR UPDATE`), que le départ prend aussi. « Tout effacer » prend lui aussi le verrou de chacun de ses
+//   cercles, en ordre croissant, dès son premier temps (reglages.ts, src/base/effacement.ts) : une manche ne se tire
+//   pas non plus avec un joueur en train de tout effacer ;
 // - `POST /api/deviner/ouvrir` est sans effet sur une manche déjà ouverte (deux appareils, un renvoi). `/valider` sur un
 //   cercle dont la manche du jour n'existe pas répond `manche_fermee` si la manche de la veille existait (l'écran est
 //   resté sur la veille), `introuvable` sinon ; il n'ouvre jamais une manche qui ne s'est pas affichée (R10) ;
