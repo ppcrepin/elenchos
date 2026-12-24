@@ -629,6 +629,28 @@ function rangeeDesCercles(g, r) {
       h('button', { type: 'button', classe: 'link', 'aria-label': t(L.lu.quitter), geste: () => ouvrirQuitter(g, r) }, t(L.quitter))));
 }
 
+/** Le signe ⓘ des phrases de l'icône (textes-web.js). */
+const SIGNE_INFOS = 'ⓘ';
+
+/** Le refus du message de 18h, dans les Réglages d'un navigateur : dans un onglet, par l'icône à gauche de l'adresse ;
+ *  dans la fenêtre de l'icône, qui n'en a pas, par l'icône Elenchos de l'écran d'accueil. `depuisLIcone`, jamais
+ *  `icone.installee()`, vraie aussi dans un onglet une fois l'icône posée. Derrière sa garde : pendant le chevauchement
+ *  d'une mise en ligne, une page peut prendre ces écrans avec le `natif-web.js` d'avant, qui ne l'exporte pas ; elle
+ *  retombe sur la phrase de l'onglet (la même garde que `phrasesDuMessage`, ecrans/repondre.js, sur la branche de
+ *  l'intégration 1). @param {import('./type.js').PorteWeb} web */
+function refusDuNavigateur(web) {
+  return typeof web.depuisLIcone === 'function' && web.depuisLIcone() ? W.reglages.messageRefuseIcone : W.reglages.messageRefuse;
+}
+
+/** Un texte où le signe ⓘ porte son nom pour la lecture d'écran, « Infos sur l’appli » (TalkBack lirait « i cerclé »,
+ *  ou rien). Sans le signe, le texte tel quel. La même que `infosNommees` d'ecrans/repondre.js sur la branche de
+ *  l'intégration 1 : à la fusion, l'une des deux part. @param {string} s @returns {import('../composants.js').Enfant} */
+function infosNommees(s) {
+  if (!s.includes(SIGNE_INFOS)) return s;
+  return s.split(SIGNE_INFOS).flatMap((morceau, i) =>
+    i === 0 ? [morceau] : [h('span', { role: 'img', 'aria-label': W.message.infos }, SIGNE_INFOS), morceau]);
+}
+
 /** 5.7, la page principale (D-115, point 3) : « Tout effacer », « Pseudo » et « Signaler un problème » y restent
  *  toujours (Juridique). @param {Vue} vue @param {Gestes} g @param {Reglages} r @param {HTMLElement | null} onglets */
 function dessinerReglages(vue, g, r, onglets) {
@@ -637,9 +659,9 @@ function dessinerReglages(vue, g, r, onglets) {
   // Le message de 18h, sans intitulé (D-115, point 3), en phrases courtes, propres aux Réglages (UX,
   // reglages-qui-tiennent-ux.md, points 1 et 2 ; N10 garde les siennes dans Aujourd'hui) :
   // - la porte web : le garde-fou de natif-web.js, en petit, à la place de l'interrupteur ;
-  // - refusé : en petit, sans geste, à la place de l'interrupteur. Dans un navigateur, la phrase d'avant, telle quelle,
-  //   en attendant qu'UX revoie les phrases de Chrome depuis l'icône (« touche l'icône à gauche de l'adresse » est faux
-  //   depuis l'icône). À REVOIR : la forme courte de Chrome n'est pas construite ;
+  // - refusé : en petit, sans geste, à la place de l'interrupteur. Dans un navigateur, la forme courte, selon la fenêtre :
+  //   dans un onglet, par l'icône à gauche de l'adresse ; dans celle de l'icône, par l'icône Elenchos, ⓘ nommé pour la
+  //   lecture d'écran (`refusDuNavigateur` ; UX, reglages-derniers-pixels-ux.md, point 1) ;
   // - jamais demandé : l'interrupteur, avec la ligne qui prévient de la demande d'accord, dans sa rangée ;
   // - la nouvelle carte refusée : l'interrupteur reste tel qu'il l'a mis, allumé et actif ; allumé, sa deuxième ligne dit
   //   que le message ne part pas tant que la carte attend (UX, reglages-carte-refusee-ux.md, reglages-aucun-message-ux.md).
@@ -654,7 +676,7 @@ function dessinerReglages(vue, g, r, onglets) {
   const ligneCarte = carteRefusee && allume ? { ligne: R.messageCarte, id: 'message-18h' } : null;
   const blocMessage = !m.disponible ? null : [
     g.web && g.web.messageImpossible() ? small(t(W.reglages.messageImpossible))
-      : m.accord === 'refuse' && !m.abonne ? (g.web ? p(t(W.message.refuse)) : small(t(R.messageRefuse)))
+      : m.accord === 'refuse' && !m.abonne ? (g.web ? h('div', { classe: 'small' }, infosNommees(t(refusDuNavigateur(g.web)))) : small(t(R.messageRefuse)))
         : interrupteur(R.recevoirMessage, allume, () => basculerMessage(vue, g), inactif, ligneAccord ?? ligneCarte),
     m.avis !== null ? avis(m.avis) : null,
   ];

@@ -120,6 +120,10 @@ export type ReglagesWeb = {
   /** La fenêtre d'accord de Chrome : déjà accordé (`accordees`) ; à demander, puis accordé (`a_demander`, par défaut) ou
    *  refusé (`refusees`) ; ou jamais de réponse, la fenêtre réduite à une icône (`muettes`). */
   notifications?: 'accordees' | 'a_demander' | 'refusees' | 'muettes';
+  /** La fenêtre de l'icône de l'écran d'accueil, sans barre d'adresse : `matchMedia('(display-mode: standalone)')` y
+   *  répond vrai (natif-web.js, `depuisLIcone`). Chromium n'émule pas ce mode (essayé par son protocole,
+   *  `Emulation.setEmulatedMedia`, le 24 décembre 2026 : accepté, sans effet) : le faux le pose avant la page. */
+  depuisLIcone?: boolean;
   /** La page de Google. Avec le répondeur : elle mène à /jouer/connexion#code={code}, ou à /jouer/connexion sans code
    *  (`code: null`), comme le serveur. Avec le vrai serveur : elle lit l'adresse que le serveur a faite (`state`, `nonce`,
    *  `redirect_uri`), demande au test le code à rendre (`preparer`, qui le donne au faux Google du serveur ; null : le
@@ -522,6 +526,16 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
     return route.abort('blockedbyclient');
   });
   await contexte.addInitScript({ content: fauxDuNavigateur(w.notifications ?? 'a_demander', w.abonnement, w.desabonnementMuet === true) });
+  if (w.depuisLIcone) {
+    await contexte.addInitScript({ content: `(() => {
+  const vrai = window.matchMedia.bind(window);
+  window.matchMedia = (q) => {
+    const r = vrai(q);
+    if (String(q).replace(/\\s+/g, '') !== '(display-mode:standalone)') return r;
+    return Object.create(r, { matches: { value: true }, media: { value: String(q) } });
+  };
+})();` });
+  }
   const page = await contexte.newPage();
   const rangees = { ...(w.jeton === undefined ? {} : { 'elenchos.jeton': w.jeton }), ...w.stockage };
   if (Object.keys(rangees).length > 0) {

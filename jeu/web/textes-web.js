@@ -57,17 +57,25 @@ export const WEB = Object.freeze({
    *  - `messageAccord` : la deuxième ligne de la rangée de l'interrupteur, tant que l'accord n'a jamais été demandé.
    *    « Ton téléphone » et non « Chrome » : depuis l'icône, la fenêtre vient d'Android 13 et plus
    *    (rapports/chrome-depuis-l-icone-notifications.md) ;
-   *  - `messageImpossible` : le garde-fou de natif-web.js, à la place de l'interrupteur, en petit.
-   *  Le refus garde la phrase de `message.refuse` : UX revoit les phrases de Chrome depuis l'icône. */
+   *  - `messageImpossible` : le garde-fou de natif-web.js, à la place de l'interrupteur, en petit ;
+   *  - `messageRefuse`, `messageRefuseIcone` : le refus, en petit, à la place de l'interrupteur ; dans un onglet, le
+   *    chemin par l'icône à gauche de l'adresse ; dans la fenêtre de l'icône, qui n'a pas de barre d'adresse, par
+   *    l'icône Elenchos de l'écran d'accueil (`depuisLIcone`, natif-web.js). Deux lignes au plus, à 360 comme à 375 de
+   *    large (UX, reglages-derniers-pixels-ux.md, point 1). Les phrases longues du bloc d'Aujourd'hui ne changent pas. */
   reglages: Object.freeze({
     messageAccord: 'Pas de relance. Ton téléphone va te demander ton accord.',
     messageImpossible: 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome.',
+    messageRefuse: 'Pas de message de 18h. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
+    messageRefuseIcone: 'Pas de message de 18h. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
   }),
 
   message: Object.freeze({
     explication: 'Chaque soir à 18h, un message : la révélation t’attend. Pas de relance. Ton téléphone va te demander ton accord.',
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
     rienAffiche: 'Rien ne s’est affiché ? Touche l’icône à gauche de l’adresse, puis Notifications.',
+    // Le nom que la lecture d'écran donne au signe ⓘ, le libellé de Google (UX, message-18h-depuis-l-icone-ux.md, point
+    // 1). Le même mot, à la même place, que sur la branche de l'intégration 1.
+    infos: 'Infos sur l’appli',
     impossible: 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome. Tu peux jouer quand même : ouvre Elenchos après 18h pour la révélation.',
   }),
 

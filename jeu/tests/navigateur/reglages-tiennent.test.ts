@@ -23,7 +23,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Etat, Reglages } from '../../src/contrat.ts';
-import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte } from './harnais.ts';
+import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Theme } from './harnais.ts';
 
 after(fermerLesNavigateurs);
 
@@ -67,23 +67,30 @@ const PARTOUT = [IPHONE_SE, CHROME_375, ANDROID_360];
 
 /** Un état du tableau d'UX : ce que dit le serveur ; le message de 18h (accordé, jamais demandé, refusé ; dans Chrome,
  *  le garde-fou) ; la page ; une phrase qui prouve l'état ; où l'essayer. */
-type Cas = { nom: string; monde: Monde; message?: 'jamais' | 'refuse' | 'garde-fou' | 'rien_affiche'; avis?: string; page?: 'tes_donnees'; preuve?: string; ou: Ou[] };
+type Cas = { nom: string; monde: Monde; message?: 'jamais' | 'refuse' | 'garde-fou' | 'rien_affiche'; avis?: string; page?: 'tes_donnees'; preuve?: string; ou: Ou[];
+  /** Dans un navigateur, la fenêtre de l'icône (`depuisLIcone`), plutôt qu'un onglet. */
+  icone?: boolean };
+const ONGLET = 'touche l’icône à gauche de l’adresse';
+const ICONE = 'garde le doigt sur l’icône Elenchos';
 const CAS: Cas[] = [
   { nom: 'au repos', monde: {}, preuve: 'Famille · Amis', ou: PARTOUT },
   { nom: 'trois cercles de 40 signes', monde: { cercles: CHARGE.cercles }, preuve: NOMS_40[2], ou: PARTOUT },
   { nom: 'le pire cas : trois cercles de 40, pseudo de 24 larges, « Code par e-mail »', monde: CHARGE, preuve: 'Connexion : Code par e-mail', ou: PARTOUT },
   { nom: '« Tu as quitté le cercle. », deux cercles de 40', monde: { ...CHARGE, cercles: CHARGE.cercles.slice(0, 2) }, avis: 'Tu as quitté le cercle.', ou: PARTOUT },
   { nom: 'l’iPhone a refusé le message', monde: CHARGE, message: 'refuse', preuve: 'Pas de message de 18h. Pour changer d’avis', ou: [IPHONE_SE] },
-  { nom: 'Chrome a refusé le message (la phrase d’avant)', monde: CHARGE, message: 'refuse', preuve: 'à gauche de l’adresse', ou: [CHROME_375, ANDROID_360] },
+  { nom: 'Chrome a refusé le message, dans un onglet', monde: CHARGE, message: 'refuse', preuve: ONGLET, ou: [CHROME_375, ANDROID_360] },
+  { nom: 'Chrome a refusé le message, dans la fenêtre de l’icône', monde: CHARGE, message: 'refuse', icone: true, preuve: ICONE, ou: [CHROME_375, ANDROID_360] },
   { nom: 'le garde-fou de Chrome', monde: CHARGE, message: 'garde-fou', preuve: 'ne peut pas arriver', ou: [CHROME_375, ANDROID_360] },
   { nom: 'la date d’arrêt', monde: { ...CHARGE, finDuTest: DATE }, preuve: 'Jusqu’au 30 septembre', ou: PARTOUT },
   { nom: 'la date d’arrêt et l’iPhone refusé (le pire cas d’UX)', monde: { ...CHARGE, finDuTest: DATE }, message: 'refuse', preuve: 'Jusqu’au 30 septembre', ou: [IPHONE_SE] },
-  { nom: 'la date d’arrêt et Chrome refusé', monde: { ...CHARGE, finDuTest: DATE }, message: 'refuse', preuve: 'Jusqu’au 30 septembre', ou: [CHROME_375, ANDROID_360] },
+  { nom: 'la date d’arrêt et Chrome refusé, dans un onglet', monde: { ...CHARGE, finDuTest: DATE }, message: 'refuse', preuve: ONGLET, ou: [CHROME_375, ANDROID_360] },
+  { nom: 'la date d’arrêt et Chrome refusé, dans la fenêtre de l’icône', monde: { ...CHARGE, finDuTest: DATE }, message: 'refuse', icone: true, preuve: ICONE, ou: [CHROME_375, ANDROID_360] },
   { nom: 'la date d’arrêt et le garde-fou', monde: { ...CHARGE, finDuTest: DATE }, message: 'garde-fou', preuve: 'Jusqu’au 30 septembre', ou: [CHROME_375, ANDROID_360] },
   { nom: 'l’accord jamais demandé, sa ligne dans la rangée', monde: CHARGE, message: 'jamais', preuve: 'Pas de relance.', ou: PARTOUT },
   { nom: 'l’accord jamais demandé et la date d’arrêt', monde: { ...CHARGE, finDuTest: DATE }, message: 'jamais', preuve: 'Pas de relance.', ou: PARTOUT },
   { nom: 'au repos, dans le navigateur', monde: {}, preuve: 'Famille · Amis', ou: [ANDROID_640] },
-  { nom: 'Chrome a refusé le message, contenu ordinaire', monde: {}, message: 'refuse', preuve: 'à gauche de l’adresse', ou: [ANDROID_640] },
+  { nom: 'Chrome a refusé le message, dans un onglet, contenu ordinaire', monde: {}, message: 'refuse', preuve: ONGLET, ou: [ANDROID_640] },
+  { nom: 'Chrome a refusé le message, dans la fenêtre de l’icône, contenu ordinaire', monde: {}, message: 'refuse', icone: true, preuve: ICONE, ou: [ANDROID_640] },
   { nom: 'la ligne des 5 secondes, contenu ordinaire', monde: {}, message: 'rien_affiche', preuve: 'Rien ne s’est affiché ?', ou: [CHROME_375, ANDROID_360, ANDROID_640] },
   { nom: 'la ligne des 5 secondes, le pire cas', monde: CHARGE, message: 'rien_affiche', preuve: 'Rien ne s’est affiché ?', ou: [ANDROID_360] },
   { nom: '« Tes données »', monde: CHARGE, page: 'tes_donnees', ou: PARTOUT },
@@ -93,17 +100,17 @@ const CAS: Cas[] = [
 
 const m = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ');
 
-async function ouvrir(c: Cas, ou: Ou): Promise<PageOuverte> {
+async function ouvrir(c: Cas, ou: Ou, theme?: Theme): Promise<PageOuverte> {
   const api = serveur(c.monde, ou.web);
   if (!ou.web) {
-    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: ou.ecran, api,
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: ou.ecran, api, theme,
       pont: { jeton: COMPTE, accord: c.message === 'refuse' ? 'denied' : c.message === 'jamais' ? 'prompt' : 'granted' } });
     const cdp = await p.contexte.newCDPSession(p.page);
     await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: 20, bottom: 0 } } as never);
     return p;
   }
-  const p = await ouvrirPage({ porte: 'web', taille: 'android360', api,
-    web: { jeton: COMPTE, notifications: c.message === 'refuse' ? 'refusees' : c.message === 'rien_affiche' ? 'muettes'
+  const p = await ouvrirPage({ porte: 'web', taille: 'android360', api, theme,
+    web: { jeton: COMPTE, depuisLIcone: c.icone === true, notifications: c.message === 'refuse' ? 'refusees' : c.message === 'rien_affiche' ? 'muettes'
       : c.message === 'jamais' || c.message === 'garde-fou' ? 'a_demander' : 'accordees' } });
   await p.page.setViewportSize(ou.ecran);
   if (c.message === 'refuse' || c.message === 'garde-fou') {
@@ -179,6 +186,49 @@ describe('les Réglages tiennent sans défiler, dans chaque état du tableau d�
           const r = await p.page.evaluate(`(() => { const j = document.querySelector('.jusqu-au'); return { lignes: (${LIGNES})(j), hauteur: Math.round(j.closest('button').getBoundingClientRect().height) }; })()`) as { lignes: number; hauteur: number };
           assert.deepEqual(r, { lignes: 1, hauteur: 44 });
         }
+        assert.deepEqual(p.erreurs, []);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+});
+
+// Le refus court dans Chrome (UX, reglages-derniers-pixels-ux.md, point 1) : la phrase de l'onglet ou celle de l'icône,
+// choisie par `depuisLIcone`, mot pour mot ; en petit, en gris, sans geste, à la place de l'interrupteur ; deux lignes au
+// plus, à 360 et à 375 de large, en clair et en sombre ; ⓘ nommé « Infos sur l’appli » pour la lecture d'écran.
+describe('le refus court dans Chrome, dans les Réglages', () => {
+  const PHRASES = {
+    onglet: 'Pas de message de 18h. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
+    icone: 'Pas de message de 18h. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
+  };
+  for (const largeur of [360, 375] as const) for (const fenetre of ['onglet', 'icone'] as const) for (const theme of ['clair', 'sombre'] as const) {
+    test(`${fenetre === 'onglet' ? 'dans un onglet' : 'dans la fenêtre de l’icône'}, ${largeur} de large, ${theme}`, async () => {
+      const c: Cas = { nom: '', monde: CHARGE, message: 'refuse', icone: fenetre === 'icone', ou: [] };
+      const p = await ouvrir(c, { nom: '', web: true, ecran: { width: largeur, height: 780 } }, theme);
+      try {
+        await attendreEcran(p.page, 'aujourdhui');
+        await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+        await attendreEcran(p.page, 'moi');
+        await p.page.getByRole('button', { name: /^Réglages/ }).click();
+        await attendreEcranCharge(p.page, 'reglages');
+        const r = await p.page.evaluate(`(() => {
+          const e = [...document.querySelectorAll('section.ecran .small')].find((x) => x.textContent.startsWith('Pas de message de 18h.'));
+          if (!e) return null;
+          const sonde = document.createElement('span'); sonde.style.color = 'var(--muted)'; document.body.append(sonde);
+          const gris = getComputedStyle(sonde).color; sonde.remove();
+          const infos = [...e.querySelectorAll('[role="img"]')].map((x) => ({ nom: x.getAttribute('aria-label'), texte: x.textContent }));
+          return { texte: e.textContent, lignes: (${LIGNES})(e), gris: getComputedStyle(e).color === gris, taille: getComputedStyle(e).fontSize,
+            geste: e.closest('button, a, [role="switch"]') !== null || e.querySelector('button, a') !== null, infos,
+            interrupteurs: document.querySelectorAll('[role="switch"]').length };
+        })()`) as null | { texte: string; lignes: number; gris: boolean; taille: string; geste: boolean; infos: { nom: string; texte: string }[]; interrupteurs: number };
+        assert.ok(r !== null, 'la phrase du refus');
+        assert.equal(m(r.texte), m(PHRASES[fenetre]));
+        assert.ok(r.lignes <= 2, `${r.lignes} lignes`);
+        assert.deepEqual([r.gris, r.taille, r.geste, r.interrupteurs], [true, '13.6px', false, 0]);
+        assert.deepEqual(r.infos, fenetre === 'icone' ? [{ nom: 'Infos sur l’appli', texte: 'ⓘ' }] : []);
+        assert.ok(!m(await p.page.locator('section.ecran').innerText()).includes('Ouvre Elenchos après 18h'), 'pas la phrase longue du bloc');
+        assert.deepEqual(await verifierEcran(p.page), []);
         assert.deepEqual(p.erreurs, []);
       } finally {
         await p.fermer();
