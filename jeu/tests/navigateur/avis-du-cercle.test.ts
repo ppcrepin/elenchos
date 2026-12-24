@@ -12,7 +12,8 @@
 // - aucun défilement, en 375 × 667 et 360 × 640, palettes claire et sombre du téléphone, un, deux ou trois cercles, et
 //   le pire cas de la troisième série (le titre long, l'amendement qui fait tomber le texte, deux noms de 42 signes,
 //   cinq réponses) ;
-// - les couleurs et les contrastes rendus, lus dans une capture (pixels.ts) ;
+// - les couleurs et les contrastes rendus, lus dans une capture (pixels.ts), et celui de « le milieu du cercle », lu
+//   sous le mot lui-même, le texte rendu transparent ;
 // - ce que lit VoiceOver, à la lettre d'UX, dans ses trois cas ; la ligne « aussi » ou « lui » à l'écran, qui suit le
 //   mot sous le trait (D-134 point 5) ;
 // - chaque comportement avec sa contre-épreuve : la même page, une ligne du code changée (`remplacer`), et le test qui
@@ -101,7 +102,7 @@ const TAILLES = {
 type Mesure = {
   ligne: string | null; label: string | null; mots: string | null; nom: string | null; lu: string | null;
   morceaux: number[]; parts: number[]; rangees: string[][]; dessin: boolean; libre: number; libreSansDessin: number;
-  deborde: number; dernier: string; defauts: string[];
+  deborde: number; dernier: string; defauts: string[]; couleurMots: string | null;
 };
 
 /** Ouvre la révélation à son vote et mesure chacun de ses écrans, un par cercle qui a un avis. */
@@ -144,10 +145,12 @@ async function ecransDuVote(s: Scenario, o: { taille?: keyof typeof TAILLES; the
 }
 
 type Point = { x: number; y: number };
-type Points = { morceaux: Point[]; fente: Point; trait: Point; liseré: Point; pastilles: Point[]; fondLegende: Point; caillou: Point | null; fondDessin: Point | null } | null;
+type Points = { morceaux: Point[]; fente: Point; trait: Point; liseré: Point; pastilles: Point[]; fondLegende: Point; caillou: Point | null; fondDessin: Point | null; mots: Point[] } | null;
 /** Les points où lire les couleurs d'un écran du vote, en px CSS : le centre de chaque morceau, de la première fente,
  *  du trait et de son liseré, de chaque pastille ; le fond entre la première pastille et son nom ; le caillou ; un coin
- *  vide du dessin. À lire dans une capture en densité 2, où le liseré de 1 px fait deux pixels pleins. */
+ *  vide du dessin ; sous « le milieu du cercle », une grille sur l'étendue du texte (tous les 2 px, sur trois lignes),
+ *  à lire le texte rendu transparent. À lire dans une capture en densité 2, où le liseré de 1 px fait deux pixels
+ *  pleins. */
 const POINTS = `(() => {
   if (document.querySelector('.avis') === null) return null;
   const c = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
@@ -156,11 +159,16 @@ const POINTS = `(() => {
   const pastilles = [...document.querySelectorAll('.avis-pastille')].map((e) => e.getBoundingClientRect());
   const d = document.querySelector('.avis-dessin');
   const svg = d === null || d.hidden ? null : d.querySelector('svg').getBoundingClientRect();
+  const etendue = document.createRange();
+  etendue.selectNodeContents(document.querySelector('.avis-mots'));
+  const g = etendue.getBoundingClientRect();
+  const mots = [];
+  for (let x = g.left + 1; x < g.right - 1; x += 2) for (const f of [0.25, 0.5, 0.75]) mots.push({ x, y: g.top + g.height * f });
   return {
     morceaux: m.map(c), fente: { x: m[0].right + 1, y: c(m[0]).y }, trait: c(t), liseré: { x: t.left - 0.5, y: c(t).y },
     pastilles: pastilles.map(c), fondLegende: { x: pastilles[0].right + 3, y: c(pastilles[0]).y },
     caillou: svg === null ? null : { x: svg.left + 22, y: svg.top + 3.6 },
-    fondDessin: svg === null ? null : { x: svg.left + 2, y: svg.top + 2 },
+    fondDessin: svg === null ? null : { x: svg.left + 2, y: svg.top + 2 }, mots,
   };
 })()`;
 
@@ -192,6 +200,7 @@ const MESURE = `(() => {
     rangees: [...document.querySelectorAll('.avis-rangee')].map((r) => [...r.querySelectorAll('.avis-entree')].map((e) => e.textContent)),
     dessin, libre: Math.round(libre * 10) / 10, libreSansDessin: Math.round(libreSansDessin * 10) / 10,
     deborde: corps.scrollHeight - corps.clientHeight, dernier: visibles[visibles.length - 1]?.className ?? '', defauts: [],
+    couleurMots: document.querySelector('.avis-mots') === null ? null : getComputedStyle(document.querySelector('.avis-mots')).color,
   };
 })()`;
 
@@ -377,6 +386,54 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     // Contre-épreuve : sans lit sous la barre, la fente montre le halo du soir, et la mesure le voit.
     const sansLit = await ecransDuVote(SC.cousins, { echelle: 2, remplacer: [{ fichier: 'style.css', de: 'inset: -2px; border-radius: 9px; background: var(--screen);', par: 'inset: -2px; border-radius: 9px; background: transparent;' }] });
     assert.notEqual(hex(pixel(lirePng(sansLit.pngs[0]!), Math.floor(o.fente.x * 2), Math.floor(o.fente.y * 2))), LIT);
+  });
+
+  // « le milieu du cercle », au-dessus du trait : petit, centré, là où le halo du soir est le plus clair. Sa couleur, un
+  // étain éclairci (#D8CEC4, la Direction artistique, milieu-du-cercle-contraste-da.md), mesurée contre le fond lu sous
+  // le mot lui-même, le texte rendu transparent (la revue de code, lot-barre-tours1-2-revue-code.md, partie 4, point 2).
+  test('« le milieu du cercle » : 6 pour 1 au moins sous le mot, en 375 × 667 et 360 × 640, palette du soir ; 4,5 au cœur du halo', async () => {
+    const vers = (c: string): Couleur => {
+      const m = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(c);
+      assert.ok(m !== null, c);
+      return [Number(m[1]), Number(m[2]), Number(m[3])];
+    };
+    const SANS_TEXTE = [{ fichier: 'style.css', de: 'line-height: 1.2; color: #D8CEC4; }', par: 'line-height: 1.2; color: transparent; }' }];
+    const ETAIN = [{ fichier: 'style.css', de: 'line-height: 1.2; color: #D8CEC4; }', par: 'line-height: 1.2; color: var(--muted); }' }];
+    /** Le fond sous le mot (le texte transparent, en densité 2), sur chaque écran du vote, et la couleur du mot : le
+     *  rapport le plus faible. */
+    const sousLeMot = async (s: Scenario, taille: keyof typeof TAILLES) => {
+      const vu = await ecransDuVote(s, { taille });
+      const etain = await ecransDuVote(s, { taille, remplacer: ETAIN });
+      const fond = await ecransDuVote(s, { taille, echelle: 2, remplacer: SANS_TEXTE });
+      const fonds = fond.points.flatMap((o, k) => {
+        assert.ok(o !== null && o.mots.length > 100, `${taille} écran ${k + 1} : ${o?.mots.length} points`);
+        const im = lirePng(fond.pngs[k]!);
+        return o.mots.map((q) => pixel(im, Math.floor(q.x * 2), Math.floor(q.y * 2)));
+      });
+      const pire = (c: Couleur) => Math.min(...fonds.map((f) => contraste(c, f)));
+      return { couleur: vers(vu.mesures[0]!.couleurMots!), etain: vers(etain.mesures[0]!.couleurMots!), pire, defauts: vu.mesures.flatMap((m) => m.defauts) };
+    };
+    const lus: string[] = [];
+    for (const taille of ['375x667', '360x640'] as const) {
+      for (const nom of ['famille', 'bureau', 'voisins', 'cousins', 'pire', 'mixte'] as const) {
+        const m = await sousLeMot(SC[nom], taille);
+        assert.deepEqual(m.defauts, [], `${taille} ${nom}`);
+        assert.equal(hex(m.couleur), '#D8CEC4', `${taille} ${nom}`);
+        assert.ok(m.pire(m.couleur) >= 6, `${taille} ${nom} : ${m.pire(m.couleur).toFixed(2)}`);
+        // Contre-épreuve : l'ancien étain, au même endroit, passe sous 6 et ferait tomber le test.
+        assert.equal(hex(m.etain), '#B8ACA2', `${taille} ${nom}`);
+        assert.ok(m.pire(m.etain) < 6, `${taille} ${nom}, l’étain : ${m.pire(m.etain).toFixed(2)}`);
+        lus.push(`${taille} ${nom} ${m.pire(m.couleur).toFixed(2)} (étain ${m.pire(m.etain).toFixed(2)})`);
+      }
+    }
+    // Par le calcul : le cœur du halo, le fond le plus clair de l'écran (le fond du soir couvert à 38 % par le miel,
+    // style.css, l. 63). #D8CEC4 y tient 4,5 pour 1 ; l'étain non.
+    const couvert = (miel: number, fond: number) => Math.round(0.38 * miel + 0.62 * fond);
+    const coeur: Couleur = [couvert(233, 0x1c), couvert(180, 0x16), couvert(90, 0x12)];
+    assert.equal(hex(coeur), '#6A522D');
+    assert.ok(contraste([0xd8, 0xce, 0xc4], coeur) >= 4.5, contraste([0xd8, 0xce, 0xc4], coeur).toFixed(2));
+    assert.ok(contraste([0xb8, 0xac, 0xa2], coeur) < 4.5, contraste([0xb8, 0xac, 0xa2], coeur).toFixed(2));
+    MESURES_DE_CONTRASTE.push(`« le milieu du cercle », le plus faible sous le mot : ${lus.join(', ')} ; au cœur du halo, #D8CEC4 ${contraste([0xd8, 0xce, 0xc4], coeur).toFixed(2)}, étain ${contraste([0xb8, 0xac, 0xa2], coeur).toFixed(2)}`);
   });
 
   test('ce que lit VoiceOver, à la lettre d’UX : une seule réponse ; toutes à parts égales ; sinon, l’ordre des parts', async () => {

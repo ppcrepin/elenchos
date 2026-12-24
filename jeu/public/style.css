@@ -284,7 +284,9 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
    (rapports/avis-cercle-cinq-nuances-dessin-da.md) ; Favorable est le miel du jeu. Avec le fond, l'encre et l'étain,
    elles supposent la palette du soir, où la révélation se lit toujours (D-014, D-123). */
 .avis { display: grid; }
-.avis-mots { text-align: center; font-size: 0.78rem; line-height: 1.2; color: var(--muted); }
+/* « le milieu du cercle » : un étain éclairci, pour ce seul mot. Centré, il est là où le halo du soir est le plus
+   clair ; #D8CEC4 tient 4,5 pour 1 jusqu'au cœur du halo. La légende, à gauche, reste en étain. */
+.avis-mots { text-align: center; font-size: 0.78rem; line-height: 1.2; color: #D8CEC4; }
 /* La barre : 28 px de haut ; la marge laisse dépasser le trait de 5 px. Le lit, de la couleur du fond, la déborde de
    2 px sans prendre de place et se voit dans les fentes : chaque nuance n'a que lui pour voisin, de 4,30 à 12,01 pour 1,
    quel que soit le halo (D-130 point 5). */
