@@ -1155,6 +1155,47 @@ describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tou
       await o.fermer();
     }
   });
+
+  test('l’ordre vraisemblable : la première ouverture du lien de Léa, sans session, est encore en route quand la session de Thomas est rangée ; revenue « ouvert » après la réouverture, elle ne vaut plus, et le défi de Thomas reprend', async () => {
+    // Sur un iPhone, l'écriture du trousseau dure quelques millisecondes : la première ouverture, partie pendant elle, est
+    // encore en route quand elle finit (revue du cinquième tour, constat 4). Elle revient entre le départ de la
+    // réouverture et sa réponse.
+    const srv = serveur({ lien: OUVERT });
+    const v = vannes(srv, {
+      lea: (d) => enveloppe(d.jeton === null ? OUVERT_LEA : { etat: 'entree_en_cours' }),
+      vannes: {
+        premiere: { quand: (d) => d.route === 'POST /api/lien' && jetonDuCorps(d) === LIEN_DE_LEA && d.jeton === null },
+        reouverture: { quand: (d) => d.route === 'POST /api/lien' && jetonDuCorps(d) === LIEN_DE_LEA && d.jeton !== null },
+      },
+    });
+    const o = await ouvrirPage({ pont: { ...lienRecu(), ecritureLente: 1_500 }, api: v.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await attendreLEcriture(o.page);
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${LIEN_DE_LEA}' })`);
+      await attendreQue(() => v.enRoute('premiere'), 'la première ouverture, sans session, en route');
+      await attendreQue(() => v.enRoute('reouverture'), 'la réouverture, avec la session, en route');
+      v.lacher('premiere');
+      await pause(300);
+      assert.equal(await o.page.locator('section.ecran[data-ecran="lien"] [aria-busy="true"]').count(), 1, 'l’attente du lien reste');
+      assert.ok(!(await texte(o.page)).includes(m('Défi de Léa')), 'la première ouverture ne vaut plus');
+      v.lacher('reouverture');
+      await o.page.locator('#application', { hasText: 'Un défi à la fois' }).waitFor();
+      await verifie(o.page, 'entree_texte');
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m('Un défi à la fois : tu reprends celui qui est en cours.')) && tout.includes(m('Défi de Thomas · Texte 1 sur 3')), tout);
+      assert.deepEqual(srv.corpsDe('POST /api/lien').filter((x) => jetonDuCorps(x as Demande) === LIEN_DE_LEA).map((x) => x.jeton), [null, PROVISOIRE],
+        'les réponses, dans leur ordre : la première ouverture, sans session, puis la réouverture, avec celle de Thomas');
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), PROVISOIRE);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
 });
 
 /** Un invité, sans session : l'accord au premier texte du défi de Thomas, puis ses réponses jusqu'à la révélation du texte
