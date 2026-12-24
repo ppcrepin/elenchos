@@ -146,11 +146,12 @@ Une restauration remplace toute la base par une copie plus ancienne, **journaux 
        - `expres: { videsHorsService: true }` : des cercles déjà vides dans la copie sont absents de la liste « en service ». L'interrupteur des cercles vides éteint, ils n'ont pas pu être effacés en service : c'est le signe d'une liste fausse, ou des listes de la copie lues après les rejeux (revue du cinquième tour, constat 3). L'interrupteur allumé depuis la copie, c'est aussi le cas ordinaire : le ménage les a effacés en service, et les effacera de nouveau à son passage. Ces cercles ne sont jamais visés.
 
        Une demande expresse ne se donne qu'après avoir compris pourquoi le geste refuse.
-4. **Vérifier**, `verifierLaRestauration`, avec les mêmes listes et les mêmes demandes expresses. Il ne change rien, et rend `ok` avec ce qui ne va pas :
+4. **Vérifier**, `verifierLaRestauration`, avec les mêmes listes et les mêmes demandes expresses : il refuse les mêmes listes fausses, et une demande sans son cas. Il ne change rien, et rend `ok` avec ce qui ne va pas :
    - `effacesPasEnOrdre` : des joueurs du journal des effacements dont il reste une ligne quelque part (`restesDuJoueur`) ;
    - `departsPasFaits` : des partants encore dans le cercle qu'ils ont quitté (la place notée au journal des départs est encore là) ;
    - `revenusVides` : des cercles vides, absents de la liste « en service », qui n'étaient pas déjà vides dans la copie : l'effacement des cercles disparus n'a pas été fait ;
    - `videsDeLaCopieHorsService` : des cercles vides, absents de la liste « en service », déjà vides dans la copie : attendus seulement avec `videsHorsService` ;
+   - `habitesHorsService` : des cercles habités absents de la liste « en service » : attendus seulement avec `habitesHorsService` ;
    - `effacesEnService` : des cercles de la copie, dans la liste « en service », absents de la base : effacés alors qu'ils étaient encore en service.
 
    `ok` faux : on s'arrête, les serveurs restent arrêtés, et on appelle un développeur.

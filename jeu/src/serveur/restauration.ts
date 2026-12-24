@@ -365,6 +365,10 @@ type EtatDesCercles = {
   readonly expres: DemandesExpresses;
   /** Les cercles de la base, avec leur nombre de membres. */
   readonly cercles: readonly { readonly id: string; readonly membres: number }[];
+  /** Les cercles habités absents de la liste « en service » ; les cercles vides, absents d'elle, déjà vides dans la
+   *  copie. Chacun n'est admis qu'avec sa demande expresse ; chaque demande, seulement avec son cas. */
+  readonly habitesHors: readonly string[];
+  readonly videsHors: readonly string[];
 };
 
 /** L'écart le plus grand admis entre une lecture du pas 1 (un journal, la liste « en service ») et les listes de la
@@ -403,7 +407,8 @@ function verifierLesLectures(pas1: readonly { readonly sorte: keyof typeof DE_LA
  *  copie, ou les précède de plus de deux heures ; une liste « en service » vide sans `enServiceVide`, ou
  *  `enServiceVide` avec une liste non vide ; deux listes de la copie qui se recoupent ; un cercle de la base qui n'est
  *  dans aucune des deux (elles viennent d'une autre base) ; aucun cercle de la copie dans la liste « en service » sans
- *  `aucunCercleCommun`, ou `aucunCercleCommun` sans ce cas. */
+ *  `aucunCercleCommun` ; une demande expresse sans son cas, à la vérification comme à l'effacement (revue de code du
+ *  sixième tour, constat 5). */
 async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauration, geste: string): Promise<EtatDesCercles> {
   await exigerLeMenage(c, geste);
   const j = (listes.journaux ?? {}) as Partial<Record<SorteDeJournal, unknown>>;
@@ -430,33 +435,33 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
     refuser('aucun cercle de la copie n’est dans la liste « en service » : elle a sans doute été lue sur une autre base (demande expresse : « aucunCercleCommun »)');
   }
   if (!sansCommun && expres.aucunCercleCommun === true) refuser('« aucunCercleCommun » est demandé sans objet');
-  return { journaux, enService, habites, dejaVides, expres, cercles };
+  const habitesHors = cercles.filter((l) => l.membres > 0 && !S.has(l.id)).map((l) => l.id);
+  if (habitesHors.length === 0 && expres.habitesHorsService === true) refuser('« habitesHorsService » est demandé sans objet');
+  const videsHors = cercles.filter((l) => l.membres === 0 && !S.has(l.id) && V.has(l.id)).map((l) => l.id);
+  if (videsHors.length === 0 && expres.videsHorsService === true) refuser('« videsHorsService » est demandé sans objet');
+  return { journaux, enService, habites, dejaVides, expres, cercles, habitesHors, videsHors };
 }
 
 /** Les cercles que vise l'effacement des cercles disparus, après toutes les gardes. Dans une transaction du ménage déjà
  *  ouverte. Visés : vides maintenant, absents de la liste « en service », habités dans la copie. Refusé, sans rien
  *  viser, en plus des gardes communes (`lesListesEtLaBase`) : des rejeux pas faits en entier ; un cercle habité absent
  *  de la liste « en service » sans `habitesHorsService`, ou un cercle déjà vide dans la copie absent d'elle sans
- *  `videsHorsService` ; une de ces deux demandes sans son cas (revue de code du cinquième tour, constat 1). */
+ *  `videsHorsService` (revue de code du cinquième tour, constat 1). */
 async function cerclesVises(c: pg.ClientBase, listes: ListesDeLaRestauration): Promise<PassageABlanc> {
-  const { journaux, enService, habites, dejaVides, expres, cercles } = await lesListesEtLaBase(c, listes, 'l’effacement des cercles disparus');
+  const { journaux, enService, habites, dejaVides, expres, cercles, habitesHors, videsHors } =
+    await lesListesEtLaBase(c, listes, 'l’effacement des cercles disparus');
   const pas = await rejeuxPasFaits(c, { effacements: journaux.effacements.lignes, departs: journaux.departs.lignes });
   if (pas.effaces.length > 0 || pas.places.length > 0) {
     refuser(`les rejeux ne sont pas faits en entier (${pas.effaces.length} joueurs à effacer, ${pas.places.length} départs à refaire)`);
   }
   const S = new Set(enService.ids);
   const H = new Set(habites.ids);
-  const V = new Set(dejaVides.ids);
-  const habitesHors = cercles.filter((l) => l.membres > 0 && !S.has(l.id)).length;
-  if (habitesHors > 0 && expres.habitesHorsService !== true) {
-    refuser(`${habitesHors} cercles habités sont absents de la liste « en service » : elle est sans doute fausse (demande expresse : « habitesHorsService »)`);
+  if (habitesHors.length > 0 && expres.habitesHorsService !== true) {
+    refuser(`${habitesHors.length} cercles habités sont absents de la liste « en service » : elle est sans doute fausse (demande expresse : « habitesHorsService »)`);
   }
-  if (habitesHors === 0 && expres.habitesHorsService === true) refuser('« habitesHorsService » est demandé sans objet');
-  const videsHors = cercles.filter((l) => l.membres === 0 && !S.has(l.id) && V.has(l.id)).length;
-  if (videsHors > 0 && expres.videsHorsService !== true) {
-    refuser(`${videsHors} cercles déjà vides dans la copie sont absents de la liste « en service » : une liste est fausse, ou celles de la copie ont été lues après les rejeux (demande expresse : « videsHorsService »)`);
+  if (videsHors.length > 0 && expres.videsHorsService !== true) {
+    refuser(`${videsHors.length} cercles déjà vides dans la copie sont absents de la liste « en service » : une liste est fausse, ou celles de la copie ont été lues après les rejeux (demande expresse : « videsHorsService »)`);
   }
-  if (videsHors === 0 && expres.videsHorsService === true) refuser('« videsHorsService » est demandé sans objet');
   const vises = cercles.filter((l) => l.membres === 0 && !S.has(l.id) && H.has(l.id)).map((l) => l.id);
   const enBase = new Set(cercles.map((l) => l.id));
   const absents = [...habites.ids, ...dejaVides.ids].filter((k) => !S.has(k));
@@ -516,6 +521,9 @@ export type Verification = {
   /** Cercles vides, absents de la liste « en service », déjà vides dans la copie : attendus seulement avec la demande
    *  expresse « videsHorsService » ; sans elle, le signe d'une liste fausse ou des listes de la copie lues trop tard. */
   readonly videsDeLaCopieHorsService: readonly string[];
+  /** Cercles habités absents de la liste « en service » : attendus seulement avec la demande expresse
+   *  « habitesHorsService » ; sans elle, le signe d'une liste fausse (revue du sixième tour, constat 5). */
+  readonly habitesHorsService: readonly string[];
   /** Cercles des listes de la copie, dans la liste « en service », absents de la base : effacés alors qu'ils étaient
    *  encore en service (revue du sixième tour, constat 1). */
   readonly effacesEnService: readonly string[];
@@ -523,19 +531,19 @@ export type Verification = {
 
 /** Geste 4 : vérifie la base restaurée et rejouée, sans rien changer (transaction en lecture seule, puis
  *  `restesDuJoueur` pour chaque joueur effacé). Mêmes listes et mêmes demandes que le passage à blanc, avec les mêmes
- *  gardes communes (`lesListesEtLaBase`) : des listes fausses ne donnent pas de vérification. `menage` : le module du
- *  ménage ; sous un autre, une erreur. */
+ *  gardes communes (`lesListesEtLaBase`) : des listes fausses ou une demande sans objet ne donnent pas de vérification.
+ *  `menage` : le module du ménage ; sous un autre, une erreur. */
 export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLaRestauration): Promise<Verification> {
   const r = await enTransaction(menage, {}, async (c) => {
-    const { journaux, enService, habites, dejaVides, expres, cercles } = await lesListesEtLaBase(c, listes, 'la vérification');
+    const { journaux, enService, habites, dejaVides, expres, cercles, habitesHors, videsHors } = await lesListesEtLaBase(c, listes, 'la vérification');
     const S = new Set(enService.ids);
     const V = new Set(dejaVides.ids);
     const enBase = new Set(cercles.map((l) => l.id));
-    const vides = cercles.filter((l) => l.membres === 0 && !S.has(l.id)).map((l) => l.id);
     return {
       pas: await rejeuxPasFaits(c, { effacements: journaux.effacements.lignes, departs: journaux.departs.lignes }), expres,
       effacements: journaux.effacements.lignes,
-      revenusVides: vides.filter((k) => !V.has(k)), videsDeLaCopieHorsService: vides.filter((k) => V.has(k)),
+      revenusVides: cercles.filter((l) => l.membres === 0 && !S.has(l.id) && !V.has(l.id)).map((l) => l.id),
+      videsDeLaCopieHorsService: videsHors, habitesHorsService: habitesHors,
       effacesEnService: [...habites.ids, ...dejaVides.ids].filter((k) => S.has(k) && !enBase.has(k)).sort(),
     };
   }, { lectureSeule: true });
@@ -544,9 +552,10 @@ export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLa
     if ((await restesDuJoueur(menage, l.joueur)).length > 0) avecRestes.add(l.joueur);
   }
   const ok = avecRestes.size === 0 && r.pas.places.length === 0 && r.revenusVides.length === 0 && r.effacesEnService.length === 0
-    && (r.videsDeLaCopieHorsService.length === 0 || r.expres.videsHorsService === true);
+    && (r.videsDeLaCopieHorsService.length === 0 || r.expres.videsHorsService === true)
+    && (r.habitesHorsService.length === 0 || r.expres.habitesHorsService === true);
   return {
-    ok, effacesPasEnOrdre: avecRestes.size, departsPasFaits: r.pas.places.length,
-    revenusVides: r.revenusVides, videsDeLaCopieHorsService: r.videsDeLaCopieHorsService, effacesEnService: r.effacesEnService,
+    ok, effacesPasEnOrdre: avecRestes.size, departsPasFaits: r.pas.places.length, revenusVides: r.revenusVides,
+    videsDeLaCopieHorsService: r.videsDeLaCopieHorsService, habitesHorsService: r.habitesHorsService, effacesEnService: r.effacesEnService,
   };
 }
