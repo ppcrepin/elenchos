@@ -9,6 +9,8 @@
 // - un curseur net de centre exactement 1/2 n'entre pas en lice ; il y entre quand il s'en écarte (Dina) ;
 // - le même dimanche, une réponse en retard fait annoncer une autre tension : les deux sont annoncées, aucune n'est
 //   redite le dimanche suivant (Éli) ;
+// - le même dimanche, une tension d'avant qui n'est plus nette sort aussi de la liste d'avant, qui reste ainsi parmi les
+//   annoncées ; sans son droit, cette écriture échoue sans rien casser (Fanny ; Juridique, 24 décembre, partie 4) ;
 // - « Emporter mes données » (`phrase_de_la_semaine`, Juridique, 24 décembre) : une tension plus nette y reste jusqu'au
 //   dimanche ouvert suivant, puis en sort, des deux listes ; redevenue nette, elle y revient ; un dimanche sans
 //   révélation ne change rien ; un premier dimanche qui donne « Cette semaine, … » laisse les deux listes vides (Gil).
@@ -17,7 +19,7 @@
 
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
-import { enTransaction } from '../../src/base/connexion.ts';
+import { enTransaction, nomRole } from '../../src/base/connexion.ts';
 import type { EtapeRevelation, FichierTextes, Revelation } from '../../src/contrat.ts';
 import type { CodeTension } from '../../src/regles/types.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
@@ -256,6 +258,34 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     // curseurs nets : pas de phrase.
     assert.equal(await x.lire(43), null);
     assert.deepEqual(await x.gardee(), ligne(43, BIT.EM | BIT.P, BIT.EM | BIT.P));
+  });
+
+  test('le même dimanche, une tension d’avant qui n’est plus nette sort aussi de la liste d’avant ; sans son droit, l’écriture échoue sans rien casser (Fanny)', async () => {
+    // Sécurité : huit réponses (rangs 1 à 33), annoncée le 8 novembre. Égalité : neuf (rangs 2 à 39), annoncée le 15. Le 15
+    // au soir, sa réponse du rang 33 sort de son portrait, comme le ferait une correction d'étiquette entre le dimanche
+    // 18h et la relecture (Juridique, 24 décembre, partie 4) : sécurité n'est plus nette. Sa relecture garde la même
+    // phrase, retire sécurité des deux listes, et la liste d'avant reste parmi les annoncées.
+    const x = await joueur('Fanny', 6, [...tout('S', 33), ...tout('EM', 39), [35, 0], [42, 0]]);
+    const ecrites = () => s.journal.filter((l) => l.includes('"erreur":"lecture_gardee:42501"')).length;
+    const role = nomRole('jeu');
+    assert.equal(await x.lire(36), NETTE.S);
+    assert.equal(await x.lire(43), NETTE.EM);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S | BIT.EM, BIT.S));
+    await base.admin.query('DELETE FROM reponse WHERE joueur_id = $1 AND texte_id = $2', [n('Fanny').id, T(33)]);
+    try {
+      // Sans le droit sur `nettes_avant` (un code d'avant qui a démarré après celui-ci) : seule cette écriture le nomme ;
+      // elle échoue, la révélation est servie, la ligne reste, une ligne au journal.
+      await base.admin.query(`REVOKE UPDATE (nettes_avant) ON portrait_dimanche FROM ${role}`);
+      const avant = ecrites();
+      assert.equal(await x.lire(43, 20), NETTE.EM);
+      assert.deepEqual(await x.gardee(), ligne(43, BIT.S | BIT.EM, BIT.S));
+      assert.equal(ecrites() - avant, 1);
+    } finally {
+      await base.admin.query(`GRANT UPDATE (nettes_avant) ON portrait_dimanche TO ${role}`);
+    }
+    assert.equal(await x.lire(43, 21), NETTE.EM);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.EM, 0));
+    assert.deepEqual(await fichier('Fanny', 44), exporte(43, [NOM.EM], []));
   });
 
   test('un premier dimanche qui donne « Cette semaine, … » : rien n’est annoncé, les deux listes sont vides (Gil)', async () => {

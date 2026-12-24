@@ -47,7 +47,7 @@
 //   révélation de D, dès 18h, même avant 18h11, phrase ou non, fait de la ligne celle du dimanche D : `nettes_avant`,
 //   les tensions annoncées d'avant, encore nettes ; `nettes`, les mêmes et celle que la phrase annonce. Les lectures
 //   suivantes du même dimanche ajoutent à `nettes` la tension que leur phrase annonce, jamais à `nettes_avant` (revue du
-//   lot 3, second tour, constat 1). Relue jusqu'au lundi 18h, la phrase se refait donc sur la même référence et reste la
+//   lot 3, second tour, constat 1) ; elles retirent des deux une tension qui n'est plus nette. Relue jusqu'au lundi 18h, la phrase se refait donc sur la même référence et reste la
 //   même, sauf une réponse en retard du joueur lui-même entre-temps (jusqu'à 18h10) : la tension que montre la nouvelle
 //   phrase est annoncée elle aussi. Au premier dimanche, aucune tension n'est annoncée : l'entrée seule (trois réponses,
 //   W ≤ 3) ne rend aucun curseur net. Jamais un dimanche d'avant recalculé. La ligne est mise à jour à chaque révélation
@@ -245,9 +245,13 @@ export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: st
     annonceesAuparavant: annonceesAvant,
     reponsesSemaine: reponses.filter((x) => x.jour !== null && x.jour >= debut && x.jour <= dimanche).map((x) => dateeAu(x, dimanche)),
   });
-  // Trois écritures, chacune sans effet si une lecture en même temps l'a déjà faite. Celle du même dimanche ne nomme pas
-  // `nettes_avant` : jamais réécrite, et pas besoin de son droit (revue du lot 3, second tour, constat 2). Elle garde ce
-  // que les lectures d'avant ont annoncé, encore net. Rien que des tensions nettes à cette lecture (en tête). Limite
+  // Quatre écritures, chacune sans effet si une lecture en même temps l'a déjà faite. Celle du même dimanche ne nomme pas
+  // `nettes_avant`, et n'a pas besoin de son droit (revue du lot 3, second tour, constat 2). Elle garde ce que les
+  // lectures d'avant ont annoncé, encore net. Rien que des tensions nettes à cette lecture (en tête). Sauf un cas rare :
+  // une tension de `nettes_avant` qui n'est plus nette (une correction d'étiquette entre le dimanche 18h et la relecture).
+  // La relecture la retire alors aussi de `nettes_avant`, pour que celles d'avant restent parmi les annoncées (Juridique,
+  // 24 décembre, noms-export-d122-juridique-suite.md, partie 4). Seule cette écriture-là nomme `nettes_avant` : sans son
+  // droit, elle échoue, la ligne reste telle quelle, et la route le journalise. Limite
   // (troisième tour, E) : deux premières lectures au même instant, de part et d'autre d'une réponse en retard du joueur ;
   // celle qui l'a vue ne trouve plus de ligne d'avant et n'écrit rien. Si sa phrase annonçait une autre tension, celle-ci
   // attend la lecture suivante ; sans elle, elle est redite le dimanche suivant.
@@ -259,8 +263,12 @@ export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: st
     : ligne.jour < dimanche
       ? { texte: 'UPDATE portrait_dimanche SET jour = $2, nettes = $3, nettes_avant = $4 WHERE joueur_id = $1 AND jour < $2',
           valeurs: [joueur, dimanche, annoncees, avant] }
-      : ligne.jour === dimanche && ligne.nettes !== annoncees
-        ? { texte: 'UPDATE portrait_dimanche SET nettes = $3 WHERE joueur_id = $1 AND jour = $2', valeurs: [joueur, dimanche, annoncees] }
-        : null;
+      : ligne.jour !== dimanche ? null
+        : ligne.avant !== null && ligne.avant !== avant
+          ? { texte: 'UPDATE portrait_dimanche SET nettes = $3, nettes_avant = $4 WHERE joueur_id = $1 AND jour = $2',
+              valeurs: [joueur, dimanche, annoncees, avant] }
+          : ligne.nettes !== annoncees
+            ? { texte: 'UPDATE portrait_dimanche SET nettes = $3 WHERE joueur_id = $1 AND jour = $2', valeurs: [joueur, dimanche, annoncees] }
+            : null;
   return { phrase: r.phrase, curseur: r.tension === null ? null : curseurAffiche(r.tension, p[r.tension]), garde };
 }
