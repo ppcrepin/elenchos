@@ -702,7 +702,7 @@ function courseDesLiens(srv: ReturnType<typeof serveur>, route: string) {
 }
 
 describe('un lien touché pendant qu’un autre s’ouvre (revue de l’intégration 1, constat 5)', () => {
-  test('un défi en cours : le premier lien répond « un défi à la fois » après l’arrivée du second ; le second n’est pas oublié, et s’ouvre', async () => {
+  test('un défi en cours : le premier lien répond « un défi à la fois » après l’arrivée du second ; sa réponse ne vaut plus, le second reste ouvert', async () => {
     // Un joueur inscrit au milieu du défi de Thomas : tout lien qu'il ouvre répond `entree_en_cours` (le vrai serveur).
     const srv = serveur({ lien: { ...OUVERT, dejaInscrit: true }, inscrit: true, faits: 1 });
     const course = courseDesLiens(srv, 'POST /api/lien');
@@ -713,12 +713,57 @@ describe('un lien touché pendant qu’un autre s’ouvre (revue de l’intégra
       await course.attendre(() => course.ouverturesDeLAutre() === 1, 'le second lien en route');
       course.lacherLAutre();
       await verifie(o.page, 'lien_mort');
-      // Le premier lien répond « un défi à la fois » : il est oublié ; le second reste, et s'ouvre de nouveau.
+      // Le premier lien répond « un défi à la fois » : le second a pris l'écran entre-temps, cette réponse ne vaut plus
+      // (revue des corrections de l'intégration 1, constat C). Le second reste ouvert, sans être rouvert.
       course.lacher();
-      await course.attendre(() => course.ouverturesDeLAutre() === 2, 'le second lien rouvert');
+      await new Promise((r) => setTimeout(r, 300));
       await verifie(o.page, 'lien_mort');
       assert.ok((await texte(o.page)).includes(m('Demandes-en une nouvelle à Léa.')));
-      assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => (x.corps as { jeton: string }).jeton), [AUTRE_LIEN, JETON, AUTRE_LIEN]);
+      assert.equal(course.ouverturesDeLAutre(), 1, 'le second lien, ouvert une fois');
+      assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => (x.corps as { jeton: string }).jeton), [AUTRE_LIEN, JETON]);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('un ancien lien qui répond après un plus récent (revue des corrections de l’intégration 1, constat C)', () => {
+  test('le premier lien, échu, répond après l’ouverture d’un lien valable : l’écran du lien valable reste', async () => {
+    // La sonde de la revue : sans la garde de `ouvrirLeLien`, « Ce lien ne marche plus… Demandes-en une nouvelle à Zoé »
+    // remplaçait le premier texte du défi de Thomas.
+    const NOUVEAU = 'N'.repeat(43);
+    const srv = serveur({ lien: OUVERT });
+    let lacher = () => {};
+    const retenue = new Promise<void>((r) => { lacher = r; });
+    let ancienEnRoute = false;
+    const repondre = async (d: Demande) => {
+      if (d.route === 'POST /api/lien' && (d.corps as { jeton?: string }).jeton === JETON) {
+        ancienEnRoute = true;
+        srv.repondre(d); // notée comme les autres ; la réponse est celle d'un lien échu
+        await retenue;
+        return enveloppe({ etat: 'expire', invitant: 'Zoé' } satisfies LienOuvert);
+      }
+      return srv.repondre(d);
+    };
+    const o = await ouvrirPage({ pont: lienRecu(JETON), api: repondre });
+    try {
+      const debut = Date.now();
+      while (!ancienEnRoute && Date.now() - debut < 5_000) await new Promise((r) => setTimeout(r, 10));
+      assert.ok(ancienEnRoute, 'l’ancien lien en route');
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${NOUVEAU}' })`);
+      await verifie(o.page, 'entree_texte');
+      const avant = await texte(o.page);
+      assert.ok(avant.includes(m(texteDe(1).titre)), avant);
+      // L'ancien lien répond : sa réponse ne vaut plus.
+      lacher();
+      await new Promise((r) => setTimeout(r, 300));
+      await verifie(o.page, 'entree_texte');
+      const apres = await texte(o.page);
+      assert.equal(apres, avant, 'l’écran du lien valable, inchangé');
+      assert.ok(!apres.includes('Zoé'), apres);
+      assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => (x.corps as { jeton: string }).jeton), [JETON, NOUVEAU]);
       assert.deepEqual(o.refusees, []);
       assert.deepEqual(o.erreurs, []);
     } finally {

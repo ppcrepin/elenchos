@@ -215,6 +215,9 @@ async function relire(g) {
 /** `POST /api/lien` : ce que donne le lien. @param {Vue} vue @param {Gestes} g @param {string} jeton */
 async function ouvrirLeLien(vue, g, jeton) {
   const r = await g.appeler('POST /api/lien', { jeton });
+  // Un lien plus récent a pris l'écran pendant l'échange : la réponse de celui-ci ne vaut plus, elle ne remplace pas son
+  // écran (revue des corrections de l'intégration 1, constat C).
+  if (memoire.jeton !== jeton) return;
   if (!r.joint) { memoire.etatLien = 'injoignable'; return; }
   if (!r.reponse.ok) { memoire.etatLien = 'injoignable'; memoire.avis = g.messageErreur(r.reponse.erreur); return; }
   const l = r.reponse.donnees;
