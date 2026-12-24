@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Etat, Reglages, ToutEfface } from '../../src/contrat.ts';
 import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type ReglagesPont, type Taille, type Theme } from './harnais.ts';
+import { verifierLaFeuilleModale, verifierSansFeuille } from './arbre-ax.ts';
 
 after(fermerLesNavigateurs);
 
@@ -24,7 +25,9 @@ const REGLAGES: Reglages = {
   message: { actif: true }, mesures: { compter: true }, finDuTest: '31\u00a0mars 2027',
 };
 
-type Options = { reglages?: Partial<Reglages>; finDuTest?: string | null; efface?: Partial<ToutEfface>; pseudo?: (p: string) => ReturnType<typeof enveloppe> | ReturnType<typeof erreur> };
+type Options = { reglages?: Partial<Reglages>; finDuTest?: string | null; efface?: Partial<ToutEfface>; pseudo?: (p: string) => ReturnType<typeof enveloppe> | ReturnType<typeof erreur>;
+  /** La porte web : la clé de son abonnement, dans l'état. */ cleWeb?: string;
+  /** L'abonnement de l'appareil ou du navigateur : `null`, le serveur ne répond pas. */ abonnement?: () => ReturnType<typeof enveloppe> | null };
 
 function serveur(o: Options = {}) {
   const recus: { route: string; corps: unknown; jeton: string | null }[] = [];
@@ -33,7 +36,7 @@ function serveur(o: Options = {}) {
   let finDuTest = o.finDuTest ?? null;
   const etat = (): Etat => ({
     session, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null, voies: { apple: true, google: true, email: false },
-    message: { disponible: true }, parcours: session === 'aucune' ? { etape: 'dehors' } : { etape: 'jeu' }, finDuTest,
+    message: o.cleWeb ? { disponible: true, cleWeb: o.cleWeb } : { disponible: true }, parcours: session === 'aucune' ? { etape: 'dehors' } : { etape: 'jeu' }, finDuTest,
   });
   const repondre = (d: Demande) => {
     recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
@@ -57,12 +60,21 @@ function serveur(o: Options = {}) {
       }
       case 'POST /api/deconnexion': session = 'aucune'; return enveloppe({ deconnecte: true });
       case 'POST /api/vu': finDuTest = null; return enveloppe({ note: true });
+      case 'POST /api/abonnement': case 'POST /api/abonnement/web': if (o.abonnement) return o.abonnement();
+        return erreur('introuvable', 404);
       default: return erreur('introuvable', 404);
     }
   };
   return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps), routes: () => recus.map((x) => x.route) };
 }
 
+async function attendre(condition: () => Promise<boolean>, delaiMs = 5000): Promise<void> {
+  const fin = Date.now() + delaiMs;
+  while (!(await condition())) {
+    if (Date.now() > fin) throw new Error('condition jamais remplie');
+    await new Promise((r) => setTimeout(r, 50));
+  }
+}
 const m = (s: string) => s.toLowerCase().replace(/[\u00a0\u202f]/g, ' ');
 const texte = async (page: import('playwright-core').Page) => m((await page.locator('#application').innerText()).replace(/\s+/g, ' '));
 const contient = (tout: string, mots: string[]) => { for (const x of mots) assert.ok(tout.includes(m(x)), `« ${x} » dans « ${tout} »`); };
@@ -217,8 +229,12 @@ describe('les gestes des Réglages', () => {
       await p.page.getByRole('dialog', { name: 'Emporter mes données' }).waitFor();
       contient(await texte(p.page), ['Un fichier lisible avec tout ce que le jeu garde de toi', 'Préparer le fichier']);
       await p.page.waitForSelector('.feuille [aria-busy="false"]');
+      // Feuille ouverte : seuls la feuille et son voile se lisent, le reste de l'écran est inerte (revue de code du
+      // quatrième tour du lot A, constat 3) ; partie, plus rien d'inerte.
+      assert.deepEqual(await verifierLaFeuilleModale(p.page, { nom: 'Emporter mes données', voile: 'Retour' }), ['Retour', 'Préparer le fichier']);
       await p.page.getByRole('button', { name: 'Préparer le fichier' }).click();
       await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await verifierSansFeuille(p.page, 'Moi');
       assert.deepEqual(await p.page.evaluate('globalThis.__fauxPont.partages()'), ['{\n  "format": "elenchos-mes-donnees/1"\n}']);
       assert.equal(srv.corpsDe('GET /api/reglages/donnees').length, 1);
     } finally {
@@ -260,6 +276,9 @@ describe('les gestes des Réglages', () => {
       const feuille = p.page.getByRole('dialog', { name: 'Signaler un problème' });
       await feuille.waitFor();
       await feuille.getByText('contact-k4@exemple.invalid', { exact: false }).waitFor();
+      // Feuille ouverte : seuls la feuille et son voile se lisent, le reste de l'écran est inerte (revue de code du
+      // quatrième tour du lot A, constat 3) ; partie, plus rien d'inerte.
+      assert.deepEqual(await verifierLaFeuilleModale(p.page, { nom: 'Signaler un problème', voile: 'Retour' }), ['Retour', 'Copier l’adresse']);
       contient(await texte(p.page), ['Un pseudo, un nom de cercle, une erreur dans un texte : écris-nous.', 'Notre adresse : contact-k4@exemple.invalid',
         'Écrire un e-mail', 'Copier l’adresse']);
       assert.deepEqual(await verifierEcran(p.page), []);
@@ -273,6 +292,7 @@ describe('les gestes des Réglages', () => {
       assert.equal(srv.corpsDe('GET /api/droits').length, 1);
       await p.page.locator('.voile').click();
       await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await verifierSansFeuille(p.page, 'Moi');
       await attendreEcran(p.page, 'reglages');
     } finally {
       await p.fermer();
@@ -295,6 +315,81 @@ describe('les gestes des Réglages', () => {
       await p.fermer();
     }
   });
+});
+
+describe('un geste au clavier dans une feuille garde la main : « Copier l’adresse », « Préparer le fichier » (revue de code du sixième tour du lot A, remarque 6)', () => {
+  // Le geste redessine la feuille (la phrase qui dit ce qui s'est passé) : la main reste sur son bouton, jamais sur la
+  // page, sous une feuille modale.
+  const main = (page: import('playwright-core').Page) => page.evaluate(`(() => { const a = document.activeElement;
+    return a === null || a === document.body ? 'la page' : (a.closest('.feuille') ? 'dans la feuille : ' : 'hors de la feuille : ') + a.textContent.trim(); })()`) as Promise<string>;
+  test('« Signaler un problème » : Entrée sur « Copier l’adresse » ; « L’adresse est copiée. », la main sur le bouton', async () => {
+    const p = await versLesReglages({ srv: serveur() });
+    try {
+      await p.page.evaluate(`Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => undefined } })`);
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      const feuille = p.page.getByRole('dialog', { name: 'Signaler un problème' });
+      await feuille.getByRole('button', { name: 'Copier l’adresse' }).focus();
+      await p.page.keyboard.press('Enter');
+      await feuille.getByText('L’adresse est copiée.').waitFor();
+      await p.page.waitForTimeout(200);
+      assert.equal(await main(p.page), 'dans la feuille : Copier l’adresse');
+    } finally {
+      await p.fermer();
+    }
+  });
+  test('« Emporter mes données » : Entrée sur « Préparer le fichier », la feuille de partage en échec ; la phrase, la main sur le bouton', async () => {
+    const p = await versLesReglages({ srv: serveur(), pont: { partage: 'echec' } });
+    try {
+      await p.page.getByRole('button', { name: /^Emporter mes données/ }).click();
+      await p.page.waitForSelector('.feuille [aria-busy="false"]');
+      await p.page.getByRole('button', { name: 'Préparer le fichier' }).focus();
+      await p.page.keyboard.press('Enter');
+      await p.page.locator('.feuille .avis-ligne', { hasText: /./ }).waitFor({ timeout: 3000 });
+      await p.page.waitForTimeout(200);
+      assert.equal(await main(p.page), 'dans la feuille : Préparer le fichier');
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
+describe('un abonnement renvoyé sans bruit, qui réussit après une panne, efface la panne des Réglages (revue de code du cinquième tour du lot A, remarque 6)', () => {
+  // Dans la carte du soir, la panne s'efface déjà au succès (« C'est fait. À 18h. » sans elle) ; dans les Réglages, sous
+  // l'interrupteur, seule la ligne d'app.js qui l'efface au succès (`abonner`, `abonnerLeNavigateur`) l'emporte.
+  const MUET = 'Elenchos ne répond pas. Réessaie dans un moment.';
+  const CLE_WEB = Buffer.from(Uint8Array.from({ length: 65 }, (_x, i) => (i === 0 ? 4 : i))).toString('base64url');
+  for (const web of [false, true]) {
+    test(`${web ? 'Android 360 px, dans Chrome' : 'iPhone 15'} : l’accord donné au toucher, le serveur muet, la panne sous l’interrupteur ; le réseau revient, le renvoi sans bruit passe, la panne s’en va`, async () => {
+      let muet = true;
+      let abonnements = 0;
+      const srv = serveur({ cleWeb: web ? CLE_WEB : undefined, abonnement: () => { abonnements += 1; return muet ? null : enveloppe({ abonne: true }); } });
+      const p = web
+        ? await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'a_demander' } })
+        : await ouvrirPage({ pont: { jeton: COMPTE, accord: 'prompt', accordApresDemande: 'granted' }, api: srv.repondre });
+      try {
+        await attendreEcran(p.page, 'aujourdhui');
+        await p.page.getByRole('button', { name: 'Moi' }).click();
+        await attendreEcran(p.page, 'moi');
+        await p.page.getByRole('button', { name: /^Réglages/ }).click();
+        await attendreEcranCharge(p.page, 'reglages');
+        await p.page.getByRole('switch', { name: 'Recevoir le message de 18h' }).click();
+        await p.page.locator('section.ecran .avis-ligne', { hasText: MUET }).waitFor({ timeout: 3000 });
+        // Sur la porte web, le navigateur renvoie déjà l'abonnement de lui-même : on compte à partir d'ici.
+        await p.page.waitForTimeout(300);
+        assert.equal(await p.page.locator('section.ecran .avis-ligne', { hasText: MUET }).count(), 1);
+        const avant = abonnements;
+        muet = false;
+        await p.page.evaluate("window.dispatchEvent(new Event('online'))");
+        await attendre(async () => abonnements > avant, 3000);
+        await attendre(async () => (await p.page.locator('section.ecran .avis-ligne', { hasText: MUET }).count()) === 0, 2000);
+        assert.equal(await p.page.locator('section.ecran').getAttribute('data-ecran'), 'reglages');
+        assert.equal(await p.page.getByRole('switch', { name: 'Recevoir le message de 18h' }).getAttribute('aria-checked'), 'true');
+        assert.deepEqual(await verifierEcran(p.page), []);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
 });
 
 describe('N14 : « Tout effacer »', () => {

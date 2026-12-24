@@ -22,6 +22,7 @@
 // n'existe pas, et rien de ce qui suit « porte web » ne s'exécute.
 
 import * as client from './client.js';
+import { etatDuSysteme, GARDE_FEUILLE_MS } from './composants.js';
 import { butConnexion, choisirEcran, jetonDuLien } from './ecran.js';
 import { charger, dessiner, oublierLaSession, oublierLeParcours, oublierLesFinsDEffacement } from './ecrans.js';
 import { finirLeRetourDeGoogle, preparerLeRetourDeGoogle } from './ecrans/compte.js';
@@ -87,6 +88,8 @@ const vue = {
 
 /** @type {string | null} */
 let ecranAffiche = null;
+/** Le nom (`data-ecran`) du dernier écran dessiné. @type {string | null} */
+let dernierEcran = null;
 
 /** Le titre de l'écran a reçu la main, et personne n'a rien touché depuis : seul ce titre-là la reprend au dessin suivant.
  *  Sur iPhone, toucher un bouton ne lui donne pas le focus : sans cette marque, VoiceOver remonterait au titre à chaque
@@ -96,6 +99,81 @@ document.addEventListener('focusin', (e) => {
   titreTenu = e.target instanceof HTMLElement && e.target.matches('#application h1, #application h2');
 }, true);
 for (const n of ['pointerdown', 'keydown', 'click']) document.addEventListener(n, () => { titreTenu = false; }, true);
+
+/**
+ * Deux touchers rapides sur « Choisir », ou sur le voile d'une feuille : le premier ferme la feuille, le second tombait
+ * sur ce qu'elle couvrait, un onglet, un visage, « Passer » (deux-touchers-choisir-ux.md ; revue des tours 2 et 3 du lot
+ * A, remarque 7). Pendant `GARDE_FEUILLE_MS` (0,3 s), l'écran entier ignore les touchers, l'écran suivant compris :
+ * rien ne se voit, rien n'est annoncé, le défilement reste libre (seuls les touchers sont arrêtés, à leur entrée dans la
+ * page). La garde part du toucher qui ferme la feuille, quand la feuille part pendant que ce toucher se traite (son
+ * bouton, le voile, « Choisir ») ; sinon du moment où elle part (un redessin, ou la fin d'une attente du réseau ou du
+ * partage après le toucher). La feuille part d'un coup, sans animation : la garde ne finit jamais avant sa disparition
+ * (lotA-garde-arrivee-serveur-muet-ux.md, partie 1). Un toucher commencé pendant la garde est arrêté en entier, son
+ * clic compris, même si le doigt se lève après elle.
+ */
+let gardeApresFeuille = 0;
+/** Le dernier bouton touché, au doigt, au clavier ou avec VoiceOver : celui qui ouvre la feuille, s'il en ouvre une.
+ *  @type {Element | null} */
+let dernierTouche = null;
+/** L'heure du toucher qui se traite, le temps de sa tâche (ses gestes et les dessins qu'ils font aussitôt).
+ *  @type {number | null} */
+let toucheEnCours = null;
+/** L'heure d'un toucher commencé pendant la garde, jusqu'à son clic (un toucher dure moins d'une seconde).
+ *  @type {number | null} */
+let toucheArreteA = null;
+document.addEventListener('pointerdown', () => {
+  toucheArreteA = performance.now() < gardeApresFeuille ? performance.now() : null;
+}, true);
+// Un doigt posé pendant la garde, puis parti en défilement : le navigateur annule son toucher, qu'aucun clic ne suivra.
+// Sa marque part avec lui ; sinon un clic sans doigt dans la seconde (clavier, VoiceOver) serait avalé (revue de code
+// du cinquième tour du lot A, remarque 10).
+document.addEventListener('pointercancel', () => { toucheArreteA = null; }, true);
+document.addEventListener('click', (e) => {
+  const maintenant = performance.now();
+  const arrete = toucheArreteA !== null && maintenant - toucheArreteA < 1000;
+  toucheArreteA = null;
+  if (maintenant < gardeApresFeuille || arrete) {
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+  dernierTouche = e.target instanceof Element ? e.target.closest('button, a') : null;
+  toucheEnCours = maintenant;
+  setTimeout(() => { toucheEnCours = null; }, 0);
+}, true);
+// Le toucher arrêté ne prend pas non plus la main : elle reste sur le bouton qui a ouvert la feuille.
+document.addEventListener('mousedown', (e) => { if (performance.now() < gardeApresFeuille) e.preventDefault(); }, true);
+// Échap ferme la feuille ouverte, comme son voile : le geste attendu d'une fenêtre modale au clavier, sur la porte web
+// comme avec un clavier branché à l'iPhone (revue de code du cinquième tour du lot A, constat 2). C'est le voile qui est
+// actionné, par un clic : la garde de 0,3 s part de lui, et la main revient au bouton qui a ouvert, comme au doigt.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  const voile = document.querySelector('#application .feuille-fond > .voile');
+  if (!(voile instanceof HTMLElement)) return;
+  e.preventDefault();
+  voile.click();
+});
+
+/** Le bouton qui a ouvert la feuille montrée : sa marque (`data-ouvre`, que portent les boutons qui ouvrent une même
+ *  feuille, comme « Devine aussi pourquoi » et « Changer »), sinon son nom et son rang parmi ceux du même nom.
+ *  @type {{ marque: string | null, nom: string, rang: number } | null} */
+let ouvreur = null;
+/** Les boutons de l'écran, hors feuille. @param {HTMLElement} racine */
+const boutonsHorsFeuille = (racine) => [...racine.querySelectorAll('button, a')].filter((x) => x.closest('.feuille-fond') === null);
+/** @param {Element} b @param {HTMLElement} racine */
+function repererOuvreur(b, racine) {
+  const nom = nomDuChoix(b);
+  return { marque: b.getAttribute('data-ouvre'), nom, rang: boutonsHorsFeuille(racine).filter((x) => nomDuChoix(x) === nom).indexOf(b) };
+}
+/** @param {NonNullable<typeof ouvreur>} o @param {HTMLElement} racine */
+function retrouverOuvreur(o, racine) {
+  // La marque peut passer à autre chose qu'un bouton : la ligne qui dit ce qu'a fait le bouton parti (ecrans/repondre.js,
+  // `blocMessage`).
+  const marques = o.marque === null ? [] : [...racine.querySelectorAll('[data-ouvre]')]
+    .filter((x) => x.getAttribute('data-ouvre') === o.marque && x.closest('.feuille-fond') === null);
+  const memes = boutonsHorsFeuille(racine).filter((x) => nomDuChoix(x) === o.nom);
+  return marques[0] ?? memes[o.rang] ?? memes[0] ?? null;
+}
 
 function affichage() {
   return choisirEcran({
@@ -119,6 +197,32 @@ function vueEntiere() {
   return { ...vue, affichage: affichage() };
 }
 
+/** Le nom d'un bouton de choix : son membre (un visage) et son nom lu. @param {Element} b */
+const nomDuChoix = (b) => `${b.getAttribute('data-membre') ?? ''}|${b.getAttribute('aria-label') ?? b.textContent ?? ''}`;
+/** Les boutons de choix de l'écran (`aria-pressed` : positions, raisons, visages). @param {HTMLElement} racine */
+const boutonsDeChoix = (racine) => [...racine.querySelectorAll('button[aria-pressed]')];
+
+/** Le bouton de choix qui a la main, s'il y en a un : son nom, et son rang parmi ceux du même nom. @param {HTMLElement} racine
+ *  @returns {{ nom: string, rang: number } | null} */
+function choixTenu(racine) {
+  const b = document.activeElement;
+  if (!(b instanceof HTMLElement) || !racine.contains(b) || !b.matches('button[aria-pressed]')) return null;
+  const nom = nomDuChoix(b);
+  return { nom, rang: boutonsDeChoix(racine).filter((x) => nomDuChoix(x) === nom).indexOf(b) };
+}
+
+/** Les boutons et les liens d'une feuille ouverte, voile compris. @param {Element} fond */
+const gestesDeLaFeuille = (fond) => [...fond.querySelectorAll('button, a')];
+/** Le bouton ou le lien de la feuille ouverte qui a la main, s'il y en a un : son nom, et son rang parmi ceux du même nom.
+ *  @param {HTMLElement} racine @returns {{ nom: string, rang: number } | null} */
+function gesteTenuDansLaFeuille(racine) {
+  const b = document.activeElement;
+  const fond = b instanceof HTMLElement && racine.contains(b) ? b.closest('.feuille-fond') : null;
+  if (!(b instanceof HTMLElement) || fond === null || !b.matches('button, a')) return null;
+  const nom = nomDuChoix(b);
+  return { nom, rang: gestesDeLaFeuille(fond).filter((x) => nomDuChoix(x) === nom).indexOf(b) };
+}
+
 function rendre() {
   const racine = document.getElementById('application');
   if (!racine) return;
@@ -128,15 +232,78 @@ function rendre() {
   // les écrans). Après un choix, la main reste où le doigt l'a laissée (seconde revue, constat 2).
   const titreAvant = racine.querySelector('h1, h2');
   const titreActif = titreTenu && titreAvant !== null && document.activeElement === titreAvant;
+  // De même pour le titre d'une feuille ouverte, qui se redessine (« Emporter » quand le fichier est prêt, « Qui, durée,
+  // droits » quand il arrive).
+  const titreDeFeuilleAvant = racine.querySelector('.feuille-fond .feuille h2');
+  const titreDeFeuilleActif = titreTenu && titreDeFeuilleAvant !== null && document.activeElement === titreDeFeuilleAvant;
+  // Un bouton ou un lien de la feuille avait la main (« Copier l'adresse », « Préparer le fichier », au clavier) : le
+  // redessin la lui rend, au même nom et au même rang, la feuille toujours là ; sans cela, elle tombait sur la page, sous
+  // une feuille modale (revue de code du sixième tour du lot A, remarque 6). Sur iPhone, toucher ne donne pas la main :
+  // rien ne change.
+  const tenuDansLaFeuille = gesteTenuDansLaFeuille(racine);
+  // Un choix (une position, une raison, un visage) avait la main, au clavier ou avec TalkBack : le redessin la lui rend,
+  // sinon elle tomberait sur la page (revue de code du lot A, constat 4). Le même bouton se retrouve à son nom, au même
+  // rang. Un écran qui change, ou un module qui donne ensuite la main à son titre, l'emporte. Sur iPhone, toucher ne
+  // donne pas la main : rien ne change.
+  const choix = choixTenu(racine);
+  // Une feuille qui monte du bas : celui qui l'ouvre est noté ; quand elle part, la garde commence, et la main revient
+  // à lui, jamais à la barre des onglets (deux-touchers-choisir-ux.md). Un bouton qui ouvre une feuille et avait la main
+  // la garde au dessin suivant, ou la donne au bouton de même marque (« Devine aussi pourquoi », puis « Changer »).
+  const avaitFeuille = racine.querySelector('.feuille-fond') !== null;
+  const touche = dernierTouche !== null && racine.contains(dernierTouche) && dernierTouche.closest('.feuille-fond') === null
+    ? repererOuvreur(dernierTouche, racine) : null;
+  const actif = document.activeElement;
+  // Un bouton ou un lien tient sa marque d'un dessin à l'autre. La ligne qui prend la marque d'un bouton parti (« C'est
+  // fait. À 18h. », ecrans/repondre.js) ne la tient que pendant le geste qui l'a fait paraître (`messageEnCours`) : la
+  // lui rendre à un redessin plus tard (un retour au premier plan) la ferait relire par VoiceOver (revue de code du
+  // sixième tour du lot A, remarque 9).
+  const ouvreurTenu = actif instanceof HTMLElement && racine.contains(actif) && actif.hasAttribute('data-ouvre')
+    && (actif.matches('button, a') || messageEnCours) ? repererOuvreur(actif, racine) : null;
   racine.replaceChildren(dessiner(v, gestes));
   // Un titre à dix titulaires se serre avant d'être peint (D-112 ; ecrans/revelation.js).
   ajusterApresLeDessin();
+  // L'état du système de la carte du soir reste jusqu'au toucher suivant, ou jusqu'à ce que le joueur quitte l'attente
+  // (carte-du-soir-etat-systeme-ux.md) : l'attente quittée, il s'en va. Un redessin de l'attente le garde.
+  const dessine = racine.querySelector('section.ecran')?.getAttribute('data-ecran') ?? null;
+  if (dernierEcran === 'en_attendant' && dessine !== 'en_attendant' && etatDuSysteme(vue.message.avis)) vue.message.avis = null;
+  dernierEcran = dessine;
+  const aFeuille = racine.querySelector('.feuille-fond') !== null;
+  const ouverte = !avaitFeuille && aFeuille;
+  if (ouverte) ouvreur = touche;
+  const fermee = avaitFeuille && !aFeuille;
+  if (fermee) gardeApresFeuille = Math.max((toucheEnCours ?? performance.now()) + GARDE_FEUILLE_MS, performance.now());
   const nom = v.affichage.choix.ecran + (v.affichage.choix.ecran === 'jeu' ? `:${v.affichage.choix.onglet}` : '');
-  if (nom !== ecranAffiche || titreActif) {
+  // Une feuille paraît : la main va à son titre. Le reste de l'écran est inerte, le bouton qui l'a ouverte compris :
+  // sans cela, la main tomberait sur la page, et le premier Tab sur « Fermer », le voile (revue de code du cinquième
+  // tour du lot A, constat 1). Chaque feuille commence par son titre (composants.js, `feuille`). Il la garde quand la
+  // feuille se redessine, tant que rien n'a été touché.
+  const titreDeLaFeuille = ouverte || (aFeuille && titreDeFeuilleActif) ? racine.querySelector('.feuille-fond .feuille h2') : null;
+  if (titreDeLaFeuille instanceof HTMLElement) {
+    if (nom !== ecranAffiche) ecranAffiche = nom;
+    titreDeLaFeuille.focus({ preventScroll: true });
+  } else if (aFeuille && tenuDansLaFeuille !== null) {
+    const fond = racine.querySelector('.feuille-fond');
+    const memes = fond === null ? [] : gestesDeLaFeuille(fond).filter((x) => nomDuChoix(x) === tenuDansLaFeuille.nom);
+    const b = memes[tenuDansLaFeuille.rang] ?? memes[0];
+    if (b instanceof HTMLElement) b.focus({ preventScroll: true });
+  } else if (nom !== ecranAffiche || titreActif) {
     ecranAffiche = nom;
     const titre = racine.querySelector('h1, h2');
     if (titre instanceof HTMLElement) titre.focus();
+  } else if (fermee || (!aFeuille && ouvreurTenu !== null)) {
+    const o = fermee ? ouvreur : ouvreurTenu;
+    const b = o !== null ? retrouverOuvreur(o, racine) : null;
+    // La feuille a mené ailleurs dans le même onglet (« + Créer un cercle » ouvre « Nomme ton cercle ») : son bouton n'est
+    // plus là, la main va au titre, comme à un changement d'écran, jamais sur la page.
+    const titre = fermee && !(b instanceof HTMLElement) ? racine.querySelector('h1, h2') : null;
+    if (b instanceof HTMLElement) b.focus({ preventScroll: true });
+    else if (titre instanceof HTMLElement) titre.focus();
+  } else if (choix !== null) {
+    const memes = boutonsDeChoix(racine).filter((x) => nomDuChoix(x) === choix.nom);
+    const b = memes[choix.rang] ?? memes[0];
+    if (b instanceof HTMLElement) b.focus({ preventScroll: true });
   }
+  if (fermee) ouvreur = null;
 }
 
 /** Le message d'une erreur commune (CONTRAT.md, partie 6). @param {CodeErreur} code */
@@ -276,11 +443,15 @@ async function preparerMessage() {
   if (vue.message.accord === 'accorde' && !memoire.abonnementEnvoye) await abonner(false);
 }
 
+/** Le geste « Recevoir le message de 18h » est en cours, de son toucher à son dernier dessin (`rendre`). */
+let messageEnCours = false;
+
 /** Le toucher sur « Recevoir le message de 18h » : la seule demande d'accord à iOS. */
 async function recevoirMessage() {
   if (gestes.web) { await recevoirDansLeNavigateur(gestes.web); return; }
   if (vue.occupe) return;
   vue.occupe = true;
+  messageEnCours = true;
   vue.message.avis = null;
   rendre();
   try {
@@ -291,10 +462,13 @@ async function recevoirMessage() {
   } finally {
     vue.occupe = false;
     rendre();
+    messageEnCours = false;
   }
 }
 
-/** Envoie le jeton d'appareil au serveur. @param {boolean} dire montrer un avis en cas d'échec */
+/** Envoie le jeton d'appareil au serveur. @param {boolean} dire appelé par le geste (`recevoirMessage`) : montrer un
+ *  avis en cas d'échec, et ne pas dessiner, puisque le `finally` du geste dessine déjà. Deux dessins de suite donnaient
+ *  deux fois la main à « C'est fait. À 18h. » (revue de code du septième tour du lot A, constat 1). */
 async function abonner(dire) {
   if (gestes.web) { await abonnerLeNavigateur(gestes.web, dire); return; }
   try {
@@ -305,13 +479,17 @@ async function abonner(dire) {
     } else if (r.reponse.ok) {
       memoire.abonnementEnvoye = true;
       vue.message.abonne = true;
+      // Un renvoi sans bruit qui réussit après une panne : la panne s'en va. La carte du soir ne la montre déjà plus au
+      // succès ; les Réglages, sous l'interrupteur, la montreraient encore (revue de code du cinquième tour du lot A,
+      // remarque 6 ; reglages.test.ts).
+      vue.message.avis = null;
     } else if (dire) {
       vue.message.avis = messageErreur(r.reponse.erreur);
     }
   } catch {
     if (dire) vue.message.avis = C.erreurs.neutre;
   }
-  rendre();
+  if (!dire) rendre();
 }
 
 /** Le lien reçu a été ouvert jusqu'au bout de ce qu'il donne (travail 2-2) : l'écran « lien » le rend, et l'état choisit
@@ -539,6 +717,7 @@ async function demarrerDansLeNavigateur(infos, web) {
 async function recevoirDansLeNavigateur(web) {
   if (memoire.accordEnCours) return;
   memoire.accordEnCours = true;
+  messageEnCours = true;
   vue.message.avis = null;
   rendre();
   const posee = phrasesDuMessage(web).rienAffiche;
@@ -555,6 +734,7 @@ async function recevoirDansLeNavigateur(web) {
     clearTimeout(rien);
     memoire.accordEnCours = false;
     rendre();
+    messageEnCours = false;
   }
 }
 
@@ -641,7 +821,8 @@ async function suivreLaDeconnexion() {
 /** L'abonnement de ce navigateur, envoyé au serveur (C7) ; renvoyé à chaque ouverture, comme le jeton d'iOS. Le
  *  garde-fou de natif-web.js (un abonnement hors de chez Google) n'est pas un échec : le bloc du message le dit, sans
  *  avis (`messageImpossible`). Un retrait en cours (`retirerApresDisparition`) se finit d'abord : sinon il emporterait
- *  l'abonnement envoyé. @param {PorteWeb} web @param {boolean} dire montrer un avis en cas d'échec */
+ *  l'abonnement envoyé. @param {PorteWeb} web @param {boolean} dire appelé par le geste (`recevoirDansLeNavigateur`) :
+ *  montrer un avis en cas d'échec, et ne pas dessiner, comme `abonner`. */
 async function abonnerLeNavigateur(web, dire) {
   const cle = vue.etat !== null ? cleWeb(vue.etat) : null;
   try {
@@ -653,13 +834,15 @@ async function abonnerLeNavigateur(web, dire) {
     } else if (r.reponse.ok) {
       memoire.abonnementEnvoye = true;
       vue.message.abonne = true;
+      // La panne s'en va, comme dans `abonner`.
+      vue.message.avis = null;
     } else if (dire) {
       vue.message.avis = messageErreur(r.reponse.erreur);
     }
   } catch {
     if (dire && !web.messageImpossible()) vue.message.avis = C.erreurs.neutre;
   }
-  rendre();
+  if (!dire) rendre();
 }
 
 demarrer().catch(montrerSecours);

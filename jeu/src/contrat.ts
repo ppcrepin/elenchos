@@ -697,8 +697,25 @@ export type EtapeEnAttendant = {
   /** Faite par le serveur (règle 18, R1, mots de D-053). null : aucun texte ne s'ouvre ce jour de jeu (avant le premier
    *  jour du calendrier, ou après le dernier) ; l'écran n'a alors ni phrase ni repère (ajout de 2-6). */
   readonly phraseDuJour: string | null;
-  /** « Révélation dans … » ou « Nouveau texte dans … » (E1) ; la cible est toujours `horloge.bascule`. */
+  /** « Révélation à 18h, dans … » ou « Nouveau texte à 18h, dans … » (E1) ; la cible est toujours `horloge.bascule`. */
   readonly compteARebours: 'revelation' | 'nouveau_texte';
+  /** Ce qui se révèle ce soir-là, par la même règle (E1) et dans l'ordre du message de 18h : `cartes` (des cartes dans
+   *  un de ses cercles), sinon `vote` (sa réponse au texte qui se révèle), sinon `titres` (le dimanche) ; null quand rien
+   *  ne se révèle, exactement quand `compteARebours` vaut `nouveau_texte`. L'écran en tire la question de la carte du
+   *  soir (2.5) : « Qui avait dit quoi ? », « Qu'a voté l'Assemblée ? », ou aucune (ajout du 24 décembre 2026, lot A).
+   *  Optionnel : une fabrication plus ancienne l'ignore ; sans lui, l'écran ne pose pas de question. */
+  readonly ceSoir?: 'cartes' | 'vote' | 'titres' | null;
+  /** Vrai quand aucun de ses cercles n'a trois membres, comptés tous, actifs ou non : la règle même de Répondre
+   *  (`EtapeRepondre.rienADeviner` vaut alors `pour_l_instant_moins_de_trois`). Avec `bandeau: 'cercle_incomplet'`, faux
+   *  veut dire un cercle qui dort : l'écran ne dit alors pas « Invite un proche : il essaiera de deviner tes 3 premières
+   *  réponses. » (maquette 5.10 ; D-115 point 9 ; cinq-ecarts-construits-ux.md, point 5). Ajout du 24 décembre 2026,
+   *  lot A. Optionnel : une fabrication plus ancienne l'ignore ; sans lui, l'écran garde la ligne, comme avant. */
+  readonly moinsDeTrois?: boolean;
+  /** Le nombre de ses cercles, endormis compris. Le repère ne le dit pas : un cercle endormi n'y figure pas (règle 5), et
+   *  quand aucun cercle n'a trois membres, tous dorment. Avec `bandeau: 'cercle_incomplet'` et plus d'un cercle, le bas
+   *  de l'écran ne dit que « Il faut trois joueurs pour deviner. » (quatre-derniers-defilements-ux.md, cas 1 b). Ajout
+   *  du 24 décembre 2026, lot A. Optionnel : sans lui, l'écran garde la raison d'inviter, comme avant. */
+  readonly nombreDeCercles?: number;
   /** « Déjà joué aujourd'hui », un groupe par cercle éveillé, dans l'ordre d'entrée ; un cercle où personne n'a joué
    *  n'y figure pas, et la ligne disparaît si aucun (E10). Jamais qui n'a pas joué. */
   readonly dejaJoue: readonly { readonly cercle: string; readonly visages: readonly Visage[] }[];

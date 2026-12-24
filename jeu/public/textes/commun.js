@@ -94,14 +94,25 @@ export const COMMUN = Object.freeze({
     texte: 'Elenchos a besoin d’internet pour afficher le jeu. Il s’affichera dès que la connexion revient.',
     reessayer: 'Réessayer',
     bandeau: 'Pas de connexion. Elenchos réessaie tout seul.',
-    pasEnvoye: 'Pas encore envoyé : pas de connexion. Garde Elenchos ouvert, ça partira dès que le réseau revient.',
-    injoignable: 'Elenchos ne répond pas pour l’instant. Réessaie dans quelques minutes.',
+    /** Sous le bouton, le geste parti sans réponse, avant l'unique renvoi automatique ; puis, si le renvoi échoue
+     *  aussi et que le bouton se touche de nouveau, `pasEnvoyeReessaie`. Une ligne chacune sur l'iPhone SE
+     *  (quatre-derniers-defilements-ux.md, cas 2 ; tranché par délégation le 24 décembre 2026 ; remplace « Pas encore
+     *  envoyé : pas de connexion. Garde Elenchos ouvert, ça partira dès que le réseau revient. », deux lignes). */
+    pasEnvoye: 'Pas encore envoyé. Garde Elenchos ouvert : il réessaie.',
+    pasEnvoyeReessaie: 'Pas encore envoyé. Réessaie quand le réseau revient.',
+    /** Le serveur muet (N18, quatrième tiret), sur une ligne aux deux largeurs, dans la ligne de l'en-tête et la ligne
+     *  d'avis ; la même clé sert de titre à l'écran entier de l'ouverture, avec « Réessayer » (lotA-trois-defilements-ux.md,
+     *  cas 1 ; tranché par délégation le 24 décembre 2026 ; remplace « Elenchos ne répond pas pour l’instant. Réessaie dans
+     *  quelques minutes. », deux lignes). */
+    injoignable: 'Elenchos ne répond pas. Réessaie dans un moment.',
   }),
 
   /** Les erreurs (CONTRAT.md, partie 6). */
   erreurs: Object.freeze({
     neutre: 'Ça n’a pas marché',
-    tropDeDemandes: 'Elenchos reçoit trop de demandes pour l’instant. Réessaie dans un quart d’heure.',
+    /** Une ligne sur l'iPhone SE (quatre-derniers-defilements-ux.md, cas 2 ; remplace « Elenchos reçoit trop de
+     *  demandes pour l'instant. Réessaie dans un quart d'heure. »). */
+    tropDeDemandes: 'Trop de demandes. Réessaie dans un quart d’heure.',
   }),
 
   /** « Mise à jour requise » (CONTRAT.md, 1.7 ; mots d'UX de l'étape 1, version publique : D-075). */

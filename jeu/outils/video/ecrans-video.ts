@@ -239,6 +239,10 @@ try {
   await scene({ aujourdhui: REPONDRE }, 'clair', async (page) => {
     await attendreEcran(page, 'repondre');
     await garder(page, '1-repondre');
+    // Répondre en trois écrans depuis le 24 décembre 2026 (D-114, point 1) : le texte, puis l'avis. Le montage de la
+    // vidéo (scenario.js) suppose encore deux écrans : à reprendre par qui la refait.
+    await page.getByRole('button', { name: 'Donner mon avis' }).click();
+    await attendreEcran(page, 'avis');
     await page.getByRole('button', { name: 'Favorable', exact: true }).click();
     await garder(page, '2-repondre-favorable');
     await page.getByRole('button', { name: 'Suivant', exact: true }).click();

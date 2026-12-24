@@ -1,7 +1,7 @@
 // La barre des onglets à la même hauteur sur les trois onglets (23 décembre 2026 ; rapport
 // docs/etape-6/rapports/barre-onglets-frontend.md). Sur l'iPhone du porteur, elle était plus basse sur Aujourd'hui et
 // Le Cercle que sur Moi : la règle `.bas + .tabbar` ramenait sa marge basse de la zone de la barre d'accueil à 8 px sur
-// tout écran qui a un bouton en bas (« Suivant », « Inviter un proche », « Inviter »).
+// tout écran qui a un bouton en bas (« Donner mon avis », « Inviter un proche », « Inviter »).
 //
 // Chromium ne connaît pas de barre d'accueil : elle est simulée par le protocole de débogage (34 px en bas, comme un
 // iPhone à Face ID), puis, sans simulation, la marge plancher de 8 px est vérifiée (un iPhone à bouton, Chrome sur
@@ -64,7 +64,7 @@ async function mesurer(page: Page): Promise<{ haut: number; marge: number }> {
   })()`) as { haut: number; marge: number };
 }
 
-/** Aujourd'hui (Répondre, avec « Suivant » en bas), puis Le Cercle (à deux, avec « Inviter » en bas), puis Moi (le
+/** Aujourd'hui (Répondre, avec « Donner mon avis » en bas), puis Le Cercle (à deux, avec « Inviter » en bas), puis Moi (le
  *  pseudo et « Réglages », sans bouton en bas). Chaque écran est attendu tel quel, et non un écran d'attente ou d'erreur. */
 async function lesTroisOnglets(page: Page): Promise<{ haut: number; marge: number }[]> {
   await attendreEcran(page, 'repondre');

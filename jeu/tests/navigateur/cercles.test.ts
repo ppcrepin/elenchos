@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { AnnonceArrivee, Cercle, EcranInviter, Etat, MesCercles, Miroir, MiroirRevele } from '../../src/contrat.ts';
 import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
+import { verifierLaFeuilleModale, verifierSansFeuille } from './arbre-ax.ts';
 
 after(fermerLesNavigateurs);
 
@@ -95,6 +96,9 @@ const texte = async (page: import('playwright-core').Page) => (await page.locato
 
 /** Attend qu'une condition lue dans la page devienne vraie (la règle de chargement de la page interdit d'y évaluer un
  *  texte : on lit, on attend, on relit). */
+/** La garde après une feuille qui monte du bas : 0,6 s pendant lesquelles l'écran ignore les touchers (app.js ;
+ *  deux-touchers-choisir-ux.md). Un test qui touche juste après en attend la fin. */
+const apresLaFeuille = (page: import('playwright-core').Page) => page.waitForTimeout(650);
 async function attendre(condition: () => Promise<boolean>, delaiMs = 5000): Promise<void> {
   const fin = Date.now() + delaiMs;
   while (!(await condition())) {
@@ -174,16 +178,22 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
       await o.page.getByRole('button', { name: 'Famille' }).click();
       await o.page.waitForSelector('.feuille');
       assert.deepEqual(await verifierEcran(o.page), []);
+      // Feuille ouverte : seuls la feuille et son voile se lisent, le reste de l'écran est inerte (revue de code du
+      // quatrième tour du lot A, constat 3) ; partie, plus rien d'inerte.
+      assert.deepEqual(await verifierLaFeuilleModale(o.page, { nom: 'Tes cercles', voile: 'Fermer' }), ['Fermer', 'Famille', 'Amis', '+ Créer un cercle']);
       assert.deepEqual(await o.page.locator('.feuille .opt').allInnerTexts(), ['Famille', 'Amis']);
       assert.equal(await o.page.locator('.feuille .opt[aria-pressed="true"]').innerText(), 'Famille');
       await o.page.locator('.feuille .opt', { hasText: 'Amis' }).click();
       await o.page.locator('.hd-titre', { hasText: 'Amis' }).waitFor();
+      await verifierSansFeuille(o.page, 'Aujourd’hui');
       assert.deepEqual(srv.corpsDe('POST /api/cercle/voir').at(-1), { cercle: AMIS.id });
+      await apresLaFeuille(o.page);
       await o.page.getByRole('button', { name: 'Amis' }).click();
       await o.page.getByRole('button', { name: '+ Créer un cercle' }).click();
       await attendreEcran(o.page, 'nommer_cercle');
       assert.equal(await o.page.locator('#application h1').innerText(), 'Nomme ton cercle');
       assert.deepEqual(await verifierEcran(o.page), []);
+      await apresLaFeuille(o.page);
       await o.page.getByRole('button', { name: /Retour/ }).click();
       await attendreEcran(o.page, 'cercle');
     } finally {
@@ -201,6 +211,81 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
       assert.ok((await texte(o2.page)).includes('Trois cercles au plus.'));
     } finally {
       await o2.fermer();
+    }
+  });
+
+  test('« + Créer un cercle », puis le champ du nom touché à 400 ms : il prend la main (la garde de 0,3 s couvre l’écran suivant)', async () => {
+    // L'écran qui suit une feuille est gardé aussi, mais 0,3 s : un toucher voulu sur le champ vient après
+    // (lotA-garde-arrivee-serveur-muet-ux.md, partie 1).
+    const srv = serveur({
+      etat: etat({}), cercles: { cercles: [FAMILLE], peutCreer: true },
+      voir: { [FAMILLE.id]: cercleDe([{ visage: THOMAS, moi: true, distinctions: [] }]) },
+    });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'aujourdhui');
+      await o.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await o.page.waitForSelector('section[data-ecran="cercle"] .faces');
+      await o.page.getByRole('button', { name: 'Famille' }).click();
+      await o.page.waitForSelector('.feuille');
+      await o.page.waitForTimeout(100);
+      const t0 = Date.now();
+      await o.page.getByRole('button', { name: '+ Créer un cercle' }).click();
+      await attendreEcran(o.page, 'nommer_cercle');
+      const champ = o.page.locator('section.ecran input');
+      assert.equal(await champ.count(), 1);
+      // Le bouton qui a ouvert la feuille n'est plus là : la main va au titre, jamais sur la page.
+      assert.equal(await o.page.evaluate(`document.activeElement?.tagName + ' ' + document.activeElement?.textContent`), 'H1 Nomme ton cercle');
+      await o.page.waitForTimeout(Math.max(0, 400 - (Date.now() - t0)));
+      await champ.click();
+      assert.ok(Date.now() - t0 < 560, `le toucher est venu à ${Date.now() - t0} ms`);
+      assert.equal(await o.page.evaluate('document.activeElement?.tagName'), 'INPUT', 'le champ a la main');
+      await o.page.keyboard.type('Les Martin');
+      assert.equal(await champ.inputValue(), 'Les Martin');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('« Tes cercles », au clavier ou avec TalkBack : « Amis » choisi, la main revient au bouton du cercle, devenu « Amis ▾ »', async () => {
+    // Le bouton change de nom avec le cercle : il se retrouve à sa marque, pas à son nom (revue de code du quatrième tour
+    // du lot A, constat 2).
+    const amis = cercleDe([{ visage: v('m-lea', 'Léa', 'L'), moi: false, distinctions: [] }, { visage: v('m-moi', 'Thomas', 'T'), moi: true, distinctions: [] }],
+      { cercle: AMIS });
+    let lacher = () => {};
+    const suspens = new Promise<void>((r) => { lacher = r; });
+    const srv = serveur({
+      etat: etat({}), cercles: { cercles: [FAMILLE, AMIS], peutCreer: true },
+      voir: { [FAMILLE.id]: cercleDe([{ visage: THOMAS, moi: true, distinctions: [] }]), [AMIS.id]: amis },
+    });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: async (d) => {
+      // Le cercle choisi se charge après la fermeture de la feuille : deux dessins, la feuille partie, puis « Amis ▾ ».
+      if (d.route === 'POST /api/cercle/voir' && (d.corps as { cercle: string }).cercle === AMIS.id) await suspens;
+      return srv.repondre(d);
+    } });
+    const actif = () => o.page.evaluate(`(() => { const a = document.activeElement;
+      return a === null || a === document.body ? 'la page' : (a.closest('.hd-titre') !== null ? 'cercle:' : '') + a.textContent.trim(); })()`);
+    try {
+      await attendreEcran(o.page, 'aujourdhui');
+      await o.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await o.page.waitForSelector('section[data-ecran="cercle"] .faces');
+      await o.page.locator('.hd-titre button').focus();
+      await o.page.keyboard.press('Enter');
+      await o.page.waitForSelector('.feuille');
+      await o.page.locator('.feuille .opt', { hasText: 'Amis' }).focus();
+      await o.page.keyboard.press('Enter');
+      await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      // La feuille partie, le cercle pas encore chargé : la main est sur « Famille ▾ ».
+      assert.equal(await actif(), 'cercle:Famille ▾');
+      lacher();
+      await o.page.locator('.hd-titre', { hasText: 'Amis' }).waitFor();
+      assert.equal(await actif(), 'cercle:Amis ▾', 'la main suit le bouton, à sa marque');
+      await apresLaFeuille(o.page);
+      assert.equal(await actif(), 'cercle:Amis ▾');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
     }
   });
 

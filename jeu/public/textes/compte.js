@@ -150,4 +150,9 @@ export const COMPTE = Object.freeze({
     texte: 'Défi de {pseudo} à finir ›',
     lu: 'Finir le défi de {pseudo}',
   }),
+
+  /** Clé d'essai du lot A, lue par les tests de Deviner seulement : la phrase du défi arrêté pendant qu'il est ouvert,
+   *  quand Aujourd'hui s'ouvre sur Deviner (D-117, point 3 d ; defi-arrete-sur-deviner-ux.md, décidé par délégation, en
+   *  relecture). À l'intégration, la clé du lot 7, `ligneDefi.arrete`, la remplace, et celle-ci part. */
+  essaiDefiArrete: 'Ton défi s’arrête là. Il faudra une nouvelle invitation.',
 });

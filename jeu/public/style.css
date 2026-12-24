@@ -51,7 +51,7 @@ h1:focus, h2:focus { outline: none; }
 .ecran { height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; background: var(--screen);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-  padding: 12px var(--gouttiere) 12px; display: flex; flex-direction: column; gap: 10px;
+  padding: 8px var(--gouttiere) 8px; display: flex; flex-direction: column; gap: 8px;
   background:
     linear-gradient(var(--screen) 30%, transparent) center top,
     linear-gradient(transparent, var(--screen) 70%) center bottom,
@@ -111,6 +111,12 @@ h1.ttl { font-size: 1.75rem; line-height: 1.2; }
 .rule { border: 0; border-top: 1px solid var(--line); margin: 2px 0; width: 100%; }
 .insecable { white-space: nowrap; }
 .avis-ligne { min-height: 1.45em; margin: 0; font-size: 0.9rem; }
+/* L'état du jour dans la ligne d'avis de Deviner, « Rien à deviner dans {nom} aujourd'hui. » : la voix du « rien » de la
+   frise, gris et italique, ni bandeau ni taille nouvelle (lotA-deux-coupes-da.md, cas 2) ; sur une ligne, le nom coupé
+   seul avec « … » (lotA-trois-defilements-ux.md, cas 2 ; deviner.js, `ligneRien`). */
+.avis-ligne.rien { color: var(--muted); font-style: italic; display: flex; align-items: baseline; white-space: nowrap; min-width: 0; }
+.avis-ligne.rien > span { flex: none; }
+.avis-ligne.rien > .rien-nom { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* La liste des cinq positions, les raisons */
 .opts { display: grid; gap: 6px; }
@@ -145,19 +151,24 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 /* « Passer » et « Relire » se touchent sur 44 px de large au moins (ajout de 2-5). */
 .guess .row > .link, .hier > .link { min-width: 44px; justify-content: center; }
 .hier { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.3em; }
-.guess.passee .ans, .guess.passee .faces { opacity: 0.6; }
+/* Une carte passée : on estompe ce qu'on lit, jamais ce qu'on touche (lotA-captures-da.md, partie 1). Les visages, qui
+   reprennent la carte, gardent l'aspect d'une carte vide (un visage posé ailleurs reste à 0,35) ; seule la raison passe en
+   gris, par sa couleur et non par l'opacité. */
+.guess.passee .ans { color: var(--muted); }
 
 /* Le repère de la journée : la frise du jour (D-038 redessiné, 23 décembre 2026 ; dessin de la Direction artistique,
    docs/etape-6/rapports/premier-jour-direction-artistique.md, partie 1 ; mots d'UX, premier-jour-ux.md, partie 2).
-   Trois stations, Deviner, Répondre, 18h ; elle ne se touche jamais. Rond plein et coche = fait ; rond allumé (halo) =
+   Trois stations, Deviner, Répondre, Révélation (« 18h » dans le rond) ; elle ne se touche jamais. Rond plein et coche = fait ; rond allumé (halo) =
    maintenant ; rond creux = à venir ; rond en tirets = rien à deviner. Filet : double trait caramel = posé ; pointillé =
    à poser. Les états se lisent à la forme, au trait, à la graisse, jamais à la seule couleur. Ses variables
    (--frise-…, --soir-…) sont dans le bloc « Ta journée », en fin de fichier. */
-.frise { display: grid; gap: 6px; padding: 2px 0; }
+.frise { display: grid; gap: 4px; padding: 0; }
+/* trois colonnes égales : les ronds tombent à 1/6, 1/2 et 5/6 de la largeur, à égale distance (avant le 24 décembre
+   2026 : 137 px puis 103 px sur un iPhone SE ; aujourdhui-revu-ux-da.md, partie 1.2) */
 .frise-etapes { list-style: none; margin: 0; padding: 0; display: grid; align-items: start;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(68px, auto); }
+  grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .station { position: relative; display: grid; justify-items: center; row-gap: 1px; min-width: 0; padding: 0 2px; text-align: center; }
-.station .rond-etape { position: relative; z-index: 1; box-sizing: border-box; width: 32px; height: 32px; margin-bottom: 4px;
+.station .rond-etape { position: relative; z-index: 1; box-sizing: border-box; width: 32px; height: 32px; margin-bottom: 2px;
   border-radius: 50%; display: grid; place-items: center; border: 4px double var(--muted); background: var(--screen);
   color: var(--muted); font: italic 500 0.95rem/1 var(--ft); }
 .station .verbe { font: 400 0.9375rem/1.2 var(--fb); color: var(--ink); }
@@ -183,11 +194,15 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 .station.rien .rond-etape { border: 2px dashed var(--muted); font: 400 1rem/1 var(--fb); }
 .station.rien .verbe { color: var(--muted); }
 .station.rien .objet { font-style: italic; }
-/* 18h : un rond du soir et sa perle de miel ; « 18h » en Alegreya, la police des titres : c'est le rendez-vous */
-.station.soir .rond-etape { background: var(--soir-fond); border-color: var(--soir-trait); }
-.station.soir .rond-etape::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--soir-trait); }
-.station.soir .verbe { font: 700 1rem/1.15 var(--ft); }
-.station.soir.prochaine .rond-etape { box-shadow: 0 0 0 3px var(--honey), 0 0 14px 3px var(--honey); }
+/* la troisième station (24 décembre 2026 ; aujourdhui-revu-ux-da.md, parties 1.3 et 1.5). « 18h » dans le rond, en
+   Alegreya droite (l'heure du rendez-vous à la place d'un numéro d'étape) ; « Révélation » dessous, dans la police des
+   deux verbes. Le rond reste creux, comme une étape à venir, tant que Deviner ou Répondre attend : un seul rond allumé
+   à la fois, celui de maintenant. Il s'allume en rond du soir (fond de brou, trait et chiffres de miel, halo) quand la
+   révélation est la prochaine chose du jour : finir sa journée « allume » le soir. */
+.station.soir .rond-etape { font: normal 700 0.74rem/1 var(--ft); letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
+.station.soir.prochaine .rond-etape { background: var(--soir-fond); border-color: var(--soir-trait); color: var(--soir-trait);
+  box-shadow: 0 0 0 3px var(--honey), 0 0 14px 3px var(--honey); }
+.station.soir.prochaine .verbe { font-weight: 700; }
 .station.soir.prochaine .objet { color: var(--ink); }
 /* avec plusieurs cercles, la ligne « Famille ✓ · Amis », sous la frise (classe d'avant, gardée) */
 .steps { display: flex; gap: 14px; font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
@@ -329,14 +344,11 @@ button.listrow { cursor: pointer; min-height: 44px; }
 /* Ta journée (23 décembre 2026). Rapports : docs/etape-6/rapports/premier-jour-direction-artistique.md (partie 1, la
    frise et le point de l'onglet) et premier-jour-ux.md (parties 2 et 4). */
 /* les teintes de la frise : les mêmes que celles des maquettes (miel, brou, noyer), nommées pour la frise */
-:root { --frise-plein: #E9B45A; --frise-sur-plein: #2A211C; --frise-bord: #2A211C; --soir-fond: #1C1612; --soir-trait: #E9B45A; }
-@media (prefers-color-scheme: dark) { :root { --frise-sur-plein: #1C1612; --frise-bord: #E9B45A; --soir-fond: #29211B; } }
-:root[data-palette="soir"] { --frise-sur-plein: #1C1612; --frise-bord: #E9B45A; --soir-fond: #29211B; }
-/* En attendant 18h (2.5, 1.13) : « C'est fait pour aujourd'hui. », puis « Voir mon portrait › » dans le cadre de la
-   phrase ; sur 1.13, la raison d'inviter, sous « Il faut trois joueurs pour deviner. » */
-.box > .link { justify-self: start; margin-top: -6px; }
-.banner > .p { font-size: inherit; text-wrap: pretty; }
-.banner > .p + .p { margin-top: 4px; }
+/* les teintes de la frise : les mêmes que celles des maquettes (miel, brou, noyer), nommées pour la frise ; `--soir-filet`,
+   le filet de miel du rond du soir et de la carte du soir sur un fond sombre (24 décembre 2026, lot A) */
+:root { --frise-plein: #E9B45A; --frise-sur-plein: #2A211C; --frise-bord: #2A211C; --soir-fond: #1C1612; --soir-trait: #E9B45A; --soir-filet: transparent; }
+@media (prefers-color-scheme: dark) { :root { --frise-sur-plein: #1C1612; --frise-bord: #E9B45A; --soir-fond: #29211B; --soir-filet: rgba(233, 180, 90, 0.35); } }
+:root[data-palette="soir"] { --frise-sur-plein: #1C1612; --frise-bord: #E9B45A; --soir-fond: #29211B; --soir-filet: rgba(233, 180, 90, 0.35); }
 /* Le point de l'onglet Aujourd'hui, tant que Deviner ou Répondre attend : caramel, 8 px, sans chiffre ; jamais sur
    l'icône de l'iPhone. */
 .tab { position: relative; }
@@ -364,3 +376,215 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .barre-portrait .perle { position: absolute; top: 8px; left: calc(6px + (100% - 12px) * var(--part)); width: 12px; height: 12px; border-radius: 50%;
   transform: translate(-50%, -50%); background: var(--caramel); box-shadow: 0 0 0 2px var(--screen), 0 0 10px 2px var(--honey); }
 .curseurs { display: grid; gap: 12px; margin-top: 4px; }
+
+/* Aujourd'hui revu (24 décembre 2026, lot A ; docs/etape-6/rapports/aujourdhui-revu-ux-da.md, parties 1.4 et 1.5).
+   L'attente de 18h (2.5, 1.13) en quatre blocs, sans cadre à double filet ; aucune couleur ni police nouvelle. */
+/* « Finir / Revoir la révélation › » à droite, sur la ligne de l'en-tête (Deviner, Répondre, En attendant) */
+.hd > .rouvrir { width: auto; flex: none; border: 0; font-size: 0.85rem; color: var(--ink); text-decoration: underline;
+  text-underline-offset: 3px; white-space: nowrap; }
+/* sa cible de 44 px déborde de la rangée sans la grandir, comme « Relire » sur la ligne d'hier : l'en-tête garde la
+   hauteur du titre, avec ou sans le lien, sur Deviner, Répondre et l'attente (revue de code du lot A, constat 2 ;
+   lotA-revue-reponses-ux.md, 2 a : 18 px rendus, 21 sous 660 px de haut). UX calculait −9 px de chaque côté ((44 − 26)
+   / 2) ; la rangée s'aligne sur la ligne de base, et le texte du lien n'est pas au milieu de sa cible : −9 px de
+   chaque côté ne rendent que 14 px. Mesuré : −9 px au-dessus et −14 px au-dessous gardent la rangée à la hauteur du
+   titre, 26 px, et 23 px sous 660 px de haut, la ligne de base au même endroit. */
+.hd > .rouvrir { margin-block: -9px -14px; }
+/* La carte du soir : une fenêtre ouverte sur 18h, centrée comme les écrans du soir.
+   SA PALETTE EST LA LIGNE QUI SUIT, ET ELLE SEULE : les couleurs de la révélation (:root[data-palette="soir"] : brou,
+   encre claire, miel, la lueur de lampe), en noyer avec un filet de miel sur un fond sombre (--soir-fond, --soir-filet).
+   C'est l'option recommandée par UX, retenue par délégation (D-102). Pour l'autre option, les couleurs du jour avec une
+   lueur de miel, retirer cette ligne : les règles d'après retombent sur la palette de l'écran, clair ou sombre. */
+.soiree { --ink: #F2ECE3; --muted: #B8ACA2; --line: rgba(242, 236, 227, 0.18); --fill: #29211B; --caramel: #E9B45A; --btn-bg: #E9B45A; --btn-fg: #1C1612; --soiree-fond: var(--soir-fond); --soiree-accent: #E9B45A; --soiree-lueur: rgba(233, 180, 90, 0.30); --soiree-filet: var(--soir-filet); }
+.soiree { color: var(--ink); border-radius: 16px; padding: 16px 16px 14px; display: grid; gap: 6px; justify-items: center; text-align: center;
+  background: radial-gradient(ellipse 80% 90% at 50% 0%, var(--soiree-lueur, rgba(233, 180, 90, 0.22)), transparent 70%), var(--soiree-fond, var(--fill));
+  outline: 1px solid var(--soiree-filet, transparent); outline-offset: -1px;
+  box-shadow: 0 1px 2px var(--shadow), 0 8px 20px var(--shadow); }
+.soiree .accroche { font: 700 1.6rem/1.15 var(--ft); margin: 0; text-wrap: balance; }
+.soiree .rebours { font: 400 1rem/1.3 var(--fb); color: var(--soiree-accent, var(--caramel)); font-variant-numeric: tabular-nums; }
+.soiree.sans-accroche .rebours { font: 700 1.45rem/1.2 var(--ft); color: var(--ink); text-wrap: balance; }
+.soiree .soiree-message { width: 100%; display: grid; gap: 4px; margin-top: 6px; }
+.soiree .soiree-message .btn2 { border-color: var(--soiree-accent, var(--ink)); }
+.soiree .soiree-message .small, .soiree .soiree-message .p { color: var(--muted); font-size: 0.85rem; margin: 0; }
+/* La ligne qui dit ce qu'a fait le bouton prend sa main, comme un titre : sans contour (h1:focus, h2:focus). */
+.soiree .soiree-message .p[tabindex]:focus { outline: none; }
+/* la ligne d'avis reste dans la page (VoiceOver la lit quand elle change), sans hauteur tant qu'elle est vide */
+.soiree .avis-ligne:empty { min-height: 0; }
+/* Un état du système dans la carte du soir : sans bande, à l'encre de la carte, en romain, à la taille de sa petite
+   phrase, centré ; il prend la place de « Pas de relance… » (ecrans/repondre.js, `blocMessage` ; lotA-bande-details-da.md,
+   partie 2). L'encre est celle de la palette de la carte : si la carte prend un jour les couleurs du jour, elle suit. */
+.soiree .avis-ligne.etat-du-systeme { color: var(--ink); font-style: normal; font-weight: 400; font-size: 0.85rem; text-align: center; }
+/* la phrase du jour, sans cadre ni étiquette, en italique, comme une citation de soi : « Aujourd'hui, tu as… » */
+.phrase-du-jour { display: grid; gap: 0; }
+.phrase-du-jour > .p { font: italic 500 1.05rem/1.4 var(--ft); margin: 0; text-wrap: pretty; }
+.phrase-du-jour > .link { margin-top: -4px; font-size: 0.9rem; }
+/* qui a déjà joué : les ronds de serviette à 26 px, côte à côte ; la phrase dit les noms */
+.deja { display: flex; align-items: center; gap: 10px; }
+.deja .pile { display: flex; flex: none; gap: 4px; }
+.deja .pile .dot { width: 26px; height: 26px; font-size: 0.8rem; border-width: 3px; }
+.deja > .p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+/* 1.13 : la raison d'inviter, au-dessus du bouton, sans cadre */
+.bas .raison-inviter { margin: 0; text-wrap: pretty; }
+/* 1.12, 5.12 : « Rien à deviner… », sans cadre : la frise le dit aussi (rond en tirets) */
+.rien-a-deviner { margin: 0; text-wrap: pretty; }
+
+/* Aucune page ne défile (D-112 ; la seconde maquette d'UX et de la Direction artistique, aujourdhui-revu-ux-da-2.md,
+   partie 1.5, « le resserrement général », mêmes valeurs que l'audit du défilement, partie 3.1). Les marges et écarts
+   de .corps, de la frise et de ses ronds sont resserrés à leur place, plus haut ; ici, ce qui ne vaut que pour
+   certains écrans. */
+/* la rangée « Famille ✓ · Amis » sous la frise ne se répète ni sur Deviner (la ligne « Famille · 1 sur 2 » le dit) ni
+   sur l'attente (tout y est fait) */
+[data-ecran="deviner"] .steps, [data-ecran="en_attendant"] .steps { display: none; }
+/* les très petites hauteurs (un Android de 360 × 640 dans Chrome) : on resserre encore, sans rien retirer */
+/* Le message du réseau dans la ligne de l'en-tête d'Aujourd'hui, à la hauteur du titre qu'il remplace ; le titre reste
+   pour VoiceOver, caché à l'œil (derniers-defilements-ux.md, partie 3 a ; composants.js, `placerLeReseau`). */
+.hd > .reseau-entete { margin-block: 0; flex: 1 1 auto; min-width: 0; min-height: calc(1.3rem * 1.25); display: flex; align-items: center;
+  font-size: 0.85rem; line-height: 1.25; }
+/* Sur l'attente, « Tu as rejoint {nom}. » ou « Ton cercle {nom} est créé. » dans la ligne de l'en-tête, à la hauteur du
+   titre qu'elle remplace (lotA-trois-defilements-ux.md, cas 3) : la voix du jeu, caramel et gras, en Alegreya Sans,
+   posée sur le fond, sans bande ni filet (lotA-deux-coupes-da.md, cas 3). Sur une ligne ; le nom se coupe avec « … ». */
+.hd > .entete-arrivee { margin: 0; flex: 1 1 auto; min-width: 0; font-family: var(--fb); font-weight: 700;
+  font-size: 0.85rem; line-height: calc(1.3rem * 1.25); color: var(--caramel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* « Revoir / Finir la révélation › » à sa droite, sur la même ligne de base. Sa cible de 44 px déborde de 11,5 px de
+   chaque côté (21 px dans la ligne) : la ligne garde la hauteur du titre, 26 px, et 23 sous 660 px de haut. Avec les
+   −9 et −14 px du titre, elle grandissait d'1 px sous 660 px (mesuré) : la phrase est plus petite que le titre, sa
+   ligne de base plus haute. */
+.hd > .entete-arrivee ~ .rouvrir { margin-block: -11.5px; }
+/* Un état du système posé dans une ligne existante, aux places que la Direction artistique a dessinées (la ligne de
+   l'en-tête d'Aujourd'hui, la ligne d'avis d'Aujourd'hui, du défi et des écrans de passage) : le dessin du bandeau
+   (N18), fond de carte et filet fin d'un bord de l'écran à l'autre, peint hors du flux, la ligne garde sa hauteur
+   (lotA-captures-da.md, partie 2). Le réseau, « Pas encore envoyé… », le serveur muet, « Trop de demandes », « Ça n'a
+   pas marché » ; jamais une phrase du jeu, jamais une ligne vide, jamais la carte du soir ni une feuille (composants.js,
+   `PHRASES_DU_SYSTEME`, `avis` et `placerLeReseau`).
+   Une bande, jamais une boîte : les deux filets sont deux ombres décalées, l'une vers le haut, l'autre vers le bas, et
+   une ombre décalée n'a pas de côtés, même sur un écran plus large que la colonne du jeu. 2 px de fond au-dessus du
+   texte, aucun au-dessous : le filet du bas, collé à la ligne, laisse de l'air au halo du rond 1 en tête de Deviner
+   (lotA-bande-details-da.md, parties 4 et 5). La première ombre se peint sur la deuxième : du filet du haut, il reste
+   1 px. */
+.reseau-sur-place {
+  margin-inline: calc(-1 * var(--gouttiere)); padding-inline: var(--gouttiere);
+  background: var(--fill); color: var(--ink);
+  outline: none;
+  box-shadow:
+    0 -2px 0 var(--fill),   /* 2 px de fond au-dessus du texte */
+    0 -3px 0 var(--line),   /* le filet du haut, 1 px visible */
+    0 1px 0 var(--line);    /* le filet du bas, 1 px, collé à la ligne */
+}
+.cache-a-l-oeil { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%);
+  white-space: nowrap; border: 0; }
+@media (max-height: 660px) {
+  .corps { gap: 6px; }
+  .hd-titre { font-size: 1.15rem; }
+  .hd > .reseau-entete { min-height: calc(1.15rem * 1.25); }
+  .hd > .entete-arrivee { line-height: calc(1.15rem * 1.25); }
+  .station .verbe { font-size: 0.85rem; }
+  .soiree { padding-top: 12px; padding-bottom: 10px; }
+}
+/* Répondre en trois écrans (D-114, point 1 ; aujourdhui-revu-ux-da-2.md, partie 1.5) : le texte seul, d'un bloc ; sur
+   l'avis, le titre en rappel sur une ligne ; sur la raison, l'avis en rappel et « Changer » sur une rangée, les raisons
+   un peu plus petites */
+.texte-du-jour { display: grid; gap: 8px; }
+.texte-du-jour .ttl { margin: 0; }
+/* le texte du jour, sur Répondre et sur le premier écran du défi : une carte, le dessin de celles de Deviner (fond,
+   double filet caramel, coins de 14 px, ombre légère), au milieu de la place libre entre la frise (ou l'en-tête du
+   défi) et le bouton. Les marges automatiques ne prennent que la place libre : avec le texte le plus long, elles
+   valent 0 (repondre-deviner-construits-ux-da.md, point 3). Pas sur la réponse reprise : son bloc n'y est pas seul. */
+:is([data-ecran="repondre"], [data-ecran="entree_texte"]) .texte-du-jour { margin-block: auto; padding: 10px;
+  background: var(--fill); border-top: 6px double var(--caramel); border-radius: 14px;
+  box-shadow: 0 1px 2px var(--shadow), 0 6px 16px var(--shadow); }
+/* le titre en rappel, sur « Ton avis ? » et l'avis du défi : deux lignes au plus, puis « … » ; un titre de 60 signes,
+   le plafond, s'y lit en entier (revue de code du lot A, constat 9 ; lotA-revue-reponses-ux.md, partie 4). Le texte
+   entier reste dans la page : un lecteur d'écran le lit en entier. */
+.titre-rappel { margin: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.rappel { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; font-size: 0.9rem; color: var(--muted); }
+.rappel > .link { flex: none; }
+[data-ecran="raison"] .opt, [data-ecran="entree_raison"] .opt { font-size: 0.9375rem; line-height: 1.3; padding: 7px 10px; }
+[data-ecran="raison"] .opts, [data-ecran="entree_raison"] .opts { gap: 5px; }
+/* Deviner, une réponse par écran (D-112 ; D-114, point 2 ; aujourdhui-revu-ux-da-2.md, parties 1.5 et 1.6) */
+/* le cercle et le texte d'hier sur une ligne, « Relire » toujours entier. Trois morceaux, coupés dans cet ordre : le
+   titre d'abord ; le nom du cercle seulement s'il ne tient pas seul ; « 1 sur 2 » jamais (revue de code du lot A,
+   constat 9 ; lotA-revue-reponses-ux.md, partie 4). Le titre rétrécit cent mille fois plus vite que le nom : il
+   s'efface avant que le nom ne perde une lettre. Le texte entier reste dans la page. */
+.hier { flex-wrap: nowrap; }
+.hier > .hier-ligne { display: flex; min-width: 0; white-space: nowrap; }
+.hier-ligne > span { overflow: hidden; text-overflow: ellipsis; }
+.hier-ligne > .hier-cercle { flex: 0 1 auto; min-width: 0; }
+.hier-ligne > .hier-rang { flex: none; }
+.hier-ligne > .hier-titre { flex: 0 100000 auto; min-width: 0; }
+.hier > .link { margin-block: -12px; flex: none; }
+/* la rangée des réponses : une colonne par réponse, égales ; la position, puis le rond de serviette (double filet) qui
+   porte l'initiale du proche posé, « – » si elle est passée, vide sinon. Ni chiffre ni halo : elle n'imite plus la
+   frise (D-114, point 2 ; repondre-deviner-construits-ux-da.md, point 1) ; la réponse montrée a son nom en gras et son
+   rond à l'encre. La position n'est jamais coupée : au besoin, sur deux lignes. */
+.rangee { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: -4px; }
+.rangee .page { min-height: 44px; padding: 1px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  display: grid; justify-items: center; align-content: start; gap: 2px; }
+.pos-page { font-size: 0.8rem; line-height: 1.2; color: var(--muted); text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.page.courante .pos-page { color: var(--ink); font-weight: 700; }
+.rond-page { box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  border: 3px double var(--muted); background: var(--screen); color: var(--muted); font: italic 500 0.85rem/1 var(--ft); }
+.page.posee .rond-page { border-color: var(--ink); color: var(--ink); background: var(--fill); }
+.page.courante .rond-page { border-color: var(--ink); color: var(--ink); }
+/* la carte pointe vers son rond : une languette caramel de 12 × 6 px posée sur son double filet, dans l'écart entre la
+   rangée et la carte. La même pour toutes les positions (D-012). Sa colonne vient de `data-i` et `data-n` (au plus
+   trois cartes, REGLES.cartesMax) ; l'écart des colonnes est celui de la rangée, 4 px. */
+[data-ecran="deviner"] .guess.pointe { position: relative; --i: 0; --n: 1; }
+[data-ecran="deviner"] .guess.pointe[data-n="2"] { --n: 2; }
+[data-ecran="deviner"] .guess.pointe[data-n="3"] { --n: 3; }
+[data-ecran="deviner"] .guess.pointe[data-i="1"] { --i: 1; }
+[data-ecran="deviner"] .guess.pointe[data-i="2"] { --i: 2; }
+[data-ecran="deviner"] .guess.pointe::before {
+  --col: calc((100% - (var(--n) - 1) * 4px) / var(--n));
+  content: ""; position: absolute; top: -18px; left: calc(var(--i) * (var(--col) + 4px) + var(--col) / 2 - 6px);
+  border: 6px solid transparent; border-bottom-color: var(--caramel); pointer-events: none; }
+/* la réponse : la position et « Passer » sur une rangée, la raison dessous, puis les visages */
+.guess { grid-template-columns: minmax(0, 1fr); padding: 8px 10px; gap: 6px; }
+.tete-reponse { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-block: -10px -6px; }
+.tete-reponse .pos { font-weight: 700; font-size: 1rem; }
+.tete-reponse > .link { min-height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: flex-end; }
+.guess .ans { font-size: 1rem; line-height: 1.35; font-weight: 400; text-wrap: pretty; }
+.guess .ans.sans-citation { font-style: italic; color: var(--muted); }
+.guess .faces { min-width: 0; gap: 4px 10px; }
+.guess .face { line-height: 1.2; }
+/* Les visages de Deviner en cinq colonnes égales, dans l'ordre d'arrivée (règle 8) ; le nom sur deux lignes au plus
+   jusqu'à cinq visages, sur une ligne au-delà, avec « … » ; un mot n'est jamais coupé d'une ligne à l'autre ; les
+   initiales restent entières (revue de code du lot A, constat 2 ; lotA-revue-reponses-ux.md, 2 d). deviner.js
+   (`couperLesNoms`) écrit la coupe ; ces règles la bornent si le script n'a pas encore mesuré. */
+.guess .faces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.guess .face { max-width: none; min-width: 0; overflow-wrap: normal; }
+.guess .face .nom { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  line-clamp: 2; }
+.guess .faces.une-ligne .face .nom { display: block; white-space: nowrap; text-overflow: ellipsis; }
+/* 8 px dessinés entre deux noms voisins, 7,5 px mesurés au moins, pris dans la colonne ; le nom colle à son rond : les
+   2 px du visage passent entre les rangées (lotA-captures-da.md, partie 3 ; lotA-bande-details-da.md, partie 3 : ne
+   pas serrer, Chromium et WebKit n'arrondissent pas les largeurs de texte de la même façon). La coupe mesure le nom
+   sans cette marge (`couperLesNoms`). */
+.guess .face .nom { padding-inline: 4px; box-sizing: border-box; }
+.guess .faces .face { row-gap: 0; }
+.guess .faces { row-gap: 6px; }
+/* la carte « qui et pourquoi » : la devinette sur une ligne, et « Changer » */
+.why-ligne { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-block: -6px; }
+.why-ligne .why { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.why-ligne > .link { flex: none; }
+.regle-deviner { margin: 0; text-wrap: pretty; }
+/* la question de l'écran, sans les marges d'un titre : elle tient sa rangée, comme sur la maquette (`.tete-carte .q`) ;
+   l'avis du défi d'entrée est celui de Répondre (D-114, point 6) */
+:is([data-ecran="deviner"], [data-ecran="avis"], [data-ecran="raison"], [data-ecran="entree_avis"], [data-ecran="entree_raison"]) h2.q { margin: 0; }
+/* Aujourd'hui sur l'iPhone SE (667 px de haut) : 1.13 avec « Revoir la révélation » et le défi d'un autre cercle
+   dépassait de 8 px, Deviner avec neuf visages et des raisons de 110 signes davantage ; les écarts des écrans
+   d'Aujourd'hui prennent les valeurs des très petites hauteurs (lot A), et le défi d'entrée, qui suit le chemin de
+   Répondre, les mêmes. En fin de fichier : ces règles l'emportent sur celles des écrans, plus haut. */
+@media (max-height: 700px) {
+  :is([data-ecran="en_attendant"], [data-ecran="deviner"], [data-ecran="repondre"], [data-ecran="avis"], [data-ecran="raison"],
+    [data-ecran="entree_texte"], [data-ecran="entree_avis"], [data-ecran="entree_reprise"], [data-ecran="entree_raison"]) .corps { gap: 6px; }
+  .texte-du-jour { gap: 6px; }
+  /* le repli du point 3 (repondre-deviner-construits-ux-da.md) : sous 700 px de haut, le texte du jour perd son cadre.
+     En 375 × 667, le cadre coûtait 43 px (le filet, la marge intérieure, et l'étiquette sur deux lignes dans 323 px de
+     large) et le pire cas de Répondre dépassait de 31 px. Le centrage reste. */
+  :is([data-ecran="repondre"], [data-ecran="entree_texte"]) .texte-du-jour {
+    padding: 0; background: none; border-top: 0; border-radius: 0; box-shadow: none; }
+  /* les deux écrans de la raison (2.4, 1.4) : des raisons de 110 signes tiennent sur trois lignes ; chacune garde ses
+     44 px de cible (`.opt`), et « Aucune de ces raisons » son écart */
+  :is([data-ecran="raison"], [data-ecran="entree_raison"]) .opts { gap: 3px; }
+  :is([data-ecran="raison"], [data-ecran="entree_raison"]) .opt { padding-block: 5px; }
+  [data-ecran="en_attendant"] .soiree { padding-top: 12px; padding-bottom: 10px; }
+}

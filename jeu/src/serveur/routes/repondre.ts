@@ -51,7 +51,7 @@ import {
   texteMoteur, type TexteGarde,
 } from '../textes.ts';
 import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
-import { ceQuiAttend, compteARebours } from '../attente.ts';
+import { ceQuiAttend, ceSoir, compteARebours } from '../attente.ts';
 import type { LireAujourdhui, PartieEnAttendant, PartieRepondre, ResultatDeviner } from './aujourdhui.ts';
 import type { DependancesRoutes } from './commun.ts';
 import { rejugerApresUnRetard } from './deviner.ts';
@@ -227,10 +227,20 @@ export function creerRepondre(d: DependancesRoutes, x: DependancesRepondre): {
     // La règle de ../attente.ts, la même que le message de 18h et la révélation (E1) : les cartes, le vote, et, le
     // dimanche, les titres (lecture de Game design, etape2-lectures-gd.md, 2-6 lecture 6).
     const attente = await ceQuiAttend(c, hasard(), joueur, ctx.maintenant);
+    // Un cercle de moins de trois, ou un cercle qui dort : la règle de `bandeauRien`, les membres comptés tous ; et le
+    // nombre de ses cercles.
+    const cercles = (await c.query<{ n: number; lances: number }>(
+      `SELECT count(*)::int AS n,
+              count(*) FILTER (WHERE (SELECT count(*) FROM membre x WHERE x.cercle_id = m.cercle_id) >= $2)::int AS lances
+         FROM membre m WHERE m.joueur_id = $1`,
+      [joueur, REGLES.membresEveilles])).rows[0];
     return {
       type: 'en_attendant',
       phraseDuJour: phrase,
       compteARebours: compteARebours(attente),
+      ceSoir: ceSoir(attente),
+      moinsDeTrois: (cercles?.lances ?? 0) === 0,
+      nombreDeCercles: cercles?.n ?? 0,
       dejaJoue: t === null ? [] : await dejaJoue(c, joueur, t.id),
     };
   };

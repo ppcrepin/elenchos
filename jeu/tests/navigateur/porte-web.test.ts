@@ -271,16 +271,23 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
         assert.deepEqual(srv.corpsDe('POST /api/compteur'), [{ sorte: 'android' }]);
         assert.deepEqual(srv.corpsDe('POST /api/lien'), [{ jeton: JETON }]);
         assert.ok(o.demandes.every((x) => !x.includes(JETON)), 'le jeton n’est jamais dans une adresse');
-        contient(await texte(page), ['Défi de Thomas · Texte 1 sur 3', 'Bancs de l’essai numéro 1', 'Ton avis ?']);
+        contient(await texte(page), ['Défi de Thomas · Texte 1 sur 3', 'Bancs de l’essai numéro 1', 'Donner mon avis']);
         await capture(page, taille, '1-texte');
 
-        // La carte, puis les trois textes et le bilan.
+        // L'avis (le texte, puis les positions : D-114, points 1 et 6), la carte, puis les trois textes et le bilan.
+        await page.getByRole('button', { name: 'Donner mon avis' }).click();
+        await verifie(page, 'entree_avis');
+        contient(await texte(page), ['Ton avis ?']);
         await page.getByRole('button', { name: 'Favorable', exact: true }).click();
         await verifie(page, 'entree_carte');
         await page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
         for (let n = 1; n <= 3; n++) {
-          await verifie(page, 'entree_texte');
-          if (n > 1) await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+          if (n > 1) {
+            await verifie(page, 'entree_texte');
+            await page.getByRole('button', { name: 'Donner mon avis' }).click();
+            await verifie(page, 'entree_avis');
+            await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+          } else await verifie(page, 'entree_avis');
           await page.getByRole('button', { name: 'Suivant' }).click();
           await verifie(page, 'entree_raison');
           await page.getByRole('button', { name: `« Argument numéro 2 du texte ${n}. »` }).click();
@@ -321,6 +328,8 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
 
         // Le texte du jour, puis l'attente de 18h et le bloc du message, avec les mots de la porte web.
         await verifie(page, 'repondre');
+        await page.getByRole('button', { name: 'Donner mon avis' }).click();
+        await attendreEcran(page, 'avis');
         await page.getByRole('button', { name: 'Favorable', exact: true }).click();
         await page.getByRole('button', { name: 'Suivant' }).click();
         await attendreEcran(page, 'raison');
@@ -328,7 +337,8 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
         await page.getByRole('button', { name: 'Valider' }).click();
         await verifie(page, 'en_attendant');
         tout = await texte(page);
-        contient(tout, ['Le message de 18h', 'Pas de relance. Ton téléphone va te demander ton accord.', 'Recevoir le message de 18h']);
+        // Le bloc, dans la carte du soir depuis le 24 décembre 2026 (lot A) : le bouton, puis la phrase courte.
+        contient(tout, ['Recevoir le message de 18h', 'Pas de relance. Ton téléphone va te demander ton accord.']);
         assert.ok(!tout.includes(m('Chaque soir à 18h, un message')), 'l’explication sans « Chaque soir à 18h » (UX, message-18h-depuis-l-icone-ux.md, point 2)');
         await capture(page, taille, '3-message');
         await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
@@ -641,7 +651,8 @@ describe('le message de 18h dans Chrome (C7)', () => {
   const versionDe = (page: Page) => page.evaluate(`document.querySelector('meta[name="elenchos-version-web"]').content`) as Promise<string>;
   const marque = (page: Page) => page.evaluate("localStorage.getItem('elenchos.message-impossible')") as Promise<string | null>;
   const compte = (page: Page, quoi: 'abonnements' | 'desabonnements' | 'demandes') => page.evaluate(`globalThis.__porteWeb.${quoi}`) as Promise<number>;
-  const leBloc = (page: Page) => page.locator('.box', { hasText: 'Le message de 18h' });
+  /** Le bloc du message de 18h, dans la carte du soir (lot A, 24 décembre 2026 : sans titre ni cadre). */
+  const leBloc = (page: Page) => page.locator('.soiree .soiree-message');
   const interrupteurDuMessage = (page: Page) => page.getByRole('switch', { name: 'Recevoir le message de 18h' });
   const versLesReglages = async (page: Page) => {
     await page.getByRole('button', { name: 'Moi' }).click();
@@ -656,6 +667,27 @@ describe('le message de 18h dans Chrome (C7)', () => {
     assert.equal(await interrupteurDuMessage(page).count(), 0, 'pas d’interrupteur');
   };
 
+  // La phrase d'accord de Chrome, celle de D-116 (point 2 g) : « te » reste. En 360 × 640, deux lignes, et l'attente ne
+  // défile pas ; le repli sans « te » (derniers-defilements-ux.md, partie 2) ne valait que si l'écran débordait.
+  test('360 × 640 : sous le bouton, « Pas de relance. Ton téléphone va te demander ton accord. » ; l’attente ne défile pas', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'a_demander' } });
+    try {
+      await o.page.setViewportSize({ width: 360, height: 640 });
+      await verifie(o.page, 'en_attendant');
+      await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+      await o.page.waitForTimeout(100);
+      const l = await o.page.evaluate(`(() => { const p = document.getElementById('message-explication'); const r = document.createRange(); r.selectNodeContents(p);
+        const lignes = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size;
+        const c = document.querySelector('section.ecran > .corps');
+        return { texte: p.textContent, lignes, deborde: c.scrollHeight - c.clientHeight }; })()`) as { texte: string; lignes: number; deborde: number };
+      assert.deepEqual(l, { texte: 'Pas de relance. Ton téléphone va te demander ton accord.', lignes: 2, deborde: 0 });
+      assert.deepEqual(await verifierEcran(o.page), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('le garde-fou, au toucher : la phrase dans le bloc, tout de suite, sans bouton ; l’abonnement retiré, rien d’envoyé ; aux ouvertures suivantes, plus de bloc', async () => {
     const srv = serveur({ depart: 'compte' });
     // Le retrait de l'abonnement ne répond jamais : la phrase ne l'attend pas.
@@ -665,8 +697,8 @@ describe('le message de 18h dans Chrome (C7)', () => {
       await verifie(page, 'en_attendant');
       await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
       await attendre(async () => (await texte(page)).includes(m(IMPOSSIBLE)), 3000);
-      // Le titre de toujours, la phrase à la place de l'explication, sans bouton ni avis.
-      assert.equal(m(await leBloc(page).innerText()).trim(), m(`Le message de 18h ${IMPOSSIBLE}`));
+      // La phrase à la place de l'explication, sans bouton ni avis.
+      assert.equal(m(await leBloc(page).innerText()).trim(), m(IMPOSSIBLE));
       assert.equal(await leBloc(page).getByRole('button').count(), 0, 'sans bouton');
       assert.ok(!(await texte(page)).includes(m('Ça n’a pas marché')));
       assert.deepEqual(await verifierEcran(page), []);
@@ -709,7 +741,7 @@ describe('le message de 18h dans Chrome (C7)', () => {
       })()`);
       await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
       await attendre(async () => (await texte(page)).includes(m(IMPOSSIBLE)));
-      assert.equal(m(await leBloc(page).innerText()).trim(), m(`Le message de 18h ${IMPOSSIBLE}`));
+      assert.equal(m(await leBloc(page).innerText()).trim(), m(IMPOSSIBLE));
       assert.ok(!(await texte(page)).includes(m('Ça n’a pas marché')));
       assert.equal(await marque(page), null, 'aucune marque');
       assert.equal(await compte(page, 'desabonnements'), 1);
@@ -824,6 +856,8 @@ describe('le message de 18h dans Chrome (C7)', () => {
       await attendre(() => srv.corpsDe('POST /api/deviner/poser').length === 1);
       await page.getByRole('button', { name: 'Valider' }).click();
       await verifie(page, 'repondre');
+      await page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(page, 'avis');
       await page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await page.getByRole('button', { name: 'Suivant' }).click();
       await attendreEcran(page, 'raison');

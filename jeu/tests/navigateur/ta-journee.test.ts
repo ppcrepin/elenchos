@@ -108,6 +108,9 @@ function retenue() {
 }
 
 /** Attend qu'une condition lue dans la page devienne vraie (on lit, on attend, on relit). */
+/** La garde après une feuille qui monte du bas : 0,6 s pendant lesquelles l'écran ignore les touchers (app.js ;
+ *  deux-touchers-choisir-ux.md). Un test qui touche juste après en attend la fin. */
+const apresLaFeuille = (page: import('playwright-core').Page) => page.waitForTimeout(650);
 async function attendre(condition: () => Promise<boolean>, delaiMs = 5000): Promise<void> {
   const fin = Date.now() + delaiMs;
   while (!(await condition())) {
@@ -145,10 +148,10 @@ describe('la frise du jour', () => {
     try {
       await attendreEcran(o.page, 'deviner');
       assert.deepEqual(await lireFrise(o.page), {
-        stations: ['station en_cours', 'station fait', 'station soir'], ronds: ['1', '', ''],
-        lu: 'Ta journée. Deviner : en cours. Répondre : fait. 18h : à venir.',
+        stations: ['station en_cours', 'station fait', 'station soir'], ronds: ['1', '', '18h'],
+        lu: 'Ta journée. Deviner : en cours. Répondre : fait. Révélation à 18h.',
       });
-      assert.equal(await o.page.getByRole('img', { name: 'Ta journée. Deviner : en cours. Répondre : fait. 18h : à venir.' }).count(), 1);
+      assert.equal(await o.page.getByRole('img', { name: 'Ta journée. Deviner : en cours. Répondre : fait. Révélation à 18h.' }).count(), 1);
       assert.equal(await o.page.locator('.frise [role="group"]').count(), 0);
       assert.deepEqual(o.erreurs, []);
     } finally {
@@ -163,7 +166,8 @@ describe('En attendant 18h (2.5)', () => {
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'en_attendant');
-      const lien = o.page.locator('.box').getByRole('button', { name: 'Voir mon portrait ›' });
+      // Sous la phrase du jour, sans cadre depuis le 24 décembre 2026 (lot A).
+      const lien = o.page.locator('.phrase-du-jour').getByRole('button', { name: 'Voir mon portrait ›' });
       assert.equal(await lien.count(), 1);
       await lien.click();
       await attendreEcran(o.page, 'moi');
@@ -332,10 +336,15 @@ describe('le créateur, après Inviter (onboarding.md, étape 6)', () => {
         assert.equal(await o.page.locator('.band', { hasText: 'Ton cercle Les Martin est créé.' }).count(), 1);
         assert.deepEqual(await verifierEcran(o.page), []);
         const tout = await texte(o.page);
-        // En haut, sous la frise, puis la bannière de 1.12 et le texte du jour.
-        assert.ok(tout.indexOf('Ton cercle Les Martin est créé.') < tout.indexOf('Rien à deviner pour l’instant'), tout);
-        // Un choix de position redessine l'écran : le bandeau reste.
+        // En haut, sous la frise, puis le bandeau du cercle de moins de trois membres (1.12) et le texte du jour.
+        assert.ok(tout.indexOf('Ton cercle Les Martin est créé.') < tout.indexOf('Il faut trois joueurs pour deviner.'), tout);
+        // L'avis, puis le retour au texte, redessinent l'écran (trois écrans depuis le 24 décembre 2026, D-114) : le
+        // bandeau reste.
+        await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+        await attendreEcran(o.page, 'avis');
         await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+        await o.page.getByRole('button', { name: '← Relire le texte' }).click();
+        await attendreEcran(o.page, 'repondre');
         assert.equal(await o.page.locator('.band', { hasText: 'Ton cercle Les Martin est créé.' }).count(), 1);
         if (ensuite === 'un autre onglet') {
           // Un autre onglet, puis le retour : Aujourd'hui est relu, le bandeau ne revient pas.
@@ -359,6 +368,82 @@ describe('le créateur, après Inviter (onboarding.md, étape 6)', () => {
     });
   }
 
+  // Aujourd'hui sur Deviner : le bandeau attend Répondre, puis vit le temps d'un Aujourd'hui (lotA-revue-reponses-ux.md, 2 c).
+  test('5.1, puis Inviter, puis « Plus tard », Aujourd’hui sur Deviner : pas de bandeau ; il attend Répondre, puis part', async () => {
+    let valide = false;
+    const srv = serveur({
+      etat: { ...ETAT, parcours: { etape: 'nommer_cercle', premierCercle: true } }, apresCreation: ETAT,
+      aujourdhui: () => enveloppe(valide ? REPONDRE : DEVINER),
+    });
+    const api = (d: Demande) => {
+      if (d.route !== 'POST /api/deviner/valider') return srv.repondre(d);
+      valide = true;
+      return enveloppe(REPONDRE);
+    };
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api });
+    try {
+      await attendreEcran(o.page, 'nommer_cercle');
+      await o.page.getByLabel('Nom du cercle').fill('Les Martin');
+      await o.page.getByRole('button', { name: 'Créer le cercle' }).click();
+      await o.page.waitForSelector('section[data-ecran="inviter"] b');
+      await o.page.getByRole('button', { name: 'Plus tard', exact: true }).click();
+      await attendreEcran(o.page, 'deviner');
+      await o.page.waitForSelector('.guess');
+      await new Promise((r) => setTimeout(r, 200));
+      assert.equal(await o.page.locator('.band', { hasText: 'est créé' }).count(), 0, 'pas sur Deviner');
+      // « Valider » : l'état relu, Aujourd'hui rechargé, Répondre ; le bandeau s'y affiche.
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await attendreEcran(o.page, 'repondre');
+      await attendre(async () => (await o.page.locator('.band', { hasText: 'Ton cercle Les Martin est créé.' }).count()) === 1);
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
+      await o.page.getByRole('button', { name: '← Relire le texte' }).click();
+      await attendreEcran(o.page, 'repondre');
+      assert.equal(await o.page.locator('.band', { hasText: 'Ton cercle Les Martin est créé.' }).count(), 1, 'redessiné sans recharger : il reste');
+      // Le chargement suivant l'efface.
+      const avant = srv.compte('GET /api/aujourdhui');
+      await o.page.evaluate(`window.dispatchEvent(new Event('online'))`);
+      await attendre(async () => srv.compte('GET /api/aujourdhui') > avant);
+      await attendre(async () => (await o.page.locator('.band', { hasText: 'est créé' }).count()) === 0);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  // Sur l'attente, la phrase prend la ligne de l'en-tête, à la place de « Aujourd'hui · {jour} », caramel et gras
+  // (lotA-trois-defilements-ux.md, cas 3 ; lotA-deux-coupes-da.md, cas 3) ; le titre reste pour VoiceOver. Elle vit
+  // comme sur Répondre : le chargement suivant l'efface.
+  test('5.1, puis Inviter, puis « Plus tard », Aujourd’hui sur l’attente : « Ton cercle Les Martin est créé. » dans la ligne de l’en-tête', async () => {
+    const srv = serveur({ etat: { ...ETAT, parcours: { etape: 'nommer_cercle', premierCercle: true } }, apresCreation: ETAT, aujourdhui: () => enveloppe(ATTENTE) });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    const enTete = () => o.page.evaluate(`(() => { const hd = document.querySelector('section.ecran .corps > .hd');
+      const t = document.createElement('span'); t.style.color = 'var(--caramel)'; document.body.append(t); const caramel = getComputedStyle(t).color; t.remove();
+      const a = hd.querySelector('.entete-arrivee');
+      return { arrivee: a ? [a.textContent, getComputedStyle(a).color === caramel && getComputedStyle(a).fontWeight === '700'] : null,
+        titreVu: !hd.querySelector('h1').classList.contains('cache-a-l-oeil'), bandes: document.querySelectorAll('section.ecran .band').length }; })()`);
+    try {
+      await attendreEcran(o.page, 'nommer_cercle');
+      await o.page.getByLabel('Nom du cercle').fill('Les Martin');
+      await o.page.getByRole('button', { name: 'Créer le cercle' }).click();
+      await o.page.waitForSelector('section[data-ecran="inviter"] b');
+      await o.page.getByRole('button', { name: 'Plus tard', exact: true }).click();
+      await attendreEcran(o.page, 'en_attendant');
+      await attendre(async () => (await o.page.locator('.hd > .entete-arrivee').count()) === 1);
+      assert.deepEqual(await enTete(), { arrivee: ['Ton cercle Les Martin est créé.', true], titreVu: false, bandes: 0 });
+      assert.deepEqual(await verifierEcran(o.page), []);
+      // Le chargement suivant l'efface ; le titre revient.
+      const avant = srv.compte('GET /api/aujourdhui');
+      await o.page.evaluate(`window.dispatchEvent(new Event('online'))`);
+      await attendre(async () => srv.compte('GET /api/aujourdhui') > avant);
+      await attendre(async () => (await o.page.locator('.hd > .entete-arrivee').count()) === 0);
+      assert.deepEqual(await enTete(), { arrivee: null, titreVu: true, bandes: 0 });
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('« + Créer un cercle » de 5.6, puis « Plus tard » : retour sur Le Cercle, sans bandeau sur Aujourd’hui', async () => {
     const srv = serveur({ aujourdhui: () => enveloppe(REPONDRE) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
@@ -369,6 +454,7 @@ describe('le créateur, après Inviter (onboarding.md, étape 6)', () => {
       await o.page.getByRole('button', { name: 'Les Martin' }).click();
       await o.page.getByRole('button', { name: '+ Créer un cercle' }).click();
       await attendreEcran(o.page, 'nommer_cercle');
+      await apresLaFeuille(o.page);
       await o.page.getByLabel('Nom du cercle').fill('Les Martin');
       await o.page.getByRole('button', { name: 'Créer le cercle' }).click();
       await o.page.waitForSelector('section[data-ecran="inviter"] b');
@@ -456,6 +542,8 @@ describe('la session change : rien de l’ancienne ne reste', () => {
     const o = await ouvrirPage({ pont: { jeton: 'A'.repeat(43) }, api });
     try {
       await attendreEcran(o.page, 'repondre');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       assert.equal(await o.page.locator('[aria-pressed="true"]').count(), 1);
       etat = DEHORS;
@@ -463,7 +551,10 @@ describe('la session change : rien de l’ancienne ne reste', () => {
       await attendreEcran(o.page, 'accueil');
       etat = ETAT;
       await relire(o.page);
+      // La session suivante repart du texte, et son avis n'a rien de choisi.
       await attendreEcran(o.page, 'repondre');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
       await new Promise((r) => setTimeout(r, 300));
       assert.deepEqual(await o.page.locator('[aria-pressed="true"]').allInnerTexts(), [], 'rien de choisi');
     } finally {
@@ -487,6 +578,8 @@ describe('la session change : rien de l’ancienne ne reste', () => {
     const o = await ouvrirPage({ pont: { jeton: 'A'.repeat(43) }, api });
     try {
       await attendreEcran(o.page, 'repondre');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await o.page.getByRole('button', { name: 'Suivant' }).click();
       await attendreEcran(o.page, 'raison');
@@ -505,6 +598,8 @@ describe('la session change : rien de l’ancienne ne reste', () => {
       await o.page.evaluate(`window.dispatchEvent(new Event('online'))`);
       await new Promise((r) => setTimeout(r, 500));
       assert.equal(envois.length, 1, 'rien n’est reparti');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
       assert.deepEqual(await o.page.locator('[aria-pressed="true"]').allInnerTexts(), []);
     } finally {
       await o.fermer();

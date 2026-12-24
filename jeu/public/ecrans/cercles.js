@@ -16,6 +16,8 @@
 //   dit aussi, une fois, « Ton cercle {nom} est créé. » au créateur que « Plus tard » ou « Retour » ramène d'Inviter
 //   (23 décembre 2026 ; onboarding.md, étape 6 ; docs/etape-6/rapports/premier-jour-ux.md, partie 2). Sur 1.13, En
 //   attendant pose la même phrase que le second, suivie de la raison d'inviter (ecrans/repondre.js, même jour).
+// - `ligneArrivee(a, g, cachee)` : les deux mêmes phrases, sur l'attente, dans la ligne de l'en-tête
+//   (lotA-trois-defilements-ux.md, cas 3).
 // Le cercle vu (lot 5 du jeu entier, D-110 ; CONTRAT.md, 2.6 et 2.10), par-dessus l'onglet, comme Inviter
 // (`memoire.sous`), sans rien changer à app.js :
 // - toucher le visage d'un proche ouvre son écran (4.3, `POST /api/proche`) ; toucher le sien ouvre Moi (E3) ;
@@ -103,10 +105,11 @@ const memoire = {
   /** Les bandeaux déjà notés comme vus pendant cette ouverture de l'application (un seul envoi chacun). */
   vus: new Set(/** @type {string[]} */ ([])),
   /** Le cercle que le joueur vient de créer depuis 5.1 (`nommer_cercle`), pour « Ton cercle {nom} est créé. » en haut
-   *  d'Aujourd'hui, une fois (23 décembre 2026). `charge` : Aujourd'hui a déjà été chargé avec lui ; le chargement
-   *  suivant l'efface (`avancerBandeauCree`), comme le serveur efface « Tu as rejoint {nom}. » une fois vu. Gardé dans la
-   *  mémoire du script seulement (P-11).
-   *  @type {null | { nom: string, charge: boolean }} */
+   *  d'Aujourd'hui, une fois (23 décembre 2026). `charge` : Aujourd'hui a déjà été chargé avec lui ; `affiche` : il
+   *  s'est affiché depuis, sur Répondre ou l'attente (jamais sur Deviner : lotA-revue-reponses-ux.md, 2 c) ; le
+   *  chargement suivant l'efface (`avancerBandeauCree`), comme le serveur efface « Tu as rejoint {nom}. » une fois vu.
+   *  Gardé dans la mémoire du script seulement (P-11) : l'application fermée avant Répondre le perd.
+   *  @type {null | { nom: string, charge: boolean, affiche: boolean }} */
   cree: null,
   /** Un geste de ce module est en cours : ses boutons attendent. */
   occupe: false,
@@ -206,7 +209,7 @@ async function creerCercle(g, versAujourdhui) {
     memoire.choisi = cercle.id;
     memoire.feuille = false;
     memoire.sous = { sorte: 'inviter', cercle: cercle.id, depuis: versAujourdhui ? 'aujourdhui' : 'cercle', ecran: null, lien: null, envoye: false, avis: null };
-    memoire.cree = versAujourdhui ? { nom: cercle.nom, charge: false } : null;
+    memoire.cree = versAujourdhui ? { nom: cercle.nom, charge: false, affiche: false } : null;
     g.choisirOnglet('cercle');
     await g.actualiser();
   });
@@ -986,8 +989,11 @@ function visageDuCercle(g, c, m) {
 function dessinerLeCercle(vue, g, onglets, c) {
   const K = M.cercle;
   const n = c.membres.length;
+  // La marque `data-ouvre` : le bouton change de nom quand on change de cercle (« Famille ▾ », puis « Amis ▾ ») ; la main
+  // le retrouve à sa marque après la feuille, et au dessin du cercle chargé (app.js, `retrouverOuvreur` ; revue de code
+  // du quatrième tour du lot A, constat 2).
   const nom = h('button', { type: 'button', classe: 'plain', 'aria-haspopup': 'dialog', 'aria-expanded': memoire.feuille ? 'true' : 'false',
-    geste: () => { memoire.feuille = true; g.rendre(); } }, c.cercle.nom, h('span', { 'aria-hidden': 'true' }, ' ▾'));
+    'data-ouvre': 'tes-cercles', geste: () => { memoire.feuille = true; g.rendre(); } }, c.cercle.nom, h('span', { 'aria-hidden': 'true' }, ' ▾'));
   const inviter = () => ouvrirInviter(g, c.cercle.id);
   return ecran({
     nom: 'cercle',
@@ -1039,34 +1045,72 @@ export function ongletCercle(vue, g, onglets) {
 // Aujourd'hui : les deux bandeaux que donne la journée (1.12, 1.13, 5.10), pour les écrans des étapes (2-5, 2-6)
 
 /** « Tu as rejoint {nom}. », une seule fois (1.12) : noté vu dès qu'il s'affiche. null s'il n'y a rien à dire. Pour qui
- *  vient de créer son cercle depuis 5.1, à la même place : « Ton cercle {nom} est créé. » (23 décembre 2026).
+ *  vient de créer son cercle depuis 5.1, à la même place : « Ton cercle {nom} est créé. » (23 décembre 2026). Sur
+ *  Répondre et l'attente seulement : Deviner ne l'appelle pas (lotA-revue-reponses-ux.md, 2 c), et le serveur redonne
+ *  « Tu as rejoint » tant qu'il n'est pas noté vu.
  *  @param {Aujourdhui} a @param {Gestes} g @returns {HTMLElement | null} */
 export function bandeauArrivee(a, g) {
-  if (a.arrivee === null) return bandeauCree();
-  const cercle = a.arrivee.cercle.id;
-  const cle = `arrivee:${cercle}`;
-  if (!memoire.vus.has(cle)) {
-    memoire.vus.add(cle);
-    void g.appeler('POST /api/vu', { objet: 'arrivee', cercle });
-  }
-  return band(remplir(M.cercle.arrivee, { nom: a.arrivee.cercle.nom }));
+  const x = phraseArrivee(a, g);
+  if (x === null) return null;
+  x.montree();
+  return band(x.phrase);
 }
 
-/** « Ton cercle {nom} est créé. », une fois : sur Aujourd'hui, dès son premier dessin après la création, et tant que
- *  l'écran se redessine sans recharger (un choix de position, la raison puis « Changer ma position »). Le dessin ne
- *  change rien : c'est le chargement qui l'efface (`avancerBandeauCree`). Rien n'est envoyé au serveur.
- *  @returns {HTMLElement | null} */
-function bandeauCree() {
-  return memoire.cree === null ? null : band(remplir(M.cercle.cree, { nom: memoire.cree.nom }));
+/**
+ * Sur l'attente, « Tu as rejoint {nom}. » ou « Ton cercle {nom} est créé. » prend la ligne de l'en-tête, à la place de
+ * « Aujourd'hui · {jour} » (lotA-trois-defilements-ux.md, cas 3) ; le titre reste pour VoiceOver. La voix du jeu, caramel
+ * et gras, jamais la bande du réseau (lotA-deux-coupes-da.md, cas 3 ; style.css, `.entete-arrivee`). L'ordre de la ligne
+ * (revue de Cohérence, partie 2) : le message du réseau ou du serveur muet, puis cette phrase, puis le titre. Quand le
+ * message du réseau tient la ligne (`cachee`), la phrase n'est ni montrée ni notée vue : elle attend dans la mémoire de
+ * l'écran, et se montre au dessin suivant, le réseau revenu. Si l'application se ferme avant : « Tu as rejoint {nom}. »
+ * revient au chargement suivant, le serveur la renvoyant tant qu'elle n'est pas notée vue (tests/navigateur/
+ * bout-en-bout.test.ts) ; « Ton cercle {nom} est créé. », gardée dans la seule mémoire de l'écran, se perd (limite
+ * connue, P-11). null s'il n'y a rien à dire, ou si elle attend.
+ * @param {Aujourdhui} a @param {Gestes} g @param {boolean} cachee @returns {HTMLElement | null}
+ */
+export function ligneArrivee(a, g, cachee) {
+  const x = phraseArrivee(a, g);
+  if (x === null || cachee) return null;
+  x.montree();
+  return h('p', { classe: 'entete-arrivee' }, x.phrase);
 }
 
-/** À chaque chargement d'un onglet du jeu (ecrans/aujourdhui.js) : le bandeau « créé » vit le temps d'un Aujourd'hui.
- *  Le premier chargement d'Aujourd'hui le garde ; le suivant (« Valider », le retour au premier plan), ou celui d'un
- *  autre onglet après lui, l'efface. Avant Aujourd'hui (Inviter, sur Le Cercle), il attend. @param {boolean} surAujourdhui */
+/** La phrase d'arrivée, ou de création, et ce qui la note montrée. null s'il n'y a rien à dire.
+ *  @param {Aujourdhui} a @param {Gestes} g @returns {{ phrase: string, montree: () => void } | null} */
+function phraseArrivee(a, g) {
+  const ar = a.arrivee;
+  if (ar === null) return phraseCree();
+  return {
+    phrase: remplir(M.cercle.arrivee, { nom: ar.cercle.nom }),
+    montree: () => {
+      const cercle = ar.cercle.id;
+      const cle = `arrivee:${cercle}`;
+      if (memoire.vus.has(cle)) return;
+      memoire.vus.add(cle);
+      void g.appeler('POST /api/vu', { objet: 'arrivee', cercle });
+    },
+  };
+}
+
+/** « Ton cercle {nom} est créé. », une fois : sur Répondre ou l'attente, dès son premier dessin après la création, et
+ *  tant que l'écran se redessine sans recharger (l'avis puis « ← Relire le texte », la raison puis « Changer »). Un
+ *  dessin après un chargement le note affiché ; c'est le chargement suivant qui l'efface (`avancerBandeauCree`). Rien
+ *  n'est envoyé au serveur.
+ *  @returns {{ phrase: string, montree: () => void } | null} */
+function phraseCree() {
+  const c = memoire.cree;
+  if (c === null) return null;
+  return { phrase: remplir(M.cercle.cree, { nom: c.nom }), montree: () => { if (c.charge) c.affiche = true; } };
+}
+
+/** À chaque chargement d'un onglet du jeu (ecrans/aujourdhui.js) : le bandeau « créé » vit le temps d'un Aujourd'hui
+ *  où il s'est affiché. Le premier chargement d'Aujourd'hui le garde ; une fois affiché, le suivant (« Valider », le
+ *  retour au premier plan), ou celui d'un autre onglet, l'efface. Avant Aujourd'hui (Inviter, sur Le Cercle), et tant
+ *  qu'Aujourd'hui est sur Deviner, il attend (lotA-revue-reponses-ux.md, 2 c). @param {boolean} surAujourdhui */
 export function avancerBandeauCree(surAujourdhui) {
   const c = memoire.cree;
   if (c === null) return;
-  if (c.charge) memoire.cree = null;
+  if (c.affiche) memoire.cree = null;
   else if (surAujourdhui) c.charge = true;
 }
 

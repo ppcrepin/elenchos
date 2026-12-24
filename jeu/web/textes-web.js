@@ -51,15 +51,20 @@ export const WEB = Object.freeze({
    *  Mots d'UX ; `rienAffiche` : la ligne qui vient si Chrome n'a rien montré au bout de quelques secondes (UX, parcours,
    *  « Quand demander l'accord ») ; `impossible` : le garde-fou de natif-web.js, un navigateur qui se dit Chrome mais
    *  dont l'abonnement n'est pas chez Google (UX, porte-web-garde-fou-ux.md, partie 1). Elle vient dans le bloc, à la
-   *  place de l'explication, sans bouton, sous le titre de toujours ; et dans les Réglages, à la place de l'interrupteur.
-   *  `explication` : vraie dans un onglet comme dans l'icône, quelle que soit la fenêtre qui demande l'accord, celle de
-   *  Chrome ou celle du téléphone (UX, message-18h-depuis-l-icone-ux.md, point 2 ; avant : « Chaque soir à 18h, un
-   *  message : la révélation t’attend. » devant). Les mots de D-116 (point 2 g), ceux aussi de la ligne d'accord des
-   *  Réglages : « Ton téléphone va te demander ton accord. ». Le repli d'UX, « va demander » sans « te », ne valait que
-   *  s'il faisait tenir l'écran en 360 × 640. Mesuré sur cette branche, dans Chromium (24 décembre 2026) : l'une et
-   *  l'autre phrase prennent deux lignes ; l'attente tient sans « déjà joué » (640 px sur 640) ; avec trois pseudos de 24
-   *  signes au « déjà joué », elle déborde de 90 px (666 pour 576 sous le titre) avec l'une comme avec l'autre. Le repli
-   *  ne gagne rien. `refuseIcone`,
+   *  place de l'explication, sans bouton ; et dans les Réglages, à la place de l'interrupteur. Depuis le 24 décembre
+   *  2026 (lot A ; docs/etape-6/rapports/aujourdhui-revu-ux-da.md, partie 1.6), le bloc est dans la carte du soir, sans
+   *  titre. `explication` prévient de la fenêtre d'accord, qui suit le toucher (accord-message-prevenir-ux.md, partie
+   *  1.3). Elle est vraie dans un onglet comme dans l'icône, quelle que soit la fenêtre qui demande l'accord, celle de
+   *  Chrome ou celle du téléphone : elle ne nomme pas Chrome (UX, message-18h-depuis-l-icone-ux.md, point 2 ;
+   *  chrome-depuis-l-icone-notifications.md, partie 2, « Une phrase voisine » ; avant : « Chaque soir à 18h, un
+   *  message : la révélation t’attend. » devant). Les mots de D-116 (point 2 g), comme sur l'iPhone, et ceux de la ligne
+   *  d'accord des Réglages : « Ton téléphone va te demander ton accord. ». Le repli d'UX, « va demander » sans « te »
+   *  (derniers-defilements-ux.md, partie 2), ne valait que s'il faisait tenir l'écran en 360 × 640. Deux mesures l'ont
+   *  écarté, chacune sur sa branche. Sur `main` (24 décembre 2026, l'attente d'avant le lot A) : l'une et l'autre phrase
+   *  prennent deux lignes, et l'attente déborde autant avec l'une qu'avec l'autre quand trois pseudos de 24 signes sont
+   *  au « déjà joué ». Au lot A (quatrième tour, la carte du soir) : la phrase prend deux lignes, l'attente ne défile
+   *  pas, il restait 171 px. Le repli ne gagne rien (tranché par délégation le 24 décembre 2026 ; les deux textes réunis
+   *  à l'intégration 3). `refuseIcone`,
    *  `rienAfficheIcone` : dans la fenêtre de l'icône, qui n'a pas de barre d'adresse (`depuisLIcone`, natif-web.js), à
    *  la place de `refuse` et `rienAffiche` (même rapport, point 1). `infos` : le nom que la lecture d'écran donne au
    *  signe ⓘ, le libellé de Google. */

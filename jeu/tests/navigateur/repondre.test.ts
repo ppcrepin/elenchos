@@ -2,8 +2,10 @@
 // du serveur : 2.3 puis 2.4 puis 2.5 aux deux tailles et dans les trois palettes ; 1.12 et 5.12 (rien à deviner) ;
 // 1.13 (cercle incomplet, « Inviter un proche ») ; le refus après 18h ; la réponse prise en retard ; une réponse qui
 // ne part pas (N18), renvoyée une fois au retour du réseau ; le bloc N10 du message de 18h ; un jour sans texte.
-// Depuis le 23 décembre 2026 (docs/etape-6/rapports/premier-jour-ux.md, partie 2) : la frise du jour, la bannière de
-// 5.12 revenue, « C'est fait pour aujourd'hui. » et « Voir mon portrait › » sur 2.5, la raison d'inviter sur 1.13.
+// Depuis le 23 décembre 2026 (docs/etape-6/rapports/premier-jour-ux.md, partie 2) : la frise du jour, la phrase de
+// 5.12 revenue, « Voir mon portrait › » sur 2.5, la raison d'inviter sur 1.13. Depuis le 24 décembre (lot A ;
+// aujourdhui-revu-ux-da.md, partie 1.4) : la carte du soir et sa question, « Hugo et Inès ont déjà joué. », la phrase
+// courte du message de 18h ; les variantes, la frise, VoiceOver et l'écran d'un bloc sont dans aujourdhui-attente.test.ts.
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
 // bouton, aucun « % ») ; rien ne part ailleurs que vers le serveur ; le compte à rebours ne lit que l'horloge du
 // serveur ; les mots sont ceux de textes/.
@@ -12,7 +14,8 @@ import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Aujourdhui, EtapeEnAttendant, EtapeRepondre, Etat, ReponseFaite } from '../../src/contrat.ts';
 import {
-  attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme,
+  attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Taille,
+  type Theme,
 } from './harnais.ts';
 
 after(fermerLesNavigateurs);
@@ -40,7 +43,7 @@ const aRepondre = (etape: Partial<EtapeRepondre> = {}, o: Partial<Aujourdhui> = 
 const enAttendant = (etape: Partial<EtapeEnAttendant> = {}, o: Partial<Aujourdhui> = {}): Aujourdhui => ({
   jour: 'jeudi', repere: { deviner: 'fait', repondre: 'fait', cercles: [] }, bandeau: null, arrivee: null, revoirRevelation: null,
   etape: {
-    type: 'en_attendant', phraseDuJour: PHRASE, compteARebours: 'revelation',
+    type: 'en_attendant', phraseDuJour: PHRASE, compteARebours: 'revelation', ceSoir: 'cartes',
     dejaJoue: [{ cercle: 'Famille', visages: [v('m-hugo', 'Hugo', 'H'), v('m-ines', 'Inès', 'I')] }], ...etape,
   },
   ...o,
@@ -88,6 +91,8 @@ function serveur(o: {
 
 const texte = async (page: import('playwright-core').Page) => (await page.locator('#application').innerText()).replace(/\s+/g, ' ');
 /** Un mot dans le texte de l'écran : les étiquettes sont en capitales par le style (`text-transform`), d'où la casse ignorée. */
+/** Les espaces insécables de la typographie (composants.js, `typographier`) lus comme des espaces ordinaires. */
+const un = (x: string) => x.replace(/\s+/g, ' ').trim();
 const dedans = (tout: string, mot: string) => tout.toLocaleLowerCase('fr').includes(mot.replace(/\s+/g, ' ').toLocaleLowerCase('fr'));
 
 /** Attend qu'une condition lue dans la page devienne vraie (on lit, on attend, on relit). */
@@ -99,8 +104,13 @@ async function attendre(condition: () => Promise<boolean>, delaiMs = 5000): Prom
   }
 }
 
-/** Choisir une position, puis « Suivant », puis une raison. */
+/** Depuis le texte (trois écrans depuis le 24 décembre 2026, D-114, point 1) : « Donner mon avis », une position,
+ *  « Suivant », puis une raison. Depuis l'écran de l'avis, les mêmes gestes sans le premier. */
 async function choisir(page: import('playwright-core').Page, position: string, raison: string) {
+  if (await page.locator('section.ecran[data-ecran="repondre"]').count() > 0) {
+    await page.getByRole('button', { name: 'Donner mon avis' }).click();
+    await attendreEcran(page, 'avis');
+  }
   await page.getByRole('button', { name: position, exact: true }).click();
   await page.getByRole('button', { name: 'Suivant' }).click();
   await attendreEcran(page, 'raison');
@@ -110,24 +120,38 @@ async function choisir(page: import('playwright-core').Page, position: string, r
 describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
   for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
     for (const theme of ['clair', 'sombre', 'soir'] as Theme[]) {
-      test(`${taille}, ${theme} : le texte, la position, la raison, « Valider », puis l’attente de 18h`, async () => {
+      test(`${taille}, ${theme} : le texte, puis l’avis, puis la raison, « Valider », puis l’attente de 18h`, async () => {
         const srv = serveur({ avant: aRepondre(), apres: enAttendant() });
         const o = await ouvrirPage({ taille, theme, pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
         try {
           await attendreEcran(o.page, 'repondre');
           assert.deepEqual(await verifierEcran(o.page), []);
           const t23 = await texte(o.page);
+          // Le premier écran : le texte seul, d'un bloc, puis « Donner mon avis » (D-114, point 1).
           for (const mot of ['Aujourd’hui · jeudi', 'Un vrai texte de l’Assemblée nationale · auteur masqué', TEXTE.titre, ...TEXTE.lignes,
-            'Résumé et raisons rédigés avec une IA, d’après le texte et les débats.', 'Ton avis ?', 'Très défavorable', 'Très favorable']) {
+            'Résumé et raisons rédigés avec une IA, d’après le texte et les débats.', 'Donner mon avis']) {
             assert.ok(dedans(t23, mot), `${mot} dans « ${t23} »`);
           }
-          // La mention IA est sous les trois lignes, avant « Ton avis ? » (mots-etape2.md, partie 9).
-          assert.ok(t23.indexOf('L’essai durerait deux ans.') < t23.indexOf('Résumé et raisons') && t23.indexOf('Résumé et raisons') < t23.indexOf('Ton avis ?'));
-          // « Suivant » attend une position.
-          assert.equal(await o.page.getByRole('button', { name: 'Suivant' }).getAttribute('aria-disabled'), 'true');
+          // La mention IA est sous les trois lignes (mots-etape2.md, partie 9) ; « Ton avis ? » est l'écran suivant.
+          assert.ok(t23.indexOf('L’essai durerait deux ans.') < t23.indexOf('Résumé et raisons'));
+          for (const mot of ['Ton avis ?', 'Très défavorable', 'Suivant']) assert.ok(!dedans(t23, mot), `${mot} pas sur l’écran du texte`);
           // L'écran Répondre est signalé une fois au serveur (règle 6).
           await attendre(async () => srv.corpsDe('POST /api/repondre/ouvrir').length === 1);
           assert.deepEqual(srv.corpsDe('POST /api/repondre/ouvrir'), [{ texte: 'T05' }]);
+
+          // Le deuxième : « ← Relire le texte », la frise, le titre en rappel, « Ton avis ? », les cinq positions.
+          await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+          await attendreEcran(o.page, 'avis');
+          assert.deepEqual(await verifierEcran(o.page), []);
+          const tAvis = await texte(o.page);
+          for (const mot of ['← Relire le texte', TEXTE.titre, 'Ton avis ?', 'Très défavorable', 'Défavorable', 'Neutre', 'Favorable', 'Très favorable']) {
+            assert.ok(dedans(tAvis, mot), `${mot} dans « ${tAvis} »`);
+          }
+          for (const mot of [...TEXTE.lignes, 'Résumé et raisons']) assert.ok(!dedans(tAvis, mot), `${mot} pas sur l’écran de l’avis`);
+          assert.equal(await o.page.locator('section.ecran .corps > .frise').count(), 1, 'la frise sur l’avis');
+          assert.equal(await o.page.locator('section.ecran .corps > .titre-rappel').innerText(), TEXTE.titre);
+          // « Suivant » attend une position.
+          assert.equal(await o.page.getByRole('button', { name: 'Suivant' }).getAttribute('aria-disabled'), 'true');
 
           await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
           assert.equal(await o.page.getByRole('button', { name: 'Favorable', exact: true }).getAttribute('aria-pressed'), 'true');
@@ -135,11 +159,19 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
           await attendreEcran(o.page, 'raison');
           assert.deepEqual(await verifierEcran(o.page), []);
           const t24 = await texte(o.page);
-          for (const mot of ['← Changer ma position', 'Caméras intelligentes dans les gares · Ton avis : Favorable', 'Qu’est-ce qui a le plus pesé ?',
+          for (const mot of ['Ton avis : Favorable', 'Changer', 'Qu’est-ce qui a le plus pesé ?',
             '« Une alerte plus rapide peut éviter un drame. »', 'Aucune de ces raisons', 'Ta réponse sera définitive.']) {
             assert.ok(dedans(t24, mot), `${mot} dans « ${t24} »`);
           }
           assert.ok(!t24.includes('Résumé et raisons'), 'pas de mention IA sur l’écran de la raison');
+          // Un écran de passage (D-114, point 1) : ni frise ni titre ; l'avis et « Changer » sur une rangée ; en bas, « Ta
+          // réponse sera définitive. », la ligne d'avis (vide, à sa place), puis « Valider », le dernier
+          // (repondre-deviner-construits-ux-da.md, point 2).
+          assert.equal(await o.page.locator('section.ecran .frise').count(), 0, 'pas de frise sur la raison');
+          assert.ok(!dedans(t24, TEXTE.titre), 'pas de titre sur la raison');
+          assert.deepEqual((await o.page.locator('.corps > .rappel > *').allInnerTexts()).map(un), ['Ton avis : Favorable', 'Changer']);
+          assert.deepEqual(await o.page.locator('section.ecran .bas > *').evaluateAll((l) => l.map((e) => e.textContent)),
+            ['Ta réponse sera définitive.', '', 'Valider']);
           assert.equal(await o.page.getByRole('button', { name: 'Valider' }).getAttribute('aria-disabled'), 'true');
           await o.page.getByRole('button', { name: '« Les agents ne peuvent pas tout voir. »' }).click();
           await o.page.getByRole('button', { name: 'Valider' }).click();
@@ -147,20 +179,30 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
           await attendreEcran(o.page, 'en_attendant');
           assert.deepEqual(await verifierEcran(o.page), []);
           const t25 = await texte(o.page);
-          for (const mot of ['Aujourd’hui · jeudi', 'Ta phrase du jour', PHRASE, 'Révélation dans 8 h 00', 'Déjà joué aujourd’hui :', 'Hugo', 'Inès',
-            'Le message de 18h', 'Chaque soir à 18h, un message : la révélation t’attend. Pas de relance.', 'Recevoir le message de 18h']) {
+          for (const mot of ['Aujourd’hui · jeudi', 'Qui avait dit quoi ?', 'Révélation à 18h, dans 8 h 00', 'Recevoir le message de 18h',
+            'Pas de relance. Ton iPhone va te demander ton accord.', PHRASE, 'Voir mon portrait ›', 'Hugo et Inès ont déjà joué.']) {
             assert.ok(dedans(t25, mot), `${mot} dans « ${t25} »`);
           }
-          // La frise, tout fait, 18h allumé ; le titre, puis « Voir mon portrait › » sous la phrase (premier-jour-ux.md, 2).
+          // Partis le 24 décembre 2026 (aujourdhui-revu-ux-da.md, partie 1.4) : le titre, l'étiquette de la phrase, celle
+          // de « Déjà joué », le titre du bloc du message ; puis « Un message chaque soir. », quand la phrase qui prévient
+          // de la fenêtre est revenue (accord-message-prevenir-ux.md).
+          for (const mot of ['C’est fait pour aujourd’hui.', 'Ta phrase du jour', 'Déjà joué aujourd’hui', 'Un message chaque soir.']) {
+            assert.ok(!dedans(t25, mot), `${mot} parti de « ${t25} »`);
+          }
+          assert.equal(await o.page.locator('section.ecran .corps :is(.label, .box, .banner)').count(), 0, 'ni étiquette ni cadre');
+          // La frise, tout fait, 18h allumé ; dans l'ordre : la question, le compte à rebours, le bouton, la phrase du jour,
+          // « Voir mon portrait › », qui a déjà joué.
           assert.deepEqual(await lireFrise(o.page), {
-            stations: ['station fait', 'station fait', 'station soir prochaine'], ronds: ['', '', ''],
-            lu: 'Ta journée. Deviner : fait. Répondre : fait. 18h : à venir.',
+            stations: ['station fait', 'station fait', 'station soir prochaine'], ronds: ['', '', '18h'],
+            lu: 'Ta journée. Deviner : fait. Répondre : fait. Révélation à 18h.',
           });
-          assert.ok(dedans(t25, 'C’est fait pour aujourd’hui.') && dedans(t25, 'Voir mon portrait ›'), t25);
-          const minuscules = t25.toLocaleLowerCase('fr');
-          assert.ok(minuscules.indexOf('c’est fait pour aujourd’hui.') < minuscules.indexOf('ta phrase du jour'), t25);
-          // Un seul visage par membre, sans nom de cercle quand il n'y en a qu'un.
-          assert.deepEqual(await o.page.locator('.faces .face .nom').allInnerTexts(), ['Hugo', 'Inès']);
+          const ordre = ['Qui avait dit quoi', 'Révélation à 18h', 'Recevoir le message', 'Pas de relance. Ton iPhone', 'Aujourd’hui, tu as',
+            'Voir mon portrait', 'ont déjà joué'].map((x) => t25.indexOf(x));
+          assert.deepEqual([...ordre].sort((x, y) => x - y), ordre, `${ordre.join(', ')} dans « ${t25} »`);
+          assert.ok(ordre.every((i) => i >= 0), t25);
+          // Les ronds de qui a joué, cachés à VoiceOver ; la phrase dit les noms, sans nom de cercle quand il n'y en a qu'un.
+          assert.deepEqual(await o.page.locator('.deja .pile .dot').allInnerTexts(), ['H', 'I']);
+          assert.equal(await o.page.locator('.deja .pile').getAttribute('aria-hidden'), 'true');
           assert.ok(!t25.includes('Famille'));
           // L'ordre des échanges : la réponse, puis la durée de la raison, puis l'état relu.
           const routes = srv.routes();
@@ -179,14 +221,20 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
     }
   }
 
-  test('« Changer ma position » ramène au texte, le choix gardé ; « Aucune de ces raisons » part comme « aucune »', async () => {
+  test('« Changer » ramène à l’avis, le choix gardé ; « Relire le texte » aussi ; « Aucune de ces raisons » part comme « aucune »', async () => {
     const srv = serveur({ avant: aRepondre(), apres: enAttendant() });
     const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'repondre');
       await choisir(o.page, 'Neutre', 'Aucune de ces raisons');
-      await o.page.getByRole('button', { name: '← Changer ma position' }).click();
+      await o.page.getByRole('button', { name: 'Changer', exact: true }).click();
+      await attendreEcran(o.page, 'avis');
+      assert.equal(await o.page.getByRole('button', { name: 'Neutre', exact: true }).getAttribute('aria-pressed'), 'true');
+      // « ← Relire le texte » mène au texte, et « Donner mon avis » rend la position choisie.
+      await o.page.getByRole('button', { name: '← Relire le texte' }).click();
       await attendreEcran(o.page, 'repondre');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
       assert.equal(await o.page.getByRole('button', { name: 'Neutre', exact: true }).getAttribute('aria-pressed'), 'true');
       await choisir(o.page, 'Très défavorable', 'Aucune de ces raisons');
       await o.page.getByRole('button', { name: 'Valider' }).click();
@@ -200,8 +248,53 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
   });
 });
 
+describe('au clavier, la main reste sur le choix fait (revue de code du lot A, constat 4)', () => {
+  /** L'élément qui a la main : sa balise, son nom lu, et s'il est pressé. */
+  const main = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const e = document.activeElement;
+    return { balise: e.tagName, nom: (e.getAttribute('aria-label') || e.textContent || '').trim(), presse: e.getAttribute('aria-pressed') };
+  })()`) as Promise<{ balise: string; nom: string; presse: string | null }>;
+  for (const porte of ['app', 'web'] as const) {
+    test(`${porte === 'app' ? 'l’application' : 'Chrome'} : « Ton avis ? » puis la raison, chaque choix à la touche Espace, la main reste dessus`, async () => {
+      const srv = serveur({ avant: aRepondre(), apres: enAttendant() });
+      const o = porte === 'web'
+        ? await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: 'C'.repeat(43), notifications: 'accordees' } })
+        : await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+      try {
+        await attendreEcran(o.page, 'repondre');
+        await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+        await attendreEcran(o.page, 'avis');
+        for (const nom of ['Favorable', 'Défavorable']) {
+          await o.page.getByRole('button', { name: nom, exact: true }).focus();
+          await o.page.keyboard.press('Space');
+          await o.page.waitForTimeout(150);
+          assert.deepEqual(await main(o.page), { balise: 'BUTTON', nom, presse: 'true' }, `« ${nom} »`);
+        }
+        // Puis la raison : choisie à la touche Espace, la main y reste ; une autre aussi.
+        await o.page.getByRole('button', { name: 'Suivant' }).click();
+        await attendreEcran(o.page, 'raison');
+        for (const r of [TEXTE.raisons[1]!.texte, TEXTE.raisons[3]!.texte]) {
+          await o.page.getByRole('button', { name: r }).focus();
+          await o.page.keyboard.press('Space');
+          await o.page.waitForTimeout(150);
+          const m = await main(o.page);
+          assert.deepEqual([m.balise, m.nom.includes(r), m.presse], ['BUTTON', true, 'true'], `« ${r} » : ${JSON.stringify(m)}`);
+        }
+        // Un écran qui change garde sa règle : la main va à son titre.
+        await o.page.getByRole('button', { name: 'Changer', exact: true }).click();
+        await attendreEcran(o.page, 'avis');
+        await o.page.waitForTimeout(150);
+        assert.ok(['H1', 'H2'].includes((await main(o.page)).balise), 'le titre de l’écran');
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+});
+
 describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans texte', () => {
-  test('1.12 : « Tu as rejoint Famille. », noté vu ; « dès que vous serez trois » ; le repère dit « rien pour l’instant »', async () => {
+  test('1.12 : « Tu as rejoint Famille. », noté vu ; « Il faut trois joueurs pour deviner. » ; le repère dit « rien pour l’instant »', async () => {
     const a = aRepondre({ rienADeviner: 'pour_l_instant_moins_de_trois' }, {
       jour: 'mardi', repere: { deviner: 'rien', repondre: 'en_cours', cercles: [] }, bandeau: 'cercle_incomplet', arrivee: { cercle: FAMILLE },
     });
@@ -211,16 +304,19 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
       await attendreEcran(o.page, 'repondre');
       assert.deepEqual(await verifierEcran(o.page), []);
       const tout = await texte(o.page);
-      for (const mot of ['Aujourd’hui · mardi', 'Tu as rejoint Famille.', 'Rien à deviner pour l’instant. Réponds : dès que vous serez trois, ton cercle pourra te deviner.']) {
+      for (const mot of ['Aujourd’hui · mardi', 'Tu as rejoint Famille.', 'Il faut trois joueurs pour deviner.']) {
         assert.ok(dedans(tout, mot), `${mot} dans « ${tout} »`);
       }
-      // La frise : rien à deviner (rond en tirets, jamais barré), Répondre en cours.
+      // La frise : rien à deviner (rond en tirets, jamais barré), Répondre en cours ; rien à deviner : ce soir, l'écran
+      // ne promet qu'un nouveau texte (ecrans/aujourdhui.js, `friseDuJour`).
       assert.deepEqual(await lireFrise(o.page), {
-        stations: ['station rien', 'station en_cours', 'station soir'], ronds: ['–', '2', ''],
-        lu: 'Ta journée. Rien à deviner. Répondre : en cours. 18h : à venir.',
+        stations: ['station rien', 'station en_cours', 'station soir'], ronds: ['–', '2', '18h'],
+        lu: 'Ta journée. Rien à deviner. Répondre : en cours. Nouveau texte à 18h.',
       });
-      // La bannière du cercle incomplet n'est pas répétée sur Répondre : celle de 1.12 la dit déjà.
-      assert.ok(!tout.includes('Il faut trois joueurs pour deviner.'));
+      // La phrase de la maquette 1.12 est partie le 24 décembre 2026 (mots-jeu-entier.md, partie 7) : « Il faut trois
+      // joueurs pour deviner. » la remplace, une fois.
+      assert.ok(!dedans(tout, 'dès que vous serez trois'), tout);
+      assert.equal(tout.split('Il faut trois joueurs').length - 1, 1, tout);
       await attendre(async () => srv.corpsDe('POST /api/vu').length === 1);
       assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'arrivee', cercle: FAMILLE.id }]);
     } finally {
@@ -228,22 +324,69 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
     }
   });
 
-  test('5.12 : personne n’a répondu hier ; la frise montre le rond en tirets, la bannière revient (premier-jour-ux.md, 2)', async () => {
+  test('5.12 : personne n’a répondu hier ; la frise montre le rond en tirets, la phrase revient, sans cadre (premier-jour-ux.md, 2)', async () => {
     const srv = serveur({ avant: aRepondre({ rienADeviner: 'aujourd_hui' }, { repere: { deviner: 'rien', repondre: 'en_cours', cercles: [] } }) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'repondre');
       assert.deepEqual(await verifierEcran(o.page), []);
       assert.deepEqual((await lireFrise(o.page))?.stations, ['station rien', 'station en_cours', 'station soir']);
-      assert.deepEqual(await o.page.locator('.banner').allInnerTexts(), ['Rien à deviner aujourd’hui.']);
+      assert.deepEqual(await o.page.locator('.rien-a-deviner').allInnerTexts(), ['Rien à deviner aujourd’hui.']);
+      assert.equal(await o.page.locator('.banner').count(), 0, 'sans cadre depuis le 24 décembre 2026 (lot A)');
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  // Le cercle qui dort (règle 5 ; trois membres ou plus, moins de trois actifs ; lot 2, la pause et le sommeil) : le
+  // serveur rend « rien à deviner » et « cercle incomplet » ensemble ; Répondre n'en montre qu'un, « Rien à deviner
+  // aujourd'hui. », quel que soit le `rienADeviner` reçu (mots-jeu-entier.md, partie 7). L'attente garde la ligne de
+  // 1.13 : rien ne lui dit que le cercle dort (limite nommée dans le rapport du lot A).
+  const UN_BANDEAU = 'section.ecran :is(.banner, .band, .rien-a-deviner, .raison-inviter)';
+  const lesBandeaux = async (page: import('playwright-core').Page) => (await page.locator(UN_BANDEAU).allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim());
+  for (const rien of ['aujourd_hui', 'pour_l_instant'] as const) {
+    test(`5.10, le cercle dort (${rien} reçu) : un seul bandeau sur Répondre, « Rien à deviner aujourd’hui. », jamais « Il faut trois joueurs »`, async () => {
+      const incomplet = { bandeau: 'cercle_incomplet' as const };
+      const srv = serveur({
+        avant: aRepondre({ rienADeviner: rien }, { repere: { deviner: 'rien', repondre: 'en_cours', cercles: [] }, ...incomplet }),
+        apres: enAttendant({ compteARebours: 'nouveau_texte', ceSoir: null, dejaJoue: [] }, { repere: { deviner: 'rien', repondre: 'fait', cercles: [] }, ...incomplet }),
+      });
+      const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api: srv.repondre });
+      try {
+        await attendreEcran(o.page, 'repondre');
+        assert.deepEqual(await verifierEcran(o.page), []);
+        assert.deepEqual(await lesBandeaux(o.page), ['Rien à deviner aujourd’hui.']);
+        for (const faux of ['Il faut trois joueurs', 'dès que vous serez trois', 'ton cercle pourra te deviner']) {
+          assert.ok(!dedans(await texte(o.page), faux), `pas de « ${faux} »`);
+        }
+        await choisir(o.page, 'Favorable', TEXTE.raisons[0]?.texte ?? '');
+        await o.page.getByRole('button', { name: 'Valider' }).click();
+        await attendreEcran(o.page, 'en_attendant');
+        assert.deepEqual(await lesBandeaux(o.page), ['Il faut trois joueurs pour deviner. Invite un proche : il essaiera de deviner tes 3 premières réponses.']);
+        assert.ok(!dedans(await texte(o.page), 'Rien à deviner'));
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+
+  test('1.12, un cercle de moins de trois membres : un seul bandeau, « Il faut trois joueurs pour deviner. », à la place de la phrase de 1.12', async () => {
+    const srv = serveur({ avant: aRepondre({ rienADeviner: 'pour_l_instant_moins_de_trois' },
+      { repere: { deviner: 'rien', repondre: 'en_cours', cercles: [] }, bandeau: 'cercle_incomplet' }) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'repondre');
+      assert.deepEqual(await lesBandeaux(o.page), ['Il faut trois joueurs pour deviner.']);
+      assert.ok(!dedans(await texte(o.page), 'Rien à deviner'), 'pas la phrase de 1.12');
     } finally {
       await o.fermer();
     }
   });
 
   for (const taille of ['iphone15', 'iphoneSE'] as Taille[]) {
-    test(`1.13, ${taille} : « Nouveau texte dans … », « Il faut trois joueurs pour deviner. » et sa raison, « Inviter un proche » ouvre Inviter`, async () => {
-      const a = enAttendant({ compteARebours: 'nouveau_texte', dejaJoue: [{ cercle: 'Famille', visages: [v('m-thomas', 'Thomas', 'T')] }] },
+    test(`1.13, ${taille} : « Nouveau texte à 18h, dans … », « Il faut trois joueurs pour deviner. » et sa raison au-dessus d’« Inviter un proche », qui ouvre Inviter`, async () => {
+      const a = enAttendant({ compteARebours: 'nouveau_texte', ceSoir: null, dejaJoue: [{ cercle: 'Famille', visages: [v('m-thomas', 'Thomas', 'T')] }] },
         { repere: { deviner: 'rien', repondre: 'fait', cercles: [] }, bandeau: 'cercle_incomplet' });
       const srv = serveur({ avant: a });
       const o = await ouvrirPage({ taille, pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
@@ -251,22 +394,18 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
         await attendreEcran(o.page, 'en_attendant');
         assert.deepEqual(await verifierEcran(o.page), []);
         const tout = await texte(o.page);
-        for (const mot of ['C’est fait pour aujourd’hui.', 'Nouveau texte dans 8 h 00', 'Déjà joué aujourd’hui :', 'Thomas',
-          'Il faut trois joueurs pour deviner.', 'Invite un proche : il essaiera de deviner tes 3 premières réponses.']) {
+        for (const mot of ['Nouveau texte à 18h, dans 8 h 00', 'Thomas a déjà joué.',
+          'Il faut trois joueurs pour deviner. Invite un proche : il essaiera de deviner tes 3 premières réponses.']) {
           assert.ok(dedans(tout, mot), `${mot} dans « ${tout} »`);
         }
+        // Rien ne se révèle ce soir : pas de question, et la frise dit « Nouveau texte ».
+        assert.equal(await o.page.locator('.soiree .accroche').count(), 0);
         assert.deepEqual((await lireFrise(o.page))?.stations, ['station rien', 'station fait', 'station soir prochaine']);
-        // La raison d'inviter se lit sans défiler sur l'iPhone 15 (dans Safari, la fenêtre de 393 × 659) : la bannière tient
-        // au-dessus du bas de l'écran. Les captures du 23 décembre 2026 la montrent aussi sur l'iPhone SE de 375 × 667 ;
-        // sur 320 × 568 (la taille « iphoneSE » du harnais), elle est sous le pli, comme l'était l'ancienne bannière.
-        if (taille === 'iphone15') {
-          const visible = await o.page.evaluate(`(() => {
-            const b = document.querySelector('section.ecran .corps .banner').getBoundingClientRect();
-            const bas = document.querySelector('section.ecran .bas').getBoundingClientRect();
-            return b.bottom <= bas.top;
-          })()`);
-          assert.ok(visible, 'la bannière de 1.13 se voit sans défiler');
-        }
+        // La raison d'inviter est dans le bas de l'écran, juste au-dessus du bouton, sans cadre : elle se voit toujours,
+        // à toutes les tailles, sans défiler (aujourdhui-revu-ux-da.md, partie 1.4).
+        assert.deepEqual(await o.page.locator('section.ecran > .bas > *').evaluateAll((l) => l.map((e) => e.className)),
+          ['small raison-inviter', 'btn1']);
+        assert.equal(await o.page.locator('section.ecran .banner').count(), 0);
         await o.page.getByRole('button', { name: 'Inviter un proche' }).click();
         await attendreEcran(o.page, 'inviter');
         await o.page.getByRole('button', { name: '← Retour' }).click();
@@ -277,18 +416,19 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
     });
   }
 
-  test('plusieurs cercles : « Déjà joué » par cercle, sous son nom ; personne : la ligne disparaît (E10)', async () => {
+  test('plusieurs cercles : qui a déjà joué, une phrase par cercle, son nom en tête ; personne : la ligne disparaît (E10)', async () => {
     const deux = enAttendant({ dejaJoue: [{ cercle: 'Famille', visages: [v('m-hugo', 'Hugo', 'H')] }, { cercle: 'Amis', visages: [v('m-lea', 'Léa', 'L')] }] },
       { repere: { deviner: 'fait', repondre: 'fait', cercles: [{ nom: 'Famille', etat: 'fait' }, { nom: 'Amis', etat: 'fait' }] } });
     const srv = serveur({ avant: deux });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'en_attendant');
-      assert.deepEqual(await o.page.locator('[role="group"][aria-label="Famille"] .face .nom').allInnerTexts(), ['Hugo']);
-      assert.deepEqual(await o.page.locator('[role="group"][aria-label="Amis"] .face .nom').allInnerTexts(), ['Léa']);
+      assert.deepEqual((await o.page.locator('.deja > .p').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ')),
+        ['Famille · Hugo a déjà joué.', 'Amis · Léa a déjà joué.']);
       // L'accord d'iOS est déjà donné : pas de bloc du message, pas de relance.
       await attendre(async () => srv.routes().includes('POST /api/abonnement'));
-      assert.ok(!(await texte(o.page)).includes('Le message de 18h'));
+      assert.ok(!dedans(await texte(o.page), 'le message de 18h'));
+      assert.equal(await o.page.locator('.soiree-message').count(), 0);
     } finally {
       await o.fermer();
     }
@@ -296,21 +436,23 @@ describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans
     const p = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: personne.repondre });
     try {
       await attendreEcran(p.page, 'en_attendant');
-      assert.ok(!(await texte(p.page)).includes('Déjà joué'));
+      assert.equal(await p.page.locator('.deja').count(), 0);
+      assert.ok(!(await texte(p.page)).includes('déjà joué'));
     } finally {
       await p.fermer();
     }
   });
 
-  test('un jour sans texte (avant le premier jour) : ni phrase ni repère, « Nouveau texte dans … »', async () => {
-    const srv = serveur({ avant: enAttendant({ phraseDuJour: null, compteARebours: 'nouveau_texte', dejaJoue: [] }) });
+  test('un jour sans texte (avant le premier jour) : ni phrase ni repère, la carte du soir seule, « Nouveau texte à 18h, dans … »', async () => {
+    const srv = serveur({ avant: enAttendant({ phraseDuJour: null, compteARebours: 'nouveau_texte', ceSoir: null, dejaJoue: [] }) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'en_attendant');
       assert.deepEqual(await verifierEcran(o.page), []);
       const tout = await texte(o.page);
-      assert.ok(tout.includes('Nouveau texte dans 8 h 00'), tout);
-      assert.ok(!dedans(tout, 'Ta phrase du jour') && !tout.includes('C’est fait'), tout);
+      assert.ok(tout.includes('Nouveau texte à 18h, dans 8 h 00'), tout);
+      assert.equal(await o.page.locator('.phrase-du-jour').count(), 0);
+      assert.equal(await o.page.locator('.soiree .accroche').count(), 0);
       assert.equal(await lireFrise(o.page), null);
     } finally {
       await o.fermer();
@@ -325,7 +467,7 @@ describe('Le compte à rebours ne lit que l’horloge du serveur (R10 ; CONTRAT.
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'en_attendant');
-      assert.ok((await texte(o.page)).includes('Révélation dans 2 h 48'));
+      assert.ok((await texte(o.page)).includes('Révélation à 18h, dans 2 h 48'));
     } finally {
       await o.fermer();
     }
@@ -395,15 +537,39 @@ describe('Après 18h : le refus, la réponse en retard ; sans réseau (N18)', ()
       await attendreEcran(o.page, 'repondre');
       await choisir(o.page, 'Favorable', '« Les agents ne peuvent pas tout voir. »');
       await o.page.getByRole('button', { name: 'Valider' }).click();
-      await attendre(async () => (await texte(o.page)).includes('Pas encore envoyé : pas de connexion. Garde Elenchos ouvert, ça partira dès que le réseau revient.'));
+      await attendre(async () => (await texte(o.page)).includes('Pas encore envoyé. Garde Elenchos ouvert : il réessaie.'));
       assert.deepEqual(await verifierEcran(o.page), []);
       // Le choix reste et ne peut plus changer ; « Valider » attend le renvoi.
-      assert.equal(await o.page.getByRole('button', { name: '← Changer ma position' }).count(), 0);
+      assert.equal(await o.page.getByRole('button', { name: 'Changer', exact: true }).count(), 0);
+      assert.deepEqual((await o.page.locator('.corps > .rappel > *').allInnerTexts()).map(un), ['Ton avis : Favorable']);
       assert.equal(await o.page.getByRole('button', { name: 'Valider' }).getAttribute('aria-disabled'), 'true');
       await o.page.evaluate("window.dispatchEvent(new Event('online'))");
       await attendreEcran(o.page, 'en_attendant');
       assert.deepEqual(srv.corpsDe('POST /api/repondre'), [{ texte: 'T05', position: 4, raison: 2 }, { texte: 'T05', position: 4, raison: 2 }]);
       assert.equal(srv.corpsDe('POST /api/duree-raison').length, 1);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('le renvoi échoue aussi : « Pas encore envoyé. Réessaie quand le réseau revient. », et « Valider » se touche de nouveau', async () => {
+    const srv = serveur({ avant: aRepondre(), apres: enAttendant(), reponse: (n) => (n <= 2 ? null : enveloppe({ aujourdhui: enAttendant(), enRetard: null })) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'repondre');
+      await choisir(o.page, 'Favorable', '« Les agents ne peuvent pas tout voir. »');
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await attendre(async () => (await texte(o.page)).includes('Pas encore envoyé. Garde Elenchos ouvert : il réessaie.'));
+      await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+      await attendre(async () => (await texte(o.page)).includes('Pas encore envoyé. Réessaie quand le réseau revient.'));
+      assert.ok(!(await texte(o.page)).includes('il réessaie'), 'plus de promesse d’un renvoi');
+      assert.deepEqual(await verifierEcran(o.page), []);
+      // Le choix reste figé ; « Valider » se touche de nouveau.
+      assert.equal(await o.page.getByRole('button', { name: 'Changer', exact: true }).count(), 0);
+      assert.notEqual(await o.page.getByRole('button', { name: 'Valider' }).getAttribute('aria-disabled'), 'true');
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await attendreEcran(o.page, 'en_attendant');
+      assert.equal(srv.corpsDe('POST /api/repondre').length, 3);
     } finally {
       await o.fermer();
     }
@@ -443,5 +609,161 @@ describe('N10, le bloc du message de 18h, au compte à rebours (D-005, condition
         await o.fermer();
       }
     });
+  }
+});
+
+describe('Répondre se voit d’un bloc, sur chacun de ses trois écrans (D-112 ; D-114, point 1)', () => {
+  // Les tailles de D-112, posées explicitement (le `iphoneSE` du harnais mesure 320 × 568).
+  type Format = { nom: string; porte: 'app' | 'web'; ecran: { width: number; height: number }; zones: { top: number; bottom: number } | null };
+  const SE: Format = { nom: 'iPhone SE 375 × 667', porte: 'app', ecran: { width: 375, height: 667 }, zones: { top: 20, bottom: 0 } };
+  const I15: Format = { nom: 'iPhone 15 393 × 852', porte: 'app', ecran: { width: 393, height: 852 }, zones: { top: 59, bottom: 34 } };
+  const A360: Format = { nom: 'Android 360 × 780', porte: 'web', ecran: { width: 360, height: 780 }, zones: null };
+  const A640: Format = { nom: 'Android 360 × 640', porte: 'web', ecran: { width: 360, height: 640 }, zones: null };
+  const ouvrirAu = async (f: Format, theme: Theme, a: Aujourdhui, defi: boolean): Promise<PageOuverte> => {
+    const srv = serveur({ avant: a });
+    const etat: Etat = { ...ETAT, defi: defi ? { invitant: v('m-thomas', 'Thomas', 'T'), faits: 3 } : null,
+      ...(f.porte === 'web' ? { voies: { apple: false, google: true, email: false }, message: { disponible: false } } : {}) };
+    const api = (d: Demande) => (d.route === 'GET /api/etat' ? enveloppe(etat) : srv.repondre(d));
+    const o = f.porte === 'web'
+      ? await ouvrirPage({ porte: 'web', taille: 'android360', theme, api, web: { jeton: 'C'.repeat(43), notifications: 'accordees' } })
+      : await ouvrirPage({ taille: f === SE ? 'iphoneSE' : 'iphone15', theme, ecran: f.ecran, pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api });
+    if (f.porte === 'web') await o.page.setViewportSize(f.ecran);
+    if (f.zones) {
+      const cdp = await o.contexte.newCDPSession(o.page);
+      await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: f.zones } as never);
+    }
+    return o;
+  };
+  const pli = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const c = document.querySelector('section.ecran > .corps');
+    const fin = Math.min(window.innerHeight, c.getBoundingClientRect().top + c.clientHeight);
+    const caches = [...document.querySelectorAll('section.ecran button')].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return r.height > 0 && c.contains(b) && r.bottom > fin + 0.5;
+    }).map((b) => (b.getAttribute('aria-label') || b.innerText).trim());
+    return { deborde: c.scrollHeight - c.clientHeight, caches };
+  })()`) as Promise<{ deborde: number; caches: string[] }>;
+  /** Le bouton principal au même endroit (repondre-deviner-construits-ux-da.md, point 2) : le dernier du bas, à 8 px
+   *  des onglets, ou, sans onglets, de la zone sûre du bas. */
+  const boutonEnBas = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const bas = document.querySelector('section.ecran > .bas'); const b = bas.lastElementChild; const t = document.querySelector('.tabbar');
+    const fin = t ? t.getBoundingClientRect().top : innerHeight - parseFloat(getComputedStyle(bas).paddingBottom) + 8;
+    return { dernier: b.matches('.btn1[data-geste-principal]'), ecart: Math.round(fin - b.getBoundingClientRect().bottom) };
+  })()`) as Promise<{ dernier: boolean; ecart: number }>;
+  // Le texte le plus long que le format permet : un titre de 60 signes, trois lignes de 90, quatre raisons de 110.
+  const R110 = (n: number) => `Raison numéro ${n} : une phrase longue qui remplit tout le format permis, cent dix signes au plus, pas un de plus.`.slice(0, 110);
+  const L90 = (n: number) => `Ligne ${n} du résumé, aussi longue que le format le permet : quatre-vingt-dix signes au plus.`.slice(0, 90);
+  const LONG: EtapeRepondre['texte'] = {
+    id: 'T06', titre: 'Un titre aussi long que le format le permet, soixante signes', lignes: [L90(1), L90(2), L90(3)],
+    raisons: [1, 2, 3, 4].map((r) => ({ rang: r as 1 | 2 | 3 | 4, texte: R110(r) })),
+  };
+  const rien = { deviner: 'rien' as const, repondre: 'en_cours' as const, cercles: [] };
+  const ETATS: { cas: string; a: Aujourdhui; defi?: boolean }[] = [
+    { cas: 'un texte ordinaire', a: aRepondre() },
+    { cas: 'le texte le plus long', a: aRepondre({ texte: LONG }) },
+    { cas: 'le texte le plus long, 1.12 et « Tu as rejoint Famille. »',
+      a: aRepondre({ rienADeviner: 'pour_l_instant_moins_de_trois', texte: LONG }, { repere: rien, bandeau: 'cercle_incomplet', arrivee: { cercle: FAMILLE } }) },
+    { cas: 'le texte le plus long, « Revoir la révélation » et un défi à finir', a: aRepondre({ texte: LONG }, { revoirRevelation: 'revoir' }), defi: true },
+    { cas: 'le texte le plus long, 5.12, « Revoir » et un défi', a: aRepondre({ rienADeviner: 'aujourd_hui', texte: LONG }, { repere: rien, revoirRevelation: 'revoir' }), defi: true },
+    // Le pire : tout à la fois. Il tient depuis que le bandeau de 1.13 dit « Il faut trois joueurs pour deviner. » ; c'est
+    // lui qui retire le cadre du texte sous 700 px de haut (repondre-deviner-construits-ux-da.md, point 3, le repli).
+    { cas: 'le texte le plus long, 1.12, « Tu as rejoint Famille. », « Revoir » et un défi',
+      a: aRepondre({ rienADeviner: 'pour_l_instant_moins_de_trois', texte: LONG }, { repere: rien, bandeau: 'cercle_incomplet', arrivee: { cercle: FAMILLE }, revoirRevelation: 'revoir' }), defi: true },
+  ];
+  /** Le texte du jour en carte (repondre-deviner-construits-ux-da.md, point 3) : son cadre ; ses marges, égales (au milieu
+   *  de la place libre) ; et les lignes que ses 20 px de marge intérieure ajoutent, enfant par enfant (sans elle, le
+   *  même bloc, à la même place). */
+  const carteDuTexte = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const b = document.querySelector('section.ecran .texte-du-jour'); const cs = getComputedStyle(b);
+    const cadre = cs.borderTopStyle === 'double' && cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
+    // Au milieu : deux marges égales qui prennent toute la place libre (mesurée sans elles).
+    const c = b.closest('.corps'); const fin = () => c.getBoundingClientRect().top + c.clientHeight - parseFloat(getComputedStyle(c).paddingBottom);
+    const mt = parseFloat(cs.marginTop); const mb = parseFloat(cs.marginBottom);
+    b.style.marginBlock = '0px'; const libre = Math.max(0, fin() - Math.max(...[...c.children].map((e) => e.getBoundingClientRect().bottom))); b.style.marginBlock = '';
+    const centre = Math.abs(mt - mb) <= 1 && Math.abs(mt + mb - libre) <= 2;
+    const hauteurs = () => [...b.children].map((e) => Math.round(e.getBoundingClientRect().height));
+    const avec = hauteurs(); b.style.paddingInline = '0px'; const sans = hauteurs(); b.style.paddingInline = '';
+    return { cadre, centre, lignesAjoutees: avec.flatMap((h, i) => (h > sans[i] + 1 ? [b.children[i].className || b.children[i].tagName] : [])) };
+  })()`) as Promise<{ cadre: boolean; centre: boolean; lignesAjoutees: string[] }>;
+  // Le titre en rappel sur « Ton avis ? » (revue de code du lot A, constat 9 ; lotA-revue-reponses-ux.md, partie 4) :
+  // deux lignes au plus, puis « … » ; un titre de 60 signes, le plafond du serveur, s'y lit en entier. Le texte entier
+  // reste dans la page. Mesuré le 24 décembre 2026, l'espace vraiment libre de l'écran, avec le titre de 60 signes aux
+  // lettres larges : 95 px en 375 × 667 (il y tient sur une ligne), 70 en 360 × 640 et 200 en 360 × 780 (deux lignes,
+  // 20 px de plus), 207 sur l'iPhone 15. Le titre ordinaire, sur une ligne, en laisse 95 et 90.
+  const titreRappel = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const p = document.querySelector('section.ecran .corps > .titre-rappel'); const bas = p.getBoundingClientRect().bottom;
+    const r = document.createRange(); r.selectNodeContents(p);
+    const lignes = new Set([...r.getClientRects()].filter((x) => x.width > 0 && x.top < bas - 1).map((x) => Math.round(x.top))).size;
+    const c = document.querySelector('section.ecran > .corps');
+    const fin = Math.min(innerHeight, c.getBoundingClientRect().top + c.clientHeight);
+    const libre = Math.round(fin - parseFloat(getComputedStyle(c).paddingBottom) - Math.max(...[...c.children].map((e) => e.getBoundingClientRect().bottom)));
+    return { lignes, entier: p.scrollHeight <= p.clientHeight + 1, texte: p.textContent, libre };
+  })()`) as Promise<{ lignes: number; entier: boolean; texte: string; libre: number }>;
+  const LARGE = 'Rémunération et statut des accompagnants d’élèves handicapés';
+  const TROP = `${LARGE}, ${LARGE.toLowerCase()}, ${LARGE.toLowerCase()}`;
+  for (const [f, libreMin] of [[SE, 95], [A640, 70], [A360, 200], [I15, 207]] as const) {
+    test(`${f.nom} : le titre en rappel sur « Ton avis ? », deux lignes au plus puis « … », un titre de 60 signes en entier`, async (t) => {
+      for (const [titre, lignes, entier] of [[LONG.titre, 2, true], [LARGE, 2, true], [TEXTE.titre, 1, true], [TROP, 2, false]] as const) {
+        // Le pire de la liste : 1.12, « Tu as rejoint Famille. », « Revoir » et un défi.
+        const o = await ouvrirAu(f, 'clair', aRepondre({ rienADeviner: 'pour_l_instant_moins_de_trois', texte: { ...LONG, titre } },
+          { repere: rien, bandeau: 'cercle_incomplet', arrivee: { cercle: FAMILLE }, revoirRevelation: 'revoir' }), true);
+        try {
+          await attendreEcran(o.page, 'repondre');
+          await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+          await attendreEcran(o.page, 'avis');
+          await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+          await o.page.waitForTimeout(100);
+          const m = await titreRappel(o.page);
+          t.diagnostic(`${titre.length} signes : ${m.lignes} ligne(s), ${m.entier ? 'en entier' : 'coupé'}, ${m.libre} px libres`);
+          assert.ok(m.lignes <= lignes, `${titre} : ${m.lignes} lignes`);
+          assert.equal(m.entier, entier, titre);
+          assert.equal(m.texte, titre, 'le texte entier dans la page');
+          if (titre.length === 60) assert.ok(m.libre >= libreMin, `${titre} : ${m.libre} px libres (mesuré ${libreMin})`);
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] });
+          assert.deepEqual(await verifierEcran(o.page), []);
+        } finally {
+          await o.fermer();
+        }
+      }
+    });
+  }
+
+  for (const f of [SE, I15, A360]) {
+    for (const theme of ['clair', 'sombre'] as Theme[]) {
+      test(`${f.nom}, ${theme} : ${ETATS.length} états, le texte, l’avis, la raison, rien sous le pli`, async () => {
+        for (const x of ETATS) {
+          const o = await ouvrirAu(f, theme, x.a, x.defi ?? false);
+          try {
+            await attendreEcran(o.page, 'repondre');
+            for (const [nom, geste] of [
+              ['repondre', null],
+              ['avis', async () => { await o.page.getByRole('button', { name: 'Donner mon avis' }).click(); }],
+              ['raison', async () => { await o.page.getByRole('button', { name: 'Favorable', exact: true }).click(); await o.page.getByRole('button', { name: 'Suivant' }).click(); }],
+            ] as const) {
+              if (geste) await geste();
+              await attendreEcran(o.page, nom);
+              await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+              await o.page.waitForTimeout(100);
+              assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, `${x.cas}, ${nom}`);
+              assert.deepEqual(await boutonEnBas(o.page), { dernier: true, ecart: 8 }, `${x.cas}, ${nom}`);
+              if (nom === 'repondre') {
+                // Une carte, sauf sous 700 px de haut (le repli) ; au milieu de la place libre. Le texte le plus long n'y
+                // prend pas une ligne de plus en 360 × 780 (la vérification demandée). Ailleurs, la carte en ajoute une, et
+                // l'écran tient quand même (plus de 90 px de reste) : en 360 × 780, le titre ordinaire de 36 signes ; en
+                // 393 × 852, la mention de l'IA (rapport du lot A).
+                const c = await carteDuTexte(o.page);
+                assert.equal(c.cadre, f.ecran.height > 700, `${x.cas} : le cadre`);
+                assert.ok(c.centre, `${x.cas} : au milieu`);
+                if (f !== I15 && x.cas.startsWith('le texte le plus long')) assert.deepEqual(c.lignesAjoutees, [], `${x.cas} : aucune ligne ajoutée`);
+              }
+              assert.deepEqual(await verifierEcran(o.page), [], `${x.cas}, ${nom}`);
+            }
+            assert.deepEqual(o.erreurs, [], x.cas);
+          } finally {
+            await o.fermer();
+          }
+        }
+      });
+    }
   }
 });

@@ -17,10 +17,14 @@ export const DEVINER = Object.freeze({
   repere: Object.freeze({
     deviner: 'Deviner',
     repondre: 'Répondre',
-    soir: '18h',
+    /** La troisième station dit ce qui arrive ; l'heure est dans son rond (aujourdhui-revu-ux-da.md, partie 1.3).
+     *  « Nouveau texte » les soirs où rien ne se révèle (la même règle que le compte à rebours, E1). */
+    soir: 'Révélation',
+    soirSansRevelation: 'Nouveau texte',
+    heure: '18h',
     /** La ligne d'objet sous chaque verbe : la variante, montrée seulement si `FRISE_LIGNE_OBJET` vaut `true`
      *  (composants.js). Les mots de l'option A pour les deux étapes ; pour 18h, ceux de la Direction artistique, qui
-     *  suivent le compte à rebours (« Révélation dans… », « Nouveau texte dans… »). */
+     *  suivent le compte à rebours (« Révélation à 18h… », « Nouveau texte à 18h… »). */
     objet: Object.freeze({
       deviner: 'les réponses d’hier',
       repondre: 'le texte du jour',
@@ -31,10 +35,13 @@ export const DEVINER = Object.freeze({
       nouveauTexte: 'un nouveau texte',
     }),
     /** Ce que VoiceOver lit, à la place des trois stations dessinées : « Ta journée. Deviner : fait. Répondre : en
-     *  cours. 18h : à venir. » ; le rond en pointillé se lit « Rien à deviner. » (premier-jour-ux.md, partie 2). */
+     *  cours. Révélation à 18h. » ; le rond en pointillé se lit « Rien à deviner. » (premier-jour-ux.md, partie 2 ;
+     *  aujourdhui-revu-ux-da.md, partie 1.3). */
     lu: Object.freeze({
       debut: 'Ta journée.',
       etape: '{verbe} : {etat}.',
+      /** La troisième station, toujours à venir : « Révélation à 18h. » ou « Nouveau texte à 18h. ». */
+      soir: '{quoi} à {heure}.',
       rien: 'Rien à deviner.',
       fait: 'fait',
       enCours: 'en cours',
@@ -47,13 +54,26 @@ export const DEVINER = Object.freeze({
   hier: 'Hier : {titre}',
   relire: 'Relire',
   question: 'À qui sont ces réponses ?',
+  /** Une réponse par écran (D-112, D-114, point 2 ; les mots de la seconde maquette, aujourdhui-revu-ux-da-2.md, partie
+   *  1.5) : la question de l'écran, le bouton vers la réponse suivante, « Changer » la devinette du pourquoi, et ce que
+   *  VoiceOver lit sur chaque réponse de la rangée, sa position comprise (D-114, point 2 : « Réponse 1 sur 3 : Favorable,
+   *  Hugo »). `question` reste le nom de la rangée pour VoiceOver. */
+  questionUne: 'À qui est cette réponse ?',
+  suivante: 'Réponse suivante',
+  changerPourquoi: 'Changer',
+  page: Object.freeze({
+    lu: 'Réponse {n} sur {total} : {position}, {etat}',
+    aPoser: 'personne encore',
+    passee: 'passée',
+  }),
   /** La ligne de la règle (D-024, mots d'UX). */
   regle: 'Un proche par réponse, chacun une fois. Si deux ont donné la même, l’un ou l’autre est juste.',
   devineAussi: 'Devine aussi pourquoi',
   taDevinette: 'Ta devinette : {raison}',
   passer: 'Passer',
   passee: 'Passée',
-  /** Sous « Valider » (règle 9 ; D-052). */
+  /** Juste au-dessus de « Valider », lue avant le geste (règle 9 ; D-052 ; repondre-deviner-construits-ux-da.md,
+   *  point 2). */
   apresValider: 'Une fois validé, tu ne peux plus changer.',
   /** 2.2 : la feuille « Devine aussi pourquoi ». */
   feuillePourquoi: 'Pourquoi, d’après toi ?',
