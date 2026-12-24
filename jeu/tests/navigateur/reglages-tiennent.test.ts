@@ -186,3 +186,30 @@ describe('les Réglages tiennent sans défiler, dans chaque état du tableau d�
     });
   }
 });
+
+// Revue des phases 3 et 4, constat 3 : `LOT_A`, posé par-dessus la feuille, masque ce qu'elle dit de `.corps`. Le jour où
+// la feuille porte déjà l'une de ses règles (la fusion avec le lot A), ce test échoue : `LOT_A` doit partir, et les tests
+// au-dessus vérifient alors la feuille elle-même.
+describe('`LOT_A` part à la fusion avec le lot A', () => {
+  test('la feuille de style ne porte encore aucune règle de `LOT_A` (marges de 8 px en haut et en bas du corps, écart de 8 px ; 6 px sous 660 px)', async () => {
+    const api = (d: Demande) => d.route === 'GET /api/etat' ? enveloppe({ session: 'aucune', accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
+      voies: { apple: true, google: false, email: false }, message: { disponible: false }, finDuTest: null, parcours: { etape: 'dehors' } }) : erreur('introuvable', 404);
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, api });
+    try {
+      await attendreEcran(p.page, 'accueil');
+      // Un `.corps` sans autre classe : la règle de la feuille seule, à la hauteur de la fenêtre.
+      const lire = `(() => { const d = document.createElement('div'); d.className = 'corps'; document.body.append(d);
+        const s = getComputedStyle(d); const r = { haut: s.paddingTop, bas: s.paddingBottom, ecart: s.rowGap }; d.remove(); return r; })()`;
+      const a667 = await p.page.evaluate(lire) as { haut: string; bas: string; ecart: string };
+      await p.page.setViewportSize({ width: 360, height: 640 });
+      const a640 = await p.page.evaluate(lire) as { haut: string; bas: string; ecart: string };
+      const deja = [
+        a667.haut === '8px' ? 'la marge du haut, 8 px' : null, a667.bas === '8px' ? 'la marge du bas, 8 px' : null,
+        a667.ecart === '8px' ? 'l’écart, 8 px' : null, a640.ecart === '6px' ? 'l’écart de 6 px sous 660 px' : null,
+      ].filter((x) => x !== null);
+      assert.deepEqual(deja, [], `la feuille porte déjà ${deja.join(', ')} : retire \`LOT_A\` de reglages-tiennent.test.ts`);
+    } finally {
+      await p.fermer();
+    }
+  });
+});

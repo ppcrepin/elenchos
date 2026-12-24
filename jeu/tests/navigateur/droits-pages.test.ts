@@ -455,10 +455,15 @@ describe('« Qui, durée, droits » en pages : les onze parties, le texte d’au
     { nom: 'dans les Réglages, lignes du navigateur, Chrome 375 × 667', carte: false, theme: 'clair', texte: 'prévu', navigateur: true },
     { nom: 'dans la feuille de la carte, lignes du navigateur, Chrome 375 × 667', carte: true, theme: 'clair', texte: 'prévu', navigateur: true },
   ];
-  test('le texte prévu change bien N6 : douze lignes remplacées, chacune une fois dans reglages.js', () => {
-    assert.equal(remplacementsPrevus().length, 12);
+  test('le texte prévu change bien N6 : onze lignes remplacées, chacune une fois dans reglages.js ; chaque ligne une fois, la marque de la carte comprise', () => {
+    assert.equal(remplacementsPrevus().length, 11);
     assert.notDeepEqual(PREVU.enBref, N.enBref);
     assert.equal(PREVU.sections.length, 11);
+    // Revue des phases 3 et 4, constat 5 : la marque de la carte refusée était là deux fois, sous deux formes.
+    const toutes = [...PREVU.enBref, ...PREVU.sections.flatMap((x) => x.lignes)];
+    assert.equal(new Set(toutes).size, toutes.length, 'aucune ligne deux fois');
+    assert.equal(toutes.filter((x) => /nouvelle carte d’accord/.test(x)).length, 1, 'la marque de la carte, une fois');
+    assert.equal(toutes.filter((x) => /une marque qui le dit/.test(x)).length, 2, 'la marque de la carte et celle d’un cercle quitté');
   });
   for (const c of cas) {
     test(`${c.nom}, texte ${c.texte}, ${c.theme}${c.navigateur ? '' : ', iPhone SE'}`, async () => {

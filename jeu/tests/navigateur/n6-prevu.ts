@@ -1,9 +1,11 @@
 // Le texte prévu de « Qui, durée, droits », pas encore construit : il entre à l'intégration 3, avec `QDD_EN_PAGES`
 // (lot 7, phase 3). Les lignes de la partie 10.1 du fichier des mots (docs/etape-6/mots-jeu-entier.md), mot pour mot,
-// chacune à sa condition (partie 10.6) ; la ligne d'un cercle quitté de D-115, point 12 ; les deux lignes d'UX que
-// Juridique confirme (rapports/mots-departs-carte-refusee-ux.md ; carte-refusee-compte-sans-accord-juridique.md). La
-// ligne de « Quitter » est la réponse B, la plus longue des deux : le porteur n'a pas répondu (partie 6.2). Les lignes de
-// l'e-mail (partie 10.2) n'y sont pas : la voie est éteinte.
+// chacune à sa condition (partie 10.6) ; la ligne d'un cercle quitté de D-115, point 12 ; la note des départs, la ligne
+// d'UX que Juridique confirme (rapports/mots-departs-carte-refusee-ux.md ; carte-refusee-compte-sans-accord-juridique.md).
+// La marque de la carte refusée n'y est pas : elle est déjà dans le texte d'aujourd'hui, avec ses mots à elle (lot 7
+// écrans, phase 4 ; reglages-aucun-message-ux.md, 3). La remettre ici la doublait (revue des phases 3 et 4, constat 5) :
+// onze remplacements, plus douze. La ligne de « Quitter » est la réponse B, la plus longue des deux : le porteur n'a pas
+// répondu (partie 6.2). Les lignes de l'e-mail (partie 10.2) n'y sont pas : la voie est éteinte.
 //
 // Chaque changement remplace une ligne de `REGLAGES.n6` par une ou plusieurs (une ligne ajoutée suit la ligne qu'elle
 // répète). Les tests les posent par le harnais (`remplacementsPrevus`), sur public/textes/reglages.js, et calculent ce
@@ -23,9 +25,6 @@ export const CHANGEMENTS: readonly Changement[] = [
   // Pourquoi, 5e ligne.
   { partie: 'Pourquoi', ligne: 'Ton portrait est calculé par le jeu à partir de tes réponses : dès ton entrée, puis à chaque nouvelle réponse. Pour l’instant, personne d’autre que toi ne le voit. Il ne sert qu’au jeu : aucune décision n’est prise à ton sujet à partir de lui.',
     par: ['Ton portrait est calculé par le jeu à partir de tes réponses : dès ton entrée, puis à chaque nouvelle réponse. Tes tempéraments et ton Pas de Côté, s’il y en a un, sont tirés eux aussi de tes réponses. Ton cercle voit ton portrait, tes tempéraments et ton Pas de Côté (voir « Qui voit quoi »). Ils ne servent qu’au jeu : aucune décision n’est prise à ton sujet à partir d’eux.'] },
-  // La marque de la carte, après « Ton accord » (UX, mots-departs-carte-refusee-ux.md ; Juridique, carte-refusee-compte-sans-accord-juridique.md).
-  { partie: 'Ce qui est gardé', ligne: 'Ton accord : sa date et la version de la carte.',
-    par: ['Ton accord : sa date et la version de la carte.', 'Si le jeu te montre une nouvelle carte d’accord et que tu ne l’acceptes pas : une marque qui le dit. Tant qu’elle est là, tu ne reçois pas le message de 18h : il te ramènerait chaque soir devant la carte. Elle part dès que tu l’acceptes.'] },
   // La marque d’un cercle quitté (D-115, point 12), puis la note des départs (UX ; Juridique).
   { partie: 'Ce qui est gardé', ligne: 'Ce que tu as déjà vu, par exemple une révélation ou une annonce, pour ne pas te le montrer deux fois.',
     par: ['Ce que tu as déjà vu, par exemple une révélation ou une annonce, pour ne pas te le montrer deux fois.', 'Si tu as quitté un cercle : une marque qui le dit, sans dire lequel ni quand. Elle sert à te montrer les bons mots si tu n’es plus dans aucun cercle. Elle part dès que tu es de nouveau dans un cercle.', 'Quand tu quittes un cercle, le jeu note aussi, à part, lequel et quel jour. Il garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.'] },
