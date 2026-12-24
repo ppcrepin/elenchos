@@ -6,7 +6,9 @@
 //   node outils/video/rendre.ts <ecrans.json> <sortie.mp4> [--echelle 2] [--debut s] [--fin s]
 //   node outils/video/rendre.ts <ecrans.json> <dossier> --images 0.5,12,44.2     (images fixes en PNG)
 //   ajouter --version nom, toi ou promesse pour les autres fins proposées (sans : « le nom et son sens »), ou
-//   --version grecque pour la proposition 2 (la frise grecque sous la table ; docs/etape-6/video-grecque.md) ;
+//   --version grecque pour la proposition 2 (la frise grecque sous la table ; docs/etape-6/video-grecque.md), ou
+//   --version cercle pour la vidéo avec l'avis du cercle (D-130 ; 69,80 s, avec la musique montée par
+//   monter-musique-lumen.py --coupe2) ;
 //   ajouter --musique musique.wav pour la piste son (sinon, muette) ;
 //   ajouter --controler pour écrire les mesures de mise en page (largeurs des lignes, débordements, cartes de Deviner)
 // <ecrans.json> : les écrans de la 1.0 tirés par outils/video/ecrans-video.ts.

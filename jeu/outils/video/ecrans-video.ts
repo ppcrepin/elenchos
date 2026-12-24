@@ -11,12 +11,17 @@
 // Vérificateur compare les deux. La phrase du jour, la ligne du vote et la ligne de l'avis du cercle sont calculées par
 // les règles du jeu (phraseDuJour, voteAffiche, avisDuCercle), jamais recopiées à la main. L'outil écrit aussi, sous la
 // clé « video » d'ecrans.json, ce que la vidéo dessine hors du téléphone à partir du texte : les deux mentions de
-// Juridique (rapports/video-clivant-juridique.md, partie 4) et la tension du premier curseur du portrait.
+// Juridique (rapports/video-clivant-juridique.md, partie 4), la tension du premier curseur du portrait et, depuis le
+// 24 décembre 2026 (D-130), la barre de l'avis du cercle.
 //
-// Usage, lancé dans jeu/ : node outils/video/ecrans-video.ts <dossier de sortie>
+// Usage, lancé dans jeu/ : node outils/video/ecrans-video.ts <dossier de sortie> [--cercle-penche]
+// --cercle-penche (D-133 point 3, 24 décembre 2026) : le cercle inventé penche du côté favorable, la carte 3 passe de
+// « Très défavorable » à « Favorable ». C'est le cas de la vidéo avec la barre, deuxième version ; sans ce paramètre,
+// le cercle partagé des vidéos d'avant.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import type { Aujourdhui, CarteADeviner, EtapeRevelation, Etat, Revelation, VoteDuTexte, Visage } from '../../src/contrat.ts';
 import { phraseDuJour } from '../../src/regles/phrases.ts';
 import { avisDuCercle } from '../../src/regles/revelation.ts';
@@ -25,7 +30,8 @@ import type { CodeTension, Niveau, Pole, PoleRaison, TexteMoteur } from '../../s
 import { dateLongue, typographier, voteAffiche } from '../../src/serveur/phrases.ts';
 import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande } from '../../tests/navigateur/harnais.ts';
 
-const sortie = resolve(process.argv[2] ?? 'ecrans-video');
+const sortie = resolve(process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 'ecrans-video');
+const PENCHE = process.argv.includes('--cercle-penche');
 mkdirSync(sortie, { recursive: true });
 
 // La taille de l'écran du téléphone dessiné, en points : la largeur de l'iPhone 15, la hauteur que laisse le dessin.
@@ -73,9 +79,12 @@ const FICHE: {
   // Le vote sur l'ensemble, en deuxième lecture, adopté sans modification : le vote définitif du Parlement.
   vote: { objet: 'texte', issue: 'adopte', etape: 'definitif', date: '2026-11-19', suite: null, rejetDeProcedure: false },
   scrutin: 10062,
-  // Les réponses inventées du cercle (Toi, Inès, puis les deux autres cartes de Deviner). La carte 3 est « Très
-  // défavorable » : le cercle est partagé, et au moins un proche a l'autre avis (Juridique, condition 5).
-  cercle: { toi: 4, ines: 5, carte2: 2, carte3: 1 },
+  // Les réponses inventées du cercle (Toi, Inès, puis les deux autres cartes de Deviner). Dans les deux cas, au moins
+  // un proche a l'autre avis : la carte 2, « Défavorable » (Juridique, condition 5).
+  // - Sans paramètre, la carte 3 est « Très défavorable » : le cercle est partagé.
+  // - Avec --cercle-penche, elle est « Favorable » : le cercle penche du côté favorable, et l'avis du cercle tombe sur
+  //   « Favorable » (D-133 point 3, qui s'écarte là du conseil de Juridique de montrer un cercle partagé).
+  cercle: { toi: 4, ines: 5, carte2: 2, carte3: PENCHE ? 4 : 1 },
 };
 
 const TEXTE = {
@@ -98,6 +107,9 @@ const PHRASE_DE_TOI = typographier(DU_JOUR.phrase);
 const RAISON_D_INES = R[1]!;
 // La ligne du vote (E4) et l'avis du cercle (règle 10), calculés par les règles du jeu sur les quatre réponses.
 const VOTE = voteAffiche(FICHE.vote);
+// Les noms des cinq positions, ceux de l'application (chargés comme le fait le serveur, src/serveur/pages.ts).
+const { COMMUN } = (await import(pathToFileURL(resolve(import.meta.dirname, '../../public/textes/commun.js')).href)) as { COMMUN: { positions: readonly string[] } };
+const POSITIONS = COMMUN.positions;
 const AVIS = avisDuCercle([FICHE.cercle.toi, FICHE.cercle.ines, FICHE.cercle.carte2, FICHE.cercle.carte3]);
 if (AVIS === null) throw new Error('avis du cercle absent : moins de trois réponses');
 
@@ -105,9 +117,16 @@ if (AVIS === null) throw new Error('avis du cercle absent : moins de trois répo
 // - Les mentions de Juridique (rapports/video-clivant-juridique.md, partie 4 ; rapports/video-loyers-juridique.md,
 //   point 5), adaptées par l'équipe (D-102 ; rapports/video-loyers-coherence.md, corrections 2 et 8). La source du
 //   vote, en deux lignes, sur les plans du texte ; elle dit l'issue, la vidéo n'ayant plus de plan du vote. « Proches et
-//   réponses inventés. », depuis la réponse de « Toi » jusqu'à la fin des plans du cercle.
+//   réponses inventés. », depuis la réponse de « Toi » jusqu'à la fin de la barre de l'avis du cercle, avec laquelle elle
+//   sort ; elle ne sort jamais avant la barre (D-103 point 3, D-132).
 // - Le premier curseur du portrait : la tension du texte, dans l'ordre de ses deux valeurs (E2), et le pôle vers lequel
 //   la réponse de « Toi » le fait pencher.
+// - La barre de l'avis du cercle (plan 10 de la version « cercle » ; D-128 point 1, D-130 points 1 et 4) : les comptes
+//   et le milieu, calculés par avisDuCercle sur les quatre réponses ; le nom sous le trait, fait des noms des positions
+//   de l'application (public/textes/commun.js), « entre … et … » quand le milieu tombe entre deux morceaux.
+//   « le milieu du cercle » et « entre … et … » sont les mots validés par D-130 point 1, sur les images du porteur
+//   (docs/etape-6/captures/barre-cinq-nuances/) : le jeu ne les a pas encore (D-130 point 6, la construction à faire).
+//   Ils sont écrits ici, une seule fois ; quand le jeu les aura, les prendre dans ses textes.
 const majuscule = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 // L'issue dite par la mention : seulement pour un texte adopté au vote définitif (le seul cas de la vidéo).
 if (FICHE.vote.issue !== 'adopte' || FICHE.vote.etape !== 'definitif') throw new Error('la mention de la vidéo suppose un texte adopté définitivement');
@@ -123,6 +142,12 @@ const VIDEO = {
   portrait: {
     mots: [majuscule(sansArticle(MOTS_TENSIONS[FICHE.tension].pole0)), majuscule(sansArticle(MOTS_TENSIONS[FICHE.tension].pole1))],
     pole: DU_JOUR.classement.pole,
+  },
+  cercle: {
+    comptes: AVIS.comptes,
+    milieu: AVIS.milieu,
+    auDessus: typographier('le milieu du cercle'),
+    nom: typographier(AVIS.milieu.length === 1 ? POSITIONS[AVIS.milieu[0]! - 1]! : `entre ${POSITIONS[AVIS.milieu[0]! - 1]!} et ${POSITIONS[AVIS.milieu[1]! - 1]!}`),
   },
 };
 if (VIDEO.portrait.pole === null) throw new Error('la réponse de « Toi » ne penche pas : le portrait de la vidéo suppose un pôle');
@@ -227,7 +252,7 @@ try {
       await garder(page, nom);
     });
   }
-  process.stdout.write(`phrase du jour de Toi : ${PHRASE_DE_TOI}\nvote : ${VOTE.titre} ${VOTE.ligne}\navis du cercle : ${AVIS.phrase} (comptes ${JSON.stringify(AVIS.comptes)}, milieu ${JSON.stringify(AVIS.milieu)})\nmentions : ${VIDEO.mentions.scrutin} | ${VIDEO.mentions.proches}\nportrait : ${VIDEO.portrait.mots.join(' · ')}, vers le pôle ${VIDEO.portrait.pole}\n`);
+  process.stdout.write(`phrase du jour de Toi : ${PHRASE_DE_TOI}\nvote : ${VOTE.titre} ${VOTE.ligne}\navis du cercle : ${AVIS.phrase} (comptes ${JSON.stringify(AVIS.comptes)}, milieu ${JSON.stringify(AVIS.milieu)})\nmentions : ${VIDEO.mentions.scrutin} | ${VIDEO.mentions.proches}\nportrait : ${VIDEO.portrait.mots.join(' · ')}, vers le pôle ${VIDEO.portrait.pole}\nbarre du cercle : ${VIDEO.cercle.auDessus} | ${VIDEO.cercle.nom}\n`);
   await scene({ aujourdhui: deviner(null) }, 'clair', async (page) => {
     await attendreEcran(page, 'deviner');
     await page.waitForSelector('.guess');

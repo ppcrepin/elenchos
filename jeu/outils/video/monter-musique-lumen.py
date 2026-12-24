@@ -14,7 +14,12 @@ Le montage (points choisis par mesure : attaques, et ressemblance de l'harmonie 
 - l'attaque de 2:13,22 tombe avec le logo (0,33 s après sa première image), la descente pendant le sens du mot, le
   dernier accord après « Fait pour l'iPhone. » ; fondu de 0,8 s, fini 0,1 s avant la fin.
 
-Usage : python3 -I monter-musique-lumen.py <morceau.mp3> <sortie.wav> --retournement S --logo L --fin E
+Avec --coupe2 X:Y, la coupe 2 sort du morceau à X et y reprend à Y (secondes du morceau). La vidéo avec l'avis du
+cercle (D-130 point 4, l'extrait « deux mesures ») est lancée avec --retournement 46.433 --logo 61.067 --fin 69.8
+--coupe2 114.439:130.26 : la sortie a lieu deux mesures plus loin (1:54,44), sur la même harmonie (ressemblance 0,99),
+et la barre a ses 8 s. Sans ce paramètre, 1:46,55 → 2:10,26, et la sortie est identique à l'octet.
+
+Usage : python3 -I monter-musique-lumen.py <morceau.mp3> <sortie.wav> --retournement S --logo L --fin E [--coupe2 X:Y]
 """
 import subprocess
 import sys
@@ -34,7 +39,11 @@ def arg(nom: str) -> float:
 
 
 def main() -> None:
+    global COUPE2_SORTIE, COUPE2_REPRISE
     source, sortie = sys.argv[1], sys.argv[2]
+    if '--coupe2' in sys.argv:
+        x, y = sys.argv[sys.argv.index('--coupe2') + 1].split(':')
+        COUPE2_SORTIE, COUPE2_REPRISE = float(x), float(y)
     s, logo, fin = arg('--retournement'), arg('--logo'), arg('--fin')
     avant = (COUPE1_SORTIE - DEBUT) + (ARRIVEE - COUPE1_REPRISE)
     r = avant / s

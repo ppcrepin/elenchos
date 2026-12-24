@@ -11,6 +11,11 @@
 // (docs/etape-6/video-loyers-fiche.md). Ce qui en découle hors du téléphone vient d'outils/video/ecrans-video.ts, clé
 // « video » d'ecrans.json : les mentions de Juridique (rapports/video-clivant-juridique.md, partie 4) et la tension du
 // premier curseur du portrait. Les temps, la musique et la fin ne changent pas (D-090, D-091, D-093).
+// Depuis le 24 décembre 2026 (D-130 points 1 et 4), ?version=cercle ajoute le plan 10 : l'avis du cercle, la barre en
+// cinq nuances, seule, hors du téléphone, juste après la carte qui se retourne, de 50,00 à 58,00 s (découpage d'UX,
+// rapports/video-avis-cercle-plan-8-secondes-ux.md). Tout ce qui suit avance de 240 images, et la vidéo dure 69,80 s ;
+// la musique est celle de l'extrait « deux mesures » (monter-musique-lumen.py, --coupe2). Sans ce paramètre, rien ne
+// change.
 /* global window, document, location */
 (function () {
   'use strict';
@@ -23,6 +28,10 @@
   const VERSION = new URLSearchParams(location.search).get('version');
   const FIN = ['nom', 'toi', 'promesse'].includes(VERSION) ? VERSION : 'sens';
   const GRECQUE = VERSION === 'grecque';
+  // ?version=cercle : la vidéo avec l'avis du cercle (plan 10), et la fin « le nom et son sens ». Le plan 10 prend 240
+  // images juste après la carte (image 1500) : tout ce qui suit est décalé d'autant (APRES).
+  const CERCLE = VERSION === 'cercle';
+  const APRES = CERCLE ? 240 : 0;
   /** Le temps de l'image n (30 images par seconde) : le numéro d'image fait foi (découpage d'UX, partie 1). */
   const f = (n) => n / 30;
 
@@ -41,7 +50,7 @@
   // --- Le temps (secondes) ---------------------------------------------------------------------------------------
   // Version 3 : le découpage d'UX à 66 s (rapports/video-3-propositions-ux.md, 1.1 ; D-085, point 1). Le numéro
   // d'image fait foi : f(n) est le début de l'image n.
-  const DUREE = { sens: f(1854), toi: f(1892), nom: f(1785), promesse: f(1983) }[FIN];
+  const DUREE = { sens: f(1854 + APRES), toi: f(1892 + APRES), nom: f(1785 + APRES), promesse: f(1983 + APRES) }[FIN];
   const SOIR = { t0: f(1150), d: 1.0 }; // le soir tombe (plan 8)
   const kSoir = (t) => K.douce(avance(t, SOIR.t0, SOIR.d));
   const TEL_VISIBLE = [{ t0: f(165), t1: f(629) }, { t0: f(882), t1: f(1500) }];
@@ -61,6 +70,7 @@
     l6: 'Le lendemain, tu devines / qui a dit quoi.',
     l7: '«\u00A0Hugo, sûrement.\u00A0»',
     l8: 'À 18h, le cercle découvre / qui avait dit quoi.',
+    l10: 'Et l\u2019avis du cercle.',
     l11: 'Tes réponses restent / entre vous.',
     p1: 'Le jeu ne demande pas / ce que tu penses.',
     p2: 'Il demande qui, / dans ton cercle, / a pensé ça.',
@@ -92,7 +102,9 @@
     { cle: 'l6', t0: f(821), t1: f(1081) },
     { cle: 'l7', t0: f(1081), t1: f(1150) },
     { cle: 'l8', t0: f(1180), t1: f(1295) },
-    { cle: 'l11', t0: f(1500), t1: f(1592) },
+    // Le plan 10 (version « cercle ») : la légende entre pendant la sortie du téléphone (49,77 s) et sort avec la barre.
+    ...(CERCLE ? [{ cle: 'l10', t0: f(1493), t1: f(1740) }] : []),
+    { cle: 'l11', t0: f(1500 + APRES), t1: f(1592 + APRES) },
   ];
 
   // Les écrans du téléphone : depuis t, avec la façon d'y passer (coupe, état 200 ms, écran 360 ms, soir 1 000 ms).
@@ -136,14 +148,14 @@
   const TABLES = {
     A: { t0: 0, t1: f(156), soir: false, deja: true },
     B: { t0: f(730), t1: f(882), soir: false },
-    C: { t0: f(1506), t1: f(1592), soir: true },
+    C: { t0: f(1506 + APRES), t1: f(1592 + APRES), soir: true },
   };
   const TOI_POSE = f(98);
   const POSES = { Marie: f(754), Hugo: f(760), Ines: f(766) };
   // Le mélange : glissement de 360 ms, puis deux coupes de 400 ms (200 aller, 200 retour), sans pause (Direction
   // artistique, partie 4 : sous 200 ms par trajet, les cartes sautent). De 27,97 à 29,13 (UX, version 3).
   const MELANGE = { glisse: f(839), dGlisse: 0.36, coupe1: f(839) + 0.36, coupe2: f(839) + 0.76, fin: f(839) + 1.16, dTrajet: 0.2 };
-  const LAMPE_TABLE_ETEINTE = f(1566), D_LAMPE_TABLE = 0.6;
+  const LAMPE_TABLE_ETEINTE = f(1566 + APRES), D_LAMPE_TABLE = 0.6;
   const NOTIFICATION = f(1198);
   // Les plans pleins. La promesse en grand ne reste que dans la fin « promesse » ; ailleurs, le nom arrive dès que la
   // table du soir est sortie (53,07). Le logo reste seul 1,50 s ; dans la fin « le nom et son sens », ἔλεγχος reste
@@ -152,9 +164,10 @@
   // outils/video/monter-musique-lumen.py). « Fait pour l'iPhone. » n'entre qu'une fois le sens lu : 15 signes par
   // seconde plus 0,5 s, comptés depuis que le sens est lisible, 400 ms après son entrée (UX, une seule conclusion) ;
   // la vidéo finit 2,6 s plus tard.
+  const fApres = (n) => f(n + APRES);
   const PLEIN = FIN === 'promesse'
-    ? { p1: f(1592), p2: f(1697), t1: f(1820), logo: f(1820), fin: f(1832) }
-    : { logo: f(1592), grec: f(1637), sens: FIN === 'sens' ? f(1667) : f(1649), fin: { sens: f(1776), toi: f(1814), nom: f(1635) }[FIN] };
+    ? { p1: fApres(1592), p2: fApres(1697), t1: fApres(1820), logo: fApres(1820), fin: fApres(1832) }
+    : { logo: fApres(1592), grec: fApres(1637), sens: FIN === 'sens' ? fApres(1667) : fApres(1649), fin: { sens: fApres(1776), toi: fApres(1814), nom: fApres(1635) }[FIN] };
 
   // --- La géométrie (ajout à la charte, partie 1) ------------------------------------------------------------------
   const G = {
@@ -199,6 +212,26 @@
   // Le début de chaque pas.
   const DEBUT_PAS = PAS.map((_, i) => PORTRAIT.pas0 + Math.min(i, PORTRAIT.lents) * PORTRAIT.dLent + Math.max(0, i - PORTRAIT.lents) * PORTRAIT.dVif);
 
+  // La barre de l'avis du cercle (version « cercle », plan 10). Le dessin validé par le porteur (D-130 point 1 ; images
+  // docs/etape-6/captures/barre-cinq-nuances/), seul : ni la légende des nuances, ni le dessin, ni la phrase « Ton
+  // cercle… » (D-130 point 4). Les cinq nuances du miel, une par position, la plus foncée à gauche (Direction
+  // artistique, rapports/avis-cercle-cinq-nuances-dessin-da.md, partie 1) ; chaque morceau a la longueur du nombre de
+  // proches qui ont donné cette réponse ; une position sans réponse ne prend aucune place.
+  // La géométrie est celle du jeu (maquettes, barre-v3.js : 28 pt de haut, coins de 7, fentes de 2, lit de 2 sous la
+  // barre, trait de 2 avec un liseré de 1 qui dépasse de 5, 7 pt entre la barre et ses mots), à l'échelle de la piste du
+  // portrait (x 160 à 920, découpage d'UX) : 760 px pour les 343 pt du jeu, soit ×2,22. Les mots sont à la taille que
+  // ceux du jeu ont sur un téléphone quand la vidéo le remplit en largeur (1 080 px pour 393 pt) : 36 px pour « le
+  // milieu du cercle » (0,78 rem, en étain), 44 px gras pour le nom (0,95 rem, en encre).
+  const NUANCES = ['#9A7640', '#B38A48', '#CD9F51', '#E9B45A', '#F2CF8E'];
+  const BARRE = { x0: PISTE.x0, x1: PISTE.x1, y: 916, h: 62, r: 16, fente: 4, lit: 4, trait: 4, lisere: 2, depasse: 11, ecart: 16, hMots: 44, hNom: 55 };
+  // Le temps (découpage d'UX, le plan de 8 secondes) : la barre, son trait et « le milieu du cercle » en un fondu de
+  // 300 ms, pleins à 50,43 s, sur le premier temps de la mesure (50,446 s) ; le nom sous le trait en un fondu de 200 ms
+  // dès 54,40 s, sur le premier temps de la mesure suivante (54,403 s) ; tout sort de 57,75 à 58,00 s, l'étiquette
+  // « Proches et réponses inventés. » comprise (D-103 point 3, à confirmer par Juridique).
+  const PLAN10 = { barre: f(1504), dBarre: 0.3, nom: f(1632), dNom: 0.2, t1: f(1740), sortie: 0.25 };
+  const AVIS = CERCLE ? VIDEO.cercle : null;
+  if (CERCLE && !AVIS) throw new Error('ecrans.json sans « video.cercle » : refaire les écrans avec outils/video/ecrans-video.ts');
+
   // --- La scène ----------------------------------------------------------------------------------------------------
   const cadre = document.getElementById('cadre');
   const css = el(document.head, 'style');
@@ -209,6 +242,7 @@
     .hote [data-ecran="raison"] .opts .opt { font-size: 21px; } /* les raisons à 42 px : le repli d'UX (version 2, partie 4), 44 px faisant passer la dernière sous la barre du bas */
     .hote [data-ecran="en_attendant"] .box .p { font-size: 26px; text-wrap: balance; } /* 52 px (découpage d'UX, partie 4) */
     .hote [data-ecran="en_attendant"] .box .label { font-size: 14px; }
+    ${CERCLE ? `.hote [data-ecran="en_attendant"] h2.ttl, .hote [data-ecran="en_attendant"] .box .link { display: none !important; }` : ''} /* version « cercle » : l'attente telle que dans la vidéo des loyers du 23 décembre ; l'application a gagné depuis (c6c7bc6, travaux en cours) « C'est fait pour aujourd'hui. », que D-116 g retire, et « Voir mon portrait › » */
     .hote [data-ecran="deviner"] h2.q { font-size: 22px; margin-block: 13.28px; }
     .hote [data-ecran="deviner"] .guess .ans { font-size: 21px; } /* 22 px mettait la carte 2 sur trois lignes (ajout à la charte, partie 7) */
     .hote [data-ecran="revelation_attribution"] .small { font-size: 22px; }
@@ -238,6 +272,8 @@
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
       mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent); }
     .grec { position: absolute; left: 64px; right: 64px; text-align: center; font: 700 64px/74px "Alegreya Grec", serif; color: ${P.etainSoir}; font-synthesis: none; }
+    .barre-mots { position: absolute; left: 64px; right: 64px; text-align: center; font: 400 36px/44px "Alegreya Sans", sans-serif; color: ${P.etainSoir}; white-space: nowrap; }
+    .barre-nom { position: absolute; left: 64px; right: 64px; text-align: center; font: 700 44px/55px "Alegreya Sans", sans-serif; color: ${P.linSoir}; white-space: nowrap; }
   `;
 
   // Le grain fixe du soir : la même image de bruit à chaque image (tirage fixe).
@@ -309,6 +345,33 @@
     const flou = el(portraitEl, 'div', { classe: 'curseur-flou', style: { top: px(yPiste + 11) } });
     return { c, mots, trait, bornes, flou };
   });
+
+  // La barre de l'avis du cercle (plan 10, version « cercle »). Le premier temps : le lit, les morceaux, le trait et « le
+  // milieu du cercle » ; le second : le nom sous le trait.
+  const cercleEl = el(cadre, 'div', { classe: 'abs', style: { inset: '0' } });
+  let barreEls = null;
+  if (CERCLE) {
+    const B = BARRE, l = B.x1 - B.x0, milieu = B.x0 + l / 2;
+    const premier = el(cercleEl, 'div', { classe: 'abs', style: { inset: '0' } });
+    const mots = el(premier, 'div', { classe: 'barre-mots', style: { top: px(B.y - B.ecart - B.hMots) } }, AVIS.auDessus);
+    // Le lit : la couleur du fond, sous la barre, sans prendre de place (D-130 point 5).
+    const lit = el(premier, 'div', { classe: 'abs', style: { left: px(B.x0 - B.lit), top: px(B.y - B.lit), width: px(l + 2 * B.lit), height: px(B.h + 2 * B.lit), borderRadius: px(B.r + B.lit), background: P.soir } });
+    const total = AVIS.comptes.reduce((x, y) => x + y, 0);
+    const morceaux = [];
+    let cumul = 0;
+    AVIS.comptes.forEach((n, i) => {
+      if (n === 0) return;
+      const a = cumul / total, b = (cumul + n) / total;
+      cumul += n;
+      const gauche = a === 0 ? 0 : B.fente / 2, droite = b === 1 ? 0 : B.fente / 2;
+      const m = el(premier, 'div', { classe: 'abs', style: { left: px(B.x0 + l * a + gauche), top: px(B.y), width: px(l * (b - a) - gauche - droite), height: px(B.h), borderRadius: px(B.r), background: NUANCES[i] } });
+      m.dataset.position = String(i + 1);
+      morceaux.push(m);
+    });
+    const trait = el(premier, 'div', { classe: 'abs', style: { left: px(milieu - B.trait / 2), top: px(B.y - B.depasse), width: px(B.trait), height: px(B.h + 2 * B.depasse), borderRadius: px(B.trait / 2), background: P.linSoir, boxShadow: `0 0 0 ${B.lisere}px ${P.soir}` } });
+    const nom = el(cercleEl, 'div', { classe: 'barre-nom', style: { top: px(B.y + B.h + B.ecart) } }, AVIS.nom);
+    barreEls = { premier, mots, lit, morceaux, trait, nom };
+  }
 
   // Le téléphone.
   const telGroupe = el(cadre, 'div', { classe: 'abs', style: { inset: '0' } });
@@ -487,6 +550,8 @@
 
     // Le portrait (plan 4b, temps 2).
     dessinerPortrait(t);
+    // L'avis du cercle (plan 10, version « cercle »).
+    dessinerBarre(t);
 
     // Le téléphone.
     const tel = etatTelephone(t);
@@ -498,11 +563,14 @@
     // L'étiquette « Proches et réponses inventés. » : en fondu (200 ms) au toucher sur « Favorable », la première réponse
     // de « Toi » ; puis en place sur le portrait et la table du lendemain ; elle part avec le téléphone, à la fin des
     // plans du cercle (Cohérence, correction 8). Avant la réponse, sur le premier plan du texte, elle reste cachée.
+    // Dans la version « cercle », elle reste en place pendant la sortie du téléphone et jusqu'à la fin de la barre, et
+    // sort avec elle, en fondu sur place (D-103 point 3, à confirmer par Juridique ; D-130 point 6).
     {
-      const fin = TEL_VISIBLE[1].t1;
+      const fin = CERCLE ? PLAN10.t1 : TEL_VISIBLE[1].t1;
       let o = 0, y = 0;
       if (t >= ETIQUETTE_T0 && t < fin) {
-        if (t >= fin - SORTIE_TEL) { o = tel.o; y = tel.y; }
+        if (CERCLE) o = K.entree(avance(t, ETIQUETTE_T0, 0.2)) * (1 - K.sortie(avance(t, fin - PLAN10.sortie, PLAN10.sortie)));
+        else if (t >= fin - SORTIE_TEL) { o = tel.o; y = tel.y; }
         else o = K.entree(avance(t, ETIQUETTE_T0, 0.2));
       }
       poser(etiquetteGroupe, o, 0, y);
@@ -524,6 +592,15 @@
       { const a = entreeSortie(t, PLEIN.sens, DUREE + 1, LEG); poser(sens, a.o, 0, a.y); }
     } else { poser(grec, 0); poser(sens, 0); }
     { const a = entreeSortie(t, PLEIN.fin, DUREE + 1, LEG); poser(derniere, a.o, 0, a.y); }
+  }
+
+  /** La barre de l'avis du cercle : deux fondus sur place, aucune animation des morceaux ni du trait (découpage d'UX :
+   *  ni remplissage, ni glissement, les codes des soirées électorales) ; tout sort ensemble. */
+  function dessinerBarre(t) {
+    if (!barreEls || t < PLAN10.barre || t >= PLAN10.t1) { poser(cercleEl, 0); return; }
+    poser(cercleEl, 1 - K.sortie(avance(t, PLAN10.t1 - PLAN10.sortie, PLAN10.sortie)));
+    poser(barreEls.premier, K.entree(avance(t, PLAN10.barre, PLAN10.dBarre)));
+    poser(barreEls.nom, K.entree(avance(t, PLAN10.nom, PLAN10.dNom)));
   }
 
   /** La zone d'un curseur au temps t : entre deux états, le temps du geste d'un pas (120 ms). */
@@ -749,6 +826,25 @@
       // Le bas du rond « Toi » une fois posé (le contrôle peut tomber pendant son entrée, décalée de 24 px).
       const r = frise.getBoundingClientRect(), basToi = PLACES.Toi.rond[1] + 72;
       out.push(`frise : x ${Math.round(r.left)}–${Math.round(r.right)}, y ${Math.round(r.top)}–${Math.round(r.bottom)} (axes) ; ${Math.round(r.top - basToi)} px sous le rond « Toi » posé${r.top - basToi < 80 ? ' : TROP PRÈS' : ''} ; ${Math.round(1800 - r.bottom)} px au-dessus des commandes de la messagerie${r.bottom > 1800 ? ' : DÉBORDE' : ''}`);
+    }
+    if (barreEls) {
+      // La barre de l'avis du cercle : la place des morceaux, du trait et des mots ; les contrastes, calculés (formule
+      // WCAG 2, celle de la Direction artistique) sur le fond du soir, qui est aussi le lit.
+      const B = BARRE;
+      const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+      const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((u, v) => v - u); return (x + 0.05) / (y + 0.05); };
+      const texte = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+      const boites = barreEls.morceaux.map((m) => ({ p: Number(m.dataset.position), r: m.getBoundingClientRect() }));
+      out.push(`barre : x ${B.x0}–${B.x1}, y ${B.y}–${B.y + B.h} ; morceaux ${boites.map((b) => `${b.p} (x ${Math.round(b.r.left)}–${Math.round(b.r.right)}, ${contraste(NUANCES[b.p - 1], P.soir).toFixed(2)}:1)`).join(', ')}`);
+      const rt = barreEls.trait.getBoundingClientRect(), cx = (rt.left + rt.right) / 2;
+      const dans = boites.find((b) => b.r.left <= cx && cx <= b.r.right);
+      const avant = boites.filter((b) => b.r.right <= cx).pop(), apres = boites.find((b) => b.r.left >= cx);
+      out.push(`trait : x ${Math.round(rt.left)}–${Math.round(rt.right)}, y ${Math.round(rt.top)}–${Math.round(rt.bottom)} ; ${dans ? `dans le morceau ${dans.p}` : `dans la fente entre les morceaux ${avant?.p} et ${apres?.p} (x ${Math.round(avant?.r.right)}–${Math.round(apres?.r.left)})`} ; milieu du cercle ${JSON.stringify(AVIS.milieu)}${(dans ? [dans.p] : [avant?.p, apres?.p]).join() === AVIS.milieu.join() ? '' : ' : NE CORRESPOND PAS'}`);
+      const rm = texte(barreEls.mots), rn = texte(barreEls.nom);
+      out.push(`« ${AVIS.auDessus} » : ${Math.round(rm.width)} px, y ${Math.round(rm.top)}–${Math.round(rm.bottom)}, ${Math.round(rt.top - rm.bottom)} px au-dessus du trait ; ${contraste(P.etainSoir, P.soir).toFixed(2)}:1`);
+      out.push(`« ${AVIS.nom} » : ${Math.round(rn.width)} px${rn.width > B.x1 - B.x0 ? ` > ${B.x1 - B.x0} : PLUS LARGE QUE LA BARRE` : ''}, y ${Math.round(rn.top)}–${Math.round(rn.bottom)}, ${Math.round(rn.top - rt.bottom)} px sous le trait ; ${contraste(P.linSoir, P.soir).toFixed(2)}:1`);
+      const e = etiquette.getBoundingClientRect();
+      out.push(`barre et étiquette : ${Math.round(rm.top - e.bottom)} px entre le bas de l'étiquette et « ${AVIS.auDessus} »`);
     }
     { const r = notif.getBoundingClientRect(); out.push(`notification : hauteur ${Math.round(r.height)}`); }
     { const c = calqueDe(0); C.remplir(c, ECRANS[0].nom); out.push(`titre de Répondre : ${lignesDe(c.querySelector('.ttl'))} ligne(s)`); }
