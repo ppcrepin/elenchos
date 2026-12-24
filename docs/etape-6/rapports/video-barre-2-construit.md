@@ -1,6 +1,6 @@
 # La vidéo avec la barre, deuxième version : ce qui est construit
 
-*Recopié par l'orchestrateur, d'après le rapport de Front-end du 24 décembre 2026. Travaux en cours, non relus.*
+*Recopié par l'orchestrateur, d'après le rapport de Front-end du 24 décembre 2026. Relu depuis par Cohérence (`video-barre-2-coherence.md`), la Direction artistique, Juridique et le Vérificateur. Le texte ci-dessous est laissé tel quel. Une correction : la limite 3 dit « D-133 le dit au porteur » ; c'est le message de livraison qui le dit, D-133 étant le journal. Le fichier de la première version, qui écrit « entre Défavorable et Favorable », ne part pas.*
 
 *Front-end, 24 décembre 2026, d'après D-133. Non relu. Rien n'a été écouté : la musique est identique à l'octet à celle de la première version.*
 

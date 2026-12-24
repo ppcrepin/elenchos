@@ -11,14 +11,14 @@ Elle dure près de 70 secondes, avec l'extrait « deux mesures » que vous avez 
 Juste après la carte qui se retourne, la barre de l'avis du cercle passe seule pendant 8 secondes. On voit d'abord la barre et son trait. Puis, sur le temps fort suivant, « Favorable » s'affiche dessous.
 
 Ce qui a changé, ou pas :
-- **Le cercle penche vers Favorable**, comme vous l'avez demandé. La troisième carte de Deviner, vers la 30e seconde, dit maintenant « Favorable » au lieu de « Très défavorable ». La barre a trois morceaux : un quart Défavorable, la moitié Favorable, un quart Très favorable. Notre juriste conseillait plutôt un cercle partagé, pour que la vidéo ne paraisse pas militante. Pour une vidéo de famille, le risque reste faible.
+- **Le cercle penche vers Favorable**, comme vous l'avez demandé. Vous parliez d'« un peu plus de très favorable » : nous avons ajouté un Favorable, et gardé un seul Très favorable. Avec deux, le milieu tomberait entre Favorable et Très favorable, un cas que vous n'avez pas encore tranché. Dites-le si vous vouliez l'inverse. La troisième carte de Deviner, vers la 30e seconde, dit maintenant « Favorable » au lieu de « Très défavorable ». La barre a trois morceaux : un quart Défavorable, la moitié Favorable, un quart Très favorable. Notre juriste conseillait plutôt un cercle partagé, pour que la vidéo ne paraisse pas militante. Pour une vidéo de famille, le risque reste faible.
 - **La mention « Proches et réponses inventés. »** reste maintenant à l'écran jusqu'à la fin de la barre. Notre juriste le confirme : sans elle, votre famille pourrait croire que la barre montre votre avis et ceux de vos vrais proches.
 - **L'écran d'attente**, celui de la phrase du jour, vers la 15e seconde, est celui que vous avez vu le 23 décembre. Le jeu a changé depuis : il a un lien vers le portrait, et l'écran allégé que vous avez demandé arrive. Je n'ai pas refait ce plan, car il faudrait rallonger la vidéo. Vous pouvez renverser ce choix d'un mot.
 - **Les deux phrases un peu rapides du texte des loyers** n'ont pas changé, comme annoncé. Je vous proposerai à part de quoi les corriger : il faudrait rallonger la vidéo de 2 à 4 secondes.
 
 Avant de l'envoyer à la famille, deux choses de votre côté :
 - **Écoutez-la.** Votre oreille décide. Nous avons mesuré la musique, mais personne ne l'a écoutée. Le seul raccord nouveau tombe vers la 58e seconde, quand la table du soir arrive.
-- **Regardez-la sur votre iPhone.** Si possible, envoyez-la d'abord à vous-même, par la messagerie que vous utiliserez. Vérifiez que les trois morceaux se distinguent bien, et que le trait se voit au milieu du morceau Favorable. Personne n'a encore vu la barre bouger : nos relectures se sont faites sur six images fixes.
+- **Regardez-la sur votre iPhone.** Si possible, envoyez-la d'abord à vous-même, par la messagerie que vous utiliserez. Arrêtez-la vers la 56e seconde, téléphone à bout de bras. Voyez-vous tout de suite le trait clair au milieu du grand morceau ? Le morceau de droite a-t-il une autre couleur que lui ? Personne n'a encore vu la barre bouger : nos relectures se sont faites sur huit images fixes.
 
 Ensuite, si vous la montrez à quelqu'un, une question est utile : « Cette barre, elle te dit quoi ? ».
 
@@ -26,4 +26,4 @@ Elle reste réservée à la famille : envoyez-la directement à vos proches, san
 
 Rien n'est mis en ligne.
 
-*Renvois : D-130 point 4 (la barre, l'extrait, environ 70 s) ; D-133 point 3 (le cercle qui penche) ; D-103 point 3, D-132 point 1 (la mention) ; D-132 point 2 (l'écran d'attente) ; D-085 point 1 (la règle de lecture) et point 5 (l'écoute) ; D-076 point 2 (la famille seulement). Rapports : `rapports/video-barre-construit.md`, `video-barre-2-construit.md`, `video-barre-da.md`, `video-barre-coherence.md`, `video-barre-juridique.md`, `video-barre-verificateur.md`. Fiche : `video-loyers-fiche.md`.*
+*Renvois : D-130 point 4 (la barre, l'extrait, environ 70 s) ; D-133 point 3 (le cercle qui penche) ; D-103 point 3, D-132 point 1 (la mention) ; D-132 point 2 (l'écran d'attente) ; D-085 point 1 (la règle de lecture) et point 5 (l'écoute) ; D-076 point 2 (la famille seulement). Rapports de la première version : `rapports/video-barre-construit.md`, `video-barre-da.md`, `video-barre-coherence.md`, `video-barre-juridique.md`, `video-barre-verificateur.md`. De la deuxième : `video-barre-2-construit.md`, `video-barre-2-da.md`, `video-barre-2-coherence.md`. Le conseil du juriste : `video-clivant-juridique.md`. Fiche : `video-loyers-fiche.md`.*
