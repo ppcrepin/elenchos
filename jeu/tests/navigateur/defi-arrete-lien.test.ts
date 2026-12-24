@@ -79,9 +79,10 @@ const ATTENTE: Aujourdhui = {
  *  - `couper()` : le relevé des cercles ne répond plus ; `cercles: 'coupe'` : jamais ; `figer` : il ne change plus
  *    (pour essayer seule la règle de la réponse perdue) ;
  *  - `ouvertureTrop` : la première ouverture de Rejoindre est refusée pour « trop de demandes » ;
+ *  - `servi` : le lien a servi à un autre pendant le premier texte (la réponse refusée, « déjà servi ») ;
  *  - `nouvelleInvitation()` : après l'arrêt, Paul invite Léa par un autre lien (`NOUVEAU_LIEN`) ; le lien de Thomas
  *    reste inconnu. */
-function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expire'; figer?: boolean; ouvertureTrop?: boolean } = {}) {
+function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expire'; figer?: boolean; ouvertureTrop?: boolean; servi?: boolean } = {}) {
   let trop = o.ouvertureTrop === true;
   let faits = 0;
   let arrete = false;
@@ -123,6 +124,7 @@ function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expir
         return enveloppe({ etat: 'ouvert', mode: 'invite', invitant, dejaInscrit: true, premierTexte: texteDe(1), reprise: REPRISE });
       }
       case 'POST /api/entree/repondre': {
+        if (o.servi && faits === 0) return erreur('lien_deja_servi', 409);
         // Sans défi : au premier texte (le jeton du lien), « lien échu » ; ensuite, « étape incorrecte ».
         if (arrete || rejoint) return (d.corps as { jeton: string | null }).jeton !== null ? erreur('lien_expire', 410) : erreur('etape_incorrecte', 409);
         faits += 1;
@@ -298,6 +300,17 @@ function jamaisLIllisible(d: Dessin[]) {
   assert.deepEqual(d.filter((x) => x.ecran === 'lien_illisible' || x.defi), [], JSON.stringify(d));
 }
 
+/** Aujourd'hui sans la ligne du défi ni la phrase, à aucun dessin ; un état relu ensuite, rien non plus. */
+async function verifierLeSilence(p: PageOuverte, srv: Serveur) {
+  assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+  const d = await dessins(p);
+  jamaisLIllisible(d);
+  assert.deepEqual(d.filter((x) => x.arret), [], JSON.stringify(d));
+  assert.equal(await prendre(p), null);
+  await puisAujourdhui(p, srv, () => premierPlan(p), 'repondre');
+  assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+}
+
 describe('le défi venu d’un lien, arrêté : la phrase sur Aujourd’hui, dès son premier dessin (UX, test 1)', () => {
   const gestes = [
     ['« Continuer » du bilan (l’ouverture de Rejoindre refusée)', async (p: PageOuverte, srv: Serveur) => { srv.arreter(); await continuerDuBilan(p); }],
@@ -406,6 +419,60 @@ describe('les autres moments où ce téléphone apprend l’arrêt (UX, test 2)'
   }
 });
 
+// UX, defi-arrete-lien-cinq-questions-ux.md, question 2 : au premier texte, « lien échu » pour le lien suivi d'un compte
+// est un arrêt comme les autres ; N13 reste au lien d'un joueur provisoire (entree.test.ts).
+describe('le lien suivi, échu ou déjà servi au premier texte', () => {
+  /** Le lien de Thomas touché sur Aujourd'hui ; le premier texte, sa réponse envoyée. */
+  async function auPremierTexte(srv: Serveur, avant?: () => void) {
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE }, api: srv.repondre });
+    await attendreEcranCharge(p.page, 'repondre');
+    await toucherLeLien(p);
+    await attendreEcranCharge(p.page, 'entree_reprise');
+    await auRepos(srv);
+    await p.page.getByRole('button', { name: 'Suivant' }).click();
+    await attendreEcranCharge(p.page, 'entree_pari');
+    await p.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+    avant?.();
+    await filmer(p);
+    return p;
+  }
+
+  test('« lien échu » : la phrase sur Aujourd’hui dès son premier dessin, jamais N13 ; le lien retouché, la phrase de nouveau', async () => {
+    const srv = serveur();
+    const p = await auPremierTexte(srv, () => srv.arreter());
+    try {
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Voir sa réponse' }).click(), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: ARRETE, defi: null });
+      let d = await dessins(p);
+      assert.deepEqual(d.filter((x) => x.ecran === 'lien_mort'), [], `jamais N13 : ${JSON.stringify(d)}`);
+      jamaisLIllisible(d);
+      assert.ok(placesDeLaPhrase(d).every((x) => x.arret), JSON.stringify(d));
+      await p.page.locator('[data-ligne="defi_arrete"]').click();
+      await filmer(p);
+      await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: ARRETE, defi: null });
+      d = await dessins(p);
+      jamaisLIllisible(d);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('« déjà servi » : 5.14, une fin dite ; « Continuer », Aujourd’hui sans phrase', async () => {
+    const srv = serveur({ servi: true });
+    const p = await auPremierTexte(srv);
+    try {
+      await p.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await attendreEcranCharge(p.page, 'lien_servi');
+      await filmer(p);
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Continuer' }).click(), 'repondre');
+      await verifierLeSilence(p, srv);
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
 describe('les cercles de départ, relevés à l’ouverture du défi, puis au chargement de Rejoindre', () => {
   test('un autre cercle rejoint ailleurs avant Rejoindre : le relevé de Rejoindre le compte ; l’arrêt, la phrase', async () => {
     const srv = serveur();
@@ -432,16 +499,6 @@ describe('pas de phrase : la fin connue, ou inconnue (UX, tests 3 à 6)', () => 
     await attendreEcranCharge(p.page, 'rejoindre');
     await auRepos(srv);
   }
-  const verifierLeSilence = async (p: PageOuverte, srv: Serveur) => {
-    assert.deepEqual(await laLigne(p), { arret: null, defi: null });
-    const d = await dessins(p);
-    jamaisLIllisible(d);
-    assert.deepEqual(d.filter((x) => x.arret), [], JSON.stringify(d));
-    assert.equal(await prendre(p), null);
-    // Un état relu ensuite : rien non plus.
-    await puisAujourdhui(p, srv, () => premierPlan(p), 'repondre');
-    assert.deepEqual(await laLigne(p), { arret: null, defi: null });
-  };
 
   test('rejoint sur un autre appareil avant « Rejoindre » : le cercle de Thomas, nouveau dans le relevé (test 3)', async () => {
     const srv = serveur();
@@ -551,30 +608,6 @@ describe('pas de phrase : la fin connue, ou inconnue (UX, tests 3 à 6)', () => 
       await verifierLeSilence(p, srv);
       // La fin dite par un écran : le lien retouché, que le serveur ne connaît plus, dit la phrase (UX,
       // defi-arrete-lien-cinq-questions-ux.md, 3 a).
-      await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
-      assert.deepEqual(await laLigne(p), { arret: ARRETE, defi: null });
-      jamaisLIllisible(await dessins(p));
-    } finally {
-      await p.fermer();
-    }
-  });
-
-  test('arrêté avant le premier texte : « Ce lien ne marche plus » (N13), puis « Continuer » ; le lien retouché, la phrase', async () => {
-    const srv = serveur();
-    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE }, api: srv.repondre });
-    try {
-      await attendreEcranCharge(p.page, 'repondre');
-      await toucherLeLien(p);
-      await attendreEcranCharge(p.page, 'entree_reprise');
-      await p.page.getByRole('button', { name: 'Suivant' }).click();
-      await attendreEcranCharge(p.page, 'entree_pari');
-      await p.page.getByRole('button', { name: 'Neutre', exact: true }).click();
-      srv.arreter();
-      await p.page.getByRole('button', { name: 'Voir sa réponse' }).click();
-      await attendreEcranCharge(p.page, 'lien_mort');
-      await filmer(p);
-      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Continuer' }).click(), 'repondre');
-      await verifierLeSilence(p, srv);
       await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
       assert.deepEqual(await laLigne(p), { arret: ARRETE, defi: null });
       jamaisLIllisible(await dessins(p));

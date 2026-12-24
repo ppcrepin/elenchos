@@ -350,6 +350,15 @@ async function envoyer(vue, g, renvoi = false) {
     }
     const code = r.reponse.erreur;
     if (code === 'deja_repondu') { await chargerLeTexte(vue, g); return; }
+    // « Lien échu » au premier texte d'un compte, son lien suivi : un arrêt comme les autres, les cercles relevés, puis
+    // Aujourd'hui avec la phrase s'il y a lieu, jamais N13. « Déjà servi » : 5.14, une fin dite. Le lien d'un joueur
+    // provisoire, que ce téléphone ne suit pas : N13 (UX, defi-arrete-lien-cinq-questions-ux.md, question 2).
+    if (code === 'lien_expire' && envoi.jeton !== null && await lienDuDefiConclu(g, envoi.jeton)) {
+      oublierLeDefi();
+      g.oublierLien();
+      await g.actualiser();
+      return;
+    }
     if (code === 'lien_expire' || code === 'lien_deja_servi') {
       if (envoi.jeton !== null) finDuLienDite(g, envoi.jeton);
       montrerLienMort(code);

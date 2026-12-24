@@ -65,6 +65,8 @@ function serveur(o: {
   /** Une nouvelle carte publiée pendant le défi, après la lecture de l'état : la réponse suivante est refusée,
    *  « accord requis ». */
   nouvelleCarte?: boolean;
+  /** La première réponse refusée, le lien échu pendant le défi. */
+  echu?: boolean;
 }) {
   const mode = o.mode ?? 'invite';
   const recus: { route: string; corps: unknown; jeton: string | null }[] = [];
@@ -113,6 +115,7 @@ function serveur(o: {
           reprise: o.reprises?.[faits] ?? null } : { etat: 'finie' });
       case 'POST /api/entree/repondre': {
         if (coupe) { coupe = false; return null; }
+        if (o.echu) return erreur('lien_expire', 410);
         if (o.nouvelleCarte && accordAJour) { accordAJour = false; return erreur('accord_requis', 409); }
         faits += 1;
         const c = d.corps as { pari: number | null };
@@ -353,6 +356,28 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       await verifie(o.page, 'entree_carte');
       // La coupure, et elle seule, est notée par le navigateur.
       assert.deepEqual(o.erreurs.filter((e) => !e.includes('Failed to load resource: net::')), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  // Le lien d'un joueur provisoire, que ce téléphone ne suit pas : N13 (UX, defi-arrete-lien-cinq-questions-ux.md,
+  // question 2 ; le lien suivi d'un compte : defi-arrete-lien.test.ts).
+  test('le lien échu pendant le premier texte : « Ce lien ne marche plus » (N13)', async () => {
+    const srv = serveur({ lien: OUVERT, echu: true });
+    const o = await ouvrirPage({ pont: lienRecu(), api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await attendreEcran(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await o.page.getByRole('button', { name: '« Argument numéro 1 du texte 1. »' }).click();
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await verifie(o.page, 'lien_mort');
+      assert.ok((await texte(o.page)).includes(m('Ce lien ne marche plus')));
     } finally {
       await o.fermer();
     }
