@@ -1,8 +1,9 @@
 // L'avis du cercle sur les écrans du vote, dans Chromium, avec un répondeur à la place du serveur (D-128 ; D-130 ;
 // public/ecrans/revelation.js, `graphiqueDeLAvis`, `legendeDeLAvis`, `dessinGrec`, `dessinSiLaPlace`, `avisLu`) :
 // - la barre : un morceau par réponse donnée, dans l'ordre de Répondre, sa longueur selon le nombre de proches, des
-//   fentes de 2 px, le trait au milieu, « le milieu du cercle » au-dessus, la réponse où il tombe ou « entre … et … »
-//   dessous ; aucun chiffre, ni « contre » ni « pour » ;
+//   fentes de 2 px, le trait au milieu, « le milieu du cercle » au-dessus, dessous la réponse où il tombe, ou, entre
+//   deux réponses, le niveau au milieu d'elles (D-133 : « Neutre » entre Défavorable et Favorable) ou « entre … et … » ;
+//   aucun chiffre, ni « contre » ni « pour » ;
 // - la légende : les seules réponses données, dans l'ordre de la barre, une rangée jusqu'à trois, deux au-delà, chaque
 //   nom d'un seul tenant (espaces insécables) ;
 // - le dessin : sur chaque écran du vote quand tous gardent 112 px libres, sur aucun quand un seul en manque ; il suit
@@ -50,6 +51,8 @@ type Scenario = { readonly texte: { titre: string; vote: VoteDuTexte }; readonly
 const FAMILLE: Cercle = { nom: 'Famille', niveaux: [4, 5, 4, 2] };
 const BUREAU: Cercle = { nom: 'Bureau', niveaux: [4, 1, 2] };
 const VOISINS: Cercle = { nom: 'Voisins', niveaux: [4, 2, 4, 2] };
+/** Un de chaque, sauf Neutre (les comptes [1, 1, 0, 1, 1]) : le trait sur la fente entre Défavorable et Favorable. */
+const NEUTRE: Cercle = { nom: 'Voisins', niveaux: [1, 2, 4, 5] };
 const COUSINS: Cercle = { nom: 'Cousins', niveaux: [4, 1, 2, 3, 4, 4, 5] };
 // Deux noms de 42 signes, comme la maquette ; le jeu en refuse plus de 40 (`normaliserNom`) : c'est plus serré que le vrai.
 const LONGS: readonly Cercle[] = [
@@ -61,6 +64,7 @@ const SC = {
   bureau: { texte: DIMANCHE, cercles: [BUREAU] },
   voisins: { texte: SPORT, cercles: [VOISINS] },
   cousins: { texte: SPORT, cercles: [COUSINS] },
+  neutre: { texte: SPORT, cercles: [NEUTRE] },
   deux: { texte: VELO, cercles: [FAMILLE, BUREAU] },
   trois: { texte: VELO, cercles: [FAMILLE, BUREAU, VOISINS] },
   pire: { texte: LONG, cercles: [...LONGS, BUREAU] },
@@ -210,7 +214,19 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     const voisins = (await ecransDuVote(SC.voisins)).mesures[0]!;
     assert.deepEqual(voisins.defauts, []);
     assert.deepEqual(voisins.morceaux, [2, 4]);
-    assert.equal(voisins.nom, `entre ${'Défavorable'} et ${'Favorable'}`);
+    // Entre Défavorable et Favorable, le niveau au milieu d'elles : Neutre (D-133 point 1). Le trait ne bouge pas.
+    assert.equal(voisins.nom, 'Neutre');
+    assert.equal(voisins.mots, 'le milieu du cercle');
+    // [1, 1, 0, 1, 1] : « Neutre » sous le trait, et pas de Neutre dans la barre ni dans la légende (UX, milieu-neutre-ux.md).
+    const neutre = (await ecransDuVote(SC.neutre)).mesures[0]!;
+    assert.deepEqual(neutre.defauts, []);
+    assert.deepEqual(neutre.morceaux, [1, 2, 4, 5]);
+    assert.equal(neutre.nom, 'Neutre');
+    assert.deepEqual(neutre.rangees, [[nb('Très défavorable'), 'Défavorable', 'Favorable'], [nb('Très favorable')]]);
+    // Deux réponses voisines, aucun niveau entre elles : « entre … et … », en attendant la règle complète (D-133 point 2).
+    const voisines = (await ecransDuVote({ texte: SPORT, cercles: [{ nom: 'Voisins', niveaux: [3, 3, 4, 4] }] })).mesures[0]!;
+    assert.deepEqual(voisines.defauts, []);
+    assert.equal(voisines.nom, 'entre Neutre et Favorable');
     const cousins = (await ecransDuVote(SC.cousins)).mesures[0]!;
     assert.deepEqual(cousins.defauts, []);
     assert.deepEqual(cousins.morceaux, [1, 2, 3, 4, 5]);
@@ -356,7 +372,10 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     const lu = async (niveaux: Position[]) => (await ecransDuVote({ texte: VELO, cercles: [{ nom: 'Famille', niveaux }] })).mesures[0]!.lu?.replace(/\s+/g, ' ');
     assert.equal(await lu([4, 4, 4]), 'Au milieu du cercle : Favorable. Toutes les réponses : Favorable.');
     assert.equal(await lu([1, 2, 3, 4, 5]), 'Au milieu du cercle : Neutre. À parts égales : Très défavorable, Défavorable, Neutre, Favorable et Très favorable.');
-    assert.equal(await lu([4, 2, 4, 2]), 'Au milieu du cercle : entre Défavorable et Favorable. À parts égales : Défavorable et Favorable. Aucune réponse : Très défavorable, Neutre, Très favorable.');
+    // Un niveau écrit sous le trait entre deux réponses : l'oreille entend aussi la fente (D-133 ; UX, milieu-neutre-ux.md).
+    assert.equal(await lu([1, 2, 4, 5]), 'Au milieu du cercle : Neutre, entre Défavorable et Favorable. À parts égales : Très défavorable, Défavorable, Favorable et Très favorable. Aucune réponse : Neutre.');
+    assert.equal(await lu([4, 2, 4, 2]), 'Au milieu du cercle : Neutre, entre Défavorable et Favorable. À parts égales : Défavorable et Favorable. Aucune réponse : Très défavorable, Neutre, Très favorable.');
+    assert.equal(await lu([3, 3, 4, 4]), 'Au milieu du cercle : entre Neutre et Favorable. À parts égales : Neutre et Favorable. Aucune réponse : Très défavorable, Défavorable, Très favorable.');
     assert.equal(await lu([4, 5, 4, 2]), 'Au milieu du cercle : Favorable. Le plus souvent : Favorable ; puis Défavorable et Très favorable, à égalité. Aucune réponse : Très défavorable, Neutre.');
     // Contre-épreuve : sans le cas d'une seule réponse, la phrase dirait « Le plus souvent » et « Aucune réponse ».
     const sans = (await ecransDuVote({ texte: VELO, cercles: [{ nom: 'Famille', niveaux: [4, 4, 4] }] },
@@ -376,7 +395,7 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
 
   test('les captures des images validées, dans le jeu construit (si ELENCHOS_CAPTURES)', { skip: !process.env.ELENCHOS_CAPTURES }, async () => {
     const dossier = process.env.ELENCHOS_CAPTURES as string;
-    for (const nom of ['famille', 'bureau', 'voisins', 'cousins'] as const) {
+    for (const nom of ['famille', 'bureau', 'voisins', 'cousins', 'neutre'] as const) {
       const { mesures } = await ecransDuVote(SC[nom], { capture: join(dossier, `${nom}-375x667`) });
       assert.deepEqual(mesures[0]!.defauts, []);
     }

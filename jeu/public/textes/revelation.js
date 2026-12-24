@@ -48,6 +48,10 @@ export const REVELATION = Object.freeze({
      *  avis-cercle-cinq-nuances-legende-ux.md, point 4 ; D-130 point 5). `milieu` : un nom, ou « entre {A} et {B} ». */
     lu: Object.freeze({
       auMilieu: 'Au milieu du cercle : {milieu}.',
+      /** Un niveau écrit sous le trait à la place de « entre … et … » (D-133 point 1) : l'oreille entend aussi la fente
+       *  que l'œil voit, sans quoi « Neutre » contredirait « Aucune réponse : Neutre » (UX, milieu-neutre-ux.md,
+       *  partie 2). Ces mots ne s'écrivent pas à l'écran. */
+      niveauEntre: '{niveau}, entre {premiere} et {seconde}',
       /** Une seule réponse dans le cercle : « Aucune réponse : … » n'est pas dite, la phrase la contient déjà. */
       toutes: 'Toutes les réponses : {position}.',
       /** Plusieurs réponses, toutes à parts égales : dans l'ordre de la barre, sans « à égalité ». */
