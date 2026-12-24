@@ -399,9 +399,9 @@ function enUneListe(noms) {
 
 /**
  * Ce que VoiceOver lit de la barre, d'une phrase (la lettre d'UX, avis-cercle-cinq-nuances-maquettes-ux.md, partie 2 ;
- * D-130 point 5) : « Au milieu du cercle : … », le mot sous le trait (`motSousLeTrait`), ou « entre … et … » ; un niveau
- * écrit entre deux réponses se dit « Neutre, entre Défavorable et Favorable » (D-133 ; UX, milieu-neutre-ux.md,
- * partie 2) ; puis, sans nombre :
+ * D-130 point 5) : « Au milieu du cercle : … », le mot sous le trait (`motSousLeTrait`) ; un niveau écrit entre deux
+ * réponses se dit « Neutre, entre Défavorable et Favorable » (D-133 ; UX, milieu-neutre-ux.md, partie 2) ; puis, sans
+ * nombre :
  * - une seule réponse dans le cercle : « Toutes les réponses : Favorable. », sans « Aucune réponse : … » ;
  * - plusieurs réponses, toutes à parts égales : « À parts égales : Défavorable et Favorable. », dans l'ordre de la
  *   barre, puis « Aucune réponse : … » s'il y a lieu ;
@@ -412,12 +412,12 @@ function enUneListe(noms) {
 export function avisLu(a) {
   const nom = (/** @type {number} */ i) => t(nomPosition(/** @type {Position} */ (i + 1)));
   // Le mot sous le trait ; quand un niveau y est écrit entre deux réponses (D-133 point 1), « {niveau}, entre {A} et
-  // {B} » (UX, milieu-neutre-ux.md, partie 2).
+  // {B} » (UX, milieu-neutre-ux.md, partie 2). Deux réponses voisines : le mot est l'une d'elles, il se dit seul.
   const [x, y] = a.milieu;
   const mot = motSousLeTrait(a.milieu);
-  const entre = x === undefined || y === undefined || y === x ? null : { premiere: nom(Math.min(x, y) - 1), seconde: nom(Math.max(x, y) - 1) };
-  const milieu = mot === null ? '' : !('position' in mot) ? remplir(R.avis.entre, { premiere: nom(mot.entre[0] - 1), seconde: nom(mot.entre[1] - 1) })
-    : entre === null ? nom(mot.position - 1) : remplir(R.avis.lu.niveauEntre, { niveau: nom(mot.position - 1), ...entre });
+  const entre = x === undefined || y === undefined || mot === x || mot === y ? null
+    : { premiere: nom(Math.min(x, y) - 1), seconde: nom(Math.max(x, y) - 1) };
+  const milieu = mot === null ? '' : entre === null ? nom(mot - 1) : remplir(R.avis.lu.niveauEntre, { niveau: nom(mot - 1), ...entre });
   const debut = remplir(R.avis.lu.auMilieu, { milieu });
   const donnees = a.comptes.flatMap((n, i) => (n > 0 ? [i] : []));
   const vides = a.comptes.flatMap((m, i) => (m === 0 ? [nom(i)] : []));
@@ -441,42 +441,40 @@ const nomInsecable = (i) => t(nomPosition(/** @type {Position} */ (i + 1))).repl
 
 /**
  * Le mot sous le trait quand les deux réponses du milieu diffèrent (un nombre pair de réponses), pour chacune des dix
- * paires « a-b » (a < b ; 1 Très défavorable … 5 Très favorable) : le niveau qui s'écrit, ou `null` pour « entre {A}
- * et {B} ». D-133 point 1 : un niveau exactement au milieu des deux, c'est lui qu'on écrit (Défavorable et Favorable
- * donnent Neutre, décidé ; les trois autres, lecture de l'équipe, à confirmer). Les paires voisines et celles que deux
- * niveaux séparent restent ouvertes (D-133 point 2) : « entre … et … » en attendant. La règle finale ne change que ce
- * tableau (tests/interface/avis-du-cercle.test.ts).
- * @type {Readonly<Record<string, Position | null>>}
+ * paires « a-b » (a < b ; 1 Très défavorable … 5 Très favorable) : toujours un seul des cinq niveaux, jamais « entre …
+ * et … » (D-134 point 4). Un niveau juste au milieu des deux, c'est lui (D-133 point 1 ; D-134 point 1) ; deux réponses
+ * voisines, ou que deux niveaux séparent, le plus prudent, le plus près de Neutre (D-134 points 2 et 3). Le même tableau
+ * est dans la règle 10 (src/regles/revelation.ts, `MOT_DU_MILIEU`), d'où la ligne « Ton cercle… » suit le mot (D-134
+ * point 5) ; tests/interface/avis-du-cercle.test.ts vérifie que les deux disent la même chose.
+ * @type {Readonly<Record<string, Position>>}
  */
 export const MOT_DU_MILIEU = Object.freeze({
-  // Voisines : aucun niveau entre elles.
-  '1-2': null, '2-3': null, '3-4': null, '4-5': null,
-  // Un niveau exactement au milieu.
+  // Voisines : la plus près de Neutre.
+  '1-2': 2, '2-3': 3, '3-4': 3, '4-5': 4,
+  // Un niveau juste au milieu.
   '1-3': 2, '2-4': 3, '3-5': 4, '1-5': 3,
-  // Deux niveaux entre elles.
-  '1-4': null, '2-5': null,
+  // Deux niveaux entre elles : Neutre (lecture de l'équipe, renversable : D-134 point 3).
+  '1-4': 3, '2-5': 3,
 });
 
 /**
  * Le mot sous le trait, d'après le milieu de l'avis (règle 10) : la réponse où tombe le trait, ou, entre deux réponses,
- * ce que dit `MOT_DU_MILIEU`. Sans effet de bord ni texte : c'est l'écran qui l'écrit (`nomDuMilieu`). Le trait ne
- * bouge pas (au milieu de la barre), ni ce que lit VoiceOver (`avisLu`, en attendant la règle complète).
- * @param {readonly Position[]} milieu @returns {{ position: Position } | { entre: readonly [Position, Position] } | null}
+ * celle que donne `MOT_DU_MILIEU`. Sans effet de bord ni texte : l'écran l'écrit (`nomDuMilieu`), VoiceOver le dit
+ * (`avisLu`). Le trait, lui, reste au milieu de la barre (D-134 ; règle 10).
+ * @param {readonly Position[]} milieu @returns {Position | null}
  */
 export function motSousLeTrait(milieu) {
   const [x, y] = milieu;
   if (x === undefined) return null;
-  if (y === undefined || y === x) return { position: x };
-  const [a, b] = /** @type {[Position, Position]} */ (x < y ? [x, y] : [y, x]);
-  const mot = MOT_DU_MILIEU[`${a}-${b}`];
-  return mot === undefined || mot === null ? { entre: [a, b] } : { position: mot };
+  if (y === undefined || y === x) return x;
+  const [a, b] = x < y ? [x, y] : [y, x];
+  return MOT_DU_MILIEU[`${a}-${b}`] ?? null;
 }
 
 /** Sous le trait : le mot de `motSousLeTrait`, ses espaces insécables. @param {AvisCercle} a */
 function nomDuMilieu(a) {
-  const m = motSousLeTrait(a.milieu);
-  if (m === null) return '';
-  return 'position' in m ? nomInsecable(m.position - 1) : remplir(R.avis.entre, { premiere: nomInsecable(m.entre[0] - 1), seconde: nomInsecable(m.entre[1] - 1) });
+  const mot = motSousLeTrait(a.milieu);
+  return mot === null ? '' : nomInsecable(mot - 1);
 }
 
 /**

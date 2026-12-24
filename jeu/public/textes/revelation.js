@@ -41,11 +41,9 @@ export const REVELATION = Object.freeze({
     /** Au-dessus du trait de la barre, centré : le trait marque le milieu des proches, pas celui de l'échelle (D-130
      *  point 1 ; UX, docs/etape-6/rapports/avis-cercle-cinq-nuances-legende-ux.md, point 3). */
     leMilieuDuCercle: 'le milieu du cercle',
-    /** Sous le trait, en gras, quand il tombe entre deux morceaux : « entre Défavorable et Favorable » (D-130 point 1). */
-    entre: 'entre {premiere} et {seconde}',
     /** Ce que VoiceOver lit de la barre : le milieu, puis l'ordre des parts, sans nombre, puis les réponses absentes
      *  (mots-etape2.md, partie 15 ; la lettre d'UX, avis-cercle-cinq-nuances-maquettes-ux.md, partie 2, et
-     *  avis-cercle-cinq-nuances-legende-ux.md, point 4 ; D-130 point 5). `milieu` : un nom, ou « entre {A} et {B} ». */
+     *  avis-cercle-cinq-nuances-legende-ux.md, point 4 ; D-130 point 5). `milieu` : un nom, ou « {niveau}, entre {A} et {B} » (`niveauEntre`). */
     lu: Object.freeze({
       auMilieu: 'Au milieu du cercle : {milieu}.',
       /** Un niveau écrit sous le trait à la place de « entre … et … » (D-133 point 1) : l'oreille entend aussi la fente

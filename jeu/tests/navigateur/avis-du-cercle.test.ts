@@ -2,8 +2,8 @@
 // public/ecrans/revelation.js, `graphiqueDeLAvis`, `legendeDeLAvis`, `dessinGrec`, `dessinSiLaPlace`, `avisLu`) :
 // - la barre : un morceau par réponse donnée, dans l'ordre de Répondre, sa longueur selon le nombre de proches, des
 //   fentes de 2 px, le trait au milieu, « le milieu du cercle » au-dessus, dessous la réponse où il tombe, ou, entre
-//   deux réponses, le niveau au milieu d'elles (D-133 : « Neutre » entre Défavorable et Favorable) ou « entre … et … » ;
-//   aucun chiffre, ni « contre » ni « pour » ;
+//   deux réponses, le niveau que donne le tableau de D-134 (« Neutre » entre Défavorable et Favorable, comme entre
+//   Neutre et Favorable), jamais « entre … et … » ; aucun chiffre, ni « contre » ni « pour » ;
 // - la légende : les seules réponses données, dans l'ordre de la barre, une rangée jusqu'à trois, deux au-delà, chaque
 //   nom d'un seul tenant (espaces insécables) ;
 // - le dessin : sur chaque écran du vote quand tous gardent 112 px libres, sur aucun quand un seul en manque ; il suit
@@ -203,7 +203,7 @@ const MESURES_DE_CONTRASTE: string[] = [];
 after(() => { if (MESURES_DE_CONTRASTE.length > 0) console.log(`# mesures : ${MESURES_DE_CONTRASTE.join(' | ')}`); });
 
 describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin (D-128 ; D-130)', () => {
-  test('la barre : un morceau par réponse donnée, dans l’ordre, à sa longueur ; le trait, le milieu, « entre … et … » ; aucun chiffre', async () => {
+  test('la barre : un morceau par réponse donnée, dans l’ordre, à sa longueur ; le trait, le milieu, un seul mot ; aucun chiffre', async () => {
     const famille = (await ecransDuVote(SC.famille)).mesures[0]!;
     assert.deepEqual(famille.defauts, []);
     // Famille : Favorable deux fois, Défavorable et Très favorable une fois ; Très défavorable et Neutre, personne.
@@ -214,7 +214,8 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     const voisins = (await ecransDuVote(SC.voisins)).mesures[0]!;
     assert.deepEqual(voisins.defauts, []);
     assert.deepEqual(voisins.morceaux, [2, 4]);
-    // Entre Défavorable et Favorable, le niveau au milieu d'elles : Neutre (D-133 point 1). Le trait ne bouge pas.
+    // Entre Défavorable et Favorable, le niveau au milieu d'elles : Neutre (D-133 point 1). Le trait ne bouge pas : au
+    // milieu de la barre, sur la fente (verifier-ecran.js, sans défaut).
     assert.equal(voisins.nom, 'Neutre');
     assert.equal(voisins.mots, 'le milieu du cercle');
     // [1, 1, 0, 1, 1] : « Neutre » sous le trait, et pas de Neutre dans la barre ni dans la légende (UX, milieu-neutre-ux.md).
@@ -223,10 +224,20 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     assert.deepEqual(neutre.morceaux, [1, 2, 4, 5]);
     assert.equal(neutre.nom, 'Neutre');
     assert.deepEqual(neutre.rangees, [[nb('Très défavorable'), 'Défavorable', 'Favorable'], [nb('Très favorable')]]);
-    // Deux réponses voisines, aucun niveau entre elles : « entre … et … », en attendant la règle complète (D-133 point 2).
+    // Deux réponses voisines, aucun niveau entre elles : la plus près de Neutre (D-134 point 2), jamais « entre … et … ».
+    // Le trait reste au milieu de la barre, sur la fente : seul le mot change (D-134).
     const voisines = (await ecransDuVote({ texte: SPORT, cercles: [{ nom: 'Voisins', niveaux: [3, 3, 4, 4] }] })).mesures[0]!;
     assert.deepEqual(voisines.defauts, []);
-    assert.equal(voisines.nom, 'entre Neutre et Favorable');
+    assert.deepEqual(voisines.morceaux, [3, 4]);
+    assert.equal(voisines.nom, 'Neutre');
+    // Deux niveaux entre elles : Neutre (D-134 point 3) ; Très défavorable et Neutre : Défavorable (D-134 point 1).
+    const ecartes = (await ecransDuVote({ texte: SPORT, cercles: [{ nom: 'Voisins', niveaux: [1, 1, 4, 4] }] })).mesures[0]!;
+    assert.deepEqual(ecartes.defauts, []);
+    assert.equal(ecartes.nom, 'Neutre');
+    const prudents = (await ecransDuVote({ texte: SPORT, cercles: [{ nom: 'Voisins', niveaux: [1, 1, 3, 3] }] })).mesures[0]!;
+    assert.deepEqual(prudents.defauts, []);
+    assert.equal(prudents.nom, 'Défavorable');
+    for (const m of [voisines, ecartes, prudents]) assert.ok(!/entre/.test(m.nom ?? ''), m.nom ?? '');
     const cousins = (await ecransDuVote(SC.cousins)).mesures[0]!;
     assert.deepEqual(cousins.defauts, []);
     assert.deepEqual(cousins.morceaux, [1, 2, 3, 4, 5]);
@@ -375,7 +386,8 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     // Un niveau écrit sous le trait entre deux réponses : l'oreille entend aussi la fente (D-133 ; UX, milieu-neutre-ux.md).
     assert.equal(await lu([1, 2, 4, 5]), 'Au milieu du cercle : Neutre, entre Défavorable et Favorable. À parts égales : Très défavorable, Défavorable, Favorable et Très favorable. Aucune réponse : Neutre.');
     assert.equal(await lu([4, 2, 4, 2]), 'Au milieu du cercle : Neutre, entre Défavorable et Favorable. À parts égales : Défavorable et Favorable. Aucune réponse : Très défavorable, Neutre, Très favorable.');
-    assert.equal(await lu([3, 3, 4, 4]), 'Au milieu du cercle : entre Neutre et Favorable. À parts égales : Neutre et Favorable. Aucune réponse : Très défavorable, Défavorable, Très favorable.');
+    // Deux réponses voisines : le mot est l'une d'elles, il se dit seul.
+    assert.equal(await lu([3, 3, 4, 4]), 'Au milieu du cercle : Neutre. À parts égales : Neutre et Favorable. Aucune réponse : Très défavorable, Défavorable, Très favorable.');
     assert.equal(await lu([4, 5, 4, 2]), 'Au milieu du cercle : Favorable. Le plus souvent : Favorable ; puis Défavorable et Très favorable, à égalité. Aucune réponse : Très défavorable, Neutre.');
     // Contre-épreuve : sans le cas d'une seule réponse, la phrase dirait « Le plus souvent » et « Aucune réponse ».
     const sans = (await ecransDuVote({ texte: VELO, cercles: [{ nom: 'Famille', niveaux: [4, 4, 4] }] },
