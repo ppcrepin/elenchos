@@ -835,6 +835,7 @@ describe('l’accord du premier défi et un second lien (revue des corrections d
     const o = await ouvrirPage({ pont: lienRecu(), api: course.repondre });
     try {
       await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
@@ -956,6 +957,7 @@ describe('une réponse tardive du défi de Thomas, le lien de Léa à l’écran
     const o = await ouvrirPage({ pont: lienRecu(), api: course.repondre });
     try {
       await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
@@ -982,6 +984,7 @@ describe('une réponse tardive du défi de Thomas, le lien de Léa à l’écran
     const o = await ouvrirPage({ pont: lienRecu(), api: course.repondre });
     try {
       await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
@@ -993,10 +996,11 @@ describe('une réponse tardive du défi de Thomas, le lien de Léa à l’écran
       assert.equal(await texte(o.page), avant, 'l’écran de Léa, inchangé');
       assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null, 'la session née de l’accord de Thomas n’est pas rangée');
       // Le lien de Léa : sa carte, au premier toucher sur une position ; son accord part sans session, avec son lien.
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
-      await verifie(o.page, 'entree_texte');
+      await verifie(o.page, 'entree_avis');
       const accords = srv.corpsDe('POST /api/accord');
       assert.deepEqual(accords.map((x) => (x.corps as { jeton: string }).jeton), [JETON, LIEN_DE_LEA]);
       assert.equal(accords[1]?.jeton, null, 'l’accord de Léa part sans la session de Thomas');
@@ -1072,6 +1076,7 @@ describe('une réponse tardive du défi de Thomas, le lien de Léa à l’écran
       await versLeLienDeLea(o.page, 'entree_texte');
       // Trois secondes plus tard, la réponse au texte de Léa part, et reste sans réponse.
       await avancerJusqua(thomas + 3_000);
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await o.page.getByRole('button', { name: 'Suivant' }).click();
       await o.page.getByRole('button', { name: '« Argument numéro 1 du texte 1. »' }).click();
@@ -1176,11 +1181,13 @@ describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tou
     try {
       const accepter = o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' });
       await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await accepter.click();
       await attendreQue(() => v.enRoute('thomas'), 'l’accord de Thomas en route');
       await versLeLienDeLea(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await accepter.click();
@@ -1195,7 +1202,7 @@ describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tou
       await pause(300);
       assert.equal(v.compter('POST /api/accord', LIEN_DE_LEA), 1, 'un seul accord pour le lien de Léa');
       v.lacher('lea');
-      await verifie(o.page, 'entree_texte');
+      await verifie(o.page, 'entree_avis');
       assert.ok((await texte(o.page)).includes(m('Défi de Léa · Texte 1 sur 3')));
       assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), PROVISOIRE_LEA);
       assert.equal(v.compter('POST /api/accord', LIEN_DE_LEA), 1);
@@ -1218,6 +1225,7 @@ describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tou
     const o = await ouvrirPage({ pont: { ...lienRecu(), ecritureLente: 1_500 }, api: v.repondre });
     try {
       await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
@@ -1243,8 +1251,9 @@ describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tou
         'sans session, puis avec celle de Thomas');
       assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), PROVISOIRE);
       // L'accord de Thomas est fait : sa carte ne revient pas.
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
-      await verifie(o.page, 'entree_texte');
+      await verifie(o.page, 'entree_avis');
       assert.deepEqual(srv.corpsDe('POST /api/entree/repondre'), []);
       assert.deepEqual(o.refusees, []);
       assert.deepEqual(o.erreurs, []);
@@ -1268,6 +1277,7 @@ describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tou
     const o = await ouvrirPage({ pont: { ...lienRecu(), ecritureLente: 1_500 }, api: v.repondre });
     try {
       await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
@@ -1299,13 +1309,17 @@ describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tou
  *  `dernier`. */
 async function jusquALaRevelation(page: import('playwright-core').Page, dernier: 1 | 2 | 3): Promise<void> {
   await verifie(page, 'entree_texte');
+  await versLAvis(page);
   await page.getByRole('button', { name: 'Favorable', exact: true }).click();
   await verifie(page, 'entree_carte');
   await page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
   for (let n = 1; n <= dernier; n++) {
     await page.locator('#application', { hasText: `Texte ${n} sur 3` }).waitFor();
-    await verifie(page, 'entree_texte');
-    if (n > 1) await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+    if (n > 1) {
+      await verifie(page, 'entree_texte');
+      await versLAvis(page);
+      await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+    } else await verifie(page, 'entree_avis');
     await page.getByRole('button', { name: 'Suivant' }).click();
     await page.getByRole('button', { name: `« Argument numéro 2 du texte ${n}. »` }).click();
     await page.getByRole('button', { name: 'Valider' }).click();
@@ -1318,7 +1332,7 @@ async function jusquALaRevelation(page: import('playwright-core').Page, dernier:
 
 /** Ce que la console dit d'un échange coupé (un répondeur qui rend null), une fois par échange. */
 const COUPE = 'console (error) : Failed to load resource: net::ERR_CONNECTION_FAILED';
-const INJOIGNABLE = 'Elenchos ne répond pas pour l’instant.';
+const INJOIGNABLE = 'Elenchos ne répond pas. Réessaie dans un moment.';
 
 describe('les gardes des chargements et de l’ouverture du lien (revue du quatrième tour de l’intégration 1, constat 3)', () => {
   // Chaque fois, l'échange du défi de Thomas revient en échec réseau après un autre défi : sans garde, son avis
@@ -1333,6 +1347,7 @@ describe('les gardes des chargements et de l’ouverture du lien (revue du quatr
     const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
     try {
       await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await attendreQue(() => v.enRoute('carte'), 'la carte de Thomas en route');
       await versLeLienDeLea(o.page, 'entree_texte');
@@ -1340,6 +1355,7 @@ describe('les gardes des chargements et de l’ouverture du lien (revue du quatr
       await pause(300);
       const tout = await texte(o.page);
       assert.ok(tout.includes(m('Défi de Léa · Texte 1 sur 3')) && !tout.includes(m(INJOIGNABLE)), tout);
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       assert.equal(v.compter('GET /api/accord', null), 2);
@@ -1484,11 +1500,13 @@ describe('la fin d’un geste du défi oublié ne redessine pas l’écran du d�
     const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
     try {
       await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
       await attendreQue(() => v.enRoute('thomas'), 'l’accord de Thomas en route');
       await versLeLienDeLea(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
@@ -1520,6 +1538,7 @@ describe('la fin d’un geste du défi oublié ne redessine pas l’écran du d�
     const o = await ouvrirPage({ pont: { ...lienRecu(), ecritureLente: 1_500 }, api: v.repondre });
     try {
       await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
@@ -1590,11 +1609,16 @@ describe('la feuille « Qui, durée, droits » du défi oublié (revue du cinqui
     try {
       const enAttente = o.page.locator('.feuille [aria-busy="true"]');
       await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
       await attendreQue(() => v.enRoute('thomas'), 'la feuille de Thomas en route');
       await versLeLienDeLea(o.page, 'entree_texte');
+      // La feuille de Thomas est partie avec son écran : la garde qui suit une feuille (app.js, lot A) arrêterait le
+      // toucher suivant (intégration 3).
+      await apresLaFeuille(o.page);
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
@@ -1621,11 +1645,16 @@ describe('la feuille « Qui, durée, droits » du défi oublié (revue du cinqui
     const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
     try {
       await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
       await attendreQue(() => v.enRoute('thomas'), 'la feuille de Thomas en route');
       await versLeLienDeLea(o.page, 'entree_texte');
+      // La feuille de Thomas est partie avec son écran : la garde qui suit une feuille (app.js, lot A) arrêterait le
+      // toucher suivant (intégration 3).
+      await apresLaFeuille(o.page);
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
@@ -1660,6 +1689,7 @@ describe('la garde de l’avis, quand un geste échoue (revue du cinquième tour
     const o = await ouvrirPage({ pont: { ...lienRecu(), ecritureRefusee: true }, api: srv.repondre });
     try {
       await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
@@ -1683,6 +1713,7 @@ describe('la garde de l’avis, quand un geste échoue (revue du cinquième tour
     const o = await ouvrirPage({ pont: { ...lienRecu(), ecritureLente: 1_500, ecritureRefusee: true }, api: v.repondre });
     try {
       await verifie(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
@@ -1765,6 +1796,7 @@ describe('la main au titre après une relecture de l’état, et à l’ouvertur
       await o.page.getByRole('button', { name: 'Texte suivant' }).click();
       await attendreQue(() => v.enRoute('etat'), 'l’état de la relecture en route');
       await versLeLienDeLea(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
@@ -1955,11 +1987,12 @@ describe('« Effacer mes réponses » et un lien touché pendant l’envoi (revu
       await o.page.locator('#application', { hasText: INJOIGNABLE }).waitFor();
       // Le lien de Léa, sans session au serveur : un nouveau venu ; son accord range une nouvelle session.
       await versLeLienDeLea(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
       await attendreQue(() => srv.corpsDe('POST /api/accord').length === 1, 'l’accord parti');
-      await verifie(o.page, 'entree_texte');
+      await verifie(o.page, 'entree_avis');
       await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
       await o.page.getByRole('button', { name: 'Suivant' }).click();
       await o.page.getByRole('button', { name: '« Argument numéro 2 du texte 1. »' }).click();
@@ -2003,6 +2036,7 @@ describe('« Effacer mes réponses » et un lien touché pendant l’envoi (revu
       await effacer(o.page);
       await attendreQue(() => envois === 1, 'le premier envoi en route');
       await versLeLienDeLea(o.page, 'entree_texte');
+      await versLAvis(o.page);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await effacer(o.page);
       await attendreQue(() => envois === 2, 'le second envoi parti');
@@ -2025,7 +2059,7 @@ describe('« Effacer mes réponses » et un lien touché pendant l’envoi (revu
 });
 
 describe('le texte suivant ou le bilan refusé : l’état relu au plus une fois, puis l’avis et « Réessayer » (revue du septième tour de l’intégration 1, constat 1)', () => {
-  const TROP = 'Elenchos reçoit trop de demandes pour l’instant.';
+  const TROP = 'Trop de demandes. Réessaie dans un quart d’heure.';
   /** Un serveur qui refuse le texte suivant (`GET /api/entree`), et peut-être l'état, tant que le test le demande. Chaque
    *  demande refusée est comptée avec les autres (`srv.recus`). */
   function refusant(texte: { code: 'trop_de_demandes' | 'erreur_interne' | 'etape_incorrecte'; statut: number; route?: string },
@@ -2234,6 +2268,7 @@ describe('trois gardes du huitième tour, testées : la fin d’une relecture, e
   /** Un texte, de son écran à sa révélation : la position, la raison, le pari. @param {number} n son rang */
   async function repondreAuTexte(page: import('playwright-core').Page, n: number): Promise<void> {
     await verifie(page, 'entree_texte');
+    await versLAvis(page);
     await page.getByRole('button', { name: 'Neutre', exact: true }).click();
     await page.getByRole('button', { name: 'Suivant' }).click();
     await page.getByRole('button', { name: `« Argument numéro 2 du texte ${n}. »` }).click();

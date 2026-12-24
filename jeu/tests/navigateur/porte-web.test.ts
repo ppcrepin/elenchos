@@ -713,7 +713,10 @@ describe('le message de 18h dans Chrome (C7)', () => {
       const avant = srv.recus.length;
       await page.reload();
       await verifie(page, 'en_attendant');
-      assert.ok(!(await texte(page)).includes(m('Le message de 18h')), 'pas de bloc au compte à rebours');
+      // Le bloc, dans la carte du soir sans titre depuis le lot A : compté lui-même, et non plus par le titre « Le message
+      // de 18h », parti avec lui (intégration 3).
+      assert.equal(await page.locator('section.soiree').count(), 1, 'la carte du soir');
+      assert.equal(await page.locator('.soiree .soiree-message').count(), 0, 'pas de bloc au compte à rebours');
       await reglagesSansMessage(page);
       const apres = srv.recus.slice(avant).map((x) => x.route);
       assert.ok(apres.includes('GET /api/etat') && apres.includes('GET /api/reglages'), apres.join(', '));
@@ -763,7 +766,10 @@ describe('le message de 18h dans Chrome (C7)', () => {
       await attendre(async () => (await compte(page, 'desabonnements')) === 1);
       assert.equal(await compte(page, 'abonnements'), 1);
       assert.equal(await marque(page), await versionDe(page));
-      assert.ok(!(await texte(page)).includes(m('Le message de 18h')), 'pas de bloc au compte à rebours');
+      // Le bloc, dans la carte du soir sans titre depuis le lot A : compté lui-même, et non plus par le titre « Le message
+      // de 18h », parti avec lui (intégration 3).
+      assert.equal(await page.locator('section.soiree').count(), 1, 'la carte du soir');
+      assert.equal(await page.locator('.soiree .soiree-message').count(), 0, 'pas de bloc au compte à rebours');
       await reglagesSansMessage(page);
 
       /** Une ouverture de plus, dans la même version : rien n'est demandé au service d'envoi, rien n'est envoyé. */
@@ -864,7 +870,10 @@ describe('le message de 18h dans Chrome (C7)', () => {
       await page.getByRole('button', { name: '« La raison numéro 2 du jour. »' }).click();
       await page.getByRole('button', { name: 'Valider' }).click();
       await verifie(page, 'en_attendant');
-      assert.ok(!(await texte(page)).includes(m('Le message de 18h')), 'pas de bloc au compte à rebours');
+      // Le bloc, dans la carte du soir sans titre depuis le lot A : compté lui-même, et non plus par le titre « Le message
+      // de 18h », parti avec lui (intégration 3).
+      assert.equal(await page.locator('section.soiree').count(), 1, 'la carte du soir');
+      assert.equal(await page.locator('.soiree .soiree-message').count(), 0, 'pas de bloc au compte à rebours');
       assert.deepEqual(srv.corpsDe('POST /api/deviner/valider').length, 1);
       assert.deepEqual(srv.corpsDe('POST /api/repondre').length, 1);
 
@@ -923,16 +932,19 @@ describe('le message de 18h dans Chrome (C7)', () => {
   };
   const EXPLICATION = 'Pas de relance. Ton téléphone va te demander ton accord.';
   /** Les phrases d'un bloc (le bloc du message, ou la partie « Message de 18h » des Réglages), telles qu'elles se lisent
-   *  à l'écran, les espaces insécables ramenées à de simples espaces, majuscules comprises. */
+   *  à l'écran, les espaces insécables ramenées à de simples espaces, majuscules comprises. Le bloc est dans la carte du
+   *  soir depuis le lot A, sans titre ni cadre (`leBloc`) : ses phrases sont ses `p` et la ligne sous le bouton, `.small`,
+   *  dans l'ordre de la page (intégration 3 ; avant, la boîte titrée « Le message de 18h » et ses seuls `p`). */
   const phrases = (page: Page, ou: 'bloc' | 'reglages') => page.evaluate(`(() => {
     const n = (s) => s.replace(/[\\u00a0\\u202f]/g, ' ').replace(/\\s+/g, ' ').trim();
     const zone = ${JSON.stringify(ou)} === 'bloc'
-      ? Array.from(document.querySelectorAll('section.ecran .box')).find((b) => b.textContent.includes('Le message de 18h'))
+      ? document.querySelector('.soiree .soiree-message')
       : document.querySelector('section.ecran');
-    return zone ? Array.from(zone.querySelectorAll('p')).map((p) => n(p.innerText)).filter((x) => x !== '') : [];
+    const lignes = ${JSON.stringify(ou)} === 'bloc' ? 'p, .small' : 'p';
+    return zone ? Array.from(zone.querySelectorAll(lignes)).map((p) => n(p.innerText)).filter((x) => x !== '') : [];
   })()`) as Promise<string[]>;
   /** Le texte du bloc du message, tel quel, ses espaces insécables gardées. */
-  const brut = (page: Page) => page.evaluate(`Array.from(document.querySelectorAll('section.ecran .box')).find((b) => b.textContent.includes('Le message de 18h'))?.textContent ?? ''`) as Promise<string>;
+  const brut = (page: Page) => page.evaluate(`document.querySelector('.soiree .soiree-message')?.textContent ?? ''`) as Promise<string>;
   /** ⓘ nommé pour la lecture d'écran, autant de fois que la phrase l'écrit, et rien d'autre sous ce nom. */
   const infosNommees = async (page: Page, combien: number) => {
     assert.equal(await page.getByRole('img', { name: 'Infos sur l’appli', exact: true }).count(), combien, 'ⓘ, « Infos sur l’appli »');
@@ -960,7 +972,8 @@ describe('le message de 18h dans Chrome (C7)', () => {
         const tout = Array.from(document.querySelectorAll('section.ecran *')).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
         const n = (x) => x.replace(/[\\u00a0\\u202f]/g, ' ').replace(/\\s+/g, ' ').trim();
         const cherchee = ${JSON.stringify(phrase)};
-        const p = cherchee === null ? null : Array.from(document.querySelectorAll('section.ecran p')).find((e) => n(e.innerText) === cherchee);
+        // Un p, ou la ligne sous le bouton du message, .small (la carte du soir, depuis le lot A ; intégration 3).
+        const p = cherchee === null ? null : Array.from(document.querySelectorAll('section.ecran p, section.ecran .small')).find((e) => n(e.innerText) === cherchee);
         let lignes = 0;
         let visible = false;
         if (p) {
@@ -1114,7 +1127,10 @@ describe('le message de 18h dans Chrome (C7)', () => {
     const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE } });
     try {
       await verifie(o.page, 'en_attendant');
-      assert.ok(!(await texte(o.page)).includes(m('Le message de 18h')));
+      // Le bloc, dans la carte du soir sans titre depuis le lot A : compté lui-même, et non plus par le titre « Le message
+      // de 18h », parti avec lui (intégration 3).
+      assert.equal(await o.page.locator('section.soiree').count(), 1, 'la carte du soir');
+      assert.equal(await o.page.locator('.soiree .soiree-message').count(), 0, 'pas de bloc du message');
     } finally {
       await o.fermer();
     }
@@ -1928,7 +1944,10 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         const abonnements = srv.recus.filter((x) => x.route === 'POST /api/abonnement/web');
         assert.deepEqual(abonnements.map((x) => x.jeton), [COMPTE, COMPTE], 'le second part avec la nouvelle session');
         assert.equal(await page.evaluate('globalThis.__porteWeb.demandes'), 0, 'rien n’est demandé au joueur');
-        assert.ok(!(await texte(page)).includes(m('Le message de 18h')), 'pas de bloc au compte à rebours');
+        // Le bloc, dans la carte du soir sans titre depuis le lot A : compté lui-même, et non plus par le titre « Le message
+        // de 18h », parti avec lui (intégration 3).
+        assert.equal(await page.locator('section.soiree').count(), 1, 'la carte du soir');
+        assert.equal(await page.locator('.soiree .soiree-message').count(), 0, 'pas de bloc au compte à rebours');
         assert.deepEqual(o.erreurs, []);
       } finally {
         await o.fermer();
