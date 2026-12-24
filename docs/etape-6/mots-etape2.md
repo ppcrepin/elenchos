@@ -31,7 +31,7 @@
 13. **Le repère de la journée** : le chiffre seul, sans rond. Sur 5.12, le repère reste et la bannière part ; sa seconde ligne devient « rien aujourd'hui ». À l'état « tout fait », aucune phrase de plus (partie 14).
 14. **L'avis du cercle** : cinq rangées d'une seule teinte, sans aucun chiffre, avec le milieu écrit en toutes lettres (partie 15, à dessiner par la Direction artistique).
 15. **« Connecté avec Apple » devient « Connexion : Apple »**, parce que « connecté » marque le genre (D-011) (partie 17).
-16. **N14 : la phrase sur Le Pas de Côté sort de la confirmation** tant que ce badge n'existe pas, c'est-à-dire jusqu'à l'étape 3 (partie 16).
+16. **N14 : la phrase sur Le Pas de Côté sortait de la confirmation** tant que ce badge n'existait pas. Depuis, elle est fondue dans le texte (D-117 point 1 g, puis D-139 point 3 ; partie 16).
 
 ---
 
@@ -396,7 +396,7 @@ N6 attend d'abord les ajouts de Juridique : `testflight-juridique.md` 1.6, la r�
   - la place de « Pourquoi Elenchos ? » (`histoire-du-nom.md`, « en tête ») : elle passe sous les voies, comme N7 l'écrivait (D-049 laisse la place à l'étape 6) ;
   - la ligne « compte personnel » de N7 passe au-dessus des voies ; la règle 4 de Juridique est tenue ;
   - N13 : l'orthographe de « Demandes-en » ;
-  - N14 : les mots « à finaliser » sont finalisés, et la phrase sur Le Pas de Côté attend l'étape 3 ;
+  - N14 : les mots « à finaliser » sont finalisés ; la phrase sur Le Pas de Côté, d'abord reportée à l'étape 3, est fondue dans le texte (D-117 point 1 g, puis D-139 point 3) ;
   - « Connecté avec Apple » (CONTRAT 2.12) devient « Connexion : Apple ».
 - **Des retouches touchent la lettre d'un texte validé, dans un cadre que l'équipe peut trancher** (D-038, D-062 point 5), à dire au porteur si elles sont retenues :
   - le repère sur 5.12 : « rien hier » devient « rien aujourd'hui », et la bannière « Rien à deviner aujourd'hui. » part. Cela touche `produit.md` §5 (validé avec D-041) et la maquette 5.12 (D-014). D-038 laisse à UX le choix de « lequel reste » ;
