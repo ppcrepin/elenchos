@@ -8,6 +8,8 @@
 
 *État, 24 décembre 2026 : règle 10, la ligne de l'avis du cercle dit « aussi » quand le côté du milieu est celui du vote de l'Assemblée (D-130 point 3, décidé par le porteur) ; « Ton cercle, lui, était partagé. » ne change pas. Le milieu se dit avec le trait de la barre en cinq nuances (D-128, D-130 point 1), dont la forme reste hors de ce document. Règles 6 et 20 : le vote n'a que deux valeurs (contrôle C9) et la ligne suit le vote affiché, même corrigé (avis de Contenu et de Back-end) ; un rejet de procédure n'est pas servi (décidé par délégation, D-131, renversable) ; la lettre de la règle 20 suit (D-131 point 2). Le décor de la section 6 donne désormais le vote, fictif, de chaque texte ; les lignes de J1 à J7 le suivent, refaites à la main, sans le script de vérification d'octobre. Lettre : Game design (`rapports/regle-10-aussi-game-design.md`), Contenu et Back-end. Report dans `docs/produit.md` : fait le même jour.*
 
+*État, 24 décembre 2026, suite : règle 10, sous le trait du milieu s'écrit toujours un seul des cinq niveaux ; « entre … et … » disparaît (D-133, D-134, décidés par le porteur, qui modifient D-130 point 1). La ligne suit ce mot : elle ne change que pour deux paires du milieu, Très défavorable et Neutre (« rejeté » au lieu de « partagé »), Neutre et Très favorable (« adopté ») (D-134 point 5, qui modifie la ligne validée par D-052 et la lettre de D-025). Deux niveaux d'écart donnent Neutre : lecture de l'équipe, renversable (D-134 point 3). L'exemple J3 suit. Les parts de « partagé », « adopté » et « rejeté » de la section 1 datent d'octobre et ne sont pas recalculées. Report dans `docs/produit.md` : fait le même jour. Relu par Cohérence (`rapports/d134-regles-coherence.md`).*
+
 ## En bref
 
 **Ce que nous avons fait.**
@@ -57,7 +59,7 @@ Un mardi, Thomas répond à ses trois textes d'entrée et envoie son défi. Mari
 
 Chaque jour, chacun devine les réponses de la veille. Trois jours sur quatre, il y a trois cartes ; sinon deux, ou une, parce que quelqu'un n'a pas répondu. Dans nos cercles simulés, on trouve un peu plus de quatre cartes sur dix ; en posant les visages au hasard, on en trouverait trois (42 % contre 30 %). Ce petit écart, c'est la place du talent. Avec de vrais proches, il devrait être plus grand : c'est ce que la bêta dira.
 
-À 18h, la révélation. Neuf soirs sur dix, l'avis du cercle s'affiche ; le dixième, moins de trois membres avaient répondu, et il ne s'affiche pas. Le cercle est « partagé » quatre fois sur dix ; il « l'aurait adopté » ou « l'aurait rejeté » chacun un peu plus d'une fois sur quatre.
+À 18h, la révélation. Neuf soirs sur dix, l'avis du cercle s'affiche ; le dixième, moins de trois membres avaient répondu, et il ne s'affiche pas. Le cercle est « partagé » environ quatre fois sur dix ; il « l'aurait adopté » ou « l'aurait rejeté » chacun un peu plus d'une fois sur quatre. Ces parts datent d'octobre : depuis le 24 décembre, deux cas rares passent de « partagé » à « adopté » ou « rejeté », et « partagé » a pu baisser un peu.
 
 Le dimanche, les titres. Le Devin, Le Mystère et la surprise de la semaine ont presque toujours un titulaire. Le Fidèle en a un ou deux ; une semaine sur huit, personne n'a répondu les sept jours. Les titres tournent : en douze semaines, Le Devin passe par quatre des cinq membres, Le Mystère aussi. Puis chacun lit sa phrase de la semaine, par exemple : « Cette semaine, entre précaution et innovation, tu as le plus souvent choisi l'innovation. »
 
@@ -233,10 +235,10 @@ Nos joueurs inventés répondent d'après un profil caché, se trompent sur leur
 - **L'avis du cercle** (D-025 ; seuil et ligne validés par D-052 ; ligne modifiée par D-130 point 3 et D-134 ; mot du milieu : D-133, D-134) :
   - il compte les réponses au texte révélé des membres actuels du cercle qui l'étaient déjà à sa fermeture (comme la règle 8), réponses en retard comprises (précision de l'équipe, D-065 point 4) ;
   - **seuil : 3 réponses** ; en dessous, ni ligne, ni barre, ni légende, ni dessin, ni phrase de remplacement (le dessin : D-131 point 4) ;
-  - on range les n réponses de TD à TF, dans l'ordre de la barre. Le trait du milieu tombe au point des 50 %. Dessous s'écrit toujours un seul des cinq niveaux : le mot du milieu (D-134 point 4). Si n est impair, c'est la réponse de rang (n + 1)/2 ; le trait tombe dans son morceau. Si n est pair, on prend les deux réponses du milieu, de rangs n/2 et n/2 + 1. Égales, le trait tombe dans leur morceau, et c'est leur niveau. Différentes, le trait tombe à la jointure de leurs deux morceaux, et on écrit le niveau le plus prudent :
-    - un niveau se trouve juste au milieu des deux : ce niveau. TD et N donnent D ; D et F, N ; N et TF, F ; TD et TF, N (D-133 point 1 ; D-134 point 1) ;
-    - les deux sont voisines : celle qui est le plus près de N. TD et D donnent D ; D et N, N ; N et F, N ; F et TF, F (D-134 point 2) ;
-    - deux niveaux les séparent : N. TD et F donnent N, comme D et TF (lecture de l'équipe, renversable : D-134 point 3) ;
+  - on range les n réponses de TD à TF, dans l'ordre de la barre. Le trait du milieu tombe au point des 50 %. Dessous s'écrit toujours une seule des cinq positions, de TD à TF, dites ici niveaux : le mot du milieu (D-134 point 4). Si n est impair, c'est le niveau de la réponse de rang (n + 1)/2 ; le trait tombe dans son morceau. Si n est pair, on prend les deux réponses du milieu, de rangs n/2 et n/2 + 1. De même niveau, le trait tombe dans leur morceau, et c'est ce niveau. De niveaux différents, le trait tombe à la jointure de leurs deux morceaux, et on écrit :
+    - si un niveau se trouve juste au milieu des deux : ce niveau. TD et N donnent D ; D et F, N ; N et TF, F ; TD et TF, N (D-133 point 1 ; D-134 point 1) ;
+    - si les deux niveaux sont voisins : le plus prudent, celui des deux qui est le plus près de N. TD et D donnent D ; D et N, N ; N et F, N ; F et TF, F (D-134 point 2 : le porteur a répondu sur N et F ; les trois autres paires appliquent le même mot, lecture de l'équipe) ;
+    - si deux niveaux les séparent : le plus prudent, N. TD et F donnent N, comme D et TF (lecture de l'équipe, renversable : D-134 point 3) ;
   - la ligne suit le mot du milieu, et le vote de l'Assemblée sur ce texte, révélé avec elle (D-130 point 3 ; D-134 point 5) :
     - F ou TF : « Ton cercle aussi l'aurait adopté. » si l'Assemblée l'a adopté ; « Ton cercle, lui, l'aurait adopté. » si elle l'a rejeté ;
     - TD ou D : « Ton cercle aussi l'aurait rejeté. » si l'Assemblée l'a rejeté ; « Ton cercle, lui, l'aurait rejeté. » si elle l'a adopté ;
@@ -246,7 +248,7 @@ Nos joueurs inventés répondent d'après un profil caché, se trompent sur leur
 - **Pourquoi trois, et non six comme le proposait UX.** Dans un cercle de trois ou quatre, chacun reçoit déjà toutes les réponses des autres en cartes : la barre n'y apprend rien de plus. Avec un seuil de six, aucun cercle de trois à cinq ne verrait jamais l'avis que vous avez choisi (D-025). Juridique proposait aussi trois. Ce seuil va dans les points relus par l'avocat avant la bêta, comme D-025 le demande.
 - **« Partagé » pour un cercle tout entier neutre.** UX objectait que ce serait faux. Nous gardons la ligne « partagé » de D-025, que vous avez gardée telle quelle le 24 décembre (D-130 point 3 ; l'autre retouche, « n'aurait pas tranché », n'est pas retenue) : « être partagé » veut aussi dire hésiter entre deux avis, et le cas reste rare (0,6 % des soirs où l'avis s'affiche à trois, 0,2 % à cinq, jamais à dix dans nos cercles simulés).
 - **Exemples.** J1 (« aussi », rejeté), J2 (« aussi », adopté), J3 (nombre pair, « partagé », quel que soit le vote), J4 (« lui » : le cercle l'aurait adopté, l'Assemblée l'a rejeté), J5 (un même vote, deux cercles, deux lignes), J6 (sous le seuil). Aucune journée ne montre « Ton cercle, lui, l'aurait rejeté. » : le seul milieu tout entier défavorable de la semaine est celui de A (J1).
-- *Source : règle 10 ; D-010, D-011, D-025 ; R10, E1 (D-030). La ligne « aussi » suit D-130 point 3, qui modifie cette règle et la lettre de D-025 ; le trait et « entre … et … », D-128 et D-130 point 1. La forme de la barre (nuances, légende, dessin) reste hors de ce document.*
+- *Source : règle 10 ; D-010, D-011, D-025 ; R10, E1 (D-030). La ligne « aussi » suit D-130 point 3, qui modifie cette règle et la lettre de D-025 ; le trait, D-128 et D-130 point 1 ; le mot du milieu, toujours un seul, D-133 et D-134, qui modifient D-130 point 1 (« entre … et … » disparaît) ; la ligne suit ce mot, D-134 point 5, qui modifie cette règle et la lettre de D-025 pour deux paires (TD et N, N et TF). La forme de la barre (nuances, légende, dessin) reste hors de ce document.*
 
 **Règle 11 · Les points.**
 - **Chiffres.** Un point par bonne attribution, tous de même valeur.
@@ -620,7 +622,7 @@ Les textes A, C, F et G ont un argument inattendu de chaque côté (croisé ou p
 | Défavorable · « R3 » (Hugo) | Inès | Inès | « Tu connais ton monde. » | 1 |
 | Défavorable · raison cachée (Inès) | Hugo, « R3 » | Hugo | « Tu connais ton monde, et ses raisons. » | 1, raison cachée trouvée |
 
-- **Avis du cercle sur C** : quatre réponses, D, D, N, F. Nombre pair : les deux du milieu sont D et N, et le trait tombe entre leurs morceaux. Leurs côtés diffèrent : « Ton cercle, lui, était partagé. », quel que soit le vote (l'Assemblée a rejeté C).
+- **Avis du cercle sur C** : quatre réponses, D, D, N, F. Nombre pair : les deux du milieu sont D et N, et le trait tombe à la jointure de leurs morceaux. D et N sont voisins : le plus près de N l'emporte. Milieu : N. « Ton cercle, lui, était partagé. », quel que soit le vote (l'Assemblée a rejeté C).
 - **Répondre (texte D).** Marie : D · R3 (π = local, ρ = local) : « Aujourd'hui, tu as fait passer la décision locale avant la décision nationale. »
 
 ### J4 · Jeudi : deux cercles, et Hugo dans les deux
@@ -893,7 +895,7 @@ Son curseur P est net depuis la semaine 9.
 - **D-045 point 2 et règle 14** : Le Pas de Côté est effacé au départ de son titulaire (arbitrage de l'équipe, D-066 point 1).
 - **D-011** : troisième exception (règle 3 ; arbitrage de l'équipe, D-065 point 1).
 - **E9 (D-030)**, pendant le test : sur la seule tension « Tradition ou changement », 3 textes « changement » pour 1 « tradition » (règle 16 ; arbitrage de l'équipe, D-064).
-- **Règle 10 et D-025** (la ligne « Ton cercle, lui, … ») : « aussi » quand le cercle pense comme l'Assemblée (D-130 point 3, décidé par vous). La forme : une barre en cinq nuances (D-128, D-130 point 1), qui modifie D-012 pour cette barre et sa légende seulement.
+- **Règle 10 et D-025** (la ligne « Ton cercle, lui, … ») : « aussi » quand le cercle pense comme l'Assemblée (D-130 point 3, décidé par vous). La forme : une barre en cinq nuances (D-128, D-130 point 1), qui modifie D-012 pour cette barre et sa légende seulement. Sous le trait, toujours un seul mot : « entre … et … » disparaît (D-133 et D-134, décidés par vous, qui modifient D-130 point 1). La ligne suit ce mot, ce qui la change pour deux paires du milieu seulement, TD et N, N et TF (D-134 point 5, qui modifie la ligne validée par D-052 et la lettre de D-025).
 - **Règle 20 (D-052)** : sa lettre change, pas son fond ; la ligne de l'avis du cercle suit le vote affiché, même corrigé (décidé par délégation, D-131 point 2).
 - **D-028** (règle d'application de Contenu) et **D-073 point 7** : un rejet de procédure n'est pas servi (règle 6 ; décidé par délégation, D-131 point 1).
 
@@ -921,7 +923,7 @@ Son curseur P est net depuis la semaine 9.
 
 **Conventions des essais remplacées** (ce n'étaient pas des décisions) : net à W ≥ 10 (désormais 8) ; Pas de Côté à 1/5 (désormais 7/20) ; barre de 16 crans pleine au premier net (désormais 60, un cran par réponse) ; tempéraments à seuil unique (désormais par taille, avec une marge) ; Le Fidèle du nouveau venu compté depuis son arrivée (désormais la lettre de la règle 12).
 
-**Inchangées** : la promesse (D-002), la lecture A (D-010), le jumeau (D-024), sauf pour un proche parti après 18h (règle 4, D-067), l'avis du cercle tel que choisi (D-025), sauf sa ligne et sa forme, que vous avez changées le 24 décembre (D-128, D-130) ; toutes les lignes rouges (§9).
+**Inchangées** : la promesse (D-002), la lecture A (D-010), le jumeau (D-024), sauf pour un proche parti après 18h (règle 4, D-067), l'avis du cercle tel que choisi (D-025), sauf sa ligne et sa forme, que vous avez changées le 24 décembre (D-128, D-130, D-133, D-134) ; toutes les lignes rouges (§9).
 
 ---
 
