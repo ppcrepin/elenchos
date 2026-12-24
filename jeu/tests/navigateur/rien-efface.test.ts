@@ -370,7 +370,7 @@ describe('la phrase dit vrai : « J’ai déjà un compte », la connexion, puis
 });
 
 describe('témoins : les autres refus gardent leur écran, la confirmation et son avis', () => {
-  for (const [panne, avis] of [['erreur_serveur', 'Ça n’a pas marché'], ['reseau', 'Elenchos ne répond pas pour l’instant. Réessaie dans quelques minutes.']] as const) {
+  for (const [panne, avis] of [['erreur_serveur', 'Ça n’a pas marché'], ['reseau', 'Elenchos ne répond pas. Réessaie dans un moment.']] as const) {
     for (const entree of ['reglages', 'provisoire_carte', 'provisoire_compte'] as const) {
       test(`iPhone, ${entree}, ${panne === 'reseau' ? 'le réseau' : 'une erreur du serveur'} : la confirmation reste, avec « ${avis} »`, async () => {
         const srv = serveur('iphone', entree, { panne });
@@ -406,7 +406,7 @@ describe('un envoi resté sans réponse, puis un refus faute de session : l’é
           if (porte === 'web') await poserLaMarque(page);
           // Le premier envoi efface tout ; sa réponse se perd : la confirmation reste, avec l'avis du réseau.
           await page.getByRole('button', { name: bouton, exact: true }).click();
-          await attendre(async () => (await texte(page)).includes('elenchos ne répond pas pour l’instant.'));
+          await attendre(async () => (await texte(page)).includes('elenchos ne répond pas. réessaie dans un moment.'));
           await verifie(page, porte, confirmation);
           assert.equal(srv.effaces(), 1, 'tout est effacé');
           // Le joueur réessaie : la session n'existe plus, le serveur refuse.
@@ -462,7 +462,7 @@ describe('un refus reste jusqu’à « Fermer », même au retour au premier pla
             await attendreEcranCharge(page, confirmation);
             if (incertain) {
               await page.getByRole('button', { name: bouton, exact: true }).click();
-              await attendre(async () => (await texte(page)).includes('elenchos ne répond pas pour l’instant.'));
+              await attendre(async () => (await texte(page)).includes('elenchos ne répond pas. réessaie dans un moment.'));
             } else {
               srv.tuer();
             }

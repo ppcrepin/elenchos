@@ -299,7 +299,10 @@ describe('aucune page ne défile (D-112) : les écrans du dimanche aux longueurs
     ['se', 'pas-de-cote-trois', { grands: 3, petits: 0, nommes: 3, titre: 'big' }],
     ['se', 'sans-faute-dix-courts', { grands: 10, petits: 0, nommes: 10, titre: 'big' }],
     ['i15', 'sans-faute-dix', { grands: 0, petits: 10, nommes: 0, titre: 'big' }],
-    ['se', 'sans-faute-dix', { grands: 0, petits: 0, nommes: 0, titre: 'ttl' }],
+    // Depuis le lot A (le resserrement général, style.css), l'iPhone SE a la place des dix petits visages sous le titre
+    // plus petit : le serrage s'arrête à ce cran, sans retirer les visages (intégration 3 ; avant : aucun visage). Que
+    // l'écran ne défile pas, c'est « se 375 × 667 : sans-faute-dix », plus bas.
+    ['se', 'sans-faute-dix', { grands: 0, petits: 10, nommes: 0, titre: 'ttl' }],
   ];
   test('la forme des maquettes tant qu’elle tient ; serrée seulement s’il le faut, le titre nommant toujours chacun', async () => {
     for (const [cle, nom, attendu] of FORMES) {
