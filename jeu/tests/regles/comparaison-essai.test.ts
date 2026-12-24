@@ -445,6 +445,8 @@ describe('Comparaison avec le moteur de l’essai 2', () => {
   test('la phrase de la semaine, chiffres de l’essai : 3 000 portraits (« Entre … » comparé hors de L)', () => {
     const r = alea(11);
     const cas = new Map<string, number>();
+    let attentes = 0;
+    let annonceesEnAttente = 0;
     for (let i = 0; i < 3_000; i++) {
       const K = r.entier(7, 90);
       const textes = new Map<string, TexteMoteur>();
@@ -492,11 +494,38 @@ describe('Comparaison avec le moteur de l’essai 2', () => {
         texte: (id: string) => textes.get(id),
       };
       const b = R.phraseSemaine(ctx, 1, K + 1, K - 7);
+      // Le nouveau sens (D-122) : les tensions annoncées avant ce dimanche, telles que les dimanches d'avant les ont
+      // laissées, un tous les sept jours, lus chaque fois (au premier, aucune). L'essai, lui, se comparait aux tensions
+      // nettes sept jours plus tôt. Les deux coïncident tant qu'aucune tension nette n'attend son dimanche ; la
+      // comparaison à l'essai ne vaut que là.
+      let annoncees: readonly CodeTension[] = [];
+      for (let d = K - 7 * Math.floor((K - 1) / 7); d <= K - 7; d += 7) {
+        annoncees = phraseDimanche({
+          portrait: portrait(datees.filter((x) => x.jour <= d), {}, ESSAI), annonceesAuparavant: annoncees,
+          reponsesSemaine: datees.filter((x) => x.jour >= d - 6 && x.jour <= d),
+        }).annoncees;
+      }
+      const nettesSeptJoursAvant = QUATRE.filter((q) => portrait(datees.filter((x) => x.jour <= K - 7), {}, ESSAI)[q].net);
       const a = phraseDimanche({
         portrait: portrait(datees, {}, ESSAI),
-        annonceesAuparavant: QUATRE.filter((q) => portrait(datees.filter((x) => x.jour <= K - 7), {}, ESSAI)[q].net),
+        annonceesAuparavant: annoncees,
         reponsesSemaine: datees.filter((x) => x.jour >= K - 6),
       });
+      // Rien que des tensions nettes, et parmi elles (D-122 ; J10).
+      assert.ok(annoncees.every((t) => nettesSeptJoursAvant.includes(t)), `${annoncees} ⊄ ${nettesSeptJoursAvant}`);
+      if (annoncees.length !== nettesSeptJoursAvant.length) {
+        // Une tension nette attend encore son dimanche (ou reste au milieu exact) : l'écart voulu par D-122. Si l'une
+        // d'elles est encore nette et hors du milieu, elle passe avant le résumé : la phrase annonce une tension pas
+        // encore annoncée.
+        attentes += 1;
+        const enAttente = nettesSeptJoursAvant.filter((t) => !annoncees.includes(t) && a.nettes.includes(t) && a.enLice.includes(t));
+        if (enAttente.length > 0) {
+          annonceesEnAttente += 1;
+          assert.equal(a.cas, 'nette');
+          assert.ok(a.tension !== null && !annoncees.includes(a.tension));
+        }
+        continue;
+      }
       cas.set(a.cas, (cas.get(a.cas) ?? 0) + 1);
       if (a.cas === 'aucune') {
         // Écart voulu (D-052, R2 précisée) : l'essai écrivait « encore flou » chez qui avait déjà un curseur net.
@@ -508,6 +537,8 @@ describe('Comparaison avec le moteur de l’essai 2', () => {
       if (a.tension !== 'L') assert.equal(a.phrase, normaliser(b.phrase));
     }
     for (const c of ['nette', 'difference', 'egalite', 'floue', 'aucune']) assert.ok((cas.get(c) ?? 0) > 20, `${c} : ${cas.get(c)}`);
+    // L'écart voulu par D-122 est bien parcouru.
+    assert.ok(attentes > 20 && annonceesEnAttente > 20, `${attentes} écarts, dont ${annonceesEnAttente} annonces d'une tension qui attendait`);
   });
 
   test('l’ordre de Moi, chiffres de l’essai : 5 000 portraits à quatre tensions', () => {
