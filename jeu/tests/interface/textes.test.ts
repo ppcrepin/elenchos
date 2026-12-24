@@ -175,6 +175,18 @@ test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmatio
   assert.equal(R.duree, 'Elenchos s’arrête le {date}. Ensuite, tout est effacé.');
 });
 
+test('« Qui, durée, droits » en pages ne s’allume qu’avec ses onze parties ouvertes (Juridique, qui-duree-droits-pages-juridique.md, 1.2 et 1.4)', async () => {
+  const { QDD_EN_PAGES, PARTIES_CONSTRUITES } = await interfaceJs<{ QDD_EN_PAGES: boolean; PARTIES_CONSTRUITES: number }>('ecrans/droits-pages.js');
+  const R = TEXTES.reglages as { n6: { sections: readonly unknown[] } };
+  assert.equal(R.n6.sections.length, 11, 'onze parties dans N6');
+  // Un titre du sommaire qui ne mène nulle part rendrait sa partie inaccessible (RGPD, articles 12.1 et 13) : jamais la
+  // forme en pages avec moins de onze parties qui s'ouvrent, ni moins que N6 n'en a.
+  if (QDD_EN_PAGES) {
+    assert.ok(PARTIES_CONSTRUITES >= 11, `QDD_EN_PAGES allumé avec ${PARTIES_CONSTRUITES} parties sur 11`);
+    assert.ok(PARTIES_CONSTRUITES >= R.n6.sections.length, `QDD_EN_PAGES allumé avec ${PARTIES_CONSTRUITES} parties sur ${R.n6.sections.length}`);
+  }
+});
+
 test('N6 dans un navigateur (porte web ; android-juridique.md, « Ce qui bloque », point 1) : « ton iPhone » devient « ton téléphone » à deux endroits, deux lignes s’ajoutent, l’application garde son texte', async () => {
   type Partie = { titre: string; lignes: readonly string[] };
   const { partiesDeN6 } = await interfaceJs<{ partiesDeN6(web: boolean): readonly Partie[] }>('ecrans/reglages.js');

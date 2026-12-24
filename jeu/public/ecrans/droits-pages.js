@@ -16,10 +16,13 @@
 //   24 px. Remesurée les polices prêtes et quand la fenêtre change de hauteur. Une ligne seule qui ne tient pas (le texte
 //   agrandi) reste seule sur son écran, qui défile alors, en secours (D-112, point 3).
 //
-// Ce qui attend Juridique (D-115, point 2 : il confirme la forme dessinée avant que le reste soit construit) :
-// - `QDD_EN_PAGES` : faux, les Réglages et la carte gardent N6 d'un seul tenant ; vrai, cette forme ;
-// - `PARTIES_CONSTRUITES` : seules les deux premières parties, « Qui » et « Pourquoi », s'ouvrent ; les neuf autres
-//   titres sont dessinés dans le sommaire, sans geste, tant qu'elles ne sont pas construites et mesurées.
+// Juridique a confirmé la forme dessinée (D-115, point 2 ; rapports/qui-duree-droits-pages-juridique.md), à une
+// condition : les onze parties s'ouvrent.
+// - `QDD_EN_PAGES` : faux, les Réglages et la carte gardent N6 d'un seul tenant ; vrai, cette forme. Il reste faux
+//   jusqu'à l'intégration 3, qui l'allume avec le texte de la partie 10.1 du fichier des mots ;
+// - `PARTIES_CONSTRUITES` : les parties qui s'ouvrent, les onze. Jamais moins avec `QDD_EN_PAGES` vrai : un titre du
+//   sommaire qui ne mène nulle part rendrait sa partie inaccessible (RGPD, articles 12.1 et 13 ; Juridique, 1.3 et 1.4).
+//   tests/interface/textes.test.ts échoue sinon.
 
 import { feuille, h, p, small, t } from '../composants.js';
 import { TEXTES } from '../textes.js';
@@ -35,11 +38,11 @@ import { partiesDeN6 } from './reglages.js';
  * @typedef {{ partie: number | null, ecran: number, coupes: Record<number, number[]>, main: 'titre' | 'ligne' | null }} Lecture
  */
 
-/** La forme en pages, à la place de N6 d'un seul tenant. Faux tant que Juridique ne l'a pas confirmée, dessinée, et que
- *  les neuf autres parties ne sont pas construites (D-115, point 2). */
+/** La forme en pages, à la place de N6 d'un seul tenant. Faux jusqu'à l'intégration 3, qui l'allume avec le texte de la
+ *  partie 10.1 du fichier des mots. */
 export const QDD_EN_PAGES = false;
-/** Les parties qui s'ouvrent, dans l'ordre : « Qui » et « Pourquoi ». */
-export const PARTIES_CONSTRUITES = 2;
+/** Les parties qui s'ouvrent, dans l'ordre : les onze, condition de Juridique pour allumer `QDD_EN_PAGES`. */
+export const PARTIES_CONSTRUITES = 11;
 
 const { commun: C, reglages: R } = TEXTES;
 /** La marge du garde-fou de D-112 (sans-defilement) : ce que l'écran garde sous son contenu. */

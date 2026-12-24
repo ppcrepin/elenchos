@@ -1,9 +1,9 @@
 // « Qui, durée, droits » en pages (D-115, point 2 ; mots-jeu-entier.md, partie 10.5 ; public/ecrans/droits-pages.js),
-// dans Chromium, le réglage `QDD_EN_PAGES` allumé pour l'essai (il reste éteint tant que Juridique n'a pas confirmé la
-// forme dessinée) :
+// dans Chromium, le réglage `QDD_EN_PAGES` allumé pour l'essai (Juridique a confirmé la forme dessinée ; il reste éteint
+// jusqu'à l'intégration 3, avec le texte de la partie 10.1 du fichier des mots) :
 // - l'ouverture, dans les Réglages : « ← Tes données », le titre, l'« En bref » avec ses blancs, puis les onze titres,
-//   soulignés, lus comme une liste nommée « Sommaire », les « · » cachés de VoiceOver ; « Qui » et « Pourquoi » seuls
-//   s'ouvrent (les neuf autres attendent) ;
+//   soulignés, lus comme une liste nommée « Sommaire », les « · » cachés de VoiceOver ; les onze s'ouvrent (la
+//   condition de Juridique) ;
 // - une partie : « ← Qui, durée, droits », son titre répété, « 1 sur 3 » s'il le faut ; ses lignes, toutes, dans
 //   l'ordre, jamais coupées ; en bas « ← Retour » dès le deuxième écran et « Suivant › » sauf sur le dernier, cachés
 //   sinon ; chaque écran tient avec la marge du garde-fou de D-112, à l'iPhone SE, barre d'état comprise ; la main sur
@@ -179,7 +179,8 @@ describe('« Qui, durée, droits » en pages, dans les Réglages', () => {
         assert.equal(ouverture.role, 'list');
         assert.equal(ouverture.nom, 'Sommaire');
         assert.deepEqual(ouverture.titres.map(plat), TITRES.map(plat));
-        assert.deepEqual(ouverture.boutons.map(plat), ['Qui', 'Pourquoi'], 'les deux parties construites');
+        assert.deepEqual(ouverture.boutons.map(plat), TITRES.map(plat), 'les onze parties s’ouvrent');
+        assert.equal(await p.page.locator('.sommaire-n6 .a-construire').count(), 0, 'aucun titre qui ne mène nulle part');
         assert.deepEqual(ouverture.points, Array(10).fill('true·'), 'dix « · », cachés de VoiceOver');
         assert.ok(ouverture.soulignes, 'chaque titre souligné');
         assert.ok(ouverture.hauteurs.every((x) => x >= 44) && ouverture.largeurs.every((x) => x >= 44), `44 points : ${ouverture.hauteurs} / ${ouverture.largeurs}`);
