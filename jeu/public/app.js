@@ -419,7 +419,9 @@ const gestes = {
 // Le lien d'invitation reçu d'iOS (CONTRAT.md, 2.2 et partie 4)
 
 /** Une adresse donnée par iOS : seul un lien `…/invitation#lien={jeton}` est retenu, par son jeton ; il remplace un
- *  lien arrivé plus tôt et pas encore ouvert. Rien n'est gardé dans le téléphone. @param {string} adresse */
+ *  lien arrivé plus tôt et pas encore ouvert. Rien n'est écrit dans le téléphone ; le jeton reste dans la mémoire du
+ *  script, avec le suivi du défi venu de ce lien (ecrans/compte.js, `memoire.suivi`), jusqu'à la fin de la session ou
+ *  la fermeture de l'application (revue de la phase 6, remarque 9). @param {string} adresse */
 function adresseRecue(adresse) {
   const jeton = jetonDuLien(adresse);
   if (jeton === null) return;
