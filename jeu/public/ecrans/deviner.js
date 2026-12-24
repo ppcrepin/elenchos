@@ -353,12 +353,6 @@ function entete(a) {
   return h('div', { classe: 'hd' }, h('h1', { classe: 'hd-titre', tabindex: -1 }, remplir(D.entete, { jour: a.jour })));
 }
 
-/** Le repère de la journée (D-038 ; la frise du 23 décembre 2026, ecrans/aujourdhui.js). « Rien à deviner dans {nom}
- *  aujourd'hui. » a quitté le dessous de la frise pour la ligne d'avis (`ligneRien`). @param {Aujourdhui} a */
-function repereEtVides(a) {
-  return friseDuJour(a);
-}
-
 /** « Famille », ou « Amis · 2 sur 2 » quand il y a plusieurs manches (5.8). @param {EtapeDeviner} e */
 function nomDeLaManche(e) {
   return e.total > 1 ? remplir(D.cercleRang, { nom: e.cercle.nom, rang: e.rang, total: e.total }) : e.cercle.nom;
@@ -488,7 +482,6 @@ function couperLesNoms(racine) {
       }
       return fin > 0 && !essayer(n, avec(bas)) ? null : avec(bas);
     };
-    /** @type {(string | null)[]} */
     /** La fenêtre autour de la lettre qui distingue le nom de ses voisins : elle commence aussi tôt que la place le
      *  permet (la première lettre qui diffère d'un voisin, `pire`, y reste toujours) et finit une lettre après la dernière
      *  qui diffère (`bout`), avec « … » de chaque côté coupé ; null si elle ne tient pas. @param {number} i @param {number} pire @param {number} bout
@@ -657,7 +650,7 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets, prendreLeRetour
     }
     const attente = ecran({
       nom: 'deviner', onglets,
-      corps: [entete(a), repereEtVides(a), bandeauIncomplet(a), label(nomDeLaManche(e)), h('div', { 'aria-busy': 'true' }), ligneDAvis(a)],
+      corps: [entete(a), friseDuJour(a), bandeauIncomplet(a), label(nomDeLaManche(e)), h('div', { 'aria-busy': 'true' }), ligneDAvis(a)],
     });
     retourMontre(attente);
     return attente;
@@ -700,7 +693,7 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets, prendreLeRetour
     onglets,
     corps: [
       entete(a),
-      repereEtVides(a),
+      friseDuJour(a),
       // Ni « Tu as rejoint {nom}. » ni « Ton cercle {nom} est créé. » : ils attendent Répondre ou l'attente (revue de code
       // du lot A, constat 2 ; lotA-revue-reponses-ux.md, 2 c). Le premier n'est pas noté vu ici : le serveur le redonne
       // jusqu'à ce qu'il s'affiche.
