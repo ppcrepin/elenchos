@@ -45,13 +45,14 @@ export type PhraseDimanche = {
   readonly tension: CodeTension | null;
   /** null : pas de phrase ce dimanche (forme 4). */
   readonly phrase: string | null;
-  /** Les tensions en lice pour la forme 1 : nettes, pas encore annoncées, de centre différent de 1/2. */
+  /** Les tensions en lice pour la forme 1 : nettes, pas encore annoncées, de centre différent de 1/2. À une relecture,
+   *  la seule tension du jour, si elle l'est encore. */
   readonly enLice: readonly CodeTension[];
   readonly poids: Readonly<Record<CodeTension, PoidsSemaine>>;
   /** Les tensions nettes à cette lecture. */
   readonly nettes: readonly CodeTension[];
   /** Les tensions annoncées après cette lecture : celles d'avant qui sont encore nettes, et celle que la phrase annonce
-   *  (forme 1). La référence du dimanche suivant (D-122). */
+   *  (forme 1) ; à une relecture, la tension du jour si elle est encore nette. La référence du dimanche suivant (D-122). */
   readonly annoncees: readonly CodeTension[];
 };
 
@@ -60,9 +61,13 @@ export type PhraseDimanche = {
  * dimanche comprise). On prend la première forme qui s'applique :
  * 1. une tension nette pas encore annoncée (au premier dimanche, aucune ne l'est) ; s'il y en a plusieurs, la plus
  *    éloignée de 1/2, puis le plus grand W, puis l'ordre des tensions ; les autres attendent les dimanches suivants. Un
- *    curseur net de centre exactement 1/2 n'y entre pas. Une tension est annoncée dès qu'une lecture du dimanche a
- *    montré sa phrase ; elle cesse de l'être si son curseur n'est plus net (un texte sorti des portraits, J10) : redevenue
- *    nette, elle est annoncée de nouveau ;
+ *    curseur net de centre exactement 1/2 n'y entre pas. Une tension est annoncée dès que la première lecture du
+ *    dimanche a montré sa phrase ; elle cesse de l'être si son curseur n'est plus net (un texte sorti des portraits,
+ *    J10) : redevenue nette, elle est annoncée de nouveau. Seule la première lecture du dimanche annonce une tension.
+ *    Relue jusqu'au lundi 18h, la phrase redit cette tension si elle est encore nette. Sinon, ou si la première lecture
+ *    n'en annonçait aucune, la phrase prend la forme 2, 3 ou 4, sans annoncer de tension. Une tension devenue nette après
+ *    la première lecture attend le dimanche suivant (Game design, 24 décembre, option 1, retenue par délégation). Redite,
+ *    elle ne l'est pas non plus si son centre est devenu exactement 1/2 : « le plus souvent » serait faux ;
  * 2. sinon le choix le plus marqué de la semaine : parmi les tensions qui ont au moins 2 réponses de poids non nul sur
  *    les 7 textes de la semaine, le plus grand écart entre les poids des deux pôles, puis le plus fort poids total,
  *    puis l'ordre des tensions ;
@@ -77,12 +82,22 @@ export function phraseDimanche(entree: {
   readonly annonceesAuparavant: readonly CodeTension[];
   /** Ses réponses aux 7 textes de la semaine (jamais l'entrée). Un texte sorti des portraits n'y compte pas. */
   readonly reponsesSemaine: readonly ReponseDatee[];
+  /** Une relecture du même dimanche, jusqu'au lundi 18h : la tension que la première lecture a annoncée, null si elle
+   *  n'en annonçait aucune. `annonceesAuparavant` y garde les tensions annoncées avant ce dimanche. Absent : la première
+   *  lecture du dimanche. */
+  readonly relue?: { readonly tension: CodeTension | null };
 }): PhraseDimanche {
   const p = entree.portrait;
   const nettes = ORDRE_TENSIONS.filter((t) => p[t].net);
-  const enLice = nettes.filter((t) => !entree.annonceesAuparavant.includes(t) && !p[t].c.egal(Fraction.DEMI));
-  // Une tension annoncée qui n'est plus nette n'est plus gardée (D-122 ; J10) : rien que des tensions nettes.
-  const encore = nettes.filter((t) => entree.annonceesAuparavant.includes(t));
+  const pasAuMilieu = (t: CodeTension) => !p[t].c.egal(Fraction.DEMI);
+  const relue = entree.relue;
+  const enLice = relue === undefined
+    ? nettes.filter((t) => !entree.annonceesAuparavant.includes(t) && pasAuMilieu(t))
+    : relue.tension !== null && nettes.includes(relue.tension) && pasAuMilieu(relue.tension) ? [relue.tension] : [];
+  // Une tension annoncée qui n'est plus nette n'est plus gardée (D-122 ; J10) : rien que des tensions nettes. À une
+  // relecture, la tension du jour reste annoncée tant qu'elle est nette, redite ou non.
+  const deja = relue === undefined || relue.tension === null ? entree.annonceesAuparavant : [...entree.annonceesAuparavant, relue.tension];
+  const encore = nettes.filter((t) => deja.includes(t));
 
   const poids = Object.fromEntries(ORDRE_TENSIONS.map((t) => [t, { comptent: 0, pole0: Fraction.ZERO, pole1: Fraction.ZERO }])) as Record<
     CodeTension,

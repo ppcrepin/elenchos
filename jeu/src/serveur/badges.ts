@@ -34,26 +34,31 @@
 //   les textes des jours jusqu'à D, à 18h10 au plus tard : une réponse au texte du lundi, ouvert à 18h, n'y entre pas,
 //   pour que la révélation reste la même jusqu'au lundi 18h. La semaine : les textes des jours D − 6 à D, ceux du
 //   Fidèle (regles.md, « La semaine »). Forme 1 (D-122, point 2) : une tension nette pas encore annoncée, une par
-//   dimanche ; les autres attendent les dimanches suivants, avant le résumé « Cette semaine, … ». Une tension est
-//   annoncée dès qu'une lecture du dimanche a montré sa phrase. Elle cesse de l'être dès qu'une lecture gardée la trouve
-//   non nette (un texte sorti des portraits, J10) ; redevenue nette, elle est annoncée de nouveau (D-122, lecture
-//   retenue par délégation le 24 décembre). Un dimanche sans révélation ne garde rien et ne fait rien avancer (D-122,
-//   point 1) : la route n'écrit la ligne que pour une révélation qui a une autre étape (routes/revelation.ts).
+//   dimanche ; les autres attendent les dimanches suivants, avant le résumé « Cette semaine, … ». Seule la première
+//   lecture du dimanche annonce une tension : dès qu'elle a montré sa phrase, la tension est annoncée. Elle cesse de
+//   l'être dès qu'une lecture gardée la trouve non nette (un texte sorti des portraits, J10) ; redevenue nette, elle est
+//   annoncée de nouveau (D-122, lecture retenue par délégation le 24 décembre). Un dimanche sans révélation ne garde rien
+//   et ne fait rien avancer (D-122, point 1) : la route n'écrit la ligne que pour une révélation qui a une autre étape
+//   (routes/revelation.ts).
 //   La lecture gardée : la ligne de `portrait_dimanche`, une par joueur. `nettes` y porte les tensions annoncées, et
 //   `nettes_avant` (migration 0013) celles qui l'étaient déjà avant le dimanche de la ligne : la référence de sa phrase.
 //   Rien que des tensions nettes à la lecture qui les écrit, sans leur sens. Les noms des colonnes datent d'avant
 //   D-122 ; dans l'export (emporter.ts), `phrase_de_la_semaine` : `tensions_deja_annoncees` et
-//   `tensions_annoncees_avant_ce_dimanche` (Juridique, 24 décembre). La première lecture qui montre la
-//   révélation de D, dès 18h, même avant 18h11, phrase ou non, fait de la ligne celle du dimanche D : `nettes_avant`,
-//   les tensions annoncées d'avant, encore nettes ; `nettes`, les mêmes et celle que la phrase annonce. Les lectures
-//   suivantes du même dimanche ajoutent à `nettes` la tension que leur phrase annonce, jamais à `nettes_avant` (revue du
-//   lot 3, second tour, constat 1) ; elles retirent des deux une tension qui n'est plus nette. Relue jusqu'au lundi 18h, la phrase se refait donc sur la même référence et reste la
-//   même, sauf une réponse en retard du joueur lui-même entre-temps (jusqu'à 18h10) : la tension que montre la nouvelle
-//   phrase est annoncée elle aussi. Au premier dimanche, aucune tension n'est annoncée : l'entrée seule (trois réponses,
-//   W ≤ 3) ne rend aucun curseur net. Jamais un dimanche d'avant recalculé. La ligne est mise à jour à chaque révélation
-//   du dimanche qu'il ouvre ; une tension qui n'est plus nette en sort à cette réécriture. Sans nouvelle révélation
-//   ouverte, elle reste jusqu'à l'effacement du compte. Limite (Game design) : qui referme la révélation
-//   avant la phrase et ne la rouvre pas a sa lecture gardée : sa tension est annoncée sans qu'il ait lu la phrase.
+//   `tensions_annoncees_avant_ce_dimanche` (Juridique, 24 décembre). La première lecture qui montre la révélation de D,
+//   dès 18h, même avant 18h11, phrase ou non, fait de la ligne celle du dimanche D : `nettes_avant`, les tensions
+//   annoncées d'avant, encore nettes ; `nettes`, les mêmes et celle que la phrase annonce. La tension du jour se lit donc
+//   dans la ligne, sans donnée de plus : celle de `nettes` qui n'est pas dans `nettes_avant` ; aucune si la première
+//   phrase n'en annonçait pas. Relue jusqu'au lundi 18h, la phrase redit cette tension si elle est encore nette ; sinon,
+//   ou si la première lecture n'en annonçait aucune, elle prend la forme 2, 3 ou 4, sans annoncer de tension. Une
+//   tension devenue nette après la première lecture (une réponse en retard du joueur, jusqu'à 18h10, ou une correction
+//   d'étiquette) attend le dimanche suivant ; le résumé de la semaine, lui, peut changer (Game design, 24 décembre,
+//   option 1, retenue par délégation ; revue du lot 3, sixième tour, constat 2). Une relecture n'ajoute donc jamais de
+//   tension : elle retire seulement des deux listes celles qui ne sont plus nettes. Au premier dimanche, aucune tension
+//   n'est annoncée : l'entrée seule (trois réponses, W ≤ 3) ne rend aucun curseur net. Jamais un dimanche d'avant
+//   recalculé. La ligne est mise à jour à chaque révélation du dimanche qu'il ouvre ; une tension qui n'est plus nette en
+//   sort à cette réécriture. Sans nouvelle révélation ouverte, elle reste jusqu'à l'effacement du compte. Limite (Game
+//   design) : qui referme la révélation avant la phrase et ne la rouvre pas a sa lecture gardée : sa tension est
+//   annoncée sans qu'il ait lu la phrase.
 // - LE CURSEUR DE LA PHRASE : celui du portrait du dimanche, sur la tension de la phrase. Le portrait encore flou
 //   (règle 18, forme 3) ne parle d'aucune tension : pas de curseur (`curseur: null`, changement du contrat proposé).
 
@@ -225,50 +230,66 @@ export type PhraseDuDimanche = {
 /**
  * La phrase du dimanche `dimanche` pour ce joueur (règle 18 ; en tête), et l'écriture qui garde sa lecture : la ligne
  * de `portrait_dimanche` passe à ce dimanche, avec les tensions annoncées d'avant lui, la référence de la phrase ; déjà
- * à ce dimanche, ses tensions annoncées seules se mettent à jour, si elles ont changé. La route l'écrit, ou non
- * (routes/revelation.ts).
+ * à ce dimanche, la relecture redit la tension du jour si elle est encore nette, et retire de la ligne les tensions qui
+ * ne le sont plus. La route l'écrit, ou non (routes/revelation.ts).
  */
 export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: string, dimanche: string): Promise<PhraseDuDimanche> {
-  const reponses = await lireReponsesDatees(c, cle, [joueur], { jusquAu: dimanche });
-  const p = portraitAu(reponses, dimanche);
+  // La ligne d'abord, les réponses ensuite : une tension que la ligne porte a été annoncée sur une vue plus ancienne que
+  // le portrait de cette lecture. Ainsi, une tension que cette lecture retire (plus bas) n'est plus nette sur une vue plus
+  // récente que celle qui l'a annoncée ; une tension que la première lecture vient d'annoncer n'est jamais retirée sur
+  // un portrait d'avant la réponse qui l'a rendue nette (revue du lot 3, sixième tour, constat 3).
   const ligne = (await c.query<{ jour: string; nettes: number; avant: number | null }>(
     'SELECT jour::text AS jour, nettes, nettes_avant AS avant FROM portrait_dimanche WHERE joueur_id = $1', [joueur])).rows[0];
+  const reponses = await lireReponsesDatees(c, cle, [joueur], { jusquAu: dimanche });
+  const p = portraitAu(reponses, dimanche);
   // Les tensions déjà annoncées avant ce dimanche (en tête) : celles de la ligne, si elle porte un dimanche d'avant ; ce
   // dimanche déjà gardé (relu jusqu'au lundi 18h), celles d'avant lui ; sinon aucune (le premier dimanche). Une ligne d'un
-  // dimanche plus récent (l'horloge ne recule pas en ligne) ne dit rien de ce qui précédait celui-ci : aucune.
+  // dimanche plus récent (l'horloge ne recule pas en ligne) ne dit rien de ce qui précédait celui-ci : aucune. Relu, le
+  // dimanche a sa tension du jour : celle de `nettes` qui n'est pas dans `nettes_avant` (en tête). Une ligne écrite sans
+  // `nettes_avant` (avant la migration 0013) n'en a pas : toutes ses tensions comptent comme d'avant, et rien n'est
+  // annoncé. Si la ligne en séparait plusieurs (aucun code ne l'écrit), aucune ne l'est non plus.
+  const relue = ligne?.jour === dimanche;
+  const dAvant = relue ? (ligne.avant ?? ligne.nettes) : 0;
   const annonceesAvant = ligne === undefined || ligne.jour > dimanche ? []
-    : ligne.jour < dimanche ? depuisBits(ligne.nettes)
-    : ligne.avant === null ? [] : depuisBits(ligne.avant);
+    : ligne.jour < dimanche ? depuisBits(ligne.nettes) : depuisBits(dAvant);
+  const duJour = relue ? depuisBits(ligne.nettes & ~dAvant) : [];
   const debut = ajouterJours(dimanche, -6);
   const r = phraseDimanche({
     portrait: p,
     annonceesAuparavant: annonceesAvant,
     reponsesSemaine: reponses.filter((x) => x.jour !== null && x.jour >= debut && x.jour <= dimanche).map((x) => dateeAu(x, dimanche)),
+    ...(relue ? { relue: { tension: duJour.length === 1 ? duJour[0] as CodeTension : null } } : {}),
   });
-  // Quatre écritures, chacune sans effet si une lecture en même temps l'a déjà faite. Celle du même dimanche ne nomme pas
-  // `nettes_avant`, et n'a pas besoin de son droit (revue du lot 3, second tour, constat 2). Elle garde ce que les
-  // lectures d'avant ont annoncé, encore net. Rien que des tensions nettes à cette lecture (en tête). Sauf un cas rare :
-  // une tension de `nettes_avant` qui n'est plus nette (une correction d'étiquette entre le dimanche 18h et la relecture).
-  // La relecture la retire alors aussi de `nettes_avant`, pour que celles d'avant restent parmi les annoncées (Juridique,
-  // 24 décembre, noms-export-d122-juridique-suite.md, partie 4). Seule cette écriture-là nomme `nettes_avant` : sans son
-  // droit, elle échoue, la ligne reste telle quelle, et la route le journalise. Limite
-  // (troisième tour, E) : deux premières lectures au même instant, de part et d'autre d'une réponse en retard du joueur ;
-  // celle qui l'a vue ne trouve plus de ligne d'avant et n'écrit rien. Si sa phrase annonçait une autre tension, celle-ci
-  // attend la lecture suivante ; sans elle, elle est redite le dimanche suivant.
+  // Quatre écritures, chacune sans effet si une lecture en même temps l'a déjà faite. Les deux premières font la ligne
+  // du dimanche, à sa première lecture. Les deux autres, celles d'une relecture, n'ajoutent jamais de tension (en tête) :
+  // elles retirent seulement, dans la requête, celles que cette lecture a lues dans la ligne et trouvées non nettes. La
+  // ligne d'abord, les réponses ensuite (plus haut) : une tension retirée n'est plus nette sur une vue plus récente que
+  // celle qui l'a annoncée. Ainsi deux relectures en même temps ne s'écrasent pas : aucune ne remet une tension que
+  // l'autre vient de retirer, aucune ne retire une tension que la première lecture vient d'annoncer (revue du lot 3,
+  // sixième tour, constat 3). La relecture ordinaire ne nomme pas `nettes_avant`, et n'a pas besoin de son droit (second
+  // tour, constat 2). Sauf un cas rare : une tension de `nettes_avant` qui n'est plus nette (une correction d'étiquette
+  // entre le dimanche 18h et la relecture). La relecture la retire alors aussi de `nettes_avant`, pour que celles d'avant
+  // restent parmi les annoncées (Juridique, 24 décembre, noms-export-d122-juridique-suite.md, partie 4). Seule cette
+  // écriture-là nomme `nettes_avant` : sans son droit, elle échoue en bloc, la ligne reste telle quelle jusqu'à la
+  // lecture gardée suivante, et la route le journalise (constat 4). Limite (troisième tour, E) : deux premières lectures
+  // au même instant, de part et d'autre d'une réponse en retard du joueur ; celle qui l'a vue ne trouve plus de ligne
+  // d'avant et n'écrit rien. Si sa phrase annonçait une autre tension que la ligne, celle-ci est redite le dimanche
+  // suivant ; les relectures, elles, redisent celle de la ligne.
   const avant = enBits(r.nettes.filter((t) => annonceesAvant.includes(t)));
-  const annoncees = enBits(ligne?.jour === dimanche ? r.nettes.filter((t) => r.annoncees.includes(t) || depuisBits(ligne.nettes).includes(t)) : r.annoncees);
+  const nonNettes = (bits: number | null) => enBits(bits === null ? [] : depuisBits(bits).filter((t) => !r.nettes.includes(t)));
   const garde: Garde | null = ligne === undefined
     ? { texte: `INSERT INTO portrait_dimanche (joueur_id, jour, nettes, nettes_avant) VALUES ($1, $2, $3, $4)
-                ON CONFLICT (joueur_id) DO NOTHING`, valeurs: [joueur, dimanche, annoncees, avant] }
+                ON CONFLICT (joueur_id) DO NOTHING`, valeurs: [joueur, dimanche, enBits(r.annoncees), avant] }
     : ligne.jour < dimanche
       ? { texte: 'UPDATE portrait_dimanche SET jour = $2, nettes = $3, nettes_avant = $4 WHERE joueur_id = $1 AND jour < $2',
-          valeurs: [joueur, dimanche, annoncees, avant] }
+          valeurs: [joueur, dimanche, enBits(r.annoncees), avant] }
       : ligne.jour !== dimanche ? null
-        : ligne.avant !== null && ligne.avant !== avant
-          ? { texte: 'UPDATE portrait_dimanche SET nettes = $3, nettes_avant = $4 WHERE joueur_id = $1 AND jour = $2',
-              valeurs: [joueur, dimanche, annoncees, avant] }
-          : ligne.nettes !== annoncees
-            ? { texte: 'UPDATE portrait_dimanche SET nettes = $3 WHERE joueur_id = $1 AND jour = $2', valeurs: [joueur, dimanche, annoncees] }
+        : nonNettes(ligne.avant) !== 0
+          ? { texte: `UPDATE portrait_dimanche SET nettes = nettes & ~$3::smallint, nettes_avant = nettes_avant & ~$4::smallint
+                       WHERE joueur_id = $1 AND jour = $2`, valeurs: [joueur, dimanche, nonNettes(ligne.nettes), nonNettes(ligne.avant)] }
+          : nonNettes(ligne.nettes) !== 0
+            ? { texte: 'UPDATE portrait_dimanche SET nettes = nettes & ~$3::smallint WHERE joueur_id = $1 AND jour = $2',
+                valeurs: [joueur, dimanche, nonNettes(ligne.nettes)] }
             : null;
   return { phrase: r.phrase, curseur: r.tension === null ? null : curseurAffiche(r.tension, p[r.tension]), garde };
 }

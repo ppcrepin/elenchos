@@ -1111,7 +1111,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       }
     });
 
-    test('Hugo, le cas rare : lu à 18h05, sa réponse en retard à 18h08 ; sans rouvrir, le dimanche suivant lui dit la tension devenue nette ; rouverte, pas de redite', async () => {
+    test('Hugo, le cas rare : un résumé de la semaine à 18h05, sa réponse en retard à 18h08 ; aucune tension n’est annoncée ce dimanche-là ; rouverte ou non, le dimanche suivant lui dit la tension devenue nette (Game design, 24 décembre, option 1)', async () => {
       const sans = await lecteur('Hugo-b', 4, rangs(1, 7));
       const avec = await lecteur('Hugo-c', 5, rangs(1, 7));
       try {
@@ -1123,17 +1123,18 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
           assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 0, avant: 0 }]);
           await repondre();
         }
-        // Celui qui rouvre à 21h : la phrase a changé (sa propre réponse en retard), et ses tensions nettes seules aussi.
+        // Celui qui rouvre à 21h : sa réponse en retard a rendu la sécurité nette, mais seule la première lecture du
+        // dimanche annonce une tension. La phrase reste le résumé de la semaine, et la ligne ne change pas. (Avant, la
+        // relecture annonçait la tension : il pouvait ne jamais la voir.)
         s.horloge.regler(A_PARIS(DIMANCHE_1, 21));
-        assert.equal(await avec.texte(), NETTE);
-        assert.deepEqual(await avec.gardee(), [{ jour: DIMANCHE_1, nettes: 1, avant: 0 }], 'nettes seules, jamais nettes_avant');
+        assert.equal(await avec.texte(), SEMAINE);
+        assert.deepEqual(await avec.gardee(), [{ jour: DIMANCHE_1, nettes: 0, avant: 0 }], 'une relecture n’ajoute jamais de tension');
         assert.deepEqual(await sans.gardee(), [{ jour: DIMANCHE_1, nettes: 0, avant: 0 }]);
         for (const x of [sans, avec]) await x.repondre(SEMAINE_DU_1ER);
         s.horloge.regler(A_PARIS(DIMANCHE_2, 18, 5));
-        // Sans rouvrir : rien n'est perdu, la tension devenue nette se dit une semaine plus tard.
+        // Rouverte ou non : rien n'est perdu, la tension devenue nette se dit le dimanche suivant.
         assert.equal(await sans.texte(), NETTE);
-        // Rouverte : elle lui a déjà été dite.
-        assert.equal(await avec.texte(), SEMAINE);
+        assert.equal(await avec.texte(), NETTE);
       } finally {
         await sans.fin();
         await avec.fin();
@@ -1198,8 +1199,8 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 1, avant: 0 }]);
         // Le même dimanche, ses tensions nettes changent : la mise à jour ne nomme pas `nettes_avant`, passe sans ce droit,
         // et `nettes_avant` reste 0 (troisième tour, A). Pour les faire changer : une de ses réponses retirée (W passe de 8 à
-        // 7, sécurité / liberté n'est plus nette), puis rendue. Une réponse en retard ne fait qu'ajouter, et une seule ne
-        // rend pas une autre tension nette.
+        // 7, sécurité / liberté n'est plus nette). Rendue ensuite, la sécurité redevient nette après la première lecture :
+        // elle attend le dimanche suivant, et la relecture n'écrit rien (Game design, 24 décembre, option 1).
         const echecs = ecrites('"erreur":"lecture_gardee:');
         await base.admin.query('DELETE FROM reponse WHERE joueur_id = $1 AND texte_id = $2', [n('Olga').id, T(8)]);
         s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 30));
@@ -1207,27 +1208,28 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 0, avant: 0 }], 'la ligne passe, nettes_avant reste 0');
         await x.repondre([8]);
         s.horloge.regler(A_PARIS(DIMANCHE_1, 21));
-        assert.equal(await x.texte(), NETTE);
-        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 1, avant: 0 }]);
+        assert.equal(await x.texte(), SEMAINE);
+        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 0, avant: 0 }]);
         assert.equal(ecrites('"erreur":"lecture_gardee:') - echecs, 0, 'aucune ligne lecture_gardee');
         await x.repondre(SEMAINE_DU_1ER);
         // Une ligne d'un dimanche d'avant : la remplacer demande ce droit. 42501 ; la révélation est servie, avec ses titres.
+        // Sortie de la ligne le 25 octobre au soir, la sécurité est annoncée de nouveau.
         const avant = ecrites('"erreur":"lecture_gardee:42501"');
         s.horloge.regler(A_PARIS(DIMANCHE_2, 18, 15));
-        assert.equal(await x.texte(), SEMAINE);
+        assert.equal(await x.texte(), NETTE);
         assert.equal(ecrites('"erreur":"lecture_gardee:42501"') - avant, 1);
-        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 1, avant: 0 }], 'la ligne ne bouge pas');
+        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 0, avant: 0 }], 'la ligne ne bouge pas');
         assert.deepEqual((await base.admin.query('SELECT titres_calcules AS f FROM journee_cercle WHERE cercle_id = $1 AND jour = $2',
           [x.cercle.id, DIMANCHE_2])).rows, [{ f: true }], 'les titres se figent quand même');
         // Relue : la même phrase, et un nouvel essai.
         s.horloge.regler(A_PARIS(DIMANCHE_2, 18, 20));
-        assert.equal(await x.texte(), SEMAINE);
+        assert.equal(await x.texte(), NETTE);
         assert.equal(ecrites('"erreur":"lecture_gardee:42501"') - avant, 2);
         await base.admin.query(`GRANT UPDATE (nettes_avant) ON portrait_dimanche TO ${role}`);
         // Le droit rendu : la ligne passe à ce dimanche, la phrase ne change pas.
         s.horloge.regler(A_PARIS(DIMANCHE_2, 18, 30));
-        assert.equal(await x.texte(), SEMAINE);
-        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_2, nettes: 1, avant: 1 }]);
+        assert.equal(await x.texte(), NETTE);
+        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_2, nettes: 1, avant: 0 }]);
         assert.equal(ecrites('"erreur":"lecture_gardee:42501"') - avant, 2);
         const lignes = s.journal.filter((l) => l.includes('lecture_gardee')).join('');
         for (const v of [n('Olga').id, n('Olga').pseudo, x.cercle.id]) assert.ok(!lignes.includes(v), v);

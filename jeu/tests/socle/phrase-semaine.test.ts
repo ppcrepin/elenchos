@@ -7,8 +7,17 @@
 // - une tension annoncée qui cesse d'être nette (un texte sorti des portraits, comme J10) sort de la lecture gardée ;
 //   redevenue nette, elle est annoncée de nouveau (Cléo ; D-122, lecture retenue par délégation le 24 décembre) ;
 // - un curseur net de centre exactement 1/2 n'entre pas en lice ; il y entre quand il s'en écarte (Dina) ;
-// - le même dimanche, une réponse en retard fait annoncer une autre tension : les deux sont annoncées, aucune n'est
-//   redite le dimanche suivant (Éli) ;
+// - seule la première lecture du dimanche annonce une tension. Relue, la phrase redit cette tension, encore nette ; une
+//   tension rendue nette par une réponse en retard attend le dimanche suivant (Éli ; Game design, 24 décembre, option 1).
+//   Le même cas après un résumé de la semaine, Hugo, est dans badges.test.ts ;
+// - une tension annoncée à 18h qui n'est plus nette à la relecture : aucune autre n'est annoncée ce dimanche-là (Kim) ;
+// - « encore flou » à 18h05, puis une réponse en retard : relue, la révélation n'a plus de phrase, et sa reprise tient
+//   (Léa) ;
+// - deux lectures en même temps, rejouées pas à pas, sans minuterie : une relecture ne retire jamais la tension que la
+//   première lecture vient d'annoncer (Ivo), ni ne remet une tension qu'une autre vient de retirer (Jo) ; revue du lot
+//   3, sixième tour, constat 3 ;
+// - une ligne que le code n'écrit pas (deux tensions du jour, ou sans liste d'avant) : relue, aucune tension n'est
+//   annoncée (Rémi) ;
 // - le même dimanche, une tension d'avant qui n'est plus nette sort aussi de la liste d'avant, qui reste ainsi parmi les
 //   annoncées ; sans son droit, cette écriture échoue sans rien casser (Fanny ; Juridique, 24 décembre, partie 4) ;
 // - « Emporter mes données » (`phrase_de_la_semaine`, Juridique, 24 décembre) : une tension plus nette y reste jusqu'au
@@ -19,16 +28,18 @@
 
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
+import type pg from 'pg';
 import { enTransaction, nomRole } from '../../src/base/connexion.ts';
 import type { EtapeRevelation, FichierTextes, Revelation } from '../../src/contrat.ts';
 import type { CodeTension } from '../../src/regles/types.ts';
+import { phraseDuDimanche, type PhraseDuDimanche } from '../../src/serveur/badges.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot } from '../../src/serveur/textes.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
-import { baseDeTest, CLE_REPONSES_TEST, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
+import { baseDeTest, CLE_REPONSES_TEST, commeJoueur, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
 import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 // ------------------------------------------------------------------------------------------------------------------
@@ -109,7 +120,7 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
   const joueur = async (nom: string, i: number, reponses: readonly (readonly [number, 0 | 1])[]) => {
     J[nom] = await nouveauJoueur(base, `${nom}-D122`, nom[0] as string);
     for (const [m, rond] of [[`${nom}-muet1`, 'M'], [`${nom}-muet2`, 'N']] as const) J[m] = await nouveauJoueur(base, `${m}-D122`, rond);
-    const cercle = `00000000-0000-4000-8000-0000000f6d0${i}`;
+    const cercle = `00000000-0000-4000-8000-0000000f6d${String(i).padStart(2, '0')}`;
     await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [cercle, `Dort-${i}`]);
     for (const [j, m] of [nom, `${nom}-muet1`, `${nom}-muet2`].entries()) {
       await base.admin.query('INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, $4, $5)',
@@ -148,6 +159,44 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
   const exporte = (k: number, annoncees: readonly string[], avant: readonly string[]) =>
     ({ dimanche: JOUR(k), tensions_deja_annoncees: annoncees, tensions_annoncees_avant_ce_dimanche: avant });
   const tout = (t: CodeTension, jusqua: number, pole: 0 | 1 = 0) => RANGS(t, jusqua).map((k) => [k, pole] as const);
+  /** Une lecture de la phrase faite à part, comme la route la fait (badges.ts), dans sa propre transaction : sa phrase,
+   *  son écriture, et l'écriture faite tout de suite si `ecrire`. `pause`, s'il est donné, s'exécute juste après la
+   *  requête de ses réponses : ce qui s'y passe arrive entre deux de ses lectures. */
+  const lectureAPart = async (nom: string, k: number, o: { pause?: () => Promise<void>; ecrire?: boolean } = {}) => {
+    let pauses = 0;
+    const r = await commeJoueur(base, n(nom).id, async (c) => {
+      const vue = o.pause === undefined ? c : new Proxy(c, {
+        get(cible, nomPropriete) {
+          if (nomPropriete !== 'query') { const v = Reflect.get(cible, nomPropriete, cible); return typeof v === 'function' ? v.bind(cible) : v; }
+          return async (...args: unknown[]) => {
+            const resultat = await (cible.query as (...a: unknown[]) => Promise<unknown>)(...args);
+            if (pauses === 0 && typeof args[0] === 'string' && /FROM reponse r JOIN texte/.test(args[0])) { pauses++; await o.pause?.(); }
+            return resultat;
+          };
+        },
+      });
+      const ph: PhraseDuDimanche = await phraseDuDimanche(vue as pg.PoolClient, CLE_REPONSES_TEST, n(nom).id, JOUR(k));
+      if (o.ecrire === true && ph.garde !== null) await c.query(ph.garde.texte, [...ph.garde.valeurs]);
+      return ph;
+    }, undefined, A_PARIS(JOUR(k), 18, 7));
+    if (o.pause !== undefined) assert.equal(pauses, 1, 'la pause a eu lieu juste après la requête des réponses');
+    return r;
+  };
+  /** L'écriture d'une lecture faite à part, plus tard, sur la ligne telle qu'elle est alors : ce que la base fait d'un
+   *  UPDATE qui attend la fin d'un autre (READ COMMITTED). */
+  const ecrire = (nom: string, g: PhraseDuDimanche['garde']) => g === null ? Promise.resolve()
+    : commeJoueur(base, n(nom).id, async (c) => { await c.query(g.texte, [...g.valeurs]); });
+  /** Répondre ouvert à 17h58 sur le texte du dimanche k ; la réponse en retard, envoyée à 18h08. */
+  const ouvrir = async (nom: string, k: number) => {
+    s.horloge.regler(A_PARIS(JOUR(k), 17, 58));
+    assert.deepEqual((await appel(nom, 'POST', '/api/repondre/ouvrir', { texte: T(k) })).json.donnees, { note: true });
+  };
+  const enRetard = async (nom: string, k: number, pole: 0 | 1 = 0) => {
+    s.horloge.regler(A_PARIS(JOUR(k), 18, 8));
+    const r = await appel(nom, 'POST', '/api/repondre', { texte: T(k), position: POLE[pole].position, raison: POLE[pole].raison });
+    assert.equal(r.statut, 200, r.texte);
+    assert.notEqual(r.json.donnees.enRetard, null, 'acceptée, en retard');
+  };
 
   before(async () => {
     base = await baseDeTest('roles');
@@ -237,7 +286,7 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
   });
 
-  test('le même dimanche, une réponse en retard fait annoncer une autre tension : les deux sont annoncées, aucune n’est redite (Éli)', async () => {
+  test('seule la première lecture du dimanche annonce une tension : relue, la phrase la redit ; celle qu’une réponse en retard rend nette attend le dimanche suivant (Éli)', async () => {
     // Égalité : W = 8, une réponse vers le mérite, c = 1/4. Innovation : W = 7 avant le texte du dimanche 22 novembre (rang
     // 36, sur précaution / innovation).
     const x = await joueur('Eli', 5, [[2, 1], ...tout('EM', 34).slice(1), ...tout('P', 31, 1), [35, 0], [42, 0]]);
@@ -247,17 +296,14 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     assert.equal(await x.lire(36), NETTE.EM);
     assert.deepEqual(await x.gardee(), ligne(36, BIT.EM, 0));
     // Sa réponse en retard, à 18h08 : innovation, W = 8, c = 5/6, à 1/3 de 1/2, devant l'égalité (à 1/4). Relue à 18h20,
-    // la phrase annonce l'innovation, et la ligne garde les deux.
-    s.horloge.regler(A_PARIS(JOUR(36), 18, 8));
-    const r = await appel('Eli', 'POST', '/api/repondre', { texte: T(36), position: POLE[1].position, raison: POLE[1].raison });
-    assert.equal(r.statut, 200, r.texte);
-    assert.notEqual(r.json.donnees.enRetard, null, 'acceptée, en retard');
-    assert.equal(await x.lire(36, 18, 20), NETTE.P);
-    assert.deepEqual(await x.gardee(), ligne(36, BIT.EM | BIT.P, 0));
-    // Le dimanche suivant : ni l'une ni l'autre. Rien en lice, aucune réponse dans la semaine sauf celle du samedi, des
-    // curseurs nets : pas de phrase.
-    assert.equal(await x.lire(43), null);
-    assert.deepEqual(await x.gardee(), ligne(43, BIT.EM | BIT.P, BIT.EM | BIT.P));
+    // la phrase redit l'égalité, et la ligne ne garde qu'elle. (Avant, la relecture annonçait l'innovation : s'il avait
+    // déjà passé la phrase, elle n'était jamais dite.)
+    await enRetard('Eli', 36, 1);
+    assert.equal(await x.lire(36, 18, 20), NETTE.EM);
+    assert.deepEqual(await x.gardee(), ligne(36, BIT.EM, 0));
+    // Le dimanche suivant : l'innovation, qui attendait.
+    assert.equal(await x.lire(43), NETTE.P);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.EM | BIT.P, BIT.EM));
   });
 
   test('le même dimanche, une tension d’avant qui n’est plus nette sort aussi de la liste d’avant ; sans son droit, l’écriture échoue sans rien casser (Fanny)', async () => {
@@ -286,6 +332,108 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     assert.equal(await x.lire(43, 21), NETTE.EM);
     assert.deepEqual(await x.gardee(), ligne(43, BIT.EM, 0));
     assert.deepEqual(await fichier('Fanny', 44), exporte(43, [NOM.EM], []));
+  });
+
+  test('une tension annoncée à 18h n’est plus nette à la relecture : aucune autre n’est annoncée ce dimanche-là ; elle attend le dimanche suivant (Kim)', async () => {
+    // Sécurité et égalité nettes la même semaine (rangs 33 et 34). Le 22 novembre à 18h05 : la sécurité. Le soir, sa
+    // réponse du rang 33 sort de son portrait (comme une correction d'étiquette) : la sécurité n'est plus nette. Relue à
+    // 21h, la phrase ne dit plus la sécurité, et ne dit pas l'égalité non plus : le résumé de la semaine.
+    const x = await joueur('Kim', 10, [...tout('S', 33), ...tout('EM', 34), [35, 0], [42, 0]]);
+    assert.equal(await x.lire(36), NETTE.S);
+    assert.deepEqual(await x.gardee(), ligne(36, BIT.S, 0));
+    await base.admin.query('DELETE FROM reponse WHERE joueur_id = $1 AND texte_id = $2', [n('Kim').id, T(33)]);
+    assert.equal(await x.lire(36, 21), typographier('Cette semaine, entre égalité et mérite, tu as le plus souvent choisi l’égalité.'));
+    assert.deepEqual(await x.gardee(), ligne(36, 0, 0));
+    // Le 29 novembre : l'égalité.
+    assert.equal(await x.lire(43), NETTE.EM);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.EM, 0));
+  });
+
+  test('« encore flou » à 18h05, puis une réponse en retard : relue, la révélation n’a plus de phrase ; sa reprise donne la dernière étape, rien ne casse (Léa)', async () => {
+    // Innovation : sept réponses (rangs 3 à 31), pas nette. Le 6 décembre à 18h05, aucune tension nette, une seule réponse
+    // dans la semaine (le samedi) : « encore flou ». Elle va jusqu'à la phrase. Sa réponse en retard au texte du jour
+    // (rang 50, innovation) rend l'innovation nette. Relue à 18h20 : un curseur net, aucune tension annoncée ce
+    // dimanche-là, deux réponses dans la semaine sur deux tensions : pas de phrase (forme 4).
+    const x = await joueur('Lea', 11, [...tout('P', 31, 1), [49, 0]]);
+    await ouvrir('Lea', 50);
+    assert.equal(await x.lire(50), typographier('Cette semaine, ton portrait est encore flou. Chaque réponse le précise.'));
+    assert.deepEqual(await x.gardee(), ligne(50, 0, 0));
+    s.horloge.regler(A_PARIS(JOUR(50), 18, 6));
+    const jour = ((await appel('Lea', 'GET', '/api/revelation')).json.donnees as Revelation).jour;
+    assert.equal((await appel('Lea', 'POST', '/api/revelation/etape', { etape: 'phrase', jour })).statut, 200);
+    await enRetard('Lea', 50, 1);
+    s.horloge.regler(A_PARIS(JOUR(50), 18, 20));
+    const r = await appel('Lea', 'GET', '/api/revelation');
+    assert.equal(r.statut, 200, r.texte);
+    const rev = r.json.donnees as Revelation;
+    assert.ok(!rev.etapes.some((e) => e.type === 'phrase_semaine'), 'plus de phrase');
+    // La marque reste sur « phrase », au dernier rang : la reprise donne la dernière étape qui reste, déjà vue.
+    assert.equal(rev.reprise, rev.etapes.at(-1)?.id);
+    assert.deepEqual(await x.gardee(), ligne(50, 0, 0));
+    // Le 13 décembre : l'innovation.
+    await x.repondre([[56, 0]]);
+    assert.equal(await x.lire(57), NETTE.P);
+    assert.deepEqual(await x.gardee(), ligne(57, BIT.P, 0));
+  });
+
+  test('une lecture dont le portrait date d’avant une réponse en retard ne retire pas la tension que la première lecture vient d’annoncer : la ligne se lit d’abord (Ivo, constat 3)', async () => {
+    // Égalité annoncée le 22 novembre ; sécurité : sept réponses (rangs 1 à 29). Le 29 novembre, Répondre ouvert à 17h58.
+    // Une lecture A lit sa ligne (celle du 22), puis ses réponses ; juste après, sa réponse en retard au texte du jour
+    // (rang 43, sécurité) rend la sécurité nette, et la première lecture B, à 18h09, l'annonce. A finit ensuite, sur un
+    // portrait d'avant la réponse. Si A lisait la ligne après ses réponses, elle y verrait la sécurité, pas nette à ses
+    // yeux, et la retirerait : la sécurité, que le joueur a lue, serait redite le 6 décembre.
+    const x = await joueur('Ivo', 12, [...tout('EM', 34), ...tout('S', 29), [35, 0], [42, 0], [49, 0]]);
+    assert.equal(await x.lire(36), NETTE.EM);
+    await ouvrir('Ivo', 43);
+    await lectureAPart('Ivo', 43, {
+      ecrire: true,
+      pause: async () => {
+        await enRetard('Ivo', 43);
+        assert.equal(await x.lire(43, 18, 9), NETTE.S);
+        assert.deepEqual(await x.gardee(), ligne(43, BIT.EM | BIT.S, BIT.EM));
+      },
+    });
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.EM | BIT.S, BIT.EM));
+    assert.equal(await x.lire(50), null);
+    assert.deepEqual(await x.gardee(), ligne(50, BIT.EM | BIT.S, BIT.EM | BIT.S));
+  });
+
+  test('deux relectures en même temps : celle qui écrit la dernière ne remet pas une tension que l’autre vient de retirer (Jo, constat 3)', async () => {
+    // Sécurité annoncée le 22 novembre, égalité le 29. Le 6 décembre, rien de neuf : les deux sont d'avant. Puis, rejoués
+    // pas à pas : sa réponse du rang 33 sort de son portrait (la sécurité n'est plus nette) ; une lecture A le voit et
+    // prépare son écriture ; sa réponse du rang 34 sort aussi (l'égalité n'est plus nette) ; une lecture B voit les deux
+    // et écrit ; l'écriture de A arrive ensuite. Une écriture qui poserait la valeur calculée par A remettrait l'égalité,
+    // plus nette : redevenue nette, elle ne serait pas annoncée de nouveau.
+    const x = await joueur('Jo', 13, [...tout('S', 33), ...tout('EM', 34), [35, 0], [42, 0], [49, 0], [56, 0]]);
+    assert.equal(await x.lire(36), NETTE.S);
+    assert.equal(await x.lire(43), NETTE.EM);
+    assert.equal(await x.lire(50), null);
+    assert.deepEqual(await x.gardee(), ligne(50, BIT.S | BIT.EM, BIT.S | BIT.EM));
+    await base.admin.query('DELETE FROM reponse WHERE joueur_id = $1 AND texte_id = $2', [n('Jo').id, T(33)]);
+    const a = await lectureAPart('Jo', 50);
+    assert.notEqual(a.garde, null, 'A a quelque chose à écrire');
+    await base.admin.query('DELETE FROM reponse WHERE joueur_id = $1 AND texte_id = $2', [n('Jo').id, T(34)]);
+    await x.lire(50, 21);
+    assert.deepEqual(await x.gardee(), ligne(50, 0, 0));
+    await ecrire('Jo', a.garde);
+    assert.deepEqual(await x.gardee(), ligne(50, 0, 0));
+    // L'égalité redevient nette (rang 48) : le 13 décembre, elle est annoncée de nouveau.
+    await x.repondre([[48, 0]]);
+    assert.equal(await x.lire(57), NETTE.EM);
+    assert.deepEqual(await x.gardee(), ligne(57, BIT.EM, 0));
+  });
+
+  test('une ligne que le code n’écrit pas : deux tensions du jour, ou pas de liste d’avant ; relue, aucune tension n’est annoncée (Rémi)', async () => {
+    // Sécurité et égalité nettes. Les lignes sont posées à la main : aucun code ne les écrit (en tête de badges.ts).
+    const x = await joueur('Remi', 14, [...tout('S', 33), ...tout('EM', 34), [42, 0], [49, 0]]);
+    await base.admin.query('INSERT INTO portrait_dimanche (joueur_id, jour, nettes, nettes_avant) VALUES ($1, $2, $3, 0)',
+      [n('Remi').id, JOUR(43), BIT.S | BIT.EM]);
+    assert.equal(await x.lire(43, 18, 20), null);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S | BIT.EM, 0));
+    await base.admin.query('UPDATE portrait_dimanche SET jour = $2, nettes = $3, nettes_avant = NULL WHERE joueur_id = $1',
+      [n('Remi').id, JOUR(50), BIT.S]);
+    assert.equal(await x.lire(50, 18, 20), null);
+    assert.deepEqual(await x.gardee(), [{ jour: JOUR(50), nettes: BIT.S, avant: null }]);
   });
 
   test('un premier dimanche qui donne « Cette semaine, … » : rien n’est annoncé, les deux listes sont vides (Gil)', async () => {

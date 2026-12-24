@@ -742,8 +742,8 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
 
     // 6. Le dimanche, la phrase de la semaine, pour lui seul, ajoutée à une révélation qui a déjà une étape (en-tête).
     // Sa lecture se garde à chaque lecture qui montre la révélation, dès 18h, phrase ou non : la première garde la ligne
-    // de ce dimanche, les suivantes ses tensions annoncées seules (../badges.ts ; revue du lot 3, second tour, constat 1 ;
-    // Game design, 23 décembre ; D-122). Sans autre étape, pas de révélation : rien n'est gardé, et rien n'avance (D-122,
+    // de ce dimanche, les suivantes en retirent les tensions qui ne sont plus nettes, sans jamais en ajouter (../badges.ts ;
+    // revue du lot 3, second tour, constat 1 ; D-122 ; Game design, 24 décembre, option 1). Sans autre étape, pas de révélation : rien n'est gardé, et rien n'avance (D-122,
     // point 1). Derrière un point de reprise, comme les tempéraments : si elle échoue (un droit retiré par un
     // code d'avant qui a démarré après celui-ci, une erreur 42501), la révélation est servie, la ligne ne bouge pas, et le
     // journal reçoit une ligne sans identifiant ; relue, la phrase reste la même. Un interblocage ou une place effacée
@@ -901,8 +901,8 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
         if (!avecSession(ctx)) return { erreur: 'non_connecte' };
         // Une lecture qui fige un calcul (transaction.ts) : les titres du dimanche et Le Sans-Faute, écrits une fois, à la
         // première lecture à partir de 18h11, puis relus tels quels ; de même Le Pas de Côté, dès 18h. La lecture de la
-        // phrase de la semaine se garde dès 18h, puis ses `nettes` seules se mettent à jour, si elles changent (une réponse
-        // en retard du joueur ; ../badges.ts). Rejouée, la lecture n'écrit plus rien.
+        // phrase de la semaine se garde dès 18h ; ensuite, une relecture en retire seulement les tensions qui ne sont plus
+        // nettes (../badges.ts). Rejouée, la lecture n'écrit plus rien.
         // En deux temps (« L'ORDRE DES VERROUS ») : le calcul sans rien écrire ; s'il y a à écrire, les verrous des joueurs,
         // puis des cercles, chacun en ordre croissant, puis le même calcul, qui écrit. Le plus souvent, rien n'est à écrire.
         // Une écriture qui croise un départ (tant que les départs ne prennent pas le verrou du cercle, lot 7) ou un état
