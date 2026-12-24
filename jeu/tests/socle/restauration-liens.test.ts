@@ -94,6 +94,18 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const b = (await demande(jt, 'GET', '/api/entree/bilan')).json.donnees;
       return { forme: b.forme, trouves: b.trouves, surprises: b.surprises };
     };
+    /** Le score du défi dans « Emporter mes données », tel que l'invité le lit dans son fichier (`contenu`, en JSON). */
+    const scoreDansSonFichier = async (jt: string) => {
+      const r = await demande(jt, 'GET', '/api/reglages/donnees');
+      assert.equal(r.statut, 200, r.texte);
+      const trouver = (o: unknown): unknown => {
+        if (o === null || typeof o !== 'object') return undefined;
+        if ('score_de_ton_defi' in o) return (o as Record<string, unknown>).score_de_ton_defi;
+        for (const v of Object.values(o)) { const x = trouver(v); if (x !== undefined) return x; }
+        return undefined;
+      };
+      return (trouver(JSON.parse(r.json.donnees.contenu as string)) as { trouvees: number }[]).map((x) => x.trouvees);
+    };
     /** Le lien lié à ce joueur : son numéro, son score. */
     const lienLieA = async (j: Joueur) => (await base.admin.query<{ id: string; score: number | null }>(
       `SELECT id, score_entree AS score FROM ${base.schema}.invitation WHERE invite_joueur_id = $1`, [j.id])).rows[0];
@@ -489,6 +501,36 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await textesDesAnnonces(jeton.lea), [texteAnnonce('Marie-L10', 2, true)],
         'Léa est prévenue une seconde fois, avec un score plus bas que le vrai : « Marie a trouvé 2 de tes 3 réponses. »');
       await demande(jeton.lea, 'POST', '/api/vu', { objet: 'annonces', cercle: cercle.id });
+    });
+
+    test('le défi fini avant la copie, l’entrée et l’annonce lue après (revue du dixième tour, remarque 5) : restaurée, Inès est liée sans être entrée, son score revient, et le rejeu l’efface ; elle rentre d’elle-même, sans nouveau lien ; Léa n’est pas prévenue une seconde fois, et le fichier d’Inès ne donne pas de score, comme dans la base perdue après la lecture', async () => {
+      const cercle = await creerCercle(base, J.lea, 'Entree-L10');
+      const ines = await nouveauJoueur(base, 'Ines-L10', 'I');
+      const jt = await sessionDe(ines);
+      await repondreAuDefi(jt, 'T01', 2, await lienDe(J.lea, cercle));
+      await repondreAuDefi(jt, 'T02', 3);
+      await repondreAuDefi(jt, 'T03', 5);
+      const lien = await lienLieA(ines);
+      assert.deepEqual([lien?.score, await scoreDansSonFichier(jt)], [3, [3]], 'le défi fini avant la copie : 3 sur 3, dans son fichier');
+      const { lu, listes } = await restaurer('defi-fini-avant', async () => {
+        assert.equal(await rejoindre(jt), cercle.id);
+        assert.deepEqual(await textesDesAnnonces(jeton.lea), [texteAnnonce('Ines-L10', 3, true)]);
+        assert.deepEqual((await demande(jeton.lea, 'POST', '/api/vu', { objet: 'annonces', cercle: cercle.id })).json.donnees, { note: true });
+        assert.deepEqual(await scoreDansSonFichier(jt), [], 'Léa a lu l’annonce : le score est effacé, de son fichier aussi');
+      });
+      const membre = async () => (await base.admin.query(`SELECT 1 FROM ${base.schema}.membre WHERE joueur_id = $1 AND cercle_id = $2`,
+        [ines.id, cercle.id])).rowCount;
+      assert.ok(!lu.liens.scores.includes(lien?.id as string) && lu.liens.servis.includes(lien?.id as string));
+      assert.deepEqual([await membre(), (await lienLieA(ines))?.score], [0, 3], 'restaurée : liée sans être entrée, le score revenu');
+      assert.deepEqual(await verifier(listes), { ok: false, liensRouverts: 0, scoresDejaLus: 1 });
+      assert.deepEqual(await rejouerLesLiens(menage(), listes, plusTard), { ...RIEN, scoresEffaces: 1 });
+      assert.deepEqual(await verifier(listes), { ok: true, liensRouverts: 0, scoresDejaLus: 0 });
+      // Rouvert : Inès rentre d'elle-même, dans les 7 jours qui suivent sa première réponse, sans redemander de lien.
+      assert.equal(await rejoindre(jt), cercle.id);
+      assert.equal(await membre(), 1);
+      assert.deepEqual(await textesDesAnnonces(jeton.lea), [], 'aucune annonce : Léa ne l’apprend pas une seconde fois');
+      assert.equal((await demande(jeton.lea, 'GET', '/api/miroir')).json.erreur, 'rien_a_deviner', 'ni miroir');
+      assert.deepEqual(await scoreDansSonFichier(jt), [], 'son fichier ne donne pas de score, comme dans la base perdue après la lecture');
     });
   });
 }
