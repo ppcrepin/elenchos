@@ -509,7 +509,7 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     // UX, 24 décembre, condition 5 (vote-petit-iphone-et-phrase-alerte-ux.md) : la croix ne défile pas et a le fond de
     // l'écran. En 320 × 568, le pire cas défile de 18 px (la limite nommée sous D-112) : le titre remonte sous la croix.
     const SANS_DESSIN = { fichier: 'style.css', de: '.croix { position: absolute;', par: '.croix { color: transparent; position: absolute;' };
-    const SANS_PASTILLE = { fichier: 'style.css', de: 'background: radial-gradient(circle 8px, var(--screen) 7px, transparent 8px);', par: 'background: none;' };
+    const SANS_PASTILLE = { fichier: 'style.css', de: 'background: radial-gradient(circle 0.36em, var(--screen) 0.31em, transparent 0.36em);', par: 'background: none;' };
     const LIRE = `(() => {
       const section = document.querySelector('section.ecran');
       const corps = section.querySelector(':scope > .corps');
@@ -563,12 +563,46 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     const avec = ecartAuFond(tel.defile, 6), traverse = ecartAuFond(sans.defile, 6);
     assert.ok(avec <= 3, `sous la croix, défilé : ${avec} d'écart au fond de l'écran`);
     assert.ok(traverse > 60, `contre-épreuve : sans la pastille, le filet devait traverser la croix (${traverse})`);
-    // Le titre garde ses mots : aucun de ses rectangles de texte n'entre dans la pastille (8 px de rayon).
+    // Le titre garde ses mots : aucun de ses rectangles de texte n'entre dans la pastille (0,36 em, 8 px de rayon ici).
     assert.ok(tel.defile.m.loin >= 8, `le texte du titre entre dans la pastille (${tel.defile.m.loin.toFixed(1)} px du centre)`);
     // Au repos, la pastille ne se voit pas : l'écran est le même, à un niveau près, avec ou sans elle.
     let auRepos = 0;
     for (let i = 0; i < tel.repos.png.octets.length; i++) auRepos = Math.max(auRepos, Math.abs(tel.repos.png.octets[i]! - sans.repos.png.octets[i]!));
     assert.ok(auRepos <= 2, `au repos, la pastille se voit (${auRepos})`);
+  });
+
+  test('la pastille de la croix suit la taille du texte : 0,36 em, 8 px à 16 px de base, le double à 32 px ; contre-épreuve, en pixels fixes, elle ne suit pas', async () => {
+    // Revue des écrans de l'intégration 3, partie 3, remarque a : la croix mesure 1,4 rem ; une pastille de 8 px fixes,
+    // dans un navigateur réglé sur un texte de 32 px, laisserait le dessin atteindre son bord.
+    const EN_PIXELS = { fichier: 'style.css', de: 'radial-gradient(circle 0.36em, var(--screen) 0.31em, transparent 0.36em)', par: 'radial-gradient(circle 8px, var(--screen) 7px, transparent 8px)' };
+    const LIRE = `(() => {
+      const c = getComputedStyle(document.querySelector('section.ecran > .croix'));
+      const [rayon, plein] = [...c.backgroundImage.matchAll(/([\\d.]+)px/g)].map((x) => Number(x[1]));
+      return { taille: parseFloat(c.fontSize), rayon, plein };
+    })()`;
+    const mesurer = async (remplacer: NonNullable<OptionsPage['remplacer']>) => {
+      const p = await ouvrirPage({ taille: 'iphoneSE', theme: 'soir', ecran: { width: 320, height: 568 }, pont: { jeton: 'j'.repeat(43) }, remplacer,
+        api: (d: Demande) => d.route === 'GET /api/etat' ? enveloppe(ETAT) : d.route === 'GET /api/revelation' ? enveloppe(revelationDe(SC.pire))
+          : d.route === 'POST /api/vu' || d.route === 'POST /api/revelation/etape' ? enveloppe({ note: true }) : erreur('introuvable', 404) });
+      try {
+        await attendreEcran(p.page, 'revelation_vote');
+        const base = await p.page.evaluate(LIRE) as { taille: number; rayon: number; plein: number };
+        // Un navigateur réglé sur un texte de 32 px : la taille de base de la page, celle que lit `rem`.
+        await p.page.evaluate(`document.documentElement.style.fontSize = '32px'`);
+        const grand = await p.page.evaluate(LIRE) as { taille: number; rayon: number; plein: number };
+        assert.deepEqual(p.erreurs, []);
+        return { base, grand };
+      } finally {
+        await p.fermer();
+      }
+    };
+    const tel = await mesurer([]);
+    assert.equal(tel.base.taille, 22.4, 'la croix, 1,4 rem');
+    assert.ok(Math.abs(tel.base.rayon - 8.064) < 0.01 && Math.abs(tel.base.plein - 6.944) < 0.01, `à 16 px de base, 8 px de rayon : ${JSON.stringify(tel.base)}`);
+    assert.equal(tel.grand.taille, 44.8, 'à 32 px de base, la croix double');
+    assert.ok(Math.abs(tel.grand.rayon - 2 * tel.base.rayon) < 0.01 && Math.abs(tel.grand.plein - 2 * tel.base.plein) < 0.01, `la pastille double avec elle : ${JSON.stringify(tel.grand)}`);
+    const avant = await mesurer([EN_PIXELS]);
+    assert.deepEqual([avant.base.rayon, avant.grand.rayon], [8, 8], `contre-épreuve : en pixels fixes, la pastille ne suit pas la croix (${JSON.stringify(avant)})`);
   });
 
   test('ce que lit VoiceOver, à la lettre d’UX : une seule réponse ; toutes à parts égales ; sinon, l’ordre des parts', async () => {

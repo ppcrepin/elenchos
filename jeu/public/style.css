@@ -91,11 +91,12 @@ h1:focus, h2:focus { outline: none; }
 .link.en-ligne { min-height: 0; display: inline; font-size: inherit; color: inherit; }
 .back { font-size: 0.9rem; align-self: flex-start; min-height: 44px; min-width: 44px; } /* min-width : « ← Moi » (2-9) */
 /* La croix des révélations : posée sur l'écran, hors du corps qui défile. Sous son dessin, une pastille au fond de
-   l'écran (8 px de rayon) : quand le corps défile (en 320 × 568, de 18 px au plus), le filet du titre passe dessous
-   sans la traverser, et le titre garde tous ses mots ; au repos, elle ne se voit pas (UX, 24 décembre, condition 5 ;
-   intégration 3). */
+   l'écran (0,36 em de rayon, 8 px à la taille du texte par défaut) : quand le corps défile (en 320 × 568, de 18 px au
+   plus), le filet du titre passe dessous sans la traverser, et le titre garde tous ses mots ; au repos, elle ne se voit
+   pas (UX, 24 décembre, condition 5 ; intégration 3). En `em`, elle suit la croix, en `rem` : un navigateur réglé sur un
+   texte plus grand agrandit les deux (revue des écrans de l'intégration 3, partie 3, remarque a). */
 .croix { position: absolute; top: calc(env(safe-area-inset-top) + 4px); right: max(4px, env(safe-area-inset-right)); width: 44px; height: 44px;
-  display: grid; place-items: center; font: 400 1.4rem/1 var(--fb); background: radial-gradient(circle 8px, var(--screen) 7px, transparent 8px);
+  display: grid; place-items: center; font: 400 1.4rem/1 var(--fb); background: radial-gradient(circle 0.36em, var(--screen) 0.31em, transparent 0.36em);
   border: 0; cursor: pointer; z-index: 2; }
 
 /* Les onglets (§6) : Aujourd'hui, Le Cercle, Moi. Même hauteur partout : au-dessus de la barre d'accueil, 8 px au moins,
