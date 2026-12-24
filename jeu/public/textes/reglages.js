@@ -39,11 +39,12 @@ export const REGLAGES = Object.freeze({
   titre: 'Réglages',
   retourMoi: 'Moi',
 
-  // La rubrique « Compte » (mots-etape2.md, partie 17).
-  compte: 'Compte',
+  // La page principale a une seule forme, la même dans tous les états, sans les intitulés « Compte » et « Cercles »
+  // (UX, reglages-qui-tiennent-ux.md, point 1 ; Juridique, reglages-qui-tiennent-juridique.md, 2).
   pseudo: 'Pseudo',
-  /** « Connecté avec Apple » (CONTRAT.md, 2.12) devient « Connexion : Apple », sans marque de genre (D-011). */
-  connexion: 'Connexion',
+  /** « Connecté avec Apple » (CONTRAT.md, 2.12) devient « Connexion : Apple », sans marque de genre (D-011) ; sur la
+   *  même rangée, « Me déconnecter » à droite (`deconnexion.lien`). `{voie}` : un des `voies`. */
+  connexionVoie: 'Connexion : {voie}',
   voies: Object.freeze({ apple: 'Apple', google: 'Google', email: 'Code par e-mail' }),
   deconnexion: Object.freeze({
     lien: 'Me déconnecter',
@@ -53,7 +54,6 @@ export const REGLAGES = Object.freeze({
     annuler: 'Annuler',
   }),
 
-  cercles: 'Cercles',
   /** La rangée des cercles (mots-jeu-entier.md, partie 6.1) : « Changer » ouvre la feuille « Tes cercles » (5.6),
    *  « Créer » mène à 5.1, « Quitter » à sa confirmation. VoiceOver lit `lu` ; à trois cercles, « Créer » est grisé, et
    *  VoiceOver lit `lu.creer` suivi de `CERCLES.mesCercles.troisAuPlus` (« Créer un cercle. Trois cercles au plus. »). */
@@ -63,26 +63,39 @@ export const REGLAGES = Object.freeze({
     quitter: 'Quitter',
     lu: Object.freeze({ changer: 'Changer de cercle', creer: 'Créer un cercle', quitter: 'Quitter un cercle' }),
   }),
-  /** « Quitter un cercle » (mots-jeu-entier.md, partie 6.2 ; D-115, point 16) : avec plusieurs cercles, la feuille
-   *  `choisir` ; puis la confirmation, sur un écran seul, dans cet ordre : `titre`, `texte`, la ligne des tempéraments du
-   *  cercle (L'Original, Le Pont), au départ du dernier cercle celle de Le Mesuré et Le Tranché, `invitations` (toujours,
-   *  partie 17.9), `dernier`, puis `garde` ou, pour le dernier cercle, `gardeSeul`. Plusieurs noms se joignent comme
-   *  `enUneListe` (`REVELATION.avis.lu.et`). `texte` est la réponse A au point des titres (le serveur fait A) ; la
-   *  réponse B attend le porteur (D-115, point B). Les deux lignes du dernier cercle (point C) et `dernier` (point A)
-   *  ne s'affichent pas tant que le porteur n'a pas répondu (ecrans/reglages.js, `QUITTER_POINT_A`, `QUITTER_POINT_C`).
-   *  Après le départ, s'il reste un cercle, `fait` aux Réglages ; sinon 5.1, avec `CERCLES.nommer.apresQuitter`. */
+  /** « Quitter un cercle » (mots-jeu-entier.md, partie 6.2 ; D-115, point 16 ; UX, reglages-qui-tiennent-ux.md,
+   *  point 3 ; Juridique, reglages-qui-tiennent-juridique.md, 4) : avec plusieurs cercles, la feuille `choisir` ; puis la
+   *  confirmation, sur un écran seul, dans cet ordre :
+   *  - `titre` ;
+   *  - `texte`, ou `texteVide` si le joueur est seul dans le cercle (point A) ;
+   *  - la ligne des tempéraments du cercle (L'Original, Le Pont) ; au départ du dernier cercle, s'il tient Le Mesuré ou
+   *    Le Tranché, `dernierTemperament(s)` à sa place, avec tous ceux qu'il tient, dans l'ordre de la règle 13 (point C) :
+   *    elle remplace la ligne du cercle, elle ne s'y ajoute jamais ;
+   *  - `invitations`, toujours (partie 17.9) ;
+   *  - `garde` ou, pour le dernier cercle, `gardeSeul` ; seul dans le cercle, `gardeVide` ou `gardeSeulVide` : « Pour
+   *    revenir… » serait faux, il ne reste rien où revenir (point A).
+   *  « Seul » : la liste des membres de `POST /api/cercle/voir`, que l'écran lit déjà, ne contient que lui ; les membres
+   *  en pause y sont (Juridique, 4). Plusieurs noms se joignent comme `enUneListe` (`REVELATION.avis.lu.et`). `texte` est
+   *  la réponse A au point des titres (le serveur fait A) ; la réponse B attend le porteur (D-115, point B). Les lignes des
+   *  points A et C ne s'affichent pas tant que le porteur n'a pas répondu (ecrans/reglages.js, `QUITTER_POINT_A`,
+   *  `QUITTER_POINT_C`). Après le départ, s'il reste un cercle, `fait` aux Réglages ; sinon 5.1, avec
+   *  `CERCLES.nommer.apresQuitter`. */
   quitter: Object.freeze({
     choisir: 'Quel cercle quitter ?',
     titre: 'Quitter {nom} ?',
     texte: 'Tes réponses quittent ce cercle tout de suite. Ton visage en disparaît, sans message. Tes titres passés y restent, sous « un ancien membre », mais tu ne les verras plus dans Moi. Un Pas de Côté, lui, est effacé.',
+    // Les réponses ne sont pas effacées : elles restent dans le compte et font le portrait (règle 4). « Avec tes
+    // réponses » aurait été faux (Juridique, reglages-qui-tiennent-juridique.md, 4, bloquant).
+    texteVide: 'Personne d’autre n’est dans ce cercle : il est effacé, avec ses titres. Tes réponses restent dans ton compte.',
     temperament: '{temperament} part avec ce cercle.',
     temperaments: '{temperaments} partent avec ce cercle.',
-    dernierTemperament: '{temperament} part aussi : tu n’as plus d’autre cercle.',
-    dernierTemperaments: '{temperaments} partent aussi : tu n’as plus d’autre cercle.',
-    invitations: 'Les invitations que tu as envoyées pour ce cercle ne marchent plus.',
-    dernier: 'Si personne d’autre n’est dans ce cercle, il est effacé, avec ses titres.',
+    dernierTemperament: '{temperament} part avec ton dernier cercle.',
+    dernierTemperaments: '{temperaments} partent avec ton dernier cercle.',
+    invitations: 'Tes invitations pour ce cercle ne marchent plus.',
     garde: 'Ton compte, ton portrait et tes autres cercles restent. Pour revenir, il faudra une nouvelle invitation.',
     gardeSeul: 'Ton compte et ton portrait restent. Pour revenir, il faudra une nouvelle invitation.',
+    gardeVide: 'Ton compte, ton portrait et tes autres cercles restent.',
+    gardeSeulVide: 'Ton compte et ton portrait restent.',
     confirmer: 'Quitter',
     annuler: 'Annuler',
     // Sans le nom du cercle (UX, reglages-repli-defi-expire-ux.md, « Avant tout repli », 1) : une ligne, quel que soit
@@ -92,10 +105,28 @@ export const REGLAGES = Object.freeze({
 
   // Le message de 18h, de notre côté (D-029) : l'interrupteur coupe ou rallume le message pour tous ses appareils.
   recevoirMessage: 'Recevoir le message de 18h',
+  /** Les phrases du message de 18h dans les Réglages, plus courtes que celles d'Aujourd'hui (N10 garde les siennes ; UX,
+   *  reglages-qui-tiennent-ux.md, points 1 et 2) :
+   *  - `messageAccord` : la deuxième ligne de la rangée de l'interrupteur, tant que l'accord d'iOS n'a jamais été
+   *    demandé ; VoiceOver la lit comme la description de l'interrupteur ;
+   *  - `messageRefuse` : à la place de l'interrupteur, en petit, si l'accord a été refusé ; sans geste ;
+   *  - `messageCarte` : la deuxième ligne de la rangée, à la place de `messageAccord`, si l'accord du compte n'est pas à
+   *    jour (la nouvelle carte refusée) et l'interrupteur allumé ; jamais avec `messageAccord` ; pas un lien, pas de lien
+   *    vers la carte ; la même dans Chrome, puisqu'elle ne nomme aucun appareil (UX, reglages-carte-refusee-ux.md ; ses
+   *    mots, reglages-aucun-message-ux.md). */
+  messageAccord: 'Pas de relance. Ton iPhone va te demander ton accord.',
+  messageRefuse: 'Pas de message de 18h. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.',
+  // « du jeu » : le message d'arrivée d'un proche est coupé lui aussi tant que la carte attend (UX et Juridique,
+  // reglages-aucun-message-ux.md, reglages-aucun-message-juridique.md).
+  messageCarte: 'Aucun message du jeu tant que tu n’as pas accepté la nouvelle carte d’accord.',
 
   // « Tes données » : la ligne de la page principale, et le titre de la sous-page, mot pour mot (Juridique ;
   // mots-jeu-entier.md, partie 6.1) ; son retour reprend `titre`.
   tesDonnees: 'Tes données',
+  /** La trace de la date d'arrêt sur la page principale, en valeur de la rangée « Tes données », seulement si la date
+   *  est montrée (`duree`) : `{date}`, le jour et le mois seuls (« 30 septembre »), la date entière restant dans la
+   *  sous-page. VoiceOver lit « Tes données, jusqu’au 30 septembre » (Juridique, reglages-qui-tiennent-juridique.md, 1). */
+  donneesJusquAu: 'Jusqu’au {date}',
   droits: 'Qui, durée, droits',
   emporter: Object.freeze({
     lien: 'Emporter mes données',
@@ -113,8 +144,9 @@ export const REGLAGES = Object.freeze({
    *  données », sous la bascule des gestes (mots-jeu-entier.md, partie 6.1) ; elle
    *  n'est vraie que si l'effacement après 12 mois sans ouverture est construit dans l'année (sortie/juridique.md, 2.3,
    *  point 3). `duree` ne s'affiche que si le réglage FIN_DU_TEST est posé (le jeu s'arrête ce jour-là) : il ne doit pas
-   *  l'être (D-075) ; s'il l'est, la ligne va en haut de la page principale, puisqu'elle annonce que tout sera effacé
-   *  (Juridique, mots-jeu-entier.md, partie 6.1). */
+   *  l'être (D-075) ; s'il l'est, la ligne est la première de la sous-page « Tes données », sous son titre, à côté de
+   *  « Emporter mes données », là où le joueur agit ; la page principale en garde la trace (`donneesJusquAu` ; UX,
+   *  reglages-qui-tiennent-ux.md, point 1 ; Juridique, reglages-qui-tiennent-juridique.md, 1). */
   dureeInactivite: 'Si tu n’ouvres pas le jeu pendant 12 mois, ton compte est effacé.',
   duree: 'Elenchos s’arrête le {date}. Ensuite, tout est effacé.',
   toutEffacer: 'Tout effacer',

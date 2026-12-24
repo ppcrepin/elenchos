@@ -370,10 +370,13 @@ button.listrow { cursor: pointer; min-height: 44px; }
    rangée n'a pas de marge en hauteur, ses liens la lui donnent (44 px, comme une ligne qu'on touche) ; en largeur, 4 px
    de chaque côté, les mêmes pour les trois, pour que les « · » restent au milieu. « Créer », plus étroit que 44 px
    (37), a une zone élargie à 44 px sans changer l'écart qu'on voit. À trois cercles, « Créer » est grisé, comme un
-   bouton inactif. */
-[data-ecran="reglages"] .rangee-cercles { align-items: center; padding-block: 0; }
-[data-ecran="reglages"] .rangee-cercles > .noms-cercles { padding-block: 7px; }
-[data-ecran="reglages"] .rangee-cercles > .liens-cercles { color: var(--ink); white-space: nowrap; margin-inline-end: -4px; }
+   bouton inactif. La rangée de la connexion (« Connexion : Apple », « Me déconnecter » à droite) est construite de même
+   (UX, reglages-qui-tiennent-ux.md, point 1). L'interrupteur du message de 18h, tant que l'accord n'a jamais été
+   demandé : son nom, puis, en petit, la ligne qui prévient de la demande, dans sa rangée de 44 px (même point 2). */
+[data-ecran="reglages"] .toggle.a-deux-lignes .toggle-textes { display: flex; flex-direction: column; }
+[data-ecran="reglages"] :is(.rangee-cercles, .rangee-connexion) { align-items: center; padding-block: 0; }
+[data-ecran="reglages"] .rangee-cercles > .noms-cercles, [data-ecran="reglages"] .rangee-connexion > .voie { padding-block: 7px; }
+[data-ecran="reglages"] :is(.rangee-cercles, .rangee-connexion) > .liens-cercles { color: var(--ink); white-space: nowrap; margin-inline-end: -4px; }
 [data-ecran="reglages"] .liens-cercles .link { padding-inline: 4px; }
 [data-ecran="reglages"] .liens-cercles .link.etroit { min-width: 44px; margin-inline: -3.5px; text-align: center; }
 [data-ecran="reglages"] .liens-cercles .link[aria-disabled="true"] { opacity: 0.4; cursor: default; }

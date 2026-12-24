@@ -620,8 +620,10 @@ describe('le message de 18h dans Chrome (C7)', () => {
     adresse: 'https://updates.push.services.mozilla.com/wpush/v2/gAAAAABnAbCdEfGhIjKlMnOpQrStUvWxYz',
     cles: { p256dh: Buffer.alloc(65, 4).toString('base64url'), auth: Buffer.alloc(16, 7).toString('base64url') },
   };
-  /** La phrase d'UX, mot pour mot (`WEB.message.impossible`). */
+  /** La phrase d'UX, mot pour mot (`WEB.message.impossible`), dans Aujourd'hui ; dans les Réglages, sa forme courte, en
+   *  petit (`WEB.reglages.messageImpossible` ; UX, reglages-qui-tiennent-ux.md, point 1). */
   const IMPOSSIBLE = 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome. Tu peux jouer quand même : ouvre Elenchos après 18h pour la révélation.';
+  const IMPOSSIBLE_REGLAGES = 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome.';
   const versionDe = (page: Page) => page.evaluate(`document.querySelector('meta[name="elenchos-version-web"]').content`) as Promise<string>;
   const marque = (page: Page) => page.evaluate("localStorage.getItem('elenchos.message-impossible')") as Promise<string | null>;
   const compte = (page: Page, quoi: 'abonnements' | 'desabonnements') => page.evaluate(`globalThis.__porteWeb.${quoi}`) as Promise<number>;
@@ -636,8 +638,11 @@ describe('le message de 18h dans Chrome (C7)', () => {
   /** Les Réglages, la phrase à la place de l'interrupteur. */
   const reglagesSansMessage = async (page: Page) => {
     await versLesReglages(page);
-    // Sans l'intitulé « Message de 18h » (D-115, point 3) : la phrase seule.
-    contient(await texte(page), [IMPOSSIBLE]);
+    // Sans l'intitulé « Message de 18h » (D-115, point 3) : la phrase courte seule, en petit, sur une ligne au moins.
+    const tout = await texte(page);
+    contient(tout, [IMPOSSIBLE_REGLAGES]);
+    assert.ok(!tout.includes(m('Tu peux jouer quand même')), 'la forme courte, sans la fin d’Aujourd’hui');
+    assert.equal(await page.locator('section.ecran .corps > .small', { hasText: 'ne peut pas arriver' }).count(), 1, 'en petit');
     assert.equal(await interrupteurDuMessage(page).count(), 0, 'pas d’interrupteur');
   };
 

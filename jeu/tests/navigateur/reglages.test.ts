@@ -19,6 +19,7 @@ import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Cercle, Distinction, Etat, Reglages, ToutEfface } from '../../src/contrat.ts';
 import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type ReglagesPont, type Taille, type Theme } from './harnais.ts';
+import { dateLongue, typographier } from '../../src/serveur/phrases.ts';
 
 after(fermerLesNavigateurs);
 
@@ -127,14 +128,28 @@ describe('l’onglet Moi de l’étape 2, puis les Réglages (5.7)', () => {
           await p.page.getByRole('button', { name: /^Réglages/ }).click();
           await verifie(p.page, 'reglages');
           const tout = await texte(p.page);
-          contient(tout, ['← Moi', 'Réglages', 'Elenchos s’arrête le 31 mars 2027. Ensuite, tout est effacé.', 'Compte', 'Pseudo', 'Marie ›',
-            'Connexion', 'Apple', 'Me déconnecter', 'Cercles', 'Famille · Amis', 'Changer · Créer · Quitter', 'Recevoir le message de 18h',
-            'Tes données ›', 'Signaler un problème', 'Tout effacer']);
-          // La date d'arrêt en haut, sous le titre (Juridique) ; « Tout effacer » en dernier.
-          assert.ok(tout.indexOf(m('Elenchos s’arrête')) < tout.indexOf(m('Compte')), 'la date d’arrêt en haut de la page');
-          // Les intitulés « Message de 18h » et « Aide » sont partis ; ceux qui restent, dans l'ordre.
-          assert.deepEqual(await p.page.locator('section.ecran .label').allInnerTexts(), ['Compte', 'Cercles'].map((x) => x.toUpperCase()));
-          assert.ok(!tout.includes(m('Aide')), 'sans l’intitulé « Aide »');
+          // Une seule forme, dans tous les états (UX, reglages-qui-tiennent-ux.md, point 1) : dans cet ordre, sans aucun
+          // intitulé ; la date d'arrêt dans « Tes données », sa trace en valeur de la rangée (Juridique,
+          // reglages-qui-tiennent-juridique.md, 1) ; « Tout effacer » en dernier.
+          const ordre = ['← Moi', 'Réglages', 'Pseudo', 'Marie ›', 'Connexion : Apple', 'Me déconnecter', 'Famille · Amis', 'Changer · Créer · Quitter',
+            'Recevoir le message de 18h', 'Tes données', 'Jusqu’au 31 mars ›', 'Signaler un problème', 'Tout effacer'];
+          contient(tout, ordre);
+          const places = ordre.map((x) => tout.indexOf(m(x)));
+          assert.deepEqual([...places].sort((a, b) => a - b), places, `dans l’ordre : ${places}`);
+          assert.equal(await p.page.locator('section.ecran .label').count(), 0, 'ni « Compte », ni « Cercles », ni aucun intitulé');
+          for (const x of ['Aide', 'Elenchos s’arrête', 'Ensuite, tout est effacé']) assert.ok(!tout.includes(m(x)), `« ${x} » n’est pas sur la page principale`);
+          assert.equal(await p.page.evaluate(`[...document.querySelectorAll('section.ecran *')].filter((e) => /^(compte|cercles)$/i.test(e.textContent.trim())).length`), 0,
+            'ni « Compte » ni « Cercles », sous aucune forme');
+          // « Connexion : Apple » et « Me déconnecter », sur une rangée : la même ligne, 44 px.
+          const connexion = await p.page.evaluate(`(() => {
+            const r = document.querySelector('.rangee-connexion');
+            const a = r.querySelector('.voie').getBoundingClientRect();
+            const b = r.querySelector('button').getBoundingClientRect();
+            return { meme: a.top < b.bottom && b.top < a.bottom, gauche: a.right <= b.left, hauteur: Math.round(r.getBoundingClientRect().height), lien: Math.round(b.height) };
+          })()`) as { meme: boolean; gauche: boolean; hauteur: number; lien: number };
+          assert.deepEqual(connexion, { meme: true, gauche: true, hauteur: 45, lien: 44 }, 'la voie à gauche, « Me déconnecter » à droite, sur 44 px et son filet');
+          // VoiceOver : « Tes données, jusqu’au 31 mars ».
+          assert.equal(await p.page.getByRole('button', { name: 'Tes données, jusqu’au 31 mars', exact: true }).count(), 1);
           for (const x of ['Qui, durée, droits', 'Emporter mes données', 'Compter mes gestes', 'pendant 12 mois']) assert.ok(!tout.includes(m(x)), `${x} : sur « Tes données »`);
           // Aucun mot de l'essai n'atteint un joueur de la version publique.
           assert.ok(!/\btest\b|testflight/.test(tout), `ni « test » ni « TestFlight » dans « ${tout} »`);
@@ -147,8 +162,11 @@ describe('l’onglet Moi de l’étape 2, puis les Réglages (5.7)', () => {
           await p.page.getByRole('button', { name: /^Tes données/ }).click();
           await verifie(p.page, 'tes_donnees');
           const donnees = await texte(p.page);
-          contient(donnees, ['← Réglages', 'Tes données', 'Qui, durée, droits ›', 'Emporter mes données ›', 'Compter mes gestes dans les totaux',
-            'jamais sur ce qu’ils répondent', 'Si tu n’ouvres pas le jeu pendant 12 mois, ton compte est effacé.']);
+          contient(donnees, ['← Réglages', 'Tes données', 'Elenchos s’arrête le 31 mars 2027. Ensuite, tout est effacé.', 'Qui, durée, droits ›',
+            'Emporter mes données ›', 'Compter mes gestes dans les totaux', 'jamais sur ce qu’ils répondent',
+            'Si tu n’ouvres pas le jeu pendant 12 mois, ton compte est effacé.']);
+          // La date d'arrêt, première ligne sous le titre, mots inchangés.
+          assert.equal(m(await p.page.locator('section.ecran h1 + *').innerText()), m('Elenchos s’arrête le 31 mars 2027. Ensuite, tout est effacé.'));
           assert.equal(await p.page.locator('section.ecran h1').innerText(), 'Tes données');
           assert.equal(await p.page.getByRole('switch', { name: 'Compter mes gestes dans les totaux' }).getAttribute('aria-checked'), 'true');
           await p.page.getByRole('button', { name: '← Réglages' }).click();
@@ -239,14 +257,61 @@ describe('les gestes des Réglages', () => {
     }
   });
 
-  test('le message de 18h sans l’accord d’iOS : éteint, et le toucher demande l’accord ; refusé par iOS, la phrase de N10', async () => {
+  test('la trace de la date d’arrêt : « Jusqu’au 30 septembre », « Jusqu’au 1er septembre », sans l’année, sur une ligne à l’iPhone SE ; lue « Tes données, jusqu’au … »', async () => {
+    // La date telle que le serveur l'écrit (routes/reglages.ts : `typographier(dateLongue(fin))`) ; septembre, le mois le
+    // plus long ; le 30 et le 1er (Juridique, reglages-qui-tiennent-juridique.md, 1).
+    for (const [iso, jour] of [['2027-09-30', '30'], ['2027-09-01', '1er']] as const) {
+      const fin = typographier(dateLongue(iso));
+      const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE, accord: 'granted' },
+        api: serveur({ reglages: { finDuTest: fin } }).repondre });
+      try {
+        await attendreEcran(p.page, 'aujourdhui');
+        await p.page.getByRole('button', { name: 'Moi' }).click();
+        await attendreEcran(p.page, 'moi');
+        await p.page.getByRole('button', { name: /^Réglages/ }).click();
+        await attendreEcranCharge(p.page, 'reglages');
+        const rangee = p.page.getByRole('button', { name: `Tes données, jusqu’au ${jour} septembre`, exact: true });
+        assert.equal(m(await rangee.innerText()).replace(/\s+/g, ' '), m(`Tes données Jusqu’au ${jour} septembre ›`));
+        const r = await p.page.evaluate(`(() => { const j = document.querySelector('.jusqu-au'); const g = document.createRange(); g.selectNodeContents(j);
+          return { lignes: new Set([...g.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size, hauteur: Math.round(j.closest('button').getBoundingClientRect().height) }; })()`);
+        assert.deepEqual(r, { lignes: 1, hauteur: 44 }, fin);
+        // L'année n'est que dans « Tes données », sur sa première ligne.
+        assert.ok(!(await texte(p.page)).includes('2027'), 'sans l’année sur la page principale');
+      } finally {
+        await p.fermer();
+      }
+    }
+    // Sans date d'arrêt, pas de trace : la rangée de toujours.
+    const p = await versLesReglages({ srv: serveur({ reglages: { finDuTest: null } }) });
+    try {
+      assert.equal(await p.page.locator('.jusqu-au').count(), 0);
+      assert.equal(m(await p.page.getByRole('button', { name: /^Tes données/ }).innerText()).replace(/\s+/g, ' '), m('Tes données ›'));
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('le message de 18h sans l’accord d’iOS : éteint, sa ligne dans la rangée, et le toucher demande l’accord ; refusé par iOS, deux lignes courtes', async () => {
     const srv = serveur();
     const p = await versLesReglages({ srv, pont: { accord: 'prompt', accordApresDemande: 'granted' } });
     try {
-      const inter = p.page.getByRole('switch', { name: 'Recevoir le message de 18h' });
+      const inter = p.page.getByRole('switch', { name: 'Recevoir le message de 18h', exact: true });
       assert.equal(await inter.getAttribute('aria-checked'), 'false', 'jamais coché d’office');
+      // La ligne d'accord, deuxième ligne de la rangée, en petit, sur une ligne ; VoiceOver la lit comme la description
+      // de l'interrupteur (UX, reglages-qui-tiennent-ux.md, point 2).
+      const rangee = await p.page.evaluate(`(() => {
+        const t = document.querySelector('[role="switch"]');
+        const l = document.getElementById(t.getAttribute('aria-describedby'));
+        const r = document.createRange(); r.selectNodeContents(l);
+        return { description: l.textContent, dedans: t.contains(l), petit: l.classList.contains('small'), lignes: new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size,
+          hauteur: Math.round(t.getBoundingClientRect().height), nom: document.getElementById(t.getAttribute('aria-labelledby')).textContent };
+      })()`) as { description: string; dedans: boolean; petit: boolean; lignes: number; hauteur: number; nom: string };
+      assert.deepEqual({ ...rangee, description: m(rangee.description) },
+        { description: m('Pas de relance. Ton iPhone va te demander ton accord.'), dedans: true, petit: true, lignes: 1, hauteur: 44, nom: 'Recevoir le message de 18h' });
       await inter.click();
       await p.page.waitForSelector('[role="switch"][aria-checked="true"]');
+      // L'accord demandé, la ligne part.
+      assert.equal(await p.page.locator('[role="switch"][aria-describedby]').count(), 0);
       const appels = await p.page.evaluate('globalThis.__fauxPont.appels') as string[];
       assert.ok(appels.includes('PushNotifications.requestPermissions'));
       assert.deepEqual(srv.corpsDe('POST /api/message'), [], 'rien de coupé de notre côté : rien à rallumer');
@@ -255,7 +320,16 @@ describe('les gestes des Réglages', () => {
     }
     const refuse = await versLesReglages({ srv: serveur(), pont: { accord: 'denied' } });
     try {
-      contient(await texte(refuse.page), ['Pas de message, c’est noté.', 'Réglages de l’iPhone › Notifications › Elenchos']);
+      // La phrase courte des Réglages, en petit, sur deux lignes au plus, sans geste ; N10 garde la sienne dans
+      // Aujourd'hui.
+      contient(await texte(refuse.page), ['Pas de message de 18h. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.']);
+      assert.ok(!(await texte(refuse.page)).includes(m('Pas de message, c’est noté.')));
+      const refus = await refuse.page.evaluate(`(() => {
+        const l = [...document.querySelectorAll('section.ecran .corps > .small')].find((x) => x.textContent.startsWith('Pas de message de 18h'));
+        const r = document.createRange(); r.selectNodeContents(l);
+        return { lignes: new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, geste: l.closest('button, a') !== null };
+      })()`) as { lignes: number; geste: boolean };
+      assert.ok(refus.lignes <= 2 && !refus.geste, JSON.stringify(refus));
       assert.equal(await refuse.page.getByRole('switch', { name: 'Recevoir le message de 18h' }).count(), 0);
     } finally {
       await refuse.fermer();

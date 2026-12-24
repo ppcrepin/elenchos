@@ -4,16 +4,16 @@
 // cercle : `nommer_cercle`, `premierCercle` faux ; `GET /api/reglages` rend une liste de cercles vide ; le fichier de
 // « Emporter » porte la marque `cercle_quitte`) :
 // - après « Quitter » le dernier cercle, 5.1 porte « Réglages › » en bas du corps, visible dès l'arrivée ; de là, les
-//   Réglages entiers, titrés « Réglages », sans onglets, « ← Retour » vers 5.1 (le nom tapé reste), sans la rubrique
-//   Cercles ; « Tout effacer » (la voie Apple, sa variante sans cercle ; « Annuler » ramène aux Réglages), « Emporter mes
+//   Réglages entiers, titrés « Réglages », sans onglets, « ← Retour » vers 5.1 (le nom tapé reste), sans la rangée
+//   des cercles ; « Tout effacer » (la voie Apple, sa variante sans cercle ; « Annuler » ramène aux Réglages), « Emporter mes
 //   données », « Me déconnecter », « Qui, durée, droits », « Signaler un problème » marchent ;
 // - les trois cas (après « Quitter » ; un créateur arrêté avant de nommer son cercle ; un compte sans cercle retrouvé)
 //   mènent au même écran ; le 5.1 ouvert par « Créer » n'a pas la ligne ;
 // - le vérificateur d'écran et la marge du garde-fou de D-112 : 5.1 au repos et avec le refus du nom, les Réglages sans
 //   cercle, à 375 × 667 (barre d'état de 20 px) et 360 × 780, clair et sombre ; le clavier, simulé par une fenêtre
 //   moins haute : le champ et le bouton restent visibles ;
-// - le refus d'une nouvelle carte : « Réglages › » sous « Tout effacer », qui reste un lien direct ; la rubrique Cercles
-//   avec « Quitter » seul ; les trois conditions d'UX, chacune avec sa contre-épreuve : aucun chemin ne mène au jeu ;
+// - le refus d'une nouvelle carte : « Réglages › » sous « Tout effacer », qui reste un lien direct ; la rangée des
+//   cercles avec « Quitter » seul ; les trois conditions d'UX, chacune avec sa contre-épreuve : aucun chemin ne mène au jeu ;
 //   après « Quitter », ces Réglages, jamais 5.1 ni Le Cercle ; « ← Retour » ramène au refus.
 
 import assert from 'node:assert/strict';
@@ -27,12 +27,17 @@ import {
 after(fermerLesNavigateurs);
 
 const COMPTE = 'C'.repeat(43);
+const CLE_WEB = 'B' + 'A'.repeat(86);
 const FAMILLE: CercleCourt = { id: 'c-famille', nom: 'Famille' };
 const AMIS: CercleCourt = { id: 'c-amis', nom: 'Amis' };
 const SANS_CERCLE = 'Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite.';
 const AVEC_CERCLE = 'Ton visage disparaît de tes cercles, sans message.';
 const APRES_QUITTER = 'Tu n’es plus dans aucun cercle. Crée-en un pour rejouer, puis invite tes proches.';
 const CODE = 'code.apple.k4';
+/** `REGLAGES.messageCarte` (UX, reglages-carte-refusee-ux.md ; ses mots, reglages-aucun-message-ux.md) : l'accord n'est
+ *  pas à jour, l'interrupteur allumé. */
+const CARTE = 'Aucun message du jeu tant que tu n’as pas accepté la nouvelle carte d’accord.';
+const ACCORD_IPHONE = 'Pas de relance. Ton iPhone va te demander ton accord.';
 
 /** Un cercle de trois, vu par Marie (`POST /api/cercle/voir`), sans tempérament. */
 function cercleVu(id: string, nom: string): Cercle {
@@ -46,21 +51,26 @@ function cercleVu(id: string, nom: string): Cercle {
   };
 }
 
-type Options = { cercles?: CercleCourt[]; premierCercle?: boolean; accordAJour?: boolean; nomRefuse?: boolean };
+type Options = {
+  cercles?: CercleCourt[]; premierCercle?: boolean; accordAJour?: boolean; nomRefuse?: boolean;
+  /** Le pseudo, et le message de 18h de notre côté (`Reglages.message.actif`) ; la porte web (la clé de Chrome). */
+  pseudo?: string; actif?: boolean; web?: boolean;
+};
 
 function serveur(o: Options = {}) {
   const recus: { route: string; corps: unknown; jeton: string | null }[] = [];
   let cercles = o.cercles ?? [FAMILLE];
   let session: Etat['session'] = 'compte';
   let accordAJour = o.accordAJour ?? true;
+  let actif = o.actif ?? true;
   /** La marque du départ (`cercle_quitte`) : posée au départ du dernier cercle. */
   let quitte = o.premierCercle === false && cercles.length === 0;
   const etat = (): Etat => ({
     session, accordAJour, revelationAOuvrir: false, annonces: [], defi: null, voies: { apple: true, google: true, email: false },
-    message: { disponible: true }, finDuTest: null,
+    message: o.web ? { disponible: true, cleWeb: CLE_WEB } : { disponible: true }, finDuTest: null,
     parcours: session === 'aucune' ? { etape: 'dehors' } : cercles.length === 0 ? { etape: 'nommer_cercle', premierCercle: !quitte && o.premierCercle !== false } : { etape: 'jeu' },
   });
-  const reglages = (): Reglages => ({ pseudo: 'Marie', voie: 'apple', cercles, message: { actif: true }, mesures: { compter: true }, finDuTest: null });
+  const reglages = (): Reglages => ({ pseudo: o.pseudo ?? 'Marie', voie: o.web ? 'google' : 'apple', cercles, message: { actif }, mesures: { compter: true }, finDuTest: null });
   const repondre = (d: Demande) => {
     recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
     if (d.route !== 'GET /api/etat' && d.route !== 'GET /api/droits' && session === 'aucune') return erreur('non_connecte', 401);
@@ -86,6 +96,7 @@ function serveur(o: Options = {}) {
         contenu: JSON.stringify({ format: 'elenchos-mes-donnees/1', ...(quitte ? { cercle_quitte: 'tu as quitté au moins un cercle (le jeu ne garde ni lequel ni quand)' } : {}) }, null, 2) });
       case 'GET /api/accord': return enveloppe({ version: '2', empreinte: 'f'.repeat(64), titre: 'Avant ta première réponse', paragraphes: ['Tes réponses révèlent tes opinions politiques.'] });
       case 'POST /api/accord': accordAJour = true; return enveloppe({ jeton: null });
+      case 'POST /api/message': actif = (d.corps as { actif: boolean }).actif; return enveloppe({ actif });
       case 'POST /api/tout-effacer': session = 'aucune'; return enveloppe({ efface: true, voie: 'apple', revoque: (d.corps as { apple: unknown }).apple !== null });
       case 'POST /api/deconnexion': session = 'aucune'; return enveloppe({ deconnecte: true });
       default: return erreur('introuvable', 404);
@@ -184,9 +195,10 @@ describe('un compte sans cercle : « Réglages › » sur 5.1', () => {
       await verifie(p, 'reglages');
       const r = await lesReglages(p);
       assert.deepEqual([r.titre, r.onglets], ['Réglages', 0]);
-      assert.deepEqual(r.gestes, SANS_CERCLE_GESTES, 'les lignes dans leur ordre, sans la rubrique Cercles');
-      assert.deepEqual(r.intitules.map(m), ['compte'], 'pas d’intitulé Cercles');
-      contient(await texte(p), ['Connexion', 'Apple']);
+      assert.deepEqual(r.gestes, SANS_CERCLE_GESTES, 'les lignes dans leur ordre, sans la rangée des cercles');
+      // Une seule forme, sans intitulé, avec ou sans cercle (UX, reglages-qui-tiennent-ux.md, point 1).
+      assert.deepEqual(r.intitules, [], 'aucun intitulé');
+      contient(await texte(p), ['Connexion : Apple']);
 
       // « Emporter mes données » : le fichier porte la marque du départ.
       await p.page.getByRole('button', { name: /^Tes données/ }).click();
@@ -383,7 +395,7 @@ describe('le refus d’une nouvelle carte : « Réglages › » sous « Tout eff
       await verifie(p, 'reglages');
       const r = await lesReglages(p);
       assert.deepEqual([r.titre, r.onglets], ['Réglages', 0]);
-      assert.deepEqual(r.gestes, ['← Retour', 'Pseudo Marie ›', 'Me déconnecter', 'Quitter un cercle', 'Recevoir le message de 18h', 'Tes données ›', 'Signaler un problème ›', 'Tout effacer']);
+      assert.deepEqual(r.gestes, ['← Retour', 'Pseudo Marie ›', 'Me déconnecter', 'Quitter un cercle', `Recevoir le message de 18h ${CARTE}`, 'Tes données ›', 'Signaler un problème ›', 'Tout effacer']);
       assert.deepEqual(r.lu.map(m), [m('Tes cercles : Famille, Amis')], 'ce que VoiceOver lit de la rangée');
       contient(await texte(p), ['Famille · Amis']);
       for (const nom of ['Changer de cercle', 'Créer un cercle']) assert.equal(await p.page.getByRole('button', { name: nom }).count(), 0, `${nom} : caché, pas grisé`);
@@ -461,8 +473,8 @@ describe('le refus d’une nouvelle carte : « Réglages › » sous « Tout eff
         const r = await lesReglages(p);
         assert.equal(r.onglets, 0);
         assert.deepEqual(r.lu.map(m), reste.length > 0 ? [m(`Tes cercles : ${reste.join(', ')}`)] : [], `${nom} quitté`);
-        assert.equal(r.gestes.includes('Quitter un cercle'), reste.length > 0, 'sans cercle, la rubrique disparaît');
-        assert.deepEqual(r.intitules.map(m), reste.length > 0 ? ['compte', 'cercles'] : ['compte']);
+        assert.equal(r.gestes.includes('Quitter un cercle'), reste.length > 0, 'sans cercle, la rangée des cercles disparaît');
+        assert.deepEqual(r.intitules, [], 'aucun intitulé, avec ou sans cercle');
       }
       assert.equal(await p.page.locator('section.ecran[data-ecran="nommer_cercle"], section.ecran[data-ecran="cercle"]').count(), 0);
       // Sans cercle, « Tout effacer ? » prend la variante ; « ← Retour » ramène toujours au refus.
@@ -502,6 +514,161 @@ describe('le refus d’une nouvelle carte : « Réglages › » sous « Tout eff
       await p.page.getByRole('button', { name: 'Fermer' }).click();
       await attendreEcran(p.page, 'accueil');
       assert.equal(await p.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+      assert.deepEqual(p.erreurs, []);
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
+describe('la ligne de la carte refusée, dans la rangée du message de 18h (reglages-carte-refusee-ux.md)', () => {
+  async function versLesReglagesDuRefus(srv: ReturnType<typeof serveur>, o: Parameters<typeof ouvrir>[1] = {}) {
+    const p = await ouvrir(srv, o);
+    await attendreEcranCharge(p.page, 'entree_carte');
+    await p.page.getByRole('button', { name: 'Non merci' }).click();
+    await attendreEcranCharge(p.page, 'entree_refus');
+    await p.page.getByRole('button', { name: /^Réglages\s*›$/ }).click();
+    await attendreEcranCharge(p.page, 'reglages');
+    return p;
+  }
+  const interrupteur = (p: PageOuverte) => p.page.getByRole('switch', { name: 'Recevoir le message de 18h', exact: true });
+  /** La deuxième ligne de la rangée, telle que VoiceOver la lit (la description de l'interrupteur), et sa forme. */
+  async function laLigne(p: PageOuverte) {
+    return p.page.evaluate(`(() => {
+      const t = document.querySelector('[role="switch"]');
+      if (t === null) return null;
+      const id = t.getAttribute('aria-describedby');
+      const l = id === null ? null : document.getElementById(id);
+      if (l === null) return { texte: null, petites: t.querySelectorAll('.small').length };
+      const sonde = document.createElement('span'); sonde.style.color = 'var(--muted)'; document.body.append(sonde);
+      const gris = getComputedStyle(sonde).color; sonde.remove();
+      const st = getComputedStyle(l);
+      const r = document.createRange(); r.selectNodeContents(l);
+      return { texte: l.textContent, petites: t.querySelectorAll('.small').length, dedans: t.contains(l), petit: l.classList.contains('small'),
+        gris: st.color === gris, souligne: st.textDecorationLine !== 'none', lien: l.closest('a, .link') !== null,
+        lignes: new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size };
+    })()`) as Promise<null | { texte: string | null; petites: number; dedans?: boolean; petit?: boolean; gris?: boolean; souligne?: boolean; lien?: boolean; lignes?: number }>;
+  }
+
+  test('la carte refusée, l’interrupteur allumé : la ligne, en petit, en gris, ni lien ni « › » ; touchée, l’interrupteur s’éteint et elle part ; rallumé, elle revient ; rien sur la carte', async () => {
+    const srv = serveur({ cercles: [FAMILLE, AMIS], accordAJour: false });
+    const p = await versLesReglagesDuRefus(srv);
+    try {
+      const avant = srv.routes().length;
+      assert.equal(await interrupteur(p).getAttribute('aria-checked'), 'true', 'allumé, actif');
+      assert.equal(await interrupteur(p).getAttribute('aria-disabled'), null);
+      assert.deepEqual(await laLigne(p), { texte: CARTE, petites: 1, dedans: true, petit: true, gris: true, souligne: false, lien: false, lignes: 2 });
+      assert.ok(!(await p.page.locator('#message-18h-ligne').innerText()).includes('›'));
+      await verifie(p, 'reglages');
+      // Un toucher sur la ligne actionne l'interrupteur : éteint, la ligne part.
+      await p.page.locator('#message-18h-ligne').click();
+      await p.page.waitForSelector('[role="switch"][aria-checked="false"]');
+      assert.deepEqual(await laLigne(p), { texte: null, petites: 0 });
+      assert.ok(!(await texte(p)).includes(m(CARTE)));
+      // Rallumé : elle revient.
+      await interrupteur(p).click();
+      await p.page.waitForSelector('[role="switch"][aria-checked="true"]');
+      assert.equal((await laLigne(p))?.texte, CARTE);
+      assert.deepEqual(srv.corpsDe('POST /api/message'), [{ actif: false }, { actif: true }]);
+      // Aucun appel sur la carte ; l'accord d'iOS était donné : pas de fenêtre.
+      assert.deepEqual(srv.routes().slice(avant).filter((x) => /accord/.test(x)), []);
+      const appels = await p.page.evaluate('globalThis.__fauxPont.appels') as string[];
+      assert.ok(!appels.includes('PushNotifications.requestPermissions'));
+      assert.deepEqual(p.erreurs, []);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('l’accord à jour : pas de ligne, l’interrupteur allumé (contre-épreuve)', async () => {
+    const p = await ouvrir(serveur({ cercles: [FAMILLE, AMIS] }));
+    try {
+      await attendreEcran(p.page, 'aujourdhui');
+      await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+      await p.page.getByRole('button', { name: /^Réglages/ }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      assert.equal(await interrupteur(p).getAttribute('aria-checked'), 'true');
+      assert.deepEqual(await laLigne(p), { texte: null, petites: 0 });
+      assert.ok(!(await texte(p)).includes(m('nouvelle carte')));
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('jamais avec la ligne d’accord : l’iPhone n’a jamais demandé, interrupteur éteint, la ligne d’accord seule ; touché, iOS demande, il s’allume, la ligne de la carte la remplace', async () => {
+    const srv = serveur({ cercles: [FAMILLE], accordAJour: false });
+    const p = await versLesReglagesDuRefus(srv, { pont: { accord: 'prompt', accordApresDemande: 'granted' } });
+    try {
+      assert.equal(await interrupteur(p).getAttribute('aria-checked'), 'false');
+      assert.deepEqual([(await laLigne(p))?.texte, (await laLigne(p))?.petites], [ACCORD_IPHONE, 1]);
+      assert.ok(!(await texte(p)).includes(m(CARTE)));
+      await interrupteur(p).click();
+      await p.page.waitForSelector('[role="switch"][aria-checked="true"]');
+      const appels = await p.page.evaluate('globalThis.__fauxPont.appels') as string[];
+      assert.ok(appels.includes('PushNotifications.requestPermissions'), 'la fenêtre d’iOS, comme aujourd’hui');
+      assert.deepEqual([(await laLigne(p))?.texte, (await laLigne(p))?.petites], [CARTE, 1]);
+      assert.ok(!(await texte(p)).includes(m(ACCORD_IPHONE)));
+      assert.deepEqual(srv.corpsDe('POST /api/message'), [], 'rien de coupé de notre côté');
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('le message coupé par le joueur avant le refus : interrupteur éteint, pas de ligne ; rallumé, la ligne', async () => {
+    const srv = serveur({ cercles: [FAMILLE], accordAJour: false, actif: false });
+    const p = await versLesReglagesDuRefus(srv);
+    try {
+      assert.equal(await interrupteur(p).getAttribute('aria-checked'), 'false');
+      assert.deepEqual(await laLigne(p), { texte: null, petites: 0 });
+      await interrupteur(p).click();
+      await p.page.waitForSelector('[role="switch"][aria-checked="true"]');
+      assert.equal((await laLigne(p))?.texte, CARTE);
+      assert.deepEqual(srv.corpsDe('POST /api/message'), [{ actif: true }]);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // Le garde-fou de D-112, dans le pire cas d'UX : trois cercles de 40 signes, un pseudo de 24 signes larges, la ligne sur
+  // deux lignes. Il tient avec la feuille de style de la branche (mesuré : 570 px pour 623 à l'iPhone SE, 53 de marge).
+  const quarante = (x: string) => x.padEnd(40, '.').slice(0, 40);
+  const PIRE = { cercles: ['La famille Dupont-Moreau, côté Bretagne', 'Les cousins du dimanche midi, à Lyon-Est', 'Club de lecture du jeudi soir, Bastille']
+    .map((x, i) => ({ id: `c-${i}`, nom: quarante(x) })), pseudo: 'MW'.repeat(12), accordAJour: false };
+  for (const [nom, web, ecran] of [['iPhone SE 375 × 667', false, { width: 375, height: 667 }], ['Chrome 375 × 667', true, { width: 375, height: 667 }],
+    ['Android 360 × 780', true, { width: 360, height: 780 }]] as const) {
+    test(`le pire cas tient sans défiler, la ligne sur deux lignes : ${nom}`, async () => {
+      assert.ok(PIRE.cercles.every((c) => [...c.nom].length === 40));
+      const srv = serveur({ ...PIRE, web });
+      const p = web
+        ? await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees' } })
+        : await ouvrir(srv);
+      try {
+        if (web) await p.page.setViewportSize(ecran);
+        await attendreEcranCharge(p.page, 'entree_carte');
+        await p.page.getByRole('button', { name: 'Non merci' }).click();
+        await attendreEcranCharge(p.page, 'entree_refus');
+        await p.page.getByRole('button', { name: /^Réglages\s*›$/ }).click();
+        await verifie(p, 'reglages');
+        const l = await laLigne(p);
+        assert.deepEqual([l?.texte, l?.lignes], [CARTE, 2]);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+
+  test('dans Chrome, la même ligne, mot pour mot', async () => {
+    const srv = serveur({ cercles: [FAMILLE, AMIS], accordAJour: false, web: true });
+    const p = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'accordees' } });
+    try {
+      await attendreEcranCharge(p.page, 'entree_carte');
+      await p.page.getByRole('button', { name: 'Non merci' }).click();
+      await attendreEcranCharge(p.page, 'entree_refus');
+      await p.page.getByRole('button', { name: /^Réglages\s*›$/ }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      assert.equal(await interrupteur(p).getAttribute('aria-checked'), 'true');
+      const l = await laLigne(p);
+      assert.deepEqual([l?.texte, l?.petites, l?.gris, l?.lien], [CARTE, 1, true, false]);
       assert.deepEqual(p.erreurs, []);
     } finally {
       await p.fermer();

@@ -1,0 +1,173 @@
+// Les Réglages qui tiennent (D-112 ; UX, docs/etape-6/rapports/reglages-qui-tiennent-ux.md ; Juridique,
+// reglages-qui-tiennent-juridique.md), dans Chromium : chaque état du tableau d'UX, sur la page principale et sur « Tes
+// données », passe le garde-fou de non-défilement de D-112 (le contenu tient dans la hauteur visible, moins 24 px de
+// marge, à 1 px près) et le vérificateur d'écran :
+// - dans l'application, à l'iPhone SE (375 × 667, barre d'état de 20 px) ;
+// - par la porte web, dans Chrome à 375 × 667 et sur Android à 360 × 780.
+// Les trois points serrés d'UX y sont : trois cercles de 40 signes ; la ligne d'accord, sur une ligne à l'iPhone SE, dans
+// la rangée de l'interrupteur, qui ne grandit pas ; la trace « Jusqu’au … », sur une ligne. (« Quitter », le troisième,
+// est dans quitter.test.ts.)
+//
+// Le resserrement général du lot A. UX a fait ses comptes avec lui (marges de 8 px en haut et en bas du corps, écart de
+// 8 px entre les blocs ; sous 660 px de haut, 6 px), et il vaut pour tous les écrans ; il n'est pas encore dans cette
+// branche (lot A, b7c29d4). Sans lui, la page principale dépasse de 11 à 15 px son budget sur l'iPhone SE (rapport de la
+// phase 4 du lot 7). Ce test le pose donc, ses règles exactes, par une feuille construite (la règle de la page refuse
+// le style écrit). À l'intégration, quand il est dans la feuille de style, `LOT_A` s'en va : le test vérifie alors la
+// feuille elle-même.
+// Hors du garde-fou, dit dans le rapport, chiffres à l'appui : Android à 360 × 640, où plusieurs états dépassent encore.
+
+import assert from 'node:assert/strict';
+import { after, describe, test } from 'node:test';
+import type { Etat, Reglages } from '../../src/contrat.ts';
+import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte } from './harnais.ts';
+
+after(fermerLesNavigateurs);
+
+const COMPTE = 'C'.repeat(43);
+const CLE_WEB = 'B' + 'A'.repeat(86);
+const LOT_A = '.corps { padding-top: 8px; padding-bottom: 8px; gap: 8px; } @media (max-height: 660px) { .corps { gap: 6px; } }';
+
+/** Un nom de cercle de 40 signes, tel quel. */
+const quarante = (x: string) => { const y = x.padEnd(40, '.').slice(0, 40); assert.equal([...y].length, 40); return y; };
+const NOMS_40 = [quarante('La famille Dupont-Moreau, côté Bretagne'), quarante('Les cousins du dimanche midi, à Lyon-Est'), quarante('Club de lecture du jeudi soir, Bastille')];
+/** Le pire cas d'UX : trois cercles de 40 signes, un pseudo de 24 signes larges, « Code par e-mail ». */
+const CHARGE = { pseudo: 'MW'.repeat(12), voie: 'email' as const, cercles: NOMS_40.map((nom, i) => ({ id: `c${i}`, nom })) };
+/** La date d'arrêt la plus large : « septembre », le mois le plus long (`Reglages.finDuTest`, écrite par le serveur). */
+const DATE = '30\u00a0septembre 2027';
+
+type Monde = Partial<Pick<Reglages, 'pseudo' | 'voie' | 'cercles' | 'finDuTest'>> & { compter?: boolean };
+function serveur(m: Monde, web: boolean) {
+  const cercles = m.cercles ?? [{ id: 'c1', nom: 'Famille' }, { id: 'c2', nom: 'Amis' }];
+  return (d: Demande) => {
+    switch (d.route) {
+      case 'GET /api/etat': return enveloppe({
+        session: 'compte', accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null, voies: { apple: !web, google: true, email: m.voie === 'email' },
+        message: web ? { disponible: true, cleWeb: CLE_WEB } : { disponible: true }, finDuTest: null, parcours: { etape: 'jeu' },
+      } satisfies Etat);
+      case 'GET /api/reglages': return enveloppe({
+        pseudo: m.pseudo ?? 'Marie', voie: m.voie ?? (web ? 'google' : 'apple'), cercles, message: { actif: true },
+        mesures: { compter: m.compter ?? true }, finDuTest: m.finDuTest ?? null,
+      } satisfies Reglages);
+      case 'GET /api/cercles': return enveloppe({ cercles, peutCreer: cercles.length < 3 });
+      default: return erreur('introuvable', 404);
+    }
+  };
+}
+
+type Ou = { nom: string; web: boolean; ecran: { width: number; height: number } };
+const IPHONE_SE: Ou = { nom: 'iPhone SE 375 × 667', web: false, ecran: { width: 375, height: 667 } };
+const CHROME_375: Ou = { nom: 'Chrome 375 × 667', web: true, ecran: { width: 375, height: 667 } };
+const ANDROID_360: Ou = { nom: 'Android 360 × 780', web: true, ecran: { width: 360, height: 780 } };
+const PARTOUT = [IPHONE_SE, CHROME_375, ANDROID_360];
+
+/** Un état du tableau d'UX : ce que dit le serveur ; le message de 18h (accordé, jamais demandé, refusé ; dans Chrome,
+ *  le garde-fou) ; la page ; une phrase qui prouve l'état ; où l'essayer. */
+type Cas = { nom: string; monde: Monde; message?: 'jamais' | 'refuse' | 'garde-fou'; avis?: string; page?: 'tes_donnees'; preuve?: string; ou: Ou[] };
+const CAS: Cas[] = [
+  { nom: 'au repos', monde: {}, preuve: 'Famille · Amis', ou: PARTOUT },
+  { nom: 'trois cercles de 40 signes', monde: { cercles: CHARGE.cercles }, preuve: NOMS_40[2], ou: PARTOUT },
+  { nom: 'le pire cas : trois cercles de 40, pseudo de 24 larges, « Code par e-mail »', monde: CHARGE, preuve: 'Connexion : Code par e-mail', ou: PARTOUT },
+  { nom: '« Tu as quitté le cercle. », deux cercles de 40', monde: { ...CHARGE, cercles: CHARGE.cercles.slice(0, 2) }, avis: 'Tu as quitté le cercle.', ou: PARTOUT },
+  { nom: 'l’iPhone a refusé le message', monde: CHARGE, message: 'refuse', preuve: 'Pas de message de 18h. Pour changer d’avis', ou: [IPHONE_SE] },
+  { nom: 'Chrome a refusé le message (la phrase d’avant)', monde: CHARGE, message: 'refuse', preuve: 'à gauche de l’adresse', ou: [CHROME_375, ANDROID_360] },
+  { nom: 'le garde-fou de Chrome', monde: CHARGE, message: 'garde-fou', preuve: 'ne peut pas arriver', ou: [CHROME_375, ANDROID_360] },
+  { nom: 'la date d’arrêt', monde: { ...CHARGE, finDuTest: DATE }, preuve: 'Jusqu’au 30 septembre', ou: PARTOUT },
+  { nom: 'la date d’arrêt et l’iPhone refusé (le pire cas d’UX)', monde: { ...CHARGE, finDuTest: DATE }, message: 'refuse', preuve: 'Jusqu’au 30 septembre', ou: [IPHONE_SE] },
+  { nom: 'la date d’arrêt et Chrome refusé', monde: { ...CHARGE, finDuTest: DATE }, message: 'refuse', preuve: 'Jusqu’au 30 septembre', ou: [CHROME_375, ANDROID_360] },
+  { nom: 'la date d’arrêt et le garde-fou', monde: { ...CHARGE, finDuTest: DATE }, message: 'garde-fou', preuve: 'Jusqu’au 30 septembre', ou: [CHROME_375, ANDROID_360] },
+  { nom: 'l’accord jamais demandé, sa ligne dans la rangée', monde: CHARGE, message: 'jamais', preuve: 'Pas de relance.', ou: PARTOUT },
+  { nom: 'l’accord jamais demandé et la date d’arrêt', monde: { ...CHARGE, finDuTest: DATE }, message: 'jamais', preuve: 'Pas de relance.', ou: PARTOUT },
+  { nom: '« Tes données »', monde: CHARGE, page: 'tes_donnees', ou: PARTOUT },
+  { nom: '« Tes données », la date d’arrêt en première ligne, les gestes éteints', monde: { ...CHARGE, finDuTest: DATE, compter: false }, page: 'tes_donnees',
+    preuve: 'Elenchos s’arrête le 30 septembre 2027. Ensuite, tout est effacé.', ou: PARTOUT },
+];
+
+const m = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ');
+
+async function ouvrir(c: Cas, ou: Ou): Promise<PageOuverte> {
+  const api = serveur(c.monde, ou.web);
+  if (!ou.web) {
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: ou.ecran, api,
+      pont: { jeton: COMPTE, accord: c.message === 'refuse' ? 'denied' : c.message === 'jamais' ? 'prompt' : 'granted' } });
+    const cdp = await p.contexte.newCDPSession(p.page);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: 20, bottom: 0 } } as never);
+    return p;
+  }
+  const p = await ouvrirPage({ porte: 'web', taille: 'android360', api,
+    web: { jeton: COMPTE, notifications: c.message === 'refuse' ? 'refusees' : c.message === 'jamais' || c.message === 'garde-fou' ? 'a_demander' : 'accordees' } });
+  await p.page.setViewportSize(ou.ecran);
+  if (c.message === 'refuse' || c.message === 'garde-fou') {
+    // Le refus déjà donné à Chrome, ou la marque du garde-fou de cette version ; puis la page rechargée.
+    if (c.message === 'refuse') await p.contexte.addInitScript({ content: "Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'denied' });" });
+    else {
+      await p.page.waitForSelector('meta[name="elenchos-version-web"]', { state: 'attached' });
+      const v = await p.page.evaluate(`document.querySelector('meta[name="elenchos-version-web"]').content`) as string;
+      await p.page.evaluate(`localStorage.setItem('elenchos.message-impossible', ${JSON.stringify(v)})`);
+    }
+    await p.page.reload();
+    await p.page.setViewportSize(ou.ecran);
+  }
+  return p;
+}
+
+/** Le garde-fou de D-112 sur le corps de l'écran. */
+async function tient(p: PageOuverte) {
+  const { contenu, visible } = await p.page.evaluate(`document.fonts.ready.then(() => {
+    const c = document.querySelector('section.ecran > .corps');
+    const visible = c.clientHeight;
+    c.style.flex = 'none';
+    const contenu = c.getBoundingClientRect().height;
+    c.style.flex = '';
+    return { contenu, visible };
+  })`) as { contenu: number; visible: number };
+  assert.ok(contenu <= visible - 24 + 1, `${Math.round(contenu)} px de contenu pour ${visible} px visibles (budget ${visible - 24})`);
+}
+
+/** Le nombre de lignes d'un texte, d'après ses boîtes. */
+const LIGNES = `(e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size; }`;
+
+describe('les Réglages tiennent sans défiler, dans chaque état du tableau d’UX (D-112)', () => {
+  for (const c of CAS) for (const ou of c.ou) {
+    test(`${c.nom}, ${ou.nom}`, async () => {
+      const p = await ouvrir(c, ou);
+      try {
+        // Une expression écrite pour la page (les tests ne portent pas les types du navigateur).
+        await p.page.evaluate(`(() => { const f = new CSSStyleSheet(); f.replaceSync(${JSON.stringify(LOT_A)}); document.adoptedStyleSheets = [...document.adoptedStyleSheets, f]; })()`);
+        await attendreEcran(p.page, 'aujourdhui');
+        await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+        await attendreEcran(p.page, 'moi');
+        await p.page.getByRole('button', { name: /^Réglages/ }).click();
+        await attendreEcranCharge(p.page, 'reglages');
+        if (c.page === 'tes_donnees') {
+          await p.page.getByRole('button', { name: /^Tes données/ }).click();
+          await attendreEcran(p.page, 'tes_donnees');
+        }
+        if (c.avis) {
+          // « Tu as quitté le cercle. », à sa place, la ligne d'avis du corps (le départ lui-même : quitter.test.ts).
+          const pose = await p.page.evaluate(`(() => { const a = [...document.querySelectorAll('section.ecran .corps > .avis-ligne')].at(-1); if (!a) return false; a.textContent = ${JSON.stringify(c.avis)}; return true; })()`);
+          assert.equal(pose, true, 'la ligne d’avis du corps');
+        }
+        const tout = m(await p.page.locator('section.ecran').innerText());
+        if (c.preuve) assert.ok(tout.includes(m(c.preuve)), `« ${c.preuve} » dans « ${tout} »`);
+        await tient(p);
+        assert.deepEqual(await verifierEcran(p.page), []);
+        // La ligne d'accord : dans la rangée de l'interrupteur ; sur une ligne à l'iPhone SE et à 375 de large, la rangée
+        // gardant ses 44 px ; dans un navigateur à 360 de large, deux lignes ne gênent pas (UX, point 2).
+        if (c.message === 'jamais') {
+          const r = await p.page.evaluate(`(() => { const t = document.querySelector('[role="switch"][aria-describedby]'); const l = document.getElementById(t.getAttribute('aria-describedby'));
+            return { lignes: (${LIGNES})(l), hauteur: Math.round(t.getBoundingClientRect().height), texte: l.textContent }; })()`) as { lignes: number; hauteur: number; texte: string };
+          assert.equal(m(r.texte), m(ou.web ? 'Pas de relance. Ton téléphone va te demander ton accord.' : 'Pas de relance. Ton iPhone va te demander ton accord.'));
+          if (ou.ecran.width === 375) assert.deepEqual({ lignes: r.lignes, hauteur: r.hauteur }, { lignes: 1, hauteur: 44 });
+        }
+        // La trace de la date : sur une ligne, la rangée de 44 px ; sinon, elle n'aurait pas sa place (Juridique, 1).
+        if (c.monde.finDuTest && c.page === undefined) {
+          const r = await p.page.evaluate(`(() => { const j = document.querySelector('.jusqu-au'); return { lignes: (${LIGNES})(j), hauteur: Math.round(j.closest('button').getBoundingClientRect().height) }; })()`) as { lignes: number; hauteur: number };
+          assert.deepEqual(r, { lignes: 1, hauteur: 44 });
+        }
+        assert.deepEqual(p.erreurs, []);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+});
