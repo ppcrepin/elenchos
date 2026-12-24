@@ -11,19 +11,25 @@
 //   réponse (Le Pas de Côté, règle 14), c'est l'entrée et les textes des jours d'avant. Un seul écart possible : une
 //   réponse en retard au texte de la veille (de 18h à 18h10, règle 6), donnée après une réponse au texte du jour
 //   ouvert à 18h. Elle compte ici avant lui. Le cas tient en dix minutes, et ne peut que retirer un Pas de Côté.
-// - « TEL QU'IL ÉTAIT ». Un calcul daté d'un jour J ne voit un texte sorti des portraits (règle 20) que si la
-//   correction date de J ou d'avant (`texte.retire_des_portraits_le` ; elle se fait à 10h, jamais de 15h à 19h). Un
-//   calcul refait plus tard rend donc le même résultat : le Pas de Côté d'un soir, la phrase d'un dimanche, les
-//   tensions nettes du dimanche d'avant. C'est la lecture de J10 (regles.md) : « Les points de la manche sur N, l'avis
-//   du cercle sur N et Le Fidèle de la semaine 13 ne changent pas. » La révélation, relue jusqu'au 18h suivant, ne
-//   bouge donc pas non plus.
+// - « TEL QU'IL ÉTAIT », pour un texte sorti des portraits. Un calcul daté d'un jour J ne voit un texte sorti des
+//   portraits (règle 20) que si ce retrait date de J ou d'avant (`texte.retire_des_portraits_le` ; il se fait à 10h,
+//   jamais de 15h à 19h). Refait plus tard, un calcul rend donc le même résultat malgré ce retrait : le Pas de Côté
+//   d'un soir, la phrase d'un dimanche, les tensions nettes du dimanche d'avant. C'est la lecture de J10 (regles.md) :
+//   « Les points de la manche sur N, l'avis du cercle sur N et Le Fidèle de la semaine 13 ne changent pas. »
+//   Limite acceptée (revue du lot 3, second tour, constat 7) : cela ne tient pas pour une correction d'étiquette
+//   (règle 20, erratum « etiquette »). Elle change `sens` et `pole` sur place, sans date, et un calcul refait après
+//   elle la voit, même pour un jour d'avant elle. Deux effets possibles. Faite un lundi à 10h, elle peut changer la
+//   phrase du dimanche, relue avant 18h. Et le rattrapage du planificateur (chaque jour, la dernière révélation et les
+//   trois d'avant) recalcule Le Pas de Côté des cercles où rien n'est écrit : il peut en écrire un que la révélation
+//   n'a jamais annoncé. La fermer demanderait de dater aussi les corrections d'étiquette.
 // - LE PAS DE CÔTÉ D'UN CERCLE, à la révélation du texte X (le texte du jour d − 1, révélé à la fin du jour d). Il se
 //   calcule pour les membres actuels du cercle qui l'étaient déjà à la fermeture de X et y ont répondu : « un texte se
 //   répond, se devine et se révèle entre les mêmes personnes » (CONTRAT.md, partie 3), comme l'avis du cercle. Il
 //   s'annonce dans chacun des cercles du titulaire (règle 14, « dans chacun de ses cercles »), endormis compris : la
 //   règle ne fait pas d'exception, et la révélation du texte a lieu même dans un cercle endormi. Il s'écrit dans
 //   `titre` (sorte `pas_de_cote`, jour d, le texte X) à la première lecture qui fige, puis se relit tel quel. Rien ne
-//   s'écrit quand personne ne le décroche : le calcul, refait, rend le même vide (« tel qu'il était »).
+//   s'écrit quand personne ne le décroche : le calcul, refait, rend le même vide (« tel qu'il était »), sauf une
+//   correction d'étiquette entre-temps (plus haut).
 // - LA PHRASE DU DIMANCHE D (règle 18). Le portrait « à cet instant (réponse du dimanche comprise) », c'est l'entrée et
 //   les textes des jours jusqu'à D, à 18h10 au plus tard : une réponse au texte du lundi, ouvert à 18h, n'y entre pas,
 //   pour que la révélation reste la même jusqu'au lundi 18h. La semaine : les textes des jours D − 6 à D, ceux du
@@ -84,8 +90,8 @@ async function lireReponsesDatees(c: pg.ClientBase, cle: Buffer, joueurs: readon
   });
 }
 
-/** Le texte pour le moteur, tel qu'il était au soir du jour `au` : sorti des portraits seulement si sa correction date
- *  de ce jour ou d'avant (en tête : « tel qu'il était »). */
+/** Le texte pour le moteur, sorti des portraits seulement si ce retrait date du jour `au` ou d'avant (en tête : « tel
+ *  qu'il était »). Ses étiquettes, elles, sont celles d'aujourd'hui : une correction d'étiquette n'a pas de date. */
 function texteAu(t: TexteGarde, au: string): TexteMoteur {
   const { retireDesPortraits: _r, ...texte } = texteMoteur(t);
   return t.retireDesPortraitsLe !== null && t.retireDesPortraitsLe <= au ? { ...texte, retireDesPortraits: true } : texte;
