@@ -116,13 +116,13 @@ export const CARTE: Record<string, Table> = {
       arrive_le: 'instant' },
   },
   invitation: {
-    usage: 1, duree: 'Jamais servi : jusqu’à son échéance (7 jours). Servi : tant que le cercle existe, sans plus désigner personne après le départ ou l’effacement de l’invité ; ne fait lire l’invité que 7 jours après sa liaison. Lien de créateur : effacé à son échéance. Lien de relecture (migration 0009) : jamais lié, sert plusieurs fois, effacé à son échéance (30 jours). Score d’entrée : jusqu’à la lecture de l’annonce par l’invitant, 7 jours au plus après la liaison, effacé avec l’invité ou à son départ',
+    usage: 1, duree: 'Jamais servi : jusqu’à son échéance (7 jours). Servi : tant que le cercle existe, sans plus désigner personne après le départ ou l’effacement de l’invité ; ne fait lire l’invité que 7 jours après sa liaison. Lien de créateur : effacé à son échéance. Lien de relecture (migration 0009) : jamais lié, sert plusieurs fois, effacé à son échéance (30 jours). Score d’entrée : jusqu’à la lecture de l’annonce par l’invitant, sinon jusqu’au premier ménage qui suit les 7 jours après la liaison (l’annonce ne se montre plus dès ces 7 jours), effacé avec l’invité ou à son départ',
     colonnes: { id: 'identifiant', sorte: 'liste', empreinte_jeton: 'empreinte', cercle_id: 'reference',
       invitant_membre_id: 'reference', accord_invitant_version: 'entier', accord_invitant_le: 'instant',
       expire_le: 'instant', lie_le: 'instant', invite_joueur_id: 'reference', score_entree: 'entier' },
   },
   miroir: {
-    usage: 1, duree: 'Aussi longtemps que le score du défi du lien qu’il suit : effacé avec lui (lecture de l’annonce par le créateur, 7 jours au plus après la liaison, départ ou effacement de l’invité ; migration 0006), ou au départ du créateur',
+    usage: 1, duree: 'Aussi longtemps que le score du défi du lien qu’il suit : effacé avec lui (lecture de l’annonce par le créateur, sinon premier ménage qui suit les 7 jours après la liaison, départ ou effacement de l’invité ; migration 0006), ou au départ du créateur. Il ne se montre plus au créateur dès ces 7 jours',
     colonnes: { invitation_id: 'reference', cercle_id: 'reference', devineur_membre_id: 'reference', faits: 'entier',
       trouves: 'entier' },
   },
