@@ -82,7 +82,11 @@ function serveur(o: Options = {}) {
       default: return erreur('introuvable', 404);
     }
   };
-  return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps) };
+  return {
+    repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps),
+    /** Les cercles de Marie changent ailleurs (un autre appareil), les Réglages déjà chargés ici. */
+    changer: (c: CercleCourt[]) => { cercles = c; },
+  };
 }
 
 const m = (s: string) => s.toLowerCase().replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ');
@@ -262,6 +266,54 @@ describe('« Quitter un cercle » : la confirmation', () => {
       absent(tout, [TEXTE_VIDE]);
     } finally {
       await p3.fermer();
+    }
+  });
+
+  // Revue de la phase 5, remarque 13 : « dernier cercle » se dit des cercles relus avec la confirmation, pas des
+  // Réglages chargés avant.
+  test('un cercle créé ailleurs, les Réglages déjà chargés : plus le dernier ; un cercle quitté ailleurs : le dernier', async () => {
+    const srv = serveur({ cercles: [FAMILLE] });
+    const p = await versLesReglages(srv);
+    try {
+      srv.changer([FAMILLE, AMIS]);
+      await versLaConfirmation(p);
+      const tout = await texte(p.page);
+      contient(tout, ['Quitter Famille ?', GARDE]);
+      absent(tout, [GARDE_SEUL]);
+      // Le départ : Amis reste, les Réglages, pas 5.1.
+      await p.page.getByRole('button', { name: 'Quitter', exact: true }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      contient(await texte(p.page), ['Amis', 'Tu as quitté le cercle.']);
+    } finally {
+      await p.fermer();
+    }
+    const srv2 = serveur();
+    const p2 = await versLesReglages(srv2);
+    try {
+      srv2.changer([FAMILLE]);
+      await versLaConfirmation(p2, 'Famille');
+      const tout = await texte(p2.page);
+      contient(tout, [GARDE_SEUL]);
+      absent(tout, [GARDE]);
+      await p2.page.getByRole('button', { name: 'Quitter', exact: true }).click();
+      await attendreEcranCharge(p2.page, 'nommer_cercle');
+    } finally {
+      await p2.fermer();
+    }
+  });
+
+  test('la lecture des cercles échoue : le message, et « Quitter » reste inactif', async () => {
+    const srv = serveur({ cercles: [FAMILLE] });
+    const brut = srv.repondre;
+    const p = await versLesReglages({ ...srv, repondre: (d: Demande) => d.route === 'GET /api/cercles' ? erreur('indisponible', 503) : brut(d) });
+    try {
+      await p.page.getByRole('button', { name: 'Quitter un cercle' }).click();
+      await attendreEcran(p.page, 'quitter');
+      await p.page.locator('section.ecran .avis-ligne:not(:empty)').waitFor();
+      assert.equal(await p.page.getByRole('button', { name: 'Quitter', exact: true }).getAttribute('aria-disabled'), 'true');
+      absent(await texte(p.page), [TEXTE]);
+    } finally {
+      await p.fermer();
     }
   });
 

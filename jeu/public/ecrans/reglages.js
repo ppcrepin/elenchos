@@ -68,8 +68,13 @@ import { remplir } from '../typo.js';
 /** @typedef {'moi' | 'reglages' | 'tes_donnees' | 'pseudo' | 'droits' | 'deconnexion' | 'effacer' | 'efface' | 'quitter'} Vue2 */
 /** « Quitter un cercle » : la feuille du choix ouverte ou non ; le cercle à quitter ; ce que le joueur tient dans ce
  *  cercle (`POST /api/cercle/voir`, sa ligne `moi`), null tant que ce n'est pas lu ; s'il y est seul (la liste des
- *  membres, en pause compris, ne contient que lui).
- *  @typedef {{ choisir: boolean, cercle: CercleCourt | null, miennes: readonly Distinction[] | null, seul: boolean }} Quitter */
+ *  membres, en pause compris, ne contient que lui) ; ses autres cercles, relus en même temps (`GET /api/cercles`), null
+ *  tant que ce n'est pas lu : « dernier cercle » se dit d'eux, pas des Réglages chargés avant (un cercle créé ou rejoint
+ *  ailleurs entre-temps ; revue de la phase 5, remarque 13).
+ *  @typedef {{ choisir: boolean, cercle: CercleCourt | null, miennes: readonly Distinction[] | null, seul: boolean,
+ *    autres: readonly CercleCourt[] | null }} Quitter */
+/** @type {Quitter} */
+const SANS_QUITTER = Object.freeze({ choisir: false, cercle: null, miennes: null, seul: false, autres: null });
 /** La feuille « Emporter mes données » : ouverte ou non, le fichier quand il est prêt, un avis.
  *  @typedef {{ ouvert: boolean, fichier: FichierDonnees | null, avis: string | null }} Emporter */
 /** La feuille « Signaler un problème » : ouverte ou non, un avis (l'adresse copiée). @typedef {{ ouvert: boolean, avis: string | null }} Signaler */
@@ -115,7 +120,7 @@ const memoire = {
   /** Ce que `POST /api/tout-effacer` a rendu. @type {ToutEfface | null} */
   efface: null,
   /** « Quitter un cercle ». @type {Quitter} */
-  quitter: { choisir: false, cercle: null, miennes: null, seul: false },
+  quitter: SANS_QUITTER,
   /** Les Réglages ouverts hors de l'onglet Moi, sans onglets (droits-sans-cercle-ux.md ; cinq-ecarts-construits-ux.md,
    *  point 4) : depuis 5.1 du parcours (`nommer`), ou depuis le refus d'une nouvelle carte (`refus`) ; `finir` : ce que
    *  l'écran d'où l'on vient oublie quand la session part d'ici (la déconnexion, l'effacement). null : dans Moi.
@@ -159,7 +164,7 @@ export function oublierLeCompte() {
   memoire.reglages = null;
   memoire.etatReglages = 'a_charger';
   memoire.peutCreer = null;
-  memoire.quitter = { choisir: false, cercle: null, miennes: null, seul: false };
+  memoire.quitter = SANS_QUITTER;
   memoire.emporter = { ouvert: false, fichier: null, avis: null };
   memoire.nouveauPseudo = '';
   memoire.avisChamp = null;
@@ -406,7 +411,7 @@ function toutEffacer(g) {
 function ouvrirQuitter(g, r) {
   const seul = r.cercles.length === 1 ? r.cercles[0] : undefined;
   if (seul) { commencerQuitter(g, seul); return; }
-  memoire.quitter = { choisir: true, cercle: null, miennes: null, seul: false };
+  memoire.quitter = { ...SANS_QUITTER, choisir: true };
   g.rendre();
 }
 
@@ -414,36 +419,40 @@ function ouvrirQuitter(g, r) {
  *  (`POST /api/cercle/voir`, la ligne `moi`), L'Original et Le Pont de ce cercle, Le Mesuré et Le Tranché de la personne.
  *  @param {Gestes} g @param {CercleCourt} cercle */
 function commencerQuitter(g, cercle) {
-  memoire.quitter = { choisir: false, cercle, miennes: null, seul: false };
+  memoire.quitter = { ...SANS_QUITTER, cercle };
   aller('quitter');
   g.rendre();
   void lireCeQuiPart(g, cercle).then(() => g.rendre());
 }
 
-/** @param {Gestes} g @param {CercleCourt} cercle */
+/** Ce qui part avec ce cercle, et les autres cercles du joueur, lus ensemble : « Quitter » attend les deux.
+ *  @param {Gestes} g @param {CercleCourt} cercle */
 async function lireCeQuiPart(g, cercle) {
   const pour = generation;
-  const x = await g.appeler('POST /api/cercle/voir', { cercle: cercle.id });
+  const [x, l] = await Promise.all([g.appeler('POST /api/cercle/voir', { cercle: cercle.id }), g.appeler('GET /api/cercles', null)]);
   if (pour !== generation || memoire.ou !== 'quitter' || memoire.quitter.cercle?.id !== cercle.id) return;
-  if (!x.joint) { memoire.avis = C.reseau.injoignable; return; }
-  if (!x.reponse.ok) {
-    if (x.reponse.erreur === 'non_connecte') { await g.actualiser(); return; }
-    memoire.avis = g.messageErreur(x.reponse.erreur);
+  if (!x.joint || !l.joint) { memoire.avis = C.reseau.injoignable; return; }
+  for (const r of [x.reponse, l.reponse]) {
+    if (r.ok) continue;
+    if (r.erreur === 'non_connecte') { await g.actualiser(); return; }
+    memoire.avis = g.messageErreur(r.erreur);
     return;
   }
+  if (!x.reponse.ok || !l.reponse.ok) return;
   const { membres } = x.reponse.donnees;
   const moi = membres.find((m) => m.moi);
   // Seul : la liste ne contient que lui. Les membres en pause y sont (routes/cercles.ts, `membresDuCercle`) : ils
   // comptent dans « Personne d’autre » (Juridique, reglages-qui-tiennent-juridique.md, 4).
-  memoire.quitter = { ...memoire.quitter, miennes: moi ? moi.distinctions : [], seul: moi !== undefined && membres.every((m) => m.moi) };
+  memoire.quitter = { ...memoire.quitter, miennes: moi ? moi.distinctions : [], seul: moi !== undefined && membres.every((m) => m.moi),
+    autres: l.reponse.donnees.cercles.filter((c) => c.id !== cercle.id) };
 }
 
 /** « Quitter » de la confirmation : `POST /api/cercle/quitter`. S'il reste un cercle, les Réglages, avec « Tu as quitté
  *  {nom}. », et la liste relue ; sinon, l'état relu mène à 5.1. Sur un refus, l'état est relu (le cercle a pu partir
  *  entre-temps), et les Réglages disent le message. @param {Gestes} g @param {Reglages} r */
 function quitter(g, r) {
-  const cercle = memoire.quitter.cercle;
-  if (cercle === null) return;
+  const { cercle, autres } = memoire.quitter;
+  if (cercle === null || autres === null) return;
   void geste(g, async () => {
     const pour = generation;
     const x = await g.appeler('POST /api/cercle/quitter', { cercle: cercle.id, confirmation: 'quitter' });
@@ -452,13 +461,14 @@ function quitter(g, r) {
     if (!x.reponse.ok) {
       if (x.reponse.erreur === 'non_connecte') { await g.actualiser(); return; }
       aller('reglages');
-      memoire.quitter = { choisir: false, cercle: null, miennes: null, seul: false };
+      memoire.quitter = SANS_QUITTER;
       memoire.avis = g.messageErreur(x.reponse.erreur);
       await g.actualiser();
       return;
     }
-    memoire.quitter = { choisir: false, cercle: null, miennes: null, seul: false };
-    const reste = r.cercles.filter((c) => c.id !== cercle.id);
+    // Les cercles qui restent : ceux relus avec la confirmation, pas ceux des Réglages chargés avant.
+    const reste = autres;
+    memoire.quitter = SANS_QUITTER;
     // Hors de l'onglet Moi (le refus d'une nouvelle carte), on revient toujours à ces Réglages, jamais sur 5.1 ni sur
     // Le Cercle ; sans cercle, la rangée des cercles disparaît (UX, cinq-ecarts-construits-ux.md, point 4, condition 2).
     if (reste.length === 0 && memoire.horsOnglets === null) {
@@ -776,7 +786,7 @@ function ligneTesDonnees(g, r) {
 /** La feuille « Quel cercle quitter ? » (mots-jeu-entier.md, partie 6.2) : les cercles en choix, comme 5.6.
  *  @param {Gestes} g @param {Reglages} r */
 function dessinerChoixQuitter(g, r) {
-  const fermer = () => { memoire.quitter = { choisir: false, cercle: null, miennes: null, seul: false }; g.rendre(); };
+  const fermer = () => { memoire.quitter = SANS_QUITTER; g.rendre(); };
   return feuille([
     titre(R.quitter.choisir, 2),
     h('div', { classe: 'opts', role: 'group', 'aria-label': t(R.quitter.choisir) },
@@ -806,20 +816,20 @@ function ligneTemperaments(miennes, lesquels, un, plusieurs) {
  *  @param {Vue} vue @param {Gestes} g @param {Reglages} r */
 function dessinerQuitter(vue, g, r) {
   const Q = R.quitter;
-  const { cercle, miennes } = memoire.quitter;
+  const { cercle, miennes, autres } = memoire.quitter;
   const inactif = vue.occupe || memoire.occupe;
-  const annuler = () => { memoire.quitter = { choisir: false, cercle: null, miennes: null, seul: false }; aller('reglages'); g.rendre(); };
+  const annuler = () => { memoire.quitter = SANS_QUITTER; aller('reglages'); g.rendre(); };
   const bas = [
-    btn1(Q.confirmer, () => quitter(g, r), { inactif: inactif || miennes === null }),
+    btn1(Q.confirmer, () => quitter(g, r), { inactif: inactif || miennes === null || autres === null }),
     btn2(Q.annuler, annuler, { inactif }),
   ];
   if (cercle === null) return ecran({ nom: 'quitter', seul: true, corps: [avis(memoire.avis)], bas });
   // Le nom du cercle n'est jamais retouché par la typographie : `remplir`, sans `titre`, qui la repasserait.
   const haut = h('h1', { classe: 'ttl', tabindex: -1 }, remplir(Q.titre, { nom: cercle.nom }));
-  if (miennes === null) {
+  if (miennes === null || autres === null) {
     return ecran({ nom: 'quitter', seul: true, corps: [haut, h('div', { 'aria-busy': memoire.avis === null ? 'true' : 'false' }), avis(memoire.avis)], bas });
   }
-  const dernierCercle = r.cercles.length === 1;
+  const dernierCercle = autres.length === 0;
   // Le point A, au joueur seul dans le cercle : le cercle est effacé, et il ne reste rien où revenir.
   const vide = QUITTER_POINT_A && memoire.quitter.seul;
   // Le point C, au départ du dernier cercle, s'il tient Le Mesuré ou Le Tranché : une seule ligne, avec tous ses
