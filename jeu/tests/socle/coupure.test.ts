@@ -10,12 +10,15 @@
 // - 18h : coupé, aucun message ne part ; rouvert avant 18h30, le message est rattrapé, une fois par appareil ; coupé
 //   pendant la lecture du texte du soir, rien ne part ; coupé pendant l'envoi, la file s'arrête, et la réouverture
 //   envoie le reste ; rouvert après 18h30, rien ne part.
-// - une base qui ne répond plus : chaque requête de la coupure abandonne au bout de 5 secondes.
+// - une base qui ne répond plus : chaque requête de la coupure abandonne au bout de 5 secondes ;
+// - le message d'arrivée : coupé avant, rien ne part ni ne s'écrit, et rien n'est lu ; coupé pendant un envoi, il va au
+//   bout et aucun autre appareil ne reçoit le message ; coupé pendant l'écriture d'une ligne d'envoi, rien ne part
+//   (revue de code de l'intégration 1, constat 4).
 // Les droits de la base sur la ligne d'état : cloisonnement.test.ts et droits.test.ts.
 
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
@@ -23,14 +26,17 @@ import { after, before, describe, test } from 'node:test';
 import type pg from 'pg';
 import type { MessageApns } from '../../src/contrat.ts';
 import { creerPool, creerPoolModule } from '../../src/base/connexion.ts';
-import type { ModeRoles } from '../../src/serveur/config.ts';
+import { lireConfig, type ModeRoles } from '../../src/serveur/config.ts';
 import type { EnvoyeurApns, ResultatApns } from '../../src/serveur/apns.ts';
 import { creerCoupure, DELAI_ECRITURE_COUPURE_MS, DELAI_REQUETE_COUPURE_MS, empreinteDuLienDeCoupure, type Coupure } from '../../src/serveur/coupure.ts';
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
+import { tirerClesVapid, type EnvoyeurWeb, type ResultatWeb } from '../../src/serveur/message-web.ts';
 import { creerPlanificateur, type Minuteur } from '../../src/serveur/planificateur.ts';
+import { creerCercles } from '../../src/serveur/routes/cercles.ts';
 import { ECHEC_LIEN, fabriquerLienDeCoupure, LienNonVerifie, phraseDEchec, RetraitNonVerifie, retirerLeLienDeCoupure } from '../../outils/lien-coupure.ts';
-import { baseDeTest, JOURS, nouveauJoueur, peupler, PROPRIETAIRE_DE_TEST, urlDeTest, type BaseDeTest } from './aides.ts';
+import { baseDeTest, contenuPublic, JOURS, nouveauJoueur, peupler, PROPRIETAIRE_DE_TEST, urlDeTest, type BaseDeTest } from './aides.ts';
+import { envDeTest } from './aides-serveur.ts';
 
 const JEU = join(import.meta.dirname, '..', '..');
 const APP = 'capacitor://localhost';
@@ -516,4 +522,122 @@ describe('une base qui ne répond plus : chaque requête de la coupure abandonne
     }
     assert.equal((await c.traiter({ jeton, action: 'rouvrir' })).statut, 200);
   });
+});
+
+// --- Le message d'arrivée (revue de code de l'intégration 1, constat 4) ----------------------------------------------
+
+describe('le message d’arrivée : la coupure revue avant chaque appareil, et juste avant chaque envoi', () => {
+  const APPAREILS = 3;
+  const vapid = tirerClesVapid();
+  let base: BaseDeTest;
+  let jeton: string;
+  let invitant: string;
+  before(async () => {
+    base = await baseDeTest('roles');
+    await contenuPublic(base); // la carte de consentement, que l'accord de l'invitant nomme
+    jeton = jetonDuLien((await fabriquerLienDeCoupure(base.module('proprietaire'), base.module('comptes'), { adressePublique: 'https://elenchos.exemple.invalid' })).lien);
+    // L'invitant : trois iPhone et trois navigateurs, chacun sous sa session (le premier iPhone vient de `nouveauJoueur`).
+    const j = await nouveauJoueur(base, 'Invitant-K4Q2', 'I');
+    invitant = j.id;
+    const hex = (x: string) => createHash('sha256').update(x).digest('hex');
+    for (let i = 0; i < APPAREILS; i += 1) {
+      const session = randomUUID();
+      await base.admin.query("INSERT INTO session (id, empreinte, joueur_id, expire_le) VALUES ($1, $2, $3, now() + interval '30 days')",
+        [session, hex(`session-k4-${i}`), invitant]);
+      if (i > 0) await base.admin.query('INSERT INTO abonnement (id, joueur_id, session_id, jeton) VALUES ($1, $2, $3, $4)', [randomUUID(), invitant, session, hex(`iphone-k4-${i}`)]);
+      await base.admin.query('INSERT INTO abonnement_web (id, joueur_id, session_id, jeton_web, cle_publique, cle_auth) VALUES ($1, $2, $3, $4, $5, $6)',
+        [randomUUID(), invitant, session, `/envoi/navigateur-k4-${i}-abcdefgh`, `B${'A'.repeat(86)}`, 'A'.repeat(22)]);
+    }
+  });
+  after(async () => { await base?.fin(); });
+
+  type Sorte = 'apple' | 'web';
+  /** Le module des cercles relié à la coupure comme dans principal.ts (`estCoupe`), avec un faux envoyeur par file (`files`).
+   *  `couper` : le porteur coupe pendant le premier envoi remis (`envoi`), ou pendant l'écriture de la première ligne
+   *  d'envoi (`ecriture`, la deuxième demande de la file à la base, après la lecture des abonnements). Le module de l'envoi
+   *  compte ses demandes à la base. */
+  async function monter(files: Sorte[], couper: 'envoi' | 'ecriture' | null) {
+    // Chaque test part d'un jeu ouvert, même si le précédent a échoué jeu coupé.
+    await base.admin.query('UPDATE coupure SET coupe_depuis = NULL');
+    const coupure = creerCoupure({ pool: base.module('comptes'), journal: creerJournal(() => {}), horloge: horlogeReglable(new Date()), minuteur: minuteurEndormi() });
+    await coupure.lire();
+    const couperLeJeu = async () => { assert.equal((await coupure.traiter({ jeton, action: 'couper' })).statut, 200); };
+    const partis = { apple: [] as string[], web: [] as string[] };
+    let demandes = 0;
+    const envoi = base.module('envoi');
+    const pool = {
+      connect: async () => {
+        demandes += 1;
+        if (couper === 'ecriture' && demandes === 2) await couperLeJeu();
+        return envoi.connect();
+      },
+    } as unknown as pg.Pool;
+    let premier = true;
+    let porte: Promise<void> = Promise.resolve();
+    const remis = async () => {
+      if (premier && couper === 'envoi') { premier = false; porte = couperLeJeu(); }
+      await porte;
+    };
+    const apple: EnvoyeurApns = {
+      async envoyer(appareil: string): Promise<ResultatApns> { partis.apple.push(appareil); await remis(); return { statut: 200, raison: null, retirer: false }; },
+      fermer() {},
+    };
+    const web: EnvoyeurWeb = {
+      async envoyer(a): Promise<ResultatWeb> { partis.web.push(a.jetonWeb); await remis(); return { statut: 201, raison: null, retirer: false }; },
+    };
+    const config = lireConfig(envDeTest({ VOIE_WEB: 'oui', VAPID_CLE_PUBLIQUE: vapid.publique, VAPID_CLE_PRIVEE: vapid.privee }));
+    const cercles = creerCercles({
+      pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: pool }, config, verificateur: null, journal: creerJournal(() => {}),
+      envoyeur: files.includes('apple') ? apple : null, ...(files.includes('web') ? { envoyeurWeb: web } : {}), estCoupe: () => coupure.estCoupe(),
+    });
+    return { coupure, cercles, partis, demandes: () => demandes };
+  }
+  /** Les lignes d'envoi des arrivées, par file : combien, et combien ont la réponse d'Apple ou du service. */
+  const lignes = async (sorte: Sorte) => {
+    const table = sorte === 'apple' ? 'envoi' : 'envoi_web';
+    const r = (await base.admin.query<{ n: number; repondues: number }>(
+      `SELECT count(*)::int AS n, count(reponse_code)::int AS repondues FROM ${table} WHERE sorte = 'arrivee'`)).rows[0];
+    return { n: r?.n ?? 0, repondues: r?.repondues ?? 0 };
+  };
+  const annonce = () => ({ invitant, texte: 'Arrivant-K4Q2 a relevé ton défi.' });
+
+  test('jeu ouvert : le message part vers chaque iPhone et chaque navigateur, comme avant (règle 0)', async () => {
+    const m = await monter(['apple', 'web'], null);
+    const avant = { apple: await lignes('apple'), web: await lignes('web') };
+    await m.cercles.arrivee.envoyer(annonce(), new Date());
+    assert.deepEqual([m.partis.apple.length, m.partis.web.length], [APPAREILS, APPAREILS]);
+    for (const sorte of ['apple', 'web'] as const) {
+      assert.deepEqual(await lignes(sorte), { n: avant[sorte].n + APPAREILS, repondues: avant[sorte].repondues + APPAREILS }, sorte);
+    }
+  });
+
+  test('jeu coupé avant : rien ne part, rien ne s’écrit, et les abonnements ne sont même pas lus', async () => {
+    const m = await monter(['apple', 'web'], null);
+    assert.equal((await m.coupure.traiter({ jeton, action: 'couper' })).statut, 200);
+    const avant = [await lignes('apple'), await lignes('web')];
+    await m.cercles.arrivee.envoyer(annonce(), new Date());
+    assert.deepEqual([m.partis.apple.length, m.partis.web.length], [0, 0]);
+    assert.deepEqual([await lignes('apple'), await lignes('web')], avant);
+    assert.equal(m.demandes(), 0, 'aucune demande à la base');
+  });
+
+  for (const sorte of ['apple', 'web'] as const) {
+    test(`coupé pendant le premier envoi (${sorte}) : il va au bout, sa réponse notée ; aucun autre appareil ne reçoit le message, aucune ligne de plus`, async () => {
+      const m = await monter([sorte], 'envoi');
+      const avant = await lignes(sorte);
+      await m.cercles.arrivee.envoyer(annonce(), new Date());
+      assert.equal(m.coupure.estCoupe(), true);
+      assert.equal(m.partis[sorte].length, 1, 'seul l’envoi déjà remis');
+      assert.deepEqual(await lignes(sorte), { n: avant.n + 1, repondues: avant.repondues + 1 });
+    });
+
+    test(`coupé pendant l’écriture de la première ligne d’envoi (${sorte}) : rien ne part ; la ligne reste sans réponse`, async () => {
+      const m = await monter([sorte], 'ecriture');
+      const avant = await lignes(sorte);
+      await m.cercles.arrivee.envoyer(annonce(), new Date());
+      assert.equal(m.coupure.estCoupe(), true);
+      assert.equal(m.partis[sorte].length, 0, 'rien ne part après la coupure');
+      assert.deepEqual(await lignes(sorte), { n: avant.n + 1, repondues: avant.repondues });
+    });
+  }
 });

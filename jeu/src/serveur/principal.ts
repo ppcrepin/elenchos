@@ -233,8 +233,10 @@ async function demarrerLeJeu(config: Config): Promise<void> {
     journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
     process.exit(1);
   }
+  // `estCoupe` : le message d'arrivée revoit la coupure avant chaque appareil (revue de code de l'intégration 1, constat 4).
   const { table, recu, retourGoogle } = creerRoutes({
     pools, config, verificateur, journal, envoyeur, ...(envoyeurWeb ? { envoyeurWeb } : {}), ...(horlogeReglable ? { horlogeReglable } : {}),
+    estCoupe: () => coupure.estCoupe(),
   });
   // Les pages web : celles de la porte, faites plus haut, ou celles d'avant, réglage éteint.
   const pages = pagesDeLaPorte ?? await creerPages({ config, lienAppStore: reglagesPages.lienAppStore });
