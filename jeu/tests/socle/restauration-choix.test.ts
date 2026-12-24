@@ -243,8 +243,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // À part les numéros, la seule empreinte de la carte d'accord rangée : celle d'un texte public.
       assert.equal(choix.carte, (await base.admin.query<{ e: string }>('SELECT empreinte AS e FROM carte_accord ORDER BY version DESC LIMIT 1')).rows[0]?.e);
       // Aucun secret de la base : ni l'empreinte d'un jeton, ni une adresse d'envoi, ni une clé, ni un pseudo, ni un jeton.
+      // L'empreinte d'un lien a la forme de celle de la carte (64 signes hexadécimaux) : la liste lui est comparée aussi
+      // (Juridique, docs/etape-6/rapports/empreinte-carte-liste-choix-juridique.md, condition 4).
       const valeurs = async (sql: string) => (await base.admin.query<{ v: string }>(sql)).rows.map((l) => l.v).filter((v) => v !== null);
-      const secrets = [
+      const liens = await valeurs('SELECT empreinte_jeton AS v FROM invitation');
+      assert.ok(liens.length >= 1, 'un lien au moins dans la base');
+      const secrets = [...liens,
         ...await valeurs('SELECT empreinte AS v FROM session'), ...await valeurs('SELECT jeton AS v FROM abonnement'),
         ...await valeurs('SELECT jeton_web AS v FROM abonnement_web'), ...await valeurs('SELECT cle_publique AS v FROM abonnement_web'),
         ...await valeurs('SELECT cle_auth AS v FROM abonnement_web'), ...await valeurs('SELECT pseudo AS v FROM joueur'),
