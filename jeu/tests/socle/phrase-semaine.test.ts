@@ -16,7 +16,8 @@
 //   réponse en retard du dimanche a fait changer de côté, et cette tension reste annoncée (Théo) ; le prix, une tension
 //   lue après sa réponse en retard et qui, sans elle, était nette de l'autre côté, pas redite (Pia) ; sans cette
 //   réponse, la tension n'était pas nette : redite, même passée de l'autre côté (le Hugo de Game design, précision de
-//   Back-end) ; une réponse en retard sur une autre tension ne fait rien taire (Ugo) ;
+//   Back-end) ; sans elle, la tension était nette mais de centre exactement 1/2 : redite, le côté n'est pas regardé (Vera ;
+//   revue du lot 3, huitième tour, constat 2) ; une réponse en retard sur une autre tension ne fait rien taire (Ugo) ;
 // - une tension annoncée à 18h qui n'est plus nette à la relecture : aucune autre n'est annoncée ce dimanche-là (Kim) ;
 // - « encore flou » à 18h05, puis une réponse en retard : relue, la révélation n'a plus de phrase, et sa reprise tient
 //   (Léa) ;
@@ -500,6 +501,20 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     await ouvrir('Hugo', 43);
     await enRetard('Hugo', 43, 1);
     assert.equal(await x.lire(43, 18, 9), LIBERTE);
+    assert.equal(await x.lire(43, 21), LIBERTE);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
+  });
+
+  test('sans sa réponse en retard, la tension était nette mais de centre exactement 1/2 : la première lecture la comptait, la relecture la redit sans regarder le côté (Vera ; revue du lot 3, huitième tour, constat 2)', async () => {
+    // La moitié « exactement à 1/2 » de la précision. Quatre sécurités et quatre libertés (rangs 1 à 33) : W = 8,
+    // c = 6/12, nette mais exactement à 1/2 (elle n'entre pas en lice, Dina). La réponse en retard, à 18h08, vers la
+    // liberté : W = 9, c = 7/13. Lue à 18h09, la liberté. Relue à 21h, la phrase la redit : sans la réponse, aucune
+    // première lecture n'aurait pu l'annoncer, et 1/2 n'est d'aucun côté.
+    const x = await joueur('Vera', 20, [[1, 0], [5, 0], [10, 0], [15, 0], [19, 1], [24, 1], [29, 1], [33, 1], [42, 0]]);
+    await ouvrir('Vera', 43);
+    await enRetard('Vera', 43, 1);
+    assert.equal(await x.lire(43, 18, 9), LIBERTE);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
     assert.equal(await x.lire(43, 21), LIBERTE);
     assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
   });
