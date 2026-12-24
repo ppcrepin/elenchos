@@ -18,7 +18,10 @@
 // - le limiteur : un jeton juste n'est jamais refusé ; les refus ont leurs seaux, à part de ceux des joueurs
 //   (revue de code de la coupure, constat 2) ;
 // - 18h : coupé pendant la lecture du texte du soir, rien ne part ; coupé entre un verrou et son envoi, rien ne part, et
-//   l'envoi retenu part à la réouverture, sous son verrou, une fois (revue de code de la coupure, constat 1).
+//   l'envoi retenu part à la réouverture, sous son verrou, une fois (revue de code de la coupure, constat 1) ;
+// - le matin : coupé pendant les titres, ni ménage, ni compte des jours, ni démonstration ne commencent ; coupé pendant
+//   le compte des jours, la démonstration ne commence pas ; rouvert, ce qui reste tourne (revue de code de
+//   l'intégration 1, constat 3).
 
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
@@ -929,6 +932,69 @@ test('18h : coupé entre le verrou et l’envoi, rien ne part ; rouvert le même
     assert.deepEqual(s.partis[sorte].slice(0, 8).map((x) => x.envoi).sort(), [...pris[sorte].values()].sort(), `${sorte} : les retenus d’abord`);
   }
   s.p.arreter();
+});
+
+// --- Le matin : la coupure qui tombe pendant le ménage (revue de code de l'intégration 1, constat 3) ------------------
+
+/** Le planificateur au matin du 23 décembre, 4h00, dans le créneau du ménage, sans message de 18h. Le ménage tourne sur
+ *  une fausse base qui le dit déjà passé (`menageDuJour` rend null) ; les titres, le compte des jours et la démonstration
+ *  sont de faux travaux. Chacun note son début dans `debuts`. `retenir` : le travail qui attend `lacher()` avant de
+ *  rendre. */
+function matinDuPlanificateur(retenir: 'titres' | 'jours') {
+  const debuts: string[] = [];
+  let lacher = () => {};
+  const retenue = new Promise<void>((r) => { lacher = r; });
+  const rendre = (rows: unknown[]) => ({ rows, rowCount: rows.length }) as unknown as pg.QueryResult;
+  const client = { query: async () => rendre([]), release() {} };
+  const menage = { connect: async () => { debuts.push('menage'); return client; } } as unknown as pg.Pool;
+  const lignes: string[] = [];
+  const p = creerPlanificateur({
+    pools: { envoi: null as unknown as pg.Pool, menage }, envoyeur: null, horloge: horlogeReglable(instantParis('2026-12-23', 4, 0)),
+    journal: creerJournal((t) => lignes.push(t)), minuteur: minuteurAMain(),
+    titresEnAttente: async () => { debuts.push('titres'); if (retenir === 'titres') await retenue; },
+    joursAServir: async () => { debuts.push('jours'); if (retenir === 'jours') await retenue; return 30; },
+    demonstration: async () => { debuts.push('demonstration'); },
+  });
+  const attendre = async (vrai: () => boolean, quoi: string) => {
+    const debut = Date.now();
+    while (!vrai() && Date.now() - debut < 5_000) await new Promise((r) => setTimeout(r, 5));
+    assert.ok(vrai(), `${quoi} : ${debuts.join(', ')} ; ${lignes.join('')}`);
+  };
+  /** Le temps que le tour coupé aille au bout de ce qui lui reste. */
+  const laisserFinir = () => new Promise((r) => setTimeout(r, 50));
+  return { p, debuts, lacher, attendre, laisserFinir, lignes };
+}
+
+test('le matin : coupé pendant les titres, ni ménage, ni compte des jours, ni démonstration ne commencent ; rouvert, les trois tournent (constat 3)', async () => {
+  const m = matinDuPlanificateur('titres');
+  m.p.demarrer(); // jeu ouvert : le tour de 4h00 fige les titres avant le ménage
+  await m.attendre(() => m.debuts.length === 1, 'les titres sont en cours');
+  m.p.arreter(); // le porteur coupe pendant les titres
+  m.lacher(); // les titres, déjà commencés, vont au bout
+  await m.laisserFinir();
+  assert.deepEqual(m.debuts, ['titres'], 'rien de neuf après la coupure');
+  assert.ok(!m.lignes.join('').includes('"evenement":"menage"'), 'aucune ligne du ménage au journal');
+  // Rouvert : le tour suivant reprend tout, dans l'ordre.
+  m.p.demarrer();
+  await m.attendre(() => m.debuts.length === 5, 'le matin reprend');
+  assert.deepEqual(m.debuts, ['titres', 'titres', 'menage', 'jours', 'demonstration']);
+  m.p.arreter();
+});
+
+test('le matin : coupé pendant le compte des jours, la démonstration ne commence pas ; rouverte, elle tourne, sans refaire le ménage (constat 3)', async () => {
+  const m = matinDuPlanificateur('jours');
+  m.p.demarrer();
+  await m.attendre(() => m.debuts.length === 3, 'le compte des jours est en cours');
+  assert.deepEqual(m.debuts, ['titres', 'menage', 'jours']);
+  m.p.arreter(); // le porteur coupe pendant le compte des jours
+  m.lacher();
+  await m.laisserFinir();
+  assert.deepEqual(m.debuts, ['titres', 'menage', 'jours'], 'la démonstration ne commence pas après la coupure');
+  // Rouvert : le ménage et le compte des jours sont faits pour aujourd'hui ; seule la démonstration reste.
+  m.p.demarrer();
+  await m.attendre(() => m.debuts.length === 4, 'la démonstration tourne');
+  assert.deepEqual(m.debuts, ['titres', 'menage', 'jours', 'demonstration']);
+  m.p.arreter();
 });
 
 // --- Le limiteur (revue de code de la coupure, constat 2) -------------------------------------------------------------

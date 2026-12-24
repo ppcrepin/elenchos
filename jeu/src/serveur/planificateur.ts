@@ -430,7 +430,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
       }
     }
     // Coupé pendant le message du soir : ni ménage, ni compte des jours, ni démonstration ne commencent. Ce qui a déjà
-    // commencé va au bout (CONTRAT.md, partie 13).
+    // commencé va au bout (CONTRAT.md, partie 13). Cette première garde est une prudence : seul un tour du soir attend
+    // avant elle, et il n'a rien à faire ici, les créneaux du soir et du ménage ne se croisant jamais (P-31, tenu par
+    // planificateur-sans-base.test.ts). Aucun test ne peut la voir tant que c'est vrai. Les trois suivantes servent : un
+    // arrêt pendant les titres ou le compte des jours (coupure-sans-base.test.ts, « le matin »).
     if (g !== generation) return;
     const jourMenage = creneauDuMenage(maintenant);
     if (jourMenage !== null && menageFait !== jourMenage && !menageEnCours
