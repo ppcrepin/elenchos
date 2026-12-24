@@ -3070,6 +3070,26 @@ Réponse du porteur à la question « Android », posée en QCM le 24 décembre,
    - Ce que le porteur sait en choisissant : depuis l'icône, la phrase en ligne est fausse sur tous les téléphones ; la nouvelle, d'après le code de Chrome, seulement sur Android 12 ou moins. Personne ne l'a encore vue sur un téléphone.
 2. **Ce qui ne change pas.** La mise en ligne suit D-102 point 2 : une version déjà sur `main`, relue, annoncée d'abord avec tout ce qu'elle contient ; jamais de 17h30 à 18h30, jamais pendant la relecture d'Apple ; quand personne ne joue dans Chrome. Les deux nombres restent utiles s'il les donne : sur Android 12 ou moins, il faudra d'autres mots. L'essai sur son téléphone Android, avec le compte de test, avant son père, reste recommandé.
 
+### D-125 — Pannes : pas d'exception pour une fuite entre 17h30 et 18h30 ; un jour sans ménage, le porteur est prévenu par un message à lui seul · Décidé (24 décembre 2026, matin)
+
+Réponses du porteur aux deux questions posées en QCM le 24 décembre, après le message « Deux questions sur les pannes » (`docs/etape-6/message-questions-24-matin.md` ; relu par Cohérence, `rapports/message-questions-24-matin-coherence.md`, compatible avec réserves, et par le Vérificateur, `rapports/message-questions-24-matin-verificateur.md`, OK avec corrections ; corrections appliquées). Les deux options retenues sont les options recommandées.
+
+1. **Fuite de données entre 17h30 et 18h30 : pas d'exception.** La règle « jamais de retour en arrière entre 17h30 et 18h30 » (D-119 point 2 a, décidée par délégation, qui durcissait D-117 point 5) devient une décision du porteur. Une fuite se traite par la coupure, permise à toute heure (D-078 point 1, ratifié par D-101) ; le retour à l'ancienne version attend 18h30.
+   - **Ne modifie pas** D-078 point 1 (« les mises en ligne de code ne sont pas concernées ») ni D-102 point 2.
+   - **La note de mise en ligne** (`docs/etape-6/sortie/note-mise-en-ligne.md`) : la mention « sauf fuite » ne revient pas (D-119 point 2 a prévoyait son retour en cas de oui). Sa phrase des renvois sur la question en attente est remplacée par la réponse.
+   - **Ce que le porteur sait en choisissant** : si la fuite vient de la nouvelle version, le jeu reste coupé jusqu'à 18h30, sans doute sans message de 18h ce soir-là.
+   - Option non retenue : une exception pour la fuite.
+2. **Un jour sans ménage réussi : le porteur est prévenu par un message à lui seul**, par la voie des messages du jeu, comme le message d'arrivée.
+   - **Exception à** l'unique message de 18h (§2) et à sa seule exception, le message d'arrivée (D-006 point 4) : c'est un troisième message, qui ne va qu'au porteur ; aucun joueur ne reçoit un message de plus. La liste fermée des textes (P-05, D-014) gagne un texte. Même lecture que D-078 point 2 pour le message de fuite.
+   - **Applique** D-119 point 6 (« le porteur en est prévenu ») et ferme sa question « la façon de le prévenir lui revient » (D-119, « Ne décide pas »).
+   - **Ce que le porteur sait en choisissant** : si le ménage échoue parce que la base de données ne répond pas, ce message risque de ne pas partir non plus ; un réglage sera sans doute à poser par lui chez l'hébergeur, avec un guide (jamais de secret à transmettre, D-048).
+   - **À construire** : Back-end (l'envoi ; la vérification avant 17h30, assez tôt pour réparer ; un chemin hors des filtres du message de 18h, puisque le message d'arrivée ne part pas à un joueur qui a coupé celui de 18h ; le compte du porteur désigné par un réglage) ; UX (le texte, sans rien de personnel sur l'écran verrouillé) ; Juridique s'il le demande ; le guide du réglage. La ligne « l'alerte reste à construire » de la carte des données se met à jour à la construction. Hors brief, signalé par UX : la ligne « jours bientot epuises » du planificateur, muette elle aussi, pourrait passer par la même alerte.
+   - Options non retenues : un e-mail plus tard ; une ligne dans les Réglages ; rien pour l'instant.
+3. **Ne décide pas.**
+   - Restaurer sans les journaux, quand la base est perdue en entier (D-119 point 1 a, D-120 point 2) : dit au porteur pour information, sans question ; posable quand l'outil existera, avec l'avis de Juridique, si possible celui d'un avocat (une dépense, prix dit d'abord, D-044 point 4, D-063), et les faits sur l'hébergeur (sa remise à un instant choisi).
+   - La répétition d'une restauration (D-119 point 1 f, D-120 point 2) : le prix publié a été lu par l'équipe (`rapports/prix-repetition-restauration.md` : la plus petite base PostgreSQL à 7,20 € hors taxes pour 30 jours, facturée à la minute, non relu). La question viendra au porteur prix en main.
+4. **Numérotation** : l'entrée des choix faits par délégation le 24 décembre au matin prend le numéro suivant, D-126.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
