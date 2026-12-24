@@ -26,7 +26,7 @@ import { creerPlanificateur } from '../../src/serveur/planificateur.ts';
 import type { AvantDepart } from '../../src/serveur/routes/reglages.ts';
 import {
   effacerLesCerclesDisparus, lireLesCerclesDeLaCopie, lireLesCerclesEnService, lireLesChoix, lireLesJournaux, lireLesLiens, rangerLaCarteEnService,
-  rejouerLesChoix, rejouerLesDeparts, rejouerLesEffacements, toutDeconnecter, verifierLaRestauration, viserLesCerclesDisparus,
+  rejouerLesChoix, rejouerLesDeparts, rejouerLesEffacements, toutDeconnecter, verifierLaRestauration, verifierLesRejeux, viserLesCerclesDisparus,
   type ChoixLus, type ListesDeLaRestauration,
 } from '../../src/serveur/restauration.ts';
 import { lireSession, ouvrirSession } from '../../src/serveur/sessions.ts';
@@ -326,6 +326,9 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.ok((await toutDeconnecter(menage())) > 0);
       assert.deepEqual([await compter('session'), await compter('abonnement'), await compter('abonnement_web')], [0, 0, 0]);
       assert.equal(await etat(A.jeton), 'aucune');
+      // On conclut comme la branche sans la liste (LISEZMOI, pas 1 et 3 ; revue du neuvième tour, constat 3).
+      const v = await verifierLesRejeux(menage(), (await pas1()).journaux);
+      assert.deepEqual([v.ok, v.effacesPasEnOrdre, v.departsPasFaits], [true, 0, 0]);
     });
   });
 }

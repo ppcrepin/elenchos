@@ -25,9 +25,10 @@
 //    puis le rejeu des liens (`rejouerLesLiens`), qui ferme comme servis les liens que la copie a rouverts et efface les
 //    scores du défi déjà lus depuis (neuvième tour, constat 4) ; enfin la carte d'accord que servait la base perdue, rangée comme au démarrage du serveur (`rangerLaCarteEnService` ;
 //    neuvième tour, constat 1), puis le rejeu des choix (`rejouerLesChoix`), qui supprime les appareils déconnectés ou
-//    retirés depuis la copie et remet les refus posés depuis, ou,
-//    s'il ne peut pas se faire, la décision du porteur de tout déconnecter (`toutDeconnecter`) ;
-// 4. vérifier (`verifierLaRestauration`) ; sans la liste « en service », les seuls rejeux (`verifierLesRejeux`) ;
+//    retirés depuis la copie et remet les refus posés depuis, ou, s'il ne peut pas se faire faute de liste, la décision
+//    du porteur de tout déconnecter (`toutDeconnecter`) ;
+// 4. vérifier (`verifierLaRestauration`) ; sans la liste « en service », celle des choix ou celle des liens, les seuls
+//    rejeux (`verifierLesRejeux`) ;
 // 5. prévenir le porteur de ce qui reste perdu (huitième tour, constat 5) ; rouvrir le jeu : redémarrer les serveurs,
 //    revoir la coupure ; noter l'opération au registre des violations, puis effacer les listes gardées. De 17h30 à
 //    18h30, ni redémarrer les serveurs, ni rouvrir le jeu par le lien de coupure : de 18h00 à 18h30, l'un et l'autre rattrapent le message de
@@ -894,11 +895,14 @@ export async function rejouerLesChoix(pools: { jeu: pg.Pool; menage: pg.Pool }, 
   return { ...appareils, ...ajoutes, sansJoueur };
 }
 
-/** Le repli, quand la liste des choix manque ou que le rejeu des choix ne peut pas se faire (Juridique, même partie,
- *  condition 8) : déconnecter tout le monde avant de rouvrir. Supprime toutes les sessions ; les abonnements partent avec
- *  elles (clé étrangère) : plus personne ne reçoit le message de 18h avant de s'être reconnecté. **Une décision du
- *  porteur, au moment de l'opération** (LISEZMOI de src/base, pas 3). `menage` : le module du ménage ; sous un autre,
- *  une erreur. Rend le nombre de sessions supprimées. */
+/** Le repli, quand le rejeu des choix ne peut pas se faire faute de liste (Juridique, même partie, condition 8 ; la
+ *  branche « avec les journaux, sans la liste ») : déconnecter tout le monde avant de rouvrir. On conclut alors comme
+ *  cette branche, par `verifierLesRejeux`. Les listes présentes, il ne sert pas : le rejeu des choix ne refuse que pour
+ *  un pas oublié ou une liste fausse, que la vérification voit aussi, et après ce repli elle ne rendrait pas `ok`
+ *  (revue de code du neuvième tour, constat 3). Supprime toutes les sessions ; les abonnements partent avec elles (clé
+ *  étrangère) : plus personne ne reçoit le message de 18h avant de s'être reconnecté. **Une décision du porteur, au
+ *  moment de l'opération** (LISEZMOI de src/base, pas 3). `menage` : le module du ménage ; sous un autre, une erreur.
+ *  Rend le nombre de sessions supprimées. */
 export async function toutDeconnecter(menage: pg.Pool): Promise<number> {
   return enTransaction(menage, {}, async (c) => {
     await exigerLeMenage(c, 'la déconnexion de tous');
@@ -957,8 +961,9 @@ async function effacesAvecRestes(menage: pg.Pool, effaces: readonly string[], li
 }
 
 /** La vérification des seuls rejeux, pour la branche « avec les journaux, sans la liste » (LISEZMOI, pas 1 ; revue
- *  de code du septième tour, remarques) : sans les listes de cercles, ni l'effacement des cercles disparus ni la
- *  vérification du geste 4 ne se font, mais les deux journaux suffisent à dire si les rejeux sont faits. Mêmes
+ *  de code du septième tour, remarques) : sans les listes de cercles, ou sans celle des choix ou celle des liens (revue
+ *  du neuvième tour, constat 3), ni l'effacement des cercles disparus ni la vérification du geste 4 ne se font, mais
+ *  les deux journaux suffisent à dire si les rejeux sont faits ; `ok` vrai, elle tient lieu du geste 4. Mêmes
  *  `effacesPasEnOrdre` et `departsPasFaits` qu'au geste 4 ; les journaux vérifiés comme partout. `menage` : le module du
  *  ménage ; sous un autre, une erreur. Ne change rien. */
 export async function verifierLesRejeux(menage: pg.Pool, journaux: JournauxLus):

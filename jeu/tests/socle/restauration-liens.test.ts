@@ -265,6 +265,11 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         await assert.rejects(viserLesCerclesDisparus(menage(), l), motif, 'passage à blanc');
         await assert.rejects(verifierLaRestauration(menage(), l), motif, 'vérification');
       }
+      // Sans la liste des liens, l'effacement des cercles disparus et le rejeu des choix refusent aussi (LISEZMOI, pas 1).
+      const sansLiens = { ...lu, ...copie, liens: undefined as unknown as LiensLus };
+      const vises = (await viserLesCerclesDisparus(menage(), { ...lu, ...copie })).vises;
+      await assert.rejects(effacerLesCerclesDisparus(menage(), { ...sansLiens, confirmes: vises }, plusTard), /la liste des liens n’est pas une liste étiquetée/);
+      await assert.rejects(rejouerLesChoix({ jeu: base.module('jeu'), menage: menage() }, sansLiens, plusTard), /la liste des liens n’est pas une liste étiquetée/);
       // Sous un autre module que le ménage : une erreur, à la lecture comme au rejeu.
       for (const m of ['jeu', 'comptes', 'envoi'] as const) {
         await assert.rejects(lireLesLiens(base.module(m)), /sous le module du ménage/, m);
