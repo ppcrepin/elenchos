@@ -35,7 +35,9 @@
 //   la passe (l'ordre des verrous du lot 3, src/base/effacement.ts) : il rattrape le second temps de « Quitter » ou de « Tout effacer », s'il a
 //   échoué ou si le serveur s'est arrêté entre les deux (src/base/effacement.ts, `effacerLesCerclesVides`). Seulement
 //   l'interrupteur des cercles vides allumé (effacement.ts, `EFFACER_LES_CERCLES_VIDES` : éteint tant que le porteur n'a
-//   pas répondu, D-115, point A).
+//   pas répondu, D-115, point A). À part du reste, sous un point de reprise : s'il échoue, la passe garde tout le reste,
+//   le journal le dit après la passe (« cercles vides non effaces »), et le ménage suivant réessaie (revue de code du
+//   lot 7, second tour, note 5 : sinon, un cercle qui ne s'efface pas ferait échouer toute la passe, chaque jour).
 //
 // Ce qu'il ne fait pas : l'effacement après 12 mois d'inactivité (D-045, point 1 ; P-30) et la rotation du journal des
 // effacements (P-32) : à construire avant la première échéance, douze mois après le premier compte (D-077, point 7, à
@@ -43,7 +45,7 @@
 
 import type pg from 'pg';
 import { partiesParis } from '../serveur/horloge.ts';
-import type { Journal } from '../serveur/journal.ts';
+import { typeErreur, type Journal } from '../serveur/journal.ts';
 import { cerclesDe, cerclesSansMembre, cerclesVidesEffaces, effacerJoueurs, effacerLesCerclesVides, verrouillerLesCercles } from './effacement.ts';
 
 export type BilanMenage = {
@@ -88,8 +90,9 @@ const ECHEANCES: [Exclude<keyof BilanMenage, 'provisoires' | 'cerclesVides'>, st
   ['departs', `DELETE FROM depart WHERE parti_le <= (instant_du_jeu() AT TIME ZONE 'Europe/Paris')::date - 35`],
 ];
 
-/** Le travail d'une passe, dans une transaction déjà ouverte, l'instant déjà déclaré. */
-async function passe(client: pg.ClientBase, instant: Date): Promise<BilanMenage> {
+/** Le travail d'une passe, dans une transaction déjà ouverte, l'instant déjà déclaré. `pannes` reçoit le type de
+ *  l'erreur de l'effacement des cercles vides, s'il a échoué : le journal ne l'écrit qu'après la passe validée. */
+async function passe(client: pg.ClientBase, instant: Date, pannes: string[]): Promise<BilanMenage> {
   const echus = (await client.query<{ id: string }>(
     `SELECT id FROM joueur WHERE etat = 'provisoire' AND cree_le <= instant_du_jeu() - interval '7 days'`)).rows.map((l) => l.id);
   // L'ordre des verrous (lot 3 ; « L'ORDRE DES VERROUS », effacement.ts) : les cercles que la passe peut faire partir,
@@ -105,12 +108,23 @@ async function passe(client: pg.ClientBase, instant: Date): Promise<BilanMenage>
   for (const [cle, sql] of ECHEANCES) bilan[cle] = (await client.query(sql)).rowCount ?? 0;
   // En dernier, ceux qui étaient vides au début de la passe : un cercle vidé depuis, son verrou pas encore pris, attend
   // le ménage suivant (ou le second temps de « Quitter », qui le prend lui-même).
-  bilan.cerclesVides = cerclesVidesEffaces() ? await effacerLesCerclesVides(client, vides) : 0;
+  bilan.cerclesVides = 0;
+  if (cerclesVidesEffaces()) {
+    await client.query('SAVEPOINT cercles_vides');
+    try {
+      bilan.cerclesVides = await effacerLesCerclesVides(client, vides);
+      await client.query('RELEASE SAVEPOINT cercles_vides');
+    } catch (e) {
+      await client.query('ROLLBACK TO SAVEPOINT cercles_vides');
+      pannes.push(typeErreur(e));
+    }
+  }
   return bilan;
 }
 
-function journaliser(bilan: BilanMenage, journal?: Journal): void {
+function journaliser(bilan: BilanMenage, pannes: readonly string[], journal?: Journal): void {
   journal?.ecrire({ evenement: 'menage', detail: 'provisoire efface', nombre: bilan.provisoires });
+  for (const erreur of pannes) journal?.ecrire({ evenement: 'menage', detail: 'cercles vides non effaces', erreur });
   journal?.ecrire({
     evenement: 'menage', detail: 'echeances effacees',
     nombre: ECHEANCES.reduce((n, [cle]) => n + bilan[cle], bilan.cerclesVides),
@@ -136,8 +150,9 @@ async function enTransactionMenage<T>(pool: pg.Pool, instant: Date, travail: (c:
 
 /** Une passe du ménage. `pool` : le module du ménage. `instant` : l'heure de l'horloge du serveur (horloge.ts). */
 export async function passerLeMenage(pool: pg.Pool, instant: Date, journal?: Journal): Promise<BilanMenage> {
-  const bilan = await enTransactionMenage(pool, instant, (c) => passe(c, instant));
-  journaliser(bilan, journal);
+  const pannes: string[] = [];
+  const bilan = await enTransactionMenage(pool, instant, (c) => passe(c, instant, pannes));
+  journaliser(bilan, pannes, journal);
   return bilan;
 }
 
@@ -146,15 +161,16 @@ export async function passerLeMenage(pool: pg.Pool, instant: Date, journal?: Jou
  *  puis rend null sans rien faire ; si le premier a échoué, sa ligne est partie avec lui, et le second fait le ménage.
  *  Les lignes de plus de 7 jours partent au passage. */
 export async function menageDuJour(pool: pg.Pool, instant: Date, jour: string, journal?: Journal): Promise<BilanMenage | null> {
+  const pannes: string[] = [];
   const bilan = await enTransactionMenage(pool, instant, async (c) => {
     const pris = await c.query(
       "INSERT INTO tache_du_jour (tache, jour) VALUES ('menage', $1) ON CONFLICT (tache, jour) DO NOTHING RETURNING jour", [jour]);
     if (pris.rowCount !== 1) return null;
-    const b = await passe(c, instant);
+    const b = await passe(c, instant, pannes);
     await c.query("DELETE FROM tache_du_jour WHERE jour < $1::date - 7", [jour]);
     return b;
   });
   if (bilan === null) journal?.ecrire({ evenement: 'menage', detail: 'menage deja passe' });
-  else journaliser(bilan, journal);
+  else journaliser(bilan, pannes, journal);
   return bilan;
 }

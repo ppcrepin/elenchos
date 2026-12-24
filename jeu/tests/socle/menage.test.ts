@@ -289,3 +289,35 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     });
   });
 }
+
+// Revue de code du lot 7, second tour, note 5 : l'effacement des cercles vides, à part du reste de la passe.
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`le ménage : un cercle vide qui ne s’efface pas ne fait pas échouer la passe, mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    const vide = randomUUID();
+    const vieux = randomUUID();
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, 'Vide-N5', 'T01', 'T02', 'T03')", [vide]);
+      await base.admin.query("INSERT INTO joueur (id, etat, cree_le) VALUES ($1, 'provisoire', $2)", [vieux, avant(8 * JOUR)]);
+      // Une panne inventée, propre à ce test : la base refuse d'effacer un cercle.
+      await base.admin.query(`CREATE FUNCTION refus_n5() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'panne inventee'; END $$`);
+      await base.admin.query('CREATE TRIGGER refus_n5 BEFORE DELETE ON cercle FOR EACH ROW EXECUTE FUNCTION refus_n5()');
+    });
+    after(async () => { await base?.fin(); });
+
+    test('la panne : le reste de la passe est gardé, le journal le dit, le cercle reste ; la panne finie, le ménage suivant l’efface', async () => {
+      const lignes: Ligne[] = [];
+      const bilan = await passerLeMenage(base.module('menage'), T, { ecrire: (l) => { lignes.push(l); } });
+      assert.equal(bilan.provisoires, 1, 'le joueur provisoire échu est effacé');
+      assert.equal(bilan.cerclesVides, 0);
+      assert.equal((await base.admin.query('SELECT 1 FROM joueur WHERE id = $1', [vieux])).rowCount, 0);
+      assert.equal((await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [vide])).rowCount, 1);
+      assert.ok(lignes.some((l) => l.detail === 'cercles vides non effaces' && typeof l.erreur === 'string'), JSON.stringify(lignes));
+      await base.admin.query('DROP TRIGGER refus_n5 ON cercle');
+      assert.equal((await passerLeMenage(base.module('menage'), T)).cerclesVides, 1);
+      assert.equal((await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [vide])).rowCount, 0);
+    });
+  });
+}

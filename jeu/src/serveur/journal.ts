@@ -92,6 +92,9 @@ const DETAILS = [
   // La coupure en un geste (D-102 ; coupure.ts) : un changement d'état vu par ce serveur ; un lien faux, retiré ou mal
   // formé, sur la ligne de sa demande. Jamais le jeton, ni son empreinte.
   'jeu coupe', 'jeu rouvert', 'lien de coupure refuse',
+  // Le ménage (lot 7 ; revue de code du second tour, note 5) : l'effacement des cercles restés vides a échoué ; la passe
+  // a gardé tout le reste, et le ménage suivant réessaie. Le type de l'erreur dans `erreur`, jamais un identifiant.
+  'cercles vides non effaces',
 ] as const;
 export type Detail = (typeof DETAILS)[number];
 
