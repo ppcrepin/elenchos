@@ -317,6 +317,42 @@ describe('les gestes des Réglages', () => {
   });
 });
 
+describe('un geste au clavier dans une feuille garde la main : « Copier l’adresse », « Préparer le fichier » (revue de code du sixième tour du lot A, remarque 6)', () => {
+  // Le geste redessine la feuille (la phrase qui dit ce qui s'est passé) : la main reste sur son bouton, jamais sur la
+  // page, sous une feuille modale.
+  const main = (page: import('playwright-core').Page) => page.evaluate(`(() => { const a = document.activeElement;
+    return a === null || a === document.body ? 'la page' : (a.closest('.feuille') ? 'dans la feuille : ' : 'hors de la feuille : ') + a.textContent.trim(); })()`) as Promise<string>;
+  test('« Signaler un problème » : Entrée sur « Copier l’adresse » ; « L’adresse est copiée. », la main sur le bouton', async () => {
+    const p = await versLesReglages({ srv: serveur() });
+    try {
+      await p.page.evaluate(`Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => undefined } })`);
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      const feuille = p.page.getByRole('dialog', { name: 'Signaler un problème' });
+      await feuille.getByRole('button', { name: 'Copier l’adresse' }).focus();
+      await p.page.keyboard.press('Enter');
+      await feuille.getByText('L’adresse est copiée.').waitFor();
+      await p.page.waitForTimeout(200);
+      assert.equal(await main(p.page), 'dans la feuille : Copier l’adresse');
+    } finally {
+      await p.fermer();
+    }
+  });
+  test('« Emporter mes données » : Entrée sur « Préparer le fichier », la feuille de partage en échec ; la phrase, la main sur le bouton', async () => {
+    const p = await versLesReglages({ srv: serveur(), pont: { partage: 'echec' } });
+    try {
+      await p.page.getByRole('button', { name: /^Emporter mes données/ }).click();
+      await p.page.waitForSelector('.feuille [aria-busy="false"]');
+      await p.page.getByRole('button', { name: 'Préparer le fichier' }).focus();
+      await p.page.keyboard.press('Enter');
+      await p.page.locator('.feuille .avis-ligne', { hasText: /./ }).waitFor({ timeout: 3000 });
+      await p.page.waitForTimeout(200);
+      assert.equal(await main(p.page), 'dans la feuille : Préparer le fichier');
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
 describe('un abonnement renvoyé sans bruit, qui réussit après une panne, efface la panne des Réglages (revue de code du cinquième tour du lot A, remarque 6)', () => {
   // Dans la carte du soir, la panne s'efface déjà au succès (« C'est fait. À 18h. » sans elle) ; dans les Réglages, sous
   // l'interrupteur, seule la ligne d'app.js qui l'efface au succès (`abonner`, `abonnerLeNavigateur`) l'emporte.

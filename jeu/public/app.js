@@ -210,6 +210,18 @@ function choixTenu(racine) {
   return { nom, rang: boutonsDeChoix(racine).filter((x) => nomDuChoix(x) === nom).indexOf(b) };
 }
 
+/** Les boutons et les liens d'une feuille ouverte, voile compris. @param {Element} fond */
+const gestesDeLaFeuille = (fond) => [...fond.querySelectorAll('button, a')];
+/** Le bouton ou le lien de la feuille ouverte qui a la main, s'il y en a un : son nom, et son rang parmi ceux du même nom.
+ *  @param {HTMLElement} racine @returns {{ nom: string, rang: number } | null} */
+function gesteTenuDansLaFeuille(racine) {
+  const b = document.activeElement;
+  const fond = b instanceof HTMLElement && racine.contains(b) ? b.closest('.feuille-fond') : null;
+  if (!(b instanceof HTMLElement) || fond === null || !b.matches('button, a')) return null;
+  const nom = nomDuChoix(b);
+  return { nom, rang: gestesDeLaFeuille(fond).filter((x) => nomDuChoix(x) === nom).indexOf(b) };
+}
+
 function rendre() {
   const racine = document.getElementById('application');
   if (!racine) return;
@@ -223,6 +235,11 @@ function rendre() {
   // droits » quand il arrive).
   const titreDeFeuilleAvant = racine.querySelector('.feuille-fond .feuille h2');
   const titreDeFeuilleActif = titreTenu && titreDeFeuilleAvant !== null && document.activeElement === titreDeFeuilleAvant;
+  // Un bouton ou un lien de la feuille avait la main (« Copier l'adresse », « Préparer le fichier », au clavier) : le
+  // redessin la lui rend, au même nom et au même rang, la feuille toujours là ; sans cela, elle tombait sur la page, sous
+  // une feuille modale (revue de code du sixième tour du lot A, remarque 6). Sur iPhone, toucher ne donne pas la main :
+  // rien ne change.
+  const tenuDansLaFeuille = gesteTenuDansLaFeuille(racine);
   // Un choix (une position, une raison, un visage) avait la main, au clavier ou avec TalkBack : le redessin la lui rend,
   // sinon elle tomberait sur la page (revue de code du lot A, constat 4). Le même bouton se retrouve à son nom, au même
   // rang. Un écran qui change, ou un module qui donne ensuite la main à son titre, l'emporte. Sur iPhone, toucher ne
@@ -256,6 +273,11 @@ function rendre() {
   if (titreDeLaFeuille instanceof HTMLElement) {
     if (nom !== ecranAffiche) ecranAffiche = nom;
     titreDeLaFeuille.focus({ preventScroll: true });
+  } else if (aFeuille && tenuDansLaFeuille !== null) {
+    const fond = racine.querySelector('.feuille-fond');
+    const memes = fond === null ? [] : gestesDeLaFeuille(fond).filter((x) => nomDuChoix(x) === tenuDansLaFeuille.nom);
+    const b = memes[tenuDansLaFeuille.rang] ?? memes[0];
+    if (b instanceof HTMLElement) b.focus({ preventScroll: true });
   } else if (nom !== ecranAffiche || titreActif) {
     ecranAffiche = nom;
     const titre = racine.querySelector('h1, h2');
