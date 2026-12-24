@@ -679,9 +679,10 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
       for (const k of cercles) {
         if (!montre(k)) continue;
         // Règle 10 et D-065, point 4 : les membres actuels qui l'étaient déjà à la fermeture, réponses en retard comprises.
+        // La phrase dit « aussi » quand le cercle penche du côté du vote que l'écran écrit au-dessus (D-130 point 3).
         const niveaux = k.membres.filter((m) => m.arrive.getTime() < fermeture.getTime())
           .map((m) => reponses.get(m.joueur)?.niveau).filter((n): n is Niveau => n !== undefined);
-        const a = avisDuCercle(niveaux);
+        const a = avisDuCercle(niveaux, texte.vote.issue);
         if (a !== null) avis.push({ cercle: cercleCourt(k), avis: { ligne: typographier(a.phrase), comptes: a.comptes, milieu: a.milieu as Position[] } });
       }
       etapes.push({ id: 'vote', type: 'vote', vote: voteAffiche(texte.vote), avis });

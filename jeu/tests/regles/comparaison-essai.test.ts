@@ -243,10 +243,15 @@ describe('Comparaison avec le moteur de l’essai 2', () => {
       const niveaux = Array.from({ length: r.entier(0, 10) }, () => r.entier(1, 5) as Niveau);
       const membres = niveaux.map((_, k) => `m${k}`);
       const ctx = { scelle: { textes: { X: {} } }, estEntree: () => false, membres, reponse: (m: string) => ({ niveau: niveaux[membres.indexOf(m)] }) };
-      const a = avisDuCercle(niveaux);
+      // Le vote de l'Assemblée ne change que la phrase (« aussi », D-130 point 3), que l'essai n'avait pas.
+      const vote = i % 2 === 0 ? 'adopte' : 'rejete';
+      const a = avisDuCercle(niveaux, vote);
       const b = R.avisCercle(ctx, 'X');
       if (b === null) assert.equal(a, null);
-      else assert.deepEqual([a?.comptes, a?.milieu, a?.ligne], [b.comptes, b.milieu, b.ligne]);
+      else {
+        assert.deepEqual([a?.comptes, a?.milieu, a?.ligne], [b.comptes, b.milieu, b.ligne]);
+        assert.equal(a?.aussi, a?.ligne === vote);
+      }
     }
   });
 

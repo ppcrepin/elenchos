@@ -151,16 +151,32 @@ export function redistribuer(
 
 export type LigneAvis = 'adopte' | 'rejete' | 'partage';
 
-export const PHRASES_AVIS: Readonly<Record<LigneAvis, string>> = Object.freeze({
-  adopte: "Ton cercle, lui, l'aurait adopté.",
-  rejete: "Ton cercle, lui, l'aurait rejeté.",
-  partage: 'Ton cercle, lui, était partagé.',
+/** Le vote de l'Assemblée sur le texte révélé : celui que l'écran du vote écrit juste au-dessus de l'avis (« Texte
+ *  adopté. », « Texte rejeté. » : `VoteDuTexte.issue`, src/contrat.ts ; `voteAffiche`, src/serveur/phrases.ts). Il n'y en
+ *  a pas d'autre : le contrôle C9 refuse un texte dont l'issue n'est ni l'une ni l'autre (src/serveur/controles-textes.ts). */
+export type IssueDuVote = 'adopte' | 'rejete';
+
+/** La ligne au-dessus de la barre (règle 10, modifiée par D-130 point 3) : « aussi » quand le côté du milieu du cercle
+ *  est celui du vote de l'Assemblée, « lui » quand il est l'autre ; « était partagé » ne change pas. */
+export const PHRASES_AVIS = Object.freeze({
+  lui: Object.freeze({
+    adopte: "Ton cercle, lui, l'aurait adopté.",
+    rejete: "Ton cercle, lui, l'aurait rejeté.",
+    partage: 'Ton cercle, lui, était partagé.',
+  }),
+  aussi: Object.freeze({
+    adopte: "Ton cercle aussi l'aurait adopté.",
+    rejete: "Ton cercle aussi l'aurait rejeté.",
+  }),
 });
 
 export type AvisDuCercle = {
   readonly comptes: readonly [number, number, number, number, number];
   readonly milieu: readonly Niveau[];
+  /** Le côté du milieu du cercle. */
   readonly ligne: LigneAvis;
+  /** Ce côté est celui du vote de l'Assemblée (« aussi ») ; toujours faux quand le cercle est partagé. */
+  readonly aussi: boolean;
   readonly phrase: string;
 };
 
@@ -168,9 +184,11 @@ export type AvisDuCercle = {
  * Règle 10 (D-025) : sur les réponses des membres actuels au texte révélé, retard compris. Sous 3 réponses : rien
  * (null). On range les n réponses de TD à TF ; n impair : la mention de rang (n + 1)/2 ; n pair : les deux du milieu, ou
  * une seule si elles sont égales. Favorable : « adopté » ; défavorable : « rejeté » ; neutre, ou deux côtés différents :
- * « partagé ». La réponse du joueur n'est jamais marquée (rien ici ne la distingue).
+ * « partagé ». Puis la phrase (D-130 point 3) : « Ton cercle aussi l'aurait adopté. » si l'Assemblée l'a adopté, « Ton
+ * cercle, lui, l'aurait adopté. » si elle l'a rejeté (et de même pour « rejeté ») ; « Ton cercle, lui, était partagé. »
+ * quel que soit le vote. La réponse du joueur n'est jamais marquée (rien ici ne la distingue).
  */
-export function avisDuCercle(niveaux: readonly Niveau[]): AvisDuCercle | null {
+export function avisDuCercle(niveaux: readonly Niveau[], vote: IssueDuVote): AvisDuCercle | null {
   const n = niveaux.length;
   if (n < REGLES.seuilAvisCercle) return null;
   const v = [...niveaux].sort((a, b) => a - b);
@@ -190,7 +208,9 @@ export function avisDuCercle(niveaux: readonly Niveau[]): AvisDuCercle | null {
   }
   const commun = cotes.every((c) => c === cotes[0]) ? (cotes[0] as number) : 0;
   const ligne: LigneAvis = commun > 0 ? 'adopte' : commun < 0 ? 'rejete' : 'partage';
-  return { comptes, milieu, ligne, phrase: PHRASES_AVIS[ligne] };
+  if (ligne === 'partage') return { comptes, milieu, ligne, aussi: false, phrase: PHRASES_AVIS.lui.partage };
+  const aussi = ligne === vote;
+  return { comptes, milieu, ligne, aussi, phrase: PHRASES_AVIS[aussi ? 'aussi' : 'lui'][ligne] };
 }
 
 /** Règle 19, « ses surprises » : les réponses révélées de ce proche que j'avais attribuées à un membre dont la réponse

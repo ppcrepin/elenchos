@@ -548,17 +548,41 @@ describe('Règle 9 · La carte « qui et pourquoi », et Valider', () => {
 
 describe('Règle 10 · 18h : l’avis du cercle', () => {
   test('seuil de 3 réponses ; en dessous, rien', () => {
-    assert.equal(avisDuCercle([4, 5]), null);
-    assert.equal(avisDuCercle([4, 5, 1])?.ligne, 'adopte');
+    assert.equal(avisDuCercle([4, 5], 'adopte'), null);
+    assert.equal(avisDuCercle([4, 5], 'rejete'), null);
+    assert.equal(avisDuCercle([4, 5, 1], 'rejete')?.ligne, 'adopte');
   });
   test('la mention du milieu ; nombre pair ; deux côtés ; cercle tout entier neutre', () => {
-    assert.deepEqual(avisDuCercle([1, 2, 2, 4, 5])?.milieu, [2]);
-    assert.deepEqual(avisDuCercle([2, 2, 4, 4]), { comptes: [0, 2, 0, 2, 0], milieu: [2, 4], ligne: 'partage', phrase: 'Ton cercle, lui, était partagé.' });
-    assert.deepEqual(avisDuCercle([4, 4, 5, 1])?.milieu, [4]);
-    assert.equal(avisDuCercle([4, 4, 5, 1])?.ligne, 'adopte');
-    assert.equal(avisDuCercle([4, 5, 2, 1])?.ligne, 'partage');
-    assert.equal(avisDuCercle([1, 2, 2, 5])?.ligne, 'rejete');
-    assert.equal(avisDuCercle([3, 3, 3])?.ligne, 'partage');
+    assert.deepEqual(avisDuCercle([1, 2, 2, 4, 5], 'adopte')?.milieu, [2]);
+    assert.deepEqual(avisDuCercle([2, 2, 4, 4], 'adopte'),
+      { comptes: [0, 2, 0, 2, 0], milieu: [2, 4], ligne: 'partage', aussi: false, phrase: 'Ton cercle, lui, était partagé.' });
+    assert.deepEqual(avisDuCercle([4, 4, 5, 1], 'adopte')?.milieu, [4]);
+    assert.equal(avisDuCercle([4, 4, 5, 1], 'adopte')?.ligne, 'adopte');
+    assert.equal(avisDuCercle([4, 5, 2, 1], 'adopte')?.ligne, 'partage');
+    assert.equal(avisDuCercle([1, 2, 2, 5], 'adopte')?.ligne, 'rejete');
+    assert.equal(avisDuCercle([3, 3, 3], 'adopte')?.ligne, 'partage');
+  });
+  // D-130 point 3 (modifie la règle 10) : « aussi » quand le côté du milieu est celui du vote de l'Assemblée ; « lui »
+  // sinon ; « était partagé » ne change pas. Le côté, les comptes et le milieu ne dépendent jamais du vote.
+  test('la phrase : « aussi » du côté du vote, « lui » de l’autre côté, « partagé » inchangé', () => {
+    const cas: [readonly (1 | 2 | 3 | 4 | 5)[], 'adopte' | 'rejete', string, boolean][] = [
+      [[4, 4, 5, 1], 'adopte', "Ton cercle aussi l'aurait adopté.", true],
+      [[4, 4, 5, 1], 'rejete', "Ton cercle, lui, l'aurait adopté.", false],
+      [[1, 2, 2, 5], 'rejete', "Ton cercle aussi l'aurait rejeté.", true],
+      [[1, 2, 2, 5], 'adopte', "Ton cercle, lui, l'aurait rejeté.", false],
+      [[2, 2, 4, 4], 'adopte', 'Ton cercle, lui, était partagé.', false],
+      [[2, 2, 4, 4], 'rejete', 'Ton cercle, lui, était partagé.', false],
+      [[3, 3, 3], 'adopte', 'Ton cercle, lui, était partagé.', false],
+      [[3, 3, 3], 'rejete', 'Ton cercle, lui, était partagé.', false],
+      [[5, 5, 5], 'adopte', "Ton cercle aussi l'aurait adopté.", true],
+      [[1, 1, 1], 'adopte', "Ton cercle, lui, l'aurait rejeté.", false],
+    ];
+    for (const [niveaux, vote, phrase, aussi] of cas) {
+      const a = avisDuCercle(niveaux, vote);
+      assert.deepEqual([a?.phrase, a?.aussi], [phrase, aussi], `${niveaux.join(',')} ${vote}`);
+      const b = avisDuCercle(niveaux, vote === 'adopte' ? 'rejete' : 'adopte');
+      assert.deepEqual([b?.comptes, b?.milieu, b?.ligne], [a?.comptes, a?.milieu, a?.ligne], `${niveaux.join(',')} : le vote ne change que la phrase`);
+    }
   });
 });
 

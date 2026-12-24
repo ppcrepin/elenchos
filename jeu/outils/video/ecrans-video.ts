@@ -98,7 +98,7 @@ const PHRASE_DE_TOI = typographier(DU_JOUR.phrase);
 const RAISON_D_INES = R[1]!;
 // La ligne du vote (E4) et l'avis du cercle (règle 10), calculés par les règles du jeu sur les quatre réponses.
 const VOTE = voteAffiche(FICHE.vote);
-const AVIS = avisDuCercle([FICHE.cercle.toi, FICHE.cercle.ines, FICHE.cercle.carte2, FICHE.cercle.carte3]);
+const AVIS = avisDuCercle([FICHE.cercle.toi, FICHE.cercle.ines, FICHE.cercle.carte2, FICHE.cercle.carte3], FICHE.vote.issue);
 if (AVIS === null) throw new Error('avis du cercle absent : moins de trois réponses');
 
 // Ce que la vidéo dessine hors du téléphone, à partir du texte (clé « video » d'ecrans.json).
