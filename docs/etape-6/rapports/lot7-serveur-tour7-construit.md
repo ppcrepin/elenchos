@@ -94,6 +94,7 @@ Aucune phrase de Juridique n'est touchée. Quatre lieux sont à faire relire :
   - Il ne se compare pas à l'heure du geste : après le pas 2, la base perdue n'existe plus, et la liste « en service » ne se relit pas.
 - **Le rejeu des effacements garde un cercle en service, quel que soit l'interrupteur.** Interrupteur allumé, le ménage l'efface ensuite, comme il l'aurait fait en service.
 - **Limite.** Le rejeu des départs ne reçoit pas la liste « en service ».
+  - *Erratum de l'orchestrateur (24 décembre 2026) : cette limite est corrigée au huitième tour, et le cas n'était pas rare. Voir `lot7-serveur-tour8-construit.md`, encadré « Limite, corrigée au huitième tour ».*
   - Interrupteur allumé, il efface un cercle qu'il vide, même si ce cercle est dans la liste.
   - Ce cas n'arrive que si, en service, le second temps de « Quitter » avait échoué.
   - La vérification le dirait (`effacesEnService`).
