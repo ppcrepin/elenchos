@@ -19,8 +19,9 @@
 //    les cercles de la liste « en service », même vides ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
 //    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
 // 4. vérifier (`verifierLaRestauration`) ;
-// 5. rouvrir le jeu, jamais de 17h30 à 18h30 (le message de 18h repartirait) : redémarrer les serveurs, revoir la
-//    coupure, effacer les listes gardées.
+// 5. rouvrir le jeu : redémarrer les serveurs, revoir la coupure, effacer les listes gardées. De 17h30 à 18h30, ni
+//    redémarrer les serveurs, ni ouvrir le lien de coupure : de 18h00 à 18h30, l'un et l'autre rattrapent le message de
+//    18h, qui repartirait s'il était parti avant l'arrêt ; la demi-heure d'avant est une marge (septième tour, constat 6).
 // Chaque journal et chaque liste de cercles est étiqueté (sa sorte, sa date, son nombre, son empreinte), et les gestes
 // qui les reçoivent n'acceptent qu'un journal ou une liste intacts, à leur place, lus dans l'ordre : coupés, échangés,
 // recopiés de travers ou d'une opération précédente, ils sont refusés, et rien n'est effacé (revue de code du cinquième
