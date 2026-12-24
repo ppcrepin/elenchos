@@ -69,6 +69,12 @@
  * facultatifs : le pont en ligne avant l'intégration 1 (`38fffe7`) ne les a pas, et une page peut le prendre avec les
  * écrans d'après, pendant le chevauchement d'une mise en ligne. Leurs appels le vérifient (app.js, `auPremierPlan` et
  * `demarrerDansLeNavigateur` ; ecrans/repondre.js, `phrasesDuMessage`).
+ * Ces gardes ne couvrent que ce mélange-là. Avec le `textes-web.js` de `38fffe7`, qui n'a ni `refuseIcone` ni
+ * `rienAfficheIcone`, la fenêtre de l'icône montre « Elenchos n'a pas pu démarrer. » jusqu'au rechargement ; un onglet
+ * marche, avec l'ancienne explication (revue du quatrième tour de l'intégration 1, remarque 3). Ce mélange n'est pas
+ * gardé : d'autres ne peuvent pas l'être du tout (un ancien écran qui n'exporte pas ce qu'importe le nouvel app.js ne
+ * se charge pas). La protection est la règle de la note de mise en ligne : mettre en ligne quand personne ne joue dans
+ * Chrome (docs/etape-6/sortie/note-mise-en-ligne.md).
  * @typedef {{
  *   messagesPossibles: () => boolean,
  *   messageImpossible: () => boolean,
