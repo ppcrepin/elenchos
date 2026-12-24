@@ -24,7 +24,7 @@ after(fermerLesNavigateurs);
 const COMPTE = 'C'.repeat(43);
 const EN_PAGES = { fichier: 'ecrans/droits-pages.js', de: 'export const QDD_EN_PAGES = false;', par: 'export const QDD_EN_PAGES = true;' };
 /** Un nom de 30 signes et une adresse de 40 et plus (mots-jeu-entier.md, 10.5, précisions de Juridique). */
-const DROITS = { responsable: 'Camille-Alexandrine Exemple-Du', prenom: 'Camille-Alexandrine', contact: 'contact-elenchos-k4@exemple-longue.invalid' };
+const DROITS = { responsable: 'Camille-Alexandrine Exemple-Du', prenom: 'Camille-Alexandrine', contact: 'contact-elenchos-k4-longue@exemple.invalid' };
 type Mots = { reglages: { n6: { titre: string; enBref: readonly string[]; sections: readonly { titre: string; lignes: readonly string[] }[] } }; entree: { carte: { accepter: string; refuser: string } } };
 const TEXTES = TEXTES_PAGE as Mots;
 const N = TEXTES.reglages.n6;
