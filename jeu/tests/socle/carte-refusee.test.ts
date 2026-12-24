@@ -214,8 +214,13 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
 // le message d'arrivée, ni par Apple ni par le web ; l'annonce, elle, l'attend à l'écran tant que le score est gardé
 // (au plus 7 jours après la liaison du lien), et le message n'est pas renvoyé. L'entrée de l'invité se fait comme dans cercles.test.ts : le lien lié, sa place, le score de son
 // défi, puis l'accroche de l'arrivée dans la même transaction, et le message après, par deux faux envoyeurs.
-const NOMS_K4 = ['Ida', 'Jo', 'Lea', 'Max', 'Noe', 'Kim'] as const;
+// Chaque test a ses propres invitants, cercles et invités, et ne lit que leurs messages : il passe seul, dans n'importe
+// quel ordre (revue de code du quatrième tour, remarque des tests enchaînés).
+const NOMS_K4 = ['Ida', 'Jo', 'Lea', 'Max', 'Ada', 'Bob', 'Cleo', 'Dan', 'Eva', 'Finn', 'Noe', 'Kim'] as const;
 type NomK4 = (typeof NOMS_K4)[number];
+const INVITANTS_K4 = [['Ida', 'Atelier K4'], ['Lea', 'Chorale K4'], ['Ada', 'Jardin K4'], ['Cleo', 'Lavoir K4'],
+  ['Eva', 'Moulin K4'], ['Noe', 'Verger K4']] as const;
+type InvitantK4 = (typeof INVITANTS_K4)[number][0];
 
 for (const mode of ['roles', 'repli'] as ModeRoles[]) {
   describe(`La nouvelle carte d’accord, montrée et pas acceptée : pas de message d’arrivée, mode « ${mode} »`, () => {
@@ -223,8 +228,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     let s: ServeurDeTest;
     let cercles: ReturnType<typeof creerCercles>;
     const J = {} as Record<NomK4, Joueur>;
-    const C = {} as Record<'Ida' | 'Lea' | 'Noe', Cercle>;
-    const L = {} as Record<'Ida' | 'Lea' | 'Noe', Invitation>;
+    const C = {} as Record<InvitantK4, Cercle>;
+    const L = {} as Record<InvitantK4, Invitation>;
     const chemins = new Map<string, NomK4>(); // chemin du navigateur abonné → joueur
     const apple: NomK4[] = [];
     const web: NomK4[] = [];
@@ -234,14 +239,21 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     const voir = async (j: Joueur) => s.demande('POST', '/api/vu', { jeton: await jeton(j), corps: { objet: 'carte', cercle: null } });
     const marques = async (j: Joueur) =>
       (await base.admin.query("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'carte'", [j.id])).rowCount;
-    /** Les messages d'arrivée rangés en base, par voie, au nom de leur destinataire. */
-    const arriveesRangees = async () => {
-      const nom = (id: string) => NOMS_K4.find((n) => J[n].id === id) as NomK4;
+    /** Les messages d'arrivée partis vers ces invitants seulement, par voie : envoyés (les faux envoyeurs) et rangés en
+     *  base, au nom de leur destinataire. */
+    const arrivees = async (...noms: InvitantK4[]) => {
       const a = await base.admin.query<{ j: string }>(
-        "SELECT a.joueur_id AS j FROM envoi e JOIN abonnement a ON a.id = e.abonnement_id WHERE e.sorte = 'arrivee'");
+        "SELECT a.joueur_id AS j FROM envoi e JOIN abonnement a ON a.id = e.abonnement_id WHERE e.sorte = 'arrivee' AND a.joueur_id = ANY ($1)",
+        [noms.map((n) => J[n].id)]);
       const w = await base.admin.query<{ j: string }>(
-        "SELECT a.joueur_id AS j FROM envoi_web e JOIN abonnement_web a ON a.id = e.abonnement_web_id WHERE e.sorte = 'arrivee'");
-      return { apple: a.rows.map((l) => nom(l.j)).sort(), web: w.rows.map((l) => nom(l.j)).sort() };
+        `SELECT a.joueur_id AS j FROM envoi_web e JOIN abonnement_web a ON a.id = e.abonnement_web_id
+          WHERE e.sorte = 'arrivee' AND a.joueur_id = ANY ($1)`, [noms.map((n) => J[n].id)]);
+      const nom = (id: string) => NOMS_K4.find((n) => J[n].id === id) as NomK4;
+      const parmi = (l: NomK4[]) => l.filter((n) => (noms as readonly NomK4[]).includes(n)).sort();
+      return {
+        envoyes: { apple: parmi(apple), web: parmi(web) },
+        ranges: { apple: a.rows.map((l) => nom(l.j)).sort(), web: w.rows.map((l) => nom(l.j)).sort() },
+      };
     };
     /** L'entrée de l'invité par le lien, à cet instant, puis le message d'arrivée. Rend l'annonce notée. */
     const entrer = async (invite: Joueur, cercle: Cercle, lien: Invitation, instant: Date) => {
@@ -259,14 +271,20 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await cercles.arrivee.envoyer(annonce, instant);
       return annonce;
     };
+    const accepter = async (j: Joueur) => {
+      const carte = (await s.demande('GET', '/api/accord', { jeton: await jeton(j) })).json.donnees as { version: string; empreinte: string };
+      const r = await s.demande('POST', '/api/accord', {
+        jeton: await jeton(j), corps: { version: carte.version, empreinte: carte.empreinte, quinzeAnsEtPlus: true, jeton: null } });
+      assert.deepEqual(r.json.donnees, { jeton: null }, r.texte);
+    };
 
     before(async () => {
       base = await baseDeTest(mode);
       await contenuPublic(base);
       s = await serveurDeTest(base, instantParis(JOURS.lundi, 10, 0), CLES);
       for (const nom of NOMS_K4) J[nom] = await nouveauJoueur(base, `${nom}-K4`, nom[0] as string);
-      // Trois invitants, chacun son cercle et son lien, avant la nouvelle carte ; chacun a aussi un navigateur abonné.
-      for (const [nom, cercle] of [['Ida', 'Atelier K4'], ['Lea', 'Chorale K4'], ['Noe', 'Verger K4']] as const) {
+      // Six invitants, chacun son cercle et son lien, avant la nouvelle carte ; chacun a aussi un navigateur abonné.
+      for (const [nom, cercle] of INVITANTS_K4) {
         C[nom] = await creerCercle(base, J[nom], cercle);
         L[nom] = await inviter(base, C[nom], J[nom]);
         const nav = fauxNavigateur(`K4${nom}`);
@@ -299,38 +317,44 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     });
 
     test('par Apple : Ida a vu la carte sans l’accepter, Jo entre dans son cercle, aucun message ne part vers elle ; Lea, accord périmé mais carte jamais montrée, reçoit le sien', async () => {
+      s.horloge.regler(instantParis(JOURS.mardi, 10, 0));
       assert.deepEqual((await voir(J.Ida)).json.donnees, { note: true });
       await entrer(J.Jo, C.Ida, L.Ida, instantParis(JOURS.mardi, 11, 0));
       await entrer(J.Max, C.Lea, L.Lea, instantParis(JOURS.mardi, 11, 5));
       assert.ok(!journal.some((l) => l.includes('envoi interrompu')), journal.join('\n'));
-      assert.deepEqual(apple, ['Lea']);
-      assert.deepEqual((await arriveesRangees()).apple, ['Lea']);
+      const r = await arrivees('Ida', 'Lea');
+      assert.deepEqual([r.envoyes.apple, r.ranges.apple], [['Lea'], ['Lea']]);
     });
 
-    test('par le web : rien vers les navigateurs d’Ida, Lea reçoit le sien ; les abonnements d’Ida restent', async () => {
-      assert.deepEqual(web, ['Lea']);
-      assert.deepEqual((await arriveesRangees()).web, ['Lea']);
-      assert.equal((await base.admin.query('SELECT 1 FROM abonnement WHERE joueur_id = $1', [J.Ida.id])).rowCount, 1);
-      assert.equal((await base.admin.query('SELECT 1 FROM abonnement_web WHERE joueur_id = $1', [J.Ida.id])).rowCount, 1);
+    test('par le web : Ada a vu la carte sans l’accepter, Bob entre, rien vers ses navigateurs ; Cleo reçoit le sien ; les abonnements d’Ada restent', async () => {
+      s.horloge.regler(instantParis(JOURS.mardi, 10, 0));
+      assert.deepEqual((await voir(J.Ada)).json.donnees, { note: true });
+      await entrer(J.Bob, C.Ada, L.Ada, instantParis(JOURS.mardi, 11, 10));
+      await entrer(J.Dan, C.Cleo, L.Cleo, instantParis(JOURS.mardi, 11, 15));
+      assert.ok(!journal.some((l) => l.includes('envoi interrompu')), journal.join('\n'));
+      const r = await arrivees('Ada', 'Cleo');
+      assert.deepEqual([r.envoyes.web, r.ranges.web], [['Cleo'], ['Cleo']]);
+      assert.equal((await base.admin.query('SELECT 1 FROM abonnement WHERE joueur_id = $1', [J.Ada.id])).rowCount, 1);
+      assert.equal((await base.admin.query('SELECT 1 FROM abonnement_web WHERE joueur_id = $1', [J.Ada.id])).rowCount, 1);
     });
 
-    test('Ida accepte la carte : l’annonce de l’arrivée de Jo l’attend dans l’état, avec son score ; le message n’est pas renvoyé', async () => {
+    test('Eva accepte la carte : l’annonce de l’arrivée de Finn l’attend dans l’état, avec son score ; le message n’est pas renvoyé', async () => {
+      s.horloge.regler(instantParis(JOURS.mardi, 10, 0));
+      assert.deepEqual((await voir(J.Eva)).json.donnees, { note: true });
+      await entrer(J.Finn, C.Eva, L.Eva, instantParis(JOURS.mardi, 11, 20));
       s.horloge.regler(instantParis(JOURS.mercredi, 10, 0));
-      const carte = (await s.demande('GET', '/api/accord', { jeton: await jeton(J.Ida) })).json.donnees as { version: string; empreinte: string };
-      const r = await s.demande('POST', '/api/accord', {
-        jeton: await jeton(J.Ida), corps: { version: carte.version, empreinte: carte.empreinte, quinzeAnsEtPlus: true, jeton: null } });
-      assert.deepEqual(r.json.donnees, { jeton: null }, r.texte);
-      assert.equal(await marques(J.Ida), 0);
-      const etat = (await s.demande('GET', '/api/etat', { jeton: await jeton(J.Ida) })).json.donnees;
+      await accepter(J.Eva);
+      assert.equal(await marques(J.Eva), 0);
+      const etat = (await s.demande('GET', '/api/etat', { jeton: await jeton(J.Eva) })).json.donnees;
       assert.equal(etat.accordAJour, true);
       assert.equal(etat.annonces.length, 1, JSON.stringify(etat.annonces));
       const a = etat.annonces[0];
-      assert.deepEqual(a.cercle, { id: C.Ida.id, nom: 'Atelier K4' });
-      assert.deepEqual([a.visage.pseudo, a.aDeviner], ['Jo-K4', true]);
-      assert.equal(a.texte, 'Jo-K4 a trouvé 2\u00a0de tes 3\u00a0réponses. À ton tour de deviner Jo-K4.');
-      // Aucun message après l'accord : ni envoyé, ni rangé.
-      assert.deepEqual({ apple, web }, { apple: ['Lea'], web: ['Lea'] });
-      assert.deepEqual(await arriveesRangees(), { apple: ['Lea'], web: ['Lea'] });
+      assert.deepEqual(a.cercle, { id: C.Eva.id, nom: 'Moulin K4' });
+      assert.deepEqual([a.visage.pseudo, a.aDeviner], ['Finn-K4', true]);
+      assert.equal(a.texte, 'Finn-K4 a trouvé 2\u00a0de tes 3\u00a0réponses. À ton tour de deviner Finn-K4.');
+      // Aucun message, ni à l'entrée ni après l'accord : ni envoyé, ni rangé.
+      const r = await arrivees('Eva');
+      assert.deepEqual([r.envoyes, r.ranges], [{ apple: [], web: [] }, { apple: [], web: [] }]);
     });
 
     test('Noe accepte la carte sur un appareil pendant que Kim entre : l’accord pas encore validé, rien ne part ; validé, rien n’est renvoyé', async () => {
@@ -343,8 +367,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       });
       assert.equal(await marques(J.Noe), 0, 'la marque est partie avec l’accord');
       assert.ok(!journal.some((l) => l.includes('envoi interrompu')), journal.join('\n'));
-      assert.deepEqual({ apple, web }, { apple: ['Lea'], web: ['Lea'] });
-      assert.deepEqual(await arriveesRangees(), { apple: ['Lea'], web: ['Lea'] });
+      const r = await arrivees('Noe');
+      assert.deepEqual([r.envoyes, r.ranges], [{ apple: [], web: [] }, { apple: [], web: [] }]);
     });
   });
 }
