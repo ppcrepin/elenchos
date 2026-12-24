@@ -82,6 +82,8 @@ export type ReglagesPont = {
   adresseAuLancement?: string | null;
   /** Le temps d'une écriture du trousseau, en millisecondes (faux-pont.js). */
   ecritureLente?: number;
+  /** L'écriture du trousseau échoue, après ce temps (faux-pont.js). */
+  ecritureRefusee?: boolean;
 };
 
 /** Une demande vue par le répondeur : la route du contrat (« GET /api/etat »), le corps lu, la session envoyée ; sur la

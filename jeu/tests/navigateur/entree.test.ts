@@ -1478,6 +1478,63 @@ describe('la feuille « Qui, durée, droits » du défi oublié (revue du cinqui
   });
 });
 
+describe('la garde de l’avis, quand un geste échoue (revue du cinquième tour de l’intégration 1, constat 3)', () => {
+  const OUVERT_LEA: LienOuvert = { ...OUVERT, invitant: LEA };
+  const NEUTRE = 'Ça n’a pas marché';
+  const emettreLeLien = (page: import('playwright-core').Page, jeton: string) =>
+    page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${jeton}' })`);
+
+  test('témoin : l’écriture du trousseau échoue, sans autre lien ; « Ça n’a pas marché » sur la carte de Thomas', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const o = await ouvrirPage({ pont: { ...lienRecu(), ecritureRefusee: true }, api: srv.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await o.page.locator('#application', { hasText: NEUTRE }).waitFor();
+      await verifie(o.page, 'entree_carte');
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('l’écriture du trousseau échoue après le lien de Léa, touché pendant qu’elle se faisait : rien chez Léa, ni « Ça n’a pas marché »', async () => {
+    const srv = serveur({ lien: OUVERT });
+    // L'ouverture du lien de Léa, sans session, reste en route jusqu'après l'échec de l'écriture.
+    const v = vannes(srv, {
+      lea: () => enveloppe(OUVERT_LEA),
+      vannes: { lea: { quand: (d) => d.route === 'POST /api/lien' && jetonDuCorps(d) === LIEN_DE_LEA } },
+    });
+    const o = await ouvrirPage({ pont: { ...lienRecu(), ecritureLente: 1_500, ecritureRefusee: true }, api: v.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await attendreLEcriture(o.page);
+      const debut = Date.now();
+      await emettreLeLien(o.page, LIEN_DE_LEA);
+      await attendreQue(() => v.enRoute('lea'), 'le lien de Léa en route');
+      // L'écriture échoue 1,5 seconde après son départ : 300 millisecondes de plus, et le lien de Léa répond.
+      await pause(Math.max(0, 1_800 - (Date.now() - debut)));
+      v.lacher('lea');
+      await verifie(o.page, 'entree_texte');
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m('Défi de Léa · Texte 1 sur 3')) && !tout.includes(m(NEUTRE)), tout);
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+      assert.equal(v.compter('POST /api/lien', LIEN_DE_LEA), 1, 'aucune session rangée : le lien n’est pas rouvert');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () => {
   const cas: [string, LienOuvert, string, string[], boolean][] = [
     ['échu, avec l’invitant', { etat: 'expire', invitant: 'Thomas' }, 'lien_mort',
