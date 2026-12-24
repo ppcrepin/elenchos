@@ -121,6 +121,9 @@ const memoire = {
    *  l'écran d'où l'on vient oublie quand la session part d'ici (la déconnexion, l'effacement). null : dans Moi.
    *  @type {{ depuis: 'nommer' | 'refus', finir: () => void } | null} */
   horsOnglets: null,
+  /** La ligne des 5 secondes déjà annoncée à la lecture d'écran (`annonceDesCinqSecondes`) ; null quand elle n'est pas
+   *  là. @type {string | null} */
+  cinqSecondesLue: null,
 };
 
 /** @param {Vue2} ou */
@@ -160,6 +163,7 @@ export function oublierLeCompte() {
   memoire.emporter = { ouvert: false, fichier: null, avis: null };
   memoire.nouveauPseudo = '';
   memoire.avisChamp = null;
+  memoire.cinqSecondesLue = null;
 }
 
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. », laissé sans « Fermer », ne
@@ -546,7 +550,7 @@ function interrupteur(nom, allume, geste, inactif, o = null) {
   const idNom = `${o.id}-nom`;
   const idLigne = `${o.id}-ligne`;
   return h('button', { ...attributs, classe: 'toggle a-deux-lignes', 'aria-labelledby': idNom, 'aria-describedby': idLigne },
-    h('span', { classe: 'toggle-textes' }, h('span', { id: idNom }, t(nom)), h('span', { classe: 'small', id: idLigne }, t(o.ligne))),
+    h('span', { classe: 'toggle-textes' }, h('span', { id: idNom }, t(nom)), h('span', { classe: 'small', id: idLigne }, infosNommees(t(o.ligne)))),
     h('i', { 'aria-hidden': 'true' }));
 }
 
@@ -629,6 +633,30 @@ function rangeeDesCercles(g, r) {
       h('button', { type: 'button', classe: 'link', 'aria-label': t(L.lu.quitter), geste: () => ouvrirQuitter(g, r) }, t(L.quitter))));
 }
 
+/** La ligne des 5 secondes, si c'est elle que porte l'avis du message (app.js, `recevoirDansLeNavigateur`) :
+ *  `rienAffiche`, ou `rienAfficheIcone` une fois les mots de l'intégration 1 là, typographiée ou non ; null sinon.
+ *  @param {Gestes} g @param {string | null} s @returns {string | null} */
+function ligneDesCinqSecondes(g, s) {
+  if (!g.web || s === null) return null;
+  const mots = /** @type {Readonly<Record<string, unknown>>} */ (W.message);
+  for (const k of ['rienAffiche', 'rienAfficheIcone']) {
+    const x = mots[k];
+    if (typeof x === 'string' && (s === x || s === t(x))) return s;
+  }
+  return null;
+}
+
+/** L'annonce de la ligne des 5 secondes, une fois, quand elle vient, sans prendre la main (UX,
+ *  reglages-derniers-pixels-ux.md, point 3) : une ligne d'avis hors de la vue, au premier dessin qui la porte ; aux
+ *  dessins suivants, rien (chaque dessin remplace l'écran : la ligne, reposée, serait relue). Elle reste ensuite la
+ *  description de l'interrupteur. Partie, elle sera de nouveau annoncée si elle revient. @param {string | null} cinq */
+function annonceDesCinqSecondes(cinq) {
+  if (cinq === null) { memoire.cinqSecondesLue = null; return null; }
+  if (memoire.cinqSecondesLue === cinq) return null;
+  memoire.cinqSecondesLue = cinq;
+  return h('p', { classe: 'lu-seul', role: 'status' }, infosNommees(t(cinq)));
+}
+
 /** Le signe ⓘ des phrases de l'icône (textes-web.js). */
 const SIGNE_INFOS = 'ⓘ';
 
@@ -663,6 +691,11 @@ function dessinerReglages(vue, g, r, onglets) {
   //   dans un onglet, par l'icône à gauche de l'adresse ; dans celle de l'icône, par l'icône Elenchos, ⓘ nommé pour la
   //   lecture d'écran (`refusDuNavigateur` ; UX, reglages-derniers-pixels-ux.md, point 1) ;
   // - jamais demandé : l'interrupteur, avec la ligne qui prévient de la demande d'accord, dans sa rangée ;
+  // - la ligne des 5 secondes (Chrome n'a rien montré : app.js, `recevoirDansLeNavigateur`) : la deuxième ligne de la
+  //   rangée, à la place de la ligne d'accord, mot pour mot (UX, reglages-derniers-pixels-ux.md, point 3 ; les Réglages
+  //   seuls, Aujourd'hui garde la sienne). La demande est faite : « va te demander » se contredirait avec elle. Annoncée
+  //   une fois, sans prendre la main, puis description de l'interrupteur (`annonceDesCinqSecondes`). Elle part sur une
+  //   réponse de Chrome (app.js), « à demander » comprise : la ligne d'accord revient alors ;
   // - la nouvelle carte refusée : l'interrupteur reste tel qu'il l'a mis, allumé et actif ; allumé, sa deuxième ligne dit
   //   que le message ne part pas tant que la carte attend (UX, reglages-carte-refusee-ux.md, reglages-aucun-message-ux.md).
   //   Elle se lit sur `Reglages.carteRefusee` (CONTRAT.md, 2.12, du lot 7 serveur) : la marque posée par l'écran de la
@@ -671,14 +704,19 @@ function dessinerReglages(vue, g, r, onglets) {
   //   cette branche, un serveur plus ancien), il se lit faux. Éteint, elle part ; rallumé, elle revient. La ligne
   //   d'accord ne se montre qu'interrupteur éteint, celle-ci qu'allumé : jamais les deux.
   const allume = messageAllume(vue, r);
+  const impossible = g.web ? g.web.messageImpossible() : false;
+  const refuse = m.accord === 'refuse' && !m.abonne;
+  const cinq = !impossible && !refuse ? ligneDesCinqSecondes(g, m.avis) : null;
+  const ligneCinq = cinq === null ? null : { ligne: cinq, id: 'message-18h' };
   const ligneAccord = m.accord === 'a_demander' && !m.abonne ? { ligne: g.web ? W.reglages.messageAccord : R.messageAccord, id: 'message-18h' } : null;
   const carteRefusee = /** @type {Reglages & { readonly carteRefusee?: boolean }} */ (r).carteRefusee === true;
   const ligneCarte = carteRefusee && allume ? { ligne: R.messageCarte, id: 'message-18h' } : null;
   const blocMessage = !m.disponible ? null : [
-    g.web && g.web.messageImpossible() ? small(t(W.reglages.messageImpossible))
-      : m.accord === 'refuse' && !m.abonne ? (g.web ? h('div', { classe: 'small' }, infosNommees(t(refusDuNavigateur(g.web)))) : small(t(R.messageRefuse)))
-        : interrupteur(R.recevoirMessage, allume, () => basculerMessage(vue, g), inactif, ligneAccord ?? ligneCarte),
-    m.avis !== null ? avis(m.avis) : null,
+    impossible ? small(t(W.reglages.messageImpossible))
+      : refuse ? (g.web ? h('div', { classe: 'small' }, infosNommees(t(refusDuNavigateur(g.web)))) : small(t(R.messageRefuse)))
+        : interrupteur(R.recevoirMessage, allume, () => basculerMessage(vue, g), inactif, ligneCinq ?? ligneAccord ?? ligneCarte),
+    m.avis !== null && cinq === null ? avis(m.avis) : null,
+    annonceDesCinqSecondes(cinq),
   ];
   return ecran({
     nom: 'reglages', onglets,

@@ -23,7 +23,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Etat, Reglages } from '../../src/contrat.ts';
-import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Theme } from './harnais.ts';
+import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, repondreALAccord, verifierEcran, type Demande, type PageOuverte, type Theme } from './harnais.ts';
 
 after(fermerLesNavigateurs);
 
@@ -92,7 +92,7 @@ const CAS: Cas[] = [
   { nom: 'Chrome a refusé le message, dans un onglet, contenu ordinaire', monde: {}, message: 'refuse', preuve: ONGLET, ou: [ANDROID_640] },
   { nom: 'Chrome a refusé le message, dans la fenêtre de l’icône, contenu ordinaire', monde: {}, message: 'refuse', icone: true, preuve: ICONE, ou: [ANDROID_640] },
   { nom: 'la ligne des 5 secondes, contenu ordinaire', monde: {}, message: 'rien_affiche', preuve: 'Rien ne s’est affiché ?', ou: [CHROME_375, ANDROID_360, ANDROID_640] },
-  { nom: 'la ligne des 5 secondes, le pire cas', monde: CHARGE, message: 'rien_affiche', preuve: 'Rien ne s’est affiché ?', ou: [ANDROID_360] },
+  { nom: 'la ligne des 5 secondes, le pire cas', monde: CHARGE, message: 'rien_affiche', preuve: 'Rien ne s’est affiché ?', ou: [CHROME_375, ANDROID_360] },
   { nom: '« Tes données »', monde: CHARGE, page: 'tes_donnees', ou: PARTOUT },
   { nom: '« Tes données », la date d’arrêt en première ligne, les gestes éteints', monde: { ...CHARGE, finDuTest: DATE, compter: false }, page: 'tes_donnees',
     preuve: 'Elenchos s’arrête le 30 septembre 2027. Ensuite, tout est effacé.', ou: PARTOUT },
@@ -127,6 +127,12 @@ async function ouvrir(c: Cas, ou: Ou, theme?: Theme): Promise<PageOuverte> {
   return p;
 }
 
+/** Le resserrement du lot A, par une feuille construite. Une expression écrite pour la page (les tests ne portent pas
+ *  les types du navigateur). */
+async function avecLeLotA(p: PageOuverte) {
+  await p.page.evaluate(`(() => { const f = new CSSStyleSheet(); f.replaceSync(${JSON.stringify(LOT_A)}); document.adoptedStyleSheets = [...document.adoptedStyleSheets, f]; })()`);
+}
+
 /** Le garde-fou de D-112 sur le corps de l'écran. */
 async function tient(p: PageOuverte) {
   const { contenu, visible } = await p.page.evaluate(`document.fonts.ready.then(() => {
@@ -148,8 +154,7 @@ describe('les Réglages tiennent sans défiler, dans chaque état du tableau d�
     test(`${c.nom}, ${ou.nom}`, async () => {
       const p = await ouvrir(c, ou);
       try {
-        // Une expression écrite pour la page (les tests ne portent pas les types du navigateur).
-        await p.page.evaluate(`(() => { const f = new CSSStyleSheet(); f.replaceSync(${JSON.stringify(LOT_A)}); document.adoptedStyleSheets = [...document.adoptedStyleSheets, f]; })()`);
+        await avecLeLotA(p);
         await attendreEcran(p.page, 'aujourdhui');
         await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
         await attendreEcran(p.page, 'moi');
@@ -162,7 +167,7 @@ describe('les Réglages tiennent sans défiler, dans chaque état du tableau d�
         if (c.message === 'rien_affiche') {
           // Chrome ne montre rien (sa fenêtre réduite) : la ligne vient au bout de 5 secondes.
           await p.page.getByRole('switch', { name: 'Recevoir le message de 18h', exact: true }).click();
-          await p.page.getByText('Rien ne s’est affiché ?').waitFor({ timeout: 9000 });
+          await p.page.locator('[role="switch"]').getByText('Rien ne s’est affiché ?').waitFor({ timeout: 9000 });
         }
         if (c.avis) {
           // « Tu as quitté le cercle. », à sa place, la ligne d'avis du corps (le départ lui-même : quitter.test.ts).
@@ -186,6 +191,66 @@ describe('les Réglages tiennent sans défiler, dans chaque état du tableau d�
           const r = await p.page.evaluate(`(() => { const j = document.querySelector('.jusqu-au'); return { lignes: (${LIGNES})(j), hauteur: Math.round(j.closest('button').getBoundingClientRect().height) }; })()`) as { lignes: number; hauteur: number };
           assert.deepEqual(r, { lignes: 1, hauteur: 44 });
         }
+        assert.deepEqual(p.erreurs, []);
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+});
+
+// La ligne des 5 secondes dans la rangée de l'interrupteur (UX, reglages-derniers-pixels-ux.md, point 3) : elle prend la
+// place de la ligne d'accord, comme deuxième ligne, mot pour mot ; pas de ligne à part ; annoncée une fois (une ligne
+// d'avis hors de la vue, au premier dessin), puis description de l'interrupteur ; la rangée de 60 px au plus, le pire
+// cas à 375 × 667 et à 360 × 780, dans l'onglet et dans l'icône ; une réponse « à demander » de Chrome : elle part, la
+// ligne d'accord revient. Les mots de l'icône (`rienAfficheIcone`) sont sur la branche de l'intégration 1 : ici, l'icône
+// montre ceux de l'onglet, que app.js pose.
+describe('la ligne des 5 secondes, dans la rangée de l’interrupteur des Réglages', () => {
+  const RIEN = 'Rien ne s’est affiché ? Touche l’icône à gauche de l’adresse, puis Notifications.';
+  const ACCORD = 'Pas de relance. Ton téléphone va te demander ton accord.';
+  const RANGEE = `(() => { const t = document.querySelector('[role="switch"]'); const id = t.getAttribute('aria-describedby');
+    const l = id === null ? null : document.getElementById(id);
+    return { description: l === null ? null : l.textContent, dedans: l !== null && t.contains(l), hauteur: Math.round(t.getBoundingClientRect().height),
+      annonces: [...document.querySelectorAll('[role="status"].lu-seul')].map((x) => x.textContent),
+      avis: [...document.querySelectorAll('section.ecran .corps .avis-ligne')].map((x) => x.textContent).filter((x) => x !== '') }; })()`;
+  type Rangee = { description: string | null; dedans: boolean; hauteur: number; annonces: string[]; avis: string[] };
+  for (const ou of [CHROME_375, ANDROID_360]) for (const icone of [false, true]) {
+    test(`le pire cas, ${ou.nom}, ${icone ? 'dans la fenêtre de l’icône' : 'dans un onglet'}`, async () => {
+      const p = await ouvrirPage({ porte: 'web', taille: 'android360', api: serveur(CHARGE, true), web: { jeton: COMPTE, notifications: 'retenues', depuisLIcone: icone } });
+      try {
+        await p.page.setViewportSize(ou.ecran);
+        await avecLeLotA(p);
+        await attendreEcran(p.page, 'aujourdhui');
+        await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+        await attendreEcran(p.page, 'moi');
+        await p.page.getByRole('button', { name: /^Réglages/ }).click();
+        await attendreEcranCharge(p.page, 'reglages');
+        const lire = async () => p.page.evaluate(RANGEE) as Promise<Rangee>;
+        assert.equal(m((await lire()).description ?? ''), m(ACCORD));
+        await p.page.getByRole('switch', { name: 'Recevoir le message de 18h', exact: true }).click();
+        await p.page.locator('[role="switch"]').getByText('Rien ne s’est affiché ?').waitFor({ timeout: 9000 });
+        const r = await lire();
+        assert.equal(m(r.description ?? ''), m(RIEN), 'la deuxième ligne de la rangée');
+        assert.equal(r.dedans, true);
+        assert.ok(r.hauteur <= 60, `la rangée fait ${r.hauteur} px`);
+        assert.deepEqual(r.annonces.map(m), [m(RIEN)], 'annoncée');
+        assert.deepEqual(r.avis, [], 'pas de ligne à part');
+        assert.ok(!m(await p.page.locator('section.ecran').innerText()).includes(m('Pas de relance')), 'plus de ligne d’accord');
+        await tient(p);
+        assert.deepEqual(await verifierEcran(p.page), []);
+        // Un autre dessin (la feuille « Signaler un problème », ouverte puis fermée) : plus d'annonce, la ligne reste.
+        await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+        await p.page.locator('.feuille').waitFor();
+        await p.page.locator('.feuille-fond > .voile').click({ position: { x: 20, y: 20 } });
+        await p.page.locator('.feuille').waitFor({ state: 'detached' });
+        const apres = await lire();
+        assert.deepEqual([m(apres.description ?? ''), apres.annonces], [m(RIEN), []], 'annoncée une fois');
+        // Chrome répond « à demander » (son bandeau ignoré) : la ligne part, la ligne d'accord revient.
+        await repondreALAccord(p.page, 'default');
+        await p.page.locator('[role="switch"]').getByText('Pas de relance.').waitFor();
+        const fin = await lire();
+        assert.deepEqual([m(fin.description ?? ''), fin.annonces, fin.avis], [m(ACCORD), [], []]);
+        assert.equal(await p.page.getByRole('switch', { name: 'Recevoir le message de 18h', exact: true }).getAttribute('aria-checked'), 'false');
         assert.deepEqual(p.erreurs, []);
       } finally {
         await p.fermer();
