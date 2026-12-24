@@ -20,7 +20,7 @@
 //   paraît qu'après le 18h du dimanche dont il date), pour que Moi et Le Cercle disent la même chose au même instant.
 //   Ils ne se calculent pas ici : un tempérament obtenu se garde tant que sa part reste aux 4/5 du seuil, ce qui
 //   demande les dimanches précédents. Le calcul du dimanche les écrit (`figerLesTemperaments`, même fichier), que le
-//   figeage des titres du dimanche appellera (lot 3) ; la règle 13 demande une première réponse vieille de 56 jours et
+//   figeage des titres du dimanche appelle, depuis l'intégration 3 ; la règle 13 demande une première réponse vieille de 56 jours et
 //   20 réponses : la liste reste vide au moins huit semaines après les premières réponses.
 //
 // `GET /api/moi/titres` (5.2 ; R7, règles 12 et 14) : ses tempéraments en tête, lus comme pour Moi ; puis ses titres et

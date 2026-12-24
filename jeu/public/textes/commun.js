@@ -110,8 +110,8 @@ export const COMMUN = Object.freeze({
   /** Les erreurs (CONTRAT.md, partie 6). */
   erreurs: Object.freeze({
     neutre: 'Ça n’a pas marché',
-    /** Une ligne sur l'iPhone SE (quatre-derniers-defilements-ux.md, cas 2 ; remplace « Elenchos reçoit trop de
-     *  demandes pour l'instant. Réessaie dans un quart d'heure. »). */
+    /** Une ligne sur l'iPhone SE (quatre-derniers-defilements-ux.md, cas 2). Elle remplace l'ancienne phrase, sur deux
+     *  lignes, qui ne reste nulle part. */
     tropDeDemandes: 'Trop de demandes. Réessaie dans un quart d’heure.',
   }),
 
