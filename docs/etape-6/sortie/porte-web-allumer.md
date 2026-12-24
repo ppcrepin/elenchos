@@ -4,6 +4,8 @@
 
 *Relu le 23 décembre au soir par le Vérificateur, avec les guides de la vidéo sans effacer (`docs/etape-6/rapports/guides-sans-effacer-verificateur.md`, OK avec corrections) ; ses corrections 12 à 14 sont appliquées après la fusion (les quatre choses du début, l'étape 7, les renvois, Google au registre).*
 
+*Aligné le 24 décembre sur les phrases du message de 18h depuis l'icône (étape 5 et limite 14) : « Son téléphone lui demande », le bouton qui revient, le chemin de l'icône.*
+
 ## Message 1 : allumer
 
 ### Ce que vous allez faire
@@ -182,7 +184,9 @@ Si la version navigateur a été allumée avant l'envoi à Apple, votre père pe
 2. La carte d'accord : il la lit, puis touche **J'ai 15 ans ou plus, j'accepte**.
 3. Trois textes : à chacun, il répond, puis devine votre réponse.
 4. **Créer mon compte** : un pseudo, puis **Continuer avec Google**. La page de Google s'ouvre ; il choisit son compte, puis **Continuer** ▲. Il revient dans le jeu, et entre dans votre cercle.
-5. Le texte du jour, puis le bloc « Le message de 18h ». Il touche **Recevoir le message de 18h**. Chrome lui demande s'il autorise les notifications ▲ : il touche **Autoriser** ▲. Si rien ne s'affiche, le jeu lui dit où toucher : l'icône à gauche de l'adresse, puis Notifications. Si le bloc dit « Ici, le message de 18h ne peut pas arriver », il continue de jouer et ouvre le jeu après 18h. Écrivez-le-moi le soir même : dans Chrome, c'est à corriger de notre côté.
+5. Le texte du jour, puis le bloc « Le message de 18h ». Il touche **Recevoir le message de 18h**. Son téléphone lui demande s'il autorise les notifications ▲ : il touche **Autoriser** ▲. Si rien ne s'affiche, le jeu lui dit où toucher : dans Chrome, l'icône à gauche de l'adresse, puis Notifications. Si la demande disparaît sans qu'il ait répondu, le bouton revient : il le touche de nouveau. Si le bloc dit « Ici, le message de 18h ne peut pas arriver », il continue de jouer et ouvre le jeu après 18h. Écrivez-le-moi le soir même : dans Chrome, c'est à corriger de notre côté.
+
+   Plus tard, ouvert depuis l'icône Elenchos de l'écran d'accueil (étape 6), le jeu n'a pas de barre d'adresse. Il donne alors un autre chemin : garder le doigt sur l'icône Elenchos, toucher ⓘ, puis Notifications.
 6. À la fin de sa première révélation, le jeu lui propose une fois d'ajouter Elenchos à son écran d'accueil. Il touche **Ajouter**, puis confirme dans la fenêtre de Chrome ▲.
 
 Si son lien dit qu'il a déjà servi ou qu'il ne marche plus, envoyez-lui-en un autre : **Le Cercle** › **+ Inviter** › **Envoyer une autre invitation**.
@@ -252,7 +256,11 @@ Si le message n'arrive pas, il ouvre le jeu de lui-même après 18h : la révél
 11. **La porte web tient à l'écran, pas au serveur.** Une demande faite à la main depuis un navigateur, sans l'en-tête que la page envoie, est servie comme l'application : quelqu'un d'habile pourrait y créer un cercle sans invitation. Aucune parade simple n'existe, l'origine se falsifiant aussi ; les limites de débit de la création bornent l'abus. À dire tel quel à Juridique (revue de la fusion, constat 5).
 12. **Les envois par Chrome partagent les connexions à la base des envois d'Apple** (2 connexions, pour 16 envois en parallèle). Sans effet pour un seul joueur dans Chrome ; à revoir si la version navigateur grandit (revue de la fusion, constat 11).
 13. **Pas de bouton « Ouvrir dans Chrome » pour l'instant.** Pour ce public, un bouton vaudrait mieux que des mots, mais certaines fenêtres de messagerie bloqueraient l'ouverture directe de Chrome (hypothèse d'UX), et un bouton qui ne fait rien est pire que pas de bouton. À essayer sur le téléphone du père, avec sa vraie messagerie, avant de le construire (UX).
-14. **« Pour changer d'avis », depuis l'icône de l'écran d'accueil.** Après un refus du message de 18h, le jeu dit : « dans Chrome, touche l'icône à gauche de l'adresse, puis Notifications ». Ouvert depuis l'icône, le jeu n'a pas de barre d'adresse : ce geste n'existe pas. UX propose « garde le doigt sur l'icône Elenchos, touche ⓘ, puis Notifications ». Ce n'est pas établi. D'après les extraits lus par une recherche (les pages elles-mêmes n'ont pas pu être ouvertes d'ici), la documentation de Chrome (web.dev, « WebAPKs on Android ») dit que les autorisations d'une application ainsi installée se changent dans les réglages de Chrome ; celle de Chromium (« Android Web App Architectures ») parle d'autorisations passées de l'application Android au site. Les deux ne disent pas la même chose. Le texte actuel reste. À vérifier sur le téléphone du père : après un refus, depuis l'icône, comment rallumer le message.
+14. **« Pour changer d'avis », depuis l'icône de l'écran d'accueil.** Ouvert depuis l'icône, le jeu n'a pas de barre d'adresse. Il choisit donc sa phrase selon la fenêtre (24 décembre 2026) :
+    - dans un onglet de Chrome : « touche l'icône à gauche de l'adresse, puis Notifications », comme avant, même une fois l'icône posée ;
+    - dans la fenêtre de l'icône : « garde le doigt sur l'icône Elenchos, touche ⓘ, puis Notifications ». Pour la lecture d'écran, ⓘ se lit « Infos sur l'appli ».
+
+    Les mots sont d'UX, relus par le Vérificateur (`docs/etape-6/rapports/message-18h-depuis-l-icone-ux.md`). Le chemin de l'icône vient d'une lecture du code de Chromium (`docs/etape-6/rapports/chrome-depuis-l-icone-notifications.md`). Il est vrai sur Android 13 et suivants. Sur Android 10 à 12, l'interrupteur est celui de Chrome : rien n'est construit pour ces versions tant qu'on ne connaît pas celles des deux téléphones. Le signe ⓘ n'est pas dans la police du jeu : le téléphone le dessine avec la sienne (vu dans Chromium sur un ordinateur). À vérifier sur le téléphone du père : sa version d'Android ; si l'appui long sur l'icône montre ⓘ, puis Notifications ; si le jeu voit l'interrupteur rallumé.
 
 ## Décisions touchées
 

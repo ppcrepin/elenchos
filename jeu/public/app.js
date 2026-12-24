@@ -25,6 +25,7 @@ import * as client from './client.js';
 import { butConnexion, choisirEcran, jetonDuLien } from './ecran.js';
 import { charger, dessiner, oublierLaSession, oublierLeParcours, oublierLesFinsDEffacement } from './ecrans.js';
 import { finirLeRetourDeGoogle, preparerLeRetourDeGoogle } from './ecrans/compte.js';
+import { phrasesDuMessage, rendreLeBoutonDuMessage } from './ecrans/repondre.js';
 import * as natif from './natif.js';
 import { TEXTES } from './textes.js';
 
@@ -39,7 +40,6 @@ import { TEXTES } from './textes.js';
 
 const C = TEXTES.commun;
 const K = TEXTES.compte.connexion;
-const W = TEXTES.web;
 
 // Le signal attendu par secours.js : le script a démarré.
 document.documentElement.dataset.demarre = 'oui';
@@ -525,17 +525,22 @@ async function demarrerDansLeNavigateur(infos, web) {
 }
 
 /** « Recevoir le message de 18h », dans un navigateur : l'accord de Chrome, puis l'abonnement. L'écran ne se fige pas en
- *  attendant Chrome, qui peut ne jamais répondre si sa fenêtre est réduite. @param {PorteWeb} web */
+ *  attendant Chrome, qui peut ne jamais répondre si sa fenêtre est réduite. Au bout de 5 secondes, la ligne qui dit où
+ *  toucher, celle de l'onglet ou celle de l'icône (`phrasesDuMessage`) ; elle part à la réponse, comparée à la phrase
+ *  vraiment posée. Une réponse « à demander » (le bandeau de Chrome ignoré) rend le bouton du bloc (UX,
+ *  message-18h-depuis-l-icone-ux.md, point 4). @param {PorteWeb} web */
 async function recevoirDansLeNavigateur(web) {
   if (memoire.accordEnCours) return;
   memoire.accordEnCours = true;
   vue.message.avis = null;
   rendre();
-  const rien = setTimeout(() => { vue.message.avis = W.message.rienAffiche; rendre(); }, RIEN_AFFICHE_MS);
+  const posee = phrasesDuMessage(web).rienAffiche;
+  const rien = setTimeout(() => { vue.message.avis = posee; rendre(); }, RIEN_AFFICHE_MS);
   try {
     vue.message.accord = await natif.demanderAccordMessages();
     clearTimeout(rien);
-    if (vue.message.avis === W.message.rienAffiche) vue.message.avis = null;
+    if (vue.message.avis === posee) vue.message.avis = null;
+    if (vue.message.accord === 'a_demander') rendreLeBoutonDuMessage();
     if (vue.message.accord === 'accorde') await abonnerLeNavigateur(web, true);
   } catch {
     vue.message.avis = C.erreurs.neutre;

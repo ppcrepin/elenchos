@@ -14,6 +14,12 @@
 // - « Créer mon cercle » n'est pas offert (C11), ni sur l'accueil, ni après un compte inconnu ; Apple non plus (C5) ;
 // - les retours de Google sans code, ou sans garde ; la mise à jour qui dit « recharge la page » (C3) ;
 // - la fenêtre d'accord de Chrome muette (« Rien ne s'est affiché ? »), refusée (le chemin de Chrome) ;
+// - le chemin pour changer d'avis selon la fenêtre (UX, message-18h-depuis-l-icone-ux.md, points 1, 2 et 4 ; relu par
+//   le Vérificateur) : dans un onglet, les phrases de l'onglet, mot pour mot, même une fois l'icône posée ; dans la
+//   fenêtre de l'icône (`display-mode: standalone`, simulé par le harnais), celles de l'icône, aux trois endroits (le
+//   bloc, les Réglages, la ligne des 5 secondes, qui part à la réponse), ⓘ nommé « Infos sur l’appli », et chaque écran
+//   tenu d'un bloc en 360 × 640 ; l'explication courte ; une réponse « à demander » (le bandeau de Chrome ignoré) rend
+//   le bouton, et rien ne s'ouvre sans un nouveau toucher ;
 // - le garde-fou du message de 18h (un abonnement hors de chez Google ; UX, porte-web-garde-fou-ux.md, partie 1) : la
 //   phrase dans le bloc, tout de suite, sans bouton, et dans les Réglages ; l'abonnement retiré, rien d'envoyé ; une
 //   marque refusée par le stockage ; aucun abonnement aux ouvertures suivantes ; un essai à la version suivante ; le jeu
@@ -51,7 +57,7 @@ import {
 import { messageWeb } from '../../src/serveur/message-web.ts';
 import {
   attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, livrerMessage, notificationsAffichees, ouvrirPage,
-  proposerInstallation, toucherLaNotification, verifierEcran, type Demande, type ReglagesWeb, type Taille,
+  proposerInstallation, repondreALAccord, toucherLaNotification, verifierEcran, type Demande, type ReglagesWeb, type Taille,
 } from './harnais.ts';
 
 after(fermerLesNavigateurs);
@@ -322,7 +328,8 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
         await page.getByRole('button', { name: 'Valider' }).click();
         await verifie(page, 'en_attendant');
         tout = await texte(page);
-        contient(tout, ['Le message de 18h', 'Ton téléphone va te demander ton accord.', 'Recevoir le message de 18h']);
+        contient(tout, ['Le message de 18h', 'Pas de relance. Ton téléphone va demander ton accord.', 'Recevoir le message de 18h']);
+        assert.ok(!tout.includes(m('Chaque soir à 18h, un message')), 'l’explication courte (UX, message-18h-depuis-l-icone-ux.md, point 2)');
         await capture(page, taille, '3-message');
         await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
         await attendre(async () => (await texte(page)).includes(m('C’est fait. À 18h.')));
@@ -633,7 +640,7 @@ describe('le message de 18h dans Chrome (C7)', () => {
   const IMPOSSIBLE = 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome. Tu peux jouer quand même : ouvre Elenchos après 18h pour la révélation.';
   const versionDe = (page: Page) => page.evaluate(`document.querySelector('meta[name="elenchos-version-web"]').content`) as Promise<string>;
   const marque = (page: Page) => page.evaluate("localStorage.getItem('elenchos.message-impossible')") as Promise<string | null>;
-  const compte = (page: Page, quoi: 'abonnements' | 'desabonnements') => page.evaluate(`globalThis.__porteWeb.${quoi}`) as Promise<number>;
+  const compte = (page: Page, quoi: 'abonnements' | 'desabonnements' | 'demandes') => page.evaluate(`globalThis.__porteWeb.${quoi}`) as Promise<number>;
   const leBloc = (page: Page) => page.locator('.box', { hasText: 'Le message de 18h' });
   const interrupteurDuMessage = (page: Page) => page.getByRole('switch', { name: 'Recevoir le message de 18h' });
   const versLesReglages = async (page: Page) => {
@@ -863,6 +870,179 @@ describe('le message de 18h dans Chrome (C7)', () => {
       // L'écran ne se fige pas : les onglets répondent.
       await o.page.getByRole('button', { name: 'Moi' }).click();
       await attendreEcran(o.page, 'moi');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  // Le chemin pour changer d'avis, selon la fenêtre (UX, message-18h-depuis-l-icone-ux.md ; Vérificateur,
+  // message-18h-depuis-l-icone-verificateur.md). Les phrases, mot pour mot : un changement de mot se décide, il ne passe
+  // pas en douce.
+  const ONGLET = {
+    refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
+    rienAffiche: 'Rien ne s’est affiché ? Touche l’icône à gauche de l’adresse, puis Notifications.',
+  };
+  const ICONE = {
+    refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
+    rienAffiche: 'Rien ne s’est affiché ? Garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
+  };
+  const EXPLICATION = 'Pas de relance. Ton téléphone va demander ton accord.';
+  /** Les phrases d'un bloc (le bloc du message, ou la partie « Message de 18h » des Réglages), telles qu'elles se lisent
+   *  à l'écran, les espaces insécables ramenées à de simples espaces, majuscules comprises. */
+  const phrases = (page: Page, ou: 'bloc' | 'reglages') => page.evaluate(`(() => {
+    const n = (s) => s.replace(/[\\u00a0\\u202f]/g, ' ').replace(/\\s+/g, ' ').trim();
+    const zone = ${JSON.stringify(ou)} === 'bloc'
+      ? Array.from(document.querySelectorAll('section.ecran .box')).find((b) => b.textContent.includes('Le message de 18h'))
+      : document.querySelector('section.ecran');
+    return zone ? Array.from(zone.querySelectorAll('p')).map((p) => n(p.innerText)).filter((x) => x !== '') : [];
+  })()`) as Promise<string[]>;
+  /** ⓘ nommé pour la lecture d'écran, autant de fois que la phrase l'écrit, et rien d'autre sous ce nom. */
+  const infosNommees = async (page: Page, combien: number) => {
+    assert.equal(await page.getByRole('img', { name: 'Infos sur l’appli', exact: true }).count(), combien, 'ⓘ, « Infos sur l’appli »');
+    const balises = await page.locator('section.ecran span[role="img"]').evaluateAll((l) => l.map((e) => e.outerHTML));
+    assert.deepEqual(balises, Array(combien).fill('<span role="img" aria-label="Infos sur l’appli">ⓘ</span>'));
+  };
+  /** D-112 : l'écran tient d'un bloc en 360 × 640, sans défiler, ni la page, ni une zone de l'écran ; la fenêtre remise
+   *  ensuite. Rend les défauts, la hauteur occupée par l'écran (pour le rapport), et, pour une phrase donnée, le nombre de
+   *  ses lignes et si elle se lit en entier sans défiler. */
+  const tientEn360 = async (page: Page, phrase: string | null = null): Promise<{ defauts: string[]; hauteur: number; lignes: number; visible: boolean }> => {
+    const avant = page.viewportSize();
+    await page.setViewportSize({ width: 360, height: 640 });
+    try {
+      await page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(undefined))))');
+      return await page.evaluate(`(() => {
+        const d = [];
+        const s = document.scrollingElement;
+        if (s && s.scrollHeight > s.clientHeight + 1) d.push('la page défile : ' + s.scrollHeight + ' / ' + s.clientHeight);
+        for (const e of document.querySelectorAll('section.ecran, section.ecran *')) {
+          const y = getComputedStyle(e).overflowY;
+          if ((y === 'auto' || y === 'scroll') && e.scrollHeight > e.clientHeight + 1) d.push(e.className + ' défile : ' + e.scrollHeight + ' / ' + e.clientHeight);
+        }
+        const b = document.querySelector('section.ecran')?.getBoundingClientRect();
+        if (b && (b.bottom > innerHeight + 1 || b.top < -1)) d.push('l’écran sort de la fenêtre : ' + Math.round(b.bottom) + ' / ' + innerHeight);
+        const tout = Array.from(document.querySelectorAll('section.ecran *')).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
+        const n = (x) => x.replace(/[\\u00a0\\u202f]/g, ' ').replace(/\\s+/g, ' ').trim();
+        const cherchee = ${JSON.stringify(phrase)};
+        const p = cherchee === null ? null : Array.from(document.querySelectorAll('section.ecran p')).find((e) => n(e.innerText) === cherchee);
+        let lignes = 0;
+        let visible = false;
+        if (p) {
+          const r = p.getBoundingClientRect();
+          lignes = Math.round(r.height / parseFloat(getComputedStyle(p).lineHeight));
+          const corps = p.closest('.corps')?.getBoundingClientRect();
+          visible = r.top >= 0 && r.bottom <= Math.min(innerHeight, corps ? corps.bottom : innerHeight) + 0.5;
+        }
+        return { defauts: d, hauteur: Math.round(tout), lignes, visible };
+      })()`) as { defauts: string[]; hauteur: number; lignes: number; visible: boolean };
+    } finally {
+      if (avant !== null) await page.setViewportSize(avant);
+    }
+  };
+  /** Les mesures en 360 × 640, écrites pour le rapport si `ELENCHOS_MESURES` le demande. La phrase se lit en entier sans
+   *  défiler. Au compte à rebours, rien ne défile. Les Réglages du navigateur, eux, défilent déjà au repos en 360 × 640,
+   *  sans aucune phrase du message (880 px pour 576 sous le titre, mesuré le 24 décembre 2026) : ce n'est pas l'objet de
+   *  ces phrases, et la partie « Message de 18h » est en haut ; là, seule la phrase compte. */
+  const mesurer = async (page: Page, nom: string, phrase: string, ecran: 'attente' | 'reglages') => {
+    const r = await tientEn360(page, phrase);
+    if (process.env.ELENCHOS_MESURES) {
+      console.log(`MESURE ${nom} : ${r.hauteur} px sur 640 ; la phrase sur ${r.lignes} ligne(s), ${r.visible ? 'visible' : 'CACHÉE'}${r.defauts.length > 0 ? ' ; ' + r.defauts.join(' ; ') : ''}`);
+    }
+    assert.ok(r.visible, `${nom} : « ${phrase} » se lit sans défiler, en 360 × 640`);
+    if (ecran === 'attente') assert.deepEqual(r.defauts, [], `${nom}, 360 × 640`);
+  };
+  /** Le bloc touché, la fenêtre d'accord retenue : au bout de 5 secondes, la ligne qui dit où toucher ; puis le refus. Les
+   *  phrases du bloc, et celles des Réglages ensuite. */
+  const ligneDesCinqSecondesPuisRefus = async (web: ReglagesWeb, attendues: typeof ONGLET, mesures: boolean) => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'retenues', ...web } });
+    try {
+      const page = o.page;
+      await verifie(page, 'en_attendant');
+      assert.deepEqual(await phrases(page, 'bloc'), [EXPLICATION], 'l’explication courte, seule');
+      if (mesures) await mesurer(page, 'attente, avant le toucher (l’explication)', EXPLICATION, 'attente');
+      await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
+      await attendre(async () => (await phrases(page, 'bloc')).includes(attendues.rienAffiche), 9000);
+      assert.deepEqual(await phrases(page, 'bloc'), [EXPLICATION, attendues.rienAffiche], 'la ligne des 5 secondes');
+      await infosNommees(page, attendues.rienAffiche.includes('ⓘ') ? 1 : 0);
+      assert.deepEqual(await verifierEcran(page), []);
+      if (mesures) { await mesurer(page, 'attente, la ligne des 5 secondes', attendues.rienAffiche, 'attente'); await capture(page, 'android360', 'icone-rien-affiche'); }
+      // La réponse arrive : la ligne posée part (app.js la compare à la phrase vraiment posée), le refus prend sa place.
+      await repondreALAccord(page, 'denied');
+      await attendre(async () => (await phrases(page, 'bloc')).includes(attendues.refuse));
+      assert.deepEqual(await phrases(page, 'bloc'), [attendues.refuse], 'le refus, et la ligne des 5 secondes partie');
+      await infosNommees(page, attendues.refuse.includes('ⓘ') ? 1 : 0);
+      assert.deepEqual(await verifierEcran(page), []);
+      if (mesures) { await mesurer(page, 'attente, le refus', attendues.refuse, 'attente'); await capture(page, 'android360', 'icone-refus'); }
+      // Les Réglages : la phrase à la place de l'interrupteur.
+      await versLesReglages(page);
+      assert.ok((await phrases(page, 'reglages')).includes(attendues.refuse), (await phrases(page, 'reglages')).join(' | '));
+      assert.equal(await interrupteurDuMessage(page).count(), 0, 'pas d’interrupteur');
+      await infosNommees(page, attendues.refuse.includes('ⓘ') ? 1 : 0);
+      if (mesures) { await mesurer(page, 'Réglages, le refus', attendues.refuse, 'reglages'); await capture(page, 'android360', 'icone-reglages-refus'); }
+      assert.deepEqual(srv.corpsDe('POST /api/abonnement/web'), []);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  };
+
+  test('dans un onglet : les phrases de l’onglet, mot pour mot, aux trois endroits ; la ligne des 5 secondes part à la réponse', async () => {
+    await ligneDesCinqSecondesPuisRefus({}, ONGLET, true);
+  });
+
+  test('dans un onglet, l’icône déjà posée : toujours les phrases de l’onglet, qui a sa barre d’adresse', async () => {
+    // `icone.installee()` est vraie ici : ce n'est pas elle qui choisit (recherche, chrome-depuis-l-icone-notifications.md, 1.5).
+    await ligneDesCinqSecondesPuisRefus({ stockage: { 'elenchos.icone': 'installee' } }, ONGLET, false);
+  });
+
+  test('dans la fenêtre de l’icône : les phrases de l’icône aux trois endroits, ⓘ nommé ; chaque écran tient en 360 × 640', async () => {
+    await ligneDesCinqSecondesPuisRefus({ depuisLIcone: true }, ICONE, true);
+  });
+
+  test('dans la fenêtre de l’icône, depuis les Réglages : la ligne des 5 secondes sous l’interrupteur, en 360 × 640 ; « default » l’efface', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'retenues', depuisLIcone: true } });
+    try {
+      const page = o.page;
+      await verifie(page, 'en_attendant');
+      await versLesReglages(page);
+      await interrupteurDuMessage(page).click();
+      await attendre(async () => (await phrases(page, 'reglages')).includes(ICONE.rienAffiche), 9000);
+      await infosNommees(page, 1);
+      assert.deepEqual(await verifierEcran(page), []);
+      await mesurer(page, 'Réglages, la ligne des 5 secondes', ICONE.rienAffiche, 'reglages');
+      await capture(page, 'android360', 'icone-reglages-rien-affiche');
+      await repondreALAccord(page, 'default');
+      await attendre(async () => !(await phrases(page, 'reglages')).includes(ICONE.rienAffiche));
+      assert.equal(await interrupteurDuMessage(page).getAttribute('aria-checked'), 'false', 'rien n’est décidé : l’interrupteur reste éteint');
+      await infosNommees(page, 0);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('une réponse « à demander » (le bandeau de Chrome ignoré) : le bloc revient à l’explication et au bouton ; rien ne s’ouvre sans un nouveau toucher', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'retenues' } });
+    try {
+      const page = o.page;
+      await verifie(page, 'en_attendant');
+      await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
+      await repondreALAccord(page, 'default');
+      await leBloc(page).getByRole('button', { name: 'Recevoir le message de 18h' }).waitFor();
+      assert.deepEqual(await phrases(page, 'bloc'), [EXPLICATION], 'l’état d’avant le toucher, sans mot nouveau');
+      assert.deepEqual(await verifierEcran(page), []);
+      await new Promise((r) => setTimeout(r, 300));
+      assert.equal(await compte(page, 'demandes'), 1, 'aucune demande sans toucher');
+      // Un nouveau toucher : une nouvelle demande, et cette fois l'accord.
+      await leBloc(page).getByRole('button', { name: 'Recevoir le message de 18h' }).click();
+      await repondreALAccord(page, 'granted');
+      await attendre(async () => (await texte(page)).includes(m('C’est fait. À 18h.')));
+      assert.equal(await compte(page, 'demandes'), 2);
+      await attendre(() => srv.corpsDe('POST /api/abonnement/web').length === 1);
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();

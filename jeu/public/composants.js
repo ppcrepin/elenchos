@@ -145,7 +145,7 @@ export const rule = () => h('hr', { classe: 'rule' });
 export const boite = (contenu) => bloc('box', contenu);
 /** Les trois lignes d'un texte. @param {readonly string[]} l */
 export const lignes = (l) => h('div', { classe: 'lines' }, l.map((x) => h('span', null, x)));
-/** Une ligne d'avis, lue par VoiceOver dès qu'elle change. @param {string | null} s */
+/** Une ligne d'avis, lue par VoiceOver dès qu'elle change. @param {Enfant} s */
 export const avis = (s) => h('p', { classe: 'avis-ligne', role: 'status' }, s ?? '');
 
 // ---------------------------------------------------------------------------------------------------------------

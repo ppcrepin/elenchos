@@ -569,7 +569,10 @@ if (typeof window !== 'undefined') {
   });
 }
 
-/** Elenchos s'ouvre-t-il déjà depuis son icône ? */
+/** Elenchos s'ouvre-t-il depuis son icône, dans la fenêtre de Chrome sans barre d'adresse ? Ce test décrit la fenêtre,
+ *  pas le chemin d'entrée : un lien du jeu peut aussi s'ouvrir dans cette fenêtre, une fois l'icône posée. Les phrases du
+ *  message de 18h le lisent (ecrans/repondre.js, `phrasesDuMessage`) ; pas `ICONE.installee()`, vraie aussi dans un onglet
+ *  une fois l'icône posée, où la barre d'adresse est là (recherche, chrome-depuis-l-icone-notifications.md, 1.5). */
 function depuisLIcone() {
   return window.matchMedia('(display-mode: standalone)').matches;
 }
@@ -618,5 +621,5 @@ const ICONE = Object.freeze({
 /** Les gestes que seul le navigateur sait faire (type `PorteWeb`, public/ecrans/type.js). @type {PorteWeb} */
 const PORTE_WEB = Object.freeze({
   messagesPossibles, messageImpossible, abonnement, desabonner, navigateurDeconnecte, surJetonRetire, garderPourGoogle, retourDeGoogle, versLApplication,
-  recharger, telecharger, horsDeChrome, icone: ICONE,
+  recharger, telecharger, horsDeChrome, depuisLIcone, icone: ICONE,
 });

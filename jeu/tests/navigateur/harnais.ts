@@ -120,8 +120,14 @@ export type ReglagesWeb = {
   /** La fabrication minimale écrite par le serveur dans la page (C1) ; 0 par défaut. */
   fabrication?: number;
   /** La fenêtre d'accord de Chrome : déjà accordé (`accordees`) ; à demander, puis accordé (`a_demander`, par défaut) ou
-   *  refusé (`refusees`) ; ou jamais de réponse, la fenêtre réduite à une icône (`muettes`). */
-  notifications?: 'accordees' | 'a_demander' | 'refusees' | 'muettes';
+   *  refusé (`refusees`) ; ou jamais de réponse, la fenêtre réduite à une icône (`muettes`) ; ou une réponse que le test
+   *  donne quand il veut (`retenues`) : `repondreALAccord(page, 'granted' | 'denied' | 'default')`. « default » est la
+   *  réponse du bandeau de Chrome 155 ignoré (recherche, chrome-depuis-l-icone-notifications.md, 1.4). */
+  notifications?: 'accordees' | 'a_demander' | 'refusees' | 'muettes' | 'retenues';
+  /** La fenêtre de l'icône de l'écran d'accueil, sans barre d'adresse : `matchMedia('(display-mode: standalone)')` y
+   *  répond vrai (natif-web.js, `depuisLIcone`). Chromium n'émule pas ce mode (essayé par son protocole,
+   *  `Emulation.setEmulatedMedia`, le 24 décembre 2026 : accepté, sans effet) : le faux le pose avant la page. */
+  depuisLIcone?: boolean;
   /** La page de Google. Avec le répondeur : elle mène à /jouer/connexion#code={code}, ou à /jouer/connexion sans code
    *  (`code: null`), comme le serveur. Avec le vrai serveur : elle lit l'adresse que le serveur a faite (`state`, `nonce`,
    *  `redirect_uri`), demande au test le code à rendre (`preparer`, qui le donne au faux Google du serveur ; null : le
@@ -425,7 +431,7 @@ async function serveurWeb(o: { repondeur: Repondeur; fabrication: number; demand
  *  Google), et la fenêtre d'accord de Chrome. `globalThis.__porteWeb` les compte, et garde la clé d'envoi reçue (`cle`). */
 function fauxDuNavigateur(notifications: NonNullable<ReglagesWeb['notifications']>, abonnement: ReglagesWeb['abonnement'] | undefined, muet: boolean): string {
   return `(() => {
-  const compte = globalThis.__porteWeb = { abonnements: 0, desabonnements: 0, demandes: 0, installations: 0, cle: null };
+  const compte = globalThis.__porteWeb = { abonnements: 0, desabonnements: 0, demandes: 0, installations: 0, cle: null, repondre: null };
   const donne = ${JSON.stringify(abonnement ?? null)};
   const muet = ${JSON.stringify(muet)};
   let actuel = null;
@@ -460,6 +466,9 @@ function fauxDuNavigateur(notifications: NonNullable<ReglagesWeb['notifications'
     Notification.requestPermission = () => {
       compte.demandes += 1;
       if (reglage === 'muettes') return new Promise(() => {});
+      if (reglage === 'retenues') {
+        return new Promise((r) => { compte.repondre = (x) => { etat = x; compte.repondre = null; r(x); }; });
+      }
       etat = reglage === 'a_demander' ? 'granted' : 'denied';
       return Promise.resolve(etat);
     };
@@ -527,6 +536,16 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
     return route.abort('blockedbyclient');
   });
   await contexte.addInitScript({ content: fauxDuNavigateur(w.notifications ?? 'a_demander', w.abonnement, w.desabonnementMuet === true) });
+  if (w.depuisLIcone) {
+    await contexte.addInitScript({ content: `(() => {
+  const vrai = window.matchMedia.bind(window);
+  window.matchMedia = (q) => {
+    const r = vrai(q);
+    if (String(q).replace(/\\s+/g, '') !== '(display-mode:standalone)') return r;
+    return Object.create(r, { matches: { value: true }, media: { value: String(q) } });
+  };
+})();` });
+  }
   if (w.sourdeAuStockage) await contexte.addInitScript({ content: "addEventListener('storage', (e) => e.stopImmediatePropagation(), true)" });
   const page = await contexte.newPage();
   const rangees = { ...(w.jeton === undefined ? {} : { 'elenchos.jeton': w.jeton }), ...w.stockage };
@@ -574,6 +593,12 @@ export async function livrerMessage(o: PageOuverte, contenu: unknown): Promise<v
   }
   await cdp.send('ServiceWorker.deliverPushMessage', { origin: o.adresse, registrationId: id, data: typeof contenu === 'string' ? contenu : JSON.stringify(contenu) });
   await cdp.detach();
+}
+
+/** La réponse de la fenêtre d'accord, avec `notifications: 'retenues'` : attend que la page l'ait demandée, puis la donne. */
+export async function repondreALAccord(page: Page, etat: 'granted' | 'denied' | 'default'): Promise<void> {
+  await page.waitForFunction('typeof globalThis.__porteWeb.repondre === "function"');
+  await page.evaluate(`globalThis.__porteWeb.repondre(${JSON.stringify(etat)})`);
 }
 
 /** Les notifications affichées par le service worker de /jouer/. */

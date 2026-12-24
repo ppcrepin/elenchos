@@ -34,6 +34,7 @@ import { avis, btn1, btn2, ecran, feuille, h, label, lien, p, retour, small, t, 
 import * as natif from '../natif.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
+import { infosNommees, phrasesDuMessage } from './repondre.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
 /** @typedef {import('./type.js').Gestes} Gestes */
@@ -477,12 +478,13 @@ function dessinerReglages(vue, g, r, onglets) {
   const inactif = vue.occupe || memoire.occupe;
   const m = vue.message;
   // La porte web : le garde-fou de natif-web.js ; la phrase à la place de l'interrupteur (UX, porte-web-garde-fou-ux.md).
+  // Après un refus, le chemin pour changer d'avis selon la fenêtre, onglet ou icône (ecrans/repondre.js).
   const blocMessage = !m.disponible ? null : [
     label(t(R.messageDe18h)),
     g.web && g.web.messageImpossible() ? p(t(W.message.impossible))
-      : m.accord === 'refuse' && !m.abonne ? p(t(g.web ? W.message.refuse : REP.message.refuse))
+      : m.accord === 'refuse' && !m.abonne ? p(infosNommees(t(g.web ? phrasesDuMessage(g.web).refuse : REP.message.refuse)))
         : interrupteur(R.recevoirMessage, messageAllume(vue, r), () => basculerMessage(vue, g), inactif),
-    m.avis !== null ? avis(m.avis) : null,
+    m.avis !== null ? avis(infosNommees(m.avis)) : null,
   ];
   return ecran({
     nom: 'reglages', onglets,

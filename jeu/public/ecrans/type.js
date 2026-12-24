@@ -79,6 +79,7 @@
  *   recharger: () => void,
  *   telecharger: (nom: string, contenu: string) => boolean,
  *   horsDeChrome: () => HorsDeChrome,
+ *   depuisLIcone: () => boolean,
  *   icone: {
  *     proposable: () => boolean,
  *     noterProposee: () => void,
