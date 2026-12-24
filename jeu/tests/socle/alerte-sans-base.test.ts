@@ -99,7 +99,7 @@ test('ALERTE_PORTEUR : la forme d’« Emporter mes données », guillemets tol�
 });
 
 test('le journal : les mots de l’alerte dans ses listes fermées ; la règle de Juridique dans le commentaire de `typeErreur`', () => {
-  for (const detail of ['alerte envoyee', 'alerte sans compte', 'alerte sans appareil', 'abonnement retire', 'abonnement web retire',
+  for (const detail of ['alerte envoyee', 'alerte sans compte', 'alerte sans envoyeur', 'alerte sans appareil', 'abonnement retire', 'abonnement web retire',
     'service refuse', 'envoi interrompu'] as const satisfies readonly Detail[]) {
     assert.deepEqual(assainir({ evenement: 'alerte', detail, manquants: [REGLAGE_ALERTE] }),
       { evenement: 'alerte', detail, manquants: [REGLAGE_ALERTE] }, detail);

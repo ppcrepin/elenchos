@@ -371,10 +371,21 @@ for (const mode of ['roles', 'repli'] as const) {
         { evenement: 'alerte', detail: 'abonnement web retire', statut: 410 },
         { evenement: 'alerte', detail: 'alerte envoyee', nombre: 2 },
       ]);
-      // Sans envoyeur ni porte web, ce serveur ne lit aucun appareil : la ligne le dit.
+      // Sans envoyeur ni porte web, ce serveur ne lit aucun appareil : la ligne le dit, comme l'essai (revue de code du
+      // douzième tour, remarque 4). Avec un envoyeur, un compte sans appareil : « sans appareil ».
       const debut2 = lignes.length;
       await alerte().verifier('2026-11-17', () => true);
-      assert.deepEqual(lignesDe(debut2), [{ evenement: 'alerte', detail: 'alerte sans appareil' }]);
+      const nu = await nouveauJoueur(base, 'Nu-K12', 'N');
+      await base.admin.query('UPDATE joueur SET cree_le = $2 WHERE id = $1', [nu.id, '2026-10-16T17:42:14.250400Z']);
+      await base.admin.query('DELETE FROM abonnement WHERE joueur_id = $1', [nu.id]);
+      identifiants.push(nu.id, nu.abonnement, nu.sessionId, nu.jeton);
+      const appleDeNu = fauxApple();
+      await alerte({ envoyeur: appleDeNu.e, web: fauxWeb().web, creeLe: new Date('2026-10-16T17:42:14.250Z') }).verifier('2026-12-02', () => true);
+      assert.equal(appleDeNu.envoyes.length, 0);
+      assert.deepEqual(lignesDe(debut2), [
+        { evenement: 'alerte', detail: 'alerte sans envoyeur' },
+        { evenement: 'alerte', detail: 'alerte sans appareil' },
+      ]);
     });
 
     test('coupé entre la marque et l’envoi : rien ne part ; le planificateur passe bien « coupé » à l’alerte', async () => {

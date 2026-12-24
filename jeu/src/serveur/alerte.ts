@@ -196,6 +196,11 @@ export function creerAlerte(d: DependancesAlerte): Alerte {
           ...(c.nombre === undefined ? {} : { nombre: c.nombre }) });
         return;
       }
+      // Sans envoyeur, ce serveur ne lit aucun appareil : la ligne le dit, comme l'essai, plutôt que « sans appareil ».
+      if (d.envoyeur === null && web === null) {
+        d.journal.ecrire({ evenement: 'alerte', detail: 'alerte sans envoyeur' });
+        return;
+      }
       if (c.appareils.length + c.navigateurs.length === 0) {
         d.journal.ecrire({ evenement: 'alerte', detail: 'alerte sans appareil' });
         return;
