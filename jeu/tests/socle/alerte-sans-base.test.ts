@@ -8,7 +8,9 @@
 //   signalé par les réglages (principal.ts le nomme) ; illisible, il l'est, par son nom ;
 // - le journal : ses mots dans les listes fermées ; la règle de Juridique dans le commentaire de `typeErreur` ;
 // - l'outil d'essai : il ne se lance qu'à partir de 18h30, heure de Paris, aussi les jours de changement d'heure ;
-//   avant, il ne lit rien ; ses phrases ne portent ni pseudo, ni numéro, ni date.
+//   avant, il ne lit rien ; ses phrases ne portent ni pseudo, ni numéro, ni date ;
+// - le démarrage : principal.ts branche l'alerte, avec le réglage du porteur, l'envoyeur d'Apple et la porte web, et
+//   le planificateur l'appelle (lu dans le fichier).
 // Joué aussi au moment de la construction chez Scalingo (`npm run build`) : ni base, ni réseau.
 
 import assert from 'node:assert/strict';
@@ -145,4 +147,51 @@ test('l’outil d’essai : ses phrases, au singulier et au pluriel ; ni pseudo,
     assert.ok(!/'/.test(phrase), `apostrophes typographiques : ${phrase}`);
     assert.ok(!/[0-9]/.test(phrase.replace('18h30', '').replace('{n}', '')), `aucun chiffre : ${phrase}`);
   }
+});
+
+/** Les arguments d'un appel `nom({ … })` de principal.ts, un par entrée, sans les commentaires, les blancs réduits à un
+ *  espace : ce que le démarrage passe vraiment, lu dans le fichier (comme le texte de `typeErreur`, plus haut). */
+function argumentsDe(source: string, nom: string): string[][] {
+  const appels: string[][] = [];
+  for (let i = source.indexOf(`${nom}({`); i !== -1; i = source.indexOf(`${nom}({`, i + 1)) {
+    const parts: string[] = [];
+    let profondeur = 0;
+    let courant = '';
+    for (let k = i + nom.length + 1; k < source.length; k++) {
+      const car = source[k] as string;
+      if (car === '/' && source[k + 1] === '/') { k = source.indexOf('\n', k) - 1; continue; }
+      if ('([{'.includes(car)) profondeur++;
+      if (')]}'.includes(car)) profondeur--;
+      if (profondeur === 0) break;
+      if (profondeur === 1 && (car === ',' || car === '{')) {
+        if (car === ',') parts.push(courant);
+        courant = '';
+        continue;
+      }
+      courant += car;
+    }
+    parts.push(courant);
+    appels.push(parts.map((p) => p.replace(/\s+/g, ' ').trim()).filter((p) => p !== ''));
+  }
+  return appels;
+}
+
+test('le démarrage branche l’alerte : le réglage du porteur, l’envoyeur d’Apple, la porte web, et le planificateur l’appelle', () => {
+  // Une alerte débranchée ne se voit que le jour d'une panne ; un démarrage en local n'a pas d'envoyeur d'Apple, il ne
+  // verrait pas l'alerte branchée sans lui. On lit donc principal.ts (revue de code du douzième tour, constat 3).
+  const source = readFileSync(join(import.meta.dirname, '..', '..', 'src', 'serveur', 'principal.ts'), 'utf8');
+  const porteWeb = '...(config.voieWeb && envoyeurWeb ? { web: { envoyeur: envoyeurWeb, adressePublique: config.adressePublique } } : {})';
+  assert.match(source, /^import \{ creerAlerte \} from '\.\/alerte\.ts';$/m);
+  assert.deepEqual(argumentsDe(source, 'creerAlerte'), [[
+    'pools: { envoi: pools.envoi, menage: pools.menage }', 'creeLe: config.alertePorteur', 'envoyeur', 'journal', porteWeb,
+  ]], 'l’alerte : le compte du réglage, les mêmes envoyeurs que le soir');
+  const planificateur = argumentsDe(source, 'creerPlanificateur');
+  assert.equal(planificateur.length, 1);
+  for (const attendu of ['alerte: alerte.verifier', 'envoyeur', porteWeb]) {
+    assert.ok(planificateur[0]?.includes(attendu), `le planificateur reçoit « ${attendu} »`);
+  }
+  assert.match(source, /const alerte = creerAlerte\(\{/);
+  // L'envoyeur passé à l'alerte est celui d'Apple, le seul nommé `envoyeur`, jamais réaffecté.
+  assert.match(source, /^ {2}const envoyeur = config\.apns && config\.enLigne \? creerEnvoyeurApns\(\{ \.\.\.config\.apns, horloge \}\) : null;$/m);
+  assert.equal(source.match(/\benvoyeur\s*=[^=>]/g)?.length, 1, 'une seule affectation de `envoyeur`');
 });
