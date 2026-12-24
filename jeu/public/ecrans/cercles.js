@@ -433,6 +433,10 @@ export async function chargerCercle(_vue, g) {
   // une réponse lente arrivée après l'échec d'une relecture plus récente n'est plus jetée (revue de la phase 11,
   // constat 2). Rangé après une panne, il la remplace, et la main ira à son titre ; rangé après « pas encore servi », il
   // le remplace aussi (revue de la phase 12, constat 1).
+  // Ce que vit le joueur, gardé tel quel et à trancher par UX (revue de la phase 12, remarque 1) : une lecture ancienne
+  // réussie remplace un « introuvable » plus récent. Le joueur voit « Bientôt ici », puis, la réponse ancienne arrivée,
+  // son cercle, comme si Le Cercle était servi ; la lecture suivante remontrera « Bientôt ici » si le serveur le dit
+  // encore.
   if (choisi !== memoire.choisi || lecture < cercleRange) return;
   cercleRange = lecture;
   memoire.pasEncoreServi = false;
