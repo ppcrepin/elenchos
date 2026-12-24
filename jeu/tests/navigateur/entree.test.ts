@@ -946,8 +946,8 @@ describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur u
       });
     }
 
-    // La vraie carte d'accord (revue de code du lot A, constat 5) : mesurée à 46 px de reste en 375 × 667 et 51 px en
-    // 360 × 640 ; le test le prouve à la plus petite taille aussi.
+    // La vraie carte d'accord (revue de code du lot A, constat 5) : mesurée le 24 décembre 2026 à 69 px vraiment libres
+    // en 375 × 667 (zone sûre du haut de 20 px) et 51 px en 360 × 640 ; le test le prouve à la plus petite taille aussi.
     test(`${theme} : en 360 × 640, la vraie carte d’accord, rien sous le pli, le bouton en bas`, async () => {
       const lien = { ...OUVERT, invitant: JB, premierTexte: LONG };
       const srv = serveur({ lien, mode: lien.mode });
