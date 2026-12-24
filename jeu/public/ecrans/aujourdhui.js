@@ -6,7 +6,9 @@
 //   « repondre »      ecrans/repondre.js (2-6)
 //   « en_attendant »  ecrans/repondre.js (2-6)
 // Tant que le serveur ne sert pas encore Aujourd'hui (`introuvable` : ses parties ne sont pas construites), l'onglet
-// montre l'écran provisoire d'un compte.
+// montre l'écran provisoire d'un compte. Quand Aujourd'hui ne vient pas (le serveur muet, ou une erreur), et que rien
+// n'en est su, il montre l'état du système, « Elenchos ne répond pas. Réessaie dans un moment. », avec « Réessayer »,
+// comme les autres écrans entiers (revue de code du cinquième tour du lot A, remarque 7).
 // La ligne « Finir / Revoir la révélation › » (E3) se pose ici, en haut des trois étapes, une seule fois pour toutes
 // (ajout de 2-7 : ecrans/revelation.js, `ligneRevelation`).
 // Ajouts du 23 décembre 2026 (docs/etape-6/rapports/premier-jour-direction-artistique.md, partie 1 ; premier-jour-ux.md,
@@ -15,7 +17,7 @@
 // docs/etape-6/rapports/aujourdhui-revu-ux-da.md, parties 1.3 et 1.4) : la troisième station dit « Révélation » ou
 // « Nouveau texte », « 18h » dans son rond ; la ligne de la révélation passe à droite de l'en-tête.
 
-import { repere } from '../composants.js';
+import { btn1, ecran, repere, titre } from '../composants.js';
 import { POINT_ONGLET } from '../onglets.js';
 import { TEXTES } from '../textes.js';
 import { avancerBandeauCree } from './cercles.js';
@@ -31,13 +33,16 @@ import { provisoire } from './socle.js';
 /** @typedef {import('../../src/contrat.ts').Aujourdhui} Aujourdhui */
 /** @typedef {import('../../src/contrat.ts').Horloge} Horloge */
 
-const { deviner: D } = TEXTES;
+const { deviner: D, commun: C } = TEXTES;
 
 /** La dernière réponse d'Aujourd'hui, et le moment de sa réception (pour le compte à rebours, CONTRAT.md, partie 3). */
 const memoire = {
   /** @type {{ aujourdhui: Aujourdhui, horloge: Horloge, recuA: number } | null} */
   reponse: null,
   pasEncoreServi: false,
+  /** La dernière demande d'Aujourd'hui n'a pas abouti : le serveur n'a pas répondu, ou a répondu par une erreur (une
+   *  panne, trop de demandes). Sans réponse gardée, l'onglet le dit ; avec une, le dernier état connu reste. */
+  panne: false,
   /** Le serveur a refusé Aujourd'hui (`etape_incorrecte`, `non_connecte`) : la réponse gardée n'est plus sûre, le point
    *  de l'onglet s'éteint jusqu'à la prochaine réponse. Sans réseau, rien ne change : le dernier état connu reste. */
   refuse: false,
@@ -68,7 +73,11 @@ async function demander(g) {
 /** Range une réponse d'Aujourd'hui, qu'elle vienne de l'onglet ou du point. Rend vrai si l'état est à relire (un refus).
  *  @param {Awaited<ReturnType<typeof demander>>['r']} r */
 function ranger(r) {
-  if (!r.joint) return false;
+  if (!r.joint) {
+    memoire.panne = true;
+    return false;
+  }
+  memoire.panne = false;
   if (r.reponse.ok) {
     memoire.reponse = { aujourdhui: r.reponse.donnees, horloge: r.reponse.horloge, recuA: performance.now() };
     memoire.pasEncoreServi = false;
@@ -79,6 +88,8 @@ function ranger(r) {
   } else if (r.reponse.erreur === 'etape_incorrecte' || r.reponse.erreur === 'non_connecte') {
     memoire.refuse = true;
     return true;
+  } else {
+    memoire.panne = true;
   }
   return false;
 }
@@ -95,6 +106,7 @@ export async function chargerAujourdhui(_vue, g) {
 export function oublierAujourdhui() {
   memoire.reponse = null;
   memoire.pasEncoreServi = false;
+  memoire.panne = false;
   memoire.refuse = false;
   memoire.demandeA = null;
   memoire.numero++;
@@ -174,6 +186,22 @@ function prendreLeRetourDuDefi() {
   return typeof phrase === 'string' && phrase !== '' ? phrase : null;
 }
 
+/**
+ * Aujourd'hui n'est pas venu, et rien n'en est su : l'état du système, et « Réessayer », qui relit l'état, puis
+ * Aujourd'hui (socle.js, `injoignable`, avec la barre des onglets : Le Cercle et Moi restent). Le message du réseau,
+ * s'il dit la même phrase, la montre seul : le titre reste pour VoiceOver, comme sur les trois étapes.
+ * @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets
+ */
+function enPanne(vue, g, onglets) {
+  const e = ecran({
+    nom: 'aujourdhui', onglets,
+    corps: [titre(C.reseau.injoignable)],
+    bas: btn1(C.reseau.reessayer, () => void g.actualiser(), { inactif: vue.occupe }),
+  });
+  if (vue.affichage.bandeau === 'injoignable') e.querySelector('h1')?.classList.add('cache-a-l-oeil');
+  return e;
+}
+
 /** @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets */
 export function ongletAujourdhui(vue, g, onglets) {
   // Le défi d'un joueur inscrit, ouvert par la ligne « Défi de {pseudo} à finir › », prend la place de l'onglet jusqu'à
@@ -181,6 +209,7 @@ export function ongletAujourdhui(vue, g, onglets) {
   const defi = ecranDuDefiOuvert(vue, g);
   if (defi !== null) return defi;
   const r = memoire.reponse;
+  if (r === null && memoire.panne && !memoire.pasEncoreServi) return avecLaLigneDuDefi(vue, g, enPanne(vue, g, onglets));
   if (r === null) return avecLaLigneDuDefi(vue, g, provisoire(vue, g, { nom: 'aujourdhui', onglets }));
   const etape = r.aujourdhui.etape;
   // La phrase de retour du défi, sur Deviner seulement (ailleurs, le lot 7 l'écrit lui-même) : Deviner la prend quand il

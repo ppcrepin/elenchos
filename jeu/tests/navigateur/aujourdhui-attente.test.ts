@@ -905,3 +905,61 @@ describe('l’attente quand aucun cercle n’a trois membres, avec plusieurs cer
     }
   });
 });
+
+describe('Aujourd’hui ne vient pas : l’état du système et « Réessayer », jamais « Bientôt ici » (revue de code du cinquième tour du lot A, remarque 7)', () => {
+  const MUET = 'Elenchos ne répond pas. Réessaie dans un moment.';
+  const ETAT: Etat = {
+    session: 'compte', parcours: { etape: 'jeu' }, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
+    voies: { apple: true, google: false, email: false }, message: { disponible: true },
+  };
+  const lire = (page: Page) => page.evaluate(`(() => {
+    const s = document.querySelector('section.ecran'); const h = s.querySelector('h1'); const a = document.activeElement;
+    const vus = [...s.querySelectorAll('*')].filter((x) => x.children.length === 0 && x.checkVisibility() && x.getBoundingClientRect().width > 1)
+      .map((x) => x.textContent.replace(/\\s+/g, ' ').trim()).filter((x) => x !== '');
+    return { ecran: s.getAttribute('data-ecran'), titre: h ? h.textContent.trim() : null, titreVu: h ? !h.classList.contains('cache-a-l-oeil') : null,
+      vus: vus.filter((x) => !['Aujourd’hui', 'Le Cercle', 'Moi'].includes(x)), onglets: s.querySelectorAll('.tabbar button').length,
+      bouton: [...s.querySelectorAll('button')].filter((b) => b.closest('.tabbar') === null).map((b) => b.textContent.trim() + (b.getAttribute('aria-disabled') === 'true' ? ' (gris)' : '')),
+      main: a === h ? 'le titre' : a === document.body || a === null ? 'la page' : a.tagName };
+  })()`) as Promise<{ ecran: string; titre: string | null; titreVu: boolean | null; vus: string[]; onglets: number; bouton: string[]; main: string }>;
+  for (const cas of ['une erreur 500', 'le serveur muet'] as const) {
+    test(`iPhone SE, ${cas} : la phrase pour titre, « Réessayer », les onglets ; le réseau tombé dit la phrase une fois ; « Réessayer » mène à l’attente`, async () => {
+      let jour: 'panne' | 'ok' = 'panne';
+      let etatMuet = false;
+      let demandes = 0;
+      const api = (d: Demande) => {
+        switch (d.route) {
+          case 'GET /api/etat': return etatMuet ? null : enveloppe(ETAT);
+          case 'GET /api/aujourdhui': demandes += 1; return jour === 'ok' ? enveloppe(attente()) : cas === 'une erreur 500' ? erreur('erreur_serveur', 500) : null;
+          case 'POST /api/vu': case 'POST /api/geste': return enveloppe({ note: true });
+          default: return erreur('introuvable', 404);
+        }
+      };
+      const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api });
+      try {
+        await o.page.locator('section.ecran[data-ecran="aujourdhui"] h1', { hasText: MUET }).waitFor({ timeout: 5000 });
+        await o.page.waitForTimeout(300);
+        assert.deepEqual(await lire(o.page), { ecran: 'aujourdhui', titre: MUET, titreVu: true, vus: [MUET, 'Réessayer'], onglets: 3, bouton: ['Réessayer'], main: 'le titre' });
+        assert.deepEqual(await verifierEcran(o.page), []);
+        // Le réseau tombe aussi : le message du réseau dit la même phrase, qui se voit une fois ; le titre reste pour
+        // VoiceOver.
+        etatMuet = true;
+        await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+        await o.page.locator('section.ecran .bandeau-reseau', { hasText: MUET }).waitFor({ timeout: 3000 });
+        await o.page.waitForTimeout(300);
+        const tombe = await lire(o.page);
+        assert.deepEqual([tombe.titre, tombe.titreVu, tombe.vus, tombe.bouton], [MUET, false, [MUET, 'Réessayer'], ['Réessayer']]);
+        // « Réessayer » : l'état relu, puis Aujourd'hui, venu cette fois.
+        etatMuet = false;
+        jour = 'ok';
+        const avant = demandes;
+        await o.page.getByRole('button', { name: 'Réessayer' }).click();
+        await attendreEcran(o.page, 'en_attendant');
+        assert.ok(demandes > avant);
+        assert.equal(await o.page.locator('section.ecran', { hasText: 'Bientôt ici' }).count(), 0);
+        assert.deepEqual(o.erreurs.filter((e) => !e.includes('Failed to load resource')), []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+});
