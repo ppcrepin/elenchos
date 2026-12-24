@@ -11,25 +11,30 @@
 //   réponse (Le Pas de Côté, règle 14), c'est l'entrée et les textes des jours d'avant. Un seul écart possible : une
 //   réponse en retard au texte de la veille (de 18h à 18h10, règle 6), donnée après une réponse au texte du jour
 //   ouvert à 18h. Elle compte ici avant lui. Le cas tient en dix minutes, et ne peut que retirer un Pas de Côté.
-// - « TEL QU'IL ÉTAIT », pour un texte sorti des portraits. Un calcul daté d'un jour J ne voit un texte sorti des
-//   portraits (règle 20) que si ce retrait date de J ou d'avant (`texte.retire_des_portraits_le` ; il se fait à 10h,
-//   jamais de 15h à 19h). Refait plus tard, un calcul rend donc le même résultat malgré ce retrait : le Pas de Côté
-//   d'un soir, la phrase d'un dimanche, les tensions nettes du dimanche d'avant. C'est la lecture de J10 (regles.md) :
-//   « Les points de la manche sur N, l'avis du cercle sur N et Le Fidèle de la semaine 13 ne changent pas. »
-//   Limite acceptée (revue du lot 3, second tour, constat 7) : cela ne tient pas pour une correction d'étiquette
-//   (règle 20, erratum « etiquette »). Elle change `sens` et `pole` sur place, sans date, et un calcul refait après
-//   elle la voit, même pour un jour d'avant elle. Deux effets possibles. Faite un lundi à 10h, elle peut changer la
-//   phrase du dimanche, relue avant 18h. Et le rattrapage du planificateur (chaque jour, la dernière révélation et les
-//   trois d'avant) recalcule Le Pas de Côté des cercles où rien n'est écrit : il peut en écrire un que la révélation
-//   n'a jamais annoncé. La fermer demanderait de dater aussi les corrections d'étiquette.
+// - « TEL QU'IL ÉTAIT », pour un texte corrigé (règle 20). Un calcul daté d'un jour de jeu J lit chaque texte tel qu'il
+//   était ce jour-là, par `texteAu` : la version de J, celle qui a été remplacée le plus tôt après J (`texte_version`,
+//   migration 0014), sinon celle d'aujourd'hui ; sorti des portraits seulement si ce retrait date de J ou d'avant
+//   (`texte.retire_des_portraits_le`). Une correction compte donc à partir du jour de jeu de son import, comme un
+//   retrait (Back-end, 24 décembre, second avis, voie (c), retenue par délégation). Refait plus tard, un calcul rend le
+//   même résultat malgré une correction : le Pas de Côté d'un soir, la phrase d'un dimanche relue jusqu'au lundi 18h,
+//   les tensions nettes du dimanche d'avant. C'est la lecture de J10 (regles.md) : « Les points de la manche sur N,
+//   l'avis du cercle sur N et Le Fidèle de la semaine 13 ne changent pas. » Moi, « Emporter mes données », Deviner et la
+//   phrase du jour lisent la version d'aujourd'hui (le tableau « Quels calculs lisent quelle étiquette » du même avis).
+//   Moi prend donc une correction tout de suite, et la phrase relue garde la version du dimanche jusqu'au lundi 18h :
+//   elle ne se contredit jamais, mais peut différer quelques heures du point de Moi, comme après un retrait fait le lundi
+//   matin.
+//   La limite acceptée au second tour de revue (constat 7) est fermée, pour une correction d'étiquette comme pour une
+//   correction de ce à quoi on a répondu (`repondu`) : faite un lundi à 10h, elle ne change plus la phrase du dimanche,
+//   relue avant 18h ; et le rattrapage du planificateur (chaque jour, la dernière révélation et les trois d'avant), qui
+//   recalcule Le Pas de Côté des cercles où rien n'est écrit, ne peut plus en écrire un que la révélation n'a jamais
+//   annoncé.
 // - LE PAS DE CÔTÉ D'UN CERCLE, à la révélation du texte X (le texte du jour d − 1, révélé à la fin du jour d). Il se
 //   calcule pour les membres actuels du cercle qui l'étaient déjà à la fermeture de X et y ont répondu : « un texte se
 //   répond, se devine et se révèle entre les mêmes personnes » (CONTRAT.md, partie 3), comme l'avis du cercle. Il
 //   s'annonce dans chacun des cercles du titulaire (règle 14, « dans chacun de ses cercles »), endormis compris : la
 //   règle ne fait pas d'exception, et la révélation du texte a lieu même dans un cercle endormi. Il s'écrit dans
 //   `titre` (sorte `pas_de_cote`, jour d, le texte X) à la première lecture qui fige, puis se relit tel quel. Rien ne
-//   s'écrit quand personne ne le décroche : le calcul, refait, rend le même vide (« tel qu'il était »), sauf une
-//   correction d'étiquette entre-temps (plus haut).
+//   s'écrit quand personne ne le décroche : le calcul, refait, rend le même vide (« tel qu'il était », plus haut).
 // - LA PHRASE DU DIMANCHE D (règle 18). Le portrait « à cet instant (réponse du dimanche comprise) », c'est l'entrée et
 //   les textes des jours jusqu'à D, à 18h10 au plus tard : une réponse au texte du lundi, ouvert à 18h, n'y entre pas,
 //   pour que la révélation reste la même jusqu'au lundi 18h. La semaine : les textes des jours D − 6 à D, ceux du
@@ -60,14 +65,14 @@
 //   accepté : lue après sa réponse en retard, une tension qui aurait été nette sans elle, mais de l'autre côté, n'est pas
 //   redite, sans nécessité ; jamais une phrase ne contredit la précédente. Une tension que la phrase ne redit plus, mais
 //   encore nette, reste annoncée : le dimanche suivant ne la redit pas. Une tension devenue nette après la première
-//   lecture (une réponse en retard du joueur, jusqu'à 18h10, ou une correction d'étiquette) attend le dimanche suivant ;
-//   le résumé de la semaine, lui, peut changer (revue du lot 3, sixième tour, constat 2). Une relecture n'ajoute donc
-//   jamais de tension : elle retire seulement des deux listes celles qui ne sont plus nettes. Au premier dimanche,
-//   aucune tension n'est annoncée : l'entrée seule (trois réponses, W ≤ 3) ne rend aucun curseur net. Jamais un dimanche
-//   d'avant recalculé. La ligne est mise à jour à chaque révélation du dimanche qu'il ouvre ; une tension qui n'est plus nette en
-//   sort à cette réécriture. Sans nouvelle révélation ouverte, elle reste jusqu'à l'effacement du compte. Limite (Game
-//   design) : qui referme la révélation avant la phrase et ne la rouvre pas a sa lecture gardée : sa tension est
-//   annoncée sans qu'il ait lu la phrase.
+//   lecture (une réponse en retard du joueur, jusqu'à 18h10) attend le dimanche suivant ; le résumé de la semaine, lui,
+//   peut changer (revue du lot 3, sixième tour, constat 2). Une relecture n'ajoute donc jamais de tension : elle retire
+//   seulement des deux listes celles qui ne sont plus nettes. Au premier dimanche, aucune tension n'est annoncée :
+//   l'entrée seule (trois réponses, W ≤ 3) ne rend aucun curseur net. Jamais un dimanche d'avant recalculé. La ligne est
+//   mise à jour à chaque révélation du dimanche qu'il ouvre ; une tension qui n'est plus nette en sort à cette
+//   réécriture. Sans nouvelle révélation ouverte, elle reste jusqu'à l'effacement du compte. Limite (Game design) : qui
+//   referme la révélation avant la phrase et ne la rouvre pas a sa lecture gardée : sa tension est annoncée sans qu'il
+//   ait lu la phrase.
 // - LE CURSEUR DE LA PHRASE : celui du portrait du dimanche, sur la tension de la phrase. Le portrait encore flou
 //   (règle 18, forme 3) ne parle d'aucune tension : pas de curseur (`curseur: null`, changement du contrat proposé).
 
@@ -122,10 +127,12 @@ async function lireReponsesDatees(c: pg.ClientBase, cle: Buffer, joueurs: readon
   });
 }
 
-/** Le texte pour le moteur, sorti des portraits seulement si ce retrait date du jour `au` ou d'avant (en tête : « tel
- *  qu'il était »). Ses étiquettes, elles, sont celles d'aujourd'hui : une correction d'étiquette n'a pas de date. */
-function texteAu(t: TexteGarde, au: string): TexteMoteur {
-  const { retireDesPortraits: _r, ...texte } = texteMoteur(t);
+/** Le texte pour le moteur, tel qu'il était au soir du jour de jeu `au` (en tête : « tel qu'il était ») : la version
+ *  de ce jour, celle qui a été remplacée le plus tôt après lui (`texte_version`), sinon celle d'aujourd'hui ; sorti des
+ *  portraits seulement si ce retrait date du jour `au` ou d'avant. Tout calcul daté lit ses textes par elle. */
+export function texteAu(t: TexteGarde, au: string): TexteMoteur {
+  const v = t.versions.find((x) => x.remplaceeLe > au);
+  const { retireDesPortraits: _r, ...texte } = texteMoteur(v === undefined ? t : { ...t, ...v.texte });
   return t.retireDesPortraitsLe !== null && t.retireDesPortraitsLe <= au ? { ...texte, retireDesPortraits: true } : texte;
 }
 

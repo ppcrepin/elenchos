@@ -69,6 +69,13 @@ export const CARTE: Record<string, Table> = {
       empreinte: 'empreinte', erratum: 'contenu_public', retire_des_portraits_le: 'date' },
   },
   calendrier: { usage: 'public', duree: 'Tant que le texte est gardé', colonnes: { jour: 'date', texte_id: 'texte_id' } },
+  // Les versions remplacées d'un texte ouvert (migration 0014 ; règle 20) : la ligne de `texte` telle qu'elle était avant
+  // une correction, et le jour de jeu de cette correction. Un calcul daté lit la version de son jour (badges.ts, `texteAu`).
+  texte_version: {
+    usage: 'public', duree: 'Tant que le texte est gardé',
+    colonnes: { texte_id: 'texte_id', remplacee_le: 'date', tension: 'liste', sens: 'entier', contenu: 'contenu_public',
+      empreinte: 'empreinte', erratum: 'contenu_public' },
+  },
   carte_accord: {
     usage: 'public', duree: 'Tant qu’un accord s’y rapporte',
     colonnes: { version: 'entier', empreinte: 'empreinte', nouvel_accord: 'booleen' },
@@ -270,7 +277,7 @@ export const CARTE: Record<string, Table> = {
 export const VUES = ['mesure_aucune', 'mesure_compteurs', 'mesure_histogramme', 'mesure_totaux'];
 
 /** Les tables sans aucune donnée de joueur. */
-export const TABLES_SANS_JOUEUR = ['texte', 'calendrier', 'carte_accord', 'compte_aucune', 'compteur',
+export const TABLES_SANS_JOUEUR = ['texte', 'calendrier', 'texte_version', 'carte_accord', 'compte_aucune', 'compteur',
   'histogramme_raison', 'total_mesure', 'tache_du_jour', 'temoin_cle', 'migration'];
 
 /** Les colonnes réelles d'un schéma : { table: [colonnes] }, vues comprises. */

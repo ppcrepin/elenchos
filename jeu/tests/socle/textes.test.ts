@@ -15,6 +15,7 @@ import type pg from 'pg';
 import type { FichierTextes } from '../../src/contrat.ts';
 import { enTransaction } from '../../src/base/connexion.ts';
 import type { ModeRoles } from '../../src/serveur/config.ts';
+import { texteAu } from '../../src/serveur/badges.ts';
 import { empreinteDuTexte } from '../../src/serveur/controles-textes.ts';
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
@@ -53,6 +54,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     const etat = async () => JSON.stringify([
       (await base.admin.query('SELECT * FROM texte ORDER BY id')).rows,
       (await base.admin.query('SELECT jour::text, texte_id FROM calendrier ORDER BY jour')).rows,
+      (await base.admin.query('SELECT texte_id, remplacee_le::text, empreinte FROM texte_version ORDER BY texte_id, remplacee_le')).rows,
     ]);
     const commeLeJeu = <T>(f: (c: pg.PoolClient) => Promise<T>) => enTransaction(base.module('jeu'), {}, f, { lectureSeule: true });
     const refuse = async (r: Promise<ResultatImport>, controle: string, motif: string) => {
@@ -96,7 +98,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await commeLeJeu(async (c) => {
         const t = await lireTexte(c, 'T04');
         assert.ok(t);
-        assert.equal(t.empreinte, empreinteDuTexte({ ...t, ordreRaisons: undefined, retireDesPortraitsLe: undefined }));
+        assert.equal(t.empreinte, empreinteDuTexte({ ...t, ordreRaisons: undefined, retireDesPortraitsLe: undefined, versions: undefined }));
         assert.equal((await texteDuJour(c, '2027-02-16'))?.id, 'T04');
         assert.equal(await texteDuJour(c, '2027-02-15'), null);
         assert.equal(await jourDuTexte(c, 'T05'), '2027-02-17');
@@ -130,6 +132,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
 
     test('un texte ouvert : un erratum « etiquette » ne change que pôles et sens, hors de 15h–19h et jamais le dimanche', async () => {
       const base0 = await etat();
+      const ligne0 = (await base.admin.query('SELECT tension, sens, contenu, empreinte, erratum FROM texte WHERE id = $1', ['T04'])).rows[0];
       const corrige = (sorte: string, f: (t: any) => void, date = '2027-02-16') => muter(COURT, (l) => {
         texte(l, 'T04').titre = "Robots de l'essai numéro 1, corrigé";
         const t = texte(l, 'T04');
@@ -144,6 +147,20 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal((await importer(etiquette, MARDI_10H)).issue, 'importe');
       const e = (await base.admin.query('SELECT erratum, retire_des_portraits_le FROM texte WHERE id = $1', ['T04'])).rows[0];
       assert.deepEqual(e, { erratum: { date: '2027-02-16', sorte: 'etiquette', texte: 'Une correction inventée.' }, retire_des_portraits_le: null });
+      // La version remplacée se garde, datée du jour de jeu de l'import (le mardi 16, à 10h : le mardi 16) ; un calcul
+      // daté d'avant lit les pôles d'avant, un calcul daté de ce jour ou d'après, les pôles corrigés (voie (c)).
+      const v = (await base.admin.query('SELECT texte_id, remplacee_le::text AS le, tension, sens, empreinte, erratum, contenu FROM texte_version')).rows;
+      // La ligne de `texte` entière, telle qu'elle était.
+      assert.deepEqual(v, [{ texte_id: 'T04', le: '2027-02-16', ...ligne0 }]);
+      const lu = await commeLeJeu((c) => lireTexte(c, 'T04'));
+      assert.deepEqual(lu!.versions.map((x) => [x.remplaceeLe, x.texte.empreinte, x.texte.ordreRaisons]),
+        [['2027-02-16', ligne0.empreinte, lu!.ordreRaisons]]);
+      // Le moteur reçoit les raisons dans l'ordre d'affichage.
+      const poles = (au: string) => texteAu(lu!, au).raisons.map((r) => r.pole);
+      const dansLOrdre = (l: FichierTextes) => lu!.ordreRaisons.map((id) => texte(l, 'T04').raisons.find((r: any) => r.id === id).pole);
+      assert.deepEqual(poles('2027-02-15'), dansLOrdre(COURT));
+      assert.deepEqual(poles('2027-02-16'), dansLOrdre(etiquette));
+      assert.notDeepEqual(poles('2027-02-15'), poles('2027-02-16'));
       // Le même erratum, avec un autre changement : refusé (il faut un erratum nouveau).
       await refuse(importer(muter(etiquette, (l) => { texte(l, 'T04').lignes[2] = 'Une ligne changée sous le même erratum.'; }), MARDI_10H), 'C30', 'texte ouvert changé sans erratum');
     });
@@ -151,7 +168,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     test('un erratum « revele » ne change que l’auteur, le vote et les groupes ; un « repondu » sort le texte des portraits, pour toujours', async () => {
       const actuel = async () => {
         const t = await commeLeJeu((c) => lireTexte(c, 'T04'));
-        const { ordreRaisons: _o, retireDesPortraitsLe: _r, ...reste } = t!;
+        const { ordreRaisons: _o, retireDesPortraitsLe: _r, versions: _v, ...reste } = t!;
         return reste;
       };
       const depart = await actuel();
@@ -182,6 +199,32 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         x.textes[i].erratum = { date: '2027-02-24', sorte: 'etiquette', texte: 'Encore une.' };
       });
       await refuse(importer(etiquette, instantParis('2027-02-24', 10, 0)), 'C30', 'erratum repondu changé de sorte');
+    });
+
+    test('les versions remplacées : une ligne par version ; deux corrections le même jour de jeu gardent la première ; un import relancé n’en ajoute pas ; le jeu les lit sans pouvoir les écrire', async () => {
+      // T04 : l'étiquette, le mardi 16 à 10h, puis l'erratum « revele », le même jour de jeu, puis le « repondu », le
+      // mardi 23 à 10h (les deux tests d'avant). Le mardi 16 garde la version d'avant l'étiquette, pas celle d'entre les
+      // deux ; le mardi 23, la version d'avant le « repondu », qui porte l'erratum « revele ».
+      const lignes = async () => (await base.admin.query<{ texte_id: string; le: string; sorte: string | null; empreinte: string }>(
+        "SELECT texte_id, remplacee_le::text AS le, erratum->>'sorte' AS sorte, empreinte FROM texte_version ORDER BY texte_id, remplacee_le")).rows;
+      const avant = await lignes();
+      assert.deepEqual(avant.map((x) => [x.texte_id, x.le, x.sorte]), [['T04', '2027-02-16', null], ['T04', '2027-02-23', 'revele']]);
+      assert.equal(avant[0]!.empreinte, texte(muter(COURT, (l) => { texte(l, 'T04').titre = "Robots de l'essai numéro 1, corrigé"; }), 'T04').empreinte);
+      const lu = await commeLeJeu((c) => lireTexte(c, 'T04'));
+      assert.deepEqual(lu!.versions.map((x) => [x.remplaceeLe, x.texte.erratum?.sorte ?? null]), [['2027-02-16', null], ['2027-02-23', 'revele']]);
+      assert.equal(texteAu(lu!, '2027-02-22').retireDesPortraits, undefined);
+      assert.equal(texteAu(lu!, '2027-02-23').retireDesPortraits, true);
+      // Relancé, l'import ne change rien, et n'ajoute aucune version.
+      assert.equal((await importer(await lotDeLaBase(), instantParis('2027-02-24', 10, 0))).issue, 'inchange');
+      assert.deepEqual(await lignes(), avant);
+      // Le jeu lit les versions, il ne les écrit pas (seul le propriétaire, à l'import).
+      const ecrire = (sql: string) => enTransaction(base.module('jeu'), {}, async (c) => (await c.query(sql)).rowCount);
+      await assert.rejects(ecrire("INSERT INTO texte_version SELECT id, '2027-03-01', tension, sens, contenu, empreinte, erratum FROM texte WHERE id = 'T05'"));
+      for (const sql of ["UPDATE texte_version SET sens = 1 - sens", 'DELETE FROM texte_version']) {
+        const n = await ecrire(sql).catch(() => 0);
+        assert.equal(n, 0, sql);
+      }
+      assert.deepEqual(await lignes(), avant);
     });
 
     test('un texte ouvert ne quitte ni le lot, ni son jour ; un texte d’entrée est ouvert dès qu’il est en base', async () => {
@@ -343,7 +386,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       return {
         ...COURT,
         textes: lus.map((t) => {
-          const { ordreRaisons: _o, retireDesPortraitsLe: _r, ...reste } = t!;
+          const { ordreRaisons: _o, retireDesPortraitsLe: _r, versions: _v, ...reste } = t!;
           return reste;
         }),
       };
