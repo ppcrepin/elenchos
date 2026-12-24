@@ -1776,6 +1776,124 @@ describe('« Effacer mes réponses » et un lien touché pendant l’envoi (revu
   });
 });
 
+describe('le texte suivant ou le bilan refusé : l’état relu au plus une fois, puis l’avis et « Réessayer » (revue du septième tour de l’intégration 1, constat 1)', () => {
+  const TROP = 'Elenchos reçoit trop de demandes pour l’instant.';
+  /** Un serveur qui refuse le texte suivant (`GET /api/entree`), et peut-être l'état, tant que le test le demande. Chaque
+   *  demande refusée est comptée avec les autres (`srv.recus`). */
+  function refusant(texte: { code: 'trop_de_demandes' | 'erreur_interne' | 'etape_incorrecte'; statut: number; route?: string },
+    etat: { code: 'trop_de_demandes' | 'erreur_interne'; statut: number } | null) {
+    const srv = serveur({ lien: OUVERT });
+    const o = { refuser: false };
+    const api = (d: Demande) => {
+      const refus = d.route === (texte.route ?? 'GET /api/entree') ? texte : d.route === 'GET /api/etat' ? etat : null;
+      if (o.refuser && refus !== null) {
+        srv.recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
+        return erreur(refus.code, refus.statut);
+      }
+      return srv.repondre(d);
+    };
+    return { srv, api, o };
+  }
+
+  test('sonde B : après la révélation du texte 1, le texte suivant refusé à chaque fois (trop de demandes) ; demandé une fois, l’état pas relu ; l’avis et « Réessayer » ; réessayé, le texte 2, son titre a la main', async () => {
+    const { srv, api, o: r } = refusant({ code: 'trop_de_demandes', statut: 429 }, null);
+    const o = await ouvrirPage({ pont: lienRecu(), api });
+    try {
+      await jusquALaRevelation(o.page, 1);
+      const etats = srv.corpsDe('GET /api/etat').length;
+      const textes = srv.corpsDe('GET /api/entree').length;
+      r.refuser = true;
+      await o.page.getByRole('button', { name: 'Texte suivant' }).click();
+      await attendreQue(() => srv.corpsDe('GET /api/entree').length > textes, 'le texte suivant, demandé');
+      // Avant la correction : environ 90 paires de demandes par seconde, sans fin.
+      await pause(1000);
+      assert.equal(srv.corpsDe('GET /api/entree').length - textes, 1, 'le texte suivant, demandé une fois');
+      assert.equal(srv.corpsDe('GET /api/etat').length - etats, 0, 'l’état n’est pas relu');
+      await o.page.getByRole('button', { name: 'Réessayer' }).waitFor();
+      await verifie(o.page, 'entree_texte');
+      assert.ok((await texte(o.page)).includes(m(TROP)));
+      r.refuser = false;
+      await o.page.getByRole('button', { name: 'Réessayer' }).click();
+      await o.page.locator('#application', { hasText: 'Texte 2 sur 3' }).waitFor();
+      await verifie(o.page, 'entree_texte');
+      await pause(300);
+      assert.ok(!(await texte(o.page)).includes(m(TROP)), 'l’avis est parti');
+      assert.ok(await titreALaMain(o.page), 'le titre du texte 2 a la main');
+      assert.equal(srv.corpsDe('GET /api/entree').length - textes, 2);
+      assert.equal(srv.corpsDe('GET /api/etat').length - etats, 0);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  // Le texte et l'état refusés ensemble, comme les sondes B2 et B3 ; puis un refus qui dit que l'étape a changé, l'état
+  // refusé ou non, que la relecture redemande, refusé encore : elle ne repart pas.
+  for (const [nom, t, e, textes, etats, phrase] of [
+    ['B2', { code: 'trop_de_demandes', statut: 429 }, { code: 'trop_de_demandes', statut: 429 }, 1, 0, TROP],
+    ['B3', { code: 'erreur_interne', statut: 500 }, { code: 'erreur_interne', statut: 500 }, 1, 0, 'Ça n’a pas marché'],
+    ['B4', { code: 'etape_incorrecte', statut: 409 }, { code: 'erreur_interne', statut: 500 }, 2, 1, 'Ça n’a pas marché'],
+    ['B5', { code: 'etape_incorrecte', statut: 409 }, null, 2, 1, 'Ça n’a pas marché'],
+  ] as const) {
+    test(`sonde ${nom} : le texte suivant refusé à chaque fois (${t.code}), l’état ${e === null ? 'servi' : `refusé aussi (${e.code})`} ; ${textes} demande${textes > 1 ? 's' : ''} du texte, ${etats} de l’état, puis « Réessayer »`, async () => {
+      const { srv, api, o: r } = refusant(t, e);
+      const o = await ouvrirPage({ pont: lienRecu(), api });
+      try {
+        await jusquALaRevelation(o.page, 1);
+        const avant = { etats: srv.corpsDe('GET /api/etat').length, textes: srv.corpsDe('GET /api/entree').length };
+        r.refuser = true;
+        await o.page.getByRole('button', { name: 'Texte suivant' }).click();
+        await attendreQue(() => srv.corpsDe('GET /api/entree').length > avant.textes, 'le texte suivant, demandé');
+        await pause(1000);
+        assert.equal(srv.corpsDe('GET /api/entree').length - avant.textes, textes, 'les demandes du texte');
+        assert.equal(srv.corpsDe('GET /api/etat').length - avant.etats, etats, 'les demandes de l’état');
+        await o.page.getByRole('button', { name: 'Réessayer' }).waitFor();
+        await verifie(o.page, 'entree_texte');
+        assert.ok((await texte(o.page)).includes(m(phrase)));
+        r.refuser = false;
+        await o.page.getByRole('button', { name: 'Réessayer' }).click();
+        await o.page.locator('#application', { hasText: 'Texte 2 sur 3' }).waitFor();
+        await verifie(o.page, 'entree_texte');
+        assert.deepEqual(o.refusees, []);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+
+  test('le bilan refusé à chaque fois (erreur du serveur), après la révélation du texte 3 ; demandé une fois, l’état relu une fois comme d’habitude ; l’avis et « Réessayer » ; réessayé, le bilan', async () => {
+    const { srv, api, o: r } = refusant({ code: 'erreur_interne', statut: 500, route: 'GET /api/entree/bilan' }, null);
+    const o = await ouvrirPage({ pont: lienRecu(), api });
+    try {
+      await jusquALaRevelation(o.page, 3);
+      const etats = srv.corpsDe('GET /api/etat').length;
+      r.refuser = true;
+      await o.page.getByRole('button', { name: 'Continuer' }).click();
+      await attendreQue(() => srv.corpsDe('GET /api/entree/bilan').length > 0, 'le bilan, demandé');
+      await pause(1000);
+      assert.equal(srv.corpsDe('GET /api/entree/bilan').length, 1, 'le bilan, demandé une fois');
+      // L'état relu après le texte 3, pour un joueur sans compte (`apresRevele`) ; pas une fois de plus.
+      assert.equal(srv.corpsDe('GET /api/etat').length - etats, 1);
+      await o.page.getByRole('button', { name: 'Réessayer' }).waitFor();
+      await verifie(o.page, 'entree_bilan');
+      assert.ok((await texte(o.page)).includes(m('Ça n’a pas marché')));
+      r.refuser = false;
+      await o.page.getByRole('button', { name: 'Réessayer' }).click();
+      await o.page.locator('#application', { hasText: 'Tu as trouvé 2 réponses de Thomas sur 3.' }).waitFor();
+      await verifie(o.page, 'entree_bilan');
+      await pause(300);
+      assert.ok(await titreALaMain(o.page), 'le titre du bilan a la main');
+      assert.equal(srv.corpsDe('GET /api/entree/bilan').length, 2);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () => {
   const cas: [string, LienOuvert, string, string[], boolean][] = [
     ['échu, avec l’invitant', { etat: 'expire', invitant: 'Thomas' }, 'lien_mort',
