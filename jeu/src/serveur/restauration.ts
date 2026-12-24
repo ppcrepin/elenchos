@@ -1,6 +1,6 @@
 // Restaurer une sauvegarde : les gestes qui lisent puis rejouent les deux journaux (P-32 ; pour les départs, Juridique,
 // docs/etape-6/rapports/qui-duree-droits-forme-juridique.md, partie 1.4, point 3 ; lot 7). La procédure, dans l'ordre,
-// est dans src/base/LISEZMOI.md, « Restaurer une sauvegarde » :
+// est dans src/base/LISEZMOI.md, « Restaurer une sauvegarde », la référence pour un développeur :
 // 0. arrêter tous les serveurs du jeu, jusqu'au pas 5. Couper le jeu ne suffit pas : l'état de la coupure est une ligne
 //    de la base, et la copie restaurée ramène la sienne (revue de code du cinquième tour, constat 2) ;
 // 1. avant de restaurer, lire les deux journaux de la base perdue (`lireLesJournaux`, sous le rôle propriétaire) et la
