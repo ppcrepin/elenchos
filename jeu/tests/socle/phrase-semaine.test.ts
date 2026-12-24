@@ -8,7 +8,10 @@
 //   redevenue nette, elle est annoncée de nouveau (Cléo ; D-122, lecture retenue par délégation le 24 décembre) ;
 // - un curseur net de centre exactement 1/2 n'entre pas en lice ; il y entre quand il s'en écarte (Dina) ;
 // - le même dimanche, une réponse en retard fait annoncer une autre tension : les deux sont annoncées, aucune n'est
-//   redite le dimanche suivant (Éli).
+//   redite le dimanche suivant (Éli) ;
+// - « Emporter mes données » (`phrase_de_la_semaine`, Juridique, 24 décembre) : une tension plus nette y reste jusqu'au
+//   dimanche ouvert suivant, puis en sort, des deux listes ; redevenue nette, elle y revient ; un dimanche sans
+//   révélation ne change rien ; un premier dimanche qui donne « Cette semaine, … » laisse les deux listes vides (Gil).
 // Chaque joueur est dans son cercle, avec deux membres qui ne répondent jamais (le cercle dort) : sa révélation existe
 // parce qu'il a répondu au texte du samedi. Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
 
@@ -47,6 +50,14 @@ const RANGS = (t: CodeTension, jusqua: number) => Array.from({ length: jusqua },
 const POLE = [{ position: 4, raison: 1 }, { position: 2, raison: 3 }] as const;
 /** Les tensions en huit bits, dans l'ordre des tensions (`portrait_dimanche`). */
 const BIT = { S: 1, EM: 2, P: 8, T: 16 } as const;
+
+/** Les tensions telles que les nomme « Emporter mes données » (emporter.ts). */
+const NOM = {
+  S: typographier('entre la sécurité et la liberté'),
+  EM: typographier('entre l’égalité et le mérite'),
+  P: typographier('entre la précaution et l’innovation'),
+  T: typographier('entre la tradition et le changement'),
+} as const;
 
 const NETTE = {
   S: typographier('Entre sécurité et liberté, tu choisis le plus souvent la sécurité.'),
@@ -125,6 +136,15 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     };
   };
   const ligne = (k: number, annoncees: number, avant: number) => [{ jour: JOUR(k), nettes: annoncees, avant }];
+  /** `phrase_de_la_semaine` dans « Emporter mes données », demandé au jour k, à 12h. */
+  const fichier = async (nom: string, k: number) => {
+    s.horloge.regler(A_PARIS(JOUR(k), 12));
+    const r = await appel(nom, 'GET', '/api/reglages/donnees');
+    assert.equal(r.statut, 200, r.texte);
+    return JSON.parse((r.json.donnees as { contenu: string }).contenu).phrase_de_la_semaine;
+  };
+  const exporte = (k: number, annoncees: readonly string[], avant: readonly string[]) =>
+    ({ dimanche: JOUR(k), tensions_deja_annoncees: annoncees, tensions_annoncees_avant_ce_dimanche: avant });
   const tout = (t: CodeTension, jusqua: number, pole: 0 | 1 = 0) => RANGS(t, jusqua).map((k) => [k, pole] as const);
 
   before(async () => {
@@ -168,10 +188,13 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     // Le 15 novembre : innovation (W = 9, c = 11/13, à 9/26 de 1/2) passe devant sécurité (W = 10, c = 3/14, à 2/7).
     assert.equal(await x.lire(43), NETTE.P);
     assert.deepEqual(await x.gardee(), ligne(43, BIT.EM | BIT.P, BIT.EM));
-    // Le 22 novembre, pas de révélation (pas de réponse au texte du samedi) : rien n'est gardé, sécurité attend.
+    assert.deepEqual(await fichier('Bea', 46), exporte(43, [NOM.EM, NOM.P], [NOM.EM]));
+    // Le 22 novembre, pas de révélation (pas de réponse au texte du samedi) : rien n'est gardé, sécurité attend, et le
+    // fichier ne change pas.
     assert.equal(await x.lire(50), 'rien_a_reveler');
     assert.equal(await x.lire(50, 21), 'rien_a_reveler');
     assert.deepEqual(await x.gardee(), ligne(43, BIT.EM | BIT.P, BIT.EM));
+    assert.deepEqual(await fichier('Bea', 51), exporte(43, [NOM.EM, NOM.P], [NOM.EM]));
     // Le 29 novembre : sécurité.
     assert.equal(await x.lire(57), NETTE.S);
     assert.deepEqual(await x.gardee(), ligne(57, BIT.S | BIT.EM | BIT.P, BIT.EM | BIT.P));
@@ -184,14 +207,21 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     assert.equal(await x.lire(43), NETTE.T);
     assert.deepEqual(await x.gardee(), ligne(43, BIT.T, 0));
     await base.admin.query('UPDATE texte SET retire_des_portraits_le = $2 WHERE id = $1', [T(4), JOUR(44)]);
+    // Entre la perte et le dimanche ouvert suivant, la ligne n'est pas réécrite : la tradition y est encore, nette au
+    // dimanche indiqué (Juridique, 24 décembre, partie 2, point 3).
+    assert.deepEqual(await fichier('Cleo', 47), exporte(43, [NOM.T], []));
     // Plus aucun curseur net, et une seule réponse dans la semaine : « encore flou ». La ligne ne garde plus la tradition :
     // on ne garde jamais une tension qui n'est plus nette.
     assert.equal(await x.lire(50), typographier('Cette semaine, ton portrait est encore flou. Chaque réponse le précise.'));
     assert.deepEqual(await x.gardee(), ligne(50, 0, 0));
+    // Elle sort des deux listes : annoncée avant ce dimanche, elle n'est pas dans la liste d'avant non plus.
+    assert.deepEqual(await fichier('Cleo', 50), exporte(50, [], []));
     await x.repondre([[51, 0]]);
     // Redevenue nette : annoncée de nouveau (regles.md, J10 : « la phrase du dimanche dira de nouveau "devenue nette" »).
     assert.equal(await x.lire(57), NETTE.T);
     assert.deepEqual(await x.gardee(), ligne(57, BIT.T, 0));
+    // Puis elle revient dans la liste.
+    assert.deepEqual(await fichier('Cleo', 58), exporte(57, [NOM.T], []));
   });
 
   test('un curseur net de centre exactement 1/2 n’entre pas en lice ; il y entre quand il s’en écarte (Dina)', async () => {
@@ -226,5 +256,13 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     // curseurs nets : pas de phrase.
     assert.equal(await x.lire(43), null);
     assert.deepEqual(await x.gardee(), ligne(43, BIT.EM | BIT.P, BIT.EM | BIT.P));
+  });
+
+  test('un premier dimanche qui donne « Cette semaine, … » : rien n’est annoncé, les deux listes sont vides (Gil)', async () => {
+    // Deux réponses sur égalité / mérite dans la semaine du 8 novembre (rangs 30 et 34), aucun curseur net.
+    const x = await joueur('Gil', 7, [[30, 0], [34, 0], [35, 0]]);
+    assert.equal(await x.lire(36), typographier('Cette semaine, entre égalité et mérite, tu as le plus souvent choisi l’égalité.'));
+    assert.deepEqual(await x.gardee(), ligne(36, 0, 0));
+    assert.deepEqual(await fichier('Gil', 37), exporte(36, [], []));
   });
 });

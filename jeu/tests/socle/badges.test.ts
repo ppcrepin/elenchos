@@ -602,16 +602,17 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         assert.deepEqual(phrase(await revelation('Lou')), attendue, `${jour} ${h}h${m}`);
       }
       assert.deepEqual(await gardee(), [{ jour: DIMANCHE_3, nettes: 1, avant: 0 }]);
-      // « Emporter mes données » : la lecture du dimanche, et celle à laquelle sa phrase s'est comparée, de même forme.
+      // « Emporter mes données » : les tensions déjà annoncées, et parmi elles celles annoncées avant ce dimanche (Juridique,
+      // 24 décembre). Lou : avant son premier dimanche, rien n'était annoncé.
       const fichier = async (nom: string) => {
         const r = await appel(nom, 'GET', '/api/reglages/donnees');
         assert.equal(r.statut, 200, r.texte);
-        return JSON.parse((r.json.donnees as { contenu: string }).contenu).tensions_nettes_au_dernier_dimanche;
+        return JSON.parse((r.json.donnees as { contenu: string }).contenu).phrase_de_la_semaine;
       };
       const securite = typographier('entre la sécurité et la liberté');
-      assert.deepEqual(await fichier('Lou'), { dimanche: DIMANCHE_3, tensions: [securite], tensions_la_fois_d_avant: [] });
-      // Marie : sa phrase du 1er novembre s'est comparée à sa lecture du 25 octobre.
-      assert.deepEqual(await fichier('Marie'), { dimanche: DIMANCHE_2, tensions: [securite], tensions_la_fois_d_avant: [securite] });
+      assert.deepEqual(await fichier('Lou'), { dimanche: DIMANCHE_3, tensions_deja_annoncees: [securite], tensions_annoncees_avant_ce_dimanche: [] });
+      // Marie : sécurité, annoncée le 25 octobre, avant son dimanche du 1er novembre.
+      assert.deepEqual(await fichier('Marie'), { dimanche: DIMANCHE_2, tensions_deja_annoncees: [securite], tensions_annoncees_avant_ce_dimanche: [securite] });
       // Wanda n'a jamais eu de phrase : rien n'est gardé.
       assert.equal(await fichier('Wanda'), null);
     });

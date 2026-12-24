@@ -41,16 +41,18 @@
 //   point 1) : la route n'écrit la ligne que pour une révélation qui a une autre étape (routes/revelation.ts).
 //   La lecture gardée : la ligne de `portrait_dimanche`, une par joueur. `nettes` y porte les tensions annoncées, et
 //   `nettes_avant` (migration 0013) celles qui l'étaient déjà avant le dimanche de la ligne : la référence de sa phrase.
-//   Rien que des tensions nettes à la lecture qui les écrit, sans leur sens. Les noms des colonnes et de l'export
-//   (emporter.ts) datent d'avant D-122 ; leurs mots sont à revoir avec Juridique. La première lecture qui montre la
+//   Rien que des tensions nettes à la lecture qui les écrit, sans leur sens. Les noms des colonnes datent d'avant
+//   D-122 ; dans l'export (emporter.ts), `phrase_de_la_semaine` : `tensions_deja_annoncees` et
+//   `tensions_annoncees_avant_ce_dimanche` (Juridique, 24 décembre). La première lecture qui montre la
 //   révélation de D, dès 18h, même avant 18h11, phrase ou non, fait de la ligne celle du dimanche D : `nettes_avant`,
 //   les tensions annoncées d'avant, encore nettes ; `nettes`, les mêmes et celle que la phrase annonce. Les lectures
 //   suivantes du même dimanche ajoutent à `nettes` la tension que leur phrase annonce, jamais à `nettes_avant` (revue du
 //   lot 3, second tour, constat 1). Relue jusqu'au lundi 18h, la phrase se refait donc sur la même référence et reste la
 //   même, sauf une réponse en retard du joueur lui-même entre-temps (jusqu'à 18h10) : la tension que montre la nouvelle
 //   phrase est annoncée elle aussi. Au premier dimanche, aucune tension n'est annoncée : l'entrée seule (trois réponses,
-//   W ≤ 3) ne rend aucun curseur net. Jamais un dimanche d'avant recalculé. La ligne est remplacée le dimanche suivant où
-//   il ouvre la révélation, sinon gardée jusqu'à l'effacement du compte. Limite (Game design) : qui referme la révélation
+//   W ≤ 3) ne rend aucun curseur net. Jamais un dimanche d'avant recalculé. La ligne est mise à jour à chaque révélation
+//   du dimanche qu'il ouvre ; une tension qui n'est plus nette en sort à cette réécriture. Sans nouvelle révélation
+//   ouverte, elle reste jusqu'à l'effacement du compte. Limite (Game design) : qui referme la révélation
 //   avant la phrase et ne la rouvre pas a sa lecture gardée : sa tension est annoncée sans qu'il ait lu la phrase.
 // - LE CURSEUR DE LA PHRASE : celui du portrait du dimanche, sur la tension de la phrase. Le portrait encore flou
 //   (règle 18, forme 3) ne parle d'aucune tension : pas de curseur (`curseur: null`, changement du contrat proposé).

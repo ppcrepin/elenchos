@@ -192,7 +192,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const { f, json } = await fichierDe(await sessionDe(m.hugo.id));
       assert.equal(f.nom, 'elenchos-mes-donnees-2026-10-20.json');
       assert.deepEqual(Object.keys(json), ['format', 'prepare_le', 'lire_ce_fichier', 'compte', 'accords', 'cercles', 'reponses', 'devinettes',
-        'miroir', 'titres', 'temperaments', 'portrait', 'tensions_nettes_au_dernier_dimanche', 'comptes_de_la_semaine', 'defi_en_cours', 'deja_vu',
+        'miroir', 'titres', 'temperaments', 'portrait', 'phrase_de_la_semaine', 'comptes_de_la_semaine', 'defi_en_cours', 'deja_vu',
         'en_cours', 'reglages', 'appareils', 'envois_du_message', 'verrous_des_totaux']);
       // Ses traceurs.
       assert.equal(json.compte.pseudo, m.hugo.pseudo);
@@ -208,15 +208,16 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(json.appareils.length >= 1, true);
       assert.equal(json.defi_en_cours.textes_devines, 0);
       assert.equal(json.portrait.curseurs.length, 8);
-      // L'en-tête explique la clé de la lecture d'avant, juste après les comptes (Juridique, 23 décembre, mot pour mot).
+      // L'en-tête explique les clés de la phrase de la semaine, juste après les comptes (Juridique, 24 décembre, mot pour mot).
       const entete = json.lire_ce_fichier as string[];
       const comptes = entete.findIndex((l) => l.startsWith(typographier('Les comptes de la semaine')));
       assert.notEqual(comptes, -1);
-      assert.equal(entete[comptes + 1], typographier('« tensions_la_fois_d_avant » donne les tensions sur lesquelles tes réponses étaient nettes au précédent dimanche que le jeu a gardé, ou à ton arrivée. La phrase sur ton portrait, à la révélation du dernier dimanche, s’est comparée à elles.'));
-      // Une lecture gardée sans celle d'avant (écrite avant la migration 0013) : `tensions_la_fois_d_avant` vaut null.
-      const deMarie = (await fichierDe(await sessionDe(m.marie.id))).json.tensions_nettes_au_dernier_dimanche;
-      assert.deepEqual(Object.keys(deMarie), ['dimanche', 'tensions', 'tensions_la_fois_d_avant']);
-      assert.equal(deMarie.tensions_la_fois_d_avant, null);
+      assert.equal(entete[comptes + 1], typographier('« tensions_deja_annoncees » donne les tensions sur lesquelles ta phrase de la semaine a déjà dit « tu choisis le plus souvent… », encore nettes au « dimanche » indiqué. « tensions_annoncees_avant_ce_dimanche » : parmi elles, celles dites avant ce dimanche-là. Le jeu les garde pour ne pas le redire.'));
+      // Une lecture gardée sans celle d'avant (écrite avant la migration 0013) : `tensions_annoncees_avant_ce_dimanche`
+      // vaut null.
+      const deMarie = (await fichierDe(await sessionDe(m.marie.id))).json.phrase_de_la_semaine;
+      assert.deepEqual(Object.keys(deMarie), ['dimanche', 'tensions_deja_annoncees', 'tensions_annoncees_avant_ce_dimanche']);
+      assert.equal(deMarie.tensions_annoncees_avant_ce_dimanche, null);
       // Rien de Marie, ni d'un autre : ni pseudo, ni identifiant, ni empreinte, ni jeton.
       for (const autre of [m.marie, m.paul, m.lea, m.ines]) {
         assert.ok(!f.contenu.includes(autre.pseudo), autre.pseudo);

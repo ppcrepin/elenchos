@@ -26,9 +26,10 @@
 //   titulaire (D-066, point 1) ; premier candidat au chiffrement à la version publique ;
 // - temperament : une part des réponses d'un joueur sur deux mois (règle 13 : L'Original, souvent seul de son côté ;
 //   Le Pont, souvent neutre sur les textes qui divisent ; Le Mesuré, souvent neutre ; Le Tranché, souvent « Très … ») ;
-// - portrait_dimanche.nettes : quelles tensions étaient nettes au dernier dimanche, sans leur sens (une ligne par
-//   joueur) ; portrait_dimanche.nettes_avant (migration 0013) : de même, à la lecture à laquelle la phrase de ce
-//   dimanche s'est comparée (la lecture gardée d'avant, ou l'arrivée), même durée que la ligne ;
+// - portrait_dimanche.nettes : les tensions que la phrase de la semaine a déjà annoncées au joueur (« tu choisis le
+//   plus souvent… », règle 18, D-122), encore nettes à la lecture qui les écrit, sans leur sens (une ligne par joueur ;
+//   le nom de la colonne date d'avant D-122) ; portrait_dimanche.nettes_avant : celles d'entre elles annoncées avant le
+//   dimanche de la ligne, même durée que la ligne ;
 // - compte_semaine, compte_texte_cercle : des comptes de cartes justes, fausses ou passées, sans aucune position.
 // - miroir.trouves (migration 0006) : combien des trois réponses d'entrée de l'invité le créateur a trouvées, par leur
 //   côté, comme le score du défi ; il part avec ce score (déclencheur miroir_apres_score).
@@ -185,7 +186,7 @@ export const CARTE: Record<string, Table> = {
       membre_id: 'reference', depuis: 'date' },
   },
   portrait_dimanche: {
-    usage: 1, duree: 'Une seule ligne par joueur, remplacée chaque dimanche : la lecture du dimanche, et celle à laquelle sa phrase s’est comparée (nettes_avant, migration 0013), qui part avec elle. Effacée avec le joueur',
+    usage: 1, duree: 'Une ligne par joueur, réécrite à chaque révélation du dimanche qu’il ouvre. nettes : les tensions que sa phrase de la semaine lui a déjà annoncées, encore nettes à cette lecture ; une tension qui ne l’est plus en sort à la réécriture suivante. nettes_avant : celles d’entre elles annoncées avant le dimanche de la ligne, qui ne servent que jusqu’au lundi 18h. Effacée avec le joueur',
     colonnes: { joueur_id: 'reference', jour: 'date', nettes: 'entier', nettes_avant: 'entier' },
   },
   vu: {
