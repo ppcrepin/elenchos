@@ -1,76 +1,72 @@
-<!-- *Recopié par l'orchestrateur.*, recopié mot pour mot par l'orchestrateur (23 décembre 2026). -->
+<!-- Avis de Juridique, recopié mot pour mot par l'orchestrateur (24 décembre 2026). -->
 
-# Juridique : les titres d'un cercle quitté
+# Les titres d'un cercle quitté, « tant que ce cercle existe » : l'avis de Juridique
 
-*23 décembre 2026. Juridique n'est pas avocat. Lu : D-045, D-066, D-067, D-102, D-110 ; règles 4 et 14 ; revue du lot 0, lecture 4 ; `docs/etape-6/sortie/juridique.md` (le texte « Qui, durée, droits », appelé N6) ; la carte des données (`docs/etape-6/donnees.md`, partie 4). Dans le code : la table `titre` (`jeu/src/base/migrations/0001-tables.sql`, ligne 326) et le fichier « Emporter mes données » (`jeu/src/serveur/emporter.ts`).*
+## 1. La ligne de « Quitter » : la proposition du Vérificateur est juste, mais pas tout à fait suffisante
 
-## 1. Réponse
+**Le problème de droit.** Les titres d'un ancien membre restent des données personnelles. Dans un cercle de proches, « un ancien membre » se reconnaît sans peine. La page doit donc dire combien de temps ils restent, ou ce qui décide de leur fin (RGPD, art. 13.2.a, avec la clarté de l'art. 12.1). Le texte actuel dit « y restent » sans limite. Or D-121 point 2 les fait partir avec le cercle.
 
-### Ce que disent les titres (vaut pour A et pour B)
+**Le risque est faible.** L'erreur annonce plus de conservation qu'il n'y en a, jamais moins : rien n'est gardé en cachette. Le vrai défaut est la loyauté (art. 5.1.a). Hugo part en croyant ses titres gardés pour de bon. Marie, restée seule, fait « Tout effacer », et les titres de Hugo disparaissent.
 
-- **Le Devin, Le Sans-Faute** disent qu'on sait deviner les autres. **Le Fidèle** dit qu'on a répondu les sept jours. Aucun ne dit ce que pense celui qui l'a.
-- **Le Mystère** dit que le cercle s'est souvent trompé sur ses réponses. On en tire qu'il est difficile à deviner, pas de quel côté il penche. Hors du cercle, on n'en déduit aucune opinion. C'est le critère de la Cour de justice de l'UE : une donnée est sensible si l'on peut en déduire une opinion (arrêt C-184/20, 1er août 2022, de mémoire).
-- **La surprise de la semaine** n'a pas de titulaire : la base l'interdit (`membre_id` toujours vide). Elle n'est pas concernée.
-- **Le Pas de Côté** révèle une opinion : une réponse contre son penchant, sur un texte nommé. Il est déjà effacé au départ (D-066 point 1), dans les deux options.
-- **L'Original et Le Pont**, les tempéraments d'un cercle, viennent de la façon de répondre. Ils partent déjà avec le cercle (carte des données). Ce ne sont pas des titres gagnés.
-- **Dans le cercle, A et B montrent la même chose** : les lignes « un ancien membre ». Les proches peuvent souvent deviner de qui il s'agit, de mémoire, surtout après un seul départ. C'est la limite acceptée par D-045 point 2 : on protège l'écran, pas la mémoire.
+**Deux formulations possibles.**
+- **(Recommandé) « tant que quelqu'un y est encore ».** Elle donne la cause de la fin, que l'art. 13.2.a demande, et elle se comprend seule.
+- « tant que ce cercle existe » (le Vérificateur, mots de D-121). Elle est exacte, mais ne dit pas ce qui met fin à un cercle. La dernière phrase de la ligne ne couvre qu'un cas : celui où le joueur qui part est le dernier.
 
-### Option A : Mes titres ne montre plus les titres du cercle quitté
+Je coupe aussi la phrase en deux. Avec l'ajout, elle aurait eu quatre morceaux.
 
-- **Permise : oui.** C'est l'option qui garde le moins de données : principe de minimisation (RGPD, art. 5.1.c) et protection des données dès la conception (art. 25). À ma connaissance, aucun texte n'oblige à garder un titre de jeu pour le joueur. Le droit à la portabilité (art. 20) ne couvre que ce que le joueur a fourni, pas ce que le jeu calcule (lignes directrices européennes sur la portabilité, 2017, de mémoire).
-- **Durée : rien ne change.** Les titres restent dans le cercle tant qu'il existe.
-- **« Emporter mes données » : rien à changer.** Le fichier ne cherche déjà les titres que dans les cercles où le joueur est encore (`emporter.ts`, lignes 197 à 199). Après le départ, ils n'y sont plus. C'est juste : la base ne les relie plus à lui. Le RGPD n'oblige pas à garder de quoi le retrouver pour répondre à ses droits (art. 11).
-- **Carte des données : pas de ligne nouvelle.** La ligne « Titres passés » gagne une précision : « ne sont plus rattachés à qui part, ni dans Mes titres, ni dans son fichier ».
-- **Opinion, retrouver l'ancien membre :** aucune opinion, comme vu plus haut. Dans la base, il ne reste plus aucun lien après le départ. *(Corrigé par Juridique le 23 décembre, `quitter-lien-cascades-juridique.md` : « après le départ, plus rien ne relie directement le compte au cercle ; un rapprochement par les dates reste possible pour qui lit la base ».)* Seules exceptions, les copies de secours, qui disparaissent en quatre semaines environ.
-- **Deux phrases à poser avant la sortie**, pour que le joueur soit prévenu (loyauté, art. 5.1.a) :
-  - sur la confirmation de Quitter, par exemple « Ils quittent aussi Mes titres. » (mots d'UX ; la revue l'a déjà relevé) ;
-  - dans la ligne de N6 sur Quitter : « Tes titres du dimanche y restent, sous « un ancien membre », et quittent Mes titres. » (mots d'UX à valider).
+**Ma ligne, mot pour mot :**
 
-### Option B : une trace chez le joueur, sans le cercle
+> Si tu quittes un cercle (Moi › Réglages › Quitter), tes réponses n’y apparaissent plus. Tes titres du dimanche et Le Sans-Faute y restent, sous « un ancien membre », tant que quelqu’un y est encore. Ils ne sont plus rattachés à ton compte : tu ne les vois plus dans Moi. Le Pas de Côté, lui, y est effacé. Si personne d’autre n’y était, le cercle est effacé, avec ses titres.
 
-- **Permise : oui, à cinq conditions, toutes à remplir avant la sortie.**
-  1. La trace ne garde que le titre et la semaine. Ni le nom ni l'identifiant du cercle, ni un texte.
-  2. Jamais Le Pas de Côté (D-066 point 1), jamais un tempérament.
-  3. « Emporter mes données » contient la trace (droit d'accès, art. 15).
-  4. Une ligne nouvelle dans la carte des données (`donnees.md` et `jeu/src/base/carte.ts`) : « Titres d'un cercle quitté (titre, semaine) : tant que le compte existe ; effacés par Tout effacer et après 12 mois sans ouverture. »
-  5. N6 le dit, dans la ligne sur Quitter : « Dans Mes titres, tu en gardes la trace, sans le nom du cercle. »
-- **Durée : une donnée nouvelle**, gardée tant que le compte existe. Elle survit au cercle, même si le cercle est effacé.
-- **Ce qui ne change pas.** Le fondement juridique est le même que pour les autres titres : faire tourner le jeu. La carte d'accord ne change pas, donc personne n'a à redonner son accord. La fiche de l'App Store ne change pas non plus : ces données y sont déjà déclarées comme « Gameplay Content ».
-- **Opinion : aucune**, si les conditions 1 et 2 sont tenues.
-- **Retrouver l'ancien membre : c'est le vrai coût de B.**
-  - La trace du joueur et la ligne du cercle portent le même titre et la même semaine. Qui lit la base peut les rapprocher.
-  - Les départs sont rares : une semaine donnée compte peu de lignes « un ancien membre ». Pour Le Sans-Faute, très rare, le rapprochement est presque sûr.
-  - L'« ancien membre » redevient donc quelqu'un, avec le nom du cercle quitté. Cela vaut pour le porteur pendant une réparation, et pour un voleur en cas de fuite.
-  - On apprend qu'il était dans ce cercle, jusqu'à quand, et ses titres. On n'apprend aucune opinion. Gravité faible, à surveiller.
-  - Mais B refait dans la base le lien que D-045 point 2 coupe. Pour la Cour de justice de l'UE, une donnée qu'on peut relier à une personne par des moyens raisonnables reste une donnée personnelle pour qui détient ces moyens (arrêt C-413/23 P, 4 septembre 2025). Les lignes « un ancien membre » redeviendraient alors des données de ce joueur.
-- **La seule parade : retirer la semaine.** La trace devient une liste de titres sans date. Ce n'est plus guère qu'un total, et le jeu n'en montre pas (D-010, « titres passés sans total »).
+- Je garde la dernière phrase. Elle traite le cas où le joueur qui part est le dernier. Elle dit aussi que le cercle lui-même part, avec son nom, ce qu'aucune autre ligne ne dit.
+- **Niveau : à poser avec « Quitter ».** Sur le fond, ce n'est pas bloquant. Mais la ligne n'est en ligne qu'avec « Quitter », et la poser corrigée ne coûte rien.
+- **Elle remplace** la ligne à condition de `sortie/juridique.md` (l. 172, « [Quand « Quitter un cercle » est dans l'application] … »). Elle ne s'y ajoute pas. Deux lignes sur le même geste se contrediraient.
+- **Elle n'est vraie** que si l'effacement des cercles vides s'allume dans la même version (D-121, « Ce qui en découle »). C'est à écrire dans la table 10.6.
+- **L'écran de départ ne change pas** (« Tes titres passés y restent… », mots de D-121 point 1). Au moment du départ, la phrase est vraie. La suite est dite dans la page : c'est l'information en couches.
 
-### Recommandation : A
+## 2. « Tes droits », 1re ligne : oui, à changer, et c'est même plus nécessaire
 
-A garde dans la base ce que D-045 point 2 a voulu : après un départ, plus rien ne relie la personne à ce qu'elle laisse, sans donnée nouvelle ni changement du fichier ni de la carte des données. B ajoute une donnée qui, par la semaine et le titre, se rapproche de la ligne du cercle et refait ce lien pour qui lit la base, presque à coup sûr pour Le Sans-Faute. Sources : RGPD, art. 5.1.c, 11 et 25 ; arrêts de la Cour de justice de l'UE C-413/23 P (4 septembre 2025) sur les données pseudonymisées et C-184/20 (1er août 2022) sur les données sensibles qu'on déduit.
+Cette ligne a le même défaut, en pire. Elle n'a pas de phrase sur le cercle vide. Elle est fausse dans deux cas :
+- celui qui fait « Tout effacer » est le dernier membre : le cercle part avec son compte, et ses titres avec (D-121 point 2 ; D-117 point 8) ;
+- le cas de Hugo et Marie, déjà possible aujourd'hui, avant même « Quitter ».
 
-**Niveau de blocage.** A : rien de bloquant en droit, deux phrases à poser avant la sortie. B : les cinq conditions, avant la sortie.
+**Le changement :** ajouter « , tant que quelqu’un y est encore » juste après « sous « un ancien membre » ». Rien d'autre ne change. Le texte du code peut différer de `sortie/juridique.md` : je n'ai pas lu `n6`. Dans ce cas, seul cet ajout vaut.
 
-## 2. Décisions antérieures touchées
+**La ligne, d'après `sortie/juridique.md` (l. 196), mot pour mot :**
 
-- **Règle 14 (validée par D-052) et `docs/produit.md`, Moi** (« Mes titres : tes propres titres, Le Sans-Faute et Le Pas de Côté compris ») : A en restreint la lettre pour un cercle quitté. Lecture possible : la règle 4, qui traite du départ, l'emporte sur la règle 14, qui décrit la vie ordinaire d'un badge.
-- **Qui tranche : deux lectures se contredisent.** D-110 point 3 réserve au porteur « ce qui toucherait une règle du jeu ». La revue lit D-102 point 1 : une ligne après coup suffit si Game design et Juridique s'accordent. C'est à Cohérence de trancher, pas à Juridique.
-- **D-045 point 2** : A l'applique. B n'en change pas la lettre, mais en affaiblit l'effet dans la base.
-- **D-066 point 1** : tenu dans les deux options.
-- **N6** (`sortie/juridique.md`, 2.1, ligne « [Quand « Quitter un cercle » est dans l'application] ») : une phrase à compléter, avec A comme avec B.
-- **`docs/etape-6/mots-jeu-entier.md`, 6.2** : « aucun mot ne change selon la réponse » devient faux. Avec A, la confirmation doit dire que les titres quittent Mes titres ; avec B, qu'il en reste une trace.
+> Tout effacer, quand tu veux : Moi › Réglages › Tout effacer. C’est immédiat dans le jeu, et c’est aussi la façon de retirer ton accord. Tes titres du dimanche et Le Sans-Faute restent dans l’historique du cercle, sous « un ancien membre », tant que quelqu’un y est encore. Le Pas de Côté, lui, est effacé. Les copies de secours suivent (voir « Combien de temps »).
 
-## 3. Limites et doutes
+- La partie 10.3 (« Tes droits, 1re ligne… inchangée ») est à corriger.
+- **Niveau : à faire dans la même version que « Quitter ».** C'est le plus simple, et la ligne est alors toujours vraie (voir les limites, sur l'effacement après 12 mois).
+- **À vérifier, hors de cette page.** La confirmation « Tout effacer ? » montrée au dernier membre d'un cercle dit-elle que ses titres restent ? Si oui, elle est fausse pour lui. Le risque est minime : le jeu efface plus qu'il ne l'annonce. À surveiller, par UX.
 
-- Je ne suis pas avocat. L'arrêt C-413/23 P est connu par des résumés trouvés en recherche, pas par son texte. L'arrêt C-184/20 et les lignes directrices sur la portabilité sont cités de mémoire.
-- Je n'ai pas lu le code de Quitter (lot 7). Je suppose, avec la revue, que Quitter supprime la ligne du membre, ce qui vide `titre.membre_id`. Si le membre était gardé, A ne tiendrait plus tel quel.
-- Le risque de rapprochement dans B est jugé avec peu de cercles. Il baisse quand les cercles se multiplient pour Le Devin, Le Mystère et Le Fidèle, presque pas pour Le Sans-Faute.
-- À tester avec de vraies personnes :
-  - un joueur qui quitte un cercle est-il déçu de perdre ses titres de Mes titres ?
-  - lit-il la phrase de la confirmation avant de toucher « Quitter » ?
-  - avec B, comprend-il « un cercle quitté » ?
+## 3. D'autres lignes avant « Quitter » : oui, quatre, en plus des deux ci-dessus
 
-Sources :
-- [Cour de justice de l'UE, affaire C-413/23 P, EUR-Lex](https://eur-lex.europa.eu/case/EN/C_413_23_P)
-- [Publication au Journal officiel, C/2025/5551](https://eur-lex.europa.eu/eli/C/2025/5551/oj/eng)
-- [Commentaire de Clifford Chance sur l'arrêt EDPS contre SRB](https://www.cliffordchance.com/insights/resources/blogs/talking-tech/en/articles/2025/09/pseudonymized-data-after-edps-v-srb.html)
+Les mots sont confirmés sans changement. Les sources sont `lot7-tour3-mots-juridique.md`, partie 4, et `qui-duree-droits-forme-juridique.md`, 1.3, point 3.
+
+| Ligne | Où | Niveau | Vraie si |
+|---|---|---|---|
+| « Si tu as quitté un cercle : une marque qui le dit, sans dire lequel ni quand. Elle sert à te montrer les bons mots si tu n’es plus dans aucun cercle. Elle part dès que tu es de nouveau dans un cercle. » | Ce qui est gardé, après « Ce que tu as déjà vu… » | Bloquant avant « Quitter » (art. 13 : un traitement nouveau) | La marque `cercle_quitte` est construite. La 3e phrase ne vaut que si son retrait à l'entrée dans un cercle est construit, sinon elle tombe : à faire dire par Back-end |
+| « Quand tu quittes un cercle, le jeu note aussi, à part, lequel et quel jour. Il garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait. » | Juste après la marque | Bloquant avant « Quitter » (art. 13.1.c et 13.2.a : un but et une durée propres) | Le journal des départs et son rejeu sont en ligne (D-118 point 11 c) |
+| « Après un effacement, ou quand tu quittes un cercle, les copies de secours de l’hébergeur gardent l’état d’avant pendant quatre semaines environ. Si l’une d’elles sert après une panne, ton effacement ou ton départ est refait. » | Combien de temps, à la place de « Après un effacement, les copies de secours… » | Bloquant avant « Quitter » : sinon, quatre semaines de conservation après un départ ne sont dites nulle part | Même condition que la ligne précédente |
+| « Quand tu quittes un cercle, les tempéraments calculés dans ce cercle sont effacés ; quand tu n’es plus dans aucun cercle, tous tes tempéraments le sont. Si tu entres de nouveau dans un cercle, ils peuvent revenir : le jeu les recalcule le dimanche, d’après tes réponses. » | Combien de temps, après la 1re ligne | À poser avec « Quitter ». Non bloquant au sens strict : sans elle, la page annonce plus de conservation qu'il n'y en a | Effacement au départ (lot 7) et recalcul du dimanche (lot 1). Conforme à D-121 point 3 et D-115 point 11 bis : L'Original et Le Pont sont des tempéraments de cercle, couverts par la ligne |
+
+Rien d'autre n'est dû. « 35 jours » pour la note et « quatre semaines environ » pour les copies portent sur deux choses distinctes. Les deux durées sont cohérentes : la note dure 5 jours de plus que les copies.
+
+## Décisions antérieures touchées
+
+- **Aucune n'est modifiée.**
+- **D-121 point 2** est appliqué : ses mots « tant que ce cercle existe » deviennent leur critère concret.
+- **D-121 point 1** : les mots de l'écran de départ ne changent pas.
+- **D-117 point 7 c, D-118 point 11 c, D-121 point 3** : les lignes sont confirmées, mots inchangés.
+- **Un document change** : `docs/etape-6/mots-jeu-entier.md`, partie 10.3 (« Tes droits » n'y est plus inchangée) et partie 10.6 (la condition de l'interrupteur pour la ligne de « Quitter »).
+
+## Limites
+
+- **Je ne suis pas avocat.** Le RGPD (art. 5, 12, 13) et les lignes directrices européennes sur la transparence sont cités de mémoire, au 24 décembre 2026.
+- **Je n'ai pas lu `n6` dans le code.** L'« Avant » de « Tes droits » vient de `sortie/juridique.md`, que le journal dit en retard d'une ligne. D'où la consigne de n'ajouter que la demi-phrase.
+- **Une hypothèse, à confirmer par Back-end.** L'effacement après 12 mois sans ouverture efface-t-il, comme « Tout effacer », le cercle qu'il laisse vide ? Sinon, avec l'interrupteur éteint, « tant que quelqu'un y est encore » annoncerait moins de conservation qu'il n'y en a, ce qui serait le mauvais sens. Le risque est nul en pratique : aucun compte n'a 12 mois, et la ligne part avec « Quitter », interrupteur allumé.
+- **Une durée floue.** Je ne sais pas en combien de temps un cercle vide est effacé : tout de suite, ou au ménage du jour. La phrase ne promet pas « tout de suite », donc elle tient dans les deux cas.
+- **À essayer avec de vraies personnes :**
+  - lire « tant que quelqu'un y est encore » : comprend-on que ses titres peuvent partir à cause du geste d'un autre ?
+  - lire la note des départs à côté de la marque : voit-on la différence ?
