@@ -124,7 +124,7 @@ const memoire = {
    *  l'écran entre-temps (un lien touché pendant l'échange), et la réponse de l'ancien n'y touche plus (revue du
    *  troisième tour de l'intégration 1, constat 2).
    *  - Les échanges : `POST /api/lien`, `GET` et `POST /api/accord`, `GET /api/entree`, `GET /api/entree/bilan`,
-   *    `POST /api/entree/repondre`.
+   *    `POST /api/entree/repondre`, et `GET /api/droits` pour la feuille de la carte (`chargerN6`).
    *  - Le renvoi automatique le lit à la pose de sa minuterie.
    *  - La fin d'un geste aussi (`geste`) : celle d'un défi oublié ne touche plus à rien, ni à « occupé », ni à l'avis,
    *    ni à l'écran, qui ne se redessine pas (revue du cinquième tour, constat 1). Ce qui a pris l'écran le dessine.
@@ -539,12 +539,18 @@ function dessinerTexte(vue, g, x) {
   });
 }
 
-/** Les blancs de N6 pour la feuille de la carte : `GET /api/droits`, qui ne demande aucune session. @param {Gestes} g */
+/** Les blancs de N6 pour la feuille de la carte : `GET /api/droits`, qui ne demande aucune session ; puis la feuille se
+ *  redessine. Un autre défi a pris l'écran pendant l'échange : la réponse n'y pose rien, ni son échec sur une feuille
+ *  dont la demande est en route, ni un dessin qui ferait remonter une feuille défilée (revue du cinquième tour de
+ *  l'intégration 1, constat 2). @param {Gestes} g */
 async function chargerN6(g) {
+  const defi = memoire.defi;
   memoire.avisN6 = null;
   const d = await lireDroits(g);
+  if (memoire.defi !== defi) return;
   if (d === null) memoire.avisN6 = C.reseau.injoignable;
   else memoire.n6 = d;
+  g.rendre();
 }
 
 /** La feuille « Qui, durée, droits » de la carte : N6 entier, avec ses blancs, comme dans les Réglages (revue de
@@ -570,7 +576,7 @@ function dessinerCarte(vue, g, retourAuTexte) {
     g.rendre();
     // Pas encore lue, ou « indisponible » (429 compris) : la feuille redemande à chaque ouverture, pour que « Réessaie dans
     // un moment » marche (Vérificateur, delta, correction 1).
-    if (memoire.n6 === null || memoire.n6 === 'indisponible') void chargerN6(g).then(() => g.rendre());
+    if (memoire.n6 === null || memoire.n6 === 'indisponible') void chargerN6(g);
   };
   return ecran({
     nom: 'entree_carte',

@@ -1436,6 +1436,48 @@ describe('la fin d’un geste du défi oublié ne redessine pas l’écran du d�
   });
 });
 
+describe('la feuille « Qui, durée, droits » du défi oublié (revue du cinquième tour de l’intégration 1, constat 2)', () => {
+  const OUVERT_LEA: LienOuvert = { ...OUVERT, invitant: LEA };
+
+  test('sonde K : la feuille de Thomas revient en échec, celle de Léa ouverte et en attente ; elle attend toujours, sans « Elenchos ne répond pas », puis montre N6', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const v = vannes(srv, {
+      lea: () => enveloppe(OUVERT_LEA),
+      vannes: {
+        thomas: { quand: (d) => d.route === 'GET /api/droits', reponse: () => null },
+        lea: { quand: (d) => d.route === 'GET /api/droits' },
+      },
+    });
+    const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
+    try {
+      const enAttente = o.page.locator('.feuille [aria-busy="true"]');
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await attendreQue(() => v.enRoute('thomas'), 'la feuille de Thomas en route');
+      await versLeLienDeLea(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await attendreQue(() => v.enRoute('lea'), 'la feuille de Léa en route');
+      v.lacher('thomas');
+      await pause(300);
+      assert.equal(await enAttente.count(), 1, 'la feuille de Léa attend toujours');
+      assert.ok(!(await texteFeuille(o.page)).includes(m(INJOIGNABLE)), await texteFeuille(o.page));
+      v.lacher('lea');
+      await o.page.locator('.feuille h3', { hasText: 'Pourquoi' }).waitFor();
+      const n6 = await texteFeuille(o.page);
+      assert.ok(n6.includes(m(DROITS.contact)) && !n6.includes(m(INJOIGNABLE)), n6);
+      assert.equal(v.compter('GET /api/droits', null), 2);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, [COUPE]);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () => {
   const cas: [string, LienOuvert, string, string[], boolean][] = [
     ['échu, avec l’invitant', { etat: 'expire', invitant: 'Thomas' }, 'lien_mort',
