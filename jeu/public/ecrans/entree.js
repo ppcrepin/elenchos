@@ -34,7 +34,7 @@ import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
 import { ecranCompte, ecranRejoindre, meConnecter } from './compte.js';
 import { dessinerDefiArrete } from './defi-arrete.js';
-import { QDD_EN_PAGES, apresLeDessin, feuilleEnPages, nouvelleLecture, ouverture, partie } from './droits-pages.js';
+import { QDD_EN_PAGES, apresLeDessin, feuilleEnPages, nouvelleLecture, ouverture, partie, revenirAuSommaire } from './droits-pages.js';
 import {
   dessinerReglagesHorsOnglets, dessinerToutEffacer, ligneReglages, lireDroits, ouvrirToutEffacerDepuisLaCarte, reglagesHorsOnglets, texteDeN6,
   toutEffacerDepuisLaCarte,
@@ -474,7 +474,7 @@ function feuilleN6EnPages(g) {
   const x = partie(l, d, g.web !== undefined, 2, rendre);
   apresLeDessin(l, rendre, '.feuille-defile');
   return feuilleEnPages([
-    h('div', { classe: 'hd-n6' }, retour(R.n6.titre, () => { l.partie = null; l.ecran = 0; l.main = 'titre'; g.rendre(); }), boutonFermer),
+    h('div', { classe: 'hd-n6' }, retour(R.n6.titre, () => { revenirAuSommaire(l); g.rendre(); }), boutonFermer),
     ...x.haut,
   ], x.gestes, o);
 }

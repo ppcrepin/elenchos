@@ -126,6 +126,20 @@ async function lEcran(p: PageOuverte) {
   }))()`) as Promise<{ lignes: string[]; page: string | null; precedente: number; suivante: number; main: string }>;
 }
 
+/** Où est la main (le focus, que suit VoiceOver) : le texte de l'élément, et s'il est un titre du sommaire. */
+async function laMain(p: PageOuverte) {
+  return p.page.evaluate(`(() => ({ texte: document.activeElement?.textContent ?? '', sommaire: document.activeElement?.closest('.sommaire-n6') !== null && document.activeElement?.tagName === 'BUTTON' }))()`) as Promise<{ texte: string; sommaire: boolean }>;
+}
+
+/** « ← Qui, durée, droits » depuis une partie : l'ouverture, la main sur le titre de la partie qu'on vient de lire
+ *  (Juridique, qui-duree-droits-pages-juridique.md, 1.2, point 4). */
+async function revenirAuSommaire(p: PageOuverte, lue: string) {
+  await p.page.getByRole('button', { name: '← Qui, durée, droits' }).click();
+  await p.page.locator('.sommaire-n6').waitFor();
+  await attendre(p, `document.activeElement?.closest('.sommaire-n6') !== null`);
+  assert.deepEqual(await laMain(p), { texte: lue, sommaire: true }, `la main sur « ${lue} », dans le sommaire`);
+}
+
 /** Toute une partie, écran par écran, par « Suivant › » : ce que porte chaque écran. */
 async function lireLaPartie(p: PageOuverte, zone: 'corps' | 'feuille') {
   const ecrans: Awaited<ReturnType<typeof lEcran>>[] = [];
@@ -197,7 +211,7 @@ describe('« Qui, durée, droits » en pages, dans les Réglages', () => {
         assert.equal(await p.page.locator('section.ecran .bas').count(), 0, 'pas de rangée de gestes');
         assert.equal(plat(await p.page.locator('section.ecran h1').innerText()), 'Qui');
         assert.deepEqual(await verifierEcran(p.page), []);
-        await p.page.getByRole('button', { name: '← Qui, durée, droits' }).click();
+        await revenirAuSommaire(p, 'Qui');
         await attendreEcran(p.page, 'droits');
 
         // « Pourquoi » : plusieurs écrans, puis « ← Retour » ramène à l'écran d'avant.
@@ -209,7 +223,7 @@ describe('« Qui, durée, droits » en pages, dans les Réglages', () => {
         await p.page.getByRole('button', { name: '← Retour' }).click();
         assert.deepEqual((await lEcran(p)).lignes, pourquoi[pourquoi.length - 2]?.lignes);
         assert.equal(plat(await p.page.locator('section.ecran h1').innerText()), 'Pourquoi', 'le titre répété');
-        await p.page.getByRole('button', { name: '← Qui, durée, droits' }).click();
+        await revenirAuSommaire(p, 'Pourquoi');
         await attendreEcran(p.page, 'droits');
         await p.page.getByRole('button', { name: '← Tes données' }).click();
         await attendreEcran(p.page, 'tes_donnees');
@@ -326,6 +340,15 @@ describe('« Qui, durée, droits » en pages, dans la feuille de la carte d’ac
         verifierPourquoi(ecrans);
         assert.deepEqual(new Set(places.map((x) => `${x.x},${x.y}`)).size, 1, `« Fermer » à la même place : ${JSON.stringify(places)}`);
         assert.deepEqual(await verifierEcran(p.page), []);
+
+        // Revenu au sommaire depuis le dernier écran, la main sur « Pourquoi » ; puis « Tes droits », ouverte et quittée.
+        await revenirAuSommaire(p, 'Pourquoi');
+        await p.page.locator('.sommaire-n6').getByRole('button', { name: 'Tes droits', exact: true }).click();
+        await p.page.locator('[data-ligne-n6]').first().waitFor();
+        await revenirAuSommaire(p, 'Tes droits');
+        await p.page.locator('.sommaire-n6').getByRole('button', { name: 'Pourquoi', exact: true }).click();
+        await p.page.locator('[data-ligne-n6]').first().waitFor();
+        while (await p.page.getByRole('button', { name: 'Suivant ›' }).count() > 0) await p.page.getByRole('button', { name: 'Suivant ›' }).click();
 
         // Depuis le dernier écran d'une partie, un seul geste ramène à la carte et à ses deux boutons.
         await p.page.locator('.feuille .hd-n6').getByRole('button', { name: 'Fermer', exact: true }).click();

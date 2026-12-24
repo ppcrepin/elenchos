@@ -10,6 +10,9 @@
 // - Une partie : son titre, répété sur chacun de ses écrans, « 1 sur 2 » dessous si elle en prend plusieurs ; ses lignes,
 //   jamais coupées entre deux écrans ; en bas, « ← Retour » à gauche (dès le deuxième écran) et « Suivant › » à droite
 //   (sauf sur le dernier), les mots de `COMMUN.pages`. On tourne dans une partie, pas d'une partie à l'autre.
+// - VoiceOver : sur le titre à l'ouverture d'une partie, sur la première ligne après un tour, et, revenu au sommaire, sur
+//   le titre de la partie qu'on vient de lire, pour reprendre où l'on en était (Juridique,
+//   qui-duree-droits-pages-juridique.md, 1.2, point 4).
 // - La coupe se mesure sur le téléphone, pas dans le texte : la partie se dessine une fois entière, juste après le dessin
 //   (app.js pose l'écran dans la page aussitôt, rien ne s'affiche entre les deux), chaque ligne est mesurée, puis
 //   l'écran se redessine avec la coupe. La règle du garde-fou de D-112 : le contenu tient dans la hauteur visible, moins
@@ -33,9 +36,10 @@ import { partiesDeN6 } from './reglages.js';
 /** @typedef {import('../composants.js').EnfantSimple} EnfantSimple */
 /**
  * Où en est une lecture : l'ouverture (`partie` null), ou une partie et son écran ; la coupe de chaque partie mesurée
- * (les débuts de ses écrans, puis le nombre de ses lignes ; `[]` le temps de la seconde mesure) ; où poser la main
- * après le prochain dessin.
- * @typedef {{ partie: number | null, ecran: number, coupes: Record<number, number[]>, main: 'titre' | 'ligne' | null }} Lecture
+ * (les débuts de ses écrans, puis le nombre de ses lignes ; `[]` le temps de la seconde mesure) ; la dernière partie lue ;
+ * où poser la main après le prochain dessin (`sommaire` : sur le titre de la dernière partie lue).
+ * @typedef {{ partie: number | null, ecran: number, coupes: Record<number, number[]>, lue: number | null,
+ *   main: 'titre' | 'ligne' | 'sommaire' | null }} Lecture
  */
 
 /** La forme en pages, à la place de N6 d'un seul tenant. Faux jusqu'à l'intégration 3, qui l'allume avec le texte de la
@@ -50,7 +54,16 @@ const MARGE = 24;
 
 /** @returns {Lecture} */
 export function nouvelleLecture() {
-  return { partie: null, ecran: 0, coupes: {}, main: null };
+  return { partie: null, ecran: 0, coupes: {}, lue: null, main: null };
+}
+
+/** « ← Qui, durée, droits » depuis une partie : l'ouverture, la main sur le titre de la partie qu'on quitte.
+ *  @param {Lecture} l */
+export function revenirAuSommaire(l) {
+  l.lue = l.partie;
+  l.partie = null;
+  l.ecran = 0;
+  l.main = 'sommaire';
 }
 
 /** Les blancs de N6. @param {Droits} d */
@@ -243,7 +256,8 @@ function poserLaMain(l, z) {
   const main = l.main;
   l.main = null;
   if (main === null) return;
-  const cible = main === 'ligne' ? z.querySelector('[data-ligne-n6]') : z.querySelector('h1, h2, h3');
+  const lue = main === 'sommaire' && l.lue !== null ? z.querySelectorAll('.sommaire-n6 > li')[l.lue]?.querySelector('button') : null;
+  const cible = main === 'ligne' ? z.querySelector('[data-ligne-n6]') : lue ?? z.querySelector('h1, h2, h3');
   if (cible instanceof HTMLElement) cible.focus();
 }
 

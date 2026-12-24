@@ -49,7 +49,7 @@
 import { avis, btn1, btn2, ecran, feuille, h, label, lien, p, retour, small, t, titre } from '../composants.js';
 import * as natif from '../natif.js';
 import { ouvrirCreerUnCercle, ouvrirTesCercles } from './cercles.js';
-import { QDD_EN_PAGES, apresLeDessin, nouvelleLecture, ouverture, partie } from './droits-pages.js';
+import { QDD_EN_PAGES, apresLeDessin, nouvelleLecture, ouverture, partie, revenirAuSommaire } from './droits-pages.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
 
@@ -874,7 +874,7 @@ function dessinerDroitsEnPages(g, onglets) {
   apresLeDessin(l, rendre, 'section.ecran[data-ecran="droits_partie"] > .corps');
   return ecran({
     nom: 'droits_partie', onglets,
-    corps: [retour(N.titre, () => { l.partie = null; l.ecran = 0; l.main = 'titre'; g.rendre(); }), ...x.haut],
+    corps: [retour(N.titre, () => { revenirAuSommaire(l); g.rendre(); }), ...x.haut],
     bas: x.gestes,
   });
 }
