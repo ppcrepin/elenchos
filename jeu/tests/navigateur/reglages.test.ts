@@ -88,7 +88,11 @@ function serveur(o: Options = {}) {
       default: return erreur('introuvable', 404);
     }
   };
-  return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps), routes: () => recus.map((x) => x.route) };
+  return {
+    repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps), routes: () => recus.map((x) => x.route),
+    /** La session perdue (expirée, révoquée ailleurs) : l'état dit dehors, toute autre route `non_connecte`. */
+    perdreLaSession: () => { session = 'aucune'; },
+  };
 }
 
 const m = (s: string) => s.toLowerCase().replace(/[\u00a0\u202f]/g, ' ');
@@ -333,6 +337,27 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
       await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Famille' }).waitFor();
       const titres = await p.page.evaluate('globalThis.__titres') as string[];
       assert.deepEqual(titres.filter((x) => x.includes('ne répond pas')), [], `la panne d’Amis, jamais sous Famille : ${JSON.stringify(titres)}`);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // La session perdue entre la liste des cercles et la lecture du cercle choisi : pas de phrase du système, qui dirait à
+  // tort que le serveur ne répond pas ; l'état passe dehors, comme pour la liste.
+  test('« Changer », la session perdue à la lecture du cercle : l’accueil, jamais « ne répond pas »', async () => {
+    const srv: ReturnType<typeof serveur> = serveur({ panne: (d) => {
+      if (d.route !== 'POST /api/cercle/voir' || (d.corps as { cercle: string }).cercle !== 'c-amis') return undefined;
+      srv.perdreLaSession();
+      return erreur('non_connecte', 401);
+    } });
+    const p = await versLesReglages({ srv });
+    try {
+      await p.page.getByRole('button', { name: 'Changer de cercle', exact: true }).click();
+      const feuille = p.page.getByRole('dialog', { name: 'Tes cercles' });
+      await feuille.waitFor();
+      await feuille.getByRole('button', { name: 'Amis' }).click();
+      await attendreEcran(p.page, 'accueil');
+      assert.ok(!(await texte(p.page)).includes(m('ne répond pas')));
     } finally {
       await p.fermer();
     }

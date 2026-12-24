@@ -411,6 +411,8 @@ export async function chargerCercle(_vue, g) {
   if (!r.joint) { noterLaPanne(null); return; }
   if (!r.reponse.ok) {
     if (r.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
+    // La session refusée entre les deux lectures : l'état passe dehors, comme plus haut.
+    else if (r.reponse.erreur === 'non_connecte') await g.actualiser();
     else noterLaPanne(r.reponse.erreur);
     return;
   }
