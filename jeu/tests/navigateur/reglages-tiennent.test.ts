@@ -436,10 +436,12 @@ describe('le haut des écrans seuls et de la vue de secours', () => {
 });
 
 // Revue des phases 3 et 4, constat 3 : `LOT_A`, posé par-dessus la feuille, masque ce qu'elle dit de `.corps`. Le jour où
-// la feuille porte déjà l'une de ses règles (la fusion avec le lot A), ce test échoue : `LOT_A` doit partir, et les tests
-// au-dessus vérifient alors la feuille elle-même.
+// la feuille resserre `.corps` (la fusion avec le lot A), ce test échoue : `LOT_A` doit partir, et les tests au-dessus
+// vérifient alors la feuille elle-même. Il compare la feuille à ses valeurs d'avant le lot A (12 px en haut et en bas,
+// 10 px d'écart, à toute hauteur), pas aux quatre valeurs de `LOT_A` : un resserrement à d'autres valeurs le fait
+// échouer aussi (revue de la phase 5, remarque 6).
 describe('`LOT_A` part à la fusion avec le lot A', () => {
-  test('la feuille de style ne porte encore aucune règle de `LOT_A` (marges de 8 px en haut et en bas du corps, écart de 8 px ; 6 px sous 660 px)', async () => {
+  test('la feuille de style garde les marges et l’écart de `.corps` d’avant le lot A (12 px en haut et en bas, 10 px d’écart ; de même sous 660 px)', async () => {
     const api = (d: Demande) => d.route === 'GET /api/etat' ? enveloppe({ session: 'aucune', accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
       voies: { apple: true, google: false, email: false }, message: { disponible: false }, finDuTest: null, parcours: { etape: 'dehors' } }) : erreur('introuvable', 404);
     const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, api });
@@ -451,11 +453,9 @@ describe('`LOT_A` part à la fusion avec le lot A', () => {
       const a667 = await p.page.evaluate(lire) as { haut: string; bas: string; ecart: string };
       await p.page.setViewportSize({ width: 360, height: 640 });
       const a640 = await p.page.evaluate(lire) as { haut: string; bas: string; ecart: string };
-      const deja = [
-        a667.haut === '8px' ? 'la marge du haut, 8 px' : null, a667.bas === '8px' ? 'la marge du bas, 8 px' : null,
-        a667.ecart === '8px' ? 'l’écart, 8 px' : null, a640.ecart === '6px' ? 'l’écart de 6 px sous 660 px' : null,
-      ].filter((x) => x !== null);
-      assert.deepEqual(deja, [], `la feuille porte déjà ${deja.join(', ')} : retire \`LOT_A\` de reglages-tiennent.test.ts`);
+      const avant = { haut: '12px', bas: '12px', ecart: '10px' };
+      assert.deepEqual({ a667, a640 }, { a667: avant, a640: avant },
+        'la feuille resserre déjà `.corps` : si c’est le lot A, retire `LOT_A` de reglages-tiennent.test.ts (et ce test avec lui)');
     } finally {
       await p.fermer();
     }

@@ -52,7 +52,7 @@ h1:focus, h2:focus { outline: none; }
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 /* Fusion avec le lot A : il resserre ces marges et cet écart (8 px, 8 px ; 6 px sous 660 px de haut, dans son bloc
    `@media (max-height: 660px)` à la fin de la feuille). tests/navigateur/reglages-tiennent.test.ts pose ses règles
-   (`LOT_A`) et échoue dès que la feuille les porte : retirer alors `LOT_A`. */
+   (`LOT_A`) et échoue dès que la feuille les resserre, à ces valeurs ou à d'autres : retirer alors `LOT_A`. */
 .corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   padding: 12px var(--gouttiere) 12px; display: flex; flex-direction: column; gap: 10px;
   background:
