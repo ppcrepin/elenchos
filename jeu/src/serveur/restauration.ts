@@ -3,8 +3,8 @@
 // est dans src/base/LISEZMOI.md, « Restaurer une sauvegarde », la référence pour un développeur :
 // 0. arrêter tous les serveurs du jeu, jusqu'au pas 5, et vérifier qu'aucun ne tourne. Couper le jeu ne suffit pas :
 //    l'état de la coupure est une ligne de la base, et la copie restaurée ramène la sienne (revue de code du cinquième
-//    tour, constat 2). Les gestes se lancent depuis la version en service, celle qui redémarrera ; ni installation ni
-//    retour en arrière pendant l'opération ;
+//    tour, constat 2). Les gestes se lancent depuis la version en service, celle qui redémarrera, vérifiée sur le poste
+//    pour tous les gestes (huitième tour, constat 4) ; ni installation ni retour en arrière pendant l'opération ;
 // 1. avant de restaurer, lire les deux journaux de la base perdue (`lireLesJournaux`, sous le rôle propriétaire), la
 //    liste de ses cercles (`lireLesCerclesEnService`, sous le module du ménage) et celle des choix de ses joueurs
 //    (`lireLesChoix`, de même), et les garder hors de la base ; si
@@ -15,7 +15,9 @@
 //    (`npm run migrer`), serveurs toujours arrêtés : une copie plus vieille que la dernière migration ferait échouer les
 //    rejeux (revue de code du sixième tour, constat 2). De préférence chez l'hébergeur, dans un conteneur d'une seule
 //    commande, qui porte le code installé ; le nombre de migrations jouées se lit (septième tour, constat 2). Une copie
-//    restaurée sans ses droits, en mode « roles », ne se lit pas : ce pas d'abord, puis la lecture (constat 3) ;
+//    restaurée sans ses droits, en mode « roles », ne se lit pas : ce pas d'abord, puis la lecture (constat 3). Enfin,
+//    toujours avant tout rejeu, le contrôle des listes : `verifierLaRestauration` une fois, qui ne doit pas refuser ;
+//    s'il refuse, la branche se choisit avant de rejouer (huitième tour, constat 3) ;
 // 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`), qui laissent tous deux
 //    les cercles de la liste « en service », même vides ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
 //    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
@@ -23,15 +25,16 @@
 //    remet les refus posés depuis, ou,
 //    s'il ne peut pas se faire, la décision du porteur de tout déconnecter (`toutDeconnecter`) ;
 // 4. vérifier (`verifierLaRestauration`) ; sans la liste « en service », les seuls rejeux (`verifierLesRejeux`) ;
-// 5. rouvrir le jeu : redémarrer les serveurs, revoir la coupure, effacer les listes gardées. De 17h30 à 18h30, ni
-//    redémarrer les serveurs, ni ouvrir le lien de coupure : de 18h00 à 18h30, l'un et l'autre rattrapent le message de
+// 5. prévenir le porteur de ce qui reste perdu (huitième tour, constat 5) ; rouvrir le jeu : redémarrer les serveurs,
+//    revoir la coupure ; noter l'opération au registre des violations, puis effacer les listes gardées. De 17h30 à
+//    18h30, ni redémarrer les serveurs, ni rouvrir le jeu par le lien de coupure : de 18h00 à 18h30, l'un et l'autre rattrapent le message de
 //    18h, qui repartirait s'il était parti avant l'arrêt ; la demi-heure d'avant est une marge (septième tour, constat 6).
 // Chaque journal et chaque liste de cercles est étiqueté (sa sorte, sa date, son nombre, son empreinte), et les gestes
 // qui les reçoivent n'acceptent qu'un journal ou une liste intacts, à leur place, lus dans l'ordre : coupés, échangés,
 // recopiés de travers ou d'une opération précédente, ils sont refusés, et rien n'est effacé (revue de code du cinquième
 // tour, constat 1 ; sixième tour, constat 3 et remarques). L'outil qui fait ces gestes pour le porteur, chez
 // l'hébergeur, viendra avec son pas-à-pas (P-32) ; ils sont essayés sur une base inventée, avec une vraie sauvegarde et
-// une vraie restauration (tests/socle/quitter.test.ts). Aucune ligne au journal du serveur : les journaux de la base ne
+// une vraie restauration (tests/socle/quitter.test.ts, tests/socle/restauration-choix.test.ts). Aucune ligne au journal du serveur : les journaux de la base ne
 // contiennent que des identifiants tirés au hasard et des jours, et rien de cela n'en sort.
 
 import { createHash } from 'node:crypto';

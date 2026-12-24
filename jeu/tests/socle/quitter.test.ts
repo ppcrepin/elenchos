@@ -1955,6 +1955,48 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await assert.rejects(verifierLesRejeux(base.module('jeu'), journaux), /sous le module du ménage/);
     });
 
+    test('le contrôle des listes avant tout rejeu (LISEZMOI, fin du pas 2 ; revue du huitième tour, constat 3) : de bonnes listes, il ne refuse pas, rend « ok » faux et ne change rien ; un pas 1 de plus de deux heures, il refuse avant tout rejeu ; vu trop tard, les rejeux faits avec la vraie liste restent bons, et « verifierLesRejeux » les vérifie', async () => {
+      // La base perdue : Zoé, seule dans « Seul », a tout effacé ; Yann a quitté « Paire », où Yvon reste. La copie les a
+      // encore. Le pas 1 se lit deux fois, à la même heure : daté juste, et daté de plus de deux heures avant.
+      const seul = await habite('Zoe');
+      const zoe = (await base.admin.query<{ joueur_id: string }>('SELECT joueur_id FROM membre WHERE cercle_id = $1', [seul])).rows[0]?.joueur_id as string;
+      n += 1;
+      const yvon = await nouveauJoueur(base, `Yvon-G9-${n}`, 'Y');
+      const yann = await nouveauJoueur(base, `Yann-G9-${n}`, 'X');
+      const paire = await creerCercle(base, yvon, `Paire G9 ${n}`);
+      const place = await entrer(base, paire, await inviter(base, paire, yvon), yann);
+      await base.admin.query('INSERT INTO effacement (joueur_id, efface_le) VALUES ($1, $2)', [zoe, '2026-10-20']);
+      await base.admin.query('INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4)', [place, yann.id, paire.id, '2026-10-20']);
+      const lu = await pas1();
+      const vieux = await pas1(new Date(Date.now() - 2 * 3_600_000 - 1000));
+      await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [zoe]);
+      await base.admin.query('DELETE FROM depart WHERE membre_id = $1', [place]);
+      const copie = await lireLesCerclesDeLaCopie(menage());
+      const etat = async () => [(await base.admin.query('SELECT 1 FROM joueur WHERE id = $1', [zoe])).rowCount,
+        (await base.admin.query('SELECT 1 FROM membre WHERE id = $1', [place])).rowCount,
+        (await base.admin.query('SELECT 1 FROM effacement WHERE joueur_id = $1', [zoe])).rowCount];
+      // De bonnes listes : il ne refuse pas ; ce qu'il compte dit les deux rejeux à faire ; rien ne change.
+      const avant = await verifierLaRestauration(menage(), { ...lu, ...copie });
+      assert.deepEqual([avant.ok, avant.effacesPasEnOrdre, avant.departsPasFaits], [false, 1, 1]);
+      assert.deepEqual(await etat(), [1, 1, 0], 'rien ne change');
+      // Un pas 1 de plus de deux heures : il refuse, avant tout rejeu, et rien ne change.
+      await assert.rejects(verifierLaRestauration(menage(), { ...vieux, ...copie }), /précède de plus de deux heures/);
+      assert.deepEqual(await etat(), [1, 1, 0]);
+      // Vu trop tard : les deux rejeux faits avec la vraie liste (ils ne contrôlent aucune date), puis le passage à blanc
+      // refuse. Les rejeux restent bons : « verifierLesRejeux » rend « ok ».
+      try {
+        assert.deepEqual(await rejouerLesEffacements(menage(), vieux.journaux.effacements, plusTard, vieux.enService), [zoe]);
+        assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage: menage() }, vieux.journaux.departs, plusTard, vieux.enService,
+          async () => {}), { refaits: 1, cerclesEffaces: 0 });
+        await assert.rejects(viserLesCerclesDisparus(menage(), { ...vieux, ...copie }), /précède de plus de deux heures/);
+        assert.deepEqual(await verifierLesRejeux(menage(), vieux.journaux), { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0 });
+        assert.deepEqual([await existe(seul), await existe(paire.id)], [true, true], 'les deux cercles, en service, restent');
+      } finally {
+        await base.admin.query('DELETE FROM depart WHERE membre_id = $1', [place]);
+        await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [zoe]);
+      }
+    });
+
     test('sous un autre module que le ménage, les lectures, les deux temps et la vérification lèvent une erreur ; rien n’est effacé', async () => {
       const { atelier, listes } = await scene();
       const p = await viserLesCerclesDisparus(menage(), listes);
