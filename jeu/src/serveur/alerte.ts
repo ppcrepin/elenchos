@@ -9,13 +9,16 @@
 //   (Juridique, docs/etape-6/rapports/alerte-porteur-menage-juridique.md, partie 1). Le journal le dit par le nom du
 //   réglage, jamais par sa valeur. Lu sous le module du ménage ;
 // - **la marque** : une ligne `('alerte_menage', jour)` de `tache_du_jour`, posée avant l'envoi, seulement s'il n'y a
-//   ce jour-là ni ménage réussi ni marque, et après la fin d'un ménage en cours ailleurs (`poserLaMarque`). C'est le
-//   verrou du ménage, repris : après un redémarrage, ou avec deux serveurs, la marque trouvée fait qu'on n'envoie
+//   ce jour-là ni ménage réussi ni marque, et après la fin d'un ménage en cours ailleurs (`poserLaMarque`). Elle
+//   suit le verrou du ménage : après un redémarrage, ou avec deux serveurs, la marque trouvée fait qu'on n'envoie
 //   rien. Le prix est celui de 18h : arrêté entre la marque et l'envoi, ou coupé (CONTRAT.md, partie 13), rien ne
 //   part ce jour-là. Un ménage qui réussit n'empêche l'alerte que s'il a commencé avant la marque : commencé après,
-//   sur ce serveur au quart d'heure suivant ou sur un autre, il peut encore réussir ce jour-là, l'alerte déjà partie.
-//   Cette fausse alerte reste rare : le ménage du jour peut tourner dès 4 heures du matin, et à 9h il n'a toujours
-//   pas réussi ; c'est ce que tient le choix de 9h (revue de code du douzième tour, remarque 3) ;
+//   sur ce serveur à un quart d'heure suivant ou sur un autre, il peut encore réussir ce jour-là, l'alerte déjà
+//   partie. Cette fausse alerte reste rare pour un serveur qui tourne depuis la nuit : le ménage du jour peut tourner
+//   dès 4 heures du matin, et à 9h il n'a toujours pas réussi ; c'est ce que tient le choix de 9h (revue de code du
+//   douzième tour, remarque 3). Après une reprise, l'alerte peut partir après un seul échec du ménage : le
+//   planificateur ne demande qu'un essai de ce serveur ce jour-là, et un serveur redémarré à 10h, ou un jeu rouvert à
+//   midi après une coupure, n'en a fait qu'un (revue de code du treizième tour, remarque 1) ;
 // - **à quels appareils** : ceux de ce compte, un message par appareil, lus sous le module de l'envoi, **hors des
 //   filtres du message de 18h** : ni le message coupé, ni « sans cercle », ni la carte d'accord refusée (D-126
 //   point 8, exception pour le seul compte du porteur). Vers l'iPhone (apns.ts) et vers Chrome (message-web.ts) si
