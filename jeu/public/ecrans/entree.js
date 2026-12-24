@@ -132,8 +132,9 @@ const memoire = {
    *  - `accepter` le relit après avoir rangé la session (`rouvrirAvecLaSession`, qui dessine lui-même la suite).
    *  - « Effacer mes réponses » le relit au retour : un échec ne laisse rien sur l'écran d'un autre défi ; l'écran de
    *    fin, lui, se montre toujours, et se dessine lui-même.
-   *  - `relire` n'a pas à le lire : tout ce qu'il change l'est avant son échange, et il ne vient qu'après le contrôle de
-   *    son appelant. */
+   *  - `relire` le pose (`oublierLeDefi`), puis le relit après l'état relu : le titre ne reçoit la main que si aucun
+   *    autre défi n'a pris l'écran entre-temps (revue du sixième tour, constat 1). Ce qu'il change l'est avant son
+   *    échange, et il ne vient qu'après le contrôle de son appelant. */
   defi: 0,
 };
 
@@ -224,13 +225,17 @@ export function lienAffiche(vue) {
  *  avec elle (`jeton` à null), ce lien a servi : il est rendu ici, sans quoi l'état relu le rouvrirait, et, le défi fini
  *  sur un autre appareil, le serveur dirait « Tu es déjà dans {cercle} … Il n'a pas servi » (revue de code de
  *  l'intégration 1, constat 7). Avant sa première réponse, le lien reste : rouvert, il dit ce qu'il est devenu.
- *  @param {Gestes} g */
+ *  L'écran relu, son titre reçoit la main, comme à chaque changement d'écran de ce module : l'application ne la donne
+ *  que si le choix change, et VoiceOver ne lirait rien. Pas si un autre défi a pris l'écran pendant la relecture (revue
+ *  du sixième tour de l'intégration 1, constat 1). @param {Gestes} g */
 async function relire(g) {
   const x = memoire.texte;
   const servi = x !== null && x.inscrit && x.jeton === null ? memoire.jeton : null;
   oublierLeDefi();
   if (servi !== null) g.oublierLien(servi);
+  const defi = memoire.defi;
   await g.actualiser();
+  if (memoire.defi === defi) focaliserTitre();
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -465,7 +470,7 @@ async function apresRevele(vue, g) {
     else await chargerLeBilan(vue, g);
     // Un autre défi a pris l'écran pendant le chargement : la main reste où le joueur l'a mise, un champ du compte par
     // exemple, et l'état n'est pas relu (revue du cinquième tour de l'intégration 1, constat 1). Une relecture faite par
-    // le chargement (`relire`) a déjà relu l'état.
+    // le chargement (`relire`) a déjà relu l'état, et donné la main au titre.
     if (memoire.defi !== defi) return;
     focaliserTitre();
     if (rang === 3 && vue.etat?.session !== 'compte') await g.actualiser();

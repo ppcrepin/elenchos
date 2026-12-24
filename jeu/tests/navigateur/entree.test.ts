@@ -1576,6 +1576,44 @@ describe('la garde de l’avis, quand un geste échoue (revue du cinquième tour
   });
 });
 
+/** Le titre de l'écran (`section.ecran h1, h2`, comme `focaliserTitre`) a-t-il la main ? */
+const titreALaMain = (page: import('playwright-core').Page) =>
+  page.evaluate("document.activeElement !== null && document.activeElement === document.querySelector('section.ecran h1, section.ecran h2')");
+
+describe('la main au titre après une relecture de l’état (revue du sixième tour de l’intégration 1, constat 1)', () => {
+  test('sonde S : après la révélation du texte 1, le texte suivant est refusé une fois ; l’état relu, le texte 2 arrive, et son titre a la main', async () => {
+    const srv = serveur({ lien: OUVERT });
+    // Un refus qui dit que l'étape a changé, une fois, quand le test le demande : `relire` relit l'état.
+    let refuser = false;
+    const api = (d: Demande) => {
+      if (d.route === 'GET /api/entree' && refuser) {
+        refuser = false;
+        srv.recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
+        return erreur('etape_incorrecte', 409);
+      }
+      return srv.repondre(d);
+    };
+    const o = await ouvrirPage({ pont: lienRecu(), api });
+    try {
+      await jusquALaRevelation(o.page, 1);
+      const etats = srv.corpsDe('GET /api/etat').length;
+      refuser = true;
+      await o.page.getByRole('button', { name: 'Texte suivant' }).click();
+      await o.page.locator('#application', { hasText: 'Texte 2 sur 3' }).waitFor();
+      await verifie(o.page, 'entree_texte');
+      await pause(300);
+      assert.equal(refuser, false, 'le refus a servi');
+      assert.equal(srv.corpsDe('GET /api/etat').length, etats + 1, 'l’état est relu une fois');
+      assert.equal(srv.corpsDe('GET /api/entree').length, 2, 'le texte suivant, refusé, puis relu');
+      assert.ok(await titreALaMain(o.page), 'le titre du texte 2 a la main');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () => {
   const cas: [string, LienOuvert, string, string[], boolean][] = [
     ['échu, avec l’invitant', { etat: 'expire', invitant: 'Thomas' }, 'lien_mort',
