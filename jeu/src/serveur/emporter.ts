@@ -6,7 +6,10 @@
 // la clé des réponses), ses devinettes, ses titres, ses tempéraments, les tensions que sa phrase de la semaine a déjà annoncées, son portrait recalculé (une
 // donnée tirée de ses réponses : article 15 seulement), ses comptes de la semaine, les liens qu'il a envoyés, son défi en
 // cours, ses « déjà vu », ses réglages (message, refus des mesures), ses appareils et leurs envois du message encore
-// gardés, ses verrous de mesure encore gardés.
+// gardés, ses verrous de mesure encore gardés, ses départs encore au journal des départs (35 jours ; lot 7).
+// Un départ s'écrit sans le numéro ni le nom du cercle (Juridique : le nom a pu disparaître, et dire si le cercle existe
+// encore apprendrait le départ des autres), ni le numéro de la place quittée : son jour, et deux phrases qui disent ce
+// que le journal garde (le cercle, la place ; Juridique, docs/etape-6/rapports/heure-du-depart-juridique.md).
 //
 // Ce qu'il ne contient jamais (P-36, P-27, P-26) :
 // - rien d'un autre joueur : ni sa réponse, ni son pseudo, ni l'auteur d'une carte. Une devinette dit ce que le joueur a
@@ -43,9 +46,21 @@ const VERDICTS: Record<string, string> = {
   juste: 'juste', jumeau: 'juste', juste_et_raison: 'juste, et la raison trouvée', jumeau_et_raison: 'juste, et la raison trouvée',
   faux: 'faux', passe: 'passée',
 };
+// Un objet que cette version ne connaît pas s'écrit tel quel (`VUS[v.objet] ?? v.objet`) : le fichier d'un serveur plus
+// ancien que la base ne bute jamais sur un objet ajouté depuis (ainsi `cercle_quitte`, ajouté par la migration de « Quitter »).
+// `cercle_quitte` (lot 7, « Quitter un cercle ») : la marque qu'il a quitté au moins un cercle, sans dire lequel ni quand
+// (posée au départ du dernier cercle, effacée dès qu'il est de nouveau dans un cercle).
 const VUS: Record<string, string> = {
   revelation: 'la révélation de ce jour', arrivee: 'l’annonce d’une arrivée', cercle_lance: '« le cercle est lancé »',
   annonces: 'les annonces d’arrivée', barre_pleine: 'la barre du portrait pleine', fin_du_test: '« Elenchos s’arrête »',
+  // Les mots du lot 7 (revue de code du lot 7, constat 3), corrigés par Juridique : « le jeu ne garde ni lequel ni quand »
+  // était faux dès que le journal des départs existe, qui garde lequel et quand pendant 35 jours ; la marque, elle, ne
+  // dit ni l'un ni l'autre (docs/etape-6/rapports/message-18h-refus-carte-juridique.md, partie séparée, point 3 ;
+  // D-115, point 13).
+  cercle_quitte: 'tu as quitté au moins un cercle (cette marque ne dit ni lequel ni quand)',
+  // La carte refusée (lot 7, troisième tour), mots de Juridique, confirmés
+  // (docs/etape-6/rapports/carte-refusee-compte-sans-accord-juridique.md).
+  carte: 'une nouvelle carte d’accord, montrée sans être acceptée',
 };
 const ENTETE = [
   'Ce fichier contient ce qu’Elenchos garde de toi, préparé à ta demande.',
@@ -58,7 +73,19 @@ const ENTETE = [
   // Des clés qui dépendent d'une règle du jeu, qu'aucun nom ne porte seul (Juridique, 24 décembre, mot pour mot,
   // noms-export-d122-juridique-suite.md ; RGPD, art. 12.1 et 15.3 ; règle 18, D-122).
   '« tensions_deja_annoncees » donne les tensions sur lesquelles ta phrase de la semaine a déjà dit « tu choisis le plus souvent… », encore nettes au « dimanche » indiqué. « tensions_annoncees_avant_ce_dimanche » : parmi elles, celles dites avant ce dimanche-là. Le jeu les garde pour ne pas le redire.',
+  // Le journal des départs (lot 7), mots de Juridique, mot pour mot : la place quittée y entre, et le fichier dit qu'il
+  // ne recopie pas les identifiants (docs/etape-6/rapports/lot7-tour3-mots-juridique.md, point 2).
+  'Quand tu quittes un cercle, le jeu note aussi, à part, lequel, quelle place tu y avais et quel jour (« departs_gardes_35_jours »). Ta place est ton entrée dans ce cercle, pas un rang. Le cercle et la place sont notés sous des identifiants que ce fichier ne recopie pas. Le jeu garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.',
+  // Le défi en cours, puis son score, puis le miroir (lot 7, neuvième tour), mots de Juridique, mot pour mot
+  // (docs/etape-6/rapports/score-defi-emporter-juridique.md, questions 3 b et 2 ;
+  // docs/etape-6/rapports/restauration-choix-miroir-juridique.md, partie 3).
+  '« defi_en_cours » : dans le défi que tu relèves pour entrer dans un cercle, combien de textes tu as déjà devinés. Il sert à reprendre où tu en étais. Il est effacé quand tu rejoins ce cercle. Sinon, 7 jours après ta première réponse au défi, tu ne peux plus le reprendre, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+  '« score_de_ton_defi » : combien de réponses de la personne qui t’invite tu as trouvées pendant ton défi. Il sert à te montrer ton résultat à la fin, puis, si tu rejoins son cercle, à lui annoncer ton arrivée. Il est effacé dès qu’elle a vu cette annonce. Sinon, 7 jours après ta première réponse au défi, elle ne peut plus le voir, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+  '« miroir » : dans un cercle que tu as créé, quand tu devines à ton tour les trois premières réponses de la personne que tu as invitée, combien tu en as devinées (« textes_devines ») et combien tu en as trouvées (« trouvees »). Il ne sert qu’à reprendre où tu en étais, puis à te montrer ton résultat. Il est effacé quand tu reviens au cercle, après ton résultat. Sinon, 7 jours après sa première réponse à ton défi, tu ne peux plus la deviner, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris. Il est aussi effacé si l’un de vous deux quitte le cercle.',
 ].map(typographier);
+/** Un départ du journal, dans le fichier : le cercle et la place décrits, jamais donnés (mots de Juridique). */
+const CERCLE_QUITTE = 'un cercle que tu as quitté, noté sous un identifiant, sans son nom';
+const PLACE_QUITTEE = 'ta place dans ce cercle, notée sous un identifiant';
 
 const iso = (d: Date | null): string | null => (d === null ? null : d.toISOString());
 
@@ -210,8 +237,10 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
       `SELECT cercle_id AS cercle, accord_invitant_version AS version, accord_invitant_le AS le, expire_le AS echeance,
               lie_le IS NOT NULL AS servi
          FROM invitation WHERE invitant_membre_id = ANY ($1::uuid[]) ORDER BY accord_invitant_le`, [membres]);
-    const scores = await q<{ cercle: string | null; score: number }>(
-      'SELECT cercle_id AS cercle, score_entree AS score FROM invitation WHERE invite_joueur_id = $1 AND score_entree IS NOT NULL');
+    // Les scores de ses défis, tant qu'ils sont en base, qu'il ait rejoint le cercle ou non, et aussi passé les 7 jours
+    // où le lien se lit : par la lecture à part réservée à ce fichier (migration du score du défi ; Juridique,
+    // docs/etape-6/rapports/score-defi-emporter-juridique.md, question 1). Le score et l'heure de liaison, rien d'autre.
+    const scores = await q<{ score: number; lie_le: Date }>('SELECT score, lie_le FROM cloison_mes_scores_de_defi()', []);
     const defi = (await q<{ faits: number }>('SELECT faits FROM defi_en_cours WHERE joueur_id = $1'))[0] ?? null;
     const miroirs = await q<{ cercle: string; faits: number; trouves: number }>(
       'SELECT cercle_id AS cercle, faits, trouves FROM miroir WHERE devineur_membre_id = ANY ($1::uuid[])', [membres]);
@@ -225,13 +254,15 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
     const abonnements = await q<{ session: string }>(
       'SELECT session_id AS session FROM abonnement WHERE joueur_id = $1 UNION ALL SELECT session_id FROM abonnement_web WHERE joueur_id = $1');
     const verrous = await q<{ periode: string; sorte: string }>('SELECT periode::text AS periode, sorte FROM cloison_mes_verrous()', []);
+    // Ses départs encore au journal (lot 7) : la règle de lecture ne montre que les siens ; la condition le redit.
+    const departs = await q<{ jour: string }>('SELECT parti_le::text AS jour FROM depart WHERE joueur_id = $1 ORDER BY parti_le');
     const ids = [...new Set([...reponses.map((r) => r.texte), ...manches.map((m) => m.texte), ...titres.flatMap((t) => (t.texte ? [t.texte] : [])),
       ...ouverts.map((o) => o.texte)])];
     const textes = await lireTextes(c, ids);
     const jours = new Map((await c.query<{ texte: string; jour: string }>(
       'SELECT texte_id AS texte, jour::text AS jour FROM calendrier WHERE texte_id = ANY ($1)', [ids])).rows.map((l) => [l.texte, l.jour]));
     return { moi, accords, places, reponses, manches, cartes, titres, temperaments, nettes, semaines, liens, scores, defi, miroirs, vus,
-      ouverts, reprises, coupe, refus, abonnements, verrous, textes, jours };
+      ouverts, reprises, coupe, refus, abonnements, verrous, departs, textes, jours };
   });
 
   const comptes = await s.lire(s.pools.comptes, async (c) => ({
@@ -319,8 +350,8 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
       liens_envoyes: jeu.liens.filter((l) => l.cercle === pl.cercle).map((l) => ({
         accord_d_invitant: { version: l.version, donne_le: iso(l.le) }, valable_jusqu_au: iso(l.echeance), servi: l.servi,
       })),
-      score_de_ton_defi: jeu.scores.find((sc) => sc.cercle === pl.cercle)?.score ?? null,
     })),
+    departs_gardes_35_jours: jeu.departs.map((dp) => ({ jour: dp.jour, cercle: CERCLE_QUITTE, place: PLACE_QUITTEE })),
     reponses,
     devinettes,
     miroir: jeu.miroirs.map((mi) => ({ cercle: cercle(mi.cercle), textes_devines: mi.faits, trouvees: mi.trouves })),
@@ -332,6 +363,8 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
     phrase_de_la_semaine: phraseDeLaSemaine,
     comptes_de_la_semaine: jeu.semaines.map(({ cercle: id, ...reste }) => ({ cercle: cercle(id), ...reste })),
     defi_en_cours: jeu.defi === null ? null : { textes_devines: jeu.defi.faits },
+    // Chaque score une fois, en un seul endroit, qu'il ait rejoint le cercle ou non (Juridique, condition 4).
+    score_de_ton_defi: jeu.scores.map((sc) => ({ trouvees: sc.score, premiere_reponse_au_defi_le: iso(sc.lie_le) })),
     deja_vu: jeu.vus.map((v) => ({ quoi: VUS[v.objet] ?? v.objet, jour: v.jour, cercle: cercle(v.cercle) })),
     en_cours: {
       ecrans_repondre_ouverts: jeu.ouverts.map((o) => ({ texte: titreDu(o.texte), le: iso(o.le) })),

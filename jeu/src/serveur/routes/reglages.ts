@@ -12,26 +12,30 @@
 //   `POST /api/reglages/mesures` (le refus des mesures, D-066 point 3), `GET /api/reglages/donnees` (« Emporter mes
 //   données », P-36).
 // Parties fournies aux assemblages : `finDuTest`, pour `GET /api/etat` (l'écran d'arrêt « Elenchos s'arrête le … ») ; `vu`,
-// pour `POST /api/vu` (l'objet `fin_du_test`).
+// pour `POST /api/vu` (les objets `fin_du_test` et `carte`, la nouvelle carte d'accord montrée sans être acceptée : elle
+// retient le message de 18h, réglé ici avec `POST /api/message`).
 //
 // « TOUT EFFACER », dans cet ordre (P-33, P-38 ; règle 4 ; CONTRAT.md, 2.12) :
 // 1. lire, sous le module des comptes, la voie du compte et ses empreintes Apple : elles partent avec lui, et la
 //    révocation (point 4) en a besoin pour ne jamais révoquer le lien d'un autre compte Apple ;
-// 2. sous le module du jeu, au nom du joueur, en UNE transaction : l'accroche des départs de Deviner
+// 2. sous le module du jeu, au nom du joueur, en UNE transaction : d'abord le verrou de chacun de ses cercles, en
+//    ordre croissant, puis le sien (l'ordre des verrous du lot 3, ajout du lot 7 ; src/base/effacement.ts) ; puis
+//    l'accroche des départs de Deviner
 //    (`deviner.avantDepart`, travail 2-5 : elle retire des comptes de la semaine les cartes du jour où il était auteur ou
 //    posé, avant que la base ne les vide), puis le départ de toutes ses places (`DELETE FROM membre`, que la base
 //    permet au joueur pour les siennes ; le déclencheur membre_avant_depart fait le reste de la règle 4). Le ménage n'a
 //    pas le droit d'écrire les comptes de la semaine (roles.ts) : d'où ce premier temps ;
-// 3. sous le module du ménage, en une transaction : le joueur lui-même, et tout ce qui porte son identifiant
-//    (src/base/effacement.ts). Rejouée une fois si elle échoue : les deux temps sont sans effet la seconde fois ;
+// 3. sous le module du ménage, en une transaction : les verrous des cercles qu'il vient de quitter, puis le joueur
+//    lui-même, et tout ce qui porte son identifiant (src/base/effacement.ts). Rejouée une fois si elle échoue : les deux temps sont sans effet la seconde fois ;
 // 4. seulement ensuite, la révocation chez Apple (../revocation.ts), qui ne bloque jamais l'effacement.
 // Aucun message au cercle (D-045). L'application efface ensuite le jeton du trousseau.
 
 import type pg from 'pg';
 import type { CercleCourt, Droits, Reglages, ToutEfface, Voie } from '../../contrat.ts';
 import { pseudoComparaison } from '../../regles/cercle.ts';
-import { toutEffacer } from '../../base/effacement.ts';
+import { cerclesDe, toutEffacer, verrouillerLesCercles } from '../../base/effacement.ts';
 import { fichierDuJoueur } from '../emporter.ts';
+import { accordAJour } from './etat.ts';
 import { ajouterJours, partiesParis } from '../horloge.ts';
 import { typeErreur } from '../journal.ts';
 import { dateCourte, dateLongue, jourEnMots, typographier } from '../phrases.ts';
@@ -64,7 +68,7 @@ const ORDRE_DES_VOIES: readonly Voie[] = ['apple', 'google', 'email'];
 export function creerReglages(d: DependancesRoutes, parties: { avantDepart: AvantDepart }): {
   table: TableDuModule<'reglages'>;
   finDuTest(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<string | null>;
-  vu: GestesVu<'fin_du_test'>;
+  vu: GestesVu<'fin_du_test' | 'carte'>;
 } {
   const fin = d.config.finDuTest;
 
@@ -82,10 +86,31 @@ export function creerReglages(d: DependancesRoutes, parties: { avantDepart: Avan
     return (vu.rowCount ?? 0) > 0 ? null : typographier(`${jourEnMots(fin)} ${dateCourte(fin)}`);
   }
 
-  const vu: GestesVu<'fin_du_test'> = {
+  const vu: GestesVu<'fin_du_test' | 'carte'> = {
     async fin_du_test(c, ctx, cercle) {
       if (cercle !== null || ctx.session.etat !== 'compte') return 'introuvable';
       await c.query("INSERT INTO vu (joueur_id, objet) VALUES ($1, 'fin_du_test') ON CONFLICT DO NOTHING", [ctx.session.joueur]);
+      return 'note';
+    },
+    // La nouvelle carte d'accord, montrée et pas acceptée (Juridique : docs/etape-6/rapports/message-18h-refus-carte-
+    // juridique.md, point 3, et carte-refusee-compte-sans-accord-juridique.md ; décidé par délégation). L'écran la note
+    // quand il la montre ; tant qu'elle est là et que l'accord n'est pas à jour, le message de 18h ne part pas vers ce
+    // joueur (planificateur.ts), pour qu'il ne le ramène pas chaque soir devant une demande qu'il a refusée.
+    // - Seulement pour un compte qui a déjà donné un accord, qui n'est plus à jour : jamais sans accord antérieur. Un
+    //   nouvel entrant qui refuse n'a ni session ni joueur (l'accord crée le joueur provisoire) : rien n'est posé.
+    // - Jamais pour un joueur provisoire : son abonnement ne reçoit jamais le message (il n'est membre d'aucun cercle,
+    //   EL006, et le message ne part qu'à qui a un cercle), et part avec sa session quand il devient un compte
+    //   (connexion.ts, `remplacerLesSessions` ; clé étrangère de l'abonnement). La marque n'aurait rien à retenir.
+    // - Sous la clé « carte: » du joueur, que prend aussi le déclencheur qui l'efface à l'accord (migration des départs,
+    //   partie 5) : un accord donné au même instant sur un autre appareil passe avant ou après, jamais entre la lecture
+    //   et l'écriture ; la marque ne reste jamais après l'accord. Aucun autre verrou n'est pris dans cette transaction.
+    async carte(c, ctx, cercle) {
+      if (cercle !== null || ctx.session.etat !== 'compte') return 'introuvable';
+      const joueur = ctx.session.joueur;
+      await c.query("SELECT pg_advisory_xact_lock(hashtextextended('carte:' || $1::uuid::text, 0))", [joueur]);
+      const deja = await c.query('SELECT 1 FROM consentement WHERE joueur_id = $1 AND donne_le <= instant_du_jeu()', [joueur]);
+      if ((deja.rowCount ?? 0) === 0 || (await accordAJour(c, joueur))) return 'introuvable';
+      await c.query("INSERT INTO vu (joueur_id, objet) VALUES ($1, 'carte') ON CONFLICT DO NOTHING", [joueur]);
       return 'note';
     },
   };
@@ -114,11 +139,16 @@ export function creerReglages(d: DependancesRoutes, parties: { avantDepart: Avan
               WHERE m.joueur_id = $1 ORDER BY m.arrive_le, m.id`, [joueur])).rows.map((l): CercleCourt => ({ id: l.id, nom: l.nom ?? '' }));
           const coupe = ((await c.query('SELECT 1 FROM message_coupe WHERE joueur_id = $1', [joueur])).rowCount ?? 0) > 0;
           const refus = ((await c.query('SELECT 1 FROM mesures_refusees WHERE joueur_id = $1', [joueur])).rowCount ?? 0) > 0;
-          return { pseudo, cercles, coupe, refus };
+          // La nouvelle carte d'accord, vue sans être acceptée : la règle même du filtre des messages (`cloison_carte_refusee`,
+          // migration des départs, partie 5 : sa marque, et aucun accord à jour à cet instant), lue ici sous le joueur, sur
+          // ses seules lignes ; `accordAJour` est la même requête que la seconde moitié de la fonction (lot 7, cinquième tour).
+          const marque = ((await c.query("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'carte'", [joueur])).rowCount ?? 0) > 0;
+          const carteRefusee = marque && !(await accordAJour(c, joueur));
+          return { pseudo, cercles, coupe, refus, carteRefusee };
         });
         const donnees: Reglages = {
           pseudo: r.pseudo, voie, cercles: r.cercles, message: { actif: !r.coupe }, mesures: { compter: !r.refus },
-          finDuTest: fin === null ? null : typographier(dateLongue(fin)),
+          finDuTest: fin === null ? null : typographier(dateLongue(fin)), carteRefusee: r.carteRefusee,
         };
         return { donnees };
       },
@@ -174,6 +204,13 @@ export function creerReglages(d: DependancesRoutes, parties: { avantDepart: Avan
         const quittes = new Set<string>();
         const effacer = async () => {
           await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
+            // L'ordre des verrous (lot 3 ; src/base/effacement.ts) : chacun de ses cercles, en ordre croissant, puis le
+            // joueur (la seconde clé de l'entrée, membre_avant_entree, prise après celle du cercle), avant toute écriture,
+            // l'accroche des départs de Deviner comprise. Sous le verrou du joueur, aucune entrée ne se glisse plus ; une
+            // entrée finie entre la lecture et ce verrou, dans un cercle pas encore pris, fait recommencer l'effacement.
+            const cercles = await verrouillerLesCercles(c, await cerclesDe(c, [joueur]));
+            await c.query("SELECT pg_advisory_xact_lock(hashtextextended('joueur:' || $1::uuid::text, 0))", [joueur]);
+            if ((await cerclesDe(c, [joueur])).some((k) => !cercles.includes(k))) throw new Error('tout effacer : une entrée pendant le départ');
             await parties.avantDepart(c, joueur, ctx.maintenant);
             const partis = await c.query<{ cercle: string }>('DELETE FROM membre WHERE joueur_id = $1 RETURNING cercle_id AS cercle', [joueur]);
             for (const l of partis.rows) quittes.add(l.cercle);

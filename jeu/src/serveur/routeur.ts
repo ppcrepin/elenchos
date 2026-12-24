@@ -29,6 +29,10 @@ export type Contexte = {
   /** « web » pour une demande de la porte web (en-tête `Elenchos-Porte: web`, depuis l'adresse publique, réglage
    *  VOIE_WEB allumé ; CONTRAT.md, partie 12, C3) ; absent pour l'application, et toujours réglage éteint. */
   readonly porte?: 'web';
+  /** Le numéro de fabrication de l'application (en-tête `Elenchos-Fabrication`, CONTRAT.md 1.7), s'il est bien formé ;
+   *  absent sinon, `GET /api/etat` compris. Il dit à un état nouveau s'il peut être servi à cette application (lot 7 :
+   *  `defi_arrete`, routes/entree.ts). */
+  readonly fabrication?: number;
 };
 
 export type Gestionnaire<R extends NomRoute> = (ctx: Contexte, envoi: Routes[R]['envoi'])

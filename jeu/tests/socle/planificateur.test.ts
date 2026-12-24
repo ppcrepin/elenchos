@@ -1,5 +1,6 @@
 // Le planificateur sur une base d'essai (src/serveur/planificateur.ts ; DECISIONS-TECHNIQUES 1.13), avec l'horloge
-// réglable et un faux envoyeur : à 18h, un message par abonnement actif (le message coupé respecté, la pause non) ;
+// réglable et un faux envoyeur : à 18h, un message par abonnement actif d'un joueur qui a un cercle (le message coupé
+// respecté, la pause non ; sans cercle, rien : quitter.test.ts, lot 7) ;
 // jamais deux fois ; redémarré à 18h00m30, il rattrape ; après 18h30, plus rien ; deux serveurs en même temps : un seul
 // envoie ; un abonnement refusé par Apple est retiré ; deux abonnements au même jeton d'appareil : un seul message ;
 // « message envoyé » et « message reçu » comptés par jour, sans le joueur qui a refusé qu'on compte ses gestes. Puis
@@ -55,6 +56,9 @@ describe('le message de 18h', () => {
     creerPlanificateur({ pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: e, horloge, journal });
   const compteur = async (sorte: string, jour: string) => Number((await base.admin.query<{ n: number }>(
     'SELECT nombre AS n FROM compteur WHERE sorte = $1 AND jour = $2', [sorte, jour])).rows[0]?.n ?? 0);
+  /** Une place dans « Famille » : le message du soir ne part qu'à qui a un cercle (lot 7, quitter.test.ts). */
+  const dansUnCercle = (j: Joueur) => base.admin.query(
+    'INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES ($1, $2, $3, $4, false, now())', [randomUUID(), m.a.id, j.id, j.rond]);
   const envoisDuJour = async (jour: string) => (await base.admin.query<{ abonnement_id: string }>(
     "SELECT abonnement_id FROM envoi WHERE sorte = 'soir' AND jour = $1", [jour])).rows.map((l) => l.abonnement_id);
 
@@ -85,10 +89,12 @@ describe('le message de 18h', () => {
     assert.equal(autre.envoyes.length, 0);
     // Un abonnement pris à 18h10 est rattrapé ; un autre, pris à 18h30, attend le lendemain.
     const zoe = await nouveauJoueur(base, 'Zoe-Q7', 'Z');
+    await dansUnCercle(zoe);
     horloge.regler(a18h(jour, 600));
     await p.tic();
     assert.equal(envoyes.at(-1)?.jeton, zoe.jeton);
     const yann = await nouveauJoueur(base, 'Yann-Q7', 'Y');
+    await dansUnCercle(yann);
     horloge.regler(a18h(jour, 1800));
     await p.tic();
     assert.ok(!envoyes.some((x) => x.jeton === yann.jeton), 'après 18h30, plus rien');

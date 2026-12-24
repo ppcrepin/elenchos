@@ -36,11 +36,14 @@ const inviterDe = (o: Partial<EcranInviter> = {}): EcranInviter => ({
 function serveur(o: {
   etat: Etat; cercles?: MesCercles; voir?: Record<string, Cercle>; inviter?: EcranInviter[]; miroirs?: Miroir[];
   reveles?: MiroirRevele[]; apresCreation?: Etat; apresVu?: Etat;
+  /** Comme le serveur : les annonces vues d'un seul cercle, puis ce qui reste (l'état, et les miroirs à servir). */
+  apresVuDuCercle?: Record<string, { etat: Etat; miroirs: Miroir[] }>;
 }) {
   const recus: { route: string; corps: unknown }[] = [];
   let e = o.etat;
   let inviter = 0;
   let miroir = 0;
+  let miroirs = o.miroirs;
   let revele = 0;
   const repondre = (d: Demande) => {
     recus.push({ route: d.route, corps: d.corps });
@@ -62,7 +65,7 @@ function serveur(o: {
         if (o.apresCreation) e = o.apresCreation;
         return enveloppe({ cercle: { id: 'c-neuf', nom: String(corps.nom).trim() } });
       case 'GET /api/miroir': {
-        const m = o.miroirs?.[miroir];
+        const m = miroirs?.[miroir];
         return m ? enveloppe(m) : erreur('rien_a_deviner', 409);
       }
       case 'POST /api/miroir/parier': {
@@ -72,9 +75,15 @@ function serveur(o: {
         miroir += 1;
         return enveloppe(r);
       }
-      case 'POST /api/vu':
-        if (corps.objet === 'annonces' && o.apresVu) e = o.apresVu;
+      case 'POST /api/vu': {
+        const apres = typeof corps.cercle === 'string' ? o.apresVuDuCercle?.[corps.cercle] : undefined;
+        if (corps.objet === 'annonces' && apres) {
+          e = apres.etat;
+          miroirs = apres.miroirs;
+          miroir = 0;
+        } else if (corps.objet === 'annonces' && o.apresVu) e = o.apresVu;
         return enveloppe({ note: true });
+      }
       case 'POST /api/geste': return enveloppe({ note: true });
       default: return erreur('introuvable', 404);
     }
@@ -340,7 +349,7 @@ describe('l’annonce d’arrivée (1.10) et le miroir (1.11)', () => {
         assert.ok(tout.includes('2 sur 3') && tout.includes('Tu as trouvé 2 réponses de Marie sur 3.'), tout);
         await o.page.getByRole('button', { name: 'Retour au cercle' }).click();
         await attendreEcran(o.page, 'cercle');
-        assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'annonces', cercle: null }]);
+        assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'annonces', cercle: FAMILLE.id }], 'les annonces du seul cercle du miroir');
         assert.equal(await o.page.locator('[aria-current="page"]').innerText(), 'Le Cercle');
         assert.deepEqual(o.refusees, []);
         assert.deepEqual(o.erreurs, []);
@@ -349,6 +358,55 @@ describe('l’annonce d’arrivée (1.10) et le miroir (1.11)', () => {
       }
     });
   }
+
+  // Deux miroirs à la fois (revue de code du lot 7, huitième tour, constat 1) : Thomas a créé « Famille » et « Amis » ;
+  // Marie entre dans l'un, Hugo dans l'autre. Fini, le premier miroir ne note vues que les annonces de son cercle ;
+  // l'écran se relit, et le second se montre, avec son annonce. Le serveur garde chacun ses 7 jours, cercle par cercle.
+  const hugoAmis: AnnonceArrivee = { cercle: AMIS, visage: HUGO, texte: 'Hugo a trouvé 1\u00a0de tes 3\u00a0réponses. À ton tour de deviner Hugo.', aDeviner: true };
+  const bilanFamille: Miroir = { etat: 'bilan', cercle: FAMILLE, autre: MARIE, forme: 'score', trouves: 2, surprises: 1 };
+  test('deux miroirs : « Retour au cercle » note vues les annonces du seul cercle fini ; le second miroir se montre ensuite, avec son annonce', async () => {
+    const srv = serveur({
+      etat: etat({ annonces: [annonceMarie, hugoAmis] }), apresVu: etat({}), miroirs: [bilanFamille],
+      apresVuDuCercle: { [FAMILLE.id]: { etat: etat({ annonces: [hugoAmis] }),
+        miroirs: [{ etat: 'texte', cercle: AMIS, invite: HUGO, rang: 1, texte: { id: 'T01', titre: 'Magasins ouverts le dimanche' } }] } },
+    });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'miroir_bilan');
+      await o.page.getByRole('button', { name: 'Retour au cercle' }).click();
+      await attendreEcran(o.page, 'miroir');
+      const tout = (await texte(o.page)).replace(/[\u00a0\u202f]/g, ' ');
+      for (const mot of ['Hugo a trouvé 1 de tes 3 réponses. À ton tour de deviner Hugo.', 'Et Hugo ? Sa réponse ?', 'Magasins ouverts le dimanche']) {
+        assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
+      }
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'annonces', cercle: FAMILLE.id }]);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('un miroir et une annonce sans miroir dans un autre cercle : après le miroir, l’annonce se montre, puis « Continuer » la note vue', async () => {
+    const lea: AnnonceArrivee = { cercle: AMIS, visage: v('m-lea', 'Léa', 'L'), texte: 'Léa a trouvé 1\u00a0de tes 3\u00a0réponses.', aDeviner: false };
+    const srv = serveur({
+      etat: etat({ annonces: [annonceMarie, lea] }), apresVu: etat({}), miroirs: [bilanFamille],
+      apresVuDuCercle: { [FAMILLE.id]: { etat: etat({ annonces: [lea] }), miroirs: [] } },
+    });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'miroir_bilan');
+      await o.page.getByRole('button', { name: 'Retour au cercle' }).click();
+      await attendreEcran(o.page, 'annonce');
+      assert.equal((await o.page.locator('#application h1').innerText()).replace(/[\u00a0\u202f]/g, ' '), 'Léa a trouvé 1 de tes 3 réponses.');
+      await o.page.getByRole('button', { name: 'Continuer' }).click();
+      await attendreEcran(o.page, 'cercle');
+      assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'annonces', cercle: FAMILLE.id }, { objet: 'annonces', cercle: null }]);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
 
   test('le bilan en surprises, à un sur trois (E10)', async () => {
     const srv = serveur({ etat: etat({ annonces: [annonceMarie] }), miroirs: [{ etat: 'bilan', cercle: FAMILLE, autre: MARIE, forme: 'surprises', trouves: 1, surprises: 2 }] });

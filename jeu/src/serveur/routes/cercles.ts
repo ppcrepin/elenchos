@@ -21,7 +21,8 @@
 //   etape2-lectures-gd.md, 2-4 lecture 1). Le troisième lance le cercle, sans message ni annonce. Elle va à son
 //   invitant ; à l'écran avec le score (D-011), ou, à 0 ou 1 réponse trouvée, la phrase des surprises (E10, D-030 ;
 //   même lecture, 2-4 lecture 7) ; en message sans le score (`MESSAGES_ARRIVEE`, D-061), si l'invitant reçoit les
-//   messages et ne les a pas coupés. Une entrée non annoncée efface aussitôt le score du défi : il ne sert plus ;
+//   messages, ne les a pas coupés, et n'a pas une nouvelle carte d'accord en attente (lot 7, Juridique ; plus bas,
+//   `envoyer`). Une entrée non annoncée efface aussitôt le score du défi : il ne sert plus ;
 // - le créateur devine son premier invité quand ils sont deux (D-006, D-011), dans chaque cercle qu'il crée
 //   (CONTRAT.md, 2.7, proposé) ; jugé sur le côté (D-011) ; bilan « 2 sur 3 », ou les surprises à 0 ou 1 (E10) ; non
 //   conservé (D-006) : le miroir part avec le score ;
@@ -403,7 +404,9 @@ export function creerCercles(d: DependancesRoutes): {
     };
   }
 
-  /** Le défi en miroir en cours du créateur (le premier, dans l'ordre d'entrée dans ses cercles). */
+  /** Le défi en miroir en cours du créateur (le premier, dans l'ordre d'entrée dans ses cercles). Il vit avec le score
+   *  du défi, au plus 7 jours après la liaison du lien : le ménage n'efface le score qu'à son premier passage après
+   *  (4h), et la lecture borne d'elle-même (CONTRAT.md, 2.3 et 2.7 ; revue de code du lot 7, cinquième tour, constat 5). */
   async function miroirEnCours(c: pg.PoolClient, joueur: string, cercle: string | null) {
     return (await c.query<{
       invitation: string; cercle: string; nom: string | null; faits: number; trouves: number; e1: string; e2: string; e3: string;
@@ -417,7 +420,8 @@ export function creerCercles(d: DependancesRoutes): {
          JOIN invitation i ON i.id = mi.invitation_id
          JOIN membre inv ON inv.cercle_id = mi.cercle_id AND inv.joueur_id = i.invite_joueur_id
          JOIN joueur j ON j.id = inv.joueur_id
-        WHERE moi.joueur_id = $1 AND i.score_entree IS NOT NULL AND ($2::uuid IS NULL OR mi.cercle_id = $2::uuid)
+        WHERE moi.joueur_id = $1 AND i.score_entree IS NOT NULL AND i.lie_le > instant_du_jeu() - interval '7 days'
+          AND ($2::uuid IS NULL OR mi.cercle_id = $2::uuid)
         ORDER BY moi.arrive_le, mi.invitation_id LIMIT 1`, [joueur, cercle])).rows[0];
   }
 
@@ -635,7 +639,9 @@ export function creerCercles(d: DependancesRoutes): {
   }
 
   /** Les annonces d'arrivée faites à ce joueur, cercle par cercle dans l'ordre d'entrée, puis par arrivée. Une annonce
-   *  vit tant que le score du défi reste sur le lien (CONTRAT.md, 2.4) ; elle ne parle que d'une entrée après laquelle
+   *  vit tant que le score du défi reste sur le lien, et au plus 7 jours après la liaison du lien (CONTRAT.md, 2.3, 2.4
+   *  et 2.7) : le ménage n'efface le score qu'à son premier passage après (4h), et la lecture borne d'elle-même (revue
+   *  de code du lot 7, cinquième tour, constat 5). Elle ne parle que d'une entrée après laquelle
    *  le cercle avait encore moins de trois membres, le deuxième (le serveur efface le score des autres à l'entrée :
    *  `noter`). Le filtre de la requête en est la garde : un seul membre arrivé avant l'invité encore là. */
   async function annonces(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<readonly AnnonceArrivee[]> {
@@ -648,7 +654,7 @@ export function creerCercles(d: DependancesRoutes): {
          JOIN joueur j ON j.id = inv.joueur_id
          JOIN cercle c ON c.id = i.cercle_id
          LEFT JOIN miroir mi ON mi.invitation_id = i.id
-        WHERE moi.joueur_id = $1
+        WHERE moi.joueur_id = $1 AND i.lie_le > instant_du_jeu() - interval '7 days'
           AND (SELECT count(*) FROM membre x WHERE x.cercle_id = i.cercle_id AND x.arrive_le < inv.arrive_le) < $2
         ORDER BY moi.arrive_le, inv.arrive_le, inv.id`, [ctx.session.joueur, REGLES.membresMin - 1]);
     return r.rows.map((l) => ({
@@ -727,10 +733,15 @@ export function creerCercles(d: DependancesRoutes): {
   }
 
   /** Après la transaction de l'entrée : le message d'arrivée, vers chaque appareil de l'invitant abonné au message (deux
-   *  comptes sur un même iPhone : un seul message), sauf s'il l'a coupé dans les Réglages. Sans envoyeur (pas de clé des
-   *  messages, ou en local), rien ne part. Un abonnement qu'Apple déclare inactif est retiré, comme à 18h. Les envois
-   *  ne sont gardés que 7 jours (ménage) ; ils ne comptent pas dans « message envoyé » ni « message reçu », qui ne
-   *  mesurent que le message de 18h (CONTRAT.md, 2.13). Ne lève jamais : un message manqué ne défait pas une entrée.
+   *  comptes sur un même iPhone : un seul message), sauf s'il l'a coupé dans les Réglages, ou s'il a vu une nouvelle
+   *  carte d'accord sans l'accepter (lot 7 ; Juridique, docs/etape-6/rapports/message-arrivee-carte-refusee-juridique.md ;
+   *  la marque et son filtre : migration `…-departs.sql`, partie 5, `cloison_carte_refusee`, lus à l'heure de l'envoi).
+   *  Dans ce cas, rien ne part, ni par Apple ni par le web, et rien n'est gardé pour plus tard : l'annonce, elle, reste
+   *  dans `Etat.annonces`, avec son score, tant que le score est gardé (au plus 7 jours après la liaison du lien :
+   *  CONTRAT.md, 2.3 et 2.4), et s'affiche s'il donne son accord dans ce délai. Sans envoyeur (pas de clé des messages,
+   *  ou en local), rien ne part. Un abonnement qu'Apple déclare inactif est retiré, comme à 18h. Les envois ne sont
+   *  gardés que 7 jours (ménage) ; ils ne comptent pas dans « message envoyé » ni « message reçu », qui ne mesurent que
+   *  le message de 18h (CONTRAT.md, 2.13). Ne lève jamais : un message manqué ne défait pas une entrée.
    *  La porte web (CONTRAT.md, partie 12, C8) : le même message part aussi vers chaque navigateur abonné, dans une file à
    *  part, lancée d'abord et jamais attendue par celle d'Apple.
    *  La coupure (CONTRAT.md, partie 13 ; revue de code de l'intégration 1, constat 4) : chaque file la revoit avant de
@@ -755,7 +766,8 @@ export function creerCercles(d: DependancesRoutes): {
       const abonnements = await aLHeure(d.pools.envoi, ctx, async (c) => (await c.query<{ id: string; jeton: string }>(
         `SELECT DISTINCT ON (a.jeton) a.id, a.jeton FROM abonnement a
           WHERE a.joueur_id = $1 AND NOT EXISTS (SELECT 1 FROM message_coupe m WHERE m.joueur_id = a.joueur_id)
-          ORDER BY a.jeton, a.id`, [annonce.invitant])).rows);
+            AND NOT cloison_carte_refusee(a.joueur_id, $2)
+          ORDER BY a.jeton, a.id`, [annonce.invitant, maintenant])).rows);
       const jour = partiesParis(maintenant).dateISO;
       for (const ab of abonnements) {
         if (coupe()) return;
@@ -777,9 +789,10 @@ export function creerCercles(d: DependancesRoutes): {
   }
 
   /** Le message d'arrivée vers les navigateurs de l'invitant (deux comptes dans un même navigateur : un seul message),
-   *  sauf s'il l'a coupé. Sans envoyeur web (pas de clés VAPID, en local), ou réglage éteint même avec un envoyeur (des
-   *  abonnements peuvent rester en base après l'extinction), rien. Un abonnement que le service déclare inconnu ou expiré
-   *  (404, 410) est retiré. Ne lève jamais. */
+   *  sauf s'il l'a coupé, ou s'il a vu une nouvelle carte d'accord sans l'accepter (comme par Apple, plus haut). Sans
+   *  envoyeur web (pas de clés VAPID, en local), ou réglage éteint même avec un envoyeur (des abonnements peuvent rester
+   *  en base après l'extinction), rien. Un abonnement que le service déclare inconnu ou expiré (404, 410) est retiré.
+   *  Ne lève jamais. */
   async function envoyerParLeWeb(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void> {
     const envoyeurWeb = d.envoyeurWeb;
     if (!envoyeurWeb || !d.config.voieWeb || coupe()) return;
@@ -788,7 +801,8 @@ export function creerCercles(d: DependancesRoutes): {
       const abonnements = await aLHeure(d.pools.envoi, ctx, async (c) => (await c.query<{ id: string; jeton_web: string; p256dh: string; auth: string }>(
         `SELECT DISTINCT ON (a.jeton_web) a.id, a.jeton_web, a.cle_publique AS p256dh, a.cle_auth AS auth FROM abonnement_web a
           WHERE a.joueur_id = $1 AND NOT EXISTS (SELECT 1 FROM message_coupe m WHERE m.joueur_id = a.joueur_id)
-          ORDER BY a.jeton_web, a.id`, [annonce.invitant])).rows);
+            AND NOT cloison_carte_refusee(a.joueur_id, $2)
+          ORDER BY a.jeton_web, a.id`, [annonce.invitant, maintenant])).rows);
       const jour = partiesParis(maintenant).dateISO;
       for (const ab of abonnements) {
         if (coupe()) return;

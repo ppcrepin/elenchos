@@ -59,6 +59,11 @@
 // - si les cercles du joueur changent dans la journée (il rejoint un cercle, un proche en quitte un), le plan peut
 //   changer : un proche dont une carte est déjà écrite dans une manche ouverte n'est ni servi ni proposé ailleurs ce
 //   jour-là, et il reste proposé dans la manche de sa carte (« une fois par jour », R8) ;
+// - `POST /api/deviner/ouvrir` prend le verrou du cercle avant de lire la journée, comme « Quitter » et l'entrée
+//   (lot 7, constat 5) : une manche ne se tire jamais avec un proche en train de partir. Les autres gestes tiennent la
+//   manche (`FOR UPDATE`), que le départ prend aussi. « Tout effacer » prend lui aussi le verrou de chacun de ses
+//   cercles, en ordre croissant, dès son premier temps (reglages.ts, src/base/effacement.ts) : une manche ne se tire
+//   pas non plus avec un joueur en train de tout effacer ;
 // - `POST /api/deviner/ouvrir` est sans effet sur une manche déjà ouverte (deux appareils, un renvoi). `/valider` sur un
 //   cercle dont la manche du jour n'existe pas répond `manche_fermee` si la manche de la veille existait (l'écran est
 //   resté sur la veille), `introuvable` sinon ; il n'ouvre jamais une manche qui ne s'est pas affichée (R10) ;
@@ -741,7 +746,15 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
         if (avecSession(ctx) && ctx.session.etat !== 'compte') return { erreur: 'etape_incorrecte' };
         return geste(ctx, ['introuvable', 'etape_incorrecte'], async (c, x) => {
           if (!UUID.test(e.cercle)) throw new Refus('introuvable');
+          // Le verrou du cercle, avant de lire la journée (revue de code du lot 7, constat 5) : un départ de ce cercle
+          // (« Quitter », qui le prend en premier) finit d'abord, et la manche se tire sans le partant ; ou elle est écrite
+          // d'abord, et le départ l'attend. Seulement dans un cercle dont il est membre.
+          const membre = await c.query('SELECT 1 FROM membre WHERE cercle_id = $1 AND joueur_id = $2', [e.cercle, x.session.joueur]);
+          if (membre.rowCount !== 1) throw new Refus('introuvable');
+          await c.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [e.cercle]);
           // La manche s'ouvre sur l'éveil du jour : à partir de 18h11, il se fige ici s'il ne l'est pas déjà (../eveil.ts).
+          // Après le verrou, jamais avant (intégration 3) : un départ de ce cercle prend le verrou, puis écrit la même
+          // ligne de l'éveil (`figerAvantDepart`) ; écrite ici avant le verrou, chacun attendrait l'autre.
           await figerLesEveils(c, x.session.joueur, x.maintenant);
           const j = await lireJournee(c, cle(), x.session.joueur, x.maintenant);
           if (!j.cercles.some((k) => k.id === e.cercle)) throw new Refus('introuvable');

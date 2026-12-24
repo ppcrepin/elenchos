@@ -10,7 +10,9 @@
 //   réglage (APPLE_SERVICE_MESSAGES).
 // - Le contenu est un `MessageApns` (contrat.ts) : titre, texte, `mutable-content` pour que l'extension signale la
 //   réception, le numéro d'envoi tiré au hasard. Priorité 10 (immédiate), durée de vie 30 minutes : au-delà de 18h30,
-//   le message serait « manqué » (même borne que le rattrapage du planificateur).
+//   le message serait « manqué » (même borne que le rattrapage du planificateur). L'alerte au porteur d'un jour sans
+//   ménage (alerte.ts) en demande 8 heures, par l'option `dureeDeVieS` : un téléphone éteint à 9h la reçoit encore en
+//   se rallumant dans la journée. Sans l'option, rien ne change pour le message de 18h ni pour l'annonce d'arrivée.
 // - Un abonnement qu'Apple déclare inactif (410 : application désinstallée, jeton périmé) est à retirer : l'envoyeur le
 //   dit (`retirer`), le planificateur le retire. Un 400 « BadDeviceToken » ne retire rien : il peut venir d'un réglage
 //   du service qui ne correspond pas à la fabrication (production contre essai), et retirer alors effacerait tous les
@@ -51,8 +53,11 @@ export type RaisonApns = (typeof RAISONS_APNS)[number] | 'autre' | 'reseau' | 'd
 /** `statut` : le code HTTP d'Apple, null si la demande n'a pas abouti. `retirer` : l'abonnement est inactif (410). */
 export type ResultatApns = { statut: number | null; raison: RaisonApns | null; retirer: boolean };
 
+/** `dureeDeVieS` : la durée de vie du message chez Apple, en secondes ; absente, `DUREE_DE_VIE_S` (30 minutes). */
+export type OptionsEnvoi = { readonly dureeDeVieS?: number };
+
 export type EnvoyeurApns = {
-  envoyer(jetonAppareil: string, message: MessageApns): Promise<ResultatApns>;
+  envoyer(jetonAppareil: string, message: MessageApns, options?: OptionsEnvoi): Promise<ResultatApns>;
   /** Ferme la connexion HTTP/2 (fin d'un lot, arrêt du serveur). */
   fermer(): void;
 };
@@ -106,7 +111,7 @@ export function creerEnvoyeurApns(o: OptionsApns): EnvoyeurApns {
   }
 
   return {
-    envoyer(jetonAppareil, message) {
+    envoyer(jetonAppareil, message, options = {}) {
       if (!JETON_APPAREIL.test(jetonAppareil)) return Promise.resolve({ statut: null, raison: 'BadDeviceToken', retirer: false });
       const corps = JSON.stringify(message);
       const maintenant = o.horloge.maintenant().getTime();
@@ -122,7 +127,7 @@ export function creerEnvoyeurApns(o: OptionsApns): EnvoyeurApns {
             'apns-topic': o.idApplication,
             'apns-push-type': 'alert',
             'apns-priority': '10',
-            'apns-expiration': String(Math.floor(maintenant / 1000) + DUREE_DE_VIE_S),
+            'apns-expiration': String(Math.floor(maintenant / 1000) + (options.dureeDeVieS ?? DUREE_DE_VIE_S)),
             'content-type': 'application/json',
           });
         } catch {

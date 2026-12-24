@@ -26,6 +26,10 @@
 // - FABRICATION_MINIMALE : le plus petit numéro de fabrication accepté (CONTRAT.md, 1.7) ; absent, tout est accepté ;
 // - COMPTE_PORTEUR : à l'étape 1 seulement, le pseudo sous lequel la première connexion Apple ouvre le compte du
 //   porteur, tant qu'aucun compte n'existe (CONTRAT.md, 2.5 ; arbitrage de l'équipe, renversable). Facultatif.
+// - ALERTE_PORTEUR (D-125 point 2 ; D-126 point 8 ; alerte.ts) : l'instant de création du compte du porteur, qui désigne
+//   ce compte pour l'alerte d'un jour sans ménage. Le porteur le lit dans son fichier « Emporter mes données » (la ligne
+//   `"cree_le"` sous `"compte"`, au millième de seconde) et le colle chez l'hébergeur ; il n'entre jamais dans le dépôt,
+//   ni chez l'équipe. Pas `COMPTE_PORTEUR` : un pseudo n'est unique que dans un cercle, et se change. Facultatif.
 //
 // Le mode préparation (16 octobre 2026 ; CONTRAT.md, 2.17) : le porteur n'a aucun moyen de tirer seul les trois clés.
 // Si elles manquent TOUTES LES TROIS (absentes ou vides), et que rien d'autre n'empêche de démarrer, `preparation` est
@@ -81,6 +85,9 @@ export type Config = {
   fabricationMinimale: number;
   /** Étape 1 : le pseudo du compte du porteur, ouvert par sa première connexion Apple (CONTRAT.md, 2.5). */
   comptePorteur: { pseudo: string } | null;
+  /** ALERTE_PORTEUR : l'instant de création du compte du porteur, au millième de seconde (alerte.ts). Absent, il n'est
+   *  pas signalé ici : principal.ts le nomme au démarrage. Illisible, il l'est. null : aucune alerte ne part. */
+  alertePorteur: Date | null;
   /** « [Prénom Nom] » de la carte de consentement (N5, D-061 point 1) et de « Qui, durée, droits » (N6) : RESPONSABLE,
    *  saisi par le porteur chez l'hébergeur, jamais écrit dans le dépôt (CONTRAT.md, 2.3 et 2.12). Étape 2, travail 2-2
    *  (la carte, src/serveur/accord.ts) ; le prénom et le contact de N6 viennent avec `GET /api/droits` (2-9). Absent,
@@ -154,6 +161,15 @@ export function pseudoAcceptable(pseudo: string): boolean {
   const n = [...pseudo].length;
   return n >= 1 && n <= 24 && pseudo === pseudo.trim() && !/[@/:<>\u0000-\u001f\u007f-\u009f]/.test(pseudo)
     && !/[0-9]+(\.[0-9]+){3}/.test(pseudo);
+}
+
+/** Un instant écrit comme `toISOString` l'écrit (« AAAA-MM-JJTHH:MM:SS.mmmZ »), avec ou sans un guillemet, droit ou
+ *  typographique, de chaque côté ; null s'il ne se relit pas à l'identique. */
+export function instantDuCompte(texte: string): Date | null {
+  const t = texte.trim().replace(/^["'“”‘’]\s*/, '').replace(/\s*["'“”‘’]$/, '');
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(t)) return null;
+  const d = new Date(t);
+  return Number.isNaN(d.getTime()) || d.toISOString() !== t ? null : d;
 }
 
 function dateCivile(texte: string): string | null {
@@ -270,6 +286,15 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
     else signaler('COMPTE_PORTEUR');
   }
 
+  // L'alerte au porteur : un instant de la forme que donne « Emporter mes données » (« 2026-10-16T17:42:13.512Z »), et
+  // rien d'autre. Les guillemets copiés autour sont tolérés ; illisible, il est signalé par son nom, jamais sa valeur.
+  let alertePorteur: Date | null = null;
+  const alp = val('ALERTE_PORTEUR');
+  if (alp !== null) {
+    alertePorteur = instantDuCompte(alp);
+    if (alertePorteur === null) signaler('ALERTE_PORTEUR');
+  }
+
   // Le responsable de la carte (N5) : 1 à 80 caractères, sans caractère de contrôle ; illisible, il est signalé.
   let responsable: string | null = null;
   const resp = val('RESPONSABLE');
@@ -377,7 +402,7 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
   const preparation = resteEnPlace && CLES_DU_SERVEUR.every((nom) => val(nom) === null);
   return {
     enLigne, protege, port, adressePublique, version, urlBase, modeRoles, secretSession, cleReponses, cleIdentites, apple, apns,
-    revocation, association, fabricationMinimale, comptePorteur, responsable, prenom, contact, google, email, voieWeb, vapid, finDuTest, local,
+    revocation, association, fabricationMinimale, comptePorteur, alertePorteur, responsable, prenom, contact, google, email, voieWeb, vapid, finDuTest, local,
     manquants: [...new Set(manquants)],
     refuses: [...new Set(refuses)], peutDemarrer, preparation,
   };

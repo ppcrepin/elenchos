@@ -1100,16 +1100,19 @@ export function bandeauIncomplet(a) {
 // ---------------------------------------------------------------------------------------------------------------
 // 1.10 et 1.11 : l'annonce d'arrivée, puis le miroir
 
-/** Les annonces vues : leur score s'efface, et le miroir avec (CONTRAT.md, 2.7) ; puis Le Cercle. @param {Gestes} g */
-async function finirLesAnnonces(g) {
+/** Les annonces vues : leur score s'efface, et le miroir avec (CONTRAT.md, 2.7) ; puis Le Cercle. Après un miroir, celles
+ *  de son seul cercle (`cercle`), puis l'annonce ou le miroir suivant, s'il en reste (revue de code du lot 7, huitième
+ *  tour, constat 1). @param {Gestes} g @param {string | null} [cercle] */
+async function finirLesAnnonces(g, cercle = null) {
   await geste(g, async () => {
-    const r = await g.appeler('POST /api/vu', { objet: 'annonces', cercle: null });
+    const r = await g.appeler('POST /api/vu', { objet: 'annonces', cercle });
     if (!r.joint) { memoire.miroir.avis = C.reseau.injoignable; return; }
     // « rien » le temps de quitter l'écran (il ne relit pas le miroir) ; prêt ensuite pour la prochaine annonce.
     memoire.miroir = { etat: 'rien', donnees: null, revele: null, pari: null, avis: null };
     g.choisirOnglet('cercle');
     await g.actualiser();
     memoire.miroir.etat = 'a_charger';
+    if (cercle !== null) g.choisirOnglet('cercle'); // relit l'écran : le miroir suivant se charge, s'il y en a un
   });
 }
 
@@ -1216,7 +1219,7 @@ function dessinerMiroirBilan(vue, g, b) {
     corps: b.forme === 'score'
       ? [h('h1', { classe: 'huge', tabindex: -1 }, remplir(B.score, { n: b.trouves })), p(remplir(B.trouve, { n: b.trouves, pseudo }))]
       : [h('h1', { classe: 'big', tabindex: -1 }, remplir(B.surprises, { pseudo, fois }))],
-    bas: [btn1(M.miroir.retourAuCercle, () => void finirLesAnnonces(g), { inactif: vue.occupe || memoire.occupe }), avis(memoire.miroir.avis)],
+    bas: [btn1(M.miroir.retourAuCercle, () => void finirLesAnnonces(g, b.cercle.id), { inactif: vue.occupe || memoire.occupe }), avis(memoire.miroir.avis)],
   });
 }
 

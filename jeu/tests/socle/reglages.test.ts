@@ -38,7 +38,7 @@ import { lecturesSansEffet } from './aides-lectures.ts';
 import { envDeTest, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 const TABLES = Object.keys(CARTE);
-const CLES_REGLAGES = ['cercles', 'finDuTest', 'message', 'mesures', 'pseudo', 'voie'];
+const CLES_REGLAGES = ['carteRefusee', 'cercles', 'finDuTest', 'message', 'mesures', 'pseudo', 'voie'];
 const A_PARIS = (jour: string, h: number, m = 0) => instantParis(jour, h, m);
 
 /** La clé « Se connecter avec Apple » du test : sa partie publique vérifie le secret client que le serveur signe. */
@@ -111,13 +111,13 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await base?.fin();
     });
 
-    test('`GET /api/reglages` : le pseudo, la voie, les cercles dans l’ordre d’entrée, le message, les mesures, la fin du test', async () => {
+    test('`GET /api/reglages` : le pseudo, la voie, les cercles dans l’ordre d’entrée, le message, les mesures, la fin du test, la carte refusée', async () => {
       const hugo = await sessionDe(m.hugo.id);
       const r = await reglagesDe(hugo);
       assert.deepEqual(r, {
         pseudo: m.hugo.pseudo, voie: 'apple',
         cercles: [{ id: m.a.id, nom: m.a.intitule }, { id: m.b.id, nom: m.b.intitule }, { id: m.c.id, nom: m.c.intitule }],
-        message: { actif: true }, mesures: { compter: true }, finDuTest: typographier('31 mars 2027'),
+        message: { actif: true }, mesures: { compter: true }, finDuTest: typographier('31 mars 2027'), carteRefusee: false,
       });
       // Inès a coupé le message (D-029).
       assert.deepEqual((await reglagesDe(await sessionDe(m.ines.id))).message, { actif: false });
@@ -191,8 +191,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     test('« Emporter mes données » : tout ce que la base garde de Hugo, rien de Marie, son proche ; aucun verdict avant 18h', async () => {
       const { f, json } = await fichierDe(await sessionDe(m.hugo.id));
       assert.equal(f.nom, 'elenchos-mes-donnees-2026-10-20.json');
-      assert.deepEqual(Object.keys(json), ['format', 'prepare_le', 'lire_ce_fichier', 'compte', 'accords', 'cercles', 'reponses', 'devinettes',
-        'miroir', 'titres', 'temperaments', 'portrait', 'phrase_de_la_semaine', 'comptes_de_la_semaine', 'defi_en_cours', 'deja_vu',
+      assert.deepEqual(Object.keys(json), ['format', 'prepare_le', 'lire_ce_fichier', 'compte', 'accords', 'cercles', 'departs_gardes_35_jours', 'reponses', 'devinettes',
+        'miroir', 'titres', 'temperaments', 'portrait', 'phrase_de_la_semaine', 'comptes_de_la_semaine', 'defi_en_cours', 'score_de_ton_defi', 'deja_vu',
         'en_cours', 'reglages', 'appareils', 'envois_du_message', 'verrous_des_totaux']);
       // Ses traceurs.
       assert.equal(json.compte.pseudo, m.hugo.pseudo);

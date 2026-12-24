@@ -9,7 +9,8 @@
 // - la signature de l'envoi par le jeton VAPID (RFC 8292, ES256) : `aud` est l'origine du service, `sub` l'adresse
 //   publique du jeu (jamais une adresse e-mail), refait au bout de 6 heures, valable 12 heures ;
 // - une demande en urgence « haute », 30 minutes de vie (au-delà, le message serait « manqué » : la même borne que le
-//   rattrapage du planificateur et que le message d'Apple), sans redirection, 15 secondes au plus.
+//   rattrapage du planificateur et que le message d'Apple), sans redirection, 15 secondes au plus. L'alerte au porteur
+//   d'un jour sans ménage (alerte.ts) demande 8 heures de vie, par l'option `dureeDeVieS`, comme chez Apple.
 // Changé :
 // - un seul service permis, celui de Chrome : `https://fcm.googleapis.com` (C7 ; Juridique, rapports/android-juridique.md).
 //   L'abonnement n'en garde que le chemin (`jeton_web`, migration 0012) : l'hôte ne peut pas changer ;
@@ -51,7 +52,10 @@ export type RaisonWeb = 'reseau' | 'delai' | 'refus';
  *  expiré (404, 410) : le planificateur le retire. */
 export type ResultatWeb = { statut: number | null; raison: RaisonWeb | null; retirer: boolean };
 
-export type EnvoyeurWeb = { envoyer(abonnement: AbonnementWeb, message: MessageWeb): Promise<ResultatWeb> };
+/** `dureeDeVieS` : la durée de vie du message chez le service, en secondes ; absente, `DUREE_DE_VIE_WEB_S` (30 minutes). */
+export type OptionsEnvoiWeb = { readonly dureeDeVieS?: number };
+
+export type EnvoyeurWeb = { envoyer(abonnement: AbonnementWeb, message: MessageWeb, options?: OptionsEnvoiWeb): Promise<ResultatWeb> };
 
 /** Le réglage des deux clés VAPID, lu par config.ts : la clé publique telle que la page la donne au navigateur
  *  (`applicationServerKey`), et la clé privée, qui signe. */
@@ -234,7 +238,7 @@ export function creerEnvoyeurWeb(o: OptionsEnvoyeurWeb): EnvoyeurWeb {
   }
 
   return {
-    async envoyer(abonnement, message) {
+    async envoyer(abonnement, message, options = {}) {
       if (!FORME_JETON_WEB.test(abonnement.jetonWeb)) return { statut: null, raison: 'refus', retirer: false };
       const corps = chiffrerMessage(Buffer.from(JSON.stringify(message), 'utf8'), abonnement, {}, TAILLE_DU_CLAIR);
       let reponse: Response;
@@ -242,7 +246,7 @@ export function creerEnvoyeurWeb(o: OptionsEnvoyeurWeb): EnvoyeurWeb {
         reponse = await fetchImpl(`${audience}${abonnement.jetonWeb}`, {
           method: 'POST',
           headers: {
-            TTL: String(DUREE_DE_VIE_WEB_S),
+            TTL: String(options.dureeDeVieS ?? DUREE_DE_VIE_WEB_S),
             Urgency: 'high',
             'Content-Encoding': 'aes128gcm',
             'Content-Type': 'application/octet-stream',

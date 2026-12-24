@@ -27,7 +27,8 @@
 //
 // Lectures de 2-2, proposées (rapport `docs/etape-6/rapports/etape2-2-2-entree.md`) :
 // - un joueur provisoire dont le lien a disparu (son invitant a quitté le cercle ou tout effacé avant sa première
-//   réponse : le lien part avec lui) est « dehors » : l'application montre N1, qui dit de toucher le lien reçu ;
+//   réponse : le lien part avec lui) est « dehors » : l'application montre N1, qui dit de toucher le lien reçu ; s'il
+//   a déjà des réponses d'entrée, il est `defi_arrete` (lot 7 : l'écran du défi arrêté lui offre de les effacer) ;
 // - un compte qui ouvre un lien de créateur reçoit `ouvert`, `createur`, `dejaInscrit` : il n'a rien à y relever
 //   (l'écran le dit, mots à écrire ; il crée un cercle depuis Le Cercle), et rien n'est lié ;
 // - un lien dont le cercle s'est rempli après son ouverture reste jouable jusqu'au bout du défi (règle 2) : N15 vient
@@ -46,7 +47,7 @@ import { compterReponse } from '../../base/totaux.ts';
 import { carteDuJour, responsableDeLaCarte } from '../accord.ts';
 import { chiffrerReponse, dechiffrerReponse, empreinte, jetonAuHasard, type ReponseClaire } from '../crypto.ts';
 import { proposePar, taRaison, voteAffiche } from '../phrases.ts';
-import { champsExacts, rien } from '../routeur.ts';
+import { champsExacts, rien, type Contexte } from '../routeur.ts';
 import { finDuTest, ouvrirSession } from '../sessions.ts';
 import { lireTexte, lireTextes, raisonDeRang, raisonsAffichees, texteARepondre, type TexteGarde } from '../textes.ts';
 import { curseurAffiche } from '../curseurs.ts';
@@ -80,6 +81,23 @@ class Refus<E extends string> extends Error {
 /** Un lien de créateur vaut 7 jours (CONTRAT.md, partie 9, point 6), qu'il vienne de l'outil du porteur ou de
  *  `POST /api/creer` (migration 0011 : la base n'en accepte pas de plus long). */
 export const DUREE_LIEN_CREATEUR_MS = 7 * 24 * 3_600_000;
+
+/** La première fabrication de l'application qui sait montrer `defi_arrete` (revue de code du lot 7, second tour,
+ *  constat 3). Une application installée avant ne connaît pas cet état : elle ne montrerait aucun écran. Elle reçoit
+ *  donc `dehors`, ce qu'elle recevait avant lui, et montre l'accueil. null : aucune fabrication de l'application ne le
+ *  connaît encore. Le numéro s'écrit ici, dans un changement relu, quand la fabrication qui porte les écrans du lot 7
+ *  part sur TestFlight ; ses numéros ne font que monter (`.github/workflows/app-testflight.yml`), donc toutes les
+ *  suivantes le connaissent aussi. La porte web est servie par ce serveur avec les écrans de son propre code : elle le
+ *  reçoit toujours (aujourd'hui, ses écrans le montrent comme l'accueil : public/ecran.js). */
+export const PREMIERE_FABRICATION_DEFI_ARRETE: number | null = null;
+
+/** Vrai si cette demande vient d'un écran qui connaît `defi_arrete` : la porte web, ou une application dont le numéro
+ *  de fabrication (en-tête `Elenchos-Fabrication`) est au moins `premiere`. Sans numéro, faux. */
+export function connaitDefiArrete(ctx: Pick<Contexte, 'porte' | 'fabrication'>,
+  premiere: number | null = PREMIERE_FABRICATION_DEFI_ARRETE): boolean {
+  if (ctx.porte === 'web') return true;
+  return premiere !== null && ctx.fabrication !== undefined && ctx.fabrication >= premiere;
+}
 
 /** Un joueur provisoire vit 7 jours au plus (DECISIONS-TECHNIQUES, partie 3), sa session aussi. */
 export const DUREE_PROVISOIRE_MS = 7 * 24 * 3_600_000;
@@ -287,10 +305,17 @@ export function creerEntree(d: DependancesRoutes): {
   };
   const responsable = responsableDeLaCarte(d.config);
 
-  /** Le parcours d'un joueur provisoire (`GET /api/etat`). */
+  /** Le parcours d'un joueur provisoire (`GET /api/etat`). Plus de défi, et des réponses d'entrée : `defi_arrete`, sans
+   *  dire pourquoi (son invitant a quitté le cercle ou tout effacé, et le lien est parti avec sa place ; ou un lien de
+   *  créateur est échu). Ses réponses restent jusqu'à l'effacement du joueur provisoire, à 7 jours (ménage), ou jusqu'à
+   *  son « Effacer mes réponses » (`POST /api/tout-effacer`). Seulement à qui connaît cet état ; aux autres, `dehors`,
+   *  comme avant lui (`connaitDefiArrete`, plus bas). */
   async function parcoursProvisoire(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<Parcours> {
     const defi = await defiProvisoire(c, ctx.session.joueur);
-    if (defi === null) return { etape: 'dehors' };
+    if (defi === null) {
+      const reponses = await c.query("SELECT 1 FROM reponse WHERE joueur_id = $1 AND moment = 'entree' LIMIT 1", [ctx.session.joueur]);
+      return reponses.rowCount === 0 || !connaitDefiArrete(ctx) ? { etape: 'dehors' } : { etape: 'defi_arrete' };
+    }
     const faits = (await reponsesDEntree(c, ctx.session.joueur, defi.textes)).size;
     const mode = defi.sorte === 'createur' ? 'createur' : 'invite';
     if (faits >= 3) return { etape: 'entree_finie', mode };
