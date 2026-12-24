@@ -35,6 +35,9 @@
 -- - le ménage l'efface à son terme ou avec le joueur, et la remet après une restauration ;
 -- - le propriétaire seul la lit en entier, avant une restauration ;
 -- - aucun autre module n'en voit rien.
+-- Une table nouvelle : un ancien serveur qui redémarre pendant que le nouveau tourne retire aux modules leurs droits sur
+-- elle. Le ménage du jour du nouveau échoue alors en entier, son « Tout effacer » reste à moitié fait, son « Quitter »
+-- et son « Emporter mes données » sont refusés, jusqu'à son propre redémarrage (DECISIONS-TECHNIQUES.md, 6.4).
 
 CREATE TABLE depart (
   membre_id uuid PRIMARY KEY,
@@ -149,7 +152,9 @@ REVOKE ALL ON FUNCTION cloison_a_un_cercle(uuid) FROM PUBLIC;
 --   (Juridique, docs/etape-6/rapports/message-arrivee-carte-refusee-juridique.md ; décidé par délégation) : il n'est
 --   pas renvoyé après l'accord ; l'annonce, elle, reste à l'écran.
 -- Une fonction et un droit nouveaux (roles.ts, module de l'envoi). Un ancien serveur ne pose jamais la marque
--- (`POST /api/vu` refuse un objet qu'il ne connaît pas) et ne la lit pas : son message part comme avant.
+-- (`POST /api/vu` refuse un objet qu'il ne connaît pas) et ne la lit pas : son message part comme avant. S'il
+-- redémarre pendant que le nouveau tourne, il retire ce droit, et celui de `cloison_a_un_cercle` : le nouveau n'envoie
+-- plus aucun message, jusqu'à son propre redémarrage (DECISIONS-TECHNIQUES.md, 6.4).
 ALTER TABLE vu DROP CONSTRAINT vu_objet_check;
 ALTER TABLE vu ADD CONSTRAINT vu_objet_check
   CHECK (objet IN ('revelation', 'arrivee', 'cercle_lance', 'annonces', 'barre_pleine', 'fin_du_test', 'cercle_quitte', 'carte'));
