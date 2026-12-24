@@ -78,6 +78,7 @@ L'essai vous envoie le vrai message, comme un jour de panne. C'est de lui que pa
 - **« Essai impossible : le réglage ALERTE_PORTEUR manque, ou ne se lit pas. Rien n’a été envoyé. »** Le nom du réglage est faux, ou la forme de la valeur.
 - **« Essai impossible : aucun compte, ou plus d’un, n’a été créé à l’instant que donne ALERTE_PORTEUR. Rien n’a été envoyé. »** La valeur a la bonne forme, mais un signe est faux.
 - Pour ces deux phrases : refaites les parties 1 et 2 un autre matin, en corrigeant le réglage déjà posé au lieu d'en ajouter un. Puis refaites l'essai le soir.
+- **« Essai impossible : l’outil n’a pas reconnu Scalingo. … »** Votre réglage est bon : ne le refaites pas. Le défaut est de notre côté. Écrivez-nous : « Scalingo pas reconnu. » Ne relancez pas l'essai avant notre réponse.
 - **« Essai envoyé », mais rien sur l'iPhone au bout de dix minutes.** Écrivez-nous : « Essai envoyé, rien reçu. »
 - **Toute autre phrase.** Recopiez-la-nous, à la main. Si elle contient une adresse, un mot de passe ou votre valeur, ne la recopiez pas : écrivez-nous seulement « une autre phrase ».
 
