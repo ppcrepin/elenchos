@@ -132,6 +132,14 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     const quitter = async (joueur: string, cercle: string) =>
       s.demande('POST', '/api/cercle/quitter', { jeton: await sessionDe(joueur), corps: { cercle, confirmation: 'quitter' } });
     const lire = async (joueur: string, chemin: string) => s.demande('GET', chemin, { jeton: await sessionDe(joueur) });
+    /** Moi lu le dimanche 25 octobre à 18h, le soir dont datent les tempéraments du monde inventé (`peupler`) : Moi les
+     *  lit par `temperamentsDeLaPersonne`, avec la garde sur `depuis` (intégration 2, raccord 2) ; avant ce 18h, il n'en
+     *  dit aucun. Puis l'horloge revient (intégration 3). */
+    const moiLeDimanche = async (joueur: string) => {
+      const avant = s.horloge.maintenant();
+      s.horloge.regler(A_PARIS(JOURS.dimanche, 18));
+      try { return await lire(joueur, '/api/moi'); } finally { s.horloge.regler(avant); }
+    };
     const ligne = async (sql: string, v: unknown[]) => (await base.admin.query(sql, v)).rows[0];
     const compter = async (sql: string, v: unknown[]) => (await base.admin.query(sql, v)).rowCount;
     /** Ce qui porte encore ce cercle, table par table (vide : rien). */
@@ -186,7 +194,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const lignes = s.journal.length;
       assert.ok(await ligne('SELECT 1 AS x FROM titre WHERE id = $1', [m.titres.pasDeCoteB]), 'son Pas de Côté, avant');
       assert.equal(await compter("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'cercle_quitte'", [m.hugo.id]), 0, 'pas de marque avant');
-      assert.deepEqual((await lire(m.hugo.id, '/api/moi')).json.donnees.temperaments,
+      assert.deepEqual((await moiLeDimanche(m.hugo.id)).json.donnees.temperaments,
         [{ temperament: 'original', cercle: m.b.intitule }, { temperament: 'mesure', cercle: null }], 'Moi, avant');
 
       const r = await quitter(m.hugo.id, m.b.id);
@@ -210,8 +218,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // reste dans « Amis », ne bouge pas.
       assert.equal(await compter('SELECT 1 FROM temperament WHERE id = $1', [m.temperaments.originalHugoB]), 0);
       assert.equal(await compter('SELECT 1 FROM temperament WHERE id = $1', [m.temperaments.mesureHugo]), 1);
-      assert.deepEqual((await lire(m.hugo.id, '/api/moi')).json.donnees.temperaments, [{ temperament: 'mesure', cercle: null }], 'Moi, après');
-      assert.deepEqual((await lire(m.lea.id, '/api/moi')).json.donnees.temperaments, [{ temperament: 'pont', cercle: m.b.intitule }]);
+      assert.deepEqual((await moiLeDimanche(m.hugo.id)).json.donnees.temperaments, [{ temperament: 'mesure', cercle: null }], 'Moi, après');
+      assert.deepEqual((await moiLeDimanche(m.lea.id)).json.donnees.temperaments, [{ temperament: 'pont', cercle: m.b.intitule }]);
       // La manche du mardi de Léa : la carte de Hugo part ; celle d'Inès, où Léa l'avait posé, redevient vide, sans
       // « pourquoi » ni verdict, « vidée par un départ » (règle 4, J10).
       assert.equal(await compter('SELECT 1 FROM carte WHERE id = $1', [m.cartesB[0]]), 0);
@@ -293,7 +301,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Un Tranché aussi, pour les deux tempéraments de la personne ; tant qu'il garde un cercle, Moi les montre.
       await commeJoueur(base, m.hugo.id, (c) => c.query("INSERT INTO temperament (id, sorte, joueur_id, depuis) VALUES ($1, 'tranche', $2, $3)",
         [randomUUID(), m.hugo.id, JOURS.dimanche]));
-      assert.deepEqual((await lire(m.hugo.id, '/api/moi')).json.donnees.temperaments,
+      assert.deepEqual((await moiLeDimanche(m.hugo.id)).json.donnees.temperaments,
         [{ temperament: 'mesure', cercle: null }, { temperament: 'tranche', cercle: null }], 'avant le départ du dernier cercle');
       const marie = await compter('SELECT 1 FROM temperament WHERE joueur_id = $1 OR membre_id = ANY ($2::uuid[])', [m.marie.id, [...m.a.membres.values()]]);
       assert.deepEqual((await quitter(m.hugo.id, m.a.id)).json.donnees, { quitte: true });
@@ -307,7 +315,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         [{ jour: null, cercle_id: null }]);
       assert.deepEqual((await lire(m.hugo.id, '/api/reglages')).json.donnees.cercles, []);
       assert.equal(await compter('SELECT 1 FROM reponse WHERE joueur_id = $1', [m.hugo.id]), reponses);
-      const moi = await lire(m.hugo.id, '/api/moi');
+      const moi = await moiLeDimanche(m.hugo.id);
       assert.equal(moi.statut, 200, moi.texte);
       assert.equal(moi.json.donnees.curseurs.length, 8);
       assert.deepEqual(moi.json.donnees.temperaments, [], 'plus de tempérament dans Moi');
@@ -335,7 +343,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const ids = async (joueur: string) => (await commeJoueur(base, joueur, (c) => c.query<{ id: string }>(
         'SELECT id FROM temperament WHERE joueur_id = $1', [m.hugo.id]))).rows.map((l) => l.id);
       assert.deepEqual(await ids(m.hugo.id), [m.temperaments.mesureHugo], 'lui');
-      assert.deepEqual((await lire(m.hugo.id, '/api/moi')).json.donnees.temperaments, [{ temperament: 'mesure', cercle: null }], 'dans Moi');
+      assert.deepEqual((await moiLeDimanche(m.hugo.id)).json.donnees.temperaments, [{ temperament: 'mesure', cercle: null }], 'dans Moi');
       // D'anciens membres de ses cercles : Marie (encore dans « Famille »), Léa et Inès (« Amis »), Paul (parti aussi,
       // sans cercle lui non plus) ; et un compte qui n'a jamais partagé de cercle avec lui.
       const inconnu = await nouveauJoueur(base, 'Inconnu-L7Q2', 'I');
@@ -649,16 +657,30 @@ async function tablesDe(c: pg.Pool | pg.ClientBase): Promise<string[]> {
     .rows.map((l) => l.t);
 }
 
-/** Les droits d'aujourd'hui, sans les tables ni les fonctions créées par les migrations qu'un serveur plus ancien ne
- *  connaît pas (celles à partir de la place `jusqua`, ici le journal des départs et `cloison_a_un_cercle`) : ceux que
- *  ce serveur donnait. */
+/** Les droits d'aujourd'hui, sans les tables, les colonnes ni les fonctions créées par les migrations qu'un serveur plus
+ *  ancien ne connaît pas (celles à partir de la place `jusqua`, ici le journal des départs et `cloison_a_un_cercle` ;
+ *  depuis l'intégration 3, aussi `texte_version` et la colonne `portrait_dimanche.nettes_avant` du lot 3) : ceux que
+ *  ce serveur donnait. Une colonne ajoutée à une table connue (`ALTER TABLE … ADD COLUMN`) sort des droits par
+ *  colonne ; un droit qui n'en garde aucune part. */
 function droitsDUnServeurQuiConnait(jusqua: number): typeof DROITS {
   const apres = lireMigrations().slice(jusqua);
   const inconnues = new Set(apres.flatMap((x) => [...x.sql.matchAll(/^CREATE TABLE (\w+)/gm)].map((t) => t[1])));
   const fonctions = new Set(apres.flatMap((x) => [...x.sql.matchAll(/^CREATE FUNCTION (\w+)\(/gm)].map((t) => t[1])));
+  const colonnes = new Map<string, Set<string>>();
+  for (const [, t, col] of apres.flatMap((x) => [...x.sql.matchAll(/^ALTER TABLE (\w+) ADD COLUMN (\w+)/gm)])) {
+    colonnes.set(t as string, (colonnes.get(t as string) ?? new Set<string>()).add(col as string));
+  }
+  const sansColonnesInconnues = (t: string, droits: string[]): string[] => droits.flatMap((dr) => {
+    const m = /^(\w+)\((.*)\)$/.exec(dr);
+    const ici = colonnes.get(t);
+    if (!m || !ici) return [dr];
+    const restent = (m[2] as string).split(',').map((x) => x.trim()).filter((x) => !ici.has(x));
+    return restent.length === 0 ? [] : [`${m[1]}(${restent.join(', ')})`];
+  });
   return Object.fromEntries(Object.entries(DROITS).map(([module, d]) => [module, {
     ...d,
-    tables: Object.fromEntries(Object.entries(d.tables).filter(([t]) => !inconnues.has(t))),
+    tables: Object.fromEntries(Object.entries(d.tables).filter(([t]) => !inconnues.has(t))
+      .map(([t, dr]) => [t, sansColonnesInconnues(t, dr)])),
     fonctions: d.fonctions.filter((f) => !fonctions.has(f.slice(0, f.indexOf('(')))),
   }])) as typeof DROITS;
 }
