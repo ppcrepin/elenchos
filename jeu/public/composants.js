@@ -240,13 +240,33 @@ export const visages = (liste) => h('div', { classe: 'faces' }, liste);
 // ---------------------------------------------------------------------------------------------------------------
 // La feuille qui monte du bas (2.2, « Relire »)
 
-/** @param {Enfant} contenu @param {{ fermer: () => void, nomFermer: string, nom?: string }} o */
+/**
+ * Une feuille, avec son voile. La marque « modale » et le nom sont sur le fond qui porte les deux : le voile, nommé
+ * « Fermer » ou « Retour », est dans la zone modale, et VoiceOver l'atteint, sur iPhone, même dans une feuille sans
+ * bouton pour la fermer (revue de code du quatrième tour du lot A, constat 3). Le reste de l'écran devient inerte :
+ * `isolerLaFeuille`.
+ * @param {Enfant} contenu @param {{ fermer: () => void, nomFermer: string, nom?: string }} o
+ */
 export function feuille(contenu, o) {
-  return h('div', { classe: 'feuille-fond' },
+  return h('div', { classe: 'feuille-fond', role: 'dialog', 'aria-modal': 'true', 'aria-label': o.nom ? t(o.nom) : null },
     h('button', { type: 'button', classe: 'voile', 'aria-label': t(o.nomFermer), geste: o.fermer }),
-    h('div', { classe: 'feuille', role: 'dialog', 'aria-modal': 'true', 'aria-label': o.nom ? t(o.nom) : null },
+    h('div', { classe: 'feuille' },
       h('div', { classe: 'grab', 'aria-hidden': 'true' }),
       h('div', { classe: 'feuille-defile' }, contenu)));
+}
+
+/**
+ * Sous une feuille ouverte, le reste de l'écran est inerte (`inert`) : ni le doigt, ni le clavier, ni TalkBack, ni
+ * VoiceOver n'y atteignent « Valider » ou les onglets ; seuls la feuille et son voile restent. Chrome ne tient pas
+ * compte de `aria-modal` seul (même constat 3). Rien à retirer à la fermeture : chaque dessin refait l'écran entier, et
+ * un écran sans feuille n'a rien d'inerte, quelle que soit la façon dont la feuille est partie. Appelé par `dessiner`
+ * (ecrans.js), après le message du réseau, qui peut ajouter un bandeau en haut.
+ * @param {HTMLElement} e l'écran
+ */
+export function isolerLaFeuille(e) {
+  const fond = e.querySelector(':scope > .feuille-fond');
+  if (fond === null) return;
+  for (const x of e.children) if (x !== fond) x.setAttribute('inert', '');
 }
 
 // ---------------------------------------------------------------------------------------------------------------

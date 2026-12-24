@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { AnnonceArrivee, Cercle, EcranInviter, Etat, MesCercles, Miroir, MiroirRevele } from '../../src/contrat.ts';
 import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
+import { verifierLaFeuilleModale, verifierSansFeuille } from './arbre-ax.ts';
 
 after(fermerLesNavigateurs);
 
@@ -168,10 +169,14 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
       await o.page.getByRole('button', { name: 'Famille' }).click();
       await o.page.waitForSelector('.feuille');
       assert.deepEqual(await verifierEcran(o.page), []);
+      // Feuille ouverte : seuls la feuille et son voile se lisent, le reste de l'écran est inerte (revue de code du
+      // quatrième tour du lot A, constat 3) ; partie, plus rien d'inerte.
+      assert.deepEqual(await verifierLaFeuilleModale(o.page, { nom: 'Tes cercles', voile: 'Fermer' }), ['Fermer', 'Famille', 'Amis', '+ Créer un cercle']);
       assert.deepEqual(await o.page.locator('.feuille .opt').allInnerTexts(), ['Famille', 'Amis']);
       assert.equal(await o.page.locator('.feuille .opt[aria-pressed="true"]').innerText(), 'Famille');
       await o.page.locator('.feuille .opt', { hasText: 'Amis' }).click();
       await o.page.locator('.hd-titre', { hasText: 'Amis' }).waitFor();
+      await verifierSansFeuille(o.page, 'Aujourd’hui');
       assert.deepEqual(srv.corpsDe('POST /api/cercle/voir').at(-1), { cercle: AMIS.id });
       await apresLaFeuille(o.page);
       await o.page.getByRole('button', { name: 'Amis' }).click();

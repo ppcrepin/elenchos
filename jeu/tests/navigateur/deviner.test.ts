@@ -13,6 +13,7 @@ import {
   attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Taille,
   type Theme,
 } from './harnais.ts';
+import { verifierLaFeuilleModale, verifierSansFeuille } from './arbre-ax.ts';
 
 after(fermerLesNavigateurs);
 
@@ -220,12 +221,17 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       await o.page.getByRole('button', { name: 'Devine aussi pourquoi' }).click();
       await o.page.waitForSelector('.feuille');
       assert.deepEqual(await verifierEcran(o.page), []);
+      // Feuille ouverte : seuls la feuille et son voile se lisent, le reste de l'écran est inerte (revue de code du
+      // quatrième tour du lot A, constat 3) ; partie, plus rien d'inerte.
+      assert.deepEqual(await verifierLaFeuilleModale(o.page, { nom: 'Pourquoi, d’après toi ?', voile: 'Fermer' }),
+        ['Fermer', ...RAISONS.map((r) => `« ${r.texte} »`), 'Choisir']);
       assert.equal((await o.page.locator('.feuille h2').innerText()).replace(/\s+/g, ' '), 'Pourquoi, d’après toi ?');
       assert.deepEqual((await o.page.locator('.feuille .opt').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ')), RAISONS.map((r) => `« ${r.texte} »`));
       assert.equal(await o.page.getByRole('button', { name: 'Choisir' }).getAttribute('aria-disabled'), 'true');
       await o.page.locator('.feuille .opt').nth(0).click();
       await o.page.getByRole('button', { name: 'Choisir' }).click();
       await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
+      await verifierSansFeuille(o.page, 'Le Cercle');
       assert.deepEqual(srv.corpsDe('POST /api/deviner/pourquoi'), [{ carte: 'k3', raison: 1 }]);
       await attendre(async () => (await texte(o.page)).includes('Ta devinette : « Aucun enfant ne devrait sauter le déjeuner. »'));
       // La devinette sur une ligne, et « Changer », qui rouvre la feuille avec la raison choisie.
@@ -322,8 +328,12 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       await o.page.waitForSelector('.feuille');
       const f = (await o.page.locator('.feuille').textContent() ?? '').replace(/\s+/g, ' ');
       for (const mot of ['Cantine gratuite en primaire', 'La cantine serait gratuite en primaire.', 'Un vrai texte de l’Assemblée nationale']) assert.ok(f.includes(mot), mot);
+      // Feuille ouverte : seuls la feuille et son voile se lisent, le reste de l'écran est inerte (revue de code du
+      // quatrième tour du lot A, constat 3) ; partie, plus rien d'inerte.
+      assert.deepEqual(await verifierLaFeuilleModale(o.page, { nom: 'Cantine gratuite en primaire', voile: 'Fermer' }), ['Fermer']);
       await o.page.locator('.voile').click();
       await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
+      await verifierSansFeuille(o.page, 'Le Cercle');
     } finally {
       await o.fermer();
     }

@@ -17,7 +17,7 @@
 // Les écrans du compte (1.8, 1.9, Rejoindre) sont des suites de fin_entree et de l'accueil : ecrans/compte.js (2-3), à
 // créer par 2-3.
 
-import { placerLeReseau } from './composants.js';
+import { isolerLaFeuille, placerLeReseau } from './composants.js';
 import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui, oublierAujourdhui } from './ecrans/aujourdhui.js';
 import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierLeCercle } from './ecrans/cercles.js';
 import { oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte } from './ecrans/compte.js';
@@ -123,12 +123,14 @@ export const ECRANS = Object.freeze({
 
 /**
  * L'écran entier, avec le message du réseau s'il le faut (N18 : il ne cache jamais le geste principal) : dans l'en-tête
- * d'Aujourd'hui, dans la ligne d'avis d'un écran de passage, ou en haut (composants.js, `placerLeReseau`).
+ * d'Aujourd'hui, dans la ligne d'avis d'un écran de passage, ou en haut (composants.js, `placerLeReseau`). Sous une
+ * feuille ouverte, le reste de l'écran est inerte (composants.js, `isolerLaFeuille`).
  * @param {Vue} vue @param {Gestes} g @returns {HTMLElement}
  */
 export function dessiner(vue, g) {
   const e = ECRANS[vue.affichage.choix.ecran].dessiner(vue, g);
   if (vue.affichage.bandeau !== null) placerLeReseau(e, vue.affichage.bandeau);
+  isolerLaFeuille(e);
   return e;
 }
 

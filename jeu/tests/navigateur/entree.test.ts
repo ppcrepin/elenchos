@@ -28,6 +28,7 @@ import type {
 } from '../../src/contrat.ts';
 import { composerLaCarte } from '../../src/serveur/accord.ts';
 import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
+import { verifierLaFeuilleModale, verifierSansFeuille } from './arbre-ax.ts';
 
 after(fermerLesNavigateurs);
 
@@ -346,6 +347,9 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       // L'attente : « Fermer » y est déjà.
       await o.page.locator('.feuille [aria-busy="true"]').waitFor({ state: 'attached' });
       assert.equal(await fermerLaFeuille(o.page).count(), 1, '« Fermer » pendant l’attente');
+      // Feuille ouverte : seuls la feuille et son voile se lisent, le reste de l'écran est inerte (revue de code du
+      // quatrième tour du lot A, constat 3) ; partie, plus rien d'inerte.
+      assert.deepEqual(await verifierLaFeuilleModale(o.page, { nom: 'Qui, durée, droits', voile: 'Fermer' }), ['Fermer', 'Fermer']);
       lacher();
       await o.page.locator('.feuille .avis-ligne', { hasText: 'Elenchos ne répond pas.' }).waitFor();
       assert.ok((await texteFeuille(o.page)).includes(m('Elenchos ne répond pas. Réessaie dans un moment.')));
@@ -357,6 +361,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       assert.equal(await fermerLaFeuille(o.page).count(), 1, '« Fermer » avec le message du réseau');
       await fermerLaFeuille(o.page).click();
       await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      await verifierSansFeuille(o.page);
       await apresLaFeuille(o.page);
       assert.equal(droits, 1);
       assert.ok(!(await texte(o.page)).includes(m('Elenchos ne répond pas')), 'le message part avec la feuille');

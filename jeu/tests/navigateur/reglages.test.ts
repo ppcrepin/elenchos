@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Etat, Reglages, ToutEfface } from '../../src/contrat.ts';
 import { attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type ReglagesPont, type Taille, type Theme } from './harnais.ts';
+import { verifierLaFeuilleModale, verifierSansFeuille } from './arbre-ax.ts';
 
 after(fermerLesNavigateurs);
 
@@ -217,8 +218,12 @@ describe('les gestes des Réglages', () => {
       await p.page.getByRole('dialog', { name: 'Emporter mes données' }).waitFor();
       contient(await texte(p.page), ['Un fichier lisible avec tout ce que le jeu garde de toi', 'Préparer le fichier']);
       await p.page.waitForSelector('.feuille [aria-busy="false"]');
+      // Feuille ouverte : seuls la feuille et son voile se lisent, le reste de l'écran est inerte (revue de code du
+      // quatrième tour du lot A, constat 3) ; partie, plus rien d'inerte.
+      assert.deepEqual(await verifierLaFeuilleModale(p.page, { nom: 'Emporter mes données', voile: 'Retour' }), ['Retour', 'Préparer le fichier']);
       await p.page.getByRole('button', { name: 'Préparer le fichier' }).click();
       await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await verifierSansFeuille(p.page, 'Moi');
       assert.deepEqual(await p.page.evaluate('globalThis.__fauxPont.partages()'), ['{\n  "format": "elenchos-mes-donnees/1"\n}']);
       assert.equal(srv.corpsDe('GET /api/reglages/donnees').length, 1);
     } finally {
@@ -260,6 +265,9 @@ describe('les gestes des Réglages', () => {
       const feuille = p.page.getByRole('dialog', { name: 'Signaler un problème' });
       await feuille.waitFor();
       await feuille.getByText('contact-k4@exemple.invalid', { exact: false }).waitFor();
+      // Feuille ouverte : seuls la feuille et son voile se lisent, le reste de l'écran est inerte (revue de code du
+      // quatrième tour du lot A, constat 3) ; partie, plus rien d'inerte.
+      assert.deepEqual(await verifierLaFeuilleModale(p.page, { nom: 'Signaler un problème', voile: 'Retour' }), ['Retour', 'Copier l’adresse']);
       contient(await texte(p.page), ['Un pseudo, un nom de cercle, une erreur dans un texte : écris-nous.', 'Notre adresse : contact-k4@exemple.invalid',
         'Écrire un e-mail', 'Copier l’adresse']);
       assert.deepEqual(await verifierEcran(p.page), []);
@@ -273,6 +281,7 @@ describe('les gestes des Réglages', () => {
       assert.equal(srv.corpsDe('GET /api/droits').length, 1);
       await p.page.locator('.voile').click();
       await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await verifierSansFeuille(p.page, 'Moi');
       await attendreEcran(p.page, 'reglages');
     } finally {
       await p.fermer();
