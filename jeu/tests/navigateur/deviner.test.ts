@@ -615,6 +615,39 @@ describe('deux touchers rapides sur une feuille qui monte du bas : le second ne 
     }
   });
 
+  // La borne basse de la garde (revue de code du cinquième tour du lot A, remarque 5) : un toucher vers 250 ms, après
+  // 0,2 s mais avant 0,3 s, est encore arrêté. Les heures sont lues dans la page, celle du clic sur le voile et celle du
+  // toucher ; un essai qui tombe hors de 205 à 290 ms ne compte pas, et se refait sur une page neuve (trois au plus).
+  test('la borne basse de la garde : un toucher 250 ms après la fermeture de « Relire » est arrêté', async () => {
+    const ecarts: number[] = [];
+    for (let essai = 0; essai < 3; essai++) {
+      const srv = serveur({ avant: CACHEE });
+      const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+      try {
+        await attendreEcran(o.page, 'deviner');
+        await allerA(o.page, 3);
+        await o.page.getByRole('button', { name: 'Relire' }).click();
+        await o.page.waitForSelector('.feuille');
+        const passer = await centre(carteNo(o.page, 'k3').getByRole('button', { name: 'Passer' }));
+        await o.page.evaluate("window.__clics = []; window.addEventListener('click', () => window.__clics.push(performance.now()), true)");
+        await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
+        const t0 = await o.page.evaluate('window.__clics[0]') as number;
+        while ((await o.page.evaluate('performance.now()') as number) - t0 < 238) await new Promise((r) => setTimeout(r, 4));
+        await o.page.mouse.click(passer.x, passer.y);
+        const ecart = Math.round((await o.page.evaluate('window.__clics[1]') as number) - t0);
+        ecarts.push(ecart);
+        if (ecart < 205 || ecart > 290) continue;
+        await o.page.waitForTimeout(250);
+        assert.deepEqual(srv.corpsDe('POST /api/deviner/passer'), [], `le toucher à ${ecart} ms est arrêté`);
+        assert.deepEqual(o.erreurs, []);
+        return;
+      } finally {
+        await o.fermer();
+      }
+    }
+    assert.fail(`aucun toucher entre 205 et 290 ms : ${ecarts.join(', ')} ms`);
+  });
+
   // Échap ferme la feuille, comme son voile (revue de code du cinquième tour du lot A, constat 2) : la main revient au
   // bouton qui a ouvert, et la garde de 0,3 s s'applique, puisque c'est le voile qui est actionné.
   test('Échap ferme « Relire », comme le voile : la main revient à « Relire » ; un toucher aussitôt est arrêté, le suivant marche', async () => {
