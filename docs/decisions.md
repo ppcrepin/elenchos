@@ -3003,6 +3003,32 @@ Source : les choix faits par l'orchestrateur après la relecture de D-119, le 24
 
 **À dire au porteur après coup.** Le message de D-119 porte : le registre est la note qu'il tient chez lui, à confirmer par l'avocat ; dit franchement, personne ne peut aujourd'hui mener une restauration sans risque ; la correction des choix perdus est demandée. Il porte aussi, en une ligne chacun : les deux miroirs ; le score dans « Emporter mes données » ; « L'ouvrir ne change rien. » sur l'écran « déjà membre ».
 
+### D-121 — Quitter un cercle : les titres de qui part quittent Moi, le cercle vide est effacé, Le Mesuré et Le Tranché partent avec le dernier cercle · Décidé (24 décembre 2026)
+
+Réponses du porteur aux trois questions de D-115, « En attente du porteur » (points B, A et C), posées en QCM le 24 décembre, après le message « Quitter un cercle : trois choix pour vous » (relu par Cohérence puis par le Vérificateur, corrections faites ; texte gardé par l’orchestrateur). Les trois options retenues sont les options recommandées. Clôt les points A, B et C de D-115, « En attente du porteur ».
+
+1. **Les titres de qui part (point B) : « Les retirer de Moi ».** Quand un joueur quitte un cercle, ses titres passés restent dans ce cercle, sous « un ancien membre » (D-045 point 2), et ne sont plus dans son onglet Moi. Le retrait est pour de bon : s'il revient dans ce cercle, il ne les retrouve pas. L'écran de départ le prévient : « Tes titres passés y restent, sous « un ancien membre », mais tu ne les verras plus dans Moi. »
+   - **Modifie la règle 14 (D-052)** : un titre d'un cercle quitté n'est plus « dans Mes titres ».
+   - Option non retenue : en garder une trace dans Moi (« Le Sans-Faute · semaine du 4 janvier · un cercle quitté »).
+   - C'est ce qui est construit par défaut (`titre.membre_id ON DELETE SET NULL`).
+2. **Le cercle vide (point A) : « Effacer le cercle vide ».** Quand le dernier membre d'un cercle le quitte, le cercle est effacé avec toute son histoire, titres des anciens membres compris. Le dernier à partir en est prévenu sur l'écran de départ.
+   - **Modifie en partie D-045 point 2** : les titres de qui part restent dans son cercle tant que ce cercle existe.
+   - Le cas où le dernier membre efface son compte au lieu de quitter ne change pas : le cercle part avec son compte, et avec lui les titres des anciens membres.
+   - Option non retenue : garder le cercle vide sans date de fin.
+3. **Le Mesuré et Le Tranché au départ du dernier cercle (point C) : « Les effacer ».** Ils sont effacés quand le joueur quitte son dernier cercle. L'écran de départ le prévient. S'il entre de nouveau dans un cercle, le jeu les recalcule le dimanche, d'après ses réponses, sans la marge des 4/5.
+   - **Modifie la règle 13 (D-052)** pour ce seul cas : la marge des 4/5 ne survit pas au départ du dernier cercle.
+   - Option non retenue : les garder et les recalculer chaque dimanche, même sans cercle. Écartée avant la question, sur l'avis de Game design : les garder figés.
+4. **Lu par le porteur, sans objection** : L'Original et Le Pont d'un cercle quitté partent avec ce cercle (D-115 point 11 bis, décidé par délégation). Le message lui a dit qu'un relecteur aurait préféré lui poser la question, et qu'il peut revenir dessus.
+
+**Ce qui en découle.**
+- Les lignes construites et éteintes en attendant ces réponses peuvent être allumées : `texteVide` (aux mots de Juridique), `gardeVide`, `gardeSeulVide`, `dernierTemperament` et `dernierTemperaments` (D-118, « Ne décide pas »). La fin de la troisième phrase de « Quitter » (D-117 point 1 f) et la ligne de Juridique sur « Tout effacer ? » sans cercle (D-117 point 4 b) suivent la réponse au point 1.
+- L'effacement des cercles vides (D-117 point 8) reste coupé jusqu'à la mise en ligne de « Quitter un cercle ». Il s'allume avec elle, pas avant.
+- « Quitter un cercle » n'attend plus de réponse du porteur. Il attend encore les réparations à finir et relire, puis son « allez-y » écrit (D-102 point 2). Le message le lui a dit : « nous vous les dirons au moment de mettre en ligne ».
+
+**À aligner** : `docs/etape-6/regles.md`, règles 13 et 14 ; `docs/produit.md`, les mêmes règles ; `jeu/CONTRAT.md` 2.6 (la règle n'y est plus seulement proposée) ; `docs/etape-6/sortie/juridique.md`, la ligne de « Combien de temps » sur les tempéraments (D-115, point C).
+
+**Ne décide pas** : la course que relève Juridique (la demande dirait au serveur que l'écran montrait le joueur seul) ; le compte des membres en pause dans « seul » (D-118, « Ne décide pas »).
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
