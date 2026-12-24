@@ -60,8 +60,8 @@ const { commun: C, compte: K, accueil: A, web: W } = TEXTES;
 const memoire = {
   /** `GET /api/compte`. @type {EcranCompte | null} */
   compte: null,
-  /** `injoignable` : la demande n'a pas abouti ; elle ne repart qu'au toucher de « Réessayer » (`attente`).
-   *  @type {'a_charger' | 'en_cours' | 'charge' | 'injoignable'} */
+  /** `injoignable` : la demande n'a pas abouti, sans réponse ou refusée ; elle ne repart qu'au toucher de « Réessayer »
+   *  (`attente`). @type {'a_charger' | 'en_cours' | 'charge' | 'injoignable'} */
   etatCompte: 'a_charger',
   /** @type {Etape} */
   etape: 'voies',
@@ -246,7 +246,9 @@ async function chargerLeCompte(g) {
   const r = await g.appeler('GET /api/compte', null);
   memoire.etatCompte = 'charge';
   if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatCompte = 'injoignable'; return; }
-  if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); return; }
+  // Un refus (une erreur du serveur, « trop de demandes ») : sa phrase, et « Réessayer », comme sans réponse (revue de la
+  // phase 8, remarque 1 : l'écran restait occupé, sans bouton, pour toujours).
+  if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); memoire.etatCompte = 'injoignable'; return; }
   memoire.compte = r.reponse.donnees;
   if (memoire.pseudo === '' && r.reponse.donnees.pseudo !== null) {
     memoire.pseudo = r.reponse.donnees.pseudo;

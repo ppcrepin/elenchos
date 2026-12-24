@@ -37,6 +37,8 @@ type Options = {
   depart?: 'fin_entree' | 'dehors' | 'jeu_defi';
   /** Les routes qui ne répondent pas (une coupure), tant qu'elles sont là : le test les retire pour le retour du serveur. */
   muet?: Set<string>;
+  /** Les routes que le serveur refuse, et leur refus, tant qu'elles sont là : le test les retire pour le retour du serveur. */
+  refus?: Map<string, ReturnType<typeof erreur>>;
 };
 
 /** Un serveur joué par le test : un invité au bout de son défi, puis son compte. */
@@ -55,6 +57,8 @@ function serveur(o: Options = {}) {
   const repondre = (d: Demande) => {
     recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
     if (o.muet?.has(d.route)) return null;
+    const refus = o.refus?.get(d.route);
+    if (refus !== undefined) return refus;
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(etat());
       case 'GET /api/entree': return enveloppe({ etat: 'finie' });
@@ -84,7 +88,11 @@ function serveur(o: Options = {}) {
       default: return erreur('introuvable', 404);
     }
   };
-  return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps) };
+  return {
+    repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps),
+    /** Le serveur revenu : la route n'est plus refusée. */
+    oublierLeRefus: (route: string) => { o.refus?.delete(route); },
+  };
 }
 
 const m = (s: string) => s.toLowerCase().replace(/[\u00a0\u202f]/g, ' ');
@@ -377,6 +385,47 @@ describe('le serveur ne répond pas : l’écran du compte et Rejoindre attenden
         assert.equal(demandes(), 2);
         // La seule trace : la demande coupée, que Chromium écrit dans la console.
         assert.deepEqual(o.erreurs, ['console (error) : Failed to load resource: net::ERR_CONNECTION_FAILED']);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+});
+
+// Revue de la phase 8, remarque 1 : le serveur refuse l'écran du compte, sur une erreur ou sur « trop de demandes », que
+// son limiteur produit vraiment. L'écran restait occupé, la phrase seule, sans bouton, pour toujours. Il garde désormais
+// la phrase du refus, déjà écrite, avec « Réessayer », comme sans réponse ; rien ne repart avant ce toucher.
+describe('le serveur refuse l’écran du compte : sa phrase et « Réessayer »', () => {
+  for (const [cas, refus, phrase] of [
+    ['erreur 500', erreur('erreur_serveur', 500), 'Ça n’a pas marché'],
+    ['trop de demandes', erreur('trop_de_demandes', 429), 'Elenchos reçoit trop de demandes pour l’instant. Réessaie dans un quart d’heure.'],
+  ] as const) {
+    test(`${cas} : la phrase, une seule demande en une seconde ; le serveur revenu, « Réessayer » charge l’écran, sans la phrase`, async () => {
+      const route = 'GET /api/compte';
+      const srv = serveur({ refus: new Map([[route, refus]]) });
+      const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: PROVISOIRE }, api: srv.repondre });
+      const demandes = () => srv.recus.filter((x) => x.route === route).length;
+      try {
+        const page = o.page;
+        await versLeCompte(page);
+        await page.getByText(phrase, { exact: true }).waitFor();
+        const avant = demandes();
+        await page.waitForTimeout(1000);
+        assert.equal(demandes() - avant, 0, `${demandes() - avant} demandes en une seconde, sans toucher`);
+        assert.equal(demandes(), 1);
+        await verifie(page, 'compte');
+        const reessayer = page.getByRole('button', { name: 'Réessayer' });
+        assert.ok(await reessayer.isVisible());
+        srv.oublierLeRefus(route);
+        await reessayer.click();
+        await page.getByLabel('Ton pseudo').waitFor();
+        await verifie(page, 'compte');
+        const tout = await texte(page);
+        contient(tout, ['Pour que Thomas sache que c’était toi']);
+        assert.ok(!tout.includes(m(phrase)), `la phrase effacée : ${tout}`);
+        assert.equal(await reessayer.count(), 0);
+        assert.equal(demandes(), 2);
+        assert.deepEqual(o.erreurs, []);
       } finally {
         await o.fermer();
       }
