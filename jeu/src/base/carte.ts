@@ -255,7 +255,7 @@ export const CARTE: Record<string, Table> = {
     colonnes: { membre_id: 'identifiant', joueur_id: 'identifiant', cercle_id: 'identifiant', parti_le: 'date' },
   },
   tache_du_jour: {
-    usage: 'technique', duree: '7 jours (ménage) : le verrou « une fois par jour » du ménage (migration 0004) ; et, un jour sans ménage réussi, la marque posée avant l’alerte au porteur, pour qu’elle ne parte qu’une fois (src/serveur/alerte.ts). L’alerte va au seul compte que désigne le réglage ALERTE_PORTEUR, posé chez l’hébergeur, jamais en base ni dans le dépôt ; il contient l’instant de création du compte du porteur',
+    usage: 'technique', duree: '7 jours (ménage) : le verrou « une fois par jour » du ménage (migration 0004) ; et, un jour sans ménage réussi, la marque posée avant l’alerte au porteur, pour qu’elle ne parte qu’une fois ce jour-là (src/serveur/alerte.ts). L’alerte va au seul compte que désigne le réglage ALERTE_PORTEUR, posé par le porteur chez l’hébergeur, jamais en base ni dans le dépôt, jamais transmis à l’équipe ; il contient l’instant de création du compte du porteur',
     colonnes: { tache: 'liste', jour: 'date' },
   },
   temoin_cle: {
