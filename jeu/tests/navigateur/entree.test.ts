@@ -936,6 +936,61 @@ describe('une réponse tardive du défi de Thomas, le lien de Léa à l’écran
       await o.fermer();
     }
   });
+
+  test('un envoi du défi de Thomas resté sans réponse : son renvoi automatique ne part pas pour le défi de Léa, qui garde le sien, 15 secondes après son envoi', async () => {
+    // Les deux défis ont le même premier texte, comme deux cercles nés du même lot. En temps réel : une vingtaine de
+    // secondes.
+    const srv = serveurInscrit();
+    const jetonDe = (d: Demande) => (d.corps as { jeton: string | null }).jeton;
+    let leaCoupe = true;
+    const course = courseVersLea(srv, 'aucune', {
+      ouvert: { ...OUVERT_LEA, dejaInscrit: true, reprise: null },
+      // Le défi de Thomas n'a jamais de réponse ; celui de Léa, pas la première fois.
+      ici: (d) => {
+        if (d.route !== 'POST /api/entree/repondre') return undefined;
+        if (jetonDe(d) === JETON) return null;
+        if (jetonDe(d) === LIEN_DE_LEA && leaCoupe) { leaCoupe = false; return null; }
+        return undefined;
+      },
+    });
+    const envoisDe = (jeton: string) => srv.corpsDe('POST /api/entree/repondre').filter((x) => (x.corps as { jeton: string | null }).jeton === jeton).length;
+    const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: COMPTE }, api: course.repondre });
+    try {
+      await verifie(o.page, 'entree_reprise');
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await verifie(o.page, 'entree_pari');
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await o.page.locator('.avis-ligne', { hasText: 'Pas encore envoyé' }).waitFor();
+      // La minuterie de Thomas est posée : elle part avant `thomas` + 15 secondes.
+      const thomas = Date.now();
+      await versLeLienDeLea(o.page, 'entree_texte');
+      // Trois secondes plus tard, la réponse au texte de Léa part, et reste sans réponse.
+      await new Promise((r) => setTimeout(r, Math.max(0, thomas + 3_000 - Date.now())));
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await o.page.getByRole('button', { name: '« Argument numéro 1 du texte 1. »' }).click();
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      const lea = Date.now();
+      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await o.page.locator('.avis-ligne', { hasText: 'Pas encore envoyé' }).waitFor();
+      // La minuterie de Thomas est passée : rien n'est reparti.
+      await new Promise((r) => setTimeout(r, Math.max(0, thomas + 16_000 - Date.now())));
+      assert.ok(Date.now() < lea + 15_000, 'mesuré avant la minuterie de Léa');
+      assert.equal(envoisDe(LIEN_DE_LEA), 1, 'la réponse de Léa n’est pas renvoyée avant ses 15 secondes');
+      assert.equal(envoisDe(JETON), 1, 'ni celle de Thomas');
+      // Celle de Léa : renvoyée une fois, à son heure, et sa révélation vient.
+      await attendreEcran(o.page, 'entree_revele');
+      assert.ok(Date.now() >= lea + 15_000, 'à son heure');
+      assert.equal(envoisDe(LIEN_DE_LEA), 2);
+      assert.deepEqual(o.refusees, []);
+      // Les deux envois coupés, et rien d'autre.
+      assert.deepEqual(o.erreurs, Array(2).fill('console (error) : Failed to load resource: net::ERR_CONNECTION_FAILED'));
+    } finally {
+      await o.fermer();
+    }
+  });
 });
 
 describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () => {

@@ -121,7 +121,7 @@ const memoire = {
   incertain: false,
   /** Le numéro du défi de ce module, avancé à chaque oubli (`oublierLeDefi`) : un nouveau lien, un défi fini, un refus.
    *  Un geste le lit avant son échange (`POST /api/lien`, `/api/accord`, `/api/entree/repondre`, `GET /api/entree`,
-   *  `/api/entree/bilan`, `/api/accord`) ; revenu, s'il a changé, un autre défi a pris l'écran entre-temps (un lien
+   *  `/api/entree/bilan`, `/api/accord`), et le renvoi automatique avant sa minuterie ; revenu, s'il a changé, un autre défi a pris l'écran entre-temps (un lien
    *  touché pendant l'échange), et la réponse, celle de l'ancien, n'y touche plus (revue du troisième tour de
    *  l'intégration 1, constat 2). `relire` n'a pas à le lire : tout ce qu'il change l'est avant son échange, et il ne
    *  vient qu'après le contrôle de son appelant. Jamais remis à zéro. */
@@ -396,11 +396,15 @@ async function envoyer(vue, g, renvoi = false) {
  *  nouveau. @param {Vue} vue @param {Gestes} g */
 function attendreLeReseau(vue, g) {
   let fait = false;
+  const defi = memoire.defi;
   const relancer = () => {
     if (fait) return;
     fait = true;
     window.removeEventListener('online', relancer);
     clearTimeout(minuterie);
+    // Le défi a changé : l'attente à l'écran est celle d'un autre, qui a sa propre minuterie. Les trois textes d'entrée
+    // de deux cercles nés du même lot sont les mêmes : sans ce contrôle, son renvoi partait avant ses 15 secondes.
+    if (memoire.defi !== defi) return;
     const x = memoire.enAttente;
     if (x === null || x.renvoye || memoire.texte?.texte.id !== x.envoi.texte) return;
     if (memoire.occupe) { x.renvoye = true; g.rendre(); return; }
