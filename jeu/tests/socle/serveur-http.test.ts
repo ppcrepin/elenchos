@@ -36,11 +36,11 @@ const JETON_APPAREIL = 'f'.repeat(63) + 'a';
  *
  * État après l'intégration des lots 0 à 6 (23 décembre 2026) : les lots 4 et 6 ont retiré leurs lignes ; leurs routes
  * ont chacune un tel test (`POST /api/proche`, `POST /api/cercle/titres` : cercle-vu.test.ts ; `GET /api/moi/titres`,
- * `GET /api/moi/historique` : moi-entier.test.ts). Reste celle du lot 7 (CONTRAT.md, partie 9, point 14).
+ * `GET /api/moi/historique` : moi-entier.test.ts). L'intégration 3 (24 décembre 2026) retire celle du lot 7 :
+ * `POST /api/cercle/quitter` a les siens (quitter.test.ts). La liste est vide : toute route `/api/` du contrat est
+ * servie.
  */
-const PAS_ENCORE_SERVIES: readonly NomRoute[] = [
-  'POST /api/cercle/quitter', // lot 7, quitter un cercle (5.7)
-];
+const PAS_ENCORE_SERVIES: readonly NomRoute[] = [];
 
 describe('le serveur HTTP de l’étape 1', () => {
   let base: BaseDeTest;
