@@ -5,8 +5,9 @@
 //    l'état de la coupure est une ligne de la base, et la copie restaurée ramène la sienne (revue de code du cinquième
 //    tour, constat 2). Les gestes se lancent depuis la version en service, celle qui redémarrera ; ni installation ni
 //    retour en arrière pendant l'opération ;
-// 1. avant de restaurer, lire les deux journaux de la base perdue (`lireLesJournaux`, sous le rôle propriétaire) et la
-//    liste de ses cercles (`lireLesCerclesEnService`, sous le module du ménage), et les garder hors de la base ; si
+// 1. avant de restaurer, lire les deux journaux de la base perdue (`lireLesJournaux`, sous le rôle propriétaire), la
+//    liste de ses cercles (`lireLesCerclesEnService`, sous le module du ménage) et celle des choix de ses joueurs
+//    (`lireLesChoix`, de même), et les garder hors de la base ; si
 //    une de ces lectures échoue, on s'arrête là (restaurer quand même : LISEZMOI, ce qui reste possible) ; le pas 2 les
 //    suit de deux heures au plus ;
 // 2. restaurer la copie, puis, avant tout rejeu, lire ses cercles habités et ses cercles déjà vides
@@ -18,6 +19,8 @@
 // 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`), qui laissent tous deux
 //    les cercles de la liste « en service », même vides ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
 //    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
+//    enfin le rejeu des choix (`rejouerLesChoix`), qui supprime les appareils déconnectés ou retirés depuis la copie, ou,
+//    s'il ne peut pas se faire, la décision du porteur de tout déconnecter (`toutDeconnecter`) ;
 // 4. vérifier (`verifierLaRestauration`) ; sans la liste « en service », les seuls rejeux (`verifierLesRejeux`) ;
 // 5. rouvrir le jeu : redémarrer les serveurs, revoir la coupure, effacer les listes gardées. De 17h30 à 18h30, ni
 //    redémarrer les serveurs, ni ouvrir le lien de coupure : de 18h00 à 18h30, l'un et l'autre rattrapent le message de
@@ -121,7 +124,7 @@ function instantLisible(x: unknown): x is string {
 
 /** L'empreinte d'une liste ou d'un journal : sa sorte, la date de sa lecture, son nombre d'éléments, et ses éléments
  *  rangés. */
-function empreinteDe(sorte: SorteDeListe | SorteDeJournal, lecture: string, elements: readonly string[]): string {
+function empreinteDe(sorte: SorteDeListe | SorteDeJournal | 'choix', lecture: string, elements: readonly string[]): string {
   return createHash('sha256')
     .update(['elenchos-restauration', sorte, lecture, String(elements.length), ...[...elements].sort()].join('\n')).digest('hex');
 }
@@ -208,6 +211,73 @@ export async function lireLesCerclesEnService(menage: pg.Pool, lecture: Date = n
   return enTransaction(menage, {}, async (c) => {
     await exigerLeMenage(c, 'la liste des cercles en service');
     return etiqueter('en_service', (await c.query<{ id: string }>('SELECT id FROM cercle ORDER BY id')).rows.map((l) => l.id), lecture);
+  }, { lectureSeule: true });
+}
+
+/** Les parties de la liste des choix : les appareils encore là dans la base perdue (ses sessions, ses abonnements
+ *  d'Apple, ses abonnements des navigateurs), chacun par son seul numéro de ligne. */
+const PARTIES_DES_CHOIX = ['sessions', 'abonnements', 'abonnementsWeb'] as const;
+type PartieDesChoix = (typeof PARTIES_DES_CHOIX)[number];
+
+/** Geste 1, aussi : les choix des joueurs dans la base perdue, que la copie n'a pas forcément (Juridique,
+ *  docs/etape-6/rapports/restauration-choix-miroir-juridique.md, partie 2 ; revue de code du huitième tour, point 5).
+ *  Ici, les appareils encore là : un appareil déconnecté depuis la copie (« Me déconnecter » ; sa session part, son
+ *  abonnement avec elle), ou retiré (Apple ou le navigateur refusent son adresse ; l'abonnement part), n'y est plus, et
+ *  la copie le ramène. Étiquetée comme les listes de cercles (sa sorte « choix », la date de sa lecture, son nombre, son
+ *  empreinte), et gardée de même, dans le fichier des listes, effacé au pas 5. **Seulement des numéros de lignes**,
+ *  tirés au hasard à leur création : jamais un jeton, une empreinte de jeton, une adresse d'envoi, une clé ni un pseudo.
+ *  Un numéro de session n'ouvre aucune session (la base ne reconnaît un appareil qu'à l'empreinte de son jeton, faite
+ *  avec un secret hors de la base), et un numéro d'abonnement n'envoie aucun message (l'adresse d'envoi est une autre
+ *  colonne) : tests/socle/restauration-choix.test.ts. */
+export type ChoixLus = {
+  readonly sorte: 'choix';
+  readonly lecture: string;
+  /** Le nombre de numéros, toutes parties comprises. */
+  readonly nombre: number;
+  readonly empreinte: string;
+} & { readonly [P in PartieDesChoix]: readonly string[] };
+
+const NOM_DES_CHOIX = 'la liste des choix';
+
+function etiqueterLesChoix(parties: Record<PartieDesChoix, readonly string[]>, lecture: Date): ChoixLus {
+  const quand = lecture.toISOString();
+  const ranges = Object.fromEntries(PARTIES_DES_CHOIX.map((k) => [k, [...parties[k]].sort()])) as Record<PartieDesChoix, string[]>;
+  const elements = PARTIES_DES_CHOIX.flatMap((k) => ranges[k].map((id) => `${k} ${id}`));
+  return { sorte: 'choix', lecture: quand, nombre: elements.length, empreinte: empreinteDe('choix', quand, elements), ...ranges };
+}
+
+/** Vérifie une liste des choix reçue. Lève une erreur au premier défaut : comme pour une liste de cercles. */
+function verifierLesChoix(choix: unknown): ChoixLus {
+  const nom = NOM_DES_CHOIX;
+  if (choix === null || typeof choix !== 'object' || Array.isArray(choix)) refuser(`${nom} n’est pas une liste étiquetée`);
+  const l = choix as Record<string, unknown>;
+  if (Object.keys(l).sort().join(',') !== ['empreinte', 'lecture', 'nombre', 'sorte', ...PARTIES_DES_CHOIX].sort().join(',')) {
+    refuser(`${nom} n’a pas la forme d’une liste étiquetée`);
+  }
+  if (l.sorte !== 'choix') refuser(`${nom} attendue, une liste « ${String(l.sorte)} » reçue : deux listes ont-elles été échangées ?`);
+  const parties = {} as Record<PartieDesChoix, string[]>;
+  for (const k of PARTIES_DES_CHOIX) {
+    const ids = l[k];
+    if (!Array.isArray(ids) || !ids.every((x): x is string => typeof x === 'string' && IDENTIFIANT.test(x))) {
+      refuser(`${nom} contient un numéro qui n’a pas la forme d’un identifiant`);
+    }
+    if (new Set(ids).size !== ids.length) refuser(`${nom} contient deux fois le même numéro`);
+    parties[k] = [...ids].sort();
+  }
+  if (!instantLisible(l.lecture)) refuser(`${nom} n’a pas une date de lecture lisible`);
+  const elements = PARTIES_DES_CHOIX.flatMap((k) => parties[k].map((id) => `${k} ${id}`));
+  if (l.nombre !== elements.length) refuser(`${nom} annonce ${String(l.nombre)} numéros et en contient ${elements.length} : a-t-elle été coupée ?`);
+  if (l.empreinte !== empreinteDe('choix', l.lecture, elements)) refuser(`${nom} ne correspond plus à son empreinte : elle a changé depuis sa lecture`);
+  return { sorte: 'choix', lecture: l.lecture, nombre: elements.length, empreinte: l.empreinte as string, ...parties };
+}
+
+/** Geste 1, aussi : la liste des choix de la base perdue, AVANT de restaurer. `menage` : le module du ménage, qui voit
+ *  toutes ces lignes ; sous un autre, une erreur. `lecture` : comme pour `lireLesJournaux`. */
+export async function lireLesChoix(menage: pg.Pool, lecture: Date = new Date()): Promise<ChoixLus> {
+  return enTransaction(menage, {}, async (c) => {
+    await exigerLeMenage(c, 'la liste des choix');
+    const ids = async (table: string) => (await c.query<{ id: string }>(`SELECT id FROM ${table} ORDER BY id`)).rows.map((l) => l.id);
+    return etiqueterLesChoix({ sessions: await ids('session'), abonnements: await ids('abonnement'), abonnementsWeb: await ids('abonnement_web') }, lecture);
   }, { lectureSeule: true });
 }
 
@@ -334,11 +404,13 @@ function verifierLesDemandes(expres: unknown): DemandesExpresses {
   return expres as DemandesExpresses;
 }
 
-/** Ce que reçoivent le passage à blanc, l'effacement des cercles disparus et la vérification : les deux journaux et la
- *  liste « en service » lus au geste 1, les deux listes de la copie lues au geste 2, et les demandes expresses. */
+/** Ce que reçoivent le passage à blanc, l'effacement des cercles disparus, le rejeu des choix et la vérification : les
+ *  deux journaux, la liste « en service » et la liste des choix lus au geste 1, les deux listes de la copie lues au
+ *  geste 2, et les demandes expresses. */
 export type ListesDeLaRestauration = ListesDeLaCopie & {
   readonly journaux: JournauxLus;
   readonly enService: ListeDeCercles<'en_service'>;
+  readonly choix: ChoixLus;
   readonly expres?: DemandesExpresses;
 };
 
@@ -370,7 +442,8 @@ async function rejeuxPasFaits(c: pg.ClientBase, j: { readonly effacements: reado
 export type PassageABlanc = {
   readonly vises: ListeDeCercles<'vises'>;
   readonly lectures: {
-    readonly effacements: string; readonly departs: string; readonly enService: string; readonly habites: string; readonly dejaVides: string;
+    readonly effacements: string; readonly departs: string; readonly enService: string; readonly choix: string; readonly habites: string;
+    readonly dejaVides: string;
   };
   readonly nombres: {
     readonly copie: number; readonly enService: number; readonly absentsDuService: number; readonly dejaPartis: number; readonly vises: number;
@@ -381,6 +454,7 @@ type EtatDesCercles = {
   /** Les deux journaux, vérifiés. */
   readonly journaux: JournauxLus;
   readonly enService: ListeDeCercles<'en_service'>;
+  readonly choix: ChoixLus;
   readonly habites: ListeDeCercles<'habites'>;
   readonly dejaVides: ListeDeCercles<'deja_vides'>;
   readonly expres: DemandesExpresses;
@@ -402,8 +476,9 @@ type EtatDesCercles = {
  *  n'existe plus, et une liste « en service » ne se relit pas. */
 const ECART_MAXIMAL_DES_LECTURES_MS = 2 * 60 * 60 * 1000;
 
-const DE_LA_LECTURE: Record<'effacements' | 'departs' | 'en_service', string> = {
+const DE_LA_LECTURE: Record<'effacements' | 'departs' | 'en_service' | 'choix', string> = {
   effacements: 'du journal des effacements', departs: 'du journal des départs', en_service: 'de la liste « en service »',
+  choix: 'de la liste des choix',
 };
 
 /** Chaque lecture du pas 1 précède celles du pas 2, de deux heures au plus. */
@@ -423,8 +498,8 @@ function verifierLesLectures(pas1: readonly { readonly sorte: keyof typeof DE_LA
   }
 }
 
-/** Les gardes communes au passage à blanc, à l'effacement et à la vérification, dans une transaction du ménage déjà
- *  ouverte. Refusé, sans rien lire d'autre : sous un autre module ; un journal ou une liste mal étiquetés, d'une autre
+/** Les gardes communes au passage à blanc, à l'effacement, au rejeu des choix et à la vérification, dans une transaction
+ *  du ménage déjà ouverte. Refusé, sans rien lire d'autre : sous un autre module ; un journal ou une liste mal étiquetés, d'une autre
  *  sorte, coupés ou recopiés de travers ; une demande expresse inconnue ; une lecture du pas 1 qui suit les listes de la
  *  copie, ou les précède de plus de deux heures ; une liste « en service » vide sans `enServiceVide`, ou
  *  `enServiceVide` avec une liste non vide ; deux listes de la copie qui se recoupent ; un cercle de la base qui n'est
@@ -436,13 +511,14 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
   const j = (listes.journaux ?? {}) as Partial<Record<SorteDeJournal, unknown>>;
   const journaux = { effacements: verifierLeJournal(j.effacements, 'effacements'), departs: verifierLeJournal(j.departs, 'departs') };
   const enService = verifierLaListe(listes.enService, 'en_service');
+  const choix = verifierLesChoix(listes.choix);
   const habites = verifierLaListe(listes.habites, 'habites');
   const dejaVides = verifierLaListe(listes.dejaVides, 'deja_vides');
   const expres = verifierLesDemandes(listes.expres);
   if (habites.lecture !== dejaVides.lecture) {
     refuser(`les deux listes de la copie n’ont pas la même date de lecture (${habites.lecture}, ${dejaVides.lecture}) : elles viennent d’une seule lecture, \`lireLesCerclesDeLaCopie\``);
   }
-  verifierLesLectures([journaux.effacements, journaux.departs, enService], [habites, dejaVides]);
+  verifierLesLectures([journaux.effacements, journaux.departs, enService, choix], [habites, dejaVides]);
   if (expres.videsHorsService === true && !cerclesVidesEffaces()) {
     refuser('« videsHorsService » est refusé : l’interrupteur des cercles vides est éteint (src/base/effacement.ts), et un cercle déjà vide dans la copie n’a pas pu être effacé en service');
   }
@@ -465,7 +541,7 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
   if (habitesHors.length === 0 && expres.habitesHorsService === true) refuser('« habitesHorsService » est demandé sans objet');
   const videsHors = cercles.filter((l) => l.membres === 0 && !S.has(l.id) && V.has(l.id)).map((l) => l.id);
   if (videsHors.length === 0 && expres.videsHorsService === true) refuser('« videsHorsService » est demandé sans objet');
-  return { journaux, enService, habites, dejaVides, expres, cercles, habitesHors, videsHors };
+  return { journaux, enService, choix, habites, dejaVides, expres, cercles, habitesHors, videsHors };
 }
 
 /** Les cercles que vise l'effacement des cercles disparus, après toutes les gardes. Dans une transaction du ménage déjà
@@ -474,7 +550,7 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
  *  de la liste « en service » sans `habitesHorsService`, ou un cercle déjà vide dans la copie absent d'elle sans
  *  `videsHorsService` (revue de code du cinquième tour, constat 1). */
 async function cerclesVises(c: pg.ClientBase, listes: ListesDeLaRestauration): Promise<PassageABlanc> {
-  const { journaux, enService, habites, dejaVides, expres, cercles, habitesHors, videsHors } =
+  const { journaux, enService, choix, habites, dejaVides, expres, cercles, habitesHors, videsHors } =
     await lesListesEtLaBase(c, listes, 'l’effacement des cercles disparus');
   const pas = await rejeuxPasFaits(c, { effacements: journaux.effacements.lignes, departs: journaux.departs.lignes });
   if (pas.effaces.length > 0 || pas.places.length > 0) {
@@ -496,7 +572,7 @@ async function cerclesVises(c: pg.ClientBase, listes: ListesDeLaRestauration): P
     vises: etiqueter('vises', vises, new Date()),
     lectures: {
       effacements: journaux.effacements.lecture, departs: journaux.departs.lecture, enService: enService.lecture,
-      habites: habites.lecture, dejaVides: dejaVides.lecture,
+      choix: choix.lecture, habites: habites.lecture, dejaVides: dejaVides.lecture,
     },
     nombres: {
       copie: habites.nombre + dejaVides.nombre, enService: enService.nombre,
@@ -535,6 +611,50 @@ export async function effacerLesCerclesDisparus(menage: pg.Pool, listes: ListesD
   });
 }
 
+/** Ce que rend le rejeu des choix : combien de lignes il a supprimées, partie par partie (les abonnements d'une session
+ *  supprimée partent avec elle, sans être comptés). */
+export type ChoixRejoues = { readonly sessions: number; readonly abonnements: number; readonly abonnementsWeb: number };
+
+/** Geste 3, après l'effacement des cercles disparus et avant la vérification : le rejeu des choix des joueurs (Juridique,
+ *  docs/etape-6/rapports/restauration-choix-miroir-juridique.md, partie 2, ses huit conditions). La copie ramène les
+ *  appareils déconnectés ou retirés depuis : le rejeu supprime chaque session, chaque abonnement d'Apple et chaque
+ *  abonnement d'un navigateur de la base restaurée qui n'est pas dans la liste des choix (`listes.choix`, geste 1).
+ *  **Un seul sens, inscrit ici** : il supprime, et ne crée jamais rien. Une session ou un abonnement de la liste absent
+ *  de la base (ouvert depuis la copie) ne revient pas : l'appareil se reconnecte. Une session prolongée depuis la copie
+ *  garde l'échéance de la copie. Il ne touche que les joueurs encore là : ceux que les rejeux ont effacés n'ont plus
+ *  d'appareil. Aucune marque sur aucune ligne.
+ *  Les mêmes listes et les mêmes demandes que la vérification, avec les mêmes gardes communes (`lesListesEtLaBase`) ; et
+ *  refusé, sans rien supprimer, si les deux rejeux ne sont pas faits en entier. En une transaction du ménage, à l'heure
+ *  `instant`. Rejoué, sans effet. `menage` : le module du ménage ; sous un autre, une erreur. */
+export async function rejouerLesChoix(menage: pg.Pool, listes: ListesDeLaRestauration, instant: Date): Promise<ChoixRejoues> {
+  return enTransaction(menage, { instant }, async (c) => {
+    const { journaux, choix } = await lesListesEtLaBase(c, listes, 'le rejeu des choix');
+    const pas = await rejeuxPasFaits(c, { effacements: journaux.effacements.lignes, departs: journaux.departs.lignes });
+    if (pas.effaces.length > 0 || pas.places.length > 0) {
+      refuser(`les rejeux ne sont pas faits en entier (${pas.effaces.length} joueurs à effacer, ${pas.places.length} départs à refaire) : le rejeu des choix vient après eux`);
+    }
+    const supprimer = async (table: string, garder: readonly string[]) =>
+      (await c.query(`DELETE FROM ${table} WHERE NOT (id = ANY ($1::uuid[]))`, [garder])).rowCount ?? 0;
+    // Les abonnements d'abord : ceux d'une session supprimée ensuite partent avec elle, sans compter deux fois.
+    const abonnements = await supprimer('abonnement', choix.abonnements);
+    const abonnementsWeb = await supprimer('abonnement_web', choix.abonnementsWeb);
+    const sessions = await supprimer('session', choix.sessions);
+    return { sessions, abonnements, abonnementsWeb };
+  });
+}
+
+/** Le repli, quand la liste des choix manque ou que le rejeu des choix ne peut pas se faire (Juridique, même partie,
+ *  condition 8) : déconnecter tout le monde avant de rouvrir. Supprime toutes les sessions ; les abonnements partent avec
+ *  elles (clé étrangère) : plus personne ne reçoit le message de 18h avant de s'être reconnecté. **Une décision du
+ *  porteur, au moment de l'opération** (LISEZMOI de src/base, pas 3). `menage` : le module du ménage ; sous un autre,
+ *  une erreur. Rend le nombre de sessions supprimées. */
+export async function toutDeconnecter(menage: pg.Pool): Promise<number> {
+  return enTransaction(menage, {}, async (c) => {
+    await exigerLeMenage(c, 'la déconnexion de tous');
+    return (await c.query('DELETE FROM session')).rowCount ?? 0;
+  });
+}
+
 /** Ce que dit la vérification du geste 4. `ok` : tout est en ordre. Sinon, chaque nombre ou liste non vide dit quoi. */
 export type Verification = {
   readonly ok: boolean;
@@ -554,6 +674,11 @@ export type Verification = {
   /** Cercles des listes de la copie, dans la liste « en service », absents de la base : effacés alors qu'ils étaient
    *  encore en service (revue du sixième tour, constat 1). */
   readonly effacesEnService: readonly string[];
+  /** Sessions de la base absentes de la liste des choix : des appareils déconnectés depuis la copie, revenus avec elle ;
+   *  le rejeu des choix n'est pas fait (Juridique, partie 2, condition 6). */
+  readonly sessionsHorsChoix: number;
+  /** Abonnements, d'Apple et des navigateurs, absents de la liste des choix : de même, des appareils retirés depuis. */
+  readonly abonnementsHorsChoix: number;
 };
 
 /** Les joueurs du journal des effacements pas encore en ordre : ceux que `rejeuxPasFaits` a rendus, et ceux dont une
@@ -590,11 +715,15 @@ export async function verifierLesRejeux(menage: pg.Pool, journaux: JournauxLus):
  *  `menage` : le module du ménage ; sous un autre, une erreur. */
 export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLaRestauration): Promise<Verification> {
   const r = await enTransaction(menage, {}, async (c) => {
-    const { journaux, enService, habites, dejaVides, expres, cercles, habitesHors, videsHors } = await lesListesEtLaBase(c, listes, 'la vérification');
+    const { journaux, enService, choix, habites, dejaVides, expres, cercles, habitesHors, videsHors } = await lesListesEtLaBase(c, listes, 'la vérification');
     const S = new Set(enService.ids);
     const V = new Set(dejaVides.ids);
     const enBase = new Set(cercles.map((l) => l.id));
+    const hors = async (table: string, garder: readonly string[]) => (await c.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM ${table} WHERE NOT (id = ANY ($1::uuid[]))`, [garder])).rows[0]?.n ?? 0;
     return {
+      sessionsHorsChoix: await hors('session', choix.sessions),
+      abonnementsHorsChoix: await hors('abonnement', choix.abonnements) + await hors('abonnement_web', choix.abonnementsWeb),
       pas: await rejeuxPasFaits(c, { effacements: journaux.effacements.lignes, departs: journaux.departs.lignes }), expres,
       effacements: journaux.effacements.lignes,
       revenusVides: cercles.filter((l) => l.membres === 0 && !S.has(l.id) && !V.has(l.id)).map((l) => l.id),
@@ -604,10 +733,12 @@ export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLa
   }, { lectureSeule: true });
   const avecRestes = await effacesAvecRestes(menage, r.pas.effaces, r.effacements);
   const ok = avecRestes.size === 0 && r.pas.places.length === 0 && r.revenusVides.length === 0 && r.effacesEnService.length === 0
+    && r.sessionsHorsChoix === 0 && r.abonnementsHorsChoix === 0
     && (r.videsDeLaCopieHorsService.length === 0 || r.expres.videsHorsService === true)
     && (r.habitesHorsService.length === 0 || r.expres.habitesHorsService === true);
   return {
     ok, effacesPasEnOrdre: avecRestes.size, departsPasFaits: r.pas.places.length, revenusVides: r.revenusVides,
     videsDeLaCopieHorsService: r.videsDeLaCopieHorsService, habitesHorsService: r.habitesHorsService, effacesEnService: r.effacesEnService,
+    sessionsHorsChoix: r.sessionsHorsChoix, abonnementsHorsChoix: r.abonnementsHorsChoix,
   };
 }

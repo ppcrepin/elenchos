@@ -93,8 +93,8 @@ import { creerDeviner } from '../../src/serveur/routes/deviner.ts';
 import { empreinteDuLien } from '../../src/serveur/routes/entree.ts';
 import type { AvantDepart } from '../../src/serveur/routes/reglages.ts';
 import {
-  effacerLesCerclesDisparus, lireLesCerclesDeLaCopie, lireLesCerclesEnService, lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements,
-  verifierLaRestauration, verifierLesRejeux, viserLesCerclesDisparus, type JournauxLus, type ListeDeCercles, type ListesDeLaRestauration,
+  effacerLesCerclesDisparus, lireLesCerclesDeLaCopie, lireLesCerclesEnService, lireLesChoix, lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements,
+  rejouerLesChoix, verifierLaRestauration, verifierLesRejeux, viserLesCerclesDisparus, type JournauxLus, type ListeDeCercles, type ListesDeLaRestauration,
 } from '../../src/serveur/restauration.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import {
@@ -1228,6 +1228,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Geste 1 : les journaux, et la liste des cercles en service, étiquetée.
       lus = await lireLesJournaux(base.module('proprietaire'));
       const service = await lireLesCerclesEnService(menage);
+      const choix = await lireLesChoix(menage);
       assert.deepEqual([service.sorte, service.nombre], ['en_service', service.ids.length]);
       assert.ok(service.ids.includes(temoin) && !service.ids.includes(atelier), JSON.stringify(service));
       // Geste 2 : restaurer, puis, avant tout rejeu, les deux listes de la copie.
@@ -1236,7 +1237,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual([await membres(atelier), await membres(temoin)], [2, 2], 'la copie ramène les deux cercles, pleins');
       const deLaCopie = await lireLesCerclesDeLaCopie(menage);
       assert.deepEqual([deLaCopie.habites.ids, deLaCopie.dejaVides.ids], [[atelier, temoin].sort(), []]);
-      const listes: ListesDeLaRestauration = { journaux: lus, enService: service, ...deLaCopie };
+      const listes: ListesDeLaRestauration = { journaux: lus, enService: service, choix, ...deLaCopie };
       // Geste 3 : les effacements (Eve ; « Atelier » reste, Quentin y est encore). Les départs ne sont pas encore
       // rejoués : le passage à blanc refuse.
       assert.deepEqual(await rejouerLesEffacements(menage, lus.effacements, plusTard, service), [J.Eve.id]);
@@ -1250,7 +1251,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual([await existe(atelier), await membres(atelier)], [true, 0], 'sans l’effacement des cercles disparus, « Atelier » reviendrait, vide');
       // La vérification, faite trop tôt, le dit (revue du cinquième tour, constat 3).
       assert.deepEqual(await verifierLaRestauration(menage, listes),
-        { ok: false, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [atelier], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [] });
+        { ok: false, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [atelier], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0 });
       // L'effacement des cercles disparus : le passage à blanc, ses nombres, puis le geste confirmé.
       const p = await viserLesCerclesDisparus(menage, listes);
       assert.deepEqual([p.vises.sorte, p.vises.ids, p.nombres], ['vises', [atelier], { copie: 2, enService: service.nombre, absentsDuService: 1, dejaPartis: 0, vises: 1 }]);
@@ -1260,7 +1261,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual([await existe(temoin), await membres(temoin)], [true, 0], '« Témoin », vide mais encore en service, reste');
       // Geste 4.
       assert.deepEqual(await verifierLaRestauration(menage, listes),
-        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [] });
+        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0 });
       assert.deepEqual(await restesDuJoueur(menage, J.Eve.id), []);
       // Rejoué : plus rien n'est visé, et le geste, confirmé sur cette liste vide, n'efface rien.
       const encore = await viserLesCerclesDisparus(menage, listes);
@@ -1331,12 +1332,13 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const menage = base.module('menage');
       const lus = await lireLesJournaux(base.module('proprietaire'));
       const enService = await lireLesCerclesEnService(menage);
+      const choix = await lireLesChoix(menage);
       assert.ok(enService.ids.includes(solo) && !enService.ids.includes(seul), JSON.stringify(enService));
       assert.equal(lus.departs.nombre, 0, '« Tout effacer » a emporté la ligne du départ d’Ana');
       await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
       execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie()]);
       assert.deepEqual([await membres(solo), await membres(seul)], [1, 1], 'la copie ramène Ana dans « Solo », Zoé dans « Seul »');
-      listes = { journaux: lus, enService, ...(await lireLesCerclesDeLaCopie(menage)) };
+      listes = { journaux: lus, enService, choix, ...(await lireLesCerclesDeLaCopie(menage)) };
       assert.deepEqual((await rejouerLesEffacements(menage, lus.effacements, plusTard, enService)).sort(), [J.Ana.id, J.Zoe.id].sort());
       assert.deepEqual([await existe(solo), await membres(solo)], [true, 0], '« Solo », encore en service, reste, vide');
       assert.equal(await existe(seul), false, '« Seul », qui n’était plus en service, repart avec Zoé');
@@ -1345,7 +1347,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage }, lus.departs, plusTard, enService, avantDepart), { refaits: 0, cerclesEffaces: 0 });
       assert.deepEqual((await viserLesCerclesDisparus(menage, listes)).vises.ids, [], 'rien à effacer de plus');
       assert.deepEqual(await verifierLaRestauration(menage, listes),
-        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [] });
+        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0 });
       assert.deepEqual([await restesDuJoueur(menage, J.Ana.id), await restesDuJoueur(menage, J.Zoe.id)], [[], []]);
     });
 
@@ -1358,7 +1360,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     test('un cercle de la liste « en service » absent de la base : la vérification le dit, et n’est pas en ordre', async () => {
       await base.admin.query('DELETE FROM cercle WHERE id = $1', [solo]); // ce que faisait le rejeu sans la liste
       assert.deepEqual(await verifierLaRestauration(base.module('menage'), listes),
-        { ok: false, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [solo] });
+        { ok: false, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [solo], sessionsHorsChoix: 0, abonnementsHorsChoix: 0 });
     });
   });
 }
@@ -1410,11 +1412,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const menage = base.module('menage');
       const lus = await lireLesJournaux(base.module('proprietaire'));
       const enService = await lireLesCerclesEnService(menage);
+      const choix = await lireLesChoix(menage);
       assert.ok(enService.ids.includes(clan));
       await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
       execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie()]);
       assert.equal(await membres(clan), 1, 'la copie remet Ana seule dans « Clan »');
-      const listes: ListesDeLaRestauration = { journaux: lus, enService, ...(await lireLesCerclesDeLaCopie(menage)) };
+      const listes: ListesDeLaRestauration = { journaux: lus, enService, choix, ...(await lireLesCerclesDeLaCopie(menage)) };
       assert.deepEqual(await rejouerLesEffacements(menage, lus.effacements, plusTard, enService), []);
       const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
       const { avantDepart } = creerDeviner({ pools, config: s.config, verificateur: null, journal: creerJournal(() => {}) });
@@ -1423,7 +1426,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual([await existe(clan), await membres(clan)], [true, 0], '« Clan », encore en service, reste, vide');
       assert.deepEqual((await viserLesCerclesDisparus(menage, listes)).vises.ids, []);
       assert.deepEqual(await verifierLaRestauration(menage, listes),
-        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [] });
+        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0 });
     });
   });
 }
@@ -1440,10 +1443,11 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
   describe(`Les gardes de l’effacement des cercles disparus (revues des quatrième et cinquième tours), mode « ${mode} »`, () => {
     let base: BaseDeTest;
     let n = 0;
-    /** Le pas 1 : les deux journaux et la liste « en service », lus sur la base telle qu'elle est (la base perdue), à
-     *  l'heure de la machine, ou à `lecture`. */
+    /** Le pas 1 : les deux journaux, la liste « en service » et la liste des choix, lus sur la base telle qu'elle est (la
+     *  base perdue), à l'heure de la machine, ou à `lecture`. */
     const pas1 = async (lecture?: Date, b: BaseDeTest = base) => ({
       journaux: await lireLesJournaux(b.module('proprietaire'), lecture), enService: await lireLesCerclesEnService(b.module('menage'), lecture),
+      choix: await lireLesChoix(b.module('menage'), lecture),
     });
     const plusTard = new Date(MARDI_MIDI);
     const menage = () => base.module('menage');
@@ -1722,7 +1726,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await vider(atelier);
       const p = await viserLesCerclesDisparus(menage(), { ...lu, ...pile });
       assert.deepEqual([p.vises.ids, p.lectures],
-        [[atelier], { effacements: iso(T), departs: iso(T), enService: iso(T), habites: iso(T + DEUX_HEURES), dejaVides: iso(T + DEUX_HEURES) }]);
+        [[atelier], { effacements: iso(T), departs: iso(T), enService: iso(T), choix: iso(T), habites: iso(T + DEUX_HEURES), dejaVides: iso(T + DEUX_HEURES) }]);
       assert.equal((await verifierLaRestauration(menage(), { ...lu, ...pile })).revenusVides.length, 1, 'deux heures pile : la vérification se fait');
       await refusees({ ...lu, ...trop }, new RegExp(`la lecture du journal des effacements \\(${iso(T)}\\) précède de plus de deux heures celle des listes de la copie \\(${iso(T + DEUX_HEURES + 1)}\\)`), true);
       // Lue après les listes de la copie, d'une milliseconde : la liste « en service », puis les journaux.
@@ -1768,6 +1772,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         const p = await viserLesCerclesDisparus(m, avec);
         assert.deepEqual([p.vises.ids, p.nombres], [[vieux], { copie: 1, enService: 1, absentsDuService: 1, dejaPartis: 0, vises: 1 }]);
         assert.equal(await effacerLesCerclesDisparus(m, { ...avec, confirmes: p.vises }, plusTard), 1);
+        await rejouerLesChoix(m, avec, plusTard); // la session de Vito, née dans la copie seule
         assert.equal((await verifierLaRestauration(m, avec)).ok, true);
       } finally {
         await b.fin();
@@ -1787,6 +1792,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(p.vises.ids, [], '« Atelier » est en service ici ; « Verger » est habité');
       assert.deepEqual([await existe(verger), await existe(atelier)], [true, true]);
       // La vérification le dit, avec les numéros, et n'est en ordre qu'avec la demande (revue du sixième tour, constat 5).
+      await rejouerLesChoix(menage(), { ...listes, expres: { habitesHorsService: true } }, plusTard); // la session de Vera
       const sans = await verifierLaRestauration(menage(), listes);
       assert.deepEqual([sans.ok, sans.habitesHorsService], [false, [verger]]);
       const avec = await verifierLaRestauration(menage(), { ...listes, expres: { habitesHorsService: true } });
@@ -1809,6 +1815,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(p.vises.ids, [atelier]);
       assert.equal(await effacerLesCerclesDisparus(menage(), { ...avec, confirmes: p.vises }, plusTard), 1);
       assert.deepEqual([await existe(vide), await existe(atelier)], [true, false], 'le cercle déjà vide reste');
+      await rejouerLesChoix(menage(), avec, plusTard); // les sessions de Vic et d'Ada, nés dans la copie seule
       const v = await verifierLaRestauration(menage(), avec);
       assert.deepEqual([v.ok, v.revenusVides, v.videsDeLaCopieHorsService], [true, [], [vide]]);
       assert.equal((await verifierLaRestauration(menage(), listes)).ok, false, 'sans la demande, la vérification le dit');
@@ -2064,12 +2071,13 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       s = undefined;
       const lus = await lireLesJournaux(base.module('proprietaire'));
       const enService = await lireLesCerclesEnService(menage);
+      const choix = await lireLesChoix(menage);
       assert.deepEqual([lus.effacements.nombre, lus.departs.nombre], [1, 1]);
       // Pas 2 : la copie d'avant la migration ; ses listes se lisent.
       await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
       execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie]);
       assert.equal((await base.admin.query<{ t: string | null }>("SELECT to_regclass('depart')::text AS t")).rows[0]?.t, null, 'la copie n’a pas le journal des départs');
-      const listes: ListesDeLaRestauration = { journaux: lus, enService, ...(await lireLesCerclesDeLaCopie(menage)) };
+      const listes: ListesDeLaRestauration = { journaux: lus, enService, choix, ...(await lireLesCerclesDeLaCopie(menage)) };
       assert.deepEqual(listes.habites.ids, [k.id]);
       // Sans le pas des migrations, les deux rejeux échouent, en entier : rien ne bouge.
       const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
@@ -2086,7 +2094,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await rejouerLesDeparts(tous, lus.departs, plusTard, enService, avantDepart), { refaits: 1, cerclesEffaces: 0 });
       assert.deepEqual(await places(), [J.Max.id]);
       assert.deepEqual(await verifierLaRestauration(menage, listes),
-        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [] });
+        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0 });
     });
   });
 }
