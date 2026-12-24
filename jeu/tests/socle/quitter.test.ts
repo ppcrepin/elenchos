@@ -1660,6 +1660,77 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
   });
 }
 
+// Une copie plus vieille que la migration des départs (revue de code du lot 7, sixième tour, constat 2). Le serveur joue
+// les migrations à son démarrage ; serveurs arrêtés pendant toute la restauration, personne ne le fait. Sans le pas qui
+// les joue, avec le code en service (`npm run migrer`, c'est-à-dire `installerBase`), les deux rejeux échouent, en entier.
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`Une copie d’avant la migration des départs : les migrations jouées, serveurs arrêtés, avant les rejeux (revue du sixième tour, constat 2), mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest | undefined;
+    let dossier = '';
+    const plusTard = A_PARIS('2026-10-22', 10);
+    before(async () => {
+      base = await baseAmeneeA(mode, DEPARTS);
+      dossier = mkdtempSync(join(tmpdir(), 'elenchos-lot7-ancienne-'));
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+      if (dossier !== '') rmSync(dossier, { recursive: true, force: true });
+    });
+
+    test('la copie d’avant, restaurée : ses listes se lisent ; les rejeux échouent sans rien changer (42P01) ; les migrations jouées, ils passent, et la vérification est en ordre', async () => {
+      const copie = join(dossier, 'copie.dump');
+      const menage = base.module('menage');
+      await contenuPublic(base);
+      const J = {} as Record<'Max' | 'Lea' | 'Tim', Joueur>;
+      for (const [nom, rond] of [['Max', 'M'], ['Lea', 'L'], ['Tim', 'T']] as const) J[nom] = await nouveauJoueur(base, `${nom}-M7`, rond);
+      const k = await creerCercle(base, J.Max, 'Cercle M7');
+      for (const nom of ['Lea', 'Tim'] as const) await entrer(base, k, await inviter(base, k, J.Max), J[nom]);
+      // La copie, prise avant la mise en ligne de la migration ; puis la mise en ligne : le nouveau code la joue.
+      execFileSync('pg_dump', ['--dbname', base.url, '--schema', base.schema, '--format', 'custom', '--file', copie]);
+      await installerBase(base.urlProprietaire, mode, { schema: base.schema });
+      s = await serveurDeTest(base, new Date(MARDI_MIDI), CLES);
+      const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
+        ouvrirSession(c, (s as ServeurDeTest).config.secretSession as Buffer, j.id, new Date('2027-04-01T00:00:00Z')));
+      const q = await s.demande('POST', '/api/cercle/quitter', { jeton: await jeton(J.Tim), corps: { cercle: k.id, confirmation: 'quitter' } });
+      assert.deepEqual(q.json.donnees, { quitte: true }, q.texte);
+      const e = await s.demande('POST', '/api/tout-effacer', { jeton: await jeton(J.Lea), corps: { confirmation: 'tout-effacer', apple: null } });
+      assert.equal(e.json.donnees?.efface, true, e.texte);
+      // Pas 0 : les serveurs arrêtés. Pas 1 : les journaux, et la liste « en service ».
+      const config = s.config;
+      await s.fin();
+      s = undefined;
+      const lus = await lireLesJournaux(base.module('proprietaire'));
+      const enService = await lireLesCerclesEnService(menage);
+      assert.deepEqual([lus.effacements.length, lus.departs.length], [1, 1]);
+      // Pas 2 : la copie d'avant la migration ; ses listes se lisent.
+      await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
+      execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie]);
+      assert.equal((await base.admin.query<{ t: string | null }>("SELECT to_regclass('depart')::text AS t")).rows[0]?.t, null, 'la copie n’a pas le journal des départs');
+      const listes: ListesDeLaRestauration = { journaux: lus, enService, ...(await lireLesCerclesDeLaCopie(menage)) };
+      assert.deepEqual(listes.habites.ids, [k.id]);
+      // Sans le pas des migrations, les deux rejeux échouent, en entier : rien ne bouge.
+      const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
+      const { avantDepart } = creerDeviner({ pools, config, verificateur: null, journal: creerJournal(() => {}) });
+      const tous = { jeu: base.module('jeu'), menage };
+      await assert.rejects(rejouerLesEffacements(menage, lus.effacements, plusTard, enService), { code: '42P01' });
+      await assert.rejects(rejouerLesDeparts(tous, lus.departs, plusTard, avantDepart), { code: '42P01' });
+      const places = async () => (await base.admin.query<{ j: string }>('SELECT joueur_id AS j FROM membre WHERE cercle_id = $1 ORDER BY 1', [k.id])).rows.map((l) => l.j);
+      assert.deepEqual(await places(), [J.Max.id, J.Lea.id, J.Tim.id].sort(), 'rien n’a bougé');
+      assert.equal((await base.admin.query('SELECT 1 FROM effacement')).rowCount, 0);
+      // Le pas : les migrations et les droits, avec le code en service (ce que fait `npm run migrer`).
+      await installerBase(base.urlProprietaire, mode, { schema: base.schema });
+      assert.deepEqual(await rejouerLesEffacements(menage, lus.effacements, plusTard, enService), [J.Lea.id]);
+      assert.deepEqual(await rejouerLesDeparts(tous, lus.departs, plusTard, avantDepart), { refaits: 1, cerclesEffaces: 0 });
+      assert.deepEqual(await places(), [J.Max.id]);
+      assert.deepEqual(await verifierLaRestauration(menage, listes),
+        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], effacesEnService: [] });
+    });
+  });
+}
+
 for (const mode of ['roles', 'repli'] as ModeRoles[]) {
   describe(`L’ordre des verrous d’un départ (lot 3 : les cercles, en ordre croissant, avant toute écriture), mode « ${mode} »`, () => {
     let base: BaseDeTest;

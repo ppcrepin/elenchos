@@ -7,7 +7,9 @@
 //    liste de ses cercles (`lireLesCerclesEnService`, sous le module du ménage), et les garder hors de la base ; si
 //    une de ces lectures échoue, on s'arrête là ;
 // 2. restaurer la copie, puis, avant tout rejeu, lire ses cercles habités et ses cercles déjà vides
-//    (`lireLesCerclesDeLaCopie`, sous le ménage) ;
+//    (`lireLesCerclesDeLaCopie`, sous le ménage) ; puis jouer les migrations et les droits avec le code en service
+//    (`npm run migrer`), serveurs toujours arrêtés : une copie plus vieille que la dernière migration ferait échouer les
+//    rejeux (revue de code du sixième tour, constat 2) ;
 // 3. rejouer les effacements (`rejouerLesEffacements`, qui laisse les cercles de la liste « en service », même vides),
 //    puis les départs (`rejouerLesDeparts`) ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
 //    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
