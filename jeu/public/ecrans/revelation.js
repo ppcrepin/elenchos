@@ -482,9 +482,8 @@ function nomDuMilieu(a) {
  *   (règle 10) ;
  * - entre deux morceaux, une fente de 2 px ; sous la barre, un lit de la couleur du fond, qui la déborde de 2 px et se
  *   voit dans les fentes (style.css) ;
- * - le trait, au milieu de la barre : autant de proches de chaque côté. Au-dessus, « le milieu du cercle » ; dessous, la
- *   réponse où il tombe, ou « entre … et … » quand il tombe dans une fente (règle 10 : nombre pair, deux réponses
- *   différentes au milieu).
+ * - le trait, au milieu de la barre : autant de proches de chaque côté. Au-dessus, « le milieu du cercle » ; dessous,
+ *   toujours un seul niveau (`motSousLeTrait`, D-134).
  * VoiceOver lit le bloc d'une phrase (`avisLu`) ; ce qu'il montre lui est caché.
  * @param {AvisCercle} a
  */
