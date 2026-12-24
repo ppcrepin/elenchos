@@ -62,13 +62,16 @@ export async function cerclesDe(client: pg.ClientBase, joueurs: readonly string[
 /** Efface des joueurs dans une transaction déjà ouverte, sous le module du ménage, l'instant déjà déclaré
  *  (`elenchos.instant`). `jour` : la date du journal des effacements. `cerclesQuittes` : les cercles dont ces joueurs
  *  viennent de partir, dans une transaction précédente (« Tout effacer », travail 2-9, efface d'abord les places sous le
- *  module du jeu) ; ceux qui sont restés sans membre partent aussi. Rend les joueurs effacés et le nombre de cercles
- *  restés vides, effacés avec eux. */
-export async function effacerJoueurs(client: pg.ClientBase, joueurs: string[], jour: string, cerclesQuittes: readonly string[] = []):
-  Promise<{ effaces: string[]; cerclesEffaces: number }> {
+ *  module du jeu) ; ceux qui sont restés sans membre partent aussi. `dejaVerrouilles` : les cercles de ces joueurs, que
+ *  l'appelant a déjà lus et verrouillés dans cette transaction, avec d'autres, en ordre croissant (la passe du ménage) :
+ *  ils ne sont ni relus ni repris dans un autre ordre (revue de code du lot 7, second tour, constat 6). Rend les joueurs
+ *  effacés et le nombre de cercles restés vides, effacés avec eux. */
+export async function effacerJoueurs(client: pg.ClientBase, joueurs: string[], jour: string, cerclesQuittes: readonly string[] = [],
+  dejaVerrouilles?: readonly string[]): Promise<{ effaces: string[]; cerclesEffaces: number }> {
   if (joueurs.length === 0) return { effaces: [], cerclesEffaces: 0 };
-  // Les verrous de ses cercles, avant toute écriture (« L'ORDRE DES VERROUS », plus haut).
-  const cercles = await verrouillerLesCercles(client, [...(await cerclesDe(client, joueurs)), ...cerclesQuittes]);
+  // Les verrous de ses cercles, avant toute écriture (« L'ORDRE DES VERROUS », plus haut), sauf s'ils sont déjà pris.
+  const cercles = dejaVerrouilles !== undefined ? [...dejaVerrouilles, ...cerclesQuittes]
+    : await verrouillerLesCercles(client, [...(await cerclesDe(client, joueurs)), ...cerclesQuittes]);
   await client.query('UPDATE invitation SET score_entree = NULL WHERE invite_joueur_id = ANY ($1::uuid[]) AND score_entree IS NOT NULL',
     [joueurs]);
   const effaces = (await client.query<{ id: string }>('DELETE FROM joueur WHERE id = ANY ($1::uuid[]) RETURNING id', [joueurs]))

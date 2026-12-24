@@ -93,9 +93,12 @@ async function passe(client: pg.ClientBase, instant: Date): Promise<BilanMenage>
   // L'ordre des verrous (lot 3 ; « L'ORDRE DES VERROUS », effacement.ts) : les cercles que la passe peut faire partir,
   // ceux des joueurs échus et ceux restés sans membre, tous en ordre croissant, avant sa première écriture. Tenus
   // jusqu'à la fin de la passe ; un cercle resté vide n'a personne qui l'attende.
+  // Les cercles des joueurs échus sont lus une fois, ici, et passés à `effacerJoueurs`, qui ne les relit ni ne les
+  // reprend (revue de code du lot 7, second tour, constat 6) : aucun cercle n'est verrouillé après un plus grand.
   const vides = await cerclesSansMembre(client);
-  await verrouillerLesCercles(client, [...(await cerclesDe(client, echus)), ...vides]);
-  const { effaces } = await effacerJoueurs(client, echus, partiesParis(instant).dateISO);
+  const desEchus = await cerclesDe(client, echus);
+  await verrouillerLesCercles(client, [...desEchus, ...vides]);
+  const { effaces } = await effacerJoueurs(client, echus, partiesParis(instant).dateISO, [], desEchus);
   const bilan = { provisoires: effaces.length } as BilanMenage;
   for (const [cle, sql] of ECHEANCES) bilan[cle] = (await client.query(sql)).rowCount ?? 0;
   // En dernier, ceux qui étaient vides au début de la passe : un cercle vidé depuis, son verrou pas encore pris, attend

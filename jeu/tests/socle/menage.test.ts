@@ -220,3 +220,42 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     });
   });
 }
+
+// Revue de code du lot 7, second tour, constat 6 : la passe lit les cercles des joueurs échus une fois, les verrouille
+// avec les cercles vides en ordre croissant, et les passe à `effacerJoueurs`, qui ne les relit ni ne les reprend.
+// L'état qui rendrait l'ordre faux (un cercle apparu entre deux lectures) ne peut pas se produire aujourd'hui (un joueur
+// provisoire n'a aucune place, EL006) : le test compte donc les lectures.
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`le ménage lit une fois les cercles des joueurs échus, mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    before(async () => { base = await baseDeTest(mode); });
+    after(async () => { await base?.fin(); });
+
+    test('un joueur provisoire échu : ses cercles sont lus une seule fois dans la passe', async () => {
+      await base.admin.query("INSERT INTO joueur (id, etat, cree_le) VALUES ($1, 'provisoire', $2)", [randomUUID(), avant(8 * JOUR)]);
+      const lues: string[] = [];
+      const pool = base.module('menage');
+      const lie = (o: object, k: string | symbol): unknown => {
+        const x: unknown = Reflect.get(o, k);
+        return typeof x === 'function' ? (x as (...a: unknown[]) => unknown).bind(o) : x;
+      };
+      const espion = new Proxy(pool, {
+        get(t, k) {
+          if (k !== 'connect') return lie(t, k);
+          return async () => {
+            const c = await t.connect();
+            return new Proxy(c, {
+              get(cc, kk) {
+                if (kk !== 'query') return lie(cc, kk);
+                return (sql: string, v?: unknown[]) => { lues.push(String(sql)); return cc.query(sql, v); };
+              },
+            });
+          };
+        },
+      });
+      const bilan = await passerLeMenage(espion, T);
+      assert.equal(bilan.provisoires, 1);
+      assert.equal(lues.filter((q) => q.includes('SELECT DISTINCT cercle_id AS cercle FROM membre')).length, 1, lues.join('\n'));
+    });
+  });
+}
