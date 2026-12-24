@@ -342,13 +342,18 @@ async function rejeuxPasFaits(c: pg.ClientBase, j: { readonly effacements: reado
 
 /** Ce que rend le passage à blanc : la liste visée, étiquetée, les dates des lectures qu'il a reçues, et des nombres
  *  qu'une personne peut juger (LISEZMOI, pas 3) : les cercles de la copie (les deux listes du pas 2), ceux de la base
- *  perdue (la liste « en service »), ceux de la copie absents de cette liste, et ceux qui sont visés. */
+ *  perdue (la liste « en service »), ceux de la copie absents de cette liste, ceux-là déjà partis avec les rejeux (un
+ *  membre seul qui avait tout effacé ; revue de code du sixième tour, constat 4), et ceux qui sont visés. Sans demande
+ *  expresse, `absentsDuService` vaut exactement `dejaPartis` + `vises` : un absent encore en base est vide et habité
+ *  dans la copie (visé), sinon le geste refuse. */
 export type PassageABlanc = {
   readonly vises: ListeDeCercles<'vises'>;
   readonly lectures: {
     readonly effacements: string; readonly departs: string; readonly enService: string; readonly habites: string; readonly dejaVides: string;
   };
-  readonly nombres: { readonly copie: number; readonly enService: number; readonly absentsDuService: number; readonly vises: number };
+  readonly nombres: {
+    readonly copie: number; readonly enService: number; readonly absentsDuService: number; readonly dejaPartis: number; readonly vises: number;
+  };
 };
 
 type EtatDesCercles = {
@@ -453,6 +458,8 @@ async function cerclesVises(c: pg.ClientBase, listes: ListesDeLaRestauration): P
   }
   if (videsHors === 0 && expres.videsHorsService === true) refuser('« videsHorsService » est demandé sans objet');
   const vises = cercles.filter((l) => l.membres === 0 && !S.has(l.id) && H.has(l.id)).map((l) => l.id);
+  const enBase = new Set(cercles.map((l) => l.id));
+  const absents = [...habites.ids, ...dejaVides.ids].filter((k) => !S.has(k));
   return {
     vises: etiqueter('vises', vises, new Date()),
     lectures: {
@@ -461,7 +468,7 @@ async function cerclesVises(c: pg.ClientBase, listes: ListesDeLaRestauration): P
     },
     nombres: {
       copie: habites.nombre + dejaVides.nombre, enService: enService.nombre,
-      absentsDuService: [...habites.ids, ...dejaVides.ids].filter((k) => !S.has(k)).length, vises: vises.length,
+      absentsDuService: absents.length, dejaPartis: absents.filter((k) => !enBase.has(k)).length, vises: vises.length,
     },
   };
 }

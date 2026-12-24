@@ -1241,7 +1241,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         { ok: false, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [atelier], videsDeLaCopieHorsService: [], effacesEnService: [] });
       // L'effacement des cercles disparus : le passage à blanc, ses nombres, puis le geste confirmé.
       const p = await viserLesCerclesDisparus(menage, listes);
-      assert.deepEqual([p.vises.sorte, p.vises.ids, p.nombres], ['vises', [atelier], { copie: 2, enService: service.nombre, absentsDuService: 1, vises: 1 }]);
+      assert.deepEqual([p.vises.sorte, p.vises.ids, p.nombres], ['vises', [atelier], { copie: 2, enService: service.nombre, absentsDuService: 1, dejaPartis: 0, vises: 1 }]);
       assert.equal(await existe(atelier), true, 'le passage à blanc n’efface rien');
       assert.equal(await effacerLesCerclesDisparus(menage, { ...listes, confirmes: p.vises }, plusTard), 1);
       assert.equal(await existe(atelier), false, '« Atelier » repart, avec son histoire');
@@ -1335,6 +1335,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await verifierLaRestauration(menage, listes),
         { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], effacesEnService: [] });
       assert.deepEqual([await restesDuJoueur(menage, J.Ana.id), await restesDuJoueur(menage, J.Zoe.id)], [[], []]);
+    });
+
+    test('le passage à blanc : « Seul », déjà parti avec le rejeu, compte dans « dejaPartis » ; « absentsDuService » vaut « vises » + « dejaPartis » (revue du sixième tour, constat 4)', async () => {
+      const p = await viserLesCerclesDisparus(base.module('menage'), listes);
+      assert.deepEqual([p.vises.ids, p.nombres], [[], { copie: 2, enService: listes.enService.nombre, absentsDuService: 1, dejaPartis: 1, vises: 0 }]);
+      assert.equal(p.nombres.absentsDuService, p.nombres.vises + p.nombres.dejaPartis, 'sans demande expresse, la règle du LISEZMOI');
     });
 
     test('un cercle de la liste « en service » absent de la base : la vérification le dit, et n’est pas en ordre', async () => {
@@ -1514,7 +1520,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         await assert.rejects(viserLesCerclesDisparus(m, listes), /la liste « en service » est vide ; sans la demande expresse « enServiceVide »/);
         const avec = { ...listes, expres: { enServiceVide: true } } as const;
         const p = await viserLesCerclesDisparus(m, avec);
-        assert.deepEqual([p.vises.ids, p.nombres], [[atelier], { copie: 1, enService: 0, absentsDuService: 1, vises: 1 }]);
+        assert.deepEqual([p.vises.ids, p.nombres], [[atelier], { copie: 1, enService: 0, absentsDuService: 1, dejaPartis: 0, vises: 1 }]);
         assert.equal(await effacerLesCerclesDisparus(m, { ...avec, confirmes: p.vises }, plusTard), 1);
         assert.equal((await vierge.admin.query('SELECT 1 FROM cercle WHERE id = $1', [atelier])).rowCount, 0);
       } finally {
@@ -1535,7 +1541,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const { atelier, listes } = await scene();
       const p = await viserLesCerclesDisparus(menage(), listes);
       const copie = listes.habites.nombre + listes.dejaVides.nombre;
-      assert.deepEqual(p.nombres, { copie, enService: listes.enService.nombre, absentsDuService: 1, vises: 1 });
+      assert.deepEqual(p.nombres, { copie, enService: listes.enService.nombre, absentsDuService: 1, dejaPartis: 0, vises: 1 });
       assert.equal(copie, listes.enService.nombre + 1, 'la copie a un cercle de plus que la base perdue : « Atelier »');
       await assert.rejects(effacerLesCerclesDisparus(menage(), { ...listes, confirmes: { ...p.vises, ids: [] } }, plusTard), /a-t-elle été coupée/);
       // Une autre liste « en service », lue maintenant, mais datée d'avant les listes de la copie : « Atelier » y est.
@@ -1619,7 +1625,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         await assert.rejects(verifierLaRestauration(m, sans), /aucun cercle de la copie n’est dans la liste « en service »/);
         const avec = { ...sans, expres: { aucunCercleCommun: true } } as const;
         const p = await viserLesCerclesDisparus(m, avec);
-        assert.deepEqual([p.vises.ids, p.nombres], [[vieux], { copie: 1, enService: 1, absentsDuService: 1, vises: 1 }]);
+        assert.deepEqual([p.vises.ids, p.nombres], [[vieux], { copie: 1, enService: 1, absentsDuService: 1, dejaPartis: 0, vises: 1 }]);
         assert.equal(await effacerLesCerclesDisparus(m, { ...avec, confirmes: p.vises }, plusTard), 1);
         assert.equal((await verifierLaRestauration(m, avec)).ok, true);
       } finally {
