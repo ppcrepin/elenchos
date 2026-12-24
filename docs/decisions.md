@@ -3051,6 +3051,15 @@ Réponses du porteur aux deux questions sur la phrase de la semaine, posées en 
 
 **À observer en bêta** (Game design) : une annonce en retard paraît-elle « déjà sue » à qui ouvre Moi ? Dans un cercle qui dort, la phrase manque-t-elle le dimanche ?
 
+### D-123 — L'écran d'attente : la carte de 18h prend déjà les couleurs du soir · Décidé (24 décembre 2026)
+
+Réponse du porteur à la question « Carte de 18h », posée en QCM le 24 décembre, après le message « Les couleurs de l'écran d'attente » et sa planche (`docs/etape-6/captures/couleurs-du-soir/planche.png`). Message rédigé par la Direction artistique et UX (`rapports/couleurs-du-soir-question-da.md`), relu par Cohérence puis par le Vérificateur, corrections faites. L'option retenue est l'option recommandée : « Oui, les couleurs du soir ».
+
+1. Sur l'écran où le joueur attend 18h, la carte qui annonce la révélation (« Qui avait dit quoi ? » et le compte à rebours) prend déjà les couleurs du soir, brun foncé et miel. Le rond de 18h, au-dessus d'elle, suit le même choix. En thème sombre, les deux voies ne diffèrent que par quelques traits de miel.
+   - **Modifie D-014 (écrans 2.5 et 1.13)** : l'écran d'attente des maquettes validées était aux couleurs du jour. Touche l'univers La Tablée (D-011, D-012), sans le changer : les couleurs du soir restent celles de la révélation.
+   - Option non retenue : les couleurs du jour, avec une lueur de miel.
+   - C'est ce que porte la version en préparation (lot A). Rien à construire de plus.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
