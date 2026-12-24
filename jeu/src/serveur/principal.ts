@@ -29,11 +29,16 @@
 // marche alors sans message, et la page `/preparer-message` les tire). Une page de l'application qui n'a pas la forme
 // attendue écrit « porte web impossible » : le jeu démarre quand même, comme réglage éteint. En local, rien ne part par le
 // web, comme rien ne part vers Apple. Réglage éteint, rien de cela : pas même une ligne au journal.
+//
+// L'alerte au porteur d'un jour sans ménage réussi (D-126 point 8 ; alerte.ts) : branchée au planificateur, vers les
+// mêmes envoyeurs que le message de 18h. Sans ALERTE_PORTEUR, une ligne « reglages incomplets » le nomme au démarrage,
+// jamais sa valeur, et aucune alerte ne part.
 
 import { creerPoolModule, enTransaction } from '../base/connexion.ts';
 import { installerBase, RepliSansCloison } from '../base/installation.ts';
 import { MigrationModifiee } from '../base/migrations.ts';
 import { ClesChangees, verifierTemoinDesCles } from '../base/temoin.ts';
+import { creerAlerte } from './alerte.ts';
 import { creerEnvoyeurApns } from './apns.ts';
 import { creerCeQuiAttend } from './attente.ts';
 import { composerLaCarte, enregistrerLaCarte, responsableDeLaCarte } from './accord.ts';
@@ -109,6 +114,10 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   // d'au-dessus) ; jamais une valeur.
   const blancsDeLaCarte = [...new Set([...(responsableDeLaCarte(config) === null ? ['RESPONSABLE'] : []), ...blancsDeN6Manquants(config)])];
   if (blancsDeLaCarte.length > 0) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: blancsDeLaCarte });
+  // L'alerte au porteur : son réglage absent, il est nommé ici ; illisible, il l'est par la ligne des manques.
+  if (config.alertePorteur === null && !config.manquants.includes('ALERTE_PORTEUR')) {
+    journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: ['ALERTE_PORTEUR'] });
+  }
 
   try {
     await installerBase(urlBase, config.modeRoles, {}, journal);
@@ -218,9 +227,14 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   // chaque jour au journal.
   const texteCeSoir = (jour: string) => enTransaction(pools.jeu, {}, (c) => texteSOuvreLe(c, jour), { lectureSeule: true });
   const joursRestants = (maintenant: Date) => enTransaction(pools.jeu, {}, (c) => joursAServir(c, maintenant), { lectureSeule: true });
+  // L'alerte au porteur d'un jour sans ménage réussi, vers les mêmes envoyeurs, hors des filtres du soir (alerte.ts).
+  const alerte = creerAlerte({
+    pools: { envoi: pools.envoi, menage: pools.menage }, creeLe: config.alertePorteur, envoyeur, journal,
+    ...(config.voieWeb && envoyeurWeb ? { web: { envoyeur: envoyeurWeb, adressePublique: config.adressePublique } } : {}),
+  });
   const planificateur = creerPlanificateur({
     pools, envoyeur, horloge, journal, vitesse, titresEnAttente, ceQuiAttend, demonstration,
-    texteCeSoir, joursAServir: joursRestants, seuilJours: JOURS_D_AVANCE,
+    texteCeSoir, joursAServir: joursRestants, seuilJours: JOURS_D_AVANCE, alerte: alerte.verifier,
     // La file web, seulement porte allumée (la condition de `envoyeurWeb`, redite ici : revue de la fusion, constat 3).
     ...(config.voieWeb && envoyeurWeb ? { web: { envoyeur: envoyeurWeb, adressePublique: config.adressePublique } } : {}),
   });

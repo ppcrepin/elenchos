@@ -48,6 +48,11 @@
 // qu'elle. Deux abonnements au même chemin (deux comptes dans un même navigateur) ne font partir qu'un message. Un
 // abonnement que le service déclare inconnu ou expiré (404, 410) est retiré. Absent (réglage VOIE_WEB éteint, pas de
 // clés VAPID, ou en local), rien de cela ne tourne, et la file d'Apple est exactement celle d'avant.
+// L'alerte au porteur d'un jour sans ménage réussi (D-125 point 2 ; D-126 point 8 ; alerte.ts), que principal.ts
+// branche (absente, rien ne change) : à partir de 9h, heure de Paris, et jusqu'à 17h30, la fin du créneau du ménage ;
+// toujours après un essai du ménage par ce serveur, le jour même, et seulement si aucun n'a réussi. Un jour normal, ce
+// serveur le sait en mémoire (`menageFait`) : aucune requête de plus. Une fois regardé sans erreur, ce jour-là n'est
+// plus regardé ; une erreur est retentée un quart d'heure plus tard, comme le ménage. Coupé, rien ne part.
 
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -56,6 +61,7 @@ import { enTransaction } from '../base/connexion.ts';
 import { menageDuJour } from '../base/menage.ts';
 import { formeMessage18h } from '../regles/cercle.ts';
 import type { EnvoyeurApns } from './apns.ts';
+import { ALERTE_DEBUT_MINUTES } from './alerte.ts';
 import { ajouterJours, instantParis, partiesParis, type Horloge } from './horloge.ts';
 import { typeErreur, type Journal } from './journal.ts';
 import { messageWeb, type EnvoyeurWeb } from './message-web.ts';
@@ -119,6 +125,12 @@ export function creneauDuMenage(maintenant: Date): string | null {
   return m >= MENAGE_DEBUT_MINUTES && m < MENAGE_FIN_MINUTES ? p.dateISO : null;
 }
 
+/** Les minutes écoulées depuis minuit, heure de Paris. */
+function minutesParis(maintenant: Date): number {
+  const p = partiesParis(maintenant);
+  return p.heure * 60 + p.minute;
+}
+
 export type Minuteur = { attendre(ms: number, suite: () => void): { annuler(): void } };
 const minuteurSysteme: Minuteur = {
   attendre(ms, suite) {
@@ -153,6 +165,9 @@ export type DependancesPlanificateur = {
    *  créneau du ménage ; sous `seuilJours` (7), une ligne au journal. Absent : rien. */
   joursAServir?: (maintenant: Date) => Promise<number>;
   seuilJours?: number;
+  /** L'alerte au porteur d'un jour sans ménage réussi (alerte.ts, `verifier`) : le jour, et `encore`, faux si le jeu a
+   *  été coupé depuis le début du tour. Absent : rien. */
+  alerte?: (jour: string, encore: () => boolean) => Promise<void>;
   minuteur?: Minuteur;
   /** 1 en ligne ; l'horloge accélérée du développement local avance plus vite que les minuteurs. */
   vitesse?: number;
@@ -180,6 +195,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   let menageEnCours = false;
   let menageFait: string | null = null;
   let menageEchoueLe = -Infinity;
+  let menageEssaye: string | null = null; // le dernier jour où ce serveur a essayé le ménage
+  let alerteEnCours = false;
+  let alerteFaite: string | null = null; // le dernier jour regardé sans erreur
+  let alerteEchoueeLe = -Infinity;
   let demonstrationEnCours = false;
   let demonstrationFaite: string | null = null;
   let demonstrationEchoueeLe = -Infinity;
@@ -456,6 +475,7 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
           }
         }
         if (g === generation) {
+          menageEssaye = jourMenage;
           await menageDuJour(d.pools.menage, maintenant, jourMenage, d.journal);
           menageFait = jourMenage;
         }
@@ -464,6 +484,22 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
         d.journal.ecrire({ evenement: 'menage', erreur: typeErreur(e) });
       } finally {
         menageEnCours = false;
+      }
+    }
+    if (g !== generation) return;
+    // L'alerte au porteur : après l'essai du ménage de ce tour, s'il y en a eu un, jamais avant (en tête).
+    if (d.alerte && jourMenage !== null && minutesParis(maintenant) >= ALERTE_DEBUT_MINUTES && menageEssaye === jourMenage
+      && menageFait !== jourMenage && alerteFaite !== jourMenage && !menageEnCours && !alerteEnCours
+      && maintenant.getTime() - alerteEchoueeLe >= MENAGE_REESSAI_MS) {
+      alerteEnCours = true;
+      try {
+        await d.alerte(jourMenage, () => g === generation);
+        alerteFaite = jourMenage;
+      } catch (e) {
+        alerteEchoueeLe = maintenant.getTime();
+        d.journal.ecrire({ evenement: 'alerte', erreur: typeErreur(e) });
+      } finally {
+        alerteEnCours = false;
       }
     }
     if (g !== generation) return;

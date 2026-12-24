@@ -4,6 +4,7 @@
 // par leur valeur. Le serveur est lancé comme chez Scalingo (`node src/serveur/principal.ts`), avec une base
 // injoignable : la ligne est écrite avant la base, puis il s'arrête. Aucune base de test n'est nécessaire. Hors de la
 // fabrication chez Scalingo (le nom ne finit pas par « -sans-base ») : il lance des processus et attend leur fin.
+// De même pour le réglage de l'alerte au porteur d'un jour sans ménage, ALERTE_PORTEUR (lot 7, douzième tour).
 
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -66,4 +67,19 @@ test('en ligne, sans aucun des trois : une seule ligne nomme les trois ; avec le
 test('en local, sans les trois : aucune ligne (des blancs visibles les remplacent, la carte aussi)', async () => {
   const { lignes } = await demarrer({});
   assert.deepEqual(lignesDesBlancs(lignes), []);
+});
+
+/** Les lignes du démarrage qui nomment le réglage de l'alerte au porteur (src/serveur/alerte.ts ; D-126 point 8). */
+const lignesDeLAlerte = (lignes: Ligne[]): Ligne[] => lignes.filter((l) => (l.manquants ?? []).includes('ALERTE_PORTEUR'));
+
+test('ALERTE_PORTEUR : absent, une ligne le nomme ; illisible, la ligne des manques seule ; lisible, aucune ; jamais sa valeur', async () => {
+  const sans = await demarrer(EN_LIGNE);
+  assert.deepEqual(lignesDeLAlerte(sans.lignes), [{ evenement: 'reglages', detail: 'reglages incomplets', manquants: ['ALERTE_PORTEUR'] }]);
+  const illisible = await demarrer({ ...EN_LIGNE, ALERTE_PORTEUR: '2026-10-16 Trace-K12' });
+  assert.equal(lignesDeLAlerte(illisible.lignes).length, 1);
+  assert.equal(lignesDeLAlerte(illisible.lignes)[0]?.detail, 'reglages incomplets');
+  assert.ok(!illisible.sortie.includes('Trace-K12') && !illisible.sortie.includes('2026-10-16'), 'aucune valeur dans le journal');
+  const lisible = await demarrer({ ...EN_LIGNE, ALERTE_PORTEUR: '"2026-10-16T17:42:13.512Z"' });
+  assert.deepEqual(lignesDeLAlerte(lisible.lignes), []);
+  assert.ok(!lisible.sortie.includes('17:42:13'), 'aucune valeur dans le journal');
 });

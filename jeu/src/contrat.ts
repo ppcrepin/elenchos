@@ -1057,6 +1057,16 @@ export const MESSAGES_ARRIVEE = [
 ] as const;
 export type MessageArrivee = (typeof MESSAGES_ARRIVEE)[number];
 
+/** Le texte de l'alerte au porteur d'un jour sans ménage réussi (D-125 point 2 ; D-126 point 8 a ; UX,
+ *  docs/etape-6/rapports/alerte-porteur-menage-texte-ux.md, partie 1), le même pour son essai. Il ne part qu'aux
+ *  appareils du seul compte du porteur, hors des filtres du message de 18h (src/serveur/alerte.ts). Rien de personnel :
+ *  ni pseudo, ni nombre, ni date ; « nettoyage » ne dit rien des données à qui voit le téléphone. Liste fermée d'un seul
+ *  texte, comme `MESSAGES_18H` (P-05). */
+export const MESSAGES_ALERTE = [
+  'Le nettoyage du jeu n’est pas passé cette nuit, sauf si c’est ton essai. Écris à l’équipe dans la journée.',
+] as const;
+export type MessageAlerte = (typeof MESSAGES_ALERTE)[number];
+
 /** Gestes que l'application signale (mesures sur des gestes, jamais sur une réponse : D-041, P-39).
  *  `cercle_pendant_deviner` : Le Cercle ou l'écran d'un proche ouvert pendant une manche pas encore validée
  *  (`produit.md` §8, « Qui regarde Le Cercle pour deviner »). */
