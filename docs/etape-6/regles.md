@@ -6,6 +6,8 @@
 
 *État, 16 octobre 2026 : règles 3, 4, 10, 11, 14, 15 et 16 : arbitrages de l'équipe du 16 octobre (D-064, D-065, D-066, D-067), non validés par le porteur, renversables. La règle 16 ne change que pendant le test (D-064). Report dans `docs/produit.md` : fait le même jour.*
 
+*État, 24 décembre 2026 : règle 10, la ligne de l'avis du cercle dit « aussi » quand le côté du milieu est celui du vote de l'Assemblée (D-130 point 3, décidé par le porteur) ; « Ton cercle, lui, était partagé. » ne change pas. Le milieu se dit avec le trait de la barre en cinq nuances (D-128, D-130 point 1), dont la forme reste hors de ce document. Règles 6 et 20 : le vote n'a que deux valeurs (contrôle C9) et la ligne suit le vote affiché, même corrigé (avis de Contenu et de Back-end) ; un rejet de procédure n'est pas servi (décidé par délégation, D-131, renversable) ; la lettre de la règle 20 suit (D-131 point 2). Le décor de la section 6 donne désormais le vote, fictif, de chaque texte ; les lignes de J1 à J7 le suivent, refaites à la main, sans le script de vérification d'octobre. Lettre : Game design (`rapports/regle-10-aussi-game-design.md`), Contenu et Back-end. Report dans `docs/produit.md` : fait le même jour.*
+
 ## En bref
 
 **Ce que nous avons fait.**
@@ -190,8 +192,9 @@ Nos joueurs inventés répondent d'après un profil caché, se trompent sur leur
 - **Chiffres.** Le texte s'ouvre à 18h, heure de Paris, pour 24 heures.
 - **Une réponse en retard** est acceptée jusqu'à 18h10, si l'écran Répondre de ce texte s'est affiché avant 18h00 (proposé : R10 disait « quelques minutes »). Elle compte pour le portrait, la barre, Le Fidèle et l'avis du cercle. Elle n'est pas servie à deviner : les cartes sont tirées à 18h, parmi les réponses déjà fermées.
 - **Le mélange** : sur 4 semaines glissantes, textes adoptés et rejetés font chacun entre un tiers et deux tiers des textes servis (D-028), soit 10 à 18 rejetés sur 28 textes.
+- **Le vote** : chaque texte servi porte le résultat d'un scrutin public de l'Assemblée déjà tenu, et ce résultat n'a que deux valeurs, adopté ou rejeté (E11 ; contrôle C9 du fichier des textes, bloquant). C'est le sort du texte servi à la date de ce vote, tel que l'écran l'écrit (« Texte adopté. » ou « Texte rejeté. ») : la ligne de l'avis du cercle le suit (règle 10). Un rejet de procédure, voté par les partisans du texte, n'est pas servi (décidé par délégation, D-131 point 1, renversable ; le contrôle C9 qui le refuse reste à construire).
 - **Exemple.** J5 : Inès ouvre Répondre à 17h58 et valide à 18h04.
-- *Source : règle 6 ; R10, E11 (D-030) ; D-028.*
+- *Source : règle 6 ; R10, E11 (D-030) ; D-028 ; le vote, C9 et D-130 point 3 (avis de Contenu du 24 décembre, `rapports/regle-10-aussi-vote-contenu.md`).*
 
 **Règle 7 · Répondre.**
 - **Chiffres.** Cinq positions (valeurs 0, 1/4, 1/2, 3/4, 1). Puis une raison parmi les quatre du texte, présentées mêlées dans un ordre tiré une fois par texte, ou « aucune ». La réponse est définitive.
@@ -227,16 +230,20 @@ Nos joueurs inventés répondent d'après un profil caché, se trompent sur leur
 **Règle 10 · 18h.**
 - **L'ordre.** Les attributions, cercle par cercle ; puis le vote et, avec lui, l'avis de chaque cercle ; puis les auteurs ; puis les badges rares (D-011).
 - **La manche se ferme telle qu'elle est.** Un visage posé compte ; une carte vide est passée. Une manche dont l'écran Deviner ne s'est jamais affiché n'a pas de cartes, et sa révélation commence au vote (R10).
-- **L'avis du cercle** (D-025 ; seuil et ligne proposés) :
+- **L'avis du cercle** (D-025 ; seuil et ligne validés par D-052 ; ligne modifiée par D-130 point 3) :
   - il compte les réponses au texte révélé des membres actuels du cercle qui l'étaient déjà à sa fermeture (comme la règle 8), réponses en retard comprises (précision de l'équipe, D-065 point 4) ;
-  - **seuil : 3 réponses** ; en dessous, ni ligne, ni graphique, ni phrase de remplacement ;
-  - on range les n réponses de TD à TF. Si n est impair, la mention du milieu est celle de rang (n + 1)/2. Si n est pair, on marque les deux du milieu, ou une seule si elles sont égales ;
-  - la ligne suit le côté du milieu : favorable, « Ton cercle, lui, l'aurait adopté. » ; défavorable, « … l'aurait rejeté. » ; neutre, ou deux côtés différents au milieu, « Ton cercle, lui, était partagé. » ;
-  - la réponse du joueur n'est jamais marquée (lecture d'UX de la maquette 2.7a).
-- **Pourquoi trois, et non six comme le proposait UX.** Dans un cercle de trois ou quatre, chacun reçoit déjà toutes les réponses des autres en cartes : le graphique n'y apprend rien de plus. Avec un seuil de six, aucun cercle de trois à cinq ne verrait jamais l'avis que vous avez choisi (D-025). Juridique proposait aussi trois. Ce seuil va dans les points relus par l'avocat avant la bêta, comme D-025 le demande.
-- **« Partagé » pour un cercle tout entier neutre.** UX objectait que ce serait faux. Nous gardons les trois lignes de D-025 : « être partagé » veut aussi dire hésiter entre deux avis, et le cas reste rare (0,6 % des soirs où l'avis s'affiche à trois, 0,2 % à cinq, jamais à dix dans nos cercles simulés).
-- **Exemples.** J1 (« rejeté »), J2 (« adopté »), J3 (nombre pair, « partagé »), J6 (sous le seuil).
-- *Source : règle 10 ; D-010, D-011, D-025 ; R10, E1 (D-030).*
+  - **seuil : 3 réponses** ; en dessous, ni ligne, ni barre, ni légende, ni dessin, ni phrase de remplacement (le dessin : D-131 point 4) ;
+  - on range les n réponses de TD à TF, dans l'ordre de la barre. Si n est impair, la mention du milieu est celle de rang (n + 1)/2 : le trait du milieu tombe dans son morceau, et elle s'écrit dessous. Si n est pair, on prend les deux du milieu : égales, le trait tombe dans leur morceau, et cette mention s'écrit dessous ; différentes, il tombe entre leurs deux morceaux, et on écrit « entre … et … » (D-130 point 1) ;
+  - la ligne suit le côté du milieu, et le vote de l'Assemblée sur ce texte, révélé avec elle (D-130 point 3) :
+    - favorable : « Ton cercle aussi l'aurait adopté. » si l'Assemblée l'a adopté ; « Ton cercle, lui, l'aurait adopté. » si elle l'a rejeté ;
+    - défavorable : « Ton cercle aussi l'aurait rejeté. » si l'Assemblée l'a rejeté ; « Ton cercle, lui, l'aurait rejeté. » si elle l'a adopté ;
+    - neutre, ou deux côtés différents au milieu : « Ton cercle, lui, était partagé. », quel que soit le vote ;
+    - le vote est celui que l'écran écrit, « Texte adopté. » ou « Texte rejeté. », relu à chaque lecture de la révélation (règles 6 et 20) ;
+  - la réponse du joueur n'est jamais marquée, ni sur la barre ni dans la légende (lecture d'UX de la maquette 2.7a).
+- **Pourquoi trois, et non six comme le proposait UX.** Dans un cercle de trois ou quatre, chacun reçoit déjà toutes les réponses des autres en cartes : la barre n'y apprend rien de plus. Avec un seuil de six, aucun cercle de trois à cinq ne verrait jamais l'avis que vous avez choisi (D-025). Juridique proposait aussi trois. Ce seuil va dans les points relus par l'avocat avant la bêta, comme D-025 le demande.
+- **« Partagé » pour un cercle tout entier neutre.** UX objectait que ce serait faux. Nous gardons la ligne « partagé » de D-025, que vous avez gardée telle quelle le 24 décembre (D-130 point 3 ; l'autre retouche, « n'aurait pas tranché », n'est pas retenue) : « être partagé » veut aussi dire hésiter entre deux avis, et le cas reste rare (0,6 % des soirs où l'avis s'affiche à trois, 0,2 % à cinq, jamais à dix dans nos cercles simulés).
+- **Exemples.** J1 (« aussi », rejeté), J2 (« aussi », adopté), J3 (nombre pair, « partagé », quel que soit le vote), J4 (« lui » : le cercle l'aurait adopté, l'Assemblée l'a rejeté), J5 (un même vote, deux cercles, deux lignes), J6 (sous le seuil). Aucune journée ne montre « Ton cercle, lui, l'aurait rejeté. » : le seul milieu tout entier défavorable de la semaine est celui de A (J1).
+- *Source : règle 10 ; D-010, D-011, D-025 ; R10, E1 (D-030). La ligne « aussi » suit D-130 point 3, qui modifie cette règle et la lettre de D-025 ; le trait et « entre … et … », D-128 et D-130 point 1. La forme de la barre (nuances, légende, dessin) reste hors de ce document.*
 
 **Règle 11 · Les points.**
 - **Chiffres.** Un point par bonne attribution, tous de même valeur.
@@ -347,7 +354,7 @@ Nos joueurs inventés répondent d'après un profil caché, se trompent sur leur
 - *Source : règle 19 ; D-010 (lecture A, dont découle la première puce), D-024, D-026 ; R12 (D-030).*
 
 **Règle 20 · Un texte corrigé après coup** (proposé ; question ouverte par la procédure de correction de D-044 ; confirmée par Contenu et Back-end, avec leurs corrections).
-- **Erreur sur le vote, un auteur, une date** (ce qu'on apprend à 18h) : un erratum daté au registre, et la fiche du texte le dit. Rien ne change dans le jeu.
+- **Erreur sur le vote, un auteur, une date** (ce qu'on apprend à 18h) : un erratum daté au registre, et la fiche du texte le dit. Rien ne change dans le jeu : ni cartes, ni points, ni titres, ni portrait. La ligne de l'avis du cercle suit toujours le vote affiché (D-130 point 3) : une révélation relue après la correction montre le vote corrigé et la ligne qui va avec (avis de Contenu et de Back-end du 24 décembre ; D-131 point 2).
 - **Erreur sur ce à quoi on a répondu** (les trois lignes, ou une raison qui trahit son auteur) : le texte sort du portrait.
   - Les réponses restent, mais ne comptent plus dans aucun curseur.
   - Sur un texte déjà ouvert, la correction garde la tension, le sens et le pôle de chaque raison du texte servi : les réponses déjà données l'ont été à celui-là.
@@ -358,7 +365,7 @@ Nos joueurs inventés répondent d'après un profil caché, se trompent sur leur
 - **Ce que veut dire « le texte est remplacé »** (D-044, point 1), selon le moment (Contenu) :
   - **erreur trouvée avant que le texte soit servi** (il est encore dans les quatre semaines d'avance) : on met à sa place sa version corrigée, si elle repasse toute la chaîne, sinon un texte de la réserve ; on revérifie alors les équilibres de la période (adoptés et rejetés, D-028 ; égalité entre groupes, D-044, point 3 ; règle de forme, D-041) ;
   - **erreur trouvée après l'ouverture du texte** : rien n'est remplacé dans le jeu. Le texte corrigé n'est jamais resservi, puisque son vote et ses auteurs ont été révélés. « Remplacé » ne vaut que pour le registre : la version corrigée y est publiée, l'ancienne reste visible avec l'erratum daté. L'Historique montre ce que le joueur a lu, avec la mention prévue. On ne rouvre pas les réponses, et une manche en cours garde ses cartes.
-- **Quand** (Back-end et Contenu) : le retrait des portraits, et le recalcul après une étiquette corrigée, s'appliquent hors de 15h–19h et jamais le dimanche, de 0h à 24h, pour ne jamais croiser les titres du dimanche ni la révélation de 18h. Un retrait comme une étiquette corrigée compte à partir du jour de jeu où la correction est faite : la phrase du dimanche et la révélation de 18h lisent le texte tel qu'il était le jour de jeu qu'elles closent. Moi la prend tout de suite. Faite le lundi à 10h, elle compte dès le jour de jeu du lundi : Le Pas de Côté révélé ce soir-là en tient compte, et la phrase du dimanche, relue jusqu'au lundi 18h, ne la voit pas. Faite le lundi à 20h, elle compte à partir du jour de jeu du mardi : Le Pas de Côté de ce lundi soir se calcule sans elle dans tous les cercles, quelle que soit l'heure où chacun ouvre sa révélation. Une erreur sur ce qu'on apprend à 18h ne touche aucun portrait : elle ne suit que la règle des mises en ligne. Le recalcul rejoue toutes les réponses ; il peut être relancé sans changer le résultat. Une réponse arrivée après le retrait, même en retard (règle 6), en est exclue aussi.
+- **Quand** (Back-end et Contenu) : le retrait des portraits, et le recalcul après une étiquette corrigée, s'appliquent hors de 15h–19h et jamais le dimanche, de 0h à 24h, pour ne jamais croiser les titres du dimanche ni la révélation de 18h. Un retrait comme une étiquette corrigée compte à partir du jour de jeu où la correction est faite : la phrase du dimanche et la révélation de 18h lisent le texte tel qu'il était le jour de jeu qu'elles closent (son étiquette et son retrait seulement ; le vote et les auteurs, voir plus bas). Moi la prend tout de suite. Faite le lundi à 10h, elle compte dès le jour de jeu du lundi : Le Pas de Côté révélé ce soir-là en tient compte, et la phrase du dimanche, relue jusqu'au lundi 18h, ne la voit pas. Faite le lundi à 20h, elle compte à partir du jour de jeu du mardi : Le Pas de Côté de ce lundi soir se calcule sans elle dans tous les cercles, quelle que soit l'heure où chacun ouvre sa révélation. Une erreur sur ce qu'on apprend à 18h ne touche aucun portrait : elle ne suit que la règle des mises en ligne. Ce qu'on apprend à 18h ne se lit jamais par version : à chaque lecture, la révélation et la fiche affichent le dernier vote et les derniers auteurs enregistrés, et la ligne de l'avis du cercle suit ce vote (première puce ; avis de Back-end du 24 décembre). Le recalcul rejoue toutes les réponses ; il peut être relancé sans changer le résultat. Une réponse arrivée après le retrait, même en retard (règle 6), en est exclue aussi.
 - **Exemple.** J10.
 - *Source : D-044 (point 1) ; `docs/produit.md`, « Ce que ces décisions laissent à régler », point de Game design. Règle nouvelle, absente des 19 règles de `produit.md`, où elle entrera. Confirmée par Contenu et Back-end, qui en ont précisé le moment, le cas de l'étiquette et le sens de « remplacé ». Le paragraphe « Quand » et la ligne sur un texte déjà ouvert suivent D-126 point 5 e (la lettre change, pas le fond), retouchés par Contenu (`rapports/regle-20-deux-textes-contenu.md`) et Back-end (`rapports/regle-20-deux-textes-backend.md`). Le code suivra au huitième tour du lot 3 : sur `main`, le retrait est encore daté du jour civil.*
 
@@ -398,7 +405,7 @@ Restent hors de ce travail, parmi ce que `docs/produit.md` laisse à régler :
 - la faisabilité de l'égalité entre groupes sur le stock réel (D-044, point 3 ; la règle 7 n'en donne qu'un exemple théorique) ;
 - la règle de forme du vote (D-041, Contenu) ;
 - les mots des écrans, dont la mention IA, l'e-mail d'avant effacement et le mot « curseurs nets » de 5.11 (UX) ;
-- la forme du graphique de l'avis du cercle (UX et Direction artistique, D-025).
+- la forme du graphique de l'avis du cercle (UX et Direction artistique, D-025) ; fixée depuis par D-128 et D-130 point 1 : une barre en cinq nuances de l'ocre du jeu.
 
 ---
 
@@ -514,7 +521,7 @@ Le plan prévoit un seul lot de réglages, à mi-parcours de la bêta (`docs/pla
 
 ## 6. Dix journées jouées à la main
 
-*Le corrigé du code. Chaque journée donne ses entrées (réponses, curseurs, tirages) et ce que le jeu doit en tirer. Les dix journées ont été calculées à la main, puis recalculées par un script de vérification, en fractions exactes ; les deux concordent. Textes fictifs, désignés par une lettre ; leurs quatre raisons, R1 à R4, sont décrites par leur côté et leur pôle.*
+*Le corrigé du code. Chaque journée donne ses entrées (réponses, curseurs, tirages) et ce que le jeu doit en tirer. Les dix journées ont été calculées à la main, puis recalculées par un script de vérification, en fractions exactes ; les deux concordent. Exception : les votes de l'Assemblée et les lignes de l'avis du cercle de J1 à J7, ajoutés le 24 décembre 2026, ont été faits à la main seulement, sans le script (trois lectures à la main concordent : Game design, Cohérence, puis le Vérificateur). Textes fictifs, désignés par une lettre ; leurs quatre raisons, R1 à R4, sont décrites par leur côté et leur pôle.*
 
 ### Le décor
 
@@ -524,18 +531,18 @@ Le plan prévoit un seul lot de réglages, à mi-parcours de la bêta (`docs/pla
 
 **Les textes de la semaine 3** (fictifs) :
 
-| Texte | Répondu le | Tension, sens | R1 | R2 | R3 | R4 |
-|---|---|---|---|---|---|---|
-| A | dimanche (sem. 2) | S, s = 0 (favorable sert la sécurité) | pour, sécurité | pour, hors tension | contre, liberté | contre, sécurité |
-| B | lundi | P, s = 1 (favorable sert l'innovation) | pour, innovation | pour, innovation | contre, précaution | contre, précaution |
-| C | mardi | T, s = 0 (favorable sert la tradition) | pour, tradition | pour, changement | contre, changement | contre, hors tension |
-| D | mercredi | L, s = 1 (favorable sert la décision nationale) | pour, national | pour, national | contre, local | contre, local |
-| E | jeudi | P, s = 0 (favorable sert la précaution) | pour, précaution | pour, précaution | contre, innovation | contre, innovation |
-| F | vendredi | S, s = 1 (favorable sert la liberté) | pour, liberté | pour, hors tension | contre, sécurité | contre, liberté |
-| G | samedi | L, s = 0 (favorable sert la décision locale) | pour, local | pour, hors tension | contre, national | contre, local |
-| H | dimanche | T, s = 1 (favorable sert le changement) | pour, changement | pour, changement | contre, tradition | contre, tradition |
+| Texte | Répondu le | Tension, sens | R1 | R2 | R3 | R4 | Vote de l'Assemblée |
+|---|---|---|---|---|---|---|---|
+| A | dimanche (sem. 2) | S, s = 0 (favorable sert la sécurité) | pour, sécurité | pour, hors tension | contre, liberté | contre, sécurité | rejeté |
+| B | lundi | P, s = 1 (favorable sert l'innovation) | pour, innovation | pour, innovation | contre, précaution | contre, précaution | adopté |
+| C | mardi | T, s = 0 (favorable sert la tradition) | pour, tradition | pour, changement | contre, changement | contre, hors tension | rejeté |
+| D | mercredi | L, s = 1 (favorable sert la décision nationale) | pour, national | pour, national | contre, local | contre, local | rejeté |
+| E | jeudi | P, s = 0 (favorable sert la précaution) | pour, précaution | pour, précaution | contre, innovation | contre, innovation | adopté |
+| F | vendredi | S, s = 1 (favorable sert la liberté) | pour, liberté | pour, hors tension | contre, sécurité | contre, liberté | adopté |
+| G | samedi | L, s = 0 (favorable sert la décision locale) | pour, local | pour, hors tension | contre, national | contre, local | rejeté |
+| H | dimanche | T, s = 1 (favorable sert le changement) | pour, changement | pour, changement | contre, tradition | contre, tradition | adopté |
 
-Les textes A, C, F et G ont un argument inattendu de chaque côté (croisé ou pratique) ; B, D, E et H n'en ont pas (D-034 : « un de chaque côté, ou aucun »).
+Les textes A, C, F et G ont un argument inattendu de chaque côté (croisé ou pratique) ; B, D, E et H n'en ont pas (D-034 : « un de chaque côté, ou aucun »). Le vote de l'Assemblée, fictif comme le reste, ne sert qu'à la révélation de 18h et à la ligne de l'avis du cercle (règle 10) ; aucun autre calcul de ces journées ne le lit.
 
 **Les réponses** (« — » : pas de réponse) :
 
@@ -571,7 +578,7 @@ Les textes A, C, F et G ont un argument inattendu de chaque côté (croisé ou p
 | Défavorable · raison cachée | Paul, « R4 » | « Tu connais ton monde, et ses raisons. » | 1, raison cachée trouvée |
 
 - Hasard de la manche : 1/4 + 1/4 + 1/4 = 3/4 de carte.
-- **Avis du cercle sur A** : D, D, D, F, TF. Cinq réponses, milieu au rang 3 : D. Ligne : « Ton cercle, lui, l'aurait rejeté. »
+- **Avis du cercle sur A** : D, D, D, F, TF. Cinq réponses, milieu au rang 3 : D. L'Assemblée a rejeté A. Ligne : « Ton cercle aussi l'aurait rejeté. »
 - **Répondre (texte B).** Marie : F · R2. Arbitrage net vers l'innovation : « Aujourd'hui, tu as fait passer l'innovation avant la précaution. »
 
 ### J2 · Mardi : deux réponses identiques, puis un jumeau
@@ -593,7 +600,7 @@ Les textes A, C, F et G ont un argument inattendu de chaque côté (croisé ou p
 
 - Pour Le Mystère, c'est une tentative sur la carte de Hugo, sans erreur. Ce n'est pas une « surprise » de Hugo.
 - Hasard : la carte de Hugo a deux bons visages sur quatre (Hugo, Paul), soit 1/2 + 1/4 + 1/4 = 1 carte.
-- **Avis du cercle sur B** : D, D, F, F, TF. Milieu : F. « Ton cercle, lui, l'aurait adopté. »
+- **Avis du cercle sur B** : D, D, F, F, TF. Milieu : F. L'Assemblée a adopté B : « Ton cercle aussi l'aurait adopté. »
 - **Répondre (texte C).** Marie : F · R1 : « Aujourd'hui, tu as fait passer la tradition avant le changement. »
 
 ### J3 · Mercredi : deux cartes identiques servies ensemble
@@ -610,7 +617,7 @@ Les textes A, C, F et G ont un argument inattendu de chaque côté (croisé ou p
 | Défavorable · « R3 » (Hugo) | Inès | Inès | « Tu connais ton monde. » | 1 |
 | Défavorable · raison cachée (Inès) | Hugo, « R3 » | Hugo | « Tu connais ton monde, et ses raisons. » | 1, raison cachée trouvée |
 
-- **Avis du cercle sur C** : quatre réponses, D, D, N, F. Nombre pair : on marque les deux du milieu, D et N. Leurs côtés diffèrent : « Ton cercle, lui, était partagé. »
+- **Avis du cercle sur C** : quatre réponses, D, D, N, F. Nombre pair : les deux du milieu sont D et N, et le trait tombe entre leurs morceaux. Leurs côtés diffèrent : « Ton cercle, lui, était partagé. », quel que soit le vote (l'Assemblée a rejeté C).
 - **Répondre (texte D).** Marie : D · R3 (π = local, ρ = local) : « Aujourd'hui, tu as fait passer la décision locale avant la décision nationale. »
 
 ### J4 · Jeudi : deux cercles, et Hugo dans les deux
@@ -641,7 +648,7 @@ Les textes A, C, F et G ont un argument inattendu de chaque côté (croisé ou p
 | Très favorable · raison cachée | Hugo, « R1 » | « Tu connais ton monde. » « Sa raison : « R2 ». » | 1 (dans « Amis ») |
 
 - **À 18h, une révélation** : « Famille », puis « Amis », puis le vote et les auteurs une fois.
-- **Avis du cercle sur D.** « Famille » : D, D, F, F, TF, « Ton cercle, lui, l'aurait adopté. » « Amis » : deux réponses, rien.
+- **Avis du cercle sur D.** « Famille » : D, D, F, F, TF. Milieu : F. L'Assemblée a rejeté D : « Ton cercle, lui, l'aurait adopté. » « Amis » : deux réponses, rien.
 - Points du jour : 1 dans « Famille », 1 dans « Amis ».
 - **Répondre (texte E).** Marie : D · R3 (s = 0, donc π = innovation ; ρ = innovation) : « Aujourd'hui, tu as fait passer l'innovation avant la précaution. »
 
@@ -670,7 +677,7 @@ Les textes A, C, F et G ont un argument inattendu de chaque côté (croisé ou p
 | Neutre · « R1 » | Thomas | « C'était Paul. » « Ça alors ! » | 0 |
 | Favorable · raison cachée | vide, donc passée | « Tu avais passé. » « C'était Hugo. » « Sa raison : « R2 ». » | 0 |
 
-- **Avis du cercle sur E.** « Famille » : TD, D, N, F, F. Milieu : N. « Ton cercle, lui, était partagé. » « Amis » : D (Marie), F (Hugo), F (Léa) ; trois réponses, le seuil est atteint. Milieu : F. « Ton cercle, lui, l'aurait adopté. »
+- **Avis du cercle sur E.** L'Assemblée a adopté E. « Famille » : TD, D, N, F, F. Milieu : N. « Ton cercle, lui, était partagé. » « Amis » : D (Marie), F (Hugo), F (Léa) ; trois réponses, le seuil est atteint. Milieu : F. « Ton cercle aussi l'aurait adopté. »
 
 **Répondre (texte F) : les quatre phrases du jour.**
 
@@ -709,7 +716,7 @@ Les textes A, C, F et G ont un argument inattendu de chaque côté (croisé ou p
 - « Famille » : Thomas, Inès, Paul, toutes servies. Carte « qui et pourquoi », tirée : Thomas. Ordre : Paul, Inès, puis Thomas.
 - Marie trouve tout : Paul, Inès, et Thomas avec « R3 ». 3 points, une raison cachée trouvée.
 - **Le message de 18h** de Marie : « 18h. Qui avait dit quoi ? La révélation d'hier t'attend, et la question d'aujourd'hui. » et « Ce soir, aussi : les titres de la semaine. »
-- **Avis du cercle sur G.** « Famille » : D, F, F, F (Hugo n'a pas répondu). Nombre pair, les deux du milieu : F et F. « Ton cercle, lui, l'aurait adopté. » « Amis » : une réponse, rien.
+- **Avis du cercle sur G.** « Famille » : D, F, F, F (Hugo n'a pas répondu). Nombre pair, les deux du milieu : F et F. L'Assemblée a rejeté G : « Ton cercle, lui, l'aurait adopté. » « Amis » : une réponse, rien.
 - **Répondre (texte H).** Marie : N · R1 : « Aujourd'hui, tu n'as penché ni vers la tradition ni vers le changement. »
 
 **Les comptes de la semaine dans « Famille »** (les manches de Marie sont celles de J1 à J7 ; celles des autres sont des entrées).
@@ -883,6 +890,9 @@ Son curseur P est net depuis la semaine 9.
 - **D-045 point 2 et règle 14** : Le Pas de Côté est effacé au départ de son titulaire (arbitrage de l'équipe, D-066 point 1).
 - **D-011** : troisième exception (règle 3 ; arbitrage de l'équipe, D-065 point 1).
 - **E9 (D-030)**, pendant le test : sur la seule tension « Tradition ou changement », 3 textes « changement » pour 1 « tradition » (règle 16 ; arbitrage de l'équipe, D-064).
+- **Règle 10 et D-025** (la ligne « Ton cercle, lui, … ») : « aussi » quand le cercle pense comme l'Assemblée (D-130 point 3, décidé par vous). La forme : une barre en cinq nuances (D-128, D-130 point 1), qui modifie D-012 pour cette barre et sa légende seulement.
+- **Règle 20 (D-052)** : sa lettre change, pas son fond ; la ligne de l'avis du cercle suit le vote affiché, même corrigé (décidé par délégation, D-131 point 2).
+- **D-028** (règle d'application de Contenu) et **D-073 point 7** : un rejet de procédure n'est pas servi (règle 6 ; décidé par délégation, D-131 point 1).
 
 **Précisées, en s'écartant de la lettre d'un texte validé.**
 - **D-026 et D-038 (la barre)** : D-026 disait « jusqu'aux premiers curseurs nets ». La barre va jusqu'à 60 réponses, curseur net ou non, comme D-038 l'admet (une barre pleine sans curseur net). Avec elle disparaît l'état « portrait pas encore formé » (5.11). Le « seuil des trois mois » ne change pas.
@@ -908,7 +918,7 @@ Son curseur P est net depuis la semaine 9.
 
 **Conventions des essais remplacées** (ce n'étaient pas des décisions) : net à W ≥ 10 (désormais 8) ; Pas de Côté à 1/5 (désormais 7/20) ; barre de 16 crans pleine au premier net (désormais 60, un cran par réponse) ; tempéraments à seuil unique (désormais par taille, avec une marge) ; Le Fidèle du nouveau venu compté depuis son arrivée (désormais la lettre de la règle 12).
 
-**Inchangées** : la promesse (D-002), la lecture A (D-010), le jumeau (D-024), sauf pour un proche parti après 18h (règle 4, D-067), l'avis du cercle tel que choisi (D-025), toutes les lignes rouges (§9).
+**Inchangées** : la promesse (D-002), la lecture A (D-010), le jumeau (D-024), sauf pour un proche parti après 18h (règle 4, D-067), l'avis du cercle tel que choisi (D-025), sauf sa ligne et sa forme, que vous avez changées le 24 décembre (D-128, D-130) ; toutes les lignes rouges (§9).
 
 ---
 
