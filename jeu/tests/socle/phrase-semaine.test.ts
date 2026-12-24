@@ -161,7 +161,7 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
   });
 
   test('deux tensions devenues nettes la même semaine : l’une ce dimanche, l’autre le dimanche suivant, puis « Cette semaine, … », sans redite (Ada)', async () => {
-    // Sécurité et égalité deviennent nettes la même semaine (leurs huitièmes réponses, aux rangs 33 et 34). Le 8 novembre
+    // Sécurité et égalité deviennent nettes la même semaine (leurs huitièmes réponses, aux rangs 33 et 34). Le 22 novembre
     // (rang 36), même éloignement de 1/2, même W : l'ordre des tensions dit sécurité.
     const x = await joueur('Ada', 1, [...tout('S', 62), ...tout('EM', 62), [35, 0], [42, 0], [49, 0]]);
     assert.equal(await x.lire(36), NETTE.S);
@@ -179,7 +179,7 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
   });
 
   test('trois d’un coup : une par dimanche, dans l’ordre de la règle ; un dimanche sans révélation ne garde rien et ne fait rien avancer (Bea)', async () => {
-    // Au 8 novembre (rang 36), trois curseurs nets, aucun annoncé : sécurité (W = 8, une liberté : c = 1/4), égalité
+    // Au 22 novembre (rang 36), trois curseurs nets, aucun annoncé : sécurité (W = 8, une liberté : c = 1/4), égalité
     // (W = 8, c = 1/6) et innovation (W = 8, c = 5/6). Égalité et innovation sont à 1/3 de 1/2, avec le même W : l'ordre
     // des tensions dit égalité. Sécurité, à 1/4, vient après elles, bien que première dans l'ordre des tensions.
     const x = await joueur('Bea', 2, [[1, 1], ...tout('S', 62).slice(1), ...tout('EM', 62), ...tout('P', 62, 1), [35, 0], [42, 0], [56, 0]]);
@@ -187,24 +187,24 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     assert.deepEqual(await x.gardee(), []);
     assert.equal(await x.lire(36), NETTE.EM);
     assert.deepEqual(await x.gardee(), ligne(36, BIT.EM, 0));
-    // Le 15 novembre : innovation (W = 9, c = 11/13, à 9/26 de 1/2) passe devant sécurité (W = 10, c = 3/14, à 2/7).
+    // Le 29 novembre : innovation (W = 9, c = 11/13, à 9/26 de 1/2) passe devant sécurité (W = 10, c = 3/14, à 2/7).
     assert.equal(await x.lire(43), NETTE.P);
     assert.deepEqual(await x.gardee(), ligne(43, BIT.EM | BIT.P, BIT.EM));
     assert.deepEqual(await fichier('Bea', 46), exporte(43, [NOM.EM, NOM.P], [NOM.EM]));
-    // Le 22 novembre, pas de révélation (pas de réponse au texte du samedi) : rien n'est gardé, sécurité attend, et le
+    // Le 6 décembre, pas de révélation (pas de réponse au texte du samedi) : rien n'est gardé, sécurité attend, et le
     // fichier ne change pas.
     assert.equal(await x.lire(50), 'rien_a_reveler');
     assert.equal(await x.lire(50, 21), 'rien_a_reveler');
     assert.deepEqual(await x.gardee(), ligne(43, BIT.EM | BIT.P, BIT.EM));
     assert.deepEqual(await fichier('Bea', 51), exporte(43, [NOM.EM, NOM.P], [NOM.EM]));
-    // Le 29 novembre : sécurité.
+    // Le 13 décembre : sécurité.
     assert.equal(await x.lire(57), NETTE.S);
     assert.deepEqual(await x.gardee(), ligne(57, BIT.S | BIT.EM | BIT.P, BIT.EM | BIT.P));
   });
 
   test('une tension annoncée qui cesse d’être nette sort de la lecture gardée ; redevenue nette, elle est annoncée de nouveau (Cléo)', async () => {
-    // Tradition : huit réponses (rangs 4 à 37), nette le 15 novembre (rang 43). Le 16, le texte du rang 4 sort des portraits
-    // (règle 20, comme J10) : W = 7, plus nette au 22 novembre. Elle répond au rang 51 : W = 8, nette de nouveau au 29.
+    // Tradition : huit réponses (rangs 4 à 37), nette le 29 novembre (rang 43). Le 30, le texte du rang 4 sort des portraits
+    // (règle 20, comme J10) : W = 7, plus nette au 6 décembre. Elle répond au rang 51 : W = 8, nette de nouveau au 13.
     const x = await joueur('Cleo', 3, [...tout('T', 37), [42, 0], [49, 0], [56, 0]]);
     assert.equal(await x.lire(43), NETTE.T);
     assert.deepEqual(await x.gardee(), ligne(43, BIT.T, 0));
@@ -227,7 +227,7 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
   });
 
   test('un curseur net de centre exactement 1/2 n’entre pas en lice ; il y entre quand il s’en écarte (Dina)', async () => {
-    // Sécurité : quatre réponses de chaque côté (rangs 1 à 33), W = 8, c = 1/2. Le 8 novembre, rien en lice, une seule
+    // Sécurité : quatre réponses de chaque côté (rangs 1 à 33), W = 8, c = 1/2. Le 22 novembre, rien en lice, une seule
     // réponse dans la semaine, un curseur net : pas de phrase. Puis une sécurité de plus (rang 38) : c = 6/13.
     const x = await joueur('Dina', 4, [...RANGS('S', 33).map((k, i) => [k, i < 4 ? 0 : 1] as const), [35, 0], [42, 0]]);
     assert.equal(await x.lire(36), null);
@@ -238,7 +238,7 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
   });
 
   test('le même dimanche, une réponse en retard fait annoncer une autre tension : les deux sont annoncées, aucune n’est redite (Éli)', async () => {
-    // Égalité : W = 8, une réponse vers le mérite, c = 1/4. Innovation : W = 7 avant le texte du dimanche 8 novembre (rang
+    // Égalité : W = 8, une réponse vers le mérite, c = 1/4. Innovation : W = 7 avant le texte du dimanche 22 novembre (rang
     // 36, sur précaution / innovation).
     const x = await joueur('Eli', 5, [[2, 1], ...tout('EM', 34).slice(1), ...tout('P', 31, 1), [35, 0], [42, 0]]);
     // Répondre ouvert à 17h58 ; sa première lecture, à 18h05, annonce l'égalité.
@@ -261,7 +261,7 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
   });
 
   test('le même dimanche, une tension d’avant qui n’est plus nette sort aussi de la liste d’avant ; sans son droit, l’écriture échoue sans rien casser (Fanny)', async () => {
-    // Sécurité : huit réponses (rangs 1 à 33), annoncée le 8 novembre. Égalité : neuf (rangs 2 à 39), annoncée le 15. Le 15
+    // Sécurité : huit réponses (rangs 1 à 33), annoncée le 22 novembre. Égalité : neuf (rangs 2 à 39), annoncée le 29. Le 29
     // au soir, sa réponse du rang 33 sort de son portrait, comme le ferait une correction d'étiquette entre le dimanche
     // 18h et la relecture (Juridique, 24 décembre, partie 4) : sécurité n'est plus nette. Sa relecture garde la même
     // phrase, retire sécurité des deux listes, et la liste d'avant reste parmi les annoncées.
@@ -289,7 +289,7 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
   });
 
   test('un premier dimanche qui donne « Cette semaine, … » : rien n’est annoncé, les deux listes sont vides (Gil)', async () => {
-    // Deux réponses sur égalité / mérite dans la semaine du 8 novembre (rangs 30 et 34), aucun curseur net.
+    // Deux réponses sur égalité / mérite dans la semaine du 22 novembre (rangs 30 et 34), aucun curseur net.
     const x = await joueur('Gil', 7, [[30, 0], [34, 0], [35, 0]]);
     assert.equal(await x.lire(36), typographier('Cette semaine, entre égalité et mérite, tu as le plus souvent choisi l’égalité.'));
     assert.deepEqual(await x.gardee(), ligne(36, 0, 0));
