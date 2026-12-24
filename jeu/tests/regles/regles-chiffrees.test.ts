@@ -564,11 +564,13 @@ describe('Règle 10 · 18h : l’avis du cercle', () => {
   });
   // D-130 point 3 (modifie la règle 10) : « aussi » quand le côté du milieu est celui du vote de l'Assemblée ; « lui »
   // sinon ; « était partagé » ne change pas. Le côté, les comptes et le milieu ne dépendent jamais du vote.
-  test('la phrase : « aussi » du côté du vote, « lui » de l’autre côté, « partagé » inchangé', () => {
+  // Les six cas (Game design) : « aussi » adopté, « aussi » rejeté, « lui » adopté, « lui » rejeté, « partagé » sous un
+  // texte adopté, « partagé » sous un texte rejeté ; puis des cas de bord (un cercle d'un seul avis, un milieu neutre).
+  test('la phrase : « aussi » du côté du vote, « lui » de l’autre côté, « partagé » inchangé (les six cas)', () => {
     const cas: [readonly (1 | 2 | 3 | 4 | 5)[], 'adopte' | 'rejete', string, boolean][] = [
       [[4, 4, 5, 1], 'adopte', "Ton cercle aussi l'aurait adopté.", true],
-      [[4, 4, 5, 1], 'rejete', "Ton cercle, lui, l'aurait adopté.", false],
       [[1, 2, 2, 5], 'rejete', "Ton cercle aussi l'aurait rejeté.", true],
+      [[4, 4, 5, 1], 'rejete', "Ton cercle, lui, l'aurait adopté.", false],
       [[1, 2, 2, 5], 'adopte', "Ton cercle, lui, l'aurait rejeté.", false],
       [[2, 2, 4, 4], 'adopte', 'Ton cercle, lui, était partagé.', false],
       [[2, 2, 4, 4], 'rejete', 'Ton cercle, lui, était partagé.', false],
@@ -583,6 +585,33 @@ describe('Règle 10 · 18h : l’avis du cercle', () => {
       const b = avisDuCercle(niveaux, vote === 'adopte' ? 'rejete' : 'adopte');
       assert.deepEqual([b?.comptes, b?.milieu, b?.ligne], [a?.comptes, a?.milieu, a?.ligne], `${niveaux.join(',')} : le vote ne change que la phrase`);
     }
+  });
+  // Back-end (regle-10-aussi-vote-backend.md, partie 3, contrainte 4) : pour chaque milieu possible et les deux issues,
+  // « aussi » porte toujours le verbe de l'issue, et « lui » toujours l'autre. Tous les cercles de 3 à 7 réponses (tous
+  // les multiensembles de niveaux) : ils atteignent les quinze milieux possibles, cinq réponses seules et dix paires.
+  test('pour chaque milieu possible et les deux issues : « aussi » porte le verbe de l’issue, « lui » l’autre', () => {
+    const verbe = { adopte: 'adopté', rejete: 'rejeté' } as const;
+    const milieux = new Set<string>();
+    const cercles = (n: number, de: number): (1 | 2 | 3 | 4 | 5)[][] => (n === 0 ? [[]]
+      : ([1, 2, 3, 4, 5] as const).filter((x) => x >= de).flatMap((x) => cercles(n - 1, x).map((r) => [x, ...r])));
+    let vus = 0;
+    for (let n = 3; n <= 7; n++) {
+      for (const niveaux of cercles(n, 1)) {
+        for (const vote of ['adopte', 'rejete'] as const) {
+          const a = avisDuCercle(niveaux, vote);
+          assert.ok(a !== null);
+          milieux.add(a.milieu.join('-'));
+          const autre = vote === 'adopte' ? 'rejete' : 'adopte';
+          const attendue = a.ligne === 'partage' ? 'Ton cercle, lui, était partagé.'
+            : a.ligne === vote ? `Ton cercle aussi l'aurait ${verbe[vote]}.` : `Ton cercle, lui, l'aurait ${verbe[autre]}.`;
+          assert.equal(a.phrase, attendue, `${niveaux.join(',')} ${vote}`);
+          assert.equal(a.aussi, a.ligne === vote, `${niveaux.join(',')} ${vote}`);
+          vus += 1;
+        }
+      }
+    }
+    assert.equal(milieux.size, 15, [...milieux].sort().join(' '));
+    assert.ok(vus > 1000);
   });
 });
 

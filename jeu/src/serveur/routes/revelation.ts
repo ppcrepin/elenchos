@@ -679,7 +679,11 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
       for (const k of cercles) {
         if (!montre(k)) continue;
         // Règle 10 et D-065, point 4 : les membres actuels qui l'étaient déjà à la fermeture, réponses en retard comprises.
-        // La phrase dit « aussi » quand le cercle penche du côté du vote que l'écran écrit au-dessus (D-130 point 3).
+        // La phrase dit « aussi » quand le cercle penche du côté du vote que l'écran écrit au-dessus (D-130 point 3). Elle
+        // lit `texte.vote.issue`, le champ même que `voteAffiche` écrit (« Texte adopté. », « Texte rejeté. »), du même
+        // `texte`, dans ce même calcul : le dernier vote enregistré, à chaque lecture, jamais une version datée
+        // (`texteAu` n'y sert pas), et rien n'en est rangé en base (Back-end, regle-10-aussi-vote-backend.md, partie 3 ;
+        // tests/socle/avis-du-cercle.test.ts).
         const niveaux = k.membres.filter((m) => m.arrive.getTime() < fermeture.getTime())
           .map((m) => reponses.get(m.joueur)?.niveau).filter((n): n is Niveau => n !== undefined);
         const a = avisDuCercle(niveaux, texte.vote.issue);
