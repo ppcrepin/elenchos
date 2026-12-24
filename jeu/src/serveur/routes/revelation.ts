@@ -734,12 +734,24 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     // 6. Le dimanche, la phrase de la semaine, pour lui seul, ajoutée à une révélation qui a déjà une étape (en-tête).
     // Sa lecture se garde à chaque lecture qui montre la révélation, dès 18h, phrase ou non : la première garde la ligne
     // de ce dimanche, les suivantes ses `nettes` seules (../badges.ts ; revue du lot 3, second tour, constat 1 ; Game
-    // design, 23 décembre).
+    // design, 23 décembre). Derrière un point de reprise, comme les tempéraments : si elle échoue (un droit retiré par un
+    // code d'avant qui a démarré après celui-ci, une erreur 42501), la révélation est servie, la ligne ne bouge pas, et le
+    // journal reçoit une ligne sans identifiant ; relue, la phrase reste la même. Un interblocage ou une place effacée
+    // remonte, et la lecture se rejoue (constats 2 et 6).
     if (dimanche && o.badges && etapes.length > 0) {
       const ph = await phraseDuDimanche(c, cle(), joueur, jour);
       if (ph.garde !== null && o.besoins) o.besoins.phrase = true;
       if (ph.garde !== null && figer) {
-        await c.query(ph.garde.texte, [...ph.garde.valeurs]);
+        await c.query('SAVEPOINT lecture_gardee');
+        try {
+          await c.query(ph.garde.texte, [...ph.garde.valeurs]);
+          await c.query('RELEASE SAVEPOINT lecture_gardee');
+        } catch (e) {
+          await c.query('ROLLBACK TO SAVEPOINT lecture_gardee');
+          const code = codeSql(e);
+          if (code !== null && REJOUABLES.has(code)) throw e;
+          d.journal.ecrire({ evenement: 'erreur', erreur: `lecture_gardee:${typeErreur(e)}` });
+        }
       }
       if (ph.phrase !== null) etapes.push({ id: 'phrase', type: 'phrase_semaine', phrase: typographier(ph.phrase), curseur: ph.curseur });
     }

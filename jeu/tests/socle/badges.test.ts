@@ -17,7 +17,7 @@
 //   rapport à la lecture du dimanche d'avant ; le portrait encore flou, sans curseur ; pas de phrase quand rien ne
 //   s'applique ; jamais une révélation pour la phrase seule ; la lecture gardée (`portrait_dimanche`) dès la première
 //   lecture qui montre la révélation, même avant 18h11, puis ses tensions nettes seules ; sans redite le dimanche
-//   suivant (Nora, Malik, Hugo : Game design, 23 décembre) ;
+//   suivant (Nora, Malik, Hugo : Game design, 23 décembre) ; derrière un point de reprise (un droit retiré) ;
 // - les lectures ne changent rien, une fois le dimanche figé ;
 // - vu annoncé (`ceQueLeJoueurAVu`, en une lecture ; `aVuLAnnonce` ; Game design, 23 décembre, partie 4 ; D-115 point
 //   22) : chaque titre, et la semaine des titres passés, même avec seulement une surprise ou un Sans-Faute ; ce que la
@@ -34,7 +34,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
-import { enTransaction } from '../../src/base/connexion.ts';
+import { enTransaction, nomRole } from '../../src/base/connexion.ts';
 import type { EtapeRevelation, FichierTextes, Revelation, Visage } from '../../src/contrat.ts';
 import { F } from '../../src/regles/fraction.ts';
 import { curseurDepuis } from '../../src/regles/portrait.ts';
@@ -938,7 +938,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     });
   });
 
-  describe('la lecture gardée de la phrase, dès la première lecture qui montre la révélation (second tour, constat 1 ; Game design, 23 décembre)', () => {
+  describe('la lecture gardée de la phrase, dès la première lecture qui montre la révélation (second tour, constats 1 et 2 ; Game design, 23 décembre)', () => {
     // Chacun dans son cercle, avec deux membres qui ne répondent jamais (le cercle dort, comme celui de Lou) : sa
     // révélation existe parce qu'il a répondu au texte révélé. Les textes T04 à T17 portent sur sécurité / liberté ; huit
     // sécurités font un curseur net (W ≥ 8), sept ne suffisent pas. Le 1er novembre, ses six réponses de la semaine (T12
@@ -946,6 +946,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     // qu'au 25 octobre : la redite.
     const NETTE = typographier('Entre sécurité et liberté, tu choisis le plus souvent la sécurité.');
     const SEMAINE = typographier('Cette semaine, entre sécurité et liberté, tu as le plus souvent choisi la sécurité.');
+    const ecrites = (motif: string) => s.journal.filter((l) => l.includes(motif)).length;
     const lecteur = async (nom: string, i: number, k: readonly number[]) => {
       for (const [m, rond] of [['Muet1', 'M'], ['Muet2', 'N']] as const) J[m] ??= await nouveauJoueur(base, `${m}-T3`, rond);
       J[nom] = await nouveauJoueur(base, `${nom}-T3`, 'L');
@@ -1063,6 +1064,42 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       } finally {
         await sans.fin();
         await avec.fin();
+      }
+    });
+
+    test('un droit retiré sur nettes_avant (un code d’avant qui a démarré après celui-ci) : la révélation est servie, une ligne au journal, la phrase reste la même', async () => {
+      const x = await lecteur('Olga', 6, rangs(1, 8));
+      const role = nomRole('jeu');
+      await base.admin.query(`REVOKE UPDATE (nettes_avant) ON portrait_dimanche FROM ${role}`);
+      try {
+        // Sans ligne, la première lecture la garde quand même : l'insertion ne demande pas ce droit.
+        s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 5));
+        assert.equal(await x.texte(), NETTE);
+        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 1, avant: 0 }]);
+        await x.repondre(SEMAINE_DU_1ER);
+        // Une ligne d'un dimanche d'avant : la remplacer demande ce droit. 42501 ; la révélation est servie, avec ses titres.
+        const avant = ecrites('"erreur":"lecture_gardee:42501"');
+        s.horloge.regler(A_PARIS(DIMANCHE_2, 18, 15));
+        assert.equal(await x.texte(), SEMAINE);
+        assert.equal(ecrites('"erreur":"lecture_gardee:42501"') - avant, 1);
+        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 1, avant: 0 }], 'la ligne ne bouge pas');
+        assert.deepEqual((await base.admin.query('SELECT titres_calcules AS f FROM journee_cercle WHERE cercle_id = $1 AND jour = $2',
+          [x.cercle.id, DIMANCHE_2])).rows, [{ f: true }], 'les titres se figent quand même');
+        // Relue : la même phrase, et un nouvel essai.
+        s.horloge.regler(A_PARIS(DIMANCHE_2, 18, 20));
+        assert.equal(await x.texte(), SEMAINE);
+        assert.equal(ecrites('"erreur":"lecture_gardee:42501"') - avant, 2);
+        await base.admin.query(`GRANT UPDATE (nettes_avant) ON portrait_dimanche TO ${role}`);
+        // Le droit rendu : la ligne passe à ce dimanche, la phrase ne change pas.
+        s.horloge.regler(A_PARIS(DIMANCHE_2, 18, 30));
+        assert.equal(await x.texte(), SEMAINE);
+        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_2, nettes: 1, avant: 1 }]);
+        assert.equal(ecrites('"erreur":"lecture_gardee:42501"') - avant, 2);
+        const lignes = s.journal.filter((l) => l.includes('lecture_gardee')).join('');
+        for (const v of [n('Olga').id, n('Olga').pseudo, x.cercle.id]) assert.ok(!lignes.includes(v), v);
+      } finally {
+        await base.admin.query(`GRANT UPDATE (nettes_avant) ON portrait_dimanche TO ${role}`);
+        await x.fin();
       }
     });
   });
