@@ -18,6 +18,9 @@
 //   réponse, la tension n'était pas nette : redite, même passée de l'autre côté (le Hugo de Game design, précision de
 //   Back-end) ; sans elle, la tension était nette mais de centre exactement 1/2 : redite, le côté n'est pas regardé (Vera ;
 //   revue du lot 3, huitième tour, constat 2) ; une réponse en retard sur une autre tension ne fait rien taire (Ugo) ;
+//   seule la réponse en retard de ce dimanche compte : une réponse en retard d'un jour plus ancien ne fait rien taire
+//   (Wil), et ne sort pas du portrait sans elle quand le dimanche en a une (Xavier) ; revue du lot 3, neuvième tour,
+//   constat 4 ;
 // - une tension annoncée à 18h qui n'est plus nette à la relecture : aucune autre n'est annoncée ce dimanche-là (Kim) ;
 // - « encore flou » à 18h05, puis une réponse en retard : relue, la révélation n'a plus de phrase, et sa reprise tient
 //   (Léa) ;
@@ -517,6 +520,40 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
     assert.equal(await x.lire(43, 21), LIBERTE);
     assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
+  });
+
+  /** Marque comme donnée en retard la réponse déjà rangée de ce joueur au texte de rang k (règle 6 : le jour où ce texte
+   *  se fermait, de 18h à 18h10). */
+  const marquerEnRetard = (nom: string, k: number) =>
+    base.admin.query("UPDATE reponse SET en_retard = true WHERE joueur_id = $1 AND texte_id = $2 AND moment = 'jour'", [n(nom).id, T(k)]);
+
+  test('une réponse en retard d’un jour plus ancien ne fait rien taire : sans réponse en retard ce dimanche, la relecture redit la tension (Wil ; revue du lot 3, neuvième tour, constat 4)', async () => {
+    // La sonde de la revue : les réponses de Théo, plus une sécurité au rang 43, le texte du dimanche, donnée à l'heure.
+    // W = 9,5, c = 6,5 / 13,5 = 0,48 : la sécurité, annoncée à 18h05. La sécurité du rang 19 avait été donnée en retard,
+    // le jour où ce texte se fermait. Ce dimanche, aucune réponse en retard : relue à 21h, la phrase redit la sécurité.
+    // Sans elle, le portrait serait à 0,52, la liberté : la garde qui la prendrait pour celle du dimanche se tairait.
+    const x = await joueur('Wil', 21, [...PRES_DU_MILIEU, [43, 0]]);
+    await marquerEnRetard('Wil', 19);
+    assert.equal(await x.lire(43), NETTE.S);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
+    assert.equal(await x.lire(43, 21), NETTE.S);
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
+  });
+
+  test('deux réponses en retard, une d’un jour plus ancien et celle de ce dimanche : le portrait sans réponse en retard ne retire que celle du dimanche ; la relecture redit la tension (Xavier ; constat 4)', async () => {
+    // Le dimanche 13 décembre (rang 57) porte sur la sécurité. Les réponses de Théo (rangs 1 à 38, la liberté à 0,52),
+    // plus une sécurité au rang 47, donnée en retard le jour où ce texte se fermait : W = 9,5, c = 0,48, la sécurité,
+    // annoncée à 18h05. Sa réponse en retard au texte du dimanche, à 18h08, vers la sécurité : W = 10,5, c = 6,5 / 14,5.
+    // Sans elle, la sécurité, du même côté : relue à 21h, la phrase la redit. Sans les deux réponses en retard, la
+    // liberté : la garde qui les retirerait toutes deux se tairait.
+    const x = await joueur('Xavier', 22, [...PRES_DU_MILIEU.filter(([k]) => k !== 42), [47, 0], [56, 0]]);
+    await marquerEnRetard('Xavier', 47);
+    await ouvrir('Xavier', 57);
+    assert.equal(await x.lire(57), NETTE.S);
+    assert.deepEqual(await x.gardee(), ligne(57, BIT.S, 0));
+    await enRetard('Xavier', 57, 0);
+    assert.equal(await x.lire(57, 21), NETTE.S);
+    assert.deepEqual(await x.gardee(), ligne(57, BIT.S, 0));
   });
 
   test('une réponse en retard sur une autre tension ne fait rien taire : la relecture redit la tension (Ugo)', async () => {
