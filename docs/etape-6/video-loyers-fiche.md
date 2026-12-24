@@ -6,6 +6,8 @@
 
 *Deuxième version, même jour (D-133 point 3 ; `rapports/video-barre-2-construit.md`) : le cercle penche vers Favorable. Les lignes marquées « deuxième version » sont mises à jour. Relectures : Direction artistique (`rapports/video-barre-2-da.md`), Juridique (`rapports/video-barre-2-juridique.md`) et Cohérence (`rapports/video-barre-2-coherence.md`), puis le Vérificateur (`rapports/video-barre-2-verificateur.md`). Un seul Très favorable reste : avec deux, le mot serait aussi « Favorable » (D-134), mais le trait tomberait à la jointure de deux morceaux.*
 
+*Troisième version, même jour (D-135, demandée par le porteur) : la légende « Chaque jour, un vrai texte / de l'Assemblée. » devient « Chaque jour, / une proposition de loi. » ; le cercle compte huit réponses, et la barre a ses cinq nuances. Les lignes marquées « troisième version » sont mises à jour. Relectures : Direction artistique (`rapports/video-barre-3-da.md`), Cohérence (`rapports/video-barre-3-coherence.md`), Juridique et le Vérificateur (`rapports/video-barre-3-verificateur.md`).*
+
 *Les noms des orateurs figurent ici pour le registre et les vérifications. Aucun n'apparaît dans la vidéo.*
 
 ## 1. Ce que montre la vidéo
@@ -33,10 +35,13 @@
 | Inès | Très favorable | 2 | Carte 1 de Deviner, révélée à 18h (« C'était Inès. ») |
 | Carte 2 (Marie ou Hugo) | Défavorable | 3 | Carte 2 de Deviner |
 | Carte 3 (l'autre) | Favorable (*deuxième version* ; Très défavorable dans la première) | cachée (l'outil ne la montre pas ; ce serait une raison « pour » ; la 4 dans la première) | Carte 3 de Deviner : « Favorable · raison cachée » |
+| Quatre proches sans carte (*troisième version*) | Très défavorable, Neutre, Favorable, Très favorable | aucune raison montrée | La barre seulement |
 
 *24 décembre* : la barre de l'avis du cercle montre aussi les quatre avis, de 50,0 à 58,0 s : un morceau par position, long selon le nombre de proches. Dans la deuxième version, trois morceaux pour quatre personnes.
 
 *24 décembre, deuxième version (D-133 point 3, demandée par le porteur ; `rapports/video-barre-2-construit.md`)* : la carte 3 passe de « Très défavorable » à « Favorable ». Elle affiche « Favorable · raison cachée » dans Deviner (29,40 à 38,88 s). Sa raison reste cachée : l'outil ne la montre pas ; ce serait une raison « pour ». Les quatre avis deviennent (4, 5, 2, 4). Les comptes sont [0, 1, 0, 2, 1], et le milieu est Favorable : la barre a trois morceaux, un quart Défavorable, la moitié Favorable, un quart Très favorable, et « Favorable » s'écrit seul sous le trait. Calculé par `avisDuCercle`. Avec ce cercle, la ligne du cercle serait « Ton cercle aussi l'aurait adopté. » (D-130 point 3, texte adopté) ; elle n'est toujours pas dans la vidéo. L'outil, lui, calcule encore « Ton cercle, lui, l'aurait adopté. » : « aussi » n'est pas construit dans le jeu (`rapports/video-barre-2-construit.md`, limite 5). Cette ligne reste hors de la vidéo.
+
+*24 décembre, troisième version (D-135)* : le cercle compte huit réponses, les quatre ci-dessus et quatre proches qui ne sont sur aucune carte (Très défavorable, Neutre, Favorable, Très favorable). Les huit avis sont (4, 5, 2, 4, 1, 3, 4, 5). Les comptes sont [1, 1, 1, 3, 2]. Les deux réponses du milieu sont Favorable : la barre a ses cinq morceaux, le trait tombe dans le morceau Favorable (x 540, dans 447–728), et « Favorable » s'écrit dessous. *Raccourci de la vidéo* : dans le jeu, Deviner proposerait les visages des sept autres membres ; la vidéo en garde trois (Marie, Hugo, Inès), pour rester lisible. La légende « Chaque jour, une proposition de loi. » est exacte pour ce texte, déposé par un député (partie 5), mais c'est un raccourci pour le jeu, qui sert aussi des projets de loi et d'autres scrutins (`docs/projet.md` §8).
 
 *Écart à la fiche révisée* : elle mettait la raison 4 sur la carte 2 et cachait la 3. La nouvelle raison 4 (74 signes) prend trois lignes sur la carte, et la carte 3 passe alors en partie sous « Valider ». Les deux raisons ont donc été échangées. L'avis du cercle ne dépend que des avis : il ne change pas.
 
@@ -182,6 +187,8 @@ D'après le texte adopté n° 368, « adopté sans modification, en deuxième le
   - fidélité des lignes 2 et 3, des raisons 1 et 4 et de la mention : fidèle, aucune correction nécessaire (`rapports/video-loyers-fidelite-3.md`) ;
   - lecture à l'aveugle de la version finale (`rapports/video-loyers-aveugle-3.md`) : globalement neutre ; tension retrouvée ; raison 1 rangée « l'État », sûr ; clarté 3,5 sur 5 pour un lecteur de 15 ans.
 
+*Troisième version (24 décembre)* : **D-135** modifie D-133 point 3 (cinq morceaux, et non trois), la précision sous D-133 point 3 et D-134 point 6 (deux Très favorable au lieu d'un). Les garde-fous de Juridique tiennent : le cercle n'est pas unanime, la carte « Défavorable » reste, aucune phrase n'oppose deux proches.
+
 ## 9. Limites
 
 1. **Relectures** : la fidélité et la lecture à l'aveugle de la version finale sont faites (partie 8). Ce qui reste de la lecture à l'aveugle, sans correction : la ligne 3 est la plus obscure ; « À Paris, Lyon ou Lille » peut se lire comme une liste ; « un nouveau bail » laisse ouverte la question des loyers en cours ; le texte ne dit pas que l'encadrement s'arrêterait sans prolongation ; les raisons 3 et 4 sont les plus proches. Les mots « encadrement des loyers », « bail », « rendement », « épargnant » et « arrêt sec » peuvent bloquer un lecteur de 15 ans.
@@ -190,4 +197,4 @@ D'après le texte adopté n° 368, « adopté sans modification, en deuxième le
 4. **Pour le public**, Juridique préfère « jusqu'en novembre 2028 » (88 signes) à « jusqu'en 2028 ». Sans objet tant que la vidéo reste en famille.
 5. **La raison 4 a gardé le pôle « aucun »** de la fiche révisée, alors que la lecture à l'aveugle la range « le privé », probable. Sans effet sur la vidéo : aucun proche ne la donne à l'écran (dans la deuxième version, plus aucun ne la porte), et la phrase du jour vient de la raison 1.
 
-*Renvois : D-070, D-071, D-076 point 2, D-080, D-085 point 2, D-090, D-091, D-093, D-098 point 3, D-102 ; `rapports/video-loyers-coherence.md` ; `docs/etape-6/tensions.md` (A.7, E2) ; `rapports/video-clivant-juridique.md` (partie 4, conditions 4 à 8) ; `rapports/video-loyers-fiche-revisee.md`, `video-loyers-fidelite-2.md`, `video-loyers-fidelite-3.md`, `video-loyers-aveugle-2.md`, `video-loyers-aveugle-3.md`, `video-loyers-juridique.md`. Le 24 décembre : D-128, D-130, D-132, D-133, D-134 ; `video-barre-construit.md`, `video-barre-da.md`, `video-barre-coherence.md`, `video-barre-juridique.md`, `video-barre-2-construit.md`, `video-barre-2-da.md`, `video-barre-2-coherence.md`, `video-barre-2-juridique.md`.*
+*Renvois : D-070, D-071, D-076 point 2, D-080, D-085 point 2, D-090, D-091, D-093, D-098 point 3, D-102 ; `rapports/video-loyers-coherence.md` ; `docs/etape-6/tensions.md` (A.7, E2) ; `rapports/video-clivant-juridique.md` (partie 4, conditions 4 à 8) ; `rapports/video-loyers-fiche-revisee.md`, `video-loyers-fidelite-2.md`, `video-loyers-fidelite-3.md`, `video-loyers-aveugle-2.md`, `video-loyers-aveugle-3.md`, `video-loyers-juridique.md`. Le 24 décembre : D-128, D-130, D-132, D-133, D-134, D-135 ; `video-barre-construit.md`, `video-barre-da.md`, `video-barre-coherence.md`, `video-barre-juridique.md`, `video-barre-2-construit.md`, `video-barre-2-da.md`, `video-barre-2-coherence.md`, `video-barre-2-juridique.md`.*
