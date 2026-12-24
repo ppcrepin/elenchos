@@ -259,6 +259,63 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     assert.deepEqual(await titresEnBase(NOUVEAU.id, JEUDI), []);
   });
 
+  test('la marque restée sur Le Pas de Côté d’un cercle quitté puis retrouvé le même soir cède aux badges des autres cercles (troisième tour, C)', async () => {
+    // Quentin : dix sécurités, puis une liberté à T14, comme Thomas : Le Pas de Côté, révélé jeudi, dans P1 et P2. Rina, qui
+    // a répondu à T14, est arrivée dans P1, puis dans P2.
+    const P1 = { id: '00000000-0000-4000-8000-0000000a4c01', nom: 'P1-T3' };
+    const P2 = { id: '00000000-0000-4000-8000-0000000b4c02', nom: 'P2-T3' };
+    for (const [nom, rond] of [['Rina', 'R'], ['Quentin', 'Q']] as const) J[nom] ??= await nouveauJoueur(base, `${nom}-T3`, rond);
+    const places = new Map<string, string>();
+    const entrer = async (k: { id: string }, nom: string, arrivee: Date) => {
+      const r = await base.admin.query<{ id: string }>(
+        'INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, false, $4) RETURNING id',
+        [k.id, n(nom).id, n(nom).rond, arrivee]);
+      places.set(`${k.id}:${nom}`, (r.rows[0] as { id: string }).id);
+    };
+    const repondre = async (nom: string, l: readonly (readonly [number, typeof SECURITE | typeof LIBERTE])[]) => {
+      for (const [k, x] of l) {
+        await base.admin.query("INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, $2, 'jour', $3, $4)",
+          [n(nom).id, T(k), chiffrerReponse(CLE_REPONSES_TEST, n(nom).id, T(k), x as never), n(nom).consentement]);
+      }
+    };
+    const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
+      config: s.config, verificateur: null, journal: creerJournal(() => {}) });
+    const b = (k: { id: string }) => `b-${k.id}-pas_de_cote`;
+    const badgesMontres = async () => ids(await revelation('Rina')).filter((x) => x.startsWith('b-'));
+    const signal = async (id: string) =>
+      assert.deepEqual((await appel('Rina', 'POST', '/api/revelation/etape', { etape: id, jour: JEUDI })).json.donnees, { note: true });
+    const marque = async () => (await base.admin.query<{ etape: string }>(
+      'SELECT etape FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Rina').id, JEUDI])).rows[0]?.etape;
+    try {
+      for (const [i, k] of [P1, P2].entries()) {
+        await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [k.id, k.nom]);
+        await entrer(k, 'Rina', new Date(Date.UTC(2026, 9, 5, 14, i)));
+        await entrer(k, 'Quentin', new Date(Date.UTC(2026, 9, 5, 15, i)));
+      }
+      await repondre('Quentin', [...rangs(1, 10).map((k) => [k, SECURITE] as const), [11, LIBERTE]]);
+      await repondre('Rina', [[11, SECURITE]]);
+      s.horloge.regler(A_PARIS(JEUDI, 18, 30));
+      assert.deepEqual(await badgesMontres(), [b(P1), b(P2)]);
+      await signal(b(P1));
+      // Elle quitte P1, et y revient le même soir : arrivée après la fermeture de T14, rien de P1 ne se montre plus, et P1
+      // passe au dernier rang.
+      await commeJoueur(base, n('Rina').id, (c) => c.query('DELETE FROM membre WHERE id = $1', [places.get(`${P1.id}:Rina`)]), undefined, A_PARIS(JEUDI, 18, 35));
+      await entrer(P1, 'Rina', A_PARIS(JEUDI, 18, 36));
+      const t = A_PARIS(JEUDI, 18, 37);
+      s.horloge.regler(t);
+      assert.deepEqual(await badgesMontres(), [b(P2)]);
+      await signal(b(P2));
+      // Avant : la marque restait sur P1, et Le Pas de Côté de P2, montré, n'était jamais vu.
+      assert.equal(await marque(), b(P2));
+      const vu = await commeJoueur(base, n('Rina').id, (c) => rev.ceQueLeJoueurAVu(c, n('Rina').id, t), undefined, t);
+      assert.equal(vu.annonce(P2.id, JEUDI, 'pas_de_cote'), true);
+    } finally {
+      await base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1', [n('Rina').id]);
+      await base.admin.query('DELETE FROM reponse WHERE joueur_id = ANY ($1::uuid[])', [[n('Rina').id, n('Quentin').id]]);
+      await base.admin.query('DELETE FROM cercle WHERE id = ANY ($1::uuid[])', [[P1.id, P2.id]]);
+    }
+  });
+
   test('vendredi : il vit comme un titre, sous le visage dans Le Cercle', async () => {
     s.horloge.regler(A_PARIS(VENDREDI, 10));
     const r = await appel('Marie', 'POST', '/api/cercle/voir', { cercle: FAMILLE.id });

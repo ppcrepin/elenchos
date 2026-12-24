@@ -546,6 +546,8 @@ type Calcul = {
   readonly jour: string; readonly revelation: Revelation | null; readonly fin: boolean; readonly cercles: readonly string[];
   /** La marque gardée, telle quelle (`reprise_revelation`). */
   readonly vue: string | null;
+  /** Les cercles où Le Pas de Côté peut se montrer : ceux où l'avis se montre (règle 14). Calculés sans `badges`. */
+  readonly pasDeCoteIci: ReadonlySet<string>;
 };
 
 export type OptionsRevelation = {
@@ -586,7 +588,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     const cercles = await lireMesCercles(c, joueur);
     const reprise = (await c.query<{ etape: string }>('SELECT etape FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [joueur, jour])).rows[0]?.etape ?? null;
     const ids = cercles.map((k) => k.id);
-    if (cercles.length === 0) return { jour, revelation: null, fin: false, cercles: ids, vue: reprise };
+    if (cercles.length === 0) return { jour, revelation: null, fin: false, cercles: ids, vue: reprise, pasDeCoteIci: new Set() };
     const texte = await texteDuJour(c, jourTexte);
     const etapes: EtapeRevelation[] = [];
     const personnes = [...new Set(cercles.flatMap((k) => k.membres.map((m) => m.joueur)))];
@@ -655,10 +657,12 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     const voteEtAuteurs = texte !== null && (avecCartes.size > 0 || maReponse !== null);
     /** Le Pas de Côté de chaque cercle où l'avis se montre (règle 14, ../badges.ts). */
     const pasDeCote = new Map<string, readonly string[]>();
+    const pasDeCoteIci = new Set<string>();
     if (texte !== null && voteEtAuteurs) {
       const avis: { cercle: CercleCourt; avis: AvisCercle }[] = [];
       // Montré à qui était membre à la fermeture, ou a deviné ce texte ici (en-tête).
       const montre = (k: CercleLu) => k.monArrivee.getTime() < fermeture.getTime() || avecCartes.has(k.id);
+      for (const k of cercles) if (montre(k)) pasDeCoteIci.add(k.id);
       // Le Pas de Côté d'abord, cercle par cercle dans l'ordre des verrous (`parCercle`).
       if (o.badges) {
         for (const k of parCercle(cercles.filter(montre))) {
@@ -757,7 +761,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
       if (ph.phrase !== null) etapes.push({ id: 'phrase', type: 'phrase_semaine', phrase: typographier(ph.phrase), curseur: ph.curseur });
     }
 
-    if (etapes.length === 0) return { jour, revelation: null, fin: false, cercles: ids, vue: reprise };
+    if (etapes.length === 0) return { jour, revelation: null, fin: false, cercles: ids, vue: reprise, pasDeCoteIci };
     return {
       jour,
       cercles: ids,
@@ -769,6 +773,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
       },
       fin: reprise === 'fin',
       vue: reprise,
+      pasDeCoteIci,
     };
   }
 
@@ -948,10 +953,13 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
             if (posee.rowCount === 0) {
               const gardee = (await c.query<{ etape: string }>(
                 'SELECT etape FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2 FOR UPDATE', [ctx.session.joueur, r.jour])).rows[0]?.etape;
-              // Cette lecture ne calcule pas Le Pas de Côté (`SANS_ECRIRE`) : le sien se prend à son rang, comme avant ; « vu »
-              // (`ceQueLeJoueurAVu`) le sait, lui.
+              // Cette lecture ne calcule pas Le Pas de Côté (`SANS_ECRIRE`) : le sien se prend à son rang s'il peut se montrer
+              // dans son cercle (`pasDeCoteIci`), sinon avant tous les cercles, comme une étape absente ; « vu »
+              // (`ceQueLeJoueurAVu`) le calcule, lui. Ainsi la marque restée sur Le Pas de Côté d'un cercle quitté puis
+              // retrouvé le même soir cède aux badges des autres cercles (troisième tour, C).
               const ici = new Set(r.revelation.etapes.map((x) => x.id));
-              if (gardee !== undefined && remplaceLaMarque(e.etape, gardee, r.cercles, (id) => ici.has(id) || id.endsWith('-pas_de_cote'))) {
+              const presente = (id: string) => ici.has(id) || (id.endsWith('-pas_de_cote') && r.pasDeCoteIci.has(cercleDeLEtape(id) ?? ''));
+              if (gardee !== undefined && remplaceLaMarque(e.etape, gardee, r.cercles, presente)) {
                 await c.query('UPDATE reprise_revelation SET etape = $3 WHERE joueur_id = $1 AND jour = $2', [ctx.session.joueur, r.jour, e.etape]);
               }
             }
