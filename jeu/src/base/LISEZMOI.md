@@ -108,16 +108,17 @@ Le test d'effacement prouve la base : après « Tout effacer », une lecture bru
 
 ## Restaurer une sauvegarde : lire les journaux des effacements et des départs d'abord
 
-Une restauration remplace toute la base par une copie plus ancienne, **journaux compris** : les effacements (« Tout effacer », joueurs provisoires effacés par le ménage) et les départs (« Quitter ») faits depuis la copie seraient perdus deux fois, dans les données et dans les journaux (Juridique, correction 11 ; P-32 ; pour les départs, `docs/etape-6/rapports/qui-duree-droits-forme-juridique.md`, partie 1.4, point 3). L'ordre est donc imposé :
+Une restauration remplace toute la base par une copie plus ancienne, **journaux compris** : les effacements (« Tout effacer », joueurs provisoires effacés par le ménage) et les départs (« Quitter ») faits depuis la copie seraient perdus deux fois, dans les données et dans les journaux ; les cercles effacés depuis la copie reviendraient aussi (Juridique, correction 11 ; P-32 ; pour les départs, `docs/etape-6/rapports/qui-duree-droits-forme-juridique.md`, partie 1.4, point 3). L'ordre est donc imposé :
 
 Les gestes sont écrits dans `src/serveur/restauration.ts`.
 
-1. **Avant de restaurer**, lire les deux journaux de la base actuelle, sous le rôle propriétaire, seule règle qui les montre (`lireLesJournaux` : `effacement` et `depart`). Les garder hors de la base, le temps de l'opération.
+1. **Avant de restaurer**, lire les deux journaux de la base actuelle, sous le rôle propriétaire, seule règle qui les montre (`lireLesJournaux` : `effacement` et `depart`), et les numéros de ses cercles, sous le module du ménage, qui les voit tous (`lireLesCerclesEnService` : des identifiants seuls). Les garder hors de la base, le temps de l'opération.
 2. Restaurer la copie.
 3. **Rejouer, les effacements d'abord** :
    - `rejouerLesEffacements` : chaque ligne du journal des effacements revient avec sa date d'origine, puis le joueur est effacé comme par « Tout effacer » (`effacerJoueurs`, `effacement.ts`) ;
-   - puis `rejouerLesDeparts` : chaque ligne du journal des départs revient avec sa date d'origine, sauf celle d'un joueur effacé, et chaque départ est refait comme « Quitter », au nom du joueur, si la copie restaurée contient la place notée, cette place-là seulement (un joueur revenu par un lien après son départ a une autre place, qui reste) ; un cercle resté sans membre part avec son histoire, l'interrupteur des cercles vides allumé (`src/base/effacement.ts`).
-4. Vérifier qu'il ne reste rien de chaque effacé (`restesDuJoueur`), et que chaque partant n'est plus dans le cercle qu'il a quitté. Puis effacer les listes gardées en 1.
+   - puis `rejouerLesDeparts` : chaque ligne du journal des départs revient avec sa date d'origine, sauf celle d'un joueur effacé, et chaque départ est refait comme « Quitter », au nom du joueur, si la copie restaurée contient la place notée, cette place-là seulement (un joueur revenu par un lien après son départ a une autre place, qui reste) ; un cercle resté sans membre part avec son histoire, l'interrupteur des cercles vides allumé (`src/base/effacement.ts`) ;
+   - enfin `effacerLesCerclesDisparus` : chaque cercle de la copie qui est vide et que la base actuelle n'avait plus (la liste lue en 1) est effacé avec son histoire, quelle que soit la position de l'interrupteur, car il avait déjà été effacé. Exemple : la copie contient le cercle d'Eve et de Quentin ; depuis, Quentin l'a quitté, puis Eve, seule, a tout effacé, et le cercle est parti avec elle ; les deux rejeux retirent Eve puis Quentin, et sans ce geste le cercle reviendrait, vide. Un cercle vide encore dans la liste reste, comme dans la base actuelle.
+4. Vérifier qu'il ne reste rien de chaque effacé (`restesDuJoueur`), que chaque partant n'est plus dans le cercle qu'il a quitté, et qu'aucun cercle vide absent de la liste lue en 1 ne reste. Puis effacer les listes gardées en 1.
 
 Ces gestes sont essayés sur une base inventée, avec une vraie sauvegarde et une vraie restauration (`pg_dump`, `pg_restore`) : `tests/socle/quitter.test.ts`. L'outil qui les fait pour le porteur viendra avec le pas-à-pas de restauration (P-32). À la fin du test avec de vraies personnes, la base est supprimée, non vidée, et sans sauvegarde manuelle (P-32).
 

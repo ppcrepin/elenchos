@@ -2,9 +2,10 @@
 // docs/etape-6/rapports/qui-duree-droits-forme-juridique.md, partie 1.4, point 3 ; lot 7). La procédure, dans l'ordre,
 // est dans src/base/LISEZMOI.md, « Restaurer une sauvegarde » :
 // 1. avant de restaurer, lire les deux journaux de la base actuelle (`lireLesJournaux`, sous le rôle propriétaire) et
-//    les garder hors de la base ;
+//    les numéros de ses cercles (`lireLesCerclesEnService`, sous le module du ménage), et les garder hors de la base ;
 // 2. restaurer la copie ;
-// 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`) ;
+// 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`), puis effacer les
+//    cercles restés vides que la base actuelle n'avait plus (`effacerLesCerclesDisparus`) ;
 // 4. vérifier (`restesDuJoueur`, src/base/effacement.ts), puis effacer les listes gardées.
 // L'outil qui fait ces gestes pour le porteur, chez l'hébergeur, viendra avec le pas-à-pas de restauration (P-32) ; ils
 // sont essayés sur une base inventée, avec une vraie sauvegarde et une vraie restauration (tests/socle/quitter.test.ts).
@@ -13,7 +14,7 @@
 
 import type pg from 'pg';
 import { enTransaction } from '../base/connexion.ts';
-import { effacerCercleQuitte, effacerJoueurs } from '../base/effacement.ts';
+import { cerclesSansMembre, effacerCercleQuitte, effacerJoueurs, effacerLesCerclesVides } from '../base/effacement.ts';
 import { partiesParis } from './horloge.ts';
 import { partir, type Depart } from './routes/quitter.ts';
 import type { AvantDepart } from './routes/reglages.ts';
@@ -31,6 +32,15 @@ export async function lireLesJournaux(proprietaire: pg.Pool): Promise<{ effaceme
       'SELECT membre_id AS membre, joueur_id AS joueur, cercle_id AS cercle, parti_le::text AS le FROM depart ORDER BY 4, 2, 3, 1')).rows
       .map((l) => ({ membre: l.membre, joueur: l.joueur, cercle: l.cercle, le: l.le })),
   }), { lectureSeule: true });
+}
+
+/** Geste 1, aussi : les numéros des cercles de la base actuelle, AVANT de restaurer. Un cercle de la copie qui n'y est
+ *  plus avait été effacé depuis la copie ; s'il est vide après les deux rejeux, il repart au geste 3
+ *  (`effacerLesCerclesDisparus`). `menage` : le module du ménage, qui voit tous les cercles (le propriétaire, non).
+ *  Seulement des identifiants tirés au hasard, rien d'autre (ni nom, ni membre). */
+export async function lireLesCerclesEnService(menage: pg.Pool): Promise<string[]> {
+  return enTransaction(menage, {}, async (c) =>
+    (await c.query<{ id: string }>('SELECT id FROM cercle ORDER BY id')).rows.map((l) => l.id), { lectureSeule: true });
 }
 
 /** Geste 3, d'abord : chaque ligne du journal des effacements revient avec sa date d'origine (sa durée court toujours
@@ -75,4 +85,22 @@ export async function rejouerLesDeparts(pools: { jeu: pg.Pool; menage: pg.Pool }
     if (await effacerCercleQuitte(pools.menage, quitte, instant)) cerclesEffaces += 1;
   }
   return { refaits, cerclesEffaces };
+}
+
+/** Geste 3, enfin, après les deux rejeux : efface chaque cercle de la copie restaurée qui est vide et que la base
+ *  actuelle n'avait plus (`cerclesEnService`, lus au geste 1), avec son histoire, comme le ménage. Ces cercles avaient
+ *  déjà été effacés : ce geste ne dépend pas de l'interrupteur des cercles vides (src/base/effacement.ts). Exemple (revue
+ *  de code du troisième tour, constat 1) : la copie contient le cercle d'Eve et de Quentin ; depuis, Quentin l'a quitté,
+ *  puis Eve, seule, a tout effacé, et le cercle est parti avec elle. Le rejeu des effacements efface Eve, et le cercle
+ *  reste, Quentin y étant encore ; le rejeu des départs retire Quentin, et le cercle, vide, resterait, l'interrupteur
+ *  éteint. Un cercle vide encore en service (« Quitter », l'interrupteur éteint) reste, comme dans la base actuelle ; un
+ *  cercle disparu qui a encore un membre reste aussi : rien ne dit de l'effacer. En une transaction du ménage, à l'heure
+ *  `instant`, tous les cercles visés verrouillés avant le premier effacement (« L'ORDRE DES VERROUS »). Rejoué, sans
+ *  effet. `menage` : le module du ménage. Rend le nombre de cercles effacés. */
+export async function effacerLesCerclesDisparus(menage: pg.Pool, cerclesEnService: readonly string[], instant: Date): Promise<number> {
+  const enService = new Set(cerclesEnService.map((k) => k.toLowerCase()));
+  return enTransaction(menage, { instant }, async (c) => {
+    const disparus = (await cerclesSansMembre(c)).filter((k) => !enService.has(k.toLowerCase()));
+    return disparus.length === 0 ? 0 : effacerLesCerclesVides(c, disparus);
+  });
 }

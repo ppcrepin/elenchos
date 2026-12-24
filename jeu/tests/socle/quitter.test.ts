@@ -24,8 +24,9 @@
 //   et le jour ; seul le propriétaire le lit ; après une vraie sauvegarde et une vraie restauration (pg_dump,
 //   pg_restore), son rejeu refait les départs, après celui des effacements, et ne retire que la place notée : parti puis
 //   revenu par un lien, un autre jour ou le même, la nouvelle place reste ; entré puis parti, la copie prise entre les
-//   deux, la place est retirée (revue du second tour, constat 1) ; « Tout effacer » emporte ses lignes ; sa migration,
-//   sur une base amenée juste avant elle ;
+//   deux, la place est retirée (revue du second tour, constat 1) ; un cercle effacé depuis la copie, vide après les deux
+//   rejeux, repart, l'interrupteur des cercles vides éteint, et un cercle vide encore en service reste (revue du
+//   troisième tour, constat 1) ; « Tout effacer » emporte ses lignes ; sa migration, sur une base amenée juste avant elle ;
 // - le dernier membre parti, par « Quitter » ou par « Tout effacer », pendant qu'un invité entre : le ménage attend
 //   l'entrée, et l'invité reste dans son cercle (revue de code du lot 7, constat 1) ; de même pour le ménage de chaque
 //   jour, qui efface un cercle resté sans membre, et rattrape le second temps de « Quitter » quand le ménage était en
@@ -78,7 +79,9 @@ import { creerPlanificateur } from '../../src/serveur/planificateur.ts';
 import { creerDeviner } from '../../src/serveur/routes/deviner.ts';
 import { empreinteDuLien } from '../../src/serveur/routes/entree.ts';
 import type { Depart } from '../../src/serveur/routes/quitter.ts';
-import { lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements, type Effacement } from '../../src/serveur/restauration.ts';
+import {
+  effacerLesCerclesDisparus, lireLesCerclesEnService, lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements, type Effacement,
+} from '../../src/serveur/restauration.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import {
   baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, entrer, inviter, JOURS, MARDI_MIDI, nouveauJoueur,
@@ -1131,6 +1134,99 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage: base.module('menage') }, lus.departs, A_PARIS('2026-10-22', 11), avantDepart),
         { refaits: 0, cerclesEffaces: 0 });
       assert.deepEqual([await placeDe(J.Max), await placeDe(J.Noa)], [[places.Max[1]], [places.Noa[1]]]);
+    });
+  });
+}
+
+// ------------------------------------------------------------------------------------------------------------------
+// Un cercle effacé depuis la copie ne revient pas (revue de code du lot 7, troisième tour, constat 1). L'interrupteur des
+// cercles vides éteint, comme il est livré. Une vraie sauvegarde, une vraie restauration ; « Quitter » et « Tout effacer »
+// par les vraies routes. La copie contient « Atelier », d'Eve et de Quentin, et « Témoin », de Tom et d'Ugo. Depuis,
+// Quentin a quitté « Atelier », puis Eve, seule, a tout effacé, et le cercle est parti avec elle ; Tom et Ugo ont quitté
+// « Témoin », qui reste vide, l'interrupteur éteint. Restaurée, rejouée : « Atelier » repart ; « Témoin », vide mais
+// encore en service, reste, comme dans la base perdue.
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`Un cercle effacé depuis la copie ne revient pas (revue du troisième tour, constat 1), mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    let dossier = '';
+    const J = {} as Record<'Eve' | 'Quentin' | 'Tom' | 'Ugo', Joueur>;
+    let atelier = '';
+    let temoin = '';
+    let lus: { effacements: Effacement[]; departs: Depart[] } = { effacements: [], departs: [] };
+    let enService: string[] = [];
+    const plusTard = A_PARIS('2026-10-22', 10);
+    const copie = () => join(dossier, 'copie.dump');
+    const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date('2027-04-01T00:00:00Z')));
+    const existe = async (cercle: string) => (await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [cercle])).rowCount === 1;
+    const membres = async (cercle: string) => (await base.admin.query('SELECT 1 FROM membre WHERE cercle_id = $1', [cercle])).rowCount;
+    const quitter = async (j: Joueur, cercle: string) => {
+      const r = await s.demande('POST', '/api/cercle/quitter', { jeton: await jeton(j), corps: { cercle, confirmation: 'quitter' } });
+      assert.deepEqual(r.json.donnees, { quitte: true }, r.texte);
+    };
+    let avant = true;
+
+    before(async () => {
+      avant = basculerLesCerclesVides(false);
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      s = await serveurDeTest(base, new Date(MARDI_MIDI), CLES);
+      dossier = mkdtempSync(join(tmpdir(), 'elenchos-lot7-disparus-'));
+      for (const [nom, rond] of [['Eve', 'E'], ['Quentin', 'Q'], ['Tom', 'T'], ['Ugo', 'U']] as const) {
+        J[nom] = await nouveauJoueur(base, `${nom}-R4`, rond);
+      }
+      const a = await creerCercle(base, J.Eve, 'Atelier R4');
+      await entrer(base, a, await inviter(base, a, J.Eve), J.Quentin);
+      const t = await creerCercle(base, J.Tom, 'Témoin R4');
+      await entrer(base, t, await inviter(base, t, J.Tom), J.Ugo);
+      atelier = a.id;
+      temoin = t.id;
+    });
+    after(async () => {
+      basculerLesCerclesVides(avant);
+      await s?.fin();
+      await base?.fin();
+      if (dossier !== '') rmSync(dossier, { recursive: true, force: true });
+    });
+
+    test('après la sauvegarde : Quentin quitte « Atelier », Eve, seule, efface tout, et le cercle part ; « Témoin », quitté par Tom et Ugo, reste vide', async () => {
+      execFileSync('pg_dump', ['--dbname', base.url, '--schema', base.schema, '--format', 'custom', '--file', copie()]);
+      await quitter(J.Quentin, atelier);
+      const r = await s.demande('POST', '/api/tout-effacer', { jeton: await jeton(J.Eve), corps: { confirmation: 'tout-effacer', apple: null } });
+      assert.equal(r.json.donnees?.efface, true, r.texte);
+      await quitter(J.Tom, temoin);
+      await quitter(J.Ugo, temoin);
+      assert.equal(await existe(atelier), false, '« Atelier » est parti avec Eve');
+      assert.deepEqual([await existe(temoin), await membres(temoin)], [true, 0], '« Témoin » reste, vide : l’interrupteur est éteint');
+    });
+
+    test('restaurée, rejouée : les deux rejeux laissent « Atelier », vide ; le dernier geste l’efface, et laisse « Témoin » ; une seconde fois, rien', async () => {
+      // Geste 1 : les journaux, et les numéros des cercles en service.
+      lus = await lireLesJournaux(base.module('proprietaire'));
+      enService = await lireLesCerclesEnService(base.module('menage'));
+      assert.ok(enService.includes(temoin) && !enService.includes(atelier), JSON.stringify(enService));
+      // Geste 2.
+      await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
+      execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie()]);
+      assert.deepEqual([await membres(atelier), await membres(temoin)], [2, 2], 'la copie ramène les deux cercles, pleins');
+      // Geste 3 : les effacements (Eve ; « Atelier » reste, Quentin y est encore), puis les départs (Quentin, Tom, Ugo).
+      assert.deepEqual(await rejouerLesEffacements(base.module('menage'), lus.effacements, plusTard), [J.Eve.id]);
+      assert.equal(await existe(atelier), true, 'Quentin y est encore');
+      const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
+      const { avantDepart } = creerDeviner({ pools, config: s.config, verificateur: null, journal: creerJournal(() => {}) });
+      assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage: base.module('menage') }, lus.departs, plusTard, avantDepart),
+        { refaits: 3, cerclesEffaces: 0 });
+      assert.deepEqual([await existe(atelier), await membres(atelier)], [true, 0], 'sans le dernier geste, « Atelier » reviendrait, vide');
+      // Puis les cercles que la base perdue n'avait plus, s'ils sont vides.
+      assert.equal(await effacerLesCerclesDisparus(base.module('menage'), enService, plusTard), 1);
+      assert.equal(await existe(atelier), false, '« Atelier » repart, avec son histoire');
+      assert.deepEqual([await existe(temoin), await membres(temoin)], [true, 0], '« Témoin », vide mais encore en service, reste');
+      // Geste 4.
+      assert.deepEqual(await restesDuJoueur(base.module('menage'), J.Eve.id), []);
+      assert.equal(await effacerLesCerclesDisparus(base.module('menage'), enService, plusTard), 0, 'rejoué, sans effet');
+      assert.equal(await existe(temoin), true);
     });
   });
 }
