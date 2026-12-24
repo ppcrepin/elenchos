@@ -387,11 +387,20 @@ function carte(g, m, k, inactif, n) {
         void envoyer(g, 'POST /api/deviner/passer', { carte: k.id });
       })),
     h('div', { classe: `ans${typeof k.raison === 'string' ? ' sans-citation' : ''}` }, raisonSeule),
+    // Les deux boutons qui ouvrent la feuille portent la même marque : après « Choisir », la main revient à « Devine aussi
+    // pourquoi », puis passe à « Changer » quand la devinette s'écrit (app.js, `ouvreur` ; deux-touchers-choisir-ux.md).
     choisie !== null
       ? h('div', { classe: 'why-ligne' }, h('span', { classe: 'why' }, remplir(D.taDevinette, { raison: raisonCitee(choisie.texte) })),
-        lien(D.changerPourquoi, () => { if (!inactif) ouvrirPourquoi(); }))
-      : k.raison === 'cachee' && k.pose !== null ? btn2(D.devineAussi, ouvrirPourquoi, { inactif }) : null,
+        marquer(lien(D.changerPourquoi, () => { if (!inactif) ouvrirPourquoi(); }), k))
+      : k.raison === 'cachee' && k.pose !== null ? marquer(btn2(D.devineAussi, ouvrirPourquoi, { inactif }), k) : null,
     h('div', { classe: `faces${m.proposes.length > 5 ? ' une-ligne' : ''}`, role: 'group', 'aria-label': ligne }, faces));
+}
+
+/** La marque des boutons qui ouvrent la feuille « Pourquoi, d'après toi ? » d'une carte. @param {HTMLElement} b
+ *  @param {CarteADeviner} k */
+function marquer(b, k) {
+  b.setAttribute('data-ouvre', `pourquoi:${k.id}`);
+  return b;
 }
 
 /** Deux noms coupés se lisent pareil : le même début, ou le même à une lettre près à la fin (« Jean-Ba… », « Jean-Be… »).

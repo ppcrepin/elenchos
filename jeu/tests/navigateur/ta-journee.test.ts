@@ -108,6 +108,9 @@ function retenue() {
 }
 
 /** Attend qu'une condition lue dans la page devienne vraie (on lit, on attend, on relit). */
+/** La garde après une feuille qui monte du bas : 0,6 s pendant lesquelles l'écran ignore les touchers (app.js ;
+ *  deux-touchers-choisir-ux.md). Un test qui touche juste après en attend la fin. */
+const apresLaFeuille = (page: import('playwright-core').Page) => page.waitForTimeout(650);
 async function attendre(condition: () => Promise<boolean>, delaiMs = 5000): Promise<void> {
   const fin = Date.now() + delaiMs;
   while (!(await condition())) {
@@ -418,6 +421,7 @@ describe('le créateur, après Inviter (onboarding.md, étape 6)', () => {
       await o.page.getByRole('button', { name: 'Les Martin' }).click();
       await o.page.getByRole('button', { name: '+ Créer un cercle' }).click();
       await attendreEcran(o.page, 'nommer_cercle');
+      await apresLaFeuille(o.page);
       await o.page.getByLabel('Nom du cercle').fill('Les Martin');
       await o.page.getByRole('button', { name: 'Créer le cercle' }).click();
       await o.page.waitForSelector('section[data-ecran="inviter"] b');

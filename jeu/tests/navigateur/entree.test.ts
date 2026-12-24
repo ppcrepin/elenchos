@@ -124,6 +124,9 @@ async function versLAvis(page: import('playwright-core').Page): Promise<void> {
 }
 /** Le texte de l'écran, en minuscules (les étiquettes s'affichent en capitales) : les tests le comparent à des mots en
  *  minuscules aussi (`m`). */
+/** La garde après une feuille qui monte du bas : 0,6 s pendant lesquelles l'écran ignore les touchers (app.js ;
+ *  deux-touchers-choisir-ux.md). Un test qui touche juste après en attend la fin. */
+const apresLaFeuille = (page: import('playwright-core').Page) => page.waitForTimeout(650);
 const texte = async (page: import('playwright-core').Page) => (await page.locator('#application').innerText()).replace(/\s+/g, ' ').toLowerCase();
 const lienRecu = (jeton = JETON) => ({ adresseAuLancement: `${ADRESSE}/invitation#lien=${jeton}` });
 /** Le texte de la feuille ouverte, en minuscules, les espaces insécables comme les autres. */
@@ -154,6 +157,7 @@ async function verifierN6(page: import('playwright-core').Page): Promise<void> {
   // Longue, la feuille couvre 85 % de l'écran : on la ferme par la bande voilée du haut, comme toute feuille.
   await page.locator('.voile').click({ position: { x: 20, y: 20 } });
   await page.locator('.feuille').waitFor({ state: 'detached' });
+  await apresLaFeuille(page);
 }
 const OUVERT: LienOuvert = { etat: 'ouvert', mode: 'invite', invitant: THOMAS, dejaInscrit: false, premierTexte: texteDe(1), reprise: null };
 
@@ -264,6 +268,8 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       await o.page.locator('.feuille h3', { hasText: 'Pourquoi' }).waitFor();
       await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
       assert.deepEqual(srv.recus.filter((x) => x.route === 'GET /api/droits').map((x) => x.jeton), [null]);
+      await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      await apresLaFeuille(o.page);
       await o.page.getByRole('button', { name: 'Non merci' }).click();
       await verifie(o.page, 'entree_refus');
       assert.ok((await texte(o.page)).includes(m('D’accord, rien n’a été gardé. Tu peux revenir par ce lien pendant 7 jours.')));
@@ -301,6 +307,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       assert.equal(await fermerLaFeuille(o.page).count(), 1);
       await fermerLaFeuille(o.page).click();
       await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      await apresLaFeuille(o.page);
       assert.equal(droits, 1);
       // Rouverte, elle redemande : le serveur a ses blancs, cette fois.
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
@@ -309,6 +316,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       assert.ok(!(await texteFeuille(o.page)).includes(m('pas encore prête')));
       await fermerLaFeuille(o.page).click();
       await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      await apresLaFeuille(o.page);
       await verifie(o.page, 'entree_carte');
       assert.deepEqual(o.erreurs, []);
     } finally {
@@ -346,6 +354,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       assert.equal(await fermerLaFeuille(o.page).count(), 1, '« Fermer » avec le message du réseau');
       await fermerLaFeuille(o.page).click();
       await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      await apresLaFeuille(o.page);
       assert.equal(droits, 1);
       assert.ok(!(await texte(o.page)).includes(m('Elenchos ne répond pas')), 'le message part avec la feuille');
       // Rouverte, elle redemande, et le serveur répond.
@@ -355,6 +364,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       assert.ok(!(await texteFeuille(o.page)).includes(m('Elenchos ne répond pas')));
       await fermerLaFeuille(o.page).click();
       await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      await apresLaFeuille(o.page);
       await verifie(o.page, 'entree_carte');
       // La coupure, et elle seule, est notée par le navigateur.
       assert.deepEqual(o.erreurs.filter((e) => !e.includes('Failed to load resource: net::')), []);
@@ -638,6 +648,8 @@ describe('la carte sur le défi en deux écrans : les six conditions (defi-carte
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
       await o.page.locator('.feuille h3').first().waitFor();
       await o.page.getByRole('button', { name: 'Fermer' }).last().click();
+      await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      await apresLaFeuille(o.page);
       await o.page.getByRole('button', { name: 'Non merci' }).click();
       await verifie(o.page, 'entree_refus');
       assert.deepEqual([...new Set(routes(srv))].sort(), ['GET /api/accord', 'GET /api/droits', 'POST /api/lien']);

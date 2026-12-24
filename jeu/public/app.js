@@ -22,6 +22,7 @@
 // n'existe pas, et rien de ce qui suit « porte web » ne s'exécute.
 
 import * as client from './client.js';
+import { GARDE_CARTE_MS } from './composants.js';
 import { butConnexion, choisirEcran, jetonDuLien } from './ecran.js';
 import { charger, dessiner, oublierLaSession, oublierLeParcours, oublierLesFinsDEffacement } from './ecrans.js';
 import { finirLeRetourDeGoogle, preparerLeRetourDeGoogle } from './ecrans/compte.js';
@@ -96,6 +97,46 @@ document.addEventListener('focusin', (e) => {
 }, true);
 for (const n of ['pointerdown', 'keydown', 'click']) document.addEventListener(n, () => { titreTenu = false; }, true);
 
+/**
+ * Deux touchers rapides sur « Choisir », ou sur le voile d'une feuille : le premier ferme la feuille, le second tombait
+ * sur ce qu'elle couvrait, un onglet, un visage, « Passer » (deux-touchers-choisir-ux.md ; revue des tours 2 et 3 du lot
+ * A, remarque 7). Pendant `GARDE_CARTE_MS` après la fermeture d'une feuille qui monte du bas, quelle qu'en soit la cause
+ * (son bouton, le voile, un écran redessiné), l'écran entier ignore les touchers : rien ne se voit, rien n'est annoncé,
+ * le défilement reste libre (seuls les touchers sont arrêtés, à leur entrée dans la page).
+ */
+let gardeApresFeuille = 0;
+/** Le dernier bouton touché, au doigt, au clavier ou avec VoiceOver : celui qui ouvre la feuille, s'il en ouvre une.
+ *  @type {Element | null} */
+let dernierTouche = null;
+document.addEventListener('click', (e) => {
+  if (performance.now() < gardeApresFeuille) {
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+  dernierTouche = e.target instanceof Element ? e.target.closest('button, a') : null;
+}, true);
+// Le toucher arrêté ne prend pas non plus la main : elle reste sur le bouton qui a ouvert la feuille.
+document.addEventListener('mousedown', (e) => { if (performance.now() < gardeApresFeuille) e.preventDefault(); }, true);
+
+/** Le bouton qui a ouvert la feuille montrée : sa marque (`data-ouvre`, que portent les boutons qui ouvrent une même
+ *  feuille, comme « Devine aussi pourquoi » et « Changer »), sinon son nom et son rang parmi ceux du même nom.
+ *  @type {{ marque: string | null, nom: string, rang: number } | null} */
+let ouvreur = null;
+/** Les boutons de l'écran, hors feuille. @param {HTMLElement} racine */
+const boutonsHorsFeuille = (racine) => [...racine.querySelectorAll('button, a')].filter((x) => x.closest('.feuille-fond') === null);
+/** @param {Element} b @param {HTMLElement} racine */
+function repererOuvreur(b, racine) {
+  const nom = nomDuChoix(b);
+  return { marque: b.getAttribute('data-ouvre'), nom, rang: boutonsHorsFeuille(racine).filter((x) => nomDuChoix(x) === nom).indexOf(b) };
+}
+/** @param {NonNullable<typeof ouvreur>} o @param {HTMLElement} racine */
+function retrouverOuvreur(o, racine) {
+  const marques = o.marque === null ? [] : boutonsHorsFeuille(racine).filter((x) => x.getAttribute('data-ouvre') === o.marque);
+  const memes = boutonsHorsFeuille(racine).filter((x) => nomDuChoix(x) === o.nom);
+  return marques[0] ?? memes[o.rang] ?? memes[0] ?? null;
+}
+
 function affichage() {
   return choisirEcran({
     appareil: memoire.appareil,
@@ -146,17 +187,34 @@ function rendre() {
   // rang. Un écran qui change, ou un module qui donne ensuite la main à son titre, l'emporte. Sur iPhone, toucher ne
   // donne pas la main : rien ne change.
   const choix = choixTenu(racine);
+  // Une feuille qui monte du bas : celui qui l'ouvre est noté ; quand elle part, la garde commence, et la main revient
+  // à lui, jamais à la barre des onglets (deux-touchers-choisir-ux.md). Un bouton qui ouvre une feuille et avait la main
+  // la garde au dessin suivant, ou la donne au bouton de même marque (« Devine aussi pourquoi », puis « Changer »).
+  const avaitFeuille = racine.querySelector('.feuille-fond') !== null;
+  const touche = dernierTouche !== null && racine.contains(dernierTouche) && dernierTouche.closest('.feuille-fond') === null
+    ? repererOuvreur(dernierTouche, racine) : null;
+  const actif = document.activeElement;
+  const ouvreurTenu = actif instanceof HTMLElement && racine.contains(actif) && actif.hasAttribute('data-ouvre') ? repererOuvreur(actif, racine) : null;
   racine.replaceChildren(dessiner(v, gestes));
+  const aFeuille = racine.querySelector('.feuille-fond') !== null;
+  if (!avaitFeuille && aFeuille) ouvreur = touche;
+  const fermee = avaitFeuille && !aFeuille;
+  if (fermee) gardeApresFeuille = performance.now() + GARDE_CARTE_MS;
   const nom = v.affichage.choix.ecran + (v.affichage.choix.ecran === 'jeu' ? `:${v.affichage.choix.onglet}` : '');
   if (nom !== ecranAffiche || titreActif) {
     ecranAffiche = nom;
     const titre = racine.querySelector('h1, h2');
     if (titre instanceof HTMLElement) titre.focus();
+  } else if (fermee || (!aFeuille && ouvreurTenu !== null)) {
+    const o = fermee ? ouvreur : ouvreurTenu;
+    const b = o !== null ? retrouverOuvreur(o, racine) : null;
+    if (b instanceof HTMLElement) b.focus({ preventScroll: true });
   } else if (choix !== null) {
     const memes = boutonsDeChoix(racine).filter((x) => nomDuChoix(x) === choix.nom);
     const b = memes[choix.rang] ?? memes[0];
     if (b instanceof HTMLElement) b.focus({ preventScroll: true });
   }
+  if (fermee) ouvreur = null;
 }
 
 /** Le message d'une erreur commune (CONTRAT.md, partie 6). @param {CodeErreur} code */

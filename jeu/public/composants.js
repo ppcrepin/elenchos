@@ -105,7 +105,8 @@ export function ecran(o) {
  *  par exemple au second de deux touchers rapides. Une seule valeur pour la carte d'accord du défi (defi-carte-accord-ux.md,
  *  point 1, condition 6) et pour « Valider » de Deviner, à l'arrivée sur la dernière réponse (revue de code du lot A,
  *  constat 1 ; lotA-revue-reponses-ux.md, 1). « Passer » n'en a plus : il reste sur sa réponse, rien ne paraît sous le
- *  doigt (passer-reste-sur-la-carte-ux.md, point 7). */
+ *  doigt (passer-reste-sur-la-carte-ux.md, point 7). La même durée garde l'écran entier après la fermeture d'une feuille
+ *  qui monte du bas (app.js ; deux-touchers-choisir-ux.md). */
 export const GARDE_CARTE_MS = 600;
 
 /**

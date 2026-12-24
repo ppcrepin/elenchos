@@ -94,6 +94,9 @@ function serveur(o: { avant: Aujourdhui; ouverte?: Extract<EtapeDeviner, { ouver
 }
 
 const texte = async (page: import('playwright-core').Page) => (await page.locator('#application').innerText()).replace(/\s+/g, ' ');
+/** La garde après une feuille qui monte du bas : 0,6 s pendant lesquelles l'écran ignore les touchers (app.js ;
+ *  deux-touchers-choisir-ux.md). Un test qui touche juste après en attend la fin. */
+const apresLaFeuille = (page: import('playwright-core').Page) => page.waitForTimeout(650);
 async function attendre(condition: () => Promise<boolean>, delaiMs = 5000): Promise<void> {
   const fin = Date.now() + delaiMs;
   while (!(await condition())) {
@@ -228,11 +231,13 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       // La devinette sur une ligne, et « Changer », qui rouvre la feuille avec la raison choisie.
       assert.deepEqual((await o.page.locator('.guess .why-ligne > *').allInnerTexts()).map(un), ['Ta devinette : « Aucun enfant ne devrait sauter le déjeuner. »', 'Changer']);
       assert.equal(await o.page.getByRole('button', { name: 'Devine aussi pourquoi' }).count(), 0);
+      await apresLaFeuille(o.page);
       await o.page.locator('.guess .why-ligne > .link').click();
       await o.page.waitForSelector('.feuille');
       assert.equal(await o.page.locator('.feuille .opt').nth(0).getAttribute('aria-pressed'), 'true');
       await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
       await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
+      await apresLaFeuille(o.page);
       // Passer la deuxième carte : l'écran reste sur elle, « Passée » prend la place de « Passer », la rangée dit « – »
       // (passer-reste-sur-la-carte-ux.md).
       await allerA(o.page, 2);
@@ -458,6 +463,106 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
       await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
       await attendre(async () => ouvertures() === 2);
       await o.page.locator('section.ecran .guess').first().waitFor();
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('deux touchers rapides sur une feuille qui monte du bas : le second ne tombe sur rien (deux-touchers-choisir-ux.md)', () => {
+  // Revue des tours 2 et 3, remarque 7. Pendant 0,6 s après la fermeture d'une feuille, l'écran entier ignore les
+  // touchers ; la main revient au bouton qui l'a ouverte.
+  const CACHEE = aujourdhui(manche({ cartes: cartes().map((k) => (k.id === 'k3' ? { ...k, pose: 'm-paul' } : k)) }));
+  const centre = async (l: import('playwright-core').Locator) => {
+    const b = await l.boundingBox();
+    if (b === null) throw new Error('pas de boîte');
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  const sous = (page: import('playwright-core').Page, p: { x: number; y: number }) =>
+    page.evaluate(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); return e === null ? '' : (e.closest('.tabbar') ? 'onglets' : e.closest('.voile') ? 'voile' : e.closest('.feuille') ? 'feuille' : e.closest('button')?.textContent.trim() ?? e.tagName); })()`) as Promise<string>;
+  const main = (page: import('playwright-core').Page) => page.evaluate(`(document.activeElement?.closest('.tabbar') ? 'onglets : ' : '') + (document.activeElement?.textContent ?? '').trim()`) as Promise<string>;
+  const ouvrirLaFeuille = async (o: PageOuverte) => {
+    await attendreEcran(o.page, 'deviner');
+    await allerA(o.page, 3);
+    await o.page.getByRole('button', { name: 'Devine aussi pourquoi' }).click();
+    await o.page.waitForSelector('.feuille');
+  };
+
+  test('iPhone SE : deux touchers rapides sur « Choisir » ; l’onglet ne change pas, la main revient à « Devine aussi pourquoi », puis à « Changer »', async () => {
+    const srv = serveur({ avant: CACHEE });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await ouvrirLaFeuille(o);
+      await o.page.locator('.feuille .opt').nth(0).click();
+      const p = await centre(o.page.getByRole('button', { name: 'Choisir' }));
+      await o.page.mouse.click(p.x, p.y);
+      await o.page.mouse.click(p.x, p.y);
+      await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
+      // Le second toucher tombait sur la barre des onglets : il n'agit pas.
+      assert.equal(await sous(o.page, p), 'onglets');
+      await o.page.waitForTimeout(300);
+      assert.equal(await o.page.locator('section.ecran').getAttribute('data-ecran'), 'deviner');
+      assert.equal(await o.page.locator('.tabbar [aria-current="page"]').getAttribute('data-onglet'), 'aujourdhui');
+      assert.deepEqual(srv.corpsDe('POST /api/deviner/pourquoi'), [{ carte: 'k3', raison: 1 }]);
+      // La main : sur le bouton qui a ouvert la feuille, puis, la devinette écrite, sur « Changer » ; jamais sur un onglet.
+      await attendre(async () => (await texte(o.page)).includes('Ta devinette'));
+      assert.equal(await main(o.page), 'Changer');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('393 × 852 : deux touchers rapides sur le voile ; aucun visage n’est posé, « Passer » n’est pas touché ; la main revient au bouton qui a ouvert', async () => {
+    // En 375 × 667, la feuille couvre les visages ; sur un écran plus haut, le voile en couvre.
+    const srv = serveur({ avant: CACHEE });
+    const o = await ouvrirPage({ taille: 'iphone15', ecran: { width: 393, height: 852 }, pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      // Sur « Passer », puis sur un visage que le voile couvre (la feuille couvre la rangée du bas).
+      for (const cible of ['Passer', 'visage']) {
+        await ouvrirLaFeuille(o);
+        let p = await centre(carteNo(o.page, 'k3').getByRole('button', { name: 'Passer' }));
+        if (cible === 'visage') {
+          const faces = carteNo(o.page, 'k3').locator('.face');
+          const places = await Promise.all((await faces.all()).map((f) => centre(f)));
+          const libres = [];
+          for (const x of places) if ((await sous(o.page, x)) === 'voile') libres.push(x);
+          assert.ok(libres.length > 0, `aucun visage sous le voile : ${JSON.stringify(places)}`);
+          p = libres[0] ?? p;
+        }
+        assert.equal(await sous(o.page, p), 'voile', cible);
+        const gestes = srv.recus.filter((x) => x.route.startsWith('POST /api/deviner/')).length;
+        await o.page.mouse.click(p.x, p.y);
+        await o.page.mouse.click(p.x, p.y);
+        await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
+        assert.notEqual(await sous(o.page, p), 'voile', cible);
+        await o.page.waitForTimeout(300);
+        assert.equal(srv.recus.filter((x) => x.route.startsWith('POST /api/deviner/')).length, gestes, cible);
+        assert.equal(await main(o.page), 'Devine aussi pourquoi', cible);
+        await o.page.waitForTimeout(400);
+      }
+      assert.ok(!(await carteNo(o.page, 'k3').getAttribute('class'))?.includes('passee'));
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('un toucher 0,6 s après la fermeture marche ; « Relire » fermé, la main revient à « Relire »', async () => {
+    const srv = serveur({ avant: CACHEE });
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await allerA(o.page, 3);
+      await o.page.getByRole('button', { name: 'Relire' }).click();
+      await o.page.waitForSelector('.feuille');
+      await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
+      await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
+      assert.equal(await main(o.page), 'Relire');
+      await o.page.waitForTimeout(650);
+      await carteNo(o.page, 'k3').getByRole('button', { name: 'Passer' }).click();
+      await attendre(async () => srv.corpsDe('POST /api/deviner/passer').length === 1);
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
@@ -865,6 +970,7 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
         await o.page.waitForSelector('.feuille');
         await o.page.locator('.voile').click({ position: { x: 20, y: 20 } });
         await attendre(async () => (await o.page.locator('.feuille').count()) === 0);
+        await apresLaFeuille(o.page);
         if (f.porte === 'app') await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
         else await o.page.evaluate(`document.dispatchEvent(new Event('visibilitychange'))`);
         await o.page.waitForTimeout(300);

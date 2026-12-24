@@ -86,6 +86,9 @@ const texte = async (page: import('playwright-core').Page) => (await page.locato
 
 /** Attend qu'une condition lue dans la page devienne vraie (la règle de chargement de la page interdit d'y évaluer un
  *  texte : on lit, on attend, on relit). */
+/** La garde après une feuille qui monte du bas : 0,6 s pendant lesquelles l'écran ignore les touchers (app.js ;
+ *  deux-touchers-choisir-ux.md). Un test qui touche juste après en attend la fin. */
+const apresLaFeuille = (page: import('playwright-core').Page) => page.waitForTimeout(650);
 async function attendre(condition: () => Promise<boolean>, delaiMs = 5000): Promise<void> {
   const fin = Date.now() + delaiMs;
   while (!(await condition())) {
@@ -170,11 +173,13 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
       await o.page.locator('.feuille .opt', { hasText: 'Amis' }).click();
       await o.page.locator('.hd-titre', { hasText: 'Amis' }).waitFor();
       assert.deepEqual(srv.corpsDe('POST /api/cercle/voir').at(-1), { cercle: AMIS.id });
+      await apresLaFeuille(o.page);
       await o.page.getByRole('button', { name: 'Amis' }).click();
       await o.page.getByRole('button', { name: '+ Créer un cercle' }).click();
       await attendreEcran(o.page, 'nommer_cercle');
       assert.equal(await o.page.locator('#application h1').innerText(), 'Nomme ton cercle');
       assert.deepEqual(await verifierEcran(o.page), []);
+      await apresLaFeuille(o.page);
       await o.page.getByRole('button', { name: /Retour/ }).click();
       await attendreEcran(o.page, 'cercle');
     } finally {
