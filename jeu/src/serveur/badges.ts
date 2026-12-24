@@ -56,9 +56,9 @@
 //   et ne fait rien avancer (D-122, point 1) : la route n'écrit la ligne que pour une révélation qui a une autre étape
 //   (routes/revelation.ts).
 //   La lecture gardée : la ligne de `portrait_dimanche`, une par joueur. `nettes` y porte les tensions annoncées, et
-//   `nettes_avant` (migration 0013) celles qui l'étaient déjà avant le dimanche de la ligne : la référence de sa phrase.
-//   Rien que des tensions nettes à la lecture qui les écrit, sans leur sens. Les noms des colonnes datent d'avant
-//   D-122 ; dans l'export (emporter.ts), `phrase_de_la_semaine` : `tensions_deja_annoncees` et
+//   `nettes_avant` (la migration de la lecture d'avant) celles qui l'étaient déjà avant le dimanche de la ligne : la
+//   référence de sa phrase. Rien que des tensions nettes à la lecture qui les écrit, sans leur sens. Les noms des
+//   colonnes datent d'avant D-122 ; dans l'export (emporter.ts), `phrase_de_la_semaine` : `tensions_deja_annoncees` et
 //   `tensions_annoncees_avant_ce_dimanche` (Juridique, 24 décembre). La première lecture qui montre la révélation de D,
 //   dès 18h, même avant 18h11, phrase ou non, fait de la ligne celle du dimanche D : `nettes_avant`, les tensions
 //   annoncées d'avant, encore nettes ; `nettes`, les mêmes et celle que la phrase annonce. La tension du jour se lit donc
@@ -280,8 +280,8 @@ export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: st
   // dimanche déjà gardé (relu jusqu'au lundi 18h), celles d'avant lui ; sinon aucune (le premier dimanche). Une ligne d'un
   // dimanche plus récent (l'horloge ne recule pas en ligne) ne dit rien de ce qui précédait celui-ci : aucune. Relu, le
   // dimanche a sa tension du jour : celle de `nettes` qui n'est pas dans `nettes_avant` (en tête). Une ligne écrite sans
-  // `nettes_avant` (avant la migration 0013) n'en a pas : toutes ses tensions comptent comme d'avant, et rien n'est
-  // annoncé. Si la ligne en séparait plusieurs (aucun code ne l'écrit), aucune ne l'est non plus.
+  // `nettes_avant` (avant la migration de la lecture d'avant) n'en a pas : toutes ses tensions comptent comme d'avant,
+  // et rien n'est annoncé. Si la ligne en séparait plusieurs (aucun code ne l'écrit), aucune ne l'est non plus.
   const relue = ligne?.jour === dimanche;
   const dAvant = relue ? (ligne.avant ?? ligne.nettes) : 0;
   const annonceesAvant = ligne === undefined || ligne.jour > dimanche ? []

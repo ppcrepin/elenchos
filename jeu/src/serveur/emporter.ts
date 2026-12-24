@@ -293,8 +293,8 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
   // La lecture gardée de la phrase de la semaine (règle 18, D-122 ; badges.ts), copiée telle quelle (Juridique, 24
   // décembre, noms-export-d122-juridique.md et sa suite) : `tensions_deja_annoncees`, la colonne `nettes`, les tensions
   // que la phrase a déjà annoncées, encore nettes au dimanche de la ligne ; `tensions_annoncees_avant_ce_dimanche`, la
-  // colonne `nettes_avant` (migration 0013), celles d'entre elles annoncées avant ce dimanche ; null pour une ligne écrite
-  // sans elle. L'en-tête les explique.
+  // colonne `nettes_avant` (la migration de la lecture d'avant), celles d'entre elles annoncées avant ce dimanche ;
+  // null pour une ligne écrite sans elle. L'en-tête les explique.
   const phraseDeLaSemaine = jeu.nettes === null ? null : {
     dimanche: jeu.nettes.jour,
     tensions_deja_annoncees: tensionsDes(jeu.nettes.nettes),

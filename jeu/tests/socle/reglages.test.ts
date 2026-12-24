@@ -213,8 +213,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const comptes = entete.findIndex((l) => l.startsWith(typographier('Les comptes de la semaine')));
       assert.notEqual(comptes, -1);
       assert.equal(entete[comptes + 1], typographier('« tensions_deja_annoncees » donne les tensions sur lesquelles ta phrase de la semaine a déjà dit « tu choisis le plus souvent… », encore nettes au « dimanche » indiqué. « tensions_annoncees_avant_ce_dimanche » : parmi elles, celles dites avant ce dimanche-là. Le jeu les garde pour ne pas le redire.'));
-      // Une lecture gardée sans celle d'avant (écrite avant la migration 0013) : `tensions_annoncees_avant_ce_dimanche`
-      // vaut null.
+      // Une lecture gardée sans celle d'avant (écrite avant la migration de la lecture d'avant) :
+      // `tensions_annoncees_avant_ce_dimanche` vaut null.
       const deMarie = (await fichierDe(await sessionDe(m.marie.id))).json.phrase_de_la_semaine;
       assert.deepEqual(Object.keys(deMarie), ['dimanche', 'tensions_deja_annoncees', 'tensions_annoncees_avant_ce_dimanche']);
       assert.equal(deMarie.tensions_annoncees_avant_ce_dimanche, null);

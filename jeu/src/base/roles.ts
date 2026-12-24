@@ -60,8 +60,8 @@ export const DROITS: Record<Module, DroitsModule> = {
       titre: ['SELECT', 'INSERT'],
       temperament: ['SELECT', 'INSERT', 'UPDATE(depuis)', 'DELETE'],
       // Une ligne par joueur, réécrite à chaque révélation du dimanche qu'il ouvre : les tensions que sa phrase de la
-      // semaine lui a annoncées (nettes), et celles d'entre elles annoncées avant ce dimanche (nettes_avant, migration
-      // 0013 ; règle 18, D-122).
+      // semaine lui a annoncées (nettes), et celles d'entre elles annoncées avant ce dimanche (nettes_avant, la
+      // migration de la lecture d'avant ; règle 18, D-122).
       portrait_dimanche: ['SELECT', 'INSERT', 'UPDATE(jour, nettes, nettes_avant)'],
       vu: ['SELECT', 'INSERT'],
       // La marque de l'écran Répondre ; « consommée » une fois (sa date devient celle de la fermeture du texte) par la
