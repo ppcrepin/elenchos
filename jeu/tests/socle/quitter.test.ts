@@ -1573,6 +1573,53 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [efface.joueur]);
     });
 
+    test('la liste « en service » coupée, retouchée, échangée ou mal recopiée : refusée par les deux rejeux, avant toute écriture ; rien ne bouge (revue du septième tour, constat 5)', async () => {
+      // « Seule » : Rita, sa seule membre, effacée depuis la copie (sa ligne au journal des effacements). « Duo » : Rémi,
+      // parti depuis (sa ligne au journal des départs). Les deux cercles sont en service. Coupée de « Seule », une liste
+      // acceptée ferait partir « Seule » avec Rita (le constat 1 du sixième tour).
+      const seule = await habite('Rita');
+      const duo = await habite('Remi');
+      const membre = async (cercle: string) => (await base.admin.query<{ j: string; m: string }>(
+        'SELECT joueur_id AS j, id AS m FROM membre WHERE cercle_id = $1', [cercle])).rows[0] as { j: string; m: string };
+      const rita = (await membre(seule)).j;
+      const remi = await membre(duo);
+      await base.admin.query('INSERT INTO effacement (joueur_id, efface_le) VALUES ($1, $2)', [rita, '2026-10-20']);
+      await base.admin.query('INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4)', [remi.m, remi.j, duo, '2026-10-20']);
+      const lu = await pas1();
+      const { effacements, departs } = lu.journaux;
+      const S = lu.enService;
+      assert.ok(S.ids.includes(seule) && S.ids.includes(duo));
+      const copie = await lireLesCerclesDeLaCopie(menage());
+      const sans = S.ids.filter((k) => k !== seule);
+      const fausses: [unknown, RegExp][] = [
+        [{ ...S, ids: sans }, /la liste « en service » annonce \d+ cercles et en contient \d+ : a-t-elle été coupée/],
+        [{ ...S, ids: sans, nombre: sans.length }, /la liste « en service » ne correspond plus à son empreinte/],
+        [{ ...S, lecture: new Date(Date.parse(S.lecture) + 1).toISOString() }, /la liste « en service » ne correspond plus à son empreinte/],
+        [copie.habites, /la liste « en service » attendue, une liste « habites » reçue : deux listes ont-elles été échangées/],
+        [{ ...S, ids: S.ids.map((k) => (k === seule ? k.toUpperCase() : k)) }, /la liste « en service » contient un numéro qui n’a pas la forme d’un identifiant/],
+        [S.ids, /la liste « en service » n’est pas une liste étiquetée/],
+      ];
+      const etat = async () => [
+        (await base.admin.query('SELECT 1 FROM effacement')).rowCount, (await base.admin.query('SELECT 1 FROM depart')).rowCount,
+        (await base.admin.query('SELECT 1 FROM joueur WHERE id = $1', [rita])).rowCount, await existe(seule),
+        (await base.admin.query('SELECT 1 FROM membre WHERE id = $1', [remi.m])).rowCount, await existe(duo),
+      ];
+      const avant = await etat();
+      const jamais: AvantDepart = () => Promise.reject(new Error('jamais appelée'));
+      const tous = { jeu: base.module('jeu'), menage: menage() };
+      try {
+        for (const [liste, motif] of fausses) {
+          await assert.rejects(rejouerLesEffacements(menage(), effacements, plusTard, liste as typeof S), motif, 'rejeu des effacements');
+          await assert.rejects(rejouerLesDeparts(tous, departs, plusTard, liste as typeof S, jamais), motif, 'rejeu des départs');
+        }
+        assert.deepEqual(await etat(), avant, 'rien ne bouge : Rita, « Seule », la place de Rémi, les deux journaux');
+      } finally {
+        // Les deux lignes inventées quittent les journaux : les tests suivants lisent les leurs.
+        await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [rita]);
+        await base.admin.query('DELETE FROM depart WHERE membre_id = $1', [remi.m]);
+      }
+    });
+
     test('une liste « en service » vide est refusée sans « enServiceVide » ; « enServiceVide » est refusé avec une liste non vide ; une demande inconnue aussi', async () => {
       const { temoin, atelier, listes } = await scene();
       // Vidée à la main, son empreinte ne suit pas : une liste vide ne se fabrique pas en coupant la vraie.
