@@ -1093,6 +1093,8 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
       await attendreEcran(o.page, 'deviner');
       await attendre(async () => (await ligneDuBas(o.page)).texte === PHRASE);
       assert.equal(await o.page.evaluate('globalThis.__pris'), 1);
+      // Une phrase du jeu : jamais le dessin du bandeau.
+      assert.equal(await o.page.locator('.reseau-sur-place').count(), 0);
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
@@ -1132,6 +1134,8 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
       await o.page.waitForTimeout(700);
       await carteNo(o.page, 'k1').getByRole('button', { name: 'Passer' }).click();
       await attendre(async () => (await o.page.locator('section.ecran .avis-ligne').innerText()).startsWith('Trop de demandes'));
+      // Un état du système : le dessin du bandeau (lotA-captures-da.md, partie 2).
+      assert.equal(await o.page.locator('section.ecran .avis-ligne.reseau-sur-place').count(), 1);
       // Plus tard, la réponse 1 est passée d'un autre appareil : le geste suivant, sur la réponse 2, le rapporte ; au
       // retour sur la réponse 1, « Passée » paraît, et la main va à la question, sans passer par « Passée ».
       const ouverte = aujourdhui(manche()).etape as Extract<EtapeDeviner, { ouverte: true }>;

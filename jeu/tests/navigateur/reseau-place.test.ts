@@ -124,6 +124,14 @@ const lire = (page: Page) => page.evaluate(`(() => {
 })()`) as Promise<{ hd: number | null; libre: number; message: { texte: string; role: string; live: string; lignes: number } | null; titreVu: boolean | null;
   titre: string | null; revoir: number; bandeau: number; defi: boolean }>;
 
+/** Les états du système posés dans une ligne : le dessin du bandeau (lotA-captures-da.md, partie 2), fond de carte et
+ *  filet fin, d'un bord de l'écran à l'autre ; jamais sur une ligne vide ni sur une phrase du jeu. */
+const bandes = (page: Page) => page.evaluate(`(() => {
+  const t = document.createElement('span'); t.style.color = 'var(--fill)'; document.body.append(t); const fond = getComputedStyle(t).color; t.remove();
+  return [...document.querySelectorAll('section.ecran .reseau-sur-place')].map((e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect();
+    return { texte: e.textContent, dessin: s.backgroundColor === fond && s.outlineStyle === 'solid' && s.outlineWidth === '1px' && Math.round(r.left) === 0 && Math.round(r.right) === innerWidth }; });
+})()`) as Promise<{ texte: string; dessin: boolean }[]>;
+
 describe('sur les trois étapes d’Aujourd’hui, le message du réseau prend la rangée de l’en-tête', () => {
   const ETAPES: [string, Aujourdhui][] = [['deviner', DEVINER], ['repondre', REPONDRE], ['en_attendant', ATTENTE]];
   for (const f of [SE, A640]) {
@@ -141,6 +149,7 @@ describe('sur les trois étapes d’Aujourd’hui, le message du réseau prend l
           await posee(o.page);
           const hors = await lire(o.page);
           assert.deepEqual(hors.message, { texte: HORS, role: 'status', live: 'polite', lignes: 1 }, nom);
+          assert.deepEqual(await bandes(o.page), [{ texte: HORS, dessin: true }], `${nom} : le dessin du bandeau`);
           assert.equal(hors.hd, avant.hd, `${nom} : la rangée garde sa hauteur`);
           assert.equal(hors.libre, avant.libre, `${nom} : la place libre ne change pas`);
           assert.ok(hors.libre >= 0, `${nom} : ${hors.libre}`);
@@ -158,6 +167,7 @@ describe('sur les trois étapes d’Aujourd’hui, le message du réseau prend l
           assert.equal(apres.titreVu, true, nom);
           assert.equal(apres.revoir, 1, nom);
           assert.equal(apres.libre, avant.libre, nom);
+          assert.deepEqual(await bandes(o.page), [], nom);
           assert.deepEqual(o.erreurs, [], nom);
         } finally {
           await o.fermer();
@@ -232,6 +242,7 @@ describe('sur les écrans de passage, le message du réseau s’écrit dans la l
       await sansReseau(o.page);
       await attendre(o.page, `document.querySelector('section.ecran > .bas > .avis-ligne').textContent !== ''`);
       assert.equal(await o.page.locator('section.ecran > .bas > .avis-ligne').innerText(), HORS);
+      assert.deepEqual(await bandes(o.page), [{ texte: HORS, dessin: true }]);
       assert.equal(await o.page.locator('.bandeau-reseau, .reseau-entete').count(), 0);
       assert.equal((await lire(o.page)).libre, avant.libre);
       assert.deepEqual(await verifierEcran(o.page), []);
@@ -239,6 +250,8 @@ describe('sur les écrans de passage, le message du réseau s’écrit dans la l
       s.muet = true;
       await o.page.getByRole('button', { name: 'Valider' }).click();
       await attendre(o.page, `document.querySelector('section.ecran > .bas > .avis-ligne').textContent === ${JSON.stringify(PAS_ENVOYE)}`);
+      // « Pas encore envoyé… » garde le dessin : un état du réseau se voit toujours.
+      assert.deepEqual(await bandes(o.page), [{ texte: PAS_ENVOYE, dessin: true }]);
       assert.equal(await o.page.locator('.bandeau-reseau, .reseau-entete').count(), 0);
       assert.equal((await lire(o.page)).libre, avant.libre);
     } finally {
@@ -277,12 +290,16 @@ describe('sur les écrans de passage, le message du réseau s’écrit dans la l
     await attendre(page, `[...document.querySelectorAll('section.ecran .avis-ligne')].some((l) => l.textContent === ${JSON.stringify(HORS)})`);
     await posee(page);
     assert.equal(await page.locator('.bandeau-reseau, .reseau-entete').count(), 0, nom);
+    // Le dessin sur la seule phrase du réseau : ni sur une phrase du jeu (« Elle vaut aussi pour ce défi. »), ni ailleurs.
+    assert.deepEqual(await bandes(page), [{ texte: HORS, dessin: true }], nom);
     const l = await lire(page);
     assert.equal(l.libre, avant.libre, nom);
     assert.ok(l.libre >= 0, `${nom} : ${l.libre}`);
     assert.deepEqual(await verifierEcran(page), [], nom);
     await avecReseau(page);
     await attendre(page, `![...document.querySelectorAll('section.ecran .avis-ligne')].some((l) => l.textContent === ${JSON.stringify(HORS)})`);
+    // La ligne rendue vide ne garde pas le dessin.
+    assert.deepEqual(await bandes(page), [], nom);
   };
   for (const f of [SE, A640]) {
     test(`${f.nom} : le défi, au pire ; la raison, le pari, la révélation, puis la réponse reprise`, async () => {

@@ -153,8 +153,13 @@ export const rule = () => h('hr', { classe: 'rule' });
 export const boite = (contenu) => bloc('box', contenu);
 /** Les trois lignes d'un texte. @param {readonly string[]} l */
 export const lignes = (l) => h('div', { classe: 'lines' }, l.map((x) => h('span', null, x)));
+/** Les phrases d'un état du système (N18) : le réseau, l'envoi, le serveur muet, trop de demandes. Posées dans une ligne
+ *  qui existe (la ligne d'avis, la ligne de l'en-tête), elles prennent le dessin du bandeau, `.reseau-sur-place`
+ *  (lotA-captures-da.md, partie 2) ; jamais une phrase du jeu, jamais une ligne vide. */
+const PHRASES_DU_SYSTEME = new Set([COMMUN.reseau.bandeau, COMMUN.reseau.injoignable, COMMUN.reseau.pasEnvoye,
+  COMMUN.reseau.pasEnvoyeReessaie, COMMUN.erreurs.tropDeDemandes].flatMap((s) => [s, typographier(s)]));
 /** Une ligne d'avis, lue par VoiceOver dès qu'elle change. @param {string | null} s */
-export const avis = (s) => h('p', { classe: 'avis-ligne', role: 'status' }, s ?? '');
+export const avis = (s) => h('p', { classe: s !== null && PHRASES_DU_SYSTEME.has(s) ? 'avis-ligne reseau-sur-place' : 'avis-ligne', role: 'status' }, s ?? '');
 
 // ---------------------------------------------------------------------------------------------------------------
 // La liste des cinq positions, les raisons
@@ -268,12 +273,15 @@ export function placerLeReseau(e, sorte) {
   if (RESEAU_DANS_L_EN_TETE.includes(nom) && hd !== null) {
     hd.querySelector(':scope > .hd-titre')?.classList.add('cache-a-l-oeil');
     for (const l of hd.querySelectorAll(':scope > .rouvrir')) l.remove();
-    hd.append(h('p', { classe: 'reseau-entete', role: 'status', 'aria-live': 'polite' }, phraseDuReseau(sorte)));
+    hd.append(h('p', { classe: 'reseau-entete reseau-sur-place', role: 'status', 'aria-live': 'polite' }, phraseDuReseau(sorte)));
     return;
   }
   const ligne = RESEAU_DANS_L_AVIS.includes(nom) ? e.querySelector('.avis-ligne') : null;
   if (ligne !== null) {
-    if ((ligne.textContent ?? '') === '') ligne.textContent = phraseDuReseau(sorte);
+    if ((ligne.textContent ?? '') === '') {
+      ligne.textContent = phraseDuReseau(sorte);
+      ligne.classList.add('reseau-sur-place');
+    }
     return;
   }
   e.insertBefore(bandeauReseau(sorte), e.firstChild);

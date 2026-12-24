@@ -425,8 +425,20 @@ button.listrow { cursor: pointer; min-height: 44px; }
 /* les très petites hauteurs (un Android de 360 × 640 dans Chrome) : on resserre encore, sans rien retirer */
 /* Le message du réseau dans la rangée de l'en-tête d'Aujourd'hui, à la hauteur du titre qu'il remplace ; le titre reste
    pour VoiceOver, caché à l'œil (derniers-defilements-ux.md, partie 3 a ; composants.js, `placerLeReseau`). */
-.hd > .reseau-entete { margin: 0; flex: 1 1 auto; min-width: 0; min-height: calc(1.3rem * 1.25); display: flex; align-items: center;
+.hd > .reseau-entete { margin-block: 0; flex: 1 1 auto; min-width: 0; min-height: calc(1.3rem * 1.25); display: flex; align-items: center;
   font-size: 0.85rem; line-height: 1.25; }
+/* Un état du système posé dans une ligne existante (la ligne de l'en-tête, la ligne d'avis) : le dessin du bandeau (N18),
+   fond de carte et filet fin d'un bord de l'écran à l'autre, peint hors du flux, la ligne garde sa hauteur
+   (lotA-captures-da.md, partie 2). Le réseau, « Pas encore envoyé… », le serveur muet, « Trop de demandes » ; jamais une
+   phrase du jeu, jamais une ligne vide (composants.js, `avis` et `placerLeReseau`). */
+.reseau-sur-place {
+  margin-inline: calc(-1 * var(--gouttiere)); padding-inline: var(--gouttiere);
+  background: var(--fill); color: var(--ink);
+  /* 2 px d'air au-dessus et au-dessous, sans hauteur : à 3 px, en tête de Deviner, le filet du bas chevauchait d'1 px
+     l'anneau du rond 1 (mesuré en 375 × 667 et 360 × 640) ; la Direction artistique prévoyait alors 2 px. */
+  box-shadow: 0 0 0 2px var(--fill);
+  outline: 1px solid var(--line); outline-offset: 2px;   /* le filet ; les côtés sortent de l'écran */
+}
 .cache-a-l-oeil { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%);
   white-space: nowrap; border: 0; }
 @media (max-height: 660px) {
