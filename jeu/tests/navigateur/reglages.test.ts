@@ -1138,6 +1138,116 @@ describe('les gestes des Réglages', () => {
   });
 });
 
+describe('`GET /api/droits` muet ou refusé (revue des écrans de l’intégration 3, partie 3, constats 2 et 3)', () => {
+  const PANNE = 'Elenchos ne répond pas. Réessaie dans un moment.';
+  const PAS_PRETE = 'Cette page n’est pas encore prête. Réessaie dans un moment.';
+  type Reponse = { statut: number; corps: unknown } | null;
+  const BLANCS = enveloppe({ responsable: 'Camille Exemple', prenom: 'Camille', contact: 'contact-k4@exemple.invalid' });
+  /** Chaque `GET /api/droits` attend que le test le lâche (`lacher`) : avec null, le serveur muet. */
+  function droitsRetenus() {
+    const lachers: ((r: Reponse) => void)[] = [];
+    const srv = serveur({ panne: (d) => (d.route === 'GET /api/droits' ? new Promise<Reponse>((r) => { lachers.push(r); }) : undefined) });
+    return { srv, lachers };
+  }
+  /** Lâche la demande `n`, puis attend que la page l'ait reçue et rangée : son échec, ou sa réponse, puis deux images. */
+  async function lacher(page: import('playwright-core').Page, lachers: ((r: Reponse) => void)[], n: number, r: Reponse) {
+    await attendre(async () => lachers.length > n);
+    const fin = r === null ? page.waitForEvent('requestfailed', (x) => x.url().includes('/api/droits')) : page.waitForResponse((x) => x.url().includes('/api/droits'));
+    (lachers[n] as (x: Reponse) => void)(r);
+    await fin;
+    await page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+  }
+
+  test('constat 2 : la panne ne s’écrit que là où on l’attend ; revenu aux Réglages, ou la feuille « Signaler » fermée, rien ; témoins : sur N6, et la feuille ouverte', async () => {
+    const { srv, lachers } = droitsRetenus();
+    const p = await versTesDonnees({ srv });
+    try {
+      // N6 ouvert, puis quitté avant la réponse : « ← Tes données », puis « ← Réglages ».
+      await p.page.getByRole('button', { name: /^Qui, durée, droits/ }).click();
+      await attendreEcran(p.page, 'droits');
+      await p.page.getByRole('button', { name: '← Tes données' }).click();
+      await attendreEcranCharge(p.page, 'tes_donnees');
+      await p.page.getByRole('button', { name: '← Réglages' }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      await lacher(p.page, lachers, 0, null);
+      assert.ok(!(await texte(p.page)).includes(m(PANNE)), `rien sous les rangées des Réglages : « ${await texte(p.page)} »`);
+      assert.deepEqual(await verifierEcran(p.page), []);
+      // « Signaler un problème » ouverte, puis fermée avant la réponse.
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      await p.page.getByRole('dialog', { name: 'Signaler un problème' }).waitFor();
+      await p.page.locator('.voile').click();
+      await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await lacher(p.page, lachers, 1, null);
+      assert.ok(!(await texte(p.page)).includes(m(PANNE)), `la feuille fermée : rien sous les rangées : « ${await texte(p.page)} »`);
+      // Témoin : la feuille encore ouverte quand le serveur se tait ; la panne s'y lit.
+      await apresLaFeuille(p.page);
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      const feuille = p.page.getByRole('dialog', { name: 'Signaler un problème' });
+      await feuille.waitFor();
+      await lacher(p.page, lachers, 2, null);
+      await feuille.getByText(PANNE).waitFor();
+      await p.page.locator('.voile').click();
+      await p.page.waitForSelector('.feuille', { state: 'detached' });
+      // Témoin : N6 encore à l'écran quand le serveur se tait ; la panne s'y lit.
+      await apresLaFeuille(p.page);
+      await p.page.getByRole('button', { name: /^Tes données/ }).click();
+      await attendreEcranCharge(p.page, 'tes_donnees');
+      await p.page.getByRole('button', { name: /^Qui, durée, droits/ }).click();
+      await attendreEcran(p.page, 'droits');
+      await lacher(p.page, lachers, 3, null);
+      await p.page.locator('section.ecran[data-ecran="droits"]').getByText(PANNE).waitFor();
+      assert.equal(await p.page.locator('section.ecran[data-ecran="droits"] [aria-busy="false"]').count(), 1, 'l’attente s’arrête');
+      assert.equal(srv.corpsDe('GET /api/droits').length, 4);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('constat 3 : « Signaler un problème » redemande après « indisponible » (429), comme la feuille de la carte ; muet ensuite, sa phrase reste ; le serveur revenu, l’adresse', async () => {
+    const { srv, lachers } = droitsRetenus();
+    const p = await versLesReglages({ srv });
+    const feuille = p.page.getByRole('dialog', { name: 'Signaler un problème' });
+    const ouvrir = async () => {
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      await feuille.waitFor();
+    };
+    const fermer = async () => {
+      await p.page.locator('.voile').click();
+      await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await apresLaFeuille(p.page);
+    };
+    try {
+      // « Trop de demandes » au premier essai : la phrase de N6, sans l'adresse.
+      await ouvrir();
+      await lacher(p.page, lachers, 0, erreur('trop_de_demandes', 429));
+      await feuille.getByText(PAS_PRETE).waitFor();
+      assert.equal(await feuille.getByRole('link', { name: 'Écrire un e-mail' }).count(), 0);
+      await fermer();
+      // Rouverte : elle redemande ; le serveur muet, elle garde sa phrase, et rien ne s'écrit derrière elle.
+      await ouvrir();
+      await lacher(p.page, lachers, 1, null);
+      await feuille.getByText(PAS_PRETE).waitFor();
+      assert.ok(!(await texte(p.page)).includes(m(PANNE)), `ni dans la feuille, ni sous les rangées : « ${await texte(p.page)} »`);
+      await fermer();
+      assert.ok(!(await texte(p.page)).includes(m(PANNE)), 'la feuille fermée, rien sous les rangées');
+      // Rouverte de nouveau, le serveur revenu : l'adresse, et ses deux gestes.
+      await ouvrir();
+      await lacher(p.page, lachers, 2, BLANCS);
+      await feuille.getByText('contact-k4@exemple.invalid', { exact: false }).waitFor();
+      assert.equal(await feuille.getByRole('link', { name: 'Écrire un e-mail' }).getAttribute('href'), 'mailto:contact-k4@exemple.invalid?subject=Elenchos%20%3A%20signalement');
+      assert.deepEqual(await verifierEcran(p.page), []);
+      assert.equal(srv.corpsDe('GET /api/droits').length, 3, 'une demande à chaque ouverture, tant que les blancs ne sont pas venus');
+      // Les blancs venus, la feuille ne redemande plus.
+      await fermer();
+      await ouvrir();
+      await feuille.getByText('contact-k4@exemple.invalid', { exact: false }).waitFor();
+      assert.equal(srv.corpsDe('GET /api/droits').length, 3);
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
 describe('un geste au clavier dans une feuille garde la main : « Copier l’adresse », « Préparer le fichier » (revue de code du sixième tour du lot A, remarque 6)', () => {
   // Le geste redessine la feuille (la phrase qui dit ce qui s'est passé) : la main reste sur son bouton, jamais sur la
   // page, sous une feuille modale.
