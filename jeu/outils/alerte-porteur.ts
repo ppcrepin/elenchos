@@ -37,12 +37,24 @@ export const PHRASES_ESSAI = {
   reglage: `Essai impossible : le réglage ${REGLAGE_ALERTE} manque, ou ne se lit pas. Rien n’a été envoyé.`,
   compte: `Essai impossible : aucun compte, ou plus d’un, n’a été créé à l’instant que donne ${REGLAGE_ALERTE}. Rien n’a été envoyé.`,
   envoi: 'Essai impossible : ce serveur n’a pas les réglages pour envoyer un message. Rien n’a été envoyé.',
-  horsLigne: 'Essai impossible : les réglages pour envoyer un message sont là, mais l’outil ne tourne pas chez l’hébergeur. Lancez-le là où tourne le serveur. Rien n’a été envoyé.',
+  horsLigne: `Essai impossible : l’outil n’a pas reconnu Scalingo. Le réglage ${REGLAGE_ALERTE} est bon. Rien n’a été envoyé. Écrivez à l’équipe : « Scalingo pas reconnu. »`,
   appareil: 'Essai impossible : ce compte n’a aucun appareil qui reçoit les messages du jeu. Rien n’a été envoyé.',
   refus: 'Essai manqué : ni le service d’Apple ni celui de Chrome n’a accepté l’envoi, pour aucun appareil.',
   heure: 'L’essai se lance après 18h30, heure de Paris, et avant minuit. Rien n’a été envoyé.',
   panne: 'L’outil n’a pas pu faire ce geste. Rien n’a été envoyé.',
 } as const;
+
+/** Les marques que seul Scalingo pose dans ses conteneurs, et que personne ne recopie sur sa machine : l'outil n'envoie
+ *  rien sans l'une d'elles. Ce n'est pas `MARQUEURS_PROTEGES` (garde-horaires.ts), qui sert à refuser les réglages
+ *  dangereux : `SCALINGO_POSTGRESQL_URL` (que l'outil lit lui-même pour trouver la base, et qu'on recopie pour un tunnel
+ *  ou une copie restaurée), `SOURCE_VERSION`, `CI` et `GITHUB_ACTIONS` n'y sont pas (revue de la seconde partie de
+ *  l'intégration 3, constat 1). Leur seule présence compte, quelle que soit leur valeur. */
+export const MARQUES_DE_SCALINGO = ['CONTAINER', 'APP', 'STACK'] as const;
+
+/** Vrai si l'une des marques de Scalingo est là. */
+export function chezScalingo(env: NodeJS.ProcessEnv): boolean {
+  return MARQUES_DE_SCALINGO.some((nom) => env[nom] !== undefined && env[nom] !== '');
+}
 
 /** Vrai de 18h30 à minuit, heure de Paris. */
 export function heureDeLEssai(maintenant: Date): boolean {
@@ -58,6 +70,8 @@ export function phraseDeLEssai(issue: IssueEssai): string {
 
 export type DependancesEssai = {
   config: Config;
+  /** Les variables du processus, où l'outil cherche les marques de Scalingo (`MARQUES_DE_SCALINGO`). */
+  env: NodeJS.ProcessEnv;
   maintenant: Date;
   /** Les deux connexions de l'outil ; elles restent ouvertes (l'appelant les ferme). */
   pools: { envoi: pg.Pool; menage: pg.Pool };
@@ -69,11 +83,11 @@ export type DependancesEssai = {
 /** L'essai : la phrase à afficher, et vrai s'il est parti. Avant 18h30, rien n'est lu ni envoyé. */
 export async function lancerLEssai(d: DependancesEssai): Promise<{ parti: boolean; phrase: string }> {
   if (!heureDeLEssai(d.maintenant)) return { parti: false, phrase: PHRASES_ESSAI.heure };
-  // Rien ne part en local, ni sans les clés. « Chez l'hébergeur » : la marque du serveur (`CONTAINER`), ou l'une de
-  // celles de Scalingo (`protege` : `APP`, `STACK`…), car le code ne prouve pas que `CONTAINER` existe dans le
-  // conteneur à part où l'outil se lance (revue de la première partie de l'intégration 3). Le serveur, lui, garde sa
-  // condition (principal.ts).
-  const chezLHebergeur = d.config.enLigne || d.config.protege;
+  // Rien ne part sans une marque de Scalingo (`MARQUES_DE_SCALINGO` : `CONTAINER`, celle du serveur, ou `APP`, ou
+  // `STACK`, car le code ne prouve pas que `CONTAINER` existe dans le conteneur à part où l'outil se lance ; revue de
+  // la première partie de l'intégration 3), ni sans les clés. Les autres marques de `protege` ne suffisent pas : sur
+  // une machine qui les porte, rien ne part. Le serveur, lui, garde sa condition (principal.ts).
+  const chezLHebergeur = chezScalingo(d.env);
   const apns = d.envoyeur === undefined ? d.config.apns : null;
   const vapid = d.web === undefined && d.config.voieWeb ? d.config.vapid : null;
   const envoyeur = d.envoyeur !== undefined ? d.envoyeur
@@ -85,8 +99,9 @@ export async function lancerLEssai(d: DependancesEssai): Promise<{ parti: boolea
       : null;
   try {
     const issue = await creerAlerte({ pools: d.pools, creeLe: d.config.alertePorteur, envoyeur, web, journal: { ecrire() {} } }).essai();
-    // Les clés sont là, mais l'outil ne se croit pas chez l'hébergeur : sa phrase à lui, plutôt que « pas les réglages ».
-    // Le réglage et le compte se vérifient d'abord, comme pour les autres échecs.
+    // Les clés sont là, mais l'outil ne reconnaît pas Scalingo : sa phrase à lui, plutôt que « pas les réglages ». Elle
+    // dit « Le réglage ALERTE_PORTEUR est bon » : elle ne vient qu'après la vérification du réglage et du compte
+    // (`essai`, alerte.ts : le compte, puis l'envoyeur), comme les autres échecs.
     if ('echec' in issue && issue.echec === 'envoi' && !chezLHebergeur && (apns !== null || vapid !== null)) {
       return { parti: false, phrase: PHRASES_ESSAI.horsLigne };
     }
@@ -125,7 +140,7 @@ async function principal(): Promise<number> {
   const envoi = creerPoolModule(config.urlBase, 'envoi', config.modeRoles, { max: 1 });
   const menage = creerPoolModule(config.urlBase, 'menage', config.modeRoles, { max: 1 });
   const r = await essaiPuisFermeture(
-    () => lancerLEssai({ config, maintenant: horlogeSysteme.maintenant(), pools: { envoi, menage } }),
+    () => lancerLEssai({ config, env: process.env, maintenant: horlogeSysteme.maintenant(), pools: { envoi, menage } }),
     () => Promise.all([envoi.end(), menage.end()]),
   );
   (r.parti ? process.stdout : process.stderr).write(`${r.phrase}\n`);

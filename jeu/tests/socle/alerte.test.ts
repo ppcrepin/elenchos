@@ -415,18 +415,18 @@ for (const mode of ['roles', 'repli'] as const) {
       const avant = (await base.admin.query("SELECT 1 FROM tache_du_jour WHERE tache = 'alerte_menage'")).rowCount;
       const pools = { envoi: base.module('envoi'), menage: base.module('menage') };
       const config = lireConfig(envDeTest({ ALERTE_PORTEUR: `"${REGLAGE}"` }));
-      const r = await lancerLEssai({ config, maintenant: instantParis(jour, 18, 30), pools, envoyeur: apple.e, web: web.web });
+      const r = await lancerLEssai({ config, env: {}, maintenant: instantParis(jour, 18, 30), pools, envoyeur: apple.e, web: web.web });
       assert.deepEqual(r, { parti: true, phrase: 'Essai envoyé à 2 appareils.' });
       assert.deepEqual(apple.envoyes.map((x) => [x.jeton, x.message.aps.alert.body, x.options?.dureeDeVieS]),
         [[porteur.jeton, MESSAGES_ALERTE[0], DUREE_DE_VIE_ALERTE_S]]);
       assert.equal(web.envoyes.length, 1);
       assert.equal((await base.admin.query("SELECT 1 FROM tache_du_jour WHERE tache = 'alerte_menage'")).rowCount, avant, 'aucune marque');
       // Les échecs, chacun par sa phrase.
-      assert.deepEqual(await lancerLEssai({ config: lireConfig(envDeTest()), maintenant: instantParis(jour, 19, 0), pools, envoyeur: apple.e, web: null }),
+      assert.deepEqual(await lancerLEssai({ config: lireConfig(envDeTest()), env: {}, maintenant: instantParis(jour, 19, 0), pools, envoyeur: apple.e, web: null }),
         { parti: false, phrase: PHRASES_ESSAI.reglage });
-      assert.deepEqual(await lancerLEssai({ config: lireConfig(envDeTest({ ALERTE_PORTEUR: '2026-10-16T17:42:13.511Z' })),
+      assert.deepEqual(await lancerLEssai({ config: lireConfig(envDeTest({ ALERTE_PORTEUR: '2026-10-16T17:42:13.511Z' })), env: {},
         maintenant: instantParis(jour, 19, 0), pools, envoyeur: apple.e, web: null }), { parti: false, phrase: PHRASES_ESSAI.compte });
-      assert.deepEqual(await lancerLEssai({ config, maintenant: instantParis(jour, 19, 0), pools, envoyeur: null, web: null }),
+      assert.deepEqual(await lancerLEssai({ config, env: {}, maintenant: instantParis(jour, 19, 0), pools, envoyeur: null, web: null }),
         { parti: false, phrase: PHRASES_ESSAI.envoi });
       for (const phrase of [r.phrase, ...Object.values(PHRASES_ESSAI)]) {
         assert.ok(!phrase.includes('Porteur') && !phrase.includes('2026') && !/[0-9a-f]{8}-/.test(phrase), phrase);
@@ -434,11 +434,14 @@ for (const mode of ['roles', 'repli'] as const) {
     });
 
     // L'outil se lance dans un conteneur à part (`scalingo run`), où le code ne prouve pas que `CONTAINER` existe : une
-    // marque de Scalingo suffit pour qu'il crée ses envoyeurs. Ailleurs, les clés présentes, il le dit par sa phrase à lui,
-    // et n'envoie rien. Ses envoyeurs sont les vrais, créés par l'outil : seul l'envoi vers Google est remplacé (le
-    // `fetch` du processus, le temps du test), et la clé des messages d'Apple est retirée, pour qu'aucune connexion ne
-    // parte vers Apple. Revue de la première partie de l'intégration 3, l'outil de l'alerte.
-    test('l’outil d’essai dans un conteneur à part, sans CONTAINER mais avec une marque de Scalingo : il crée ses envoyeurs et l’essai part ; sans aucune marque, les clés présentes, sa phrase à lui, et rien ne part', async () => {
+    // des trois marques que seul Scalingo pose (`MARQUES_DE_SCALINGO` : `CONTAINER`, `APP`, `STACK`) suffit pour qu'il
+    // crée ses envoyeurs. Les autres marques de `protege` (`SCALINGO_POSTGRESQL_URL`, que l'outil lit lui-même et qu'on
+    // recopie pour un tunnel, `SOURCE_VERSION`, `CI`, `GITHUB_ACTIONS`) ne suffisent pas : seules, rien ne part, et
+    // l'outil le dit par sa phrase à lui, qui ne vient qu'après le réglage et le compte. Ses envoyeurs sont les vrais,
+    // créés par l'outil : seul l'envoi vers Google est remplacé (le `fetch` du processus, le temps du test), et la clé des
+    // messages d'Apple est retirée, pour qu'aucune connexion ne parte vers Apple. Revues des deux parties de
+    // l'intégration 3, l'outil de l'alerte.
+    test('l’outil d’essai : avec CONTAINER, APP ou STACK, il crée ses envoyeurs et l’essai part ; avec SCALINGO_POSTGRESQL_URL, SOURCE_VERSION, CI ou GITHUB_ACTIONS seuls, ou sans marque, rien ne part, et sa phrase à lui vient après le réglage et le compte', async () => {
       const jour = '2026-11-29';
       const pools = { envoi: base.module('envoi'), menage: base.module('menage') };
       const vapid = tirerClesVapid();
@@ -446,6 +449,8 @@ for (const mode of ['roles', 'repli'] as const) {
         ALERTE_PORTEUR: `"${REGLAGE}"`, VOIE_WEB: 'oui', VAPID_CLE_PUBLIQUE: vapid.publique, VAPID_CLE_PRIVEE: vapid.privee,
         APPLE_CLE_MESSAGES: undefined, CONTAINER: undefined, ...marques,
       });
+      /** L'essai, l'outil lisant la même liste de variables que sa configuration, comme `principal`. */
+      const essai = (e: NodeJS.ProcessEnv, heure = 19) => lancerLEssai({ config: lireConfig(e), env: e, maintenant: instantParis(jour, heure, 0), pools });
       const vrai = globalThis.fetch;
       const appels: { adresse: string; corps: Buffer }[] = [];
       globalThis.fetch = (async (adresse: string | URL | Request, init?: RequestInit) => {
@@ -453,29 +458,34 @@ for (const mode of ['roles', 'repli'] as const) {
         return new Response(null, { status: 201 });
       }) as typeof fetch;
       try {
-        const marques: Record<string, string>[] = [{ APP: 'elenchos' }, { SCALINGO_POSTGRESQL_URL: 'postgres://inutile@127.0.0.1:1/inutile' },
-          { STACK: 'scalingo-22' }];
-        for (const marque of marques) {
-          const config = lireConfig(env(marque));
-          assert.deepEqual([config.enLigne, config.protege, config.apns, config.vapid !== null], [false, true, null, true], JSON.stringify(marque));
+        const partent: Record<string, string>[] = [{ CONTAINER: 'one-off-1234' }, { APP: 'elenchos' }, { STACK: 'scalingo-22' }];
+        for (const marque of partent) {
+          const e = env(marque);
+          assert.deepEqual([lireConfig(e).apns, lireConfig(e).vapid !== null], [null, true], JSON.stringify(marque));
           const avant = appels.length;
-          const r = await lancerLEssai({ config, maintenant: instantParis(jour, 18, 30), pools });
-          assert.deepEqual(r, { parti: true, phrase: 'Essai envoyé à 1 appareil.' }, JSON.stringify(marque));
+          assert.deepEqual(await essai(e), { parti: true, phrase: 'Essai envoyé à 1 appareil.' }, JSON.stringify(marque));
           assert.deepEqual(appels.slice(avant).map((a) => a.adresse), [navPorteur.adresse], 'vers le navigateur du porteur, chez Google');
           assert.equal(JSON.parse(dechiffrer((appels.at(-1) as { corps: Buffer }).corps, navPorteur)).notification.body, MESSAGES_ALERTE[0]);
         }
-        const ailleurs = lireConfig(env({}));
-        assert.deepEqual([ailleurs.enLigne, ailleurs.protege], [false, false]);
         const avant = appels.length;
-        assert.deepEqual(await lancerLEssai({ config: ailleurs, maintenant: instantParis(jour, 19, 0), pools }),
-          { parti: false, phrase: PHRASES_ESSAI.horsLigne });
-        // Sans aucune clé d'envoi, ailleurs : la phrase de toujours.
-        const sansCles = lireConfig(envDeTest({ ALERTE_PORTEUR: `"${REGLAGE}"`, APPLE_CLE_MESSAGES: undefined, CONTAINER: undefined }));
-        assert.deepEqual(await lancerLEssai({ config: sansCles, maintenant: instantParis(jour, 19, 0), pools }),
-          { parti: false, phrase: PHRASES_ESSAI.envoi });
-        // Le réglage se vérifie avant : ailleurs, clés présentes, sans le réglage, c'est lui que l'outil nomme.
-        assert.deepEqual(await lancerLEssai({ config: lireConfig(env({ ALERTE_PORTEUR: '' })), maintenant: instantParis(jour, 19, 0), pools }),
-          { parti: false, phrase: PHRASES_ESSAI.reglage });
+        // Les quatre autres marques de `protege`, seules : la configuration se croit protégée, l'outil n'envoie rien.
+        const restent: Record<string, string>[] = [{ SCALINGO_POSTGRESQL_URL: 'postgres://inutile@127.0.0.1:1/inutile' },
+          { SOURCE_VERSION: 'abc1234' }, { CI: 'true' }, { GITHUB_ACTIONS: 'true' }, {}];
+        for (const marque of restent) {
+          const e = env(marque);
+          assert.deepEqual([lireConfig(e).enLigne, lireConfig(e).protege], [false, Object.keys(marque).length > 0], JSON.stringify(marque));
+          assert.deepEqual(await essai(e), { parti: false, phrase: PHRASES_ESSAI.horsLigne }, JSON.stringify(marque));
+        }
+        assert.equal(PHRASES_ESSAI.horsLigne,
+          'Essai impossible : l’outil n’a pas reconnu Scalingo. Le réglage ALERTE_PORTEUR est bon. Rien n’a été envoyé. Écrivez à l’équipe : « Scalingo pas reconnu. »');
+        // « Le réglage ALERTE_PORTEUR est bon » : la phrase ne vient qu'après le réglage et le compte. Sans marque, les
+        // clés présentes : un réglage absent, ou qui ne désigne aucun compte, est nommé, lui.
+        assert.deepEqual(await essai(env({ ALERTE_PORTEUR: '' })), { parti: false, phrase: PHRASES_ESSAI.reglage });
+        assert.deepEqual(await essai(env({ ALERTE_PORTEUR: 'pas une date' })), { parti: false, phrase: PHRASES_ESSAI.reglage });
+        assert.deepEqual(await essai(env({ ALERTE_PORTEUR: '2026-10-16T17:42:13.511Z' })), { parti: false, phrase: PHRASES_ESSAI.compte });
+        // Sans aucune clé d'envoi, sans marque : la phrase de toujours.
+        const sansCles = envDeTest({ ALERTE_PORTEUR: `"${REGLAGE}"`, APPLE_CLE_MESSAGES: undefined, CONTAINER: undefined });
+        assert.deepEqual(await essai(sansCles), { parti: false, phrase: PHRASES_ESSAI.envoi });
         assert.equal(appels.length, avant, 'rien ne part');
       } finally {
         globalThis.fetch = vrai;

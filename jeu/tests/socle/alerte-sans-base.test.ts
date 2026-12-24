@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type pg from 'pg';
-import { essaiPuisFermeture, heureDeLEssai, lancerLEssai, PHRASES_ESSAI, phraseDeLEssai } from '../../outils/alerte-porteur.ts';
+import { chezScalingo, essaiPuisFermeture, heureDeLEssai, lancerLEssai, MARQUES_DE_SCALINGO, PHRASES_ESSAI, phraseDeLEssai } from '../../outils/alerte-porteur.ts';
 import { MESSAGES_18H, MESSAGES_ALERTE } from '../../src/contrat.ts';
 import { ALERTE_DEBUT_MINUTES, DUREE_DE_VIE_ALERTE_S, messageDeLAlerte, REGLAGE_ALERTE } from '../../src/serveur/alerte.ts';
 import { instantDuCompte, lireConfig } from '../../src/serveur/config.ts';
@@ -130,7 +130,7 @@ test('l’outil d’essai : à partir de 18h30, heure de Paris, jusqu’à minui
   }
   const p = enPanne();
   const r = await lancerLEssai({
-    config: lireConfig(envDeTest({ ALERTE_PORTEUR: '2026-10-16T17:42:13.512Z' })), maintenant: instantParis('2026-11-03', 18, 29),
+    config: lireConfig(envDeTest({ ALERTE_PORTEUR: '2026-10-16T17:42:13.512Z' })), env: { APP: 'elenchos' }, maintenant: instantParis('2026-11-03', 18, 29),
     pools: { envoi: p.pool, menage: p.pool }, envoyeur: null, web: null,
   });
   assert.deepEqual(r, { parti: false, phrase: PHRASES_ESSAI.heure });
@@ -150,6 +150,18 @@ test('l’outil d’essai : ses phrases, au singulier et au pluriel ; ni pseudo,
   }
 });
 
+test('l’outil d’essai : les marques de Scalingo sont les siennes, CONTAINER, APP et STACK ; pas les autres marques des réglages protégés', () => {
+  assert.deepEqual([...MARQUES_DE_SCALINGO], ['CONTAINER', 'APP', 'STACK']);
+  for (const nom of MARQUES_DE_SCALINGO) {
+    assert.equal(chezScalingo({ [nom]: 'x' }), true, nom);
+    assert.equal(chezScalingo({ [nom]: '' }), false, `${nom} vide`);
+  }
+  for (const nom of ['SCALINGO_POSTGRESQL_URL', 'SOURCE_VERSION', 'CI', 'GITHUB_ACTIONS', 'DATABASE_URL']) {
+    assert.equal(chezScalingo({ [nom]: 'x' }), false, nom);
+  }
+  assert.equal(chezScalingo({}), false);
+});
+
 test('l’outil d’essai : une erreur à la fermeture des connexions, l’essai fini, ne change pas sa phrase ; une erreur de l’essai, si', async () => {
   // Sans cela, l'outil afficherait « Essai envoyé à 1 appareil. » puis « Rien n'a été envoyé. » (Cohérence, rapport
   // sur les textes du LISEZMOI et de l'alerte, correction 12).
@@ -162,7 +174,7 @@ test('l’outil d’essai : une erreur à la fermeture des connexions, l’essai
   // La ligne de commande passe par elle, et n'a plus rien à faire après la phrase (lu dans le fichier, comme plus bas).
   const source = readFileSync(join(import.meta.dirname, '..', '..', 'outils', 'alerte-porteur.ts'), 'utf8');
   const commande = source.slice(source.indexOf('async function principal('), source.indexOf('if (process.argv[1] ==='));
-  assert.match(commande, /const r = await essaiPuisFermeture\(\s*\(\) => lancerLEssai\(\{ config, maintenant: horlogeSysteme\.maintenant\(\), pools: \{ envoi, menage \} \}\),\s*\(\) => Promise\.all\(\[envoi\.end\(\), menage\.end\(\)\]\),\s*\);/);
+  assert.match(commande, /const r = await essaiPuisFermeture\(\s*\(\) => lancerLEssai\(\{ config, env: process\.env, maintenant: horlogeSysteme\.maintenant\(\), pools: \{ envoi, menage \} \}\),\s*\(\) => Promise\.all\(\[envoi\.end\(\), menage\.end\(\)\]\),\s*\);/);
   const apres = commande.slice(commande.indexOf('r.phrase'));
   assert.ok(!/\bawait\b|\.end\(|finally/.test(apres), `rien après la phrase : ${apres}`);
 });
