@@ -3029,6 +3029,28 @@ Réponses du porteur aux trois questions de D-115, « En attente du porteur » (
 
 **Ne décide pas** : la course que relève Juridique (la demande dirait au serveur que l'écran montrait le joueur seul) ; le compte des membres en pause dans « seul » (D-118, « Ne décide pas »).
 
+### D-122 — La phrase de la semaine : rien un dimanche sans révélation, un curseur devenu net par dimanche · Décidé (24 décembre 2026)
+
+Réponses du porteur aux deux questions sur la phrase de la semaine, posées en QCM le 24 décembre, après le message « Deux questions sur la phrase de la semaine » (rédigé par Game design ; relu par Cohérence puis par le Vérificateur, corrections faites). Les deux options retenues sont les options recommandées. Source de l'analyse : `docs/etape-6/rapports/phrase-semaine-deux-questions-game-design.md`, avec ses relectures (`-coherence.md`, `-verificateur.md`) et la mesure `mesure-deux-nettes-meme-semaine.md`.
+
+1. **Un dimanche où rien n'est révélé au joueur : pas de phrase de la semaine (« Non, pas ce dimanche-là »).** Exemple : son cercle dort et il n'a pas répondu au texte de la veille ; son compte à rebours dit « Nouveau texte ». Ce jour-là, il n'a pas de phrase, et rien n'est gardé. Une tension devenue nette reste à dire : elle est annoncée au prochain dimanche avec révélation. Le résumé de la semaine et la phrase « encore flou » ne se reportent pas : ils parlent de « cette semaine ».
+   - **Modifie la règle 18 (D-052, D-030 R2) et la lettre de D-010** : « la phrase de la semaine, le dimanche » devient « le dimanche où quelque chose est révélé au joueur ». Le compte à rebours ne dit « Révélation » que s'il y a autre chose à découvrir qu'une phrase sur soi (D-115 point 5, inchangé).
+   - Option non retenue : la montrer quand même.
+   - Déjà construit (lot 3, `19b7c04`, couvert par le test de Lou). Reste à écrire la règle.
+2. **Deux curseurs devenus nets la même semaine : le second est annoncé le dimanche suivant (« Le dimanche suivant »).** Chaque tension devenue nette a son dimanche. L'écran ne change pas. Ce dimanche-là, le joueur n'a pas le résumé de sa semaine.
+   - **Modifie la forme 1 de la règle 18 (D-052)**. Lettre, d'après Game design : « une tension nette pas encore annoncée (au premier dimanche, aucune ne l'est) ; s'il y en a plusieurs, la plus éloignée de 1/2, puis le plus grand W, puis l'ordre des tensions ; les autres attendent les dimanches suivants. Une tension est annoncée dès qu'une lecture du dimanche a montré sa phrase. » La phrase « Un curseur net de centre exactement 1/2 n'y entre pas. » reste (Cohérence, constat 7).
+   - Options non retenues : les deux le même dimanche ; ne rien changer.
+   - À construire (lot 3) : la lecture gardée du dimanche retient les tensions déjà annoncées, et non plus toutes les tensions nettes. Même nature de donnée, pas plus. Tests : deux nettes la même semaine, la seconde le dimanche suivant ; trois d'un coup, une par dimanche ; un dimanche sans révélation ne fait rien avancer ; pas de redite.
+
+**Ce qui en découle.**
+- La clé d'export de la lecture gardée change de sens : son nom, la phrase d'en-tête de l'export et la ligne de la carte des données sont à réécrire, avec l'avis de Juridique (Cohérence, constat 8). Le nom proposé jusqu'ici, `tensions_la_fois_d_avant`, est à revoir.
+- Aucune autre décision n'est touchée : la phrase reste visible du seul joueur, calculée sur le portrait de Moi (D-115 point 24) ; rien n'est effacé, rien n'est dépensé.
+- Le lot 3 n'attend plus de réponse du porteur. Il attend la construction du point 2, sa relecture, puis l'intégration et l'« allez-y » écrit du porteur (D-102 point 2).
+
+**À aligner** : `docs/etape-6/regles.md`, règle 18 ; `docs/produit.md`, l. 70, 120 et 235 ; `docs/etape-6/donnees.md`, la ligne de la lecture gardée.
+
+**À observer en bêta** (Game design) : une annonce en retard paraît-elle « déjà sue » à qui ouvre Moi ? Dans un cercle qui dort, la phrase manque-t-elle le dimanche ?
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
