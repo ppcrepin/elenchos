@@ -1613,7 +1613,7 @@ describe('la garde de l’avis, quand un geste échoue (revue du cinquième tour
 const titreALaMain = (page: import('playwright-core').Page) =>
   page.evaluate("document.activeElement !== null && document.activeElement === document.querySelector('section.ecran h1, section.ecran h2')");
 
-describe('la main au titre après une relecture de l’état (revues du sixième et du septième tour de l’intégration 1)', () => {
+describe('la main au titre après une relecture de l’état, et à l’ouverture d’un lien (revues du sixième et du septième tour de l’intégration 1)', () => {
   test('sonde S : après la révélation du texte 1, le texte suivant est refusé une fois ; l’état relu, le texte 2 arrive, et son titre a la main', async () => {
     const srv = serveur({ lien: OUVERT });
     // Un refus qui dit que l'étape a changé, une fois, quand le test le demande : `relire` relit l'état.
@@ -1679,6 +1679,20 @@ describe('la main au titre après une relecture de l’état (revues du sixième
       await pause(300);
       assert.equal(await o.page.locator('.feuille').count(), 1, 'la feuille reste ouverte');
       assert.equal(await titreALaMain(o.page), false, 'le titre de la carte, derrière la feuille, n’a pas la main');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('sonde L : à froid, par un lien, le premier texte arrive ; son titre a la main (revue du septième tour, remarque 2)', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const o = await ouvrirPage({ pont: lienRecu(), api: srv.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await pause(300);
+      assert.ok(await titreALaMain(o.page), 'le titre du premier texte a la main');
       assert.deepEqual(o.refusees, []);
       assert.deepEqual(o.erreurs, []);
     } finally {

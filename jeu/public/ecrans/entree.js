@@ -318,6 +318,9 @@ async function ouvrirLeLien(vue, g, jeton) {
     depuisLien: true, jeton: l.dejaInscrit ? jeton : null,
   };
   memoire.etape = 'texte';
+  // Le premier texte remplace l'attente sous le même choix (« lien ») : l'application ne donne pas la main à son titre,
+  // ce module la donne, comme à chaque changement d'écran (revue du septième tour de l'intégration 1, remarque 2).
+  focaliserTitre();
   void vue;
 }
 
