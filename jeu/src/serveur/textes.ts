@@ -358,20 +358,24 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
           textes += 1;
         }
       }
-      const aujourdhui = partiesParis(e.maintenant).dateISO;
+      // Le retrait des portraits et la version remplacée sont datés du jour de jeu de l'import, qui finit à 18h, pas du
+      // jour civil (Back-end, 24 décembre, second avis, piège 1) : une correction faite un lundi à 20h compte à partir
+      // du mardi. Datée du lundi, elle changerait la révélation du lundi des cercles ouverts pour la première fois après
+      // elle, pas celle des cercles lus à 18h05 : deux cercles, deux Pas de Côté différents pour la même réponse.
+      const jourDeLImport = jourDeJeu(e.maintenant);
       for (const t of lot.textes) {
         const avant = enBase.get(t.id);
         const empreinte = verdict.empreintes.get(t.id)!;
         if (avant && avant.empreinte === empreinte) continue;
         const retire = avant?.retireDesPortraitsLe
-          ?? (avant && ouverts.has(t.id) && t.erratum?.sorte === 'repondu' ? aujourdhui : null);
-        // Un texte ouvert corrigé : sa version remplacée se garde, datée du jour de jeu de l'import (en tête, point 5).
+          ?? (avant && ouverts.has(t.id) && t.erratum?.sorte === 'repondu' ? jourDeLImport : null);
+        // Un texte ouvert corrigé : sa version remplacée se garde, datée elle aussi du jour de jeu (en tête, point 5).
         // Une ligne par version ; deux corrections le même jour de jeu gardent la première version remplacée.
         if (avant && ouverts.has(t.id)) {
           await c.query(
             `INSERT INTO texte_version (texte_id, remplacee_le, tension, sens, contenu, empreinte, erratum)
              SELECT id, $2, tension, sens, contenu, empreinte, erratum FROM texte WHERE id = $1
-             ON CONFLICT (texte_id, remplacee_le) DO NOTHING`, [t.id, jourDeJeu(e.maintenant)]);
+             ON CONFLICT (texte_id, remplacee_le) DO NOTHING`, [t.id, jourDeLImport]);
         }
         await c.query(
           `INSERT INTO texte (id, role, tension, sens, contenu, empreinte, erratum, retire_des_portraits_le)
