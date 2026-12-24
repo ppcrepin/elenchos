@@ -1686,7 +1686,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const neuf = await habite('Nina');
       const copie = await lireLesCerclesDeLaCopie(menage());
       await vider(neuf);
-      await refusees({ ...hier, ...copie }, /la lecture du journal des effacements \(.+\) précède de plus de deux heures celle des listes de la copie \(.+\) : c’est sans doute celle d’une opération précédente/, true);
+      await refusees({ ...hier, ...copie }, /la lecture du journal des effacements \(.+\) précède de plus de deux heures celle des listes de la copie \(.+\) : c’est sans doute celle d’une opération précédente ; si elle est bien de celle-ci, LISEZMOI de src\/base, pas 1, la branche « avec les journaux, sans la liste »/, true);
       await refusees({ ...hier, journaux: (await pas1(new Date(Date.parse(copie.habites.lecture) - 1))).journaux, ...copie },
         /la lecture de la liste « en service » \(.+\) précède de plus de deux heures/, true);
       assert.equal(await existe(neuf), true, '« Neuf » reste');

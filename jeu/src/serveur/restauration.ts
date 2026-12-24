@@ -393,7 +393,8 @@ type EtatDesCercles = {
 
 /** L'écart le plus grand admis entre une lecture du pas 1 (un journal, la liste « en service ») et les listes de la
  *  copie (pas 2) : deux heures. Les deux pas se suivent, serveurs arrêtés, sans autre geste entre eux que la restauration
- *  de la copie, quelques minutes pour une base de cette taille ; deux heures laissent de quoi la faire lentement, ou
+ *  de la copie, quelques minutes pour une base de cette taille (une estimation, à mesurer chez l'hébergeur : LISEZMOI,
+ *  pas 1, qui dit aussi l'issue d'un écart dépassé) ; deux heures laissent de quoi la faire lentement, ou
  *  deux fois, et refusent le fichier d'une opération précédente, repris par erreur (revue de code du sixième tour,
  *  constat 3). Un refus n'efface rien ; une liste trop vieille acceptée efface un cercle encore en service, avec son
  *  histoire, pour de bon : le seuil est serré. Il ne se compare pas à l'heure du geste : après le pas 2, la base perdue
@@ -416,7 +417,7 @@ function verifierLesLectures(pas1: readonly { readonly sorte: keyof typeof DE_LA
       refuser(`la lecture ${DE_LA_LECTURE[l.sorte]} (${l.lecture}) suit celle des listes de la copie (${copie(debut)}) : les lectures du pas 1 se font avant de restaurer`);
     }
     if (fin - t > ECART_MAXIMAL_DES_LECTURES_MS) {
-      refuser(`la lecture ${DE_LA_LECTURE[l.sorte]} (${l.lecture}) précède de plus de deux heures celle des listes de la copie (${copie(fin)}) : c’est sans doute celle d’une opération précédente`);
+      refuser(`la lecture ${DE_LA_LECTURE[l.sorte]} (${l.lecture}) précède de plus de deux heures celle des listes de la copie (${copie(fin)}) : c’est sans doute celle d’une opération précédente ; si elle est bien de celle-ci, LISEZMOI de src/base, pas 1, la branche « avec les journaux, sans la liste »`);
     }
   }
 }
