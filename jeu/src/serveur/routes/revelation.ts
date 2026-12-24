@@ -423,19 +423,25 @@ const avant = (a: readonly number[], b: readonly number[]): boolean => {
   return false;
 };
 
-/** La place de la marque gardée. Une étape d'un cercle quitté n'a plus de rang : elle se place avant tous les cercles
- *  de sa sorte, pour ne jamais faire croire vu ce qui ne l'est pas. */
-function placeDeLaMarque(vue: string, cercles: readonly string[]): number[] | null {
+/** La place de la marque gardée. Une étape d'un cercle qui n'est plus dans la révélation du moment (`presente`, vrai
+ *  pour les étapes de cette révélation) n'a plus de rang sûr : elle se place avant tous les cercles de sa sorte, pour ne jamais
+ *  faire croire vu ce qui ne l'est pas. Un cercle quitté, bien sûr ; mais aussi un cercle quitté puis retrouvé le même
+ *  soir : il passe au dernier rang (le rang d'un cercle est sa place dans l'ordre d'arrivée), et sa marque, restée à
+ *  son ancien rang, ferait croire vus les titres des cercles d'avant lui (revue du lot 3, second tour, constat 5). Une
+ *  étape partie d'un cercle resté (un titulaire parti) se place de même : la révélation peut alors redire comme non vu
+ *  ce qui l'était, jamais l'inverse. */
+function placeDeLaMarque(vue: string, cercles: readonly string[], presente: (id: string) => boolean): number[] | null {
   const place = placeDe(vue, cercles);
-  if (place === null || place.length === 1 || desMiens(vue, cercles)) return place;
+  if (place === null || place.length === 1 || (desMiens(vue, cercles) && presente(vue))) return place;
   return [place[0] as number, -1];
 }
 
-/** La marque ne recule pas : `nouvelle` remplace `gardee` si elle est au moins aussi loin. « fin » reste. */
-export function remplaceLaMarque(nouvelle: string, gardee: string, cercles: readonly string[]): boolean {
+/** La marque ne recule pas : `nouvelle` remplace `gardee` si elle est au moins aussi loin. « fin » reste. `presente` :
+ *  vrai pour les étapes de la révélation du moment (`placeDeLaMarque`). */
+export function remplaceLaMarque(nouvelle: string, gardee: string, cercles: readonly string[], presente: (id: string) => boolean): boolean {
   if (gardee === 'fin') return false;
   if (nouvelle === 'fin') return true;
-  const g = placeDeLaMarque(gardee, cercles);
+  const g = placeDeLaMarque(gardee, cercles, presente);
   const n = placeDe(nouvelle, cercles);
   if (g === null) return true;
   return n !== null && !avant(n, g);
@@ -474,13 +480,24 @@ export type CeQueLeJoueurAVu = {
   verdict(cercle: string, jour: string, ordre: number): boolean;
 };
 
+/** Le cercle d'une étape qui en porte un (une attribution, un titre, une surprise, un badge), sinon null. */
+const cercleDeLEtape = (id: string): string | null => new RegExp(`^[atsb]-(${UUID})(?:-|$)`).exec(id)?.[1] ?? null;
+
 /** Où reprendre (E3) : la dernière étape vue ; si elle a disparu, la suivante (ou la dernière) ; null au début, et après
- *  la fin (« Revoir » reprend au début). */
+ *  la fin (« Revoir » reprend au début).
+ *  Quand le cercle de l'étape disparue n'a plus aucune étape dans la révélation (un cercle quitté, ou quitté puis
+ *  retrouvé le même soir, qui passe alors au dernier rang), son ancien rang ne dit plus rien : la reprise repart au
+ *  premier écran de la même sorte, par exemple le premier titre du premier cercle. Revoir un écran déjà vu ne coûte
+ *  rien ; en sauter un, c'est une fuite, car l'écran suivant le ferait compter comme vu (revue du lot 3, second tour,
+ *  constat 5 ; D-115, point 22). Avant : « on reprend au vote » pour les attributions d'un cercle quitté. */
 export function repriseDans(vue: string | null, etapes: readonly EtapeRevelation[], cercles: readonly string[]): string | null {
   if (vue === null || vue === 'fin') return null;
   if (etapes.some((e) => e.id === vue)) return vue;
-  const place = placeDe(vue, cercles);
-  if (place === null) return null;
+  const exacte = placeDe(vue, cercles);
+  if (exacte === null) return null;
+  const sonCercle = cercleDeLEtape(vue);
+  const sansEtape = sonCercle !== null && !etapes.some((e) => cercleDeLEtape(e.id) === sonCercle);
+  const place = sansEtape ? [exacte[0] as number, -1] : exacte;
   const suivante = etapes.find((e) => { const p = placeDe(e.id, cercles); return p !== null && avant(place, p); });
   return suivante?.id ?? etapes.at(-1)?.id ?? null;
 }
@@ -768,7 +785,8 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     const revele = jourRevele(maintenant);
     const r = await calculer(c, joueur, maintenant, { figer: false, badges: true });
     const etapes = r.revelation?.etapes ?? [];
-    const vue = r.vue === null ? null : placeDeLaMarque(r.vue, r.cercles);
+    const ici = new Set(etapes.map((e) => e.id));
+    const vue = r.vue === null ? null : placeDeLaMarque(r.vue, r.cercles, (id) => ici.has(id));
     const atteinte = (estLEtape: (id: string) => boolean, passee: boolean): boolean => {
       const derniere = etapes.filter((e) => estLEtape(e.id)).at(-1);
       if (derniere === undefined) return false;
@@ -908,7 +926,10 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
             if (posee.rowCount === 0) {
               const gardee = (await c.query<{ etape: string }>(
                 'SELECT etape FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2 FOR UPDATE', [ctx.session.joueur, r.jour])).rows[0]?.etape;
-              if (gardee !== undefined && remplaceLaMarque(e.etape, gardee, r.cercles)) {
+              // Cette lecture ne calcule pas Le Pas de Côté (`SANS_ECRIRE`) : le sien se prend à son rang, comme avant ; « vu »
+              // (`ceQueLeJoueurAVu`) le sait, lui.
+              const ici = new Set(r.revelation.etapes.map((x) => x.id));
+              if (gardee !== undefined && remplaceLaMarque(e.etape, gardee, r.cercles, (id) => ici.has(id) || id.endsWith('-pas_de_cote'))) {
                 await c.query('UPDATE reprise_revelation SET etape = $3 WHERE joueur_id = $1 AND jour = $2', [ctx.session.joueur, r.jour, e.etape]);
               }
             }

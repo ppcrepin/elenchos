@@ -700,7 +700,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     });
 
     /** Un coin à part, effacé par `fin` : Nina, dans trois cercles (A, B, C, dans l'ordre de son arrivée), chacun avec Le
-     *  Fidèle d'Oscar, figé ; elle a répondu au texte du dimanche. Second tour de la revue, constat 4. */
+     *  Fidèle d'Oscar, figé ; elle a répondu au texte du dimanche. Second tour de la revue, constats 4 et 5. */
     async function leCoinDeNina() {
       const A3 = { id: '00000000-0000-4000-8000-0000000a3c01', nom: 'A-T3' };
       const B3 = { id: '00000000-0000-4000-8000-0000000b3c02', nom: 'B-T3' };
@@ -743,12 +743,13 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         etape: async (id: string) =>
           assert.deepEqual((await appel('Nina', 'POST', '/api/revelation/etape', { etape: id, jour: DIMANCHE_2 })).json.donnees, { note: true }),
         titresMontres: async () => (await revelation('Nina')).etapes.map((e) => e.id).filter((id) => id.startsWith('t-')),
+        reprise: async () => (await revelation('Nina')).reprise,
         partir: (cercle: { id: string }, instant: Date) => commeJoueur(base, n('Nina').id, (c) =>
           c.query('DELETE FROM membre WHERE id = $1', [places.get(`${cercle.id}:Nina`)]), undefined, instant),
       };
     }
 
-    test('un cercle quitté : arrêtée sur un titre de B, Nina quitte B ; ni A ni C ne sont vus, C ne l’est qu’une fois montré (second tour, constat 4)', async () => {
+    test('un cercle quitté : arrêtée sur un titre de B, Nina quitte B ; ni A ni C ne sont vus, la reprise repart au premier titre, C n’est vu qu’une fois montré (second tour, constats 4 et 5)', async () => {
       const x = await leCoinDeNina();
       try {
         const ici = A_PARIS(DIMANCHE_2, 18, 25);
@@ -762,10 +763,37 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         assert.deepEqual(await x.titresMontres(), [x.A3, x.C3].map(x.fidele));
         // Sa marque n'a plus de rang : avant tous les cercles (constat 4).
         assert.deepEqual(await x.titresVus(t1), []);
+        // La reprise repart au premier titre du premier cercle ; avant, après tous les titres, elle sautait C (constat 5).
+        assert.equal(await x.reprise(), x.fidele(x.A3));
         await x.etape(x.fidele(x.A3));
         assert.deepEqual(await x.titresVus(t1), ['A-T3'], 'C pas encore montré');
         await x.etape(x.fidele(x.C3));
         assert.deepEqual(await x.titresVus(t1), ['A-T3', 'C-T3']);
+      } finally {
+        await x.fin();
+      }
+    });
+
+    test('un cercle quitté puis retrouvé le même soir : A passe au dernier rang ; C n’est ni vu ni sauté (second tour, constat 5)', async () => {
+      const x = await leCoinDeNina();
+      try {
+        const ici = A_PARIS(DIMANCHE_2, 18, 25);
+        s.horloge.regler(ici);
+        await x.etape(x.fidele(x.A3));
+        assert.deepEqual(await x.titresVus(ici), ['A-T3']);
+        await x.partir(x.A3, A_PARIS(DIMANCHE_2, 18, 30));
+        await x.entrer(x.A3, 'Nina', A_PARIS(DIMANCHE_2, 18, 31));
+        const t2 = A_PARIS(DIMANCHE_2, 18, 32);
+        s.horloge.regler(t2);
+        // Arrivée après 18h dans A : rien de A ne se montre. B et C restent, dans cet ordre ; A est au dernier rang.
+        assert.deepEqual(await x.titresMontres(), [x.B3, x.C3].map(x.fidele));
+        // Sa marque, restée sur A, ne fait voir ni B ni C ; la reprise repart au premier titre, B.
+        assert.deepEqual(await x.titresVus(t2), []);
+        assert.equal(await x.reprise(), x.fidele(x.B3));
+        await x.etape(x.fidele(x.B3));
+        assert.deepEqual(await x.titresVus(t2), ['B-T3'], 'C pas encore montré');
+        await x.etape(x.fidele(x.C3));
+        assert.deepEqual(await x.titresVus(t2), ['B-T3', 'C-T3']);
       } finally {
         await x.fin();
       }
