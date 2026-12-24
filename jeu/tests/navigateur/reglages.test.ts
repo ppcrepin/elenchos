@@ -619,6 +619,76 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
     }
   });
 
+  // Revue de la phase 12, constat 1 (ses sondes Z1, Z1bis et Z5) : une liste ancienne rangée après l'échec, ou
+  // l'« introuvable », de la dernière lecture. Elle range la liste, mais pas l'écran : la panne, ou « Bientôt ici »,
+  // reste. Le cercle de cette lecture ancienne échoue ensuite, et l'écran finit sur un état que le joueur peut quitter,
+  // jamais vide, occupé, sans « Réessayer ».
+  const etatDuCercle = (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const s = document.querySelector('#application section.ecran[data-ecran="cercle"]');
+    return { h1: s?.querySelector('h1')?.textContent ?? null, occupe: s?.querySelector('[aria-busy="true"]') !== null,
+      reessayer: [...(s?.querySelectorAll('button') ?? [])].some((b) => b.textContent === 'Réessayer') }; })()`) as
+    Promise<{ h1: string | null; occupe: boolean; reessayer: boolean }>;
+  const LISTE = enveloppe({ cercles: REGLAGES.cercles, peutCreer: true });
+  const INJOIGNABLE = 'Elenchos ne répond pas pour l’instant. Réessaie dans quelques minutes.';
+  for (const [cas, echec] of [['une coupure', null], ['une erreur 500', erreur('erreur_serveur', 500)]] as const) {
+    test(`Amis choisi, la dernière lecture en échec (${cas}), puis la liste ancienne, puis son cercle en échec : la panne et « Réessayer » restent ; « Réessayer » montre Amis`, async () => {
+      const c = await leCercleQuiRetient();
+      try {
+        await c.retenirPendant(c.laListe, 1, () => c.choisir('Amis'));
+        await c.retenirPendant(c.laListe, 2, c.premierPlan);
+        c.retenues[1]!(echec);
+        await c.attendreLeTitre('Elenchos ne répond pas');
+        // La liste ancienne arrive ; quand le cercle d'Amis est demandé, elle est déjà rangée.
+        await c.retenirPendant(c.voirDe('c-amis'), 3, async () => { c.retenues[0]!(LISTE); });
+        assert.deepEqual(await etatDuCercle(c.page), { h1: INJOIGNABLE, occupe: false, reessayer: true }, 'la liste ancienne rangée');
+        c.retenues[2]!(echec);
+        await c.page.waitForTimeout(300);
+        assert.deepEqual(await etatDuCercle(c.page), { h1: INJOIGNABLE, occupe: false, reessayer: true }, 'son cercle en échec');
+        await verifie(c.page, 'cercle');
+        await c.page.getByRole('button', { name: 'Réessayer' }).click();
+        await c.attendreLeTitre('Amis');
+      } finally {
+        await c.fermer();
+      }
+    });
+  }
+
+  test('la dernière lecture dit « introuvable », puis la liste ancienne, puis son cercle en échec : « Bientôt ici » reste', async () => {
+    const c = await leCercleQuiRetient();
+    try {
+      await c.retenirPendant(c.laListe, 1, c.premierPlan);
+      await c.retenirPendant(c.laListe, 2, c.premierPlan);
+      c.retenues[1]!(erreur('introuvable', 404));
+      await c.attendreLeTitre('Bientôt ici');
+      await c.retenirPendant(c.voirDe('c-famille'), 3, async () => { c.retenues[0]!(LISTE); });
+      assert.deepEqual(await etatDuCercle(c.page), { h1: 'Bientôt ici', occupe: false, reessayer: false }, 'la liste ancienne rangée');
+      c.retenues[2]!(null);
+      await c.page.waitForTimeout(300);
+      assert.deepEqual(await etatDuCercle(c.page), { h1: 'Bientôt ici', occupe: false, reessayer: false }, 'son cercle en échec');
+      await verifie(c.page, 'cercle');
+    } finally {
+      await c.fermer();
+    }
+  });
+
+  // Sa sonde Z4, le comportement gardé (revue de la phase 12, remarque 1) : la réponse ancienne réussit jusqu'au cercle ;
+  // rangé, il remplace « Bientôt ici ».
+  test('la dernière lecture dit « introuvable », puis la lecture ancienne réussit : « Bientôt ici », puis Famille', async () => {
+    const c = await leCercleQuiRetient();
+    try {
+      await c.retenirPendant(c.laListe, 1, c.premierPlan);
+      await c.retenirPendant(c.laListe, 2, c.premierPlan);
+      c.retenues[1]!(erreur('introuvable', 404));
+      await c.attendreLeTitre('Bientôt ici');
+      c.retenues[0]!(LISTE);
+      await c.attendreLeTitre('Famille');
+      assert.deepEqual(await etatDuCercle(c.page), { h1: 'Famille ▾', occupe: false, reessayer: false });
+      await verifie(c.page, 'cercle');
+    } finally {
+      await c.fermer();
+    }
+  });
+
   // La session perdue entre la liste des cercles et la lecture du cercle choisi : pas de phrase du système, qui dirait à
   // tort que le serveur ne répond pas ; l'état passe dehors, comme pour la liste.
   test('« Changer », la session perdue à la lecture du cercle : l’accueil, jamais « ne répond pas »', async () => {

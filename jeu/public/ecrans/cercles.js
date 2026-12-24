@@ -405,9 +405,14 @@ export async function chargerCercle(_vue, g) {
   // Une liste reçue se range, sauf si une lecture partie après elle en a déjà rangé une (revue de la phase 11, constat 2).
   if (lecture < listeRangee) return;
   listeRangee = lecture;
-  memoire.pasEncoreServi = false;
-  // Revenu d'une panne : la main ira au titre du cercle.
-  if (memoire.panne !== null) Object.assign(memoire, { panne: null, focus: 'titre' });
+  // Dès la liste, seule la dernière lecture efface la panne et « pas encore servi ». Une plus ancienne range la liste,
+  // mais pas l'écran : si son cercle échouait ensuite, personne ne les remettrait, et l'écran resterait vide, occupé,
+  // sans « Réessayer » (revue de la phase 12, constat 1). Son cercle rangé les efface, plus bas.
+  if (lecture === derniere) {
+    memoire.pasEncoreServi = false;
+    // Revenu d'une panne : la main ira au titre du cercle.
+    if (memoire.panne !== null) Object.assign(memoire, { panne: null, focus: 'titre' });
+  }
   memoire.mesCercles = l.reponse.donnees;
   const ids = l.reponse.donnees.cercles.map((c) => c.id);
   const choisi = memoire.choisi !== null && ids.includes(memoire.choisi) ? memoire.choisi : ids[0] ?? null;
@@ -426,9 +431,11 @@ export async function chargerCercle(_vue, g) {
   }
   // Le cercle reçu se range s'il est encore le choisi, et si aucune lecture partie après celle-ci n'en a déjà rangé un :
   // une réponse lente arrivée après l'échec d'une relecture plus récente n'est plus jetée (revue de la phase 11,
-  // constat 2). Rangé après une panne, il la remplace, et la main ira à son titre.
+  // constat 2). Rangé après une panne, il la remplace, et la main ira à son titre ; rangé après « pas encore servi », il
+  // le remplace aussi (revue de la phase 12, constat 1).
   if (choisi !== memoire.choisi || lecture < cercleRange) return;
   cercleRange = lecture;
+  memoire.pasEncoreServi = false;
   if (memoire.panne !== null) Object.assign(memoire, { panne: null, focus: 'titre' });
   memoire.cercle = r.reponse.donnees;
   // « Vous êtes trois : le cercle est lancé. » une fois : noté vu dès qu'il s'affiche ; l'écran ouvert le garde.
