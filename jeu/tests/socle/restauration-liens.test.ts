@@ -25,7 +25,8 @@ import { composerLaCarte, enregistrerLaCarte } from '../../src/serveur/accord.ts
 import type { ModeRoles } from '../../src/serveur/config.ts';
 import { b64url, type ReponseClaire } from '../../src/serveur/crypto.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
-import { empreinteDuLien } from '../../src/serveur/routes/entree.ts';
+import { texteAnnonce } from '../../src/serveur/routes/cercles.ts';
+import { empreinteDuLien, formeDuBilan } from '../../src/serveur/routes/entree.ts';
 import type { AvantDepart } from '../../src/serveur/routes/reglages.ts';
 import {
   effacerLesCerclesDisparus, effacerLesLiensOuverts, lireLesCerclesDeLaCopie, lireLesCerclesEnService, lireLesChoix, lireLesJournaux, lireLesLiens,
@@ -76,6 +77,29 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const r = await demande(null, 'POST', '/api/accord', { version: carte.version, empreinte: carte.empreinte, quinzeAnsEtPlus: true, jeton: lien });
       return r.statut === 200 ? { jeton: r.json.donnees.jeton as string } : { refus: r.json.erreur as string };
     };
+    /** Une réponse au défi, comme l'application l'envoie : `lien`, le jeton du lien à la première réponse d'un compte. Le
+     *  pari est juste face aux réponses d'entrée de Thomas et de Léa (2, 3, 5) : 1 ou 2, puis 3, puis 4 ou 5. */
+    const repondreAuDefi = async (jt: string, texte: string, pari: number, lien: string | null = null) => {
+      const r = await demande(jt, 'POST', '/api/entree/repondre', { texte, reponse: { position: 4, raison: 2 }, pari, jeton: lien });
+      assert.equal(r.statut, 200, r.texte);
+    };
+    /** « Rejoindre le cercle », le défi fini : le numéro du cercle rejoint. */
+    const rejoindre = async (jt: string) => {
+      const r = await demande(jt, 'POST', '/api/rejoindre', { pseudo: null });
+      assert.equal(r.statut, 200, r.texte);
+      return r.json.donnees.cercle.id as string;
+    };
+    /** Le bilan du défi, tel que l'invité le lit à la fin : la forme, les réponses trouvées. */
+    const bilanDe = async (jt: string) => {
+      const b = (await demande(jt, 'GET', '/api/entree/bilan')).json.donnees;
+      return { forme: b.forme, trouves: b.trouves, surprises: b.surprises };
+    };
+    /** Le lien lié à ce joueur : son numéro, son score. */
+    const lienLieA = async (j: Joueur) => (await base.admin.query<{ id: string; score: number | null }>(
+      `SELECT id, score_entree AS score FROM ${base.schema}.invitation WHERE invite_joueur_id = $1`, [j.id])).rows[0];
+    /** Les annonces d'arrivée qu'un invitant lit à l'accueil, telles que l'écran les écrit. */
+    const textesDesAnnonces = async (jt: string) =>
+      ((await demande(jt, 'GET', '/api/etat')).json.donnees.annonces as { texte: string }[]).map((a) => a.texte);
     /** Un lien fabriqué par l'outil du porteur, de créateur ou de relecture : son jeton. */
     const lienDOutil = async (fabriquer: typeof fabriquerLienDeCreateur) => (await fabriquer(base.module('proprietaire'),
       { secret: s.config.secretSession as Buffer, adressePublique: 'https://jeu.invalid', maintenant: MERCREDI_11H })).split('#lien=')[1] as string;
@@ -432,6 +456,39 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Le geste de `node outils/lien-relecture.ts --retirer`, sous le rôle propriétaire, sur la base seule.
       assert.ok(await retirerLesLiensDeRelecture(base.module('proprietaire')) >= 1);
       assert.equal(await etatDuLien(relecture), 'inconnu');
+    });
+
+    test('le défi en cours à l’heure de la copie, fini, entré et annoncé avant la panne (Juridique, partie 2) : restaurée, Marie a de nouveau son défi en cours et le score d’alors ; le rejeu l’efface, comme la lecture ; elle refait ses deux dernières réponses, et son score repart de 0 : la nouvelle annonce dit 2 réponses trouvées au lieu de 3 (une inexactitude, nommée au pas 5)', async () => {
+      const cercle = await creerCercle(base, J.lea, 'Defi-L10');
+      const marie = await nouveauJoueur(base, 'Marie-L10', 'M');
+      const jt = await sessionDe(marie);
+      await repondreAuDefi(jt, 'T01', 2, await lienDe(J.lea, cercle)); // juste : 1
+      const lien = await lienLieA(marie);
+      assert.equal(lien?.score, 1);
+      const { lu, listes } = await restaurer('defi-en-cours', async () => {
+        await repondreAuDefi(jt, 'T02', 3);
+        await repondreAuDefi(jt, 'T03', 5); // trois sur trois
+        assert.deepEqual(await bilanDe(jt), formeDuBilan(3));
+        assert.equal(await rejoindre(jt), cercle.id);
+        assert.deepEqual(await textesDesAnnonces(jeton.lea), [texteAnnonce('Marie-L10', 3, true)], '« Marie a trouvé 3 de tes 3 réponses. »');
+        assert.deepEqual((await demande(jeton.lea, 'POST', '/api/vu', { objet: 'annonces', cercle: cercle.id })).json.donnees, { note: true });
+        assert.deepEqual(await textesDesAnnonces(jeton.lea), [], 'Léa a lu l’annonce : le score est effacé');
+      });
+      assert.ok(!lu.liens.scores.includes(lien?.id as string) && lu.liens.servis.includes(lien?.id as string));
+      assert.deepEqual([(await lienLieA(marie))?.score, await textesDesAnnonces(jeton.lea)], [1, []],
+        'restaurée : le score d’alors revient ; Marie n’est pas entrée, aucune annonce ne se montre');
+      assert.deepEqual(await verifier(listes), { ok: false, liensRouverts: 0, scoresDejaLus: 1 });
+      assert.deepEqual(await rejouerLesLiens(menage(), listes, plusTard), { ...RIEN, scoresEffaces: 1 });
+      assert.deepEqual(await verifier(listes), { ok: true, liensRouverts: 0, scoresDejaLus: 0 });
+      // Rouvert : Marie reprend son défi là où la copie l'a laissé, et le finit de même.
+      await repondreAuDefi(jt, 'T02', 3);
+      await repondreAuDefi(jt, 'T03', 5);
+      assert.equal((await lienLieA(marie))?.score, 2, 'le score repart de 0 : deux paris justes comptés, le premier perdu');
+      assert.deepEqual(await bilanDe(jt), formeDuBilan(2), 'son bilan dit 2 sur 3');
+      assert.equal(await rejoindre(jt), cercle.id);
+      assert.deepEqual(await textesDesAnnonces(jeton.lea), [texteAnnonce('Marie-L10', 2, true)],
+        'Léa est prévenue une seconde fois, avec un score plus bas que le vrai : « Marie a trouvé 2 de tes 3 réponses. »');
+      await demande(jeton.lea, 'POST', '/api/vu', { objet: 'annonces', cercle: cercle.id });
     });
   });
 }
