@@ -70,11 +70,12 @@ h1:focus, h2:focus { outline: none; }
 /* Un écran seul (accueil, réseau, mise à jour, appareil, secours) : le texte au premier tiers. Sous 660 px de haut, le
    seuil du resserrement du lot A, pour que les deux règles changent ensemble : 6 % de la hauteur, 12 px au moins
    (Direction artistique, reglages-rangees-ecrans-seuls-da.md, question 2 ; UX, reglages-derniers-pixels-ux.md, point
-   4). Comptés sur la plus petite hauteur (`svh`) : dans Chrome sur Android, `vh` se calcule barre d'adresse cachée ;
-   `vh` d'abord, pour le navigateur qui ne connaît pas `svh`. Fusion avec le lot A : ce bloc et le sien, à la fin de la
-   feuille, ont le même seuil ; sa règle de `.corps` ne touche pas cette marge du haut, plus précise. La vue de secours
-   (`#secours`, plus bas) suit la même règle. */
-.corps.seul { justify-content: flex-start; padding-top: 12vh; }
+   4). Comptés sur la plus petite hauteur (`svh`), au-dessus du seuil comme dessous : dans Chrome sur Android, `vh` se
+   calcule barre d'adresse cachée ; `vh` d'abord, pour le navigateur qui ne connaît pas `svh` (Front-end,
+   svh-frontend.md). Fusion avec le lot A : ce bloc et le sien, à la fin de la feuille, ont le même seuil ; sa règle de
+   `.corps` ne touche pas cette marge du haut, plus précise. La vue de secours (`#secours`, plus bas) suit la même
+   règle. */
+.corps.seul { justify-content: flex-start; padding-top: 12vh; padding-top: 12svh; }
 @media (max-height: 660px) {
   .corps.seul { padding-top: max(12px, 6vh); padding-top: max(12px, 6svh); }
 }
@@ -336,10 +337,14 @@ button.listrow { cursor: pointer; min-height: 44px; }
 /* Le bandeau du réseau (N18) : encre sur lin, sans rouge (D-012) ; il ne cache jamais le geste principal. */
 .bandeau-reseau { flex: none; padding: 8px var(--gouttiere); font-size: 0.85rem; background: var(--fill); border-bottom: 1px solid var(--line); }
 
-/* La vue de secours (index.html) : le haut des écrans seuls (`.corps.seul`, plus haut), jamais sous la zone sûre. */
+/* La vue de secours (index.html) : le haut des écrans seuls (`.corps.seul`, plus haut), jamais sous la zone sûre. Son
+   repli passe par `@supports` à cause de `env()` : une déclaration qui le porte n'est vérifiée qu'au calcul ; un
+   navigateur sans `svh` écarterait la ligne `vh`, puis mettrait la marge à 0 (Front-end, svh-frontend.md). */
 #secours { padding: max(12vh, env(safe-area-inset-top)) var(--gouttiere) 0; }
+@supports (height: 1svh) { #secours { padding-top: max(12svh, env(safe-area-inset-top)); } }
 @media (max-height: 660px) {
-  #secours { padding-top: max(12px, 6vh, env(safe-area-inset-top)); padding-top: max(12px, 6svh, env(safe-area-inset-top)); }
+  #secours { padding-top: max(12px, 6vh, env(safe-area-inset-top)); }
+  @supports (height: 1svh) { #secours { padding-top: max(12px, 6svh, env(safe-area-inset-top)); } }
 }
 #secours h1 { font-family: var(--ft); font-weight: 700; font-size: 1.75rem; line-height: 1.2; margin: 0 0 1rem; }
 

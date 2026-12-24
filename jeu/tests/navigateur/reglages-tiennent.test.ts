@@ -365,9 +365,37 @@ describe('le refus court dans Chrome, dans les Réglages', () => {
 });
 
 // Le haut des écrans seuls (Direction artistique, reglages-rangees-ecrans-seuls-da.md, question 2) : 12 % de la hauteur
-// au-dessus de 660 px ; dessous, 6 %, 12 px au moins ; la vue de secours de même, jamais sous la zone sûre.
+// au-dessus de 660 px ; dessous, 6 %, 12 px au moins ; la vue de secours de même, jamais sous la zone sûre. Comptés en
+// `svh`, `vh` en repli (Front-end, svh-frontend.md) : dans Chromium, les deux valent la hauteur de la fenêtre, et les
+// marges ne changent pas. Une déclaration qui porte `env()` n'est vérifiée qu'au calcul : avec `svh`, un navigateur qui
+// ne le connaît pas la garderait, puis mettrait la marge à 0 ; elle n'est donc admise que sous `@supports (height:
+// 1svh)`, la ligne `vh` dehors.
 describe('le haut des écrans seuls et de la vue de secours', () => {
-  test('12 % à 375 × 667 ; 6 % à 360 × 640 ; la vue de secours de même, et pas sous la zone sûre', async () => {
+  test('aucune déclaration qui porte `svh` et `env(` hors d’un `@supports (height: 1svh)`', async () => {
+    const api = (d: Demande) => d.route === 'GET /api/etat' ? enveloppe({ session: 'aucune', accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
+      voies: { apple: true, google: false, email: false }, message: { disponible: false }, finDuTest: null, parcours: { etape: 'dehors' } }) : erreur('introuvable', 404);
+    const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, api });
+    try {
+      await attendreEcran(p.page, 'accueil');
+      const r = await p.page.evaluate(`(() => {
+        const hors = []; let vues = 0;
+        const voir = (regles, sous) => { for (const x of regles) {
+          if (x instanceof CSSSupportsRule) voir(x.cssRules, sous || x.conditionText.replace(/\\s+/g, ' ').trim() === '(height: 1svh)');
+          else if (x instanceof CSSMediaRule) voir(x.cssRules, sous);
+          else if (x instanceof CSSStyleRule) for (const nom of x.style) { const v = x.style.getPropertyValue(nom);
+            if (v.includes('svh') && v.includes('env(')) { vues += 1; if (!sous) hors.push(x.selectorText + ' { ' + nom + ': ' + v + ' }'); } }
+        } };
+        for (const f of document.styleSheets) voir(f.cssRules, false);
+        return { hors, vues }; })()`) as { hors: string[]; vues: number };
+      assert.deepEqual(r.hors, []);
+      // Celles de la vue de secours, sous leur `@supports` : au-dessus du seuil et dessous.
+      assert.equal(r.vues, 2);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('12 % à 375 × 667 et à 360 × 780 ; 6 % à 360 × 640 ; la vue de secours de même, et pas sous la zone sûre', async () => {
     const api = (d: Demande) => d.route === 'GET /api/etat' ? enveloppe({ session: 'aucune', accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
       voies: { apple: true, google: false, email: false }, message: { disponible: false }, finDuTest: null, parcours: { etape: 'dehors' } }) : erreur('introuvable', 404);
     const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, api });
@@ -379,6 +407,9 @@ describe('le haut des écrans seuls et de la vue de secours', () => {
       const proche = (a: number, b: number) => Math.abs(a - b) < 0.1;
       const a667 = await p.page.evaluate(lire) as { seul: number; secours: number };
       assert.ok(proche(a667.seul, 667 * 0.12) && proche(a667.secours, 667 * 0.12), JSON.stringify(a667));
+      await p.page.setViewportSize({ width: 360, height: 780 });
+      const a780 = await p.page.evaluate(lire) as { seul: number; secours: number };
+      assert.ok(proche(a780.seul, 780 * 0.12) && proche(a780.secours, 780 * 0.12), JSON.stringify(a780));
       await p.page.setViewportSize({ width: 360, height: 640 });
       const a640 = await p.page.evaluate(lire) as { seul: number; secours: number };
       assert.ok(proche(a640.seul, 640 * 0.06) && proche(a640.secours, 640 * 0.06), JSON.stringify(a640));
