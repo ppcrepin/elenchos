@@ -9,7 +9,9 @@
 // - deux comptes sur un même téléphone : celui qui a refusé ne reçoit rien, l'autre reçoit le sien ;
 // - jamais sans accord antérieur, jamais pour un joueur provisoire, jamais sans session : un nouvel entrant qui voit la
 //   carte et la refuse ne laisse rien en base ;
-// - un accord donné au même instant sur un autre appareil : la marque ne reste jamais après lui.
+// - un accord donné au même instant sur un autre appareil : la marque ne reste jamais après lui ;
+// - « Tout effacer » emporte la marque (Juridique, docs/etape-6/rapports/lot7-tour3-mots-juridique.md, point 3 : la
+//   phrase du contrat le dit).
 // Les envois retenus par une coupure, revus à la réouverture : coupure.test.ts. Joueurs et cercles inventés.
 
 import assert from 'node:assert/strict';
@@ -17,6 +19,7 @@ import { randomUUID } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
 import { CARTE } from '../../src/base/carte.ts';
 import { enTransaction } from '../../src/base/connexion.ts';
+import { restesDuJoueur } from '../../src/base/effacement.ts';
 import type { ModeRoles } from '../../src/serveur/config.ts';
 import { composerLaCarte, enregistrerLaCarte } from '../../src/serveur/accord.ts';
 import type { EnvoyeurApns } from '../../src/serveur/apns.ts';
@@ -186,6 +189,16 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(reponduAvant, false, 'la carte notée attend l’accord');
       assert.equal((await (note as unknown as Promise<Awaited<ReturnType<typeof voir>>>)).json.erreur, 'introuvable');
       assert.equal(await marques(J.Carl), 0);
+    });
+
+    test('Bruno voit la carte, ne l’accepte pas, puis efface tout : la marque part avec son compte, il ne reste rien de lui', async () => {
+      assert.deepEqual((await voir(J.Bruno)).json.donnees, { note: true });
+      assert.equal(await marques(J.Bruno), 1);
+      // « Tout effacer » ne demande pas l'accord (CONTRAT.md, 2.3, écart 7) : un compte bloqué devant la carte peut partir.
+      const r = await s.demande('POST', '/api/tout-effacer', { jeton: await jeton(J.Bruno), corps: { confirmation: 'tout-effacer', apple: null } });
+      assert.equal(r.json.donnees?.efface, true, r.texte);
+      assert.equal(await marques(J.Bruno), 0, 'la marque est partie');
+      assert.deepEqual(await restesDuJoueur(base.module('menage'), J.Bruno.id), []);
     });
   });
 }
