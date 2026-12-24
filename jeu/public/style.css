@@ -459,7 +459,7 @@ button.listrow { cursor: pointer; min-height: 44px; }
    constat 9 ; lotA-revue-reponses-ux.md, partie 4). Le titre rétrécit cent mille fois plus vite que le nom : il
    s'efface avant que le nom ne perde une lettre. Le texte entier reste dans la page. */
 .hier { flex-wrap: nowrap; }
-.hier > .hier-ligne { display: flex; column-gap: 0.3em; min-width: 0; white-space: nowrap; }
+.hier > .hier-ligne { display: flex; min-width: 0; white-space: nowrap; }
 .hier-ligne > span { overflow: hidden; text-overflow: ellipsis; }
 .hier-ligne > .hier-cercle { flex: 0 1 auto; min-width: 0; }
 .hier-ligne > .hier-rang { flex: none; }

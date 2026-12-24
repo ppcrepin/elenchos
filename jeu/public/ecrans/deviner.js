@@ -299,16 +299,17 @@ function nomDeLaManche(e) {
 /**
  * « Famille · 1 sur 2 · Hier : {titre} », en trois morceaux que le CSS coupe dans l'ordre : le titre d'abord, le nom du
  * cercle seulement s'il ne tient pas seul, « 1 sur 2 » jamais (revue de code du lot A, constat 9). Les mots, ceux de
- * `cercleRang` et `hier` ; chaque « · » ouvre le morceau qu'il annonce, l'écart entre morceaux fait l'espace.
+ * `cercleRang` et `hier` ; chaque « · » ouvre le morceau qu'il annonce, précédé d'une espace insécable, comme quand la
+ * ligne était d'un bloc : les espaces ne changent pas.
  * @param {MancheOuverte} e
  */
 function ligneDHier(e) {
-  // « {nom} · {rang} sur {total} » sans le nom : « · 1 sur 2 ».
-  const rang = e.total > 1 ? remplir(D.cercleRang, { nom: '', rang: e.rang, total: e.total }).trim() : null;
+  // « {nom} · {rang} sur {total} » sans le nom : «  · 1 sur 2 », l'espace de tête insécable.
+  const rang = e.total > 1 ? remplir(D.cercleRang, { nom: '', rang: e.rang, total: e.total }).replace(/^\s*/, '\u00a0') : null;
   return h('span', { classe: 'hier-ligne' },
     h('span', { classe: 'hier-cercle' }, e.cercle.nom),
     rang !== null ? h('span', { classe: 'hier-rang' }, rang) : null,
-    h('span', { classe: 'hier-titre' }, `· ${remplir(D.hier, { titre: e.texteHier.titre })}`));
+    h('span', { classe: 'hier-titre' }, `\u00a0· ${remplir(D.hier, { titre: e.texteHier.titre })}`));
 }
 
 /** La ligne d'une carte : « Défavorable · « … » », « Neutre · aucune des quatre raisons », « Très favorable · raison

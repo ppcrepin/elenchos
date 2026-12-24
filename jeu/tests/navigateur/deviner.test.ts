@@ -481,7 +481,7 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
         ['Famille', 1, HIER.titre, { cercle: false, titre: false }],
         ['Famille', 2, T60, { cercle: false, titre: true }],
         [C40, 1, T60, { cercle: false, titre: true }],
-        // Un nom de 40 signes, le plafond du serveur, tient avec « 1 sur 2 » : il reste 26 px du titre en 375 et 11 en 360.
+        // Un nom de 40 signes, le plafond du serveur, tient avec « 1 sur 2 » : il reste 32 px du titre en 375 et 17 en 360.
         [C40, 2, T60, { cercle: false, titre: true }],
         // Au-delà du plafond, pour voir l'ordre : le titre effacé, puis le nom coupé.
         [`${C40}, ${C40}`, 2, T60, { cercle: true, titre: true }],
@@ -497,7 +497,7 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
           assert.equal(m.relire, true, '« Relire » entier');
           assert.equal(m.cercle, attendu.cercle, `${nom} : le nom`);
           assert.equal(m.titre, attendu.titre, `${titre} : le titre`);
-          if (total > 1) assert.deepEqual([m.rang, m.rangTexte?.replace(/\s+/g, ' ')], [false, '· 1 sur 2'], '« 1 sur 2 » jamais coupé');
+          if (total > 1) assert.deepEqual([m.rang, m.rangTexte?.replace(/\s+/g, ' ').trim()], [false, '· 1 sur 2'], '« 1 sur 2 » jamais coupé');
           else assert.equal(m.rang, null);
           // Le nom ne se coupe que si le titre est déjà effacé.
           if (m.cercle) assert.ok(m.titreLarge <= 1, `le titre d’abord : ${m.titreLarge} px`);
