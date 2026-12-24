@@ -14,7 +14,11 @@
 // phase 4 du lot 7). Ce test le pose donc, ses règles exactes, par une feuille construite (la règle de la page refuse
 // le style écrit). À l'intégration, quand il est dans la feuille de style, `LOT_A` s'en va : le test vérifie alors la
 // feuille elle-même.
-// Hors du garde-fou, dit dans le rapport, chiffres à l'appui : Android à 360 × 640, où plusieurs états dépassent encore.
+// Android à 360 × 640 : seulement le contenu ordinaire (pseudo court, deux cercles courts), dans les trois états du
+// message de 18h d'un navigateur (repos, refus, ligne des 5 secondes), qu'une mesure de l'intégration 1 a posés. Le
+// reste y dépasse encore ; hors du garde-fou, dit dans le rapport, chiffres à l'appui.
+// La ligne des 5 secondes (`WEB.message.rienAffiche`, app.js) : Chrome n'a rien montré ; elle s'ajoute sous la rangée de
+// l'interrupteur, qui garde sa ligne d'accord. Le pire cas la porte à Android 360 × 780 ; à 375 × 667, il dépasse.
 
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
@@ -58,11 +62,12 @@ type Ou = { nom: string; web: boolean; ecran: { width: number; height: number } 
 const IPHONE_SE: Ou = { nom: 'iPhone SE 375 × 667', web: false, ecran: { width: 375, height: 667 } };
 const CHROME_375: Ou = { nom: 'Chrome 375 × 667', web: true, ecran: { width: 375, height: 667 } };
 const ANDROID_360: Ou = { nom: 'Android 360 × 780', web: true, ecran: { width: 360, height: 780 } };
+const ANDROID_640: Ou = { nom: 'Android 360 × 640', web: true, ecran: { width: 360, height: 640 } };
 const PARTOUT = [IPHONE_SE, CHROME_375, ANDROID_360];
 
 /** Un état du tableau d'UX : ce que dit le serveur ; le message de 18h (accordé, jamais demandé, refusé ; dans Chrome,
  *  le garde-fou) ; la page ; une phrase qui prouve l'état ; où l'essayer. */
-type Cas = { nom: string; monde: Monde; message?: 'jamais' | 'refuse' | 'garde-fou'; avis?: string; page?: 'tes_donnees'; preuve?: string; ou: Ou[] };
+type Cas = { nom: string; monde: Monde; message?: 'jamais' | 'refuse' | 'garde-fou' | 'rien_affiche'; avis?: string; page?: 'tes_donnees'; preuve?: string; ou: Ou[] };
 const CAS: Cas[] = [
   { nom: 'au repos', monde: {}, preuve: 'Famille · Amis', ou: PARTOUT },
   { nom: 'trois cercles de 40 signes', monde: { cercles: CHARGE.cercles }, preuve: NOMS_40[2], ou: PARTOUT },
@@ -77,6 +82,10 @@ const CAS: Cas[] = [
   { nom: 'la date d’arrêt et le garde-fou', monde: { ...CHARGE, finDuTest: DATE }, message: 'garde-fou', preuve: 'Jusqu’au 30 septembre', ou: [CHROME_375, ANDROID_360] },
   { nom: 'l’accord jamais demandé, sa ligne dans la rangée', monde: CHARGE, message: 'jamais', preuve: 'Pas de relance.', ou: PARTOUT },
   { nom: 'l’accord jamais demandé et la date d’arrêt', monde: { ...CHARGE, finDuTest: DATE }, message: 'jamais', preuve: 'Pas de relance.', ou: PARTOUT },
+  { nom: 'au repos, dans le navigateur', monde: {}, preuve: 'Famille · Amis', ou: [ANDROID_640] },
+  { nom: 'Chrome a refusé le message, contenu ordinaire', monde: {}, message: 'refuse', preuve: 'à gauche de l’adresse', ou: [ANDROID_640] },
+  { nom: 'la ligne des 5 secondes, contenu ordinaire', monde: {}, message: 'rien_affiche', preuve: 'Rien ne s’est affiché ?', ou: [CHROME_375, ANDROID_360, ANDROID_640] },
+  { nom: 'la ligne des 5 secondes, le pire cas', monde: CHARGE, message: 'rien_affiche', preuve: 'Rien ne s’est affiché ?', ou: [ANDROID_360] },
   { nom: '« Tes données »', monde: CHARGE, page: 'tes_donnees', ou: PARTOUT },
   { nom: '« Tes données », la date d’arrêt en première ligne, les gestes éteints', monde: { ...CHARGE, finDuTest: DATE, compter: false }, page: 'tes_donnees',
     preuve: 'Elenchos s’arrête le 30 septembre 2027. Ensuite, tout est effacé.', ou: PARTOUT },
@@ -94,7 +103,8 @@ async function ouvrir(c: Cas, ou: Ou): Promise<PageOuverte> {
     return p;
   }
   const p = await ouvrirPage({ porte: 'web', taille: 'android360', api,
-    web: { jeton: COMPTE, notifications: c.message === 'refuse' ? 'refusees' : c.message === 'jamais' || c.message === 'garde-fou' ? 'a_demander' : 'accordees' } });
+    web: { jeton: COMPTE, notifications: c.message === 'refuse' ? 'refusees' : c.message === 'rien_affiche' ? 'muettes'
+      : c.message === 'jamais' || c.message === 'garde-fou' ? 'a_demander' : 'accordees' } });
   await p.page.setViewportSize(ou.ecran);
   if (c.message === 'refuse' || c.message === 'garde-fou') {
     // Le refus déjà donné à Chrome, ou la marque du garde-fou de cette version ; puis la page rechargée.
@@ -141,6 +151,11 @@ describe('les Réglages tiennent sans défiler, dans chaque état du tableau d�
         if (c.page === 'tes_donnees') {
           await p.page.getByRole('button', { name: /^Tes données/ }).click();
           await attendreEcran(p.page, 'tes_donnees');
+        }
+        if (c.message === 'rien_affiche') {
+          // Chrome ne montre rien (sa fenêtre réduite) : la ligne vient au bout de 5 secondes.
+          await p.page.getByRole('switch', { name: 'Recevoir le message de 18h', exact: true }).click();
+          await p.page.getByText('Rien ne s’est affiché ?').waitFor({ timeout: 9000 });
         }
         if (c.avis) {
           // « Tu as quitté le cercle. », à sa place, la ligne d'avis du corps (le départ lui-même : quitter.test.ts).
