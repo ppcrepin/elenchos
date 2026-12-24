@@ -101,6 +101,12 @@ export function ecran(o) {
 // ---------------------------------------------------------------------------------------------------------------
 // Les boutons
 
+/** La garde d'un geste qui paraît sous le doigt : pendant ce temps après son arrivée, il est grisé et ne répond pas,
+ *  par exemple au second de deux touchers rapides. Une seule valeur pour la carte d'accord du défi (defi-carte-accord-ux.md,
+ *  point 1, condition 6) et pour « Valider » et « Passer » de Deviner (revue de code du lot A, constat 1 ;
+ *  lotA-revue-reponses-ux.md, 1). */
+export const GARDE_CARTE_MS = 600;
+
 /**
  * Le bouton principal (noir). `principal` : c'est le geste principal de l'écran (le harnais vérifie qu'il se voit).
  * @param {string} texte @param {() => void} geste @param {{ inactif?: boolean, principal?: boolean }} [o]

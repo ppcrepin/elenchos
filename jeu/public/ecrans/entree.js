@@ -33,7 +33,7 @@
 
 import {
   avis, band, banner, btn1, btn2, curseur, ecran, feuille, h, label, lien, lignes, nomPosition, p, positions, raisonCitee, raisons,
-  retour, rule, small, t, visage, visages,
+  retour, rule, small, t, visage, visages, GARDE_CARTE_MS,
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
@@ -74,10 +74,10 @@ const { commun: C, entree: E, reglages: R, compte: K, repondre: RP } = TEXTES;
  *  sur Répondre et Deviner (lecture de Game design, etape2-lectures-gd.md, 2-2 lecture 15). */
 const RENVOI_MS = 15_000;
 /** @typedef {'texte' | 'avis' | 'carte' | 'refus' | 'effacer' | 'efface' | 'raison' | 'pari' | 'revele' | 'bilan' | 'suite'} Etape */
-/** La carte ne prend aucun toucher commencé avant elle : pendant ce temps après son ouverture, ses boutons et ses liens
- *  ne répondent pas à un toucher, par exemple le second de deux touchers rapides sur la dernière position (condition 6 de
- *  defi-carte-accord-ux.md, point 1). Le clavier attend aussi ; son focus va au titre de la carte, pas à un bouton. */
-const GARDE_CARTE_MS = 600;
+// La carte ne prend aucun toucher commencé avant elle : pendant `GARDE_CARTE_MS` (composants.js) après son ouverture,
+// ses boutons et ses liens ne répondent pas à un toucher, par exemple le second de deux touchers rapides sur la dernière
+// position (condition 6 de defi-carte-accord-ux.md, point 1). Le clavier attend aussi ; son focus va au titre de la
+// carte, pas à un bouton.
 /** Le redessin de la carte à la fin de sa garde. */
 let minuterieGarde = 0;
 

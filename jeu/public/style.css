@@ -478,6 +478,8 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .tete-reponse { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-block: -10px -6px; }
 .tete-reponse .pos { font-weight: 700; font-size: 1rem; }
 .tete-reponse > .link { min-height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: flex-end; }
+/* « Passer » pendant sa garde (deviner.js, `GARDE_CARTE_MS`) : le grisé ordinaire des boutons inactifs */
+.tete-reponse > .link[aria-disabled="true"] { opacity: 0.4; cursor: default; }
 .guess .ans { font-size: 1rem; line-height: 1.35; font-weight: 400; text-wrap: pretty; }
 .guess .ans.sans-citation { font-style: italic; color: var(--muted); }
 .guess .faces { min-width: 0; gap: 4px 10px; }
